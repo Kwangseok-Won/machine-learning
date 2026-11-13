@@ -1,0 +1,15 @@
+YOUR TASK: describe the learner's KakaoTalk downloads for the guide's 자료 지도 tab. The learner confirmed that this folder holds AI-robotics material without sensitive information, so for this folder only the rule against opening images under tmp is lifted.
+
+INPUT: "C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/" (about 26 PNG and JPG images and one PDF lecture). Look at every image with your file-reading tool, which shows images. Skip the PDF: another agent covers it.
+
+OUTPUT: G/kakao.json (UTF-8, ensure_ascii False):
+{"groups":[{"title":"","date":"YYYY-MM-DD","files":[""],"summary":""}],
+ "items":[{"file":"","date":"YYYY-MM-DD","kind":"슬라이드|도표|코드|사진|문서|기타","title":"","points":["",""],"fit":"","when":"지금|과정 진도에 맞춰|나중","check":""}]}
+- date comes from the file name (KakaoTalk_YYYYMMDD_...).
+- groups: images that belong together (same day and topic), each with a two-sentence Korean summary.
+- items: one per image. title is a short Korean title; points are 2 to 4 short Korean statements of the technical content in your own words; fit names a guide stage (for example "사다리 7단계") or a track ("수학: 선형대수", "딥러닝", "로봇: 경로 계획", "로봇: 제어", "로봇: ROS 2", "진로"); when places it in the learner's path; check is empty or one sentence on a technical error you verified by computation or against a standard definition, with the fix.
+- Privacy, even though the learner says there is none: if an image shows a person's name, a phone number, chat messages, a face or anything personal, do not transcribe or describe it; describe only the technical content, or put "기술 내용 없음" in points and "나중" in when.
+- Do not copy, crop or embed any image anywhere.
+Write G/check_kakao.py that asserts: every file named exists in that folder, every image in the folder appears in items, kind and when use the allowed values, and no string matches a phone-number pattern. Run it.
+
+RETURN: counts, the groups with their summaries, any errors found, and anything you could not read.
