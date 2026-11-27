@@ -1,0 +1,234 @@
+@key ece
+@badge 비공식 한국어 학습 번역
+@ko 동차 변환과 각속도
+@en Introduction to Robotics, Lecture 5: Homogeneous transformations and angular velocities
+@why 교재 2장 2.8절과 3장 3.2절의 동차 변환 사슬을 Modern Robotics 방식으로 정리한 슬라이드입니다. 왼쪽에 곱할 때와 오른쪽에 곱할 때의 차이, 역행렬, 변환 사슬 풀기가 2일차 내용과 바로 이어집니다. 뒤쪽의 트위스트는 3.5절 야코비안의 바탕입니다.
+@info 원문 | "Introduction to Robotics, Lecture 5: Homogeneous transformations and angular velocities" (Beamer 슬라이드 18쪽)
+@info 저자 | PDF에 저자 표기가 없습니다. PDF 정보의 작성일은 2023-09-05입니다.
+@info 기관 | 일리노이 대학교 어배너-섐페인, ECE 470 Introduction to Robotics (원본이 이 강좌 사이트에 있음)
+@info 원본 | [publish.illinois.edu/ece470-intro-robotics/files/2024/02/ECE470Lec5-2.pdf](http://publish.illinois.edu/ece470-intro-robotics/files/2024/02/ECE470Lec5-2.pdf) (본문 글자는 학습자 파일과 같고, 파일 바이트는 138바이트 다름)
+@info 라이선스 | 표기 없음. 개인 학습용으로만 옮겼으며 다른 사람과 공유하지 않습니다.
+@info 이 번역 | 비공식 한국어 학습 번역, 2026-11-18. 그림은 데모와 글로 대신했습니다.
+
+## 2쪽 동차 변환 행렬
+
+**정의.** 특수 유클리드 군(special Euclidean group) $SE(3)$는 다음 꼴의 4×4 행렬의 집합입니다.
+
+$$
+T = T(R, p) = \begin{bmatrix} R & p \\ 0 & 1 \end{bmatrix}
+$$
+
+여기서 $R \in SO(3)$, $p \in \mathbb R^3$이고 $0 = (0, 0, 0)$입니다.
+
+$T$의 역행렬은 다음과 같습니다.
+
+$$
+T^{-1} = \begin{bmatrix} R^\top & -R^\top p \\ 0 & 1 \end{bmatrix}
+$$
+
+특히 $T^{-1} \in SE(3)$입니다. $T_1, T_2 \in SE(3)$이면 $T_1T_2 \in SE(3)$입니다.
+
+## 3쪽 동차 변환 행렬의 성질
+
+$T_1, T_2, T_3 \in SE(3)$이면 $(T_1T_2)T_3 = T_1(T_2T_3)$입니다. 결합 법칙(associative)이 성립합니다. 어느 두 개를 먼저 곱할지는 고를 수 있지만, **순서는 바꿀 수 없습니다**(일반적으로 $T_1T_2 \ne T_2T_1$).
+
+$$
+T(R,p)\begin{bmatrix} x \\ 1 \end{bmatrix} = \begin{bmatrix} Rx + p \\ 1 \end{bmatrix}
+$$
+
+$\begin{bmatrix} x \\ 1\end{bmatrix} \in \mathbb R^4$를 $x \in \mathbb R^3$의 동차 표현(homogeneous representation)이라고 부릅니다.
+
+$T$는 다음 관계를 만족합니다.
+
+$$
+\|Tx - Ty\| = \|x - y\|,\qquad (Tx - Tz)^\top (Ty - Tz) = (x - z)^\top (y - z)
+$$
+
+그래서 강체 운동(rigid motion)이라는 이름이 붙었습니다. 길이와 각을 보존하므로 단단한 물체의 모양을 보존합니다.
+
+::note 슬라이드의 두 번째 식은 PDF 글자 추출에서 전치 기호가 빠져 보입니다. 내적을 뜻하는 식이므로 $\top$를 넣어 옮겼습니다.
+
+## 4쪽 동차 변환 행렬의 쓰임
+
+변환 행렬 $T \in SE(3)$는 다음에 쓸 수 있습니다.
+
+1. 3차원 강체의 배치(configuration, 위치와 자세)를 나타냅니다.
+2. 배치를 적는 기준 좌표계를 바꿉니다.
+3. 좌표계를 움직여 운동을 적습니다.
+
+평면의 경우에 설명한 것과 비슷합니다. 다음 슬라이드에서 세 쓰임을 차례로 설명합니다.
+
+## 5쪽부터 6쪽 배치를 나타내기와 기준 바꾸기
+
+여러 링크로 된 기구에 기준 좌표계 a(본문은 s로도 씀)와 물체 좌표계 b, c가 있다고 합시다. s에 대한 b의 자세와 위치 $(R_{sb}, p_{sb})$, b에 대한 c의 자세와 위치 $(R_{bc}, p_{bc})$를 적을 수 있습니다. $T_1 = T(R_{sb}, p_{sb})$, $T_2 = T(R_{bc}, p_{bc})$를 만듭니다.
+
+기준 좌표계를 바꾸는 규칙은 다음과 같습니다.
+
+$$
+T_{ab}\,T_{bc} = T_{ac},\qquad T_{ab}\,v_b = v_a
+$$
+
+## 7쪽부터 8쪽 좌표계와 벡터 움직이기
+
+좌표계 $T_{sb}$가 있을 때, 이것을 회전 $R = (\bar\omega, \theta)$만큼 돌리고 벡터 $p$만큼 옮기고 싶다고 합시다. 링크의 운동을 적을 때 쓸모가 있습니다.
+
+회전과 이동이 **어느 좌표계 기준**으로 적혀 있는지, **회전과 이동 중 무엇을 먼저** 하는지에 주의해야 합니다.
+
+다음과 같이 정의합니다.
+
+$$
+\mathrm{Rot}(\bar\omega,\theta) = \begin{bmatrix} R & 0 \\ 0 & 1\end{bmatrix},\qquad
+\mathrm{Trans}(p) = \begin{bmatrix} I & p \\ 0 & 1\end{bmatrix},\qquad
+T(R,p) = \begin{bmatrix} R & p \\ 0 & 1\end{bmatrix}
+$$
+
+::fig 왼쪽 그림: 좌표계 {b}를 ① {s}의 $\hat z_s$ 축 둘레로 돌리고 ② {s}의 축을 따라 옮겨 {b′}가 됩니다. 오른쪽 그림: 같은 회전과 이동을 {b} 자신의 축 기준으로 하면 {b″}가 되고, 결과가 다릅니다.
+
+- $T_{sb}$의 **왼쪽에** Rot, Trans, T를 곱하면 s 좌표계 기준으로 해석합니다.
+- $T_{sb}$의 **오른쪽에** Rot, Trans, T를 곱하면 b 좌표계 기준으로 해석합니다.
+- $T_{sb}$에 "가장 가까운" 동작이 먼저 실행됩니다(회전이든 이동이든). 왼쪽 곱에서는 $T(R,p) = \mathrm{Trans}(p)\,\mathrm{Rot}(\bar\omega,\theta)$이므로 먼저 돌리고 나서 옮깁니다.
+- 예: $\bar\omega = (0,0,1)$, $p = (0,2,0)$, $\theta = 90$.
+
+::demo displace
+
+## 9쪽부터 10쪽 예제: 이동 로봇 위의 팔
+
+::fig 바퀴 달린 받침대 위에 로봇 팔이 있습니다. 받침대에 좌표계 {b}, 팔 끝에 {c}, 집을 물체에 {e}, 천장의 카메라에 {d}, 바닥의 고정 기준에 {a}가 붙어 있습니다.
+
+- 바퀴 달린 받침대에 로봇 팔이 달려 있고, 카메라는 천장에 고정되어 있습니다. b는 물체(받침대) 좌표계, c는 끝단(end-effector) 좌표계, e는 집을 물체의 좌표계입니다. 고정된 기준 좌표계는 a입니다. $T_{ad}$(기준 좌표계에서 본 카메라 위치)는 안다고 가정합니다.
+- 카메라 측정으로 $T_{db}$를 구할 수 있습니다. $T_{bc}$는 관절 각도 측정으로 계산할 수 있습니다.
+- 물체를 집으려면 끝단에서 본 물체의 위치 $T_{ce}$가 필요합니다.
+
+목표는 $T_{ce}$를 구하는 것입니다. 다음 관계가 있습니다.
+
+$$
+T_{ab}\,T_{bc}\,T_{ce} = T_{ae} = T_{ad}\,T_{de}
+$$
+
+받침대의 위치 $T_{ab}$가 필요합니다. $T_{ab} = T_{ad}\,T_{db}$로 구합니다. 따라서
+
+$$
+T_{ce} = (T_{ad}\,T_{db}\,T_{bc})^{-1}\,T_{ad}\,T_{de}
+$$
+
+::note 같은 예제가 Modern Robotics 3.3.1절 예제 3.19(책 93쪽)에 있습니다. 슬라이드 9쪽의 "$T_{ab}$, the position of the wheelbase with respect to the body frame"은 글자 그대로는 "물체 좌표계에 대한 받침대 위치"지만, 식 $T_{ab} = T_{ad}T_{db}$로 보면 기준 a에서 본 받침대 b의 자세입니다.
+
+## 11쪽 움직이는 좌표계의 선속도와 각속도
+
+{s}와 {b}를 각각 기준 좌표계와 물체 좌표계라고 합시다. 각속도와 선속도를 두 좌표계에서 표현하려고 합니다.
+
+$T_{sb}(t) = T(t) = \begin{bmatrix} R(t) & p(t) \\ 0 & 1\end{bmatrix}$라 둡니다. 그러면
+
+$$
+\dot T = \begin{bmatrix} \dot R & \dot p \\ 0 & 0 \end{bmatrix}
+$$
+
+앞에 $T^{-1}$을 곱하면
+
+$$
+T^{-1}\dot T = \begin{bmatrix} R^\top & -R^\top p \\ 0 & 1 \end{bmatrix}\begin{bmatrix} \dot R & \dot p \\ 0 & 0 \end{bmatrix}
+= \begin{bmatrix} R^\top\dot R & R^\top\dot p \\ 0 & 0 \end{bmatrix}
+= \begin{bmatrix} [\omega_b] & v_b \\ 0 & 0 \end{bmatrix}
+$$
+
+$\dot p$는 s에서 본 b 원점의 선속도이고, $v_b$는 이 속도를 b에서 표현한 것입니다.
+
+## 12쪽 물체 트위스트
+
+행렬 $T^{-1}\dot T$에는 자유로운 값이 6개 있습니다($\omega_b$에 3개, $v_b$에 3개). 이것을 벡터 하나로 모읍니다.
+
+$$
+\mathcal V_b = \begin{bmatrix} \omega_b \\ v_b \end{bmatrix}
+$$
+
+$\mathcal V_b$를 물체 좌표계에서 본 공간 속도, 또는 물체 트위스트(body twist)라고 부릅니다. 괄호 표기도 씁니다.
+
+$$
+[\mathcal V_b] := \begin{bmatrix} [\omega_b] & v_b \\ 0 & 0 \end{bmatrix}
+$$
+
+$[\omega_b]$는 반대칭 행렬(skew-symmetric matrix)이지만 $[\mathcal V_b]$는 그렇지 않다는 것을 기억합니다.
+
+## 13쪽부터 14쪽 기준 좌표계에서 본 속도, 공간 트위스트
+
+각속도의 경우, 오른쪽에 $R^{-1}$을 곱하면 기준 좌표계에서 본 각속도가 나왔습니다. 여기서는 어떻게 되는지 봅시다.
+
+$$
+\dot T\,T^{-1} = \begin{bmatrix} \dot R & \dot p \\ 0 & 0\end{bmatrix}\begin{bmatrix} R^\top & -R^\top p \\ 0 & 1 \end{bmatrix}
+= \begin{bmatrix} \dot R R^\top & \dot p - \dot R R^\top p \\ 0 & 0 \end{bmatrix}
+=: \begin{bmatrix} [\omega_s] & v_s \\ 0 & 0 \end{bmatrix}
+$$
+
+앞에서 $\dot R R^\top = [\omega_s]$가 {s}에서 본 각속도임을 보았습니다. 그런데 s에서 본 선속도는 (정의상) 그냥 $\dot p$입니다. $v_s$를 해석해 봅시다.
+
+$$
+v_s = \dot p - [\omega_s]p = \dot p - \omega_s \times p = \dot p + \omega_s \times (-p)
+$$
+
+$v_s$는 고정 좌표계에서 본 물체 좌표계 원점의 선속도($\dot p$)가 **아닙니다**. 아주 큰 강체가 b에 붙어 있어서 s의 원점까지 덮는다고 상상해 봅시다. 이 강체에서 s의 원점에 있는 점의 속도는 얼마일까요? 두 성분이 있습니다. 물체 전체의 운동 $\dot p$와, 물체의 회전 때문에 생기는 $\omega_s \times (-p)$입니다. 이 합이 $v_s$입니다.
+
+## 15쪽부터 16쪽 트위스트 사이의 관계와 수반 표현
+
+$[\mathcal V_s]$와 $[\mathcal V_b]$는 다음 관계로 이어집니다.
+
+$$
+[\mathcal V_b] = T^{-1}[\mathcal V_s]\,T,\qquad [\mathcal V_s] = T[\mathcal V_b]\,T^{-1}
+$$
+
+위 식의 $\dot T$를 $[\mathcal V_s]$나 $[\mathcal V_b]$로 바꿔 넣으면 얻습니다. 이제 이 관계를 $\mathcal V_s$와 $\mathcal V_b$로 직접 적어 봅시다. 곱을 풀어 쓰면
+
+$$
+[\mathcal V_s] = \begin{bmatrix} R[\omega_b]R^\top & -R[\omega_b]R^\top p + R v_b \\ 0 & 0 \end{bmatrix}
+$$
+
+$R[\omega]R^\top = [R\omega]$와 $[\omega]p = \omega\times p = -p\times\omega = -[p]\omega$를 쓰면 다음처럼 간단해집니다.
+
+$$
+\begin{bmatrix} \omega_s \\ v_s \end{bmatrix} = \begin{bmatrix} R & 0 \\ [p]R & R \end{bmatrix}\begin{bmatrix} \omega_b \\ v_b \end{bmatrix}
+$$
+
+나중을 위해 정의를 적어 둡니다.
+
+$$
+\mathrm{Ad}_T = \begin{bmatrix} R & 0 \\ [p]R & R \end{bmatrix} \in \mathbb R^{6\times 6}
+$$
+
+이것을 $T = (R,p) \in SE(3)$의 수반 표현(adjoint representation)이라고 부릅니다. $\mathrm{Ad}_T(\mathcal V) := \mathrm{Ad}_T\,\mathcal V$를 $T$의 수반 사상(adjoint map)이라고 부릅니다. 만든 방법에서 바로 다음이 나옵니다.
+
+$$
+\mathcal V' = \mathrm{Ad}_T\,\mathcal V \iff [\mathcal V'] = T[\mathcal V]T^{-1}
+$$
+
+수반 사상은 쉽게 확인할 수 있는 성질을 가집니다.
+
+$$
+\mathrm{Ad}_{T_1}\mathrm{Ad}_{T_2} = \mathrm{Ad}_{T_1T_2},\qquad \mathrm{Ad}_{T^{-1}} = (\mathrm{Ad}_T)^{-1}
+$$
+
+## 17쪽부터 18쪽 예제
+
+운동은 점 $r$을 지나는 축 둘레로 2 rad/s로 도는 순수 회전입니다. $r_s = (2, -1, 0)$, $r_b = (2, -1.4, 0)$, $\omega_s = (0, 0, 2)$, $\omega_b = (0, 0, -2)$입니다. 자동차 좌표계의 위치는 다음과 같습니다.
+
+$$
+T_{sb} = \begin{bmatrix} R_{sb} & p_{sb} \\ 0 & 1\end{bmatrix} = \begin{bmatrix} -1 & 0 & 0 & 4 \\ 0 & 1 & 0 & 0.4 \\ 0 & 0 & -1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+$$
+
+$v_x$는 좌표계 x의 원점에 있는 점의 속도라는 것을 떠올립시다. 원점이 물체 밖에 있으면 물체가 무한히 크다고 가정합니다.
+
+$$
+v_b = \omega_b \times (-r_b) = (2.8, 4, 0),\qquad v_s = \omega_s\times(-r_s) = (-2, -4, 0)
+$$
+
+축이 $x_s, y_s, z_s$와 평행하고 $r$에 중심을 둔 좌표계에서 $v$는 얼마일까요? $\mathcal V_s = [\omega_s, v_s] = [\mathrm{Ad}_{T_{sb}}]\mathcal V_b$임을 확인할 수 있습니다.
+
+::note 이 자동차 예제는 Modern Robotics 3.3.2절 그림 3.18(책 100쪽)과 같습니다. 마지막 질문의 답은 0입니다. 회전축 위의 점은 움직이지 않기 때문입니다($\omega\times 0 = 0$).
+
+::code code/ece470_twists.py
+
+::diff 이 슬라이드의 $T_{ab}$는 교재의 $T_{AB}$와 같은 규칙입니다. "b를 a에서 본 자세"이고 안쪽 글자가 맞물리게 곱합니다.
+::diff 교재 2장의 회전 함수는 도를 받고, 이 슬라이드의 각속도는 rad/s입니다. 7쪽 예제의 $\theta = 90$은 단위 없이 적혔지만 도입니다.
+::diff 교재는 "관절마다 오른쪽에 곱한다"만 다룹니다. 이 슬라이드는 왼쪽 곱(고정 좌표계 기준)과 오른쪽 곱(움직이는 좌표계 기준)을 구별합니다. 교재 방식은 늘 오른쪽 곱, 즉 직전 관절 좌표계 기준입니다.
+::diff 트위스트 $\mathcal V = (\omega, v)$는 각속도를 먼저, 선속도를 뒤에 적습니다(Modern Robotics와 같음). 교재 3.5절의 야코비안은 손끝 위치 속도만 다루고, 3차원 6자유도 예제(`b14_jac6.py`)에서 위치 3개를 먼저, 자세 3개를 뒤에 놓습니다. 순서가 반대이니 섞어 쓰지 않습니다.
+
+::class s32 | 3.2 동차 변환 사슬
+::wiki a-tm | 위키 번역: 변환 행렬

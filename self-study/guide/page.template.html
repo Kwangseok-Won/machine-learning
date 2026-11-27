@@ -1,0 +1,1078 @@
+<title>혼자 푸는 사다리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic+Coding:wght@400;700&family=Orbit&display=swap">
+<style>
+/* Layout: same occupancy-grid world as the tracing page. The ground is unexplored space, panels are explored
+   free space, the dark wall marks where you stand. Tabs run along the top; each stage is one panel on the ladder. */
+:root{
+  --unknown:#D7DEE2; --unknown-2:#CCD5DA; --free:#F6F8F8; --cell:#FFFFFF; --wall:#212B31; --ink:#162026; --ink-2:#47545D; --line:#B3BEC5;
+  --queue:#00706B; --queue-soft:#CFE9E6; --stack:#A81F5B; --stack-soft:#F5D9E5;
+  --now:#F2B44C; --now-ink:#2B1C00; --ok:#146B3A; --ok-soft:#D5EEDF; --no:#AE2A1F; --no-soft:#F8DDD9;
+  --on-wall:#F2F5F6;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono","Nanum Gothic Coding",Consolas,"Malgun Gothic",monospace;
+  --t-xs:12px; --t-sm:13.5px; --t-md:15.5px; --t-lg:20px; --t-xl:clamp(30px,4.4vw,42px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --unknown:#11171B; --unknown-2:#182025; --free:#1B2329; --cell:#232D34; --wall:#55636D; --ink:#E8EDEF; --ink-2:#A9B6BD; --line:#3A464E;
+    --queue:#55CFC5; --queue-soft:#123A38; --stack:#F480AE; --stack-soft:#47182E;
+    --now:#F2B44C; --now-ink:#2B1C00; --ok:#74D19B; --ok-soft:#14382A; --no:#F4968B; --no-soft:#4A1F1A; --on-wall:#10161A;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --unknown:#11171B; --unknown-2:#182025; --free:#1B2329; --cell:#232D34; --wall:#55636D; --ink:#E8EDEF; --ink-2:#A9B6BD; --line:#3A464E;
+  --queue:#55CFC5; --queue-soft:#123A38; --stack:#F480AE; --stack-soft:#47182E;
+  --now:#F2B44C; --now-ink:#2B1C00; --ok:#74D19B; --ok-soft:#14382A; --no:#F4968B; --no-soft:#4A1F1A; --on-wall:#10161A;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background-color:var(--unknown);
+  background-image:linear-gradient(var(--unknown-2) 1px,transparent 1px),linear-gradient(90deg,var(--unknown-2) 1px,transparent 1px);
+  background-size:28px 28px;color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1040px;margin-inline:auto;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+button{font:inherit;color:inherit}
+a{color:var(--queue);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+
+.top{display:grid;gap:6px;max-width:74ch}
+.top h1{font-family:var(--display);font-weight:400;font-size:var(--t-xl);line-height:1.15;letter-spacing:.01em;word-spacing:-.22em;text-wrap:balance}
+.thesis{color:var(--ink-2);text-wrap:pretty}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{display:flex;align-items:center;min-height:40px;padding:6px 14px;background:var(--free);border:1px solid var(--line);border-radius:3px;cursor:pointer;font-size:var(--t-sm)}
+.tab:hover{border-color:var(--ink)}
+.tab[aria-pressed="true"]{background:var(--wall);border-color:var(--wall);color:var(--on-wall);font-weight:600}
+.pane{display:grid;gap:18px;min-width:0}
+
+/* shared pieces */
+.panel{background:var(--free);border:1px solid var(--line);border-radius:3px}
+.card{padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card h3{font-size:var(--t-md);font-weight:600;text-wrap:balance}
+.card p,.card li{font-size:var(--t-sm);text-wrap:pretty}
+.sec{display:grid;gap:10px;min-width:0}
+.sec>h2{font-size:var(--t-lg);line-height:1.35;font-weight:600;text-wrap:balance}
+.sec>.lead{max-width:72ch;text-wrap:pretty}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.quiet{color:var(--ink-2);font-size:var(--t-sm)}
+.small{font-size:var(--t-xs);color:var(--ink-2);max-width:80ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.list{display:grid;gap:8px}
+.bul{display:grid;gap:3px;padding-left:1.1em;list-style:disc}
+.bul li::marker{color:var(--ink-2)}
+.bul code{white-space:nowrap}
+.lab{font-size:var(--t-xs);color:var(--ink-2);letter-spacing:.04em;font-weight:600}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:var(--t-sm)}
+.kv dt{color:var(--ink-2);font-size:var(--t-xs);font-weight:600;letter-spacing:.04em;padding-top:2px}
+
+.chip{display:inline-flex;align-items:center;padding:1px 8px;border:1px solid var(--line);background:var(--cell);font-size:var(--t-xs);border-radius:2px;line-height:1.6;color:var(--ink)}
+.chip.seen{background:var(--stack-soft);border-color:var(--stack)}
+.chip.ok{background:var(--ok-soft);border-color:var(--ok)}
+.chip.no{background:var(--no-soft);border-color:var(--no)}
+.chip.now{background:var(--now);border-color:var(--now);color:var(--now-ink)}
+.chip.q{background:var(--queue-soft);border-color:var(--queue)}
+.chip.mute{background:var(--unknown);border-color:var(--unknown);color:var(--ink-2)}
+.lv{font-family:var(--mono);font-size:var(--t-xs);font-weight:600;padding:1px 6px;background:var(--wall);color:var(--on-wall);border-radius:2px;line-height:1.6}
+.tag{font-size:var(--t-xs);color:var(--ink-2);border:1px dashed var(--line);padding:0 7px;border-radius:2px;line-height:1.7}
+.sn{display:inline-grid;place-items:center;min-width:28px;height:28px;padding-inline:4px;background:var(--unknown);font-family:var(--mono);font-size:var(--t-sm);font-weight:600;font-variant-numeric:tabular-nums}
+.count{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+.btn{padding:7px 13px;min-height:38px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-size:var(--t-sm);border-radius:2px;text-align:left}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.go{background:var(--wall);border-color:var(--wall);color:var(--on-wall);font-weight:600}
+.btn[aria-pressed="true"]{background:var(--queue-soft);border-color:var(--queue);font-weight:600}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:var(--t-xs)}
+.segs{display:flex;flex-wrap:wrap;gap:0}
+.seg{padding:7px 13px;min-height:38px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-size:var(--t-sm)}
+.seg+.seg{margin-left:-1px}
+.seg[aria-pressed="true"]{background:var(--queue);border-color:var(--queue);color:var(--free);font-weight:600}
+.seg .count{color:inherit;margin-left:6px}
+
+/* code */
+.code{font-family:var(--mono);font-size:var(--t-sm);line-height:1.62;overflow-x:auto;padding-block:8px;tab-size:4;background:var(--cell);border:1px solid var(--line)}
+.code .l{display:grid;grid-template-columns:34px auto;min-width:max-content;padding-right:14px}
+.code .n{color:var(--ink-2);text-align:right;padding-right:12px;user-select:none;font-variant-numeric:tabular-nums}
+.code .c{white-space:pre}
+.code.empty{padding:10px 12px;color:var(--ink-2);font-family:var(--body)}
+
+/* options */
+.opts{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{display:flex;gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-size:var(--t-sm);line-height:1.45;border-radius:2px;min-width:0}
+.opt .k{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2)}
+.opt .o{font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default;color:var(--ink-2)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.opt.wrong{background:var(--no-soft);border-color:var(--no);color:var(--ink)}
+.opt.pl{font-family:var(--mono);white-space:pre;overflow-x:auto}
+.opt.flash{background:var(--no-soft);border-color:var(--no)}
+.fb{font-size:var(--t-sm);text-wrap:pretty}
+.fb b{font-weight:600}
+.fb.ok b{color:var(--ok)} .fb.no b{color:var(--no)}
+.q{font-weight:600;text-wrap:pretty}
+
+/* ladder */
+.stage{display:grid}
+.stage-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 14px}
+.stage-h h3{font-size:var(--t-md);font-weight:600;flex:1 1 220px}
+.stage.here .stage-h .sn{background:var(--now);color:var(--now-ink)}
+.stage-m{padding:0 14px 12px;display:grid;gap:6px;font-size:var(--t-sm);max-width:86ch}
+.prep{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-sm)}
+.probs>li{padding:12px 14px;display:grid;gap:8px;border-top:1px solid var(--line);min-width:0}
+.ph{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ph a.pt{font-weight:600;color:var(--ink);text-decoration-color:var(--line)}
+.ph a.pt:hover{text-decoration-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hints{display:grid;gap:6px}
+.hint{padding:8px 10px;background:var(--cell);border:1px solid var(--line);font-size:var(--t-sm);text-wrap:pretty;max-width:86ch}
+.hint b{font-family:var(--mono);font-size:var(--t-xs);margin-right:6px}
+.confirm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--cell);border:2px solid var(--now)}
+.confirm p{font-size:var(--t-sm);flex:1 1 220px}
+.review{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:var(--t-sm)}
+.kit{display:grid;gap:12px}
+.kit-part{display:grid;gap:4px}
+.kit-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+
+/* tables */
+.tw{overflow-x:auto;background:var(--free);border:1px solid var(--line);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:var(--t-sm)}
+table.wide{min-width:640px}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:var(--t-xs);letter-spacing:.04em;color:var(--ink-2);font-weight:600}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+td code,.card code,.prose code{font-family:var(--mono);font-size:.93em}
+
+/* prose tabs */
+.prose{display:grid;gap:10px;max-width:74ch}
+.prose p{text-wrap:pretty}
+.steps{display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.steps .sn{background:var(--wall);color:var(--on-wall)}
+.steps b{font-weight:600}
+.err{display:grid;gap:2px;padding:8px 10px;background:var(--no-soft);font-size:var(--t-sm)}
+.err .w{font-family:var(--mono);font-size:var(--t-xs);color:var(--no)}
+.start-link{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;padding:8px 10px;background:var(--queue-soft);border:1px solid var(--queue)}
+.start-link a{font-weight:600}
+.more{display:grid;gap:3px;font-size:var(--t-sm)}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+.verdict:first-child{border-top:0}
+.verdict .chip{min-width:3.4em;justify-content:center}
+
+@media (prefers-reduced-motion:no-preference){
+  .opt,.btn,.tab{transition:background-color .12s linear,border-color .12s linear}
+}
+/*__SITE_NAV_CSS__*/
+</style>
+
+<!--__SITE_NAV__-->
+<div class="wrap">
+  <header class="top">
+    <h1>혼자 푸는 사다리</h1>
+    <p class="thesis">지금 위치를 재고, 하루 한 문제씩, 베끼지 않고 올라갑니다.</p>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="탭"></nav>
+
+  <main>
+    <section class="pane" id="panel-today" aria-label="오늘"></section>
+    <section class="pane" id="panel-start" aria-label="출발점" hidden></section>
+    <section class="pane" id="panel-ladder" aria-label="사다리" hidden></section>
+    <section class="pane" id="panel-drills" aria-label="연습" hidden></section>
+
+    <section class="pane" id="panel-method" aria-label="방법" hidden>
+      <div class="sec prose">
+        <h2>문제 하나를 푸는 순서 (40~50분)</h2>
+        <ol class="steps">
+          <li><span class="sn">1</span><p><b>5분.</b> 문제를 내 말로 한 줄로 적습니다. 입력과 출력과 제한을 적고, 예시를 손으로 풉니다.</p></li>
+          <li><span class="sn">2</span><p><b>10분.</b> 가장 단순한 방법을 말로 적습니다. 느려도 됩니다. 어떤 도구인지 고릅니다.</p></li>
+          <li><span class="sn">3</span><p><b>20분.</b> 코드를 씁니다. 넘어가기 전에 입력 세 개를 넣습니다. 예시, 비었거나 답이 없는 경우, 경계값입니다.</p></li>
+          <li><span class="sn">4</span><p><b>막히면.</b> 15분 동안 진전이 없으면 힌트 1을 엽니다. 다시 10분 뒤 힌트 2, 다시 10분 뒤 힌트 3을 엽니다.</p></li>
+          <li><span class="sn">5</span><p><b>그래도 안 되면.</b> 풀이를 읽고, 닫고, 다음 날 빈 화면에서 다시 풉니다.</p></li>
+        </ol>
+      </div>
+      <div class="grid2">
+        <section class="panel card">
+          <h3>베끼기를 끊는 규칙</h3>
+          <p>풀이를 보면서 타이핑하지 않습니다. 읽고, 닫고, 다음 날 씁니다.</p>
+          <p>"풀이를 봤다"로 표시하면 1일, 3일, 7일 뒤에 다시 풀 날을 알려 줍니다. 그날은 오늘 탭에 나옵니다.</p>
+        </section>
+        <section class="panel card">
+          <h3>예전에 풀이를 본 문제</h3>
+          <p>사다리에서 <span class="chip seen legend">풀이를 본 적 있음</span>이 붙은 문제는 예전 노트북에 풀이가 남아 있는 문제입니다.</p>
+          <p>기억으로 푸는지 실력으로 푸는지 구분하기 어렵습니다. 그래서 빈 화면에서 풀어도 다시 풀기 일정을 거칩니다.</p>
+        </section>
+        <section class="panel card">
+          <h3>LLM 규칙</h3>
+          <p>알고리즘 연습 시간에는 문제를 LLM에 붙여 넣지 않습니다. 다 푼 뒤에 내 코드의 설명이나 개념을 묻는 데만 씁니다.</p>
+          <p>근거입니다. Shen &amp; Tamkin(2026)의 무작위 실험에서 AI에 작업을 맡긴 쪽의 평가 점수가 17% 낮았습니다. 설명과 개념 질문만 한 사용 방식은 학습이 유지됐습니다.</p>
+          <p><a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener noreferrer">논문 보기 (arXiv 2601.20245)</a></p>
+        </section>
+        <section class="panel card">
+          <h3>설명을 듣는 것과 할 수 있는 것은 다릅니다</h3>
+          <p>Carpenter 외(2013)에서 유창한 강의는 배웠다는 느낌만 높였습니다.</p>
+          <p>동료와 공부할 때는 내가 내 코드의 실행 순서를 소리 내어 말하고, 동료가 틀린 곳을 잡습니다.</p>
+          <p><a href="https://doi.org/10.3758/s13423-013-0442-z" target="_blank" rel="noopener noreferrer">논문 보기 (doi 10.3758/s13423-013-0442-z)</a></p>
+        </section>
+        <section class="panel card">
+          <h3>추적 먼저</h3>
+          <p>Xie, Nelson &amp; Ko(2018)의 초보 24명 실험에서 줄 단위 추적을 5~10분 배운 쪽의 추적 점수가 높았습니다. 소규모 실험 하나입니다.</p>
+          <p>재귀, BFS, DP를 한 줄씩 따라가는 연습은 <a href="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" target="_blank" rel="noopener noreferrer">꺼내는 순서</a> 페이지에서 합니다.</p>
+        </section>
+        <section class="panel card">
+          <h3>근거의 한계</h3>
+          <p>15분 뒤 힌트 같은 시간 규칙과 단계 순서는 실용 규칙입니다. 연구로 확인한 규칙은 아닙니다.</p>
+        </section>
+        <section class="panel card">
+          <h3>하루 분량</h3>
+          <p>오전 알고리즘 시간 50~60분을 씁니다. 다시 풀 문제 하나(10~15분)와 새 문제 하나(40분)입니다. 주 5일입니다.</p>
+        </section>
+        <section class="panel card">
+          <h3>기대치 (추정)</h3>
+          <p>1단계부터 10단계까지 새 문제가 47개입니다. 하루 한 문제면 10~13주입니다.</p>
+          <p>0단계에 머무는 기간은 사람마다 다릅니다.</p>
+        </section>
+        <section class="panel card">
+          <h3>졸업 기준</h3>
+          <p>프로그래머스 Lv.2 목록에서 처음 보는 문제 5개를 골라 각 40분, 힌트 없이 풉니다. 3개 이상 풀면 Lv.2 독립입니다.</p>
+          <p><a href="https://school.programmers.co.kr/learn/challenges?order=recent&amp;levels=2&amp;languages=python3" target="_blank" rel="noopener noreferrer">프로그래머스 Lv.2 파이썬 문제 목록</a></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="pane" id="panel-robot" aria-label="로봇까지" hidden>
+      <div class="sec" id="robot-now"></div>
+
+      <div class="sec">
+        <h2>실제 로봇 코드에서 본 것</h2>
+        <p class="small">조사에서 확인한 것입니다. 2026-11-11에 원본 소스와 채용 공고를 대조했습니다.</p>
+        <div class="tw"><table>
+          <thead><tr><th>주제</th><th>실제 코드의 모습</th><th>예</th></tr></thead>
+          <tbody>
+            <tr><td>탐색</td><td>반복문과 큐로 돕니다.</td><td>Nav2 Smac Planner는 <code>std::priority_queue</code>, slam_toolbox는 <code>std::queue</code>로 도는 BFS, PCL 유클리드 군집화는 큐와 processed 표시입니다.</td></tr>
+            <tr><td>재귀</td><td>깊이가 정해진 트리에 남아 있습니다.</td><td>Cartographer의 분기 한정 탐색, DBoW2, 행동 트리</td></tr>
+            <tr><td>DP</td><td>표를 거꾸로 채우는 반복문입니다.</td><td>Apollo 속도 계획, Crocoddyl DDP</td></tr>
+            <tr><td>SLAM 백엔드</td><td>선형대수, 확률, 최적화입니다.</td><td></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="sec">
+        <h2>채용 공고 표본 (국내 8건, 해외 19건)</h2>
+        <ul class="bul lead">
+          <li>재귀, DFS, BFS, DP를 이름으로 요구한 공고는 없었습니다.</li>
+          <li>C++는 거의 공통 필수입니다.</li>
+          <li>SLAM과 모션 플래닝 직무는 대부분 석사 이상이거나 경력 3~5년입니다.</li>
+          <li>코딩 테스트 단계가 있는 공고(카카오모빌리티, 뷰런)와 알고리즘, 자료구조 이해를 요구하는 공고(베어로보틱스)가 있습니다.</li>
+          <li>표본이 작습니다.</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h2>여섯 줄기</h2>
+        <div class="tw"><table>
+          <thead><tr><th>줄기</th><th>할 일</th></tr></thead>
+          <tbody>
+            <tr><td>알고리즘</td><td>이 사다리입니다.</td></tr>
+            <tr><td>C++</td><td>6단계 뒤에 시작합니다. 파이썬으로 푼 스택, 큐, BFS 문제를 C++로 다시 씁니다. <code>std::vector</code>, <code>std::queue</code>, <code>std::priority_queue</code>, <code>std::unordered_map</code>을 씁니다.</td></tr>
+            <tr><td>수학</td><td>선형대수가 먼저입니다. 순서는 아래에 있습니다.</td></tr>
+            <tr><td>ROS 2와 리눅스</td><td>과정 교재 로봇 제어 21~31장</td></tr>
+            <tr><td>로봇 알고리즘</td><td>과정 교재 로봇 제어 1~15장(기구학 1~5장, 모터와 PID 6~10장, 경로 계획 11~15장). 실습 rb-lab11-astar에서 bfs와 astar를 빈 함수에서 쓰고 테스트 11개를 통과합니다. 실습 rb-lab29-bt는 행동 트리 tick과 재귀입니다. 파이썬 백과 3권 13장(경로 계획), 11장(SLAM), 16장(MPC).</td></tr>
+            <tr><td>실무 습관</td><td>git, 테스트(과정 교재 파이썬 15장), 오류 메시지 읽기, 남의 소스 읽기</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="grid2">
+        <section class="panel card">
+          <h3>수학 순서</h3>
+          <p class="quiet">TT Lab 블로그 "로봇공학에 필요한 수학, 순서대로"를 요약했습니다.</p>
+          <ol class="steps">
+            <li><span class="sn">1</span><p>선형대수</p></li>
+            <li><span class="sn">2</span><p>삼각법과 회전</p></li>
+            <li><span class="sn">3</span><p>미적분과 자코비안</p></li>
+            <li><span class="sn">4</span><p>미분방정식과 제어</p></li>
+            <li><span class="sn">5</span><p>확률과 추정</p></li>
+            <li><span class="sn">6</span><p>최적화</p></li>
+          </ol>
+          <p>글의 요지는 "행렬 곱과 atan2만 들고 시작해도 팔은 움직입니다"입니다.</p>
+          <p>그 글이 미뤄도 된다고 한 것은 추상 벡터공간의 공리, 행렬식의 여인수 전개, 리 군, LQR, 팩터 그래프입니다.</p>
+          <p>행렬식은 넓이와 부피가 몇 배가 되는지, 0이면 역행렬이 없다는 뜻을 잡는 데서 멈춥니다. 랭크는 특이점 분석에, 그레이디언트는 최적화와 자코비안에 쓰입니다.</p>
+          <p><a href="https://ttlab.hopto.org/blog/electronics/2026-08-02-math-you-need-for-robotics" target="_blank" rel="noopener noreferrer">원문 읽기</a></p>
+        </section>
+        <section class="panel card">
+          <h3>로봇소프트웨어개발기사</h3>
+          <p class="quiet">Q-Net에서 2026-11-12에 확인했습니다.</p>
+          <dl class="kv">
+            <dt>시행</dt><dd>한국산업인력공단</dd>
+            <dt>수수료</dt><dd>필기 19,400원, 실기 30,300원</dd>
+            <dt>2026년</dt><dd>필기 8월 7일~9월 1일, 실기 10월 24일~11월 15일, 최종 발표 12월 11일입니다.</dd>
+            <dt>2025년</dt><dd>필기 65명 응시, 34명 합격(52.3%). 실기 24명 응시, 11명 합격(45.8%).</dd>
+            <dt>2019~2025 누계</dt><dd>필기 225명 응시, 96명 합격. 실기 68명 응시, 41명 합격.</dd>
+            <dt>출제기준</dt><dd>적용 기간 2025.1.1~2027.12.31</dd>
+            <dt>확인 못 함</dt><dd>필기 과목 구성과 응시자격은 Q-Net 본문에서 확인하지 못했습니다. 자료마다 과목 수가 4와 5로 엇갈립니다. 응시자격은 본인 학력과 경력으로 Q-Net에서 먼저 확인해야 합니다.</dd>
+          </dl>
+          <p>시험 범위에 경로 계획과 SLAM이 들어 있습니다. 응시와 별개로 넓게 훑는 목차로 쓸 수 있습니다.</p>
+          <p><a href="https://www.q-net.or.kr/crf005.do?id=crf00503&amp;jmCd=1178" target="_blank" rel="noopener noreferrer">Q-Net 종목 안내</a></p>
+        </section>
+        <section class="panel card">
+          <h3>Techrraforming</h3>
+          <p class="quiet">무료 학습 사이트입니다. 2026-11-12에 확인했습니다.</p>
+          <ul class="bul">
+            <li>로봇소프트웨어개발기사 필기 기출 640문항, 실기 연습 111개, 강의 114편이 있습니다.</li>
+            <li>"코딩 · C++/Python" 강의 12편은 두 언어를 나란히 다룹니다.</li>
+            <li>"코딩 · 알고리즘" 강의 5편은 이진 탐색, 정렬 기초, 스택과 큐, BFS와 DFS, 투 포인터입니다.</li>
+          </ul>
+          <p><a href="https://www.techrraforming.com/tracks" target="_blank" rel="noopener noreferrer">트랙 목록</a> · <a href="https://www.techrraforming.com/academy" target="_blank" rel="noopener noreferrer">강의 목록</a></p>
+        </section>
+        <section class="panel card">
+          <h3>그 밖의 링크</h3>
+          <ul class="bul">
+            <li><a href="https://pilab-textbook.fly.dev/" target="_blank" rel="noopener noreferrer">과정 교재</a></li>
+            <li><a href="https://github.com/playideas/python-book/tree/main/manuscript-vol3/chapters" target="_blank" rel="noopener noreferrer">파이썬 백과 3권</a></li>
+            <li><a href="https://ttlab.hopto.org/blog/tag/robotics" target="_blank" rel="noopener noreferrer">TT Lab 로보틱스 글 목록</a></li>
+            <li><a href="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" target="_blank" rel="noopener noreferrer">연습 페이지 '꺼내는 순서'</a></li>
+          </ul>
+        </section>
+      </div>
+      <div class="bar"><button type="button" class="btn go" data-act="tab" data-a="map" data-b="" data-k="tab|map|">자료 지도 열기</button></div>
+    </section>
+
+    <section class="pane" id="panel-map" aria-label="자료 지도" hidden></section>
+  </main>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const STAGES = D.ladder.stages, KIT = D.ladder.kit_rest, DR = D.drills, MAT = D.materials, KK = D.kakao, RB = D.robotics;
+const QN = DR.placement.length;
+const KEY = 'honja.v1', TABKEY = 'honja.tab';
+const TRACE_URL = 'https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f';
+const TABS = [['today', '오늘'], ['start', '출발점'], ['ladder', '사다리'], ['drills', '연습'], ['method', '방법'], ['robot', '로봇까지'], ['map', '자료 지도']];
+const LIVE = ['alone', 'hint', 'answer'];
+const GAPS = [1, 3, 7];
+const WHENS = ['지금', '과정 진도에 맞춰', '나중'];
+const ITEM = {};
+STAGES.forEach(st => st.items.forEach(it => { ITEM[String(it.id)] = { it, st }; }));
+KIT.forEach(it => { if (!ITEM[String(it.id)]) ITEM[String(it.id)] = { it, st: null }; });
+
+/* ---------- helpers ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = (url, label, cls) => `<a${cls ? ` class="${cls}"` : ''} href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+function B(label, act, a, b, cls, extra) {
+  a = a == null ? '' : String(a); b = b == null ? '' : String(b);
+  return `<button type="button" class="${cls || 'btn'}" data-act="${act}" data-a="${esc(a)}" data-b="${esc(b)}" data-k="${esc(act + '|' + a + '|' + b)}"${extra || ''}>${label}</button>`;
+}
+function codeBlock(text, empty) {
+  const lines = Array.isArray(text) ? text : String(text || '').replace(/\n$/, '').split('\n');
+  if (!lines.length || (lines.length === 1 && !lines[0])) return `<div class="code empty">${esc(empty || '')}</div>`;
+  return `<div class="code">${lines.map((l, i) => `<div class="l"><span class="n">${i + 1}</span><span class="c">${esc(l)}</span></div>`).join('')}</div>`;
+}
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function today() {
+  if (typeof window !== 'undefined' && window.__today) return window.__today;
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function addDays(s, n) { const p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+let lastStamp = 0;
+function stamp() { const t = Math.max(Date.now(), lastStamp + 1); lastStamp = t; return t; }
+function stable(x) {
+  if (Array.isArray(x)) return '[' + x.map(stable).join(',') + ']';
+  if (x && typeof x === 'object') return '{' + Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(x[k])).join(',') + '}';
+  return JSON.stringify(x === undefined ? null : x);
+}
+const okIndex = q => q.options.findIndex(o => o.ok);
+
+/* ---------- state ---------- */
+function blank() { return { v: 1, t: 0, start: { n: null, t: 0 }, prob: {}, placement: { ans: [], t: 0 }, drills: { tools: {}, parsons: {}, breakit: {} } }; }
+function clean(x) {
+  const b = blank();
+  if (!x || typeof x !== 'object') return b;
+  if (typeof x.t === 'number') b.t = x.t;
+  if (x.start && typeof x.start === 'object') b.start = { n: typeof x.start.n === 'number' ? x.start.n : null, t: +x.start.t || 0 };
+  if (x.prob && typeof x.prob === 'object') for (const k in x.prob) { const e = x.prob[k]; if (e && typeof e === 'object') b.prob[k] = Object.assign({}, e); }
+  if (x.placement && typeof x.placement === 'object') b.placement = { ans: Array.isArray(x.placement.ans) ? x.placement.ans.slice(0, QN) : [], t: +x.placement.t || 0 };
+  if (x.drills && typeof x.drills === 'object') for (const kind of ['tools', 'parsons', 'breakit']) {
+    const src = x.drills[kind];
+    if (src && typeof src === 'object') for (const k in src) if (src[k] && typeof src[k] === 'object') b.drills[kind][k] = Object.assign({}, src[k]);
+  }
+  return b;
+}
+function newer(x, y) { if (!x) return y; if (!y) return x; return (+y.t || 0) > (+x.t || 0) ? y : x; }
+function merge(a, b) {
+  const m = blank();
+  m.t = Math.max(a.t || 0, b.t || 0);
+  m.start = newer(a.start, b.start);
+  for (const k of new Set(Object.keys(a.prob).concat(Object.keys(b.prob)))) m.prob[k] = newer(a.prob[k], b.prob[k]);
+  m.placement = newer(a.placement, b.placement);
+  for (const kind of ['tools', 'parsons', 'breakit']) {
+    const A = a.drills[kind], Bk = b.drills[kind];
+    for (const k of new Set(Object.keys(A).concat(Object.keys(Bk)))) m.drills[kind][k] = newer(A[k], Bk[k]);
+  }
+  return m;
+}
+let S = (() => { try { return clean(JSON.parse(lsGet(KEY))); } catch (e) { return blank(); } })();
+const ui = {
+  tab: 'today', pview: 0, confirm: null, drill: 'tools', ti: 0, pz: DR.parsons[0].id, placed: {}, flash: null, bi: 0, more: {}, focus: null,
+};
+ui.pview = Math.min(S.placement.ans.length, QN);
+(() => { const t = lsGet(TABKEY); if (TABS.some(x => x[0] === t)) ui.tab = t; })();
+
+/* ---------- saving ---------- */
+let cloud = 'local', cloudRef = null, saveTimer = null, inflight = false, again = false, dirty = false, lastSaved = null;
+const CHIP = {
+  local: ['chip', '이 기기에 저장 중'],
+  ok: ['chip ok', '계정에 저장됨. 다른 기기에서도 이어집니다.'],
+  err: ['chip no', '계정 저장에 실패했습니다. 이 기기에는 저장됩니다.'],
+  off: ['chip no', '계정에 저장할 수 없어 이 기기에만 저장합니다.'],
+  full: ['chip no', '계정 저장 공간이 가득 차서 이 기기에만 저장합니다.'],
+};
+/* Codes after which no later write can succeed in this visit (db.d.ts): stop writing. */
+const STOP = ['invalid_argument', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error', 'quota_exceeded'];
+function body() { return JSON.parse(JSON.stringify({ v: 1, t: S.t, start: S.start, prob: S.prob, placement: S.placement, drills: S.drills })); }
+function saveLocal() { lsSet(KEY, JSON.stringify(body())); }
+/* Another tab on this device may have saved since this one loaded: keep its newer entries. */
+function readLocal() { try { const r = lsGet(KEY); return r ? clean(JSON.parse(r)) : null; } catch (e) { return null; } }
+function commit() {
+  const disk = readLocal();
+  if (disk) {
+    const pl = S.placement;
+    S = merge(S, disk);
+    if (S.placement !== pl) ui.pview = Math.min(S.placement.ans.length, QN);
+  }
+  S.t = stamp();
+  saveLocal();
+  dirty = true;
+  if (cloudRef) schedule();
+}
+function schedule() { clearTimeout(saveTimer); saveTimer = setTimeout(writeCloud, 1500); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function setOnce(b) {
+  try { await cloudRef.set(b); return null; } catch (e) { return (e && e.code) || 'unavailable'; }
+}
+async function writeCloud() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!cloudRef || !dirty) return;
+  if (inflight) { again = true; return; }
+  dirty = false;
+  const b = body(), key = stable(b);
+  if (key !== lastSaved) {
+    inflight = true;
+    let code = await setOnce(b);
+    if (code && STOP.indexOf(code) < 0) { await wait(500 + Math.random() * 1000); if (cloudRef) code = await setOnce(b); }
+    inflight = false;
+    if (!code) { lastSaved = key; cloud = 'ok'; }
+    else if (STOP.indexOf(code) >= 0) { cloudRef = null; cloud = code === 'quota_exceeded' ? 'full' : 'off'; }
+    else { cloud = 'err'; dirty = true; }
+    render();
+  }
+  if (again) { again = false; dirty = true; await writeCloud(); }
+}
+if (typeof window !== 'undefined') window.__flush = () => writeCloud();
+function withTimeout(p, ms) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej({ code: 'timeout' }), ms);
+    Promise.resolve(p).then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+  });
+}
+async function initCloud() {
+  const c = typeof window !== 'undefined' ? window.claude : null;
+  if (!c || typeof c.use !== 'function') return;
+  try {
+    const both = await Promise.all([c.use('db'), c.use('user')]);
+    const db = both[0], user = both[1];
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const ref = db.doc('data/users/' + uid + '/ladder');
+    const snap = await withTimeout(ref.get(), 10000);
+    cloudRef = ref; cloud = 'ok';
+    if (snap && snap.exists) {
+      const remote = clean(snap.data());
+      lastSaved = stable(remote);
+      const merged = merge(S, remote);
+      if (stable(merged) !== stable(S)) { S = merged; ui.pview = Math.min(S.placement.ans.length, QN); saveLocal(); }
+      if (stable(merged) !== stable(remote)) dirty = true;
+    } else if (S.t > 0) dirty = true;
+    if (dirty) schedule();
+  } catch (e) { cloud = 'err'; }
+  render();
+}
+
+/* ---------- review schedule ---------- */
+function entry(id) { return S.prob[String(id)] || null; }
+function dueDate(e) {
+  if (!e || LIVE.indexOf(e.s) < 0 || !e.d) return null;
+  const n = e.n || 0;
+  if (e.s === 'alone') return n >= 1 ? null : addDays(e.d, 7);
+  if (n >= GAPS.length) return null;
+  return addDays(e.last || e.d, GAPS[n]);
+}
+function isDue(e) { const d = dueDate(e); return !!d && d <= today(); }
+function isDone(e) { return !!e && LIVE.indexOf(e.s) >= 0; }
+function dueList() {
+  return Object.keys(ITEM).filter(id => ITEM[id].st && isDue(entry(id))).sort((a, b) => dueDate(entry(a)) < dueDate(entry(b)) ? -1 : 1);
+}
+function placementScore() { return S.placement.ans.reduce((n, a, i) => n + (a === okIndex(DR.placement[i]) ? 1 : 0), 0); }
+function placementDone() { return S.placement.ans.length >= QN; }
+function recStage(score) { return score >= 10 ? 1 : 0; }
+function startStage() {
+  if (typeof S.start.n === 'number') return S.start.n;
+  return placementDone() ? recStage(placementScore()) : 0;
+}
+function stageDone(st) { return st.items.filter(it => isDone(entry(it.id))).length; }
+function nextProblem() {
+  const s0 = startStage();
+  for (const st of STAGES) {
+    if (st.n < s0) continue;
+    const it = st.items.find(x => !isDone(entry(x.id)));
+    if (it) return { it, st };
+  }
+  return null;
+}
+
+/* ---------- actions ---------- */
+function setTab(t) { if (!TABS.some(x => x[0] === t)) return; ui.tab = t; lsSet(TABKEY, t); ui.focus = 'tab|' + t + '|'; }
+function gotoProblem(id) {
+  setTab('ladder'); render();
+  try { const el = document.getElementById('p-' + id); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
+}
+function pickPlacement(i, o) {
+  if (i !== S.placement.ans.length || i >= QN) return;
+  S.placement.ans.push(o);
+  S.placement.t = stamp();
+  if (S.placement.ans.length === QN) S.start = { n: recStage(placementScore()), t: stamp() };
+  commit();
+}
+function placementNext() { ui.pview = Math.min(ui.pview + 1, QN); ui.focus = null; }
+function retake() { ui.pview = 0; if (!S.placement.ans.length) return; S.placement = { ans: [], t: stamp() }; commit(); }
+function setStart(n) { n = +n; if (!(n >= 0 && n < STAGES.length) || S.start.n === n) return; S.start = { n, t: stamp() }; commit(); }
+function mark(id, s) {
+  id = String(id);
+  const via = s === 'blank' ? 'blank' : null;
+  if (s === 'blank') s = 'hint';
+  if (LIVE.indexOf(s) < 0 || !ITEM[id]) return;
+  const old = S.prob[id] || {};
+  if (isDone(old) && old.s === s && (old.via || null) === via) return;
+  const e = Object.assign({}, old);
+  if (!isDone(e)) { e.d = today(); e.n = 0; e.last = null; }
+  e.s = s; e.via = via; e.t = stamp();
+  S.prob[id] = e; commit();
+}
+function clearProb(id) {
+  id = String(id);
+  const old = S.prob[id] || {};
+  if (!old.s) return;
+  S.prob[id] = { h: old.h || 0, t: stamp() };
+  commit();
+}
+function askHint(id, k) {
+  const e = entry(id) || {};
+  if (k !== (e.h || 0) + 1 || k > 3) return false;
+  ui.confirm = { id: String(id), k };
+  ui.focus = 'hintYes|' + id + '|' + k;
+  return true;
+}
+function confirmHint(id, k) {
+  id = String(id);
+  const e = Object.assign({}, S.prob[id] || {});
+  if (k !== (e.h || 0) + 1 || k > 3) return false;
+  e.h = k; e.t = stamp(); S.prob[id] = e; ui.confirm = null; commit();
+  return true;
+}
+function cancelHint() { const c = ui.confirm; ui.confirm = null; if (c) ui.focus = 'hint|' + c.id + '|' + c.k; }
+function reviewAgain(id) {
+  id = String(id); const e = S.prob[id];
+  if (!isDue(e)) return;
+  S.prob[id] = Object.assign({}, e, { n: (e.n || 0) + 1, last: today(), t: stamp() }); commit();
+}
+function reviewStuck(id) {
+  id = String(id); const e = S.prob[id];
+  if (!isDue(e)) return;
+  S.prob[id] = Object.assign({}, e, { n: 0, last: today(), s: e.s === 'alone' ? 'hint' : e.s, t: stamp() }); commit();
+}
+function toggleKit(id) {
+  id = String(id); const e = S.prob[id];
+  S.prob[id] = e && e.s === 'kit' ? { t: stamp() } : { s: 'kit', d: today(), t: stamp() };
+  commit();
+}
+function setDrill(d) { if (['tools', 'parsons', 'breakit'].indexOf(d) >= 0) ui.drill = d; }
+function pickTool(i, o) {
+  const q = DR.tools[i]; if (!q) return;
+  const cur = S.drills.tools[q.id];
+  if (cur && cur.pick != null) return;
+  S.drills.tools[q.id] = { pick: o, ok: o === okIndex(q), t: stamp() }; commit();
+}
+function navTool(d) { ui.ti = Math.max(0, Math.min(DR.tools.length - 1, ui.ti + d)); }
+function resetTools() {
+  ui.ti = 0;
+  if (!DR.tools.some(q => S.drills.tools[q.id] && S.drills.tools[q.id].pick != null)) return;
+  DR.tools.forEach(q => { S.drills.tools[q.id] = { pick: null, ok: false, t: stamp() }; }); commit();
+}
+function setPuzzle(id) { if (DR.parsons.some(p => p.id === id)) ui.pz = id; }
+function puzzle(id) { return DR.parsons.find(p => p.id === id); }
+function currentGroup(p, placed) {
+  for (const g of p.groups) { const rest = g.filter(i => placed.indexOf(i) < 0); if (rest.length) return rest; }
+  return [];
+}
+let flashTimer = null;
+function tapLine(id, idx) {
+  const p = puzzle(id); if (!p) return false;
+  const placed = ui.placed[id] || (ui.placed[id] = []);
+  if (placed.length === p.lines.length) return false;
+  if (currentGroup(p, placed).indexOf(idx) < 0) {
+    ui.flash = { id, idx };
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { ui.flash = null; render(); }, 650);
+    return false;
+  }
+  ui.flash = null;
+  placed.push(idx);
+  if (placed.length === p.lines.length && !(S.drills.parsons[id] && S.drills.parsons[id].done)) { S.drills.parsons[id] = { done: true, t: stamp() }; commit(); }
+  return true;
+}
+function resetPuzzle(id) { ui.placed[id] = []; ui.flash = null; }
+function shuffled(p) {
+  let h = 0; for (const ch of p.id) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+  const idx = p.lines.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const j = h % (i + 1); const t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+  if (idx.every((v, i) => v === i)) idx.push(idx.shift());
+  return idx;
+}
+function pickBreak(i, o) {
+  const q = DR.breakit[i]; if (!q) return;
+  const cur = S.drills.breakit[q.id];
+  if (cur && cur.pick != null) return;
+  S.drills.breakit[q.id] = { pick: o, ok: !!q.candidates[o].breaks, t: stamp() }; commit();
+}
+function navBreak(d) { ui.bi = Math.max(0, Math.min(DR.breakit.length - 1, ui.bi + d)); }
+function resetBreak(i) {
+  const q = DR.breakit[i]; if (!q) return;
+  const cur = S.drills.breakit[q.id]; if (!cur || cur.pick == null) return;
+  S.drills.breakit[q.id] = { pick: null, ok: false, t: stamp() }; commit();
+}
+function toggleMore(i) { ui.more[i] = !ui.more[i]; ui.focus = 'more|' + i + '|'; }
+
+const ACT = {
+  tab: a => setTab(a),
+  openDrill: (a, b) => openDrill(a, b),
+  go: a => gotoProblem(a),
+  pick: (a, b) => pickPlacement(+a, +b),
+  pnext: () => placementNext(),
+  retake: () => retake(),
+  setStart: a => setStart(+a),
+  mark: (a, b) => mark(a, b),
+  clear: a => clearProb(a),
+  hint: (a, b) => askHint(a, +b),
+  hintYes: (a, b) => confirmHint(a, +b),
+  hintNo: () => cancelHint(),
+  again: a => reviewAgain(a),
+  stuck: a => reviewStuck(a),
+  kit: a => toggleKit(a),
+  drill: a => setDrill(a),
+  tpick: (a, b) => pickTool(+a, +b),
+  tnav: a => navTool(+a),
+  treset: () => resetTools(),
+  pz: a => setPuzzle(a),
+  line: (a, b) => tapLine(a, +b),
+  preset: a => resetPuzzle(a),
+  bpick: (a, b) => pickBreak(+a, +b),
+  bnav: a => navBreak(+a),
+  breset: a => resetBreak(+a),
+  more: a => toggleMore(+a),
+};
+
+/* ---------- render: shared pieces ---------- */
+const STATUS_TXT = { alone: '혼자 풀었음', hint: '힌트로 풀었음', answer: '풀이를 봤음' };
+const seenChip = it => it.seen ? '<span class="chip seen">풀이를 본 적 있음</span>' : '';
+function stageOf(id) { const x = ITEM[String(id)]; return x && x.st; }
+function reviewLine(id, e) {
+  if (!isDone(e)) return '';
+  const dd = dueDate(e);
+  if (!dd) return `<div class="review"><span class="chip ok">다시 풀기 끝</span><span class="quiet">이 문제는 끝났습니다.</span></div>`;
+  if (dd <= today()) {
+    return `<div class="review"><span class="chip now">오늘 다시 풀 차례</span><span class="quiet">빈 파일을 열고 풀이를 보지 않고 풉니다.</span>`
+      + B('빈 화면에서 다시 풀었다', 'again', id, '', 'btn sm go') + B('다시 막혔다', 'stuck', id, '', 'btn sm') + '</div>';
+  }
+  const left = e.s === 'alone' ? '확인 1번' : `${GAPS.length - (e.n || 0)}번 남음`;
+  return `<div class="review"><span class="chip">다시 풀 날 ${esc(dd)}</span><span class="count">${esc(left)}</span></div>`;
+}
+function probRow(it) {
+  const id = String(it.id), e = entry(id) || {}, h = e.h || 0;
+  const pressed = (on) => ` aria-pressed="${on ? 'true' : 'false'}"`;
+  let acts = it.seen
+    ? B('빈 화면에서 풀었다', 'mark', id, 'blank', 'btn sm', pressed(e.s === 'hint' && e.via === 'blank'))
+    : B('혼자 풀었다', 'mark', id, 'alone', 'btn sm', pressed(e.s === 'alone'));
+  acts += B('힌트 보고 풀었다', 'mark', id, 'hint', 'btn sm', pressed(e.s === 'hint' && e.via !== 'blank'));
+  acts += B('풀이를 봤다', 'mark', id, 'answer', 'btn sm', pressed(e.s === 'answer'));
+  if (isDone(e) || h) acts += B('지우기', 'clear', id, '', 'btn sm');
+  let hints = '';
+  for (let k = 1; k <= 3; k++) {
+    if (k <= h) hints += `<p class="hint"><b>힌트 ${k}</b>${esc(it.hints[k - 1])}</p>`;
+  }
+  const c = ui.confirm && ui.confirm.id === id ? ui.confirm : null;
+  if (c) {
+    const yes = c.k === 1 ? '15분 이상 직접 해 봤습니다' : '10분 더 해 봤습니다';
+    hints += `<div class="confirm"><p>힌트 ${c.k}${c.k === 2 ? '를' : '을'} 엽니다. 연 힌트는 다시 닫히지 않습니다.</p>${B(yes, 'hintYes', id, c.k, 'btn sm go')}${B('더 해 보겠습니다', 'hintNo', id, c.k, 'btn sm')}</div>`;
+  }
+  let hb = '';
+  for (let k = 1; k <= 3; k++) {
+    if (k <= h) continue;
+    if (k === h + 1 && !c) hb += B(`힌트 ${k} 열기`, 'hint', id, k, 'btn sm');
+    else hb += `<button type="button" class="btn sm" disabled>힌트 ${k} 잠김</button>`;
+  }
+  return `<li id="p-${esc(id)}">
+    <div class="ph">${link(it.url, it.title, 'pt')}<span class="lv">Lv.${esc(it.level)}</span><span class="tag">${esc(it.tool)}</span>${seenChip(it)}${isDone(e) ? `<span class="chip q">${STATUS_TXT[e.s]}</span>` : ''}</div>
+    <div class="acts">${acts}</div>
+    ${reviewLine(id, e)}
+    <div class="hints">${hints}${hb ? `<div class="acts">${hb}</div>` : ''}</div>
+  </li>`;
+}
+
+/* ---------- render: tabs ---------- */
+function renderTabs() {
+  return TABS.map(t => B(esc(t[1]), 'tab', t[0], '', 'tab', ` aria-pressed="${t[0] === ui.tab}"`)).join('');
+}
+function renderToday() {
+  const chip = CHIP[cloud] || CHIP.local;
+  let h = `<div class="bar"><span class="${chip[0]}" id="store-chip">${esc(chip[1])}</span><span class="count">오늘 ${esc(today())}</span></div>`;
+  const due = dueList();
+  h += '<section class="sec"><h2>오늘 다시 풀 문제</h2>';
+  if (!due.length) h += '<p class="quiet lead">오늘 다시 풀 문제는 없습니다. 사다리에서 "힌트 보고 풀었다"나 "풀이를 봤다"로 표시한 문제는 1일, 3일, 7일 뒤에 여기에 나옵니다.</p>';
+  else h += '<ul class="list">' + due.map(id => {
+    const x = ITEM[id], e = entry(id);
+    return `<li class="panel card"><div class="ph"><span class="sn">${x.st.n}</span>${link(x.it.url, x.it.title, 'pt')}<span class="lv">Lv.${esc(x.it.level)}</span><span class="chip q">${STATUS_TXT[e.s]}</span></div>${reviewLine(id, e)}</li>`;
+  }).join('') + '</ul>';
+  h += '</section>';
+
+  const nx = nextProblem();
+  h += '<section class="sec"><h2>다음 문제</h2>';
+  if (nx) {
+    h += `<div class="panel card"><p class="quiet"><span class="sn">${nx.st.n}</span> ${esc(nx.st.title)}</p>
+      <div class="ph">${link(nx.it.url, nx.it.title, 'pt')}<span class="lv">Lv.${esc(nx.it.level)}</span><span class="tag">${esc(nx.it.tool)}</span>${seenChip(nx.it)}</div>
+      <p class="quiet">방법 탭의 순서대로 40~50분을 씁니다. 힌트는 사다리에서 엽니다.</p>
+      <div class="bar">${B('사다리에서 보기', 'go', nx.it.id, '', 'btn go')}</div></div>`;
+  } else h += '<p class="quiet lead">시작 단계부터 10단계까지 모든 문제를 표시했습니다. 방법 탭의 졸업 기준으로 넘어갑니다.</p>';
+  h += '</section>';
+
+  const levels = [...new Set(STAGES.flatMap(st => st.items.map(it => it.level)))].sort();
+  const cnt = (lv, s) => STAGES.flatMap(st => st.items).filter(it => it.level === lv && (entry(it.id) || {}).s === s).length;
+  const fin = lv => STAGES.flatMap(st => st.items).filter(it => it.level === lv && isDone(entry(it.id)) && !dueDate(entry(it.id))).length;
+  const tot = lv => STAGES.flatMap(st => st.items).filter(it => it.level === lv).length;
+  const cleared = STAGES.filter(st => stageDone(st) === st.items.length).length;
+  const kitDone = KIT.filter(it => (entry(it.id) || {}).s === 'kit').length;
+  h += `<section class="sec"><h2>진행</h2>
+    <p class="lead">통과한 단계 <b>${cleared} / ${STAGES.length}</b>. 시작 단계는 ${startStage()}단계입니다. Kit의 Lv.3 이상은 ${kitDone} / ${KIT.length} 풀었습니다.</p>
+    <div class="tw"><table><thead><tr><th>수준</th><th class="num">혼자</th><th class="num">힌트</th><th class="num">풀이 봄</th><th class="num">다시 풀기 끝</th><th class="num">전체</th></tr></thead><tbody>`
+    + levels.map(lv => `<tr><td>Lv.${lv}</td><td class="num">${cnt(lv, 'alone')}</td><td class="num">${cnt(lv, 'hint')}</td><td class="num">${cnt(lv, 'answer')}</td><td class="num">${fin(lv)}</td><td class="num">${tot(lv)}</td></tr>`).join('')
+    + '</tbody></table></div></section>';
+
+  h += '<section class="sec"><h2>출발점 확인</h2>';
+  if (placementDone()) {
+    const sc = placementScore();
+    h += `<p class="lead">${sc} / ${QN} 맞혔습니다. 추천 시작은 ${recStage(sc)}단계${sc <= 6 ? '이고, 틀린 주제의 교재 장을 먼저 복습합니다' : '입니다'}. 지금 시작 단계는 ${startStage()}단계입니다.</p>
+      <div class="bar">${B('결과 보기', 'tab', 'start', '', 'btn')}</div>`;
+  } else {
+    h += `<p class="lead">아직 하지 않았습니다. 짧은 코드 ${QN}개를 읽고 출력을 고릅니다. 결과로 시작 단계를 정합니다.</p>
+      <div class="bar">${B('출발점 확인하기', 'tab', 'start', '', 'btn go')}</div>`;
+  }
+  h += '</section>';
+  return h;
+}
+function renderStart() {
+  let h = `<section class="sec"><h2>출발점 확인</h2>
+    <p class="lead">짧은 코드 ${QN}개를 읽고 출력을 고릅니다. 실행하지 말고 머리로 따라갑니다. 고르면 바로 맞았는지 알려 줍니다.</p></section>`;
+  const ans = S.placement.ans;
+  if (ui.pview < QN) {
+    const i = ui.pview, q = DR.placement[i], picked = ans[i], answered = picked != null, ok = okIndex(q);
+    h += `<section class="panel card"><div class="bar"><span class="count">${i + 1} / ${QN}</span><span class="tag">${esc(q.topic)}</span></div>
+      ${codeBlock(q.code)}
+      <p class="q">이 코드를 실행하면 무엇이 나옵니까?</p>
+      <div class="opts">${q.options.map((o, j) => {
+        let cls = 'opt';
+        if (answered && j === ok) cls += ' right';
+        else if (answered && j === picked) cls += ' wrong';
+        return B(`<span class="k">${'ABCD'[j]}</span><span class="o">${esc(o.t)}</span>`, 'pick', i, j, cls, answered ? ' disabled' : '');
+      }).join('')}</div>`;
+    if (answered) {
+      h += picked === ok
+        ? '<p class="fb ok"><b>맞습니다.</b></p>'
+        : `<p class="fb no"><b>틀렸습니다.</b> ${esc(q.options[picked].why || '')} 정답은 ${'ABCD'[ok]}입니다. ${link(q.link, q.topic + ' 장 다시 보기')}</p>`;
+      h += `<div class="bar">${B(i + 1 < QN ? '다음 문제' : '결과 보기', 'pnext', '', '', 'btn go')}</div>`;
+    }
+    h += '</section>';
+  } else {
+    const sc = placementScore(), rec = recStage(sc);
+    const missed = DR.placement.filter((q, i) => ans[i] !== okIndex(q));
+    h += `<section class="panel card"><h3>결과: ${sc} / ${QN}</h3>
+      <p>추천 시작은 <b>${rec}단계</b>입니다. ${sc >= 10 ? '10~12개를 맞히면 1단계에서 시작합니다.' : sc >= 7 ? '7~9개를 맞히면 0단계에서 시작합니다.' : '6개 이하이면 아래 틀린 주제의 교재 장을 먼저 복습하고 0단계에서 시작합니다.'}</p>
+      <p>코드를 읽는 힘과 코드를 쓰는 힘은 서로 다른 능력입니다. 이 확인은 읽기만 봅니다. 진짜 확인은 0단계 관문 네 문제를 도움 없이 푸는 것입니다.</p>
+      ${missed.length ? `<p class="lab">틀린 주제</p><ul class="bul">${missed.map(q => `<li>${link(q.link, q.topic)}</li>`).join('')}</ul>` : '<p class="quiet">틀린 주제가 없습니다.</p>'}
+      <div class="bar">${B('처음부터 다시 하기', 'retake', '', '', 'btn')}</div></section>`;
+  }
+  h += `<section class="sec"><h2>시작 단계 직접 정하기</h2>
+    <p class="quiet lead">추천과 다르게 시작하고 싶으면 고릅니다. 지금은 ${startStage()}단계입니다.</p>
+    <div class="acts">${STAGES.map(st => B(`${st.n}단계`, 'setStart', st.n, '', 'btn sm', ` aria-pressed="${st.n === startStage()}"`)).join('')}</div></section>`;
+  return h;
+}
+function renderLadder() {
+  const s0 = startStage();
+  let h = `<section class="sec"><h2>사다리</h2><p class="lead">단계마다 문제를 위에서부터 풉니다. 힌트는 순서대로 하나씩 열립니다. <span class="chip seen legend">풀이를 본 적 있음</span>이 붙은 문제는 "빈 화면에서 풀었다"로 표시해도 다시 풀기 일정을 거칩니다.</p></section>`;
+  for (const st of STAGES) {
+    const done = stageDone(st), m = st.items.length;
+    h += `<section class="panel stage${st.n === s0 ? ' here' : ''}" id="stage-${st.n}">
+      <div class="stage-h"><span class="sn">${st.n}</span><h3>${esc(st.title)}</h3>${st.n === s0 ? '<span class="chip now">시작 단계</span>' : ''}${done === m ? '<span class="chip ok">통과</span>' : ''}<span class="count">${done} / ${m}</span></div>
+      <div class="stage-m"><p><span class="lab">목표</span> ${esc(st.goal)}</p><p><span class="lab">통과 기준</span> ${esc(st.exit)}</p>
+      ${st.prep && st.prep.length ? `<div class="prep"><span class="lab">먼저 볼 것</span>${st.prep.map(prepLink).join('')}</div>` : ''}</div>
+      <ul class="probs">${st.items.map(probRow).join('')}</ul></section>`;
+  }
+  const parts = [];
+  KIT.forEach(it => { if (parts.indexOf(it.part) < 0) parts.push(it.part); });
+  h += `<section class="panel card" id="kit-rest"><h3>Kit의 Lv.3 이상</h3><p class="quiet">10단계 뒤에 푸는 나머지 Kit 문제입니다. 다시 풀기 일정 없이 체크만 합니다.</p><div class="kit">`
+    + parts.map(part => `<div class="kit-part"><p class="lab">${esc(part)}</p>${KIT.filter(it => it.part === part).map(it => {
+      const on = (entry(it.id) || {}).s === 'kit';
+      return `<div class="kit-row" id="p-${esc(it.id)}">${B(on ? '풀었음' : '풀었다', 'kit', it.id, '', 'btn sm', ` aria-pressed="${on}"`)}${link(it.url, it.title, 'pt')}<span class="lv">Lv.${esc(it.level)}</span>${seenChip(it)}</div>`;
+    }).join('')}</div>`).join('') + '</div></section>';
+  return h;
+}
+function toolScore() { const v = DR.tools.map(q => S.drills.tools[q.id]).filter(x => x && x.pick != null); return [v.filter(x => x.ok).length, v.length]; }
+function breakScore() { const v = DR.breakit.map(q => S.drills.breakit[q.id]).filter(x => x && x.pick != null); return [v.filter(x => x.ok).length, v.length]; }
+function renderDrills() {
+  const ts = toolScore(), bs = breakScore();
+  const ps = DR.parsons.filter(p => (S.drills.parsons[p.id] || {}).done).length;
+  let h = `<section class="sec"><h2>연습</h2><p class="lead">문제를 풀 때 쓰는 기본기를 따로 연습합니다. 도구를 고르고, 줄을 세우고, 코드를 깨뜨려 봅니다.</p>
+    <div class="segs">${[['tools', '도구 고르기', `${ts[0]} / ${DR.tools.length}`], ['parsons', '줄 세우기', `${ps} / ${DR.parsons.length}`], ['breakit', '깨뜨리기', `${bs[0]} / ${DR.breakit.length}`]]
+      .map(x => B(`${x[1]} <span class="count">${x[2]}</span>`, 'drill', x[0], '', 'seg', ` aria-pressed="${ui.drill === x[0]}"`)).join('')}</div></section>`;
+
+  // tools
+  const ti = ui.ti, tq = DR.tools[ti], tr = S.drills.tools[tq.id], tp = tr && tr.pick != null ? tr.pick : null, tok = okIndex(tq);
+  h += `<section class="panel card" id="drill-tools"${ui.drill === 'tools' ? '' : ' hidden'}>
+    <div class="bar"><span class="count">${ti + 1} / ${DR.tools.length}</span><span class="count">맞힘 ${ts[0]} / 푼 것 ${ts[1]}</span></div>
+    <p class="q">${esc(tq.q)}</p><p class="quiet">어떤 도구를 쓰겠습니까?</p>
+    <div class="opts">${tq.options.map((o, j) => {
+      let cls = 'opt';
+      if (tp != null && j === tok) cls += ' right'; else if (tp != null && j === tp) cls += ' wrong';
+      return B(`<span class="k">${'ABCD'[j]}</span><span>${esc(o.t)}</span>`, 'tpick', ti, j, cls, tp != null ? ' disabled' : '');
+    }).join('')}</div>
+    ${tp == null ? '' : tp === tok ? '<p class="fb ok"><b>맞습니다.</b></p>' : `<p class="fb no"><b>틀렸습니다.</b> ${esc(tq.options[tp].why || '')}</p>`}
+    <div class="bar">${B('이전', 'tnav', -1, '', 'btn', ti === 0 ? ' disabled' : '')}${B('다음', 'tnav', 1, '', 'btn go', ti === DR.tools.length - 1 ? ' disabled' : '')}${B('처음부터 다시', 'treset', '', '', 'btn')}</div></section>`;
+
+  // parsons
+  const p = puzzle(ui.pz), placed = ui.placed[p.id] || [], full = placed.length === p.lines.length;
+  const fl = ui.flash && ui.flash.id === p.id ? ui.flash.idx : null;
+  h += `<section class="panel card" id="drill-parsons"${ui.drill === 'parsons' ? '' : ' hidden'}>
+    <div class="acts">${DR.parsons.map(x => B(`${esc(x.title)}${(S.drills.parsons[x.id] || {}).done ? ' <span class="count">완성</span>' : ''}`, 'pz', x.id, '', 'btn sm', ` aria-pressed="${x.id === p.id}"`)).join('')}</div>
+    <h3>${esc(p.title)}</h3><p>${esc(p.goal)}</p>
+    <p class="quiet">줄을 실행 순서대로 누릅니다. 틀린 줄은 잠깐 빨갛게 깜박입니다.</p>
+    ${p.setup ? `<p class="lab">주어진 코드</p>${codeBlock(p.setup)}` : ''}
+    <p class="lab">세운 줄</p>${codeBlock(placed.map(i => p.lines[i]), '아직 없습니다. 아래에서 첫 줄을 고릅니다.')}`;
+  if (!full) {
+    h += `<p class="lab">남은 줄</p><div class="opts one">${shuffled(p).filter(i => placed.indexOf(i) < 0).map(i => B(esc(p.lines[i]), 'line', p.id, i, 'opt pl' + (fl === i ? ' flash' : ''))).join('')}</div>`;
+  } else {
+    h += `<p class="fb ok"><b>완성했습니다.</b> ${esc(p.note)}</p>
+      <p class="lab">전체 코드</p>${codeBlock((p.setup ? p.setup.replace(/\n$/, '') + '\n\n' : '') + placed.map(i => p.lines[i]).join('\n'))}
+      ${p.tests && p.tests.length ? `<p class="lab">확인용 테스트</p>${codeBlock(p.tests)}` : ''}`;
+  }
+  h += `<div class="bar">${B('다시 세우기', 'preset', p.id, '', 'btn')}</div></section>`;
+
+  // breakit
+  const bi = ui.bi, bq = DR.breakit[bi], br = S.drills.breakit[bq.id], bp = br && br.pick != null ? br.pick : null;
+  h += `<section class="panel card" id="drill-breakit"${ui.drill === 'breakit' ? '' : ' hidden'}>
+    <div class="bar"><span class="count">${bi + 1} / ${DR.breakit.length}</span><span class="count">맞힘 ${bs[0]} / 푼 것 ${bs[1]}</span></div>
+    <h3>${esc(bq.title)}</h3>${codeBlock(bq.code)}<p class="q">${esc(bq.ask)}</p>
+    <div class="opts one">${bq.candidates.map((c, j) => {
+      let cls = 'opt';
+      if (bp != null && c.breaks) cls += ' right'; else if (bp != null && j === bp) cls += ' wrong';
+      return B(`<span class="k">${'ABCD'[j]}</span><span class="o">${esc(c.t)}</span>`, 'bpick', bi, j, cls, bp != null ? ' disabled' : '');
+    }).join('')}</div>`;
+  if (bp != null) {
+    h += `${bq.candidates[bp].breaks ? '<p class="fb ok"><b>맞습니다.</b></p>' : '<p class="fb no"><b>이 입력에서는 깨지지 않습니다.</b></p>'}
+      <div class="tw"><table class="wide"><thead><tr><th>입력</th><th>실제 결과</th><th>나온 값</th><th>나와야 할 값</th></tr></thead><tbody>
+      ${bq.candidates.map(c => `<tr><td><code>${esc(c.t)}</code></td><td>${c.breaks ? '<span class="chip no">깨짐</span> ' : '<span class="chip ok">통과</span> '}${esc(c.result)}</td><td><code>${esc(c.got)}</code></td><td><code>${esc(c.want)}</code></td></tr>`).join('')}
+      </tbody></table></div><p class="fb"><b>배울 점.</b> ${esc(bq.lesson)}</p>`;
+  }
+  h += `<div class="bar">${B('이전', 'bnav', -1, '', 'btn', bi === 0 ? ' disabled' : '')}${B('다음', 'bnav', 1, '', 'btn go', bi === DR.breakit.length - 1 ? ' disabled' : '')}${bp != null ? B('이 문제 다시', 'breset', bi, '', 'btn') : ''}</div></section>`;
+
+  h += `<section class="panel card"><h3>한 줄씩 따라가기</h3><p>재귀, BFS, DP를 한 단계씩 추적하는 연습은 별도 페이지에 있습니다. 다음에 무엇이 꺼내질지 먼저 맞히고 확인합니다.</p><p>${link(TRACE_URL, '꺼내는 순서 열기')}</p></section>`;
+  return h;
+}
+/* A prep link that starts with # points inside this page. A new-tab anchor cannot reach it, so it becomes a button. */
+function openDrill(d, pz) { setDrill(d); if (pz) setPuzzle(pz); setTab('drills'); }
+function prepLink(p) {
+  if (p.url.charAt(0) !== '#') return link(p.url, p.label);
+  const d = p.url.slice(1).replace('drill-', '');
+  /* "연습 탭의 줄 세우기: 괄호 검사" opens that puzzle, not whichever one was open last. */
+  const pz = d === 'parsons' ? DR.parsons.find(x => p.label.endsWith(': ' + x.title)) : null;
+  return B(esc(p.label), 'openDrill', d, pz ? pz.id : '', 'btn sm');
+}
+/* Study pages of one chapter in the site (each link opens the site in a new tab), with its lab blocks. */
+function studyCell(r) {
+  let h = r.links.length ? r.links.map(x => link(x.url, x.label)).join(', ')
+    : `<span class="quiet">${r.card ? '자료 지도 탭의 카드' : '아직 없습니다'}</span>`;
+  if (r.blocks) h += `<br><span class="quiet">실험실 블록 ${esc(r.blocks)}개, 예제 ${esc(r.examples)}개</span>`;
+  return h;
+}
+function renderRobotNow() {
+  const S = RB.study;
+  return `<h2>지금 수업 진도</h2>
+    <p class="lead">${esc(RB.lead[0])}</p>
+    <p class="lead">${esc(RB.plan[1])}</p>
+    <p class="lab">장별 수업 날짜와 자습 페이지</p>
+    <div class="tw"><table><thead><tr><th>장</th><th>수업 날짜</th><th>자습 페이지</th></tr></thead><tbody>
+    ${S.rows.map(r => `<tr><td>${esc(r.n)}장 ${esc(r.title)}</td><td>${esc(r.dates)}</td><td>${studyCell(r)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="small">${esc(S.note)}</p>
+    <div class="start-link"><span class="lab">사이트</span>${link(S.site.url, S.site.title + ' 열기')}</div>
+    <div class="bar">${B('로보틱스 수업 자료 열기', 'tab', 'map', '', 'btn go')}</div>`;
+}
+function renderRobotics() {
+  const C = RB.course, L = RB.lecture;
+  let h = `<section class="sec" id="robotics"><h2>로보틱스 수업과 강의 코드</h2>${RB.lead.map(x => `<p class="lead">${esc(x)}</p>`).join('')}`;
+
+  h += `<p class="lab">수업 진도</p><div class="grid2">` + C.chapters.map(c => `<article class="panel card">
+      <div class="bar"><span class="chip now">수업 ${esc(c.day)}일차</span><span class="count">3권 ${esc(c.n)}장</span></div>
+      <h3>${esc(c.title)}</h3>
+      <dl class="kv"><dt>폴더</dt><dd><code>${esc(c.dir)}</code>, ${esc(c.files)}</dd>
+      <dt>다루는 것</dt><dd>${c.topics.map(esc).join(', ')}</dd>
+      <dt>먼저 알 것</dt><dd>${c.need.map(esc).join(', ')}</dd>
+      <dt>맞는 곳</dt><dd>${esc(c.fit)}</dd><dt>읽는 법</dt><dd>${esc(c.tip)}</dd></dl>
+      <p class="lab">${c.day === 1 ? '1일차 필수 실습' : `${esc(c.day)}일차 슬라이드 예제`}</p>
+      <ul class="bul">${c.must.map(m => `<li><code>${esc(m.file)}</code> ${esc(m.what)}${m.opt ? ` 비교할 옵션은 <code>${esc(m.opt)}</code>입니다.` : ''}</li>`).join('')}</ul>
+      <div class="err"><span class="w">확인할 점</span><span>${esc(c.check)}</span></div>
+    </article>`).join('') + '</div>';
+  h += `<p class="small">수업 안내문은 <code>${esc(C.handout)}</code>, 슬라이드는 <code>${esc(C.slides)}</code>와 <code>${esc(C.slides2)}</code>입니다. 교재 원고는 ${link(C.book.url, C.book.label)}에서 읽습니다.</p>`;
+  const S = RB.study;
+  h += `<p class="lab">자습 사이트</p><article class="panel card"><p>${esc(S.lead)}</p>
+      <ul class="bul">${S.pages.map(x => `<li>${link(x.url, x.label)} ${esc(x.what)}</li>`).join('')}</ul>
+      <p>${esc(S.lab)}</p>
+      <p class="quiet">${esc(S.en_note).replace(esc(S.en), `<code>${esc(S.en)}</code>`)}</p></article>`;
+
+  h += `<p class="lab">3권 목차와 이 가이드</p>
+    <div class="tw"><table><thead><tr><th class="num">장</th><th>제목</th><th>이 가이드와 닿는 곳</th></tr></thead><tbody>
+    ${RB.book.rows.map(r => `<tr><td class="num">${esc(r.n)}</td><td>${esc(r.title)}${r.taught ? ` <span class="chip now">수업 ${esc(r.first_day)}</span>` : ''}</td><td>${esc(r.fit)}</td></tr>`).join('')}
+    </tbody></table></div><p class="small">${esc(RB.book.note)}</p>`;
+
+  const M = RB.companion;
+  h += `<p class="lab">함께 볼 교재</p><article class="panel card"><h3>${esc(M.title)}</h3>${M.lead.map(x => `<p>${esc(x)}</p>`).join('')}
+      <div class="start-link"><span class="lab">링크</span>${M.links.map(x => link(x.url, x.label)).join(' ')}</div>
+      <div class="tw"><table><thead><tr><th>3권</th><th>Modern Robotics</th></tr></thead><tbody>
+      ${M.rows.map(r => `<tr><td>${esc(r.book)}${r.taught ? ' <span class="chip now">수업에서 배움</span>' : ''}</td><td>${esc(r.mr)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p>${esc(M.tip)}</p><p class="small">${esc(M.note)}</p>
+      <div class="err"><span class="w">확인할 점</span><span>${esc(M.check)}</span></div></article>`;
+
+  h += `<p class="lab">모두의 로보틱스 강의 코드</p><article class="panel card">${L.lead.map(x => `<p>${esc(x)}</p>`).join('')}
+      <div class="start-link"><span class="lab">링크</span>${L.links.map(x => link(x.url, x.label)).join(' ')}</div>
+      <p class="lab">실행 준비</p><ul class="bul">${L.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${L.checks.map(x => `<div class="err"><span class="w">확인할 점</span><span>${esc(x)}</span></div>`).join('')}</article>`;
+  for (const g of L.groups) {
+    h += `<p class="lab">${esc(g.when)}</p><p class="quiet">${esc(g.note)}</p><div class="grid2">` + g.items.map(it => `<article class="panel card">
+        <div class="bar"><span class="tag">${esc(it.book)}</span><span class="count">파이썬 파일 ${esc(it.py)}개</span></div>
+        <h3>${esc(it.title)}</h3>
+        <dl class="kv"><dt>폴더</dt><dd><code>${esc(it.dir)}</code></dd>
+        <dt>추가 패키지</dt><dd>${it.extra.length ? it.extra.map(esc).join(', ') : '없음'}</dd>
+        <dt>읽는 법</dt><dd>${esc(it.tip)}</dd></dl></article>`).join('') + '</div>';
+  }
+  h += `<p class="lab">나중</p><article class="panel card"><p>${esc(L.later.why)}</p><p class="quiet">${L.later.dirs.map(d => `<code>${esc(d)}</code>`).join(', ')}</p></article>`;
+
+  h += `<p class="lab">사다리와 함께 가는 법</p><article class="panel card"><ul class="bul">${RB.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`;
+  h += `<p class="small">${esc(RB.coverage)}</p></section>`;
+  return h;
+}
+function renderMap() {
+  const V = { '유지': 'chip ok', '고침': 'chip no', '미룸': 'chip mute' };
+  let h = renderRobotics();
+  h += `<section class="sec"><h2>공부 계획 검토</h2><p class="lead quiet">예전 공부 계획의 항목마다 유지, 고침, 미룸을 정했습니다.</p>
+    <div class="panel">${MAT.plan_review.map(r => `<div class="verdict"><span class="${V[r.verdict] || 'chip'}">${esc(r.verdict)}</span><div><p><b>${esc(r.topic)}</b></p><p class="quiet">${esc(r.note)}</p></div></div>`).join('')}</div></section>`;
+
+  h += `<section class="sec"><h2>수업 자료 지도</h2><p class="lead">수업 자료 파일은 내 PC의 수업 자료 폴더에 있습니다. 여기에는 무엇을 언제 어떻게 읽을지만 적었습니다.</p>`;
+  for (const w of WHENS) {
+    const list = MAT.course.filter(c => c.when === w);
+    if (!list.length) continue;
+    h += `<p class="lab">${esc(w)}</p><div class="grid2">` + list.map(c => `<article class="panel card">
+      <h3>${esc(c.title)}</h3><p class="quiet">${esc(c.topic)}</p>
+      <dl class="kv"><dt>파일</dt><dd><code>${esc(c.file)}</code>, ${esc(c.pages)}쪽</dd><dt>맞는 곳</dt><dd>${esc(c.fit)}</dd>
+      ${c.need && c.need.length ? `<dt>먼저 알 것</dt><dd>${c.need.map(esc).join(', ')}</dd>` : ''}<dt>읽는 법</dt><dd>${esc(c.tip)}</dd></dl>
+      ${c.errors && c.errors.length ? `<p class="lab">자료에서 확인한 오류</p>${c.errors.map(e => `<div class="err"><span class="w">${esc(e.where)}</span><span>${esc(e.what)}</span><span><b>고친 내용</b> ${esc(e.fix)}</span></div>`).join('')}` : ''}
+    </article>`).join('') + '</div>';
+  }
+  h += `<p class="small">${esc(MAT.coverage)}</p></section>`;
+
+  h += `<section class="sec"><h2>링크 정리</h2>`;
+  let gi = 0;
+  for (const w of WHENS) {
+    const list = MAT.links.map((g, i) => [g, i]).filter(x => x[0].when === w);
+    if (!list.length) continue;
+    h += `<p class="lab">${esc(w)}</p><div class="grid2">` + list.map(([g, i]) => {
+      gi++;
+      const open = !!ui.more[i];
+      return `<article class="panel card"><h3>${esc(g.group)}</h3><p class="quiet">${esc(g.why)}</p>
+        <div class="start-link"><span class="lab">여기서 시작</span>${link(g.first.url, g.first.label)}</div>
+        ${g.more && g.more.length ? `${B(open ? '접기' : `더 보기 (${g.more.length})`, 'more', i, '', 'btn sm', ` aria-expanded="${open}"`)}
+        <ul class="more bul" id="more-${i}"${open ? '' : ' hidden'}>${g.more.map(l => `<li>${link(l.url, l.label)}</li>`).join('')}</ul>` : ''}</article>`;
+    }).join('') + '</div>';
+  }
+  h += '</section>';
+
+  h += `<section class="sec" id="kakao"><h2>카카오톡으로 받은 자료</h2><p class="lead quiet">카카오톡으로 받은 파일을 묶음별로 정리했습니다. 그림은 싣지 않고 내용만 적었습니다.</p>`;
+  for (const g of KK.groups) {
+    const items = g.files.map(f => KK.items.find(it => it.file === f)).filter(Boolean);
+    h += `<article class="panel card"><div class="bar"><span class="count">${esc(g.date)}</span><h3>${esc(g.title)}</h3></div><p>${esc(g.summary)}</p>
+      <div class="grid2">${items.map(it => `<div class="card panel">
+        <div class="bar"><span class="tag">${esc(it.kind)}</span><span class="chip">${esc(it.when)}</span></div>
+        <p><b>${esc(it.title)}</b></p>
+        ${it.points && it.points.length ? `<ul class="bul">${it.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        <p class="quiet">맞는 곳: ${esc(it.fit)}</p>
+        ${it.check ? `<div class="err"><span class="w">확인할 점</span><span>${esc(it.check)}</span></div>` : ''}
+      </div>`).join('')}</div></article>`;
+  }
+  h += '</section>';
+  return h;
+}
+
+/* ---------- render ---------- */
+const $ = id => document.getElementById(id);
+function render() {
+  let key = ui.focus;
+  if (!key) { try { const ae = document.activeElement; key = ae && ae.getAttribute ? ae.getAttribute('data-k') : null; } catch (e) { key = null; } }
+  ui.focus = null;
+  $('tabs').innerHTML = renderTabs();
+  $('panel-today').innerHTML = renderToday();
+  $('panel-start').innerHTML = renderStart();
+  $('panel-ladder').innerHTML = renderLadder();
+  $('panel-drills').innerHTML = renderDrills();
+  $('robot-now').innerHTML = renderRobotNow();
+  $('panel-map').innerHTML = renderMap();
+  for (const t of TABS) $('panel-' + t[0]).hidden = t[0] !== ui.tab;
+  if (key && typeof document.querySelector === 'function') {
+    try { const el = document.querySelector('[data-k="' + key.replace(/["\\]/g, '\\$&') + '"]'); if (el && el.focus && !el.disabled) el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+}
+function dispatch(act, a, b) {
+  const f = ACT[act];
+  if (!f) return;
+  f(a, b);
+  render();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+  if (!t || t.disabled) return;
+  dispatch(t.getAttribute('data-act'), t.getAttribute('data-a'), t.getAttribute('data-b'));
+});
+try { if (typeof location !== 'undefined' && location.hash === '#drill-parsons') { ui.tab = 'drills'; ui.drill = 'parsons'; } } catch (e) { /* ignore */ }
+render();
+initCloud();
+</script>
+<!--__SITE_NAV_SCRIPT__-->

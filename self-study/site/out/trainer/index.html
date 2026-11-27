@@ -1,0 +1,943 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>꺼내는 순서</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic+Coding:wght@400;700&family=Orbit&display=swap">
+<style>
+/* Layout: the page is an occupancy grid. The ground is unexplored space, panels are explored free space,
+   ink and walls are occupied cells. The bench keeps code, machine state and the question in one view. */
+:root{
+  --unknown:#D7DEE2; --unknown-2:#CCD5DA; --free:#F6F8F8; --cell:#FFFFFF; --wall:#212B31; --ink:#162026; --ink-2:#47545D; --line:#B3BEC5;
+  --queue:#00706B; --queue-soft:#CFE9E6; --stack:#A81F5B; --stack-soft:#F5D9E5;
+  --now:#F2B44C; --now-ink:#2B1C00; --ok:#146B3A; --ok-soft:#D5EEDF; --no:#AE2A1F; --no-soft:#F8DDD9;
+  --mode:var(--queue); --mode-soft:var(--queue-soft);
+  --on-wall:#F2F5F6;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono","Nanum Gothic Coding",Consolas,"Malgun Gothic",monospace;
+  --t-xs:12px; --t-sm:13.5px; --t-md:15.5px; --t-lg:20px; --t-xl:clamp(30px,4.4vw,42px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --unknown:#11171B; --unknown-2:#182025; --free:#1B2329; --cell:#232D34; --wall:#55636D; --ink:#E8EDEF; --ink-2:#A9B6BD; --line:#3A464E;
+    --queue:#55CFC5; --queue-soft:#123A38; --stack:#F480AE; --stack-soft:#47182E;
+    --now:#F2B44C; --now-ink:#2B1C00; --ok:#74D19B; --ok-soft:#14382A; --no:#F4968B; --no-soft:#4A1F1A; --on-wall:#10161A;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --unknown:#11171B; --unknown-2:#182025; --free:#1B2329; --cell:#232D34; --wall:#55636D; --ink:#E8EDEF; --ink-2:#A9B6BD; --line:#3A464E;
+  --queue:#55CFC5; --queue-soft:#123A38; --stack:#F480AE; --stack-soft:#47182E;
+  --now:#F2B44C; --now-ink:#2B1C00; --ok:#74D19B; --ok-soft:#14382A; --no:#F4968B; --no-soft:#4A1F1A; --on-wall:#10161A;
+}
+*{box-sizing:border-box}
+body{background-color:var(--unknown);
+  background-image:linear-gradient(var(--unknown-2) 1px,transparent 1px),linear-gradient(90deg,var(--unknown-2) 1px,transparent 1px);
+  background-size:28px 28px;color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1180px;margin-inline:auto;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+
+.top{display:grid;gap:6px;max-width:74ch}
+.top h1{font-family:var(--display);font-weight:400;font-size:var(--t-xl);line-height:1.15;letter-spacing:.01em;word-spacing:-.22em;text-wrap:balance}
+.thesis{color:var(--ink-2);text-wrap:pretty}
+
+.route{display:flex;flex-wrap:wrap;gap:6px}
+.stop{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px 6px 7px;background:var(--free);border:1px solid var(--line);border-radius:3px;cursor:pointer;font-size:var(--t-sm)}
+.stop .no{display:grid;place-items:center;width:24px;height:24px;background:var(--unknown);font-family:var(--mono);font-size:var(--t-xs);font-weight:600}
+.stop[aria-current="step"]{background:var(--wall);border-color:var(--wall);color:var(--on-wall)}
+.stop[aria-current="step"] .no{background:var(--now);color:var(--now-ink)}
+.stop .tick{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2)}
+.stop[aria-current="step"] .tick{color:inherit}
+
+.head{display:grid;gap:4px;max-width:78ch}
+.head h2{font-size:var(--t-lg);line-height:1.35;font-weight:600;text-wrap:balance}
+.head p{text-wrap:pretty}
+.io{font-family:var(--mono);font-size:var(--t-sm);color:var(--ink-2)}
+
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;align-items:start}
+.panel{background:var(--free);border:1px solid var(--line);border-radius:3px}
+.machine{display:grid;gap:0}
+.machine>*+*{border-top:1px solid var(--line)}
+.segs{display:flex;flex-wrap:wrap;gap:0;padding:10px 12px 0}
+.seg{padding:6px 12px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-family:var(--mono);font-size:var(--t-sm)}
+.seg+.seg{margin-left:-1px}
+.seg[aria-pressed="true"]{background:var(--mode);border-color:var(--mode);color:var(--free)}
+.fig{padding:12px;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.state{padding:10px 12px;display:grid;gap:8px}
+.msg{min-height:3.3em;text-wrap:pretty}
+
+/* code */
+.code{font-family:var(--mono);font-size:var(--t-sm);line-height:1.62;overflow-x:auto;padding-block:8px;tab-size:4}
+.code .l{display:grid;grid-template-columns:34px auto;min-width:max-content;padding-right:14px}
+.code .n{color:var(--ink-2);text-align:right;padding-right:12px;user-select:none;font-variant-numeric:tabular-nums}
+.code .c{white-space:pre}
+.code .l.on{background:var(--now);color:var(--now-ink)}
+.code .l.on .n,.code .l.on .cm,.code .l.on .kw{color:var(--now-ink)}
+.code .l.mark:not(.on){background:var(--mode-soft)}
+.code .kw{color:var(--stack);font-weight:500}
+.code .cm{color:var(--ink-2)}
+.hidden-code{padding:18px 16px;color:var(--ink-2);display:grid;gap:6px}
+
+/* tree + lattice */
+.e{stroke:var(--line);stroke-width:1.4;fill:none}
+.e.live{stroke:var(--ink);stroke-width:1.8}
+.e.ghost{stroke-dasharray:3 4}
+.e.flow{stroke:var(--mode);stroke-width:2.6}
+.el{font:500 10.5px var(--mono);fill:var(--ink-2)}
+.nd rect{stroke-width:1.2;stroke:var(--line);fill:var(--cell)}
+.nd text{font:500 12px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.nd.ghost rect{fill:transparent;stroke-dasharray:3 3}
+.nd.stack rect{fill:var(--mode-soft);stroke:var(--mode)}
+.nd.done rect{fill:var(--unknown)}
+.nd.done text{fill:var(--ink-2)}
+.nd.now rect{fill:var(--now);stroke:var(--now-ink)}
+.nd.now text{fill:var(--now-ink)}
+.nd.hit rect{fill:var(--ok);stroke:var(--ok)}
+.nd.hit text{fill:var(--free)}
+.nd.fill rect{fill:var(--mode-soft);stroke:var(--mode)}
+.ax{font:500 11px var(--body);fill:var(--ink-2)}
+.dot{fill:var(--line)}
+.dot.dup{fill:var(--stack)}
+
+/* grid */
+.map{display:grid;gap:2px;justify-content:center;background:var(--line);padding:2px;width:max-content;margin-inline:auto}
+.gc{position:relative;width:clamp(42px,11.5vw,56px);aspect-ratio:1;border:0;padding:0;background:var(--cell);font-family:var(--mono);font-size:var(--t-sm);font-weight:500;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.gc.wall{background:var(--wall)}
+.gc.water{background:var(--unknown)}
+.gc.seen{background:var(--mode-soft)}
+.gc.front{box-shadow:inset 0 0 0 3px var(--mode)}
+.gc.now{background:var(--now);color:var(--now-ink)}
+.gc.pick{cursor:pointer}
+.gc.pick:hover{box-shadow:inset 0 0 0 3px var(--ink)}
+.gc.yes{box-shadow:inset 0 0 0 3px var(--ok)}
+.gc.nope{box-shadow:inset 0 0 0 3px var(--no)}
+.gc.diff{outline:2px dashed var(--stack);outline-offset:-5px}
+.gc .tag{position:absolute;top:2px;left:4px;font-size:10.5px;line-height:1.2;font-family:var(--mono);font-weight:600}
+.gc.isl0{background:var(--queue-soft)} .gc.isl1{background:var(--stack-soft)} .gc.isl2{background:var(--ok-soft)} .gc.isl3{background:var(--no-soft)}
+.gc.now.isl0,.gc.now.isl1,.gc.now.isl2,.gc.now.isl3{background:var(--now)}
+.gc.mini{width:34px;font-size:12px}
+.cmps{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding-block:4px}
+.cmp{display:grid;gap:5px;justify-items:center}
+.cmp figcaption{font-size:var(--t-xs);color:var(--ink-2);font-family:var(--mono)}
+
+/* queue strip */
+.strip{display:grid;gap:4px}
+.strip .lab{font-size:var(--t-xs);color:var(--ink-2);letter-spacing:.04em}
+.belt{display:flex;align-items:stretch;gap:0;overflow-x:auto;min-height:38px;border:1px solid var(--line);background:var(--cell)}
+.belt li{display:grid;place-items:center;padding:5px 10px;font-family:var(--mono);font-size:var(--t-sm);border-right:1px solid var(--line);white-space:nowrap}
+.belt li.empty{color:var(--ink-2);border:0}
+.belt li.end{background:var(--mode-soft);box-shadow:inset 0 -3px 0 var(--mode)}
+.ends{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--ink-2)}
+.ends b{color:var(--mode);font-weight:600}
+
+/* pile */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.pile{display:grid;gap:4px;min-width:0}
+.pile .lab{font-size:var(--t-xs);color:var(--ink-2);letter-spacing:.04em}
+.pile ol{display:grid;gap:2px}
+.pile li{display:flex;justify-content:space-between;gap:12px;padding:3px 8px;background:var(--cell);border:1px solid var(--line);font-family:var(--mono);font-size:var(--t-sm)}
+.pile li.top{background:var(--now);border-color:var(--now);color:var(--now-ink)}
+.pile li span{font-family:var(--body);font-size:var(--t-xs);color:var(--ink-2);white-space:nowrap}
+.pile li.top span{color:var(--now-ink)}
+.vars{display:flex;gap:14px}
+.vars div{display:grid;justify-items:end}
+.vars dt{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2)}
+.vars dd{font-family:var(--mono);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+
+/* array */
+.arr{display:flex;width:max-content;margin-inline:auto;gap:0}
+.arr .a{display:grid;width:40px;text-align:center;border:1px solid var(--line);margin-left:-1px;background:var(--unknown);color:var(--ink-2);font-family:var(--mono)}
+.arr .a .ix{font-size:10.5px;padding-top:2px}
+.arr .a .val{font-size:var(--t-sm);padding:2px 0 6px}
+.arr .a.in{background:var(--cell);color:var(--ink)}
+.arr .a.mid{background:var(--now);color:var(--now-ink)}
+.ptr{display:flex;width:max-content;margin-inline:auto;font-family:var(--mono);font-size:10.5px;min-height:18px;color:var(--ink-2)}
+.ptr span{width:40px;margin-left:-1px;text-align:center}
+.log{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--mono);font-size:var(--t-sm)}
+.log li{padding:2px 8px;border:1px solid var(--line);background:var(--cell)}
+.log li.same{border-color:var(--stack);background:var(--stack-soft)}
+.err{padding:8px 10px;background:var(--no-soft);border-left:0;font-family:var(--mono);font-size:var(--t-sm);color:var(--no)}
+
+/* question */
+.ask{padding:12px;display:grid;gap:9px;min-height:132px;align-content:start}
+.ask .q{font-weight:600;text-wrap:pretty}
+.opts{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.opt{display:flex;gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-size:var(--t-sm);line-height:1.45;border-radius:2px}
+.opt .k{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default;color:var(--ink-2)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.opt.wrong{background:var(--no-soft);border-color:var(--no);color:var(--ink)}
+.fb{font-size:var(--t-sm)}
+.fb b{font-weight:600}
+.fb.ok b{color:var(--ok)} .fb.no b{color:var(--no)}
+.quiet{color:var(--ink-2);font-size:var(--t-sm)}
+
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px}
+.btn{padding:7px 13px;min-height:38px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-size:var(--t-sm);border-radius:2px}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.go{background:var(--wall);border-color:var(--wall);color:var(--on-wall);font-weight:600}
+.ctl .sp{flex:1}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:var(--t-sm);color:var(--ink-2);cursor:pointer}
+.chk input{accent-color:var(--queue);margin:0}
+.count{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* after */
+.after{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.note{padding:12px 14px;display:grid;gap:5px;align-content:start}
+.note h3{font-size:var(--t-sm);font-weight:600}
+.note p,.note li{font-size:var(--t-sm);text-wrap:pretty}
+.note ul{display:grid;gap:3px}
+.note code,.lead-code{font-family:var(--mono);font-size:.93em}
+.note a{color:var(--queue)}
+
+.frame{display:grid;gap:8px}
+.frame h2{font-size:var(--t-lg);font-weight:600}
+.tw{overflow-x:auto;background:var(--free);border:1px solid var(--line);border-radius:3px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:var(--t-sm)}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:var(--t-xs);letter-spacing:.04em;color:var(--ink-2);font-weight:600}
+td code{font-family:var(--mono);font-size:.95em}
+td.miss{color:var(--no)}
+.foot{font-size:var(--t-xs);color:var(--ink-2);max-width:80ch}
+
+@media (max-width:900px){
+  .bench{grid-template-columns:minmax(0,1fr)}
+  .codepane{order:2}
+}
+@media (prefers-reduced-motion:no-preference){
+  .gc,.opt,.code .l{transition:background-color .12s linear,box-shadow .12s linear}
+}
+</style>
+
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="trainer"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>꺼내는 순서</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">꺼내는 순서</a><span class="snav-cur">지금 페이지</span></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<div class="wrap">
+  <header class="top">
+    <h1>꺼내는 순서</h1>
+    <p class="thesis">재귀, DFS, BFS, DP는 모두 상태를 하나 꺼내 다음 상태를 만드는 일을 되풀이합니다. 달라지는 것은 두 가지입니다. 다음에 꺼낼 상태를 고르는 순서, 그리고 이미 본 상태를 다시 풀지 않는 방법입니다.</p>
+  </header>
+
+  <nav class="route" id="route" aria-label="연습 순서"></nav>
+
+  <main style="display:grid;gap:14px">
+    <section class="head" id="head"></section>
+    <div class="bench">
+      <section class="panel codepane" aria-label="코드"><div id="code"></div></section>
+      <section class="panel machine" id="machine" aria-label="실행 상태">
+        <div class="segs" id="segs" hidden></div>
+        <div class="fig" id="fig"></div>
+        <div class="state" id="state"></div>
+        <div class="ask" id="ask"></div>
+        <div class="ctl">
+          <button class="btn" id="prev" type="button">이전</button>
+          <button class="btn go" id="next" type="button">다음</button>
+          <button class="btn" id="end" type="button">끝까지</button>
+          <button class="btn" id="reset" type="button">처음부터</button>
+          <span class="sp"></span>
+          <label class="chk"><input type="checkbox" id="predict" checked> 먼저 맞히기</label>
+          <label class="chk"><input type="checkbox" id="hide"> 코드 가리기</label>
+          <span class="count" id="count"></span>
+        </div>
+      </section>
+    </div>
+    <section class="after" id="after"></section>
+  </main>
+
+  <section class="frame" aria-labelledby="frame-title">
+    <h2 id="frame-title">네 가지 코드의 같은 틀</h2>
+    <div class="tw"><table>
+      <thead><tr><th>코드</th><th>상태</th><th>다음 상태</th><th>끝 조건</th><th>끝나는 이유</th><th>결과를 모으는 곳</th></tr></thead>
+      <tbody>
+        <tr><td>타겟 넘버</td><td><code>(index, total)</code></td><td>더하기, 빼기 2갈래</td><td><code>index == len(numbers)</code></td><td>index가 호출마다 1 늘어납니다</td><td><code>nonlocal answer</code></td></tr>
+        <tr><td>섬 세기</td><td><code>(r, c)</code></td><td>네 방향 중 안 가 본 땅</td><td>갈 이웃이 없으면 <code>for</code>가 끝납니다</td><td><code>visited</code>가 호출마다 한 칸 늘어납니다</td><td><code>count</code></td></tr>
+        <tr><td>괄호 생성</td><td><code>(left, right, s)</code></td><td>조건을 통과한 <code>(</code>, <code>)</code></td><td><code>left == n and right == n</code></td><td><code>s</code>가 호출마다 한 글자 늘어납니다</td><td><code>result</code></td></tr>
+        <tr><td>이진 탐색</td><td><code>(left, right)</code></td><td>왼쪽 또는 오른쪽 절반 1갈래</td><td class="miss"><code>left &gt; right</code> (노트북 코드에 없음)</td><td>구간이 호출마다 줄어듭니다</td><td class="miss"><code>return</code> (노트북 코드에 없음)</td></tr>
+      </tbody>
+    </table></div>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../day2/index.html#s36" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2#s36" data-site-path="day2/index.html#s36">3장 3.6: 수치 역기구학<span class="snav-out">새 탭</span></a><span class="salso-why">손끝 오차가 충분히 작아질 때까지 되풀이하는 고리도 같은 틀로 나눠 볼 수 있습니다.</span></li></ul></aside>
+</section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const D = {"target":{"code":"def solution(numbers, target):\n    answer = 0\n\n    def dfs(index, total):\n        nonlocal answer\n        if index == len(numbers):\n            if total == target:\n                answer += 1\n            return\n\n        dfs(index + 1, total + numbers[index])\n        dfs(index + 1, total - numbers[index])\n\n    dfs(0, 0)\n    return answer","input":"solution([1, 1, 1], 1)","nodes":[{"i":0,"t":0,"p":null,"s":null,"dup":false},{"i":1,"t":1,"p":0,"s":"+","dup":false},{"i":2,"t":2,"p":1,"s":"+","dup":false},{"i":3,"t":3,"p":2,"s":"+","dup":false},{"i":3,"t":1,"p":2,"s":"-","dup":true},{"i":2,"t":0,"p":1,"s":"-","dup":true},{"i":3,"t":1,"p":5,"s":"+","dup":true},{"i":3,"t":-1,"p":5,"s":"-","dup":true},{"i":1,"t":-1,"p":0,"s":"-","dup":false},{"i":2,"t":0,"p":8,"s":"+","dup":true},{"i":3,"t":1,"p":9,"s":"+","dup":true},{"i":3,"t":-1,"p":9,"s":"-","dup":true},{"i":2,"t":-2,"p":8,"s":"-","dup":false},{"i":3,"t":-1,"p":12,"s":"+","dup":true},{"i":3,"t":-3,"p":12,"s":"-","dup":false}],"steps":[{"k":"call","line":14,"msg":"dfs(0, 0) 호출. 스택에 1칸이 쌓였습니다.","ask":null,"stack":[0],"done":[],"seen":1,"answer":0},{"k":"call","line":11,"msg":"dfs(1, 1) 호출. 스택에 2칸이 쌓였습니다.","ask":{"q":"지금 dfs(0, 0) 안의 11번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(1, 0)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."},{"t":"dfs(1, 1)","ok":true},{"t":"dfs(1, -1)","ok":false,"why":"11번 줄이 12번 줄보다 먼저입니다. 먼저 더하고, 그 가지가 끝나야 뺍니다."},{"t":"dfs(0, 1)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."}]},"stack":[0,1],"done":[],"seen":2,"answer":0},{"k":"call","line":11,"msg":"dfs(2, 2) 호출. 스택에 3칸이 쌓였습니다.","ask":{"q":"지금 dfs(1, 1) 안의 11번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(2, 2)","ok":true},{"t":"dfs(1, 2)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."},{"t":"dfs(2, 0)","ok":false,"why":"11번 줄이 12번 줄보다 먼저입니다. 먼저 더하고, 그 가지가 끝나야 뺍니다."},{"t":"dfs(2, 1)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."}]},"stack":[0,1,2],"done":[],"seen":3,"answer":0},{"k":"call","line":11,"msg":"dfs(3, 3) 호출. 스택에 4칸이 쌓였습니다.","ask":null,"stack":[0,1,2,3],"done":[],"seen":4,"answer":0},{"k":"miss","line":7,"msg":"index가 끝에 닿았습니다. total 3은 target 1이 아닙니다.","ask":null,"stack":[0,1,2,3],"done":[],"seen":4,"answer":0},{"k":"resume","line":12,"msg":"dfs(3, 3) 호출이 닫혔습니다. dfs(2, 2) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(3, 3) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."},{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."},{"t":"dfs(2, 2)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"dfs(2, 2)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true}]},"stack":[0,1,2],"done":[3],"seen":4,"answer":0},{"k":"call","line":12,"msg":"dfs(3, 1) 호출. 스택에 4칸이 쌓였습니다.","ask":{"q":"지금 dfs(2, 2) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(3, 3)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."},{"t":"dfs(3, 1)","ok":true},{"t":"dfs(2, 1)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."},{"t":"dfs(3, 2)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."}]},"stack":[0,1,2,4],"done":[3],"seen":5,"answer":0},{"k":"hit","line":8,"msg":"index가 끝에 닿았습니다. total 1이 target 1과 같아 answer가 1이 됩니다.","ask":null,"stack":[0,1,2,4],"done":[3],"seen":5,"answer":1},{"k":"close","line":12,"msg":"dfs(2, 2) 호출은 두 줄을 모두 마쳐 닫혔습니다. dfs(1, 1) 호출로 돌아갑니다.","ask":{"q":"dfs(3, 1) 호출까지 끝났습니다. dfs(2, 2) 호출은 이제 어떻게 됩니까?","o":[{"t":"11번 줄부터 다시 실행한다","ok":false,"why":"11번 줄과 12번 줄을 모두 마쳤습니다. 다시 실행하지 않습니다."},{"t":"할 일이 없으니 닫히고 dfs(1, 1) 호출로 돌아간다","ok":true},{"t":"12번 줄을 한 번 더 실행한다","ok":false,"why":"한 호출에서 12번 줄은 한 번만 실행됩니다."}]},"stack":[0,1],"done":[3,4,2],"seen":5,"answer":1},{"k":"resume","line":12,"msg":"dfs(2, 2) 호출이 닫혔습니다. dfs(1, 1) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(2, 2) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."},{"t":"dfs(1, 1)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"dfs(1, 1)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true},{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."}]},"stack":[0,1],"done":[3,4,2],"seen":5,"answer":1},{"k":"call","line":12,"msg":"dfs(2, 0) 호출. 스택에 3칸이 쌓였습니다.","ask":{"q":"지금 dfs(1, 1) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(2, 0)","ok":true},{"t":"dfs(1, 0)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."},{"t":"dfs(2, 1)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."},{"t":"dfs(2, 2)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."}]},"stack":[0,1,5],"done":[3,4,2],"seen":6,"answer":1},{"k":"call","line":11,"msg":"dfs(3, 1) 호출. 스택에 4칸이 쌓였습니다.","ask":null,"stack":[0,1,5,6],"done":[3,4,2],"seen":7,"answer":1},{"k":"hit","line":8,"msg":"index가 끝에 닿았습니다. total 1이 target 1과 같아 answer가 2가 됩니다.","ask":null,"stack":[0,1,5,6],"done":[3,4,2],"seen":7,"answer":2},{"k":"resume","line":12,"msg":"dfs(3, 1) 호출이 닫혔습니다. dfs(2, 0) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(3, 1) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"dfs(2, 0)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."},{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."},{"t":"dfs(2, 0)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true}]},"stack":[0,1,5],"done":[3,4,2,6],"seen":7,"answer":2},{"k":"call","line":12,"msg":"dfs(3, -1) 호출. 스택에 4칸이 쌓였습니다.","ask":{"q":"지금 dfs(2, 0) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(3, -1)","ok":true},{"t":"dfs(3, 0)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."},{"t":"dfs(3, 1)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."},{"t":"dfs(2, -1)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."}]},"stack":[0,1,5,7],"done":[3,4,2,6],"seen":8,"answer":2},{"k":"miss","line":7,"msg":"index가 끝에 닿았습니다. total -1은 target 1이 아닙니다.","ask":null,"stack":[0,1,5,7],"done":[3,4,2,6],"seen":8,"answer":2},{"k":"close","line":12,"msg":"dfs(2, 0) 호출은 두 줄을 모두 마쳐 닫혔습니다. dfs(1, 1) 호출로 돌아갑니다.","ask":{"q":"dfs(3, -1) 호출까지 끝났습니다. dfs(2, 0) 호출은 이제 어떻게 됩니까?","o":[{"t":"12번 줄을 한 번 더 실행한다","ok":false,"why":"한 호출에서 12번 줄은 한 번만 실행됩니다."},{"t":"할 일이 없으니 닫히고 dfs(1, 1) 호출로 돌아간다","ok":true},{"t":"11번 줄부터 다시 실행한다","ok":false,"why":"11번 줄과 12번 줄을 모두 마쳤습니다. 다시 실행하지 않습니다."}]},"stack":[0,1],"done":[3,4,2,6,7,5],"seen":8,"answer":2},{"k":"close","line":12,"msg":"dfs(1, 1) 호출은 두 줄을 모두 마쳐 닫혔습니다. dfs(0, 0) 호출로 돌아갑니다.","ask":{"q":"dfs(2, 0) 호출까지 끝났습니다. dfs(1, 1) 호출은 이제 어떻게 됩니까?","o":[{"t":"할 일이 없으니 닫히고 dfs(0, 0) 호출로 돌아간다","ok":true},{"t":"11번 줄부터 다시 실행한다","ok":false,"why":"11번 줄과 12번 줄을 모두 마쳤습니다. 다시 실행하지 않습니다."},{"t":"12번 줄을 한 번 더 실행한다","ok":false,"why":"한 호출에서 12번 줄은 한 번만 실행됩니다."}]},"stack":[0],"done":[3,4,2,6,7,5,1],"seen":8,"answer":2},{"k":"resume","line":12,"msg":"dfs(1, 1) 호출이 닫혔습니다. dfs(0, 0) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(1, 1) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."},{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."},{"t":"dfs(0, 0)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"dfs(0, 0)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true}]},"stack":[0],"done":[3,4,2,6,7,5,1],"seen":8,"answer":2},{"k":"call","line":12,"msg":"dfs(1, -1) 호출. 스택에 2칸이 쌓였습니다.","ask":{"q":"지금 dfs(0, 0) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(1, 0)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."},{"t":"dfs(1, 1)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."},{"t":"dfs(0, -1)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."},{"t":"dfs(1, -1)","ok":true}]},"stack":[0,8],"done":[3,4,2,6,7,5,1],"seen":9,"answer":2},{"k":"call","line":11,"msg":"dfs(2, 0) 호출. 스택에 3칸이 쌓였습니다.","ask":null,"stack":[0,8,9],"done":[3,4,2,6,7,5,1],"seen":10,"answer":2},{"k":"call","line":11,"msg":"dfs(3, 1) 호출. 스택에 4칸이 쌓였습니다.","ask":null,"stack":[0,8,9,10],"done":[3,4,2,6,7,5,1],"seen":11,"answer":2},{"k":"hit","line":8,"msg":"index가 끝에 닿았습니다. total 1이 target 1과 같아 answer가 3이 됩니다.","ask":null,"stack":[0,8,9,10],"done":[3,4,2,6,7,5,1],"seen":11,"answer":3},{"k":"resume","line":12,"msg":"dfs(3, 1) 호출이 닫혔습니다. dfs(2, 0) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(3, 1) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"dfs(2, 0)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true},{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."},{"t":"dfs(2, 0)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."}]},"stack":[0,8,9],"done":[3,4,2,6,7,5,1,10],"seen":11,"answer":3},{"k":"call","line":12,"msg":"dfs(3, -1) 호출. 스택에 4칸이 쌓였습니다.","ask":{"q":"지금 dfs(2, 0) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(3, -1)","ok":true},{"t":"dfs(3, 1)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."},{"t":"dfs(3, 0)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."},{"t":"dfs(2, -1)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."}]},"stack":[0,8,9,11],"done":[3,4,2,6,7,5,1,10],"seen":12,"answer":3},{"k":"miss","line":7,"msg":"index가 끝에 닿았습니다. total -1은 target 1이 아닙니다.","ask":null,"stack":[0,8,9,11],"done":[3,4,2,6,7,5,1,10],"seen":12,"answer":3},{"k":"close","line":12,"msg":"dfs(2, 0) 호출은 두 줄을 모두 마쳐 닫혔습니다. dfs(1, -1) 호출로 돌아갑니다.","ask":{"q":"dfs(3, -1) 호출까지 끝났습니다. dfs(2, 0) 호출은 이제 어떻게 됩니까?","o":[{"t":"11번 줄부터 다시 실행한다","ok":false,"why":"11번 줄과 12번 줄을 모두 마쳤습니다. 다시 실행하지 않습니다."},{"t":"12번 줄을 한 번 더 실행한다","ok":false,"why":"한 호출에서 12번 줄은 한 번만 실행됩니다."},{"t":"할 일이 없으니 닫히고 dfs(1, -1) 호출로 돌아간다","ok":true}]},"stack":[0,8],"done":[3,4,2,6,7,5,1,10,11,9],"seen":12,"answer":3},{"k":"resume","line":12,"msg":"dfs(2, 0) 호출이 닫혔습니다. dfs(1, -1) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(2, 0) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"dfs(1, -1)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true},{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."},{"t":"dfs(1, -1)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."}]},"stack":[0,8],"done":[3,4,2,6,7,5,1,10,11,9],"seen":12,"answer":3},{"k":"call","line":12,"msg":"dfs(2, -2) 호출. 스택에 3칸이 쌓였습니다.","ask":{"q":"지금 dfs(1, -1) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(2, 0)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."},{"t":"dfs(1, -2)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."},{"t":"dfs(2, -1)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."},{"t":"dfs(2, -2)","ok":true}]},"stack":[0,8,12],"done":[3,4,2,6,7,5,1,10,11,9],"seen":13,"answer":3},{"k":"call","line":11,"msg":"dfs(3, -1) 호출. 스택에 4칸이 쌓였습니다.","ask":null,"stack":[0,8,12,13],"done":[3,4,2,6,7,5,1,10,11,9],"seen":14,"answer":3},{"k":"miss","line":7,"msg":"index가 끝에 닿았습니다. total -1은 target 1이 아닙니다.","ask":null,"stack":[0,8,12,13],"done":[3,4,2,6,7,5,1,10,11,9],"seen":14,"answer":3},{"k":"resume","line":12,"msg":"dfs(3, -1) 호출이 닫혔습니다. dfs(2, -2) 호출은 멈췄던 11번 줄의 다음 줄인 12번 줄로 이어갑니다.","ask":{"q":"dfs(3, -1) 호출이 끝났습니다. 다음에 실행되는 곳은?","o":[{"t":"dfs(2, -2)의 11번 줄을 처음부터 다시 실행한다","ok":false,"why":"돌아오면 처음부터 다시 하지 않습니다. 멈췄던 줄의 바로 다음 줄부터 이어갑니다."},{"t":"프로그램이 끝난다","ok":false,"why":"스택에 아직 호출이 남아 있습니다. 끝나지 않은 일이 남았습니다."},{"t":"dfs(2, -2)의 12번 줄로 돌아가 빼는 가지를 부른다","ok":true},{"t":"dfs(0, 0)으로 바로 돌아간다","ok":false,"why":"돌아가는 곳은 자기를 부른 호출 하나뿐입니다. 스택에서 한 칸만 내려갑니다."}]},"stack":[0,8,12],"done":[3,4,2,6,7,5,1,10,11,9,13],"seen":14,"answer":3},{"k":"call","line":12,"msg":"dfs(3, -3) 호출. 스택에 4칸이 쌓였습니다.","ask":{"q":"지금 dfs(2, -2) 안의 12번 줄입니다. 새로 열리는 호출은?","o":[{"t":"dfs(2, -3)","ok":false,"why":"호출할 때 index + 1을 넘깁니다. index가 그대로면 같은 숫자를 또 쓰게 됩니다."},{"t":"dfs(3, -3)","ok":true},{"t":"dfs(3, -1)","ok":false,"why":"더하는 가지는 이미 끝났습니다. 지금은 12번 줄, 빼는 쪽입니다."},{"t":"dfs(3, -2)","ok":false,"why":"total도 함께 바뀝니다. numbers[index]를 더하거나 뺀 값을 넘깁니다."}]},"stack":[0,8,12,14],"done":[3,4,2,6,7,5,1,10,11,9,13],"seen":15,"answer":3},{"k":"miss","line":7,"msg":"index가 끝에 닿았습니다. total -3은 target 1이 아닙니다.","ask":null,"stack":[0,8,12,14],"done":[3,4,2,6,7,5,1,10,11,9,13],"seen":15,"answer":3},{"k":"close","line":12,"msg":"dfs(2, -2) 호출은 두 줄을 모두 마쳐 닫혔습니다. dfs(1, -1) 호출로 돌아갑니다.","ask":{"q":"dfs(3, -3) 호출까지 끝났습니다. dfs(2, -2) 호출은 이제 어떻게 됩니까?","o":[{"t":"12번 줄을 한 번 더 실행한다","ok":false,"why":"한 호출에서 12번 줄은 한 번만 실행됩니다."},{"t":"11번 줄부터 다시 실행한다","ok":false,"why":"11번 줄과 12번 줄을 모두 마쳤습니다. 다시 실행하지 않습니다."},{"t":"할 일이 없으니 닫히고 dfs(1, -1) 호출로 돌아간다","ok":true}]},"stack":[0,8],"done":[3,4,2,6,7,5,1,10,11,9,13,14,12],"seen":15,"answer":3},{"k":"close","line":12,"msg":"dfs(1, -1) 호출은 두 줄을 모두 마쳐 닫혔습니다. dfs(0, 0) 호출로 돌아갑니다.","ask":{"q":"dfs(2, -2) 호출까지 끝났습니다. dfs(1, -1) 호출은 이제 어떻게 됩니까?","o":[{"t":"12번 줄을 한 번 더 실행한다","ok":false,"why":"한 호출에서 12번 줄은 한 번만 실행됩니다."},{"t":"11번 줄부터 다시 실행한다","ok":false,"why":"11번 줄과 12번 줄을 모두 마쳤습니다. 다시 실행하지 않습니다."},{"t":"할 일이 없으니 닫히고 dfs(0, 0) 호출로 돌아간다","ok":true}]},"stack":[0],"done":[3,4,2,6,7,5,1,10,11,9,13,14,12,8],"seen":15,"answer":3},{"k":"close","line":15,"msg":"dfs(0, 0)까지 닫혀 스택이 비었습니다. answer는 3입니다.","ask":null,"stack":[],"done":[3,4,2,6,7,5,1,10,11,9,13,14,12,8,0],"seen":15,"answer":3}],"calls":15,"distinct":10,"result":3},"pop":{"code":"from collections import deque\n\ndirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]  # 아래, 위, 오른쪽, 왼쪽\ndist = {start: 0}\nfrontier = deque([start])\nwhile frontier:\n    now = frontier.{POP}()\n    for dr, dc in dirs:\n        nxt = (now[0] + dr, now[1] + dc)\n        if 갈_수_있다(nxt) and nxt not in dist:\n            dist[nxt] = dist[now] + 1\n            frontier.append(nxt)","grid":["S....",".###.",".G##.",".#...","...##"],"popleft":{"steps":[{"k":"init","line":5,"msg":"출발 칸을 넣고 시작합니다. 거리는 0입니다.","now":null,"frontier":[[0,0]],"dist":[[0,0,0]],"pushed":[],"popped":0},{"k":"pop","line":7,"msg":"(0, 0) 꺼냄. 이 칸까지의 거리는 0입니다.","ask":null,"now":[0,0],"frontier":[],"dist":[[0,0,0]],"pushed":[],"popped":1},{"k":"push","line":11,"msg":"이웃 2칸을 넣고 dist[now] + 1 = 1을 적습니다.","now":[0,0],"frontier":[[1,0],[0,1]],"dist":[[0,0,0],[1,0,1],[0,1,1]],"pushed":[[1,0],[0,1]],"popped":1},{"k":"pop","line":7,"msg":"(1, 0) 꺼냄. 이 칸까지의 거리는 1입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[1,0],"choices":[[1,0],[0,1]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[1,0],"frontier":[[0,1]],"dist":[[0,0,0],[1,0,1],[0,1,1]],"pushed":[],"popped":2},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 2를 적습니다.","now":[1,0],"frontier":[[0,1],[2,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2]],"pushed":[[2,0]],"popped":2},{"k":"pop","line":7,"msg":"(0, 1) 꺼냄. 이 칸까지의 거리는 1입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[0,1],"choices":[[0,1],[2,0]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[0,1],"frontier":[[2,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2]],"pushed":[],"popped":3},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 2를 적습니다.","now":[0,1],"frontier":[[2,0],[0,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2]],"pushed":[[0,2]],"popped":3},{"k":"pop","line":7,"msg":"(2, 0) 꺼냄. 이 칸까지의 거리는 2입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[2,0],"choices":[[2,0],[0,2]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[2,0],"frontier":[[0,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2]],"pushed":[],"popped":4},{"k":"push","line":11,"msg":"이웃 2칸을 넣고 dist[now] + 1 = 3을 적습니다.","now":[2,0],"frontier":[[0,2],[3,0],[2,1]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3]],"pushed":[[3,0],[2,1]],"popped":4},{"k":"pop","line":7,"msg":"(0, 2) 꺼냄. 이 칸까지의 거리는 2입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[0,2],"choices":[[0,2],[3,0],[2,1]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[0,2],"frontier":[[3,0],[2,1]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3]],"pushed":[],"popped":5},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 3을 적습니다.","now":[0,2],"frontier":[[3,0],[2,1],[0,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3]],"pushed":[[0,3]],"popped":5},{"k":"pop","line":7,"msg":"(3, 0) 꺼냄. 이 칸까지의 거리는 3입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[3,0],"choices":[[3,0],[2,1],[0,3]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[3,0],"frontier":[[2,1],[0,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3]],"pushed":[],"popped":6},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 4를 적습니다.","now":[3,0],"frontier":[[2,1],[0,3],[4,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4]],"pushed":[[4,0]],"popped":6},{"k":"pop","line":7,"msg":"(2, 1) 꺼냄. 이 칸까지의 거리는 3입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[2,1],"choices":[[2,1],[0,3],[4,0]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[2,1],"frontier":[[0,3],[4,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4]],"pushed":[],"popped":7},{"k":"push","line":8,"msg":"새로 넣을 이웃이 없습니다.","now":[2,1],"frontier":[[0,3],[4,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4]],"pushed":[],"popped":7},{"k":"pop","line":7,"msg":"(0, 3) 꺼냄. 이 칸까지의 거리는 3입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[0,3],"choices":[[0,3],[4,0]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[0,3],"frontier":[[4,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4]],"pushed":[],"popped":8},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 4를 적습니다.","now":[0,3],"frontier":[[4,0],[0,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4]],"pushed":[[0,4]],"popped":8},{"k":"pop","line":7,"msg":"(4, 0) 꺼냄. 이 칸까지의 거리는 4입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[4,0],"choices":[[4,0],[0,4]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[4,0],"frontier":[[0,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4]],"pushed":[],"popped":9},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 5를 적습니다.","now":[4,0],"frontier":[[0,4],[4,1]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5]],"pushed":[[4,1]],"popped":9},{"k":"pop","line":7,"msg":"(0, 4) 꺼냄. 이 칸까지의 거리는 4입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[0,4],"choices":[[0,4],[4,1]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[0,4],"frontier":[[4,1]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5]],"pushed":[],"popped":10},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 5를 적습니다.","now":[0,4],"frontier":[[4,1],[1,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5]],"pushed":[[1,4]],"popped":10},{"k":"pop","line":7,"msg":"(4, 1) 꺼냄. 이 칸까지의 거리는 5입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[4,1],"choices":[[4,1],[1,4]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[4,1],"frontier":[[1,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5]],"pushed":[],"popped":11},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 6을 적습니다.","now":[4,1],"frontier":[[1,4],[4,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6]],"pushed":[[4,2]],"popped":11},{"k":"pop","line":7,"msg":"(1, 4) 꺼냄. 이 칸까지의 거리는 5입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[1,4],"choices":[[1,4],[4,2]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[1,4],"frontier":[[4,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6]],"pushed":[],"popped":12},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 6을 적습니다.","now":[1,4],"frontier":[[4,2],[2,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6]],"pushed":[[2,4]],"popped":12},{"k":"pop","line":7,"msg":"(4, 2) 꺼냄. 이 칸까지의 거리는 6입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[4,2],"choices":[[4,2],[2,4]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[4,2],"frontier":[[2,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6]],"pushed":[],"popped":13},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 7을 적습니다.","now":[4,2],"frontier":[[2,4],[3,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7]],"pushed":[[3,2]],"popped":13},{"k":"pop","line":7,"msg":"(2, 4) 꺼냄. 이 칸까지의 거리는 6입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[2,4],"choices":[[2,4],[3,2]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[2,4],"frontier":[[3,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7]],"pushed":[],"popped":14},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 7을 적습니다.","now":[2,4],"frontier":[[3,2],[3,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7]],"pushed":[[3,4]],"popped":14},{"k":"pop","line":7,"msg":"(3, 2) 꺼냄. 이 칸까지의 거리는 7입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[3,2],"choices":[[3,2],[3,4]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[3,2],"frontier":[[3,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7]],"pushed":[],"popped":15},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 8을 적습니다.","now":[3,2],"frontier":[[3,4],[3,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"pushed":[[3,3]],"popped":15},{"k":"pop","line":7,"msg":"(3, 4) 꺼냄. 이 칸까지의 거리는 7입니다.","ask":{"q":"popleft()가 꺼낼 칸을 지도에서 고르세요.","cell":[3,4],"choices":[[3,4],[3,3]],"hint":"popleft()는 줄의 맨 앞을 꺼냅니다."},"now":[3,4],"frontier":[[3,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"pushed":[],"popped":16},{"k":"push","line":8,"msg":"새로 넣을 이웃이 없습니다.","now":[3,4],"frontier":[[3,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"pushed":[],"popped":16},{"k":"pop","line":7,"msg":"(3, 3) 꺼냄. 이 칸까지의 거리는 8입니다.","ask":null,"now":[3,3],"frontier":[],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"pushed":[],"popped":17},{"k":"push","line":8,"msg":"새로 넣을 이웃이 없습니다.","now":[3,3],"frontier":[],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"pushed":[],"popped":17},{"k":"end","line":6,"msg":"줄이 비었습니다. 도착 칸에 적힌 수는 3입니다.","now":null,"frontier":[],"dist":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"pushed":[],"popped":17}],"final":[[0,0,0],[1,0,1],[0,1,1],[2,0,2],[0,2,2],[3,0,3],[2,1,3],[0,3,3],[4,0,4],[0,4,4],[4,1,5],[1,4,5],[4,2,6],[2,4,6],[3,2,7],[3,4,7],[3,3,8]],"goal":3},"pop":{"steps":[{"k":"init","line":5,"msg":"출발 칸을 넣고 시작합니다. 거리는 0입니다.","now":null,"frontier":[[0,0]],"dist":[[0,0,0]],"pushed":[],"popped":0},{"k":"pop","line":7,"msg":"(0, 0) 꺼냄. 이 칸까지의 거리는 0입니다.","ask":null,"now":[0,0],"frontier":[],"dist":[[0,0,0]],"pushed":[],"popped":1},{"k":"push","line":11,"msg":"이웃 2칸을 넣고 dist[now] + 1 = 1을 적습니다.","now":[0,0],"frontier":[[1,0],[0,1]],"dist":[[0,0,0],[1,0,1],[0,1,1]],"pushed":[[1,0],[0,1]],"popped":1},{"k":"pop","line":7,"msg":"(0, 1) 꺼냄. 이 칸까지의 거리는 1입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[0,1],"choices":[[1,0],[0,1]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[0,1],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1]],"pushed":[],"popped":2},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 2를 적습니다.","now":[0,1],"frontier":[[1,0],[0,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2]],"pushed":[[0,2]],"popped":2},{"k":"pop","line":7,"msg":"(0, 2) 꺼냄. 이 칸까지의 거리는 2입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[0,2],"choices":[[1,0],[0,2]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[0,2],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2]],"pushed":[],"popped":3},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 3을 적습니다.","now":[0,2],"frontier":[[1,0],[0,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3]],"pushed":[[0,3]],"popped":3},{"k":"pop","line":7,"msg":"(0, 3) 꺼냄. 이 칸까지의 거리는 3입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[0,3],"choices":[[1,0],[0,3]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[0,3],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3]],"pushed":[],"popped":4},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 4를 적습니다.","now":[0,3],"frontier":[[1,0],[0,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4]],"pushed":[[0,4]],"popped":4},{"k":"pop","line":7,"msg":"(0, 4) 꺼냄. 이 칸까지의 거리는 4입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[0,4],"choices":[[1,0],[0,4]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[0,4],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4]],"pushed":[],"popped":5},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 5를 적습니다.","now":[0,4],"frontier":[[1,0],[1,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5]],"pushed":[[1,4]],"popped":5},{"k":"pop","line":7,"msg":"(1, 4) 꺼냄. 이 칸까지의 거리는 5입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[1,4],"choices":[[1,0],[1,4]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[1,4],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5]],"pushed":[],"popped":6},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 6을 적습니다.","now":[1,4],"frontier":[[1,0],[2,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6]],"pushed":[[2,4]],"popped":6},{"k":"pop","line":7,"msg":"(2, 4) 꺼냄. 이 칸까지의 거리는 6입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[2,4],"choices":[[1,0],[2,4]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[2,4],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6]],"pushed":[],"popped":7},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 7을 적습니다.","now":[2,4],"frontier":[[1,0],[3,4]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7]],"pushed":[[3,4]],"popped":7},{"k":"pop","line":7,"msg":"(3, 4) 꺼냄. 이 칸까지의 거리는 7입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[3,4],"choices":[[1,0],[3,4]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[3,4],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7]],"pushed":[],"popped":8},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 8을 적습니다.","now":[3,4],"frontier":[[1,0],[3,3]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8]],"pushed":[[3,3]],"popped":8},{"k":"pop","line":7,"msg":"(3, 3) 꺼냄. 이 칸까지의 거리는 8입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[3,3],"choices":[[1,0],[3,3]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[3,3],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8]],"pushed":[],"popped":9},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 9를 적습니다.","now":[3,3],"frontier":[[1,0],[3,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9]],"pushed":[[3,2]],"popped":9},{"k":"pop","line":7,"msg":"(3, 2) 꺼냄. 이 칸까지의 거리는 9입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[3,2],"choices":[[1,0],[3,2]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[3,2],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9]],"pushed":[],"popped":10},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 10을 적습니다.","now":[3,2],"frontier":[[1,0],[4,2]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10]],"pushed":[[4,2]],"popped":10},{"k":"pop","line":7,"msg":"(4, 2) 꺼냄. 이 칸까지의 거리는 10입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[4,2],"choices":[[1,0],[4,2]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[4,2],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10]],"pushed":[],"popped":11},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 11을 적습니다.","now":[4,2],"frontier":[[1,0],[4,1]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11]],"pushed":[[4,1]],"popped":11},{"k":"pop","line":7,"msg":"(4, 1) 꺼냄. 이 칸까지의 거리는 11입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[4,1],"choices":[[1,0],[4,1]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[4,1],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11]],"pushed":[],"popped":12},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 12를 적습니다.","now":[4,1],"frontier":[[1,0],[4,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12]],"pushed":[[4,0]],"popped":12},{"k":"pop","line":7,"msg":"(4, 0) 꺼냄. 이 칸까지의 거리는 12입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[4,0],"choices":[[1,0],[4,0]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[4,0],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12]],"pushed":[],"popped":13},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 13을 적습니다.","now":[4,0],"frontier":[[1,0],[3,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13]],"pushed":[[3,0]],"popped":13},{"k":"pop","line":7,"msg":"(3, 0) 꺼냄. 이 칸까지의 거리는 13입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[3,0],"choices":[[1,0],[3,0]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[3,0],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13]],"pushed":[],"popped":14},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 14를 적습니다.","now":[3,0],"frontier":[[1,0],[2,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14]],"pushed":[[2,0]],"popped":14},{"k":"pop","line":7,"msg":"(2, 0) 꺼냄. 이 칸까지의 거리는 14입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[2,0],"choices":[[1,0],[2,0]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[2,0],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14]],"pushed":[],"popped":15},{"k":"push","line":11,"msg":"이웃 1칸을 넣고 dist[now] + 1 = 15를 적습니다.","now":[2,0],"frontier":[[1,0],[2,1]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"pushed":[[2,1]],"popped":15},{"k":"pop","line":7,"msg":"(2, 1) 꺼냄. 이 칸까지의 거리는 15입니다.","ask":{"q":"pop()이 꺼낼 칸을 지도에서 고르세요.","cell":[2,1],"choices":[[1,0],[2,1]],"hint":"pop()은 줄의 맨 뒤를 꺼냅니다."},"now":[2,1],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"pushed":[],"popped":16},{"k":"push","line":8,"msg":"새로 넣을 이웃이 없습니다.","now":[2,1],"frontier":[[1,0]],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"pushed":[],"popped":16},{"k":"pop","line":7,"msg":"(1, 0) 꺼냄. 이 칸까지의 거리는 1입니다.","ask":null,"now":[1,0],"frontier":[],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"pushed":[],"popped":17},{"k":"push","line":8,"msg":"새로 넣을 이웃이 없습니다.","now":[1,0],"frontier":[],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"pushed":[],"popped":17},{"k":"end","line":6,"msg":"줄이 비었습니다. 도착 칸에 적힌 수는 15입니다.","now":null,"frontier":[],"dist":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"pushed":[],"popped":17}],"final":[[0,0,0],[1,0,1],[0,1,1],[0,2,2],[0,3,3],[0,4,4],[1,4,5],[2,4,6],[3,4,7],[3,3,8],[3,2,9],[4,2,10],[4,1,11],[4,0,12],[3,0,13],[2,0,14],[2,1,15]],"goal":15},"diff":[[2,0],[2,1],[3,0],[3,2],[4,0],[4,1],[4,2]]},"island":{"code":"def solution(grid):\n    rows, cols, = len(grid), len(grid[0])\n    visited = [[False] * cols for _ in range(rows)]\n\n    def dfs(r, c):\n        visited[r][c] = True\n        for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols:\n                if grid[nr][nc] == 1 and not visited[nr][nc]:\n                    dfs(nr, nc)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1 and not visited[r][c]:\n                dfs(r, c) # 새 섬 발견\n                count += 1\n    return count","grid":[[1,1,0,0,1],[0,1,0,1,1],[0,0,0,0,0],[1,1,0,1,0],[1,0,0,1,1]],"steps":[{"k":"scan","line":16,"msg":"바깥 반복문이 (0, 0)에 닿았습니다. 땅이고 아직 가지 않았습니다.","ask":null,"stack":[],"seen":[],"count":0,"scan":[0,0]},{"k":"enter","line":6,"msg":"dfs(0, 0) 안으로 들어왔습니다. 스택에 1칸입니다.","ask":null,"stack":[[0,0]],"seen":[[0,0,0]],"count":0,"scan":null},{"k":"enter","line":6,"msg":"dfs(0, 1) 안으로 들어왔습니다. 스택에 2칸입니다.","ask":{"q":"dfs(0, 0)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[0,1],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[0,0],[0,1]],"seen":[[0,0,0],[0,1,0]],"count":0,"scan":null},{"k":"enter","line":6,"msg":"dfs(1, 1) 안으로 들어왔습니다. 스택에 3칸입니다.","ask":{"q":"dfs(0, 1)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[1,1],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[0,0],[0,1],[1,1]],"seen":[[0,0,0],[0,1,0],[1,1,0]],"count":0,"scan":null},{"k":"back","line":7,"msg":"dfs(1, 1) 호출이 끝나 dfs(0, 1) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[0,0],[0,1]],"seen":[[0,0,0],[0,1,0],[1,1,0]],"count":0,"scan":null},{"k":"back","line":7,"msg":"dfs(0, 1) 호출이 끝나 dfs(0, 0) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[0,0]],"seen":[[0,0,0],[0,1,0],[1,1,0]],"count":0,"scan":null},{"k":"count","line":18,"msg":"섬 하나를 다 돌았습니다. count가 1이 됩니다.","ask":{"q":"dfs(0, 0) 호출이 끝났습니다. 칸 3개를 돌았습니다. count는 이제 몇입니까?","o":[{"t":"3","ok":false,"why":"count는 칸 수를 세지 않습니다. dfs가 끝날 때마다 한 번, 섬 하나당 1씩 올라갑니다."},{"t":"0","ok":false,"why":"17번 줄이 끝나면 18번 줄이 실행됩니다."},{"t":"1","ok":true}]},"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0]],"count":1,"scan":[0,0]},{"k":"scan","line":16,"msg":"바깥 반복문이 (0, 4)에 닿았습니다. 땅이고 아직 가지 않았습니다.","ask":{"q":"바깥 반복문은 왼쪽 위부터 오른쪽으로 훑습니다. 다음에 dfs를 시작할 칸을 고르세요.","cell":[0,4],"hint":"아직 칠해지지 않은 땅 중 가장 먼저 만나는 칸입니다."},"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0]],"count":1,"scan":[0,4]},{"k":"enter","line":6,"msg":"dfs(0, 4) 안으로 들어왔습니다. 스택에 1칸입니다.","ask":null,"stack":[[0,4]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1]],"count":1,"scan":null},{"k":"enter","line":6,"msg":"dfs(1, 4) 안으로 들어왔습니다. 스택에 2칸입니다.","ask":{"q":"dfs(0, 4)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[1,4],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[0,4],[1,4]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1]],"count":1,"scan":null},{"k":"enter","line":6,"msg":"dfs(1, 3) 안으로 들어왔습니다. 스택에 3칸입니다.","ask":{"q":"dfs(1, 4)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[1,3],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[0,4],[1,4],[1,3]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1]],"count":1,"scan":null},{"k":"back","line":7,"msg":"dfs(1, 3) 호출이 끝나 dfs(1, 4) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[0,4],[1,4]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1]],"count":1,"scan":null},{"k":"back","line":7,"msg":"dfs(1, 4) 호출이 끝나 dfs(0, 4) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[0,4]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1]],"count":1,"scan":null},{"k":"count","line":18,"msg":"섬 하나를 다 돌았습니다. count가 2가 됩니다.","ask":{"q":"dfs(0, 4) 호출이 끝났습니다. 칸 3개를 돌았습니다. count는 이제 몇입니까?","o":[{"t":"1","ok":false,"why":"17번 줄이 끝나면 18번 줄이 실행됩니다."},{"t":"2","ok":true},{"t":"4","ok":false,"why":"count는 칸 수를 세지 않습니다. dfs가 끝날 때마다 한 번, 섬 하나당 1씩 올라갑니다."}]},"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1]],"count":2,"scan":[0,4]},{"k":"scan","line":16,"msg":"바깥 반복문이 (3, 0)에 닿았습니다. 땅이고 아직 가지 않았습니다.","ask":{"q":"바깥 반복문은 왼쪽 위부터 오른쪽으로 훑습니다. 다음에 dfs를 시작할 칸을 고르세요.","cell":[3,0],"hint":"아직 칠해지지 않은 땅 중 가장 먼저 만나는 칸입니다."},"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1]],"count":2,"scan":[3,0]},{"k":"enter","line":6,"msg":"dfs(3, 0) 안으로 들어왔습니다. 스택에 1칸입니다.","ask":null,"stack":[[3,0]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2]],"count":2,"scan":null},{"k":"enter","line":6,"msg":"dfs(4, 0) 안으로 들어왔습니다. 스택에 2칸입니다.","ask":{"q":"dfs(3, 0)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[4,0],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[3,0],[4,0]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2]],"count":2,"scan":null},{"k":"back","line":7,"msg":"dfs(4, 0) 호출이 끝나 dfs(3, 0) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[3,0]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2]],"count":2,"scan":null},{"k":"enter","line":6,"msg":"dfs(3, 1) 안으로 들어왔습니다. 스택에 2칸입니다.","ask":{"q":"dfs(3, 0)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[3,1],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[3,0],[3,1]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2]],"count":2,"scan":null},{"k":"back","line":7,"msg":"dfs(3, 1) 호출이 끝나 dfs(3, 0) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[3,0]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2]],"count":2,"scan":null},{"k":"count","line":18,"msg":"섬 하나를 다 돌았습니다. count가 3이 됩니다.","ask":null,"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2]],"count":3,"scan":[3,0]},{"k":"scan","line":16,"msg":"바깥 반복문이 (3, 3)에 닿았습니다. 땅이고 아직 가지 않았습니다.","ask":{"q":"바깥 반복문은 왼쪽 위부터 오른쪽으로 훑습니다. 다음에 dfs를 시작할 칸을 고르세요.","cell":[3,3],"hint":"아직 칠해지지 않은 땅 중 가장 먼저 만나는 칸입니다."},"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2]],"count":3,"scan":[3,3]},{"k":"enter","line":6,"msg":"dfs(3, 3) 안으로 들어왔습니다. 스택에 1칸입니다.","ask":null,"stack":[[3,3]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3]],"count":3,"scan":null},{"k":"enter","line":6,"msg":"dfs(4, 3) 안으로 들어왔습니다. 스택에 2칸입니다.","ask":{"q":"dfs(3, 3)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[4,3],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[3,3],[4,3]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3],[4,3,3]],"count":3,"scan":null},{"k":"enter","line":6,"msg":"dfs(4, 4) 안으로 들어왔습니다. 스택에 3칸입니다.","ask":{"q":"dfs(4, 3)에서 다음에 들어갈 칸을 지도에서 고르세요.","cell":[4,4],"hint":"방향 순서는 아래, 위, 오른쪽, 왼쪽입니다. 그중 처음 만나는 안 가 본 땅으로 바로 들어갑니다."},"stack":[[3,3],[4,3],[4,4]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3],[4,3,3],[4,4,3]],"count":3,"scan":null},{"k":"back","line":7,"msg":"dfs(4, 4) 호출이 끝나 dfs(4, 3) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[3,3],[4,3]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3],[4,3,3],[4,4,3]],"count":3,"scan":null},{"k":"back","line":7,"msg":"dfs(4, 3) 호출이 끝나 dfs(3, 3) 호출로 돌아왔습니다. 남은 방향을 마저 살핍니다.","ask":null,"stack":[[3,3]],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3],[4,3,3],[4,4,3]],"count":3,"scan":null},{"k":"count","line":18,"msg":"섬 하나를 다 돌았습니다. count가 4가 됩니다.","ask":null,"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3],[4,3,3],[4,4,3]],"count":4,"scan":[3,3]},{"k":"end","line":19,"msg":"모든 칸을 훑었습니다. 섬은 4개입니다.","ask":null,"stack":[],"seen":[[0,0,0],[0,1,0],[1,1,0],[0,4,1],[1,4,1],[1,3,1],[3,0,2],[4,0,2],[3,1,2],[3,3,3],[4,3,3],[4,4,3]],"count":4,"scan":null}],"result":4},"paren":{"code":"def generate_parentheses(n):\n    result = []\n\n    def dfs(left, right, s):\n        if left == n and right == n:\n            result.append(s)\n            return\n\n        if left < n:\n            dfs(left + 1, right, s + \"(\")\n\n        if right < left:\n            dfs(left, right + 1, s + \")\")\n\n    dfs(0, 0, \"\")\n\n    return result","n":3,"nodes":[{"s":"","l":0,"r":0,"p":null},{"s":"(","l":1,"r":0,"p":0},{"s":"((","l":2,"r":0,"p":1},{"s":"(((","l":3,"r":0,"p":2},{"s":"((()","l":3,"r":1,"p":3},{"s":"((())","l":3,"r":2,"p":4},{"s":"((()))","l":3,"r":3,"p":5},{"s":"(()","l":2,"r":1,"p":2},{"s":"(()(","l":3,"r":1,"p":7},{"s":"(()()","l":3,"r":2,"p":8},{"s":"(()())","l":3,"r":3,"p":9},{"s":"(())","l":2,"r":2,"p":7},{"s":"(())(","l":3,"r":2,"p":11},{"s":"(())()","l":3,"r":3,"p":12},{"s":"()","l":1,"r":1,"p":1},{"s":"()(","l":2,"r":1,"p":14},{"s":"()((","l":3,"r":1,"p":15},{"s":"()(()","l":3,"r":2,"p":16},{"s":"()(())","l":3,"r":3,"p":17},{"s":"()()","l":2,"r":2,"p":15},{"s":"()()(","l":3,"r":2,"p":19},{"s":"()()()","l":3,"r":3,"p":20}],"steps":[{"k":"node","line":9,"msg":"s = 빈 문자열. left 0, right 0입니다.","ask":{"q":"s = 빈 문자열, left 0, right 0. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":true,"why":"left 0 < 3이면 ( 를 붙일 수 있습니다. right 0 < left 0이 아니라서 ) 는 못 붙입니다."},{"t":") 만","ok":false,"why":"left 0 < 3이면 ( 를 붙일 수 있습니다. right 0 < left 0이 아니라서 ) 는 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left 0 < 3이면 ( 를 붙일 수 있습니다. right 0 < left 0이 아니라서 ) 는 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 0 < 3이면 ( 를 붙일 수 있습니다. right 0 < left 0이 아니라서 ) 는 못 붙입니다."}]},"stack":[0],"seen":1,"result":[]},{"k":"node","line":9,"msg":"s = (. left 1, right 0입니다.","ask":{"q":"s = (, left 1, right 0. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left 1 < 3이고 right 0 < left 1입니다. 두 조건이 모두 참입니다."},{"t":") 만","ok":false,"why":"left 1 < 3이고 right 0 < left 1입니다. 두 조건이 모두 참입니다."},{"t":"( 와 ) 둘 다","ok":true,"why":"left 1 < 3이고 right 0 < left 1입니다. 두 조건이 모두 참입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 1 < 3이고 right 0 < left 1입니다. 두 조건이 모두 참입니다."}]},"stack":[0,1],"seen":2,"result":[]},{"k":"node","line":9,"msg":"s = ((. left 2, right 0입니다.","ask":{"q":"s = ((, left 2, right 0. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left 2 < 3이고 right 0 < left 2입니다. 두 조건이 모두 참입니다."},{"t":") 만","ok":false,"why":"left 2 < 3이고 right 0 < left 2입니다. 두 조건이 모두 참입니다."},{"t":"( 와 ) 둘 다","ok":true,"why":"left 2 < 3이고 right 0 < left 2입니다. 두 조건이 모두 참입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 2 < 3이고 right 0 < left 2입니다. 두 조건이 모두 참입니다."}]},"stack":[0,1,2],"seen":3,"result":[]},{"k":"node","line":9,"msg":"s = (((. left 3, right 0입니다.","ask":{"q":"s = (((, left 3, right 0. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,2,3],"seen":4,"result":[]},{"k":"node","line":9,"msg":"s = (((). left 3, right 1입니다.","ask":{"q":"s = (((), left 3, right 1. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,2,3,4],"seen":5,"result":[]},{"k":"node","line":9,"msg":"s = ((()). left 3, right 2입니다.","ask":{"q":"s = ((()), left 3, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,2,3,4,5],"seen":6,"result":[]},{"k":"done","line":6,"msg":"((())) 완성. result에 넣습니다.","ask":{"q":"s = ((())), left 3, right 3. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":") 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"없음: 이미 완성","ok":true,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."}]},"stack":[0,1,2,3,4,5,6],"seen":7,"result":["((()))"]},{"k":"back","line":14,"msg":"((()) 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,3,4,5],"seen":7,"result":["((()))"]},{"k":"back","line":14,"msg":"((() 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,3,4],"seen":7,"result":["((()))"]},{"k":"back","line":14,"msg":"((( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,3],"seen":7,"result":["((()))"]},{"k":"back","line":12,"msg":"(( 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1,2],"seen":7,"result":["((()))"]},{"k":"node","line":9,"msg":"s = ((). left 2, right 1입니다.","ask":{"q":"s = ((), left 2, right 1. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."},{"t":") 만","ok":false,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."},{"t":"( 와 ) 둘 다","ok":true,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."}]},"stack":[0,1,2,7],"seen":8,"result":["((()))"]},{"k":"node","line":9,"msg":"s = (()(. left 3, right 1입니다.","ask":{"q":"s = (()(, left 3, right 1. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,2,7,8],"seen":9,"result":["((()))"]},{"k":"node","line":9,"msg":"s = (()(). left 3, right 2입니다.","ask":{"q":"s = (()(), left 3, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,2,7,8,9],"seen":10,"result":["((()))"]},{"k":"done","line":6,"msg":"(()()) 완성. result에 넣습니다.","ask":{"q":"s = (()()), left 3, right 3. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":") 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"없음: 이미 완성","ok":true,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."}]},"stack":[0,1,2,7,8,9,10],"seen":11,"result":["((()))","(()())"]},{"k":"back","line":14,"msg":"(()() 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,7,8,9],"seen":11,"result":["((()))","(()())"]},{"k":"back","line":14,"msg":"(()( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,7,8],"seen":11,"result":["((()))","(()())"]},{"k":"back","line":12,"msg":"(() 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1,2,7],"seen":11,"result":["((()))","(()())"]},{"k":"node","line":9,"msg":"s = (()). left 2, right 2입니다.","ask":{"q":"s = (()), left 2, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":true,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."},{"t":") 만","ok":false,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."}]},"stack":[0,1,2,7,11],"seen":12,"result":["((()))","(()())"]},{"k":"node","line":9,"msg":"s = (())(. left 3, right 2입니다.","ask":{"q":"s = (())(, left 3, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,2,7,11,12],"seen":13,"result":["((()))","(()())"]},{"k":"done","line":6,"msg":"(())() 완성. result에 넣습니다.","ask":{"q":"s = (())(), left 3, right 3. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":") 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"없음: 이미 완성","ok":true,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."}]},"stack":[0,1,2,7,11,12,13],"seen":14,"result":["((()))","(()())","(())()"]},{"k":"back","line":14,"msg":"(())( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,7,11,12],"seen":14,"result":["((()))","(()())","(())()"]},{"k":"back","line":12,"msg":"(()) 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1,2,7,11],"seen":14,"result":["((()))","(()())","(())()"]},{"k":"back","line":14,"msg":"(() 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2,7],"seen":14,"result":["((()))","(()())","(())()"]},{"k":"back","line":14,"msg":"(( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,2],"seen":14,"result":["((()))","(()())","(())()"]},{"k":"back","line":12,"msg":"( 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1],"seen":14,"result":["((()))","(()())","(())()"]},{"k":"node","line":9,"msg":"s = (). left 1, right 1입니다.","ask":{"q":"s = (), left 1, right 1. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":true,"why":"left 1 < 3이면 ( 를 붙일 수 있습니다. right 1 < left 1이 아니라서 ) 는 못 붙입니다."},{"t":") 만","ok":false,"why":"left 1 < 3이면 ( 를 붙일 수 있습니다. right 1 < left 1이 아니라서 ) 는 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left 1 < 3이면 ( 를 붙일 수 있습니다. right 1 < left 1이 아니라서 ) 는 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 1 < 3이면 ( 를 붙일 수 있습니다. right 1 < left 1이 아니라서 ) 는 못 붙입니다."}]},"stack":[0,1,14],"seen":15,"result":["((()))","(()())","(())()"]},{"k":"node","line":9,"msg":"s = ()(. left 2, right 1입니다.","ask":{"q":"s = ()(, left 2, right 1. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."},{"t":") 만","ok":false,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."},{"t":"( 와 ) 둘 다","ok":true,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 2 < 3이고 right 1 < left 2입니다. 두 조건이 모두 참입니다."}]},"stack":[0,1,14,15],"seen":16,"result":["((()))","(()())","(())()"]},{"k":"node","line":9,"msg":"s = ()((. left 3, right 1입니다.","ask":{"q":"s = ()((, left 3, right 1. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,14,15,16],"seen":17,"result":["((()))","(()())","(())()"]},{"k":"node","line":9,"msg":"s = ()((). left 3, right 2입니다.","ask":{"q":"s = ()((), left 3, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,14,15,16,17],"seen":18,"result":["((()))","(()())","(())()"]},{"k":"done","line":6,"msg":"()(()) 완성. result에 넣습니다.","ask":{"q":"s = ()(()), left 3, right 3. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":") 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"없음: 이미 완성","ok":true,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."}]},"stack":[0,1,14,15,16,17,18],"seen":19,"result":["((()))","(()())","(())()","()(())"]},{"k":"back","line":14,"msg":"()(() 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,14,15,16,17],"seen":19,"result":["((()))","(()())","(())()","()(())"]},{"k":"back","line":14,"msg":"()(( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,14,15,16],"seen":19,"result":["((()))","(()())","(())()","()(())"]},{"k":"back","line":12,"msg":"()( 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1,14,15],"seen":19,"result":["((()))","(()())","(())()","()(())"]},{"k":"node","line":9,"msg":"s = ()(). left 2, right 2입니다.","ask":{"q":"s = ()(), left 2, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":true,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."},{"t":") 만","ok":false,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left 2 < 3이면 ( 를 붙일 수 있습니다. right 2 < left 2가 아니라서 ) 는 못 붙입니다."}]},"stack":[0,1,14,15,19],"seen":20,"result":["((()))","(()())","(())()","()(())"]},{"k":"node","line":9,"msg":"s = ()()(. left 3, right 2입니다.","ask":{"q":"s = ()()(, left 3, right 2. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":") 만","ok":true,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."},{"t":"없음: 이미 완성","ok":false,"why":"left가 이미 3입니다. n과 같으니 ( 는 더 못 붙입니다."}]},"stack":[0,1,14,15,19,20],"seen":21,"result":["((()))","(()())","(())()","()(())"]},{"k":"done","line":6,"msg":"()()() 완성. result에 넣습니다.","ask":{"q":"s = ()()(), left 3, right 3. 이 자리에서 뻗을 수 있는 가지는?","o":[{"t":"( 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":") 만","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"( 와 ) 둘 다","ok":false,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."},{"t":"없음: 이미 완성","ok":true,"why":"left와 right가 모두 3입니다. 결과에 넣고 돌아갑니다."}]},"stack":[0,1,14,15,19,20,21],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"back","line":14,"msg":"()()( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,14,15,19,20],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"back","line":12,"msg":"()() 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1,14,15,19],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"back","line":14,"msg":"()( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1,14,15],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"back","line":12,"msg":"() 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0,1,14],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"back","line":14,"msg":"( 자리로 돌아왔습니다. 이 호출도 끝납니다.","ask":null,"stack":[0,1],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"back","line":12,"msg":"빈 문자열 자리로 돌아왔습니다. 12번 줄을 확인합니다.","ask":null,"stack":[0],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]},{"k":"end","line":16,"msg":"결과 5개를 얻었습니다.","ask":null,"stack":[],"seen":22,"result":["((()))","(()())","(())()","()(())","()()()"]}],"calls":22,"brute":127,"result":["((()))","(()())","(())()","()(())","()()()"]},"binary":{"code":"def binary_search(array, target, left, right):\n    middle_idx = (left + right) // 2\n\n    middle = array[middle_idx]\n\n    if target == middle:\n        print(\"answer {}\".format(middle_idx))\n    elif middle > target:\n        binary_search(array, target, left, middle_idx - 1)\n    elif middle < target:\n        binary_search(array, target, middle_idx + 1, right)\n    else:\n        return False","fixedCode":"def binary_search(array, target, left, right):\n    if left > right:              # 찾을 구간이 비었다\n        return -1\n\n    middle_idx = (left + right) // 2\n    middle = array[middle_idx]\n\n    if target == middle:\n        return middle_idx\n    elif middle > target:\n        return binary_search(array, target, left, middle_idx - 1)\n    else:\n        return binary_search(array, target, middle_idx + 1, right)","array":[7,19,21,25,25,30,32,32,37,47,53,92,94,98],"target":26,"orig":[{"left":0,"right":13,"mid":6,"v":32,"same":false,"ask":null},{"left":0,"right":5,"mid":2,"v":21,"same":false,"ask":{"q":"array[6] = 32, target = 26. 다음 호출의 구간은?","o":[{"t":"left 0, right 5","ok":true},{"t":"left 0, right 6","ok":false,"why":"middle은 이미 확인했습니다. ±1을 해서 middle을 구간에서 뺍니다."},{"t":"left 0, right 13","ok":false,"why":"구간은 middle을 기준으로 바뀝니다. 그대로 두면 같은 칸만 다시 봅니다."},{"t":"left 7, right 13","ok":false,"why":"array[middle]이 32이고 target이 26입니다. 큰지 작은지 다시 비교해 보세요."}]}},{"left":3,"right":5,"mid":4,"v":25,"same":false,"ask":{"q":"array[2] = 21, target = 26. 다음 호출의 구간은?","o":[{"t":"left 3, right 5","ok":true},{"t":"left 0, right 5","ok":false,"why":"구간은 middle을 기준으로 바뀝니다. 그대로 두면 같은 칸만 다시 봅니다."},{"t":"left 2, right 5","ok":false,"why":"middle은 이미 확인했습니다. ±1을 해서 middle을 구간에서 뺍니다."},{"t":"left 0, right 1","ok":false,"why":"array[middle]이 21이고 target이 26입니다. 큰지 작은지 다시 비교해 보세요."}]}},{"left":5,"right":5,"mid":5,"v":30,"same":false,"ask":{"q":"array[4] = 25, target = 26. 다음 호출의 구간은?","o":[{"t":"left 3, right 3","ok":false,"why":"array[middle]이 25이고 target이 26입니다. 큰지 작은지 다시 비교해 보세요."},{"t":"left 3, right 5","ok":false,"why":"구간은 middle을 기준으로 바뀝니다. 그대로 두면 같은 칸만 다시 봅니다."},{"t":"left 4, right 5","ok":false,"why":"middle은 이미 확인했습니다. ±1을 해서 middle을 구간에서 뺍니다."},{"t":"left 5, right 5","ok":true}]}},{"left":5,"right":4,"mid":4,"v":25,"same":false,"ask":{"q":"array[5] = 30, target = 26. 다음 호출의 구간은?","o":[{"t":"left 6, right 5","ok":false,"why":"array[middle]이 30이고 target이 26입니다. 큰지 작은지 다시 비교해 보세요."},{"t":"left 5, right 4","ok":true},{"t":"left 5, right 5","ok":false,"why":"구간은 middle을 기준으로 바뀝니다. 그대로 두면 같은 칸만 다시 봅니다."}]}},{"left":5,"right":4,"mid":4,"v":25,"same":true,"ask":{"q":"array[4] = 25, target = 26. 다음 호출의 구간은?","o":[{"t":"left 4, right 4","ok":false,"why":"middle은 이미 확인했습니다. ±1을 해서 middle을 구간에서 뺍니다."},{"t":"left 5, right 3","ok":false,"why":"array[middle]이 25이고 target이 26입니다. 큰지 작은지 다시 비교해 보세요."},{"t":"left 5, right 4","ok":true}]}}],"error":"RecursionError: maximum recursion depth exceeded","calls":994,"repeated":true,"fixed":[{"left":0,"right":13,"mid":6,"v":32,"empty":false},{"left":0,"right":5,"mid":2,"v":21,"empty":false},{"left":3,"right":5,"mid":4,"v":25,"empty":false},{"left":5,"right":5,"mid":5,"v":30,"empty":false},{"left":5,"right":4,"mid":null,"v":null,"empty":true}],"fixedResult":-1},"dp":{"code":"from collections import Counter\n\ndef solution(numbers, target):\n    ways = Counter({0: 1})        # total별 경우의 수\n    for n in numbers:\n        next_ways = Counter()\n        for total, count in ways.items():\n            next_ways[total + n] += count\n            next_ways[total - n] += count\n        ways = next_ways\n    return ways[target]","steps":[{"k":"init","line":4,"msg":"아직 숫자를 하나도 안 썼습니다. total 0에 1가지가 있습니다.","layers":[[[0,1]]],"layer":0,"from":null,"to":null,"ask":null},{"k":"add","line":8,"msg":"total 0의 1가지가 total 1로 갑니다.","layers":[[[0,1]],[[1,1]]],"layer":1,"from":[0,0],"to":[1,1],"ask":null},{"k":"add","line":9,"msg":"total 0의 1가지가 total -1로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]]],"layer":1,"from":[0,0],"to":[1,-1],"ask":null},{"k":"add","line":8,"msg":"total 1의 1가지가 total 2로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[2,1]]],"layer":2,"from":[1,1],"to":[2,2],"ask":null},{"k":"add","line":9,"msg":"total 1의 1가지가 total 0으로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[0,1],[2,1]]],"layer":2,"from":[1,1],"to":[2,0],"ask":null},{"k":"add","line":8,"msg":"total -1의 1가지가 total 0으로 갑니다. 먼저 있던 1가지와 합쳐 2가 됩니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[0,2],[2,1]]],"layer":2,"from":[1,-1],"to":[2,0],"ask":{"q":"total 0 칸에 이미 1가지가 있습니다. total -1에서 1가지가 더 옵니다. 이 칸의 값은?","o":[{"t":"1","ok":false,"why":"둘 중 큰 값을 고르는 문제가 아닙니다. 경로 수는 더합니다."},{"t":"2","ok":true}]}},{"k":"add","line":9,"msg":"total -1의 1가지가 total -2로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]]],"layer":2,"from":[1,-1],"to":[2,-2],"ask":null},{"k":"add","line":8,"msg":"total 2의 1가지가 total 3으로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[3,1]]],"layer":3,"from":[2,2],"to":[3,3],"ask":null},{"k":"add","line":9,"msg":"total 2의 1가지가 total 1로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[1,1],[3,1]]],"layer":3,"from":[2,2],"to":[3,1],"ask":null},{"k":"add","line":8,"msg":"total 0의 2가지가 total 1로 갑니다. 먼저 있던 1가지와 합쳐 3이 됩니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[1,3],[3,1]]],"layer":3,"from":[2,0],"to":[3,1],"ask":{"q":"total 1 칸에 이미 1가지가 있습니다. total 0에서 2가지가 더 옵니다. 이 칸의 값은?","o":[{"t":"1","ok":false,"why":"새로 도착한 길도 세야 합니다."},{"t":"2","ok":false,"why":"둘 중 큰 값을 고르는 문제가 아닙니다. 경로 수는 더합니다."},{"t":"3","ok":true}]}},{"k":"add","line":9,"msg":"total 0의 2가지가 total -1로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[-1,2],[1,3],[3,1]]],"layer":3,"from":[2,0],"to":[3,-1],"ask":null},{"k":"add","line":8,"msg":"total -2의 1가지가 total -1로 갑니다. 먼저 있던 2가지와 합쳐 3이 됩니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[-1,3],[1,3],[3,1]]],"layer":3,"from":[2,-2],"to":[3,-1],"ask":{"q":"total -1 칸에 이미 2가지가 있습니다. total -2에서 1가지가 더 옵니다. 이 칸의 값은?","o":[{"t":"2","ok":false,"why":"둘 중 큰 값을 고르는 문제가 아닙니다. 경로 수는 더합니다."},{"t":"3","ok":true}]}},{"k":"add","line":9,"msg":"total -2의 1가지가 total -3으로 갑니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[-3,1],[-1,3],[1,3],[3,1]]],"layer":3,"from":[2,-2],"to":[3,-3],"ask":null},{"k":"end","line":11,"msg":"ways[1] = 3. 나무를 전부 돈 답과 같습니다.","layers":[[[0,1]],[[-1,1],[1,1]],[[-2,1],[0,2],[2,1]],[[-3,1],[-1,3],[1,3],[3,1]]],"layer":3,"from":null,"to":null,"ask":null}],"result":3},"scale":{"calls":2097151,"states":231,"answer":167960,"dfsSec":0.312,"dpSec":0.00011},"python":"3.14.10"};
+const PG = id => `https://school.programmers.co.kr/learn/courses/30/lessons/${id}`;
+const PI = path => `https://pilab-textbook.fly.dev/#/robotics/${path}`;
+const BOOK = file => `https://github.com/playideas/python-book/blob/main/manuscript-vol3/chapters/${file}`;
+const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+const AFTER = {
+  target: [
+    { h: "노트북 주석 하나 바로잡기", b: `<p>9월 14일 노트북에 "내부 함수는 외부함수의 메모리를 복사하여 가짐"이라는 주석이 있습니다. 실행해 보면 복사하지 않습니다. 두 내부 함수가 바깥 변수의 같은 칸을 함께 씁니다. 그래서 dfs가 <code>nonlocal answer</code>로 값을 바꾸면 solution의 answer가 바로 바뀝니다.</p>` },
+    { h: "먼저 계산하고 실행하기", b: `<p>numbers를 <code>[4, 1, 2, 1]</code>로 바꾸면 dfs는 몇 번 호출될까요? 숫자가 n개면 <code>2^(n+1) - 1</code>번입니다. 31이라고 먼저 적은 뒤 실행해서 맞춰 보세요.</p>` },
+    { h: "다음 문제", b: `<ul><li>${A(PG(84512), "모음사전")} (Lv.2): 다섯 갈래로 뻗는 나무를 앞에서부터 도는 같은 틀입니다.</li></ul>` },
+  ],
+  pop: [
+    { h: "pop()으로 바꾼 코드의 한계", b: `<p>이 코드는 칸을 넣을 때 방문 표시를 합니다. 그래서 pop()으로 바꿔도 진짜 DFS 순서와 다를 수 있고, 꼭짓점 4개짜리 그래프에서도 어긋납니다. 갈 수 있는 칸을 모으기만 하는 섬 세기에는 문제없습니다. 진짜 DFS 순서가 필요하면 꺼낼 때 표시합니다.</p>` },
+    { h: "교재와 실습", b: `<p>과정 교재 로봇 제어 15장의 <code>bfs_path.py</code>가 이 코드와 같은 틀이고, <code>came_from</code>으로 경로를 되짚습니다. 실습 rb-lab11-astar는 빈 함수에서 <code>bfs</code>와 <code>astar</code>를 써서 테스트 11개를 통과하는 과제입니다.</p><ul><li>${A(PI("ch15_planning_lab"), "로봇 제어 15장 경로 계획 실습")}</li><li>${A(PI("lab/rb-lab11-astar"), "실습 rb-lab11-astar")}</li></ul>` },
+    { h: "실제 로봇 코드", b: `<p>ROS 2 Nav2의 Smac Planner는 A*의 열린 목록을 <code>std::priority_queue</code>에 두고 반복문으로 꺼냅니다. slam_toolbox는 루프 폐합 후보를 고를 때 <code>std::queue</code>로 BFS를 돕니다. 둘 다 재귀 호출 없이 이 페이지의 틀로 쓰여 있습니다.</p><ul><li>${A("https://github.com/ros-navigation/navigation2/blob/main/nav2_smac_planner/include/nav2_smac_planner/a_star.hpp", "Nav2 Smac Planner a_star.hpp")}</li><li>${A("https://github.com/SteveMacenski/slam_toolbox/blob/ros2/lib/karto_sdk/src/Mapper.cpp", "slam_toolbox Mapper.cpp")}</li></ul>` },
+    { h: "다음 문제", b: `<ul><li>${A(PG(1844), "게임 맵 최단거리")} (Lv.2): 이 코드에 경로 칸 수만 세면 됩니다.</li><li>${A(PG(169199), "리코쳇 로봇")} (Lv.2): 벽에 닿을 때까지 미끄러진 칸이 다음 상태입니다.</li></ul>` },
+  ],
+  island: [
+    { h: "재귀가 버티는 크기", b: `<p>전부 땅인 격자에서 이 재귀 코드는 31×31까지 돌고 32×32에서 RecursionError가 납니다. 아래, 위, 오른쪽, 왼쪽 순서 때문에 호출이 칸 수만큼 쌓이기 때문입니다. 같은 일을 deque로 하면 2000×2000도 끝납니다. SLAM 라이브러리 GTSAM도 큰 트리를 해제할 때 재귀 때문에 스택 오버플로가 나서, 큐로 도는 BFS로 바꿨다고 소스 주석에 적어 두었습니다.</p>` },
+    { h: "로봇으로 이어지는 곳", b: `<p>PCL의 유클리드 군집화는 라이다 점을 <code>seed_queue</code>에 넣으면서 <code>processed</code> 표시를 하고, <code>while</code>로 반경 안의 이웃을 모읍니다. 격자 칸이 점으로, 네 방향이 반경 안 이웃으로 바뀌었을 뿐 섬 세기와 같은 구조입니다. 보내 주신 MIT 강의 12의 PRM 슬라이드에도 시작과 목표가 같은 연결 요소(connected component)에 들어가면 표본 추가를 멈추는 방법이 나옵니다.</p><ul><li>${A("https://github.com/PointCloudLibrary/pcl/blob/master/segmentation/include/pcl/segmentation/impl/extract_clusters.hpp", "PCL extract_clusters.hpp")}</li></ul>` },
+    { h: "다음 문제", b: `<ul><li>${A(PG(154540), "무인도 여행")} (Lv.2): 같은 틀에서 섬마다 칸의 숫자를 더합니다.</li><li>${A(PG(43162), "네트워크")} (Lv.3): 격자 대신 연결 표에서 같은 틀입니다.</li></ul>` },
+  ],
+  paren: [
+    { h: "자른 만큼 줄어드는 호출", b: `<p>두 if를 빼고 길이 6까지 아무 괄호나 붙이면 호출이 127번입니다. 두 if로 자르면 22번입니다. n이 5면 2,047번이 196번으로 줄어듭니다.</p>` },
+    { h: "로봇으로 이어지는 곳", b: `<p>과정 교재의 행동 트리 실습에서 <code>tick</code>은 재귀 함수입니다. 순서 마디는 자식 하나가 실패하면 뒤의 자식을 실행하지 않습니다. 갈 수 없는 가지를 미리 자르는 것과 같은 생각입니다.</p><ul><li>${A(PI("lab/rb-lab29-bt"), "실습 rb-lab29-bt 행동 트리")}</li></ul>` },
+    { h: "다음 문제", b: `<ul><li>${A(PG(87946), "피로도")} (Lv.2): 피로도가 모자라면 그 가지로 더 내려가지 않습니다.</li></ul>` },
+  ],
+  binary: [
+    { h: "노트북 코드로 직접 확인", b: `<p>노트북의 binary_search에 -1부터 100까지 102개 값을 넣으면 리스트에 있는 12개만 찾고, 나머지 90개는 RecursionError로 멈춥니다. 찾았을 때도 값을 돌려주지 않고 출력만 하므로 호출한 쪽은 늘 None을 받습니다.</p>` },
+    { h: "같은 모양의 실수 두 개", b: `<p>9월 22일의 quick_sort는 중복 값이 하나라도 있으면 끝나지 않습니다. <code>quick_sort(pivot_arr)</code>를 <code>pivot_arr</code>로 바꾸면 끝납니다. 9월 14일의 hanoi는 안내문에서 종료라고 한 0을 넣으면 끝나지 않습니다.</p>` },
+    { h: "습관 하나", b: `<p>함수를 만들면 입력 세 개를 넣어 보고 넘어갑니다. 예시 입력, 답이 없거나 비어 있는 입력, 경계값입니다. 이 페이지의 실수 세 개가 모두 여기서 잡힙니다.</p>` },
+  ],
+  dp: [
+    { h: "다음 문제 순서", b: `<ul><li>${A(PG(12945), "피보나치 수")} (Lv.2)</li><li>${A(PG(12914), "멀리 뛰기")} (Lv.2)</li><li>${A(PG(12900), "2 x n 타일링")} (Lv.2)</li><li>${A(PG(12913), "땅따먹기")} (Lv.2)</li><li>${A(PG(43105), "정수 삼각형")} (Lv.3), ${A(PG(42898), "등굣길")} (Lv.3)</li></ul><p>고득점 Kit의 동적계획법 묶음은 Lv.3 세 문제와 Lv.4 두 문제뿐입니다. Kit 밖의 Lv.2부터 푸세요.</p>` },
+    { h: "로봇으로 이어지는 곳", b: `<p>파이썬 백과 3권 16.2절의 LQR은 남은 걸음이 하나일 때의 비용 표 P에서 시작해 한 걸음씩 거꾸로 채웁니다. 작은 문제의 표로 큰 문제를 채우는 이 페이지의 방식과 같습니다. 13.3절의 거리장도 목표에서부터 남은 거리를 채운 표입니다.</p><p>실제 코드도 같습니다. Apollo 자율주행의 속도 계획은 시간과 거리 격자 <code>cost_table_</code>을 열 단위로 채우는 중첩 for 문이고, Crocoddyl의 DDP는 <code>for (t = T - 1; t >= 0; --t)</code>로 끝에서부터 거꾸로 갑니다.</p><ul><li>${A(BOOK("16-mpc.md"), "3권 16장 MPC 맛보기")}</li><li>${A(BOOK("13-path-planning.md"), "3권 13장 경로 계획")}</li></ul>` },
+  ],
+};
+
+function compareHTML() {
+  const G = D.pop.grid, diff = D.pop.diff;
+  const one = (key, label) => {
+    const dist = {};
+    D.pop[key].final.forEach(([r, c, d]) => { dist[r + "," + c] = d; });
+    return `<figure class="cmp"><figcaption>${label}</figcaption>` + gridHTML(G.length, G[0].length, (r, c) => {
+      const ch = G[r][c];
+      if (ch === "#") return `<div class="gc mini wall"></div>`;
+      const d = dist[r + "," + c];
+      const cls = ["gc", "mini", "seen", key === "pop" && has(diff, r, c) ? "diff" : ""];
+      return `<div class="${cls.join(" ")}">${ch === "S" || ch === "G" ? `<span class="tag">${ch}</span>` : ""}${d === undefined ? "" : d}</div>`;
+    }) + `</figure>`;
+  };
+  return `<div class="panel note"><h3>끝난 뒤의 두 지도</h3><div class="cmps">${one("popleft", "popleft(): 최단 거리")}${one("pop", "pop(): 먼저 닿은 순서")}</div><p>점선 칸은 두 지도의 수가 다른 곳입니다. G에 적힌 수가 ${D.pop.popleft.goal}과 ${D.pop.pop.goal}로 갈립니다.</p></div>`;
+}
+
+const KEY = "kkeonaeneun.v1";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
+const saved = load();
+const prefs = { cur: Math.min(5, saved.cur || 0), predict: saved.predict !== false, hide: false, popView: saved.popView || "popleft", binView: saved.binView || "orig" };
+const runs = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* pure stepping rules */
+function askView(run, steps, predict) {
+  const nxt = steps[run.i + 1];
+  if (!predict || !nxt || !nxt.ask) return { mode: "none" };
+  const a = run.a[run.i + 1];
+  return a ? { mode: "answered", ask: nxt.ask, a } : { mode: "open", ask: nxt.ask };
+}
+function scoreOf(run) {
+  const v = Object.values(run.a);
+  return { ok: v.filter(x => x.ok).length, n: v.length };
+}
+function canStep(run, steps, predict) {
+  return run.i < steps.length - 1 && askView(run, steps, predict).mode !== "open";
+}
+
+/* binary search steps, built from the recorded run */
+function binSteps(view) {
+  const b = D.binary, tg = b.target;
+  if (view === "fixed") {
+    const n = b.fixed.length;
+    return b.fixed.map((e, i) => e.empty
+      ? { k: "empty", line: 3, msg: `left ${e.left} > right ${e.right}. 구간이 비었습니다. -1을 돌려주고, 이 값이 return을 타고 맨 위 호출까지 올라갑니다.`, e, log: b.fixed.slice(0, i + 1) }
+      : { k: "call", line: e.v === tg ? 9 : (e.v > tg ? 11 : 13), msg: `구간 [${e.left}, ${e.right}]의 가운데는 ${e.mid}번 칸, 값은 ${e.v}입니다. target ${tg}${e.v > tg ? "보다 크니 왼쪽 절반으로 갑니다" : "보다 작으니 오른쪽 절반으로 갑니다"}.`, e, log: b.fixed.slice(0, i + 1) });
+  }
+  const steps = b.orig.map((e, i) => {
+    const s = { k: "call", e, log: b.orig.slice(0, i + 1), ask: e.ask,
+      line: e.v === tg ? 7 : (e.v > tg ? 9 : 11),
+      msg: `구간 [${e.left}, ${e.right}]의 가운데는 ${e.mid}번 칸, 값은 ${e.v}입니다. target ${tg}${e.v > tg ? "보다 크니 왼쪽 절반으로 갑니다" : "보다 작으니 오른쪽 절반으로 갑니다"}.` };
+    if (e.same) {
+      s.msg = `(${e.left}, ${e.right})가 또 나왔습니다. 바로 앞 호출과 상태가 같으니 이 뒤의 호출도 전부 같습니다.`;
+    }
+    return s;
+  });
+  steps.push({ k: "error", line: 11, e: b.orig[b.orig.length - 1], log: b.orig, err: b.error,
+    msg: "같은 호출이 쌓이다가 파이썬의 재귀 깊이 한도에 걸려 멈춥니다. 끝 조건 left > right가 없어서 생긴 일입니다.",
+    ask: { q: `상태가 (${b.orig[b.orig.length - 1].left}, ${b.orig[b.orig.length - 1].right})에서 멈췄습니다. 이 호출은 어떻게 끝납니까?`, o: [
+      { t: "else: return False가 받아 준다", ok: false, why: "정수끼리는 ==, >, < 중 하나가 반드시 참입니다. else에는 닿을 수 없습니다." },
+      { t: "재귀 깊이 한도에 걸려 오류로 멈춘다", ok: true, why: "" },
+      { t: "None을 돌려주고 정상 종료한다", ok: false, why: "돌아오는 호출이 하나도 없습니다. 호출만 계속 쌓입니다." },
+    ] } });
+  return steps;
+}
+
+const WAIT = (nodes, id, child) => child === undefined ? "실행 중" : (nodes[child].s === "+" ? "11번 줄에서 기다림" : "12번 줄에서 기다림");
+
+/* drawing */
+function treeLayout(nodes) {
+  const kids = nodes.map(() => []);
+  nodes.forEach((n, i) => { if (n.p !== null) kids[n.p].push(i); });
+  const pos = []; let leaf = 0;
+  (function walk(i) {
+    if (!kids[i].length) { pos[i] = { x: leaf++, d: nodes[i].i }; return; }
+    kids[i].forEach(walk);
+    pos[i] = { x: (pos[kids[i][0]].x + pos[kids[i][kids[i].length - 1]].x) / 2, d: nodes[i].i };
+  })(0);
+  return pos;
+}
+function targetTree(s) {
+  const nodes = D.target.nodes, pos = treeLayout(nodes);
+  const X = x => 30 + x * 56, Y = d => 18 + d * 68;
+  const live = new Set(s.stack), done = new Set(s.done);
+  const top = s.stack[s.stack.length - 1];
+  let e = "", n = "";
+  nodes.forEach((nd, i) => {
+    const vis = i < s.seen;
+    if (nd.p !== null) {
+      const a = pos[nd.p], b = pos[i];
+      const on = live.has(i) && live.has(nd.p);
+      e += `<line class="e ${vis ? "" : "ghost"} ${on ? "live" : ""}" x1="${X(a.x)}" y1="${Y(a.d) + 12}" x2="${X(b.x)}" y2="${Y(b.d) - 12}"/>`;
+      const mx = (X(a.x) + X(b.x)) / 2, my = (Y(a.d) + Y(b.d)) / 2;
+      e += `<text class="el" x="${mx + (nd.s === "+" ? -9 : 9)}" y="${my + 3}" text-anchor="${nd.s === "+" ? "end" : "start"}">${nd.s}1</text>`;
+    }
+    const hit = vis && nd.i === 3 && nd.t === 1;
+    const cls = !vis ? "ghost" : i === top ? "now" : hit ? "hit" : live.has(i) ? "stack" : done.has(i) ? "done" : "done";
+    n += `<g class="nd ${cls}"><rect x="${X(pos[i].x) - 23}" y="${Y(pos[i].d) - 12}" width="46" height="24" rx="3"/>${vis ? `<text x="${X(pos[i].x)}" y="${Y(pos[i].d)}">(${nd.i}, ${nd.t})</text>` : ""}</g>`;
+  });
+  return `<svg viewBox="0 0 452 240" role="img" aria-label="타겟 넘버의 호출 나무. 각 칸은 (index, total)입니다." style="min-width:400px">${e}${n}</svg>`;
+}
+function miniTree() {
+  const nodes = D.target.nodes, pos = treeLayout(nodes);
+  const X = x => 14 + x * 26, Y = d => 12 + d * 34;
+  let s = "";
+  nodes.forEach((nd, i) => { if (nd.p !== null) { const a = pos[nd.p], b = pos[i]; s += `<line class="e" x1="${X(a.x)}" y1="${Y(a.d)}" x2="${X(b.x)}" y2="${Y(b.d)}"/>`; } });
+  nodes.forEach((nd, i) => { s += `<circle class="dot ${nd.dup ? "dup" : ""}" cx="${X(pos[i].x)}" cy="${Y(pos[i].d)}" r="6"/>`; });
+  return `<svg viewBox="0 0 212 130" role="img" aria-label="호출 나무 15칸 중 같은 상태가 반복되는 칸을 색칠했습니다.">${s}</svg>`;
+}
+function parenTree(s) {
+  const nodes = D.paren.nodes;
+  const kids = nodes.map(() => []);
+  nodes.forEach((n, i) => { if (n.p !== null) kids[n.p].push(i); });
+  const pos = []; let leaf = 0;
+  (function walk(i) {
+    if (!kids[i].length) { pos[i] = { y: leaf++, d: nodes[i].s.length }; return; }
+    kids[i].forEach(walk);
+    pos[i] = { y: (pos[kids[i][0]].y + pos[kids[i][kids[i].length - 1]].y) / 2, d: nodes[i].s.length };
+  })(0);
+  const X = d => 34 + d * 72, Y = y => 20 + y * 46;
+  const live = new Set(s.stack), top = s.stack[s.stack.length - 1];
+  let e = "", n = "";
+  nodes.forEach((nd, i) => {
+    const vis = i < s.seen;
+    if (nd.p !== null) {
+      const a = pos[nd.p], b = pos[i];
+      e += `<line class="e ${vis ? "" : "ghost"} ${live.has(i) && live.has(nd.p) ? "live" : ""}" x1="${X(a.d) + 26}" y1="${Y(a.y)}" x2="${X(b.d) - 26}" y2="${Y(b.y)}"/>`;
+    }
+    const cls = !vis ? "ghost" : i === top ? "now" : nd.l === D.paren.n && nd.r === D.paren.n ? "hit" : live.has(i) ? "stack" : "done";
+    n += `<g class="nd ${cls}"><rect x="${X(pos[i].d) - 26}" y="${Y(pos[i].y) - 12}" width="52" height="24" rx="3"/>${vis ? `<text x="${X(pos[i].d)}" y="${Y(pos[i].y)}">${esc(nd.s || "빈칸")}</text>` : ""}</g>`;
+  });
+  return `<svg viewBox="0 0 496 226" role="img" aria-label="괄호 생성의 호출 나무. 왼쪽에서 오른쪽으로 문자열이 길어집니다." style="min-width:440px">${e}${n}</svg>`;
+}
+function lattice(s) {
+  const X = t => 90 + (t + 3) * 48, Y = l => 20 + l * 58;
+  const filled = {};
+  s.layers.forEach((L, l) => L.forEach(([t, c]) => { filled[l + ":" + t] = c; }));
+  let e = "", n = "", ax = "";
+  for (let l = 0; l < 3; l++) for (let t = -l; t <= l; t += 2) {
+    [1, -1].forEach(d => {
+      const flow = s.from && s.to && s.from[0] === l && s.from[1] === t && s.to[1] === t + d;
+      e += `<line class="e ${flow ? "flow" : ""}" x1="${X(t)}" y1="${Y(l) + 14}" x2="${X(t + d)}" y2="${Y(l + 1) - 14}"/>`;
+    });
+  }
+  for (let l = 0; l <= 3; l++) {
+    ax += `<text class="ax" x="4" y="${Y(l) + 4}">숫자 ${l}개</text>`;
+    for (let t = -l; t <= l; t += 2) {
+      const c = filled[l + ":" + t];
+      const on = s.to && s.to[0] === l && s.to[1] === t;
+      n += `<g class="nd ${c === undefined ? "ghost" : on ? "now" : "fill"}"><rect x="${X(t) - 19}" y="${Y(l) - 14}" width="38" height="28" rx="3"/>${c === undefined ? "" : `<text x="${X(t)}" y="${Y(l)}">${c}</text>`}</g>`;
+      if (l === 3) ax += `<text class="el" x="${X(t)}" y="${Y(l) + 30}" text-anchor="middle">total ${t}</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 400 236" role="img" aria-label="total별 경우의 수를 층마다 채우는 표">${e}${n}${ax}</svg>`;
+}
+function gridHTML(rows, cols, cellFn) {
+  let h = `<div class="map" style="grid-template-columns:repeat(${cols},auto)">`;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) h += cellFn(r, c);
+  return h + "</div>";
+}
+const has = (list, r, c) => list && list.some(p => p[0] === r && p[1] === c);
+
+/* stations */
+const ST = [
+  { id: "target", name: "재귀", title: "호출은 쌓였다가 한 칸씩 돌아옵니다",
+    lead: "타겟 넘버를 숫자 세 개로 줄였습니다. 호출이 끝나면 어디로 돌아가는지 먼저 맞혀 보세요. 돌아온 호출은 처음부터 다시 하지 않고, 멈췄던 줄의 다음 줄부터 이어갑니다.",
+    io: () => D.target.input + "  →  " + D.target.result,
+    code: () => D.target.code, steps: () => D.target.steps,
+    fig: s => targetTree(s),
+    state: s => {
+      const nodes = D.target.nodes;
+      const rows = s.stack.slice().reverse().map((id, i, arr) => {
+        const child = arr[i - 1];
+        return `<li class="${i === 0 ? "top" : ""}">dfs(${nodes[id].i}, ${nodes[id].t})<span>${WAIT(nodes, id, child)}</span></li>`;
+      }).join("");
+      return `<div class="row"><div class="pile"><div class="lab">호출 스택. 맨 위가 지금 실행 중입니다.</div><ol>${rows || `<li>비어 있음</li>`}</ol></div><dl class="vars"><div><dt>answer</dt><dd>${s.answer}</dd></div></dl></div>`;
+    } },
+  { id: "pop", name: "줄과 스택", title: "꺼내는 쪽을 바꾸면 적히는 수가 달라집니다",
+    lead: "11월 4일 노트북의 dfs 셀은 이름이 dfs인데 popleft()로 꺼냅니다. 그 줄이 무엇을 정하는지 봅니다. 도착 칸 G는 출발 칸에서 3칸 거리입니다.",
+    io: () => `도착 칸에 적히는 수: popleft ${D.pop.popleft.goal}, pop ${D.pop.pop.goal}, 실제 최단 거리 ${D.pop.popleft.goal}`,
+    views: [["popleft", "popleft()  줄"], ["pop", "pop()  스택"]], view: () => prefs.popView, setView: v => { prefs.popView = v; },
+    mark: 7,
+    code: () => D.pop.code.replace("{POP}", prefs.popView), steps: () => D.pop[prefs.popView].steps,
+    fig: (s, ctx) => {
+      const G = D.pop.grid;
+      const dist = {}; s.dist.forEach(([r, c, d]) => { dist[r + "," + c] = d; });
+      return gridHTML(G.length, G[0].length, (r, c) => {
+        const ch = G[r][c];
+        if (ch === "#") return `<div class="gc wall" aria-hidden="true"></div>`;
+        const d = dist[r + "," + c], cls = ["gc"];
+        if (d !== undefined) cls.push("seen");
+        if (has(s.frontier, r, c)) cls.push("front");
+        if (s.now && s.now[0] === r && s.now[1] === c) cls.push("now");
+        const v = ctx.ask;
+        const isPick = v.mode === "open" && v.ask.cell;
+        if (isPick) cls.push("pick");
+        if (v.mode === "answered" && v.ask.cell) {
+          if (v.ask.cell[0] === r && v.ask.cell[1] === c) cls.push("yes");
+          else if (v.a.pick && v.a.pick[0] === r && v.a.pick[1] === c) cls.push("nope");
+        }
+        const tag = ch === "S" || ch === "G" ? `<span class="tag">${ch}</span>` : "";
+        return `<button type="button" class="${cls.join(" ")}" ${isPick ? `data-r="${r}" data-c="${c}"` : "tabindex=-1"} aria-label="${r}행 ${c}열${d !== undefined ? ", 거리 " + d : ""}">${tag}${d !== undefined ? d : ""}</button>`;
+      });
+    },
+    state: s => {
+      const f = s.frontier, left = prefs.popView === "popleft";
+      const items = f.length ? f.map((p, i) => `<li class="${(left ? i === 0 : i === f.length - 1) ? "end" : ""}">(${p[0]}, ${p[1]})</li>`).join("") : `<li class="empty">비어 있음</li>`;
+      return `<div class="strip"><div class="ends"><span>${left ? "<b>여기서 꺼냄</b>" : "먼저 넣은 칸"}</span><span>${left ? "여기로 넣음" : "<b>여기서 꺼내고</b> 여기로 넣음"}</span></div><ol class="belt">${items}</ol></div>`;
+    } },
+  { id: "island", name: "섬 세기", title: "바깥 반복문은 섬을 찾고, dfs는 그 섬을 칠합니다",
+    lead: "선택해 두신 solution(grid)입니다. 칸마다 count가 오르지 않는 이유를 확인합니다. dfs가 끝나면 스택이 비고, 그때 바깥 반복문이 이어집니다.",
+    io: () => `섬 ${D.island.result}개`,
+    code: () => D.island.code, steps: () => D.island.steps,
+    fig: (s, ctx) => {
+      const g = D.island.grid;
+      const own = {}; s.seen.forEach(([r, c, k]) => { own[r + "," + c] = k; });
+      const top = s.stack[s.stack.length - 1];
+      return gridHTML(g.length, g[0].length, (r, c) => {
+        const land = g[r][c] === 1, k = own[r + "," + c], cls = ["gc", land ? "" : "water"];
+        if (k !== undefined) cls.push("isl" + (k % 4));
+        if (top && top[0] === r && top[1] === c) cls.push("now");
+        if (s.scan && !top && s.scan[0] === r && s.scan[1] === c) cls.push("now");
+        const v = ctx.ask, isPick = v.mode === "open" && v.ask.cell;
+        if (isPick) cls.push("pick");
+        if (v.mode === "answered" && v.ask.cell) {
+          if (v.ask.cell[0] === r && v.ask.cell[1] === c) cls.push("yes");
+          else if (v.a.pick && v.a.pick[0] === r && v.a.pick[1] === c) cls.push("nope");
+        }
+        return `<button type="button" class="${cls.join(" ")}" ${isPick ? `data-r="${r}" data-c="${c}"` : "tabindex=-1"} aria-label="${r}행 ${c}열, ${land ? "땅" : "바다"}">${land ? "1" : "0"}</button>`;
+      });
+    },
+    state: s => {
+      const rows = s.stack.slice().reverse().map((p, i) => `<li class="${i === 0 ? "top" : ""}">dfs(${p[0]}, ${p[1]})<span>${i === 0 ? "실행 중" : "11번 줄에서 기다림"}</span></li>`).join("");
+      return `<div class="row"><div class="pile"><div class="lab">호출 스택</div><ol>${rows || `<li>비어 있음. 바깥 반복문 차례입니다.</li>`}</ol></div><dl class="vars"><div><dt>count</dt><dd>${s.count}</dd></div></dl></div>`;
+    } },
+  { id: "paren", name: "가지치기", title: "갈 수 없는 가지는 들어가기 전에 자릅니다",
+    lead: "dfs의 두 if가 가지를 자릅니다. 자리마다 어떤 가지가 남는지 고르세요. 빈칸은 아직 아무 글자도 없는 시작 상태입니다.",
+    io: () => `n = ${D.paren.n}: 호출 ${D.paren.calls}번, 조건을 빼면 ${D.paren.brute}번`,
+    code: () => D.paren.code, steps: () => D.paren.steps,
+    fig: s => parenTree(s),
+    state: s => `<div class="row"><div class="pile"><div class="lab">result</div><ol class="log" style="display:flex">${s.result.length ? s.result.map(x => `<li>${esc(x)}</li>`).join("") : `<li>아직 없음</li>`}</ol></div><dl class="vars"><div><dt>호출</dt><dd>${s.seen}</dd></div></dl></div>` },
+  { id: "binary", name: "끝 조건", title: "상태가 줄지 않으면 재귀는 끝나지 않습니다",
+    lead: "9월 22일 노트북의 binary_search는 찾는 값이 있을 때만 끝납니다. 없는 값 26을 찾아 보세요. 그다음 고친 코드로 바꿔 끝 조건이 하는 일을 비교합니다.",
+    io: () => `target = ${D.binary.target}`,
+    views: [["orig", "노트북 코드"], ["fixed", "고친 코드"]], view: () => prefs.binView, setView: v => { prefs.binView = v; },
+    code: () => prefs.binView === "orig" ? D.binary.code : D.binary.fixedCode, steps: () => binSteps(prefs.binView),
+    fig: s => {
+      const e = s.e, a = D.binary.array;
+      const inRange = i => i >= e.left && i <= e.right;
+      const cells = a.map((v, i) => `<div class="a ${inRange(i) ? "in" : ""} ${e.mid === i ? "mid" : ""}"><span class="ix">${i}</span><span class="val">${v}</span></div>`).join("");
+      const ptr = a.map((v, i) => `<span>${[i === e.left ? "left" : "", i === e.right ? "right" : ""].filter(Boolean).join("/")}</span>`).join("");
+      return `<div class="arr">${cells}</div><div class="ptr">${ptr}</div>`;
+    },
+    state: s => {
+      const items = s.log.map(e => `<li class="${e.same ? "same" : ""}">(${e.left}, ${e.right})</li>`).join("");
+      return `<div class="pile"><div class="lab">호출마다 받은 (left, right)</div><ol class="log">${items}</ol></div>${s.err ? `<div class="err">${esc(s.err)}</div>` : ""}`;
+    } },
+  { id: "dp", name: "DP", title: "같은 상태를 두 번 풀지 않으면 DP가 됩니다",
+    lead: "1번 나무에서 (2, 0)은 두 번, (3, 1)은 세 번 나옵니다. 같은 상태는 같은 칸에 모으고 경우의 수만 더합니다. 칸에 적힌 수는 나무에서 그 상태가 나온 횟수와 같습니다.",
+    io: () => `호출 ${D.target.calls}번이 칸 ${D.target.distinct}개로 줄어듭니다`,
+    code: () => D.dp.code, steps: () => D.dp.steps,
+    fig: s => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:center">${miniTree()}${lattice(s)}</div>`,
+    state: s => `<dl class="vars" style="justify-content:flex-start"><div style="justify-items:start"><dt>numbers = [1] * 20일 때 호출</dt><dd style="font-size:20px">${D.scale.calls.toLocaleString("en-US")}</dd></div><div style="justify-items:start"><dt>서로 다른 상태</dt><dd style="font-size:20px">${D.scale.states}</dd></div></dl>` },
+];
+
+function runOf(st) {
+  const key = st.id + (st.view ? ":" + st.view() : "");
+  return runs[key] || (runs[key] = { i: 0, a: {} });
+}
+function highlight(line) {
+  const parts = line.split(/(#.*$)/);
+  const code = esc(parts[0]).replace(/\b(def|return|if|elif|else|for|in|while|not|and|or|nonlocal|from|import)\b/g, '<span class="kw">$1</span>');
+  return code + (parts[1] ? `<span class="cm">${esc(parts[1])}</span>` : "");
+}
+function codeHTML(code, on, mark) {
+  return `<div class="code">` + code.split("\n").map((l, i) =>
+    `<div class="l ${i + 1 === on ? "on" : ""} ${i + 1 === mark ? "mark" : ""}"><span class="n">${i + 1}</span><span class="c">${highlight(l) || " "}</span></div>`).join("") + `</div>`;
+}
+
+function render() {
+  const st = ST[prefs.cur], steps = st.steps(), run = runOf(st);
+  run.i = Math.min(run.i, steps.length - 1);
+  const s = steps[run.i], v = askView(run, steps, prefs.predict);
+
+  document.documentElement.style.setProperty("--mode", prefs.cur === 1 && prefs.popView === "pop" ? "var(--stack)" : "var(--queue)");
+  document.documentElement.style.setProperty("--mode-soft", prefs.cur === 1 && prefs.popView === "pop" ? "var(--stack-soft)" : "var(--queue-soft)");
+
+  $("route").innerHTML = ST.map((x, i) => {
+    const r = Object.keys(runs).filter(k => k.split(":")[0] === x.id).map(k => scoreOf(runs[k]));
+    const n = r.reduce((a, b) => a + b.n, 0), ok = r.reduce((a, b) => a + b.ok, 0);
+    return `<button class="stop" type="button" data-go="${i}" ${i === prefs.cur ? 'aria-current="step"' : ""}><span class="no">${i + 1}</span>${x.name}${n ? `<span class="tick">${ok}/${n}</span>` : ""}</button>`;
+  }).join("");
+  $("head").innerHTML = `<h2>${st.title}</h2><p>${st.lead}</p><p class="io">${esc(st.io())}</p>`;
+
+  $("code").innerHTML = prefs.hide
+    ? `<div class="hidden-code"><strong>코드를 가렸습니다.</strong><span>빈 셀에 같은 함수를 직접 쓰고, 다 쓴 뒤 다시 켜서 비교하세요.</span></div>`
+    : codeHTML(st.code(), s.line, st.mark);
+
+  const segs = $("segs");
+  segs.hidden = !st.views;
+  segs.innerHTML = st.views ? st.views.map(([k, t]) => `<button class="seg" type="button" data-view="${k}" aria-pressed="${st.view() === k}">${esc(t)}</button>`).join("") : "";
+
+  $("fig").innerHTML = st.fig(s, { ask: v });
+  $("state").innerHTML = `<p class="msg" aria-live="polite">${esc(s.msg)}</p>` + st.state(s);
+
+  let a = "";
+  if (v.mode === "none") {
+    a = run.i === steps.length - 1
+      ? `<p class="q">끝까지 왔습니다.</p><p class="quiet">코드 가리기를 켜고 빈 셀에 같은 함수를 직접 써 보세요. 그다음 입력을 하나 바꿔 답을 먼저 손으로 구한 뒤 실행합니다.</p>`
+      : `<p class="quiet">다음을 누르면 한 단계 진행합니다.</p>`;
+  } else {
+    const q = v.ask, opt = q.o;
+    a = `<p class="q">${esc(q.q)}</p>`;
+    if (opt) {
+      a += `<div class="opts">` + opt.map((o, i) => {
+        const after = v.mode === "answered";
+        const cls = after ? (o.ok ? "right" : v.a.pick === i ? "wrong" : "") : "";
+        return `<button class="opt ${cls}" type="button" data-opt="${i}" ${after ? "disabled" : ""}><span class="k">${i + 1}</span><span>${esc(o.t)}</span></button>`;
+      }).join("") + `</div>`;
+    } else if (v.mode === "open") {
+      a += `<p class="quiet">굵은 테두리나 땅 칸을 지도에서 누르세요.</p>`;
+    }
+    if (v.mode === "answered") {
+      const why = opt ? (typeof v.a.pick === "number" ? opt[v.a.pick].why : "") : q.hint;
+      a += v.a.ok ? `<p class="fb ok"><b>맞습니다.</b></p>` : `<p class="fb no"><b>다릅니다.</b> ${esc(why || "")}</p>`;
+    }
+  }
+  $("ask").innerHTML = a;
+
+  $("prev").disabled = run.i === 0;
+  $("next").disabled = !canStep(run, steps, prefs.predict);
+  $("next").textContent = v.mode === "open" ? "먼저 답을 고르세요" : "다음";
+  const sc = scoreOf(run);
+  $("count").textContent = `${run.i + 1}/${steps.length} · 맞힘 ${sc.ok}/${sc.n}`;
+  $("predict").checked = prefs.predict;
+  $("hide").checked = prefs.hide;
+
+  $("after").innerHTML = (st.id === "pop" ? compareHTML() : "") + (AFTER[st.id] || []).map(n => `<div class="panel note"><h3>${n.h}</h3>${n.b}</div>`).join("");
+  save({ cur: prefs.cur, predict: prefs.predict, popView: prefs.popView, binView: prefs.binView });
+}
+
+function pickOption(i) {
+  const st = ST[prefs.cur], steps = st.steps(), run = runOf(st), v = askView(run, steps, prefs.predict);
+  if (v.mode !== "open" || !v.ask.o || !v.ask.o[i]) return;
+  run.a[run.i + 1] = { ok: !!v.ask.o[i].ok, pick: i };
+  render();
+}
+function pickCell(r, c) {
+  const st = ST[prefs.cur], steps = st.steps(), run = runOf(st), v = askView(run, steps, prefs.predict);
+  if (v.mode !== "open" || !v.ask.cell) return;
+  run.a[run.i + 1] = { ok: v.ask.cell[0] === r && v.ask.cell[1] === c, pick: [r, c] };
+  render();
+}
+function step(d) {
+  const st = ST[prefs.cur], steps = st.steps(), run = runOf(st);
+  if (d > 0 && !canStep(run, steps, prefs.predict)) return;
+  run.i = Math.max(0, Math.min(steps.length - 1, run.i + d));
+  render();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.go !== undefined) { prefs.cur = +t.dataset.go; render(); }
+  else if (t.dataset.opt !== undefined) pickOption(+t.dataset.opt);
+  else if (t.dataset.r !== undefined) pickCell(+t.dataset.r, +t.dataset.c);
+  else if (t.dataset.view !== undefined) { ST[prefs.cur].setView(t.dataset.view); render(); }
+});
+$("next").addEventListener("click", () => step(1));
+$("prev").addEventListener("click", () => step(-1));
+$("end").addEventListener("click", () => { const st = ST[prefs.cur]; const r = runOf(st); r.i = st.steps().length - 1; render(); });
+$("reset").addEventListener("click", () => { const st = ST[prefs.cur]; const r = runOf(st); r.i = 0; r.a = {}; render(); });
+$("predict").addEventListener("change", e => { prefs.predict = e.target.checked; render(); });
+$("hide").addEventListener("change", e => { prefs.hide = e.target.checked; render(); });
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+  else if (/^[1-4]$/.test(e.key)) pickOption(+e.key - 1);
+});
+
+$("foot").textContent = `단계 데이터는 Python ${D.python}로 코드를 실제로 실행해 기록했습니다. 1, 3, 4, 5번은 노트북 원본 셀의 호출 순서와 대조했습니다. 진행 위치는 이 브라우저에만 저장됩니다.`;
+render();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

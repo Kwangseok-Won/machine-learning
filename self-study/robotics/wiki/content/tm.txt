@@ -1,0 +1,284 @@
+@key tm
+@en Transformation matrix
+@ko 변환 행렬
+@why 수업 3.1절과 3.2절의 동차 변환(homogeneous transformation)이 여기서 나옵니다. 4×4 행렬 하나로 회전과 이동을 함께 표현하고, 행렬을 곱해서 변환을 이어 붙이는 이유를 설명합니다.
+
+## 머리말
+
+선형대수학(linear algebra)에서 선형 변환(linear transformation)은 행렬로 나타낼 수 있습니다. $T$가 $\mathbb{R}^n$을 $\mathbb{R}^m$으로 보내는 선형 변환이고 $\mathbf x$가 성분이 $n$개인 열벡터(column vector)라면, 다음을 만족하는 $m \times n$ 행렬 $A$가 존재합니다. 이 $A$를 $T$의 **변환 행렬(transformation matrix)** 이라고 부릅니다.
+
+$$
+T( \mathbf x ) = A \mathbf x
+$$
+
+$A$는 행이 $m$개, 열이 $n$개인 반면 변환 $T$는 $\mathbb{R}^n$에서 $\mathbb{R}^m$으로 간다는 점에 주의하십시오. 행벡터(row vector)를 쓰는 다른 형태의 변환 행렬 표현도 있으며, 일부 저자는 그쪽을 선호합니다.
+
+## 쓰임 (Uses)
+
+행렬을 쓰면 임의의 선형 변환을 계산하기 알맞은 일정한 형식으로 나타낼 수 있습니다. 또 행렬을 곱하는 것만으로 변환을 쉽게 합성(compose)할 수 있습니다.
+
+행렬로 나타낼 수 있는 변환이 선형 변환만 있는 것은 아닙니다. $n$차원 유클리드 공간 $\mathbb{R}^n$에서 비선형인 변환 가운데 일부는 $n+1$차원 공간 $\mathbb{R}^{n+1}$의 선형 변환으로 나타낼 수 있습니다. 여기에는 아핀 변환(affine transformation, 예를 들어 평행 이동(translation))과 사영 변환(projective transformation)이 모두 들어갑니다. 이런 이유로 3차원 컴퓨터 그래픽스에서는 4×4 변환 행렬을 널리 씁니다. 물체의 이동, 크기 조절, 회전을 행렬 곱셈을 되풀이하는 것으로 처리할 수 있기 때문입니다. 이런 $n+1$차원 변환 행렬은 쓰임에 따라 *아핀 변환 행렬*, *사영 변환 행렬*, 더 넓게는 *비선형 변환 행렬*이라고 부릅니다. $n$차원 행렬에 견주어 보면, $n+1$차원 행렬은 첨가 행렬(augmented matrix)이라고 설명할 수 있습니다.
+
+::class s31 | 3.1절: 회전과 이동을 4×4 동차 변환 하나에 담기
+
+물리 과학에서 능동 변환(active transformation)은 계(system)의 물리적 위치를 실제로 바꾸는 변환이며, 좌표계가 없어도 의미가 있습니다. 반면 수동 변환(passive transformation)은 물리계를 좌표로 기술하는 방식만 바꾸는 것입니다(기저 변환, change of basis). 능동 변환과 수동 변환의 구별은 중요합니다. 수학자가 그냥 *변환*이라고 하면 보통 능동 변환을 뜻하고, 물리학자는 둘 중 어느 쪽을 뜻할 수도 있습니다.
+
+다르게 말하면, *수동* 변환은 *같은* 물체를 서로 다른 두 좌표계에서 바라본 기술을 가리킵니다.
+
+::note 수업의 $T_{AB}$("B 기준으로 적힌 값을 A 기준으로 바꾸는 변환")는 수동 변환으로 읽는 방식입니다. 같은 행렬을 "물체를 움직이는" 능동 변환으로 읽을 수도 있습니다. 두 읽기가 섞이면 곱하는 순서를 헷갈리기 쉽습니다.
+
+## 변환의 행렬 구하기 (Finding the matrix of a transformation)
+
+선형 변환 $T(x)$가 함수 꼴로 주어져 있으면 변환 행렬 $A$는 쉽게 구할 수 있습니다. 표준 기저(standard basis)의 벡터 하나하나를 $T$로 변환하고, 그 결과를 행렬의 열에 차례로 넣으면 됩니다. 다시 말해 다음과 같습니다.
+
+$$
+A = \begin{bmatrix} T( \mathbf e_1 ) & T( \mathbf e_2 ) & \cdots & T( \mathbf e_n ) \end{bmatrix}
+$$
+
+예를 들어 함수 $T(x) = 5x$는 선형 변환입니다. 위 과정을 적용하면($n = 2$라고 합시다) 다음을 얻습니다.
+
+$$
+T( \mathbf{x} ) = 5 \mathbf{x} = 5I\mathbf{x} = \begin{bmatrix} 5 & 0 \\ 0 & 5 \end{bmatrix} \mathbf{x}
+$$
+
+벡터와 연산자의 행렬 표현은 고른 기저에 따라 달라집니다. 다른 기저를 고르면 닮은(similar) 행렬이 나옵니다. 그래도 성분을 구하는 방법은 같습니다.
+
+좀 더 자세히 쓰면, 벡터 $\mathbf v$는 다음 기저 벡터와 좌표로 나타낼 수 있습니다.
+
+$$
+E = \begin{bmatrix}\mathbf e_1 & \mathbf e_2 & \cdots & \mathbf e_n\end{bmatrix}, \qquad [\mathbf v]_E = \begin{bmatrix} v_1 & v_2 & \cdots & v_n \end{bmatrix}^\mathrm{T}
+$$
+
+$$
+\mathbf v = v_1 \mathbf e_1 + v_2 \mathbf e_2 + \cdots + v_n \mathbf e_n = \sum_i v_i \mathbf e_i = E [\mathbf v]_E
+$$
+
+이제 변환 행렬 $A$를 $\mathbf v$에 적용한 결과를 주어진 기저로 나타내 봅니다.
+
+$$
+\begin{align}
+  A(\mathbf v)
+    &= A \left(\sum_i v_i \mathbf e_i \right)
+     = \sum_i {v_i A(\mathbf e_i)} \\
+    &= \begin{bmatrix}A(\mathbf e_1) & A(\mathbf e_2) & \cdots & A(\mathbf e_n)\end{bmatrix} [\mathbf v]_E
+     = A \cdot [\mathbf v]_E \\[3pt]
+    &= \begin{bmatrix}\mathbf e_1 & \mathbf e_2 & \cdots & \mathbf e_n \end{bmatrix}
+       \begin{bmatrix}
+         a_{1,1} & a_{1,2} & \cdots & a_{1,n} \\
+         a_{2,1} & a_{2,2} & \cdots & a_{2,n} \\
+          \vdots &  \vdots & \ddots &  \vdots \\
+         a_{n,1} & a_{n,2} & \cdots & a_{n,n} \\
+       \end{bmatrix}
+       \begin{bmatrix} v_1 \\ v_2 \\ \vdots \\ v_n\end{bmatrix}
+\end{align}
+$$
+
+주어진 기저 $E$에서 행렬 $A$의 원소 $a_{i,j}$는 $A$를 다음의 각 $\mathbf e_j$에 적용하고, 나온 벡터를 보고 정합니다.
+
+$$
+\mathbf e_j = \begin{bmatrix} 0 & 0 & \cdots & (v_j=1) & \cdots & 0 \end{bmatrix}^\mathrm{T}
+$$
+
+그 결과는 다음과 같습니다.
+
+$$
+A \mathbf e_j = a_{1,j} \mathbf e_1 + a_{2,j} \mathbf e_2 + \cdots + a_{n,j} \mathbf e_n = \sum_i a_{i,j} \mathbf e_i.
+$$
+
+이 식이 행렬 $A$의 $j$번째 열의 원소 $a_{i,j}$를 정의합니다.
+
+::note 회전 행렬의 열이 "회전한 뒤의 x축, y축, z축 방향"인 이유가 이 절의 내용입니다. 수업 3.1절에서 회전 행렬의 열을 축 화살표로 그린 것과 같은 이야기입니다.
+
+::skip 고유 기저와 대각 행렬 (Eigenbasis and diagonal matrix) | 성분이 대각 행렬이 되는 특별한 기저(고유 기저)와 고윳값 방정식 $A\mathbf e_i = \lambda_i \mathbf e_i$를 소개하는 짧은 절입니다. 3장에서는 쓰지 않습니다.
+
+## 2차원의 예 (Examples in 2 dimensions)
+
+원점을 고정하는 흔한 기하 변환은 대부분 선형입니다. 회전, 크기 조절, 밀기(shearing), 반사, 정사영(orthogonal projection)이 그렇습니다. 순수한 평행 이동이 아닌 아핀 변환은 어떤 점 하나를 고정하므로, 그 점을 원점으로 고르면 변환이 선형이 됩니다. 2차원에서 선형 변환은 2×2 변환 행렬로 나타낼 수 있습니다.
+
+::fig 원문에는 단위 정사각형에 여러 2차원 변환 행렬을 적용한 그림 틀(template)이 있습니다. 그림은 옮기지 않았습니다.
+
+### 늘이기 (Stretching)
+
+$xy$ 평면에서 늘이기는 특정한 한 방향의 모든 거리를 일정한 비율로 키우고, 그에 수직인 방향의 거리는 그대로 두는 선형 변환입니다. 여기서는 x축과 y축을 따라 늘이는 경우만 다룹니다. x축을 따라 늘이기는 어떤 양의 상수 $k$에 대해 $x' = kx$, $y' = y$ 꼴입니다. ($k > 1$이면 정말로 "늘이기"이고, $k < 1$이면 엄밀히는 "줄이기"지만 그래도 늘이기라고 부릅니다. 또 $k = 1$이면 이 변환은 항등 변환이어서 아무 효과가 없습니다.)
+
+x축을 따라 비율 $k$로 늘이는 변환의 행렬은 다음과 같습니다.
+
+$$
+\begin{bmatrix} k &  0 \\ 0 & 1 \end{bmatrix}
+$$
+
+마찬가지로 y축을 따라 비율 $k$로 늘이기는 $x' = x$, $y' = ky$ 꼴이므로 이 변환의 행렬은 다음과 같습니다.
+
+$$
+\begin{bmatrix} 1 &  0 \\ 0 & k \end{bmatrix}
+$$
+
+### 짜부라뜨리기 (Squeezing)
+
+위의 두 늘이기를 서로 역수인 값으로 합치면 그 변환 행렬은 짜부라뜨리기 사상(squeeze mapping)을 나타냅니다.
+
+$$
+\begin{bmatrix} k &  0 \\ 0 & 1/k \end{bmatrix} .
+$$
+
+변이 축에 평행한 정사각형은 그 정사각형과 넓이가 같은 직사각형으로 바뀝니다. 역수 관계인 늘이기와 줄이기가 넓이를 그대로 지켜 줍니다.
+
+### 회전 (Rotation)
+
+원점을 중심으로 각도 θ만큼 **반시계 방향**(양의 방향)으로 회전하는 변환의 함수 꼴은 $x' = x \cos \theta - y \sin \theta$, $y' =  x \sin \theta + y \cos \theta$입니다. 행렬 꼴로 쓰면 다음과 같습니다.
+
+$$
+\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} \cos \theta &   -\sin\theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+마찬가지로 원점을 중심으로 **시계 방향**(음의 방향)으로 회전하는 변환의 함수 꼴은 $x' = x \cos \theta + y \sin \theta$, $y' = - x \sin \theta + y \cos \theta$이고 행렬 꼴은 다음과 같습니다.
+
+$$
+\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} \cos \theta & \sin\theta \\ -\sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+이 공식들은 $x$축이 오른쪽, $y$축이 위쪽을 향한다고 가정합니다.
+
+::class s32 | 3.2절: 2링크 팔의 순기구학은 이 회전을 두 번 이어 붙인 것입니다
+
+### 밀기 (Shearing)
+
+밀기 사상(shear mapping, 눈으로 보면 비스듬히 기울이는 것과 비슷합니다)에는 두 가지가 있습니다.
+
+$x$축에 평행한 밀기는 $x' = x + ky$, $y' = y$입니다. 행렬 꼴로 쓰면 다음과 같습니다.
+
+$$
+\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+$y$축에 평행한 밀기는 $x' = x$, $y' = y + kx$이고 행렬 꼴은 다음과 같습니다.
+
+$$
+\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ k & 1 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+### 반사 (Reflection)
+
+원점을 지나는 직선에 대한 반사에서, $\mathbf{l} = (l_x, l_y)$를 그 직선 방향의 벡터라고 합시다. 그러면 변환 행렬은 다음과 같습니다.
+
+$$
+\mathbf{A} = \frac{1}{\lVert\mathbf{l}\rVert^2} \begin{bmatrix} l_y^2 - l_x^2 & 2 l_x l_y \\ 2 l_x l_y & l_x^2 - l_y^2 \end{bmatrix}
+$$
+
+3차원에서 $\mathbf{l} = (l_x, l_y, l_z)$이면 변환 행렬은 다음과 같습니다.
+
+$$
+\mathbf{A} = \frac{1}{\lVert\mathbf{l}\rVert^2} \begin{bmatrix} l_y^2 + l_z^2 - l_x^2 & 2 l_x l_y & 2 l_x l_z \\
+2 l_y l_x & l_x^2 + l_z^2 - l_y^2 & 2 l_y l_z \\
+2 l_z l_x & 2 l_z l_y & l_x^2 + l_y^2 - l_z^2
+\end{bmatrix}
+$$
+
+::note 직접 대입해 보면 원문 설명과 식이 어긋납니다. 2차원 식에 $\mathbf l = (1, 0)$을 넣으면 $\operatorname{diag}(-1, 1)$이 나옵니다. 이것은 x축(직선 $\mathbf l$)이 아닌 y축에 대한 반사입니다. 3차원 식에 $\mathbf l = (1, 0, 0)$을 넣으면 $\operatorname{diag}(-1, 1, 1)$, 곧 평면 $x = 0$에 대한 반사입니다. 따라서 위 식은 $\mathbf l$에 수직인 직선(2차원)이나 평면(3차원)에 대한 반사이고, 직선 $\mathbf l$ 자체에 대한 반사는 2차원 식의 부호를 모두 뒤집은 행렬입니다. 본문은 원문 그대로 옮겼습니다.
+
+### 정사영 (Orthogonal projection)
+
+원점을 지나는 직선 위로 벡터를 수직으로 내려 사영하려면, $\mathbf{u} = (u_x, u_y)$를 그 직선 방향의 벡터라고 합시다. 그러면 변환 행렬은 다음과 같습니다.
+
+$$
+\mathbf{A} = \frac{1}{\lVert\mathbf{u}\rVert^2} \begin{bmatrix} u_x^2 & u_x u_y \\ u_x u_y & u_y^2 \end{bmatrix}
+$$
+
+반사와 마찬가지로, 원점을 지나지 않는 직선 위로의 정사영은 선형 변환이 아니고 아핀 변환입니다.
+
+평행 사영(parallel projection)도 선형 변환이며 행렬 하나로 간단히 나타낼 수 있습니다. 그러나 원근 사영(perspective projection)은 선형이 아니며, 이를 행렬로 나타내려면 동차 좌표(homogeneous coordinates)를 쓸 수 있습니다.
+
+## 3차원의 예 (Examples in 3 dimensions)
+
+### 회전 (Rotation)
+
+단위 벡터 $(x, y, z)$로 정해지는 임의의 축을 중심으로 각도 $\theta$만큼 회전하는 행렬은 다음과 같습니다.
+
+$$
+\begin{bmatrix}
+xx(1-\cos \theta)+\cos\theta & yx(1-\cos\theta)-z\sin\theta & zx(1-\cos\theta)+y\sin\theta\\
+xy(1-\cos\theta)+z\sin\theta & yy(1-\cos\theta)+\cos\theta & zy(1-\cos\theta)-x\sin\theta \\
+xz(1-\cos\theta)-y\sin\theta & yz(1-\cos\theta)+x\sin\theta & zz(1-\cos\theta)+\cos\theta
+\end{bmatrix}.
+$$
+
+::note 이 행렬은 교재 `arm_tools.axis_rotation`(원본 이름 축_회전)이 만드는 행렬과 같습니다. 아래 오일러-로드리게스 공식 문서의 데모에서 직접 돌려 볼 수 있습니다.
+
+::class s33 | 3.3절: 축과 각도로 회전 행렬 만들기 (축_회전)
+
+### 반사 (Reflection)
+
+원점을 지나는 평면 $ax + by + cz = 0$에 대해 점을 반사하려면 $\mathbf{A} = \mathbf{I} - 2\mathbf{NN}^\mathrm{T}$를 쓸 수 있습니다. 여기서 $\mathbf{I}$는 3×3 단위 행렬이고, $\mathbf{N}$은 평면의 법선 방향 3차원 단위 벡터입니다. $a$, $b$, $c$의 $L^2$ 노름이 1이면 변환 행렬은 다음과 같이 쓸 수 있습니다.
+
+$$
+\mathbf{A} = \begin{bmatrix} 1 - 2 a^2  & - 2 a b & - 2 a c \\ - 2 a b  & 1 - 2 b^2 & - 2 b c  \\ - 2 a c & - 2 b c & 1 - 2c^2 \end{bmatrix}
+$$
+
+이것들은 2차원과 3차원에서의 하우스홀더 반사(Householder reflection)의 특수한 경우입니다. 원점을 지나지 않는 직선이나 평면에 대한 반사는 선형 변환이 아니고 아핀 변환입니다. 4×4 아핀 변환 행렬로는 다음과 같이 나타낼 수 있습니다(법선이 단위 벡터라고 가정합니다).
+
+$$
+\begin{bmatrix} x' \\ y' \\ z' \\ 1 \end{bmatrix} = \begin{bmatrix} 1 - 2 a^2  & - 2 a b & - 2 a c & - 2 a d \\ - 2 a b  & 1 - 2 b^2 & - 2 b c & - 2 b d \\ - 2 a c & - 2 b c & 1 - 2c^2 & - 2 c d \\ 0 & 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix}
+$$
+
+여기서 평면 위의 어떤 점 $\mathbf{p}$에 대해 $d = -\mathbf{p} \cdot \mathbf{N}$이며, 같은 말로 $ax + by + cz + d = 0$입니다.
+
+벡터의 넷째 성분이 1 대신 0이면 벡터의 방향만 반사되고 크기는 그대로입니다. 원점을 지나는 평행한 평면에 비추어 반사한 것과 같습니다. 이 성질은 쓸모가 있습니다. 위치 벡터와 법선 벡터를 같은 행렬로 변환할 수 있기 때문입니다. 더 자세한 설명은 동차 좌표 문서와 아래의 아핀 변환 절을 보십시오.
+
+::note 넷째 성분이 0이면 이동이 적용되지 않는다는 점은 회전과 이동을 담은 수업의 4×4 동차 변환에도 똑같이 성립합니다. 점은 $(x, y, z, 1)$, 방향은 $(x, y, z, 0)$으로 씁니다.
+
+## 변환의 합성과 역변환 (Composing and inverting transformations)
+
+선형 변환을 행렬로 나타내는 주된 동기 가운데 하나는 변환을 쉽게 합성하고 되돌릴 수 있다는 점입니다.
+
+합성은 행렬 곱셈으로 합니다. 행벡터와 열벡터는 행렬의 작용을 받는데, 행벡터는 왼쪽에서, 열벡터는 오른쪽에서 곱합니다. 글은 왼쪽에서 오른쪽으로 읽으므로 변환 행렬을 합성할 때는 열벡터를 선호합니다.
+
+$\mathbf{A}$와 $\mathbf{B}$가 두 선형 변환의 행렬이라면, 열벡터 $\mathbf{x}$에 먼저 $\mathbf{A}$를 적용하고 그다음 $\mathbf{B}$를 적용한 결과는 다음과 같습니다.
+
+$$
+\mathbf{B}(\mathbf{A} \mathbf x) = (\mathbf{BA}) \mathbf x.
+$$
+
+다시 말해 "$\mathbf{A}$ 다음에 $\mathbf{B}$"라는 합성 변환의 행렬은 개별 행렬의 곱일 뿐입니다.
+
+$\mathbf{A}$가 가역 행렬(invertible matrix)이면 $\mathbf{A}$를 "되돌리는" 변환을 나타내는 행렬 $\mathbf{A}^{-1}$이 있습니다. $\mathbf{A}$와 합성하면 단위 행렬이 되기 때문입니다. 실제 응용에서는 일반적인 역행렬 알고리즘으로 계산할 수도 있고, 기하학적 뜻이 분명한 역연산(예를 들어 반대 방향으로 회전하기)을 각각 하고 나서 그것들을 거꾸로 된 순서로 합성할 수도 있습니다. 반사 행렬은 특별한 경우입니다. 반사 행렬은 자기 자신이 역행렬이라서 따로 계산할 필요가 없습니다.
+
+::class s31 | 3.1절: 역변환은 회전의 전치와 $-R^\mathsf{T} p$로 만듭니다
+
+## 다른 종류의 변환 (Other kinds of transformations)
+
+### 아핀 변환 (Affine transformations)
+
+::fig 원문 그림 1: 여러 2차원 아핀 변환 행렬을 단위 정사각형에 적용한 효과. 반사 행렬은 크기 조절 행렬의 특수한 경우라는 설명이 붙어 있습니다. 원문 그림 2(동영상): 2차원 평면의 아핀 변환을 3차원에서 수행할 수 있음. 이동은 xy 평면에 평행한 밀기로, 회전은 z축을 중심으로 한 회전으로 이루어집니다. 그림은 옮기지 않았습니다.
+
+아핀 변환을 행렬로 나타내려면 동차 좌표를 쓸 수 있습니다. 2차원 벡터 $(x, y)$를 3차원 벡터 $(x, y, 1)$로 나타낸다는 뜻이며, 더 높은 차원에서도 마찬가지입니다. 이 체계를 쓰면 평행 이동을 행렬 곱셈으로 나타낼 수 있습니다. 함수 꼴 $x' = x + t_x; y' = y + t_y$는 다음이 됩니다.
+
+$$
+\begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}.
+$$
+
+보통의 선형 변환은 모두 아핀 변환의 집합에 들어 있으며, 아핀 변환을 단순화한 꼴로 기술할 수 있습니다. 따라서 어떤 선형 변환이든 일반 변환 행렬로도 나타낼 수 있습니다. 해당 선형 변환 행렬에 행과 열을 하나씩 늘리고, 늘어난 칸은 오른쪽 아래 모서리를 빼고 모두 0으로 채우며, 오른쪽 아래 모서리는 반드시 1로 둡니다. 예를 들어 *위에서 본 **반시계 방향** 회전 행렬*은 다음이 됩니다.
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta & 0 \\ \sin \theta & \cos \theta & 0 \\ 0 & 0 & 1 \end{bmatrix}
+$$
+
+동차 좌표를 담은 변환 행렬을 쓰면 평행 이동이 선형이 되므로, 다른 모든 종류의 변환과 자연스럽게 섞어 쓸 수 있습니다. 실수 평면이 실사영 공간(real projective space)의 $w = 1$ 평면으로 옮겨지고, 그래서 실수 유클리드 공간의 평행 이동을 실사영 공간의 밀기로 나타낼 수 있기 때문입니다. 데카르트 좌표로 기술한 2차원이나 3차원 유클리드 공간에서 평행 이동은 비선형 변환입니다(즉 교환 법칙 같은 성질을 지키면서 다른 변환과 결합할 수 없습니다). 그러나 동차 좌표로 기술한 3차원이나 4차원 사영 공간에서는 단순한 선형 변환(밀기)이 됩니다.
+
+::demo compose2d
+
+두 개 이상의 아핀 변환을 합성하면 더 많은 아핀 변환을 얻을 수 있습니다. 예를 들어 벡터 $(t'_x, t'_y)$만큼의 이동 $\mathbf{T'}$, 각도 θ만큼 **반시계 방향** 회전 $\mathbf{R}$, 비율 $(s_x, s_y)$의 크기 조절 $\mathbf{S}$, 벡터 $(t_x, t_y)$만큼의 이동 $\mathbf{T}$가 주어지면 $\mathbf{T'RST}$의 결과 $\mathbf{M}$은 다음과 같습니다.
+
+$$
+\begin{bmatrix}
+s_x \cos \theta & - s_y \sin \theta & t_x s_x \cos \theta - t_y s_y \sin \theta + t'_x \\
+s_x  \sin \theta & s_y \cos \theta & t_x s_x \sin \theta + t_y s_y \cos \theta + t'_y \\
+0      & 0 & 1
+\end{bmatrix}
+$$
+
+아핀 변환을 쓸 때 좌표 벡터의 동차 성분(보통 $w$라고 부릅니다)은 절대 바뀌지 않습니다. 그래서 언제나 1이라고 보고 무시해도 안전합니다. 그러나 원근 사영을 쓸 때는 그렇지 않습니다.
+
+::class s33 | 3.3절: 관절마다 4×4 변환을 곱해 나가는 순기구학
+
+::skip 원근 사영 (Perspective projection) | 투영 중심 하나에서 뻗는 직선을 따라 상을 맺는 변환, 이를 4×4 동차 행렬로 쓰는 법과 $w_c$로 나누는 원근 나눗셈(perspective divide)을 설명합니다. 카메라 모델에 쓰이며 3장 기구학에서는 쓰지 않습니다.
+::skip 관련 항목, 참고 문헌, 외부 링크 (See also, References, External links) | 다른 문서로 가는 링크와 출처 목록입니다.

@@ -1,0 +1,842 @@
+// Check the site in headless Edge, served over http from a scratch copy of out/.
+// usage: node check_site.js <scratch dir> [key ...] [--decks=id,id,...] [--strips=sample]
+// The main page is served inside the same publish skeleton the Artifact tool adds. For each width (1280, 400)
+// and color scheme (light, dark) it checks the main page and every named sub-page (default: every joined page):
+// console errors, horizontal page scroll, the nav (current page, page list opens), the page list, see-also boxes,
+// the link from the main page into the sub-page, and the sub-page's health: formulas typeset without errors and no
+// TeX left as text (MathJax pages), images load, every demo figure is filled and reacts to its slider or a button,
+// and the page's own widgets in ACTIONS respond. Then: every see-also and nav link of each sub-page (a link inside
+// the site opens its page at the anchor, any other link opens the standalone url in a new tab), theme passing (a
+// viewer stamp on the main page reaches the sub-page), deep links (#key/anchor, #key--anchor, a page not joined
+// yet, #index/anchor) and the joining mechanism (site.json without a page, with an extra page, missing).
+// Slides (SP/decks): at each width and scheme, the main page's slide search (hits as computed from search.json,
+// the first hit lands on its slide), deck list with covers and page-number links; three slide viewers (--decks,
+// default basics2, ros2, est): nav, lazy images, alt texts, deep links #p<N> landing under the sticky bar, the
+// session jump, page box, next link, text control and search. A slide or thumbnail counts as drawn when the
+// screenshot of its box matches its sprite region (pixel check).
+// Slide strips: on every named page that the course index links deck sessions into (the chapter pages), at each
+// width and scheme: the strips are the ones data.json asks for (deck, session, page range, title, under the
+// session's heading); every thumbnail's link, number, alt text and tooltip agree with the deck record and its frame
+// shows exactly its cell of the thumbnail sprite (geometry from the DOM); thumbnails are compared with their sprite
+// cells pixel by pixel (all of them at desktop light, the first, second and last of each strip elsewhere); the lab
+// blocks' slide references are all links to existing slides; and clicking every strip title, every strip's last
+// thumbnail, one second thumbnail and every lab slide link opens the viewer, which must stop on that slide.
+// --strips=sample keeps the static checks and follows one strip's links and one lab link per page (a short run).
+// A named page without deck sessions must carry no strip.
+// Screenshots and report.json go to the scratch dir. Exits non-zero on a failure.
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+
+const HERE = __dirname;
+const OUT = path.join(HERE, 'out');
+const work = path.resolve(process.argv[2] || '');
+if (!process.argv[2]) { console.error('usage: node check_site.js <scratch dir> [key ...] [--decks=id,id,...] [--strips=sample]'); process.exit(2); }
+const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
+const pages = JSON.parse(fs.readFileSync(path.join(HERE, 'pages.json'), 'utf8'));
+const byKey = Object.fromEntries(pages.pages.map((p) => [p.key, p]));
+const site = JSON.parse(fs.readFileSync(path.join(OUT, 'site.json'), 'utf8'));
+const args = process.argv.slice(3);
+const keyArgs = args.filter((a) => !a.startsWith('--'));
+const keys = keyArgs.length ? keyArgs : site.joined.filter((k) => k !== pages.site.main);
+// Slide viewers (SP/decks): the viewers to open (--decks=id,id,...), the deck data and the course index data.
+const DECKS_DATA = path.join(HERE, '..', 'decks', 'data');
+const deckArg = args.find((a) => a.startsWith('--decks='));
+const deckIds = deckArg ? deckArg.slice('--decks='.length).split(',').filter(Boolean) : ['basics2', 'ros2', 'est'];
+const deckCache = {};
+const deckOf = (id) => (deckCache[id] = deckCache[id] || JSON.parse(fs.readFileSync(path.join(DECKS_DATA, id + '.json'), 'utf8')));
+const indexData = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'robotics', 'course-index', 'data.json'), 'utf8'));
+const covers = JSON.parse(fs.readFileSync(path.join(DECKS_DATA, 'covers.json'), 'utf8'));
+const searchData = JSON.parse(fs.readFileSync(path.join(DECKS_DATA, 'search.json'), 'utf8'));
+const flat = (t) => t.replace(/\s+/g, '').toLowerCase();
+// The pages a search finds: every word, case and spaces ignored (as the page scripts do).
+const hitsOf = (decks, q) => { const ws = q.toLowerCase().split(/\s+/).filter(Boolean); const out = [];
+  for (const d of decks) d.pages.forEach((t, i) => { const f = flat(t); if (ws.every((w) => f.includes(w))) out.push({ id: d.id, n: i + 1 }); });
+  return out; };
+// The slide strips a study page must carry: every deck session whose study link points into the page, with the
+// strip's title as SP/decks/decks_site.py words it (WORDS.strip_head, WORDS.range, WORDS.page).
+const stripsOf = (key) => { const url = byKey[key].url; const out = [];
+  for (const d of indexData.decks) {
+    const sessions = d.sessions || [];
+    const starts = sessions.map((s) => s.page);
+    sessions.forEach((s, i) => { const [u, anchor] = ((s.study && s.study.url) || '').split('#');
+      if (u !== url || !anchor) return;
+      const a = s.page, b = Math.max(a, i + 1 < starts.length ? starts[i + 1] - 1 : d.slides.pages);
+      out.push({ deck: d.id, session: String(s.n), anchor, pages: `${a}-${b}`,
+        title: `교안 슬라이드: ${d.short} ${a === b ? `${a}쪽` : `${a}~${b}쪽`}(${s.n}차시)` }); });
+  }
+  return out; };
+// A thumbnail's tooltip, as decks_site.strip_html writes it: the page number and the slide text's first line.
+const tipOf = (page) => { const line = page.text.split('\n').find((x) => x.trim()) || ''; const cp = [...line];
+  return `${page.n}쪽` + (page.text ? ': ' + (cp.length <= 90 ? line : cp.slice(0, 89).join('') + '…') : ''); };
+// --strips=sample: follow one strip's links and one lab link per page; the default follows them all.
+const stripArg = (args.find((a) => a.startsWith('--strips=')) || '--strips=all').slice('--strips='.length);
+if (!['all', 'sample'].includes(stripArg)) { console.error('--strips takes all or sample'); process.exit(2); }
+// The lab blocks' slide references in a page's standalone build; build_site.py must turn every one into a link.
+const labRefsOf = (key) => (fs.readFileSync(path.join(HERE, '..', byKey[key].source), 'utf8').match(/<span class="lab-deck-ref"/g) || []).length;
+const MAIN_QUERY = 'robot_state_publisher';
+// A page's own widgets that the generic demo probe cannot find: click `click` (or move the range input `slide` to
+// another end, or set the select `pick` to `value`), then `watch` must change.
+const W4 = (name) => `.widget[data-widget="${name}"]`;
+const ACTIONS = {
+  trainer: [{ click: '#end', watch: '#count' }, { click: '#reset', watch: '#count' },
+    { click: '#route [data-go="1"]', watch: '#head' }, { click: '#route [data-go="0"]', watch: '#head' }],
+  // chapter 4: the seven widgets, and one lab replay (its start button turns into the loading view at once; the
+  // replays and live scenes themselves are checked by R/lab/check_lab_page.js --serve on the same copy)
+  ch4: [
+    ...['fall', 'slope', 'servo', 'timestep', 'integrator'].map((w) => ({ slide: `${W4(w)} input[type=range]`, watch: `${W4(w)} .readout` })),
+    { click: `${W4('bounce')} .row button:nth-of-type(2)`, watch: `${W4('bounce')} .readout` },
+    { click: `${W4('push')} .row button`, watch: `${W4('push')} .readout`, wait: 400 },
+    { click: '#lab-04-b14_actuators .lab-primary', watch: '#lab-04-b14_actuators' },
+  ],
+  // chapter 3: nine widgets with a range input, the DH table and the IK triangle (their preset buttons), and one lab
+  // replay (the replays and the live scene are checked by R/lab/check_lab_page.js --serve on the same copy). The
+  // singular widget's first slider is the shoulder, which by design leaves det J and the singular values unchanged,
+  // so its elbow slider is moved; the limits widget's start-angle sliders can land on the same answer, so it moves
+  // the iteration slider.
+  day2: [
+    ...['joint', 'fk2', 'fk6', 'jac', 'newton', 'dls', 'redundant'].map((w) => ({ slide: `${W4(w)} input[type=range]`, watch: `${W4(w)} .readout` })),
+    { slide: `${W4('singular')} #sg-t2`, watch: `${W4('singular')} .readout` },
+    { slide: `${W4('limits')} #lm-k`, watch: `${W4('limits')} .readout` },
+    { click: `${W4('dh')} .row button:nth-of-type(2)`, watch: `${W4('dh')} .readout` },
+    { click: `${W4('ik2')} .row button:nth-of-type(2)`, watch: `${W4('ik2')} .readout` },
+    { click: '#lab-03-b23_mujoco_check .lab-primary', watch: '#lab-03-b23_mujoco_check' },
+  ],
+  // chapter 6: the eight widgets (the same controls as R/ch6/page/check_widgets_eval.js) and one lab replay (the
+  // replays are checked by R/lab/check_lab_page.js --serve on the same copy)
+  ch6: [
+    { click: `${W4('tree')} button[data-k="so101"]`, watch: `${W4('tree')} .readout` },
+    { click: `${W4('chain')} #ch6-chain-noaxis`, watch: `${W4('chain')} .readout` },
+    { slide: `${W4('rpy')} #ch6-rpy-step`, watch: `${W4('rpy')} .readout` },
+    { slide: `${W4('collision')} #ch6-col-th`, watch: `${W4('collision')} .readout` },
+    { slide: `${W4('buffer')} #ch6-buf-t`, watch: `${W4('buffer')} .readout` },
+    { click: `${W4('servo')} button[data-k="elbow_flex"]`, watch: `${W4('servo')} .readout` },
+    { click: `${W4('dh')} button[data-k="modified"]`, watch: `${W4('dh')} .readout` },
+    { slide: `${W4('circle')} #ch6-cir-r`, watch: `${W4('circle')} .readout` },
+    { click: '#lab-06-b08_inertia_matters_host .lab-primary', watch: '#lab-06-b08_inertia_matters_host' },
+  ],
+  // chapter 5: the ten widgets, operated like R/ch5/page/check_widgets_eval.js (`pick` sets a select to `value`).
+  // Its lab blocks hold no replay and no live scene.
+  ch5: [
+    ...['loop', 'channels', 'simtime', 'gain'].map((w) => ({ slide: `${W4(w)} input[type=range]`, watch: `${W4(w)} .readout` })),
+    { click: `${W4('float32')} button[data-k="12.1"]`, watch: `${W4('float32')} .readout` },
+    { click: `${W4('qos')} button[data-k="b11"]`, watch: `${W4('qos')} .readout` },
+    { click: `${W4('executor')} button[data-k="2,1"]`, watch: `${W4('executor')} .readout` },
+    { click: `${W4('action')} button[data-k="send"]`, watch: `${W4('action')} .readout` },
+    { click: `${W4('lockstep')} button[data-k="next"]`, watch: `${W4('lockstep')} .readout` },
+    { pick: `${W4('throttle')} select`, value: 'DEBUG', watch: `${W4('throttle')} .readout` },
+  ],
+  // chapter 7: the fifteen widgets, operated like R/ch7/page/check_widgets_eval.js (a slider goes to its other end
+  // here). Its lab blocks hold no replay and no live scene.
+  ch7: [
+    ...[['packet', 'ch7-pk-ang'], ['power', 'ch7-pw-load'], ['pwm', 'ch7-pwm-ang'], ['dc', 'ch7-dc-duty'],
+      ['bytes', 'ch7-by-v'], ['step', 'ch7-st-tau'], ['calib', 'ch7-ca-c'], ['loop', 'ch7-lp-l'], ['retry', 'ch7-rt-k'],
+      ['imu', 'ch7-im-r'], ['mycobot', 'ch7-mc-b'], ['watchdog', 'ch7-wd-l']]
+      .map(([w, id]) => ({ slide: `${W4(w)} #${id}`, watch: `${W4(w)} .readout` })),
+    { click: `${W4('uart')} button[data-k="115200"]`, watch: `${W4('uart')} .readout` },
+    { click: `${W4('checksum')} .w7-bits button`, watch: `${W4('checksum')} .readout` },
+    { click: `${W4('so101')} button[data-k="0"]`, watch: `${W4('so101')} .readout` },
+  ],
+};
+
+// Served variants of out/: A as built; B without the first sub-page in site.json; C with an extra page; D without
+// site.json. Every variant serves the files of out/ in place; only index.html (wrapped in the publish skeleton) and
+// site.json differ, so nothing is copied.
+const variants = {};
+const extra = pages.pages.find((p) => p.site_path && !p.separate && !p.link_only && !site.joined.includes(p.key));
+const mainHtml = Buffer.from(SKELETON + '\n' + fs.readFileSync(path.join(OUT, 'index.html'), 'utf8') + '\n</body></html>');
+for (const v of ['A', 'B', 'C', 'D']) {
+  const s = JSON.parse(JSON.stringify(site));
+  if (v === 'B') s.joined = s.joined.filter((k) => k !== keys[0]);
+  if (v === 'C' && extra) s.joined.push(extra.key);
+  variants[v] = { '/index.html': mainHtml, '/site.json': v === 'D' ? null : Buffer.from(JSON.stringify(s)) };
+}
+fs.mkdirSync(work, { recursive: true });
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wasm': 'application/wasm', '.txt': 'text/plain' };
+function serve(over) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (p === '/favicon.ico') { res.writeHead(204); res.end(); return; }  // the browser asks; the site has none
+      if (p.endsWith('/')) p += 'index.html';
+      if (Object.prototype.hasOwnProperty.call(over, p)) {
+        if (over[p] === null) { res.writeHead(404); res.end('not found'); return; }
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)], 'Cache-Control': 'no-store' });
+        res.end(over[p]);
+        return;
+      }
+      const f = path.join(OUT, p);
+      if (!f.startsWith(OUT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.end(fs.readFileSync(f));
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function getJson(u) {
+  return new Promise((res, rej) => http.get(u, (r) => { let d = ''; r.on('data', (c) => (d += c)); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej));
+}
+
+(async () => {
+  const servers = {};
+  for (const v of Object.keys(variants)) servers[v] = await serve(variants[v]);
+  const base = (v) => `http://127.0.0.1:${servers[v].address().port}/`;
+  const port = 9800 + Math.floor(Math.random() * 150);
+  const prof = path.join(work, 'profile' + port);
+  const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
+  let targets;
+  for (let i = 0; i < 80; i++) { try { targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
+  const target = targets.find((t) => t.type === 'page');
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r));
+  let id = 0; const pending = new Map(); const logs = [];
+  ws.addEventListener('message', (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') logs.push('console: ' + m.params.args.map((a) => a.value || a.description).join(' '));
+    else if (m.method === 'Runtime.exceptionThrown') logs.push('exception: ' + (m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text));
+    else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') logs.push('log: ' + m.params.entry.text + ' ' + (m.params.entry.url || ''));
+  });
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : undefined; };
+  await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+  const fails = []; const report = [];
+  const ok = (cond, what) => { if (!cond) fails.push(what); return cond; };
+  const shot = async (name) => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(work, name + '.png'), Buffer.from(r.result.data, 'base64')); };
+  const settle = async (pathEnd) => {
+    for (let i = 0; i < 60; i++) {
+      const st = await ev(`({p: location.pathname, h: location.hash, r: document.readyState})`);
+      if (st && st.r === 'complete' && (!pathEnd || st.p.endsWith(pathEnd))) { await sleep(700); return st; }
+      await sleep(200);
+    }
+    return await ev(`({p: location.pathname, h: location.hash, r: document.readyState})`);
+  };
+  const go = async (url, pathEnd) => { await send('Page.navigate', { url }); return settle(pathEnd); };
+  const media = async (dark) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] });
+  const probe = (expect) => `(() => {
+    const de = document.documentElement, nav = document.getElementById('site-nav');
+    const cur = nav ? nav.querySelectorAll('[aria-current="page"]').length : -1;
+    const lum = (c) => { const m = (c || '').match(/\\d+(\\.\\d+)?/g) || [255, 255, 255]; return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+    const bodyBg = getComputedStyle(document.body).backgroundColor;
+    const navBg = nav ? getComputedStyle(nav).backgroundColor : '';
+    const nr = nav ? nav.getBoundingClientRect() : null;
+    return { title: document.title, path: location.pathname, theme: de.getAttribute('data-theme'), scrollX: de.scrollWidth - window.innerWidth,
+      navSpan: nr ? Math.abs(nr.left) < 1 && Math.abs(nr.right - de.clientWidth) < 1 : false, nav: !!nav, current: cur, here: nav && nav.getAttribute('data-site-here'), bodyLum: lum(bodyBg), navLum: lum(navBg),
+      salso: document.querySelectorAll('aside.salso').length, salsoOut: document.querySelectorAll('aside.salso a.site-out').length,
+      salsoIn: document.querySelectorAll('aside.salso a:not(.site-out)').length, pagesList: !!document.getElementById('site-pages'),
+      strips: document.querySelectorAll('aside.sslide').length,
+      outMarksShown: [...document.querySelectorAll('.snav-out')].filter((e) => getComputedStyle(e).display !== 'none' && e.closest('a.site-out')).length,
+      outMarksWrong: [...document.querySelectorAll('a:not(.site-out) > .snav-out')].filter((e) => getComputedStyle(e).display !== 'none').length };
+  })()`;
+  // Page health: MathJax done without errors and no TeX delimiters left in the text (outside code), images that
+  // failed, and every demo figure filled and changed by its first slider or, failing that, one of its buttons or
+  // check boxes.
+  const health = (actions) => `(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const usesMath = !!document.querySelector('script[src*="mathjax"]');
+    let mathReady = false;
+    if (usesMath) {
+      for (let i = 0; i < 80 && !(window.MathJax && MathJax.startup && MathJax.startup.promise); i++) await sleep(250);
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) { try { await MathJax.startup.promise; mathReady = true; } catch (e) {} }
+    }
+    const text = (document.querySelector('main') || document.body).cloneNode(true);
+    text.querySelectorAll('pre, code, script, style, textarea, mjx-container').forEach((e) => e.remove());
+    const demos = [];
+    for (const fig of document.querySelectorAll('figure.demo[data-demo]')) {
+      const before = fig.innerHTML;
+      let how = 'none', changed = false;
+      const range = fig.querySelector('input[type=range]');
+      if (range) {
+        const min = Number(range.min || 0), max = Number(range.max || 100), v = Number(range.value), d = (max - min) / 3;
+        range.value = String(v + d <= max ? v + d : v - d);
+        range.dispatchEvent(new Event('input', { bubbles: true }));
+        range.dispatchEvent(new Event('change', { bubbles: true }));
+        await sleep(80);
+        how = 'slider'; changed = fig.innerHTML !== before;
+      }
+      for (const b of changed ? [] : fig.querySelectorAll('button, input[type=checkbox]')) {
+        b.click(); await sleep(80);
+        if (fig.innerHTML !== before) { how = b.tagName === 'BUTTON' ? 'button' : 'check box'; changed = true; break; }
+      }
+      demos.push({ name: fig.getAttribute('data-demo'), filled: !!fig.querySelector('svg, canvas, input, button'), how, changed });
+    }
+    const acts = [];
+    for (const a of ${JSON.stringify(actions || [])}) {
+      const el = document.querySelector(a.click || a.slide || a.pick), watch = document.querySelector(a.watch);
+      const before = watch ? watch.innerHTML : null;
+      if (el && a.click) el.click();
+      if (el && a.pick) { el.value = a.value; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (el && a.slide) {
+        el.value = Number(el.value) === Number(el.max) ? el.min : el.max;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await sleep(a.wait || 120);
+      acts.push({ ...a, found: !!el && !!watch, changed: !!watch && watch.innerHTML !== before });
+    }
+    return { usesMath, mathReady, mjx: document.querySelectorAll('mjx-container').length,
+      mathErr: document.querySelectorAll('mjx-merror, [data-mjx-error]').length,
+      rawTex: (text.textContent.match(/\\\\\\(|\\\\\\[/g) || []).length,
+      imgs: document.images.length, badImgs: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')).slice(0, 5),
+      demos, acts };
+  })()`;
+
+  // Pixel check: a viewport screenshot, cropped to the element's inner box, against the sprite region it must show
+  // and against every other region of the same sprite (the neighbouring slides). All are scaled to 96x54 in the
+  // page. The crop must not be flat, must be close to its region and closer to it than to any other region (within
+  // 1, for near-identical slides), so a slide shown at a neighbour's offset fails. With `index` the element is the
+  // index-th match of `sel` and is always brought to the middle of the window first, also sideways: a strip's
+  // thumbnails sit in a list that scrolls sideways, so one can be inside the window and still be clipped.
+  const pixels = async (sel, expect, others, index) => {
+    const pick = `document.querySelectorAll(${JSON.stringify(sel)})[${index || 0}]`;
+    await ev(`(async () => { const e = ${pick}; if (!e) return;
+      const r = e.getBoundingClientRect();
+      if (${index !== undefined}) e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      else if (r.top < 0 || r.bottom > innerHeight) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+      const img = e.querySelector('img');
+      for (let i = 0; i < 80 && img && !(img.complete && img.naturalWidth); i++) await new Promise((res) => setTimeout(res, 100));
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))); })()`);
+    await sleep(index !== undefined ? 120 : 250);
+    const png = (await send('Page.captureScreenshot', { format: 'png' })).result.data;
+    return ev(`(async () => {
+      const e = ${pick};
+      if (!e) return { error: 'missing' };
+      const img = e.querySelector('img');
+      const r = e.getBoundingClientRect();
+      const box = { x: r.left + e.clientLeft, y: r.top + e.clientTop, w: e.clientWidth, h: e.clientHeight };
+      const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image did not load')); i.src = src; });
+      const W = 96, H = 54;
+      const lum = (src, x, y, w, h) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+        g.drawImage(src, x, y, w, h, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data; const out = [];
+        for (let i = 0; i < d.length; i += 4) out.push(d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722); return out; };
+      try {
+        const shot = await load('data:image/png;base64,${png}');
+        const sprite = await load(img.currentSrc || img.src);
+        const ex = ${JSON.stringify(expect)};
+        const a = lum(shot, box.x, box.y, box.w, box.h);
+        const dist = (r) => { const b = lum(sprite, r.x, r.y, r.w, r.h); let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+        const diff = dist(ex);
+        const rest = ${JSON.stringify(others || [])}.filter((r) => r.x !== ex.x || r.y !== ex.y).map(dist);
+        const nearest = rest.length ? Math.min(...rest) : null;
+        let m = 0, q = 0;
+        for (let i = 0; i < a.length; i++) { m += a[i]; q += a[i] * a[i]; }
+        m /= a.length;
+        return { diff: +diff.toFixed(2), nearestOther: nearest === null ? null : +nearest.toFixed(2), others: rest.length,
+          sd: +Math.sqrt(Math.max(0, q / a.length - m * m)).toFixed(2),
+          loaded: img.complete && img.naturalWidth > 0,
+          inView: box.y >= 0 && box.y + box.h <= innerHeight + 1 && box.x >= -1 && box.x + box.w <= innerWidth + 1 };
+      } catch (err) { return { error: String(err) }; }
+    })()`);
+  };
+  // minSd is the least contrast a drawn box must show. The strip checks pass 3: a title slide on a plain ground has
+  // little contrast, but a frame that was never painted has none at all. maxDiff is how far the box may be from its
+  // region. Thumbnails get 10: they are drawn at about two thirds of their sprite size, and a slide full of small
+  // print then differs more (7.94 for urdf28 page 11 at desktop light, the largest of the 298 thumbnails of
+  // chapters 6 and 7 on 2026-11-27). A thumbnail at a wrong cell still fails the comparison with the other cells.
+  const drawn = (px, minSd = 6, maxDiff = 8) => !px.error && px.loaded && px.inView && px.diff < maxDiff && px.sd > minSd && (px.nearestOther === null || px.diff <= px.nearestOther + 1);
+  // The other regions of the sprite that holds a page's image (or thumbnail).
+  const sameSprite = (deck, kind, n) => deck.pages.filter((p) => p[kind].sprite === deck.pages[n - 1][kind].sprite).map((p) => p[kind]);
+  // Where a slide (or any element) landed: just under the viewer's sticky bar, or the page cannot scroll further.
+  const landing = (id) => `(() => { const el = document.getElementById(${JSON.stringify(id)}); const bar = document.getElementById('dk-bar');
+    const de = document.documentElement; if (!el) return { found: false, p: location.pathname, hash: location.hash };
+    return { found: true, top: Math.round(el.getBoundingClientRect().top), bar: bar ? Math.round(bar.getBoundingClientRect().bottom) : 0,
+      atEnd: scrollY + innerHeight >= de.scrollHeight - 2, vh: innerHeight, hash: location.hash, p: location.pathname }; })()`;
+  const landed = (r) => r.found && ((r.top >= r.bar - 2 && r.top <= r.bar + 40) || (r.atEnd && r.top >= 0 && r.top < r.vh - 40));
+  const waitHash = async (hash) => { for (let i = 0; i < 30; i++) { if ((await ev('location.hash')) === hash) break; await sleep(100); } await sleep(500); };
+  const slideFrom = (pathname, hash) => { const m = /\/decks\/([^/]+)\/index\.html$/.exec(pathname); const n = +(hash || '').replace('#p', '');
+    return m && n ? { id: m[1], n } : null; };
+  // After a link into a viewer: the slide is under the bar, its image draws, and nothing failed on the way.
+  const checkLanding = async (tag, what, expectHash, minSd) => {
+    const r = await ev(landing((expectHash || '').slice(1)));
+    const slide = slideFrom(r.p, r.hash);
+    ok(r.hash === expectHash && slide, `${tag} ${what}: landed at ${r.p}${r.hash}, wanted ${expectHash}`);
+    ok(landed(r), `${tag} ${what}: slide ${expectHash} not under the bar (${JSON.stringify(r)})`);
+    if (slide) {
+      const px = await pixels(`#p${slide.n} .dk-frame`, deckOf(slide.id).pages[slide.n - 1].image, sameSprite(deckOf(slide.id), 'image', slide.n));
+      report.push({ tag, test: 'slide drawn', what, slide, ...px });
+      ok(drawn(px, minSd), `${tag} ${what}: slide ${slide.id} p${slide.n} not drawn right (${JSON.stringify(px)})`);
+    }
+    return slide;
+  };
+
+  // Formulas typeset and fonts loaded: from here on the layout holds still, so boxes can be measured and compared.
+  const mathDone = `(async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (document.querySelector('script[src*="mathjax"]')) {
+      for (let i = 0; i < 80 && !(window.MathJax && MathJax.startup && MathJax.startup.promise); i++) await sleep(250);
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) { try { await MathJax.startup.promise; } catch (e) {} }
+    }
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+    return true; })()`;
+
+  // The slide strips and slide links of one study page (see the head of this file). `everyPixel`: compare every
+  // thumbnail with its sprite cell; otherwise the first, second and last of each strip.
+  const stripCount = { runs: 0, strips: 0, thumbnails: 0, pixels: 0, labLinks: 0, followed: 0 };
+  const stripChecks = async (tag, key, everyPixel) => {
+    const sitePath = byKey[key].site_path, root = '../'.repeat(sitePath.split('/').length - 1);
+    const open = async () => { await go(base('A') + sitePath, '/' + sitePath); await ev(mathDone); };
+    const viewerHref = (deck, n) => `${root}decks/${deck}/index.html#p${n}`;
+    const FRAMES = 'aside.sslide .sslide-f';
+    logs.length = 0;
+    await open();
+    // 1. The strips: which, where, their titles, and every thumbnail's link, number, alt text and tooltip.
+    const want = stripsOf(key);
+    const st = await ev(`(() => { const heads = [...document.querySelectorAll('h2[id]')];
+      return [...document.querySelectorAll('aside.sslide')].map((a) => { let anchor = null;
+        for (const h of heads) { if (h.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) anchor = h.id; }
+        const head = a.querySelector('.sslide-h a'), items = [...a.querySelectorAll('a.sslide-a')];
+        return { deck: a.dataset.deck, session: a.dataset.session, pages: a.dataset.pages, anchor,
+          n: a.querySelectorAll('.sslide-list > li').length, head: head && head.getAttribute('href'),
+          title: (a.querySelector('.sslide-h') || {}).textContent, right: Math.round(a.getBoundingClientRect().right), vw: innerWidth,
+          hrefs: items.map((x) => x.getAttribute('href')), tips: items.map((x) => x.getAttribute('title')),
+          alts: items.map((x) => (x.querySelector('img') || {}).alt), shown: items.map((x) => (x.querySelector('.sslide-n') || {}).textContent) }; }); })()`);
+    const k = (x) => `${x.anchor} ${x.deck} ${x.session} ${x.pages}`;
+    ok(st.length > 0 && JSON.stringify(st.map(k).sort()) === JSON.stringify(want.map(k).sort()), `${tag} ${key}: strips [${st.map(k)}], wanted [${want.map(k)}]`);
+    const frames = [];  // every thumbnail of the page, in page order
+    for (const x of st) {
+      const [a, b] = x.pages.split('-').map(Number); const deck = deckOf(x.deck); const w = want.find((y) => k(y) === k(x));
+      ok(x.n === b - a + 1 && b <= deck.page_count, `${tag} ${key}: strip ${k(x)} has ${x.n} thumbnails (the deck has ${deck.page_count} pages)`);
+      ok(x.head === viewerHref(x.deck, a), `${tag} ${key}: strip ${k(x)}: its title links ${x.head}`);
+      ok(w && x.title === w.title, `${tag} ${key}: strip ${k(x)}: title "${x.title}", wanted "${w && w.title}"`);
+      ok(x.right <= x.vw + 1, `${tag} ${key}: strip ${k(x)} is wider than the window`);
+      for (let i = 0; i < x.n; i++) {
+        const n = a + i, page = deck.pages[n - 1];
+        if (!page) continue;
+        ok(x.hrefs[i] === viewerHref(x.deck, n) && x.shown[i] === String(n) && x.alts[i] === `${n}쪽`, `${tag} ${key}: strip ${k(x)} item ${i}: link ${x.hrefs[i]}, number ${x.shown[i]}, alt ${x.alts[i]}`);
+        ok(x.tips[i] === tipOf(page), `${tag} ${key}: strip ${k(x)} item ${i}: tooltip "${x.tips[i]}", wanted "${tipOf(page)}"`);
+        frames.push({ deck: x.deck, n, thumb: page.thumb });
+      }
+    }
+    // 2. Geometry: every thumbnail loads, and its frame shows exactly its cell of the sprite.
+    const geo = await ev(`(async () => { const out = [];
+      for (const f of document.querySelectorAll(${JSON.stringify(FRAMES)})) { f.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const img = f.querySelector('img');
+        for (let i = 0; i < 100 && !(img.complete && img.naturalWidth); i++) await new Promise((res) => setTimeout(res, 100));
+        const fr = f.getBoundingClientRect(), ir = img.getBoundingClientRect();
+        const sx = img.naturalWidth / ir.width, sy = img.naturalHeight / ir.height;
+        out.push({ loaded: img.complete && img.naturalWidth > 0, src: img.getAttribute('src'), nw: img.naturalWidth, nh: img.naturalHeight,
+          x: (fr.left + f.clientLeft - ir.left) * sx, y: (fr.top + f.clientTop - ir.top) * sy, w: f.clientWidth * sx, h: f.clientHeight * sy }); }
+      return out; })()`);
+    ok(geo.length === frames.length, `${tag} ${key}: ${geo.length} thumbnail frames, ${frames.length} expected`);
+    const near = (p, q) => Math.abs(p - q) <= 1.5;
+    geo.forEach((g, i) => { const e = frames[i]; if (!e) return; const t = e.thumb; const sprite = deckOf(e.deck).thumbs.find((s) => s.file === t.sprite);
+      ok(g.loaded && g.src === `${root}decks/${e.deck}/${t.sprite}` && g.nw === sprite.w && g.nh === sprite.h, `${tag} ${key}: thumbnail ${e.deck} p${e.n}: image ${g.src} ${g.nw}x${g.nh} (loaded ${g.loaded})`);
+      ok(near(g.x, t.x) && near(g.y, t.y) && near(g.w, t.w) && near(g.h, t.h), `${tag} ${key}: thumbnail ${e.deck} p${e.n} shows the sprite region ${[g.x, g.y, g.w, g.h].map((v) => v.toFixed(1))}, wanted ${[t.x, t.y, t.w, t.h]}`); });
+    // 3. Pixels: the thumbnail on screen against its sprite cell and the other cells of that sprite.
+    const firstOf = []; let at = 0; const pick = [];
+    for (const x of st) { firstOf.push(at); for (let i = 0; i < x.n; i++) if (everyPixel || i < 2 || i === x.n - 1) pick.push(at + i); at += x.n; }
+    let worst = { diff: 0 }, closest = null;
+    for (const i of pick) { const e = frames[i]; if (!e) continue;
+      const px = await pixels(FRAMES, e.thumb, sameSprite(deckOf(e.deck), 'thumb', e.n), i);
+      ok(drawn(px, 3, 10), `${tag} ${key}: thumbnail ${e.deck} p${e.n} not drawn right (${JSON.stringify(px)})`);
+      if (!px.error && px.diff > worst.diff) worst = { ...px, deck: e.deck, n: e.n };
+      if (!px.error && px.nearestOther !== null && (closest === null || px.nearestOther - px.diff < closest.margin)) closest = { margin: +(px.nearestOther - px.diff).toFixed(2), deck: e.deck, n: e.n };
+      stripCount.pixels++; }
+    // Negative control: a thumbnail must not pass as its neighbour (tried on up to three pairs, because two
+    // neighbouring slides can be near-identical).
+    let rejects = frames.length < 2;
+    for (let i = 0; i + 1 < frames.length && i < 3 && !rejects; i++) { const e = frames[i + 1];
+      rejects = !drawn(await pixels(FRAMES, e.thumb, sameSprite(deckOf(e.deck), 'thumb', e.n), i), 3, 10); }
+    ok(rejects, `${tag} ${key}: the pixel check takes a thumbnail for its neighbour`);
+    const sx = await ev(`(() => { scrollTo(0, 0); return document.documentElement.scrollWidth - innerWidth; })()`);
+    ok(sx <= 0, `${tag} ${key}: horizontal scroll ${sx}px with the strips`);
+    // Screenshots to look at: the first strip from its start, and the last strip scrolled to its end.
+    await ev(`(() => { const a = document.querySelector('aside.sslide'); if (!a) return; a.querySelector('.sslide-list').scrollLeft = 0; a.scrollIntoView({ block: 'center', behavior: 'instant' }); })()`);
+    await sleep(400); await shot(`${tag}-${key}-strip`);
+    await ev(`(() => { const all = document.querySelectorAll('aside.sslide'); const a = all[all.length - 1]; if (!a) return; a.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const l = a.querySelector('.sslide-list'); l.scrollLeft = l.scrollWidth; })()`);
+    await sleep(600); await shot(`${tag}-${key}-strip-end`);
+    // 4. The lab blocks' slide references: every one is a link, names an existing slide and says its page number.
+    const labs = await ev(`[...document.querySelectorAll('a.lab-deck-ref')].map((a) => ({ href: a.getAttribute('href'), deck: a.dataset.deck, page: a.dataset.deckPage, text: a.textContent }))`);
+    const plain = await ev(`document.querySelectorAll('span.lab-deck-ref').length`);
+    ok(plain === 0, `${tag} ${key}: ${plain} lab slide references stayed plain text`);
+    ok(labs.length > 0 && labs.length === labRefsOf(key), `${tag} ${key}: ${labs.length} lab slide links, ${labRefsOf(key)} references in ${byKey[key].source}`);
+    labs.forEach((l, i) => { const record = fs.existsSync(path.join(DECKS_DATA, l.deck + '.json')) ? deckOf(l.deck) : null;
+      ok(record && l.href === viewerHref(l.deck, l.page) && +l.page >= 1 && +l.page <= record.page_count, `${tag} ${key}: lab slide link ${i}: ${l.href} for ${l.deck} p${l.page}`);
+      ok(l.text.includes(l.page + '쪽'), `${tag} ${key}: lab slide link ${i}: "${l.text}" does not name page ${l.page}`); });
+    ok(logs.length === 0, `${tag} ${key}: console errors with the strips: ${logs.join(' | ')}`);
+    report.push({ tag, test: 'strips', key, strips: st.map((x) => ({ key: k(x), title: x.title, thumbnails: x.n })), thumbnails: frames.length,
+      pixelChecks: pick.length, worst, closest, labLinks: labs.length });
+    // 5. Follow the links: the viewer must open and stop on the slide, with its image drawn.
+    logs.length = 0;
+    const follow = async (sel, index, what) => {
+      const href = await ev(`(() => { const a = document.querySelectorAll(${JSON.stringify(sel)})[${index}]; if (!a) return null;
+        a.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const h = a.getAttribute('href'); a.click(); return h; })()`);
+      const m = /^(?:\.\.\/)*decks\/([a-z0-9]+)\/index\.html#p(\d+)$/.exec(href || '');
+      if (ok(!!m, `${tag} ${key}: ${what}: ${href} is not a slide link`)) {
+        await settle(`/decks/${m[1]}/index.html`); await waitHash('#p' + m[2]);
+        const slide = await checkLanding(tag, `${key} ${what}`, '#p' + m[2], 3);
+        ok(slide && slide.id === m[1], `${tag} ${key}: ${what}: the viewer of ${slide && slide.id} opened, wanted ${m[1]}`);
+        const vx = await ev(`document.documentElement.scrollWidth - innerWidth`);
+        ok(vx <= 0, `${tag} ${key}: ${what}: the viewer scrolls sideways by ${vx}px`);
+        stripCount.followed++;
+      }
+      await open();
+    };
+    const mid = Math.floor(st.length / 2);
+    for (let i = 0; i < st.length; i++) {
+      const name = `strip ${st[i].deck} ${st[i].session}`;
+      if (stripArg === 'all' || i === mid) {
+        await follow('aside.sslide .sslide-h a', i, `${name} title`);
+        await follow('aside.sslide a.sslide-a', firstOf[i] + st[i].n - 1, `${name} last thumbnail`);
+      }
+      if (i === mid && st[i].n > 1) await follow('aside.sslide a.sslide-a', firstOf[i] + 1, `${name} second thumbnail`);
+    }
+    for (let i = 0; i < (stripArg === 'all' ? labs.length : Math.min(1, labs.length)); i++) await follow('a.lab-deck-ref', i, `lab slide link ${i}`);
+    ok(logs.length === 0, `${tag} ${key}: console errors while following slide links: ${logs.join(' | ')}`);
+    stripCount.runs++; stripCount.strips += st.length; stripCount.thumbnails += frames.length; stripCount.labLinks += labs.length;
+    console.log(`${tag} ${key}: strips ${st.length}, thumbnails ${frames.length}, pixel checks ${pick.length}, lab slide links ${labs.length}, failures so far ${fails.length}`);
+  };
+
+  // The slide viewers, the main page's slide search, deck list and slide links, and the pages' slide strips.
+  const deckChecks = async (tag, dark) => {
+    // Main page: the slide search over every deck, the deck list with covers, the page-number links.
+    logs.length = 0;
+    await go(base('A'), '/');
+    const want = hitsOf(searchData.decks, MAIN_QUERY);
+    const ms = await ev(`(async () => { const q = document.getElementById('sq'); q.value = ${JSON.stringify(MAIN_QUERY)}; q.dispatchEvent(new Event('input'));
+      for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 100)); if (!document.getElementById('shits').hidden) break; }
+      const links = [...document.querySelectorAll('#shits a')];
+      return { n: links.length, hrefs: links.map((a) => a.getAttribute('href')), marks: document.querySelectorAll('#shits mark').length,
+        count: document.getElementById('scount').textContent, decks: [...document.querySelectorAll('.sdecks a.sdeck')].map((a) => a.getAttribute('href')),
+        chips: [...document.querySelectorAll('a.chip[href^="decks/"]')].length, plainChips: document.querySelectorAll('span.chip').length,
+        scrollX: document.documentElement.scrollWidth - innerWidth }; })()`);
+    report.push({ tag, test: 'main slide search', query: MAIN_QUERY, want: want.length, ...ms, hrefs: ms.hrefs.slice(0, 5) });
+    ok(ms.n === Math.min(want.length, 60) && ms.n > 0, `${tag} main: slide search found ${ms.n}, wanted ${want.length}`);
+    ok(ms.hrefs.every((h, i) => h === `decks/${want[i].id}/index.html#p${want[i].n}`), `${tag} main: slide search links ${ms.hrefs.slice(0, 3)}`);
+    ok(ms.marks === ms.n, `${tag} main: slide search snippets without a mark`);
+    ok(JSON.stringify(ms.decks) === JSON.stringify(indexData.decks.map((d) => `decks/${d.id}/index.html`)), `${tag} main: deck list ${ms.decks.length}`);
+    ok(ms.chips > 0 && ms.plainChips === 0, `${tag} main: ${ms.plainChips} page-number chips without a slide link (${ms.chips} with)`);
+    ok(ms.scrollX <= 0, `${tag} main: horizontal scroll ${ms.scrollX}px with search results`);
+    await ev(`document.getElementById('slides').scrollIntoView({ behavior: 'instant' })`); await sleep(300);
+    await shot(`${tag}-main-slides`);
+    const first = indexData.decks[0].id;
+    const cov = await pixels('.sdecks li:first-child .cover', covers.decks[first], Object.values(covers.decks));
+    report.push({ tag, test: 'cover drawn', ...cov });
+    ok(drawn(cov), `${tag} main: cover of ${first} not drawn (${JSON.stringify(cov)})`);
+    await ev(`window.scrollTo({ top: 0, behavior: 'instant' })`);
+    ok(logs.length === 0, `${tag} main: console errors with the slide search: ${logs.join(' | ')}`);
+    await ev(`document.querySelector('#shits a').click()`);
+    await settle(`/decks/${want[0].id}/index.html`); await sleep(400);
+    await checkLanding(tag, 'main search hit', `#p${want[0].n}`);
+    await shot(`${tag}-main-search-landing`);
+    await go(base('A'), '/');
+    const chip = await ev(`(() => { const a = document.querySelectorAll('a.chip[href^="decks/"]')[5]; a.click(); return a.getAttribute('href'); })()`);
+    await settle(chip.split('#')[0]); await sleep(400);
+    await checkLanding(tag, `main chip ${chip}`, '#' + chip.split('#')[1]);
+    ok(logs.length === 0, `${tag} main: console errors after the slide links: ${logs.join(' | ')}`);
+
+    // The viewers.
+    for (const id of deckIds) {
+      const d = deckOf(id), n = d.page_count, url = base('A') + `decks/${id}/index.html`;
+      logs.length = 0;
+      await go(url, `/decks/${id}/index.html`);
+      const s = await ev(probe());
+      report.push({ tag, page: 'deck ' + id, ...s, logs: logs.slice() });
+      ok(logs.length === 0, `${tag} deck ${id}: console errors: ${logs.join(' | ')}`);
+      ok(s.nav && s.current === 0 && s.here === 'decks/' + id, `${tag} deck ${id}: nav (${s.current}, ${s.here})`);
+      ok(s.navSpan, `${tag} deck ${id}: the nav bar does not span the window`);
+      ok(s.scrollX <= 0, `${tag} deck ${id}: horizontal scroll ${s.scrollX}px`);
+      ok(dark ? s.navLum < 0.3 && s.bodyLum < 0.3 : s.navLum > 0.8 && s.bodyLum > 0.7, `${tag} deck ${id}: colors do not follow the scheme`);
+      const f = await ev(`({ slides: document.querySelectorAll('.dk-slide').length, imgs: document.querySelectorAll('.dk-slide .dk-frame img[loading="lazy"]').length,
+        alts: [...document.querySelectorAll('.dk-slide img')].filter((i) => /^\\d+쪽/.test(i.alt)).length,
+        texts: document.querySelectorAll('.dk-slide details.dk-text').length, jumps: document.querySelectorAll('.dk-jumps .j-a').length,
+        loadedEarly: [...document.querySelectorAll('.dk-slide img')].filter((i) => i.complete && i.naturalWidth).length })`);
+      report.push({ tag, test: 'deck facts', id, ...f });
+      ok(f.slides === n && f.imgs === n && f.alts === n, `${tag} deck ${id}: ${f.slides} slides, ${f.imgs} lazy images, ${f.alts} alt texts for ${n} pages`);
+      ok(f.texts === n - d.image_only.length, `${tag} deck ${id}: ${f.texts} text controls`);
+      ok(f.loadedEarly < n, `${tag} deck ${id}: every image loaded at once (lazy loading does not work)`);
+      await shot(`${tag}-deck-${id}-top`);
+      for (const p of [1, Math.ceil(n / 2), n]) {
+        logs.length = 0;
+        await go(`${url}?load=${p}#p${p}`, `/decks/${id}/index.html`);
+        await checkLanding(tag, `deck ${id} deep link #p${p}`, `#p${p}`);
+        ok(logs.length === 0, `${tag} deck ${id} #p${p}: console errors: ${logs.join(' | ')}`);
+        if (p === 1) {
+          // Negative control: slide 1 on screen must not pass as slide 2.
+          const neg = await pixels('#p1 .dk-frame', d.pages[1].image, sameSprite(d, 'image', 2));
+          report.push({ tag, test: 'pixel check rejects a neighbour', id, ...neg });
+          ok(!drawn(neg), `${tag} deck ${id}: the pixel check takes slide 1 for slide 2 (${JSON.stringify(neg)})`);
+        }
+        if (p === Math.ceil(n / 2)) await shot(`${tag}-deck-${id}-p${p}`);
+      }
+      // Session or part jump, the page-number box, the next-slide link, the text control, the search.
+      const jump = await ev(`(() => { const a = document.querySelectorAll('.dk-jumps .j-a')[1] || document.querySelector('.dk-jumps .j-a'); if (!a) return null; a.click(); return a.getAttribute('href'); })()`);
+      if (jump) { await waitHash(jump); await checkLanding(tag, `deck ${id} jump ${jump}`, jump); }
+      ok(jump || !(indexData.decks.find((x) => x.id === id).sessions.length), `${tag} deck ${id}: no session jumps`);
+      const target = Math.min(n - 1, 7);
+      await ev(`(() => { const i = document.getElementById('dk-n'); i.value = '${target}'; document.getElementById('dk-go').requestSubmit(); })()`);
+      await waitHash(`#p${target}`);
+      await checkLanding(tag, `deck ${id} page box ${target}`, `#p${target}`);
+      await ev(`document.querySelector('#p${target} .dk-pn a:last-child').click()`);
+      await waitHash(`#p${target + 1}`);
+      await checkLanding(tag, `deck ${id} next link from ${target}`, `#p${target + 1}`);
+      const tv = await ev(`(() => { const d = document.querySelector('#p${target + 1} details.dk-text'); if (!d) return null; d.querySelector('summary').click();
+        const pre = d.querySelector('pre'); return { open: d.open, h: Math.round(pre.getBoundingClientRect().height), len: pre.textContent.length }; })()`);
+      ok(tv && tv.open && tv.h > 10 && tv.len === d.pages[target].text.length, `${tag} deck ${id}: text control ${JSON.stringify(tv)}`);
+      const word = (d.pages[Math.ceil(n / 3) - 1].text.match(/[A-Za-z가-힣_]{3,}/g) || ['로봇'])[0];
+      const wantHits = hitsOf([{ id, pages: d.pages.map((p) => p.text) }], word);
+      await ev(`(() => { const q = document.getElementById('dk-q'); q.value = ${JSON.stringify(word)}; q.dispatchEvent(new Event('input')); })()`);
+      await sleep(600);
+      const sr = await ev(`(() => { const h = document.getElementById('dk-hits'); const a = [...h.querySelectorAll('a')];
+        return { hidden: h.hidden, n: a.length, hrefs: a.map((x) => x.getAttribute('href')), count: document.getElementById('dk-count').textContent }; })()`);
+      report.push({ tag, test: 'deck search', id, word, want: wantHits.length, ...sr, hrefs: sr.hrefs.slice(0, 5) });
+      ok(!sr.hidden && sr.n === wantHits.length && sr.hrefs.every((h, i) => h === '#p' + wantHits[i].n), `${tag} deck ${id}: search ${word} found ${sr.n}, wanted ${wantHits.length}`);
+      await shot(`${tag}-deck-${id}-search`);
+      const hit = sr.hrefs[sr.hrefs.length > 1 ? 1 : 0];
+      await ev(`document.querySelectorAll('#dk-hits a')[${sr.hrefs.length > 1 ? 1 : 0}].click()`);
+      await waitHash(hit);
+      await checkLanding(tag, `deck ${id} search hit ${hit}`, hit);
+      ok((await ev(`document.getElementById('dk-hits').hidden`)) === true, `${tag} deck ${id}: search results stay open over the slide`);
+      const sx = await ev(`document.documentElement.scrollWidth - innerWidth`);
+      ok(sx <= 0, `${tag} deck ${id}: horizontal scroll ${sx}px after the checks`);
+      ok(logs.length === 0, `${tag} deck ${id}: console errors after the checks: ${logs.join(' | ')}`);
+    }
+
+    // The slide strips and slide links of every named page that carries deck sessions.
+    for (const key of keys) if (stripsOf(key).length) await stripChecks(tag, key, stripArg === 'all' && tag === 'desktop-light');
+  };
+
+  for (const [name, w, mobile] of [['desktop', 1280, false], ['phone', 400, true]]) {
+    for (const dark of [false, true]) {
+      const tag = `${name}-${dark ? 'dark' : 'light'}`;
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: mobile ? 860 : 900, deviceScaleFactor: 1, mobile });
+      await media(dark);
+      logs.length = 0;
+      await go(base('A'), '/');
+      const m = await ev(probe());
+      report.push({ tag, page: 'main', ...m, logs: logs.slice() });
+      ok(logs.length === 0, `${tag} main: console errors: ${logs.join(' | ')}`);
+      ok(m.title === pages.site.title, `${tag} main: title ${m.title}`);
+      ok(m.nav && m.current === 1 && m.here === pages.site.main, `${tag} main: nav or current page`);
+      ok(m.navSpan, `${tag} main: the nav bar does not span the window`);
+      ok(m.pagesList, `${tag} main: page list missing`);
+      ok(m.scrollX <= 0, `${tag} main: horizontal scroll ${m.scrollX}px`);
+      ok(dark ? m.navLum < 0.3 : m.navLum > 0.8, `${tag} main: nav colors do not follow the scheme (${m.navLum.toFixed(2)})`);
+      ok(m.outMarksWrong === 0, `${tag} main: a new-tab mark shows on a link inside the site`);
+      await shot(`${tag}-main-top`);
+      const opened = await ev(`(() => { const s = document.querySelector('#site-nav summary'); s.click(); const p = document.querySelector('#site-nav .snav-panel');
+        const r = p.getBoundingClientRect(); return { open: document.querySelector('#site-nav details').open, h: r.height, w: r.width, links: p.querySelectorAll('a').length, scrollX: document.documentElement.scrollWidth - innerWidth }; })()`);
+      ok(opened.open && opened.h > 50 && opened.links >= pages.pages.length - 1, `${tag} main: page list does not open (${JSON.stringify(opened)})`);
+      ok(opened.scrollX <= 0, `${tag} main: horizontal scroll with the page list open`);
+      await shot(`${tag}-main-menu`);
+      await ev(`document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); document.querySelector('#site-nav details').open`);
+      ok(!(await ev(`document.querySelector('#site-nav details').open`)), `${tag} main: Escape does not close the page list`);
+      await ev(`document.getElementById('site-pages').scrollIntoView()`); await sleep(300);
+      await shot(`${tag}-main-pages`);
+      for (const key of keys) {
+        logs.length = 0;
+        await go(base('A'), '/');
+        const clicked = await ev(`(() => { const a = document.querySelector('#site-page-${key} a'); if (!a) return 'no link'; if (a.target) return 'target ' + a.target; a.click(); return a.getAttribute('href'); })()`);
+        ok(clicked === byKey[key].site_path, `${tag} main: link to ${key} is ${clicked}`);
+        const st = await settle('/' + byKey[key].site_path);
+        const s = await ev(probe());
+        report.push({ tag, page: key, ...s, logs: logs.slice() });
+        ok(st && st.p.endsWith('/' + byKey[key].site_path), `${tag} ${key}: the link did not open the sub-page (${st && st.p})`);
+        ok(logs.length === 0, `${tag} ${key}: console errors: ${logs.join(' | ')}`);
+        ok(s.nav && s.current === 1 && s.here === key, `${tag} ${key}: nav or current page`);
+        ok(s.navSpan, `${tag} ${key}: the nav bar does not span the window`);
+        ok(s.scrollX <= 0, `${tag} ${key}: horizontal scroll ${s.scrollX}px`);
+        ok(s.theme === null, `${tag} ${key}: theme stamp without a viewer stamp (${s.theme})`);
+        ok(dark ? s.navLum < 0.3 : s.navLum > 0.8, `${tag} ${key}: nav colors do not follow the scheme`);
+        ok(s.outMarksWrong === 0, `${tag} ${key}: a new-tab mark shows on a link inside the site`);
+        ok(s.strips === stripsOf(key).length, `${tag} ${key}: ${s.strips} slide strips, ${stripsOf(key).length} deck sessions point into the page`);
+        const hp = await ev(health(ACTIONS[key]));
+        report.push({ tag, page: key, health: hp, logs: logs.slice() });
+        if (hp.usesMath) {
+          ok(hp.mathReady && hp.mjx > 0, `${tag} ${key}: MathJax did not typeset (${hp.mjx} formulas)`);
+          ok(hp.mathErr === 0, `${tag} ${key}: ${hp.mathErr} formula errors`);
+          ok(hp.rawTex === 0, `${tag} ${key}: ${hp.rawTex} TeX delimiters left as text`);
+        }
+        ok(hp.badImgs.length === 0, `${tag} ${key}: broken images ${hp.badImgs.join(', ')}`);
+        for (const d of hp.demos) ok(d.filled && d.changed, `${tag} ${key}: demo ${d.name} ${d.filled ? 'does not react (' + d.how + ')' : 'is empty'}`);
+        for (const a of hp.acts) ok(a.found && a.changed, `${tag} ${key}: ${a.click ? 'clicking ' + a.click : 'moving ' + a.slide} did not change ${a.watch}`);
+        ok(logs.length === 0, `${tag} ${key}: console errors after the demos: ${logs.join(' | ')}`);
+        const typeset = await ev(probe());
+        ok(typeset.scrollX <= 0, `${tag} ${key}: horizontal scroll ${typeset.scrollX}px after typesetting and demos`);
+        for (const [sel, name] of [['figure.demo[data-demo]', 'demo'], ['.math-block', 'math']]) {
+          if (await ev(`(() => { const e = document.querySelector('${sel}'); if (!e) return false; e.scrollIntoView({ block: 'center', behavior: 'instant' }); return true; })()`)) {
+            await sleep(300); await shot(`${tag}-${key}-${name}`);
+          }
+        }
+        await ev(`window.scrollTo({ top: 0, behavior: 'instant' })`); await sleep(300);
+        await shot(`${tag}-${key}-top`);
+        const box = await ev(`(() => { const b = document.querySelector('aside.salso'); if (!b) return null; b.scrollIntoView({block: 'center', behavior: 'instant'}); const r = b.getBoundingClientRect(); return { w: r.width, right: r.right, vw: innerWidth }; })()`);
+        if (box) { ok(box.right <= box.vw + 1, `${tag} ${key}: see-also box overflows`); await sleep(300); await shot(`${tag}-${key}-salso`); }
+        const back = await ev(`(() => { const a = document.querySelector('#site-nav .snav-home'); a.click(); return a.getAttribute('href'); })()`);
+        const st2 = await settle('/index.html');
+        ok(back === '../index.html' && st2 && st2.p.endsWith('/index.html'), `${tag} ${key}: the site name does not lead back (${back}, ${st2 && st2.p})`);
+      }
+      await deckChecks(tag, dark);
+    }
+  }
+
+  // Every see-also and nav link of each checked page (desktop, light), clicked on a fresh copy of the page. A link
+  // inside the site must open its page with the anchor's element near the top once formulas are typeset; any
+  // other link must open a standalone artifact url in a new tab.
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  await media(false);
+  const linkCount = { inside: 0, outside: 0 };
+  const LINKS = `[...document.querySelectorAll('aside.salso a, #site-nav .snav-panel a')]`;
+  const waitNewDoc = async () => {
+    for (let i = 0; i < 75; i++) {
+      const st = await ev(`({ fresh: !window.__siteProbe, r: document.readyState })`);
+      if (st && st.fresh && st.r === 'complete') { await sleep(700); return true; }
+      await sleep(200);
+    }
+    return false;
+  };
+  for (const key of keys) {
+    const source = base('A') + byKey[key].site_path;
+    await go(source, '/' + byKey[key].site_path);
+    const links = await ev(`${LINKS}.map((a) => ({
+      where: a.closest('aside.salso') ? 'see-also' : 'nav', key: a.getAttribute('data-site-key'), href: a.getAttribute('href'),
+      abs: a.href, target: a.target, out: a.classList.contains('site-out') }))`);
+    for (const [i, l] of links.entries()) {
+      if (l.href === '#') continue;  // the current page in the nav
+      if (l.out || !l.key) {
+        linkCount.outside++;
+        ok(l.target === '_blank' && /^https:\/\/claude\.ai\/code\/artifact\/[0-9a-f-]{36}(#|$)/.test(l.href),
+          `${key}: ${l.where} link ${l.href} must open a standalone page in a new tab`);
+        continue;
+      }
+      linkCount.inside++;
+      await go(source, '/' + byKey[key].site_path);
+      logs.length = 0;
+      const u = new URL(l.abs);
+      await ev(`window.__siteProbe = 1; ${LINKS}[${i}].click()`);
+      ok(await waitNewDoc(), `${key}: ${l.where} link ${l.href} did not load a page`);
+      const anchor = decodeURIComponent(u.hash.slice(1));
+      const r = await ev(`(async () => {
+        const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+        if (document.querySelector('script[src*="mathjax"]')) {
+          for (let i = 0; i < 80 && !(window.MathJax && MathJax.startup && MathJax.startup.promise); i++) await sleep(250);
+          if (window.MathJax && MathJax.startup && MathJax.startup.promise) { try { await MathJax.startup.promise; } catch (e) {} }
+          await sleep(400);
+        }
+        const el = ${JSON.stringify(anchor)} ? document.getElementById(${JSON.stringify(anchor)}) : document.body;
+        const nav = document.getElementById('site-nav'), de = document.documentElement;
+        return { p: location.pathname, found: !!el, top: el ? Math.round(el.getBoundingClientRect().top) : null, here: nav && nav.getAttribute('data-site-here'),
+          atEnd: window.scrollY + window.innerHeight >= de.scrollHeight - 2, vh: window.innerHeight };
+      })()`);
+      report.push({ test: 'link', from: key, ...l, ...r, logs: logs.slice() });
+      ok(r.p === u.pathname && r.here === l.key, `${key}: ${l.where} link ${l.href} opened ${r.p} (${r.here})`);
+      // Near the top, or the page cannot scroll further and the section is on screen.
+      const shown = Math.abs(r.top) < 150 || (r.atEnd && r.top >= 0 && r.top < r.vh - 40);
+      ok(r.found && (!anchor || shown), `${key}: ${l.where} link ${l.href}: anchor ${anchor} ${r.found ? 'at ' + r.top + 'px' : 'missing'}`);
+      ok(logs.length === 0, `${key}: ${l.where} link ${l.href}: console errors: ${logs.join(' | ')}`);
+    }
+  }
+  report.push({ test: 'links followed', ...linkCount });
+
+  // Theme passing: the viewer stamps data-theme on the main page only; the sub-page must follow it.
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  const k0 = keys[0];
+  for (const [os, stamp] of [[false, 'dark'], [true, 'light'], [true, null], [false, null]]) {
+    await media(os);
+    await go(base('A'), '/');
+    await ev(stamp ? `document.documentElement.setAttribute('data-theme', '${stamp}')` : `document.documentElement.removeAttribute('data-theme')`);
+    await sleep(300);
+    const saved = await ev(`localStorage.getItem('robot-site-theme')`);
+    await ev(`document.querySelector('#site-page-${k0} a').click()`);
+    await settle('/' + byKey[k0].site_path);
+    const s = await ev(probe());
+    const wantDark = stamp ? stamp === 'dark' : os;
+    report.push({ test: 'theme', os: os ? 'dark' : 'light', stamp, saved, ...s });
+    ok(saved === stamp, `theme: main page saved ${saved} for stamp ${stamp}`);
+    ok(s.theme === stamp, `theme: sub-page data-theme ${s.theme}, wanted ${stamp}`);
+    ok(wantDark ? s.bodyLum < 0.3 && s.navLum < 0.3 : s.bodyLum > 0.7 && s.navLum > 0.8, `theme: os ${os ? 'dark' : 'light'}, stamp ${stamp}: colors wrong (body ${s.bodyLum.toFixed(2)}, nav ${s.navLum.toFixed(2)})`);
+    if (stamp === 'dark') await shot('theme-stamp-dark-on-light-os');
+    if (stamp === 'light') await shot('theme-stamp-light-on-dark-os');
+  }
+  await media(false);
+  await go(base('A'), '/');
+  await ev(`localStorage.removeItem('robot-site-theme')`);
+
+  // Deep links on the main page.
+  const anchorOf = (key) => { const a = JSON.parse(fs.readFileSync(path.join(HERE, 'anchors.json'), 'utf8'))[key].anchors.find((x) => x.level === 2); return a ? a.id : ''; };
+  const a0 = anchorOf(k0);
+  for (const form of [`${k0}/${a0}`, `${k0}--${a0}`]) {
+    logs.length = 0;
+    await go(base('A') + 'index.html#' + form, '/' + byKey[k0].site_path);
+    const st = await ev(`({p: location.pathname, h: location.hash, top: document.getElementById('${a0}') ? Math.round(document.getElementById('${a0}').getBoundingClientRect().top) : null,
+      atEnd: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2, vh: window.innerHeight})`);
+    report.push({ test: 'deep link', form, ...st, logs: logs.slice() });
+    ok(st.p.endsWith('/' + byKey[k0].site_path) && st.h === '#' + a0, `deep link #${form}: ended at ${st.p}${st.h}`);
+    ok(st.top !== null && (Math.abs(st.top) < 120 || (st.atEnd && st.top >= 0 && st.top < st.vh - 40)), `deep link #${form}: section not scrolled into view (${st.top})`);
+  }
+  if (extra) {
+    const ea = anchorOf(extra.key);
+    await go(base('A') + 'index.html#' + extra.key + '/' + ea, '/');
+    await sleep(600);
+    const st = await ev(`(() => { const b = document.getElementById('site-deep'); const a = b && b.querySelector('a'); return { p: location.pathname, box: !!b, href: a && a.getAttribute('href'), target: a && a.target, hit: !!document.querySelector('#site-page-${extra.key}.spages-hit') }; })()`);
+    report.push({ test: 'deep link not joined', key: extra.key, ...st });
+    ok(st.box && st.href === extra.url + '#' + ea && st.target === '_blank' && st.hit, `deep link to ${extra.key} (not joined): ${JSON.stringify(st)}`);
+    await shot('deep-link-not-joined');
+  }
+  const separate = pages.pages.find((p) => p.separate);
+  if (separate) {
+    await go(base('A') + 'index.html#' + separate.key, '/');
+    await sleep(600);
+    const st = await ev(`(() => { const b = document.getElementById('site-deep'); const a = b && b.querySelector('a'); return { box: !!b, text: b && b.textContent, href: a && a.getAttribute('href') }; })()`);
+    report.push({ test: 'deep link separate', key: separate.key, ...st });
+    ok(st.box && st.href === separate.url && /따로 있습니다/.test(st.text), `deep link to ${separate.key} (separate): ${JSON.stringify(st)}`);
+  }
+  await go(base('A') + 'index.html#index/days', '/');
+  const idx = await ev(`({p: location.pathname, top: Math.round(document.getElementById('days').getBoundingClientRect().top)})`);
+  ok(idx.p.endsWith('/index.html') && Math.abs(idx.top) < 140, `deep link #index/days: ${JSON.stringify(idx)}`);
+  await go(base('A') + 'index.html#d-11-26', '/');
+  const plain = await ev(`({p: location.pathname, h: location.hash})`);
+  ok(plain.p.endsWith('/index.html') && plain.h === '#d-11-26', 'a plain anchor of the main page must stay on the main page');
+
+  // Joining: site.json decides at view time.
+  await go(base('B'), '/');
+  await sleep(500);
+  const b = await ev(`[...document.querySelectorAll('a[data-site-key="${k0}"]')].map((a) => [a.getAttribute('href'), a.target, a.classList.contains('site-out')])`);
+  report.push({ test: 'joining without ' + k0, links: b });
+  ok(b.length > 0 && b.every((x) => x[0].startsWith(byKey[k0].url) && x[1] === '_blank' && x[2]), `joining: links to ${k0} did not switch to its standalone url: ${JSON.stringify(b)}`);
+  if (extra) {
+    await go(base('C'), '/');
+    await sleep(500);
+    const c = await ev(`[...document.querySelectorAll('a[data-site-key="${extra.key}"]')].map((a) => [a.getAttribute('href'), a.target, a.classList.contains('site-out')])`);
+    report.push({ test: 'joining with ' + extra.key, links: c });
+    ok(c.length > 0 && c.every((x) => x[0].startsWith(byKey[extra.key].site_path) && !x[1] && !x[2]), `joining: links to ${extra.key} did not move into the site: ${JSON.stringify(c)}`);
+    // The same on a sub-page, where site links must start at the site root (../).
+    for (const [v, joinedNow] of [['A', false], ['C', true]]) {
+      await go(base(v) + byKey[k0].site_path, '/' + byKey[k0].site_path);
+      await sleep(500);
+      const sub = await ev(`[...document.querySelectorAll('a[data-site-key="${extra.key}"]')].map((a) => [a.getAttribute('href'), a.target, a.classList.contains('site-out')])`);
+      report.push({ test: `joining on ${k0}, ${extra.key} ${joinedNow ? 'joined' : 'not joined'}`, links: sub });
+      ok(sub.length > 0 && sub.every((x) => joinedNow ? x[0].startsWith('../' + byKey[extra.key].site_path) && !x[1] && !x[2]
+        : x[0].startsWith(byKey[extra.key].url) && x[1] === '_blank' && x[2]), `joining on ${k0}: links to ${extra.key} wrong: ${JSON.stringify(sub)}`);
+      if (joinedNow) {
+        // A see-also link if the page has one, else any link to that page outside the nav, else the nav's.
+        const clicked = await ev(`(() => { const a = document.querySelector('aside.salso a[data-site-key="${extra.key}"]')
+          || document.querySelector('a[data-site-key="${extra.key}"]:not(#site-nav a)') || document.querySelector('a[data-site-key="${extra.key}"]');
+          if (!a) return null; a.click(); return a.getAttribute('href'); })()`);
+        const st = await settle('/' + byKey[extra.key].site_path);
+        ok(clicked && st && st.p.endsWith('/' + byKey[extra.key].site_path), `joining on ${k0}: link to ${extra.key} did not resolve (${clicked}, ${st && st.p})`);
+      }
+    }
+  }
+  await go(base('D'), '/');
+  await sleep(500);
+  const d = await ev(`[...document.querySelectorAll('a[data-site-key="${k0}"]')].map((a) => a.getAttribute('href'))`);
+  report.push({ test: 'joining without site.json', links: d });
+  ok(d.length > 0 && d.every((h) => h.startsWith(byKey[k0].site_path)), `joining: without site.json the links must stay as built: ${JSON.stringify(d)}`);
+
+  fs.writeFileSync(path.join(work, 'report.json'), JSON.stringify({ fails, stripCount, report }, null, 1));
+  // Killing the launcher leaves the headless browser running with its profile locked; ask it to close first.
+  ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); await sleep(1000);
+  ws.close(); edge.kill();
+  for (const s of Object.values(servers)) s.close();
+  console.log(`checked main page and ${keys.join(', ')}; links followed inside the site ${linkCount.inside}, `
+    + `checked as new-tab links ${linkCount.outside}; screenshots and report.json in ${work}`);
+  console.log(`slide strips (summed over the four views): page checks ${stripCount.runs}, strips ${stripCount.strips}, thumbnails ${stripCount.thumbnails}, `
+    + `pixel checks ${stripCount.pixels}, lab slide links ${stripCount.labLinks}, slide links followed ${stripCount.followed}`);
+  if (fails.length) { console.log(fails.join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
+  console.log('ALL CHECKS PASSED');
+  process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

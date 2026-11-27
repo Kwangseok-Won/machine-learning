@@ -1,0 +1,147 @@
+@key dh
+@badge 비공식 한국어 학습 번역
+@ko 데나빗-하텐버그(DH) 파라미터
+@en MEAM 520: Denavit-Hartenberg (DH)
+@why 교재 3.3절 "DH 파라미터라는 관례"를 수업에서 빠르게 넘겼습니다. 이 슬라이드는 교재와 같은 표준 DH를 씁니다. 순기구학이 왜 관례를 필요로 하는지부터 보여 줍니다.
+@info 원문 | "Denavit-Hartenberg (DH)", MEAM 520 Lecture 5, 2012-09-20 (슬라이드 22쪽)
+@info 저자 | Katherine J. Kuchenbecker, Ph.D. (슬라이드 제작 Jonathan Fiene)
+@info 기관 | 펜실베이니아 대학교 공과대학(SEAS) 기계공학과(MEAM), GRASP 연구실
+@info 원본 | [medesign.seas.upenn.edu/uploads/Courses/robotics05dh.pdf](https://medesign.seas.upenn.edu/uploads/Courses/robotics05dh.pdf) (학습자 파일과 바이트 일치)
+@info 라이선스 | 표기 없음. 개인 학습용으로만 옮겼으며 다른 사람과 공유하지 않습니다.
+@info 이 번역 | 비공식 한국어 학습 번역, 2026-11-18. 사진(로봇 제품 사진, 교재 표지)은 옮기지 않았습니다.
+
+## 1쪽 표지
+
+MEAM 520. 데나빗-하텐버그(Denavit-Hartenberg, DH). Katherine J. Kuchenbecker 박사. 일반 로봇공학, 자동화, 센싱, 인지 연구실(GRASP). 펜실베이니아 대학교 공과대학 기계공학과. 5강: 2012년 9월 20일.
+
+## 3쪽 지난 시간 복습: 로봇 끝은 어디에 있는가
+
+::fig 회전 관절(R)과 직선 관절(P)의 그림입니다. 회전 관절은 두 링크 사이의 각 $\theta_i$가, 직선 관절은 미끄러지는 거리 $d_i$가 관절 변수입니다. 오른쪽에는 관절 축이 세로로 선 팔(회전 $\theta_1$, 회전 $\theta_2$, 직선 $d_3$)의 도식과 SCARA 로봇 사진이 있습니다.
+
+동차 변환은 회전 $\mathbf R$과 이동 $\mathbf d$를 한 행렬에 담습니다.
+
+$$
+\mathbf H = \begin{bmatrix} \mathbf R & \mathbf d \\ \mathbf 0 & 1 \end{bmatrix}, \qquad
+\mathbf P^0 = \mathbf H^0_1\,\mathbf P^1, \qquad
+\mathbf H^0_2 = \mathbf H^0_1\,\mathbf H^1_2
+$$
+
+로봇의 끝은 어디에 있을까요?
+
+## 4쪽부터 9쪽 순기구학: RPP 원통형 로봇
+
+관절 변수 $(q_1, q_2, q_3)$가 주어졌을 때 로봇의 끝은 어디에 있을까요?
+
+::fig 원통형 로봇의 도식입니다. 바닥 좌표계 $x_0, y_0, z_0$가 있고, 첫 관절은 $z_0$ 둘레로 $\theta_1$만큼 도는 회전 관절입니다. 그 위의 세로 기둥이 $d_2$만큼 위아래로 미끄러지고(직선 관절), 끝의 가로 팔이 $d_3$만큼 앞뒤로 미끄러집니다(직선 관절). 끝 좌표계는 $z_3$가 가로 팔 방향, $y_3$가 아래쪽입니다. 옆에는 같은 구조의 산업용 로봇 사진이 있습니다.
+
+링크 4개, 관절 3개, 관절 변수 3개 $(q_1, q_2, q_3)$입니다.
+
+6쪽은 지난 숙제의 "날아다니는 상자" 예제를 다시 보여 줍니다. 좌표계 0은 카메라, 좌표계 1은 송신기, 좌표계 2는 상자에 붙은 센서입니다. 상자 위의 점 $p_a$를 카메라 좌표로 바꾸려면 변환을 이어 곱합니다.
+
+$$
+\mathbf P^0_a = \mathbf H^0_1\,\mathbf H^1_2\,\mathbf P^2_a
+$$
+
+(1번 숙제 풀이는 모두 제출한 뒤 도서관에 비치합니다. 수강 신청이 늦은 학생이 있기 때문입니다.)
+
+7쪽. 원통형 로봇도 같은 방식으로 풉니다. 관절마다 변환 $A_i$를 하나씩 두고 곱합니다.
+
+$$
+\mathbf T^0_3 = ?\qquad
+\mathbf T^0_3 = A_1(q_1)\,A_2(q_2)\,A_3(q_3),\qquad
+A_i = \begin{bmatrix} \mathbf R^{i-1}_i & \mathbf d^{i-1}_i \\ \mathbf 0 & 1\end{bmatrix},\qquad
+\mathbf P^0_a = \mathbf T^0_3\,\mathbf P^3_a
+$$
+
+8쪽. 축 하나를 도는 기본 회전 행렬입니다.
+
+$$
+R_{x,\theta} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{bmatrix},\quad
+R_{y,\theta} = \begin{bmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{bmatrix},\quad
+R_{z,\theta} = \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}
+$$
+
+9쪽. 결과입니다. 별표(*)는 관절 변수, $l_1$은 바닥에서 첫 관절까지의 고정 높이입니다. 슬라이드는 왼쪽 위 3×3(회전)을 파란색, 오른쪽 열(위치)을 빨간색으로 칠했습니다.
+
+$$
+\mathbf T^0_3 = \begin{bmatrix} c_1^* & 0 & -s_1^* & -d_3^* s_1^* \\ s_1^* & 0 & c_1^* & d_3^* c_1^* \\ 0 & -1 & 0 & d_2^* + l_1 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+$$
+
+::note 슬라이드는 $A_1, A_2, A_3$의 값을 적지 않았습니다. 번역자가 표준 DH 표 $(\theta, d, a, \alpha) = (\theta_1, l_1, 0, 0)$, $(0, d_2, 0, -90°)$, $(0, d_3, 0, 0)$로 곱해 보면 위 행렬과 정확히 같습니다. 아래 코드의 두 번째 결과가 그 검산입니다.
+
+## 10쪽 관례가 필요한 이유
+
+이것이 매니퓰레이터 순기구학의 일반적인 생각입니다.
+
+좌표계를 어디에 둘지 고를 것이 많았다는 점에 주목하십시오. 똑같이 좋은 답이 여러 개 있다는 뜻입니다.
+
+로봇공학계는 통일성을 위해 몇 가지 관례에 합의했습니다.
+
+## 12쪽부터 13쪽 DH 관례의 규칙
+
+데나빗-하텐버그 관례는 매개변수 네 개와 몇 가지 규칙을 정해서, 어떤 운동 사슬(kinematic chain)이든 그 특성을 적을 수 있게 합니다.
+
+먼저 링크마다 좌표계를 하나씩 붙입니다.
+
+- 관절 $i+1$의 관절 변수는 $z_i$를 따라(직선 관절) 또는 $z_i$ 둘레로(회전 관절) 작용합니다.
+- 축 $x_i$는 $z_{i-1}$에 수직이고, $z_{i-1}$과 만납니다.
+
+다음 관례를 따르면 이 과정이 쉬워집니다(SHV 82쪽).
+
+| 경우 | $x_i$를 놓는 방법 |
+| $z_{i-1}$이 $z_i$와 평행할 때 | $x_i$를 $z_{i-1}$ 쪽으로 향하게 둡니다 |
+| $z_{i-1}$이 $z_i$와 만날 때 | $x_i$를 $z_{i-1}$과 $z_i$가 이루는 평면의 법선 방향으로 둡니다 |
+| $z_{i-1}$이 $z_i$와 한 평면에 있지 않을 때 | $x_i$를 $z_{i-1}$과의 공통 법선을 따라 둡니다 |
+
+출처: Denavit & Hartenberg, "A kinematic notation for lower-pair mechanisms based on matrices", ASME Journal of Applied Mechanics, 1955년 6월.
+
+::note SHV는 Spong, Hutchinson, Vidyasagar의 교재 *Robot Modeling and Control*입니다. 18쪽 숙제 안내에 이 약어가 나옵니다.
+
+## 14쪽 네 매개변수
+
+| 기호 | 이름 | 뜻 |
+| $a_i$ | 링크 길이(link length) | $z_i$와 $z_{i-1}$ 사이의 수직 거리, $x_i$를 따라 잰 값 |
+| $\alpha_i$ | 링크 비틀림(link twist) | $z_{i-1}$과 $z_i$ 사이의 각, $x_i$에 수직인 평면에서 잰 값($x_i$ 둘레 오른손 법칙) |
+| $d_i$ | 링크 오프셋(link offset) | $z_{i-1}$을 따라 $o_{i-1}$에서 $x_i$와 만나는 점까지의 거리 |
+| $\theta_i$ | 관절 각(joint angle) | $x_{i-1}$과 $x_i$ 사이의 각, $z_{i-1}$에 수직인 평면에서 잰 값($z_{i-1}$ 둘레 오른손 법칙) |
+
+## 15쪽 DH 변환
+
+DH 변환은 네 DH 매개변수에 따른 회전과 이동을 차례로 한 결과입니다. 좌표계 $i-1$에서 $i$로 가는 변환은 다음과 같습니다.
+
+$$
+A_i = \mathrm{Rot}_{z,\theta_i}\,\mathrm{Trans}_{z,d_i}\,\mathrm{Trans}_{x,a_i}\,\mathrm{Rot}_{x,\alpha_i}
+= \begin{bmatrix}
+c_{\theta_i} & -s_{\theta_i}c_{\alpha_i} & s_{\theta_i}s_{\alpha_i} & a_i c_{\theta_i} \\
+s_{\theta_i} & c_{\theta_i}c_{\alpha_i} & -c_{\theta_i}s_{\alpha_i} & a_i s_{\theta_i} \\
+0 & s_{\alpha_i} & c_{\alpha_i} & d_i \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+$$
+
+## 17쪽부터 22쪽 연습
+
+- 17쪽 **평면 RR 로봇**: 회전 관절 두 개로 된 평면 팔 그림만 있습니다. 좌표계를 붙이고 DH 표를 만드는 연습입니다.
+- 18쪽 **2번 숙제 안내**: 마감이 9월 27일 목요일로 바뀌었다는 표시와 함께, 숙제 문서 첫 쪽이 보입니다. 서면 문제는 Baxter 로봇 왼팔의 운동 사슬 그리기, SHV 3-7번(3링크 직교 로봇의 좌표계, DH 표, 최종 변환 행렬, 끝의 x, y, z 좌표)입니다.
+- 19쪽 **SCARA 매니퓰레이터의 DH 파라미터**: 회전, 회전, 직선 관절 도식과 함께 SHV 91~93쪽을 보라고 합니다.
+- 20쪽과 21쪽: SCARA 숙제용 MATLAB 시작 코드(`scara_robot_starter.m`) 화면입니다.
+- 22쪽: 질문 있습니까?
+
+::note 17쪽 평면 RR 로봇의 표준 DH 표는 $(\theta_1, 0, L_1, 0),\ (\theta_2, 0, L_2, 0)$입니다. 교재 `b09_dh.py`의 DH 표와 같습니다. 19쪽 SCARA는 Mihelj 교재 2.4절에 같은 로봇의 풀이가 있습니다([아래](#a-mih)).
+
+## 데모: 표준 DH와 수정 DH로 같은 팔 그리기
+
+교재 3.8절의 3링크 평면 팔(0.4, 0.3, 0.2m)입니다. 단계를 하나씩 올리면 DH 한 줄의 네 변환이 차례로 적용되면서 좌표계가 움직입니다. 관례를 바꿔도 마지막 손끝은 같은 곳에 옵니다.
+
+::demo dhcompare
+
+::code code/dh_conventions.py
+
+::diff 교재의 `dh(theta_deg, d, a, alpha_deg)`는 이 슬라이드와 같은 표준 DH입니다. 곱하는 순서 $R_z(\theta)\,T_z(d)\,T_x(a)\,R_x(\alpha)$가 같습니다.
+::diff 교재의 `dh()`는 각도를 **도**로 받습니다(`Rz`, `Rx`가 도를 받기 때문). 슬라이드의 식과 위 코드는 라디안 기준입니다. 표를 옮길 때 단위를 확인합니다.
+::diff 슬라이드는 $\mathbf T^0_3$, $\mathbf H^0_1$처럼 **위첨자에 기준 좌표계**를 적습니다. 교재는 같은 것을 $T_{03}$ 또는 `T_base_tip`처럼 아래첨자 두 글자로 적습니다.
+::diff 관절 번호가 하나 어긋납니다. 이 관례에서 관절 $i$의 축은 $z_{i-1}$입니다(관절 $i+1$이 $z_i$ 둘레로 돕니다). Modern Robotics 부록 C(수정 DH)에서는 관절 $i$의 축이 $\hat z_i$입니다.
+::diff 교재 3.3절은 DH를 "이런 관례도 있다" 정도로 소개하고, 순기구학의 기본은 "고정 위치 + 회전축" 방식입니다. 이 슬라이드 수업은 DH를 기본으로 씁니다.
+
+::class s33 | 3.3 일반 순기구학, DH 파라미터
+::wiki a-dh | 위키 번역: 데나빗-하텐버그 매개변수

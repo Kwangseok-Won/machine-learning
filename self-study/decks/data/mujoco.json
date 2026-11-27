@@ -1,0 +1,1038 @@
+{
+ "id": "mujoco",
+ "title": "로봇 기초 2일차 보강: MuJoCo",
+ "short": "2일차 MuJoCo 보강",
+ "file": "로봇기초-2일차-MuJoCo.pdf",
+ "size": 11869042,
+ "time": "2026-11-18T10:03:12+09:00",
+ "sha256": "520dbd38ca7be5bd2566fffde3cf58ff04df791bbda57f1147970c10080edde5",
+ "page_count": 49,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "width": 1280,
+  "quality": 80,
+  "method": 6,
+  "pixel_budget": 9300000,
+  "thumb_width": 240,
+  "thumb_quality": 70,
+  "thumb_cols": 8,
+  "thumb_pages": 120,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text",
+  "versions": {
+   "pypdfium2": "5.15.2",
+   "pdfium": "159.0.8149.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.10"
+  }
+ },
+ "per_sprite": 10,
+ "sprites": [
+  {
+   "file": "s01.webp",
+   "bytes": 401808,
+   "sha256": "b232c02ba02c148563c0f898203a7010bf23d5e4c6b59f5748095926641e0ff8",
+   "w": 1280,
+   "h": 7200,
+   "pages": [
+    1,
+    10
+   ]
+  },
+  {
+   "file": "s02.webp",
+   "bytes": 486974,
+   "sha256": "b707474e403aa046cc7ede51ca794f82d84c692d3fee78cd040806b23ec3867a",
+   "w": 1280,
+   "h": 7200,
+   "pages": [
+    11,
+    20
+   ]
+  },
+  {
+   "file": "s03.webp",
+   "bytes": 442744,
+   "sha256": "71eb3bda5bc4bc67ecc86b8169da2ff600bf144b6de565cd561ed2769f148933",
+   "w": 1280,
+   "h": 7200,
+   "pages": [
+    21,
+    30
+   ]
+  },
+  {
+   "file": "s04.webp",
+   "bytes": 429062,
+   "sha256": "8f56df840e0d63d006369c52d6a1bf672f08b11c1dbd0fabc0e4c1547cc521af",
+   "w": 1280,
+   "h": 7200,
+   "pages": [
+    31,
+    40
+   ]
+  },
+  {
+   "file": "s05.webp",
+   "bytes": 391866,
+   "sha256": "f218dd4489a4b1102cf53a924c56d145b33cc083c757edf62fac6f532a3f49ff",
+   "w": 1280,
+   "h": 6480,
+   "pages": [
+    41,
+    49
+   ]
+  }
+ ],
+ "thumbs": [
+  {
+   "file": "t01.webp",
+   "bytes": 133888,
+   "sha256": "75fa8c3cd418e03336ec5bd05333be13c44782ef8c487433479d120c00a89ff4",
+   "w": 1920,
+   "h": 945,
+   "cols": 8,
+   "pages": [
+    1,
+    49
+   ]
+  }
+ ],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "pages": [
+  {
+   "n": 1,
+   "text": "로봇 기초 2일차 · 책 4장\n13–\n18\nMuJoCo 입문\n계산하던 팔을, 움직이는 팔로. 3장에서 숫자로만 다루던 2관절 팔을 시간·힘·충돌이 있는\n컴퓨터 속 실험실에 넣는다.\n오늘의 완성본: 팔이 상자를 탁자 밖으로 민다 (b24_arm_push.py)\n1",
+   "chars": 146,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 2,
+   "text": "목표\n완성본을 먼저 보고, 필요한 부품을 하나씩 모은다\nb24_arm_push.py 결과 (움직이는 그림)\n① 장면 · 13차시\n탁자, 팔, 상자를 글(MJCF)로 적는다\n② 시간 · 14차시\nmj_step으로 0.002초씩 흘린다\n③ 모터 · 16차시\n관절에 목표 각도를 준다\n④ 센서 · 17차시\n로봇이 느끼는 값을 읽는다\n⑤ 접촉 · 17차시\n누가 누구와 닿았는지 안다\n⑥ 조립 · 18차시\n부품을 합쳐 상자를 민다\n13~18차시 · 6차시 뒤, 여러분의 코드로 이 장면이 돈다 2",
+   "chars": 272,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 720,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 240,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 3,
+   "text": "13~15차시는 장면과 시간, 16~18차시는 부품과 조립\n각 차시 50분: 도입 5 · 설명과 시연 30 · 직접 실행 10 · 정리 5\n차시 흐름 예제 (v3c04) 책\n13 설치 · MuJoCo란 · 뷰어 · 진자 · 실행 방식 · 로봇 부품 · XML · 첫 장면 · MJCF 구\n조 · 바디 안의 바디 · 태그 속성 · 단위 · 크기·질량\nv01, b01, b02, b05 들어가며,\n4.1~4.2\n14 4단 구조 · Model·Data · 뼈대 코드 · qpos 칸 · step·forward b03, b04, b07 4.1~4.3\n15 사진 찍기 · 동영상 · 믿을 수 있나 (낙하·비탈·공) · 실습 b11, b12, b08~b10 4.3~4.4\n16 제어 루프 · 위치 읽기 · 관절과 액추에이터 · 액추에이터 세 종류 · kp b13, b14, b15 4.5~4.6\n17 센서 · 접촉 · timestep 폭발 b16, b18, b19, b20 4.7~4.9\n18 제원표 · 조립: 팔 장면 · 목표 자세 · 상자 밀기 · 실습 b22, b23, b24 4.10~4.11\nv01 = 보충예제/v01_viewer_pendulum.py (대화형 뷰어). 예제 하나는 1초 안쪽으로 끝난다.\n13~18차시 · 13~15차시는 장면과 시간, 16~18차시는 부품과 조립 3",
+   "chars": 662,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 1440,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 480,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 4,
+   "text": "13차시\n13\n장면을 글로 적는다\n책 4장 들어가며 · 4.1 ~ 4.2절\n학습 목표\nMuJoCo가 무엇이고 왜 쓰는지 말할 수 있다\n로봇 부품(링크·관절·모터·센서)을 MJCF 태그와 짝지을 수 있다\nXML 문법으로 공 하나가 있는 장면을 적고, 크기와 질량을 읽는다\n4",
+   "chars": 152,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 2160,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 720,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 5,
+   "text": "시작 MuJoCo 설치와 실행 확인\n# 방법 A: 교재 방식 (examples/vol3 폴더에서)\nuv sync\n# 방법 B: 가상환경 + pip\npython -m venv .venv\n.venv\\Scripts\\activate # macOS: source .venv/bin/activate\npip install mujoco numpy scipy matplotlib pillow\n# 확인: 버전 숫자가 나오면 성공\npython -c \"import mujoco; print(mujoco.__version__)\"\n예제는 한글 모듈(팔장면.py, 그림도구.py)을 불러 쓰므로 반드시 04-mujoco-basics 폴더\n안에서 실행한다.\n자주 막히는 곳\nPython 3.10 이상 필요 (3.11~3.13 권장)\n그래프 한글이 □로 깨지면 글꼴을 Malgun\nGothic으로\nModuleNotFoundError: 예제 폴더 밖에서\n실행\n함수 · 태그 하는 일 언제 쓰나\npip install\nmujoco\n라이브러리 내\n려받기\n처음 한 번\nimport mujoco 파이썬에서 불\n러오기\n모든 예제\n첫 줄\nmujoco.__version__ 설치된 버\n전 보기\n설치\n확인\n13차시 · 시작 MuJoCo 설치와 실행 확인 5",
+   "chars": 620,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 2880,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 960,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 6,
+   "text": "기초 MuJoCo란?\n물리 엔진 = 중력·관절·접촉을 계산해 0.002초 뒤 상태를 구하는 프로그램. MuJoCo는 그중 하나, 파이썬에서 pip로 설치\nMulti-Joint dynamics with Contact: 관절이 여러 개 있고 서로 부딪히는 물체의 움\n직임을 계산하는 물리 엔진.\n부서지지 않는다\n팔이 탁자를 쳐도 다시 시작하면 그만\n빠르다\n실제 시간보다 수백 배 빨리 돌릴 수\n있다\n똑같이 반복된다\n같은 입력이면 매번 같은 결과\n모든 값이 보인다\n힘, 속도, 접촉점까지 숫자로 읽는다\n2012년 Emo Todorov가 만들고, 2021년 Google DeepMind가 무료 공개(Apache 2.0). 로\n봇 연구와 강화학습에서 널리 쓴다. 18차시에 만들 장면. 이 그림도 MuJoCo가 그렸다.\n13차시 · 기초 MuJoCo란? 6",
+   "chars": 418,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 3600,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1200,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 7,
+   "text": "들어가며 뷰어로 첫 만남: 진자 하나\n뷰어는 보기용, 본 실습은 스크립트\npython v01_viewer_pendulum.py # 진자\n마우스: 왼쪽 드래그 회전 · 오른쪽 드래그 이동 · 휠 확대 · Space 멈춤 ·\nBackspace 처음으로\nimport mujoco.viewer\nwith mujoco.viewer.launch_passive(m, d) as 뷰어:\nwhile 뷰어.is_running():\nmujoco.mj_step(m, d) # 0.002초\n뷰어.sync() # 화면 갱신\n함수 · 태그 하는 일 언제 쓰나\nviewer.launch_passive(m,\nd)\n내 코드 옆에\n창 띄우기\n반복문을\n내가 돌\n릴 때\n뷰어.is_running() 창이 열려 있나 반복문 조건\n뷰어.sync() 지금 상태를 화면\n에 반영\nmj_step 다음 줄\n팁: 빈 뷰어에 끌어다 놓기\n예제에는 .xml 파일이 없다. 저장해서 쓴다:\nopen(\"팔장면.xml\", \"w\", encoding=\"utf-8\").write(XML)\n→ python -m mujoco.viewer 창에 끌어다 놓기\nmacOS\nlaunch_passive는 python 대신 mjpython으로 실행\n13차시 · 들어가며 뷰어로 첫 만남: 진자 하나 · 예제 v01_viewer_pendulum.py 7",
+   "chars": 655,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 4320,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1440,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 8,
+   "text": "들어가며 진자 코드\nbody = 회전 중심, joint = 도는 축, geom = 공, qpos = 처음 각도, mj_step = 0.002초 진행\nxml = \"\"\"<mujoco><worldbody>\n<body pos=\"0 0 1\"> <!-- ① -->\n<joint type=\"hinge\" axis=\"0 1 0\"/> <!-- ② -->\n<geom type=\"sphere\" pos=\"0 0 -0.5\" size=\"0.05\"/> <!-- ③ -->\n</body></worldbody></mujoco>\"\"\"\n모델 = mujoco.MjModel.from_xml_string(xml)\n데이터 = mujoco.MjData(모델)\n데이터.qpos[0] = np.deg2rad(90) # ④\nfor _ in range(100):\nmujoco.mj_step(모델, 데이터) # ⑤\n번\n호\n그림에서 번\n호\n그림에서\n① 빨간 점: 회전 중심 (0, 0, 1) ② 파란 막대: 도는 축 y\n③ 주황 공: 중심에서 0.5m ④ 노란 선: 처음 각도 90°\n⑤ 하늘색 원: 0.2초 뒤 67.5° ⓪ 회색 원: 0°일 때 자리\n13차시 · 들어가며 진자 코드: 줄마다 그림의 어디인가 · 예제 b01_hello.py 8",
+   "chars": 611,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 5040,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1680,
+    "y": 0,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 9,
+   "text": "들어가며 두 가지 실행 방식: 보기와 재기\n뷰어는 \"움직인다\"를 보여 주고, 스크립트는 \"얼마나, 언제\"를 잰다\n뷰어 (창) 스크립트 (교재 방식)\n결과 눈으로 보는 움직임 숫자 출력 + PNG·GIF 파일\n정답과 비교 어렵다 (눈대중) 공식과 바로 채점 (예: 공식과 1cm 차이)\n다시 하면 마우스·타이밍마다 다름 매번 같은 숫자\n여러 조건 하나씩 손으로 반복문으로 한꺼번에 (마찰값 여러 개를\n차례로)\n속도 실제 시간에 맞춰 그림 실제보다 빠름 (예제 1초 안쪽)\n창 없는 환경 안 됨 (macOS는 mjpython) 어디서나\n수만 번 반복 사람이 못 봄 가능 (뒤 장의 학습하는 로봇)\n뷰어를 쓸 때\n장면이 제대로 만들어졌는지 처음 확인할 때,\n마우스로 밀어 보며 감을 잡을 때\n스크립트를 쓸 때\n값을 재고, 공식과 비교하고, 보고서에 붙일\n그림을 만들 때. 이 수업의 실습 전부\npython b02_first_scene.py\n# → 숫자 출력, 창은 안 뜬다\n13차시 · 들어가며 두 가지 실행 방식: 보기와 재기 9",
+   "chars": 518,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 5760,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 10,
+   "text": "기초 로봇은 무엇으로 이루어지나\n링크 = body + geom, 관절 = joint, 모터 = actuator, 센서 = sensor. 그림 번호와 맞춰 본다\n로봇 부품 하는 일 MuJoCo 태그 그림 번호\n링크 모양과 무게를 가진 뼈대 body + geom ① 위팔 ② 아래팔\n관절 링크가 움직일 수 있는 방\n향\njoint ③ 어깨 ④ 팔꿈치\n액추에이터(모\n터)\n관절에 힘을 준다 actuator ③ ④와 같은 자리 (모\n양 없음)\n센서 각도·가속도·닿음을 잰다 sensor 이 장면엔 없음\n측정점 위치를 읽을 점 (질량 없\n음)\nsite ⑤ 손끝\n제어기 목표를 정해 모터에 보낸\n다\n우리가 쓰는 파이썬\n코드\n그림 밖\n로봇 아닌 것 상자 · 탁자 · 바닥 body / geom ⑥ 상자 ⑦ 탁자 ⑧ 바\n닥\n13차시 · 기초 로봇은 무엇으로 이루어지나 · 예제 팔장면.py 10",
+   "chars": 435,
+   "image": {
+    "sprite": "s01.webp",
+    "x": 0,
+    "y": 6480,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 240,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 11,
+   "text": "기초 XML 문법 기초\n<태그>로 열고 </태그>로 닫는다. 속성은 이름=\"값\". 태그 안에 넣은 태그는 그 태그에 속한다(부모·자식)\n<body name=\"공\" pos=\"0 0 1\"> <!-- 여는 태그 + 속성 -->\n<freejoint/> <!-- 스스로 닫는 태그 -->\n<geom type=\"sphere\" size=\"0.1\"/>\n</body> <!-- 닫는 태그 -->\n문법 이 예에서 뜻\n태그 <body> … </body> 열고 닫는다. 이름 앞에 / 가 닫기\n속성 name=\"공\" pos=\"0 0 1\" 이름=\"값\". 값은 항상 큰따옴표, 숫자 여러\n개는 띄어쓰기\n스스로 닫기 <freejoint/> 안에 넣을 것이 없으면 /> 로 한 줄에 끝\n부모·자식 body 안의 freejoint, geom 공 body에 속한 관절과 모양\n주석 <!-- … --> MuJoCo가 읽지 않는 설명\nbody \"공\"\npos = (0, 0, 1)\nfreejoint\n자식 ①\ngeom sphere\n자식 ②\n들여쓰기가 아니라 태그 안에 있느냐가 부모·자식\n을 정한다\n자주 나는 실수\n닫는 태그 빠짐 · 따옴표 빠짐(size=0.1)\n· 대소문자 다름(<Body>) → 실행하면\nXML Error와 줄 번호가 나온다\n13차시 · 기초 XML 문법 기초 11",
+   "chars": 641,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 480,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 12,
+   "text": "4.1 첫 장면 파일: 바닥 위 1m에 공 하나\n줄마다 그림의 한 부분. 링크 = body(위치) + geom(모양). 바닥은 geom만 있어 고정\n<mujoco model=\"첫 장면\">\n<option timestep=\"0.002\" gravity=\"0 0 -9.81\"/> <!-- ① -->\n<worldbody>\n<light pos=\"0 0 3\" dir=\"0 0 -1\"/> <!-- ② -->\n<geom type=\"plane\" size=\"2 2 0.1\"/> <!-- ③ -->\n<body name=\"ball\" pos=\"0 0 1\"> <!-- ④ -->\n<freejoint/>\n<geom type=\"sphere\" size=\"0.1\"/> <!-- ⑤ -->\n</body> </worldbody> </mujoco>\n번호 뜻 → 그림에서\n① option ② light 0.002초 · 중력 −9.81(안 보임) / 위에서 비추는 빛(밝은 원)\n③ geom plane 바닥, 반 길이 2 → 가로세로 4m 회색 바닥\n④ body 공의 위치 (0, 0, 1). freejoint로 자유롭게 움직임\n⑤ geom sphere body에 붙은 반지름 0.1m 빨간 공\nbody와 geom은 따로 적지만 합쳐야 링크\n④ body는 위치만 있고 보이지 않는다.\n⑤ geom을 그 안에 넣어야 모양·질량이\n생긴다. ④ + ⑤ = 공 링크 하나. ③ 바\n닥은 body가 없어 세계(worldbody)에 고\n정된다\n13차시 · 4.1 첫 장면 파일: 바닥 위 1m에 공 하나 · 예제 b02_first_scene.py 12",
+   "chars": 782,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 720,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 720,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 13,
+   "text": "기초 MJCF 구조: 팔장면.py를 뜯어 보기\nMJCF = MuJoCo의 XML 장면 형식. 주석 번호 = 오른쪽 그림 번호\n<mujoco model=\"평면 2관절 팔\">\n<option timestep=\"0.002\" integrator=\"implicitfast\"/>\n<default> 관절·모터 공통값 (hinge, z축, kp 50) </default>\n<worldbody>\n<geom name=\"floor\" type=\"plane\" .../> <!-- ⑧ -->\n<geom name=\"table\" type=\"box\" .../> <!-- ⑦ -->\n<body name=\"base\" pos=\"0 0 0.45\">\n<body name=\"upper\"> <!-- ① -->\n<joint name=\"shoulder\"/> <!-- ③ -->\n<geom type=\"capsule\" fromto=\"0 0 0 0.30 0 0\"/>\n<body name=\"lower\" pos=\"0.30 0 0\"> <!-- ② -->\n<joint name=\"elbow\"/> <!-- ④ -->\n<geom type=\"capsule\" fromto=\"0 0 0 0.25 0 0\"/>\n<site name=\"tip\" pos=\"0.25 0 0\"/> <!-- ⑤ -->\n<body name=\"block\" pos=\"0.4 0.15 0.43\"> <!-- ⑥ -->\n<freejoint/> <geom type=\"box\" size=\"0.03 0.03 0.03\"/>\n</worldbody>\n<actuator> <position joint=\"shoulder\"/>\n<position joint=\"elbow\"/> </actuator> <!-- ③④ -->\n줄 뜻\noption\nintegrator\n한 칸씩 계산하는 방법.\nimplicitfast = 모터가 단\n단해도 흔들림이 터지지\n않는 방법\ndefault 두 관절·두 모터에 똑같이\n쓸 값을 한 번만 적는 곳\n13차시 · 기초 MJCF 구조: 팔장면.py를 뜯어 보기 · 예제 팔장면.py 13",
+   "chars": 995,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 1440,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 960,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 14,
+   "text": "기초 바디 안의 바디: 원점과 pos\n자식 body의 pos는 부모 원점에서 부모 축 방향으로 잰다. 부모가 돌면 자식도 돈다\n<body name=\"base\" pos=\"0 0 0.45\"> <!-- 세계 기준 -->\n<body name=\"upper\"> <!-- = base 원점 -->\n<joint name=\"shoulder\"/> <!-- 여기서 돈다 -->\n<geom fromto=\"0 0 0 0.30 0 0\"/> <!-- 위팔 막대 -->\n<body name=\"lower\" pos=\"0.30 0 0\"> <!-- upper x 0.30m -->\n<joint name=\"elbow\"/>\n<geom fromto=\"0 0 0 0.25 0 0\"/> <!-- 아래팔 막대 -->\n<site name=\"tip\" pos=\"0.25 0 0\"/> <!-- lower x 0.25m -->\n</body></body></body>\n원점이란\nbody마다 붙은 좌표축(빨강 x · 초록 y · 파랑 z)의 시작점. 그 안의 geom · joint · site ·\n자식 body는 이 점과 축 기준\nfromto = \"시작점 x y z 끝점 x y z\"\n두 점 사이에 막대(캡슐)를 그린다. \"0 0 0 0.30 0 0\" = upper 원점에서 x축으로 0.30m =\n위팔(파란 막대). 굵기는 size(반지름)\n① base·upper 원점 ② lower 원점(upper x축\n0.30m) ③ tip(lower x축 0.25m)\n13차시 · 기초 바디 안의 바디: 원점과 pos · 예제 팔장면.py 14",
+   "chars": 771,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 2160,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1200,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 15,
+   "text": "기초 태그별 주요 속성(변수)\n태그마다 적는 값(속성)과 기본값. 관절 종류는 hinge · slide · ball · free\n태그 주요 속성 = 예시 값 뜻 (안 적으면)\noption timestep=\"0.002\" · gravity=\"0 0 -9.81\" ·\nintegrator=\"implicitfast\"\n한 걸음 시간, 중력, 계산 방법 (0.002 · 0 0 −9.81 ·\nEuler)\nbody name=\"upper\" · pos=\"0.30 0 0\" · euler=\"0 0 30\" 이름, 부모 원점 기준 위치, 자세 (원점 · 회전 없음)\ngeom type=\"box\" · size=\"0.1 0.1 0.1\" · fromto · rgba · mass /\ndensity · friction\n모양(plane·box·sphere·capsule·cylinder), 크기(반\n길이), 색, 질량, 마찰 (마찰 1, 밀도 1000)\njoint type=\"hinge\" · axis=\"0 0 1\" · range=\"-90 90\" ·\ndamping=\"0.05\"\nhinge 회전 · slide 직선 · ball 구 · free 자유. 축 방향,\n범위(도), 감쇠 (hinge, z축, 범위 없음)\nsite name=\"tip\" · pos=\"0.25 0 0\" · size 질량 없는 표시점: 손끝, 센서 위치\nactuator <position joint=\"shoulder\" kp=\"50\"/> · motor · velocity ·\nctrlrange\n어느 관절을, 어떤 방식으로, 얼마까지 움직일지\nsensor <accelerometer site=\"imu\"/> · gyro · touch · jointpos 무엇을 어디서 잴지\ndefault <joint damping=\"0.05\"/> 처럼 태그 이름만 적고 속성 아래에서 같은 태그에 안 적은 속성의 공통값\n13차시 · 기초 태그별 주요 속성(변수) 15",
+   "chars": 939,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 2880,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1440,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 16,
+   "text": "기초 좌표와 단위 약속\n길이 m · 질량 kg · 시간 s. 코드에서 넣고 읽는 각도는 라디안, XML 안에 적는 각도는 도(°). z가 위\n양 단위 실제로 적힌 예 → 뜻\n길이 m pos=\"0.30 0 0\" → x로 0.30m = 30cm (팔장면 아래팔 위치)\n질량 kg mass=\"0.3\" → 0.3kg = 300g (팔장면 위팔)\n시간 s timestep=\"0.002\" → 0.002초 = 2ms (한 걸음)\n힘 N 1kg의 무게 = 1 × 9.81 = 9.81N\n각도 (코드) rad 데이터.qpos[0] = np.deg2rad(90) → 진자를 90°로 (8번 슬라이\n드)\n각도 (XML) ° range=\"-90 90\" → −90° ~ 90°\n함수 · 태그 하는 일 언제 쓰나\nnp.deg2rad(90) 도 → 라디안 (1.571) 코드에 각도를 넣을 때\nnp.rad2deg(q) 라디안 → 도 각도를 출력할 때\nz가 위\n바닥이 x–y 평면, 위가 +z. 중력 gravity=\"0\n0 -9.81\"은 아래(−z)로 9.81m/s². 그림 세계\n좌표축: 빨강 x · 초록 y · 파랑 z\npos는 부모 원점 기준\n앞 장 \"바디 안의 바디\" 그림 참고.\nworldbody 바로 아래 body는 세계 원점\n기준\nqpos란\n데이터.qpos = 관절 값(각도·거리)을 담은 배\n열. 진자는 칸 하나에 각도 1개. 자세한 칸 구\n조는 14차시\n13차시 · 기초 좌표와 단위 약속 16",
+   "chars": 717,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 3600,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1680,
+    "y": 135,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 17,
+   "text": "4.2 모양의 크기와 질량\nsize는 반 길이(반지름). 질량을 안 적으면 부피 × 1000kg/m³(물의 밀도). density나 mass로 바꿀 수 있다\nb05의 모양 5개를 바닥 위에 나란히 놓고 찍은 그림. b05 자체는 그림 없이\n질량만 출력한다.\n번\n호\nXML 한 줄 크기 → 질량\n① <geom type=\"box\" size=\"0.1\n0.1 0.1\"/>\n한 변 0.2m · 0.008m³ ×\n1000 = 8kg\n② <geom type=\"sphere\"\nsize=\"0.1\"/>\n반지름 0.1 · 4/3·π·0.1³ ×\n1000 = 4.189kg\n③ <geom type=\"capsule\"\nfromto=\"0 0 0 0 0 0.5\"\nsize=\"0.02\"/>\n길이 0.5m + 양 끝 반구, 반\n지름 0.02 → 0.662kg\n④ ①과 같은 상자 + density=\"20\" 0.008 × 20 = 0.16kg (스\n티로폼)\n⑤ ②와 같은 공 + mass=\"30\" 30kg (쇠공, 직접 지정)\n함수 · 태그 하는 일 언제 쓰나\n모델.body(\"공\").mass 계산된 질량 읽기 검산할 때\n13차시 · 4.2 모양의 크기와 질량 · 예제 b05_geom_mass.py 17",
+   "chars": 599,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 4320,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 18,
+   "text": "14차시\n14\n운동\n책 4.1 ~ 4.3절\n학습 목표\nMuJoCo 프로그램의 4단 구조(XML → Model → Data → 반복)를 그릴 수 있다\nMjModel과 MjData의 차이를 설명하고 qpos에서 관절 값을 꺼낸다\nmj_step과 mj_forward를 언제 쓰는지 구분한다\n18",
+   "chars": 161,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 5040,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 240,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 19,
+   "text": "기초 MuJoCo 프로그램 4단 구조\nXML(글자) → MjModel(고정값) → MjData(바뀌는 값) → 반복문(명령 넣기 · mj_step · 값 읽기). 모든 예제가 이 순서\n① XML\n장면을 적은 글자\n(.py 안의 \"\"\"…\"\"\")\n→\n② MjModel\nXML에서 읽은 고정값\n모양 · 질량 · timestep\n→\n③ MjData\n매 걸음 바뀌는 값\ntime · qpos · qvel\n→\n④ 반복문\nctrl 넣기 → mj_step → 값 읽기\n함수 · 태그 하는 일 언제 쓰나\nMjModel.from_xml_string(XML) XML 글자 → 설계도 처음 한 번 (교재 예제 전부)\nMjData(모델) 설계도로 상태 만들기 설계도 바로 다음\nmj_step(모델, 데이터) 상태를 0.002초 뒤로 반복문 안, 매 걸음\n데이터.ctrl 모터에 보낼 목표 값 칸. 모터 수만큼 예: 팔장면 모터 2개 → 데이터.ctrl[:] = np.deg2rad([30, 60]) →\n어깨 30°, 팔꿈치 60°로 간다\n데이터.sensordata 센서 값이 한 줄로 이어진 칸 MuJoCo가 채워 준다(센서는 17차시). 팔장면은 센서가 없어 0칸\n14차시 · 기초 MuJoCo 프로그램 4단 구조 19",
+   "chars": 614,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 5760,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 480,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 20,
+   "text": "4.1 MjModel과 MjData\nMjModel = XML에서 읽은 고정값(timestep · 중력 · 질량).\nMjData = 걸음마다 바뀌는 값(time · qpos · qvel).\nprint(모델.opt.timestep) # 0.002 ← <option timestep=\"0.002\">\n모델.opt.gravity[2] = -1.62 # 중력을 달 중력으로 바꾸기\n모델.opt란\nXML <option> 태그의 값이 들어 있는 곳.\n읽을 수도, 바꿀 수도 있다\n14차시 · 4.1 MjModel과 MjData · 예제 b02_first_scene.py, b03_model_data.py 20",
+   "chars": 332,
+   "image": {
+    "sprite": "s02.webp",
+    "x": 0,
+    "y": 6480,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 720,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 21,
+   "text": "실제로 돌아가는 최소 코드. 설계도·상태는 한 번, 명령 넣기·mj_step은 매 걸음. 출력: 관절 [30, 60]°, 손끝 (0.26, 0.40, 0.45)\nimport mujoco, numpy as np # ① 불러오기\nfrom 팔장면 import XML # 팔장면.py 안의 XML 글자\n모델 = mujoco.MjModel.from_xml_string(XML) # ② 설계도\n데이터 = mujoco.MjData(모델) # ③ 상태 (처음엔 관절 모두 0°)\n명령 = np.deg2rad([30, 60]) # ④ 목표: 어깨 30°, 팔꿈치 60°\nwhile 데이터.time < 2.0: # ⑤ 2초 = 1000걸음\n데이터.ctrl[:] = 명령 # ⑥ 모터 2개에 목표 넣기\nmujoco.mj_step(모델, 데이터) # ⑦ 0.002초 진행\nmujoco.mj_forward(모델, 데이터)\nprint(np.rad2deg(데이터.qpos[:2]), 데이터.site(\"tip\").xpos) # ⑧ 읽기\n# 출력: [30. 60.] [0.26 0.4 0.45]\n명령\n목표 각도 2개(라디안). 팔장면의 모터가 어\n깨·팔꿈치 2개라 2칸\n처음 자세는 선택\n안 넣으면 XML대로 0°에서 출발. 넣으려면\n⑤ 전에 데이터.qpos[0] = np.deg2rad(10)\n⑧ 앞의 mj_forward\n손끝 위치(xpos)를 지금 각도로 다시 계산\n한다. 왜 필요한지는 23번에서\n14차시 · 기초 기본 뼈대 코드: 팔을 30°, 60°로 · 예제 팔장면.py 21\n기본 뼈대 코드: 팔 30°, 60°",
+   "chars": 780,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 960,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 22,
+   "text": "4.2 관절 종류와 qpos 배열의 칸\n데이터.qpos = 장면의 관절 값을 숫자 하나씩 한 줄로 이은 배열. 관절 종류마다 차지하는 칸 수가 다르다: hinge 1 · slide 1 · ball 4 ·\nfree 7\n같은 색끼리 짝: 위 물체의 움직임이 아래 qpos의 그 칸에 숫자로 들어 있다\n칸 = 배열의 자리 하나\nqpos[0]은 첫 칸. 선반은 관절이 없어 칸이 없다\n쿼터니언 = 자세를 숫자 4개로\n\"어느 축으로 몇 도\"를 w, x, y, z로. z축 30° →\nw = cos15° = 0.966, z = sin15° = 0.259. 안 돌\n면 (1, 0, 0, 0)\nqvel(속도)은 칸 수가 다르다\nball 3 · free 6 → qvel은 11칸\n이름으로 꺼내기\n데이터.joint(\"자유\").qpos → 주사위 7칸만. 번호\n(qpos[6:13])를 셀 필요 없음\n14차시 · 4.2 관절 종류와 qpos 배열의 칸 · 예제 b04_joint_types.py 22",
+   "chars": 492,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 720,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1200,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 23,
+   "text": "4.3 mj_step과 mj_forward\nmj_step = 계산하고 0.002초 진행. mj_forward = 시간은 그대로, xpos만 다시 계산\n① 계산\n지금 qpos로 xpos·센서\n·접촉\n→\n② 힘\n힘 → 가속도 →\n③ 진행\nqpos·qvel을 0.002초\n뒤로\nqpos (관절 값) xpos (몸체 위치)\n무엇 관절 각도·거리 (우리가 넣고\nmj_step이 바꿈)\nbody의 세계 위치 x, y, z (MuJoCo가\nqpos로 계산)\n용도 처음 자세 넣기, 관절 각도 읽기 손끝·상자가 공간 어디 있나, 거리 재기\n팔 예 [30°, 60°] 손끝 (0.26, 0.40, 0.45)\n함수 · 태그 하는 일 언제 쓰나\nmj_step(m, d) ①②③: 시간 진행 반복문 안\nmj_forward(m, d) ①만: 시간 그대로 xpos를 읽기 직전, qpos를 손으로 바\n꾼 뒤\n# 100걸음(0.2초) 뒤\nqpos[2] : 0.8018 ← 지금\nxpos[1][2] : 0.8058 ← 한 걸음 전\nmj_forward 뒤 : 0.8018\n14차시 · 4.3 mj_step과 mj_forward · 예제 b07_step_forward.py 23",
+   "chars": 585,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 1440,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1440,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 24,
+   "text": "15차시\n15\n사진을 찍고, 채점한다\n책 4.3 ~ 4.4절\n학습 목표\nRenderer로 장면을 사진(숫자 배열)으로 받고, 여러 장을 모아 동영상을 만든다\n자유 낙하·비탈·튀는 공을 공식과 비교해 시뮬레이터 오차를 설명한다\n실행 전에 결과를 예상하고, 돌려서 확인한다\n24",
+   "chars": 153,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 2160,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1680,
+    "y": 270,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 25,
+   "text": "4.4 사진 찍기: Renderer\nRenderer로 찍으면 (높이, 너비, 3) 숫자 배열. 카메라는 XML 카메라 또는 자유 카메라\nmujoco.mj_forward(모델, 데이터) # 찍기 전 위치 계산\nwith mujoco.Renderer(모델, 240, 320) as 렌더러: # 높이 240, 너비 320\n렌더러.update_scene(데이터, camera=\"front\") # ① XML의 카메라\n앞 = 렌더러.render() # (240, 320, 3) 배열\n자유 = mujoco.MjvCamera() # ② 코드로 만든 카메라\n자유.lookat[:] = [0, 0, 0.1]\n자유.distance = 2.0\n자유.azimuth, 자유.elevation = 45, -35\n렌더러.update_scene(데이터, camera=자유)\n코드 뜻\nupdate_scene(데이터, camera) 지금 상태를 어느 카메라로 볼지 정한다\nrender() 사진을 숫자 배열로 받는다. 픽셀마다 빨강·초\n록·파랑 0~255\nlookat · distance · azimuth ·\nelevation\n자유 카메라의 바라볼 점 · 거리 · 방향 · 높이\n각 (오른쪽 아래 그림)\n왼쪽 ① front 카메라 · 오른쪽 ② 자유 카메라 (azimuth\n45°, elevation −35°)\n15차시 · 4.4 사진 찍기: Renderer · 예제 b11_render.py 25",
+   "chars": 705,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 2880,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 26,
+   "text": "4.4 여러 장 모으면 동영상\n계산은 0.002초마다, 사진은 1/30초마다 한 장. \"다음 찍을 시각\"을 넘을 때만 찍고, 모은 사진을 격자 그림이나 gif로 저장\n2.5초 동안 1/30초마다 찍은 46장 중 6장을 골라 프레임격자()로 한 장에 배치\n다음 = 0.0\nwhile 데이터.time < 2.5:\nmujoco.mj_step(모델, 데이터)\nif 데이터.time >= 다음: # 찍을 시각이 됐으면\nmujoco.mj_forward(모델, 데이터)\n렌더러.update_scene(데이터)\n사진들.append(렌더러.render())\n다음 += 1/30 # 다음 찍을 시각\n이름 뜻\n다음 다음에 사진을 찍을 시각(초). 0 →\n0.033 → 0.067 …\n사진들 찍은 배열을 모아 두는 리스트\n프레임격자(사진들, 제\n목들, 파일)\n그림도구.py의 함수. 여러 장을 행×열\n로 배치해 PNG로 저장\n15차시 · 4.4 여러 장 모으면 동영상 · 예제 b12_frames.py 26",
+   "chars": 495,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 3600,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 240,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 27,
+   "text": "4.3 믿을 수 있나: 자유 낙하\n정답을 아는 문제로 시험한다. 10m에서 공을 놓으면 1초 뒤 높이는 공식으로 5.095m. MuJoCo는 1cm 더 내려간 5.085m\n① 컴퓨터는 시간을 잘게 잘라 계산한다\n0.002초씩 한 칸. 한 칸마다 \"빨라진 속도를 먼저 구하고, 그 속도로 위치를\n옮긴다\"\n② 그래서 한 칸마다 아주 조금 더 내려간다\n칸 끝의 더 빠른 속도로 칸 전체를 움직였기 때문. 오른쪽 그림은 칸을 일부\n러 0.2초로 키워서 차이를 보이게 한 것\n한 칸 (timestep) 1초 뒤 차이\n0.2초 (그림) 98 cm\n0.002초 (기본) 1 cm\n0.001초 0.5 cm\n결론\n칸을 반으로 줄이면 차이도 반. 차이가 얼마일지 미리 알 수 있으니 믿고 쓴다\n15차시 · 4.3 믿을 수 있나: 자유 낙하 · 예제 b08_free_fall.py 27",
+   "chars": 428,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 4320,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 480,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 28,
+   "text": "4.3 믿을 수 있나: 비탈과 튀는 공\n비탈 미끄러짐은 공식과 2mm 안. 멈춰야 할 상자가 2~4mm 기어 내려감 = 접촉이 조금 말랑\n20° 비탈의 상자 (tan 20° = 0.364보다 μ가 크면 멈춰야 함)\n마찰 μ MuJoCo 1초 이동 공식 1초 이동\n0.1 1.219 m 1.217 m\n0.3 0.297 m 0.295 m\n0.4 0.004 m 0 (멈춤)\n0.6 0.002 m 0 (멈춤)\n말 뜻\nμ (마찰 계수) geom의 friction 값. 클수록 덜 미끄러진다. 기본 1\n멈춰야 하는 기준 μ가 tan 20° = 0.364보다 크면 20° 비탈에서 멈춘다\nsolref 접촉을 짧은 용수철로 보는 설정. 기본은 거의 안 튀고, 값을 바꾸면 0.650m까지 튄다\n15차시 · 4.3 믿을 수 있나: 비탈과 튀는 공 · 예제 b09_slope.py, b10_bounce.py 28",
+   "chars": 444,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 5040,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 720,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 29,
+   "text": "실습 직접 바꿔 보고, 실행 전에 예상한다 · 10분\n숫자를 먼저 예상하고, 돌려서 확인한다\n1 · b08_free_fall.py\n간격 목록을 [0.004, 0.002]로. 0.002초에\n서 차이가 1cm였다. 칸을 2배(0.004초)로\n하면 몇 cm일지 먼저 예상\n2 · b09_slope.py\n마찰 목록을 [0.2, 0.35, 0.37]로. tan 20°\n= 0.364 근처에서 식과 얼마나 맞나?\n3 · b05_geom_mass.py\n상자 size를 \"0.05 0.05 0.05\"로. 질량은\n몇 kg?\ncd 04-mujoco-basics\npython b08_free_fall.py\n# uv: uv run --project ../../../examples/vol3 python b08_free_fall.py\n더 해 보기\nv01_viewer_pendulum.py의 처음 각도를 30°로 바꾸고 뷰어로 흔들림을 비교한다\n15차시 · 실습 직접 바꿔 보고, 실행 전에 예상한다 · 10분 29",
+   "chars": 498,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 5760,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 960,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 30,
+   "text": "확인 mj_step을 부른 직후 데이터.body(1).xpos를 읽으면?\n힌트: mj_step 안에서 ③ 진행(qpos를 0.002초 뒤 값으로 바꾸기)은 맨 끝에 한다\n가\n걸음을 마친 지금 상태의 위치\n나\n한 걸음 전 상태의 위치\n다\n처음 놓은 위치\n라\n0 (계산 전이라 비어 있다)\n정답: 나. 지금 위치는 qpos를 보거나 mj_forward를 한 번 부른 뒤 읽는다\n15차시 · 확인 mj_step을 부른 직후 데이터.body(1).xpos를 읽으면? 30",
+   "chars": 259,
+   "image": {
+    "sprite": "s03.webp",
+    "x": 0,
+    "y": 6480,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1200,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 31,
+   "text": "정리 장면을 적고, 시간을 흘리고, 사진을 찍었다\n장면을 XML로 적고(13), Model·Data와 mj_step으로 시간을 흘리고(14), 사진을 찍어 공식과 비교했다(15). 다음은 모터·센서·\n접촉\nMJCF (13차시)\n링크 = body(위치) + geom(모양). joint는 도는 방향, site는 표시점. 자\n식 body의 pos는 부모 원점 기준. size는 반 길이, 질량을 안 적으면 부피\n× 1000\nModel과 Data (14차시)\nMjModel = XML에서 읽은 고정값(timestep, 질량). MjData = 매 걸음 바뀌\n는 값(time, qpos, qvel). qpos 칸 수: hinge 1 · slide 1 · ball 4 · free 7\nstep과 forward, 채점 (14~15차시)\nmj_step = 계산 + 0.002초 진행, mj_forward = 계산만. 10m에서 떨어뜨린\n공이 1초 뒤 공식보다 1cm 더 내려감(칸을 반으로 하면 차이도 반). 멈춰야\n할 상자가 2~4mm 미끄러짐 = 접촉이 조금 말랑\n함수 · 태그 하는 일 언제 쓰나\nMjModel.from_xml_string 설계도 처음\nMjData ·\nmj_resetData\n상태 · 되감기 처음 · 반복 실험\nmj_step ·\nmj_forward\n진행 · 계산만 반복문 · 읽기 전\nRenderer ·\nMjvCamera\n사진 · 카메라 결과 보기\nviewer.launch_passive 실시간 창 눈으로 확인\n15차시 · 정리 장면을 적고, 시간을 흘리고, 사진을 찍었다 31",
+   "chars": 776,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1440,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 32,
+   "text": "16차시\n16\n모터: 관절 구동\n책 4.5 ~ 4.6절\n학습 목표\n감지 → 판단 → 명령 → 진행의 제어 루프를 설명한다\n이름으로 몸체의 위치와 자세(xpos, xquat, xmat)를 읽는다\n관절과 액추에이터의 차이를 알고, motor · position · velocity를 고른다\n32",
+   "chars": 162,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 720,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1680,
+    "y": 405,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 33,
+   "text": "기초 제어 루프 설계\n매 걸음 ① 각도를 읽고 ② 목표와의 차이를 구해 ③ 모터 명령을 계산해 넣고 ④ mj_step. 아래는 실제로 돌린 결과\n목표 = np.deg2rad(60); kp, kd = 40, 4\nwhile 데이터.time < 2.0:\n각도 = 데이터.joint(\"shoulder\").qpos[0] # ① 감지\n각속도 = 데이터.joint(\"shoulder\").qvel[0]\n오차 = 목표 - 각도 # ② 판단\n데이터.ctrl[0] = kp*오차 - kd*각속도 # ③ 명령 (토크)\nmujoco.mj_step(모델, 데이터) # ④ 진행\n기호 뜻\n토크 (N·m) 돌리는 힘 = 힘 × 축까지 거리\nkp = 40 1rad 틀릴 때마다 40N·m로 민다 (클수록 세게)\nkd = 4 빨리 움직일수록 반대로 잡아 준다 (브레이크)\n<motor\njoint=\"shoulder\"/>\nctrl 값이 곧 토크(N·m)인 모터\n장면\n0.5m 막대 끝에 1kg 추, 어깨 경첩에 motor\n하나. 수평(0°)에서 출발, 목표 60°\n결과\n0.3초에 60° 근처, 2초 뒤 56.1°. 남은 3.9°는\n중력 때문: 명령 2.74N·m가 추의 무게를 버\n티는 데 쓰인다\nposition 액추에이터는\n①~③을 MuJoCo가 안에서 한다. 우리는 목\n표 각도만 ctrl에 넣는다(팔장면 방식)\n16차시 · 기초 제어 루프 설계 · 예제 보충 (진자 + motor) 33",
+   "chars": 704,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 1440,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 34,
+   "text": "4.5 위치와 자세 읽기\n문을 30° 열면 xpos = (1, 0, 0), xquat = [cos15°, 0, 0, sin15°], 손잡이 = (1.631, 0.307, 1)\n데이터.joint(\"hinge\").qpos[0] = np.deg2rad(30)\nmujoco.mj_forward(모델, 데이터)\n문 = 데이터.body(\"door\")\n문.xpos # ① [1. 0. 0.]\n문.xquat # ② [0.9659 0. 0. 0.2588]\n문.xmat.reshape(3, 3) # ② Rz(30°)와 같다\n데이터.site(\"knob\").xpos # ③ [1.631 0.307 1.]\n이름 뜻\nxpos body 원점의 세계 위치 (x, y, z)\nxquat 자세를 쿼터니언 [w, x, y, z]로. z축 θ 회전 = [cos θ/2, 0, 0, sin θ/2]\nxmat 자세를 3×3 회전 행렬로. 9칸 한 줄이라 reshape(3, 3)으로 펼친다\n손잡이 계산 xpos + xmat @ (0.7, −0.05, 1) = (1.631, 0.307, 1). 2장의 T_방_\n문 @ p\n16차시 · 4.5 위치와 자세 읽기 · 예제 b13_pose_read.py 34",
+   "chars": 594,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 2160,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 240,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 35,
+   "text": "기초 관절과 액추에이터는 다르다\njoint는 돌 수 있게 허락만 한다. 힘을 주는 actuator가 없으면 팔은 중력에 처진다(1초 뒤 어깨 −28.7°)\n관절만 (joint)\n문 경첩처럼 돌 수는 있지만 스스로\n버티지 못한다. 1초 뒤 어깨 −28.7°,\n팔꿈치 −35.4°로 처짐\n관절 + 액추에이터\n<position kp=\"60\"/>(어깨),\nkp=\"30\"(팔꿈치)이 0°를 지키려 힘을\n낸다. 1초 뒤 −2.9°, −1.6°. 목표와 차\n이에 비례해 힘을 내므로 무게를 버티\n려면 조금 처져야 한다\n함수 · 태그 하는 일 언제 쓰나\n<joint> 움직일 방향 body 안\n<position\njoint=\"…\"/>\n그 관절에 힘 <actuator>\n안\n모델.nu 액추에이터 수 =\nctrl 칸 수\n검산\n16차시 · 기초 관절과 액추에이터는 다르다 · 예제 보충 render_jointact.py 35",
+   "chars": 449,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 2880,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 480,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 36,
+   "text": "4.6 액추에이터 세 종류: motor · position · velocity\nctrl의 뜻이 다르다. motor는 토크, position은 목표 각도, velocity는 목표 각속도\n함수 · 태그 하는 일 언제 쓰나\n<motor joint=\"j\"/> ctrl = 토크(N·m). 힘 = ctrl ctrl 0.05 → 계속 빨라짐(왼쪽)\n<position joint=\"j\" kp=\"2\"/> ctrl = 목표 각도(rad). 힘 = kp × (ctrl − 각도) ctrl 1.0 → 1rad를 지나쳐 오감(가운데). 감쇠는 다\n음 장\n<velocity joint=\"j\" kv=\"0.5\"/> ctrl = 목표 각속도(rad/s). 힘 = kv × (ctrl − 각속도) ctrl 1.0 → 1rad/s 유지(오른쪽)\nkp · kv kp: 각도 1rad 차이당 힘, kv: 각속도 1rad/s 차이당 힘 클수록 세게 따라간다\n16차시 · 4.6 액추에이터 세 종류: motor · position · velocity · 예제 b14_actuators.py 36",
+   "chars": 534,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 3600,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 720,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 37,
+   "text": "4.6 position 액추에이터의 kp와 dampratio\nkp = 단단함. 감쇠가 없으면 계속 흔들리고, dampratio=1이면 멈춘다. 중력에는 조금 처진다\nkp 감쇠 없음 dampratio=1 최종 처짐\n50 ~63.5° 사이를 오감 30.9° 29.1°\n200 ~100.9° 사이를 오감 49.3° 10.7°\n1000 ~116.0° 사이를 오감 57.6° 2.4°\n목표 60°, 0.5m 막대 끝 1kg 추. 처짐 = 60° − 최종 각도\n용어 뜻\nkp 목표와 1rad 차이날 때 내는 힘(N·m). 용수철의 단단함\ndampratio 감쇠비. 1이면 흔들림 없이 가장 빨리 멈추도록 브레이크(kv)\n를 자동으로 정함\n처짐 추의 무게 토크 = kp × 처짐이 되는 곳에서 멈춘다\n왼쪽: 감쇠 없음 → 그네처럼 계속 흔들림 · 오른쪽: dampratio=1\n→ 흔들림 없이 목표보다 낮게 멈춤\n<position kp=\"200\" dampratio=\"1\"/>\n16차시 · 4.6 position 액추에이터의 kp와 dampratio · 예제 b15_position_kp.py 37",
+   "chars": 550,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 4320,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 960,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 38,
+   "text": "17차시\n17\n센서, 접촉\n책 4.7 ~ 4.9절\n학습 목표\n센서를 XML에 달고 이름으로 값을 읽는다\n접촉 목록에서 누가 누구와 닿았는지, 힘이 얼마인지 읽는다\ntimestep이 너무 크면 왜 폭발하는지 설명하고 고친다\n38",
+   "chars": 126,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 5040,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1200,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 39,
+   "text": "4.7 센서: 로봇이 느끼는 것\n<sensor>에 종류와 붙일 곳(site 또는 joint)을 적으면 매 걸음 값이 sensordata에 채워진다. 가속도계는 떨어지는 동안 0, 바닥 위에\n서 +9.81\n<site name=\"imu\" pos=\"0 0 0\"/> <!-- 상자 가운데 표시점 -->\n<sensor>\n<accelerometer name=\"가속도\" site=\"imu\"/>\n<gyro name=\"자이로\" site=\"imu\"/>\n<touch name=\"접촉\" site=\"bottom\"/>\n<jointpos name=\"어깨각도\" joint=\"shoulder\"/>\n</sensor>\n센서 재는 것 0.1초 (낙하 중) 1.0초 (바닥 위)\n가속도계 가속도 − 중력 (m/s²) [0, 0, 0] [0, 0, 9.81]\n자이로 회전 속도 (rad/s) [0, 0, 0] [0, 0, 0]\n접촉 site 영역에 닿은 힘 (N) 0 9.81\n어깨각도 관절 각도 (rad) 0.17 1.03\n함수 · 태그 하는 일 언제 쓰나\n데이\n터.sensor(\"가속\n도\").data\n이름으로 그 센\n서 값\n읽을 때\n데이\n터.sensordata\n모든 센서 값 한\n줄 (b16: 12칸)\n기록할 때\n17차시 · 4.7 센서: 로봇이 느끼는 것 · 예제 b16_sensors.py 39",
+   "chars": 650,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 5760,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1440,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 40,
+   "text": "4.8 접촉: 닿는 순간 들여다보기\n지금 닿아 있는 곳의 목록이 데이터.contact에 있다(개수 ncon). 누가 닿았나, 얼마나 파고들었나, 힘은 얼마인가를 읽는다\nfor i, c in enumerate(데이터.contact[:데이터.ncon]):\n이름1 = 모델.geom(c.geom1).name # 번호 → 이름\n힘 = np.zeros(6)\nmujoco.mj_contactForce(모델, 데이터, i, 힘)\nprint(이름1, c.dist, 힘[0])\n코드 뜻\n데이터.ncon 지금 닿아 있는 점의 수\nc.geom1 · c.geom2 닿은 두 모양의 번호\n모델.geom(번호).name 번호 → 이름(\"floor\", \"box\")\nc.dist 두 모양 사이 거리. 음수 = 파고든 깊이\nmj_contactForce → 힘[0] 바닥이 밀어 올리는 힘(N). 나머지 칸은 마찰력\n결과 (2kg 상자 낙하)\n0.228초에 네 모서리 접촉 4개(2.7mm 파고듦).\n가장 큰 수직력 494N = 무게 19.62N의 25배. 1\n초 뒤 합 19.620N = 무게\n17차시 · 4.8 접촉: 닿는 순간 들여다보기 · 예제 b18_contacts.py 40",
+   "chars": 589,
+   "image": {
+    "sprite": "s04.webp",
+    "x": 0,
+    "y": 6480,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1680,
+    "y": 540,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 41,
+   "text": "4.9 timestep을 키우면 폭발한다\n빨리 떠는 물체(단단한 용수철)는 한 칸이 충분히 짧아야 한다. 한 칸이 한계를 넘으면 칸마다 흔들림이 커져 날아간다\n이 예제 값\n장면 1kg 공을 아주 단단한 용수철(10000 N/m)\n에 달았다\n한 번 떠는 시간 0.063초 (아주 빠르다)\n한 칸의 한계 0.020초 = 떠는 시간의 약 1/3. 넘으면 폭발\ntimestep 0.5초 동안 가장 멀리\n0.002초 0.101 m (정상)\n0.019초 0.32 m (흔들림 큼)\n0.021초 786,000 m (폭발)\n고치는 법\ntimestep을 줄이거나 <option integrator=\"implicitfast\"/> (팔장\n면에서 사용)\n17차시 · 4.9 timestep을 키우면 폭발한다 · 예제 b19_timestep.py, b20_integrators.py 41",
+   "chars": 427,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 42,
+   "text": "18차시\n18\n조립: 팔을 조립해 상자를 민다\n책 4.10 ~ 4.11절\n학습 목표\n로봇 제원표의 항목을 MJCF 속성으로 옮긴다\n3장의 2관절 팔을 MJCF로 만들고 순기구학으로 검산한다\n목표 자세를 보내 상자를 밀고, 접촉으로 떨어진 순간을 찾는다\n42",
+   "chars": 143,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 720,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 240,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 43,
+   "text": "기초 로봇 제원표 읽기\n제원표의 숫자는 각각 MJCF 속성 하나에 들어간다. 팔장면.py 값으로 확인\n제원 항목 뜻 팔장면.py 값 MJCF 속성\n자유도 (DOF) 독립적으로 움직이는\n관절 수\n2 (③ 어깨, ④ 팔꿈\n치)\njoint 개수\n링크 길이 관절 사이 거리 0.30 m · 0.25 m lower pos, geom\nfromto\n작업 반경 손끝이 닿는 최대 거리 0.55 m (길이의 합)\n링크 질량 각 팔의 무게 0.3 kg · 0.2 kg geom mass\n가동 범위 관절이 돌 수 있는 각도 제한 없음 joint range=\"-150\n150\"\n최대 토크 모터가 낼 수 있는 힘 제한 없음 actuator forcerange\n명령 범위 보낼 수 있는 목표 값 ±3.14 rad actuator ctrlrange\n제어 방식 위치 제어, 단단함 position kp=50 <position kp\ndampratio>\n18차시 · 기초 로봇 제원표 읽기 · 예제 팔장면.py 43",
+   "chars": 494,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 1440,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 480,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 44,
+   "text": "4.10 조립 ①: 탁자 위 2관절 팔\n3장의 2링크 팔을 MJCF로. (30°, 60°)에서 손끝이 3장 계산 (0.26, 0.40)과 같은지 검산\n<option timestep=\"0.002\" integrator=\"implicitfast\"/>\n<default> <!-- 공통값 -->\n<joint type=\"hinge\" axis=\"0 0 1\" damping=\"0.05\"/>\n<position kp=\"50\" dampratio=\"1\"/>\n</default>\n<body name=\"upper\"> <joint name=\"shoulder\"/> …\n<body name=\"lower\" pos=\"0.30 0 0\">\n<joint name=\"elbow\"/> …\n<site name=\"tip\" pos=\"0.25 0 0\"/>\n<actuator> <position joint=\"shoulder\"/> …\n줄 뜻\ndefault 두 관절 모두 z축 경첩, 감쇠 0.05 / 두 모터 모두 kp 50\ndamping 관절 자체의 마찰 같은 저항 (빨리 돌수록 크게 막는다)\ndampratio=\"1\" 흔들림 없이 멈추게 브레이크 세기를 MuJoCo가 정함 (37번)\n검산\n(30°, 60°)에서 MuJoCo 손끝 = (0.26, 0.40,\n0.45). 3장 순기구학 0.30·cos30° +\n0.25·cos90° = 0.26, 0.30·sin30° +\n0.25·sin90° = 0.40\n18차시 · 4.10 조립 ①: 탁자 위 2관절 팔 · 예제 팔장면.py, b22_arm_check.py 44",
+   "chars": 763,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 2160,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 720,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 45,
+   "text": "4.10 조립 ②: 목표 자세를 차례로 보내기\n목표 각도 4쌍을 1초마다 바꿔 ctrl에 넣는다. 손끝은 네 목표점에 0.1mm 안으로 도착하지만, 점과 점 사이 길은 직선이 아니라 곡선\n목표들_도 = [(-45, 45), (-60, 90), (-20, 30), (0, 0)]\nfor 어깨_도, 팔꿈치_도 in 목표들_도:\n데이터.ctrl[:] = np.deg2rad([어깨_도, 팔꿈치_도])\n끝 = 데이터.time + 1.0 # 이 목표를 1초 유지\nwhile 데이터.time < 끝:\nmujoco.mj_step(모델, 데이터)\nmujoco.mj_forward(모델, 데이터)\n손끝.append(데이터.site(\"tip\").xpos.copy())\n이름 뜻\n목표들_도 (어깨, 팔꿈치) 목표 각도 4쌍, 도 단위\n끝 지금 시각 + 1초. 이 시각까지 같은 목표를 유지\n손끝 매 걸음 손끝 위치를 모으는 리스트. .copy()가 없으면 모두 마지\n막 값\n왜 곡선인가\n관절 각도가 각각 직선으로 바뀌어도 손끝은\ncos·sin을 거쳐 움직인다(3장 순기구학). 손끝을 직\n선으로 움직이는 법은 뒤 장(경로 계획)에서 배운다\n18차시 · 4.10 조립 ②: 목표 자세를 차례로 보내기 · 예제 b23_arm_points.py 45",
+   "chars": 629,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 2880,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 960,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 46,
+   "text": "4.10 조립 ③: 상자를 밀어 떨어뜨리기\n어깨 목표를 2초 동안 0°→100°로. 접촉 목록으로 닿은 시각을 기록\n뷰어로 확인: python v01_viewer_pendulum.py --arm\n천천히 (2초) 한 번에\n팔이 닿음 0.304초 0.022초\n바닥에 닿음 1.362초 0.418초\n상자 최종 y 0.461 m 1.571 m\n비율 = min(데이터.time / 2.0, 1.0) # 0 → 1 (2초)\n데이터.ctrl[:] = [np.deg2rad(100*비율), 0]\nfor c in 데이터.contact[:데이터.ncon]: # 지금 닿은 짝마다\nif 상자 in (c.geom1, c.geom2): # 상자가 낀 짝이면\n상대 = c.geom2 if c.geom1 == 상자 else c.geom1\nif 상대 not in (바닥, 탁자) and \"팔\" not in 사건:\n사건[\"팔\"] = 데이터.time # 처음 닿은 시각\n이름 뜻\n비율 0초에 0, 2초에 1. 목표 각도를 0°→100°로 천천히 올린\n다\n상대 상자와 닿은 다른 모양의 번호\n바닥, 탁자 빼기 남은 상대 = 팔. 그때 시각을 한 번만 기록\n18차시 · 4.10 조립 ③: 상자를 밀어 떨어뜨리기 · 예제 b24_arm_push.py 46",
+   "chars": 626,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 3600,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1200,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 47,
+   "text": "실습 완성본을 직접 바꿔 본다 · 10분\n하나씩 바꾸고, 무엇이 달라졌는지 숫자와 그림으로 말한다\n1 · b24_arm_push.py\n처음부터 100도 (비율 = 1.0). 닿는 시각,\n떨어지는 시각, 상자 위치는?\n2 · b15_position_kp.py\n목표_도를 90으로. dampratio=1의 처짐이\n60도 때보다 커졌나?\n3 · 팔장면.py 복사본\nkp=\"50\"을 \"10\"으로 바꾸고 b23을 실행.\n도착 오차와 궤적은?\npython b24_arm_push.py\npython v01_viewer_pendulum.py --arm # 바꾼 결과를 뷰어로도 확인\n더 해 보기\n상자 밑면에 touch 센서를 달아, 접촉 목록 대신 센서 값으로 \"떨어진 순간\"을 찾아본다\n18차시 · 실습 완성본을 직접 바꿔 본다 · 10분 47",
+   "chars": 409,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 4320,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1440,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 48,
+   "text": "확인 책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로 얼마를 잴까?\n힌트: 가속도계는 중력을 뺀 나머지 힘을 잰다\n가\n0 m/s² (움직이지 않으니까)\n나\n−9.8 m/s² (중력이 아래로)\n다\n+9.8 m/s² (책상이 떠받치니까)\n라\n떨어질 때와 같은 값\n정답: 다. MuJoCo 상자도 바닥 위에서 [0, 0, 9.81], 떨어지는 동안은 [0, 0, 0]\n18차시 · 확인 책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로 얼마를 잴까? 48",
+   "chars": 254,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 5040,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 1680,
+    "y": 675,
+    "w": 240,
+    "h": 135
+   }
+  },
+  {
+   "n": 49,
+   "text": "정리 부품 여섯 개를 모두 모았다\n3장에서 계산만 하던 2관절 팔을 MJCF로 만들고, position 모터로 움직이고, 접촉으로 상자가 떨어진 시각을 쟀다\n모터 (16차시)\nmotor = 토크, position = 목표 각도(힘 = kp × 차이), velocity = 목표 속\n도. dampratio=1이면 흔들림 없이 멈추고, 중력에는 조금 처진다\n센서 · 접촉 · timestep (17차시)\n가속도계 = 가속도 − 중력(낙하 중 0, 바닥 위 9.81). contact 목록으로 닿\n은 짝과 힘(닿는 순간 무게의 25배). timestep > 2/ω면 폭발\n조립 (18차시)\n목표 각도를 ctrl에 넣으면 손끝은 목표점에 0.1mm 안으로 간다(길은 곡선).\n목표를 2초 동안 조금씩 올려 상자를 탁자 밖으로 밀었다\n함수 · 태그 하는 일 언제 쓰나\nbody(이름).xpos\n· xquat\n위치 · 자세 결과 읽기\n데이터.ctrl ·\n<position kp>\n모터 명령 움직이기\n데이터.sensor(이\n름).data\n센서 값 느끼기\n데이터.contact\n· ncon\n접촉 목록 닿음 확인\nmj_contactForce 접촉 힘 충격 크기\n다음 일정\nROS 2 기초 (책 5장): 노드, 토픽, 서비스, 액션으로 로봇\n프로그램을 나눈다\n18차시 · 정리 부품 여섯 개를 모두 모았다 49",
+   "chars": 667,
+   "image": {
+    "sprite": "s05.webp",
+    "x": 0,
+    "y": 5760,
+    "w": 1280,
+    "h": 720
+   },
+   "thumb": {
+    "sprite": "t01.webp",
+    "x": 0,
+    "y": 810,
+    "w": 240,
+    "h": 135
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+@key guide
+@badge 길잡이
+@ko 자료 한눈에 보기와 표기 비교
+@en Overview and notation map
+@why 자료 일곱 개가 같은 동차 변환을 서로 다른 글자와 순서로 적습니다. 먼저 이 표에서 차이를 확인하고 각 자료로 가면 헷갈림이 줄어듭니다.
+
+## 폴더 속 자료 일곱 개
+
+`C:/opt/sesac/robotics/docs/materials`에 있는 파일입니다. 원본 링크는 2026-11-18에 찾았고, 내려받아 학습자 파일과 비교했습니다.
+
+| 파일 | 무엇인가 | 출처 | 쪽 | 원본과 비교 |
+| `robotics05dh.pdf` | 강의 슬라이드 "Denavit-Hartenberg (DH)" | 펜실베이니아 대학교 MEAM 520, Katherine J. Kuchenbecker, 2012-09-20 | 22 | 같은 파일(바이트 일치) |
+| `ECE470Lec5-2.pdf` | 강의 슬라이드 "Homogeneous transformations and angular velocities" | 일리노이 대학교 ECE 470, 저자 표기 없음, 2023-09 작성 | 18 | 본문 같음(파일 바이트 일부 다름) |
+| `Homogeneous.pdf` | Mathematica 노트북 "Homogeneous Transformation" | PDF 정보의 작성자 Elizabeth Mattfield, 1999 | 5 | 원본을 찾지 못함 |
+| `homogeneous_matrices.pdf` | 교재 2장 "Homogenous Transformation Matrices" | M. Mihelj 외, *Robotics*, Springer 2019 | 15 | 출판사 자료(링크는 DOI) |
+| `homogeneous-transformation-matrices_notation.png` | 한국어 AI 답변 화면 캡처 | 학습자 폴더 | 그림 1장 | 해당 없음 |
+| `rodrigues.pdf` | 강의 노트 "Vector Representation of Rotations" | 듀크 대학교, Carlo Tomasi, 2013 | 5 | 같은 파일(바이트 일치) |
+| `mit18_s096iap23_lec03.pdf` | 강의 노트 "Jacobians of Matrix Functions" | MIT 18.S096, IAP 2023, CC BY-NC-SA 4.0 | 10 | 같은 파일(바이트 일치) |
+
+## 같은 변환, 다른 표기
+
+교재(파이썬 완전 백과사전 3권)는 $T_{AB}$를 "B 기준으로 적힌 값을 A 기준으로 바꾸는 행렬"로 씁니다. 이름의 안쪽 글자가 맞물리게 곱합니다($T_{AB}T_{BC} = T_{AC}$). 다른 자료는 같은 뜻을 이렇게 적습니다.
+
+| 자료 | "B를 A에서 본 자세" | 벡터 | 곱하는 방향 | 각도 |
+| 교재 3권 | $T_{AB}$ (예: `T_base_upper`) | 열벡터, `T @ p` | 바닥에서 손끝 쪽으로 오른쪽에 곱함 | 계산은 라디안, `Rz` 같은 2장 함수는 도 |
+| Modern Robotics | $T_{sb}$ (같은 규칙) | 열벡터 | 같음 | 라디안 |
+| ECE 470 슬라이드 | $T_{ab}$ (Modern Robotics와 같음) | 열벡터 | 같음, 왼쪽 곱과 오른쪽 곱의 뜻을 따로 설명 | 각속도는 rad/s, 변위 예제의 θ = 90은 도 |
+| MEAM 520 슬라이드 | $T^0_3$, $H^0_1$ (위첨자가 기준 좌표계) | 열벡터 | 같음, $A_1A_2A_3$ | 단위 표기 없음 |
+| Mihelj 교재 | ${}^0\mathbf H_1$ (왼쪽 위첨자가 기준) | 열벡터 | 같음, "뒤에 곱하기(post-multiplication)" | 도 |
+| Mathematica 노트북 | 행렬 $t$ 하나 | **행벡터**, `x . t` | 교재와 반대(전치 관계) | 해당 없음 |
+| Tomasi 노트 | $R$, 회전 벡터 $\mathbf r$ | 열벡터 | 해당 없음 | 라디안 |
+
+::note 위 표의 모든 자료는 결국 같은 4×4 행렬을 씁니다. 차이는 이름 붙이는 방식, 벡터를 세로로 쓰는지 가로로 쓰는지, DH 네 단계의 순서뿐입니다. 행벡터를 쓰는 Mathematica 노트북만 행렬이 교재 행렬의 전치(transpose)입니다.
+
+## DH 관례 두 가지
+
+자료와 교재가 가장 크게 갈리는 곳은 DH 관례입니다. 교재와 MEAM 520은 **표준 DH(standard DH)**, Modern Robotics 부록 C는 **수정 DH(modified DH, Craig 방식)** 입니다.
+
+| | 표준 DH (교재, MEAM 520, Spong) | 수정 DH (Modern Robotics, Craig) |
+| 한 줄의 곱 | $\mathrm{Rot}_{z,\theta_i}\,\mathrm{Trans}_{z,d_i}\,\mathrm{Trans}_{x,a_i}\,\mathrm{Rot}_{x,\alpha_i}$ | $\mathrm{Rot}(\hat x,\alpha_{i-1})\,\mathrm{Trans}(\hat x,a_{i-1})\,\mathrm{Trans}(\hat z,d_i)\,\mathrm{Rot}(\hat z,\phi_i)$ |
+| 먼저 하는 것 | z축 둘레 회전과 z축 이동 | x축 둘레 비틀기와 x축 이동 |
+| 좌표계 $\{i\}$가 붙는 곳 | 링크 $i$의 끝(다음 관절) | 관절 $i$ 위 |
+| 관절 $i$의 축 | $z_{i-1}$ | $\hat z_i$ |
+| 링크 길이의 첨자 | $a_i$ | $a_{i-1}$ |
+
+같은 팔이면 손끝 자세는 두 관례에서 똑같이 나옵니다. 중간 좌표계의 위치와 표의 모양만 다릅니다. [DH 슬라이드의 데모](#demo-dhcompare)에서 둘을 바꿔 가며 볼 수 있습니다.
+
+::class s33 | 3.3 일반 순기구학과 DH 파라미터

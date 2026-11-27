@@ -1,0 +1,78 @@
+{
+ "b10_ik2_analytic": {
+  "file": "en/03-kinematics/b10_ik2_analytic.py",
+  "provisional": false,
+  "defaults": {
+   "upper_arm": 0.4,
+   "forearm": 0.3,
+   "targets": [
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.7,
+     0.0
+    ],
+    [
+     0.8,
+     0.2
+    ],
+    [
+     0.05,
+     0.0
+    ]
+   ]
+  }
+ },
+ "b15_position_kp": {
+  "file": "en/04-mujoco-basics/b15_position_kp.py",
+  "provisional": false,
+  "xml": "\n<mujoco>\n  <worldbody>\n    <body pos=\"0 0 1\">\n      <joint name=\"pivot\" type=\"hinge\" axis=\"0 1 0\"/>\n      <geom type=\"capsule\" fromto=\"0 0 0 0 0 -0.5\" size=\"0.01\" mass=\"0.01\"/>\n      <geom type=\"sphere\" pos=\"0 0 -0.5\" size=\"0.04\" mass=\"1\"/>\n    </body>\n  </worldbody>\n  <actuator><position name=\"servo\" joint=\"pivot\" {settings}/></actuator>\n</mujoco>\n",
+  "placeholder": "{settings}",
+  "defaults": {
+   "target_deg": 60,
+   "kps": [
+    5,
+    20,
+    100
+   ],
+   "dampratio": 1,
+   "duration": 3.0
+  }
+ },
+ "b19_timestep": {
+  "file": "en/04-mujoco-basics/b19_timestep.py",
+  "provisional": false,
+  "xml": "\n<mujoco>\n  <option timestep=\"{dt}\" gravity=\"0 0 0\"/>\n  <worldbody>\n    <body>\n      <joint type=\"slide\" axis=\"1 0 0\" stiffness=\"10000\"/>\n      <geom type=\"sphere\" size=\"0.05\" mass=\"1\"/>\n    </body>\n  </worldbody>\n</mujoco>\n",
+  "placeholder": "{dt}",
+  "defaults": {
+   "dts": [
+    0.002,
+    0.019,
+    0.021
+   ],
+   "stiffness": 10000,
+   "mass": 1,
+   "x0": 0.1,
+   "duration": 0.5
+  }
+ },
+ "b09_q_effect": {
+  "file": "en/08-kalman/b09_q_effect.py",
+  "provisional": true,
+  "defaults": {
+   "r_sigma": 0.02,
+   "after": 0.8,
+   "noise_sigma": 0.02,
+   "seed": 0,
+   "qs": [
+    0.0,
+    1e-06,
+    1e-05,
+    0.0001,
+    0.001
+   ]
+  }
+ }
+}

@@ -1,0 +1,124 @@
+@key persp
+@badge 비공식 한국어 학습 번역
+@ko 동차 변환과 원근 변환 (Mathematica 노트북)
+@en Homogeneous Transformation (Mathematica notebook)
+@why 동차 좌표에 1을 덧붙이는 이유를 2차원 그림 변환으로 보여 줍니다. 로봇 교재와 달리 **행벡터**를 쓰고 원근(perspective) 항까지 다루므로, 교재의 4×4 행렬과 모양이 다르게 보입니다.
+@info 원문 | "Homogeneous Transformation", Mathematica 4 노트북을 PDF로 인쇄한 것 (5쪽). PDF 정보의 원래 파일 이름은 "HomogeneousTransformation-99.nb"
+@info 저자 | PDF 정보의 작성자 칸에 Elizabeth Mattfield. 본문에는 저자 표기가 없습니다.
+@info 날짜 | PDF 작성일 1999-06-16
+@info 기관 | 확인하지 못했습니다.
+@info 원본 | 찾지 못했습니다. 학습자 폴더(`docs/materials/Homogeneous.pdf`)에서 가져왔습니다.
+@info 라이선스 | 표기 없음. 개인 학습용으로만 옮겼으며 다른 사람과 공유하지 않습니다.
+@info 이 번역 | 비공식 한국어 학습 번역, 2026-11-18. Mathematica 코드는 원문 그대로 두고, 같은 일을 하는 Python 코드를 덧붙였습니다. 그래프는 데모로 다시 그렸습니다.
+
+## 변환 규칙
+
+데카르트 좌표 너머로 차원을 하나 더하면 원근 변환(perspective transformation)을 쉽게 할 수 있습니다. 이 덧붙인 차원은 크기 조절(scaling)과 다른 변환에도 도움이 됩니다.
+
+```
+CartesianToHomogeneous[x_]:= Append[x, 1]
+HomogeneousToCartesian[x_]:= Drop[x, -1]/Last[x]
+
+PerspectiveTransformation[t_,x_]:=Module[
+  {OldHomogeneousCoordinates= CartesianToHomogeneous[x],
+   NewHomogeneousCoordinates},
+  NewHomogeneousCoordinates = (OldHomogeneousCoordinates . t);
+  NewCartesianCoordinates = HomogeneousToCartesian[NewHomogeneousCoordinates]
+  ]/;((VectorQ[x] && MatrixQ[t]) && (Dimensions[t]==(Length[x] + 1){1,1}))
+```
+
+::note 첫 함수는 끝에 1을 붙여 동차 좌표를 만듭니다. 둘째 함수는 마지막 성분으로 나누고 그것을 버려 데카르트 좌표로 되돌립니다. 셋째 함수는 동차 좌표 **행벡터에 오른쪽에서** 행렬 $t$를 곱합니다(`x . t`). 마지막 줄은 $x$가 벡터, $t$가 행렬이고 크기가 $(n+1)\times(n+1)$일 때만 계산하라는 조건입니다.
+
+## 변환 규칙의 예
+
+$x = \{x_1, y_1\}$, $y = \{x_1, y_1, z_1\}$로 두면 `CartesianToHomogeneous[x]`는 $\{x_1, y_1, 1\}$이고, `HomogeneousToCartesian[y]`는 $\{x_1/z_1,\ y_1/z_1\}$입니다.
+
+동차 좌표가 모여 변환 행렬을 이룹니다. 아래의 행렬 이름 규칙을 이 시연 전체에서 씁니다.
+
+$$
+t = \begin{bmatrix} a & b & p \\ c & d & q \\ l & m & s \end{bmatrix}
+$$
+
+`PerspectiveTransformation[t, x]`의 결과는 다음과 같습니다.
+
+$$
+\left\{ \frac{l + a x_1 + c y_1}{s + p x_1 + q y_1},\ \frac{m + b x_1 + d y_1}{s + p x_1 + q y_1} \right\}
+$$
+
+**$s$의 효과.** $t_1 = \{\{1,0,0\},\{0,1,0\},\{0,0,0.5\}\}$이면 결과는 $\{2x_1,\ 2y_1\}$입니다.
+
+**$l$의 효과.** $t_2 = \{\{1,0,0\},\{0,1,0\},\{1,0,1\}\}$이면 결과는 $\{1 + x_1,\ y_1\}$입니다.
+
+**$p$의 효과.** $t_3 = \{\{1,0,1\},\{0,1,0\},\{0,0,1\}\}$이면 결과는 $\left\{\dfrac{x_1}{1+x_1},\ \dfrac{y_1}{1+x_1}\right\}$입니다.
+
+주의: $s$는 크기 조절에 영향을 주고, $l$과 $m$은 이동에 쓰이며, $p$와 $q$는 교차각과 선분 길이를 바꿔 모양을 비틉니다.
+
+## 적용
+
+```
+OldPoints={ {0,0}, {0,1}, {1,0}}
+t={ {-1,0,0},{1,1,0},{.6,.8,1/2}}
+NewPoints= Map[PerspectiveTransformation[ t, #]&, OldPoints]
+  {{1.2, 1.6}, {3.2, 3.6}, {-0.8, 1.6}}
+figures = Map[Polygon, {OldPoints, NewPoints} ] //Graphics
+Show[figures, AspectRatio -> Automatic, Axes -> True]
+```
+
+::fig 원래 삼각형 (0,0), (0,1), (1,0)과 변환된 삼각형 (1.2, 1.6), (3.2, 3.6), (−0.8, 1.6)을 함께 그린 그래프입니다. 아래 데모의 "적용 예" 버튼이 같은 그림입니다.
+
+::note 원문 PDF에는 `t`를 정의한 뒤 `{{1, −.2, 3}, {.2, 1, 4}, {.6, .8, 1/2}}` 같은 다른 행렬 출력이 두 줄 더 찍혀 있습니다. 노트북을 인쇄할 때 남은 이전 실행 결과로 보입니다. `NewPoints`의 값은 첫 행렬 $t$로 계산한 값과 정확히 같습니다(아래 코드에서 확인).
+
+직선은 교차각, 선분 길이, 크기, 위치가 바뀌어도 여전히 직선으로 남습니다.
+
+::demo persp
+
+## 2부: 결론
+
+증명해야 할 중요한 정리는 직선이 원근 변환 뒤에도 직선으로 남는다는 것입니다. 임의의 직선 위의 두 일반적인 점에서 시작하고, 매개변수 $i$를 씁니다.
+
+$$
+x = x_0 + x_1 i,\quad y = y_0 + y_1 i,\quad \text{locus} = \{x_0 + i x_1,\ y_0 + i y_1\}
+$$
+
+아핀 변환(affine transformation)은 선형성을 보존하므로, 원근 변수만 있는 변환으로 확인하면 충분합니다.
+
+$$
+t = \begin{bmatrix} 1 & 0 & p \\ 0 & 1 & q \\ 0 & 0 & 1 \end{bmatrix},\qquad
+\text{NewLocus} = \left\{ \frac{x_0 + i x_1}{1 + p(x_0 + i x_1) + q(y_0 + i y_1)},\ \frac{y_0 + i y_1}{1 + p(x_0 + i x_1) + q(y_0 + i y_1)} \right\}
+$$
+
+$i = 0$으로 두면 처음 점의 변환이 나옵니다.
+
+$$
+\{x_{\text{New}0},\ y_{\text{New}0}\} = \left\{\frac{x_0}{1 + p x_0 + q y_0},\ \frac{y_0}{1 + p x_0 + q y_0}\right\}
+$$
+
+나아간 양(marching quantity)은 다음과 같습니다.
+
+$$
+\text{march} = \text{NewLocus} - \text{NewLocus}_0 = \left\{ \frac{i x_1 + i q x_1 y_0 - i q x_0 y_1}{F},\ \frac{-i p x_1 y_0 + i y_1 + i p x_0 y_1}{F} \right\}
+$$
+
+공통 분모는 다음과 같습니다.
+
+$$
+F = (1 + p x_0 + q y_0)(1 + p x_0 + i p x_1 + q y_0 + i q y_1)
+$$
+
+이제 $i$의 비선형 함수 $j = i / F$를 정의합니다. 새 비율 인자는 다음으로 구합니다.
+
+$$
+\{x_{\text{Factor}},\ y_{\text{Factor}}\} = \text{march}/j = \{x_1 + q x_1 y_0 - q x_0 y_1,\ -p x_1 y_0 + y_1 + p x_0 y_1\}
+$$
+
+새 자취가 $j$에 대해 선형으로 나아가는지 확인합니다. `Simplify[(NewLocus - NewLocus0) - j {xFactor, yFactor}] == {0, 0}`의 결과는 `True`입니다.
+
+::note 결론의 뜻: 변환된 점은 처음 점에서 고정된 방향 $\{x_{\text{Factor}}, y_{\text{Factor}}\}$로 $j$만큼 간 곳에 있습니다. 방향이 $i$에 관계없이 같으므로 점들이 한 직선 위에 있습니다. 간격은 $j$가 $i$의 비선형 함수라서 고르지 않게 바뀝니다. 원근 사진에서 철로 침목 간격이 멀수록 좁아지는 것과 같습니다.
+
+::code code/perspective_2d.py
+
+::diff 이 노트북은 **행벡터**에 행렬을 오른쪽에서 곱합니다(`x . t`). 교재와 다른 모든 로봇 자료는 **열벡터**에 왼쪽에서 곱합니다(`T @ p`). 그래서 이동 성분이 교재처럼 오른쪽 열에 있지 않고 맨 아래 행 $(l, m)$에 있습니다. 노트북의 $t$를 전치하면 교재 모양이 됩니다.
+::diff 교재의 동차 변환은 마지막 행이 늘 $[0\ 0\ 0\ 1]$이라 마지막 성분으로 나눌 일이 없습니다. 이 노트북은 $p, q, s$로 마지막 성분을 바꿀 수 있어서 나눗셈이 생깁니다. 로봇 팔의 순기구학에는 원근 항이 나오지 않고, 카메라 모델(투영)에서 같은 수학을 씁니다.
+::diff 이 노트북은 2차원 점을 3×3 행렬로 다룹니다. 교재 3장 3.2절의 평면 2링크 팔도 3×3로 적을 수 있지만, 교재 코드는 3차원 4×4 행렬에 z = 0을 넣어 씁니다.
+
+::class s32 | 3.2 동차 변환 사슬

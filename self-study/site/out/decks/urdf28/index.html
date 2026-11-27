@@ -1,0 +1,1292 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>28차시 보강: SO-101과 myCobot, 손끝 궤적 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n8{height:800%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/urdf28"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>28차시 보강: SO-101과 myCobot, 손끝 궤적 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>28차시 보강: SO-101과 myCobot, 손끝 궤적</h1><p class="dk-lede">교안 파일 로봇 기초 5일차 28차시 SO-101과 myCobot, 손끝 궤적 실습.pdf의 48쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>로봇 기초 5일차 28차시 SO-101과 myCobot, 손끝 궤적 실습.pdf</code></dd><dt>쪽 수</dt><dd>48쪽</dd><dt>파일 저장</dt><dd>2026-11-23 09:03</dd><dt>수업</dt><dd>11/23</dd></dl><p class="dk-note">11/23 오전에 쓴 28차시 보강 교안입니다. 그림과 계산 코드는 수업 저장소의 src\06-urdf\로봇 기초 5일차 28보강 코드 폴더에 있습니다.</p><p class="dk-back"><a href="../../index.html#deck-urdf28">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="48" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p1"><b>28차시</b>SO-101과 myCobot, 손끝 궤적 실습</a><span class="j-r">1~48쪽</span><span class="j-s">자습: <a href="../../ch6/index.html#s28" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s28" data-site-path="ch6/index.html#s28">28차시 SO-101과 myCobot, 손끝 궤적 실습<span class="snav-out">새 탭</span></a></span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 28차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>28차시
+28
+SO-101과 myCobot, 손끝 궤적 실습
+책 6.9 ~ 6.12절
+학습 목표
+두 로봇(myCobot 280 · SO-101)의 사양표를 읽고 숫자의 뜻을 말한다
+참고 오픈 소스 팔(SO-101)의 URDF 를 이 장의 눈으로 읽는다
+실습 팔(myCobot 280)의 URDF 를 DH 표로 만든다
+xacro → 역기구학 → /joint_states → tf 로 손끝 궤적을 기록한다
+관절 공간과 작업 공간의 차이를 그림으로 다시 본다</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: myCobot 280과 SO-101" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>myCobot 280과 SO-101
+두 로봇 팔 myCobot 280, SO-101
+myCobot 280 M5 · 관절 6개 · 링크마다 색을 번갈아 칠함 SO-101 · 관절 5개 + 집게 · 노란 이름표 = 집게
+myCobot 280 M5 SO-101
+만든 곳 · 형태 Elephant Robotics(중국) · 완제품 TheRobotStudio + Hugging Face · 직접 조립
+관절 · 구동기 회전 관절 6 · 서보 6 회전 관절 5 + 집게 1 · STS3215 서보 6
+용어 사양 제품의 크기·힘·속도를 숫자로 적은 것 렌더 3D 모델을 컴퓨터로 그린 그림
+28차시 · 두 로봇 · 그림: 공식 3D 모델을 MuJoCo 로 그림 (myCobot: elephantrobotics/mycobot_ros2, BSD-2-Clause · SO-101: TheRobotStudio/SO-ARM100,
+Apache-2.0) · 관절 범위: 제조사 문서
+2</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 사양표 읽기: 몸과 움직임" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사양표 읽기: 몸과 움직임
+로봇 팔 사양표의 앞쪽 숫자는 얼마나 멀리, 얼마나 무겁게, 얼마나 똑같이 움직이는지를 말한다.
+사양 뜻 myCobot 280 M5 왜 중요한가
+자유도 (DOF) 따로 움직이는 관절의 수 6 6 이면 손끝 위치 3 + 방향 3 을 모두 정할 수 있다
+작업 반경 받침 중심에서 손끝이 닿는 가장 먼 수평 거리 280 mm 물건과 작업대를 이 원 안에 둔다
+가반하중 (payload) 손끝에 달고 움직일 수 있는 가장 큰 무게 250 g 집게·흡착 펌프 무게도 여기서 빠진다
+반복 정밀도 같은 명령을 되풀이할 때 도착점이 흩어지는 범위 ±0.5 mm 같은 일을 몇 번이고 똑같이 하는 능력
+관절 범위 관절 하나가 돌 수 있는 각도 J1 −168 ~ +168° URDF 의 limit 에 들어가는 값
+관절 최대 속도 관절이 1초에 돌 수 있는 가장 큰 각도 160°/s (옛 판 사양) 빠를수록 일이 빨리 끝나지만 부딪히면 위험하다
+무게 팔 자체의 무게 800 g 들고 옮기기 · 받침에 고정하는 방법
+용어 자유도 로봇이 독립적으로 바꿀 수 있는 움직임의 수. 관절 하나가 하나 가반하중 payload. 손끝에 실을 수 있는 무게 반복 정밀도 repeatability
+28차시 · 사양표 읽기 · myCobot 값: docs.elephantrobotics.com myCobot 280 for M5 Product Parameters · elephantrobotics.com myCobot 280 M5 2023
+Specifications (확인 2026-11-22) · 160°/s 는 myCobot 280 M5(2023 이전 판) 사양 페이지
+3</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 작업 반경 · 가반하중 · 반복 정밀도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>작업 반경 · 가반하중 · 반복 정밀도
+세 숫자 모두 조건이 붙은 값이다. 가반은 가장 불리한 자세 기준, 반복 정밀도는 &#x27;되풀이&#x27;만 말한다.
+(가) 작업 반경 닿는 거리일 뿐이다. 가장자
+리에서는 팔을 쭉 펴야 해서 힘도 약하고 손
+끝 방향도 못 바꾼다
+(나) 가반하중 같은 무게도 멀리 들수록 관
+절 토크 τ = m·g·r 가 커진다. 그래서 가장
+멀리 뻗은 자세로 정한다
+(다) 반복 정밀도 매번 같은 곳에 가는가. 정확도(처
+음 가는 좌표에 맞게 가는가)는 0점·길이 오차 때문에
+더 나쁘다 → 31차시 보정
+용어 정확도 accuracy. 명령한 좌표와 실제 도착점의 차이 백래시 기어 이 사이의 헐거움. 방향을 바꿀 때 조금 헛돈다
+28차시 · 사양의 뜻 · 그림: 06-urdf/개정/28보강/그림_만들기_28.py f19 (계산으로 그림) · (나) 의 0.69 N·m 는 물건 250 g 만의 토크(팔 무게 제외) 4</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 사양표 읽기: 전기와 제어" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사양표 읽기: 전기와 제어
+뒤쪽 숫자는 무엇으로 돌리고, 어떻게 재고, 어떻게 명령하는지를 말한다.
+사양 뜻 예 하는 일
+전원 입력 어댑터가 주는 전압(V)과 최대 전류(A) myCobot DC 12 V, 5 A P = V × I = 60 W 까지. 모자라면 서보가
+힘을 잃는다
+구동기 관절을 돌리는 장치 서보 (모터 + 기어 + 센서 + 회로) 명령 각도로 스스로 돌아가 버틴다
+엔코더 관절 각도를 재는 센서 12비트 자기 엔코더 한 바퀴를 4096 칸으로 잰다 (0.088°)
+정지 토크 모터가 멈춘 채 낼 수 있는 가장 큰 회전 힘 STS3215 19.5 kg·cm 이보다 무거우면 관절이 처진다
+통신 컴퓨터와 주고받는 길 USB Type-C, TTL 버스 명령을 보내고 각도를 되읽는다 (6일차)
+제어기 · 소프트웨어 명령을 받아 서보에 나눠 주는 작은 컴퓨터와 프로그
+램
+ESP32 · pymycobot · ROS 파이썬 한 줄이 관절 움직임이 된다
+작동 온도 · 수명 써도 되는 온도와 예상 사용 시간 −5 ~ 45 ℃ · 500 h 500 h ÷ 하루 4 h = 125일 (계산)
+용어 토크 회전시키는 힘. 힘 × 축까지 거리 (N·m) 구동기 actuator. 전기를 움직임으로 바꾸는 장치 엔코더 encoder. 회전 각도를 숫자로 바꾸는 센서
+28차시 · 사양표 읽기 · myCobot: docs.elephantrobotics.com myCobot 280 for M5 Product Parameters · elephantrobotics.com myCobot 280 M5 2023
+Specifications (확인 2026-11-22) · STS3215: Feetech 데이터시트(STS3215 200620a)
+5</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 6.10 myCobot 280 M5 사양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 myCobot 280 M5 사양
+책상 위 6축 팔. 무게 800 g, 손끝에 250 g, 받침에서 280 mm 까지 닿는다.
+작업 반경 280 mm = 6.10 DH 계산: 어깨만 −90°이면 플랜지가
+앞으로 281.45 mm
+사양 값 이 값이 하는 일
+자유도 6 (J1~J6) 손끝 위치와 방향을 모두 정
+한다
+가반 · 반경 250 g · 280 mm 작은 블록·펜 정도
+반복 정밀도 ±0.5 mm 같은 자리로 되돌아가는 능력
+무게 · 몸 800 g · 금속 껍데기, 강철 기어 가볍게 옮긴다
+엔코더 12비트 자기 엔코더 각도 4096 칸
+전원 · 통신 DC 12 V 5 A · USB Type-C PC 와 직렬 통신
+제어기 M5Stack Basic + Atom
+(ESP32 둘)
+화면 2.0인치, 버튼
+수명 · 온도 500 h · −5 ~ 45 ℃ 교실용 사용 시간
+용어 플랜지 flange. J6 끝의 부착면. 집게·흡착 펌프를 단다 M5Stack ESP32 칩과 화면을 작은 상자에 담은 개발 보드
+28차시 · 6.10 myCobot 280 · docs.elephantrobotics.com myCobot 280 for M5 Product Parameters · elephantrobotics.com myCobot 280 M5 2023
+Specifications (확인 2026-11-22)
+6</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 6.10 myCobot 280 관절 범위: 자료마다 다른 값" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 myCobot 280 관절 범위: 자료마다 다른 값
+같은 myCobot 280 이라도 문서·판마다 관절 범위가 다르다. 실습실 팔에서 직접 읽은 값이 기준이다.
+관절 최신 문서
+(Atom 펌웨어 7.3 이상)
+mycobot_ros2 URDF
+(rad → °)
+pymycobot API 문서 2023 판 사양 페이지
+J1 −168 ~ +168 ±2.9321 → ±168.0 −168 ~ +168 −165 ~ +165
+J2 −140 ~ +140 ±2.4434 → ±140.0 −135 ~ +135 −165 ~ +165
+J3 −150 ~ +150 ±2.6179 → ±150.0 −150 ~ +150 −165 ~ +165
+J4 −150 ~ +150 ±2.6179 → ±150.0 −145 ~ +145 −165 ~ +165
+J5 −155 ~ +160 −2.7052 ~ 2.7925 → −155.0 ~ +160.0 −155 ~ +160 −165 ~ +165
+J6 −180 ~ +180 ±3.14159 → ±180.0 −180 ~ +180 −179 ~ +179
+왜 다른가 펌웨어가 바뀌며 안전 한계를 다시 정했고, 문서마다 고친 때
+가 다르다. 무게(850 → 800 g)·전원(8 V → 12 V)도 판마다 다르다
+그래서 팔에게 직접 묻는다: mc.get_joint_min_angle(2),
+mc.get_joint_max_angle(2). URDF limit 은 정보일 뿐, 실제로 막는 것
+은 펌웨어다
+용어 펌웨어 firmware. 제어기 칩 안에 들어 있는 프로그램. 팔의 한계·통신을 정한다
+28차시 · 6.10 · 단위 도 · 제조사 문서(최신·2023 판) · github.com/elephantrobotics/mycobot_ros2 mycobot_280_m5.urdf · pymycobot
+docs/MyCobot_280_en.md · 확인 2026-11-22
+7</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 6.10 myCobot 280 M5 구성과 기능" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 myCobot 280 M5 구성과 기능
+PC 의 명령은 받침의 Basic → 손끝 쪽 Atom → 서보 6개 순서로 간다. 두 작은 컴퓨터가 일을 나눈다.
+PC
+파이썬 pymycobot
+ROS 1 · 2, myBlockly
+M5Stack Basic
+받침 · ESP32
+화면 2.0&quot; · 버튼
+Atom
+손끝 쪽 · ESP32
+5×5 LED
+서보 J1~J6
+12비트 엔코더
+각도를 되읽음
+확장 단자
+GPIO · Grove
+LEGO 구멍 · 집게 단자
+USB 직렬 내부 직렬
+서보 버스
+Basic: Transponder 펌웨어
+PC 명령을 그대로 전달
+Atom: AtomMain 펌웨어
+서보를 직접 움직임
+기능 하는 일
+자유 이동 토크를 풀고 손으로 팔을 움직인다
+궤적 기록 손으로 움직인 길을 저장해 다시 재생 (드
+래그 티칭)
+관절 운동 관절 각도로 명령 (J1~J6, 도)
+직교 좌표 운동 손끝 x, y, z, 방향으로 명령 (역기구학은
+팔이 계산)
+무선 제어 Wi-Fi · 블루투스 (ESP32)
+통신 규약: 직렬, TCP/IP, Modbus · 언어: Python, C++, C#,
+JavaScript, Arduino
+용어 드래그 티칭 사람이 손으로 끌어 움직여 동작을 가르치는 방법 ESP32 Wi-Fi·블루투스가 든 작은 마이크로컨트롤러 칩
+28차시 · 6.10 · docs.elephantrobotics.com myCobot 280 for M5 Product Parameters · elephantrobotics.com myCobot 280 M5 2023 Specifications (확인
+2026-11-22) · Basic/Atom 역할: 제조사 문서의 연결 점검(Atom: ok) 설명
+8</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 6.9 SO-101 사양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 SO-101 사양
+3D 프린터로 뽑은 몸에 서보 6개를 단 오픈 소스 팔. 설계·부품표·3D 모델이 모두 공개되어 있다.
+손끝 좌표계 gripperframe 은 24차시 tip 처럼 고정된 점
+사양 값 뜻
+자유도 5 + 집게 1 손끝 방향 하나는 못 정한
+다
+구동기 STS3215 서보 6 (팔로워 1:345) 별도 설명
+전원 7.4 V 판 서보 + 5 V 어댑터 12 V 판 서보는 12 V 어
+댑터
+통신 서보끼리 3핀 선으로 줄줄이 → 버스 보
+드 → USB
+서보마다 ID, 1 Mbps
+길이 (계산) 어깨 축 → 손끝 40.7 cm MJCF 로 계산
+무게 (계산) 약 0.63 kg MJCF 링크 질량 합
+몸 PLA+ 3D 프린팅, 채움 15% 부서지면 다시 뽑는다
+용어 데이지 체인 부품을 한 줄로 줄줄이 이어 연결하는 방법 PLA 3D 프린터에 가장 많이 쓰는 식물성 플라스틱
+28차시 · 6.9 SO-101 · github.com/TheRobotStudio/SO-ARM100 README · huggingface.co/docs/lerobot/so101 (확인 2026-11-22) · 길이·무게:
+Simulation/SO101/so101_old_calib.xml 로 계산(06-urdf/개정/28보강/so101_계산.py)
+9</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 6.9 STS3215 서보 사양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 STS3215 서보 사양
+서보 하나 = 모터 + 감속 기어 + 엔코더 + 제어 회로. 컴퓨터는 &#x27;몇 도&#x27;만 보내고, 맞추는 일은 서보가 한다.
+항목 7.4 V 판 (C001) 12 V 판 뜻
+동작 전압 4 ~ 7.4 V 6 ~ 12.6 V 판을 섞으면 안 된다
+정지 토크 19.5 kg·cm @7.4 V
+16.5 kg·cm @6 V
+30 kg·cm @12 V 멈춘 채 낼 수 있는 최대 힘. 오래 못 버틴다
+정격 토크 6.5 kg·cm @6 V 오래 낼 수 있는 힘
+무부하 속도 0.192 s/60° (52 RPM) 0.222 s/60° (45 RPM) 짐 없이 돌 때 가장 빠른 속도
+정지 전류 2.5 A 2.7 A 6개가 함께 버티면 2.5 × 6 = 15 A
+위치 센서 12비트 자기 엔코더, 360°/4096 같음 닳지 않고 한 바퀴 전체를 잰다
+기어 1 : 345 금속 기어 1 : 345 모터 345바퀴 = 출력축 1바퀴
+통신 · 되읽기 TTL 반이중 직렬, ID 0~253, 기본 1 Mbps 같음 위치·속도·부하·전압·온도를 읽는다
+용어 버스 서보 여러 서보가 한 통신선을 나눠 쓰고 ID 로 구별하는 서보 정지 토크 stall torque RPM 분당 회전수
+28차시 · 6.9 · Feetech STS3215 데이터시트 · waveshare.com/st3215-servo.htm · dfrobot.com/product-2961.html · 정격 토크: robotshop.com STS3215
+7.4V 19kg.cm · 확인 2026-11-22
+10</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 6.9 서보 숫자 계산" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 서보 숫자 계산
+사양표 숫자를 N·m, °/s, mm 로 바꾸면 팔 끝에서 무슨 일이 생기는지 보인다.
+① 1 kg·cm = 9.81 N × 0.01 m = 0.0981 N·m
+19.5 kg·cm = 19.5 × 0.0981 = 1.91 N·m
+kg·cm: 축에서 1 cm 떨어진 곳에 1 kg 을 매단 만큼의 토크
+③ ω = 60° ÷ 0.192 s = 312.5 °/s = 52 RPM
+v = r · ω = 0.407 m × 5.45 rad/s = 2.2 m/s
+짐 없는 손끝 속도 이론값. 손끝(r = 0.407 m)이 이만큼 빨리 움직일 수 있다
+② Δθ = 360° ÷ 4096 = 0.088° = 0.00153 rad
+s = r · Δθ = 0.407 × 0.00153 = 0.62 mm
+엔코더 한 칸이 손끝에서 만드는 거리 (호의 길이)
+④ 관절 52 RPM → 모터 52 × 345 = 17,940 RPM
+토크는 반대로 약 345배 (기어 마찰로 조금 준다)
+빨리 도는 작은 모터 → 느리지만 힘센 관절
+읽는 법 같은 서보라도 팔이 길수록 엔코더 한 칸의 손끝 오차가 크고(②) 손끝이 빠르다(③). 어깨 서보가 가장 불리하다
+용어 호의 길이 s = r·θ. 반지름 r 인 원에서 각 θ(rad)만큼의 둘레 길이 선속도 손끝이 1초에 움직이는 거리 v = r·ω
+28차시 · 6.9 · r = 0.407 m: SO-101 어깨 축 → 손끝 (MJCF 계산) · 숫자는 06-urdf/개정/28보강/so101_토크.py 로 계산 11</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 6.9 팔이 버티는 토크" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 팔이 버티는 토크
+SO-101 을 수평으로 쭉 펴면 어깨 서보는 제 무게만으로 0.85 N·m 를 버틴다. 정격 토크(0.64 N·m)보다 크다.
+τ = Σ mᵢ · g · rᵢ (rᵢ = 축 → 무게중심 수평 거리)
+링크 m·g·r (N·m)
+upper_arm 0.103 × 9.81 × 0.090 = 0.091
+lower_arm 0.104 × 9.81 × 0.211 = 0.215
+wrist 0.079 × 9.81 × 0.286 = 0.222
+gripper + jaw 0.285 + 0.043 = 0.327
+합 0.855 N·m
+m = (1.91 − 0.855) ÷ (9.81 × 0.407)
+= 0.27 kg 더 들 수 있다
+그래서 정지 토크(1.91)는 오래 못 낸다 → 공식 가반이 없다. 팔을 굽혀 몸 가까이 들거나 12 V 판 서보(→ 0.52 kg)를 쓴다
+용어 τ (타우) 토크를 나타내는 그리스 문자 Σ (시그마) 모두 더하라는 기호
+28차시 · 6.9 · 질량·거리: Simulation/SO101/so101_old_calib.xml (0도 = 수평으로 쭉 편 자세) · 그림: 그림_만들기_28.py f20 · 계산: so101_토크.py 12</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 6.9 SO-101 리더 팔과 팔로워 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 SO-101 리더 팔과 팔로워 팔
+사람이 리더를 손으로 움직이면 팔로워가 같은 각도로 따라 한다. 그 기록이 학습 데이터가 된다.
+왼쪽 팔로워(집게) · 오른쪽 리더(손잡이와 방아쇠) · 사진: TheRobotStudio/SO-ARM100 (Apache-2.0)
+관절 리더 기어비 팔로워
+1 shoulder_pan 1 : 191 1 : 345
+2 shoulder_lift 1 : 345 1 : 345
+3 elbow_flex 1 : 191 1 : 345
+4 wrist_flex · 5 wrist_roll 1 : 147 1 : 345
+6 gripper (방아쇠) 1 : 147 1 : 345
+리더는 기어비를 낮춰 손으로 돌리기 쉽게, 팔 무게를 받는 어깨(2번)
+만 1:345
+lerobot-calibrate
+0도 맞추기
+lerobot-teleoperate
+리더 → 팔로워
+lerobot-record
+카메라 2대 · 30 fps
+lerobot-train
+정책 ACT 학습
+lerobot-rollout
+팔로워 혼자 실행
+용어 원격 조종 teleoperation. 떨어진 곳에서 사람이 로봇을 움직이는 것 모방 학습 사람의 시연을 보고 따라 하도록 배우는 학습 에피소드 시연 한 번의 기록
+28차시 · 6.9 · 기어비: huggingface.co/docs/lerobot/so101 · 명령: huggingface.co/docs/lerobot/il_robots (권장 에피소드 50개, 카메라 640×480) · 확인 2026-
+11-22
+13</pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: myCobot 280 · SO-101 · UR5e 비교" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>myCobot 280 · SO-101 · UR5e 비교
+가반은 20배, 반복 정밀도는 약 17배 차이. 숫자가 쓰임새를 정한다.
+myCobot 280 M5 SO-101 UR5e (공장 협동 로봇)
+쓰임 교실 실습 · ROS 모방 학습 데이터 모으기 기계에 부품 넣고 빼기, 검사
+자유도 6 5 + 집게 6
+가반 250 g 공식 없음 (계산 약 0.27 kg, 정지 토크) 5 kg
+닿는 거리 작업 반경 280 mm 어깨 축 → 손끝 약 41 cm (계산) 도달 거리 850 mm
+반복 정밀도 ±0.5 mm 공식 없음 ±0.03 mm
+무게 · 무게 ÷ 가반 800 g · 3.2 약 0.63 kg · − 20.6 kg · 4.1
+관절 장치 서보 + 12비트 엔코더 STS3215 버스 서보 파동 기어 감속기 + 모터
+힘 센서 · 안전 없음 없음 손목 힘·토크 센서, 안전 기능 17개
+UR5e 가 정밀한 이유 헐거움(백래시)이 거의 없는 파동 기어, 단단한 금속 몸, 사람 옆 안전을 위한 힘 센서. 대신 무겁고 비싸다
+용어 협동 로봇 cobot. 울타리 없이 사람 옆에서 일하도록 만든 로봇 팔 파동 기어 strain wave gear. 작고 백래시가 거의 없는 감속기
+28차시 · 두 로봇과 산업용 팔 · UR5e: universal-robots.com UR5e 데이터시트 · SO-101 계산: so101_토크.py · myCobot: docs.elephantrobotics.com myCobot
+280 for M5 Product Parameters · elephantrobotics.com myCobot 280 M5 2023 Specifications (확인 2026-11-22)
+14</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 비슷한 로봇 팔과 쓰임새" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>비슷한 로봇 팔과 쓰임새
+같은 &#x27;로봇 팔&#x27;이라도 교실 → 연구실 → 공장으로 갈수록 무겁고, 정밀하고, 비싸진다.
+계열 예 들 수 있는 무게 대표 쓰임
+교육용 탁상 팔 myCobot 280, mechArm 270, myPalletizer 260 수백 g 코딩·ROS·카메라 분류 실습
+오픈 소스 학습용 팔 SO-100 · SO-101, Koch 수백 g 리더-팔로워 시연 모으기, 모방 학습
+연구용 저가 팔 WidowX 250, ViperX 300 (Trossen) — BridgeData V2, ALOHA 양팔 시연
+연구용 힘 제어 팔 Franka Research 3 (7축) 3 kg 13개 기관 DROID 데이터셋
+협동 로봇 UR5e 5 kg 사람 옆 기계 돌보기 (CNC 부품 넣고 빼기)
+산업용 로봇 KUKA KR 6 R900 6 kg (최대) 울타리 안 고속 조립·포장
+공통점 모두 링크와 회전 관절의 tree. 오늘 배운 URDF · DH · tf2 가 그대
+로 쓰인다
+다른 점 구동기(서보 → 파동 기어), 센서(엔코더만 → 관절 토크 센서),
+안전 기능
+용어 데이터셋 학습에 쓰려고 모은 기록 묶음
+28차시 · 비슷한 로봇 · Elephant AI Kit 호환 목록(github.com/elephantrobotics/AiKit_UI) · arxiv.org/abs/2308.12952 (BridgeData V2) ·
+arxiv.org/abs/2304.13705 (ALOHA) · 프로젝트 문서 로봇사례집_20대
+15</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 싼 로봇 팔과 로봇 학습" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>싼 로봇 팔과 로봇 학습
+2023년부터 싼 팔로 시연을 많이 모아 학습하는 흐름이 커졌다. SO-101 은 그 흐름의 가장 싼 끝이다.
+왜 싼 팔인가 학습에는 시연이 수만 개 필요하다. 한 대가 비싸면 여러
+곳에서 동시에 모을 수 없다
+어떻게 리더-팔로워로 사람이 시연 → 카메라와 관절 각도를 기록 → 공개 →
+모두의 데이터로 모델 학습
+용어 VLA Vision-Language-Action. 영상과 문장을 받아 로봇 동작을 내는 모델 궤적 trajectory. 시간에 따른 관절·손끝 위치의 기록
+28차시 · 흐름 · arxiv.org/abs/2304.13705 · arxiv.org/abs/2308.12952 · arxiv.org/abs/2401.02117 · huggingface.co/blog/smolvla · SO-ARM100 커밋 기록 ·
+그림: 그림_만들기_28.py f21
+16</pre></details></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 사용 사례" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사용 사례
+사례마다 무엇을 했고, 왜 그 사양이면 충분했는지를 본다.
+교실 · myCobot 280 + AI Kit
+카메라가 블록의 색·모양·ArUco 표식을 알아보고 → 좌표로 바꿔 → 흡착 펌
+프로 집어 칸에 나눈다. 배우는 것: OpenCV, 손-눈 보정, 역기구학
+충분한 이유: 나무 블록은 가볍고(250 g 안), ±0.5 mm 면 칸에 넣기 충분
+보기: spectrum.ieee.org (AI Kit 소개) · hackster.io/Elephant-Robotics-Official
+LeRobot 해커톤 · SO-101 (2025-06)
+여러 도시에서 동시에 2,500명 넘게 참가. 팀마다 SO-101 한 쌍으로 시연
+을 모으고 학습해 Hugging Face 에 공개
+충분한 이유: 싸고 빨리 조립, USB 하나로 연결
+보기: huggingface.co/spaces/LeRobot-worldwide-hackathon
+ALOHA · BridgeData V2 (2023)
+ALOHA: 리더 WidowX 로 팔로워 ViperX 양팔을 움직여 섬세한 일을 시연·
+학습. BridgeData: WidowX 250 으로 장난감 부엌 등 24개 환경에서
+60,096 궤적
+이어진 것: SO-101 도 같은 리더-팔로워 방식
+보기: mobile-aloha.github.io · rail-berkeley.github.io/bridgedata
+SmolVLA (2025-06)
+4억 5천만 매개변수 VLA. 공동체가 올린 데이터로 학습하고 SO-100 ·
+SO-101 실물 과제로 평가
+뜻: 싼 팔 데이터가 모이면 큰 회사 없이도 로봇 모델을 만든다
+보기: huggingface.co/blog/smolvla
+용어 ArUco 카메라가 위치와 방향을 쉽게 읽도록 만든 흑백 사각 표식 (추정과 제어 과정) 손-눈 보정 카메라 좌표와 로봇 좌표 사이의 변환 T 를 구하는 일
+28차시 · 사용 사례 · Elephant Robotics AI Kit 2023 제품 설명(색·모양·ArUco·YOLOv5 인식, 자동 분류) · cristal.univ-lille.fr 2025-06-19 (해커톤) · arxiv
+2304.13705, 2308.12952 · huggingface.co/blog/smolvla
+17</pre></details></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 6.9 SO-101 URDF" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 SO-101 URDF
+참고 오픈 소스 팔 SO-101: 다섯 관절 + 집게(gripper) 하나. 손끝 좌표계는 이 장의 tip 처럼 fixed 관절로 붙인다.
+관절 종류 부모 → 자식 범위(도)
+shoulder_pan revolute base_link → shoulder_link −110 ~ 110
+shoulder_lift revolute shoulder_link → upper_arm_link −100 ~ 100
+elbow_flex revolute upper_arm_link → lower_arm_link −96.8 ~ 96.8
+wrist_flex revolute lower_arm_link → wrist_link −95 ~ 95
+wrist_roll revolute wrist_link → gripper_link −157.2 ~ 162.8
+gripper revolute gripper_link → moving_jaw_so101_v1_link −10 ~ 100
+gripper_frame_joint fixed gripper_link → gripper_frame_link 없음
+The Robot Studio 와 Hugging Face 가 설계 · Feetech STS3215 서보 여섯 · GitHub TheRobotStudio/SO-ARM100, Simulation/SO101 (Apache-2.0) · 파
+일 so101_new_calib.urdf
+용어 오픈 소스 하드웨어 설계 파일을 공개해 누구나 만들 수 있게 한 기계 집게(gripper) 물건을 잡는 손. 여기서는 관절 하나로 연다
+28차시 · 6.9 SO-101 팔의 URDF 둘러보기 · 파일은 저장소에서 직접 내려받는다(이 차시는 표로 구조만 읽는다) 18</pre></details></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 6.9 SO-101 URDF의 특징" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.9 SO-101 URDF의 특징
+URDF를 눈으로 읽으면: 자유도 5, 손끝용 dummy link, axis 는 모두 z · rpy 로 돌림, 메시 모양, CAD 가 계산한 관성.
+눈여겨볼 곳 SO-101 오늘 배운 것
+자유도 pan · lift · flex · flex · roll = 5. 손끝 자세를 마음대로 못 정한다 2일차 3.1절 자유도
+gripper_frame_link dummy link + fixed 관절. 역기구학의 목표 24차시 tip
+axis 와 rpy axis 는 모두 0 0 1, 대신 rpy 가 0 이 아니다
+shoulder_pan rpy=&quot;3.14159 4.18e-17 -3.14159&quot;
+onshape-to-robot 으로 CAD 에서 뽑은 파일
+25차시: 실물 팔 방식
+visual · collision 같은 STL 메시. 정확하지만 계산이 무겁다 25차시 visual · collision · inertial
+inertial 링크마다 0.08~0.15kg, CAD 계산. base_link 에도 있다 27차시 KDL 경고
+new calib 와 old calib new 는 각 관절의 0도를 범위 한가운데로, old 는 수평으로 쭉 편 자세를 0도로. 같은 팔도 &quot;0도가 어떤 자세인가&quot;가 파일마다 다
+르다 → 내일 서보를 읽을 때 꼭 확인
+용어 onshape-to-robot CAD 프로그램 Onshape 설계에서 URDF 를 뽑아 주는 도구
+28차시 · 6.9 SO-101 팔의 URDF 둘러보기 19</pre></details></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 6.10 DH 표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 표
+DH 표는 관절 하나를 숫자 넷(θ, d, a, α) 으로 적는다. 제조사가 URDF 대신 이 표를 주는 경우가 많다.
+기호 뜻 변환
+θ (+오프셋) z축으로 도는 관절 각도(+ 0도 위치 보정) Rz(θ + 오프셋)
+d z축을 따라 올라가는 거리 Tz(d)
+a 새 x축을 따라 뻗는 거리 Tx(a)
+α x축으로 비트는 각도 Rx(α)
+한 줄 = Rz(θ + 오프셋) · Tz(d) · Tx(a) · Rx(α)
+관절마다 한 줄씩 곱하면 손끝 pose(순기구학)
+표준 DH 와 수정 DH 곱하는 순서가 다른 두 약속이 있다. 표에 적혀 있지 않으면
+숫자로 짐작하고 다른 자료로 맞춰 본다
+① Rz(θ + 오프셋)
+관절이 z축으로 돈다
+② Tz(d)
+z 로 d 만큼 올라감
+③ Tx(a)
+x 로 a 만큼 뻗음
+④ Rx(α)
+x축으로 α 만큼 비틂
+다음 관절 좌표계
+z 가 다음 회전축
+움직이는 부분: θ 만
+고정된 부분: d, a, α, 오프셋
+→ URDF 에서는 다음 관절의 origin
+URDF 관절은 자기 축(axis)으로만 돈다 → axis = 0 0 1
+용어 DH 파라미터 관절 사이 관계를 네 숫자로 적는 로봇 공학의 표준 표기 오프셋 관절 각도 0도일 때 실제 자세를 맞추려고 더하는 고정 각
+28차시 · 6.10 myCobot 280: DH 표에서 URDF로 20</pre></details></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 6.10 myCobot 280 DH 표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 myCobot 280 DH 표
+제조사가 준 표를 표준 DH, mm 로 읽는다. 관절이 모두 0도일 때 줄마다 한 일을 따라가면 손끝 위치가 나온다.
+줄 d (mm) a (mm) α 오프셋 모두 0도일 때 이 줄이 하는 일
+1 131.22 0 90° 0 위로 131.22. α 로 다음 z 축이 옆(−y)으로 눕는다
+2 0 −110.4 0 −90° 오프셋이 x 축을 아래로 돌림 → x 로 −110.4 = 위로 110.4
+3 0 −96 0 0 x 가 그대로 아래 → 위로 96
+4 63.4 0 90° −90° z 가 −y 방향 → 옆으로 63.4. α 로 z 가 다시 위로
+5 75.05 0 −90° 90° z 가 위 → 위로 75.05. α 로 z 가 앞(+x)으로
+6 45.6 0 0 0 z 가 앞 → 앞으로 45.6 (플랜지)
+z = 131.22 + 110.4 + 96 + 75.05 = 412.67
+1·2·3·5 줄이 위로
+y = −63.4 · x = 45.6
+4 줄이 옆으로, 6 줄이 앞으로
+a 가 음수인데 왜 위로? a 는 &#x27;그 줄의 x 축 방향&#x27;으로 가는 거리다. 2줄의 오프셋 −90° 가 x 축을 아래로 돌려 놓았으니, −110.4 는 위로 110.4 가 된다
+용어 오프셋 관절 각도 0도일 때 실제 자세를 맞추려고 θ 에 더하는 고정 각 플랜지 flange. 6번 관절 끝의 부착면
+28차시 · 6.10 · 표: 06-urdf/마이코봇URDF.py 11~18줄 (제조사 문서 값) · 표준 DH 한 줄 = Rz(θ + 오프셋) · Tz(d) · Tx(a) · Rx(α) · 90° = π/2 21</pre></details></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 6.10 myCobot 280 0도 자세" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 myCobot 280 0도 자세
+표를 따라 그린 0도 자세. 손끝은 (45.6, −63.4, 412.67) mm. 다른 자료 두 가지와 맞는지 확인한다.
+지난 줄 원점 (x, y, z) mm
+0 받침 (0, 0, 0)
+1 (0, 0, 131.22)
+2 (0, 0, 241.62)
+3 (0, 0, 337.62)
+4 (0, −63.4, 337.62)
+5 (0, −63.4, 412.67)
+6 손끝 (45.6, −63.4, 412.67)
+확인 어깨만 −90° 면 앞으로 281.45 ≈ 작업 반경 280.
+412.67 · 281.45 는 pymycobot 손끝 한계값과 같다
+용어 pymycobot myCobot 제조사의 파이썬 라이브러리
+28차시 · 6.10 · 그림: 06-urdf/개정/28보강/그림_dh.py f9b (계산으로 그림) · 281.45: b24 출력 · 단위 mm 22</pre></details></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 6.10 DH 한 단계씩 따라가기 1/4: 1줄 → 2줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 한 단계씩 따라가기 1/4: 1줄 → 2줄
+[1] 위로 131.22 → [2] α 90° 로 z 가 옆(−y)으로 눕는다 → [3] 2줄 오프셋 −90° 로 x 가 아래를 본다
+28차시 · 6.10 · 한 줄의 순서: ① 오프셋(θ) z 둘레로 돌기 → ② d: z 쪽으로 → ③ a: x 쪽으로 → ④ α: x 둘레로 비틀기 · 매번 방금 바뀐 자기 축 기준 · 그림: 28보강/그림
+_dh_단계.py
+23</pre></details></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 6.10 DH 한 단계씩 따라가기 2/4: 2줄 → 4줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 한 단계씩 따라가기 2/4: 2줄 → 4줄
+[4] x(아래)로 −110.4 = 위로 110.4 → [5] x(아래)로 −96 = 위로 96 → [6] 4줄 오프셋 −90° 로 x 가 뒤를 본다
+28차시 · 6.10 · 한 줄의 순서: ① 오프셋(θ) z 둘레로 돌기 → ② d: z 쪽으로 → ③ a: x 쪽으로 → ④ α: x 둘레로 비틀기 · 매번 방금 바뀐 자기 축 기준 · 그림: 28보강/그림
+_dh_단계.py
+24</pre></details></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 6.10 DH 한 단계씩 따라가기 3/4: 4줄 → 5줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 한 단계씩 따라가기 3/4: 4줄 → 5줄
+[7] z 가 아직 옆이라 d4 는 옆으로 63.4 → [8] α 90° 로 z 가 다시 위 → [9] 5줄 오프셋 +90° 로 x 가 옆을 본다
+28차시 · 6.10 · 한 줄의 순서: ① 오프셋(θ) z 둘레로 돌기 → ② d: z 쪽으로 → ③ a: x 쪽으로 → ④ α: x 둘레로 비틀기 · 매번 방금 바뀐 자기 축 기준 · 그림: 28보강/그림
+_dh_단계.py
+25</pre></details></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 6.10 DH 한 단계씩 따라가기 4/4: 5줄 → 6줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 한 단계씩 따라가기 4/4: 5줄 → 6줄
+[10] z(위)로 75.05 → 높이 412.67 → [11] α −90° 로 z 가 앞 → [12] z(앞)로 45.6 → 손끝 (45.6, −63.4, 412.67)
+28차시 · 6.10 · 한 줄의 순서: ① 오프셋(θ) z 둘레로 돌기 → ② d: z 쪽으로 → ③ a: x 쪽으로 → ④ α: x 둘레로 비틀기 · 매번 방금 바뀐 자기 축 기준 · 그림: 28보강/그림
+_dh_단계.py
+26</pre></details></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 6.10 표준 DH 와 수정 DH" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 표준 DH 와 수정 DH
+두 약속은 곱하는 순서가 다르다. 같은 myCobot 표를 두 방식으로 읽으면 손끝이 전혀 다른 곳에 간다.
+표준 DH 수정 DH
+한 줄의 변환 Rz(θ) · Tz(d) · Tx(a) · Rx(α) Rx(α) · Tx(a) · Rz(θ) · Tz(d)
+순서 z 먼저 (돌고 올라감) → x x 먼저 (비틀고 뻗음) → z
+좌표계 위치 링크 끝 (다음 관절 쪽) 링크 시작 (자기 관절)
+표 모양 마지막 줄 a, α 가 0 인 일이 많
+다
+첫 줄 a, α 가 0 인 일이 많다
+myCobot 표로
+손끝
+(45.6, −63.4, 412.67) (−173.8, −131.22,
+−24.65)
+판단 제조사 한계값과 같다 → 맞다 받침보다 아래 → 틀렸다
+표를 받으면 ① 표 모양으로 약속을 짐작 → ② 두 방식으로 손끝 계산 → ③
+다른 자료(작업 반경, 라이브러리 한계)와 맞는 쪽을 고른다
+왼쪽 표준: 위로 서는 팔 · 오른쪽 수정: 1줄부터 옆으로 눕고 손끝이 바닥 아래
+용어 표준 DH Denavit–Hartenberg(1955) 의 원래 약속 수정 DH Craig 교과서의 약속. modified DH
+28차시 · 6.10 · 그림·숫자: 06-urdf/개정/28보강/그림_dh.py (같은 표, 곱하는 순서만 바꿈) · 단위 mm 27</pre></details></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 6.10 DH 표에서 URDF로: 마이코봇URDF.py" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 표에서 URDF로: 마이코봇URDF.py
+관절은 자기 z축으로만 돌고, DH 의 나머지 Rz(오프셋)·Tz(d)·Tx(a)·Rx(α) 는 다음 관절의 origin 에 넣는다.
+마이코봇URDF.py 39~43줄, 49~59줄 (설명문 줄 생략, 줄 나눔)
+def 다음_원점(d: float, a: float, α: float, 오프셋: float) -&gt; tuple[list[float], list[float]]:
+T = DH_한_줄(오프셋, d / 1000, a / 1000, α) # θ 자리에 오프셋만 넣으면 고정된 부분이 된다 1
+rpy = Rotation.from_matrix(T[:3, :3]).as_euler(&quot;xyz&quot;) # URDF의 rpy는 SciPy 소문자 &quot;xyz&quot;(6.2절) 2
+return [float(v) for v in T[:3, 3]], [float(v) for v in rpy]
+부모, xyz, rpy = &quot;base_link&quot;, [0.0, 0.0, 0.0], [0.0, 0.0, 0.0] 3
+for i, ((d, a, α, 오프셋), (아래, 위)) in enumerate(zip(DH_표, 한계_도), start=1):
+줄들 += [f&#x27; &lt;link name=&quot;link{i}&quot;/&gt;&#x27;,
+f&#x27; &lt;joint name=&quot;joint{i}&quot; type=&quot;revolute&quot;&gt;&#x27;,
+f&#x27; &lt;parent link=&quot;{부모}&quot;/&gt;&lt;child link=&quot;link{i}&quot;/&gt;&#x27;,
+f&#x27; &lt;origin xyz=&quot;{&quot; &quot;.join(f&quot;{v:.12g}&quot; for v in xyz)}&quot;&#x27; 4
+f&#x27; rpy=&quot;{&quot; &quot;.join(f&quot;{v:.12g}&quot; for v in rpy)}&quot;/&gt;&#x27;,
+&#x27; &lt;axis xyz=&quot;0 0 1&quot;/&gt;&#x27;, 5
+f&#x27; &lt;limit lower=&quot;{np.deg2rad(아래):.12g}&quot; upper=&quot;{np.deg2rad(위):.12g}&quot;&#x27;
+f&#x27; effort=&quot;1&quot; velocity=&quot;2&quot;/&gt;&#x27;,
+&#x27; &lt;/joint&gt;&#x27;]
+부모 = f&quot;link{i}&quot;
+xyz, rpy = 다음_원점(d, a, α, 오프셋) 6
+1 고정된 부분만의 변
+환. mm → m
+2 회전을 rpy 로. 소문
+자 xyz(24차시)
+3 첫 관절은 원점 그
+대로
+4 앞 관절이 남긴
+origin. 12자리
+5 모든 관절 축 = z
+6 다음 관절에 넘
+길 origin
+28차시 · 6.10 · 예제 06-urdf/마이코봇URDF.py 39~43, 49~59줄 28</pre></details></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 6.10 DH 식과 URDF 식의 대응" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH 식과 URDF 식의 대응
+DH 는 [관절 회전 · 고정 부분], URDF 는 [고정 부분(origin) · 관절 회전] 으로 묶는다. 곱하는 순서는 같고 괄호만 옮겼다.
+DH = [Rz(θ₁)·F₁] · [Rz(θ₂)·F₂] · [Rz(θ₃)·F₃] · …
+URDF = [Rz(θ₁)] · [F₁·Rz(θ₂)] · [F₂·Rz(θ₃)] · … · [F₆]
+Fi = Rz(오프셋i)·Tz(di)·Tx(ai)·Rx(αi) : DH i행의 움직이지 않는 부분 · 24차시 식 T자식 = T부모·이동·회전·축_회전 에서 초록 = 이동·회전, 노랑 = 축_회전
+URDF 관절 origin (초록, 24차시 이동·회전) axis · 각도 (노랑, 축_회전)
+joint1 제자리 (앞 장 ③) z · θ₁
+joint2 F₁ = DH 1행 (d 131.22mm, α π/2) z · θ₂
+joint3 ~ joint6 F₂ ~ F₅ (앞 장 ⑥ 이 차례로 넘김) z · θ₃ ~ θ₆
+flange_joint (fixed) F₆ (60~64줄) 없음
+왜 쪼갤 수
+있나?
+같은 z축 회
+전 둘은 각도
+를 더한 것과
+같다: Rz(θ
++ 오프셋) =
+Rz(θ)·Rz(오
+프셋). 그래
+서 오프셋은
+고정 부분 F
+로 보낼 수
+있다
+28차시 · 6.10 DH 와 URDF 의 묶음 · 06-urdf/마이코봇URDF.py 39~43, 49~64줄 · 다음 장에서 joint2 의 origin = F₁ 을 출력으로 확인 29</pre></details></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 6.10 만든 URDF의 joint2" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 만든 URDF의 joint2
+DH 1행(d = 131.22mm, α = π/2)이 joint2 의 origin 으로 들어갔다: 위로 0.13122m, x축으로 90도 기울임.
+b24_mycobot_dh.py 8~10줄
+글 = URDF() 1
+print(&quot;만든 URDF:&quot;, len(글.splitlines()), &quot;줄&quot;)
+print(&quot;\n&quot;.join(글.splitlines()[10:16])) # joint2 부분: DH 1행이 origin으로 들어갔다 2
+만든 URDF: 51 줄
+&lt;link name=&quot;link2&quot;/&gt;
+&lt;joint name=&quot;joint2&quot; type=&quot;revolute&quot;&gt;
+&lt;parent link=&quot;link1&quot;/&gt;&lt;child link=&quot;link2&quot;/&gt;
+&lt;origin xyz=&quot;0 0 0.13122&quot; rpy=&quot;1.57079632679 0 0&quot;/&gt;
+&lt;axis xyz=&quot;0 0 1&quot;/&gt;
+&lt;limit lower=&quot;-2.44346095279&quot; upper=&quot;2.44346095279&quot; effort=&quot;1&quot; velocity=&quot;2&quot;/&gt;
+DH 1행 joint2 origin 뜻
+d = 131.22 mm xyz = 0 0 0.13122 mm → m, 위(z)로
+α = π/2 rpy = 1.5708 0 0 x축으로 90도: joint2 의 회전축이 옆으로 눕는다
+J2 한계 ±140도 lower/upper = ∓2.443 도 → rad
+28차시 · 6.10 · 예제 06-urdf/b24_mycobot_dh.py 8~10줄 30</pre></details></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 6.10 DH와 URDF 검산" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.10 DH와 URDF 검산
+만든 URDF 와 DH 순기구학이 자세 1000개에서 1.9e-11 안에서 같다. 세 자세의 손끝도 찍어 본다.
+로봇 = URDF읽기.from_xml_string(글)
+이름들 = [f&quot;joint{i}&quot; for i in range(1, 7)]
+아래, 위 = np.deg2rad(np.array(한계_도)).T 1
+생성기 = np.random.default_rng(0)
+최대_차이 = 0.0
+for _ in range(1000): # 한계 안의 아무 자세 1000개
+q = 생성기.uniform(아래, 위)
+T = URDF_순기구학(로봇, dict(zip(이름들, q)), &quot;flange&quot;) 2
+최대_차이 = max(최대_차이, np.abs(T - DH_순기구학(q)).max()) 3
+print(f&quot;자세 1000개, DH와 URDF의 4×4 행렬 최대 차이: {최대_차이:.1e}&quot;)
+for 이름, 도 in [(&quot;모두 0도&quot;, [0, 0, 0, 0, 0, 0]), (&quot;어깨만 -90도&quot;, [0, -90, 0, 0, 0, 0]),
+(&quot;허리만 90도&quot;, [90, 0, 0, 0, 0, 0])]:
+T = DH_순기구학(np.deg2rad(도)) 4
+print(f&quot;{이름:8s} 손끝(mm) {깔끔(T[:3, 3] * 1000, 2)}&quot;
+f&quot; 손끝 z축 {깔끔(T[:3, 2], 3)}&quot;)
+1 관절 한계(도 → rad). .T 로 아래
+·위 두 줄로
+2 URDF 로 flange 까지
+3 DH 로 계산한 것과 칸마다 차이
+4 세 자세의 손끝 위치·방향
+1.9e-11 처음 6자리로 적었을
+땐 1.4e-5(0.014mm). 12자
+리로 늘려 없앴다
+자세 1000개, DH와 URDF의 4×4 행렬 최대 차이: 1.9e-11
+모두 0도 손끝(mm) [ 45.6 -63.4 412.67] 손끝 z축 [1. 0. 0.]
+어깨만 -90도 손끝(mm) [281.45 -63.4 85.62] 손끝 z축 [ 0. 0. -1.]
+허리만 90도 손끝(mm) [ 63.4 45.6 412.67] 손끝 z축 [0. 1. 0.]
+28차시 · 6.10 · 예제 06-urdf/b24_mycobot_dh.py 12~26줄 (빈 줄 생략, 줄 나눔) 31</pre></details></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 6.11 실습: 3관절 팔 손끝 궤적" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 실습: 3관절 팔 손끝 궤적
+오늘 배운 것을 모아 작은 팔 하나를 처음부터: xacro → 역기구학 → /joint_states → tf → 파일 → 그림.
+컨테이너
+b22_trace.py
+Windows
+b23 (uv)
+① xacro
+팔 적기 · 26차시
+② 역기구학
+원 위 점 → 각도 · 2일차
+③ /joint_states
+각도 발행 · 26차시
+④ tf
+손끝 기록 · 27차시
+⑤ trace.csv
+out 폴더
+⑥ trace.png
+그림
+점 73개마다 ②→③→④ 를 되풀이한다(약 18초). 링크 길이는 xacro 인자로 바꿀 수 있다
+팔
+SO-101 의 앞쪽 세 관절처럼
+허리 pan(z축) · 어깨 lift(y축) · 팔꿈치
+elbow(y축)
+그릴 원
+바닥 위 5cm 높이 · 중심 (0.22, 0) · 반지름
+0.08m · 72점(처음과 끝이 같은 73점)
+팔 치수
+받침 0.05 + 어깨 링크 0.05 → 어깨 축 높
+이 0.1m
+위팔 0.20m, 아래팔 0.18m
+28차시 · 6.11 무엇을 만드나 · 예제 06-urdf/세관절팔.urdf.xacro, b22_trace.py, b23_trace_plot_host.py 32</pre></details></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 6.11 세관절팔.urdf.xacro" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 세관절팔.urdf.xacro
+26차시의 rod_link 매크로에 질량을 받게 하고, 관절도 hinge 매크로로. 위팔·아래팔 길이는 명령줄 인자.
+&lt;xacro:arg name=&quot;upper&quot; default=&quot;0.20&quot;/&gt; &lt;!-- 위팔 길이(m) --&gt; 1
+&lt;xacro:arg name=&quot;fore&quot; default=&quot;0.18&quot;/&gt; &lt;!-- 아래팔 길이(m) --&gt;
+&lt;xacro:macro name=&quot;hinge&quot; params=&quot;name parent child z axis lower upper&quot;&gt; 2
+&lt;joint name=&quot;${name}&quot; type=&quot;revolute&quot;&gt;
+&lt;parent link=&quot;${parent}&quot;/&gt; &lt;child link=&quot;${child}&quot;/&gt;
+&lt;origin xyz=&quot;0 0 ${z}&quot;/&gt; &lt;axis xyz=&quot;${axis}&quot;/&gt;
+&lt;limit lower=&quot;${lower}&quot; upper=&quot;${upper}&quot; effort=&quot;3&quot; velocity=&quot;3&quot;/&gt;
+&lt;/joint&gt;
+&lt;/xacro:macro&gt;
+&lt;xacro:rod_link name=&quot;base_link&quot; length=&quot;0.05&quot; mass=&quot;0.3&quot;/&gt;
+&lt;xacro:hinge name=&quot;pan&quot; parent=&quot;base_link&quot; child=&quot;shoulder_link&quot;
+z=&quot;0.05&quot; axis=&quot;0 0 1&quot; lower=&quot;${-pi}&quot; upper=&quot;${pi}&quot;/&gt; 3
+&lt;xacro:rod_link name=&quot;shoulder_link&quot; length=&quot;0.05&quot; mass=&quot;0.1&quot;/&gt;
+&lt;xacro:hinge name=&quot;lift&quot; parent=&quot;shoulder_link&quot; child=&quot;upper_arm&quot;
+z=&quot;0.05&quot; axis=&quot;0 1 0&quot; lower=&quot;${-pi / 2}&quot; upper=&quot;${pi / 2}&quot;/&gt; 4
+&lt;xacro:rod_link name=&quot;upper_arm&quot; length=&quot;$(arg upper)&quot; mass=&quot;0.15&quot;/&gt;
+&lt;xacro:hinge name=&quot;elbow&quot; parent=&quot;upper_arm&quot; child=&quot;forearm&quot;
+z=&quot;$(arg upper)&quot; axis=&quot;0 1 0&quot; lower=&quot;${-2.6}&quot; upper=&quot;${2.6}&quot;/&gt; 5
+&lt;xacro:rod_link name=&quot;forearm&quot; length=&quot;$(arg fore)&quot; mass=&quot;0.1&quot;/&gt;
+1 길이 인자 둘
+2 관절 매크로: 범위도 인자로
+3 허리: z축, ±180도
+4 어깨: y축, ±90도
+5 팔꿈치: 위팔 끝, ±2.6rad ≈
+±149도
+파일 끝: tip_joint(fixed, z = $(arg
+fore)) 와 빈 tip 링크
+막대 반지름은 6줄 radius 0.015.
+visual · collision · 관성 공식이 모
+두 이 값(25차시 반지름 표)
+28차시 · 6.11 xacro로 팔 적기 · 예제 06-urdf/세관절팔.urdf.xacro (핵심 부분, 줄을 합쳐 실음) 33</pre></details></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 6.11 2링크 역기구학" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 2링크 역기구학
+허리는 목표 방향 pan = atan2(y, x). 남은 세로 평면은 2일차 2링크 공식: 코사인 법칙으로 팔꿈치, 그다음 어깨.
+cos e = (가로² + 세로² − L1² − L2²) / (2·L1·L2)
+e = elbow · 가로 = √(x² + y²), 세로 = z − 0.1 (어깨 높이: xacro 38·41줄의 z 0.05 + 0.05)
+lift = atan2(가로, 세로) − atan2(L2 sin e, L1 + L2 cos e)
+이 팔은 위(z)를 0도로 잰다 → atan2(세로, 가로) 가 아니라 atan2(가로, 세로) · 한 단계씩은 다음
+두 장
+가장 먼 점 (0.30, 0,
+0.05)
+대입 결과
+cos e (0.09 + 0.0025 − 0.04 − 0.0324) /
+0.072
+0.28 → 73.8도
+lift atan2(0.30, −0.05) − atan2(0.173,
+0.250)
+99.46 − 34.63 =
+64.83도
+가로: 허리 축에서 거리(m) · 세로: 어깨 기준 높이(m)
+닿지 않는 점은 cos e 가 1 보다 커진다 → np.clip 으로
+1 에 묶어 쭉 편 자세(e = 0)
+용어 atan2(y, x) 점 (x, y) 의 방향 각도. 사분면까지 맞게 준다 코사인 법칙 삼각형 세 변으로 한 각을 구하는 식
+28차시 · 6.11 역기구학 수식 · 숫자는 b22 와 같은 계산(반지름 0.08 원에서 가장 먼 점, 걸음 0) 34</pre></details></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 6.11 역기구학 한 단계씩 1/2: 허리와 팔꿈치" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 역기구학 한 단계씩 1/2: 허리와 팔꿈치
+[1] 허리를 목표 쪽으로 돌린다 → [2] 허리가 본 세로 평면의 2링크 문제로 바꾼다 → [3] 코사인 법칙으로 팔꿈치 e
+용어 e 위팔을 쭉 늘인 선에서 아래팔이 꺾인 각 (= URDF 의 elbow 각)
+28차시 · 6.11 · 목표 (0.30, 0, 0.05): 반지름 0.08 원에서 가장 먼 점(b22 걸음 0) · 그림: 28보강/그림_ik_단계.py 35</pre></details></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 6.11 역기구학 한 단계씩 2/2: 어깨" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 역기구학 한 단계씩 2/2: 어깨
+[4] 위에서 잰 목표 방향 γ → [5] 팔꿈치가 굽어 생긴 안쪽 각 β → [6] 어깨 lift = γ − β. 해는 둘인데 arccos 는 한쪽만 준다
+용어 γ, β 감마, 베타. 각도에 붙인 이름
+28차시 · 6.11 · 목표 (0.30, 0, 0.05): 반지름 0.08 원에서 가장 먼 점(b22 걸음 0) · 그림: 28보강/그림_ik_단계.py 36</pre></details></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 6.11 역기구학 함수: 길이는 URDF에서" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 역기구학 함수: 길이는 URDF에서
+링크 길이는 숫자로 다시 적지 않고 expand 한 URDF 에서 읽는다. 그래서 xacro 인자로 길이를 바꿔도 역기구학이 따라
+간다.
+urdf = subprocess.run([&quot;xacro&quot;, str(여기 / &quot;세관절팔.urdf.xacro&quot;)],
+capture_output=True, text=True, check=True).stdout
+로봇 = URDF.from_xml_string(urdf)
+L1 = 로봇.joint_map[&quot;elbow&quot;].origin.xyz[2] # 위팔 길이: URDF에서 읽는다 1
+L2 = 로봇.joint_map[&quot;tip_joint&quot;].origin.xyz[2] # 아래팔 길이
+어깨_높이 = 0.1 # 바닥에서 어깨(lift) 축까지
+def 역기구학(목표: np.ndarray) -&gt; np.ndarray:
+pan = np.arctan2(목표[1], 목표[0]) 2
+가로, 세로 = np.hypot(목표[0], 목표[1]), 목표[2] - 어깨_높이 3
+# 이 팔은 위(z)를 0도로 재므로 2링크 공식의 x 자리에 세로, y 자리에 가로를 넣는다
+c = (가로**2 + 세로**2 - L1**2 - L2**2) / (2 * L1 * L2) 4
+elbow = np.arccos(np.clip(c, -1, 1)) 5
+lift = (np.arctan2(가로, 세로) 6
+- np.arctan2(L2 * np.sin(elbow), L1 + L2 * np.cos(elbow)))
+return np.array([pan, lift, elbow])
+왜 xyz[2] (z)? 이 xacro 는 막대를 z 방향으로 세워 둔다 → 다음 관절까지 거리 = 관절 origin 의 z · subprocess.run xacro
+실행해 URDF 글 받기 · URDF.from_xml_string 글 → URDF 객체 · joint_map[&quot;elbow&quot;] 이름으로 관절 찾기
+1 URDF 에서 길이를 읽는다
+2 허리 방향 = 목표의 방향
+3 세로 평면의 가로·세로 거리
+4 코사인 법칙
+5 np.clip: 닿지 않을 때 nan 방지
+6 어깨 각
+어깨_높이 0.1 = pan 관절 z
+0.05(xacro 38줄) + lift 관절 z
+0.05(41줄). 길이와 달리 코드에
+직접 적었다 → 이 z 를 바꾸면 여
+기도 고쳐야 한다
+28차시 · 6.11 · 예제 06-urdf/b22_trace.py 9~24줄 (빈 줄·설명문 생략, 줄 나눔) 37</pre></details></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 6.11 각도를 보내고 tf로 기록하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 각도를 보내고 tf로 기록하기
+73점마다 역기구학 → 발행 → tf 로 원점 다섯 개 기록(팔 전체 모양을 그리려고). 한 줄 = 각도 3 + 원점 5×3 = 18칸.
+각 = np.linspace(0, 2 * np.pi, 73) 1
+목표들 = np.column_stack([0.22 + 0.08 * np.cos(각), 0.08 * np.sin(각),
+np.full_like(각, 0.05)])
+관절_이름 = [&quot;pan&quot;, &quot;lift&quot;, &quot;elbow&quot;]
+좌표계_이름 = [&quot;base_link&quot;, &quot;shoulder_link&quot;, &quot;upper_arm&quot;, &quot;forearm&quot;, &quot;tip&quot;]
+기록 = []
+with 상태_발행기(urdf), 연결() as 팔:
+for 목표 in 목표들:
+q = 역기구학(목표) 2
+시각 = 팔.관절_보내기(관절_이름, q) # 관절 각도를 발행하고 3
+원점들 = [팔.변환(&quot;base_link&quot;, 이름, 시각)[:3, 3] 4
+for 이름 in 좌표계_이름] # tf로 확인
+기록.append(np.concatenate([q, np.ravel(원점들)])) 5
+기록 = np.array(기록)
+손끝_tf = 기록[:, -3:]
+직접 = np.array([URDF_순기구학(로봇, dict(zip(관절_이름, 행[:3])), &quot;tip&quot;)[:3, 3] 6
+for 행 in 기록])
+print(f&quot;위팔 {L1}m, 아래팔 {L2}m / 점 {len(목표들)}개를 발행하고 tf로 손끝을 기록&quot;)
+print(f&quot;tf 손끝과 목표 원의 최대 차이 : {np.abs(손끝_tf - 목표들).max():.1e} m&quot;)
+print(f&quot;tf 손끝과 URDF 순기구학의 최대 차이: {np.abs(손끝_tf - 직접).max():.1e} m&quot;)
+1 0 ~ 2π 를 73점: 처음과 끝이 같다
+2 앞 장 역기구학
+3 26차시 도구로 발행
+4 좌표계 다섯 개 원점
+5 각도 셋 + 원점 15칸 = 한 줄
+6 같은 각도로 URDF 순기구학
+28차시 · 6.11 · 예제 06-urdf/b22_trace.py 28~46줄 (빈 줄 생략, 줄 나눔). 47~51줄: 허리 범위 출력, trace.csv 저장 38</pre></details></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 6.11 손끝 궤적 결과" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6.11 손끝 궤적 결과
+역기구학·URDF·tf2 가 한 줄로 맞물렸다(차이 1e-16m). 손끝은 원, 관절은 복잡한 곡선.
+위팔 0.2m, 아래팔 0.18m / 점 73개를 발행하고 tf로 손끝을 기록
+tf 손끝과 목표 원의 최대 차이 : 1.7e-16 m
+tf 손끝과 URDF 순기구학의 최대 차이: 2.2e-16 m
+허리 pan의 범위: -21.3~21.3도
+저장: trace.csv
+작업 공간(손끝)에서는 단순한 원인데 관절 공간에서는
+이렇게 생긴 곡선. 가장 가까운 점(걸음 36)에서 팔꿈치
+가 가장 굽는다(134.3도)
+용어 작업 공간 손끝 위치(x, y, z)로 보는 공간 관절 공간 관절 각도들로 보는 공간(2일차 3.1절)
+28차시 · 6.11 · 예제 06-urdf/b22_trace.py 출력 전체(44~46줄은 앞 장, 47~51줄은 허리 범위와 trace.csv 저장), 그림은 b23_trace_plot_host.py 와 같은 계산 39</pre></details></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 직접 실행 15분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 15분
+1. b22_trace.py → b23_trace_plot_host.py 를 차례로 돌려 trace.png 를 만
+든다 (b22 는 18초)
+2. lab28.py 로 upper:=0.25 fore:=0.15 를 주어 다시 기록한다. 역기구학 코드
+를 고치지 않았는데 원을 그릴까? 허리 범위는?
+3. 같은 파일로 반지름을 0.15, 0.18 로 키운다. 어느 쪽에서 손끝이 목표를 벗어
+날까? 관절 범위 limit 은 지켜질까?
+실행 (PowerShell, 06-urdf 폴더)
+docker run --rm --network none `
+-v &quot;${PWD}:/src:ro&quot; -v &quot;${PWD}\out:/out&quot; `
+-w /out python-book-ros:lyrical `
+python3 /src/lab28.py 0.18
+2번은 마지막 줄을 lab28.py 0.08 upper:=0.25 fore:=0.15 로
+그림: cd out 후 uv run python ..\개정
+\b23_trace_plot_host.py
+28차시 · 직접 실행 15분 · lab28.py 한 번에 18~19초 (06-urdf 폴더) 40</pre></details></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n8" src="s05.webp" alt="41쪽: 실습 돌아보기: 닿는 범위" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 돌아보기: 닿는 범위
+어깨 축에서 팔을 쭉 펴면 0.38m. 높이 차 0.05m 를 빼면 손끝이 닿는 가로 거리는 0.377m 까지다.
+√(0.38² − 0.05²) = 0.377 m
+직각삼각형: 빗변 = 쭉 편 팔 L1 + L2 = 0.38 · 높이 = 어깨 0.1 − 원 0.05 = 0.05 · 가로 =
+√(빗변² − 높이²) · 가장 안쪽 한계는 |L1 − L2| = 0.02
+반지름 가장 먼 점 결과
+0.08 0.30m 모두 닿는다
+0.15 0.37m 닿는다 (책: 안 닿는다)
+0.18 0.40m 16점 못 닿음, 최대 2.3cm
+못 닿는 점에서는 clip 이 팔을 쭉 펴서 손끝이 닿을 수 있는 가장 먼 원호를 따라간다.
+허리는 방향을 그대로 따르니 방향은 맞고 거리만 짧다
+책 6.11절 끝의 &quot;0.15m 로 키워 닿지 않는 점을 만들어 보라&quot;는 실제로는 닿는다
+(0.373 &lt; 0.377)
+28차시 · 실습 돌아보기 · 그림: 06-urdf/개정/그림_만들기.py (lab28 과 같은 계산) 41</pre></details></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n8" src="s05.webp" alt="42쪽: 실습 돌아보기: 관절 한계" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 돌아보기: 관절 한계
+반지름 0.18 에서 어깨 97.5도(limit 90), 팔꿈치 161.6도(limit 149). 그런데 아무 경고가 없다.
+가로: 걸음(원 위의 점 번호) · 세로: 관절 각도(도) · 점선 = URDF 의 limit · 색칠 = 넘은 구간
+왜 경고가 없나? URDF 의 limit 은 정보일 뿐이다. robot_state_publisher 는 받은 각도를
+검사하지 않고 그대로 쓴다
+그래서 누가 지키나? 각도를 보내는 쪽: 역기구학 코드, 제어기, 내일 7장의 서보 드라이버
+원 그림: 점선 = 목표 원 · 실선 = tf 손끝 · 점 = 벗어난 16점 · 노
+란 점선 = 닿는 가장 먼 원호
+반지름 0.15 에서도 모두 닿지만 팔꿈치가 154.5도
+로 limit 을 넘는다
+28차시 · 실습 돌아보기: 반지름 0.18m 의 원 · 그림: lab28_0.18.csv 의 손끝 궤적, 같은 계산의 관절 각도 그래프 42</pre></details></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n8" src="s05.webp" alt="43쪽: Q" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+xacro 인자로 위팔 길이를 0.25m로 바꿨습니다. 역기
+구학 코드가 저절로 따라온 이유는?
+가 xacro가 파이썬 코드를 고쳐 주어서 나 역기구학이 링크 길이를 expand 한 URDF에서 읽어서
+다 robot_state_publisher가 각도를 고쳐 보내서 라 tf2가 목표 점을 보간해서
+설계 교훈 로봇의 치수는 URDF 한 곳에만 적고 나머지는 거기서 읽는다
+28차시 · 확인 문제 43</pre></details></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n8" src="s05.webp" alt="44쪽: 28차시 정리" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>28차시 정리
+학습 목표 ⓪ 두 로봇의 사양을 읽는다 · ① SO-101 URDF 를 읽는다 · ② myCobot URDF 를 DH 표로 만든다 · ③ 손끝 궤적을 기록한다 · ④ 관절 공간과 작
+업 공간을 구분한다
+사양 가반·작업 반경·반복 정밀도는 조건이 붙은 값. 토크 τ = Σ m·g·r 로 직접 따진다(SO-101 쭉 편 팔 0.85 N·m)
+실물 URDF 같은 문법: axis z + rpy. URDF 가 없으면 DH 표로 뼈대를 만들고 다른 자료로 맞춰 본다(412.67mm)
+궤적 xacro → 역기구학 → /joint_states → tf: 손끝이 목표 원과 1.7e-16m. 손끝은 원, 관절은 곡선
+한계 닿지 않는 목표는 clip 으로 가장 가까운 자세. URDF 의 limit 은 아무도 대신 지켜 주지 않는다
+내일 6일차 ▶ 지어낸 각도를 진짜 각도로: 서보 · 센서 · 직렬 통신, 라즈베리파이와 Jetson
+28차시 · 정리 · 복습: 책 6.9 ~ 6.12절 44</pre></details></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n8" src="s05.webp" alt="45쪽: 5일차에 배운 것" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5일차에 배운 것
+24 URDF = link 와 joint 의 tree. 고치면 check_urdf. rpy 는 Rz @ Ry @ Rx
+25 visual · collision · inertial: 질량이 틀리면 움직임이 틀린다
+26 xacro 로 반복을 줄이고, robot_state_publisher 가 각도를 TF tree로
+27 T_A_B = lookup_transform(&quot;A&quot;, &quot;B&quot;), static·dynamic transform, 시간
+버퍼
+28 DH 표에서 URDF, 역기구학 → /joint_states → tf 로 손끝 궤적
+검산: 모두 같은 손끝
+2일차 순기구학 = URDF 순기구학(차이 0) =
+tf2(4.4e-16) = MuJoCo
+내일 6일차
+책 7장 하드웨어
+서보 모터와 센서 · 직렬 통신
+라즈베리파이와 Jetson
+서보 각도를 /joint_states 로
+숙제(선택): 오늘 직접 실행 중 못 한 것, 특히 28차시 lab28.py 반지름 실험. Docker 이미지는 내일도 쓰니 지우지 말 것
+5일차 마무리 · 복습: 책 6장 전체 45</pre></details></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n8" src="s05.webp" alt="46쪽: 부록 용어 사전 1/3" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 용어 사전 1/3
+28차시 본문의 용어 칸을 나온 순서로 모았다. 자세한 설명은 그 장에서.
+용어 뜻
+오픈 소스 하드웨어
+28차시
+설계 파일을 공개해 누구나 만들 수 있게 한 기계
+집게(gripper)
+28차시
+물건을 잡는 손. 여기서는 관절 하나로 연다
+onshape-to-robot
+28차시
+CAD 프로그램 Onshape 설계에서 URDF 를 뽑아 주는 도구
+DH 파라미터
+28차시
+관절 사이 관계를 네 숫자로 적는 로봇 공학의 표준 표기
+오프셋
+28차시
+관절 각도 0도일 때 실제 자세를 맞추려고 더하는 고정 각
+플랜지 flange
+28차시
+6번 관절 끝의 부착면. 그리퍼·카메라를 단다
+pymycobot
+28차시
+myCobot 제조사의 파이썬 라이브러리
+atan2(y, x)
+28차시
+점 (x, y) 의 방향 각도. 사분면까지 맞게 준다
+코사인 법칙
+28차시
+삼각형 세 변으로 한 각을 구하는 식
+부록 · 용어 사전 1/3 46</pre></details></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n8" src="s05.webp" alt="47쪽: 부록 용어 사전 2/3" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 용어 사전 2/3
+28차시 앞부분 &#x27;두 로봇과 사양&#x27; 장의 용어 칸을 나온 순서로 모았다.
+용어 뜻
+사양 제품의 크기·힘·속도를 숫자로 적은 것
+렌더 3D 모델을 컴퓨터로 그린 그림
+자유도 독립적으로 바꿀 수 있는 움직임의 수
+가반하중 payload. 손끝에 실을 수 있는 무게
+반복 정밀도 같은 명령을 되풀이할 때 도착점이 흩어지는 범위
+정확도 명령한 좌표와 실제 도착점의 차이
+백래시 기어 이 사이의 헐거움
+토크 회전시키는 힘. 힘 × 축까지 거리 (N·m)
+용어 뜻
+구동기 actuator. 전기를 움직임으로 바꾸는 장치
+엔코더 회전 각도를 숫자로 바꾸는 센서
+M5Stack ESP32 칩과 화면을 담은 작은 개발 보드
+펌웨어 제어기 칩 안의 프로그램
+ESP32 Wi-Fi·블루투스가 든 작은 마이크로컨트롤러 칩
+드래그 티칭 손으로 끌어 움직여 동작을 가르치는 방법
+데이지 체인 부품을 한 줄로 줄줄이 잇는 연결
+PLA 3D 프린터용 식물성 플라스틱
+부록 · 용어 사전 2/3 47</pre></details></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 48</span><span class="dk-tag">28차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a></span></div><div class="dk-frame"><img class="k7 n8" src="s05.webp" alt="48쪽: 부록 용어 사전 3/3" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 용어 사전 3/3
+28차시 앞부분 &#x27;두 로봇과 사양&#x27; 장의 용어 칸을 나온 순서로 모았다.
+용어 뜻
+버스 서보 한 통신선을 나눠 쓰고 ID 로 구별하는 서보
+정지 토크 stall torque. 멈춘 채 낼 수 있는 최대 토크
+RPM 분당 회전수
+호의 길이 s = r·θ (θ 는 rad)
+선속도 v = r·ω
+원격 조종 teleoperation. 사람이 떨어진 곳에서 로봇을 움직
+임
+모방 학습 사람의 시연을 따라 하도록 배우는 학습
+에피소드 시연 한 번의 기록
+용어 뜻
+협동 로봇 cobot. 사람 옆에서 일하도록 만든 로봇 팔
+파동 기어 작고 백래시가 거의 없는 감속기
+데이터셋 학습용으로 모은 기록 묶음
+VLA 영상·문장을 받아 로봇 동작을 내는 모델
+궤적 trajectory. 시간에 따른 위치 기록
+ArUco 위치·방향을 읽기 쉬운 흑백 사각 표식
+손-눈 보정 카메라와 로봇 좌표 사이 변환을 구하는 일
+부록 · 용어 사전 3/3 48</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 로봇 기초 5일차 28차시 SO-101과 myCobot, 손끝 궤적 실습.pdf(11,970,149바이트, 2026-11-23 09:03 저장, sha256 da4eb7cc543770d7…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

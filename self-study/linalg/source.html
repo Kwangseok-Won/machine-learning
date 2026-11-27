@@ -1,0 +1,924 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>벡터 공간에서 노름과 랭크까지</title>
+<style>
+:root{
+/* layout: one reading column; each figure is a card with the drawing on top and controls + live readouts under it (side by side from 860px) */
+--bg:#f3f4f7;--panel:#ffffff;--ink:#1d1f23;--muted:#5b616b;--axis:#7a818c;--grid:#dde0e5;--line:#d3d7de;
+--c1:#1a7f37;--c2:#c9361f;--c3:#1d63d8;--res:#7c3aed;--spn:#9a6700;--nul:#0b7285;
+--font:system-ui,-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+--num:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0d10;--panel:#121417;--ink:#e8e6e3;--muted:#a3a9b3;--axis:#7d8590;--grid:#2a2f36;--line:#30363e;--c1:#4cc46e;--c2:#ff7f66;--c3:#79acff;--res:#c4a1ff;--spn:#e3b341;--nul:#3cc9d6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d10;--panel:#121417;--ink:#e8e6e3;--muted:#a3a9b3;--axis:#7d8590;--grid:#2a2f36;--line:#30363e;--c1:#4cc46e;--c2:#ff7f66;--c3:#79acff;--res:#c4a1ff;--spn:#e3b341;--nul:#3cc9d6;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+.wrap{max-width:920px;margin-inline:auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2,h3,p,ul,ol,figure,dl{margin:0}
+h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.22;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.28rem;line-height:1.35;font-weight:750;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+a{color:var(--c3);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.lede{max-width:40em;font-size:1.05rem}
+.how{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;color:var(--muted)}
+.how li{display:flex;align-items:center;gap:6px}
+.sw{width:30px;height:10px;flex:none}
+.hdot{width:12px;height:12px;border-radius:50%;background:var(--res);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--res);margin:0 5px;flex:none}
+.step{display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px}
+.step>header{display:flex;gap:12px;align-items:flex-start}
+.no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}
+.step>p{max-width:40em}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px;min-width:0}
+.fh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.fno{font-size:.78rem;font-weight:800;letter-spacing:.04em;padding:1px 8px;border:1.5px solid var(--ink);border-radius:4px}
+.fh strong{font-size:1.02rem;font-weight:700}
+.predict{font-size:.92rem;padding:8px 12px;border:1.5px dashed var(--axis);border-radius:6px}
+.predict b{margin-right:6px}
+figcaption{font-size:.9rem;color:var(--muted);max-width:44em}
+.fig-body{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.fig-body{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.fig{padding:16px}}
+.stage{position:relative;width:100%;max-width:440px;margin-inline:auto;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel);-webkit-user-select:none;user-select:none}
+.stage svg{display:block;width:100%;height:auto}
+.stage text{font-family:var(--font);font-size:12px;fill:currentColor}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.sl{display:grid;grid-template-columns:minmax(5.5em,auto) minmax(0,1fr) minmax(3.2em,auto);gap:8px;align-items:center;min-height:40px;font-size:.88rem}
+.sl input{width:100%;min-width:0;accent-color:var(--res);height:28px}
+.sl output{font-variant-numeric:tabular-nums;text-align:right;font-weight:650}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.b{min-height:40px;padding:0 12px;border:1px solid var(--axis);background:var(--bg);color:var(--ink);border-radius:6px;font:inherit;font-size:.86rem;cursor:pointer}
+.b[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.out{display:grid;grid-template-columns:minmax(4.2em,max-content) minmax(0,1fr);gap:6px 10px;font-size:.9rem;line-height:1.5;font-variant-numeric:tabular-nums;align-items:baseline}
+.out>div{display:contents}
+.out dt{color:var(--muted);font-size:.8rem;max-width:8.5em}
+.out dd{margin:0;min-width:0}
+.out>.nt{display:block;grid-column:1/-1;padding:7px 10px;border:1px solid var(--axis);border-radius:6px}
+.out>.nt.bad{border-style:dashed}
+b{font-weight:680}
+.mx{display:inline-grid;gap:0 10px;padding:1px 6px;border:solid var(--ink);border-width:0 1.5px;border-radius:5px;text-align:right;line-height:1.35;vertical-align:middle}
+.mx i{font-style:normal;font-weight:650}
+.bar{display:block;height:8px;border:1px solid var(--axis);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--res)}
+.h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:transparent;border-radius:50%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.h::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2.5px var(--panel),0 0 0 4px currentColor}
+.h.on{cursor:grabbing}
+.h:focus-visible{outline:2px solid var(--ink);outline-offset:-6px}
+.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}.res{color:var(--res)}.spn{color:var(--spn)}.nul{color:var(--nul)}.ink{color:var(--ink)}.mut{color:var(--muted)}
+.s{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:currentColor;stroke:none}
+.w1{stroke-width:1}.w2{stroke-width:1.6}.w3{stroke-width:2.6}.w4{stroke-width:3.4}.w5{stroke-width:5}.w7{stroke-width:8}
+.d1{stroke-dasharray:7 4.5}.d2{stroke-dasharray:.1 5.5}.d3{stroke-dasharray:9 4 1 4}
+.fa{opacity:.55}.fa2{opacity:.3}.fa3{opacity:.1}
+.g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--axis);stroke-width:1.2}
+.stage text.tk{font-size:10px;fill:var(--muted)}
+.stage text.lb{font-size:12.5px;font-weight:680;paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.stage text.sm{font-size:11px}
+.lat{fill:var(--muted);opacity:.6}
+.ring{fill:var(--panel);stroke:currentColor;stroke-width:2}
+.pn{fill:none;stroke:var(--line);stroke-width:1}
+.bgl{stroke:var(--res);opacity:.32}.ngl{stroke:var(--c3);opacity:.42}
+.sqr{fill:var(--ink);fill-opacity:.13;stroke:var(--ink);stroke-width:1.2}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tg{font-style:normal;font-size:.76rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--ink);white-space:nowrap}
+.tg.n{border-style:dashed}
+.map{list-style:none;padding:0;display:grid;counter-reset:st}
+.map li{counter-increment:st;position:relative;padding-left:42px}
+.map li::before{content:counter(st);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:.8rem;font-weight:800;background:var(--panel);z-index:1}
+.map li::after{content:"";position:absolute;left:14px;top:36px;bottom:-8px;width:1.5px;background:var(--axis)}
+.map li:last-child::after{display:none}
+.map a{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;min-height:44px;padding:8px 0;color:inherit;text-decoration:none}
+.map a span{color:var(--muted);font-size:.86rem}
+@media (min-width:720px){.map{grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:32px}.map li:nth-child(6)::after{display:none}}
+.see{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.see ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+.see li span{display:inline-block;min-width:4.6em;color:var(--muted);font-size:.78rem;font-weight:700}
+.note{font-size:.9rem;padding:8px 12px;border-left:3px solid var(--axis);max-width:44em}
+.up{font-size:.84rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:700}
+.cv{display:flex;gap:10px}
+.cv figure{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.cv canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border:1px solid var(--axis);border-radius:4px;background:#808080}
+</style>
+<div class="wrap" lang="ko">
+<header class="top">
+<p class="eyebrow">보고서와 함께 보는 그림</p>
+<h1>벡터 공간에서 노름과 랭크까지</h1>
+<p class="lede">랭크(rank)는 변환 뒤에 살아남는 차원을 세고, 노름(norm)은 크기를 잽니다. 보고서의 열두 계단을 그림으로 다시 오릅니다. 그림마다 먼저 예측하고, 끌어 보고, 숫자로 검산해 보세요.</p>
+<ul class="how" aria-label="그림 읽는 법">
+<li><span class="hdot"></span>고리 달린 점은 끌 수 있음 (단추와 슬라이더로도 같은 상태에 감)</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="28" y2="5" class="s w3 c1"/></svg>첫째 벡터·열</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="28" y2="5" class="s w3 d1 c2"/></svg>둘째 벡터·열</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="28" y2="5" class="s w3 d3 c3"/></svg>셋째</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="22" y2="5" class="s w4 res"/><circle cx="24" cy="5" r="3.5" class="ring res"/></svg>결과</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="28" y2="5" class="s w5 spn"/></svg>생성·열공간</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="28" y2="5" class="s w4 d2 nul"/></svg>영공간</li>
+<li><svg class="sw" viewBox="0 0 30 10" aria-hidden="true"><line x1="2" y1="5" x2="28" y2="5" class="s w2 d1 mut"/></svg>원점을 지나지 않는 집합</li>
+</ul>
+<p class="eyebrow">그림 번호는 보고서와 같습니다. 번호가 건너뛰는 곳은 보고서에서 추가·선택으로 표시한 그림입니다.</p>
+</header>
+
+<figure class="fig" id="fig1">
+<div class="fh"><span class="fno">그림 1</span><strong>여정 지도</strong></div>
+<div class="tags"><span class="tg r">랭크 = 몇 차원이 살아남나</span><span class="tg n">노름 = 얼마나 큰가</span></div>
+<ol class="map">
+<li><a href="#s1"><b>벡터</b><span>화살표이자 숫자 목록</span></a></li>
+<li><a href="#s2"><b>선형결합·생성·독립</b><span>섞어서 닿는 곳</span></a></li>
+<li><a href="#s3"><b>기저·차원·좌표</b><span>좌표를 하나로 정하는 자</span></a></li>
+<li><a href="#s4"><b>부분 공간</b><span>원점을 품고 닫힌 집합</span></a></li>
+<li><a href="#s5"><b>행렬 = 변환</b><span>기저의 도착지를 적은 표</span></a></li>
+<li><a href="#s6"><b>내적</b><span>길이·각도·정사영</span></a></li>
+<li><a href="#s7"><b>노름</b><span>길이를 재는 여러 방법</span><i class="tg n">노름</i></a></li>
+<li><a href="#s8"><b>열공간과 랭크</b><span>살아남는 차원</span><i class="tg r">랭크</i></a></li>
+<li><a href="#s9"><b>영공간</b><span>사라지는 입력과 차원의 장부</span><i class="tg r">랭크</i></a></li>
+<li><a href="#s10"><b>특잇값 분해(SVD)</b><span>둘을 잇는 다리</span><i class="tg r">랭크</i><i class="tg n">노름</i></a></li>
+<li><a href="#s11"><b>ML 응용</b><span>압축과 병목</span><i class="tg r">랭크</i><i class="tg n">노름</i></a></li>
+<li><a href="#s12"><b>로봇 팔</b><span>특이 자세와 여유</span><i class="tg r">랭크</i><i class="tg n">노름</i></a></li>
+</ol>
+<figcaption>화살표 하나에서 출발해 화살표를 섞고(생성), 좌표를 정하고(기저), 공간 속 평평한 방(부분 공간)을 찾은 뒤, 공간 전체를 움직이는 기계(행렬)를 만납니다. 마지막에는 두 가지를 잽니다. 몇 차원이 살아남는가(랭크), 그리고 얼마나 큰가(노름). 단계를 누르면 그 자리로 갑니다.</figcaption>
+</figure>
+
+<section class="step" id="s1">
+<header><span class="no">1</span><h2>벡터는 화살표이자 숫자 목록이고, 기저가 그 둘을 잇는다</h2></header>
+<p>벡터(vector)는 공간 속을 가리키는 화살표이면서 순서가 있는 숫자 목록입니다. 원점과 기저 î=(1,0), ĵ=(0,1)을 정하면 화살표 하나와 수의 쌍 하나가 정확히 짝지어지고, 좌표는 꼬리에서 끝까지 가는 방법을 적은 지시문이 됩니다. 화살표는 어디로 옮겨 그려도 같은 벡터입니다. 숫자 목록은 3차원을 넘어서도 그대로 통해서, 6관절 로봇 팔의 자세도 ℝ⁶의 벡터입니다.</p>
+<figure class="fig" id="fig2" data-alt="격자 위의 화살표 하나. 끝점을 끌면 숫자 목록이 바뀌고, 아래에 여섯 성분짜리 목록이 막대로 그려져 있다.">
+<div class="fh"><span class="fno">그림 2</span><strong>벡터의 두 얼굴</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>화살표를 통째로 다른 곳으로 옮기면 숫자 목록은 바뀔까요?</p>
+<figcaption>화살표 끝을 끌면 목록이 함께 바뀝니다. 꼬리를 (1,1)로 옮기면 끝은 (4,3)이 되지만 목록은 (3,2) 그대로입니다. 끝점에서 시작점을 뺀 값이 벡터이기 때문입니다. 아래 막대 여섯 개는 로봇 팔 자세 q∈ℝ⁶을 같은 방식의 목록으로 보여 줍니다(막대 값은 예시용).</figcaption>
+</figure>
+<p>벡터가 할 줄 아는 일은 두 가지뿐입니다. 덧셈은 이어 붙이기이고, 스칼라배(scalar multiplication)는 자기 직선 위에서 늘이기·줄이기·뒤집기입니다. 경사 하강법의 한 걸음 θ←θ−η∇L도 벡터 하나를 늘여 다른 벡터에 더하는 일입니다.</p>
+<figure class="fig" id="fig3" data-alt="두 벡터 a와 b, 그 합 a+b가 평행사변형의 대각선으로 그려지고, b의 직선 위에 c배 한 벡터가 놓인다.">
+<div class="fh"><span class="fno">그림 3</span><strong>더하기와 늘이기</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>c=−1이면 c·b는 어디에 놓일까요?</p>
+<figcaption>a=(1,2)와 b=(3,1)을 끌어 보세요. a+b=(1+3, 2+1)=(4,3)은 b의 복사본을 a의 끝에 이어 붙인 곳이자 평행사변형의 대각선입니다. 슬라이더 c는 c·b를 b의 직선 위에서 움직입니다. c=1.5이면 (4.5,1.5), c=−1이면 (−3,−1)입니다. 옮겨 그린 화살표는 '복사본'이라고 표시했습니다.</figcaption>
+</figure>
+<aside class="see" data-step="1"></aside>
+</section>
+
+<section class="step" id="s2">
+<header><span class="no">2</span><h2>선형결합이 닿는 곳이 생성이고, 군더더기가 없으면 선형 독립이다</h2></header>
+<p>벡터 몇 개를 각각 몇 배씩 늘여 더한 것이 선형결합(linear combination)이고, 선형결합으로 닿을 수 있는 모든 곳이 생성(span)입니다. a=(1,2), b=(3,1)은 det[a b]=−5≠0이라 평면 전체를 생성합니다. 예컨대 (7,4)=1·a+2·b입니다. b를 (2,4)=2a로 바꾸면 무엇을 섞어도 a의 배수뿐이라 생성이 직선 y=2x로 무너집니다. 생성을 줄이지 않고 뺄 수 있는 벡터가 있으면 선형 종속(linear dependence)이고, 0을 만드는 방법이 '계수가 모두 0'뿐이면 선형 독립(linear independence)입니다.</p>
+<figure class="fig" id="fig4" data-alt="벡터 a와 b의 정수배 조합이 점 격자로 그려져 있다. b를 a와 같은 직선 위로 옮기면 격자가 직선 하나로 무너진다.">
+<div class="fh"><span class="fno">그림 4</span><strong>선형결합과 생성(span)</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>b를 어디에 두면 생성이 직선이 될까요? 짐작한 곳을 먼저 정하고 끌어 보세요.</p>
+<figcaption>회색 점은 a와 b의 정수배 조합입니다. 계수 슬라이더로 목표 (7,4)=1·a+2·b를 맞힌 뒤 b를 (2,4)로 끌어 보세요. 점들이 직선 y=2x 하나로 무너지고 det가 −5에서 0이 되며, (1,0)은 닿을 수 없는 점이 됩니다. 생성은 평행사변형 한 칸이 아니라 그림 밖으로 끝없이 이어집니다.</figcaption>
+</figure>
+<figure class="fig" id="fig5" data-alt="벡터들을 계수배 하여 꼬리–끝으로 이어 붙인 사슬. 마지막 끝이 원점으로 돌아오면 다각형이 닫혀 벡터들이 종속임을 보여 준다.">
+<div class="fh"><span class="fno">그림 5</span><strong>선형 독립 판별기: 다각형 닫기</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>(1, 2)와 (2, 4)를 각각 몇 배 해서 이어 붙이면 출발점으로 돌아올까요? (1, 0)과 (1, 1)은요?</p>
+<figcaption>계수 슬라이더로 벡터를 늘이거나 뒤집어 꼬리–끝으로 이어 붙입니다. 마지막 끝이 원점으로 돌아오면(합 = 0) 계수가 모두 0은 아닌데도 0을 만든 셈이라 벡터들은 종속이고, 한 벡터를 나머지의 선형결합으로 쓸 수 있습니다. (1, 2)와 (2, 4)는 c = (2, −1)(또는 그 배수), (1, 0)·(0, 1)·(1, 1)은 c = (1, 1, −1), 3차원의 (3, −4, 7)·(1, 2, 5)·(2, −1, 6)은 c = (1, 1, −2)로 닫힙니다. 셋째 묶음은 어느 두 벡터도 평행하지 않지만 셋이 한 평면(주황) 위에 있어서 종속입니다. (1, 0)과 (1, 1)은 계수가 모두 0일 때만 닫힙니다(독립). 판독값 '독립인 방향의 수'는 8절에서 랭크라는 이름으로 다시 나옵니다.</figcaption>
+</figure>
+<aside class="see" data-step="2"></aside>
+</section>
+
+<section class="step" id="s3">
+<header><span class="no">3</span><h2>기저는 좌표를 하나로 정하는 자이고, 그 눈금의 개수가 차원이다</h2></header>
+<p>기저(basis)는 공간을 생성하면서 선형 독립인 벡터들의 집합입니다. 생성 조건은 모든 벡터에 좌표가 있음을, 독립 조건은 그 좌표가 하나뿐임을 보장합니다. 기저의 벡터 개수는 어떻게 골라도 같고, 그 개수가 차원(dimension)입니다. 좌표는 화살표 자체가 아니라 어떤 자로 재느냐에 달려 있습니다. 기저가 거의 평행해지면 좌표가 폭발하는데, 그 폭발을 조건수(condition number)가 잽니다.</p>
+<figure class="fig" id="fig6" data-alt="표준 격자 위에 기저 b1, b2로 만든 기운 격자가 겹쳐 있고, 같은 점 x의 좌표가 두 격자에서 다르게 읽힌다.">
+<div class="fh"><span class="fno">그림 6</span><strong>기저와 좌표</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>b₂를 b₁ 쪽으로 눕히면 x의 B-좌표는 커질까요, 작아질까요?</p>
+<figcaption>같은 점이 표준 격자에서는 (3,2), b₁=(1,0)과 b₂=(1,1)로 만든 기운 격자에서는 [1,2]입니다(x=1·b₁+2·b₂). 슬라이더로 b₂=(1,ε)를 b₁ 쪽으로 눕히면 좌표가 (−1,4) → (−17,20) → (−197,200)으로 폭발하고, ε=0에서는 기저가 아닙니다. 굵은 선은 b₁ 방향으로 몇 칸, b₂ 방향으로 몇 칸 가는지를 보여 줍니다.</figcaption>
+</figure>
+<aside class="see" data-step="3"></aside>
+</section>
+
+<section class="step" id="s4">
+<header><span class="no">4</span><h2>원점을 품고 닫혀 있으면 부분 공간이고, 여덟 공리를 지키면 무엇이든 벡터다</h2></header>
+<p>부분 공간(subspace)은 덧셈과 스칼라배에 닫혀 있는, 비어 있지 않은 부분집합입니다. 판별은 세 가지 시험입니다. 0을 포함하는가, 두 원소의 합이 그 안에 있는가, 몇 배를 해도 그 안에 있는가. 직선 y=2x는 통과하지만 한 칸 옮긴 y=2x+1은 통과하지 못합니다. 곧고 평평하다고 다 부분 공간은 아니며, 원점을 지나지 않는 것은 아핀(affine) 집합입니다. 덧셈과 스칼라배의 여덟 공리만 지키면 다항식·함수·이미지·단어 임베딩도 모두 벡터입니다.</p>
+<figure class="fig" id="fig7" data-alt="직선 y=2x+c와 그 위의 두 점 p, q. 원점 포함, 합, 스칼라배 세 시험의 결과가 표시된다.">
+<div class="fh"><span class="fno">그림 7</span><strong>부분 공간 판별기</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>직선을 원점에서 조금만 떼어 놓으면 세 시험 가운데 몇 개가 깨질까요?</p>
+<figcaption>직선 y=2x+c를 슬라이더로 옮기며 세 시험을 해 보세요. c=0(=span{a})에서는 모두 ✓입니다. c=1에서는 p=(0,1), q=(1,3)의 합 (1,4)가 직선 밖으로 나가고 세 시험이 한꺼번에 ✗가 됩니다. 다른 단추는 제1사분면, 두 축의 합집합, 단위원이 어디서 탈락하는지 보여 줍니다. 평면의 부분 공간은 {0}, 원점을 지나는 직선, 평면 전체뿐입니다.</figcaption>
+</figure>
+<p class="note">ℝ²는 ℝ³의 부분 공간이 아닙니다. 원소가 수 두 개짜리 목록이라 애초에 부분집합이 아니기 때문입니다. 부분 공간인 것은 평면 z=0이고, 이것이 ℝ²와 모양이 같을(동형) 뿐입니다.</p>
+<aside class="see" data-step="4"></aside>
+</section>
+
+<section class="step" id="s5">
+<header><span class="no">5</span><h2>행렬은 기저의 도착지를 적은 표이고, Ax는 열들의 선형결합이다</h2></header>
+<p>선형 변환(linear transformation)은 격자선을 곧고 평행하고 같은 간격으로 유지하며 원점을 제자리에 둡니다. 기저 벡터 î, ĵ가 어디에 도착하는지만 알면 나머지 모든 점이 따라오고, 그 도착지를 차례로 적은 것이 행렬의 열입니다. 그래서 Ax는 열들의 선형결합입니다. A=[a b]=[[1,3],[2,1]]이면 A·(1,2)=1·a+2·b=(7,4)이고, 2단계의 질문 "(7,4)를 a와 b로 만들 수 있는가"는 곧 "Ax=(7,4)를 풀 수 있는가"입니다. 열이 종속이면 평면 전체가 직선으로 짓눌립니다.</p>
+<figure class="fig" id="fig9" data-alt="옅은 원래 격자 위에 행렬로 변형된 새 격자가 그려져 있다. 두 열 벡터를 끌면 격자 전체가 따라 변형된다.">
+<div class="fh"><span class="fno">그림 9</span><strong>행렬은 공간의 변형이다</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>ĵ의 도착점을 î의 도착점과 같은 직선 위에 놓으면 격자는 어떻게 될까요?</p>
+<figcaption>î와 ĵ의 도착점(행렬의 두 열)을 끌면 새 격자가 곧고, 평행하고, 같은 간격인 채로 변형됩니다. 기본값 A=[[1,3],[2,1]]에서 입력 (1,2)는 a₁ 방향 1칸, a₂ 방향 2칸인 (7,4)에 도착하고, 색칠한 정사각형은 넓이가 5배가 되며 방향이 뒤집힙니다(det=−5). '직선으로 찌그러뜨리기'를 누르면 격자 전체가 y=2x로 무너져 랭크 1이 됩니다. '변환 재생'은 회전–늘이기–회전 경로로 중간 단계를 보여 줍니다. 방향이 뒤집히는 변환은 도중에 한 번 납작해집니다.</figcaption>
+</figure>
+<aside class="see" data-step="5"></aside>
+</section>
+
+<section class="step" id="s6">
+<header><span class="no">6</span><h2>내적 하나에서 길이·각도·직교·정사영이 모두 나온다</h2></header>
+<p>내적(dot product)에는 두 얼굴이 있습니다. 기하학적으로는 ‖u‖‖v‖cos θ이고, 대수적으로는 성분끼리 곱해 더한 값입니다. a·b=1·3+2·1=5, ‖a‖=√5, ‖b‖=√10이므로 cos θ=5/√50≈0.7071, θ=45°입니다. 내적이 0이면 직교(orthogonal)이고, 정사영(projection)은 한 벡터가 다른 벡터의 직선에 드리우는 그림자입니다. b를 a 위로 내리면 그림자가 정확히 (1,2)이고 남는 잔차 (2,−1)은 a와 직교합니다. ‖v‖=√(v·v)가 다음 단계의 유클리드 노름입니다.</p>
+<figure class="fig" id="fig10" data-alt="두 벡터 a, b와 사잇각, a의 직선 위로 내린 b의 그림자(정사영)와 그 그림자에 직각으로 선 잔차가 그려져 있다.">
+<div class="fh"><span class="fno">그림 10</span><strong>내적·각도·정사영</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>b를 a와 수직으로 세우면 a 위에 드리우는 그림자의 길이는 얼마일까요?</p>
+<figcaption>a=(1,2), b=(3,1)을 끌어 보세요. a·b=1·3+2·1=5, ‖a‖=√5, ‖b‖=√10이므로 cos θ=5/√50≈0.7071, θ=45°입니다. b를 a의 직선 위로 내린 그림자는 정확히 (1,2)이고, 남는 잔차 (2,−1)은 a와 직각입니다. 단추로 직교(b=(−2,1), 10=5+5), 같은 방향(cos θ=1), 반대 방향(cos θ=−1)을 확인하세요. 아래 막대는 코시–슈바르츠 부등식 |a·b| ≤ ‖a‖‖b‖와 삼각 부등식 ‖a+b‖ ≤ ‖a‖+‖b‖입니다.</figcaption>
+</figure>
+<aside class="see" data-step="6"></aside>
+</section>
+
+<section class="step" id="s7">
+<header><span class="no">7</span><h2>노름은 길이를 공리로 넓힌 것이고, 행렬 노름은 최대 늘림 배율이다</h2></header>
+<p>노름(norm)은 길이를 세 공리로 넓힌 것입니다. 0벡터만 길이가 0이고, ‖αx‖=|α|‖x‖이며, 삼각 부등식 ‖x+y‖≤‖x‖+‖y‖를 지킵니다. 같은 화살표도 재는 법에 따라 값이 다릅니다. a+b=(4,3)은 ℓ₁(성분 절댓값의 합)으로 7, ℓ₂(유클리드)로 5, ℓ∞(가장 큰 성분)로 4입니다.</p>
+<figure class="fig" id="fig11" data-alt="벡터 x와 그 길이를 재는 세 방법. 계단 경로, 화살표, 가장 긴 성분이 표시되고 x를 지나는 마름모, 원, 정사각형이 그려져 있다.">
+<div class="fh"><span class="fno">그림 11</span><strong>세 가지 길이</strong></div>
+<figcaption>x를 끌면 ℓ₁ 계단 경로, ℓ₂ 화살표, ℓ∞ 괄호(가장 긴 성분)와 함께 각 노름에서 x와 길이가 같은 점들인 마름모·원·정사각형이 그려집니다. 순서 ‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁ ≤ √2·‖x‖₂는 언제나 지켜집니다. 도전: 세 값이 같아지는 곳과 ℓ₁=√2·ℓ₂가 되는 곳을 찾아보세요.</figcaption>
+</figure>
+<p>노름의 성격은 길이가 1 이하인 점들을 모은 단위 공(unit ball)의 모양에 드러납니다. ℓ₁은 마름모, ℓ₂는 원, ℓ∞는 정사각형이고 이 순서로 포개집니다. 마름모의 꼭짓점이 축 위에 있다는 점이 ℓ₁ 벌점이 희소한 해를 만드는 이유이고, 10단계에서 같은 그림이 특잇값에 대해 다시 나옵니다.</p>
+<figure class="fig" id="fig12" data-alt="p 값에 따라 모양이 바뀌는 단위 공과 점 x. p=1은 마름모, p=2는 원, p=무한대는 정사각형이다.">
+<div class="fh"><span class="fno">그림 12</span><strong>단위 공의 변신</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>점 (0.6, 0.8)은 p=1인 공의 안에 있을까요, 밖에 있을까요?</p>
+<figcaption>p 슬라이더를 움직이면 단위 공이 마름모(p=1) → 원(p=2) → 정사각형(p=∞)으로 바뀝니다. 점 (0.6,0.8)은 원 위에 있지만 마름모 밖, 정사각형 안입니다. p&lt;1이면 모양이 안쪽으로 오목해지고 삼각 부등식이 깨집니다. 그때는 노름이 아닙니다.</figcaption>
+</figure>
+<p>행렬은 벡터를 옮기는 기계이므로 "벡터를 최대 몇 배로 늘일 수 있는가"라는 크기가 자연스럽습니다. 단위원 위의 모든 방향에 A를 적용한 상은 타원이고, 그 가장 긴 반지름이 스펙트럼 노름(spectral norm) ‖A‖₂입니다. 성분을 한 줄로 늘어놓고 ℓ₂ 길이를 잰 것은 프로베니우스 노름(Frobenius norm) ‖A‖_F입니다.</p>
+<figure class="fig" id="fig13" data-alt="왼쪽은 단위원 위의 방향 x, 오른쪽은 A가 보낸 Ax와 타원. x를 돌리면 늘어나는 배율이 바뀐다.">
+<div class="fh"><span class="fno">그림 13</span><strong>단위원이 타원으로: 방향 찾기</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>가장 많이 늘어나는 방향은 î일까요, ĵ일까요, 아니면 다른 방향일까요?</p>
+<figcaption>왼쪽 단위원 위의 x를 돌리면 오른쪽에서 Ax가 타원 위를 따라 돕니다. A=[[3,0],[4,5]]의 두 열 Aî=(3,4)와 Aĵ=(0,5)는 길이가 똑같이 5인데, 최대 배율 6.708=‖A‖₂는 그 사이의 대각선 방향 (0.7071, 0.7071)에서 나옵니다. 열의 길이만 보고는 행렬 노름을 알 수 없습니다. 최대와 최소 배율의 비가 조건수 κ입니다.</figcaption>
+</figure>
+<aside class="see" data-step="7"></aside>
+</section>
+
+<section class="step" id="s8">
+<header><span class="no">8</span><h2>랭크는 변환 뒤에 살아남는 차원의 수다</h2></header>
+<p>x를 무엇으로 고르든 Ax는 열들의 선형결합이므로, 가능한 출력 전체는 열들의 생성입니다. 이것이 열공간(column space) C(A)이고, 그 차원이 랭크(rank)입니다. 3×3 행렬이라면 랭크 3은 공간, 2는 평면, 1은 직선, 0은 점입니다. 정사각 행렬에서 det=0은 랭크 부족과 같은 말이지만, 랭크는 얼마나 잃었는지까지 말해 주고 정사각이 아닌 행렬에도 정의됩니다. 독립인 열의 수, 피벗의 수, 0이 아닌 특잇값의 수가 모두 같은 정수입니다.</p>
+<figure class="fig" id="fig14" data-alt="위는 입력 공간의 단위 정육면체와 영공간, 아래는 출력 공간에서 정육면체가 옮겨진 평행육면체와 열공간. 행렬식이 0이 되면 평행육면체가 평면으로 납작해진다.">
+<div class="fh"><span class="fno">그림 14</span><strong>3차원 찌그러뜨리기: 열공간과 랭크</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>det가 0이 되는 순간, 정육면체의 상은 어떤 모양이 될까요?</p>
+<figcaption>슬라이더 t로 A(t)=[[1,2,0],[2,4+t,1],[3,6,1]]의 det=t를 0으로 보내면, 아래 출력 공간에서 단위 정육면체의 상이 종이처럼 얇아지다가 평면 b₁+b₂−b₃=0에 눕습니다(랭크 3→2). 그 순간 위 입력 공간에는 0으로 가는 직선 span{(2,−1,0)}이 나타납니다. 단추로 공간 → 평면 → 직선 → 점을 차례로 보세요. 랭크 1 단추는 u=(1,2,3), v=(1,−1,2)의 바깥곱 uvᵀ입니다. 시점은 요(yaw) 슬라이더로 돌립니다.</figcaption>
+</figure>
+<aside class="see" data-step="8"></aside>
+</section>
+
+<section class="step" id="s9">
+<header><span class="no">9</span><h2>영공간은 사라지는 입력이고, 랭크–퇴화차수 정리가 차원의 장부를 맞춘다</h2></header>
+<p>영공간(null space) N(A)는 0으로 사라지는 입력들의 집합입니다. 열공간은 출력 공간에 살지만 영공간은 입력 공간에 삽니다. 영공간 방향으로 움직인 입력은 출력이 같으므로, Ax=b의 해 집합은 '특수해 하나 + 영공간 전체'라는 평행이동된 복사본입니다. b≠0이면 이 집합은 원점을 지나지 않아 부분 공간이 아닙니다. 랭크–퇴화차수 정리(rank–nullity theorem) n=r+(n−r)는 "입력 차원 = 살아남은 차원 + 사라진 차원"이라는 장부입니다.</p>
+<figure class="fig" id="fig16" data-alt="위는 입력 평면의 x와 영공간 직선, 아래는 출력 평면의 Ax와 열공간 직선. x를 영공간 방향으로 움직여도 Ax는 그대로다.">
+<div class="fh"><span class="fno">그림 16</span><strong>영공간과 랭크–퇴화차수</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>x를 (1,1) 방향으로 움직이면 아래의 Ax는 어떻게 될까요?</p>
+<figcaption>A=[[1,−1],[2,−2]]입니다. 위(입력 ℝ²)에서 x를 끌면 아래(출력 ℝ²)의 Ax는 열공간 직선 span{(1,2)} 위에서만 움직입니다. x를 점선 영공간 span{(1,1)}에 올리면 Ax=0입니다. 같은 출력으로 가는 입력들은 영공간과 평행한 회색 점선 x+N(A)를 이루는데, 원점을 지나지 않으면 부분 공간이 아닙니다. 출력 판을 눌러 목표 b를 찍어 보세요. b=(1,0)은 열공간 밖이라 해가 없습니다.</figcaption>
+</figure>
+<figure class="fig" id="fig17">
+<div class="fh"><span class="fno">그림 17</span><strong>네 부분 공간 큰 그림</strong></div>
+<div class="stage"><svg viewBox="0 0 320 334" role="img" aria-label="입력 공간에는 서로 수직인 행공간과 영공간이, 출력 공간에는 서로 수직인 열공간과 왼쪽 영공간이 있다. 행렬 A는 행공간을 열공간으로 일대일로 보내고 영공간을 0으로 보낸다.">
+<rect x="6" y="6" width="308" height="128" rx="6" class="pn"/><rect x="6" y="200" width="308" height="128" rx="6" class="pn"/>
+<text x="306" y="24" text-anchor="end" class="lb ink">입력 공간 ℝⁿ</text><text x="306" y="218" text-anchor="end" class="lb ink">출력 공간 ℝᵐ</text>
+<line x1="26" y1="98" x2="194" y2="50" class="s w3 c1"/><line x1="97.9" y1="31.7" x2="122.1" y2="116.3" class="s w4 d2 nul"/>
+<path d="M118.7 71.5L116.2 62.9L107.5 65.3" class="s w1 ink"/><circle cx="110" cy="74" r="3.5" class="f ink"/><text x="96" y="92" class="lb ink sm">0</text>
+<g class="c1"><text x="200" y="52" class="lb">행공간 C(Aᵀ)</text><text x="200" y="67" class="lb sm">r차원</text></g>
+<g class="nul"><text x="130" y="98" class="lb">영공간 N(A)</text><text x="130" y="113" class="lb sm">(n−r)차원</text></g>
+<line x1="26" y1="292" x2="194" y2="244" class="s w5 spn"/><line x1="97.9" y1="225.7" x2="122.1" y2="310.3" class="s w3 d3 c3"/>
+<path d="M118.7 265.5L116.2 256.9L107.5 259.3" class="s w1 ink"/><circle cx="110" cy="268" r="3.5" class="f ink"/><text x="96" y="286" class="lb ink sm">0</text>
+<g class="spn"><text x="200" y="246" class="lb">열공간 C(A)</text><text x="200" y="261" class="lb sm">r차원</text></g>
+<g class="c3"><text x="130" y="302" class="lb">왼쪽 영공간 N(Aᵀ)</text><text x="130" y="317" class="lb sm">(m−r)차원</text></g>
+<g class="ink"><line x1="34" y1="102" x2="34" y2="279" class="s w2"/><polygon points="34,287 30,277 38,277" class="f"/>
+<text transform="rotate(-90 22 192)" x="22" y="192" text-anchor="middle" class="lb sm">A: 행공간 → 열공간 (일대일)</text>
+<path d="M122 120C150 160 150 204 118.5 254.5" class="s w2"/><polygon points="114,262 121.8,256.1 115.2,252.3" class="f"/>
+<text x="150" y="172" class="lb sm">영공간 → 0</text></g>
+</svg></div>
+<div class="tw"><table>
+<tr><th>부분 공간 (사는 곳)</th><th>차원</th><th>예: A=[[1,2,0],[2,4,1],[3,6,1]], r=2</th></tr>
+<tr><td>행공간 C(Aᵀ) (입력)</td><td>r</td><td>span{(1,2,0), (0,0,1)}</td></tr>
+<tr><td>영공간 N(A) (입력)</td><td>n−r</td><td>span{(2,−1,0)} · 장부 n = 2 + 1</td></tr>
+<tr><td>열공간 C(A) (출력)</td><td>r</td><td>평면 b₁+b₂−b₃=0</td></tr>
+<tr><td>왼쪽 영공간 N(Aᵀ) (출력)</td><td>m−r</td><td>span{(1,1,−1)} · 장부 m = 2 + 1</td></tr>
+</table></div>
+<figcaption>입력 ℝⁿ은 서로 수직인 행공간(r차원)과 영공간(n−r차원)으로, 출력 ℝᵐ은 열공간(r차원)과 왼쪽 영공간(m−r차원)으로 나뉩니다. A는 행공간을 열공간으로 일대일로 옮기고 영공간을 통째로 0으로 보냅니다. 그래서 랭크 + 영공간의 차원 = n입니다. 차원과 각도를 그대로 그린 것이 아닌 개념도입니다.</figcaption>
+</figure>
+<aside class="see" data-step="9"></aside>
+</section>
+
+<section class="step" id="s10">
+<header><span class="no">10</span><h2>특잇값 분해가 노름과 랭크를 한 벡터 σ에 담는다</h2></header>
+<p>특잇값 분해(SVD) A=UΣVᵀ는 모든 행렬을 회전–늘이기–회전으로 쪼갭니다. 그래서 단위원의 상은 반축이 σ₁≥σ₂인 타원이고, 핵심 관계는 Avᵢ=σᵢuᵢ입니다. 크기와 랭크에 관한 양은 모두 특잇값 벡터 σ의 함수입니다. 랭크는 0이 아닌 σ의 개수, 스펙트럼 노름은 σ₁, 프로베니우스 노름은 √Σσᵢ², 핵 노름(nuclear norm)은 Σσᵢ, 조건수는 σ₁/σ_r, |det|는 Πσᵢ입니다. 앞의 k개 층만 남긴 절단 SVD가 가장 좋은 랭크 k 근사라는 것이 에커트–영(Eckart–Young) 정리입니다. 컴퓨터에서는 정확한 0이 거의 나오지 않으므로 랭크는 허용 오차보다 큰 σ의 개수로 셉니다.</p>
+<figure class="fig" id="fig18" data-alt="단위원이 세 단계를 거쳐 타원이 된다. 첫 회전, 축 방향 늘이기, 둘째 회전이다.">
+<div class="fh"><span class="fno">그림 18</span><strong>원이 타원으로: 회전–늘이기–회전</strong></div>
+<figcaption>단계 단추를 누를 때마다 단위원이 A=[[3,0],[4,5]]의 타원으로 한 단계씩 바뀝니다. 특잇값 (6.708, 2.236)과 고윳값 (5, 3)이 다르다는 점을 판독값에서 확인하세요. 타원의 반축은 행렬의 열이 아니라 v₁, v₂의 상 σ₁u₁, σ₂u₂입니다. '랭크 1' 단추는 σ₂를 0으로 보낸 가장 가까운 랭크 1 행렬 [[1.5,1.5],[4.5,4.5]]을 보여 줍니다. 원래 행렬과의 거리는 √5=σ₂입니다.</figcaption>
+</figure>
+<figure class="fig" id="fig19" data-alt="가로축 a, 세로축 b인 평면 위의 점 하나가 대각 행렬 diag(a, b)를 나타낸다. 그 점을 지나는 핵 노름 마름모, 프로베니우스 원, 스펙트럼 정사각형이 겹쳐 그려져 있고, 두 좌표축은 랭크 1 이하인 행렬이다.">
+<div class="fh"><span class="fno">그림 19</span><strong>σ 평면 위의 세 행렬 노름과 랭크</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>diag(1, 0)과 diag(0, 1)은 둘 다 랭크 1입니다. 둘의 평균인 ½I의 랭크는 얼마일까요?</p>
+<figcaption>대각 행렬 diag(a, b)의 특잇값은 |a|와 |b|이므로 평면 위의 점 (a, b) 하나가 행렬 하나입니다. 점을 끌면 그 점을 지나는 핵 노름 마름모(|a| + |b|), 프로베니우스 원(√(a² + b²)), 스펙트럼 정사각형(max(|a|, |b|))이 따라 움직입니다. 세 도형이 가로축과 만나는 자리가 곧 세 노름의 값이어서 ‖A‖₂ ≤ ‖A‖<sub>F</sub> ≤ ‖A‖<sub>*</sub>가 한눈에 보입니다. 기본값 diag(0.6, −0.8)은 랭크 2이고 ‖A‖<sub>*</sub> = 1.4, ‖A‖<sub>F</sub> = 1.0, ‖A‖₂ = 0.8입니다. 주황 두 축 위의 점이 랭크 1 이하인 행렬입니다. 랭크 1인 diag(1, 0)과 diag(0, 1)의 중점 ½I는 랭크 2이면서 핵 노름은 1이므로, 랭크는 볼록 함수가 아니고 점선 마름모(핵 노름 ≤ 1)가 그 볼록 포락선 역할을 합니다.</figcaption>
+</figure>
+<figure class="fig" id="fig20" data-alt="위: t를 줄일 때 σ₂가 로그 눈금에서 직선으로 내려오다 허용 오차 선 아래로 떨어지는 그래프. 아래: 랭크 3 행렬에 잡음을 섞은 50개 특잇값을 로그 눈금 위의 점으로 찍고, 끌 수 있는 허용 오차 선을 겹쳤다.">
+<div class="fh"><span class="fno">그림 20</span><strong>수치 랭크: 0은 어디서부터 0인가</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>정확히 랭크 3인 행렬에 10⁻¹⁰짜리 잡음을 섞으면, 기본 허용 오차로 센 랭크는 몇이 나올까요?</p>
+<figcaption>(가) 슬라이더로 t를 1에서 10⁻¹⁷까지 내려 보세요. A(t) = [[1, 2], [2, 4 + t]]는 det = t, σ₂ ≈ t/5, κ ≈ 25/t입니다. NumPy <code>matrix_rank</code>와 같은 기준(허용 오차 tol = σ₁·max(m, n)·ε ≈ 2.2×10⁻¹⁵)으로 세면, 이 페이지의 계산에서는 σ₂가 tol 아래로 내려가는 t ≈ 1.1×10⁻¹⁴에서 랭크가 2→1로 뒤집힙니다. t = 10⁻¹⁵이면 저장된 행렬은 아직 가역인데도 랭크 1이고, t가 약 4.4×10⁻¹⁶ 이하이면 float64에서 4 + t == 4가 되어 행렬이 정말 [[1, 2], [2, 4]]가 됩니다. (나) 정확히 랭크 3인 100×50 행렬에 가우스 잡음을 섞고 특잇값 50개를 로그 눈금 위의 점으로 봅니다(채운 점 = '내 tol'보다 큰 값). 기본 tol로 세면 잡음 0일 때만 3이고, 잡음이 10⁻¹⁰만 섞여도 50이 됩니다. 빨간 '내 tol' 선을 끌어 σ₃과 σ₄ 사이의 큰 간격에 놓으면 다시 3이 나옵니다(잡음 0.1에서 tol = 1이면 23). 실질 랭크를 알려 주는 것은 행렬식이 아니라 특잇값의 간격입니다.</figcaption>
+</figure>
+<aside class="see" data-step="10"></aside>
+</section>
+
+<section class="step" id="s11">
+<header><span class="no">11</span><h2>ML에서 랭크는 압축과 병목을 정하고, 노름은 그 대가를 잰다</h2></header>
+<p>선형 층 y=Wx의 출력은 W의 열공간을 벗어나지 못합니다. 흑백 이미지는 밝기 값의 행렬이므로 SVD로 층을 나누고 앞의 k개만 남기면, 저장할 수가 mn개에서 k(m+n+1)개로 줄어듭니다. 랭크는 그림의 복잡함이 아니라 행과 열이 얼마나 서로를 닮았는지를 따릅니다. LoRA는 가중치 변화량을 ΔW=BA(랭크 r 이하)로 제한해, 4096×4096 행렬에서 r=8이면 학습할 수를 256분의 1로 줄입니다. 소프트맥스(softmax)의 야코비 행렬(Jacobian)은 영공간이 span{1}이라 랭크가 n−1입니다.</p>
+<figure class="fig" id="fig21" data-alt="왼쪽은 64×64 원본 그림, 오른쪽은 앞의 k개 층만 남긴 랭크 k 복원. 아래는 특잇값 막대그래프.">
+<div class="fh"><span class="fno">그림 21</span><strong>랭크 k 근사: 그림을 층으로 쪼개기</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>체스판과 대각선 띠 가운데 어느 쪽이 더 적은 층으로 복원될까요?</p>
+<figcaption>64×64 장면(원판+사각형+밝기 기울기)을 SVD로 쪼개 앞의 k개 층만 남깁니다. k=5에서 상대 오차는 7.4%이고 저장량은 129·5=645개로 원본 4096개의 15.7%입니다. k가 32 이상이면 원본보다 많이 저장합니다. 체스판은 층 2개로 완벽하지만, 단순해 보이는 대각선 띠는 랭크 63이라 거의 압축되지 않습니다. 막대는 k 이하가 채움, 초과가 윤곽입니다.</figcaption>
+</figure>
+<aside class="see" data-step="11"></aside>
+</section>
+
+<section class="step" id="s12">
+<header><span class="no">12</span><h2>로봇 팔에서 랭크가 떨어지면 방향을 잃고, 영공간이 남으면 여유가 생긴다</h2></header>
+<p>손끝 속도는 ẋ=J(q)q̇이고 손끝이 낼 수 있는 속도 전체가 야코비 행렬 J의 열공간입니다. 그래서 J의 랭크는 손끝이 움직일 수 있는 독립적인 방향의 수이고, 랭크가 떨어지는 자세가 특이 자세(singularity)입니다. 2링크 팔(l₁=1, l₂=0.8, θ₁=30°)은 θ₂=0에서 랭크가 2에서 1로 떨어져 반지름 방향을 잃습니다. 랭크는 정확히 0°가 되는 순간까지 2라서 위험을 미리 알려 주지 못하고, 경고는 σ₂와 조건수 κ가 합니다(θ₂=1°에서 κ=278). 관절이 작업 차원보다 많은 팔에서는 영공간이 선물이 됩니다. 손을 멈춘 채 팔꿈치만 움직이는 자기 운동(self-motion)이 그것입니다.</p>
+<figure class="fig" id="fig24" data-alt="2링크 로봇 팔과 손끝에 그린 야코비 행렬의 두 열, 그리고 관절 속도 단위원이 옮겨진 조작성 타원. 팔을 펴면 타원이 선분으로 납작해진다.">
+<div class="fh"><span class="fno">그림 24</span><strong>2링크 팔: 야코비 행렬의 열과 조작성 타원</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>팔을 쭉 펴면(θ₂ = 0) 손끝은 어느 방향으로 움직일 수 없게 될까요?</p>
+<figcaption>l₁=1, l₂=0.8, θ₁=30°로 고정하고 θ₂를 0° 쪽으로 밀어 보세요. 손끝에 그린 두 열 J₁, J₂의 사잇각이 51.3°(θ₂=90°) → 5.6°(10°) → 0°로 좁아지고, 관절 속도 단위원의 상인 조작성 타원(반축 σ₁u₁, σ₂u₂)이 선분으로 납작해집니다. det J=0.8 sin θ₂이고, θ₂=0에서 랭크가 2에서 1로 떨어져 반지름 방향 (0.866, 0.5)의 속도를 낼 수 없습니다. 이때 관절 운동 (0.406, −0.914)는 손끝을 멈춘 채 관절만 움직입니다(영공간). 열 벡터와 타원은 보기 좋게 0.35배로 줄여 그렸습니다.</figcaption>
+</figure>
+<figure class="fig" id="fig25" data-alt="3링크 로봇 팔. 손끝은 한 점에 고정된 채 팔꿈치와 손목이 원호를 따라 움직이고, 같은 손끝을 만드는 다른 자세들이 흐리게 겹쳐 그려져 있다.">
+<div class="fh"><span class="fno">그림 25</span><strong>3링크 팔의 자기 운동: 영공간을 따라 걷기</strong></div>
+<p class="predict"><b>먼저 예측해 보기</b>관절은 3개인데 손끝 위치는 수 2개로 정해집니다. 손끝을 붙잡아 둔 채 팔이 움직일 수 있을까요?</p>
+<figcaption>링크 길이 (1, 0.8, 0.5), 처음 자세 (30°, 45°, −30°)에서 '자기 운동' 슬라이더를 밀어 보세요. 손끝(보라 과녁)은 그대로인데 팔꿈치와 손목만 움직입니다. 야코비 행렬 J는 2×3이라 랭크가 많아야 2이고, 그래서 퇴화차수가 적어도 1입니다. 영공간 방향(처음에는 (−0.275, 0.097, 0.956))으로 관절을 돌리면 손끝 속도가 0입니다. 이 방향은 자세마다 달라지므로 작은 걸음마다 다시 계산하고, 걸음마다 남는 손끝 오차도 바로잡습니다. 흐린 회색 팔은 같은 손끝을 만드는 다른 자세들이고, 청록 띠는 팔꿈치와 손목이 지나는 원호입니다. 관절 공간에서 약 5.71만큼 걸으면 한 바퀴를 돌아 처음 자세로 돌아오고, 반 바퀴 지점은 어깨–손끝 선에 대해 거울에 비친 자세 (67.5°, −45°, 30°)입니다. '팔 완전히 펴기'를 누르면 세 열이 모두 평행해져 '랭크 2 + 퇴화차수 1 = 관절 3'이 '랭크 1 + 퇴화차수 2'로 바뀝니다.</figcaption>
+</figure>
+<aside class="see" data-step="12"></aside>
+</section>
+
+<section class="step" id="sum">
+<header><span class="no">σ</span><h2>정리: 랭크와 노름은 특잇값을 읽는 두 가지 방법이다</h2></header>
+<p>행렬의 정체는 특잇값 σ₁≥σ₂≥…≥0입니다. 랭크는 그 가운데 몇 개가 살아 있는지를 세고, 노름은 살아 있는 것들이 얼마나 큰지를 잽니다. 아래 표는 이 페이지에서 계산한 A=[[3,0],[4,5]]의 값입니다.</p>
+<div class="fig"><div class="tw"><table id="sumtab"></table></div></div>
+<p>랭크는 정수라서 아주 작은 잡음에도 뛰지만 노름은 연속적으로 변합니다. 그래서 실제 계산에서 랭크는 언제나 노름을 거쳐 쓰입니다. 수치 랭크는 σ에 문턱값을 건 것이고, 저랭크 근사는 노름으로 잰 오차 σ<sub>k+1</sub>을 받아들이는 일입니다. 새 행렬을 만나면 세 가지를 물으세요. 열공간은 어디까지 닿는가, 영공간에서는 무엇이 사라지는가, 그 손실은 의도한 것인가.</p>
+<p class="up"><a href="#fig1">여정 지도로 돌아가기</a></p>
+</section>
+</div>
+<script>
+(function(){'use strict';
+const D=document,NS='http://www.w3.org/2000/svg';D.documentElement.lang='ko';
+const RM=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+const el=(t,c,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),hyp=Math.hypot,snapTo=(x,q)=>q?Math.round(x/q)*q:x,fix=x=>Math.round(x*1e6)/1e6+0;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],scl=(a,k)=>[a[0]*k,a[1]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],det2=(a,b)=>a[0]*b[1]-a[1]*b[0];
+function fmt(x,d){d=d==null?2:d;if(x===Infinity)return'∞';if(x===-Infinity)return'−∞';if(x!==x)return'—';let s=Math.abs(x).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return(x<0&&+s!==0?'−':'')+s;}
+const fv=(v,d)=>'('+v.map(c=>fmt(c,d)).join(', ')+')';
+const pm=(x,d)=>(x<0?'− ':'+ ')+fmt(Math.abs(x),d);
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x,d){if(x===0)return'0';if(!isFinite(x))return fmt(x);const p=Math.abs(x).toExponential(d==null?1:d).split('e');return(x<0?'−':'')+p[0]+'×10'+String(parseInt(p[1],10)).split('').map(c=>SUP[c]).join('');}
+const SUBS='₀₁₂₃₄₅₆₇₈₉';
+// closed-form 2x2 SVD: A = R(phi)·diag(s1, sy)·R(theta); sy<0 exactly when det<0
+function svd2(a,b,c,d){const E=(a+d)/2,F=(a-d)/2,G=(c+b)/2,H=(c-b)/2,Q=hyp(E,H),R=hyp(F,G),sx=Q+R,sy=Q-R,a1=Math.atan2(G,F),a2=Math.atan2(H,E);let theta=(a2-a1)/2,phi=(a2+a1)/2;
+if(theta>Math.PI/2){theta-=Math.PI;phi-=Math.PI;}else if(theta<=-Math.PI/2){theta+=Math.PI;phi+=Math.PI;}
+phi=Math.atan2(Math.sin(phi),Math.cos(phi));const g=sy<0?-1:1;
+return{s1:sx,s2:Math.abs(sy),sy:sy,theta:theta,phi:phi,v1:[Math.cos(theta),-Math.sin(theta)],v2:[Math.sin(theta),Math.cos(theta)],u1:[Math.cos(phi),Math.sin(phi)],u2:[-g*Math.sin(phi),g*Math.cos(phi)]};}
+const rank2=S=>S.s1<1e-9?0:(S.s2<1e-9*Math.max(1,S.s1)?1:2);
+// one-sided (Hestenes) Jacobi SVD; A row-major m×n (m>=n preferred)
+function jacobiSVD(A,m,n){const U=[],V=[],eps=1e-12;
+for(let j=0;j<n;j++){const col=new Float64Array(m);for(let i=0;i<m;i++)col[i]=A[i*n+j];U.push(col);const e=new Float64Array(n);e[j]=1;V.push(e);}
+let total=0;for(let k=0;k<A.length;k++)total+=A[k]*A[k];const tiny=1e-30*Math.max(1,total);
+for(let sweep=1;sweep<=40;sweep++){let rot=false;
+for(let p=0;p<n-1;p++)for(let q=p+1;q<n;q++){const up=U[p],uq=U[q];let al=0,be=0,ga=0;
+for(let i=0;i<m;i++){al+=up[i]*up[i];be+=uq[i]*uq[i];ga+=up[i]*uq[i];}
+if(al<tiny||be<tiny)continue;if(Math.abs(ga)<=eps*Math.sqrt(al*be))continue;rot=true;
+const ze=(be-al)/(2*ga),t=(ze>=0?1:-1)/(Math.abs(ze)+Math.sqrt(1+ze*ze)),c=1/Math.sqrt(1+t*t),s=c*t;
+for(let i=0;i<m;i++){const x=up[i],y=uq[i];up[i]=c*x-s*y;uq[i]=s*x+c*y;}
+const vp=V[p],vq=V[q];for(let i=0;i<n;i++){const x=vp[i],y=vq[i];vp[i]=c*x-s*y;vq[i]=s*x+c*y;}}
+if(!rot)break;}
+const sig=U.map(col=>{let s=0;for(let i=0;i<col.length;i++)s+=col[i]*col[i];return Math.sqrt(s);});
+const ord=sig.map((_,i)=>i).sort((i,j)=>sig[j]-sig[i]);
+return{S:ord.map(i=>sig[i]),U:ord.map(i=>{const s=sig[i];return s>1e-300?U[i].map(v=>v/s):new Float64Array(m);}),V:ord.map(i=>V[i])};}
+function svals(R){let m=R.length,n=R[0].length,A;if(m>=n){A=new Float64Array(m*n);for(let i=0;i<m;i++)for(let j=0;j<n;j++)A[i*n+j]=R[i][j];}else{A=new Float64Array(n*m);for(let i=0;i<m;i++)for(let j=0;j<n;j++)A[j*m+i]=R[i][j];const t=m;m=n;n=t;}return jacobiSVD(A,m,n).S;}
+const rankS=(S,tol)=>S[0]<1e-12?0:S.filter(s=>s>(tol==null?1e-9:tol)*S[0]).length;
+function nice(v){const M=Math.max.apply(null,v.map(Math.abs));if(M<1e-12)return v.map(()=>0);const z=v.map(c=>Math.abs(c)<=1e-9*M?0:c),f1=z.find(c=>c!==0),sg=f1<0?-1:1,m=Math.min.apply(null,z.filter(c=>c!==0).map(Math.abs)),w=z.map(c=>sg*c/m);
+if(w.every(c=>Math.abs(c-Math.round(c))<1e-6&&Math.abs(c)<=20))return w.map(c=>Math.round(c)+0);const n=Math.sqrt(z.reduce((s,c)=>s+c*c,0));return z.map(c=>fix(sg*c/n));}
+const fdir=v=>'('+nice(v).map(c=>fmt(c,3)).join(', ')+')';
+window.__lin={svd2:svd2,jacobiSVD:jacobiSVD,svals:svals,fmt:fmt,nice:nice};
+// ---- SVG string builders (coordinates in viewBox units)
+const r1=n=>Math.round(n*10)/10;
+const L=(x1,y1,x2,y2,c)=>'<line x1="'+r1(x1)+'" y1="'+r1(y1)+'" x2="'+r1(x2)+'" y2="'+r1(y2)+'" class="'+c+'"/>';
+const T=(x,y,s,c,a)=>'<text x="'+r1(x)+'" y="'+r1(y)+'" class="'+c+'"'+(a?' text-anchor="'+a+'"':'')+'>'+s+'</text>';
+const C=(x,y,r,c)=>'<circle cx="'+r1(x)+'" cy="'+r1(y)+'" r="'+r+'" class="'+c+'"/>';
+const PT=(pts,c)=>'<polygon points="'+pts.map(p=>r1(p[0])+','+r1(p[1])).join(' ')+'" class="'+c+'"/>';
+const PL=(pts,c,close)=>'<path d="M'+pts.map(p=>r1(p[0])+' '+r1(p[1])).join('L')+(close?'Z':'')+'" class="'+c+'"/>';
+function arrow(x1,y1,x2,y2,cls,o){o=o||{};const dx=x2-x1,dy=y2-y1,n=hyp(dx,dy);
+if(n<1.5)return'<g class="'+cls+'">'+C(x2,y2,2.5,'f')+'</g>';
+const h=Math.min(o.head||9,n*0.6),ux=dx/n,uy=dy/n,bx=x2-ux*h,by=y2-uy*h,hw=h*0.42;
+return'<g class="'+cls+'">'+L(x1,y1,x2-ux*h*0.7,y2-uy*h*0.7,'s '+(o.w||'w3')+' '+(o.dash||''))+PT([[x2,y2],[bx-uy*hw,by+ux*hw],[bx+uy*hw,by-ux*hw]],'f')+(o.ring?C(x2,y2,5,'ring'):'')+'</g>';}
+function Plane(o){const u=o.w/(o.xr[1]-o.xr[0]);
+const p={x:o.x,y:o.y,w:o.w,h:o.h,xr:o.xr,yr:o.yr,u:u,X:v=>o.x+(v-o.xr[0])*u,Y:v=>o.y+(o.yr[1]-v)*u,inv:(xs,ys)=>[o.xr[0]+(xs-o.x)/u,o.yr[1]-(ys-o.y)/u]};
+p.grid=(step,lab)=>{let s='';step=step||1;
+for(let k=Math.ceil(o.xr[0]/step);k*step<=o.xr[1]+1e-9;k++){if(k===0)continue;const X=p.X(k*step);s+=L(X,o.y,X,o.y+o.h,'g');}
+for(let k=Math.ceil(o.yr[0]/step);k*step<=o.yr[1]+1e-9;k++){if(k===0)continue;const Y=p.Y(k*step);s+=L(o.x,Y,o.x+o.w,Y,'g');}
+s+=L(o.x,p.Y(0),o.x+o.w,p.Y(0),'ax')+L(p.X(0),o.y,p.X(0),o.y+o.h,'ax');
+if(lab){for(let k=Math.ceil(o.xr[0]/lab);k*lab<=o.xr[1];k++){const v=k*lab;if(k===0||v<o.xr[0]+0.3*lab||v>o.xr[1]-0.3*lab)continue;s+=T(p.X(v),p.Y(0)+11,fmt(v),'tk','middle');}
+for(let k=Math.ceil(o.yr[0]/lab);k*lab<=o.yr[1];k++){const v=k*lab;if(k===0||v<o.yr[0]+0.3*lab||v>o.yr[1]-0.3*lab)continue;s+=T(p.X(0)-4,p.Y(v)+3.5,fmt(v),'tk','end');}}
+return s;};
+p.ar=(a,b,c,opt)=>arrow(p.X(a[0]),p.Y(a[1]),p.X(b[0]),p.Y(b[1]),c,opt);
+p.sg=(a,b,c)=>L(p.X(a[0]),p.Y(a[1]),p.X(b[0]),p.Y(b[1]),c);
+p.ln=(q,d,c)=>{const n=hyp(d[0],d[1]);if(n<1e-12)return'';const R=2*(o.xr[1]-o.xr[0]+o.yr[1]-o.yr[0])/n;return p.sg([q[0]-R*d[0],q[1]-R*d[1]],[q[0]+R*d[0],q[1]+R*d[1]],c);};
+p.tx=(v,str,c,dx,dy,a)=>T(clamp(p.X(v[0])+(dx||0),o.x+8,o.x+o.w-8),clamp(p.Y(v[1])+(dy||0),o.y+11,o.y+o.h-4),str,c,a);
+p.tip=(v,str,c,o2)=>{o2=o2||{};const b=o2.from||[0,0],dx=v[0]-b[0],dy=v[1]-b[1],n=hyp(dx,dy)||1,off=o2.off||13;return T(clamp(p.X(v[0])+dx/n*off,o.x+14,o.x+o.w-14),clamp(p.Y(v[1])-dy/n*off+4,o.y+12,o.y+o.h-5),str,'lb '+c,'middle');};
+p.dot=(v,r,c)=>C(p.X(v[0]),p.Y(v[1]),r,c);
+p.pts=arr=>arr.map(v=>[p.X(v[0]),p.Y(v[1])]);
+p.clip=id=>'<clipPath id="'+id+'"><rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"/></clipPath>';
+return p;}
+// ---- readout builders
+const ro=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+const kv=(k,t)=>'<b data-k="'+k+'">'+t+'</b>';
+const nt=(c,k,h)=>'<div class="nt '+c+'"><dd data-k="'+k+'">'+h+'</dd></div>';
+function mat(rows,cc){let h='<span class="mx" style="grid-template-columns:repeat('+rows[0].length+',auto)">';rows.forEach(r=>r.forEach((c,j)=>{h+='<i'+(cc&&cc[j]?' class="'+cc[j]+'"':'')+'>'+c+'</i>';}));return h+'</span>';}
+function safe(fn){try{fn();}catch(e){console.error(e);}}
+// ---- figure scaffold: stage (svg + HTML drag handles), controls, readouts
+function Fig(id,vbH){const root=D.getElementById(id),body=el('div','fig-body'),stage=el('div','stage'),side=el('div','side'),ctl=el('div','ctl'),out=el('dl','out');
+const svg=D.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 320 '+vbH);svg.setAttribute('role','img');svg.setAttribute('aria-label',root.getAttribute('data-alt')||'');
+stage.appendChild(svg);side.appendChild(ctl);side.appendChild(out);body.appendChild(stage);body.appendChild(side);root.insertBefore(body,root.querySelector('figcaption'));
+const f={id:id,root:root,stage:stage,svg:svg,side:side,ctl:ctl,out:out,vbH:vbH,handles:[],after:[],pend:false};
+f.render=()=>{f.draw();f.handles.forEach(h=>h.place());f.after.forEach(g=>g());};
+f.sched=()=>{if(f.pend)return;f.pend=true;requestAnimationFrame(()=>{f.pend=false;f.render();});};
+f.slider=o=>{const w=el('div','sl'),sid=id+'-'+o.key,lab=el('label',null,o.label),inp=el('input'),ov=el('output');lab.htmlFor=sid;inp.type='range';inp.id=sid;inp.min=o.min;inp.max=o.max;inp.step=o.step;inp.value=o.value;ov.htmlFor=sid;
+const show=v=>{ov.textContent=(o.show||fmt)(v);};inp.addEventListener('input',()=>{o.on(+inp.value);show(+inp.value);f.sched();});
+w.appendChild(lab);w.appendChild(inp);w.appendChild(ov);(o.parent||ctl).appendChild(w);show(+o.value);return{el:w,input:inp,set:v=>{inp.value=v;show(v);}};};
+f.buttons=(list,label)=>{const g=el('div','btns');g.setAttribute('role','group');if(label)g.setAttribute('aria-label',label);
+list.forEach(b=>{const e=el('button','b',b.t);e.type='button';if(b.k)e.setAttribute('data-b',b.k);e.addEventListener('click',()=>{b.on();f.sched();});if(b.pressed)f.after.push(()=>e.setAttribute('aria-pressed',b.pressed()?'true':'false'));g.appendChild(e);});
+ctl.appendChild(g);return g;};
+f.handle=o=>{const b=el('button','h '+(o.cls||'res'));b.type='button';b.id=id+'-h-'+o.key;stage.appendChild(b);let drag=false,off=[0,0];const P=()=>typeof o.plane==='function'?o.plane():o.plane;
+const apply=(x,y,q)=>{const pl=P(),mg=o.margin==null?0.5:o.margin;if(q){x=snapTo(x,q);y=snapTo(y,q);}x=clamp(x,pl.xr[0]+mg,pl.xr[1]-mg);y=clamp(y,pl.yr[0]+mg,pl.yr[1]-mg);o.set(fix(x),fix(y));f.sched();};
+const h={el:b,place:()=>{const v=o.get();if(!v||(o.visible&&!o.visible())){b.hidden=true;return;}b.hidden=false;const pl=P();b.style.left=(pl.X(v[0])/320*100)+'%';b.style.top=(pl.Y(v[1])/f.vbH*100)+'%';b.setAttribute('aria-label',o.label+' '+fv(v)+'. 끌거나 화살표 키로 옮깁니다');}};
+b.addEventListener('pointerdown',e=>{if(e.button)return;const r=b.getBoundingClientRect();off=[e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)];drag=true;try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');e.preventDefault();});
+b.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),m=P().inv((e.clientX-off[0]-r.left)/r.width*320,(e.clientY-off[1]-r.top)/r.height*f.vbH);apply(m[0],m[1],o.snap==null?0.5:o.snap);});
+const end=e=>{if(!drag)return;drag=false;b.classList.remove('on');try{b.releasePointerCapture(e.pointerId);}catch(_){}};
+b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',()=>{drag=false;b.classList.remove('on');});
+b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+b.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k)return;e.preventDefault();if(o.keyFn){o.keyFn(k[0],k[1],e.shiftKey);f.sched();return;}const q=e.shiftKey?(o.fine||0.1):(o.snap||0.5),v=o.get();apply(v[0]+k[0]*q,v[1]+k[1]*q,q);});
+f.handles.push(h);return h;};
+return f;}
+
+// ---- 그림 2 (W1): 화살표와 숫자 목록
+safe(()=>{const f=Fig('fig2',424),pl=Plane({x:0,y:0,w:320,h:320,xr:[-6,6],yr:[-6,6]}),st={tail:[0,0],v:[3,2],free:false},Q=[0.3,-1.2,0.8,0,1.5,-0.4];
+f.buttons([{t:'꼬리를 (1, 1)로 옮기기',k:'tail',on:()=>{st.free=true;st.tail=[1,1];}},{t:'초기화',k:'reset',on:()=>{st.tail=[0,0];st.v=[3,2];st.free=false;}}]);
+f.handle({key:'tip',label:'화살표 끝',cls:'res',plane:pl,get:()=>add(st.tail,st.v),set:(x,y)=>{st.v=[fix(x-st.tail[0]),fix(y-st.tail[1])];}});
+f.handle({key:'tail',label:'화살표 꼬리',cls:'ink',plane:pl,get:()=>st.tail,visible:()=>st.free,set:(x,y)=>{st.tail=[clamp(x,Math.max(-5.5,-5.5-st.v[0]),Math.min(5.5,5.5-st.v[0])),clamp(y,Math.max(-5.5,-5.5-st.v[1]),Math.min(5.5,5.5-st.v[1]))];}});
+f.draw=()=>{const t=st.tail,v=st.v,tip=add(t,v),moved=t[0]!==0||t[1]!==0,c=[tip[0],t[1]];let s=pl.grid(1,2);
+if(moved)s+=pl.ar([0,0],v,'mut',{w:'w2',dash:'d1'})+pl.tip(v,'같은 벡터','mut sm');
+s+=pl.sg(t,c,'s w2 d1 ink')+pl.sg(c,tip,'s w2 d1 ink');
+if(v[0])s+=pl.tx([(t[0]+c[0])/2,t[1]],fmt(v[0]),'lb ink',0,v[1]>=0?15:-7,'middle');
+if(v[1])s+=pl.tx([c[0],(t[1]+tip[1])/2],fmt(v[1]),'lb ink',v[0]>=0?8:-8,4,v[0]>=0?'start':'end');
+s+=pl.ar(t,tip,'res',{w:'w4'})+pl.tip(tip,'끝 '+fv(tip),'res',{from:t,off:20});
+if(moved)s+=pl.tx(t,'꼬리 '+fv(t),'lb ink',0,18,'middle');
+s+=T(8,340,'로봇 팔 자세 q ∈ ℝ⁶ (예시 값, rad)','lb ink sm')+L(160,346,160,418,'ax');
+Q.forEach((q,i)=>{const y=352+i*12;s+=T(14,y+5,'q'+SUBS[i+1],'tk')+'<rect x="'+r1(Math.min(160,160+q*60))+'" y="'+(y-3)+'" width="'+r1(Math.abs(q*60))+'" height="7" class="f res fa"/>'+T(306,y+5,fmt(q,1),'tk','end');});
+f.svg.innerHTML=s;
+f.out.innerHTML=ro('숫자 목록','v = '+mat([[fmt(v[0])],[fmt(v[1])]]))+ro('끝 − 꼬리',fv(tip)+' − '+fv(t)+' = '+kv('list',fv(v)))+ro('길이 ‖v‖',kv('len',fmt(hyp(v[0],v[1]),3)))+ro('ℝ⁶의 목록','q = ('+Q.map(x=>fmt(x,1)).join(', ')+')')+(moved?nt('ok','same','✓ 꼬리를 옮겨도 목록은 그대로입니다. 방향과 길이가 같으면 같은 벡터입니다.'):'');};
+f.render();});
+
+// ---- 그림 3 (W2): 더하기와 늘이기
+safe(()=>{const f=Fig('fig3',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-6.5,6.5],yr:[-6.5,6.5]}),st={a:[1,2],b:[3,1],c:1.5};
+const sc=f.slider({key:'c',label:'배율 c',min:-2,max:2,step:0.1,value:1.5,on:v=>{st.c=fix(v);}});
+f.buttons([{t:'c = 1.5',k:'c15',on:()=>{st.c=1.5;}},{t:'c = −1',k:'cm1',on:()=>{st.c=-1;}},{t:'c = 0',k:'c0',on:()=>{st.c=0;}},{t:'초기화',k:'reset',on:()=>{st.a=[1,2];st.b=[3,1];st.c=1.5;}}]);
+f.after.push(()=>sc.set(st.c));
+f.handle({key:'a',label:'벡터 a 끝',cls:'c1',plane:pl,get:()=>st.a,set:(x,y)=>{st.a=[x,y];}});
+f.handle({key:'b',label:'벡터 b 끝',cls:'c2',plane:pl,get:()=>st.b,set:(x,y)=>{st.b=[x,y];}});
+f.draw=()=>{const a=st.a,b=st.b,c=st.c,sum=add(a,b),cb=scl(b,c);let s=pl.grid(1,2);
+s+=pl.ln([0,0],b,'s w1 d1 c2 fa')+pl.sg(b,sum,'s w2 c1 fa')+pl.sg(a,sum,'s w2 d1 c2')+pl.tx(scl(add(a,sum),0.5),'b (옮긴 복사본)','lb c2 sm',0,-7,'middle');
+s+=pl.sg([0,0],cb,'s w7 c2 fa2')+pl.ar([0,0],a,'c1')+pl.ar([0,0],b,'c2',{dash:'d1'})+pl.ar([0,0],sum,'res',{w:'w4',ring:1});
+s+='<rect x="'+r1(pl.X(cb[0])-4.5)+'" y="'+r1(pl.Y(cb[1])-4.5)+'" width="9" height="9" class="f c2"/>'+pl.tx(cb,'c·b','lb c2',0,19,'middle');
+s+=pl.tip(a,'a','c1',{off:18})+pl.tip(b,'b','c2',{off:18})+pl.tip(sum,'a+b','res',{off:16});
+f.svg.innerHTML=s;
+const how=c===0?'0으로 사라짐':(c<0?(c===-1?'뒤집기':'뒤집고 '+(Math.abs(c)>1?'늘이기':'줄이기')):(c===1?'그대로':(c>1?'늘이기':'줄이기')));
+f.out.innerHTML=ro('a + b','('+fmt(a[0])+' '+pm(b[0])+', '+fmt(a[1])+' '+pm(b[1])+') = '+kv('sum',fv(sum)))+ro('c·b',fmt(c)+'·'+fv(b)+' = '+kv('cb',fv(cb)))+ro('c의 효과',kv('how',how)+' · b와 같은 직선 위');};
+f.render();});
+
+// ---- 그림 4 (W3): 선형결합과 생성
+safe(()=>{const f=Fig('fig4',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-8,8],yr:[-8,8]}),a=[1,2],st={b:[3,1],s:1,t:1,tg:[7,4]};
+const ss=f.slider({key:'s',label:'a의 계수 s',min:-3,max:3,step:0.1,value:1,on:v=>{st.s=fix(v);}}),ts=f.slider({key:'t',label:'b의 계수 t',min:-3,max:3,step:0.1,value:1,on:v=>{st.t=fix(v);}});
+f.after.push(()=>{ss.set(st.s);ts.set(st.t);});
+f.buttons([{t:'나란히 놓기: b = (2, 4)',k:'par',on:()=>{st.b=[2,4];}},{t:'초기화',k:'reset',on:()=>{st.b=[3,1];st.s=1;st.t=1;st.tg=[7,4];}}]);
+f.buttons([{t:'목표 (7, 4)',k:'t74',on:()=>{st.tg=[7,4];},pressed:()=>st.tg[0]===7},{t:'목표 (1, 0)',k:'t10',on:()=>{st.tg=[1,0];},pressed:()=>st.tg[0]===1},{t:'정답 계수 넣기',k:'solve',on:()=>{const d=det2(a,st.b);if(Math.abs(d)>1e-9){st.s=fix(det2(st.tg,st.b)/d);st.t=fix(det2(a,st.tg)/d);}else if(Math.abs(det2(a,st.tg))<1e-9){st.s=fix(dot(st.tg,a)/5);st.t=0;}}}],'목표');
+f.handle({key:'b',label:'벡터 b 끝',cls:'c2',plane:pl,get:()=>st.b,set:(x,y)=>{st.b=[x,y];}});
+f.draw=()=>{const b=st.b,det=det2(a,b),dim=Math.abs(det)>1e-9?2:1,sa=scl(a,st.s),p=add(sa,scl(b,st.t)),tg=st.tg,hit=hyp(p[0]-tg[0],p[1]-tg[1])<1e-6,reach=dim===2||Math.abs(det2(a,tg))<1e-9;let s='';
+if(dim===2)s+='<rect x="0" y="0" width="320" height="320" class="f spn fa3"/>';
+s+=pl.grid(1,2);
+if(dim===1)s+=pl.ln([0,0],a,'s w7 spn fa2')+pl.ln([0,0],a,'s w2 spn');
+for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){const x=i*a[0]+j*b[0],y=i*a[1]+j*b[1];if(Math.abs(x)<=8.2&&Math.abs(y)<=8.2)s+=C(pl.X(x),pl.Y(y),2,'lat');}
+s+=dim===2?T(8,16,'생성 = 평면 전체 (…그림 밖으로 계속)','lb spn sm'):pl.tx([3.1,7.3],'…계속','lb spn sm',10,0)+pl.tx([-3.1,-7.3],'…계속','lb spn sm',-44,0)+pl.tx([1.6,3.2],'생성 = 직선 y = 2x','lb spn sm',10,6);
+const X=pl.X(tg[0]),Y=pl.Y(tg[1]);s+='<g class="ink">'+C(X,Y,8,'s w2')+L(X-12,Y,X+12,Y,'s w1')+L(X,Y-12,X,Y+12,'s w1')+'</g>'+pl.tx(tg,'목표 '+fv(tg),'lb ink sm',0,-15,'middle');
+s+=pl.sg([0,0],sa,'s w5 c1 fa2')+pl.sg(sa,p,'s w5 c2 fa2')+pl.ar([0,0],a,'c1')+pl.ar([0,0],b,'c2',{dash:'d1'})+'<g class="res">'+C(pl.X(p[0]),pl.Y(p[1]),5.5,'ring')+'</g>'+pl.tx(p,'s·a+t·b','lb res sm',0,19,'middle')+pl.tip(a,'a','c1',{off:12})+pl.tip(b,'b','c2',{off:18});
+f.svg.innerHTML=s;
+const k=dot(b,a)/5;
+f.out.innerHTML=ro('지금 조합',fmt(st.s)+'·a '+pm(st.t)+'·b = '+kv('comb',fv(p)))+ro('det[a b]',kv('det',fmt(det)))+ro('생성',dim===2?kv('dim','평면 전체 (2차원)')+' · a와 b는 선형 독립 ✓':kv('dim','직선 y = 2x (1차원)')+' · b = '+fmt(k)+'·a라서 선형 종속 ✗')+
+ro('목표 '+fv(tg),kv('reach',reach?'닿을 수 있음':'닿을 수 없음')+(hit?' · 맞혔다! '+fv(tg)+' = '+fmt(st.s)+'·a '+pm(st.t)+'·b':(dim===2?' · 계수 슬라이더로 맞혀 보세요':(reach?' · 맞히는 방법이 무한히 많음':' · 직선 밖의 점'))));};
+f.render();});
+
+// ---- 그림 6 (W4): 기저와 좌표
+safe(()=>{const f=Fig('fig6',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-6,6],yr:[-6,6]}),EPS=[1,0.5,0.2,0.1,0.05,0.02,0.01,0],st={b1:[1,0],b2:[1,1],x:[3,2],ei:0};
+const setE=i=>{st.ei=i;st.b1=[1,0];st.b2=[1,EPS[i]];},isE=()=>st.b1[0]===1&&st.b1[1]===0&&st.b2[0]===1&&st.b2[1]===EPS[st.ei];
+const se=f.slider({key:'eps',label:'b₂ = (1, ε) 눕히기',min:0,max:7,step:1,value:0,show:i=>isE()?'ε = '+EPS[i]:'직접 끄는 중',on:setE});
+f.buttons([1,0.5,0.1,0.01,0].map(e=>({t:'ε = '+e,k:'e'+String(e).replace('.','_'),on:()=>setE(EPS.indexOf(e))})).concat([{t:'초기화',k:'reset',on:()=>{setE(0);st.x=[3,2];}}]),'b₂의 기울기 ε');
+f.after.push(()=>se.set(st.ei));
+f.handle({key:'x',label:'점 x',cls:'res',plane:pl,get:()=>st.x,set:(x,y)=>{st.x=[x,y];}});
+f.handle({key:'b1',label:'기저 벡터 b₁ 끝',cls:'c1',plane:pl,get:()=>st.b1,set:(x,y)=>{st.b1=[x,y];}});
+f.handle({key:'b2',label:'기저 벡터 b₂ 끝',cls:'c2',plane:pl,get:()=>st.b2,set:(x,y)=>{st.b2=[x,y];}});
+f.draw=()=>{const b1=st.b1,b2=st.b2,x=st.x,det=det2(b1,b2),ok=Math.abs(det)>1e-9,S=svd2(b1[0],b2[0],b1[1],b2[1]);let s=pl.grid(1,2),c1=0,c2=0;
+for(let k=-14;k<=14;k++)s+=pl.ln(scl(b1,k),b2,'s w1 bgl')+pl.ln(scl(b2,k),b1,'s w1 bgl');
+if(ok){c1=det2(x,b2)/det;c2=det2(b1,x)/det;const m=scl(b1,c1);s+=pl.sg([0,0],m,'s w5 c1 fa')+pl.sg(m,x,'s w5 d1 c2 fa')+pl.tx(scl(m,0.5),fmt(c1)+'·b₁','lb c1 sm',0,17,'middle')+pl.tx(scl(add(m,x),0.5),fmt(c2)+'·b₂','lb c2 sm',12,4,'start');}
+s+=pl.ar([0,0],b1,'c1')+pl.ar([0,0],b2,'c2',{dash:'d1'})+pl.tx(b1,'b₁','lb c1',4,-12,'middle')+pl.tx(b2,'b₂','lb c2',-14,-10,'middle')+pl.tx(x,'x','lb res',14,-10,'middle');
+f.svg.innerHTML=s;
+f.out.innerHTML=ro('표준 좌표','x = '+kv('std',fv(x)))+ro('B-좌표',ok?'[x]<sub>B</sub> = '+kv('bc','['+fmt(c1)+', '+fmt(c2)+']'):kv('bc','정해지지 않음'))+(ok?ro('풀어 쓰면','x = '+fmt(c1)+'·b₁ '+pm(c2)+'·b₂'):'')+ro('det P',kv('det',fmt(det,3))+' (P = [b₁ b₂])')+ro('조건수 κ(P)',kv('kappa',ok?fmt(S.s1/S.s2,1):'∞'))+
+(ok?'':nt('bad','banner','✗ 기저 아님. b₁과 b₂가 한 직선 위에 있습니다. 직선 밖의 x는 좌표가 없고, 직선 위의 x는 좌표가 무한히 많습니다.'));};
+f.render();});
+
+// ---- 그림 7 (W5): 부분 공간 판별기
+safe(()=>{const f=Fig('fig7',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-5,5],yr:[-5,5]}),st={mode:'line',c:1,px:0,qx:1,k:2};
+const G={quad:{p:[1,1],q:[2,1],k:-1,zero:true,inS:v=>v[0]>=-1e-9&&v[1]>=-1e-9,why:'✗ 부분 공간이 아닙니다. 덧셈에는 닫혀 있지만 음수배를 하면 밖으로 나갑니다. 예: −1·(1, 1) = (−1, −1).'},
+axes:{p:[1,0],q:[0,1],k:2,zero:true,inS:v=>Math.abs(v[0])<1e-9||Math.abs(v[1])<1e-9,why:'✗ 부분 공간이 아닙니다. 스칼라배에는 닫혀 있지만 (1, 0) + (0, 1) = (1, 1)이 어느 축에도 없습니다.'},
+circ:{p:[1,0],q:[0,1],k:2,zero:false,inS:v=>Math.abs(v[0]*v[0]+v[1]*v[1]-1)<1e-9,why:'✗ 부분 공간이 아닙니다. 0이 없고, 합과 스칼라배도 원 밖으로 나갑니다.'}};
+const lim=()=>[Math.ceil((-4.5-st.c)/2/0.5)*0.5,Math.floor((4.5-st.c)/2/0.5)*0.5],fit=()=>{const l=lim();st.px=clamp(st.px,l[0],l[1]);st.qx=clamp(st.qx,l[0],l[1]);};
+const go=m=>{st.mode=m;if(G[m])st.k=G[m].k;};
+f.buttons([{t:'직선 y = 2x + c',k:'line',on:()=>go('line'),pressed:()=>st.mode==='line'},{t:'제1사분면',k:'quad',on:()=>go('quad'),pressed:()=>st.mode==='quad'},{t:'두 축의 합집합',k:'axes',on:()=>go('axes'),pressed:()=>st.mode==='axes'},{t:'단위원',k:'circ',on:()=>go('circ'),pressed:()=>st.mode==='circ'}],'집합 고르기');
+const sc=f.slider({key:'c',label:'직선 옮기기 c',min:-2,max:2,step:0.1,value:1,on:v=>{st.mode='line';st.c=fix(v);fit();}}),sk=f.slider({key:'k',label:'배율 k',min:-2,max:2,step:0.5,value:2,on:v=>{st.k=v;}});
+f.buttons([{t:'c = 0 (원점 통과)',k:'c0',on:()=>{st.mode='line';st.c=0;st.px=1;st.qx=-0.5;st.k=2;}},{t:'c = 1',k:'c1',on:()=>{st.mode='line';st.c=1;st.px=0;st.qx=1;st.k=2;}}],'직선 예시');
+f.after.push(()=>{sc.set(st.c);sk.set(st.k);sc.el.hidden=st.mode!=='line';});
+const P=()=>st.mode==='line'?[st.px,2*st.px+st.c]:G[st.mode].p,Q=()=>st.mode==='line'?[st.qx,2*st.qx+st.c]:G[st.mode].q;
+const mk=(key,lab,cls,prop)=>f.handle({key:key,label:lab,cls:cls,plane:pl,snap:0,margin:0,get:()=>[st[prop],2*st[prop]+st.c],visible:()=>st.mode==='line',set:(x,y)=>{const l=lim();st[prop]=clamp(snapTo((x+2*(y-st.c))/5,0.5),l[0],l[1]);},keyFn:(dx,dy)=>{const l=lim();st[prop]=clamp(st[prop]+0.5*(dx||dy),l[0],l[1]);}});
+mk('p','직선 위의 점 p','c1','px');mk('q','직선 위의 점 q','c2','qx');
+f.draw=()=>{const m=st.mode,c=st.c,ln=m==='line',on0=c===0,S=ln?{zero:on0,inS:v=>Math.abs(v[1]-2*v[0]-c)<1e-9}:G[m],p=P(),q=Q(),sum=add(p,q),kp=scl(p,st.k),t2=S.inS(sum),t3=S.inS(kp);let s='';
+if(m==='quad')s+='<rect x="160" y="0" width="160" height="160" class="f spn fa2"/>';
+s+=pl.grid(1,1);
+if(ln)s+=on0?pl.ln([0,0],[1,2],'s w7 spn fa2')+pl.ln([0,0],[1,2],'s w2 spn')+pl.tx([-1.2,-2.4],'원점을 지남 ✓','lb spn sm',-8,4,'end'):pl.ln([0,c],[1,2],'s w2 d1 mut')+pl.tx([-1.4,-2.8+c],'✗ 원점 없음','lb mut sm',-8,4,'end');
+if(m==='quad')s+=pl.sg([0,0],[5,0],'s w3 spn')+pl.sg([0,0],[0,5],'s w3 spn')+pl.tx([3.4,4.3],'x ≥ 0, y ≥ 0','lb spn sm',0,0,'middle');
+if(m==='axes')s+=pl.sg([-5,0],[5,0],'s w4 spn')+pl.sg([0,-5],[0,5],'s w4 spn');
+if(m==='circ')s+='<g class="spn">'+C(160,160,32,'s w3')+'</g>';
+s+=pl.ar([0,0],p,'c1')+pl.ar([0,0],q,'c2',{dash:'d1'})+pl.ar([0,0],kp,'c3',{dash:'d3',w:'w2'})+pl.ar([0,0],sum,'res',{w:'w4',ring:1})+'<g class="ink">'+C(160,160,4,'ring')+'</g>';
+s+=pl.tx(p,'p','lb c1',-13,-9,'middle')+pl.tx(q,'q','lb c2',13,12,'middle')+pl.tip(sum,'p+q','res',{off:17})+pl.tx(kp,'k·p','lb c3 sm',-18,5,'middle');
+f.svg.innerHTML=s;
+const set=ln?'직선':'집합';
+f.out.innerHTML=ro('① 0 포함?',kv('t1',S.zero?'✓ 포함':'✗ 없음')+(ln&&!on0?' · 직선은 x=0에서 y='+fmt(c):''))+ro('② p + q',fv(p)+' + '+fv(q)+' = '+fv(sum)+' → '+kv('t2',t2?'✓ '+set+' 안':'✗ '+set+' 밖'))+ro('③ k·p',fmt(st.k)+'·'+fv(p)+' = '+fv(kp)+' → '+kv('t3',t3?'✓ '+set+' 안':'✗ '+set+' 밖'))+
+(ln?(on0?nt('ok','verdict','✓ 부분 공간입니다. 직선 y=2x는 span{(1, 2)}이고, 어떤 p, q, k를 골라도 세 시험을 통과합니다.'):nt('bad','verdict','✗ 부분 공간이 아닙니다. 원점을 지나지 않는 직선은 아핀 집합입니다. 반례가 하나라도 있으면 탈락입니다.')):nt('bad','verdict',S.why));};
+f.render();});
+
+// ---- 그림 9 (W6): 행렬은 공간의 변형
+safe(()=>{const f=Fig('fig9',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-8,8],yr:[-8,8]}),st={a1:[1,2],a2:[3,1],x:[1,2],t:1};
+const PRE={def:['기본값 [a b]',[1,2],[3,1]],id:['항등',[1,0],[0,1]],rot:['회전 90°',[0,1],[-1,0]],shear:['층밀림',[1,0],[1,1]],line:['직선으로 찌그러뜨리기',[1,2],[2,4]],pt:['점으로',[0,0],[0,0]]};
+f.buttons(Object.keys(PRE).map(k=>({t:PRE[k][0],k:k,on:()=>{st.a1=PRE[k][1].slice();st.a2=PRE[k][2].slice();st.t=1;if(k==='def')st.x=[1,2];}})),'행렬 고르기');
+const s1=f.slider({key:'x1',label:'입력 x₁',min:-3,max:3,step:0.5,value:1,on:v=>{st.x[0]=v;}}),s2=f.slider({key:'x2',label:'입력 x₂',min:-3,max:3,step:0.5,value:2,on:v=>{st.x[1]=v;}}),sp=f.slider({key:'t',label:'변환 재생',min:0,max:1,step:0.01,value:1,show:v=>v>=1?'A (끝)':(v<=0?'I (처음)':fmt(v)),on:v=>{st.t=v;}});
+f.after.push(()=>{s1.set(st.x[0]);s2.set(st.x[1]);sp.set(st.t);});
+const cur=()=>{if(st.t>=1)return[st.a1,st.a2];const S=svd2(st.a1[0],st.a2[0],st.a1[1],st.a2[1]),t=st.t,ph=S.phi*t,th=S.theta*t,sx=1+t*(S.s1-1),sy=1+t*(S.sy-1),c1=Math.cos(th),n1=Math.sin(th),c2=Math.cos(ph),n2=Math.sin(ph);
+return[[c2*sx*c1-n2*sy*n1,n2*sx*c1+c2*sy*n1],[-c2*sx*n1-n2*sy*c1,-n2*sx*n1+c2*sy*c1]];};
+f.handle({key:'a1',label:'î의 도착점 a₁',cls:'c1',plane:pl,get:()=>st.a1,visible:()=>st.t>=1,set:(x,y)=>{st.a1=[x,y];}});
+f.handle({key:'a2',label:'ĵ의 도착점 a₂',cls:'c2',plane:pl,get:()=>st.a2,visible:()=>st.t>=1,set:(x,y)=>{st.a2=[x,y];}});
+f.draw=()=>{const M=cur(),m1=M[0],m2=M[1],det=det2(m1,m2),S=svd2(m1[0],m2[0],m1[1],m2[1]),rk=rank2(S),x=st.x,xm=scl(m1,x[0]),p=add(xm,scl(m2,x[1]));let s=pl.grid(1,2);
+for(let k=-9;k<=9;k++)s+=pl.ln(scl(m1,k),m2,'s w1 ngl')+pl.ln(scl(m2,k),m1,'s w1 ngl');
+s+=PT(pl.pts([[0,0],m1,add(m1,m2),m2]),'sqr');
+if(rk===2){const g1=Math.atan2(m1[1],m1[0]),g2=Math.atan2(m2[1],m2[0]),r=15,sg=det>0?1:-1,ex=160+r*Math.cos(g2),ey=160-r*Math.sin(g2),tx=-sg*Math.sin(g2),ty=-sg*Math.cos(g2),nx=Math.cos(g2),ny=-Math.sin(g2);
+s+='<g class="ink"><path d="M'+r1(160+r*Math.cos(g1))+' '+r1(160-r*Math.sin(g1))+'A'+r+' '+r+' 0 0 '+(det>0?0:1)+' '+r1(ex)+' '+r1(ey)+'" class="s w2"/>'+PT([[ex+5*tx,ey+5*ty],[ex-2*tx+3.5*nx,ey-2*ty+3.5*ny],[ex-2*tx-3.5*nx,ey-2*ty-3.5*ny]],'f')+'</g>'+pl.tx(scl(add(m1,m2),0.5),'넓이 '+fmt(Math.abs(det))+'배','lb ink sm',0,4,'middle');}
+s+=pl.sg([0,0],xm,'s w5 c1 fa2')+pl.sg(xm,p,'s w5 c2 fa2')+pl.ar([0,0],m1,'c1')+pl.ar([0,0],m2,'c2',{dash:'d1'})+'<g class="res">'+C(pl.X(p[0]),pl.Y(p[1]),5.5,'ring')+'</g>'+pl.tx(p,'Ax','lb res',0,-11,'middle')+pl.tip(m1,'a₁ = Aî','c1',{off:19})+pl.tip(m2,'a₂ = Aĵ','c2',{off:19});
+f.svg.innerHTML=s;
+f.out.innerHTML=ro(st.t<1?'중간 행렬 (재생 중)':'행렬 A',mat([[fmt(m1[0]),fmt(m2[0])],[fmt(m1[1]),fmt(m2[1])]],['c1','c2']))+ro('det',kv('det',fmt(det))+' → '+(rk<2?'넓이 0, 짓눌림':'넓이 '+fmt(Math.abs(det))+'배 · '+(det<0?'방향 뒤집힘':'방향 유지')))+ro('랭크',kv('rank',rk)+' ('+['출력 = 점 하나','출력 = 직선, 방향 '+fdir(S.u1),'출력 = 평면 전체'][rk]+')')+ro('Ax','A·'+fv(x)+' = '+fmt(x[0])+'·a₁ '+pm(x[1])+'·a₂ = '+kv('ax',fv(p)));};
+f.render();});
+
+const bar=(fr,col)=>'<span class="bar"><i style="width:'+r1(clamp(fr,0,1)*100)+'%'+(col?';background:var(--'+col+')':'')+'"></i></span>';
+function lpRadius(th,p){const c=Math.abs(Math.cos(th)),s=Math.abs(Math.sin(th));if(!isFinite(p))return 1/Math.max(c,s);return Math.pow(Math.pow(c,p)+Math.pow(s,p),-1/p);}
+
+// ---- 그림 11 (W9): 세 가지 길이
+safe(()=>{const f=Fig('fig11',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-8,8],yr:[-8,8]}),st={x:[4,3]};
+f.buttons([{t:'(4, 3) 초기화',k:'reset',on:()=>{st.x=[4,3];}},{t:'(3, −4)',k:'p34',on:()=>{st.x=[3,-4];}},{t:'(2, 0) 축 위',k:'axis',on:()=>{st.x=[2,0];}},{t:'(−2, 2) 대각선',k:'diag',on:()=>{st.x=[-2,2];}}],'예시 벡터');
+f.handle({key:'x',label:'벡터 x 끝',cls:'res',plane:pl,get:()=>st.x,set:(x,y)=>{st.x=[x,y];}});
+f.draw=()=>{const x=st.x,a0=Math.abs(x[0]),a1=Math.abs(x[1]),n1=a0+a1,n2=hyp(x[0],x[1]),ni=Math.max(a0,a1),qx=x[0]>0?-1:1,qy=x[1]>0?-1:1;let s=pl.grid(1,2);
+s+='<g class="c2">'+PL(pl.pts([[n1,0],[0,n1],[-n1,0],[0,-n1]]),'s w2 d2',1)+'</g><g class="c1">'+C(160,160,r1(n2*pl.u),'s w2')+'</g><g class="c3">'+PL(pl.pts([[ni,ni],[-ni,ni],[-ni,-ni],[ni,-ni]]),'s w2 d1',1)+'</g>';
+if(n1>0){s+=pl.tx([qx*n1,0],'ℓ₁ = '+fmt(n1,2),'lb c2 sm',-qx*5,-7,qx<0?'start':'end')+pl.tx([qx*n2*0.259,qy*n2*0.966],'ℓ₂ = '+fmt(n2,2),'lb c1 sm',qx*4,-qy*11+4,'middle')+pl.tx([qx*ni,qy*ni],'ℓ∞ = '+fmt(ni,2),'lb c3 sm',qx*5,-qy*13+4,qx<0?'end':'start');
+s+=pl.sg([0,0],[x[0],0],'s w4 d2 c2')+pl.sg([x[0],0],x,'s w4 d2 c2');
+if(a0)s+=pl.tx([x[0]/2,0],fmt(a0),'lb c2',0,x[1]>=0?15:-7,'middle');
+if(a1)s+=pl.tx([x[0],x[1]/2],fmt(a1),'lb c2',x[0]>=0?9:-9,4,x[0]>=0?'start':'end');
+if(a0>=a1){const Y=pl.Y(0)+(x[1]>=0?28:-28),X0=pl.X(0),X1=pl.X(x[0]);s+='<g class="c3">'+L(X0,Y,X1,Y,'s w2')+L(X0,Y-4,X0,Y+4,'s w2')+L(X1,Y-4,X1,Y+4,'s w2')+'</g>'+T((X0+X1)/2,Y+(x[1]>=0?14:-6),'가장 긴 성분 '+fmt(ni),'lb c3 sm','middle');}
+else{const X=pl.X(x[0])+(x[0]>=0?30:-30),Y0=pl.Y(0),Y1=pl.Y(x[1]);s+='<g class="c3">'+L(X,Y0,X,Y1,'s w2')+L(X-4,Y0,X+4,Y0,'s w2')+L(X-4,Y1,X+4,Y1,'s w2')+'</g>'+T(clamp(X+(x[0]>=0?6:-6),8,312),(Y0+Y1)/2+4,'가장 긴 성분 '+fmt(ni),'lb c3 sm',x[0]>=0&&X<230?'start':'end');}
+const sg=x[0]*x[1]>=0?1:-1;s+=pl.ar([0,0],x,'res',{w:'w4'})+pl.tx(scl(x,0.5),fmt(n2,2),'lb res',-sg*x[1]/n2*12,-sg*x[0]/n2*12+4,'middle');}
+f.svg.innerHTML=s;const mx=Math.max(Math.SQRT2*n2,1e-9);
+f.out.innerHTML=ro('ℓ₁ (택시 거리)','|'+fmt(x[0])+'| + |'+fmt(x[1])+'| = '+kv('n1',fmt(n1,3))+bar(n1/mx,'c2'))+ro('ℓ₂ (직선 거리)','√('+fmt(a0)+'² + '+fmt(a1)+'²) = '+kv('n2',fmt(n2,3))+bar(n2/mx,'c1'))+ro('ℓ∞ (가장 큰 성분)','max('+fmt(a0)+', '+fmt(a1)+') = '+kv('ninf',fmt(ni,3))+bar(ni/mx,'c3'))+
+ro('순서',kv('chain',fmt(ni,2)+' ≤ '+fmt(n2,2)+' ≤ '+fmt(n1,2)+' ≤ '+fmt(Math.SQRT2*n2,2))+' · ‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁ ≤ √2·‖x‖₂')+
+(n1>0&&(a0===0||a1===0)?nt('ok','eq','✓ 세 값이 모두 같습니다. x가 축 위에 있을 때입니다.'):(a0===a1&&a0>0?nt('ok','eq','✓ ℓ₁ = √2·ℓ₂입니다. x가 대각선 위에 있을 때입니다.'):''));};
+f.render();});
+
+// ---- 그림 12 (W10): 단위 공의 변신
+safe(()=>{const f=Fig('fig12',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-1.6,1.6],yr:[-1.6,1.6]}),st={u:1,inf:false,x:[0.6,0.8]},pv=()=>st.inf?Infinity:Math.pow(2,st.u);
+const su=f.slider({key:'p',label:'p (로그 눈금)',min:-1,max:5,step:0.05,value:1,show:()=>st.inf?'p = ∞':'p = '+fmt(pv(),2),on:v=>{st.inf=false;st.u=fix(v);}});
+f.buttons([{t:'p = 0.5',k:'p05',on:()=>{st.inf=false;st.u=-1;}},{t:'p = 1',k:'p1',on:()=>{st.inf=false;st.u=0;}},{t:'p = 2',k:'p2',on:()=>{st.inf=false;st.u=1;}},{t:'p = ∞',k:'pinf',on:()=>{st.inf=true;}},{t:'초기화',k:'reset',on:()=>{st.inf=false;st.u=1;st.x=[0.6,0.8];}}],'p 고르기');
+f.after.push(()=>su.set(st.u));
+f.handle({key:'x',label:'점 x',cls:'ink',plane:pl,snap:0.1,fine:0.05,margin:0.1,get:()=>st.x,set:(x,y)=>{st.x=[x,y];}});
+f.draw=()=>{const p=pv(),x=st.x,ax=Math.abs(x[0]),ay=Math.abs(x[1]),np=st.inf?Math.max(ax,ay):Math.pow(Math.pow(ax,p)+Math.pow(ay,p),1/p);let s=pl.grid(0.5,1),pts=[];
+s+='<g class="c2">'+PL(pl.pts([[1,0],[0,1],[-1,0],[0,-1]]),'s w2 d2',1)+'</g><g class="c1">'+C(160,160,100,'s w1')+'</g><g class="c3">'+PL(pl.pts([[1,1],[-1,1],[-1,-1],[1,-1]]),'s w2 d1',1)+'</g>';
+if(st.inf)pts=[[1,1],[-1,1],[-1,-1],[1,-1]];else for(let i=0;i<720;i++){const th=i*Math.PI/360,r=lpRadius(th,p);pts.push([r*Math.cos(th),r*Math.sin(th)]);}
+s+='<path d="M'+pl.pts(pts).map(q=>r1(q[0])+' '+r1(q[1])).join('L')+'Z" class="res" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>';
+s+=pl.tx([-1,0],'p=1','lb c2 sm',6,-7,'start')+pl.tx([-0.707,0.707],'p=2','lb c1 sm',-5,-5,'end')+pl.tx([-1,1],'p=∞','lb c3 sm',5,14,'start');
+if(p<1)s+=pl.ar([0,0],[1,0],'ink',{w:'w2'})+pl.ar([0,0],[0,1],'ink',{w:'w2'})+pl.ar([0,0],[1,1],'ink',{w:'w2',dash:'d1'})+pl.tx([1,0],'e₁','lb ink sm',4,15,'middle')+pl.tx([0,1],'e₂','lb ink sm',-12,2,'middle')+pl.tx([1,1],'e₁+e₂','lb ink sm',0,-8,'middle');
+s+=pl.tx(x,'x','lb ink',14,-10,'middle');f.svg.innerHTML=s;
+const stt=Math.abs(np-1)<=0.005?'경계 위':(np<1?'공 안':'공 밖');
+f.out.innerHTML=ro('p',kv('p',st.inf?'∞':fmt(p,2)))+ro('‖x‖ₚ','x = '+fv(x)+' → '+kv('np',fmt(np,4)))+ro('x의 위치',kv('status',stt)+' (‖x‖ₚ를 1과 비교)')+
+(p<1?nt('bad','warn','✗ p &lt; 1: 노름이 아닙니다. ‖e₁+e₂‖ₚ = '+fmt(Math.pow(2,1/p),2)+' &gt; ‖e₁‖ₚ + ‖e₂‖ₚ = 2라서 삼각 부등식이 깨집니다.'):'');};
+f.render();});
+
+// ---- 그림 13 (W11 방향 찾기): 단위원이 타원으로
+safe(()=>{const f=Fig('fig13',206),A=[3,0,4,5],S=svd2(3,0,4,5),pi=Plane({x:5,y:30,w:150,h:150,xr:[-1.5,1.5],yr:[-1.5,1.5]}),po=Plane({x:165,y:30,w:150,h:150,xr:[-8,8],yr:[-8,8]});
+const DG=180/Math.PI,a1=Math.atan2(S.v1[1],S.v1[0])*DG,a2=Math.atan2(S.v2[1],S.v2[0])*DG,st={ang:0},nm=a=>((a%360)+360)%360,near=(a,b)=>{const d=nm(a-b);return Math.min(d,360-d);};
+const setAng=a=>{a=nm(a);[a1,a1+180,a2,a2+180].some(t=>{if(near(a,t)<=1.5){a=nm(t);return true;}return false;});st.ang=fix(a);};
+const sa=f.slider({key:'ang',label:'x의 방향',min:0,max:360,step:0.5,value:0,show:v=>fmt(v,1)+'°',on:setAng});
+f.buttons([{t:'î 방향 (0°)',k:'i',on:()=>setAng(0)},{t:'ĵ 방향 (90°)',k:'j',on:()=>setAng(90)},{t:'정답 보기: v₁ 방향',k:'v1',on:()=>setAng(a1)}],'방향 고르기');
+f.after.push(()=>sa.set(st.ang));
+f.handle({key:'x',label:'단위원 위의 방향 x',cls:'res',plane:pi,snap:0,margin:0,get:()=>[Math.cos(st.ang/DG),Math.sin(st.ang/DG)],set:(x,y)=>{if(hyp(x,y)>0.05)setAng(Math.round(Math.atan2(y,x)*DG*10)/10);},keyFn:(dx,dy,sh)=>setAng(st.ang+(dx||dy)*(sh?1:5))});
+f.draw=()=>{const t=st.ang/DG,x=[Math.cos(t),Math.sin(t)],y=[A[0]*x[0]+A[1]*x[1],A[2]*x[0]+A[3]*x[1]],ratio=hyp(y[0],y[1]),isMax=near(st.ang,a1)<1e-3||near(st.ang,a1+180)<1e-3,isMin=near(st.ang,a2)<1e-3||near(st.ang,a2+180)<1e-3,ell=[];
+for(let i=0;i<120;i++){const g=i*Math.PI/60,c=Math.cos(g),n=Math.sin(g);ell.push([A[0]*c+A[1]*n,A[2]*c+A[3]*n]);}
+let s='<defs>'+pi.clip('f13a')+po.clip('f13b')+'</defs>'+T(80,20,'입력: 단위원 위의 x','lb ink sm','middle')+T(240,20,'출력: Ax와 타원','lb ink sm','middle');
+s+='<g clip-path="url(#f13a)">'+pi.grid(1,0)+'<g class="mut">'+C(pi.X(0),pi.Y(0),r1(pi.u),'s w2')+'</g>'+pi.tx([1,0],'î','lb ink sm',9,-5,'middle')+pi.tx([0,1],'ĵ','lb ink sm',9,-4,'middle')+(isMax?pi.ln([0,0],S.v1,'s w1 d1 c1'):'')+(isMin?pi.ln([0,0],S.v2,'s w1 d1 c2'):'')+pi.ar([0,0],x,'res',{w:'w3'})+'</g>';
+s+='<g clip-path="url(#f13b)">'+po.grid(2,4)+'<g class="mut">'+PL(po.pts(ell),'s w2',1)+'</g>'+po.ar([0,0],[A[0],A[2]],'c1',{w:'w2'})+po.ar([0,0],[A[1],A[3]],'c2',{w:'w2',dash:'d1'})+po.tx([A[0],A[2]],'Aî','lb c1 sm',12,4,'middle')+po.tx([A[1],A[3]],'Aĵ','lb c2 sm',-13,0,'middle')+po.ar([0,0],y,'res',{w:'w4',ring:1})+'</g>';
+s+='<rect x="5" y="30" width="150" height="150" rx="4" class="pn"/><rect x="165" y="30" width="150" height="150" rx="4" class="pn"/>'+T(160,199,'‖x‖ = 1 → ‖Ax‖ = '+fmt(ratio,3),'lb res sm','middle');
+f.svg.innerHTML=s;
+f.out.innerHTML=ro('방향 x',kv('x','('+fmt(x[0],4)+', '+fmt(x[1],4)+')')+' · '+fmt(st.ang,1)+'°')+ro('Ax',fv(y,3))+ro('배율 ‖Ax‖/‖x‖',kv('ratio',fmt(ratio,3))+bar(ratio/S.s1))+ro('열의 길이','‖Aî‖ = '+fmt(hyp(A[0],A[2]),3)+', ‖Aĵ‖ = '+fmt(hyp(A[1],A[3]),3))+
+(isMax?nt('ok','found','✓ 찾았다! 최대 배율 '+fmt(S.s1,3)+' = ‖A‖₂. 방향은 v₁ = '+fv(S.v1,4)+'이고, î도 ĵ도 아닙니다.'):(isMin?nt('ok','found','✓ 최소 배율 '+fmt(S.s2,3)+' = σ₂. 최대 배율과의 비가 조건수 κ = '+fmt(S.s1/S.s2,2)+'입니다.'):nt('','found','x를 돌려 배율이 가장 커지는 방향을 찾아보세요. '+(ratio<S.s1-1e-9?'지금보다 큰 배율이 있습니다.':''))));};
+f.render();});
+
+// ---- 그림 18 (W11): 회전–늘이기–회전
+safe(()=>{const f=Fig('fig18',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-8,8],yr:[-8,8]}),A0=[3,0,4,5],S0=svd2(3,0,4,5),r1m=S=>[S.s1*S.u1[0]*S.v1[0],S.s1*S.u1[0]*S.v1[1],S.s1*S.u1[1]*S.v1[0],S.s1*S.u1[1]*S.v1[1]].map(fix);
+const PRE={def:['기본 [[3,0],[4,5]]',A0],r1:['랭크 1 (σ₂ → 0)',r1m(S0)],sym:['대칭 [[5,2],[2,5]]',[5,2,2,5]],flip:['반사 포함 [[3,0],[4,−5]]',[3,0,4,-5]]},st={A:A0,key:'def',p:[0,0,0],stage:0};let raf=0;
+const go=n=>{cancelAnimationFrame(raf);st.stage=n;const tg=[n>=1?1:0,n>=2?1:0,n>=3?1:0],i=n-1;
+if(RM.matches||n===0){st.p=tg;f.sched();return;}
+const from=tg.slice();from[i]=st.p[i]>=1?0:st.p[i];st.p=from.slice();const t0=performance.now(),tick=now=>{const u=clamp((now-t0)/650,0,1),e=u*u*(3-2*u);st.p[i]=from[i]+(1-from[i])*e;f.render();if(u<1)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);};
+const g1=el('div','btns');g1.setAttribute('role','group');g1.setAttribute('aria-label','분해 단계');f.ctl.appendChild(g1);
+[['① Vᵀ 회전',1],['② Σ 늘이기',2],['③ U 회전',3],['↺ 처음',0]].forEach(b=>{const e=el('button','b',b[0]);e.type='button';e.setAttribute('data-b','s'+b[1]);e.addEventListener('click',()=>go(b[1]));f.after.push(()=>e.setAttribute('aria-pressed',st.stage===b[1]?'true':'false'));g1.appendChild(e);});
+f.buttons(Object.keys(PRE).map(k=>({t:PRE[k][0],k:k,on:()=>{cancelAnimationFrame(raf);st.A=PRE[k][1];st.key=k;st.p=[1,1,1];st.stage=3;},pressed:()=>st.key===k})),'행렬 고르기');
+const ap=(M,v)=>[M[0]*v[0]+M[1]*v[1],M[2]*v[0]+M[3]*v[1]];
+f.draw=()=>{const A=st.A,S=svd2(A[0],A[1],A[2],A[3]),th=S.theta*st.p[0],ph=S.phi*st.p[2],sx=1+st.p[1]*(S.s1-1),sy=1+st.p[1]*(S.sy-1),c1=Math.cos(th),n1=Math.sin(th),c2=Math.cos(ph),n2=Math.sin(ph),
+M=[c2*sx*c1-n2*sy*n1,-c2*sx*n1-n2*sy*c1,n2*sx*c1+c2*sy*n1,-n2*sx*n1+c2*sy*c1],cur=[],fin=[],rk=rank2(S);
+for(let i=0;i<120;i++){const g=i*Math.PI/60,v=[Math.cos(g),Math.sin(g)];cur.push(ap(M,v));fin.push(ap(A,v));}
+const w1=ap(M,S.v1),w2=ap(M,S.v2),nmz=[['v₁','v₂'],['Vᵀv₁ = e₁','Vᵀv₂ = e₂'],['σ₁e₁',S.sy<0?'−σ₂e₂':'σ₂e₂'],['σ₁u₁','σ₂u₂']][st.stage];
+let s=pl.grid(2,4)+'<g class="mut">'+C(160,160,r1(pl.u),'s w1 d1')+PL(pl.pts(fin),'s w2 d2',1)+'</g><g class="res">'+PL(pl.pts(cur),'s w4',1)+'</g>'+pl.ar([0,0],w1,'c1')+pl.ar([0,0],w2,'c2',{dash:'d1'})+pl.tip(w1,nmz[0],'c1',{off:16})+pl.tip(w2,nmz[1],'c2',{off:16});
+if(st.stage===3&&st.p[2]>=1)s+='<g class="ink"><rect x="'+r1(pl.X(A[0])-4)+'" y="'+r1(pl.Y(A[2])-4)+'" width="8" height="8" class="f"/><rect x="'+r1(pl.X(A[1])-4)+'" y="'+r1(pl.Y(A[3])-4)+'" width="8" height="8" class="f"/></g>'+pl.tx([A[0],A[2]],'열 Aî','lb ink sm',9,13,'start')+pl.tx([A[1],A[3]],'열 Aĵ','lb ink sm',-9,-7,'end');
+f.svg.innerHTML=s;
+const tr=A[0]+A[3],dt=A[0]*A[3]-A[1]*A[2],dc=tr*tr/4-dt,eig=dc>=-1e-12?'('+fmt(tr/2+Math.sqrt(Math.max(0,dc)),3)+', '+fmt(tr/2-Math.sqrt(Math.max(0,dc)),3)+')':fmt(tr/2,3)+' ± '+fmt(Math.sqrt(-dc),3)+'i',N1=r1m(S),dg=v=>fmt(v*180/Math.PI,2)+'°',SD=svd2(A0[0]-A[0],A0[1]-A[1],A0[2]-A[2],A0[3]-A[3]);
+const cap=['처음: 단위원과 서로 수직인 두 방향 v₁, v₂입니다. 단추를 차례로 누르세요.','① Vᵀ: '+dg(S.theta)+' 회전. v₁, v₂가 좌표축 위에 놓입니다. 모양은 아직 원입니다.','② Σ: 가로로 σ₁ = '+fmt(S.s1,3)+'배, 세로로 σ₂ = '+fmt(S.s2,3)+'배 늘이기.'+(S.sy<0?' det&lt;0이라 세로 방향은 뒤집힙니다.':'')+(rk<2?' σ₂ = 0이라 원이 선분으로 납작해집니다.':' 원이 축에 나란한 타원이 됩니다.'),'③ U: '+dg(S.phi)+' 회전. 타원이 A의 상(점선)과 겹칩니다. 반축은 σ₁u₁, σ₂u₂이고, 네모로 표시한 열 Aî, Aĵ는 타원 위의 다른 점입니다.'][st.stage];
+f.out.innerHTML=nt('','stepcap',cap)+ro('행렬 A',mat([[fmt(A[0]),fmt(A[1])],[fmt(A[2]),fmt(A[3])]]))+ro('특잇값 σ','('+kv('s1',fmt(S.s1,3))+', '+kv('s2',fmt(S.s2,3))+')')+ro('고윳값',kv('eig',eig))+ro('‖A‖₂ = σ₁',kv('n2',fmt(S.s1,3)))+ro('‖A‖<sub>F</sub>','√(σ₁²+σ₂²) = '+kv('nf',fmt(hyp(S.s1,S.s2),3))+' · 성분으로 √Σaᵢⱼ² = '+fmt(Math.sqrt(A[0]*A[0]+A[1]*A[1]+A[2]*A[2]+A[3]*A[3]),3))+ro('핵 노름','σ₁+σ₂ = '+kv('nuc',fmt(S.s1+S.s2,3)))+ro('|det| = σ₁σ₂',kv('det',fmt(S.s1*S.s2,3)))+ro('조건수 κ',kv('kappa',rk===2?fmt(S.s1/S.s2,3):'∞'))+ro('랭크',kv('rank',rk)+' (0이 아닌 σ의 개수)')+
+ro('가장 가까운 랭크 1 행렬','σ₁u₁v₁ᵀ = '+kv('a1','[['+fmt(N1[0])+', '+fmt(N1[1])+'], ['+fmt(N1[2])+', '+fmt(N1[3])+']]')+' · 거리 σ₂ = '+kv('dist',fmt(S.s2,3)))+
+(st.key==='r1'?ro('기본 행렬과의 거리','‖A₀−A‖₂ = '+kv('d2',fmt(SD.s1,3))+', ‖A₀−A‖<sub>F</sub> = '+kv('df',fmt(hyp(SD.s1,SD.s2),3))+' (= √5 = 기본 행렬의 σ₂)'):'');};
+f.render();});
+
+// ---- 그림 10 (추가): 내적·각도·정사영
+safe(()=>{const f=Fig('fig10',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-5,5],yr:[-5,5]}),st={a:[1,2],b:[3,1]},pn=x=>x<0?'('+fmt(x)+')':fmt(x);
+f.buttons([{t:'기본 b = (3, 1)',k:'def',on:()=>{st.a=[1,2];st.b=[3,1];}},{t:'직교 b = (−2, 1)',k:'orth',on:()=>{st.a=[1,2];st.b=[-2,1];}},{t:'같은 방향 b = (2, 4)',k:'same',on:()=>{st.a=[1,2];st.b=[2,4];}},{t:'반대 방향 b = (−1, −2)',k:'opp',on:()=>{st.a=[1,2];st.b=[-1,-2];}}],'b 고르기');
+f.handle({key:'a',label:'벡터 a 끝',cls:'c1',plane:pl,get:()=>st.a,set:(x,y)=>{st.a=[x,y];}});
+f.handle({key:'b',label:'벡터 b 끝',cls:'c2',plane:pl,get:()=>st.b,set:(x,y)=>{st.b=[x,y];}});
+f.draw=()=>{const a=st.a,b=st.b,ab=dot(a,b),na=hyp(a[0],a[1]),nb=hyp(b[0],b[1]),ok=na>1e-9&&nb>1e-9;let s=pl.grid(1,1),cs=0,th=0,p=null,res=null;
+if(ok){cs=clamp(ab/(na*nb),-1,1);th=Math.acos(cs)*180/Math.PI;p=scl(a,ab/(na*na));res=sub(b,p);s+=pl.ln([0,0],a,'s w1 c1 fa');
+const g1=Math.atan2(a[1],a[0]);let dg=Math.atan2(b[1],b[0])-g1;while(dg>Math.PI)dg-=2*Math.PI;while(dg<-Math.PI)dg+=2*Math.PI;
+if(Math.abs(dg)>0.03){const r=22,mid=g1+dg/2;s+='<g class="ink"><path d="M'+r1(160+r*Math.cos(g1))+' '+r1(160-r*Math.sin(g1))+'A'+r+' '+r+' 0 0 '+(dg>0?0:1)+' '+r1(160+r*Math.cos(g1+dg))+' '+r1(160-r*Math.sin(g1+dg))+'" class="s w2"/></g>'+T(160+38*Math.cos(mid),160-38*Math.sin(mid)+4,'θ','lb ink sm','middle');}
+const nr=hyp(res[0],res[1]);s+=pl.sg(p,b,'s w2 d1 mut');
+if(nr>0.15){const ua=scl(a,1/na),ur=scl(res,1/nr),bk=Math.abs(ab)<1e-9?ua:scl(ua,-Math.sign(ab)),q=0.3,c1p=add(p,scl(bk,q)),c3p=add(p,scl(ur,q));s+=PL(pl.pts([c1p,add(c1p,scl(ur,q)),c3p]),'s w1 ink');}
+s+=pl.ar([0,0],p,'res',{w:'w5'});if(hyp(p[0],p[1])>0.3){const nx=a[1]/na,ny=a[0]/na,sd=(a[1]*b[0]-a[0]*b[1])>0?-1:1,ox=nx*16*sd,oy=ny*16*sd;s+=pl.tx(scl(p,0.45),'그림자','lb res sm',ox,oy+4,Math.abs(ox)<6?'middle':(ox<0?'end':'start'));}}
+s+=pl.ar([0,0],a,'c1')+pl.ar([0,0],b,'c2',{dash:'d1'})+pl.tip(a,'a','c1',{off:16})+pl.tip(b,'b','c2',{off:16});
+f.svg.innerHTML=s;
+const sm=add(a,b),ns=hyp(sm[0],sm[1]),sg=Math.abs(ab)<1e-9?'0 → 직각':(ab>0?'양수 → 예각':'음수 → 둔각');
+f.out.innerHTML=ro('a·b',pn(a[0])+'·'+pn(b[0])+' + '+pn(a[1])+'·'+pn(b[1])+' = '+kv('dot',fmt(ab))+' ('+sg+')')+ro('‖a‖, ‖b‖',fmt(na,3)+', '+fmt(nb,3))+
+(ok?ro('cos θ',kv('cos',fmt(cs,4)))+ro('θ',kv('theta',fmt(th,1)+'°'))+ro('정사영 proj<sub>a</sub> b',kv('proj',fv(p,3)))+ro('잔차 b − proj',fv(res,3)+' · a와의 내적 '+kv('perp',fmt(dot(res,a),6))):ro('각도',kv('theta','영벡터에는 방향이 없습니다')))+
+ro('코시–슈바르츠',kv('cs',fmt(Math.abs(ab),3)+' ≤ '+fmt(na*nb,3))+bar(na*nb>0?Math.abs(ab)/(na*nb):0))+ro('삼각 부등식',kv('tri','‖a+b‖ = '+fmt(ns,3)+' ≤ '+fmt(na+nb,3))+bar(na+nb>0?ns/(na+nb):0))+
+(ok&&Math.abs(ab)<1e-9?nt('ok','pyth','✓ 직교: ‖a+b‖² = '+fmt(ns*ns,3)+' = ‖a‖² + ‖b‖² = '+fmt(na*na,3)+' + '+fmt(nb*nb,3)+' (피타고라스)'):'');};
+f.render();});
+
+// ---- 그림 14 (W7): 3차원 찌그러뜨리기
+safe(()=>{const f=Fig('fig14',372),EL=20*Math.PI/180,st={mode:'t',t:1,yaw:30};
+const R1=[[1,-1,2],[2,-2,4],[3,-3,6]],Z3=[[0,0,0],[0,0,0],[0,0,0]];
+const At=()=>st.mode==='r1'?R1:(st.mode==='r0'?Z3:[[1,2,0],[2,4+st.t,1],[3,6,1]]);
+const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n3=a=>Math.hypot(a[0],a[1],a[2]),sc3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],ad3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mv=(A,x)=>A.map(r=>r[0]*x[0]+r[1]*x[1]+r[2]*x[2]),col=(A,j)=>[A[0][j],A[1][j],A[2][j]];
+const eq=(n,v)=>{const w=nice(n);let o='';w.forEach((c,i)=>{if(Math.abs(c)<1e-12)return;const a=Math.abs(c),co=(Math.abs(a-1)<1e-9?'':fmt(a,3))+v+SUBS[i+1];o+=o?(c<0?' − ':' + ')+co:(c<0?'−':'')+co;});return o+' = 0';};
+function sub3(A){const C=[0,1,2].map(j=>col(A,j)),M=Math.max(1,...A.flat().map(Math.abs)),dt=A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]),tol=1e-9*M*M;
+if(Math.abs(dt)>1e-9*M*M*M)return{r:3,dt:dt};
+for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const x=cr(C[i],C[j]);if(n3(x)>tol){let nn=null;for(let p=0;p<3&&!nn;p++)for(let q=p+1;q<3&&!nn;q++){const y=cr(A[p],A[q]);if(n3(y)>tol)nn=y;}return{r:2,dt:dt,ca:C[i],cn:x,nn:nn};}}
+const c1=C.find(c=>n3(c)>1e-9*M),rw=A.find(r=>n3(r)>1e-9*M);return c1?{r:1,dt:dt,cl:c1,rw:rw}:{r:0,dt:dt};}
+const ts=f.slider({key:'t',label:'det = t',min:-1,max:1,step:0.01,value:1,show:()=>st.mode==='t'?fmt(st.t,2):'—',on:v=>{st.mode='t';st.t=Math.abs(v)<0.04?0:fix(v);}});
+const ys=f.slider({key:'yaw',label:'시점 돌리기 (요)',min:-180,max:180,step:1,value:30,show:v=>fmt(v)+'°',on:v=>{st.yaw=v;}});
+f.buttons([{t:'공간 (랭크 3)',k:'r3',on:()=>{st.mode='t';st.t=1;},pressed:()=>st.mode==='t'&&st.t!==0},{t:'평면 (랭크 2)',k:'r2',on:()=>{st.mode='t';st.t=0;},pressed:()=>st.mode==='t'&&st.t===0},{t:'직선 (랭크 1)',k:'r1',on:()=>{st.mode='r1';},pressed:()=>st.mode==='r1'},{t:'점 (랭크 0)',k:'r0',on:()=>{st.mode='r0';},pressed:()=>st.mode==='r0'}],'랭크 고르기');
+f.after.push(()=>{ts.set(st.mode==='t'?st.t:0);ys.set(st.yaw);});
+const cube=[],edges=[];for(let i=0;i<8;i++)cube.push([i&1,(i>>1)&1,(i>>2)&1]);for(let i=0;i<8;i++)[1,2,4].forEach(b=>{if(!(i&b))edges.push([i,i|b]);});
+const PJ=(v,o)=>{const y=st.yaw*Math.PI/180;return[o[0]+(v[0]*Math.cos(y)-v[1]*Math.sin(y))*o[2],o[1]-(v[2]*Math.cos(EL)+(v[0]*Math.sin(y)+v[1]*Math.cos(y))*Math.sin(EL))*o[2]];};
+const axes=(o,len,nm)=>[[1,0,0],[0,1,0],[0,0,1]].map((e,i)=>{const a=PJ([0,0,0],o),b=PJ(sc3(e,len),o);return L(a[0],a[1],b[0],b[1],'s w1 mut')+T(b[0]+(b[0]>=a[0]?4:-4),b[1]-3,nm[i],'tk',b[0]>=a[0]?'start':'end');}).join('');
+const sq=(o,e1,e2,R)=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(q=>PJ(ad3(sc3(e1,q[0]*R),sc3(e2,q[1]*R)),o));
+f.draw=()=>{const A=At(),S=sub3(A),OI=[150,120,52],OO=[160,304,9.5];
+let s='<defs><clipPath id="f14a"><rect x="4" y="4" width="312" height="160"/></clipPath><clipPath id="f14b"><rect x="4" y="176" width="312" height="192"/></clipPath></defs><rect x="4" y="4" width="312" height="160" rx="6" class="pn"/><rect x="4" y="176" width="312" height="192" rx="6" class="pn"/>';
+s+='<g clip-path="url(#f14a)">'+axes(OI,1.5,['x₁','x₂','x₃']);
+if(S.r===2){const n=sc3(S.nn,1/n3(S.nn)),a=PJ(sc3(n,-1.7),OI),b=PJ(sc3(n,1.7),OI);s+=L(a[0],a[1],b[0],b[1],'s w4 d2 nul');}
+else if(S.r===1){const v=sc3(S.rw,1/n3(S.rw)),e=cr(v,Math.abs(v[0])<0.9?[1,0,0]:[0,1,0]),e1=sc3(e,1/n3(e)),e2=cr(v,e1),cs=sq(OI,e1,e2,1.25);s+='<g class="nul">'+PT(cs,'f fa3')+PL(cs,'s w2 d2',1)+'</g>';}
+else if(S.r===0)s+='<rect x="4" y="4" width="312" height="160" class="f nul fa3"/>';
+edges.forEach(e=>{const a=PJ(cube[e[0]],OI),b=PJ(cube[e[1]],OI);s+=L(a[0],a[1],b[0],b[1],'s w2 ink');});
+const oi=PJ([0,0,0],OI);s+='<g class="ink">'+C(oi[0],oi[1],3,'f')+'</g></g>';
+s+=T(12,20,'입력 공간 ℝ³: 단위 정육면체','lb ink sm')+T(12,36,['영공간 = ℝ³ 전체','영공간 = 평면','영공간 = 직선','영공간 = {0}'][S.r],'lb nul sm');
+s+='<g clip-path="url(#f14b)">'+axes(OO,9,['b₁','b₂','b₃']);
+if(S.r===2){const e1=sc3(S.ca,1/n3(S.ca)),nn=sc3(S.cn,1/n3(S.cn)),cs=sq(OO,e1,cr(nn,e1),9);s+='<g class="spn">'+PT(cs,'f fa3')+PL(cs,'s w1',1)+'</g>';}
+else if(S.r===1){const u=sc3(S.cl,1/n3(S.cl)),a=PJ(sc3(u,-14),OO),b=PJ(sc3(u,14),OO);s+=L(a[0],a[1],b[0],b[1],'s w5 spn');}
+const img=cube.map(v=>PJ(mv(A,v),OO));edges.forEach(e=>{const a=img[e[0]],b=img[e[1]];s+=L(a[0],a[1],b[0],b[1],'s w2 res');});
+const o=PJ([0,0,0],OO);[[0,'c1',''],[1,'c2','d1'],[2,'c3','d3']].forEach(q=>{const c=col(A,q[0]);if(n3(c)<1e-9)return;const b=PJ(c,OO);s+=arrow(o[0],o[1],b[0],b[1],q[1],{w:'w2',dash:q[2],head:7});});
+s+='<g class="ink">'+C(o[0],o[1],3,'f')+'</g>'+(S.r===0?'<g class="spn">'+C(o[0],o[1],7,'s w3')+'</g>':'')+'</g>';
+[[0,'a₁','c1'],[1,'a₂','c2'],[2,'a₃','c3']].forEach(q=>{const c=col(A,q[0]);if(n3(c)<1e-9)return;const b=PJ(c,OO),dx=b[0]-o[0],dy=b[1]-o[1],nn=Math.hypot(dx,dy)||1;s+=T(clamp(b[0]+dx/nn*12,14,306),clamp(b[1]+dy/nn*12+4,190,364),q[1],'lb '+q[2]+' sm','middle');});
+s+=T(12,192,'출력 공간 ℝ³: 정육면체의 상','lb ink sm')+T(12,208,['열공간 = 점 {0}','열공간 = 직선','열공간 = 평면','열공간 = ℝ³ 전체'][S.r],'lb spn sm');
+f.svg.innerHTML=s;
+const colD=['점 {0}','직선 span{'+(S.cl?fdir(S.cl):'')+'}','평면 '+(S.cn?eq(S.cn,'b'):''),'ℝ³ 전체'][S.r],nulD=['ℝ³ 전체','평면 '+(S.rw?eq(S.rw,'x'):''),'직선 span{'+(S.nn?fdir(S.nn):'')+'}','{0}'][S.r];
+f.out.innerHTML=ro('행렬 A',mat(A.map(r=>r.map(c=>fmt(c,2))),['c1','c2','c3']))+ro('det A',kv('det',fmt(S.dt,2))+(S.r===3?' → 부피 '+fmt(Math.abs(S.dt),2)+'배'+(S.dt<0?', 방향 뒤집힘':''):' → 부피 0, 납작해짐'))+ro('랭크',kv('rank',S.r)+' ('+['출력 = 점','출력 = 직선','출력 = 평면','출력 = 공간 전체'][S.r]+')')+ro('퇴화차수',kv('nullity',3-S.r)+' · '+S.r+' + '+(3-S.r)+' = 3 (열의 개수)')+ro('열공간 C(A)',kv('col',colD))+ro('영공간 N(A)',kv('null',nulD))+(S.r===2?ro('확인','A·'+fv(nice(S.nn))+' = '+fv(mv(A,nice(S.nn)))):'')+(S.r===3&&Math.abs(S.dt)<0.2?nt('','thin','상자가 아주 얇아졌습니다. det가 0이 되는 순간 평면에 눕습니다.'):'');};
+f.render();});
+
+// ---- 그림 16 (W8): 영공간과 랭크–퇴화차수
+safe(()=>{const f=Fig('fig16',458),pi=Plane({x:0,y:0,w:320,h:200,xr:[-4,4],yr:[-2.5,2.5]}),po=Plane({x:0,y:216,w:320,h:240,xr:[-6,6],yr:[-4.5,4.5]}),st={x:[2,1],b:null,row:false,full:false};
+const M=()=>st.full?[[1,-1],[2,1]]:[[1,-1],[2,-2]];
+f.buttons([{t:'x = (2, 1)',k:'x21',on:()=>{st.x=[2,1];}},{t:'x를 영공간 위로: (1, 1)',k:'xn',on:()=>{st.x=[1,1];}},{t:'b = (1, 2) 찍기',k:'b12',on:()=>{st.b=[1,2];}},{t:'b = (1, 0) 찍기',k:'b10',on:()=>{st.b=[1,0];}},{t:'b 지우기',k:'bclr',on:()=>{st.b=null;}}],'입력과 목표');
+f.buttons([{t:'행공간 보기',k:'row',on:()=>{st.row=!st.row;},pressed:()=>st.row},{t:'랭크 2 행렬로 바꾸기',k:'full',on:()=>{st.full=!st.full;},pressed:()=>st.full},{t:'초기화',k:'reset',on:()=>{st.x=[2,1];st.b=null;st.row=false;st.full=false;}}],'보기');
+f.handle({key:'x',label:'입력 x',cls:'res',plane:pi,get:()=>st.x,set:(x,y)=>{st.x=[x,y];}});
+f.svg.addEventListener('click',e=>{const r=f.svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*320,sy=(e.clientY-r.top)/r.height*458;if(sy<216)return;const v=po.inv(sx,sy);st.b=[fix(clamp(snapTo(v[0],0.5),-5.5,5.5)),fix(clamp(snapTo(v[1],0.5),-4,4))];f.sched();});
+f.draw=()=>{const A=M(),x=st.x,ax=[A[0][0]*x[0]+A[0][1]*x[1],A[1][0]*x[0]+A[1][1]*x[1]],dt=A[0][0]*A[1][1]-A[0][1]*A[1][0],rk=Math.abs(dt)>1e-9?2:1,zero=hyp(ax[0],ax[1])<1e-9,b=st.b,off=Math.abs(ax[0])>6||Math.abs(ax[1])>4.5;let ok=false,xp=null;
+if(b){if(rk===2){xp=[fix((A[1][1]*b[0]-A[0][1]*b[1])/dt),fix((-A[1][0]*b[0]+A[0][0]*b[1])/dt)];ok=true;}else{ok=Math.abs(b[1]-2*b[0])<1e-9;if(ok)xp=[b[0],0];}}
+let s='<defs>'+pi.clip('f16a')+po.clip('f16b')+'</defs><g clip-path="url(#f16a)">'+pi.grid(1,1);
+if(st.row)s+=pi.ln([0,0],[1,-1],'s w2 c1 fa')+pi.tx([-1.6,1.6],'행공간 ⟂ N(A)','lb c1 sm',0,0,'middle');
+if(rk===1){s+=pi.ln([0,0],[1,1],'s w4 d2 nul')+pi.tx([-1.9,-1.9],'N(A): 0으로 가는 입력','lb nul sm',8,4,'start');if(!zero){s+=pi.ln(x,[1,1],'s w2 d1 mut');const ul=x[1]-x[0]>0;for(const c of [0.6,-0.6,1,-1,1.5,-1.5,2,-2,2.5,-2.5,3,-3]){const q=add(x,[c,c]),X=pi.X(q[0]),Y=pi.Y(q[1]),bx=ul?X-58:X+6,by=ul?Y-13:Y;if(bx>4&&bx+52<316&&by>20&&by+11<196){s+=pi.tx(q,'x + N(A)','lb mut sm',ul?-6:6,ul?-2:11,ul?'end':'start');break;}}}}
+else s+='<g class="nul">'+C(pi.X(0),pi.Y(0),6,'s w3')+'</g>'+pi.tx([0,0],'N(A) = {0}','lb nul sm',10,16,'start');
+if(b&&ok)s+=rk===1?pi.ln(xp,[1,1],'s w3 res fa')+pi.tx(add(xp,[-1.4,-1.4]),'Ax = b의 해 전체','lb res sm',8,4,'start'):'<g class="res">'+C(pi.X(xp[0]),pi.Y(xp[1]),8,'s w2')+'</g>'+pi.tx(xp,'해 = A⁻¹b','lb res sm',0,-13,'middle');
+s+=pi.ar([0,0],x,'res',{w:'w3'})+pi.tip(x,'x','res',{off:16})+'</g><g clip-path="url(#f16b)">'+po.grid(1,2);
+s+=rk===1?po.ln([0,0],[1,2],'s w5 spn')+po.tx([-1.8,-3.6],'C(A) = 가능한 출력 전체','lb spn sm',8,4,'start'):'<rect x="0" y="216" width="320" height="240" class="f spn fa3"/>'+T(10,450,'C(A) = 평면 전체','lb spn sm');
+if(b){const X=po.X(b[0]),Y=po.Y(b[1]);s+='<g class="ink">'+C(X,Y,8,'s w2')+L(X-12,Y,X+12,Y,'s w1')+L(X,Y-12,X,Y+12,'s w1')+'</g>'+po.tx(b,'b '+fv(b),'lb ink sm',0,-14,'middle');}
+s+=(zero?'<g class="res">'+C(po.X(0),po.Y(0),6,'ring')+'</g>'+po.tx([0,0],'Ax = 0','lb res sm',10,-10,'start'):po.ar([0,0],ax,'res',{w:'w4',ring:1})+po.tip(ax,'Ax','res',{off:16}))+'</g>';
+s+='<rect x="0.5" y="0.5" width="319" height="199" rx="5" class="pn"/><rect x="0.5" y="216.5" width="319" height="239" rx="5" class="pn"/>'+T(8,16,'입력 공간 ℝ² (x)','lb ink sm')+T(8,232,'출력 공간 ℝ² (Ax) · 눌러서 b 찍기','lb ink sm');
+f.svg.innerHTML=s;
+f.out.innerHTML=ro('행렬 A',mat(A.map(r=>r.map(c=>fmt(c)))))+ro('x → Ax',fv(x)+' → '+kv('ax',fv(ax))+(off?' (그림 밖)':''))+ro('Ax = 0?',kv('zero',zero?'✓ x가 영공간 위':'✗ 아님'))+ro('같은 출력의 입력',rk===1?kv('level',fv(x)+' + c·(1, 1)')+' · 예: '+fv(add(x,[1,1]))+', '+fv(sub(x,[1,1])):kv('level','x 하나뿐 (영공간 = {0})'))+
+ro('목표 b',b?(ok?kv('solve','해 있음')+' · x = '+fv(xp)+(rk===1?' + c·(1, 1)':' (하나뿐)'):kv('solve','해 없음')+': b가 열공간 밖'):kv('solve','출력 칸을 눌러 b를 찍어 보세요'))+ro('차원 장부',kv('ledger','랭크 '+rk+' + 퇴화차수 '+(2-rk)+' = 2')+' (열의 개수)')+
+(rk===1&&!zero?nt('bad','affine','✗ x + N(A)는 원점을 지나지 않아 부분 공간이 아닙니다(아핀 집합). 영공간을 평행이동한 복사본입니다.'):'');};
+f.render();});
+
+// ---- 그림 21 (W12): 랭크 k 근사
+safe(()=>{const N=64,f=Fig('fig21',186),st={sc:'scene',k:5,err:false},cache={};
+const NAMES={scene:'장면',checker:'체스판',blob:'가우시안 블롭',band:'대각 띠',noise:'노이즈'};
+const mb32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const GEN={scene:(i,j)=>{const x=(j+0.5)/N,y=(i+0.5)/N;return 0.15+0.35*x+0.5*((x-0.38)*(x-0.38)+(y-0.42)*(y-0.42)<=0.0576?1:0)+0.35*(x>=0.62&&x<=0.88&&y>=0.55&&y<=0.85?1:0);},checker:(i,j)=>((i>>3)+(j>>3))%2,blob:(i,j)=>{const x=(j+0.5)/N,y=(i+0.5)/N;return Math.exp(-((x-0.5)*(x-0.5)+(y-0.5)*(y-0.5))/0.045);},band:(i,j)=>Math.abs(i-j)<=2?1:0};
+function get(key){if(cache[key])return cache[key];const A=new Float64Array(N*N);if(key==='noise'){const r=mb32(42);for(let i=0;i<N*N;i++)A[i]=r();}else for(let i=0;i<N;i++)for(let j=0;j<N;j++)A[i*N+j]=GEN[key](i,j);
+const R=jacobiSVD(A,N,N);let tot=0;R.S.forEach(v=>{tot+=v*v;});return(cache[key]={A:A,S:R.S,U:R.U,V:R.V,tot:tot,rank:rankS(R.S,1e-10)});}
+function recon(Q,k){const out=new Float64Array(N*N);for(let r=0;r<k;r++){const s=Q.S[r],u=Q.U[r],v=Q.V[r];if(s<1e-13*Q.S[0])break;for(let i=0;i<N;i++){const su=s*u[i];if(su===0)continue;const row=i*N;for(let j=0;j<N;j++)out[row+j]+=su*v[j];}}return out;}
+const cv=el('div','cv');cv.style.padding='8px';cv.innerHTML='<figure><canvas id="fig21-l" width="64" height="64"></canvas><span data-k="lt">원본</span></figure><figure><canvas id="fig21-r" width="64" height="64"></canvas><span data-k="rt">복원</span></figure>';f.stage.insertBefore(cv,f.svg);
+const paint=(id,arr,mul)=>{const g=D.getElementById(id).getContext('2d'),im=g.createImageData(N,N);for(let i=0;i<N*N;i++){const v=Math.round(clamp(arr[i]*(mul||1),0,1)*255);im.data[4*i]=v;im.data[4*i+1]=v;im.data[4*i+2]=v;im.data[4*i+3]=255;}g.putImageData(im,0,0);};
+const ks=f.slider({key:'k',label:'남길 층 k',min:1,max:64,step:1,value:5,on:v=>{st.k=v;}});
+f.buttons([1,2,5,10,20,40].map(n=>({t:'k = '+n,k:'k'+n,on:()=>{st.k=n;},pressed:()=>st.k===n})),'k 고르기');
+f.buttons(Object.keys(NAMES).map(key=>({t:NAMES[key],k:key,on:()=>{st.sc=key;},pressed:()=>st.sc===key})),'그림 고르기');
+f.buttons([{t:'오차 보기',k:'errv',on:()=>{st.err=!st.err;},pressed:()=>st.err}],'보기');
+f.after.push(()=>ks.set(st.k));
+f.draw=()=>{const Q=get(st.sc),k=st.k,S=Q.S,rec=recon(Q,k);let rest=0;for(let i=k;i<N;i++)rest+=S[i]*S[i];const err=Math.sqrt(Math.max(0,rest)/Q.tot),store=129*k;
+if(st.err){const d=new Float64Array(N*N);for(let i=0;i<N*N;i++)d[i]=Math.abs(Q.A[i]-rec[i]);paint('fig21-l',d,4);}else paint('fig21-l',Q.A);paint('fig21-r',rec);
+f.root.querySelector('[data-k="lt"]').textContent=st.err?'오차 |A − Aₖ| (4배 밝게)':'원본: '+NAMES[st.sc]+' (랭크 '+Q.rank+')';f.root.querySelector('[data-k="rt"]').textContent='랭크 '+k+' 복원 (층 '+k+'개)';
+const x0=36,x1=312,y0=18,y1=148,bw=(x1-x0)/N,tp=Math.log10(S[0])+0.15,bt=Math.log10(S[0])-4,fl=Math.pow(10,bt),Yv=v=>y0+(tp-Math.log10(Math.max(v,fl)))/(tp-bt)*(y1-y0);let s='',below=0;
+for(let d=Math.ceil(bt);d<=Math.floor(tp);d++){const y=Yv(Math.pow(10,d));s+=L(x0,y,x1,y,'g')+T(x0-4,y+3.5,d===0?'1':(d===1?'10':'10'+String(d).split('').map(c=>SUP[c]).join('')),'tk','end');}
+for(let i=0;i<N;i++){const v=S[i],x=x0+i*bw+0.4,w=Math.max(1,bw-0.8);if(v<fl){below++;s+='<rect x="'+r1(x)+'" y="'+(y1-2)+'" width="'+r1(w)+'" height="2" class="f mut"/>';continue;}const y=Yv(v);s+='<rect x="'+r1(x)+'" y="'+r1(y)+'" width="'+r1(w)+'" height="'+r1(Math.max(1,y1-y))+'" class="'+(i<k?'f res':'s w1 res')+'"/>';}
+const xc=x0+k*bw;s+=L(x0,y1,x1,y1,'ax')+L(xc,y0-4,xc,y1+3,'s w2 d1 ink')+T(clamp(xc,52,292),11,'k = '+k,'lb ink sm','middle')+T(x0,162,'1','tk','start')+T(x1,162,'64','tk','end')+T((x0+x1)/2,162,'특잇값 σᵢ (로그 눈금), 큰 것부터','tk','middle')+(below?T((x0+x1)/2,178,'높이 2짜리 막대 = σ₁의 10⁻⁴배 미만 (사실상 0)','tk','middle'):'');
+f.svg.innerHTML=s;
+f.out.innerHTML=ro('남긴 층 k',kv('k',k))+ro('상대 오차',kv('err',fmt(err*100,1)+'%')+bar(err))+ro('보존 에너지',kv('energy',fmt((1-err*err)*100,1)+'%'))+ro('저장량',kv('store','129·'+k+' = '+store+'개')+' / 원본 4096개 ('+fmt(store/4096*100,1)+'%)')+ro('수치 랭크',kv('rank',Q.rank))+ro('σ₁ … σ₅',kv('sv',S.slice(0,5).map(v=>fmt(v,2)).join(', ')))+
+(k>=Q.rank?nt('ok','exact','✓ k ≥ 랭크 '+Q.rank+': 오차 없이 정확히 복원됩니다.'):'')+(k>=32?nt('bad','warn','⚠ k ≥ 32: 원본(4096개)보다 많은 수를 저장합니다. 압축이 아닙니다.'):'');};
+f.render();});
+
+// ---- 그림 24 (추가): 2링크 팔의 야코비 행렬
+safe(()=>{const f=Fig('fig24',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-0.6,2.4],yr:[-0.9,2.1]}),l1=1,l2=0.8,t1=Math.PI/6,K=0.35,st={t2:90};
+const s2=f.slider({key:'t2',label:'θ₂ (팔꿈치 각)',min:-180,max:180,step:1,value:90,show:v=>fmt(v)+'°',on:v=>{st.t2=v;}});
+f.buttons([90,10,1,0].map(v=>({t:'θ₂ = '+v+'°',k:'t'+v,on:()=>{st.t2=v;},pressed:()=>st.t2===v})),'θ₂ 고르기');
+f.after.push(()=>s2.set(st.t2));
+f.draw=()=>{const q2=st.t2*Math.PI/180,c1=Math.cos(t1),n1=Math.sin(t1),c12=Math.cos(t1+q2),n12=Math.sin(t1+q2),el=[l1*c1,l1*n1],tp=[el[0]+l2*c12,el[1]+l2*n12],J1=[-l1*n1-l2*n12,l1*c1+l2*c12],J2=[-l2*n12,l2*c12],S=svd2(J1[0],J2[0],J1[1],J2[1]),rk=rank2(S),dJ=det2(J1,J2),ang=Math.acos(clamp(dot(J1,J2)/(hyp(J1[0],J1[1])*hyp(J2[0],J2[1])),-1,1))*180/Math.PI,ell=[];
+for(let i=0;i<120;i++){const g=i*Math.PI/60;ell.push(add(tp,scl(add(scl(J1,Math.cos(g)),scl(J2,Math.sin(g))),K)));}
+let s=pl.grid(0.5,1)+'<g class="res">'+PL(pl.pts(ell),'s w3',1)+'</g>'+pl.sg(tp,add(tp,scl(S.u1,S.s1*K)),'s w1 res')+pl.sg(tp,add(tp,scl(S.u2,S.s2*K)),'s w1 res');
+s+='<g class="ink">'+L(pl.X(-0.18),pl.Y(0),pl.X(0.18),pl.Y(0),'s w3')+'</g>'+pl.sg([0,0],el,'s w7 ink fa')+pl.sg(el,tp,'s w7 ink fa')+'<g class="ink">'+C(pl.X(0),pl.Y(0),6,'ring')+C(pl.X(el[0]),pl.Y(el[1]),6,'ring')+C(pl.X(tp[0]),pl.Y(tp[1]),3.5,'f')+'</g>';
+const e1=add(tp,scl(J1,K)),e2=add(tp,scl(J2,K));s+=pl.ar(tp,e1,'c1',{w:'w3'})+pl.ar(tp,e2,'c2',{w:'w3',dash:'d1'})+pl.tip(e1,'J₁','c1',{from:tp,off:14})+pl.tip(e2,'J₂','c2',{from:tp,off:14});
+if(rk<2){const e3=add(tp,scl([c1,n1],0.45));s+=pl.ar(tp,e3,'mut',{w:'w2',dash:'d2'})+pl.tx(e3,'도달 불가','lb mut sm',0,-12,'middle');}
+s+=pl.tx(el,'θ₂','lb ink sm',-10,-8,'end')+pl.tx([0,0],'θ₁ = 30° (고정)','lb ink sm',12,18,'start');
+f.svg.innerHTML=s;const nl=nice([l2,-(l1+l2)]);
+f.out.innerHTML=ro('야코비 행렬 J',mat([[fmt(J1[0],3),fmt(J2[0],3)],[fmt(J1[1],3),fmt(J2[1],3)]],['c1','c2']))+ro('det J = 0.8 sin θ₂',kv('det',fmt(dJ,4)))+ro('특잇값',kv('sv','σ₁ = '+fmt(S.s1,3)+', σ₂ = '+fmt(S.s2,4)))+ro('조건수 κ',kv('kappa',rk===2?fmt(S.s1/S.s2,1):'∞'))+ro('랭크',kv('rank',rk)+(rk===2?' (손끝이 평면의 모든 방향으로 움직임)':' (손끝이 한 방향으로만 움직임)'))+ro('J₁, J₂ 사잇각',kv('ang',fmt(ang,2)+'°'))+
+(rk<2?nt('bad','sing','✗ 특이 자세: 반지름 방향 '+fv([c1,n1],3)+'의 손끝 속도는 어떤 관절 속도로도 낼 수 없습니다. 관절 운동 '+fv(nl,3)+'는 손끝을 멈춘 채 관절만 움직입니다(영공간). 랭크 1 + 퇴화차수 1 = 관절 2개.'):(S.s1/S.s2>50?nt('bad','near','⚠ 특이 자세 근처: 랭크는 아직 2지만 κ = '+fmt(S.s1/S.s2,0)+'입니다. 약한 방향으로 손끝을 움직이려면 관절 속도가 매우 커야 합니다.'):''));};
+f.render();});
+
+// ---- 그림 5 (추가): 선형 독립 판별기, 다각형 닫기
+safe(()=>{const f=Fig('fig5',320),plA=Plane({x:0,y:0,w:320,h:320,xr:[-5,5],yr:[-5,5]}),plB=Plane({x:0,y:0,w:320,h:320,xr:[-3,3],yr:[-3,3]}),EL=20*Math.PI/180,CL=['c1','c2','c3'],DS=['','d1','d3'],NM=['c₁v₁','c₂v₂','c₃v₃'];
+const PS=[{t:'(1, 2), (2, 4)',v:[[1,2],[2,4]],c0:[1,0.5],cl:[2,-1],r:1},{t:'(1, 0), (0, 1), (1, 1)',v:[[1,0],[0,1],[1,1]],c0:[1,1,1],cl:[1,1,-1],r:2},{t:'3차원 세 벡터',v:[[3,-4,7],[1,2,5],[2,-1,6]],c0:[1,1,-1],cl:[1,1,-2],r:2},{t:'(1, 0), (1, 1)',v:[[1,0],[1,1]],c0:[1,1],cl:null,r:2}],st={p:0,c:[1,0.5,0],yaw:30,msg:''};
+const vf=v=>'('+v.map(x=>fmt(x)).join(', ')+')';
+const sl=[0,1,2].map(i=>f.slider({key:'c'+(i+1),label:'c'+SUBS[i+1],min:-3,max:3,step:0.1,value:st.c[i],on:v=>{st.c[i]=fix(v);st.msg='';}}));
+const ys=f.slider({key:'yaw',label:'시점 돌리기',min:-180,max:180,step:1,value:30,show:v=>fmt(v)+'°',on:v=>{st.yaw=v;}});
+f.buttons(PS.map((P,i)=>({t:P.t,k:'p'+i,on:()=>{st.p=i;st.c=P.c0.concat([0,0]).slice(0,3);st.msg='';},pressed:()=>st.p===i})),'벡터 묶음 고르기');
+f.buttons([{t:'닫는 계수 넣기',k:'close',on:()=>{const P=PS[st.p];if(P.cl){st.c=P.cl.concat([0]).slice(0,3);st.msg='';}else st.msg='none';}},{t:'모두 0',k:'zero',on:()=>{st.c=[0,0,0];st.msg='';}}],'계수');
+f.after.push(()=>{const n=PS[st.p].v.length;sl.forEach((s,i)=>{s.set(st.c[i]);s.el.hidden=i>=n;});ys.set(st.yaw);ys.el.hidden=st.p!==2;});
+f.draw=()=>{const P=PS[st.p],V=P.v,n=V.length,d3=V[0].length===3,c=st.c.slice(0,n),pts=[d3?[0,0,0]:[0,0]];
+V.forEach((v,i)=>{pts.push(pts[i].map((x,j)=>fix(x+c[i]*v[j])));});
+const S=pts[n],gap=Math.hypot(...S),allZ=c.every(x=>Math.abs(x)<1e-9),closed=!allZ&&gap<1e-6;let s='',sp;
+if(!d3){const pl=st.p===0?plA:plB;s+=pl.grid(1,1);sp=pl.pts(pts);}
+else{const yw=st.yaw*Math.PI/180,K=18,O=[118,272],PJ=v=>[O[0]+(v[0]*Math.cos(yw)-v[1]*Math.sin(yw))*K,O[1]-(v[2]*Math.cos(EL)+(v[0]*Math.sin(yw)+v[1]*Math.cos(yw))*Math.sin(EL))*K];
+const m1=Math.hypot(...V[0]),e1=V[0].map(x=>x/m1),mn=Math.hypot(34,8,10),nh=[-34/mn,-8/mn,10/mn],e2=[nh[1]*e1[2]-nh[2]*e1[1],nh[2]*e1[0]-nh[0]*e1[2],nh[0]*e1[1]-nh[1]*e1[0]],quad=[[1,1],[-1,1],[-1,-1],[1,-1]].map(t=>PJ([0,1,2].map(j=>V[2][j]+(t[0]*e1[j]+t[1]*e2[j])*7)));
+s+='<g class="spn">'+PT(quad,'f fa3')+PL(quad,'s w1',1)+'</g>'+T(8,16,'세 벡터가 놓인 평면 span{v₁, v₂}','lb spn sm');
+[[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{const a=PJ([0,0,0]),b=PJ(e.map(x=>x*4));s+=L(a[0],a[1],b[0],b[1],'s w1 mut')+T(b[0]+(b[0]>=a[0]?4:-4),b[1]-3,['x','y','z'][i],'tk',b[0]>=a[0]?'start':'end');});
+sp=pts.map(PJ);}
+const o=sp[0],cen=[0,1].map(j=>sp.reduce((t,p)=>t+p[j],0)/sp.length),lab=(a,b,tx,cls)=>{const dx=b[0]-a[0],dy=b[1]-a[1],ln=Math.hypot(dx,dy)||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let px=dy/ln,py=-dx/ln;if(px*(mx-cen[0])+py*(my-cen[1])<-1){px=-px;py=-py;}return T(clamp(mx+px*13,14,306),clamp(my+py*13+4,12,315),tx,cls,'middle');};
+if(closed&&n>2)s+='<g class="spn">'+PT(sp.slice(0,n),'f fa3')+'</g>';
+sp.slice(0,n).forEach((a,i)=>{const b=sp[i+1];if(Math.abs(c[i])<1e-9)return;s+=arrow(a[0],a[1],b[0],b[1],CL[i],{w:'w3',dash:DS[i]})+lab(a,b,NM[i],'lb '+CL[i]+' sm');});
+if(!closed&&!allZ)s+=L(sp[n][0],sp[n][1],o[0],o[1],'s w2 d2 mut')+lab(sp[n],o,'틈','lb mut sm');
+s+='<g class="ink">'+C(o[0],o[1],4,'f')+'</g>';
+if(closed){const dx=cen[0]-o[0],dy=cen[1]-o[1],ln=Math.hypot(dx,dy),ux=ln>1?dx/ln:-0.7,uy=ln>1?dy/ln:0.7;s+='<g class="spn">'+C(o[0],o[1],10,'s w3')+'</g>'+T(clamp(o[0]-ux*26,20,300),clamp(o[1]-uy*26+4,14,314),'닫힘!','lb spn sm','middle');}
+f.svg.innerHTML=s;
+let why='';if(closed){const k=c.map((x,i)=>Math.abs(x)>1e-9?i:-1).filter(i=>i>=0).pop(),tm=c.map((x,i)=>i===k||Math.abs(x)<1e-9?null:[fix(-x/c[k]),i]).filter(Boolean);
+why='✓ v'+SUBS[k+1]+' = '+(tm.map((t,j)=>{const a=Math.abs(t[0]);return(j?(t[0]<0?' − ':' + '):(t[0]<0?'−':''))+(Math.abs(a-1)<1e-9?'':fmt(a,3)+'·')+'v'+SUBS[t[1]+1];}).join('')||'0')+': 한 벡터가 나머지의 선형결합이라 군더더기입니다.';}
+f.out.innerHTML=ro('벡터',V.map((v,i)=>'<span class="'+CL[i]+'">v'+SUBS[i+1]+' = '+vf(v)+'</span>').join(', '))+ro('계수 c',kv('c',vf(c)))+ro('합 Σcᵢvᵢ',kv('sum',vf(S)))+ro('틈 ‖Σcᵢvᵢ‖',kv('gap',fmt(gap,3)))+
+ro('판정',kv('verdict',allZ?'모든 cᵢ = 0: 이 조합은 언제나 닫힙니다(자명한 조합)':(closed?'✓ 0이 아닌 계수로 닫힘 → 종속':'아직 열려 있음')))+ro('독립인 방향의 수',kv('dirs',P.r+' (벡터 '+n+'개)'))+
+(closed?nt('ok','why',why):'')+(st.msg==='none'?nt('bad','none','✗ 닫는 계수가 없습니다. c₁(1, 0) + c₂(1, 1) = (c₁ + c₂, c₂) = 0이면 c₂ = 0이고, 그러면 c₁ = 0입니다. 0이 아닌 계수로는 닫히지 않으니 독립입니다.'):'');};
+f.render();});
+
+// ---- 그림 19 (추가): σ 평면 위의 세 행렬 노름과 랭크
+safe(()=>{const f=Fig('fig19',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-1.6,1.6],yr:[-1.6,1.6]}),st={p:[0.6,-0.8]};
+f.buttons([{t:'기본 diag(0.6, −0.8)',k:'def',on:()=>{st.p=[0.6,-0.8];}},{t:'diag(1, 0)',k:'e1',on:()=>{st.p=[1,0];}},{t:'diag(0, 1)',k:'e2',on:()=>{st.p=[0,1];}},{t:'중점 ½I',k:'mid',on:()=>{st.p=[0.5,0.5];}}],'행렬 고르기');
+f.handle({key:'p',label:'대각 성분 (a, b)',cls:'res',plane:pl,snap:0.05,fine:0.01,margin:0.05,get:()=>st.p,set:(x,y)=>{st.p=[x,y];}});
+f.draw=()=>{const a=st.p[0],b=st.p[1],A=Math.abs(a),B=Math.abs(b),nuc=A+B,fro=hyp(a,b),spec=Math.max(A,B),rk=(A>1e-9?1:0)+(B>1e-9?1:0);
+let s=pl.grid(0.5,1)+'<g class="spn">'+L(pl.X(-1.6),pl.Y(0),pl.X(1.6),pl.Y(0),'s w5 fa')+L(pl.X(0),pl.Y(-1.6),pl.X(0),pl.Y(1.6),'s w5 fa')+'</g>'+T(pl.X(1.55),pl.Y(0)-8,'랭크 ≤ 1','lb spn sm','end');
+s+='<g class="mut">'+PL(pl.pts([[1,0],[0,1],[-1,0],[0,-1]]),'s w1 d2',1)+'</g>';
+if(fro>1e-9)s+='<g class="c2">'+PL(pl.pts([[nuc,0],[0,nuc],[-nuc,0],[0,-nuc]]),'s w2',1)+'</g><g class="c1">'+C(pl.X(0),pl.Y(0),fro*pl.u,'s w2')+'</g><g class="c3">'+PL(pl.pts([[spec,spec],[-spec,spec],[-spec,-spec],[spec,-spec]]),'s w2',1)+'</g>';
+s+='<g class="ink">'+C(pl.X(0),pl.Y(0),3,'f')+'</g>';f.svg.innerHTML=s;
+f.out.innerHTML=ro('행렬 A',kv('m','diag('+fmt(a,2)+', '+fmt(b,2)+')'))+ro('특잇값',kv('sv','σ₁ = '+fmt(spec,2)+', σ₂ = '+fmt(Math.min(A,B),2)))+ro('랭크',kv('rank',rk))+
+ro('<span class="c2">◆</span> 핵 노름 ‖A‖<sub>*</sub> = |a| + |b|',kv('nuc',fmt(nuc,3)))+ro('<span class="c1">●</span> 프로베니우스 ‖A‖<sub>F</sub>',kv('fro',fmt(fro,3)))+ro('<span class="c3">■</span> 스펙트럼 ‖A‖₂ = max(|a|, |b|)',kv('spec',fmt(spec,3)))+ro('크기 순서',kv('chain','‖A‖₂ '+fmt(spec,3)+' ≤ ‖A‖<sub>F</sub> '+fmt(fro,3)+' ≤ ‖A‖<sub>*</sub> '+fmt(nuc,3)))+
+(rk===2&&Math.abs(nuc-1)<1e-9?nt('ok','convex','✓ 랭크 2인데 핵 노름은 1입니다. 랭크 1인 diag(1, 0)과 diag(0, 1)을 잇는 선분 위의 점이니, 랭크는 볼록 함수가 아닙니다(1과 1의 평균 자리에서 2). 점선 마름모(핵 노름 ≤ 1)는 주황 축 위에서 ‖A‖₂ ≤ 1인 랭크 1 행렬들의 볼록 포락선입니다.'):'')+
+(rk===1?nt('','r1','랭크 1: 특잇값이 하나뿐이라 세 노름이 모두 같습니다. 세 도형이 축 위의 한 점에서 만납니다.'):'')+(rk===0?nt('','r0','영행렬: 랭크 0, 모든 노름 0.'):'');};
+f.render();});
+
+// ---- 그림 25 (추가): 3링크 팔의 자기 운동
+safe(()=>{const f=Fig('fig25',320),pl=Plane({x:0,y:0,w:320,h:320,xr:[-0.4,2.1],yr:[-0.4,2.1]}),LK=[1,0.8,0.5],RD=Math.PI/180,H=0.004,st={s:0,ext:false};
+const fk=q=>{let x=0,y=0,a=0;const p=[[0,0]];for(let i=0;i<3;i++){a+=q[i];x+=LK[i]*Math.cos(a);y+=LK[i]*Math.sin(a);p.push([x,y]);}return p;};
+const jac=q=>{const p=fk(q),t=p[3];return[0,1,2].map(i=>[-(t[1]-p[i][1]),t[0]-p[i][0]]);};
+const gram=J=>{const a=J.map(c=>c[0]),b=J.map(c=>c[1]);return{a:a,b:b,A:a[0]*a[0]+a[1]*a[1]+a[2]*a[2],B:a[0]*b[0]+a[1]*b[1]+a[2]*b[2],C:b[0]*b[0]+b[1]*b[1]+b[2]*b[2],x:[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};};
+const nul=(q,pv)=>{const g=gram(jac(q)),m=Math.hypot(g.x[0],g.x[1],g.x[2]);let n=g.x.map(v=>v/m);if(pv&&n[0]*pv[0]+n[1]*pv[1]+n[2]*pv[2]<0)n=n.map(v=>-v);return n;};
+const corr=(q,T)=>{for(let k=0;k<3;k++){const p=fk(q)[3],e=[T[0]-p[0],T[1]-p[1]],g=gram(jac(q)),d=g.A*g.C-g.B*g.B,l0=(g.C*e[0]-g.B*e[1])/d,l1=(-g.B*e[0]+g.A*e[1])/d;for(let i=0;i<3;i++)q[i]+=g.a[i]*l0+g.b[i]*l1;}return q;};
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),Q0=[30*RD,45*RD,-30*RD],QE=[45*RD,0,0],T0=fk(Q0)[3],path=[Q0.slice()];
+let q=Q0.slice(),pv=nul(Q0),LL=0;if(pv[2]<0)pv=pv.map(v=>-v);
+for(let i=1;i<6000;i++){const k1=nul(q,pv),qm=q.map((v,j)=>v+k1[j]*H/2),k2=nul(qm,k1);q=corr(q.map((v,j)=>v+k2[j]*H),T0);pv=k2;const dq=q.map((v,j)=>wrap(v-Q0[j]));if(i>100&&Math.hypot(dq[0],dq[1],dq[2])<H*0.75){LL=i*H-(dq[0]*k2[0]+dq[1]*k2[1]+dq[2]*k2[2]);break;}path.push(q.slice());}
+const N=path.length;if(!LL)LL=N*H;
+const at=s=>{const r=((s%LL)+LL)%LL,x=r/H,i=Math.floor(x);let a,b,fr;if(i>=N-1){a=path[N-1];b=Q0;fr=(r-(N-1)*H)/Math.max(1e-12,LL-(N-1)*H);}else{a=path[i];b=path[i+1];fr=x-i;}const t=b.map((v,j)=>wrap(v-a[j]));return{q:corr(a.map((v,j)=>v+t[j]*fr),T0),t:t};};
+const GH=[0,1,2,3,4,5,6,7].map(k=>fk(at(k*LL/8).q)),TRE=[],TRW=[];for(let i=0;i<N;i+=6){const p=fk(path[i]);TRE.push(p[1]);TRW.push(p[2]);}
+const half=LL/2,ss=f.slider({key:'s',label:'자기 운동 s',min:-(+half.toFixed(2)),max:+half.toFixed(2),step:0.01,value:0,show:v=>fmt(v,2),on:v=>{st.s=v;st.ext=false;}});
+f.buttons([{t:'처음 자세',k:'home',on:()=>{st.s=0;st.ext=false;},pressed:()=>!st.ext&&st.s===0},{t:'반 바퀴: 거울 자세',k:'half',on:()=>{st.s=half;st.ext=false;},pressed:()=>!st.ext&&st.s===half},{t:'팔 완전히 펴기',k:'ext',on:()=>{st.ext=!st.ext;},pressed:()=>st.ext}],'자세');
+f.after.push(()=>ss.set(st.s));
+f.draw=()=>{const ps=st.ext?{q:QE.slice(),t:null}:at(st.s),q=ps.q,P=fk(q),tip=P[3],J=jac(q),g=gram(J),tr=g.A+g.C,s1=Math.sqrt((tr+Math.sqrt(Math.max(0,tr*tr-4*(g.A*g.C-g.B*g.B))))/2),s2=Math.hypot(g.x[0],g.x[1],g.x[2])/s1,rk=s2>1e-9?2:1;
+let s=pl.grid(0.5,1);
+if(!st.ext){s+='<g class="nul">'+PL(pl.pts(TRE),'s w4 fa')+PL(pl.pts(TRW),'s w4 fa')+'</g><g class="mut">'+GH.map(gp=>PL(pl.pts(gp),'s w1')).join('')+'</g>';}
+s+='<g class="ink">'+L(pl.X(-0.15),pl.Y(0),pl.X(0.15),pl.Y(0),'s w3')+'</g>';for(let i=0;i<3;i++)s+=pl.sg(P[i],P[i+1],'s w7 ink fa');
+s+='<g class="ink">'+[0,1,2].map(i=>C(pl.X(P[i][0]),pl.Y(P[i][1]),6,'ring')).join('')+C(pl.X(tip[0]),pl.Y(tip[1]),3.5,'f')+'</g>';
+if(!st.ext){const X=pl.X(T0[0]),Y=pl.Y(T0[1]);s+='<g class="res">'+C(X,Y,10,'s w2')+L(X-15,Y,X+15,Y,'s w1')+L(X,Y-15,X,Y+15,'s w1')+'</g>'+T(X+13,Y-13,'손끝 고정','lb res sm','start');}
+else s+=pl.tx(tip,'최대 도달 2.3','lb mut sm',10,16,'start');
+f.svg.innerHTML=s;
+const dg=v=>fmt(v/RD,1)+'°',drift=hyp(tip[0]-T0[0],tip[1]-T0[1]),Jr=[[J[0][0],J[1][0],J[2][0]],[J[0][1],J[1][1],J[2][1]]];
+let nr='';if(st.ext)nr=ro('영공간 N(J)',kv('n','평면 2.3q̇₁ + 1.3q̇₂ + 0.5q̇₃ = 0'));else{const nv=nul(q,ps.t),jn=[0,1].map(r=>Jr[r][0]*nv[0]+Jr[r][1]*nv[1]+Jr[r][2]*nv[2]);nr=ro('영공간 방향 n',kv('n',fv(nv,3)))+ro('J·n',kv('jn',fv(jn.map(v=>Math.abs(v)<1e-12?0:v),3)+' (손끝 속도 0)'));}
+f.out.innerHTML=ro('관절각 q',kv('q','('+q.map(dg).join(', ')+')'))+ro('손끝 위치',kv('tip',fv(tip,3))+(st.ext?'':' · 처음 손끝과의 거리 '+kv('drift',drift<1e-12?'10⁻¹² 미만':sci(drift))))+ro('야코비 J (2×3)',mat(Jr.map(r=>r.map(x=>fmt(x,3))),['c1','c2','c3']))+ro('특잇값',kv('sv','σ₁ = '+fmt(s1,3)+', σ₂ = '+fmt(s2,3)))+nr+
+ro('차원 장부',kv('ledger','랭크 '+rk+' + 퇴화차수 '+(3-rk)+' = 관절 3'))+(st.ext?'':ro('한 바퀴 길이',kv('loop','L ≈ '+fmt(LL,3))))+
+(st.ext?nt('bad','sing','✗ 특이 자세(팔을 완전히 폄): 세 열이 모두 팔에 수직인 한 방향을 가리켜 랭크가 1로 떨어지고 퇴화차수는 2가 됩니다. 영공간은 평면이지만 손끝이 최대 도달 거리 2.3에 있으므로, 손끝을 붙잡아 둔 채 실제로 움직일 수 있는 자세는 이것 하나뿐입니다(1차 근사로만 손끝이 멈춥니다).'):nt('','legend','흐린 회색 = 같은 손끝을 만드는 다른 자세들, 청록 띠 = 팔꿈치와 손목이 지나는 원호'));};
+f.render();});
+
+// ---- 그림 20 (추가): 수치 랭크, 0은 어디서부터 0인가
+safe(()=>{const f=Fig('fig20',410),EPS=2.220446049250313e-16,m=100,n=50,NZ=[0,1e-10,1e-3,0.1,1],NZT=['0','10⁻¹⁰','10⁻³','0.1','1'],st={e:-8,nz:3,lt:0},cache={};
+const p10=k=>k===0?'1':'10'+String(k).split('').map(c=>SUP[c]).join(''),E=x=>x===0?'0':sci(x),G=x=>!isFinite(x)?'∞':(Math.abs(x)>=1e4||Math.abs(x)<1e-2?sci(x):fmt(x,1));
+const A0={x0:40,x1:308,y0:24,y1:150},AX=e=>A0.x0+(e+17)/17*(A0.x1-A0.x0),AY=l=>A0.y0+(-l)/17*(A0.y1-A0.y0);
+const pB={xr:[0,50],yr:[-17,2.5],X:v=>40+v*5.36,Y:v=>202+(2.5-v)*180/19.5,inv:(xs,ys)=>[(xs-40)/5.36,2.5-(ys-202)*19.5/180]};
+const fa=e=>{const t=Math.pow(10,e),d=4+t,det=d-4,s1=svd2(1,2,2,d).s1,s2=Math.abs(det)/s1;return{t:t,d:d,det:det,s1:s1,s2:s2,tol:s1*2*EPS};};
+const curve=[];for(let k=0;k<=340;k++){const e=-17+k*0.05,r=fa(e);curve.push([e,r.s2>0?Math.log10(r.s2):null]);}
+const mb32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+let X0=null,NN=null;const gen=()=>{const r=mb32(18),g=()=>{let u=r();while(u<=1e-300)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());},U=[],V=[];for(let i=0;i<m*3;i++)U.push(g());for(let i=0;i<3*n;i++)V.push(g());NN=new Float64Array(m*n);for(let i=0;i<m*n;i++)NN[i]=g();X0=new Float64Array(m*n);for(let i=0;i<m;i++)for(let j=0;j<n;j++){let s=0;for(let k=0;k<3;k++)s+=U[i*3+k]*V[k*n+j];X0[i*n+j]=s;}};
+const svB=k=>{if(cache[k])return cache[k];if(!X0)gen();const A=new Float64Array(m*n),z=NZ[k];for(let i=0;i<m*n;i++)A[i]=X0[i]+z*NN[i];return(cache[k]=Array.from(jacobiSVD(A,m,n).S));};
+const es=f.slider({key:'e',label:'(가) t = 10ᵉ의 지수 e',min:-17,max:0,step:0.1,value:-8,show:v=>'t = '+sci(Math.pow(10,v)),on:v=>{st.e=v;}});
+f.buttons([[0,'t = 1'],[-8,'10⁻⁸'],[-14,'10⁻¹⁴'],[-15,'10⁻¹⁵'],[-16,'10⁻¹⁶']].map(q=>({t:q[1],k:'e'+(-q[0]),on:()=>{st.e=q[0];},pressed:()=>st.e===q[0]})),'(가) t 고르기');
+f.buttons(NZ.map((z,i)=>({t:'잡음 '+NZT[i],k:'n'+i,on:()=>{st.nz=i;},pressed:()=>st.nz===i})),'(나) 잡음 크기');
+f.buttons([{t:'내 tol = 1',k:'tol1',on:()=>{st.lt=0;},pressed:()=>st.lt===0},{t:'내 tol = 기본값',k:'told',on:()=>{const S=svB(st.nz);st.lt=fix(Math.log10(S[0]*m*EPS));}}],'(나) 허용 오차');
+f.handle({key:'tol',label:'(나) 내 허용 오차 선',cls:'c2',plane:pB,snap:0.1,margin:0,get:()=>[48.5,st.lt],set:(x,y)=>{st.lt=clamp(y,-16.5,2.3);}});
+f.after.push(()=>es.set(st.e));
+f.draw=()=>{const a=fa(st.e),ra=a.s2>a.tol?2:1,S=svB(st.nz),tol0=S[0]*m*EPS,tu=Math.pow(10,st.lt),rd=S.filter(v=>v>tol0).length,ru=S.filter(v=>v>tu).length,ez=Math.log10(4.44e-16),lt0=Math.log10(a.tol);
+let s=T(8,14,'(가) A(t) = [[1, 2], [2, 4 + t]]의 σ₂','lb ink sm')+L(A0.x0,A0.y1,A0.x1,A0.y1,'ax')+L(A0.x0,A0.y0,A0.x0,A0.y1,'ax');
+[-15,-10,-5,0].forEach(k=>{s+=L(AX(k),A0.y0,AX(k),A0.y1,'g')+T(AX(k),A0.y1+11,p10(k),'tk','middle')+L(A0.x0,AY(k),A0.x1,AY(k),'g')+T(A0.x0-4,AY(k)+3.5,p10(k),'tk','end');});
+s+='<rect x="'+A0.x0+'" y="'+A0.y0+'" width="'+r1(AX(ez)-A0.x0)+'" height="'+(A0.y1-A0.y0)+'" class="f mut fa3"/>'+T(r1((A0.x0+AX(ez))/2),A0.y0+12,'4+t==4','tk','middle');
+s+='<rect x="'+A0.x0+'" y="'+r1(AY(lt0))+'" width="'+(A0.x1-A0.x0)+'" height="'+r1(A0.y1-AY(lt0))+'" class="f c2 fa3"/>'+L(A0.x0,AY(lt0),A0.x1,AY(lt0),'s w2 d1 c2')+T(A0.x1-2,AY(lt0)-4,'tol = σ₁·2·ε (아래는 랭크 1)','lb c2 sm','end');
+let seg=[];const flush=()=>{if(seg.length>1)s+='<g class="res">'+PL(seg,'s w2')+'</g>';seg=[];};curve.forEach(p=>{if(p[1]===null){flush();return;}seg.push([AX(p[0]),AY(clamp(p[1],-17,0))]);});flush();
+s+='<g class="res">'+L(A0.x0,A0.y1,AX(ez),A0.y1,'s w4')+'</g>';
+const cx=AX(st.e),cy=a.s2>0?AY(clamp(Math.log10(a.s2),-17,0)):A0.y1;s+=L(cx,A0.y0,cx,A0.y1,'s w1 ink')+'<g class="res">'+C(cx,cy,5,'f')+'</g>'+T(r1((A0.x0+A0.x1)/2),A0.y1+24,'t (로그 눈금, 오른쪽 끝이 1)','tk','middle');
+s+=T(8,192,'(나) 랭크 3 행렬(100×50) + 잡음 '+NZT[st.nz]+'의 특잇값','lb ink sm')+L(40,pB.Y(-17),308,pB.Y(-17),'ax')+L(40,pB.Y(2.5),40,pB.Y(-17),'ax');
+[2,0,-5,-10,-15].forEach(k=>{s+=L(40,pB.Y(k),308,pB.Y(k),'g')+T(36,pB.Y(k)+3.5,p10(k),'tk','end');});
+S.forEach((v,i)=>{const l=v>0?clamp(Math.log10(v),-17,2.5):-17;s+=C(r1(pB.X(i+0.5)),r1(pB.Y(l)),2.4,v>tu?'f res':'s w1 res');});
+const l0=Math.log10(tol0);s+=L(40,pB.Y(l0),308,pB.Y(l0),'s w1 d2 mut')+T(44,pB.Y(l0)-4,'기본 tol','tk','start')+L(40,pB.Y(st.lt),308,pB.Y(st.lt),'s w2 c2')+T(282,pB.Y(st.lt)-5,'내 tol','lb c2 sm','end')+T(174,404,'i = 1 … 50 (큰 것부터)','tk','middle');
+f.svg.innerHTML=s;
+f.out.innerHTML=ro('(가) t',kv('t',sci(a.t)))+ro('저장된 4 + t',kv('stored',a.d===4?'정확히 4 (4 + t == 4)':'4 + '+sci(a.d-4)))+ro('det',kv('det',E(a.det)))+ro('σ₁, σ₂',kv('s2','σ₁ = '+fmt(a.s1,4)+', σ₂ = '+E(a.s2)))+ro('κ = σ₁/σ₂',kv('kappa',a.s2>0?G(a.s1/a.s2):'∞'))+ro('랭크 (tol = '+sci(a.tol)+')',kv('ra',ra))+
+(a.d===4?nt('bad','gone','✗ 4 + t == 4: t가 저장 단계에서 사라져 행렬이 정확히 [[1, 2], [2, 4]]입니다. NumPy의 SVD는 반올림 탓에 이때도 σ₂ ≈ 1.04×10⁻¹⁶을 내놓습니다.'):(ra===1?nt('bad','inv','⚠ det = '+sci(a.det)+' ≠ 0이라 저장된 행렬은 가역인데, σ₂가 허용 오차보다 작아 수치 랭크는 1입니다.'):''))+
+ro('(나) σ₁, σ₂, σ₃',kv('sb',S.slice(0,3).map(v=>fmt(v,2)).join(', ')))+ro('σ₄',kv('s4',G(S[3])))+ro('간격 σ₃/σ₄',kv('gap',G(S[2]/S[3])))+ro('기본 tol = σ₁·100·ε',sci(tol0)+' → 랭크 '+kv('rd',rd))+ro('내 tol',G(tu)+' → 랭크 '+kv('ru',ru))+
+(ru===3&&st.nz>0?nt('ok','fit','✓ 내 tol이 σ₃과 σ₄ 사이의 간격에 있어 실질 랭크 3을 되찾았습니다.'):'')+nt('','eye','덤: 0.1·I₁₀₀은 det = 10⁻¹⁰⁰이라 0처럼 보이지만 특잇값이 모두 0.1이라 랭크 100, κ = 1인 멀쩡한 행렬입니다. 행렬식은 랭크 판정에 쓸 수 없습니다.');};
+f.render();});
+
+//@@NEXT@@
+// ---- 함께 보기, 요약 표, 페이지 안 이동
+const B3='https://www.3blue1brown.com/lessons/',MIT='https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/',IM='https://immersivemath.com/ila/',GD='https://angeloyeo.github.io/',KW='https://ko.wikipedia.org/wiki/',EW='https://en.wikipedia.org/wiki/',DL='https://www.deeplearningbook.org/contents/linear_algebra.html',KP='https://www.youtube.com/playlist?list=PLkoaXOTFHiqhVDo0nWybNmihCP_4BjOFR';
+const SEE={1:[['영상','3Blue1Brown 1장 「벡터」',B3+'vectors/'],['영상','한국어 공식 번역 재생목록 「선형대수학의 본질」',KP],['인터랙티브','Immersive Math 2장 (그림 2.3·2.5·2.21)',IM+'ch02_vectors/ch02.html'],['한국어 읽기','공돌이의 수학정리노트 「벡터의 기본 연산」',GD+'2020/09/07/basic_vector_operation.html']],
+2:[['영상','3Blue1Brown 2장 「선형결합, 생성, 기저 벡터」',B3+'span/'],['영상','한국어 재생목록',KP],['인터랙티브','Immersive Math 2장 (그림 2.13)',IM+'ch02_vectors/ch02.html'],['인터랙티브','Interactive Linear Algebra §2.2 「Vector Equations and Spans」','https://textbooks.math.gatech.edu/ila/spans.html'],['읽기','『Deep Learning』 §2.4',DL]],
+3:[['영상','MIT 18.06 9강 「Independence, basis, and dimension」',MIT+'lecture-9-independence-basis-and-dimension/'],['영상','3Blue1Brown 13장 「기저 변환」',B3+'change-of-basis'],['영상','MIT 18.06 31강 「Change of basis; image compression」',MIT+'lecture-31-change-of-basis-image-compression/'],['인터랙티브','Immersive Math §2.5 (그림 2.17·2.22)',IM+'ch02_vectors/ch02.html'],['한국어 읽기','공돌이의 수학정리노트 「기저의 변환」',GD+'2020/12/07/change_of_basis.html']],
+4:[['영상','3Blue1Brown 16장 「추상적인 벡터 공간」',B3+'abstract-vector-spaces'],['영상','MIT 18.06 5강 「Transposes, permutations, spaces Rⁿ」',MIT+'lecture-5-transposes-permutations-spaces-r-n/'],['영상','MIT 18.06 11강 「Matrix spaces; rank 1; small world graphs」',MIT+'lecture-11-matrix-spaces-rank-1-small-world-graphs/'],['한국어 읽기','한국어 위키백과 「벡터 공간」',KW+'벡터_공간'],['한국어 읽기','공돌이의 수학정리노트 「선형 연산자와 함수 공간」',GD+'2021/05/31/linear_operator_and_function_space.html'],['한국어 읽기','공돌이의 수학정리노트 「신호 공간」',GD+'2022/01/12/signal_space.html']],
+5:[['영상','3Blue1Brown 3장 「선형변환과 행렬」',B3+'linear-transformations/'],['영상','3Blue1Brown 4장 「선형변환의 합성과 행렬의 곱셈」',B3+'matrix-multiplication'],['영상','3Blue1Brown 5장 「3차원 선형변환」',B3+'3d-transformations'],['영상','한국어 재생목록',KP],['영상','MIT 18.06 1강 「The geometry of linear equations」',MIT+'lecture-1-the-geometry-of-linear-equations/'],['영상','MIT 18.06 30강 「Linear transformations and their matrices」',MIT+'lecture-30-linear-transformations-and-their-matrices/'],['인터랙티브','Immersive Math 9장 「Linear Mappings」',IM+'ch09_linear_mappings/ch09.html'],['한국어 읽기','공돌이의 수학정리노트 「행렬 곱에 대한 또 다른 시각」',GD+'2020/09/08/matrix_multiplication.html'],['한국어 읽기','공돌이의 수학정리노트 「행렬과 선형변환」',GD+'2019/07/15/Matrix_as_Linear_Transformation.html']],
+6:[['영상','3Blue1Brown 9장 「내적과 쌍대성」',B3+'dot-products'],['영상','MIT 18.06 14강 「Orthogonal vectors and subspaces」',MIT+'lecture-14-orthogonal-vectors-and-subspaces/'],['인터랙티브','Immersive Math 3장 (그림 3.8)',IM+'ch03_dotproduct/ch03.html'],['한국어 읽기','공돌이의 수학정리노트 「행벡터의 의미와 벡터의 내적」',GD+'2020/09/09/row_vector_and_inner_product.html'],['한국어 읽기','공돌이의 수학정리노트 「상관 계수와 벡터의 내적」',GD+'2019/08/20/correlation_and_inner_product.html'],['한국어 읽기','공돌이의 수학정리노트 「QR 분해(그람–슈미트)」',GD+'2020/11/23/gram_schmidt.html']],
+7:[['읽기','『Deep Learning』 §2.5 「Norms」',DL],['읽기','Wikipedia: Matrix norm',EW+'Matrix_norm'],['한국어 읽기','한국어 위키백과 「노름 공간」',KW+'노름_공간'],['한국어 읽기','한국어 위키백과 「행렬 노름」',KW+'행렬_노름'],['인터랙티브','GeoGebra 「p-norm unit balls in 2D」','https://geogebra.org/m/pbzbt23g']],
+8:[['영상','3Blue1Brown 7장 「역행렬, 열공간과 영공간」',B3+'inverse-matrices'],['영상','3Blue1Brown 8장 「차원 간 변환으로써의 비정방행렬」',B3+'nonsquare-matrices'],['영상','MIT 18.06 6강 「Column space and nullspace」',MIT+'lecture-6-column-space-and-nullspace/'],['인터랙티브','Immersive Math 8장 「Rank」',IM+'ch08_rank/ch08.html'],['한국어 읽기','한국어 위키백과 「계수 (선형대수학)」',KW+'계수_%28선형대수학%29'],['한국어 읽기','velog 「Lecture 6: Column space and nullspace」','https://velog.io/@jaeho99/선형대수-Lecture-6-Column-space-and-nullspace'],['한국어 읽기','「선형대수 07. Inverse matrices, column space and null space」','https://hyeshin.oopy.io/ds/lin_algebra/20181030_3b1b_07']],
+9:[['영상','MIT 18.06 7강 「Solving Ax=0: pivot variables, special solutions」','https://www.ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-7-solving-ax-0-pivot-variables-special-solutions'],['영상','MIT 18.06 10강 「The four fundamental subspaces」',MIT+'lecture-10-the-four-fundamental-subspaces/'],['영상','MIT 18.06 15강 「Projections onto subspaces」',MIT+'lecture-15-projections-onto-subspaces/'],['인터랙티브','Immersive Math 8장 (그림 8.3·8.4)',IM+'ch08_rank/ch08.html'],['한국어 읽기','공돌이의 수학정리노트 「4개 주요 부분 공간의 관계」',GD+'2020/11/17/four_fundamental_subspaces.html'],['한국어 읽기','한국어 위키백과 「계수-퇴화차수 정리」',KW+'계수-퇴화차수_정리']],
+10:[['영상','MIT 18.06 29강 「Singular value decomposition」','https://www.ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-29-singular-value-decomposition'],['인터랙티브','공돌이의 수학정리노트 「특이값 분해(SVD)」',GD+'2019/08/01/SVD.html'],['읽기','Wikipedia: Singular value decomposition',EW+'Singular_value_decomposition'],['읽기','Wikipedia: Low-rank approximation',EW+'Low-rank_approximation'],['읽기','NumPy matrix_rank 문서','https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html']],
+11:[['인터랙티브','Tim Baumann: SVD image compression demo','https://timbaumann.info/svd-image-compression-demo/'],['인터랙티브','D. McCreary 「SVD image compression」 MicroSim','https://dmccreary.github.io/linear-algebra/sims/svd-image-compression'],['영상','MIT 18.06 31강 (이미지 압축)',MIT+'lecture-31-change-of-basis-image-compression/'],['한국어 읽기','공돌이의 수학정리노트 「주성분분석(PCA)」',GD+'2019/07/27/PCA.html'],['원전','Qiao, 국기로 보는 SVD 이미지 압축','https://math.mit.edu/~gs/everyone/everyone_svd01.pdf'],['원전','Hu et al., LoRA','https://arxiv.org/abs/2106.09685'],['원전','Candès & Recht, 행렬 완성','https://arxiv.org/abs/0805.4471'],['원전','Bhojanapalli et al., 어텐션의 저랭크 병목','https://proceedings.mlr.press/v119/bhojanapalli20a.html']],
+12:[['읽기','Modern Robotics 5장 슬라이드 (야코비 행렬·특이점·조작성)','https://hades.mech.northwestern.edu/images/1/1a/MRslides-ch05c.pdf'],['읽기','Lynch & Park §5.4 「Manipulability」','https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-4-manipulability/'],['읽기','Rocco 「Kinematic redundancy」','https://rocco.faculty.polimi.it/cir/Kinematic%20redundancy.pdf'],['읽기','Columbia CS4733 야코비 행렬 노트','https://www.cs.columbia.edu/~allen/F15/NOTES/jacobians.pdf'],['한국어 읽기','공돌이의 수학정리노트 「의사역행렬의 기하학적 의미」',GD+'2020/11/11/pseudo_inverse.html']]};
+D.querySelectorAll('.see').forEach(s=>{const Ls=SEE[s.getAttribute('data-step')]||[];let h='<h3>함께 보기</h3><ul>';Ls.forEach(r=>{h+='<li><span>'+r[0]+'</span><a href="'+r[2]+'" target="_blank" rel="noopener">'+r[1]+'</a></li>';});s.innerHTML=h+'</ul><p class="up"><a href="#fig1">여정 지도로 돌아가기</a></p>';});
+safe(()=>{const S=svd2(3,0,4,5),rw=(a,b,c,k,v)=>'<tr><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td><b data-k="'+k+'">'+v+'</b></td></tr>';
+D.getElementById('sumtab').innerHTML='<tr><th>양</th><th>σ로 읽는 법</th><th>σ에 씌운 벡터 노름</th><th>값</th></tr>'+rw('랭크','0이 아닌 σ의 개수','‘ℓ₀’ (0 아닌 성분 세기)','rank',rank2(S))+rw('핵 노름 ‖A‖<sub>*</sub>','σ₁+σ₂','ℓ₁ (마름모)','nuc',fmt(S.s1+S.s2,3))+rw('프로베니우스 노름 ‖A‖<sub>F</sub>','√(σ₁²+σ₂²)','ℓ₂ (원)','fro',fmt(hyp(S.s1,S.s2),3))+rw('스펙트럼 노름 ‖A‖₂','σ₁','ℓ∞ (정사각형)','spec',fmt(S.s1,3))+rw('조건수 κ','σ₁/σ₂','—','kappa',fmt(S.s1/S.s2,3))+rw('|det A|','σ₁·σ₂','—','det',fmt(S.s1*S.s2,3))+rw('특잇값','σ = (σ₁, σ₂)','—','sv','('+fmt(S.s1,3)+', '+fmt(S.s2,3)+')');});
+D.addEventListener('click',e=>{const a=e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;const t=D.getElementById(a.getAttribute('href').slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'});});
+})();
+</script>
+
+</body></html>

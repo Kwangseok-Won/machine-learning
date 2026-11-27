@@ -1,0 +1,1268 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 기초 2일차 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n8{height:800%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/basics2"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 기초 2일차 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 기초 2일차</h1><p class="dk-lede">교안 파일 로봇기초-2일차.pdf의 68쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>로봇기초-2일차.pdf</code></dd><dt>쪽 수</dt><dd>68쪽</dd><dt>파일 저장</dt><dd>2026-11-17 10:03</dd><dt>수업</dt><dd>11/17</dd></dl><p class="dk-back"><a href="../../index.html#deck-basics2">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="68" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p3"><b>6차시</b>순기구학(forward kinematics): 관절 각도에서 손끝 포즈로</a><span class="j-r">3~15쪽</span><span class="j-s">자습: <a href="../../day2/index.html#s31" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2#s31" data-site-path="day2/index.html#s31">3.1 관절과 링크<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p16"><b>7차시</b>역기구학 공식, 야코비안(Jacobian), 수치 역기구학</a><span class="j-r">16~28쪽</span><span class="j-s">자습: <a href="../../day2/index.html#s34" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2#s34" data-site-path="day2/index.html#s34">3.4 역기구학 공식<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p29"><b>8차시</b>특이점, 한계와 여유, 검산, 그림 그리기</a><span class="j-r">29~41쪽</span><span class="j-s">자습: <a href="../../day2/index.html#s37" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2#s37" data-site-path="day2/index.html#s37">3.7 특이점<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p42"><b>9차시</b>MuJoCo 장면 파일, 시간, 찍기</a><span class="j-r">42~54쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s13" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s13" data-site-path="ch4/index.html#s13">13차시 장면을 글로 적는다<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p55"><b>10차시</b>액추에이터, 센서, 접촉, 안정성, 팔 실습</a><span class="j-r">55~68쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s16" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s16" data-site-path="ch4/index.html#s16">16차시 모터로 관절을 움직인다<span class="snav-out">새 탭</span></a></span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 68</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지 교안" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지 교안
+2일차
+관절을 돌리면 손끝은 어디로,
+그리고 컴퓨터 속 실험실
+6~10차시 · 책 3장 기구학, 4장 MuJoCo 입문
+한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c03, v3c04 (실행 환경 examples/vol3)</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 68</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
+차시 주제 책 범위
+6 순기구학: 관절 각도에서 손끝 포즈로 3장 들어가며 ~ 3.3
+7 역기구학 공식, 야코비안, 수치 역기구학 3.4 ~ 3.6
+8 특이점, 한계와 여유, 검산, 그림 그리기 3.7 ~ 3.11
+9 MuJoCo 장면 파일, 시간, 찍기 4장 들어가며 ~ 4.4
+10 액추에이터, 센서, 접촉, 안정성, 팔 실습 4.5 ~ 4.11
+한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분
+준비: examples/vol3 폴더에서 uv sync · 3·4장 예제 49개는 하나하나 1초 안쪽으로 돈다 · 내려받을 것과 Docker는 오늘 없음</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 6차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6차시
+06
+순기구학: 관절 각도에서 손끝 포즈로
+책 3장 들어가며 ~ 3.3절
+학습 목표
+순기구학과 역기구학, 관절 공간과 작업 공간을 가른다
+2링크 팔의 손끝을 삼각 함수와 변환 사슬 두 가지로 구한다
+관절마다 &quot;고정 변환 × 관절 회전&quot;을 곱해 6자유도 팔의 손끝 포즈를 구한다</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 들어가며 로봇 팔의 두 질문" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 로봇 팔의 두 질문
+# 질문 1: 관절을 이만큼 돌리면 손끝은 어디? → 계산 한 번
+print(&quot;어깨 30도, 팔꿈치 45도 → 손끝&quot;, np.round(손끝(np.deg2rad(30), np.deg2rad(45)), 3))
+# 질문 2: 손끝을 (0.5, 0.3)에 두려면? → 1도 간격으로 모든 조합을 다 넣어 보기
+목표 = np.array([0.5, 0.3])
+각도들 = np.deg2rad(np.arange(-180, 180))
+답 = [(a, b) for a in 각도들 for b in 각도들 if np.linalg.norm(손끝(a, b) - 목표) &lt; 0.005]
+어깨 30도, 팔꿈치 45도 → 손끝 [0.424 0.49 ]
+시험한 조합: 129600 개 / 5mm 안에 든 조합: 6 개
+팔꿈치 + 쪽 답 3개, 평균: 어깨 2.3도, 팔꿈치 68.0도
+팔꿈치 - 쪽 답 3개, 평균: 어깨 59.3도, 팔꿈치 -68.0도
+순기구학: 답 하나, 계산 한 번
+역기구학: 같은 손끝에 답이 둘
+관절 6개면 360의 6제곱, 2조 개가 넘는다
+6차시 · 들어가며 컵을 향해 팔을 뻗을 때 · 예제 v3c03/b01_two_questions.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 3.1 관절과 링크: 뼈와 마디" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.1 관절과 링크: 뼈와 마디
+종류 움직임 관절 값 · 예
+회전 관절 축을 중심으로 돈다 각도(rad) · 팔꿈치
+직선 관절 축을 따라 미끄러진다 거리(m) · 서랍
+회전 관절: z축으로 돌리기
+0도 → 손끝 [0.3 0. 0. ], 관절까지 거리 0.30m
+45도 → 손끝 [0.212 0.212 0. ], 관절까지 거리 0.30m
+90도 → 손끝 [0. 0.3 0. ], 관절까지 거리 0.30m
+직선 관절: z축을 따라 밀기
+0.0m → 손끝 [0.3 0. 0. ]
+0.1m → 손끝 [0.3 0. 0.1]
+0.2m → 손끝 [0.3 0. 0.2]
+관절 공간
+관절 값들. 2링크 팔이면 (어깨, 팔꿈치). 모터가 명령
+을 받는 곳
+작업 공간
+손끝이 있는 곳. 평면이면 (x, y), 3차원이면 위치 3 +
+자세 3. 사람이 말하는 곳
+순기구학은 관절 → 작업, 역기구학은 그 반대. 3차원 아무
+포즈 = 숫자 6개 → 관절 6개
+6차시 · 3.1 관절과 링크 · 예제 v3c03/b02_joint_types.py (출력)</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 3.2 2링크 팔: 삼각 함수로 한 번" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.2 2링크 팔: 삼각 함수로 한 번
+위팔, 아래팔 = 0.4, 0.3 # 링크 길이(m)
+def 순기구학2(어깨: float, 팔꿈치: float) -&gt; tuple[np.ndarray, np.ndarray]:
+팔꿈치_위치 = 위팔 * np.array([np.cos(어깨), np.sin(어깨)])
+손끝_위치 = 팔꿈치_위치 + 아래팔 * np.array([np.cos(어깨 + 팔꿈치), np.sin(어깨 + 팔꿈치)])
+return 팔꿈치_위치, 손끝_위치
+위팔은 θ1 방향, 아래팔은 θ1 + θ2 방향. 두
+화살표를 이어 붙인다
+x = 0.4 cos θ1 + 0.3 cos(θ1 + θ2)
+y = 0.4 sin θ1 + 0.3 sin(θ1 + θ2)
+어깨 0도, 팔꿈치 0도 → 팔꿈치 [0.4 0. ], 손끝 [0.7 0. ]
+어깨 90도, 팔꿈치 0도 → 팔꿈치 [0. 0.4], 손끝 [0. 0.7]
+어깨 30도, 팔꿈치 45도 → 팔꿈치 [0.346 0.2 ], 손끝 [0.424 0.49 ]
+어깨 0도, 팔꿈치 90도 → 팔꿈치 [0.4 0. ], 손끝 [0.4 0.3]
+어깨 0도, 팔꿈치 180도 → 팔꿈치 [0.4 0. ], 손끝 [0.1 0. ]
+6차시 · 3.2 2링크 팔의 순기구학 · 예제 v3c03/b03_fk2_trig.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 3.2 동차 변환 사슬로 한 번 더" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.2 동차 변환 사슬로 한 번 더
+어깨_도, 팔꿈치_도 = 30, 45
+# 관절마다 &quot;돌리고, 링크 길이만큼 x축으로 나아가기&quot;를 곱해 나간다
+T_바닥_위팔 = 변환(Rz(어깨_도), [0, 0, 0]) # 어깨 관절이 돌린 위팔 좌표계
+T_위팔_아래팔 = 이동([위팔, 0, 0]) @ 변환(Rz(팔꿈치_도), [0, 0, 0])
+T_아래팔_손끝 = 이동([아래팔, 0, 0])
+T_바닥_손끝 = T_바닥_위팔 @ T_위팔_아래팔 @ T_아래팔_손끝
+T_바닥_손끝 =
+[[ 0.259 -0.966 0. 0.424]
+[ 0.966 0.259 0. 0.49 ]
+[ 0. 0. 1. 0. ]
+[ 0. 0. 0. 1. ]]
+삼각 함수로 구한 손끝: [0.424 0.49 ]
+손끝이 향한 각도: 75.0 도
+오른쪽 열 = 위치 (0.424, 0.49): 삼각 함수와 같다
+왼쪽 위 3×3 = 자세: 손끝 x축이 75도 = 30 + 45
+관절 하나 = 고정 이동 × 관절 회전, 오른쪽부터 읽는다
+6차시 · 3.2 동차 변환 사슬로 한 번 · 예제 v3c03/b04_fk2_chain.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 3.2 팔이 닿는 곳: 작업 공간" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.2 팔이 닿는 곳: 작업 공간
+제한 없음
+0.100 ~ 0.700m
+고리: 0.4 − 0.3 ~ 0.4 + 0.3
+관절 한계 안 (8426개)
+0.205 ~ 0.700m
+어깨 0~180도, 팔꿈치 ±150도
+로봇을 책상 어디에 놓을지 정할 때 가장 먼저 보는 그림. 안쪽 원 안은 위팔이 아래팔보다 길어 닿지 못하는 구멍
+6차시 · 3.2 팔이 닿는 곳: 작업 공간 · 예제 v3c03/b05_workspace.py (책 그림 workspace2.png)</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 3.3 일반 순기구학: 고정 변환 × 관절 회전" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.3 일반 순기구학: 고정 변환 × 관절 회전
+# (이름, 고정 위치(m), 회전축)
+예제_팔 = [
+(&quot;허리&quot;, [0, 0, 0.10], [0, 0, 1]),
+(&quot;어깨&quot;, [0, 0, 0.10], [0, 1, 0]),
+(&quot;팔꿈치&quot;, [0, 0, 0.30], [0, 1, 0]),
+(&quot;손목1&quot;, [0, 0, 0.25], [0, 0, 1]),
+(&quot;손목2&quot;, [0, 0, 0.05], [0, 1, 0]),
+(&quot;손목3&quot;, [0, 0, 0.05], [0, 0, 1]),
+]
+손끝_위치 = [0, 0, 0.05]
+def 순기구학(관절각, 팔=예제_팔, 손끝=손끝_위치):
+T = np.eye(4)
+좌표계들 = []
+for (_, 위치, 축), 각 in zip(팔, 관절각):
+T = T @ 이동(위치) @ 축_회전(축, 각)
+좌표계들.append(T)
+좌표계들.append(T @ 이동(손끝))
+return 좌표계들
+관절 하나를 지날 때마다 &quot;앞 관절 기준으로 옮기고, 이 관절만큼 돈다&quot;
+4일차에서 배울 URDF, 9차시에서 배울 MuJoCo도 관절을 부모 기준 위치 + 축으로 적는다
+6차시 · 3.3 고정 변환 × 관절 회전 · 예제 v3c03/팔도구.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 3.3 6자유도 팔의 손끝 포즈" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.3 6자유도 팔의 손끝 포즈
+관절각_도 = np.array([30, 45, 60, 0, 45, 0]) # 사람이 읽는 값은 도
+좌표계들 = 순기구학(np.deg2rad(관절각_도))
+T_바닥_손끝 = 좌표계들[-1]
+print(&quot;손끝 z축(도구가 향한 방향):&quot;, 깔끔(T_바닥_손끝[:3, 2]))
+모든 관절 0도 → 손끝 위치: [0. 0. 0.9]
+허리 관절 위치: [0. 0. 0.1]
+어깨 관절 위치: [0. 0. 0.2]
+팔꿈치 관절 위치: [0.184 0.106 0.412]
+손목1 관절 위치: [0.393 0.227 0.347]
+손목2 관절 위치: [0.435 0.251 0.334]
+손목3 관절 위치: [0.456 0.263 0.291]
+손끝 위치: [0.478 0.276 0.248]
+손끝 z축(도구가 향한 방향): [ 0.433 0.25 -0.866]
+0도: 높이 0.9 = 링크 길이를 다 더한 값
+0.106 / 0.184 = tan 30°: 팔이 허리를 돌린 30도 평면 안에
+도구 방향 z = −0.866 = −cos 30°: 45 + 60 + 45 = 150도
+숙임
+6차시 · 3.3 6자유도 팔의 손끝 포즈 · 예제 v3c03/b07_fk6.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 3.3 숫자 여섯이 포즈 하나로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.3 숫자 여섯이 포즈 하나로
+오른쪽: 손끝의 파란 z축(도구 방향)이 바닥 쪽을 향한다. 컵을 위에서 집으려는 자세와 비슷하다
+6차시 · 3.3 6자유도 팔의 손끝 포즈 · 예제 v3c03/b08_arm_plot.py (책 그림 arm6.png)</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 3.3 DH 파라미터라는 관례" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.3 DH 파라미터라는 관례
+def DH(세타_도: float, d: float, a: float, 알파_도: float) -&gt; np.ndarray:
+return (변환(Rz(세타_도), [0, 0, d]) @ 변환(Rx(알파_도), [a, 0, 0]))
+DH_표 = [(어깨_도, 0.0, 0.4, 0.0),
+(팔꿈치_도, 0.0, 0.3, 0.0)]
+T = np.eye(4)
+for 줄 in DH_표:
+T = T @ DH(*줄)
+DH로 구한 손끝 위치: [0.424 0.49 0. ]
+관절 θ d a α
+1 어깨 θ1 0 0.4 0
+2 팔꿈치 θ2 0 0.3 0
+z축으로 θ 돌고 d 올라간 뒤, x축으로 a 나아
+가고 α 돈다. 숫자 넷이 관절 하나
+같은 (0.424, 0.49). 다만 비틀린 3차원 팔은 표 만들기부터 까다롭다 → 이 책은 위치 + 축 방식
+남의 DH 표를 받으면 &quot;모든 관절 0도&quot;의 손끝 위치부터 맞춰 본다
+6차시 · 3.3 DH 파라미터라는 관례 · 예제 v3c03/b09_dh.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+b03_fk2_trig.py의 자세 목록을 [(90, 90), (45, -90)]으로 바꾼다. 실행 전에 첫 자세의 손끝을 손으로 먼저 예상해
+본다
+b05_workspace.py의 위팔, 아래팔을 0.35, 0.35로 같게 바꾼다. 작업 공간의 안쪽 구멍은 어떻게 되나?
+b07_fk6.py의 관절각_도를 [0, 90, 0, 0, 0, 0]으로 바꾸면 손끝 위치와 도구 방향은?
+cd build-src/vol3/v3c03 &amp;&amp; uv run --project ../../../examples/vol3 python b03_fk2_trig.py
+6차시 · 직접 실행 · 세 파일 모두 1초 안쪽으로 끝난다</pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 위팔 0.4m, 아래팔 0.3m인 팔의 손끝이 절대 닿을 수" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>위팔 0.4m, 아래팔 0.3m인 팔의 손끝이 절대 닿을 수
+없는 곳은? Q
+가 (0.7, 0) 나 (0, 0.5)
+다 (0.05, 0) 라 (-0.3, 0.4)
+6차시 · 확인 문제 · 관절 한계는 없다고 하자</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 6차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6차시 정리
+순기구학은 관절 공간에서 작업 공간으로: 답은 늘 하나, 계산은 한 번
+관절마다 이동(고정 위치) @ 축_회전(축, 각)을 바닥부터 곱하면 손끝의 위치와 자세가 함께 나온다
+2링크 팔의 작업 공간은 반지름 |L1 − L2| ~ L1 + L2의 고리, 관절 한계가 있으면 더 좁다
+다음 차시: 거꾸로 간다 · 손끝 목표에서 관절 각도로
+6차시 · 정리 · 복습: 책 3장 들어가며 ~ 3.3절</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 7차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7차시
+07
+거꾸로 가기: 역기구학과 야코비안
+책 3.4 ~ 3.6절
+학습 목표
+2링크 팔의 역기구학을 코사인 법칙으로 풀고, 답이 둘·하나·없음인 경우를
+가른다
+야코비안의 열이 &quot;관절 하나만 돌 때의 손끝 속도&quot;임을 직접 재서 확인한다
+의사역행렬과 감쇠 최소제곱으로 손끝을 목표에 한 걸음씩 다가가게 한다</pre></details></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 3.4 역기구학: 삼각형으로 풀기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.4 역기구학: 삼각형으로 풀기
+어깨·팔꿈치·손끝 삼각형의 세 변 0.4, 0.3, r = √(x² + y²)을 안다 → 코사인 법칙
+cos θ2 = (r² − 0.4² − 0.3²) / (2 × 0.4 × 0.3) → 팔꿈치는 +θ2와 −θ2 두 개
+def 역기구학2(x: float, y: float) -&gt; list[tuple[float, float]]:
+c2 = (x**2 + y**2 - 위팔**2 - 아래팔**2) / (2 * 위팔 * 아래팔) # 코사인 법칙
+if abs(c2) &gt; 1:
+return [] # 닿지 않는 곳
+각 = np.arccos(c2)
+팔꿈치들 = [각] if np.isclose(abs(c2), 1) else [-각, 각] # 다 펴거나 접으면 답이 하나
+답 = []
+for 팔꿈치 in 팔꿈치들:
+어깨 = np.arctan2(y, x) - np.arctan2(아래팔 * np.sin(팔꿈치), 위팔 + 아래팔 * np.cos(팔꿈치))
+어깨 = (어깨 + np.pi) % (2 * np.pi) - np.pi # -180~180도로 맞추기
+답.append((어깨, 팔꿈치))
+return 답
+7차시 · 3.4 역기구학: 공식으로 풀기 · 예제 v3c03/b10_ik2_analytic.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 3.4 팔꿈치 위, 팔꿈치 아래" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.4 팔꿈치 위, 팔꿈치 아래
+목표 (0.5, 0.3): 답 2개
+어깨 59.5도, 팔꿈치 -68.0도 (검산 오차 4.0e-16m)
+어깨 2.5도, 팔꿈치 68.0도 (검산 오차 0.0e+00m)
+목표 (0.7, 0.0): 답 1개
+어깨 0.0도, 팔꿈치 0.0도 (검산 오차 5.0e-17m)
+목표 (0.8, 0.2): 답 0개
+목표 (0.05, 0.0): 답 0개
+다 넣어 보기의 두 무리(59.3도, 2.3도)를 정확한 값으로 단번에
+고리 바깥(0.8, 0.2)과 구멍(0.05, 0)은 답 0개
+해석해는 빠르고 답을 모두 주지만, 공식이 서는 팔은 많지 않다
+7차시 · 3.4 팔꿈치 위, 팔꿈치 아래 · 예제 v3c03/b10_ik2_analytic.py (출력), b11_ik2_plot.py (책 그림 ik2_two.png)</pre></details></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 3.5 야코비안: 조금 돌리면 얼마나 움직일까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.5 야코비안: 조금 돌리면 얼마나 움직일까
+운전대
+조금 돌리면 조금, 많이 돌리면 많이.
+늘 같은 비율
+로봇 팔
+같은 어깨 1도라도 팔을 접으면 조금,
+펴면 많이. 비율이 자세마다 다르다
+야코비안 J
+열 i = 관절 i만 1rad/s로 돌 때의 손끝 속도.
+2링크 팔은 2×2
+def 야코비안2(q) -&gt; np.ndarray:
+&quot;&quot;&quot;2×2 야코비안. 열 i는 &#x27;관절 i만 1rad/s로 돌 때의 손끝 속도&#x27;.&quot;&quot;&quot;
+s1, c1 = np.sin(q[0]), np.cos(q[0])
+s12, c12 = np.sin(q[0] + q[1]), np.cos(q[0] + q[1])
+return np.array([[-위팔 * s1 - 아래팔 * s12, -아래팔 * s12],
+[위팔 * c1 + 아래팔 * c12, 아래팔 * c12]])
+7차시 · 3.5 야코비안: 관절 속도와 손끝 속도 · 예제 v3c03/두링크.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 3.5 직접 움직여 재기: 유한 차분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.5 직접 움직여 재기: 유한 차분
+def 수치_야코비안(함수, q: np.ndarray, h: float = 1e-6) -&gt; np.ndarray:
+&quot;&quot;&quot;관절을 하나씩 ±h만큼 움직여 손끝이 얼마나 변하는지 잰다(중앙 차분).&quot;&quot;&quot;
+열들 = []
+for i in range(len(q)):
+dq = np.zeros(len(q))
+dq[i] = h
+열들.append((함수(q + dq) - 함수(q - dq)) / (2 * h))
+return np.column_stack(열들)
+수치 야코비안:
+[[-0.4898 -0.2898]
+[ 0.4241 0.0776]]
+공식 야코비안:
+[[-0.4898 -0.2898]
+[ 0.4241 0.0776]]
+가장 큰 차이: 3.7e-11
+q = (30도, 45도)에서 두 행렬이 소수 넷째 자리까지 같다
+2권 5장에서 본 중앙 차분, 다른 관절은 그대로 두고 하나씩
+순기구학 함수만 있으면 어떤 팔에든: 새 공식의 검산용
+7차시 · 3.5 유한 차분으로 재기 · 예제 v3c03/b12_jac_fd.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 3.5 속도 기구학: v = J q̇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.5 속도 기구학: v = J q̇
+q = np.deg2rad([30.0, 45.0])
+관절_속도 = np.array([0.5, -0.2]) # 어깨 0.5rad/s, 팔꿈치 -0.2rad/s
+손끝_속도 = 야코비안2(q) @ 관절_속도 # 속도 기구학: v = J q̇
+간격 = 0.001 # 0.001초 동안 실제로 움직여 보기
+움직인_거리 = 순기구학2(q + 관절_속도 * 간격) - 순기구학2(q)
+J @ q̇로 구한 손끝 속도 : [-0.1869 0.1965] m/s
+실제로 움직여 잰 속도 : [-0.187 0.1965] m/s
+첫 열과 손끝 방향의 내적: 0.0
+첫 열의 길이: 0.6478 / 어깨~손끝 거리: 0.6478
+각 관절이 만드는 손끝 속도(열)를 관절 속도만큼 더한 것
+어깨만 돌면 손끝은 원: 반지름에 수직(내적 0), 속력 = 반
+지름
+7차시 · 3.5 속도 기구학 · 예제 v3c03/b13_velocity.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 3.5 3차원 팔의 야코비안: 축 × 화살표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.5 3차원 팔의 야코비안: 축 × 화살표
+def 야코비안(관절각, 팔=예제_팔, 손끝=손끝_위치) -&gt; np.ndarray:
+좌표계들 = 순기구학(관절각, 팔, 손끝)
+p_끝 = 좌표계들[-1][:3, 3]
+J = np.zeros((6, len(팔)))
+for i, (_, _, 축) in enumerate(팔):
+z = 좌표계들[i][:3, :3] @ np.asarray(축, dtype=float) # 바닥에서 본 관절 축
+p = 좌표계들[i][:3, 3] # 바닥에서 본 관절 위치
+J[:3, i] = np.cross(z, p_끝 - p) # 축을 중심으로 돌면 손끝은 원을 그린다
+J[3:, i] = z # 손끝은 그 축을 중심으로 함께 돈다
+return J
+야코비안 모양: (6, 6)
+허리 관절 열(손끝 속도 | 각속도): [-0.276 0.478 0. 0. 0. 1. ]
+위치 부분 최대 차이: 6.4e-11
+자세 부분 최대 차이: 8.2e-11
+위 3줄 z × (p_손끝 − p_관절)
+아래 3줄 z 그대로
+순기구학 한 번이면 끝
+7차시 · 3.5 3차원 팔의 야코비안 · 예제 v3c03/야코비안도구.py (핵심 부분), b14_jac6.py (출력)</pre></details></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 3.6 수치 역기구학: 한 걸음씩 다가가기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.6 수치 역기구학: 한 걸음씩 다가가기
+지금 각도로 손끝을 구한다 (순기구학)
+남은 거리 e = 목표 − 손끝
+J Δq = e인 Δq를 구해 관절에 더한다
+e가 충분히 작아질 때까지 되풀이
+안개 낀 산을 내려갈 때 발밑 경사만 보고 한 걸음
+씩. 가까워질수록 &quot;야코비안이 거의 그대로&quot;라는
+가정이 정확해진다
+목표 = np.array([0.5, 0.3])
+for 시작_도 in [(90.0, -30.0), (0.0, 30.0)]:
+q = np.deg2rad(시작_도)
+for 반복 in range(8):
+오차 = 목표 - 순기구학2(q) # 손끝이 가야 할 남은 거리
+if np.linalg.norm(오차) &lt; 1e-9:
+break
+q = q + np.linalg.pinv(야코비안2(q)) @ 오차 # 직선으로 가정하고 한 걸음
+7차시 · 3.6 손끝을 목표로 한 걸음씩 · 예제 v3c03/b15_ik_newton2.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 3.6 어느 답을 찾을지는 시작점이 정한다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.6 어느 답을 찾을지는 시작점이 정한다
+● 시작 (90, −30)도 · ■ 시작 (0, 30)도 · 가로 반복, 세로 남은 거리(m, 로그)
+시작(도) 반복 찾은 답(도)
+(90, −30) 7회 (59.5, −68.0)
+(0, 30) 5회 (2.5, 68.0)
+1회째 0.502 → 0.743m로 멀어졌다가 돌아온다
+가까워지면 맞는 자릿수가 두 배씩 는다
+답은 하나만, 3.4절의 팔꿈치 위·아래 중 가까운 쪽
+7차시 · 3.6 손끝을 목표로 한 걸음씩 · b15_ik_newton2.py와 같은 계산을 그림으로</pre></details></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 3.6 6자유도: 걸음을 줄이고 감쇠를 준다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.6 6자유도: 걸음을 줄이고 감쇠를 준다
+J = 야코비안(q)
+q = q + J.T @ np.linalg.solve(J @ J.T + λ**2 * np.eye(6), e) # 감쇠 최소제곱 한 걸음
+(가) 걸음 제한 없음, λ = 0.01
+찾은 관절 각도(도): [ -330. 765. -2100. 1260. -405. -3060.]
+-180~180도로 정리: [ 30. 45. 60. -180. -45. 180.]
+남은 오차: 위치 0.000000mm, 자세 0.000000도
+(나) 걸음 0.2로 제한, λ = 0.05
+0회: 위치 오차 588.692mm, 자세 오차 95.732도
+4회: 위치 오차 332.099mm, 자세 오차 52.193도
+8회: 위치 오차 60.816mm, 자세 오차 9.279도
+12회: 위치 오차 0.028mm, 자세 오차 0.000도
+16회: 위치 오차 0.000mm, 자세 오차 0.000도
+17회: 위치 오차 0.000mm, 자세 오차 0.000도
+찾은 관절 각도(도): [30. 45. 60. 0. 45. 0.]
+감쇠 최소제곱(DLS) Δq = Jᵀ(JJᵀ + λ²I)⁻¹ e: 큰 걸음에 벌점. (나)는 걸음도 0.2로 제한. (가)는 맞지만 몇 바퀴 감긴 손목 뒤집기 답
+7차시 · 3.6 6자유도 팔로: 위치와 자세를 함께 · 예제 v3c03/b16_ik6.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+b10_ik2_analytic.py의 목표를 [(0.3, 0.4), (0.0, 0.7), (0.0, 0.05)]로 바꾼다. 답은 각각 몇 개인가?
+b15_ik_newton2.py의 시작점을 [(45.0, 45.0), (60.0, -20.0)]으로 바꾼다. 각각 어느 답으로, 몇 번 만에 가나?
+b13_velocity.py의 q를 np.deg2rad([0.0, 0.0])(쭉 편 팔)으로 바꾼다. 손끝 속도의 x 성분은?
+cd build-src/vol3/v3c03 &amp;&amp; uv run --project ../../../examples/vol3 python b15_ik_newton2.py
+7차시 · 직접 실행 · 세 파일 모두 1초 안쪽으로 끝난다</pre></details></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 수치 역기구학이 팔꿈치 위 답과 아래 답 중 어느 쪽을" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>수치 역기구학이 팔꿈치 위 답과 아래 답 중 어느 쪽을
+찾을지 정하는 것은? Q
+가 목표 위치 나 시작 자세
+다 최대 반복 횟수 라 수치 미분의 h
+7차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 7차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7차시 정리
+2링크 팔은 코사인 법칙과 arctan2로 풀린다: 답은 둘(팔꿈치 위·아래), 하나(다 폈을 때), 없음
+야코비안의 열 i는 관절 i만 1rad/s로 돌 때의 손끝 속도, v = J q̇. 조금 돌려 보고 재면 확인된다
+수치 역기구학은 오차를 보고 한 걸음씩: 시작점이 답을 고르고, 걸음 제한과 감쇠가 엉뚱한 답을 막는다
+다음 차시: 팔을 쭉 펴면 생기는 일 · 특이점, 그리고 MuJoCo로 검산
+7차시 · 정리 · 복습: 책 3.4 ~ 3.6절</pre></details></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 8차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>8차시
+08
+특이점, 검산, 그리고 손끝으로 그리기
+책 3.7 ~ 3.11절
+학습 목표
+특이점에서 생기는 일을 행렬식, 특이값, 조건수로 본다
+특이점 근처에서 의사역행렬과 DLS를 비교하고, 관절 한계와 여유 자유도를
+다룬다
+MuJoCo로 우리 계산을 검산하고, 팔이 손끝으로 그림을 그리게 한다</pre></details></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 3.7 특이점: 움직일 수 없는 방향이 생긴다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.7 특이점: 움직일 수 없는 방향이 생긴다
+팔을 쭉 펴면 두 열이 같은 방향을 향한다. 숫자로 재
+는 법 셋
+행렬식 0.4 × 0.3 × sin θ2 → 0
+특이값(방향별 늘림 배율)의 작은 쪽 → 0
+조건수 = 큰 특이값 ÷ 작은 특이값 → ∞
+J = 야코비안2(np.deg2rad([0.0, 팔꿈치_도]))
+특이값 = np.linalg.svd(J, compute_uv=False)
+팔꿈치 행렬식 조건수 특이값
+90도 0.12000 2.4 [0.5389 0.22267]
+45도 0.08485 5.8 [0.70368 0.12058]
+10도 0.02084 27.6 [0.75868 0.02747]
+1도 0.00209 276.9 [0.76155 0.00275]
+0도 0.00000 inf [0.76158 0. ]
+큰 특이값은 0.76 근처 그대로, 작은 특이값만 0.22 → 0.12 → 0.027 → 0.0027 → 0: 팔과 나란한 방향의 움직임이 사라진다
+8차시 · 3.7 특이점: 팔을 쭉 폈을 때 · 예제 v3c03/b17_singular2.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 3.7 의사역행렬이 내놓는 무서운 답" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.7 의사역행렬이 내놓는 무서운 답
+원하는 손끝 속도: 옆으로(y) 0.1m/s
+의사역행렬: 관절 속도 [ 0.25 -0.25] rad/s → 실제 손끝 속도 [0. 0.1]
+DLS λ=0.05: 관절 속도 [0.12 0.05] rad/s → 실제 손끝 속도 [-0.001 0.1 ]
+원하는 손끝 속도: 바깥으로(x) 0.1m/s
+의사역행렬: 관절 속도 [ 14.32 -33.42] rad/s → 실제 손끝 속도 [0.1 0. ]
+DLS λ=0.05: 관절 속도 [ 0.04 -0.1 ] rad/s → 실제 손끝 속도 [ 0. -0.001]
+의사역행렬, 바깥으로
+−33.42 rad/s
+팔꿈치가 1초에 다섯 바퀴 넘게. 계산상으로만 정확
+DLS λ = 0.05, 바깥으로
+−0.1 rad/s
+&quot;그 방향은 비싸니 포기&quot;. 정확도를 내주고 안전을 얻는다
+8차시 · 3.7 의사역행렬이 내놓는 무서운 답 · 예제 v3c03/b18_pinv_dls.py (출력, 팔꿈치 1도 자세)</pre></details></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 3.7 속도 타원으로 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.7 속도 타원으로 보기
+크기 1인 관절 속도의 방향을 한 바퀴 돌리며 J를 곱하면 손끝 속도
+들이 타원을 그린다
+팔꿈치 100도, 60도: 통통, 어느 쪽으로든 비슷하게
+25도: 길쭉
+3도: 거의 선분, 팔 방향으로는 못 간다
+반지름 = 특이값
+일은 팔을 적당히 굽힌 자세에서
+8차시 · 3.7 속도 타원으로 보기 · 예제 v3c03/b19_ellipse.py (책 그림 ellipse.png)</pre></details></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 3.7 6자유도 팔의 특이점: 계수 세기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.7 6자유도 팔의 특이점: 계수 세기
+구부린 자세: 계수 6, 특이값 [1.822 1.53 0.954 0.353 0.243 0.121]
+손목만 편 자세: 계수 5, 특이값 [1.845 1.472 1.092 0.347 0.122 0. ]
+모두 0도(쭉 편 자세): 계수 3, 특이값 [1.872 1.732 0.392 0. 0. 0. ]
+6
+(30, 45, 60, 0, 45, 0)도. 여섯 방향 모
+두 움직인다
+5
+손목2만 0도. 손목1과 손목3의 축이 한
+줄: 손목 특이점, 1일차의 짐벌 락
+3
+모두 0도. 허리·손목1·손목3 축이 겹치
+고 팔도 다 폈다: 최악
+7차시의 6자유도 역기구학이 시작 자세를 0도가 아닌 값으로 고른 이유
+8차시 · 3.7 6자유도 팔의 특이점 · 예제 v3c03/b20_singular6.py (출력)</pre></details></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 3.8 관절에는 한계가 있다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.8 관절에는 한계가 있다
+하한 = np.deg2rad([-90.0, 0.0]) # 어깨 -90~90도, 팔꿈치 0~150도(한쪽으로만 굽는 팔)
+상한 = np.deg2rad([90.0, 150.0])
+for _ in range(50):
+J = 야코비안2(q)
+q = q + J.T @ np.linalg.solve(J @ J.T + 0.01**2 * np.eye(2), 목표 - 순기구학2(q))
+if 한계_지키기:
+q = np.clip(q, 하한, 상한) # 한계를 넘으면 한계에 붙여 둔다
+한계 지키기 False: 어깨 -357.5도, 팔꿈치 428.0도, 남은 거리 2.0e-16m, 한계 안? False
+한계 지키기 True : 어깨 2.5도, 팔꿈치 68.0도, 남은 거리 0.0e+00m, 한계 안? True
+시작 (90도, 10도): 특이점 가까이. 무시하면 손끝은 맞지만 관절이 한 바퀴 넘게 감긴다
+매 걸음 np.clip으로 범위를 지키면 같은 반복에서 (2.5도, 68.0도)를 바로 찾는다
+8차시 · 3.8 관절 한계와 여유 자유도 · 예제 v3c03/b21_limits.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 3.8 관절이 남을 때: 여유 자유도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.8 관절이 남을 때: 여유 자유도
+링크 셋(0.4, 0.3, 0.2m)으로 손끝 (x, y) 둘만
+맞춘다. 컵을 쥔 채 팔꿈치를 들어 보자
+같은 손끝에 답이 무수히
+손끝은 그대로, 관절만 움직이는 방향 = 영공간
+I − J⁺J를 곱하면 손끝을 움직이는 성분이 지워
+진다
+같은 목표, 다른 시작 → 다른 답
+시작 (0, 30, 30) → 관절 [-16.7 66.8 62.2]도, 손끝 [0.5 0.3]
+시작 (90, -60, -60) → 관절 [ 78.8 -67.1 -61.7]도, 손끝 [0.5 0.3]
+시작 (-30, 90, 60) → 관절 [-20.5 75.5 48.6]도, 손끝 [0.5 0.3]
+손끝을 붙잡은 채 관절만 움직이기
+0걸음: 관절 [-20.5 75.5 48.6]도, 손끝 [0.5 0.3]
+100걸음: 관절 [-18.4 70.6 56.4]도, 손끝 [0.5 0.3]
+200걸음: 관절 [-16.2 65.6 64. ]도, 손끝 [0.5 0.3]
+300걸음: 관절 [-13.8 60.6 71.2]도, 손끝 [0.5 0.3]
+영공간 = np.eye(3) - np.linalg.pinv(J) @ J # 손끝을 움직이지 않는 관절 속도만 남기는 행렬
+q = q + 영공간 @ np.array([0.0, 0.0, 0.002]) # 손목(세 번째 관절)을 조금씩 돌리고 싶다
+8차시 · 3.8 관절이 남을 때: 여유 자유도 · 예제 v3c03/b22_redundant.py (핵심 부분)</pre></details></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 3.9 MuJoCo로 검산하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.9 MuJoCo로 검산하기
+우리 코드 MuJoCo (MJCF)
+고정 위치 &lt;body pos=&quot;...&quot;&gt;
+회전축 &lt;joint type=&quot;hinge&quot; axis=&quot;...&quot;&gt;
+손끝 &lt;site name=&quot;tip&quot;&gt;
+순기구학 mj_forward → site(&quot;tip&quot;).xpos, xmat
+야코비안 mj_jacSite → jacp, jacr
+관절 수(nq): 6 / 속도 수(nv): 6
+손끝 위치 최대 차이 : 3.3e-16 m
+손끝 자세 최대 차이 : 5.6e-16
+야코비안 최대 차이 : 7.8e-16
+무작위 관절 각도 100개 모두 차이 1e-15 미만: 반올림 오차만 남았다.
+손끝 (0.478, 0.276, 0.248)도 6차시와 같다
+8차시 · 3.9 MuJoCo로 검산하기 · 예제 v3c03/팔모델.py, b23_mujoco_check.py (출력), b24_mujoco_render.py (책 그림 arm6_mujoco.png)</pre></details></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 3.10 실습: 손끝으로 하트 그리기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.10 실습: 손끝으로 하트 그리기
+q = 역기구학2(경로[0])[0] # 첫 점만 해석해(팔꿈치 위 답)로 시작
+for 목표 in 경로:
+for _ in range(3): # 바로 앞 자세에서 출발하니 몇 번이면 충분하다
+J = 야코비안2(q)
+q = q + J.T @ np.linalg.solve(J @ J.T + 0.01**2 * np.eye(2), 목표 - 순기구학2(q))
+요령: 바로 앞 점의 관절 각도에서 출발한다
+이웃 점은 가까우니 3번이면 정확
+관절이 매끄럽게 이어진다
+회색 팔이 모두 팔꿈치 위: 갑자기 뒤집히지 않는다
+경로 점 400개, 가장 큰 손끝 오차 6.5e-11m
+어깨 46.0~83.7도, 팔꿈치 -128.4~-74.0도
+8차시 · 3.10 실습: 손끝으로 그림 그리기 · 예제 v3c03/b25_draw_heart.py (핵심 부분, 책 그림 draw_heart.png)</pre></details></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 3.10 특이점을 지나는 선" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3.10 특이점을 지나는 선
+0.01초마다 가장 빠른 관절 속도 선에서 벗어난 거리
+의사역행렬 202.7 rad/s 76.1 mm
+DLS λ = 0.05 1.3 rad/s 13.4 mm
+둘 다 못 따라갔지만 하나는 위험하게, 하나는 얌전하
+게 실패했다
+8차시 · 3.10 특이점을 지나는 선 · 예제 v3c03/b26_draw_line.py (출력을 표로, 책 그림 draw_line.png)</pre></details></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+b26_draw_line.py의 비교 목록을 DLS λ = 0.01, 0.05, 0.2 셋으로 바꾼다. 가장 빠른 관절 속도는 어떻게 변하나?
+b17_singular2.py의 팔꿈치 각도를 [170, 179, 180]으로 바꾼다. 팔을 다 접어도 특이점일까?
+b25_draw_heart.py의 하트 위치를 [0.55, 0.15]로 옮긴다. 손끝 오차와 팔꿈치 범위는?
+cd build-src/vol3/v3c03 &amp;&amp; uv run --project ../../../examples/vol3 python b26_draw_line.py
+8차시 · 직접 실행 · 세 파일 모두 1초 안쪽으로 끝난다</pre></details></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 특이점 근처에서 DLS(λ = 0.05)가 하는 선택은? Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>특이점 근처에서 DLS(λ = 0.05)가 하는 선택은? Q
+가 관절 속도를 키워서라도 원하는 손끝 속도를
+정확히 낸다
+나 비싼 방향은 포기하고 관절 속도를 작게 지
+킨다
+다 팔꿈치를 반대쪽 답으로 뒤집는다 라 관절 한계에 붙여 멈춘다
+8차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 8차시 정리 · 3장 마무리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>8차시 정리 · 3장 마무리
+팔을 쭉 펴거나 축이 겹치면 특이점: 행렬식 0, 작은 특이값 0, 조건수 무한대. 의사역행렬은 폭발, DLS는 정확도
+를 조금 내주고 안전
+매 걸음 관절 한계를 지키고, 관절이 남으면 I − J⁺J로 손끝을 붙잡은 채 관절만 움직인다
+MuJoCo의 site xpos, xmat, mj_jacSite가 우리 계산과 1e-15 안쪽으로 같았다
+다음 차시: 관절 각도를 &quot;바꿔 놓던&quot; 팔에서, 힘과 시간이 있는 세상으로 · MuJoCo 입문
+8차시 · 정리 · 복습: 책 3.7 ~ 3.11절 (3장 전체 요약은 3.11절)</pre></details></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 9차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9차시
+09
+MuJoCo 입문: 컴퓨터 속 로봇 실험실
+책 4장 들어가며 ~ 4.4절
+학습 목표
+MJCF로 몸체, 관절, 모양을 적고 MjModel과 MjData를 가른다
+mj_step과 mj_forward의 차이를 알고, 자유 낙하와 비탈 마찰을 식으로 채
+점한다
+화면 없이 장면을 찍고 여러 프레임을 한 그림에 모은다</pre></details></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 들어가며 사진에서 동영상으로: 진자 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 사진에서 동영상으로: 진자 하나
+xml = &quot;&quot;&quot;
+&lt;mujoco&gt;
+&lt;worldbody&gt;
+&lt;body pos=&quot;0 0 1&quot;&gt;
+&lt;joint type=&quot;hinge&quot; axis=&quot;0 1 0&quot;/&gt;
+&lt;geom type=&quot;sphere&quot; pos=&quot;0 0 -0.5&quot; size=&quot;0.05&quot;/&gt;
+&lt;/body&gt;
+&lt;/worldbody&gt;
+&lt;/mujoco&gt;
+&quot;&quot;&quot;
+모델 = mujoco.MjModel.from_xml_string(xml)
+데이터 = mujoco.MjData(모델)
+데이터.qpos[0] = np.deg2rad(90) # 처음 각도
+for _ in range(100): # 한 걸음 0.002초 × 100 = 0.2초
+mujoco.mj_step(모델, 데이터)
+— 걸음마다 각도 · ■ 0.2초마다 찍은 값 · 가로 시간(초), 세로 각도(도)
+90.0 → 67.5 → 6.6 → −58.7 → −89.2 → −75.3도. 마찰이 없어 반
+대편 거의 같은 높이까지
+9차시 · 들어가며 사진에서 동영상으로 · 예제 v3c04/b01_hello.py (핵심 부분, 그림은 같은 계산을 걸음마다 기록)</pre></details></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 4.1 장면 파일 MJCF: 연극 대본처럼" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.1 장면 파일 MJCF: 연극 대본처럼
+&lt;mujoco model=&quot;첫 장면&quot;&gt;
+&lt;option timestep=&quot;0.002&quot; gravity=&quot;0 0 -9.81&quot;/&gt;
+&lt;worldbody&gt;
+&lt;light pos=&quot;0 0 3&quot; dir=&quot;0 0 -1&quot;/&gt;
+&lt;geom name=&quot;floor&quot; type=&quot;plane&quot; size=&quot;2 2 0.1&quot; rgba=&quot;0.8 0.8 0.8 1&quot;/&gt;
+&lt;body name=&quot;ball&quot; pos=&quot;0 0 1&quot;&gt;
+&lt;freejoint/&gt;
+&lt;geom name=&quot;ball_geom&quot; type=&quot;sphere&quot; size=&quot;0.1&quot; rgba=&quot;0.9 0.3 0.2 1&quot;/&gt;
+&lt;/body&gt;
+&lt;/worldbody&gt;
+&lt;/mujoco&gt;
+option
+무대 설정
+worldbody
+무대(고정)
+body
+몸체 = 뼈대
+geom
+모양 = 살
+freejoint
+어디로든
+몸체와 모양은 따로: 한 몸체에 모양 여럿도 된다
+9차시 · 4.1 장면 파일 MJCF · 예제 v3c04/b02_first_scene.py (XML 부분)</pre></details></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 4.1 설계도와 지금 상태: MjModel과 MjData" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.1 설계도와 지금 상태: MjModel과 MjData
+MjModel = 규칙서와 게임판
+모양, 질량, 관절 종류, 시간 간격, 중력. XML에서 한 번 만든다
+MjData = 지금 판의 상황
+time, qpos, qvel, 계산 결과. 한 걸음마다 바뀐다
+시간 간격 : 0.002 초
+중력 : [ 0. 0. -9.81]
+몸체 수 : 2 (world 포함)
+모양 수 : 2
+관절 수 : 1
+qpos 길이 : 7 / qvel 길이: 6
+공의 질량 : 4.189 kg
+가: 0.5초, 높이 -0.231m
+나: 0.0초, 높이 1.000m
+되돌린 가: 0.0초, 높이 1.000m
+달에서 0.5초 뒤 가: 높이 0.797m
+같은 모델로 판 둘: 가만 0.5초 진행
+mj_resetData = 되감기
+모델.opt.gravity를 달 중력으로: 모든 판에
+9차시 · 4.1 MjModel과 MjData · 예제 v3c04/b02_first_scene.py, b03_model_data.py (출력)</pre></details></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 4.2 관절이 여럿일 때 qpos의 자리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.2 관절이 여럿일 때 qpos의 자리
+hinge · 문의 경첩
+1 / 1
+slide · 서랍의 레일
+1 / 1
+ball · 눈알
+4 / 3
+free · 던진 주사위
+7 / 6
+mjJNT_HINGE qpos[0:1] (1칸), qvel 0번부터 ← 경첩
+mjJNT_SLIDE qpos[1:2] (1칸), qvel 1번부터 ← 레일
+mjJNT_BALL qpos[2:6] (4칸), qvel 2번부터 ← 구관절
+mjJNT_FREE qpos[6:13] (7칸), qvel 5번부터 ← 자유
+전체 nq = 13 / nv = 11
+선반의 관절 수: 0
+구관절 뒤로 qpos와 qvel 번호가 어긋난다 → 번호 말고 qposadr, dofadr 또는 이름으로 꺼낸다
+9차시 · 4.2 관절이 여럿일 때 qpos의 자리 · 예제 v3c04/b04_joint_types.py (출력) · 카드는 qpos 칸 / qvel 칸</pre></details></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 4.2 모양의 크기와 질량: size는 반 길이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.2 모양의 크기와 질량: size는 반 길이
+type size의 뜻
+sphere 반지름
+capsule 반지름, 반 길이 (또는 fromto + 반지름)
+cylinder 반지름, 반 높이
+box x, y, z 방향의 반 길이
+plane x, y 반 길이, 격자 간격
+질량 8.000 kg ← 상자
+질량 4.189 kg ← 공
+질량 0.662 kg ← 막대
+질량 0.160 kg ← 스티로폼
+질량 30.000 kg ← 쇠공
+상자 geom의 size: [0.1 0.1 0.1] → 한 변 0.2 m
+size=&quot;0.1 0.1 0.1&quot;은 한 변 0.2m: 물의 밀도로 8kg. 10cm 상자
+를 만들려다 8배 무거운 상자
+질량을 정하는 법 둘: density(스티로폼 20 → 0.16kg) 또는
+mass(쇠공 30kg). 관성도 함께 계산된다
+9차시 · 4.2 모양의 크기와 질량 · 예제 v3c04/b05_geom_mass.py (출력)</pre></details></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 4.3 mj_step은 캠코더, mj_forward는 사진기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.3 mj_step은 캠코더, mj_forward는 사진기
+mj_forward 3번: 시간 0.0, 높이 1.0, z 가속도 -9.81
+mj_step 100번: 시간 0.200
+상태 qpos z : 0.8018
+계산값 xpos z: 0.8058 ← 한 걸음 전 위치
+forward 뒤 : 0.8018
+qpos를 바꾼 직후 xpos z: 0.8018
+forward 뒤 xpos z : 0.3
+mj_step 안의 순서: 지금 상태로 위치·센서·접촉 계산 → 가속
+도 → 맨 끝에 qpos, qvel 적분. 그래서 걸음 직후의 xpos, 센서,
+접촉은 걸음을 시작할 때 값
+하고 싶은 일 부를 함수
+시간을 한 걸음 진행 mj_step
+걸음 뒤나 qpos를 바꾼 뒤, 위치·센서를 읽거나 찍기 전 mj_forward
+처음 상태로 되돌리기 mj_resetData
+9차시 · 4.3 mj_step과 mj_forward · 예제 v3c04/b07_step_forward.py (출력)</pre></details></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 4.3 답을 아는 문제로 채점하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.3 답을 아는 문제로 채점하기
+자유 낙하: 10m에서 놓고 1초 뒤, ½gt²와 비교
+간격 0.002초: 높이 차이 -9.810mm (예측 -9.810mm), 속도 차이 6.4e-14m/s
+간격 0.001초: 높이 차이 -4.905mm (예측 -4.905mm), 속도 차이 9.8e-14m/s
+간격 0.0005초: 높이 차이 -2.453mm (예측 -2.452mm), 속도 차이 7.6e-13m/s
+20도 비탈의 상자: μ &lt; tan θ면 a = g(sin θ − μ cos θ)로 미끄러진다
+tan 20도 = 0.364 (마찰 계수가 이보다 크면 미끄러지지 않는다)
+마찰 0.1: 1초 동안 1.219m 내려감 (식 ½at² = 1.217m)
+마찰 0.3: 1초 동안 0.297m 내려감 (식 ½at² = 0.295m)
+마찰 0.4: 1초 동안 0.004m 내려감 (식 ½at² = 0.000m)
+마찰 0.6: 1초 동안 0.002m 내려감 (식 ½at² = 0.000m)
+간격을 절반으로 줄이면 오차도 정확히 절반: 반암시적 오일러의 ½·g·간격·t
+멈춰야 할 상자가 4mm, 2mm 기어 내려간다: 부드러운 접촉 탓
+9차시 · 4.3 자유 낙하 검산, 비탈면의 마찰 · 예제 v3c04/b08_free_fall.py, b09_slope.py (출력)</pre></details></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><span class="dk-no">50쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 4.3 튀는 공과 부드러운 접촉" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.3 튀는 공과 부드러운 접촉
+solref 가장 깊이 파고듦 다시 뜬 높이
+기본값 &quot;0.02 1&quot; 0.027m 0.000m
+덜 감쇠 &quot;0.02 0.1&quot; 0.021m 0.043m
+스프링 직접 &quot;-10000 -10&quot; 0.039m 0.650m
+9차시 · 4.3 튀는 공과 부드러운 접촉 · 예제 v3c04/b10_bounce.py (출력을 표로, 책 그림 bounce.png)</pre></details></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><span class="dk-no">51쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 4.4 장면을 그림으로 찍기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.4 장면을 그림으로 찍기
+장면 속 카메라와 자유 카메라
+자유 = mujoco.MjvCamera()
+자유.lookat[:] = [0, 0, 0.1] # 바라볼 점
+자유.distance = 2.0 # 그 점에서 떨어진 거리(m)
+자유.azimuth = 45 # 수평으로 돈 각도(도)
+자유.elevation = -35 # 내려다보는 각도(도)
+렌더러.update_scene(데이터, camera=자유)
+1/30초마다 찍어 격자로 모으기
+render() → (240, 320, 3) uint8 배열. 2권 9장 CNN이 받던 이미지와 같은
+정보. 46장을 찍어 6장을 골랐다
+9차시 · 4.4 장면을 그림으로 찍기 · 예제 v3c04/b11_render.py (핵심 부분), b12_frames.py (책 그림 render_cameras.png, bounce_frames.png)</pre></details></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><span class="dk-no">52쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+b08_free_fall.py의 간격 목록을 [0.004, 0.002]로 바꾼다. 실행 전에 ½·g·간격·t로 0.004초의 높이 오차를 예상해
+본다
+b09_slope.py의 마찰 목록을 [0.2, 0.35, 0.37]로 바꾼다. tan 20° = 0.364 근처에서 식과 얼마나 맞나?
+b05_geom_mass.py의 상자 size를 &quot;0.05 0.05 0.05&quot;로 바꾼다. 질량은 몇 kg?
+cd build-src/vol3/v3c04 &amp;&amp; uv run --project ../../../examples/vol3 python b08_free_fall.py
+9차시 · 직접 실행 · 세 파일 모두 1초 안쪽으로 끝난다</pre></details></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><span class="dk-no">53쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: mj_step을 부른 직후 데이터.body(1).xpos를 읽" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>mj_step을 부른 직후 데이터.body(1).xpos를 읽
+으면? Q
+가 걸음을 마친 지금 상태의 위치 나 한 걸음 전 상태의 위치
+다 처음 놓은 위치 라 0 (계산 전이라 비어 있다)
+9차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><span class="dk-no">54쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 9차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9차시 정리
+MJCF: option, worldbody 안의 body(뼈대)와 geom(살), joint. box의 size는 반 길이, 질량을 안 적으면 물의
+밀도
+MjModel은 바뀌지 않는 설계도, MjData는 계속 바뀌는 지금 상태. qpos, qvel은 관절마다 자리가 정해져 있다
+mj_step은 한 걸음, mj_forward는 계산만. 낙하 오차는 ½·g·간격·t, 접촉은 조금 말랑하다
+다음 차시: 모터와 센서를 달고, 접촉을 들여다보고, 2관절 팔로 상자를 민다
+9차시 · 정리 · 복습: 책 4장 들어가며 ~ 4.4절 · 더 읽기: 4.2절 기본값과 재질, 4.4절 대화형 뷰어</pre></details></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><span class="dk-no">55쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 10차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10차시
+10
+모터와 센서를 단 팔로 상자 밀기
+책 4.5 ~ 4.11절
+학습 목표
+이름으로 위치와 자세를 꺼내고, 액추에이터 세 가지로 관절을 움직인다
+센서와 접촉을 읽고, 걸음 간격이 너무 크면 시뮬레이션이 폭발하는 것을
+본다
+2관절 팔에 목표 자세를 차례로 보내고 상자를 밀어 떨어뜨린다</pre></details></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><span class="dk-no">56쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 4.5 위치와 자세 읽기: 1일차와 다시 만나기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.5 위치와 자세 읽기: 1일차와 다시 만나기
+읽을 것 MuJoCo 이름 1일차의 표현
+몸체 원점의 세계 위치 데이터.body(이름).xpos T_방_몸의 오른쪽 열
+몸체 자세(쿼터니언) 데이터.body(이름).xquat [w, x, y, z]
+몸체 자세(회전 행렬) 데이터.body(이름).xmat 3×3을 9칸으로 편 것
+XML에 적은 부모 기준 위치 모델.body(이름).pos p_부모_자식
+mj_name2id: 1 / model.body(&#x27;door&#x27;).id: 1
+없는 이름이면: -1
+문 xpos : [1. 0. 0.]
+문 xquat: [0.9659 0. 0. 0.2588] (w x y z)
+xmat == Rz(30)? True
+xquat == scipy? True
+손잡이 site xpos: [1.631 0.307 1. ] / 직접 계산: [1.631 0.307 1. ]
+문 30도: xquat = (cos 15°, 0, 0, sin 15°), 반각
+손잡이 = 문 xpos + xmat @ 문 기준 위치
+10차시 · 4.5 위치와 자세 읽기 · 예제 v3c04/b13_pose_read.py (출력)</pre></details></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><span class="dk-no">57쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 4.6 액추에이터: 세 가지 운전 방식" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.6 액추에이터: 세 가지 운전 방식
+motor
+가속 페달을 일정하게. 힘 = ctrl(토크)
+position
+&quot;저 표지판 앞에 세워 줘&quot;. 힘 = kp ×
+(목표 − 각도)
+velocity
+정속 주행 장치. 힘 = kv × (목표 속도
+− 각속도)
+motor : gain 1.0, bias [0. 0. 0.]
+position: gain 2.0, bias [ 0. -2. 0.]
+velocity: gain 0.5, bias [ 0. 0. -0.5]
+0.5초 | motor 각도 0.40 속도 1.59 | position 각도 0.20 | velocity 속도 1.00 | 힘 [0.05 1.579 0. ]
+1.0초 | motor 각도 1.59 속도 3.17 | position 각도 0.72 | velocity 속도 1.00 | 힘 [0.05 0.514 0. ]
+2.0초 | motor 각도 6.35 속도 6.35 | position 각도 1.85 | velocity 속도 1.00 | 힘 [ 0.05 -1.725 0. ]
+셋 다 힘 = gain × ctrl + bias 한 식. motor는 끝없이 빨라지고, velocity는 1rad/s 유지, position은 목표 1rad를 지나친다(1.85)
+10차시 · 4.6 액추에이터: 관절에 힘 주기 · 예제 v3c04/b14_actuators.py (출력)</pre></details></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><span class="dk-no">58쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 4.6 position 액추에이터는 용수철" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.6 position 액추에이터는 용수철
+kp 감쇠 없음: 오가는 범위 dampratio=1: 3초 뒤 (목표 60도)
+5 0.0 ~ 63.5도 30.9도 (29.1도 처짐)
+20 0.0 ~ 100.9도 49.3도 (10.7도 처짐)
+100 0.0 ~ 116.0도 57.6도 (2.4도 처짐)
+kp = 단단함
+감쇠 없으면 그네
+중력에 처진다
+10차시 · 4.6 position 액추에이터의 kp · 예제 v3c04/b15_position_kp.py (출력을 표로, 책 그림 position_kp.png)</pre></details></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><span class="dk-no">59쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 4.7 센서: 떨어지는 동안 가속도계는 0" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.7 센서: 떨어지는 동안 가속도계는 0
+--- 0.1초 ---
+가속도: [0. 0. 0.]
+자이로: [0. 0. 0.]
+접촉: [0.]
+상자위치: [0. 0. 0.35]
+어깨각도: [0.17]
+어깨속도: [3.47]
+--- 1.0초 ---
+가속도: [0. 0. 9.81]
+자이로: [0. 0. 0.]
+접촉: [9.81]
+상자위치: [0. 0. 0.05]
+어깨각도: [1.03]
+어깨속도: [-7.83]
+— 가속도계 z · - - 9.81 · 가로 시간(초), 세로 m/s²
+가속도계는 중력을 뺀 나머지 힘을 잰다: 떨어지는 엘리베이터 안처럼 0, 바닥이 떠받치
+면 +9.81
+10차시 · 4.7 센서: 로봇이 느끼는 것 · 예제 v3c04/b16_sensors.py (출력 일부, 그림은 같은 장면을 걸음마다 기록)</pre></details></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><span class="dk-no">60쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 4.8 접촉: 닿는 순간 들여다보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.8 접촉: 닿는 순간 들여다보기
+처음 닿은 시각 0.228초, 접촉 수 4
+floor-box_geom: 위치 [-0.1 -0.1 -0.001], 거리 -0.0027m, 법선 [0. 0. 1.]
+가장 큰 수직력 494N (0.228초), 무게의 25배
+1초 뒤 접촉 수 4, 수직력 합 19.620N, 무게 mg = 19.620N
+네 모서리에 접촉 4개, dist 음수 = 이미 2.7mm 파고든 뒤 발견
+식 0.226초보다 한 걸음 늦은 0.228초: 접촉 목록은 걸음 시작 때 것
+닿는 순간 무게의 25배, 0.04초 안에 내려와 결국 mg와 같아진다
+10차시 · 4.8 접촉: 닿는 순간 들여다보기 · 예제 v3c04/b18_contacts.py (출력 일부, 책 그림 impact.png)</pre></details></li>
+<li class="dk-slide" id="p61"><div class="dk-head"><span class="dk-no">61쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n8" src="s07.webp" alt="61쪽: 4.9 timestep을 키우면 폭발한다" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.9 timestep을 키우면 폭발한다
+한 번 떠는 시간: 0.0628초, 2/ω = 0.020초
+timestep 0.002: 0.5초 동안 가장 멀리 0.101m
+timestep 0.019: 0.5초 동안 가장 멀리 0.32m
+timestep 0.021: 0.5초 동안 가장 멀리 7.86e+05m
+kv=300, Euler : 2초 뒤 위치 0.0000m, 불안정 경고 1번
+kv=300, implicitfast: 2초 뒤 위치 0.0487m, 불안정 경고 0번
+kv=300, RK4 : 2초 뒤 위치 0.0000m, 불안정 경고 1번
+기본값 0.002초에서 시작해 조금씩 키운다. 큰 감쇠, 센 액추에이터에는 implicitfast: &quot;정확한&quot; 방법과 &quot;안정적인&quot; 방법은 다르다
+10차시 · 4.9 시간 간격과 안정성 · 예제 v3c04/b19_timestep.py (책 그림 timestep.png), b20_integrators.py (출력 일부)</pre></details></li>
+<li class="dk-slide" id="p62"><div class="dk-head"><span class="dk-no">62쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n8" src="s07.webp" alt="62쪽: 4.10 실습 장면: 탁자 위 2관절 팔" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.10 실습 장면: 탁자 위 2관절 팔
+&lt;option timestep=&quot;0.002&quot; integrator=&quot;implicitfast&quot;/&gt;
+&lt;default&gt;
+&lt;joint type=&quot;hinge&quot; axis=&quot;0 0 1&quot; damping=&quot;0.05&quot;/&gt;
+&lt;geom friction=&quot;0.6 0.005 0.0001&quot;/&gt;
+&lt;position kp=&quot;50&quot; dampratio=&quot;1&quot; ctrlrange=&quot;-3.14 3.14&quot;/&gt;
+&lt;/default&gt;
+위팔 0.30m, 아래팔 0.25m, 탁자 위 5cm 평면
+default로 관절·마찰·액추에이터 설정을 한곳에
+upper 안에 lower: 3장의 팔 사슬
+손끝 site, position kp=50 dampratio=1
+받침 원기둥은 contype=&quot;0&quot; conaffinity=&quot;0&quot;
+관절: [&#x27;shoulder&#x27;, &#x27;elbow&#x27;, &#x27;block&#x27;] / nq = 9
+어깨 액추에이터 kp: 50.0 / kv: 1.712
+( 0도, 0도) 손끝: MuJoCo [0.55 0. ], 순기구학 [0.55 0. ]
+( 30도, 60도) 손끝: MuJoCo [0.26 0.4 ], 순기구학 [0.26 0.4 ]
+(-45도, 90도) 손끝: MuJoCo [ 0.389 -0.035], 순기구학 [ 0.389 -0.035]
+10차시 · 4.10 장면 만들기 · 예제 v3c04/팔장면.py (XML 일부), b22_arm_check.py (출력 일부)</pre></details></li>
+<li class="dk-slide" id="p63"><div class="dk-head"><span class="dk-no">63쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n8" src="s07.webp" alt="63쪽: 4.10 관절 목표로는 손끝의 길이 정해지지 않는다" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.10 관절 목표로는 손끝의 길이 정해지지 않는다
+목표 (-45도, 45도) → 손끝 목표 [ 0.462 -0.212], 도착 [ 0.462 -0.212], 차이 0.0mm
+목표 (-60도, 90도) → 손끝 목표 [ 0.367 -0.135], 도착 [ 0.367 -0.135], 차이 0.0mm
+목표 (-20도, 30도) → 손끝 목표 [ 0.528 -0.059], 도착 [ 0.528 -0.059], 차이 0.0mm
+목표 ( 0도, 0도) → 손끝 목표 [0.55 0. ], 도착 [0.55 0. ], 차이 0.0mm
+상자 위치: [0.4 0.15 0.43] (처음 0.4 0.15 0.43)
+10차시 · 4.10 목표 자세를 차례로 보내기 · 예제 v3c04/b23_arm_points.py (출력, 책 그림 arm_points.png)</pre></details></li>
+<li class="dk-slide" id="p64"><div class="dk-head"><span class="dk-no">64쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n8" src="s07.webp" alt="64쪽: 4.10 상자를 밀어 떨어뜨리기" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.10 상자를 밀어 떨어뜨리기
+팔이 상자에 처음 닿은 시각: 0.304초
+상자가 바닥에 처음 닿은 시각: 1.362초
+상자 마지막 위치: [0.194 0.461 0.03 ]
+팔을 편 채 어깨 목표를 2초 동안 0 → 100도로 조금씩
+누가 누구와 닿았나: 접촉 목록에서 상자가 든 짝만
+높이 0.03m = 6cm 상자가 바닥에, y 0.46m = 탁
+자 밖
+10차시 · 4.10 상자를 밀어 떨어뜨리기 · 예제 v3c04/b24_arm_push.py (출력, 책 그림 arm_push_frames.png)</pre></details></li>
+<li class="dk-slide" id="p65"><div class="dk-head"><span class="dk-no">65쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n8" src="s07.webp" alt="65쪽: 직접 실행 10분" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+b24_arm_push.py에서 목표를 조금씩 키우지 말고 처음부터 100도로 준다(비율 = 1.0). 닿는 시각, 떨어지는 시각,
+상자 마지막 위치는?
+b15_position_kp.py의 목표_도를 90으로 바꾼다. dampratio=1의 처짐은 60도 때보다 커졌나?
+lab10kp 폴더에서 lab10_4_kp10.py를 돌린다(그 폴더의 팔장면.py는 kp=10). 도착 오차와 궤적은?
+cd build-src/vol3/v3c04 &amp;&amp; uv run --project ../../../examples/vol3 python b24_arm_push.py
+10차시 · 직접 실행 · 세 파일 모두 1초 안쪽으로 끝난다 · 3번은 lab10kp 폴더에서 돈다(공용 팔장면.py는 그대로)</pre></details></li>
+<li class="dk-slide" id="p66"><div class="dk-head"><span class="dk-no">66쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n8" src="s07.webp" alt="66쪽: 책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로
+얼마를 잴까? Q
+가 0 m/s² (움직이지 않으니까) 나 −9.8 m/s² (중력이 아래로)
+다 +9.8 m/s² (책상이 떠받치니까) 라 떨어질 때와 같은 값
+10차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p67"><div class="dk-head"><span class="dk-no">67쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n8" src="s07.webp" alt="67쪽: 10차시 정리 · 4장 마무리" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10차시 정리 · 4장 마무리
+액추에이터는 힘 = gain × ctrl + bias. position은 kp 용수철: 감쇠 없으면 흔들리고 중력에 처진다
+센서는 sensordata 한 줄, 가속도계는 떨어질 때 0. 접촉은 닿는 순간 무게의 25배. 걸음이 너무 크면 폭발
+관절 목표를 주면 손끝은 목표에 정확히 가지만 그 사이의 길은 휘어진다
+다음: 프로그램 하나가 다 하던 것을 여러 조각으로 · ROS 2
+10차시 · 정리 · 복습: 책 4.5 ~ 4.11절 · 더 읽기: 4.7절 자이로 쌓기, 4.9절 실제 시간보다 몇 배 빠를까</pre></details></li>
+<li class="dk-slide" id="p68"><div class="dk-head"><span class="dk-no">68쪽</span><span class="dk-of">/ 68</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a></span></div><div class="dk-frame"><img class="k7 n8" src="s07.webp" alt="68쪽: 2일차에 배운 것" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2일차에 배운 것
+관절마다 고정 이동 × 관절 회전을 곱하면 손끝 포즈
+2링크 역기구학은 코사인 법칙, 답은 둘·하나·없음
+야코비안과 한 걸음씩 다가가는 수치 역기구학
+특이점에서는 DLS, 그리고 MuJoCo로 검산
+MJCF, mj_step, 액추에이터·센서·접촉으로 상자 밀기
+내일 3일차
+ROS 2 기초 (책 5장)
+노드, 토픽, QoS, 서비스, 파라미터
+액션, launch, 점 로봇 실습
+2일차 마무리 · 복습: 책 3장 전체, 4장 전체 (4.2 기본값과 재질, 4.4 대화형 뷰어, 4.7 자이로 쌓기, 4.9 속도 측정은 읽기 숙제)</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 로봇기초-2일차.pdf(18,786,094바이트, 2026-11-17 10:03 저장, sha256 891346a70a81a873…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

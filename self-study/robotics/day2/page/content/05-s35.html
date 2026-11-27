@@ -1,0 +1,89 @@
+    <section class="chapter">
+      <h2 id="s35" data-short="3.5 야코비안"><span class="num">3.5</span>야코비안: 관절 속도와 손끝 속도</h2>
+      <p class="lede">야코비안 J의 열 i는 "관절 i만 1 rad/s로 돌 때의 손끝 속도"이고, 손끝 속도는 v = J q̇ 입니다.</p>
+      <p class="where">슬라이드 19~22쪽 · 원고 "조금 움직이면 얼마나 움직일까", "유한 차분으로 재기", "속도 기구학", "3차원 팔의 야코비안" · 예제 two_link, b12, b13, jacobian_tools, b14</p>
+
+      <h3>직관</h3>
+      <p>운전대는 조금 돌리면 조금, 많이 돌리면 많이 돌고 비율이 늘 같습니다. 로봇 팔은 같은 어깨 1도라도 팔을 접으면 손끝이 조금, 펴면 많이 움직입니다. 비율이 자세마다 다릅니다. "지금 자세에서 관절 \(i\)를 조금 돌리면 손끝이 어느 쪽으로 얼마나 움직이는가"를 관절마다 모은 행렬이 야코비안(Jacobian) \(J\)입니다.</p>
+      <ul>
+        <li>열 \(i\) = 관절 \(i\)만 1 rad/s로 돌 때의 손끝 속도</li>
+        <li>행 = 손끝 좌표 하나(x, y, ...)</li>
+        <li>모양 = (손끝 숫자 개수) × (관절 개수). 2링크 평면 팔은 2×2, 6자유도 팔은 6×6, 3.8절의 3링크 평면 팔은 2×3입니다.</li>
+      </ul>
+
+      <h3>수학 1: 순기구학을 미분해서 J 만들기</h3>
+      <p>\(J_{ij} = \partial(\text{손끝 좌표 } i)/\partial q_j\)입니다. 3.2절 식을 미분합니다. \(\frac{d}{d\theta}\cos\theta = -\sin\theta\)이고, 연쇄 법칙(chain rule)으로 \(\theta_1+\theta_2\)를 \(\theta_1\)로 미분해도 1, \(\theta_2\)로 미분해도 1입니다.</p>
+      <div class="math">\[
+J(q) = \begin{bmatrix} \dfrac{\partial x}{\partial\theta_1} & \dfrac{\partial x}{\partial\theta_2} \\[6pt] \dfrac{\partial y}{\partial\theta_1} & \dfrac{\partial y}{\partial\theta_2} \end{bmatrix}
+= \begin{bmatrix} -L_1 s_1 - L_2 s_{12} & -L_2 s_{12} \\ L_1 c_1 + L_2 c_{12} & L_2 c_{12} \end{bmatrix}
+\]</div>
+      <dl class="symbols">
+        <dt>\(s_1, c_1\)</dt><dd>\(\sin\theta_1\), \(\cos\theta_1\)</dd>
+        <dt>\(s_{12}, c_{12}\)</dt><dd>\(\sin(\theta_1+\theta_2)\), \(\cos(\theta_1+\theta_2)\)</dd>
+        <dt>\(q\)</dt><dd>관절 각 벡터 \((\theta_1, \theta_2)\), rad</dd>
+      </dl>
+
+      <h3>수학 2: 속도 기구학 \(v = J\dot q\)</h3>
+      <p>손끝 위치 \(\mathbf p(q(t))\)를 시간으로 미분하면 연쇄 법칙에 따라 다음과 같습니다.</p>
+      <div class="math">\[ \dot{\mathbf p} = \sum_j \frac{\partial\mathbf p}{\partial q_j}\dot q_j = J(q)\,\dot q \]</div>
+      <dl class="symbols">
+        <dt>\(\dot q\)</dt><dd>관절 속도 (rad/s). "큐 닷"이라고 읽습니다. 코드의 <code>qdot</code>입니다.</dd>
+        <dt>\(\dot{\mathbf p}\), \(v\)</dt><dd>손끝 속도 (m/s)</dd>
+      </dl>
+      <p>각 관절이 만드는 손끝 속도(열)를 관절 속도만큼 더한 것입니다. 첫 열은 \(J_{:,1} = (-y, x)\)로 손끝 좌표를 90도 돌린 벡터입니다. 그래서 손끝 위치와 수직이고 길이가 \(r\)입니다. 어깨만 1 rad/s로 돌면 손끝은 반지름 \(r\)인 원을 속력 \(r\)로 돕니다.</p>
+
+      <h3>수학 3: 유한 차분(finite difference)</h3>
+      <p>공식이 맞는지 직접 움직여 확인합니다. 중앙 차분은 다음과 같습니다.</p>
+      <div class="math">\[ J_{:,i} \approx \frac{\mathbf f(q + h\,\mathbf e_i) - \mathbf f(q - h\,\mathbf e_i)}{2h},\qquad h = 10^{-6} \]</div>
+      <dl class="symbols">
+        <dt>\(\mathbf f\)</dt><dd>순기구학 함수 (관절 각 → 손끝)</dd>
+        <dt>\(\mathbf e_i\)</dt><dd>\(i\)번째만 1인 벡터. 다른 관절은 그대로 두고 하나만 움직입니다(편미분).</dd>
+        <dt>\(h\)</dt><dd>작은 움직임. 오차는 \(h^2\)에 비례하지만, \(h\)가 너무 작으면 실수 반올림 오차가 커집니다.</dd>
+      </dl>
+      <p>손으로 풀어 보기, \(q = (30^\circ, 45^\circ)\): \(J = \begin{bmatrix} -0.2 - 0.2898 & -0.2898 \\ 0.3464 + 0.0776 & 0.0776\end{bmatrix}\). \(\dot q = (0.5, -0.2)\)이면 \(v = (-0.1869, 0.1965)\) m/s입니다.</p>
+
+      <div class="widget" id="w-jac" data-widget="jac"></div>
+
+      <h3>수학 4: 3차원 회전 관절의 열 (축 × 화살표)</h3>
+      <p>관절 \(i\)가 단위 축 \(\mathbf z_i\) 둘레로 1 rad/s로 돌면 각속도는 \(\boldsymbol\omega = \mathbf z_i\)이고, 강체 위 점의 속도는 \(\boldsymbol\omega \times (\text{점} - \text{축 위의 점})\)입니다.</p>
+      <div class="math">\[ J_i = \begin{bmatrix} \mathbf z_i \times (\mathbf p_{\text{tip}} - \mathbf p_i) \\ \mathbf z_i \end{bmatrix} \]</div>
+      <dl class="symbols">
+        <dt>\(\mathbf z_i\)</dt><dd>바닥에서 본 관절 \(i\)의 축. 관절 좌표계의 회전 부분 × 자기 축입니다.</dd>
+        <dt>\(\mathbf p_i\), \(\mathbf p_{\text{tip}}\)</dt><dd>바닥에서 본 관절 위치와 손끝 위치. 순기구학이 이미 계산해 둔 값입니다.</dd>
+        <dt>위 세 줄 / 아래 세 줄</dt><dd>손끝 선속도 / 손끝 각속도</dd>
+      </dl>
+      <p>2링크 평면 팔에서 \(\mathbf z = (0,0,1)\)로 놓으면 \(\mathbf z \times (x, y, 0) = (-y, x, 0)\)이 되어 위의 첫 열과 같습니다. 6자유도 팔의 허리 열은 \((0,0,1)\times(0.478, 0.276, 0.148) = (-0.276, 0.478, 0)\)이고, 실행 결과 <code>[-0.276 0.478 0 0 0 1]</code>과 같습니다.</p>
+
+      <h3>코드</h3>
+      <div class="code" data-file="03-kinematics/b12_jac_fd.py"></div>
+      <div class="code" data-file="03-kinematics/b13_velocity.py"></div>
+      <div class="code" data-file="03-kinematics/jacobian_tools.py"></div>
+      <div class="code" data-file="03-kinematics/b14_jac6.py"></div>
+      <div class="box warn"><strong>로컬 파일의 주석 두 개를 고쳐 두세요.</strong> 수업 저장소의 <code>b13_velocity.py</code>에는 <code>간격 = 0.001</code>(영문판 <code>dt = 0.001</code>) 뒤에 <code># 1hz</code> 주석이 있습니다. 0.001초 간격은 1초에 1000번이므로 1 kHz입니다. 이 줄은 "0.001초 동안만 실제로 움직여 보고 거리를 나눠 속도를 잰다"는 뜻입니다. <code>b14_jac6.py</code>의 <code># dq는 q 미분</code>도 정확하지 않습니다. <code>dq</code>는 관절 하나만 h(1e-6 rad)만큼 움직이는 작은 변화량이고, 미분(야코비안의 열)은 그다음 줄의 \((f(q + dq) - f(q - dq)) / 2h\)입니다.</div>
+
+      {{LAB}}
+      <div class="box only"><strong>교재에만 있음</strong>
+        <ul>
+          <li>운전대 비유와 "팔이 길어진 만큼 원의 반지름이 커진다"는 설명.</li>
+          <li><code>two_link.py</code> 전체(<code>arm_points</code>, <code>forward_kinematics2</code>, <code>inverse_kinematics2</code>, <code>jacobian2</code>). 이후 2링크 각도는 <code>q = [shoulder, elbow]</code> 배열(rad)입니다.</li>
+          <li>유한 차분이 2권 5장의 중앙 차분과 편미분이라는 연결. 수치 야코비안은 순기구학만 있으면 어떤 팔에든 쓸 수 있는 검산 도구입니다.</li>
+          <li>3차원 수치 야코비안의 자세 부분은 \(R(q+h)R(q-h)^\top\)을 회전 벡터(scipy <code>as_rotvec</code>)로 바꿔 \(2h\)로 나눕니다(b14).</li>
+          <li>허리 열을 2장의 <code>Rz(90)</code>이 (x, y)를 (−y, x)로 보내는 것과 연결한 설명.</li>
+          <li>"수치 미분의 h는 얼마로?" 상자: 64비트 실수 중앙 차분은 1e-6 근처가 무난하고, h를 바꿔 보며 안정된 값을 고릅니다.</li>
+        </ul>
+      </div>
+      <h3>자주 하는 실수</h3>
+      <ul class="mistakes">
+        <li>행과 열 혼동. 열이 관절, 행이 손끝 좌표입니다. <code>np.column_stack</code>으로 열을 쌓습니다.</li>
+        <li>외적 순서 \(\mathbf z \times \mathbf r\)을 \(\mathbf r \times \mathbf z\)로 바꾸면 부호가 뒤집힙니다.</li>
+        <li>관절 축을 바닥 기준으로 바꾸지 않고 자기 좌표계의 (0, 1, 0)을 그대로 쓰는 실수.</li>
+        <li>야코비안은 자세마다 다릅니다. 한 번 구한 J를 계속 쓰면 안 됩니다.</li>
+        <li>\(\dot q\)(속도, rad/s)와 \(\Delta q\)(한 걸음, rad)를 섞는 실수. \(\Delta\mathbf p \approx J\Delta q\)는 작은 걸음에서만 맞습니다.</li>
+        <li>도로 미분하면 열의 크기가 \(\pi/180\)배가 됩니다. 열은 "1 rad 돌 때"의 값입니다.</li>
+      </ul>
+      <h3>확인 문제</h3>
+      <details class="quiz"><summary>1. 팔을 쭉 편 자세 \(q = (0, 0)\)에서 \(\dot q = (0.5, -0.2)\)이면 손끝 속도의 x 성분은?</summary><div class="ans">0입니다. \(v = (0, 0.29)\) m/s입니다 (슬라이드 26쪽 과제, 실행으로 확인). 쭉 편 팔은 팔 방향으로 움직일 수 없습니다. 위젯의 "쭉 편 팔" 버튼으로 확인할 수 있습니다.</div></details>
+      <details class="quiz"><summary>2. 야코비안 첫 열이 손끝 위치와 수직인 이유는?</summary><div class="ans">어깨만 돌면 손끝은 어깨를 중심으로 원을 그리고, 원 위의 속도는 반지름에 수직이기 때문입니다.</div></details>
+      <details class="quiz"><summary>3. 3차원 회전 관절 열의 아래 세 줄이 축 \(\mathbf z_i\) 그대로인 이유는?</summary><div class="ans">관절이 1 rad/s로 돌면 그 뒤에 달린 손끝도 같은 축으로 1 rad/s 돌기 때문입니다.</div></details>
+      <p class="where">더 읽을거리 (위키백과, 영어): <a href="https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant" target="_blank" rel="noopener">Jacobian matrix and determinant</a></p>
+    </section>

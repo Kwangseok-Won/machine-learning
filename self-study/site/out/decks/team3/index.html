@@ -1,0 +1,740 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>팀프로젝트 3일차: 요구사항 명세 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n6{height:600%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/team3"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>팀프로젝트 3일차: 요구사항 명세 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>팀프로젝트 3일차: 요구사항 명세</h1><p class="dk-lede">교안 파일 팀프로젝트 3일차 요구사항 명세.pdf의 16쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>팀프로젝트 3일차 요구사항 명세.pdf</code></dd><dt>쪽 수</dt><dd>16쪽</dd><dt>파일 저장</dt><dd>2026-11-23 09:03</dd><dt>수업</dt><dd>수업 기록 없음</dd></dl><p class="dk-back"><a href="../../index.html#deck-team3">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="16" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p4">오늘 할 일과 이유</a><span class="j-r">4쪽</span></li><li><a class="j-a" href="#p5">요구사항 계층</a><span class="j-r">5쪽</span></li><li><a class="j-a" href="#p6">요구사항 명세 작성 예</a><span class="j-r">6쪽</span></li><li><a class="j-a" href="#p7">요구사항 숫자의 근거</a><span class="j-r">7쪽</span></li><li><a class="j-a" href="#p8">우선순위와 범위 밖</a><span class="j-r">8쪽</span></li><li><a class="j-a" href="#p9">요구사항 명세 예시문 (로봇 A, B, C)</a><span class="j-r">9~11쪽</span></li><li><a class="j-a" href="#p12">판정 함수를 에이전트에게 맡기기</a><span class="j-r">12쪽</span></li><li><a class="j-a" href="#p13">판정 함수 예제 (로봇 B, C)</a><span class="j-r">13~14쪽</span></li><li><a class="j-a" href="#p15">요구사항 추적표</a><span class="j-r">15쪽</span></li><li><a class="j-a" href="#p16">정리</a><span class="j-r">16쪽</span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 로보틱스 SW 운영 · 팀프로젝트 1주차" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로보틱스 SW 운영 · 팀프로젝트 1주차
+3일차
+요구사항
+명세
+스테이지 02 Requirements · 요구사항 계층과 표 · 판정 함수
+진행 스테이지 → 오늘 할 일과 이유 → 산출물 예시문(로봇 A·B·C) → 정리 · 제출은 다음 날</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 3일차 팀프로젝트 진행 스테이지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 팀프로젝트 진행 스테이지
+우리 팀프로젝트는 실무와 같은 8개 스테이지를 차례로 거친다. 오늘은 02 Requirements: 사용자의 말을 판정할 수 있는 숫
+자로 바꾼다.
+01 Discovery
+무엇을 왜 만드나
+02 Requirements
+요구를 숫자로
+03 Design
+구조와 인터페이스
+04 Development
+실제로 움직이게
+05 Verification
+요구대로 됐나
+06 Pilot
+사용자 문제를 풀었나
+07 Deployment
+남에게 넘기기
+08 Operation
+운영하고 고치기
+노란 칸 = 오늘 스테이지: 02 Requirements
+읽는 순서: 위 줄 왼쪽 → 오른쪽, 아래 줄 오른쪽 → 왼쪽. 실무에서는 스테이지가 겹치거나 앞 스테이지로 되돌아가기도 한다
+3일차 · 진행 스테이지 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 1장 2</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 3일차 3" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 3
+요구사항 명세와 성공 조건
+실무 단계 02 Requirements · 산출물 D03 요구사항 명세
+학습 목표
+요구사항을 Stakeholder → System → Subsystem 계층으로 나눈다
+판정할 수 없는 말을 판정할 수 있는 문장으로 고친다
+요구사항 표를 쓰고 우선순위(MoSCoW)와 범위 밖을 정한다
+판정 함수를 에이전트에게 맡기고 테스트로 확인한다</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 3일차 오늘 할 일과 이유" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 오늘 할 일과 이유
+오늘 쓰는 요구사항이 다음 스테이지에서 에이전트에게 주는 지시의 원본이 된다.
+오늘 할 일 왜 하는지 만들어지는 것
+요구사항 나누기(계층 표) 사용자 말 → 로봇 전체 → 기능별 숫자로 쪼개야 모듈마다 목표가 생긴다 D03 ① 계층 표
+요구사항 표 쓰기 한 줄에 하나, 확인 방법까지 적어야 됐는지 판정할 수 있다 D03 ② 요구사항 표
+우선순위와 범위 밖 정하기 다 못 할 때 무엇부터 할지, 무엇을 안 할지 미리 정한다 표의 &#x27;우선&#x27; 칸, Won&#x27;t 목록
+판정 테스트 쓰기 성공 조건을 코드가 판정하게 하면 사람마다 판단이 갈리지 않는다 tests/test_judge.py
+판정 함수를 에이전트에게 맡기기 테스트는 사람이, 구현은 에이전트가 한다. 테스트로 결과를 확인한다 src/judge.py, pytest 결과
+제출은 다음 날 docs/requirements.md, tests/test_judge.py, src/judge.py
+3일차 · 오늘 할 일 4</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 3일차 요구사항 계층" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 요구사항 계층
+사용자의 말을 로봇 전체 → 기능별 숫자로 나눈다. 아래 칸의 시간을 더하면 위 칸이 된다.
+Stakeholder
+사용자가 원하는 결과
+System
+로봇 전체의 기능·성능
+Subsystem
+기능별(인식·집기·이동·놓기)
+A 음료 10병 진열을 3분 안에, 떨어뜨리지 않고
+A 병당 18초 이하(180 ÷ 10), 정위치 9/10 이상, 낙하 0
+A 색 판정 1초 + 집기 5초 + 이동 8초 + 놓기 4초 = 18초, 손끝 오차 5mm 이하
+B 순찰 1회를 2분 안에 · C 바닥 물건 5개를 5분 안에
+B 체크포인트당 24초 이하 · C 물건당 60초 이하
+B 이동 20초 + 확인 4초 · C 찾기 5 + 접근 25 + 집기 15 + 수거함 15초
+가이드의 4계층 가운데 Component(모터·센서 부품 사양)는 시뮬레이션 프로젝트에 없어 뺐다 · 진한 글자 A, 회색 글자 B·C 예시안
+용어 Stakeholder 로봇을 쓰거나 로봇 때문에 영향을 받는 사람 Subsystem 로봇을 이루는 기능 덩어리
+3일차 · 요구사항 명세와 성공 조건 · 실무 가이드 3장 02 요구사항 계층화 5</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 3일차 요구사항 명세 작성 예" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 요구사항 명세 작성 예
+요구사항 한 줄에는 숫자와 확인할 테스트 번호가 있어야 한다. 이 표가 에이전트에게 주는 지시의 원본이다.
+예시안: 로봇 A 음료 진열 로봇팔
+ID 종류 요구사항 우선 확인
+R-01 기능 병 10개 중 9개 이상을 색에 맞는 칸에 놓는다 Must T-01, T-02
+R-02 기능 병을 떨어뜨리지 않는다(낙하 0) Must T-03
+R-03 성능 한 판을 180초 안에 끝낸다 Must T-04
+R-04 기능 집기에 실패하면 2회까지 다시 시도한다 Should T-05
+R-05 안전 팔이 선반 앞 작업 영역 밖으로 나가지 않는다 안전 T-06
+사용자의 말 &quot;3분 안에, 안 떨어뜨리고&quot; → 로봇 전체 &quot;병당 18초, 낙하 0&quot; → 기능별 &quot;색 판정 1
+초 + 집기 5초 + 이동 8초 + 놓기 4초&quot;. 아래 칸의 시간을 더하면 위 칸이 된다.
+판정할 수 없는 말 → 판정할 수 있는 말
+고치기 전 고친 뒤
+병을 잘 진열한다 10개 중 9개 이상을 맞는 칸
+에
+빠르게 끝낸다 한 판 180초 이내
+안전하게 움직인다 작업 영역 밖 0회
+Must 는 3개까지
+4주 안에 모두 지킬 수 있는 만큼만 Must 로 둔다. 안
+전 요구사항은 늘 지키므로 개수에 세지 않는다.
+용어 Must · Should 반드시 할 것 · 가능하면 할 것 (MoSCoW 우선순위) 확인 그 요구사항을 판정하는 테스트 번호. 15일차 통합 검증에서 결과를 채운다
+3일차 · 요구사항 명세와 성공 조건 · 실무 가이드 02단계 · 로봇 B·C 예시안은 &#x27;단계별 산출물과 예시안&#x27; 탭 6</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 3일차 요구사항 숫자의 근거" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 요구사항 숫자의 근거
+실제 로봇의 사양 숫자에는 근거가 있다. 사용자·규칙·현장이 숫자를 정한다.
+로봇 요구사항 숫자 근거 근거의 종류
+Boston Dynamics Spot 계단 한 단 높이 300mm 미국 건축 표준 계단(단 높이 7인치)을 오르내리려고 현장 환경
+DJI Mini 4 Pro 이륙 무게 249g 미만 250g을 넘으면 여러 나라에서 등록·교육이 필요 규제
+Figure 02 (BMW) 한 교대 성공률 99% 이상, 개입 0회 공장 교대 단위로 사람 없이 돌아가야 함 사용자(고객) 목표
+Roborock Saros Z70 팔이 드는 물건 300g 이하 얇은 몸을 유지해야 해서 팔이 작다 설계 제약
+우리 요구사항도 근거 칸을 둔다. 예: &quot;180초 이내&quot; ← 사용자의 말 &quot;3분 안에&quot;(D01). &quot;낙하 0&quot; ← 병이 깨지면 손해(사용자). 근거가 없는 숫자는 바꿔도 되
+는 숫자다.
+용어 규제 법이나 기관이 정한 기준. 요구사항의 가장 강한 근거
+3일차 · 요구사항 명세와 성공 조건 · 사례: 강의 준비 프로젝트 「로봇 사례집」(출처 확인 2026-11-22) 8·12·17·21번 7</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 3일차 우선순위와 범위 밖" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 우선순위와 범위 밖
+4주에 다 지킬 수 있는 만큼만 Must로 둔다. Won&#x27;t(이번엔 안 함)를 적어야 범위가 고정된다.
+우선순위 뜻 예시안 A
+Must 없으면 실패 R-01 정위치 9/10, R-02 낙하 0, R-03 180초
+Should 가능하면 한다 R-04 재시도 2회, R-06 결과 기록
+Could 여유가 있으면 병 종류를 설정 파일로 바꾸기
+Won&#x27;t 이번에는 안 함 냉장고 문 열기, 다른 모양 병
+안전 늘 지킨다(개수에 안 셈) R-05 작업 영역 밖 0회
+Must 는 적게
+Must가 많으면 다음 스테이지에서 하나도 끝나지
+않을 수 있다. 예시안은 3개로 잡았다.
+Won&#x27;t 는 지우지 않는다
+범위 밖 목록은 4주차 개선 백로그(D19)의 출발점
+이 된다.
+용어 MoSCoW Must · Should · Could · Won&#x27;t 로 나누는 우선순위 방법
+3일차 · 요구사항 명세와 성공 조건 · 실무 가이드 02단계 8</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 3일차 D03 요구사항 명세 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 D03 요구사항 명세 예시문 · 로봇 A
+요구사항 명세 전문이다. ① 계층으로 나누고 ② 한 줄에 하나씩 표로 쓴다.
+robot_A/docs/requirements.md
+D03 요구사항 명세 — 음료 진열 로봇팔
+D03 · 요구사항 명세 · 작성 김(PM) · 검토 최(QA) · 상태 검토 · v0.3 · 관련 T-01~T-07
+① 요구사항 나누기
+층 내용
+Stakeholder 음료 10병 진열을 3분 안에, 떨어뜨리지 않고
+System 병당 18초 이하(180÷10), 정위치 9/10 이상, 낙하 0
+Subsystem 색 판정 1초 + 집기 5초 + 이동 8초 + 놓기 4초 = 18초, 손끝 오차
+5mm 이하
+범위 밖(Won&#x27;t)
+냉장고 문 열기, 다른 모양 병
+② 요구사항 표
+ID 종류 요구사항 우선 확인
+R-01 기능 병 10개 중 9개 이상을 색에 맞는 칸
+에 놓는다
+Must T-01, T-02
+R-02 기능 병을 떨어뜨리지 않는다(낙하 0) Must T-03
+R-03 성능 한 판을 180초 안에 끝낸다 Must T-04
+R-04 기능 집기에 실패하면 2회까지 다시 시도
+한다
+Should T-05
+R-05 안전 팔이 선반 앞 작업 영역 밖으로 나가
+지 않는다
+안전 T-06
+R-06 운영 실행마다 결과를 results.csv에 한
+줄 남긴다
+Should T-07
+3일차 · 예시문 · 파일 robot_A/docs/requirements.md · 숫자는 설명용 가상의 값 9</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 3일차 D03 요구사항 명세 예시문 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 D03 요구사항 명세 예시문 · 로봇 B
+요구사항 명세 전문이다. ① 계층으로 나누고 ② 한 줄에 하나씩 표로 쓴다.
+robot_B/docs/requirements.md
+D03 요구사항 명세 — 창고 순찰 바퀴 로봇
+D03 · 요구사항 명세 · 작성 정(PM) · 검토 정(QA) · 상태 검토 · v0.3 · 관련 T-01~T-07
+① 요구사항 나누기
+층 내용
+Stakeholder 순찰 1회를 2분 안에, 낙하물을 놓치지 않고
+System 체크포인트당 24초 이하(120÷5), 낙하물 미감지 0, 충돌 0
+Subsystem 구간 이동 20초 + 확인 정지 4초 = 24초, 도착 반경 0.2m, 위치
+오차 0.3m 이하
+범위 밖(Won&#x27;t)
+낙하물 치우기, 사람 인식, 충전
+② 요구사항 표
+ID 종류 요구사항 우선 확인
+R-01 기능 체크포인트 5곳을 정해진 순서로 방문
+한다(도착 반경 0.2m)
+Must T-01
+R-02 기능 통로 위 낙하물을 감지해 위치를 기록
+한다(오차 0.3m 이내)
+Must T-02, T-03
+R-03 성능 순찰 1회를 120초 안에 끝낸다 Must T-04
+R-04 기능 낙하물이 경로를 막으면 우회해 다음
+체크포인트로 간다
+Should T-05
+R-05 안전 충돌 0. 앞 0.3m 안에 물체가 있으면
+멈춘다
+안전 T-06
+R-06 운영 순찰 기록을 patrol_log.csv에 남긴다 Should T-07
+3일차 · 예시문 · 파일 robot_B/docs/requirements.md · 숫자는 설명용 가상의 값 10</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n6" src="s02.webp" alt="11쪽: 3일차 D03 요구사항 명세 예시문 · 로봇 C" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 D03 요구사항 명세 예시문 · 로봇 C
+요구사항 명세 전문이다. ① 계층으로 나누고 ② 한 줄에 하나씩 표로 쓴다.
+robot_C/docs/requirements.md
+D03 요구사항 명세 — 바닥 물건 줍는 Stretch
+D03 · 요구사항 명세 · 작성 강(PM) · 검토 임(QA) · 상태 검토 · v0.3 · 관련 T-01~T-06
+① 요구사항 나누기
+층 내용
+Stakeholder 바닥 물건 5개를 5분 안에 치우기
+System 물건당 60초 이하(300÷5), 수거 4/5 이상, 충돌 0
+Subsystem 찾기 5초 + 접근 25초 + 집기 15초 + 수거함까지 15초 = 60초,
+위치 오차 3cm 이하
+범위 밖(Won&#x27;t)
+계단, 500g 넘는 물건, 종이처럼 얇은 물건
+② 요구사항 표
+ID 종류 요구사항 우선 확인
+R-01 기능 물건 5개 중 4개 이상을 수거함에 넣는
+다
+Must T-01
+R-02 기능 카메라로 물건 위치를 찾는다(오차 3cm
+이내)
+Must T-02
+R-03 성능 한 판을 300초 안에 끝낸다 Must T-03
+R-04 기능 못 잡으면 다른 방향에서 1회 다시 시도
+한다
+Should T-04
+R-05 안전 가구·벽 충돌 0. 팔을 접은 상태로만 이
+동한다
+안전 T-05
+R-06 운영 물건별 결과를 results.csv에 남긴다 Should T-06
+3일차 · 예시문 · 파일 robot_C/docs/requirements.md · 숫자는 설명용 가상의 값 11</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n6" src="s02.webp" alt="12쪽: 3일차 판정 함수를 에이전트에게 맡기기" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 판정 함수를 에이전트에게 맡기기
+학생은 판정 함수를 직접 쓰지 않는다. 요구사항으로 요청하고, 받은 결과를 테스트로 확인한다.
+① 요청문
+[맥락] CLAUDE.md 와 docs/requirements.md 를 먼저 읽어.
+[할 일] src/judge.py 에 judge_episode() 를 만들어.
+[조건] 요구사항 R-01~R-03 을 그대로 따를 것. 다른 파일은 고치지 마.
+[완료 기준] tests/test_judge.py 가 모두 통과. 테스트는 고치지 마.
+[보고] 바꾼 파일과 pytest 결과를 알려 줘.
+② 받은 코드에서 볼 곳 (전부 읽지 않는다)
+correct = sum(1 for name, slot in targets.items()
+if placed.get(name) == slot) 1
+return correct &gt;= 9 and dropped == 0 and elapsed_s &lt;= 180.0 2
+③ 테스트 결과 읽기
+FAILED tests/test_judge.py::test_one_wrong_is_success
+1 failed, 3 passed ← 첫 결과: correct &gt; 9 로 씀
+4 passed ← 다시 요청한 뒤
+확인할 세 가지
+1 안 놓인 병도 오류 없이 &#x27;틀림&#x27;이 되는가.
+placed[name] 으로 쓰면 KeyError 로 멈춘다
+2 숫자가 요구사항과 같은가: 9개 이상(&gt;=), 낙하 0,
+180초 이내(&lt;=)
+3 tests/ 파일이 바뀌지 않았는가. 바뀌었다면 에이전
+트가 시험지를 고친 것이다
+실패했을 때 다시 요청하는 법
+&quot;test_one_wrong_is_success 가 실패해. 정위
+치가 딱 9개면 성공이어야 해(R-01 &#x27;9개 이상&#x27;). 조
+건을 고쳐 줘.&quot;
+실패한 테스트 이름과 요구사항 번호를 같이 준다.
+용어 요청문 에이전트에게 주는 지시. 맥락·할 일·조건·완료 기준·보고로 쓴다 pytest 테스트 파일을 실행해 통과(passed)·실패(failed)를 알려 주는 도구
+3일차 · 요구사항 명세와 성공 조건 · 이론 연결: 현장으로 1일차 1차시(판정 함수가 있는 성공 조건) 12</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n6" src="s02.webp" alt="13쪽: 3일차 판정 함수 예제 · 로봇 B" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 판정 함수 예제 · 로봇 B
+요구사항을 판정 함수로 옮긴 예제다. 테스트는 사람이 쓰고, judge_patrol 구현은 에이전트에게 맡긴다.
+from judge import judge_patrol
+ROUTE = [&quot;cp1&quot;, &quot;cp2&quot;, &quot;cp3&quot;, &quot;cp4&quot;, &quot;cp5&quot;]
+def test_normal_is_success():
+assert judge_patrol(ROUTE, ROUTE, [0.1], collisions=0, elapsed_s=100.0)
+def test_error_exactly_03_is_success():
+assert judge_patrol(ROUTE, ROUTE, [0.3], collisions=0, elapsed_s=100.0)
+def test_missed_checkpoint_is_fail():
+assert not judge_patrol(ROUTE[:4], ROUTE, [], collisions=0, elapsed_s=100.0)
+def test_collision_is_fail():
+assert not judge_patrol(ROUTE, ROUTE, [], collisions=1, elapsed_s=100.0)
+에이전트에게 보낸 요청문
+src/judge.py에 judge_patrol(visited, route,
+found_err_m, collisions, elapsed_s)을 만들어
+줘. 요구사항 R-01·R-02·R-03·R-05를 모두 지
+키면 True. tests/test_judge.py는 고치지 말고,
+uv run pytest -q tests가 모두 통과하게 해 줘.
+실행 결과
+$ uv run pytest -q tests
+....
+4 passed
+3일차 · 예제 · robot_B/tests/test_judge.py · 실제로 실행해 4 passed 확인 13</pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n6" src="s02.webp" alt="14쪽: 3일차 판정 함수 예제 · 로봇 C" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 판정 함수 예제 · 로봇 C
+요구사항을 판정 함수로 옮긴 예제다. 테스트는 사람이 쓰고, judge_pickup 구현은 에이전트에게 맡긴다.
+from judge import judge_pickup
+def test_all_five_is_success():
+assert judge_pickup(5, collisions=0, elapsed_s=250.0)
+def test_exactly_four_is_success():
+assert judge_pickup(4, collisions=0, elapsed_s=250.0)
+def test_three_is_fail():
+assert not judge_pickup(3, collisions=0, elapsed_s=250.0)
+def test_collision_is_fail():
+assert not judge_pickup(5, collisions=1, elapsed_s=250.0)
+에이전트에게 보낸 요청문
+src/judge.py에 judge_pickup(in_bin, collisions,
+elapsed_s)을 만들어 줘. 요구사항 R-01·R-03·R-05를
+모두 지키면 True. tests/test_judge.py는 고치지 말고,
+uv run pytest -q tests가 모두 통과하게 해 줘.
+실행 결과
+$ uv run pytest -q tests
+....
+4 passed
+3일차 · 예제 · robot_C/tests/test_judge.py · 실제로 실행해 4 passed 확인 14</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n6" src="s02.webp" alt="15쪽: 3일차 요구사항 추적표" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 요구사항 추적표
+요구사항마다 어느 테스트로 확인하는지 잇는다. 결과 칸은 15일차 통합 검증에서 채운다.
+요구사항 테스트 시나리오(Given / When / Then) 작성 결과(15일차)
+R-01 T-01 병 10개가 박스에 있고 / 진열을 시작하면 / 9개 이상이 맞는 칸에 있다 5일차
+R-01 T-02 병 위치를 ±2cm 바꿔도 / 진열하면 / 9개 이상 5일차
+R-02 T-03 진열이 끝난 뒤 / 바닥 높이의 병을 세면 / 0개 5일차
+R-03 T-04 진열을 시작하면 / 끝날 때까지 / 180초 이내 5일차
+R-05 T-06 한 판 동안 / 손끝 위치를 매 주기 기록하면 / 작업 영역 밖 0회 5일차
+추적표가 있으면 &quot;이 테스트가 왜 있지?&quot;, &quot;이 요구사항은 확인했나?&quot;에 바로 답할 수 있다. 가이드는 02단계에서 만들고 05단계에서 Verification
+Traceability Matrix로 이어 쓴다.
+용어 추적표 Requirements Traceability Matrix. 요구사항과 테스트를 짝지은 표
+3일차 · 요구사항 명세와 성공 조건 · 산출물 D04 · 예시안 로봇 A 15</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p15">이전 쪽</a></span></div><div class="dk-frame"><img class="k5 n6" src="s02.webp" alt="16쪽: 3일차 정리" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 정리
+학습 목표 ① 요구사항 계층 · ② 요구사항 표 · ③ 우선순위와 범위 밖 · ④ 판정 함수
+계층 Stakeholder → System → Subsystem. 아래 층의 숫자를 더하면 위 층이 된다
+표 한 줄에 하나: ID · 종류 · 내용(숫자와 단위) · 우선 · 확인
+판정 성공 조건을 판정 함수로. 테스트는 사람이 쓰고, 구현은 에이전트가 한다
+다음 날 제출 ▶ docs/requirements.md, tests/test_judge.py, src/judge.py
+다음 강의 ▶ 4일차 · 장면 설계와 시스템 구조 (스테이지 03)
+3일차 · 정리 16</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 팀프로젝트 3일차 요구사항 명세.pdf(1,870,044바이트, 2026-11-23 09:03 저장, sha256 878cfcf8e5b07573…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

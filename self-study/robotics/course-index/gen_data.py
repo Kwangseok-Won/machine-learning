@@ -1,0 +1,772 @@
+# ruff: noqa: E501
+# The data tables below hold Korean text; wrapping every string at 88 columns would hurt reading more than long lines.
+"""Write data.json for the course index page "로봇 수업 색인".
+
+- The class schedule (dates, morning and afternoon, topics) follows the class summary the learner keeps as
+  C:/opt/sesac/robotics/docs/2026년 11월 16~26일 로봇 AI 수업 정리.md.
+- Deck file names, page counts and the first page of every session or part come from the PDFs in that folder.
+  Every run checks them against the PDFs with pdftotext and stops when a deck has changed, or when the folder holds
+  a PDF that is neither in DECKS nor in EXCLUDED_PDFS (the PDFs left out on purpose).
+- Links to the self-study pages come from ../published.json and ../../guide/published.json. A link to a section is
+  kept only when the built page has that section id; a page that is not published yet gets no link.
+- The lecture code lab ("강의 코드 실험실 (사본)") is read from the zip in the course repository without extracting it:
+  its lesson list gives every example file and the #path that opens it in the lab.
+- The page is the main page of the site "로봇 수업 자습서" (../../site). For every lab example that a page of the site
+  shows as a lab block (an element whose id is the example's anchor in ../lab/data/lessons.json), the example also gets
+  a link to that block. Links use the page's standalone url; ../../site/build_site.py turns them into site links.
+- The learner's lab artifact (the page that asks for the zip) is the link-only page "labcopy" of ../../site/pages.json.
+- Every deck that ../../decks/gen_decks.py has rendered from the same PDF (sha256) gets "slides": the path of its
+  slide viewer in the site and its cover in the covers sprite. build.py links every page number to its slide.
+
+Run from this folder:  python gen_data.py      (needs pdftotext)
+"""
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+from urllib.parse import quote
+
+HERE = Path(__file__).resolve().parent
+ROBOTICS = HERE.parent
+SELF_STUDY = ROBOTICS.parent
+DOCS = Path("C:/opt/sesac/robotics/docs")
+COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
+EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
+BOOK = "https://github.com/playideas/python-book"
+UPDATED = "2026-11-27"
+LAST_CLASS_DAY = "2026-11-26"  # the last class day the summary covers; the page names it as the index's last class day
+SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
+
+LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
+LAB_LOCAL = "http://localhost:8000/"
+LAB_LESSONS = ROBOTICS / "lab" / "data" / "lessons.json"
+SITE_PAGES = SELF_STUDY / "site" / "pages.json"
+DECKS_DATA = SELF_STUDY / "decks" / "data"  # the slide viewers' data (SP/decks/gen_decks.py)
+LAB_ARTIFACT_KEY = "labcopy"  # the learner's own lab artifact in site/pages.json (link only)
+
+COURSES = {
+    "basics": "로봇 기초",
+    "estimation": "로봇 추정과 제어",
+    "team": "팀프로젝트",
+    "special": "특별 단원",
+}
+
+# PDFs in DOCS that are left out on purpose: they get no entry in the index, no slides and no search text
+# (../../decks/gen_decks.py reads this list too). Give every file its reason and the date of the decision.
+# A PDF in DOCS that is neither here nor in DECKS stops this script and gen_decks.py.
+# - 2026-11-27: the two agent special-lecture decks (saved on 2026-11-27 10:03, 73 and 49 pages, no class record).
+#   The learner said on that day that the agent special lecture is not needed. They had been in the index and in
+#   the site as agent1 and agent2 (course "agent") for a few hours; SP/decks/STATE.md, "decks:drop", has the details.
+EXCLUDED_PDFS = [
+    "에이전트특강_1부_슬라이드.pdf",
+    "에이전트특강_2부_슬라이드.pdf",
+]
+
+# Every other PDF in DOCS, in the order it was first used in class.
+# sessions: (number, topic from the deck's timetable, first page, book sections)
+# parts: (label, page, text that the first line of that page must contain)
+DECKS = [
+    {
+        "id": "basics1", "course": "basics", "file": "로봇기초-1일차_수정본.pdf", "pages": 68,
+        "name": "로봇 기초 1일차 (수정본)", "short": "1일차 수정본", "lab": {1: "01-what-is-a-robot", 2: "01-what-is-a-robot", 3: "01-what-is-a-robot", 4: "02-frames-rotations", 5: "02-frames-rotations"},
+        "note": "11/16 수업과 11/17 오후 재수업의 교안입니다. 수업 정리에는 11/16 교안이 '로봇기초-1일차-수정.pdf'로 적혀 있고, 이 폴더에는 수정본만 있습니다.",
+        "sessions": [
+            (1, "로봇이란: 감지·판단·행동 고리", 3, "1장 들어가며~1.1"),
+            (2, "로봇의 몸: 자유도, 부품, 제어 주기", 16, "1.2~1.4"),
+            (3, "시뮬레이션부터, 안전, 장애물 피하기 실습", 29, "1.5~1.9"),
+            (4, "좌표계와 회전: 행렬, 오일러 각, 회전 벡터", 42, "2장 들어가며~2.5"),
+            (5, "쿼터니언(quaternion), 동차 변환, 자이로 실습", 55, "2.6~2.12"),
+        ],
+    },
+    {
+        "id": "basics2", "course": "basics", "file": "로봇기초-2일차.pdf", "pages": 68,
+        "name": "로봇 기초 2일차", "short": "2일차", "lab": {6: "03-kinematics", 7: "03-kinematics", 8: "03-kinematics", 9: "04-mujoco-basics", 10: "04-mujoco-basics"},
+        "sessions": [
+            (6, "순기구학(forward kinematics): 관절 각도에서 손끝 포즈로", 3, "3장 들어가며~3.3"),
+            (7, "역기구학 공식, 야코비안(Jacobian), 수치 역기구학", 16, "3.4~3.6"),
+            (8, "특이점, 한계와 여유, 검산, 그림 그리기", 29, "3.7~3.11"),
+            (9, "MuJoCo 장면 파일, 시간, 찍기", 42, "4장 들어가며~4.4"),
+            (10, "액추에이터, 센서, 접촉, 안정성, 팔 실습", 55, "4.5~4.11"),
+        ],
+    },
+    {
+        "id": "mujoco", "course": "basics", "file": "로봇기초-2일차-MuJoCo.pdf", "pages": 49,
+        "name": "로봇 기초 2일차 보강: MuJoCo", "short": "2일차 MuJoCo 보강",
+        # The lab groups chapter 4 by the day-2 deck: sessions 9 (to 4.4) and 10 (from 4.5).
+        "lab": {13: ("04-mujoco-basics", "4장 들어가며~4.4"), 14: ("04-mujoco-basics", "4장 들어가며~4.4"), 15: ("04-mujoco-basics", "4장 들어가며~4.4"),
+                16: ("04-mujoco-basics", "4.5~4.11"), 17: ("04-mujoco-basics", "4.5~4.11"), 18: ("04-mujoco-basics", "4.5~4.11")},
+        "note": "표지에는 2일차로 적혀 있고, 11/18 보강 수업에서 썼습니다.",
+        "sessions": [
+            (13, "장면을 글로 적는다: 설치, 뷰어, MJCF", 4, "4장 들어가며, 4.1~4.2"),
+            (14, "운동: Model과 Data, qpos, step", 18, "4.1~4.3"),
+            (15, "사진을 찍고 채점한다: 동영상, 낙하·비탈·공", 24, "4.3~4.4"),
+            (16, "모터: 제어 루프, 관절과 액추에이터, kp", 32, "4.5~4.6"),
+            (17, "센서, 접촉, timestep 폭발", 38, "4.7~4.9"),
+            (18, "조립: 팔을 조립해 상자를 민다", 42, "4.10~4.11"),
+        ],
+    },
+    {
+        "id": "ros2", "course": "basics", "file": "로봇 기초 3일차 ROS 2 기초 (19~23차시)_최종.pdf", "pages": 114,
+        "name": "로봇 기초 3일차: ROS 2 기초", "short": "3일차 ROS 2", "lab": "05-ros2-basics",
+        "sessions": [
+            (19, "왜 나누나, ROS 2, Docker와 첫 노드", 4, "5장 들어가며~5.2"),
+            (20, "토픽: 발행과 구독, 명령줄 도구", 24, "5.3"),
+            (21, "QoS, 서비스, 파라미터", 45, "5.4~5.6"),
+            (22, "실행기(Executor)와 시간, 패키지, 액션", 66, "5.7~5.9"),
+            (23, "launch, 점 로봇 세 노드, 로그와 녹화", 91, "5.10~5.13"),
+        ],
+    },
+    {
+        "id": "urdf", "course": "basics", "file": "로봇 기초 5일차 URDF와 시각화 (24~28차시).pdf", "pages": 113,
+        "name": "로봇 기초 5일차: URDF와 시각화", "short": "5일차 URDF", "lab": "06-urdf",
+        "note": "수업 정리에 적힌 교안은 11/22 판(_lv1_end_261122)입니다. 이 폴더에는 11/20에 저장한 판만 있어서 쪽 번호가 조금 다를 수 있습니다.",
+        "sessions": [
+            (24, "URDF의 뼈대와 rpy 약속", 6, "6장 들어가며~6.2"),
+            (25, "링크의 visual · collision · inertial, 예제 팔을 URDF로", 26, "6.3~6.4"),
+            (26, "xacro와 robot_state_publisher", 49, "6.5~6.6"),
+            (27, "tf2 들여다보기, RViz와 MuJoCo", 67, "6.7~6.8"),
+            (28, "SO-101과 myCobot, 손끝 궤적 실습", 85, "6.9~6.12"),
+        ],
+    },
+    {
+        "id": "urdf28", "course": "basics", "file": "로봇 기초 5일차 28차시 SO-101과 myCobot, 손끝 궤적 실습.pdf", "pages": 48,
+        "name": "28차시 보강: SO-101과 myCobot, 손끝 궤적", "short": "28차시 보강", "lab": "06-urdf",
+        "note": "11/23 오전에 쓴 28차시 보강 교안입니다. 그림과 계산 코드는 수업 저장소의 src\\06-urdf\\로봇 기초 5일차 28보강 코드 폴더에 있습니다.",
+        "sessions": [(28, "SO-101과 myCobot, 손끝 궤적 실습", 1, "6.9~6.12")],
+    },
+    {
+        "id": "hw2", "course": "basics", "file": "로봇 기초 6일차 하드웨어 (29~33차시)_2.pdf", "pages": 84,
+        "name": "로봇 기초 6일차: 하드웨어 (11/23 판)", "short": "6일차 하드웨어 11/23 판", "lab": "07-hardware",
+        "note": "11/23 오전에 28쪽(음수 표현)까지 썼습니다. 11/24부터는 개선본으로 바뀌었습니다. 차시 번호 29~33이 개선본의 21~25와 같은 내용입니다.",
+        "sessions": [
+            (29, "전기 기초와 모터에게 명령하는 세 가지 방법", 8, "7장 들어가며~7.2"),
+            (30, "UART 직렬 통신과 Feetech 패킷", 24, "7.3~7.4"),
+            (31, "가짜 서보 버스, 눈금과 보정", 38, "7.5~7.6"),
+            (32, "제어 고리, 재시도, 센서 통신, 작은 컴퓨터", 52, "7.7~7.10"),
+            (33, "SO-101과 myCobot, 가상 팔 실습, 과정 정리", 64, "7.11~7.14"),
+        ],
+    },
+    {
+        "id": "hw", "course": "basics", "file": "로봇 기초 6일차.pdf", "pages": 67,
+        "name": "로봇 기초 6일차: 하드웨어 (개선본)", "short": "6일차 하드웨어 개선본", "lab": "07-hardware",
+        "note": "11/24~25 수업의 교안입니다. 수업 정리에는 '로봇 기초 6일차_개선본_261124.pdf'로 적혀 있습니다. 실습 파일 lab21a~lab25b가 이 차시 번호를 따릅니다.",
+        "sessions": [
+            (21, "ctrl 한 줄 뒤: 전기 기초, 모터 명령 세 가지", 3, "7장 들어가며~7.2"),
+            (22, "직렬 통신과 Feetech 패킷", 15, "7.3~7.4"),
+            (23, "가짜 서보 버스, 눈금과 보정", 28, "7.5~7.6"),
+            (24, "제어 고리, 재시도, 센서, 작은 컴퓨터", 41, "7.7~7.10"),
+            (25, "SO-101, myCobot, 가상 팔 실습, 과정 정리", 52, "7.11~7.14"),
+        ],
+    },
+    {
+        "id": "est", "course": "estimation", "file": "추정과제어_1일차_보강.pdf", "pages": 74,
+        "name": "로봇 추정과 제어 1일차 (보강판)", "short": "추정과 제어 1일차 보강판", "lab": "08-kalman",
+        "note": "11/25~26 수업의 교안입니다.",
+        "sessions": [
+            (1, "센서는 어떻게 틀리나: 잡음, 치우침, 분포 곱하기", 3, "8장 들어가며~8.1"),
+            (2, "상보 필터(complementary filter)와 1차원 칼만 필터(Kalman filter)", 16, "8.2~8.3"),
+            (3, "행렬 칼만 필터: 속도와 자이로 치우침", 31, "8.4"),
+            (4, "확장 칼만 필터(EKF), UKF와 파티클 필터(particle filter)", 46, "8.5~8.6"),
+            (5, "필터 진단, 얼음판 바퀴 로봇 실습", 60, "8.7~8.9"),
+        ],
+    },
+    {
+        "id": "est0", "course": "estimation", "file": "로봇 추정과 제어 1일차 (1~5차시).pdf", "pages": 64,
+        "name": "로봇 추정과 제어 1일차 (첫 판)", "short": "추정과 제어 1일차 첫 판", "lab": "08-kalman",
+        "note": "11/24 아침에 받은 첫 판입니다. 수업 정리에 따르면 수업에서는 보강판을 썼습니다.",
+        "sessions": [
+            (1, "센서는 어떻게 틀리나", 3, "8장 들어가며~8.1"),
+            (2, "상보 필터와 1차원 칼만 필터", 14, "8.2~8.3"),
+            (3, "행렬 칼만 필터", 27, "8.4"),
+            (4, "확장 칼만 필터, UKF와 파티클 필터", 40, "8.5~8.6"),
+            (5, "필터 진단과 얼음판 바퀴 로봇", 52, "8.7~8.9"),
+        ],
+    },
+    {
+        "id": "team1", "course": "team", "file": "팀프로젝트 1일차 팀 차터와 저장소.pdf", "pages": 16,
+        "name": "팀프로젝트 1일차: 팀 차터와 저장소", "short": "팀프로젝트 1일차",
+        "parts": [
+            ("오늘 할 일과 이유", 5, "오늘 할 일과 이유"),
+            ("8개 스테이지와 스테이지별 질문", 6, "8개 스테이지"),
+            ("실무의 관문(Gate)", 8, "실무의 관문"),
+            ("실무 직무와 팀 역할", 9, "실무 직무와 팀 역할"),
+            ("현장 사례: 실제 로봇도 스테이지를 밟는다", 10, "현장 사례"),
+            ("팀 차터 예시문 (로봇 A, B, C)", 11, "팀 차터 예시문"),
+            ("산출물 목록(register.md) 예시안", 14, "산출물 목록"),
+            ("저장소와 환경: 끝난 모습", 15, "저장소와 환경"),
+            ("정리", 16, "정리"),
+        ],
+    },
+    {
+        "id": "team2", "course": "team", "file": "팀프로젝트 2일차 문제 정의.pdf", "pages": 13,
+        "name": "팀프로젝트 2일차: 문제 정의", "short": "팀프로젝트 2일차",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "오늘 할 일과 이유"),
+            ("문제 제안서에서 문제 정의서로", 5, "문제 제안서에서"),
+            ("현재 작업 흐름(As-Is) 그리기", 6, "현재 작업 흐름"),
+            ("불편을 숫자로", 7, "불편을 숫자로"),
+            ("로봇이어야 하는 이유 검사", 8, "로봇이어야 하는 이유"),
+            ("문제 정의서 예시문 (로봇 A, B, C)", 9, "문제 정의서 예시문"),
+            ("현장 사례: 문제를 정확히 적은 로봇", 12, "현장 사례"),
+            ("정리", 13, "정리"),
+        ],
+    },
+    {
+        "id": "team3", "course": "team", "file": "팀프로젝트 3일차 요구사항 명세.pdf", "pages": 16,
+        "name": "팀프로젝트 3일차: 요구사항 명세", "short": "팀프로젝트 3일차",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "오늘 할 일과 이유"),
+            ("요구사항 계층", 5, "요구사항 계층"),
+            ("요구사항 명세 작성 예", 6, "요구사항 명세 작성 예"),
+            ("요구사항 숫자의 근거", 7, "요구사항 숫자의 근거"),
+            ("우선순위와 범위 밖", 8, "우선순위와 범위 밖"),
+            ("요구사항 명세 예시문 (로봇 A, B, C)", 9, "요구사항 명세 예시문"),
+            ("판정 함수를 에이전트에게 맡기기", 12, "판정 함수를 에이전트에게"),
+            ("판정 함수 예제 (로봇 B, C)", 13, "판정 함수 예제"),
+            ("요구사항 추적표", 15, "요구사항 추적표"),
+            ("정리", 16, "정리"),
+        ],
+    },
+    {
+        "id": "team4", "course": "team", "file": "팀프로젝트 4일차 장면과 시스템 구조.pdf", "pages": 19,
+        "name": "팀프로젝트 4일차: 장면과 시스템 구조", "short": "팀프로젝트 4일차",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "오늘 할 일과 이유"),
+            ("모듈과 고리", 5, "모듈과 고리"),
+            ("인터페이스 표(ICD 축약판)", 6, "인터페이스 표"),
+            ("안전 개념", 7, "안전 개념"),
+            ("구조와 안전 예시문 (로봇 A, B, C)", 8, "구조와 안전 예시문"),
+            ("장면 구성표(BOM 대신)", 11, "장면 구성표"),
+            ("장면 구성표 예시문 (로봇 A, B, C)", 12, "장면 구성표 예시문"),
+            ("장면을 에이전트에게 맡기기", 15, "장면을 에이전트에게"),
+            ("장면 v0 결과물 예시 (로봇 A, B, C)", 16, "장면 v0 결과물 예시"),
+            ("정리", 19, "정리"),
+        ],
+    },
+    {
+        "id": "makeup", "course": "special", "file": "로봇 구성.pdf", "pages": 59,
+        "name": "특별 단원: 로봇 구성", "short": "로봇 구성",
+        "note": "11/23에 저장된 특별 단원입니다. 수업 정리에는 이 자료를 쓴 날이 적혀 있지 않습니다.",
+        "parts": [
+            ("이 단원의 지도", 2, "이 단원의 지도"),
+            ("역사: 로봇의 시작부터 휴머노이드까지", 3, "역사"),
+            ("업계: 숫자로 본 로봇 업계, 한국 로봇 업계", 7, "업계"),
+            ("몸: 재료, 구동기, 모터, 감속기, 센서, 전원, 통신, 안전", 11, "몸"),
+            ("소프트웨어: 층, ROS 2, 시뮬레이터와 학습 도구", 28, "소프트웨어"),
+            ("사례 25대: SO-101부터 휴머노이드까지", 32, "사례"),
+        ],
+    },
+]
+
+# The class summary, slot by slot. refs: {"deck", "sessions" (None: the whole deck), "start", "until"}.
+DAYS = [
+    ("2026-11-16", "월", [
+        ("오전", "basics", "로봇 기초 1일차 1~2차시",
+         "로봇의 감지·판단·행동, 자유도, 모터와 센서, 제어 주기.",
+         [{"deck": "basics1", "sessions": [1, 2]}]),
+        ("오후", "basics", "로봇 기초 1일차 3~5차시",
+         "MuJoCo 시뮬레이션과 안전, 좌표계와 회전, 동차 변환(homogeneous transformation)으로 물체 위치 구하기. 4~5차시는 강의안을 고친다는 안내가 있었습니다.",
+         [{"deck": "basics1", "sessions": [3, 4, 5]}]),
+    ]),
+    ("2026-11-17", "화", [
+        ("오전", "basics", "로봇 기초 2일차 6~10차시 (오후까지)",
+         "순기구학과 역기구학, 야코비안, 특이점(singularity), MuJoCo 입문, 모터와 센서를 단 팔로 상자 밀기.",
+         [{"deck": "basics2", "sessions": [6, 7, 8, 9, 10]}]),
+        ("오후", "basics", "2일차 마무리, 1일차 수정본 3~5차시 재수업",
+         "2일차 교안을 마무리하고, 고친 1일차 교안으로 시뮬레이션과 안전, 좌표계와 회전, 쿼터니언·동차 변환·자이로 실습을 다시 했습니다.",
+         [{"deck": "basics1", "sessions": [3, 4, 5]}]),
+    ]),
+    ("2026-11-18", "수", [
+        ("오전", "basics", "로봇 기초 2일차 보강: MuJoCo",
+         "관절 유형과 상태 변수(qpos, qvel), 형상 크기 설정, 감쇠와 액추에이터 설정.",
+         [{"deck": "mujoco", "sessions": [13, 14, 15, 16, 17, 18]}]),
+        ("오후", None, None, None, []),
+    ]),
+    ("2026-11-19", "목", [
+        ("오전", "basics", "로봇 기초 3일차: ROS 2 기초",
+         "노드, 토픽 발행과 구독, QoS, 서비스, 파라미터, 실행기와 액션. 마지막 launch 사용법은 남았습니다.",
+         [{"deck": "ros2", "sessions": [19, 20, 21, 22]}]),
+        ("오후", None, None, None, []),
+    ]),
+    ("2026-11-20", "금", [
+        ("오전", "basics", "URDF와 시각화 25차시",
+         "링크의 visual, collision, inertial과 예제 로봇 팔의 URDF 모델링. 이날 오전 기록에도 ROS 2 교안의 launch 부분이 남은 범위로 적혀 있습니다.",
+         [{"deck": "urdf", "sessions": [25]}, {"deck": "ros2", "sessions": [23]}]),
+        ("오후", "basics", "URDF와 시각화 26차시",
+         "xacro로 반복 구조를 쓰고, robot_state_publisher로 관절 상태를 TF 트리로 바꾸는 방법.",
+         [{"deck": "urdf", "sessions": [26]}]),
+    ]),
+    ("2026-11-23", "월", [
+        ("오전", "basics", "URDF 28차시, 로봇 기초 6일차 하드웨어",
+         "SO-101과 myCobot 비교, 로봇 팔의 손끝 궤적 실습. 이어서 하드웨어 교안 28쪽의 음수 표현(부호-크기와 2의 보수)까지 나갔습니다.",
+         [{"deck": "urdf28", "sessions": [28]}, {"deck": "hw2", "sessions": [29, 30], "until": 28}]),
+        ("오후", "team", "팀프로젝트 1일차",
+         "팀 구성, 팀 차터, 산출물 목록, 저장소.",
+         [{"deck": "team1", "sessions": None}]),
+    ]),
+    ("2026-11-24", "화", [
+        ("오전", "basics", "로봇 기초 6일차: 하드웨어 (개선본)",
+         "개선본 18쪽부터 24차시 정리까지. 바이트 순서와 음수 표현, UART와 Feetech 패킷, 가상 서보 버스와 눈금 보정, 제어 루프, 재시도, 센서 통신.",
+         [{"deck": "hw", "sessions": [22, 23, 24], "start": 18}]),
+        ("오후", "team", "팀프로젝트 2~3일차 설명과 실습",
+         "사용자와 현재 작업 흐름을 바탕으로 문제를 정의하고, 요구사항과 성공 판정 기준을 작성했습니다.",
+         [{"deck": "team2", "sessions": None}, {"deck": "team3", "sessions": None}]),
+    ]),
+    ("2026-11-25", "수", [
+        ("오전", "basics estimation", "하드웨어 25차시 마무리, 추정과 제어 1일차 1~3차시",
+         "SO-101과 가상 로봇 팔의 핵심. 이어서 센서 잡음과 치우침, 상보 필터, 1차원 칼만 필터와 행렬 칼만 필터.",
+         [{"deck": "hw", "sessions": [25]}, {"deck": "est", "sessions": [1, 2, 3]}]),
+        ("오후", "team", "팀프로젝트 2~3일차 실습 마무리",
+         "문제 정의와 요구사항 명세를 발표하고 피드백을 받았습니다.",
+         [{"deck": "team2", "sessions": None}, {"deck": "team3", "sessions": None}]),
+    ]),
+    ("2026-11-26", "목", [
+        ("오전", "estimation", "로봇 추정과 제어 1일차 4~5차시",
+         "확장 칼만 필터, UKF, 파티클 필터, 필터 진단과 얼음판 바퀴 로봇 사례.",
+         [{"deck": "est", "sessions": [4, 5]}]),
+        ("오후", "team", "팀프로젝트 4일차",
+         "로봇 시스템을 모듈로 나누고 인터페이스, MuJoCo 장면, 안전 개념을 설계했습니다.",
+         [{"deck": "team4", "sessions": None}]),
+    ]),
+]
+WEEKEND = ("2026-11-21", "2026-11-22")
+
+# Book chapters (titles from the manuscript headings).
+CHAPTERS = [
+    (1, "로봇이란: 감지하고 판단하고 움직이는 기계", "01-what-is-a-robot",
+     "11/16 오전·오후, 11/17 오후(3차시 재수업)", [("basics1", [1, 2, 3])], ["guide"]),
+    (2, "좌표계와 회전: 로봇은 세상을 어떻게 재나", "02-frames-rotations",
+     "11/16 오후, 11/17 오후(재수업)", [("basics1", [4, 5])], ["materials", "wiki"]),
+    (3, "기구학: 관절을 돌리면 손끝은 어디로 갈까", "03-kinematics",
+     "11/17", [("basics2", [6, 7, 8])], ["day2", "wiki", "materials"]),
+    (4, "MuJoCo 입문: 컴퓨터 속 로봇 실험실", "04-mujoco-basics",
+     "11/17(9~10차시), 11/18 보강(13~18차시)", [("basics2", [9, 10]), ("mujoco", [13, 14, 15, 16, 17, 18])], ["ch4"]),
+    (5, "ROS 2 기초: 로봇 프로그램을 여러 조각으로", "05-ros2-basics",
+     "11/19. 11/20 오전 기록에도 launch가 남은 범위로 적혀 있습니다.", [("ros2", [19, 20, 21, 22, 23])], ["ch5"]),
+    (6, "URDF와 시각화: 로봇의 몸을 파일로 적기", "06-urdf",
+     "11/20(25, 26차시), 11/23 오전(28차시). 24, 27차시는 기록이 없습니다.", [("urdf", [24, 25, 26, 27, 28]), ("urdf28", [28])], ["ch6"]),
+    (7, "하드웨어: 서보·센서·직렬 통신·작은 컴퓨터", "07-hardware",
+     "11/23 오전(11/23 판 28쪽까지), 11/24 오전, 11/25 오전(25차시)", [("hw", [21, 22, 23, 24, 25]), ("hw2", [29, 30, 31, 32, 33])], ["ch7"]),
+    (8, "센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "08-kalman",
+     "11/25 오전(1~3차시), 11/26 오전(4~5차시)", [("est", [1, 2, 3, 4, 5])], []),
+]
+CHAPTER_COURSE = {8: "estimation"}
+
+# Self-study pages: key -> (published.json, key or field, short label)
+STUDY_PAGES = {
+    "day2": ("robotics", "day2", "3장 자습"),
+    "ch4": ("robotics", "ch4", "4장 자습"),
+    "ch5": ("robotics", "ch5", "5장 자습"),
+    "ch6": ("robotics", "ch6", "6장 자습"),
+    "ch7": ("robotics", "ch7", "7장 자습"),
+    "wiki": ("robotics", "wiki", "위키"),
+    "materials": ("robotics", "materials", "자료실"),
+    "linalg": ("robotics", "linalg", "노름과 랭크"),
+    "guide": ("guide", "guide_url", "사다리"),
+    "trainer": ("guide", "trainer_url", "꺼내는 순서"),
+}
+PAGE_NOTES = {
+    "day2": "3장 기구학 자습 세트입니다. 절은 책의 3.1~3.8을 따릅니다.",
+    "ch4": "4장 자습 세트입니다. 절은 MuJoCo 보강 교안의 13~18차시를 따릅니다.",
+    "ch5": "5장 자습 세트입니다. 절은 19~23차시를 따릅니다.",
+    "ch6": "6장 자습 세트입니다.",
+    "ch7": "7장 자습 세트입니다.",
+    "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
+    "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
+    "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다.",
+    "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
+    "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
+}
+PENDING = {"ch6": "6장 자습 세트는 만드는 중입니다.", "ch7": "7장 자습 세트는 만드는 중입니다."}
+
+# Where each session is explained in a self-study page: (deck, session) -> (page key, section id)
+STUDY_SECTIONS = {
+    ("basics2", 6): ("day2", "s31"), ("basics2", 7): ("day2", "s34"), ("basics2", 8): ("day2", "s37"),
+    ("basics2", 9): ("ch4", "s13"), ("basics2", 10): ("ch4", "s16"),
+    **{("mujoco", n): ("ch4", f"s{n}") for n in range(13, 19)},
+    **{("ros2", n): ("ch5", f"s{n}") for n in range(19, 24)},
+    **{("urdf", n): ("ch6", f"s{n}") for n in range(24, 29)},
+    ("urdf28", 28): ("ch6", "s28"),
+    **{("hw", n): ("ch7", f"s{n}") for n in range(21, 26)},
+    **{("hw2", n): ("ch7", f"s{n - 8}") for n in range(29, 34)},
+}
+
+# Sessions taught from another version of the same deck: (deck, session) -> (deck, session) with the same content.
+SAME_CONTENT = {
+    ("urdf", 28): ("urdf28", 28),
+    **{("hw2", n): ("hw", n - 8) for n in range(29, 34)},
+    **{("hw", n): ("hw2", n + 8) for n in range(21, 26)},
+    **{("est0", n): ("est", n) for n in range(1, 6)},
+}
+
+EXTRAS = [
+    ("file", "수업1일차.md", "1일차 실습 안내입니다. 수업 전 환경 준비와 핵심 실습 순서가 있습니다."),
+    ("file", "1일차-실습코드.zip", "11/16에 받은 1일차 실습 코드 묶음입니다."),
+    ("file", SUMMARY_FILE, "이 색인이 날짜와 진도의 근거로 삼은 수업 정리입니다."),
+    ("page", "wiki", None),
+    ("page", "materials", None),
+    ("page", "linalg", None),
+    ("page", "guide", None),
+    ("page", "trainer", None),
+]
+
+
+def fail(message: str) -> None:
+    sys.exit("gen_data.py: " + message)
+
+
+def norm_book(text: str) -> str:
+    return text.replace(" ", "").replace("절", "")
+
+
+def pdf_pages(pdf: Path) -> list[list[str]]:
+    run = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, check=True)
+    chunks = run.stdout.decode("utf-8", errors="replace").split("\f")
+    if chunks and not chunks[-1].strip():
+        chunks = chunks[:-1]
+    return [[line.strip() for line in chunk.splitlines() if line.strip()] for chunk in chunks]
+
+
+TITLE = re.compile(r"^(\d{1,2})\s*차시$")
+NUMBER = re.compile(r"^0?\d{1,2}$")
+
+
+def check_deck(deck: dict) -> None:
+    pdf = DOCS / deck["file"]
+    if not pdf.exists():
+        fail(f"deck not found: {pdf}")
+    pages = pdf_pages(pdf)
+    if len(pages) != deck["pages"]:
+        fail(f"{deck['file']}: {len(pages)} pages, expected {deck['pages']}")
+    if "sessions" in deck:
+        found = {}
+        for number, lines in enumerate(pages, start=1):
+            if len(lines) >= 2 and TITLE.match(lines[0]) and NUMBER.match(lines[1]):
+                found.setdefault(int(TITLE.match(lines[0]).group(1)), number)
+        for session, _topic, page, _book in deck["sessions"]:
+            if found.get(session) != page:
+                fail(f"{deck['file']}: session {session} title page is {found.get(session)}, expected {page}")
+    for label, page, key in deck.get("parts", []):
+        first = pages[page - 1][0] if pages[page - 1] else ""
+        if key not in first:
+            fail(f"{deck['file']}: page {page} starts with {first!r}, expected {key!r} ({label})")
+
+
+def page_title(path: Path) -> str | None:
+    found = re.search(r"<title>([^<]*)</title>", path.read_text(encoding="utf-8"))
+    return found.group(1) if found else None
+
+
+def load_pages() -> dict:
+    robotics = json.loads((ROBOTICS / "published.json").read_text(encoding="utf-8"))
+    guide = json.loads((SELF_STUDY / "guide" / "published.json").read_text(encoding="utf-8"))
+    files = {"guide": SELF_STUDY / "guide" / "honja.html", "trainer": SELF_STUDY / "trainer" / "kkeonaeneun.html"}
+    pages = {}
+    for key, (source, field, short) in STUDY_PAGES.items():
+        if source == "robotics":
+            entry = robotics.get(field)
+            url = entry.get("url") if isinstance(entry, dict) else None
+            path = Path(entry["file"]) if isinstance(entry, dict) and entry.get("file") else None
+        else:
+            url = guide.get(field)
+            path = files[key]
+        if not url:
+            pages[key] = {"published": False, "short": short, "note": PENDING.get(key, "")}
+            continue
+        html = path.read_text(encoding="utf-8") if path and path.exists() else ""
+        sections = {}
+        for found in re.finditer(r'<h2[^>]*\bid="([^"]+)"[^>]*\bdata-short="([^"]*)"', html):
+            sections[found.group(1)] = found.group(2)
+        pages[key] = {
+            "published": True, "url": url, "short": short, "title": page_title(path) if html else short,
+            "note": PAGE_NOTES.get(key, ""), "sections": sections,
+        }
+    return pages
+
+
+def study_link(pages: dict, deck_id: str, session: int) -> dict | None:
+    target = STUDY_SECTIONS.get((deck_id, session))
+    if not target:
+        return None
+    key, anchor = target
+    page = pages[key]
+    if not page["published"]:
+        return {"page": key, "pending": True}
+    label = page["sections"].get(anchor)
+    if label is None:
+        return {"page": key, "url": page["url"], "label": page["title"]}
+    return {"page": key, "url": page["url"] + "#" + anchor, "label": label}
+
+
+def readme_field(readme: str, name: str) -> str:
+    for line in readme.splitlines():
+        if line.startswith(name + ":"):
+            return line.split(":", 1)[1].strip()
+    fail(f"lab README has no '{name}:' line")
+    return ""
+
+
+def load_site() -> dict:
+    return json.loads(SITE_PAGES.read_text(encoding="utf-8"))
+
+
+def shown_examples(site: dict) -> dict:
+    """{(folder, path): {"page": key, "url": standalone url#anchor}} for every lab example that a page of the site shows.
+
+    The anchors come from ../lab/data/lessons.json, which must have been made from the same zip as this index.
+    A page shows an example when its built file has an element with the example's anchor as id."""
+    lessons = json.loads(LAB_LESSONS.read_text(encoding="utf-8"))
+    source = lessons["source"]
+    blob = LAB_ZIP.read_bytes()
+    if source["bytes"] != len(blob) or source["sha256"] != hashlib.sha256(blob).hexdigest():
+        fail(f"{LAB_LESSONS} was made from another zip than {LAB_ZIP}; rerun ../lab/gen_lab.py")
+    in_site = [p for p in site["pages"] if p.get("site_path") and not p.get("separate") and not p.get("link_only")
+               and p["key"] != site["site"]["main"]]
+    ids = {}
+    for page in in_site:
+        text = (SELF_STUDY / page["source"]).read_text(encoding="utf-8")
+        ids[page["key"]] = set(re.findall(r'\sid="(lab-[^"]+)"', text))
+    shown = {}
+    for example in lessons["examples"]:
+        where = [p for p in in_site if example["anchor"] in ids[p["key"]]]
+        if len(where) > 1:
+            fail(f"lab example {example['anchor']} is shown on more than one page: {', '.join(p['key'] for p in where)}")
+        if where:
+            if not example["present"]:
+                fail(f"lab example {example['anchor']} is shown on {where[0]['key']} but is not in the zip")
+            shown[(example["folder"], example["path"])] = {"page": where[0]["key"],
+                                                           "url": where[0]["url"] + "#" + example["anchor"]}
+    return shown
+
+
+def load_lab(site: dict) -> dict:
+    if not LAB_ZIP.exists():
+        fail(f"lab zip not found: {LAB_ZIP}")
+    shown = shown_examples(site)
+    artifact = next((p for p in site["pages"] if p["key"] == LAB_ARTIFACT_KEY and p.get("link_only")), None)
+    if artifact is None:
+        fail(f"{SITE_PAGES} has no link-only page {LAB_ARTIFACT_KEY}")
+    with zipfile.ZipFile(LAB_ZIP) as archive:
+        names = archive.namelist()
+        lessons = json.loads(archive.read(next(n for n in names if n.endswith("/api/lessons.json"))).decode("utf-8"))
+        readme = archive.read(next(n for n in names if n.endswith("/README.txt") and n.count("/") == 1)).decode("utf-8")
+        # The top folder name is Korean (stored without the UTF-8 flag), so only the part after code/ is compared.
+        after_code = (n.split("/code/", 1)[1] for n in names if "/code/" in n and not n.endswith("/"))
+        ascii_code = {path for path in after_code if path.isascii()}
+    chapters = []
+    for chapter in lessons:
+        groups = []
+        for index, group in enumerate(chapter["차시"]):
+            examples = []
+            for example in group.get("예제", []):
+                path = example["경로"]
+                if example["있음"] and path.isascii() and path not in ascii_code:
+                    fail(f"lab lists {path} as present, but the zip has no code/{path}")
+                prefix = chapter["폴더"] + "/"
+                study = shown.pop((chapter["폴더"], path.removeprefix(prefix)), None) if path.startswith(prefix) else None
+                examples.append({
+                    "file": example["파일"], "title": example.get("제목", ""), "section": example.get("절", ""),
+                    "present": bool(example["있음"]), "url": LAB_LOCAL + "#" + quote(path, safe="/") if example["있음"] else None,
+                    "study": study,
+                })
+            groups.append({"anchor": f"lab-{chapter['폴더']}-{index}", "name": group["이름"], "book": group.get("책", ""),
+                           "examples": examples, "present": sum(e["present"] for e in examples)})
+        chapters.append({"folder": chapter["폴더"], "chapter": chapter["장"], "course": chapter["과정"], "anchor": f"lab-{chapter['폴더']}",
+                         "groups": groups, "present": sum(g["present"] for g in groups),
+                         "shown": sum(e["study"] is not None for g in groups for e in g["examples"])})
+    if shown:
+        fail("lab examples shown on a page but missing from the zip's lesson list: " + ", ".join(v["url"] for v in shown.values()))
+    return {
+        "zip": str(LAB_ZIP).replace("/", "\\"), "local": LAB_LOCAL,
+        # The main page links the artifact once, in the site's page list (id site-page-<key>, made by ../../site/nav.py).
+        "artifact": {"key": artifact["key"], "title": artifact["title"]},
+        "origin": readme_field(readme, "원본"), "copied": readme_field(readme, "가져온 시각"),
+        "contents": readme_field(readme, "내용"), "results": readme_field(readme, "강의실 실행 결과"),
+        "chapters": chapters,
+    }
+
+
+def lab_group(lab: dict, deck: dict, session: int, book: str) -> dict | None:
+    """The lab group that holds this deck session's examples, matched by chapter folder and book sections."""
+    target = deck.get("lab")
+    if isinstance(target, dict):
+        target = target.get(session)
+    if target is None:
+        return None
+    folder, wanted = target if isinstance(target, tuple) else (target, book)
+    chapter = next((c for c in lab["chapters"] if c["folder"] == folder), None)
+    if chapter is None:
+        fail(f"lab has no chapter folder {folder}")
+    group = next((g for g in chapter["groups"] if g["book"] and norm_book(g["book"]) == norm_book(wanted)), None)
+    if group is None:
+        fail(f"lab {folder} has no session with book sections {wanted!r} (deck {deck['id']} session {session})")
+    first = next((e["url"] for e in group["examples"] if e["present"]), None)
+    return {"anchor": group["anchor"], "name": group["name"], "count": group["present"], "first": first}
+
+
+def check_folder() -> None:
+    """Stop unless the PDFs in DOCS are the decks of DECKS plus the PDFs left out on purpose (EXCLUDED_PDFS)."""
+    listed = sorted(d["file"] for d in DECKS)
+    twice = sorted(set(listed) & set(EXCLUDED_PDFS))
+    if twice:
+        fail(f"in DECKS and in EXCLUDED_PDFS at once: {twice}")
+    on_disk = sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS)
+    if on_disk != listed:
+        fail("the PDFs in DOCS and DECKS differ; add a new deck to DECKS (or, with its reason, to EXCLUDED_PDFS): "
+             f"{sorted(set(on_disk) ^ set(listed))}")
+
+
+def check_sources() -> None:
+    for deck in DECKS:
+        check_deck(deck)
+    check_folder()
+    for name in ("수업1일차.md", "1일차-실습코드.zip", SUMMARY_FILE):
+        if not (DOCS / name).exists():
+            fail(f"missing in docs: {name}")
+
+
+def link_lab(lab: dict, decks: dict) -> dict:
+    """Map every deck session to its lab group, and note on each lab group which deck sessions it serves."""
+    labs = {}
+    for deck in DECKS:
+        for session, _topic, _page, book in deck.get("sessions", []):
+            labs[(deck["id"], session)] = lab_group(lab, deck, session, book)
+    served: dict[str, list[str]] = {}
+    for (deck_id, session), group in labs.items():
+        if group and deck_id not in ("est0", "hw2"):
+            served.setdefault(group["anchor"], []).append(f"{decks[deck_id]['short']} {session}차시")
+    for chapter in lab["chapters"]:
+        for group in chapter["groups"]:
+            group["decks"] = served.get(group["anchor"], [])
+    return labs
+
+
+def build_slot(date: str, label: str, slot: tuple, decks: dict, pages: dict, labs: dict, used: dict) -> dict:
+    when, course, title, text, refs = slot
+    if course is None:
+        return {"when": when, "empty": True}
+    out_refs = []
+    for ref in refs:
+        deck = decks[ref["deck"]]
+        known = {s[0]: s for s in deck.get("sessions", [])}
+        chips = []
+        for session in ref["sessions"] or []:
+            if session not in known:
+                fail(f"{date}: deck {deck['id']} has no session {session}")
+            used.setdefault((deck["id"], session), []).append(f"{label} {when}")
+            chips.append({"n": session, "page": known[session][2], "study": study_link(pages, deck["id"], session),
+                          "lab": labs.get((deck["id"], session))})
+        out_refs.append({"deck": deck["id"], "short": deck["short"], "chips": chips, "start": ref.get("start"),
+                         "until": ref.get("until"), "whole": ref["sessions"] is None, "pages": deck["pages"]})
+    return {"when": when, "courses": course.split(), "title": title, "text": text, "refs": out_refs}
+
+
+def build_days(decks: dict, pages: dict, labs: dict, used: dict) -> list:
+    days = []
+    for date, weekday, slots in DAYS:
+        label = date[5:7].lstrip("0") + "/" + date[8:10].lstrip("0")
+        days.append({"date": date, "label": label, "weekday": weekday, "last": date == LAST_CLASS_DAY,
+                     "slots": [build_slot(date, label, slot, decks, pages, labs, used) for slot in slots]})
+    return days
+
+
+def build_decks(pages: dict, labs: dict, used: dict) -> list:
+    out = []
+    for deck in DECKS:
+        item = {k: deck[k] for k in ("id", "course", "file", "pages", "name", "short")}
+        item["note"] = deck.get("note", "")
+        item["path"] = str(DOCS / deck["file"]).replace("/", "\\")
+        dates = {d.split()[0] for key, values in used.items() if key[0] == deck["id"] for d in values}
+        item["dates"] = sorted(dates, key=lambda d: [int(x) for x in d.split("/")])
+        item["sessions"] = []
+        for n, topic, page, book in deck.get("sessions", []):
+            dates, via = used.get((deck["id"], n), []), None
+            other = SAME_CONTENT.get((deck["id"], n))
+            if not dates and other and used.get(other):
+                dates, via = used[other], next(d["short"] for d in DECKS if d["id"] == other[0])
+            item["sessions"].append({"n": n, "topic": topic, "page": page, "book": book, "dates": dates, "via": via,
+                                     "study": study_link(pages, deck["id"], n), "lab": labs.get((deck["id"], n))})
+        item["parts"] = [{"label": label, "page": page} for label, page, _key in deck.get("parts", [])]
+        item["slides"] = slide_viewer(deck)
+        out.append(item)
+    return out
+
+
+def slide_viewer(deck: dict) -> dict | None:
+    """The deck's slide viewer in the site (SP/decks): its path from the site root, and the deck's cover in the
+    covers sprite. None when the deck kit has not rendered this PDF (or rendered an older file)."""
+    record_path = DECKS_DATA / f"{deck['id']}.json"
+    if not record_path.exists():
+        return None
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    pdf = DOCS / deck["file"]
+    if record.get("sha256") != hashlib.sha256(pdf.read_bytes()).hexdigest() or record["page_count"] != deck["pages"]:
+        fail(f"{deck['file']}: the rendered slides in {DECKS_DATA} are from another file; run gen_decks.py")
+    covers_path = DECKS_DATA / "covers.json"
+    cover = None
+    if covers_path.exists():
+        covers = json.loads(covers_path.read_text(encoding="utf-8"))
+        cover = covers["decks"].get(deck["id"])
+    return {"path": f"decks/{deck['id']}/index.html", "pages": record["page_count"], "cover": cover}
+
+
+def build_chapters(decks: dict, lab: dict) -> list:
+    chapters = []
+    for number, title, folder, dates, refs, study in CHAPTERS:
+        en = Path(EN_DIR.replace("\\", "/")) / folder
+        lab_chapter = next(c for c in lab["chapters"] if c["folder"] == folder)
+        chapters.append({
+            "number": number, "title": title, "folder": folder, "dates": dates,
+            "course": CHAPTER_COURSE.get(number, "basics"),
+            "refs": [{"deck": d, "short": decks[d]["short"], "first": s[0], "last": s[-1],
+                      "page": next(x[2] for x in decks[d]["sessions"] if x[0] == s[0])} for d, s in refs],
+            "src": COURSE_SRC + "\\" + folder,
+            "en": EN_DIR + "\\" + folder if en.exists() else None,
+            "study": study,
+            "lab": {"anchor": lab_chapter["anchor"], "count": lab_chapter["present"]},
+            "manuscript": f"{BOOK}/blob/main/manuscript-vol3/chapters/{folder}.md",
+            "code": f"{BOOK}/tree/main/build-src/vol3/v3c{number:02d}",
+        })
+    return chapters
+
+
+def main() -> None:
+    check_sources()
+    pages = load_pages()
+    lab = load_lab(load_site())
+    decks = {d["id"]: d for d in DECKS}
+    labs = link_lab(lab, decks)
+    used: dict[tuple[str, int], list[str]] = {}
+    days = build_days(decks, pages, labs, used)
+    out_decks = build_decks(pages, labs, used)
+    chapters = build_chapters(decks, lab)
+
+    extras = []
+    for kind, key, text in EXTRAS:
+        if kind == "file":
+            extras.append({"kind": "file", "name": key, "text": text, "path": str(DOCS / key).replace("/", "\\")})
+        else:
+            extras.append({"kind": "page", "page": key})
+
+    data = {
+        # "today" keeps its old key name because ../../guide/gen_robotics.py and check_robotics.py read it.
+        # Its value is the last class day the index covers, not the day the page is read.
+        "updated": UPDATED, "today": LAST_CLASS_DAY, "summary_file": SUMMARY_FILE,
+        "docs": str(DOCS).replace("/", "\\"), "weekend": list(WEEKEND),
+        "courses": COURSES, "pages": pages, "days": days, "decks": out_decks, "chapters": chapters,
+        "lab": lab, "extras": extras,
+    }
+    (HERE / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    published = sorted(k for k, v in pages.items() if v["published"])
+    examples = sum(c["present"] for c in lab["chapters"])
+    on_pages = sum(c["shown"] for c in lab["chapters"])
+    print(f"OK: {len(out_decks)} decks, {len(days)} class days, {len(chapters)} chapters, {examples} lab examples "
+          f"({on_pages} shown on site pages), pages published: {', '.join(published)}")
+
+
+if __name__ == "__main__":
+    main()

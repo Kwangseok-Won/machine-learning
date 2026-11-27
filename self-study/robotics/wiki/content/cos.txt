@@ -1,0 +1,174 @@
+@key cos
+@en Law of cosines
+@ko 코사인 법칙
+@why 수업 3.4절의 2링크 역기구학은 팔꿈치 각도를 코사인 법칙으로 구합니다. 슬라이드가 건너뛴 단계가 이 문서의 첫 식입니다. 3.2절의 작업 공간 반지름도 같은 식에서 나옵니다.
+
+## 머리말
+
+::fig 원문 그림 1: 삼각형. 각 $\alpha$(또는 $A$), $\beta$(또는 $B$), $\gamma$(또는 $C$)는 각각 변 $a$, $b$, $c$의 맞은편에 있습니다. 아래 데모의 삼각형이 같은 이름을 씁니다.
+
+삼각법(trigonometry)에서 **코사인 법칙(law of cosines)**(**코사인 공식**, **코사인 규칙**, **알카시의 정리(Al-Kashi's theorem)** 라고도 합니다)은 삼각형의 변의 길이와 한 각의 코사인 사이의 관계입니다. 변이 $a$, $b$, $c$이고 각각의 맞은편 각이 $\alpha$, $\beta$, $\gamma$인 삼각형(그림 1)에 대해 코사인 법칙은 다음과 같습니다.
+
+$$
+\begin{align}
+c^2 &= a^2 + b^2 - 2ab\cos\gamma, \\[3mu]
+a^2 &= b^2+c^2-2bc\cos\alpha, \\[3mu]
+b^2 &= a^2+c^2-2ac\cos\beta.
+\end{align}
+$$
+
+코사인 법칙은 직각삼각형에서만 성립하는 피타고라스 정리(Pythagorean theorem)를 일반화합니다. $\gamma$가 직각이면 $\cos\gamma = 0$이고, 코사인 법칙은 $c^2 = a^2 + b^2$로 줄어듭니다.
+
+코사인 법칙은 세 변이 모두 주어지거나, 두 변과 그 끼인각이 주어졌을 때 삼각형을 푸는 데 유용합니다.
+
+::demo cos
+
+## 삼각형 풀이에 쓰기 (Use in solving triangles)
+
+::fig 원문 그림 3: 코사인 법칙의 활용. 모르는 변과 모르는 각. 원문의 다른 그림: 변 $b$, $c$와 각 $\gamma$가 주어지면 $a$의 해가 두 개일 때가 있음. 그림은 옮기지 않았습니다.
+
+이 정리는 삼각형의 풀이(solution of triangles)에 쓰입니다. 즉 다음을 구합니다(그림 3 참고).
+
+- 두 변과 그 사이의 각을 알 때, 삼각형의 셋째 변:
+$$
+c = \sqrt{a^2+b^2-2ab\cos\gamma}\,;
+$$
+- 세 변을 알 때, 삼각형의 각:
+$$
+\gamma = \arccos\left(\frac{a^2+b^2-c^2}{2ab}\right)\,;
+$$
+- 두 변과 그중 한 변의 맞은편 각을 알 때, 삼각형의 셋째 변(이 변은 사인 법칙을 두 번 적용해서 구할 수도 있습니다[^1]):
+$$
+a=b\cos\gamma \pm \sqrt{c^2 -b^2\sin^2\gamma}\,.
+$$
+
+[^1]: (원문 주석) 변 $b$, $c$와 각 $\gamma$가 주어지면 사인 법칙으로 $\sin \beta$를 구할 수 있고, 각 $\beta$는 많아야 두 가지 가능성이 남습니다. 세 내각의 합이 평각이므로 어느 쪽을 고르든 $\alpha$가 정해집니다. 마지막으로 사인 법칙을 한 번 더 적용하면 $c$, $\gamma$, $\alpha$로부터 $a$를 구할 수 있습니다.
+
+삼각형이 매우 뾰족하면, 즉 $c$가 $a$와 $b$에 비해 작거나 $\gamma$가 1에 비해 작으면, 이 공식들은 부동소수점(floating point) 계산에서 큰 반올림 오차(round-off error)를 냅니다. 각의 코사인 값이 1보다 조금 크게 나오는 일까지 생길 수 있습니다.
+
+::note 마지막 문장은 코드에서 실제로 일어납니다. 역기구학에서 목표가 작업 공간 경계에 있으면 $\cos\theta_2$ 계산 값이 1.0000000000000002처럼 1을 살짝 넘어 `np.arccos`가 `nan`을 낼 수 있습니다. 그래서 `np.clip(c2, -1.0, 1.0)`처럼 범위를 잘라 두는 코드를 자주 봅니다.
+
+세 번째 공식은 이차 방정식(quadratic equation) $a^2 - 2ab \cos \gamma + b^2 - c^2 = 0$을 $a$에 대해 푼 결과입니다. 이 방정식의 양의 해는 2개, 1개, 0개일 수 있으며, 이는 주어진 자료로 만들 수 있는 삼각형의 개수에 대응합니다. $b \sin \gamma < c < b$이면 양의 해가 두 개, $c = b \sin \gamma$이면 양의 해가 하나뿐이고, $c < b \sin \gamma$이면 해가 없습니다. 이런 여러 경우는 변-변-각 합동의 모호성(side-side-angle congruence ambiguity)으로도 설명됩니다.
+
+::note 2링크 팔에 옮기면 다음과 같습니다. 어깨에서 목표까지의 거리를 $r$, 팔꿈치 안쪽 각을 $\gamma$라 하면 $r^2 = L_1^2 + L_2^2 - 2L_1L_2\cos\gamma$입니다. 교재의 팔꿈치 관절각 $\theta_2$는 위팔 연장선에서 꺾인 각이라서 $\gamma = \pi - \theta_2$이고, 대입하면 $\cos\theta_2 = (x^2 + y^2 - L_1^2 - L_2^2)/(2L_1L_2)$가 됩니다. 이 값의 절댓값이 1보다 크면 답이 없고, 1이면 하나, 1보다 작으면 팔꿈치 위와 아래 두 개입니다.
+
+::class s34 | 3.4절: 팔꿈치 각도를 코사인 법칙으로 구하는 단계
+
+::skip 역사 (History) | 유클리드 『원론』 II권 12–13 명제의 기하학적 형태부터 알바타니, 알비루니, 알투시, 알카시, 레기오몬타누스, 비에트 등을 거친 발전 과정을 다룹니다.
+
+## 증명 (Proofs)
+
+원문의 증명 절에는 여러 증명이 실려 있습니다. 아래에는 좌표와 벡터를 쓰는 두 증명만 옮겼습니다. 둘 다 순기구학 계산과 같은 도구를 씁니다.
+
+::skip 피타고라스 정리를 이용한 증명 (Using the Pythagorean theorem) | 둔각인 경우와 예각인 경우로 나누어 수선을 내리고 피타고라스 정리를 적용하는 고전적인 증명입니다. 예각인 경우의 다른 증명도 있습니다.
+::skip 세 높이로부터 (From three altitudes) | 세 꼭짓점에서 내린 수선이 대변을 나누는 길이를 이용한 증명입니다.
+::skip 프톨레마이오스 정리를 이용한 증명 (Using Ptolemy's theorem) | 외접원에 내접하는 사다리꼴에 프톨레마이오스 정리를 적용합니다.
+::skip 넓이 비교에 의한 증명 (By comparing areas) | 각 변 위에 정사각형을 그리고 넓이를 나누어 비교하는 증명입니다.
+
+### 데카르트 좌표 (Cartesian coordinates)
+
+::fig 원문 그림 4: 좌표 기하 증명. 옮기지 않았습니다.
+
+변의 길이가 $a$, $b$, $c$이고, $\theta$가 길이 $c$인 변의 맞은편 각의 크기인 삼각형을 생각합시다. 그림 4처럼 삼각형의 세 점의 성분을 정하면, 이 삼각형을 변 $a$가 $x$축을 따라 놓이고 각 $\theta$가 원점에 오도록 데카르트 좌표계(Cartesian coordinate system)에 놓을 수 있습니다.
+
+$$
+A = (b \cos\theta, b \sin\theta), B = (a, 0), \text{ and } C = (0, 0).
+$$
+
+거리 공식(distance formula)에 따라
+
+$$
+c = \sqrt{(a - b \cos\theta)^2 + (0 - b \sin\theta)^2}.
+$$
+
+양변을 제곱하고 정리하면
+
+$$
+\begin{align}
+c^2 &=  (a - b \cos\theta)^2 + (- b \sin\theta)^2 \\
+    &=  a^2 - 2 a b \cos\theta+ b^2 \cos^2 \theta+ b^2 \sin^2 \theta\\
+    &=  a^2 + b^2 (\sin^2 \theta+ \cos^2 \theta) - 2 a b \cos\theta\\
+    &=  a^2 + b^2  - 2 a b \cos\theta.
+\end{align}
+$$
+
+이 증명의 장점은 각 $\gamma$가 예각인지, 직각인지, 둔각인지에 따라 경우를 나눌 필요가 없다는 것입니다. 하지만 『원론』 II.12–13과 이후 알투시, 알카시 등이 따로 다룬 경우들도, 부호 있는 길이와 넓이, 부호 있는 코사인이라는 개념을 쓰면 완전한 데카르트 좌표계 없이도 하나로 합칠 수 있었습니다.
+
+::note 원문은 이 절에서 같은 각을 앞에서는 $\theta$, 마지막 문단에서는 $\gamma$라고 부릅니다. 같은 각입니다.
+
+::skip 원의 기하를 이용한 증명 (Using circle geometry) | 원과 할선, 접선의 성질(방멱 정리)로 증명합니다.
+::skip 사인 법칙을 이용한 증명 (Using the law of sines) | 사인 법칙과 삼각 함수 덧셈 공식으로 코사인 법칙을 이끌어 냅니다.
+
+### 벡터를 이용한 증명 (Using vectors)
+
+::fig 원문 그림: 각 $\theta$를 사이에 둔 벡터 변 $\mathbf a$, $\mathbf b$로 이루어진 삼각형.
+
+다음과 같이 적습니다.
+
+$$
+\overrightarrow{CB}=\vec{a},\ \overrightarrow{CA}=\vec{b},\ \overrightarrow{AB}=\vec{c}
+$$
+
+그러므로
+
+$$
+\vec{c} = \vec{a}-\vec{b}
+$$
+
+양변을 각각 자기 자신과 내적(dot product)하면
+
+$$
+\begin{align}
+\vec{c}\cdot\vec{c} &= (\vec{a}-\vec{b})\cdot(\vec{a}-\vec{b}) \\
+\Vert\vec{c}\Vert^2 &= \Vert\vec{a}\Vert^2 + \Vert\vec{b}\Vert^2 - 2\,\vec{a}\cdot\vec{b}
+\end{align}
+$$
+
+다음 항등식을 쓰면
+
+$$
+\vec{u}\cdot\vec{v} = \Vert\vec{u}\Vert\,\Vert\vec{v}\Vert \cos\angle(\vec{u},\ \vec{v})
+$$
+
+다음에 이릅니다.
+
+$$
+\Vert\vec{c}\Vert^2 = \Vert\vec{a}\Vert^2 + {\Vert\vec{b}\Vert}^2 - 2\,\Vert\vec{a}\Vert\!\;\Vert\vec{b}\Vert \cos\angle(\vec{a}, \ \vec{b})
+$$
+
+이것으로 결과가 나옵니다.
+
+::note 2링크 팔에서 위팔 벡터 $\mathbf u$와 아래팔 벡터 $\mathbf v$를 더하면 손끝 벡터 $\mathbf r = \mathbf u + \mathbf v$입니다. 같은 계산을 하면 $\lVert\mathbf r\rVert^2 = L_1^2 + L_2^2 + 2L_1L_2\cos\theta_2$가 나옵니다. 여기서 $\theta_2$는 두 벡터 사이의 각이라서 부호가 $+$입니다.
+
+## 이등변인 경우 (Isosceles case)
+
+$a = b$일 때, 즉 삼각형이 각 $\gamma$에 붙은 두 변의 길이가 같은 이등변삼각형(isosceles triangle)일 때 코사인 법칙은 매우 간단해집니다. $a^2 + b^2 = 2a^2 = 2ab$이므로 코사인 법칙은 다음이 됩니다.
+
+$$
+\cos\gamma = 1 - \frac{c^2}{2a^2}
+$$
+
+또는
+
+$$
+c^2 = 2a^2 (1 - \cos\gamma).
+$$
+
+::skip 사면체에 대한 유사 공식 (Analogue for tetrahedra) | 네 면의 넓이와 이면각(dihedral angle)으로 쓴 코사인 법칙의 고차원 판입니다.
+
+## 작은 각에 알맞은 형태 (Version suited to small angles)
+
+각 $\gamma$가 작고 이웃한 두 변 $a$와 $b$의 길이가 비슷하면, 표준형 코사인 법칙의 우변은 수치 계산에서 파국적 상쇄(catastrophic cancellation)를 겪습니다. 이것이 중요한 문제가 되는 상황에서는, 하버사인 공식(haversine formula)과 비슷한, 수학적으로 동치인 다음 형태가 쓸모 있을 수 있습니다.
+
+$$
+\begin{align}
+c^2 &= (a - b)^2 + 4ab\sin^2\left(\frac{\gamma}{2}\right) \\
+& = (a - b)^2 + 4ab\operatorname{haversin}(\gamma).
+\end{align}
+$$
+
+각이 무한히 작아지는 극한에서 코사인 법칙은 원호의 길이 공식 $c = a \gamma$로 줄어듭니다.
+
+::skip 비유클리드 기하학에서 (In non-Euclidean geometry) | 구면과 쌍곡면 위의 코사인 법칙입니다.
+::skip 다면체 (Polyhedra) | 다면체로 일반화한 코사인 법칙입니다.
+::skip 관련 항목, 주석, 참고 문헌, 외부 링크 | 링크와 출처 목록입니다.
