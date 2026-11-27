@@ -1,0 +1,143 @@
+@key er
+@en Euler–Rodrigues formula
+@ko 오일러-로드리게스 공식
+@why 수업 3.3절의 `axis_rotation`(원본 이름 축_회전)은 "단위 축 $\hat{\mathbf k}$를 중심으로 각 $q$만큼 회전"하는 행렬을 만듭니다. 이 문서의 행렬은 같은 회전을 매개변수 네 개로 쓴 것이고, 결과 행렬은 같습니다(아래 데모와 번역자의 수치 확인).
+
+## 머리말
+
+수학과 역학(mechanics)에서 **오일러-로드리게스 공식(Euler–Rodrigues formula)** 은 3차원에서 벡터의 회전을 기술합니다. 로드리게스 회전 공식(Rodrigues' rotation formula)에 바탕을 두지만, 다른 매개변수화를 씁니다.
+
+::note 원문 맨 위에는 "로드리게스 회전 공식과 혼동하지 마십시오"라는 안내가 있습니다. 두 공식은 같은 회전을 다르게 씁니다.
+
+회전은 레온하르트 오일러(Leonhard Euler)에게서 온 네 개의 **오일러 매개변수(Euler parameters)** 로 기술됩니다. 회전한 점의 위치를 계산하는 방법인 로드리게스 회전 공식(올랭드 로드리게스(Olinde Rodrigues)의 이름을 땄습니다)은 비행 시뮬레이터와 컴퓨터 게임 같은 일부 소프트웨어 응용에 쓰입니다.
+
+## 정의 (Definition)
+
+원점을 중심으로 한 회전은 다음을 만족하는 네 실수 $a$, $b$, $c$, $d$로 나타냅니다.
+
+$$
+a^2 + b^2 + c^2 + d^2 = 1.
+$$
+
+회전을 적용하면 위치 $\vec x$에 있는 점이 새 위치로 돌아갑니다.
+
+$$
+\vec x' = \begin{pmatrix} a^2+b^2-c^2-d^2 & 2(bc-ad) & 2(bd + ac) \\
+                                       2(bc+ad) & a^2+c^2-b^2-d^2 & 2(cd - ab) \\
+                                       2(bd-ac) & 2(cd+ab) & a^2+d^2-b^2-c^2 \end{pmatrix}\vec x.
+$$
+
+### 벡터 형식 (Vector formulation)
+
+매개변수 $a$를 *스칼라* 매개변수, $\vec \omega = (b, c, d)$를 *벡터* 매개변수라고 부를 수 있습니다. 표준 벡터 표기로 쓰면 로드리게스 회전 공식은 다음과 같은 간결한 꼴이 됩니다.
+
+$$
+\boxed{\;\vec x ' = \vec x + 2a(\vec \omega\times\vec x) + 2\left (\vec \omega\times(\vec \omega\times\vec x)\right )\;}
+$$
+
+::demo rodrigues
+
+### 대칭 (Symmetry)
+
+매개변수 $(a, b, c, d)$와 $(-a, -b, -c, -d)$는 같은 회전을 기술합니다. 이 대칭을 빼면, 네 매개변수의 각 조합은 3차원 공간의 회전 하나를 유일하게 기술합니다.
+
+### 회전의 합성 (Composition of rotations)
+
+두 회전의 합성은 그 자체로 회전입니다. $(a_1, b_1, c_1, d_1)$과 $(a_2, b_2, c_2, d_2)$를 두 회전의 오일러 매개변수라고 합시다. 합성 회전(회전 1 다음에 회전 2)의 매개변수는 다음과 같습니다.
+
+$$
+\begin{align}
+a & = a_1a_2 - b_1b_2 - c_1c_2 - d_1d_2; \\
+b & = a_1b_2 + b_1a_2 - c_1d_2 + d_1c_2; \\
+c & = a_1c_2 + c_1a_2 - d_1b_2 + b_1d_2; \\
+d & = a_1d_2 + d_1a_2 - b_1c_2 + c_1b_2.
+\end{align}
+$$
+
+$a^2 + b^2 + c^2 + d^2 = 1$임을 확인하는 것은 지루하지만 간단합니다. (이는 본질적으로 오일러의 네 제곱수 항등식(Euler's four-square identity)입니다.)
+
+::note 번역자가 무작위 회전 200쌍으로 확인한 결과, 이 공식으로 만든 행렬은 모두 $R_2 R_1$(먼저 $R_1$, 다음 $R_2$)과 일치했습니다.
+
+## 회전각과 회전축 (Rotation angle and rotation axis)
+
+3차원에서 원점을 중심으로 한 회전은 회전축(단위 벡터 $\vec k = (k_x, k_y, k_z)$로 나타냅니다)과 회전각 $\varphi$로 유일하게 정해집니다. 이 회전의 오일러 매개변수는 다음과 같이 계산합니다.
+
+$$
+\begin{align}
+a & = \cos \frac{\varphi}{2}; \\
+b & = k_x \sin \frac{\varphi}{2}; \\
+c & = k_y \sin \frac{\varphi}{2}; \\
+d & = k_z \sin \frac{\varphi}{2}.
+\end{align}
+$$
+
+$\varphi$를 한 바퀴인 360도만큼 늘리면 사인과 코사인의 인자는 180도만 늘어난다는 점에 주의하십시오. 그러면 나오는 매개변수는 원래 값의 부호를 뒤집은 $(-a, -b, -c, -d)$이며, 같은 회전을 나타냅니다.
+
+특히 항등 변환(영 회전, $\varphi = 0$)은 매개변수 값 $(a, b, c, d) = (\pm 1, 0, 0, 0)$에 대응합니다. 어떤 축을 중심으로든 180도 회전하면 $a = 0$이 됩니다.
+
+::note 이 값을 정의 절의 행렬에 넣으면 변환 행렬 문서의 "3차원 회전" 행렬과 원소 하나하나가 같아집니다. 번역자가 무작위 축과 각 200개로 확인했습니다. 수업 3.3절의 $R = I + \sin q\,K + (1 - \cos q)K^2$($K\mathbf v = \hat{\mathbf k}\times\mathbf v$)도 같은 행렬입니다. 벡터 형식에 $a = \cos\frac q2$, $\vec\omega = \sin\frac q2\,\hat{\mathbf k}$를 넣고 $2\sin\frac q2\cos\frac q2 = \sin q$, $2\sin^2\frac q2 = 1 - \cos q$를 쓰면 바로 나옵니다.
+
+::class s33 | 3.3절: 축과 각도로 회전 행렬 만들기
+
+## 쿼터니언과의 관계 (Connection with quaternions)
+
+오일러 매개변수는 쿼터니언(quaternion)의 계수로 볼 수 있습니다. 스칼라 매개변수 $a$는 실수부이고, 벡터 매개변수 $b$, $c$, $d$는 허수부입니다. 그래서 다음 쿼터니언을 얻습니다.
+
+$$
+q = a + bi + cj + dk,
+$$
+
+이것은 길이가 1인 쿼터니언(또는 버서(versor))입니다. 다음이 성립하기 때문입니다.
+
+$$
+\left\|q\right\|^2 = a^2 + b^2 + c^2 + d^2 = 1.
+$$
+
+가장 중요한 점은, 위의 회전 합성 식이 정확히 쿼터니언의 곱셈 $q = q_2 \, q_1$의 식이라는 것입니다. 다시 말해 곱셈을 갖춘 단위 쿼터니언의 군은, 음의 부호를 같은 것으로 보면(modulo), 합성을 갖춘 회전의 군과 동형(isomorphic)입니다.
+
+그래서 3차원 회전은 단위 쿼터니언 $q$로 나타낼 수 있습니다.
+
+$$
+q = \cos \frac{\varphi}{2} + \mathbf{k} \sin \frac{\varphi}{2} = a + \vec\omega,
+$$
+
+여기서
+
+- $\cos \tfrac{\varphi}{2}$는 스칼라(실수) 부분,
+- $\mathbf{k} \sin \tfrac{\varphi}{2}$는 벡터(허수) 부분,
+- $\mathbf{k}$는 회전축을 나타내는 단위 벡터입니다.
+
+순허수 쿼터니언(pure quaternion)으로 본 3차원 벡터 $\mathbf{v}$에 대해, 회전한 벡터 $\mathbf{v}'$는 다음과 같습니다.
+
+$$
+\mathbf{v}' = q \mathbf{v} q^{-1},
+$$
+
+여기서 $q^{-1} = \cos \tfrac{\varphi}{2} - \mathbf{k} \sin \tfrac{\varphi}{2} = a - \vec\omega$입니다.
+
+앞의 식이 오일러-로드리게스 식과 동치라는 것은, 교환 관계(commutation relationship)
+
+$$
+q_2 q_1 = q_1 q_2 - 2 \mathbf{k_1} \times \mathbf{k_2}
+$$
+
+와 $qq^{-1}=1$이라는 사실을 이용해 다음과 같이 보일 수 있습니다.
+
+$$
+\begin{align}
+q \mathbf{v} q^{-1} &= q(q^{-1}\mathbf{v} - 2(-\vec\omega)\times\mathbf{v}) \\
+&= \cancel{qq^{-1}}\mathbf{v}+\underbrace{(a+\vec\omega)}_q(2\vec\omega\times\mathbf{v}) \\
+&= \mathbf{v} + 2a(\vec\omega\times\mathbf{v}) + 2(\cancel{-\vec\omega\cdot(\vec\omega\times\mathbf{v})} + \vec\omega\times(\vec\omega\times\mathbf{v})) \\
+&= \mathbf{v} + 2a(\vec\omega\times\mathbf{v}) + 2(\vec\omega\times(\vec\omega\times\mathbf{v}))
+\end{align}
+$$
+
+여기서 끝에서 둘째 등호에서는 서로 수직인 두 벡터의 내적이 0이라는 점을 썼습니다.
+
+::note 원문은 네 줄을 `\phantom`으로 줄 맞춤했고, 둘째 줄의 $qq^{-1}$은 원문 TeX에 `qq^-1`로 적혀 있습니다. 여기서는 `align`으로 줄을 맞추고 $qq^{-1}$로 고쳐 적었습니다. 수식의 내용은 같습니다. 원문의 교환 관계 식은 단위 축 $\mathbf k_1$, $\mathbf k_2$가 아닌 각 쿼터니언의 벡터 부분에 대한 관계로 읽어야 위 계산과 맞습니다.
+
+::note 교재 2장 2.6절의 쿼터니언, MuJoCo가 쓰는 `quat`, SciPy의 `Rotation.as_quat()`이 이 네 수입니다. 다만 순서가 다릅니다. MuJoCo는 $(a, b, c, d)$처럼 스칼라를 앞에, SciPy는 기본값으로 $(b, c, d, a)$처럼 스칼라를 뒤에 둡니다.
+
+::skip SU(2) 스핀 행렬과의 관계 (Connection with SU(2) spin matrices) | 같은 회전을 복소 2×2 행렬 $U = aI - ib\sigma_x - ic\sigma_y - id\sigma_z$(파울리 행렬)로 쓰고, $U X U^\dagger$로 회전하는 방법과 Spin(3)에서 SO(3)로의 이중 피복을 설명합니다.
+::skip 케일리-클라인 매개변수 (Cayley–Klein parameters) | 위 SU(2) 행렬의 원소 $\alpha, \beta, \gamma, \delta$를 케일리-클라인 매개변수로 부르는 방식, 책마다 다른 부호 약속, 이 매개변수로 다시 쓴 회전 행렬, 자이로스코프 동역학에서의 쓰임을 다룹니다.
+::skip 관련 항목, 주석, 더 읽을거리, 참고 문헌 | 링크와 출처 목록입니다.

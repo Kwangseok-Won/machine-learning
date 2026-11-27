@@ -2,7 +2,7 @@
 
 Titles and levels of the 51 ladder problems are read from the saved lesson pages
 (lessons/lesson_<id>.html, through verify.parse_page). The rest of the Kit comes
-from ../learn/programmers_kit.json. The hints are written by hand, and the last
+from ../data/programmers_kit.json. The hints are written by hand, and the last
 sentence of every third hint is generated from EDGES, the same inputs that
 check_ladder.py runs through the answer key (solutions.py).
 
@@ -14,7 +14,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KIT_JSON = os.path.join(os.path.dirname(HERE), "learn", "programmers_kit.json")
+KIT_JSON = os.path.join(os.path.dirname(HERE), "data", "programmers_kit.json")
 OUT = os.path.join(HERE, "ladder.json")
 LESSON_URL = "https://school.programmers.co.kr/learn/courses/30/lessons/%d"
 ARTIFACT_ORDER = "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f"
@@ -96,7 +96,7 @@ HINTS = {
     120861: ("구현", [
         "방향키마다 좌표를 한 칸씩 옮기되, 판 밖으로 나가는 이동은 무시하는 구현 문제입니다.",
         "x가 갈 수 있는 끝은 가로 크기를 2로 나눈 몫이고, y의 끝도 세로 크기로 같게 정합니다. 방향 이름을 키로, 이동량을 값으로 담은 딕셔너리를 두면 편합니다.",
-        "방향키를 하나씩 보며 다음 좌표를 먼저 계산하고, 두 축 모두 범위 안일 때만 현재 좌표를 바꿉니다. 가로와 세로 크기를 서로 바꿔 쓰는 실수가 잦습니다."]),
+        "방향키를 하나씩 보며 다음 좌표를 먼저 계산하고, 두 축 모두 범위 안일 때만 좌표를 바꿉니다. 가로와 세로 크기를 서로 바꿔 쓰는 실수가 잦습니다."]),
     120866: ("2차원 리스트", [
         "2차원 리스트를 칸마다 돌며 지뢰 주변을 위험 지역으로 표시하는 문제입니다.",
         "지뢰 하나는 자기 칸을 포함한 3x3 범위를 위험하게 만듭니다. 위험 표시는 원래 board와 따로, 좌표 집합이나 새 2차원 리스트에 담습니다.",
@@ -264,7 +264,7 @@ HINTS = {
     86971: ("완전탐색", [
         "전선을 하나씩 끊어 보는 완전탐색에, 끊은 뒤 한쪽 크기를 세는 BFS를 더한 문제입니다.",
         "트리는 전선 하나를 끊으면 정확히 두 덩어리가 됩니다. 한쪽 송전탑 수 a만 세면 다른 쪽은 n에서 a를 뺀 값입니다.",
-        "끊을 전선마다 나머지 전선으로 인접 리스트를 만들고, 1번 탑에서 BFS로 닿는 탑 수를 셉니다. 절댓값을 빼먹으면 음수 차이가 최소로 뽑힙니다."]),
+        "끊을 전선마다 남은 전선으로 인접 리스트를 만들고, 1번 탑에서 BFS로 닿는 탑 수를 셉니다. 절댓값을 잊으면 음수 차이가 최소로 뽑힙니다."]),
     # ------------------------------------------------------------ stage 9
     42626: ("힙", [
         "가장 작은 두 값을 되풀이해 꺼내는 문제입니다. 힙을 씁니다.",
@@ -281,7 +281,7 @@ HINTS = {
     42860: ("탐욕법", [
         "위아래 조작과 좌우 이동을 따로 계산해 더하는 문제입니다. 좌우 이동은 몇 가지 경로를 비교합니다.",
         "위아래 횟수는 글자마다 A에서 위로 가는 수와 아래로 도는 수 중 작은 값입니다. 좌우 이동은 이어진 A 구간을 건너뛰는 방법에 달려 있습니다.",
-        "오른쪽으로만 가는 길이로 시작해, 위치 i마다 뒤로 이어진 A 구간의 끝 j를 찾아 i까지 갔다 돌아와 j로 가는 길과 j를 먼저 다녀와 i로 가는 길을 비교합니다. 한쪽만 따지면 틀립니다."]),
+        "오른쪽으로만 가는 길이로 시작합니다. 위치 i마다 뒤에 이어진 A들을 건너뛴 첫 위치 j를 찾고, i를 먼저 다녀오는 길과 왼쪽으로 j를 먼저 다녀오는 길을 비교합니다. 한쪽만 따지면 틀립니다."]),
     # ------------------------------------------------------------ stage 10
     12945: ("DP", [
         "앞의 두 값으로 다음 값을 만드는 DP 문제입니다. 반복문으로 차례로 채웁니다.",
@@ -359,7 +359,7 @@ EDGES = {
 
 # Edge inputs too long to print; described in words (the maps themselves are in EDGES).
 EDGE_TEXT = {
-    159993: "첫 줄이 SEOOL 이고 나머지가 모두 O 인 5x5 지도, 그리고 L 의 상하좌우가 X 인 지도를 넣어 보세요.",
+    159993: "첫 줄이 SEOOL이고 나머지 칸이 모두 O인 5x5 지도와, L의 상하좌우가 모두 X인 지도를 넣어 보세요.",
 }
 
 
@@ -381,7 +381,8 @@ def show(args):
 def edge_sentence(lesson_id):
     if lesson_id in EDGE_TEXT:
         return EDGE_TEXT[lesson_id]
-    return ", ".join(show(args) for args in EDGES[lesson_id]) + " 를 넣어 보세요."
+    # A fixed noun before the particle keeps 을/를 right whatever the inputs end with.
+    return ", ".join(show(args) for args in EDGES[lesson_id]) + " 입력을 넣어 보세요."
 
 
 def load(name):

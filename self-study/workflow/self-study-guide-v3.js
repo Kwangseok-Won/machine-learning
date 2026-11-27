@@ -1,16 +1,18 @@
 export const meta = {
   name: 'self-study-guide',
-  description: 'Build the interactive self-study guide: verified problem ladder, computed drills, a map of the course materials and links, the page, then an independent review and repair',
+  description: 'Finish the self-study guide one agent at a time: drills, KakaoTalk notes, materials map, page, independent review and repair, then publish',
   whenToUse: 'Building the Korean interactive self-study guide for the robotics bootcamp learner',
   phases: [
-    { title: 'Data', detail: 'Three agents in parallel: problem ladder with verified hints, computed drills, materials map' },
+    { title: 'Data', detail: 'One agent at a time: computed drills, KakaoTalk notes, materials map (the ladder is already done)' },
     { title: 'Page', detail: 'One agent builds the page, build script and smoke test' },
     { title: 'Review', detail: 'One independent agent re-checks everything, fixes what it finds, and looks at the rendered page' },
-    { title: 'Handoff', detail: 'Publish the pages, then copy the sources into a branch with handoff notes and push under the learner condition' },
+    { title: 'Publish', detail: 'Publish the guide, then republish the tracing page with its heading fix' },
   ],
 }
 
-const SP = 'C:/Users/user/AppData/Local/Temp/claude/d8d90c83e58c7dac/cf434ec8-b3f1-4d5e-aae2-b836748b9ca0/scratchpad'
+// 2026-11-13: moved from the old session scratchpad into the worktree (see ../HANDOFF.md).
+// SP is now the self-study folder: SP/trainer, SP/report/deep_research_report.md, SP/data/programmers_kit.json.
+const SP = 'C:/opt/sesac/machine-learning-self-study/self-study'
 const G = SP + '/guide'
 const PY = 'C:/opt/sesac/machine-learning/.venv/Scripts/python.exe'
 const DTS = 'C:/Users/user/AppData/Local/Temp/claude/bundled-skills/2.1.322/72e8ccbffb6fa9c413ee5c410523ba32/artifact-capabilities/0.2.96'
@@ -21,8 +23,10 @@ We are building a Korean self-study guide page for one learner: an adult in a ro
 
 FOLDERS
 - G = ${G}  (work only here; create files here)
-- SP = ${SP}  (read-only reference material)
-- Never modify anything under C:/opt/sesac or C:/opt/sesac2026.
+- SP = ${SP}  (read-only reference material: SP/trainer holds the sibling tracing page, SP/report/deep_research_report.md the research report, SP/data/programmers_kit.json the Kit list)
+- SP is the self-study folder of a git worktree on branch self-study/handoff. Never run git commands that change state (add, commit, stash, checkout, reset, push).
+- Never modify anything outside G unless your task names the file. In particular never modify C:/opt/sesac/machine-learning (the learner's main checkout, which holds their uncommitted work), C:/opt/sesac/exercise or C:/opt/sesac2026.
+- Do not start other agents or workflows; do the work yourself.
 - PRIVACY: never open anything under C:/opt/sesac2026/members (other students' files), and never open image files under C:/opt/sesac/machine-learning/tmp (chat screenshots may show other people's messages).
 
 GROUND RULES
@@ -49,7 +53,7 @@ YOUR TASK: build and verify the problem ladder data.
 
 INPUTS
 - G/lessons/lesson_<id>.html: saved Programmers pages for 51 problems. The title is in the attribute data-lesson-title, the level in data-challenge-level, and the sample cases are in the first HTML table whose last header cell is return, result or answer (cells are Python-like literals; true/false are lowercase).
-- SP/learn/programmers_kit.json: the whole "코딩테스트 고득점 Kit" as rows [part_id, lesson_id, title, "Level N", finished_text]. Part names: 12077 해시, 12081 스택/큐, 12117 힙, 12198 정렬, 12230 완전탐색, 12244 탐욕법, 12263 동적계획법, 12421 DFS/BFS, 12486 이분탐색, 14393 그래프.
+- SP/data/programmers_kit.json: the whole "코딩테스트 고득점 Kit" as rows [part_id, lesson_id, title, "Level N", finished_text]. Part names: 12077 해시, 12081 스택/큐, 12117 힙, 12198 정렬, 12230 완전탐색, 12244 탐욕법, 12263 동적계획법, 12421 DFS/BFS, 12486 이분탐색, 14393 그래프.
 
 STEPS
 1. Write G/solutions.py with one function s<id>(...) per problem (51 functions), and G/verify.py that parses every page's sample table and runs the matching function. Every sample row must pass. This is a private answer key that keeps the hints honest; it is never shown to the learner.
@@ -155,7 +159,7 @@ YOUR TASK: build G/materials.json, the data for the page's "자료 지도" tab: 
 
 INPUTS
 1. Study plan: "C:/opt/sesac/machine-learning/tmp/duck.ai/duck.ai_2026-11-04_11-37-19 - study-plan.md" (1,169 lines; a 2026-11-04 chat with another AI, nine prompts: target-number DFS and its complexity, BFS, gradient-descent code from a PyTorch textbook, dataset and model-weight downloads, similarity metrics (cosine, Euclidean, Manhattan, MSE), and a long-range math and physics route for robotics built from the Korean high-school curriculum). Read it in chunks with your file-reading tool. The learner asked us specifically to review this file.
-2. Course materials: C:/opt/sesac2026 (about 14 PDFs, 3 Markdown files and 1 text file; folders 1015, 알고리즘, 인공지능, plus a file named AI). Skip members/. Use pdfinfo for page counts and pdftotext to read headings and the passages you check.
+2. Course materials: C:/opt/sesac2026 (about 14 PDFs, 3 Markdown files and 1 text file; folders 1015, 알고리즘, 인공지능, plus a file named AI). Skip members/: do not list, glob or grep inside it, so never search C:/opt/sesac2026 recursively; name the folders 1015, 알고리즘 and 인공지능 explicitly. Use pdfinfo for page counts and pdftotext to read headings and the passages you check. An earlier, unfinished attempt left G/_mat_txt/ (pdftotext output for the 14 course documents and the extra lecture below) and G/_mat_scripts/ (helper scripts); reuse them after checking each text file against its source (page count with pdfinfo), and extract anything missing.
 3. One extra lecture: "C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/오현수 physical AI 강의 261030.pdf". Skip every image file in tmp.
 4. The learner's link collection (below). Do NOT fetch these URLs; classify them from the URL and the learner's labels. When unsure what a link is, put it in a "나중에 볼 것" group instead of guessing.
 
@@ -217,6 +221,7 @@ INPUTS
 - G/ladder.json (stages with problems, three hints each, a "seen" flag; kit_rest), G/drills.json (placement, tools, parsons, breakit) and G/materials.json (plan_review, course, links, coverage) and G/kakao.json (groups and items describing the learner's KakaoTalk downloads). Read their shape with a short script; do not print them whole.
 - SP/trainer/page.template.html: a sibling page for the same learner. REUSE its visual system: the font link, the :root token block and both dark blocks, the grid-paper body background, and the panel, button, option, code and table styles. Do not invent a new palette or new typefaces. SP/trainer/build.py and SP/trainer/smoke.js show the build and test pattern to follow.
 - Type definitions for cloud storage: ${DTS}/db.d.ts and ${DTS}/user.d.ts (read the parts on doc(), get(), set(), DocumentSnapshot, the data/users path rule, and user.id()).
+- Skills: before writing the page, load the artifact-design and artifact-capabilities skills with your Skill tool if they are offered. Where their current rules or runtime API differ from this task text, follow the skills and list each difference in open_issues.
 
 OUTPUT FILES
 - G/page.template.html (the page with a /*__DATA__*/null placeholder), G/build.py (injects the four JSON files, writes G/honja.html, G/preview.html with the same local skeleton that SP/trainer/build.py uses, and G/page_script.js), G/smoke.js (Node test with a stub DOM). Run the build and the smoke test until they pass.
@@ -286,17 +291,17 @@ const REVIEW = `${COMMON}
 YOUR TASK: you did not build this. Check it independently, fix what is wrong in place, and report. Assume there are mistakes.
 
 WHAT EXISTS
-- G/ladder.json with G/solutions.py, G/verify.py, G/check_ladder.py; G/drills.json with G/gen_drills.py, G/check_drills.py; G/materials.json with G/user_links.txt and G/check_materials.py; G/page.template.html, G/build.py, G/honja.html, G/preview.html, G/page_script.js, G/smoke.js.
+- G/ladder.json with G/solutions.py, G/verify.py, G/check_ladder.py; G/drills.json with G/gen_drills.py, G/check_drills.py; G/materials.json with G/user_links.txt and G/check_materials.py; G/kakao.json with G/check_kakao.py; G/page.template.html, G/build.py, G/honja.html, G/preview.html, G/page_script.js, G/smoke.js.
 
 CHECKS
-1. Re-run verify.py, check_ladder.py, check_drills.py, check_materials.py, build.py and smoke.js. All must pass after your fixes.
+1. Re-run verify.py, check_ladder.py, check_drills.py, check_materials.py, check_kakao.py, build.py and smoke.js. All must pass after your fixes.
 2. Hints: for each of the 51 problems read the three hints next to its solution in solutions.py (a script can print them side by side, one stage at a time). Fix any hint that is wrong for the problem, contradicts the solution, gives the whole answer in hint 1, contains code beyond one short expression, breaks the copy rules, or sends the learner toward an approach that fails the time limit. Fix by editing make_ladder.py (or the data it reads) and regenerating.
 3. Drills: confirm that every placement answer equals real output, that every wrong option is really wrong, that each tools item has one defensible best answer, that each parsons snippet works in every ordering its groups allow and has no duplicate lines, and that exactly one breakit candidate fails. Fix the generator and regenerate.
 4a. kakao.json: every file it names exists in C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads, every image there is covered, and it holds technical content only (no names, phone numbers, chat text or descriptions of people); view three of those images to spot-check (allowed for this folder). 4. Materials: every URL in materials.json is in user_links.txt (no invented links); nothing mentions or quotes anything under C:/opt/sesac2026/members; each course error is real: reopen the cited page with pdftotext for at least three listed errors (or all, if fewer) and remove any you cannot confirm; plan_review verdicts are defensible for a beginner in a bootcamp.
 5. Page rules: starts with <title>; no <html>, <head>, <body>; no external URL is requested except fonts.googleapis.com (links the learner clicks are fine); no alert, confirm or prompt; every color in CSS comes from a var() except inside the token blocks; both dark blocks redefine the same tokens; side gutters use max(16px, env(...)); buttons are <button>. Cloud saving follows ${DTS}/db.d.ts: the document path has four segments, get() is time-limited, writes are single-flight and only on change, a null uid or null namespace falls back to local storage without errors.
 6. Facts on the 방법 and 로봇까지 tabs: every number, date and name must match this list, with nothing added: Shen & Tamkin 2026 score 17% lower; Carpenter 외 2013; Xie, Nelson & Ko 2018 with 24 novices; 47 new problems across stages 1 to 10; certificate fees 19,400원 and 30,300원; 2026 written 8월 7일~9월 1일, practical 10월 24일~11월 15일, final result 12월 11일; 2025 written 65 took it and 34 passed (52.3%), practical 24 and 11 (45.8%); 2019~2025 totals written 225 and 96, practical 68 and 41; criteria period 2025.1.1~2027.12.31; Techrraforming 640 written questions, 111 practical, 114 lectures, 12 C++/Python lectures, 5 algorithm lectures; hiring sample 국내 8건, 해외 19건.
 7. Look at the page: render G/preview.html with headless Edge at two sizes and read both images:
-   "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --no-first-run --user-data-dir=<a folder under G> --window-size=1280,2400 --virtual-time-budget=8000 --screenshot=<G/look_desktop.png> file:///<path to preview.html>
+   "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --no-first-run --user-data-dir=<G/edge-profile; keep the edge prefix so git ignores it> --window-size=1280,2400 --virtual-time-budget=8000 --screenshot=<G/look_desktop.png> file:///<path to preview.html>
    and again with --window-size=400,2400 into look_phone.png (the PNG may appear a moment after the command returns). Fix overlapping text, clipped controls, unreadable contrast, sideways scrolling at 400px, and anything that looks broken. Take one more pair of screenshots after fixing, at most.
 8. Read the learner-facing Korean once for the copy rules and for anything that would confuse a beginner. Fix it.
 
@@ -305,7 +310,7 @@ RETURN: what you found and fixed (file and short description each), the final ou
 const KAKAO = `${COMMON}
 YOUR TASK: describe the learner's KakaoTalk downloads for the guide's 자료 지도 tab. The learner confirmed that this folder holds AI-robotics material without sensitive information, so for this folder only the rule against opening images under tmp is lifted.
 
-INPUT: "C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/" (about 26 PNG and JPG images and one PDF lecture). Look at every image with your file-reading tool, which shows images. Skip the PDF: another agent covers it.
+INPUT: "C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/" (25 PNG and JPG images by our count and one PDF lecture; count them yourself). Look at every image with your file-reading tool, which shows images. Skip the PDF: another agent covers it.
 
 OUTPUT: G/kakao.json (UTF-8, ensure_ascii False):
 {"groups":[{"title":"","date":"YYYY-MM-DD","files":[""],"summary":""}],
@@ -320,6 +325,7 @@ Write G/check_kakao.py that asserts: every file named exists in that folder, eve
 RETURN: counts, the groups with their summaries, any errors found, and anything you could not read.
 `
 
+// HANDOFF ran on 2026-11-13 (worktree, commit, push). Kept for reference only; it is not run again and its paths predate the move.
 const HANDOFF = `${COMMON}
 YOUR TASK: the last step of this build. PART 1 publishes the pages if you have an Artifact tool. PART 2 prepares the move of this work to a fresh Claude Code session (a new local session, or a cloud session at claude.ai/code that clones the GitHub repository) and pushes it under the learner's condition.
 
@@ -347,28 +353,40 @@ Repository: C:/opt/sesac/machine-learning, remote origin https://github.com/Kwan
 RETURN: the guide URL (or why not), the trainer republish result, visibility, gh status, files committed, scan counts before and after, commit hash, push result, and the exact steps the learner must take before a cloud session can use the branch (install the Claude GitHub App on the repository from claude.ai/code, or run gh auth login and then /web-setup in Claude Code).
 `
 
+const PUBLISH = `${COMMON}
+YOUR TASK: publish the two pages. Your tools should include Artifact and Skill. If there is no Artifact tool, write "Artifact tool not available" in open_issues and stop.
+EXCEPTION TO THE FOLDER RULE, for this task only: you may edit SP/trainer/page.template.html and run the build inside SP/trainer, which rewrites its outputs there.
+
+0. Load the artifact-capabilities skill, and artifact-design if it is offered, with your Skill tool before any Artifact call.
+1. Gate. In G run "${PY}" build.py, node smoke.js, and "${PY}" on check_ladder.py, check_drills.py, check_materials.py and check_kakao.py. Publish the guide only if all of them pass. The independent review that ran just before you left these open issues: __REVIEW_ISSUES__ . If any of them means the page is broken or a check fails, do not publish the guide; report why.
+2. Read G/honja.html in full with your file-reading tool, in parts if needed: whoever publishes a page must have read all of it. Do not publish if it contains complete solution code for a Programmers problem, copied problem statements, phone numbers, the names or messages of private people, or anything from C:/opt/sesac2026/members.
+3. Publish G/honja.html as a new artifact with icon "ladder", description "프로그래머스 문제를 LLM 없이 혼자 푸는 실력을 수준 확인, 힌트 사다리, 다시 풀기 일정으로 기르는 자습 가이드", and capabilities {"db": {}, "user": {}} (use the config shape the skill gives if it differs). Record the URL. Then call Artifact once with action "read_db", that url, db_op "list" and collection "data/users/me"; an empty result is fine, an error is worth reporting.
+4. In SP/trainer/page.template.html change the table heading "네 코드의 같은 틀" to "네 가지 코드의 같은 틀". In SP/trainer run "${PY}" build.py and then node smoke.js page_script.js; both must pass. Call Artifact with action "read" and url https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f. Compare the published page with SP/trainer/kkeonaeneun.html using a script that prints only a short diff summary; the heading should be the only difference. If the published page has other changes that the local file lacks, do not publish; report them. Otherwise read SP/trainer/kkeonaeneun.html in full and publish it with that same url (no icon, no capabilities).
+
+RETURN: the guide URL (or why it was not published), the read_db result, the trainer diff summary and republish result, and the gate outputs.`
+
+// Rerun after a stop: pass args {skip: [names of finished steps]}; agents are idempotent, so a partly written step is checked and extended.
+const skip = args && Array.isArray(args.skip) ? args.skip : []
+const done = k => ({ summary: k + ' skipped: done in an earlier run', files: [], checks: [], open_issues: [] })
+
 phase('Data')
-const order = [[0, LADDER, 'data:ladder'], [1, DRILLS, 'data:drills'], [3, KAKAO, 'data:kakao'], [2, MATERIALS, 'data:materials']]
-const data = [null, null, null, null]
-for (const [i, P, L] of order) {
-  data[i] = await agent(P, { label: L, phase: 'Data', schema: OUT })
-  if (!data[i]) break
-}
-log('data stage: ' + ['ladder', 'drills', 'materials', 'kakao'].map((k, i) => k + ' ' + (data[i] ? 'ok' : 'failed')).join(', '))
-if (!data[0] || !data[1] || !data[2] || !data[3]) {
-  return { stage: 'data', ladder: data[0], drills: data[1], materials: data[2], note: 'A data agent failed; resume to retry it.' }
+const data = {}
+for (const [k, P] of [['drills', DRILLS], ['kakao', KAKAO], ['materials', MATERIALS]]) {
+  if (skip.includes(k)) { data[k] = done(k); continue }
+  data[k] = await agent(P, { label: 'data:' + k, phase: 'Data', schema: OUT, effort: 'high' })
+  log('data:' + k + (data[k] ? ' finished' : ' failed'))
+  if (!data[k]) return { stage: 'data', failed: k, data, note: 'Partial files stay in G. Rerun with args {skip: [finished steps]}.' }
 }
 
 phase('Page')
-const page = await agent(PAGE, { label: 'page:build', phase: 'Page', schema: OUT })
-if (!page) {
-  return { stage: 'page', ladder: data[0], drills: data[1], materials: data[2], page: null, note: 'The page agent failed; resume to retry it.' }
-}
+const page = skip.includes('page') ? done('page') : await agent(PAGE, { label: 'page:build', phase: 'Page', schema: OUT, effort: 'high', agentType: 'general-purpose' })
+if (!page) return { stage: 'page', data, note: 'The page agent failed. Rerun with args {skip: ["drills", "kakao", "materials"]}.' }
 
 phase('Review')
-const review = await agent(REVIEW, { label: 'review:repair', phase: 'Review', schema: OUT })
+const review = skip.includes('review') ? done('review') : await agent(REVIEW, { label: 'review:repair', phase: 'Review', schema: OUT })
+if (!review) return { stage: 'review', data, page, note: 'The review agent failed and nothing was published. Rerun with args {skip: ["drills", "kakao", "materials", "page"]}.' }
 
-phase('Handoff')
-const handoff = await agent(HANDOFF, { label: 'handoff:publish-and-push', phase: 'Handoff', schema: OUT })
+phase('Publish')
+const publish = await agent(PUBLISH.replace('__REVIEW_ISSUES__', () => JSON.stringify(review.open_issues || [])), { label: 'publish:pages', phase: 'Publish', schema: OUT, effort: 'medium', agentType: 'general-purpose' })
 
-return { stage: 'done', ladder: data[0], drills: data[1], materials: data[2], page, review, handoff }
+return { stage: publish ? 'done' : 'publish', data, page, review, publish }

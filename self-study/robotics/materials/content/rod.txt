@@ -1,0 +1,191 @@
+@key rod
+@badge 비공식 한국어 학습 번역
+@ko 회전의 벡터 표현과 로드리게스 공식
+@en Vector Representation of Rotations (Carlo Tomasi)
+@why 교재 2장 2.5절 "축과 각도: 회전 벡터"와 3장의 `axis_rotation`(로드리게스 공식을 라디안으로 받게 고친 함수)의 바탕입니다. 공식을 그림 한 장으로 유도하고, 행렬에서 회전 벡터로 되돌리는 역공식까지 줍니다. 교재 3.5절 6자유도 야코비안의 자세 부분도 이 회전 벡터로 잽니다.
+@info 원문 | "Vector Representation of Rotations", 강의 노트 5쪽
+@info 저자 | Carlo Tomasi
+@info 기관 | 듀크 대학교 컴퓨터과학과 (COMPSCI 527, 2013년 가을 강좌 노트 폴더)
+@info 날짜 | PDF 작성일 2013-09-25
+@info 원본 | [courses.cs.duke.edu/cps274/fall13/notes/rodrigues.pdf](https://courses.cs.duke.edu/cps274/fall13/notes/rodrigues.pdf), 같은 파일이 [compsci527 폴더](https://www.cs.duke.edu/courses/fall13/compsci527/notes/rodrigues.pdf)에도 있음 (둘 다 학습자 파일과 바이트 일치)
+@info 라이선스 | 표기 없음. 개인 학습용으로만 옮겼으며 다른 사람과 공유하지 않습니다.
+@info 이 번역 | 비공식 한국어 학습 번역, 2026-11-18. 그림 1과 2는 글로 설명하고, 회전 데모는 위키 번역 페이지의 것을 씁니다.
+
+들어가며. 아래에서 소개할 회전의 벡터 표현은 오일러의 정리에 바탕을 두며 매개변수가 세 개입니다. 회전 벡터를 회전 행렬로 바꾸는 식을 로드리게스 공식(Rodrigues' formula)이라고 부르며, 아래에서 기하학적인 생각으로 유도합니다. 로드리게스 공식의 역도 함께 구합니다.
+
+## 1 회전 벡터
+
+회전 행렬은 숫자 아홉 개의 배열입니다. 이 숫자들은 크기와 직교성에 관한 제약 여섯 개를 따르므로 자유도는 세 개만 남습니다. 세 숫자가 주어지면 나머지 여섯 개는 이 식들로 계산할 수 있습니다. 수치 최적화 문제에서는 회전 행렬의 이런 중복이 불편하고, 최소한의 회전 표현이 더 나을 때가 많습니다.
+
+가장 간단한 최소 표현은 오일러의 정리에 바탕을 둡니다. 모든 회전은 회전축 하나와 그 둘레의 각 하나로 적을 수 있다는 정리입니다. 축과 각을 간결하게 나타내는 방법이 3차원 **회전 벡터**(rotation vector)입니다. 방향은 축, 크기는 라디안 단위의 각입니다. 축의 방향은 예각 회전이 축 둘레로 반시계 방향이 되도록 정합니다. 그 결과 회전각은 늘 음이 아니고 최대 $\pi$입니다.
+
+회전 벡터 표현은 간단하지만 조심해서 써야 합니다. 앞의 정의대로라면 모든 회전 벡터의 집합은 반지름 $\pi$인 3차원 공(ball)[^1]입니다. 그런데 구면 위의 서로 반대편인 두 점, 즉 크기가 $\pi$인 두 벡터 $\mathbf r$과 $-\mathbf r$은 같은 180도 회전을 나타냅니다.
+
+이 유일하지 않음이 문제인지는 쓰임에 달려 있습니다. 예를 들어 회전을 비교할 때 같은 회전이 서로 다른 표현을 가지면 곤란합니다. 유일성을 지키려면 공에서 구면의 절반을 조심스럽게 떼어 내고, **반열린 회전 공**(half-open rotation ball)을 다음과 같은 서로소 집합의 합으로 정의할 수 있습니다.
+
+$$
+\{\mathbf r : \|\mathbf r\| < \pi\} \cup \{\mathbf r : \|\mathbf r\| = \pi \cap r_1 > 0\} \cup \{\mathbf r : \|\mathbf r\| = \pi \cap r_1 = 0 \cap r_2 > 0\} \cup \{(0, 0, \pi)\}
+$$
+
+이 집합들은 차례로 열린 공, 극이 $(\pi, 0, 0)$인 열린 반구, $(0, \pi, 0)$을 중심으로 하는 그 반구의 열린 반적도, 한 점 $(0, 0, \pi)$입니다. 뒤의 세 집합은 그림 1에 있습니다.
+
+::fig 그림 1: 반지름 $\pi$인 구면 가운데 반열린 회전 공에 들어가는 부분입니다. 공의 내부도 들어가지만 그림에서는 생략했습니다. 그림의 반구는 극이 $(\pi, 0, 0)$이고, 반적도의 가운데에 $(0, \pi, 0)$, 맨 위에 점 $(0, 0, \pi)$가 표시되어 있습니다.
+
+회전 벡터에 해당하는 회전 행렬을 구하는 식을 로드리게스 공식이라고 부릅니다. 이제 유도합니다.
+
+$\mathbf r$을 회전 벡터라고 합시다. 벡터가 $(0, 0, 0)$이면 회전은 0이고 해당 행렬은 단위 행렬입니다.
+
+$$
+\mathbf r = \mathbf 0 \ \rightarrow\ R = I
+$$
+
+[^1]: $\mathbb R^n$에서 반지름 $r$인 공은 $\|\mathbf p\| \le r$인 점 $\mathbf p$의 집합입니다. 이와 달리 반지름 $r$인 구면은 $\|\mathbf p\| = r$인 점의 집합입니다.
+
+이제 $\mathbf r$이 영벡터가 아니라고 합시다. 그러면 회전축의 단위 벡터와 각은 다음과 같습니다.
+
+$$
+\mathbf u = \frac{\mathbf r}{\|\mathbf r\|},\qquad \theta = \|\mathbf r\|\ \text{라디안}
+$$
+
+회전은 축 위의 점 $\mathbf p$에는 아무 영향이 없습니다. 그러니 $\mathbf p$가 축 밖에 있다고 합시다. 회전이 $\mathbf p$에 주는 효과를 보려고 $\mathbf p$를 서로 수직인 두 벡터, $\mathbf u$ 방향의 벡터와 $\mathbf u$에 수직인 벡터로 나눕니다.
+
+$$
+\mathbf a = P_{\mathbf u}\mathbf p = \mathbf u\mathbf u^T\mathbf p
+$$
+
+는 $\mathbf u$ 방향이고,
+
+$$
+\mathbf b = \mathbf p - \mathbf a = (I - \mathbf u\mathbf u^T)\mathbf p
+$$
+
+는 $\mathbf u$에 수직입니다(그림 2).
+
+회전은 $\mathbf a$를 그대로 두고, $\mathbf b$를 $\mathbf u$에 수직인 평면에서 $\theta$만큼 돌립니다. 이 회전을 적으려고 셋째 벡터
+
+$$
+\mathbf c = \mathbf u \times \mathbf p
+$$
+
+를 도입합니다. 이 벡터는 $\mathbf u$와 $\mathbf p$ 모두에 수직이고, $\mathbf b$와 크기가 같습니다($\mathbf u$가 단위 벡터이고 외적의 정의 때문입니다). $\mathbf b$와 $\mathbf c$의 크기가 같으므로 돌아간 $\mathbf b$는 다음과 같습니다.
+
+$$
+\mathbf b' = \mathbf b\cos\theta + \mathbf c\sin\theta
+$$
+
+따라서 벡터 $\mathbf p$ 전체를 돌린 결과는
+
+$$
+\mathbf p' = \mathbf a + \mathbf b' = \mathbf a + \mathbf b\cos\theta + \mathbf c\sin\theta
+= \mathbf u\mathbf u^T\mathbf p + (I - \mathbf u\mathbf u^T)\mathbf p\cos\theta + \mathbf u\times\mathbf p\sin\theta
+= \left[I\cos\theta + (1-\cos\theta)\mathbf u\mathbf u^T + \mathbf u_\times\sin\theta\right]\mathbf p
+$$
+
+::fig 그림 2: 로드리게스 공식 유도에 쓰는 벡터들입니다. 원점 o에서 축 $\mathbf u$가 위로 뻗고, 점 $\mathbf p$를 축 방향 성분 $\mathbf a$와 축에 수직인 평면 위의 성분 $\mathbf b$로 나눕니다. 그 평면에서 $\mathbf b$를 $\theta$만큼 돌린 것이 $\mathbf b'$이고, $\mathbf c$는 $\mathbf b$에서 90° 앞선 방향입니다.
+
+::wiki demo-rodrigues | 축 둘레로 벡터 돌리기 데모 (위키 번역 페이지)
+
+이것으로 표 1 위 칸의 결과를 얻습니다. 이 식을 로드리게스 공식이라고 부릅니다.
+
+이 식을 뒤집으려면, 처음 두 항의 합
+
+$$
+I\cos\theta + (1-\cos\theta)\mathbf u\mathbf u^T
+$$
+
+은 대칭 행렬이고 마지막 항 $\mathbf u_\times\sin\theta$는 반대칭이라는 점을 씁니다. 따라서
+
+$$
+R - R^T = 2\mathbf u_\times\sin\theta = 2\begin{bmatrix} 0 & -u_3 & u_2 \\ u_3 & 0 & -u_1 \\ -u_2 & u_1 & 0 \end{bmatrix}\sin\theta = 2\begin{bmatrix} 0 & -\rho_3 & \rho_2 \\ \rho_3 & 0 & -\rho_1 \\ -\rho_2 & \rho_1 & 0 \end{bmatrix}
+$$
+
+$\mathbf u$의 크기가 1이므로 벡터 $(\rho_1, \rho_2, \rho_3)$의 크기는 $\sin\theta$입니다. 직접 계산하면 회전 행렬의 대각합(trace), 즉 대각 원소의 합이 $2\cos\theta + 1$이므로
+
+$$
+\cos\theta = \frac{r_{11} + r_{22} + r_{33} - 1}{2}
+$$
+
+$\sin\theta = 0$이고 $\cos\theta = 1$이면 회전 벡터는 $\mathbf r = \mathbf 0$입니다.
+
+$\sin\theta = 0$이고 $\cos\theta = -1$이면 로드리게스 공식이 다음처럼 간단해집니다.
+
+$$
+R = -I + 2\mathbf u\mathbf u^T \quad\text{따라서}\quad \mathbf u\mathbf u^T = \frac{R + I}{2}
+$$
+
+이 식은 $(R+I)/2$의 세 열이 모두 미지의 단위 벡터 $\mathbf u$의 배수라는 것을 보여 줍니다. $\mathbf u$의 크기가 1이므로 성분이 모두 0일 수는 없습니다. $\mathbf v$를 $R + I$의 0이 아닌 아무 열이라고 하면
+
+$$
+\mathbf u = \frac{\mathbf v}{\|\mathbf v\|},\qquad \mathbf r = \mathbf u\pi
+$$
+
+일반적인 경우는 $\sin\theta \ne 0$입니다. 이때 정규화한 회전 벡터는
+
+$$
+\mathbf u = \frac{\boldsymbol\rho}{\|\boldsymbol\rho\|}
+$$
+
+입니다. $\sin\theta$와 $\cos\theta$에서 두 인수 아크탄젠트 함수로 각 $\theta$를 얻고, $\mathbf r = \mathbf u\theta$입니다.
+
+두 인수 함수 $\arctan_2$는 $(x, y) \ne (0, 0)$에 대해 다음과 같이 정의합니다.
+
+$$
+\arctan_2(y, x) = \begin{cases} \arctan\left(\frac{y}{x}\right) & x > 0 \\ \pi + \arctan\left(\frac{y}{x}\right) & x < 0 \\ \frac{\pi}{2} & x = 0,\ y > 0 \\ -\frac{\pi}{2} & x = 0,\ y < 0 \end{cases} \qquad (1)
+$$
+
+$(x, y) = (0, 0)$에서는 정의되지 않습니다. 이 함수는 $y/x$의 아크탄젠트를 알맞은 사분면에서 돌려주며(인수 순서에 주의), $y$축을 따라 연속이 되도록 함수를 넓힙니다.
+
+::note 식 (1)은 $x < 0$, $y < 0$일 때 $\pi$와 $3\pi/2$ 사이 값을 줍니다. NumPy의 `np.arctan2`는 같은 방향을 $-\pi$와 $-\pi/2$ 사이 값으로 줍니다. 각이 $2\pi$ 차이라 방향은 같습니다. 이 노트에서는 $y = \sin\theta \ge 0$이라 두 정의가 같은 답을 줍니다.
+
+표 1에 이 논의를 요약합니다.
+
+## 표 1: 로드리게스 공식과 그 역
+
+**위 칸.** $\|\mathbf r\| \le \pi$인 회전 벡터 $\mathbf r$에 해당하는 회전 행렬 $R$은 다음과 같이 계산합니다.
+
+$$
+\theta = \|\mathbf r\|
+$$
+
+$\theta = 0$이면 $R = I$입니다. 아니면
+
+$$
+\mathbf u = \frac{\mathbf r}{\theta},\qquad R = I\cos\theta + (1 - \cos\theta)\mathbf u\mathbf u^T + \mathbf u_\times\sin\theta
+$$
+
+**아래 칸.** $R^TR = RR^T = I$이고 $\det(R) = 1$인 회전 행렬 $R$에 해당하는 회전 벡터 $\mathbf r$은 다음과 같이 계산합니다.
+
+$$
+A = \frac{R - R^T}{2},\qquad \boldsymbol\rho = \begin{bmatrix} a_{32} & a_{13} & a_{21}\end{bmatrix}^T,\qquad s = \|\boldsymbol\rho\|,\qquad c = \frac{r_{11} + r_{22} + r_{33} - 1}{2}
+$$
+
+$s = 0$이고 $c = 1$이면 $\mathbf r = \mathbf 0$입니다. 아니고 $s = 0$이고 $c = -1$이면, $\mathbf v$를 $R + I$의 0이 아닌 열로 두고
+
+$$
+\mathbf u = \frac{\mathbf v}{\|\mathbf v\|},\qquad \mathbf r = S_{1/2}(\mathbf u\pi)
+$$
+
+입니다. 이 식의 함수 $S_{1/2}(\mathbf r)$은 (크기가 $\pi$라고 가정한) 벡터 $\mathbf r$의 성분 부호를 뒤집어 그림 1의 반구에 올려놓습니다. 유일성을 지키기 위해서입니다.
+
+$$
+S_{1/2}(\mathbf r) = \begin{cases} -\mathbf r & \|\mathbf r\| = \pi \text{ 이고 } \big((r_1 = r_2 = 0 \text{ 이고 } r_3 < 0) \text{ 또는 } (r_1 = 0 \text{ 이고 } r_2 < 0) \text{ 또는 } (r_1 < 0)\big) \\ \mathbf r & \text{그 밖} \end{cases}
+$$
+
+마지막으로 $\sin\theta \ne 0$이면
+
+$$
+\mathbf u = \frac{\boldsymbol\rho}{s},\qquad \theta = \arctan_2(s, c),\qquad \mathbf r = \mathbf u\theta
+$$
+
+이고, 함수 $\arctan_2$는 식 (1)에 정의되어 있습니다.
+
+표 1 설명: 로드리게스 공식(위 칸)과 그 역(아래 칸)은 회전 벡터 $\mathbf r$과 회전 행렬 $R$ 사이를 오갑니다.
+
+::code code/rodrigues_tomasi.py
+
+::diff 교재 2장과 Modern Robotics 식 (3.51)은 $R = I + \sin\theta\,K + (1 - \cos\theta)K^2$($K = [\mathbf u]_\times$)으로 적습니다. 이 노트는 $R = I\cos\theta + (1 - \cos\theta)\mathbf u\mathbf u^T + \mathbf u_\times\sin\theta$로 적습니다. 단위 벡터에서 $K^2 = \mathbf u\mathbf u^T - I$이므로 두 식은 같은 행렬입니다(위 코드에서 1000개 무작위 벡터로 확인).
+::diff 반대칭 행렬 표기가 다릅니다. 이 노트는 $\mathbf u_\times$, 교재는 $K$, Modern Robotics는 $[\hat\omega]$로 적습니다.
+::diff 교재의 2장 회전 함수 `Rx`, `Ry`, `Rz`는 도를 받지만, 회전 벡터의 크기는 이 노트와 교재 모두 **라디안**입니다. 교재 3장의 `axis_rotation`도 라디안을 받습니다.
+::diff 교재는 각을 $[0, \pi]$로 제한하는 이야기와 $\pi$에서의 부호 선택($S_{1/2}$)을 다루지 않습니다. SciPy의 `Rotation.as_rotvec()`도 크기가 $\pi$ 이하인 벡터를 돌려줍니다.
+
+::wiki a-er | 위키 번역: 오일러-로드리게스 공식

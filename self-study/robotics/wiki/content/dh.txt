@@ -1,0 +1,351 @@
+@key dh
+@en Denavit–Hartenberg parameters
+@ko 데나빗-하텐버그 매개변수
+@why 수업 3.3절에서 관절마다 4×4 변환을 곱해 순기구학을 만들 때, 교재 예제 b09는 그 변환을 DH 매개변수 네 개로 적습니다. 이 문서는 네 매개변수의 뜻과 행렬을 정의합니다.
+
+## 머리말
+
+::fig 원문 첫머리에는 DH 좌표계 예시 그림이 있습니다. 그림은 옮기지 않았습니다. 아래 "DH 한 줄을 네 단계로" 데모가 같은 내용을 움직여 보여 줍니다.
+
+메카트로닉스 공학(mechatronics engineering)에서 **데나빗-하텐버그 매개변수(Denavit–Hartenberg parameters)**(**DH 매개변수**라고도 합니다)는, 공간 기구학 사슬(kinematic chain), 곧 로봇 매니퓰레이터(robot manipulator)의 링크에 기준 좌표계(reference frame)를 붙이는 DH 규약에 딸린 네 개의 매개변수입니다.
+
+자크 데나빗(Jacques Denavit)과 리처드 하텐버그(Richard Hartenberg)는 공간 링크 장치(spatial linkage)의 좌표계를 표준화하려고 1955년에 이 규약을 내놓았습니다.
+
+리처드 폴(Richard Paul)은 1981년에 이 규약이 로봇 시스템의 기구학 해석에 유용하다는 것을 보였습니다. 기준 좌표계를 붙이는 규약은 여러 가지가 개발되었지만, 데나빗-하텐버그 규약은 여전히 널리 쓰이는 방법입니다.
+
+## 데나빗-하텐버그 규약 (Denavit–Hartenberg convention)
+
+로봇 응용에서 기준 좌표계를 고를 때 흔히 쓰는 규약은 자크 데나빗과 리처드 S. 하텐버그가 도입한 **데나빗과 하텐버그(D–H) 규약**입니다. 이 규약에서는 두 링크 사이의 관절에 좌표계를 붙이는데, 변환 하나는 관절에 딸리고($[Z]$), 다른 하나는 링크에 딸립니다($[X]$). 링크 $n$개로 이루어진 직렬 로봇을 따라가는 좌표 변환들이 로봇의 기구학 방정식(kinematics equations)을 이룹니다.
+
+$$
+[T] = [Z_1][X_1][Z_2][X_2]\ldots[X_{n-1}][Z_n][X_n]\!
+$$
+
+여기서 $[T]$는 끝 링크의 위치와 방향을 나타내는 변환입니다.
+
+좌표 변환 $[Z]$와 $[X]$를 정하기 위해, 링크를 잇는 관절은 경첩 관절(hinged joint)이나 미끄럼 관절(sliding joint) 가운데 하나로 모델링합니다. 각 관절에는 공간에서 관절 축을 이루며 두 링크의 상대 운동을 정하는 고유한 직선 $S$가 하나씩 있습니다. 전형적인 직렬 로봇은 관절마다 하나씩, 여섯 개의 직선 $S_i$ $(i = 1, 2, ..., 6)$의 열로 특징지어집니다. 직선 $S_i$와 $S_{i+1}$의 쌍마다 공통 수선(common normal) $A_{i,i+1}$이 하나 있습니다. 관절 축 $S_i$ 여섯 개와 공통 수선 $A_{i,i+1}$ 다섯 개로 이루어진 계가 전형적인 6자유도 직렬 로봇의 기구학적 뼈대(kinematic skeleton)를 이룹니다. 데나빗과 하텐버그는 z 좌표축을 관절 축 $S_i$에 두고, x 좌표축을 공통 수선 $A_{i,i+1}$에 두는 규약을 도입했습니다.
+
+이 규약을 쓰면 공통 관절 축 $S_i$를 중심으로 한 링크의 움직임을 나사 변위(screw displacement)로 정의할 수 있습니다.
+
+$$
+[Z_i]=\begin{bmatrix}\cos\theta_i & -\sin\theta_i & 0 & 0 \\ \sin\theta_i & \cos\theta_i & 0 & 0 \\ 0 & 0 & 1 & d_i \\ 0 & 0 & 0 & 1\end{bmatrix}
+$$
+
+여기서 $\theta_i$는 $z$축을 중심으로 한 회전이고 $d_i$는 $z$축을 따라 미끄러지는 움직임입니다. 로봇의 구조에 따라 이 매개변수들은 각각 상수일 수 있습니다. 이 규약에서 직렬 사슬의 각 링크의 치수는 관절 $S_i$에서 $S_{i+1}$로 가는 공통 수선 $A_{i,i+1}$을 중심으로 한 나사 변위로 정의되며, 다음과 같습니다.
+
+$$
+[X_i]=\begin{bmatrix} 1 & 0 & 0 & r_{i,i+1} \\ 0 & \cos\alpha_{i,i+1} & -\sin\alpha_{i,i+1} & 0 \\ 0& \sin\alpha_{i,i+1} & \cos\alpha_{i,i+1} & 0 \\  0 & 0 & 0 & 1\end{bmatrix},
+$$
+
+여기서 $\alpha_{i,i+1}$과 $r_{i,i+1}$은 X축을 중심으로 잰 각도와 X축을 따라 잰 거리로 링크의 물리적 치수를 정의합니다.
+
+정리하면 기준 좌표계는 다음과 같이 배치합니다.
+
+1. $z$축은 관절 축 방향입니다.
+2. $x$축은 공통 수선에 평행합니다. $x_n = z_n \times z_{n-1}$ (또는 $z_{n-1}$에서 멀어지는 방향). 공통 수선이 하나로 정해지지 않으면($z$축들이 평행하면), 아래의 $d$는 자유 매개변수가 됩니다. $x_n$의 방향은 아래 동영상에서 보듯이 $z_{n-1}$에서 $z_n$을 향합니다.
+3. $y$축은 오른손 좌표계(right-handed coordinate system)가 되도록 $x$축과 $z$축에서 정해집니다.
+
+::note 3번째 항목의 "아래 동영상"은 원문 문서에 들어 있는 동영상을 가리키며, 이 페이지에는 옮기지 않았습니다.
+
+### 네 매개변수 (Four parameters)
+
+::fig 원문 그림: 고전 DH 규약의 네 매개변수 $\theta_i, d_i, a_i, \alpha_i$를 빨간 글씨로 표시한 그림. "이 네 매개변수로 좌표계 $O_{i-1}X_{i-1}Y_{i-1}Z_{i-1}$에서 $O_iX_iY_iZ_i$로 좌표를 옮길 수 있다"는 설명이 붙어 있습니다.
+
+다음 네 변환 매개변수를 D–H 매개변수라고 부릅니다.
+
+- $d$: 이전 $z$축을 따라 공통 수선까지의 오프셋(offset)
+- $\theta$: 이전 $z$축을 중심으로, 이전 $x$축에서 새 $x$축까지 잰 각도
+- $r$: 공통 수선의 길이(다른 이름은 $a$이지만, 이 표기를 쓸 때는 $\alpha$와 헷갈리지 않도록 하십시오). 회전 관절(revolute joint)이라면 이전 $z$축을 중심으로 한 반지름입니다.
+- $\alpha$: 공통 수선을 중심으로, 이전 $z$축에서 새 $z$축까지 잰 각도
+
+::demo dh
+
+좌표계를 배치할 때, 공통 수선을 따라 놓이는 것이 이전 $x$축인지 다음 $x$축인지는 고를 수 있습니다. 뒤쪽 방식은 여러 좌표계가 모두 공통 조상에서 멀어지는 쪽을 가리킬 수 있어서 갈래가 있는 사슬을 더 효율적으로 다룹니다. 반면 다른 배치에서는 조상이 후손 하나만 가리킬 수 있습니다. 그래서 흔히 쓰는 표기는 사슬 아래쪽의 각 $x$축을 공통 수선과 같은 직선 위에 두며, 그러면 아래에 보인 변환 계산이 나옵니다.
+
+축들 사이의 관계에는 다음 제약이 있다는 것을 알 수 있습니다.
+
+- $x_n$축은 $z_{n-1}$축과 $z_n$축 모두에 수직입니다.
+- $x_n$축은 $z_{n-1}$축과 $z_n$축 모두와 만납니다.
+- 관절 $n$의 원점은 $x_n$과 $z_n$이 만나는 점에 있습니다.
+- $y_n$은 $x_n$과 $z_n$을 바탕으로 오른손 기준 좌표계를 완성합니다.
+
+::class s33 | 3.3절: 교재 b09_dh.py가 이 네 매개변수로 팔을 적습니다
+
+## 데나빗-하텐버그 행렬 (Denavit–Hartenberg matrix)
+
+나사 변위는 한 직선을 따른 순수 이동과 그 직선을 중심으로 한 순수 회전의 곱으로 나누는 것이 일반적입니다. 그러면 다음과 같습니다.
+
+$$
+[Z_i] =  \operatorname{Trans}_{Z_{i}}(d_i) \operatorname{Rot}_{Z_{i}}(\theta_i),
+$$
+
+그리고
+
+$$
+[X_i]=\operatorname{Trans}_{X_i}(r_{i,i+1}) \operatorname{Rot}_{X_i}(\alpha_{i,i+1}).
+$$
+
+이 표기를 쓰면 각 링크를 현재 좌표계에서 이전 좌표계로 가는 좌표 변환(coordinate transformation)으로 기술할 수 있습니다.
+
+$$
+{}^{n - 1}T_n = [Z_{n-1}]\cdot [X_n]
+$$
+
+이것은 두 나사 변위의 곱이라는 점에 주목하십시오. 이 연산들에 딸린 행렬은 다음과 같습니다.
+
+$$
+\operatorname{Trans}_{z_{n - 1}}(d_n)
+  =
+\left[
+\begin{array}{ccc|c}
+    1 & 0 & 0 & 0 \\
+    0 & 1 & 0 & 0 \\
+    0 & 0 & 1 & d_n \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+$$
+\operatorname{Rot}_{z_{n - 1}}(\theta_n)
+  =
+\left[
+\begin{array}{ccc|c}
+    \cos\theta_n & -\sin\theta_n & 0 & 0 \\
+    \sin\theta_n &  \cos\theta_n & 0 & 0 \\
+    0 & 0 & 1 & 0 \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+$$
+\operatorname{Trans}_{x_n}(r_n)
+  =
+\left[
+\begin{array}{ccc|c}
+    1 & 0 & 0 & r_n \\
+    0 & 1 & 0 & 0 \\
+    0 & 0 & 1 & 0 \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+$$
+\operatorname{Rot}_{x_n}(\alpha_n)
+  =
+\left[
+\begin{array}{ccc|c}
+    1 & 0 & 0 & 0 \\
+    0 & \cos\alpha_n & -\sin\alpha_n & 0 \\
+    0 & \sin\alpha_n & \cos\alpha_n & 0 \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+이것들을 곱하면 다음을 얻습니다.
+
+$$
+\operatorname{}^{n - 1}T_n
+  =
+\left[
+\begin{array}{ccc|c}
+    \cos\theta_n & -\sin\theta_n \cos\alpha_n & \sin\theta_n \sin\alpha_n & r_n \cos\theta_n \\
+    \sin\theta_n & \cos\theta_n \cos\alpha_n & -\cos\theta_n \sin\alpha_n & r_n \sin\theta_n \\
+    0 & \sin\alpha_n & \cos\alpha_n & d_n \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+=
+\left[
+\begin{array}{ccc|c}
+     &  &  &  \\
+     & R &  & T \\
+     & &  &  \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+여기서 $R$은 회전을 나타내는 3×3 부분 행렬이고 $T$는 이동을 나타내는 3×1 부분 행렬입니다.
+
+어떤 책에서는 연속된 회전과 이동의 한 쌍(예를 들어 $d_n$과 $\theta_n$)의 변환 순서를 거꾸로 적습니다. 일반적으로 행렬 곱셈은 교환 법칙이 성립하지 않지만 이렇게 해도 됩니다. 이 쌍의 이동과 회전이 각각 같은 축 $z_{n-1}$과 $x_n$에 관한 것이기 때문입니다. 이런 쌍은 곱하는 순서가 상관없으므로 결과가 같습니다. 예를 들면 다음과 같습니다.
+
+$$
+\operatorname{Trans}_{z_{n - 1}}(d_n) \cdot \operatorname{Rot}_{z_{n - 1}}(\theta_n) = \operatorname{Rot}_{z_{n - 1}}(\theta_n) \cdot \operatorname{Trans}_{z_{n - 1}}(d_n)
+$$
+
+따라서 변환 ${}^{n - 1}T_{n}$은 다음과 같이 쓸 수 있습니다.
+
+$$
+{}^{n - 1}T_n =
+\operatorname{Trans}_{z_{n - 1}}(d_n) \cdot
+\operatorname{Rot}_{z_{n - 1}}(\theta_n) \cdot
+\operatorname{Trans}_{x_n}(r_n) \cdot
+\operatorname{Rot}_{x_n}(\alpha_n)
+$$
+
+$$
+{}^{n - 1}T_n =
+\operatorname{Rot}_{z_{n - 1}}(\theta_n) \cdot
+\operatorname{Trans}_{z_{n - 1}}(d_n) \cdot
+\operatorname{Trans}_{x_n}(r_n) \cdot
+\operatorname{Rot}_{x_n}(\alpha_n)
+$$
+
+## 데나빗-하텐버그 행렬의 사용 (Use of Denavit and Hartenberg matrices)
+
+데나빗과 하텐버그의 표기는 매니퓰레이터의 기구학 방정식을 쓰는 표준적인(원위, distal) 방법론을 제공합니다. 이것은 특히 직렬 매니퓰레이터에 유용합니다. 직렬 매니퓰레이터에서는 한 물체의 다른 물체에 대한 자세(pose, 위치와 방향)를 행렬 하나로 나타내기 때문입니다.
+
+물체 $n$의 $n-1$에 대한 위치는 기호 $T$나 $M$으로 적는 위치 행렬로 나타낼 수 있습니다.
+
+$$
+\operatorname{}^{n - 1}T_n = M_{n-1,n}
+$$
+
+이 행렬은 점을 좌표계 $n$에서 $n-1$로 변환하는 데에도 씁니다.
+
+$$
+M_{n-1,n} =  \left[ \begin{array}{ccc|c} R_{xx} & R_{xy} & R_{xz} & T_x \\ R_{yx} & R_{yy} & R_{yz} & T_y \\ R_{zx} & R_{zy} & R_{zz} & T_z \\
+\hline
+0 & 0 & 0 & 1 \end{array}\right]
+$$
+
+여기서 $M$의 왼쪽 위 $3\times 3$ 부분 행렬은 두 물체의 상대 방향을 나타내고, 오른쪽 위 $3\times 1$은 두 물체의 상대 위치를 나타냅니다. 더 정확히 말하면 좌표계 $n-1$에서의 물체 위치를 좌표계 $n$의 원소로 나타낸 것입니다.
+
+물체 $k$의 물체 $i$에 대한 위치는, $j$의 $i$에 대한 자세를 나타내는 행렬과 $k$의 $j$에 대한 자세를 나타내는 행렬의 곱으로 얻을 수 있습니다.
+
+$$
+M_{i,k}= M_{i,j} M_{j,k}
+$$
+
+데나빗과 하텐버그 행렬의 중요한 성질 하나는 역행렬이 다음과 같다는 것입니다.
+
+$$
+M^{-1} =
+\left[
+\begin{array}{ccc|c}
+     &  &  &  \\
+     & R^T &  & -R^T T \\
+     & &  &  \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+여기서 $R^T$는 직교 행렬(orthogonal matrix) $R$의 전치 행렬이면서 역행렬입니다. 즉 $R^{-1}_{ij}=R^T_{ij} = R_{ji}$입니다.
+
+::note $M_{i,k}= M_{i,j} M_{j,k}$는 수업 노트의 "안쪽 글자가 맞물리게 곱한다"($T_{AB}T_{BC} = T_{AC}$)와 같은 규칙입니다. 역행렬 공식은 교재 `arm_tools.inverse_transform`(원본 이름 역변환)이 계산하는 식입니다.
+
+::class s31 | 3.1절: 변환 이름 읽는 법과 역변환
+
+## 기구학 (Kinematics)
+
+물체의 속도와 가속도를 나타내는 행렬도 더 정의할 수 있습니다. 물체 $j$에 대한 물체 $i$의 속도는 좌표계 $k$에서 다음 행렬로 나타낼 수 있습니다.
+
+$$
+W_{i,j(k)}=\left[ \begin{array}{ccc|c} 0 & -\omega_z & \omega_y & v_x \\ \omega_z & 0 & -\omega_x & v_y \\ -\omega_y & \omega_x & 0 & v_z \\
+\hline
+0 & 0 & 0 & 0 \end{array}\right]
+$$
+
+여기서 $\omega$는 물체 $i$에 대한 물체 $j$의 각속도(angular velocity)이고 모든 성분은 좌표계 $k$에서 나타낸 것입니다. $v$는 물체 $i$에 대한 물체 $j$의 한 점(극, pole)의 속도입니다. 극은 좌표계 $i$의 원점을 지나는 $j$의 점입니다.
+
+가속도 행렬은 속도의 시간 미분(time derivative)에 속도의 제곱을 더한 것으로 정의할 수 있습니다.
+
+$$
+H_{i,j(k)}=\dot{W}_{i,j(k)}+W_{i,j(k)}^2
+$$
+
+물체 $j$의 한 점의 좌표계 $i$에서의 속도와 가속도는 다음과 같이 계산할 수 있습니다.
+
+$$
+\dot{P} = W_{i,j} P
+$$
+
+$$
+\ddot{P} = H_{i,j} P
+$$
+
+다음도 증명할 수 있습니다.
+
+$$
+\dot{M}_{i,j} = W_{i,j(i)} M_{i,j}
+$$
+
+$$
+\ddot{M}_{i,j} = H_{i,j(i)} M_{i,j}
+$$
+
+속도 행렬과 가속도 행렬은 다음 규칙에 따라 더해집니다.
+
+$$
+W_{i,k}= W_{i,j} + W_{j,k}
+$$
+
+$$
+H_{i,k}= H_{i,j} + H_{j,k} + 2W_{i,j} W_{j,k}
+$$
+
+다시 말해 절대 속도는 부모의 속도에 상대 속도를 더한 것이고, 가속도에는 코리올리(Coriolis) 항도 들어갑니다.
+
+속도 행렬과 가속도 행렬의 성분은 임의의 좌표계 $k$에서 나타내며, 한 좌표계에서 다른 좌표계로는 다음 규칙에 따라 변환합니다.
+
+$$
+W_{(h)}=M_{h,k} W_{(k)} M_{k,h}
+$$
+
+$$
+H_{(h)}=M_{h,k} H_{(k)} M_{k,h}
+$$
+
+::note 원문은 첫 문장에서 "물체 $j$에 대한 물체 $i$의 속도(the velocity of body $i$ with respect to body $j$)"라고 쓰고, 바로 다음 설명에서는 $\omega$와 $v$를 "물체 $i$에 대한 물체 $j$의" 값이라고 씁니다. $i$와 $j$의 역할이 서로 반대이며, 번역은 두 문장을 원문 그대로 옮겼습니다. 아래 식 $\dot P = W_{i,j}P$("좌표계 $i$에서 본 물체 $j$의 점")와 맞는 쪽은 두 번째 설명입니다. 왼쪽 위 3×3이 각속도의 반대칭 행렬(skew-symmetric matrix)이라는 점은 수업 3.5절의 "축 × 화살표"($\omega \times r$)와 같은 계산입니다.
+
+::skip 동역학 (Dynamics) | 관성 행렬 $J$, 운동량 행렬 $\Gamma$, 힘과 토크 행렬 $\Phi$를 정의하고 뉴턴 법칙을 $\Phi = HJ - JH^t$ 꼴로 쓰는 절입니다. 3장은 동역학을 다루지 않습니다.
+
+## 수정 DH 매개변수 (Modified DH parameters)
+
+*Introduction to Robotics: Mechanics and Control (3rd Edition)* 같은 몇몇 책은 수정(근위, proximal) DH 매개변수를 씁니다. 고전(원위) DH 매개변수와 수정 DH 매개변수의 차이는 링크에 좌표계를 붙이는 위치와 변환을 수행하는 순서입니다.
+
+::fig 원문 그림: 수정 DH 매개변수를 표시한 그림. 옮기지 않았습니다.
+
+고전 DH 매개변수와 비교하면, 좌표계 $O_{i-1}$의 좌표는 축 $i-1$ 위에 놓입니다. 고전 DH 규약에서는 축 $i$ 위에 놓입니다. $O_{i}$의 좌표는 축 $i$ 위에 놓이며, 고전 DH 규약에서는 축 $i+1$ 위에 놓입니다.
+
+또 다른 차이는, 수정 규약에서는 변환 행렬을 다음 연산 순서로 만든다는 점입니다.
+
+$$
+{}^{n - 1}T_n  = \operatorname{Rot}_{x_{n-1}}(\alpha_{n-1}) \cdot \operatorname{Trans}_{x_{n-1}}(a_{n-1}) \cdot \operatorname{Rot}_{z_{n}}(\theta_n) \cdot \operatorname{Trans}_{z_{n}}(d_n)
+$$
+
+그래서 수정 DH 매개변수의 행렬은 다음이 됩니다.
+
+$$
+\operatorname{}^{n - 1}T_n
+  =
+\left[
+\begin{array}{ccc|c}
+    \cos\theta_n & -\sin\theta_n  & 0 & a_{n-1} \\
+    \sin\theta_n \cos\alpha_{n-1} & \cos\theta_n \cos\alpha_{n-1} & -\sin\alpha_{n-1} & -d_n \sin\alpha_{n-1} \\
+    \sin\theta_n\sin\alpha_{n-1} & \cos\theta_n \sin\alpha_{n-1} & \cos\alpha_{n-1} & d_n \cos\alpha_{n-1} \\
+    \hline
+    0 & 0 & 0 & 1
+  \end{array}
+\right]
+$$
+
+어떤 책(예: Khalil과 Dombre의 책)은 $a_n$과 $\alpha_n$으로 링크 $n-1$의 길이와 비틀림(twist)을 나타낸다는 점에 주의하십시오. 링크 $n$의 값을 나타내는 표기와 다릅니다. 그 결과 ${}^{n - 1}T_n$은 아래 첨자가 같은 매개변수만으로 만들어집니다.
+
+DH 규약들과 그 차이를 정리한 조사 논문들이 발표되어 있습니다.
+
+::note 다른 책이나 코드의 DH 표를 볼 때는 고전(원위)인지 수정(근위)인지부터 확인해야 합니다. 같은 로봇이라도 두 규약의 표는 숫자가 다릅니다.
+
+::skip 관련 항목, 참고 문헌 (See also, References) | 순기구학, 역기구학 문서로 가는 링크와 출처 목록입니다. 본문의 인용 번호도 옮기지 않았습니다.

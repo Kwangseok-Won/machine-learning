@@ -1,0 +1,409 @@
+# ruff: noqa: E501
+# The HTML fragments below read better on one line each.
+"""Build course-index.html from data.json and page.template.html (standard library only).
+
+The page is rendered here as static HTML, so it reads in full without scripts. The script in the template only
+filters the page by the search box (it reads each item's own text) and copies file paths.
+Search units: elements marked data-leaf; data-group holds leaves and shows all of them when its data-head parts
+match; data-box is hidden while a search runs and none of its leaves match.
+
+Run from this folder after gen_data.py:  python build.py
+"""
+
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "course-index.html"
+DASH_CHARS = chr(0x2013) + chr(0x2014)  # en dash, em dash
+DASHES = re.compile(f"[{DASH_CHARS}]")
+COPY_RULES = re.compile(f"[{DASH_CHARS}!{chr(0x2600)}-{chr(0x27BF)}\U0001f300-\U0001faff]")
+SOLUTIONS = "b7ede8d2"  # the private answer-key page; never linked from a study page
+
+
+def esc(text: object) -> str:
+    return html.escape(str(text), quote=True)
+
+
+def ext(url: str, label: str, title: str = "") -> str:
+    tip = f' title="{esc(title)}"' if title else ""
+    return f'<a href="{esc(url)}" target="_blank"{tip}>{esc(label)}</a>'
+
+
+def copy_path(path: str, head: bool = False) -> str:
+    mark = " data-head" if head else ""
+    return f'<div class="path"{mark}><code>{esc(path)}</code><button class="copy" type="button" data-copy="{esc(path)}">경로 복사</button></div>'
+
+
+class Page:
+    def __init__(self, data: dict) -> None:
+        self.data = data
+        self.courses = data["courses"]
+        self.pages = data["pages"]
+        self.decks = {d["id"]: d for d in data["decks"]}
+
+    def tag(self, course: str) -> str:
+        return f'<span class="tag t-{course}">{esc(self.courses[course])}</span>'
+
+    def slide(self, deck_id: str, page: int | None, label: str, cls: str = "") -> str:
+        """A page number of a deck: a link to that slide in the site's slide viewer (page None: the viewer's top).
+        Without a viewer for the deck it stays plain text."""
+        viewer = self.decks[deck_id].get("slides")
+        mark = f' class="{cls}"' if cls else ""
+        if not viewer:
+            return f"<span{mark}>{esc(label)}</span>"
+        href = viewer["path"] + (f"#p{page}" if page else "")
+        tip = f' title="{esc(self.decks[deck_id]["short"])} {page}쪽 슬라이드"' if page else ""
+        return f'<a{mark} href="{esc(href)}"{tip}>{esc(label)}</a>'
+
+    def page_link(self, key: str) -> str:
+        page = self.pages[key]
+        if not page["published"]:
+            return f'<span class="muted">{esc(page["note"] or "아직 없습니다.")}</span>'
+        return ext(page["url"], page["title"])
+
+    # ---------------------------------------------------------------- header
+    def header(self) -> str:
+        # The last class day the index covers. The page is static and cannot know the day it is read,
+        # so it names this day as the index's last class day.
+        last = next(d for d in self.data["days"] if d["last"])
+        slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
+        sets = []
+        for key in ("day2", "ch4", "ch5", "ch6", "ch7"):
+            page = self.pages[key]
+            sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        anchor = "d-" + last["label"].replace("/", "-")
+        return f"""
+<header class="top"><div class="wrap">
+  <div class="eyebrow">로봇을 움직이는 AI 개발자 · 2026년 11월 16일부터 {int(last["date"][8:10])}일까지</div>
+  <h1>로봇 수업 색인</h1>
+  <p class="lede">수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽은 이 사이트의 슬라이드 보기에 그림과 글로 옮겨 두었습니다. 쪽 번호를 누르면 그 슬라이드가 열립니다.</p>
+  <dl class="now">
+    <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
+    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>
+  </dl>
+</div></header>"""
+
+    def bar(self) -> str:
+        return """
+<div class="bar"><div class="wrap">
+  <div class="search"><label class="sr" for="q">찾기</label><input id="q" type="search" placeholder="찾을 말: 칼만, QoS, URDF, 11/24, p.45, b15" autocomplete="off" spellcheck="false"><span id="count" class="count" aria-live="polite"></span></div>
+  <nav class="nav" aria-label="구역"><a href="#slides">슬라이드</a><a href="#days">날짜별</a><a href="#decks">교안별</a><a href="#chapters">장별</a><a href="#lab">실험실</a><a href="#more">그 밖의 자료</a></nav>
+</div></div>"""
+
+    # ---------------------------------------------------------------- days
+    def go_line(self, chips: list) -> str:
+        study, lab, pending = [], [], set()
+        for chip in chips:
+            link = chip["study"]
+            if link and link.get("pending"):
+                pending.add(self.pages[link["page"]]["short"])
+            elif link:
+                study.append(ext(link["url"], str(chip["n"]), link["label"]))
+            if chip["lab"] and chip["lab"]["count"]:
+                lab.append(f'<a href="#{esc(chip["lab"]["anchor"])}" title="{esc(chip["lab"]["name"])}">{chip["n"]}</a>')
+        parts = []
+        if study:
+            parts.append("<span>자습</span>" + " ".join(study))
+        parts.extend(f"<span>{esc(name)} 제작 중</span>" for name in sorted(pending))
+        if lab:
+            parts.append("<span>실험실</span>" + " ".join(lab))
+        if not parts:
+            return ""
+        return '<div class="go">' + '<span class="sep">·</span>'.join(parts) + "</div>"
+
+    def ref(self, ref: dict) -> str:
+        deck = ref["deck"]
+        chips = [self.slide(deck, c["page"], f'{c["n"]}차시 p.{c["page"]}', "chip") for c in ref["chips"]]
+        if ref["start"]:
+            chips.insert(0, self.slide(deck, ref["start"], f'p.{ref["start"]}부터', "chip"))
+        if ref["until"]:
+            chips.append(self.slide(deck, ref["until"], f'p.{ref["until"]}까지', "chip"))
+        if ref["whole"]:
+            chips.append(self.slide(deck, None, f'전체 {ref["pages"]}쪽', "chip"))
+        return (f'<li><a class="ref-deck" href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a>'
+                f'<div class="chips">{"".join(chips)}</div>{self.go_line(ref["chips"])}</li>')
+
+    def slot(self, slot: dict) -> str:
+        if slot.get("empty"):
+            return f'<article class="slot empty" data-leaf><span class="when">{esc(slot["when"])}</span><p>진도 기록이 없습니다.</p></article>'
+        tags = "".join(self.tag(c) for c in slot["courses"])
+        refs = "".join(self.ref(r) for r in slot["refs"])
+        return (f'<article class="slot" data-leaf><div class="slot-meta"><span class="when">{esc(slot["when"])}</span>{tags}</div>'
+                f'<h3>{esc(slot["title"])}</h3><p>{esc(slot["text"])}</p><ul class="refs">{refs}</ul></article>')
+
+    def days(self) -> str:
+        rows = []
+        weekend_end = self.data["weekend"][1]
+        for day in self.data["days"]:
+            if day["date"] > weekend_end and not any('class="weekend"' in r for r in rows):
+                rows.append('<li class="weekend" data-leaf>11/21 (토), 11/22 (일) 주말</li>')
+            last = " last" if day["last"] else ""
+            mark = '<span class="last-mark">마지막 날</span>' if day["last"] else ""
+            anchor = "d-" + day["label"].replace("/", "-")
+            slots = "".join(self.slot(s) for s in day["slots"])
+            rows.append(f'<li class="day{last}" id="{anchor}" data-group>'
+                        f'<div class="day-date" data-head><span class="md">{esc(day["label"])}</span><span class="dow">{esc(day["weekday"])}</span>{mark}</div>'
+                        f'<div class="slots">{slots}</div></li>')
+        return f"""
+<section id="days" data-box><div class="wrap">
+  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다. 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시의 자습 절과 실험실 예제로 갑니다.</p></div>
+  <ol class="days">{"".join(rows)}</ol>
+</div></section>"""
+
+    # ---------------------------------------------------------------- decks
+    def session_row(self, s: dict, deck_id: str) -> str:
+        study = s["study"]
+        if study is None:
+            study_cell = '<span class="muted">없음</span>'
+        elif study.get("pending"):
+            study_cell = f'<span class="muted">{esc(self.pages[study["page"]]["short"])} 제작 중</span>'
+        else:
+            study_cell = ext(study["url"], self.pages[study["page"]]["short"], study["label"])
+        lab = s["lab"]
+        if lab and lab["count"]:
+            lab_cell = f'<a href="#{esc(lab["anchor"])}" title="{esc(lab["name"])}">예제 {lab["count"]}개</a>'
+        else:
+            lab_cell = '<span class="muted">사본에 없음</span>'
+        dates = esc(", ".join(s["dates"]) or "기록 없음")
+        if s.get("via"):
+            dates += f'<br><span class="meta">({esc(s["via"])} 교안)</span>'
+        return (f'<tr data-leaf><td class="num">{s["n"]}</td><td>{esc(s["topic"])}</td>'
+                f'<td class="pg">{self.slide(deck_id, s["page"], "p." + str(s["page"]))}</td><td>{esc(s["book"])}</td><td class="when-col">{dates}</td>'
+                f"<td>{study_cell}</td><td>{lab_cell}</td></tr>")
+
+    def deck(self, deck: dict) -> str:
+        dates = ("수업 " + ", ".join(deck["dates"])) if deck["dates"] else ""
+        meta = " · ".join(x for x in (f'{deck["pages"]}쪽', dates) if x)
+        note = f'<p class="note" data-head>{esc(deck["note"])}</p>' if deck["note"] else ""
+        if deck["sessions"]:
+            rows = "".join(self.session_row(s, deck["id"]) for s in deck["sessions"])
+            table = ('<div class="table-wrap"><table class="sessions"><thead><tr><th>차시</th><th>주제</th><th>시작 쪽</th>'
+                     f"<th>책</th><th>수업</th><th>자습</th><th>실험실</th></tr></thead><tbody>{rows}</tbody></table></div>")
+        else:
+            rows = "".join(f'<tr data-leaf><td class="pg">{self.slide(deck["id"], p["page"], "p." + str(p["page"]))}</td><td>{esc(p["label"])}</td></tr>' for p in deck["parts"])
+            table = f'<div class="table-wrap"><table class="parts"><thead><tr><th>쪽</th><th>내용</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        view = f'<span class="see">{self.slide(deck["id"], None, "슬라이드 보기")}</span>' if deck.get("slides") else ""
+        return (f'<article class="deck" id="deck-{esc(deck["id"])}" data-group>'
+                f'<header class="deck-head" data-head>{self.tag(deck["course"])}<h3>{esc(deck["name"])}</h3><span class="meta">{esc(meta)}</span>{view}</header>'
+                f'{copy_path(deck["path"], head=True)}{note}{table}</article>')
+
+    def deck_section(self) -> str:
+        cards = "".join(self.deck(d) for d in self.data["decks"])
+        return f"""
+<section id="decks" data-box><div class="wrap">
+  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>{esc(self.data["docs"])} 폴더의 PDF 가운데 이 색인이 다루는 교안 {len(self.data["decks"])}개입니다. 시작 쪽은 차시 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다. 내 컴퓨터의 PDF로 보려면 경로를 복사해 열고 쪽 번호 칸에 숫자를 넣습니다.</p></div>
+  <div class="decks">{cards}</div>
+</div></section>"""
+
+    # ---------------------------------------------------------------- slides
+    def slides_section(self) -> str:
+        """The slide search over every deck (the script in the template loads decks/search.json on the first
+        keystroke) and the list of decks, each with its cover, linking to its slide viewer."""
+        decks = [d for d in self.data["decks"] if d.get("slides")]
+        if not decks:
+            return ""
+        total = sum(d["slides"]["pages"] for d in decks)
+        count = max((d["slides"]["cover"] or {}).get("index", 0) for d in decks) + 1
+        rules = [f".sdecks .cover img{{width:{count * 100}%}}"]
+        cards = []
+        for d in decks:
+            viewer = d["slides"]
+            cover = ""
+            if viewer.get("cover"):
+                k = viewer["cover"]["index"]
+                rules.append(f".sdecks .cover img.cv{k}{{left:-{k * 100}%}}")
+                cover = f'<span class="cover"><img class="cv{k}" src="decks/covers.webp" alt="" loading="lazy" decoding="async"></span>'
+            when = ("수업 " + ", ".join(d["dates"])) if d["dates"] else "수업 기록 없음"
+            cards.append(f'<li><a class="sdeck" href="{esc(viewer["path"])}">{cover}<span class="sdeck-t">{esc(d["name"])}</span>'
+                         f'<span class="sdeck-m">{self.tag(d["course"])} {viewer["pages"]}쪽 · {esc(when)}</span></a></li>')
+        return f"""
+<section id="slides"><div class="wrap">
+  <style>{"".join(rules)}</style>
+  <div class="block-head"><h2>교안 슬라이드</h2><p>교안 PDF {len(decks)}개, {total}쪽을 모두 그림과 글로 옮긴 학습자의 공부용 사본입니다. 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있어서, 이 사이트를 공유하면 그것도 함께 공유됩니다.</p></div>
+  <div class="ssearch"><label for="sq">슬라이드 글에서 찾기</label><input id="sq" type="search" placeholder="예: 칼만 이득, QoS, robot_state_publisher" autocomplete="off" spellcheck="false"><span id="scount" class="count" aria-live="polite"></span></div>
+  <ol id="shits" class="shits" hidden></ol>
+  <p id="smore" class="smore" hidden></p>
+  <ul class="sdecks">{"".join(cards)}</ul>
+</div></section>"""
+
+    # ---------------------------------------------------------------- chapters
+    def chapter(self, ch: dict) -> str:
+        decks = []
+        for ref in ch["refs"]:
+            span = f'{ref["first"]}~{ref["last"]}차시' if ref["first"] != ref["last"] else f'{ref["first"]}차시'
+            start = self.slide(ref["deck"], ref["page"], f'p.{ref["page"]}부터')
+            decks.append(f'<a href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a> {span} ({start})')
+        study = " · ".join(self.page_link(k) for k in ch["study"]) or '<span class="muted">아직 없습니다.</span>'
+        en = f'<code>{esc(ch["en"])}</code>' if ch["en"] else '<span class="muted">아직 없습니다.</span>'
+        lab = (f'<a href="#{esc(ch["lab"]["anchor"])}">예제 {ch["lab"]["count"]}개</a>' if ch["lab"]["count"]
+               else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>')
+        book = ext(ch["manuscript"], f'원고 {ch["number"]}장') + " · " + ext(ch["code"], f'교재 코드 v3c{ch["number"]:02d}')
+        course = " estimation" if ch["course"] == "estimation" else ""
+        return (f'<li class="chapter" id="ch-{ch["number"]}" data-leaf>'
+                f'<div class="ch-no{course}">{ch["number"]}장</div><div><h3>{esc(ch["title"])}</h3><dl class="kv">'
+                f'<dt>수업</dt><dd>{esc(ch["dates"])}</dd>'
+                f'<dt>교안</dt><dd>{"<br>".join(decks)}</dd>'
+                f'<dt>수업 코드</dt><dd><code>{esc(ch["src"])}</code></dd>'
+                f"<dt>영문 코드</dt><dd>{en}</dd>"
+                f"<dt>자습</dt><dd>{study}</dd>"
+                f"<dt>실험실</dt><dd>{lab}</dd>"
+                f"<dt>교재</dt><dd>{book}</dd></dl></div></li>")
+
+    def chapter_section(self) -> str:
+        items = "".join(self.chapter(c) for c in self.data["chapters"])
+        return f"""
+<section id="chapters" data-box><div class="wrap">
+  <div class="block-head"><h2>책 장별 자료</h2><p>교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다.</p></div>
+  <ol class="chapters">{items}</ol>
+</div></section>"""
+
+    # ---------------------------------------------------------------- lab
+    def lab_group(self, group: dict) -> str:
+        items = []
+        for e in group["examples"]:
+            if e["present"]:
+                stem = e["file"].rsplit("/", 1)[-1].removesuffix(".py")
+                title = f' <span class="t">{esc(e["title"])}</span>' if e["title"] and e["title"] != stem else ""
+                links = []
+                if e["study"]:
+                    page = self.pages[e["study"]["page"]]
+                    links.append(ext(e["study"]["url"], page["short"], f'{page["title"]}의 실험실 블록'))
+                links.append(ext(e["url"], "내 컴퓨터", "내 컴퓨터에서 켠 실험실 사본"))
+                items.append(f'<li data-leaf><code class="f">{esc(e["file"])}</code>{title}<span class="lk">{"".join(links)}</span></li>')
+        serves = f'<div class="serves" data-head>교안: {esc(", ".join(group["decks"]))}</div>' if group["decks"] else ""
+        book = f' <span class="meta">{esc(group["book"])}</span>' if group["book"] else ""
+        return (f'<div class="lab-group" id="{esc(group["anchor"])}" data-group><h4 data-head>{esc(group["name"])}{book}</h4>'
+                f'{serves}<ul class="examples">{"".join(items)}</ul></div>')
+
+    def lab_chapter(self, chapter: dict) -> str:
+        listed = sum(len(g["examples"]) for g in chapter["groups"])
+        if not chapter["present"]:
+            text = f'{chapter["chapter"]}: 이 사본에는 코드가 없습니다.'
+            return f'<div class="lab-ch" id="{esc(chapter["anchor"])}" data-box><p class="muted" data-leaf>{esc(text)}</p></div>'
+        groups = "".join(self.lab_group(g) for g in chapter["groups"] if g["present"])
+        meta = f'예제 {chapter["present"]}개'
+        if chapter["present"] < listed:
+            meta += f' (목록 {listed}개 가운데 사본에 있는 것만)'
+        if chapter["shown"] == chapter["present"]:
+            meta += ", 모두 자습 페이지에 있음"
+        elif chapter["shown"]:
+            meta += f', 그 가운데 {chapter["shown"]}개는 자습 페이지에 있음'
+        else:
+            meta += ", 자습 페이지는 아직 없음"
+        return (f'<div class="lab-ch" id="{esc(chapter["anchor"])}" data-box><h3>{esc(chapter["chapter"])} <span class="meta">{esc(meta)}</span></h3>'
+                f"{groups}</div>")
+
+    def lab_section(self) -> str:
+        lab = self.data["lab"]
+        chapters = "".join(self.lab_chapter(c) for c in lab["chapters"])
+        return f"""
+<section id="lab" data-box><div class="wrap">
+  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 첫 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 둘째 링크 "내 컴퓨터"는 내 컴퓨터에서 실험실 서버를 켜 두었을 때 열립니다.</p></div>
+  <div class="lab-how">
+    <div class="how"><h3>내 컴퓨터에서 열기</h3><ol>
+      <li>zip 파일을 풉니다.{copy_path(lab["zip"])}</li>
+      <li>풀린 폴더에서 <code>python serve.py</code>를 실행합니다.</li>
+      <li>{ext(lab["local"], "http://localhost:8000")}을 엽니다.</li></ol>
+      <p>고친 코드를 다시 돌리려면 numpy, mujoco, matplotlib, scipy가 필요합니다.</p></div>
+    <div class="how"><h3>Claude artifact로 열기</h3>
+      <p>맨 위 페이지 목록의 <a href="#site-page-{esc(lab["artifact"]["key"])}">{esc(lab["artifact"]["title"])}</a>이 이 실험실의 artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p>
+      <p>강의실 원본: {ext(lab["origin"], lab["origin"])} (강의실 네트워크에서만 열립니다)</p></div>
+  </div>
+  <p class="lab-facts">사본 내용: {esc(lab["contents"])}. 강의실 실행 결과: {esc(lab["results"])}.</p>
+  {chapters}
+</div></section>"""
+
+    # ---------------------------------------------------------------- more and sources
+    def more_section(self) -> str:
+        items = []
+        for extra in self.data["extras"]:
+            if extra["kind"] == "file":
+                items.append(f'<li class="extra" data-leaf><h3>{esc(extra["name"])}</h3><p>{esc(extra["text"])}</p>{copy_path(extra["path"])}</li>')
+            elif self.pages[extra["page"]]["published"]:
+                page = self.pages[extra["page"]]
+                items.append(f'<li class="extra" data-leaf><h3>{ext(page["url"], page["title"])}</h3><p>{esc(page["note"])}</p></li>')
+        return f"""
+<section id="more" data-box><div class="wrap">
+  <div class="block-head"><h2>그 밖의 자료</h2><p>docs 폴더의 다른 파일과, 수업 진도에 딸린 다른 자습 페이지입니다.</p></div>
+  <ul class="extras">{"".join(items)}</ul>
+</div></section>"""
+
+    def sources(self) -> str:
+        data = self.data
+        # the study pages not published yet (none once every chapter page is out)
+        pending = [page["short"] for page in data["pages"].values() if not page["published"]]
+        pending_note = (f'\n    <li>{esc(", ".join(pending))} 페이지는 만드는 중입니다. 게시되면 이 색인에 링크를 더합니다.</li>'
+                        if pending else "")
+        return f"""
+<footer class="sources"><div class="wrap">
+  <h2>출처와 메모</h2>
+  <ul>
+    <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>
+    <li>쪽 번호는 PDF에서 차시 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
+    <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 그대로 뽑아 옮긴 것입니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>
+    <li>수업 정리와 이 폴더의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>
+    <li>실험실 예제는 실험실 사본 zip의 수업 목록에서 읽었습니다. 실험실은 5장을 11~15차시, 6장을 16~20차시로 매깁니다. 이 색인은 책의 절 범위로 교안 차시와 짝을 지었습니다.</li>
+    <li>예제의 자습 페이지 링크는 각 페이지에 든 실험실 블록을 예제 이름으로 찾아 걸었습니다.</li>{pending_note}
+    <li>마지막 갱신: {esc(data["updated"])}</li>
+  </ul>
+</div></footer>"""
+
+    def render(self) -> str:
+        return f"""{self.header()}
+{self.bar()}
+<main>
+<p id="empty" class="empty-msg wrap" hidden>맞는 항목이 없습니다. 다른 말로 찾아 보세요.</p>
+{self.slides_section()}
+{self.days()}
+{self.deck_section()}
+{self.chapter_section()}
+{self.lab_section()}
+{self.more_section()}
+</main>
+{self.sources()}"""
+
+
+def curated_strings(data: dict) -> list[str]:
+    """Learner-facing Korean written for this page (lab example titles are quoted from the class material)."""
+    out = []
+    for day in data["days"]:
+        for slot in day["slots"]:
+            out += [slot.get("title") or "", slot.get("text") or ""]
+    for deck in data["decks"]:
+        out += [deck["name"], deck["note"]] + [s["topic"] for s in deck["sessions"]] + [p["label"] for p in deck["parts"]]
+    for chapter in data["chapters"]:
+        out += [chapter["title"], chapter["dates"]]
+    for page in data["pages"].values():
+        out.append(page.get("note", ""))
+    for extra in data["extras"]:
+        out.append(extra.get("text") or "")
+    return out
+
+
+def main() -> None:
+    data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
+    bad = [s for s in curated_strings(data) if COPY_RULES.search(s)]
+    if bad:
+        sys.exit("build.py: copy rule broken (dash, exclamation mark or emoji): " + " | ".join(bad))
+    template = (HERE / "page.template.html").read_text(encoding="utf-8")
+    if template.count("<!--__CONTENT__-->") != 1:
+        sys.exit("build.py: the template needs exactly one <!--__CONTENT__--> placeholder")
+    body = Page(data).render()
+    quoted = {e["title"] for c in data["lab"]["chapters"] for g in c["groups"] for e in g["examples"] if e["title"]}
+    for chunk in re.findall(r">([^<]+)<", body):
+        if DASHES.search(chunk) and html.unescape(chunk.strip()) not in quoted:
+            sys.exit("build.py: a dash in the page text: " + chunk.strip()[:80])
+    page = template.replace("<!--__CONTENT__-->", body)
+    if SOLUTIONS in page:
+        sys.exit("build.py: the answer-key page must not be linked")
+    OUT.write_text(page, encoding="utf-8")
+    links = len(re.findall(r'href="https://claude\.ai/', page))
+    print(f"OK: wrote {OUT.name} ({len(page.encode('utf-8')):,} bytes), {links} links to claude.ai pages")
+
+
+if __name__ == "__main__":
+    main()

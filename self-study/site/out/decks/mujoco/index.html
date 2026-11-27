@@ -1,0 +1,1367 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 기초 2일차 보강: MuJoCo 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n9{height:900%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/mujoco"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 기초 2일차 보강: MuJoCo 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 기초 2일차 보강: MuJoCo</h1><p class="dk-lede">교안 파일 로봇기초-2일차-MuJoCo.pdf의 49쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>로봇기초-2일차-MuJoCo.pdf</code></dd><dt>쪽 수</dt><dd>49쪽</dd><dt>파일 저장</dt><dd>2026-11-18 10:03</dd><dt>수업</dt><dd>11/18</dd></dl><p class="dk-note">표지에는 2일차로 적혀 있고, 11/18 보강 수업에서 썼습니다.</p><p class="dk-back"><a href="../../index.html#deck-mujoco">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="49" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p4"><b>13차시</b>장면을 글로 적는다: 설치, 뷰어, MJCF</a><span class="j-r">4~17쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s13" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s13" data-site-path="ch4/index.html#s13">13차시 장면을 글로 적는다<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p18"><b>14차시</b>운동: Model과 Data, qpos, step</a><span class="j-r">18~23쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s14" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s14" data-site-path="ch4/index.html#s14">14차시 설계도, 상태, 시간<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p24"><b>15차시</b>사진을 찍고 채점한다: 동영상, 낙하·비탈·공</a><span class="j-r">24~31쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s15" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s15" data-site-path="ch4/index.html#s15">15차시 사진을 찍고 채점한다<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p32"><b>16차시</b>모터: 제어 루프, 관절과 액추에이터, kp</a><span class="j-r">32~37쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s16" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s16" data-site-path="ch4/index.html#s16">16차시 모터로 관절을 움직인다<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p38"><b>17차시</b>센서, 접촉, timestep 폭발</a><span class="j-r">38~41쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s17" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s17" data-site-path="ch4/index.html#s17">17차시 센서, 접촉, timestep<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p42"><b>18차시</b>조립: 팔을 조립해 상자를 민다</a><span class="j-r">42~49쪽</span><span class="j-s">자습: <a href="../../ch4/index.html#s18" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s18" data-site-path="ch4/index.html#s18">18차시 팔을 조립해 상자를 민다<span class="snav-out">새 탭</span></a></span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 49</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 로봇 기초 2일차 · 책 4장" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇 기초 2일차 · 책 4장
+13–
+18
+MuJoCo 입문
+계산하던 팔을, 움직이는 팔로. 3장에서 숫자로만 다루던 2관절 팔을 시간·힘·충돌이 있는
+컴퓨터 속 실험실에 넣는다.
+오늘의 완성본: 팔이 상자를 탁자 밖으로 민다 (b24_arm_push.py)
+1</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 49</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 목표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>목표
+완성본을 먼저 보고, 필요한 부품을 하나씩 모은다
+b24_arm_push.py 결과 (움직이는 그림)
+① 장면 · 13차시
+탁자, 팔, 상자를 글(MJCF)로 적는다
+② 시간 · 14차시
+mj_step으로 0.002초씩 흘린다
+③ 모터 · 16차시
+관절에 목표 각도를 준다
+④ 센서 · 17차시
+로봇이 느끼는 값을 읽는다
+⑤ 접촉 · 17차시
+누가 누구와 닿았는지 안다
+⑥ 조립 · 18차시
+부품을 합쳐 상자를 민다
+13~18차시 · 6차시 뒤, 여러분의 코드로 이 장면이 돈다 2</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 49</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 13~15차시는 장면과 시간, 16~18차시는 부품과 조립" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13~15차시는 장면과 시간, 16~18차시는 부품과 조립
+각 차시 50분: 도입 5 · 설명과 시연 30 · 직접 실행 10 · 정리 5
+차시 흐름 예제 (v3c04) 책
+13 설치 · MuJoCo란 · 뷰어 · 진자 · 실행 방식 · 로봇 부품 · XML · 첫 장면 · MJCF 구
+조 · 바디 안의 바디 · 태그 속성 · 단위 · 크기·질량
+v01, b01, b02, b05 들어가며,
+4.1~4.2
+14 4단 구조 · Model·Data · 뼈대 코드 · qpos 칸 · step·forward b03, b04, b07 4.1~4.3
+15 사진 찍기 · 동영상 · 믿을 수 있나 (낙하·비탈·공) · 실습 b11, b12, b08~b10 4.3~4.4
+16 제어 루프 · 위치 읽기 · 관절과 액추에이터 · 액추에이터 세 종류 · kp b13, b14, b15 4.5~4.6
+17 센서 · 접촉 · timestep 폭발 b16, b18, b19, b20 4.7~4.9
+18 제원표 · 조립: 팔 장면 · 목표 자세 · 상자 밀기 · 실습 b22, b23, b24 4.10~4.11
+v01 = 보충예제/v01_viewer_pendulum.py (대화형 뷰어). 예제 하나는 1초 안쪽으로 끝난다.
+13~18차시 · 13~15차시는 장면과 시간, 16~18차시는 부품과 조립 3</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 13차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시
+13
+장면을 글로 적는다
+책 4장 들어가며 · 4.1 ~ 4.2절
+학습 목표
+MuJoCo가 무엇이고 왜 쓰는지 말할 수 있다
+로봇 부품(링크·관절·모터·센서)을 MJCF 태그와 짝지을 수 있다
+XML 문법으로 공 하나가 있는 장면을 적고, 크기와 질량을 읽는다
+4</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 시작 MuJoCo 설치와 실행 확인" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>시작 MuJoCo 설치와 실행 확인
+# 방법 A: 교재 방식 (examples/vol3 폴더에서)
+uv sync
+# 방법 B: 가상환경 + pip
+python -m venv .venv
+.venv\Scripts\activate # macOS: source .venv/bin/activate
+pip install mujoco numpy scipy matplotlib pillow
+# 확인: 버전 숫자가 나오면 성공
+python -c &quot;import mujoco; print(mujoco.__version__)&quot;
+예제는 한글 모듈(팔장면.py, 그림도구.py)을 불러 쓰므로 반드시 04-mujoco-basics 폴더
+안에서 실행한다.
+자주 막히는 곳
+Python 3.10 이상 필요 (3.11~3.13 권장)
+그래프 한글이 □로 깨지면 글꼴을 Malgun
+Gothic으로
+ModuleNotFoundError: 예제 폴더 밖에서
+실행
+함수 · 태그 하는 일 언제 쓰나
+pip install
+mujoco
+라이브러리 내
+려받기
+처음 한 번
+import mujoco 파이썬에서 불
+러오기
+모든 예제
+첫 줄
+mujoco.__version__ 설치된 버
+전 보기
+설치
+확인
+13차시 · 시작 MuJoCo 설치와 실행 확인 5</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 기초 MuJoCo란?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 MuJoCo란?
+물리 엔진 = 중력·관절·접촉을 계산해 0.002초 뒤 상태를 구하는 프로그램. MuJoCo는 그중 하나, 파이썬에서 pip로 설치
+Multi-Joint dynamics with Contact: 관절이 여러 개 있고 서로 부딪히는 물체의 움
+직임을 계산하는 물리 엔진.
+부서지지 않는다
+팔이 탁자를 쳐도 다시 시작하면 그만
+빠르다
+실제 시간보다 수백 배 빨리 돌릴 수
+있다
+똑같이 반복된다
+같은 입력이면 매번 같은 결과
+모든 값이 보인다
+힘, 속도, 접촉점까지 숫자로 읽는다
+2012년 Emo Todorov가 만들고, 2021년 Google DeepMind가 무료 공개(Apache 2.0). 로
+봇 연구와 강화학습에서 널리 쓴다. 18차시에 만들 장면. 이 그림도 MuJoCo가 그렸다.
+13차시 · 기초 MuJoCo란? 6</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 들어가며 뷰어로 첫 만남: 진자 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 뷰어로 첫 만남: 진자 하나
+뷰어는 보기용, 본 실습은 스크립트
+python v01_viewer_pendulum.py # 진자
+마우스: 왼쪽 드래그 회전 · 오른쪽 드래그 이동 · 휠 확대 · Space 멈춤 ·
+Backspace 처음으로
+import mujoco.viewer
+with mujoco.viewer.launch_passive(m, d) as 뷰어:
+while 뷰어.is_running():
+mujoco.mj_step(m, d) # 0.002초
+뷰어.sync() # 화면 갱신
+함수 · 태그 하는 일 언제 쓰나
+viewer.launch_passive(m,
+d)
+내 코드 옆에
+창 띄우기
+반복문을
+내가 돌
+릴 때
+뷰어.is_running() 창이 열려 있나 반복문 조건
+뷰어.sync() 지금 상태를 화면
+에 반영
+mj_step 다음 줄
+팁: 빈 뷰어에 끌어다 놓기
+예제에는 .xml 파일이 없다. 저장해서 쓴다:
+open(&quot;팔장면.xml&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(XML)
+→ python -m mujoco.viewer 창에 끌어다 놓기
+macOS
+launch_passive는 python 대신 mjpython으로 실행
+13차시 · 들어가며 뷰어로 첫 만남: 진자 하나 · 예제 v01_viewer_pendulum.py 7</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 들어가며 진자 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 진자 코드
+body = 회전 중심, joint = 도는 축, geom = 공, qpos = 처음 각도, mj_step = 0.002초 진행
+xml = &quot;&quot;&quot;&lt;mujoco&gt;&lt;worldbody&gt;
+&lt;body pos=&quot;0 0 1&quot;&gt; &lt;!-- ① --&gt;
+&lt;joint type=&quot;hinge&quot; axis=&quot;0 1 0&quot;/&gt; &lt;!-- ② --&gt;
+&lt;geom type=&quot;sphere&quot; pos=&quot;0 0 -0.5&quot; size=&quot;0.05&quot;/&gt; &lt;!-- ③ --&gt;
+&lt;/body&gt;&lt;/worldbody&gt;&lt;/mujoco&gt;&quot;&quot;&quot;
+모델 = mujoco.MjModel.from_xml_string(xml)
+데이터 = mujoco.MjData(모델)
+데이터.qpos[0] = np.deg2rad(90) # ④
+for _ in range(100):
+mujoco.mj_step(모델, 데이터) # ⑤
+번
+호
+그림에서 번
+호
+그림에서
+① 빨간 점: 회전 중심 (0, 0, 1) ② 파란 막대: 도는 축 y
+③ 주황 공: 중심에서 0.5m ④ 노란 선: 처음 각도 90°
+⑤ 하늘색 원: 0.2초 뒤 67.5° ⓪ 회색 원: 0°일 때 자리
+13차시 · 들어가며 진자 코드: 줄마다 그림의 어디인가 · 예제 b01_hello.py 8</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 들어가며 두 가지 실행 방식: 보기와 재기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 두 가지 실행 방식: 보기와 재기
+뷰어는 &quot;움직인다&quot;를 보여 주고, 스크립트는 &quot;얼마나, 언제&quot;를 잰다
+뷰어 (창) 스크립트 (교재 방식)
+결과 눈으로 보는 움직임 숫자 출력 + PNG·GIF 파일
+정답과 비교 어렵다 (눈대중) 공식과 바로 채점 (예: 공식과 1cm 차이)
+다시 하면 마우스·타이밍마다 다름 매번 같은 숫자
+여러 조건 하나씩 손으로 반복문으로 한꺼번에 (마찰값 여러 개를
+차례로)
+속도 실제 시간에 맞춰 그림 실제보다 빠름 (예제 1초 안쪽)
+창 없는 환경 안 됨 (macOS는 mjpython) 어디서나
+수만 번 반복 사람이 못 봄 가능 (뒤 장의 학습하는 로봇)
+뷰어를 쓸 때
+장면이 제대로 만들어졌는지 처음 확인할 때,
+마우스로 밀어 보며 감을 잡을 때
+스크립트를 쓸 때
+값을 재고, 공식과 비교하고, 보고서에 붙일
+그림을 만들 때. 이 수업의 실습 전부
+python b02_first_scene.py
+# → 숫자 출력, 창은 안 뜬다
+13차시 · 들어가며 두 가지 실행 방식: 보기와 재기 9</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 기초 로봇은 무엇으로 이루어지나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 로봇은 무엇으로 이루어지나
+링크 = body + geom, 관절 = joint, 모터 = actuator, 센서 = sensor. 그림 번호와 맞춰 본다
+로봇 부품 하는 일 MuJoCo 태그 그림 번호
+링크 모양과 무게를 가진 뼈대 body + geom ① 위팔 ② 아래팔
+관절 링크가 움직일 수 있는 방
+향
+joint ③ 어깨 ④ 팔꿈치
+액추에이터(모
+터)
+관절에 힘을 준다 actuator ③ ④와 같은 자리 (모
+양 없음)
+센서 각도·가속도·닿음을 잰다 sensor 이 장면엔 없음
+측정점 위치를 읽을 점 (질량 없
+음)
+site ⑤ 손끝
+제어기 목표를 정해 모터에 보낸
+다
+우리가 쓰는 파이썬
+코드
+그림 밖
+로봇 아닌 것 상자 · 탁자 · 바닥 body / geom ⑥ 상자 ⑦ 탁자 ⑧ 바
+닥
+13차시 · 기초 로봇은 무엇으로 이루어지나 · 예제 팔장면.py 10</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 기초 XML 문법 기초" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 XML 문법 기초
+&lt;태그&gt;로 열고 &lt;/태그&gt;로 닫는다. 속성은 이름=&quot;값&quot;. 태그 안에 넣은 태그는 그 태그에 속한다(부모·자식)
+&lt;body name=&quot;공&quot; pos=&quot;0 0 1&quot;&gt; &lt;!-- 여는 태그 + 속성 --&gt;
+&lt;freejoint/&gt; &lt;!-- 스스로 닫는 태그 --&gt;
+&lt;geom type=&quot;sphere&quot; size=&quot;0.1&quot;/&gt;
+&lt;/body&gt; &lt;!-- 닫는 태그 --&gt;
+문법 이 예에서 뜻
+태그 &lt;body&gt; … &lt;/body&gt; 열고 닫는다. 이름 앞에 / 가 닫기
+속성 name=&quot;공&quot; pos=&quot;0 0 1&quot; 이름=&quot;값&quot;. 값은 항상 큰따옴표, 숫자 여러
+개는 띄어쓰기
+스스로 닫기 &lt;freejoint/&gt; 안에 넣을 것이 없으면 /&gt; 로 한 줄에 끝
+부모·자식 body 안의 freejoint, geom 공 body에 속한 관절과 모양
+주석 &lt;!-- … --&gt; MuJoCo가 읽지 않는 설명
+body &quot;공&quot;
+pos = (0, 0, 1)
+freejoint
+자식 ①
+geom sphere
+자식 ②
+들여쓰기가 아니라 태그 안에 있느냐가 부모·자식
+을 정한다
+자주 나는 실수
+닫는 태그 빠짐 · 따옴표 빠짐(size=0.1)
+· 대소문자 다름(&lt;Body&gt;) → 실행하면
+XML Error와 줄 번호가 나온다
+13차시 · 기초 XML 문법 기초 11</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 4.1 첫 장면 파일: 바닥 위 1m에 공 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.1 첫 장면 파일: 바닥 위 1m에 공 하나
+줄마다 그림의 한 부분. 링크 = body(위치) + geom(모양). 바닥은 geom만 있어 고정
+&lt;mujoco model=&quot;첫 장면&quot;&gt;
+&lt;option timestep=&quot;0.002&quot; gravity=&quot;0 0 -9.81&quot;/&gt; &lt;!-- ① --&gt;
+&lt;worldbody&gt;
+&lt;light pos=&quot;0 0 3&quot; dir=&quot;0 0 -1&quot;/&gt; &lt;!-- ② --&gt;
+&lt;geom type=&quot;plane&quot; size=&quot;2 2 0.1&quot;/&gt; &lt;!-- ③ --&gt;
+&lt;body name=&quot;ball&quot; pos=&quot;0 0 1&quot;&gt; &lt;!-- ④ --&gt;
+&lt;freejoint/&gt;
+&lt;geom type=&quot;sphere&quot; size=&quot;0.1&quot;/&gt; &lt;!-- ⑤ --&gt;
+&lt;/body&gt; &lt;/worldbody&gt; &lt;/mujoco&gt;
+번호 뜻 → 그림에서
+① option ② light 0.002초 · 중력 −9.81(안 보임) / 위에서 비추는 빛(밝은 원)
+③ geom plane 바닥, 반 길이 2 → 가로세로 4m 회색 바닥
+④ body 공의 위치 (0, 0, 1). freejoint로 자유롭게 움직임
+⑤ geom sphere body에 붙은 반지름 0.1m 빨간 공
+body와 geom은 따로 적지만 합쳐야 링크
+④ body는 위치만 있고 보이지 않는다.
+⑤ geom을 그 안에 넣어야 모양·질량이
+생긴다. ④ + ⑤ = 공 링크 하나. ③ 바
+닥은 body가 없어 세계(worldbody)에 고
+정된다
+13차시 · 4.1 첫 장면 파일: 바닥 위 1m에 공 하나 · 예제 b02_first_scene.py 12</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 기초 MJCF 구조: 팔장면.py를 뜯어 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 MJCF 구조: 팔장면.py를 뜯어 보기
+MJCF = MuJoCo의 XML 장면 형식. 주석 번호 = 오른쪽 그림 번호
+&lt;mujoco model=&quot;평면 2관절 팔&quot;&gt;
+&lt;option timestep=&quot;0.002&quot; integrator=&quot;implicitfast&quot;/&gt;
+&lt;default&gt; 관절·모터 공통값 (hinge, z축, kp 50) &lt;/default&gt;
+&lt;worldbody&gt;
+&lt;geom name=&quot;floor&quot; type=&quot;plane&quot; .../&gt; &lt;!-- ⑧ --&gt;
+&lt;geom name=&quot;table&quot; type=&quot;box&quot; .../&gt; &lt;!-- ⑦ --&gt;
+&lt;body name=&quot;base&quot; pos=&quot;0 0 0.45&quot;&gt;
+&lt;body name=&quot;upper&quot;&gt; &lt;!-- ① --&gt;
+&lt;joint name=&quot;shoulder&quot;/&gt; &lt;!-- ③ --&gt;
+&lt;geom type=&quot;capsule&quot; fromto=&quot;0 0 0 0.30 0 0&quot;/&gt;
+&lt;body name=&quot;lower&quot; pos=&quot;0.30 0 0&quot;&gt; &lt;!-- ② --&gt;
+&lt;joint name=&quot;elbow&quot;/&gt; &lt;!-- ④ --&gt;
+&lt;geom type=&quot;capsule&quot; fromto=&quot;0 0 0 0.25 0 0&quot;/&gt;
+&lt;site name=&quot;tip&quot; pos=&quot;0.25 0 0&quot;/&gt; &lt;!-- ⑤ --&gt;
+&lt;body name=&quot;block&quot; pos=&quot;0.4 0.15 0.43&quot;&gt; &lt;!-- ⑥ --&gt;
+&lt;freejoint/&gt; &lt;geom type=&quot;box&quot; size=&quot;0.03 0.03 0.03&quot;/&gt;
+&lt;/worldbody&gt;
+&lt;actuator&gt; &lt;position joint=&quot;shoulder&quot;/&gt;
+&lt;position joint=&quot;elbow&quot;/&gt; &lt;/actuator&gt; &lt;!-- ③④ --&gt;
+줄 뜻
+option
+integrator
+한 칸씩 계산하는 방법.
+implicitfast = 모터가 단
+단해도 흔들림이 터지지
+않는 방법
+default 두 관절·두 모터에 똑같이
+쓸 값을 한 번만 적는 곳
+13차시 · 기초 MJCF 구조: 팔장면.py를 뜯어 보기 · 예제 팔장면.py 13</pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 기초 바디 안의 바디: 원점과 pos" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 바디 안의 바디: 원점과 pos
+자식 body의 pos는 부모 원점에서 부모 축 방향으로 잰다. 부모가 돌면 자식도 돈다
+&lt;body name=&quot;base&quot; pos=&quot;0 0 0.45&quot;&gt; &lt;!-- 세계 기준 --&gt;
+&lt;body name=&quot;upper&quot;&gt; &lt;!-- = base 원점 --&gt;
+&lt;joint name=&quot;shoulder&quot;/&gt; &lt;!-- 여기서 돈다 --&gt;
+&lt;geom fromto=&quot;0 0 0 0.30 0 0&quot;/&gt; &lt;!-- 위팔 막대 --&gt;
+&lt;body name=&quot;lower&quot; pos=&quot;0.30 0 0&quot;&gt; &lt;!-- upper x 0.30m --&gt;
+&lt;joint name=&quot;elbow&quot;/&gt;
+&lt;geom fromto=&quot;0 0 0 0.25 0 0&quot;/&gt; &lt;!-- 아래팔 막대 --&gt;
+&lt;site name=&quot;tip&quot; pos=&quot;0.25 0 0&quot;/&gt; &lt;!-- lower x 0.25m --&gt;
+&lt;/body&gt;&lt;/body&gt;&lt;/body&gt;
+원점이란
+body마다 붙은 좌표축(빨강 x · 초록 y · 파랑 z)의 시작점. 그 안의 geom · joint · site ·
+자식 body는 이 점과 축 기준
+fromto = &quot;시작점 x y z 끝점 x y z&quot;
+두 점 사이에 막대(캡슐)를 그린다. &quot;0 0 0 0.30 0 0&quot; = upper 원점에서 x축으로 0.30m =
+위팔(파란 막대). 굵기는 size(반지름)
+① base·upper 원점 ② lower 원점(upper x축
+0.30m) ③ tip(lower x축 0.25m)
+13차시 · 기초 바디 안의 바디: 원점과 pos · 예제 팔장면.py 14</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 기초 태그별 주요 속성(변수)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 태그별 주요 속성(변수)
+태그마다 적는 값(속성)과 기본값. 관절 종류는 hinge · slide · ball · free
+태그 주요 속성 = 예시 값 뜻 (안 적으면)
+option timestep=&quot;0.002&quot; · gravity=&quot;0 0 -9.81&quot; ·
+integrator=&quot;implicitfast&quot;
+한 걸음 시간, 중력, 계산 방법 (0.002 · 0 0 −9.81 ·
+Euler)
+body name=&quot;upper&quot; · pos=&quot;0.30 0 0&quot; · euler=&quot;0 0 30&quot; 이름, 부모 원점 기준 위치, 자세 (원점 · 회전 없음)
+geom type=&quot;box&quot; · size=&quot;0.1 0.1 0.1&quot; · fromto · rgba · mass /
+density · friction
+모양(plane·box·sphere·capsule·cylinder), 크기(반
+길이), 색, 질량, 마찰 (마찰 1, 밀도 1000)
+joint type=&quot;hinge&quot; · axis=&quot;0 0 1&quot; · range=&quot;-90 90&quot; ·
+damping=&quot;0.05&quot;
+hinge 회전 · slide 직선 · ball 구 · free 자유. 축 방향,
+범위(도), 감쇠 (hinge, z축, 범위 없음)
+site name=&quot;tip&quot; · pos=&quot;0.25 0 0&quot; · size 질량 없는 표시점: 손끝, 센서 위치
+actuator &lt;position joint=&quot;shoulder&quot; kp=&quot;50&quot;/&gt; · motor · velocity ·
+ctrlrange
+어느 관절을, 어떤 방식으로, 얼마까지 움직일지
+sensor &lt;accelerometer site=&quot;imu&quot;/&gt; · gyro · touch · jointpos 무엇을 어디서 잴지
+default &lt;joint damping=&quot;0.05&quot;/&gt; 처럼 태그 이름만 적고 속성 아래에서 같은 태그에 안 적은 속성의 공통값
+13차시 · 기초 태그별 주요 속성(변수) 15</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 기초 좌표와 단위 약속" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 좌표와 단위 약속
+길이 m · 질량 kg · 시간 s. 코드에서 넣고 읽는 각도는 라디안, XML 안에 적는 각도는 도(°). z가 위
+양 단위 실제로 적힌 예 → 뜻
+길이 m pos=&quot;0.30 0 0&quot; → x로 0.30m = 30cm (팔장면 아래팔 위치)
+질량 kg mass=&quot;0.3&quot; → 0.3kg = 300g (팔장면 위팔)
+시간 s timestep=&quot;0.002&quot; → 0.002초 = 2ms (한 걸음)
+힘 N 1kg의 무게 = 1 × 9.81 = 9.81N
+각도 (코드) rad 데이터.qpos[0] = np.deg2rad(90) → 진자를 90°로 (8번 슬라이
+드)
+각도 (XML) ° range=&quot;-90 90&quot; → −90° ~ 90°
+함수 · 태그 하는 일 언제 쓰나
+np.deg2rad(90) 도 → 라디안 (1.571) 코드에 각도를 넣을 때
+np.rad2deg(q) 라디안 → 도 각도를 출력할 때
+z가 위
+바닥이 x–y 평면, 위가 +z. 중력 gravity=&quot;0
+0 -9.81&quot;은 아래(−z)로 9.81m/s². 그림 세계
+좌표축: 빨강 x · 초록 y · 파랑 z
+pos는 부모 원점 기준
+앞 장 &quot;바디 안의 바디&quot; 그림 참고.
+worldbody 바로 아래 body는 세계 원점
+기준
+qpos란
+데이터.qpos = 관절 값(각도·거리)을 담은 배
+열. 진자는 칸 하나에 각도 1개. 자세한 칸 구
+조는 14차시
+13차시 · 기초 좌표와 단위 약속 16</pre></details></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 4.2 모양의 크기와 질량" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.2 모양의 크기와 질량
+size는 반 길이(반지름). 질량을 안 적으면 부피 × 1000kg/m³(물의 밀도). density나 mass로 바꿀 수 있다
+b05의 모양 5개를 바닥 위에 나란히 놓고 찍은 그림. b05 자체는 그림 없이
+질량만 출력한다.
+번
+호
+XML 한 줄 크기 → 질량
+① &lt;geom type=&quot;box&quot; size=&quot;0.1
+0.1 0.1&quot;/&gt;
+한 변 0.2m · 0.008m³ ×
+1000 = 8kg
+② &lt;geom type=&quot;sphere&quot;
+size=&quot;0.1&quot;/&gt;
+반지름 0.1 · 4/3·π·0.1³ ×
+1000 = 4.189kg
+③ &lt;geom type=&quot;capsule&quot;
+fromto=&quot;0 0 0 0 0 0.5&quot;
+size=&quot;0.02&quot;/&gt;
+길이 0.5m + 양 끝 반구, 반
+지름 0.02 → 0.662kg
+④ ①과 같은 상자 + density=&quot;20&quot; 0.008 × 20 = 0.16kg (스
+티로폼)
+⑤ ②와 같은 공 + mass=&quot;30&quot; 30kg (쇠공, 직접 지정)
+함수 · 태그 하는 일 언제 쓰나
+모델.body(&quot;공&quot;).mass 계산된 질량 읽기 검산할 때
+13차시 · 4.2 모양의 크기와 질량 · 예제 b05_geom_mass.py 17</pre></details></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 14차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시
+14
+운동
+책 4.1 ~ 4.3절
+학습 목표
+MuJoCo 프로그램의 4단 구조(XML → Model → Data → 반복)를 그릴 수 있다
+MjModel과 MjData의 차이를 설명하고 qpos에서 관절 값을 꺼낸다
+mj_step과 mj_forward를 언제 쓰는지 구분한다
+18</pre></details></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 기초 MuJoCo 프로그램 4단 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 MuJoCo 프로그램 4단 구조
+XML(글자) → MjModel(고정값) → MjData(바뀌는 값) → 반복문(명령 넣기 · mj_step · 값 읽기). 모든 예제가 이 순서
+① XML
+장면을 적은 글자
+(.py 안의 &quot;&quot;&quot;…&quot;&quot;&quot;)
+→
+② MjModel
+XML에서 읽은 고정값
+모양 · 질량 · timestep
+→
+③ MjData
+매 걸음 바뀌는 값
+time · qpos · qvel
+→
+④ 반복문
+ctrl 넣기 → mj_step → 값 읽기
+함수 · 태그 하는 일 언제 쓰나
+MjModel.from_xml_string(XML) XML 글자 → 설계도 처음 한 번 (교재 예제 전부)
+MjData(모델) 설계도로 상태 만들기 설계도 바로 다음
+mj_step(모델, 데이터) 상태를 0.002초 뒤로 반복문 안, 매 걸음
+데이터.ctrl 모터에 보낼 목표 값 칸. 모터 수만큼 예: 팔장면 모터 2개 → 데이터.ctrl[:] = np.deg2rad([30, 60]) →
+어깨 30°, 팔꿈치 60°로 간다
+데이터.sensordata 센서 값이 한 줄로 이어진 칸 MuJoCo가 채워 준다(센서는 17차시). 팔장면은 센서가 없어 0칸
+14차시 · 기초 MuJoCo 프로그램 4단 구조 19</pre></details></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 4.1 MjModel과 MjData" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.1 MjModel과 MjData
+MjModel = XML에서 읽은 고정값(timestep · 중력 · 질량).
+MjData = 걸음마다 바뀌는 값(time · qpos · qvel).
+print(모델.opt.timestep) # 0.002 ← &lt;option timestep=&quot;0.002&quot;&gt;
+모델.opt.gravity[2] = -1.62 # 중력을 달 중력으로 바꾸기
+모델.opt란
+XML &lt;option&gt; 태그의 값이 들어 있는 곳.
+읽을 수도, 바꿀 수도 있다
+14차시 · 4.1 MjModel과 MjData · 예제 b02_first_scene.py, b03_model_data.py 20</pre></details></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 실제로 돌아가는 최소 코드. 설계도·상태는 한 번, 명령 넣기·mj_step은 매 걸음. 출력: 관절 [30, 60]°, 손끝 (0.26, 0.40, 0.45)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실제로 돌아가는 최소 코드. 설계도·상태는 한 번, 명령 넣기·mj_step은 매 걸음. 출력: 관절 [30, 60]°, 손끝 (0.26, 0.40, 0.45)
+import mujoco, numpy as np # ① 불러오기
+from 팔장면 import XML # 팔장면.py 안의 XML 글자
+모델 = mujoco.MjModel.from_xml_string(XML) # ② 설계도
+데이터 = mujoco.MjData(모델) # ③ 상태 (처음엔 관절 모두 0°)
+명령 = np.deg2rad([30, 60]) # ④ 목표: 어깨 30°, 팔꿈치 60°
+while 데이터.time &lt; 2.0: # ⑤ 2초 = 1000걸음
+데이터.ctrl[:] = 명령 # ⑥ 모터 2개에 목표 넣기
+mujoco.mj_step(모델, 데이터) # ⑦ 0.002초 진행
+mujoco.mj_forward(모델, 데이터)
+print(np.rad2deg(데이터.qpos[:2]), 데이터.site(&quot;tip&quot;).xpos) # ⑧ 읽기
+# 출력: [30. 60.] [0.26 0.4 0.45]
+명령
+목표 각도 2개(라디안). 팔장면의 모터가 어
+깨·팔꿈치 2개라 2칸
+처음 자세는 선택
+안 넣으면 XML대로 0°에서 출발. 넣으려면
+⑤ 전에 데이터.qpos[0] = np.deg2rad(10)
+⑧ 앞의 mj_forward
+손끝 위치(xpos)를 지금 각도로 다시 계산
+한다. 왜 필요한지는 23번에서
+14차시 · 기초 기본 뼈대 코드: 팔을 30°, 60°로 · 예제 팔장면.py 21
+기본 뼈대 코드: 팔 30°, 60°</pre></details></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 4.2 관절 종류와 qpos 배열의 칸" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.2 관절 종류와 qpos 배열의 칸
+데이터.qpos = 장면의 관절 값을 숫자 하나씩 한 줄로 이은 배열. 관절 종류마다 차지하는 칸 수가 다르다: hinge 1 · slide 1 · ball 4 ·
+free 7
+같은 색끼리 짝: 위 물체의 움직임이 아래 qpos의 그 칸에 숫자로 들어 있다
+칸 = 배열의 자리 하나
+qpos[0]은 첫 칸. 선반은 관절이 없어 칸이 없다
+쿼터니언 = 자세를 숫자 4개로
+&quot;어느 축으로 몇 도&quot;를 w, x, y, z로. z축 30° →
+w = cos15° = 0.966, z = sin15° = 0.259. 안 돌
+면 (1, 0, 0, 0)
+qvel(속도)은 칸 수가 다르다
+ball 3 · free 6 → qvel은 11칸
+이름으로 꺼내기
+데이터.joint(&quot;자유&quot;).qpos → 주사위 7칸만. 번호
+(qpos[6:13])를 셀 필요 없음
+14차시 · 4.2 관절 종류와 qpos 배열의 칸 · 예제 b04_joint_types.py 22</pre></details></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 4.3 mj_step과 mj_forward" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.3 mj_step과 mj_forward
+mj_step = 계산하고 0.002초 진행. mj_forward = 시간은 그대로, xpos만 다시 계산
+① 계산
+지금 qpos로 xpos·센서
+·접촉
+→
+② 힘
+힘 → 가속도 →
+③ 진행
+qpos·qvel을 0.002초
+뒤로
+qpos (관절 값) xpos (몸체 위치)
+무엇 관절 각도·거리 (우리가 넣고
+mj_step이 바꿈)
+body의 세계 위치 x, y, z (MuJoCo가
+qpos로 계산)
+용도 처음 자세 넣기, 관절 각도 읽기 손끝·상자가 공간 어디 있나, 거리 재기
+팔 예 [30°, 60°] 손끝 (0.26, 0.40, 0.45)
+함수 · 태그 하는 일 언제 쓰나
+mj_step(m, d) ①②③: 시간 진행 반복문 안
+mj_forward(m, d) ①만: 시간 그대로 xpos를 읽기 직전, qpos를 손으로 바
+꾼 뒤
+# 100걸음(0.2초) 뒤
+qpos[2] : 0.8018 ← 지금
+xpos[1][2] : 0.8058 ← 한 걸음 전
+mj_forward 뒤 : 0.8018
+14차시 · 4.3 mj_step과 mj_forward · 예제 b07_step_forward.py 23</pre></details></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 15차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시
+15
+사진을 찍고, 채점한다
+책 4.3 ~ 4.4절
+학습 목표
+Renderer로 장면을 사진(숫자 배열)으로 받고, 여러 장을 모아 동영상을 만든다
+자유 낙하·비탈·튀는 공을 공식과 비교해 시뮬레이터 오차를 설명한다
+실행 전에 결과를 예상하고, 돌려서 확인한다
+24</pre></details></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 4.4 사진 찍기: Renderer" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.4 사진 찍기: Renderer
+Renderer로 찍으면 (높이, 너비, 3) 숫자 배열. 카메라는 XML 카메라 또는 자유 카메라
+mujoco.mj_forward(모델, 데이터) # 찍기 전 위치 계산
+with mujoco.Renderer(모델, 240, 320) as 렌더러: # 높이 240, 너비 320
+렌더러.update_scene(데이터, camera=&quot;front&quot;) # ① XML의 카메라
+앞 = 렌더러.render() # (240, 320, 3) 배열
+자유 = mujoco.MjvCamera() # ② 코드로 만든 카메라
+자유.lookat[:] = [0, 0, 0.1]
+자유.distance = 2.0
+자유.azimuth, 자유.elevation = 45, -35
+렌더러.update_scene(데이터, camera=자유)
+코드 뜻
+update_scene(데이터, camera) 지금 상태를 어느 카메라로 볼지 정한다
+render() 사진을 숫자 배열로 받는다. 픽셀마다 빨강·초
+록·파랑 0~255
+lookat · distance · azimuth ·
+elevation
+자유 카메라의 바라볼 점 · 거리 · 방향 · 높이
+각 (오른쪽 아래 그림)
+왼쪽 ① front 카메라 · 오른쪽 ② 자유 카메라 (azimuth
+45°, elevation −35°)
+15차시 · 4.4 사진 찍기: Renderer · 예제 b11_render.py 25</pre></details></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 4.4 여러 장 모으면 동영상" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.4 여러 장 모으면 동영상
+계산은 0.002초마다, 사진은 1/30초마다 한 장. &quot;다음 찍을 시각&quot;을 넘을 때만 찍고, 모은 사진을 격자 그림이나 gif로 저장
+2.5초 동안 1/30초마다 찍은 46장 중 6장을 골라 프레임격자()로 한 장에 배치
+다음 = 0.0
+while 데이터.time &lt; 2.5:
+mujoco.mj_step(모델, 데이터)
+if 데이터.time &gt;= 다음: # 찍을 시각이 됐으면
+mujoco.mj_forward(모델, 데이터)
+렌더러.update_scene(데이터)
+사진들.append(렌더러.render())
+다음 += 1/30 # 다음 찍을 시각
+이름 뜻
+다음 다음에 사진을 찍을 시각(초). 0 →
+0.033 → 0.067 …
+사진들 찍은 배열을 모아 두는 리스트
+프레임격자(사진들, 제
+목들, 파일)
+그림도구.py의 함수. 여러 장을 행×열
+로 배치해 PNG로 저장
+15차시 · 4.4 여러 장 모으면 동영상 · 예제 b12_frames.py 26</pre></details></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 4.3 믿을 수 있나: 자유 낙하" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.3 믿을 수 있나: 자유 낙하
+정답을 아는 문제로 시험한다. 10m에서 공을 놓으면 1초 뒤 높이는 공식으로 5.095m. MuJoCo는 1cm 더 내려간 5.085m
+① 컴퓨터는 시간을 잘게 잘라 계산한다
+0.002초씩 한 칸. 한 칸마다 &quot;빨라진 속도를 먼저 구하고, 그 속도로 위치를
+옮긴다&quot;
+② 그래서 한 칸마다 아주 조금 더 내려간다
+칸 끝의 더 빠른 속도로 칸 전체를 움직였기 때문. 오른쪽 그림은 칸을 일부
+러 0.2초로 키워서 차이를 보이게 한 것
+한 칸 (timestep) 1초 뒤 차이
+0.2초 (그림) 98 cm
+0.002초 (기본) 1 cm
+0.001초 0.5 cm
+결론
+칸을 반으로 줄이면 차이도 반. 차이가 얼마일지 미리 알 수 있으니 믿고 쓴다
+15차시 · 4.3 믿을 수 있나: 자유 낙하 · 예제 b08_free_fall.py 27</pre></details></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 4.3 믿을 수 있나: 비탈과 튀는 공" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.3 믿을 수 있나: 비탈과 튀는 공
+비탈 미끄러짐은 공식과 2mm 안. 멈춰야 할 상자가 2~4mm 기어 내려감 = 접촉이 조금 말랑
+20° 비탈의 상자 (tan 20° = 0.364보다 μ가 크면 멈춰야 함)
+마찰 μ MuJoCo 1초 이동 공식 1초 이동
+0.1 1.219 m 1.217 m
+0.3 0.297 m 0.295 m
+0.4 0.004 m 0 (멈춤)
+0.6 0.002 m 0 (멈춤)
+말 뜻
+μ (마찰 계수) geom의 friction 값. 클수록 덜 미끄러진다. 기본 1
+멈춰야 하는 기준 μ가 tan 20° = 0.364보다 크면 20° 비탈에서 멈춘다
+solref 접촉을 짧은 용수철로 보는 설정. 기본은 거의 안 튀고, 값을 바꾸면 0.650m까지 튄다
+15차시 · 4.3 믿을 수 있나: 비탈과 튀는 공 · 예제 b09_slope.py, b10_bounce.py 28</pre></details></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 실습 직접 바꿔 보고, 실행 전에 예상한다 · 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 직접 바꿔 보고, 실행 전에 예상한다 · 10분
+숫자를 먼저 예상하고, 돌려서 확인한다
+1 · b08_free_fall.py
+간격 목록을 [0.004, 0.002]로. 0.002초에
+서 차이가 1cm였다. 칸을 2배(0.004초)로
+하면 몇 cm일지 먼저 예상
+2 · b09_slope.py
+마찰 목록을 [0.2, 0.35, 0.37]로. tan 20°
+= 0.364 근처에서 식과 얼마나 맞나?
+3 · b05_geom_mass.py
+상자 size를 &quot;0.05 0.05 0.05&quot;로. 질량은
+몇 kg?
+cd 04-mujoco-basics
+python b08_free_fall.py
+# uv: uv run --project ../../../examples/vol3 python b08_free_fall.py
+더 해 보기
+v01_viewer_pendulum.py의 처음 각도를 30°로 바꾸고 뷰어로 흔들림을 비교한다
+15차시 · 실습 직접 바꿔 보고, 실행 전에 예상한다 · 10분 29</pre></details></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 확인 mj_step을 부른 직후 데이터.body(1).xpos를 읽으면?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>확인 mj_step을 부른 직후 데이터.body(1).xpos를 읽으면?
+힌트: mj_step 안에서 ③ 진행(qpos를 0.002초 뒤 값으로 바꾸기)은 맨 끝에 한다
+가
+걸음을 마친 지금 상태의 위치
+나
+한 걸음 전 상태의 위치
+다
+처음 놓은 위치
+라
+0 (계산 전이라 비어 있다)
+정답: 나. 지금 위치는 qpos를 보거나 mj_forward를 한 번 부른 뒤 읽는다
+15차시 · 확인 mj_step을 부른 직후 데이터.body(1).xpos를 읽으면? 30</pre></details></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 정리 장면을 적고, 시간을 흘리고, 사진을 찍었다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>정리 장면을 적고, 시간을 흘리고, 사진을 찍었다
+장면을 XML로 적고(13), Model·Data와 mj_step으로 시간을 흘리고(14), 사진을 찍어 공식과 비교했다(15). 다음은 모터·센서·
+접촉
+MJCF (13차시)
+링크 = body(위치) + geom(모양). joint는 도는 방향, site는 표시점. 자
+식 body의 pos는 부모 원점 기준. size는 반 길이, 질량을 안 적으면 부피
+× 1000
+Model과 Data (14차시)
+MjModel = XML에서 읽은 고정값(timestep, 질량). MjData = 매 걸음 바뀌
+는 값(time, qpos, qvel). qpos 칸 수: hinge 1 · slide 1 · ball 4 · free 7
+step과 forward, 채점 (14~15차시)
+mj_step = 계산 + 0.002초 진행, mj_forward = 계산만. 10m에서 떨어뜨린
+공이 1초 뒤 공식보다 1cm 더 내려감(칸을 반으로 하면 차이도 반). 멈춰야
+할 상자가 2~4mm 미끄러짐 = 접촉이 조금 말랑
+함수 · 태그 하는 일 언제 쓰나
+MjModel.from_xml_string 설계도 처음
+MjData ·
+mj_resetData
+상태 · 되감기 처음 · 반복 실험
+mj_step ·
+mj_forward
+진행 · 계산만 반복문 · 읽기 전
+Renderer ·
+MjvCamera
+사진 · 카메라 결과 보기
+viewer.launch_passive 실시간 창 눈으로 확인
+15차시 · 정리 장면을 적고, 시간을 흘리고, 사진을 찍었다 31</pre></details></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 16차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>16차시
+16
+모터: 관절 구동
+책 4.5 ~ 4.6절
+학습 목표
+감지 → 판단 → 명령 → 진행의 제어 루프를 설명한다
+이름으로 몸체의 위치와 자세(xpos, xquat, xmat)를 읽는다
+관절과 액추에이터의 차이를 알고, motor · position · velocity를 고른다
+32</pre></details></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 기초 제어 루프 설계" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 제어 루프 설계
+매 걸음 ① 각도를 읽고 ② 목표와의 차이를 구해 ③ 모터 명령을 계산해 넣고 ④ mj_step. 아래는 실제로 돌린 결과
+목표 = np.deg2rad(60); kp, kd = 40, 4
+while 데이터.time &lt; 2.0:
+각도 = 데이터.joint(&quot;shoulder&quot;).qpos[0] # ① 감지
+각속도 = 데이터.joint(&quot;shoulder&quot;).qvel[0]
+오차 = 목표 - 각도 # ② 판단
+데이터.ctrl[0] = kp*오차 - kd*각속도 # ③ 명령 (토크)
+mujoco.mj_step(모델, 데이터) # ④ 진행
+기호 뜻
+토크 (N·m) 돌리는 힘 = 힘 × 축까지 거리
+kp = 40 1rad 틀릴 때마다 40N·m로 민다 (클수록 세게)
+kd = 4 빨리 움직일수록 반대로 잡아 준다 (브레이크)
+&lt;motor
+joint=&quot;shoulder&quot;/&gt;
+ctrl 값이 곧 토크(N·m)인 모터
+장면
+0.5m 막대 끝에 1kg 추, 어깨 경첩에 motor
+하나. 수평(0°)에서 출발, 목표 60°
+결과
+0.3초에 60° 근처, 2초 뒤 56.1°. 남은 3.9°는
+중력 때문: 명령 2.74N·m가 추의 무게를 버
+티는 데 쓰인다
+position 액추에이터는
+①~③을 MuJoCo가 안에서 한다. 우리는 목
+표 각도만 ctrl에 넣는다(팔장면 방식)
+16차시 · 기초 제어 루프 설계 · 예제 보충 (진자 + motor) 33</pre></details></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 4.5 위치와 자세 읽기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.5 위치와 자세 읽기
+문을 30° 열면 xpos = (1, 0, 0), xquat = [cos15°, 0, 0, sin15°], 손잡이 = (1.631, 0.307, 1)
+데이터.joint(&quot;hinge&quot;).qpos[0] = np.deg2rad(30)
+mujoco.mj_forward(모델, 데이터)
+문 = 데이터.body(&quot;door&quot;)
+문.xpos # ① [1. 0. 0.]
+문.xquat # ② [0.9659 0. 0. 0.2588]
+문.xmat.reshape(3, 3) # ② Rz(30°)와 같다
+데이터.site(&quot;knob&quot;).xpos # ③ [1.631 0.307 1.]
+이름 뜻
+xpos body 원점의 세계 위치 (x, y, z)
+xquat 자세를 쿼터니언 [w, x, y, z]로. z축 θ 회전 = [cos θ/2, 0, 0, sin θ/2]
+xmat 자세를 3×3 회전 행렬로. 9칸 한 줄이라 reshape(3, 3)으로 펼친다
+손잡이 계산 xpos + xmat @ (0.7, −0.05, 1) = (1.631, 0.307, 1). 2장의 T_방_
+문 @ p
+16차시 · 4.5 위치와 자세 읽기 · 예제 b13_pose_read.py 34</pre></details></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 기초 관절과 액추에이터는 다르다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 관절과 액추에이터는 다르다
+joint는 돌 수 있게 허락만 한다. 힘을 주는 actuator가 없으면 팔은 중력에 처진다(1초 뒤 어깨 −28.7°)
+관절만 (joint)
+문 경첩처럼 돌 수는 있지만 스스로
+버티지 못한다. 1초 뒤 어깨 −28.7°,
+팔꿈치 −35.4°로 처짐
+관절 + 액추에이터
+&lt;position kp=&quot;60&quot;/&gt;(어깨),
+kp=&quot;30&quot;(팔꿈치)이 0°를 지키려 힘을
+낸다. 1초 뒤 −2.9°, −1.6°. 목표와 차
+이에 비례해 힘을 내므로 무게를 버티
+려면 조금 처져야 한다
+함수 · 태그 하는 일 언제 쓰나
+&lt;joint&gt; 움직일 방향 body 안
+&lt;position
+joint=&quot;…&quot;/&gt;
+그 관절에 힘 &lt;actuator&gt;
+안
+모델.nu 액추에이터 수 =
+ctrl 칸 수
+검산
+16차시 · 기초 관절과 액추에이터는 다르다 · 예제 보충 render_jointact.py 35</pre></details></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 4.6 액추에이터 세 종류: motor · position · velocity" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.6 액추에이터 세 종류: motor · position · velocity
+ctrl의 뜻이 다르다. motor는 토크, position은 목표 각도, velocity는 목표 각속도
+함수 · 태그 하는 일 언제 쓰나
+&lt;motor joint=&quot;j&quot;/&gt; ctrl = 토크(N·m). 힘 = ctrl ctrl 0.05 → 계속 빨라짐(왼쪽)
+&lt;position joint=&quot;j&quot; kp=&quot;2&quot;/&gt; ctrl = 목표 각도(rad). 힘 = kp × (ctrl − 각도) ctrl 1.0 → 1rad를 지나쳐 오감(가운데). 감쇠는 다
+음 장
+&lt;velocity joint=&quot;j&quot; kv=&quot;0.5&quot;/&gt; ctrl = 목표 각속도(rad/s). 힘 = kv × (ctrl − 각속도) ctrl 1.0 → 1rad/s 유지(오른쪽)
+kp · kv kp: 각도 1rad 차이당 힘, kv: 각속도 1rad/s 차이당 힘 클수록 세게 따라간다
+16차시 · 4.6 액추에이터 세 종류: motor · position · velocity · 예제 b14_actuators.py 36</pre></details></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 4.6 position 액추에이터의 kp와 dampratio" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.6 position 액추에이터의 kp와 dampratio
+kp = 단단함. 감쇠가 없으면 계속 흔들리고, dampratio=1이면 멈춘다. 중력에는 조금 처진다
+kp 감쇠 없음 dampratio=1 최종 처짐
+50 ~63.5° 사이를 오감 30.9° 29.1°
+200 ~100.9° 사이를 오감 49.3° 10.7°
+1000 ~116.0° 사이를 오감 57.6° 2.4°
+목표 60°, 0.5m 막대 끝 1kg 추. 처짐 = 60° − 최종 각도
+용어 뜻
+kp 목표와 1rad 차이날 때 내는 힘(N·m). 용수철의 단단함
+dampratio 감쇠비. 1이면 흔들림 없이 가장 빨리 멈추도록 브레이크(kv)
+를 자동으로 정함
+처짐 추의 무게 토크 = kp × 처짐이 되는 곳에서 멈춘다
+왼쪽: 감쇠 없음 → 그네처럼 계속 흔들림 · 오른쪽: dampratio=1
+→ 흔들림 없이 목표보다 낮게 멈춤
+&lt;position kp=&quot;200&quot; dampratio=&quot;1&quot;/&gt;
+16차시 · 4.6 position 액추에이터의 kp와 dampratio · 예제 b15_position_kp.py 37</pre></details></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 17차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>17차시
+17
+센서, 접촉
+책 4.7 ~ 4.9절
+학습 목표
+센서를 XML에 달고 이름으로 값을 읽는다
+접촉 목록에서 누가 누구와 닿았는지, 힘이 얼마인지 읽는다
+timestep이 너무 크면 왜 폭발하는지 설명하고 고친다
+38</pre></details></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 4.7 센서: 로봇이 느끼는 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.7 센서: 로봇이 느끼는 것
+&lt;sensor&gt;에 종류와 붙일 곳(site 또는 joint)을 적으면 매 걸음 값이 sensordata에 채워진다. 가속도계는 떨어지는 동안 0, 바닥 위에
+서 +9.81
+&lt;site name=&quot;imu&quot; pos=&quot;0 0 0&quot;/&gt; &lt;!-- 상자 가운데 표시점 --&gt;
+&lt;sensor&gt;
+&lt;accelerometer name=&quot;가속도&quot; site=&quot;imu&quot;/&gt;
+&lt;gyro name=&quot;자이로&quot; site=&quot;imu&quot;/&gt;
+&lt;touch name=&quot;접촉&quot; site=&quot;bottom&quot;/&gt;
+&lt;jointpos name=&quot;어깨각도&quot; joint=&quot;shoulder&quot;/&gt;
+&lt;/sensor&gt;
+센서 재는 것 0.1초 (낙하 중) 1.0초 (바닥 위)
+가속도계 가속도 − 중력 (m/s²) [0, 0, 0] [0, 0, 9.81]
+자이로 회전 속도 (rad/s) [0, 0, 0] [0, 0, 0]
+접촉 site 영역에 닿은 힘 (N) 0 9.81
+어깨각도 관절 각도 (rad) 0.17 1.03
+함수 · 태그 하는 일 언제 쓰나
+데이
+터.sensor(&quot;가속
+도&quot;).data
+이름으로 그 센
+서 값
+읽을 때
+데이
+터.sensordata
+모든 센서 값 한
+줄 (b16: 12칸)
+기록할 때
+17차시 · 4.7 센서: 로봇이 느끼는 것 · 예제 b16_sensors.py 39</pre></details></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 4.8 접촉: 닿는 순간 들여다보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.8 접촉: 닿는 순간 들여다보기
+지금 닿아 있는 곳의 목록이 데이터.contact에 있다(개수 ncon). 누가 닿았나, 얼마나 파고들었나, 힘은 얼마인가를 읽는다
+for i, c in enumerate(데이터.contact[:데이터.ncon]):
+이름1 = 모델.geom(c.geom1).name # 번호 → 이름
+힘 = np.zeros(6)
+mujoco.mj_contactForce(모델, 데이터, i, 힘)
+print(이름1, c.dist, 힘[0])
+코드 뜻
+데이터.ncon 지금 닿아 있는 점의 수
+c.geom1 · c.geom2 닿은 두 모양의 번호
+모델.geom(번호).name 번호 → 이름(&quot;floor&quot;, &quot;box&quot;)
+c.dist 두 모양 사이 거리. 음수 = 파고든 깊이
+mj_contactForce → 힘[0] 바닥이 밀어 올리는 힘(N). 나머지 칸은 마찰력
+결과 (2kg 상자 낙하)
+0.228초에 네 모서리 접촉 4개(2.7mm 파고듦).
+가장 큰 수직력 494N = 무게 19.62N의 25배. 1
+초 뒤 합 19.620N = 무게
+17차시 · 4.8 접촉: 닿는 순간 들여다보기 · 예제 b18_contacts.py 40</pre></details></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n9" src="s05.webp" alt="41쪽: 4.9 timestep을 키우면 폭발한다" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.9 timestep을 키우면 폭발한다
+빨리 떠는 물체(단단한 용수철)는 한 칸이 충분히 짧아야 한다. 한 칸이 한계를 넘으면 칸마다 흔들림이 커져 날아간다
+이 예제 값
+장면 1kg 공을 아주 단단한 용수철(10000 N/m)
+에 달았다
+한 번 떠는 시간 0.063초 (아주 빠르다)
+한 칸의 한계 0.020초 = 떠는 시간의 약 1/3. 넘으면 폭발
+timestep 0.5초 동안 가장 멀리
+0.002초 0.101 m (정상)
+0.019초 0.32 m (흔들림 큼)
+0.021초 786,000 m (폭발)
+고치는 법
+timestep을 줄이거나 &lt;option integrator=&quot;implicitfast&quot;/&gt; (팔장
+면에서 사용)
+17차시 · 4.9 timestep을 키우면 폭발한다 · 예제 b19_timestep.py, b20_integrators.py 41</pre></details></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n9" src="s05.webp" alt="42쪽: 18차시" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>18차시
+18
+조립: 팔을 조립해 상자를 민다
+책 4.10 ~ 4.11절
+학습 목표
+로봇 제원표의 항목을 MJCF 속성으로 옮긴다
+3장의 2관절 팔을 MJCF로 만들고 순기구학으로 검산한다
+목표 자세를 보내 상자를 밀고, 접촉으로 떨어진 순간을 찾는다
+42</pre></details></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n9" src="s05.webp" alt="43쪽: 기초 로봇 제원표 읽기" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 로봇 제원표 읽기
+제원표의 숫자는 각각 MJCF 속성 하나에 들어간다. 팔장면.py 값으로 확인
+제원 항목 뜻 팔장면.py 값 MJCF 속성
+자유도 (DOF) 독립적으로 움직이는
+관절 수
+2 (③ 어깨, ④ 팔꿈
+치)
+joint 개수
+링크 길이 관절 사이 거리 0.30 m · 0.25 m lower pos, geom
+fromto
+작업 반경 손끝이 닿는 최대 거리 0.55 m (길이의 합)
+링크 질량 각 팔의 무게 0.3 kg · 0.2 kg geom mass
+가동 범위 관절이 돌 수 있는 각도 제한 없음 joint range=&quot;-150
+150&quot;
+최대 토크 모터가 낼 수 있는 힘 제한 없음 actuator forcerange
+명령 범위 보낼 수 있는 목표 값 ±3.14 rad actuator ctrlrange
+제어 방식 위치 제어, 단단함 position kp=50 &lt;position kp
+dampratio&gt;
+18차시 · 기초 로봇 제원표 읽기 · 예제 팔장면.py 43</pre></details></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n9" src="s05.webp" alt="44쪽: 4.10 조립 ①: 탁자 위 2관절 팔" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.10 조립 ①: 탁자 위 2관절 팔
+3장의 2링크 팔을 MJCF로. (30°, 60°)에서 손끝이 3장 계산 (0.26, 0.40)과 같은지 검산
+&lt;option timestep=&quot;0.002&quot; integrator=&quot;implicitfast&quot;/&gt;
+&lt;default&gt; &lt;!-- 공통값 --&gt;
+&lt;joint type=&quot;hinge&quot; axis=&quot;0 0 1&quot; damping=&quot;0.05&quot;/&gt;
+&lt;position kp=&quot;50&quot; dampratio=&quot;1&quot;/&gt;
+&lt;/default&gt;
+&lt;body name=&quot;upper&quot;&gt; &lt;joint name=&quot;shoulder&quot;/&gt; …
+&lt;body name=&quot;lower&quot; pos=&quot;0.30 0 0&quot;&gt;
+&lt;joint name=&quot;elbow&quot;/&gt; …
+&lt;site name=&quot;tip&quot; pos=&quot;0.25 0 0&quot;/&gt;
+&lt;actuator&gt; &lt;position joint=&quot;shoulder&quot;/&gt; …
+줄 뜻
+default 두 관절 모두 z축 경첩, 감쇠 0.05 / 두 모터 모두 kp 50
+damping 관절 자체의 마찰 같은 저항 (빨리 돌수록 크게 막는다)
+dampratio=&quot;1&quot; 흔들림 없이 멈추게 브레이크 세기를 MuJoCo가 정함 (37번)
+검산
+(30°, 60°)에서 MuJoCo 손끝 = (0.26, 0.40,
+0.45). 3장 순기구학 0.30·cos30° +
+0.25·cos90° = 0.26, 0.30·sin30° +
+0.25·sin90° = 0.40
+18차시 · 4.10 조립 ①: 탁자 위 2관절 팔 · 예제 팔장면.py, b22_arm_check.py 44</pre></details></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n9" src="s05.webp" alt="45쪽: 4.10 조립 ②: 목표 자세를 차례로 보내기" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.10 조립 ②: 목표 자세를 차례로 보내기
+목표 각도 4쌍을 1초마다 바꿔 ctrl에 넣는다. 손끝은 네 목표점에 0.1mm 안으로 도착하지만, 점과 점 사이 길은 직선이 아니라 곡선
+목표들_도 = [(-45, 45), (-60, 90), (-20, 30), (0, 0)]
+for 어깨_도, 팔꿈치_도 in 목표들_도:
+데이터.ctrl[:] = np.deg2rad([어깨_도, 팔꿈치_도])
+끝 = 데이터.time + 1.0 # 이 목표를 1초 유지
+while 데이터.time &lt; 끝:
+mujoco.mj_step(모델, 데이터)
+mujoco.mj_forward(모델, 데이터)
+손끝.append(데이터.site(&quot;tip&quot;).xpos.copy())
+이름 뜻
+목표들_도 (어깨, 팔꿈치) 목표 각도 4쌍, 도 단위
+끝 지금 시각 + 1초. 이 시각까지 같은 목표를 유지
+손끝 매 걸음 손끝 위치를 모으는 리스트. .copy()가 없으면 모두 마지
+막 값
+왜 곡선인가
+관절 각도가 각각 직선으로 바뀌어도 손끝은
+cos·sin을 거쳐 움직인다(3장 순기구학). 손끝을 직
+선으로 움직이는 법은 뒤 장(경로 계획)에서 배운다
+18차시 · 4.10 조립 ②: 목표 자세를 차례로 보내기 · 예제 b23_arm_points.py 45</pre></details></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n9" src="s05.webp" alt="46쪽: 4.10 조립 ③: 상자를 밀어 떨어뜨리기" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.10 조립 ③: 상자를 밀어 떨어뜨리기
+어깨 목표를 2초 동안 0°→100°로. 접촉 목록으로 닿은 시각을 기록
+뷰어로 확인: python v01_viewer_pendulum.py --arm
+천천히 (2초) 한 번에
+팔이 닿음 0.304초 0.022초
+바닥에 닿음 1.362초 0.418초
+상자 최종 y 0.461 m 1.571 m
+비율 = min(데이터.time / 2.0, 1.0) # 0 → 1 (2초)
+데이터.ctrl[:] = [np.deg2rad(100*비율), 0]
+for c in 데이터.contact[:데이터.ncon]: # 지금 닿은 짝마다
+if 상자 in (c.geom1, c.geom2): # 상자가 낀 짝이면
+상대 = c.geom2 if c.geom1 == 상자 else c.geom1
+if 상대 not in (바닥, 탁자) and &quot;팔&quot; not in 사건:
+사건[&quot;팔&quot;] = 데이터.time # 처음 닿은 시각
+이름 뜻
+비율 0초에 0, 2초에 1. 목표 각도를 0°→100°로 천천히 올린
+다
+상대 상자와 닿은 다른 모양의 번호
+바닥, 탁자 빼기 남은 상대 = 팔. 그때 시각을 한 번만 기록
+18차시 · 4.10 조립 ③: 상자를 밀어 떨어뜨리기 · 예제 b24_arm_push.py 46</pre></details></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n9" src="s05.webp" alt="47쪽: 실습 완성본을 직접 바꿔 본다 · 10분" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 완성본을 직접 바꿔 본다 · 10분
+하나씩 바꾸고, 무엇이 달라졌는지 숫자와 그림으로 말한다
+1 · b24_arm_push.py
+처음부터 100도 (비율 = 1.0). 닿는 시각,
+떨어지는 시각, 상자 위치는?
+2 · b15_position_kp.py
+목표_도를 90으로. dampratio=1의 처짐이
+60도 때보다 커졌나?
+3 · 팔장면.py 복사본
+kp=&quot;50&quot;을 &quot;10&quot;으로 바꾸고 b23을 실행.
+도착 오차와 궤적은?
+python b24_arm_push.py
+python v01_viewer_pendulum.py --arm # 바꾼 결과를 뷰어로도 확인
+더 해 보기
+상자 밑면에 touch 센서를 달아, 접촉 목록 대신 센서 값으로 &quot;떨어진 순간&quot;을 찾아본다
+18차시 · 실습 완성본을 직접 바꿔 본다 · 10분 47</pre></details></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n9" src="s05.webp" alt="48쪽: 확인 책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로 얼마를 잴까?" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>확인 책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로 얼마를 잴까?
+힌트: 가속도계는 중력을 뺀 나머지 힘을 잰다
+가
+0 m/s² (움직이지 않으니까)
+나
+−9.8 m/s² (중력이 아래로)
+다
++9.8 m/s² (책상이 떠받치니까)
+라
+떨어질 때와 같은 값
+정답: 다. MuJoCo 상자도 바닥 위에서 [0, 0, 9.81], 떨어지는 동안은 [0, 0, 0]
+18차시 · 확인 책상 위에 가만히 놓인 휴대폰의 가속도계는 위쪽으로 얼마를 잴까? 48</pre></details></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 49</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a></span></div><div class="dk-frame"><img class="k8 n9" src="s05.webp" alt="49쪽: 정리 부품 여섯 개를 모두 모았다" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>정리 부품 여섯 개를 모두 모았다
+3장에서 계산만 하던 2관절 팔을 MJCF로 만들고, position 모터로 움직이고, 접촉으로 상자가 떨어진 시각을 쟀다
+모터 (16차시)
+motor = 토크, position = 목표 각도(힘 = kp × 차이), velocity = 목표 속
+도. dampratio=1이면 흔들림 없이 멈추고, 중력에는 조금 처진다
+센서 · 접촉 · timestep (17차시)
+가속도계 = 가속도 − 중력(낙하 중 0, 바닥 위 9.81). contact 목록으로 닿
+은 짝과 힘(닿는 순간 무게의 25배). timestep &gt; 2/ω면 폭발
+조립 (18차시)
+목표 각도를 ctrl에 넣으면 손끝은 목표점에 0.1mm 안으로 간다(길은 곡선).
+목표를 2초 동안 조금씩 올려 상자를 탁자 밖으로 밀었다
+함수 · 태그 하는 일 언제 쓰나
+body(이름).xpos
+· xquat
+위치 · 자세 결과 읽기
+데이터.ctrl ·
+&lt;position kp&gt;
+모터 명령 움직이기
+데이터.sensor(이
+름).data
+센서 값 느끼기
+데이터.contact
+· ncon
+접촉 목록 닿음 확인
+mj_contactForce 접촉 힘 충격 크기
+다음 일정
+ROS 2 기초 (책 5장): 노드, 토픽, 서비스, 액션으로 로봇
+프로그램을 나눈다
+18차시 · 정리 부품 여섯 개를 모두 모았다 49</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 로봇기초-2일차-MuJoCo.pdf(11,869,042바이트, 2026-11-18 10:03 저장, sha256 520dbd38ca7be5bd…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

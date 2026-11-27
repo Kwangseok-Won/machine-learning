@@ -1,0 +1,171 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+A study repository of a student in the SeSAC bootcamp "로봇을 움직이는 AI 개발자" (2026-09 to 2027-03). The user is a Korean speaker: reply in Korean.
+
+- This checkout is a git worktree on branch `self-study/handoff`. The main checkout is `C:/opt/sesac/machine-learning` (branch `main`). Since the two branches split, this one has changed only `self-study/` and `main` has moved on, so the course files here can be older than in the main checkout.
+- Course material: `docs/` (slides, notebooks, textbook example code), `src/` (practice scripts), `mujoco/` (tutorial notebooks).
+- `self-study/` builds interactive Korean study pages and publishes them as private claude.ai artifacts.
+- `self-study/HANDOFF.md` (Korean) is the state document: published pages, what is done, what is left, run history and working rules. Read it before continuing self-study work, and record state changes there with absolute dates.
+
+## Environment
+
+Windows 11 with Git Bash. Node 24, uv, pdftotext and Microsoft Edge (used headless) are installed. Docker and ROS 2 are not.
+
+- This worktree has no `.venv`. Use the main checkout's Python 3.14: `PY=C:/opt/sesac/machine-learning/.venv/Scripts/python.exe`.
+- Do not run `uv sync` or `uv run <command>` at this root unless asked. uv would build a second full environment here (PyTorch cu134, TensorFlow and more).
+- Run Python with `PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1`, and `MPLBACKEND=Agg` when the script plots.
+- Lint with `C:/opt/sesac/machine-learning/.venv/Scripts/ruff.exe check <file>` (rules in `pyproject.toml`). Lint only the file you changed: the existing files under `src/` and `docs/` do not pass, and a bare `ruff check` walks all of them.
+- There is no repository-wide test suite. Each page under `self-study/` has its own tests, listed below.
+
+## Course material
+
+- `src/*.py` are standalone scripts: `$PY src/perceptron.py`.
+- `src/overfitting/code/NN_*.py` carry inline script metadata (PEP 723). Run them from `src/overfitting/` with `uv run code/01_see_overfit.py`; uv runs such a script in its own environment built from that metadata and ignores the project's dependencies.
+- `docs/dl/예제코드/` (textbook volume 2, one file per code block, Python 3.12) and `docs/success_transformer/` are nested projects with their own `pyproject.toml` and `uv.lock`. `docs/transfer_learning/` and `docs/yolo/` are lab kits with their own README.
+
+## self-study/: how the pages are built
+
+Paths in this section are relative to `self-study/`.
+
+Every page follows one pattern. Python generators write the data, a stdlib-only `build.py` inlines data, CSS and JS into one self-contained HTML file, Node tests exercise the page script, headless Edge checks the layout, and the Artifact tool publishes the file. Built pages and generated JSON are outputs: change the generator, template or content file and rebuild, never the output.
+
+### Guide "혼자 푸는 사다리" (`guide/`) and trainer "꺼내는 순서" (`trainer/`)
+
+Run each command from inside its folder.
+
+```bash
+# guide/: data
+$PY -I -B -X utf8 make_ladder.py   # ladder.json (needs the local answer key)
+$PY gen_drills.py                  # drills.json
+$PY gen_materials.py               # materials.json
+$PY gen_robotics.py --python <exe> # robotics.json; --fetch downloads the web/ cache again. See below for <exe>
+# guide/: checks
+$PY check_drills.py; $PY check_materials.py; $PY check_kakao.py; $PY check_robotics.py
+$PY -I -B -X utf8 verify.py; $PY -I -B -X utf8 check_ladder.py     # need the local answer key
+# guide/: page, smoke test, screenshots
+$PY build.py && node smoke.js      # honja.html, preview.html, page_script.js
+$PY look.py ladder --y 0,1500      # one tab at desktop and 400 px; images go to edge-look/
+# trainer/
+$PY build.py && node smoke.js page_script.js     # kkeonaeneun.html
+```
+
+- The learner-facing text lives in the generators. The `*.json` files next to them are their output; only `kakao.json` and `user_links.txt` are edited by hand.
+- `page.template.html` holds all CSS and JS inline plus one `/*__DATA__*/null` placeholder. `build.py` injects the JSON there and asserts the copy and link rules. `page_script.js` is extracted from the built page for the Node smoke test, so build before testing.
+- Checkers and smoke tests exit non-zero on failure. A passing checker's last line is `OK`, `OK: <counts>` or `ALL CHECKS PASSED`, and the guide smoke test ends with `all checks passed`. The trainer smoke test prints only its trace table.
+- Local-only files (the full list is `self-study/.gitignore`): `lessons/` (saved Programmers pages), `solutions.py`, `verify.py` and `crosscheck.py` (the answer key), `web/` (textbook manuscript cache), `edge-published/` (the JSON files, template and page as last published), `edge-look/`, `edge-solutions/` (the private answer-key page). `make_ladder.py`, `check_ladder.py` and `verify.py` need them, so they run only on this PC. Cloud sessions: see "클라우드 세션에서 이어 갈 때" in HANDOFF.md.
+- Some scripts read outside the worktree. `check_kakao.py` and `trainer/gen_traces.py` read `C:/opt/sesac/machine-learning/tmp/`. `gen_robotics.py` and `check_robotics.py` read the two course repositories.
+- `gen_robotics.py` runs course examples. By default it calls `C:/opt/sesac/robotics/.venv/Scripts/python.exe`, but that `.venv` has been a Linux environment since 2026-11-19. Since 2026-11-27 it takes `--python <python.exe>`: pass a Windows environment built from the course repository's `uv.lock` (the docstring says how).
+- `trainer/traces.json` was restored from the published page. `gen_traces.py` may not reproduce it byte for byte, so diff before republishing.
+
+### Robotics study sets (`robotics/`)
+
+One set per class day, keyed by book chapter: `day2/` (chapter 3, kinematics), `ch4/` (MuJoCo), `ch5/` (ROS 2), `ch6/` (URDF), `ch7/` (hardware). `ch8` (Kalman filter) is planned. HANDOFF.md has the table of chapters, class dates, slide decks and source folders.
+
+- A set has `notes.md` (Korean study notes), `STATE.md` (what is done and what later stages must know; not in `day2/`) and `page/` (page sources and `build.py`).
+- `en/<NN-name>/` holds the textbook code rewritten in English and mirrors `src/<NN-name>/` of the course repository. From chapter 4 on, each folder adds a `README.md` (Korean-to-English file map, what was run) and verified outputs in `outputs/`. The day-2 folders (`02-frames-rotations`, `03-kinematics`) have neither: their file map is `en/README.md` and their outputs are in `day2/page/outputs/`. `en/glossary.md` is the shared name table.
+- Pages read code and outputs from `en/` at build time. The `ch4/` and `ch5/` pages are also built from `notes.md`: each `## NN차시` section becomes a page section. Their `build.py` stops on a section heading it does not handle or a Korean output block it has no mapping for, so extend the maps in `build.py` when the notes change.
+- `wiki/` and `materials/` are Korean translation pages built the same way.
+
+```bash
+# robotics/day2/page
+$PY build.py            # kinematics.html: local page with an in-page Python runner (Pyodide)
+$PY build.py --web      # kinematics.web.html: the published page, without the runner
+$PY serve.py            # serves the runnable page at 127.0.0.1:8000 (or a free port; it prints the URL) and opens the browser.
+                        # It blocks, so run it in the background. Needs the git-ignored pyodide/ folder
+node test_math.js
+# robotics/ch4/page
+$PY build.py            # mujoco.html, img/, publish_files.json
+node test_widgets.js
+node check_page.js mujoco.html <scratch dir> -1 check_widgets_eval.js   # copy img/ into <scratch dir> first
+# robotics/ch5/page
+$PY build.py            # ros2.html, img/, publish_files.json
+node check_page.js ros2.html <scratch dir> 0,1400
+# robotics/wiki and robotics/materials
+$PY build.py            # wiki-ko.html (also rewrites sources/revisions.json), materials-ko.html
+```
+
+- `check_page.js` loads the page in headless Edge at 1280 and 400 px, light and dark. It reports console errors, formula errors, horizontal scroll and broken images, and writes `test.html`, screenshots and `report.json` into the scratch folder.
+- In the `day2/page` sources, marker lines `@if runner`, `@if web` and `@end` select lines for one build. They must pair up, or `build.py` stops.
+- Every code file under `en/` starts with a `# English rewrite of <source>` line. For a textbook file the source is its upstream URL, `https://github.com/playideas/python-book/blob/main/build-src/vol3/v3cNN/<original file name, percent-encoded>`, which the page builds turn into the link to the original. The day-2 build stops when a file its page cites lacks the line.
+- An English rewrite starts from the committed class version (`git -C C:/opt/sesac/robotics show HEAD:src/<folder>/<file>`), not from the user's uncommitted edits, and must not change behaviour. Verify it by running the original and the rewrite from scratch copies and comparing the printed numbers. The full rules are the `ENGLISH` prompt in `workflow/robotics-days.js`. List Korean file names with `git -c core.quotepath=false -C C:/opt/sesac/robotics ls-tree --name-only HEAD src/<folder>/`.
+- For MuJoCo code, rebuild a scratch environment with uv as `ch4/STATE.md` describes, because the course repository's `.venv` is a Linux environment. ROS 2 examples cannot run on this PC; their outputs are quoted from the manuscript or slides and labelled as quoted.
+- Opening `kinematics.html` by double-click cannot run Python, and plain `python -m http.server` garbles its Korean text. Use `serve.py`.
+- `lab/` is the English port of the classroom code lab (강의 코드 실험실 사본, from the zip in the course repository's `mujoco_webasm/`): 3D replays of the class runs, live MuJoCo WebAssembly scenes and the per-session lab blocks. Chapter pages embed it through `lab/embed.py`. Its `README.md` and `STATE.md` describe it.
+
+```bash
+# robotics/lab
+$PY -X utf8 gen_lab.py   # data/ (reads the lab zip with git show)
+$PY -X utf8 embed.py     # block checks; last line OK
+node test_lab.js         # last line ALL CHECKS PASSED
+```
+
+### The site "로봇 수업 자습서" (`site/`)
+
+Since 2026-11-27 the study pages live in one artifact, the site, at the course index url (`index` in `robotics/published.json`). The course index is its main page; the chapter pages (`day2`, `ch4` to `ch7`), the wiki, the materials, the trainer and the vector-space page (`linalg/`, made 2026-11-10 in another session) are supporting HTML files `<key>/index.html`, and the lab files sit once under `lab/`. The guide "혼자 푸는 사다리" stays its own artifact, because its saved progress belongs to that artifact's database; it links into the site.
+
+```bash
+# site/ (run from inside it)
+$PY -X utf8 anchors.py; $PY -X utf8 see_also.py
+$PY -X utf8 build_site.py [key ...]   # main page plus the named pages (all joined pages without keys)
+$PY -X utf8 test_site.py              # last line ALL CHECKS PASSED
+node check_site.js <empty scratch dir> [key ...]
+```
+
+- A page changes in the site in three steps: rebuild the page as above, rebuild its site copy with `build_site.py <key>`, then publish to the index url with `site/publish_files.json`. `site/README.md` has the steps.
+- `site/out/site.json` lists the joined pages. `site/REVIEW.md` is the last completeness review: what is fine, what is left, and what the learner must check in the browser.
+
+### Lecture slides in the site (`decks/`)
+
+Since 2026-11-27 the site also carries the lecture decks themselves: every page of the 15 PDF decks in `C:/opt/sesac/robotics/docs` (872 pages) as an image with its extracted text. Each deck has a viewer at `decks/<id>/index.html` (one anchor `#p<N>` per slide), the main page has a slide search and a deck list, and the chapter pages show a strip of slide thumbnails under each session. `decks/README.md` and `decks/STATE.md` describe the kit.
+
+```bash
+# decks/ (run from inside it). <venv> is a scratch uv environment with pypdfium2 and Pillow; README.md says how to build it
+<venv>/Scripts/python.exe -X utf8 gen_decks.py   # img/ (git-ignored), data/<id>.json, data/search.json; redraws only a deck whose PDF changed
+$PY -X utf8 decks_site.py                        # site/out/decks/ and site/publish_files.json
+$PY -X utf8 test_decks.py                        # last line ALL CHECKS PASSED
+```
+
+- Ghostscript and poppler are not installed, so the kit renders with PDFium (pypdfium2).
+- The deck list is `DECKS` in `robotics/course-index/gen_data.py`. A PDF that stays out of the site goes into `EXCLUDED_PDFS` in the same file, with the reason and the date. `gen_data.py` and `gen_decks.py` stop on a PDF that is in neither list.
+- Rebuild order when a deck or the course index changes: `gen_decks.py`, then `gen_data.py` and `build.py` in `robotics/course-index/`, `decks_site.py`, `site/build_site.py`, then the tests. `build_site.py` imports `decks_site.py`: it adds the slide strips and turns the slide lines of the lab blocks into links, so page sources carry no site-only markup.
+- The slides are the instructor's material in the learner's private artifact, and each viewer says it is the learner's study copy. Some slides carry third-party photos and logos, so sharing the site shares them.
+
+## Publishing pages
+
+Pages are private claude.ai artifacts, published with the Artifact tool. The URLs are in `self-study/guide/published.json` and `self-study/robotics/published.json`; record a new page there.
+
+- To update a page, `read` its URL first, then publish to the same `url`. A publish without `url` creates a second artifact, which the tool cannot delete.
+- Read the whole final HTML before publishing. Pages are 130 to 300 KB, so read in parts.
+- For the guide, do not pass `capabilities` again; the stored `db` and `user` declaration carries forward. Diff the new JSON files and `page.template.html` against `guide/edge-published/` and read every difference before publishing. Afterwards copy them and `honja.html` there.
+- Pages that joined the site are published only as part of the site (see "The site" above). Their standalone artifacts are no longer updated.
+- The service does not serve `.zip` or `.whl` files, so the Pyodide runner cannot be published. Do not re-encode the files to get around that. The published day-2 page is the `--web` build.
+- Before publishing, check the page in headless Edge at desktop width and at a true 400 px, in light and dark.
+
+## Workflow scripts and usage limits
+
+`self-study/workflow/*.js` are scripts for the Workflow tool (`scriptPath` plus `args`). They run one agent per stage. Each stage writes its results to files, so a rerun skips finished stages through `args.skip`.
+
+- `robotics-days.js` builds the chapter sets. Its stages are `<ch>:notes`, `<ch>:english` and `<ch>:page`. Args: `chapters` (default `ch4` to `ch7`), `skip`, `effort` and `deadline` (`{date, noStart, stop, hard}`, used only when `stop` is given). After `noStart` an agent starts nothing, and at `stop` it saves its files and returns. `hard` is when the main session must stop the run itself, for example with a background timer. HANDOFF.md gives the args for the next run.
+- `robotics-day2.js` (the day-2 set) and `self-study-guide-v4.js` (the guide) are finished. In `robotics-day2.js` the `runner_publish` stage is abandoned on purpose.
+
+The account has tight 5-hour and weekly usage limits (the weekly one resets Tuesday 03:00 KST), and runs have been cut off repeatedly.
+
+- Run agents one at a time, on Fable or Opus with an explicit effort, and say what a run will cost before starting it.
+- Keep the main conversation short. Give reading-heavy work to an agent that writes its results to files.
+- Deliver the user-visible result first, then review and refine. Record the state in HANDOFF.md before long work.
+- Automatic restart is on hold. Do not create cron jobs or start `wait_for_reset.py` unless the user asks. The old schedule is saved in `workflow/day2_resume_cron.json`, but do not restore it as it is: `day2_status.py` can never report `DONE`, because it does not know the `web_publish` stage and `runner_publish` is abandoned, so that prompt would rerun both stages every time.
+
+## Rules
+
+- `C:/opt/sesac/robotics` (the user's course repository, with uncommitted work) and `C:/opt/sesac/robotics_python` are read-only. Do not run their scripts in place, because many write files into the current folder. Copy what you need to a scratch folder.
+- Never open the `members` folder under `C:/opt/sesac2026`. It holds other students' files. The same goes for `C:/opt/sesac/exercise/members` (added 2026-11-24). For that second folder a `Read` deny rule is in place (seen blocking in a session on 2026-11-25), and the hook checks it too since 2026-11-25 (fragment `exercise/members`, which also blocks those two names anywhere else). `C:/opt/SESAC2~1` is the 8.3 short name of `C:/opt/sesac2026` on this machine (`dir /x C:\opt` shows it, and `if exist C:\opt\SESAC2~1\` succeeds; both checked on 2026-11-25). The hook blocks `SESAC2~1/members` since 2026-11-25 (fragment `sesac2~1/members`). Whether the `Read` deny rule matches that spelling has not been tried, so do not use it. A short name belongs to the disk the folder is on: check it again with `dir /x` on another machine. Two things in `.claude/settings.json` enforce this (2026-11-24): a `Read` deny rule for that folder in `permissions.deny`, and a PreToolUse hook, `.claude/hooks/block-members.js`. If the hook itself cannot run, the call is blocked (`onFailure: "block"` since 2026-11-25; not seen in a session). `/permissions` and `/hooks` show whether the running session has loaded them; both were seen blocking in a Windows session on 2026-11-24, in the main conversation and inside a custom subagent. The hook checks the path fields of Read, Edit, Write, NotebookEdit, Glob and Grep calls and the whole command of Bash and PowerShell calls, so a shell command that only mentions the path is rejected too. It resolves `.` and `..` path segments before the check. For Glob and Grep it also checks `path` joined with `pattern` or `glob`, and it drops one trailing period from a folder name. Neither stops a shell command that reaches the folder without naming it, such as moving into `C:/opt/sesac2026` and using a relative name or a wildcard, or running a script that opens the files itself. Do not make those calls, and do not search or list `C:/opt/sesac2026` as a whole. Run the hook's cases with `node .claude/hooks/block-members.test.js`.
+- Hook scripts in `.claude/hooks` have a harness of their own (2026-11-24). A PostToolUse hook, `.claude/hooks/run-hook-tests.js`, runs `X.test.js` after every Edit or Write of `X.js` in that folder and reports the result to you and on the user's screen (`PostToolUse:Edit says: ...`), so there is no need to run those cases yourself after an edit. After three failing edits in a row on one file it stops the session with `continue: false`. No message is printed at that moment; the line before it (`2 of 3`) announces it. A file rewritten by a shell command does not trigger the hook. `block-members.test.js`, `block-members.next.test.js`, `run-hook-tests.js` and `mutation-check.js` are locked by `Edit` deny rules: only the user changes them. To change the hook, edit the copy `block-members.next.js`; the user promotes it with `cp` after the cases pass. `node .claude/hooks/mutation-check.js` checks the cases themselves by breaking a copy of the hook in 44 ways (on 2026-11-25 the 51 cases noticed 42 on Windows, and the remaining two cannot be noticed by any input). It finds the text to break by exact match, and each text must occur exactly once in the hook. An entry it cannot find that way is reported as SKIPPED and the run fails. So keep one quoted string per fragment in `BLOCKED`, and add a new fragment at the end of the list. It takes a minute or two, so run it only when asked.
+- The answer key (`guide/solutions.py`, `verify.py`, `crosscheck.py`, `lessons/`, `edge-solutions/`) is never committed and never linked or named on the guide page. Do not copy Programmers problem statements; use titles and links.
+- `tmp/`, here and in the main checkout, is the user's untracked personal folder. Do not modify or commit it.
+- Commit and push only when the user asks. Since 2026-11-25 `git commit` and `git push` are `ask` rules in `.claude/settings.json`, so each one stops for the user's approval, and `git push --force` is denied.
+- Learner-facing Korean (pages, notes, HANDOFF.md) uses the polite 합니다 style and short sentences: no em or en dashes, no emoji, no exclamation marks, no "A가 아니라 B" construction, and the English term in parentheses on first use, for example 야코비안(Jacobian). Source code is always English: identifiers, comments, docstrings and printed strings.
+- Facts on a page come from primary sources: the slides, the manuscript, the source code or a run.

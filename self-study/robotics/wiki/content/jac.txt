@@ -1,0 +1,210 @@
+@key jac
+@en Jacobian matrix and determinant
+@ko 야코비안 행렬과 행렬식
+@why 수업 3.5절부터 3.8절까지가 모두 이 문서 위에 서 있습니다. 3.5절의 $v = J\dot q$는 "야코비안은 가장 좋은 선형 근사"라는 정의이고, 3.6절의 수치 역기구학은 뉴턴 방법, 3.7절의 특이점은 "계수가 최대가 아닌 임계점"입니다.
+
+## 머리말
+
+벡터 미적분학(vector calculus)에서 여러 변수의 벡터 값 함수(vector-valued function)의 **야코비안 행렬(Jacobian matrix)** 은 그 함수의 1계 편미분(partial derivative)을 모두 모은 행렬입니다. 이 행렬이 정사각 행렬이면, 즉 변수의 개수가 함숫값의 성분 개수와 같으면, 그 행렬식(determinant)을 **야코비안 행렬식(Jacobian determinant)** 이라고 부릅니다. 행렬과 (해당하는 경우) 행렬식을 모두 그냥 **야코비안(Jacobian)** 이라고 부르는 일이 많습니다. 이름은 카를 구스타프 야코프 야코비(Carl Gustav Jacob Jacobi, 1804–1851)에게서 왔습니다.
+
+야코비안 행렬은 여러 변수의 벡터 값 함수에 대한 도함수(derivative)의 자연스러운 일반화입니다. 여기에는 역함수 정리(inverse function theorem)와 음함수 정리(implicit function theorem)의 일반화가 들어갑니다. 이 일반화에서는 0이 아닌 도함수가 0이 아닌 야코비안 행렬식으로 바뀌고, 도함수의 역수가 야코비안 행렬의 역행렬로 바뀝니다.
+
+야코비안 행렬식은 근본적으로 다중 적분(multiple integral)의 변수 변환에 쓰입니다.
+
+## 정의 (Definition)
+
+$\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$을 1계 편미분이 $\mathbb{R}^n$에서 모두 존재하는 함수라고 합시다. 이 함수는 벡터 $\mathbf x =(x_1,\ldots,x_n)\in \mathbb{R}^n$를 입력으로 받아 벡터 $\mathbf f(\mathbf x) = (f_1(\mathbf x), \ldots, f_m(\mathbf x)) \in \mathbb{R}^m$를 출력합니다. 그러면 $\mathbf{f}$의 야코비안 행렬 $\mathbf{J_f}$는 $(i, j)$ 원소가 $\frac{\partial f_i}{\partial x_j}$인 $m\times n$ 행렬입니다. 명시적으로 쓰면 다음과 같습니다.
+
+$$
+\mathbf{J_f} = \begin{bmatrix}
+  \dfrac{\partial \mathbf{f}}{\partial x_1} & \cdots & \dfrac{\partial \mathbf{f}}{\partial x_n}
+\end{bmatrix}
+= \begin{bmatrix}
+  \nabla^{\mathsf{T}} f_1 \\
+  \vdots \\
+  \nabla^{\mathsf{T}} f_m
+\end{bmatrix}
+= \begin{bmatrix}
+    \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n}\\
+    \vdots                             & \ddots & \vdots\\
+    \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n}
+\end{bmatrix}
+$$
+
+여기서 $\nabla^{\mathsf{T}} f_i$는 $i$번째 성분의 기울기(gradient)의 전치(행벡터)입니다.
+
+원소가 $\mathbf{x}$의 함수인 야코비안 행렬은 여러 가지로 표기합니다. 흔한 다른 표기로는 $D\mathbf{f}$, $\nabla \mathbf{f}$, $\frac{\partial(f_1,\ldots,f_m)}{\partial(x_1,\ldots,x_n)}$가 있습니다. 위에 쓴 꼴의 전치(transpose)를 야코비안으로 정의하는 저자도 있습니다.
+
+야코비안 행렬은 $\mathbf{f}$가 미분 가능한 모든 점에서 $\mathbf{f}$의 전미분(total derivative)을 나타냅니다. 자세히 말하면, $\mathbf{h}$가 열벡터로 나타낸 (보통 작은) 변위 벡터(displacement vector)일 때, $\mathbf{f}(\mathbf{x})$가 $\mathbf{x}$에서 미분 가능하면 행렬 곱 $\mathbf{J_f}(\mathbf{x}) \cdot \mathbf{h}$는 또 하나의 변위 벡터이며, $\mathbf{x}$의 근방(neighborhood)에서 $\mathbf{h}$를 따른 $\mathbf{f}$의 변화에 대한 가장 좋은 선형 근사입니다.[^1] 이는 $\mathbf{y}$를 $\mathbf{f}(\mathbf{x}) + \mathbf{J_f}(\mathbf{x}) \cdot (\mathbf{y} - \mathbf{x})$로 보내는 함수가, $\mathbf{x}$에 가까운 모든 점 $\mathbf{y}$에 대해 $\mathbf{f}(\mathbf{y})$의 가장 좋은 선형 근사(linear approximation)라는 뜻입니다. 선형 사상(linear map) $\mathbf{h} \to \mathbf{J_f}(\mathbf{x}) \cdot \mathbf{h}$를 $\mathbf{x}$에서 $\mathbf{f}$의 *도함수* 또는 *미분(differential)* 이라고 부릅니다.
+
+[^1]: (원문 주석) $\mathbf{x}$에서 미분 가능하면 $\mathbf{x}$에서 1계 편미분이 모두 존재하지만, 그 역은 성립하지 않습니다. 따라서 미분 가능성이 더 강한 조건입니다.
+
+::demo jacobian
+
+::note 2링크 팔에서 $\mathbf f$는 순기구학, $\mathbf x$는 관절각 $q = (\theta_1, \theta_2)$, $\mathbf h$는 관절각의 작은 변화 $\Delta q$입니다. 위 문단을 그대로 옮기면 손끝 위치 변화 $\Delta p \approx J(q)\,\Delta q$이고, 양변을 시간으로 나누면 수업의 속도 기구학 $v = J\dot q$가 됩니다.
+
+::class s35 | 3.5절: 순기구학을 미분해서 J 만들기
+
+$m=n$이면 야코비안 행렬은 정사각 행렬이므로, 그 행렬식은 $\mathbf{x}$의 함수로 잘 정의되며 $\mathbf{f}$의 **야코비안 행렬식**이라고 부릅니다. 이 행렬식은 $\mathbf{f}$의 국소적 행동에 대한 중요한 정보를 담습니다. 특히 함수 $\mathbf{f}$가 점 $\mathbf{x}$의 근방에서 미분 가능한 역함수를 가질 필요충분조건은 $\mathbf{x}$에서 야코비안 행렬식이 0이 아닌 것입니다(이에 대한 설명은 역함수 정리를, *전역적* 가역성에 관련된 문제는 야코비안 추측(Jacobian conjecture)을 보십시오). 야코비안 행렬식은 다중 적분에서 변수를 바꿀 때도 나타납니다(여러 변수에 대한 치환 규칙을 보십시오).
+
+$m=1$일 때, 즉 $f: \mathbb{R}^n \to \mathbb{R}$이 스칼라 값 함수(scalar-valued function)일 때, 야코비안 행렬은 행벡터 $\nabla^{\mathsf{T}} f$로 줄어듭니다. $f$의 1계 편미분을 모두 모은 이 행벡터는 $f$의 기울기의 전치입니다. 즉 $\mathbf{J}_{f} = \nabla^{\mathsf{T}} f$입니다. 더 특수하게 $m=n=1$일 때, 즉 $f: \mathbb{R} \to \mathbb{R}$이 변수 하나의 스칼라 값 함수일 때, 야코비안 행렬의 원소는 하나이며, 그 원소는 함수 $f$의 도함수입니다.
+
+## 야코비안 행렬 (Jacobian matrix)
+
+여러 변수의 벡터 값 함수의 야코비안은 여러 변수의 스칼라 값 함수의 기울기를 일반화하고, 기울기는 다시 변수 하나의 스칼라 값 함수의 도함수를 일반화합니다. 다시 말해 여러 변수의 스칼라 값 함수의 야코비안 행렬은 그 기울기(의 전치)이고, 변수 하나의 스칼라 값 함수의 기울기는 그 도함수입니다.
+
+함수가 미분 가능한 각 점에서, 야코비안 행렬은 함수가 그 점 근처에서 국소적으로 가하는 "늘이기", "회전" 또는 "변형"의 양을 기술한다고 생각할 수도 있습니다. 예를 들어 $(x', y') = \mathbf{f}(x, y)$로 그림을 매끄럽게 변형한다면, 야코비안 행렬 $\mathbf{J}_\mathbf{f}(x, y)$는 $(x, y)$ 근방의 그림이 어떻게 변형되는지 기술합니다.
+
+함수가 한 점에서 미분 가능하면, 그 미분은 좌표로 쓸 때 야코비안 행렬로 주어집니다. 그러나 야코비안 행렬이 정의되려고 함수가 미분 가능할 필요는 없습니다. 1계 편미분이 존재하기만 하면 되기 때문입니다.
+
+$\mathbf{f}$가 $\mathbb{R}^n$의 점 $\mathbf{p}$에서 미분 가능하면, 그 미분은 $\mathbf{J}_\mathbf{f}(\mathbf{p})$로 나타납니다. 이 경우 $\mathbf{J}_\mathbf{f}(\mathbf{p})$가 나타내는 선형 변환은 다음과 같은 뜻에서 점 $\mathbf{p}$ 근처에서 $\mathbf{f}$의 가장 좋은 선형 근사입니다.
+
+$$
+\mathbf f(\mathbf x) - \mathbf f(\mathbf p) = \mathbf J_{\mathbf f}(\mathbf p)(\mathbf x - \mathbf p) + o(\|\mathbf x - \mathbf p\|) \quad (\text{as } \mathbf{x} \to \mathbf{p}),
+$$
+
+여기서 $o(\|\mathbf{x} - \mathbf{p}\|)$는 $\mathbf{x}$가 $\mathbf{p}$에 다가갈 때 $\mathbf{x}$와 $\mathbf{p}$ 사이의 거리보다 훨씬 빨리 0에 다가가는 양입니다. 이 근사를 변수 하나의 스칼라 함수로 좁히면 1차 테일러 다항식(Taylor polynomial)에 의한 근사가 됩니다. 즉 다음과 같습니다.
+
+$$
+f(x) - f(p) = f'(p) (x - p) + o(x - p) \quad (\text{as } x \to p).
+$$
+
+이런 뜻에서 야코비안은 여러 변수의 벡터 값 함수의 일종의 "1계 도함수"로 볼 수 있습니다. 특히 이는 여러 변수의 스칼라 값 함수의 기울기도 그 함수의 "1계 도함수"로 볼 수 있다는 뜻입니다.
+
+합성할 수 있는 미분 가능 함수 $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$과 $\mathbf{g} : \mathbb{R}^m \to \mathbb{R}^k$는 연쇄 법칙(chain rule)을 만족합니다. 즉 $\mathbb{R}^n$의 $\mathbf{x}$에 대해 다음이 성립합니다.
+
+$$
+\mathbf{J}_{\mathbf{g} \circ \mathbf{f}}(\mathbf{x}) = \mathbf{J}_{\mathbf{g}}(\mathbf{f}(\mathbf{x})) \mathbf{J}_{\mathbf{f}}(\mathbf{x})
+$$
+
+여러 변수의 스칼라 함수의 기울기의 야코비안에는 헤세 행렬(Hessian matrix)이라는 특별한 이름이 있으며, 어떤 뜻에서는 그 함수의 "2계 도함수"입니다.
+
+::note 수업 3.5절의 유한 차분(finite difference) 야코비안 `numerical_jacobian`은 위 식에서 $o(\cdot)$ 항을 버리고, 관절을 하나씩 아주 조금 움직여 $\mathbf f$의 변화를 재는 방법입니다. 열 하나가 관절 하나에 대응합니다.
+
+## 야코비안 행렬식 (Jacobian determinant)
+
+::fig 원문 그림: 비선형 사상 $f \colon \mathbb{R}^{2} \to \mathbb{R}^{2}$가 작은 정사각형(왼쪽, 빨강)을 일그러진 평행사변형(오른쪽, 빨강)으로 보냅니다. 한 점에서의 야코비안은 그 점 근처에서 일그러진 평행사변형의 가장 좋은 선형 근사(오른쪽, 반투명 흰색)를 주고, 야코비안 행렬식은 근사 평행사변형의 넓이와 원래 정사각형의 넓이의 비를 줍니다. 위 데모가 같은 장면을 움직여 보여 줍니다.
+
+$m = n$이면 $\mathbf{f}$는 $\mathbb{R}^n$에서 자기 자신으로 가는 함수이고 야코비안 행렬은 정사각 행렬입니다. 그러면 그 행렬식을 만들 수 있으며, 이를 **야코비안 행렬식**이라고 부릅니다. 야코비안 행렬식을 그냥 "야코비안"이라고 부르기도 합니다.
+
+주어진 점에서의 야코비안 행렬식은 그 점 근처에서 $\mathbf{f}$가 어떻게 행동하는지에 대한 중요한 정보를 줍니다. 예를 들어 연속 미분 가능한 함수(continuously differentiable function) $\mathbf{f}$는, 점 $\mathbf{p} \in \mathbb{R}^n$에서 야코비안 행렬식이 0이 아니면 $\mathbf{p}$ 근처에서 가역입니다. 이것이 역함수 정리입니다. 또 $\mathbf{p}$에서 야코비안 행렬식이 양수이면 $\mathbf{f}$는 $\mathbf{p}$ 근처에서 방향(orientation)을 보존하고, 음수이면 방향을 뒤집습니다. $\mathbf{p}$에서 야코비안 행렬식의 절댓값은 함수 $\mathbf{f}$가 $\mathbf{p}$ 근처에서 부피를 늘이거나 줄이는 배율을 줍니다. 이것이 일반적인 치환 규칙(substitution rule)에 야코비안 행렬식이 나타나는 이유입니다.
+
+야코비안 행렬식은 정의역 안의 한 영역에서 함수의 다중 적분을 계산할 때 변수를 바꾸는 데 쓰입니다. 좌표 변화를 반영하려고 야코비안 행렬식의 크기가 적분 안에 곱하는 인자로 나타납니다. $n$차원 부피 요소 $dV$가 새 좌표계에서는 일반적으로 평행육면체(parallelepiped)이고, 평행육면체의 $n$차원 부피는 그 모서리 벡터들의 행렬식이기 때문입니다.
+
+야코비안은 평형점(equilibrium point) 근처의 행동을 근사해서 미분 방정식계의 평형점의 안정성을 판정하는 데에도 쓸 수 있습니다.
+
+::note 2링크 팔에서 $\det J = L_1 L_2 \sin\theta_2$입니다. 팔을 쭉 펴거나($\theta_2 = 0$) 완전히 접으면($\theta_2 = \pi$) 0이 되고, 그 자세에서는 손끝을 어떤 방향으로는 움직일 수 없습니다. 위 데모의 2링크 팔 모드에서 평행사변형이 선분으로 납작해지는 것을 볼 수 있습니다.
+
+::class s37 | 3.7절: 특이점, 팔을 쭉 폈을 때
+
+## 역 (Inverse)
+
+역함수 정리에 따르면, 가역 함수(invertible function) $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^n$의 야코비안 행렬의 역행렬은 *역*함수의 야코비안 행렬입니다. 즉 점 $\mathbf{p}$에서 역함수의 야코비안 행렬은 다음과 같고,
+
+$$
+\mathbf J_{\mathbf{f}^{-1}}(\mathbf{p}) = {\mathbf J_{\mathbf{f}}(\mathbf{f}^{-1}(\mathbf{p}))}^{-1},
+$$
+
+야코비안 행렬식은 다음과 같습니다.
+
+$$
+\det(\mathbf{J}_{\mathbf{f}^{-1}}(\mathbf{p})) = \frac{1}{\det(\mathbf{J}_{\mathbf{f}}(\mathbf{f}^{-1}(\mathbf{p})))}.
+$$
+
+$\mathbb{R}^n$의 점 $\mathbf{p}$에서 야코비안이 연속이고 특이하지 않으면(nonsingular), $\mathbf{f}$는 $\mathbf{p}$의 어떤 근방으로 제한했을 때 가역입니다. 다시 말해 한 점에서 야코비안 행렬식이 0이 아니면, 함수는 그 점 근처에서 *국소적으로 가역*입니다.
+
+야코비안 추측(Jacobian conjecture)은 다항 함수, 즉 $n$개의 변수에 대한 $n$개의 다항식으로 정의되는 함수의 경우의 전역적 가역성과 관련이 있습니다. 이 추측은 야코비안 행렬식이 0이 아닌 상수이면(또는 같은 말로, 복소수 영점이 없으면) 함수가 가역이고 그 역함수도 다항 함수라고 주장합니다. 야코비안 추측은 $n > 2$에서 거짓으로 증명되었고, $n = 2$에서는 아직 풀리지 않았습니다.
+
+::note 마지막 문장은 이 번역에 쓴 판(아래 판 번호)의 원문 그대로입니다. 오랫동안 미해결 문제로 알려져 있던 내용이라, 인용하려면 원문의 최신 판과 출처를 직접 확인하십시오. 번역자는 이 주장을 검증하지 못했습니다.
+
+## 임계점 (Critical points)
+
+$\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$이 미분 가능한 함수이면, $\mathbf{f}$의 *임계점(critical point)* 은 야코비안 행렬의 계수(rank)가 최대가 아닌 점입니다. 이는 임계점에서의 계수가 이웃한 어떤 점에서의 계수보다 낮다는 뜻입니다. 다른 말로 하면, $k$를 $\mathbf{f}$의 상에 들어 있는 열린 공(open ball)의 최대 차원이라고 할 때, $\mathbf{f}$의 계수 $k$인 소행렬식(minor)이 모두 0이면 그 점은 임계점입니다.
+
+$m = n = k$인 경우, 야코비안 행렬식이 0인 점이 임계점입니다.
+
+::note 로봇공학에서는 이런 점을 특이점(singularity) 또는 특이 자세라고 부릅니다. 3.8절의 3링크 팔처럼 관절이 손끝 차원보다 많으면($n > m$) $J$는 정사각이 아니고, 계수가 $m$보다 작아지는 자세가 특이점입니다.
+
+## 예 (Examples)
+
+### 예 1 (Example 1)
+
+함수 $\mathbf{f} : \mathbb{R}^2 \to \mathbb{R}^3$, $(x, y) \mapsto (f_1(x, y), f_2(x, y), f_3(x, y))$가 다음과 같이 주어졌다고 합시다.
+
+$$
+\mathbf f\left(\begin{bmatrix} x\\y\end{bmatrix}\right) = \begin{bmatrix} f_1(x,y)\\f_2(x,y)\\f_3(x,y)\end{bmatrix} =
+  \begin{bmatrix}
+x^2 y \\
+5 x + \sin y \\
+4 y
+  \end{bmatrix}.
+$$
+
+$\mathbf{f}$의 야코비안 행렬은 다음과 같습니다.
+
+$$
+\mathbf J_{\mathbf f}(x, y) = \begin{bmatrix}
+  \dfrac{\partial f_1}{\partial x} & \dfrac{\partial f_1}{\partial y}\\[1em]
+  \dfrac{\partial f_2}{\partial x} & \dfrac{\partial f_2}{\partial y}\\[1em]
+  \dfrac{\partial f_3}{\partial x} & \dfrac{\partial f_3}{\partial y} \end{bmatrix}
+= \begin{bmatrix}
+  2 x y & x^2    \\
+  5     & \cos y \\
+  0     & 4
+\end{bmatrix}
+$$
+
+### 예 2: 극좌표-데카르트 좌표 변환 (Example 2: polar-Cartesian transformation)
+
+극좌표(polar coordinates) $(r, \varphi)$에서 데카르트 좌표(Cartesian coordinates) $(x, y)$로의 변환은 함수 $\mathbf{F}: \mathbb{R}^+ \times [0, 2\pi) \to \mathbb{R}^2$로 주어지며, 성분은 다음과 같습니다.
+
+$$
+\begin{align}
+x &= r \cos \varphi ; \\
+y &= r \sin \varphi .
+\end{align}
+$$
+
+$$
+\mathbf J_{\mathbf F}(r, \varphi)
+= \begin{bmatrix}
+    \frac{\partial x}{\partial r} & \frac{\partial x}{\partial\varphi}\\[0.5ex]
+    \frac{\partial y}{\partial r} & \frac{\partial y}{\partial\varphi}
+  \end{bmatrix}
+= \begin{bmatrix}
+    \cos\varphi & - r\sin \varphi \\
+    \sin\varphi &   r\cos \varphi
+  \end{bmatrix}
+$$
+
+야코비안 행렬식은 $r$과 같습니다. 이를 이용해 두 좌표계 사이에서 적분을 변환할 수 있습니다.
+
+$$
+\iint_{\mathbf F(A)} f(x, y) \,dx \,dy = \iint_A f(r \cos \varphi, r \sin \varphi) \, r \, dr \, d\varphi .
+$$
+
+::note 링크 하나짜리 팔을 생각하면 $r$은 링크 길이, $\varphi$는 관절각입니다. 둘째 열 $(-r\sin\varphi, r\cos\varphi)$는 관절을 돌릴 때 손끝이 움직이는 방향으로, 팔에 수직이고 길이는 $r$입니다. 2링크 팔의 야코비안 열도 같은 모양입니다.
+
+::skip 예 3: 구면-데카르트 좌표 변환 (Example 3: spherical-Cartesian transformation) | 구면 좌표 $(\rho, \varphi, \theta)$의 야코비안과 그 행렬식 $\rho^2\sin\varphi$를 구합니다.
+::skip 예 4 (Example 4) | $\mathbb{R}^3 \to \mathbb{R}^4$ 함수의 야코비안을 계산하는 예입니다.
+::skip 예 5 (Example 5) | $\mathbb{R}^3 \to \mathbb{R}^3$ 함수의 야코비안 행렬식을 계산하고, 그 부호로 방향이 뒤집히는 곳과 국소적으로 가역이 아닌 곳을 찾는 예입니다.
+
+## 다른 쓰임 (Other uses)
+
+### 동역학계 (Dynamical systems)
+
+$\dot{\mathbf{x}} = F(\mathbf{x})$ 꼴의 동역학계(dynamical system)를 생각합시다. 여기서 $\dot{\mathbf{x}}$는 전개 매개변수(evolution parameter) $t$(시간)에 대한 $\mathbf{x}$의 (성분별) 도함수이고, $F \colon \mathbb{R}^{n} \to \mathbb{R}^{n}$은 미분 가능합니다. $F(\mathbf{x}_{0}) = 0$이면 $\mathbf{x}_{0}$은 정지점(stationary point, 정상 상태(steady state)라고도 함)입니다. 하트만-그로브만 정리(Hartman–Grobman theorem)에 따르면, 정지점 근처에서 계의 행동은 정지점에서의 $F$의 야코비안 $\mathbf{J}_{F} \left( \mathbf{x}_{0} \right)$의 고윳값(eigenvalue)과 관련이 있습니다. 구체적으로, 고윳값의 실수부가 모두 음수이면 계는 정지점 근처에서 안정합니다. 실수부가 양수인 고윳값이 하나라도 있으면 그 점은 불안정합니다. 고윳값의 실수부 가운데 가장 큰 것이 0이면 야코비안 행렬로는 안정성을 판정할 수 없습니다.
+
+### 뉴턴 방법 (Newton's method)
+
+서로 얽힌 비선형 방정식의 정사각 계(square system)는 뉴턴 방법(Newton's method)으로 반복해서 풀 수 있습니다. 이 방법은 방정식계의 야코비안 행렬을 씁니다.
+
+::note 수업 3.6절의 수치 역기구학이 이 방법입니다. 손끝 오차 $e = p_{\text{target}} - f(q)$를 구하고 $J\,\Delta q = e$를 풀어 $q \leftarrow q + \Delta q$로 고치는 일을 되풀이합니다. 원문은 정사각 계를 말하지만, 로봇에서는 $J$가 정사각이 아니거나 특이점 근처일 때가 많아 의사역행렬(pseudo-inverse)이나 감쇠 최소제곱(damped least squares, `damped_inverse`)을 씁니다.
+
+::class s36 | 3.6절: 수치 역기구학, 조금씩 다가가기
+
+### 회귀와 최소제곱 맞춤 (Regression and least squares fitting)
+
+야코비안은 통계적 회귀(regression)와 곡선 맞춤(curve fitting)에서 선형화한 설계 행렬(design matrix) 역할을 합니다. 비선형 최소제곱(non-linear least squares)을 보십시오. 야코비안은 무작위 행렬, 적률(moment), 국소 민감도, 통계적 진단에도 쓰입니다.
+
+::skip 관련 항목, 주석, 참고 문헌, 더 읽을거리, 외부 링크 | 링크와 출처 목록입니다.

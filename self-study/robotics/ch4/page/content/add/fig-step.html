@@ -1,0 +1,28 @@
+<figure class="sfig">
+  <svg viewBox="0 0 460 196" role="img" aria-label="mj_step 한 번의 순서. ① 지금 qpos와 qvel로 위치, 접촉, 센서를 계산하고, ② 힘으로 가속도 qacc를 구하고, ③ qvel과 qpos를 0.002초 뒤로 적분합니다. mj_step은 ①②③을 모두 하고, mj_forward는 ①과 ②만 하고 시간은 그대로 둡니다.">
+    <rect class="box-acc" x="6" y="12" width="138" height="96" rx="8"/>
+    <rect class="box-acc" x="161" y="12" width="138" height="96" rx="8"/>
+    <rect class="box-acc" x="316" y="12" width="138" height="96" rx="8"/>
+    <line class="ln" x1="146" y1="60" x2="153" y2="60"/><path class="f-ink2" d="M159 60 l-7 -4 v8 z"/>
+    <line class="ln" x1="301" y1="60" x2="308" y2="60"/><path class="f-ink2" d="M314 60 l-7 -4 v8 z"/>
+    <g class="mid">
+      <text class="num" x="75" y="34">① 계산</text>
+      <text class="t2" x="75" y="56">지금 qpos, qvel로</text>
+      <text class="t2" x="75" y="74">xpos, xquat, xmat,</text>
+      <text class="t2" x="75" y="92">접촉 목록, 센서 값</text>
+      <text class="num" x="230" y="34">② 힘 → 가속도</text>
+      <text class="t2" x="230" y="56">중력, 접촉 힘,</text>
+      <text class="t2" x="230" y="74">액추에이터 힘으로</text>
+      <text class="t2" x="230" y="92">가속도 qacc</text>
+      <text class="num" x="385" y="34">③ 진행 (적분)</text>
+      <text class="t2" x="385" y="56">qvel, qpos를</text>
+      <text class="t2" x="385" y="74">h = 0.002초 뒤로</text>
+      <text class="t2" x="385" y="92">time += h</text>
+    </g>
+    <path class="ln" d="M6 122 v8 h448 v-8"/>
+    <g class="mid"><text x="230" y="148">mj_step: ① → ② → ③, 시간이 h만큼 흐릅니다</text></g>
+    <path class="ln" d="M6 160 v8 h293 v-8"/>
+    <g class="mid"><text x="152" y="186">mj_forward: ① → ②, 시간은 그대로</text></g>
+  </svg>
+  <figcaption>보강 교안 23쪽(2일차 교안 48쪽)의 순서 그림을 다시 그렸습니다. ③ 진행이 맨 끝이라서, <code>mj_step</code> 직후의 <code>xpos</code>, 센서, 접촉은 걸음을 시작할 때의 상태로 ①에서 계산한 값입니다. 영문판 <code>b07_step_forward.py</code>에서 100걸음 뒤 <code>qpos</code>의 z는 0.8018(지금)인데 <code>xpos</code>의 z는 0.8058(한 걸음 전)이고, <code>mj_forward</code>를 한 번 부르면 0.8018로 맞춰집니다. 슬라이드의 표는 <code>mj_forward</code>를 "①만"이라고 줄여 적었습니다. 같은 출력의 첫 줄처럼 <code>mj_forward</code>는 가속도까지 계산합니다(z 가속도 −9.81). 빠지는 것은 ③ 진행뿐입니다.</figcaption>
+</figure>

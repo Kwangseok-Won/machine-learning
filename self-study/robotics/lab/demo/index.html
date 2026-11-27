@@ -1,0 +1,1318 @@
+<title>실험실 키트 시험</title>
+<style>
+/* Layout: a drafting-table study sheet. Left rail = table of contents (sticky); one reading column;
+   widgets are instrument panels with a faint measuring grid. Phone: the contents rail becomes a sticky top bar. */
+:root{
+  --paper:#EEF2F4; --sheet:#FFFFFF; --ink:#14202A; --ink-2:#4B5A66; --rule:#C9D3D9; --grid:#E3E9EC;
+  --accent:#0F6B8C; --accent-soft:#DCEEF4; --code-bg:#F2F5F7;
+  --sol-a:#2563C9; --sol-b:#C85F12; --ghost:#9AA8B2;
+  --ax-x:#C8352B; --ax-y:#2E8B3E; --ax-z:#2D5BD8;
+  --bad:#B3261E; --bad-soft:#FBE3E0; --good:#1D7044; --good-soft:#DDF0E4; --note-soft:#FFF3D6; --note-ink:#6A4B00;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace;
+  --t-xs:12.5px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:26px; --t-hero:clamp(30px,5vw,44px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --grid:#213039;
+    --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
+    --sol-a:#73A8FF; --sol-b:#F49A52; --ghost:#5E6E79;
+    --ax-x:#FF6F61; --ax-y:#62D27D; --ax-z:#7C9EFF;
+    --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826; --note-soft:#3A2F12; --note-ink:#F3D88E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --grid:#213039;
+  --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
+  --sol-a:#73A8FF; --sol-b:#F49A52; --ghost:#5E6E79;
+  --ax-x:#FF6F61; --ax-y:#62D27D; --ax-z:#7C9EFF;
+  --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826; --note-soft:#3A2F12; --note-ink:#F3D88E;
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.6; }
+main { max-width: 980px; margin: 0 auto; padding-block: 16px; padding-inline: 16px; }
+/* lab.css: the lab kit's blocks, replays and live scenes. Uses the study pages' theme tokens
+   (--paper, --sheet, --ink, --ink-2, --rule, --grid, --accent, --accent-soft, --code-bg, --sol-a, --sol-b,
+   --ghost, --bad, --bad-soft, --good, --good-soft, --note-soft, --note-ink, --body, --mono, --t-xs, --t-sm),
+   so light and dark follow the page. */
+.lab-block { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--sheet); }
+.lab-block.lab-extras { border-left-color: var(--ghost); }
+.lab-head { margin: 0 0 4px; }
+.lab-badge { font-family: var(--display, var(--body)); font-weight: 700; color: var(--accent); }
+.lab-deck { margin: 0 0 8px; color: var(--ink-2); font-size: var(--t-sm); }
+.lab-list { list-style: none; margin: 0; padding: 0; }
+.lab-item { padding: 8px 0; border-top: 1px solid var(--grid); scroll-margin-top: 72px; }
+.lab-item:first-child { border-top: 0; }
+.lab-item:target { background: var(--accent-soft); border-radius: 6px; }
+.lab-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.lab-sec { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-2); min-width: 3.2em; }
+.lab-name { font-weight: 600; }
+.lab-file { font-family: var(--mono); font-size: var(--t-xs); background: var(--code-bg); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.lab-file a { color: var(--accent); }
+.lab-run { font-size: var(--t-xs); padding: 1px 8px; border-radius: 999px; background: var(--code-bg); color: var(--ink-2); }
+.lab-run.lab-ok { background: var(--good-soft); color: var(--good); }
+.lab-run.lab-failed, .lab-run.lab-timeout { background: var(--bad-soft); color: var(--bad); }
+.lab-run.lab-skipped, .lab-run.lab-missing { background: var(--note-soft); color: var(--note-ink); }
+.lab-run.lab-none { background: var(--accent-soft); color: var(--accent); }
+.lab-why { margin: 4px 0 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+.lab-note { font-size: var(--t-xs); color: var(--ink-2); line-height: 1.55; }
+.lab-wait { font-size: var(--t-sm); color: var(--ink-2); margin: 6px 0; }
+.lab-error { margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); font-size: var(--t-sm); }
+.lab-replay, .lab-scene { margin-top: 8px; }
+.lab-scene { padding: 10px; border: 1px dashed var(--rule); border-radius: 8px; background: var(--paper); }
+.lab-replay-head, .lab-start, .lab-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+.lab-badge-small { font-size: var(--t-xs); font-weight: 600; color: var(--accent); }
+.lab-btn { font: 600 var(--t-sm) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 12px; cursor: pointer; min-height: 32px; }
+.lab-btn:hover { border-color: var(--accent); }
+.lab-btn:focus-visible, .lab-select:focus-visible, .lab-speed:focus-visible, .lab-slider input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lab-btn:disabled { opacity: 0.55; cursor: wait; }
+.lab-btn.lab-primary { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+.lab-toggles { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.lab-toggles .lab-btn[aria-pressed="true"], .lab-play[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.lab-select, .lab-speed { font: var(--t-sm) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; max-width: 100%; }
+.lab-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; margin-bottom: 4px; }
+.lab-slider label { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-xs); color: var(--ink-2); }
+.lab-val { font-family: var(--mono); color: var(--ink); }
+.lab-slider input { width: 100%; accent-color: var(--accent); }
+.lab-view { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 460px; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+.lab-view-wide { aspect-ratio: 2 / 1; }
+.lab-view-square { aspect-ratio: 4 / 3; max-height: 520px; }
+.lab-view-short { aspect-ratio: 5 / 2; min-height: 220px; }
+.lab-canvas, .lab-canvas2d { display: block; width: 100%; height: 100%; }
+.lab-timeline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
+.lab-timeline input[type="range"] { flex: 1 1 160px; min-width: 120px; accent-color: var(--accent); }
+.lab-time { font-family: var(--mono); font-size: var(--t-xs); min-width: 10em; }
+.lab-plots { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 8px 0; }
+.lab-plots-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab-plots-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lab-plot { display: block; width: 100%; height: 250px; background: var(--sheet); border: 1px solid var(--grid); border-radius: 6px; }
+.lab-cap { margin: 8px 0 2px; font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); }
+.lab-out { margin: 0; padding: 8px 10px; overflow-x: auto; font: var(--t-xs)/1.55 var(--mono); background: var(--code-bg); color: var(--ink); border-radius: 6px; white-space: pre; }
+.lab-legend, .lab-rows { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: var(--t-xs); }
+.lab-rows { flex-direction: column; }
+.lab-row-label { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.lab-chip::before { content: ""; display: inline-block; width: 14px; height: 5px; margin-right: 6px; vertical-align: middle; border-radius: 2px; background: var(--chip, var(--accent)); }
+.lab-ok-text { color: var(--good); }
+.lab-bad-text, .lab-clamp { color: var(--bad); }
+.lab-table-wrap { overflow-x: auto; margin: 8px 0; }
+.lab-table { border-collapse: collapse; font-size: var(--t-xs); min-width: 100%; }
+.lab-table th, .lab-table td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+.lab-table th { color: var(--ink-2); font-weight: 600; }
+.lab-num { font-family: var(--mono); }
+.lab-key::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--chip, var(--accent)); }
+@media (max-width: 640px) {
+  .lab-block { padding: 12px 10px; }
+  .lab-plots-2, .lab-plots-3 { grid-template-columns: 1fr; }
+  .lab-plot { height: 220px; }
+  .lab-view, .lab-view-wide { aspect-ratio: 4 / 3; }
+  .lab-view-square { aspect-ratio: 1 / 1; }
+  .lab-view-short { aspect-ratio: auto; height: 240px; }
+  .lab-controls { grid-template-columns: 1fr; }
+}
+
+</style>
+<main>
+<h1>실험실 키트 시험 페이지</h1>
+<p>게시하지 않는 시험용 페이지입니다. 4장 16차시 실험실 블록에서 3D 재생 하나(b14_actuators)와 실시간 실험 하나(b15_position_kp)만 넣었습니다.</p>
+<div class="lab-block" data-lab-session="16">
+<p class="lab-head"><span class="lab-badge">강의 코드 실험실: 16차시 예제</span></p>
+<p class="lab-deck">슬라이드: 로봇 기초 2일차 보강: MuJoCo 32쪽부터(16차시). 같은 예제가 나오는 다른 슬라이드: 2일차 55쪽(10차시).</p>
+<ul class="lab-list">
+<li class="lab-item" id="lab-04-b14_actuators"><div class="lab-row"><span class="lab-sec">4.6</span><span class="lab-name">액추에이터: 세 가지 운전 방식</span><code class="lab-file">b14_actuators.py</code><span class="lab-run lab-ok">강의실 실행: 정상 실행(1.11초)</span></div><div class="lab-replay" data-lab-rec="rec/04-mujoco-basics/b14_actuators.json" data-lab-name="b14_actuators.py"><p class="lab-wait">3D 재생(replay): 강의실 실행 기록(class run), 장면 1개, 프레임 59</p></div></li>
+<li class="lab-item" id="lab-04-b15_position_kp"><div class="lab-row"><span class="lab-sec">4.6</span><span class="lab-name">position 액추에이터는 용수철</span><code class="lab-file">b15_position_kp.py</code><span class="lab-run lab-none">강의실 실행: 브라우저 실험(강의실 실행 기록 없음)</span></div><div class="lab-scene" data-lab-scene="b15_position_kp"><p class="lab-wait">실시간 실험 장면(live scene)입니다. 스크립트가 켜져 있어야 보입니다.</p></div></li>
+</ul>
+</div>
+</main>
+<script type="application/json" id="lab-sources">{"b15_position_kp": {"file": "en/04-mujoco-basics/b15_position_kp.py", "provisional": false, "xml": "\n<mujoco>\n  <worldbody>\n    <body pos=\"0 0 1\">\n      <joint name=\"pivot\" type=\"hinge\" axis=\"0 1 0\"/>\n      <geom type=\"capsule\" fromto=\"0 0 0 0 0 -0.5\" size=\"0.01\" mass=\"0.01\"/>\n      <geom type=\"sphere\" pos=\"0 0 -0.5\" size=\"0.04\" mass=\"1\"/>\n    <\/body>\n  <\/worldbody>\n  <actuator><position name=\"servo\" joint=\"pivot\" {settings}/><\/actuator>\n<\/mujoco>\n", "placeholder": "{settings}", "defaults": {"target_deg": 60, "kps": [5, 20, 100], "dampratio": 1, "duration": 3.0}}}</script>
+<script>
+/**
+ * strings.js: every Korean word the lab kit shows, in one table (LabKit.T).
+ * The kit's code is English; only the words the learner reads are Korean (polite style, short sentences).
+ */
+(function (root) {
+  'use strict';
+  const LabKit = root.LabKit || (root.LabKit = {});
+  LabKit.T = {
+    // replay of a class run
+    openReplay: '3D 재생 열기',
+    classRun: '강의실 실행 기록(class run)',
+    replayNote: '강의실 서버(MuJoCo 3.17.0)가 예제를 실행하며 남긴 기록입니다. mj_step 장면은 시뮬레이션 시간 1초에 30장으로 줄여 기록했습니다.',
+    forwardOnly: '시간이 흐르지 않는 장면(mj_forward로 자세만 바꾼 장면)은 계산한 순서대로 넘겨 봅니다.',
+    allScenes: (n) => `모든 장면 나란히(${n}개)`,
+    sceneOption: (i, frames, dt) => `장면 ${i}: ${frames}프레임, timestep ${dt}초`,
+    sceneLabel: '장면',
+    order: '계산 순서',
+    skippedScenes: (n) => `MjData가 16개를 넘어 ${n}개는 기록하지 않았습니다.`,
+    evicted: '열어 둔 3D 화면이 많아 이 화면을 닫았습니다. 다시 열 수 있습니다.',
+
+    // timeline
+    play: '재생',
+    pause: '일시정지',
+    home: '처음 시점',
+    speed: '빠르기',
+    speedOption: (x) => `${x}배`,
+    timeLabel: '시간',
+    seconds: '초',
+    degrees: '도',
+    timeSlider: '재생 위치',
+    dragHint: '그림을 끌면 돌려 볼 수 있습니다. Ctrl 키를 누른 채 휠을 굴리면 확대합니다.',
+
+    // live scenes
+    startScene: '실험 시작',
+    startSceneNote: 'MuJoCo 엔진(WebAssembly, 약 11MB)을 받아 이 브라우저에서 계산합니다.',
+    loading: '불러오는 중입니다.',
+    computing: '계산 중입니다.',
+    resetValues: '처음 값으로',
+    computedIn: (ms) => `브라우저 계산 ${ms}ms (MuJoCo 3.17.0 WebAssembly)`,
+    printed: '이 값으로 영문판 코드를 실행하면 나오는 출력',
+    sourceNote: (file) => `XML과 처음 값은 영문판 ${file}에서 가져왔습니다.`,
+    provisionalNote: '8장 영문판이 아직 없어 교재 8.3절의 처음 값을 씁니다.',
+
+    // errors (short Korean sentences shown in the block)
+    fetchFailed: (path) => `파일(${path})을 불러오지 못했습니다.`,
+    noWebgl: '이 브라우저에서는 3D 그림(WebGL)을 쓸 수 없습니다.',
+    noThree: '3D 라이브러리(three.js)를 불러오지 못했습니다.',
+    noWasm: '이 화면에서는 WebAssembly를 실행할 수 없습니다.',
+    noDynamic: '이 화면에서는 MuJoCo가 쓰는 함수를 만들 수 없습니다.',
+    mujocoFailed: 'MuJoCo 엔진을 불러오지 못했습니다.',
+    noSource: '이 실험의 처음 값이 페이지에 없습니다.',
+    failedPrefix: '문제가 생겼습니다.',
+
+    // b15_position_kp
+    b15: {
+      target: '목표 각도(ctrl)',
+      kp: (i) => `kp ${i}`,
+      dampratio: 'dampratio(오른쪽 그래프)',
+      duration: '시뮬레이션 시간',
+      modeUndamped: 'kp만(감쇠 없음)',
+      modeDamped: 'kp와 dampratio',
+      plotUndamped: 'kp만(감쇠 없음)',
+      plotDamped: (d) => `kp와 dampratio=${d}`,
+      xLabel: '시간(초)',
+      yLabel: '관절 각도(도)',
+      targetLine: (d) => `목표 ${d}도`,
+      maxNote: (v) => `최대 ${v}도`,
+      lastNote: (v) => `끝 ${v}도`,
+      hint: '세 진자는 kp만 다릅니다. 점선이 목표 각도입니다.',
+    },
+    // b19_timestep
+    b19: {
+      dt: (i) => `timestep ${i}`,
+      stiffness: '용수철 강성 k',
+      mass: '공의 질량 m',
+      x0: '처음 당긴 거리',
+      duration: '시뮬레이션 시간',
+      row: (dt, hw) => `timestep ${dt}초, hω ${hw}`,
+      stable: '흔들림 유지(hω < 2)',
+      unstable: '폭발(hω > 2)',
+      theoryLine: (v) => `이론 최대 ${v}m`,
+      farthestNote: (v) => `가장 멀리 ${v}m`,
+      xLabel: '시간(초)',
+      yLabel: '위치 x(m)',
+      clamped: (v) => `화면 밖 x = ${v}m`,
+      hint: '세 줄은 같은 공과 용수철이고 timestep만 다릅니다. 주황색 세로 막대가 처음 당긴 자리입니다.',
+    },
+    // b10_ik2_analytic
+    b10: {
+      x: '목표 x', y: '목표 y', upper: '위팔 길이', fore: '아래팔 길이',
+      reach: (a, b) => `닿는 곳(고리): 반지름 ${a} ~ ${b}m`,
+      answer: (i, s, e) => `답 ${i}: 어깨 ${s}도, 팔꿈치 ${e}도`,
+      none: '답 없음: 목표가 닿는 고리 밖에 있습니다.',
+      target: '목표',
+      plotTitle: '거리 r에 따른 cos θ2. 1과 -1 사이여야 팔꿈치 각이 있습니다.',
+      xLabel: '어깨에서 목표까지 거리 r(m)',
+      yLabel: 'cos θ2',
+      plus1: '+1: 팔을 다 편 자세',
+      minus1: '-1: 팔을 다 접은 자세',
+      hint: '그림 위를 누르거나 끌면 목표가 옮겨 갑니다. 재생하면 팔이 0도 자세에서 답 자세로 움직입니다.',
+      checkNote: '검산 오차(check error)는 10⁻¹⁵m보다 작은 반올림 오차입니다. 삼각 함수의 마지막 자리 계산이 numpy와 브라우저에서 조금 달라, 이 자릿수는 파이썬 출력과 다를 수 있습니다. 각도와 답의 개수는 같습니다.',
+      axisX: 'x(m)', axisY: 'y(m)',
+    },
+    // b09_q_effect
+    b09: {
+      q: (i) => `Q ${i}`,
+      noise: '실제 센서 잡음 σ',
+      rSigma: '필터가 믿는 잡음 √R',
+      after: '100번째부터 벽까지 거리',
+      seed: '난수 씨앗(seed)',
+      head: ['Q(m²)', '1cm 안으로 들어오기', '마지막 40번의 흔들림', '안정된 K'],
+      catchUp: (n) => `${n}번 만에`,
+      never: '못 들어옴',
+      plotEstimate: '측정(점)과 Q별 추정(선). 100번째에서 벽이 움직입니다.',
+      plotGain: '칼만 이득 K',
+      xLabel: '측정 번호 n',
+      yEstimate: '거리(m)',
+      measured: '측정 z',
+      truth: '참값',
+      robot: '로봇',
+      wall: (v) => `벽(참값 ${v}m)`,
+      step: (n) => `측정 ${n} / 200`,
+      axis: '로봇에서 벽까지 거리(m)',
+      hint: '로봇이 벽까지 거리를 200번 잽니다. 색 막대 다섯 개는 Q만 다른 필터 다섯 개의 추정입니다.',
+    },
+  };
+  if (typeof module === 'object' && module.exports) module.exports = LabKit;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * engine.js: the lab kit's runtime (LabKit).
+ *
+ * - Loads MuJoCo 3.17.0 (WebAssembly). The Emscripten glue (lab/mujoco.js) and the binary (lab/mujoco.wasm) are
+ *   fetched as supporting files next to the page; the binary is handed over as wasmBinary. The glue is an ES module
+ *   that embind runs with `new Function`; when the page may not use eval, the functions are made through inline
+ *   scripts instead (the approach of the learner's lab artifact).
+ * - Draws with three.js r187 from cdn.jsdelivr.net. MuJoCo's z axis points up, and so does the camera here.
+ * - Line plots on canvas, a timeline (play, pause, time slider, speed) and small UI helpers.
+ * Colors come from the page's theme tokens (--ink, --sheet, --accent, ...), so light and dark both work.
+ */
+(function (root) {
+  'use strict';
+  const LabKit = root.LabKit || (root.LabKit = {});
+  const T = LabKit.T;
+  LabKit.config = Object.assign({
+    base: 'lab/',
+    threeUrl: 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
+    maxViewers: 6,
+  }, LabKit.config || {});
+  LabKit.scenes = LabKit.scenes || {};
+
+  class LabError extends Error {
+    constructor(korean, cause) { super(korean); this.korean = korean; this.cause = cause; }
+  }
+  LabKit.LabError = LabError;
+
+  // ------------------------------------------------------------ base64 arrays (the recordings)
+  function b64Bytes(text) {
+    if (typeof atob !== 'function') return new Uint8Array(Buffer.from(text, 'base64'));
+    const bin = atob(text), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  const f32 = (text) => new Float32Array(b64Bytes(text || '').buffer.slice(0));
+  const i32 = (text) => new Int32Array(b64Bytes(text || '').buffer.slice(0));
+  /** Index of the last time stamp <= t (ts sorted). */
+  function frameAt(ts, t) {
+    let lo = 0, hi = ts.length - 1;
+    if (!(t > ts[0])) return 0;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ts[m] <= t) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  /** numpy's round(x, d): multiply by 10^d, round half to even, divide. (-0 stays -0; add 0 to drop it.) */
+  function npRound(x, d) {
+    const f = Math.pow(10, d), y = x * f, fl = Math.floor(y), diff = y - fl;
+    const r = diff > 0.5 ? fl + 1 : diff < 0.5 ? fl : (fl % 2 === 0 ? fl : fl + 1);
+    return (r === 0 && (x < 0 || Object.is(x, -0)) ? -0 : r) / f;
+  }
+  /** Python's float % (the result takes the sign of the divisor). */
+  function pyMod(a, w) {
+    let m = a % w;
+    if (m !== 0) { if ((w < 0) !== (m < 0)) m += w; } else m = w < 0 ? -0 : 0;
+    return m;
+  }
+  /** Python's format(x, '.3g') and friends for finite x (repr-style exponent with at least two digits). */
+  function pyG(x, p = 3) {
+    if (!Number.isFinite(x)) return Number.isNaN(x) ? 'nan' : (x > 0 ? 'inf' : '-inf');
+    if (x === 0) return '0';
+    const [mant, ex] = x.toExponential(p - 1).split('e');
+    const e = Number(ex);
+    const strip = (s) => (s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s);
+    if (e < -4 || e >= p) return `${strip(mant)}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+    return strip(x.toFixed(Math.max(0, p - 1 - e)));
+  }
+  /** Python's format(x, '.de'): exponent with at least two digits. */
+  function pyE(x, d = 1) {
+    const [m, e] = x.toExponential(d).split('e');
+    const n = Number(e);
+    return `${m}e${n < 0 ? '-' : '+'}${String(Math.abs(n)).padStart(2, '0')}`;
+  }
+  /** repr() of a Python float: 0.0 -> "0.0", 0.05 -> "0.05". */
+  const pyFloat = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
+  LabKit.util = { b64Bytes, f32, i32, frameAt, npRound, pyMod, pyG, pyE, pyFloat };
+
+  // ------------------------------------------------------------ supporting files
+  const url = (path) => new URL(LabKit.config.base + path, document.baseURI).href;
+  async function fetchFile(path, kind) {
+    let res;
+    try { res = await fetch(url(path)); } catch (e) { throw new LabError(T.fetchFailed(path), e); }
+    if (!res.ok) throw new LabError(T.fetchFailed(path), new Error(`HTTP ${res.status}`));
+    try { return await res[kind](); } catch (e) { throw new LabError(T.fetchFailed(path), e); }
+  }
+  LabKit.fetchJson = (path) => fetchFile(path, 'json');
+  LabKit.sources = function () {
+    if (!LabKit._sources) {
+      const el = document.getElementById('lab-sources');
+      LabKit._sources = el ? JSON.parse(el.textContent) : {};
+    }
+    return LabKit._sources;
+  };
+
+  // ------------------------------------------------------------ dynamic code (eval may be blocked)
+  const exec = { probed: false, evalOK: false, inlineOK: false };
+  function runInline(code) {
+    const s = document.createElement('script');
+    s.textContent = code;
+    (document.head || document.documentElement).appendChild(s);
+    s.remove();
+  }
+  function probeExec() {
+    if (exec.probed) return exec;
+    exec.probed = true;
+    try { exec.evalOK = Function('return 7')() === 7; } catch (e) { exec.evalOK = false; }
+    try { root.__labProbe = 0; runInline('window.__labProbe = 1'); exec.inlineOK = root.__labProbe === 1; } catch (e) { exec.inlineOK = false; }
+    delete root.__labProbe;
+    return exec;
+  }
+  /** A Content-Security-Policy without 'unsafe-eval' makes eval and Function throw an EvalError. */
+  const evalBlocked = (e) => e instanceof EvalError || /Content Security Policy|unsafe-eval/i.test(String(e && e.message));
+  /** Run a classic script: eval when allowed, otherwise an inline script element. A blocked eval switches over for good. */
+  function runCode(code) {
+    if (exec.evalOK) {
+      try { (0, eval)(code); return; } catch (e) { if (!evalBlocked(e)) throw e; exec.evalOK = false; }
+    }
+    if (!exec.inlineOK) throw new LabError(T.noDynamic);
+    runInline(code);
+  }
+  let fnSeq = 0;
+  /** Stand-in for `Function(...args, body)`: real Function when eval works, otherwise a function made by an inline script. */
+  function labFunction(...args) {
+    if (exec.evalOK) {
+      try { return Function(...args); } catch (e) { if (!evalBlocked(e)) throw e; exec.evalOK = false; }
+    }
+    if (!exec.inlineOK) throw new LabError(T.noDynamic);
+    const body = args.length ? String(args.pop()) : '';
+    const key = `__labFn${++fnSeq}`;
+    runInline(`window.${key} = function anonymous(${args.join(',')}\n) {\n${body}\n};`);
+    const f = root[key];
+    delete root[key];
+    if (typeof f !== 'function') throw new LabError(T.noDynamic);
+    return f;
+  }
+  LabKit.exec = exec;
+
+  /** The class glue is an ES module; turn it into a classic script that defines a factory. Counts are checked. */
+  function glueToScript(text) {
+    const count = (re) => (text.match(re) || []).length;
+    const want = [[/import\.meta\.url/g, 4], [/export default loadMujoco;/g, 1], [/new Function\(/g, 2]];
+    for (const [re, n] of want) if (count(re) !== n) throw new LabError(T.mujocoFailed, new Error(`glue: ${re} found ${count(re)} times, expected ${n}`));
+    const body = text.replace(/import\.meta\.url/g, '__labMetaUrl')
+      .replace('export default loadMujoco;', '')
+      .replace(/new Function\(/g, 'new __labFunction(');
+    return `window.__labMujocoFactory = function (__labMetaUrl, __labFunction) {\n"use strict";\n${body}\nreturn loadMujoco;\n};`;
+  }
+  LabKit.glueToScript = glueToScript;
+
+  let mujocoPromise = null;
+  LabKit.mujocoLog = [];
+  LabKit.loadMujoco = function () {
+    if (!mujocoPromise) {
+      mujocoPromise = (async () => {
+        if (typeof WebAssembly !== 'object') throw new LabError(T.noWasm);
+        probeExec();
+        if (!exec.evalOK && !exec.inlineOK) throw new LabError(T.noDynamic);
+        const [glue, wasm] = await Promise.all([fetchFile('mujoco.js', 'text'), fetchFile('mujoco.wasm', 'arrayBuffer')]);
+        runCode(glueToScript(glue));
+        const factory = root.__labMujocoFactory;
+        delete root.__labMujocoFactory;
+        if (typeof factory !== 'function') throw new LabError(T.mujocoFailed);
+        const load = factory(url('mujoco.js'), labFunction);
+        const keep = (text) => { LabKit.mujocoLog.push(String(text)); if (LabKit.mujocoLog.length > 50) LabKit.mujocoLog.shift(); };
+        try {
+          return await load({ wasmBinary: new Uint8Array(wasm), print: keep, printErr: keep });
+        } catch (e) {
+          throw new LabError(/WebAssembly|wasm|CompileError/i.test(String(e)) ? T.noWasm : T.mujocoFailed, e);
+        }
+      })();
+      mujocoPromise.catch(() => { mujocoPromise = null; });
+    }
+    return mujocoPromise;
+  };
+
+  let threePromise = null;
+  LabKit.loadThree = function () {
+    if (!threePromise) {
+      threePromise = import(LabKit.config.threeUrl).catch((e) => { threePromise = null; throw new LabError(T.noThree, e); });
+    }
+    return threePromise;
+  };
+
+  // ------------------------------------------------------------ theme tokens
+  LabKit.token = function (el, name, fallback) {
+    const v = getComputedStyle(el || document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  };
+  const themeWatchers = new Set();
+  let themeWired = false;
+  LabKit.onTheme = function (fn) {
+    themeWatchers.add(fn);
+    if (!themeWired && typeof MutationObserver === 'function') {
+      themeWired = true;
+      const fire = () => requestAnimationFrame(() => themeWatchers.forEach((f) => { try { f(); } catch (e) { console.warn(e); } }));
+      new MutationObserver(fire).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+      if (root.matchMedia) root.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fire);
+    }
+    return () => themeWatchers.delete(fn);
+  };
+
+  // ------------------------------------------------------------ small DOM helpers
+  function h(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function button(parent, text, onClick, cls = 'lab-btn') {
+    const b = h('button', cls, text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    parent.appendChild(b);
+    return b;
+  }
+  let sliderSeq = 0;
+  /** A labelled range input. spec: {label, unit, min, max, step, value, fmt}. */
+  function slider(parent, spec, onInput) {
+    const box = h('div', 'lab-slider');
+    const id = `lab-sl-${++sliderSeq}`;
+    const label = h('label', null, spec.label);
+    label.htmlFor = id;
+    const out = h('output', 'lab-val');
+    const input = h('input');
+    Object.assign(input, { type: 'range', id, min: spec.min, max: spec.max, step: spec.step });
+    const show = (v) => { out.textContent = `${spec.fmt ? spec.fmt(v) : v}${spec.unit ? ' ' + spec.unit : ''}`; };
+    const set = (v) => { input.value = v; show(v); };
+    input.addEventListener('input', () => { const v = Number(input.value); show(v); onInput(v); });
+    label.appendChild(out);
+    box.append(label, input);
+    parent.appendChild(box);
+    set(spec.value);
+    return { input, set };
+  }
+  /** A row of toggle buttons; returns the container. */
+  function toggles(parent, items, current, onPick) {
+    const row = h('div', 'lab-toggles');
+    for (const it of items) {
+      const b = button(row, it.text, () => { row.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); onPick(it.value); });
+      b.setAttribute('aria-pressed', String(it.value === current));
+    }
+    parent.appendChild(row);
+    return row;
+  }
+  function showError(el, err) {
+    console.warn(err && err.cause ? err.cause : err);
+    const p = h('p', 'lab-error', err && err.korean ? err.korean : `${T.failedPrefix} ${err && err.message ? err.message : err}`);
+    p.setAttribute('role', 'alert');
+    el.appendChild(p);
+    return p;
+  }
+  function debounce(fn, ms) {
+    let timer = null;
+    return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+  }
+  LabKit.ui = { h, button, slider, toggles, showError, debounce };
+
+  // ------------------------------------------------------------ line plot (port of the class plot.js)
+  function niceStep(range, count = 6) {
+    const raw = range / count, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+    return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p;
+  }
+  /**
+   * opt: {series: [{name, color, x, y, dots, r, dash, width}], hlines: [{y, label, color}], notes: [{x, y, text, color}],
+   *       xLabel, yLabel, xRange, yRange, playhead, title}. Colors may be theme token names such as '--accent'.
+   */
+  function drawPlot(canvas, opt) {
+    const tok = (c, fb) => (c && c.startsWith('--') ? LabKit.token(canvas, c, fb || '#888') : c || fb);
+    const dpr = root.devicePixelRatio || 1;
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    canvas._hidden = canvas._hidden || new Set();
+    canvas._last = opt;
+    wireLegend(canvas);
+    const all = opt.series;
+    const series = all.filter((s) => !s.name || !canvas._hidden.has(s.name));
+    const ink = tok('--ink', '#14202A'), sub = tok('--ink-2', '#4B5A66'), gridC = tok('--grid', '#E3E9EC'), rule = tok('--rule', '#C9D3D9');
+    const font = LabKit.token(canvas, '--body', 'sans-serif');
+    g.font = `12px ${font}`;
+    const items = all.filter((s) => s.name), boxes = [];
+    let lx = 52, row = 0;
+    for (const s of items) {
+      const w = g.measureText(s.name).width + 30;
+      if (lx + w > W - 8 && lx > 52) { row++; lx = 52; }
+      boxes.push({ s, x: lx, row, w });
+      lx += w + 6;
+    }
+    const legendH = items.length ? (row + 1) * 17 + 2 : 0;
+    const pad = { l: 52, r: 12, t: (opt.title ? 24 : 8) + legendH + 4, b: 40 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    if (pw < 20 || ph < 20) return;
+    let [x0, x1] = opt.xRange || [Infinity, -Infinity];
+    let [y0, y1] = opt.yRange || [Infinity, -Infinity];
+    if (!opt.xRange || !opt.yRange) {
+      for (const s of series) for (let i = 0; i < s.x.length; i++) {
+        if (!opt.xRange) { x0 = Math.min(x0, s.x[i]); x1 = Math.max(x1, s.x[i]); }
+        if (!opt.yRange && Number.isFinite(s.y[i])) { y0 = Math.min(y0, s.y[i]); y1 = Math.max(y1, s.y[i]); }
+      }
+      if (!opt.yRange) for (const l of opt.hlines || []) { y0 = Math.min(y0, l.y); y1 = Math.max(y1, l.y); }
+      if (!opt.yRange) { const m = (y1 - y0) * 0.08 || 1; y0 -= m; y1 += m; }
+    }
+    if (!(x1 > x0)) { x0 = 0; x1 = 1; }
+    if (!(y1 > y0)) { y0 -= 1; y1 += 1; }
+    const X = (v) => pad.l + ((v - x0) / (x1 - x0)) * pw;
+    const Y = (v) => pad.t + (1 - (v - y0) / (y1 - y0)) * ph;
+    g.strokeStyle = gridC; g.fillStyle = sub; g.lineWidth = 1;
+    const xs = niceStep(x1 - x0), ys = niceStep(y1 - y0);
+    const label = (v) => {
+      const a = Math.abs(v);
+      return a >= 1e5 || (a > 0 && a < 1e-4) ? v.toExponential(0).replace('e+', 'e') : String(+v.toFixed(6));
+    };
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let v = Math.ceil(x0 / xs) * xs; v <= x1 + 1e-9; v += xs) {
+      g.beginPath(); g.moveTo(X(v), pad.t); g.lineTo(X(v), pad.t + ph); g.stroke();
+      g.fillText(label(v), X(v), pad.t + ph + 5);
+    }
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (let v = Math.ceil(y0 / ys) * ys; v <= y1 + 1e-9; v += ys) {
+      g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(pad.l + pw, Y(v)); g.stroke();
+      g.fillText(label(v), pad.l - 5, Y(v));
+    }
+    g.strokeStyle = rule; g.strokeRect(pad.l, pad.t, pw, ph);
+    g.fillStyle = ink; g.font = `600 12px ${font}`;
+    g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.fillText(opt.xLabel || '', pad.l + pw / 2, H - 3);
+    g.save(); g.translate(12, pad.t + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'middle'; g.fillText(opt.yLabel || '', 0, 0); g.restore();
+    if (opt.title) {
+      // shrink a long title to the canvas width (phone screens) instead of cutting it off
+      let size = 12;
+      while (size > 8 && g.measureText(opt.title).width > W - 16) { size -= 0.5; g.font = `600 ${size}px ${font}`; }
+      g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(opt.title, 8, 6);
+    }
+    g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip();
+    for (const l of opt.hlines || []) {
+      g.strokeStyle = tok(l.color, sub); g.setLineDash([6, 4]); g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(pad.l, Y(l.y)); g.lineTo(pad.l + pw, Y(l.y)); g.stroke(); g.setLineDash([]);
+      if (l.label) { g.fillStyle = tok(l.color, sub); g.font = `12px ${font}`; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(l.label, pad.l + 4, Y(l.y) - 3); }
+    }
+    for (const s of series) {
+      const color = tok(s.color, ink);
+      if (s.dots) {
+        g.fillStyle = color; g.globalAlpha = s.alpha || 0.5;
+        for (let i = 0; i < s.x.length; i++) if (Number.isFinite(s.y[i])) { g.beginPath(); g.arc(X(s.x[i]), Y(s.y[i]), s.r || 2, 0, 2 * Math.PI); g.fill(); }
+        g.globalAlpha = 1;
+        continue;
+      }
+      g.strokeStyle = color; g.lineWidth = s.width || 2; g.setLineDash(s.dash || []);
+      g.beginPath();
+      let pen = false;
+      for (let i = 0; i < s.x.length; i++) {
+        const yv = s.y[i];
+        if (!Number.isFinite(yv)) { pen = false; continue; }
+        const py = Math.max(-1e4, Math.min(1e4, Y(yv)));
+        if (!pen) { g.moveTo(X(s.x[i]), py); pen = true; } else g.lineTo(X(s.x[i]), py);
+      }
+      g.stroke(); g.setLineDash([]);
+    }
+    if (opt.playhead != null) {
+      g.strokeStyle = tok('--sol-b', '#C85F12'); g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(X(opt.playhead), pad.t); g.lineTo(X(opt.playhead), pad.t + ph); g.stroke();
+    }
+    const placed = (opt.notes || []).filter((n) => Number.isFinite(n.y)).map((n) => ({ ...n, ty: Math.max(pad.t + 14, Y(n.y) - 4) })).sort((a, b) => a.ty - b.ty);
+    for (let i = 1; i < placed.length; i++) placed[i].ty = Math.max(placed[i].ty, placed[i - 1].ty + 14);
+    g.font = `600 12px ${font}`; g.textBaseline = 'bottom';
+    const paper = tok('--sheet', '#FFFFFF');
+    for (const n of placed) {
+      const color = tok(n.color, ink);
+      g.fillStyle = color; g.beginPath(); g.arc(X(n.x), Y(n.y), 3.5, 0, 2 * Math.PI); g.fill();
+      g.textAlign = X(n.x) > pad.l + pw * 0.7 ? 'right' : 'left';
+      const tx = X(n.x) + (g.textAlign === 'right' ? -7 : 7), w = g.measureText(n.text).width;
+      g.globalAlpha = 0.85; g.fillStyle = paper; g.fillRect(g.textAlign === 'right' ? tx - w - 2 : tx - 2, n.ty - 13, w + 4, 14); g.globalAlpha = 1;
+      g.fillStyle = color; g.fillText(n.text, tx, n.ty);
+    }
+    g.restore();
+    g.font = `12px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    const top = (opt.title ? 24 : 8) + 8;
+    canvas._boxes = [];
+    for (const b of boxes) {
+      const off = canvas._hidden.has(b.s.name), y = top + b.row * 17, color = tok(b.s.color, ink);
+      g.globalAlpha = off ? 0.35 : 1;
+      if (b.s.dots) { g.fillStyle = color; g.beginPath(); g.arc(b.x + 9, y, 3, 0, 2 * Math.PI); g.fill(); } else {
+        g.strokeStyle = color; g.lineWidth = 2.5; g.beginPath(); g.moveTo(b.x, y); g.lineTo(b.x + 18, y); g.stroke();
+      }
+      g.fillStyle = ink; g.fillText(b.s.name, b.x + 22, y);
+      g.globalAlpha = 1;
+      canvas._boxes.push({ name: b.s.name, x: b.x - 2, y: y - 8, w: b.w, h: 16 });
+    }
+  }
+  function wireLegend(canvas) {
+    if (canvas._wired) return;
+    canvas._wired = true;
+    canvas.addEventListener('click', (e) => {
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const b = (canvas._boxes || []).find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+      if (!b) return;
+      if (canvas._hidden.has(b.name)) canvas._hidden.delete(b.name); else canvas._hidden.add(b.name);
+      drawPlot(canvas, canvas._last);
+    });
+  }
+  LabKit.drawPlot = drawPlot;
+
+  // ------------------------------------------------------------ timeline: play, pause, slider, speed, time readout
+  LabKit.createTimeline = function (parent, opts) {
+    const bar = h('div', 'lab-timeline');
+    let duration = opts.duration, t = 0, playing = false, raf = 0, last = 0;
+    const playBtn = button(bar, T.play, () => (playing ? pause() : play()), 'lab-btn lab-play');
+    const range = h('input');
+    Object.assign(range, { type: 'range', min: 0, max: 1000, step: 1, value: 0 });
+    range.setAttribute('aria-label', T.timeSlider);
+    bar.appendChild(range);
+    const out = h('output', 'lab-time');
+    bar.appendChild(out);
+    const speed = h('select', 'lab-speed');
+    speed.setAttribute('aria-label', T.speed);
+    for (const x of [0.25, 0.5, 1, 2]) { const o = h('option', null, T.speedOption(x)); o.value = x; speed.appendChild(o); }
+    speed.value = String(opts.speed || 1);
+    bar.appendChild(speed);
+    if (opts.onHome) button(bar, T.home, opts.onHome);
+    parent.appendChild(bar);
+    const fmt = opts.format || ((v, d) => `${v.toFixed(3)} / ${d.toFixed(3)} ${T.seconds}`);
+    function setTime(v, fromRange) {
+      t = Math.max(0, Math.min(v, duration));
+      if (!fromRange) range.value = String(Math.round((t / (duration || 1)) * 1000));
+      out.textContent = fmt(t, duration);
+      opts.onTime(t);
+    }
+    function tick(now) {
+      if (!playing) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const next = t + dt * Number(speed.value);
+      if (next >= duration) { setTime(duration); pause(); return; }
+      setTime(next);
+      raf = requestAnimationFrame(tick);
+    }
+    function play() {
+      if (t >= duration) setTime(0);
+      playing = true; playBtn.textContent = T.pause; playBtn.setAttribute('aria-pressed', 'true');
+      last = performance.now(); raf = requestAnimationFrame(tick);
+    }
+    function pause() {
+      playing = false; playBtn.textContent = T.play; playBtn.setAttribute('aria-pressed', 'false');
+      cancelAnimationFrame(raf);
+    }
+    range.addEventListener('input', () => { pause(); setTime((Number(range.value) / 1000) * duration, true); });
+    return {
+      el: bar, play, pause, setTime,
+      setDuration(d) { duration = d; setTime(Math.min(t, d)); },
+      get time() { return t; }, get playing() { return playing; },
+    };
+  };
+
+  // ------------------------------------------------------------ 3D viewer (three.js)
+  const live = [];
+  const GEOM = { PLANE: 0, HFIELD: 1, SPHERE: 2, CAPSULE: 3, ELLIPSOID: 4, CYLINDER: 5, BOX: 6, MESH: 7 };
+  LabKit.GEOM = GEOM;
+
+  /** A z-up orbit camera: drag to turn, Ctrl + wheel to zoom. Touch keeps vertical page scrolling (touch-action: pan-y). */
+  function orbit(THREE, camera, dom, onChange) {
+    const s = { target: new THREE.Vector3(0, 0, 0.5), r: 3, theta: -Math.PI / 2, phi: 1.2 };
+    const apply = () => {
+      const sp = Math.sin(s.phi);
+      camera.position.set(s.target.x + s.r * sp * Math.cos(s.theta), s.target.y + s.r * sp * Math.sin(s.theta), s.target.z + s.r * Math.cos(s.phi));
+      camera.up.set(0, 0, 1);
+      camera.lookAt(s.target);
+      onChange();
+    };
+    let drag = null;
+    dom.style.touchAction = 'pan-y';
+    dom.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; dom.setPointerCapture(e.pointerId); });
+    dom.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      s.theta -= (e.clientX - drag[0]) * 0.008;
+      s.phi = Math.max(0.05, Math.min(Math.PI - 0.05, s.phi - (e.clientY - drag[1]) * 0.008));
+      drag = [e.clientX, e.clientY];
+      apply();
+    });
+    const end = () => { drag = null; };
+    dom.addEventListener('pointerup', end);
+    dom.addEventListener('pointercancel', end);
+    dom.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      s.r = Math.max(0.05, Math.min(50, s.r * Math.exp(e.deltaY * 0.0015)));
+      apply();
+    }, { passive: false });
+    return {
+      set(position, target) {
+        s.target.set(...target);
+        const d = new THREE.Vector3(...position).sub(s.target);
+        s.r = Math.max(1e-3, d.length());
+        s.phi = Math.acos(Math.max(-1, Math.min(1, d.z / s.r)));
+        s.theta = Math.atan2(d.y, d.x);
+        apply();
+      },
+    };
+  }
+
+  function geomMesh(THREE, type, size, rgba) {
+    const [a, b, c] = size;
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(rgba[0], rgba[1], rgba[2]), roughness: 0.55, metalness: 0.05, transparent: rgba[3] < 1, opacity: rgba[3] });
+    let geo;
+    switch (type) {
+      case GEOM.SPHERE: geo = new THREE.SphereGeometry(a, 32, 16); break;
+      case GEOM.ELLIPSOID: geo = new THREE.SphereGeometry(1, 32, 16); geo.scale(a, b, c); break;
+      case GEOM.CAPSULE: geo = new THREE.CapsuleGeometry(a, 2 * b, 8, 24); geo.rotateX(Math.PI / 2); break;
+      case GEOM.CYLINDER: geo = new THREE.CylinderGeometry(a, a, 2 * b, 32); geo.rotateX(Math.PI / 2); break;
+      case GEOM.BOX: geo = new THREE.BoxGeometry(2 * a, 2 * b, 2 * c); break;
+      default: return null;
+    }
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.matrixAutoUpdate = false;
+    return mesh;
+  }
+
+  /**
+   * A 3D view in `container`. opts.onEvict is called when too many views are open and this one is closed.
+   * Renders only when something changed (requestRender), so many views on one page stay cheap.
+   */
+  LabKit.createViewer = function (THREE, container, opts = {}) {
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    } catch (e) { throw new LabError(T.noWebgl, e); }
+    renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    const canvas = renderer.domElement;
+    canvas.className = 'lab-canvas';
+    container.appendChild(canvas);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 200);
+    camera.up.set(0, 0, 1);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.position.set(1.5, -2, 4); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
+    scene.add(sun);
+    const ground = new THREE.Group();
+    scene.add(ground);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.18 }));
+    floor.receiveShadow = true; floor.position.z = -0.001;
+    scene.add(floor);
+    scene.add(new THREE.AxesHelper(0.25));
+    const extras = new THREE.Group();
+    scene.add(extras);
+    let instances = [], pending = false, home = { position: [0, -3, 1.2], target: [0, 0, 0.6] }, disposed = false;
+
+    function paintTheme() {
+      scene.background = new THREE.Color(LabKit.token(container, '--code-bg', '#F2F5F7'));
+      ground.clear();
+      const grid = new THREE.GridHelper(4, 40, new THREE.Color(LabKit.token(container, '--ghost', '#9AA8B2')), new THREE.Color(LabKit.token(container, '--rule', '#C9D3D9')));
+      grid.rotation.x = Math.PI / 2;
+      ground.add(grid);
+      requestRender();
+    }
+    function render() { pending = false; if (!disposed) renderer.render(scene, camera); }
+    function requestRender() { if (!pending && !disposed) { pending = true; requestAnimationFrame(render); } }
+    const cam = orbit(THREE, camera, canvas, requestRender);
+    function resize() {
+      const w = container.clientWidth || 600, hgt = container.clientHeight || 360;
+      renderer.setSize(w, hgt, false);
+      camera.aspect = w / hgt; camera.updateProjectionMatrix();
+      requestRender();
+    }
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(container);
+    const untheme = LabKit.onTheme(paintTheme);
+    paintTheme();
+    resize();
+
+    const viewer = {
+      THREE, scene, camera, renderer, canvas, extras,
+      get instances() { return instances; },
+      requestRender, resize,
+      clear() { for (const inst of instances) scene.remove(inst.group); instances = []; extras.clear(); requestRender(); },
+      /** Meshes from a recorded model (lab/data/rec): group 0 to 2 only, invisible (alpha 0) geoms hidden. */
+      addRecorded(rec, offset = [0, 0, 0]) {
+        const group = new THREE.Group();
+        group.position.set(...offset);
+        const meshGeo = {};
+        for (const [id, m] of Object.entries(rec.meshes || {})) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(f32(m.v), 3));
+          g.setIndex(new THREE.BufferAttribute(new Uint32Array(i32(m.f)), 1));
+          g.computeVertexNormals();
+          meshGeo[id] = g;
+        }
+        const meshes = [];
+        for (let i = 0; i < rec.ngeom; i++) {
+          const [r, gr, b, a] = rec.rgba[i];
+          let mesh = null;
+          if (rec.group[i] <= 2 && a > 0) {
+            if (rec.type[i] === GEOM.PLANE) {
+              const [sx, sy] = rec.size[i];
+              mesh = new THREE.Mesh(new THREE.PlaneGeometry(2 * (sx || 2), 2 * (sy || 2)), new THREE.MeshStandardMaterial({ color: new THREE.Color(r, gr, b), transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+              mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+            } else if (rec.type[i] === GEOM.MESH && meshGeo[rec.dataid[i]]) {
+              mesh = new THREE.Mesh(meshGeo[rec.dataid[i]], new THREE.MeshStandardMaterial({ color: new THREE.Color(r, gr, b), roughness: 0.55, transparent: a < 1, opacity: a }));
+              mesh.castShadow = true; mesh.matrixAutoUpdate = false;
+            } else {
+              mesh = geomMesh(THREE, rec.type[i], rec.size[i], rec.rgba[i]);
+            }
+          }
+          meshes.push(mesh);
+          if (mesh) group.add(mesh);
+        }
+        scene.add(group);
+        const inst = { group, meshes };
+        instances.push(inst);
+        return inst;
+      },
+      /** Meshes from a live MjModel (WebAssembly arrays). color overrides every geom's color when given. */
+      addModel(model, offset = [0, 0, 0], color = null) {
+        const group = new THREE.Group();
+        group.position.set(...offset);
+        const meshes = [];
+        const type = model.geom_type, size = model.geom_size, rgba = model.geom_rgba;
+        for (let i = 0; i < model.ngeom; i++) {
+          const mesh = geomMesh(THREE, type[i], [size[3 * i], size[3 * i + 1], size[3 * i + 2]], [rgba[4 * i], rgba[4 * i + 1], rgba[4 * i + 2], rgba[4 * i + 3]]);
+          if (mesh && color) mesh.material.color = new THREE.Color(color);
+          meshes.push(mesh);
+          if (mesh) group.add(mesh);
+        }
+        scene.add(group);
+        const inst = { group, meshes };
+        instances.push(inst);
+        return inst;
+      },
+      /** Pose every mesh from geom_xpos (ngeom x 3) and geom_xmat (ngeom x 9, row-major). */
+      setPose(inst, xpos, xmat) {
+        const m4 = new THREE.Matrix4();
+        inst.meshes.forEach((mesh, i) => {
+          if (!mesh) return;
+          const R = xmat.subarray(9 * i, 9 * i + 9), p = xpos.subarray(3 * i, 3 * i + 3);
+          m4.set(R[0], R[1], R[2], p[0], R[3], R[4], R[5], p[1], R[6], R[7], R[8], p[2], 0, 0, 0, 1);
+          mesh.matrix.copy(m4);
+          mesh.matrixWorldNeedsUpdate = true;
+        });
+        requestRender();
+      },
+      setFrame(inst, xposAll, xmatAll, k, ngeom) {
+        viewer.setPose(inst, xposAll.subarray(k * ngeom * 3, (k + 1) * ngeom * 3), xmatAll.subarray(k * ngeom * 9, (k + 1) * ngeom * 9));
+      },
+      /** Point the camera so that every mesh is in view; this becomes the home view. */
+      fit() {
+        const box = new THREE.Box3();
+        for (const inst of instances) inst.group.updateMatrixWorld(true);
+        for (const inst of instances) for (const m of inst.meshes) {
+          if (!m || m.geometry.type === 'PlaneGeometry') continue;
+          m.geometry.computeBoundingBox();
+          box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));
+        }
+        if (box.isEmpty()) return;
+        const c = box.getCenter(new THREE.Vector3()), r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.15);
+        const far = r / Math.tan((20 * Math.PI) / 180) / Math.min(1, camera.aspect);
+        viewer.look([c.x + far * 0.35, c.y - far * 0.9, c.z + far * 0.4], [c.x, c.y, c.z]);
+      },
+      look(position, target) { home = { position: [...position], target: [...target] }; viewer.goHome(); },
+      goHome() { cam.set(home.position, home.target); },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        if (ro) ro.disconnect();
+        untheme();
+        renderer.dispose();
+        if (renderer.forceContextLoss) renderer.forceContextLoss();
+        canvas.remove();
+        const i = live.indexOf(viewer);
+        if (i >= 0) live.splice(i, 1);
+      },
+    };
+    live.push(viewer);
+    viewer.onEvict = opts.onEvict;
+    while (live.length > LabKit.config.maxViewers) {
+      const old = live.shift();
+      old.dispose();
+      if (old.onEvict) old.onEvict();
+    }
+    return viewer;
+  };
+
+  // ------------------------------------------------------------ mounting placeholders
+  function mountScene(el) {
+    const id = el.dataset.labScene, scene = LabKit.scenes[id], source = LabKit.sources()[id];
+    el.textContent = '';
+    if (!scene || !source) { showError(el, new LabError(T.noSource)); return; }
+    const start = async () => {
+      el.textContent = '';
+      const wait = h('p', 'lab-wait', T.loading);
+      el.appendChild(wait);
+      try {
+        // A scene whose 3D view is closed to make room for another view starts over, with a note (as a replay does).
+        const onEvict = () => { mountScene(el); el.appendChild(h('p', 'lab-note', T.evicted)); };
+        const ctx = { source, T, ui: LabKit.ui, mujoco: null, THREE: null, onEvict };
+        [ctx.mujoco, ctx.THREE] = await Promise.all([scene.needs.mujoco ? LabKit.loadMujoco() : null, scene.needs.three ? LabKit.loadThree() : null]);
+        wait.remove();
+        scene.mount(el, ctx);
+      } catch (e) {
+        wait.remove();
+        showError(el, e);
+        button(el, T.startScene, start);
+      }
+    };
+    if (scene.needs.mujoco) {
+      const head = h('div', 'lab-start');
+      button(head, T.startScene, start, 'lab-btn lab-primary');
+      head.appendChild(h('span', 'lab-note', T.startSceneNote));
+      el.appendChild(head);
+    } else start();
+  }
+  LabKit.mountAll = function (rootEl = document) {
+    rootEl.querySelectorAll('.lab-replay').forEach((el) => LabKit.mountReplay(el));
+    rootEl.querySelectorAll('.lab-scene').forEach(mountScene);
+  };
+  LabKit.boot = function (config) {
+    Object.assign(LabKit.config, config || {});
+    const go = () => LabKit.mountAll(document);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = LabKit;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * player.js: replay of a recorded class run (lab/rec/<folder>/<example>.json, written by gen_lab.py).
+ * A page puts <div class="lab-replay" data-lab-rec="rec/..." data-lab-name="..."> where the replay goes;
+ * LabKit.mountReplay turns it into an "open" button and, on click, loads the recording and three.js and shows the
+ * scenes with play and pause, a time slider, speed, a camera reset and the time readout.
+ */
+(function (root) {
+  'use strict';
+  const LabKit = root.LabKit || (root.LabKit = {});
+  const T = LabKit.T;
+
+  /** Recording -> tracks with decoded arrays. A track whose time never moves (mj_forward only) gets a step clock. */
+  function decode(rec) {
+    const { f32 } = LabKit.util;
+    return rec.scenes.map((s, i) => {
+      const model = rec.models[s.model];
+      const still = s.frames > 1 && s.t[s.t.length - 1] - s.t[0] < 1e-9;
+      return {
+        index: i, model, frames: s.frames, funcs: s.funcs, still,
+        t: still ? s.t.map((_, k) => k * 0.1) : s.t,
+        xpos: f32(s.xpos), xmat: f32(s.xmat),
+      };
+    });
+  }
+  LabKit.decodeRecording = decode;
+
+  LabKit.mountReplay = function (el) {
+    const { h, button, showError } = LabKit.ui;
+    const file = el.dataset.labRec, name = el.dataset.labName || '';
+    if (!el.dataset.labSummary) {
+      const wait = el.querySelector('.lab-wait');
+      el.dataset.labSummary = wait ? wait.textContent : T.classRun;
+    }
+    el.textContent = '';
+    const head = h('div', 'lab-replay-head');
+    const open = button(head, T.openReplay, () => start(), 'lab-btn lab-primary');
+    head.appendChild(h('span', 'lab-note', el.dataset.labSummary));
+    el.appendChild(head);
+
+    async function start() {
+      open.disabled = true;
+      const wait = h('p', 'lab-wait', T.loading);
+      el.appendChild(wait);
+      try {
+        const [rec, THREE] = await Promise.all([LabKit.fetchJson(file), LabKit.loadThree()]);
+        el.textContent = '';
+        build(el, rec, THREE, name);
+      } catch (e) {
+        wait.remove();
+        open.disabled = false;
+        showError(el, e);
+      }
+    }
+  };
+
+  function build(el, rec, THREE, name) {
+    const { h, showError } = LabKit.ui;
+    const tracks = decode(rec);
+    const body = h('div', 'lab-replay-body');
+    el.appendChild(body);
+    const tools = h('div', 'lab-tools');
+    tools.appendChild(h('span', 'lab-badge-small', name ? `${T.classRun}: ${name}` : T.classRun));
+    body.appendChild(tools);
+    let which = tracks.length > 1 ? 'all' : '0';
+    if (tracks.length > 1) {
+      const select = h('select', 'lab-select');
+      select.setAttribute('aria-label', T.sceneLabel);
+      const add = (value, text) => { const o = h('option', null, text); o.value = value; select.appendChild(o); };
+      add('all', T.allScenes(tracks.length));
+      tracks.forEach((k, i) => add(String(i), T.sceneOption(i + 1, k.frames, k.model.timestep)));
+      select.addEventListener('change', () => { which = select.value; setup(); });
+      tools.appendChild(select);
+    }
+    const view = h('div', 'lab-view');
+    body.appendChild(view);
+    let viewer;
+    try {
+      viewer = LabKit.createViewer(THREE, view, {
+        onEvict: () => {
+          el.textContent = '';
+          LabKit.mountReplay(el);
+          el.appendChild(h('p', 'lab-note', T.evicted));
+        },
+      });
+    } catch (e) { showError(body, e); return; }
+    const insts = [];
+    const shown = () => (which === 'all' ? tracks.map((_, i) => i) : [Number(which)]);
+    const format = (t, d) => {
+      if (shown().every((i) => tracks[i].still)) return `${T.order} ${Math.round(t / 0.1) + 1} / ${Math.round(d / 0.1) + 1}`;
+      return `${t.toFixed(3)} / ${d.toFixed(3)} ${T.seconds}`;
+    };
+    const timeline = LabKit.createTimeline(body, { duration: 1, onTime: draw, onHome: () => viewer.goHome(), format });
+    const notes = [T.replayNote];
+    if (tracks.some((k) => k.still)) notes.push(T.forwardOnly);
+    if (rec.skipped) notes.push(T.skippedScenes(rec.skipped));
+    notes.push(T.dragHint);
+    body.appendChild(h('p', 'lab-note', notes.join(' ')));
+
+    function draw(t) {
+      for (const { i, inst } of insts) {
+        const k = tracks[i];
+        viewer.setFrame(inst, k.xpos, k.xmat, LabKit.util.frameAt(k.t, t), k.model.ngeom);
+      }
+    }
+    function setup() {
+      viewer.clear();
+      insts.length = 0;
+      const list = shown();
+      let span = 0.6;
+      for (const i of list) {
+        const k = tracks[i], n = k.model.ngeom;
+        for (let g = 0; g < n; g++) if (k.model.type[g] !== LabKit.GEOM.PLANE) span = Math.max(span, Math.abs(k.xpos[g * 3]) * 2 + k.model.size[g][0] * 2);
+      }
+      list.forEach((i, j) => {
+        const off = list.length > 1 ? [(j - (list.length - 1) / 2) * span * 1.25, 0, 0] : [0, 0, 0];
+        insts.push({ i, inst: viewer.addRecorded(tracks[i].model, off) });
+      });
+      timeline.pause();
+      timeline.setDuration(Math.max(0.1, ...list.map((i) => tracks[i].t[tracks[i].t.length - 1])));
+      timeline.setTime(0);
+      viewer.fit();
+    }
+    setup();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * Live scene b15_position_kp (section 4.6): a position actuator is a spring.
+ * The XML and the first values come from the English rewrite en/04-mujoco-basics/b15_position_kp.py (embedded by
+ * embed.py). simulate() repeats response() of that file line by line with MuJoCo 3.17.0 (WebAssembly), so the
+ * printed lines equal the file's output (test_lab.js checks them).
+ */
+(function (root) {
+  'use strict';
+  const LabKit = root.LabKit || (root.LabKit = {});
+  LabKit.scenes = LabKit.scenes || {};
+  const COLORS = ['--accent', '--sol-b', '--sol-a'];
+  const DEG2RAD = Math.PI / 180, RAD2DEG = 180 / Math.PI;   // numpy deg2rad and rad2deg multiply by these constants
+
+  function defaults(source) {
+    const d = source.defaults;
+    return { target_deg: d.target_deg, kp0: d.kps[0], kp1: d.kps[1], kp2: d.kps[2], dampratio: d.dampratio, duration: d.duration };
+  }
+
+  /** response(settings, target_deg, duration) of the English file. */
+  function response(mujoco, source, settings, targetDeg, duration) {
+    const model = mujoco.MjModel.from_xml_string(source.xml.replace(source.placeholder, settings));
+    const data = new mujoco.MjData(model);
+    try {
+      data.ctrl[0] = targetDeg * DEG2RAD;
+      const t = [], deg = [];
+      while (data.time < duration) {
+        mujoco.mj_step(model, data);
+        t.push(data.time);
+        deg.push(data.qpos[0] * RAD2DEG);
+      }
+      return { t, deg };
+    } finally { data.delete(); model.delete(); }
+  }
+
+  function simulate(mujoco, source, v) {
+    const runs = [v.kp0, v.kp1, v.kp2].map((kp) => ({
+      kp,
+      undamped: response(mujoco, source, `kp="${kp}"`, v.target_deg, v.duration),
+      damped: response(mujoco, source, `kp="${kp}" dampratio="${v.dampratio}"`, v.target_deg, v.duration),
+    }));
+    return { v, runs };
+  }
+
+  const fixed = (x, d, w) => x.toFixed(d).padStart(w);
+  /** round(x, 1) + 0.0 with :5.1f; round() of a numpy float multiplies by 10, rounds half to even, divides by 10. */
+  const noNegZero = (x, d, w) => (LabKit.util.npRound(x, d) + 0).toFixed(d).padStart(w);
+  const minOf = (a) => a.reduce((m, x) => (x < m ? x : m), Infinity);
+  const maxOf = (a) => a.reduce((m, x) => (x > m ? x : m), -Infinity);
+
+  /** The lines the English file prints for these values (the "saved:" line is left out). */
+  function printLines(res) {
+    const { v } = res;
+    return res.runs.map(({ kp, undamped, damped }) => {
+      const last = damped.deg[damped.deg.length - 1];
+      return `kp=${String(kp).padStart(3)}: no damping -> swings between ${noNegZero(minOf(undamped.deg), 1, 5)} and ${fixed(maxOf(undamped.deg), 1, 5)} deg / `
+        + `dampratio=${v.dampratio} -> after ${v.duration} s ${fixed(last, 1, 5)} deg (${fixed(v.target_deg - last, 1, 4)} deg short of the target)`;
+    });
+  }
+
+  /**
+   * The number a plot writes next to a curve: the highest angle without damping, the last angle with damping.
+   * Both are the numbers of the printed line (test_lab.js checks it).
+   */
+  function noteAt(trace, key) {
+    const k = key === 'undamped' ? trace.deg.indexOf(maxOf(trace.deg)) : trace.deg.length - 1;
+    return { k, text: trace.deg[k].toFixed(1) };
+  }
+
+  /** Index of the recorded step at time t (steps are at dt, 2dt, ...); -1 is the start pose. */
+  function indexAt(trace, t) {
+    if (t <= 0 || !trace.t.length) return -1;
+    return Math.min(trace.t.length - 1, Math.round(t / trace.t[0]) - 1);
+  }
+
+  function mount(el, ctx) {
+    const { T, ui, mujoco, THREE, source } = ctx;
+    const L = T.b15;
+    const first = defaults(source);
+    const v = { ...first };
+    let res = null, mode = 'undamped', models = [], viewer = null;
+    el.textContent = '';
+    const controls = ui.h('div', 'lab-controls');
+    el.appendChild(controls);
+    const sliders = {
+      target_deg: ui.slider(controls, { label: L.target, unit: T.degrees, min: 0, max: 150, step: 1, value: v.target_deg }, (x) => change('target_deg', x)),
+      kp0: ui.slider(controls, { label: L.kp(1), unit: 'N·m/rad', min: 1, max: 300, step: 1, value: v.kp0 }, (x) => change('kp0', x)),
+      kp1: ui.slider(controls, { label: L.kp(2), unit: 'N·m/rad', min: 1, max: 300, step: 1, value: v.kp1 }, (x) => change('kp1', x)),
+      kp2: ui.slider(controls, { label: L.kp(3), unit: 'N·m/rad', min: 1, max: 300, step: 1, value: v.kp2 }, (x) => change('kp2', x)),
+      dampratio: ui.slider(controls, { label: L.dampratio, unit: '', min: 0, max: 3, step: 0.1, value: v.dampratio }, (x) => change('dampratio', x)),
+      duration: ui.slider(controls, { label: L.duration, unit: T.seconds, min: 0.5, max: 10, step: 0.5, value: v.duration }, (x) => change('duration', x)),
+    };
+    const tools = ui.h('div', 'lab-tools');
+    el.appendChild(tools);
+    ui.toggles(tools, [{ text: L.modeUndamped, value: 'undamped' }, { text: L.modeDamped, value: 'damped' }], mode, (m) => { mode = m; draw(timeline.time); });
+    ui.button(tools, T.resetValues, () => { Object.assign(v, first); for (const k in sliders) sliders[k].set(v[k]); recompute(true); });
+    const view = ui.h('div', 'lab-view');
+    el.appendChild(view);
+    const legend = ui.h('p', 'lab-legend');
+    el.appendChild(legend);
+    viewer = LabKit.createViewer(THREE, view, {
+      onEvict: () => {
+        for (const m of models) { m.data.delete(); m.model.delete(); }   // free the WebAssembly memory of the 3D models
+        models = [];
+        if (ctx.onEvict) ctx.onEvict();
+      },
+    });
+    const timeline = LabKit.createTimeline(el, { duration: v.duration, onTime: draw, onHome: () => viewer.goHome() });
+    const plots = ui.h('div', 'lab-plots lab-plots-2');
+    const canvases = [ui.h('canvas', 'lab-plot'), ui.h('canvas', 'lab-plot')];
+    canvases.forEach((c) => plots.appendChild(c));
+    el.appendChild(plots);
+    el.appendChild(ui.h('p', 'lab-cap', T.printed));
+    const pre = ui.h('pre', 'lab-out');
+    el.appendChild(pre);
+    const status = ui.h('p', 'lab-note');
+    el.appendChild(status);
+    el.appendChild(ui.h('p', 'lab-note', `${L.hint} ${T.dragHint} ${T.sourceNote(source.file)}`));
+    LabKit.onTheme(() => draw(timeline.time));
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => drawPlots(timeline.time)).observe(plots);
+
+    function change(key, x) { v[key] = x; schedule(['kp0', 'kp1', 'kp2'].includes(key)); }
+    const schedule = ui.debounce((rebuild) => recompute(rebuild), 80);
+
+    function build3D() {
+      for (const m of models) { m.data.delete(); m.model.delete(); }
+      models = [];
+      viewer.clear();
+      res.runs.forEach((run, i) => {
+        const model = mujoco.MjModel.from_xml_string(source.xml.replace(source.placeholder, `kp="${run.kp}"`));
+        const data = new mujoco.MjData(model);
+        const x = (i - 1) * 1.3;
+        const inst = viewer.addModel(model, [x, 0, 0], LabKit.token(el, COLORS[i], '#0F6B8C'));
+        models.push({ model, data, inst });
+        const mount = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0x56656a }));
+        mount.position.set(x, 0, 1.03);
+        viewer.extras.add(mount);
+      });
+      targets3D();
+      const d = Math.max(3.4, 1.95 / (Math.tan((20 * Math.PI) / 180) * viewer.camera.aspect));
+      viewer.look([0, -d, 1.05], [0, 0, 0.82]);
+    }
+    function targets3D() {
+      viewer.extras.children.filter((c) => c.userData.target).forEach((c) => viewer.extras.remove(c));
+      res.runs.forEach((run, i) => {
+        const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -0.5)]);
+        const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: LabKit.token(el, '--sol-b', '#C85F12'), dashSize: 0.03, gapSize: 0.02 }));
+        line.computeLineDistances();
+        line.position.set((i - 1) * 1.3, 0, 1);
+        line.rotation.y = v.target_deg * DEG2RAD;
+        line.userData.target = true;
+        viewer.extras.add(line);
+      });
+    }
+    function recompute(rebuild) {
+      const t0 = performance.now();
+      try { res = simulate(mujoco, source, v); } catch (e) { ui.showError(el, e); return; }
+      const ms = Math.round(performance.now() - t0);
+      pre.textContent = printLines(res).join('\n');
+      status.textContent = T.computedIn(ms) + (LabKit.mujocoLog.length ? ` / MuJoCo: ${LabKit.mujocoLog[LabKit.mujocoLog.length - 1]}` : '');
+      legend.textContent = '';
+      res.runs.forEach((run, i) => {
+        const chip = ui.h('span', 'lab-chip', `kp=${run.kp}`);
+        chip.style.setProperty('--chip', `var(${COLORS[i]})`);
+        legend.appendChild(chip);
+      });
+      if (rebuild || !models.length) build3D(); else targets3D();
+      timeline.setDuration(v.duration);
+      draw(timeline.time);
+    }
+    function draw(t) {
+      if (!res) return;
+      res.runs.forEach((run, i) => {
+        const trace = run[mode], k = indexAt(trace, t), m = models[i];
+        if (!m) return;
+        m.data.qpos[0] = k < 0 ? 0 : trace.deg[k] * DEG2RAD;
+        mujoco.mj_forward(m.model, m.data);
+        viewer.setPose(m.inst, m.data.geom_xpos, m.data.geom_xmat);
+      });
+      drawPlots(t);
+    }
+    function drawPlots(t) {
+      if (!res) return;
+      let lo = 0, hi = v.target_deg;
+      for (const r of res.runs) for (const k of ['undamped', 'damped']) { lo = Math.min(lo, minOf(r[k].deg)); hi = Math.max(hi, maxOf(r[k].deg)); }
+      const pad = (hi - lo) * 0.08 || 1;
+      [['undamped', L.plotUndamped], ['damped', L.plotDamped(v.dampratio)]].forEach(([key, title], j) => {
+        LabKit.drawPlot(canvases[j], {
+          title,
+          series: res.runs.map((r, i) => ({ name: `kp=${r.kp}`, color: COLORS[i], x: r[key].t, y: r[key].deg })),
+          notes: res.runs.map((r, i) => {
+            const n = noteAt(r[key], key);
+            return { x: r[key].t[n.k], y: r[key].deg[n.k], text: (key === 'undamped' ? L.maxNote : L.lastNote)(n.text), color: COLORS[i] };
+          }),
+          hlines: [{ y: v.target_deg, label: L.targetLine(v.target_deg), color: '--sol-b' }],
+          yRange: [lo - pad, hi + pad], xRange: [0, v.duration], xLabel: L.xLabel, yLabel: L.yLabel, playhead: t,
+        });
+      });
+    }
+    recompute(true);
+  }
+
+  LabKit.scenes.b15_position_kp = { id: 'b15_position_kp', needs: { mujoco: true, three: true }, defaults, simulate, printLines, noteAt, indexAt, mount };
+  if (typeof module === 'object' && module.exports) module.exports = LabKit.scenes.b15_position_kp;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+LabKit.boot({"base": "lab/", "folder": "04-mujoco-basics"});
+</script>

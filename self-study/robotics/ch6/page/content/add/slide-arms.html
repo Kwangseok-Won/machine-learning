@@ -1,0 +1,42 @@
+<div class="box slide" id="arms-compare"><strong>보강 교안 13~17쪽: 세 팔의 비교, 비슷한 팔, 로봇 학습</strong><span class="src">보강 교안 13~17쪽 (교안이 적은 출처의 값, 확인 2026-11-22)</span>
+  <p>보강 교안 14쪽의 비교표입니다. 가반은 20배, 반복 정밀도는 약 17배 차이가 나고, 이 숫자가 쓰임새를 정합니다.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>myCobot 280 M5</th><th>SO-101</th><th>UR5e (공장 협동 로봇)</th></tr></thead>
+    <tbody>
+      <tr><td>쓰임</td><td>교실 실습, ROS</td><td>모방 학습 데이터 모으기</td><td>기계에 부품 넣고 빼기, 검사</td></tr>
+      <tr><td>자유도</td><td>6</td><td>5 + 집게</td><td>6</td></tr>
+      <tr><td>가반</td><td>250 g</td><td>공식 값 없음(계산 약 0.27 kg, 정지 토크 기준)</td><td>5 kg</td></tr>
+      <tr><td>닿는 거리</td><td>작업 반경 280 mm</td><td>어깨 축에서 손끝까지 약 41 cm(계산)</td><td>도달 거리 850 mm</td></tr>
+      <tr><td>반복 정밀도</td><td>±0.5 mm</td><td>공식 값 없음</td><td>±0.03 mm</td></tr>
+      <tr><td>무게, 무게 ÷ 가반</td><td>800 g, 3.2</td><td>약 0.63 kg</td><td>20.6 kg, 4.1</td></tr>
+      <tr><td>관절 장치</td><td>서보 + 12비트 엔코더</td><td>STS3215 버스 서보</td><td>파동 기어 감속기 + 모터</td></tr>
+      <tr><td>힘 센서, 안전</td><td>없음</td><td>없음</td><td>손목 힘·토크 센서, 안전 기능 17개</td></tr>
+    </tbody>
+  </table></div>
+  <h4>비슷한 로봇 팔과 쓰임새 (보강 15쪽)</h4>
+  <p>같은 로봇 팔이라도 교실, 연구실, 공장으로 갈수록 무겁고 정밀하고 비싸집니다.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>계열</th><th>예</th><th>들 수 있는 무게</th><th>대표 쓰임</th></tr></thead>
+    <tbody>
+      <tr><td>교육용 탁상 팔</td><td>myCobot 280, mechArm 270, myPalletizer 260</td><td>수백 g</td><td>코딩, ROS, 카메라 분류 실습</td></tr>
+      <tr><td>오픈 소스 학습용 팔</td><td>SO-100, SO-101, Koch</td><td>수백 g</td><td>리더-팔로워 시연 모으기, 모방 학습</td></tr>
+      <tr><td>연구용 저가 팔</td><td>WidowX 250, ViperX 300 (Trossen)</td><td>교안에 값 없음</td><td>BridgeData V2, ALOHA 양팔 시연</td></tr>
+      <tr><td>연구용 힘 제어 팔</td><td>Franka Research 3 (7축)</td><td>3 kg</td><td>13개 기관의 DROID 데이터셋</td></tr>
+      <tr><td>협동 로봇</td><td>UR5e</td><td>5 kg</td><td>사람 옆에서 기계 돌보기(CNC에 부품 넣고 빼기)</td></tr>
+      <tr><td>산업용 로봇</td><td>KUKA KR 6 R900</td><td>6 kg (최대)</td><td>울타리 안의 고속 조립, 포장</td></tr>
+    </tbody>
+  </table></div>
+  <p>공통점은 모두 링크와 회전 관절의 tree라서 이 장의 URDF, DH, tf2가 그대로 쓰인다는 것입니다. 다른 점은 구동기(서보에서 파동 기어로), 센서(엔코더만 있는 팔에서 관절 토크 센서가 있는 팔로), 안전 기능입니다.</p>
+  <h4>싼 로봇 팔과 로봇 학습 (보강 16쪽)</h4>
+  <ul>
+    <li>왜 싼 팔인가: 학습에는 시연이 수만 개 필요합니다. 한 대가 비싸면 여러 곳에서 동시에 모을 수 없습니다. 2023년부터 싼 팔로 시연을 많이 모아 학습하는 흐름이 커졌고, SO-101은 그 흐름의 가장 싼 끝입니다.</li>
+    <li>어떻게: 리더-팔로워로 사람이 시연하고, 카메라 영상과 관절 각도를 기록해 공개하고, 모두의 데이터로 모델을 학습합니다. 보강 13쪽이 적은 LeRobot 문서의 권장 값은 에피소드(episode, 시연 한 번의 기록) 50개, 카메라 640×480입니다.</li>
+  </ul>
+  <h4>사용 사례 (보강 17쪽)</h4>
+  <ul>
+    <li>교실, myCobot 280 + AI Kit: 카메라가 블록의 색, 모양, ArUco 표식을 알아보고 좌표로 바꾼 뒤 흡착 펌프로 집어 칸에 나눕니다. 배우는 것은 OpenCV, 손-눈 보정(hand-eye calibration), 역기구학입니다. 나무 블록은 가볍고(250 g 안), ±0.5 mm면 칸에 넣기에 충분합니다.</li>
+    <li>LeRobot 해커톤, SO-101 (2025-06): 여러 도시에서 동시에 2,500명 넘게 참가했습니다. 팀마다 SO-101 한 쌍으로 시연을 모으고 학습해 Hugging Face에 공개했습니다. 싸고 빨리 조립되고 USB 하나로 연결되는 것으로 충분했습니다.</li>
+    <li>ALOHA, BridgeData V2 (2023): ALOHA는 리더 WidowX로 팔로워 ViperX 양팔을 움직여 섬세한 일을 시연하고 학습했습니다. BridgeData는 WidowX 250으로 장난감 부엌 등 24개 환경에서 궤적 60,096개를 모았습니다. SO-101도 같은 리더-팔로워 방식입니다.</li>
+    <li>SmolVLA (2025-06): 매개변수 4억 5천만 개의 VLA(Vision-Language-Action, 영상과 문장을 받아 로봇 동작을 내는 모델)입니다. 공동체가 올린 데이터로 학습하고 SO-100, SO-101 실물 과제로 평가했습니다. 싼 팔의 데이터가 모이면 큰 회사 없이도 로봇 모델을 만들 수 있다는 뜻입니다.</li>
+  </ul>
+</div>

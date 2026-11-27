@@ -1,0 +1,103 @@
+    <section class="chapter">
+      <h2 id="s33" data-short="3.3 일반 순기구학, DH"><span class="num">3.3</span>일반 순기구학: 관절마다 곱해 나가기</h2>
+      <p class="lede">관절마다 "앞 관절 기준으로 옮기고, 이 관절만큼 돈다"를 곱하면 3차원 팔의 손끝 포즈가 나옵니다.</p>
+      <p class="where">슬라이드 9~12쪽 · 원고 "고정 변환 × 관절 회전", "6자유도 팔의 손끝 포즈", "DH 파라미터라는 관례" · 예제 arm_tools, b07, b08, b09</p>
+
+      <h3>직관</h3>
+      <p>3차원 팔도 3.2절과 같은 방식입니다. 관절마다 정보 두 개만 있으면 됩니다.</p>
+      <ul>
+        <li><strong>고정 위치</strong>: 앞 관절 좌표계에서 본 이 관절의 위치입니다. 링크 모양으로 정해지고 변하지 않습니다.</li>
+        <li><strong>회전축</strong>: 이 관절이 자기 좌표계의 어느 축으로 도는지입니다.</li>
+      </ul>
+      <p>4일차의 URDF와 9차시의 MuJoCo도 관절을 이렇게 "부모 기준 위치 + 축"으로 적습니다. 교재의 예제 팔은 허리(z), 어깨(y), 팔꿈치(y), 손목1(z), 손목2(y), 손목3(z) 여섯 관절입니다.</p>
+
+      <h3>수학 1: 관절마다 곱하기</h3>
+      <div class="math">\[
+T_{\text{base},i} = T_{\text{base},i-1}\,\mathrm{Trans}(\mathbf p_i)\,\mathrm{Rot}(\hat{\mathbf k}_i, q_i),\qquad
+T_{\text{base,tip}} = T_{\text{base},n}\,\mathrm{Trans}(\mathbf p_{\text{tip}})
+\]</div>
+      <dl class="symbols">
+        <dt>\(\mathbf p_i\)</dt><dd>관절 \(i\)의 고정 위치. 앞 관절 좌표계 기준입니다 (코드의 <code>position</code>).</dd>
+        <dt>\(\hat{\mathbf k}_i\)</dt><dd>관절 \(i\)의 회전축. 길이 1인 벡터입니다 (코드의 <code>axis</code>).</dd>
+        <dt>\(q_i\)</dt><dd>관절 \(i\)의 각도 (rad)</dd>
+        <dt>\(\mathbf p_{\text{tip}}\)</dt><dd>마지막 관절에서 본 손끝 위치 (0, 0, 0.05) m (코드의 <code>TIP_POSITION</code>)</dd>
+      </dl>
+      <p>아무 축 \(\hat{\mathbf k}\)로 \(q\)만큼 도는 회전은 로드리게스 공식(Rodrigues' rotation formula)으로 만듭니다.</p>
+      <div class="math">\[
+R = I + \sin q\,K + (1-\cos q)\,K^2,\qquad
+K = \begin{bmatrix} 0 & -k_z & k_y \\ k_z & 0 & -k_x \\ -k_y & k_x & 0 \end{bmatrix}
+\]</div>
+      <p>\(K\mathbf v = \hat{\mathbf k}\times\mathbf v\)입니다. 즉 \(K\)는 "축과의 외적"을 행렬로 쓴 것입니다. 위키백과의 오일러-로드리게스 공식(Euler–Rodrigues formula)은 같은 회전을 반각 \(q/2\)의 네 숫자로 쓴 형태이고, 결과 행렬은 같습니다.</p>
+      <p>손으로 풀어 보기: 모든 관절이 0도이면 링크가 위로 똑바로 서므로 손끝 높이는 \(0.1 + 0.1 + 0.3 + 0.25 + 0.05 + 0.05 + 0.05 = 0.9\) m입니다. (30, 45, 60, 0, 45, 0)도이면 어깨 + 팔꿈치 + 손목2 = 150도만큼 앞으로 숙였습니다. y축으로 150도 돌린 z축은 \((\sin150^\circ, 0, \cos150^\circ) = (0.5, 0, -0.866)\)이고, 허리 30도를 더하면 \((0.433, 0.25, -0.866)\)입니다. 실행 결과의 손끝 z축과 같습니다.</p>
+      <p>슬라이드 10쪽은 출력에서 하나를 더 읽어 냅니다. 팔꿈치 관절 위치 (0.184, 0.106, 0.412)에서 \(0.106 / 0.184 = 0.576 \approx \tan 30^\circ\)입니다. 허리가 30도 돌았고 그 뒤의 어깨, 팔꿈치, 손목2는 모두 y축으로만 굽으므로(손목1은 0도), 팔이 바닥에서 30도 돌아간 세로 평면 안에 놓입니다. 손목1부터 손끝까지의 위치도 y/x가 모두 0.577 근처입니다.</p>
+
+      <div class="widget" data-widget="fk6"></div>
+
+      <h3>수학 2: DH 파라미터</h3>
+      <p>DH 관례(Denavit–Hartenberg parameters)는 관절마다 숫자 네 개 \((\theta, d, a, \alpha)\)로 변환 하나를 만듭니다.</p>
+      <div class="math">\[
+T_i = R_z(\theta_i)\,\mathrm{Trans}_z(d_i)\,\mathrm{Trans}_x(a_i)\,R_x(\alpha_i)
+= \begin{bmatrix}
+\cos\theta & -\sin\theta\cos\alpha & \sin\theta\sin\alpha & a\cos\theta\\
+\sin\theta & \cos\theta\cos\alpha & -\cos\theta\sin\alpha & a\sin\theta\\
+0 & \sin\alpha & \cos\alpha & d\\
+0 & 0 & 0 & 1\end{bmatrix}
+\]</div>
+      <dl class="symbols">
+        <dt>\(\theta\)</dt><dd>z축 회전. 회전 관절이면 이것이 관절 각입니다.</dd>
+        <dt>\(d\)</dt><dd>z축 이동 (m)</dd>
+        <dt>\(a\)</dt><dd>x축 이동 (m). 평면 팔에서는 링크 길이입니다.</dd>
+        <dt>\(\alpha\)</dt><dd>x축 회전. 다음 관절 축이 비틀린 정도입니다.</dd>
+      </dl>
+      <p>\(R_z\)와 \(\mathrm{Trans}_z\)는 같은 축이라 순서를 바꿔도 같고, \(\mathrm{Trans}_x\)와 \(R_x\)도 마찬가지입니다. 그래서 코드의 <code>transform(Rz(theta_deg), [0, 0, d]) @ transform(Rx(alpha_deg), [a, 0, 0])</code> 두 인수로 충분합니다. 2링크 평면 팔은 \(d = \alpha = 0\)이라 3.2절의 사슬과 똑같아집니다.</p>
+      <div class="tbl"><table>
+        <caption class="where">2링크 팔의 DH 표 (슬라이드 12쪽, <code>b09_dh.py</code>의 <code>dh_table</code>)</caption>
+        <thead><tr><th>관절</th><th>\(\theta\)</th><th class="n">\(d\) (m)</th><th class="n">\(a\) (m)</th><th class="n">\(\alpha\)</th></tr></thead>
+        <tbody>
+          <tr><td>1 어깨</td><td>\(\theta_1\)</td><td class="n">0</td><td class="n">0.4</td><td class="n">0</td></tr>
+          <tr><td>2 팔꿈치</td><td>\(\theta_2\)</td><td class="n">0</td><td class="n">0.3</td><td class="n">0</td></tr>
+        </tbody>
+      </table></div>
+      <p>표의 두 줄을 차례로 곱하면 \(\theta_1 = 30^\circ, \theta_2 = 45^\circ\)에서 손끝이 (0.424, 0.49, 0)으로 3.2절과 같습니다. 슬라이드는 비틀린 3차원 팔은 표 만들기부터 까다로워서 이 책이 "위치 + 축" 방식을 쓴다고 정리하고, 남의 DH 표를 받으면 모든 관절 0도의 손끝 위치부터 맞춰 보라고 권합니다.</p>
+
+      <div class="widget" data-widget="dh"></div>
+
+      <h3>코드</h3>
+      <p><code>arm_tools</code>(교재 <code>팔도구</code>)의 <code>forward_kinematics</code>는 손끝과 함께 모든 관절의 좌표계를 돌려줍니다. 3.5절의 야코비안과 그림 그리기에 관절 위치가 필요하기 때문입니다.</p>
+      <div class="code" data-file="03-kinematics/arm_tools.py"></div>
+      <div class="code" data-file="03-kinematics/b07_fk6.py"></div>
+      <div class="code" data-file="03-kinematics/b08_arm_plot.py"></div>
+      <div class="code" data-file="03-kinematics/b09_dh.py"></div>
+      <p>2장 2.8절의 <code>b20_frames_plot.py</code>(방, 로봇, 카메라 좌표계)는 같은 사슬을 관절 없이 곱한 것입니다. 3장 순기구학과의 차이는 인수 하나하나가 관절 각에 따라 바뀐다는 점뿐입니다. 순서를 거꾸로 곱하면 카메라 위치가 (1.5, 0.1, 0.5) 대신 (0.1, −1.5, 0.5)로 엉뚱하게 나옵니다.</p>
+      <div class="code" data-file="02-frames-rotations/b20_frames_plot.py"></div>
+
+      {{LAB}}
+      <div class="box only"><strong>교재에만 있음</strong>
+        <ul>
+          <li><code>arm_tools</code> 전체: <code>transform</code>, <code>inverse_transform</code>(회전은 전치, 이동은 \(-R^\top p\)), <code>translation</code>, <code>axis_rotation</code>. 3장은 계산 속 관절 각도를 늘 라디안으로 다룹니다. 야코비안이 "1 rad 돌 때"를 기준으로 하기 때문입니다.</li>
+          <li>URDF는 부모 기준 고정 자세도 적을 수 있지만, 예제 팔은 고정 자세가 없도록 만들었습니다.</li>
+          <li>DH의 단점: 축이 비틀린 3차원 팔은 표 만들기가 까다롭고 사람마다 다른 표가 나오기 쉽습니다. 그래서 책은 "고정 위치 + 회전축" 방식을 기본으로 씁니다.</li>
+          <li>"관절 좌표계를 어디에 붙이든 손끝 위치는 같나요?" 상자: 같습니다. 다만 "모든 관절 0도"가 어떤 자세인지는 방식마다 다를 수 있으니 남의 DH 표는 0도 자세의 손끝부터 맞춰 봅니다.</li>
+        </ul>
+      </div>
+      <h3>자주 하는 실수</h3>
+      <ul class="mistakes">
+        <li>각도 단위 약속이 두 개입니다. <code>rotation_tools</code>의 <code>Rx</code>, <code>Ry</code>, <code>Rz</code>는 도를 받고, <code>axis_rotation</code>과 <code>forward_kinematics</code>는 라디안을 받습니다. <code>forward_kinematics([30, 45, ...])</code>처럼 도를 넣으면 30 rad(약 1719도)로 계산됩니다.</li>
+        <li><code>T @ translation(p) @ axis_rotation(k, q)</code>의 두 인수 순서를 바꾸면 "돌고 나서 돌아간 축 방향으로 옮기기"가 되어 결과가 달라집니다.</li>
+        <li>표준 DH와 수정 DH(modified DH, Craig 방식)는 곱하는 순서가 다릅니다. 표를 받으면 어느 관례인지부터 확인합니다.</li>
+        <li>회전축은 길이 1이어야 합니다. 로드리게스 공식이 \(|\hat{\mathbf k}| = 1\)을 가정합니다.</li>
+      </ul>
+      <h3>확인 문제</h3>
+      <details class="quiz"><summary>1. 관절 각도가 [0, 90, 0, 0, 0, 0]도이면 손끝 위치와 도구 방향은?</summary><div class="ans">손끝 (0.7, 0, 0.2), 손끝 z축 (1, 0, 0)입니다. 높이 0.2 m의 어깨 위에 있던 0.7 m 팔이 앞으로 누웠습니다. 6자유도 뷰어의 세 번째 버튼으로 확인할 수 있습니다 (슬라이드 13쪽 과제).</div></details>
+      <details class="quiz"><summary>2. DH 한 줄의 네 숫자는 각각 무엇인가요?</summary><div class="ans">z축 회전 \(\theta\), z축 이동 \(d\), x축 이동 \(a\), x축 회전 \(\alpha\)입니다.</div></details>
+      <details class="quiz"><summary>3. 순기구학 함수가 손끝뿐 아니라 관절 좌표계를 모두 돌려주는 이유는?</summary><div class="ans">야코비안을 만들 때 관절 위치와 축이 필요하고, 그림을 그릴 때도 쓰기 때문입니다.</div></details>
+      <p class="where">더 읽을거리 (위키백과, 영어): <a href="https://en.wikipedia.org/wiki/Denavit%E2%80%93Hartenberg_parameters" target="_blank" rel="noopener">Denavit–Hartenberg parameters</a> · <a href="https://en.wikipedia.org/wiki/Euler%E2%80%93Rodrigues_formula" target="_blank" rel="noopener">Euler–Rodrigues formula</a> · <a href="https://en.wikipedia.org/wiki/Transformation_matrix" target="_blank" rel="noopener">Transformation matrix</a></p>
+      <div class="box session" id="session-6-summary"><strong>6차시 정리</strong><span class="src">슬라이드 15쪽 · 복습 범위 들어가며 ~ 3.3절</span>
+        <ul>
+          <li>순기구학은 관절 공간에서 작업 공간으로 갑니다. 답은 늘 하나이고 계산은 한 번입니다.</li>
+          <li>관절마다 <code>translation(position) @ axis_rotation(axis, angle)</code>을 바닥부터 곱하면 손끝의 위치와 자세가 함께 나옵니다.</li>
+          <li>2링크 팔의 작업 공간은 반지름 \(|L_1 - L_2|\) ~ \(L_1 + L_2\)의 고리이고, 관절 한계가 있으면 더 좁습니다.</li>
+        </ul>
+        <p>다음 차시에는 거꾸로 갑니다. 손끝 목표에서 관절 각도를 구합니다.</p>
+      </div>
+    </section>

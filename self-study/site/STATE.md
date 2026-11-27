@@ -1,0 +1,447 @@
+# 사이트 키트 상태 (site/)
+
+이 파일은 사이트 "로봇 수업 자습서"를 만드는 단계들이 이어 쓰는 상태 기록입니다. 사용법은 `README.md`에 있습니다.
+
+## site:core (2026-11-27)
+
+### 한 일
+
+- 키트: `pages.json`, `nav.py`, `anchors.py`와 `anchors.json`, `links.json`과 `see_also.py`, `build_site.py`, `test_site.py`, `check_site.js`.
+- `SP/linalg/source.html`: 벡터 공간 페이지의 게시본입니다. Artifact `read`로 받은 파일과 바이트까지 같습니다(139,174바이트, sha256 `0aa69f8a366231396605cda1d6f06f581261d5bf918027f1147fe13b5e4dd989`). 학습자 사본 `C:/opt/sesac/machine-learning/tmp/벡터 공간에서 노름과 랭크까지.html`과도 바이트까지 같습니다(`cmp`로 확인). 둘 다 게시 뼈대(skeleton)를 앞에 달고 있고, `build_site.py`가 그 뼈대를 떼어 냅니다.
+- 첫 판: 주 페이지(수업 색인 + 내비게이션 + 페이지 목록)와 첫 하위 페이지 `linalg/index.html`. 게시 결과는 아래 "게시" 절에 적습니다.
+
+### 근거: 하위 페이지와 런타임 기능 (artifact-capabilities 스킬, 계약 0.2.99)
+
+- 스킬 본문과 형식 정의(`claude.d.ts`, `db.d.ts`, `user.d.ts`, `artifact.d.ts`, `assets.d.ts`, `mcp.d.ts`)에는 보조 HTML 파일(supporting HTML file)이 런타임 기능을 받는지에 대한 문장이 없습니다. 받는다는 약속도, 못 받는다는 말도 없습니다.
+- 기능은 화면(view)과 틀(frame) 단위로 주어집니다. `claude.d.ts`: "Inside a viewer the page is framed and `window.claude` exists before any of your script runs. Served top-level by the platform, as its own page on the artifact's own host, it has the same `use`-only `window.claude` before your script too, and every `use()` resolves `null` there for now; any other top-level copy of the page (a saved file, another host) has no `window.claude` at all." 같은 파일: "`use()` answers one question: can this view run the capability's code?" `mcp.d.ts`: "an embedded-but-unserved frame resolves `use("mcp")` `null` within about 10 s."
+- 한 artifact가 여러 페이지를 가질 수 있다는 말은 있습니다. `assets.d.ts`: "that root-relative path resolves from every page and version of the artifact", "a stylesheet or script asset takes effect where one of the artifact's own pages references it, same-origin".
+- Artifact 도구 설명: "Only the page itself is wrapped in a document skeleton at publish time: an HTML file in `files` is another page served without one". 런타임은 서비스가 페이지를 내줄 때 붙는 것으로 보입니다(최상위로 열어도 `window.claude`가 있다는 위 문장). 하위 페이지에도 붙는지는 문서에 없습니다.
+- 데이터는 artifact마다 따로입니다. 스킬의 db 절: "`db` keeps data outside the page ... `data/users/<id>/` is private even from the owner; `<id>` = `await user.id()`". Artifact 도구 설명: "`localStorage`, `sessionStorage` and IndexedDB work, but per artifact origin and only in that viewer's browser".
+- 사다리(`G/page.template.html` 488~510행)는 `c.use('db')`와 `c.use('user')`로 `db.doc('data/users/' + uid + '/ladder')`를 읽고 쓰고, 같은 내용을 `localStorage`(키 `KEY`)에도 둡니다. 둘 다 사다리 artifact(`guide_url`)에 묶여 있습니다.
+
+### 결정
+
+- **사다리는 따로 남습니다.** 하위 페이지가 db와 user를 받는다는 근거가 없고, 받더라도 사이트 안의 사본은 사이트 artifact의 빈 데이터베이스와 다른 출처(origin)의 저장소를 읽으므로 학습자가 쌓은 진도를 잃습니다. 이 실행은 어떤 데이터베이스에도 쓰지 않으므로 옮길 수도 없습니다. 그래서 `pages.json`에서 `guide`는 `"separate": true`, `"site_path": null`이고, 사이트는 사다리의 원래 주소로 새 탭에서 엽니다. site:guide는 3b 길(사다리에 내비게이션을 달고 원래 주소에 게시)을 갑니다.
+- **사이트는 기능을 선언하지 않습니다.** 게시할 때 `capabilities`를 넘기지 않습니다(색인 artifact에 저장된 선언도 없음).
+- **테마 전달:** 보는 화면의 밝은/어두운 선택은 주 페이지의 `<html>`에만 `data-theme`로 찍힌다고 보고 설계했습니다. 주 페이지 스크립트가 그 값을 `localStorage["robot-site-theme"]`에 적고(`dark`, `light`, 시스템이면 지움), `MutationObserver`로 바뀔 때마다 다시 적습니다. 하위 페이지는 `<head>`의 작은 스크립트가 칠하기 전에 그 값을 읽어 `data-theme`를 붙입니다. 값이 없거나 저장소가 막히면 `prefers-color-scheme`를 따릅니다. 모든 저장소 접근은 try/catch 안에 있습니다. 한계: 하위 페이지를 보는 동안 테마를 바꾸면 주 페이지로 돌아간 뒤에 반영됩니다. 보는 화면이 하위 페이지에도 `data-theme`를 찍는다면 그 값이 이깁니다.
+- **합류(joining):** `out/site.json`의 `joined`가 사이트에 들어온 페이지입니다. 모든 페이지의 스크립트가 이 파일을 읽어 `data-site-key`가 달린 링크를 고칩니다. 들어온 페이지는 사이트 안 상대 링크, 아직인 페이지는 원래 주소(새 탭, "새 탭" 표시)입니다. 파일을 못 읽으면 빌드할 때의 상태 그대로 둡니다. 그래서 일찍 게시한 페이지를 다시 게시하지 않아도 됩니다.
+- **딥 링크(deep link):** 주 페이지가 `location.hash`를 읽습니다. `#<key>`, `#<key>/<anchor>`, 그리고 `/`가 걸러질 때를 대비한 `#<key>--<anchor>`입니다. 들어온 페이지면 그 페이지로 옮기고, 아직이거나 따로 있는 페이지면 페이지 목록 위에 안내와 원래 주소 링크를 보입니다. `#index/<anchor>`는 주 페이지 안의 절입니다. 키가 아닌 해시(`#d-11-26` 등)는 건드리지 않습니다.
+- **실험실 파일:** `R/lab/embed.py`는 고치지 않았습니다. 페이지의 `publish_files.json`에서 `lab/`로 시작하는 파일은 사이트 뿌리의 `lab/`에 한 번만 두고, 하위 페이지의 `LabKit.boot({"base": "lab/", ...})`는 `build_site.rebase_lab`이 `"../lab/"`로 바꿉니다(`test_site.py`가 확인).
+
+### 검사 (2026-11-27)
+
+- `python test_site.py`: 811개 확인, ALL CHECKS PASSED. 링크와 앵커, 금지된 artifact(해시로 확인), 내비게이션 12쪽, 문구 규칙, 출력 파일 목록, 도우미 단위 검사.
+- `node check_site.js <스크래치>`: headless Edge, 1280px와 400px, 밝은 테마와 어두운 테마. 콘솔 오류 없음, 가로 스크롤 없음, 내비게이션과 페이지 목록(열기, Escape로 닫기), 주 페이지에서 `linalg`로 가는 링크와 돌아오는 링크, 함께 보기 상자 11개, 테마 전달 네 경우(밝은 OS에 어두운 표시, 어두운 OS에 밝은 표시, 표시 없음 둘), 딥 링크(`#linalg/s1`, `#linalg--s1`, 아직 안 들어온 `day2`, 따로 있는 `guide`, `#index/days`, 보통 앵커), 합류(site.json에서 linalg를 빼면 원래 주소로, day2를 더하면 사이트 안으로, site.json이 없으면 빌드 그대로). 모두 통과. 스크린숏을 눈으로 확인했습니다.
+- ruff: `--ignore E501`로 깨끗합니다. 줄 길이(E501)는 `R/lab/embed.py`처럼 120자 안팎이라 남겨 두었습니다.
+
+### 게시 (2026-11-27 00:20 KST)
+
+- 색인 주소 `https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a`에 두 번째 판(version id `1795706548-5c06`)으로 게시했습니다. 게시 전에 `read`(그때 판 `1795688453-9bda`, 보조 파일 없음)와 `list_files`를 했고, `out/index.html`과 `out/linalg/index.html`을 끝까지 읽었습니다. `capabilities`는 넘기지 않았습니다. 제목은 "로봇 수업 자습서"입니다.
+- 게시 뒤 `list_files`: `index.html` 157,860바이트(sha256 `299eeabbe969…`, 게시 뼈대 + `out/index.html` 157,314바이트와 같음), `linalg/index.html` 167,960바이트(sha256 `d5eb42d76a1b…`, `out/linalg/index.html`과 같음), `site.json` 113바이트(sha256 `b64699ec9576…`, 같음).
+- `R/published.json`: `index`에 `updated` 2026-11-27, `title`, `site_file`을 적고, `linalg`를 더했습니다(`published` 2026-11-10, `updated` 2026-11-27, `site_path` `linalg/index.html`).
+- 벡터 공간 페이지의 원래 artifact(`7bcda958-…`)에는 게시하지 않았습니다.
+
+### 남은 일과 다음 단계가 알아야 할 것
+
+- 실제 보는 화면에서만 알 수 있는 것: 하위 HTML 페이지로 옮겨 가는 상대 링크가 틀 안에서 열리는지, `site.json`을 같은 출처 `fetch`로 읽을 수 있는지, 보는 화면이 `data-theme`를 하위 페이지에도 찍는지, `#linalg/s8` 같은 해시가 주 페이지까지 오는지. 학습자가 사이트를 열어 봐야 합니다.
+- 게시된 주 페이지는 `게시 뼈대(530바이트) + "\n" + out/index.html + "\n</body></html>"`입니다. 비교할 때 이 모양을 씁니다.
+- `pages.json`의 `assets`: 장 페이지의 보조 파일 목록입니다. `day2`는 `null`입니다. `R/day2/page/publish_files.json`은 Pyodide 실행기 목록이라 쓰면 안 됩니다. lab:day2는 `--web` 판의 보조 파일(실험실 파일) 목록을 따로 만들어 `assets`에 적어야 합니다.
+- ch6, ch7은 `widgets.js`를 보조 스크립트로 씁니다. 사이트에서는 `ch6/widgets.js`처럼 페이지 옆에 놓입니다.
+- 장 페이지의 함께 보기는 `links.json`에 이미 있습니다(모두 64개, site:core:check에서 4개를 더함). 페이지가 합류할 때 `build_site.py`가 넣습니다. 절 id가 바뀌면 `python see_also.py`가 멈추므로 `links.json`을 고칩니다.
+- `R/en/glossary.md`에는 새 용어를 더하지 않았습니다. 키트가 새로 쓰는 말은 화면 낱말(함께 보기, 새 탭, 페이지 목록)뿐이고 강의 용어가 아닙니다.
+- 사다리에 내비게이션을 달 때: `nav.nav_html("guide", pages, joined, "", external=True)`, `nav.CSS`, `nav.script("guide", pages, joined)`. 외부 모드의 링크는 모두 새 탭이고, 사이트 안 페이지는 주 페이지의 딥 링크로 갑니다. 이때 스크립트는 `site.json`을 읽지 않습니다.
+
+## site:core:check (2026-11-27)
+
+site:core가 한 일을 따로 확인했습니다. 확인한 것과 고친 것입니다.
+
+### 확인한 것
+
+- 게시본: 고치기 전 `list_files`(판 `1795706548-5c06`)의 세 파일을 `read_file`로 받아 비교했습니다. `index.html`은 게시 뼈대(530바이트) + `"\n"` + `out/index.html` + `"\n</body></html>"`과 정확히 같습니다. `linalg/index.html`과 `site.json`은 sha256까지 같습니다.
+- `SP/linalg/source.html`: 벡터 공간 artifact(`7bcda958-…`, 판 `1794351776-d106`)를 `read`로 다시 받아 sha256 `0aa69f8a…`이 같음을 확인했고, 학습자 사본과도 `cmp`로 같습니다.
+- 스킬 근거: STATE.md가 인용한 `claude.d.ts`(16~30행, 38~43행), `mcp.d.ts`(280행), `assets.d.ts`(120행, 307행)의 문장이 계약 0.2.99 파일에 그대로 있습니다. 보조 HTML 페이지가 런타임을 받는지는 정말로 문서에 없습니다. 받더라도 db는 artifact마다 따로라서 사이트 안 사본은 사다리의 진도를 읽지 못합니다. 사다리를 따로 두는 결정과 테마 전달 설계는 그대로 둡니다.
+- `anchors.py`, `see_also.py`, `build_site.py`, `test_site.py`를 다시 돌렸습니다. 고치기 전에는 `anchors.json`, `out/`, `publish_files.json`이 바이트까지 같게 다시 만들어졌습니다.
+- `pages.json`의 원래 주소 11개가 `R/published.json`, `G/published.json`과 같습니다. 정답 artifact와 중복 4장 artifact의 id, 정답 파일 이름은 `SP/site`, `SP/linalg`, `out/` 어디에도 없습니다(`lessons/`는 3Blue1Brown 주소의 일부입니다).
+- 함께 보기 15개를 두 끝을 열어 읽었습니다. 위키, 자료실, 노름과 랭크 쪽 끝이 각각 셋 이상이고 꺼내는 순서와 사다리로 가는 링크도 넣었습니다. 모두 목적지가 출발 절에 필요한 것을 설명합니다. 꺼내는 순서로 가는 3.6절 링크는 약한 편이지만 되풀이의 틀이 맞아 남겼습니다.
+- `check_site.js`를 두 번 돌렸습니다(1280px와 400px, 밝은 테마와 어두운 테마). 모두 통과했고 스크린숏을 보았습니다.
+
+### 고친 것
+
+- `links.json`: 빠진 강한 링크 4개를 더했습니다. 노름과 랭크 12절(특이 자세)에서 3장 3.7 특이점으로, 3장 3.6(의사역행렬 J⁺ = VΣ⁺Uᵀ)에서 노름과 랭크 10절(SVD)로, 3장 3.3(DH 파라미터, b09_dh.py)과 6장 28차시(myCobot DH 표에서 URDF로) 사이 양쪽입니다. 3장 3.7에서 위키의 손목 뒤집힘으로 가는 링크의 설명은 3.7절의 "짐벌 락과 섞는 실수"와 어긋나지 않게 고쳤습니다. 이제 64개입니다.
+- `check_site.js`: 합류 검사가 주 페이지만 보았습니다. 하위 페이지(`linalg`)에서도 `site.json`에 따라 `day2` 링크가 원래 주소(새 탭)와 `../day2/index.html#...` 사이를 오가는지, 함께 보기 링크를 누르면 그 경로로 가는지 확인하게 했습니다.
+- 다시 빌드한 `out/linalg/index.html`(168,517바이트)은 이전 판과 함께 보기 한 줄만 다릅니다. 스크립트로 확인했습니다: 머리와 내비게이션과 끝 스크립트는 `nav.py`가 만든 것과 같고, 나머지는 함께 보기 상자 11개를 빼면 `source.html`과 같습니다. 함께 보기 상자 11개는 끝까지 읽었습니다.
+- 게시: `read`(판 `1795706548-5c06`) 뒤에 `out/index.html`(바뀌지 않음)과 `linalg/index.html`만 보내 판 `1795707217-755f`로 게시했습니다. `capabilities`는 넘기지 않았습니다. 게시 뒤 `list_files`: `index.html` 157,860바이트(sha256 `299eeabb…`, 그대로), `linalg/index.html` 168,517바이트(sha256 `72dc0f68…`, `out/`과 같음), `site.json` 113바이트(`b64699ec…`, 그대로).
+
+### 남은 것
+
+- `R/published.json`의 `linalg.updated`(2026-11-27)는 사이트 사본을 게시한 날입니다. 원래 artifact는 2026-11-10 뒤로 바뀌지 않았으므로 `site_updated` 같은 이름이 더 정확합니다. 이 단계는 `SP/site`와 `SP/linalg`만 고치므로 그대로 두었습니다.
+- 위키는 "데나빗-하텐버그", 자료실은 "데나빗-하텐베르크"로 씁니다. 링크 글은 목적지 제목을 따릅니다. 이름을 하나로 맞추는 일은 두 페이지의 빌드에서 합니다. (site:refs에서 맞췄습니다.)
+
+## site:refs (2026-11-27)
+
+참고 자료와 연습 페이지를 사이트에 넣었습니다. 기구학 위키 여덟 편(`wiki`), 변환 행렬 자료실(`materials`), 꺼내는 순서(`trainer`)입니다.
+
+### 한 일
+
+- 기준선(baseline): 위키와 자료실을 고치지 않은 채 다시 빌드했습니다. `R/wiki/wiki-ko.html`(221,888바이트), `R/wiki/sources/revisions.json`, `R/materials/materials-ko.html`(198,862바이트)이 빌드 전과 바이트까지 같았습니다. 빌드 결과는 줄바꿈이 CRLF이고, 사이트 사본은 LF입니다.
+- 이름 맞추기: 자료실 원고 `R/materials/content/dh.txt`(4곳)와 `content/mr.txt`(1곳)의 "데나빗-하텐베르크"를 위키 문서 제목과 같은 "데나빗-하텐버그"로 고쳤습니다. 다시 빌드한 `materials-ko.html`은 그 낱말이 든 일곱 줄만 다릅니다. 이전 파일에서 낱말만 바꾸면 새 파일과 바이트까지 같음을 스크립트로 확인했습니다. `links.json`의 같은 링크 글(3장 3.3에서 자료실 DH로 가는 링크)도 고쳤습니다. 그 뒤 두 빌드를 다시 돌려도 결과가 그대로입니다(`revisions.json` 포함).
+- 절 id: 함께 보기 64개가 쓰는 위키, 자료실, 꺼내는 순서의 앵커는 모두 빌드된 페이지에 이미 있습니다(`see_also.py` OK). 그래서 빌드 원본에 더한 id는 없습니다. 꺼내는 순서의 앵커는 `frame-title`(네 가지 코드의 같은 틀)입니다.
+- 합류: `pages.json`에서 `wiki`, `materials`, `trainer`의 `joined`를 `true`로 바꿨습니다. 꺼내는 순서의 사이트 경로는 `trainer/index.html`이고, 원본은 `SP/trainer/kkeonaeneun.html`을 그대로 씁니다(데이터를 다시 만들지 않았습니다).
+- 키트 고침(모든 페이지에 적용):
+  - 앵커 착지(`nav.py` 스크립트): 앵커로 들어온 페이지에서 MathJax 수식 조판과 웹 글꼴이 늦게 끝나면 절이 화면 밖으로 밀렸습니다. 고치기 전에는 노름과 랭크, 위키에서 위키와 자료실로 가는 함께 보기 링크 다섯 개가 절에서 196~1,096픽셀 벗어났습니다. 이제 수식 조판(`MathJax.startup.promise`), 글꼴(`document.fonts.ready`), `load`가 끝날 때마다 앵커로 다시 갑니다. 읽는 사람이 그사이 스크롤하거나 누르면 하지 않습니다.
+  - 막대 너비(`nav.fit_script()`): 몸체(body)에 좌우 여백을 둔 페이지(위키와 자료실은 16px)에서는 내비게이션 막대가 안쪽으로 들어갔습니다. 막대 바로 뒤의 작은 스크립트가 그 여백만큼 막대를 넓힙니다. `build_site.py`가 넣습니다.
+  - 함께 보기 상자: 목록과 항목에 `salso-list`, `salso-item` 클래스를 달고 규칙을 클래스 두 개로 적었습니다. 위키의 `article.wiki ul` 규칙이 상자 목록을 들여 쓰던 문제가 없어졌습니다.
+- `check_site.js` 더한 검사: 수식(MathJax 조판 끝, 오류 0, 글 속에 남은 TeX 구분자 0), 깨진 그림, 데모 그림마다 채워졌는지와 슬라이더나 단추, 확인란에 반응하는지, 페이지 위젯(`ACTIONS` 표, 지금은 꺼내는 순서의 끝까지, 처음부터, 단계 단추), 막대가 창 너비를 덮는지, 조판 뒤 가로 스크롤, 함께 보기와 내비게이션 링크를 새로 연 페이지에서 하나씩 눌러 도착 페이지와 절 위치 확인. 절이 페이지 끝에 있어 더 내려갈 수 없으면 화면 안에 보이는 것으로 통과합니다. 끝날 때 `Browser.close`로 headless Edge를 닫습니다(전에는 프로세스가 남았습니다).
+
+### 검사 (2026-11-27)
+
+- `see_also.py` OK 64개, `test_site.py` 1126개 확인 ALL CHECKS PASSED, ruff(`--ignore E501`) 깨끗합니다.
+- `node check_site.js <스크래치> linalg wiki materials trainer`: ALL CHECKS PASSED. 사이트 안 링크 26개를 눌러 확인했고, 새 탭 링크 45개를 확인했습니다. 수식은 위키 966개, 자료실 827개가 오류 없이 조판되었습니다. 데모는 위키 8개, 자료실 3개가 모두 반응했고, 꺼내는 순서의 위젯 4개도 반응했습니다.
+- 같은 검사를 `wiki`, `materials`, `trainer`를 첫 키로 각각 한 번 더 돌려 테마 전달(네 경우)과 딥 링크를 세 페이지에서도 확인했습니다. 모두 통과했습니다.
+- 스크린숏을 보았습니다. 막대가 창 너비를 덮고, 함께 보기 상자의 목록이 바르게 놓이며, 400px에서 데모와 수식이 가로 스크롤 없이 보입니다(넓은 수식은 `.math-block` 안에서만 스크롤). 어두운 테마도 바르게 칠해집니다.
+
+### 게시 (2026-11-27 01:30 KST 무렵)
+
+- 게시 전: `read`(판 `1795707217-755f`, 파일 3개)와 `list_files`. 보내는 HTML 다섯 개(`out/index.html`, `linalg`, `wiki`, `materials`, `trainer`)와 `site.json`을 끝까지 읽었습니다. 긴 줄은 태그 앞에서 나눈 읽기 사본으로 읽었고, 나눈 곳을 빼면 원본과 바이트까지 같음을 스크립트로 확인했습니다.
+- 판 4(version id `1795710433-4782`)로 게시했습니다. 보낸 파일: `wiki/index.html`, `materials/index.html`, `trainer/index.html`, `linalg/index.html`(합류 상태, 상자 클래스, 막대 스크립트, 앵커 착지가 바뀜), `site.json`. `capabilities`는 넘기지 않았습니다.
+- 게시 뒤 `list_files`: `index.html` 158,482바이트(게시 뼈대 + `out/index.html` 157,936바이트 + 끝맺음, sha256 `62adad40…`), `linalg/index.html` 170,115(`0c4c9556…`), `materials/index.html` 222,741(`a7e7ec17…`), `site.json` 154(`ee0f5d68…`), `trainer/index.html` 152,207(`58041913…`), `wiki/index.html` 248,913(`948af1eb…`). 모두 `out/`과 같습니다.
+- `R/published.json`: `wiki`와 `materials`에 `updated` 2026-11-27과 `site_path`를 적었습니다. 위키, 자료실, 꺼내는 순서의 원래 artifact에는 게시하지 않았습니다.
+
+### 남은 일과 다음 단계가 알아야 할 것
+
+- 꺼내는 순서는 지금 단계와 "먼저 맞히기" 같은 설정을 `localStorage`의 `kkeonaeneun.v1`에 둡니다. 저장소는 artifact마다 따로라서 사이트 안의 꺼내는 순서는 원래 artifact의 설정을 읽지 못하고 1단계에서 시작합니다. 답한 기록은 원래도 저장하지 않습니다.
+- 주 페이지(수업 색인, 2026-11-26 19:18 빌드)는 6장과 7장 자습을 아직 "제작 중"으로 적습니다. 두 페이지는 2026-11-26에 게시되었습니다. 색인을 다시 만드는 일은 6장과 7장을 사이트에 넣는 단계가 합니다.
+- 위키와 자료실의 "수업 페이지" 링크는 3장(`day2`)이 아직 합류하지 않아 원래 주소(새 탭)로 갑니다. `day2`가 합류하면 `site.json`만으로 사이트 안 링크가 됩니다.
+- 위키와 자료실의 절 id 대부분은 원고 순서로 매긴 번호(`tm-s14` 등)입니다. 원고에서 절을 더하거나 빼면 번호가 밀려 함께 보기 링크가 다른 절을 가리킬 수 있는데, `see_also.py`는 id가 있는지만 봅니다. 원고를 고친 뒤에는 `anchors.py --outline`으로 제목을 다시 확인합니다.
+- 사다리(site:guide): 막대를 달 때 `nav.nav_html(...)` 바로 뒤에 `nav.fit_script()`도 넣습니다.
+- headless Edge: 이전 실행들이 남긴 headless Edge 8개(디버그 포트 9813~9948)를 이 단계에서 `Browser.close`로 닫았습니다. `R/ch5/page/check_page.js`는 아직 `edge.kill()`만 하므로 같은 일이 생길 수 있습니다.
+- `R/en/glossary.md`에는 더한 낱말이 없습니다. 이 단계의 낱말 변경은 사람 이름 표기 하나이고 코드 이름이 아닙니다.
+- `SP/HANDOFF.md`는 이 단계의 쓰기 범위 밖이라 고치지 않았습니다.
+- 실제 보는 화면에서만 알 수 있는 것은 site:core와 같습니다(상대 링크, `site.json` fetch, 하위 페이지의 `data-theme`, 해시 전달).
+
+## lab:ch4 (2026-11-27 02:33)
+
+4장 MuJoCo 입문을 사이트에 넣었습니다(`ch4/index.html`). 실험실 파일이 처음으로 사이트 뿌리의 `lab/`에 올라갔습니다.
+
+- `pages.json`에서 `ch4`의 `joined`를 `true`로 바꾸고 `anchors.py`(바뀐 앵커 없음), `see_also.py`(OK 64), `build_site.py ch4`를 돌렸습니다. 함께 보기 상자 3개(13, 16, 18차시), `LabKit.boot`의 base가 `../lab/`로 바뀜. `out/site.json`의 `joined`에 `ch4`가 들어갔습니다.
+- `out/index.html`은 4장으로 가는 링크만 바뀌었습니다(원래 주소와 새 탭 표시에서 `ch4/index.html#...`로). 게시 전 판(게시본에서 뼈대를 뗀 것과 바이트까지 같음)과 태그 단위로 비교해 확인했습니다.
+- `check_site.js`: `ACTIONS`가 이제 `slide`(범위 입력을 다른 끝으로 옮김)와 `wait`도 받습니다. `ch4`에 위젯 7개와 재생 하나를 적었습니다. `node check_site.js <폴더> ch4 trainer linalg materials wiki` ALL CHECKS PASSED(사이트 안 링크 37개, 새 탭 링크 49개, 테마 전달 네 경우와 딥 링크는 ch4로). `test_site.py` 1397개 확인 ALL CHECKS PASSED.
+- 게시: `read`(판 `1795710433-4782`, 파일 6개)와 `list_files` 뒤에 판 5(version id `1795714352-520d`)로 게시했습니다. 보낸 파일: `index.html`(file_path), `ch4/index.html`, `ch4/img/` 11개, `lab/mujoco.js`, `lab/mujoco.wasm`(`application/wasm`), `lab/rec/04-mujoco-basics/` 22개, `site.json`. `capabilities`는 넘기지 않았습니다. 게시 뒤 `list_files`: 파일 42개, `index.html` 156,449바이트(게시 뼈대 + `out/index.html` 155,903바이트 + 끝맺음), `ch4/index.html` 448,607바이트(sha256 `1c952154…`), `site.json` 164바이트(`38760fdd…`), `lab/mujoco.wasm` 10,927,842바이트(`d0a496a9…`). 열 개를 골라 sha256과 크기를 `out/`과 비교해 같음을 확인했습니다.
+- 남은 것: 보는 화면에서 하위 페이지가 보조 파일을 `fetch`하고 WebAssembly를 실행하는지는 학습자가 열어 봐야 압니다. 색인(주 페이지)의 "실험실" 번호는 아직 색인 안의 실험실 묶음으로 갑니다. 색인을 다시 만들 때 `ch4/index.html#lab-04-...`로 바로 보낼 수 있습니다.
+
+## site:refs:check (2026-11-27)
+
+site:refs가 한 일을 따로 확인했습니다. 고칠 결함은 찾지 못했고, 다시 게시하지 않았습니다.
+
+### 확인한 것
+
+- 게시본: `list_files`(판 `1795710433-4782`)의 파일 6개를 `read_file`로 받았습니다. `linalg`, `wiki`, `materials`, `trainer`의 `index.html`과 `site.json`은 `out/`과 바이트까지 같습니다. `index.html`은 게시 뼈대 + `"\n"` + `out/index.html` + `"\n</body></html>"`과 같습니다.
+- 다시 만들기: 위키와 자료실 빌드를 다시 돌렸더니 `wiki-ko.html`, `sources/revisions.json`, `materials-ko.html`이 바이트까지 그대로였습니다. 이어서 `anchors.py`, `see_also.py`(OK 64), `build_site.py`를 돌렸더니 `out/` 전체가 이전과 같았습니다. `test_site.py`는 1126개 확인 ALL CHECKS PASSED, ruff(`--ignore E501`)는 깨끗합니다.
+- 원래 artifact와 비교: 위키(판 `1794953089-6031`)와 꺼내는 순서(판 `1794899622-baeb`)의 게시본은 뼈대를 떼고 줄바꿈을 맞추면 지금 빌드와 같습니다. 자료실(판 `1794954527-dc62`, 판 id를 시각으로 읽으면 2026-11-18 07:29 무렵 게시)은 이름 고침 일곱 줄 말고도 여섯 줄이 다릅니다. 2026-11-18 07:46에 원고(`content/dh.txt`, `ece.txt`, `persp.txt`, `rod.txt`)를 고치고 다시 게시하지 않은 것입니다: 부록 C의 수정 DH 식과 RPP 예제의 DH 표를 인라인 수식 여러 개로 나눔(400px 줄바꿈용), 라이선스 칸 넷에 "다른 사람과 공유하지 않습니다", 맨 끝에 "링크를 다른 사람과 공유하지 마십시오." 이 변경은 사이트 사본에 처음 실렸습니다. 내용은 맞다고 보고 그대로 두었습니다.
+- 사이트 사본과 따로 서는 빌드의 차이: 네 페이지를 태그 단위로 비교해 바뀐 곳을 모두 읽었습니다. 머리(doctype, 메타, 작은 reset, 테마 읽기 스크립트, 키트 CSS), 내비게이션 막대와 막대 너비 스크립트, 함께 보기 상자(위키 6, 자료실 3, 꺼내는 순서 1, 노름과 랭크 11), 세트 페이지 링크의 바꿈(위키 17, 자료실 15), 끝 스크립트뿐입니다. 키트 CSS와 끝 스크립트는 네 페이지에서 같습니다. 절 id를 더한 곳은 없습니다.
+- 함께 보기: 네 페이지가 원래 주소로 거는 앵커(3장 s31~s38, 4장 s13~s18, 5장 s19~s23, 6장 s24, s27, s28, 자료실, 위키, 노름과 랭크)가 원래 artifact의 게시본에 모두 있습니다. 위키, 자료실, 꺼내는 순서에서 나가는 링크 11개는 목적지 절을 읽어 설명과 맞는지 보았습니다(예: 자료실 `a-rod`의 "표 1: 로드리게스 공식과 그 역", 6장 28차시의 myCobot 280 DH 표, 4장 16차시의 `xquat`).
+- 데나빗-하텐버그: 세트의 원고와 빌드에 "하텐베르크"가 더 남아 있지 않습니다(`R/en/glossary.md`에는 이 낱말이 없음).
+- `R/published.json`: `wiki`, `materials`, `linalg`가 `url`, `file`, `published`를 지켰고 `site_path`가 맞습니다.
+- 저장소 키: 사이트의 같은 출처에서 쓰는 `localStorage` 키는 `robot-site-theme`와 꺼내는 순서의 `kkeonaeneun.v1`뿐이라 겹치지 않습니다.
+- headless Edge: `node check_site.js <스크래치> linalg wiki materials trainer` ALL CHECKS PASSED(사이트 안 링크 26개, 새 탭 링크 45개). `materials`를 첫 키로 한 실행도 통과했습니다(테마 전달 네 경우, 딥 링크). 스크린숏(400px와 1280px, 밝은 테마와 어두운 테마의 위키, 자료실, 꺼내는 순서, 노름과 랭크, 테마 표시 두 장)을 보았습니다.
+
+### 남은 것
+
+- 막대 너비 스크립트(`nav.fit_script()`)는 불러올 때 한 번만 잽니다. 위키와 자료실의 몸체 여백은 `max(16px, env(safe-area-inset-*))`라서, 노치가 있는 휴대폰을 가로로 돌리면 막대가 창 너비를 다 덮지 못할 수 있습니다. 고치면 하위 페이지를 모두 다시 게시해야 하므로, 다음에 키트를 고치는 단계에서 `resize`에도 다시 재게 합니다.
+- 자료실은 이제 "다른 사람과 공유하지 마십시오"라고 적습니다. 사이트 하나에 모든 페이지가 들어 있으므로, 사이트를 공유하면 자료실도 함께 공유됩니다. 학습자가 알아야 합니다.
+- 위키와 자료실의 본문은 3장 페이지를 "2일차 기구학"이라 부릅니다. 사이트 내비게이션은 "3장 손끝과 관절 사이"입니다. 두 페이지 원고의 낱말이라 이 단계에서는 고치지 않았습니다.
+
+## lab:ch4:check (2026-11-27 03:05)
+
+- 실험실 키트의 재생 카메라를 고쳐(`R/lab/engine.js`, `R/lab/player.js`, 자세한 것은 `R/ch4/STATE.md`) 4장을 다시 빌드하고 `build_site.py ch4`를 돌렸습니다. `read`(판 `1795714352-520d`)와 `list_files` 뒤에 판 6(version id `1795716214-1755`)으로 게시했습니다. 보낸 파일은 `index.html`(file_path, 바뀌지 않음: 게시본에서 뼈대를 떼면 `out/index.html`과 같음)과 `ch4/index.html`(449,703바이트, sha256 `74001da8…`)입니다. 게시본과의 차이는 키트 코드 45줄뿐이고 모두 읽었습니다. 게시 뒤 `list_files`: 파일 42개, `ch4/index.html`의 크기와 sha256이 `out/`과 같고 나머지 41개는 판 5와 같습니다.
+
+## lab:day2 (2026-11-27 03:50)
+
+3장 손끝과 관절 사이를 사이트에 넣었습니다(`day2/index.html`). 페이지에는 슬라이드 6~8차시의 내용(차시 목표와 정리, 직접 실행 과제의 답, 수렴 그림, 3.9절과 3.10절)과 절마다 강의 코드 실험실 블록이 더해졌습니다. 자세한 것은 `R/lab/STATE.md`의 lab:day2입니다.
+
+- `pages.json`: `day2`의 `assets`를 `robotics/day2/page/web_files.json`으로, `joined`를 `true`로 바꿨습니다. `web_files.json`은 `day2/page/build.py`가 두 빌드 때마다 쓰는 웹 판 보조 파일 목록입니다(그림 8개 `img/`, 실험실 기록 2개 `lab/`, 맨 앞의 `_about` 키는 `page_assets`가 건너뜀). Pyodide 목록인 `publish_files.json`은 그대로입니다.
+- `links.json`: 함께 보기 4개를 더했습니다. 3.9절에서 4장 13차시(MJCF), 14차시(mj_forward 규칙), 15차시(Renderer)로, 3.10절에서 노름과 랭크 12절로 갑니다. 모두 68개입니다. 새 절 id `s39`, `s310`은 `anchors.py`가 읽었습니다.
+- `check_site.js`: `ACTIONS`에 `day2`를 더했습니다(범위 입력이 있는 위젯 9개, DH 표와 역기구학 삼각형의 미리 정한 값 단추, 재생 하나). 특이점 위젯의 첫 슬라이더(어깨)는 일부러 det J를 바꾸지 않으므로 팔꿈치 슬라이더(`#sg-t2`)를, 관절 한계 위젯은 반복 보기 슬라이더(`#lm-k`)를 움직입니다.
+- `out/index.html`은 3장으로 가는 링크 10개가 원래 주소(새 탭)에서 `day2/index.html#...`로 바뀌고 `BUILT_JOINED`에 `day2`가 들어간 것만 다릅니다(태그 단위 비교). 게시 전 판(`1795716214-1755`)에서 뼈대를 뗀 것은 이 단계를 시작할 때의 `out/index.html`과 바이트까지 같았습니다.
+- 검사: `see_also.py` OK 68, `test_site.py` 1584개 확인 ALL CHECKS PASSED, `node check_site.js <폴더> day2 ch4 trainer linalg materials wiki` ALL CHECKS PASSED(사이트 안 링크 81, 새 탭 링크 38, 테마 전달과 딥 링크는 day2로). 마지막 글자 고침 뒤에 `day2`만 다시 돌려 ALL CHECKS PASSED. 스크린숏을 보았습니다.
+- 게시: `read`(판 `1795716214-1755`, 파일 42개)와 `list_files` 뒤에 판 7(version id `1795719037-c6c6`)로 게시했습니다. 보낸 파일: `index.html`(file_path), `day2/index.html`(387,346바이트, sha256 `096835c5…`), `day2/img/` 8개, `lab/rec/03-kinematics/` 2개, `site.json`(175바이트, `3bb07fac…`). 보낸 HTML 두 개는 끝까지 읽었습니다(긴 줄은 태그 앞에서 나눈 읽기 사본, 나눈 곳을 빼면 원본과 같음을 스크립트로 확인). `capabilities`는 넘기지 않았습니다. 게시 뒤 `list_files`: 파일 53개, 보낸 11개의 크기와 sha256이 `out/`과 같고 나머지는 판 6과 같습니다. `index.html`(155,447바이트)은 `read_file`로 받아 게시 뼈대 + `out/index.html` + 끝맺음과 같음을 확인했습니다.
+- 3장의 원래 artifact(`56aeb32c-…`)에는 게시하지 않았습니다. `R/published.json`의 `day2`에 `updated` 2026-11-27과 `site_path`를 적었습니다.
+- 남은 것: 색인(주 페이지)의 실험실 번호는 아직 색인 안의 실험실 묶음으로 갑니다. 색인을 다시 만들 때 `day2/index.html#lab-03-...`로 바로 보낼 수 있습니다. 보는 화면에서 하위 페이지의 그림, 재생 기록 `fetch`, three.js `import()`가 되는지는 학습자가 열어 봐야 압니다.
+
+## lab:day2:check (2026-11-27 04:15)
+
+- 게시본(판 `1795719037-c6c6`)과 `out/`이 같음을 확인했습니다. 그 뒤 3장 8차시 학습 목표 상자의 범위를 교안 29쪽대로 "3.7 ~ 3.11절"로 고쳐 `out/day2/index.html`만 바뀌었습니다(sha256 `5a15b069…`). **아직 게시하지 않았습니다.** 다음 게시 때 `day2/index.html`을 함께 보내야 합니다. 자세한 것은 `R/lab/STATE.md`의 lab:day2:check입니다.
+- `build_site.py`를 키 없이 돌리면 합류한 모든 페이지가 다시 만들어집니다. 지금 다시 만들면 ch4, linalg, materials, trainer, wiki의 3장 링크가 새 탭 링크에서 사이트 안 링크로 바뀌어 게시본과 달라집니다(보는 순간 `site.json`이 고쳐 주므로 동작은 같습니다). 이번에는 그 다섯 파일을 게시본으로 되돌려 `out/`을 게시본과 맞춰 두었습니다.
+
+## lab:ch6 (2026-11-27 05:05)
+
+6장 URDF와 시각화를 사이트에 넣었습니다(`ch6/index.html`, 그림 18장과 `widgets.js`는 `ch6/` 옆, 재생 기록 4개는 `lab/rec/06-urdf/`). 페이지에 더한 교안 내용과 실험실 블록은 `R/ch6/STATE.md`의 lab:ch6에 있습니다.
+
+- **색인 다시 만들기:** site:refs의 메모대로 6장을 넣는 이 단계가 색인을 다시 만들었습니다. `R/course-index/gen_data.py`(`UPDATED`만 2026-11-27로. `TODAY`는 2026-11-26 그대로입니다. `build.py`가 "오늘"인 수업일 하나를 요구하고, 수업 정리의 마지막 수업일이 11-26입니다)와 `build.py`를 돌렸습니다. 데이터에서 바뀐 것은 ch6과 ch7이 게시됨(차시마다 자습 링크), 3장의 새 절 s39와 s310, 7장 영문 코드 폴더뿐이었습니다(다시 만들기 전 data.json과 항목 단위로 비교). `build.py`의 출처 목록에서 "6장과 7장 자습 페이지는 만드는 중입니다" 줄은 이제 게시되지 않은 페이지가 있을 때만 나옵니다. 그래서 주 페이지의 6장 링크는 사이트 안(`ch6/index.html#s24` 등)으로, 7장 링크는 원래 주소(새 탭)로 갑니다. "6장 자습 제작 중", "7장 자습 제작 중" 표시는 없어졌습니다.
+- **합류:** `pages.json`에서 `ch6.joined`를 true로, `anchors.py`(ch6에 `day-map`, `terms-slides`가 더해짐, 다른 페이지는 그대로), `see_also.py` OK 68, `build_site.py ch6`(주 페이지와 ch6만 다시 만듦, 함께 보기 상자 5개, `LabKit.boot`의 base가 `../lab/`로). `out/site.json`의 joined에 ch6이 들어갔습니다.
+- **check_site.js:** `ACTIONS`에 ch6을 더했습니다(위젯 8개는 `R/ch6/page/check_widgets_eval.js`와 같은 조작, 재생 하나). `node check_site.js <폴더> ch6 day2 ch4 trainer linalg materials wiki` ALL CHECKS PASSED(사이트 안 링크 110, 새 탭 링크 31). 마지막 글자 고침 둘(색인의 출처 줄, 6장 용어 사전의 rad 뜻) 뒤에 `ch6`만 다시 돌려 ALL CHECKS PASSED(테마 전달 네 경우와 딥 링크는 ch6으로). `test_site.py` 1878개 확인 ALL CHECKS PASSED. `R/lab/check_lab_page.js --serve ../../site/out ch6/index.html`과 `--csp`도 OK.
+- **게시:** `read`(판 `1795719037-c6c6`, 파일 53개)와 `list_files` 뒤에 판 8(version id `1795723418-7201`)로 게시했습니다. 보낸 파일: `index.html`(file_path, `out/index.html` 162,194바이트), `ch6/index.html`(518,269바이트, sha256 `51d43a6e…`), `ch6/img/` 18장, `ch6/widgets.js`(52,007바이트), `lab/rec/06-urdf/` 4개, `site.json`(185바이트, `e8609b7c…`). 보낸 HTML 둘은 끝까지 읽었습니다(긴 줄을 태그 앞에서 나눈 읽기 사본, 나눈 곳을 빼면 원본과 같음을 스크립트로 확인, 읽은 뒤 바뀐 두 줄은 diff로 확인). `capabilities`는 넘기지 않았습니다. 게시 뒤 `list_files`: 파일 77개, 보낸 25개의 sha256이 `out/`과 같고, `index.html`(162,740바이트, `a4f00160…`)은 게시 뼈대 + `out/index.html` + 끝맺음과 같습니다. 나머지 51개는 판 7과 같습니다.
+- **보내지 않은 것:** lab:day2:check가 고친 `out/day2/index.html`(교안 29쪽 "3.7 ~ 3.11절")은 이번에도 보내지 않았습니다. 이 단계의 게시 목록에 없고, 보내려면 387KB를 끝까지 읽어야 합니다. 다음 게시 단계가 함께 보내야 합니다.
+- **남은 것:** 보는 화면에서 `ch6/widgets.js` 보조 스크립트가 실행되는지(4장과 3장은 스크립트를 모두 페이지 안에 넣음), 재생 기록 `fetch`와 three.js `import()`가 되는지는 학습자가 사이트를 열어 확인해야 합니다. 색인의 실험실 번호를 `ch6/index.html#lab-06-...`로 바로 보내는 일은 아직입니다.
+
+## lab:ch6:check (2026-11-27 05:29)
+
+- 게시본(판 `1795723418-7201`, 파일 77개)과 `out/`이 같음을 확인했습니다(`day2/index.html`만 다름, 위 lab:day2:check). 그 뒤 6장 교안 5쪽 그림의 차시 표시와 설명을 고쳐 `out/ch6/index.html`만 바뀌었습니다(518,794바이트, sha256 `66468360…`). **아직 게시하지 않았습니다.** 다음 게시 단계는 `ch6/index.html`과 `day2/index.html`을 함께 보내야 합니다. 자세한 것은 `R/ch6/STATE.md`의 lab:ch6:check입니다.
+
+## lab:ch5 (2026-11-27 06:23)
+
+5장 ROS 2 기초를 사이트에 넣었습니다(`ch5/index.html`, 그림 1장은 `ch5/img/`). 페이지에 더한 교안 내용과 실험실 블록은 `R/ch5/STATE.md`의 lab:ch5에 있습니다. 5장에는 재생과 실험 장면이 없어 새 실험실 파일은 없습니다.
+
+- **합류:** `pages.json`에서 `ch5.joined`를 true로 바꾸고 `anchors.py`(ch5 앵커 14개: `day-map`, `terms-slides`, `appendix-b`가 더해짐, 다른 페이지는 그대로), `see_also.py`, `build_site.py ch5`(주 페이지와 ch5만 다시 만듦, 함께 보기 상자 4개)를 돌렸습니다. `out/site.json`의 `joined`에 ch5가 들어갔습니다.
+- **함께 보기:** `links.json`에 5장에서 나가는 링크 5개를 더했습니다(전에는 21차시에서 사다리로 가는 하나뿐). 19차시에서 7장 24차시(50Hz 제어 고리), 22차시에서 6장 27차시(시간을 기억하는 tf2 버퍼)와 4장 17차시(timestep과 실제 시간보다 몇 배 빠른 시뮬레이션), 23차시에서 6장 26차시(launch 파일로 팔 모델 띄우기)와 4장 16차시(position 액추에이터의 kp)입니다. 두 끝의 노트 절을 읽고 골랐습니다. 모두 73개, `see_also.py` OK. 다른 페이지에서 5장으로 오는 링크는 더하지 않았습니다(그 페이지를 다시 게시해야 하므로).
+- **주 페이지:** `out/index.html`은 5장으로 가는 링크 18개가 원래 주소(새 탭)에서 `ch5/index.html#...`로 바뀌고 `BUILT_JOINED`에 ch5가 들어간 것만 다릅니다(게시 전 판에서 뼈대를 뗀 것과 태그 단위 비교, 그 판은 이 단계를 시작할 때의 `out/index.html`과 바이트까지 같았음). 160,773바이트.
+- **check_site.js:** `ACTIONS`에 ch5를 더했습니다(위젯 10개: 범위 입력 넷은 `slide`, 단추 다섯은 `click`, 로그 수준 선택 상자는 새 `pick`과 `value`). `node check_site.js <폴더> ch5 day2 ch4 ch6 trainer linalg materials wiki` ALL CHECKS PASSED(사이트 안 링크 130, 새 탭 링크 28, 테마 전달 네 경우와 딥 링크는 ch5로). `test_site.py` 1984개 확인 ALL CHECKS PASSED. `R/lab/check_lab_page.js --serve ../../site/out ch5/index.html`과 `--csp`도 OK.
+- **게시:** `read`(판 `1795723418-7201`, 파일 77개, 뼈대를 뗀 주 페이지가 이 단계 전 `out/index.html`과 같음)와 `list_files` 뒤에 판 9(version id `1795728156-50ce`)로 게시했습니다. 보낸 파일: `index.html`(file_path), `ch5/index.html`(404,682바이트, sha256 `b41fa4d4…`), `ch5/img/ros_point_robot.png`(134,954바이트, `d5878126…`), `site.json`(195바이트, `48526ad2…`). 보낸 HTML 둘은 끝까지 읽었습니다(긴 줄을 태그 앞에서 나눈 읽기 사본, 나눈 곳을 빼면 원본과 같음을 스크립트로 확인). `capabilities`는 넘기지 않았고, 갤러리 설명(description)을 한 문장으로 적었습니다. 게시 뒤 `list_files`: 파일 79개, 보낸 4개의 크기와 sha256이 `out/`과 같고(`index.html` 161,319바이트 `54a88225…` = 게시 뼈대 + `out/index.html` + 끝맺음), 나머지 75개는 판 8과 같습니다.
+- **보내지 않은 것:** lab:day2:check의 `out/day2/index.html`과 lab:ch6:check의 `out/ch6/index.html`은 이번에도 보내지 않았습니다(이 단계의 게시 목록 밖이고, 보내려면 두 파일 약 900KB를 끝까지 읽어야 함). 게시본은 여전히 고치기 전 판입니다.
+- **headless Edge:** 이 단계가 띄운 Edge는 모두 닫혔습니다. 이전 단계들이 남긴 headless Edge 53개(프로세스 106개, 스크래치의 `ch5/`, `ch6page/`, `ch7chk*/`, `labcore/`, `chk/`, `chk-day2/`, `labch6/` 등)는 그대로 있습니다. 닫으려 했으나 이 세션의 권한 검사가 막았습니다. 검사가 느려지는 원인이 될 수 있습니다.
+
+## lab:ch7 (2026-11-27 07:27)
+
+7장 하드웨어: 서보, 센서, 직렬 통신을 사이트에 넣었습니다(`ch7/index.html`, 그림 6장과 `widgets.js`는 `ch7/` 옆). 페이지에 더한 교안 내용과 실험실 블록은 `R/ch7/STATE.md`의 lab:ch7에 있습니다. 7장에는 재생과 실험 장면이 없어 새 실험실 파일은 없습니다. 이제 사이트에 합류하지 않은 페이지는 없습니다(사다리는 따로, 실험실 사본은 링크만).
+
+- **합류:** `pages.json`에서 `ch7.joined`를 true로 바꾸고 `anchors.py`(ch7 앵커 11개에서 14개: `day-map`, `uart-wave`, `terms-slides`가 더해짐, 다른 페이지는 그대로), `see_also.py`, `build_site.py ch7`(주 페이지와 ch7만 다시 만듦, 함께 보기 상자 4개)를 돌렸습니다. `out/site.json`의 `joined`에 ch7이 들어갔습니다.
+- **함께 보기:** `links.json`에 23차시에서 3장 3.5(야코비안)로 가는 링크 하나를 더했습니다. 영점이 어긋날 때 손끝이 빗나가는 거리(팔 길이 × 각도 오차)를 자세와 관절마다 넓힌 것이 야코비안이라는 연결이고, 3장 3.5절의 첫 문단("같은 어깨 1도라도 팔을 접으면 손끝이 조금, 펴면 많이 움직입니다")을 읽고 골랐습니다. 모두 74개, `see_also.py` OK. 22차시에서 나가는 링크는 맞는 목적지를 찾지 못해 더하지 않았습니다.
+- **주 페이지:** `out/index.html`(158,740바이트)은 7장으로 가는 링크 20개가 원래 주소(새 탭)에서 `ch7/index.html#...`로 바뀌고 `BUILT_JOINED`에 ch7이 들어간 것만 다릅니다(태그 단위 비교). 게시 전 판(`1795728156-50ce`)에서 뼈대를 뗀 것은 이 단계를 시작할 때의 `out/index.html`과 바이트까지 같았습니다.
+- **check_site.js:** `ACTIONS`에 ch7을 더했습니다(위젯 15개: 범위 입력 12개는 `slide`, 단추 셋은 `click`, `R/ch7/page/check_widgets_eval.js`와 같은 요소). `node check_site.js <폴더> ch7 ch6 ch5 ch4 day2 trainer linalg materials wiki` ALL CHECKS PASSED(사이트 안 링크 154, 새 탭 링크 19, 테마 전달 네 경우와 딥 링크는 ch7로, ch7 위젯 15개 모두 반응, 수식 402개 오류 0). 7장 용어 표를 고친 뒤 `ch7`만 다시 돌려 ALL CHECKS PASSED. `test_site.py` 2108개 확인 ALL CHECKS PASSED. `R/lab/check_lab_page.js --serve ../../site/out ch7/index.html`과 `--csp`도 OK.
+- **게시:** `read`(판 `1795728156-50ce`, 파일 79개)와 `list_files` 뒤에 판 10(version id `1795732009-af86`)으로 게시했습니다. 보낸 파일: `index.html`(file_path), `ch7/index.html`(422,627바이트, sha256 `918cd8c6…`), `ch7/widgets.js`(65,281바이트, `c4c0f69d…`), `ch7/img/` 6장, `site.json`(205바이트, `763d056a…`). 보낸 HTML 둘은 끝까지 읽었습니다(긴 줄을 태그 앞에서 나눈 읽기 사본, 나눈 곳을 빼면 원본과 같음을 스크립트로 확인, 읽은 파일과 보낸 파일의 sha256이 같음). `capabilities`는 넘기지 않았습니다. 게시 뒤 `list_files`: 파일 87개, 보낸 10개의 크기와 sha256이 `out/`과 같고(`index.html` 159,286바이트 `541b3eb9…` = 게시 뼈대 + `out/index.html` + 끝맺음), 나머지 77개는 판 9와 같습니다.
+- **보내지 않은 것:** lab:day2:check의 `out/day2/index.html`과 lab:ch6:check의 `out/ch6/index.html`은 이번에도 보내지 않았습니다(이 단계의 게시 목록 밖). 게시본은 여전히 고치기 전 판입니다.
+- **남은 것:** 보는 화면에서 `ch7/widgets.js` 보조 스크립트가 실행되는지는 6장과 같이 학습자가 사이트를 열어 봐야 압니다. 색인의 실험실 번호를 `ch7/index.html#lab-07-...`로 바로 보내는 일은 아직입니다. 이 단계도 headless Edge를 모두 `Browser.close`로 닫았습니다(`check_page.js`는 `edge.kill()`만 함). 이 PC에는 msedge 프로세스가 430개 남아 있습니다(학습자가 쓰는 Edge가 섞여 있을 수 있어 건드리지 않음).
+
+## site:guide (2026-11-27 08:15)
+
+혼자 푸는 사다리는 site:core의 결정대로 제 주소(`guide_url`)에 따로 남고, 사이트와는 내비게이션 막대와 딥 링크로 묶었습니다(3b 길). 사이트 파일은 바꾸지 않았고 사이트에 다시 게시하지 않았습니다. 사이트의 막대와 페이지 목록은 이미 사다리의 원래 주소를 새 탭으로 엽니다.
+
+### 기준선
+
+- 고치기 전에 `build.py`와 `node smoke.js`를 돌렸습니다. `honja.html`, `preview.html`, `page_script.js`가 빌드 전과 바이트까지 같았고 `all checks passed`였습니다. `honja.html`과 JSON 다섯 개, `page.template.html`은 `G/edge-published/`의 사본과 바이트까지 같았습니다. 설명할 차이는 없었습니다.
+- 게시본: `read`로 받은 판 `1794955073-f2da`(216,029바이트)는 게시 뼈대(530바이트) + `"\n"` + `honja.html`(줄바꿈 CRLF 그대로) + `"\n</body></html>"`과 같았습니다. 저장된 기능 선언은 `db`, `user`입니다.
+- 고치기 전에도 `check_robotics.py`는 실패했습니다. lab:day2가 `R/day2/notes.md`의 "3.8절에서 멈췄습니다" 문장을 고쳤고, 3장 페이지에 3.9절과 3.10절이 생겼기 때문입니다. `gen_robotics.py`도 같은 이유와 아래 해석기 문제로 멈췄습니다.
+
+### 로봇까지 탭 (`gen_robotics.py`, `robotics.json`)
+
+- **해석기:** 수업 저장소의 `.venv`는 2026-11-19부터 리눅스 환경이라 이 PC에서 돌지 않습니다. `gen_robotics.py --python <python.exe>`를 더했습니다. 스크립트는 그 해석기에 설치된 numpy, scipy, matplotlib, mujoco의 버전이 수업 저장소 `uv.lock`과 같은지(2.5.5, 1.18.1, 3.11.2, 4.0.1) 먼저 확인하고, `uv.lock`에 sympy와 control이 없는지도 봅니다. 이번에는 스크래치의 `venv314`(ch4/STATE.md의 방법으로 만든 환경, `uv venv --python 3.14` 뒤 `uv pip install mujoco==4.0.1 numpy==2.5.5 matplotlib==3.11.2 pillow==13.0.0 scipy==1.18.1`)를 썼습니다. 스크래치는 지워질 수 있으니 다음에는 같은 방법으로 다시 만듭니다.
+- **수업 저장소 안에서 돌리지 않음:** 회전 함수 계산과 패키지 확인은 이제 임시 폴더에서 `-I`로 돌고, `rotation_tools.py`는 복사본을 씁니다. 전에는 수업 저장소 폴더를 현재 폴더로 삼아 돌았습니다.
+- **바꾸지 않은 부분:** 강의 코드 폴더 40개의 항목(파이썬 파일 수, 추가 패키지 목록), 나중 폴더 28개, 원고와 Modern Robotics 문장, 1장과 2장 카드는 이전 `robotics.json`과 같습니다(항목 단위로 비교). 원고와 Modern Robotics 캐시를 읽은 날은 그대로 2026-11-17로 적습니다(`CACHE_ASOF`).
+- **바꾼 부분:** 첫 문단(2026-11-26(목)까지 로봇 기초 과정에서 1장부터 7장까지, 로봇 추정과 제어 과정에서 8장, 11/23부터 11/26까지 오후 팀프로젝트), 3장 카드(다루는 것 3.1~3.10절, 슬라이드 예제에 b23_mujoco_check.py와 b25_draw_heart.py, 읽는 법은 수업 정리 문서의 "11/17 오후 2일차 교안 마무리"), 3권 목차 표의 표시(1장부터 8장까지 "수업 11/16" 같은 첫 수업일), Modern Robotics 표의 표시(배운 2장과 3장에 "수업에서 배움"), 강의 코드의 "지금" 묶음에 lec15_observability(8장 칼만 필터), 패키지 문장(이제 `pyproject.toml`, `uv.lock` 기준, 2026-11-27 확인), 수학 순서 문장(8장은 5번), 출처 문단. "2일차 복습 자료"(원래 artifact 셋으로 가는 링크)는 `study` 묶음으로 바꿨습니다: 장마다 수업 날짜(색인의 `data.json`과 같은 글), 사이트 페이지로 가는 딥 링크(`<색인 주소>#day2` 등), 실험실 블록과 예제 수(사이트용 페이지 파일에서 셈. 블록과 예제가 3장 11개와 30개, 4장 7개와 37개, 5장 5개와 26개, 6장 5개와 36개, 7장 5개와 30개), 사이트 페이지 목록(설명은 `pages.json`의 `summary`), 실험실과 영문 코드 설명.
+- **화면:** 로봇까지 탭의 "지금 수업 진도"에 장별 표(장, 수업 날짜, 자습 페이지)와 사이트 링크를 넣었습니다. 자료 지도 탭의 카드는 "자습 사이트"입니다. 링크는 모두 새 탭입니다.
+- **검사 고침:** `check_robotics.py`가 새 문장을 원자료와 맞춰 봅니다(수업 정리 문서, `data.json`, `pages.json`, 사이트 페이지의 실험실 수, 3장 원고 3.1~3.10절, 2일차 슬라이드 머리글). `smoke.js`의 로보틱스 검사도 새 구조로 바꿨습니다(76개).
+
+### 내비게이션 막대 (`page.template.html`, `build.py`)
+
+- 템플릿에 자리 표시 셋(`/*__SITE_NAV_CSS__*/`, `<!--__SITE_NAV__-->`, `<!--__SITE_NAV_SCRIPT__-->`)을 두고, `build.py`가 `SP/site/nav.py`를 불러 `nav.CSS`, `nav.nav_html("guide", pages, joined, "", external=True)` + `nav.fit_script()`, `nav.script("guide", ...)`로 채웁니다. 막대의 링크 12개는 모두 새 탭이고, 사이트 페이지는 `<색인 주소>#<key>`, 실험실 사본은 그 artifact 주소로 갑니다. 지금 페이지(사다리)는 `href="#"`입니다.
+- `build.py`가 더 확인하는 것: `pages.json`이 사다리를 따로 두는지, 막대 링크가 모두 새 탭이고 artifact 주소인지, 합류한 페이지마다 딥 링크가 있는지, 정답 artifact id와 정답 파일 이름이 페이지에 없는지. `page_script.js`는 이제 데이터가 든 스크립트 하나만 뽑습니다(막대의 작은 스크립트 둘은 뺌). `preview.html`의 뼈대는 지금 게시 뼈대(`nav.RESET`)와 같게 바꿨습니다.
+
+### 검사 (2026-11-27)
+
+- `check_drills.py` ALL CHECKS PASSED, `check_materials.py` OK, `check_kakao.py` OK, `check_robotics.py` OK, `node smoke.js` all checks passed(76). `verify.py`, `check_ladder.py`는 `ladder.json`이 바뀌지 않아 돌리지 않았습니다.
+- 사이트 쪽: `anchors.py`를 다시 돌려도 `anchors.json`이 그대로였고, `see_also.py` OK 74, `test_site.py` 2108개 ALL CHECKS PASSED입니다.
+- `look.py robot --y 0`(밝은 테마, `--dark`)의 1280px와 400px 스크린숏을 보았습니다. 스크래치의 CDP 점검(`scratchpad/sguide/guide_check.js`)으로 오늘, 로봇까지, 자료 지도 탭을 1280px와 400px, 밝은 테마와 어두운 테마에서 열었습니다. 12가지 모두 콘솔 오류와 가로 스크롤이 없고, 막대가 창 너비를 덮고, 페이지 목록이 창 안에서 열리고 Escape로 닫혔습니다. 열린 페이지 목록과 자료 지도 탭의 자습 사이트 카드, 목차 표도 스크린숏으로 보았습니다.
+
+### 게시 (2026-11-27 08:13 무렵)
+
+- 게시 전: `read`(판 `1794955073-f2da`), 새 JSON과 `page.template.html`을 `edge-published/`와 비교해 차이를 모두 읽음(바뀐 JSON은 `robotics.json`뿐), 최종 `honja.html`(242,207바이트, sha256 `c4d91995…`)을 끝까지 읽음(긴 줄은 나눈 읽기 사본, 나눈 곳을 빼면 원본과 같음을 스크립트로 확인).
+- 사다리 주소에 판 4(version id `1795734858-849e`)로 게시했습니다. `capabilities`는 넘기지 않았고 저장된 `db`, `user` 선언이 그대로 이어졌습니다. 게시 뒤 `read_file`로 받은 페이지(242,753바이트)가 게시 뼈대(530바이트) + `"\n"` + `honja.html` + `"\n</body></html>"`과 같았습니다.
+- 게시한 JSON 다섯 개, `page.template.html`, `honja.html`을 `G/edge-published/`에 복사했습니다. `G/published.json`은 바꿀 칸이 없어 그대로입니다.
+
+### 남은 것
+
+- 보는 화면에서만 알 수 있는 것: 사다리의 링크가 여는 `<색인 주소>#ch4` 같은 딥 링크가 주 페이지까지 해시를 넘기는지(넘기지 않으면 색인 첫 화면이 열리고, 페이지 목록에서 옮겨 갈 수 있습니다), 계정 저장이 판 4에서도 이어지는지. 학습자가 사다리를 열어 문제 하나를 표시하고 새로 고쳐 보면 압니다.
+- 방법 탭, 연습 탭, 사다리 7단계와 10단계, 그 밖의 링크의 "꺼내는 순서" 링크는 여전히 꺼내는 순서의 원래 artifact로 갑니다(그쪽 `localStorage` 설정이 이어지도록 그대로 둠). 막대에서는 사이트 안의 꺼내는 순서로 갑니다. 원래 artifact를 지울 생각이면 이 링크들을 사이트로 바꿔야 합니다.
+- 데이터베이스를 쓰는 페이지라 갤러리 카드에 자동 그림이 없습니다. 학습자가 Share 메뉴에서 정할 수 있습니다.
+- ruff: 고친 세 파이썬 파일에 남은 지적은 이전부터 있던 종류(줄 길이 88자, `open` 문맥 관리자, 묵시적 문자열 잇기 등)입니다.
+- `SP/HANDOFF.md`는 이 단계의 쓰기 범위 밖이라 고치지 않았습니다. CLAUDE.md의 "`gen_robotics.py` stops at once" 문장은 이제 `--python`으로 풀린다는 내용으로 바꿔야 합니다.
+
+## site:guide:check (2026-11-27 08:25)
+
+site:guide가 한 일을 따로 확인했습니다. 고칠 것은 찾지 못했고, 아무것도 다시 게시하지 않았습니다.
+
+### 확인한 것
+
+- **게시본:** 사다리 주소의 `list_files`는 보조 파일이 없는 한 페이지(판 `1795734858-849e`)입니다. `read_file`로 받은 페이지(242,753바이트)가 게시 뼈대(530바이트) + `"\n"` + 지금의 `honja.html` + `"\n</body></html>"`과 바이트까지 같습니다. 뼈대는 사이트 주 페이지의 뼈대와 같습니다. `G/edge-published/`의 JSON 다섯 개, `page.template.html`, `honja.html`은 지금의 파일과 바이트까지 같습니다. 저장된 기능 선언(`db`, `user`)은 도구가 보여 주지 않아 직접 보지 못했습니다. `capabilities`를 넘기지 않았다는 기록만 있습니다.
+- **고치기 전과의 차이:** site:guide가 시작할 때 남긴 사본(`scratchpad/sguide/orig/`)과 비교했습니다. JSON은 `robotics.json`만 바뀌었습니다. `page.template.html`의 차이는 막대 자리 표시 셋과 로봇까지 탭, 자료 지도 탭의 표시 코드뿐입니다. 바뀐 줄을 모두 읽었습니다.
+- **로봇까지 탭의 새 사실:** 첫 문단, 장별 수업 날짜, 3권 목차 표의 첫 수업일(1장부터 8장까지)은 `course-index/data.json`의 `chapters`와 `days`와 같습니다. 3장 카드의 3.9절, 3.10절 제목은 원고 캐시(`G/web/vol3/03-kinematics.md`)와 같고, "6차시부터 8차시까지 3장, 9차시와 10차시에 4장"은 `data.json`의 2일차 교안 차시(8차시는 3.7~3.11)와 같습니다. "11/17 오후 2일차 교안 마무리"는 수업 정리 문서 8행과 같습니다. b23 설명(관절 각도 100개, 차이 1e-15 미만)은 `en/03-kinematics/b23_mujoco_check.py`와 출력(가장 큰 차이 8.9e-16)과 같고, b25 설명(점마다 세 번)은 코드의 `range(3)`과 같습니다. 패키지 문장은 수업 저장소 `pyproject.toml`과 `uv.lock`(numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, mujoco 4.0.1, sympy와 control 없음)과 같습니다. 실험실 블록과 예제 수(3장 11과 30, 4장 7과 37, 5장 5와 26, 6장 5와 36, 7장 5와 30)는 `out/`의 페이지와 게시된 `day2`, `ch6` 페이지에서 다시 세어 같았습니다. 바뀐 글에 줄표, 느낌표, "아니라", 해요체가 없습니다. 정답 artifact id, `edge-solutions`, `solutions.py`, `crosscheck`, `verify.py`, 지우는 4장 사본 id, `members`는 페이지에 없습니다.
+- **다시 만들기:** `gen_robotics.py --python scratchpad/venv314/Scripts/python.exe`로 `robotics.json`을 다시 만들어 바이트까지 같았습니다. 그 뒤 수업 저장소에 새 파일이 생기지 않았습니다.
+- **검사:** `check_drills.py` ALL CHECKS PASSED, `check_materials.py` OK, `check_kakao.py` OK, `check_robotics.py` OK, `build.py`로 다시 빌드해도 `honja.html`이 그대로, `node smoke.js` all checks passed.
+- **막대와 딥 링크:** 막대 링크 13개(주 페이지, 사이트 페이지 9개는 `<색인 주소>#<key>`, 사다리는 `href="#"`, 꺼내는 순서는 `#trainer`, 실험실 사본은 그 주소)가 모두 새 탭입니다. `out/`을 http로 내주고 주 페이지를 `#day2`, `#ch4`, `#ch5`, `#ch6`, `#ch7`, `#wiki`, `#materials`, `#linalg`, `#trainer`로 열면 모두 그 페이지의 `index.html`로 옮겨 갔고, `#guide`는 주 페이지에 남았습니다. 게시된 `site.json`의 `joined`에 아홉 페이지가 모두 있습니다.
+- **headless Edge:** `scratchpad/sguide/chk2.js`로 로봇까지 탭과 오늘 탭을 1280px와 400px에서, OS 밝음과 어두움, 그리고 `data-theme` 표시(밝은 OS에 어두운 표시, 어두운 OS에 밝은 표시)로 열었습니다. 16가지 모두 콘솔 오류와 가로 스크롤이 없고, 막대가 창 너비를 덮고, 바탕과 막대의 밝기가 테마를 따릅니다. 스크린숏을 눈으로 확인했습니다.
+
+### 남은 것
+
+- site:guide의 남은 것(딥 링크 해시가 보는 화면에서 주 페이지까지 가는지, 판 4에서 계정 저장이 이어지는지, 본문의 꺼내는 순서 링크, CLAUDE.md의 `gen_robotics.py` 문장)은 그대로입니다.
+- 사다리 페이지의 막대 스크립트에는 사이트 페이지들의 원래 주소 표(`PAGES`)가 들어 있습니다. 외부 모드에서는 쓰이지 않습니다.
+
+## site:index (2026-11-27 08:36)
+
+주 페이지(수업 색인)를 사이트의 중심으로 마무리하고 판 11(version id `1795736156-9fdc`)로 게시했습니다.
+
+- **실험실 예제 링크:** `R/course-index/gen_data.py`가 `R/lab/data/lessons.json`의 `anchor`로 사이트 페이지(`pages.json`에서 사이트 안에 있는 페이지의 `source`)를 훑어, 예제를 보여 주는 페이지를 찾습니다. 그런 예제는 색인의 실험실 절에서 첫 링크가 그 블록(`<key>/index.html#lab-...`, 링크 글은 "3장 자습" 등)이고, 둘째 링크가 "내 컴퓨터"(`http://localhost:8000/#<경로>`)입니다. 자습 페이지에 없는 예제(8장 25개)는 "내 컴퓨터" 링크 하나입니다. 사본에 있는 예제 184개 가운데 159개(3장 30, 4장 37, 5장 26, 6장 36, 7장 30)가 사이트 페이지에 있습니다. 링크는 데이터에서 원래 주소 + 앵커로 적고, `build_site.py`의 `rewrite_links`가 사이트 링크로 바꿉니다(합류 스크립트가 그대로 동작).
+- **새 검사(`gen_data.py`):** `lessons.json`이 색인과 같은 zip(바이트 수와 sha256)에서 만들어졌는지, 한 예제가 두 페이지에 나오지 않는지, 페이지가 보여 주는 예제가 zip 목록에 있는지 확인하고 아니면 멈춥니다. 교안 검사(PDF가 바뀌면 멈춤)는 그대로입니다. `build.py`는 여전히 정답 페이지 주소를 거부합니다(사본 data.json에 그 주소를 넣어 확인).
+- **실험실 artifact 링크:** 실험실 절의 "Claude artifact로 열기" 상자는 예전 대화 공유 링크 대신 페이지 목록의 "강의 코드 실험실 (사본)" 항목(`#site-page-labcopy`)을 가리킵니다. 그래서 본문에서 실험실 artifact로 바로 가는 링크는 페이지 목록의 한 곳입니다(맨 위 막대의 페이지 목록에도 있음). `pages.json`의 `labcopy` 요약 앞에 "강의 코드 실험실의 artifact 판입니다."를 더했습니다.
+- **그 밖의 글:** 머리말에 "자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다.", 실험실 절 설명에 두 링크의 뜻, 장마다 "모두 자습 페이지에 있음" 표시, 출처 목록에 예제 링크를 찾은 방법 한 줄. 그 밖의 자료에 노름과 랭크 페이지(`linalg`)를 더했고, 사다리 설명의 탭 이름을 지금 이름인 "로봇까지"로 고쳤습니다.
+- **검사:** `gen_data.py` OK(교안 15, 수업일 9, 장 8, 예제 184 가운데 159가 사이트에), `build.py` OK(236개 claude.ai 링크), `build_site.py index`, `test_site.py` 2589개 확인 ALL CHECKS PASSED, `node check_site.js <폴더> ch4` ALL CHECKS PASSED. `node ../ch5/page/check_page.js course-index.html <폴더> 0 search_eval.js`: 1280px와 400px, 밝은 테마와 어두운 테마에서 콘솔 오류와 가로 스크롤 없음, 찾기 결과 칼만 19, qos 4, b15_position_kp 1, 11/24 18, p.45 3, 없는 말 0(빈 결과 안내가 보임). 400px에서 넓은 것은 교안 표뿐이고 표 자체의 가로 스크롤 상자 안에 있습니다. 주 페이지의 사이트 링크 183개(서로 다른 것)의 앵커가 `out/`의 페이지와 게시본의 `day2`, `ch6`, `ch7`에 모두 있습니다(정적 확인). http로 띄운 사이트 사본에서 새 링크 11개(실험실 블록 5, 차시 절 5, `#site-page-labcopy`)를 눌러 모두 그 페이지와 앵커가 열림을 확인했습니다(`scratchpad/sindex-follow.js`). 실험실 절과 페이지 목록의 스크린숏을 1280px와 400px, 밝은 테마와 어두운 테마에서 보았습니다. ruff: 고친 두 파이썬 파일 모두 깨끗합니다.
+- **게시:** `read`(판 `1795732009-af86`, 파일 87개)와 `list_files` 뒤에 `out/index.html`(226,931바이트)만 file_path로 보냈습니다. 보조 파일은 보내지 않았습니다. 보낸 HTML은 긴 줄을 태그 앞에서 나눈 읽기 사본으로 끝까지 읽었습니다(나눈 곳을 빼면 원본과 같음을 스크립트로 확인). `capabilities`는 넘기지 않았습니다. 게시 뒤 `list_files`: 파일 87개, `index.html` 227,477바이트(sha256 `7bf2e858…`)가 게시 뼈대 + `"\n"` + `out/index.html` + `"\n</body></html>"`과 같고, 나머지 86개는 판 10과 같습니다.
+- **보내지 않은 것:** `out/day2/index.html`(lab:day2:check), `out/ch6/index.html`(lab:ch6:check), `out/ch7/index.html`(lab:ch7 게시 뒤 07:36에 바뀜)은 게시본과 다르지만 이번에도 보내지 않았습니다(이 단계의 게시 목록 밖이고 셋 합쳐 약 1.3MB를 끝까지 읽어야 함). 주 페이지가 링크하는 앵커는 세 게시본에 모두 있습니다.
+- `R/published.json`의 `index.updated`는 2026-11-27 그대로입니다.
+
+## site:review (2026-11-27 08:45)
+
+사이트 전체를 점검했습니다. 결과는 `REVIEW.md`에 있습니다. 게시하지 않았습니다(살아 있는 판은 판 11 `1795736156-9fdc` 그대로).
+
+- `R/en/glossary.md` 5장 `tick` 줄 비고의 금지 구문을 고쳤습니다. 페이지에는 나오지 않는 줄입니다(5장 다시 빌드, 바이트까지 같음).
+- `python build_site.py day2 ch6 ch7 index`를 돌렸습니다. `out/day2/index.html`은 386,979바이트(sha256 `f09ecea9…`), `out/ch6/index.html`은 518,428바이트(`4c25886a…`)가 되었습니다. 앞 점검 단계의 고침에 더해, 뒤에 합류한 5~7장으로 가는 링크가 빌드 때부터 사이트 안 링크가 된 것만 다릅니다. `out/ch7/index.html`(423,183바이트, `6062fd18…`), `out/index.html`, `publish_files.json`은 그대로입니다. `test_site.py` 2584개 확인 ALL CHECKS PASSED.
+- 게시본과 다른 파일은 여전히 `day2`, `ch6`, `ch7`의 `index.html` 셋입니다. 다음 게시 단계가 보내야 합니다.
+
+## site:linkA (2026-11-27 14:58)
+
+3장(`day2`), 4장(`ch4`), 5장(`ch5`)의 사이트 사본을 다시 게시했습니다. 세 페이지는 이제 교안 슬라이드 링크, 차시별 슬라이드 줄, 합류한 모든 페이지로 가는 사이트 안 링크를 싣고 있습니다. 사이트는 판 16(판 id `1795758822-89c6`, 파일 223개)입니다. 이 단계는 14:17에 시작했습니다.
+
+### 게시한 판
+
+- 사이트 주소: `https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a`. 게시 전 판은 15(판 id `1795754553-3dd6`, 파일 223개, 65,156,572바이트)였고, 게시 뒤 판은 16(판 id `1795758822-89c6`, 파일 223개, 65,234,875바이트)입니다. 게시한 때는 2026-11-27 14:54입니다.
+- 보낸 것: `file_path`로 `SP/site/out/index.html`, `files`로 `day2/index.html`, `ch4/index.html`, `ch5/index.html`(지도 형식, `text/html`, 원본은 `SP/site/out`의 같은 경로). 다른 파일은 보내지 않았습니다. `capabilities`는 넘기지 않았고, 게시 뒤 목록에도 선언된 것이 없다고 나옵니다.
+
+| 파일 | 판 15 | 판 16 | 판 16의 sha256 앞자리 |
+| --- | --- | --- | --- |
+| `day2/index.html` | 387,346바이트 | 403,324바이트 | `9e9033c320eabf60` |
+| `ch4/index.html` | 449,703바이트 | 476,959바이트 | `d35018eb83fda2fd` |
+| `ch5/index.html` | 404,682바이트 | 439,751바이트 | `e5ca3ab69c4a56f7` |
+| `index.html` | 254,416바이트 | 254,416바이트 | `1a2088f6b62ccf6f` |
+
+- 주 페이지는 바뀌지 않았습니다. 로컬 `out/index.html`(253,870바이트, `4bb61168aad490bc`)에 게시 뼈대를 붙인 것이 판 15의 주 페이지와 바이트까지 같고, 판 16에서도 크기와 sha256이 그대로입니다.
+- 게시 뒤 `list_files`: 파일 223개입니다. 판 15의 목록과 견주면 위의 세 장 페이지만 다릅니다. 세 파일의 크기와 sha256 앞 32자리가 로컬 파일과 같습니다. 보내지 않은 파일 가운데 213개도 로컬 `out/`과 같습니다. 남은 6개는 아래 "남은 것"의 여섯 페이지입니다. 두 목록은 스크래치의 `linkA/list-<판 id>.txt`에 있고, 견준 스크립트는 `linkA/listing.py`입니다.
+
+### 세 페이지에 새로 들어간 것
+
+- `build_site.py`의 보고: `day2`는 슬라이드 링크 11개와 슬라이드 줄 3개, `ch4`는 12개와 8개, `ch5`는 5개와 5개입니다. 슬라이드 줄의 축소판은 차례로 39개, 73개, 111개입니다. 슬라이드 보기로 가는 링크는 줄 제목, 축소판, 실험실 블록의 슬라이드 링크를 합쳐 53개, 93개, 121개입니다.
+- 게시되어 있던 판 11의 빌드와 태그 단위로 견주었습니다(스크래치의 `linkA/diff-<키>.txt`). 다른 곳은 슬라이드 줄과 그 CSS, 링크가 된 실험실 블록의 슬라이드 문구, 빌드 때부터 사이트 안 링크로 구운 링크, 합류 목록입니다. 3장에는 8차시 학습 목표의 "3.7 ~ 3.11절" 고침이 더해집니다(`REVIEW.md` 4절의 3장 항목). 그 밖의 본문은 같습니다.
+- 세 페이지의 링크 가운데 claude.ai 주소로 가는 것은 사다리와 강의 코드 실험실 사본뿐입니다. 둘 다 사이트 밖에 두기로 한 artifact입니다. 합류한 페이지의 원래 주소는 `data-site-url` 속성에만 남아 있고, 새 탭으로 여는 사이트 링크는 없습니다.
+
+### 다시 빌드한 것
+
+- 단독 빌드는 5장만 다시 돌렸습니다(`R/ch5/page/build.py`). 입력인 `R/course-index/data.json`이 11:10 빌드 뒤인 13:24(decks:drop)에 바뀌었기 때문입니다. 결과 `ros2.html`(380,004바이트, sha256 `ecab9b93…`)은 전과 바이트까지 같습니다.
+- 3장(`kinematics.web.html`)과 4장(`mujoco.html`)은 11:10 빌드 뒤에 바뀐 소스가 없어서 다시 빌드하지 않았습니다. 두 빌드는 `data.json`을 읽지 않습니다.
+- `anchors.py`, `see_also.py`(OK: 74 links), `build_site.py day2 ch4 ch5`를 돌렸습니다. `out/`의 파일 223개는 돌리기 전과 sha256까지 같습니다. 게시한 파일은 decks 단계들이 만들고 검사한 바로 그 파일입니다.
+- 바뀐 파일은 `anchors.json` 하나입니다(39,590바이트에서 39,702바이트). 주 페이지의 `slides` 앵커(교안 슬라이드 절)가 더해졌습니다. 08:10 뒤로 다시 만든 적이 없어 낡아 있었습니다. 게시하는 파일은 아닙니다.
+
+### 검사 (2026-11-27)
+
+- `test_site.py` 14,547개 확인 ALL CHECKS PASSED. `test_decks.py` 11,578개 확인 ALL CHECKS PASSED(슬라이드 링크 774개, 페이지 6개). decks:drop 때의 11,580개보다 2개 적은 까닭은 아래 "다음 단계가 알아야 할 것"에 있습니다.
+- 페이지별 시험: 3장 `node test_math.js` 83 통과, 4장과 5장 `node test_widgets.js` 통과, `R/lab`의 `embed.py` OK, `node test_lab.js` 2346 통과.
+- `node check_site.js <폴더> day2 ch4 ch5 --decks=basics2,mujoco,ros2`: ALL CHECKS PASSED(사이트 안 링크 58개, 새 탭 링크 7개). 1280px와 400px, 밝은 테마와 어두운 테마에서 콘솔 오류, 수식 오류, 가로 스크롤이 없고 위젯이 반응합니다.
+- 슬라이드 줄과 슬라이드 링크는 스크래치의 `linkA/strips_check.js`로 같은 네 화면에서 보았습니다. `check_site.js`는 슬라이드 줄을 4장에서만 보기 때문입니다. 결과는 ALL CHECKS PASSED, 6,768개 확인입니다. 줄의 수와 제목과 쪽 범위가 `data.json`과 같은지, 축소판 892개(223개를 네 화면에서)의 링크와 스프라이트 칸이 교안 기록과 같은지 봅니다. 축소판 그림은 스프라이트의 그 칸과 픽셀로 견줍니다(319번: 밝은 1280px 화면에서는 223개 모두, 나머지 세 화면에서는 줄마다 처음과 끝). 링크 240개도 눌러 봅니다. 화면마다 줄 제목 16개, 줄의 마지막 축소판 16개, 실험실 블록의 슬라이드 링크 28개입니다. 슬라이드 보기가 그 쪽에서 멈추고, 그 쪽이 막대 아래에 보이고, 그림이 그려져 있습니다.
+- 실험실 블록과 재생: `node check_lab_page.js --serve ../../site/out <키>/index.html <폴더>`를 세 페이지에 `--csp` 없이 한 번, 붙여서 한 번 돌렸습니다. 여섯 번 모두 OK입니다. 3장은 블록 11개, 예제 30개, 재생 2개와 장면 1개(b10)가 준비되고 캔버스 4개가 그려집니다. 4장은 블록 7개, 예제 37개, 재생 3개와 장면 2개(b15, b19)가 준비되고 캔버스 10개가 그려집니다. eval을 막으면 인라인 스크립트 길로 돕니다. 5장은 블록 5개, 예제 26개이고 3D 화면이 없습니다.
+- 4장의 재생 22개는 스크래치의 `ch4check/allreplays.js`로 하나씩 열었습니다. 22개 모두 준비되고, 그림이 그려지고, 시간이 흐릅니다. 이 스크립트는 1로 끝났습니다. 스크립트의 임시 서버에 `favicon.ico`가 없어서 난 404 한 줄 때문이고, 페이지의 오류는 없습니다.
+- 게시 뒤의 사이트를 흉내 낸 링크 검사(스크래치의 `linkA/linkcheck.py`): 새 `index`, `day2`, `ch4`, `ch5`와 게시본 그대로인 `ch6`, `ch7`, `wiki`, `materials`, `linalg`, `trainer`(판 15에서 받은 사본)를 함께 놓았습니다. 세 페이지의 상대 링크와 그림을 모두 따라가면 파일과 앵커가 다 있습니다. 다른 페이지에서 세 페이지로 오는 링크(주 페이지 274개, 6장 14개, 7장 12개, 위키 21개, 자료실 12개, 노름과 랭크 13개, 꺼내는 순서 4개)의 앵커도 새 빌드에 모두 있습니다. 게시본에 있던 `id`(97개, 92개, 108개)는 하나도 없어지지 않았습니다.
+- 본 그림: `check_site.js`의 3장 맨 위(1280px 밝은 테마, 400px 어두운 테마), 4장 슬라이드 줄(1280px 밝은 테마, 400px 어두운 테마), 5장 맨 위(400px 밝은 테마, 1280px 어두운 테마), 함께 보기 상자 둘, 슬라이드 보기 둘(`mujoco` 25쪽, `ros2` 57쪽). `strips_check.js`의 3장과 5장 슬라이드 줄의 처음과 끝(1280px 밝은 테마와 어두운 테마, 400px 밝은 테마). 실험실 화면 넷(3장 첫 블록, 4장 b15 장면 400px 어두운 테마, 5장 20차시 블록 1280px 어두운 테마, 4장 b23 재생). 모두 표시와 맞습니다.
+
+### 게시 전에 읽은 것
+
+- 보낸 HTML 네 개(약 1.57MB)를 처음부터 끝까지 읽었습니다. 긴 줄이 많아서 읽기 사본으로 읽었습니다(스크래치의 `linkA/make_reading.py`). 사본은 29,000바이트 이하 조각으로 나눴고, 주 페이지가 8개, 장 페이지가 14개씩입니다.
+- 읽기 사본이 줄여 적는 것은 네 가지이고, 모두 사본을 만들 때 스크립트가 확인합니다. 첫째, 앞 파일의 블록과 바이트까지 같은 블록은 표시만 남깁니다. 둘째, 앞 파일의 CSS나 스크립트와 거의 같은 블록은 줄 단위 차이를 모두 적습니다. 셋째, 사이트 링크의 `data-site-*` 속성 셋은 키 하나로 적습니다(324곳, 원래 주소와 사이트 경로가 `pages.json`과 맞는지 확인). 넷째, 슬라이드 줄의 축소판 항목은 값만 적습니다(223개, 틀에 값을 넣으면 원문과 같은지 확인).
+- 주 페이지의 첫 조각은 게시 전 `read`가 돌려준 판 15의 앞부분으로 읽었습니다. 판 15의 주 페이지는 로컬 파일과 바이트까지 같습니다.
+- 게시를 막을 것은 없었습니다. 네 파일에 정답 페이지의 주소나 파일 이름이 없습니다(grep으로도 0건).
+
+### 다음 단계가 알아야 할 것
+
+- **교안 폴더가 바뀌었습니다.** `C:/opt/sesac/robotics/docs`의 PDF는 이제 15개입니다. 에이전트 특강 PDF 둘이 없고, 폴더가 바뀐 때는 2026-11-27 14:04:19입니다. 이 단계는 그 폴더를 읽기만 했습니다. `SP/decks/STATE.md`의 "두 PDF는 그대로 있습니다"와 "폴더의 PDF 17개"는 이제 낡은 말입니다. 주 페이지의 "폴더의 PDF 가운데 이 색인이 다루는 교안 15개입니다."는 여전히 맞습니다.
+- `test_decks.py`가 11,578개를 세는 것도 이 때문입니다. `check_exclusion_rule()`은 뺀 PDF가 폴더에 하나도 없으면 바로 돌아오므로 확인 2개가 줄었습니다.
+- `R/course-index/gen_data.py`(13:26)가 `data.json`과 `course-index.html`(13:24)보다 새 파일입니다. 이 단계는 수업 색인을 다시 만들지 않았습니다. 다음에 색인을 다시 만들면 결과가 같은지 견주어 보아야 합니다.
+- `R/published.json`의 `day2`, `ch4`, `ch5`의 `updated`는 2026-11-27 그대로입니다. 오늘 날짜가 이미 적혀 있어 파일을 고치지 않았습니다.
+- 스크래치의 `linkA/` 폴더에 검사 스크립트, 로그, 스크린숏, 읽기 사본, 진행 기록(`progress.txt`)이 있습니다. 스크래치는 지워질 수 있습니다.
+
+### 남은 것
+
+- **여섯 페이지는 아직 판 11의 빌드입니다.** `ch6`, `ch7`, `wiki`, `materials`, `linalg`, `trainer`의 `index.html`은 게시본과 `out/`이 다릅니다. 게시본과 `out/`의 크기는 차례로 6장 518,269와 567,183, 7장 422,627과 469,797, 위키 248,913과 246,425, 자료실 222,741과 221,219, 노름과 랭크 170,115와 168,757, 꺼내는 순서 152,207과 151,659바이트입니다. 6장 교안 5쪽 그림과 7장 작은 결함 넷의 고침(`REVIEW.md` 4절)도 여기에 들어 있습니다. 다음 게시 단계의 몫입니다.
+- **5장의 파일 이름 링크는 접힌 코드 블록에 닿습니다.** 5장 실험실 블록의 파일 이름 링크 28개는 `#code-<파일>`로 가지만, `R/ch5/page/page.js`에는 그 블록을 펴 주는 코드가 없습니다. 3장, 4장, 6장의 `page.js`에는 있습니다. 링크는 맞는 자리로 가고, 학습자가 한 번 더 눌러 펴야 합니다. 판 11에도 있던 일이고, 고치려면 5장 페이지를 다시 빌드해야 해서 그대로 두었습니다.
+- **4장 "읽기 전에" 절에 만드는 사람용 글이 있습니다.** "영어 이름 대응표 (다음 단계의 영문 코드용)" 같은 제목과 README에 한 줄 적으면 좋겠다는 메모입니다. 본문의 en 대시 2개("x-y 평면"과 한 곳 더, `REVIEW.md`에 이미 있음)도 그대로입니다. `notes.md`에서 온 글이라 4장을 다시 빌드할 때 고칠 수 있습니다.
+- 4장과 5장 본문은 수업 코드의 한국어 파일 이름과 한국어 출력을 인용합니다(예: 5장의 `첫노드.py`). 페이지에 넣은 코드와 실행 결과는 영문판입니다.
+- 팀프로젝트 교안 넷(`team1`~`team4`)이 주 페이지의 교안 목록에 "수업 기록 없음"으로 나오는 것은 그대로입니다(decks:drop의 "남은 것"). `est0`과 `makeup`도 같은 표시인데, 이 둘은 날짜별 진도에 없는 교안이라 맞는 표시입니다.
+- `check_site.js`는 슬라이드 줄을 4장에서만 봅니다. 3장과 5장의 줄은 스크래치 스크립트로만 보았습니다. 다음에 `check_site.js`를 고칠 때 `linkA/strips_check.js`의 검사를 옮기면 좋습니다.
+- 클로드 화면(claude.ai)에서 판 16을 직접 열어 보지는 못했습니다. 학습자가 3장, 4장, 5장에서 슬라이드 줄의 축소판이 보이는지, 축소판을 누르면 슬라이드 보기가 그 쪽에서 열리는지, 4장 16차시의 b15 장면과 3D 재생이 도는지 확인해야 합니다.
+- `SP/HANDOFF.md`와 `CLAUDE.md`에 판 16을 적는 일은 메인 세션의 몫입니다.
+
+## site:linkB (2026-11-27 18:55)
+
+6장(`ch6`)과 7장(`ch7`)의 사이트 사본을 다시 게시했습니다. 두 페이지는 이제 교안 슬라이드 링크, 차시별 슬라이드 줄, 합류한 모든 페이지로 가는 사이트 안 링크를 싣고 있습니다. 사이트는 판 17(판 id `1795773228-f490`, 파일 223개)입니다. 이 단계는 18:22에 시작했습니다. `check_site.js`에는 모든 장 페이지의 슬라이드 줄 검사를 넣었습니다.
+
+### 게시한 판
+
+- 사이트 주소: `https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a`. 게시 전 판은 16(판 id `1795758822-89c6`, 파일 223개, 65,234,875바이트)이었고, 게시 뒤 판은 17(판 id `1795773228-f490`, 파일 223개, 65,330,959바이트)입니다. 게시한 때는 2026-11-27 18:53입니다.
+- 보낸 것: `file_path`로 `SP/site/out/index.html`, `files`로 `ch6/index.html`, `ch7/index.html`(지도 형식, `text/html`, 원본은 `SP/site/out`의 같은 경로). 다른 파일은 보내지 않았습니다. `capabilities`는 넘기지 않았고, 게시 뒤 목록에도 선언된 것이 없다고 나옵니다.
+
+| 파일 | 판 16 | 판 17 | 판 17의 sha256 앞자리 |
+| --- | --- | --- | --- |
+| `ch6/index.html` | 518,269바이트 | 567,183바이트 | `41aed024c1cbc8c7` |
+| `ch7/index.html` | 422,627바이트 | 469,797바이트 | `a8ce6d6444acfa3f` |
+| `index.html` | 254,416바이트 | 254,416바이트 | `1a2088f6b62ccf6f` |
+
+- 주 페이지는 바뀌지 않았습니다. 로컬 `out/index.html`(253,870바이트, `4bb61168aad490bc`)에 게시 뼈대를 붙인 것이 게시 전 `read`가 저장한 판 16의 주 페이지와 바이트까지 같고, 판 17에서도 크기와 sha256이 그대로입니다.
+- 게시 뒤 `list_files`: 파일 223개입니다. 판 16의 목록과 견주면 위의 두 장 페이지만 다릅니다. 두 파일의 크기와 sha256 앞 32자리가 로컬 파일과 같습니다. 보내지 않은 파일 가운데 217개도 로컬 `out/`과 같습니다. 남은 4개는 아래 "남은 것"의 네 페이지입니다. 두 목록은 스크래치의 `linkB/list-<판 id>.txt`에 있고, 견준 스크립트는 `linkB/listing.py`입니다. 판 16의 목록은 site:linkA가 게시 뒤에 저장한 목록과 바이트까지 같습니다. 그 사이에 사이트를 바꾼 것이 없다는 뜻입니다.
+
+### 두 페이지에 새로 들어간 것
+
+- `build_site.py`의 보고: `ch6`은 슬라이드 링크 6개와 슬라이드 줄 6개, `ch7`은 10개와 10개입니다. 슬라이드 줄의 축소판은 차례로 156개, 142개입니다. 슬라이드 보기로 가는 링크는 줄 제목, 축소판, 실험실 블록의 슬라이드 링크를 합쳐 168개, 162개입니다.
+- 6장의 줄은 24~27차시에 하나씩, 28차시에 둘입니다(5일차 URDF 85~113쪽, 28차시 보강 1~48쪽). 7장은 차시마다 둘입니다. 개선본의 21~25차시 줄이 먼저 오고, 11/23 판의 29~33차시 줄이 뒤에 옵니다.
+- 게시되어 있던 판 11의 빌드와 조각 단위로 견주었습니다(스크래치의 `linkB/read/diff-<키>.txt`). 다른 곳은 슬라이드 줄과 그 CSS, 링크가 된 실험실 블록의 슬라이드 문구, 그리고 아래의 고침입니다.
+  - 6장: 5장과 7장으로 가는 링크 4개(막대의 페이지 목록 2개, 함께 보기 2개)가 빌드 때부터 사이트 안 링크입니다. 합류 목록(`BUILT_JOINED`)에 `ch5`와 `ch7`이 들어갔습니다. 교안 5쪽 "5일차 전체 구조" 그림의 차시 표시, 화살표, 설명이 고쳐졌습니다(lab:ch6:check의 고침, `REVIEW.md` 4절).
+  - 7장: lab:ch7 게시 뒤에 고친 네 곳입니다(`REVIEW.md` 4절의 "7장 작은 결함 넷"). "읽기 전에"의 도우미 모듈 설명, 엔코더(encoder) 표기, 네 로봇 사진의 출처 문장, 실험실 블록의 `궤적.py` 이름(6초 궤적)입니다. 7장은 마지막에 합류했기 때문에 링크와 합류 목록은 그대로입니다.
+- 두 페이지의 링크 가운데 claude.ai 주소로 가는 것은 사다리와 강의 코드 실험실 사본뿐입니다. 정답 페이지의 주소나 파일 이름은 없습니다(grep 0건).
+
+### 다시 빌드한 것
+
+- 단독 빌드는 다시 돌리지 않았습니다. `urdf.html`과 `hardware.html`(둘 다 11:10 빌드)보다 새 소스가 없습니다(`R/ch6`, `R/ch7`, `R/en/06-urdf`, `R/en/07-hardware`, `R/en/glossary.md`, `R/lab`을 `find -newer`로 확인). 두 빌드는 `data.json`을 읽지 않습니다.
+- `anchors.py`, `see_also.py`(OK: 74 links), `build_site.py ch6 ch7`을 돌렸습니다. `out/`의 파일 223개는 돌리기 전과 sha256까지 같고, `anchors.json`과 `publish_files.json`도 그대로입니다. 게시한 두 파일은 decks 단계들이 만들어 둔 바로 그 파일입니다. 주 페이지와 다른 페이지가 바뀌지 않았으므로 따로 알아볼 것이 없었습니다.
+
+### 검사 (2026-11-27)
+
+- `test_site.py` 14,547개 확인 ALL CHECKS PASSED. `test_decks.py` 11,578개 확인 ALL CHECKS PASSED.
+- 페이지별 시험: 6장 `node test_widgets.js` 통과(all widget checks passed), 7장 `node test_widgets.js` 68 통과, `R/lab`의 `embed.py` OK, `node test_lab.js` ALL CHECKS PASSED.
+- `node check_site.js <폴더> ch6 ch7 --decks=urdf,hw2`: ALL CHECKS PASSED(사이트 안 링크 33개, 새 탭 링크 4개, 18:28~18:47). 1280px와 400px, 밝은 테마와 어두운 테마에서 콘솔 오류와 가로 스크롤이 없습니다. 수식은 6장 366개, 7장 402개이고 오류가 없습니다. 그림은 174개, 148개이고 깨진 것이 없습니다. 위젯은 6장 9개, 7장 15개가 모두 반응합니다.
+- 같은 실행의 슬라이드 줄 검사(이 단계가 `check_site.js`에 넣은 것): 네 화면을 합쳐 줄 64개, 축소판 1,192개(298개를 네 화면에서)의 링크와 번호와 대체 글과 풍선 글, 스프라이트 칸이 교안 기록과 같습니다. 축소판 그림 442번을 스프라이트의 그 칸과 픽셀로 견주었습니다(밝은 1280px 화면에서는 298개 모두, 나머지 세 화면에서는 줄마다 첫째, 둘째, 마지막). 링크 200개를 눌렀습니다. 화면마다 줄 제목 16개, 줄의 마지막 축소판 16개, 둘째 축소판 2개, 실험실 블록의 슬라이드 링크 16개입니다. 슬라이드 보기가 그 쪽에서 멈추고, 그 쪽이 막대 아래에 보이고, 그림이 그려져 있습니다.
+- 실험실 블록과 재생: `node check_lab_page.js --serve ../../site/out <키>/index.html <폴더>`를 `--csp` 없이 한 번, 붙여서 한 번 돌렸습니다. 네 번 모두 OK입니다. 6장은 `--replays 4`로 블록 5개, 예제 36개, 재생 4개가 모두 준비되고 캔버스 4개가 그려집니다. 7장은 블록 5개, 예제 30개이고 3D 화면이 없습니다.
+- 게시 뒤의 사이트를 흉내 낸 링크 검사(스크래치의 `linkB/linkcheck.py`): 새 `ch6`, `ch7`과 이미 게시된 `index`, `day2`, `ch4`, `ch5`(로컬 파일이 게시본과 같음), 게시본 그대로인 `wiki`, `materials`, `linalg`, `trainer`(판 15에서 받은 사본, sha256이 지금 목록과 같음)를 함께 놓았습니다. 두 페이지의 상대 링크와 그림을 모두 따라가면 파일과 앵커가 다 있습니다. 다른 페이지에서 두 페이지로 오는 링크(주 페이지 198개, 3장 6개, 4장 8개, 5장 10개, 위키 5개, 자료실 4개, 노름과 랭크 2개, 꺼내는 순서 2개)의 앵커도 새 빌드에 모두 있습니다. 게시본에 있던 `id`(115개, 105개)는 하나도 없어지지 않았습니다.
+- 본 그림: `check_site.js`의 6장 슬라이드 줄 처음과 끝(1280px 밝은 테마), 6장 슬라이드 줄(400px 어두운 테마), 7장 슬라이드 줄 끝(400px 밝은 테마), 7장 맨 위(1280px 어두운 테마), 6장 맨 위(400px 밝은 테마), 6장 25차시 실험실 블록의 b08 재생(400px 어두운 테마). 모두 표시와 맞습니다.
+
+### 게시 전에 읽은 것
+
+- 두 장 페이지는 게시본과 다른 곳을 모두 읽었습니다. 스크래치의 `linkB/diff_read.py`가 게시본과 새 파일을 태그와 줄 단위 조각으로 나누어 견주고, 같지 않은 조각을 모두 적습니다. 같은 조각과 더해진 조각을 이으면 새 파일이, 같은 조각과 빠진 조각을 이으면 게시본이 바이트까지 다시 나오는지 스크립트가 확인합니다. 게시본 사본은 크기와 sha256으로 목록의 파일과 같음을 확인했습니다.
+- 6장은 567,183바이트 가운데 515,215바이트가 게시본과 같은 조각이고 51,968바이트가 새 조각입니다(빠진 것 3,054바이트). 7장은 469,797바이트 가운데 420,924바이트가 같고 48,873바이트가 새 조각입니다(빠진 것 1,703바이트). 두 읽기 사본(23KB, 22KB)을 처음부터 끝까지 읽었습니다.
+- 읽기 사본이 줄여 적는 것은 슬라이드 줄의 축소판 항목 하나뿐입니다(298개). 값만 적고, 틀에 값을 넣으면 원문과 같은지 확인합니다.
+- 주 페이지는 게시본과 바이트까지 같아서 다시 읽지 않았습니다. site:linkA가 끝까지 읽은 파일입니다.
+- 게시를 막을 것은 없었습니다.
+
+### check_site.js에 넣은 슬라이드 줄 검사
+
+- 전에는 4장의 줄만 보았습니다. 이제 이름 준 페이지 가운데 수업 색인이 교안 차시를 잇는 페이지(장 페이지)마다, 네 화면에서 같은 검사를 합니다. site:linkA가 스크래치의 `linkA/strips_check.js`로 하던 검사를 옮긴 것입니다.
+  - 줄의 수, 자리(차시 제목 아래), 쪽 범위, 제목 글이 `R/course-index/data.json`과 같은지 봅니다.
+  - 축소판마다 링크, 번호, 대체 글(alt), 풍선 글(title)이 교안 기록(`SP/decks/data/<id>.json`)과 같은지, 그림 틀이 스프라이트의 제 칸을 정확히 보여 주는지(DOM의 위치와 크기로 계산) 봅니다.
+  - 축소판 화면을 스프라이트의 그 칸과 픽셀로 견줍니다. 1280px 밝은 테마에서는 모두, 나머지 화면에서는 줄마다 첫째, 둘째, 마지막입니다. 이웃 칸으로 잘못 통과하지 않는지도 한 번 확인합니다.
+  - 실험실 블록의 슬라이드 문구가 모두 링크인지, 그 수가 단독 빌드의 문구 수와 같은지, 있는 쪽을 가리키는지 봅니다.
+  - 줄 제목 모두, 줄마다 마지막 축소판, 가운데 줄의 둘째 축소판, 실험실 블록의 슬라이드 링크 모두를 눌러 슬라이드 보기가 그 쪽에서 멈추는지 봅니다.
+- 4장만 보던 검사(16차시 줄의 둘째 축소판과 첫 실험실 링크)는 이 검사에 들어 있습니다. 이름 준 페이지의 줄 수가 `data.json`과 같은지는 모든 페이지에서 봅니다. 그래서 차시가 없는 페이지(위키 등)에 줄이 생겨도 잡힙니다.
+- `--strips=sample`을 주면 정적 검사는 그대로 하고 링크는 페이지마다 줄 하나와 실험실 링크 하나만 누릅니다. 짧게 돌릴 때 씁니다. 기본은 모두 누르는 쪽입니다.
+- 마지막 줄 앞에 슬라이드 줄 검사의 합계를 한 줄 적고, `report.json`에 `stripCount`를 넣습니다.
+- 축소판의 픽셀 차이 한계는 10입니다(슬라이드와 표지는 8 그대로). 6장과 7장의 축소판 298개 가운데 가장 큰 차이가 7.94(28차시 보강 11쪽, 1280px 밝은 테마)여서 여유를 두었습니다. 다른 칸을 보여 주는 축소판은 이웃 칸과의 비교에서 걸립니다.
+- 3장, 4장, 5장 회귀 검사: `node check_site.js <폴더> day2 ch4 ch5 --decks=urdf28,hw`가 ALL CHECKS PASSED로 끝났습니다(18:54~19:16, 사이트 안 링크 58개, 새 탭 링크 7개). 네 화면을 합쳐 줄 64개, 축소판 892개, 픽셀 비교 367번, 실험실 블록의 슬라이드 링크 112개를 보았고 링크 252개를 눌렀습니다. 세 페이지는 게시본과 같아서 다시 게시하지 않았습니다. 로그는 스크래치의 `linkB/check245.log`입니다.
+- 검사기 변이 시험: 6장 사본(스크래치의 `linkB/mut`)에 결함 다섯 개를 심고 `--strips=sample`로 돌렸습니다(19:17~19:22). 다섯 개를 네 화면에서 모두 잡았고, 다른 실패는 없었습니다. 실패는 24줄입니다. 스프라이트 칸 결함은 화면마다 두 줄(칸의 자리, 픽셀 비교)로 나옵니다. 심은 것은 축소판 링크의 쪽 번호(26차시 줄의 첫 축소판), 줄 제목의 쪽 범위(27차시), 풍선 글(28차시 줄의 28번째), 스프라이트 칸(27쪽), 실험실 블록 슬라이드 링크의 쪽 번호입니다. 로그는 스크래치의 `linkB/mutcheck.log`입니다.
+- 이 단계는 19:24에 서버 과부하 오류(529)로 끊겨 보고를 돌려주지 못했습니다. 위의 두 줄은 메인 세션이 두 로그를 보고 19:38에 적었습니다. 메인 세션이 그 뒤에 돌린 `test_site.py`는 14,547개 확인 ALL CHECKS PASSED입니다.
+
+### 다음 단계가 알아야 할 것
+
+- `R/published.json`의 `ch6`, `ch7`의 `updated`는 2026-11-27 그대로입니다. 오늘 날짜가 이미 적혀 있어 파일을 고치지 않았습니다.
+- 새 검사를 모두 돌리면 장 페이지 둘에 20분쯤 걸립니다(이번 6장과 7장 실행은 19분). 페이지 하나만 볼 때는 `--strips=sample`이 빠릅니다.
+- `REVIEW.md`는 08:45의 점검 기록 그대로입니다. 4절 "다음 게시 단계가 할 것"의 세 페이지(3장, 6장, 7장)는 site:linkA와 이 단계가 모두 게시했습니다.
+- 스크래치의 `linkB/` 폴더에 검사 로그, 스크린숏, 읽기 사본, 스크립트가 있습니다. 진행 기록은 `run3/site-linkB.progress.md`입니다. 스크래치는 지워질 수 있습니다.
+
+### 남은 것
+
+- **네 페이지는 아직 판 11의 빌드입니다.** `wiki`, `materials`, `linalg`, `trainer`의 `index.html`은 게시본과 `out/`이 다릅니다. 게시본과 `out/`의 크기는 차례로 위키 248,913과 246,425, 자료실 222,741과 221,219, 노름과 랭크 170,115와 168,757, 꺼내는 순서 152,207과 151,659바이트입니다. 다음 게시 단계(site:linkC)의 몫입니다.
+- 팀프로젝트 교안 넷(`team1`~`team4`)이 주 페이지의 교안 목록과 슬라이드 보기에 "수업 기록 없음"으로 나오는 것은 그대로입니다. site:linkC가 고칩니다.
+- `REVIEW.md` 4절 "다음에 각 페이지를 다시 빌드할 때 할 것"의 항목들과 4장 본문의 두 가지(읽기 전에의 만드는 사람용 글, en 대시 2개)는 이번 실행의 일이 아니어서 그대로입니다. 5장의 파일 이름 링크가 접힌 코드 블록에 닿는 것도 그대로입니다.
+- 클로드 화면(claude.ai)에서 판 17을 직접 열어 보지는 못했습니다. 학습자가 6장과 7장에서 슬라이드 줄의 축소판이 보이는지, 축소판을 누르면 슬라이드 보기가 그 쪽에서 열리는지, 두 페이지의 위젯(`widgets.js`)과 6장의 3D 재생이 도는지 확인해야 합니다.
+- `SP/HANDOFF.md`와 `CLAUDE.md`에 판 17을 적는 일은 메인 세션의 몫입니다.

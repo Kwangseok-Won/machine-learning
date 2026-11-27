@@ -1,0 +1,28 @@
+    <header class="hero">
+      <p class="eyebrow">로봇 기초 복습 · 수업일 2026-11-23(월)~11-25(수) 오전 · 교재 7장 하드웨어 (21~25차시)</p>
+      <h1>7장 하드웨어: 서보, 센서, 직렬 통신</h1>
+      <p>4장의 MuJoCo에서는 ctrl 한 줄이면 관절이 움직였습니다. 이 장은 그 한 줄 뒤에서 일어나는 일을 차례로 봅니다. 서보의 전원과 전선, PWM과 버스 서보에서 시작해 직렬 통신(UART)과 Feetech 패킷을 지납니다. 그다음 가짜 서보 버스로 눈금과 보정을 익히고, 50Hz 제어 고리와 재시도, IMU를 거쳐, 마지막 25차시에 SO-101과 myCobot 280, 가상 SO-101 팔과 감시견(watchdog)까지 갑니다.</p>
+      <p>각 차시는 이 차시가 푸는 문제, 핵심 내용과 식, 예제, 직접 실행, 확인 문제, 자주 하는 실수 순서입니다. 예제 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판이고, 이 페이지에서는 실행할 수 없습니다. 코드 블록을 펼치면 영문 코드와 이 컴퓨터에서 영문판을 돌린 출력이 함께 나옵니다. 본문 안의 한국어 출력은 수업 판(한국어 이름)을 돌린 출력입니다. 실물 하드웨어 없이 모든 예제가 돌아가는 것은 컴퓨터 안의 가상 직렬 포트와 그 건너편에서 대답하는 가짜 서보 덕분입니다.</p>
+      <p>차시마다 맨 앞에 그 차시의 학습 목표를, 끝에 차시 정리를 교안에서 옮겨 두었습니다. 그 뒤에는 강의 코드 실험실(class code lab) 블록이 있습니다. 실험실 블록은 그 차시의 수업 예제마다 책의 절, 영문 파일 이름(누르면 이 페이지의 코드 블록으로 갑니다), 강의실 서버에서 돌린 결과를 적습니다. 강의실 서버는 Windows라서 가상 직렬 포트(<code>os.openpty</code>)를 쓰는 예제 8개가 멈췄고, 첫 연결 파일은 pymycobot이 없어 멈췄습니다. 코드 블록에 실린 출력은 이 컴퓨터에서 영문판을 돌린 것이고, 가상 직렬 포트가 필요한 예제는 WSL에서 돌렸습니다. 이 장에는 3D 재생(replay)과 실시간 실험 장면(live scene)이 없습니다. 교안 그림 가운데 뜻이 그림에 담긴 것(7장 전체 구조, 9바이트 패킷이 선 위에서 보이는 모양)은 다시 그려 해당 절에 넣었습니다.</p>
+      <dl class="days">
+        <dt>21차시</dt><dd>2026-11-23(월) 오전, 6장 28차시를 마친 뒤</dd>
+        <dt>22차시</dt><dd>2026-11-23(월) 오전에 앞부분(UART, 전송 시간, 바이트 순서, 음수 표현), 2026-11-24(화) 오전에 슬라이드 18부터 끝까지</dd>
+        <dt>23차시</dt><dd>2026-11-24(화) 오전</dd>
+        <dt>24차시</dt><dd>2026-11-24(화) 오전</dd>
+        <dt>25차시</dt><dd>2026-11-25(수) 오전. 같은 날 8장(칼만 필터)으로 넘어갔습니다.</dd>
+      </dl>
+      <p class="plan">교안 2쪽의 하루 구성: 한 차시는 50분이고, 도입 5분, 설명과 시연 30분, 직접 실행 10분, 정리 5분입니다. 준비는 <code>examples/vol3</code>에서 <code>uv sync</code>(pyserial 포함) 한 번이고, 내려받을 것도 Docker도 없습니다. 11-23판 2쪽은 차시마다 예제를 b01~b06, b07~b11과 <code>페테크.py</code>, b12~b15와 <code>가짜서보.py</code>, <code>서보통신.py</code>, b16~b18, b19~b23과 <code>가상팔.py</code>, <code>궤적.py</code>로 나눴습니다. 실험실 사본은 이 도우미 모듈 다섯과 <code>마이코봇프로토콜.py</code>, <code>첫연결.py</code>를 차시 없이 "도구·보충 파일"로 묶었습니다. 이 페이지의 실험실 블록은 11-23판 2쪽의 나눔과 코드 블록의 자리를 따라 이 일곱 파일을 차시에 넣었습니다. 21차시의 그림 "7장 전체 구조"가 이 장의 지도입니다.</p>
+      <p id="widget-note"></p>
+      <ul class="chips">
+        <li>교안 표지는 "5일차"(개정 교안)와 "6일차"(11-23판)이지만 책 7장입니다</li><li>11-23판의 29~33차시가 개정 교안의 21~25차시입니다</li><li>6장의 24~28차시와 차시 번호가 겹칩니다</li><li>교안의 7.13 실습은 원고의 7.12입니다</li><li>가짜 서보 예제는 리눅스, WSL, 맥에서만 돕니다</li>
+      </ul>
+      <div class="box run-local"><strong>내 컴퓨터에서 돌려 보려면</strong>
+        <ol>
+          <li>수업 판은 강의 저장소의 <code>src/07-hardware/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>페테크.py</code> 등)을 불러오므로 그 폴더 안에서 실행합니다.</li>
+          <li>Windows에서 바로 도는 예제는 <code>b01</code>~<code>b08</code>, <code>b10</code>, <code>b11</code>, <code>b13</code>, <code>b15</code>, <code>b18</code>, <code>b22</code>, <code>b23</code>, <code>lab21a</code>~<code>lab21d</code>, <code>lab22</code>, <code>lab23b</code>, <code>lab24c</code>입니다. numpy와 matplotlib만 있으면 됩니다.</li>
+          <li>가상 직렬 포트(<code>os.openpty</code>)를 쓰는 예제(<code>b09</code>, <code>b12</code>, <code>b14</code>, <code>b16</code>, <code>b17</code>, <code>b19</code>~<code>b21</code>, <code>lab23a</code>, <code>lab23c</code>, <code>lab24a</code>, <code>lab24b</code>, <code>lab25a</code>, <code>lab25b</code>)는 리눅스, WSL, 맥에서만 돕니다. Windows에서는 <code>AttributeError: module 'os' has no attribute 'openpty'</code>로 멈춥니다. pyserial 3.5도 있어야 합니다.</li>
+          <li>강의 저장소의 <code>pyproject.toml</code>에는 pyserial이 없습니다. <code>uv run --with pyserial==3.5 python b12_first_talk.py</code>처럼 더해서 실행하면 될 것으로 봅니다. 이 명령은 해 보지 않았습니다.</li>
+          <li>11-23판 6쪽은 WSL 준비로 <code>wsl --install -d Ubuntu</code>, uv 설치, <code>export UV_PROJECT_ENVIRONMENT=$HOME/vol3-venv</code>(Windows의 <code>.venv</code>와 섞이지 않게), 그래프 한글용 <code>sudo apt install fonts-nanum</code>을 적었습니다.</li>
+        </ol>
+      </div>
+    </header>

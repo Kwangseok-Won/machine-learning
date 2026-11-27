@@ -1,0 +1,432 @@
+# ruff: noqa: E501
+"""Static checks of the deck kit (SP/decks) and of the slide parts of the site (standard library only).
+
+python test_decks.py      the last line is "ALL CHECKS PASSED", or the script exits non-zero with the failures.
+Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, decks_site.py and build_site.py.
+
+1. Decks: every PDF directly in the course repository's docs folder has a record (data/<id>.json) made from the same
+   file (size and sha256), with as many pages as pdftotext counts and as the course index says. The PDFs left out on
+   purpose (gen_data.EXCLUDED_PDFS) are the exception: they are in no list, and gen_data.py still stops on a PDF
+   that is neither a deck nor excluded.
+2. Images: every page's image and thumbnail lie inside their sprite (sizes read from the WebP headers), in the order
+   of the pages; the sprites in img/ and out/decks/ are the files the record lists (size and sha256).
+3. Text: every page has text, or is listed as image-only; the text is normalised (no CR, tab, U+FFFE, no-break or
+   zero-width space, no double space, no blank line); pages taken from pdftotext are the ones listed.
+4. Viewers: out/decks/<id>/index.html has one slide #p1..#pN in order, each with its own sprite and offset classes,
+   alt text, page number and text; every link into a viewer anywhere in out/ points to an existing slide.
+5. search.json covers every page of every deck with the record's text; out/decks has the same copy.
+6. Chapter pages: one strip per deck session whose study link points into the page, with every page of the
+   session's range; every lab slide reference became a link; the page sources carry no site-only markup.
+7. Limits: the site fits one version (files, bytes), every batch of decks_site.BATCHES fits one publish, no file
+   is too large; .gitignore keeps the rendered images out of git.
+8. Copy rules on the Korean UI text the kit adds (decks_site.WORDS, the main page's slide section and search
+   script). The slide text itself is quoted material and is not checked.
+9. Nothing is left of a deck that is not in the course index (an excluded PDF, a deck that was taken out): no
+   record, image, viewer, publish entry, path or file name anywhere in data/, img/, out/ or the course index data.
+   The main page names as many decks and pages as there are, and lists exactly those decks.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import decks_site
+
+HERE = Path(__file__).resolve().parent
+SP = HERE.parent
+OUT = decks_site.OUT
+sys.path.insert(0, str(SP / "site"))
+import see_also  # noqa: E402
+
+DOCS = Path("C:/opt/sesac/robotics/docs")
+COURSE_INDEX = SP / "robotics" / "course-index"
+sys.path.insert(0, str(COURSE_INDEX))
+import gen_data  # noqa: E402  (DECKS and EXCLUDED_PDFS; importing it runs nothing)
+
+FAILS: list[str] = []
+COUNT = {"n": 0}
+
+
+def ok(cond: bool, what: str) -> None:
+    COUNT["n"] += 1
+    if not cond:
+        FAILS.append(what)
+
+
+def webp_size(data: bytes) -> tuple[int, int]:
+    """Width and height from a WebP file's header (simple lossy, lossless or extended format)."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        raise ValueError("not a WebP file")
+    chunk = data[12:16]
+    if chunk == b"VP8X":
+        return 1 + int.from_bytes(data[24:27], "little"), 1 + int.from_bytes(data[27:30], "little")
+    if chunk == b"VP8 ":
+        if data[23:26] != b"\x9d\x01\x2a":
+            raise ValueError("VP8 start code missing")
+        return int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+    if chunk == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    raise ValueError(f"unknown WebP chunk {chunk!r}")
+
+
+def pdf_page_count(pdf: Path) -> int:
+    run = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, check=True)
+    return run.stdout.count(b"\f")
+
+
+class Tags(HTMLParser):
+    """Start tags outside scripts: (tag, attributes)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+
+def tags_of(html: str) -> list:
+    parser = Tags()
+    parser.feed(html)
+    return parser.tags
+
+
+# ------------------------------------------------------------------------------------------------ 1-3
+def check_records(index: dict, records: dict) -> None:
+    listed = [d["id"] for d in index["decks"]]
+    excluded = set(gen_data.EXCLUDED_PDFS)
+    ok(sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in excluded) == sorted(d["file"] for d in index["decks"]),
+       "the PDFs in docs (without gen_data.EXCLUDED_PDFS) and the course index decks differ")
+    ok([(d["id"], d["file"], d["pages"]) for d in gen_data.DECKS] == [(d["id"], d["file"], d["pages"]) for d in index["decks"]],
+       "data.json does not follow gen_data.DECKS; run gen_data.py")
+    ok(not excluded & {d["file"] for d in index["decks"]}, "an excluded PDF is a deck of the course index")
+    ok(list(records) == listed, f"records {list(records)} do not follow the course index decks {listed}")
+    for deck in index["decks"]:
+        rid = deck["id"]
+        record = records.get(rid)
+        if not record:
+            ok(False, f"{rid}: no data/{rid}.json")
+            continue
+        pdf = DOCS / deck["file"]
+        ok(record["file"] == deck["file"], f"{rid}: file {record['file']}")
+        ok(pdf.stat().st_size == record["size"], f"{rid}: the PDF size changed; run gen_decks.py")
+        ok(hashlib.sha256(pdf.read_bytes()).hexdigest() == record["sha256"], f"{rid}: the PDF changed; run gen_decks.py")
+        count = pdf_page_count(pdf)
+        ok(count == record["page_count"] == len(record["pages"]) == deck["pages"],
+           f"{rid}: pdftotext counts {count} pages, the record {record['page_count']} ({len(record['pages'])}), the index {deck['pages']}")
+        ok([p["n"] for p in record["pages"]] == list(range(1, record["page_count"] + 1)), f"{rid}: page numbers out of order")
+        check_images(rid, record)
+        check_text(rid, record)
+
+
+def check_images(rid: str, record: dict) -> None:
+    for kind in ("sprites", "thumbs"):
+        for item in record[kind]:
+            for folder in (HERE / "img" / rid, OUT / "decks" / rid):
+                f = folder / item["file"]
+                if not f.exists():
+                    ok(False, f"{rid}: {f} missing")
+                    continue
+                data = f.read_bytes()
+                ok(len(data) == item["bytes"] and hashlib.sha256(data).hexdigest() == item["sha256"], f"{rid}: {f} is not the recorded file")
+                ok(webp_size(data) == (item["w"], item["h"]), f"{rid}: {f} is {webp_size(data)}, recorded {item['w']}x{item['h']}")
+    sprites = {s["file"]: s for s in record["sprites"]}
+    thumbs = {t["file"]: t for t in record["thumbs"]}
+    for page in record["pages"]:
+        n = page["n"]
+        for key, table in (("image", sprites), ("thumb", thumbs)):
+            place = page[key]
+            sprite = table.get(place["sprite"])
+            if not sprite:
+                ok(False, f"{rid} p{n}: {key} sprite {place['sprite']} not listed")
+                continue
+            inside = place["x"] >= 0 and place["y"] >= 0 and place["x"] + place["w"] <= sprite["w"] and place["y"] + place["h"] <= sprite["h"]
+            ok(inside, f"{rid} p{n}: {key} region {place} outside {sprite['file']} ({sprite['w']}x{sprite['h']})")
+            first, last = sprite["pages"]
+            ok(first <= n <= last, f"{rid} p{n}: {key} in {sprite['file']}, which holds pages {first}-{last}")
+            k = n - first
+            if key == "image":
+                ok(place["x"] == 0 and place["y"] == k * place["h"], f"{rid} p{n}: image not at its place in the strip")
+            else:
+                cols = sprite["cols"]
+                ok(place["x"] == (k % cols) * place["w"] and place["y"] == (k // cols) * place["h"], f"{rid} p{n}: thumbnail not at its grid cell")
+    ok(len({p["image"]["w"] for p in record["pages"]}) == 1, f"{rid}: pages of different widths")
+
+
+BAD_TEXT = re.compile("[\r\t\ufffe\u00a0\u200b\u200c\u200d\u2060\ufeff\u3000]|  |\n\n|^ | $| \n|\n ")
+
+
+def check_text(rid: str, record: dict) -> None:
+    empty = [p["n"] for p in record["pages"] if not p["text"]]
+    ok(empty == record["image_only"], f"{rid}: pages without text {empty}, listed as image-only {record['image_only']}")
+    for page in record["pages"]:
+        bad = BAD_TEXT.search(page["text"])
+        ok(not bad, f"{rid} p{page['n']}: text not normalised ({bad.group(0)!r} at {bad.start()})" if bad else "")
+        ok(page["chars"] == len(page["text"]), f"{rid} p{page['n']}: chars")
+    from_xpdf = [p["n"] for p in record["pages"] if p.get("source") == "pdftotext"]
+    ok(from_xpdf == record["text_from_pdftotext"], f"{rid}: pdftotext pages {from_xpdf} vs listed {record['text_from_pdftotext']}")
+
+
+# ------------------------------------------------------------------------------------------------ 4-5
+SLIDE_LINK = re.compile(r"(?:^|/)decks/([a-z0-9]+)/index\.html(?:#p(\d+))?$")
+
+
+def check_viewers(index: dict, records: dict) -> None:
+    for rid, record in records.items():
+        path = OUT / "decks" / rid / "index.html"
+        if not path.exists():
+            ok(False, f"{rid}: viewer missing")
+            continue
+        html = path.read_text(encoding="utf-8")
+        n = record["page_count"]
+        ids = re.findall(r'<li class="dk-slide" id="p(\d+)"', html)
+        ok(ids == [str(i) for i in range(1, n + 1)], f"{rid}: viewer slides {ids[:3]}... not p1..p{n}")
+        ok(len(re.findall(r'\bid="p\d+"', html)) == n, f"{rid}: a #p anchor is not unique")
+        imgs = [a for t, a in tags_of(html) if t == "img" and a.get("src", "").endswith(".webp")]
+        ok(len(imgs) == n, f"{rid}: {len(imgs)} slide images for {n} pages")
+        for page, a in zip(record["pages"], imgs, strict=False):
+            place = page["image"]
+            sprite = next(s for s in record["sprites"] if s["file"] == place["sprite"])
+            want = {f"k{place['y'] // place['h']}", f"n{sprite['pages'][1] - sprite['pages'][0] + 1}"}
+            ok(a.get("src") == place["sprite"] and set(a.get("class", "").split()) == want,
+               f"{rid} p{page['n']}: image {a.get('src')} {a.get('class')}, wanted {place['sprite']} {sorted(want)}")
+            ok(a.get("loading") == "lazy" and a.get("alt", "").startswith(f"{page['n']}쪽"), f"{rid} p{page['n']}: lazy loading or alt text")
+        ok(html.count("<pre>") == n - len(record["image_only"]), f"{rid}: text blocks")
+        ok(decks_site.WORDS["eyebrow"] in html and record["file"] in html, f"{rid}: the study-copy label or the file name missing")
+        deck = next(d for d in index["decks"] if d["id"] == rid)
+        if not deck["dates"]:
+            ok(decks_site.WORDS["no_class"] in html, f"{rid}: a deck without class records must say so")
+        for s in deck["sessions"]:
+            ok(f'href="#p{s["page"]}"' in html, f"{rid}: no jump to session {s['n']} (p{s['page']})")
+    links: dict[str, int] = {}
+    for f in sorted(OUT.rglob("*.html")):
+        text = f.read_text(encoding="utf-8")
+        for _tag, a in tags_of(text):
+            href = a.get("href") or ""
+            parts = urlsplit(href)
+            if parts.scheme or not parts.path:
+                continue
+            target = (f.parent / unquote(parts.path)).resolve()
+            m = SLIDE_LINK.search(target.as_posix())
+            if not m or "/decks/" not in target.as_posix():
+                continue
+            where = f.relative_to(OUT).as_posix()
+            links[where] = links.get(where, 0) + 1
+            rid = m.group(1)
+            record = records.get(rid)
+            ok(record is not None and target.exists(), f"{f.relative_to(OUT)}: link {href} to a missing viewer")
+            if record and parts.fragment:
+                page = re.fullmatch(r"p(\d+)", parts.fragment)
+                ok(bool(page) and 1 <= int(page.group(1)) <= record["page_count"], f"{f.relative_to(OUT)}: link {href} to no slide")
+    ok(links.get("index.html", 0) > len(records), f"the main page has {links.get('index.html', 0)} links into the viewers")
+    for key in SOURCES:
+        ok(links.get(f"{key}/index.html", 0) > 0, f"{key}: no links into the viewers")
+    print(f"slide links checked: {sum(links.values())} in {len(links)} pages")
+
+
+def check_search(records: dict) -> None:
+    data = json.loads((HERE / "data" / "search.json").read_text(encoding="utf-8"))
+    ok([d["id"] for d in data["decks"]] == list(records), "search.json: decks or order")
+    for d in data["decks"]:
+        record = records.get(d["id"])
+        if record:
+            ok(d["n"] == record["page_count"] == len(d["pages"]), f"search.json {d['id']}: page count")
+            ok(d["pages"] == [p["text"] for p in record["pages"]], f"search.json {d['id']}: text differs from the record")
+            ok(d["title"] == record["title"] and d["short"] == record["short"], f"search.json {d['id']}: names")
+    ok((OUT / "decks" / "search.json").read_bytes() == (HERE / "data" / "search.json").read_bytes(), "out/decks/search.json is not data/search.json")
+    ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
+    covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
+    size = webp_size((HERE / "img" / "covers.webp").read_bytes())
+    ok(size == (covers["w"], covers["h"]) and set(covers["decks"]) == set(records), "covers.json")
+
+
+# ------------------------------------------------------------------------------------------------ 6
+SOURCES = {"day2": "robotics/day2/page/kinematics.web.html", "ch4": "robotics/ch4/page/mujoco.html",
+           "ch5": "robotics/ch5/page/ros2.html", "ch6": "robotics/ch6/page/urdf.html", "ch7": "robotics/ch7/page/hardware.html"}
+
+
+def check_chapters(index: dict, records: dict) -> None:
+    for key, source in SOURCES.items():
+        html = (OUT / key / "index.html").read_text(encoding="utf-8")
+        want = decks_site.session_strips(key, "../", records, index)
+        got = re.findall(r'<aside class="sslide"[^>]*data-deck="([^"]+)" data-session="(\d+)" data-pages="(\d+)-(\d+)">(.*?)</aside>', html, re.DOTALL)
+        ok(len(got) == sum(len(v) for v in want.values()) and len(got) > 0, f"{key}: {len(got)} strips, wanted {sum(len(v) for v in want.values())}")
+        for deck, _session, a, b, inner in got:
+            thumbs = re.findall(r'<a class="sslide-a" href="\.\./decks/([a-z0-9]+)/index\.html#p(\d+)"', inner)
+            ok(thumbs == [(deck, str(n)) for n in range(int(a), int(b) + 1)], f"{key}: strip {deck} {a}-{b} links {thumbs[:2]}...")
+        for anchor, strips in want.items():
+            head = html.find(f'id="{anchor}"')
+            nxt = html.find("<h2", head + 10)
+            section = html[head:nxt if nxt > 0 else len(html)]
+            ok(section.count('<aside class="sslide"') == len(strips), f"{key}: section {anchor} has {section.count('<aside class=\"sslide\"')} strips, wanted {len(strips)}")
+        ok('<span class="lab-deck-ref"' not in html, f"{key}: a lab slide reference stayed plain text")
+        ok(html.count('<a class="lab-deck-ref"') > 0, f"{key}: no lab slide links")
+        ok(decks_site.STRIP_CSS.strip()[:40] in html, f"{key}: strip styles missing")
+        text = (SP / source).read_text(encoding="utf-8")
+        ok("sslide" not in text and "decks/" not in text, f"{source}: site-only markup in the page source")
+        ok(text.count('<span class="lab-deck-ref"') > 0, f"{source}: the lab blocks' slide references are not marked")
+    main = (OUT / "index.html").read_text(encoding="utf-8")
+    ok("sslide" not in main.split("</style>", 1)[1], "the main page must not carry strips")
+    ok('<span class="chip">' not in main, "a page number on the main page does not link to its slide")
+
+
+# ------------------------------------------------------------------------------------------------ 7-8
+def check_limits(records: dict) -> None:
+    lim = decks_site.LIMITS
+    files = [f for f in OUT.rglob("*") if f.is_file()]
+    total = sum(f.stat().st_size for f in files)
+    ok(len(files) <= lim["version_files"] and total <= lim["version_bytes"], f"out/: {len(files)} files, {total:,} bytes over a version's limits")
+    for f in files:
+        size = f.stat().st_size
+        cap = lim["text_bytes"] if f.suffix in (".html", ".json", ".js", ".css", ".txt") else lim["binary_bytes"]
+        ok(size <= cap, f"{f.relative_to(OUT)}: {size:,} bytes over the per-file limit")
+    covered = set()
+    for name, ids in decks_site.BATCHES.items():
+        batch = decks_site.batch_files(name, records)
+        ok(len(batch) <= lim["publish_files"] and sum(batch.values()) <= lim["publish_bytes"],
+           f"batch {name}: {len(batch)} files, {sum(batch.values()):,} bytes over one publish")
+        covered |= set(ids)
+    ok(covered == set(records), f"the batches leave out {sorted(set(records) - covered)}")
+    on_disk = {f.relative_to(OUT / "decks").as_posix() for f in (OUT / "decks").rglob("*") if f.is_file()}
+    in_batches = {p.removeprefix("decks/") for name in decks_site.BATCHES for p in decks_site.batch_files(name, records) if p.startswith("decks/")}
+    ok(on_disk == in_batches, f"files under out/decks outside every batch: {sorted(on_disk - in_batches)[:5]}")
+    ignore = (HERE / ".gitignore").read_text(encoding="utf-8").split()
+    ok("img/" in ignore, ".gitignore must list img/")
+    print(f"out/: {len(files)} files, {total:,} bytes; batches: " + ", ".join(
+        f"{n} {len(decks_site.batch_files(n, records))} files {sum(decks_site.batch_files(n, records).values()):,} bytes" for n in decks_site.BATCHES))
+
+
+# ------------------------------------------------------------------------------------------------ 9
+DECK_PATH = re.compile(r"decks/([A-Za-z0-9_-]+)/(?:index\.html|[st]\d+\.webp)")
+TEXT_SUFFIXES = (".html", ".json", ".js", ".css", ".txt")
+
+
+def check_exclusion_rule() -> None:
+    """gen_data.py stops on a PDF it does not know: with one name taken off the exclusion list, that PDF is in the
+    folder and in neither list. (gen_decks.py makes the same check with the same list; it needs the PDFium venv.)"""
+    kept = list(gen_data.EXCLUDED_PDFS)
+    present = [name for name in kept if (DOCS / name).exists()]
+    if not present:
+        return
+    stopped = ""
+    gen_data.EXCLUDED_PDFS = [name for name in kept if name != present[0]]
+    try:
+        gen_data.check_folder()
+    except SystemExit as stop:
+        stopped = str(stop)
+    finally:
+        gen_data.EXCLUDED_PDFS = kept
+    ok(present[0] in stopped, f"gen_data.check_folder() did not stop on the unlisted PDF {present[0]} ({stopped!r})")
+    try:
+        gen_data.check_folder()
+        fine = True
+    except SystemExit:
+        fine = False
+    ok(fine, "gen_data.check_folder() stops although the folder holds only decks and excluded PDFs")
+
+
+def check_left_out(index: dict, records: dict) -> None:
+    """Nothing is left of a deck that is not in the course index."""
+    known = set(records)
+    stale = sorted(f.stem for f in (HERE / "data").glob("*.json") if f.stem not in known | {"search", "covers"})
+    ok(not stale, f"data/ holds records of decks that are not in the course index: {stale}")
+    stale = sorted(d.name for d in (HERE / "img").iterdir() if d.is_dir() and d.name not in known)
+    ok(not stale, f"img/ holds images of decks that are not in the course index: {stale}")
+    stale = sorted(d.name for d in (OUT / "decks").iterdir() if d.is_dir() and d.name not in known)
+    ok(not stale, f"out/decks holds viewers of decks that are not in the course index: {stale}")
+    publish = json.loads((SP / "site" / "publish_files.json").read_text(encoding="utf-8"))
+    in_out = {f.relative_to(OUT).as_posix() for f in OUT.rglob("*") if f.is_file()} - {"index.html"}
+    ok(set(publish) == in_out, f"publish_files.json and out/ differ: {sorted(set(publish) ^ in_out)[:5]}")
+    texts = {"course-index/data.json": (COURSE_INDEX / "data.json").read_text(encoding="utf-8"),
+             "site/publish_files.json": "\n".join(publish)}
+    for f in sorted(OUT.rglob("*")):
+        if f.is_file() and f.suffix in TEXT_SUFFIXES:
+            texts["out/" + f.relative_to(OUT).as_posix()] = f.read_text(encoding="utf-8", errors="replace")
+    for f in sorted((HERE / "data").glob("*.json")):
+        texts["data/" + f.name] = f.read_text(encoding="utf-8")
+    for where, text in texts.items():
+        for name in gen_data.EXCLUDED_PDFS:
+            ok(name not in text and Path(name).stem not in text, f"{where}: names the excluded PDF {name}")
+        unknown = set(DECK_PATH.findall(text)) - known
+        ok(not unknown, f"{where}: paths into decks that are not in the course index: {sorted(unknown)}")
+    used = ({d["course"] for d in index["decks"]} | {c["course"] for c in index["chapters"]}
+            | {c for day in index["days"] for slot in day["slots"] for c in slot.get("courses", [])})
+    ok(set(index["courses"]) == used, f"course index: courses {sorted(index['courses'])}, but in use {sorted(used)}")
+    template = (COURSE_INDEX / "page.template.html").read_text(encoding="utf-8")
+    styled = set(re.findall(r"^\.t-([a-z0-9]+)\{", template, re.MULTILINE))
+    ok(styled == set(index["courses"]), f"main page template: tag styles {sorted(styled)}, courses {sorted(index['courses'])}")
+    print(f"left-out check: {len(texts)} text files read, {len(gen_data.EXCLUDED_PDFS)} excluded PDFs")
+
+
+def check_main_page(records: dict) -> None:
+    """The main page names as many decks and pages as there are and lists exactly those decks, covers included."""
+    main = (OUT / "index.html").read_text(encoding="utf-8")
+    total = sum(r["page_count"] for r in records.values())
+    ok(f"교안 PDF {len(records)}개, {total}쪽" in main, f"the main page does not name {len(records)} decks and {total} pages")
+    ok(re.findall(r'<a class="sdeck" href="decks/([a-z0-9]+)/index\.html">', main) == list(records), "the main page's deck list")
+    ok(re.findall(r'<article class="deck" id="deck-([a-z0-9]+)"', main) == list(records), "the main page's deck cards")
+    covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
+    ok(covers["count"] == len(records) and [c["index"] for c in covers["decks"].values()] == list(range(len(records))),
+       "covers.json: one cover per deck, in the decks' order")
+    ok(f".sdecks .cover img{{width:{len(records) * 100}%}}" in main, "the main page scales the covers sprite for another number of covers")
+    ok(main.count('src="decks/covers.webp"') == len(records), "the main page's cover images")
+    print(f"decks: {len(records)}, pages: {total}")
+
+
+HANGUL = re.compile("[\uac00-\ud7a3]")
+
+
+def check_copy() -> None:
+    for key, value in decks_site.WORDS.items():
+        for p in see_also.copy_problems(value, f"decks_site.WORDS[{key}]", sentences=key in decks_site.SENTENCES):
+            ok(False, p)
+    main = (OUT / "index.html").read_text(encoding="utf-8")
+    section = re.search(r'<section id="slides">(.*?)</section>', main, re.DOTALL)
+    ok(bool(section), "the main page has no slide section")
+    if section:
+        body = re.sub(r"<style>.*?</style>", "", section.group(1), flags=re.DOTALL)
+        for chunk in re.findall(r"<p>([^<]+)</p>", body):
+            for p in see_also.copy_problems(chunk, "main page slide section", sentences=True):
+                ok(False, p)
+        for chunk in re.findall(r">([^<]*[\uac00-\ud7a3][^<]*)<", body):
+            for p in see_also.copy_problems(chunk, "main page slide section"):
+                ok(False, p)
+    template = (COURSE_INDEX / "page.template.html").read_text(encoding="utf-8")
+    script = template[template.find("// Slide search"):]
+    strings = [s for s in re.findall(r'"([^"\n]*)"', script) if HANGUL.search(s)]
+    ok(len(strings) >= 4, "slide search script: Korean strings not found")
+    for s in strings:
+        for p in see_also.copy_problems(s, "slide search script", sentences=s.endswith(".")):
+            ok(False, p)
+
+
+def main() -> None:
+    index = decks_site.load_index()
+    records = decks_site.load_records()
+    check_records(index, records)
+    check_search(records)
+    check_viewers(index, records)
+    check_chapters(index, records)
+    check_limits(records)
+    check_copy()
+    check_exclusion_rule()
+    check_left_out(index, records)
+    check_main_page(records)
+    if FAILS:
+        print("\n".join(FAILS[:60]))
+        print(f"{len(FAILS)} of {COUNT['n']} checks failed")
+        sys.exit(1)
+    print(f"{COUNT['n']} checks")
+    print("ALL CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()

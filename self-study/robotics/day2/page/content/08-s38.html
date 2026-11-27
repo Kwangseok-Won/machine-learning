@@ -1,0 +1,74 @@
+    <section class="chapter">
+      <h2 id="s38" data-short="3.8 관절 한계, 여유 자유도"><span class="num">3.8</span>관절 한계와 여유 자유도</h2>
+      <p class="lede">한 걸음마다 관절을 한계 안으로 잘라 넣고(clip), 관절이 남는 팔은 손끝을 붙잡은 채 영공간으로 팔 모양만 바꿀 수 있습니다.</p>
+      <p class="where">슬라이드 34~35쪽 · 원고 "관절에는 한계가 있다", "관절이 남을 때: 여유 자유도" · 예제 b21, b22</p>
+
+      <h3>직관 1: 관절 한계</h3>
+      <p>실제 관절은 케이블과 몸체 때문에 정해진 범위에서만 돕니다. 사람 팔꿈치도 한쪽으로만 굽습니다. 3.6절의 수치 역기구학은 관절에 제한이 없다고 가정했습니다. 가장 간단한 처리는 한 걸음 갈 때마다 범위를 넘은 관절을 한계에 붙여 두는 것(<code>np.clip</code>)입니다.</p>
+      <div class="math">\[ q \leftarrow \mathrm{clip}(q + \Delta q,\; q_{\text{lower}},\; q_{\text{upper}}) \]</div>
+      <dl class="symbols">
+        <dt>\(q_{\text{lower}}, q_{\text{upper}}\)</dt><dd>관절마다의 하한과 상한. 코드의 <code>Q_MIN</code>, <code>Q_MAX</code>입니다.</dd>
+        <dt>clip</dt><dd>각 성분을 따로 [하한, 상한] 안으로 잘라 냅니다. 상자 모양 영역으로의 사영(projection)입니다.</dd>
+      </dl>
+      <p>b21의 걸음은 λ = 0.01인 DLS입니다. 시작 (90, 10)도에서 한계를 무시하면 (−357.5, 428.0)도로 수렴합니다. 360도를 더하고 빼면 \(-357.5 + 360 = 2.5\), \(428.0 - 360 = 68.0\)으로 (2.5, 68.0)도와 같은 자세지만, 실제 관절은 그만큼 감겨야 합니다.</p>
+
+      <div class="widget" data-widget="limits"></div>
+
+      <h3>직관 2: 여유 자유도</h3>
+      <p>평면 팔에 링크가 셋(0.4, 0.3, 0.2 m)인데 맞출 것은 손끝 (x, y) 두 개뿐이면 관절이 하나 남습니다. 이 남는 자유도를 여유 자유도(redundancy)라고 합니다. 컵을 쥔 채 팔꿈치를 들어 보면 손은 그대로인데 팔 모양이 바뀝니다. 같은 손끝에 답이 무수히 많고, 손끝을 움직이지 않는 관절 움직임이 생깁니다. 이 움직임의 모임이 야코비안의 영공간(null space)입니다.</p>
+
+      <h3>수학 1: 3링크 순기구학과 야코비안</h3>
+      <div class="math">\[
+\phi_k = q_1 + \dots + q_k,\qquad x = \sum_{k=1}^{3} L_k\cos\phi_k,\qquad y = \sum_{k=1}^{3} L_k\sin\phi_k
+\]</div>
+      <div class="math">\[ J_{1i} = -\sum_{k\ge i} L_k\sin\phi_k,\qquad J_{2i} = \sum_{k\ge i} L_k\cos\phi_k \]</div>
+      <dl class="symbols">
+        <dt>\(\phi_k\)</dt><dd>링크 \(k\)의 바닥 기준 방향. 누적합이고 코드의 <code>cumulative</code>입니다.</dd>
+        <dt>\(L_k\)</dt><dd>링크 길이 (0.4, 0.3, 0.2) m, 코드의 <code>LINK_LENGTHS</code></dd>
+        <dt>\(k \ge i\)</dt><dd>관절 \(i\)를 돌리면 자기 뒤의 링크가 모두 함께 돕니다.</dd>
+      </dl>
+      <p>J는 2×3입니다. 2차원 평면에 화살표(열)가 셋이니, 적어도 한 방향의 조합은 손끝을 움직이지 않습니다.</p>
+
+      <h3>수학 2: 영공간 사영 \(I - J^+J\)</h3>
+      <p>\(N = I - J^+J\)라고 두면 무어-펜로즈 성질 \(JJ^+J = J\) 때문에 다음이 성립합니다.</p>
+      <div class="math">\[ JN = J - JJ^+J = 0 \]</div>
+      <p>아무 관절 속도 \(\mathbf z\)에 \(N\)을 곱한 \(N\mathbf z\)는 손끝을 전혀 움직이지 않습니다. \(N^2 = N\)(한 번 걸러 내면 더 걸러 낼 것이 없음)이고, 계수는 \(3 - 2 = 1\)입니다. 일반적인 여유 자유도 제어 식은 다음과 같습니다.</p>
+      <div class="math">\[ \dot q = J^+\dot{\mathbf x} + (I - J^+J)\,\mathbf z \]</div>
+      <dl class="symbols">
+        <dt>\(N\)</dt><dd>영공간 사영 행렬 (3×3, 관절 공간). 코드의 <code>null_space</code>입니다.</dd>
+        <dt>\(\mathbf z\)</dt><dd>덤으로 하고 싶은 관절 움직임. b22에서는 손목을 조금 돌리는 \((0, 0, 0.002)\)입니다.</dd>
+        <dt>첫 항 / 둘째 항</dt><dd>손끝을 원하는 대로 움직이는 최소 크기의 관절 속도 / 손끝을 건드리지 않는 덤(장애물 피하기, 한계에서 멀어지기, 특이점 비켜 가기)</dd>
+      </dl>
+      <p>손으로 풀어 보기: \(q = (-20.5^\circ, 75.5^\circ, 48.6^\circ)\)에서 \(J = \begin{bmatrix} -0.300 & -0.440 & -0.194 \\ 0.500 & 0.125 & -0.047 \end{bmatrix}\)입니다. 영공간 방향은 두 행 모두와 수직인 벡터이므로 두 행의 외적을 정규화한 \((0.206, -0.510, 0.835)\)입니다. 손목을 +0.835만큼 돌리려면 어깨는 +0.206, 팔꿈치는 −0.510만큼 함께 움직여야 손끝이 그대로입니다. 한 걸음 \(N(0, 0, 0.002)\)는 손목 약 0.08도이고, 300걸음 뒤 손목은 48.6도에서 71.2도가 됩니다. 걷는 동안 자세가 바뀌어 \(N\)도 조금씩 바뀌므로 정확히 24도는 아닙니다.</p>
+
+      <div class="widget" id="w-redundant" data-widget="redundant"></div>
+
+      <h3>코드</h3>
+      <div class="code" data-file="03-kinematics/b21_limits.py"></div>
+      <div class="code" data-file="03-kinematics/b22_redundant.py"></div>
+      <p>b22 반복문의 마지막 줄은 영공간 걸음이 직선 근사라서 쌓이는 아주 작은 손끝 오차를 바로 고치는 보정입니다. 슬라이드에는 이 줄이 빠져 있습니다. 위젯도 같은 보정을 하고, 300걸음 동안 손끝 오차가 1e-14 m 수준에 머무는 것을 시험으로 확인했습니다.</p>
+
+      {{LAB}}
+      <div class="box only"><strong>교재에만 있음</strong>
+        <ul>
+          <li>수치 역기구학은 관절에 제한이 없다고 가정한다는 지적.</li>
+          <li>clip 방법의 한계: 한계에 붙은 관절이 꼼짝 못 해 다른 답을 놓칠 수 있습니다. 더 정교한 방법은 한계를 제약 조건으로 넣은 최적화입니다.</li>
+          <li>사람 팔은 어깨 3, 팔꿈치 1, 손목 3으로 7자유도라서 손끝을 둔 채 팔꿈치를 움직일 수 있습니다.</li>
+          <li>여유의 쓸모: 장애물 피하기, 관절을 한계에서 멀리 두기, 특이점 비켜 가기. 7자유도 협동 로봇이 많이 쓰이는 이유이고 15장(물건 잡기)에서도 씁니다.</li>
+          <li>영공간 걸음 뒤의 오차 보정 줄.</li>
+        </ul>
+      </div>
+      <h3>자주 하는 실수</h3>
+      <ul class="mistakes">
+        <li><code>np.clip</code>을 반복 밖에서 마지막에 한 번만 하면 이미 몇 바퀴 감긴 뒤라 소용이 없습니다. 매 걸음 합니다.</li>
+        <li>각도 감싸기와 한계는 다릅니다. −357.5도는 2.5도와 같은 자세지만 실제 관절은 그만큼 돌아야 합니다.</li>
+        <li>\(I - J^+J\)를 \(I - JJ^+\)로 쓰는 실수. 앞의 것은 3×3(관절 공간), 뒤의 것은 2×2(손끝 공간)라서 모양부터 다릅니다.</li>
+        <li>2×3 J에 <code>np.linalg.inv</code>를 쓰면 오류입니다. <code>pinv</code>를 씁니다.</li>
+        <li>영공간 걸음만 계속하면 직선 근사 오차가 쌓여 손끝이 조금씩 흘러갑니다. 보정 걸음을 함께 둡니다.</li>
+      </ul>
+      <h3>확인 문제</h3>
+      <details class="quiz"><summary>1. b21에서 한계를 무시한 답이 손끝은 맞는데 쓸 수 없는 이유는?</summary><div class="ans">관절이 한 바퀴 넘게 감겨서, 실제 팔이라면 크게 휘둘리고 케이블과 관절 한계를 넘기 때문입니다.</div></details>
+      <details class="quiz"><summary>2. 3링크 평면 팔에서 손끝 위치만 맞추면 영공간의 차원은?</summary><div class="ans">1입니다(관절 3 − 손끝 2).</div></details>
+      <details class="quiz"><summary>3. \((I - J^+J)\mathbf z\)가 손끝을 움직이지 않는 이유는?</summary><div class="ans">\(J(I - J^+J) = J - JJ^+J = 0\)이기 때문입니다. 위젯의 "가장 큰 |J (I − J⁺J)| 성분"이 거의 0으로 나옵니다.</div></details>
+      <p class="where">더 읽을거리 (위키백과, 영어): <a href="https://en.wikipedia.org/wiki/Kernel_(linear_algebra)" target="_blank" rel="noopener">Kernel (linear algebra)</a> · <a href="https://en.wikipedia.org/wiki/Moore%E2%80%93Penrose_inverse" target="_blank" rel="noopener">Moore–Penrose inverse</a> · <a href="https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant" target="_blank" rel="noopener">Jacobian matrix and determinant</a></p>
+    </section>

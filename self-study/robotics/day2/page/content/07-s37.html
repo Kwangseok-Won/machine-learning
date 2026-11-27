@@ -1,0 +1,76 @@
+    <section class="chapter">
+      <h2 id="s37" data-short="3.7 특이점"><span class="num">3.7</span>특이점: 팔을 쭉 폈을 때</h2>
+      <p class="lede">관절을 어떻게 움직여도 손끝이 갈 수 없는 방향이 생기는 자세가 특이점이고, 2링크 팔에서는 det J = L₁L₂ sin θ₂ = 0 일 때입니다.</p>
+      <p class="where">슬라이드 30~33쪽 · 원고 "움직일 수 없는 방향이 생긴다", "의사역행렬이 내놓는 무서운 답", "속도 타원으로 보기", "6자유도 팔의 특이점" · 예제 b17, b18, b19, b20</p>
+      <div class="box session" id="session-8"><strong>8차시 학습 목표</strong><span class="src">슬라이드 29쪽 · 3.7 ~ 3.11절</span>
+        <ul>
+          <li>특이점에서 생기는 일을 행렬식, 특이값, 조건수로 봅니다.</li>
+          <li>특이점 근처에서 의사역행렬과 DLS를 비교하고, 관절 한계와 여유 자유도를 다룹니다.</li>
+          <li>MuJoCo로 우리 계산을 검산하고, 팔이 손끝으로 그림을 그리게 합니다.</li>
+        </ul>
+      </div>
+
+      <h3>직관</h3>
+      <p>팔을 앞으로 쭉 펴면 손끝을 더 앞으로 내밀 수 없습니다. 위아래로는 움직일 수 있습니다. 이런 자세를 특이점(singularity)이라고 합니다. 이때 J의 두 열이 같은 방향(팔에 수직)을 향합니다.</p>
+
+      <h3>수학 1: 왜 \(\det J = 0\)이 특이점인가</h3>
+      <p>2×2 행렬의 행렬식(determinant)은 두 열이 만드는 평행사변형의 넓이(부호 포함)입니다. 두 열이 평행하면 넓이가 0이고, \(J\dot q\)로 만들 수 있는 손끝 속도가 한 직선 위로 줄어듭니다. 그 직선 밖 방향은 어떤 \(\dot q\)로도 만들 수 없습니다. 2링크 팔에서 직접 계산하면 다음과 같습니다.</p>
+      <div class="math">\[
+\det J = (-L_1s_1 - L_2s_{12})(L_2c_{12}) - (-L_2s_{12})(L_1c_1 + L_2c_{12})
+= L_1L_2(s_{12}c_1 - s_1c_{12}) = L_1L_2\sin\theta_2
+\]</div>
+      <p>\(L_2^2 s_{12}c_{12}\) 항은 서로 지워지고, 마지막 단계는 \(\sin(a - b) = \sin a\cos b - \cos a\sin b\)입니다. 그래서 \(\theta_2 = 0\)(쭉 폄)이나 \(180^\circ\)(다 접음)에서 0이고, 어깨 각과는 상관없습니다.</p>
+
+      <h3>수학 2: 특이값, 조건수, 속도 타원</h3>
+      <p>특이값 분해(SVD) \(J = U\Sigma V^\top\)에서 \(\Sigma = \mathrm{diag}(\sigma_1 \ge \sigma_2 \ge 0)\)입니다. 크기 1인 관절 속도 \(\dot q\)를 한 바퀴 돌리면 \(J\dot q\)는 타원을 그립니다. 이 타원을 속도 타원(조작성 타원, manipulability ellipse)이라고 합니다.</p>
+      <dl class="symbols">
+        <dt>\(\sigma_1, \sigma_2\)</dt><dd>특이값. 타원의 두 반지름이고, "그 방향으로 몇 배 늘리는가"입니다.</dd>
+        <dt>\(U\)의 열</dt><dd>타원 축의 방향 (손끝 공간)</dd>
+        <dt>\(V\)의 열</dt><dd>그 축을 만드는 관절 속도의 방향 (관절 공간)</dd>
+        <dt>\(\kappa = \sigma_1/\sigma_2\)</dt><dd>조건수(condition number). 클수록 특이점에 가깝고 \(\sigma_2 = 0\)이면 무한대입니다.</dd>
+        <dt>계수(rank)</dt><dd>0이 아닌 특이값의 수 = 일차 독립(linearly independent)인 열의 최대 개수 (다른 열들의 조합으로 만들 수 없는 열이 몇 개인가). 3.8절의 2×3 J는 열 셋이 모두 다른 방향을 가리켜도 평면 위에 있으므로 계수가 2입니다.</dd>
+      </dl>
+      <p>정사각 행렬이면 \(|\det J| = \sigma_1\sigma_2\)입니다. 팔꿈치 45도에서 \(0.70368 \times 0.12058 = 0.08485 = \det J\)입니다.</p>
+
+      <div class="widget" data-widget="singular"></div>
+
+      <h3>수학 3: 의사역행렬이 폭발하고 DLS가 막는 이유</h3>
+      <div class="math">\[ J^+ e = \sum_i \frac{1}{\sigma_i}\,\mathbf v_i(\mathbf u_i^\top e) \qquad\text{DLS:}\qquad \frac{1}{\sigma_i}\;\to\;\frac{\sigma_i}{\sigma_i^2 + \lambda^2} \]</div>
+      <p>\(\sigma\)가 작은 방향의 요구는 \(1/\sigma\)배로 부풀려집니다. DLS는 \(\sigma \gg \lambda\)이면 거의 \(1/\sigma\)이고, \(\sigma \ll \lambda\)이면 거의 \(\sigma/\lambda^2 \to 0\)입니다. "그 방향은 비싸니 포기"하는 셈입니다.</p>
+      <p>손으로 풀어 보기, 팔꿈치 1도에서 손끝을 바깥(x)으로 0.1 m/s: \(\sigma_2 = 0.00275\)라서 의사역행렬은 \(0.1/0.00275 = 36.4\) rad/s를 \(\mathbf v_2 = (0.394, -0.919)\) 방향으로 보냅니다. 관절 속도 (14.32, −33.42) rad/s, 팔꿈치가 1초에 5바퀴 넘게 돕니다. DLS λ = 0.05의 배율은 \(0.00275/(0.00275^2 + 0.05^2) = 1.097\)이고, 관절 속도는 (0.04, −0.10) rad/s로 작게 지키는 대신 손끝은 바깥으로 거의 가지 않습니다.</p>
+
+      <div class="widget" id="w-dls" data-widget="dls"></div>
+
+      <h3>코드</h3>
+      <div class="code" data-file="03-kinematics/b17_singular2.py"></div>
+      <div class="code" data-file="03-kinematics/b18_pinv_dls.py"></div>
+      <div class="code" data-file="03-kinematics/b19_ellipse.py"></div>
+      <div class="code" data-file="03-kinematics/b20_singular6.py"></div>
+      <p>b19의 그림(코드 블록을 펼치면 보입니다)은 팔꿈치 100도와 60도에서 어느 쪽으로든 비슷한 통통한 타원을, 25도에서 길쭉한 타원을, 3도에서 거의 선분을 그립니다. 3도에서는 팔 방향으로 거의 움직이지 못합니다. 타원의 두 반지름이 특이값이므로, 슬라이드 32쪽은 일은 팔을 적당히 굽힌 자세에서 시키라고 정리합니다.</p>
+      <p>b20: 손목2가 0도면 손목1과 손목3의 축이 한 줄로 겹쳐 두 관절이 같은 일을 합니다(손목 특이점, 계수 5). 모두 0도면 허리, 손목1, 손목3 축이 모두 한 줄이고 팔도 다 펴져 잃는 방향이 셋입니다(계수 3).</p>
+
+      {{LAB}}
+      <div class="box only"><strong>교재에만 있음</strong>
+        <ul>
+          <li>특이값이 "방향마다 몇 배로 늘리는지"라는 정의와 세 가지 측정법(행렬식, 조건수, 계수)의 설명.</li>
+          <li>\(\sigma/(\sigma^2+\lambda^2)\) 설명. 슬라이드에는 없습니다.</li>
+          <li>타원 그림은 보기 좋게 0.25배로 줄였고, 특이값은 어깨 각과 상관없이 팔꿈치 각으로만 정해집니다.</li>
+          <li>예제 6자유도 팔은 "모두 0도"가 최악의 특이점이라서 3.6절 역기구학의 시작 자세를 0도가 아닌 값으로 골랐습니다.</li>
+          <li>"특이점은 무조건 피해야 하나요?" 상자: 움직임에는 나쁘지만 힘에는 유리할 때가 있습니다. 팔을 쭉 펴서 매달리듯 들면 팔꿈치에 힘이 덜 듭니다. 움직일 수 없는 방향이 곧 힘을 버티기 좋은 방향입니다.</li>
+        </ul>
+      </div>
+      <h3>자주 하는 실수</h3>
+      <ul class="mistakes">
+        <li>2×3처럼 정사각이 아닌 J에는 <code>np.linalg.det</code>을 쓸 수 없습니다. 특이값이나 계수로 판단합니다.</li>
+        <li>\(\det J\)가 0이 아니어도 아주 작으면 이미 위험합니다. 팔꿈치 1도에서 조건수가 277입니다.</li>
+        <li>다 접은 자세(180도)도 특이점입니다. 팔꿈치 170, 179, 180도의 행렬식은 0.02084, 0.00209, 0입니다 (슬라이드 39쪽 과제, 실행으로 확인).</li>
+        <li><code>np.linalg.matrix_rank</code>는 허용 오차를 씁니다. 거의 특이한 자세는 계수가 꽉 차 보여도 작은 특이값을 함께 봅니다.</li>
+        <li>의사역행렬 결과가 "정확"하다고 안전한 것은 아닙니다. 관절 속도의 크기를 늘 함께 봅니다.</li>
+        <li>2장의 짐벌 락(gimbal lock)과 섞는 실수. 짐벌 락은 오일러 각이라는 표현의 특이점이고, 물체는 여전히 모든 방향으로 돌 수 있습니다. 3.7절의 특이점은 팔 자체가 손끝을 어떤 방향으로 못 움직이는 현상입니다. 손목 특이점은 "축 두 개가 겹친다"는 모양만 짐벌 락과 닮았습니다.</li>
+      </ul>
+      <h3>확인 문제</h3>
+      <details class="quiz"><summary>1. 2링크 팔의 \(\det J\)는 어깨 각에 따라 바뀌나요?</summary><div class="ans">바뀌지 않습니다. \(L_1L_2\sin\theta_2\)입니다. 특이점 위젯에서 어깨만 움직여 보세요.</div></details>
+      <details class="quiz"><summary>2. 특이점 근처에서 DLS(λ = 0.05)가 하는 선택은?</summary><div class="ans">비싼 방향(σ가 작은 방향)은 포기하고 관절 속도를 작게 지킵니다 (슬라이드 40쪽 확인 문제).</div></details>
+      <details class="quiz"><summary>3. 손목2만 0도로 편 6자유도 팔의 계수가 5인 이유는?</summary><div class="ans">손목1과 손목3의 축이 한 줄로 겹쳐 같은 일을 하기 때문입니다.</div></details>
+      <p class="where">더 읽을거리 (위키백과, 영어): <a href="https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant" target="_blank" rel="noopener">Jacobian matrix and determinant</a> · <a href="https://en.wikipedia.org/wiki/Singular_value_decomposition" target="_blank" rel="noopener">Singular value decomposition</a></p>
+    </section>

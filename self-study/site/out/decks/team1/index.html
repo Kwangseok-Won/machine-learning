@@ -1,0 +1,696 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>팀프로젝트 1일차: 팀 차터와 저장소 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n6{height:600%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/team1"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>팀프로젝트 1일차: 팀 차터와 저장소 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>팀프로젝트 1일차: 팀 차터와 저장소</h1><p class="dk-lede">교안 파일 팀프로젝트 1일차 팀 차터와 저장소.pdf의 16쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>팀프로젝트 1일차 팀 차터와 저장소.pdf</code></dd><dt>쪽 수</dt><dd>16쪽</dd><dt>파일 저장</dt><dd>2026-11-23 09:03</dd><dt>수업</dt><dd>수업 기록 없음</dd></dl><p class="dk-back"><a href="../../index.html#deck-team1">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="16" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p5">오늘 할 일과 이유</a><span class="j-r">5쪽</span></li><li><a class="j-a" href="#p6">8개 스테이지와 스테이지별 질문</a><span class="j-r">6~7쪽</span></li><li><a class="j-a" href="#p8">실무의 관문(Gate)</a><span class="j-r">8쪽</span></li><li><a class="j-a" href="#p9">실무 직무와 팀 역할</a><span class="j-r">9쪽</span></li><li><a class="j-a" href="#p10">현장 사례: 실제 로봇도 스테이지를 밟는다</a><span class="j-r">10쪽</span></li><li><a class="j-a" href="#p11">팀 차터 예시문 (로봇 A, B, C)</a><span class="j-r">11~13쪽</span></li><li><a class="j-a" href="#p14">산출물 목록(register.md) 예시안</a><span class="j-r">14쪽</span></li><li><a class="j-a" href="#p15">저장소와 환경: 끝난 모습</a><span class="j-r">15쪽</span></li><li><a class="j-a" href="#p16">정리</a><span class="j-r">16쪽</span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 로보틱스 SW 운영 · 팀프로젝트 1주차" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로보틱스 SW 운영 · 팀프로젝트 1주차
+1일차
+팀 차터와
+저장소
+스테이지 01 Discovery · 팀 구성 · 팀 차터 · 산출물 목록 · 저장소
+진행 스테이지 → 오늘 할 일과 이유 → 산출물 예시문(로봇 A·B·C) → 정리 · 제출은 다음 날</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 1일차 팀프로젝트 진행 스테이지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 팀프로젝트 진행 스테이지
+우리 팀프로젝트는 실무와 같은 8개 스테이지를 차례로 거친다. 오늘은 01 Discovery: 무엇을 왜 만드는지 정하고, 팀이 일할
+준비를 한다.
+01 Discovery
+무엇을 왜 만드나
+02 Requirements
+요구를 숫자로
+03 Design
+구조와 인터페이스
+04 Development
+실제로 움직이게
+05 Verification
+요구대로 됐나
+06 Pilot
+사용자 문제를 풀었나
+07 Deployment
+남에게 넘기기
+08 Operation
+운영하고 고치기
+노란 칸 = 오늘 스테이지: 01 Discovery
+읽는 순서: 위 줄 왼쪽 → 오른쪽, 아래 줄 오른쪽 → 왼쪽. 실무에서는 스테이지가 겹치거나 앞 스테이지로 되돌아가기도 한다
+1일차 · 진행 스테이지 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 1장 2</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 1일차 이번 주 안내" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 이번 주 안내
+이번 주는 코드를 거의 짜지 않는다. 무엇을, 왜, 어떻게 만들지를 문서와 MuJoCo 장면으로 정한다.
+일차 스테이지 할 일 왜 산출물
+1 01 팀 차터, 저장소, 산출물 목록 같은 목표·범위·규칙으로 움직이려고 D02 팀 차터, 산출물 목록
+2 01 문제 정의: 사용자, 현재 작업 흐름, 불편 숫자 로봇이 정말 필요한지, 어느 단계를 맡을지 정하려
+고
+D01 v2 문제 정의서
+3 02 요구사항 명세, 판정 함수 사용자의 말을 판정할 수 있는 숫자로 바꾸려고 D03 요구사항 명세
+4 03 장면 v0, 시스템 구조, 안전 개념 모듈을 나눠 맡겨도 어긋나지 않게 하려고 D06·D07·D08, 장면 v0
+5 02 테스트 시나리오, 추적표, 일정과 위험 만들기 전에 확인 방법과 일의 순서를 정하려고 D04·D05
+이번 주 문서가 다음 스테이지(04 Development)에서 AI 코딩 에이전트에게 주는 지시의 원본이 된다. 산출물은 모두 다음 날 제출한다.
+용어 산출물 스테이지마다 내는 문서·파일. D01~D19 번호로 부른다
+1일차 · 이번 주 안내 · 산출물 번호는 &#x27;단계별 산출물과 예시안&#x27; 탭의 목록 3</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 1일차 1" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 1
+로봇 프로젝트 생애주기
+실무 가이드 1~5장 · 산출물 D02 팀 차터
+학습 목표
+실무 로봇 프로젝트의 8단계와 단계마다 묻는 질문을 말한다
+단계마다 산출물과 관문(Gate)이 있다는 것을 안다
+실무 직무와 우리 팀 역할을 짝짓는다
+팀 차터를 쓰고 저장소와 환경을 준비한다</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 1일차 오늘 할 일과 이유" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 오늘 할 일과 이유
+오늘은 팀의 목표·범위·규칙을 문서로 고정하고, 모두가 같은 환경에서 일할 준비를 한다.
+오늘 할 일 왜 하는지 만들어지는 것
+역할 나누기 산출물마다 맡는 사람이 있어야 빠지는 문서가 없다 차터 &#x27;역할&#x27; 칸
+목표 한 줄, 범위(In·Out) 정하기 범위 밖(Out)이 비어 있으면 뒤 스테이지로 갈수록 할 일이 불어난다 차터 &#x27;목표·범위&#x27; 칸
+플랫폼 결정 실무 01의 &#x27;기존 플랫폼 활용 vs 새로 만들기&#x27; 결정. 새로 만드는 만큼 일이 는다 차터 &#x27;플랫폼 결정&#x27; 칸
+일하는 방식 정하기 의견이 갈릴 때 누가 어떻게 정할지 미리 정해야 일이 멈추지 않는다 차터 &#x27;일하는 방식&#x27; 칸
+저장소와 환경 준비 다음 스테이지부터 모두가 같은 코드와 장면으로 일한다 저장소, 팀원 모두의 PC에서 장면 열기
+산출물 목록 만들기 가이드 6장: 문서 이름만이 아니라 책임자·검토자·상태·버전을 함께 관리한다 docs/register.md
+제출은 다음 날 docs/charter.md, docs/register.md, 저장소 주소
+1일차 · 오늘 할 일 5</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 1일차 8개 스테이지와 스테이지별 질문" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 8개 스테이지와 스테이지별 질문
+스테이지마다 답해야 할 질문이 하나씩 있고, 그 답을 적은 것이 산출물이다.
+스테이지 답해야 할 질문 실무 대표 산출물
+01 Discovery 무엇을 왜 만드나, 만들 수 있나 Problem Statement, Project Charter
+02 Requirements 사용자 요구를 엔지니어링 숫자로 PRD·SRS, 추적표, WBS, Risk Register
+03 Design 어떤 구조로, 무엇을 주고받나 System Architecture, ICD, BOM, Safety Concept
+04 Development 실제로 움직이나 Software Build, Unit Test Report
+05 Verification 요구사항대로 만들어졌나 System Verification Report, Defect Log
+06 Pilot 사용자의 문제를 풀었나 UAT, Pilot Test Plan
+07 Deployment 남이 써도 똑같이 되나 Installation·Operation Manual
+08 Operation 운영하며 고치고 있나 Operation·Incident Report, Backlog
+용어 PRD · SRS 제품 요구사항 문서 · 소프트웨어 요구사항 명세 ICD 모듈 사이 인터페이스를 정한 문서 BOM 부품 목록
+1일차 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 3장 6</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 1일차 단계별 업무량 비중" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 단계별 업무량 비중
+개발(04)은 30%다. 그 앞의 정하는 일(01~03)이 28%, 뒤의 확인하는 일(05·06)이 30%다.
+가로 스테이지 · 세로 전체 업무량 비중(%) · 청록 이번 주 단계 · 노랑 개발 · 실무 가이드 2장 표로 그림
+읽는 법
+코드를 쓰는 일은 전체의 3분의 1이 안 된다. 나머지
+는 무엇을 만들지 정하고, 제대로 됐는지 확인하는 일
+이다.
+에이전트 코딩에서는
+04의 코드 작성은 에이전트가 맡는다. 사람에게 남는
+일이 01~03과 05~08이다. 그래서 이 과정은 이 일
+들을 연습한다.
+주의 가이드가 밝힌 계획용 추정치다. 업계 통계가
+아니고, 프로젝트마다 크게 다르다.
+용어 업무량 비중 전체 인력 투입량(사람×개월) 가운데 그 단계가 차지하는 몫
+1일차 · 로봇 프로젝트 생애주기 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 2장 · 그림 effort_share.png (그림_만들기.py) 7</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 1일차 실무의 관문(Gate)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 실무의 관문(Gate)
+실무에서는 산출물을 냈다고 다음 스테이지로 가지 않는다. 관문에서 검토하고 승인해야 넘어간다.
+Gate 검토 시점 핵심 검토 사항 승인 결과
+G1 Feasibility Review 01 끝 사업성, 기술적 실현 가능성 개발 착수 여부
+G2 Requirements Review 02 끝 요구사항 완전성, 추적 가능성 요구사항 확정
+G3 PDR 03 중간 아키텍처와 개념 설계 상세 설계 진입
+G4 CDR 03 끝 상세 설계와 부품 사양 시제품 제작 승인
+G5 Prototype Review 04 끝 시제품 구현과 기능 통합 테스트 진입
+G6 TRR 05 시작 테스트 준비와 환경 공식 테스트 승인
+G7 System Acceptance 05 끝 요구사항 충족과 검증 결과 현장 검증 진입
+G8 Pilot Review 06 끝 현장 성능과 고객 수용성 상용화 승인
+G9 Production Readiness 07 시작 제조·품질·공급망 준비 양산 승인
+G10 Operational Readiness 07 끝 설치·교육·유지보수 준비 운영 전환
+용어 관문(Gate) 다음 스테이지로 갈지 정하는 검토 지점 PDR · CDR · TRR 예비 설계 검토 · 상세 설계 검토 · 시험 준비 검토
+1일차 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 5장 8</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 1일차 실무 직무와 팀 역할" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 실무 직무와 팀 역할
+로봇 프로젝트는 IT 프로젝트보다 직군이 다양하다. 우리 팀의 네 역할은 실무 직무 여러 개를 나눠 맡는다.
+팀 역할 실무 직무(가이드 4장) 이번 주에 맡는 일 주로 맡는 산출물
+PM PM/PO, Project Manager 문제 정의, 요구사항, 일정·위험 D02·D03·D05
+시뮬레이션 System Architect, Robotics Engineer 장면 v0, 모듈 구조, 안전 개념 D06·D07·D08
+개발 Robotics·AI·Software Engineer 저장소, 판정 함수를 에이전트에게 맡기기 저장소, 판정 함수
+QA·운영 QA·Test Engineer, Field Application Engineer 테스트 시나리오, 추적표 D04
+3명 팀은 PM이 QA·운영을 겸한다. 산출물별 작성자와 검토자는 산출물 목록(register.md)에 적는다.
+비전공자에게 가까운 직무 배포·필드 엔지니어(Field Application Engineer)는 06~08 스테이지를 맡는다. 고객 현장 설치, 장애 대응, 운영 리포트가 주
+업무다.
+용어 PO Product Owner. 무엇을 만들지 우선순위를 정하는 사람
+1일차 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 4장 9</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 1일차 현장 사례: 실제 로봇도 스테이지를 밟는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 현장 사례: 실제 로봇도 스테이지를 밟는다
+실제 로봇도 시험 투입 → 현장 검증 → 본격 배치를 차례로 밟고, 넘어갈 때 숫자로 판단한다.
+Boston Dynamics Atlas · 현대차 조지아 공장
+2024-04 전기식 공개 → 2025-10 공장 시험 투입 → 2026-09 공장 안 훈련·시험 센터 →
+2028년 메타플랜트 투입 계획
+2026년 기준 정식 생산이 아니라 훈련·시험 단계다. 처음 할 일은 부품을 순서대로 골라 놓는
+&quot;부품 시퀀싱&quot;이다.
+Figure 02 · BMW 스파턴버그 공장
+판금 부품을 집어 용접 지그에 올리는 일을 했다(1,250시간 이상, 부품 9만 개 이상).
+목표 지표: 한 교대 성공률 99% 이상, 사람 개입 0회.
+8개 스테이지로 읽으면
+사례 지금 스테이지
+Atlas 05~06 (시험·파일럿)
+Figure 02 06 (현장 검증, 지표로 판단)
+두 회사 모두 &quot;잘 된다&quot;가 아니라 성공률·개입 횟수로 판
+단한다. 우리 성공 기준도 숫자로 쓴다(02 스테이지).
+용어 파일럿 실제 현장에서 범위를 정해 시험 운영하는 것 사람 개입 로봇이 못 해서 사람이 손을 대야 한 횟수
+1일차 · 사례: 강의 준비 프로젝트 「로봇 사례집」 19·21번 10</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n6" src="s02.webp" alt="11쪽: 1일차 D02 팀 차터 예시문 · 로봇 A" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 D02 팀 차터 예시문 · 로봇 A
+팀이 실제로 써서 내는 팀 차터 전문이다. 목표 한 줄 · 범위 · 플랫폼 결정 · 역할 · 일하는 방식.
+robot_A/docs/charter.md
+D02 팀 차터 — 음료 진열 로봇팔 팀
+D02 · 팀 차터 · 작성 김(PM) · 검토 팀 전원 · 상태 승인 · v1.0
+목표 한 줄
+새벽 음료 진열을 로봇팔이 맡는 것을 MuJoCo 시뮬레이션으로 입증한다.
+범위
+구분 내용
+한다(In) 병 집기·놓기, 색 구분, 집기 실패 시 재시도, 반복 평가, 운영 리포
+트
+안 한다(Out) 냉장고 문 열기, 모양이 다른 병, 실물 로봇
+플랫폼 결정
+교재 책상 정리 팔 장면을 고쳐 쓴다. 근거: 집기가 이미 검증된 장면이다.
+역할
+역할 이름 맡는 산출물
+PM 김 D02, D03, D05
+시뮬레이션 이 D06, D07, D08
+개발 박 저장소, 판정 함수
+QA·운영 최 D04
+일하는 방식
+- 매일 스크럼: 한 일 / 막힌 일 / 할 일
+- 의견이 갈리면 PM이 결정하고 이유를 회의록에 남긴다
+- 연락: 팀 채널 #team-a / 저장소: github.com/team-a/shelf-bot
+1일차 · 예시문 · 파일 robot_A/docs/charter.md · 숫자는 설명용 가상의 값 11</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n6" src="s02.webp" alt="12쪽: 1일차 D02 팀 차터 예시문 · 로봇 B" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 D02 팀 차터 예시문 · 로봇 B
+팀이 실제로 써서 내는 팀 차터 전문이다. 목표 한 줄 · 범위 · 플랫폼 결정 · 역할 · 일하는 방식.
+robot_B/docs/charter.md
+D02 팀 차터 — 창고 순찰 바퀴 로봇 팀
+D02 · 팀 차터 · 작성 정(PM 겸 QA) · 검토 팀 전원 · 상태 승인 · v1.0
+목표 한 줄
+야간 순찰 1회를 로봇이 대신하고 낙하물 위치를 보고한다.
+범위
+구분 내용
+한다(In) 체크포인트 순회, 라이다로 낙하물 감지·우회, 순찰 기록
+안 한다(Out) 낙하물 치우기, 사람 인식, 충전
+플랫폼 결정
+교재 14장 바퀴 로봇·라이다·경로 추종을 그대로 쓴다. 근거: 내비게이션을 새로 만들
+지 않는다.
+역할 (3명 팀)
+역할 이름 맡는 산출물
+PM 겸 QA 정 D02~D05
+시뮬레이션 한 D06~D08
+개발 오 저장소, 판정 함수
+일하는 방식
+- 매일 스크럼
+- 의견이 갈리면 다수결
+- 연락: 팀 채널 #team-b / 저장소: github.com/team-b/patrol-bot
+1일차 · 예시문 · 파일 robot_B/docs/charter.md · 숫자는 설명용 가상의 값 12</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n6" src="s02.webp" alt="13쪽: 1일차 D02 팀 차터 예시문 · 로봇 C" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 D02 팀 차터 예시문 · 로봇 C
+팀이 실제로 써서 내는 팀 차터 전문이다. 목표 한 줄 · 범위 · 플랫폼 결정 · 역할 · 일하는 방식.
+robot_C/docs/charter.md
+D02 팀 차터 — 바닥 물건 줍는 로봇 팀
+D02 · 팀 차터 · 작성 강(PM) · 검토 팀 전원 · 상태 승인 · v1.0
+목표 한 줄
+퇴근 후 바닥 물건 정리를 로봇이 맡는다.
+범위
+구분 내용
+한다(In) 카메라로 물건 찾기, 이동, 집기, 수거함 넣기
+안 한다(Out) 계단, 무거운·얇은 물건, 자율 지도 작성(SLAM)
+플랫폼 결정
+MuJoCo Menagerie의 Stretch 모델을 쓴다. 근거: 바닥까지 닿는 팔과 이동 바닥이
+함께 있다. 위험: 집기 불안정 → 집기 1회를 먼저 확인한다.
+역할
+역할 이름 맡는 산출물
+PM 강 D02, D03, D05
+시뮬레이션 윤 D06, D07, D08
+개발 장 저장소, 판정 함수
+QA·운영 임 D04
+일하는 방식
+- 매일 스크럼
+- 커밋 전 다른 사람 리뷰 1회
+- 연락: 팀 채널 #team-c / 저장소: github.com/team-c/tidy-bot
+1일차 · 예시문 · 파일 robot_C/docs/charter.md · 숫자는 설명용 가상의 값 13</pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n6" src="s02.webp" alt="14쪽: 1일차 산출물 목록(register.md) 예시안" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 산출물 목록(register.md) 예시안
+가이드 6장은 문서 이름만 적지 말고 책임자 · 검토자 · 상태 · 버전 · 관련 요구사항을 함께 관리하라고 한다.
+ID 산출물 실무 명칭 스테이지 작성 검토 상태 버전
+D01 문제 정의서 Problem Statement 01 개인 → PM 팀 전원 작성 v2
+D02 팀 차터 Project Charter 01 PM 팀 전원 승인 v1.0
+D03 요구사항 명세 PRD / SRS 02 PM QA 작성 v0.1
+D04 요구사항 추적표 Traceability Matrix 02 QA PM – –
+D05 계획·WBS·위험 목록 Project Plan / Risk Register 02 PM 팀 전원 – –
+D06 시스템 구조 System Architecture / ICD 03 시뮬레이션 개발 – –
+D07 장면 구성표 BOM 대응 03 시뮬레이션 PM – –
+D08 안전 개념 Safety Concept 03 시뮬레이션 QA – –
+문서마다 맨 위에 같은 머리말을 붙인다. 예: D03 · 요구사항 명세 · 작성 김PM · 검토 박QA · 상태 검토 · v0.3 · 관련 R-01~R-06 / T-01~T-07
+용어 상태 작성 → 검토 → 승인. 지금 문서가 어디까지 왔는지
+1일차 · 가이드 6장 · 예시안 원본: 커리큘럼 문서 &#x27;단계별 산출물과 예시안&#x27; 탭 (숫자는 설명용 가상의 값) 14</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n6" src="s02.webp" alt="15쪽: 1일차 저장소와 환경: 끝난 모습" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 저장소와 환경: 끝난 모습
+다음 스테이지부터 에이전트가 이 저장소에서 일한다. 오늘은 폴더 뼈대와 실행 환경까지 맞춘다.
+폴더 뼈대
+폴더 들어갈 것
+scenes/ MuJoCo 장면 XML (4일차 장면 v0)
+src/ 로봇 프로그램 (04 스테이지부터)
+tests/ 테스트 (3일차 판정 테스트부터)
+docs/ 산출물 문서: charter.md, register.md …
+logs/ 실행 기록 (05 스테이지부터)
+빈 폴더는 Git에 안 올라가므로 .gitkeep 같은 빈 파일을 하나 넣는다
+환경을 맞추는 명령
+명령 하는 일
+git clone &lt;저장소 주소&gt; 팀 저장소를 내 PC로 내려받기
+uv sync 팀이 정한 파이썬 패키지(mujoco 등)를
+똑같이 설치
+uv run python -m mujoco.viewer --
+mjcf=scenes/&lt;장면&gt;.xml
+장면을 뷰어로 열기 (맥은 python 대신
+mjpython)
+git add · commit · push 차터와 목록을 올려 팀이 함께 보기
+용어 uv 파이썬과 패키지 버전을 팀 전원이 똑같이 맞춰 주는 도구 저장소 코드와 문서를 버전별로 보관하는 곳(Git)
+1일차 · 저장소 뼈대 15</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 16</span><span class="dk-pn"><a href="#p15">이전 쪽</a></span></div><div class="dk-frame"><img class="k5 n6" src="s02.webp" alt="16쪽: 1일차 정리" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1일차 정리
+학습 목표 ① 8개 스테이지 · ② 팀 차터 · ③ 산출물 목록 · ④ 저장소와 환경
+스테이지 Discovery → Requirements → Design → Development → Verification → Pilot → Deployment → Operation. 오늘
+은 01
+차터 목표 한 줄, 범위(In·Out), 플랫폼 결정, 역할, 일하는 방식을 반 쪽에
+목록 산출물마다 작성자·검토자·상태·버전을 register.md 로 관리
+다음 날 제출 ▶ docs/charter.md, docs/register.md, 저장소 주소
+다음 강의 ▶ 2일차 · 문제 정의와 사용자
+1일차 · 정리 16</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 팀프로젝트 1일차 팀 차터와 저장소.pdf(1,954,569바이트, 2026-11-23 09:03 저장, sha256 0cfaa31eb62c171f…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

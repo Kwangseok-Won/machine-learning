@@ -1,0 +1,1080 @@
+{
+ "coverage": "알고리즘 자료 네 개(58쪽)와 '체인룰과 오차역전파'(24쪽), 'CNN'(32쪽)은 pdftotext로 뽑은 글자를 모든 쪽 읽었습니다. 'VGG와 ResNet'(26쪽 중 23쪽), 'nn.Module 기초'(21쪽 중 20쪽), '트랜스포머'(24쪽 중 17쪽)는 쪽마다 앞부분 400~700자까지 읽었습니다. '자동미분'은 61쪽 중 43쪽, 'RNN_LSTM'은 76쪽 중 18쪽, 'RNN 복습'은 44쪽 중 11쪽, '전이학습'은 64쪽 중 16쪽, '텐서'는 63쪽 중 확인 문제 정답 6쪽만 읽었고, 나머지 쪽은 쪽 제목만 보았습니다. 그림과 도표 속 내용은 글자로 뽑힌 만큼만 보았습니다. 오현수 physical AI 강의(10쪽)는 대부분 그림이라 메모 여섯 줄만 읽었습니다. 슬라이드의 숫자 65곳을 코드로 다시 계산했고 2곳이 달랐습니다. README.md, test.md, 1015/today.txt, AI 파일은 연습용 빈 파일이라 목록에서 뺐습니다.",
+ "plan_review": [
+  {
+   "topic": "타겟 넘버 DFS 풀이와 복잡도 분석 (질문 1)",
+   "verdict": "유지",
+   "note": "호출 수 2^(n+1) − 1번(n=20이면 2,097,151번), 시간 O(2^n), 재귀 깊이 O(n)이라는 설명을 코드로 확인했습니다. 가지치기, 딕셔너리 DP, 메모이제이션 풀이도 무작위 입력 300개에서 모두 맞았습니다. 지금은 첫 DFS 풀이만 빈 파일에서 다시 쓰고, 나머지 둘은 사다리 10단계에서 봅니다."
+  },
+  {
+   "topic": "학습자 풀이 아이디어: 중간 합 0 지우기 (질문 3)",
+   "verdict": "고침",
+   "note": "중간 합 0을 지우면 [1, 1, 1], target 1에서 답 3개 중 2개를 놓친다는 지적이 맞습니다(실행해 보니 1개만 남습니다). 고친 규칙은 '중간 합은 하나도 지우지 않고 리스트에 모두 남긴 뒤, 마지막에 target과 같은 것만 센다'입니다."
+  },
+  {
+   "topic": "DFS와 BFS 고르기 (질문 2)",
+   "verdict": "유지",
+   "note": "모든 경우를 세는 타겟 넘버에는 DFS가 자연스럽고, BFS는 가장 짧은 거리를 구할 때 쓴다는 설명이 맞습니다. 사다리 7단계에서 격자 최단 거리 문제로 BFS를 따로 연습하면 과정의 A* 단원과 이어집니다."
+  },
+  {
+   "topic": "수치 미분과 경사하강법 코드 (질문 4)",
+   "verdict": "유지",
+   "note": "기울기 (2, 12), 높이 13에서 11.5636과 14.5236으로 바뀌는 것, 학습률이 0과 1/3 사이일 때만 수렴하는 것을 실행해서 확인했습니다. h는 기울기를 재는 간격이고 걸음은 학습률이라는 구분을 기억해 둡니다."
+  },
+  {
+   "topic": "Roboflow에서 데이터셋과 가중치 받기 (질문 5)",
+   "verdict": "미룸",
+   "note": "인터넷에 접속하지 않아 코드를 확인하지 못했습니다. 과정에서 YOLO 같은 물체 인식 실습을 할 때 공식 문서와 함께 다시 봅니다. API 키를 환경 변수에 두는 습관은 지금부터 지킵니다."
+  },
+  {
+   "topic": "유사도 지표: 코사인, 유클리드, 맨해튼, MSE (질문 6)",
+   "verdict": "유지",
+   "note": "예제 값(코사인 1.0과 0.7071, 거리 99와 1, MSE 4900.5와 0.5)과 '1 − 코사인'과 MSE가 삼각부등식을 깨는 예를 코드로 확인했습니다. 지금은 비교표 네 줄만 익히고, 나머지는 임베딩 검색을 배울 때 봅니다."
+  },
+  {
+   "topic": "2007 교육과정의 최대 난도 수학·물리 경로 (질문 7)",
+   "verdict": "미룸",
+   "note": "학교 과목을 최대치로 쌓는 경로는 과정이 끝나는 2027년 3월 이후로 미룹니다. 같은 대화의 질문 8 답도 학교 과정에 묶인 설계였다고 스스로 고쳤습니다."
+  },
+  {
+   "topic": "주 8~12시간, 10~14개월 6단계 경로 (질문 8)",
+   "verdict": "고침",
+   "note": "과정 기간(2026년 11월~2027년 3월)에는 '파이썬과 코딩테스트 사다리, 선형대수(벡터, 행렬 곱, 2D·3D 회전, 동차변환), 미분과 연쇄법칙' 순서로 줄입니다. 역학·전자·센서와 상태공간, LQR은 과정의 PID, ROS 2 단원에서 필요한 만큼만 보고 나머지는 수료 뒤로 미룹니다. 답의 마지막 순서(수학과 물리, 로봇, PyTorch)는 과정이 이미 PyTorch를 진행 중이므로 과정 순서로 바꿉니다."
+  },
+  {
+   "topic": "2007 교과서 네 권을 빌려 차례로 읽기 (질문 9)",
+   "verdict": "고침",
+   "note": "네 권을 다 읽지 않고 '기하와 벡터'의 벡터·일차변환 단원과 '수학Ⅱ'의 미분 단원만 먼저 봅니다. 선형대수는 링크 모음의 3Blue1Brown 한국어와 ROB101로, 편미분은 수업 자료 '체인룰과 오차역전파'와 '자동미분'으로 보충합니다."
+  },
+  {
+   "topic": "편미분과 연쇄법칙 설명 (질문 9)",
+   "verdict": "유지",
+   "note": "z = wx + b, L = ½(z − y)²에서 ∂L/∂w = (z − y)x가 수치 미분, PyTorch 결과와 같다는 것을 확인했습니다. 수업 자료 '체인룰과 오차역전파' 14쪽의 한 줄 공식과 함께 손으로 한 번 풀어 봅니다."
+  },
+  {
+   "topic": "로봇 수학 순서: 오른손 법칙, 회전행렬, 동차변환, 전진기구학, 자코비안, 사원수 (질문 9)",
+   "verdict": "유지",
+   "note": "과정의 좌표 변환 단원과 순서가 맞습니다. 사원수는 회전행렬과 동차변환을 NumPy로 직접 구현해 본 뒤에 봅니다."
+  },
+  {
+   "topic": "물리 순서: 힘과 운동, 회전, 전기, 모터·센서 (질문 8, 9)",
+   "verdict": "미룸",
+   "note": "과정의 PID 제어 단원에 들어갈 때 토크, 관성, 엔코더만 먼저 봅니다. 전기회로와 모터 모델은 하드웨어 실습이 생기면 그때 봅니다."
+  }
+ ],
+ "course": [
+  {
+   "file": "알고리즘/파이썬_스택_큐.pdf",
+   "title": "파이썬으로 배우는 스택과 큐",
+   "topic": "리스트로 만드는 스택, deque로 만드는 큐, 문제 신호와 다섯 가지 패턴",
+   "pages": 13,
+   "need": [
+    "리스트의 append와 pop",
+    "for 반복문과 if",
+    "인덱스로 원소 꺼내기"
+   ],
+   "when": "지금",
+   "fit": "사다리 5단계, 6단계",
+   "tip": "6쪽부터 10쪽까지 예제 다섯 개는 코드를 가린 채 스택과 큐 상태를 손으로 그린 뒤 빈 파일에서 다시 짭니다.",
+   "errors": []
+  },
+  {
+   "file": "알고리즘/파이썬_DFS_BFS.pptx.pdf",
+   "title": "파이썬으로 배우는 DFS와 BFS",
+   "topic": "인접 리스트, 재귀와 스택으로 하는 DFS, deque로 하는 BFS, 격자 탐색",
+   "pages": 17,
+   "need": [
+    "딕셔너리와 리스트",
+    "재귀 함수 호출",
+    "deque의 popleft"
+   ],
+   "when": "지금",
+   "fit": "사다리 7단계",
+   "tip": "5쪽과 7쪽의 방문 순서 표를 손으로 따라 쓴 다음, 13쪽과 15쪽 코드를 빈 파일에서 다시 써 봅니다.",
+   "errors": []
+  },
+  {
+   "file": "알고리즘/파이썬_완전탐색.pptx.pdf",
+   "title": "파이썬으로 배우는 완전탐색",
+   "topic": "경우의 수 어림, 반복문, itertools, 백트래킹, BFS로 전부 확인하기",
+   "pages": 15,
+   "need": [
+    "이중 for문",
+    "순열과 조합의 차이",
+    "재귀 함수"
+   ],
+   "when": "나중",
+   "fit": "사다리 8단계",
+   "tip": "3쪽의 '1초에 약 1천만 번' 기준으로 문제마다 경우의 수부터 계산하는 습관을 들입니다.",
+   "errors": []
+  },
+  {
+   "file": "알고리즘/파이썬_동적계획법_피보나치.pptx.pdf",
+   "title": "파이썬으로 배우는 동적계획법",
+   "topic": "피보나치로 비교하는 재귀, 메모이제이션, 바텀업 표",
+   "pages": 13,
+   "need": [
+    "재귀 함수와 종료 조건",
+    "딕셔너리에 값 저장하기",
+    "리스트 인덱스"
+   ],
+   "when": "나중",
+   "fit": "사다리 10단계",
+   "tip": "5쪽 호출 트리를 직접 그려 15번 호출 중 9번이 중복인지 세어 본 뒤, 12쪽 계단 문제를 표로 풉니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/텐서_b01-b35_코드해설.pdf",
+   "title": "텐서: 숫자를 담는 그릇",
+   "topic": "텐서 만들기, 모양과 자료형, 인덱싱, 모양 바꾸기, 브로드캐스팅, 장치와 저장",
+   "pages": 63,
+   "need": [
+    "리스트와 2차원 리스트",
+    "행렬의 행과 열",
+    "NumPy 배열 기초"
+   ],
+   "when": "지금",
+   "fit": "딥러닝: 텐서와 자동미분, 수학: 선형대수",
+   "tip": "장마다 끝의 확인 문제를 실행 전에 답부터 적고, 모양(shape)을 종이에 써 가며 맞춰 봅니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/자동미분_b01-b28_코드해설.pptx.pdf",
+   "title": "자동 미분과 경사하강법",
+   "topic": "차분으로 기울기 재기, 손으로 하는 경사하강법, backward, 연쇄 법칙, 학습률과 미니배치",
+   "pages": 61,
+   "need": [
+    "그래프의 기울기",
+    "x²을 미분하면 2x",
+    "for 반복문"
+   ],
+   "when": "지금",
+   "fit": "수학: 미분과 연쇄법칙, 딥러닝",
+   "tip": "학습 계획 질문 4의 코드가 10쪽 b04와 같으므로, 1장과 2장(5쪽~19쪽)을 먼저 끝내고 확인 문제를 손으로 풉니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/체인룰과_오차역전파_슬라이드_1022_v2.pdf",
+   "title": "역전파: 체인룰로 기울기 전달하기",
+   "topic": "은닉층이 있는 작은 신경망의 순전파, 역전파, 업데이트 손계산",
+   "pages": 24,
+   "need": [
+    "시그모이드 함수",
+    "합성함수의 미분(연쇄법칙)",
+    "경사하강법 w ← w − lr × 기울기"
+   ],
+   "when": "지금",
+   "fit": "수학: 미분과 연쇄법칙",
+   "tip": "11쪽부터 15쪽까지 계산기로 숫자를 직접 따라가면 질문 9에서 막혔던 편미분의 연쇄가 숫자로 보입니다.",
+   "errors": [
+    {
+     "where": "15쪽",
+     "what": "은닉층 w의 기울기가 출력층 w의 기울기보다 '7~8배' 작다고 적었습니다. 슬라이드 값으로 계산하면 출력층/은닉층 비율은 w5/w1 7.3, w5/w3 9.8, w6/w2 7.8, w6/w4 10.5입니다.",
+     "fix": "'약 7~11배 작다'로 읽습니다. 은닉층 기울기가 훨씬 작다는 결론은 그대로 맞습니다."
+    }
+   ]
+  },
+  {
+   "file": "인공지능/nn.Module_기초_b01-b10_코드리뷰.pdf",
+   "title": "nn.Module 기초: 층 하나에서 모델까지",
+   "topic": "x @ W + b, 선형층 합치기, 활성화 함수, softmax, XOR, Sequential, ModuleList",
+   "pages": 21,
+   "need": [
+    "행렬 곱의 모양 규칙",
+    "텐서 만들기",
+    "파이썬 클래스와 __init__"
+   ],
+   "when": "과정 진도에 맞춰",
+   "fit": "딥러닝",
+   "tip": "7쪽 '선형층 두 개는 선형층 한 개와 같다'를 직접 실행해 보고, 19쪽 코드 고치기 문제 6개를 정답 전에 풉니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/CNN_합성곱신경망_261022.pdf",
+   "title": "CNN: 합성곱 신경망",
+   "topic": "합성곱, stride와 padding, 출력 크기 공식, 풀링, 이진 분류와 다중 분류 실습",
+   "pages": 32,
+   "need": [
+    "행렬 칸끼리 곱해 더하기",
+    "MLP와 Flatten",
+    "손실 함수와 역전파의 흐름"
+   ],
+   "when": "과정 진도에 맞춰",
+   "fit": "딥러닝: 비전",
+   "tip": "12쪽 출력 크기 공식과 30쪽 손계산 문제를 먼저 풀고, 17쪽의 BCEWithLogitsLoss와 CrossEntropyLoss는 시그모이드와 소프트맥스를 안에서 계산하므로 모델 끝에 활성화 층을 넣지 않는다는 점을 함께 확인합니다.",
+   "errors": [
+    {
+     "where": "13쪽",
+     "what": "'합성곱층 w는 커널 크기로만 정해짐 (160개)'라고 적었습니다. 160개는 첫 합성곱층의 수이고, 두 합성곱층을 합치면 160 + 4,640 = 4,800개입니다.",
+     "fix": "합성곱층 파라미터 수는 (커널 높이 × 너비 × 입력 채널 + 1) × 출력 채널입니다. 커널 크기와 채널 수로 정해지고 이미지 크기와는 상관이 없습니다."
+    }
+   ]
+  },
+  {
+   "file": "인공지능/VGG와_ResNet_설명.pdf",
+   "title": "VGG와 ResNet",
+   "topic": "3×3 합성곱 쌓기, 수용 영역, 깊은 망의 기울기 소실, 잔차 연결",
+   "pages": 26,
+   "need": [
+    "합성곱 출력 크기 계산",
+    "파라미터 수 세기",
+    "연쇄 법칙과 기울기 소실"
+   ],
+   "when": "과정 진도에 맞춰",
+   "fit": "딥러닝: 비전",
+   "tip": "9쪽과 11쪽의 파라미터 계산을 직접 해 보면 VGG가 큰 이유와 ResNet이 작은 이유가 숫자로 보입니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/전이학습_5일차_코드해설.pdf",
+   "title": "전이 학습 코드 해설",
+   "topic": "사전학습 ResNet18 불러오기, 특징 추출, 미세조정, 머리만 저장하기",
+   "pages": 64,
+   "need": [
+    "CNN 구조와 ResNet 블록",
+    "requires_grad와 학습 대상",
+    "학습·검증·시험 분할"
+   ],
+   "when": "과정 진도에 맞춰",
+   "fit": "딥러닝: 비전, 로봇: 인식",
+   "tip": "3쪽 한 장 요약 표(처음부터 68.1%, 특징 추출 87.0%, 미세조정 93%대)를 먼저 보고 차시마다 b 코드를 하나씩 실행합니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/RNN_복습_시계열과_순환신경망.pdf",
+   "title": "RNN 복습: 시계열 데이터와 순환 신경망",
+   "topic": "윈도우 만들기, RNN 한 칸 계산, tanh를 쓰는 이유, 시간순 분할과 데이터 누수, LSTM과 GRU",
+   "pages": 44,
+   "need": [
+    "tanh 함수",
+    "텐서 모양 (배치, 길이, 특성)",
+    "학습·검증·시험 분할"
+   ],
+   "when": "과정 진도에 맞춰",
+   "fit": "딥러닝: 순서 데이터",
+   "tip": "9쪽 손계산(0.537, 0.652)을 직접 따라 하고 26쪽의 데이터 누수 실수 목록을 꼭 읽습니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/RNN_LSTM_1일차_1-5차시_코드해설.pdf",
+   "title": "순서가 있는 데이터: RNN과 LSTM",
+   "topic": "RNN 셀, 괄호 짝 실험, 기울기 소실과 폭주, LSTM과 GRU, 층 쌓기, 글자 단위 LSTM",
+   "pages": 76,
+   "need": [
+    "RNN 한 칸 계산",
+    "시그모이드와 tanh",
+    "파라미터 수 세기"
+   ],
+   "when": "과정 진도에 맞춰",
+   "fit": "딥러닝: 순서 데이터",
+   "tip": "RNN 복습 자료를 먼저 읽고, 차시마다 '직접 실행 정답' 쪽의 파라미터 수를 손으로 계산해 맞춰 봅니다.",
+   "errors": []
+  },
+  {
+   "file": "인공지능/트랜스포머_어텐션으로_순서데이터_읽기.pdf",
+   "title": "트랜스포머: 어텐션으로 순서 데이터 읽기",
+   "topic": "Query, Key, Value, 어텐션 손계산, √dₖ로 나누는 이유, 멀티헤드, 위치 인코딩, 마스크",
+   "pages": 24,
+   "need": [
+    "행렬 곱과 내적",
+    "softmax",
+    "RNN의 한계"
+   ],
+   "when": "나중",
+   "fit": "딥러닝: 순서 데이터",
+   "tip": "7쪽과 8쪽 baseball bat 손계산을 계산기로 따라 한 다음 18쪽 문제 1을 풀고 19쪽 정답과 맞춰 봅니다. 문제 2 (3)의 헤드별 가중치 모양 (16, 8, 20, 20)을 코드로 확인하려면 mha(x, x, x, average_attn_weights=False)로 부릅니다. 12쪽처럼 기본값으로 부르면 헤드 평균인 (16, 20, 20)이 나옵니다.",
+   "errors": []
+  },
+  {
+   "file": "C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/오현수 physical AI 강의 261030.pdf",
+   "title": "오현수 physical AI 강의 (2026-10-30)",
+   "topic": "피지컬 AI 특강. 글자로 남은 메모는 '정밀함', '3D 인식. 물체 충돌 여부', 'yolo? replicator', 'VR로 시연 데이터 수집' 네 가지입니다.",
+   "pages": 10,
+   "need": [
+    "물체 인식(YOLO)의 개념",
+    "시뮬레이션과 합성 데이터",
+    "로봇 학습용 시연 데이터"
+   ],
+   "when": "나중",
+   "fit": "로봇: 피지컬 AI",
+   "tip": "쪽 대부분이 그림이라 글자로 확인한 것은 메모 몇 줄뿐이므로, 수업 필기와 함께 보고 링크 모음의 'VLA와 월드 모델' 묶음과 이어 둡니다.",
+   "errors": []
+  }
+ ],
+ "links": [
+  {
+   "group": "파이썬 문법과 프로그래밍",
+   "when": "지금",
+   "why": "코딩테스트도 로봇 코드도 파이썬 문법 위에서 돌아가므로 가장 먼저 다집니다.",
+   "first": {
+    "label": "CS50 6주차: 파이썬",
+    "url": "https://cs50.harvard.edu/x/weeks/6/"
+   },
+   "more": [
+    {
+     "label": "CS50 강의 영상",
+     "url": "http://www.youtube.com/watch?v=gmuTjeQUbTM&t=47955"
+    },
+    {
+     "label": "Corey Schafer",
+     "url": "https://www.youtube.com/channel/UCCezIgC97PvUuR4_gbFUs5g"
+    },
+    {
+     "label": "Bro Code",
+     "url": "https://www.youtube.com/channel/UC4SVo0Ue36XCfOyb5Lh1viQ"
+    },
+    {
+     "label": "Tech With Tim",
+     "url": "https://www.youtube.com/channel/UC4JX40jDee_tINbkjycV4Sg"
+    },
+    {
+     "label": "anthonywritescode",
+     "url": "https://www.youtube.com/channel/UC46xhU1EH7aywEgvA9syS3w"
+    }
+   ]
+  },
+  {
+   "group": "선형대수 직관",
+   "when": "지금",
+   "why": "좌표 변환, 기구학, 신경망 계산이 모두 벡터와 행렬 곱으로 쓰입니다.",
+   "first": {
+    "label": "3Blue1Brown 한국어",
+    "url": "https://www.youtube.com/channel/UCJK07Uk2KY9r78ksPoXg-3g"
+   },
+   "more": [
+    {
+     "label": "ROB101: 로봇을 위한 계산 선형대수",
+     "url": "https://grizzle.robotics.umich.edu/education/rob101"
+    },
+    {
+     "label": "ROB101 강의 영상",
+     "url": "https://www.youtube.com/playlist?list=PLdPQZLMHRjDJ5d_dE4FeOviv0gRe4UYsB"
+    },
+    {
+     "label": "ROB101 관련 채널",
+     "url": "https://www.youtube.com/channel/UC-WH2n-SkB166pUq5o5ULUg"
+    },
+    {
+     "label": "Michigan 보행 로봇 연구실 채널",
+     "url": "http://www.youtube.com/user/DynamicLegLocomotion"
+    },
+    {
+     "label": "비유클리드 기하학 (위키백과)",
+     "url": "https://ko.wikipedia.org/wiki/비유클리드_기하학"
+    }
+   ]
+  },
+  {
+   "group": "선형변환과 기하: 행렬식, 아핀 변환, 초평면",
+   "when": "지금",
+   "why": "로봇의 동차변환은 아핀 변환이고, 행렬식은 변환이 넓이와 부피를 얼마나 바꾸는지 알려 줍니다.",
+   "first": {
+    "label": "행렬식과 부피 (Interactive Linear Algebra)",
+    "url": "https://textbooks.math.gatech.edu/ila/determinants-volumes.html"
+   },
+   "more": [
+    {
+     "label": "Interactive Linear Algebra 전체 PDF",
+     "url": "https://textbooks.math.gatech.edu/ila/ila.pdf"
+    },
+    {
+     "label": "행렬식 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Determinant"
+    },
+    {
+     "label": "아핀 변환 강의 노트 (KU)",
+     "url": "https://people.eecs.ku.edu/~jrmiller/Courses/VectorGeometry/AffineTransformations.html"
+    },
+    {
+     "label": "아핀 변환 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Affine_transformation"
+    },
+    {
+     "label": "그래픽스와 변환 8장 (UBC)",
+     "url": "https://personal.math.ubc.ca/~cass/graphics/manual/pdf/ch8.pdf"
+    },
+    {
+     "label": "비선형 변환 (UQ)",
+     "url": "https://teaching.smp.uq.edu.au/scims/Adv_calculus/Nonlineart.html"
+    },
+    {
+     "label": "신경망의 비선형 변환 데모 (Cornell)",
+     "url": "https://cvw.cac.cornell.edu/SciML/mlp/demo-nonlinear-transformation"
+    },
+    {
+     "label": "Desmos 비선형 행렬 변환 글",
+     "url": "https://www.reddit.com/r/desmos/comments/18up528/nonlinear_matrix_transformation_sinusoid/"
+    },
+    {
+     "label": "초평면 강의 노트 (OSU)",
+     "url": "https://math.okstate.edu/people/binegar/4063-5023/4063-5023-l09.pdf"
+    },
+    {
+     "label": "초평면 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Hyperplane"
+    }
+   ]
+  },
+  {
+   "group": "경사하강법과 기울기",
+   "when": "지금",
+   "why": "신경망 학습과 역기구학의 수치 풀이가 모두 기울기를 따라 내려가는 계산입니다.",
+   "first": {
+    "label": "경사하강법 (MIT Vision Book)",
+    "url": "https://visionbook.mit.edu/gradient_descent.html"
+   },
+   "more": [
+    {
+     "label": "그래디언트 학습 노트 (Oregon State)",
+     "url": "https://sites.science.oregonstate.edu/math/home/programs/undergrad/CalculusQuestStudyGuides/vcalc/grad/grad.html"
+    },
+    {
+     "label": "그래디언트 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Gradient"
+    },
+    {
+     "label": "경사하강법 (IBM)",
+     "url": "https://www.ibm.com/think/topics/gradient-descent"
+    }
+   ]
+  },
+  {
+   "group": "활성화 함수와 신경망의 시작",
+   "when": "과정 진도에 맞춰",
+   "why": "수업의 nn.Module, CNN 자료에 나오는 ReLU, 시그모이드, 소프트맥스를 표 하나로 정리할 수 있습니다.",
+   "first": {
+    "label": "활성화 함수 표 (위키백과)",
+    "url": "https://en.wikipedia.org/wiki/Activation_function#Table_of_activation_functions"
+   },
+   "more": [
+    {
+     "label": "시그모이드 함수 예",
+     "url": "https://en.wikipedia.org/wiki/Sigmoid_function#Examples"
+    },
+    {
+     "label": "로지스틱 함수",
+     "url": "https://en.wikipedia.org/wiki/Logistic_function"
+    },
+    {
+     "label": "소프트맥스의 기울기",
+     "url": "https://en.wikipedia.org/wiki/Softmax_function#Gradients"
+    },
+    {
+     "label": "ReLU",
+     "url": "https://en.wikipedia.org/wiki/Rectified_linear_unit"
+    },
+    {
+     "label": "퍼셉트론",
+     "url": "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)#Perceptrons"
+    },
+    {
+     "label": "헤브 이론",
+     "url": "https://en.wikipedia.org/wiki/Hebbian_theory"
+    },
+    {
+     "label": "AlexNet",
+     "url": "https://en.wikipedia.org/wiki/AlexNet"
+    }
+   ]
+  },
+  {
+   "group": "CNN이 본 곳 보기: CAM과 Grad-CAM",
+   "when": "나중",
+   "why": "로봇 비전 모델이 사진의 어느 부분을 보고 판단했는지 확인할 때 씁니다.",
+   "first": {
+    "label": "TorchCAM 문서: CAM 방법 모음",
+    "url": "https://frgfm.github.io/torch-cam/#cam-zoo"
+   },
+   "more": [
+    {
+     "label": "TorchCAM 패키지와 체험 앱",
+     "url": "https://pypi.org/project/torchcam/#user-content-playground-app"
+    },
+    {
+     "label": "Grad-CAM 논문 (arXiv)",
+     "url": "https://arxiv.org/abs/1610.02391"
+    },
+    {
+     "label": "Grad-CAM 논문 (IJCV 게재본)",
+     "url": "https://link.springer.com/article/10.1007/s11263-019-01228-7"
+    },
+    {
+     "label": "grad-cam 패키지",
+     "url": "https://pypi.org/project/grad-cam/"
+    }
+   ]
+  },
+  {
+   "group": "순서 데이터: RNN, LSTM, GRU",
+   "when": "과정 진도에 맞춰",
+   "why": "센서 값처럼 시간 순서가 있는 데이터를 다루는 모델이고, 지금 과정이 이 단원을 진행하고 있습니다.",
+   "first": {
+    "label": "RNN 요약 노트 (Stanford CS230)",
+    "url": "https://www.stanford.edu/~shervine/teaching/cs-230/cheatsheet-recurrent-neural-networks"
+   },
+   "more": [
+    {
+     "label": "RNN 강의 노트 (MIT 6.390)",
+     "url": "https://introml.mit.edu/_static/fall23/LectureNotes/chapter_Recurrent_Neural_Networks.pdf"
+    },
+    {
+     "label": "CS231n 2026 7강 슬라이드",
+     "url": "https://cs231n.stanford.edu/slides/2026/lecture_7.pdf"
+    },
+    {
+     "label": "RNN 해설 (MIT OECS)",
+     "url": "https://oecs.mit.edu/pub/o3wg9y45/"
+    },
+    {
+     "label": "RNN (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    },
+    {
+     "label": "RNN (IBM)",
+     "url": "https://www.ibm.com/think/topics/recurrent-neural-networks"
+    },
+    {
+     "label": "RNN (NVIDIA)",
+     "url": "https://developer.nvidia.com/discover/recurrent-neural-network"
+    },
+    {
+     "label": "LSTM 읽기 자료 (CMU 딥러닝 강의)",
+     "url": "https://deeplearning.cs.cmu.edu/F23/document/readings/LSTM.pdf"
+    },
+    {
+     "label": "LSTM (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    },
+    {
+     "label": "LSTM 1997년 논문 (MIT Press)",
+     "url": "https://direct.mit.edu/neco/article/9/8/1735/6109/Long-Short-Term-Memory"
+    },
+    {
+     "label": "같은 논문 (ACM)",
+     "url": "https://dl.acm.org/doi/10.1162/neco.1997.9.8.1735"
+    },
+    {
+     "label": "같은 논문 (IEEE)",
+     "url": "https://ieeexplore.ieee.org/abstract/document/6795963"
+    },
+    {
+     "label": "같은 논문 (ResearchGate)",
+     "url": "https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory"
+    },
+    {
+     "label": "LSTM 주제 모음 (ScienceDirect)",
+     "url": "https://www.sciencedirect.com/topics/engineering/long-short-term-memory"
+    },
+    {
+     "label": "LSTM (IBM)",
+     "url": "https://www.ibm.com/think/topics/lstm"
+    },
+    {
+     "label": "GRU와 LSTM 비교 논문 (arXiv)",
+     "url": "https://arxiv.org/abs/1412.3555"
+    },
+    {
+     "label": "GRU (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Gated_recurrent_unit"
+    },
+    {
+     "label": "게이트 구조 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Gating_mechanism"
+    },
+    {
+     "label": "GRU 용어 설명 (Ultralytics)",
+     "url": "https://www.ultralytics.com/glossary/gated-recurrent-unit-gru"
+    }
+   ]
+  },
+  {
+   "group": "트랜스포머",
+   "when": "나중",
+   "why": "로봇의 VLA 모델과 언어 모델의 바탕이므로 RNN을 익힌 뒤에 봅니다.",
+   "first": {
+    "label": "Transformer Explainer (직접 만져 보는 페이지)",
+    "url": "https://poloclub.github.io/transformer-explainer/"
+   },
+   "more": [
+    {
+     "label": "트랜스포머 강의 노트 (MIT 6.390)",
+     "url": "https://introml.mit.edu/notes/transformers.html"
+    },
+    {
+     "label": "Hugging Face LLM 강좌 1장 4절",
+     "url": "https://huggingface.co/learn/llm-course/chapter1/4"
+    },
+    {
+     "label": "트랜스포머 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    },
+    {
+     "label": "트랜스포머 (IBM)",
+     "url": "https://www.ibm.com/think/topics/transformer-model"
+    }
+   ]
+  },
+  {
+   "group": "PCA와 차원 축소",
+   "when": "나중",
+   "why": "센서 데이터나 특징 벡터를 몇 개의 축으로 줄여 보는 방법이며 고유값을 배운 뒤에 봅니다.",
+   "first": {
+    "label": "PCA 강의 노트 (MIT OCW 18.642)",
+    "url": "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/mit18_642_f24_lec09.pdf"
+   },
+   "more": [
+    {
+     "label": "PCA 해설 (Nature Methods)",
+     "url": "https://www.nature.com/articles/nmeth.4346"
+    },
+    {
+     "label": "PCA 입문 리뷰 (Nature Reviews Methods Primers)",
+     "url": "https://www.nature.com/articles/s43586-022-00184-w"
+    },
+    {
+     "label": "PCA 리뷰 논문 (PMC)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4792409/"
+    },
+    {
+     "label": "PCA 책 (Springer)",
+     "url": "https://link.springer.com/book/10.1007/b98835"
+    },
+    {
+     "label": "PCA (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Principal_component_analysis"
+    },
+    {
+     "label": "PCA (IBM)",
+     "url": "https://www.ibm.com/think/topics/principal-component-analysis"
+    }
+   ]
+  },
+  {
+   "group": "데이터와 고전 머신러닝, 도구",
+   "when": "과정 진도에 맞춰",
+   "why": "과적합, 데이터 편향, KNN과 K-평균 같은 기본기는 로봇 인식 모델을 평가할 때 그대로 쓰입니다.",
+   "first": {
+    "label": "편향과 분산 (gaussian37)",
+    "url": "https://gaussian37.github.io/machine-learning-concept-bias_and_variance/"
+   },
+   "more": [
+    {
+     "label": "조기 종료",
+     "url": "https://en.wikipedia.org/wiki/Early_stopping"
+    },
+    {
+     "label": "생존 편향",
+     "url": "https://en.wikipedia.org/wiki/Survivorship_bias"
+    },
+    {
+     "label": "1854년 콜레라와 존 스노의 조사",
+     "url": "https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak#Investigation_by_John_Snow"
+    },
+    {
+     "label": "K-최근접 이웃",
+     "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm"
+    },
+    {
+     "label": "K-평균 군집화 알고리즘",
+     "url": "https://en.wikipedia.org/wiki/K-means_clustering#Algorithms"
+    },
+    {
+     "label": "실루엣 점수",
+     "url": "https://en.wikipedia.org/wiki/Silhouette_(clustering)"
+    },
+    {
+     "label": "결정 트리 학습법 (위키백과)",
+     "url": "https://ko.wikipedia.org/wiki/결정_트리_학습법"
+    },
+    {
+     "label": "고전 머신러닝 블로그 글 1",
+     "url": "https://wooono.tistory.com/104"
+    },
+    {
+     "label": "고전 머신러닝 블로그 글 2",
+     "url": "https://minicokr.tistory.com/29"
+    },
+    {
+     "label": "Albumentations: 이미지 증강 라이브러리",
+     "url": "https://albumentations.ai/"
+    },
+    {
+     "label": "anomalib: 이상 탐지 라이브러리",
+     "url": "https://anomalib.readthedocs.io/en/latest/index.html"
+    },
+    {
+     "label": "Machine Learning TV",
+     "url": "https://www.youtube.com/channel/UChIaUcs3tho6XhyU6K6KMrw"
+    },
+    {
+     "label": "Rob Mulla 재생목록",
+     "url": "https://youtube.com/playlist?list=PL7RwtdVQXQ8o6CYe1Teo7FzkrQQoT0c9i"
+    }
+   ]
+  },
+  {
+   "group": "로보틱스 기구학과 학습 로드맵",
+   "when": "지금",
+   "why": "수업이 좌표계와 회전(3권 2장)에 들어갔습니다. 회전 행렬, 동차 변환, 순기구학을 교과서 순서대로 따라갈 수 있습니다.",
+   "first": {
+    "label": "Modern Robotics 교재 홈페이지 (무료 preprint)",
+    "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+   },
+   "more": [
+    {
+     "label": "Modern Robotics 장별 영상 보충 사이트",
+     "url": "https://modernrobotics.northwestern.edu/"
+    },
+    {
+     "label": "Modern Robotics 강의 영상 전체 재생목록",
+     "url": "https://youtube.com/playlist?list=PLggLP4f-rq02vX0OQQ5vrCxbJrzamYDfx"
+    },
+    {
+     "label": "3차원 회전 표현 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Rotation_formulations_in_three_dimensions"
+    },
+    {
+     "label": "로보틱스 로드맵",
+     "url": "https://woolimi.github.io/robotics-roadmap/"
+    },
+    {
+     "label": "Road Balance: 모두의 로보틱스",
+     "url": "https://www.youtube.com/channel/UCVKuw1vInuLc2MaTRj3TZMA"
+    },
+    {
+     "label": "모두의 로보틱스 강의 안내 (teachable)",
+     "url": "https://roadbalance.teachable.com/p/5cee42"
+    },
+    {
+     "label": "모두의 로보틱스 강의 코드 (GitHub)",
+     "url": "https://github.com/kimsooyoung/robotics_python"
+    },
+    {
+     "label": "Road Balance 블로그",
+     "url": "https://kimsooyoung.github.io/"
+    },
+    {
+     "label": "Kevin Wood: 로보틱스와 AI 로드맵",
+     "url": "https://www.youtube.com/channel/UC0jeEKE9IzfYKDuIbQLJIog"
+    },
+    {
+     "label": "로보틱스 학습 가이드 (youngju.dev)",
+     "url": "https://www.youngju.dev/tags/robotics"
+    }
+   ]
+  },
+  {
+   "group": "제어와 동역학",
+   "when": "과정 진도에 맞춰",
+   "why": "과정의 PID 단원에서 피드백 제어의 기본 개념을 잡고, 도립진자 영상으로 제어가 실제로 어떻게 보이는지 확인합니다.",
+   "first": {
+    "label": "제어 공학 입문 1강 (Stanford EE392m)",
+    "url": "https://web.stanford.edu/class/archive/ee/ee392m/ee392m.1034/Lecture1_Intro.pdf"
+   },
+   "more": [
+    {
+     "label": "제어 (MIT 모델링 교재)",
+     "url": "https://fab.cba.mit.edu/classes/864.20/text/control.pdf"
+    },
+    {
+     "label": "제어 이론 (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Control_theory"
+    },
+    {
+     "label": "Shane Ross: 칼만 필터와 강체 동역학",
+     "url": "http://www.youtube.com/user/RossDynamicsLab"
+    },
+    {
+     "label": "Shane Ross 강연 목록",
+     "url": "https://ross.aoe.vt.edu/talks/"
+    },
+    {
+     "label": "삼중 도립진자 강화학습 전환 제어",
+     "url": "https://youtu.be/vVx3ffGo2mk"
+    },
+    {
+     "label": "삼중 도립진자 전환 제어 (MuJoCo)",
+     "url": "https://www.youtube.com/watch?v=Kr1SHC66h20"
+    },
+    {
+     "label": "회전형 이중 도립진자 (MuJoCo)",
+     "url": "https://www.youtube.com/watch?v=hA9HtnRrpMc"
+    },
+    {
+     "label": "볼 앤 플레이트 MPC",
+     "url": "https://www.youtube.com/watch?v=UpveeX8kaiA"
+    },
+    {
+     "label": "Input Shaping 1",
+     "url": "https://youtu.be/5fOhi-LL9dU"
+    },
+    {
+     "label": "Input Shaping 2",
+     "url": "https://youtu.be/1hiGDwqnorc"
+    },
+    {
+     "label": "Input Shaping 3",
+     "url": "https://youtu.be/sf1fAn4ezYk"
+    }
+   ]
+  },
+  {
+   "group": "ROS 2와 로봇 통신",
+   "when": "과정 진도에 맞춰",
+   "why": "과정의 ROS 2 단원에서 노드, 토픽, 통신 미들웨어를 한국어로 따라 할 수 있습니다.",
+   "first": {
+    "label": "무작정 따라하는 ROS2 입문과정",
+    "url": "https://youtube.com/playlist?list=PL0xYz_4oqpvhj4JaPSTeGI2k5GQEE36oi"
+   },
+   "more": [
+    {
+     "label": "PinkLAB",
+     "url": "https://pinklab.art/"
+    },
+    {
+     "label": "Articulated Robotics",
+     "url": "https://articulatedrobotics.xyz/"
+    },
+    {
+     "label": "Zenoh, MQTT, Kafka, DDS 비교",
+     "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/"
+    },
+    {
+     "label": "IoT 미들웨어 비교 논문 (Vanderbilt)",
+     "url": "https://www.dre.vanderbilt.edu/~gokhale/WWW/papers/M4IoT2020.pdf"
+    }
+   ]
+  },
+  {
+   "group": "SLAM과 3D 인식",
+   "when": "나중",
+   "why": "이동 로봇이 자기 위치와 지도를 함께 추정하는 분야이며 확률과 좌표 변환을 익힌 뒤에 봅니다.",
+   "first": {
+    "label": "cv-learn",
+    "url": "https://www.cv-learn.com/"
+   },
+   "more": [
+    {
+     "label": "Spatial AI KR",
+     "url": "https://www.youtube.com/channel/UCXvT7auo7xUd7v0B2pmvwIA"
+    },
+    {
+     "label": "리보틱스",
+     "url": "https://riibotics.github.io/"
+    },
+    {
+     "label": "LiDAR 데이터 처리 5단계",
+     "url": "https://youtu.be/bdl0oAwiHjw"
+    },
+    {
+     "label": "Complex Urban Dataset",
+     "url": "https://sites.google.com/view/complex-urban-dataset"
+    },
+    {
+     "label": "Complex Urban Dataset 제공자 블로그",
+     "url": "https://jinyongjeong.github.io/"
+    }
+   ]
+  },
+  {
+   "group": "임베디드와 하드웨어",
+   "when": "나중",
+   "why": "라즈베리 파이와 아두이노로 모터와 센서를 직접 다룰 때 필요합니다.",
+   "first": {
+    "label": "파이썬 로보틱스 튜토리얼 (pythonprogramming.net)",
+    "url": "https://pythonprogramming.net/robotics-tutorials/"
+   },
+   "more": [
+    {
+     "label": "Paul McWhorter: 라즈베리 파이와 아두이노",
+     "url": "https://www.youtube.com/channel/UCfYfK0tzHZTpNFrc_NDKfTA"
+    },
+    {
+     "label": "DigiKey: 임베디드, RTOS, FPGA",
+     "url": "https://www.youtube.com/channel/UCclJCqMDAkyVGsm5oFOTXIQ"
+    },
+    {
+     "label": "sentdex",
+     "url": "https://www.youtube.com/channel/UCfzlCWGWYyIQ0aLC5w48gBQ"
+    },
+    {
+     "label": "The Zephyr Project",
+     "url": "https://www.youtube.com/channel/UCohVfwDfzCZ_gh3DvIZ4fJA"
+    },
+    {
+     "label": "전자 회로 블로그 글 모음 (ttlab)",
+     "url": "https://ttlab.hopto.org/blog/tag/electronics"
+    },
+    {
+     "label": "myCobot 280 로봇팔 판매 페이지",
+     "url": "https://www.roboworks.net/store/p/mycobot-280"
+    }
+   ]
+  },
+  {
+   "group": "VLA와 월드 모델",
+   "when": "나중",
+   "why": "시연 데이터로 로봇 정책을 학습하는 최신 흐름이며, 딥러닝과 ROS 2를 익힌 뒤에 봅니다.",
+   "first": {
+    "label": "LeRobot (GitHub)",
+    "url": "https://github.com/huggingface/lerobot"
+   },
+   "more": [
+    {
+     "label": "LeRobot 패키지",
+     "url": "https://pypi.org/project/lerobot/"
+    },
+    {
+     "label": "OpenVLA",
+     "url": "https://openvla.github.io/"
+    },
+    {
+     "label": "OpenVLA 모델",
+     "url": "https://huggingface.co/openvla"
+    },
+    {
+     "label": "NVIDIA Isaac GR00T",
+     "url": "https://github.com/NVIDIA/Isaac-GR00T"
+    },
+    {
+     "label": "Physical Intelligence",
+     "url": "https://www.pi.website/"
+    },
+    {
+     "label": "Genie 3 영상",
+     "url": "https://youtu.be/PDKhUknuQDg"
+    },
+    {
+     "label": "NVIDIA Cosmos 영상",
+     "url": "https://youtu.be/9Uch931cDx8"
+    },
+    {
+     "label": "Olmo 3 영상",
+     "url": "https://youtu.be/7A2_YPtN1Eo"
+    },
+    {
+     "label": "중국 휴머노이드 톈궁 울트라 기사",
+     "url": "https://m2.dongascience.com/ko/news/79606"
+    }
+   ]
+  },
+  {
+   "group": "로봇 업계, 채용, 오픈소스",
+   "when": "나중",
+   "why": "어떤 회사가 어떤 로봇을 만들고 어떤 사람을 뽑는지 보며 진로를 정할 때 참고합니다.",
+   "first": {
+    "label": "채용 공고 모음 (JD Hub)",
+    "url": "https://jellycoding0.github.io/jd-hub/#jobs"
+   },
+   "more": [
+    {
+     "label": "로보티즈 (위키백과)",
+     "url": "https://ko.wikipedia.org/wiki/로보티즈"
+    },
+    {
+     "label": "레인보우로보틱스 (위키백과)",
+     "url": "https://ko.wikipedia.org/wiki/레인보우로보틱스"
+    },
+    {
+     "label": "HD현대로보틱스 (위키백과)",
+     "url": "https://ko.wikipedia.org/wiki/HD현대로보틱스"
+    },
+    {
+     "label": "한화로보틱스 (위키백과)",
+     "url": "https://ko.wikipedia.org/wiki/한화로보틱스"
+    },
+    {
+     "label": "씨메스로보틱스",
+     "url": "https://www.cmesrobotics.ai/"
+    },
+    {
+     "label": "위로보틱스 ALLEX",
+     "url": "https://rih.wirobotics.com/allex"
+    },
+    {
+     "label": "로브로스 채널",
+     "url": "https://www.youtube.com/channel/UCtEl9YsvT_FFYjOshfNob4w"
+    },
+    {
+     "label": "Boston Dynamics 채널",
+     "url": "https://www.youtube.com/channel/UC7vVhkEfw4nOGp8TyDk7RcQ"
+    },
+    {
+     "label": "Figure AI (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Figure_AI"
+    },
+    {
+     "label": "Figure 채널",
+     "url": "https://www.youtube.com/channel/UCYlq-KmwPjc1DtsGmthFqSQ"
+    },
+    {
+     "label": "Optimus (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Optimus_(robot)"
+    },
+    {
+     "label": "Optimus 영상",
+     "url": "https://youtu.be/DrNcXgoFv20"
+    },
+    {
+     "label": "Unitree Robotics (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/Unitree_Robotics"
+    },
+    {
+     "label": "FANUC (위키백과)",
+     "url": "https://en.wikipedia.org/wiki/FANUC"
+    },
+    {
+     "label": "Generalist 채널",
+     "url": "https://www.youtube.com/channel/UCwV9z8IGmbUQUb5D8KSv3mQ"
+    },
+    {
+     "label": "Foundation Robotics 채널",
+     "url": "https://www.youtube.com/channel/UCp-QkkuLX29f2ppcVx-_cBg"
+    },
+    {
+     "label": "Gesture Platforms: 그리퍼와 로봇 핸드",
+     "url": "https://www.youtube.com/channel/UCZchHR_EA-1ALq4CE5qZlaQ"
+    },
+    {
+     "label": "NumFOCUS 후원 오픈소스 목록",
+     "url": "https://numfocus.org/sponsored-projects"
+    }
+   ]
+  },
+  {
+   "group": "나중에 볼 것",
+   "when": "나중",
+   "why": "지금 로봇 과정과 바로 이어지지 않거나, 주소와 이름만으로 내용을 확인하지 못한 링크입니다.",
+   "first": {
+    "label": "Learn Three.js 재생목록",
+    "url": "https://www.youtube.com/playlist?list=PLpPnRKq7eNW3fl6UUawZ76XkuMb6W_L4O"
+   },
+   "more": [
+    {
+     "label": "Three.js로 만든 3D 웹사이트 재생목록",
+     "url": "https://www.youtube.com/playlist?list=PLUVZjQltoA3zCtFfd8eu-5mVUBurNIlKE"
+    },
+    {
+     "label": "React Three Fiber 실전 재생목록",
+     "url": "https://www.youtube.com/playlist?list=PLWP0narTpO8n9YwsTLVO7-vbIzLELrwwS"
+    },
+    {
+     "label": "React Three Fiber 소개 영상",
+     "url": "https://www.youtube.com/watch?v=shKkyr-5vKA"
+    },
+    {
+     "label": "Dev 재생목록",
+     "url": "https://www.youtube.com/playlist?list=PLRIk4_lZEbVOJ8onpiYGqpWAjxFcEXE1N"
+    },
+    {
+     "label": "gym-anything 로보틱스 페이지",
+     "url": "https://gym-anything.github.io/robotics/"
+    },
+    {
+     "label": "techrraforming 아카데미",
+     "url": "https://www.techrraforming.com/academy"
+    }
+   ]
+  }
+ ]
+}
