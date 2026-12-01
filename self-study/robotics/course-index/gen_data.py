@@ -38,10 +38,11 @@ DOCS = Path("C:/opt/sesac/robotics/docs")
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-11-30"
+UPDATED = "2026-12-01"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
-# on 2026-11-26. 2026-11-30 is entered from the learner's message of that day (see DAYS and DAY_NOTES).
-LAST_CLASS_DAY = "2026-11-30"
+# on 2026-11-26. 2026-11-30 is entered from the learner's message of that day, and 2026-12-01 only from the deck
+# that was saved on that morning (see DAYS and DAY_NOTES).
+LAST_CLASS_DAY = "2026-12-01"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
 LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
@@ -64,14 +65,10 @@ COURSES = {
 # - 2026-11-27: the two agent special-lecture decks (saved on 2026-11-27 10:03, 73 and 49 pages, no class record).
 #   The learner said on that day that the agent special lecture is not needed. They had been in the index and in
 #   the site as agent1 and agent2 (course "agent") for a few hours; SP/decks/STATE.md, "decks:drop", has the details.
-# - 2026-12-01: the day-2 deck of estimation and control with supplementary slides (saved on 2026-12-01 09:53,
-#   95 pages, sessions 6 to 10; a newer edition of the revised vision deck, id vision). It is left out only for now:
-#   it appeared in DOCS while version 21 of the site was being finished. Enter it in DECKS with the class day
-#   2026-12-01 and take its name out of this list.
+# (The day-2 deck of 2026-12-01 stood here for a few hours on that day, until it was entered in DECKS as vision2.)
 EXCLUDED_PDFS = [
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
-    "추정과제어_2일차_20261201_보충 자료 추가.pdf",
 ]
 
 # Every other PDF in DOCS, in the order it was first used in class.
@@ -207,6 +204,21 @@ DECKS = [
             (8, "ArUco, 손눈 보정, 실물 보정, 두 카메라 실습", 36, "9.6~9.11"),
             (9, "사람 몸과 사진 속 2D 자세", 54, "10장 들어가며~10.4"),
             (10, "삼각측량, 거르기, 따라 하는 로봇 팔", 70, "10.5~10.11"),
+        ],
+    },
+    # The edition of 2026-12-01 (file saved on that day at 09:53; cover as above). It is the revised deck with
+    # supplementary slides: 95 pages against 86. Topics are the timetable on its page 2, whose wording changed.
+    # The note names the added pages; SP/decks/STATE.md ("kit:day1201") has the page-by-page comparison.
+    {
+        "id": "vision2", "course": "estimation", "file": "추정과제어_2일차_20261201_보충 자료 추가.pdf", "pages": 95,
+        "name": "로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (보충 자료 추가판)", "short": "추정과 제어 2일차 보충판",
+        "note": "12/1 아침에 저장된 판입니다. 개정판(86쪽)에 보충 자료를 더해 95쪽이 되었습니다. 새로 생긴 쪽은 체커보드 카메라 보정(12쪽), AX = XB 풀기의 원리(42쪽)와 식 세우기(57쪽), Keypoint R-CNN에 넣는 것과 돌려받는 것(63쪽), 삼각측량 식의 유도(76쪽), 사이각 오차 식의 유도(79쪽), 거르기의 늦음(82쪽), 외적과 arctan2로 팔 각도 재기(84쪽)입니다. 손눈 보정은 한 쪽이 두 쪽(43, 44쪽)으로 나뉘었습니다. 깊이 영상(22쪽)과 손눈 보정 도입(41쪽)은 다시 쓰였고, myCobot 실물 보정 두 쪽은 두 카메라 실습 뒤(49, 50쪽)로 옮겨졌습니다. 그래서 12쪽부터 쪽 번호가 개정판과 다릅니다. 6차시, 7차시, 9차시, 10차시의 제목도 바뀌었습니다.",
+        "sessions": [
+            (6, "카메라 모델과 카메라 보정", 4, "9장 들어가며~9.3"),
+            (7, "깊이 영상과 색으로 물체 찾기", 20, "9.4~9.5"),
+            (8, "ArUco, 손눈 보정, 실물 보정, 두 카메라 실습", 37, "9.6~9.11"),
+            (9, "사람 몸 모델과 2D 자세 추정", 58, "10장 들어가며~10.4"),
+            (10, "삼각측량, 떨림 줄이기, 리타게팅", 75, "10.5~10.11"),
         ],
     },
     {
@@ -425,10 +437,21 @@ DAYS = [
          "기능 분해와 개념 설계 교안을 시작했습니다.",
          [{"deck": "team5", "sessions": None}]),
     ]),
+    # 2026-12-01 is not in the class summary either, and the learner has not written how far the class went (asked
+    # on 2026-12-01, no answer yet). All that is known: the deck vision2 was saved on that morning at 09:53 and is the
+    # day-2 deck of 로봇 추정과 제어. So the morning slot names the deck as a whole, with no session and no page, and the
+    # afternoon slot is empty (the page prints "진도 기록이 없습니다."). Enter the sessions when the learner answers.
+    ("2026-12-01", "화", [
+        ("오전", "estimation", "로봇 추정과 제어 2일차 (보충 자료 추가판)",
+         "이날 아침 09:53에 저장된 2일차 교안입니다. 개정판에 보충 자료를 더한 판입니다. 이 교안으로 어디까지 나갔는지는 기록이 없습니다.",
+         [{"deck": "vision2", "sessions": None}]),
+        ("오후", None, None, None, []),
+    ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
 DAY_NOTES = {
     "2026-11-30": "수업 정리에 아직 없는 날입니다. 학습자가 2026-11-30에 적은 진도를 옮겼습니다.",
+    "2026-12-01": "수업 정리에 아직 없는 날입니다. 알려진 것은 이날 아침에 저장된 교안뿐입니다. 진도와 오후 수업은 기록이 없습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
@@ -458,9 +481,9 @@ CHAPTERS = [
     # Chapters 9 and 10: titles from the manuscript headings (manuscript-vol3/chapters/09-robot-vision.md and
     # 10-human-pose.md, read on 2026-11-30). The lab copy has neither chapter (build_chapters allows that).
     (9, "로봇 비전: 카메라로 세상을 재기", "09-robot-vision",
-     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽에 있습니다.", [("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], []),
+     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽, 보충판 40쪽에 있습니다. 12/1의 진도는 기록이 없습니다.", [("vision2", [6, 7, 8]), ("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], []),
     (10, "사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "10-human-pose",
-     "수업 기록이 아직 없습니다.", [("vision", [9, 10]), ("vision0", [9, 10])], []),
+     "수업 기록이 아직 없습니다.", [("vision2", [9, 10]), ("vision", [9, 10]), ("vision0", [9, 10])], []),
 ]
 CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation"}
 
@@ -474,6 +497,7 @@ STUDY_PAGES = {
     "wiki": ("robotics", "wiki", "위키"),
     "materials": ("robotics", "materials", "자료실"),
     "linalg": ("robotics", "linalg", "노름과 랭크"),
+    "team": ("robotics", "team", "팀프로젝트 자습"),
     "guide": ("guide", "guide_url", "사다리"),
     "trainer": ("guide", "trainer_url", "꺼내는 순서"),
 }
@@ -486,6 +510,7 @@ PAGE_NOTES = {
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
     "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다.",
+    "team": "팀프로젝트 1일차부터 5일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다.",
     "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
 }
@@ -503,6 +528,11 @@ STUDY_SECTIONS = {
     **{("hw2", n): ("ch7", f"s{n - 8}") for n in range(29, 34)},
 }
 
+# A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
+# The deck's entry in data.json then carries "study" (as a session does), the slide viewer links to that section,
+# and the section gets one strip of all the deck's slides (SP/decks/decks_site.py).
+DECK_SECTIONS = {f"team{n}": ("team", f"day{n}") for n in range(1, 7)}
+
 # Sessions taught from another version of the same deck: (deck, session) -> (deck, session) with the same content.
 SAME_CONTENT = {
     ("urdf", 28): ("urdf28", 28),
@@ -510,6 +540,7 @@ SAME_CONTENT = {
     **{("hw", n): ("hw2", n + 8) for n in range(21, 26)},
     **{("est0", n): ("est", n) for n in range(1, 6)},
     **{("vision0", n): ("vision", n) for n in range(6, 11)},
+    **{("vision2", n): ("vision", n) for n in range(6, 11)},
 }
 
 EXTRAS = [
@@ -579,6 +610,10 @@ def load_pages() -> dict:
         if source == "robotics":
             entry = robotics.get(field)
             url = entry.get("url") if isinstance(entry, dict) else None
+            if isinstance(entry, dict) and not url and entry.get("site_path"):
+                # A page that lives only in the site has no artifact of its own. Its address is the site's deep
+                # link, <site url>#<key>, as SP/site/pages.json writes it (SP/site/nav.py, page_address).
+                url = robotics["index"]["url"] + "#" + field
             path = Path(entry["file"]) if isinstance(entry, dict) and entry.get("file") else None
         else:
             url = guide.get(field)
@@ -597,8 +632,9 @@ def load_pages() -> dict:
     return pages
 
 
-def study_link(pages: dict, deck_id: str, session: int) -> dict | None:
-    target = STUDY_SECTIONS.get((deck_id, session))
+def study_link(pages: dict, deck_id: str, session: int | None) -> dict | None:
+    """The study section of a deck session, or of a whole deck (session None, see DECK_SECTIONS)."""
+    target = DECK_SECTIONS.get(deck_id) if session is None else STUDY_SECTIONS.get((deck_id, session))
     if not target:
         return None
     key, anchor = target
@@ -608,7 +644,8 @@ def study_link(pages: dict, deck_id: str, session: int) -> dict | None:
     label = page["sections"].get(anchor)
     if label is None:
         return {"page": key, "url": page["url"], "label": page["title"]}
-    return {"page": key, "url": page["url"] + "#" + anchor, "label": label}
+    # The anchor follows "#"; in the deep link of a page that lives only in the site it follows "/".
+    return {"page": key, "url": page["url"] + ("/" if "#" in page["url"] else "#") + anchor, "label": label}
 
 
 def readme_field(readme: str, name: str) -> str:
@@ -774,7 +811,8 @@ def build_slot(date: str, label: str, slot: tuple, decks: dict, pages: dict, lab
             chips.append({"n": session, "page": known[session][2], "study": study_link(pages, deck["id"], session),
                           "lab": labs.get((deck["id"], session))})
         out_refs.append({"deck": deck["id"], "short": deck["short"], "chips": chips, "start": ref.get("start"),
-                         "until": ref.get("until"), "whole": ref["sessions"] is None, "pages": deck["pages"]})
+                         "until": ref.get("until"), "whole": ref["sessions"] is None, "pages": deck["pages"],
+                         "study": study_link(pages, deck["id"], None) if ref["sessions"] is None else None})
     return {"when": when, "courses": course.split(), "title": title, "text": text, "refs": out_refs}
 
 
@@ -832,6 +870,9 @@ def build_decks(pages: dict, labs: dict, used: dict) -> list:
             item["sessions"].append({"n": n, "topic": topic, "page": page, "book": book, "dates": dates, "via": via,
                                      "study": study_link(pages, deck["id"], n), "lab": labs.get((deck["id"], n))})
         item["parts"] = [{"label": label, "page": page} for label, page, _key in deck.get("parts", [])]
+        if deck["id"] in DECK_SECTIONS and deck.get("sessions"):
+            fail(f"deck {deck['id']} has sessions; DECK_SECTIONS is for a deck used as a whole")
+        item["study"] = study_link(pages, deck["id"], None)
         item["slides"] = slide_viewer(deck)
         out.append(item)
     return out

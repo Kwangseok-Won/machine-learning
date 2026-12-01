@@ -739,3 +739,50 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - **주 페이지에서 달라진 것:** 교안 19개와 1,067쪽, 2026-11-30 수업일, 책 9장과 10장, 새 교안 넷의 목록과 쪽 찾기입니다.
 - **확인:** 게시한 뒤 보낸 32개를 내려받아 `site/out`과 바이트까지 같음을 보았습니다. `test_site.py` 16,626개 검사와 `decks/test_decks.py` 14,077개 검사가 통과했습니다.
 - **다음 단계가 알아야 할 것:** 2026-12-01에 생긴 교안 PDF 하나가 아직 키트에 없습니다(`gen_data.py`의 `EXCLUDED_PDFS`에 잠시 적어 둠). `site/out`은 판 21과 같습니다.
+
+## kit:day1201, 판 22 (2026-12-01 18:31)
+
+`workflow/robotics-team.js`의 `kit:day1201` 단계가 게시했습니다. 2026-12-01 아침에 저장된 교안(`vision2`)을 넣은 판입니다. 자세한 기록은 `decks/STATE.md`의 "kit:day1201과 판 22"에 있습니다.
+
+- **판:** 22, 판 id `1796117460-7fd0`. 파일 264개, 79,442,577바이트입니다(판 21은 252개, 74,191,436바이트).
+- **보낸 파일 17개:** `index.html`, `decks/covers.webp`, `decks/search.json`, `decks/est/index.html`, `decks/vision/index.html`, 그리고 `decks/vision2/`(12개)입니다. 나머지 247개는 판 21 그대로입니다.
+- **주 페이지에서 달라진 것:** 교안 20개와 1,162쪽, 2026-12-01 수업일(오전은 교안 전체만 가리키고 오후는 기록 없음), 새 교안의 카드와 차시 표, 9장과 10장의 교안 줄입니다. 머리말의 기간은 "11월 16일부터 12월 1일까지"처럼 달을 함께 적습니다. 수업 정리에 없는 날을 알리는 두 문장은 날짜 아래 메모를 가리킵니다. 게시된 판 21과의 차이 25곳을 모두 읽었습니다.
+- **슬라이드 보기 둘이 달라진 까닭:** `est`와 `vision`의 "텍스트 보기" 글에서 잘못 든 빈칸을 뺐습니다(`decks/gen_decks.py`의 `join_blanks()`). 게시된 판 21의 두 파일과 빈칸만 다름을 확인했습니다. 장 페이지와 다른 슬라이드 보기 17개는 바뀌지 않았습니다.
+- **확인:** `test_site.py` 17,418개 검사와 `decks/test_decks.py` 15,072개 검사가 통과했습니다. `check_site.js`는 주 페이지, 꺼내는 순서, 슬라이드 보기 셋(`vision2`, `est`, `vision`)에서 통과했습니다(`--strips=sample`, 18:25~18:29). 게시한 뒤 보낸 파일 여덟 개를 내려받아 `site/out`과 같음을 보았습니다.
+- **다음 단계가 알아야 할 것:** `site/out`은 판 22와 같습니다. `site/publish_files.json`은 파일 263개(주 페이지 제외)를 적습니다. 교안 폴더의 PDF 20개가 모두 키트에 있고, `EXCLUDED_PDFS`에는 에이전트 특강 두 이름만 있습니다. 2026-12-01의 진도는 학습자의 답을 기다립니다. 9장과 10장의 자습 페이지는 아직 없어서, 새 교안의 차시에는 자습 링크와 슬라이드 줄이 없습니다.
+
+## team:page, 판 23 (2026-12-01 19:07)
+
+`workflow/robotics-team.js`의 `team:page` 단계가 게시했습니다. 팀프로젝트 세트의 페이지(키 `team`)가 사이트에 들어온 판입니다. 페이지의 기록은 `R/team/STATE.md`의 "team:page" 절에 있습니다.
+
+- **판:** 23, 판 id `1796119638-c2f3`. 파일 267개입니다(판 22의 264개에 `team/index.html`, `team/img/scene_v0.png`, `team/img/scene_v0_top.png`가 더해짐). `out/`은 80,269,308바이트입니다.
+- **보낸 파일 34개:** `index.html`, `site.json`, `team/`의 셋, 그리고 다른 페이지 아홉(`ch4`, `ch5`, `ch6`, `ch7`, `day2`, `linalg`, `materials`, `trainer`, `wiki`)과 슬라이드 보기 스무 개의 `index.html`입니다. 그림 묶음과 실험실 파일은 판 22 그대로입니다.
+- **모든 HTML을 다시 보낸 까닭:** 페이지가 하나 늘면 내비게이션 막대의 목록과 페이지마다 든 스크립트의 페이지 표가 바뀝니다. 이 둘은 빌드할 때 `pages.json`에서 만들어 넣으므로, 새 페이지를 더하면 모든 페이지와 슬라이드 보기를 다시 만들어 보내야 합니다. `site.json`만으로 되는 것은 이미 `pages.json`에 있는 페이지의 합류 여부입니다.
+- **게시 전에 읽은 것:** 게시본(판 22) 서른 파일을 내려받아 새 파일과 태그 단위로 견주었습니다(스크래치 `teampage4/tools/diff_live.py`, 결과 `teampage4/diff_live.txt`). 달라진 곳은 서른세 가지이고 모두 읽었습니다. 내비게이션의 새 항목, 스크립트의 페이지 표와 한 줄, 함께 보기 여섯 줄(4장 하나, 5장 셋, 6장 하나, 7장 하나), 팀프로젝트 교안 여섯의 자습 줄, 주 페이지의 링크들입니다. 새 페이지는 원본을 모두 읽었고, 원본에서 오지 않은 부분은 읽기 사본(`teampage4/team.reading.txt`)으로 읽었습니다.
+- **확인:** 게시한 뒤 다섯 파일(`team/index.html`, `team/img/scene_v0_top.png`, `decks/team3/index.html`, `ch5/index.html`, `site.json`)을 내려받아 `out/`과 바이트까지 같음을 보았습니다. `test_site.py` 19,477개 확인과 `decks/test_decks.py` 15,737개 확인이 통과했습니다. `check_site.js`는 `team`과 주 페이지, 슬라이드 보기 둘(`team1`, `team5`)에서 통과했습니다(`--strips=sample`, 18:56~19:02).
+
+### 키트에 더한 것
+
+**따로 서는 artifact가 없는 페이지.** `team`은 사이트에만 있는 첫 페이지입니다. 그런 페이지는 `pages.json`의 `url`에 사이트의 딥 링크(`<색인 주소>#<key>`)를 적습니다. 절의 주소는 `#` 대신 `/`로 잇습니다(`<색인 주소>#team/day3`). 주 페이지의 스크립트가 여는 꼴과 같습니다.
+
+- `nav.py`: `page_address(page, anchor)`가 그 주소를 만들고, `split_address(url, pages)`가 주소를 (페이지, 절)로 되돌립니다. `link_attrs()`와 `external_attrs()`가 `page_address()`를 씁니다. 페이지 스크립트의 `show()`도 같은 규칙으로 주소를 잇습니다.
+- `build_site.py`: `rewrite_links()`가 `split_address()`로 링크의 페이지를 찾습니다. 그래서 수업 색인이 적은 `…#team/day1` 링크가 `team/index.html#day1`이 됩니다.
+- `R/course-index/gen_data.py`: `published.json`의 항목에 `url`이 없고 `site_path`가 있으면 주소를 딥 링크로 잡습니다. `R/published.json`의 `team`에는 그래서 `url`이 없습니다.
+
+**교안 전체가 가리키는 자습 절.** 팀프로젝트 교안은 차시가 없습니다. 그런 교안이 자습 절 하나를 가리키고, 그 절에 교안 전체의 슬라이드 줄 하나가 놓이게 했습니다.
+
+- `gen_data.py`: `DECK_SECTIONS`(교안 id에서 페이지 키와 절 id로). `data.json`의 교안에 `study`가 생기고(차시의 `study`와 같은 모양), 날짜별 진도의 교안 전체 줄에도 `study`가 생깁니다. `STUDY_PAGES`와 `PAGE_NOTES`에 `team`을 더했습니다.
+- `R/course-index/build.py`: 날짜별 진도의 팀프로젝트 칸에 "자습" 줄이, 교안 카드에 "자습 절" 링크가, 머리말의 자습 세트에 "팀프로젝트 따라잡기"가 생겼습니다.
+- `SP/decks/decks_site.py`: `study_target()`이 자습 주소를 (페이지, 절)로 풉니다. `session_strips()`가 차시 없는 교안의 `study`를 보고 1쪽부터 끝 쪽까지의 줄을 만듭니다. 그 줄은 `data-session="all"`이고 제목이 "…(교안 전체)"입니다. 슬라이드 보기 머리에 "자습:" 줄이 생깁니다.
+- `check_site.js`: `studyOf()`와 `stripsOf()`가 같은 규칙을 따릅니다. `SP/decks/test_decks.py`: `SOURCES`에 `team`을 더했고, 교안 전체 줄이 1쪽부터 끝 쪽까지인지 봅니다.
+- 페이지 원본의 교안 쪽 표시는 실험실 블록의 것과 같은 `span.lab-deck-ref`입니다. `link_lab_refs()`는 고치지 않았습니다.
+
+**그 밖에.** `pages.json`에 묶음 "팀프로젝트"와 페이지 `team`을 더했습니다. `links.json`에 함께 보기 19개를 더했습니다(`team`에서 나가는 13개, `team`으로 들어오는 6개. 모두 93개). `README.md`에 따로 서는 artifact가 없는 페이지와 교안 전체의 줄을 적었습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `site/out`은 판 23과 같습니다. `site/publish_files.json`은 파일 266개(주 페이지 제외)를 적습니다.
+- 페이지를 새로 더하는 단계(다음은 join:extra)는 모든 페이지와 슬라이드 보기 스무 개를 다시 만들어 보내야 합니다. `decks_site.py`를 먼저 돌리고 `build_site.py`를 키 없이 돌립니다. 게시 전에는 `teampage4/tools/diff_live.py`처럼 게시본과 견주어 달라진 곳만 읽으면 됩니다.
+- `check_site.js`의 장 페이지 검사는 교안 쪽 링크(`a.lab-deck-ref`)가 하나 이상 있기를 요구합니다. `team`은 191개입니다.
+- `ruff check`는 `nav.py`와 `build_site.py`에서 줄 길이만 152건을 냅니다(고치기 전 147건). 다른 규칙의 지적은 없습니다.
+- `guide/check_robotics.py`는 전과 같은 세 줄로 FAIL입니다. 이 단계의 변경으로 달라진 것은 없습니다.

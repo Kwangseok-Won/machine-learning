@@ -145,14 +145,36 @@ def in_site(page: dict) -> bool:
     return bool(page.get("site_path")) and not page.get("separate") and not page.get("link_only")
 
 
+def page_address(page: dict, anchor: str = "") -> str:
+    """The address of a page outside the site, with an anchor in it.
+
+    A page that has an artifact of its own carries that artifact's url, and an anchor follows "#". A page that
+    lives only in the site (key team) carries the site's deep link as its url (<site url>#<key>), and an anchor
+    follows "/" (<site url>#<key>/<anchor>, the form the main page's script opens)."""
+    if not anchor:
+        return page["url"]
+    return page["url"] + ("/" if "#" in page["url"] else "#") + anchor
+
+
+def split_address(url: str, pages: dict) -> tuple[dict, str] | None:
+    """(page, anchor) for an address that page_address() writes; None for any other address."""
+    for page in sorted(pages["pages"], key=lambda p: -len(p["url"])):
+        base = page["url"]
+        if url == base:
+            return page, ""
+        if url.startswith(base + ("/" if "#" in base else "#")):
+            return page, url[len(base) + 1:]
+    return None
+
+
 def link_attrs(page: dict, anchor: str, joined: set, root: str) -> str:
     """Attributes for a link to a page of the set (and an anchor in it), as the joining script expects.
 
     data-site-key names the page, data-site-path is its site path from the site root (with the anchor),
-    data-site-url its standalone url (with the anchor). href follows the build-time joined state; the script
-    in every page corrects it from site.json at view time."""
+    data-site-url its address outside the site (with the anchor, see page_address). href follows the build-time
+    joined state; the script in every page corrects it from site.json at view time."""
     frag = ("#" + anchor) if anchor else ""
-    url = page["url"] + frag
+    url = page_address(page, anchor)
     parts = [f'data-site-key="{esc(page["key"])}"', f'data-site-url="{esc(url)}"']
     if in_site(page):
         path = page["site_path"] + frag
@@ -172,7 +194,7 @@ def external_attrs(page: dict, anchor: str, joined: set, pages: dict) -> str:
         else:
             href = site["url"] + "#" + page["key"] + (("/" + anchor) if anchor else "")
     else:
-        href = page["url"] + (("#" + anchor) if anchor else "")
+        href = page_address(page, anchor)
     return f'href="{esc(href)}" target="_blank" rel="noopener"'
 
 
@@ -414,7 +436,8 @@ _SCRIPT = r"""
     }
     box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
     var a = document.createElement('a');
-    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = page.title + ' ' + WORDS.deep_open;

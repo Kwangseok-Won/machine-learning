@@ -72,13 +72,13 @@ class Page:
         last = next(d for d in self.data["days"] if d["last"])
         slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
         sets = []
-        for key in ("day2", "ch4", "ch5", "ch6", "ch7"):
+        for key in ("day2", "ch4", "ch5", "ch6", "ch7", "team"):
             page = self.pages[key]
             sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
         anchor = "d-" + last["label"].replace("/", "-")
         return f"""
 <header class="top"><div class="wrap">
-  <div class="eyebrow">로봇을 움직이는 AI 개발자 · 2026년 11월 16일부터 {int(last["date"][8:10])}일까지</div>
+  <div class="eyebrow">로봇을 움직이는 AI 개발자 · 2026년 11월 16일부터 {int(last["date"][5:7])}월 {int(last["date"][8:10])}일까지</div>
   <h1>로봇 수업 색인</h1>
   <p class="lede">수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽은 이 사이트의 슬라이드 보기에 그림과 글로 옮겨 두었습니다. 쪽 번호를 누르면 그 슬라이드가 열립니다.</p>
   <dl class="now">
@@ -124,8 +124,13 @@ class Page:
             chips.append(self.slide(deck, ref["until"], f'p.{ref["until"]}까지', "chip"))
         if ref["whole"]:
             chips.append(self.slide(deck, None, f'전체 {ref["pages"]}쪽', "chip"))
+        go = self.go_line(ref["chips"])
+        study = ref.get("study")
+        if study and study.get("url"):
+            # a deck used as a whole: the study section that follows the deck (gen_data.DECK_SECTIONS)
+            go = f'<div class="go"><span>자습</span>{ext(study["url"], study["label"], self.pages[study["page"]]["title"])}</div>'
         return (f'<li><a class="ref-deck" href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a>'
-                f'<div class="chips">{"".join(chips)}</div>{self.go_line(ref["chips"])}</li>')
+                f'<div class="chips">{"".join(chips)}</div>{go}</li>')
 
     def slot(self, slot: dict) -> str:
         if slot.get("empty"):
@@ -151,7 +156,9 @@ class Page:
             rows.append(f'<li class="day{last}" id="{anchor}" data-group>'
                         f'<div class="day-date" data-head><span class="md">{esc(day["label"])}</span><span class="dow">{esc(day["weekday"])}</span>{mark}</div>'
                         f'<div class="slots">{slots}</div></li>')
-        other = f' {esc(", ".join(noted))}은 수업 정리에 없어서, 학습자가 그날 적은 진도를 옮겼습니다.' if noted else ""
+        # What such a day's record is differs from day to day (the learner's own note, or only a deck's file time),
+        # so this sentence points to the note under the date instead of naming one source for all of them.
+        other = f' {esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 그 기록이 어디서 왔는지는 날짜 아래에 적었습니다.' if noted else ""
         return f"""
 <section id="days" data-box><div class="wrap">
   <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시의 자습 절과 실험실 예제로 갑니다.</p></div>
@@ -191,6 +198,9 @@ class Page:
             rows = "".join(f'<tr data-leaf><td class="pg">{self.slide(deck["id"], p["page"], "p." + str(p["page"]))}</td><td>{esc(p["label"])}</td></tr>' for p in deck["parts"])
             table = f'<div class="table-wrap"><table class="parts"><thead><tr><th>쪽</th><th>내용</th></tr></thead><tbody>{rows}</tbody></table></div>'
         view = f'<span class="see">{self.slide(deck["id"], None, "슬라이드 보기")}</span>' if deck.get("slides") else ""
+        study = deck.get("study")
+        if study and study.get("url"):
+            view += f'<span class="see">{ext(study["url"], "자습 절", study["label"])}</span>'
         return (f'<article class="deck" id="deck-{esc(deck["id"])}" data-group>'
                 f'<header class="deck-head" data-head>{self.tag(deck["course"])}<h3>{esc(deck["name"])}</h3><span class="meta">{esc(meta)}</span>{view}</header>'
                 f'{copy_path(deck["path"], head=True)}{note}{table}</article>')
@@ -343,7 +353,7 @@ class Page:
         pending_note = (f'\n    <li>{esc(", ".join(pending))} 페이지는 만드는 중입니다. 게시되면 이 색인에 링크를 더합니다.</li>'
                         if pending else "")
         noted = [d["label"] for d in data["days"] if d["note"]]
-        own_record = (f'\n    <li>{esc(", ".join(noted))}의 진도는 수업 정리에 없습니다. 학습자가 그날 적은 진도를 옮겼습니다.</li>'
+        own_record = (f'\n    <li>{esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 날짜별 진도의 그 날짜 아래에 기록의 출처를 적었습니다.</li>'
                       if noted else "")
         return f"""
 <footer class="sources"><div class="wrap">

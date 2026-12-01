@@ -75,7 +75,9 @@ WORDS = {
     "rights": "슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.",
     "strip": "교안 슬라이드",
     "strip_head": "교안 슬라이드: {short} {pages}({n}차시)",
+    "strip_head_deck": "교안 슬라이드: {short} {pages}(교안 전체)",
 }
+WHOLE = "all"  # a strip of a whole deck carries data-session="all" (a deck used as a whole has no session)
 SENTENCES = {"lede", "none", "no_text", "source", "render", "rights"}
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
@@ -310,6 +312,7 @@ BATCHES = {
     "B": ["urdf", "urdf28", "hw2", "hw"],
     "C": ["est", "est0", "makeup", "team1", "team2", "team3", "team4"],
     "D": ["vision", "vision0", "team5", "team6"],  # the four decks of 2026-11-30
+    "E": ["vision2"],  # the day-2 deck of 2026-12-01 (the revised vision deck with supplementary slides)
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
@@ -365,13 +368,18 @@ def viewer_path(deck_id: str, page: int | None = None) -> str:
 
 def study_attrs(study: dict | None, pages: dict, joined: set, root: str) -> tuple[str, str] | None:
     """(link attributes, label) for a session's study section, as a site link (see nav.link_attrs)."""
+    target = study_target(study, pages)
+    if target is None:
+        return None
+    page, anchor = target
+    return nav.link_attrs(page, anchor, joined, root), study.get("label") or page["title"]
+
+
+def study_target(study: dict | None, pages: dict) -> tuple[dict, str] | None:
+    """(page of the site, anchor) that a study link of the course index data points to (see nav.page_address)."""
     if not study or study.get("pending") or not study.get("url"):
         return None
-    url, _, anchor = study["url"].partition("#")
-    page = next((p for p in pages["pages"] if p["url"] == url), None)
-    if page is None:
-        return None
-    return nav.link_attrs(page, anchor, joined, root), study.get("label") or page["title"]
+    return nav.split_address(study["url"], pages)
 
 
 # ------------------------------------------------------------------------------------------------ the viewer
@@ -457,6 +465,11 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
              f'<dt>{esc(WORDS["classes"])}</dt><dd>{esc(classes)}</dd></dl>')
     note = f'<p class="dk-note">{esc(deck["note"])}</p>' if deck.get("note") else ""
     back = f'<p class="dk-back"><a href="{root}index.html#deck-{esc(deck["id"])}">{esc(WORDS["back"])}</a></p>'
+    # A deck used as a whole (no sessions) can name the study section that follows it (gen_data.DECK_SECTIONS).
+    study = study_attrs(deck.get("study"), pages, joined, root)
+    if study:
+        back += (f'<p class="dk-back">{esc(WORDS["study"])}: <a {study[0]}>{esc(study[1])}'
+                 f'<span class="snav-out">{esc(nav.WORDS["out"])}</span></a></p>')
     n = record["page_count"]
     bar = (f'<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in">'
            f'<form class="dk-go" id="dk-go"><label for="dk-n">{esc(WORDS["jump"])}</label>'
@@ -490,21 +503,31 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
 # ------------------------------------------------------------------------------------------------ chapter pages
 def session_strips(key: str, root: str, records: dict | None = None, index: dict | None = None) -> dict:
     """{section anchor: [strip HTML]} for the study page `key`: one strip per deck session whose study link points
-    into that page, with a thumbnail of every slide of the session (its page range in the course index data)."""
+    into that page, with a thumbnail of every slide of the session (its page range in the course index data).
+    A deck used as a whole (no sessions) whose own study link points into the page gets one strip of all its
+    slides."""
     records = load_records() if records is None else records
     index = load_index() if index is None else index
     pages = anchors.load_pages()
-    page_url = next((p["url"] for p in pages["pages"] if p["key"] == key), None)
     out: dict[str, list] = {}
+
+    def anchor_in_page(study) -> str:
+        target = study_target(study, pages)
+        return target[1] if target and target[0]["key"] == key else ""
+
     for deck in index["decks"]:
         record = records.get(deck["id"])
-        if not record or not deck["sessions"]:
+        if not record:
+            continue
+        if not deck["sessions"]:
+            anchor = anchor_in_page(deck.get("study"))
+            if anchor:
+                out.setdefault(anchor, []).append((None, strip_html(deck, record, None, 1, record["page_count"], root)))
             continue
         spans = ranges([s["page"] for s in deck["sessions"]], record["page_count"])
         for s, (a, b) in zip(deck["sessions"], spans, strict=True):
-            study = s.get("study") or {}
-            url, _, anchor = (study.get("url") or "").partition("#")
-            if not anchor or url != page_url:
+            anchor = anchor_in_page(s.get("study"))
+            if not anchor:
                 continue
             out.setdefault(anchor, []).append((s["n"], strip_html(deck, record, s["n"], a, b, root)))
     # The page's own deck first: the session whose number is the section's (s16 for session 16), then the others.
@@ -512,7 +535,7 @@ def session_strips(key: str, root: str, records: dict | None = None, index: dict
             for anchor, items in out.items()}
 
 
-def strip_html(deck: dict, record: dict, session: int, a: int, b: int, root: str) -> str:
+def strip_html(deck: dict, record: dict, session: int | None, a: int, b: int, root: str) -> str:
     items = []
     thumbs = {t["file"]: t for t in record["thumbs"]}
     for page in record["pages"][a - 1:b]:
@@ -528,10 +551,13 @@ def strip_html(deck: dict, record: dict, session: int, a: int, b: int, root: str
         items.append(f'<li><a class="sslide-a" href="{esc(href)}" title="{esc(tip)}"><span class="sslide-f">'
                      f'<img class="tw{cols} th{rows} tc{c} tr{r}" src="{esc(src)}" alt="{esc(label)}" loading="lazy" '
                      f'decoding="async"></span><span class="sslide-n">{page["n"]}</span></a></li>')
-    head = WORDS["strip_head"].format(short=deck["short"], pages=page_range(a, b), n=session)
+    if session is None:  # the whole deck
+        head = WORDS["strip_head_deck"].format(short=deck["short"], pages=page_range(a, b))
+    else:
+        head = WORDS["strip_head"].format(short=deck["short"], pages=page_range(a, b), n=session)
     first = root + viewer_path(deck["id"], a)
     return (f'<aside class="sslide" aria-label="{esc(WORDS["strip"])}" data-deck="{esc(deck["id"])}" '
-            f'data-session="{session}" data-pages="{a}-{b}"><p class="sslide-h"><a href="{esc(first)}">{esc(head)}</a></p>'
+            f'data-session="{WHOLE if session is None else session}" data-pages="{a}-{b}"><p class="sslide-h"><a href="{esc(first)}">{esc(head)}</a></p>'
             f'<ol class="sslide-list">{"".join(items)}</ol></aside>')
 
 

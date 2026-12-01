@@ -58,15 +58,28 @@ const hitsOf = (decks, q) => { const ws = q.toLowerCase().split(/\s+/).filter(Bo
   return out; };
 // The slide strips a study page must carry: every deck session whose study link points into the page, with the
 // strip's title as SP/decks/decks_site.py words it (WORDS.strip_head, WORDS.range, WORDS.page).
-const stripsOf = (key) => { const url = byKey[key].url; const out = [];
+// A study link of the course index data as { key, anchor }: a page's own url with "#<anchor>", or, for a page that
+// lives only in the site (its url is the site's deep link, <site url>#<key>), with "/<anchor>" (nav.page_address).
+const studyOf = (study) => { const u = (study && study.url) || ''; let best = null;
+  for (const p of pages.pages) { const sep = p.url.includes('#') ? '/' : '#';
+    if (u.startsWith(p.url + sep) && (!best || p.url.length > best.url.length)) best = p; }
+  return best ? { key: best.key, anchor: u.slice(best.url.length + 1) } : null; };
+const stripsOf = (key) => { const out = [];
   for (const d of indexData.decks) {
     const sessions = d.sessions || [];
     const starts = sessions.map((s) => s.page);
-    sessions.forEach((s, i) => { const [u, anchor] = ((s.study && s.study.url) || '').split('#');
-      if (u !== url || !anchor) return;
+    sessions.forEach((s, i) => { const t = studyOf(s.study);
+      if (!t || t.key !== key || !t.anchor) return;
       const a = s.page, b = Math.max(a, i + 1 < starts.length ? starts[i + 1] - 1 : d.slides.pages);
-      out.push({ deck: d.id, session: String(s.n), anchor, pages: `${a}-${b}`,
+      out.push({ deck: d.id, session: String(s.n), anchor: t.anchor, pages: `${a}-${b}`,
         title: `교안 슬라이드: ${d.short} ${a === b ? `${a}쪽` : `${a}~${b}쪽`}(${s.n}차시)` }); });
+    // A deck used as a whole (no sessions) whose own study link points into the page: one strip of all its slides
+    // (session "all", decks_site.WHOLE; the title is decks_site.WORDS.strip_head_deck).
+    const whole = sessions.length ? null : studyOf(d.study);
+    if (whole && whole.key === key && whole.anchor && d.slides) {
+      const n = d.slides.pages;
+      out.push({ deck: d.id, session: 'all', anchor: whole.anchor, pages: `1-${n}`,
+        title: `교안 슬라이드: ${d.short} ${n === 1 ? '1쪽' : `1~${n}쪽`}(교안 전체)` }); }
   }
   return out; };
 // A thumbnail's tooltip, as decks_site.strip_html writes it: the page number and the slide text's first line.

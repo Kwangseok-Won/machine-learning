@@ -86,15 +86,17 @@ def outside_raw(html: str):
 ATTR = re.compile(r'([^\s=/>]+)(?:\s*=\s*"([^"]*)")?')
 
 
-def _rewrite_tag(tag: str, url_keys: dict, pages: dict, joined: set, root: str) -> tuple[str, bool]:
+def _rewrite_tag(tag: str, pages: dict, joined: set, root: str) -> tuple[str, bool]:
     m = re.search(r'\shref="([^"]*)"', tag)
     if not m:
         return tag, False
-    hit = ARTIFACT.match(m.group(1))
-    if not hit or hit.group(1) not in url_keys:
+    # The address of a page of the set: its own artifact, or the site's deep link for a page that lives only in
+    # the site (nav.page_address writes both forms).
+    hit = nav.split_address(m.group(1), pages) if ARTIFACT.match(m.group(1)) else None
+    if not hit:
         return tag, False
-    page = nav.by_key(pages)[url_keys[hit.group(1)]]
-    new = nav.link_attrs(page, hit.group(2) or "", joined, root)
+    page, anchor = hit
+    new = nav.link_attrs(page, anchor, joined, root)
     kept = []
     for name, value in ATTR.findall(tag[2:-1]):
         if name in ("href", "target", "rel") or name.startswith("data-site-"):
@@ -107,12 +109,7 @@ def _rewrite_tag(tag: str, url_keys: dict, pages: dict, joined: set, root: str) 
 
 
 def rewrite_links(html: str, pages: dict, joined: set, root: str) -> tuple[str, int]:
-    """Links to the standalone url of a page of the set become site links (see nav.link_attrs)."""
-    url_keys = {}
-    for page in pages["pages"]:
-        m = ARTIFACT.match(page["url"])
-        if m:
-            url_keys[m.group(1)] = page["key"]
+    """Links to the address of a page of the set (nav.page_address) become site links (see nav.link_attrs)."""
     parts, count = [], 0
     last = 0
     for start, end in outside_raw(html):
@@ -121,7 +118,7 @@ def rewrite_links(html: str, pages: dict, joined: set, root: str) -> tuple[str, 
 
         def swap(m):
             nonlocal count
-            new, changed = _rewrite_tag(m.group(0), url_keys, pages, joined, root)
+            new, changed = _rewrite_tag(m.group(0), pages, joined, root)
             count += changed
             return new
 

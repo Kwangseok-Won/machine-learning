@@ -25,6 +25,10 @@ On a page where PDFium's order interleaves lines (it leaves a line and continues
 or more; see interleaved), the page takes pdftotext's text when that has exactly PDFium's characters, and otherwise
 Ghostscript's (txtwrite) under the same condition. Such pages carry "interleaved" and are listed in
 text_from_pdftotext or text_from_ghostscript; a page that no tool repairs is listed in text_order_broken.
+Last, a blank goes where Ghostscript's text of the page writes the characters around it together (join_blanks):
+three decks draw a gap between a digit, a Latin letter or a bracket and Hangul, which PDFium reads as a blank
+("1 차시"). Such a page carries "blanks_joined" (the count) and the record text_blanks_joined (their sum). So every
+run that extracts text needs Ghostscript (gswin64c.exe under C:/Program Files/gs).
 When only the text rule changed, the text is extracted again and the pictures are kept.
 --sheets DIR writes contact sheets (every page as a numbered thumbnail) for reviewing; they are never published.
 --compare runs xpdf pdftotext on the named decks and writes how its text differs from PDFium's (DIR/compare.json).
@@ -120,9 +124,13 @@ def file_facts(pdf: Path) -> dict:
 TEXT_RULE = ("PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that "
              "pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more "
              "after text of another line takes the pdftotext text if it has the same characters, else the "
-             "Ghostscript txtwrite text if that has")
+             "Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page "
+             "writes the same 2 characters before it and the same 2 after it without a blank and never with one, "
+             "unless the blank follows one of .,:;?!")
 INTERLEAVE_LIMIT = 3              # see interleaved(); the rule text above names this number
 NOT_INK = {0xA0, 0xFFFE, 0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x3000}
+JOIN_CONTEXT = 2                  # see join_blanks(); the rule text above names this number
+KEEP_BLANK_AFTER = ".,:;?!"       # see join_blanks(); the rule text above names these characters
 
 
 def settings_of(deck_id: str) -> dict:
@@ -190,8 +198,8 @@ def ghostscript_pages(pdf: Path) -> list[str]:
     """The text of every page as Ghostscript's txtwrite device gives it (layout kept with spaces), normalised."""
     exe = find_ghostscript()
     if not exe:
-        raise SystemExit(f"gen_decks.py: {pdf.name} has a page whose text order only Ghostscript can repair, and "
-                         "no gswin64c.exe was found under C:/Program Files/gs")
+        raise SystemExit(f"gen_decks.py: the text rule needs Ghostscript's text of {pdf.name} (join_blanks and the "
+                         "repair of an interleaved page), and no gswin64c.exe was found under C:/Program Files/gs")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([exe, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=txtwrite", "-dTextFormat=3",
                         f"-sOutputFile={Path(tmp).as_posix()}/p%04d.txt", pdf.as_posix()],
@@ -199,15 +207,55 @@ def ghostscript_pages(pdf: Path) -> list[str]:
         return [clean_text(p.read_text(encoding="utf-8", errors="replace")) for p in sorted(Path(tmp).glob("p*.txt"))]
 
 
+def places(line: str):
+    """Every place between two inked characters of a line: (the JOIN_CONTEXT inked characters before it and after
+    it, whether a blank stands there, the index of that blank or None)."""
+    inked = [(i, ch) for i, ch in enumerate(line) if ch != " "]
+    for k in range(1, len(inked)):
+        before = "".join(ch for _i, ch in inked[max(0, k - JOIN_CONTEXT):k])
+        after = "".join(ch for _i, ch in inked[k:k + JOIN_CONTEXT])
+        blank = inked[k][0] - inked[k - 1][0] > 1
+        yield (before, after), blank, inked[k - 1][0] + 1 if blank else None
+
+
+def join_blanks(text: str, gs_text: str) -> tuple[str, int]:
+    """Take out the blanks that the PDF draws as a gap and does not mean as a blank. Returns the text and the count.
+
+    Three decks draw their letters as text (est, vision, vision2). Their typesetting leaves a gap as wide as a blank
+    wherever the script changes, between a digit, a Latin letter or a bracket and Hangul, so PDFium and pdftotext
+    both read "1 차시", "8 장" and "잡음 ( 표준편차 ) 과" (measured on page 3 of est, 2026-12-01: that gap is 0.24 to
+    0.25 of the letter height and the gap between two words 0.23, so the width cannot tell them apart).
+    Ghostscript's txtwrite reads "1차시" and "잡음(표준편차)과" there. So Ghostscript says which blanks are meant: a blank of our text goes
+    when Ghostscript's text of the same page has the same characters around that place and no blank there, in every
+    line where it has them. Ghostscript is wrong in one case, the number of a list item ("2.깊이와" for "2. 깊이와"),
+    so a blank after sentence punctuation (KEEP_BLANK_AFTER) always stays. On the 17 decks whose pages are pictures
+    with a hidden text layer the rule takes out nothing (counted on every page, 2026-12-01)."""
+    seen: dict[tuple, set] = {}
+    for line in gs_text.split("\n"):
+        for signature, blank, _at in places(line):
+            seen.setdefault(signature, set()).add(blank)
+    out, count = [], 0
+    for line in text.split("\n"):
+        cut = [at for signature, blank, at in places(line)
+               if blank and seen.get(signature) == {False} and line[at - 1] not in KEEP_BLANK_AFTER]
+        for at in reversed(cut):
+            line = line[:at] + line[at + 1:]
+        count += len(cut)
+        out.append(line)
+    return "\n".join(out), count
+
+
 def choose_texts(pages: list, pdf_path: Path, other_tools: dict | None = None) -> dict:
     """Replace PDFium's text where the rules say so (TEXT_RULE). pages holds n, text, chars and, where PDFium's order
-    is interleaved, interleaved. Returns the three page lists of the record. other_tools is for tests: it gives the
-    pdftotext and Ghostscript texts instead of running the tools."""
+    is interleaved, interleaved. Returns the page lists and the count of the record. other_tools is for tests: it
+    gives the pdftotext and Ghostscript texts instead of running the tools."""
     other_tools = other_tools or {}
     xpdf = other_tools.get("pdftotext") or xpdf_pages(pdf_path)
-    gs = other_tools.get("ghostscript")
+    gs = other_tools.get("ghostscript") or ghostscript_pages(pdf_path)
+    if len(gs) != len(pages):
+        raise SystemExit(f"gen_decks.py: Ghostscript gave {len(gs)} pages of {pdf_path.name}, PDFium {len(pages)}")
     from_xpdf, from_gs, broken = [], [], []
-    for page, xpdf_text in zip(pages, xpdf, strict=True):
+    for page, xpdf_text, gs_text in zip(pages, xpdf, gs, strict=True):
         lost = lost_characters(page["text"], xpdf_text)
         if lost:
             page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext", pdfium_lost=lost)
@@ -217,16 +265,19 @@ def choose_texts(pages: list, pdf_path: Path, other_tools: dict | None = None) -
             if Counter(compact(xpdf_text)) == ours:
                 page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext")
                 from_xpdf.append(page["n"])
-                continue
-            if gs is None:
-                gs = ghostscript_pages(pdf_path)
-            gs_text = gs[page["n"] - 1] if page["n"] <= len(gs) else ""
-            if Counter(compact(gs_text)) == ours:
+            elif Counter(compact(gs_text)) == ours:
                 page.update(text=gs_text, chars=len(gs_text), source="ghostscript")
                 from_gs.append(page["n"])
             else:
                 broken.append(page["n"])
-    return {"text_from_pdftotext": from_xpdf, "text_from_ghostscript": from_gs, "text_order_broken": broken}
+    joined = 0
+    for page, gs_text in zip(pages, gs, strict=True):
+        text, count = join_blanks(page["text"], gs_text)
+        if count:
+            page.update(text=text, chars=len(text), blanks_joined=count)
+            joined += count
+    return {"text_from_pdftotext": from_xpdf, "text_from_ghostscript": from_gs, "text_order_broken": broken,
+            "text_blanks_joined": joined}
 
 
 def webp_bytes(image: Image.Image, quality: int) -> bytes:
@@ -286,7 +337,7 @@ def refresh_text(deck: dict, record: dict) -> dict:
     lists = choose_texts(pages, pdf_path)
     fresh = {}
     for key, value in record.items():
-        if key in ("text_from_ghostscript", "text_order_broken"):
+        if key in ("text_from_ghostscript", "text_order_broken", "text_blanks_joined"):
             continue
         if key == "render":
             value = settings_of(deck["id"])
@@ -523,7 +574,8 @@ def main() -> None:
             record = refresh_text(deck, json.loads(path.read_text(encoding="utf-8")))
             path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             moved = record["text_from_pdftotext"] + record["text_from_ghostscript"]
-            done = f"text extracted again, pictures kept (pages from another tool: {moved or 'none'})"
+            done = (f"text extracted again, pictures kept (pages from another tool: {moved or 'none'}, "
+                    f"blanks joined: {record['text_blanks_joined']})")
         elif path.exists():
             record = json.loads(path.read_text(encoding="utf-8"))
             done = "kept" if record["sha256"] == facts["sha256"] else "STALE (PDF changed; render it)"

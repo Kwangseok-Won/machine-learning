@@ -16,7 +16,9 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    alt text, page number and text; every link into a viewer anywhere in out/ points to an existing slide.
 5. search.json covers every page of every deck with the record's text; out/decks has the same copy.
 6. Chapter pages: one strip per deck session whose study link points into the page, with every page of the
-   session's range; every lab slide reference became a link; the page sources carry no site-only markup.
+   session's range, and one strip of all its slides for a deck used as a whole whose own study link points into the
+   page (the team-project page); every slide reference (the lab blocks' and the team page's) became a link; the
+   page sources carry no site-only markup.
 7. Limits: the site fits one version (files, bytes), every batch of decks_site.BATCHES fits one publish, no file
    is too large; .gitignore keeps the rendered images out of git.
 8. Copy rules on the Korean UI text the kit adds (decks_site.WORDS, the main page's slide section and search
@@ -180,6 +182,9 @@ def check_text(rid: str, record: dict) -> None:
     from_gs = [p["n"] for p in record["pages"] if p.get("source") == "ghostscript"]
     ok(from_gs == record.get("text_from_ghostscript"), f"{rid}: Ghostscript pages {from_gs} vs listed {record.get('text_from_ghostscript')}")
     ok(record.get("text_order_broken") == [], f"{rid}: pages whose text order no tool repaired: {record.get('text_order_broken')}; run gen_decks.py")
+    # blanks taken out because Ghostscript writes the characters around them together (gen_decks.join_blanks)
+    joined = sum(p.get("blanks_joined", 0) for p in record["pages"])
+    ok(joined == record.get("text_blanks_joined"), f"{rid}: blanks joined on the pages {joined} vs listed {record.get('text_blanks_joined')}; run gen_decks.py")
     for page in record["pages"]:
         if "interleaved" in page:
             ok(page.get("source") in ("pdftotext", "ghostscript"), f"{rid} p{page['n']}: PDFium's order is interleaved and the text is still PDFium's")
@@ -260,16 +265,20 @@ def check_search(records: dict) -> None:
 
 # ------------------------------------------------------------------------------------------------ 6
 SOURCES = {"day2": "robotics/day2/page/kinematics.web.html", "ch4": "robotics/ch4/page/mujoco.html",
-           "ch5": "robotics/ch5/page/ros2.html", "ch6": "robotics/ch6/page/urdf.html", "ch7": "robotics/ch7/page/hardware.html"}
+           "ch5": "robotics/ch5/page/ros2.html", "ch6": "robotics/ch6/page/urdf.html", "ch7": "robotics/ch7/page/hardware.html",
+           "team": "robotics/team/page/team.html"}
 
 
 def check_chapters(index: dict, records: dict) -> None:
     for key, source in SOURCES.items():
         html = (OUT / key / "index.html").read_text(encoding="utf-8")
         want = decks_site.session_strips(key, "../", records, index)
-        got = re.findall(r'<aside class="sslide"[^>]*data-deck="([^"]+)" data-session="(\d+)" data-pages="(\d+)-(\d+)">(.*?)</aside>', html, re.DOTALL)
+        got = re.findall(r'<aside class="sslide"[^>]*data-deck="([^"]+)" data-session="(\d+|all)" data-pages="(\d+)-(\d+)">(.*?)</aside>', html, re.DOTALL)
         ok(len(got) == sum(len(v) for v in want.values()) and len(got) > 0, f"{key}: {len(got)} strips, wanted {sum(len(v) for v in want.values())}")
-        for deck, _session, a, b, inner in got:
+        for deck, session, a, b, inner in got:
+            # a strip of a whole deck (decks_site.WHOLE) shows every slide of the deck
+            ok(session != decks_site.WHOLE or (a == "1" and int(b) == records[deck]["page_count"]),
+               f"{key}: the whole-deck strip of {deck} covers {a}-{b}, the deck has {records[deck]['page_count']} pages")
             thumbs = re.findall(r'<a class="sslide-a" href="\.\./decks/([a-z0-9]+)/index\.html#p(\d+)"', inner)
             ok(thumbs == [(deck, str(n)) for n in range(int(a), int(b) + 1)], f"{key}: strip {deck} {a}-{b} links {thumbs[:2]}...")
         for anchor, strips in want.items():

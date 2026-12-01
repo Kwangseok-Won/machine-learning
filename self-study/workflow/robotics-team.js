@@ -448,6 +448,26 @@ ${digest()}
 ${TAIL('SP/site/STATE.md')}
 `
 
+// 2026-12-01 23:25: news for the stages after team:page. NEWS5 stays as it is: two finished stages ran with it.
+const NEWS6 = `
+NEWS OF 2026-12-01 23:25. It comes after everything above and overrides it wherever the two differ.
+- The site is version 23 (version id 1796119638-c2f3, 267 files, 2026-12-01 19:07), unless a stage of this run that ran before you published again. Stage kit:day1201 added the deck vision2 (20 decks, 1,162 pages; version 22) and made the deck kit call Ghostscript on every text extraction (join_blanks in SP/decks/gen_decks.py). Stage team:page added the page with the key team. Since then, adding a page to SP/site/pages.json means rebuilding and republishing every page and every slide viewer, because the nav bar and the page table are fixed at build time (SP/site/README.md says so).
+- What the learner said at about 23:10:
+  1. The instructor agreed to ROS 2 ("강사의 동의 받았음"). Every place in the drafts, the notes and the pages that says this agreement is still needed is out of date. It now says that the instructor agreed, as the learner reported on 2026-12-01, and no more than that.
+  2. The class of 2026-12-01 went through the deck vision2 ("오늘 추정과제어_2일차_20261201_보충 자료 추가.pdf 까지 진도 나갔음"). The class-day entry of 2026-12-01 can say that the class covered this deck. Which sessions fell in the morning and which in the afternoon is still not known: do not split it.
+  3. The learner ran the container commands in an interactive shell (docker run -it ... python-book-ros:lyrical-sys from WSL, in PROJ) on the evening of 2026-12-01 and pasted the output: scripts/check_scene.py printed 5 0.5 and 37 PASS lines, ros2/check_step2.sh 3 PASS lines, ros2/check_step3.sh 12 PASS lines (gripper frame moved 0.133 mm, 51 messages on each of the three topics of the recording, 31.9 s of simulated time per second of wall time). The drafts say that typing the commands in an interactive shell had not been tried: the learner has done it now, with the same results.
+  4. Commits in PROJ are the main session's business: the learner allows pushing day-2 content and only committing day-3 content. On 2026-12-01 at 23:20 the main session made two local commits there (the product comparison in docs/problem.md and docs/roadmap.md; docs/requirements.md with src/judge.py and tests/test_judge.py). PROJ's docs/problem.md and docs/roadmap.md now carry the product part, worded without the word 학습자, and R/team/repo has the same wording. The public version of PROJ names neither Claude nor, in those two documents, 학습자: when you add to a document that the learner has committed, write in the document's own voice.
+  5. When usage on the session's model runs short, the learner wants the work to go on with Opus 5.5 at maximum effort. The workflow does that by itself.
+`
+
+const CHECK_MORE = `
+FOR THIS STAGE, IN ADDITION TO THE TASK ABOVE (you may also write under R/ch5/page for the third point)
+- Make the corrections that points 1 to 3 of the news ask for: in R/team/repo (README.md, docs/charter.md, docs/architecture.md, docs/env.md, docs/register.md, docs/concept.md and wherever else the old statements stand), in R/team/notes.md, in the page sources of the team page, and in the class-day entry of R/course-index/gen_data.py. In a document that carries the learner's own sentences change only the sentence that became false, and give both versions in your report. List every changed draft file for the main session's sync with PROJ.
+- The box 초안과 내 저장소 in R/team/page/content/now.html says that problem.md and roadmap.md were not yet in the learner's repository. They are now (point 4). Correct it.
+- The footer of the chapter 5 page says that this computer has no ROS 2 and no Docker. Correct that sentence in the page source by what CLAUDE.md says now, and rebuild that page and its site copy.
+- Then rebuild and republish once: the main page, the team page, the chapter 5 page and whatever else changed.
+`
+
 const OUT = {
   type: 'object',
   properties: {
@@ -474,6 +494,11 @@ const buildEffort = (args && typeof args.effort === 'string') ? args.effort : 'x
 const kitEffort = (args && typeof args.kitEffort === 'string') ? args.kitEffort : 'high'
 const checkEffort = (args && typeof args.checkEffort === 'string') ? args.checkEffort : 'high'
 const model = (args && typeof args.model === 'string') ? args.model : null
+// args.efforts: {stage key: effort} for single stages. args.fallback: {model, effort} to go on with when a stage
+// returns nothing on the session's model (the learner, 2026-12-01: Opus 5.5 at maximum effort).
+const efforts = (args && args.efforts && typeof args.efforts === 'object') ? args.efforts : {}
+const fallback = (args && args.fallback && typeof args.fallback === 'object') ? args.fallback : null
+let onFallback = false
 const results = {}
 let stopped = false
 
@@ -486,11 +511,17 @@ async function stage(key, title, prompt, effort) {
     log(key + ': not run again, its record from args.records stands in')
     return results[key]
   }
-  const opts = Object.assign({ label: key, phase: title, schema: OUT, agentType: 'general-purpose', effort }, model ? { model } : {})
+  const base = Object.assign({ label: key, phase: title, schema: OUT, agentType: 'general-purpose', effort: efforts[key] || effort }, model ? { model } : {})
+  const opts = (onFallback && fallback) ? Object.assign({}, base, fallback) : base
   const full = COMMON + prompt + '\nReturn with deadline_stop false.\n'
   let r = await agent(full, opts)
-  // One more attempt continues from the progress file. Under a usage limit the second attempt is refused at once.
-  if (!r) {
+  // One more attempt continues from the progress file: on the fallback model when there is one and it is not in
+  // use yet, else as before. Under a limit that covers every model the second attempt is refused at once.
+  if (!r && fallback && !onFallback) {
+    onFallback = true
+    log(key + ': no result; going on with the fallback ' + JSON.stringify(fallback))
+    r = await agent(full, Object.assign({}, base, fallback))
+  } else if (!r) {
     log(key + ': no result, one more attempt (it continues from its progress file)')
     r = await agent(full, opts)
   }
@@ -522,13 +553,13 @@ for (const k of order) {
   } else if (k === 'page') {
     await stage('team:page', 'Build', NEWS5 + PUB2 + PAGE2, buildEffort)
   } else if (k === 'check') {
-    await stage('team:check', 'Checks', NEWS5 + PUB2 + CHECK2(), checkEffort)
+    await stage('team:check', 'Checks', NEWS5 + NEWS6 + PUB2 + CHECK2() + CHECK_MORE, checkEffort)
   } else if (k === 'docs') {
-    await stage('join:docs', 'Build', NEWS5 + PUB2 + DOCS, buildEffort)
+    await stage('join:docs', 'Build', NEWS5 + NEWS6 + PUB2 + DOCS, buildEffort)
   } else if (k === 'lab') {
-    await stage('join:lab', 'Build', NEWS5 + PUB2 + LAB, kitEffort)
+    await stage('join:lab', 'Build', NEWS5 + NEWS6 + PUB2 + LAB, kitEffort)
   } else if (k === 'review') {
-    await stage('site:review', 'Checks', NEWS5 + PUB2 + REVIEW2(), checkEffort)
+    await stage('site:review', 'Checks', NEWS5 + NEWS6 + PUB2 + REVIEW2(), checkEffort)
   } else {
     log('unknown stage: ' + k)
   }
