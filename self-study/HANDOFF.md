@@ -436,7 +436,7 @@
   - `f824e56`(3일차): `docs/requirements.md`(학습자가 다시 쓴 글, 20:34 저장분), `src/judge.py`, `tests/test_judge.py`. 학습자가 스테이징해 두었던 앞선 판(81줄)은 스크래치 `day2/requirements.staged-by-learner.md`에 있습니다.
   - 올리지 않은 까닭: 커밋 메시지 끝에 `Co-Authored-By: Claude …` 줄이 붙는데, 공개된 저장소에는 지금 Claude라는 말이 한 곳도 없습니다. 학습자에게 물었습니다. 답에 따라 그대로 올리거나 그 줄을 빼고 올립니다(`git push origin 6e05d76:main`으로 2일차까지만).
   - 저장소의 작업 폴더에는 커밋하지 않은 변경이 남아 있습니다(README, charter, register, `.gitignore`, `pyproject.toml`, `uv.lock`, 4~5일차 문서, 장면, 스크립트, `ros2/`).
-- 2026-12-01 23:30 남은 네 단계를 다시 시작했습니다(`team:check`, `join:docs`, `join:lab`, `site:review`). `workflow/robotics-team.args.json`에 `efforts`(네 단계 모두 max)와 `fallback`(Opus, max)을 더했습니다. 단계가 결과 없이 끝나면 Opus로 한 번 더 돌리고, 그 뒤 단계도 Opus로 갑니다. `team:check`는 학습자의 답 셋(강사 동의, 12월 1일 진도, 대화형 셸 실행)을 초안과 페이지에 반영하고, 5장 페이지의 "이 컴퓨터에는 ROS 2가 없다"는 꼬리말을 고칩니다.
+- 2026-12-01 23:23 남은 네 단계를 다시 시작했습니다(작업 ID w4h77h08s; `team:check`, `join:docs`, `join:lab`, `site:review`). `workflow/robotics-team.args.json`에 `efforts`(네 단계 모두 max)와 `fallback`(Opus, max)을 더했습니다. 단계가 결과 없이 끝나면 Opus로 한 번 더 돌리고, 그 뒤 단계도 Opus로 갑니다. `team:check`는 학습자의 답 셋(강사 동의, 12월 1일 진도, 대화형 셸 실행)을 초안과 페이지에 반영하고, 5장 페이지의 "이 컴퓨터에는 ROS 2가 없다"는 꼬리말을 고칩니다.
 - 그 뒤에 남는 일: 메인 세션이 단계가 낸 고침을 저장소에 맞추기(학습자의 `requirements.md`는 덮어쓰지 않음), 사다리의 `robotics.json`을 다시 만들어 사다리 다시 게시(`guide/check_robotics.py` FAIL), 5장과 6장 페이지의 인용 출력을 실행 결과로 바꾸기(로그는 스크래치 `ros24/logs`), 8~10장 자습 세트, 팀프로젝트 6일차 노트.
 
 ## 수업 진도와 자료 (2026-11-17 기준)
