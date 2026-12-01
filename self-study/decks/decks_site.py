@@ -309,6 +309,7 @@ BATCHES = {
     "A": ["basics1", "basics2", "mujoco", "ros2"],
     "B": ["urdf", "urdf28", "hw2", "hw"],
     "C": ["est", "est0", "makeup", "team1", "team2", "team3", "team4"],
+    "D": ["vision", "vision0", "team5", "team6"],  # the four decks of 2026-11-30
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
@@ -435,7 +436,7 @@ def slide_html(record: dict, page: dict, session: int | None) -> str:
     tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session))}</span>' if session else ""
     text = (f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary><pre>{esc(page["text"])}</pre></details>'
             if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
-    source = ' data-text-source="pdftotext"' if page.get("source") == "pdftotext" else ""
+    source = f' data-text-source="{esc(page["source"])}"' if page.get("source") else ""
     return (f'<li class="dk-slide" id="p{n}"{source}><div class="dk-head"><span class="dk-no">{esc(WORDS["page"].format(n=n))}'
             f'</span><span class="dk-of">{esc(WORDS["of"].format(n=total))}</span>{tag}'
             f'<span class="dk-pn">{"".join(pn)}</span></div>'

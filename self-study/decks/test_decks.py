@@ -24,6 +24,10 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
 9. Nothing is left of a deck that is not in the course index (an excluded PDF, a deck that was taken out): no
    record, image, viewer, publish entry, path or file name anywhere in data/, img/, out/ or the course index data.
    The main page names as many decks and pages as there are, and lists exactly those decks.
+10. Class dates: every deck that a slot of gen_data.DAYS names (by session, or as a whole deck with "sessions": None)
+   carries those class days in data.json, on its card in the main page's deck list, on its card in the page-finder
+   section and in its viewer. A deck that no slot names says in the deck list and in its viewer that it has no
+   class record.
 """
 
 from __future__ import annotations
@@ -173,6 +177,12 @@ def check_text(rid: str, record: dict) -> None:
         ok(page["chars"] == len(page["text"]), f"{rid} p{page['n']}: chars")
     from_xpdf = [p["n"] for p in record["pages"] if p.get("source") == "pdftotext"]
     ok(from_xpdf == record["text_from_pdftotext"], f"{rid}: pdftotext pages {from_xpdf} vs listed {record['text_from_pdftotext']}")
+    from_gs = [p["n"] for p in record["pages"] if p.get("source") == "ghostscript"]
+    ok(from_gs == record.get("text_from_ghostscript"), f"{rid}: Ghostscript pages {from_gs} vs listed {record.get('text_from_ghostscript')}")
+    ok(record.get("text_order_broken") == [], f"{rid}: pages whose text order no tool repaired: {record.get('text_order_broken')}; run gen_decks.py")
+    for page in record["pages"]:
+        if "interleaved" in page:
+            ok(page.get("source") in ("pdftotext", "ghostscript"), f"{rid} p{page['n']}: PDFium's order is interleaved and the text is still PDFium's")
 
 
 # ------------------------------------------------------------------------------------------------ 4-5
@@ -381,6 +391,45 @@ def check_main_page(records: dict) -> None:
     print(f"decks: {len(records)}, pages: {total}")
 
 
+def check_class_dates(index: dict) -> None:
+    """The class days of every deck, counted here from gen_data.DAYS, are the ones the data and the pages show."""
+    named: dict[str, list[str]] = {}
+    whole = set()
+    for date, _weekday, slots in gen_data.DAYS:
+        label = f"{int(date[5:7])}/{int(date[8:10])}"
+        for slot in slots:
+            for ref in slot[4]:
+                days = named.setdefault(ref["deck"], [])
+                if label not in days:
+                    days.append(label)
+                if ref["sessions"] is None:
+                    whole.add(ref["deck"])
+    ids = [d["id"] for d in index["decks"]]
+    ok(set(named) <= set(ids), f"gen_data.DAYS names decks that are not in the course index: {sorted(set(named) - set(ids))}")
+    ok(bool(whole), "gen_data.DAYS has no whole-deck entry (sessions None) any more; this check was written for them")
+    main = (OUT / "index.html").read_text(encoding="utf-8")
+    none = decks_site.WORDS["no_class"]
+    for deck in index["decks"]:
+        rid, want = deck["id"], named.get(deck["id"], [])
+        ok(deck["dates"] == want, f"{rid}: data.json has class dates {deck['dates']}, gen_data.DAYS names it on {want}")
+        ok(bool(deck["dates"]) == (rid in named), f"{rid}: named in gen_data.DAYS: {rid in named}, class dates: {deck['dates']}")
+        shown = "수업 " + ", ".join(want) if want else none
+        card = re.search(rf'<a class="sdeck" href="decks/{rid}/index\.html">.*?</a>', main, re.DOTALL)
+        meta = re.search(r'<span class="sdeck-m">.*?\d+쪽 · ([^<]*)</span></a>$', card.group(0), re.DOTALL) if card else None
+        ok(bool(meta) and meta.group(1) == shown, f"{rid}: the main page's deck list shows {meta.group(1) if meta else None!r}, wanted {shown!r}")
+        head = re.search(rf'<article class="deck" id="deck-{rid}" data-group><header class="deck-head" data-head>.*?</header>', main, re.DOTALL)
+        meta = re.search(r'<span class="meta">([^<]*)</span>', head.group(0)) if head else None
+        shown = f"{deck['pages']}쪽" + (" · 수업 " + ", ".join(want) if want else "")
+        ok(bool(meta) and meta.group(1) == shown, f"{rid}: the main page's deck card shows {meta.group(1) if meta else None!r}, wanted {shown!r}")
+        viewer = OUT / "decks" / rid / "index.html"
+        if not viewer.exists():
+            ok(False, f"{rid}: no viewer")
+            continue
+        fact = re.search(rf"<dt>{re.escape(decks_site.WORDS['classes'])}</dt><dd>([^<]*)</dd>", viewer.read_text(encoding="utf-8"))
+        shown = ", ".join(want) if want else none
+        ok(bool(fact) and fact.group(1) == shown, f"{rid}: the viewer shows class dates {fact.group(1) if fact else None!r}, wanted {shown!r}")
+
+
 HANGUL = re.compile("[\uac00-\ud7a3]")
 
 
@@ -420,6 +469,7 @@ def main() -> None:
     check_exclusion_rule()
     check_left_out(index, records)
     check_main_page(records)
+    check_class_dates(index)
     if FAILS:
         print("\n".join(FAILS[:60]))
         print(f"{len(FAILS)} of {COUNT['n']} checks failed")

@@ -68,3 +68,9 @@ lab:ch7의 일을 따로 점검했습니다. 고친 것은 로컬 빌드에만 �
 - **다시 만들고 검사:** `build.py`(399,426바이트), `node test_widgets.js` 68 통과, `node check_page.js hardware.html <스크래치> -1 check_widgets_eval.js`(1280px와 400px, 밝은 테마와 어두운 테마) 콘솔 오류 0, 수식 402개 오류 0, 코드 블록 44, 그림 6, 위젯 15개 모두 반응, 가로 스크롤 없음. `R/lab/embed.py` OK, `anchors.py`, `see_also.py` OK 74, `build_site.py ch7`(`out/ch7/index.html` 423,183바이트, sha256 `6062fd18…`; `out/index.html`은 그대로), `test_site.py` 2108개 ALL CHECKS PASSED, `node check_site.js <스크래치> ch7` ALL CHECKS PASSED, `check_lab_page.js --serve`(CSP 없음과 있음) OK. ruff 깨끗. 차시 상자, 도입 상자, 두 그림, 부록 A3 상자, 머리말, 25차시 실험실 블록의 스크린숏을 1280px와 400px, 밝은 테마와 어두운 테마로 보았습니다.
 - **함께 보기와 링크:** ch7의 함께 보기 넷(ch4#s16, day2#s35, ch4#s17, ch6#s28)과 ch7로 오는 셋의 목적지가 `anchors.json`에 있고 절 내용과 맞습니다. 내비게이션은 7장에 `aria-current`가 있고, 사이트 밖 링크는 `guide`(합류 전, 원래 주소)와 실험실 사본 둘뿐입니다. 코드 블록은 영어이고(한국어는 원본 파일 이름을 적은 첫 줄뿐), 그림 6장은 `../en/07-hardware/outputs`와 바이트까지 같으며 강의실 그림(한국어 이름표)은 없습니다.
 - **게시:** 하지 않았습니다. 게시하려면 보낼 HTML 두 개(`ch7/index.html` 약 42만 바이트, `index.html` 약 16만 바이트)를 끝까지 읽어야 하는데 사용량 한도 때문에 이번 단계에서 하지 않았습니다. 다음 사이트 게시 때 `out/ch7/index.html`을 함께 보내야 합니다(`out/day2/index.html`, `out/ch6/index.html`과 같은 처지).
+
+## 사이트 점검에서 고친 것 (2026-11-27~28, 메인 세션이 2026-11-28에 적음)
+
+- **코드 블록 펴기(site:chapters:check, 사이트 판 19, 2026-11-27 20:39):** 실험실 블록의 파일 이름 링크 30개가 접힌 코드 블록을 펴지 않던 것을 고쳤습니다. `page/page.js`에 4장과 같은 13줄을 넣었습니다. 5장과 같은 결함이고, 앞 단계들의 기록에는 7장이 빠져 있었습니다.
+- **그림 설명(decks:review, 사이트 판 20, 2026-11-28 00:03):** `so101_wave.png`의 설명이 "6.5초 궤적"이었습니다. `trajectory.py`의 궤적은 6초(1.5 + 3 + 1.5)이고, 6.5초는 b20이 고리를 도는 시간(325주기)입니다. `page/build.py`의 설명과 `notes.md`의 그 줄을 두 수가 모두 맞게 고쳤습니다. 게시본과 다른 곳은 그 한 줄입니다.
+- **지금 파일:** 사이트 사본 `ch7/index.html`은 470,738바이트입니다. 옛 단독 artifact에는 두 고침이 없습니다. 기록은 `site/STATE.md`의 "site:chapters:check" 절과 "decks:review" 절에 있습니다.

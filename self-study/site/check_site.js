@@ -23,6 +23,8 @@
 // thumbnail, one second thumbnail and every lab slide link opens the viewer, which must stop on that slide.
 // --strips=sample keeps the static checks and follows one strip's links and one lab link per page (a short run).
 // A named page without deck sessions must carry no strip.
+// Code blocks: every file-name link of the lab blocks (#code-<file>) is clicked and must open the folded code block
+// it lands on; the page keeps as many of these links as its standalone build.
 // Screenshots and report.json go to the scratch dir. Exits non-zero on a failure.
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -75,6 +77,9 @@ const stripArg = (args.find((a) => a.startsWith('--strips=')) || '--strips=all')
 if (!['all', 'sample'].includes(stripArg)) { console.error('--strips takes all or sample'); process.exit(2); }
 // The lab blocks' slide references in a page's standalone build; build_site.py must turn every one into a link.
 const labRefsOf = (key) => (fs.readFileSync(path.join(HERE, '..', byKey[key].source), 'utf8').match(/<span class="lab-deck-ref"/g) || []).length;
+// The file-name links of the lab blocks (#code-<file>) in a page's standalone build; the site copy keeps them all.
+const codeLinksOf = (key) => (fs.readFileSync(path.join(HERE, '..', byKey[key].source), 'utf8').match(/<a href="#code-/g) || []).length;
+const codeCount = { links: 0, opened: 0 };
 const MAIN_QUERY = 'robot_state_publisher';
 // A page's own widgets that the generic demo probe cannot find: click `click` (or move the range input `slide` to
 // another end, or set the select `pick` to `value`), then `watch` must change.
@@ -278,7 +283,32 @@ function getJson(u) {
       await sleep(a.wait || 120);
       acts.push({ ...a, found: !!el && !!watch, changed: !!watch && watch.innerHTML !== before });
     }
-    return { usesMath, mathReady, mjx: document.querySelectorAll('mjx-container').length,
+    // File-name links of the lab blocks (#code-<file>): each lands on a code block of the page, and clicking it
+    // opens that block, which the page builds folded. The block is folded again afterwards and the address restored.
+    // A click really goes to the block, and the pages scroll smoothly: without the next line the scrolling started
+    // here would still be moving the page when the later screenshots are taken.
+    const codeLinks = [...document.querySelectorAll('a[href^="#code-"]')], codeBad = [];
+    const addressBefore = location.href, root = document.documentElement, smooth = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    for (const a of codeLinks) {
+      const href = a.getAttribute('href');
+      const el = document.getElementById(decodeURIComponent(href.slice(1)));
+      const d = el && el.classList.contains('code') && el.querySelector('details');
+      if (!d) { codeBad.push(href + ' has no code block'); continue; }
+      d.open = false;
+      a.click();
+      await sleep(40);
+      if (!d.open) codeBad.push(href + ' leaves its code block folded');
+      d.open = false;
+    }
+    if (codeLinks.length) {
+      await sleep(150);   // the last hashchange event has been handled by now
+      history.replaceState(null, '', addressBefore);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      await sleep(100);
+    }
+    root.style.scrollBehavior = smooth;
+    return { usesMath, codeLinks: codeLinks.length, codeBad, mathReady, mjx: document.querySelectorAll('mjx-container').length,
       mathErr: document.querySelectorAll('mjx-merror, [data-mjx-error]').length,
       rawTex: (text.textContent.match(/\\\\\\(|\\\\\\[/g) || []).length,
       imgs: document.images.length, badImgs: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')).slice(0, 5),
@@ -400,7 +430,8 @@ function getJson(u) {
       const [a, b] = x.pages.split('-').map(Number); const deck = deckOf(x.deck); const w = want.find((y) => k(y) === k(x));
       ok(x.n === b - a + 1 && b <= deck.page_count, `${tag} ${key}: strip ${k(x)} has ${x.n} thumbnails (the deck has ${deck.page_count} pages)`);
       ok(x.head === viewerHref(x.deck, a), `${tag} ${key}: strip ${k(x)}: its title links ${x.head}`);
-      ok(w && x.title === w.title, `${tag} ${key}: strip ${k(x)}: title "${x.title}", wanted "${w && w.title}"`);
+      if (w) ok(x.title === w.title, `${tag} ${key}: strip ${k(x)}: title "${x.title}", wanted "${w.title}"`);
+      else ok(false, `${tag} ${key}: found a strip that was not expected: ${k(x)}, title "${x.title}". No strip was expected there: data.json has no deck session with this section, deck, session and page range for this page`);
       ok(x.right <= x.vw + 1, `${tag} ${key}: strip ${k(x)} is wider than the window`);
       for (let i = 0; i < x.n; i++) {
         const n = a + i, page = deck.pages[n - 1];
@@ -652,6 +683,9 @@ function getJson(u) {
         }
         ok(hp.badImgs.length === 0, `${tag} ${key}: broken images ${hp.badImgs.join(', ')}`);
         for (const d of hp.demos) ok(d.filled && d.changed, `${tag} ${key}: demo ${d.name} ${d.filled ? 'does not react (' + d.how + ')' : 'is empty'}`);
+        ok(hp.codeLinks === codeLinksOf(key), `${tag} ${key}: ${hp.codeLinks} file-name links to code blocks, the standalone build has ${codeLinksOf(key)}`);
+        ok(hp.codeBad.length === 0, `${tag} ${key}: ${hp.codeBad.length} file-name links fail: ${hp.codeBad.slice(0, 4).join('; ')}`);
+        codeCount.links += hp.codeLinks; codeCount.opened += hp.codeLinks - hp.codeBad.length;
         for (const a of hp.acts) ok(a.found && a.changed, `${tag} ${key}: ${a.click ? 'clicking ' + a.click : 'moving ' + a.slide} did not change ${a.watch}`);
         ok(logs.length === 0, `${tag} ${key}: console errors after the demos: ${logs.join(' | ')}`);
         const typeset = await ev(probe());
@@ -827,7 +861,7 @@ function getJson(u) {
   report.push({ test: 'joining without site.json', links: d });
   ok(d.length > 0 && d.every((h) => h.startsWith(byKey[k0].site_path)), `joining: without site.json the links must stay as built: ${JSON.stringify(d)}`);
 
-  fs.writeFileSync(path.join(work, 'report.json'), JSON.stringify({ fails, stripCount, report }, null, 1));
+  fs.writeFileSync(path.join(work, 'report.json'), JSON.stringify({ fails, stripCount, codeCount, report }, null, 1));
   // Killing the launcher leaves the headless browser running with its profile locked; ask it to close first.
   ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); await sleep(1000);
   ws.close(); edge.kill();
@@ -836,6 +870,7 @@ function getJson(u) {
     + `checked as new-tab links ${linkCount.outside}; screenshots and report.json in ${work}`);
   console.log(`slide strips (summed over the four views): page checks ${stripCount.runs}, strips ${stripCount.strips}, thumbnails ${stripCount.thumbnails}, `
     + `pixel checks ${stripCount.pixels}, lab slide links ${stripCount.labLinks}, slide links followed ${stripCount.followed}`);
+  console.log(`file-name links of the lab blocks (summed over the four views): ${codeCount.links}, opened their code block ${codeCount.opened}`);
   if (fails.length) { console.log(fails.join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
   console.log('ALL CHECKS PASSED');
   process.exit(0);

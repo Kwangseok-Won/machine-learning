@@ -137,20 +137,24 @@ class Page:
 
     def days(self) -> str:
         rows = []
-        weekend_end = self.data["weekend"][1]
+        gaps = {g["before"]: g["text"] for g in self.data["gaps"]}  # weekends and days without a record
+        noted = [d["label"] for d in self.data["days"] if d["note"]]
         for day in self.data["days"]:
-            if day["date"] > weekend_end and not any('class="weekend"' in r for r in rows):
-                rows.append('<li class="weekend" data-leaf>11/21 (토), 11/22 (일) 주말</li>')
+            if day["date"] in gaps:
+                rows.append(f'<li class="weekend" data-leaf>{esc(gaps[day["date"]])}</li>')
             last = " last" if day["last"] else ""
             mark = '<span class="last-mark">마지막 날</span>' if day["last"] else ""
             anchor = "d-" + day["label"].replace("/", "-")
-            slots = "".join(self.slot(s) for s in day["slots"])
+            # A day that is not in the class summary says under its date where its record comes from.
+            note = f'<p class="day-note" data-head>{esc(day["note"])}</p>' if day["note"] else ""
+            slots = note + "".join(self.slot(s) for s in day["slots"])
             rows.append(f'<li class="day{last}" id="{anchor}" data-group>'
                         f'<div class="day-date" data-head><span class="md">{esc(day["label"])}</span><span class="dow">{esc(day["weekday"])}</span>{mark}</div>'
                         f'<div class="slots">{slots}</div></li>')
+        other = f' {esc(", ".join(noted))}은 수업 정리에 없어서, 학습자가 그날 적은 진도를 옮겼습니다.' if noted else ""
         return f"""
 <section id="days" data-box><div class="wrap">
-  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다. 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시의 자습 절과 실험실 예제로 갑니다.</p></div>
+  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시의 자습 절과 실험실 예제로 갑니다.</p></div>
   <ol class="days">{"".join(rows)}</ol>
 </div></section>"""
 
@@ -338,11 +342,14 @@ class Page:
         pending = [page["short"] for page in data["pages"].values() if not page["published"]]
         pending_note = (f'\n    <li>{esc(", ".join(pending))} 페이지는 만드는 중입니다. 게시되면 이 색인에 링크를 더합니다.</li>'
                         if pending else "")
+        noted = [d["label"] for d in data["days"] if d["note"]]
+        own_record = (f'\n    <li>{esc(", ".join(noted))}의 진도는 수업 정리에 없습니다. 학습자가 그날 적은 진도를 옮겼습니다.</li>'
+                      if noted else "")
         return f"""
 <footer class="sources"><div class="wrap">
   <h2>출처와 메모</h2>
   <ul>
-    <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>
+    <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
     <li>쪽 번호는 PDF에서 차시 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
     <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 그대로 뽑아 옮긴 것입니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>
     <li>수업 정리와 이 폴더의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>

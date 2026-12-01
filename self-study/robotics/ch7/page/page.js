@@ -101,6 +101,19 @@
     // short snippets from the notes get the same colouring as the code blocks
     document.querySelectorAll('.snip pre[data-lang="python"] code').forEach((c) => { c.innerHTML = highlight(c.textContent); });
     buildToc();
+    // the lab blocks link each example's file name to its code block (#code-<file>): open that block
+    const openCode = (id) => {
+      const el = id && document.getElementById(id);
+      const d = el && el.classList.contains('code') && el.querySelector('details');
+      if (d) d.open = true;
+    };
+    const hashId = () => (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '');
+    openCode(hashId());
+    window.addEventListener('hashchange', () => openCode(hashId()));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#code-"]');
+      if (a) openCode(decodeURIComponent(a.getAttribute('href').slice(1)));
+    });
     // widgets.js is a separate file published next to the page; without it the widget places stay empty and hidden
     if (window.initWidgets) { try { window.initWidgets(); } catch (e) { console.error(e); } }
     // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again

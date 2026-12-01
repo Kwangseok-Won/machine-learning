@@ -200,6 +200,18 @@ WORKING UNDER THE USAGE LIMIT
 - index.html goes with every publish as file_path. While SP/site/out/index.html is byte-identical to the live main page (the live file is the publish skeleton, the local file and the closing tags; compare as SCRATCH/linkA/listing.py does), you need not read it again: the stage that published it read it in full. This takes the place of the lines below that tell you to read index.html in full with every publish.
 `
 
+// 2026-11-27 23:20: site:linkC and site:chapters:check returned; the 5-hour limit stopped site:refs:check at 21:21.
+// The two stages that are left (later === 3) get NOTE3 after NOTE2. NOTE2 stays as it is: it is part of the two
+// finished prompts.
+const NOTE3 = `
+STATE ON 2026-11-27 23:20 (the newest; it overrides every state line above where they differ)
+- site:linkC published version 18 at 19:59 (version id 1795777160-5bea): the class-date fix (team1 to team4 now show their class dates on the main page and in their viewers) and the pages wiki, materials, linalg and trainer. So no page of the live site is a version 11 build any more.
+- site:chapters:check then checked the five chapter pages and found one defect: on ch5 and on ch7 the file-name links of the lab blocks landed on a folded code block. It added the opener that the ch4 page script has to R/ch5/page/page.js and R/ch7/page/page.js, rebuilt both pages and republished ch5 and ch7 as version 19 at 20:39 (version id 1795779576-b9c0, 223 files, 65,326,471 bytes). It also added a code-link check to SP/site/check_site.js and check_code_links() to SP/site/test_site.py (14,712 checks now). Nobody but that stage has looked at this fix.
+- At 21:20 all 223 live files equalled SP/site/out. The live main page (254,476 bytes) is the publish skeleton, SP/site/out/index.html (253,930 bytes, sha256 starts 7d7f07c6c6d17340) and the closing tags.
+- The 5-hour limit stopped site:refs:check at 21:21, seven minutes after it had started. Its progress file SCRATCH/run3/site-refs-check.progress.md and its folder SCRATCH/refs2 hold what it did: the live listing against SP/site/out, its own count of the class dates, a rebuild in a scratch copy and the mutation test of the new date test. The clock times written in that progress file are wrong (the stage ran from 21:14 to 21:21), but the work it describes was done: the main session saw the commands in the stage's transcript. It was writing SCRATCH/refs2/links.py when it stopped.
+- SP/site/STATE.md has 610 lines now. Its newest sections are site:linkC (from line 449) and site:chapters:check (from line 536).
+`
+
 // What site:linkA left behind in place of a report (it never returned one).
 const LINKA_RECORD = {
   summary: 'site:linkA returned no report: the 5-hour usage limit cut it off at 14:59, after it had republished day2, ch4 and ch5 (site version 16, version id 1795758822-89c6, 223 files, published at 14:54) and written its record. Its claims are the section "site:linkA (2026-11-27 14:58)" of SP/site/STATE.md.',
@@ -288,6 +300,10 @@ ALSO
 - SP/site/README.md does not yet describe the slide parts. Add them in Korean, briefly: build_site.py imports SP/decks/decks_site.py; what check_site.js checks with --decks and on chapter pages; and the order of rebuilding when a deck PDF, the course index or a page changes (SP/decks/README.md has the deck side).
 - The checks of this run that live only in SCRATCH (linkA/, pubcheck/, drop/, run3/) are lost when the scratchpad is cleared. Name in SP/site/REVIEW.md the ones worth keeping, with what each checks. Do not copy them into the kit in this stage.
 - For each item that needs the learner's own browser, say exactly what to click and what should happen.
+- The ch5 and ch7 fix of site:chapters:check was made after the check of the chapter pages, so look at it yourself: the opener in R/ch5/page/page.js and R/ch7/page/page.js against the one in R/ch4/page, and in headless Edge on the site copies, ch5 and ch7 opened at a #code- address and two file-name links clicked on each.
+- One fix to make and publish in this stage. site:chapters:check reports that the caption of so101_wave.png on the ch7 page says 6.5초 궤적 (R/ch7/page/build.py, and the same words in R/ch7/notes.md), while the trajectory is 6 s long and 6.5 s is how long the b20 example runs its loop. Verify that from the code in R/en/07-hardware and its recorded output, not from this sentence. If it holds, correct the caption and the line in the notes so that both numbers are right, rebuild the ch7 page and its site copy, run the ch7 tests, the site tests and check_site.js on ch7 (--strips=sample), read the complete diff against the live file, and republish ch7. If the code says otherwise, change nothing and report what it says.
+- Small kit fix, no publish: the message that check_site.js prints for a strip it did not expect names no expected title (see the open issues of site:chapters:check). Make it say what it found and that no strip was expected there, and show with a scratch copy that it does.
+- Put the findings of site:chapters:check that stay open into SP/site/REVIEW.md with their page numbers (its section in SP/site/STATE.md has them in full): the last session's strip runs to the end of the deck and so labels wrap-up and appendix slides as that session, and the slides before a deck's first session are in no strip. Say what a fix would need. Do not change the strip rule in this stage.
 `
 
 const OUT = {
@@ -342,11 +358,11 @@ async function stage(key, title, prompt, effort, later) {
   const opts = later
     ? Object.assign({ label: key, phase: title, schema: OUT, agentType: 'general-purpose', effort }, laterModel ? { model: laterModel } : {})
     : { model: 'opus', label: key, phase: title, schema: OUT, agentType: 'general-purpose', effort }
-  const full = COMMON + (later ? CHANGE : '') + (later === 2 ? NOTE2 : '') + prompt + '\nReturn with deadline_stop false.\n'
+  const full = COMMON + (later ? CHANGE : '') + (later >= 2 ? NOTE2 : '') + (later === 3 ? NOTE3 : '') + prompt + '\nReturn with deadline_stop false.\n'
   let r = await agent(full, opts)
   // A stage from site:linkB on keeps a progress file, so one more attempt continues where the first one stopped.
   // (site:linkB lost an hour of work to a 529 error on 2026-11-27.) Under a usage limit the second attempt is refused at once.
-  if (!r && later === 2) {
+  if (!r && later >= 2) {
     log(key + ': no result, one more attempt (it continues from its progress file)')
     r = await agent(full, opts)
   }
@@ -382,9 +398,9 @@ for (const k of order) {
     await stage('site:linkC', 'Link', PUB + LINK_C, linkEffort, 2)
     // The deliveries come first (CLAUDE.md), then the independent checks.
     await stage('site:chapters:check', 'Checks', PUB + CHECK_CHAPTERS(), checkEffort, 2)
-    await stage('site:refs:check', 'Checks', PUB + CHECK_REFS(), checkEffort, 2)
+    await stage('site:refs:check', 'Checks', PUB + CHECK_REFS(), checkEffort, 3)
   } else if (k === 'review') {
-    await stage('decks:review', 'Checks', PUB + REVIEW() + REVIEW_MORE, checkEffort, 2)
+    await stage('decks:review', 'Checks', PUB + REVIEW() + REVIEW_MORE, checkEffort, 3)
   } else {
     log('unknown stage: ' + k)
   }

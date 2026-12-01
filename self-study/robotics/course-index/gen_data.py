@@ -3,7 +3,8 @@
 """Write data.json for the course index page "로봇 수업 색인".
 
 - The class schedule (dates, morning and afternoon, topics) follows the class summary the learner keeps as
-  C:/opt/sesac/robotics/docs/2026년 11월 16~26일 로봇 AI 수업 정리.md.
+  C:/opt/sesac/robotics/docs/2026년 11월 16~26일 로봇 AI 수업 정리.md. The summary ends on 11/26. A later day comes
+  from what the learner wrote on that day; DAY_NOTES names such a day and the page says so under its date.
 - Deck file names, page counts and the first page of every session or part come from the PDFs in that folder.
   Every run checks them against the PDFs with pdftotext and stops when a deck has changed, or when the folder holds
   a PDF that is neither in DECKS nor in EXCLUDED_PDFS (the PDFs left out on purpose).
@@ -37,8 +38,10 @@ DOCS = Path("C:/opt/sesac/robotics/docs")
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-11-27"
-LAST_CLASS_DAY = "2026-11-26"  # the last class day the summary covers; the page names it as the index's last class day
+UPDATED = "2026-11-30"
+# The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
+# on 2026-11-26. 2026-11-30 is entered from the learner's message of that day (see DAYS and DAY_NOTES).
+LAST_CLASS_DAY = "2026-11-30"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
 LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
@@ -61,9 +64,14 @@ COURSES = {
 # - 2026-11-27: the two agent special-lecture decks (saved on 2026-11-27 10:03, 73 and 49 pages, no class record).
 #   The learner said on that day that the agent special lecture is not needed. They had been in the index and in
 #   the site as agent1 and agent2 (course "agent") for a few hours; SP/decks/STATE.md, "decks:drop", has the details.
+# - 2026-12-01: the day-2 deck of estimation and control with supplementary slides (saved on 2026-12-01 09:53,
+#   95 pages, sessions 6 to 10; a newer edition of the revised vision deck, id vision). It is left out only for now:
+#   it appeared in DOCS while version 21 of the site was being finished. Enter it in DECKS with the class day
+#   2026-12-01 and take its name out of this list.
 EXCLUDED_PDFS = [
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
+    "추정과제어_2일차_20261201_보충 자료 추가.pdf",
 ]
 
 # Every other PDF in DOCS, in the order it was first used in class.
@@ -186,6 +194,33 @@ DECKS = [
             (5, "필터 진단과 얼음판 바퀴 로봇", 52, "8.7~8.9"),
         ],
     },
+    # The two day-2 decks of 로봇 추정과 제어 (cover: "2일차 카메라로 세상을 재고 사람을 읽기"), added on 2026-11-30.
+    # Topics and book sections are the timetable on page 2 of each deck. The lab copy (zip of 2026-11-25) has no
+    # chapter 9 or 10, so these decks carry no "lab".
+    {
+        "id": "vision", "course": "estimation", "file": "추정과제어_비전_개정.pdf", "pages": 86,
+        "name": "로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (개정판)", "short": "추정과 제어 2일차 개정판",
+        "note": "11/30 아침에 저장된 개정판입니다. 학습자가 11/30 오전 수업의 교안으로 적었습니다. 첫 판에 없던 차시별 현장 사례와 부록(수식 풀이, 용어 정리) 쪽이 있어서 쪽 번호가 첫 판과 다릅니다.",
+        "sessions": [
+            (6, "사진은 숫자, 픽셀은 광선: 카메라 모델과 보정", 4, "9장 들어가며~9.3"),
+            (7, "깊이와 색으로 물체 위치 재기", 19, "9.4~9.5"),
+            (8, "ArUco, 손눈 보정, 실물 보정, 두 카메라 실습", 36, "9.6~9.11"),
+            (9, "사람 몸과 사진 속 2D 자세", 54, "10장 들어가며~10.4"),
+            (10, "삼각측량, 거르기, 따라 하는 로봇 팔", 70, "10.5~10.11"),
+        ],
+    },
+    {
+        "id": "vision0", "course": "estimation", "file": "추정과제어_비전.pdf", "pages": 69,
+        "name": "로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (첫 판)", "short": "추정과 제어 2일차 첫 판",
+        "note": "11/26에 저장된 첫 판입니다. 수업 기록에 이 파일은 없습니다. 차시와 책 범위는 개정판과 같고 쪽 번호는 다릅니다.",
+        "sessions": [
+            (6, "사진은 숫자, 픽셀은 광선: 카메라 모델과 보정", 3, "9장 들어가며~9.3"),
+            (7, "깊이와 색으로 물체 위치 재기", 15, "9.4~9.5"),
+            (8, "ArUco, 손눈 보정, 실물 보정, 두 카메라 실습", 28, "9.6~9.11"),
+            (9, "사람 몸과 사진 속 2D 자세", 43, "10장 들어가며~10.4"),
+            (10, "삼각측량, 거르기, 따라 하는 로봇 팔", 56, "10.5~10.11"),
+        ],
+    },
     {
         "id": "team1", "course": "team", "file": "팀프로젝트 1일차 팀 차터와 저장소.pdf", "pages": 16,
         "name": "팀프로젝트 1일차: 팀 차터와 저장소", "short": "팀프로젝트 1일차",
@@ -247,6 +282,47 @@ DECKS = [
             ("정리", 19, "정리"),
         ],
     },
+    # Team-project days 5 and 6 (cover: "팀프로젝트 2주차"), added on 2026-11-30. Both files were saved on 11/30.
+    {
+        "id": "team5", "course": "team", "file": "팀프로젝트 5일차 기능 분해와 개념 설계.pdf", "pages": 23,
+        "name": "팀프로젝트 5일차: 기능 분해와 개념 설계", "short": "팀프로젝트 5일차",
+        "parts": [
+            ("팀프로젝트 진행 스테이지", 2, "팀프로젝트 진행 스테이지"),
+            ("이번 주 안내", 3, "이번 주 안내"),
+            ("실무 순서와 우리 프로젝트", 4, "실무 순서와 우리 프로젝트"),
+            ("이번 프로젝트에서 배우는 것", 5, "이번 프로젝트에서 배우는 것"),
+            ("설계 단계 안의 순서", 6, "설계 단계 안의 순서"),
+            ("설계에서 누가 무엇을 하나", 7, "설계에서 누가 무엇을 하나"),
+            ("1주차 돌아보기", 8, "1주차 돌아보기"),
+            ("오늘 할 일과 이유", 10, "오늘 할 일과 이유"),
+            ("직접 쓸 것과 에이전트 도움", 11, "직접 쓸 것과 에이전트 도움"),
+            ("기능 분해", 12, "기능 분해"),
+            ("기능 분해 예시문 (로봇 A, B, C)", 13, "기능 분해 예시문"),
+            ("개념 설계", 16, "개념 설계"),
+            ("개념 설계 예시문 (로봇 A, B, C)", 17, "개념 설계 예시문"),
+            ("전공자는 이렇게 고른다: 가중치 평가표", 20, "전공자는 이렇게 고른다"),
+            ("에이전트에게 맡기는 법", 21, "에이전트에게 맡기는 법"),
+            ("개발 환경 명세 (세 팀 공통)", 22, "개발 환경 명세"),
+            ("정리", 23, "정리"),
+        ],
+    },
+    {
+        "id": "team6", "course": "team", "file": "팀프로젝트 6일차 기구설계.pdf", "pages": 17,
+        "name": "팀프로젝트 6일차: 기구 설계", "short": "팀프로젝트 6일차",
+        "note": "11/30에 저장된 교안입니다. 이 교안을 쓴 수업 기록은 아직 없습니다.",
+        "parts": [
+            ("팀프로젝트 진행 스테이지", 2, "팀프로젝트 진행 스테이지"),
+            ("오늘 할 일과 이유", 4, "오늘 할 일과 이유"),
+            ("직접 할 것과 에이전트에게 맡길 것", 5, "직접 할 것과 에이전트에게 맡길 것"),
+            ("기구 설계에서 정하는 것", 6, "기구 설계에서 정하는 것"),
+            ("기구 설계 진행 순서", 7, "기구 설계 진행 순서"),
+            ("기구 설계서 예시문과 닿는지 확인 그림 (로봇 A, B, C)", 8, "기구 설계서 예시문"),
+            ("집기 PoC 결과 (로봇 C)", 14, "집기 PoC 결과"),
+            ("전공자는 이렇게 정한다", 15, "전공자는 이렇게 정한다"),
+            ("에이전트에게 맡기는 법", 16, "에이전트에게 맡기는 법"),
+            ("정리", 17, "정리"),
+        ],
+    },
     {
         "id": "makeup", "course": "special", "file": "로봇 구성.pdf", "pages": 59,
         "name": "특별 단원: 로봇 구성", "short": "로봇 구성",
@@ -263,6 +339,7 @@ DECKS = [
 ]
 
 # The class summary, slot by slot. refs: {"deck", "sessions" (None: the whole deck), "start", "until"}.
+# Every ref gives its deck the class day, a whole-deck ref too (check_deck_dates() stops the run otherwise).
 DAYS = [
     ("2026-11-16", "월", [
         ("오전", "basics", "로봇 기초 1일차 1~2차시",
@@ -332,8 +409,33 @@ DAYS = [
          "로봇 시스템을 모듈로 나누고 인터페이스, MuJoCo 장면, 안전 개념을 설계했습니다.",
          [{"deck": "team4", "sessions": None}]),
     ]),
+    # 2026-11-30 is not in the class summary (it ends on 11/26). Its only source is the learner's message of
+    # 2026-11-30: in the morning 추정과제어_비전_개정.pdf up to page 31 with the code up to
+    # src/09-robot-vision/b16_aruco_distance.py, in the afternoon the start of team-project day 5.
+    # The two halves of the morning statement do not meet in the revised deck: its page 31 is the quiz that closes
+    # session 7 (the last example before it is b14_to_robot.py, pages 29 and 30), and b16_aruco_distance.py is the
+    # example of page 39 (session 8, section 9.6). In the first edition (추정과제어_비전.pdf) page 31 is that b16
+    # slide. The entry follows the page number as written (sessions 6 and 7, up to page 31) and the text says so.
+    # There is no record for 2026-11-27, so that day has no entry (GAPS prints a line for it).
+    ("2026-11-30", "월", [
+        ("오전", "estimation", "로봇 추정과 제어 2일차 6~7차시",
+         "카메라 모델과 보정, 깊이와 색으로 물체 위치 재기. 학습자는 교안을 개정판 31쪽까지, 코드를 b16_aruco_distance.py까지라고 적었습니다. 두 기록은 개정판에서 서로 맞지 않습니다. 개정판 31쪽은 7차시 확인 문제이고, b16_aruco_distance.py는 8차시 39쪽(9.6절)의 예제입니다. 첫 판에서는 31쪽이 이 예제의 쪽입니다.",
+         [{"deck": "vision", "sessions": [6, 7], "until": 31}]),
+        ("오후", "team", "팀프로젝트 5일차 시작",
+         "기능 분해와 개념 설계 교안을 시작했습니다.",
+         [{"deck": "team5", "sessions": None}]),
+    ]),
 ]
-WEEKEND = ("2026-11-21", "2026-11-22")
+# Days whose record is not the class summary: the page prints the note under the date and in its sources.
+DAY_NOTES = {
+    "2026-11-30": "수업 정리에 아직 없는 날입니다. 학습자가 2026-11-30에 적은 진도를 옮겼습니다.",
+}
+# Lines between class days: (the class day the line goes in front of, text).
+GAPS = [
+    ("2026-11-23", "11/21 (토), 11/22 (일) 주말"),
+    ("2026-11-30", "11/27 (금)은 진도 기록이 없습니다. 11/28 (토), 11/29 (일) 주말"),
+]
+WEEKEND = ("2026-11-21", "2026-11-22")  # kept in data.json under its old key; the page prints GAPS
 
 # Book chapters (titles from the manuscript headings).
 CHAPTERS = [
@@ -353,8 +455,14 @@ CHAPTERS = [
      "11/23 오전(11/23 판 28쪽까지), 11/24 오전, 11/25 오전(25차시)", [("hw", [21, 22, 23, 24, 25]), ("hw2", [29, 30, 31, 32, 33])], ["ch7"]),
     (8, "센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "08-kalman",
      "11/25 오전(1~3차시), 11/26 오전(4~5차시)", [("est", [1, 2, 3, 4, 5])], []),
+    # Chapters 9 and 10: titles from the manuscript headings (manuscript-vol3/chapters/09-robot-vision.md and
+    # 10-human-pose.md, read on 2026-11-30). The lab copy has neither chapter (build_chapters allows that).
+    (9, "로봇 비전: 카메라로 세상을 재기", "09-robot-vision",
+     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽에 있습니다.", [("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], []),
+    (10, "사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "10-human-pose",
+     "수업 기록이 아직 없습니다.", [("vision", [9, 10]), ("vision0", [9, 10])], []),
 ]
-CHAPTER_COURSE = {8: "estimation"}
+CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation"}
 
 # Self-study pages: key -> (published.json, key or field, short label)
 STUDY_PAGES = {
@@ -401,6 +509,7 @@ SAME_CONTENT = {
     **{("hw2", n): ("hw", n - 8) for n in range(29, 34)},
     **{("hw", n): ("hw2", n + 8) for n in range(21, 26)},
     **{("est0", n): ("est", n) for n in range(1, 6)},
+    **{("vision0", n): ("vision", n) for n in range(6, 11)},
 }
 
 EXTRAS = [
@@ -654,6 +763,10 @@ def build_slot(date: str, label: str, slot: tuple, decks: dict, pages: dict, lab
         deck = decks[ref["deck"]]
         known = {s[0]: s for s in deck.get("sessions", [])}
         chips = []
+        if ref["sessions"] is None:
+            # A deck used as a whole has no session to carry the class day. The key (deck, None) keeps the day for
+            # build_decks(), which collects a deck's dates from every key that starts with its id.
+            used.setdefault((deck["id"], None), []).append(f"{label} {when}")
         for session in ref["sessions"] or []:
             if session not in known:
                 fail(f"{date}: deck {deck['id']} has no session {session}")
@@ -665,12 +778,40 @@ def build_slot(date: str, label: str, slot: tuple, decks: dict, pages: dict, lab
     return {"when": when, "courses": course.split(), "title": title, "text": text, "refs": out_refs}
 
 
+def day_label(date: str) -> str:
+    """ "2026-11-23" as the page writes it: "11/23"."""
+    return date[5:7].lstrip("0") + "/" + date[8:10].lstrip("0")
+
+
+def check_deck_dates(out_decks: list) -> None:
+    """Every deck that a slot of DAYS names, by session or as a whole deck, carries exactly those class days.
+    A deck that no slot names has none, and the page then says that it has no class record."""
+    named: dict[str, list[str]] = {}
+    for date, _weekday, slots in DAYS:
+        for _when, _course, _title, _text, refs in slots:
+            for ref in refs:
+                days = named.setdefault(ref["deck"], [])
+                if day_label(date) not in days:
+                    days.append(day_label(date))
+    for item in out_decks:
+        want = named.get(item["id"], [])
+        if item["dates"] != want:
+            fail(f"deck {item['id']}: class dates {item['dates']}, but DAYS names it on {want} (in that order)")
+
+
 def build_days(decks: dict, pages: dict, labs: dict, used: dict) -> list:
     days = []
     for date, weekday, slots in DAYS:
-        label = date[5:7].lstrip("0") + "/" + date[8:10].lstrip("0")
+        label = day_label(date)
         days.append({"date": date, "label": label, "weekday": weekday, "last": date == LAST_CLASS_DAY,
+                     "note": DAY_NOTES.get(date, ""),
                      "slots": [build_slot(date, label, slot, decks, pages, labs, used) for slot in slots]})
+    dates = [d["date"] for d in days]
+    if dates != sorted(dates) or dates[-1] != LAST_CLASS_DAY:
+        fail(f"DAYS must be in order and end on LAST_CLASS_DAY ({LAST_CLASS_DAY}): {dates}")
+    for date in [*DAY_NOTES, *(g[0] for g in GAPS)]:
+        if date not in dates:
+            fail(f"DAY_NOTES or GAPS names {date}, which is not a class day in DAYS")
     return days
 
 
@@ -718,7 +859,11 @@ def build_chapters(decks: dict, lab: dict) -> list:
     chapters = []
     for number, title, folder, dates, refs, study in CHAPTERS:
         en = Path(EN_DIR.replace("\\", "/")) / folder
-        lab_chapter = next(c for c in lab["chapters"] if c["folder"] == folder)
+        # A chapter that the lab copy does not have (9 and 10 on 2026-11-30) gets count 0: the page then says
+        # that the lab copy has no code for it.
+        lab_chapter = next((c for c in lab["chapters"] if c["folder"] == folder), None)
+        if not Path(COURSE_SRC.replace("\\", "/"), folder).is_dir():
+            fail(f"chapter {number}: no course folder {folder} in {COURSE_SRC}")
         chapters.append({
             "number": number, "title": title, "folder": folder, "dates": dates,
             "course": CHAPTER_COURSE.get(number, "basics"),
@@ -727,7 +872,8 @@ def build_chapters(decks: dict, lab: dict) -> list:
             "src": COURSE_SRC + "\\" + folder,
             "en": EN_DIR + "\\" + folder if en.exists() else None,
             "study": study,
-            "lab": {"anchor": lab_chapter["anchor"], "count": lab_chapter["present"]},
+            "lab": ({"anchor": lab_chapter["anchor"], "count": lab_chapter["present"]} if lab_chapter
+                    else {"anchor": None, "count": 0}),
             "manuscript": f"{BOOK}/blob/main/manuscript-vol3/chapters/{folder}.md",
             "code": f"{BOOK}/tree/main/build-src/vol3/v3c{number:02d}",
         })
@@ -740,9 +886,10 @@ def main() -> None:
     lab = load_lab(load_site())
     decks = {d["id"]: d for d in DECKS}
     labs = link_lab(lab, decks)
-    used: dict[tuple[str, int], list[str]] = {}
+    used: dict[tuple[str, int | None], list[str]] = {}  # (deck, session, or None for the whole deck): "11/23 오후"
     days = build_days(decks, pages, labs, used)
     out_decks = build_decks(pages, labs, used)
+    check_deck_dates(out_decks)
     chapters = build_chapters(decks, lab)
 
     extras = []
@@ -757,6 +904,7 @@ def main() -> None:
         # Its value is the last class day the index covers, not the day the page is read.
         "updated": UPDATED, "today": LAST_CLASS_DAY, "summary_file": SUMMARY_FILE,
         "docs": str(DOCS).replace("/", "\\"), "weekend": list(WEEKEND),
+        "gaps": [{"before": date, "text": text} for date, text in GAPS],
         "courses": COURSES, "pages": pages, "days": days, "decks": out_decks, "chapters": chapters,
         "lab": lab, "extras": extras,
     }

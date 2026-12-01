@@ -16,6 +16,8 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
 7. Every link to a joined page is a plain site link (relative href, no new tab): a full build_site.py run bakes the
    links to pages that joined after a page's last publish, so no page needs site.json to correct them. The slide
    viewers and the slide checks proper are in SP/decks/test_decks.py.
+8. The file-name links of the lab blocks (#code-<file>) land on a code block of their page, and a page with such
+   links carries the script that opens the folded block. check_site.js clicks every one in the browser.
 """
 
 from __future__ import annotations
@@ -288,6 +290,36 @@ def check_plain_links(pages: dict) -> None:
     ok(count > 300, f"only {count} links to joined pages checked")
 
 
+CODE_LINK = re.compile(r'<a href="#(code-[^"]+)"')
+CODE_BLOCK = re.compile(r'<div class="code"[^>]*? id="(code-[^"]+)"')
+# The page script that opens a folded code block: it looks up the link's target, takes the <details> inside a
+# .code block and opens it. The chapter page scripts (R/<chapter>/page/page.js) all carry these two lines.
+CODE_OPENER = re.compile(r"classList\.contains\('code'\) && \w+\.querySelector\('details'\);\s*if \(d\) d\.open = true;")
+
+
+def check_code_links(pages: dict) -> None:
+    """The lab blocks link each example's file name to its code block (#code-<file>). The block is built folded,
+    so the link must land on a code block and the page must carry the script that opens it. check_site.js clicks
+    the links in the browser; this is the check that needs no browser."""
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    links = with_links = 0
+    for page in pages["pages"]:
+        if page["key"] not in joined or not page.get("site_path"):
+            continue
+        text = (OUT / page["site_path"]).read_text(encoding="utf-8")
+        targets = CODE_LINK.findall(text)
+        if not targets:
+            continue
+        with_links += 1
+        blocks = set(CODE_BLOCK.findall(text))
+        for t in targets:
+            links += 1
+            ok(t in blocks, f"{page['site_path']}: the link #{t} does not land on a code block")
+        ok(bool(CODE_OPENER.search(text)),
+           f"{page['site_path']}: {len(targets)} links to folded code blocks, but no script opens the block")
+    ok(with_links >= 5 and links >= 150, f"only {links} code-block links on {with_links} pages checked")
+
+
 def main() -> None:
     pages = anchors.load_pages()
     check_units(pages)
@@ -298,6 +330,7 @@ def main() -> None:
         check_outputs(pages)
         check_links(pages)
         check_plain_links(pages)
+        check_code_links(pages)
     else:
         ok(False, "out/ missing; run build_site.py")
     if FAILS:

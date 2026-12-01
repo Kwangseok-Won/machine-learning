@@ -21,6 +21,11 @@ Text: PDFium's text of the page, with line ends and spaces normalised (clean_tex
 that PDFium's U+FFFE marks (hyphens it took for soft hyphens) are written back as "-". On a page where xpdf pdftotext
 finds characters that PDFium dropped (repeated characters such as "//" or "--", see lost_characters), the page takes
 pdftotext's text instead; such pages are listed in text_from_pdftotext.
+On a page where PDFium's order interleaves lines (it leaves a line and continues it later, INTERLEAVE_LIMIT times
+or more; see interleaved), the page takes pdftotext's text when that has exactly PDFium's characters, and otherwise
+Ghostscript's (txtwrite) under the same condition. Such pages carry "interleaved" and are listed in
+text_from_pdftotext or text_from_ghostscript; a page that no tool repairs is listed in text_order_broken.
+When only the text rule changed, the text is extracted again and the pictures are kept.
 --sheets DIR writes contact sheets (every page as a numbered thumbnail) for reviewing; they are never published.
 --compare runs xpdf pdftotext on the named decks and writes how its text differs from PDFium's (DIR/compare.json).
 """
@@ -28,6 +33,7 @@ pdftotext's text instead; such pages are listed in text_from_pdftotext.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import datetime
 import difflib
 import hashlib
@@ -35,12 +41,14 @@ import io
 import json
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from collections import Counter
 from pathlib import Path
 
 import PIL
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
@@ -110,7 +118,11 @@ def file_facts(pdf: Path) -> dict:
 
 
 TEXT_RULE = ("PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that "
-             "pdftotext lacks) takes the pdftotext text")
+             "pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more "
+             "after text of another line takes the pdftotext text if it has the same characters, else the "
+             "Ghostscript txtwrite text if that has")
+INTERLEAVE_LIMIT = 3              # see interleaved(); the rule text above names this number
+NOT_INK = {0xA0, 0xFFFE, 0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x3000}
 
 
 def settings_of(deck_id: str) -> dict:
@@ -130,6 +142,93 @@ def lost_characters(pdfium_text: str, xpdf_text: str) -> str:
     return "".join(sorted((theirs - ours).elements()))
 
 
+def interleaved(textpage) -> int:
+    """How often PDFium's order leaves a line and later continues it: the largest count over the lines of the page.
+
+    A character continues a line when it sits on a baseline that was written before, the character before it sat on
+    another line, and it starts where that earlier text ended (a gap of at most two character heights). Text read
+    column by column does not count, because a new column starts far from the end of the line. In the revised
+    vision deck the two-line question of a quiz page comes out in pieces that alternate between its two lines
+    (count 3 to 8 on four pages); every other page of the 19 decks counts 0 to 2 (measured 2026-12-01)."""
+    tp = textpage.raw
+    x, y = ctypes.c_double(), ctypes.c_double()
+    left, right, bottom, top = ctypes.c_double(), ctypes.c_double(), ctypes.c_double(), ctypes.c_double()
+    lines = []  # [baseline y, right end of the text so far, character height, times continued]
+    current = None
+    for i in range(pdfium_c.FPDFText_CountChars(tp)):
+        code = pdfium_c.FPDFText_GetUnicode(tp, i)
+        if code <= 0x20 or code in NOT_INK or pdfium_c.FPDFText_IsGenerated(tp, i) == 1:
+            continue
+        if not (pdfium_c.FPDFText_GetCharOrigin(tp, i, x, y)
+                and pdfium_c.FPDFText_GetCharBox(tp, i, left, right, bottom, top)):
+            continue
+        height = max(top.value - bottom.value, right.value - left.value, 1e-6)
+        found = None
+        for k, line in enumerate(lines):
+            if abs(line[0] - y.value) <= 0.3 * max(line[2], height):
+                found = k
+                break
+        if found is None:
+            lines.append([y.value, right.value, height, 0])
+            current = len(lines) - 1
+            continue
+        line = lines[found]
+        if found != current and -0.5 * line[2] <= x.value - line[1] <= 2.0 * line[2]:
+            line[3] += 1
+        line[1] = max(line[1], right.value)
+        line[2] = max(line[2], height)
+        current = found
+    return max((line[3] for line in lines), default=0)
+
+
+def find_ghostscript() -> str | None:
+    found = sorted(Path("C:/Program Files/gs").glob("gs*/bin/gswin64c.exe"))
+    return found[-1].as_posix() if found else None
+
+
+def ghostscript_pages(pdf: Path) -> list[str]:
+    """The text of every page as Ghostscript's txtwrite device gives it (layout kept with spaces), normalised."""
+    exe = find_ghostscript()
+    if not exe:
+        raise SystemExit(f"gen_decks.py: {pdf.name} has a page whose text order only Ghostscript can repair, and "
+                         "no gswin64c.exe was found under C:/Program Files/gs")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([exe, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=txtwrite", "-dTextFormat=3",
+                        f"-sOutputFile={Path(tmp).as_posix()}/p%04d.txt", pdf.as_posix()],
+                       capture_output=True, check=True)
+        return [clean_text(p.read_text(encoding="utf-8", errors="replace")) for p in sorted(Path(tmp).glob("p*.txt"))]
+
+
+def choose_texts(pages: list, pdf_path: Path, other_tools: dict | None = None) -> dict:
+    """Replace PDFium's text where the rules say so (TEXT_RULE). pages holds n, text, chars and, where PDFium's order
+    is interleaved, interleaved. Returns the three page lists of the record. other_tools is for tests: it gives the
+    pdftotext and Ghostscript texts instead of running the tools."""
+    other_tools = other_tools or {}
+    xpdf = other_tools.get("pdftotext") or xpdf_pages(pdf_path)
+    gs = other_tools.get("ghostscript")
+    from_xpdf, from_gs, broken = [], [], []
+    for page, xpdf_text in zip(pages, xpdf, strict=True):
+        lost = lost_characters(page["text"], xpdf_text)
+        if lost:
+            page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext", pdfium_lost=lost)
+            from_xpdf.append(page["n"])
+        elif page.get("interleaved", 0) >= INTERLEAVE_LIMIT:
+            ours = Counter(compact(page["text"]))
+            if Counter(compact(xpdf_text)) == ours:
+                page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext")
+                from_xpdf.append(page["n"])
+                continue
+            if gs is None:
+                gs = ghostscript_pages(pdf_path)
+            gs_text = gs[page["n"] - 1] if page["n"] <= len(gs) else ""
+            if Counter(compact(gs_text)) == ours:
+                page.update(text=gs_text, chars=len(gs_text), source="ghostscript")
+                from_gs.append(page["n"])
+            else:
+                broken.append(page["n"])
+    return {"text_from_pdftotext": from_xpdf, "text_from_ghostscript": from_gs, "text_order_broken": broken}
+
+
 def webp_bytes(image: Image.Image, quality: int) -> bytes:
     buf = io.BytesIO()
     image.save(buf, "WEBP", quality=quality, method=METHOD)
@@ -143,18 +242,63 @@ def write_file(path: Path, data: bytes) -> dict:
     return {"file": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def without_text_rule(settings: dict) -> dict:
+    return {key: value for key, value in settings.items() if key != "text"}
+
+
 def up_to_date(deck_id: str, facts: dict) -> bool:
+    """Are the pictures of the deck current? The text rule is left out: text_current() answers for the text."""
     path = DATA / f"{deck_id}.json"
     if not path.exists():
         return False
     old = json.loads(path.read_text(encoding="utf-8"))
-    if old.get("sha256") != facts["sha256"] or old.get("render") != settings_of(deck_id):
+    if (old.get("sha256") != facts["sha256"]
+            or without_text_rule(old.get("render", {})) != without_text_rule(settings_of(deck_id))):
         return False
     for item in old["sprites"] + old["thumbs"]:
         f = IMG / deck_id / item["file"]
         if not f.exists() or f.stat().st_size != item["bytes"]:
             return False
     return True
+
+
+def text_current(record: dict) -> bool:
+    return record.get("render", {}).get("text") == TEXT_RULE
+
+
+def refresh_text(deck: dict, record: dict) -> dict:
+    """Extract the text of every page again under the current rule and keep the pictures as they are."""
+    pdf_path = DOCS / deck["file"]
+    pdf = pdfium.PdfDocument(str(pdf_path))
+    if len(pdf) != len(record["pages"]):
+        raise SystemExit(f"gen_decks.py: {deck['file']} has {len(pdf)} pages and the record {len(record['pages'])}")
+    pages = []
+    for i, old in enumerate(record["pages"]):
+        textpage = pdf[i].get_textpage()
+        text = clean_text(textpage.get_text_range())
+        broken = interleaved(textpage)
+        textpage.close()
+        page = {"n": old["n"], "text": text, "chars": len(text), "image": old["image"], "thumb": old["thumb"]}
+        if broken >= INTERLEAVE_LIMIT:
+            page["interleaved"] = broken
+        pages.append(page)
+    pdf.close()
+    lists = choose_texts(pages, pdf_path)
+    fresh = {}
+    for key, value in record.items():
+        if key in ("text_from_ghostscript", "text_order_broken"):
+            continue
+        if key == "render":
+            value = settings_of(deck["id"])
+        elif key == "image_only":
+            value = [p["n"] for p in pages if not p["text"]]
+        elif key == "pages":
+            value = pages
+        if key == "text_from_pdftotext":
+            fresh.update(lists)
+        else:
+            fresh[key] = value
+    return fresh
 
 
 def render_deck(deck: dict, sheets: Path | None) -> dict:
@@ -205,6 +349,7 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
             raise SystemExit(f"gen_decks.py: {deck['file']} page {i + 1} has another shape ({w}x{h})")
         textpage = page.get_textpage()
         text = clean_text(textpage.get_text_range())
+        broken = interleaved(textpage)
         textpage.close()
         image = page.render(scale=width / w, draw_annots=True).to_pil().convert("RGB")
         if image.size != (width, height):
@@ -219,6 +364,8 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
             "thumb": {"sprite": f"t{len(thumbs) + 1:02d}.webp", "x": THUMB_W * (tk % THUMB_COLS),
                       "y": thumb_h * (tk // THUMB_COLS), "w": THUMB_W, "h": thumb_h},
         })
+        if broken >= INTERLEAVE_LIMIT:
+            pages[-1]["interleaved"] = broken
         group.append(image)
         thumb_group.append(image.resize((THUMB_W, thumb_h), Image.Resampling.LANCZOS))
         if sheets:
@@ -232,12 +379,7 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
     if thumb_group:
         flush_thumbs()
     pdf.close()
-    from_xpdf = []
-    for page, xpdf_text in zip(pages, xpdf_pages(pdf_path), strict=True):
-        lost = lost_characters(page["text"], xpdf_text)
-        if lost:
-            page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext", pdfium_lost=lost)
-            from_xpdf.append(page["n"])
+    lists = choose_texts(pages, pdf_path)
     keep = {s["file"] for s in sprites + thumbs}
     for old in (IMG / deck_id).glob("*.webp"):
         if old.name not in keep:
@@ -245,7 +387,7 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
     record = {"id": deck_id, "title": deck["name"], "short": deck["short"], **facts, "page_count": count,
               "page_size_pt": [round(pw, 2), round(ph, 2)], "render": settings, "per_sprite": per_sprite,
               "sprites": sprites, "thumbs": thumbs, "image_only": [p["n"] for p in pages if not p["text"]],
-              "text_from_pdftotext": from_xpdf,
+              **lists,
               "pages": pages}
     if sheets:
         write_sheets(deck_id, deck["name"], sheet_cells, sheets)
@@ -377,6 +519,11 @@ def main() -> None:
             record = render_deck(deck, args.sheets)
             path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             done = "rendered"
+        elif chosen and not text_current(json.loads(path.read_text(encoding="utf-8"))):
+            record = refresh_text(deck, json.loads(path.read_text(encoding="utf-8")))
+            path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            moved = record["text_from_pdftotext"] + record["text_from_ghostscript"]
+            done = f"text extracted again, pictures kept (pages from another tool: {moved or 'none'})"
         elif path.exists():
             record = json.loads(path.read_text(encoding="utf-8"))
             done = "kept" if record["sha256"] == facts["sha256"] else "STALE (PDF changed; render it)"

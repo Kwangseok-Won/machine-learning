@@ -13,8 +13,9 @@ A study repository of a student in the SeSAC bootcamp "로봇을 움직이는 AI
 
 ## Environment
 
-Windows 11 with Git Bash. Node 24, uv, pdftotext and Microsoft Edge (used headless) are installed. Docker and ROS 2 are not.
+Windows 11 with Git Bash. Node 24, uv, pdftotext and Microsoft Edge (used headless) are installed. Ghostscript 10.08.0 is installed since 2026-12-01 at `C:/Program Files/gs/gs10.08.0/bin/gswin64c.exe` (not on PATH). Docker and ROS 2 are not installed on the Windows side; both run inside WSL (next bullet).
 
+- ROS 2 runs in WSL. The learner pointed this out on 2026-12-01, and a publish and subscribe round trip was seen that day. WSL has Ubuntu 26.04.1 with Docker 29.10.1 and the course image `python-book-ros:lyrical` (ROS 2 Lyrical, Python 3.14.4, numpy 2.3.5; no `mujoco`, no `control_msgs`, no pip: the course's `ros/Dockerfile.sys` builds `python-book-ros:lyrical-sys` with them on top). The learner's command is `docker run -it --rm -v "${PWD}:/src" -w /src python-book-ros:lyrical`. The Bash tool has no terminal, so drop `-it` and run a script: `MSYS_NO_PATHCONV=1 wsl.exe -e bash -lc "docker run --rm -v '/mnt/c/<scratch folder>:/src' -w /src python-book-ros:lyrical bash /src/<script>.sh"` (the script needs LF line ends; `C:/` is `/mnt/c/`). Mount scratch copies only, never a course repository or the learner's project, because the container runs as root. Always pass `--rm`, and leave the learner's other images and containers alone. The rule about the `members` folders holds inside WSL too.
 - This worktree has no `.venv`. Use the main checkout's Python 3.14: `PY=C:/opt/sesac/machine-learning/.venv/Scripts/python.exe`.
 - Do not run `uv sync` or `uv run <command>` at this root unless asked. uv would build a second full environment here (PyTorch cu134, TensorFlow and more).
 - Run Python with `PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1`, and `MPLBACKEND=Agg` when the script plots.
@@ -92,7 +93,7 @@ $PY build.py            # wiki-ko.html (also rewrites sources/revisions.json), m
 - In the `day2/page` sources, marker lines `@if runner`, `@if web` and `@end` select lines for one build. They must pair up, or `build.py` stops.
 - Every code file under `en/` starts with a `# English rewrite of <source>` line. For a textbook file the source is its upstream URL, `https://github.com/playideas/python-book/blob/main/build-src/vol3/v3cNN/<original file name, percent-encoded>`, which the page builds turn into the link to the original. The day-2 build stops when a file its page cites lacks the line.
 - An English rewrite starts from the committed class version (`git -C C:/opt/sesac/robotics show HEAD:src/<folder>/<file>`), not from the user's uncommitted edits, and must not change behaviour. Verify it by running the original and the rewrite from scratch copies and comparing the printed numbers. The full rules are the `ENGLISH` prompt in `workflow/robotics-days.js`. List Korean file names with `git -c core.quotepath=false -C C:/opt/sesac/robotics ls-tree --name-only HEAD src/<folder>/`.
-- For MuJoCo code, rebuild a scratch environment with uv as `ch4/STATE.md` describes, because the course repository's `.venv` is a Linux environment. ROS 2 examples cannot run on this PC; their outputs are quoted from the manuscript or slides and labelled as quoted.
+- For MuJoCo code, rebuild a scratch environment with uv as `ch4/STATE.md` describes, because the course repository's `.venv` is a Linux environment. ROS 2 examples run in the WSL container since 2026-12-01 (see Environment). The outputs on the `ch5/` and `ch6/` pages were written before that: they are quoted from the manuscript or slides, labelled as quoted, and have not been rerun.
 - Opening `kinematics.html` by double-click cannot run Python, and plain `python -m http.server` garbles its Korean text. Use `serve.py`.
 - `lab/` is the English port of the classroom code lab (강의 코드 실험실 사본, from the zip in the course repository's `mujoco_webasm/`): 3D replays of the class runs, live MuJoCo WebAssembly scenes and the per-session lab blocks. Chapter pages embed it through `lab/embed.py`. Its `README.md` and `STATE.md` describe it.
 
@@ -112,15 +113,16 @@ Since 2026-11-27 the study pages live in one artifact, the site, at the course i
 $PY -X utf8 anchors.py; $PY -X utf8 see_also.py
 $PY -X utf8 build_site.py [key ...]   # main page plus the named pages (all joined pages without keys)
 $PY -X utf8 test_site.py              # last line ALL CHECKS PASSED
-node check_site.js <empty scratch dir> [key ...]
+node check_site.js <empty scratch dir> [key ...] [--decks=<id>,<id>] [--strips=sample]
 ```
 
+- `check_site.js` loads the main page and the named pages in headless Edge at 1280 and 400 px, light and dark. On a chapter page it also checks every slide strip against `robotics/course-index/data.json` and the deck records, and clicks the file-name links of the lab blocks. `--decks=` names the slide viewers to open (default `basics2,ros2,est`). A full run takes about 20 minutes for two chapter pages; `--strips=sample` keeps the static strip checks and clicks one strip and one lab link per page.
 - A page changes in the site in three steps: rebuild the page as above, rebuild its site copy with `build_site.py <key>`, then publish to the index url with `site/publish_files.json`. `site/README.md` has the steps.
 - `site/out/site.json` lists the joined pages. `site/REVIEW.md` is the last completeness review: what is fine, what is left, and what the learner must check in the browser.
 
 ### Lecture slides in the site (`decks/`)
 
-Since 2026-11-27 the site also carries the lecture decks themselves: every page of the 15 PDF decks in `C:/opt/sesac/robotics/docs` (872 pages) as an image with its extracted text. Each deck has a viewer at `decks/<id>/index.html` (one anchor `#p<N>` per slide), the main page has a slide search and a deck list, and the chapter pages show a strip of slide thumbnails under each session. `decks/README.md` and `decks/STATE.md` describe the kit.
+Since 2026-11-27 the site also carries the lecture decks themselves: every page of the PDF decks in `C:/opt/sesac/robotics/docs` as an image with its extracted text (19 decks and 1,067 pages since version 21 of 2026-12-01). Each deck has a viewer at `decks/<id>/index.html` (one anchor `#p<N>` per slide), the main page has a slide search and a deck list, and the chapter pages show a strip of slide thumbnails under each session. `decks/README.md` and `decks/STATE.md` describe the kit.
 
 ```bash
 # decks/ (run from inside it). <venv> is a scratch uv environment with pypdfium2 and Pillow; README.md says how to build it
@@ -129,8 +131,9 @@ $PY -X utf8 decks_site.py                        # site/out/decks/ and site/publ
 $PY -X utf8 test_decks.py                        # last line ALL CHECKS PASSED
 ```
 
-- Ghostscript and poppler are not installed, so the kit renders with PDFium (pypdfium2).
-- The deck list is `DECKS` in `robotics/course-index/gen_data.py`. A PDF that stays out of the site goes into `EXCLUDED_PDFS` in the same file, with the reason and the date. `gen_data.py` and `gen_decks.py` stop on a PDF that is in neither list.
+- The kit renders and extracts text with PDFium (pypdfium2). Poppler is not installed. Ghostscript is, since 2026-12-01. PDFium, pdftotext and Ghostscript give the same characters on all 1,067 pages, and on the two decks tried Ghostscript draws the same pictures 3 to 30 times slower, so PDFium stays. The order of the text can differ: on a page where PDFium's order interleaves lines (four quiz pages of the revised vision deck), `gen_decks.py` takes pdftotext's text when it has the same characters and Ghostscript's otherwise. When only the text rule changes, it extracts the text again and keeps the pictures. `<venv>/Scripts/python.exe -X utf8 compare_gs.py --out <scratch dir>` repeats the comparison; `decks/STATE.md` has the numbers.
+- To read a deck, read its text: `decks/data/<id>.json` holds the text of every page (`pages[n-1].text`), and no page is without text. A slide costs about 450 tokens as text, about 490 on a sheet of four slides and about 1,230 as one 1280 px screenshot (measured 2026-12-01). Look at slide images only where a figure, a table or a screenshot carries the meaning, several slides to a sheet cut from `decks/img/`. Do not read every slide both ways, and do not tell an agent to.
+- The deck list is `DECKS` in `robotics/course-index/gen_data.py`. A PDF that stays out of the site goes into `EXCLUDED_PDFS` in the same file, with the reason and the date. `gen_data.py` and `gen_decks.py` stop on a PDF that is in neither list, and `test_decks.py` fails. The day-2 deck of estimation and control that appeared on 2026-12-01 is in `EXCLUDED_PDFS` only until it is entered in `DECKS`. `gen_data.py` also stops when a deck's class dates differ from what `DAYS` says (`check_deck_dates()`).
 - Rebuild order when a deck or the course index changes: `gen_decks.py`, then `gen_data.py` and `build.py` in `robotics/course-index/`, `decks_site.py`, `site/build_site.py`, then the tests. `build_site.py` imports `decks_site.py`: it adds the slide strips and turns the slide lines of the lab blocks into links, so page sources carry no site-only markup.
 - The slides are the instructor's material in the learner's private artifact, and each viewer says it is the learner's study copy. Some slides carry third-party photos and logos, so sharing the site shares them.
 
@@ -151,6 +154,7 @@ Pages are private claude.ai artifacts, published with the Artifact tool. The URL
 
 - `robotics-days.js` builds the chapter sets. Its stages are `<ch>:notes`, `<ch>:english` and `<ch>:page`. Args: `chapters` (default `ch4` to `ch7`), `skip`, `effort` and `deadline` (`{date, noStart, stop, hard}`, used only when `stop` is given). After `noStart` an agent starts nothing, and at `stop` it saves its files and returns. `hard` is when the main session must stop the run itself, for example with a background timer. HANDOFF.md gives the args for the next run.
 - `robotics-day2.js` (the day-2 set) and `self-study-guide-v4.js` (the guide) are finished. In `robotics-day2.js` the `runner_publish` stage is abandoned on purpose.
+- `robotics-lab.js` (the lab port and the site) and `robotics-decks.js` (the slides in the site) are finished too, on 2026-11-27 and 2026-11-28. `robotics-decks.js` shows how a run was carried across usage limits: a stage that was cut off after it had published is replaced by a fixed record object instead of being run again, later stages keep a progress file in the scratchpad, and a stage that returns nothing is tried once more.
 
 The account has tight 5-hour and weekly usage limits (the weekly one resets Tuesday 03:00 KST), and runs have been cut off repeatedly.
 
@@ -169,3 +173,4 @@ The account has tight 5-hour and weekly usage limits (the weekly one resets Tues
 - Commit and push only when the user asks. Since 2026-11-25 `git commit` and `git push` are `ask` rules in `.claude/settings.json`, so each one stops for the user's approval, and `git push --force` is denied.
 - Learner-facing Korean (pages, notes, HANDOFF.md) uses the polite 합니다 style and short sentences: no em or en dashes, no emoji, no exclamation marks, no "A가 아니라 B" construction, and the English term in parentheses on first use, for example 야코비안(Jacobian). Source code is always English: identifiers, comments, docstrings and printed strings.
 - Facts on a page come from primary sources: the slides, the manuscript, the source code or a run.
+- What `self-study/` is for (the learner, 2026-12-01): to gather scattered material and artifacts by related topic. A lecture deck or another source need not be reproduced exactly. It is enough to take in its content and write text in which errors are corrected: extraction order and spacing, typos, a wrong number. Keep the facts with the primary source, and where the source itself was wrong, say so in the state file of that page. So put the effort into grouping and linking related content, and do not spend it on proving that a copy is identical: sample checks are enough for copied text and pictures.

@@ -1827,7 +1827,7 @@ for k in range(round(6.5 / PERIOD)):
 <li>마지막 자세는 처음과 같은 쉬는 자세입니다.</li></ul>
 <p><code>so101_wave.png</code>는 2행 3열 그래프입니다(위 1~3번, 아래 4~6번 관절). 회색 점선이 목표, 파란 선이 읽은 각도이고, 다섯 관절은 쉬는 자세에서 준비 자세로 갔다가 돌아오고 손목 회전만 1.5~4.5초에 손을 흔듭니다. 읽은 각도가 목표를 조금 늦게 바짝 따라갑니다. 그림 없이 같은 고리만 돌린 스크래치 계산은 이 PC의 WSL에서 2.3초였습니다. <code>b20</code>이 11초 걸린 것은 그림 쪽 시간입니다.</p>
 <div class="code" id="code-b20_so101_move.py" data-file="07-hardware/b20_so101_move.py"></div>
-<figure class="fig"><img src="img/so101_wave.png" alt="가상 SO-101에 50Hz로 보낸 6.5초 궤적(쉬는 자세, 준비 자세, 손 흔들기)과 서보가 따라간 각도. WSL에서 영문판을 실행해 얻은 그림입니다." loading="lazy"><figcaption><code>so101_wave.png</code> 가상 SO-101에 50Hz로 보낸 6.5초 궤적(쉬는 자세, 준비 자세, 손 흔들기)과 서보가 따라간 각도. WSL에서 영문판을 실행해 얻은 그림입니다.</figcaption></figure>
+<figure class="fig"><img src="img/so101_wave.png" alt="가상 SO-101에 50Hz로 보낸 6초 궤적(쉬는 자세, 준비 자세, 손 흔들기, 다시 쉬는 자세)과 서보가 따라간 각도. 고리는 6.5초(325주기) 동안 돌고, 마지막 0.5초의 목표는 쉬는 자세입니다. WSL에서 영문판을 실행해 얻은 그림입니다." loading="lazy"><figcaption><code>so101_wave.png</code> 가상 SO-101에 50Hz로 보낸 6초 궤적(쉬는 자세, 준비 자세, 손 흔들기, 다시 쉬는 자세)과 서보가 따라간 각도. 고리는 6.5초(325주기) 동안 돌고, 마지막 0.5초의 목표는 쉬는 자세입니다. WSL에서 영문판을 실행해 얻은 그림입니다.</figcaption></figure>
 <h3>7.13 선이 나빠지고, 빠지면: 감시견 (슬라이드 62, 63, 11-23판 73, 74쪽, <code>b21_so101_faults.py</code>)</h3>
 <p>마지막으로 선을 망가뜨립니다. 보정을 마친 뒤부터 응답의 3%가 사라지고 2%가 깨지며, 2.0초부터 2.6초까지는 선이 아예 빠집니다(그동안은 명령도 서보에 닿지 않음). 같은 일을 감시견(watchdog) 없이 한 번, 켜고 한 번 돌립니다. 감시견의 규칙은 1장 1.7절과 같습니다. 새 측정 없이 0.1초가 지나면 멈춥니다. 여기서 "멈춘다"는 새 목표를 더 보내지 않는 것이고, 연결이 돌아오면 지금 자리를 목표로 다시 써서 그 자리에서 버티게 합니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>fake.loss_rate, fake.corrupt_rate, fake.outage = 0.03, 0.02, (2.0, 2.6)
@@ -4328,6 +4328,19 @@ Saved: lab_wave.png
     // short snippets from the notes get the same colouring as the code blocks
     document.querySelectorAll('.snip pre[data-lang="python"] code').forEach((c) => { c.innerHTML = highlight(c.textContent); });
     buildToc();
+    // the lab blocks link each example's file name to its code block (#code-<file>): open that block
+    const openCode = (id) => {
+      const el = id && document.getElementById(id);
+      const d = el && el.classList.contains('code') && el.querySelector('details');
+      if (d) d.open = true;
+    };
+    const hashId = () => (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '');
+    openCode(hashId());
+    window.addEventListener('hashchange', () => openCode(hashId()));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#code-"]');
+      if (a) openCode(decodeURIComponent(a.getAttribute('href').slice(1)));
+    });
     // widgets.js is a separate file published next to the page; without it the widget places stay empty and hidden
     if (window.initWidgets) { try { window.initWidgets(); } catch (e) { console.error(e); } }
     // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again

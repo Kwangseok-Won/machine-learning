@@ -1,0 +1,1727 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (개정판) 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n6{height:600%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/vision"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (개정판) 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (개정판)</h1><p class="dk-lede">교안 파일 추정과제어_비전_개정.pdf의 86쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>추정과제어_비전_개정.pdf</code></dd><dt>쪽 수</dt><dd>86쪽</dd><dt>파일 저장</dt><dd>2026-11-30 09:42</dd><dt>수업</dt><dd>11/30</dd></dl><p class="dk-note">11/30 아침에 저장된 개정판입니다. 학습자가 11/30 오전 수업의 교안으로 적었습니다. 첫 판에 없던 차시별 현장 사례와 부록(수식 풀이, 용어 정리) 쪽이 있어서 쪽 번호가 첫 판과 다릅니다.</p><p class="dk-back"><a href="../../index.html#deck-vision">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="86" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p4"><b>6차시</b>사진은 숫자, 픽셀은 광선: 카메라 모델과 보정</a><span class="j-r">4~18쪽</span></li><li><a class="j-a" href="#p19"><b>7차시</b>깊이와 색으로 물체 위치 재기</a><span class="j-r">19~35쪽</span></li><li><a class="j-a" href="#p36"><b>8차시</b>ArUco, 손눈 보정, 실물 보정, 두 카메라 실습</a><span class="j-r">36~53쪽</span></li><li><a class="j-a" href="#p54"><b>9차시</b>사람 몸과 사진 속 2D 자세</a><span class="j-r">54~69쪽</span></li><li><a class="j-a" href="#p70"><b>10차시</b>삼각측량, 거르기, 따라 하는 로봇 팔</a><span class="j-r">70~86쪽</span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 86</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안
+2일차
+카메라로 세상을 재고
+사람을 읽기
+6~10차시 · 책 9장 로봇 비전 · 10장 사람 자세와 동작 추정
+한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c09, v3c10 · 실행 환경: examples/vol3</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 86</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
+차시 주제 책 범위
+6 사진은 숫자 , 픽셀은 광선 : 카메라 모델과 보정 9 장 들어가며 ~ 9.3
+7 깊이와 색으로 물체 위치 재기 9.4 ~ 9.5
+8 ArUco, 손눈 보정 , 실물 보정 , 두 카메라 실습 9.6 ~ 9.11
+9 사람 몸과 사진 속 2D 자세 10 장 들어가며 ~ 10.4
+10 삼각측량 , 거르기 , 따라 하는 로봇 팔 10.5 ~ 10.11
+한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분
+준비: examples/vol3 에서 uv sync · 10장 사진 2장과 가중치(약 226MB, 74MB)는 첫 실행 때 내려받는다
+오전에는 카메라로 물체 위치(6~8차시), 오후에는 카메라로 사람 자세(9~10차시)를 잰다.
+용어 로봇 비전 카메라 사진에서 로봇이 쓸 숫자를 뽑아내는 일 가중치 미리 학습해 둔 신경망의 숫자들. 첫 실행 때 내려받는다</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 86</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 2일차 들어가며 사람을 보고 따라 하는 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2일차 들어가며 사람을 보고 따라 하는 로봇
+2일차 도입 · 사진: Unitree(unitree.com) · Hugging Face openhe/g1-retargeted-motions · arXiv 2506.12851 · 확인 2026-11-30
+영화 속 로봇은 사람을 보자마자 따라 하고, 현실 휴머노이드는 사람 동작을 옮겨 받아 춤춘다. 먼저 카메라로 숫자를 재야 한다.
+영화 속 장면
+리얼 스틸 (Real Steel, 2011)
+고물 스파링 로봇 &#x27;아톰&#x27;에게는 앞에 선 사람의 동작을
+보고 그대로 따라 하는 &#x27;섀도 모드&#x27;가 있다. 마지막
+경기에서 찰리가 링 밖에서 주먹을 뻗으면, 아톰이 링
+안에서 같은 주먹을 뻗는다.
+이어지는 곳: 사람 관절 찾기(9차시) → 3D로 옮겨 로봇
+관절로 따라 하기(10차시)
+영화: 사람을 보고 바로 따라 한다. 사람 몸을 어떻게
+숫자로 읽는지는 나오지 않는다.
+Unitree G1 휴머노이드 (사람 모양 로봇)
+현실: Unitree G1
+사람 모션 캡처를 G1 관절 23개의
+각도로 옮긴 동작 174개가 공개돼 있다
+연구자들은 이것으로 G1에게 춤과
+쿵후를 가르쳐 실제 로봇에서 보였다
+(2025 논문)
+그 장면을 현실에서 하려면 · 모두 오늘(2일차) 만드는 부품
+사진을 숫자로
+카메라 모델·보정
+6차시
+거리 되찾기
+깊이·색
+7차시
+자세와 설치 위치
+표식·손눈 보정
+8차시
+사람 점 찾기
+2D 자세
+9차시
+3D로 옮겨 따라 하기
+삼각측량·리타게팅
+10차시
+용어 휴머노이드 사람 모양 로봇. 팔다리와 관절 배치가 사람과 비슷하다 리타게팅 사람 동작을 몸 크기와 관절이 다른 로봇에 옮기는 일 (10차시)</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 6차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6차시
+06
+사진은 숫자, 픽셀은 광선: 카메라 모델과
+보정
+책 9장 들어가며 ~ 9.3절
+학습 목표 · 이 차시가 끝나면
+• 사진 배열의 [v, u]와 픽셀 위치 (u, v)를 구별하고, 광학 축과 MuJoCo 축을
+diag(1, -1, -1)로 오갈 수 있다
+• 핀홀 식 u = f·X/Z + cx와 내부 행렬 K로 3차원 점을 픽셀로 투영하고 사진 속
+위치로 검산할 수 있다
+• 체커보드 보정 결과를 읽고 , 보드를 구석까지 찍지 않으면 어디서 틀리는지
+설명할 수 있다</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 9장 카메라는 그 숫자를 어떻게 알았을까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9장 카메라는 그 숫자를 어떻게 알았을까
+사진은 평평한 2차원 그림이다. 거리도, 앞뒤도 적혀 있지 않다 . 그래서 다섯 질문을 차례로 푼다
+왜 시뮬레이터 사진인가 ? 정답을 알기 때문 이다. 초점 거리도 물체 위치도 알아서 , 우리 계산이 몇 cm 틀렸는지 매번 잰다
+6차시 · 9장 들어가며: 카메라는 그 숫자를 어떻게 알았을까요?
+사진은 평평한 2차원 그림이라 거리가 없다. 다섯 질문(모델 → 보정 → 깊이 → 찾기 → 변환)으로 되찾는다.
+용어 픽셀 사진을 이루는 작은 칸 하나. 색 숫자를 담는다 시뮬레이터 사진 MuJoCo 로 찍어 정답을 아는 사진 OpenCV 사진을 다루는 대표 라이브러리. 사진을
+NumPy 배열로 주고받는다</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 9.1 장면 하나, 축 약속 둘" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.1 장면 하나, 축 약속 둘
+카메라 축 x y 보는 방향
+광학 (OpenCV, 책
+2 장 )
+오른쪽 아래 +z 앞
+MuJoCo ( 책 4
+장 )
+오른쪽 위 -z 쪽을 본다
+계산은 모두 광학 좌표로 . MuJoCo와 오갈 때만 diag(1, -1, -1)로 y와 z의
+부호를 뒤집는다
+R_몸_광학 = np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]]) # 2장 2.3절의 축 바꾸기
+R_광학_mj = np.diag([1, -1, -1]) # MuJoCo 카메라 축을 광학 축으로
+R_로봇_머리 = Ry(40) @ R_몸_광학 # 40도 숙여 탁자를 본다
+머리_위치_로봇 = np.array([0.0, 0.0, 0.45]) # 바닥판 위 0.45m
+물체들 = {&quot;빨강&quot;: ([0.45, 0.12, 0.80], 0.035, ...), # 세계 기준 중심, 반지름
+&quot;초록&quot;: ([0.55, -0.10, 0.78], 0.03, ...), ...}
+6차시 · 9.1 이 장의 장면 · 예제 v3c09/비전장면.py (핵심 부분)
+같은 카메라를 광학(OpenCV)은 y 아래·z 앞, MuJoCo 는 y 위·−z 앞 으로 적는다. 사이는 diag(1, −1, −1).
+용어 광학 좌표 x 오른쪽, y 아래, z 앞. 계산은 모두 이것으로 diag(1, −1, −1) 대각선에만 1, −1, −1 이 있는 행렬. y, z 부호를 뒤집는다 Ry(40) y축으로 40도
+돌리는 회전 행렬
+p광학 = D · pMuJoCo
+D = diag(1, −1, −1)
+MuJoCo [0.1, 0.2, −1.0]
+→ 광학 [0.1, −0.2, 1.0]
+(앞 1m, 0.2m 위)</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 9.1 첫 사진: 숫자가 담긴 격자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.1 첫 사진: 숫자가 담긴 격자
+컬러, 깊이 = 찍기(모델, 데이터, &quot;머리&quot;)
+print(컬러.shape, 컬러.dtype)
+print(컬러[240, 320], 깊이[240, 320])
+컬러 사진: (480, 640, 3) uint8
+깊이 영상: (480, 640) float32
+가운데 픽셀(행 240, 열 320) RGB:
+[255 255 255] / 깊이: 0.699 m
+• 배열은 컬러[v, u]: 행(아래로) 먼저
+• 위치는 (u, v): 가로(열) 먼저
+• u는 광학 x, v는 광학 y와 같은 방향
+6차시 · 9.1 첫 사진 · 예제 v3c09/b01_first_look.py (핵심 부분)
+사진은 (높이, 너비, 3) 숫자 격자. 배열은 [v, u](행 먼저), 위치는 (u, v)(가로 먼저)로 순서가 뒤집힌다.
+용어 uint8 0~255 정수 한 칸(8비트). 색 밝기 깊이 영상 같은 격자에 카메라에서의 거리(m)를 담은 사진 u, v u 가로(열) 번호, v 세로(행) 번호. 왼쪽 위가 (0, 0)</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 9.2 바늘구멍 하나로 찍는 사진" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.2 바늘구멍 하나로 찍는 사진
+어두운 방 창문의 바늘구멍 : 바깥 한 점의 빛은 한 줄기만 지나 벽에 점
+하나로 찍힌다
+u = f·X/Z + cx
+v = f·Y/Z + cy
+카메라 기준 [0.0, 0.0, 1.0] m → 픽셀 (u= 319.5, v= 239.5)
+카메라 기준 [0.1, 0.0, 1.0] m → 픽셀 (u= 361.1, v= 239.5)
+카메라 기준 [0.2, 0.0, 2.0] m → 픽셀 (u= 361.1, v= 239.5)
+카메라 기준 [0.4, 0.0, 4.0] m → 픽셀 (u= 361.1, v= 239.5)
+카메라 기준 [0.1, -0.05, 0.5] m → 픽셀 (u= 402.6, v= 197.9)
+세 점은 같은 광선 위: 픽셀 하나만으로는 거리를 모른다
+6차시 · 9.2 바늘구멍 하나로 찍는 사진 · 예제 v3c09/b02_pinhole.py (핵심 부분)
+바늘구멍 카메라는 점을 u = f·X/Z + cx 로 찍는다. Z 로 나누는 순간 거리가 지워진다.
+용어 핀홀(바늘구멍) 모델 빛이 한 점을 지나 화면에 찍힌다고 보는 카메라 모델 초점 거리 f 1m 앞에서 1m 비켜난 점이 가운데서 몇 픽셀 떨어지나(px) 주점 (cx, cy)
+광학 축이 사진에 찍히는 자리. 사진 가운데
+u = f·X/Z + cx, v = f·Y/Z + cy
+X, Y, Z 카메라 기준 위치(m) · f = 415.7px · cx = 319.5
+[0.1, 0, 1.0]: 415.7 × 0.1 + 319.5 = 361.1 · [0.2, 0, 2.0] 도 X/Z = 0.1 → 같은 361.1</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 9.2 내부 행렬 K, 구슬 다섯 개로 검산" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.2 내부 행렬 K, 구슬 다섯 개로 검산
+def K_만들기(fovy_도: float, 높이: int = 높이, 너비: int = 너비) -&gt; np.ndarray:
+f = (높이 / 2) / np.tan(np.deg2rad(fovy_도) / 2)
+return np.array([[f, 0, (너비 - 1) / 2],
+[0, f, (높이 - 1) / 2],
+[0, 0, 1]])
+구슬 깊이 K 로 계산 사진 속
+0 0.551m (168.6, 324.1) (168.5, 324.0)
+1 0.666m (319.5, 249.3) (319.5, 249.1)
+2 0.819m (471.8, 182.2) (471.7, 182.2)
+3 0.896m (157.1, 157.3) (157.0, 157.4)
+4 0.605m (470.8, 285.6) (470.8, 285.6)
+fovy 60도 → f = 415.7px
+사진 속: 분할 렌더링으로 찾은 구슬 픽셀들의 가운데
+다섯 모두 0.2픽셀 안: K와 변환 사슬이 옳다
+6차시 · 9.2 내부 행렬 K · 예제 v3c09/비전장면.py (핵심 부분), b03_K_check.py (출력을 표로)
+f, f, cx, cy 를 묶은 내부 행렬 K. 구슬 다섯 개가 계산과 사진에서 0.2픽셀 안으로 맞았다.
+용어 내부 행렬 K 렌즈와 센서가 정하는 투영 숫자를 3×3 에 묶은 것 fovy 세로 시야각. MuJoCo 는 K 대신 이것을 받는다 분할 렌더링 픽셀마다 어느 물체가
+찍혔는지 번호를 주는 그림
+f = (높이/2) ÷ tan(fovy/2)
+K = [[f, 0, cx], [0, f, cy], [0, 0, 1]]
+fovy 60° → 240 ÷ tan 30° = 240 ÷ 0.577 = 415.7px · 45° → 579.4px · 90° →
+240.0px</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 9.2 0.5픽셀의 약속과 역투영" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.2 0.5픽셀의 약속과 역투영
+주점은 319.5: 너비 640 사진의 픽셀 번호는 0~639, 정가운데는 (너비-1)/2. OpenCV는 픽셀의
+가운데를 정수 좌표로 본다 . 너비/2로 잡으면 모든 계산이 0.5픽셀씩 치우친다(치우침이라 평균을
+내도 줄지 않는다 )
+역투영: 픽셀 → 3차원
+X = (u - cx)·Z/f, Y = (v - cy)·Z/f
+Z를 알아야 한다. Z가 없으면 픽셀에서
+얻는 것은 방향 (광선)뿐. Z는 7차시 깊이
+영상에서
+6차시 · 9.2 내부 행렬 K, 역투영: 픽셀에서 3차원으로
+주점은 (너비 − 1)/2 = 319.5. 픽셀을 거꾸로 풀면 방향(광선)만 나오고, Z 가 있어야 점이 된다.
+용어 역투영 픽셀에서 3차원 점으로 거꾸로 가는 계산 광선 카메라에서 출발해 한 픽셀을 지나는 직선
+X = (u − cx)·Z ÷ f, Y = (v − cy)·Z ÷ f
+(361.1, 239.5), Z = 2m → X = 41.6 × 2 ÷ 415.7 = 0.2m · Z 를 모르면 X/Z = 0.1 이라는 방향뿐</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 9.3 휘어 보이는 직선: 렌즈 왜곡" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.3 휘어 보이는 직선: 렌즈 왜곡
+가운데에서 100px 안쪽: 가장 많이 밀린 픽셀 1.0px
+가운데에서 200px 안쪽: 가장 많이 밀린 픽셀 8.1px
+가운데에서 300px 안쪽: 가장 많이 밀린 픽셀 25.7px
+가운데에서 390px 안쪽: 가장 많이 밀린 픽셀 51.8px
+• 방사 왜곡 k1, k2, k3 · 접선 왜곡 p1, p2
+• 여기서는 k1 = -0.28: 가장자리가 오므라드는 술통 왜곡
+• 계수를 알면 cv2.undistort로 다시 곧게
+6차시 · 9.3 휘어 보이는 직선 · 예제 v3c09/체커보드.py, b06_distortion_look.py · 그림은 책 그림(이상적 / 왜곡 / 되돌림)
+렌즈는 가장자리 빛을 다르게 꺾는다. 가운데 100px 안은 1px, 구석은 51.8px 밀린다(술통 왜곡).
+용어 방사 왜곡 k1, k2, k3 가운데서 멀수록 안·밖으로 당기는 왜곡 접선 왜곡 p1, p2 렌즈와 센서가 비뚤게 붙어 생기는 왜곡 cv2.undistort 왜곡 계수로 사진을
+다시 곧게 편다
+휜 x = x · (1 + k1·r² + k2·r⁴ + k3·r⁶)
+r = 가운데서 거리 ÷ f · k1 −0.28, k2 0.08
+390px: r 0.758 → 0.865배 → 약 52px 안쪽</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 9.3 체커보드로 보정하기: 구석까지 찍어라" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.3 체커보드로 보정하기: 구석까지 찍어라
+재투영 오차는 넷 다 0.08픽셀. 그런데 보드가 가 보지 않은
+구석에서는 모형이 엉뚱하다 : 과적합과 같은 현상
+청록 점: 찾은 꼭짓점 · 색: 진짜 광선이 추정 모형으로 몇 픽셀 어긋나 찍히나(20
+에서 자름)
+사진 묶음 · 모형 fx k1 k2 k3 재투영 가장 큰 차이
+참값 514.7 -0.280 0.080 0.000
+가운데만 15 장 모두 514.8 -0.337 0.990 -4.493 0.083px 1346.04px
+가운데만 15 장 k3=0 514.7 -0.306 0.267 0.000 0.084px 64.78px
+구석까지 16 장 모두 515.0 -0.282 0.087 -0.007 0.079px 1.08px
+구석까지 16 장 k3=0 515.0 -0.280 0.080 0.000 0.079px 1.10px
+6차시 · 9.3 체커보드로 보정하기 · 예제 v3c09/b07_calibrate.py (핵심 부분, 출력에서 fy·cx·cy 열은 뺐다)
+재투영 오차는 넷 다 0.08px. 그런데 보드가 가 보지 않은 구석에서는 1346px 까지 틀린다: 과적합.
+용어 카메라 보정 모양을 아는 물체를 여러 번 찍어 K 와 왜곡을 거꾸로 찾기 재투영 오차 찾은 모형으로 꼭짓점을 다시 찍었을 때 실제와의 픽셀 차 과적합 본
+데이터에서만 맞고 처음 보는 곳에서 틀리는 것
+재투영 오차 = RMS(찍힌 점 − 모형이 찍은 점)
+calibrateCamera 가 이 값을 가장 작게 하는 K·왜곡을 찾는다
+작아도 보드가 안 간 구석은 맞는다는 보장이 없다</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+6차시 · 직접 실행 · 세 파일 모두 1초 안팎(b07 1.1초)
+점·시야각·보드 퍼짐을 바꿔 &#x27;같은 광선&#x27;, &#x27;넓은 시야각의 작은 f&#x27;, &#x27;구석까지 찍기&#x27;를 숫자로 확인한다.
+단계 내용
+할 일 1. b02_pinhole.py 점 목록에 [0.3, 0.0, 3.0], [0.1, 0.05, 0.5] 를 더한다 . 실행 전에 두 점의 픽셀을 먼저 예상한다
+2. 비전장면 .py 의 K_ 만들기로 fovy 45, 60, 90 도의 f 를 구하고 , [0.1, 0, 1.0] 이 찍히는 u 를 비교한다
+3. b07_calibrate.py 에서 &#x27; 가운데만 &#x27; 의 퍼짐 0.2 를 0.5 로 바꿔 15 장으로 다시 보정한다 . 가장 큰 차이는 ?
+명령
+(PowerShell)
+cd build-src\vol3\v3c09
+uv run --project ..\..\..\examples\vol3 python b02_pinhole.py
+uv run --project ..\..\..\examples\vol3 python b07_calibrate.py
+확인 1. [0.3, 0, 3.0] → (361.1, 239.5): 같은 광선 · [0.1, 0.05, 0.5] → (402.6, 281.1): 197.9 와 위아래 대칭
+2. 45° f 579.4, u 377.4 · 60° 415.7, 361.1 · 90° 240.0, 343.5 → 시야각이 넓을수록 f 가 작다
+3. 퍼짐 0.5: 모두 풀면 104.57px, k3=0 이면 4.31px (0.2 일 때 1346.04px, 64.78px)
+안 될 때 &#x27;uv&#x27; 를 찾을 수 없다 → examples\vol3 에서 uv sync 를 먼저 한다
+ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
+b02 0.1 초 , b07 1.1 초 . 오래 걸리면 다른 폴더에서 실행한 것
+용어 퍼짐 보정 사진에서 보드를 가운데서 얼마나 멀리까지 옮겨 찍었나. 1.0이면 구석까지</pre></details></li>
+<li class="dk-slide" id="p14" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 카메라 앞 1m에서 옆으로 0.1m 비켜난 점이 픽셀 (361.1, 239.5)에 찍혔다. 같은 픽셀에 찍히는 점은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>카메라 앞 1m에서 옆으로 0.1m 비켜난 점이 픽셀 (361.1, 239.5)에 찍혔다. 같은 픽셀에 찍히는 점은?
+가 2m 앞, 옆으로 0.1m
+나 0.5m 앞, 옆으로 0.05m
+다 1m 앞, 옆으로 0.2m
+라 어느 것도 아니다
+Q
+6차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 현장 사례 자율주행 택시의 카메라 13대" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 자율주행 택시의 카메라 13대
+6차시 · 현장 사례 · 사진: Waymo(waymo.com) · Waymo 블로그 2024-08, 2026-02 · 원티드 390375 · 확인 2026-11-30
+Waymo 6세대 자율주행 시스템은 카메라 13대를 단다. 카메라는 한 대 한 대 다르니 K와 왜곡을 대마다 보정해야 한다.
+Waymo 6세대 센서 묶음: 카메라·라이다·레이더
+어디서 Waymo 6 세대 자율주행 시스템 . 2024 년 8 월 공개 , 2026 년 2 월 무인 운행 시작 .
+카메라 13 대 , 라이다 4 대 , 레이더 6 대
+맡는 자리 카메라 13 대 → [ 카메라 모델 · 보정 : 픽셀을 광선으로 ] → 근거리 라이다가 사진에
+정확한 거리를 붙인다 → 주변 물체 위치
+시뮬과 현실 우리 : 640×480( 약 0.3 백만 화소 ) 한 대 , 왜곡 없음 · Waymo: 1700 만 화소
+이미저 ( 약 55 배 ). 화소가 많아 5 세대 29 대 → 6 세대 13 대로 줄였다 . 빗물 ·
+얼음을 닦는 세척 장치를 단다
+현업 연결 채용 공고 &#x27;2D/3D 센서 시스템 이해 ( 캘리브레이션 , Depth Image, Point Cloud,
+RGB-Depth 정합 및 좌표계 변환 )&#x27;, &#x27; 영상 취득 환경 ( 조명 , 노출 , 왜곡 , 초점 )&#x27; (
+원티드 390375)
+용어 이미저 카메라 속에서 빛을 받아 픽셀 숫자로 바꾸는 센서 칩 백만 화소(MP) 픽셀 100만 개. 640×480은 0.31MP</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 6차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6차시 정리
+할 수 있나요?
+1. [v, u]와 (u, v), 두 카메라 축을 구별할 수 있나요 ?
+사진은 (높이, 너비, 3) 배열. 배열은 [v, u], 위치는 (u, v). 계산은 광학 좌표 , MuJoCo와는 diag(1, -1, -1)
+2. 3차원 점을 픽셀로 투영할 수 있나요 ?
+u = f·X/Z + cx. f = (높이/2)/tan(fovy/2), 주점은 (너비-1)/2. 픽셀 하나는 광선 하나 , 3차원엔 Z가 필요
+3. 보정이 어디서 틀리는지 설명할 수 있나요 ?
+렌즈 왜곡은 가장자리에서 수십 픽셀 . 구석까지 고루 찍어야 한다 . 재투영 오차가 작아도 안 가 본 곳은 틀릴 수 있다
+다음 차시: 사라진 거리 되찾기 · 깊이, 점구름, 색으로 물체 찾기
+6차시 · 정리 · 복습: 책 9장 들어가며 ~ 9.3절
+6차시 목표 다시 보기: [v, u]와 (u, v), 두 카메라 축 · 3차원 점을 픽셀로 투영 · 보정이 어디서 틀리나</pre></details></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 6차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6차시 부록 A 수식 풀이
+핀홀 투영
+u = f·X/Z + cx
+v = f·Y/Z + cy
+· X, Y, Z: 카메라 광학 기준 위치(m), f: 초점 거리
+(px)
+· 왜: 닮은 삼각형. 바늘구멍에서 벽까지가 f
+· 대입: [0.1, −0.05, 0.5] → 319.5 + 83.1 =
+402.6, 239.5 − 41.6 = 197.9
+· X/Z 가 같으면 같은 픽셀 → 픽셀 하나는 광선
+하나
+내부 행렬과 역투영
+f = (높이/2) ÷ tan(fovy/2)
+X = (u − cx)·Z ÷ f
+· 주점 cx = (640 − 1)/2 = 319.5, cy = 239.5
+· fovy 60° → f 415.7px, 45° → 579.4px, 90°
+→ 240.0px
+· 시야각이 넓을수록 f 가 작고 물체가 작게
+찍힌다
+· 역투영에는 Z 가 꼭 필요하다(7차시 깊이)
+렌즈 왜곡
+휜 x = x(1 + k1·r² + k2·r⁴ + k3·r⁶)
+· r: 가운데서 거리 ÷ f, k1 &lt; 0 이면 술통 왜곡
+· 100px: r 0.194 → 1.04px 밀림 (표 1.0px)
+· 390px: r 0.758 → 약 52px 밀림 (표 51.8px)
+· 보정은 재투영 오차를 최소로. 구석까지 찍어야
+1.1px
+6차시 · 부록 · 본문 7~11쪽의 식</pre></details></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">6차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 6차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6차시 부록 B 용어 정리
+용어 뜻 예
+픽셀 (u, v) u 가로 ( 열 ), v 세로 ( 행 ) 번호 배열은 컬러 [v, u]
+광학 좌표 x 오른쪽 , y 아래 , z 앞 MuJoCo 와는 diag(1, −1, −1)
+초점 거리 f 1m 앞 1m 옆 점이 가운데서 몇 px fovy 60° → 415.7px
+내부 행렬 K f, cx, cy 를 묶은 3×3 [[415.7, 0, 319.5], …]
+역투영 픽셀 + Z → 3 차원 점 Z 없으면 방향뿐
+렌즈 왜곡 가장자리 빛이 다르게 꺾임 구석 51.8px
+재투영 오차 모형으로 다시 찍은 꼭짓점과의 차 0.08px 라도 구석은 틀릴 수 있다
+6차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다</pre></details></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 7차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7차시
+07
+깊이와 색으로 물체 위치 재기
+책 9.4 ~ 9.5절
+학습 목표 · 이 차시가 끝나면
+• 깊이 영상을 점구름으로 바꾸고 , 그것이 한쪽에서 본 겉면이라는 한계를 말할
+수 있다
+• 스테레오 Z = f·B/d로 거리를 재고 , 구멍 섞인 깊이를 0을 뺀 중앙값으로 다룰
+수 있다
+• HSV 색으로 물체를 찾아 픽셀에서 로봇 기준 3차원 위치까지 계산할 수 있다</pre></details></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 9.4 깊이 카메라 실물: 눈 두 개와 무늬 쏘개" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.4 깊이 카메라 실물: 눈 두 개와 무늬 쏘개
+7차시 · 9.4 실물 · 사진: Marc Auledas, CC BY-SA 4.0 (Wikimedia Commons) · 사양: Intel RealSense D435 제품 페이지·제품 소개서 · 확인 2026-11-30
+깊이 카메라는 적외선 카메라 두 대와 무늬 쏘개를 한 몸에 넣은 것이다. 이 차시의 스테레오 Z = f·B/d가 그 안의 칩에서 돈다.
+Intel RealSense D435. 앞면 렌즈 넷:
+적외선 카메라 둘, 무늬 쏘개, 컬러 카메라
+무늬 쏘개
+적외선 점무늬
+왼쪽 눈
+적외선 카메라
+오른쪽 눈
+적외선 카메라
+컬러 카메라
+RGB 사진
+깊이 계산 칩
+두 눈의 시차 d → Z = f·B/d
+USB 3 → 컴퓨터
+깊이 영상 + 컬러 사진
+볼 곳: 두 적외선 눈 사이 50mm가 기준선 B(우리 b10은 60mm). 무늬는
+흰 벽처럼 무늬 없는 곳에도 짝 찾을 단서를 만든다.
+RealSense D435 (2018)
+방식: 능동 적외선 스테레오
+기준선 50mm
+깊이 1280×720, 최대 90장/초
+시야각 87° × 58°
+권장 거리 약 0.3~3m
+2m에서 오차 2% 미만 ( 4cm) ≈
+글로벌 셔터 · 90×25×25mm
+재는 방법 어떻게 재나 예
+ToF 빛이 돌아오는 시간 로봇 청소기 3D ToF
+구조광 정한 무늬가 찌그러진 모양 초기 Kinect 방식
+능동 스테레오 두 눈 시차 + 무늬로 단서 RealSense D435
+용어 능동 스테레오 무늬를 쏘아 짝 찾기를 도운 스테레오 글로벌 셔터 모든 픽셀을 한순간에 찍는 방식. 움직여도 덜 휜다 적외선(IR) 눈에 안 보이는 빛. 사람 눈을
+방해하지 않는다</pre></details></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 9.4 깊이 영상: 곧은 거리일까, z 성분일까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.4 깊이 영상: 곧은 거리일까, z 성분일까
+픽셀 (u, v) 깊이 영상 광선의 z 성분 곧은 거리
+(320, 240) 0.6991m 0.6991m 0.6991m
+(40, 420) 0.4613m 0.4613m 0.5909m
+(560, 330) 0.5559m 0.5559m 0.6535m
+7차시 · 9.4 깊이 영상 · 예제 v3c09/b08_depth.py (출력을 표로)
+MuJoCo 깊이는 광학 z 성분이라 역투영식의 Z 로 그대로 쓴다. 곧은 거리와는 가장자리에서 13cm 다르다.
+용어 ToF 빛을 쏘아 돌아오는 시간으로 거리를 재는 방식 구조광 정해진 무늬를 쏘아 찌그러진 모양으로 거리를 재는 방식 z 성분 광학 z축 방향으로만 잰 거리
+곧은 거리 = Z · √(1 + x² + y²)
+x = (u − cx)/f
+y = (v − cy)/f
+(40, 420): x −0.672, y 0.434 → √1.641 = 1.281
+0.4613 × 1.281 = 0.5909m (표와 같다)</pre></details></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 9.4 점구름: 한쪽에서 본 겉면" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.4 점구름: 한쪽에서 본 겉면
+def 점구름(깊이: np.ndarray, K: np.ndarray) -&gt; np.ndarray:
+v, u = np.indices(깊이.shape)
+X = (u - K[0, 2]) / K[0, 0] * 깊이
+Y = (v - K[1, 2]) / K[1, 1] * 깊이
+return np.stack([X, Y, 깊이], axis=-1)
+점_세계 = 점_카메라.reshape(-1, 3) @ T[:3, :3].T + T[:3, 3]
+점 개수: 238080
+탁자 영 역 점의 높이: 중앙값 0.7500m,
+가장 높은 점 0.870m
+물체 뒤의 빈 그림자: 카메라가 볼 수 없는 곳은 깊이도 없다
+7차시 · 9.4 점구름 · 예제 v3c09/b09_pointcloud.py (핵심 부분)
+모든 픽셀을 역투영하면 점구름. 카메라 하나의 점구름은 언제나 한쪽에서 본 겉면이다.
+용어 점구름 3차원 점 무더기 np.indices 배열 모양대로 모든 (행, 열) 번호를 한 번에 만든다 빈 그림자 물체에 가려 깊이를 못 잰 뒤쪽 자리
+점_세계 = 점_카메라 · R + p ᵀ
+R, p 카메라의 자세와 위치 · 238,080 점을 반복문 없이 한 번에 · 탁자 높이 중앙값 0.7500m</pre></details></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 9.4 두 눈으로 재기: 스테레오" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.4 두 눈으로 재기: 스테레오
+기준선 = 0.06 # 두 눈 사이 거리 (m)
+빨강 = (R &gt; 100) &amp; (G &lt; 60) &amp; (B &lt; 60) # 빨간 컵 픽셀(간단한 규칙)
+시차 = 열_평균[&quot;왼눈&quot;] - 열_평균[&quot;오른눈&quot;]
+왼눈: 빨간 픽셀 3229개, 가운데 열 255.8, 행 249.1
+오른눈: 빨간 픽셀 3245개, 가운데 열 212.8, 행 249.2
+시차 d = 42.98px → 거리 Z = f·B/d = 0.580m (깊이 영 상 중앙값 0.572m)
+가까울수록 두 눈 사진의 어긋남 (시차 d)이 크다. Z = f·B / d, B는 두 눈 사이 거리 (기준선)
+7차시 · 9.4 두 눈으로 재기: 스테레오 · 예제 v3c09/b10_stereo.py (핵심 부분)
+두 눈 사진의 어긋남(시차 d)으로 거리: Z = f·B / d. 컵까지 0.580m(깊이 0.572m).
+용어 스테레오 두 카메라로 같은 곳을 보고 거리를 재는 방법 시차 d 같은 물체가 두 사진에서 옆으로 어긋난 픽셀 수 기준선 B 두 카메라 사이 거리(m)
+Z = f · B ÷ d
+f 415.7px · B 0.06m · d 255.8 − 212.8 = 42.98px → 415.7 × 0.06 ÷ 42.98 = 0.580m</pre></details></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 9.4 거리가 두 배면 오차는 네 배" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.4 거리가 두 배면 오차는 네 배
+거리 Z 시차 d 0.5px 틀리면
+0.5m 49.9px 0.005m
+1.0m 24.9px 0.020m
+2.0m 12.5px 0.084m
+4.0m 6.2px 0.349m
+가로: 거리 Z(m) · 세로: 거리 오차(cm) · ● 표의 네 거리 · f = 415.7px, B = 6cm
+시차는 거리에 반비례 거리 오차는 → 거리의 제곱에 비례. 작은 스테레오 카메라가 잘 재는 곳은 0.3~1.5m
+7차시 · 9.4 두 눈으로 재기: 스테레오 · 예제 v3c09/b10_stereo.py의 표와 같은 식으로 그린 곡선
+시차는 거리에 반비례라 거리 오차는 거리의 제곱으로 커진다. 0.5m 에서 5mm, 4m 에서 35cm.
+용어 반비례 한쪽이 두 배면 다른 쪽이 절반
+거리 오차 ≈ Z² ÷ (f·B) × 시차 오차
+1m: 1 ÷ 24.9 × 0.5 = 0.020m · 2m: 4 ÷ 24.9 × 0.5 = 0.080m (
+정확히 풀면 0.084) · B 를 두 배 → 오차 절반</pre></details></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 9.4 깊이 잡음과 구멍: 평균 말고 중앙값" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.4 깊이 잡음과 구멍: 평균 말고 중앙값
+컵 깊이를 200 번 재기 치우침 흔들림 ( 표준편차 )
+가운데 픽셀 하나 -45.65mm 120.68mm
+컵 픽셀 평균 -26.79mm 2.14mm
+컵 픽셀 중앙값 -1.12mm 0.22mm
+0 을 뺀 중앙값 +0.25mm 0.19mm
+컵 픽셀 3234개, 잡음 없는 중앙값 0.5715m. 엉뚱한 값(0)이 섞이면 평균 자체가
+틀어진다
+def 깊이_카메라(깊이: np.ndarray, 생성기: np.random.Generator) -&gt; np.ndarray:
+&quot;&quot;&quot;예제용 깊이 카메라 흉내: 거리 제 곱에 비례하는 잡음 + 5% 픽셀은 값을 못 얻어 0.&quot;&quot;&quot;
+잰 = 깊이 + 생성기.normal(0, 0.01 * 깊이**2)
+잰[생성기.random(깊이.shape) &lt; 0.05] = 0.0
+return 잰
+7차시 · 9.4 깊이 잡음과 구멍 · 예제 v3c09/b11_depth_noise.py (핵심 부분, 출력을 표로)
+깊이 구멍(0)이 섞이면 평균은 27mm 치우친다. 0을 뺀 중앙값은 0.25mm.
+용어 구멍 값을 못 얻어 0 으로 나온 깊이 픽셀 중앙값 크기 순으로 늘어놓았을 때 한가운데 값. 엉뚱한 값에 강하다 이상값 다른 값들과 동떨어진 엉뚱한 측정
+잡음 표준편차 = 0.01 · Z²
+컵 Z = 0.5715m → 0.01 × 0.327 = 0.0033m ≈
+3mm · 구멍 5% → 3234 개 가운데 약 160개가 0</pre></details></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 9.5 색으로 물체 찾기: RGB보다 HSV" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.5 색으로 물체 찾기: RGB보다 HSV
+H 색상: 색상환에서 어느 색인가
+S 채도: 회색에서 얼마나 먼가
+V 명도: 얼마나 밝은가. 빛이 바뀌면 대체로 V만 바뀐다
+함정 둘: OpenCV의 H는 0~179(각도의 절반), 빨강은 0도에 걸쳐 두
+범위(0~8, 172~179)를 합친다
+빨강 컵 윗 면: RGB [255 33 33] → HSV [ 0 222 255]
+빨강 컵 옆 면: RGB [143 17 17] → HSV [ 0 225 143]
+공 그림자 : RGB [138 138 133] → HSV [ 30 9 138]
+탁자 : RGB [248 248 239] → HSV [ 30 9 248]
+7차시 · 9.5 RGB보다 HSV · 예제 v3c09/색찾기.py, b12_hsv.py
+RGB 는 밝기에 따라 세 값이 함께 변한다. HSV 는 그늘이 져도 H, S 는 그대로이고 V 만 바뀐다.
+용어 H 색상 색상환에서 어느 색인가(OpenCV 0~179) S 채도 회색에서 얼마나 먼가 V 명도 얼마나 밝은가
+OpenCV H = 색상 각도 ÷ 2
+빨강 0° → 0, 초록 120° → 60, 파랑 240° → 120 · 빨강은 0° 에 걸쳐 0~8 과 172~179
+두 범위</pre></details></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 9.5 색 범위로 마스크 만들기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.5 색 범위로 마스크 만들기
+색_범위 = {&quot;빨강&quot;: [((0, 120, 40), (8, 255, 255)), ((172, 120, 40), (179, 255, 255))], ...}
+hsv = cv2.cvtColor(컬러_rgb, cv2.COLOR_RGB2HSV) # MuJoCo 사진은 RGB 순서
+마스크 |= cv2.inRange(hsv, np.array(아래), np.array(위))
+return cv2.morphologyEx(마스크, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) # 작은 티끌 지우기
+네 마스크 모두 물체 하나씩만 깨끗하게 남았다. 그림자와 탁자는 채도에서 걸러졌다
+7차시 · 9.5 RGB보다 HSV · 예제 v3c09/색찾기.py (핵심 부분), 그림은 b12_hsv.py가 그린 책 그림
+색 범위에 드는 픽셀만 255 인 마스크를 만들고, 열림 연산으로 작은 티끌을 지운다.
+용어 마스크 찾은 픽셀은 흰색(255), 나머지는 검정(0)인 사진 cv2.inRange 아래·위 범위 안에 드는 픽셀만 255 열림 연산 깎고 다시 불려 작은 티끌을 지우는 처리</pre></details></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 9.5 윤곽과 중심, 그리고 흔한 실수" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.5 윤곽과 중심, 그리고 흔한 실수
+빨강: 넓이 3615px, 중심 (u= 236.0, v= 250.0)
+초록: 넓이 1794px, 중심 (u= 381.5, v= 220.5)
+파랑: 넓이 2049px, 중심 (u= 364.4, v= 294.5)
+노랑: 넓이 1918px, 중심 (u= 261.9, v= 180.4)
+모멘트: m00 = 넓이, (m10/m00, m01/m00) = 중심 (u, v)
+틀린_hsv = cv2.cvtColor(컬러, cv2.COLOR_BGR2HSV)
+BGR로 착각했을 때 &#x27;빨강&#x27; 범위에 든 픽셀: 1547
+BGR로 착각했을 때 &#x27;파랑&#x27; 범위에 든 픽셀: 3726
+OpenCV 기본은 BGR, MuJoCo·matplotlib·Pillow·torchvision은 RGB
+7차시 · 9.5 윤곽과 중심 · 예제 v3c09/b13_contours.py (출력에서 상자 범위는 뺐다)
+덩어리 테두리(윤곽)와 모멘트로 넓이와 중심을 얻는다. RGB 를 BGR 로 착각하면 빨강과 파랑이 뒤바뀐다.
+용어 윤곽(contour) 흰 덩어리의 테두리 선 모멘트 픽셀 위치를 더한 값들. 넓이와 무게 중심을 준다 BGR 파랑·초록·빨강 순서. OpenCV 의 기본
+넓이 = m00, 중심 u = m10 ÷ m00, v = m01 ÷ m00
+m10 = 덩어리 픽셀들의 u 합 · 빨강: 넓이 3615px, 중심 (236.0, 250.0)</pre></details></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 9.5 픽셀에서 로봇 기준 위치로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.5 픽셀에서 로봇 기준 위치로
+1 색으로 덩어리, 중심 (u, v)
+2 덩어리 깊이의 중앙값 Z
+3 역투영 (X, Y, Z)
+4 T_로봇_카메라를 곱한다
+x는 늘 작고 z는 늘 크다 : 잡음이 아니라 치우침. 카메라가 보는 것은
+중심이 아니라 카메라 쪽 겉면
+빨강: 추정 [0.43 0.115 0.07 ] 정답 [0.45 0.12 0.05] 오차 2.9cm → 반지름 보정 뒤 0.7cm
+초록: 추정 [ 0.532 -0.1 0.044] 정답 [ 0.55 -0.1 0.03] 오차 2.3cm → 반지름 보정 뒤 0.8cm
+파랑: 추정 [ 0.362 -0.057 0.054] 정답 [ 0.38 -0.06 0.035] 오차 2.6cm → 반지름 보정 뒤 0.9cm
+노랑: 추정 [0.601 0.097 0.076] 정답 [0.62 0.1 0.06] 오차 2.5cm → 반지름 보정 뒤 0.4cm
+7차시 · 9.5 픽셀에서 로봇 기준 위치로 · 예제 v3c09/b14_to_robot.py (핵심 부분)
+색 → 중심 → 깊이 중앙값 → 역투영 → T 곱하기. 오차가 늘 같은 쪽인 것은 겉면을 재서 생긴 치우침이다.
+용어 T_로봇_카메라 카메라 기준 점을 로봇 기준으로 옮기는 4×4 변환 반지름 보정 잰 점을 시선 방향으로 반지름만큼 밀어 넣기
+점_로봇 = T_로봇_카메라 · [X, Y, Z, 1] , ᵀ 중심 점 ≈ + 반지름 × 시선 ÷ ‖시선‖
+빨강: 오차 2.9cm → 반지름 3.5cm 보정 뒤 0.7cm · 네 물체 모두 x 작고 z 큼 = 치우침</pre></details></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+7차시 · 직접 실행 · 세 파일 모두 1초 안팎(b11 1.0초)
+기준선·구멍 비율을 바꿔 &#x27;넓히면 오차 절반&#x27;, &#x27;구멍엔 0을 뺀 중앙값&#x27;을 숫자로 확인한다.
+단계 내용
+할 일 1. b10_stereo.py 의 기준선을 0.06 에서 0.12 로 넓힌다 . 시차는 몇 픽셀이 되고 , 4m 의 거리 오차는 ?
+2. b11_depth_noise.py 의 구멍 비율 0.05 를 0.20 으로 올린다 . 평균 · 중앙값 ·0 을 뺀 중앙값의 치우침은 ?
+3. b14_to_robot.py 를 실행해 네 물체의 오차 방향 (x, z 의 부호 ) 을 직접 확인한다
+명령
+(PowerShell)
+cd build-src\vol3\v3c09
+uv run --project ..\..\..\examples\vol3 python b10_stereo.py
+uv run --project ..\..\..\examples\vol3 python b11_depth_noise.py
+uv run --project ..\..\..\examples\vol3 python b14_to_robot.py
+확인 1. 시차 42.98 → 85.94px( 두 배 ), 거리는 0.580m 그대로 · 4m 오차 0.349 → 0.167m ( 절반 남짓 )
+2. 구멍 20%: 평균 − 112.63mm · 중앙값 − 6.20mm · 0 을 뺀 중앙값 +0.23mm → 0 을 먼저 뺀다
+3. x 는 정답보다 1.8~2.0cm 작고 , z 는 1.4~2.0cm 크다 : 겉면을 재서 생긴 치우침
+안 될 때 &#x27;uv&#x27; 를 찾을 수 없다 → examples\vol3 에서 uv sync 를 먼저 한다
+ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
+세 파일 모두 1 초 안팎 (b11 1.0 초 )
+용어 구멍 비율 깊이 영상에서 값이 0(못 잼)인 픽셀의 비율</pre></details></li>
+<li class="dk-slide" id="p31" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 구멍(0)이 5% 섞인 깊이 영상에서 컵까지 거리를 재는 가장 좋은 방법은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>구멍(0)이 5% 섞인 깊이 영상에서 컵까지 거리를 재는 가장 좋은 방법은?
+가 컵 가운데 픽셀 하나를 읽는다
+나 컵 픽셀 전체의 평균
+다 0을 뺀 컵 픽셀의 중앙값
+라 컵 픽셀 가운데 가장 작은 값
+Q
+7차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 현장 사례 팔 달린 로봇 청소기: 보고, 재고, 집는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 팔 달린 로봇 청소기: 보고, 재고, 집는다
+7차시 · 현장 사례 · 사진: Roborock(roborock.com) · Roborock 발표 2025-01-05 · TechRadar·Android Authority 리뷰 · 원티드 374238 · 확인 2026-11-30
+로봇 청소기 Saros Z70은 깊이·컬러 카메라로 양말을 찾아 팔로 집는다. 그 안에 픽셀 → 로봇 기준 위치가 있다.
+Saros Z70의 팔 OmniGrip. 집게 옆에 카메라와 LED가 있다
+어디서 Roborock Saros Z70 (CES 2025 발표 ). 몸 높이 7.98cm 안에 접혀 들어가는 5 축
+팔 OmniGrip
+맡는 자리 3D ToF + 컬러 카메라 → [ 물체 찾기 : 무엇이 , 어디에 ] → 로봇 기준 위치 → 팔
+카메라로 다시 보기 → 집기 . 앱 지도에 찾은 물체 자리가 뜬다
+시뮬과 현실 우리 : 색으로 물체 넷 , 오차 cm 단위 · 실제 : 물체 108 가지를 알아보지만 집어
+치우는 것은 양말 · 슬리퍼 · 휴지 · 수건 (300g 아래 ). 무게 센서가 300g 넘는 것은
+들지 않는다 . 리뷰 : 팔이 느리고 성공이 들쭉날쭉
+현업 연결 채용 공고 &#x27;YOLO 기반 객체 검출 &#x27;, &#x27; 객체 중심 좌표 , 방향 , 각도 등 위치 정보 산출 &#x27;,
+&#x27; 카메라 좌표계와 로봇 좌표계 간 좌표 변환 &#x27; ( 원티드 374238)
+용어 3D ToF 빛이 돌아오는 시간으로 칸마다 거리를 재는 깊이 센서 5축 관절이 다섯 개라 다섯 방향으로 움직인다</pre></details></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 7차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7차시 정리
+할 수 있나요?
+1. 깊이를 점구름으로 바꾸고 한계를 말할 수 있나요 ?
+MuJoCo 깊이는 광학 z 성분. 점구름은 한쪽에서 본 겉면이라 뒤쪽은 비어 있다
+2. 스테레오로 거리를 재고 구멍을 다룰 수 있나요 ?
+Z = f·B/d, 거리 오차는 거리의 제곱으로 커진다. 구멍이 있으면 0을 뺀 중앙값
+3. 픽셀에서 로봇 기준 위치까지 갈 수 있나요 ?
+HSV로 색 찾기 중심 → (u, v) → 깊이 Z → 역투영 → T_로봇_카메라. 겉면과 중심의 차이는 치우침
+다음 차시: 위치에서 자세로 · ArUco 표식, 손눈 보정, 두 카메라 실습
+7차시 · 정리 · 복습: 책 9.4 ~ 9.5절
+7차시 목표 다시 보기: 깊이 → 점구름과 그 한계 · 스테레오와 0을 뺀 중앙값 · 픽셀에서 로봇 기준 위치로</pre></details></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 7차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7차시 부록 A 수식 풀이
+깊이와 점구름
+곧은 거리 = Z√(1 + x² + y²)
+점_세계 = 점·R + p ᵀ
+· x = (u − cx)/f, y = (v − cy)/f
+· (40, 420): 0.4613 × 1.281 = 0.5909m
+· MuJoCo 깊이는 Z(광학 z 성분) → 역투영에
+그대로
+· 점구름은 한쪽 겉면. 뒤는 빈 그림자
+스테레오
+Z = f·B ÷ d
+Δ ≈ Δ Z Z² ÷ (f·B) × d
+· d: 시차(px), B: 기준선(m)
+· 대입: 415.7 × 0.06 ÷ 42.98 = 0.580m
+· 1m 0.020m → 2m 0.080m → 4m 0.32m
+(정확히 0.349)
+· B 를 0.12 로 → 4m 오차 0.167m (약 절반)
+색에서 로봇 기준 위치
+u = m10/m00
+점_로봇 = T · [X, Y, Z, 1]ᵀ
+· H = 각도 ÷ 2 (OpenCV 0~179), 빨강은 두
+범위
+· Z = 0을 뺀 덩어리 깊이의 중앙값
+· 깊이 잡음 0.01·Z²: 0.57m 에서 3mm
+· 겉면 치우침 → 반지름 보정 2.9cm → 0.7cm
+7차시 · 부록 · 본문 16~24쪽의 식</pre></details></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">7차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 7차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7차시 부록 B 용어 정리
+용어 뜻 예
+깊이 영상 격자마다 거리 (m) MuJoCo 는 z 성분
+점구름 역투영한 3 차원 점 무더기 238,080 점
+스테레오 / 시차 두 카메라 / 두 사진의 어긋남 42.98px → 0.580m
+중앙값 한가운데 값 . 이상값에 강하다 0 을 빼면 치우침 0.25mm
+HSV 색상 · 채도 · 명도 그늘에도 H, S 는 그대로
+마스크 / 윤곽 찾은 픽셀 255 / 덩어리 테두리 빨강 3615px
+치우침 늘 같은 쪽으로 어긋남 x 작고 z 큼
+7차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다</pre></details></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 8차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>8차시
+08
+ArUco, 손눈 보정, 두 카메라 실습
+책 9.6 ~ 9.11절
+학습 목표 · 이 차시가 끝나면
+• ArUco 표식의 네 꼭짓점과 PnP로 포즈를 재고, 멀수록 거리 오차가 커지는
+까닭을 말할 수 있다
+• AX = XB를 풀어 손목 카메라의 설치 포즈를 구하고, myCobot 실물 보정의
+순서를 말할 수 있다
+• 머리·손목 두 카메라로 물체 위치를 재고, 센서마다 믿을 방향이 다른 까닭을
+설명할 수 있다</pre></details></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 9.6 ArUco 표식: 네 꼭짓점으로 포즈 재기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.6 ArUco 표식: 네 꼭짓점으로 포즈 재기
+굵은 검은 테두리 안에 흰 칸·검은 칸으로 번호를 적은
+정사각형. QR 코드의 단순한 사촌
+네 꼭짓점의 표식 위 위치(한 변 8cm)와 사진 속 픽셀을
+알면 포즈를 거꾸로 푼다: PnP 문제
+_꼭짓점_표식 = np.array([[-1, 1, 0], [1, 1, 0], [1, -1, 0], [-1, -1, 0]]) * 변_길이 / 2
+꼭짓점들, 번호들, _ = _검출기.detectMarkers(cv2.cvtColor(컬러_rgb, cv2.COLOR_RGB2GRAY))
+_, 회전벡터, 이동 = cv2.solvePnP(_꼭짓점_표식, 꼭짓점, K, 왜곡, flags=cv2.SOLVEPNP_IPPE_SQUARE)
+K는 이 미 안다(6차시). 보정에서 사진마다 보드 자세를 풀던 것과 같은 계산이다
+8차시 · 9.6 위치만으로는 부족할 때 · 예제 v3c09/표식.py (핵심 부분)
+네 꼭짓점의 표식 위 위치와 사진 속 픽셀로 포즈 전체를 거꾸로 푼다: PnP.
+용어 ArUco 표식 검은 테두리 안에 칸으로 번호를 적은 정사각형 무늬 PnP 알려진 점 n 개와 그 픽셀로 카메라에 대한 포즈를 푸는 문제 회전 벡터 회전 축 × 각도.
+cv2.Rodrigues 로 회전 행렬로
+s·[u, v, 1] = K·[R | t]·Xᵢ
+X ᵢ 표식 위 꼭짓점 (±4cm, ±4cm, 0)
+모르는 R, t 6개 · 꼭짓점 4 × (u, v) = 식 8개</pre></details></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 9.6 25도 돌려 붙인 표식을 재 보면" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.6 25도 돌려 붙인 표식을 재 보면
+자산, 몸체, 파일 = 표식_조각([0.5, -0.3, 0.751], 요_도=25)
+T_카메라_표식 = 표식_자세(컬러, K_만들기(머리_fovy))
+T_정답 = np.linalg.inv(T_세계_카메라(데이터, &quot;머리&quot;)) @ T_세계_표식
+추정 위치(카메라 기준): [0.306 0.022 0.685]
+정답 위치(카메라 기준): [0.3 0.022 0.671]
+추정 회전:
+[[-0.424 -0.906 0.002]
+[-0.584 0.272 -0.765]
+[ 0.692 -0.325 -0.644]]
+오차: 위치 1.55cm, 자세 0.18도
+• 자세는 0.18도: 매우 정확
+• x, y는 거의 맞고 z(거리)가 1.4cm 크다
+• 거리를 알 려 주는 것은 사진 속 크기뿐: 0.67m에서 8cm
+표식은 50픽셀 정도
+8차시 · 9.6 위치만으로는 부족할 때 · 예제 v3c09/b15_aruco.py (핵심 부분)
+자세는 0.18도로 정확하지만 거리(z)가 1.4cm 크다. 거리를 알려 주는 것은 사진 속 크기뿐이다.
+용어 포즈 위치 + 자세(어느 쪽을 향하나)
+찍힌 크기(px) f · ≈ 변 길이 ÷ Z
+415.7 × 0.08 ÷ 0.67 50px · ≈ 꼭짓점이 0.5px 씩 안쪽 → 크기 2% 작게 → 거리 2% 멀게 ≈ 1.3cm</pre></details></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 9.6 표식이 작게 찍힐수록 거리가 틀린다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.6 표식이 작게 찍힐수록 거리가 틀린다
+거리 표식 크기 위치 오차 자세 오차
+0.3m 110.9px 0.11cm 0.15 도
+0.6m 55.4px 0.79cm 0.12 도
+0.9m 37.0px 1.88cm 0.02 도
+1.2m 27.7px 3.31cm 1.35 도
+1.5m 22.2px 6.16cm 0.33 도
+가로: 거리(m) · 세로: 위치 오차(cm) · 8cm 표식을 30도 비스듬히
+잡음 없는 합 성 사진인데도 1.5m에서 6cm. 정밀하게 재 려면 크게, 가까이, 여러 개(표식 보드)
+8차시 · 9.6 위치만으로는 부족할 때 · 예제 v3c09/b16_aruco_distance.py (표는 출력, 그림은 같은 장면을 다시 돌려 그렸다)
+표식이 작게 찍힐수록(110.9 → 22.2px) 위치 오차가 0.11 → 6.16cm 로 부푼다. 크게, 가까이, 여러 개.
+용어 표식 보드 여러 표식을 판 하나에 배열한 것
+위치 오차 ≈ Z × (꼭짓점 오차 ÷ 찍힌 크기)
+찍힌 크기가 1/Z 로 줄어 오차는 Z² 처럼 커진다(스테레오와 같은 모양) · 1.5m: 22.2px</pre></details></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 9.7 손목에 단 카메라는 어디에 있을까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.7 손목에 단 카메라는 어디에 있을까
+나사로 고정하면 설계도와 몇 mm, 몇 도씩 어긋 난다. 표식이 1~2cm 정확한데 설치 값이 더 틀리면 소용없다
+표식은 탁자에 고정 : 어느 자세에서나 T_세계_손 @ X @ T_카메라_표식이 같아야 한다
+두 자세를 맞세우면 A @ X = X @ B (A: 손이 움직인 양, B: 카메라가 본 표식이 움직인 양)
+8차시 · 9.7 설계도와 실제 사이
+손목 카메라의 실제 설치 포즈 X 는 설계도와 다르다. 표식이 고정이라 AX = XB 로 X 를 푼다.
+용어 손눈 보정 손(손끝)에서 본 카메라 포즈를 재는 일 순기구학 관절 각도로 손 포즈를 계산 static_transform_publisher 고정된 변환을 tf2 에 등록하는 ROS 2
+명령
+T_세계_손ᵢ · X · T_카메라_표식ᵢ = 같은 값 (모든 i) 두 자세 i, j 를 맞세우면 A·X = X·B · A = 손이 움직인 양, B = 카메라가 본 표식이 움직인 양</pre></details></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 9.7 AX = XB 풀기: 회전 먼저, 이동은 최소제곱" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.7 AX = XB 풀기: 회전 먼저, 이동은 최소제곱
+A들.append(np.linalg.inv(손_자세들[j]) @ 손_자세들[i]) # 손이 움직인 양
+B들.append(표식_자세들[j] @ np.linalg.inv(표식_자세들[i])) # 카메라가 움직인 양
+# 회전: 두 움직임의 회전 축은 R_X로 이어진다( = R_X ). α β 축들을 가장 잘 겹치는 회전을 SVD로
+U, _, Vt = np.linalg.svd( .T @ ) β α
+부호 = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))]) # 거울상이 아 닌 회전으로
+# 이동: (R_A - I) t_X = R_X t_B - t_A 를 모두 쌓아 최소제곱으로
+t_X = np.linalg.lstsq(왼쪽, 오른쪽, rcond=None)[0]
+쓸 수 있는 자세 12개
+추정한 카메라 위치 (손 기준): [ 0.051 0.001 -0.023] / 진짜: [ 0.05 0. -0.02]
+오차: 위치 0.35cm, 자세 0.33도
+자세마다 계산한 표식 위치의 흩어짐(표준편차, mm): [0.5 0.3 1. ]
+ros2 run tf2_ros static_transform_publisher --x 0.0514 --y 0.0007 --z -0.0231 --qx -0.0915 ...
+조건: 손을 여러 축으로 돌려 가며 찍는다. 정답이 없는 실 제 로봇에서는 흩어짐으로 확인한다
+8차시 · 9.7 AX = XB 풀기 · 예제 v3c09/손눈.py, b17_hand_eye.py (핵심 부분, 마지막 줄은 줄였다)
+회전은 축을 겹치는 SVD 로, 이동은 최소제곱으로 푼다. 12 자세로 0.35cm, 0.33도.
+용어 SVD 행렬을 회전·크기·회전으로 나누는 분해 최소제곱 식이 많을 때 오차 제곱합이 가장 작은 답 흩어짐 자세마다 다시 계산한 표식 위치의 표준편차
+회전 α β = R_X · , 이동 (R_A − I)·t_X = R_X·t_B − t_A
+α β, A 와 B 의 회전 벡터(축 × 각) · 식을 12 자세 쌍만큼 쌓아 lstsq · 흩어짐 0.3~1mm</pre></details></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 9.10 myCobot 손목 카메라 실물 보정" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.10 myCobot 손목 카메라 실물 보정
+1. 확인
+서보를 풀고 모두 0도 자세(곧게 위로)로
+→ 여섯 관절이 0 근처인가: joint_zero
+후보
+관절을 하나씩 DH의 + 방향으로 조금
+돌려 값이 줄면 joint_sign = -1
+2. 모으기
+고정한 9×6 체커보드(칸 2cm, 자로
+재서 적기)를 팔을 손으로 옮기며 20장
+넘게
+찍는 순간만 서보를 잠근다. 전후 각도가
+0.5도 넘게 다르면 버림. 미리보기.png
+로 꼭짓점 확인. 받치는 사람과 Enter
+누르는 사람
+3. 풀기
+사진만으로 K와 왜곡(9.3절), 그 K로
+장마다 보드 자세 , 관절 각도와 짝지어
+AX = XB(9.7절)
+각도는 24장 드라이 버 설정의
+joint_sign, joint_zero로 고쳐서 쓴다
+안전: 서보를 풀면 팔이 제 무게로 처진다. 풀기 전에 손으로 받친다 . release_all_servos()가 집게까지 풀 수 있으니 집게도 본다
+8차시 · 9.10 myCobot 손목 카메라를 실물로 보정하기 · 예제 v3c09/실물보정.py (확인·모으기는 팔이 꽂힌 컴퓨터에서)
+실물은 확인 → 모으기 → 풀기. 영점·방향부터 확인하고, 서보를 풀기 전에 팔을 받친다.
+용어 joint_zero / joint_sign 관절 영점 보정 값 / 각도 방향(+1, −1) 직접 교시 서보를 풀고 손으로 팔을 옮기며 가르치기 9×6 체커보드 한쪽이 홀수라 180도
+돌려도 순서가 헷갈리지 않는 보드</pre></details></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 9.10 흩어짐이 보여 주는 것, 숨기는 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.10 흩어짐이 보여 주는 것, 숨기는 것
+가짜 기록 (20 장 ) 손눈 오차 ( 위치 , 자세 ) 보드 흩어짐 x y z (mm)
+각도 잡음 0 도 0.1mm, 0.02 도 0.0 0.0 0.1
+각도 잡음 0.3 도 0.5mm, 0.12 도 1.7 1.3 0.9
+각도 잡음 1 도 2.0mm, 0.24 도 5.6 4.3 3.1
+관절 2 영점 5 도 어긋남 4.7mm, 8.06 도 8.6 6.4 6.9
+같은 팔 , joint_zero 알려 줌 0.1mm, 0.02 도 0.0 0.0 0.1
+관절 2 방향 반대 136.9mm, 57.40 도 168.5 152.5 159.2
+영점 5도는 흩어짐 9mm 안팎에 숨는다: 1도 잡음과 구별이 안
+되는데 카메라 자세는 8도 틀림 → 확인으로 따로 잰다
+방향 반대는 흩어짐 150mm 넘게 드러난다: 수 cm 이상이면 DH
+규약과 관절 부호부터 의심
+8차시 · 9.10 장비 없이 먼저 돌려 보기 · 예제 v3c09/b20_real_calib_dry.py (가짜보정기록.py, 재투영 0.062px · fx 514.6 · k1 -0.284는 여섯 번 모두 같다)
+흩어짐은 각도 잡음을 보여 주지만 영점 5도 어긋남은 숨긴다. 그래서 확인 단계가 따로 있다.
+용어 영점 관절 각도 0 이 실제 어디인가
+흩어짐 ≈ 팔 길이 × 각도 오차(rad)
+1° = 0.0175rad · 손 거리 약 0.3m → 0.3 × 0.0175 5mm ( ≈ 표의 1도 잡음 3~6mm)</pre></details></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 9.8 신경망 검출기는 이 장면을 알아볼까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.8 신경망 검출기는 이 장면을 알아볼까
+가중치 = detection.FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1 # COCO 데이터셋 80범주로 학습
+검출기 = detection.fasterrcnn_mobilenet_v3_large_fpn(weights=가중치, box_score_thresh=0.05).eval()
+점수 0.05 넘는 검출 4개
+traffic light 점수 0.35, 상자 x 359~403, y 196~246
+cup 점수 0.14, 상자 x 208~264, y 209~294
+traffic light 점수 0.12, 상자 x 338~393, y 266~330
+traffic light 점수 0.05, 상자 x 205~266, y 209~296
+• 빨간 원기둥은 &quot;컵&quot; 0.14점
+• 초록 상자와 파란 공은 신호등
+• 자리는 맞는데 이름을 못 맞혔다
+사전학습 모델은 학습한 사진과 비슷한 사진 에서 잘 동작한다 . 매끈한 도형은 COCO 사진에 거의 없다
+8차시 · 9.8 신경망 검출기는 이 장면을 알아볼까 · 예제 v3c09/b18_detector.py (핵심 부분)
+COCO 로 배운 검출기는 자리는 맞히지만 매끈한 도형의 이름을 못 맞힌다(초록 상자 → 신호등).
+용어 Faster R-CNN 물체의 상자와 이름을 함께 찾는 신경망 검출기 COCO 사진 수십만 장에 80 범주를 표시한 공개 데이터셋 미세조정 사전학습 모델을 내
+사진으로 조금 더 학습시키기</pre></details></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 9.9 실습: 두 카메라로 탁자 위 물체 위치 재기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.9 실습: 두 카메라로 탁자 위 물체 위치 재기
+for 이름, 물체 in 물체_찾기(컬러).items():
+깊이들 = 깊이들[깊이들 &gt; 0] # 값을 못 얻은 픽셀(0)은 뺀다
+점_로봇 = (T_로봇_카메라 @ 점_카메라)[:3]
+시선 = 점_로봇 - T_로봇_카메라[:3, 3]
+결과[이름] = 점_로봇 + 반지름[이름] * 시선 / np.linalg.norm(시선)
+손목 카메라 포즈 = T_로봇_손 @ T_손_카메라 (순기구학 × 9.7절 보정 값 ). 깊이에는 잡음 0.01·Z²와 구멍 5%
+8차시 · 9.9 무엇을 만드나 · 예제 v3c09/위치추정.py (핵심 부분)
+두 카메라가 각각 색 → 0을 뺀 깊이 중앙값 → 역투영·변환 → 반지름 보정 을 돌고 로봇 기준에서 만난다.
+용어 파이프라인 여러 처리 단계를 차례로 이은 흐름
+T_로봇_손목카메라 = T_로봇_손 · T_손_카메라 앞은 순기구학, 뒤는 9.7절 손눈 보정 값 · 깊이 잡음 0.01·Z², 구멍 5%</pre></details></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 9.9 위에서 보면 네 물체 모두 정답 위에" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.9 위에서 보면 네 물체 모두 정답 위에
+왼쪽 머리 카메라 · 가운데 손목 카메라(바로 위에서) · 오른쪽 위에서 본 위치 : ○ 정답, × 머리, + 손목
+8차시 · 9.9 실습 · 예제 v3c09/b19_practice.py가 그린 책 그림
+위에서 보면 네 물체 모두 두 카메라 추정이 정답 동그라미 위에 겹친다. 그런데 그림은 x, y 만 보여 준다.</pre></details></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 9.9 그런데 표를 보면: 손목 카메라의 원기둥" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9.9 그런데 표를 보면: 손목 카메라의 원기둥
+물체 정답 ( 로봇 기준 , m) 머리 오차 손목 오차 둘의 평균
+빨강 원기둥 [0.45 0.12 0.05] 0.65cm 1.63cm 0.77cm
+초록 상자 [0.55 -0.1 0.03] 0.82cm 0.34cm 0.58cm
+파랑 공 [0.38 -0.06 0.035] 0.93cm 0.93cm 0.83cm
+노랑 원기둥 [0.62 0.1 0.06] 0.35cm 3.43cm 1.84cm
+바로 위에서 보면 원기 둥의 윗면만 보인다. 윗면은 중심보다 반높이만큼
+높은데 반지름만 큼만 밀어 넣었다
+그냥 평균하면 노랑은 머리 하나보다 나쁘다. 센서마다 믿을 방향과
+정도가 다르다(1일차 칼만 필터)
+8차시 · 9.9 실습 · 예제 v3c09/b19_practice.py (출력을 표로)
+손목 카메라는 원기둥 윗면만 보는데 반지름만큼만 밀었다. 노랑 3.43cm 는 반높이 − 반지름.
+용어 반높이 원기둥 높이의 절반 센서 섞기 센서마다 믿을 방향과 정도를 따져 합치기(1일차 칼만)
+위아래 오차 = 반높이 − 반지름
+노랑 0.06 − 0.025 = 0.035m (표 3.43cm) · 빨강 0.05 − 0.035 = 0.015m (표 1.63cm)</pre></details></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 직접 실행 15분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 15분
+8차시 · 9.9 실습 · 직접 실행 · b16 0.5초, b19 0.7초
+표식 크기와 모양별 보정을 바꿔 &#x27;크게 찍을수록 정확&#x27;, &#x27;센서마다 믿을 방향&#x27;을 숫자로 확인한다.
+단계 내용
+할 일 1. 표식 .py 의 변 _ 길이를 0.08 에서 0.16 으로 키우고 b16_aruco_distance.py 를 실행한다 . 1.5m 의 위치 오차는 ?
+2. b19_practice.py 에서 손목 카메라의 원기둥 ( 빨강 반높이 0.05, 노랑 0.06) 은 반지름 보정을 되돌리고 윗면에서 반높이만큼 내린다
+3. 2 번 결과로 &#x27; 두 카메라 평균 &#x27; 이 머리 카메라 하나보다 나아졌는지 물체마다 따진다
+명령
+(PowerShell)
+cd build-src\vol3\v3c09
+uv run --project ..\..\..\examples\vol3 python b16_aruco_distance.py
+uv run --project ..\..\..\examples\vol3 python b19_practice.py
+확인 1. 1.5m: 표식 22.2 → 44.3px, 위치 오차 6.16 → 2.66cm ( 절반 아래 )
+2. 손목 빨강 1.63 → 0.01cm, 노랑 3.43 → 1.18cm · 3. 평균이 나은 것 : 빨강 0.32 &lt; 0.65, 초록 0.58 &lt; 0.82, 파랑 0.83 &lt;
+0.93 · 노랑 0.47 은 머리 0.35 보다 나쁘다
+안 될 때 &#x27;uv&#x27; 를 찾을 수 없다 → examples\vol3 에서 uv sync 를 먼저 한다
+ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
+표식 .py 를 바꿨다면 실습 뒤 0.08 로 되돌린다 · b16 0.5 초 , b19 0.7 초
+용어 반높이 원기둥 높이의 절반. 윗면에서 중심까지 거리</pre></details></li>
+<li class="dk-slide" id="p49" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: ArUco 표식 하나로 잰 포즈에서 멀어질수록 가장 크게 틀리는 것은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>ArUco 표식 하나로 잰 포즈에서 멀어질수록 가장 크게 틀리는 것은?
+가 표식이 기운 각도(자세)
+나 카메라에서 표식까지의 거리
+다 표식의 번호
+라 셋 다 비슷하게 틀린다
+Q
+8차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><span class="dk-no">50쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 현장 사례 협동 로봇 팔의 손눈 보정 도구" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 협동 로봇 팔의 손눈 보정 도구
+8차시 · 현장 사례 · 사진: Universal Robots(universal-robots.com) · MoveIt 문서(Hand-Eye Calibration) · arXiv 2606.08152 · 원티드 374238 · 확인 2026-11-30
+로봇 팔에 카메라를 달면 현장에서 먼저 하는 일이 손눈 보정이다. 오픈소스 MoveIt Calibration이 AX = XB를 화면에서 풀어 준다.
+Universal Robots e-Series 협동 로봇 팔. 손목에 카메라를
+단다
+어디서 MoveIt Calibration: 로봇 팔 프로그램 묶음 MoveIt 의 손눈 보정 도구 . Intel 의 Yu
+Yan 박사가 처음 만들었다
+맡는 자리 표식 판 인쇄 → 팔을 여러 자세로 → 자세마다 ( 손 포즈 A, 표식 포즈 B) 짝 → [AX =
+XB 풀기 ] → 손 - 카메라 변환 X 저장 . 손목 카메라와 바닥 고정 카메라 둘 다
+시뮬과 현실 우리 : 12 자세 , 0.35cm · 0.33 도 · 실제 논문 (2026, 두 팔 로봇의 폐배터리 분해 ):
+D435 에 50mm ArUco 를 10 자세 넘게 , 머리 카메라 18 자세 → 새 자세에서
+흩어짐 3.5mm( 가로 ) · 2.8mm( 깊이 ) · 도구는 ArUco 판보다 ChArUco 판을
+권한다 ( 더 정확 )
+현업 연결 채용 공고 &#x27;Camera Calibration 및 Hand-Eye Calibration&#x27;, &#x27;Vision 결과를
+협동로봇 /Cobot, AMR 제어 시스템과 연동 &#x27; ( 원티드 374238)
+용어 ChArUco 판 체커보드 칸 안에 ArUco 표식을 넣은 판. 꼭짓점이 많고 가려져도 찾는다 eye-in-hand 카메라를 손목에 다는 방식. 바닥에 고정하면 eye-to-hand</pre></details></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><span class="dk-no">51쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 8차시 정리 · 9장을 마치며" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>8차시 정리 · 9장을 마치며
+할 수 있나요?
+1. ArUco와 PnP로 포즈를 잴 수 있나요 ?
+네 꼭짓점으로 포즈 전체. 자세는 정확하고, 거리는 표식이 작게 찍 힐수록 나빠진다
+2. 손목 카메라의 설치 포즈를 구할 수 있나요 ?
+T_세계_손과 T_카메라_표식 짝으로 AX = XB를 풀어 T_손_카메라, tf2 정적 변환으로 등록. 실물에서는 영점·방향 확인부터
+3. 두 카메라 결과를 어떻게 믿을지 설명할 수 있나요 ?
+검출기는 학 습한 사진과 닮은 사진에서 잘 된다. 센서를 섞을 땐 어느 방향으로 얼마나 믿을지 따진다
+다음 차시: 카메라로 사람을 본다 · 키포인트, Keypoint R-CNN, 히트맵
+8차시 · 정리 · 복습: 책 9.6 ~ 9.11절 (9장 정리는 9.11절)
+8차시 목표 다시 보기: ArUco와 PnP로 포즈 · AX = XB로 손목 카메라 설치 포즈 · 두 카메라를 믿는 방향</pre></details></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><span class="dk-no">52쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 8차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>8차시 부록 A 수식 풀이
+PnP 와 거리 오차
+s·[u, v, 1] = K[R ᵀ ᵢ | t]·X
+크기 ≈ f·L ÷ Z
+· 꼭짓점 4개 → 식 8개로 R, t 여섯 숫자
+· 0.67m, 8cm: 415.7 × 0.08 ÷ 0.67 50px ≈
+· 0.5px 씩 안쪽 → 크기 2% → 거리 약 1.3cm
+· 1.5m 6.16cm → 표식 16cm 면 2.66cm
+손눈 보정
+A·X = X·B
+α β = R_X·
+(R_A − I)t_X = R_X·t_B − t_A
+· A: 손이 움직인 양, B: 표식이 카메라에 대해
+움직인 양
+· 회전 축을 겹치는 R_X 는 SVD, 이동은 lstsq
+· 12 자세 → 0.35cm, 0.33도
+· 흩어짐 ≈ 0.3m × 각도 오차: 1° 5mm ≈
+손목 카메라의 원기둥
+위아래 오차 = 반높이 − 반지름
+· 손목 카메라는 바로 위 → 윗면만 본다
+· 노랑 0.06 − 0.025 = 3.5cm (표 3.43)
+· 빨강 0.05 − 0.035 = 1.5cm (표 1.63)
+· 윗면에서 반높이만큼 내리면 0.01~1.18cm
+8차시 · 부록 · 본문 29~39쪽의 식</pre></details></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><span class="dk-no">53쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">8차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: 8차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>8차시 부록 B 용어 정리
+용어 뜻 예
+ArUco 표식 번호를 칸으로 적은 정사각형 무늬 4×4 사전 7 번 , 8cm
+PnP 점 n 개와 픽셀로 포즈 풀기 SOLVEPNP_IPPE_SQUARE
+포즈 위치 + 자세 4×4 변환 T
+손눈 보정 손에서 본 카메라 포즈 찾기 T_ 손 _ 카메라
+흩어짐 자세마다 계산한 표식 위치의 퍼짐 1mm 이하면 좋다
+joint_zero / sign 관절 영점 / 방향 보정 영점 5 도 → 자세 8 도
+신경망 검출기 상자와 이름을 찾는 모델 초록 상자 → 신호등
+8차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다</pre></details></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><span class="dk-no">54쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 9차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9차시
+09
+사람 몸과 사진 속 2D 자세
+책 10장 들어가며 ~ 10.4절
+학습 목표 · 이 차시가 끝나면
+• 사람 몸을 COCO 17점과 뼈의 기구학 사슬로 보고, 순기구학으로 팔 자세를
+만들 수 있다
+• Keypoint R-CNN으로 사진 속 2D 키포인트를 찾고, 점수와 히트맵을 읽을
+수 있다
+• 정답을 아는 합 성 사람으로 모델을 시험하고, 학습 데이터와 다를 때 생기는
+일을 말할 수 있다</pre></details></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><span class="dk-no">55쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 10장 점 세 개로 팔꿈치 각도 재기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10장 점 세 개로 팔꿈치 각도 재기
+# 사진 속 한 사람의 왼팔 키포인트 세 개(픽셀 좌표). 10.2절에서 모델이 찾아 준 값이다
+어깨 = np.array([528.0, 285.0])
+팔꿈치 = np.array([571.0, 357.0])
+손목 = np.array([585.0, 450.0])
+위팔 = 어깨 - 팔꿈치 # 팔꿈치에서 어 깨로 가는 벡터
+아래팔 = 손목 - 팔꿈치 # 팔꿈치에서 손 목으로 가는 벡터
+코사인 = 위팔 @ 아래팔 / (np.linalg.norm(위팔) * np.linalg.norm(아래팔))
+팔꿈치 사이각: 157.7도 (180도면 쭉 편 팔)
+굽힌 정도: 22.3도
+로봇이 사람을 읽는 일 =
+사람 몸 위의 점을 찾고, 점
+사이의 관계를 계산하는 일
+9차시 · 10장 들어가며: 로봇은 사람을 어떻게 볼까요? · 예제 v3c10/b01_three_points.py (핵심 부분)
+로봇이 사람을 읽는 일 = 몸 위의 점을 찾고, 점 사이 관계를 계산하는 일. 팔꿈치 157.7도.
+용어 키포인트 관절 자리에 찍는 점 내적 두 벡터를 칸끼리 곱해 더한 값. 사이각의 코사인을 준다
+cos = (a · θ b) ÷ (|a| · |b|)
+위팔 (−43, −72), 아래팔 (14, 93) → −7298 ÷ (83.9 × 94.0) = −0.925 → θ = 157.7°</pre></details></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><span class="dk-no">56쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 10.1 키포인트와 뼈: COCO 17점" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.1 키포인트와 뼈: COCO 17점
+키포인트 = 관절: 어깨, 팔꿈치, 손목, 엉덩이, 무릎, 발목 자리에 찍는 점
+뼈 = 링크: 이어 그리면 사람 모 양이 되는 짝. 이 책은 16개로 정했다
+모델은 이름 없이 17줄 배열만 낸다: 순서가 곧 이름 . 왼쪽·오른쪽은 사진 속 사람 기준
+0 nose 1 left_eye 2 right_eye 3 left_ear
+4 right_ear 5 left_shoulder 6 right_shoulder 7 left_elbow
+8 right_elbow 9 left_wrist 10 right_wrist 11 left_hip
+12 right_hip 13 left_knee 14 right_knee 15 left_ankle
+16 right_ankle
+순서가 같은가? True
+키포인트 17 개 / 뼈 16 개
+9차시 · 10.1 키포인트와 뼈 · 예제 v3c10/골격도구.py, b02_coco_names.py
+COCO 17점은 순서가 곧 이름. 왼쪽·오른쪽은 사진 속 사람 기준이다.
+용어 COCO 17 키포인트 얼굴 5점 + 몸 12점의 약속 뼈 이어 그리면 사람 모양이 되는 키포인트 짝(이 책은 16개)</pre></details></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><span class="dk-no">57쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 10.1 사람 팔을 순기구학으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.1 사람 팔을 순기구학으로
+오른팔 [옆들기, 앞들기, 비틀기, 팔꿈치](도) → 어깨 기준 손목 위치(m)
+[0 0 0 0] → [ 0. 0. -0.57] 차렷
+[ 0 0 0 90] → [ 0.27 0. -0.3 ] 팔꿈치만 90도
+[120 0 -90 60] → [ 0. -0.26 0.42] 손 흔들기 자세
+비틀기 -90도 팔 → 꿈치 [ 0. -0.3 0. ], 손목 [ 0. -0.3 0.27]
+비틀기 0도 팔 → 꿈치 [ 0. -0.3 0. ], 손목 [ 0.27 -0.3 0. ]
+비틀기 90도 팔 → 꿈치 [ 0. -0.3 0. ], 손목 [ 0. -0.3 -0.27]
+어깨 셋 + 팔꿈치 하나 = 축 넷, 손목 위치는 숫자 셋: 여유 자유도. 팔꿈치가 같아도
+비틀기에 따라 손목이 위·앞·아래로
+9차시 · 10.1 사람 팔을 순기구학으로 · 예제 v3c10/사람모델.py, b03_arm_fk.py (핵심 부분, 출력 두 줄은 뺐다)
+사람 팔은 어깨 셋 + 팔꿈치 하나 = 축 넷. 손목은 숫자 셋이라 여유 자유도가 생긴다.
+용어 여유 자유도 목표보다 관절이 많아 같은 손 위치에 여러 자세가 있는 것 위팔 비틀기 위팔을 길이 방향 축으로 돌리기
+팔 길이 = 위팔 0.3m + 아래팔 0.27m = 0.57m
+차렷 손목 (0, 0, −0.57) · 팔꿈치 90° → (0.27, 0, −0.30) · 축 4 − 숫자 3 = 여유 1</pre></details></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><span class="dk-no">58쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 10.1 온몸을 3D로: 차렷과 손 흔들기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.1 온몸을 3D로: 차렷과 손 흔들기
+손 흔들기 오른손목(m):
+[ 0. -0.44 1.87]
+• 주황 사람의 오른쪽, 파랑 왼쪽
+• 비스듬히 봐 서 오른쪽이 화면 왼쪽에
+• 손목 1.87m: 코(1.62m)보다 높다
+• 10차시 실 습의 단골 자세
+9차시 · 10.1 온몸을 그려 보기 · 예제 v3c10/b04_body3d.py가 그린 책 그림
+두 팔만 관절 각도로 움직이는 17점 3D 사람. 손 흔들기 손목은 1.87m 로 코(1.62m)보다 높다.
+용어 고정점 이 장에서 움직이지 않는 몸통·다리 키포인트</pre></details></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><span class="dk-no">59쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 10.2 Keypoint R-CNN으로 첫 사진 읽기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.2 Keypoint R-CNN으로 첫 사진 읽기
+하향식: 사람 상자를 찾고 , 상자마다 17점 COCO keypoint mAP 65.0 · 약 5,900만
+개 · 226MB
+코드와 가중치의 조건은 따로 확인
+장치: mps / 이미지: (1308, 960, 3)
+찾은 사람 후보 : 2 명, 점수 [1. 0.283]
+1번 사람 상자(x0, y0, x1, y1): [ 305 71 610 1142]
+코 (421, 166) 16.6 왼눈 (443, 148) 17.4 오른눈 (402, 149) 16.9
+왼귀 (480, 166) 14.5 오른귀 (381, 169) 14.0 왼어깨 (528, 285) 7.9
+오른어깨 (349, 301) 7.8 왼팔꿈치 (571, 357) 7.9 오른팔꿈치 (336, 458) 8.9
+왼손목 (585, 450) 13.2 오른손목 (392, 530) 6.9 왼엉덩이 (500, 570) 12.0
+오른엉덩이 (380, 584) 10.1 왼무릎 (516, 843) 14.4 오른무릎 (386, 837) 14.0
+왼발목 (532, 1071) 6.3 오른발목 (392, 1081) 6.3
+왼어깨가 사진의 오른쪽. 키포인트 점수 16.6, 7.9...는 확률이 아니라 히트맵의 최고값: 문턱은 직접 정한다
+9차시 · 10.2 사전학습 모델 고르기, 첫 번째 사진 · 예제 v3c10/자세모델.py, b05_detect_photo.py
+Keypoint R-CNN 은 사람 상자를 먼저 찾고 상자마다 17점(하향식). 점수는 확률이 아니다.
+용어 하향식 사람을 먼저 찾고 그 안에서 관절을 찾는 방식 mAP 검출 정확도를 0~100 으로 매긴 점수 키포인트 점수 히트맵 최고값. 범위가 정해져 있지 않다</pre></details></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><span class="dk-no">60쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 10.2 여러 사람과 작은 사람" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.2 여러 사람과 작은 사람
+사람 점수 0.9 미만은 버리고, 키포인트는 점수 2 넘는 것만
+먼 선수는 사람인 줄은 알아도 팔다리는 모른다
+등 뒤로 숨은 손목도 그럴듯한 자리를 지어낸다
+사진 상자 높이 사람 점수 문턱 넘은 점
+athlete_1913.jpg 1071px 1.000 17 개
+runners_1912.jpg 199px 1.000 17 개
+runners_1912.jpg 50px / 44px 0.978 / 0.934 10 개 / 5 개
+9차시 · 10.2 여러 사람과 작은 사람 · 예제 v3c10/b06_detect_plot.py · 사진: 미국 의회도서관, 마이애미 대학 도서관, 위키미디어 공용, 퍼블릭 도메인
+작게 찍힌 사람은 사람인 줄 알아도 팔다리를 모른다. 숨은 손목도 그럴듯한 자리를 지어낸다.
+용어 문턱 이보다 낮으면 버리는 기준 점수</pre></details></li>
+<li class="dk-slide" id="p61"><div class="dk-head"><span class="dk-no">61쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 10.3 모델 속 히트맵 꺼내 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.3 모델 속 히트맵 꺼내 보기
+모델.roi_heads.keypoint_predictor.register_forward_hook(
+lambda 층, 입력, 출력: 담기.update(히트맵=출력))
+히트맵 모양: (17, 56, 56)
+코: 가장 높은 값 14.4, 그 절 반을 넘는 칸 12개, 최종 점수 16.6
+오른손목: 가장 높은 값 6.7, 그 절 반을 넘는 칸 49개, 최종 점수 6.9
+왼발목: 가장 높은 값 6.1, 그 절 반을 넘는 칸 11개, 최종 점수 6.3
+• 코: 뾰족한 점 하나 , 확신
+• 숨은 오른손목: 넓고 흐리게, &quot;이 근처 어딘가 &quot;
+• 왼발목: 오른발목 자리도 밝다, 좌우 혼동
+9차시 · 10.3 모델 속 히트맵 꺼내 보기 · 예제 v3c10/b07_heatmap.py (핵심 부분)
+히트맵을 꺼내 보면 코는 뾰족한 점, 숨은 손목은 넓고 흐린 덩어리, 발목은 좌우 혼동.
+용어 히트맵 키포인트가 있을 만한 정도를 칸마다 적은 지도(56×56) forward hook 층이 계산을 마칠 때 출력을 받아 오는 갈고리
+키포인트 = 히트맵이 가장 큰 칸, 점수 = 그 칸의 값
+코: 최고 14.4, 절반 넘는 칸 12개 · 숨은 오른손목: 6.7, 49개 (넓게 퍼질수록 불확실)</pre></details></li>
+<li class="dk-slide" id="p62"><div class="dk-head"><span class="dk-no">62쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s07.webp" alt="62쪽: 10.3 히트맵 방식과 회귀 방식, 점수를 쓰는 법" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.3 히트맵 방식과 회귀 방식, 점수를 쓰는 법
+히트맵 · 점마다 2D 지도
+좋은 점: 학습이 안정적이고, 퍼진 모 양에서 불확실성이 보인다
+아쉬운 점: 계산·메모리가 들고, 칸보다 잘게 정하 려면 후처리가
+필요
+회귀 · 점마다 (x, y)
+좋은 점: 출력이 작고 빠르며, 후처리가 간단하다
+아쉬운 점: 애매할 때 두 후보의 가운데 허공을 고 르기 쉽다
+1 문턱 아래는 버린다: 모델마다, 카메라마다 데이터로 정한다
+2 버린 점은 비워 둔다: 0이나 이전 값으로 채우지 않는다
+3 가려짐을 의심한다: 점수가 높아도 짐작일 수 있다
+4 시간으로 거른다: 한 프레임만 튀는 점(10차시)
+9차시 · 10.3 히트맵 방식과 회귀 방식, 신뢰도 점수를 쓰는 법
+히트맵은 불확실성이 보이고, 회귀는 빠르지만 두 후보 가운데 허공을 고르기 쉽다.
+용어 회귀 방식 신경망이 좌표 (x, y) 숫자를 바로 내는 방식 가려짐 관절이 다른 물체나 몸에 가려 안 보이는 것</pre></details></li>
+<li class="dk-slide" id="p63"><div class="dk-head"><span class="dk-no">63쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 10.4 합성 사람: 모델은 인형을 사람으로 볼까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.4 합성 사람: 모델은 인형을 사람으로 볼까
+정면: 사람 후보 0개, 가장 높은 사람 점수 0.000
+오른쪽 앞: 사람 후보 1개, 가장 높은 사람 점수 0.347
+왼쪽 앞: 사람 후보 2개, 가장 높은 사람 점수 0.315
+정답 골격 은 딱 겹치는데, 흐릿한 백 년 전 사진은 1.0으로 찾 던
+모델이 인형은 사람으로 보지 않는다
+9차시 · 10.4 정답을 아는 그림, 모델은 인형을 사람으로 볼까요? · 예제 v3c10/사람장면.py, b08_synth_detect.py
+정답을 아는 인형은 시험대가 되지만, 진짜 사진으로 배운 모델은 인형을 사람으로 보지 않았다.
+용어 합성 데이터 시뮬레이터로 만든 정답을 아는 그림 도메인 차이 학습한 사진과 실제 쓰는 사진이 달라 생기는 성능 저하</pre></details></li>
+<li class="dk-slide" id="p64"><div class="dk-head"><span class="dk-no">64쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s07.webp" alt="64쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+9차시 · 직접 실행 · b03 0.1초, b06 2.3초(가중치를 미리 내려받았을 때)
+자세를 손으로 따라 하고 문턱을 바꿔 &#x27;점수가 높아도 지어낸 점&#x27;을 숫자로 본다.
+단계 내용
+할 일 1. b03_arm_fk.py 에 [0, 90, 0, 90] 도 ( 앞으로 90 도 들고 팔꿈치 90 도 ) 를 넣는다 . 실행 전에 손으로 따라 하고 손목 위치를
+예상한다
+2. b05_detect_photo.py 출력에서 오른팔 세 점 ( 어깨 · 팔꿈치 · 손목 ) 을 골라 b01_three_points.py 의 계산으로 팔꿈치 각도를
+잰다
+3. b06_detect_plot.py 의 키포인트 _ 문턱을 2.0 에서 8.0 으로 올린다 . 사람마다 문턱을 넘은 점은 몇 개 ?
+명령
+(PowerShell)
+cd build-src\vol3\v3c10
+uv run --project ..\..\..\examples\vol3 python b03_arm_fk.py
+uv run --project ..\..\..\examples\vol3 python b05_detect_photo.py
+uv run --project ..\..\..\examples\vol3 python b06_detect_plot.py
+확인 1. 팔꿈치 [0.3, 0, 0], 손목 [0.3, 0, 0.27]: 경례하듯 아래팔이 선다
+2. 어깨 (349, 301), 팔꿈치 (336, 458), 손목 (392, 530) → 사이각 137.4°, 굽힘 42.6° ( 손목은 숨은 점 , 점수 6.9) · 3. 문턱
+8.0: 17 → 11, 17 → 15, 10 → 0, 5 → 0
+안 될 때 &#x27;uv&#x27; 를 찾을 수 없다 → examples\vol3 에서 uv sync 를 먼저 한다
+ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
+b05·b06 첫 실행은 가중치 226MB 를 내려받는다 . 느리면 1 번부터 한다
+용어 키포인트_문턱 점수가 이 값을 넘는 점만 그린다. 점수는 확률이 아니다</pre></details></li>
+<li class="dk-slide" id="p65"><div class="dk-head"><span class="dk-no">65쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s07.webp" alt="65쪽: Keypoint R" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Keypoint R
+것은?
+-CNN의 키포인트 점수 13.2에 대해 맞는 Q
+가 그 자리에 관절이 있을 확률 13.2% 나 히트맵의 최고값이라 문턱은 직접 정한다
+다 점수가 높으면 그 관절은 사진에 보인다 라 10을 넘으면 정답과 1픽셀 안이다
+9차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p66"><div class="dk-head"><span class="dk-no">66쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s07.webp" alt="66쪽: 현장 사례 휴대폰에서 도는 자세 추정: 몸 위 점 33개" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 휴대폰에서 도는 자세 추정: 몸 위 점 33개
+9차시 · 현장 사례 · Google MediaPipe 문서(Pose Landmarker, Holistic Landmarker) · 원티드 395912 · 확인 2026-11-30
+구글 MediaPipe는 휴대폰·웹에서 사람 몸 점 33개를 찾는다. Keypoint R-CNN처럼 사람을 먼저 찾고, 그 안에서 점을 찾는 두 단계다.
+그림: MediaPipe 문서의 입력 크기와 점 수로 다시 그렸다
+어디서 Google MediaPipe Pose Landmarker (BlazePose 모델 ). 사진 · 동영상 · 실시간
+카메라를 받아 몸 위치 찾기 , 자세 분석 , 동작 분류에 쓴다
+맡는 자리 사진 → [1 단계 : 사람이 있나 (224×224)] → [2 단계 : 점 33 개 (256×256)] →
+사진 좌표 + 3D 좌표 → 앱이 각도 · 횟수 계산
+시뮬과 현실 우리 : Keypoint R-CNN, COCO 17 점 , 가중치 226MB, 한 장 2 초대 (CPU) ·
+MediaPipe: 33 점 ( 눈 안 · 밖 , 손가락 , 발끝 ), 모델 lite · full · heavy, 문턱 기본
+0.5 · 얼굴 468 + 손 21×2 + 몸 33 = 543 점을 함께 찾는 모드도 있다
+현업 연결 채용 공고 &#x27; 객체 인식 , 포즈 추정 , 3D 매칭 , 캘리브레이션 등 다양한 비전 모듈을
+현장에 배포하고 성능을 검증 &#x27; ( 원티드 395912)
+용어 랜드마크 MediaPipe가 몸 위 점을 부르는 이름. 키포인트와 같다 하향식 사람을 먼저 찾고 그 안에서 점을 찾는 방식 (9차시 Keypoint R-CNN)</pre></details></li>
+<li class="dk-slide" id="p67"><div class="dk-head"><span class="dk-no">67쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s07.webp" alt="67쪽: 9차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9차시 정리
+할 수 있나요?
+1. 사람 팔을 순기구학으로 만들 수 있나요 ?
+사람 몸 = 기구학 사슬. COCO 17 키포인트, 왼쪽·오른쪽은 사진 속 사람 기준 . 사람 팔은 여유 자유도가 있다
+2. 2D 키포인트와 점수를 읽을 수 있나요 ?
+Keypoint R-CNN은 상자마다 17점과 점수. 점수는 히트맵 최고값, 숨은 관절은 넓게 퍼지고 지어낸다
+3. 학습 데이터와 다를 때의 일을 말할 수 있나요 ?
+합성 인형은 정답을 주지만 진짜 사진으로 배운 모델은 사람으로 보지 않았다: 다음 단계 계산의 시험대로 쓴다
+다음 차시: 2D에서 3D로 · 삼각측량, 떨림 거르기, 따라 하는 로봇 팔
+9차시 · 정리 · 복습: 책 10장 들어가며 ~ 10.4절
+9차시 목표 다시 보기: 사람 팔을 순기구학으로 · 2D 키포인트와 점수 · 학습 데이터와 다를 때</pre></details></li>
+<li class="dk-slide" id="p68"><div class="dk-head"><span class="dk-no">68쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s07.webp" alt="68쪽: 9차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9차시 부록 A 수식 풀이
+사이각
+cos = (a· θ b) ÷ (|a||b|)
+· a = 어깨 − 팔꿈치, b = 손목 − 팔꿈치
+· (−43, −72)·(14, 93) = −602 − 6696 =
+−7298
+· |a| 83.9, |b| 94.0 → cos θ = −0.925 →
+157.7°
+· 오른팔 (349, 301)·(336, 458)·(392, 530)
+→ 137.4°
+사람 팔 순기구학
+손목 = 어깨 + R(옆, 앞, 비틀기)·(위팔 +
+R(팔꿈치)·아래팔)
+· 위팔 0.3m, 아래팔 0.27m → 팔 0.57m
+· [0, 0, 0, 90] → 손목 (0.27, 0, −0.30)
+· [0, 90, 0, 90] → 손목 (0.3, 0, 0.27): 경례
+· 축 4개, 손목 숫자 3개 → 여유 자유도 1
+히트맵과 점수
+키포인트 = argmax 히트맵, 점수 = max
+히트맵
+· 히트맵: 상자를 56×56 칸으로 나눈 지도
+· 점수는 확률이 아니다: 16.6, 7.9 …
+· 넓게 퍼지면(칸 49개) 불확실, 숨은 관절
+· 문턱은 모델·카메라마다 데이터로 정한다
+9차시 · 부록 · 본문 44~52쪽의 식</pre></details></li>
+<li class="dk-slide" id="p69"><div class="dk-head"><span class="dk-no">69쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">9차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 9차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>9차시 부록 B 용어 정리
+용어 뜻 예
+키포인트 관절 자리에 찍는 점 왼어깨 (528, 285)
+COCO 17 점 얼굴 5 + 몸 12, 순서가 이름 5 left_shoulder
+뼈 이으면 사람 모양이 되는 짝 16 개
+여유 자유도 같은 손 위치에 자세가 여럿 팔꿈치 위아래
+Keypoint R-CNN 사람 상자 → 17 점 ( 하향식 ) keypoint mAP 65.0
+히트맵 / 회귀 칸마다 지도 / 좌표를 바로 회귀는 허공을 고르기 쉽다
+합성 데이터 정답을 아는 그림 인형 사람 점수 0.347
+9차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다</pre></details></li>
+<li class="dk-slide" id="p70"><div class="dk-head"><span class="dk-no">70쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 10차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10차시
+10
+삼각측량, 거르기, 따라 하는 로봇 팔
+책 10.5 ~ 10.11절
+학습 목표 · 이 차시가 끝나면
+• 두 카메라의 광선으로 삼각측량하고, 사진 한 장으로는 깊이가 모호한 까 닭을
+보일 수 있다
+• 떨림을 거를 때의 대가(늦음)를 재고, 관절 각도를 3D 키포인트에서 잴 수
+있다
+• 사람 팔 동작을 관절 매핑이나 손끝 매핑으로 로봇 팔에 옮기고, 개인정보·
+안전 원 칙을 말할 수 있다</pre></details></li>
+<li class="dk-slide" id="p71"><div class="dk-head"><span class="dk-no">71쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s08.webp" alt="71쪽: 10.5 두 광선이 만나는 점: 삼각측량" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.5 두 광선이 만나는 점: 삼각측량
+투영 행렬 P = K[R | t]. u = (P₀·X)/(P₂·X)를 0 = u·P₂·X - P₀·X로:
+카메라마다 일차식 둘, SVD로 푼다(DLT)
+잡음 없이 복원: [ 0. -0.44 1.87] / 오차 0.0000mm
+픽셀 잡음 0.5px → 3D 오차 평 균 5.2mm, 95% 10.4mm
+픽셀 잡음 1px → 3D 오차 평 균 10.4mm, 95% 21.6mm
+픽셀 잡음 2px → 3D 오차 평 균 20.1mm, 95% 41.2mm
+픽셀 잡음 5px → 3D 오차 평 균 50.6mm, 95% 108.5mm
+def 삼각측량(P들: list[np.ndarray], 픽셀들: list[np.ndarray]) -&gt; np.ndarray:
+줄들.append(u * P[2] - P[0]) # u = (P0·X) / (P2·X) 를 0 = ... 꼴로
+줄들.append(v * P[2] - P[1])
+_, _, Vt = np.linalg.svd(np.array(줄들))
+X = Vt[-1] # A X = 0 의 가장 그 럴듯한 답
+return X[:3] / X[3]
+10차시 · 10.5 두 눈으로 보면 깊이가 보인다, 손목 하나 복원하기 · 예제 v3c10/카메라도구.py, b09_triangulate.py (핵심 부분)
+두 카메라의 광선이 만나는 점을 DLT 와 SVD 로 푼다. 2px 잡음이면 3D 오차 약 2cm.
+용어 삼각측량 두 방향의 광선이 만나는 점으로 위치를 구하기 투영 행렬 P 세계 점을 픽셀로 보내는 3×4 행렬 K[R | t] DLT 투영식을 일차식으로 바꿔 한 번에 푸는
+방법
+P = K [R | t]
+0 = u·P₂·X − P₀·X
+0 = v·P₂·X − P₁·X
+P₀, P₁, P₂ P 의 세 줄 · 카메라 2대 × 식 2개 =
+4줄 → SVD 의 마지막 줄이 답
+1px 3m ≈ ÷ 600px = 5mm 씩 광선이
+흔들림 → 평균 10.4mm</pre></details></li>
+<li class="dk-slide" id="p72"><div class="dk-head"><span class="dk-no">72쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s08.webp" alt="72쪽: 10.5 카메라를 얼마나 벌려야 할까" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.5 카메라를 얼마나 벌려야 할까
+사이각 평균 앞뒤 x 좌우 y 위아래 z
+5 도 133.5 161.7 24.8 31.6
+15 도 46.1 53.6 10.3 12.4
+30 도 24.4 26.0 7.9 8.3
+60 도 15.8 14.0 7.9 7.2
+90 도 14.2 10.1 9.2 7.3
+120 도 15.4 8.4 13.2 6.9
+● 평균 · ■ 앞뒤 x · ▲ 좌우 y · 세로 mm(로그) · 가로 사이각(도)
+두 광선이 나 란할수록 깊이 방향이 가장 약하다 . 60~90도에서 평균이 가장 작다 (픽셀 잡음 2px, 1000번)
+10차시 · 10.5 카메라를 얼마나 벌려야 할까 · 예제 v3c10/b10_baseline.py (표는 출력, 그림은 같은 설정으로 다시 돌려 그렸다)
+두 광선이 나란할수록 깊이 방향이 가장 약하다. 사이각 60~90도에서 평균 오차가 가장 작다.
+용어 사이각 두 카메라가 사람을 보는 방향 사이 각도
+앞뒤 오차 광선 ≈ 흔들림 ÷ ( √2 · sin(사이각/2) )
+광선 흔들림 = 3m × 2px ÷ 600px = 10mm · 5°: 10 ÷ (1.414 × 0.0436) = 162mm (표 161.7) · 15°: 54mm (53.6) · 90°: 10 ÷ (1.414 × 0.707) = 10mm (10.1)</pre></details></li>
+<li class="dk-slide" id="p73"><div class="dk-head"><span class="dk-no">73쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s08.webp" alt="73쪽: 10.6 사진 한 장의 3D: 같은 사진, 다른 자세" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.6 사진 한 장의 3D: 같은 사진, 다른 자세
+팔꿈치 픽셀: [231.2 159.23] → 30cm 밀어도 [231.2 159.23]
+그때 위팔 길이: 0.460m (진짜 0.3m)
+팔꿈치 후보 1: [ 0.103 -0.425 1.59 ], 손목 후보 2개 → [ 0.233 -0.406 1.826], [ 0.067 -0.43 1.857]
+팔꿈치 후보 2: [ 0. -0.44 1.6 ], 손목 후보 2개 → [ 0.097 -0.426 1.852], [ 0. -0.44 1.87]
+진짜 팔꿈치: [ 0. -0.44 1.6 ] / 진짜 손목: [ 0. -0.44 1.87]
+뼈 길이를 알면 뼈마다 앞뒤 두 후보: 같은 사진에 맞는 팔이 네 개
+리프팅 2D 17점(숫자 34개) → 3D(51개)를 내는 작은 신경망
+HMR 몸 모델(SMPL 등)의 자세·체형을 사진에서 바로 . 라이선스 주의
+10차시 · 10.6 같은 사진, 다른 자세, 학습으로 모호함 풀기 · 예제 v3c10/b11_depth_ambiguity.py
+사진 한 장으로는 광선 위 어디든 같은 픽셀. 뼈 길이를 알아도 뼈마다 앞뒤 두 후보가 남는다.
+용어 깊이 모호성 한 장의 사진에 여러 3D 자세가 맞는 것 리프팅 2D 키포인트로 3D 를 짐작하는 작은 신경망 HMR / SMPL 사진에서 사람 몸 모델의 자세·체형을
+바로 내는 방법 / 그 몸 모델
+‖ 어깨 − (카메라 + s·광선) ‖ = 0.3m
+s(광선 위 거리)에 대한 이차방정식 → 답 최대 2개
+뼈 2개 → 2 × 2 = 팔 4개 · 30cm 밀면 위팔 0.460m</pre></details></li>
+<li class="dk-slide" id="p74"><div class="dk-head"><span class="dk-no">74쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 10.7 떨림 줄이기: 거를수록 늦어진다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.7 떨림 줄이기: 거를수록 늦어진다
+RMS 오차 (mm) 가만히 있는 왼손목 흔드는 오른손목 늦음
+걸러내기 전 14.4 15.9 0.0ms
+이동 평균 창 3 / 9 8.8 / 5.3 36.7 / 110.3 33.3 / 133.3ms
+저역통과 알파 0.5 / 0.15 8.7 / 4.4 34.0 / 90.0 33.3 / 100.0ms
+10차시 · 10.7 덜덜 떠는 키포인트 · 예제 v3c10/b12_smoothing.py (출력을 표로 묶었다, 그림은 책 그림)
+거르면 떨림은 줄지만 늦어진다. 가만히 있는 손은 좋아지고, 흔드는 손은 일곱 배 나빠진다.
+용어 이동 평균 최근 N 개 값의 평균. N 이 창 저역통과 y ← y + (x α − y): 새 측정 쪽으로 α 만큼만
+늦음 ≈ (N − 1)/2 프레임 창 3 → 33.3ms · 창 9 → 133.3ms (30fps)</pre></details></li>
+<li class="dk-slide" id="p75"><div class="dk-head"><span class="dk-no">75쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s08.webp" alt="75쪽: 10.8 사진 속 각도는 진짜 각도가 아니다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.8 사진 속 각도는 진짜 각도가 아니다
+팔꿈치 사이각 3D 참값 정면 오른쪽 45 도 위
+손 흔들기 ( 팔꿈치 60 도 ) 120.0 도 120.0 도 129.8 도 149.2 도
+팔을 앞으로 뻗고 팔꿈치 90 도 90.0 도 13.3 도 84.3 도 162.3 도
+카메라 쪽으로 뻗은 팔은 짧게 보인다(원근 단축):
+정면에서는 거의 접힌 팔처럼
+관절 각도는 3D 키포인트에서 잰다. 2D 각도는
+움직이는 평면을 정면으로 볼 때만 맞다
+10차시 · 10.8 사진 속 각도는 진짜 각도가 아니다 · 예제 v3c10/b13_joint_angles.py (출력을 표로)
+사진 속 각도는 보는 방향에 따라 바뀐다. 관절 각도는 3D 키포인트에서 잰다.
+용어 원근 단축 카메라 쪽으로 뻗은 부분이 짧게 보이는 것
+보이는 길이 = 실제 길이 × cos(카메라 쪽으로 기운 각)
+앞으로 뻗은 위팔(기운 각 ≈ 90°) → cos 90° 0: ≈ 거의 점 → 정면 2D 각도 13.3° (참 90°)</pre></details></li>
+<li class="dk-slide" id="p76"><div class="dk-head"><span class="dk-no">76쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: 10.8 사람 팔을 로봇 팔로: 리타게팅" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.8 사람 팔을 로봇 팔로: 리타게팅
+관절 매핑
+사람 관절 각도를 그대로. 모양이 같다
+손끝 매핑
+손 위치를 배율로 늘려 역기구학. 닿는 곳이 같다
+로봇 팔 0.7m ÷ 사람 팔 0.57m = 배율 1.228
+사람 팔 꿈치 25도, 손 목표 [0.509 0.456]
+관절 매핑: 관절 [30. 25.]도 로봇 손 → [0.518 0.446], 목표와 13.7mm
+손끝 매핑: 관절 [31. 25.2]도 로봇 손 → [0.509 0.456], 목표와 0.0mm
+사람 팔 꿈치 95도, 손 목표 [0.129 0.456]
+관절 매핑: 관절 [30. 95.]도 로봇 손 → [0.174 0.446], 목표와 46.6mm
+손끝 매핑: 관절 [35.2 96.1]도 로봇 손 → [0.129 0.456], 목표와 0.0mm
+손 흔 들기처럼 동작의 모양이면 관절 매핑, 버튼 누르 기처럼 손이 닿는 곳 이면 손끝 매핑. 마지막엔
+로봇의 관절·속도 한계로 자른다
+10차시 · 10.8 사람 팔을 로봇 팔로: 리타게팅 · 예제 v3c10/따라하기.py, b14_retarget.py (출력에서 팔꿈치 60도 세 줄은 뺐다)
+모양을 맞추면 관절 매핑, 닿는 곳을 맞추면 손끝 매핑. 마지막엔 로봇 한계로 자른다.
+용어 리타게팅 사람 동작을 다른 몸(로봇)에 옮기기 관절 매핑 사람 관절 각도를 그대로 로봇에 손끝 매핑 손 위치를 배율로 늘려 역기구학으로
+배율 = 로봇 팔 길이 ÷ 사람 팔 길이
+(0.4 + 0.3) ÷ 0.57 = 1.228 · 팔꿈치 95°: 관절 매핑 46.6mm, 손끝 매핑 0.0mm</pre></details></li>
+<li class="dk-slide" id="p77"><div class="dk-head"><span class="dk-no">77쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s08.webp" alt="77쪽: 10.9 사람 영상은 개인정보다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.9 사람 영상은 개인정보다
+• 알리고 동의받기
+• 필요한 만큼만 남기기: 영상 대신 키포인트
+• 기기 안에서 처리하기
+• 알아볼 수 없게 : 얼굴 흐리기, 보관 기간
+• 어린이와 공공장소는 더 조심하기
+흐리게 한 얼굴 영역(x0, y0, x1, y1): (327, 31, 523, 277)
+사진 한 장 3,767,040바이트 키 → 포인트 204바이트
+자세 추정은 안전 장치가 아니다 . 사람을 통째로 놓치고 관절을 지어낼 수 있다. 안전은 인 증된 센서와 힘·속도 제한의 몫
+10차시 · 10.9 개인정보와 안전 · 예제 v3c10/b15_blur_face.py · 사진: 미국 의회도서관, 퍼블릭 도메인
+사람 영상은 개인정보다. 필요한 만큼만(키포인트), 얼굴은 흐리게. 자세 추정은 안전 장치가 아니다.
+용어 GaussianBlur 주변 픽셀과 섞어 흐리게 만드는 처리 가명화 누구인지 알아볼 수 없게 바꾸는 일
+사진 1308 × 960 × 3 = 3,767,040 바이트 → 키포인트 17 × 3 × 4 = 204 바이트
+키포인트마다 (x, y, 점수) 3개 × float32 4바이트 · 약 1만 8천분의 1</pre></details></li>
+<li class="dk-slide" id="p78"><div class="dk-head"><span class="dk-no">78쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s08.webp" alt="78쪽: 10.10 실습: 손 흔드는 사람을 따라 하는 로봇 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.10 실습: 손 흔드는 사람을 따라 하는 로봇 팔
+사람 4초 · 30fps 카메라 둘 · 잡음 2px 삼각측량 오른팔 세 점 각도와 거르기 로봇 MuJoCo 2링크
+3D 오차 평균(mm) 어깨·팔꿈치·손목:
+[21. 20.4 21.3] / 가장 클 때 62.6
+알파 1.0: 각도 RMS 오차 어 깨 2.16도, 팔꿈치 3.98도
+알파 0.7: 각도 RMS 오차 어 깨 1.69도, 팔꿈치 4.74도
+알파 0.5: 각도 RMS 오차 어 깨 1.55도, 팔꿈치 7.80도
+알파 0.3: 각도 RMS 오차 어 깨 1.84도, 팔꿈치 13.80도
+느린 어깨만 알파 0.5로 거르고, 빠른 팔꿈치는 거르지 않는다
+10차시 · 10.10 삼각측량에서 관절 각도까지 · 예제 v3c10/손흔들기데이터.py, b16_practice_track.py
+픽셀 두 쌍 → 삼각측량 → 각도 → 거르기. 느린 어깨만 α 0.5 로 거르고 빠른 팔꿈치는 거르지 않는다.
+용어 RMS 오차 오차를 제곱해 평균 낸 뒤 제곱근 0.5Hz 1초에 0.5번, 2초에 한 번 오르내림
+각도_거른 ← 각도_거른 + ·( α 각도_잰 − 각도_거른)
+어깨: 1.0 2.16 α ° → 0.5 1.55° (좋아짐) · 팔꿈치: 3.98° → 0.3 13.80° (나빠짐)</pre></details></li>
+<li class="dk-slide" id="p79"><div class="dk-head"><span class="dk-no">79쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 10.10 로봇 팔이 따라 한다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10.10 로봇 팔이 따라 한다
+로봇이 목표를 따라간 RMS 오차(도) 어깨·팔꿈치: [3.29 2.8 ]
+가장 크게 벌어졌을 때(도): [6.68 7.04]
+늦음은 두 군데: 거르기에서 한 번 , 로봇 몸에서 한 번
+위: 사람(뒤에서) · 아래: 로봇(파랑)과 목표(반투명 주황)
+10차시 · 10.10 로봇 팔이 따라 하게 하기 · 예제 v3c10/로봇팔장면.py, b17_practice_robot.py
+로봇 팔이 목표를 RMS 3.29°, 2.8° 로 따라간다. 늦음은 거르기와 로봇 몸, 두 군데서 생긴다.
+용어 position 액추에이터 목표 각도로 용수철처럼 당기는 MuJoCo 구동기 gravcomp 중력만큼 힘을 보태 주는 MuJoCo 설정(중력 보상)</pre></details></li>
+<li class="dk-slide" id="p80"><div class="dk-head"><span class="dk-no">80쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s08.webp" alt="80쪽: 직접 실행 15분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 15분
+10차시 · 10.10 실습 · 직접 실행 · b16 0.4초, b17 0.7초
+잡음·알파·한계를 바꿔 &#x27;잡음이 클수록 더 세게&#x27;, &#x27;빠른 관절은 약하게&#x27;를 숫자로 확인한다.
+단계 내용
+할 일 1. b16_practice_track.py 의 잡음 _px 를 5.0 으로 키운다 . 3D 오차와 알파별 각도 오차는 ? 어깨에 가장 좋은 알파가 바뀌나 ?
+2. 같은 파일의 알파 목록을 [1.0, 0.9, 0.8, 0.7] 로 바꿔 , 팔꿈치를 약하게 거르는 것이 이득인지 본다
+3. b17_practice_robot.py 의 목표 팔꿈치 각도를 0~120 도 , 0~90 도로 잘라 보낸다 . 잘린 프레임은 몇 개 ?
+명령
+(PowerShell)
+cd build-src\vol3\v3c10
+uv run --project ..\..\..\examples\vol3 python b16_practice_track.py
+uv run --project ..\..\..\examples\vol3 python b17_practice_robot.py
+확인 1. 3D 오차 약 51~53mm(2px 의 약 2.5 배 ) · 어깨 최선 알파 0.5 → 0.3(3.07°) · 팔꿈치도 0.7 이 낫다 (10.09 → 8.83°)
+2. 2px: 팔꿈치 0.9 → 3.85°( 조금 나음 ), 0.8 → 4.07°( 안 거를 때 3.98° 보다 나쁨 ) · 3. 0~120 도 : 0 개 · 0~90 도 : 19 개
+안 될 때 &#x27;uv&#x27; 를 찾을 수 없다 → examples\vol3 에서 uv sync 를 먼저 한다
+ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
+b16 0.4 초 , b17 0.7 초
+용어 알파 α 거르기에서 새 값을 얼마나 믿을지. 1.0이면 거르지 않는다</pre></details></li>
+<li class="dk-slide" id="p81" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">81쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n6" src="s09.webp" alt="81쪽: 초당 1.5번 흔드는 팔꿈치 각도를 저역통과 알파 0.3 으로 세게 걸렀더니 오차가 커졌다. 왜?" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>초당 1.5번 흔드는 팔꿈치 각도를 저역통과 알파 0.3 으로 세게 걸렀더니 오차가 커졌다. 왜?
+Q
+가 떨림이 오히려 커져서
+나 거른 값이 늦어지고 흔드는 폭이 줄어서
+다 삼각측량이 틀려서
+라 로봇 팔이 느려서
+10차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p82"><div class="dk-head"><span class="dk-no">82쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n6" src="s09.webp" alt="82쪽: 현장 사례 사람 동작을 휴머노이드에 옮기기" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 사람 동작을 휴머노이드에 옮기기
+10차시 · 현장 사례 · 사진: Unitree(unitree.com) · Hugging Face openhe/g1-retargeted-motions · arXiv 2506.12851 · NVIDIA 개발자 블로그 · 확인 2026-11-30
+휴머노이드가 춤을 추게 하는 첫 단계가 리타게팅이다. 사람 모션 캡처를 G1 관절 23개의 각도로 옮긴 데이터가 공개돼 있다.
+Unitree G1의 관절 배치. 사람 관절과 하나씩 짝지어 옮긴다
+어디서 Unitree G1 휴머노이드 . 연구자들이 사람 모션 캡처를 G1 몸에 맞게 옮겨 공개하고 ,
+그것을 따라 하는 정책으로 춤 · 쿵후를 시킨다 (KungfuBot 2025 등 )
+맡는 자리 사람 동작 ( 모션 캡처 · 동영상 ) → [3D 자세 ] → [ 리타게팅 : 사람 관절 → 로봇 관절 ,
+한계로 자르기 ] → 따라 하는 정책 → 실제 로봇
+시뮬과 현실 우리 : 팔 하나 , 어깨 · 팔꿈치 각도 옮기기 , RMS 3.29° · 공개 데이터 : G1 관절 23
+개 , 1 초 30 장 , 동작 174 개 · 그대로 옮기면 못 하는 동작이 섞여 &#x27; 뽑기 → 거르기
+→ 고치기 → 옮기기 &#x27; 단계를 거친다 (KungfuBot)
+현업 연결 도구 : 역기구학 라이브러리 Mink 로 옮긴다 ( 데이터셋 설명 ) · NVIDIA 는 동영상에서
+사람 3D 동작을 복원해 G1 등 로봇 다섯 종에 옮기는 예제를 공개했다
+용어 모션 캡처 몸에 표식을 붙이고 여러 카메라로 사람 동작을 3D로 기록하는 일 (10차시 삼각측량) 정책 지금 상태를 보고 다음 관절 명령을 내는 프로그램</pre></details></li>
+<li class="dk-slide" id="p83"><div class="dk-head"><span class="dk-no">83쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n6" src="s09.webp" alt="83쪽: 10차시 정리 · 10장을 마치며" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10차시 정리 · 10장을 마치며
+할 수 있나요?
+1. 삼각측량하고 깊이 모호성을 보일 수 있나요 ?
+두 광선이 만나는 점을 DLT와 SVD로. 1픽셀이 3m 앞에서 약 1cm, 좁게 벌리면 깊이가 약하다. 한 장으로는 깊이가 모호하다
+2. 거르기의 대가를 재고 각도를 3D에서 잴 수 있나요 ?
+거르기는 떨림을 줄이는 대신 늦는다: 빠른 관절은 약하게. 각도는 3D에서 잰다
+3. 사람 팔 동작을 로봇 팔로 옮길 수 있나요 ?
+관절 매 핑은 모양, 손끝 매핑은 닿는 곳. 영상은 개인정보, 자세 추정은 안전 장치가 아니다
+더 읽기: 책 10.6절 리프팅과 HMR, 10.9절 개인정보와 안전
+10차시 · 정리 · 복습: 책 10.5 ~ 10.11절 (10장 정리는 10.11절)
+10차시 목표 다시 보기: 삼각측량과 깊이 모호성 · 거르기의 대가와 3D 각도 · 사람 팔 → 로봇 팔</pre></details></li>
+<li class="dk-slide" id="p84"><div class="dk-head"><span class="dk-no">84쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a><a href="#p85">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n6" src="s09.webp" alt="84쪽: 10차시 부록 A 수식 풀이" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10차시 부록 A 수식 풀이
+삼각측량(DLT)
+P = K[R | t]
+0 = u·P₂·X − P₀·X
+0 = v·P₂·X − P₁·X
+· 카메라 2대 × 식 2개를 쌓아 A·X = 0
+· SVD 의 마지막 줄 → 동차 좌표 → 넷째로
+나눈다
+· 2px 잡음 → 평균 20.1mm, 95% 41.2mm
+· 사이각 5° 133.5mm → 60~90° 14~16mm
+거르기의 대가
+이동 평균 늦음 ≈ (N−1)/2 프레임
+y ← y + (x − y) α
+· 30fps → 한 프레임 33.3ms
+· 창 9 → 133.3ms 늦음, 흔드는 손 110.3mm
+· 손이 1m/s 일 때 0.1초 늦으면 10cm
+· 어깨 α 0.5 1.55°, 팔꿈치 α 0.3 13.80°
+각도와 리타게팅
+보이는 길이 = 길이 × cos(기운 각)
+배율 = 0.7 ÷ 0.57
+· 앞으로 뻗은 팔: 정면 2D 13.3° (참 90°)
+· 배율 1.228 로 손 위치를 늘려 역기구학
+· 팔꿈치 95°: 관절 매핑 46.6mm, 손끝 매핑
+0mm
+· 사진 3,767,040B → 키포인트 204B
+10차시 · 부록 · 본문 57~65쪽의 식</pre></details></li>
+<li class="dk-slide" id="p85"><div class="dk-head"><span class="dk-no">85쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p84">이전 쪽</a><a href="#p86">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n6" src="s09.webp" alt="85쪽: 10차시 부록 B 용어 정리" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>10차시 부록 B 용어 정리
+용어 뜻 예
+삼각측량 두 광선이 만나는 점 손목 (0, −0.44, 1.87)
+투영 행렬 P K[R | t], 3×4 세계 점 → 픽셀
+깊이 모호성 한 장에 맞는 3D 가 여럿 팔 후보 4 개
+이동 평균 / 저역통과 최근 N 개 평균 / α 만큼 옮기기 창 3 = 33.3ms 늦음
+원근 단축 카메라 쪽 부분이 짧게 보임 90° → 13.3°
+리타게팅 사람 동작을 로봇에 옮기기 관절 매핑 / 손끝 매핑
+개인정보 사람을 알아볼 수 있는 정보 얼굴 흐리기 , 키포인트만 저장
+10차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다</pre></details></li>
+<li class="dk-slide" id="p86"><div class="dk-head"><span class="dk-no">86쪽</span><span class="dk-of">/ 86</span><span class="dk-tag">10차시</span><span class="dk-pn"><a href="#p85">이전 쪽</a></span></div><div class="dk-frame"><img class="k5 n6" src="s09.webp" alt="86쪽: 2일차에 배운 것" width="1280" height="4320" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2일차에 배운 것
+1. 사진은 숫자 배열, 픽셀은 광선: K와 보정
+2. 깊이와 HSV로 컵의 로봇 기준 위치 를 cm 단위로
+3. ArUco로 포즈, 손눈 보정, 두 카메라는 믿을 방향이 다르다
+4. 사람 몸은 기구학 사슬, 점수는 히트맵 최고값
+5. 삼각측량 → → → 거르기 각도 따라 하는 로봇 팔
+내일 3일차
+• 책 11장 SLAM 입문: 지도를 그리 며 내
+위치 찾기
+• 책 12장 PID 제어: 목표를 따라가는
+가장 오래 된 지혜
+2일차 마무리 · 복습: 책 9장 전체, 10장 전체
+2일차 목표 다시 보기: 카메라 사진을 로봇 기준 3차원 위치로 바꾸고, 사람 자세를 읽어 로봇 팔로 따라 했다.</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 추정과제어_비전_개정.pdf(4,956,207바이트, 2026-11-30 09:42 저장, sha256 5bf4e15c6bccd09a…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch4", "ch5", "ch6", "ch7", "day2", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>
