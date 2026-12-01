@@ -1,0 +1,20 @@
+/* Site-only layout for the lab copy page (pages.json "site_css"; SP/site/build_site.py puts it in the page's head).
+   The loader and the lab stay as they are; these rules apply only once the lab is open (the loader then puts the
+   class cg-app on the root element). */
+
+/* Above 1100px the lab fixes its two columns at the window height minus its own 44px header (style.css in the zip:
+   .layout{height:calc(100vh - 44px)}). The site's bar sits above the lab, so the columns get shorter by the bar's
+   height, which the bar-keeping script writes into --site-bar-h. Without this the page is one bar taller than the
+   window, and the lab's own scrolling of its table of contents pushes the bar out of sight. (The lab's header is
+   45px high on this PC, so the page stays 1px taller than the window, as it is in the learner's own artifact.) */
+@media (min-width: 1101px) {
+  html.cg-app .layout { height: calc(100vh - 44px - var(--site-bar-h, 0px)); }
+}
+
+/* Up to 1100px the lab's header row does not wrap. With the first screen's rule that lets every element shrink
+   (min-width:0), its breadcrumb then shrinks to one letter per line on a phone (about 590px tall at 400px, in the
+   learner's own artifact too). Letting the row wrap keeps the header a few lines tall. */
+@media (max-width: 1100px) {
+  html.cg-app .top { flex-wrap: wrap; row-gap: 4px; }
+  html.cg-app .top .crumb { flex: 1 1 100%; order: 3; }
+}

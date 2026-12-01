@@ -69,7 +69,7 @@ h1{font-family:var(--display);font-weight:400;font-size:var(--t-hero);line-heigh
 .nav a:hover{color:var(--accent)}
 
 /* sections */
-main section{padding-block:30px 6px;scroll-margin-top:64px}
+main section{padding-block:30px 6px;scroll-margin-top:var(--jump,64px)}
 .block-head h2{font-family:var(--display);font-weight:400;font-size:var(--t-xl);margin:0 0 4px}
 .block-head p{margin:0 0 14px;color:var(--ink-2);max-width:72ch;font-size:var(--t-sm)}
 .empty-msg{padding-block:20px 0;color:var(--ink-2)}
@@ -83,7 +83,7 @@ main section{padding-block:30px 6px;scroll-margin-top:64px}
 
 /* days */
 .days{list-style:none;margin:0;padding:0}
-.day{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding-block:14px;border-top:1px solid var(--rule);scroll-margin-top:64px}
+.day{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding-block:14px;border-top:1px solid var(--rule);scroll-margin-top:var(--jump,64px)}
 .day-date{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .day-date .md{font-family:var(--mono);font-size:var(--t-lg);font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
 .day-date .dow{font-size:var(--t-sm);color:var(--ink-2)}
@@ -92,6 +92,7 @@ main section{padding-block:30px 6px;scroll-margin-top:64px}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .slot{background:var(--sheet);border:1px solid var(--grid);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .slot.empty{background:transparent;border-style:dashed;justify-content:center}
+.slots>.slot:only-of-type{grid-column:1/-1} /* a day with one slot for the whole day (no morning and afternoon record) */
 .slot-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .when{font-size:var(--t-xs);font-weight:600;color:var(--ink-2)}
 .slot h3{font-size:var(--t-md);margin:0;line-height:1.4}
@@ -111,7 +112,7 @@ a.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
 
 /* decks */
 .decks{display:flex;flex-direction:column;gap:14px}
-.deck{background:var(--sheet);border:1px solid var(--grid);border-radius:10px;padding:14px 16px;scroll-margin-top:64px;min-width:0}
+.deck{background:var(--sheet);border:1px solid var(--grid);border-radius:10px;padding:14px 16px;scroll-margin-top:var(--jump,64px);min-width:0}
 .deck-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .deck-head h3{margin:0;font-size:var(--t-lg);line-height:1.35}
 .deck-head .see{font-size:var(--t-sm);font-weight:600}
@@ -151,7 +152,7 @@ table.parts{max-width:640px}
 
 /* chapters */
 .chapters{list-style:none;margin:0;padding:0}
-.chapter{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding-block:16px;border-top:1px solid var(--rule);scroll-margin-top:64px}
+.chapter{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding-block:16px;border-top:1px solid var(--rule);scroll-margin-top:var(--jump,64px)}
 .ch-no{font-family:var(--display);font-size:30px;line-height:1;color:var(--accent)}
 .ch-no.estimation{color:var(--est)}
 .chapter h3{margin:0 0 8px;font-size:var(--t-lg);line-height:1.35}
@@ -167,9 +168,9 @@ table.parts{max-width:640px}
 .how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .how p{margin:6px 0 0;color:var(--ink-2)}
 .lab-facts{font-size:var(--t-sm);color:var(--ink-2);margin:10px 0 0}
-.lab-ch{margin-top:22px;scroll-margin-top:64px}
+.lab-ch{margin-top:22px;scroll-margin-top:var(--jump,64px)}
 .lab-ch > h3{font-size:var(--t-lg);margin:0 0 4px}
-.lab-group{border-top:1px solid var(--grid);padding-block:8px;scroll-margin-top:64px}
+.lab-group{border-top:1px solid var(--grid);padding-block:8px;scroll-margin-top:var(--jump,64px)}
 .lab-group h4{margin:0;font-size:var(--t-sm);font-weight:600}
 .serves{font-size:var(--t-xs);color:var(--ink-2)}
 .examples{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:2px 18px;font-size:var(--t-sm)}
@@ -205,6 +206,18 @@ table.parts{max-width:640px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <!--__CONTENT__-->
+<script>
+// Anchor targets stop just under the sticky search bar (scroll-margin-top reads --jump). The bar is one row on a wide
+// screen and two or three on a phone, so its height is measured here and again whenever it changes.
+(function () {
+  "use strict";
+  var bar = document.querySelector(".bar");
+  if (!bar) return;
+  function fit() { document.documentElement.style.setProperty("--jump", (bar.offsetHeight + 4) + "px"); }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(bar); else window.addEventListener("resize", fit);
+})();
+</script>
 <script>
 (function () {
   "use strict";

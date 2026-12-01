@@ -786,3 +786,127 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - `check_site.js`의 장 페이지 검사는 교안 쪽 링크(`a.lab-deck-ref`)가 하나 이상 있기를 요구합니다. `team`은 191개입니다.
 - `ruff check`는 `nav.py`와 `build_site.py`에서 줄 길이만 152건을 냅니다(고치기 전 147건). 다른 규칙의 지적은 없습니다.
 - `guide/check_robotics.py`는 전과 같은 세 줄로 FAIL입니다. 이 단계의 변경으로 달라진 것은 없습니다.
+
+## team:check, 판 24 (2026-12-01 23:50)
+
+`workflow/robotics-team.js`의 `team:check` 단계가 게시했습니다. 검사와 고친 것의 기록은 `R/team/STATE.md`의 "team:check" 절에 있습니다.
+
+- **판:** 24, 판 id `1796136629-dfa8`. 파일은 그대로 267개입니다. `out/`은 80,272,757바이트입니다.
+- **보낸 파일 4개:** `index.html`, `team/index.html`, `ch5/index.html`, `decks/vision2/index.html`입니다. 나머지 263개는 판 23 그대로입니다. 빌드 전후의 `out/` 해시를 견주어 바뀐 파일이 이 넷뿐임을 보았습니다.
+- **주 페이지에서 달라진 것:** 12/1은 칸 하나("이날")가 두 칸 너비로 놓입니다(`R/course-index/page.template.html`의 CSS 한 줄). 학습자가 이날 보충판 교안까지 진도가 나갔다고 적은 것만 옮겼고, 오전과 오후로 나누지 않았습니다. 날짜 아래 글, 보충판 교안의 설명(카드와 슬라이드 보기), 9장과 10장의 수업일 칸이 같은 내용으로 바뀌었습니다.
+- **팀 페이지와 5장 페이지:** 팀 페이지는 강사의 동의, 학습자가 대화형 셸로 친 결과, 학습자의 요구사항 명세 20:34 저장본, "초안과 내 저장소" 상자를 반영했습니다. 5장 페이지는 꼬리말, 머리말 문단, 실행하지 못한 예제의 표시가 "이 컴퓨터에는 ROS 2와 Docker가 없어서"라고 적던 것을 고쳤습니다.
+- **게시 전에 읽은 것:** 네 파일 모두 게시본(판 23과 같은 커밋의 `out/`)과 태그 단위로 견주어 달라진 곳을 모두 읽었습니다. 주 페이지 9곳, 슬라이드 보기 1곳, 5장 3곳, 팀 페이지 151줄입니다.
+- **확인:** `test_site.py` 19,478개 확인과 `decks/test_decks.py` 15,737개 확인이 통과했습니다. `check_site.js <폴더> team ch5 --decks=vision2 --strips=sample`이 ALL CHECKS PASSED였습니다(23:38~23:45, 1280px와 400px, 밝은 테마와 어두운 테마). 게시한 뒤 `team/index.html`, `ch5/index.html`, `decks/vision2/index.html`을 내려받아 `out/`과 바이트까지 같음을 보았고, 주 페이지는 게시 틀(546바이트) 안에 그대로 들어 있습니다.
+- **다음 단계가 알아야 할 것:** `site/out`은 판 24와 같습니다. 6장 페이지(`R/ch6/page`)의 꼬리말과 `page.js`의 표시 둘도 "이 컴퓨터에는 ROS 2(와 Docker)가 없어"라고 적습니다. 이 단계의 쓰기 범위 밖이라 고치지 않았습니다.
+
+## join:docs, 판 25 (2026-12-02)
+
+`workflow/robotics-team.js`의 `join:docs` 단계가 했습니다. 대화 「Determinant와 그레이디언트 개념」에서 나온 보고서 두 편을 사이트의 페이지로 넣고, 이미 있던 `linalg`와 함께 새 묶음 "수학 기초"로 모았습니다. 페이지마다의 기록은 `SP/detgrad/STATE.md`와 `SP/symbols/STATE.md`에 있습니다.
+
+### 새 페이지와 묶음
+
+- **`detgrad`** 「행렬식과 그레이디언트 그리고 다변수 함수」(문서 제목 「선형 근사 하나가 행렬식과 그레이디언트를 잇는다」)와 **`symbols`** 「노름, 그리스 문자, 소프트맥스와 시그모이드」(문서 제목 「기호를 읽으면 길이와 확률이 보인다」)입니다. 둘 다 따로 서는 artifact가 없고, 사이트 밖 주소는 `<색인 주소>#detgrad`, `<색인 주소>#symbols`입니다.
+- **변환기 `mdpage.py`:** Markdown(제목, 절과 소절, 문단, 굵은 글씨, 링크, 코드, 파이프 표, 인용, 목록)을 linalg 페이지의 색과 글꼴과 읽기 폭으로 옮깁니다. 넓은 표는 표 상자 안에서 옆으로 밀고, 다루지 못하는 꼴은 줄 번호와 함께 멈춥니다. 정규화로 바뀌는 문자(옴 기호 U+2126 등)는 문자 참조로 씁니다. 두 빌드가 같은 모듈을 씁니다.
+- **고친 곳:** `detgrad`는 없습니다. `symbols`는 세 곳입니다(옴 기호 두 곳, Markdown이 링크로 읽는 `k[B](C−[B])` 한 곳). 두 문서의 계산 예는 다시 계산해 모두 맞았습니다.
+- **묶음 "수학 기초":** `pages.json`의 묶음 목록에서 "참고 자료" 다음에 두고, `detgrad`, `symbols`, `linalg`를 보고서 차례대로 넣었습니다. `linalg`는 "참고 자료"에서 옮겼습니다.
+- **묶음 상자:** `pages.json`의 `families`와 `nav.family_html()`, `build_site.insert_family()`입니다. 세 페이지의 첫 `</header>` 뒤에 세 편의 차례, 한 줄 설명, 지금 페이지 표시가 들어갑니다. `symbols`에는 본문의 "앞선 보고서"와 "후속 보고서"가 어느 페이지인지, `linalg`에는 그 페이지가 말하는 "보고서"가 셋째 편이고 본문은 아직 사이트에 없다는 줄이 붙습니다.
+- **함께 보기:** `links.json`에 32개를 더했습니다(모두 125개). `detgrad`에서 11개, `symbols`에서 11개, `linalg`에서 6개, `day2`에서 3개(3.5, 3.6, 3.7), `wiki`의 야코비안 문서에서 1개입니다. 야코비 행렬식과 특이 자세는 `day2`의 3.5와 3.7과 `linalg` 12절로, 행렬식과 랭크는 `linalg` 8절과 10절로, 노름은 `linalg` 6절과 7절과 그림 12, 19, 24로 이었습니다.
+- **주 페이지:** "그 밖의 자료"에 두 페이지가 `linalg` 앞에 들어갔고, `linalg`의 설명에 셋째 편이라는 문장이 붙었습니다(`R/course-index/gen_data.py`의 `STUDY_PAGES`, `PAGE_NOTES`, `EXTRAS`). 사이트의 페이지 목록에 "수학 기초" 묶음이 생겼습니다.
+
+### 세 번째 Markdown 파일
+
+`C:/Users/user/Downloads/벡터 공간에서 노름과 랭크까지.md`(145,936바이트, 493줄)는 `linalg` 페이지와 같은 문서가 아닙니다. 제목이 「랭크는 차원을 세고 노름은 크기를 잰다」인 셋째 보고서의 본문이고, `linalg`는 그 보고서의 그림을 옮긴 페이지입니다("보고서와 함께 보는 그림"). 절 제목 1~12가 `linalg`의 절과 같고, 보고서의 그림 25개 가운데 "추가·선택"이 붙은 넷(8, 15, 22, 23)을 뺀 21개가 `linalg`의 그림 번호와 제목입니다. 1절, 8절, 12절의 문단을 견주어 보니 `linalg`는 같은 사실과 수를 짧게 다시 쓴 것이었고, 어느 쪽이 더 새 판이라는 흔적은 찾지 못했습니다. 보고서의 긴 본문, 결론, 핵심 정의, 스스로 점검하기, 추천 학습 경로는 사이트에 없습니다. 페이지는 바꾸지 않았습니다.
+
+### 게시 (2026-12-02 00:39)
+
+- **판:** 25, 판 id `1796139546-eae2`. 파일 269개입니다(판 24의 267개에 `detgrad/index.html`, `symbols/index.html`이 더해짐). `out/`은 80,781,505바이트입니다.
+- **보낸 파일 34개:** `index.html`, `site.json`, 새 페이지 둘, 다른 페이지 열(`ch4`, `ch5`, `ch6`, `ch7`, `day2`, `linalg`, `materials`, `team`, `trainer`, `wiki`), 슬라이드 보기 스무 개의 `index.html`입니다. 페이지가 늘어 내비게이션 막대와 페이지 표가 모든 HTML에서 바뀌었기 때문입니다. 그림, 그림 묶음, 실험실 파일은 판 24 그대로입니다. 게시 전 `out/`의 해시가 판 24의 파일과 같음을 `list_files`의 해시로 확인했습니다.
+- **게시 전에 읽은 것:** 바뀐 31개 HTML을 판 24에서 내려받아 태그 단위로 견주었습니다(스크래치 `docs4/tools/diff_live.py`, 결과 `docs4/diff_live.txt`). 달라진 곳은 스물두 가지이고 모두 읽었습니다. 페이지 표 스크립트, 사이트 키트의 CSS(묶음 상자), 내비게이션의 "수학 기초" 묶음, 주 페이지의 페이지 목록과 "그 밖의 자료", `linalg`의 묶음 상자와 함께 보기, `day2`와 `wiki`의 함께 보기입니다. 새 페이지 둘은 원본을 끝까지 읽었고, 원본에서 오지 않은 부분은 읽기 사본(`docs4/detgrad.reading.txt`, `docs4/symbols.reading.txt`)으로 읽었습니다. 본문 글은 원본에서 Markdown 표시를 뺀 글과 같음을 스크립트로 견주었습니다(`docs4/tools/reading_copy.py`).
+- **확인:** `test_site.py` 20,761개 확인과 `decks/test_decks.py` 15,745개 확인이 통과했습니다. `check_site.js <폴더> detgrad symbols linalg --decks=basics2 --strips=sample`이 두 번 ALL CHECKS PASSED였습니다(00:20~00:26, 00:33~00:38, 1280px와 400px, 밝은 테마와 어두운 테마). 두 번째 검사 뒤에는 두 새 페이지의 꼬리말 문구와 1절 함께 보기 상자의 합침만 바뀌었습니다. 넓은 표는 따로 400px와 1280px에서 그림으로 보았습니다(24자 표, 분야별 의미 표). 게시한 뒤 `detgrad/index.html`, `symbols/index.html`, `linalg/index.html`, `site.json`을 내려받아 `out/`과 바이트까지 같음을 보았습니다.
+- **고친 키트:** `nav.py`(묶음 상자와 CSS), `build_site.py`(`insert_family`), `test_site.py`(`check_families`와 묶음 문구의 원칙), `mdpage.py`(새 파일), `pages.json`, `links.json`, `README.md`(파일 표, 페이지 목록, 묶음 상자). `ruff check`는 `mdpage.py`와 두 빌드에서 깨끗합니다(파일 머리의 `noqa: E501`은 `gen_data.py`와 같은 까닭입니다).
+
+### 다음 단계가 알아야 할 것
+
+- `site/out`은 판 25와 같습니다. `site/publish_files.json`은 파일 268개(주 페이지 제외)를 적습니다.
+- 다음 단계(join:extra)가 페이지를 더하면 이번처럼 모든 페이지와 슬라이드 보기 스무 개를 다시 만들어 보내야 합니다. 판 25와 견줄 때는 `docs4/tools/diff_live.py`를 쓸 수 있습니다.
+- Markdown으로 저장한 다른 보고서도 `mdpage.py`로 같은 꼴의 페이지가 됩니다. 셋째 보고서의 본문(`벡터 공간에서 노름과 랭크까지.md`)을 넣는다면 `families`의 "수학 기초"에 더하면 됩니다. 그 보고서에는 그림 설명을 담은 인용(`> **[그림 N · …]**`)과 "함께 보기" 인용이 많아서, 넣기 전에 그 꼴을 어떻게 보일지 정해야 합니다.
+- 이 저장소의 편집 도구는 쓰는 글을 NFC로 바꿉니다. 옴 기호(U+2126) 같은 문자는 코드에서 이스케이프로만 적습니다(`SP/symbols/build.py`).
+
+## join:lab, 판 26 (2026-12-02)
+
+`workflow/robotics-team.js`의 `join:lab` 단계가 했습니다. 학습자의 artifact 「강의 코드 실험실 (사본)」을 사이트의 페이지 `labcopy`로 넣었습니다. 실험실 zip을 고르면 강의실 실험실 화면을 여는 첫 화면(loader)입니다. 페이지의 기록은 `SP/labcopy/README.md`와 `SP/labcopy/STATE.md`에 있습니다.
+
+### 페이지와 키트에 더한 것
+
+- **원본 그대로.** `SP/labcopy/source.html`은 학습자 저장소의 `mujoco_webasm/강의 코드 실험실 (사본).html`(커밋 787ab86)과 게시된 artifact(판 1795603939-3bf1)의 페이지 파일과 바이트까지 같습니다(sha256 `781262a4…74725`). 첫 화면과 실험실이 하는 일은 바꾸지 않았습니다. zip은 사이트에 넣지 않았습니다.
+- **문서 한 벌인 원본(`build_site.split_document`).** 원본은 doctype, html, head, body를 모두 가진 문서입니다. `wrap_page`는 그런 원본의 머리 요소(import map, 글꼴, 스타일)를 사이트의 머리 요소 뒤에 두고, body의 속성(`class="cg-on"`)을 사이트 사본의 body에 그대로 둡니다. charset과 viewport는 사이트의 것을 씁니다. 주 페이지에는 쓰지 않습니다(빌드가 멈춤).
+- **body를 바꾸는 페이지(`pages.json`의 `keeps_nav`, `nav.keep_bar_script`).** 첫 화면은 실험실을 열 때 `document.body`를 통째로 바꿉니다. 막대 뒤의 짧은 스크립트가 body를 지켜보다가, 막대가 문서에서 빠지면 같은 요소를 body 맨 위에 다시 붙입니다. 막대의 링크와 페이지 목록의 동작이 그대로 남습니다. 막대 높이는 CSS 변수 `--site-bar-h`에 적습니다.
+- **안내 상자(`site_note`, `nav.note_html`, CSS `.snote`).** 막대 아래, 첫 화면 위에 "이 사이트에서 열 때" 상자를 둡니다. zip이 사이트에 없다는 것, 보관이 artifact마다 따로라 사이트에서 zip을 한 번 더 골라야 한다는 것, 사이트는 파일 내려받기 권한(downloads capability)을 쓰지 않아 내려받기 단추가 복사 창만 연다는 것, 실험실이 열린 뒤에도 막대로 돌아간다는 것입니다. 문구는 `pages.json`에 있고 `test_site.py`가 문구 규칙을 봅니다.
+- **페이지 전용 스타일(`site_css`).** `SP/labcopy/site.css`를 사이트 CSS 뒤에 넣습니다. 실험실이 열린 뒤(`html.cg-app`)에만 적용되는 두 규칙입니다. 1101px 이상에서는 실험실의 두 단 높이를 막대 높이만큼 줄입니다. 줄이지 않으면 페이지가 창보다 막대만큼 길어지고, 실험실이 목차를 스스로 스크롤할 때 막대가 화면 위로 밀려 나갔습니다(첫 시험의 1280px 어두운 테마 그림에서 찾음). 1100px 이하에서는 실험실 머리줄이 줄을 바꿉니다. 원래는 경로 글이 한 글자씩 세로로 쌓여 400px에서 머리줄이 590px쯤 됩니다(원래 artifact도 같음). 바꾼 뒤 109px입니다.
+- **`pages.json`.** `labcopy`의 `link_only`를 지우고 `source`(`labcopy/source.html`), `site_path`(`labcopy/index.html`), `joined`, 위 세 키를 적었습니다. 묶음은 그대로 "함께 쓰는 것"입니다. 한 줄 설명에 사이트에서도 zip을 한 번 골라야 하고 코드는 복사만 된다는 것을 넣었습니다. 내비게이션, 주 페이지의 페이지 목록, 페이지마다 든 스크립트의 페이지 표가 이제 사이트 안의 `labcopy/index.html`로 갑니다.
+- **수업 색인(`R/course-index`).** `gen_data.py`는 `labcopy`가 `link_only`일 때만 받던 것을 합류한 페이지도 받게 했고, `data.json`의 `lab.artifact`에 `url`과 `in_site`를 적습니다. `build.py`의 "강의 코드 실험실" 구역에서 "Claude artifact로 열기" 상자가 "이 사이트에서 열기"가 되었습니다. 링크는 원래 주소로 적고 `build_site.py`가 사이트 링크로 바꿉니다. 사이트에서 zip을 다시 골라야 한다는 것과 복사만 된다는 것을 같은 상자에 적었습니다. 마지막 갱신 날짜는 2026-12-02입니다. 그 밖의 `data.json`과 페이지는 바뀌지 않았습니다(빌드 전후 비교).
+- **점검.** `test_site.py`: `check_documents`(문서 한 벌인 원본이 한 문서가 되는지, 원본의 스크립트와 스타일이 글자 그대로 같은 순서로 있는지, 막대 지킴 스크립트, 안내 상자, 페이지 전용 스타일), 안내 상자의 문구 규칙, body 태그에 속성이 있는 페이지의 머리 검사. `check_site.js`: 절 앵커가 없는 페이지(`labcopy`)는 딥 링크를 키만으로 열고 페이지 맨 위를 봅니다. `SP/labcopy/check_labcopy.js`: zip을 넣는 흐름(아래).
+
+### 확인 (이 PC, headless Edge)
+
+- `SP/labcopy/check_labcopy.js <zip 스크래치 사본> <폴더>`가 ALL CHECKS PASSED였습니다(1280px와 400px, 밝은 테마와 어두운 테마). 첫 화면의 둥근 표시 여섯 개가 모두 정상이고, `window.__cgStart`로 zip을 넣으면 실험실이 열립니다. 목차에 예제 259개, 그 가운데 zip에 있는 184개가 나옵니다. 처음 예제 b15는 브라우저에서 계산한 숫자가 검증된 영문판 출력과 같고(63.5, 30.9, 100.9, 49.3, 116.0, 57.6도), 3D 화면이 그려지고, 슬라이더를 움직이면 다시 계산합니다. b08은 "저장된 실행 결과 · 강사 PC 에서 받아 둔 것"과 강의실 출력 첫 줄, 3D 기록을 보입니다. b05는 저장된 그림(`workspace2.png`)을 zip에서 꺼낸 blob 주소로 보입니다. 그림을 넣을 때 실험실이 먼저 적은 원래 주소(`api/out/...`)가 때에 따라 404 요청 하나를 남깁니다(네 번 가운데 세 번, 첫 화면 원본의 동작이며 그림은 나옴). 점검은 이것만 세어 적고 실패로 치지 않습니다. 내려받기 단추는 복사 단추와 닫기 단추만 있는 "코드 저장" 창을 엽니다. 막대는 실험실 위에 남고, 페이지 목록이 실험실 위로 펴지고, 사이트 이름이 주 페이지로 돌아갑니다. 다시 열면 보관한 zip으로 바로 열립니다. 데스크톱에서는 막대가 창 안에 있고 페이지가 창보다 1px만 깁니다(실험실 머리줄 45px, 원래 artifact도 같음). 위의 404 말고는 콘솔 오류가 없었습니다.
+- 같은 점검을 `--csp`(eval을 막고 인라인 스크립트는 허용하는 정책)로도 돌려 통과했습니다. 첫 화면은 인라인 스크립트 길로 엽니다.
+- `check_site.js <폴더> labcopy --decks=basics2 --strips=sample`(01:03~01:06)과, 함께 보기 다섯을 더한 뒤 `check_site.js <폴더> ch4 labcopy --decks= --strips=sample`(01:11~01:16)이 ALL CHECKS PASSED였습니다(1280px와 400px, 밝은 테마와 어두운 테마). 절 앵커가 없는 `labcopy`로 테마 전달과 딥 링크(`#labcopy`)를 보았습니다.
+- 마지막 빌드에서 `test_site.py` 21,014개 확인과 `SP/decks/test_decks.py` 15,749개 확인이 통과했습니다. `guide/check_robotics.py`는 전과 같은 세 줄로 FAIL입니다(이 단계와 상관없음).
+
+### 함께 보기 다섯
+
+`links.json`에 장 페이지에서 `labcopy`로 가는 함께 보기 다섯을 더했습니다(모두 130개). 각 장의 첫 실험실 블록이 있는 절입니다: `day2#s31`, `ch4#s13`, `ch5#s19`, `ch6#s24`, `ch7#s21`. 문구는 "강의 코드 실험실 (사본): 강의실 화면 그대로"와 "zip을 넣으면 이 장의 예제를 강의실 실험실 화면 그대로, 수업 원본 코드와 함께 봅니다."입니다. 장 페이지의 코드는 영어로 다시 쓴 것이고, 실험실 사본은 수업 원본 코드를 그대로 보입니다. zip에는 3장부터 8장까지의 예제 184개가 있고(1장과 2장은 목록만), 8장 칼만 필터 예제 25개는 아직 이 페이지에서만 볼 수 있습니다.
+
+### 게시 (2026-12-02 01:17)
+
+- **판:** 26, 판 id `1796141853-233c`. 파일 270개입니다(판 25의 269개에 `labcopy/index.html`이 더해짐). `out/`은 80,890,060바이트입니다.
+- **보낸 파일 35개:** `index.html`(file_path), `site.json`, 새 페이지 `labcopy/index.html`, 다른 페이지 열둘(`ch4`, `ch5`, `ch6`, `ch7`, `day2`, `detgrad`, `linalg`, `materials`, `symbols`, `team`, `trainer`, `wiki`), 슬라이드 보기 스무 개의 `index.html`입니다. 그림, 그림 묶음, 실험실 파일은 판 25 그대로입니다. 빌드 전후 `out/`의 해시를 견주어 바뀐 파일이 이것뿐임을 보았습니다(스크래치 `labcopy4/out.before.sha256`, `out.after.sha256`). 판 25의 `list_files` 해시가 빌드 전 `out/`과 같았습니다(일곱 파일 견줌).
+- **게시 전에 읽은 것:** 바뀐 33개 HTML과 `site.json`을 판 25에서 내려받아 태그 단위로 견주었습니다(스크래치 `labcopy4/tools/diff_live.py`, 결과 `labcopy4/diff_live.txt`, 긴 조각은 `tools/run_diff.py`로 줄 단위). 달라진 곳은 열두 가지이고 모두 읽었습니다. 페이지 표 스크립트(합류 목록과 `labcopy`의 경로), 사이트 CSS(주석과 `.snote`), 내비게이션과 페이지 목록의 `labcopy` 링크(새 탭에서 사이트 링크로), 장 페이지 다섯의 함께 보기 한 줄, 주 페이지의 한 줄 설명, "강의 코드 실험실" 구역의 상자, 마지막 갱신 날짜, 주 페이지 끝의 빈 줄 하나(게시 틀)입니다. 새 페이지는 원본을 끝까지 읽었고, 원본 밖의 부분(머리, 막대, 지킴 스크립트, 안내 상자, 사이트 스크립트)은 원본을 뺀 사본으로 읽었습니다.
+- **게시한 뒤:** `labcopy/index.html`, `ch4/index.html`, `decks/vision2/index.html`, `site.json`을 판 26에서 내려받아 `out/`과 바이트까지 같음을 보았습니다.
+
+### 학습자가 claude.ai에서 확인할 것
+
+이 PC에서는 claude.ai 화면을 열 수 없습니다. 사이트의 하위 페이지에 그 화면이 거는 보안 정책(CSP)과 저장소 제한은 학습자만 볼 수 있습니다. 아래를 차례로 해 보고, 다른 것이 있으면 번호와 화면의 글을 알려 주십시오.
+
+1. 사이트 맨 위 "페이지 목록 열기"에서 "함께 쓰는 것"의 "강의 코드 실험실 (사본)"을 누릅니다. 새 탭 없이 같은 화면 안에서 첫 화면이 열리고, 맨 위에 사이트 막대, 그 아래에 "이 사이트에서 열 때" 상자가 보여야 합니다.
+2. 첫 화면 아래의 둥근 표시 여섯 개(스크립트, WebAssembly, zip 풀기, 브라우저 보관, 코드 변환기, 3D)를 봅니다. 모두 청록색 점이어야 합니다. "스크립트" 표시에 적힌 글(inline, blob, eval)과, 빨간 점이나 "쓸 수 없음"이 있는지 알려 주십시오. 빨간 점이면 그 기능을 화면이 막은 것입니다.
+3. `C:\opt\sesac\robotics\mujoco_webasm\강의코드실험실-사본-전체-2026-11-25.zip`을 큰 칸에 끌어 놓거나 눌러서 고릅니다. 막대가 차고 실험실 화면이 열려야 합니다. 맨 위에는 사이트 막대가 남아 있고, 첫 예제 "position 액추에이터는 용수철"(b15)의 3D 진자 셋과, 어두운 머리줄의 "계산 …ms · MuJoCo WebAssembly"가 보여야 합니다.
+4. 목차에서 4.3 `b08_free_fall.py`를 고릅니다. 머리줄에 "저장된 실행 결과 · 강사 PC 에서 받아 둔 것", 실행 출력에 "간격 0.002초: 높이 차이 -9.810mm"로 시작하는 세 줄, 3D 화면에 공 셋이 보여야 합니다. 그림이 있는 예제(예: 3장 `b05_workspace.py`)의 그림이 비면 알려 주십시오(그림은 zip에서 꺼내 blob 주소로 보입니다).
+5. "내려받기"를 누르면 "코드 저장" 창에 "클립보드에 복사"와 "닫기"만 있어야 합니다. "클립보드에 복사"를 눌러 편집기에 붙여 넣어 봅니다.
+6. 막대의 "로봇 수업 자습서"를 누르면 주 페이지로 돌아옵니다. 실험실 페이지를 다시 열면 zip을 고르지 않아도 바로 실험실이 떠야 합니다(2번에서 "브라우저 보관"이 청록색이었을 때).
+7. 열리지 않으면 첫 화면의 빨간 글("열지 못함: …")이나 오른쪽 아래 상자("사본을 열지 못함")의 글을 그대로 알려 주십시오.
+
+### 다음 단계가 알아야 할 것
+
+- `site/out`은 판 26과 같습니다. `site/publish_files.json`은 파일 269개(주 페이지 제외)를 적습니다.
+- `labcopy`의 원본은 고치지 않습니다. 사이트에서만 다르게 할 일은 `pages.json`의 `site_note`, `site_css`, `keeps_nav`로 합니다. zip 흐름은 `SP/labcopy/check_labcopy.js <zip> <폴더>`로 다시 볼 수 있습니다(약 30초).
+- 사다리(`SP/guide`)의 막대는 아직 실험실 사본의 원래 주소로 갑니다. 사다리를 다시 빌드하면 `nav.py`의 외부 막대 규칙대로 `<색인 주소>#labcopy`로 바뀝니다. 이 단계의 쓰기 범위 밖이라 그대로 두었습니다.
+- 원래 artifact(판 1795603939-3bf1)는 학습자의 것으로 남습니다. 파일 내려받기 권한이 있어 코드를 `.py.txt` 파일로 저장할 수 있는 곳은 그쪽입니다.
+- `ruff check`는 고친 세 파이썬 파일(`build_site.py`, `nav.py`, `test_site.py`)에서 줄 길이(E501)만 냅니다. 이 단계가 더한 줄은 120자를 넘지 않습니다. `gen_data.py`와 `R/course-index/build.py`는 깨끗합니다.
+
+## site:review, 판 27 (2026-12-02)
+
+`workflow/robotics-team.js`의 `site:review` 단계가 했습니다. 실행이 끝난 사이트를 학습자가 쓰는 길로 다시 보고, 찾은 것을 고쳐 게시했습니다. 점검의 결과와 남은 일은 `REVIEW.md`(같은 날 다시 씀)에 있습니다. 스크래치 폴더는 `review4/`, 진행 기록은 `run4/site-review.progress.md`입니다.
+
+- **시작할 때:** 판 26(`1796141853-233c`, 파일 270개). `list_files`의 해시가 로컬 `out/`과 같았습니다(HTML 표본 일곱, 나머지는 join:lab의 빌드 뒤 해시와 견줌).
+- **본 것:** 링크 5,981개(갈 곳 없는 것 0), 페이지마다 들어오는 본문 링크, 수업일 칸마다의 교안, 자습, 실험실 링크, 팀 페이지와 4~7장 사이, 수학 세 편과 3장 사이. headless Edge로 링크 39개를 1280px와 400px에서 눌러 보았습니다(78번). 새 페이지 넷의 머리말과 출처, 넓은 표와 코드 블록(모두 제 상자 안에서 밂), 스크래치의 zip 사본으로 연 실험실 사본.
+- **고친 것:** (1) 주 페이지에서 400px일 때 목적지가 찾기 막대 밑으로 28px 들어가던 것. `R/course-index/page.template.html`의 `scroll-margin-top` 여섯 곳이 `var(--jump,64px)`를 읽고, 짧은 스크립트가 막대 높이에 4px를 더해 `--jump`에 적습니다. 320~1280px 아홉 폭에서 목적지가 막대 바로 아래에 섭니다. (2) `links.json`에 장 사이 함께 보기 셋(4장 18차시에서 5장 19차시, 7장 24차시에서 5장 20차시, 3장 3.5에서 7장 23차시). 모두 133개입니다. (3) `pages.json`의 `labcopy.site_note` 첫 줄: 이 페이지가 학습자의 artifact를 고치지 않고 옮긴 것이고 "원래 artifact"가 그것이라는 말. (4) `SP/labcopy/check_labcopy.js`가 안내 상자의 줄 수를 `pages.json`에서 읽게 함. (5) `R/published.json`의 `updated`.
+- **빌드:** `R/course-index/build.py`, `see_also.py`(OK 133개), `build_site.py day2 ch4 ch7 labcopy`. 바뀐 `out/` 파일은 다섯입니다: `index.html`, `day2/index.html`, `ch4/index.html`, `ch7/index.html`, `labcopy/index.html`(빌드 전후 해시: 스크래치 `review4/out.start.sha256`, `out.after.sha256`).
+- **게시 전에 읽은 것:** 판 26의 다섯 파일을 `read_file`로 받아(`review4/live26/`) 태그 단위로 견주었습니다(`labcopy4/tools/diff_live.py`, 결과 `review4/diff_live.txt`). 차이 일곱 곳을 모두 읽었습니다. 함께 보기 셋, 주 페이지 CSS의 여섯 줄과 새 스크립트, 안내 상자 한 줄, 게시 틀의 빈 줄입니다.
+- **검사:** `test_site.py` 21,029개와 `SP/decks/test_decks.py` 15,749개 확인 통과. `check_labcopy.js`(스크래치 zip 사본) ALL CHECKS PASSED. `check_site.js`의 결과와 게시 기록은 아래에 적습니다.
+- **확인(headless Edge):** `node check_site.js <폴더> day2 ch4 ch7 labcopy --decks=ros2 --strips=sample`이 ALL CHECKS PASSED였습니다(03:34~03:46, 1280px와 400px, 밝은 테마와 어두운 테마). 사이트 안 링크 93개를 따라갔고 슬라이드 줄 84개, 축소판 1,016개, 실험실 파일 이름 링크 388개가 맞았습니다. 목적지 여백은 `review4/tools/barh.js`로 320~1280px 아홉 폭에서, 고른 링크는 `review4/tools/follow.js`로 다시 보았습니다.
+
+### 게시 (2026-12-02 03:47)
+
+- **판:** 27, 판 id `1796150816-6f51`. 파일은 그대로 270개입니다.
+- **보낸 파일 5개:** `index.html`(file_path), `day2/index.html`, `ch4/index.html`, `ch7/index.html`, `labcopy/index.html`. 나머지 265개는 판 26 그대로입니다.
+- **게시한 뒤:** `ch4/index.html`, `labcopy/index.html`, `day2/index.html`을 판 27에서 내려받아(`review4/live27/`) `out/`과 바이트까지 같음을 보았습니다.
+- **`R/published.json`:** 판 26이 모든 페이지의 사이트 사본을 다시 보냈으므로 합류한 페이지(`day2`, `wiki`, `materials`, `ch4`~`ch7`, `team`)의 `updated`를 2026-12-02로 맞췄습니다. 판 27에서 바뀐 다섯(`index`, `day2`, `ch4`, `ch7`, `labcopy`)에는 `site_version`을 적었습니다. `gen_data.py`는 이 파일의 `url`, `file`, `site_path`만 읽으므로 색인은 바뀌지 않습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `site/out`은 판 27과 같습니다. `site/publish_files.json`은 파일 269개(주 페이지 제외)를 적습니다.
+- 주 페이지의 목적지 여백은 이제 스크립트가 잰 `--jump`입니다. 주 페이지 템플릿에 목적지가 될 요소를 더하면 `scroll-margin-top:var(--jump,64px)`를 줍니다.
+- `SP/labcopy/check_labcopy.js`는 안내 상자의 줄 수를 `pages.json`에서 읽습니다. 줄을 더하거나 빼도 고칠 것이 없습니다.
+- 남은 일, 학습자가 화면에서 볼 것, 학습자나 강사가 정할 것은 `REVIEW.md`의 4~8절에 있습니다.

@@ -51,7 +51,7 @@
          ${item.output
            ? `<div class="out-label">검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Python 3.14에서 영문판을 그대로 실행)</div>
          <pre class="out">${output}</pre>`
-           : `<div class="out-label">${item.helper ? '도우미 파일이라 따로 출력이 없습니다.' : '이 컴퓨터에는 ROS 2가 없어 실행하지 못했습니다. 원고나 슬라이드에서 옮긴 출력은 본문에 있습니다.'}</div>`}
+           : `<div class="out-label">${item.helper ? '도우미 파일이라 따로 출력이 없습니다.' : '이 페이지를 만들 때는 이 컴퓨터에서 ROS 2를 돌릴 수 없어 실행하지 않았습니다. 원고나 슬라이드에서 옮긴 출력은 본문에 있습니다.'}</div>`}
          ${gloss}
        </div>`;
     el.replaceChildren(details);

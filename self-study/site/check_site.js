@@ -805,13 +805,14 @@ function getJson(u) {
   // Deep links on the main page.
   const anchorOf = (key) => { const a = JSON.parse(fs.readFileSync(path.join(HERE, 'anchors.json'), 'utf8'))[key].anchors.find((x) => x.level === 2); return a ? a.id : ''; };
   const a0 = anchorOf(k0);
-  for (const form of [`${k0}/${a0}`, `${k0}--${a0}`]) {
+  // A page without a section anchor (the lab copy's loader) is opened by its key alone and must land on its top.
+  for (const form of a0 ? [`${k0}/${a0}`, `${k0}--${a0}`] : [k0]) {
     logs.length = 0;
     await go(base('A') + 'index.html#' + form, '/' + byKey[k0].site_path);
-    const st = await ev(`({p: location.pathname, h: location.hash, top: document.getElementById('${a0}') ? Math.round(document.getElementById('${a0}').getBoundingClientRect().top) : null,
+    const st = await ev(`({p: location.pathname, h: location.hash, top: ${a0 ? `document.getElementById('${a0}') ? Math.round(document.getElementById('${a0}').getBoundingClientRect().top) : null` : 'Math.round(-window.scrollY)'},
       atEnd: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2, vh: window.innerHeight})`);
     report.push({ test: 'deep link', form, ...st, logs: logs.slice() });
-    ok(st.p.endsWith('/' + byKey[k0].site_path) && st.h === '#' + a0, `deep link #${form}: ended at ${st.p}${st.h}`);
+    ok(st.p.endsWith('/' + byKey[k0].site_path) && st.h === (a0 ? '#' + a0 : ''), `deep link #${form}: ended at ${st.p}${st.h}`);
     ok(st.top !== null && (Math.abs(st.top) < 120 || (st.atEnd && st.top >= 0 && st.top < st.vh - 40)), `deep link #${form}: section not scrolled into view (${st.top})`);
   }
   if (extra) {

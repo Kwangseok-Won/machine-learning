@@ -311,6 +311,22 @@ class Page:
         return (f'<div class="lab-ch" id="{esc(chapter["anchor"])}" data-box><h3>{esc(chapter["chapter"])} <span class="meta">{esc(meta)}</span></h3>'
                 f"{groups}</div>")
 
+    def lab_artifact(self) -> str:
+        """The box on opening the lab copy in the browser: a page of the site (linked by its standalone url, which
+        the site build turns into a site link) or, before it joined, a link-only page of the site's page list."""
+        art = self.data["lab"]["artifact"]
+        if art.get("in_site"):
+            return (f'<div class="how"><h3>이 사이트에서 열기</h3>'
+                    f'<p><a href="{esc(art["url"])}">{esc(art["title"])}</a> 페이지가 이 실험실의 artifact 판입니다. '
+                    "이 사이트 안에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관되어, 다음부터는 바로 "
+                    "실험실 화면이 뜹니다. 보관은 artifact마다 따로라서, 원래 artifact에 넣어 둔 zip도 이 사이트에서는 한 번 "
+                    "더 골라야 합니다. 이 방법으로는 고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다. "
+                    "이 사이트에서는 코드를 파일로 저장하지 못하고 복사만 합니다.</p>")
+        return (f'<div class="how"><h3>Claude artifact로 열기</h3>'
+                f'<p>맨 위 페이지 목록의 <a href="#site-page-{esc(art["key"])}">{esc(art["title"])}</a>이 이 실험실의 '
+                "artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 "
+                "고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p>")
+
     def lab_section(self) -> str:
         lab = self.data["lab"]
         chapters = "".join(self.lab_chapter(c) for c in lab["chapters"])
@@ -323,8 +339,7 @@ class Page:
       <li>풀린 폴더에서 <code>python serve.py</code>를 실행합니다.</li>
       <li>{ext(lab["local"], "http://localhost:8000")}을 엽니다.</li></ol>
       <p>고친 코드를 다시 돌리려면 numpy, mujoco, matplotlib, scipy가 필요합니다.</p></div>
-    <div class="how"><h3>Claude artifact로 열기</h3>
-      <p>맨 위 페이지 목록의 <a href="#site-page-{esc(lab["artifact"]["key"])}">{esc(lab["artifact"]["title"])}</a>이 이 실험실의 artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p>
+    {self.lab_artifact()}
       <p>강의실 원본: {ext(lab["origin"], lab["origin"])} (강의실 네트워크에서만 열립니다)</p></div>
   </div>
   <p class="lab-facts">사본 내용: {esc(lab["contents"])}. 강의실 실행 결과: {esc(lab["results"])}.</p>

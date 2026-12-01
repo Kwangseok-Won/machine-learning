@@ -53,7 +53,7 @@ DRAFTS = [
 ]
 DRAFT_ID = {f: "draft-" + Path(f).stem.lower() for f, _s, _k in DRAFTS}
 # When the learner's own document was saved in their repository (the copy in R/team/repo is that file).
-OWN_SAVED = {"docs/requirements.md": "2026-12-01 18:11"}
+OWN_SAVED = {"docs/requirements.md": "2026-12-01 20:34"}
 
 # notes.md wording meant for the build stages -> page wording (each must still be found in notes.md)
 NOTES_TEXT = {

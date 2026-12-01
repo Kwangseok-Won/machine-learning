@@ -18,6 +18,11 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
    viewers and the slide checks proper are in SP/decks/test_decks.py.
 8. The file-name links of the lab blocks (#code-<file>) land on a code block of their page, and a page with such
    links carries the script that opens the folded block. check_site.js clicks every one in the browser.
+9. Every page of a family (pages.json "families") carries one family box after its title block, with the family's
+   pages in order and itself marked; no other page carries one. The family texts follow the copy rules (check 4).
+10. A page whose source is a whole document (the lab copy's loader) is one document again, with the source's head
+   elements in the head, its body attributes kept and every script and style unchanged. A page that replaces its
+   own body carries the script that keeps the bar, and a site note shows under the bar where pages.json asks.
 """
 
 from __future__ import annotations
@@ -165,10 +170,25 @@ def check_copy(pages: dict) -> None:
                     ok(False, p)
         for p in see_also.copy_problems(page["summary"], f"pages.json {page['key']}.summary", sentences=True):
             ok(False, p)
+        note = page.get("site_note")
+        if note:
+            for p in see_also.copy_problems(note["title"], f"pages.json {page['key']}.site_note.title"):
+                ok(False, p)
+            for i, line in enumerate(note["lines"]):
+                for p in see_also.copy_problems(line, f"pages.json {page['key']}.site_note.lines[{i}]", sentences=True):
+                    ok(False, p)
         ok(all(not re.search("[\uac00-\ud7a3]", w) for w in page["keywords"]), f"pages.json {page['key']}: keywords in English")
     for group in pages["groups"]:
         for p in see_also.copy_problems(group, "pages.json groups"):
             ok(False, p)
+    for family in pages.get("families", []):
+        for p in see_also.copy_problems(family["title"], "pages.json families title"):
+            ok(False, p)
+        for p in see_also.copy_problems(family["lede"], "pages.json families lede", sentences=True):
+            ok(False, p)
+        for key, note in family.get("notes", {}).items():
+            for p in see_also.copy_problems(note, f"pages.json families note {key}", sentences=True):
+                ok(False, p)
     for i, link in enumerate(see_also.load_links()):
         for p in see_also.copy_problems(link["text"], f"links.json #{i} text"):
             ok(False, p)
@@ -206,7 +226,9 @@ def check_outputs(pages: dict) -> None:
         text = f.read_text(encoding="utf-8")
         rel = f.relative_to(OUT).as_posix()
         ok(text.startswith("<!doctype html>"), f"{rel}: not a full document")
-        head = text[: text.find("<body>")]
+        body_tag = re.search(r"<body[\s>]", text)
+        ok(body_tag is not None, f"{rel}: no body element")
+        head = text[: body_tag.start()] if body_tag else ""
         ok('<meta charset="utf-8">' in head and 'name="viewport"' in head, f"{rel}: charset or viewport meta missing")
         ok(nav.THEME_KEY in head, f"{rel}: theme passing missing in the head")
         ok(':root[data-theme="dark"]' in head and "prefers-color-scheme: dark" in head, f"{rel}: dark tokens")
@@ -269,6 +291,120 @@ def check_units(pages: dict) -> None:
            "insert_strips: the page's own deck must come first")
 
 
+def check_families(pages: dict) -> None:
+    """Every page of a family (pages.json "families") carries one family box right after its title block: the
+    family's pages in their order, the page itself marked and not linked, the others linked. No other page has one."""
+    known = nav.by_key(pages)
+    members = {}
+    for family in pages.get("families", []):
+        ok(len(family["pages"]) >= 2 and all(k in known for k in family["pages"]), "families: unknown or lone page")
+        ok(all(known[k]["group"] == family["group"] for k in family["pages"]), "families: a page outside its group")
+        ok(set(family.get("notes", {})) <= set(family["pages"]), "families: a note for a page outside the family")
+        for k in family["pages"]:
+            ok(k not in members, f"families: {k} in two families")
+            members[k] = family
+    sample = '<style>header{}</style><div><header class="top"><h1>T</h1></header><section id="s1"></section></div>'
+    if members:
+        key = next(iter(members))
+        out, n = build_site.insert_family(sample, key, pages, set(members), "../")
+        ok(n == 1 and out.index('<aside class="sfam"') == out.index("</header>") + len("</header>\n"),
+           "insert_family: the box must follow the first </header>")
+        try:
+            build_site.insert_family("<p>no title block</p>", key, pages, set(members), "../")
+            ok(False, "insert_family: a family page without </header> must stop the build")
+        except SystemExit:
+            ok(True, "")
+    ok(build_site.insert_family(sample, pages["site"]["main"], pages, set(), "") == (sample, 0),
+       "insert_family: a page outside every family gets no box")
+    for page in pages["pages"]:
+        if not page.get("joined") or not nav.in_site(page):
+            continue
+        text = (OUT / page["site_path"]).read_text(encoding="utf-8")
+        family = members.get(page["key"])
+        if family is None:
+            ok('class="sfam"' not in text, f"{page['site_path']}: a family box on a page outside every family")
+            continue
+        ok(text.count('<aside class="sfam"') == 1, f"{page['site_path']}: not one family box")
+        box = text[text.find('<aside class="sfam"'):text.find("</aside>", text.find('<aside class="sfam"'))]
+        ok(box.count('class="sfam-item sfam-on"') == 1 and box.count('class="sfam-cur"') == 1,
+           f"{page['site_path']}: current page not marked once")
+        names = [nav.esc(known[k].get("panel") or known[k]["title"]) for k in family["pages"]]
+        at = [box.find(f">{n}<") for n in names]
+        ok(all(i >= 0 for i in at) and at == sorted(at), f"{page['site_path']}: family pages missing or out of order")
+        ok(box.count('data-site-key="') == len(family["pages"]) - 1, f"{page['site_path']}: family links")
+        first_section = text.find("<section", text.find('<div class="wrap"'))
+        ok(text.find('<aside class="sfam"') < first_section or first_section < 0,
+           f"{page['site_path']}: the family box must come before the first section")
+
+
+RAW_BLOCK = re.compile(r"<(script|style)\b[^>]*>.*?</\1\s*>", flags=re.DOTALL | re.IGNORECASE)
+
+
+def check_documents(pages: dict) -> None:
+    """Pages kept as their makers wrote them. A source that is a whole document (build_site.split_document) becomes
+    one document again: one doctype, html, head and body, the source's head elements in the head, its body
+    attributes on the body, and every script and style of the source unchanged and in order. A page whose script
+    replaces the body (pages.json "keeps_nav") carries the script that puts the bar back; a site note
+    ("site_note") shows once under the bar. Other pages carry neither."""
+    sample = ('<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="x">\n'
+              '<title>T</title>\n<script type="importmap">{}</script>\n<style>s</style>\n</head>\n<body class="b">\n'
+              '<main id="m">x</main>\n<script>{ var a = "</p>"; }</script>\n</body>\n</html>\n')
+    d = build_site.split_document(sample)
+    ok(d is not None and d["title"] == "<title>T</title>" and d["body_attrs"] == ' class="b"' and d["lang"] == "ko"
+       and "charset" not in d["head"] and "viewport" not in d["head"]
+       and d["head"].startswith('<script type="importmap">') and d["head"].endswith("<style>s</style>")
+       and d["body"].strip().startswith('<main id="m">') and d["body"].rstrip().endswith("</script>"),
+       "split_document: a whole document is not split right")
+    ok(build_site.split_document("<title>T</title>\n<p>x</p>") is None, "split_document: a page without a skeleton")
+    keep = nav.keep_bar_script()
+    documents = 0
+    for page in pages["pages"]:
+        if not page.get("joined") or not nav.in_site(page) or page["key"] == pages["site"]["main"]:
+            continue
+        where = page["site_path"]
+        text = (OUT / where).read_text(encoding="utf-8")
+        if page.get("keeps_nav"):
+            ok(text.count(keep) == 1 and text.find(keep) > text.find('id="site-nav"') >= 0,
+               f"{where}: the script that keeps the bar is missing or above the bar")
+        else:
+            ok(keep not in text, f"{where}: a bar-keeping script on a page that keeps its body")
+        if page.get("site_note"):
+            note = nav.note_html(page["site_note"])
+            ok(text.count('<aside class="snote"') == 1 and text.find(note) > text.find('id="site-nav"') >= 0,
+               f"{where}: the site note is missing, changed or above the bar")
+        else:
+            ok('class="snote"' not in text, f"{where}: a site note that pages.json does not ask for")
+        if page.get("site_css"):
+            own_css = (SP / page["site_css"]).read_text(encoding="utf-8").strip()
+            ok(bool(own_css) and own_css in text[: text.find("</head>")],
+               f"{where}: its site stylesheet is not in the head")
+        source = build_site.strip_skeleton((SP / page["source"]).read_text(encoding="utf-8"))
+        doc = build_site.split_document(source)
+        if doc is None:
+            continue
+        documents += 1
+        low = RAW_BLOCK.sub("", text).lower()   # tags written inside scripts and styles do not count
+        ok(low.count("<!doctype") == 1 and len(re.findall(r"<html[\s>]", low)) == 1
+           and len(re.findall(r"<head[\s>]", low)) == 1 and len(re.findall(r"<body[\s>]", low)) == 1
+           and low.count("</head>") == 1 and low.count("</body>") == 1, f"{where}: not one document")
+        head = text[: text.lower().find("</head>")]
+        ok(bool(doc["head"]) and doc["head"] in head, f"{where}: the source's head elements are not in the head")
+        ok(f"<body{doc['body_attrs']}>" in text, f"{where}: the body attributes of the source are lost")
+        ok(doc["title"] in head, f"{where}: the source's title is not the page title")
+        own = [m.group(0) for m in RAW_BLOCK.finditer(source)]
+        at, in_order = 0, True
+        for block in own:
+            found = text.find(block, at)
+            if found < 0:
+                in_order = False
+                break
+            at = found + len(block)
+        ok(bool(own) and in_order, f"{where}: a script or style of the source is changed or out of order")
+    lab = nav.by_key(pages).get("labcopy")
+    if lab and lab.get("joined"):
+        ok(documents >= 1, "labcopy is joined, but no whole-document page was checked")
+
+
 def check_plain_links(pages: dict) -> None:
     """No link in out/ opens a joined page at its standalone url; every link to it is a relative site link."""
     joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
@@ -328,6 +464,8 @@ def main() -> None:
     check_forbidden()
     if OUT.exists():
         check_outputs(pages)
+        check_families(pages)
+        check_documents(pages)
         check_links(pages)
         check_plain_links(pages)
         check_code_links(pages)

@@ -1,4 +1,5 @@
-"""The site's shared parts: navigation bar, theme passing, joining script, deep links and the page list.
+"""The site's shared parts: navigation bar, theme passing, joining script, deep links, the page list, family boxes,
+site notes and the script that keeps the bar on a page that replaces its own body.
 
 Every page of the site carries the same bar: the site's name (a link to the main page), the current page, and a
 "page list" toggle that opens the other pages grouped as in pages.json. Pages that have not joined the site yet
@@ -38,8 +39,9 @@ RESET = (":root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-ar
          "img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}")
 
 CSS = """
-/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
-   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
 :root{
   --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
   --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
@@ -54,7 +56,7 @@ CSS = """
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -129,6 +131,44 @@ a:not(.site-out) > .snav-out{display:none}
 .spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
 .spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
   border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
 """
 
 
@@ -286,12 +326,69 @@ def see_also_html(items: list) -> str:
             f'<ul class="salso-list">{"".join(lis)}</ul></aside>')
 
 
+def family_of(key: str, pages: dict) -> dict | None:
+    """The family (pages.json "families") that page `key` belongs to, or None."""
+    for family in pages.get("families", []):
+        if key in family["pages"]:
+            return family
+    return None
+
+
+def family_html(key: str, pages: dict, joined: set, root: str) -> str:
+    """The family box of page `key`: the family's pages in their order, each with its one-line summary, the
+    current page marked, and the family's note for this page. Empty for a page outside every family."""
+    family = family_of(key, pages)
+    if family is None:
+        return ""
+    known = by_key(pages)
+    items = []
+    for k in family["pages"]:
+        page = known[k]
+        name = esc(page.get("panel") or page["title"])
+        one = f'<span class="sfam-one">{esc(page["summary"])}</span>'
+        if k == key:
+            items.append(f'<li class="sfam-item sfam-on"><span class="sfam-cur">{name}</span>'
+                         f'<span class="sfam-here">{esc(WORDS["this_page"])}</span>{one}</li>')
+            continue
+        attrs = _merge_class(link_attrs(page, "", joined, root), "sfam-a")
+        items.append(f'<li class="sfam-item"><a {attrs}>{name}<span class="snav-out">{esc(WORDS["out"])}</span></a>'
+                     f'{one}</li>')
+    note = family.get("notes", {}).get(key)
+    note_html = f'<p class="sfam-note">{esc(note)}</p>' if note else ""
+    return (f'<aside class="sfam" aria-labelledby="sfam-h"><p class="sfam-h" id="sfam-h">{esc(family["title"])}</p>'
+            f'<p class="sfam-lede">{esc(family["lede"])}</p>'
+            f'<ol class="sfam-list" style="--sfam-n:{len(items)}">{"".join(items)}</ol>'
+            f"{note_html}</aside>")
+
+
 def fit_script() -> str:
     """Goes right after the bar. Some pages pad their body (the wiki and the materials pages by 16 px on each
     side), which would inset the bar; stretch it over that padding so it spans the window on every page."""
     return ("<script>(function(){var n=document.getElementById('site-nav');if(!n)return;"
             "var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;"
             "n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>")
+
+
+def keep_bar_script() -> str:
+    """Goes after the bar of a page whose own script replaces the whole body (pages.json "keeps_nav"; the lab
+    copy's loader writes the lab's page into document.body). Whenever the bar has left the document, the same
+    element goes back to the top of the body, with its listeners and the joined links it already carries. The
+    bar's height is kept in the CSS variable --site-bar-h on <html>, for a page stylesheet (pages.json "site_css")
+    that fits a full-window layout under the bar."""
+    return ("<script>(function(){var n=document.getElementById('site-nav');if(!n||!window.MutationObserver)return;"
+            "var d=document.documentElement;function fit(){d.style.setProperty('--site-bar-h',n.offsetHeight+'px');}"
+            "new MutationObserver(function(){var b=document.body;if(b&&!n.isConnected){b.insertBefore(n,b.firstChild);"
+            "fit();}}).observe(document.body,{childList:true});window.addEventListener('resize',fit);fit();})();"
+            "</script>")
+
+
+def note_html(note: dict) -> str:
+    """The site note of a page (pages.json "site_note": {"title": ..., "lines": [...]}), shown under the bar.
+    A page whose script replaces the body loses it then; it is meant for the page's first screen."""
+    items = "".join(f"<li>{esc(line)}</li>" for line in note["lines"])
+    return (f'<aside class="snote" aria-labelledby="snote-h"><div class="snote-in">'
+            f'<p class="snote-h" id="snote-h">{esc(note["title"])}</p>'
+            f'<ul class="snote-list">{items}</ul></div></aside>')
 
 
 def theme_init_script() -> str:

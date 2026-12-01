@@ -6,8 +6,9 @@
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `pages.json` | 페이지마다 키, 제목, 짧은 이름, 원래 주소, 빌드 파일(`source`), 보조 파일 목록(`assets`), 사이트 경로, 묶음, 합류 여부(`joined`), 영어 낱말, 한 줄 설명. `separate`는 따로 남는 페이지(사다리), `link_only`는 링크만 거는 페이지(실험실 사본)입니다. 따로 서는 artifact가 없는 페이지(`team`)는 `url`에 사이트의 딥 링크(`<색인 주소>#<key>`)를 적습니다. |
-| `nav.py` | 내비게이션 막대, 함께 보기 상자, 주 페이지의 페이지 목록, 테마 전달, 합류 스크립트, 딥 링크(deep link). 학습자가 읽는 낱말은 맨 위 `WORDS` 표에 있습니다. |
+| `pages.json` | 페이지마다 키, 제목, 짧은 이름, 원래 주소, 빌드 파일(`source`), 보조 파일 목록(`assets`), 사이트 경로, 묶음, 합류 여부(`joined`), 영어 낱말, 한 줄 설명. `separate`는 따로 남는 페이지(사다리), `link_only`는 링크만 거는 페이지입니다(2026-12-02부터 없음). 따로 서는 artifact가 없는 페이지(`team`, `detgrad`, `symbols`)는 `url`에 사이트의 딥 링크(`<색인 주소>#<key>`)를 적습니다. `families`는 서로 이어 읽는 페이지의 묶음입니다(아래 "묶음 상자"). 원본을 고치지 않고 넣는 페이지가 쓰는 키 셋은 아래 "원본 그대로 넣는 페이지"에 있습니다. |
+| `nav.py` | 내비게이션 막대, 함께 보기 상자, 주 페이지의 페이지 목록, 묶음 상자, 안내 상자, 막대 지킴 스크립트, 테마 전달, 합류 스크립트, 딥 링크(deep link). 학습자가 읽는 낱말은 맨 위 `WORDS` 표에 있습니다. |
+| `mdpage.py` | 학습자가 대화에서 저장한 Markdown 보고서를 linalg 페이지의 모양으로 바꾸는 변환기입니다. `SP/detgrad/build.py`와 `SP/symbols/build.py`가 씁니다. 다루지 못하는 꼴을 만나면 줄 번호와 함께 멈추고, 빌드는 고칠 곳을 `FIXES`에 적습니다. |
 | `anchors.py` | 모든 페이지의 절 앵커(id, 제목, 수준)를 `anchors.json`에 적습니다. 다른 스크립트가 쓰는 HTML 훑기 도우미도 여기 있습니다. |
 | `links.json`, `see_also.py` | 서로 다른 페이지의 절 사이를 잇는 "다른 페이지에서 함께 보기" 목록과 그 점검, 끼워 넣기. |
 | `build_site.py` | 주 페이지(늘)와 이름 준 페이지를 `out/`에 만들고, `out/site.json`과 `publish_files.json`을 씁니다. |
@@ -29,6 +30,33 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 ```
 
 장 페이지 둘의 슬라이드 줄을 모두 검사하면 20분쯤 걸립니다. `--strips=sample`은 줄과 축소판의 정적 검사는 그대로 하고, 누르는 링크만 페이지마다 줄 하나와 실험실 링크 하나로 줄입니다.
+
+## 페이지 목록 (2026-12-02)
+
+| 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
+| --- | --- | --- |
+| 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
+| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7` | `R/<장>/page` |
+| 팀프로젝트 | `team` | `R/team/page` |
+| 참고 자료 | `wiki`, `materials` | `R/wiki`, `R/materials` |
+| 수학 기초 | `detgrad`, `symbols`, `linalg` | `SP/detgrad`, `SP/symbols` (둘 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
+| 연습 | `guide` (따로 있는 artifact), `trainer` | `SP/guide`, `SP/trainer` |
+| 함께 쓰는 것 | `labcopy` (강의 코드 실험실 사본, 2026-12-02 합류) | `SP/labcopy` (원본 그대로, 빌드 없음) |
+
+슬라이드 보기 스무 개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
+
+## 묶음 상자
+
+`pages.json`의 `families`에 적은 페이지들은 서로 이어 읽는 글입니다. 지금은 "수학 기초 세 편"(`detgrad`, `symbols`, `linalg`) 하나입니다. `build_site.py`가 그 페이지마다 첫 `</header>` 바로 뒤에 묶음 상자(`aside.sfam`)를 넣습니다. 상자는 묶음의 페이지를 차례대로 보이고 지금 페이지에 표시를 하며, 페이지마다 다른 한 줄(`notes`)을 덧붙일 수 있습니다. 페이지 원본에는 상자가 없습니다. 묶음에 든 페이지에 `</header>`가 없으면 빌드가 멈춥니다. `test_site.py`가 상자의 수, 순서, 지금 페이지 표시, 문구의 원칙을 봅니다.
+
+## 원본 그대로 넣는 페이지
+
+다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy` 하나입니다(`SP/labcopy/README.md`).
+
+- **문서 한 벌인 원본.** `source`가 doctype, html, head, body를 모두 가진 문서이면 `build_site.split_document()`가 나눕니다. 사이트 사본은 사이트의 머리 요소 뒤에 원본의 머리 요소(charset과 viewport 메타는 빼고)를 두고, 원본 body의 속성을 사이트 사본의 body에 둡니다. 주 페이지는 이렇게 넣을 수 없습니다.
+- **`keeps_nav`.** 페이지 스크립트가 body를 통째로 바꾸는 페이지입니다. 막대 뒤에 `nav.keep_bar_script()`가 들어가 막대가 빠질 때마다 같은 요소를 body 맨 위에 다시 붙이고, 막대 높이를 CSS 변수 `--site-bar-h`에 적습니다.
+- **`site_note`.** `{"title": ..., "lines": [...]}`. 막대 아래에 안내 상자(`aside.snote`)를 둡니다. 사이트에서 다르게 동작하는 것을 원본을 고치지 않고 적는 곳입니다. 문구는 학습자가 읽는 한국어이고 `test_site.py`가 문구 규칙을 봅니다.
+- **`site_css`.** 그 페이지의 사이트 사본에만 넣는 스타일 파일의 경로(`SP` 기준)입니다. 사이트 CSS 뒤에 들어갑니다.
 
 ## 교안 슬라이드가 들어오는 곳
 

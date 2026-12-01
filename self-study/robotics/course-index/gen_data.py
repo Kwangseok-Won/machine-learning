@@ -15,7 +15,8 @@
 - The page is the main page of the site "로봇 수업 자습서" (../../site). For every lab example that a page of the site
   shows as a lab block (an element whose id is the example's anchor in ../lab/data/lessons.json), the example also gets
   a link to that block. Links use the page's standalone url; ../../site/build_site.py turns them into site links.
-- The learner's lab artifact (the page that asks for the zip) is the link-only page "labcopy" of ../../site/pages.json.
+- The learner's lab artifact (the page that asks for the zip) is the page "labcopy" of ../../site/pages.json. Since
+  2026-12-02 it is a page of the site; the main page links it by its standalone url, as it does the study pages.
 - Every deck that ../../decks/gen_decks.py has rendered from the same PDF (sha256) gets "slides": the path of its
   slide viewer in the site and its cover in the covers sprite. build.py links every page number to its slide.
 
@@ -38,10 +39,10 @@ DOCS = Path("C:/opt/sesac/robotics/docs")
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-12-01"
+UPDATED = "2026-12-02"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
-# on 2026-11-26. 2026-11-30 is entered from the learner's message of that day, and 2026-12-01 only from the deck
-# that was saved on that morning (see DAYS and DAY_NOTES).
+# on 2026-11-26. 2026-11-30 and 2026-12-01 are entered from the learner's messages of those days (see DAYS and
+# DAY_NOTES).
 LAST_CLASS_DAY = "2026-12-01"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
@@ -50,7 +51,7 @@ LAB_LOCAL = "http://localhost:8000/"
 LAB_LESSONS = ROBOTICS / "lab" / "data" / "lessons.json"
 SITE_PAGES = SELF_STUDY / "site" / "pages.json"
 DECKS_DATA = SELF_STUDY / "decks" / "data"  # the slide viewers' data (SP/decks/gen_decks.py)
-LAB_ARTIFACT_KEY = "labcopy"  # the learner's own lab artifact in site/pages.json (link only)
+LAB_ARTIFACT_KEY = "labcopy"  # the learner's own lab artifact in site/pages.json (a page of the site since 2026-12-02)
 
 COURSES = {
     "basics": "로봇 기초",
@@ -212,7 +213,7 @@ DECKS = [
     {
         "id": "vision2", "course": "estimation", "file": "추정과제어_2일차_20261201_보충 자료 추가.pdf", "pages": 95,
         "name": "로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (보충 자료 추가판)", "short": "추정과 제어 2일차 보충판",
-        "note": "12/1 아침에 저장된 판입니다. 개정판(86쪽)에 보충 자료를 더해 95쪽이 되었습니다. 새로 생긴 쪽은 체커보드 카메라 보정(12쪽), AX = XB 풀기의 원리(42쪽)와 식 세우기(57쪽), Keypoint R-CNN에 넣는 것과 돌려받는 것(63쪽), 삼각측량 식의 유도(76쪽), 사이각 오차 식의 유도(79쪽), 거르기의 늦음(82쪽), 외적과 arctan2로 팔 각도 재기(84쪽)입니다. 손눈 보정은 한 쪽이 두 쪽(43, 44쪽)으로 나뉘었습니다. 깊이 영상(22쪽)과 손눈 보정 도입(41쪽)은 다시 쓰였고, myCobot 실물 보정 두 쪽은 두 카메라 실습 뒤(49, 50쪽)로 옮겨졌습니다. 그래서 12쪽부터 쪽 번호가 개정판과 다릅니다. 6차시, 7차시, 9차시, 10차시의 제목도 바뀌었습니다.",
+        "note": "12/1 아침에 저장된 판입니다. 학습자가 12/1에 이 교안까지 진도가 나갔다고 적었습니다. 개정판(86쪽)에 보충 자료를 더해 95쪽이 되었습니다. 새로 생긴 쪽은 체커보드 카메라 보정(12쪽), AX = XB 풀기의 원리(42쪽)와 식 세우기(57쪽), Keypoint R-CNN에 넣는 것과 돌려받는 것(63쪽), 삼각측량 식의 유도(76쪽), 사이각 오차 식의 유도(79쪽), 거르기의 늦음(82쪽), 외적과 arctan2로 팔 각도 재기(84쪽)입니다. 손눈 보정은 한 쪽이 두 쪽(43, 44쪽)으로 나뉘었습니다. 깊이 영상(22쪽)과 손눈 보정 도입(41쪽)은 다시 쓰였고, myCobot 실물 보정 두 쪽은 두 카메라 실습 뒤(49, 50쪽)로 옮겨졌습니다. 그래서 12쪽부터 쪽 번호가 개정판과 다릅니다. 6차시, 7차시, 9차시, 10차시의 제목도 바뀌었습니다.",
         "sessions": [
             (6, "카메라 모델과 카메라 보정", 4, "9장 들어가며~9.3"),
             (7, "깊이 영상과 색으로 물체 찾기", 20, "9.4~9.5"),
@@ -437,21 +438,21 @@ DAYS = [
          "기능 분해와 개념 설계 교안을 시작했습니다.",
          [{"deck": "team5", "sessions": None}]),
     ]),
-    # 2026-12-01 is not in the class summary either, and the learner has not written how far the class went (asked
-    # on 2026-12-01, no answer yet). All that is known: the deck vision2 was saved on that morning at 09:53 and is the
-    # day-2 deck of 로봇 추정과 제어. So the morning slot names the deck as a whole, with no session and no page, and the
-    # afternoon slot is empty (the page prints "진도 기록이 없습니다."). Enter the sessions when the learner answers.
+    # 2026-12-01 is not in the class summary either. Its only source is the learner's message of that evening:
+    # "오늘 추정과제어_2일차_20261201_보충 자료 추가.pdf 까지 진도 나갔음" (the deck vision2, saved that morning at
+    # 09:53). Which sessions fell in the morning and which in the afternoon is not known, so the day has one slot
+    # for the whole day ("이날") that names the deck as a whole, with no session and no page. Do not split it into
+    # a morning and an afternoon slot until the learner says how the day went.
     ("2026-12-01", "화", [
-        ("오전", "estimation", "로봇 추정과 제어 2일차 (보충 자료 추가판)",
-         "이날 아침 09:53에 저장된 2일차 교안입니다. 개정판에 보충 자료를 더한 판입니다. 이 교안으로 어디까지 나갔는지는 기록이 없습니다.",
+        ("이날", "estimation", "로봇 추정과 제어 2일차 (보충 자료 추가판)",
+         "학습자가 2026-12-01에 이 교안까지 진도가 나갔다고 적었습니다. 어느 차시를 오전에 하고 어느 차시를 오후에 했는지는 적지 않았습니다.",
          [{"deck": "vision2", "sessions": None}]),
-        ("오후", None, None, None, []),
     ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
 DAY_NOTES = {
     "2026-11-30": "수업 정리에 아직 없는 날입니다. 학습자가 2026-11-30에 적은 진도를 옮겼습니다.",
-    "2026-12-01": "수업 정리에 아직 없는 날입니다. 알려진 것은 이날 아침에 저장된 교안뿐입니다. 진도와 오후 수업은 기록이 없습니다.",
+    "2026-12-01": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-01에 적은 진도를 옮겼습니다. 오전과 오후를 나눈 기록은 없습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
@@ -481,9 +482,9 @@ CHAPTERS = [
     # Chapters 9 and 10: titles from the manuscript headings (manuscript-vol3/chapters/09-robot-vision.md and
     # 10-human-pose.md, read on 2026-11-30). The lab copy has neither chapter (build_chapters allows that).
     (9, "로봇 비전: 카메라로 세상을 재기", "09-robot-vision",
-     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽, 보충판 40쪽에 있습니다. 12/1의 진도는 기록이 없습니다.", [("vision2", [6, 7, 8]), ("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], []),
+     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽, 보충판 40쪽에 있습니다. 12/1에는 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [6, 7, 8]), ("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], []),
     (10, "사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "10-human-pose",
-     "수업 기록이 아직 없습니다.", [("vision2", [9, 10]), ("vision", [9, 10]), ("vision0", [9, 10])], []),
+     "12/1에 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [9, 10]), ("vision", [9, 10]), ("vision0", [9, 10])], []),
 ]
 CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation"}
 
@@ -497,6 +498,8 @@ STUDY_PAGES = {
     "wiki": ("robotics", "wiki", "위키"),
     "materials": ("robotics", "materials", "자료실"),
     "linalg": ("robotics", "linalg", "노름과 랭크"),
+    "detgrad": ("robotics", "detgrad", "행렬식과 그레이디언트"),
+    "symbols": ("robotics", "symbols", "노름과 소프트맥스"),
     "team": ("robotics", "team", "팀프로젝트 자습"),
     "guide": ("guide", "guide_url", "사다리"),
     "trainer": ("guide", "trainer_url", "꺼내는 순서"),
@@ -509,7 +512,9 @@ PAGE_NOTES = {
     "ch7": "7장 자습 세트입니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
-    "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다.",
+    "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다. 수학 기초 세 편 가운데 셋째 편을 그림으로 옮겼습니다.",
+    "detgrad": "행렬식, 편미분, 그레이디언트, 연쇄 법칙을 야코비 행렬(Jacobian) 하나로 잇는 보고서입니다. 수학 기초 세 편의 첫째 편입니다.",
+    "symbols": "노름(norm) 기호와 그리스 문자를 읽는 법, 소프트맥스(softmax)와 시그모이드(sigmoid)를 다루는 보고서입니다. 수학 기초 세 편의 둘째 편입니다.",
     "team": "팀프로젝트 1일차부터 5일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다.",
     "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
@@ -549,6 +554,8 @@ EXTRAS = [
     ("file", SUMMARY_FILE, "이 색인이 날짜와 진도의 근거로 삼은 수업 정리입니다."),
     ("page", "wiki", None),
     ("page", "materials", None),
+    ("page", "detgrad", None),
+    ("page", "symbols", None),
     ("page", "linalg", None),
     ("page", "guide", None),
     ("page", "trainer", None),
@@ -693,9 +700,9 @@ def load_lab(site: dict) -> dict:
     if not LAB_ZIP.exists():
         fail(f"lab zip not found: {LAB_ZIP}")
     shown = shown_examples(site)
-    artifact = next((p for p in site["pages"] if p["key"] == LAB_ARTIFACT_KEY and p.get("link_only")), None)
+    artifact = next((p for p in site["pages"] if p["key"] == LAB_ARTIFACT_KEY), None)
     if artifact is None:
-        fail(f"{SITE_PAGES} has no link-only page {LAB_ARTIFACT_KEY}")
+        fail(f"{SITE_PAGES} has no page {LAB_ARTIFACT_KEY}")
     with zipfile.ZipFile(LAB_ZIP) as archive:
         names = archive.namelist()
         lessons = json.loads(archive.read(next(n for n in names if n.endswith("/api/lessons.json"))).decode("utf-8"))
@@ -728,8 +735,11 @@ def load_lab(site: dict) -> dict:
         fail("lab examples shown on a page but missing from the zip's lesson list: " + ", ".join(v["url"] for v in shown.values()))
     return {
         "zip": str(LAB_ZIP).replace("/", "\\"), "local": LAB_LOCAL,
-        # The main page links the artifact once, in the site's page list (id site-page-<key>, made by ../../site/nav.py).
-        "artifact": {"key": artifact["key"], "title": artifact["title"]},
+        # The lab section links the page by its standalone url; ../../site/build_site.py makes that a site link while
+        # the page is joined. A link-only page is linked through the site's page list (id site-page-<key>).
+        "artifact": {"key": artifact["key"], "title": artifact["title"], "url": artifact["url"],
+                     "in_site": bool(artifact.get("joined") and artifact.get("site_path")
+                                     and not artifact.get("link_only") and not artifact.get("separate"))},
         "origin": readme_field(readme, "원본"), "copied": readme_field(readme, "가져온 시각"),
         "contents": readme_field(readme, "내용"), "results": readme_field(readme, "강의실 실행 결과"),
         "chapters": chapters,

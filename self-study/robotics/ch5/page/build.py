@@ -9,8 +9,9 @@ R/ch5/notes.md (the study notes; each "## NN차시" section becomes one page sec
 R/en/05-ros2-basics/ (the English code, read at build time) and its outputs/ (verified stdout, figures),
 R/course-index/data.json (the class date of each session), and
 R/lab (the class code lab kit: one lab block per session; see R/lab/README.md).
-Adapted from R/ch4/page/build.py. This machine has no ROS 2 and no Docker, so most examples have no verified
-run here: their output is the one quoted from the manuscript or slides in notes.md (shown as plain text blocks).
+Adapted from R/ch4/page/build.py. When this page was built, the Windows side of this machine had no ROS 2
+and no Docker (both run inside WSL, used since 2026-12-01; the quoted outputs were not rerun), so most
+examples have no verified run here: their output is the one quoted from the manuscript or slides in notes.md (shown as plain text blocks).
 upstream_v3c05.txt lists the files of the textbook folder build-src/vol3/v3c05 (GitHub, fetched 2026-11-26), so the
 build links each English file to its textbook original without going online.
 """

@@ -18,7 +18,7 @@
 
 ## 예시문과 다른 선택: ROS 2
 
-5일차 교안 22쪽의 예시문은 시뮬레이터 줄에 "ROS 는 쓰지 않는다"고 적습니다. 학습자는 2026-12-01에 ROS 2를 쓰기로 정했습니다. 이 표는 "세 팀 공통"의 환경이므로, 다른 선택을 하려면 강사의 동의가 필요합니다. 동의를 받기 전에는 제출물에 ROS 2가 들어가도 되는지 알 수 없습니다. ROS 2 없이 도는 부분(코어, 테스트, 확인 코드)은 예시문의 환경에서도 그대로 돕니다. 설계는 [architecture.md](architecture.md)에 있고, 처음 세 걸음은 컨테이너에서 돌려 보았습니다.
+5일차 교안 22쪽의 예시문은 시뮬레이터 줄에 "ROS 는 쓰지 않는다"고 적습니다. 학습자는 2026-12-01에 ROS 2를 쓰기로 정했습니다. 이 표는 "세 팀 공통"의 환경이므로, 다른 선택을 하려면 강사의 동의가 필요합니다. 강사의 동의는 2026-12-01에 받았습니다. ROS 2 없이 도는 부분(코어, 테스트, 확인 코드)은 예시문의 환경에서도 그대로 돕니다. 설계는 [architecture.md](architecture.md)에 있고, 처음 세 걸음은 컨테이너에서 돌려 보았습니다.
 
 ## 두 열이 다른 까닭
 
@@ -60,7 +60,7 @@
 | MuJoCo를 얹은 이미지 | `python-book-ros:lyrical-sys`. 3.76 GB. 2026-12-01에 수업 저장소의 `ros/Dockerfile.sys` 사본으로 만들었고 35초 걸렸습니다. ROS 2 패키지 200개. MuJoCo 3.17.0, control_msgs 6.10.0, pip 25.1.1이 더해지고 `MUJOCO_GL=osmesa`가 걸립니다. `mujoco-menagerie`는 없습니다 | `docker build`의 기록, 컨테이너 안의 명령 |
 | 띄우는 명령 | WSL의 셸에서 저장소 맨 위로 간 뒤 `docker run -it --rm -v "${PWD}:/src" -w /src python-book-ros:lyrical-sys`. 수업 판은 `--network none`을 더합니다 | 수업 저장소의 `docker-run.sh`, `src/05-ros2-basics/b02_docker_run_windows.ps1` |
 
-Windows의 `C:` 드라이브는 WSL에서 `/mnt/c`입니다. 이 초안의 실행은 터미널 없이 했습니다. `-it`를 빼고 명령 끝에 `bash <스크립트>`를 붙였습니다. 컨테이너에서 돌린 명령과 출력은 [architecture.md](architecture.md)의 "컨테이너에서 실행한 명령"에 있습니다.
+Windows의 `C:` 드라이브는 WSL에서 `/mnt/c`입니다. 이 초안의 실행은 터미널 없이 했습니다. `-it`를 빼고 명령 끝에 `bash <스크립트>`를 붙였습니다. 학습자는 같은 날 저녁에 `-it`를 붙여 컨테이너에 들어가 확인 코드와 두 확인 스크립트를 쳤고, 결과가 같았습니다. 컨테이너에서 돌린 명령과 출력은 [architecture.md](architecture.md)의 "컨테이너에서 실행한 명령"에 있습니다.
 
 ### `--network none`이 하는 일
 

@@ -158,6 +158,39 @@ def take_title(html: str) -> tuple[str, str]:
     return html[:m.start()] + html[m.end():], m.group(0).strip()
 
 
+DOCUMENT = re.compile(r"\A\s*(?:<!doctype[^>]*>\s*)?<html\b([^>]*)>\s*<head\b[^>]*>(.*?)</head>\s*"
+                      r"<body\b([^>]*)>(.*)</body>\s*</html>\s*\Z", flags=re.DOTALL | re.IGNORECASE)
+OWN_METAS = re.compile(r'<meta\s+charset\b[^>]*>\s*|<meta\s+name="viewport"[^>]*>\s*', flags=re.IGNORECASE)
+
+
+def split_document(text: str) -> dict | None:
+    """A source that is a whole document of its own (doctype, html, head, body), such as a page made outside this
+    kit and kept as it is (the lab copy's loader, key labcopy). Returns its language, title, the rest of its head
+    (the site writes its own charset and viewport metas), the attributes of its body element and the body's
+    content, so that the site copy is one document again. None for a page without a skeleton of its own."""
+    m = DOCUMENT.match(text)
+    if not m:
+        return None
+    head, title = take_title(m.group(2))
+    lang = re.search(r'\slang="([^"]*)"', m.group(1))
+    return {"lang": lang.group(1) if lang else "ko", "title": title, "head": OWN_METAS.sub("", head).strip(),
+            "body_attrs": m.group(3).rstrip(), "body": m.group(4)}
+
+
+def insert_family(html: str, key: str, pages: dict, joined: set, root: str) -> tuple[str, int]:
+    """The family box (nav.family_html) right after the page's first </header>, the end of its title block.
+    Returns (html, 1), or (html, 0) for a page outside every family."""
+    box = nav.family_html(key, pages, joined, root)
+    if not box:
+        return html, 0
+    for start, end in outside_raw(html):
+        found = html.find("</header>", start, end)
+        if found >= 0:
+            cut = found + len("</header>")
+            return html[:cut] + "\n" + box + html[cut:], 1
+    raise SystemExit(f"build_site.py: {key}: a page of a family needs a </header> to put the family box after")
+
+
 def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dict]:
     """The site copy of page `key` and a report of what changed."""
     known = nav.by_key(pages)
@@ -166,29 +199,56 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
     root = "" if main else "../" * page["site_path"].count("/")
     text = strip_skeleton((SP / page["source"]).read_text(encoding="utf-8"))
     report = {"key": key}
+    doc = split_document(text)
+    if doc and main:
+        raise SystemExit(f"build_site.py: {key}: the main page must stay skeleton-free")
+    if doc:
+        text = doc["body"]
+        report["document"] = True
     text, report["links_rewritten"] = rewrite_links(text, pages, joined, root)
     text, report["see_also"] = see_also.insert(text, key, pages, joined, root, links)
     text, report["lab_rebased"] = rebase_lab(text, page["site_path"].count("/"))
     text, report["slide_links"] = decks_site.link_lab_refs(text, root)
     text, report["strips"] = decks_site.insert_strips(text, key, root)
+    text, report["family"] = insert_family(text, key, pages, joined, root)
     if main and 'id="site-pages"' not in text:
         end = text.find("</header>")
         cut = end + len("</header>") if end >= 0 else first_visible(text)
         text = text[:cut] + "\n" + nav.set_list_html(key, pages, joined, root) + "\n" + text[cut:]
         report["set_list"] = True
     bar = nav.nav_html(key, pages, joined, root) + nav.fit_script()
+    if page.get("keeps_nav"):
+        # The page's own script replaces the whole body (the lab copy's loader opens the lab that way): put the bar
+        # back each time, so the way back to the site stays.
+        bar += nav.keep_bar_script()
+        report["keeps_nav"] = True
+    if page.get("site_note"):
+        bar += nav.note_html(page["site_note"])
+        report["site_note"] = True
     script = nav.script(key, pages, joined)
-    text, title = take_title(text)
+    if doc:
+        title, head, body_attrs, lang = doc["title"], doc["head"], doc["body_attrs"], doc["lang"]
+    else:
+        text, title = take_title(text)
+        head, body_attrs, lang = "", "", "ko"
     cut = first_visible(text)
     css = nav.CSS + (decks_site.STRIP_CSS if report["strips"] else "")
+    if page.get("site_css"):
+        # A stylesheet that only the site copy of this page needs (the lab copy: the lab's full-window layout under
+        # the bar). It is written for its page and kept next to its source.
+        css += "\n" + (SP / page["site_css"]).read_text(encoding="utf-8").strip() + "\n"
+        report["site_css"] = True
     if main:
         # The site's title replaces the page's own; the Artifact tool reads it from the first 8 KB.
         html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n<style>{css}</style>\n"
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
-        html = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
+        # A whole-document source keeps its head elements (import map, stylesheets, styles) in the head, after the
+        # site's, and its body attributes on the one body element.
+        html = (f'<!doctype html><html lang="{nav.esc(lang)}"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-                f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}<style>{css}</style></head><body>\n"
+                f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}<style>{css}</style>"
+                + (f"\n{head}\n" if head else "") + f"</head><body{body_attrs}>\n"
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n</body></html>\n")
     hits = forbidden_hits(html)
     if hits:
@@ -266,6 +326,11 @@ def build(keys: list) -> list:
         print(f"{k}: {page['site_path']} {target.stat().st_size} bytes, links rewritten {report['links_rewritten']}, "
               f"see-also boxes {report['see_also']}, lab rebased {report['lab_rebased']}, "
               f"slide links {report['slide_links']}, slide strips {report['strips']}"
+              + (", whole document" if report.get("document") else "")
+              + (", bar kept" if report.get("keeps_nav") else "")
+              + (", site note" if report.get("site_note") else "")
+              + (", site stylesheet" if report.get("site_css") else "")
+              + (", family box" if report.get("family") else "")
               + (", page list added" if report.get("set_list") else ""))
         for path, source in page_assets(page).items():
             dest_rel = site_path_of_asset(page, path)

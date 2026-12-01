@@ -1765,6 +1765,502 @@
    }
   ]
  },
+ "detgrad": {
+  "source": "detgrad/detgrad.html",
+  "anchors": [
+   {
+    "id": "intro",
+    "heading": "행렬식(determinant)은 정사각 행렬이 나타내는 선형변환이 넓이·부피를 몇 배로 바꾸는지(부호는 방향이 뒤집혔는지)를 알려 주는 하나의 수이고, 그레이디언트(gradient)는 다변수 함수의 편미분을 모은 벡터로서 어떤 단위 방향 u로의 변화율이든 내적 ∇f·u 하나로 계산하게 해 주는 도구다.",
+    "level": 0,
+    "tag": "section"
+   },
+   {
+    "id": "toc-h",
+    "heading": "차례",
+    "level": 2,
+    "tag": "h2"
+   },
+   {
+    "id": "s1",
+    "heading": "행렬식은 선형변환이 넓이와 부피를 몇 배로 바꾸는지 잰다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s1-1",
+    "heading": "단위 정사각형 하나의 운명이 모든 도형의 배율을 정한다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s1-2",
+    "heading": "여섯 가지 계산법이 같은 수를 내는 이유는 '유일성' 정리다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s1-3",
+    "heading": "곱의 법칙과 \"det=0\"이 뜻하는 것",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s1-4",
+    "heading": "컴퓨터는 행렬식을 정의대로 계산하지 않는다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s2",
+    "heading": "다변수 함수에서는 방향이 무한히 많아져 1변수 정리 여럿이 깨진다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s3",
+    "heading": "편미분은 나머지 변수를 상수로 얼린 단면의 기울기다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s3-1",
+    "heading": "편미분이 있다고 미분가능한 것은 아니다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s4",
+    "heading": "나블라(∇)는 편미분을 담은 연산자이지 진짜 벡터가 아니다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s5",
+    "heading": "그레이디언트는 모든 방향의 변화율을 내적 하나로 압축한 벡터다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s5-1",
+    "heading": "정의는 두 가지 순서로 배운다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s5-2",
+    "heading": "방향 미분이 '가장 가파른 방향'을 증명한다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s5-3",
+    "heading": "그레이디언트는 등위선에 수직이다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s5-4",
+    "heading": "정리가 말하지 않는 세 가지",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6",
+    "heading": "연쇄 법칙은 변화율의 곱이고, dy/dx 약분은 정리가 허락한 곳에서만 통한다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s6-1",
+    "heading": "변화율은 곱해지고, 경로가 여럿이면 더해진다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6-2",
+    "heading": "분수처럼 약분해도 되는 수학적 전제",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6-3",
+    "heading": "약분이 깨지는 네 곳",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6-4",
+    "heading": "역전파는 나누지 않고 곱하고 더한다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s7",
+    "heading": "야코비 행렬 하나가 그레이디언트·행렬식·연쇄 법칙을 꿴다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s8",
+    "heading": "경사 하강법은 −∇L로 걷지만 보폭의 상한은 헤세 행렬이 정한다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s9",
+    "heading": "로봇 팔의 야코비 행렬식이 0이 되면 손끝은 한 방향을 잃는다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "end",
+    "heading": "결론",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "formulas",
+    "heading": "핵심 공식 한눈에 보기",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "check",
+    "heading": "스스로 점검하기",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "reading",
+    "heading": "추천 학습 자료",
+    "level": 2,
+    "tag": "section"
+   }
+  ]
+ },
+ "symbols": {
+  "source": "symbols/symbols.html",
+  "anchors": [
+   {
+    "id": "intro",
+    "heading": "‖x‖처럼 막대를 두 겹으로 두른 기호는 노름(norm)이다. 절댓값 |x|를 벡터·행렬·함수로 넓힌 '길이'로서, 0벡터만 길이가 0이고, ‖αx‖=|α|‖x‖로 늘어나며, 삼각 부등식 ‖x+y‖≤‖x‖+‖y‖를 지키는 함수라면 무엇이든 노름이고, 실수의 절댓값은 그 1차원 특수 경우다.",
+    "level": 0,
+    "tag": "section"
+   },
+   {
+    "id": "toc-h",
+    "heading": "차례",
+    "level": 2,
+    "tag": "h2"
+   },
+   {
+    "id": "s1",
+    "heading": "두 줄 막대 ‖x‖는 절댓값을 벡터로 넓힌 '길이'다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s1-1",
+    "heading": "세 가지 공리가 '길이다움'을 정의한다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s1-2",
+    "heading": "물리에서 노름은 크기이고, 노름의 제곱은 에너지다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s2",
+    "heading": "ℓ₁·ℓ₂·ℓ∞와 행렬 노름은 '무엇을 길이로 칠 것인가'의 선택이다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s2-1",
+    "heading": "단위공의 모양이 노름의 성격을 보여 준다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s2-2",
+    "heading": "행렬 노름은 행렬이 벡터를 '얼마나 늘이는가'를 잰다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s3",
+    "heading": "막대가 두 겹인 이유는 홑막대가 이미 너무 바빴기 때문이다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s3-1",
+    "heading": "1841년에 시작된 홑막대의 두 가지 일",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s3-2",
+    "heading": "'노름'이라는 말과 ‖·‖ 기호의 계보",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s3-3",
+    "heading": "쓰고 읽기: ‖는 ∥도 ||도 아니다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s4",
+    "heading": "ML과 로봇에서 노름은 기울기의 크기·규제·클리핑·마진·조건수를 잰다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s5",
+    "heading": "그리스 문자의 '라틴 문자 대응'은 이름·소리·역사·모양 네 가지다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s5-1",
+    "heading": "페니키아 문자에서 그리스 문자를 거쳐 라틴 문자로",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s5-2",
+    "heading": "η 하나로 보는 네 가지 대응",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s5-3",
+    "heading": "24자 한눈에 보기: 이름·읽기·전사·글꼴",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s5-4",
+    "heading": "생김새가 같은 글자, 글꼴만 다른 글자",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6",
+    "heading": "기호의 뜻은 글자가 아니라 분야와 저자가 정한다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s6-1",
+    "heading": "대문자와 소문자는 남남이고, 표준은 물리량에만 있다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6-2",
+    "heading": "η가 학습률이 된 계보",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6-3",
+    "heading": "물리학과 통계학의 η",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s6-4",
+    "heading": "네 가지 맥락에서 겹치는 기호 풀기",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s7",
+    "heading": "소프트맥스는 점수를 볼츠만 분포로 바꾸는 '부드러운 arg max'다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s7-1",
+    "heading": "지수로 키우고 합으로 나눈다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s7-2",
+    "heading": "물리적 의미: 로짓은 음의 에너지, 분모는 분배 함수",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s7-3",
+    "heading": "같은 식이 네 번 발견되었다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s7-4",
+    "heading": "평행이동 불변성, 온도, 로그-합-지수",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s8",
+    "heading": "소프트맥스의 야코비 행렬식은 늘 0이고, 크로스 엔트로피를 만나면 s−y만 남는다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s8-1",
+    "heading": "야코비 행렬식이 언제나 0인 이유",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s8-2",
+    "heading": "s−y: 로그가 지수를 지운다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s8-3",
+    "heading": "최댓값을 빼고, 로그는 따로 계산한다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s9",
+    "heading": "분류에서 어텐션까지, 소프트맥스의 쓰임새는 '온도' 하나로 이어진다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s10",
+    "heading": "시그모이드는 모양의 이름이고, 로지스틱 함수는 그 대표 선수다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s10-1",
+    "heading": "S자 곡선의 가족",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s10-2",
+    "heading": "로지스틱 함수의 세 매개변수와 표준형 σ",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s10-3",
+    "heading": "σ의 성질: 대칭, σ(1−σ), 로짓, tanh, 소프트플러스",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s11",
+    "heading": "로지스틱 곡선은 '자기 강화 × 남은 여유'와 '두 상태의 로그 오즈'에서 나온다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s11-1",
+    "heading": "시간 속의 S자: 인구, 자가촉매, 전염병",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s11-2",
+    "heading": "평형 속의 S자: 두 상태계, 페르미–디랙, 용량–반응",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s11-3",
+    "heading": "이름의 역사: 'logistique'에서 'logit'까지",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s12",
+    "heading": "머신러닝에서 시그모이드는 은닉층을 떠나 출력층과 게이트에 남았다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s12-1",
+    "heading": "로지스틱 회귀와 이진 크로스 엔트로피: 또 하나의 \"출력 − 목표\"",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s12-2",
+    "heading": "은닉층에서 물러난 이유: σ′≤¼의 곱",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s12-3",
+    "heading": "게이트와 자기 게이팅: σ가 살아남은 자리",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s12-4",
+    "heading": "안정적으로 계산하고, 로봇의 지도에도 쓴다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s13",
+    "heading": "세 함수는 한 가족이고, 로그-합-지수가 노름까지 잇는다",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "s13-1",
+    "heading": "시그모이드는 클래스가 둘인 소프트맥스다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "s13-2",
+    "heading": "로그-합-지수 하나에서 모두 나온다",
+    "level": 3,
+    "tag": "h3"
+   },
+   {
+    "id": "end",
+    "heading": "결론",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "formulas",
+    "heading": "핵심 공식과 기호 한눈에 보기",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "check",
+    "heading": "스스로 점검하기",
+    "level": 2,
+    "tag": "section"
+   },
+   {
+    "id": "reading",
+    "heading": "추천 학습 자료",
+    "level": 2,
+    "tag": "section"
+   }
+  ]
+ },
  "linalg": {
   "source": "linalg/source.html",
   "anchors": [
@@ -2049,5 +2545,9 @@
     "tag": "h2"
    }
   ]
+ },
+ "labcopy": {
+  "source": "labcopy/source.html",
+  "anchors": []
  }
 }
