@@ -18,7 +18,9 @@ saving the model to a file, which this project does not do.
 
 What was run on 2026-12-01: this script with MuJoCo 4.0.1 and mujoco-menagerie
 2026.11.4 on Windows 11, under Python 3.14.10 and Python 3.15.2. Every line passed
-and the two outputs were the same.
+and the two outputs were the same. In the ROS 2 container of the course
+(python3 scripts/check_scene.py, Python 3.14.4) every line passed too: with
+MuJoCo 4.0.1 the output was the same, with MuJoCo 3.17.0 only the last line differed.
 """
 
 import hashlib

@@ -522,3 +522,123 @@ team:platform과 team:revise의 결과를 다른 눈으로 다시 확인하고 �
 - 뷰어, 한 판에서 네 블록을 잇달아 옮기는 것, 수납장에 블록이 있을 때 둘째를 놓는 것, 카메라로 찾은 위치로 집는 것.
 - `platform.md` 5절의 "관절 공간에서 곧게 보간하면 수직선에서 1.7~2.2 mm 벗어난다"는 숫자는 다시 재지 않았습니다.
 - 스크래치의 도구와 출력은 지워질 수 있습니다.
+
+## team:ros2 (2026-12-01, 14:23~15:50)
+
+ROS 2 설계를 수업의 컨테이너에서 실제로 돌리고, 돌려 본 결과로 초안을 고치고, 설계의 처음 세 걸음을 돌아가는 코드로 만든 기록입니다. 앞의 절들과 이 절이 다르면 이 절이 맞습니다. 게시한 것은 없습니다. 쓴 곳은 `repo/`, `notes.md`(프로젝트를 설명하는 부분, 제목은 그대로), 이 문서, 스크래치의 `ros24/`와 `run4/team-ros2.progress.md`뿐입니다. 학습자의 저장소, 수업 저장소, WSL의 홈 폴더에는 쓰지 않았습니다. 커밋과 푸시도 하지 않았습니다.
+
+### 앞 절에서 바뀐 사실
+
+- "이 PC에는 Docker와 ROS 2가 없다"는 지난 내용입니다. Docker 29.10.1이 WSL 2(Ubuntu 26.04.1) 안에 있습니다. Windows의 PATH에는 `docker`가 없습니다. 학습자가 2026-12-01 14:13쯤 알려 준 명령(`docker run -it --rm -v "${PWD}:/src" -w /src python-book-ros:lyrical`)으로 수업의 컨테이너가 열립니다.
+- "ROS 2는 한 줄도 실행하지 못했다"도 지난 내용입니다. 처음 세 걸음을 실행했습니다. `simulator` 노드와 `arm` 노드의 첫 판이 돕니다. 나머지 노드는 아직 설계입니다.
+- `repo/` 아래 파일은 40개입니다(30개에서 열이 늘었습니다). Markdown은 12개 그대로입니다. 파이썬 파일은 16개(`scripts/` 8, `src/` 3, `tests/` 2, `ros2/` 3), 셸 스크립트는 3개입니다.
+- `uv run pytest -q tests`는 23 passed입니다(판정 9개와 코어 14개). 앞 절의 "9 passed"는 판정 테스트만의 수입니다. 코어의 테스트는 모델(`.menagerie/`)이 있어야 돌고, 없으면 `9 passed, 14 errors`와 받는 명령을 찍습니다.
+- `repo/docs/architecture.md`의 제목 "컨테이너에서 해 볼 명령"은 "컨테이너에서 실행한 명령"이 되었습니다. 새 제목 "컨테이너에서 확인한 타입"이 생겼습니다.
+- 녹화의 `joint_command`는 51개입니다. team:revise:check가 적은 50개는 실행에서 틀린 것으로 드러났습니다.
+- 수업 저장소의 HEAD는 `302127d`입니다(2026-12-01 14:24에 봄). `ros/`, `docker-run.sh`, `src/05-ros2-basics/`, `src/06-urdf/`는 커밋 `df29467`과 같습니다. `docker-run.sh`에는 `--network none`이 없고, `b02_docker_run_windows.ps1`에는 있습니다.
+- 수업 저장소와 학습자의 저장소 모두 git 설정 `core.autocrlf`가 `true`입니다. 수업 저장소를 `git archive`로 꺼내면 줄 끝이 CRLF가 됩니다. 커밋된 바이트 그대로 꺼내려면 `git -c core.autocrlf=false -c core.eol=lf archive`를 씁니다.
+
+### 한 일
+
+- 이미지 `python-book-ros:lyrical-sys`를 수업 저장소의 `ros/Dockerfile.sys`(HEAD의 blob `67e855f`) 사본으로 만들었습니다(14:24, 35초).
+- 코드 열 파일을 새로 썼습니다. 코어 `src/robo_cleaner/simulation.py`(`DeskSimulation`), 테스트 `tests/test_simulation.py`(14개), `scripts/lockstep_replay.py`, 노드 `ros2/nodes/simulator_node.py`와 `ros2/nodes/arm_node.py`, `ros2/robo_cleaner_launch.py`, `ros2/build_ws.sh`, 증거를 찍는 `ros2/check_step2.sh`와 `ros2/check_step3.sh`, `.gitattributes`입니다.
+- 문서 열두 개 가운데 열한 개를 고쳤습니다. `architecture.md`와 `env.md`는 크게 다시 썼고, `platform.md`, `README.md`, `scene.md`, `requirements.md`, `register.md`, `roadmap.md`, `concept.md`, `charter.md`, `functions.md`는 문장 몇 개를 고쳤습니다. `problem.md`는 그대로입니다.
+- 코드의 주석 세 곳을 고쳤습니다(`scenes/desk_v0.xml`, `scripts/check_scene.py`, `scripts/fetch_model.py`). 동작과 출력은 그대로입니다.
+- `notes.md`는 아홉 곳을 고쳤습니다. 맨 위 문단, "**ROS 2.**" 문단, 정할 것의 2번과 3번, 1일차와 4일차와 5일차의 "내 프로젝트 초안"입니다. 제목 36줄과 줄 수 493은 그대로입니다.
+- `src/robo_cleaner/__init__.py`, `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`는 건드리지 않았습니다.
+
+### 컨테이너에서 실행한 것과 결과
+
+모두 스크래치의 사본을 마운트해서 돌렸습니다. 컨테이너는 `--rm`이고, 따로 적지 않으면 `--network none`입니다. 터미널 없이(`-it` 없이) 스크립트를 넘겨 실행했습니다.
+
+| 무엇 | 결과 |
+| --- | --- |
+| 환경 확인(`b03_env_check.sh`의 네 줄) | `lyrical`, `Python 3.14.4`, `rmw_fastrtps_cpp`. 패키지 수는 `lyrical-sys` 200, 기본 이미지 199(원고는 197) |
+| 장면 확인(`python3 scripts/check_scene.py`, `lyrical-sys`) | `5 0.5`와 PASS 37줄, 종료 코드 0. Windows의 출력과 마지막 줄만 다름(`MuJoCo 3.17.0`) |
+| 나머지 코드(`lyrical-sys`) | pytest 23 passed. `measure_arm.py`는 첫 줄만 다름. 집기 시험 다섯 번 모두 PASS이고 숫자 하나가 다름(`block_red_1`이 수납장 가운데에서 3 mm, Windows는 4 mm). 그림 두 장이 그려짐(osmesa). `describe_arm.py`와 `fetch_model.py`는 `mujoco_menagerie`가 없어서 종료 코드 1 |
+| MuJoCo 4.0.1을 얹은 시험 이미지 | 같은 명령의 출력이 Windows와 글자까지 같음(pytest의 걸린 시간과 판을 찍는 줄만 다름). `describe_arm.py`와 `fetch_model.py`도 돎 |
+| `pip3 install mujoco==4.0.1`을 3.17.0 위에 그냥 올리기 | 설치는 되지만 `import mujoco`가 `ImportError`(`mujoco-core`의 바인딩이 없거나 깨졌다는 글). 옛 패키지를 먼저 지우면 됨 |
+| 모델 폴더 | Windows에서 받은 `.menagerie/`를 컨테이너가 그대로 읽음. 시험 이미지에서 네트워크를 켜고 받은 24개 파일은 Windows에서 받은 것과 sha256이 같음. `--network none`에서는 `FAIL could not fetch`와 종료 코드 1 |
+| `--network none` 다섯 경우 | 한 컨테이너 안의 두 프로세스는 서로 봄. `docker exec`의 둘째 셸도 봄. 따로 띄운 둘째 컨테이너는 보지 못함. 옵션 없이 띄운 두 컨테이너는 서로 봄(`ROS_DOMAIN_ID`가 같을 때). 다르면 보지 못함 |
+| 타입(`ros2 interface show`, 24개) | 모두 있음. 설계가 쓰는 칸이 있음. `control_msgs`는 `lyrical-sys`에만 있음(50개). `sensor_msgs/msg/Image`에는 `ros2 interface show`가 `CompressedImage`의 글을 찍음(파일과 파이썬 클래스는 맞음) |
+| 수업의 5장 예제 열한 개 | 모두 종료 코드 0. `b16`, `b18`, `b19`, `b21`, `b22`가 원고와 같고, `b25`와 `b26`은 슬라이드의 숫자(262, 0.000, 20.927)와 같음. `ros2 bag`이 됨(mcap) |
+| 수업의 6장 예제 `b12`, `b14`, `b16` | 새 컨테이너에서 하나씩 돌리면 원고와 같음. 한 컨테이너에서 잇달아 돌리면 `b14`의 노드가 남아 `b16`의 tf2 답이 달라짐 |
+| `ros2/check_step2.sh` | 확인 줄 3개가 모두 PASS(두 이미지). 1초 타이머가 시뮬레이션 시각 1.00, 2.00, 3.00초에 불림 |
+| `ros2/check_step3.sh` | 확인 줄 11개가 모두 PASS(두 이미지). 두 노드의 관절 각도 51줄이 한 프로세스의 것과 글자까지 같음. `arm`을 끄면 시계가 멈추고 켜면 이어 감. 옛 시각의 명령은 버려지고, 지금 시각의 명령은 정확히 한 걸음(0.02초)을 감 |
+| 일부러 심은 결함 셋 | `check_step3.sh`가 셋 모두 종료 코드 1(각도를 1e-9 rad 틀리게 보내는 `arm`, 시각을 보지 않는 `simulator`, 명령을 두 번 쓰는 `simulator`) |
+| 그 밖의 측정 | 록스텝은 벽시계 1초에 시뮬레이션 25~34초. 혼자 가기에서 `/clock`은 초당 49.9번. 640×480 컬러 한 장 0.10초쯤, 깊이 0.05초쯤, `mj_step` 200번 0.004초. CRLF로 바꾼 `build_ws.sh`는 `$'\r': command not found` |
+
+Windows 쪽입니다. `repo/`의 새 사본 둘(CPython 3.14.10, 그리고 학습자의 설정 세 파일을 넣은 3.15.2)과, 학습자 저장소의 파일 사본 위에 제안을 얹은 것(3.15.2)에서 `uv sync --locked`, 모델 받기, pytest(23 passed), 확인 코드(PASS 37줄), 측정, 집기 시험 다섯 번, 그림, `lockstep_replay.py`, `ruff check .`, `ruff format --check .`이 모두 통과했습니다. 두 파이썬의 출력은 판을 찍는 줄과 pytest의 걸린 시간만 다릅니다. 주석을 고친 뒤에도 `check_scene.py`와 측정과 집기의 출력은 고치기 전과 글자까지 같습니다.
+
+### 실행이 고친 것
+
+- 녹화의 메시지 수(50이 51로). `arm`은 마지막 상태에도 답하고, `simulator`는 그 답을 쓰지 않습니다.
+- 이 컨테이너의 rclpy(10.0.11)에는 로거의 `warn()`이 없습니다. `warning()`을 써야 합니다. 첫 판의 `simulator`는 옛 시각의 명령을 받는 순간 `AttributeError`로 죽었습니다.
+- `/tf`와 `/tf_static`의 타입은 `tf2_msgs/msg/TFMessage`입니다. 설계의 표를 고쳤습니다.
+- `arm`이 유지할 자세의 기본값을 시작 키프레임과 같게 했습니다(둘 다 `standby`). 증거는 `keyframe:=ready`로 봅니다.
+- 설계의 배치에 `check_step2.sh`, `check_step3.sh`, `.gitattributes`를 더했습니다.
+- `ruff format`은 노드 파일의 `except (A, B):`를 괄호 없는 꼴로 고칩니다(3.14와 3.15 두 설정 모두). 그 꼴로 컨테이너의 3.14.4에서 돕니다.
+
+### 이미지와 컨테이너
+
+- 남긴 이미지: `python-book-ros:lyrical-sys`(ID `c03d374afa30`, 3.76 GB). 수업의 이미지이고 이 프로젝트의 노드가 여기서 돕니다.
+- 만들었다가 지운 이미지: `robo-cleaner-try:mj401`(MuJoCo 4.0.1을 얹은 것), `robo-cleaner-try:mj401-upgrade`(한 번에 올려서 깨진 것). 15:42에 `docker images`로 없는 것을 보았습니다.
+- 손대지 않은 것: `python-book-ros:lyrical`(학습자가 2026-11-19에 만든 것), `hello-world`, 학습자의 컨테이너 다섯(그 가운데 `angry_kalam`은 떠 있습니다). 볼륨과 네트워크도 건드리지 않았습니다. prune은 하지 않았습니다.
+- 내 컨테이너는 남아 있지 않습니다. 한 번은 이름 없이 띄운 내 컨테이너가 끝나지 않아 ID로 멈췄습니다(14:57쯤, 시간 한도 없이 `ros2 topic echo --once`를 기다린 탓). 그 뒤로는 모든 컨테이너에 `ros24-<번호>` 이름과 시간 한도를 붙였습니다.
+
+### 증거 파일
+
+스크래치 `ros24/` 아래이고 지워질 수 있습니다.
+
+- 문서가 인용한 실행: `p1/ev/logs/`(`s1_env_{base,sys,mj401}.log`, `s1_code_{sys,mj401}.log`, `s3_types_sys.log`, `s3_image_sys.log`, `cmd7_sys.log`, `step2_*.log`, `step3_*.log`), 출력은 `p1/ev/out/`.
+- 마지막 파일로 다시 한 실행: 컨테이너 `p3/ev/logs/`와 `checks/p3_summary.txt`, Windows `out/pC-win314`, `out/pC-win315`, `out/overlay2`. 그 뒤에 바뀐 것은 `architecture.md`의 숫자 하나(록스텝의 빠르기 28이 25로)뿐입니다.
+- 이미지 빌드: `logs/01_build_sys.log`, `logs/04_build_mj401-upgrade.log`(깨진 것), `logs/05_build_mj401.log`. 시험 이미지의 Dockerfile은 `build-mj401/Dockerfile`.
+- 네트워크 시험: `logs/08_net_test.log`. 수업 예제: `w4/ev/logs/`, `w4/ev/out/`, 원고와 견준 것 `logs/09_ch5_vs_manuscript.txt`와 `logs/10_ch6alone_vs_manuscript.txt`.
+- 결함을 심은 사본: `w6a`, `w6b`, `w6c`의 `ev/logs/planted_step3.log`. `warn()`으로 죽은 기록: `w5/ev/logs/dbg_stale_1.log`. CRLF와 그림 시간: `w5/ev/logs/exp_crlf_render_sys.log`.
+- 문서 검사: `checks/final_docs.txt`. 끝난 뒤의 sha256: `repo_final.sha256`(40개), `proj-merged.sha256`(24개).
+- 도구: `run.sh`, `run2.sh`(컨테이너 실행), `tools/`(`proof_setup.sh`, `proof_container.sh`, `proof_windows.sh`, `runall.sh`, `cmp_runs.py`, `blocks_vs_logs.py`, `learner_lines.py`, `build_merged.py`, `plant.py`).
+
+### 검사
+
+- 문구 규칙. 앞 단계의 두 검사기(`revise4/tools/copycheck.py`, `revisecheck4/tools/copyrules.py`)로 `repo/`의 Markdown 12개, `notes.md`, `merge-report.md`를 보았습니다. 걸린 것은 앞 절부터 있던 1건(`functions.md`의 "물건마다.")뿐입니다.
+- 번호 사슬(`revise4/tools/chain_check.py`): 실패 0. 쪽 인용(`revise4/tools/cite_check.py`): 인용 198곳, 서로 다른 쪽 73개, 실패 0. 새로 인용한 쪽은 없습니다.
+- 문서의 출력 블록 일곱 개와 Dockerfile 블록은 줄마다 증거 파일에 있습니다(`tools/blocks_vs_logs.py`).
+- 학습자가 쓴 줄(`revise4/proj-now`와 `proj-head`에 있고 `team-install-base-2`에 없는 줄)은 하나도 바뀌지 않았습니다(`tools/learner_lines.py`).
+- 새 코드에는 한글이 없습니다. 글 파일은 모두 줄 끝이 LF입니다.
+
+### 학습자의 저장소에 넣을 제안(주 세션이 볼 것)
+
+- `ros24/proj-merged/`: 24개 파일(새 파일 10, 바뀌는 파일 14). 모두 `repo/`의 같은 파일과 바이트가 같습니다. 파이썬 설정 세 파일과 `.gitignore`는 들어 있지 않습니다.
+- `ros24/merge-report.md`: 학습자가 읽을 글입니다. 무엇이 바뀌는지, 학습자의 문장에서 나온 두 문장이 어떻게 바뀌는지, 옮긴 뒤 한 번 할 일, 지금 있는 Docker 이미지를 적었습니다.
+- `ros24/proj-base.sha256`: 학습자 저장소의 파일 36개와 sha256입니다(15:31, 15:39, 15:43에 읽었고 세 번이 같았습니다). 2026-12-01 09:30에 넣은 초안을 학습자가 그 뒤에 고친 곳은 없었습니다(충돌 0).
+- 다음 맞춤의 바탕은 이 단계가 끝난 `repo/`입니다. `team-install-base-3`은 건드리지 않았습니다.
+- 옮긴 뒤 학습자의 저장소에서 `uv sync`는 필요 없습니다(의존성이 그대로입니다). `uv run pytest -q tests`가 23 passed여야 합니다.
+
+### 페이지 단계가 알아야 할 것(앞 절에 더해서)
+
+- `architecture.md`: 노드 표가 다섯 열이 되었습니다("지금(2026-12-01)" 열). 새 표 "컨테이너에서 확인한 타입"은 세 열입니다. "컨테이너에서 실행한 명령"은 번호 목록 1~9이고, 목록 안에 세 칸 들여 쓴 코드 블록이 있습니다. 6번의 출력 블록에는 탭 문자와 빈 줄이 있고, 8번의 출력 블록에는 줄 끝에 빈칸 하나가 있습니다(실제 출력 그대로입니다). 목록 뒤에 수업 예제의 표(세 열)가 있습니다. "처음 세 걸음"의 표 뒤에 글머리 목록이 둘 있습니다.
+- `architecture.md`의 "시뮬레이션과 시간"은 글머리마다 "(실행함)", "(설계)", "(실행에서 본 것)"이 붙어 있습니다. 위 첨자 문자가 한 곳 있습니다(5×10⁻²¹).
+- `env.md`: "ROS 2 환경" 아래에 `###` 제목 셋이 생겼습니다. 첫 제목에는 코드 글자가 들어 있습니다(`--network none`이 하는 일). 굵은 글씨로 시작하는 문단 셋, `text` 블록 하나(줄 끝에 역슬래시가 있는 Dockerfile), 다섯 열의 표가 있습니다.
+- `README.md`: 새 `##` 제목 "컨테이너에서(ROS 2)"와 폴더 표의 `ros2/` 줄이 생겼습니다.
+- 출력 블록 가운데 한글이 든 것은 여전히 수업의 `b03_env_check.sh`의 네 줄뿐입니다. 이번에는 이 PC의 컨테이너에서 나온 출력입니다. 앞 판에 있던 원고의 출력 블록 둘(`PointStamped`, `b12_rsp.sh`)은 이 프로젝트의 출력으로 바뀌었습니다.
+- 셸 스크립트 셋(`ros2/*.sh`)과 `.gitattributes`가 새 파일 종류입니다. 페이지가 코드를 싣는다면 이 넷을 다룰 수 있어야 합니다.
+- 페이지가 적을 말: 작업 폴더가 이 초안과 같은지는 주 세션이 제안을 옮긴 뒤에 정해집니다. 이 단계가 끝난 때(15:50)에는 학습자의 저장소에 이 단계의 24개 파일이 아직 들어가 있지 않습니다.
+
+### 학습자가 정할 것(고치지 않고 남김)
+
+- 파이썬을 3.14로 낮추는 제안. 설정 세 파일은 그대로 두었습니다. 컨테이너에서 본 것을 `env.md`의 "파이썬 판" 절에 더했습니다. 지금 코드는 3.14.4, 3.14.10, 3.15.2에서 모두 돕니다.
+- 컨테이너의 MuJoCo 판. 두 판의 결과와 권고가 `env.md`에 있습니다. 권고는 "급하지 않고, 숫자를 PC와 맞추고 싶어지면 4.0.1 이미지를 따로 만든다"입니다.
+- ROS 2를 제출물에 넣어도 되는지는 강사가 정합니다(5일차 교안 22쪽).
+- 모범 저장소의 이름과 "Claude가 썼습니다"라는 말. 건드리지 않았습니다.
+- 차터의 묶음 1에서 종류를 나누는 기준, 모델 파일을 커밋할지는 앞 절과 같습니다.
+
+### 확인하지 못한 것과 남은 것
+
+- 대화형 셸. `-it`를 붙여 컨테이너에 들어가 한 줄씩 치는 것은 해 보지 못했습니다(터미널이 없습니다). 문서의 명령 3번과 README의 첫 줄이 그 꼴입니다. `docker exec -it`도 `-it` 없이만 해 보았습니다.
+- 수업 저장소의 `ros/Dockerfile`로 기본 이미지를 다시 만드는 것은 하지 않았습니다. 학습자의 이미지가 있었습니다.
+- 넷째 걸음부터입니다. `MoveArm` 액션과 액션 서버의 스레드, 사진과 `capture` 서비스, `perception`, `task`, `episode_judge`, `logger`, tf2, 한 판의 끝, 안전 개념 S-01~S-05는 만들지 않았습니다.
+- 첫 판의 `arm`은 늘 같은 명령을 보냅니다. 움직이는 목표를 록스텝으로 따라가는 것, 제어 주기 0.02초에서의 집기는 이 저장소의 코드로 시험하지 않았습니다.
+- `ros2 interface show sensor_msgs/msg/Image`가 다른 타입의 글을 찍는 까닭은 조사하지 않았습니다.
+- 교재 24장과 `control_msgs`를 수업이 어떻게 쓰는지는 여전히 읽지 못했습니다.
+- `repo/` 밖의 일입니다. `robotics/en/05-ros2-basics/`와 `en/06-urdf/`의 영문판은 "ROS 없음"으로 돌려 보지 못한 채입니다. 이제 컨테이너에서 돌려 볼 수 있습니다. 이 단계의 일이 아니어서 하지 않았습니다.
+- 스크래치의 증거와 도구는 지워질 수 있습니다.

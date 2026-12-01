@@ -98,7 +98,7 @@ PyPI의 프로젝트 페이지(`https://pypi.org/project/mujoco-menagerie/`)는 
 
 ## 2. 파이썬과 실행 환경
 
-- 수업의 ROS 2 컨테이너는 이미지 `python-book-ros:lyrical`입니다(수업 저장소 커밋 `df29467`의 메시지에 있는 실행 명령). 교재 원고 5장은 그 안의 파이썬을 3.14.4로, NumPy를 우분투가 준 2.3으로 적습니다. 이 PC에는 Docker가 없어서 컨테이너를 열어 보지는 못했습니다. 같은 커밋의 `ros/Dockerfile.sys`는 그 이미지에 `mujoco==3.17.0`을 얹은 이미지 `python-book-ros:lyrical-sys`를 만듭니다([env.md](env.md)의 "ROS 2 환경" 절).
+- 수업의 ROS 2 컨테이너는 이미지 `python-book-ros:lyrical`입니다(수업 저장소 커밋 `df29467`의 메시지에 있는 실행 명령). 교재 원고 5장은 그 안의 파이썬을 3.14.4로, NumPy를 우분투가 준 2.3으로 적습니다. 2026-12-01 오후에 이 PC의 WSL에서 그 컨테이너를 열어 보았고, 파이썬 3.14.4와 NumPy 2.3.5였습니다. 같은 커밋의 `ros/Dockerfile.sys`는 그 이미지에 `mujoco==3.17.0`을 얹은 이미지 `python-book-ros:lyrical-sys`를 만듭니다([env.md](env.md)의 "ROS 2 환경" 절).
 - 학습자의 저장소는 2026-12-01 아침에 파이썬 3.15 이상을 요구했습니다(`pyproject.toml`의 `requires-python`, `.python-version`). 3.14로 낮추는 제안은 [env.md](env.md)의 "파이썬 판" 절에 있습니다.
 - 그래서 같은 저장소를 두 가지로 돌려 보았습니다. 하나는 그대로(CPython 3.15.2)이고, 하나는 `requires-python`을 `>=3.14`로, `.python-version`을 `3.14`로 낮추고 `uv lock`을 다시 한 것(CPython 3.14.10)입니다.
 
@@ -113,7 +113,7 @@ PyPI의 프로젝트 페이지(`https://pypi.org/project/mujoco-menagerie/`)는 
 - 두 환경에서 `uv run robo-cleaner`, `uv run pytest -q tests`(9 passed), `fetch_model.py`(네 번), `check_scene.py`(두 번), `describe_arm.py`, `measure_arm.py`, `pick_place.py`(블록 다섯 개), `render_scene.py`(두 번), `ruff check .`, `ruff format --check .`을 돌렸습니다. 열아홉 번의 표준 출력이 두 환경에서 글자까지 같았습니다. 다른 곳은 pytest가 찍는 걸린 시간(0.01초와 0.02초)뿐입니다. 종료 코드도 같았습니다.
 - 낮춘 쪽의 `uv.lock`은 3.14용 휠 줄이 더해질 뿐이고 패키지의 판은 그대로입니다.
 - 정하는 것은 학습자입니다. ROS 2 노드는 컨테이너의 파이썬(3.14.4)으로 돕니다. 이 PC의 테스트도 같은 3.14로 돌리려면 `requires-python`이 3.14를 받아들여야 합니다. `>=3.14`로 낮춘 환경(Windows의 3.14.10)에서 이 문서의 숫자가 같다는 것까지 확인했습니다.
-- 컨테이너 안에서는 돌려 보지 못했습니다. 수업이 컨테이너에 MuJoCo를 넣는 방식(`ros/Dockerfile.sys`)과, 그 이미지의 판(MuJoCo 3.17.0, NumPy 2.3)에 맞춘 Windows 환경에서 이 저장소를 돌려 본 결과는 [env.md](env.md)에 있습니다.
+- 컨테이너 안에서도 돌려 보았습니다(2026-12-01 오후). 수업이 컨테이너에 MuJoCo를 넣는 방식(`ros/Dockerfile.sys`)으로 만든 이미지(MuJoCo 3.17.0, NumPy 2.3.5)에서 확인 코드, 측정, 집기 시험이 모두 통과했습니다. 이 문서의 출력과 다른 곳은 판을 찍는 줄과 집기 시험의 숫자 하나입니다. `describe_arm.py`는 그 이미지에 `mujoco_menagerie`가 없어서 돌지 않았습니다. MuJoCo 4.0.1을 얹은 시험 이미지에서는 이 문서의 출력과 글자까지 같았습니다. 자세한 것은 [env.md](env.md)의 "ROS 2 환경" 절에 있습니다.
 
 ## 3. 측정
 
@@ -226,7 +226,7 @@ MOVE  step command at carry height, jaws down, time until the frame stays near
 
 | 방법 | 좋은 점 | 고르지 않은 까닭 |
 | --- | --- | --- |
-| 경로로 붙이기(고름) | 장면이 MJCF 파일 하나로 읽힙니다. 4일차 교안 15쪽의 확인 코드를 이 장면에 맞춘 세 줄(`docs/scene.md`)이 그대로 `5 0.5`를 찍습니다. 뷰어 명령도 같은 파일을 읽습니다(뷰어는 열어 보지 않았습니다). 컨테이너는 저장소 폴더를 그대로 보므로(`-v "${PWD}:/src"`) 같은 `.menagerie/`를 씁니다. 장면을 읽는 쪽에는 `mujoco`만 있으면 됩니다 | 저장소를 받은 뒤 한 번 `fetch_model.py`를 돌려야 합니다. 그때 네트워크가 필요합니다 |
+| 경로로 붙이기(고름) | 장면이 MJCF 파일 하나로 읽힙니다. 4일차 교안 15쪽의 확인 코드를 이 장면에 맞춘 세 줄(`docs/scene.md`)이 그대로 `5 0.5`를 찍습니다. 뷰어 명령도 같은 파일을 읽습니다(뷰어는 열어 보지 않았습니다). 컨테이너는 저장소 폴더를 그대로 보므로(`-v "${PWD}:/src"`) 같은 `.menagerie/`를 씁니다(2026-12-01에 컨테이너에서 확인했습니다). 장면을 읽는 쪽에는 `mujoco`만 있으면 됩니다 | 저장소를 받은 뒤 한 번 `fetch_model.py`를 돌려야 합니다. 그때 네트워크가 필요합니다 |
 | 읽을 때 파이썬으로 합치기(`mm.get(...).spec()`과 `MjSpec`의 attach) | 저장소에 경로가 없고 패키지의 기본 캐시를 씁니다 | 장면 파일만으로는 팔이 보이지 않습니다. 뷰어 명령과 교안의 확인 코드가 팔 없는 책상을 읽습니다. 컨테이너를 `--rm`으로 띄우면 캐시가 사라져 띄울 때마다 다시 받습니다. 컨테이너에도 `mujoco-menagerie`가 있어야 합니다 |
 | 모델 파일을 저장소에 복사해 커밋 | 받는 단계가 없고 네트워크 없이 됩니다. 패키지 문서도 이 길을 적습니다(`r.files()`와 oid를 적어 두기) | 메시 17 MB가 저장소에 들어갑니다. 패키지의 판과 따로 놀기 시작합니다. 팀이 이 길을 원하면 `.gitignore`의 `.menagerie/` 줄을 지우고 그 폴더를 커밋하면 됩니다. 폴더에 LICENSE가 들어 있습니다 |
 
@@ -235,7 +235,7 @@ MOVE  step command at carry height, jaws down, time until the frame stays near
 - 필요한 것은 처음 한 번입니다. `uv sync`(패키지)와 `fetch_model.py`(묶음 4 MB)입니다.
 - `.menagerie/`가 있으면 그 뒤로는 받지 않습니다. 받는 주소를 닿지 않는 곳으로 바꾸고 `fetch_model.py`를 돌려도 `PASS found ...`가 나왔습니다(2026-12-01).
 - 폴더가 없고 네트워크도 없으면 `fetch_model.py`는 세 번 시도한 뒤 `FAIL could not fetch robotstudio_so101: ...` 한 줄을 찍고 종료 코드 1로 끝납니다. `check_scene.py`는 `FAIL arm model folder ... is missing or incomplete:`와 받는 명령을 찍고 종료 코드 1로 끝납니다.
-- 다른 PC에서 네트워크 없이 하려면 `.menagerie/` 폴더를 통째로 옮기면 됩니다. 폴더는 보통 파일뿐이라 Windows에서 받은 것을 리눅스 컨테이너가 읽습니다. 컨테이너에서 실제로 읽어 보지는 못했습니다.
+- 다른 PC에서 네트워크 없이 하려면 `.menagerie/` 폴더를 통째로 옮기면 됩니다. 폴더는 보통 파일뿐이라 Windows에서 받은 것을 리눅스 컨테이너가 읽습니다. 2026-12-01에 컨테이너에서 읽어 보았고, 확인 코드가 PASS 37줄을 찍었습니다.
 
 ### 장면의 배치와 여유
 
@@ -313,7 +313,7 @@ PASS pick and place of block_red_0 into bin_red
 
 ## 6. 아직 모르는 것
 
-- 컨테이너. 이 PC에는 Docker와 ROS 2가 없습니다. 컨테이너 안에서 `mujoco`를 설치해 장면을 읽는 것, 리눅스에서 `.menagerie/`를 읽는 것, 관절 상태를 토픽으로 내보내는 것은 돌려 보지 못했습니다.
+- 컨테이너. 2026-12-01 오후에 돌려 보았습니다. 컨테이너에서 장면이 읽히고, Windows에서 받은 `.menagerie/`가 그대로 쓰이고, 관절 상태가 토픽으로 나갑니다([env.md](env.md), [architecture.md](architecture.md)). 남은 것은 컨테이너의 MuJoCo를 어느 판에 맞출지입니다.
 - 뷰어. `uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml`은 열어 보지 않았습니다. 그림은 `scripts/render_scene.py`로 그렸습니다.
 - 그림은 실행할 때마다 조금 다릅니다. 비스듬한 그림(`scene_v0.png`)은 열두 번 그리는 동안 팔 위의 화소가 많게는 16개까지 한 단계씩 달랐습니다. 위 카메라의 그림은 매번 같았습니다. 그림을 체크섬으로 비교하면 안 됩니다. 물리 계산의 출력은 매번 같았습니다.
 - 손끝을 기울인 자세. 책상 위 9 cm보다 높은 곳은 손끝을 기울여야 닿습니다. 그 범위와 그때의 집기는 재지 않았습니다.
@@ -335,12 +335,13 @@ uv run python scripts/check_scene.py     # 첫 줄 5 0.5, PASS 37줄
 uv run python scripts/describe_arm.py    # 1절의 표
 uv run python scripts/measure_arm.py     # 3절의 세 표, PASS 2줄
 uv run python scripts/pick_place.py      # 5절, PASS 8줄
+uv run python scripts/lockstep_replay.py # 준비 자세를 1초 유지, PASS 1줄(architecture.md)
 uv run python scripts/render_scene.py    # docs/img/scene_v0.png
 uv run python scripts/render_scene.py --key standby --camera top --width 640 --height 480 --out docs/img/scene_v0_top.png
 ```
 
 - `scripts/so101_tools.py`는 다른 코드가 불러 쓰는 파일입니다. 관절 이름, 장면 읽기, 모델에서 읽은 팔의 치수, 손끝이 아래를 보는 역기구학이 들어 있습니다.
-- `mujoco-menagerie`를 부르는 것은 `fetch_model.py`와 `describe_arm.py`뿐입니다. 나머지는 `mujoco`와 `numpy`만 씁니다.
+- `mujoco-menagerie`를 부르는 것은 `fetch_model.py`와 `describe_arm.py`뿐입니다. 나머지는 `mujoco`와 `numpy`만 씁니다. 그래서 수업의 컨테이너 이미지에서는 이 둘만 돌지 않습니다.
 - 일부러 망가뜨린 장면 열 가지(블록 겹침, 질량 두 배, 팔을 책상 속으로, 블록을 공중에, 블록 삭제, 블록을 닿지 않는 곳에, 수납장을 닿지 않는 곳에, 시간 간격 바꿈, 모델 폴더 이름 틀림, 모델 파일 고침)에서 `check_scene.py`가 모두 FAIL 줄을 내고 종료 코드 1로 끝났습니다(2026-12-01, 두 파이썬).
 - 확인 단계가 같은 날 다른 열한 가지를 따로 심어 보았습니다(블록을 닿는 거리 밖에, 블록을 회전 범위 밖에, 블록 하나를 0.9 kg으로, 블록 둘을 겹치게, 수납장 이름 바꿈, 블록 이름 바꿈, 수납장 삭제, 수납장 바닥 도형의 이름 바꿈, 준비 자세의 명령을 다르게, 수납장을 6 cm 밖으로, 블록 하나 더). 처음에는 셋(수납장 이름 바꿈, 수납장 삭제, 바닥 도형의 이름 바꿈)이 그대로 통과했습니다. 확인 코드가 수납장이 있는지를 보지 않았기 때문입니다. `check_scene.py`가 두 수납장과 바닥 도형의 이름을 보게 고친 뒤에는 열한 가지가 두 파이썬에서 모두 종료 코드 1입니다. 고친 뒤에도 바른 장면의 출력은 글자까지 같습니다.
 - 패키지를 올린 뒤에는 `fetch_model.py`, `check_scene.py`, `describe_arm.py`, `measure_arm.py`를 차례로 다시 돌리고 이 문서의 숫자와 견줍니다.

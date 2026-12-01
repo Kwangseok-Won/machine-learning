@@ -67,7 +67,7 @@ D03 · 요구사항 명세 · 작성 ____(PM) · 검토 ____(QA) · 상태 작�
 
 ## 판정 함수
 
-`tests/test_judge.py`는 사람이 쓰고 `src/judge.py`는 에이전트가 씁니다(3일차 교안 12쪽). 이 저장소에는 두 파일의 초안이 함께 있고, 2026-11-30과 2026-12-01에 `uv run pytest -q tests`가 9 passed였습니다. 팔이 바뀌어도 Must 셋의 숫자는 그대로라서 두 파일은 고치지 않았습니다. 판정 함수 `judge_episode(targets, placed, dropped, elapsed_s)`는 Must 셋(R-01, R-02, R-03)만 판정합니다.
+`tests/test_judge.py`는 사람이 쓰고 `src/judge.py`는 에이전트가 씁니다(3일차 교안 12쪽). 이 저장소에는 두 파일의 초안이 함께 있고, 2026-11-30과 2026-12-01에 `uv run pytest -q tests`가 9 passed였습니다. 2026-12-01 오후에 시뮬레이션 코어의 테스트 14개(`tests/test_simulation.py`)가 더해져 지금은 23 passed입니다. 판정 테스트는 그대로 9개입니다. 팔이 바뀌어도 Must 셋의 숫자는 그대로라서 두 파일은 고치지 않았습니다. 판정 함수 `judge_episode(targets, placed, dropped, elapsed_s)`는 Must 셋(R-01, R-02, R-03)만 판정합니다.
 
 교안의 흐름을 직접 해 보려면 `src/judge.py`를 지우고 아래 요청문을 보냅니다. 요청문은 3일차 교안 12쪽의 다섯 칸을 따랐습니다. 요청문의 CLAUDE.md는 이 저장소에 없습니다. 팀이 만들었으면 그대로 두고, 없으면 그 낱말을 지웁니다.
 

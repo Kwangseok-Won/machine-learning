@@ -53,7 +53,7 @@ print(len(blocks), round(sum(m.body(n).mass[0] for n in blocks), 3))
 
 ## 실행 결과
 
-2026-12-01에 Windows 11, MuJoCo 4.0.1에서 `uv run python scripts/check_scene.py`를 돌린 출력입니다. CPython 3.14.10과 3.15.2에서 글자까지 같았습니다. 블록이 0.108 mm 움직인 것은 처음에 책상에 내려앉는 거리입니다.
+2026-12-01에 Windows 11, MuJoCo 4.0.1에서 `uv run python scripts/check_scene.py`를 돌린 출력입니다. CPython 3.14.10과 3.15.2에서 글자까지 같았습니다. 같은 날 수업의 ROS 2 컨테이너(Python 3.14.4)에서도 돌렸습니다. MuJoCo 4.0.1을 얹은 시험 이미지에서는 글자까지 같았고, 수업의 이미지(MuJoCo 3.17.0)에서는 마지막 줄만 `MuJoCo 3.17.0, scene desk_v0.xml`로 달랐습니다([env.md](env.md)). 블록이 0.108 mm 움직인 것은 처음에 책상에 내려앉는 거리입니다.
 
 ```text
 5 0.5

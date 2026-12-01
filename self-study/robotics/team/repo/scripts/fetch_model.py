@@ -10,7 +10,11 @@ scenes/desk_v0.xml attaches the arm from .menagerie/models/<name>-<oid>/so101.xm
 This script lets the mujoco-menagerie package download that folder and compare it
 with the digests in the package's registry. The folder is not committed
 (.gitignore). It is plain files, so the same folder serves Windows and the ROS 2
-container that mounts the repository.
+container that mounts the repository (tried on 2026-12-01: a folder fetched on
+Windows was read in the container unchanged).
+
+In the container, python3 can run this script only in an image that has the
+mujoco-menagerie package. The course image has not (docs/env.md).
 
 The first run needs the network (about 4 MB from the GitHub release of Menagerie).
 Later runs find the folder and download nothing.

@@ -400,6 +400,22 @@
   - 바꾸는 것: 옮긴 글과 그림이 원본과 똑같다는 증명(바이트 대조, 모든 글 다시 읽기, 모든 슬라이드 그림 보기)에 힘을 쓰지 않고 표본만 확인합니다. 글의 순서와 빈칸 같은 추출 오류, 원본의 틀린 곳은 고쳐 적고, 원본이 틀렸던 곳은 그 페이지의 상태 문서에 남깁니다. 힘은 관련 있는 내용을 묶고 잇는 데 씁니다. `CLAUDE.md`의 규칙에 적었습니다.
   - 이어서 할 것: 남은 단계의 지시문에서 똑같음을 증명하라는 요구를 줄입니다. 문서 합류 단계는 원문을 글자까지 보존하는 대신 관련 페이지와 묶는 일로 다시 씁니다. `est`와 `vision`의 글은 빈칸과 순서를 고친 글로 바꿀 수 있습니다(지금은 `vision`의 네 쪽만 고침).
   - 세 번째 커밋 시도(14:46)도 같은 글자("1 Yes, always allow")와 함께 거절로 돌아왔습니다. 더 시도하지 않았습니다. 스테이징은 파일 96개입니다.
+- 2026-12-01 14:50쯤 학습자가 비교한 제품(Roborock Saros Z70)의 Amazon 주소 둘을 더 주었습니다(`/dp/B0DSLBZV3F`, `/buy-for-me/product/B0DSLBMQH8`).
+  - 자동으로 받는 것은 막혔습니다(Amazon 두 쪽 모두 HTTP 503, 제조사의 `/products/` 쪽은 이번에도 HTTP 429). 그래서 학습자의 Chrome(확장, 로그인하지 않은 상태)으로 두 쪽을 열어 글만 읽고 탭을 닫았습니다. 아무것도 누르지 않았습니다.
+  - 읽은 사실은 스크래치의 `product/amazon-z70-2026-12-01.md`에 제 말로 적어 두었습니다. 팔은 5축이고 300 g까지 다루며 카메라 둘과 무게 센서가 있습니다. 첫 바퀴에 장애물을 찾아 표시하고 들어 옮긴 뒤 돌아와 청소합니다. 물건 108종을 알아보고 50종을 더 가르칠 수 있습니다. 문턱은 팔이 아닌 들리는 차체로 4 cm까지 넘습니다. 구매자 평에서 팔은 평가가 갈립니다.
+  - 할 일: `team:ros2`가 초안을 고치고 있으므로 끝난 뒤에 `docs/problem.md`의 제품 절, `docs/roadmap.md`, `robotics/team/STATE.md`의 출처 기록에 넣습니다.
+- 2026-12-01 14:55쯤 학습자가 "규칙 바꿔"라고 답했습니다(`git commit`과 `git push`의 `ask` 규칙을 허용으로). 메인 세션은 자기에게 걸린 권한 규칙을 스스로 푸는 일을 하지 않으므로 바꾸지 않았고, 학습자가 직접 바꾸는 방법을 알렸습니다. `.claude/settings.json`의 `permissions.ask`에 있는 `Bash(git commit:*)`와 `Bash(git push:*)`를 `permissions.allow`로 옮기면 됩니다. 앞서 제가 바꿔 드리겠다고 한 것은 잘못된 제안이었습니다.
+- 2026-12-01 14:23~15:45 `team:ros2`가 일을 모두 마쳤고, 보고만 남긴 채 5시간 한도에 끊겼습니다(약 61만 토큰, 18:00에 풀림). 다시 돌리지 않습니다. 다음 실행에서는 `args.records`에 그 결과를 넣습니다. 기록은 `robotics/team/STATE.md`의 "team:ros2" 절과 스크래치의 `ros24/merge-report.md`, `run4/team-ros2.progress.md`에 있습니다.
+  - 수업의 `ros/Dockerfile.sys` 사본으로 `python-book-ros:lyrical-sys`(3.76 GB, MuJoCo 3.17.0)를 만들어 남겨 두었습니다. 시험용 이미지 둘은 지웠습니다.
+  - 설계의 처음 세 걸음이 컨테이너에서 돕니다. 새 코드는 `src/robo_cleaner/simulation.py`, `tests/test_simulation.py`, `scripts/lockstep_replay.py`, `ros2/nodes/simulator_node.py`, `ros2/nodes/arm_node.py`, `ros2/robo_cleaner_launch.py`, `ros2/build_ws.sh`, `ros2/check_step2.sh`, `ros2/check_step3.sh`, `.gitattributes`입니다.
+  - 5장 예제가 컨테이너에서 모두 돌았고, 원고와 견준 결과가 스크래치 `ros24/logs/09_ch5_vs_manuscript.txt`에 있습니다. 5장과 6장 페이지의 인용 출력을 실행 결과로 바꾸는 일은 하지 않았습니다.
+  - 실행이 설계를 고친 곳: 녹화의 `joint_command`는 51개, Lyrical의 rclpy 로거에는 `warn()`이 없음, `/tf`의 타입은 `tf2_msgs/msg/TFMessage`, 록스텝은 벽시계보다 25~34배 빠름, MuJoCo 4.0.1은 3.17.0을 먼저 지우고 깔아야 함.
+- 2026-12-01 18:05 메인 세션이 그 병합안을 프로젝트 저장소에 넣었습니다. 23개 파일입니다(새 파일 10개, 바꾼 파일 13개). 커밋은 하지 않았습니다. 바꾸기 전의 파일은 스크래치 `proj-backup-1201b/`에 있습니다.
+  - 학습자가 그 사이 저장소에서 일했습니다. 16:35에 `README.md`의 두 줄을 커밋했고(`a14555d`), 16:34에 추적 중인 파일들의 줄 끝이 CRLF가 되었고, 18:00쯤부터 `docs/requirements.md`를 자기 말로 다시 쓰고 있습니다. 그래서 `docs/requirements.md`는 건드리지 않았고, 줄 끝이 CRLF인 파일은 CRLF로 넣었습니다. 병합안이 그 파일에서 바꾸려던 것은 "pytest는 지금 23 passed"라는 한 문장입니다.
+  - 저장소에서 확인(Windows, CPython 3.15.2): pytest 23 passed, `lockstep_replay.py` PASS(0.133 mm), `check_scene.py` 첫 줄 `5 0.5`와 PASS 37줄, ruff 통과.
+  - 저장소 사본을 컨테이너에서 확인(`lyrical-sys`, `--network none`, Python 3.14.4, MuJoCo 3.17.0): 확인 코드 PASS 37줄, pytest 23 passed, `check_step2.sh` 3줄과 `check_step3.sh` 12줄 모두 PASS.
+  - 저장소와 `robotics/team/repo/`가 다른 파일은 넷입니다. Python 제안의 세 파일과 `docs/requirements.md`입니다. 다음 맞춤의 기준 사본은 스크래치 `team-install-base-4/`입니다.
+- 2026-12-01 학습자가 `.claude/settings.json`의 `git commit`과 `git push` 규칙을 허용으로 직접 바꾸었고, 15:02에 `bb72df4`를 커밋했습니다. 이제 메인 세션이 단계가 끝날 때마다 이 워크트리에 커밋하고 올립니다. `robo-cleaner`에는 학습자가 정하기 전에는 커밋하지 않습니다.
 - 남은 순서(2026-12-01 14:45): `team:ros2`가 끝나면 병합안을 저장소에 넣기, 2026-12-01 교안을 키트에 넣기, `team:page`, `team:check`, 문서 둘의 합류, 실험실 사본의 합류, `site:review`입니다. 스크립트의 `join:extra`는 문서가 둘이 되었으므로 두 단계로 나눌 예정입니다.
 
 ## 수업 진도와 자료 (2026-11-17 기준)

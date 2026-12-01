@@ -1,6 +1,6 @@
 # robo-cleaner: 책상 정리 로봇팔
 
-**초안입니다.** 2026-11-30에 학습자의 프로젝트 구상을 바탕으로 Claude가 썼고, 2026-12-01에 학습자의 두 결정(ROS 2를 쓴다, 플랫폼은 MuJoCo Menagerie의 SO-101이다)에 맞춰 고쳤습니다. 팀프로젝트 1일차부터 5일차까지의 산출물을 이 프로젝트(robo-cleaner)에 맞춰 미리 써 둔 것입니다. 팀이 읽으며 고칩니다. 밑줄(____)은 팀만 아는 내용이라 비워 둔 자리입니다.
+**초안입니다.** 2026-11-30에 학습자의 프로젝트 구상을 바탕으로 Claude가 썼고, 2026-12-01에 학습자의 두 결정(ROS 2를 쓴다, 플랫폼은 MuJoCo Menagerie의 SO-101이다)에 맞춰 고쳤습니다. 같은 날 오후에 ROS 2의 처음 세 걸음을 수업의 컨테이너에서 돌려 보고 그 결과를 더했습니다. 팀프로젝트 1일차부터 5일차까지의 산출물을 이 프로젝트(robo-cleaner)에 맞춰 미리 써 둔 것입니다. 팀이 읽으며 고칩니다. 밑줄(____)은 팀만 아는 내용이라 비워 둔 자리입니다.
 
 ## 무엇을 만드나
 
@@ -16,7 +16,7 @@ MuJoCo로 시뮬레이션합니다.
 
 1단계(책상 위 팔의 집고 놓기)만 끝까지 풀어 썼습니다. 바퀴, 신발장, 심부름, 빨래는 [docs/roadmap.md](docs/roadmap.md)에 윤곽으로 두었고, 1단계의 설계가 그 단계들을 막지 않게 인터페이스를 골랐습니다. 이유는 셋입니다. 수업이 아직 집게와 주행을 다루지 않았고, 교안이 한 가지 작업의 숫자를 요구하며, 학습자에게 시간이 적습니다. 이 범위는 학습자가 바꿀 수 있습니다. 학습자는 2026-11-30에 차터의 범위를 0부터 5까지의 묶음으로 고쳤습니다. 요구사항 명세부터 뒤의 문서는 아직 묶음 0과 1만 다룹니다.
 
-MuJoCo + ROS 2 를 사용합니다. 시스템을 ROS 2 노드로 나눈 설계를 [docs/architecture.md](docs/architecture.md)에 두었습니다. 그 설계는 실행하지 않았습니다. 5일차 교안 22쪽의 예시 환경은 ROS를 쓰지 않으므로, 이 선택에는 강사의 동의가 필요합니다.
+MuJoCo + ROS 2 를 사용합니다. 시스템을 ROS 2 노드로 나눈 설계를 [docs/architecture.md](docs/architecture.md)에 두었습니다. 그 설계의 처음 세 걸음은 2026-12-01에 수업의 컨테이너에서 실행했습니다. 노드 둘(`simulator`, `arm`의 첫 판)이 돌고, 나머지는 아직 설계입니다. 5일차 교안 22쪽의 예시 환경은 ROS를 쓰지 않으므로, 이 선택에는 강사의 동의가 필요합니다.
 
 ## 정한 것과 정할 것
 
@@ -31,11 +31,12 @@ MuJoCo + ROS 2 를 사용합니다. 시스템을 ROS 2 노드로 나눈 설계�
 | 폴더 | 들어 있는 것 |
 | --- | --- |
 | `scenes/` | MuJoCo 장면 XML. `desk_v0.xml`(4일차 장면 v0). 팔은 `.menagerie/`에 받은 SO-101 모델을 붙여 읽습니다 |
-| `src/` | 로봇 프로그램. 패키지 `robo_cleaner`(지금은 인사말을 찍는 `main()`뿐입니다)와 판정 함수 `judge.py`가 있습니다. `judge.py`는 3일차 교안이 `src/judge.py`로 내라고 해서 패키지 옆에 한 파일로 두었습니다 |
-| `tests/` | 테스트. `test_judge.py`(3일차 판정 테스트) |
+| `src/` | 로봇 프로그램. 패키지 `robo_cleaner`(인사말을 찍는 `main()`과 시뮬레이션 코어 `simulation.py`)와 판정 함수 `judge.py`가 있습니다. `judge.py`는 3일차 교안이 `src/judge.py`로 내라고 해서 패키지 옆에 한 파일로 두었습니다 |
+| `tests/` | 테스트. `test_judge.py`(3일차 판정 테스트 9개), `test_simulation.py`(코어의 테스트 14개. 모델을 받은 뒤에 돕니다) |
 | `docs/` | 산출물 문서 |
 | `logs/` | 실행 기록(05 스테이지부터). 지금은 비어 있습니다 |
-| `scripts/` | 확인 코드. 교안의 뼈대에는 없는 폴더이고, 두 모범 저장소가 확인 코드를 이 이름의 폴더에 둔 것을 따랐습니다. `fetch_model.py`(모델 받기), `check_scene.py`(장면 확인), `describe_arm.py`(팔의 사실), `measure_arm.py`(닿는 범위, 짐, 속도), `pick_place.py`(집기 시험), `render_scene.py`(그림), `so101_tools.py`(함께 쓰는 도구) |
+| `scripts/` | 확인 코드. 교안의 뼈대에는 없는 폴더이고, 두 모범 저장소가 확인 코드를 이 이름의 폴더에 둔 것을 따랐습니다. `fetch_model.py`(모델 받기), `check_scene.py`(장면 확인), `describe_arm.py`(팔의 사실), `measure_arm.py`(닿는 범위, 짐, 속도), `pick_place.py`(집기 시험), `render_scene.py`(그림), `so101_tools.py`(함께 쓰는 도구), `lockstep_replay.py`(두 노드의 계산을 한 프로세스에서) |
+| `ros2/` | ROS 2 쪽. 교안의 뼈대에는 없는 폴더입니다. `nodes/`(노드 파일), `robo_cleaner_launch.py`(launch 파일), `build_ws.sh`(컨테이너 안에서 패키지 빌드), `check_step2.sh`와 `check_step3.sh`(증거를 찍는 스크립트). 수업의 컨테이너에서만 돕니다 |
 | `.menagerie/` | 받은 로봇 모델. 커밋하지 않습니다(`.gitignore`). `scripts/fetch_model.py`가 채웁니다 |
 
 * 프로젝트 이름은 robo-cleaner이고 Python 3.14 이상, MuJoCo 4.0.1 이상, mujoco-menagerie 2026.11.4 이상, numpy 2.5.5 이상을 씁니다. Python 3.14는 2026-12-01의 제안이고 학습자가 동의해야 합니다([docs/env.md](docs/env.md)).
@@ -87,13 +88,27 @@ uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml
 
 `uv sync`부터 `uv run ruff check .`까지는 2026-12-01에 Windows 11, MuJoCo 4.0.1에서 돌려 보았습니다(`git clone`은 빼고, 폴더를 복사해서 했습니다). 파이썬은 CPython 3.14.10과 3.15.2 두 가지로 했고 출력이 같았습니다.
 
-`fetch_model.py`는 모델(묶음 4 MB)을 `.menagerie/`에 받고 PASS 세 줄을 찍었습니다. 네트워크가 필요한 것은 `uv sync`와 이 줄뿐입니다. `uv run robo-cleaner`는 `Hello from robo-cleaner!`를 찍었고, pytest는 9 passed였고, 확인 코드는 첫 줄 `5 0.5`와 PASS 37줄이었고, ruff는 `All checks passed!`였습니다. 마지막 줄의 뷰어는 열어 보지 않았습니다.
+`fetch_model.py`는 모델(묶음 4 MB)을 `.menagerie/`에 받고 PASS 세 줄을 찍었습니다. 네트워크가 필요한 것은 `uv sync`와 이 줄뿐입니다. `uv run robo-cleaner`는 `Hello from robo-cleaner!`를 찍었고, pytest는 23 passed였고(판정 9개와 코어 14개), 확인 코드는 첫 줄 `5 0.5`와 PASS 37줄이었고, ruff는 `All checks passed!`였습니다. 마지막 줄의 뷰어는 열어 보지 않았습니다.
 
 맥에서는 `python` 자리에 `mjpython`을 씁니다(1일차 교안 15쪽).
+
+## 컨테이너에서(ROS 2)
+
+수업의 ROS 2 컨테이너에서 하는 일입니다. 이 PC의 Docker는 WSL 안에 있으므로 WSL의 셸에서 칩니다. 첫 줄은 저장소 맨 위에서, 나머지는 컨테이너 안에서 칩니다. 이미지 `python-book-ros:lyrical-sys`를 만드는 법과 `--network none`의 뜻은 [docs/env.md](docs/env.md)에 있습니다.
+
+```bash
+docker run -it --rm --network none -v "${PWD}:/src" -w /src python-book-ros:lyrical-sys
+python3 scripts/check_scene.py
+python3 -m pytest -q tests
+bash ros2/check_step2.sh
+bash ros2/check_step3.sh
+```
+
+2026-12-01에 돌려 보았습니다. 확인 코드는 `5 0.5`와 PASS 37줄, pytest는 23 passed, 두 스크립트는 끝의 확인 줄 3개와 11개가 모두 PASS였습니다. 실행은 터미널 없이 스크립트로 했고, 명령마다의 출력은 [docs/architecture.md](docs/architecture.md)의 "컨테이너에서 실행한 명령"에 있습니다. 모델(`.menagerie/`)은 Windows에서 먼저 받아 둡니다.
 
 ## 아직 없는 것
 
 - 프로젝트의 제어기가 없습니다. 인식, 상태 기계, 이동은 04 Development 스테이지의 일입니다. `scripts/pick_place.py`는 집게와 장면을 시험하는 대본이고 제어기로 쓸 것은 못 됩니다.
-- ROS 2 노드가 없습니다. 설계와 컨테이너에서 해 볼 처음 세 걸음만 있습니다([docs/architecture.md](docs/architecture.md)). 이 초안을 쓴 PC에는 Docker와 ROS 2가 없어서 ROS 2는 한 줄도 실행하지 않았습니다.
+- ROS 2 노드는 둘뿐입니다. `simulator`와 `arm`의 첫 판이 수업의 컨테이너에서 돕니다([docs/architecture.md](docs/architecture.md)의 "처음 세 걸음"). `MoveArm` 액션과 인식, 상태 기계, 판정, 기록의 노드는 없습니다.
 - D04(요구사항 추적표)와 D05(계획·WBS·위험 목록)는 쓰지 않았습니다. 1일차 교안 3쪽은 둘을 5일차 몫으로 적었지만, 5일차 교안 3쪽과 5일차 교안 8쪽은 위험 목록을 8일차에, 시험 목록과 상세 WBS를 9일차에 둡니다.
 - 그림 두 개가 없습니다. 모듈 관계도(architecture.md)는 화살표 목록으로만 적었고, 기능 블록도(`docs/functions.png`)는 만들지 않았습니다.
