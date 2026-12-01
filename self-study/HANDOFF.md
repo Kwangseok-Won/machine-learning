@@ -438,6 +438,30 @@
   - 저장소의 작업 폴더에는 커밋하지 않은 변경이 남아 있습니다(README, charter, register, `.gitignore`, `pyproject.toml`, `uv.lock`, 4~5일차 문서, 장면, 스크립트, `ros2/`).
 - 2026-12-01 23:23 남은 네 단계를 다시 시작했습니다(작업 ID w4h77h08s; `team:check`, `join:docs`, `join:lab`, `site:review`). `workflow/robotics-team.args.json`에 `efforts`(네 단계 모두 max)와 `fallback`(Opus, max)을 더했습니다. 단계가 결과 없이 끝나면 Opus로 한 번 더 돌리고, 그 뒤 단계도 Opus로 갑니다. `team:check`는 학습자의 답 셋(강사 동의, 12월 1일 진도, 대화형 셸 실행)을 초안과 페이지에 반영하고, 5장 페이지의 "이 컴퓨터에는 ROS 2가 없다"는 꼬리말을 고칩니다.
 - 그 뒤에 남는 일: 메인 세션이 단계가 낸 고침을 저장소에 맞추기(학습자의 `requirements.md`는 덮어쓰지 않음), 사다리의 `robotics.json`을 다시 만들어 사다리 다시 게시(`guide/check_robotics.py` FAIL), 5장과 6장 페이지의 인용 출력을 실행 결과로 바꾸기(로그는 스크래치 `ros24/logs`), 8~10장 자습 세트, 팀프로젝트 6일차 노트.
+- 2026-12-01 23:23~2026-12-02 03:49 네 단계가 모두 끝났습니다(에이전트 토큰 약 233만). `team:check`의 첫 시도가 Fable 주간 한도에 걸렸고(2026-12-08 03:00에 풀림), `fallback`대로 Opus 5.5(max)가 이어받아 네 단계를 마쳤습니다. 이 실행은 끝났습니다.
+  - `team:check`(판 24): 강사 동의, 12월 1일 진도(한 칸 "이날"), 대화형 셸 실행 결과를 초안 여섯, 노트, 팀 페이지, 색인에 넣었습니다. 5장 페이지가 "ROS 2가 없다"고 하던 곳을 고쳤습니다. 컨테이너와 Windows에서 모든 명령을 다시 돌려 페이지와 같았습니다. 일부러 넣은 결함 둘 가운데 하나(관절 이름)를 `check_step3.sh`가 못 잡습니다.
+  - `join:docs`(판 25): 보고서 둘이 `detgrad`, `symbols` 페이지가 되었고, `linalg`와 새 묶음 "수학 기초"에 있습니다. 변환기 `site/mdpage.py` 하나를 둘이 함께 씁니다. 다시 계산한 예는 모두 원문과 같았고, `symbols`에서 세 곳(옴 기호 둘, 링크로 읽히던 식 하나)을 고쳤습니다. 셋째 파일 `벡터 공간에서 노름과 랭크까지.md`는 `linalg`가 그림을 옮긴 보고서의 본문입니다.
+  - `join:lab`(판 26): 실험실 사본이 `labcopy` 페이지가 되었습니다. 실험실이 열려도 사이트 막대가 남고, zip은 사이트에서 한 번 더 골라야 합니다.
+  - `site:review`(판 27, 판 id `1796150816-6f51`, 파일 270개, 03:47): 링크 5,981개에 갈 곳 없는 것 0개. 휴대폰에서 목적지가 찾기 막대 밑으로 들어가던 것과 장 사이 함께 보기 셋을 고쳤습니다. `site/REVIEW.md`와 `AI-robotics-project.md`를 판 27에 맞췄습니다.
+- 2026-12-02 07:10 메인 세션: 마지막 실행의 결과를 커밋해 올렸고(`59b114e`), `team:check`가 고친 초안 여섯(README, architecture, charter, concept, env, register)을 `robo-cleaner`의 작업 폴더에 넣었습니다(커밋하지 않음). 저장소의 초안 40개 가운데 37개가 `robotics/team/repo/`와 같고, 다른 셋은 Python 제안의 파일입니다. 다음 맞춤의 기준은 스크래치 `team-install-base-5/`입니다.
+
+## 남은 일을 병렬로: robotics-next (2026-12-02 시작)
+
+- 학습자의 말(2026-12-02 07:00쯤): "usage 리셋이 되돌아오는대로 중단된 작업을 이어서 진행하며, 매 번 수동으로 지시하지 않아도 자동으로 시도하도록 Schedule", "정확한 결과를 보장하며 낭비하는 토큰이 없을 조건에서 여러 (sub)agent를 병렬 실행".
+- 스크립트 `workflow/robotics-next.js`, args `workflow/robotics-next.args.json`, 상태 `workflow/robotics-next.state.json`, 진행 기록 `workflow/progress/`(git 제외), 자동 재개 절차 `workflow/AUTO_RESUME.md`.
+- 여덟 웨이브입니다. 한 웨이브의 단계들은 쓰는 폴더가 겹치지 않고, 사이트와 색인과 게시는 한 번에 한 단계만 맡습니다.
+  1. `team:day6`(팀프로젝트 6일차 노트와 초안, 빠졌던 D06과 기능 블록 그림, 팀 페이지의 코드 블록) · `fix:ch56`(5장과 6장의 "ROS 2가 없다" 문장, 예제 출력을 컨테이너 실행 결과로) · `doc:rank`(셋째 보고서를 `rank` 페이지로)
+  2. `site:joinA`: 1의 결과를 사이트에 게시
+  3. `check:A`(1의 독립 검사) · `ch8:notes` · `ch9:notes` · `ch10:notes`
+  4. 8~10장 영문 코드와 실행 검증(셋 병렬)
+  5. 8~10장 페이지(셋 병렬, 게시는 하지 않음)
+  6. `site:joinB`: 8~10장과 `rank`를 사이트에 합치고 게시
+  7. 8~10장 독립 검사(셋 병렬)
+  8. `site:final`: 검사의 고침을 게시, 사다리의 `robotics.json`을 다시 만들어 사다리 게시, `REVIEW.md`와 기록
+- 모델과 effort: 세션 모델(지금 Opus 5.5)을 따릅니다. 내용 단계와 검사는 max, 합치기와 마지막 단계는 high입니다(`args.efforts`로 바꿀 수 있음).
+- 공용 환경: 수업 저장소의 `uv.lock`으로 만든 가상 환경 하나(스크래치 `rob-env/`, Python 3.14.10, MuJoCo 4.0.1, OpenCV 5.1, torch 2.15 cu134)를 모든 단계가 읽기만 하며 씁니다. 다시 만드는 법은 `rob-env/README.txt`에 있습니다.
+- 비용 예상: 웨이브 1~2에 약 150만, 3에 약 160만, 4~5에 약 235만, 6~8에 약 190만 토큰, 모두 약 730만입니다. Opus 주간 한도가 2026-12-08 03:00 전에 바닥날 수 있습니다. 그러면 그때까지 멈췄다가 자동으로 이어 갑니다. `args.lastWave`를 3으로 두면 웨이브 3 뒤에서 멈춥니다(캐시는 그대로).
+- 자동 재개: 영구 cron(3시간마다 :23, 프롬프트가 `[auto-resume: robotics-next]`로 시작)과, 실행마다 띄우는 `wait_for_reset.py`(사용량을 쓰지 않고 기다렸다가 한도가 풀린 뒤 세션을 깨움)입니다. `next_status.py`가 RUNNING, WAIT, HOLD, RESUME, DONE, STUCK을 알려 주고, 같은 단계가 네 번 결과 없이 끝나면 STUCK으로 멈춥니다. cron은 30일 뒤 저절로 지워지고, 실행이 끝나면 메인 세션이 지웁니다.
 
 ## 수업 진도와 자료 (2026-11-17 기준)
 
