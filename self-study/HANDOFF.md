@@ -416,7 +416,12 @@
   - 저장소 사본을 컨테이너에서 확인(`lyrical-sys`, `--network none`, Python 3.14.4, MuJoCo 3.17.0): 확인 코드 PASS 37줄, pytest 23 passed, `check_step2.sh` 3줄과 `check_step3.sh` 12줄 모두 PASS.
   - 저장소와 `robotics/team/repo/`가 다른 파일은 넷입니다. Python 제안의 세 파일과 `docs/requirements.md`입니다. 다음 맞춤의 기준 사본은 스크래치 `team-install-base-4/`입니다.
 - 2026-12-01 학습자가 `.claude/settings.json`의 `git commit`과 `git push` 규칙을 허용으로 직접 바꾸었고, 15:02에 `bb72df4`를 커밋했습니다. 이제 메인 세션이 단계가 끝날 때마다 이 워크트리에 커밋하고 올립니다. `robo-cleaner`에는 학습자가 정하기 전에는 커밋하지 않습니다.
-- 남은 순서(2026-12-01 14:45): `team:ros2`가 끝나면 병합안을 저장소에 넣기, 2026-12-01 교안을 키트에 넣기, `team:page`, `team:check`, 문서 둘의 합류, 실험실 사본의 합류, `site:review`입니다. 스크립트의 `join:extra`는 문서가 둘이 되었으므로 두 단계로 나눌 예정입니다.
+- 2026-12-01 18:10 남은 여섯 단계 시작(작업 ID wua52c34j, 실행 `wf_5cc9a07d-8ce`를 이어 돌림). args는 `workflow/robotics-team.args.json`에 저장했습니다. 끝난 두 단계(`team:ros2`, `kit:decks`)의 결과를 `records`로 넣었으므로 다시 돌지 않습니다. 이어 돌릴 때도 이 파일의 args를 그대로 씁니다.
+  - 순서: `kit:day1201`(2026-12-01 교안을 키트와 사이트에 넣기, high) → `team:page`(팀프로젝트 페이지, xhigh) → `team:check`(페이지, ROS 2 결과, 새 교안의 독립 검사, high) → `join:docs`(문서 둘을 `detgrad`, `symbols` 페이지로, `linalg`와 한 묶음으로, xhigh) → `join:lab`(실험실 사본 페이지, high) → `site:review`(high).
+  - 지시문을 학습자가 말한 목적에 맞춰 다시 썼습니다(`NEWS5`, `PUB2`와 단계별 새 지시문). 똑같음의 증명을 빼고 표본 확인으로 바꾸었고, 관련 페이지를 묶고 잇는 일을 넣었습니다. `team:page`는 시작할 때 저장소의 `docs/requirements.md`(학습자가 다시 쓰는 중)를 초안으로 가져오고, Amazon에서 읽은 제품 사실을 `problem.md`와 `roadmap.md`에 더합니다.
+  - 스텁 하니스로 끝난 다섯 호출의 지시문과 옵션이 처음 돌린 것과 같음을 확인했습니다(스크래치 `prompts-team12`).
+  - 비용 예상: 여섯 단계에 약 190만 토큰입니다. 이번 5시간 창(18:00 시작) 안에서는 `team:check`나 `join:docs`에서 끊길 수 있습니다.
+- 그 뒤에 남는 일: 메인 세션이 단계가 낸 고침을 저장소에 맞추기(학습자의 `requirements.md`는 덮어쓰지 않음), 사다리의 `robotics.json`을 다시 만들어 사다리 다시 게시(`guide/check_robotics.py` FAIL), 5장과 6장 페이지의 인용 출력을 실행 결과로 바꾸기(로그는 스크래치 `ros24/logs`), 8~10장 자습 세트, 팀프로젝트 6일차 노트.
 
 ## 수업 진도와 자료 (2026-11-17 기준)
 

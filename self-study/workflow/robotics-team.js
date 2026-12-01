@@ -336,6 +336,118 @@ CHECK AT LEAST
 Then update SP/site/REVIEW.md in Korean for this run (what it added, what is fine, what was fixed, what is left and who must do it) and keep the earlier review as an appendix. For each thing that needs the learner's own browser, say exactly what to click and what should happen, the new pages first. Bring SP/site/README.md up to date where this run changed how the site is built.
 ` + TAIL('SP/site/STATE.md')
 
+// 2026-12-01 18:15: the stages that are left, written again for what the learner said the work is for.
+const SYMBOLS_FILE = 'C:/Users/user/Downloads/노름 그리스 문자 소프트맥스와 시그모이드.md'
+const LINALG_FILE = 'C:/Users/user/Downloads/벡터 공간에서 노름과 랭크까지.md'
+
+const NEWS5 = `
+NEWS OF 2026-12-01 18:10. It comes after everything above and overrides it wherever the two differ.
+WHAT THE LEARNER SAID TODAY
+- What this work is for, in their words: "이 self-study 통합 작업 하는 이유는 산발적으로 흩어진 내용과 Artifacts 를 서로 관련 있는 내용끼리 모으는 목적이기 때문에, pdf 교안을 완전 똑같이 빼다 박을 필요 없이 내용만 인식하고난 뒤 잘못된 내용을 교정한 문자열을 생성해도 좋음". So the goal is to gather scattered content and artifacts by related topic. A source need not be copied exactly: take in what it says and write clean text in which errors are corrected (extraction order and spacing, a typo, a wrong number), and where the source itself was wrong, say so in the state file of that page. Do not spend effort on proving that a copy is identical: no byte-for-byte proofs of built pages, no second full reading of copied text, no look at every slide. Check samples. Spend the effort on putting related things together and linking them.
+- ROS 2 runs on this PC inside WSL. CLAUDE.md, section Environment, says how to call the container from the Bash tool and under which rules (scratch copies only, --rm, no -it, leave the learner's images alone).
+- The learner asked for commits as the work proceeds. The main session makes them for this worktree. You commit and push nothing, here or in PROJ.
+WHERE THINGS STAND
+- The site is version 21 (version id 1796103663-1a42, 252 files, 2026-12-01 14:40) with 19 decks and 1,067 pages, unless a stage of this run that ran before you published again (list_files tells). The main session finished stage kit:decks: the last section of SP/decks/STATE.md says what was done, including the rule that a page whose PDFium text order interleaves lines takes pdftotext's text.
+- The drafts R/team/notes.md and R/team/repo (40 files) carry the results of stage team:ros2: a core simulation class with tests, a simulator node and a first arm node run in the container python-book-ros:lyrical-sys, and steps 1 to 3 of the design are proven there (R/team/STATE.md, section team:ros2; SCRATCH/ros24/merge-report.md; logs under SCRATCH/ros24).
+- PROJ got those files at 18:05, except two things: docs/requirements.md, which the learner has been rewriting in their own words since about 18:00 (for that document their file is the truth), and the three Python files of the proposal that is still open (.python-version, pyproject.toml, uv.lock). The base for the next sync is SCRATCH/team-install-base-4. Never write into PROJ.
+- Docker in WSL holds python-book-ros:lyrical and python-book-ros:lyrical-sys. Leave both.
+WHAT STAYS REQUIRED
+- Facts come from a primary source or from a run, and a run that failed is reported as failed.
+- The Artifact tool's own rule: a file you did not write is read before it is published. A page that your build wrote from sources you have read needs one reading, in parts or as a reading copy.
+- One check in headless Edge before a publish (1280 px and a true 400 px, light and dark, a look at a few screenshots), and the kits' test scripts pass.
+- The copy rules for learner-facing Korean, and English for code.
+- The progress file SCRATCH/run4/<stage key with every ":" written as "-">.progress.md from the first minute. Publish early and refine after.
+`
+
+const PUB2 = `
+PUBLISHING TO THE SITE
+- Artifact action "read" on ${SITE_URL} once, then "list_files" once. Publish SP/site/out/index.html as file_path with url = that address, plus only the files you add or change (map form with root SP/site/out; contentType text/html for pages, and image/webp, image/png, application/json or text/javascript as fits). A file you leave out stays as it is. A publish without url creates a second artifact that cannot be deleted: never do that. Do not pass capabilities.
+- One publish sends at most 255 files and 64 MB. A version holds at most 511 files and 256 MB.
+- After publishing, fetch three of the files you sent with read_file and compare them with SP/site/out. Record the version id in your STATE section.
+- Nobody can open the claude.ai viewer from here: list in open_issues what only the learner can see there, with what to click and what should happen.
+`
+
+const DECK1201 = `
+TASK (stage kit:day1201): bring the lecture deck of 2026-12-01 into the deck kit and the site, and publish. Your scratch folder is SCRATCH/deck1201. You may write under R/course-index, SP/decks, SP/site and R/published.json.
+The PDF is ROB/docs/추정과제어_2일차_20261201_보충 자료 추가.pdf (saved 2026-12-01 09:53, 95 pages). Its first page says: 로봇 추정과 제어 2일차, 카메라로 세상을 재고 사람을 읽기, 6~10차시, 책 9장 로봇 비전과 10장 사람 자세와 동작 추정. Its name is in EXCLUDED_PDFS of R/course-index/gen_data.py only until it is entered. It looks like a newer edition of the deck with the id vision (추정과제어_비전_개정.pdf, 86 pages), which the class used on 2026-11-30.
+1. Enter the deck in DECKS (an id in the style of the others; titles; the five sessions with their first pages, read from the deck) and take its name out of EXCLUDED_PDFS. Add the class day 2026-12-01 to DAYS. What is known: the deck was saved that morning and is the day-2 deck of 로봇 추정과 제어. How far the class went and what the afternoon held are not known (the learner was asked and has not answered yet). Write exactly that and no more. The deck vision stays the deck of 2026-11-30.
+2. Run the kit in the order CLAUDE.md gives (gen_decks.py in the PDFium venv SCRATCH/decks-venv, gen_data.py, build.py, decks_site.py, build_site.py without keys), then test_decks.py and test_site.py until they pass.
+3. Compare the new deck's text with the text of vision: which pages are new and which changed. Say it in a sentence or two where the kit keeps its note on a deck, so that the learner sees what the supplement added.
+4. The text of the decks whose letters are drawn as text (est, vision and probably this one): PDFium puts blanks inside words there (page 3 of est reads "1 차시" and "( 표준편차 )") and pdftotext does not. If a small change of the text rule in gen_decks.py gives cleaner text for such decks without harming the 17 decks whose pages are pictures, make it, extract the text again (the pictures are kept) and say what changed. If it is not small, leave it and report what you saw. The learner allows corrected text.
+5. Samples: look at three contact sheets of the new deck (the first pages, a middle part, the last pages) for anything that should not go into the learner's site (personal data of students, a photo of a private person); check that the five session links and ten page links of the main page land on the right slides; look at the main page and the new viewer in headless Edge.
+6. Publish as PUBLISHING TO THE SITE says. Record: a section in SP/decks/STATE.md and its 지금 상태 paragraph, the numbers in SP/decks/README.md, a section in SP/site/STATE.md, the date of the key index in R/published.json. List in your report what CLAUDE.md and SP/HANDOFF.md should say afterwards (the main session edits those two).
+7. G/check_robotics.py has ended FAIL since the course index grew on 2026-11-30. Run it (it only reads) and put its failing lines into open_issues. Change nothing under G.
+`
+
+const PAGE2 = `
+TASK (stage team:page): build the page of the team-project set and publish it as a page of the site with the key team. Your scratch folder is SCRATCH/teampage4. You may write under R/team (page/ and STATE.md; notes.md and repo/ for the two edits below and to fix an error, saying which), R/course-index, SP/decks, SP/site and R/published.json.
+What the page is for: the learner follows the team project of the course (days 1 to 5 were taught, day 6 is handed out) with a project of their own, a SO-101 arm that tidies a desk, in MuJoCo and ROS 2. The page gathers what belongs together: what each day asks a team to hand in, the learner's draft for it, what already runs (the scene check, the pick and place trial, the two ROS 2 nodes), and the related pages of the site (chapter 4 MuJoCo, chapter 5 ROS 2, chapter 6 URDF and the SO-101, the slide viewers of the team decks).
+Two edits of the drafts come first:
+a. The product the project resembles. SCRATCH/product/amazon-z70-2026-12-01.md records what two Amazon pages say about the Roborock Saros Z70 (the learner gave the addresses on 2026-12-01 and the main session read them). Put those facts, in your own words and with the two addresses as sources, into the product part of repo/docs/problem.md and into repo/docs/roadmap.md where the steps are compared with the product, and add a line on the source to R/team/STATE.md. Both files carry the learner's own sentences: add beside them and change none.
+b. repo/docs/requirements.md. The learner is rewriting this document in PROJ. Copy PROJ/docs/requirements.md as it is when you start into R/team/repo (with LF line ends), note the time, and treat it as the learner's text: if a reference to an R or T number in another draft no longer fits, report it and edit nothing of theirs.
+Name both edits and their files in your report, for the main session's sync.
+1. The page: R/team/page/ with a stdlib build.py that builds team.html from notes.md and the files under R/team/repo, in the pattern of the ch5 page (R/ch5/page/build.py). Reuse its parts instead of inventing a format, and let the build stop on a construct it does not handle. Near the top a part 지금 도는 것: the commands the learner runs on Windows and in the container, what they print, what is proven and what is not (from R/team/STATE.md and the merge report). Then one section per day with 한눈에, 내야 할 것, the learner's drafts for that day (rendered, and folded as Markdown to copy) and 스스로 확인 with folded answers. A draft must not look like course content. Checklists may remember their ticks in localStorage inside try and catch. No Python runner and no MuJoCo scene on the page.
+2. Slides: each day's section shows the strip of its deck, and the slide references of the notes (교안 N쪽, M일차 교안 N쪽) link to the slide viewer through the kit's own mechanism (build_site.py and SP/decks/decks_site.py read R/course-index/data.json; page sources carry no site-only markup). The team decks are entered without sessions, so extend gen_data.py, decks_site.py and build_site.py as little as needed so that a deck used as a whole can point to a study section and get one strip there, and keep SP/site/check_site.js (stripsOf) and SP/decks/test_decks.py in step. Day 6 gets a short closing section with its strip that says its notes are not written yet.
+3. Related pages: see-also links between this page and the sections of ch4, ch5 and ch6 that the drafts rely on (the SO-101 and its joints in chapter 6; nodes, topics, simulated time and launch in chapter 5; scenes and actuators in chapter 4), in both directions where the other page gains from it. Join the page as SP/site/README.md says for a new page (key team, pages.json, anchors.py, see_also.py, build_site.py).
+4. Checks, light: the build's own assertions, the copy rules by script on the built page (quoted slide text exempt), every link of the page resolves inside SP/site/out, test_site.py and test_decks.py pass, check_site.js on team and the main page with --strips=sample, and a look at the screenshots.
+5. Publish as PUBLISHING TO THE SITE says. Record: R/team/STATE.md (the page, what is left), a section in SP/site/STATE.md, the key team in R/published.json (site_path, no standalone url), the page list of SP/site/README.md if it has one.
+`
+
+const CHECK2 = () => `
+TASK (stage team:check): independently check the work of the stages kit:day1201 and team:page and the ROS 2 results of stage team:ros2, fix what is wrong, and report. You did not do that work. Your scratch folder is SCRATCH/teamcheck4. You may write under R/team, R/course-index, SP/decks, SP/site and R/published.json.
+The learner's rule holds for you too: do not prove that copies are identical. Look for what is wrong, missing or misleading for the learner, by samples and by running things.
+- The page as the learner meets it: read it once from top to bottom (a reading copy). Does a draft look like course content anywhere; does the page say something that the notes, the drafts or the slides do not support (take fifteen statements and trace them; slide text is in SP/decks/data); do the folded parts, the copy buttons and the links work in headless Edge at 1280 and 400 px; do the see-also links land on sections that really belong together.
+- 지금 도는 것: run every command the page gives. On Windows in a fresh scratch copy of R/team/repo with uv under the project's lock, and in the container from a fresh copy (bash ros2/check_step2.sh and bash ros2/check_step3.sh in python-book-ros:lyrical-sys with --network none). Compare what they print with what the page and repo/docs/architecture.md print. Plant two defects of your own in a scratch copy (for example a joint name changed in the simulator node, or the clock not published) and see the check scripts fail.
+- Eight statements of repo/docs/architecture.md and repo/docs/env.md that say something ran: find the log under SCRATCH/ros24 or run it again.
+- The product part of repo/docs/problem.md and repo/docs/roadmap.md: nothing beyond what SCRATCH/product/amazon-z70-2026-12-01.md and the manufacturer's page record, and the learner's own sentences unchanged (compare with SCRATCH/team-install-base-4).
+- The deck of 2026-12-01: the five session links land on the right slides, six pages of your choice read right against their pictures, and the class-day entry claims nothing that is not known.
+WHAT kit:day1201 REPORTED (its own words, not evidence)
+${brief(results['kit:day1201'])}
+WHAT team:page REPORTED
+${brief(results['team:page'])}
+WHAT team:ros2 LEFT (it was stopped after its work and before its report; this is the main session's summary)
+${brief(results['team:ros2'])}
+${TAIL('R/team/STATE.md')}
+`
+
+const DOCS = `
+TASK (stage join:docs): bring two documents of the learner into the site as pages, next to the pages they belong with, and publish. Your scratch folder is SCRATCH/docs4. You may write under SP/detgrad and SP/symbols (both new), SP/site, R/course-index (only if the main page's text must change) and R/published.json.
+The documents come from the learner's chat "Determinant와 그레이디언트 개념" and were saved as Markdown on 2026-11-30:
+- ${DETGRAD_FILE} (96,841 bytes, 304 lines; its title is 선형 근사 하나가 행렬식과 그레이디언트를 잇는다)
+- ${SYMBOLS_FILE} (171,043 bytes, 639 lines; its title is 기호를 읽으면 길이와 확률이 보인다; eleven numbered sections on the norm sign, Greek letters, softmax and sigmoid; many pipe tables and links; formulas as Unicode characters, no LaTeX)
+- A third file beside them, ${LINALG_FILE} (145,936 bytes), has the title of the page linalg that the site already carries (SP/linalg/source.html). Compare the two by their headings and a sample of paragraphs and say whether it is the same document, an older or a newer version. Do not replace the page: report.
+What the learner wants is related content in one place. These documents are one family (linear algebra and the notation of machine learning), and they touch the robotics pages in known spots: the Jacobian determinant and singular poses (day2), rank and the singular value decomposition (linalg), norms as the size of an error or a gain. So:
+1. Read both documents in full (the Artifact tool's rule for files you did not write; it also shows you what belongs together).
+2. One converter, not two copies: a stdlib module that turns this kind of Markdown (headings, bold, lists, pipe tables, links, block quotes) into a page in the look of the linalg page, used by SP/detgrad/build.py and SP/symbols/build.py. Wide tables scroll inside their own container. Keep each source as source.md beside its build, with a short README.md in Korean (where it came from, the file name, its size, the date).
+3. The text: keep each document's content and order. Correct what is plainly wrong while you convert: a broken table row, a formula character that came out wrong, a number that your own short recomputation shows to be wrong (recompute the worked numbers you can). List every correction in the page's STATE.md with the old and the new text. The documents were written in another session and do not follow this repository's copy rules: do not rewrite their style.
+4. Put the family together: a group of its own in the site's page list (a name such as 수학 기초) that holds linalg, detgrad and symbols; at the top of each of the three a short box that says what the other two cover; see-also links where sections truly match (the Jacobian determinant of a robot arm with the Jacobian and singularity sections of day2; determinant and rank with linalg; the norm sections of symbols with the norm sections of linalg), in both directions where the other page gains from it.
+5. Join both pages as SP/site/README.md says for a new page (keys detgrad and symbols). Checks, light: the converter stops on a construct it does not handle, every link of the two pages resolves or is an outside link, test_site.py passes, check_site.js on the two pages and the main page, and a look at the screenshots at 1280 and 400 px.
+6. Publish as PUBLISHING TO THE SITE says. Record: SP/detgrad/STATE.md and SP/symbols/STATE.md (short), a section in SP/site/STATE.md, the keys in R/published.json, the page list of SP/site/README.md.
+`
+
+const LAB = `
+TASK (stage join:lab): add the classroom lab copy to the site as a page, and publish. Your scratch folder is SCRATCH/labcopy4. You may write under SP/labcopy (new), SP/site, R/course-index (only if the main page's text about the lab copy must change) and R/published.json.
+The classroom lab copy 강의 코드 실험실 (사본) is the learner's artifact ${LAB_COPY_URL} (they gave its short link https://claude.ai/artifact/G5DGdxk36np2qS89j4eXZd; on 2026-11-30 it was version 1795603939-3bf1 and declared the capability downloads). It is a loader page: the learner drops the lab zip, the page keeps it in IndexedDB and opens the classroom lab from it. The site already carries an English port of the lab inside the chapter pages (R/lab; its README.md and STATE.md say how it works and how the lab pages are checked). This task adds the loader itself, so that the whole lab can be opened inside the site, next to the chapter pages that use it.
+1. Source: ROB/mujoco_webasm/강의 코드 실험실 (사본).html (44,922 bytes, read-only). Read the artifact with the Artifact tool and compare. If they differ, use the live artifact's page and say what differs. Copy it to SP/labcopy/source.html unchanged and write SP/labcopy/README.md in Korean (what it is, where it came from, that the zip is never published).
+2. Join it as key labcopy with as little wrapping as works. The loader replaces the document body when the lab opens, so the site's nav bar must either survive that or a link back to the site must be there afterwards. Do not change what the loader does. The site declares no capabilities, so inside the site the loader offers copying code and not saving a file: say that on the page or near the link, and say that the zip has to be dropped once more inside the site (storage is per artifact). Once the page is joined, the site's links to the lab copy artifact become site links through the kit's mechanism for joined pages. Keep SP/site/test_site.py in step.
+3. Test over http in headless Edge with a scratch copy of ROB/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip (never publish or commit the zip): the first screen renders, the zip is taken (the page exposes a start function for this), the lab opens with its 184 examples, one example with a saved result and one live MuJoCo example work, the way back to the site works, and a reload opens the kept zip. At 1280 and 400 px.
+4. What cannot be tested here is the real viewer's security policy for a supporting page: say in open_issues exactly what the learner must try.
+5. pages.json, anchors.py, see_also.py, build_site.py without keys, the main page's page list, test_site.py, check_site.js on labcopy and the main page. Publish as PUBLISHING TO THE SITE says. Record: SP/labcopy/STATE.md (short), a section in SP/site/STATE.md, the key labcopy in R/published.json, the page list of SP/site/README.md.
+`
+
+const REVIEW2 = () => `
+TASK (stage site:review): look over the whole site after this run as the learner will use it, fix what is wrong, and write down what is left. You did not do the work of the other stages. Your scratch folder is SCRATCH/review4. You may write under SP/site, SP/detgrad, SP/symbols, SP/labcopy, R/team, R/course-index, SP/decks, R/published.json and SP/AI-robotics-project.md.
+The learner's rule holds: samples, not proofs. The question is whether related content is together and easy to reach.
+- From the main page: can the learner get from a class day to its slides, its study section and its lab examples; from the team project page to chapters 4, 5 and 6 and back; from the mathematics pages to each other and to day2. Follow thirty links of your choice across the pages in headless Edge (1280 and 400 px) and report the ones that land in a wrong or empty place.
+- Is anything in the site twice or orphaned: a page no other page links to, or a link to a standalone artifact that has a site page now.
+- The pages joined in this run that exist when you start (the team page, the two documents, the lab copy): one independent look each. Does the page say what it is and where it came from; do tables scroll inside their boxes; does the lab open from a scratch copy of the zip.
+- SP/site/REVIEW.md: write its lists again for the site as it is now (what is fine, what is left, what the learner must check in the real viewer, each with what to click and what should happen), and bring SP/AI-robotics-project.md up to date (it still describes version 20).
+- What the stages left open for the learner or the instructor to decide: gather it in one list.
+WHAT THE OTHER STAGES OF THIS RUN REPORTED
+${digest()}
+${TAIL('SP/site/STATE.md')}
+`
+
 const OUT = {
   type: 'object',
   properties: {
@@ -355,7 +467,7 @@ const OUT = {
 
 const order = (args && Array.isArray(args.stages) && args.stages.length)
   ? args.stages
-  : ['notes', 'notescheck', 'platform', 'revise', 'revisecheck', 'ros2', 'decks', 'page', 'check', 'extra', 'review']
+  : ['notes', 'notescheck', 'platform', 'revise', 'revisecheck', 'ros2', 'decks', 'deck1201', 'page', 'check', 'docs', 'lab', 'review']
 const skip = (args && Array.isArray(args.skip)) ? args.skip : []
 const records = (args && args.records && typeof args.records === 'object') ? args.records : {}
 const buildEffort = (args && typeof args.effort === 'string') ? args.effort : 'xhigh'
@@ -405,14 +517,18 @@ for (const k of order) {
     await stage('team:ros2', 'Build', REPO_NOTE4 + ROS2, buildEffort)
   } else if (k === 'decks') {
     await stage('kit:decks', 'Build', PUB + KIT, kitEffort)
+  } else if (k === 'deck1201') {
+    await stage('kit:day1201', 'Build', NEWS5 + PUB2 + DECK1201, kitEffort)
   } else if (k === 'page') {
-    await stage('team:page', 'Build', PUB + PAGE, buildEffort)
+    await stage('team:page', 'Build', NEWS5 + PUB2 + PAGE2, buildEffort)
   } else if (k === 'check') {
-    await stage('team:check', 'Checks', PUB + CHECK_TEAM(), checkEffort)
-  } else if (k === 'extra') {
-    await stage('join:extra', 'Build', PUB + EXTRA, buildEffort)
+    await stage('team:check', 'Checks', NEWS5 + PUB2 + CHECK2(), checkEffort)
+  } else if (k === 'docs') {
+    await stage('join:docs', 'Build', NEWS5 + PUB2 + DOCS, buildEffort)
+  } else if (k === 'lab') {
+    await stage('join:lab', 'Build', NEWS5 + PUB2 + LAB, kitEffort)
   } else if (k === 'review') {
-    await stage('site:review', 'Checks', PUB + REVIEW(), checkEffort)
+    await stage('site:review', 'Checks', NEWS5 + PUB2 + REVIEW2(), checkEffort)
   } else {
     log('unknown stage: ' + k)
   }
