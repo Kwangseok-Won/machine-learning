@@ -48,7 +48,9 @@ FORBIDDEN = {
     "83054d23ccdab37bc6d408522f87a476d88f1b7deecce0ce5663a6616d264b3f",
 }
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-ARTIFACT = re.compile(r"^https://claude\.ai/code/artifact/([0-9a-f-]{36})(?:#(.*))?$")
+# An artifact address: the form with the slug (the pages published until 2026-12-02), or the short form that the
+# MCP server claude-artifacts reports for an artifact (the page depth, published with it on 2026-12-02).
+ARTIFACT = re.compile(r"^https://claude\.ai/(?:code/artifact/[0-9a-f-]{36}|artifact/[A-Za-z0-9]+)(?:#(.*))?$")
 SKELETON_HEAD = "<!doctype html><html><head><meta charset=utf8>"
 # The document around the main page: byte for byte what the Artifact tool put around out/index.html when it published
 # it (read back from site version 30 on 2026-12-02). The MCP server claude-artifacts, which replaced that tool on

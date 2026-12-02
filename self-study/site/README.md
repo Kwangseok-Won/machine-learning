@@ -31,19 +31,19 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 
 장 페이지 둘의 슬라이드 줄을 모두 검사하면 20분쯤 걸립니다. `--strips=sample`은 줄과 축소판의 정적 검사는 그대로 하고, 누르는 링크만 페이지마다 줄 하나와 실험실 링크 하나로 줄입니다.
 
-## 페이지 목록 (2026-12-02, site:joinB 뒤)
+## 페이지 목록 (2026-12-02, site:joinC 뒤)
 
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10` | `R/<장>/page` |
+| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음) |
 | 팀프로젝트 | `team` | `R/team/page` |
 | 참고 자료 | `wiki`, `materials` | `R/wiki`, `R/materials` |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
 | 연습 | `guide` (따로 있는 artifact), `trainer` | `SP/guide`, `SP/trainer` |
 | 함께 쓰는 것 | `labcopy` (강의 코드 실험실 사본, 2026-12-02 합류) | `SP/labcopy` (원본 그대로, 빌드 없음) |
 
-슬라이드 보기 스물한 개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
+슬라이드 보기 스물네 개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
 
 ## 묶음 상자
 
@@ -51,7 +51,7 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 
 ## 원본 그대로 넣는 페이지
 
-다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy` 하나입니다(`SP/labcopy/README.md`).
+다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy`(`SP/labcopy/README.md`)와 `depth`(`SP/depth/README.md`, 2026-12-02 합류) 둘입니다. `depth`는 `site_css`와 `site_note` 없이 들어갑니다. 사이트 막대는 화면에 붙지 않고 페이지와 함께 올라가므로, 그 페이지의 위에 붙는 목차와 겹치지 않습니다. 테마는 사이트의 전환을 따릅니다. 원본의 조작 검사(`SP/depth/check/drive.js`와 `check/controls.js`)는 사이트 사본 `out/depth/index.html`에도 그대로 돌릴 수 있습니다.
 
 - **문서 한 벌인 원본.** `source`가 doctype, html, head, body를 모두 가진 문서이면 `build_site.split_document()`가 나눕니다. 사이트 사본은 사이트의 머리 요소 뒤에 원본의 머리 요소(charset과 viewport 메타는 빼고)를 두고, 원본 body의 속성을 사이트 사본의 body에 둡니다. 주 페이지는 이렇게 넣을 수 없습니다.
 - **`keeps_nav`.** 페이지 스크립트가 body를 통째로 바꾸는 페이지입니다. 막대 뒤에 `nav.keep_bar_script()`가 들어가 막대가 빠질 때마다 같은 요소를 body 맨 위에 다시 붙이고, 막대 높이를 CSS 변수 `--site-bar-h`에 적습니다.

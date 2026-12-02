@@ -170,6 +170,15 @@ const ACTIONS = {
   ch9: ['proj', 'dist', 'zsq', 'holes', 'hsv'].map((w) => ({ slide: `${W4(w)} input[type=range]`, watch: `${W4(w)} .readout` })),
   ch10: [['arm', 'ch10-arm-cam'], ['heatmap', 'ch10-hm-h2'], ['baseline', 'ch10-bl-g'], ['smoothing', 'ch10-sm-a'],
     ['retarget', 'ch10-rt-e']].map(([w, id]) => ({ slide: `${W4(w)} #${id}`, watch: `${W4(w)} .readout` })),
+  // chapters 11 and 12 (site:joinC): the controls that each page's STATE.md names (the cell widget has no slider).
+  ch11: [...[['drift', 'ch11-d-bias'], ['icp', 'ch11-i-wrong'], ['comb', 'ch11-r-u']]
+    .map(([w, id]) => ({ slide: `${W4(w)} #${id}`, watch: `${W4(w)} .readout` })),
+  { click: `${W4('cell')} .row button`, watch: `${W4('cell')} .readout` }],
+  ch12: [{ slide: '#ch12-s-kp', watch: `${W4('step')} .readout` }],
+  // the page depth (section 10.6 in pictures): one slider of each of its moving figures and the number it writes;
+  // SP/depth/check/drive.js with controls.js drives every control of the page.
+  depth: [['ray-s', 'ray-cam'], ['cir-mark', 'cir-len'], ['arm-wrist', 'arm-status'], ['push', 'push-cam'],
+    ['cam2-phi', 'cam2-gap']].map(([id, out]) => ({ slide: `#${id}`, watch: `#${out}` })),
 };
 
 // Served variants of out/: A as built; B without the first sub-page in site.json; C with an extra page; D without
@@ -762,7 +771,7 @@ function getJson(u) {
       if (l.href === '#') continue;  // the current page in the nav
       if (l.out || !l.key) {
         linkCount.outside++;
-        ok(l.target === '_blank' && /^https:\/\/claude\.ai\/code\/artifact\/[0-9a-f-]{36}(#|$)/.test(l.href),
+        ok(l.target === '_blank' && /^https:\/\/claude\.ai\/(code\/artifact\/[0-9a-f-]{36}|artifact\/[A-Za-z0-9]+)(#|$)/.test(l.href),
           `${key}: ${l.where} link ${l.href} must open a standalone page in a new tab`);
         continue;
       }

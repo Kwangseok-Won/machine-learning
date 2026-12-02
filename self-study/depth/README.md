@@ -3,7 +3,7 @@
 교재 10장 10.6절 "사진 한 장의 3D: 깊이 모호성"의 수업 예제 `b11_depth_ambiguity.py`(10차시, 수업일 2026-12-01, 교안 `vision2` 80쪽)를 그림으로 푸는 페이지입니다. 학습자가 2026-12-02에 "이해하기 어렵다"고 보낸 내용과 직접 그린 옆모습 그림에서 출발했습니다. 그 그림을 정확한 비율로 다시 그리고 움직일 수 있게 만들었습니다.
 
 - 결과물은 `depth.html` 한 파일입니다. CSS, 스크립트, 데이터가 모두 안에 들어 있고, 밖에서 받는 것은 글꼴(Google Fonts)과 수식 라이브러리(cdnjs의 MathJax 3.2.2)뿐입니다.
-- 2026-12-02에 새 비공개 아티팩트로 게시했습니다. 주소는 https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ 이고, 슬러그와 판은 `published.json`에 있습니다. 사이트 "로봇 수업 자습서"에는 넣지 않았습니다. 상태와 근거는 `STATE.md`에 있습니다.
+- 2026-12-02에 새 비공개 아티팩트로 게시했습니다. 주소는 https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ 이고, 슬러그와 판은 `published.json`에 있습니다. 사이트 "로봇 수업 자습서"에는 2026-12-02 판 32(`1796209718-333f`)부터 `depth/index.html`로 들어가 있습니다. `site:joinC` 단계가 `depth.html`을 고치지 않고 넣었고, 기록은 `SP/site/STATE.md`의 "site:joinC"에 있습니다. 상태와 근거는 `STATE.md`에 있습니다.
 - 다시 게시할 때는 `get_artifact`로 지금 판을 받아 `publish_files`에 `slug`와 `base_version`을 주고 `index.html` 하나(이 폴더의 `depth.html`)만 보냅니다. 슬러그 없이 부르면 아티팩트가 하나 더 생깁니다. 게시한 뒤에 `published.json`의 판, 바이트 수, SHA-256을 고칩니다.
 - 페이지에는 채팅 서비스나 모델의 이름을 적지 않고, ArUco와 AprilTag 이야기도 넣지 않습니다. `build.py`가 이 낱말들을 검사합니다.
 
