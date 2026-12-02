@@ -167,6 +167,7 @@ Pages are private claude.ai artifacts. The URLs are in `self-study/guide/publish
 - Pages that joined the site are published only as part of the site (see "The site" above). Their standalone artifacts are no longer updated.
 - The service does not serve `.zip` or `.whl` files, so the Pyodide runner cannot be published. Do not re-encode the files to get around that. The published day-2 page is the `--web` build.
 - Before publishing, check the page in headless Edge at desktop width and at a true 400 px, in light and dark.
+- Headless Edge cannot open a published artifact: every run starts with an empty profile folder, so it has no login, and the learner's own Edge login does not carry over. What only the real viewer shows is checked through the browser extension (the `mcp__claude-in-chrome__*` tools) when the learner asks for it. They did on 2026-12-02 for the site's list after `robotics-next` ("크롬으로 확인할 것"; step 4 of `DONE` in `workflow/AUTO_RESUME.md`). Open only artifact addresses there, enter nothing, and close the tabs you opened. On that day the connected browser was Brave and claude.ai asked for a sign-in in it: until the learner has signed in there, those checks stay with the learner. Touch on a real phone stays with the learner in any case.
 
 ## Workflow scripts and usage limits
 
