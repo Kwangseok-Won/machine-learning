@@ -91,7 +91,14 @@ if (!['all', 'sample'].includes(stripArg)) { console.error('--strips takes all o
 // The lab blocks' slide references in a page's standalone build; build_site.py must turn every one into a link.
 const labRefsOf = (key) => (fs.readFileSync(path.join(HERE, '..', byKey[key].source), 'utf8').match(/<span class="lab-deck-ref"/g) || []).length;
 // The file-name links of the lab blocks (#code-<file>) in a page's standalone build; the site copy keeps them all.
-const codeLinksOf = (key) => (fs.readFileSync(path.join(HERE, '..', byKey[key].source), 'utf8').match(/<a href="#code-/g) || []).length;
+// Counted are the links written in the HTML (any attribute order, script text left out) and the links a page script
+// writes at load time from the page data: the "runby" names of chapters 5 and 6 (fix:ch56, 2026-12-02).
+const codeLinksOf = (key) => {
+  const src = fs.readFileSync(path.join(HERE, '..', byKey[key].source), 'utf8');
+  const written = (src.replace(/<script\b[\s\S]*?<\/script>/g, '').match(/<a\b[^>]*\shref="#code-/g) || []).length;
+  const runby = [...src.matchAll(/"runby":\s*\[([^\]]*)\]/g)].reduce((n, m) => n + JSON.parse('[' + m[1] + ']').length, 0);
+  return written + runby;
+};
 const codeCount = { links: 0, opened: 0 };
 const MAIN_QUERY = 'robot_state_publisher';
 // A page's own widgets that the generic demo probe cannot find: click `click` (or move the range input `slide` to

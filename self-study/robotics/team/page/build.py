@@ -1,6 +1,6 @@
 # ruff: noqa: E501
-"""Build team.html, the study page of the team-project set (team-project days 1 to 5, with day 6 as a closing
-section), from the study notes and the learner's project drafts.
+"""Build team.html, the study page of the team-project set (team-project days 1 to 6), from the study notes and
+the learner's project drafts.
 
 usage: python build.py      writes team.html, img/ and publish_files.json (the figures, published next to the page)
 Inputs: page.template.html, style.css, page.js, content/*.html (hand-written parts),
@@ -9,7 +9,8 @@ R/team/repo/README.md and R/team/repo/docs/*.md (the drafts of the learner's pro
 rendered and, folded, as its Markdown source) and
 R/course-index/data.json (the file, page count and class days of each team-project deck).
 Adapted from R/ch5/page/build.py: the same template placeholders, section markup and question blocks. This page has
-no Python runner, no MuJoCo scene, no formulas and no code files.
+no Python runner, no MuJoCo scene and no formulas. The code files named in CODE are shown folded, as they are in the
+repository; links of the drafts and `repo/<file>` names of the notes lead to them.
 
 Slide references. The notes write "교안 N쪽" (the deck of the day the section is about) and "M일차 교안 N쪽"; the
 drafts always write the day. Each becomes <span class="lab-deck-ref" data-deck data-deck-page>, the marker the lab
@@ -50,19 +51,28 @@ DRAFTS = [
     ("docs/functions.md", "day5", "draft"),
     ("docs/concept.md", "day5", "draft"),
     ("docs/env.md", "day5", "draft"),
+    ("docs/mechanism.md", "day6", "draft"),
 ]
 DRAFT_ID = {f: "draft-" + Path(f).stem.lower() for f, _s, _k in DRAFTS}
+# Code files shown folded: (file in R/team/repo, section id, what it is).
+CODE = [
+    ("src/judge.py", "day3", "판정 함수"),
+    ("scenes/desk_v0.xml", "day4", "장면 v0"),
+    ("ros2/nodes/simulator_node.py", "day4", "simulator 노드"),
+    ("ros2/nodes/arm_node.py", "day4", "arm 노드의 첫 판"),
+    ("ros2/check_step3.sh", "day4", "셋째 걸음의 증거를 찍는 스크립트"),
+    ("scripts/check_reach.py", "day6", "닿는지 계산"),
+]
+CODE_ID = {f: "code-" + re.sub(r"[^a-z0-9]+", "-", Path(f).stem.lower()) for f, _s, _t in CODE}
+CODE_LANG = {".py": ("python", "Python"), ".xml": ("xml", "XML"), ".sh": ("bash", "Bash")}
 # When the learner's own document was saved in their repository (the copy in R/team/repo is that file).
 OWN_SAVED = {"docs/requirements.md": "2026-12-01 20:34"}
 
 # notes.md wording meant for the build stages -> page wording (each must still be found in notes.md)
-NOTES_TEXT = {
-    "6일차 노트는 다음 실행에서 씁니다.": "6일차 노트는 아직 쓰지 않았습니다. 그때까지는 아래 슬라이드로 교안을 직접 봅니다.",
-}
+NOTES_TEXT = {}
 # The h3 headings a day section must have, in this order.
 DAY_PARTS = ["한눈에", "교안의 흐름", "내야 할 것", "내 프로젝트 초안", "스스로 확인"]
-DAYS = range(1, 6)
-LAST_DECK_DAY = 6
+DAYS = range(1, 7)
 # Labels of fenced blocks. A "text" block without Hangul is program output unless its first line says otherwise.
 FENCE_LABELS = {"python": "Python 조각", "xml": "XML 조각", "bash": "터미널", "text": "출력"}
 TEXT_FIRST_LINE = [("FROM ", "Dockerfile")]
@@ -138,9 +148,11 @@ class Md:
         target = posixpath.normpath(posixpath.join(self.folder, url.split("#", 1)[0]))
         if target in DRAFT_ID:
             return f'<a href="#{DRAFT_ID[target]}">{label_html}</a>'
+        if target in CODE_ID:
+            return f'<a href="#{CODE_ID[target]}">{label_html}</a>'
         if not (REPO / target).is_file():
             stop(f"{self.name}: link {url!r} leads to no file of the repository")
-        # a code file of the repository: the page does not show code, so the words stay and name the file
+        # a file the page does not show: the words stay and name the file
         self.page.file_links.add(target)
         return f'<span class="repo-file" title="저장소의 파일 {esc(target)}">{label_html}</span>'
 
@@ -150,6 +162,8 @@ class Md:
             target = text.removeprefix("repo/")
             if text.startswith("repo/") and target in DRAFT_ID:
                 return f'<a class="draft-link" href="#{DRAFT_ID[target]}">{html}</a>'
+            if text.startswith("repo/") and target in CODE_ID:
+                return f'<a class="draft-link" href="#{CODE_ID[target]}">{html}</a>'
         return html
 
     def inline(self, text: str, plain_slides: bool = False) -> str:
@@ -226,9 +240,12 @@ class Md:
                 f'<pre data-lang="{esc(lang)}"><code>{esc(text)}</code></pre></div>')
 
     def figure(self, alt: str, src: str) -> str:
-        if self.folder is None or re.match(r"https?://", src):
+        if re.match(r"https?://", src) or (self.folder is None and not src.startswith("repo/")):
             stop(f"{self.name}: image {src!r} is not a file of the repository")
-        target = posixpath.normpath(posixpath.join(self.folder, src))
+        if self.folder is None:  # the notes show a figure of the repository as repo/<file>
+            target = src.removeprefix("repo/")
+        else:
+            target = posixpath.normpath(posixpath.join(self.folder, src))
         return self.page.figure(target, alt)
 
     def items(self, lines: list, i: int) -> tuple[str, int]:
@@ -390,6 +407,7 @@ class Page:
         self.file_links = set()   # links of the drafts to code files (shown as words)
         self.figures = {}         # published path -> source file
         self.shown = []           # drafts placed
+        self.shown_code = []      # code files placed
         self.notes = Md(self, "notes.md", None)
 
     # ---------------------------------------------------------------- pieces
@@ -401,8 +419,11 @@ class Page:
         if self.figures.get(name, src) != src:
             stop(f"two figures named {src.name}")
         self.figures[name] = src
-        return (f'<figure class="fig"><img src="{name}" alt="{esc(alt)}" loading="lazy">'
-                f'<figcaption><code>{esc(target)}</code> {esc(alt)}</figcaption></figure>')
+        img = f'<img src="{name}" alt="{esc(alt)}" loading="lazy">'
+        caption = f"<figcaption><code>{esc(target)}</code> {esc(alt)}</figcaption>"
+        if src.suffix == ".svg":  # a diagram: full column width, its own sideways scroll on a narrow screen
+            return f'<figure class="fig wide"><div class="fig-scroll">{img}</div>{caption}</figure>'
+        return f'<figure class="fig">{img}{caption}</figure>'
 
     def deck_lines(self, day: int) -> str:
         """The deck's file and the class days it was used on, from the course index data."""
@@ -450,8 +471,28 @@ class Page:
                 f'<pre class="md-src" id="{did}-src" tabindex="0">{esc(text.rstrip(chr(10)))}</pre></details>\n'
                 f"</article>")
 
+    def code_file(self, file: str, what: str) -> str:
+        """A code file of the repository, folded, with a copy button."""
+        text = read(REPO / file)
+        if "</script" in text.lower():
+            stop(f"{file} contains </script")
+        lang, label = CODE_LANG[Path(file).suffix]
+        cid = CODE_ID[file]
+        lines = text.rstrip("\n").count("\n") + 1
+        self.shown_code.append(file)
+        return (f'<article class="draft code" id="{cid}">\n'
+                f'<header class="draft-head"><span class="draft-tag code-tag">코드 초안</span><code class="draft-file">{esc(file)}</code>'
+                f'<strong class="draft-title">{esc(what)}</strong></header>\n'
+                '<p class="draft-note">저장소의 파일 그대로입니다. 학습자의 프로젝트에 맞춰 써 둔 코드이고, 교안의 코드가 아닙니다.</p>\n'
+                f'<details class="draft-body"><summary>코드 보기 <span class="draft-size">{label} · {lines}줄</span></summary>\n'
+                f'<div class="md-tools"><button type="button" class="b copy-md" data-copy-from="{cid}-src">코드 복사</button>'
+                '<span class="copy-say" aria-live="polite"></span></div>\n'
+                f'<div class="snip code-body"><pre data-lang="{lang}"><code id="{cid}-src">{esc(text.rstrip(chr(10)))}</code></pre></div></details>\n'
+                "</article>")
+
     def drafts_of(self, section: str) -> str:
         found = [self.draft(f, kind) for f, s, kind in DRAFTS if s == section]
+        found += [self.code_file(f, what) for f, s, what in CODE if s == section]
         return "\n".join(found)
 
     def checklist(self, day: int, items: list) -> str:
@@ -545,18 +586,18 @@ class Page:
             used.add(hits[0])
             return hits[0], sections[hits[0]]
 
-        # what each day asks for, from the table "다섯 날 한눈에" (column "내는 것")
-        _h, plan = take("다섯 날 한눈에")
+        # what each day asks for, from the table "여섯 날 한눈에" (column "내는 것")
+        _h, plan = take("여섯 날 한눈에")
         hand_in = {}
         for row in plan:
             cells = [c.strip() for c in row.strip().strip("|").split("|")]
             if row.startswith("|") and cells[0].isdigit():
                 hand_in[int(cells[0])] = [x.strip() for x in cells[3].split(",")]
         if sorted(hand_in) != list(DAYS):
-            stop(f"notes.md: the table of the five days has rows for {sorted(hand_in)}")
+            stop(f"notes.md: the table of the six days has rows for {sorted(hand_in)}")
         _h, quick = take("시간이 없을 때 읽는 법")
         about = (self.notes.html(intro) + "\n<h3>시간이 없을 때 읽는 법</h3>\n" + self.notes.html(quick)
-                 + "\n<h3>다섯 날 한눈에</h3>\n" + self.notes.html(plan))
+                 + "\n<h3>여섯 날 한눈에</h3>\n" + self.notes.html(plan))
         out["about"] = self.simple("about", "노트", "이 노트 읽는 법", "노트 읽는 법", about)
         _h, project = take("내 프로젝트 반 쪽")
         out["project"] = self.simple("project", "구상", "내 프로젝트 반 쪽", "내 프로젝트", self.h3_parts(project) + "\n" + self.drafts_of("project"))
@@ -565,15 +606,6 @@ class Page:
         for day in DAYS:
             head, body = take(f"{day}일차 ")
             out[f"day{day}"] = self.day(day, head.split(" ", 1)[1], body, hand_in[day])
-        _h, nxt = take("다음 교안")
-        self.notes.day = LAST_DECK_DAY
-        deck = self.decks[f"team{LAST_DECK_DAY}"]
-        name = deck["name"].split(": ", 1)[1]
-        out[f"day{LAST_DECK_DAY}"] = "\n".join([
-            '<section class="chapter day">',
-            f'<h2 id="day{LAST_DECK_DAY}" data-short="{LAST_DECK_DAY}일차 {esc(name)}"><span class="num">{LAST_DECK_DAY}일차</span>{esc(name)}</h2>',
-            self.deck_lines(LAST_DECK_DAY), self.notes.html(nxt), "</section>"])
-        self.notes.day = None
         left = [h for h in sections if h not in used]
         if left:
             stop(f"notes.md: unhandled sections {left}")
@@ -618,11 +650,11 @@ def main():
     if sorted(hand) != ["hero", "now"]:
         stop(f"content/ holds {sorted(hand)}; the build places hero.html and now.html")
     notes = page.notes_html()
-    order = ["now", "about", "project", "models", *[f"day{d}" for d in DAYS], f"day{LAST_DECK_DAY}"]
+    order = ["now", "about", "project", "models", *[f"day{d}" for d in DAYS]]
     content = "\n".join([hand["hero"], *[hand[k] if k in hand else notes[k] for k in order]])
-    missing = [f for f, _s, _k in DRAFTS if f not in page.shown]
+    missing = [f for f, _s, _k in DRAFTS if f not in page.shown] + [f for f, _s, _w in CODE if f not in page.shown_code]
     if missing:
-        stop(f"drafts not placed: {missing}")
+        stop(f"drafts or code files not placed: {missing}")
     not_shown = sorted(p.relative_to(REPO).as_posix() for p in [REPO / "README.md", *(REPO / "docs").glob("*.md")]
                        if p.relative_to(REPO).as_posix() not in DRAFT_ID)
     if not_shown:
@@ -649,7 +681,7 @@ def main():
             stop(f"page.template.html must hold {key} once")
         html = html.replace(key, value)
     OUT.write_text(html, encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.name}: {len(html.encode('utf-8')):,} bytes, {len(page.shown)} drafts, {page.slide_refs} slide references, "
+    print(f"wrote {OUT.name}: {len(html.encode('utf-8')):,} bytes, {len(page.shown)} drafts, {len(page.shown_code)} code files, {page.slide_refs} slide references, "
           f"{len(files)} figures, {len(re.findall('<details class=.quiz.>', content))} questions, "
           f"{len(re.findall('data-check=', content))} check boxes")
     if page.bare_refs:

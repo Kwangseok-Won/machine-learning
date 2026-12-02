@@ -910,3 +910,32 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 주 페이지의 목적지 여백은 이제 스크립트가 잰 `--jump`입니다. 주 페이지 템플릿에 목적지가 될 요소를 더하면 `scroll-margin-top:var(--jump,64px)`를 줍니다.
 - `SP/labcopy/check_labcopy.js`는 안내 상자의 줄 수를 `pages.json`에서 읽습니다. 줄을 더하거나 빼도 고칠 것이 없습니다.
 - 남은 일, 학습자가 화면에서 볼 것, 학습자나 강사가 정할 것은 `REVIEW.md`의 4~8절에 있습니다.
+
+## site:joinA, 판 28 (2026-12-02)
+
+`workflow/robotics-next.js`의 `site:joinA` 단계가 했습니다. 1차 물결의 두 단계가 다시 만든 페이지를 사이트에 넣고 게시했습니다. 팀프로젝트 페이지(`team:day6`, 6일차 기구 설계)와 5장, 6장 페이지(`fix:ch56`, 수업 컨테이너에서 돌린 출력)입니다. 랭크 페이지(`doc:rank`)는 넣지 않았습니다. 막대가 한 번만 바뀌도록 `site:joinB`가 장 페이지들과 함께 넣습니다. 진행 기록은 `workflow/progress/site-joinA.md`, 스크래치 폴더는 `next/site-joinA/`입니다.
+
+- **시작할 때:** 판 27(`1796150816-6f51`, 파일 270개). `list_files`의 해시가 로컬 `out/`과 같았습니다(`ch4`, `ch5`, `ch6`, `team`, `site.json`을 견줌).
+- **6일차 슬라이드 줄:** 새로 고칠 것은 없었습니다. `gen_data.py`의 `DECK_SECTIONS`가 이미 `team1`~`team6`을 팀 페이지의 `day1`~`day6` 절에 잇고, 팀 페이지에 `day6` 절이 생겨 `build_site.py team`이 줄 여섯을 놓았습니다(1~17쪽, 교안 전체).
+- **'초안과 내 저장소' 상자(`R/team/page/content/now.html`):** 2026-12-02 7시 10분쯤 문서 여섯이 학습자의 저장소 폴더에 들어갔다는 것과, 저장소 폴더가 이 페이지의 문서와 같고 다른 것은 파이썬 제안 세 파일과 6일차에 더한 것(새 파일 다섯, 고친 초안 다섯)뿐이라는 것을 적었습니다. 쓰기 전에 줄 끝(CRLF)을 무시하고 두 폴더를 견주어 확인했습니다. 저장소에서는 그 파일들이 아직 커밋되지 않았습니다(`git status`, 8시 기준). 팀 페이지를 다시 빌드했고, 빌드 전후 차이는 이 상자뿐이었습니다.
+- **문구:** `gen_data.py`의 팀 페이지 한 줄 설명과 `pages.json`의 `team.summary`를 "1일차부터 6일차까지"로 고쳤고, `keywords`에 `mechanism design`을 더했습니다.
+- **빌드:** `anchors.py`, `see_also.py`(OK 133개), `R/course-index`의 `gen_data.py`(바뀐 것은 `data.json`의 팀 한 줄 설명뿐, `course-index.html`은 그대로), `decks_site.py`(쓴 파일 0), `build_site.py team ch5 ch6`. 바뀐 `out/` 파일은 일곱입니다: `index.html`, `team/index.html`, `ch5/index.html`, `ch6/index.html`, 새 그림 `team/img/function_blocks.svg`, `modules_d06.svg`, `reach_v1.svg`(빌드 전후 해시: 스크래치 `out.start.sha256`, `out.after.sha256`). `publish_files.json`은 파일 272개를 적습니다.
+- **`test_site.py`를 고침:** 코드 블록 링크 검사가 페이지 스크립트의 글(5장, 6장의 `` `<a href="#code-${esc(s)}">` ``)을 링크로 읽었고, 팀 페이지의 코드 카드(`article.draft.code`, 팀 페이지 스크립트의 `openDraft`가 엶)를 몰랐습니다. 이제 스크립트 글은 읽지 않고, 스크립트가 쓰는 링크는 페이지 데이터의 `runby` 이름으로 보고, 코드 카드와 그것을 여는 스크립트도 받아들입니다. 21,312개 확인 통과. `SP/decks/test_decks.py` 15,836개 통과.
+- **`check_site.js`를 고침:** 따로 서는 빌드의 링크 수를 `<a href="#code-`만으로 세던 것을, 속성 순서와 상관없이 스크립트 밖의 링크와 `runby` 이름을 세게 했습니다. `day2`, `ch4`, `ch6`, `ch7`의 수는 그대로이고 `ch5`는 59, `team`은 7입니다.
+- **확인(headless Edge):** `check_site.js <폴더> team ch5 ch6 --decks=team6 --strips=sample`(08:20에 끝남). 사이트 안 링크 74개, 슬라이드 줄 68개, 축소판 1,484개, 실험실 파일 이름 링크 404개가 모두 코드 블록을 열었습니다. 실패는 위의 링크 수 세기 둘과 아래의 5장 하나였습니다. 고친 뒤 `team ch5 --decks= --strips=sample`을 다시 돌려(08:28에 끝남) 5장의 하나만 남았습니다(4화면에서 하나씩). 6일차 줄과 400px 머리를 스크린숏으로 보았습니다.
+- **남은 실패(5장, 고치지 않음):** "1 TeX delimiters left as text". `fix:ch56`이 b20 출력 아래에 붙인 비교 줄의 `grep "^\[battery"`입니다. 코드 표시 밖의 글이라 검사가 MathJax 구분자로 셉니다. 화면의 글은 맞습니다. 고칠 곳은 `R/ch5` 쪽(그 줄을 `code`로 감싸기)이라 이 단계의 쓰기 범위 밖입니다.
+- **게시 전에 읽은 것:** 판 27의 `team`, `ch5`, `ch6`을 `read_file`로 받아(`live27/`) 주 페이지와 함께 태그와 줄 단위로 견주었습니다(`tools/linediff.py`, `tools/readable.py`, 결과 `d_*.txt`, `r_*.txt`). 주 페이지는 팀 한 줄 설명 하나, 5장과 6장은 출력의 출처 줄과 비교 줄, 컨테이너 출력, 렌더링 스크립트, 6장의 대역(stand-in) 출력 제거입니다. 팀 페이지는 6일차 절, 기구 설계서 초안, 고친 초안 다섯, 코드 카드 여섯, 그림 셋입니다. 코드 카드 여섯은 `R/team/repo`의 파일과 같고, 그림 셋은 저장소의 그림과 바이트까지 같고 스크립트나 바깥 주소가 없습니다. 더한 줄에서 대시, 이모지, 느낌표, 개인 경로, 답안 파일 이름을 찾았고 나온 것은 초안 머리말의 "Claude가 썼고"(이미 있던 줄, 아래)뿐이었습니다.
+
+### 게시 (2026-12-02)
+
+- **판:** 28, 판 id `1796167295-ec25`. 파일 273개입니다(판 27의 270개에 팀 그림 셋).
+- **보낸 파일 7개:** `index.html`(file_path), `team/index.html`, `ch5/index.html`, `ch6/index.html`, `team/img/function_blocks.svg`, `team/img/modules_d06.svg`, `team/img/reach_v1.svg`. `site.json`은 바뀌지 않았습니다.
+- **게시한 뒤:** `team/index.html`, `ch5/index.html`, `team/img/reach_v1.svg`를 판 28에서 내려받아(`live28/`) `out/`과 바이트까지 같음을 보았습니다.
+- **`R/published.json`:** `index`, `team`, `ch5`, `ch6`에 `site_version` 28을 적었습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `site/out`은 판 28과 같습니다.
+- `rank`는 아직 `pages.json`에 없습니다. `site:joinB`가 넣으면 모든 페이지의 막대가 바뀌므로 키 없이 `build_site.py`를 돌리고 바뀐 HTML을 모두 게시합니다.
+- 팀 페이지 초안 머리말의 "Claude가 썼고"는 그대로입니다(문서 다섯의 머리말). 학습자 저장소로 옮길 때 문서의 말로 고치는 일은 주 세션의 몫입니다(`team:day6`의 보고).
+- 5장의 TeX 구분자 하나는 위에 적었습니다. 고치면 `build_site.py ch5`와 게시가 다시 필요합니다.

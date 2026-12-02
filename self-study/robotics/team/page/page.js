@@ -91,7 +91,7 @@
     });
   }
 
-  /* A link to a draft card (#draft-<name>) opens its reading part. */
+  /* A link to a draft card (#draft-<name>) or a code card (#code-<name>) opens its reading part. */
   function openDraft(id) {
     const el = id && document.getElementById(id);
     if (!el || !el.classList.contains('draft')) return;
@@ -108,7 +108,7 @@
     openDraft(hashId());
     window.addEventListener('hashchange', () => openDraft(hashId()));
     document.addEventListener('click', (e) => {
-      const a = e.target.closest && e.target.closest('a[href^="#draft-"]');
+      const a = e.target.closest && e.target.closest('a[href^="#draft-"], a[href^="#code-"]');
       if (a) openDraft(decodeURIComponent(a.getAttribute('href').slice(1)));
     });
     // opening a card changes the page height after the browser jumped to #hash; jump again

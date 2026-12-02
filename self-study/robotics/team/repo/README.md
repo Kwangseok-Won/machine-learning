@@ -36,7 +36,7 @@ MuJoCo + ROS 2 를 사용합니다. 시스템을 ROS 2 노드로 나눈 설계�
 | `tests/` | 테스트. `test_judge.py`(3일차 판정 테스트 9개), `test_simulation.py`(코어의 테스트 14개. 모델을 받은 뒤에 돕니다) |
 | `docs/` | 산출물 문서 |
 | `logs/` | 실행 기록(05 스테이지부터). 지금은 비어 있습니다 |
-| `scripts/` | 확인 코드. 교안의 뼈대에는 없는 폴더이고, 두 모범 저장소가 확인 코드를 이 이름의 폴더에 둔 것을 따랐습니다. `fetch_model.py`(모델 받기), `check_scene.py`(장면 확인), `describe_arm.py`(팔의 사실), `measure_arm.py`(닿는 범위, 짐, 속도), `pick_place.py`(집기 시험), `render_scene.py`(그림), `so101_tools.py`(함께 쓰는 도구), `lockstep_replay.py`(두 노드의 계산을 한 프로세스에서) |
+| `scripts/` | 확인 코드. 교안의 뼈대에는 없는 폴더이고, 두 모범 저장소가 확인 코드를 이 이름의 폴더에 둔 것을 따랐습니다. `fetch_model.py`(모델 받기), `check_scene.py`(장면 확인), `describe_arm.py`(팔의 사실), `measure_arm.py`(닿는 범위, 짐, 속도), `pick_place.py`(집기 시험), `render_scene.py`(그림), `so101_tools.py`(함께 쓰는 도구), `lockstep_replay.py`(두 노드의 계산을 한 프로세스에서), `check_reach.py`(기구 설계서의 닿아야 할 곳 계산) |
 | `ros2/` | ROS 2 쪽. 교안의 뼈대에는 없는 폴더입니다. `nodes/`(노드 파일), `robo_cleaner_launch.py`(launch 파일), `build_ws.sh`(컨테이너 안에서 패키지 빌드), `check_step2.sh`와 `check_step3.sh`(증거를 찍는 스크립트). 수업의 컨테이너에서만 돕니다 |
 | `.menagerie/` | 받은 로봇 모델. 커밋하지 않습니다(`.gitignore`). `scripts/fetch_model.py`가 채웁니다 |
 
@@ -54,6 +54,7 @@ MuJoCo + ROS 2 를 사용합니다. 시스템을 ROS 2 노드로 나눈 설계�
 | 3 | docs/requirements.md, tests/test_judge.py, src/judge.py | [requirements.md](docs/requirements.md), `tests/test_judge.py`, `src/judge.py` |
 | 4 | docs/scene.md, scenes/*.xml과 스크린샷, docs/architecture.md | [scene.md](docs/scene.md), `scenes/desk_v0.xml`, `docs/img/scene_v0.png`, [architecture.md](docs/architecture.md) |
 | 5 | docs/functions.md, docs/concept.md, docs/env.md, docs/register.md | [functions.md](docs/functions.md), [concept.md](docs/concept.md), [env.md](docs/env.md), register.md |
+| 6 | docs/mechanism.md, models/ 모델 파일, 확인 그림, docs/scene.md 갱신 | [mechanism.md](docs/mechanism.md), `scripts/check_reach.py`, `docs/img/reach_v1.svg`, [scene.md](docs/scene.md). `models/`는 없습니다. Menagerie의 모델을 그대로 씁니다(mechanism.md의 "결정") |
 
 교안에 없는 문서가 둘 있습니다. [platform.md](docs/platform.md)는 팔(SO-101)의 사실과 측정을 모은 문서이고, [roadmap.md](docs/roadmap.md)는 뒤 단계의 윤곽입니다.
 
@@ -112,4 +113,6 @@ bash ros2/check_step3.sh
 - 프로젝트의 제어기가 없습니다. 인식, 상태 기계, 이동은 04 Development 스테이지의 일입니다. `scripts/pick_place.py`는 집게와 장면을 시험하는 대본이고 제어기로 쓸 것은 못 됩니다.
 - ROS 2 노드는 둘뿐입니다. `simulator`와 `arm`의 첫 판이 수업의 컨테이너에서 돕니다([docs/architecture.md](docs/architecture.md)의 "처음 세 걸음"). `MoveArm` 액션과 인식, 상태 기계, 판정, 기록의 노드는 없습니다.
 - D04(요구사항 추적표)와 D05(계획·WBS·위험 목록)는 쓰지 않았습니다. 1일차 교안 3쪽은 둘을 5일차 몫으로 적었지만, 5일차 교안 3쪽과 5일차 교안 8쪽은 위험 목록을 8일차에, 시험 목록과 상세 WBS를 9일차에 둡니다.
-- 그림 두 개가 없습니다. 모듈 관계도(architecture.md)는 화살표 목록으로만 적었고, 기능 블록도(`docs/functions.png`)는 만들지 않았습니다.
+- 모듈 관계도(`docs/img/modules_d06.svg`)와 기능 블록도(`docs/img/function_blocks.svg`)는 2026-12-02에 SVG로 그렸습니다. 교안의 요청 예는 png 파일을 말합니다.
+- `models/` 폴더가 없습니다. 6일차 교안은 모델 파일을 내라고 하지만, 이 저장소는 Menagerie의 SO-101을 그대로 씁니다([docs/mechanism.md](docs/mechanism.md)).
+- 뷰어(`python -m mujoco.viewer`)로 장면을 열어 본 적이 아직 없습니다.

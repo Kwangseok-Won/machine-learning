@@ -6,15 +6,19 @@ The learner saves long answers of claude.ai chats as Markdown files. This module
 source like the other pages of the site: a fragment that starts with its <title> and carries its own style. It
 keeps the linalg page's palette, type and reading column, numbers the sections (anchors s1, s2, ...; subsections
 s1-1, s1-2, ...), puts every table in a box of its own that scrolls sideways when the table is wider than the
-screen, and opens outside links in a new tab. SP/detgrad/build.py and SP/symbols/build.py use it. Stdlib only.
+screen, and opens outside links in a new tab. SP/detgrad/build.py, SP/symbols/build.py and SP/rank/build.py use
+it. Stdlib only.
 
 Markdown it handles:
   blocks   '# ' title (first line), '## ' sections ('## N. ' numbered, or a heading the build maps to an id),
            '### ' subsections, paragraphs, pipe tables (header, separator, rows of the same width), block quotes
            ('> ' lines; one that starts with bold is a note, any other a displayed formula), flat lists
-           ('- ', '* ', '+ ', '1. ').
-  inline   `code`, [text](http...) links, **bold**, backslash escapes of the Markdown punctuation, and the
-           superscripts and subscripts x^{...}, x^(...), x^y and x_{...} (a bare x_y stays as written).
+           ('- ', '* ', '+ ', '1. '). A build can show chosen block quotes its own way (render(quote=...)): as a
+           figure box (the quote as caption, and a link to the figure or a line saying the figure is missing) or
+           as a see-also note (a title and a list).
+  inline   `code` (also inside a link's text), [text](http...) links, **bold**, backslash escapes of the Markdown
+           punctuation, and the superscripts and subscripts x^{...}, x^(...), x^y and x_{...} (a bare x_y stays
+           as written, and so does the nuclear norm's x_*). A '<' that no '>' closes is a less-than sign (k<n).
 Anything else (code fences, HTML, images, setext headings, rules, '####' and deeper, nested lists, single-star or
 underscore emphasis, reference link definitions, a bracket and parenthesis that Markdown would read as a link to
 something other than a web address, a table row whose width differs from its header, an unknown escape) stops the
@@ -84,6 +88,18 @@ th{font-size:.78rem;color:var(--muted);font-weight:700}
 .foot{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--muted);max-width:44em}
 """
 
+# Added to the style only on a page that has figure boxes or see-also notes, so other pages stay as they were.
+QUOTE_CSS = """/* figure boxes (a figure the text describes; a link to it, or a line saying it is missing) and see-also notes */
+.mfig{margin:0;max-width:44em;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;gap:8px;font-size:.92rem;scroll-margin-top:12px}
+.mfig-text{background:transparent;border-style:dashed}
+.mfig-go,.mfig-none{font-size:.86rem}
+.mfig-go a{font-weight:700}
+.mfig-none{color:var(--muted)}
+.msee{max-width:44em;padding:10px 16px;border:1px solid var(--line);border-radius:10px;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+.msee-h{font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.msee ul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+"""
+
 
 class MdError(SystemExit):
     pass
@@ -139,9 +155,10 @@ def _scripts(text: str, where: str) -> str:
     return text
 
 
-def inline(text: str, where: str, links: bool = True) -> str:
-    """One paragraph, cell or heading of Markdown to HTML."""
-    slots: list[str] = []
+def inline(text: str, where: str, links: bool = True, _slots: list | None = None) -> str:
+    """One paragraph, cell or heading of Markdown to HTML. A link's text is read with the caller's _slots, because
+    its code spans and escapes were already set aside there."""
+    slots: list[str] = [] if _slots is None else _slots
 
     def keep(fragment: str) -> str:
         slots.append(fragment)
@@ -165,7 +182,7 @@ def inline(text: str, where: str, links: bool = True) -> str:
             label, url = m.group(1), m.group(2)
             if not re.match(r"https?://\S+$", url):
                 raise MdError(f"mdpage.py: {where}: link target is not an http(s) address: {url!r}")
-            inner = inline(label, where, links=False)
+            inner = inline(label, where, links=False, _slots=slots)
             return keep(f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{inner}</a>')
 
         # A bracket followed by a parenthesis is a link in Markdown even when it was meant as text ("k[B](C-[B])");
@@ -173,8 +190,11 @@ def inline(text: str, where: str, links: bool = True) -> str:
         text = re.sub(r"\[([^\[\]]+)\]\(([^()\s]+)\)", link, text)
         if "](" in text:
             raise MdError(f"mdpage.py: {where}: a link form it does not handle")
-    if re.search(r"!\[|<[A-Za-z/!]", text):
+    # A '<' before a letter is HTML (or an autolink) only when a '>' closes it; "k<n" is a less-than sign.
+    if re.search(r"!\[|<[A-Za-z/!?][^<>]*>", text):
         raise MdError(f"mdpage.py: {where}: an image or raw HTML")
+    # The nuclear norm writes a star after an underscore (‖A‖_*); that star is a character, not emphasis.
+    text = re.sub(r"_\*(?!\*)", lambda m: keep("_*"), text)
 
     parts = re.split(r"(\*\*)", text)
     if len(parts) % 2 == 0 or (len(parts) - 1) // 2 % 2:
@@ -405,13 +425,66 @@ def _blocks_html(blocks: list, name: str, table_label: str, lede: bool = False) 
         elif b["kind"] in ("ul", "ol"):
             items = "".join(f"<li>{inline(t, f'{name}: line {n}')}</li>" for n, t in b["items"])
             out.append(f"<{b['kind']}>{items}</{b['kind']}>")
+        elif b["kind"] == "figure":
+            if b["href"]:
+                cls, tail = "mfig", (f'<p class="mfig-go"><a href="{html.escape(b["href"], quote=True)}" '
+                                     f'target="_blank" rel="noopener">{html.escape(b["text"])}</a></p>')
+            else:
+                cls, tail = "mfig mfig-text", f'<p class="mfig-none">{html.escape(b["text"])}</p>'
+            out.append(f'<figure class="{cls}" id="{b["id"]}"><figcaption>{inline(b["caption"], where)}</figcaption>'
+                       f"{tail}</figure>")
+        elif b["kind"] == "see":
+            items = "".join(f"<li>{inline(t, where)}</li>" for t in b["items"])
+            out.append(f'<aside class="msee" aria-label="{html.escape(b["title"], quote=True)}">'
+                       f'<p class="msee-h">{html.escape(b["title"])}</p><ul>{items}</ul></aside>')
         else:
             raise MdError(f"mdpage.py: {where}: unknown block {b['kind']}")
     return out
 
 
+FIGURE_KEYS = {"kind", "id", "caption", "href", "text"}
+SEE_KEYS = {"kind", "title", "items"}
+
+
+def _read_quotes(blocks: list, quote, name: str, used: set, copy_problems) -> list:
+    """Block quotes the build's quote function shows its own way; every other block stays as it was.
+
+    quote(paragraphs) gets a quote's paragraphs (Markdown) and returns None to keep the note or formula, or
+      {"kind": "figure", "id": anchor, "caption": Markdown, "href": the figure's address or None, "text": the link's
+       text, or with no href the line saying the figure is missing}
+      {"kind": "see", "title": the note's title, "items": [Markdown, ...]}
+    """
+    out = []
+    for b in blocks:
+        got = quote(list(b["paras"])) if b["kind"] in ("note", "eq") else None
+        if got is None:
+            out.append(b)
+            continue
+        where = f"mdpage.py: {name}: line {b['line']}"
+        keys = {"figure": FIGURE_KEYS, "see": SEE_KEYS}.get(got.get("kind") if isinstance(got, dict) else None)
+        if keys is None or set(got) != keys:
+            raise MdError(f"{where}: the quote function returned {got!r:.120}")
+        if got["kind"] == "figure":
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", got["id"]) or got["id"] in used:
+                raise MdError(f"{where}: figure id {got['id']!r} is not a new anchor")
+            used.add(got["id"])
+            if got["href"] is not None and not re.fullmatch(r"https?://[^\s\"'<>]+", got["href"]):
+                raise MdError(f"{where}: figure link is not an http(s) address: {got['href']!r}")
+            if not (got["caption"] and got["text"]):
+                raise MdError(f"{where}: figure without caption or text")
+            problems = copy_problems(got["text"], f"line {b['line']} figure text", sentences=got["text"].endswith("."))
+        else:
+            if not (got["title"] and got["items"] and all(isinstance(t, str) and t for t in got["items"])):
+                raise MdError(f"{where}: see-also note without title or items")
+            problems = copy_problems(got["title"], f"line {b['line']} see-also title")
+        if problems:
+            raise MdError(f"{where}: " + "; ".join(problems))
+        out.append({**got, "line": b["line"]})
+    return out
+
+
 def render(md: str, *, name: str, page_title: str, eyebrow: str, source_line: str, unnumbered: dict,
-           foot: list, words: dict) -> str:
+           foot: list, words: dict, quote=None) -> str:
     """The page source: <title>, the viewport-sides meta, the style, and the reading column.
 
     name         the file name for error messages
@@ -421,6 +494,7 @@ def render(md: str, *, name: str, page_title: str, eyebrow: str, source_line: st
     unnumbered   {heading of an unnumbered '## ' section: its anchor id}
     foot         sentences for the footer (where the text came from, what was corrected)
     words        Korean words the page adds: {"toc": ..., "table": ...}
+    quote        optional function that shows chosen block quotes as figure boxes or see-also notes (_read_quotes)
     """
     from see_also import (
         copy_problems,  # SP/site/see_also.py: the copy rules on Korean text the kit adds
@@ -435,6 +509,16 @@ def render(md: str, *, name: str, page_title: str, eyebrow: str, source_line: st
     if problems:
         raise MdError(f"mdpage.py: {name}: " + "; ".join(problems))
     doc = parse(md, name, unnumbered)
+    style = CSS
+    if quote is not None:
+        used = {"intro", "toc-h", *(s.id for s in doc.sections)}
+        used |= {b["id"] for s in doc.sections for b in s.blocks if b["kind"] == "h3"}
+        doc.intro = _read_quotes(doc.intro, quote, name, used, copy_problems)
+        for sec in doc.sections:
+            sec.blocks = _read_quotes(sec.blocks, quote, name, used, copy_problems)
+        if any(b["kind"] in ("figure", "see") for blocks in [doc.intro] + [s.blocks for s in doc.sections]
+               for b in blocks):
+            style = CSS + QUOTE_CSS
     title_html = inline(doc.title, f"{name}: title")
     toc = []
     for sec in doc.sections:
@@ -443,7 +527,7 @@ def render(md: str, *, name: str, page_title: str, eyebrow: str, source_line: st
     parts = [
         f"<title>{html.escape(page_title)}</title>",
         '<meta name="claude:viewport-fit-sides" content="cover">',
-        f"<style>{CSS}</style>",
+        f"<style>{style}</style>",
         '<div class="wrap" lang="ko">',
         '<header class="top">',
         f'<p class="eyebrow">{html.escape(eyebrow)}</p>',

@@ -1,16 +1,19 @@
 export const meta = {
   name: 'robotics-next',
-  description: 'What is left of the self-study integration after site version 27, in waves of parallel stages with disjoint write scopes: team-project day 6, chapters 5 and 6 rerun in the ROS 2 container, the third report as a page, study sets for chapters 8 to 10, two site joins, independent checks, the guide and a final publish',
+  description: 'What is left of the self-study integration after site version 27, in waves of parallel stages with disjoint write scopes: team-project day 6, chapters 5 and 6 rerun in the ROS 2 container, the third report as a page, the deck of 2026-12-02, study sets for chapters 8 to 12, three site joins, independent checks, the guide and a final record',
   whenToUse: 'Resume with the same args (robotics-next.args.json) and resumeFromRunId; see AUTO_RESUME.md',
   phases: [
     { title: 'Wave 1: day 6, chapters 5-6, third report' },
     { title: 'Wave 2: join A' },
     { title: 'Wave 3: check A and notes 8-10' },
-    { title: 'Wave 4: English code 8-10' },
-    { title: 'Wave 5: pages 8-10' },
-    { title: 'Wave 6: join B' },
-    { title: 'Wave 7: checks 8-10' },
-    { title: 'Wave 8: final' },
+    { title: 'Wave 4: English code 8-10, the deck of 12-02' },
+    { title: 'Wave 5: pages 8-10, notes 11' },
+    { title: 'Wave 6: join B, notes 12, English code 11' },
+    { title: 'Wave 7: checks 8-9, page 11, English code 12' },
+    { title: 'Wave 8: checks 10-11, page 12' },
+    { title: 'Wave 9: check 12' },
+    { title: 'Wave 10: join C' },
+    { title: 'Wave 11: final' },
   ],
 }
 
@@ -26,6 +29,12 @@ export const meta = {
 // - If a stage of a wave returns nothing (a usage limit or an error), the run stops after that wave and reports
 //   RUN_STATE_STOPPED. AUTO_RESUME.md says how the main session resumes it; next_status.py counts attempts and
 //   reports STUCK instead of resuming a stage that failed four times.
+// Extended 2026-12-02 at 12:30, after waves 1 to 3 had finished and wave 4 had been cut by the 5-hour limit: the
+// deck of that day (추정과제어_SLAM_PID.pdf, chapters 11 and 12) arrived in the course repository, and the learner
+// sent five references on ICP and log-odds (R/ch11/sources.md). So waves 4 to 11 replace the old waves 4 to 8. The
+// prompts and opts of the eight finished calls (waves 1 to 3) are unchanged, byte for byte, so a resumed run finds
+// them in the cache: never change COMMON, PUBLISH, TEAM6, FIX56, RANK, JOIN_A, CHECK_A, NOTES, OUT, brief() or the
+// entries ch8 to ch10 of CH.
 
 const SP = 'C:/opt/sesac/machine-learning-self-study/self-study'
 const R = SP + '/robotics'
@@ -101,6 +110,46 @@ const CH = {
     decks: 'vision2 (sessions 9 and 10 start at pages 58 and 75; pages 63, 76, 79, 82 and 84 are new in this edition) and vision (sessions 9 and 10 at pages 54 and 70). Read the picture for formulas',
     note: 'b05_detect_photo.py and b06 use torchvision keypoint R-CNN with pretrained weights, and may download a photo: download into your scratch folder; if a download fails, say so and use the synthetic examples. Never put a photo of a real person on the page; use the synthetic and MuJoCo scenes.',
   },
+  ch11: {
+    book: '11장', full: 'SLAM 입문: 지도를 그리며 내 위치 찾기', course: '로봇 추정과 제어 3일차', sessions: '11~13차시',
+    days: '2026-12-02 (the morning, by the plan on pages 2 and 3 of the deck; the learner has not yet said how far the class got)',
+    src: '11-slam', md: '11-slam.md',
+    decks: 'slampid (추정과제어_SLAM_PID.pdf, 84 pages, saved 2026-12-02 09:08; stage kit:day1202 entered it into the kit, so its text is in SP/decks/data/slampid.json). Sessions 11, 12 and 13 start at pages 4, 21 and 37; each ends with 정리, 부록 A 수식 풀이 and 부록 B 용어 정리 (pages 18 to 20, 34 to 36 and 49 to 51). Pages 1 to 3 plan the day. If the kit stage gave the deck another id, R/course-index/gen_data.py (DECKS) has it: use that id',
+    note: 'In ROB the class files of this chapter are staged, not committed (git status shows them as A): HEAD has no src/11-slam, so the commands above that name HEAD find nothing. The staged version is the class version: list the names with git -c core.quotepath=false -C ROB ls-files src/11-slam/ and read a file with git -C ROB show :src/11-slam/<file>. Where the working tree differs from it, the difference is the learner\'s own practice. The examples use numpy and matplotlib; 방장면.py draws the 2D room that the simulated lidar scans.',
+    staged: 'Class version for this chapter: the staged files, since HEAD has none (git -C ROB show :src/11-slam/<file>; names from git -c core.quotepath=false -C ROB ls-files src/11-slam/). The first line of each file still points at the upstream folder v3c11.',
+    page: `- Nearest model: R/ch8/page/, built in this run from notes of the same course (로봇 추정과 제어).
+- Session 12, ICP: one small widget in 2D with a fixed scan and a moved copy (the textbook's data or a room corner like 방장면.py), buttons 짝 짓기 (nearest points joined by lines), 회전·이동 풀기 (the SVD solution as 정합도구.py computes it) and 한 번 더, a readout of the error and of the rotation and shift found so far, and a slider for the initial angle that shows a poor initial guess ending in a false valley (b10_icp_init.py). Its numbers must match the Python icp of R/en/11-slam on the same data: test that in Node.
+- Session 12, occupancy grid: if it helps, one cell whose log-odds rise and fall with hits and misses, showing probability, odds and log-odds side by side (R/ch11/sources.md, item 5). Keep it small.
+- The references the learner sent (R/ch11/sources.md) appear in the section of session 12 as the notes give them, with their links.
+`,
+  },
+  ch12: {
+    book: '12장', full: 'PID 제어: 목표를 따라가는 가장 오래된 지혜', course: '로봇 추정과 제어 3일차', sessions: '14~15차시',
+    days: '2026-12-02 (the afternoon, by the plan on pages 2 and 3 of the deck; the learner has not yet said how far the class got)',
+    src: '12-pid', md: '12-pid.md',
+    decks: 'slampid (the deck of chapter 11 too: 추정과제어_SLAM_PID.pdf, 84 pages; text in SP/decks/data/slampid.json). Sessions 14 and 15 start at pages 52 and 69; each ends with 정리, 부록 A 수식 풀이 and 부록 B 용어 정리 (pages 66 to 68 and 81 to 83). If the kit stage gave the deck another id, R/course-index/gen_data.py (DECKS) has it: use that id',
+    note: 'In ROB the class files of this chapter are staged, not committed (git status shows them as A): HEAD has no src/12-pid, so the commands above that name HEAD find nothing. The staged version is the class version: list the names with git -c core.quotepath=false -C ROB ls-files src/12-pid/ and read a file with git -C ROB show :src/12-pid/<file>. Where the working tree differs from it, the difference is the learner\'s own practice. Some examples build MuJoCo scenes (names such as 진자장면.py, 세로팔.py, b14_qfrc_bias.py and b17_arm_scene.py): RENV has MuJoCo 4.0.1 and the image python-book-ros:lyrical-sys has 3.17.0; say where a number depends on the version.',
+    staged: 'Class version for this chapter: the staged files, since HEAD has none (git -C ROB show :src/12-pid/<file>; names from git -c core.quotepath=false -C ROB ls-files src/12-pid/). The first line of each file still points at the upstream folder v3c12.',
+    page: `- Nearest model: R/ch8/page/, built in this run from notes of the same course (로봇 추정과 제어).
+- Session 14: one small step-response widget with the gains P, I and D on the same simulated plant as the class code (find it in 피아이디.py and the examples of session 14), plotting position against time with the measures the class uses (계단지표.py: overshoot, settling time, steady-state error). Its numbers must match the Python on the same settings: test that in Node.
+`,
+  },
+}
+
+// Additions to NOTES for the chapters of 2026-12-02 (NOTES itself stays as it was: the notes of chapters 8 to 10 are
+// in the cache under it).
+const NOTES_MORE = {
+  ch11: `
+FOR THIS CHAPTER
+- The general rule above names HEAD for the class version; for this chapter the note under SOURCES replaces it. Nearest model: R/ch8/notes.md, written in this run for the same course.
+- On 2026-12-02 the learner sent five references: four on ICP (session 12, 11.3) and one on probability, odds and log-odds (the occupancy grid of session 12). The main session read them that day and wrote what they say, with full citations, what could not be read and one error found in a source, in R/ch11/sources.md. Read it and do not fetch those pages again (two of them block automated reading). In the section of session 12 add, beyond the slides: what these references add to ICP (point-to-plane error, k-d tree search, outlier handling, the variants, the fast and robust ICP of 2022) and the conversion between probability, odds and log-odds with its worked numbers, tied to the class's log-odds update (b12_logodds.py). Every fact with its source, in your own words. End that section with a list "더 읽을거리" holding the five links and the primary papers they cite. Put the source error that sources.md records into "교안과 다른 곳" in STATE.md, under a heading for outside references.
+- The deck's field example of session 11 is a lidar robot vacuum; the learner's team project studies a robot vacuum with an arm (R/team/notes.md). Link the two in one sentence where it helps.
+`,
+  ch12: `
+FOR THIS CHAPTER
+- The general rule above names HEAD for the class version; for this chapter the note under SOURCES replaces it. Nearest model: R/ch8/notes.md, written in this run for the same course.
+- Sessions 14 and 15 are the afternoon of the day whose morning was chapter 11 (sessions 11 to 13, R/ch11/notes.md, written before you). The deck is shared: cite it as slampid with its page numbers.
+`,
 }
 
 const NOTES = (k, c) => `
@@ -127,7 +176,7 @@ RULES
 - Identifiers, comments, docstrings and printed strings in English; PEP 8; clear names; keep the textbook's structure and order so the learner can compare line by line. Korean file names get English names. Behaviour must not change: the same numbers and the same files written (English names for written files are fine; list them). Data files keep their structure; rename inside them only where every reference changes with it.
 - Verify: run the English version from a scratch copy with RENV and compare with the original's saved output (${WORK}/${k}/orig/; run the original yourself only where it is missing). The numbers must match. Files that cannot run here (a camera, hardware, a display) are still rewritten: check them with python -m py_compile and say why they were not run.
 - Rewrite and verify in session order and save each file when it is done.
-`
+${c.staged ? '- ' + c.staged + '\n' : ''}`
 
 const PAGE = (k, c) => `
 TASK (stage ${k}:page): build the Korean study page for book ${c.book} "${c.full}" as a page of the site with the key ${k}. Do not publish and do not touch SP/site: stage site:joinB joins and publishes it. Output: R/${k}/page/ (sources, a stdlib build.py, the built page, img/, publish_files.json, and a Node test of the page script if it has widgets) and a section "page" in R/${k}/STATE.md with what the join stage needs: the key, the title, the built file, the images, the section anchors, the sections of other site pages that belong with this page's sections (for see-also links), and the lab examples of this chapter. Write scope: R/${k}/ and your scratch folder. PROG = ${prog(k + ':page')}.
@@ -137,7 +186,7 @@ RULES
 - Lab: ${k === 'ch8' ? 'the 25 lab examples of this chapter. If R/lab (README.md, STATE.md, embed.py) can produce lab blocks for 08-kalman as it does for chapters 3 to 7, embed them as ch7 does; if that needs a change in R/lab, do not make it: link to the page labcopy and say in STATE.md what the change would be.' : 'the classroom lab zip has no examples of this chapter.'}
 - Test: the page's own tests, and R/ch4/page/check_page.js at 1280 and 400 px, light and dark (no console errors, formulas render, no horizontal page scroll). Look at a few screenshots.
 - Keep the page lean: figures as files, no copy of notes the page does not need.
-`
+${c.page || ''}`
 
 const TEAM6 = `
 TASK (stage team:day6): give the team-project set day 6 (기구설계) and the parts that earlier stages left out. Write scope: R/team/ (notes.md, repo/, page/, STATE.md) and your scratch folder. Do not write into PROJ and do not touch SP/site. PROG = ${prog('team:day6')}.
@@ -197,22 +246,25 @@ TASK (stage site:joinB): join the pages of chapters 8, 9 and 10 and the page ran
 3. pages.json: ch8, ch9 and ch10 in the group 장별 자습 after ch7; rank in the family 수학 기초 after linalg. Slide strips for the sessions of chapters 8 to 10 (decks est, vision2 and vision) through the kit's own mechanism, and the slide references of the pages as links.
 4. The course index: chapters 8, 9 and 10 list their study pages; the class days 11-25, 11-26, 11-30 and 12-01 link their sessions to the page sections (the 자습 links); the lab examples of chapter 8 point to the ch8 page's lab blocks if it has them, else to the page labcopy.
 5. See-also links (SP/site/links.json) where sections truly belong together, in both directions where the other page gains from it. Candidates: chapter 8 with chapter 7 (IMU, sensor noise) and chapter 4 (MuJoCo sensors); chapter 9 with chapter 6 (camera frames, the myCobot) and with the team page (the perception node); chapter 10 with day2 (arm kinematics, retargeting); rank with linalg, detgrad, symbols and day2 as SP/rank/STATE.md proposes.
-6. build_site.py without keys; test_site.py; test_decks.py; check_site.js on ch8, ch9, ch10, rank and the main page (--strips=sample); a look at screenshots. Publish every changed file at once.
+6. build_site.py without keys; test_site.py; test_decks.py; check_site.js on ch8, ch9, ch10, rank and the main page (--strips=sample); a look at screenshots. Publish every changed file at once. Stage check:A fixed the pages team, ch5, ch6 and rank in their own folders and left their publishing to a later stage (its report below): your full rebuild carries those fixes, so run check_site.js on team, ch5 and ch6 too and publish them with the rest.
 7. Record: a section "site:joinB" in SP/site/STATE.md, the keys ch8, ch9, ch10 and rank in R/published.json (site_path), and the page list in SP/site/README.md.
+8. Stage kit:day1202 entered the deck of 2026-12-02 (slampid) into the kit and the course index and published it: keep it. Chapters 11 and 12 are built at the same time as you work (stages ch11:* and ch12:*); stage site:joinC joins them later.
 WHAT THE STAGES BEFORE YOU REPORTED (their own words, not evidence)
 ${brief('ch8:page')}
 ${brief('ch9:page')}
 ${brief('ch10:page')}
 ${brief('doc:rank')}
+${brief('check:A')}
+${brief('kit:day1202')}
 `
 
-const CHECK = (k, c) => `
-TASK (stage check:${k}): check the page of book ${c.book} "${c.full}" (key ${k}) independently and fix what is wrong. You did not do that work: assume it has mistakes until a source or a run says otherwise. Write scope: R/${k}/ (notes.md, page/, STATE.md), R/en/${c.src}/ and your scratch folder. Do not rebuild SP/site/out and do not publish: stage site:final does that from the list you return. PROG = ${prog('check:' + k)}.
-- Read the page as the learner meets it, in its site copy SP/site/out/${k}/index.html (a reading copy is fine). Does it cover every session of the class; is anything confusing, missing or contradicted by the slides?
+const CHECK = (k, c, joined = true) => `
+TASK (stage check:${k}): check the page of book ${c.book} "${c.full}" (key ${k}) independently and fix what is wrong. You did not do that work: assume it has mistakes until a source or a run says otherwise. Write scope: R/${k}/ (notes.md, page/, STATE.md), R/en/${c.src}/ and your scratch folder. Do not rebuild SP/site/out and do not publish: stage site:joinC does that from the list you return. PROG = ${prog('check:' + k)}.
+- Read the page as the learner meets it, ${joined ? `in its site copy SP/site/out/${k}/index.html (a reading copy is fine)` : `in its own folder R/${k}/page (it joins the site only in stage site:joinC, which adds the slide strips and see-also links and checks them there)`}. Does it cover every session of the class; is anything confusing, missing or contradicted by the slides?
 - Take fifteen statements of the page (formulas, numbers, claims about the slides or the code) and trace each to the slides (SP/decks/data), the manuscript (G/web/vol3/${c.md}) or the code. Recompute three derivations or worked numbers yourself.
 - Run five examples of R/en/${c.src}/ from a fresh scratch copy with RENV and compare with the outputs the page shows.
-- In headless Edge at 1280 and 400 px, light and dark: formulas render, widgets react, folded parts open, the slide strips show the right slides, see-also links land on related sections.
-- Fix what you find in the sources (R/${k}/notes.md, R/${k}/page/*, R/en/${c.src}/*) and rebuild the page in R/${k}/page. Return in "files" exactly the keys and files that site:final must rebuild and publish.
+- In headless Edge at 1280 and 400 px, light and dark: formulas render, widgets react, folded parts open${joined ? ', the slide strips show the right slides, see-also links land on related sections' : ''}.
+- Fix what you find in the sources (R/${k}/notes.md, R/${k}/page/*, R/en/${c.src}/*) and rebuild the page in R/${k}/page. Return in "files" exactly the keys and files that site:joinC must rebuild and publish.
 - Record a section "check:${k}" in R/${k}/STATE.md: what you checked, what you fixed, what is left.
 WHAT THE STAGES OF THIS CHAPTER REPORTED (their own words, not evidence)
 ${brief(k + ':notes')}
@@ -233,18 +285,55 @@ ${brief('doc:rank')}
 ${brief('site:joinA')}
 `
 
-const FINAL = () => `
-TASK (stage site:final): bring the fixes of the check stages into the site, refresh the guide, and write down where everything stands. Write scope: SP/site, R/course-index, SP/decks, R/published.json, G (the guide), SP/AI-robotics-project.md, SP/site/REVIEW.md, and the outputs of the builds you run. PROG = ${prog('site:final')}.
-1. Rebuild the site copies of every page the check stages changed (their "files" below), run test_site.py, test_decks.py and check_site.js on those pages and the main page, and publish them.
-2. The guide 혼자 푸는 사다리 (G; its own artifact, the URL in G/published.json). G/check_robotics.py has ended FAIL since the course index grew on 2026-11-30. Regenerate G/robotics.json with G/gen_robotics.py --python ${RENV} (its docstring), run the guide's checks as CLAUDE.md lists them (check_robotics.py, check_drills.py, check_materials.py, check_kakao.py), build, run node smoke.js, and check it in headless Edge. Publishing the guide: read its URL with Artifact action "read" first; diff the new JSON files and page.template.html against G/edge-published/ and read every difference; publish honja.html to that url without capabilities (the stored declaration carries forward; never pass capabilities); afterwards copy the JSON files, the template and honja.html into G/edge-published/. The answer key (solutions.py, verify.py, crosscheck.py, lessons/, edge-solutions/) is never linked, named or published. If the guide's bar still points to the original artifacts of the lab copy or the trainer, its rebuild with SP/site/nav.py should point them into the site: check that.
-3. SP/site/REVIEW.md: write its lists again for the site as it is now (what is fine; what is left; what the learner must check in the real viewer, each with what to click and what should happen; one list of what the learner or the instructor has to decide). SP/AI-robotics-project.md: bring it up to date. R/published.json: dates and versions.
-4. Return in open_issues what CLAUDE.md and SP/HANDOFF.md should say now (the main session edits those two), and the files of R/team/repo that the main session has to sync into PROJ.
-WHAT THE STAGES OF THIS RUN REPORTED (their own words, not evidence)
+const KIT = `
+TASK (stage kit:day1202): enter the deck of 2026-12-02 into the slide kit and the course index and publish it in the site, so that the learner finds that day's slides in the site and the stages of chapters 11 and 12 can cite them. Write scope: SP/decks, R/course-index, SP/site (STATE.md, publish_files.json, out/index.html, out/decks/ and whatever the main-page build writes), R/published.json, and the outputs of the builds you run. Do not touch the chapter pages or SP/site/pages.json. PROG = ${prog('kit:day1202')}.
+- The PDF: ROB/docs/추정과제어_SLAM_PID.pdf (84 pages, saved 2026-12-02 09:08). In ROB's git it is staged, not committed, like src/11-slam and src/12-pid: read the file in the working tree and write nothing there. Since it arrived, R/course-index/gen_data.py and SP/decks/gen_decks.py stop on it and SP/decks/test_decks.py fails (CLAUDE.md, section Lecture slides in the site).
+- What it is, by its own plan on pages 2 and 3: 로봇 추정과 제어 3일차, sessions 11 to 15; book chapter 11 (SLAM 입문) in the morning, sessions 11 to 13, and chapter 12 (PID 제어) in the afternoon, sessions 14 and 15. Sessions 11 to 15 start at pages 4, 21, 37, 52 and 69; each ends with 정리, 부록 A 수식 풀이 and 부록 B 용어 정리. The learner has not yet said how far the class got that day: record the day from the deck's plan and say so in the day's note, the way the entries of 11-30 and 12-01 say what the learner wrote.
+- Enter it as the deck slampid in DECKS (title, file, pages, cover, sessions with their first pages), the day 2026-12-02 in DAYS (check_deck_dates() must pass), LAST_CLASS_DAY, and chapters 11 and 12 with their sessions and deck pages. No study pages yet: stages ch11:* and ch12:* build them and stage site:joinC joins them.
+- Render and extract with SP/decks/gen_decks.py through the scratch venv that SP/decks/README.md describes (${SCRATCH}/decks-venv exists; rebuild it as README.md says if it does not work). It redraws only the new deck; Ghostscript is required. Report what the text checks found on the new deck (pages with interleaved order, join_blanks) and look at a sheet of slides where the text may be wrong.
+- Then, in the order CLAUDE.md gives: gen_data.py and build.py in R/course-index, SP/decks/decks_site.py, SP/site/build_site.py (the main page; no chapter page unless the build says it needs one), SP/decks/test_decks.py, SP/site/test_site.py, and SP/site/check_site.js on the main page with --decks=slampid --strips=sample. Look at the new viewer at 1280 and 400 px.
+- Publish the main page, the new deck viewer with its files, and every other file the builds changed. Record a section "kit:day1202" in SP/decks/STATE.md and in SP/site/STATE.md (with the version id).
+- Return in summary the deck id and the first page of each session, so that later stages can check what their prompts assume (slampid; 4, 21, 37, 52, 69).
+`
+
+const JOIN_C = () => `
+TASK (stage site:joinC): join the pages of chapters 11 and 12 to the site, bring in every fix of the check stages that is not published yet, and publish. Write scope: SP/site, R/course-index, SP/decks, R/published.json, R/en/glossary.md, and the outputs of the builds you run; in R/ch8 to R/ch12 and SP/rank only to fix what blocks the join (say which). PROG = ${prog('site:joinC')}.
+1. Read the "page" and "check:" sections of R/ch11/STATE.md and R/ch12/STATE.md, the section "site:joinB" of SP/site/STATE.md, and SP/site/README.md (adding a page means rebuilding and republishing every page and every slide viewer).
+2. Merge R/en/11-slam/glossary-additions.md and R/en/12-pid/glossary-additions.md into R/en/glossary.md (no duplicates; keep its order and form).
+3. pages.json: ch11 and ch12 in the group 장별 자습 after ch10. Slide strips for sessions 11 to 15 (deck slampid, entered by stage kit:day1202) through the kit's own mechanism, and the slide references of the pages as links.
+4. The course index: chapters 11 and 12 list their study pages; the class day 2026-12-02 links its sessions to the page sections. If the learner has told the main session how far the class got that day, SP/HANDOFF.md says so: follow it.
+5. See-also links (SP/site/links.json) where sections truly belong together, in both directions where the other page gains from it. Candidates: chapter 11 with chapter 8 (session 13's particle filter beside the Kalman filter; sensor noise), with day2 and chapter 3 (poses and 2D transforms, used in 11.1), with chapter 9 (camera features beside lidar scans) and with the team page (the lidar robot vacuum of the deck's field example and of the team project's product study); chapter 12 with chapter 4 (MuJoCo actuators, qfrc_bias), chapter 7 (motors and servos), chapter 6 (the arm model) and day2 (joint angles).
+6. The fixes of the check stages (their reports below; check:A's too): rebuild the site copy of every key they list that site:joinB has not published since.
+7. build_site.py without keys; test_site.py; test_decks.py; check_site.js on ch11, ch12, the pages the checks changed and the main page (--strips=sample), with --decks=slampid; a look at screenshots. Publish every changed file at once.
+8. Record: a section "site:joinC" in SP/site/STATE.md, the keys ch11 and ch12 in R/published.json (site_path), and the page list in SP/site/README.md.
+WHAT THE STAGES BEFORE YOU REPORTED (their own words, not evidence)
 ${brief('site:joinB')}
 ${brief('check:A')}
 ${brief('check:ch8')}
 ${brief('check:ch9')}
 ${brief('check:ch10')}
+${brief('ch11:page')}
+${brief('check:ch11')}
+${brief('ch12:page')}
+${brief('check:ch12')}
+`
+
+const FINAL = () => `
+TASK (stage site:final): refresh the guide and write down where everything stands. Write scope: SP/site (REVIEW.md, STATE.md and what the builds you run write), R/course-index, R/published.json, G (the guide), SP/AI-robotics-project.md, and the outputs of the builds you run. PROG = ${prog('site:final')}.
+1. From the records of site:joinB and site:joinC in SP/site/STATE.md, confirm that every fix the check stages listed is in the published site. If one is missing, rebuild it with SP/site/build_site.py, run test_site.py, test_decks.py and check_site.js on it and the main page, and publish it.
+2. The guide 혼자 푸는 사다리 (G; its own artifact, the URL in G/published.json). G/check_robotics.py has ended FAIL since the course index grew on 2026-11-30. Regenerate G/robotics.json with G/gen_robotics.py --python ${RENV} (its docstring), run the guide's checks as CLAUDE.md lists them (check_robotics.py, check_drills.py, check_materials.py, check_kakao.py), build, run node smoke.js, and check it in headless Edge. Publishing the guide: read its URL with Artifact action "read" first; diff the new JSON files and page.template.html against G/edge-published/ and read every difference; publish honja.html to that url without capabilities (the stored declaration carries forward; never pass capabilities); afterwards copy the JSON files, the template and honja.html into G/edge-published/. The answer key (solutions.py, verify.py, crosscheck.py, lessons/, edge-solutions/) is never linked, named or published. If the guide's bar still points to the original artifacts of the lab copy or the trainer, its rebuild with SP/site/nav.py should point them into the site: check that.
+3. SP/site/REVIEW.md: write its lists again for the site as it is now (what is fine; what is left; what the learner must check in the real viewer, each with what to click and what should happen; one list of what the learner or the instructor has to decide). SP/AI-robotics-project.md: bring it up to date. R/published.json: dates and versions.
+4. Return in open_issues what CLAUDE.md and SP/HANDOFF.md should say now (the main session edits those two), and the files of R/team/repo that the main session has to sync into PROJ.
+WHAT THE STAGES OF THIS RUN REPORTED (their own words, not evidence)
+${brief('kit:day1202')}
+${brief('site:joinB')}
+${brief('site:joinC')}
+${brief('check:A')}
+${brief('check:ch8')}
+${brief('check:ch9')}
+${brief('check:ch10')}
+${brief('check:ch11')}
+${brief('check:ch12')}
 `
 
 const OUT = {
@@ -265,16 +354,16 @@ const OUT = {
 
 // Efforts: the learner asked for maximum effort (2026-12-01). The two joins and the final stage mostly build, diff
 // and publish, so they run at high; args.efforts can change any stage.
-const DEFAULT_EFFORT = { 'site:joinA': 'high', 'site:joinB': 'high', 'site:final': 'high' }
+const DEFAULT_EFFORT = { 'site:joinA': 'high', 'site:joinB': 'high', 'site:joinC': 'high', 'site:final': 'high', 'kit:day1202': 'high' }
 const efforts = (args && args.efforts && typeof args.efforts === 'object') ? args.efforts : {}
 const model = (args && typeof args.model === 'string') ? args.model : null
 const results = {}
 const done = []
 const failed = []
 let stoppedAt = null
-// args.lastWave: the last wave to run (default all eight). The learner can hold the rest, for example until the weekly
+// args.lastWave: the last wave to run (default all eleven). The learner can hold the rest, for example until the weekly
 // limits reset; raising it later resumes from the cache, because it is not part of any prompt.
-const lastWave = (args && Number.isInteger(args.lastWave)) ? args.lastWave : 8
+const lastWave = (args && Number.isInteger(args.lastWave)) ? args.lastWave : 11
 let waveNo = 0
 let held = null
 
@@ -306,11 +395,32 @@ await wave('Wave 1: day 6, chapters 5-6, third report', [
 ])
 await wave('Wave 2: join A', [{ key: 'site:joinA', prompt: PUBLISH + JOIN_A() }])
 await wave('Wave 3: check A and notes 8-10', [{ key: 'check:A', prompt: CHECK_A() }].concat(ks.map((k) => ({ key: k + ':notes', prompt: NOTES(k, CH[k]) }))))
-await wave('Wave 4: English code 8-10', ks.map((k) => ({ key: k + ':english', prompt: ENGLISH(k, CH[k]) })))
-await wave('Wave 5: pages 8-10', ks.map((k) => ({ key: k + ':page', prompt: PAGE(k, CH[k]) })))
-await wave('Wave 6: join B', [{ key: 'site:joinB', prompt: PUBLISH + JOIN_B() }])
-await wave('Wave 7: checks 8-10', ks.map((k) => ({ key: 'check:' + k, prompt: CHECK(k, CH[k]) })))
-await wave('Wave 8: final', [{ key: 'site:final', prompt: PUBLISH + FINAL() }])
+// From here on the waves of 2026-12-02 12:30 (see the note at the top). Dependencies: english before page before
+// join before check for chapters 8 to 10; kit (the deck) before notes before english before page before check for
+// chapters 11 and 12; one stage per wave owns everything shared (kit:day1202, site:joinB, site:joinC, site:final).
+await wave('Wave 4: English code 8-10, the deck of 12-02', ks.map((k) => ({ key: k + ':english', prompt: ENGLISH(k, CH[k]) }))
+  .concat([{ key: 'kit:day1202', prompt: PUBLISH + KIT }]))
+await wave('Wave 5: pages 8-10, notes 11', ks.map((k) => ({ key: k + ':page', prompt: PAGE(k, CH[k]) }))
+  .concat([{ key: 'ch11:notes', prompt: NOTES('ch11', CH.ch11) + NOTES_MORE.ch11 }]))
+await wave('Wave 6: join B, notes 12, English code 11', [
+  { key: 'site:joinB', prompt: PUBLISH + JOIN_B() },
+  { key: 'ch12:notes', prompt: NOTES('ch12', CH.ch12) + NOTES_MORE.ch12 },
+  { key: 'ch11:english', prompt: ENGLISH('ch11', CH.ch11) },
+])
+await wave('Wave 7: checks 8-9, page 11, English code 12', [
+  { key: 'check:ch8', prompt: CHECK('ch8', CH.ch8) },
+  { key: 'check:ch9', prompt: CHECK('ch9', CH.ch9) },
+  { key: 'ch11:page', prompt: PAGE('ch11', CH.ch11) },
+  { key: 'ch12:english', prompt: ENGLISH('ch12', CH.ch12) },
+])
+await wave('Wave 8: checks 10-11, page 12', [
+  { key: 'check:ch10', prompt: CHECK('ch10', CH.ch10) },
+  { key: 'check:ch11', prompt: CHECK('ch11', CH.ch11, false) },
+  { key: 'ch12:page', prompt: PAGE('ch12', CH.ch12) },
+])
+await wave('Wave 9: check 12', [{ key: 'check:ch12', prompt: CHECK('ch12', CH.ch12, false) }])
+await wave('Wave 10: join C', [{ key: 'site:joinC', prompt: PUBLISH + JOIN_C() }])
+await wave('Wave 11: final', [{ key: 'site:final', prompt: PUBLISH + FINAL() }])
 
 return {
   run_state: stoppedAt ? 'RUN_STATE_STOPPED' : (held ? 'RUN_STATE_HELD' : 'RUN_STATE_COMPLETE'),

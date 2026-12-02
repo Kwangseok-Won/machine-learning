@@ -431,28 +431,44 @@ CODE_BLOCK = re.compile(r'<div class="code"[^>]*? id="(code-[^"]+)"')
 # The page script that opens a folded code block: it looks up the link's target, takes the <details> inside a
 # .code block and opens it. The chapter page scripts (R/<chapter>/page/page.js) all carry these two lines.
 CODE_OPENER = re.compile(r"classList\.contains\('code'\) && \w+\.querySelector\('details'\);\s*if \(d\) d\.open = true;")
+# The team page shows its code files as folded cards (<article class="draft code">). Its own script
+# (R/team/page/page.js, openDraft) opens a card when a #draft-/#code- link is clicked or is the address hash.
+CODE_CARD = re.compile(r'<article class="draft code" id="(code-[^"]+)"')
+CARD_OPENER = re.compile(r"""closest\('a\[href\^="#draft-"\], a\[href\^="#code-"\]'\)""")
+SCRIPT = re.compile(r"<script\b[^>]*>.*?</script>", re.DOTALL)
+# Chapter 5 and 6 (fix:ch56, 2026-12-02): an output block names the scripts that run a node or launch file
+# ("runby"); the page script turns each name into a #code-<name> link at load time.
+RUNBY = re.compile(r'"runby":\s*\[([^\]]*)\]')
 
 
 def check_code_links(pages: dict) -> None:
     """The lab blocks link each example's file name to its code block (#code-<file>). The block is built folded,
     so the link must land on a code block and the page must carry the script that opens it. check_site.js clicks
-    the links in the browser; this is the check that needs no browser."""
+    the links in the browser; this is the check that needs no browser. Links that a page script writes at load
+    time (the "runby" names) are checked from the page data; script text itself is not read as links."""
     joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
     links = with_links = 0
     for page in pages["pages"]:
         if page["key"] not in joined or not page.get("site_path"):
             continue
         text = (OUT / page["site_path"]).read_text(encoding="utf-8")
-        targets = CODE_LINK.findall(text)
+        targets = CODE_LINK.findall(SCRIPT.sub("", text))
+        for found in RUNBY.finditer(text):
+            targets += ["code-" + name for name in json.loads("[" + found.group(1) + "]")]
         if not targets:
             continue
         with_links += 1
         blocks = set(CODE_BLOCK.findall(text))
+        cards = set(CODE_CARD.findall(text))
         for t in targets:
             links += 1
-            ok(t in blocks, f"{page['site_path']}: the link #{t} does not land on a code block")
-        ok(bool(CODE_OPENER.search(text)),
-           f"{page['site_path']}: {len(targets)} links to folded code blocks, but no script opens the block")
+            ok(t in blocks or t in cards, f"{page['site_path']}: the link #{t} does not land on a code block")
+        if any(t in blocks for t in targets):
+            ok(bool(CODE_OPENER.search(text)),
+               f"{page['site_path']}: {len(targets)} links to folded code blocks, but no script opens the block")
+        if any(t in cards for t in targets):
+            ok(bool(CARD_OPENER.search(text)),
+               f"{page['site_path']}: links to folded code cards, but no script opens the card")
     ok(with_links >= 5 and links >= 150, f"only {links} code-block links on {with_links} pages checked")
 
 

@@ -36,9 +36,18 @@
           <thead><tr><th>슬라이드 (한국어)</th><th>여기 (영어)</th></tr></thead><tbody>${item.glossary.map(([ko, en]) =>
             `<tr><td>${esc(ko)}</td><td>${en.map((n) => `<code>${esc(n)}</code>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
       : '';
-    const output = item.helper
-      ? '출력 없음. 다른 예제가 불러 쓰는 도우미 모듈입니다.'
-      : esc(item.output || '(출력 없음)');
+    // the build gives every file a label (where its output comes from), and a note comparing a container run with the
+    // output quoted in the notes; a node or launch file names the scripts that run it (links to their code blocks).
+    // `text` in a note is code: a <code> element keeps a command like grep "^\[" away from MathJax
+    const note = item.note
+      ? `<div class="out-note">${esc(item.note).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>` : '';
+    const runby = item.runby.length
+      ? `<div class="out-note">${item.runby.map((s) => `<a href="#code-${esc(s)}">${esc(s)}</a>`).join(', ')}</div>`
+      : '';
+    const out = item.output
+      ? `<div class="out-label">${esc(item.label)}</div>${note}
+         <pre class="out">${esc(item.output)}</pre>`
+      : `<div class="out-label">${esc(item.label)}</div>${runby}${note}`;
     // every file is the English rewrite of the class version (course repository commit 5503f20)
     const origin = '<span>수업 판(강의 저장소 커밋 5503f20)의 영문판</span>' +
       (item.upstream ? `<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>` : '<span>교재 저장소에는 없는 수업용 파일</span>') +
@@ -48,10 +57,7 @@
        <div class="body">
          <div class="meta">${origin}<span>self-study/robotics/en/${esc(file)}</span>${item.saves ? `<span>그림 저장: ${esc(item.saves)}</span>` : ''}</div>
          <pre class="src"><code>${highlight(item.source)}</code></pre>
-         ${item.output
-           ? `<div class="out-label">검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Python 3.14에서 영문판을 그대로 실행)</div>
-         <pre class="out">${output}</pre>`
-           : `<div class="out-label">${item.helper ? '도우미 파일이라 따로 출력이 없습니다.' : '이 페이지를 만들 때는 이 컴퓨터에서 ROS 2를 돌릴 수 없어 실행하지 않았습니다. 원고나 슬라이드에서 옮긴 출력은 본문에 있습니다.'}</div>`}
+         ${out}
          ${gloss}
        </div>`;
     el.replaceChildren(details);

@@ -56,66 +56,66 @@
 
 ## 차시별 파일
 
-괄호 안은 이 PC에서 어떻게 확인했는지입니다. "실행"은 수업 판과 영문판을 모두 돌려 숫자를 비교한 것, "대역"은 ROS 대역 위에서 두 판을 돌려 비교한 것, "구문만"은 컴파일이나 문법 검사만 한 것입니다. 숫자 비교 결과는 아래 "확인한 방법과 결과"의 표에 있습니다.
+괄호 안은 이 PC에서 어떻게 확인했는지입니다. "실행"은 수업 판과 영문판을 모두 돌려 숫자를 비교한 것, "대역"은 ROS 대역 위에서 두 판을 돌려 비교한 것, "구문만"은 컴파일이나 문법 검사만 한 것, "컨테이너"는 2026-12-02에 WSL의 수업 컨테이너에서 영문판과 수업 판을 돌려 비교한 것입니다(맨 아래 절). 숫자 비교 결과는 아래 "확인한 방법과 결과"의 표에 있습니다.
 
 **24차시: URDF의 뼈대와 rpy**
 
 - `revised/b00_docker_run_windows.ps1`: Windows PowerShell에서 `out` 폴더를 만들고 `docker run`으로 예제를 돌리는 명령 모음. 수업에서 쓴 판입니다. (구문만, PowerShell 구문 분석기로 오류 0개)
-- `b01_first_urdf.py`: 링크 둘과 관절 하나짜리 URDF 글을 읽어 3장 목록 한 줄과 비교. (실행)
+- `b01_first_urdf.py`: 링크 둘과 관절 하나짜리 URDF 글을 읽어 3장 목록 한 줄과 비교. (실행, 컨테이너)
 - `two_link_arm.urdf`: 2링크 팔(위팔 0.4m, 아래팔 0.3m)과 받침, 손끝 빈 링크. (데이터)
-- `b02_check_urdf.sh`: `check_urdf two_link_arm.urdf`. (구문만, ROS 필요)
-- `b03_parse.py`: 뿌리, 사슬, 링크마다 요소와 질량, 관절마다 종류, 위치, 축, 범위. (실행)
-- `b04_urdf_mistakes.py`: 틀린 URDF 셋을 check_urdf와 urdf_parser_py에 넣어 비교. (대역. urdf_parser_py 판정은 진짜이고 원고와 같습니다. check_urdf 줄은 대역이 지어낸 글입니다)
+- `b02_check_urdf.sh`: `check_urdf two_link_arm.urdf`. (컨테이너)
+- `b03_parse.py`: 뿌리, 사슬, 링크마다 요소와 질량, 관절마다 종류, 위치, 축, 범위. (실행, 컨테이너)
+- `b04_urdf_mistakes.py`: 틀린 URDF 셋을 check_urdf와 urdf_parser_py에 넣어 비교. (대역, 컨테이너. urdf_parser_py 판정은 진짜이고 원고와 같습니다. 대역 출력의 check_urdf 줄은 대역이 지어낸 글이고, 컨테이너 출력에는 진짜 check_urdf의 글이 있습니다)
 - `rotation_tools.py`: `Rx`, `Ry`, `Rz`, `clean`. (도우미, 이것을 쓰는 예제로 확인)
-- `b05_rpy_check.py`: rpy (10, 20, 30)도를 URDF와 static_transform_publisher로 보내 후보 셋과 비교. (대역)
-- `lab24.py`: elbow의 axis를 지운 팔의 손끝, rpy (90, 0, 90)도의 축. (대역. 손끝과 축 값이 강사가 적은 기대 출력과 같습니다)
+- `b05_rpy_check.py`: rpy (10, 20, 30)도를 URDF와 static_transform_publisher로 보내 후보 셋과 비교. (대역, 컨테이너)
+- `lab24.py`: elbow의 axis를 지운 팔의 손끝, rpy (90, 0, 90)도의 축. (대역, 컨테이너. 손끝과 축 값이 강사가 적은 기대 출력과 같습니다)
 
 **25차시: visual, collision, inertial과 예제 팔의 URDF**
 
-- `b06_inertia.py`: 원기둥 공식과 URDF의 관성 비교. (실행)
-- `b07_mujoco_urdf_host.py`: MuJoCo로 URDF 읽기, `discardvisual`과 `fusestatic`, inertial을 빼면 0.785kg. (실행)
-- `b08_inertia_matters_host.py`: inertial만 다른 팔 셋에 0.2Nm를 1초. (실행)
-- `lab25_host.py`: 토크 0.4Nm, 아래팔 0.6kg. (실행, 강사의 기대 출력과 같음)
+- `b06_inertia.py`: 원기둥 공식과 URDF의 관성 비교. (실행, 컨테이너)
+- `b07_mujoco_urdf_host.py`: MuJoCo로 URDF 읽기, `discardvisual`과 `fusestatic`, inertial을 빼면 0.785kg. (실행, lyrical-sys 컨테이너에서도 같음)
+- `b08_inertia_matters_host.py`: inertial만 다른 팔 셋에 0.2Nm를 1초. (실행, lyrical-sys 컨테이너에서도 같음)
+- `lab25_host.py`: 토크 0.4Nm, 아래팔 0.6kg. (실행, 강사의 기대 출력과 같음. lyrical-sys 컨테이너에서도 같음)
 - `arm_tools.py`: 3장 기구학 도구. (도우미)
 - `arm_urdf.py`: `EXAMPLE_ARM` 목록으로 URDF 글(86줄)을 만듦. (도우미, `b09`, `b11`, `b21`로 확인)
 - `urdf_kinematics.py`: `origin_transform`, `joint_motion`, `urdf_forward_kinematics`. robot_state_publisher가 하는 일을 파이썬으로. (도우미)
-- `b09_arm_urdf.py`: URDF 순기구학과 3장 순기구학 비교, 자세 100개에서 차이 0. (실행)
+- `b09_arm_urdf.py`: URDF 순기구학과 3장 순기구학 비교, 자세 100개에서 차이 0. (실행, 컨테이너)
 
 **26차시: xacro와 robot_state_publisher**
 
 - `example_arm.urdf.xacro`: 6자유도 예제 팔의 xacro 판(`rod_link`, `segment` 매크로, `tool_length` 인자). (데이터)
-- `b10_xacro.sh`: 펼치기, 줄 수, joint3, check_urdf, `tool_length:=0.12`. (xacro 부분만 실행. check_urdf 부분은 명령이 없어 비어 있습니다)
-- `b11_xacro_same.py`: xacro 판과 파이썬 판 비교(관성 차이 3.3e-09). (실행)
-- `b12_rsp.sh`: robot_state_publisher와 joint_state_publisher를 띄우고 노드, 토픽, `/joint_states`, `tf2_echo`. (구문만, ROS 필요)
-- `tf_tools.py`: `state_publisher`, `ArmClient`(`send_joints`, `lookup`), `connect`, `to_matrix`. (대역 위에서 이 파일을 그대로 불러 쓰므로 대역 실행으로 함께 확인)
-- `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개, 좌표계 나무. (대역)
-- `arm_view.launch.py`: xacro, robot_state_publisher, joint_state_publisher, RViz를 한 번에 띄우는 launch 파일. (구문만, ROS 필요)
-- `b14_launch.sh`: `rviz:=false`로 launch하고 손끝 확인. (구문만, ROS 필요)
-- `lab26.py`: `tool_length` 0.12인 팔의 손끝, 두관절팔 (90, -90)도. (대역, 강사의 기대 출력과 같음)
+- `b10_xacro.sh`: 펼치기, 줄 수, joint3, check_urdf, `tool_length:=0.12`. (xacro 부분만 실행. Windows에는 check_urdf가 없어 그 부분이 비어 있습니다. 컨테이너에서는 전체)
+- `b11_xacro_same.py`: xacro 판과 파이썬 판 비교(관성 차이 3.3e-09). (실행, 컨테이너)
+- `b12_rsp.sh`: robot_state_publisher와 joint_state_publisher를 띄우고 노드, 토픽, `/joint_states`, `tf2_echo`. (컨테이너)
+- `tf_tools.py`: `state_publisher`, `ArmClient`(`send_joints`, `lookup`), `connect`, `to_matrix`. (대역 위에서 이 파일을 그대로 불러 쓰므로 대역 실행으로 함께 확인. 컨테이너에서도 이 파일을 쓰는 예제가 모두 돎)
+- `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개, 좌표계 나무. (대역, 컨테이너)
+- `arm_view.launch.py`: xacro, robot_state_publisher, joint_state_publisher, RViz를 한 번에 띄우는 launch 파일. (컨테이너, `b14`가 띄움)
+- `b14_launch.sh`: `rviz:=false`로 launch하고 손끝 확인. (컨테이너)
+- `lab26.py`: `tool_length` 0.12인 팔의 손끝, 두관절팔 (90, -90)도. (대역, 컨테이너. 강사의 기대 출력과 같음)
 
 **27차시: tf2 들여다보기, RViz와 MuJoCo**
 
-- `b15_names.py`: `lookup_transform`의 순서와 역변환, `PointStamped` 옮기기. (대역)
-- `b16_static_camera.py`: 손목에 정적 변환으로 단 카메라, 두 자세에서 컵의 바닥 좌표. (대역)
-- `b17_tf_time.py`: 노드 없는 버퍼, 보간과 외삽 오류. (대역. 마지막 두 줄의 오류 문구는 대역이 tf2 문구를 흉내 낸 것입니다)
-- `b18_tf_mistakes.py`: 뿌리 링크의 inertial 경고, `/joint_states`에서 관절이 빠졌을 때. (대역. 경고 문구, 예외 이름, 예외 문구는 대역이 원고의 출력을 흉내 낸 것입니다)
-- `b19_frames_save.py`: 좌표계 8개의 변환을 `arm6_tf.npy`로 저장. (대역)
-- `b20_tf_plot_host.py`: tf 나무와 좌표축 그림 `tf_tree.png`. (실행. 입력 `arm6_tf.npy`는 대역으로 만든 것)
+- `b15_names.py`: `lookup_transform`의 순서와 역변환, `PointStamped` 옮기기. (대역, 컨테이너)
+- `b16_static_camera.py`: 손목에 정적 변환으로 단 카메라, 두 자세에서 컵의 바닥 좌표. (대역, 컨테이너)
+- `b17_tf_time.py`: 노드 없는 버퍼, 보간과 외삽 오류. (대역, 컨테이너. 대역 출력의 마지막 두 줄은 대역이 tf2 문구를 흉내 낸 것이고, 컨테이너 출력은 진짜 tf2의 글입니다)
+- `b18_tf_mistakes.py`: 뿌리 링크의 inertial 경고, `/joint_states`에서 관절이 빠졌을 때. (대역, 컨테이너. 대역 출력의 경고 문구, 예외 이름, 예외 문구는 원고를 흉내 낸 것이고, 컨테이너 출력은 진짜입니다)
+- `b19_frames_save.py`: 좌표계 8개의 변환을 `arm6_tf.npy`로 저장. (대역, 컨테이너)
+- `b20_tf_plot_host.py`: tf 나무와 좌표축 그림 `tf_tree.png`. (실행. 입력 `arm6_tf.npy`는 대역으로 만든 것. 컨테이너의 `b19`가 저장한 입력으로도 출력과 그림이 바이트까지 같음)
 - `revised/b20_tf_plot_host.py`: 수업에서 쓴 Windows 판. 영문판에서는 위 파일과 코드가 같습니다. (실행)
-- `b21_mujoco_render_host.py`: MjSpec으로 바닥, 조명, site, 공을 붙여 두 자세를 그림. (실행, 그림은 바이트까지 같음)
-- `lab27.py`: 1.75초의 손끝, 1.5초에 순서를 바꾼 조회. (대역, 강사의 기대 출력과 같음)
+- `b21_mujoco_render_host.py`: MjSpec으로 바닥, 조명, site, 공을 붙여 두 자세를 그림. (실행, 그림은 바이트까지 같음. lyrical-sys 컨테이너에는 Pillow가 없어 멈춤)
+- `lab27.py`: 1.75초의 손끝, 1.5초에 순서를 바꾼 조회. (대역, 컨테이너. 강사의 기대 출력과 같음)
 
 **28차시: SO-101과 myCobot, 손끝 궤적 실습**
 
 - `mycobot_urdf.py`: myCobot 280의 DH 표로 URDF를 만듦(`dh_row`, `dh_forward_kinematics`, `next_origin`, `URDF`). (도우미, `b24`로 확인)
-- `b24_mycobot_dh.py`: DH와 URDF의 4×4 차이(자세 1000개에서 1.9e-11), 세 자세의 손끝. (실행)
-- `b25_mycobot_check.sh`: 만든 URDF를 `/tmp/mycobot_280.urdf`로 쓰고 check_urdf. (구문만, ROS 필요)
+- `b24_mycobot_dh.py`: DH와 URDF의 4×4 차이(자세 1000개에서 1.9e-11), 세 자세의 손끝. (실행, 컨테이너)
+- `b25_mycobot_check.sh`: 만든 URDF를 `/tmp/mycobot_280.urdf`로 쓰고 check_urdf. (컨테이너)
 - `three_joint_arm.urdf.xacro`: 3관절 팔(pan, lift, elbow), 인자 `upper`, `fore`. (데이터)
 - `revised/three_joint_arm.urdf.xacro`: 2행 주석의 절 번호만 6.11로 고친 사본. (데이터)
-- `b22_trace.py`: 원 위 73점의 역기구학, 발행, tf 기록, `trace.csv`. (대역)
-- `b23_trace_plot_host.py`: 팔과 손끝 궤적, 위에서 본 손끝, 관절 각도 그림 `trace.png`. (실행. 입력 `trace.csv`는 대역으로 만든 것)
+- `b22_trace.py`: 원 위 73점의 역기구학, 발행, tf 기록, `trace.csv`. (대역, 컨테이너)
+- `b23_trace_plot_host.py`: 팔과 손끝 궤적, 위에서 본 손끝, 관절 각도 그림 `trace.png`. (실행. 입력 `trace.csv`는 대역으로 만든 것. 컨테이너의 `b22`가 기록한 입력으로도 출력과 그림이 바이트까지 같음)
 - `revised/b23_trace_plot_host.py`: 수업에서 쓴 Windows 판. 영문판에서는 위 파일과 코드가 같습니다. (실행)
-- `lab28.py`: 원의 반지름과 xacro 인자를 바꿔 기록, 벗어난 점과 관절 최대각. (대역, 세 경우)
+- `lab28.py`: 원의 반지름과 xacro 인자를 바꿔 기록, 벗어난 점과 관절 최대각. (대역, 컨테이너. 세 경우)
 
 **28차시 보강 폴더 (`supplement28/`)**
 
@@ -200,13 +200,13 @@ PYTHONPATH=../src python make_figures.py
 
 ## ROS 대역(stand-in)으로 확인한 것
 
-이 PC에는 Docker도 ROS 2도 없습니다. rclpy, tf2_ros, robot_state_publisher, check_urdf를 쓰는 파일은 그대로는 돌지 않습니다. 이름을 바꾸다 생기는 실수(빠뜨린 이름, 잘못 고친 메서드 이름)를 컴파일 검사만으로는 잡을 수 없어서, 스크래치 폴더에 작은 ROS 대역을 만들어 수업 판과 영문판을 같은 조건에서 돌렸습니다.
+이 폴더를 만들 때(2026-11-26)는 이 PC의 Windows 쪽에서 Docker도 ROS 2도 찾지 못했습니다. 그래서 rclpy, tf2_ros, robot_state_publisher, check_urdf를 쓰는 파일을 그대로는 돌릴 수 없었습니다. 이름을 바꾸다 생기는 실수(빠뜨린 이름, 잘못 고친 메서드 이름)를 컴파일 검사만으로는 잡을 수 없어서, 스크래치 폴더에 작은 ROS 대역을 만들어 수업 판과 영문판을 같은 조건에서 돌렸습니다.
 
 - 대역의 구성: `rclpy`(Node, Time, Duration), `sensor_msgs.msg.JointState`, `geometry_msgs.msg`의 `TransformStamped`와 `PointStamped`, `tf2_ros`(Buffer, TransformListener, 예외 클래스)를 흉내 낸 작은 모듈입니다. `ros2 run robot_state_publisher`는 URDF 순기구학으로 바꿔 받은 관절 각도마다 변환을 버퍼에 넣고, `static_transform_publisher`는 정적 변환 하나를 넣습니다. 버퍼는 시각 사이를 이동은 선형, 회전은 slerp로 보간하고, 범위를 벗어나면 외삽 오류를 냅니다.
 - `tf_tools.py`와 `tf도구.py`는 고치지 않고 그대로 불러 썼습니다. 그래서 `tf_tools.py`도 함께 확인되었습니다.
 - 이것은 ROS가 아닙니다. check_urdf의 출력(`b04`, `lab24`, 글에 "(stand-in)"이 붙어 있음), robot_state_publisher의 경고 문구(`b18` 첫 줄), tf2의 예외 이름과 오류 문구(`b17` 마지막 두 줄, `b18` 마지막 두 줄)는 대역이 만든 글입니다. `b17`, `b18`의 그 문구는 원고 출력과 같게 맞춰 두었을 뿐입니다.
 - 숫자는 원고와 강사의 기대 출력과 같았습니다(`lab24`, `lab26`, `lab27`, `b13`의 손끝과 link3, `b15`, `b16`, `lab28`). 반올림 오차 자리는 다를 수 있습니다. 원고의 tf2 값은 `b22`가 1.7e-16과 2.2e-16인데 대역은 1.1e-16과 8.3e-17입니다. `b13`의 4.4e-16은 우연히 같았습니다.
-- `outputs/ros_standin/`의 출력은 "영문판 코드가 이름을 바꾼 뒤에도 같은 계산을 한다"는 확인 자료입니다. ROS 실행 결과로 쓰면 안 됩니다. 원고와 슬라이드의 실제 출력은 `../../ch6/notes.md`의 각 차시 "예제 출력"에 출처와 함께 있습니다. `outputs/tf_tree.png`, `outputs/trace.png`도 대역이 만든 `arm6_tf.npy`, `trace.csv`로 그린 그림입니다. 순기구학 값이라 tf2 값과는 1e-16 자리만 다르고 그림으로는 구별되지 않습니다.
+- `outputs/ros_standin/`의 출력은 "영문판 코드가 이름을 바꾼 뒤에도 같은 계산을 한다"는 확인 자료입니다. ROS 실행 결과로 쓰면 안 됩니다. 진짜 ROS 위의 출력은 맨 아래 절의 컨테이너 실행에 있습니다. 원고와 슬라이드의 실제 출력은 `../../ch6/notes.md`의 각 차시 "예제 출력"에 출처와 함께 있습니다. `outputs/tf_tree.png`, `outputs/trace.png`도 대역이 만든 `arm6_tf.npy`, `trace.csv`로 그린 그림입니다. 순기구학 값이라 tf2 값과는 1e-16 자리만 다르고 그림으로는 구별되지 않습니다.
 - 대역과 비교 도구는 스크래치에만 있습니다(`../../ch6/STATE.md`에 위치를 적었습니다).
 
 ## 확인한 방법과 결과
@@ -267,9 +267,20 @@ PYTHONPATH=../src python make_figures.py
 - 영문판 실행에서 나온 경고는 둘뿐입니다. `b10`의 "check_urdf: command not found"와 trimesh의 `Scene.dump(concatenate=True)` 사용 중단 예고(DeprecationWarning)입니다. 둘 다 원본에서도 같습니다. 원본 실행에서는 그 밖에 글꼴 경고(AppleGothic 없음, Malgun Gothic에 없는 글자)가 났습니다.
 - `make_figures_28.txt`에는 공식 사진 두 장을 저장했다는 줄이 있습니다. 사진은 스크래치에서만 만들었고 이 저장소에는 두지 않았습니다.
 
-## 이 PC에서 돌리지 못한 것
+## 컨테이너에서 돌린 것 (2026-12-02)
 
-- ROS 2가 있어야 하는 파일: `b02`, `b12`, `b14`, `b25`(셸), `arm_view.launch.py`(launch), `revised/b00_docker_run_windows.ps1`(Docker). 구문 검사만 했습니다. `b04`, `b10`, `lab24`의 check_urdf 부분도 진짜로는 돌리지 못했습니다.
-- rclpy를 쓰는 파일(`tf_tools.py`, `b05`, `b13`, `b15`~`b19`, `b22`, `lab24`, `lab26`~`lab28`)은 위의 ROS 대역으로만 돌렸습니다. 진짜 ROS 위의 출력은 원고와 슬라이드에서 옮긴 노트의 "예제 출력"을 보세요. 영문판으로 돌리면 문구만 영어로 바뀌고 숫자는 같아야 합니다. 컨테이너에서 확인해 보는 것이 남은 일입니다.
-- `ArmClient`의 속성 이름(`publisher`, `buffer`, `listener`)이 rclpy `Node`의 속성과 겹치지 않는지는 진짜 rclpy로 확인하지 못했습니다. 대역은 이것을 검사하지 않습니다.
-- RViz 화면(창을 띄울 수 없음).
+2026-11-26에는 이 PC의 Windows 쪽에서 Docker와 ROS 2를 찾지 못해 ROS가 필요한 파일을 위의 대역으로만 돌렸습니다. 둘은 WSL(Ubuntu 26.04.1, Docker 29.10.1) 안에 있고, 2026-12-02(fix:ch56 단계)에 모두 돌렸습니다.
+
+- 방법: 이 폴더(`outputs/`와 이 README 제외)를 스크래치에 복사하고, 수업의 `revised/b00_docker_run_windows.ps1`과 같은 꼴로 예제마다 새 컨테이너를 띄웠습니다. `docker run --rm --network none -v <사본>:/src:ro -v <결과 폴더>:/out -w /out python-book-ros:lyrical <명령>`이고, 명령은 `python3 /src/<파일>.py`나 `bash /src/<파일>.sh`입니다. 한 컨테이너에서 예제를 잇달아 돌리면 앞 예제가 남긴 노드가 뒤 예제의 출력을 바꿉니다(2026-12-01에 `b14` 다음의 `b16`이 다른 컵 좌표를 냈음). 그래서 하나씩 돌렸습니다.
+- 수업 판(커밋 `cf9b115`, 이 파일들은 지금 HEAD와 같음)도 같은 방법으로 돌렸습니다. 24개 파일(lab28은 세 경우, 모두 26번) 모두 종료 코드 0이고, 두 판이 찍은 숫자가 같습니다. 저장한 파일(`arm6_tf.npy`, `trace.csv`, lab28의 CSV 셋)도 두 판이 바이트까지 같습니다.
+- 출력: `outputs/<파일>.txt`(lab28은 `outputs/lab28_<경우>.txt`)입니다. Windows 출력이 이미 있는 파일(`b01`, `b03`, `b06`, `b09`, `b10`, `b11`, `b24`)은 `outputs/<파일>.container.txt`이고, `b10`을 빼면 Windows 출력과 글자까지 같습니다. `b10`의 Windows 출력에는 check_urdf 부분이 비어 있었고 컨테이너 출력에는 있습니다. 명령, 이미지, 종료 코드, 걸린 시간은 `outputs/container_runs.json`에 있습니다. `python-book-ros:lyrical`에서 돌린 26번에는 표준 오류가 없었습니다(`lyrical-sys`에서 멈춘 `b21`은 아래 호스트 예제 줄에 있습니다).
+- 원고와 비교: 수업 판의 출력 줄을 원고(`../../../guide/web/vol3/06-urdf.md`)의 출력 블록과 맞춰 보았습니다. 원고 블록이 있는 18개 예제는 모든 줄이 같고, `b13`의 한 숫자만 다릅니다(자세 20개의 최대 차이, 원고 4.4e-16, 실행 5.6e-16). 반올림 오차 자리의 숫자라 결론은 같습니다. `b22`는 원고와 같은 1.7e-16과 2.2e-16을 찍었습니다(대역은 1.1e-16과 8.3e-17). `b24`는 교안의 출력과 같습니다. `lab24`, `lab26`, `lab27`, `lab28`(세 경우)은 강사가 파일 머리에 적은 기대 출력과 같습니다. `b25`의 출력은 원고와 교안에 없던 것입니다(check_urdf 통과, `base_link`에서 `flange`까지 링크 여덟 개).
+- 대역과 비교: `b05`, `b15`~`b19`, `lab26`, `lab27`은 대역 출력과 글자까지 같고, `lab24`는 숫자가 같습니다. `b04`, `lab24`의 check_urdf 줄과 `b17`, `b18`의 경고와 예외 문구는 이제 진짜 ROS가 찍은 글입니다. `b13`, `b22`, `lab28`은 1e-16 자리의 숫자만 대역과 다릅니다. `tf_tools.ArmClient`의 속성 이름(`publisher`, `buffer`, `listener`)이 rclpy `Node`와 부딪히는 일은 없었습니다(이 파일을 쓰는 예제가 모두 돎).
+- 호스트 예제: `b07`, `b08`, `lab25_host.py`를 `python-book-ros:lyrical-sys`(MuJoCo 3.17.0)에서도 돌렸고 Windows(MuJoCo 4.0.1)와 글자까지 같습니다(`outputs/<파일>.container.txt`). `b21`은 그 이미지에 Pillow가 없어 첫 import에서 멈춥니다(`outputs/b21_mujoco_render_host.container.txt`). 컨테이너의 `b19`가 저장한 `arm6_tf.npy`와 `b22`가 기록한 `trace.csv`로 `b20`, `b23`을 Windows에서 다시 돌리니(수업 저장소의 `uv.lock`으로 만든 스크래치 환경) 출력 글과 `tf_tree.png`, `trace.png`가 대역 입력으로 만든 것과 바이트까지 같습니다.
+- 페이지(`../../ch6/page/`)는 코드 블록 아래에 이 출력과, 원고나 강사의 기대 출력과 같은지 적은 한 줄을 보입니다. 대역 출력은 `outputs/ros_standin/`에 그대로 두었고 페이지에는 더 싣지 않습니다.
+
+## 돌리지 않은 것
+
+- `revised/b00_docker_run_windows.ps1`: Windows PowerShell에서 `docker run`을 부르는 명령 모음입니다. 같은 꼴의 명령을 WSL에서 썼습니다.
+- `arm_view.launch.py`는 `b14`가 `rviz:=false`로 띄웁니다. RViz 화면은 창을 띄우지 않아 보지 못했습니다.
+- `revised/make_figures.py`, `revised/make_figures2.py`와 `supplement28/`의 도구는 수업 예제가 아니고 Windows에서 돌렸습니다(위 표).
