@@ -123,7 +123,7 @@ node check_site.js <empty scratch dir> [key ...] [--decks=<id>,<id>] [--strips=s
 
 ### Lecture slides in the site (`decks/`)
 
-Since 2026-11-27 the site also carries the lecture decks themselves: every page of the PDF decks in `C:/opt/sesac/robotics/docs` as an image with its extracted text (20 decks and 1,162 pages since version 22 of 2026-12-01). Each deck has a viewer at `decks/<id>/index.html` (one anchor `#p<N>` per slide), the main page has a slide search and a deck list, and the chapter pages show a strip of slide thumbnails under each session. `decks/README.md` and `decks/STATE.md` describe the kit.
+Since 2026-11-27 the site also carries the lecture decks themselves: every page of the PDF decks in `C:/opt/sesac/robotics/docs` as an image with its extracted text (20 decks and 1,162 pages since version 22 of 2026-12-01; 21 decks and 1,246 pages since version 29 of 2026-12-02, when the deck `slampid` of that day joined). Each deck has a viewer at `decks/<id>/index.html` (one anchor `#p<N>` per slide), the main page has a slide search and a deck list, and the chapter pages show a strip of slide thumbnails under each session. `decks/README.md` and `decks/STATE.md` describe the kit.
 
 ```bash
 # decks/ (run from inside it). <venv> is a scratch uv environment with pypdfium2 and Pillow; README.md says how to build it

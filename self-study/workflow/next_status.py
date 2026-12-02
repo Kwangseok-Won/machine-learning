@@ -141,6 +141,13 @@ def status() -> str:
 
 
 def main() -> None:
+    if len(sys.argv) >= 2 and sys.argv[1] == "--unfinished":
+        # The stages without a result, as the object for args.models (AUTO_RESUME.md, step 3.2).
+        state = load_state()
+        counts = attempts(Path(state["journal"]))
+        model = sys.argv[2] if len(sys.argv) >= 3 else "opus"
+        print(json.dumps({k: model for k in state.get("stages", []) if not counts.get(k, {}).get("results")}))
+        return
     if len(sys.argv) >= 4 and sys.argv[1] == "--record-launch":
         state = load_state()
         if len(sys.argv) >= 6:

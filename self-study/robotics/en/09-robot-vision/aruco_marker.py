@@ -37,8 +37,8 @@ def marker_pose(color_rgb: np.ndarray, K: np.ndarray, dist=None) -> np.ndarray |
     corners, ids, _ = _detector.detectMarkers(cv2.cvtColor(color_rgb, cv2.COLOR_RGB2GRAY))
     if ids is None or MARKER_ID not in ids.ravel():
         return None
-    corner = corners[list(ids.ravel()).index(MARKER_ID)][0]
-    _, rvec, tvec = cv2.solvePnP(_CORNERS_MARKER, corner, K, dist, flags=cv2.SOLVEPNP_IPPE_SQUARE)
+    marker_corners = corners[list(ids.ravel()).index(MARKER_ID)][0]
+    _, rvec, tvec = cv2.solvePnP(_CORNERS_MARKER, marker_corners, K, dist, flags=cv2.SOLVEPNP_IPPE_SQUARE)
     return transform(cv2.Rodrigues(rvec)[0], tvec.ravel())
 
 

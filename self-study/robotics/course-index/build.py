@@ -72,7 +72,7 @@ class Page:
         last = next(d for d in self.data["days"] if d["last"])
         slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
         sets = []
-        for key in ("day2", "ch4", "ch5", "ch6", "ch7", "team"):
+        for key in ("day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "team"):
             page = self.pages[key]
             sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
         anchor = "d-" + last["label"].replace("/", "-")
@@ -124,7 +124,7 @@ class Page:
             chips.append(self.slide(deck, ref["until"], f'p.{ref["until"]}까지', "chip"))
         if ref["whole"]:
             chips.append(self.slide(deck, None, f'전체 {ref["pages"]}쪽', "chip"))
-        go = self.go_line(ref["chips"])
+        go = self.go_line(ref["chips"] or ref.get("whole_study", []))
         study = ref.get("study")
         if study and study.get("url"):
             # a deck used as a whole: the study section that follows the deck (gen_data.DECK_SECTIONS)
@@ -286,6 +286,10 @@ class Page:
                 if e["study"]:
                     page = self.pages[e["study"]["page"]]
                     links.append(ext(e["study"]["url"], page["short"], f'{page["title"]}의 실험실 블록'))
+                elif self.data["lab"]["artifact"].get("in_site"):
+                    # No study page shows this example in a lab block (chapter 8 on 2026-12-02): the lab copy page.
+                    art = self.data["lab"]["artifact"]
+                    links.append(ext(art["url"], "실험실 사본", art["title"]))
                 links.append(ext(e["url"], "내 컴퓨터", "내 컴퓨터에서 켠 실험실 사본"))
                 items.append(f'<li data-leaf><code class="f">{esc(e["file"])}</code>{title}<span class="lk">{"".join(links)}</span></li>')
         serves = f'<div class="serves" data-head>교안: {esc(", ".join(group["decks"]))}</div>' if group["decks"] else ""
@@ -307,7 +311,7 @@ class Page:
         elif chapter["shown"]:
             meta += f', 그 가운데 {chapter["shown"]}개는 자습 페이지에 있음'
         else:
-            meta += ", 자습 페이지는 아직 없음"
+            meta += ", 자습 페이지의 실험실 블록은 아직 없음"
         return (f'<div class="lab-ch" id="{esc(chapter["anchor"])}" data-box><h3>{esc(chapter["chapter"])} <span class="meta">{esc(meta)}</span></h3>'
                 f"{groups}</div>")
 
@@ -332,7 +336,7 @@ class Page:
         chapters = "".join(self.lab_chapter(c) for c in lab["chapters"])
         return f"""
 <section id="lab" data-box><div class="wrap">
-  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 첫 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 둘째 링크 "내 컴퓨터"는 내 컴퓨터에서 실험실 서버를 켜 두었을 때 열립니다.</p></div>
+  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 첫 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 첫 링크가 이 사이트의 실험실 사본 페이지로 갑니다. 둘째 링크 "내 컴퓨터"는 내 컴퓨터에서 실험실 서버를 켜 두었을 때 열립니다.</p></div>
   <div class="lab-how">
     <div class="how"><h3>내 컴퓨터에서 열기</h3><ol>
       <li>zip 파일을 풉니다.{copy_path(lab["zip"])}</li>

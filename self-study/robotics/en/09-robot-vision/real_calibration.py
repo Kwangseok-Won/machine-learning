@@ -148,7 +148,7 @@ def solve(folder: Path, sign: np.ndarray | None = None, zero: np.ndarray | None 
     error, K, dist, rvecs, tvecs = cv2.calibrateCamera([BOARD_POINTS] * len(corner_sets), corner_sets, size, None, None,  # noqa: N806
                                                        flags=cv2.CALIB_FIX_K3)
     board_poses = [transform(cv2.Rodrigues(r)[0], t.ravel()) for r, t in zip(rvecs, tvecs)]   # T_camera_board
-    X = hand_eye_calibrate(hand_poses, board_poses)  # noqa: N806                         # T_flange_camera
+    X = hand_eye_calibrate(hand_poses, board_poses)  # noqa: N806  # T_flange_camera
     # A check without the truth: the board is fixed on the desk, so the board positions computed from each pose must gather in one place
     boards_base = np.array([(T_hand @ X @ T_board)[:3, 3] for T_hand, T_board in zip(hand_poses, board_poses)])
     result = {"count": len(corner_sets), "reprojection_px": float(error), "K": K.tolist(), "dist": dist.ravel().tolist(),

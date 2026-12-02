@@ -6,9 +6,9 @@
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `pages.json` | 페이지마다 키, 제목, 짧은 이름, 원래 주소, 빌드 파일(`source`), 보조 파일 목록(`assets`), 사이트 경로, 묶음, 합류 여부(`joined`), 영어 낱말, 한 줄 설명. `separate`는 따로 남는 페이지(사다리), `link_only`는 링크만 거는 페이지입니다(2026-12-02부터 없음). 따로 서는 artifact가 없는 페이지(`team`, `detgrad`, `symbols`)는 `url`에 사이트의 딥 링크(`<색인 주소>#<key>`)를 적습니다. `families`는 서로 이어 읽는 페이지의 묶음입니다(아래 "묶음 상자"). 원본을 고치지 않고 넣는 페이지가 쓰는 키 셋은 아래 "원본 그대로 넣는 페이지"에 있습니다. |
+| `pages.json` | 페이지마다 키, 제목, 짧은 이름, 원래 주소, 빌드 파일(`source`), 보조 파일 목록(`assets`), 사이트 경로, 묶음, 합류 여부(`joined`), 영어 낱말, 한 줄 설명. `separate`는 따로 남는 페이지(사다리), `link_only`는 링크만 거는 페이지입니다(2026-12-02부터 없음). 따로 서는 artifact가 없는 페이지(`ch8`, `ch9`, `ch10`, `team`, `detgrad`, `symbols`, `rank`)는 `url`에 사이트의 딥 링크(`<색인 주소>#<key>`)를 적습니다. `families`는 서로 이어 읽는 페이지의 묶음입니다(아래 "묶음 상자"). 원본을 고치지 않고 넣는 페이지가 쓰는 키 셋은 아래 "원본 그대로 넣는 페이지"에 있습니다. |
 | `nav.py` | 내비게이션 막대, 함께 보기 상자, 주 페이지의 페이지 목록, 묶음 상자, 안내 상자, 막대 지킴 스크립트, 테마 전달, 합류 스크립트, 딥 링크(deep link). 학습자가 읽는 낱말은 맨 위 `WORDS` 표에 있습니다. |
-| `mdpage.py` | 학습자가 대화에서 저장한 Markdown 보고서를 linalg 페이지의 모양으로 바꾸는 변환기입니다. `SP/detgrad/build.py`와 `SP/symbols/build.py`가 씁니다. 다루지 못하는 꼴을 만나면 줄 번호와 함께 멈추고, 빌드는 고칠 곳을 `FIXES`에 적습니다. |
+| `mdpage.py` | 학습자가 대화에서 저장한 Markdown 보고서를 linalg 페이지의 모양으로 바꾸는 변환기입니다. `SP/detgrad/build.py`, `SP/symbols/build.py`, `SP/rank/build.py`가 씁니다. `render(quote=...)`는 인용 블록을 그림 상자와 함께 보기 상자로 바꿉니다(`rank`). 다루지 못하는 꼴을 만나면 줄 번호와 함께 멈추고, 빌드는 고칠 곳을 `FIXES`에 적습니다. |
 | `anchors.py` | 모든 페이지의 절 앵커(id, 제목, 수준)를 `anchors.json`에 적습니다. 다른 스크립트가 쓰는 HTML 훑기 도우미도 여기 있습니다. |
 | `links.json`, `see_also.py` | 서로 다른 페이지의 절 사이를 잇는 "다른 페이지에서 함께 보기" 목록과 그 점검, 끼워 넣기. |
 | `build_site.py` | 주 페이지(늘)와 이름 준 페이지를 `out/`에 만들고, `out/site.json`과 `publish_files.json`을 씁니다. |
@@ -31,23 +31,23 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 
 장 페이지 둘의 슬라이드 줄을 모두 검사하면 20분쯤 걸립니다. `--strips=sample`은 줄과 축소판의 정적 검사는 그대로 하고, 누르는 링크만 페이지마다 줄 하나와 실험실 링크 하나로 줄입니다.
 
-## 페이지 목록 (2026-12-02)
+## 페이지 목록 (2026-12-02, site:joinB 뒤)
 
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7` | `R/<장>/page` |
+| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10` | `R/<장>/page` |
 | 팀프로젝트 | `team` | `R/team/page` |
 | 참고 자료 | `wiki`, `materials` | `R/wiki`, `R/materials` |
-| 수학 기초 | `detgrad`, `symbols`, `linalg` | `SP/detgrad`, `SP/symbols` (둘 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
+| 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
 | 연습 | `guide` (따로 있는 artifact), `trainer` | `SP/guide`, `SP/trainer` |
 | 함께 쓰는 것 | `labcopy` (강의 코드 실험실 사본, 2026-12-02 합류) | `SP/labcopy` (원본 그대로, 빌드 없음) |
 
-슬라이드 보기 스무 개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
+슬라이드 보기 스물한 개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
 
 ## 묶음 상자
 
-`pages.json`의 `families`에 적은 페이지들은 서로 이어 읽는 글입니다. 지금은 "수학 기초 세 편"(`detgrad`, `symbols`, `linalg`) 하나입니다. `build_site.py`가 그 페이지마다 첫 `</header>` 바로 뒤에 묶음 상자(`aside.sfam`)를 넣습니다. 상자는 묶음의 페이지를 차례대로 보이고 지금 페이지에 표시를 하며, 페이지마다 다른 한 줄(`notes`)을 덧붙일 수 있습니다. 페이지 원본에는 상자가 없습니다. 묶음에 든 페이지에 `</header>`가 없으면 빌드가 멈춥니다. `test_site.py`가 상자의 수, 순서, 지금 페이지 표시, 문구의 원칙을 봅니다.
+`pages.json`의 `families`에 적은 페이지들은 서로 이어 읽는 글입니다. 지금은 "수학 기초 보고서 세 편"(`detgrad`, `symbols`, `linalg`, `rank`) 하나입니다. 셋째 보고서는 그림 페이지(`linalg`)와 본문 페이지(`rank`) 둘입니다. `build_site.py`가 그 페이지마다 첫 `</header>` 바로 뒤에 묶음 상자(`aside.sfam`)를 넣습니다. 상자는 묶음의 페이지를 차례대로 보이고 지금 페이지에 표시를 하며, 페이지마다 다른 한 줄(`notes`)을 덧붙일 수 있습니다. 페이지 원본에는 상자가 없습니다. 묶음에 든 페이지에 `</header>`가 없으면 빌드가 멈춥니다. `test_site.py`가 상자의 수, 순서, 지금 페이지 표시, 문구의 원칙을 봅니다.
 
 ## 원본 그대로 넣는 페이지
 
@@ -89,7 +89,7 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 2. 페이지가 보조 파일(그림, `widgets.js`, 실험실 파일)을 쓰면 그 목록 파일을 `pages.json`의 `assets`에 적습니다. 형식은 `{게시 경로: 원본 경로}` 또는 `{게시 경로: {"from": ..., "contentType": ...}}`입니다. `lab/`로 시작하는 파일은 사이트 뿌리의 `lab/`에 한 번만 놓이고, 나머지는 페이지 옆(`<key>/img/...`)에 놓입니다. 실험실 키트의 `LabKit.boot`가 쓰는 `lab/`은 하위 페이지에서 `../lab/`로 바뀝니다.
 3. `pages.json`에서 그 페이지의 `joined`를 `true`로 바꿉니다.
 4. 절 id를 더하거나 바꿨으면 `anchors.py`를 다시 돌리고, `links.json`의 함께 보기가 맞는지 `see_also.py`로 확인합니다. 함께 보기는 두 절을 읽고 고릅니다. `text`는 목적지를 한국어로 부르고, `why`는 거기서 무엇을 얻는지 한 문장으로 적습니다.
-5. `pages.json`에 없던 페이지를 새로 더할 때는 모든 페이지를 다시 만듭니다. 내비게이션 막대의 목록과 페이지마다 든 스크립트의 페이지 표가 빌드할 때 정해지기 때문입니다. `SP/decks`의 `decks_site.py`(슬라이드 보기 스무 개)를 먼저 돌리고 `build_site.py`를 키 없이 돌린 뒤, 바뀐 HTML을 모두 게시합니다. 따로 서는 artifact가 없는 페이지는 `R/published.json`에 `url` 없이 `site_path`만 적고, `R/course-index/gen_data.py`의 `STUDY_PAGES`에 더합니다.
+5. `pages.json`에 없던 페이지를 새로 더할 때는 모든 페이지를 다시 만듭니다. 내비게이션 막대의 목록과 페이지마다 든 스크립트의 페이지 표가 빌드할 때 정해지기 때문입니다. `SP/decks`의 `decks_site.py`(슬라이드 보기 모두)를 먼저 돌리고 `build_site.py`를 키 없이 돌린 뒤, 바뀐 HTML을 모두 게시합니다. 따로 서는 artifact가 없는 페이지는 `R/published.json`에 `url` 없이 `site_path`만 적고, `R/course-index/gen_data.py`의 `STUDY_PAGES`에 더합니다.
 6. `build_site.py <key>`, `test_site.py`, `check_site.js`를 돌리고 스크린숏을 봅니다. 데모가 `figure.demo`가 아닌 위젯이면 `check_site.js`의 `ACTIONS` 표에 누를 요소(`click`), 다른 끝으로 옮길 범위 입력(`slide`), 값을 고를 선택 상자(`pick`과 `value`)와 바뀌어야 할 요소(`watch`)를 적습니다. 새 페이지를 첫 키로 한 번 더 돌리면(`node check_site.js <폴더> <key>`) 테마 전달과 딥 링크도 그 페이지로 확인합니다.
 
 `out/site.json`이 바뀌면 이미 게시한 페이지도 다시 게시할 필요가 없습니다. 페이지마다 든 스크립트가 보는 순간 `site.json`을 읽어 링크를 고칩니다.

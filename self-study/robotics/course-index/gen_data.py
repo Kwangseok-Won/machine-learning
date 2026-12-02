@@ -41,9 +41,9 @@ EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
 UPDATED = "2026-12-02"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
-# on 2026-11-26. 2026-11-30 and 2026-12-01 are entered from the learner's messages of those days (see DAYS and
-# DAY_NOTES).
-LAST_CLASS_DAY = "2026-12-01"
+# on 2026-11-26. 2026-11-30 and 2026-12-01 are entered from the learner's messages of those days, 2026-12-02 from the
+# plan of that day's deck (see DAYS and DAY_NOTES).
+LAST_CLASS_DAY = "2026-12-02"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
 LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
@@ -232,6 +232,22 @@ DECKS = [
             (8, "ArUco, 손눈 보정, 실물 보정, 두 카메라 실습", 28, "9.6~9.11"),
             (9, "사람 몸과 사진 속 2D 자세", 43, "10장 들어가며~10.4"),
             (10, "삼각측량, 거르기, 따라 하는 로봇 팔", 56, "10.5~10.11"),
+        ],
+    },
+    # The day-3 deck of 로봇 추정과 제어 (cover: "3일차 지도를 그리며 길을 찾고 목표를 따라간다"), saved on 2026-12-02
+    # at 09:08 and added that day. Topics and book sections are the timetable on its page 2. In the course repository
+    # the file, src/11-slam and src/12-pid were staged, not committed, on that day. The lab copy (zip of 2026-11-25)
+    # has no chapter 11 or 12, so the deck carries no "lab".
+    {
+        "id": "slampid", "course": "estimation", "file": "추정과제어_SLAM_PID.pdf", "pages": 84,
+        "name": "로봇 추정과 제어 3일차: 지도를 그리며 길을 찾고 목표를 따라간다", "short": "추정과 제어 3일차",
+        "note": "12/2 아침에 저장된 교안입니다. 오전 세 차시(11~13차시)는 책 11장 SLAM 입문, 오후 두 차시(14, 15차시)는 책 12장 PID 제어입니다. 차시마다 정리, 부록 A 수식 풀이, 부록 B 용어 정리 쪽으로 끝납니다. 84쪽은 3일차 전체의 정리입니다.",
+        "sessions": [
+            (11, "SLAM의 닭과 달걀, 라이다 흉내, 오도메트리 지도", 4, "11장 들어가며~11.2"),
+            (12, "스캔 정합 ICP와 점유 격자 지도", 21, "11.3~11.4"),
+            (13, "파티클 필터, 루프 닫기, 방 한 바퀴 SLAM", 37, "11.5~11.9"),
+            (14, "PID를 한 항씩: P, D, I, 주기, 와인드업", 52, "12장 들어가며~12.6"),
+            (15, "미분 킥, 튜닝, 앞먹임, 2관절 팔 실습", 69, "12.7~12.13"),
         ],
     },
     {
@@ -448,11 +464,23 @@ DAYS = [
          "학습자가 2026-12-01에 이 교안까지 진도가 나갔다고 적었습니다. 어느 차시를 오전에 하고 어느 차시를 오후에 했는지는 적지 않았습니다.",
          [{"deck": "vision2", "sessions": None}]),
     ]),
+    # 2026-12-02: the learner has not said how far the class got. The slots follow the plan on page 2 of that day's
+    # deck (slampid, saved at 09:08): sessions 11 to 13 in the morning, 14 and 15 in the afternoon. DAY_NOTES says so.
+    # When the learner says how the day went, set the sessions and "until" from that message and change the note.
+    ("2026-12-02", "수", [
+        ("오전", "estimation", "로봇 추정과 제어 3일차 11~13차시",
+         "SLAM 입문: 지도와 위치의 닭과 달걀 문제, 라이다 흉내와 오도메트리, ICP 스캔 정합과 점유 격자 지도, 파티클 필터와 루프 닫기, 방 한 바퀴 SLAM.",
+         [{"deck": "slampid", "sessions": [11, 12, 13]}]),
+        ("오후", "estimation", "로봇 추정과 제어 3일차 14~15차시",
+         "PID 제어: P, D, I를 한 항씩 더하기, 제어 주기와 적분 와인드업, 미분 킥, 이득 튜닝, 앞먹임, 2관절 팔 실습.",
+         [{"deck": "slampid", "sessions": [14, 15]}]),
+    ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
 DAY_NOTES = {
     "2026-11-30": "수업 정리에 아직 없는 날입니다. 학습자가 2026-11-30에 적은 진도를 옮겼습니다.",
     "2026-12-01": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-01에 적은 진도를 옮겼습니다. 오전과 오후를 나눈 기록은 없습니다.",
+    "2026-12-02": "수업 정리에 아직 없는 날입니다. 오전과 오후는 그날 교안 2쪽의 시간표를 옮긴 것입니다. 수업이 실제로 어디까지 나갔는지는 학습자가 아직 적지 않았습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
@@ -478,15 +506,21 @@ CHAPTERS = [
     (7, "하드웨어: 서보·센서·직렬 통신·작은 컴퓨터", "07-hardware",
      "11/23 오전(11/23 판 28쪽까지), 11/24 오전, 11/25 오전(25차시)", [("hw", [21, 22, 23, 24, 25]), ("hw2", [29, 30, 31, 32, 33])], ["ch7"]),
     (8, "센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "08-kalman",
-     "11/25 오전(1~3차시), 11/26 오전(4~5차시)", [("est", [1, 2, 3, 4, 5])], []),
+     "11/25 오전(1~3차시), 11/26 오전(4~5차시)", [("est", [1, 2, 3, 4, 5])], ["ch8"]),
     # Chapters 9 and 10: titles from the manuscript headings (manuscript-vol3/chapters/09-robot-vision.md and
     # 10-human-pose.md, read on 2026-11-30). The lab copy has neither chapter (build_chapters allows that).
     (9, "로봇 비전: 카메라로 세상을 재기", "09-robot-vision",
-     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽, 보충판 40쪽에 있습니다. 12/1에는 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [6, 7, 8]), ("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], []),
+     "11/30 오전(6~7차시). 학습자가 적은 진도는 교안 31쪽까지, 코드 b16_aruco_distance.py까지입니다. 이 예제는 개정판 8차시 39쪽, 보충판 40쪽에 있습니다. 12/1에는 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [6, 7, 8]), ("vision", [6, 7, 8]), ("vision0", [6, 7, 8])], ["ch9"]),
     (10, "사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "10-human-pose",
-     "12/1에 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [9, 10]), ("vision", [9, 10]), ("vision0", [9, 10])], []),
+     "12/1에 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [9, 10]), ("vision", [9, 10]), ("vision0", [9, 10])], ["ch10"]),
+    # Chapters 11 and 12: titles from the manuscript headings (G/web/vol3/11-slam.md and 12-pid.md, read on
+    # 2026-12-02). The dates are the plan of the deck slampid; the learner has not yet written how far the class got.
+    (11, "SLAM 입문: 지도를 그리며 내 위치 찾기", "11-slam",
+     "12/2 오전(11~13차시). 날짜와 차시는 교안의 시간표를 따랐습니다. 학습자가 적은 진도는 아직 없습니다.", [("slampid", [11, 12, 13])], []),
+    (12, "PID 제어: 목표를 따라가는 가장 오래된 지혜", "12-pid",
+     "12/2 오후(14~15차시). 날짜와 차시는 교안의 시간표를 따랐습니다. 학습자가 적은 진도는 아직 없습니다.", [("slampid", [14, 15])], []),
 ]
-CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation"}
+CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation", 11: "estimation", 12: "estimation"}
 
 # Self-study pages: key -> (published.json, key or field, short label)
 STUDY_PAGES = {
@@ -495,11 +529,15 @@ STUDY_PAGES = {
     "ch5": ("robotics", "ch5", "5장 자습"),
     "ch6": ("robotics", "ch6", "6장 자습"),
     "ch7": ("robotics", "ch7", "7장 자습"),
+    "ch8": ("robotics", "ch8", "8장 자습"),
+    "ch9": ("robotics", "ch9", "9장 자습"),
+    "ch10": ("robotics", "ch10", "10장 자습"),
     "wiki": ("robotics", "wiki", "위키"),
     "materials": ("robotics", "materials", "자료실"),
     "linalg": ("robotics", "linalg", "노름과 랭크"),
     "detgrad": ("robotics", "detgrad", "행렬식과 그레이디언트"),
     "symbols": ("robotics", "symbols", "노름과 소프트맥스"),
+    "rank": ("robotics", "rank", "노름과 랭크 본문"),
     "team": ("robotics", "team", "팀프로젝트 자습"),
     "guide": ("guide", "guide_url", "사다리"),
     "trainer": ("guide", "trainer_url", "꺼내는 순서"),
@@ -510,11 +548,15 @@ PAGE_NOTES = {
     "ch5": "5장 자습 세트입니다. 절은 19~23차시를 따릅니다.",
     "ch6": "6장 자습 세트입니다.",
     "ch7": "7장 자습 세트입니다.",
+    "ch8": "8장 자습 세트입니다. 절은 추정과 제어 1일차 보강판의 1~5차시를 따릅니다.",
+    "ch9": "9장 자습 세트입니다. 절은 추정과 제어 2일차의 6~8차시를 따르고, 교안 쪽 번호는 보충판 기준입니다.",
+    "ch10": "10장 자습 세트입니다. 절은 추정과 제어 2일차의 9~10차시를 따릅니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
-    "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다. 수학 기초 세 편 가운데 셋째 편을 그림으로 옮겼습니다.",
+    "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다. 수학 기초 세 편 가운데 셋째 편을 그림으로 옮겼습니다. 본문은 「랭크는 차원을 세고 노름은 크기를 잰다」 페이지에 있습니다.",
     "detgrad": "행렬식, 편미분, 그레이디언트, 연쇄 법칙을 야코비 행렬(Jacobian) 하나로 잇는 보고서입니다. 수학 기초 세 편의 첫째 편입니다.",
     "symbols": "노름(norm) 기호와 그리스 문자를 읽는 법, 소프트맥스(softmax)와 시그모이드(sigmoid)를 다루는 보고서입니다. 수학 기초 세 편의 둘째 편입니다.",
+    "rank": "열공간, 랭크(rank), 영공간, 노름(norm)을 특잇값 분해(SVD)로 잇고 LoRA와 로봇 팔의 특이 자세까지 가는 보고서 본문입니다. 수학 기초 세 편의 셋째 편입니다.",
     "team": "팀프로젝트 1일차부터 6일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다.",
     "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
@@ -531,6 +573,11 @@ STUDY_SECTIONS = {
     ("urdf28", 28): ("ch6", "s28"),
     **{("hw", n): ("ch7", f"s{n}") for n in range(21, 26)},
     **{("hw2", n): ("ch7", f"s{n - 8}") for n in range(29, 34)},
+    # Chapters 8 to 10 (site:joinB, 2026-12-02). The first editions est0 and vision0 were not used in class and have
+    # the same content, so they get no strip; vision (taught on 11/30) and vision2 (taught on 12/1) both do.
+    **{("est", n): ("ch8", f"s{n}") for n in range(1, 6)},
+    **{(deck, n): ("ch9", f"s{n}") for deck in ("vision2", "vision") for n in range(6, 9)},
+    **{(deck, n): ("ch10", f"s{n}") for deck in ("vision2", "vision") for n in range(9, 11)},
 }
 
 # A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
@@ -557,6 +604,7 @@ EXTRAS = [
     ("page", "detgrad", None),
     ("page", "symbols", None),
     ("page", "linalg", None),
+    ("page", "rank", None),
     ("page", "guide", None),
     ("page", "trainer", None),
 ]
@@ -820,9 +868,15 @@ def build_slot(date: str, label: str, slot: tuple, decks: dict, pages: dict, lab
             used.setdefault((deck["id"], session), []).append(f"{label} {when}")
             chips.append({"n": session, "page": known[session][2], "study": study_link(pages, deck["id"], session),
                           "lab": labs.get((deck["id"], session))})
+        # A deck with sessions used as a whole on one day (vision2 on 12/1): the day names no session, but the study
+        # line still links every session of the deck to its study section. The chips stay empty, so the class
+        # record (which sessions fell on that day) is not changed.
+        whole_study = ([{"n": n, "page": page, "study": study_link(pages, deck["id"], n), "lab": None}
+                        for n, _topic, page, _book in deck.get("sessions", [])] if ref["sessions"] is None else [])
         out_refs.append({"deck": deck["id"], "short": deck["short"], "chips": chips, "start": ref.get("start"),
                          "until": ref.get("until"), "whole": ref["sessions"] is None, "pages": deck["pages"],
-                         "study": study_link(pages, deck["id"], None) if ref["sessions"] is None else None})
+                         "study": study_link(pages, deck["id"], None) if ref["sessions"] is None else None,
+                         "whole_study": whole_study})
     return {"when": when, "courses": course.split(), "title": title, "text": text, "refs": out_refs}
 
 

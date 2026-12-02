@@ -88,6 +88,10 @@ PUBLISHING TO THE SITE (only stages whose task says to publish)
 - Nobody can open the claude.ai viewer from here: list in open_issues what only the learner can check there, with what to click and what should happen.
 `
 
+// The learner's class record of 2026-12-02, given at 14:20 that day, after kit:day1202, ch11:notes and ch12:notes had
+// finished. It goes only into prompts of stages that had no result at that time (ch11:page and later).
+const PROGRESS_1202 = 'Class record of 2026-12-02, in the learner\'s words of that afternoon: "추정과제어_SLAM_PID.pdf 페이지 36의 12차시 부록 B 용어 정리 까지 배움". So the class taught sessions 11 and 12 that day (deck slampid, pages 4 to 36); sessions 13, 14 and 15 had not been taught by then. The course index and the notes of chapters 11 and 12 were written earlier that day from the deck\'s plan (sessions 11 to 13 in the morning, 14 and 15 in the afternoon)'
+
 const CH = {
   ch8: {
     book: '8장', full: '센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기', course: '로봇 추정과 제어 1일차', sessions: '1~5차시',
@@ -120,7 +124,8 @@ const CH = {
     page: `- Nearest model: R/ch8/page/, built in this run from notes of the same course (로봇 추정과 제어).
 - Session 12, ICP: one small widget in 2D with a fixed scan and a moved copy (the textbook's data or a room corner like 방장면.py), buttons 짝 짓기 (nearest points joined by lines), 회전·이동 풀기 (the SVD solution as 정합도구.py computes it) and 한 번 더, a readout of the error and of the rotation and shift found so far, and a slider for the initial angle that shows a poor initial guess ending in a false valley (b10_icp_init.py). Its numbers must match the Python icp of R/en/11-slam on the same data: test that in Node.
 - Session 12, occupancy grid: if it helps, one cell whose log-odds rise and fall with hits and misses, showing probability, odds and log-odds side by side (R/ch11/sources.md, item 5). Keep it small.
-- The references the learner sent (R/ch11/sources.md) appear in the section of session 12 as the notes give them, with their links.
+- The references the learner sent (R/ch11/sources.md: eight by the end of that day) appear in the sections of sessions 11 and 12 as the notes give them (the lists 더 읽을거리), with their links.
+- ${PROGRESS_1202}. Where the page states the class days, give the learner's record with its date and mark session 13 as not yet taught on that day; correct the sentence in R/ch11/notes.md that gives the plan as the day's record.
 `,
   },
   ch12: {
@@ -132,6 +137,7 @@ const CH = {
     staged: 'Class version for this chapter: the staged files, since HEAD has none (git -C ROB show :src/12-pid/<file>; names from git -c core.quotepath=false -C ROB ls-files src/12-pid/). The first line of each file still points at the upstream folder v3c12.',
     page: `- Nearest model: R/ch8/page/, built in this run from notes of the same course (로봇 추정과 제어).
 - Session 14: one small step-response widget with the gains P, I and D on the same simulated plant as the class code (find it in 피아이디.py and the examples of session 14), plotting position against time with the measures the class uses (계단지표.py: overshoot, settling time, steady-state error). Its numbers must match the Python on the same settings: test that in Node.
+- ${PROGRESS_1202}. Where the page states the class days, say that on 2026-12-02 the class had not reached this chapter, so the page ran ahead of the class on that day; correct the sentence in R/ch12/notes.md that gives the plan as the day's record.
 `,
   },
 }
@@ -264,7 +270,7 @@ TASK (stage check:${k}): check the page of book ${c.book} "${c.full}" (key ${k})
 - Take fifteen statements of the page (formulas, numbers, claims about the slides or the code) and trace each to the slides (SP/decks/data), the manuscript (G/web/vol3/${c.md}) or the code. Recompute three derivations or worked numbers yourself.
 - Run five examples of R/en/${c.src}/ from a fresh scratch copy with RENV and compare with the outputs the page shows.
 - In headless Edge at 1280 and 400 px, light and dark: formulas render, widgets react, folded parts open${joined ? ', the slide strips show the right slides, see-also links land on related sections' : ''}.
-- Fix what you find in the sources (R/${k}/notes.md, R/${k}/page/*, R/en/${c.src}/*) and rebuild the page in R/${k}/page. Return in "files" exactly the keys and files that site:joinC must rebuild and publish.
+${joined ? '' : '- ' + PROGRESS_1202 + '. The page and the notes must give the learner\'s record; the course index catches up in stage site:joinC.\n'}- Fix what you find in the sources (R/${k}/notes.md, R/${k}/page/*, R/en/${c.src}/*) and rebuild the page in R/${k}/page. Return in "files" exactly the keys and files that site:joinC must rebuild and publish.
 - Record a section "check:${k}" in R/${k}/STATE.md: what you checked, what you fixed, what is left.
 WHAT THE STAGES OF THIS CHAPTER REPORTED (their own words, not evidence)
 ${brief(k + ':notes')}
@@ -297,11 +303,12 @@ TASK (stage kit:day1202): enter the deck of 2026-12-02 into the slide kit and th
 `
 
 const JOIN_C = () => `
-TASK (stage site:joinC): join the pages of chapters 11 and 12 to the site, bring in every fix of the check stages that is not published yet, and publish. Write scope: SP/site, R/course-index, SP/decks, R/published.json, R/en/glossary.md, and the outputs of the builds you run; in R/ch8 to R/ch12 and SP/rank only to fix what blocks the join (say which). PROG = ${prog('site:joinC')}.
+TASK (stage site:joinC): join the pages of chapters 11 and 12 to the site, bring in every fix of the check stages that is not published yet, and publish. Write scope: SP/site, R/course-index, SP/decks, R/published.json, R/en/glossary.md, R/team/page/content/now.html, and the outputs of the builds you run (the team page among them); in R/ch8 to R/ch12 and SP/rank only to fix what blocks the join (say which). PROG = ${prog('site:joinC')}.
 1. Read the "page" and "check:" sections of R/ch11/STATE.md and R/ch12/STATE.md, the section "site:joinB" of SP/site/STATE.md, and SP/site/README.md (adding a page means rebuilding and republishing every page and every slide viewer).
 2. Merge R/en/11-slam/glossary-additions.md and R/en/12-pid/glossary-additions.md into R/en/glossary.md (no duplicates; keep its order and form).
 3. pages.json: ch11 and ch12 in the group 장별 자습 after ch10. Slide strips for sessions 11 to 15 (deck slampid, entered by stage kit:day1202) through the kit's own mechanism, and the slide references of the pages as links.
-4. The course index: chapters 11 and 12 list their study pages; the class day 2026-12-02 links its sessions to the page sections. If the learner has told the main session how far the class got that day, SP/HANDOFF.md says so: follow it.
+4. The course index: chapters 11 and 12 list their study pages. ${PROGRESS_1202}. Enter the learner's record in DAYS and in the day's note of R/course-index/gen_data.py, the way the entries of 11-30 and 12-01 quote the learner: sessions 11 and 12 on 2026-12-02, linked to the page sections; sessions 13 to 15 keep their deck pages and study pages but get a class day only if SP/HANDOFF.md (section on robotics-next) names one by the time you run: read it.
+4b. The team page: on 2026-12-02 at 14:27 the main session synced the day-6 drafts into PROJ (five new files: docs/mechanism.md, scripts/check_reach.py and three SVG figures; five changed: README.md, docs/architecture.md, docs/functions.md, docs/register.md, docs/scene.md; nothing committed there). PROJ's working folder now equals R/team/repo except the three Python files of the open proposal (.python-version, pyproject.toml, uv.lock). The box '초안과 내 저장소' in R/team/page/content/now.html still says the day-6 files are missing there: correct it, rebuild the team page with R/team/page/build.py and its checks, and publish its site copy with the rest.
 5. See-also links (SP/site/links.json) where sections truly belong together, in both directions where the other page gains from it. Candidates: chapter 11 with chapter 8 (session 13's particle filter beside the Kalman filter; sensor noise), with day2 and chapter 3 (poses and 2D transforms, used in 11.1), with chapter 9 (camera features beside lidar scans) and with the team page (the lidar robot vacuum of the deck's field example and of the team project's product study); chapter 12 with chapter 4 (MuJoCo actuators, qfrc_bias), chapter 7 (motors and servos), chapter 6 (the arm model) and day2 (joint angles).
 6. The fixes of the check stages (their reports below; check:A's too): rebuild the site copy of every key they list that site:joinB has not published since.
 7. build_site.py without keys; test_site.py; test_decks.py; check_site.js on ch11, ch12, the pages the checks changed and the main page (--strips=sample), with --decks=slampid; a look at screenshots. Publish every changed file at once.
@@ -324,6 +331,7 @@ TASK (stage site:final): refresh the guide and write down where everything stand
 2. The guide 혼자 푸는 사다리 (G; its own artifact, the URL in G/published.json). G/check_robotics.py has ended FAIL since the course index grew on 2026-11-30. Regenerate G/robotics.json with G/gen_robotics.py --python ${RENV} (its docstring), run the guide's checks as CLAUDE.md lists them (check_robotics.py, check_drills.py, check_materials.py, check_kakao.py), build, run node smoke.js, and check it in headless Edge. Publishing the guide: read its URL with Artifact action "read" first; diff the new JSON files and page.template.html against G/edge-published/ and read every difference; publish honja.html to that url without capabilities (the stored declaration carries forward; never pass capabilities); afterwards copy the JSON files, the template and honja.html into G/edge-published/. The answer key (solutions.py, verify.py, crosscheck.py, lessons/, edge-solutions/) is never linked, named or published. If the guide's bar still points to the original artifacts of the lab copy or the trainer, its rebuild with SP/site/nav.py should point them into the site: check that.
 3. SP/site/REVIEW.md: write its lists again for the site as it is now (what is fine; what is left; what the learner must check in the real viewer, each with what to click and what should happen; one list of what the learner or the instructor has to decide). SP/AI-robotics-project.md: bring it up to date. R/published.json: dates and versions.
 4. Return in open_issues what CLAUDE.md and SP/HANDOFF.md should say now (the main session edits those two), and the files of R/team/repo that the main session has to sync into PROJ.
+5. ${PROGRESS_1202}. Stage site:joinC entered that record in the course index; the guide's class-progress card (G/gen_robotics.py) and SP/site/REVIEW.md follow it. The learner also wrote that day that the class was at team-project day 6, that they had started late and would hand in days 1 to 3 that day, and that the material of the later days should be ready in advance: REVIEW.md's list of what the learner has to decide starts from that.
 WHAT THE STAGES OF THIS RUN REPORTED (their own words, not evidence)
 ${brief('kit:day1202')}
 ${brief('site:joinB')}
@@ -357,6 +365,10 @@ const OUT = {
 const DEFAULT_EFFORT = { 'site:joinA': 'high', 'site:joinB': 'high', 'site:joinC': 'high', 'site:final': 'high', 'kit:day1202': 'high' }
 const efforts = (args && args.efforts && typeof args.efforts === 'object') ? args.efforts : {}
 const model = (args && typeof args.model === 'string') ? args.model : null
+// args.models: a model for single stages, by key, for example {"ch11:page": "opus"} when the session model has run
+// out of its weekly limit. Name only stages that have no result yet: a model in the opts of a finished stage changes
+// that call, and the cache misses from it on. (args.model does that to every call: do not set it on a resumed run.)
+const models = (args && args.models && typeof args.models === 'object') ? args.models : {}
 const results = {}
 const done = []
 const failed = []
@@ -369,7 +381,8 @@ let held = null
 
 function makeOpts(key, title) {
   const opts = { label: key, phase: title, schema: OUT, agentType: 'general-purpose', effort: efforts[key] || DEFAULT_EFFORT[key] || 'max' }
-  if (model) opts.model = model
+  if (typeof models[key] === 'string') opts.model = models[key]
+  else if (model) opts.model = model
   return opts
 }
 

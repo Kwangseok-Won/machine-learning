@@ -163,6 +163,13 @@ const ACTIONS = {
     { click: `${W4('checksum')} .w7-bits button`, watch: `${W4('checksum')} .readout` },
     { click: `${W4('so101')} button[data-k="0"]`, watch: `${W4('so101')} .readout` },
   ],
+  // chapters 8 and 10: the sliders that each page's own check_widgets_eval.js moves; chapter 9: the first slider of
+  // each widget (the depth-error widget sits twice; the first one is moved). None of the three pages has a lab block.
+  ch8: [['gauss', 'ch8-g-s2'], ['comp', 'ch8-c-alpha'], ['kgain', 'ch8-k-q'], ['cov', 'ch8-v-dt'], ['banana', 'ch8-b-sigma'],
+    ['wrap', 'ch8-w-ly']].map(([w, id]) => ({ slide: `${W4(w)} #${id}`, watch: `${W4(w)} .readout` })),
+  ch9: ['proj', 'dist', 'zsq', 'holes', 'hsv'].map((w) => ({ slide: `${W4(w)} input[type=range]`, watch: `${W4(w)} .readout` })),
+  ch10: [['arm', 'ch10-arm-cam'], ['heatmap', 'ch10-hm-h2'], ['baseline', 'ch10-bl-g'], ['smoothing', 'ch10-sm-a'],
+    ['retarget', 'ch10-rt-e']].map(([w, id]) => ({ slide: `${W4(w)} #${id}`, watch: `${W4(w)} .readout` })),
 };
 
 // Served variants of out/: A as built; B without the first sub-page in site.json; C with an extra page; D without
