@@ -79,7 +79,7 @@ body.cg-on{margin:0;background:var(--cg-bg);color:var(--cg-ink);font:16px/1.6 "I
 <main class="cg-gate" id="cg-gate">
 <p class="cg-kicker">사본 · 강의실 서버 192.168.14.201:8000</p>
 <h1>강의 코드 실험실</h1>
-<p class="cg-lede">강의실에서 받은 zip 을 넣으면 강의실 화면이 그대로 열린다. 예제 코드 184개, 3D 실험 4개, 자동 실행 예제 180개의 강의실 실행 결과까지 들어 있다.</p>
+<p class="cg-lede">강의실에서 받은 zip 을 넣으면 강의실 화면이 그대로 열린다. 예제 코드와 3D 실험, 자동 실행 예제의 강의실 실행 결과까지 들어 있다.</p>
 <div class="cg-drop" id="cg-drop" role="button" tabindex="0" aria-describedby="cg-msg">
 <svg viewBox="0 0 120 96" aria-hidden="true">
 <ellipse class="cg-sh" cx="60" cy="89" rx="48" ry="6"/>
@@ -93,7 +93,7 @@ body.cg-on{margin:0;background:var(--cg-bg);color:var(--cg-ink);font:16px/1.6 "I
 <path class="cg-edge" d="M14 36 60 50 106 36"/>
 </svg>
 <b>zip 파일을 여기로 끌어 놓거나 눌러서 고르기</b>
-<small>강의코드실험실-사본-전체-2026-11-25.zip · 풀지 않은 그대로</small>
+<small>강의코드실험실-사본-전체-(받은 날짜).zip · 풀지 않은 그대로 · 가장 최근 것</small>
 <input type="file" id="cg-file" accept=".zip,application/zip" multiple hidden>
 </div>
 <p class="cg-msg" id="cg-msg" role="status" aria-live="polite"></p>
@@ -318,15 +318,23 @@ body.cg-on{margin:0;background:var(--cg-bg);color:var(--cg-ink);font:16px/1.6 "I
     var raw = await fsBytes(path);
     return raw ? res(raw, typeOf(path)) : res('사본에 없는 파일: ' + path, 'text/plain; charset=utf-8', 404);
   }
-  /* 자동 실행 예제: 원본 코드 그대로면 강의실에서 받아 둔 결과. 고친 코드는 실행할 파이썬이 없다. */
+  /* 자동 실행 예제: 앱이 기본값으로 보내는 요청(코드·인자·도구 모듈)과 같으면 강의실에서 받아 둔 결과.
+     run-defaults.json 에는 코드 원문과 다른 기본 요청(기본 인자 등)만 들어 있다. */
+  var runDefaults = null;
+  var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
   async function runSaved(r) {
     var p = String(r['경로'] || '');
+    if (runDefaults == null) runDefaults = parseJSON((await fsText('api/run-defaults.json')) || 'null') || {};
     var orig = await fsText('code/' + p), saved = await fsText('api/run/' + p + '.json');
-    var mods = r['파일들'] && Object.keys(r['파일들']).length;
-    if (saved && orig != null && r['코드'] === orig && !mods) return res(saved, JSON_T);
-    var why = saved
-      ? '사본에서는 고친 코드를 다시 실행할 수 없음. [원본 값으로]를 누르면 강의실에서 받아 둔 결과가 다시 보임. 고친 코드는 [내려받기] 후 터미널에서 실행.'
-      : '이 예제의 강의실 실행 결과가 사본에 없음. [내려받기] 후 터미널에서 실행.';
+    var base = runDefaults[p] || {};
+    var want = base['코드'] != null ? base['코드'] : orig;
+    var asSaved = saved && want != null && r['코드'] === want && r['제한_초'] == null
+      && same(r['인자'] || [], base['인자'] || []) && same(r['파일들'] || {}, base['파일들'] || {});
+    if (asSaved) return res(saved, JSON_T);
+    var local = ' zip 을 풀어 python serve.py 로 열면 내 PC 파이썬으로 실행됨.';
+    var why = !saved ? '이 예제의 강의실 실행 결과가 사본에 없음.' + local
+      : r['제한_초'] != null ? '사본에서는 더 오래 기다려 다시 실행할 수 없음(강의실 기본 제한 시간 결과만 있음).' + local
+      : '사본에서는 고친 코드나 인자로 다시 실행할 수 없음. [원본 값으로]를 누르면 강의실에서 받아 둔 결과가 다시 보임.' + local;
     return jres({ '작업': 'copy', '출력': '', '오류': why, '종료코드': 1, '걸린시간': 0, '그림': [], '기록': { '장면': [], '모델': {}, '생략': 0 } });
   }
   var realFetch = window.fetch.bind(window);
@@ -344,27 +352,40 @@ body.cg-on{margin:0;background:var(--cg-bg);color:var(--cg-ink);font:16px/1.6 "I
 
   /* ---------------------------------------------------------------- 그림·안내 글 맞추기 */
   var imgURL = new Map();
-  async function fixImg(img) {
-    var src = img.getAttribute('src');
+  /* given: innerHTML 로 들어온 그림의 원래 src (아래 watchDom 참고). 사본에 없는 파일이면 원래 src 로 되돌린다. */
+  async function fixImg(img, given) {
+    var src = given || img.getAttribute('src');
     if (!src || /^(blob:|data:|https?:|\/\/)/i.test(src)) return;
     var v = vpath(src);
-    if (!v || !fsHas(v.path)) return;
+    if (!v || !fsHas(v.path)) { if (given) img.setAttribute('src', given); return; }
     var u = imgURL.get(v.path);
     if (!u) { var b = await fsBytes(v.path); u = URL.createObjectURL(new Blob([b], { type: typeOf(v.path) })); imgURL.set(v.path, u); }
-    if (img.getAttribute('src') === src) img.setAttribute('src', u);
+    if (given || img.getAttribute('src') === src) img.setAttribute('src', u);
   }
   function fixTexts() {
     var st = $id('status');
     if (st) {
       var t = st.textContent, n = t;
       if (/^실행 중… \(강사 PC 파이썬\)$/.test(t)) n = '저장된 결과 불러오는 중…';
-      else if (/^실행 [\d.]+초 · 강사 PC 파이썬$/.test(t)) n = '저장된 실행 결과 · 강사 PC 에서 받아 둔 것';
+      else if (/^실행 [\d.]+초 · 강사 PC 파이썬$/.test(t)) {
+        var rr = window.__app && window.__app.result && window.__app.result.run;   // 사본이 거절한 실행이면 작업이 'copy'
+        n = rr && rr['작업'] === 'copy' ? '사본에서는 실행하지 않음 · 출력 칸 안내 참고' : '저장된 실행 결과 · 강사 PC 에서 받아 둔 것';
+      }
       if (n !== t) st.textContent = n;
     }
-    var sm = $id('summary');
-    if (sm && sm.textContent.indexOf('고친 코드로 다시 돌립니다') >= 0) sm.textContent = '원본 코드를 강사 PC 에서 실행해 받아 둔 결과다. 사본에서는 숫자를 고쳐 다시 돌릴 수 없다. 고친 코드는 [내려받기] 해서 터미널에서 돌린다.';
+    /* 앱은 #summary 에 안내 글(글 노드)을 넣고 바로 뒤에 고친 판 링크(.revnote)를 붙인다. 링크가 지워지지 않게 글 노드만 바꾼다. */
+    var sm = $id('summary'), tn = sm && sm.firstChild;
+    if (tn && tn.nodeType === 3 && tn.data.indexOf('고친 코드로 다시 돌립니다') >= 0) tn.data = '원본 코드를 강사 PC 에서 실행해 받아 둔 결과다. 사본에서는 숫자를 고쳐 다시 돌릴 수 없다. 고친 코드는 [내려받기] 해서 터미널에서 돌린다.';
   }
   function watchDom() {
+    /* 앱이 innerHTML 로 <img src="api/out/…"> 를 넣으면 MutationObserver 가 바꾸기 전에 브라우저가 그 주소를 먼저 요청해 404 가 난다.
+       innerHTML 에 들어오는 상대 경로 src 를 data-cg-src 로 돌려 두었다가 blob 주소로 바로 넣는다. */
+    var ihD = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (ihD && ihD.set) Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ihD.enumerable, get: ihD.get, set: function (h) {
+      var hit = typeof h === 'string' && /<img\b/i.test(h);
+      ihD.set.call(this, hit ? h.replace(/(<img\b[^>]*?\s)src=(?=["'](?![a-z][\w+.-]*:|\/\/))/gi, '$1data-cg-src=') : h);
+      if (hit) this.querySelectorAll('img[data-cg-src]').forEach(function (img) { var s = img.getAttribute('data-cg-src'); img.removeAttribute('data-cg-src'); fixImg(img, s); });
+    } });
     var mo = new MutationObserver(function (recs) {
       recs.forEach(function (r) {
         if (r.type === 'attributes') { if (r.target.tagName === 'IMG') fixImg(r.target); return; }
@@ -648,6 +669,8 @@ body.cg-on{margin:0;background:var(--cg-bg);color:var(--cg-ink);font:16px/1.6 "I
       patchDownloads();
       await mountApp();
       await loadMod('app.js');
+      /* 강의실에서 돌지 않은 예제에 self-study 참고 결과를 붙이는 칸 (zip 에 있을 때만) */
+      if (fsHas('ref/self-study-panel.js')) await ENV.exec((await fsText('ref/self-study-panel.js')) + '\n//# sourceURL=' + VHOST + 'ref/self-study-panel.js');
     } catch (e) { fatal(e); }
   }
   window.__cgStart = function (blobs) { return start(Array.from(blobs), false); };

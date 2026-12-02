@@ -7,11 +7,14 @@
 //   1. the first screen renders: the site's bar, the site note, the loader's title and drop zone, its six engine
 //      chips (scripts, WebAssembly, zip, browser store, acorn, three.js) all fine, no sideways scroll;
 //   2. the zip goes to the loader's start function (window.__cgStart, as a dropped file would) and the lab opens:
-//      259 examples in the table of contents, 184 of them in the zip, the lessons the app loaded agree;
+//      862 examples in the table of contents, 676 of them in the zip, the lessons the app loaded agree;
 //   3. the live MuJoCo example b15_position_kp computes the numbers of the verified run and its 3D view is drawn;
 //      moving a slider recomputes the output;
 //   4. the saved class run of b08_free_fall shows its output and its recorded 3D scene, and the saved run of
-//      b05_workspace its figure, which the loader serves from the zip as a blob: address;
+//      b05_workspace its figure, which the loader serves from the zip as a blob: address; an example the classroom
+//      could not run (b18_detector, a time-out) shows the self-study reference panel (#ssRef, from the zip's
+//      ref/self-study.json) right under its output with the English run's output loaded, and an example with a
+//      revised version (b20_tf_plot_host) keeps the link to it under its summary;
 //   5. the download button opens the copy window, and without the downloads capability it has no save button;
 //   6. the site's bar is back on top of the lab, its page list opens over the lab, and its site name leads back to
 //      the main page;
@@ -20,8 +23,10 @@
 // --csp serves the lab copy page with the Content-Security-Policy that R/lab/check_lab_page.js uses (no eval,
 // inline scripts allowed): the loader must then take its inline path.
 // Console errors fail the check, except a 404 for a saved figure's first address (see KNOWN below), which is
-// counted and reported. Writes screenshots and report.json to the scratch dir; the last line is ALL CHECKS PASSED,
-// or the failures with exit status 1.
+// counted and reported (the loader of artifact version 1796184070-ec31 no longer makes that request, so the count
+// should be 0). LAB_BROWSER in the environment replaces the Edge path (another Chromium browser). Writes
+// screenshots and report.json to the scratch dir; the last line is ALL CHECKS PASSED, or the failures with exit
+// status 1.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -40,9 +45,12 @@ const csp = process.argv.includes('--csp') ? "default-src 'self'; script-src 'se
   + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'" : null;
 fs.mkdirSync(work, { recursive: true });
 
-// The facts the lab must show, from the zip (SCRATCH tools/runinfo.py, 2026-12-02) and the verified English run of
-// b15 (R/en/04-mujoco-basics/outputs/b15_position_kp.txt).
-const EXAMPLES = 259, PRESENT = 184;
+// The facts the lab must show, from the zip 강의코드실험실-사본-전체-2026-12-02.zip (api/lessons.json: 862 examples
+// listed, 676 with code; the saved runs of b08 and b05; ref/self-study.json for b18) and the verified English run of
+// b15 (R/en/04-mujoco-basics/outputs/b15_position_kp.txt). The 2026-11-25 zip had 259 and 184.
+const EXAMPLES = 862, PRESENT = 676;
+const SSREF = { path: '09-robot-vision/b18_detector.py' };
+const REVISED = { path: '06-urdf/b20_tf_plot_host.py', to: '06-urdf/개정/b20_tf_plot_host.py' };
 const LIVE = { path: '04-mujoco-basics/b15_position_kp.py', numbers: ['63.5', '30.9', '100.9', '49.3', '116.0', '57.6'] };
 const SAVED = { path: '04-mujoco-basics/b08_free_fall.py', line: '간격 0.002초: 높이 차이 -9.810mm (예측 -9.810mm)' };
 const SAVED_STATUS = '저장된 실행 결과 · 강사 PC 에서 받아 둔 것';
@@ -65,7 +73,7 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(f));
 });
 
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.LAB_BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function getJson(u) {
   return new Promise((res, rej) => http.get(u, (r) => { let d = ''; r.on('data', (c) => (d += c)); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej));
@@ -93,8 +101,9 @@ server.listen(0, '127.0.0.1', async () => {
     let id = 0; const pending = new Map(), logs = [], known = [];
     // The lab writes a saved figure as <img src="api/out/...">; the loader then swaps the address for the zip's
     // image (blob:). When the browser has already asked the server for the first address, that request ends in a
-    // 404, depending on timing (seen with --csp). The figure still shows. Such 404s under labcopy/api/ are the
-    // loader's own behaviour (the learner's artifact asks its host the same way): counted, not failed.
+    // 404, depending on timing (seen with --csp). The figure still shows. Such 404s under labcopy/api/ were the
+    // loader's own behaviour up to artifact version 1795603939-3bf1: counted, not failed. Version 1796184070-ec31
+    // catches the lab's innerHTML and hands the figure its blob: address first, so none should be counted now.
     const KNOWN = /^log: Failed to load resource: the server responded with a status of 404 \(Not Found\) http:\/\/127\.0\.0\.1:\d+\/labcopy\/api\/out\//;
     const note = (line) => (KNOWN.test(line) ? known : logs).push(line);
     ws.addEventListener('message', (e) => {
@@ -149,7 +158,7 @@ server.listen(0, '127.0.0.1', async () => {
         gate: !!document.getElementById('cg-gate'), note: !!document.querySelector('aside.snote'), htmlClass: de.className, scrollX: de.scrollWidth - innerWidth,
         header: (document.querySelector('.top') || {}).offsetHeight || 0,
         wide: [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > de.clientWidth + 1 && !e.closest('pre, .toc, .lightbox')).slice(0, 4).map((e) => e.tagName + '.' + e.className) }; })()`;
-    const startZip = `(() => { setTimeout(() => { fetch('/__lab.zip').then((r) => r.blob()).then((b) => window.__cgStart([new File([b], '강의코드실험실-사본-전체-2026-11-25.zip', { type: 'application/zip' })])); }, 0); return typeof window.__cgStart; })()`;
+    const startZip = `(() => { setTimeout(() => { fetch('/__lab.zip').then((r) => r.blob()).then((b) => window.__cgStart([new File([b], ${JSON.stringify(path.basename(zipFile))}, { type: 'application/zip' })])); }, 0); return typeof window.__cgStart; })()`;
     const liveReady = `(() => { const a = window.__app, s = document.getElementById('status'); return !!(a && a.result && a.item && a.item.경로 === ${JSON.stringify(LIVE.path)} && s && /MuJoCo WebAssembly/.test(s.textContent)); })()`;
     await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 
@@ -228,9 +237,31 @@ server.listen(0, '127.0.0.1', async () => {
       ok(figReady && fig.src === 'blob:' && fig.w > 100 && fig.out.includes(FIGURE.line), `${tag}: the saved figure of ${FIGURE.path} did not show ${JSON.stringify(fig)}`);
       await ev(`document.querySelector('#gallery img').scrollIntoView({ block: 'center', behavior: 'instant' })`); await sleep(300);
       await shot(`${tag}-3b-lab-b05-figure`);
+      // A run the classroom could not finish: the self-study reference panel sits right under the output card, and
+      // its first entry (open) has the English run's output read from the zip.
+      await ev(`location.hash = ${JSON.stringify('#' + SSREF.path)}`);
+      const ssReady = await waitFor(`(() => { const a = window.__app, p = document.getElementById('ssRef'), pre = p && p.querySelector('details[open] pre');
+        return !!(a && a.item && a.item.경로 === ${JSON.stringify(SSREF.path)} && pre && pre.textContent.length > 20 && !/^(불러오는 중|읽지 못함)/.test(pre.textContent)); })()`, 60000);
+      const ss = await ev(`(() => { const p = document.getElementById('ssRef'); if (!p) return { panel: false };
+        const out = document.querySelector('.card[data-card="out"]'), pre = p.querySelector('details[open] pre');
+        return { panel: true, afterOut: !!out && out.nextElementSibling === p, tag: (p.querySelector('.ss-tag') || {}).textContent, text: pre ? pre.textContent.slice(0, 80) : '' }; })()`);
+      row.selfStudy = ss;
+      ok(ssReady && ss.afterOut, `${tag}: the self-study panel of ${SSREF.path} ${JSON.stringify(ss)}`);
+      await ev(`document.getElementById('ssRef') && document.getElementById('ssRef').scrollIntoView({ block: 'center', behavior: 'instant' })`); await sleep(300);
+      await shot(`${tag}-3c-lab-self-study-panel`);
+      // An example with a revised version keeps the link to it under its summary (the loader rewrites the summary's
+      // text only). b20_tf_plot_host failed in the classroom, so it has its own self-study panel too.
+      await ev(`location.hash = ${JSON.stringify('#' + REVISED.path)}`);
+      const revReady = await waitFor(`(() => { const a = window.__app, s = document.getElementById('status'), l = document.querySelector('#summary .revnote a');
+        return !!(a && a.result && a.item && a.item.경로 === ${JSON.stringify(REVISED.path)} && s && s.textContent === ${JSON.stringify(SAVED_STATUS)} && l); })()`, 60000);
+      const rev = await ev(`(() => { const l = document.querySelector('#summary .revnote a'); return { link: !!l, href: l ? l.getAttribute('href') : null, panel: !!document.getElementById('ssRef') }; })()`);
+      row.revised = rev;
+      ok(revReady && rev.href === '#' + REVISED.to, `${tag}: the revised-version link of ${REVISED.path} ${JSON.stringify(rev)}`);
       await ev(`location.hash = ${JSON.stringify('#' + SAVED.path)}`);
       await waitFor(`(() => { const a = window.__app; return !!(a && a.result && a.item && a.item.경로 === ${JSON.stringify(SAVED.path)}); })()`, 60000);
       await sleep(500);
+      // b08 ran in the classroom: no self-study panel there.
+      ok(await waitFor(`!document.getElementById('ssRef')`, 3000), `${tag}: the self-study panel stayed on ${SAVED.path}, which ran in the classroom`);
       // 5. Download: the copy window, without the save button (no downloads capability here).
       const dl = await ev(`(async () => { document.getElementById('btnDownload').click();
         for (let i = 0; i < 40 && !document.getElementById('cg-modal'); i++) await new Promise((r) => setTimeout(r, 100));
