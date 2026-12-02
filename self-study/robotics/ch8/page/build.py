@@ -238,6 +238,40 @@ def numbers(text: str) -> list[str]:
     return NUMBER.findall(text)
 
 
+def code_only(line: str) -> str:
+    """A code line without its trailing comment and without blanks (a '#' inside quotes stays)."""
+    out, quote = [], None
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch == "#":
+            break
+        out.append(ch)
+    return re.sub(r"\s+", "", "".join(out))
+
+
+EN_CODE: list[str] = []      # every English file of the chapter as one string of code without blanks and comments
+SNIPPETS = []                # (first line, number of code lines) of the Python snippets compared with the English files
+
+
+def check_snippet(body: list) -> None:
+    """A Python snippet of the notes shows lines of the English files: stop when one of its code lines is in none.
+    Comments and the layout may differ (the notes annotate), a line of three dots stands for left-out lines. The
+    notes were written before the English rewrite, so their snippets had drifted from it (check:ch8, 2026-12-02)."""
+    if not EN_CODE:
+        EN_CODE.extend("".join(code_only(ln) for ln in read(f).splitlines()) for f in sorted((EN / CH).glob("*.py")))
+    lines = [(raw.strip(), code_only(raw)) for raw in body]
+    lines = [(raw, code) for raw, code in lines if code and code != "..."]
+    missing = [raw for raw, code in lines if not any(code in text for text in EN_CODE)]
+    if missing:
+        sys.exit(f"build.py: a Python snippet of notes.md has lines that are in no file of R/en/{CH} "
+                 "(use the names and strings of the English rewrite):\n  " + "\n  ".join(missing))
+    SNIPPETS.append((body[0].strip() if body else "", len(lines)))
+
+
 class Page:
     def __init__(self):
         self.shown = []          # English files shown, in order
@@ -303,6 +337,8 @@ class Page:
                         # output of an edited copy of the class version, or a quote from the manuscript
                         out.append('<pre class="plain">' + esc("\n".join(body)) + "</pre>")
                     continue
+                if lang == "python":
+                    check_snippet(body)
                 label = {"python": "Python 조각", "bash": "터미널", "text": "출력"}.get(lang, lang)
                 out.append(f'<div class="snip"><span class="snip-label">{label}</span>'
                            f'<pre data-lang="{esc(lang)}"><code>{esc(chr(10).join(body))}</code></pre></div>')
@@ -773,6 +809,7 @@ def main():
     print(f"wrote {OUT.name}: {len(page_html.encode('utf-8')):,} bytes, {len(page.shown)} code files, "
           f"{len(widgets)} widget places ({', '.join(widgets)}), {len(page.figs)} figures, {refs} slide references")
     print(f"outputs compared with the notes: {len(page.checked)} examples, {sum(n for _, n in page.checked)} numbers")
+    print(f"snippets compared with the English files: {len(SNIPPETS)} snippets, {sum(n for _, n in SNIPPETS)} code lines")
     kit = page.kit
     if page.lab_ready:
         print(f"lab: blocks with {len(kit.placed)} examples, {len(kit.used_recs)} replays, "

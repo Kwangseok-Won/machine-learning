@@ -159,6 +159,22 @@
 
 교안: 보충판 `추정과제어_2일차_20261201_보충 자료 추가.pdf`의 4~19쪽("교안 n쪽"). 수업일: 2026-11-30(월) 오전, 그날 쓴 개정판으로는 4~18쪽입니다. 보충판은 12쪽(보정의 까닭과 순서)을 새로 넣었습니다.
 
+### 2일차 들어가며: 사람을 보고 따라 하는 로봇 (교안 3쪽)
+
+교안 3쪽은 6차시 앞에 놓인 2일차 전체(9장과 10장)의 도입입니다. 영화 리얼 스틸(Real Steel, 2011)의 스파링 로봇 아톰에게는 앞에 선 사람의 동작을 보고 그대로 따라 하는 "섀도 모드"가 있습니다. 영화에는 로봇이 사람 몸을 어떻게 숫자로 읽는지가 나오지 않습니다. 현실에서는 사람의 모션 캡처(motion capture)를 휴머노이드(humanoid, 사람 모양 로봇) Unitree G1의 관절 23개의 각도로 옮긴 동작 174개가 공개되어 있고, 연구자들이 이것으로 G1에게 춤과 쿵후를 가르쳐 실제 로봇에서 보였습니다. 교안이 2025년 논문으로 적은 내용입니다(교안은 2026-11-30에 확인했다고 적었고, 이 노트에서 다시 확인하지 않았습니다).
+
+그 장면을 현실에서 하려면 먼저 카메라로 숫자를 재야 합니다. 교안은 2일차에 만드는 부품을 다섯으로 나눕니다(책 범위는 교안 2쪽의 시간표).
+
+| 부품 | 내용 | 차시 | 책 |
+|---|---|---|---|
+| 사진을 숫자로 | 카메라 모델과 보정 | 6 | 9장 들어가며~9.3 |
+| 거리 되찾기 | 깊이와 색 | 7 | 9.4~9.5 |
+| 자세와 설치 위치 | 표식과 손눈 보정 | 8 | 9.6~9.11 |
+| 사람 점 찾기 | 2D 자세 | 9 | 10장 들어가며~10.4 |
+| 3D로 옮겨 따라 하기 | 삼각측량과 리타게팅(retargeting, 사람 동작을 몸 크기와 관절이 다른 로봇에 옮기는 일) | 10 | 10.5~10.11 |
+
+앞의 세 부품이 9장(6~8차시)이고, 뒤의 둘은 10장(9, 10차시)입니다.
+
 ### 이 차시가 푸는 문제
 
 2장 2.8절에서 머리 카메라는 컵이 "카메라 기준 (0.5, -0.017, 1.029)m"에 있다고 알려 줬고, 우리는 그 숫자에 변환 사슬을 곱해 방 기준 위치를 구했습니다(교안 5쪽). 그런데 카메라가 실제로 내놓는 것은 사진, 곧 숫자 격자입니다. 사진 속 컵은 "왼쪽에서 236번째, 위에서 250번째 픽셀 근처의 빨간 덩어리"일 뿐이고, m 단위의 거리는 적혀 있지 않습니다. 이 장은 다섯 질문을 차례로 풀어 그 숫자를 되찾습니다(원고 들어가며).
@@ -201,13 +217,13 @@ $$p_{\text{optical}} = D\,p_{\text{MuJoCo}}, \qquad D = \operatorname{diag}(1, -
 예를 들어 MuJoCo 카메라 기준 $[0.1, 0.2, -1.0]$은 광학 기준 $[0.1, -0.2, 1.0]$, 곧 "앞 1m, 0.2m 위"입니다. $D$는 두 번 곱하면 단위 행렬($D^2 = I$)이라 거꾸로 갈 때도 같은 $D$를 씁니다. 회전 행렬로 쓰면 $R_{\text{world}\,\text{optical}} = R_{\text{world}\,\text{mj}}\,D$입니다. 열 하나하나가 카메라 축 하나를 세계에서 본 방향이므로, 오른쪽에서 $D$를 곱하면 둘째와 셋째 열(y, z축)의 부호만 바뀝니다. 이 장의 계산은 모두 광학 좌표로 하고, MuJoCo와 오갈 때만 $D$를 씁니다. 그 두 길목이 `비전장면.py`의 두 함수입니다.
 
 ```python
-def T_world_camera(data, name):
-    """MuJoCo camera pose as an optical frame (x right, y down, z forward)."""
+def T_world_camera(data: mujoco.MjData, name: str) -> np.ndarray:
+    """Return the pose of a MuJoCo camera as an optical frame (x right, y down, z forward)."""
     camera = data.camera(name)
     return transform(camera.xmat.reshape(3, 3) @ R_OPTICAL_MJ, camera.xpos)
 
 
-def xyaxes_text(R_optical):
+def xyaxes_text(R_optical: np.ndarray) -> str:
     """Write an optical-frame rotation as the six numbers of a MuJoCo camera's xyaxes."""
     R_mj = R_optical @ R_OPTICAL_MJ
     return " ".join(f"{v:.6f}" for v in np.concatenate([R_mj[:, 0], R_mj[:, 1]]))
@@ -223,9 +239,10 @@ def xyaxes_text(R_optical):
 model = mujoco.MjModel.from_xml_string(scene_xml())
 data = mujoco.MjData(model)
 color, depth = capture(model, data, "head")
-print("color:", color.shape, color.dtype)
-print("depth:", depth.shape, depth.dtype)
-print("centre pixel (row 240, col 320) RGB:", color[240, 320], "/ depth:", round(float(depth[240, 320]), 3), "m")
+
+print("Color image:", color.shape, color.dtype)
+print("Depth image:", depth.shape, depth.dtype)
+print("Center pixel (row 240, col 320) RGB:", color[240, 320], "/ depth:", round(float(depth[240, 320]), 3), "m")
 ```
 
 직접 실행 출력입니다(원고, 교안 7쪽과 같음).
@@ -259,12 +276,12 @@ $$u = f\,\frac{X}{Z} + c_x, \qquad v = f\,\frac{Y}{Z} + c_y$$
 $f$는 픽셀 단위로 적는 것이 관례입니다. 렌즈의 초점 거리(mm)를 센서의 픽셀 한 칸 크기(mm)로 나눈 값이고, "1m 앞에서 1m 비켜난 점이 가운데서 몇 픽셀 떨어지나"라는 뜻입니다.
 
 ```python
-f = 415.7                       # focal length (pixels)
-cx, cy = 319.5, 239.5           # principal point (pixels)
+f = 415.7                       # focal length (in pixels)
+cx, cy = 319.5, 239.5           # principal point: where the lens axis meets the image (pixels)
 
 
-def project(point_camera):
-    """Optical-frame point (x right, y down, z forward, m) to pixel (u, v)."""
+def project(point_camera: np.ndarray) -> np.ndarray:
+    """Project a point in camera optical coordinates (x right, y down, z forward, m) to the pixel (u, v)."""
     X, Y, Z = point_camera
     return np.array([f * X / Z + cx, f * Y / Z + cy])
 ```
@@ -300,8 +317,8 @@ $$f = \frac{H/2}{\tan(\text{fovy}/2)}$$
 입니다. $\text{fovy} = 60°$면 $240 / \tan 30° = 240 / 0.5774 = 415.7$px, $45°$면 579.4px, $90°$면 240.0px입니다. 시야각이 넓을수록 $f$가 작고 물체가 작게 찍힙니다. 가로 시야각은 같은 식을 거꾸로 써서 $2\arctan(320 / 415.7) = 75.2°$입니다. MuJoCo의 `fovy`는 세로 시야각이라는 점이 중요합니다. 너비로 $f = 320 / \tan 30° = 554.3$을 계산하면 틀립니다.
 
 ```python
-def make_K(fovy_deg, height=HEIGHT, width=WIDTH):
-    """Intrinsic matrix from the vertical field of view. OpenCV convention: pixel centres are integers."""
+def make_K(fovy_deg: float, height: int = HEIGHT, width: int = WIDTH) -> np.ndarray:
+    """Build the intrinsic matrix K from the vertical field of view. OpenCV convention: pixel centers are integer coordinates."""
     f = (height / 2) / np.tan(np.deg2rad(fovy_deg) / 2)
     return np.array([[f, 0, (width - 1) / 2],
                      [0, f, (height - 1) / 2],
@@ -434,9 +451,9 @@ $$e_{\text{reproj}} = \sqrt{\frac{1}{N} \sum_{i,j} \bigl\| m_{ij} - \pi(\cdot) \
 
 1346px라는 큰 숫자가 어디서 나오는지 풀어 봅니다(이 노트의 계산). 가장 큰 차이는 사진의 구석 픽셀 (0, 0)에서 납니다. 구석은 가운데서 $\sqrt{319.5^2 + 239.5^2} = 399.3$px, 곧 $r_d = 0.776$인 곳입니다. 진짜 렌즈로 이 픽셀에 들어오는 빛의 방향은 왜곡을 되돌린 $r_u = 0.957$입니다(술통 왜곡이 0.957을 0.776으로 당김). 이 빛을 추정한 모형에 넣으면
 
-$$1 + k_1 r_u^2 + k_2 r_u^4 + k_3 r_u^6 = 1 - 0.337 \times 0.915 + 0.990 \times 0.837 - 4.493 \times 0.766 = -1.92$$
+$$1 + k_1 r_u^2 + k_2 r_u^4 + k_3 r_u^6 = 1 - 0.337 \times 0.915 + 0.990 \times 0.837 - 4.493 \times 0.766 = -1.921$$
 
-로 음수가 됩니다. 모형은 이 빛을 가운데를 지나 반대쪽 $-1.92 \times 0.957 \times 514.7 = -945.5$px 자리에 찍습니다. 실제 자리 +399.3px와의 차이가 $945.5 + 399.3 = 1344.8$px로 표의 1346.04px와 거의 같습니다(남은 1px는 추정한 $f$와 주점이 참값과 조금 다른 몫). 이 PC의 계수(-0.338, 1.024, -4.744)로는 배율 -2.09, 차이 1425.9px로 표의 1427.37px와 맞습니다. $k_3 = 0$ 모형은 배율이 0.944(참값 0.811)라서 464.5px 자리에 찍고, 차이 65px가 됩니다. 보드가 가 보지 않은 $r > 0.5$ 근처에서는 다항식이 아무 제약을 받지 않으니, 조금만 달라도 구석에서 이렇게 크게 벌어집니다. 교안 13쪽 아래의 "다시 실행하면 1441.52px, 68.96px"처럼 실행마다 이 숫자가 크게 흔들리는 것도 같은 까닭입니다.
+로 음수가 됩니다. 모형은 이 빛을 가운데를 지나 반대쪽 $-1.921 \times 0.9566 \times 514.7 \approx -946$px 자리에 찍습니다($r_u$는 넷째 자리까지 0.9566). 실제 자리 +399.3px와의 차이가 $946.0 + 399.3 = 1345.3$px로 표의 1346.04px와 거의 같습니다. 남은 1px 안팎은 표의 계수가 소수 셋째 자리까지만 적혀 있고, 추정한 $f$와 주점도 참값과 조금 다른 몫입니다. 이 PC의 계수(-0.338, 1.024, -4.744)로는 배율 -2.09, 차이 1426.4px로 표의 1427.37px와 맞습니다. $k_3 = 0$ 모형은 배율이 0.944(참값 0.811)라서 464.5px 자리에 찍고, 차이 65px가 됩니다. 보드가 가 보지 않은 $r > 0.5$ 근처에서는 다항식이 아무 제약을 받지 않으니, 조금만 달라도 구석에서 이렇게 크게 벌어집니다. 교안 13쪽 아래의 "다시 실행하면 1441.52px, 68.96px"처럼 실행마다 이 숫자가 크게 흔들리는 것도 같은 까닭입니다.
 
 실제 카메라를 보정하는 법(원고 9.3의 Q, 교안 12쪽): 체커보드를 출력해 판판한 판에 붙이고 칸 크기를 자로 재서 적습니다. 카메라 앞에서 보드를 여러 거리, 기울기, 위치로 옮기며 20~40장을 찍고 위의 세 함수를 차례로 부릅니다. ROS 2에는 화면을 보며 같은 일을 하는 `camera_calibration` 패키지가 있습니다. 결과($K$와 왜곡 계수)는 파일로 저장해 두고 그 카메라의 모든 사진에서 역투영과 왜곡 펴기(`cv2.undistort`)에 씁니다. 렌즈 초점을 돌리거나 해상도를 바꾸면 다시 보정합니다. 1장 1.3절에서 치우침은 미리 재서 빼야 한다고 했고, 7장 7.6절에서 서보의 영점을 보정했습니다. 카메라 보정도 같은 일입니다.
 
@@ -520,11 +537,11 @@ $$\ell = Z\,\sqrt{1 + x^2 + y^2}$$
 
 ```python
 for u, v in [(320, 240), (40, 420), (560, 330)]:
-    ray_camera = np.linalg.inv(K) @ [u, v, 1.0]          # direction whose z component is 1
+    ray_camera = np.linalg.inv(K) @ [u, v, 1.0]               # a direction whose z component is 1
     ray_world = T[:3, :3] @ ray_camera
-    s = (0.75 - T[2, 3]) / ray_world[2]                   # multiple of the ray that reaches height 0.75 m
-    print(f"pixel ({u:3d},{v:3d}): depth image {depth[v, u]:.4f}m | z component {s:.4f}m"
-          f" | straight distance {s * np.linalg.norm(ray_camera):.4f}m")
+    s = (0.75 - T[2, 3]) / ray_world[2]                         # multiple of the ray that reaches height 0.75 m
+    print(f"Pixel ({u:3d},{v:3d}): depth image {depth[v, u]:.4f}m | z component of the ray {s:.4f}m"
+          f" | straight distance from the camera {s * np.linalg.norm(ray_camera):.4f}m")
 ```
 
 광선 위의 점은 카메라 위치 $+\ s \times$ 방향이고, 그 점의 세계 높이 $t_z + s\,(\text{방향})_z$가 0.75가 되는 $s$를 구했습니다. 방향 `ray_camera`의 $z$ 칸이 1이라서 $s$가 곧 $z$ 성분이고, 곧은 거리는 $s \times \|\text{ray\_camera}\|$입니다.
@@ -547,15 +564,15 @@ for u, v in [(320, 240), (40, 420), (560, 330)]:
 깊이 영상의 모든 픽셀을 역투영하면 3차원 점 무더기, 곧 점구름(point cloud)이 됩니다. 픽셀 30만 개를 반복문으로 돌면 느리니 NumPy 배열 연산으로 한꺼번에 계산합니다.
 
 ```python
-def point_cloud(depth, K):
-    """Back-project every pixel at once. Returns (height, width, 3) optical-frame points."""
+def point_cloud(depth: np.ndarray, K: np.ndarray) -> np.ndarray:
+    """Back-project every pixel of a depth image at once. Returns (height, width, 3) camera optical coordinates."""
     v, u = np.indices(depth.shape)
     X = (u - K[0, 2]) / K[0, 0] * depth
     Y = (v - K[1, 2]) / K[1, 1] * depth
     return np.stack([X, Y, depth], axis=-1)
 
 
-points_world = points_camera.reshape(-1, 3) @ T[:3, :3].T + T[:3, 3]   # apply T to every point at once
+points_world = points_camera.reshape(-1, 3) @ T[:3, :3].T + T[:3, 3]      # apply T to every point at once
 ```
 
 - `np.indices(shape)`는 배열 모양대로 모든 (행, 열) 번호를 한 번에 만듭니다. 행 번호가 $v$, 열 번호가 $u$입니다.
@@ -586,10 +603,12 @@ $$u_L - u_R = \frac{f\,(X + B_s/2)}{Z} - \frac{f\,(X - B_s/2)}{Z} = \frac{f\,B_s
 `b10`은 머리 카메라 자리에 6cm 떨어진 두 눈(`왼눈`, `오른눈`)을 달고, 빨간 컵 픽셀(빨강 > 100, 초록 < 60, 파랑 < 60인 간단한 규칙)의 평균 열을 두 사진에서 비교합니다.
 
 ```python
-baseline = 0.06                                  # distance between the eyes (m)
-centre = np.array([0, 0, 0.75]) + HEAD_POS_ROBOT  # the robot stands at (0, 0, 0.75) without rotation
-right = R_ROBOT_HEAD[:, 0]                        # optical x axis = the image's right
-# left eye at centre - 0.5 * baseline * right, right eye at centre + 0.5 * baseline * right
+baseline = 0.06                                   # distance between the two eyes (m)
+center = np.array([0, 0, 0.75]) + HEAD_POS_ROBOT   # the robot stands at (0, 0, 0.75) without rotation
+right = R_ROBOT_HEAD[:, 0]                         # optical x axis = the image's right direction
+for name, sign in [("left_eye", -0.5), ("right_eye", 0.5)]:
+    position = " ".join(f"{x:.6f}" for x in center + sign * baseline * right)
+    ...
 disparity = col_mean["left_eye"] - col_mean["right_eye"]
 ```
 
@@ -629,8 +648,8 @@ $$\Delta Z = \frac{f B_s}{d - \Delta d} - \frac{f B_s}{d} = \frac{Z^2\,\Delta d}
 진짜 깊이 카메라의 값은 깨끗하지 않습니다. 잴 때마다 흔들리는 잡음이 있고, 스테레오처럼 거리의 제곱에 따라 커지는 경우가 많습니다. 반짝이는 면, 검은 면, 물체 가장자리에서는 값을 못 얻어 0을 내놓는데, 이것을 구멍(hole)이라 부릅니다. `b11`은 예제용 깊이 카메라를 흉내 냅니다.
 
 ```python
-def depth_camera(depth, rng):
-    """Toy depth camera: noise proportional to distance squared, and 5 % of pixels read 0."""
+def depth_camera(depth: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """A toy depth camera: noise proportional to the distance squared, and 5% of the pixels get no value (0)."""
     measured = depth + rng.normal(0, 0.01 * depth**2)
     measured[rng.random(depth.shape) < 0.05] = 0.0
     return measured
@@ -648,10 +667,10 @@ def depth_camera(depth, rng):
 0을 뺀 중앙값 : 치우침   +0.28mm, 흔들림(표준편차)   0.19mm
 ```
 
-숫자를 식으로 확인합니다(슬라이드가 건너뛴 계산). 구멍 비율 $p_h = 0.05$, 컵 깊이 $Z = 571.5$mm로 둡니다.
+숫자를 식으로 확인합니다(슬라이드가 건너뛴 계산). 구멍 비율 $p_h = 0.05$, 기준으로 삼는 컵 픽셀 깊이의 중앙값 $Z = 571.5$mm로 둡니다.
 
-- 가운데 픽셀 하나: 확률 $p_h$로 0, 나머지는 $Z$ 근처입니다. 기댓값은 $(1 - p_h)Z$라서 치우침의 기댓값은 $-p_h Z = -28.6$mm, 표준편차는 $Z\sqrt{p_h(1 - p_h)} = 571.5 \times 0.218 = 124.6$mm입니다. 출력의 120.68mm와 맞습니다. 치우침 -45.65mm가 -28.6mm보다 큰 것은 200번 표본의 흔들림입니다. 200번 평균의 표준오차가 $124.6 / \sqrt{200} = 8.8$mm라서 2배 남짓 벗어난 값입니다. 잡음 자체는 3mm인데, 5% 확률로 0을 읽으면 57cm가 한꺼번에 틀립니다.
-- 컵 픽셀 평균: 3237개 가운데 약 5%가 0이라 평균이 $-p_h Z = -28.6$mm 끌려 내려갑니다(출력 -26.75mm). 흔들림은 0이 몇 개 섞이느냐에 달려서 $Z\sqrt{p_h(1 - p_h)/n} = 571.5 \times \sqrt{0.0475 / 3237} = 2.2$mm입니다. 1장 1.3절에서 "잡음은 평균으로 줄인다"고 했지만, 0 같은 엉뚱한 값(이상값, outlier)이 섞이면 평균 자체가 틀어집니다.
+- 가운데 픽셀 하나: 확률 $p_h$로 0, 나머지는 그 픽셀의 깊이 $Z_c$ 근처입니다. 그래서 기댓값은 $(1 - p_h)Z_c$, 표준편차는 $Z_c\sqrt{p_h(1 - p_h)}$입니다. 이 픽셀(행 249, 열 234)은 컵 옆면의 윗부분에 있어서 잡음 없는 깊이가 $Z_c = 553.3$mm이고, 기준 571.5mm보다 18mm쯤 가깝습니다(이 노트의 확인). 치우침은 $0.95 \times 553.3 - 571.5 = -45.9$mm, 흔들림은 $553.3 \times 0.218 = 120.6$mm로 출력의 -45.65mm, 120.68mm와 맞습니다. 치우침 가운데 구멍의 몫은 $-p_h Z_c = -27.7$mm이고, 나머지 약 -18mm는 고른 픽셀의 자리에서 옵니다. 이 실행에서 0은 200번 가운데 10번, 꼭 5% 나왔습니다. 잡음 자체는 3mm인데, 5% 확률로 0을 읽으면 57cm가 한꺼번에 틀립니다.
+- 컵 픽셀 평균: 3237개 가운데 약 5%가 0이라 평균이 $p_h Z = 28.6$mm쯤 끌려 내려갑니다. 컵 픽셀 깊이의 평균은 573.2mm로 중앙값보다 조금 커서, 식으로는 $0.95 \times 573.2 - 571.5 = -27.0$mm이고 출력은 -26.75mm입니다. 흔들림은 0이 몇 개 섞이느냐에 달려서 $Z\sqrt{p_h(1 - p_h)/n} = 571.5 \times \sqrt{0.0475 / 3237} = 2.2$mm입니다(출력 2.15mm). 1장 1.3절에서 "잡음은 평균으로 줄인다"고 했지만, 0 같은 엉뚱한 값(이상값, outlier)이 섞이면 평균 자체가 틀어집니다.
 - 컵 픽셀 중앙값: 0인 값 5%가 맨 아래에 쌓여서, 전체의 중앙값은 0이 아닌 값들 가운데 $(0.5 - p_h)/(1 - p_h) = 47.4$% 자리로 조금 내려갑니다. 그래서 치우침이 -1mm로 작게 남습니다.
 - 0을 뺀 중앙값: 0을 먼저 걸러 내면 그 몫도 사라져 치우침 0.25~0.28mm, 흔들림 0.2mm입니다. 이 장의 위치 추정은 모두 "물체 픽셀들의 깊이에서 0을 빼고 중앙값"을 씁니다.
 
@@ -694,8 +713,9 @@ COLOR_RANGES = {
 }
 
 
-def color_mask(color_rgb, name):
-    hsv = cv2.cvtColor(color_rgb, cv2.COLOR_RGB2HSV)            # MuJoCo images are RGB
+def color_mask(color_rgb: np.ndarray, name: str) -> np.ndarray:
+    """Mark the pixels of an RGB image that fall in the color range of name as 255, the rest as 0."""
+    hsv = cv2.cvtColor(color_rgb, cv2.COLOR_RGB2HSV)                 # MuJoCo images are in RGB order
     mask = np.zeros(hsv.shape[:2], np.uint8)
     for lower, upper in COLOR_RANGES[name]:
         mask |= cv2.inRange(hsv, np.array(lower), np.array(upper))
@@ -747,11 +767,13 @@ $T_{\text{robot}\,\text{camera}}$는 MuJoCo에서 꺼내지 않고 설계도에 
 ```python
 for name, obj in find_objects(color).items():
     u, v = obj["center"]
-    Z = np.median(depth[obj["blob"]])                         # median depth of the blob
+    Z = np.median(depth[obj["blob"]])                       # median depth of the blob
     point_camera = np.array([(u - K[0, 2]) / K[0, 0] * Z, (v - K[1, 2]) / K[1, 1] * Z, Z, 1.0])
-    point_robot = (T_robot_camera @ point_camera)[:3]          # transform chain of chapter 2
+    point_robot = (T_robot_camera @ point_camera)[:3]                 # the transform chain of chapter 2
+    truth_robot = (np.linalg.inv(T_world_robot) @ [*OBJECTS[name][0], 1.0])[:3]
+    # What the camera sees is the surface: going one radius further along the line of sight gets closer to the center
     sight = (point_robot - HEAD_POS_ROBOT) / np.linalg.norm(point_robot - HEAD_POS_ROBOT)
-    corrected = point_robot + OBJECTS[name][1] * sight         # push in by the radius along the line of sight
+    corrected = point_robot + OBJECTS[name][1] * sight
 ```
 
 직접 실행 출력입니다(원고, 교안 30쪽과 같음. 노랑의 마지막 값만 원고 0.4cm).
@@ -803,7 +825,7 @@ $$\frac{Z^2 \Delta d / (2 f B_s - Z \Delta d)}{Z^2 \Delta d / (f B_s - Z \Delta 
 0을 뺀 중앙값 : 치우침   +0.25mm, 흔들림(표준편차)   0.28mm
 ```
 
-교안의 확인(평균 -112.63mm, 중앙값 -6.20mm, 0을 뺀 중앙값 +0.23mm, 다시 실행 -112.58, -6.18, +0.25)과 맞습니다. 식으로도 평균의 치우침 $-0.2 \times 571.5 = -114.3$mm, 픽셀 하나의 흔들림 $571.5 \times \sqrt{0.2 \times 0.8} = 228.6$mm입니다. 중앙값도 이제 0이 아닌 값들의 $(0.5 - 0.2)/0.8 = 37.5$% 자리로 내려가 -6mm 치우칩니다. 구멍이 많을수록 0을 먼저 빼는 것이 중요해집니다.
+교안의 확인(평균 -112.63mm, 중앙값 -6.20mm, 0을 뺀 중앙값 +0.23mm, 다시 실행 -112.58, -6.18, +0.25)과 맞습니다. 식으로도 평균의 치우침은 $0.8 \times 573.2 - 571.5$로 약 -113mm입니다(어림으로는 $-0.2 \times 571.5 = -114.3$mm). 가운데 픽셀 하나는 깊이 553.3mm인 자리라서 기댓값이 치우침 $0.8 \times 553.3 - 571.5 = -128.9$mm, 흔들림 $553.3 \times \sqrt{0.2 \times 0.8} = 221.3$mm입니다. 이 실행에서는 0이 200번 가운데 43번(21.5%) 나와서 $0.785 \times 553.3 - 571.5 = -137.2$mm, $553.3 \times \sqrt{0.215 \times 0.785} = 227.3$mm가 되고, 출력의 -137.01mm, 227.42mm와 맞습니다. 중앙값도 이제 0이 아닌 값들의 $(0.5 - 0.2)/0.8 = 37.5$% 자리로 내려가 -6mm 치우칩니다. 구멍이 많을수록 0을 먼저 빼는 것이 중요해집니다.
 
 3. `b14_to_robot.py`를 실행해 네 물체의 오차 방향을 확인합니다. 위 출력에서 $x$는 정답보다 1.8~2.0cm 작고, $z$는 1.4~2.0cm 큽니다. 겉면을 재서 생긴 치우침입니다.
 
@@ -823,7 +845,7 @@ $$\frac{Z^2 \Delta d / (2 f B_s - Z \Delta d)}{Z^2 \Delta d / (f B_s - Z \Delta 
 
 ### 자주 하는 실수 (7차시)
 
-- 곧은 거리를 $Z$ 자리에 넣음: 사진 가장자리에서 28%까지 멀게 계산되고 오류도 나지 않습니다. 센서가 어느 쪽을 주는지 먼저 확인합니다.
+- 곧은 거리를 $Z$ 자리에 넣음: 픽셀 (40, 420)에서 28%, 사진 구석 (0, 0)에서는 39%($\sqrt{1 + 0.769^2 + 0.576^2} = 1.387$) 멀게 계산되고 오류도 나지 않습니다. 센서가 어느 쪽을 주는지 먼저 확인합니다.
 - 구멍(0)이 섞인 깊이를 평균함: 평균이 $p_h Z$만큼 가깝게 끌려갑니다. 0을 빼고 중앙값을 씁니다.
 - 덩어리 가운데 픽셀 하나의 깊이만 읽음: 그 픽셀이 구멍이면 거리가 0이 됩니다.
 - 색 범위를 RGB로 정함: 그늘진 면을 놓칩니다. HSV에서 $H$와 $S$로 정합니다.
@@ -851,20 +873,21 @@ Depth map, Time-of-flight camera, Structured light, Intel RealSense, Point cloud
 ArUco 표식(ArUco marker)은 굵은 검은 테두리 안에 흰 칸과 검은 칸으로 번호를 적은 정사각형입니다. QR 코드의 단순한 사촌쯤 되는 기준 표식(fiducial marker)입니다. `표식.py`는 4 × 4칸 사전(`DICT_4X4_50`)의 7번 표식을 한 변 8cm(검은 테두리 바깥 변)로 씁니다.
 
 - 표식 만들기(`표식_조각`): `cv2.aruco.generateImageMarker`로 240픽셀 표식 그림을 만들고 사방에 30픽셀 흰 여백을 둘러 300픽셀 그림으로 만듭니다. 두께 2mm, 한 변 10cm(= 8cm × 5/4)인 얇은 판의 텍스처로 붙이므로, 표식 부분이 정확히 8cm가 됩니다. 판의 몸체는 `mocap="true"`라서 코드로 옮길 수 있습니다.
-- 찾기: `cv2.aruco.ArucoDetector`(OpenCV 4.7부터의 방식)에 `cornerRefinementMethod = CORNER_REFINE_SUBPIX`를 켜서 꼭짓점을 소수점 픽셀까지 다듬습니다. 검출은 흑백 사진(`COLOR_RGB2GRAY`)에서 합니다.
+- 찾기: 검출기 객체 `cv2.aruco.ArucoDetector`에 `cornerRefinementMethod = CORNER_REFINE_SUBPIX`를 켜서 꼭짓점을 소수점 픽셀까지 다듬습니다. 검출은 흑백 사진(`COLOR_RGB2GRAY`)에서 합니다. 모듈에 바로 달린 함수 `cv2.aruco.detectMarkers`, `cv2.aruco.estimatePoseSingleMarkers`, `cv2.aruco.drawMarker`는 이 PC의 OpenCV 5.1에 없습니다(이 노트의 확인). 다른 자료의 코드가 이 이름을 쓰면 검출은 검출기 객체의 `detectMarkers`로, 포즈는 `cv2.solvePnP`로, 표식 그림은 `generateImageMarker`로 바꿔 씁니다.
 - 표식 좌표계(OpenCV 약속): 가운데가 원점, 표식 그림의 오른쪽이 $x$, 위쪽이 $y$, 표식 면에서 튀어나오는 쪽이 $z$입니다. 네 꼭짓점은 왼쪽 위부터 시계 방향입니다.
 
 ```python
+# The four corners in the marker frame: top left, top right, bottom right, bottom left (z=0, origin at the center)
 _CORNERS_MARKER = np.array([[-1, 1, 0], [1, 1, 0], [1, -1, 0], [-1, -1, 0]]) * SIDE_LENGTH / 2
 
 
-def marker_pose(color_rgb, K, dist=None):
-    """Find the marker and return T_camera_marker (4x4), or None."""
+def marker_pose(color_rgb: np.ndarray, K: np.ndarray, dist=None) -> np.ndarray | None:
+    """Find the marker in a photo and return T_camera_marker (4x4). None if it is not found."""
     corners, ids, _ = _detector.detectMarkers(cv2.cvtColor(color_rgb, cv2.COLOR_RGB2GRAY))
     if ids is None or MARKER_ID not in ids.ravel():
         return None
-    corner = corners[list(ids.ravel()).index(MARKER_ID)][0]
-    _, rvec, tvec = cv2.solvePnP(_CORNERS_MARKER, corner, K, dist, flags=cv2.SOLVEPNP_IPPE_SQUARE)
+    marker_corners = corners[list(ids.ravel()).index(MARKER_ID)][0]
+    _, rvec, tvec = cv2.solvePnP(_CORNERS_MARKER, marker_corners, K, dist, flags=cv2.SOLVEPNP_IPPE_SQUARE)
     return transform(cv2.Rodrigues(rvec)[0], tvec.ravel())
 ```
 
@@ -872,7 +895,7 @@ PnP(Perspective-n-Point) 문제: 표식 위에서 위치를 아는 점 $X_i$와 
 
 $$s_i \begin{bmatrix} u_i \\ v_i \\ 1 \end{bmatrix} = K\,[\,R \mid t\,] \begin{bmatrix} X_i \\ 1 \end{bmatrix}, \qquad X_i = (\pm 4\text{cm}, \pm 4\text{cm}, 0)$$
 
-$s_i$는 그 점의 $Z$입니다. 모르는 값은 회전 3개와 이동 3개로 6개이고, 꼭짓점 4개가 $(u, v)$ 두 식씩 8개의 식을 줍니다. 식이 더 많으니 최소제곱으로 풉니다. `SOLVEPNP_IPPE_SQUARE`는 평평한 정사각형의 네 점 전용 풀이법이라 꼭짓점 순서를 위와 똑같이 맞춰야 합니다. 돌려받는 회전은 회전 벡터(rotation vector, 회전 축 방향에 각도를 길이로 실은 벡터)이고, `cv2.Rodrigues`가 2장 2.5절의 로드리게스 공식 $R = I + \sin\theta\,[k]_\times + (1 - \cos\theta)\,[k]_\times^2$로 회전 행렬로 바꿉니다. $K$는 이미 압니다(6차시). 9.3절 보정에서 사진마다 보드 자세를 함께 풀던 것과 같은 계산입니다.
+$s_i$는 그 점의 $Z$입니다. 모르는 값은 회전 3개와 이동 3개로 6개이고, 꼭짓점 4개가 $(u, v)$ 두 식씩 8개의 식을 줍니다. 식이 모르는 값보다 많으니 네 꼭짓점을 모두 가장 잘 맞추는 포즈를 찾습니다. `SOLVEPNP_IPPE_SQUARE`는 평평한 정사각형의 네 점 전용 풀이법이라 꼭짓점 순서를 위와 똑같이 맞춰야 합니다. 돌려받는 회전은 회전 벡터(rotation vector, 회전 축 방향에 각도를 길이로 실은 벡터)이고, `cv2.Rodrigues`가 2장 2.5절의 로드리게스 공식 $R = I + \sin\theta\,[k]_\times + (1 - \cos\theta)\,[k]_\times^2$로 회전 행렬로 바꿉니다. $K$는 이미 압니다(6차시). 9.3절 보정에서 사진마다 보드 자세를 함께 풀던 것과 같은 계산입니다.
 
 `자세_차이(T_가, T_나)`는 두 포즈 $T_a$, $T_b$의 위치 차이(cm)와 자세 차이(도)를 냅니다. 자세 차이는 $R_a^\mathsf{T} R_b$가 돌리는 각도입니다.
 
@@ -885,7 +908,8 @@ assets, body, files = marker_parts([0.5, -0.3, 0.751], yaw_deg=25)
 model = mujoco.MjModel.from_xml_string(scene_xml(body, assets), assets=files)
 ...
 T_camera_marker = marker_pose(color, make_K(HEAD_FOVY))
-T_world_marker = transform(marker.xmat.reshape(3, 3), marker.xpos + [0, 0, 0.001])   # top face of the plate
+marker = data.body("marker")
+T_world_marker = transform(marker.xmat.reshape(3, 3), marker.xpos + [0, 0, 0.001])        # the top face of the plate is the marker frame
 T_truth = np.linalg.inv(T_world_camera(data, "head")) @ T_world_marker
 ```
 
@@ -915,10 +939,12 @@ $$\text{찍힌 크기} \approx \frac{f\,L}{Z} \quad\Longrightarrow\quad Z \appro
 
 ```python
 for distance in [0.3, 0.6, 0.9, 1.2, 1.5]:
-    position = distance * np.array([np.sin(np.deg2rad(30)), 0, np.cos(np.deg2rad(30))])   # 30 degrees off the normal
-    # camera "eye" at position, looking at the origin, fovy 60
+    position = distance * np.array([np.sin(np.deg2rad(30)), 0, np.cos(np.deg2rad(30))])   # at a 30-degree slant
     ...
-    print(f"{distance:4.1f}m | {SIDE_LENGTH * K[0, 0] / distance:6.1f}px | {pos_err:6.2f}cm | {ang_err:6.2f}deg")
+    T_estimate = marker_pose(color, K)
+    T_truth = np.linalg.inv(T_world_camera(data, "eye")) @ transform(np.eye(3), [0, 0, 0.002])   # top face of the marker
+    position_error, angle_error = pose_difference(T_estimate, T_truth)
+    print(f"{distance:4.1f}m | {SIDE_LENGTH * K[0, 0] / distance:6.1f}px | {position_error:6.2f}cm | {angle_error:6.2f}deg")
 ```
 
 원고와 교안 40쪽, 그리고 이 PC의 출력입니다.
@@ -988,7 +1014,7 @@ $$\min_{R}\ \sum_k \|\alpha_k - R\,\beta_k\|^2$$
 
 $$H = \sum_k \beta_k\,\alpha_k^\mathsf{T} = U S V^\mathsf{T}$$
 
-입니다(코드의 `β.T @ α`). 그러면 $\operatorname{tr}(R\,U S V^\mathsf{T}) = \operatorname{tr}(V^\mathsf{T} R U\,S)$이고, $M = V^\mathsf{T} R U$는 회전이라 대각 성분이 1을 넘지 못하니 $M = I$, 곧 $R = V U^\mathsf{T}$일 때 가장 큽니다. 이 행렬의 행렬식이 -1이면 거울상이라 진짜 회전이 아닙니다(2장 2.2절, 행렬식 +1이 회전). 그때는 가장 작은 특잇값 쪽의 부호만 뒤집은
+입니다(영문판 코드의 `beta.T @ alpha`, 수업 판의 `β.T @ α`). 그러면 $\operatorname{tr}(R\,U S V^\mathsf{T}) = \operatorname{tr}(V^\mathsf{T} R U\,S)$이고, $M = V^\mathsf{T} R U$는 직교 행렬(orthogonal matrix, 열들이 길이 1이고 서로 수직인 행렬)이라 대각 성분이 1을 넘지 못하니 $M = I$, 곧 $R = V U^\mathsf{T}$일 때 가장 큽니다. 이 행렬의 행렬식이 -1이면 거울상이라 진짜 회전이 아닙니다(2장 2.2절, 행렬식 +1이 회전). 그때는 가장 작은 특잇값 쪽의 부호만 뒤집은
 
 $$R_X = V\,\operatorname{diag}\bigl(1, 1, \det(V U^\mathsf{T})\bigr)\,U^\mathsf{T}$$
 
@@ -1001,20 +1027,20 @@ $$R_X = V\,\operatorname{diag}\bigl(1, 1, \det(V U^\mathsf{T})\bigr)\,U^\mathsf{
 ### 9.7 `손눈.py`: 회전 먼저, 이동은 최소제곱 (교안 43쪽)
 
 ```python
-def hand_eye_calibrate(hand_poses, marker_poses):
-    """hand_poses are T_world_hand, marker_poses are T_camera_marker, taken at the same moments."""
+def hand_eye_calibrate(hand_poses: list[np.ndarray], marker_poses: list[np.ndarray]) -> np.ndarray:
+    """hand_poses are T_world_hand, marker_poses are T_camera_marker. Entries taken at the same moment form a pair."""
     As, Bs = [], []
     for i in range(len(hand_poses)):
         for j in range(i + 1, len(hand_poses)):
-            As.append(np.linalg.inv(hand_poses[j]) @ hand_poses[i])          # how far the hand moved
-            Bs.append(marker_poses[j] @ np.linalg.inv(marker_poses[i]))      # how far the camera moved
-    # rotation: the axes are linked by R_X (alpha = R_X beta); the best overlapping rotation comes from the SVD
+            As.append(np.linalg.inv(hand_poses[j]) @ hand_poses[i])        # how far the hand moved
+            Bs.append(marker_poses[j] @ np.linalg.inv(marker_poses[i]))    # how far the camera moved
+    # Rotation: the rotation axes of the two motions are linked by R_X (alpha = R_X beta). The rotation that best overlaps the axes comes from the SVD
     alpha = np.array([Rotation.from_matrix(A[:3, :3]).as_rotvec() for A in As])
     beta = np.array([Rotation.from_matrix(B[:3, :3]).as_rotvec() for B in Bs])
     U, _, Vt = np.linalg.svd(beta.T @ alpha)
-    sign = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))])             # a rotation, not a mirror image
+    sign = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))])            # a rotation, not a mirror image
     R_X = Vt.T @ sign @ U.T
-    # translation: stack (R_A - I) t_X = R_X t_B - t_A for every pair and solve by least squares
+    # Translation: stack (R_A - I) t_X = R_X t_B - t_A for every pair and solve by least squares
     lhs = np.vstack([A[:3, :3] - np.eye(3) for A in As])
     rhs = np.concatenate([R_X @ B[:3, 3] - A[:3, 3] for A, B in zip(As, Bs)])
     t_X = np.linalg.lstsq(lhs, rhs, rcond=None)[0]
@@ -1056,7 +1082,7 @@ ros2 run tf2_ros static_transform_publisher --x 0.0514 --y 0.0006 --z -0.0230 --
 출력 읽기(교안 44쪽):
 
 1. 진짜와 위치 0.34cm, 자세 0.31도 차이입니다. 설계도만 믿었다면 몰랐을 15도 기울기까지 찾았습니다. 검산: $R_z(90°) R_x(-15°)$의 쿼터니언은 $q_z(90°) \otimes q_x(-15°) = (\cos 45° + \sin 45°\,\mathbf{k})(\cos 7.5° - \sin 7.5°\,\mathbf{i})$를 펼쳐 $(x, y, z, w) = (-0.092, -0.092, 0.701, 0.701)$이고, 추정 $(-0.0918, -0.0934, 0.6993, 0.7027)$과 맞습니다.
-2. 흩어짐(scatter): 정답이 없는 실제 로봇에서 쓰는 확인입니다. 찾은 $X$로 자세마다 "세계에서 본 표식 위치" $T_{\text{world}\,\text{hand},i}\,X\,T_{\text{camera}\,\text{marker},i}$의 위치 부분을 다시 계산하면, $X$가 맞을 때는 표식이 고정이라 한곳에 모여야 합니다. 그 표준편차가 1mm 안팎이면 잘된 보정입니다. $X$가 틀렸다면 손을 움직일 때마다 표식이 이리저리 뛰는 것처럼 계산됩니다.
+2. 흩어짐(scatter): 정답이 없는 실제 로봇에서 쓰는 확인입니다. 찾은 $X$로 자세마다 "세계에서 본 표식 위치" $T_{\text{world}\,\text{hand},i}\,X\,T_{\text{camera}\,\text{marker},i}$의 위치 부분을 다시 계산하면, $X$가 맞을 때는 표식이 고정이라 한곳에 모여야 합니다. 교안과 원고는 그 표준편차가 1mm 이하면 잘된 보정이라고 적었습니다(원고의 실행은 0.3~1.0mm, 이 PC는 0.3~1.1mm). $X$가 틀렸다면 손을 움직일 때마다 표식이 이리저리 뛰는 것처럼 계산됩니다.
 3. 마지막 줄: 찾은 $X$를 6장 6.7절의 정적 변환으로 등록하는 명령입니다. 등록하면 tf2가 $T_{\text{base}\,\text{wrist}} \cdot T_{\text{wrist}\,\text{camera}}$를 매 순간 계산합니다.
 
 자세 수와 오차(교안 42, 44쪽): 교안 44쪽 그래프는 같은 예제를 자세 $n$개로 다시 계산한 것이고, 42쪽은 "자세 2개(짝 1개)면 위치 15.2cm, 자세 118.5° 틀린다"고 적었습니다. 이 노트에서 같은 12자세의 앞 $n$개로 다시 풀었습니다(수업 파일 아님).
@@ -1091,9 +1117,10 @@ PARK 방법은 `손눈.py`와 위치가 소수 넷째 자리까지 같았습니�
 색으로 찾기는 빠르고 정확하지만 "빨간 것"만 압니다. 실제 집안의 컵은 색도 모양도 제각각이라, 실제 로봇은 사진에서 물체의 종류와 상자를 함께 찾는 신경망 검출기(object detector)를 많이 씁니다. `b18`은 torchvision의 Faster R-CNN(2015, 상자와 이름을 함께 찾는 검출기, 몸통은 MobileNetV3-Large와 FPN)을 COCO 데이터셋(사진 수십만 장에 80범주를 표시한 공개 데이터셋)으로 미리 학습한 가중치로 씁니다. 처음 실행하면 가중치 약 74MB를 내려받습니다.
 
 ```python
-weights = detection.FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1   # trained on COCO, 80 categories
+weights = detection.FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1   # trained on the 80 categories of the COCO dataset
 detector = detection.fasterrcnn_mobilenet_v3_large_fpn(weights=weights, box_score_thresh=0.05).eval()
 categories = weights.meta["categories"]
+
 image = torch.from_numpy(color).permute(2, 0, 1)                   # (height, width, 3) -> (3, height, width)
 with torch.inference_mode():
     result = detector([weights.transforms()(image)])[0]           # run on the CPU to keep the result fixed
@@ -1132,14 +1159,16 @@ traffic light 점수 0.10, 상자 x 338~393, y 265~330
 이 장의 부품을 모두 이어 작은 파이프라인(pipeline)을 만듭니다. 두 카메라가 각각 색 → 0을 뺀 깊이 중앙값 → 역투영과 변환 → 반지름 보정을 돌고, 로봇 기준에서 만납니다(교안 46쪽).
 
 ```python
-RADII = {"red": 0.035, "green": 0.03, "blue": 0.035, "yellow": 0.025}   # sizes from the object list (m)
+RADII = {"red": 0.035, "green": 0.03, "blue": 0.035, "yellow": 0.025}    # sizes written in the object list (m)
 
 
-def estimate_object_positions(color, depth, K, T_robot_camera):
+def estimate_object_positions(color: np.ndarray, depth: np.ndarray, K: np.ndarray,
+                              T_robot_camera: np.ndarray) -> dict[str, np.ndarray]:
+    """Find by color -> 3D from depth -> robot frame by the transform chain -> correct by the radius along the line of sight."""
     result = {}
     for name, obj in find_objects(color).items():
         depths = depth[obj["blob"]]
-        depths = depths[depths > 0]                                    # drop pixels without a value (0)
+        depths = depths[depths > 0]                                  # drop the pixels that got no value (0)
         if len(depths) < 20:
             continue
         u, v = obj["center"]
@@ -1265,7 +1294,8 @@ distortion_coefficients:
 
 $\Delta Z \approx Z^2 \delta / (fL)$에서 $L$이 두 배면 오차가 절반입니다. 1.5m에서 6.38 → 2.86cm(0.45배)입니다.
 
-2. `b19_practice.py`에서 손목 카메라의 원기둥(빨강 반높이 0.05, 노랑 0.06)은 반지름 보정을 되돌리고 윗면에서 반높이만큼 내립니다. 3. 그 결과로 "두 카메라 평균"이 머리 카메라 하나보다 나아졌는지 물체마다 따집니다. 이 노트는 `물체_위치_추정`이 돌려준 손목 추정에서 시선 방향으로 반지름만큼 되돌리고 $z$에서 반높이를 뺐습니다.
+2. `b19_practice.py`에서 손목 카메라의 원기둥(빨강 반높이 0.05, 노랑 0.06)은 반지름 보정을 되돌리고 윗면에서 반높이만큼 내립니다. 이 노트는 `물체_위치_추정`이 돌려준 손목 추정에서 시선 방향으로 반지름만큼 되돌리고 $z$에서 반높이를 뺐습니다.
+3. 2번의 결과로 "두 카메라 평균"이 머리 카메라 하나보다 나아졌는지 물체마다 따집니다. 아래 표가 2번과 3번의 출력입니다.
 
 ```text
 물체 |        정답(로봇 기준, m) | 머리 오차 | 손목 오차 | 둘의 평균 오차
@@ -1316,9 +1346,9 @@ Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye cali
 
 ## 9장 다음 (원고 9.10, 교안 95쪽)
 
-9장은 로봇이 카메라로 세상을 재는 과정을 처음부터 끝까지 따라갔습니다. 사진은 숫자 배열이고, 픽셀은 광선이고($K$와 보정), 깊이와 색으로 컵의 로봇 기준 위치를 cm 단위로 재고, 표식과 손눈 보정으로 자세와 설치 위치까지 잽니다. 교안 95쪽의 "2일차에 배운 것"은 앞 두 줄이 9장(사진은 숫자 배열, 픽셀은 광선: K와 보정 / 깊이와 HSV로 컵의 로봇 기준 위치를 cm 단위로)이고, 나머지가 10장입니다.
+9장은 로봇이 카메라로 세상을 재는 과정을 처음부터 끝까지 따라갔습니다. 사진은 숫자 배열이고, 픽셀은 광선이고($K$와 보정), 깊이와 색으로 컵의 로봇 기준 위치를 cm 단위로 재고, 표식과 손눈 보정으로 자세와 설치 위치까지 잽니다. 교안 95쪽의 "2일차에 배운 것" 다섯 줄 가운데 앞 세 줄이 9장(사진은 숫자 배열, 픽셀은 광선: K와 보정 / 깊이와 HSV로 컵의 로봇 기준 위치를 cm 단위로 / ArUco로 포즈, 손눈 보정, 두 카메라는 믿을 방향이 다르다)이고, 나머지 두 줄이 10장입니다.
 
-다음 10장은 카메라로 사람을 봅니다(교안 58쪽부터). 사람과 함께 일하는 로봇은 사람이 어디에 있는지와 함께 팔을 뻗는지, 손을 흔드는지도 알아야 합니다. 사진에서 사람의 관절 위치를 찾는 신경망(Keypoint R-CNN, 가중치 226MB)을 쓰고, 이 장의 투영을 거꾸로 써서 두 카메라가 본 관절을 3차원으로 되살립니다(삼각측량). 이 장의 핀홀 모델과 $K$, 그리고 "거리 오차는 거리의 제곱으로 커진다"는 성질이 그 계산의 바탕입니다(원고 9.10).
+다음 10장은 카메라로 사람을 봅니다(교안 58쪽부터). 사람과 함께 일하는 로봇은 사람이 어디에 있는지와 함께 팔을 뻗는지, 손을 흔드는지도 알아야 합니다. 사진에서 사람의 관절 위치를 찾는 신경망(Keypoint R-CNN, 가중치 226MB)을 쓰고, 이 장의 투영을 거꾸로 써서 두 카메라가 본 관절을 3차원으로 되살립니다(삼각측량). 이 장의 핀홀 모델과 $K$가 그 계산의 바탕입니다(원고 9.10).
 
 ---
 
@@ -1328,10 +1358,10 @@ Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye cali
 
 - (가) 투영기(6차시): 점 $(X, Y, Z)$와 세로 시야각 → $f$, $(u, v)$, 같은 광선 위의 점들. 검증: fovy 60 → $f$ 415.7, [0.1, 0, 1] → (361.1, 239.5), [0.3, 0, 3] → (361.1, 239.5), [0.1, -0.05, 0.5] → (402.6, 197.9), [0.1, 0.05, 0.5] → (402.6, 281.1). fovy 45 → 579.4, $u$ 377.4 / 90 → 240.0, $u$ 343.5. 가로 시야각 75.2도.
 - (나) 렌즈 왜곡(6차시): $k_1, k_2$ 슬라이더와 $f$ → 반지름별 밀림, 격자 그림. 검증: $f$ 514.7, $k_1$ -0.28, $k_2$ 0.08에서 100px → 1.05px, 200 → 8.09, 300 → 25.77, 390 → 52.41px. 20px 격자로 재면 390px 안의 최대 51.8px(점 (0, 460)).
-- (다) 보정 모형의 구석(6차시): 추정 계수 $k_1, k_2, k_3$ → 구석 빛($r_u$ 0.9565)의 배율, 찍히는 자리, 차이. 검증: (-0.337, 0.990, -4.493) → 배율 -1.921, -945.5px, 차이 1344.8px / (-0.306, 0.267, 0) → 0.944, 464.5px, 65.2px / 참값 (-0.28, 0.08, 0) → 0.811, 399.2px.
+- (다) 보정 모형의 구석(6차시): 추정 계수 $k_1, k_2, k_3$ → 구석 빛($r_u$ 0.9565)의 배율, 찍히는 자리, 차이. 검증: (-0.337, 0.990, -4.493) → 배율 -1.921, -946.0px, 차이 1345.3px / (-0.306, 0.267, 0) → 0.944, 464.5px, 65.2px / 참값 (-0.28, 0.08, 0) → 0.811, 399.2px.
 - (라) 곧은 거리와 $z$ 성분(7차시): 픽셀과 $Z$ → 곧은 거리. 검증: (40, 420), 0.4613 → 0.5909m(+28%) / (560, 330), 0.5559 → 0.6535m / (320, 240) → 같음.
 - (마) 스테레오 오차(7차시): $f$, $B_s$, $Z$, $\Delta d$ → 시차, 정확한 오차, 근사 오차. 검증: $B_s$ 0.06에서 0.5, 1, 2, 4m → 시차 49.9, 24.9, 12.5, 6.2px, 오차 0.005, 0.020, 0.084, 0.349m, 4m 근사 0.321m. $B_s$ 0.12 → 4m 0.167m, 비 0.479. 컵 시차 42.97px → 0.580m.
-- (바) 구멍 통계(7차시): 구멍 비율 $p_h$, 깊이 $Z$, 픽셀 수 $n$ → 픽셀 하나의 치우침과 흔들림, 평균의 치우침과 흔들림, 중앙값의 분위. 검증: 0.05, 571.5mm, 3237 → -28.6mm, 124.6mm, -28.6mm, 2.2mm, 47.4% / 0.20 → -114.3mm, 228.6mm, 37.5%. 실행값(5%): 120.68, -26.75, 2.15mm / (20%): 227.42, -112.58, 4.09mm.
+- (바) 구멍 통계(7차시): 구멍 비율 $p_h$, 깊이 $Z$, 픽셀 수 $n$ → 픽셀 하나의 치우침과 흔들림, 평균의 치우침과 흔들림, 중앙값의 분위. 검증: 0.05, 571.5mm, 3237 → -28.6mm, 124.6mm, -28.6mm, 2.2mm, 47.4% / 0.20 → -114.3mm, 228.6mm, 37.5%. 실행값(5%): 120.68, -26.75, 2.15mm / (20%): 227.42, -112.58, 4.09mm. 실행의 가운데 픽셀은 깊이 553.3mm인 자리(컵 옆면)라서, $Z$에 553.3mm를 넣어야 픽셀 하나의 흔들림 120.6mm가 실행값과 맞습니다(7차시 절).
 - (사) HSV 변환기(7차시): RGB 세 값 → OpenCV HSV와 네 색 범위 가운데 어디에 드는지. 검증: (255, 33, 33) → (0, 222, 255) 빨강, (143, 17, 17) → (0, 225, 143) 빨강, (138, 138, 133) → (30, 9, 138) 없음, (248, 248, 239) → (30, 9, 248) 없음. RGB를 BGR로 착각하는 상자를 두면 (255, 33, 33)이 (120, 222, 255) 파랑이 됩니다.
 - (아) 겉면 치우침과 반지름 보정(7, 8차시): 옆에서 본 단면 그림. 카메라 높이와 각도, 물체 모양(공, 원기둥), 반지름, 반높이 → 보이는 겉면의 점, 반지름 보정 뒤의 점, 정답. 검증: 위에서 볼 때 원기둥 오차 = 반높이 - 반지름(노랑 3.5cm, 빨강 1.5cm, 실행 3.43, 1.63cm).
 - (자) 표식 거리 오차(8차시): $L$, $Z$, $\delta$ → 찍힌 크기 $fL/Z$, $\Delta Z \approx Z^2 \delta / (fL)$. 검증: $L$ 0.08, $f$ 415.7 → 0.3m 110.9px, 1.5m 22.2px, 0.67m 49.6px. $\delta$ = 1px에서 0.67m → 1.35cm. $L$ 0.16, 1.5m → 44.3px.
@@ -1342,6 +1372,9 @@ Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye cali
 
 | 한국어 | 영어 | 처음 나온 차시 |
 |---|---|---|
+| 모션 캡처 | motion capture | 6 |
+| 휴머노이드 | humanoid | 6 |
+| 리타게팅 | retargeting | 6 |
 | 로봇 비전 | robot vision | 6 |
 | 픽셀 | pixel | 6 |
 | 광학 좌표 | optical frame | 6 |
@@ -1537,7 +1570,7 @@ Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye cali
 25. $R_A = R_X R_B R_X^\mathsf{T}$이고, 이것은 $R_B$와 같은 각도로 축 $R_X \hat b$를 중심으로 도는 회전입니다. 그래서 회전 벡터(축 × 각도)는 $\alpha = R_X \beta$입니다.
 26. 짝마다 $\alpha_k$, $\beta_k$를 구하고 $H = \sum \beta_k \alpha_k^\mathsf{T}$를 $USV^\mathsf{T}$로 분해해 $R_X = VU^\mathsf{T}$입니다. 행렬식이 -1이면 거울상이라, 마지막(가장 작은 특잇값) 쪽 부호를 뒤집은 $V \operatorname{diag}(1, 1, -1) U^\mathsf{T}$를 씁니다.
 27. 회전 축 방향의 이동 $t_X$ 성분은 $(R_A - I)n = 0$이라 식에서 사라져 구할 수 없습니다. 자세 2개면 짝이 하나라 회전도 그 축 둘레로 정해지지 않습니다. 이 노트의 실행에서 12cm, 82도 틀렸습니다.
-28. 찾은 $X$로 자세마다 세계에서 본 표식 위치($T_{W H_i} X T_{C M_i}$의 위치)를 계산해 흩어짐을 봅니다. 1mm 안팎이면 잘된 것입니다. 다만 관절 영점처럼 모든 자세에 비슷하게 작용하는 오차는 $X$에 흡수되어 흩어짐에 잘 드러나지 않습니다(영점 5도 → 흩어짐 9mm, 카메라 자세 8도 틀림).
+28. 찾은 $X$로 자세마다 세계에서 본 표식 위치($T_{W H_i} X T_{C M_i}$의 위치)를 계산해 흩어짐을 봅니다. 교안의 기준은 1mm 이하입니다. 다만 관절 영점처럼 모든 자세에 비슷하게 작용하는 오차는 $X$에 흡수되어 흩어짐에 잘 드러나지 않습니다(영점 5도 → 흩어짐 9mm, 카메라 자세 8도 틀림).
 29. COCO 사진에는 무늬 없는 매끈한 도형이 거의 없어서, 학습한 사진과 다른 장면에서 이름을 못 맞혔습니다(자리는 맞음). 이런 장면의 사진으로 미세조정하거나, 환경을 통제할 수 있으면 색 같은 고전 기법을 씁니다.
 30. 손목 카메라는 거의 바로 위에서 원기둥의 윗면을 보는데, 보정은 반지름만큼만 밀어 넣어서 $0.06 - 0.025 = 0.035$m가 위아래로 남습니다. 평균은 치우친 손목 값을 절반 섞어 1.84cm가 되어 머리 하나(0.34cm)보다 나쁩니다. 센서마다 믿을 방향과 정도가 다르니 무게를 달리 줘야 합니다.
 31. 관절 2의 영점이 5도 틀린 기록은 흩어짐이 8.6, 6.4, 6.9mm로 1도 잡음(5.6, 4.3, 3.1mm)과 구별이 안 되는데 카메라 자세는 8.07도 틀립니다. 흩어짐만으로는 영점 오류를 잡을 수 없어서, 0도 자세에서 각도를 읽는 확인 단계로 따로 잽니다.

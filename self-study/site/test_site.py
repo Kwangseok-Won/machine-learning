@@ -216,9 +216,18 @@ def check_outputs(pages: dict) -> None:
         ok(entry["contentType"] == build_site.content_type(path), f"publish_files.json: {path}: content type")
         if path.endswith(".wasm"):
             ok(entry["contentType"] == "application/wasm", f"{path}: must be application/wasm")
-    main = (OUT / "index.html").read_text(encoding="utf-8")
+    # The main page is written inside the publish skeleton since 2026-12-02 (build_site.MAIN_SKELETON): one full
+    # document, the skeleton exactly once, and inside it the page as before, with the site title first.
+    whole = (OUT / "index.html").read_text(encoding="utf-8")
+    ok(whole.startswith(build_site.MAIN_SKELETON + "\n") and whole.endswith(build_site.MAIN_TAIL),
+       "index.html: the main page is not inside the publish skeleton (a page without doctype must not be published)")
+    ok(whole.lower().count("<!doctype") == 1 and whole.count("</body></html>") == 1, "index.html: not one document")
+    check_js = (HERE / "check_site.js").read_text(encoding="utf-8")
+    ok(f"const SKELETON = '{build_site.MAIN_SKELETON}';" in check_js, "check_site.js: SKELETON differs from MAIN_SKELETON")
+    main = build_site.strip_skeleton(whole)
+    ok(build_site.main_document(main) == whole, "index.html: strip_skeleton does not give the page back")
     ok(main.startswith(f"<title>{pages['site']['title']}</title>"), "index.html: the site title is not first")
-    ok("<!doctype" not in main[:200].lower(), "index.html: the main page must stay skeleton-free")
+    ok("<!doctype" not in main[:200].lower(), "index.html: the page inside the skeleton carries a second doctype")
     ok(main.count('id="site-nav"') == 1 and main.count('id="site-pages"') == 1, "index.html: nav or page list")
     for f in OUT.rglob("index.html"):
         if f.parent == OUT:

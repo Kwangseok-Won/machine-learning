@@ -5,8 +5,11 @@ python build_site.py [key ...]
 Builds the main page (always) and the named pages (default: every page marked joined in pages.json) from their
 standalone builds, and writes SP/site/out/ and SP/site/publish_files.json:
 
-- out/index.html          the main page (the course index). The Artifact tool adds the publish skeleton to it, so
-                          it stays skeleton-free: its <title> (the site's title) first, then the page.
+- out/index.html          the main page (the course index) inside the publish skeleton (MAIN_SKELETON): a full
+                          document since 2026-12-02. Its <title> (the site's title) is the first thing in the body,
+                          then the page. Until that day the Artifact tool added the skeleton when it published and
+                          the file was written without it; the MCP server that replaced the tool publishes a file
+                          as it is.
 - out/<key>/index.html    every other page as a full document (doctype, charset and viewport metas, the same small
                           reset, theme passing, light and dark tokens), with its own files next to it.
 - out/lab/...             the lab files (recordings, MuJoCo), once for the whole site.
@@ -47,6 +50,18 @@ FORBIDDEN = {
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 ARTIFACT = re.compile(r"^https://claude\.ai/code/artifact/([0-9a-f-]{36})(?:#(.*))?$")
 SKELETON_HEAD = "<!doctype html><html><head><meta charset=utf8>"
+# The document around the main page: byte for byte what the Artifact tool put around out/index.html when it published
+# it (read back from site version 30 on 2026-12-02). The MCP server claude-artifacts, which replaced that tool on
+# 2026-12-02, publishes a file as it is, and a page without doctype, charset and viewport metas would be served that
+# way. So build() writes the main page inside these bytes. check_site.js holds the same string (SKELETON) for a main
+# page that still comes without it; test_site.py compares the two.
+MAIN_SKELETON = (SKELETON_HEAD + '<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+                 "<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);"
+                 "padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}"
+                 "body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;"
+                 "color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>"
+                 "</head><body>")
+MAIN_TAIL = "\n</body></html>"
 
 CONTENT_TYPES = {
     ".html": "text/html", ".json": "application/json", ".js": "text/javascript", ".css": "text/css",
@@ -72,6 +87,13 @@ def strip_skeleton(text: str) -> str:
     body = body.removeprefix("\n")
     body = body.removesuffix("\n</body></html>")
     return body
+
+
+def main_document(page: str) -> str:
+    """The main page as the full document that is published; strip_skeleton() gives `page` back."""
+    if page.startswith(SKELETON_HEAD):
+        raise SystemExit("build_site.py: the main page already carries a skeleton")
+    return MAIN_SKELETON + "\n" + page + MAIN_TAIL
 
 
 def outside_raw(html: str):
@@ -319,6 +341,8 @@ def build(keys: list) -> list:
     for k in keys:
         page = known[k]
         html, report = wrap_page(k, pages, joined, links)
+        if k == main:
+            html = main_document(html)
         target = OUT / page["site_path"]
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8", newline="")

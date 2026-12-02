@@ -24,6 +24,7 @@ Run from this folder:  python gen_data.py      (needs pdftotext)
 """
 
 import hashlib
+import io
 import json
 import re
 import subprocess
@@ -47,6 +48,16 @@ LAST_CLASS_DAY = "2026-12-02"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
 LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
+# Since 2026-12-02 14:35 (commit 126f04c of the course repository) that zip is no longer in the folder: the learner
+# replaced it with a new copy of the classroom lab, taken on 2026-12-02 (LAB_ZIP_NEW). The lab blocks of the study
+# pages (R/lab) and the lab section of this index are still made from the 2026-11-25 copy, so lab_zip_bytes() reads
+# that copy from the commit that R/lab/gen_lab.py pins (ZIP_COMMIT there) when the file is gone. The page then gives
+# the path of the zip that is in the folder and says in one line (lab["zip_note"]) that the list is the older copy.
+# When R/lab is made again from the new zip, point LAB_ZIP at it and drop LAB_ZIP_NEW and the note.
+LAB_ZIP_COMMIT = "5042734beb0eb956680feb8c0ee1c28e7e3793e5"
+LAB_ZIP_NEW = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-12-02.zip")
+LAB_ZIP_NOTE = ("2026-12-02부터 이 폴더에는 그날 다시 받은 사본의 zip이 있습니다. 여는 방법은 같습니다. "
+                "아래 예제 목록과 자습 페이지의 실험실 블록은 2026-11-25 사본에서 만든 것입니다.")
 LAB_LOCAL = "http://localhost:8000/"
 LAB_LESSONS = ROBOTICS / "lab" / "data" / "lessons.json"
 SITE_PAGES = SELF_STUDY / "site" / "pages.json"
@@ -71,6 +82,12 @@ EXCLUDED_PDFS = [
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
 ]
+
+# The note of the decks team7, team8 and team9 (see the comment in front of team7 in DECKS). The instructor's remark
+# is the learner's message of 2026-12-02 15:39; it is why these decks carry no class date.
+TEAM789_NOTE = ("파일 시각이 12/1 09:36인 교안이고, 학습자가 12/2에 알렸습니다. 수업 날짜는 적지 않았습니다. "
+                "강사는 팀프로젝트를 날짜에 맞추어 하루하루 의무적으로 진행해야 하는 것은 아니라고 말했습니다"
+                "(학습자가 2026-12-02에 전한 말).")
 
 # Every other PDF in DOCS, in the order it was first used in class.
 # sessions: (number, topic from the deck's timetable, first page, book sections)
@@ -352,6 +369,73 @@ DECKS = [
             ("정리", 17, "정리"),
         ],
     },
+    # Team-project days 7, 8 and 9 (covers: "팀프로젝트 2주차" on days 7 and 8, "팀프로젝트 3주차" on day 9), added on
+    # 2026-12-02. The three files carry the time 2026-12-01 09:36 and were untracked in the course repository on that
+    # day; the learner reported them on 2026-12-02 at 15:39. No slot of DAYS names them, because nobody gave a class
+    # day: the learner wrote on 2026-12-02 that the instructor said the team project need not be done day by day on
+    # the dates. So they carry no class date (check_deck_dates() wants exactly that), as team6 does.
+    # They are not in DECK_SECTIONS yet: the team page gets its sections day7 to day9 in a later stage.
+    {
+        "id": "team7", "course": "team", "file": "팀프로젝트 7일차 구동·센서·BOM.pdf", "pages": 25,
+        "name": "팀프로젝트 7일차: 구동·센서·BOM", "short": "팀프로젝트 7일차",
+        "note": TEAM789_NOTE,
+        "parts": [
+            ("팀프로젝트 진행 스테이지", 2, "팀프로젝트 진행 스테이지"),
+            ("오늘 할 일과 이유", 4, "오늘 할 일과 이유"),
+            ("직접 할 것, 맡길 것, 하지 않을 것", 5, "직접 할 것, 맡길 것, 하지 않을 것"),
+            ("구동 설계에서 정하는 것", 6, "구동 설계에서 정하는 것"),
+            ("관절마다 필요한 토크 (로봇 A)", 7, "관절마다 필요한 토크"),
+            ("구동·전기 설계서 예시문 (로봇 A)", 8, "구동·전기 설계서 예시문"),
+            ("전기 설계: 전원, 전력 예산, 연결", 9, "전기 설계"),
+            ("구동·전기 설계서와 확인서 예시문 (로봇 B, C)", 10, "구동·전기 설계서 예시문"),
+            ("센서 설계에서 정하는 것", 12, "센서 설계에서 정하는 것"),
+            ("센서 설계서 예시문과 센서 확인 그림 (로봇 A, B, C)", 13, "센서 설계서 예시문"),
+            ("BOM: 부품 목록", 19, "BOM: 부품 목록"),
+            ("BOM 예시문 (로봇 A, B, C)", 20, "BOM 예시문"),
+            ("전공자는 이렇게 정한다", 23, "전공자는 이렇게 정한다"),
+            ("에이전트에게 맡기는 법", 24, "에이전트에게 맡기는 법"),
+            ("정리", 25, "정리"),
+        ],
+    },
+    {
+        "id": "team8", "course": "team", "file": "팀프로젝트 8일차 동작 설계와 위험성 평가.pdf", "pages": 19,
+        "name": "팀프로젝트 8일차: 동작 설계와 위험성 평가", "short": "팀프로젝트 8일차",
+        "note": TEAM789_NOTE,
+        "parts": [
+            ("팀프로젝트 진행 스테이지", 2, "팀프로젝트 진행 스테이지"),
+            ("오늘 할 일과 이유", 4, "오늘 할 일과 이유"),
+            ("직접 할 것과 에이전트에게 맡길 것", 5, "직접 할 것과 에이전트에게 맡길 것"),
+            ("상태 기계: 상태, 조건, 전이", 6, "상태 기계: 상태, 조건, 전이"),
+            ("상태 기계 그림과 동작 설계서 예시문 (로봇 A, B, C)", 7, "상태 기계 그림"),
+            ("위험성 평가", 13, "위험성 평가"),
+            ("위험성 평가서 예시문 (로봇 A, B, C)", 14, "위험성 평가서 예시문"),
+            ("전공자는 이렇게 한다", 17, "전공자는 이렇게 한다"),
+            ("에이전트에게 맡기는 법", 18, "에이전트에게 맡기는 법"),
+            ("정리", 19, "정리"),
+        ],
+    },
+    {
+        "id": "team9", "course": "team", "file": "팀프로젝트 9일차 구조 설계와 개발 기준.pdf", "pages": 23,
+        "name": "팀프로젝트 9일차: 구조 설계와 개발 기준", "short": "팀프로젝트 9일차",
+        "note": TEAM789_NOTE,
+        "parts": [
+            ("팀프로젝트 진행 스테이지", 2, "팀프로젝트 진행 스테이지"),
+            ("이번 주 안내", 3, "이번 주 안내"),
+            ("2주차 돌아보기: 설계가 이어진 길", 4, "2주차 돌아보기"),
+            ("오늘 할 일과 이유", 6, "오늘 할 일과 이유"),
+            ("직접 할 것과 에이전트에게 맡길 것", 7, "직접 할 것과 에이전트에게 맡길 것"),
+            ("시스템 구조에서 소프트웨어 구조로", 8, "시스템 구조에서 소프트웨어 구조로"),
+            ("소프트웨어 구조에서 정하는 것", 9, "소프트웨어 구조에서 정하는 것"),
+            ("소프트웨어 구조서 예시문 (로봇 A, B, C)", 10, "소프트웨어 구조서 예시문"),
+            ("시험 목록: 수준별로 모으기", 13, "시험 목록: 수준별로 모으기"),
+            ("시험 목록 v2 예시문 (로봇 A, B, C)", 14, "시험 목록 v2 예시문"),
+            ("상세 WBS와 개발 기준", 17, "상세 WBS와 개발 기준"),
+            ("상세 WBS와 개발 기준 예시문 (로봇 A, B, C)", 18, "상세 WBS와 개발 기준 예시문"),
+            ("전공자는 이렇게 한다", 21, "전공자는 이렇게 한다"),
+            ("에이전트에게 맡기는 법", 22, "에이전트에게 맡기는 법"),
+            ("정리", 23, "정리"),
+        ],
+    },
     {
         "id": "makeup", "course": "special", "file": "로봇 구성.pdf", "pages": 59,
         "name": "특별 단원: 로봇 구성", "short": "로봇 구성",
@@ -557,7 +641,10 @@ PAGE_NOTES = {
     "detgrad": "행렬식, 편미분, 그레이디언트, 연쇄 법칙을 야코비 행렬(Jacobian) 하나로 잇는 보고서입니다. 수학 기초 세 편의 첫째 편입니다.",
     "symbols": "노름(norm) 기호와 그리스 문자를 읽는 법, 소프트맥스(softmax)와 시그모이드(sigmoid)를 다루는 보고서입니다. 수학 기초 세 편의 둘째 편입니다.",
     "rank": "열공간, 랭크(rank), 영공간, 노름(norm)을 특잇값 분해(SVD)로 잇고 LoRA와 로봇 팔의 특이 자세까지 가는 보고서 본문입니다. 수학 기초 세 편의 셋째 편입니다.",
-    "team": "팀프로젝트 1일차부터 6일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다.",
+    # 2026-12-02: the decks of days 7 to 9 are in the kit; the team page still has the notes of days 1 to 6 (the notes
+    # of days 7 to 9 come with a later stage, which then rewrites this line). The instructor's remark is the learner's
+    # message of 2026-12-02 15:39.
+    "team": "팀프로젝트 1일차부터 6일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다. 교안은 9일차까지 나왔습니다. 7일차, 8일차, 9일차 교안은 아래 교안 목록에서 열 수 있고, 그 세 날의 노트는 준비하고 있습니다. 강사는 팀프로젝트를 날짜에 맞추어 하루하루 의무적으로 진행해야 하는 것은 아니라고 말했습니다(학습자가 2026-12-02에 전한 말).",
     "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
 }
@@ -612,6 +699,34 @@ EXTRAS = [
 
 def fail(message: str) -> None:
     sys.exit("gen_data.py: " + message)
+
+
+_LAB_ZIP_BYTES: list[bytes] = []
+
+
+def lab_zip_bytes() -> bytes:
+    """The bytes of the lab zip this index is made from: the file in the folder, or the pinned commit's copy of it."""
+    if not _LAB_ZIP_BYTES:
+        if LAB_ZIP.exists():
+            _LAB_ZIP_BYTES.append(LAB_ZIP.read_bytes())
+        else:
+            repo = LAB_ZIP.parent.parent
+            name = LAB_ZIP.relative_to(repo).as_posix()
+            run = subprocess.run(["git", "-C", str(repo), "show", f"{LAB_ZIP_COMMIT}:{name}"], capture_output=True)
+            if run.returncode != 0:
+                fail(f"lab zip not found: {LAB_ZIP}, and git show {LAB_ZIP_COMMIT[:7]}:{name} failed: "
+                     + run.stderr.decode("utf-8", "replace").strip())
+            _LAB_ZIP_BYTES.append(run.stdout)
+    return _LAB_ZIP_BYTES[0]
+
+
+def lab_zip_shown() -> tuple[Path, str]:
+    """(the zip path the page gives, the note under it): the zip that is in the folder now."""
+    if LAB_ZIP.exists():
+        return LAB_ZIP, ""
+    if not LAB_ZIP_NEW.exists():
+        fail(f"no lab zip in the folder: neither {LAB_ZIP.name} nor {LAB_ZIP_NEW.name}")
+    return LAB_ZIP_NEW, LAB_ZIP_NOTE
 
 
 def norm_book(text: str) -> str:
@@ -722,7 +837,7 @@ def shown_examples(site: dict) -> dict:
     A page shows an example when its built file has an element with the example's anchor as id."""
     lessons = json.loads(LAB_LESSONS.read_text(encoding="utf-8"))
     source = lessons["source"]
-    blob = LAB_ZIP.read_bytes()
+    blob = lab_zip_bytes()
     if source["bytes"] != len(blob) or source["sha256"] != hashlib.sha256(blob).hexdigest():
         fail(f"{LAB_LESSONS} was made from another zip than {LAB_ZIP}; rerun ../lab/gen_lab.py")
     in_site = [p for p in site["pages"] if p.get("site_path") and not p.get("separate") and not p.get("link_only")
@@ -745,13 +860,12 @@ def shown_examples(site: dict) -> dict:
 
 
 def load_lab(site: dict) -> dict:
-    if not LAB_ZIP.exists():
-        fail(f"lab zip not found: {LAB_ZIP}")
     shown = shown_examples(site)
+    zip_shown, zip_note = lab_zip_shown()
     artifact = next((p for p in site["pages"] if p["key"] == LAB_ARTIFACT_KEY), None)
     if artifact is None:
         fail(f"{SITE_PAGES} has no page {LAB_ARTIFACT_KEY}")
-    with zipfile.ZipFile(LAB_ZIP) as archive:
+    with zipfile.ZipFile(io.BytesIO(lab_zip_bytes())) as archive:
         names = archive.namelist()
         lessons = json.loads(archive.read(next(n for n in names if n.endswith("/api/lessons.json"))).decode("utf-8"))
         readme = archive.read(next(n for n in names if n.endswith("/README.txt") and n.count("/") == 1)).decode("utf-8")
@@ -782,7 +896,7 @@ def load_lab(site: dict) -> dict:
     if shown:
         fail("lab examples shown on a page but missing from the zip's lesson list: " + ", ".join(v["url"] for v in shown.values()))
     return {
-        "zip": str(LAB_ZIP).replace("/", "\\"), "local": LAB_LOCAL,
+        "zip": str(zip_shown).replace("/", "\\"), "zip_note": zip_note, "local": LAB_LOCAL,
         # The lab section links the page by its standalone url; ../../site/build_site.py makes that a site link while
         # the page is joined. A link-only page is linked through the site's page list (id site-page-<key>).
         "artifact": {"key": artifact["key"], "title": artifact["title"], "url": artifact["url"],

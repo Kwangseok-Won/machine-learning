@@ -26,8 +26,11 @@ dates from the course index, Korean output blocks replaced by code blocks). Diff
   "교안 4~19쪽" stays plain text. The strip of slide thumbnails under each session heading (ids s6, s7, s8) is put
   there by the site build too. The page source carries no other site markup.
 - No class code lab block: the classroom lab copy has no chapter-9 examples.
+- Python snippets of the notes quote the English files line for line (check_snippet stops the build otherwise), and
+  the name table of a code block also carries the names taken over from earlier chapters (INHERITED, COPIED).
 """
 
+import functools
 import json
 import re
 import sys
@@ -45,6 +48,17 @@ HANGUL = re.compile("[\uac00-\ud7a3]")
 UPSTREAM_RE = re.compile(r"English rewrite of (https://github\.com/playideas/python-book/\S+)")
 GLOSSARY_FILES = [EN / "glossary.md", EN / CH / "glossary-additions.md"]
 GLOSSARY_HEAD = ["한국어", "영어", "쓰인 곳", "비고"]
+# Modules, functions and constants whose names the chapter-9 section takes over from earlier chapters. The section
+# lists them in the sentence that starts with INHERITED_START and has no table row for them; the build reads their
+# English names from that sentence and shows the pair in the name table of every file that imports, calls or
+# defines the name. (The same sentence also lists variable names such as 이름 -> name: those are left out, because
+# one English word stands for several Korean words there; check:ch9 compared them file by file on 2026-12-02.)
+INHERITED = ("회전도구", "마이코봇URDF", "깔끔", "변환", "DH_순기구학", "DH_표", "한계_도")
+INHERITED_START = "위 장들과 같은 한국어 이름은"
+INHERITED_MARK = "@inherited"
+# Modules copied from earlier chapters (only their first lines differ): their other names are rows of the earlier
+# chapters' tables in en/glossary.md, found by the module name in the 'where used' cell.
+COPIED = {"rotation_tools.py": "rotation_tools", "mycobot_urdf.py": "mycobot_urdf"}
 
 # Korean output block of notes.md (a line of it starts with the key) -> the English example whose code block and
 # verified output replace it, or None to keep the block as plain text. Every key must match exactly one block.
@@ -176,6 +190,26 @@ def esc(s: str) -> str:
 
 def esc_attr(s: str) -> str:
     return esc(s).replace('"', "&quot;")
+
+
+@functools.cache
+def english_lines() -> str:
+    """Every line of the English files with its blanks squeezed out, for check_snippet."""
+    return "\n".join(re.sub(r"\s+", "", ln) for p in sorted((EN / CH).glob("*.py")) for ln in read(p).split("\n"))
+
+
+def check_snippet(body) -> None:
+    """A python snippet of notes.md quotes the English files (since check:ch9, 2026-12-02): every code line, with its
+    blanks squeezed and a trailing comment dropped, must occur in a file of R/en/09-robot-vision. Lines that are
+    blank, only a comment or only '...' are free. The English files carry '# noqa' comments the snippets leave out."""
+    for ln in body:
+        s = ln.strip()
+        if not s or s.startswith("#") or s == "...":
+            continue
+        code = re.sub(r"\s+", "", re.sub(r"\s+#.*$", "", s))
+        if code not in english_lines():
+            sys.exit(f"build.py: the snippet line {s!r} of notes.md is not in the English files (R/en/{CH}). "
+                     "Quote the file as it is, or change the file and its outputs first")
 
 
 def course_data() -> dict:
@@ -363,6 +397,8 @@ class Page:
                 label = {"python": "Python 조각", "bash": "터미널", "text": "출력"}.get(lang)
                 if label is None:
                     sys.exit(f"build.py: code fence language {lang!r} is not handled")
+                if lang == "python":
+                    check_snippet(body)
                 out.append(f'<div class="snip"><span class="snip-label">{label}</span>'
                            f'<pre data-lang="{esc(lang)}"><code>{esc(chr(10).join(body))}</code></pre></div>')
                 continue
@@ -597,19 +633,58 @@ def parse_glossary():
             rows.append((cells[0], names, cells[2]))
     if len(rows) < 50:
         sys.exit(f"build.py: only {len(rows)} chapter-9 name rows found")
-    return rows
+    # names taken over from earlier chapters: the section lists them in one sentence, not in its tables
+    sentence = next((p for p in text[start:end if end > 0 else len(text)].split("\n\n") if p.startswith(INHERITED_START)), "")
+    said = dict(re.findall(r"`([^`]+)` → `([^`]+)`", sentence.split(")")[0]))
+    missing = [ko for ko in INHERITED if ko not in said]
+    if missing:
+        sys.exit(f"build.py: the chapter-9 glossary section no longer says how it writes {missing} ('{INHERITED_START} ...')")
+    rows += [(ko, [said[ko]], INHERITED_MARK) for ko in INHERITED]
+    shared = read(GLOSSARY_FILES[0])
+    return rows, copied_rows(shared.split("\n## 9장")[0])
 
 
-def glossary_for(fname: str, source: str, rows):
+def copied_rows(earlier: str) -> dict:
+    """For the modules of COPIED: the name rows of the earlier chapters' tables whose 'where used' cell names the module."""
+    found = {f: [] for f in COPIED}
+    for line in earlier.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if len(cells) < 3 or set("".join(cells)) <= {"-", ":"}:
+            continue
+        names = [nm.strip('"') for nm in re.findall(r"`([^`]+)`", cells[1])]
+        for f, module in COPIED.items():
+            if names and re.search(r"(?<![\w/])" + re.escape(module) + r"(?![\w])", cells[2]) and cells[0] not in [k for k, _ in found[f]]:
+                found[f].append((cells[0], names))
+    return found
+
+
+def uses_inherited(nm: str, body: str) -> bool:
+    """A module, function or constant taken over from earlier chapters counts when the code imports, calls or defines it."""
+    e = re.escape(nm)
+    return bool(re.search(rf"^(?:from {e} import|import {e}\b)|^from \w+ import [^\n]*\b{e}\b|(?<![\w.]){e}\(|^{e} = ", body, re.MULTILINE))
+
+
+def glossary_for(fname: str, source: str, rows, copied):
     stem = Path(fname).stem
     token = stem.split("_")[0] if re.match(r"b\d\d_", stem) else stem
     body = source.split("\n", 1)[1]
     picked = []
     for ko, names, where in rows:
+        if where == INHERITED_MARK:
+            if uses_inherited(names[0], body):
+                picked.append([ko, names])
+            continue
         if not any(re.search(r"(?<![\w.])" + re.escape(nm) + r"\b", body) for nm in names):
             continue
         if re.search(r"(?<![\w/])" + re.escape(token) + r"(?![\w])", where) or "모든" in where or "여러" in where:
             picked.append([ko, names])
+    for ko, names in copied.get(fname, []):
+        here = [nm for nm in names if re.search(r"(?<![\w.])" + re.escape(nm) + r"\b", body)]
+        shown = {nm for _, shown_names in picked for nm in shown_names}
+        if here and not set(here) <= shown:
+            picked.append([ko, here])
+    if fname in COPIED and len(picked) < 3:
+        sys.exit(f"build.py: only {len(picked)} name rows found for {fname} in the earlier chapters' tables of en/glossary.md")
     return picked
 
 
@@ -621,8 +696,9 @@ def output_for(f: str):
     path = OUTS / name
     if not path.is_file():
         sys.exit(f"build.py: no output file {path.name} for {f}")
-    # the files of 2026-12-02 end their lines with CR CR LF (stdout captured on Windows and written in text mode);
-    # read as text they would show a blank line after every line
+    # the files as first written on 2026-12-02 ended their lines with CR CR LF (stdout captured on Windows and written
+    # in text mode); read as text they would show a blank line after every line. check:ch9 rewrote them with LF the
+    # same day, and the replace stays as a guard for a file that is captured that way again
     text = path.read_bytes().decode("utf-8").replace("\r\r\n", "\n").replace("\r\n", "\n")
     if "\r" in text:
         sys.exit(f"build.py: {path.name} has a carriage return that is not part of a line end")
@@ -636,7 +712,7 @@ def origin_of(head: str) -> str:
 
 
 def code_data(files):
-    rows = parse_glossary()
+    rows, copied = parse_glossary()
     code, blocks, problems = {}, [], []
     gloss_rows = []          # the name pairs used by any file, stored once; each file keeps indices into this list
     for f in files:
@@ -661,7 +737,7 @@ def code_data(files):
             "note": OUT_NOTE.get(f, ""),
             "glossary": [],
         }
-        for pair in glossary_for(f, source, rows):
+        for pair in glossary_for(f, source, rows, copied):
             if pair not in gloss_rows:
                 gloss_rows.append(pair)
             code[f"{CH}/{f}"]["glossary"].append(gloss_rows.index(pair))

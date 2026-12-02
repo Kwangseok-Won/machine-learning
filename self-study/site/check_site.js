@@ -177,7 +177,10 @@ const ACTIONS = {
 // site.json differ, so nothing is copied.
 const variants = {};
 const extra = pages.pages.find((p) => p.site_path && !p.separate && !p.link_only && !site.joined.includes(p.key));
-const mainHtml = Buffer.from(SKELETON + '\n' + fs.readFileSync(path.join(OUT, 'index.html'), 'utf8') + '\n</body></html>');
+// Since 2026-12-02 build_site.py writes the main page inside the skeleton (a full document, build_site.MAIN_SKELETON).
+// An out/index.html from before that comes without it and gets it here.
+const mainSource = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
+const mainHtml = Buffer.from(mainSource.startsWith('<!doctype html>') ? mainSource : SKELETON + '\n' + mainSource + '\n</body></html>');
 for (const v of ['A', 'B', 'C', 'D']) {
   const s = JSON.parse(JSON.stringify(site));
   if (v === 'B') s.joined = s.joined.filter((k) => k !== keys[0]);

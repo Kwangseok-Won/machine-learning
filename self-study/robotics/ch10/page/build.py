@@ -12,6 +12,9 @@ Adapted from R/ch7/page/build.py. Differences: no class code lab block (the lab 
 slide additions (content/add), slide references in the text are wrapped in <span class="lab-deck-ref"> (the marker
 the site kit turns into links to its slide viewers), h3 headings get ids, and PAGE_TEXT rewrites the few sentences
 of the notes that talk about the notes or about a figure drawn differently on this page.
+Since check:ch10 (2026-12-02): slide references may also name the day-3 deck ("3일차 교안 N쪽", slampid) and the day-1
+deck ("1일차 보강판 N쪽", est); arm_tools.py and two_link.py take their name tables from the chapter-3 tables of
+R/en/glossary.md; EXTRA_CSS gives the h3 headings and code blocks a scroll margin.
 """
 
 import json
@@ -107,9 +110,12 @@ H3_NAMED = {"이 차시가 푸는 문제": "goal", "들어가며": "intro", "직
             "현장 사례": "case", "정리": "sum", "자주 하는 실수": "mistakes"}
 SKIP_H2 = ("위젯 제안", "예제 파일 목록")
 SKIP_H3_ZERO = ("영어 이름 대응표",)
-# "교안 N쪽" is a page of the supplemented deck (vision2), "개정판 N쪽" a page of the revised deck (vision)
-SLIDE_DECKS = {"교안": "vision2", "개정판": "vision"}
-SLIDE_RE = re.compile(r"(교안|개정판)(으로는)? ((?:\d+(?:~\d+)?쪽?, )*\d+(?:~\d+)?쪽)")
+# "교안 N쪽" is a page of the supplemented deck (vision2), "개정판 N쪽" a page of the revised deck (vision).
+# Two other decks are cited by name (check:ch10, 2026-12-02): "3일차 교안 N쪽" is the day-3 deck (slampid) and
+# "1일차 보강판 N쪽" the day-1 deck (est). The longer names come first so that "3일차 교안 71쪽" is not read as page 71
+# of this chapter's own deck.
+SLIDE_DECKS = {"3일차 교안": "slampid", "1일차 보강판": "est", "교안": "vision2", "개정판": "vision"}
+SLIDE_RE = re.compile("(" + "|".join(SLIDE_DECKS) + r")(으로는)? ((?:\d+(?:~\d+)?쪽?, )*\d+(?:~\d+)?쪽)")
 PAGE_RE = re.compile(r"(\d+)(?:~(\d+))?쪽?")
 # Page-only rewrites of sentences in the notes, applied in order: (old, new, how many times old must occur).
 # The notes speak of themselves as "이 노트" and of a figure that this page shows in its English version.
@@ -124,8 +130,15 @@ PAGE_TEXT = [
     ("같은 3D 자세를 여러 방향에서 찍어 사진에서 잰 2D 각도와 3D 각도를 비교합니다.",
      "같은 3D 자세를 여러 방향에서 찍어 사진에서 잰 2D 각도와 3D 각도를 비교합니다. 9차시 10.1절의 위젯에서 자세와 카메라 둘레 각을 바꿔 가며 같은 계산을 해 볼 수 있습니다.", 1),
     ("웹 페이지에 싣지 않습니다", "이 페이지에 싣지 않습니다", 3),
-    ("이 노트", "이 페이지", 8),
+    ("이 노트", "이 페이지", 9),
 ]
+# Added after style.css (which stays the copy of the chapter-7 file). The h3 headings of this page carry ids and the
+# see-also links of other pages land on them (ch8#s2 -> ch10#s10-7 and others): without a scroll margin the heading
+# ends up under the sticky contents bar at phone width. The code blocks have ids too (#code-<file>).
+EXTRA_CSS = "\n/* chapter 10 (build.py EXTRA_CSS) */\nh3[id],.code{scroll-margin-top:70px}\n"
+# Copies of chapter-3 files: their names are in the chapter-3 tables at the top of en/glossary.md (three columns)
+CH3_FILES = {"arm_tools.py", "two_link.py"}
+CH3_HEAD = ["한국어", "영어", "쓰인 곳"]
 
 
 def read(p: Path) -> str:
@@ -250,8 +263,19 @@ def render_table(rows) -> str:
     return f'<div class="tbl"><table><thead><tr>{h}</tr></thead><tbody>\n{b}\n</tbody></table></div>'
 
 
+def png_size(path: Path) -> tuple[int, int]:
+    """Width and height from the IHDR chunk of a PNG file."""
+    head = path.read_bytes()[:24]
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        sys.exit(f"build.py: {path.name} is not a PNG file")
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
 def figure(name: str, cap: str) -> str:
-    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" loading="lazy">'
+    # width and height let the browser keep the picture's place before the lazy image arrives; without them the
+    # text below jumps down (by 750 px at 1280 px) when a reader lands further down the page and the figures load
+    width, height = png_size(OUTS / name)
+    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" width="{width}" height="{height}" loading="lazy">'
             f'<figcaption><code>{esc(Path(name).name)}</code> {esc(cap)}</figcaption></figure>')
 
 
@@ -552,8 +576,16 @@ def parse_glossary():
     else:
         sys.exit("build.py: no '## 10장' section in en/glossary.md or en/10-human-pose/glossary-additions.md")
     end = text.find("\n## ", start + 1)
+    rows = table_rows(text[start:end if end > 0 else len(text)], GLOSSARY_HEAD)
+    if len(rows) < 50:
+        sys.exit(f"build.py: only {len(rows)} chapter-10 name rows found in {path.name}")
+    return rows, path
+
+
+def table_rows(text: str, head: list) -> list:
+    """Rows (korean, [english names], where used) of the markdown tables in text whose header row is head."""
     rows, header, prev_table = [], None, False
-    for line in text[start:end if end > 0 else len(text)].splitlines():
+    for line in text.splitlines():
         if not line.strip().startswith("|"):
             prev_table = False
             continue
@@ -561,14 +593,25 @@ def parse_glossary():
         if not prev_table:
             header, prev_table = cells, True
             continue
-        if header != GLOSSARY_HEAD or set("".join(cells)) <= {"-"}:
+        if header != head or set("".join(cells)) <= {"-"}:
             continue
         names = [n.strip('"') for n in re.findall(r"`([^`]+)`", cells[1])]
         if names:
             rows.append((cells[0], names, cells[2]))
+    return rows
+
+
+def parse_glossary_ch3():
+    """Rows of the chapter-3 name tables: the three-column tables of en/glossary.md before its '## 4장' heading.
+    arm_tools.py and two_link.py are copies of chapter-3 files, so their names are listed there and not under 10장."""
+    text = read(GLOSSARY_FILE)
+    end = re.search(r"^## 4장", text, flags=re.MULTILINE)
+    if not end:
+        sys.exit("build.py: no '## 4장' heading in en/glossary.md (the chapter-3 tables end there)")
+    rows = table_rows(text[:end.start()], CH3_HEAD)
     if len(rows) < 50:
-        sys.exit(f"build.py: only {len(rows)} chapter-10 name rows found in {path.name}")
-    return rows, path
+        sys.exit(f"build.py: only {len(rows)} chapter-3 name rows found in en/glossary.md")
+    return rows
 
 
 def glossary_for(fname: str, source: str, rows):
@@ -579,7 +622,8 @@ def glossary_for(fname: str, source: str, rows):
     for ko, names, where in rows:
         if not any(re.search(r"(?<![\w.])" + re.escape(nm) + r"\b", body) for nm in names):
             continue
-        hit = re.search(r"(?<![\w/])" + re.escape(token) + r"(?![\w])", where)
+        # ASCII boundaries: a Korean particle may follow the name ("arm_tools와 이를 쓰는 파일")
+        hit = re.search(r"(?<![A-Za-z0-9_/])" + re.escape(token) + r"(?![A-Za-z0-9_])", where)
         if hit or "모든" in where or "여러" in where:
             picked.append([ko, names])
     return picked
@@ -605,6 +649,7 @@ def origin_of(f: str, head: str) -> str:
 
 def code_data(files):
     rows, gloss_path = parse_glossary()
+    ch3_rows = parse_glossary_ch3()
     code, blocks, problems = {}, [], []
     gloss_rows = []          # the name pairs used by any file, stored once; each file keeps indices into this list
     for f in files:
@@ -630,7 +675,10 @@ def code_data(files):
             "note": OUT_NOTE.get(f, ""),
             "glossary": [],
         }
-        for pair in glossary_for(f, source, rows):
+        picked = glossary_for(f, source, ch3_rows if f in CH3_FILES else rows)
+        if f in CH3_FILES and not picked:
+            problems.append(f"no chapter-3 name rows found for {f}")
+        for pair in picked:
             if pair not in gloss_rows:
                 gloss_rows.append(pair)
             code[f"{CH}/{f}"]["glossary"].append(gloss_rows.index(pair))
@@ -707,7 +755,7 @@ def main():
     check_links(content)
     data, text_blocks, gloss_path = code_data(page.shown)
     page_html = read(HERE / "page.template.html")
-    css = web_lines(read(HERE / "style.css"), "style.css")
+    css = web_lines(read(HERE / "style.css"), "style.css") + EXTRA_CSS
     for key, value in (("{{CSS}}", css), ("{{CONTENT}}", content), ("{{CODE_DATA}}", data),
                        ("{{CODE_TEXT}}", text_blocks), ("{{PAGE_JS}}", read(HERE / "page.js"))):
         if key not in page_html:

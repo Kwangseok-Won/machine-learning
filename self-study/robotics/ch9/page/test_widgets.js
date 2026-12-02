@@ -91,6 +91,13 @@ same('notes (바) holes 5%', [py(h5.oneBias, 1), py(h5.oneSd, 1), py(h5.meanBias
 same('notes (바) holes 20%', [py(h20.meanBias, 1), py(h20.oneSd, 1), py(h20.quantile * 100, 1)], ['-114.3', '228.6', '37.5']);
 same('b11 one pixel and mean spread are near the formula', [Math.abs(120.68 - h5.oneSd) < 10, Math.abs(2.15 - h5.meanSd) < 0.2], [true, true]);
 same('b11 cup pixels and depth', nums(out('b11_depth_noise.txt').split('\n')[0]), [3237, 0.5715]);
+// check:ch9 (2026-12-02): the centre pixel of b11 is on the cup's side, 553.3 mm deep (553.266; the cup median is 571.539).
+// With that depth the one-pixel line of the run is the formula: bias 0.95 * 553.3 - 571.5, spread 553.3 * sqrt(0.05 * 0.95).
+const hc = M.holes(0.05, 553.3, 3237), hc20 = M.holes(0.215, 553.3, 3237);
+same('b11 one pixel with its own depth: bias, spread; widget slider value 553.5',
+  [py(hc.oneBias + 553.3 - 571.5, 1), py(hc.oneSd, 1), py(M.holes(0.05, 553.5, 3237).oneSd, 1)], ['-45.9', '120.6', '120.6']);
+same('b11 one pixel is the run within 0.5 mm', [Math.abs(-45.65 - (hc.oneBias + 553.3 - 571.5)) < 0.5, Math.abs(120.68 - hc.oneSd) < 0.5], [true, true]);
+same('self-run 2 one pixel with 43 zeros of 200', [py(hc20.oneBias + 553.3 - 571.5, 1), py(hc20.oneSd, 1)], ['-137.2', '227.3']);
 
 // ---- 7차시: HSV (b12, color_finder.py; notes widget (사), quiz 16)
 for (const line of out('b12_hsv.txt').split('\n').filter((l) => l.includes('->'))) {

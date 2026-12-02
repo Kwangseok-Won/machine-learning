@@ -101,6 +101,12 @@ const wLine = (on, r) => `Wrapping ${on ? 'on ' : 'off'}: bearing innovation ${p
   `${plus(r.headingDeg, 1).padStart(7)} deg, position (${plus(r.x[0], 2)}, ${plus(r.x[1], 2)}) m`;
 same('b17 output', [`Expected bearing ${plus(W.expectedDeg, 1)} deg, measured bearing ${plus(W.measDeg, 1)} deg`, wLine(false, W.off), wLine(true, W.on)],
   output('b17_angle_wrap.txt').slice(0, 3));
+// the readout of the wrap widget formats with M.sgn: the same digits and signs as the example's output (also "-0.00")
+const shown = (r) => [M.sgn(r.nu[1] / DEG, 1), M.sgn(r.headingDeg, 1), `(${M.sgn(r.x[0], 2)}, ${M.sgn(r.x[1], 2)})`];
+same('wrap widget readout: innovation, heading, position', [shown(W.off), shown(W.on)],
+  [['-358.6', '-145.5', '(-0.03, -1.71)'], ['+1.4', '-0.8', '(-0.00, +0.01)']]);
+same('readout formats: sgn keeps a sign, f drops the sign of a rounded zero', [M.sgn(0, 1), M.sgn(-0.0004, 2), M.sgn(179.14, 1), M.f(-0.0004, 2), M.f(-1.26, 1)],
+  ['+0.0', '-0.00', '+179.1', '0.00', '-1.3']);
 same('notes (자) expected -170, measured +175', [py(175 - (-170), 0), py(M.wrap((175 - (-170)) * DEG) / DEG, 0)], ['345', '-15']);
 same('wrap_angle folds into [-180, 180)', [M.wrap(Math.PI) / DEG, M.wrap(-Math.PI) / DEG], [-180, -180]);
 

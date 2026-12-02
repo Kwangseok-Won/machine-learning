@@ -1013,3 +1013,53 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 10장 페이지에서 위젯(팔, 히트맵, 사이각, 거르기, 리타게팅)의 슬라이더를 움직이면 읽기 칸이 바뀌는지. 8장 페이지의 위젯 여섯도 같습니다.
 - `rank` 페이지 위의 묶음 상자에 네 칸이 있고 넷째가 "지금 보는 페이지"인지, 그림 상자의 "그림 페이지에서 그림 6 보기"를 누르면 「벡터 공간에서 노름과 랭크까지」의 그림 6으로 가는지.
 - 주 페이지 "강의 코드 실험실"의 8장 예제 뒤 "실험실 사본"을 누르면 실험실 사본 페이지가 열리는지.
+
+## kit:team789, 판 31 (2026-12-02)
+
+`workflow/robotics-next.js`의 `kit:team789` 단계가 했습니다. 팀프로젝트 7일차, 8일차, 9일차 교안의 슬라이드 보기 셋을 사이트에 넣고 주 페이지를 다시 게시했습니다. 교안 쪽 기록(쪽 구성, 글 검사, 교안 안에서 맞지 않는 곳)은 `SP/decks/STATE.md`의 "kit:team789와 판 31"에 있습니다. 진행 기록은 `workflow/progress/kit-team789.md`입니다.
+
+- **시작할 때:** 판 30(`1796188148-db1c`, 파일 313개). `get_artifact`와 `list_files`로 확인했습니다. git에 든 `out/`의 페이지와 슬라이드 보기는 게시본과 sha256이 같았습니다(`ch10/index.html`, `team/index.html`, `decks/team6/index.html`을 견줌). 주 페이지만 달랐고, 까닭은 아래 "주 페이지는 이제 문서 한 벌"에 있습니다.
+- **빌드:** `SP/decks/gen_decks.py`(새 교안 셋만 그림), `R/course-index/gen_data.py`와 `build.py`, `SP/decks/decks_site.py`(슬라이드 보기 24개 가운데 새 셋과 `search.json`, `covers.webp`만 바뀜), `build_site.py index`(주 페이지만). 다른 페이지는 다시 만들지 않았습니다.
+- **주 페이지에서 바뀐 것(판 30의 게시본과 태그 단위로 견주어 모두 읽음, 10곳):** 표지 스프라이트의 칸 수(21에서 24), "교안 PDF 24개, 1313쪽", 교안 목록의 새 카드 셋(25쪽, 19쪽, 23쪽, "수업 기록 없음"), `makeup` 카드의 표지 자리(cv20에서 cv23), "이 색인이 다루는 교안 24개", 교안별 표의 새 교안 셋(경로, 메모, 부분별 쪽 링크), 12장의 "영문 코드" 칸(이번 빌드 때 `R/en/12-pid` 폴더가 생겨 있어서 경로가 보임, `ch12:english` 단계가 만드는 중), 실험실 칸의 zip 경로(2026-12-02 zip)와 복사 단추, 그 아래 새 한 줄(목록은 2026-11-25 사본의 것).
+- **새 슬라이드 보기:** 틀은 `team6`의 보기와 같습니다. 머리에 파일, 쪽 수, 파일 저장 시각(2026-12-01 09:36), "수업 기록 없음", 그리고 강사의 말을 학습자가 전한 것으로 적은 메모가 있습니다. 세 교안의 글을 모두 읽었고, 전자 우편 주소, 전화번호, 바깥 주소는 없습니다.
+
+### 주 페이지는 이제 문서 한 벌 (게시 도구가 바뀌어서)
+
+- 판 30까지는 Artifact 도구가 `out/index.html`(`<title>`로 시작하는 조각)을 게시하면서 앞에 `<!doctype html><html><head><meta charset=utf8><meta name=viewport ...><style>...</style></head><body>`를, 뒤에 `</body></html>`을 붙였습니다. 판 30의 게시본을 `read_file`로 받아 확인했습니다(게시본 318,136바이트는 `out/index.html` 317,590바이트에 그 앞 531바이트와 뒤 15바이트를 더한 것).
+- 2026-12-02 오후부터 쓰는 MCP 서버 `claude-artifacts`의 `publish_files`는 파일을 그대로 올립니다. 조각을 그대로 올리면 doctype, charset, viewport가 없는 페이지가 됩니다. 시험해 보지는 않았습니다(게시본을 깨뜨릴 수 있어서).
+- 그래서 `build_site.py`가 주 페이지를 그 뼈대 안에 써서 `out/index.html`이 문서 한 벌이 되게 했습니다(`MAIN_SKELETON`, `MAIN_TAIL`, `main_document()`). 뼈대는 판 30의 게시본과 바이트까지 같고 `check_site.js`의 `SKELETON`과 같은 문자열입니다. 그래서 새 게시본의 앞 700바이트와 끝 60바이트는 판 30과 같습니다.
+- `test_site.py`: "주 페이지는 뼈대가 없어야 한다"는 검사를 "뼈대 안에 한 번만 들어 있고, `strip_skeleton()`으로 벗기면 사이트 제목으로 시작한다"로 바꾸었고, `check_site.js`의 `SKELETON`이 `MAIN_SKELETON`과 같은지도 봅니다(검사 4개 늘어 27,720개).
+- `check_site.js`: `out/index.html`이 `<!doctype html>`로 시작하면 그대로 쓰고, 예전 조각이면 뼈대를 붙입니다.
+- `SP/labcopy/check_labcopy.js` 60행은 아직 `out/index.html`에 뼈대를 한 번 더 붙입니다. 이 단계의 쓰기 범위 밖이라 고치지 않았습니다. 브라우저는 body 안의 두 번째 doctype과 html, head, body 태그를 무시하므로 결과는 같을 것으로 보지만 돌려 보지는 않았습니다. `check_site.js`와 같은 한 줄로 고치면 됩니다.
+- `README.md`의 "게시하는 법"을 새 서버의 순서로 고쳐 썼습니다(예전 순서는 그 아래에 남김).
+
+### 확인
+
+- `SP/decks/test_decks.py` 19,092개 통과.
+- `test_site.py` 27,720개 가운데 1개 실패: "labcopy/index.html: a script or style of the source is changed or out of order". `SP/labcopy/source.html`이 2026-12-02 14:33에 새 판(`SP/labcopy/STATE.md`의 "새 판 반영")으로 바뀌었고 `out/labcopy/index.html`은 13:41의 빌드입니다. 이 단계의 변경과 관계가 없고 주 페이지만 다시 빌드했으므로 그대로 두었습니다. `build_site.py labcopy`(또는 키 없이)를 돌리면 풀리지만, 그 전에 `SP/labcopy/STATE.md`의 "남은 것"(`pages.json`의 안내 줄, 이 PC의 Edge로 `check_labcopy.js`)을 함께 해야 합니다.
+- `check_site.js <폴더> trainer --decks=team7,team8,team9 --strips=sample`: ALL CHECKS PASSED(주 페이지를 문서 한 벌로 바꾼 뒤에 다시 돌림). 사이트 안 링크 18개를 눌렀습니다. 주 페이지의 슬라이드 찾기 화면과 새 보기의 스크린숏을 보았습니다.
+- `check_site.js <폴더> team --strips=sample --decks=team6`도 한 번 돌렸습니다. 실패 4개는 네 화면의 같은 한 가지입니다: "234 lab slide links, 235 references in robotics/team/page/team.html". 팀 페이지의 원본 `R/team/page/team.html`이 판 30 뒤에 다시 빌드되어(6일차에 참고 문헌 문단이 더해짐) 교안 쪽 표시가 하나 늘었고, `out/team/index.html`은 판 30의 것입니다. 이 단계의 변경과 관계가 없습니다. 팀 페이지의 사이트 사본을 다시 만들면(`build_site.py team`) 풀립니다. 그 밖의 검사는 팀 페이지에서 모두 통과했습니다(슬라이드 줄 6개, 축소판 104개, 실험실 블록의 파일 이름 링크 7개가 네 화면에서 같음).
+
+### 게시 (2026-12-02 16:22)
+
+- **판:** 31, 판 id `1796196140-bf88`. 파일 327개입니다(판 30의 313개와 새 14개). `publish_files`에 `slug`와 `base_version` `1796188148-db1c`를 주었고, `title`, `icon`, `contract`, `mode`는 주지 않았습니다.
+- **보낸 파일 17개:** `index.html`, `decks/search.json`, `decks/covers.webp`, `decks/team7/`의 `index.html`, `s01.webp`~`s03.webp`, `t01.webp`, `decks/team8/`의 `index.html`, `s01.webp`, `s02.webp`, `t01.webp`, `decks/team9/`의 `index.html`, `s01.webp`~`s03.webp`, `t01.webp`.
+- **게시한 뒤:** `index.html`(329,877바이트), `decks/team8/index.html`, `decks/search.json`, `decks/team7/t01.webp`를 판 31에서 받아 `out/`과 바이트까지 같음을 보았습니다.
+- **`R/published.json`:** `index`의 `site_version`을 31로 적었습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 31과 같습니다. 다만 `labcopy`의 원본은 `out/labcopy/index.html`보다 새롭고(위), `team`의 원본도 다음 단계가 바꿉니다.
+- **주 페이지를 게시할 때는 `out/index.html`을 그대로 보냅니다.** 이제 문서 한 벌입니다. 이 단계 전에 만든 `out/index.html`(git에 커밋된 것, 2bdb998까지)은 조각이므로 그것을 `publish_files`로 보내면 안 됩니다. `build_site.py`를 한 번 돌리면 문서 한 벌이 됩니다.
+- 게시본을 받아 견줄 때는 `read_file`에 `paths`를 줍니다. 파일이 스크래치 폴더 `artifact-files/<slug>/`에 저장되고 내용이 화면에 찍히지 않습니다(그림 파일은 화면에 보입니다). `list_files`의 결과는 파일 327개의 목록이라 깁니다.
+- 판 id에서 게시 시각을 어림할 수 있습니다(앞의 숫자가 초 단위로 늘어남). 판 30(`1796188148`)은 판 31(`1796196140`, 16:22)보다 7,992초 앞이므로 14:09쯤입니다. 위 "site:joinB"의 "게시 (2026-12-02 17:50)"은 그 시각과 맞지 않습니다.
+- 교안 id는 `team7`, `team8`, `team9`입니다. 팀 페이지에 `day7`~`day9` 절이 생기면 `gen_data.py`의 `DECK_SECTIONS`를 `range(1, 10)`으로 바꾸고, `PAGE_NOTES["team"]`과 `pages.json`의 팀프로젝트 줄을 아홉 날로 고칩니다. 강사의 말(날짜에 맞추어 하루하루 의무적으로 진행해야 하는 것은 아님, 학습자가 2026-12-02에 전함)은 세 교안의 메모 `TEAM789_NOTE`에 있습니다.
+- 수업 저장소의 새 커밋 126f04c(2026-12-02 14:35)의 제목이 그날 진도를 "추정과제어_SLAM_PID 페이지 36까지"라고 적습니다. 수업 색인의 12/2 칸은 아직 교안의 시간표대로입니다.
+
+### 학습자가 claude.ai에서 확인할 것
+
+- 사이트를 열었을 때 주 페이지의 글자가 깨지지 않고, 휴대폰 너비에서 글이 화면 너비에 맞게 보이는지. 이 판부터 주 페이지의 문서 뼈대를 게시 도구가 붙이지 않고 우리 빌드가 붙입니다.
+- 주 페이지 "교안 슬라이드" 목록에 24개가 있고, 끝 쪽에 "팀프로젝트 7일차: 구동·센서·BOM", "8일차: 동작 설계와 위험성 평가", "9일차: 구조 설계와 개발 기준" 카드가 표지 그림과 함께 보이는지. 카드를 누르면 슬라이드 보기가 열려야 합니다.
+- 7일차 슬라이드 보기의 "부분별로 가기"에서 "BOM: 부품 목록"을 누르면 19쪽으로 가는지. 쪽 아래 "텍스트 보기"를 열면 그 쪽의 글이 보여야 합니다.
+- 주 페이지의 "슬라이드 글에서 찾기"에 "전이표"를 넣으면 팀프로젝트 8일차의 쪽이, "개발 기준"을 넣으면 9일차의 쪽이 나오는지.
+- 주 페이지 "강의 코드 실험실"의 "내 컴퓨터에서 열기"에 2026-12-02 zip의 경로와, 목록은 2026-11-25 사본의 것이라는 한 줄이 보이는지.

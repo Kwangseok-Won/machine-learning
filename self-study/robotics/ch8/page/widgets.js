@@ -14,6 +14,10 @@
   M.mod = (a, n) => ((a % n) + n) % n;                              // Python's % for a positive n
   M.wrap = (a) => M.mod(a + Math.PI, 2 * Math.PI) - Math.PI;         // wheel_robot.wrap_angle: -π <= angle < π
   M.std = (xs) => { const m = xs.reduce((s, v) => s + v, 0) / xs.length; return Math.sqrt(xs.reduce((s, v) => s + (v - m) ** 2, 0) / xs.length); };
+  /* Number formats of the readouts. f drops the sign of a value that rounds to zero. sgn prints like Python's
+     f"{x:+.1f}": always a sign, so a small negative value shows as -0.0, as in b17's "(-0.00, +0.01)". */
+  M.f = (x, n = 2) => { const t = Number(x).toFixed(n); return /^-0\.?0*$/.test(t) ? t.slice(1) : t; };
+  M.sgn = (x, n = 1) => (x < 0 || Object.is(x, -0) ? '-' : '+') + Math.abs(Number(x)).toFixed(n);
 
   /* (가) b05: multiply two normal distributions */
   M.pdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
@@ -131,8 +135,7 @@
     for (const c of kids.flat()) if (c != null) e.append(c);
     return e;
   }
-  const f = (x, n = 2) => { const t = Number(x).toFixed(n); return /^-0\.?0*$/.test(t) ? t.slice(1) : t; };
-  const sgn = (x, n = 1) => (x >= 0 ? '+' : '') + f(x, n);
+  const f = M.f, sgn = M.sgn;
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
   function shell(root, title, sub) { root.append(h('div', { class: 'w-head' }, h('b', {}, title), sub ? h('span', {}, sub) : null)); }
@@ -458,7 +461,8 @@
     let W;
     C.draw = (c) => {
       const ar = (C.w - C.m.l - C.m.r) / (C.h - C.m.t - C.m.b);
-      const cx = -0.9, cy = -0.6, half = 1.6;
+      // the unfolded correction jumps about 1.7 m down (innovation near -360°) or up (near +360°): keep it in view
+      const cx = -0.9, cy = W.off.x[1] > 0.4 ? 0.6 : -0.6, half = 1.6;
       const wH = Math.max(half * ar, half), hH = wH / ar;
       C.set(cx - wH, cx + wH, cy - hH, cy + hH);
       C.grid(c, ticks(C.x0, C.x1, 0.5), ticks(C.y0, C.y1, 0.5), (x) => f(x, 1), (y) => f(y, 1));

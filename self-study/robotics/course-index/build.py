@@ -342,7 +342,7 @@ class Page:
       <li>zip 파일을 풉니다.{copy_path(lab["zip"])}</li>
       <li>풀린 폴더에서 <code>python serve.py</code>를 실행합니다.</li>
       <li>{ext(lab["local"], "http://localhost:8000")}을 엽니다.</li></ol>
-      <p>고친 코드를 다시 돌리려면 numpy, mujoco, matplotlib, scipy가 필요합니다.</p></div>
+      {f'<p>{esc(lab["zip_note"])}</p>' if lab.get("zip_note") else ""}<p>고친 코드를 다시 돌리려면 numpy, mujoco, matplotlib, scipy가 필요합니다.</p></div>
     {self.lab_artifact()}
       <p>강의실 원본: {ext(lab["origin"], lab["origin"])} (강의실 네트워크에서만 열립니다)</p></div>
   </div>

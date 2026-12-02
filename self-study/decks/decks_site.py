@@ -314,6 +314,7 @@ BATCHES = {
     "D": ["vision", "vision0", "team5", "team6"],  # the four decks of 2026-11-30
     "E": ["vision2"],  # the day-2 deck of 2026-12-01 (the revised vision deck with supplementary slides)
     "F": ["slampid"],  # the day-3 deck of 2026-12-02 (SLAM and PID, sessions 11 to 15)
+    "G": ["team7", "team8", "team9"],  # team-project days 7 to 9 (files of 2026-12-01 09:36, entered 2026-12-02)
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,

@@ -1,6 +1,6 @@
 # 8장 복습 노트: 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기 (1~5차시)
 
-작성일 2026-12-02. 수업일은 2026-11-25(수) 오전(1~3차시, 7장 25차시를 마친 뒤)과 11-26(목) 오전(4, 5차시)입니다. 이 장부터 과정 이름이 "로봇 추정과 제어"로 바뀌고, 차시 번호도 1부터 다시 셉니다. 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제는 하드웨어 없이 모두 이 PC에서 돕니다. 수업 폴더의 파일 25개를 모두 직접 돌렸고, 22개는 강의실 서버의 출력과 한 글자도 같았습니다. 나머지 셋(`b20`, `b21`, `b22`, 얼음판 바퀴 로봇)은 MuJoCo 판이 달라서 숫자가 다릅니다(0절). 교안의 "직접 실행" 과제도 고친 사본 14개로 돌려서 결과를 각 차시 절에 적었습니다.
+작성일 2026-12-02. 수업일은 2026-11-25(수) 오전(1~3차시, 7장 25차시를 마친 뒤)과 11-26(목) 오전(4, 5차시)입니다. 이 장부터 과정 이름이 "로봇 추정과 제어"로 바뀌고, 차시 번호도 1부터 다시 셉니다. 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제는 하드웨어 없이 모두 이 PC에서 돕니다. 수업 폴더의 파일 25개를 모두 직접 돌렸습니다. 출력을 찍는 예제 19개 가운데 15개는 강의실 서버의 출력과 한 글자도 같았고, `b09`는 서버 기록이 없으며, 나머지 셋(`b20`, `b21`, `b22`, 얼음판 바퀴 로봇)은 MuJoCo 판이 달라서 숫자가 다릅니다(0절). 도우미 6개는 어디서도 아무것도 찍지 않습니다. 교안의 "직접 실행" 과제도 고친 사본 14개로 돌려서 결과를 각 차시 절에 적었습니다.
 
 ## 0. 이 노트가 근거로 삼은 자료
 
@@ -14,7 +14,7 @@
 
 ### 실행 결과와 교안 숫자의 차이
 
-- 22개 파일은 세 곳의 숫자가 모두 같습니다. 이 PC(RENV)의 출력, 강의실 서버의 출력, 원고와 교안에 실린 출력입니다. 도우미 6개는 불러 쓰는 모듈이라 혼자 돌리면 아무것도 찍지 않습니다.
+- 파일 25개는 출력을 찍는 예제 19개와 도우미 6개입니다. 예제 16개(`b01`~`b18`)는 이 PC(RENV)의 출력이 원고와 교안에 실린 출력과 숫자까지 같습니다. 그 가운데 15개는 강의실 서버의 출력과도 한 글자도 같습니다. 나머지 하나인 `b09`는 서버가 실험 장면으로만 보여 줘서 서버 기록이 없습니다. 도우미 6개는 불러 쓰는 모듈이라 혼자 돌리면 아무것도 찍지 않습니다.
 - `b20`, `b21`, `b22`(얼음판 바퀴 로봇)는 세 곳이 서로 다릅니다.
 
 | 값 | 원고·교안 66~68쪽 | 강의실 서버(MuJoCo 3.17.0) | 이 PC(MuJoCo 4.0.1) |
@@ -29,7 +29,7 @@
 
 - 까닭: 세 파일은 바퀴가 얼음판에서 미끄러지는 MuJoCo 장면을 씁니다. 미끄러짐은 접촉 계산의 아주 작은 차이에도 크게 달라집니다. 스크래치의 MuJoCo 3.17.0 환경으로 돌리니 세 파일 모두 강의실 서버의 출력과 한 글자도 같았습니다. 그러니 강의실과 이 PC의 차이는 MuJoCo 판(3.17.0과 4.0.1) 때문입니다. 원고의 숫자는 둘 다와 다릅니다. 원고가 적은 확인 환경은 MuJoCo 3.17이지만 실행한 컴퓨터가 다릅니다(예제가 맥 글꼴 `AppleGothic`을 쓰는 것으로 보아 맥으로 보입니다. 이것은 추측입니다). 얼음판 위 시간은 원고와 3.17.0이 같아서, 미끄러진 뒤의 궤적부터 갈라진 것으로 보입니다.
 - 학습자 저장소의 `uv.lock`은 MuJoCo 4.0.1이라 집에서 돌리면 "이 PC" 열의 숫자가 나올 것입니다. 이 노트의 5차시 절은 이 PC의 숫자를 인용하고, 교안의 숫자를 함께 적었습니다. 결론은 세 곳이 같습니다. 오도메트리만 쓰면 수십 cm 틀리고, EKF는 평균 3cm 안팎이며, 미끄러진 순간만 빼면 필터가 정직합니다.
-- 실행 시간: 교안의 직접 실행 쪽은 예제마다 "1초 안에 끝난다"고 적었습니다. 이 PC에서 그림을 그리지 않는 예제는 0.3~0.7초, 그림을 그리는 예제는 1.2~2.3초였습니다(글꼴 경고 수백 줄을 함께 씀). 강의실 서버는 1.1~2.9초였습니다.
+- 실행 시간: 교안의 직접 실행 쪽은 예제마다 "1초 안에 끝난다"고 적었습니다. 이 PC에서 그림을 그리지 않는 예제는 0.3~0.7초, 그림을 그리는 예제는 1.2~2.3초였습니다(글꼴 경고 수백 줄을 함께 씀). 강의실 서버의 기록은 2026-11-25 사본에서 1.1~2.9초, 12-02 사본에서 1.2~2.0초입니다.
 - 그래프 글꼴: 그래프를 그리는 예제 9개(`b02`, `b05`, `b06`, `b10`, `b12`, `b14`, `b15`, `b20`, `b21`)는 맥 글꼴 `AppleGothic`을 적었습니다. Windows에서는 `findfont: Font family 'AppleGothic' not found.` 경고가 예제마다 160~410번 나오고(오류 출력 200~480줄), 그림의 한글이 □로 나옵니다. `b18`은 MuJoCo 화면을 그대로 저장해서 글꼴을 쓰지 않습니다. 숫자 출력에는 영향이 없습니다. Windows에서는 `"Malgun Gothic"`, 리눅스에서는 `"NanumGothic"`으로 바꾸면 됩니다(7장 노트의 개정판과 같은 방법).
 
 ### 고쳐 읽을 곳
@@ -39,8 +39,8 @@
 - 부록의 쪽 번호: 보강판 부록 A의 "본문 N~M쪽의 식"은 차시 2~5에서 첫 판의 쪽 번호입니다. 보강판으로는 29쪽의 "16~23쪽"이 18~25쪽, 44쪽의 "28~36쪽"이 32~40쪽, 58쪽의 "41~47쪽"이 47~53쪽, 72쪽의 "53~60쪽"이 61~68쪽입니다. 21쪽 수식 상자의 "16쪽 그림의 경계"도 첫 판 쪽 번호라서 보강판으로는 18쪽 그림입니다. 1차시 부록(14쪽)의 "5~10쪽"은 두 판이 같아서 맞습니다.
 - 71쪽 "복습: 책 8.7절 ~ 8.8절": 60쪽 표지는 "8.7절 ~ 8.9절"입니다. 8.9절은 74쪽의 하루 정리라서 둘 다 틀린 말은 아닙니다.
 - 66쪽 "EKF 위치 오차는 15분의 1": 같은 쪽 수식 상자가 $0.473 \div 0.030 = 15.8$을 "약 16(약 15분의 1)"로 적어서 두 숫자가 섞였습니다. 약 16분의 1로 읽으세요. 원고 1362행도 "15분의 1"입니다. 이 PC의 숫자로는 $0.740 \div 0.032 = 23$배입니다.
-- `b15_banana.py`의 주석 "대표 점(시그마 점) 7개만 옮긴 뒤"(원고 977행): 코드는 6개 점만 옮깁니다. 가운데 점까지 7개를 쓰는 형태에서 가운데 점의 무게를 0으로 둔 경우라서 결과가 같습니다. 교안 52쪽 글머리는 "시그마 점 6개", 원고 1016행은 이 사정을 적었습니다.
-- `b12_gyro_bias.py`의 출력 "(참값 0.0200)"은 코드에 박힌 글자입니다. 교안 41쪽 과제 3처럼 치우침을 0.05로 바꾸면 추정은 0.0519가 되는데 출력은 여전히 "참값 0.0200"이라고 적습니다.
+- `b15_banana.py`의 주석 "대표 점(시그마 점) 7개만 옮긴 뒤"(원고 977행, 영문판 "move only 7 representative points (sigma points)"): 코드는 6개 점만 옮깁니다. 가운데 점까지 7개를 쓰는 형태에서 가운데 점의 무게를 0으로 둔 경우라서 결과가 같습니다. 교안 52쪽 글머리는 "시그마 점 6개", 원고 1016행은 이 사정을 적었습니다.
+- `b12_gyro_bias.py`의 출력 "(참값 0.0200)"(영문판 "(true value 0.0200)")은 코드에 박힌 글자입니다. 교안 41쪽 과제 3처럼 치우침을 0.05로 바꾸면 추정은 0.0519가 되는데 출력은 여전히 "참값 0.0200"이라고 적습니다.
 - 교안 26쪽 과제 3 "R을 0.01**2로(센서가 두 배 정확)": `b09`의 측정은 `normal(0, 0.02, 200)`으로 따로 만들어서, R만 바꾸면 센서는 그대로이고 필터가 센서를 두 배 정확하다고 믿게 될 뿐입니다. 센서까지 두 배 정확하게 하려면 0.02도 0.01로 바꿉니다. 따라잡는 횟수와 안정된 K는 R과 Q만으로 정해져서 두 경우가 같고, 흔들림만 두 배 차이 납니다(2차시 절).
 - 교안의 실행 명령 `cd examples/vol3/08-kalman && uv run python ...`(11, 26, 41, 55, 69쪽)은 교재 저장소의 배치입니다. 학습자 저장소에서는 `src/08-kalman` 폴더에서 `uv run python b04_accel_model.py`처럼 돌립니다.
 - 교안 5, 66~68, 71~73쪽과 원고 8.8절의 바퀴 로봇 숫자는 이 PC나 강의실 서버와 다릅니다(위 표).
@@ -101,7 +101,7 @@
 | $H$, $h(\cdot)$ | 측정 모델(선형이면 행렬 H, 비선형이면 함수 h) | |
 | $R$ | 측정 잡음 공분산 | 측정 단위의 제곱 |
 | $K$ | 칼만 이득 | |
-| $\nu$ | 혁신 $z - h(x)$(코드의 `혁신`) | 측정 단위 |
+| $\nu$ | 혁신 $z - h(x)$(영문판 코드의 `innovation`, 수업 판의 `혁신`) | 측정 단위 |
 | $S$ | 혁신의 공분산 $H P H^\top + R$ | 측정 단위의 제곱 |
 | $\mu$, $\sigma$, $\sigma^2$ | 평균, 표준편차, 분산 | 잰 값의 단위 |
 | $b$ | 자이로 치우침(bias) | rad/s |
@@ -240,7 +240,7 @@ $$h(\theta) = \begin{bmatrix} -g\sin\theta \\ g\cos\theta \end{bmatrix}$$
 
 ```python
 def h(pitch: float) -> np.ndarray:
-    """Measurement model: the [x, z] acceleration a still accelerometer reads (m/s^2)."""
+    """Measurement model: the [x, z] (m/s²) that an accelerometer reads while it is still."""
     return np.array([-g * np.sin(pitch), g * np.cos(pitch)])
 
 measured = h(true_pitch) + rng.normal(0, accel_noise, (10000, 2))   # z = h(x) + noise
@@ -265,7 +265,7 @@ $$\sigma_\theta \approx \frac{\sigma_a}{g} = \frac{0.5}{9.81} = 0.051\ \text{rad
 
 이 결과가 3차시 `b12`의 $R = (0.5/9.81)^2$입니다. 가속도계로 읽은 피치를 측정으로 쓰니까 측정 잡음의 분산은 피치 단위(rad²)로 적어야 합니다.
 
-직접 해 본 것(교안 11쪽 과제 3의 앞부분): 가속도 잡음을 1.0으로 바꾸면 "읽은 피치: 평균 19.96도, 표준편차 5.82도", 어림셈 5.84도입니다. 잡음이 두 배면 피치의 흔들림도 두 배입니다.
+직접 해 본 것(교안 11쪽 과제 3의 앞부분): `가속도_잡음`(영문판 `accel_noise`)을 1.0으로 바꾸면 "읽은 피치: 평균 19.96도, 표준편차 5.82도", 어림셈 5.84도입니다. 잡음이 두 배면 피치의 흔들림도 두 배입니다.
 
 ### 8.1 정규분포를 곱하면 더 좁아진다 (교안 9, 10쪽, `b05_gauss_product.py`)
 
@@ -307,11 +307,11 @@ $$\mu = \mu_1 + K(\mu_2 - \mu_1), \qquad \sigma^2 = (1 - K)\,\sigma_1^2, \qquad 
 
 그림 `gauss_product.png`(교안 10쪽): 파랑은 자이로 짐작 10±4도, 주황은 가속도계 16±3도, 검정은 곱한 분포 13.8±2.4도입니다. 검정의 가운데가 주황 쪽에 가깝고, 폭은 둘보다 좁습니다. 교안 10쪽은 이것을 칼만 필터의 한 순간으로 요약했습니다. 짐작(예측) × 측정 → 더 좁은 분포 → 다음 순간으로 넘어갑니다.
 
-직접 해 본 것: 교안 11쪽 과제 3처럼 표준편차2를 1.0으로 바꾸면 "공식: 평균 15.65도, 표준편차 0.97도"이고 수치도 같습니다. 가속도계가 아주 정확해지니 결과가 16도 쪽으로 거의 끌려갑니다($K = 16/17 = 0.94$). 교안 12쪽 확인 문제의 20±2도와 26±2도를 넣으면 "평균 23.00도, 표준편차 1.41도"입니다. 믿음이 같으면 가운데로 가고, 표준편차는 $2/\sqrt{2}$로 줄어듭니다.
+직접 해 본 것: 교안 11쪽 과제 3처럼 `표준편차2`(영문판 `std2`)를 1.0으로 바꾸면 "공식: 평균 15.65도, 표준편차 0.97도"이고 수치도 같습니다. 가속도계가 아주 정확해지니 결과가 16도 쪽으로 거의 끌려갑니다($K = 16/17 = 0.94$). 교안 12쪽 확인 문제의 20±2도와 26±2도를 넣으면 "평균 23.00도, 표준편차 1.41도"입니다. 믿음이 같으면 가운데로 가고, 표준편차는 $2/\sqrt{2}$로 줄어듭니다.
 
 ### 직접 실행과 확인 문제 (교안 11, 12쪽)
 
-교안 11쪽 과제는 세 가지입니다. 1) `b01`, `b02`를 돌려 출력이 화면과 같은지 봅니다. 이 PC에서 같았습니다. 2) `b02`의 치우침을 0.05로 바꿉니다. 3) `b04`의 가속도 잡음을 1.0으로, `b05`의 표준편차2를 1.0으로 바꿔 결과를 먼저 예상하고 돌립니다. 2)와 3)의 결과는 위 절마다 "직접 해 본 것"에 적었습니다. 교안은 "돌리기 전에 결과를 먼저 적어 보고 비교한다"를 권했습니다. 치우침은 가운데만, 잡음은 퍼짐만 바꾼다는 것을 손으로 확인하는 과제입니다.
+교안 11쪽 과제는 세 가지입니다. 1) `b01`, `b02`를 돌려 출력이 화면과 같은지 봅니다. 이 PC에서 같았습니다. 2) `b02`의 치우침을 0.05로 바꿉니다. 3) `b04`의 `가속도_잡음`(영문판 `accel_noise`)을 1.0으로, `b05`의 `표준편차2`(`std2`)를 1.0으로 바꿔 결과를 먼저 예상하고 돌립니다. 교안의 과제는 수업 판의 한국어 이름으로 적혀 있습니다. 그래서 과제를 말할 때는 수업 판 이름을 적고 괄호 안에 영문판 이름을 붙입니다. 2)와 3)의 결과는 위 절마다 "직접 해 본 것"에 적었습니다. 교안은 "돌리기 전에 결과를 먼저 적어 보고 비교한다"를 권했습니다. 치우침은 가운데만, 잡음은 퍼짐만 바꾼다는 것을 손으로 확인하는 과제입니다.
 
 교안 12쪽 확인 문제: "자이로 짐작이 20±2도, 가속도계가 26±2도라면 곱한 분포는?" 답은 "나, 평균 23도, 표준편차 2도보다 작다"입니다. 두 분산이 같으니 $K = 0.5$로 가운데 23도에 오고, $1/\sigma^2 = 1/4 + 1/4$이라 $\sigma = 1.41$도입니다(교안 14쪽). 곱한 분포는 어느 쪽보다도 넓어지지 않습니다.
 
@@ -389,9 +389,9 @@ $$\hat\theta = \underbrace{\frac{\tau s}{\tau s + 1}}_{\text{고역 통과}}\cdo
 ### 8.2 상보 필터 몇 줄 (교안 19, 20쪽, `b06_complementary.py`)
 
 ```python
-def complementary_filter(gyro, accel_pitch_values, alpha):
-    """Predict one step with the gyro, then pull (1 - alpha) toward the accelerometer."""
-    pitch = accel_pitch_values[0]                 # start from one accelerometer reading
+def complementary_filter(gyro: np.ndarray, accel_pitch_values: np.ndarray, alpha: float) -> np.ndarray:
+    """Predict one step with the gyro, then pull (1 - alpha) of the way toward the accelerometer."""
+    pitch = accel_pitch_values[0]                 # take the first value from the accelerometer
     result = []
     for w, a in zip(gyro, accel_pitch_values):
         pitch = alpha * (pitch + w * DT) + (1 - alpha) * a
@@ -451,7 +451,7 @@ $$y_k = \frac{\tau}{\tau + \Delta t}\,y_{k-1} + \frac{\Delta t}{\tau + \Delta t}
 
 같은 $\alpha$라도 센서를 읽는 간격 $\Delta t$가 바뀌면 $\tau$가 달라집니다. 100Hz에서 0.98이던 것을 1000Hz 코드에 그대로 쓰면 $\tau$가 0.049초로 열 배 짧아집니다. 다른 사람의 코드에서 $\alpha$를 가져올 때는 $\Delta t$도 함께 확인합니다(원고 409행).
 
-직접 해 본 것(교안 26쪽 과제 2): 알파 목록을 [0.97, 0.98, 0.99]로 바꾼 결과입니다.
+직접 해 본 것(교안 26쪽 과제 2): `for 알파 in [...]`(영문판 `for alpha in [...]`)의 목록을 [0.97, 0.98, 0.99]로 바꾼 결과입니다.
 
 ```text
   알파  | 시간 상수 | 오차 RMS | 떠는 구간 RMS
@@ -553,7 +553,7 @@ $$P^- = \frac{P^- R}{P^- + R} + Q \;\Longrightarrow\; (P^-)^2 = Q P^- + Q R \;\L
 표의 다른 두 열도 $K$로 어림할 수 있습니다. 교안에 없는 계산입니다.
 
 - 따라잡기: $K$가 일정하면 벽이 옮긴 뒤의 오차는 걸음마다 $(1-K)$배가 됩니다. $0.2(1-K)^k < 0.01$에서 $k > \ln 0.05 / \ln(1-K)$입니다. $K = 0.390$이면 6.1번, $K = 0.766$이면 2.1번이라 표의 6번, 3번과 맞습니다. $K$가 작은 줄(56번, 24번)은 잡음이 결과를 흔들어서 어림(60번, 19번)과 조금 다릅니다.
-- 흔들림: 안정된 뒤의 추정 $x_k = (1-K)x_{k-1} + K z_k$는 잡음의 분산 $\sigma^2$을 $\frac{K}{2-K}\sigma^2$로 줄입니다. $K = 0.390$이면 $0.02\sqrt{0.390/1.610} = 9.8$mm로 표의 8.9mm 근처입니다. 40개로 잰 값이라 어림과 조금 다릅니다.
+- 흔들림: 안정된 뒤의 추정 $x_k = (1-K)x_{k-1} + K z_k$는 잡음의 분산 $\sigma^2$을 $\frac{K}{2-K}\sigma^2$로 줄입니다. $K = 0.390$이면 $0.02\sqrt{0.390/1.610} = 9.8$mm로 표의 8.9mm 근처입니다. 표의 값은 어느 줄에서나 이 어림보다 조금 작습니다. 마지막 40개 안에서만 잰 표준편차이기 때문입니다. 이웃한 추정은 서로 닮아 있어서 짧은 구간 안의 흔들림은 오래 지켜본 흔들림보다 작게 나오고, $K$가 작을수록 더 그렇습니다. $K = 0.049$인 줄은 어림 3.2mm에 표 2.4mm입니다(40개 구간에서 기대되는 값은 2.1mm).
 
 | | $Q$를 작게 | $Q$를 크게 |
 |---|---|---|
@@ -580,7 +580,7 @@ $R$은 반대 방향으로 같은 일을 합니다. 상보 필터에서 $\alpha$
 
 ### 직접 실행과 확인 문제 (교안 26, 27쪽)
 
-교안 26쪽 과제: 1) `b06`, `b07`을 돌려 그림과 표를 확인합니다. 2) `b07`의 알파 목록을 [0.97, 0.98, 0.99]로 바꿉니다(위 결과: 전체는 0.97, 떠는 구간은 0.99가 가장 좋음). 3) `b09`의 R을 0.01²로 바꿉니다(위 결과: 4번 만에, $K$ 0.618).
+교안 26쪽 과제: 1) `b06`, `b07`을 돌려 그림과 표를 확인합니다. 2) `b07`의 α 목록(`for 알파 in [...]`, 영문판 `for alpha in [...]`)을 [0.97, 0.98, 0.99]로 바꿉니다(위 결과: 전체는 0.97, 떠는 구간은 0.99가 가장 좋음). 3) `b09`의 R을 0.01²로 바꿉니다(위 결과: 4번 만에, $K$ 0.618).
 
 교안 27쪽 확인 문제: "칼만 필터가 측정을 거의 무시하고 있다. 가장 그럴듯한 원인은?" 답은 "가, Q가 너무 작다"입니다. $Q$가 작으면 $P$가 작게 머물러 $K = P/(P+R)$가 0에 가까워집니다. R이 너무 작으면 반대로 측정을 과하게 믿고, 측정을 자주 하는 것은 측정을 무시하게 만들지 않으며, 처음 $P$가 크면 처음에 측정을 더 많이 믿습니다.
 
@@ -643,14 +643,16 @@ $$FPF^\top = \begin{bmatrix} \sigma_p^2 + \Delta t^2\sigma_v^2 & \Delta t\,\sigm
 ### 8.4 칼만도구.py: 예측과 갱신 두 함수 (교안 33쪽)
 
 ```python
-def predict(x, P, F, Q, B=None, u=None):
-    """Look one step ahead with the motion model. P moves with F and grows by Q."""
+def predict(x: np.ndarray, P: np.ndarray, F: np.ndarray, Q: np.ndarray,
+            B: np.ndarray | None = None, u: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Look one step ahead with the motion model. The uncertainty P is carried by F and grows by Q."""
     x = F @ x if B is None else F @ x + B @ u
     P = F @ P @ F.T + Q
     return x, P
 
-def update(x, P, z, H, R):
-    """Correct with the measurement z. Also return the innovation and its covariance S."""
+def update(x: np.ndarray, P: np.ndarray, z: np.ndarray, H: np.ndarray,
+           R: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Correct with the measurement z. Return the corrected state and covariance, the innovation (measured - expected) and its covariance S."""
     innovation = z - H @ x
     S = H @ P @ H.T + R
     K = P @ H.T @ np.linalg.inv(S)          # Kalman gain
@@ -680,10 +682,11 @@ $$K = \begin{bmatrix} \sigma_p^2/(\sigma_p^2 + R) \\ \sigma_{pv}/(\sigma_p^2 + R
 DT = 0.1
 TIMES = np.arange(0, 30, DT)                                       # 300 samples
 TRUE_VELOCITY = 0.5 + 0.3 * np.sin(0.5 * TIMES)                    # m/s
-TRUE_POSITION = 0.5 * TIMES - 0.6 * np.cos(0.5 * TIMES) + 0.6      # integral of the velocity (m)
+TRUE_POSITION = (0.5 * TIMES - 0.6 * np.cos(0.5 * TIMES) + 0.6)    # the integral of the velocity (m)
 MEASUREMENTS = TRUE_POSITION + np.random.default_rng(1).normal(0, 0.1, len(TIMES))
 
-def constant_velocity_model(q):
+def constant_velocity_model(q: float) -> tuple[np.ndarray, np.ndarray]:
+    """F for the state [position, velocity], and Q for an acceleration that changes at random with strength q."""
     F = np.array([[1, DT], [0, 1]])
     Q = q * np.array([[DT**4 / 4, DT**3 / 2], [DT**3 / 2, DT**2]])
     return F, Q
@@ -733,9 +736,9 @@ $q = 0.1$의 뜻: 무작위 가속도의 표준편차로는 $\sqrt{0.1} = 0.32$m
 
 | q | 위치 RMS(측정 0.093m) | 속도 RMS | 필터가 말하는 σ: 위치, 속도 | 판정 |
 |---|---|---|---|---|
-| 0.01 | 0.099m | 0.145m/s | 0.036m, 0.037m/s | σ가 실제보다 작다. 과신 |
-| 0.1(수업 값) | 0.046m | 0.087m/s | 0.047m, 0.086m/s | 정직하다 |
-| 10.0 | 0.056m | 0.218m/s | 0.074m, 0.454m/s | σ가 실제보다 크다. 겁이 많음 |
+| 0.01 | 0.099m | 0.145m/s | 0.036m, 0.037m/s | σ가 실제보다 작습니다(과신) |
+| 0.1(수업 값) | 0.046m | 0.087m/s | 0.047m, 0.086m/s | 정직합니다 |
+| 10.0 | 0.056m | 0.218m/s | 0.074m, 0.454m/s | σ가 실제보다 큽니다(겁이 많음) |
 
 $q = 0.01$에서는 필터가 "속도가 거의 변하지 않는다"고 과하게 믿어서 참 속도의 변화를 늦게 따라가고, 위치 RMS(0.099m)가 측정(0.093m)보다도 나빠졌습니다. 그러면서 자기 오차는 0.036m라고 말합니다. $q = 10$에서는 측정을 거의 그대로 따라가서 속도가 흔들리고, 필터는 자기 오차를 실제보다 크게 말합니다. 정직한 것은 $q = 0.1$뿐입니다.
 
@@ -785,7 +788,7 @@ $Q$의 두 칸은 이렇게 정했습니다. 피치 칸은 자이로 잡음 0.01
 
 그림 `gyro_bias_kf.png`(교안 39쪽): 왼쪽은 피치 오차입니다. 파랑(상보 필터)은 0보다 위에서 오르내리고, 빨강(칼만)은 0 주변에 모입니다. 오른쪽은 추정한 치우침과 분홍 ±2σ 띠, 검은 점선(참 치우침 0.02)입니다. 처음 1초에 치우침 추정이 크게 내려갔다 돌아옵니다. 이 PC에서 재니 0.58초에 -0.141rad/s까지 내려갔고, 5초에 0.0191, 10초에 0.0207이었습니다. 첫 가속도계 값이 9도 가까이 틀렸던 탓에 그 차이를 잠시 치우침 탓으로 본 것입니다(원고 725행).
 
-직접 해 본 것(교안 41쪽 과제 3): `센서_더하기`에 `자이로_치우침=0.05`를 준 결과입니다.
+직접 해 본 것(교안 41쪽 과제 3): `센서_더하기`에 `자이로_치우침=0.05`를 준 결과입니다(영문판으로는 `add_sensor_errors`에 `gyro_bias=0.05`).
 
 ```text
 상보 필터     : 오차 RMS 1.39도, 평균 오차 +1.29도
@@ -856,18 +859,18 @@ $$f(x) \approx f(\hat x) + F\,(x - \hat x), \qquad F = \left.\frac{\partial f}{\
 ### 8.5 바퀴로봇.py: 움직임 모델과 그 잡음 (교안 48쪽)
 
 ```python
-def wrap_angle(a):
-    """Fold an angle into [-pi, pi)."""
-    return (a + np.pi) % (2 * np.pi) - np.pi
+def wrap_angle(angle: float | np.ndarray) -> float | np.ndarray:
+    """Fold an angle into the range -π <= angle < π."""
+    return (angle + np.pi) % (2 * np.pi) - np.pi
 
-def move(state, distance, turn):
-    """Motion model f: move by the odometry distance (m) and turn (rad)."""
-    x, y, th = state
-    mid = th + turn / 2                       # assume the robot moved along the mid-turn heading
-    return np.array([x + distance * np.cos(mid), y + distance * np.sin(mid), wrap_angle(th + turn)])
+def move(state: np.ndarray, distance: float, turn: float) -> np.ndarray:
+    """Motion model f: move by the distance (m) and the turn (rad) that the odometry reported."""
+    x, y, theta = state
+    mid_heading = theta + turn / 2                       # assume the robot moved along the heading halfway through the turn
+    return np.array([x + distance * np.cos(mid_heading), y + distance * np.sin(mid_heading), wrap_angle(theta + turn)])
 
-def motion_noise(state, distance, turn):
-    """Odometry noise (5 % of the distance, 5 % of the turn + 0.05 rad per metre) as a state-space Q."""
+def motion_noise(state: np.ndarray, distance: float, turn: float) -> np.ndarray:
+    """Carry the odometry noise (5% of the distance; 5% of the turn + 0.05 rad per metre) into the state space as Q."""
     M = np.diag([(0.05 * abs(distance) + 1e-4) ** 2, (0.05 * abs(turn) + 0.05 * abs(distance)) ** 2])
     _, V = motion_jacobian(state, distance, turn)
     return V @ M @ V.T
@@ -888,15 +891,16 @@ $$F = \frac{\partial f}{\partial [x, y, \theta]} = \begin{bmatrix} 1 & 0 & -d\si
 ### 8.5 표지 측정 모델과 EKF 갱신 (교안 49쪽)
 
 ```python
-def observe_landmark(state, landmark):
-    """Measurement model h: [range (m), bearing (rad)] of the landmark seen from the robot."""
+def observe_landmark(state: np.ndarray, landmark: np.ndarray) -> np.ndarray:
+    """Measurement model h: [range (m), bearing (rad)] of the landmark as seen from the robot."""
     dx, dy = landmark[0] - state[0], landmark[1] - state[1]
     return np.array([np.hypot(dx, dy), wrap_angle(np.arctan2(dy, dx) - state[2])])
 
-def ekf_update(x, P, z, landmark, R):
+def ekf_update(x: np.ndarray, P: np.ndarray, z: np.ndarray, landmark: np.ndarray,
+               R: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     H = landmark_jacobian(x, landmark)             # Jacobian at the current x
     innovation = z - observe_landmark(x, landmark) # the original function
-    innovation[1] = wrap_angle(innovation[1])      # fold the bearing difference too
+    innovation[1] = wrap_angle(innovation[1])      # the bearing difference must be folded into -π..π too
     S = H @ P @ H.T + R
     K = P @ H.T @ np.linalg.inv(S)
     x = x + K @ innovation
@@ -918,15 +922,15 @@ $$H = \begin{bmatrix} -dx/r & -dy/r & 0 \\ dy/q & -dx/q & -1 \end{bmatrix}$$
 
 위의 예에 넣으면 $H = \begin{bmatrix} -0.894 & 0.447 & 0 \\ -0.2 & -0.4 & -1 \end{bmatrix}$이고, 아래 `b13`의 출력과 같습니다. 둘째 줄 마지막의 $-1$은 "로봇 방향이 1rad 커지면 표지는 1rad 오른쪽(음의 방향)에 보인다"는 뜻입니다(원고 879행).
 
-`ekf_update`는 혁신의 방향 칸과 고친 상태의 $\theta$를 한 번 더 접습니다. $R$은 [거리, 방향] 순서이고 방향 잡음은 라디안으로 바꾼 뒤 제곱합니다(`np.deg2rad(2.0) ** 2`). `ekf_predict`는 $F$로 $P$를 옮기고 $Q = VMV^\top$에 `Q_배율`(5차시에서 $Q$를 일부러 틀리게 할 때 씀)을 곱해 더합니다.
+`ekf_update`는 혁신의 방향 칸과 고친 상태의 $\theta$를 한 번 더 접습니다. $R$은 [거리, 방향] 순서이고 방향 잡음은 라디안으로 바꾼 뒤 제곱합니다(`np.deg2rad(2.0) ** 2`). `ekf_predict`는 $F$로 $P$를 옮기고 $Q = VMV^\top$에 `q_scale`(수업 판 `Q_배율`, 5차시에서 $Q$를 일부러 틀리게 할 때 씀)을 곱해 더합니다.
 
 ### 8.5 야코비안 검산: 손 미분과 중앙 차분 (교안 50쪽, `b13_jacobian_check.py`)
 
 야코비안을 손으로 적으면 부호 하나 틀리기 쉽고, 틀려도 오류 없이 필터가 조금 이상하게 돌 뿐이라 찾기 어렵습니다(원고 835행). 그래서 공식을 쓴 뒤에는 3장 3.5절의 중앙 차분(central difference)으로 검산합니다.
 
 ```python
-def numerical_jacobian(func, state, h=1e-6):
-    """Move one entry at a time by +-h, as in chapter 3.5 (central difference)."""
+def numerical_jacobian(func, state: np.ndarray, h: float = 1e-6) -> np.ndarray:
+    """Move one entry at a time by ±h, as in chapter 3, section 3.5 (central difference)."""
     columns = []
     for i in range(len(state)):
         d = np.zeros(len(state))
@@ -979,12 +983,13 @@ H 공식과 수치의 가장 큰 차이: 2.7e-10
 로봇이 원점에서 출발해 0.1초마다 오도메트리(이동 0.06m, 회전 0.012rad)를 받으며 5초 동안 완만한 곡선을 달립니다. 참 움직임에는 오도메트리 잡음(이동 5%, 회전 0.004rad)을 섞었습니다. 5초 동안은 예측만 하고, 마지막에 표지 (3.5, 2.0)을 딱 한 번 봅니다.
 
 ```python
-true_state, x = np.zeros(3), np.zeros(3)
-P = np.diag([0.01**2, 0.01**2, np.deg2rad(1) ** 2])
-for k in range(1, 51):                               # odometry every 0.1 s for 5 s
+true_state = np.array([0.0, 0.0, 0.0])
+x, P = true_state.copy(), np.diag([0.01**2, 0.01**2, np.deg2rad(1) ** 2])
+for k in range(1, 51):                                # odometry every 0.1 s, for 5 seconds
     distance, turn = 0.06, 0.012
     true_state = move(true_state, distance * rng.normal(1, 0.05), turn + rng.normal(0, 0.004))
     x, P = ekf_predict(x, P, distance, turn)
+landmark = np.array([3.5, 2.0])
 z = observe_landmark(true_state, landmark) + rng.normal(0, np.sqrt(np.diag(LANDMARK_R)))
 x, P, innovation, _ = ekf_update(x, P, z, landmark, LANDMARK_R)
 ```
@@ -1014,15 +1019,15 @@ EKF의 "가까이서 보면 곧다"는 가정은 불확실성이 작을 때만 �
 ```python
 mean = np.zeros(3)
 P = np.diag([0.02**2, 0.02**2, np.deg2rad(30) ** 2])
-# (1) draw 5000 points and move each one (how a particle filter works): the real distribution
-moved_points = np.array([move(p, 1.0, 0.0) for p in rng.multivariate_normal(mean, P, 5000)])
-# (2) EKF: move the mean, move the covariance with the Jacobian
+# (1) Draw 5000 points and move each one (the particle filter way). This shows the real distribution
+moved_points = np.array([move(p, 1.0, 0.0) for p in np.random.default_rng(0).multivariate_normal(mean, P, 5000)])
+# (2) EKF: move the mean as it is, and carry the covariance with the Jacobian
 F, _ = motion_jacobian(mean, 1.0, 0.0)
 ekf = (move(mean, 1.0, 0.0)[:2], (F @ P @ F.T)[:2, :2])
-# (3) the UKF way: move a few sigma points, then measure their mean and covariance
+# (3) The UKF way: move only 7 representative points (sigma points), then measure the mean and covariance again
 L = np.linalg.cholesky(3 * P)
 sigma_points = np.array([move(mean + sign * L[:, i], 1.0, 0.0) for sign in [1, -1] for i in range(3)])[:, :2]
-ukf = (sigma_points.mean(axis=0), np.cov(sigma_points.T, bias=True))
+ukf = (sigma_points.mean(axis=0), np.cov(sigma_points.T, bias=True))     # the case where the centre point has weight 0
 ```
 
 직접 실행 출력입니다(원고, 교안 52쪽, 강의실 서버와 같음).
@@ -1047,7 +1052,7 @@ UKF(무향 칼만 필터, unscented Kalman filter)의 방식은 함수를 펴는
 2. 평균에 $L$의 열을 더하고 빼서 점 $2n = 6$개를 만듭니다. 여기서는 $P$가 대각선이라 열이 축 방향입니다. 위치 축으로 $\pm\sqrt{3} \times 0.02 = \pm 0.035$m, 방향 축으로 $\pm\sqrt{3} \times 30° = \pm 52°$입니다.
 3. 여섯 점을 `move`로 1m 옮기고, 같은 무게(1/6씩)로 평균과 공분산을 잽니다(`np.cov(..., bias=True)`는 $n$으로 나눔). 방향 ±52도의 두 점은 원 위의 $x = \cos 52° = 0.616$m에 떨어지고, 나머지 네 점은 $x$가 1.035, 0.965, 1, 1이라서 평균은 $(1.035 + 0.965 + 1 + 1 + 0.616 + 0.616)/6 = 0.872$m입니다. 바나나의 휨이 평균에 들어갑니다.
 
-코드 주석의 "시그마 점 7개"는 가운데 점(평균 그 자체)까지 센 수입니다. 표준 형태는 $2n + 1 = 7$개 점에 무게를 주는데, 가운데 점의 무게를 0으로 두는 가장 단순한 경우라서 6개만 계산에 들어갑니다(코드 주석 "가운데 점의 가중치는 0으로 둔 경우", 원고 1016행). 교안 52쪽 글머리의 "시그마 점 6개"가 실제로 쓴 점의 수입니다.
+코드 주석의 "7 representative points (sigma points)"(수업 판 "대표 점(시그마 점) 7개")는 가운데 점(평균 그 자체)까지 센 수입니다. 표준 형태는 $2n + 1 = 7$개 점에 무게를 주는데, 가운데 점의 무게를 0으로 두는 가장 단순한 경우라서 6개만 계산에 들어갑니다(코드 주석 "the case where the centre point has weight 0", 수업 판 "가운데 점의 가중치는 0으로 둔 경우", 원고 1016행). 교안 52쪽 글머리의 "시그마 점 6개"가 실제로 쓴 점의 수입니다.
 
 그림 `banana.png`(교안 53쪽): 회색 점 5000개가 휜 바나나를 이루고, 파란 EKF 2σ 타원은 $x = 1$에 세로로 가늘게 서서 바나나를 벗어납니다. 빨간 시그마 점 타원은 바나나의 가운데($x \approx 0.87$)를 감싸고, ×가 옮긴 시그마 점입니다.
 
@@ -1122,12 +1127,16 @@ $$\mathrm{NIS} = \nu^\top S^{-1}\nu$$
 
 ```python
 H = np.array([[1.0, 0.0]])
-for label, q, r_value in [("right (q 0.1, R 0.1^2)", 0.1, 0.1**2), ("R too small", 0.1, 0.02**2),
+for label, q, r_value in [("correct (q 0.1, R 0.1²)", 0.1, 0.1**2), ("R too small", 0.1, 0.02**2),
                           ("R too large", 0.1, 0.5**2), ("q too small", 1e-4, 0.1**2)]:
     ...
-    x, P, innovation, S = update(x, P, np.array([z]), H, R)
-    nis_values.append(float(innovation @ np.linalg.inv(S) @ innovation))
-outside = np.mean(nis_values > 4)                 # the same as |innovation| > 2 sqrt(S)
+    for z in MEASUREMENTS:
+        x, P = predict(x, P, F, Q)
+        x, P, innovation, S = update(x, P, np.array([z]), H, R)
+        innovations.append(innovation[0])
+        nis_values.append(float(innovation @ np.linalg.inv(S) @ innovation))    # size of the innovation measured with S
+    innovations, nis_values = np.array(innovations[10:]), np.array(nis_values[10:])
+    outside = np.mean(nis_values > 4)                                      # the same as |innovation| > 2√S
 ```
 
 직접 실행 출력입니다(원고, 교안 61쪽, 강의실 서버와 같음).
@@ -1210,8 +1219,8 @@ TICKS_PER_TURN = 4096                          # wheel encoder (the same count a
 DT, LANDMARK_PERIOD = 0.1, 0.5                 # odometry at 10 Hz, landmark measurements at 2 Hz
 VIEW_RANGE, VIEW_HALF_ANGLE = 4.0, np.deg2rad(60)
 
-def command(t):
-    """Figure eight: circles of radius 1.2 m to the left and right, switching every 25 s."""
+def command(t: float) -> tuple[float, float]:
+    """Figure-eight path: every 25 s it switches between a left and a right circle (radius 1.2 m). The speed surges up and down."""
     v = 0.3 + 0.15 * np.sin(3 * t)
     return v, (1 if (t // 25) % 2 == 0 else -1) * v / 1.2
 ```
@@ -1251,7 +1260,9 @@ $$\omega_L = \frac{v - \omega b/2}{r}, \qquad \omega_R = \frac{v + \omega b/2}{r
 ### 8.8 실습도구.py: EKF 돌리기 (교안 65쪽, `실습도구.py`)
 
 ```python
-def run_ekf(log, use_landmarks=(0, 1, 2, 3), q_scale=1.0, r_scale=1.0):
+def run_ekf(log: dict, use_landmarks: tuple[int, ...] = (0, 1, 2, 3), q_scale: float = 1.0,
+            r_scale: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+    """Predict with the odometry and update with every visible landmark. Return the estimated path and the covariance of every step."""
     x, P = np.zeros(3), np.diag([0.01**2, 0.01**2, np.deg2rad(1.0) ** 2])
     estimates, covariances = [], []
     for (distance, turn), seen in zip(log["odometry"], log["landmarks"]):
@@ -1309,8 +1320,8 @@ EKF의 방향 오차는 가장 클 때 21도(교안 18.65도)입니다. 언제, 
 estimates, covariances = run_ekf(log)
 error = estimates - true_path
 error[:, 2] = wrap_angle(error[:, 2])
-std = np.sqrt(np.diagonal(covariances, axis1=1, axis2=2))
-nees = np.array([e @ np.linalg.solve(P, e) for e, P in zip(error, covariances)])
+stds = np.sqrt(np.diagonal(covariances, axis1=1, axis2=2))
+nees = np.array([e @ np.linalg.solve(P, e) for e, P in zip(error, covariances)])   # size of the error measured with P
 ```
 
 직접 실행 출력입니다(이 PC, MuJoCo 4.0.1).
@@ -1341,7 +1352,7 @@ $$\mathrm{NEES} = e^\top P^{-1} e$$
 
 그림 `ekf_consistency.png`(교안 67쪽): 위부터 x, y(m), 방향(도)의 EKF 오차(빨강)와 필터가 말한 ±2σ 띠(회색)입니다. 5초 무렵 방향 오차가 -20도 근처까지 튀고, 위치 오차도 띠를 크게 벗어났다가 20초 무렵 띠 안으로 돌아옵니다. 그 뒤로는 오차가 대부분 띠 안에 있습니다.
 
-직접 해 본 것(교안 69쪽 과제 3): `run_ekf`에 `Q_배율=10.0`을 준 결과입니다.
+직접 해 본 것(교안 69쪽 과제 3): `ekf_돌리기`에 `Q_배율=10.0`을 준 결과입니다(영문판으로는 `run_ekf`에 `q_scale=10.0`).
 
 ```text
 x: 오차가 ±2σ 안에 든 비율 91.9%
@@ -1357,8 +1368,14 @@ $Q$를 10배로 키우니 필터가 미끄러짐을 받아들일 만큼 불확�
 같은 기록에 설정만 바꿔 EKF를 다시 돌립니다.
 
 ```python
-cases = {"base (4 landmarks)": {}, "2 landmarks (top)": {"use_landmarks": (0, 1)}, "1 landmark": {"use_landmarks": (0,)},
-         "Q 100x smaller": {"q_scale": 0.01}, "Q 100x larger": {"q_scale": 100.0}, "R 100x smaller": {"r_scale": 0.01}}
+cases = {
+    "default (4 landmarks)": {},
+    "2 landmarks (top)": {"use_landmarks": (0, 1)},
+    "1 landmark": {"use_landmarks": (0,)},
+    "Q 100 times smaller": {"q_scale": 0.01},
+    "Q 100 times larger": {"q_scale": 100.0},
+    "R 100 times smaller": {"r_scale": 0.01},
+}
 for label, settings in cases.items():
     estimates, _ = run_ekf(log, **settings)
 ```
@@ -1395,9 +1412,9 @@ for label, settings in cases.items():
 
 ### 직접 실행과 확인 문제 (교안 69, 70쪽)
 
-교안 69쪽 과제: 1) `b20`, `b21`을 돌려 그림 두 장을 확인합니다. 2) `b22`에 "표지 2개(아래쪽)"(`쓸_표지` (2, 3))와 "R을 100배 크게"(`R_배율` 100.0)를 더합니다(위 결과). 3) `b21`의 `ekf_돌리기`에 `Q_배율=10.0`을 줍니다(위 결과: ±2σ 안 92~98%, NEES 4.32, 20초 이후 1.69).
+교안 69쪽 과제: 1) `b20`, `b21`을 돌려 그림 두 장을 확인합니다. 2) `b22`에 "표지 2개(아래쪽)"(`쓸_표지` (2, 3), 영문판 `use_landmarks`)와 "R을 100배 크게"(`R_배율` 100.0, 영문판 `r_scale`)를 더합니다(위 결과). 3) `b21`의 `ekf_돌리기`(영문판 `run_ekf`)에 `Q_배율=10.0`(`q_scale=10.0`)을 줍니다(위 결과: ±2σ 안 92~98%, NEES 4.32, 20초 이후 1.69).
 
-교안 70쪽 확인 문제: "진짜 로봇에서 NIS 평균이 15, 혁신 평균이 한쪽으로 치우쳐 있다. 먼저 의심할 것은?" 답은 "나, Q가 너무 작다(움직임 모델 과신)"입니다. `b16`의 "q를 너무 작게" 줄(NIS 15.76, 혁신 평균 -0.048m)과 같은 모습입니다. R이 너무 크면 NIS가 1보다 작아지고, 잘 맞는 필터는 NIS가 1 근처입니다.
+교안 70쪽 확인 문제: "진짜 로봇에서 NIS 평균이 15, 혁신 평균이 한쪽으로 치우쳐 있다. 먼저 의심할 것은?" 답은 "나, Q가 너무 작다(움직임 모델 과신)"입니다. `b16`의 "q를 너무 작게" 줄(NIS 15.76, 혁신 평균 -0.048m)과 같은 모습입니다. R이 너무 크면 NIS가 1보다 작아집니다(`b16`의 0.13). 센서가 필터에 적은 R보다 정확한 경우도 같은 쪽이라 NIS가 작아집니다. 잘 맞는 필터는 NIS가 1 근처입니다.
 
 ### 5차시 정리 (교안 71~73쪽)
 

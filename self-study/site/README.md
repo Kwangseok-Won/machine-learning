@@ -96,6 +96,16 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 
 ## 게시하는 법
 
+2026-12-02 오후부터 Artifact 도구가 없어서 MCP 서버 `claude-artifacts`로 게시합니다(판 31부터). 아래가 지금의 순서이고, 그 아래 "예전 순서"는 판 30까지의 기록입니다.
+
+1. `get_artifact`로 사이트(slug `6bb4fdba-0d78-4ee1-a976-0da73773178a`)의 지금 판 id를 읽고, `list_files`로 올라가 있는 파일과 sha256을 봅니다.
+2. 보내는 HTML 파일은 모두 끝까지 읽습니다(`out/index.html`도 포함). 바뀐 페이지는 게시본과의 차이를 모두 읽습니다. 게시본은 `read_file`에 `paths`를 주면 스크래치 폴더에 파일로 저장되어, 내용을 화면에 쏟지 않고 비교할 수 있습니다.
+3. `publish_files`에 `slug`, `base_version`(지금 판 id)과 `files`를 줍니다. `files`에는 `index.html`과 이번에 더하거나 바뀐 파일만 `{as: <게시 경로>, path: <out 아래의 절대 경로>}`로 넣습니다. 넣지 않은 파일은 그대로 남습니다. `title`, `icon`, `contract`는 넘기지 않고 `mode`도 주지 않습니다. `slug` 없이 부르면 artifact가 하나 더 생기므로 그렇게 부르지 않습니다.
+4. **`out/index.html`은 문서 한 벌이어야 합니다.** 이 서버는 파일을 그대로 올립니다. 예전 Artifact 도구는 주 페이지 앞뒤에 doctype, charset과 viewport meta, 작은 기본 스타일을 붙여 주었고, 그래서 `out/index.html`은 `<title>`로 시작하는 조각이었습니다. 2026-12-02부터 `build_site.py`가 그 뼈대(`MAIN_SKELETON`, 판 30의 게시본에서 읽은 바이트 그대로)를 직접 붙여 씁니다. `test_site.py`가 주 페이지가 뼈대 안에 있는지 봅니다. 그 전에 만든 `out/index.html`(`<title>`로 시작)을 게시하면 charset과 viewport가 없는 페이지가 올라가므로, 게시 전에 `build_site.py index`를 한 번 돌립니다.
+5. 게시한 뒤 보낸 파일 몇 개를 `read_file`로 받아 `out/`과 바이트가 같은지 보고, 판 id를 `R/published.json`과 `STATE.md`에 적습니다.
+
+예전 순서(Artifact 도구, 판 30까지):
+
 1. Artifact `read`로 색인 주소를 읽고, `list_files`로 지금 올라가 있는 파일을 봅니다.
 2. 보내는 HTML 파일은 모두 끝까지 읽습니다(`out/index.html`도 포함).
 3. `file_path`는 늘 `out/index.html`, `url`은 색인 주소입니다. `files`에는 이번에 더하거나 바뀐 파일만 `publish_files.json`에서 골라 지도 형식으로 넣습니다(`site.json`이 바뀌었으면 함께). 넣지 않은 파일은 그대로 남습니다. `mujoco.wasm`은 `application/wasm`입니다. `capabilities`는 넘기지 않습니다. 제목은 `out/index.html`의 `<title>`인 "로봇 수업 자습서"입니다.
