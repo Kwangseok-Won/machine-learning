@@ -11,7 +11,8 @@ States (first word of the line):
   WAIT          the last launch stopped on a usage limit that has not reset yet: do nothing
   HOLD          the last launch stopped before a wave that args.lastWave holds back: do nothing
   DONE          the last launch returned RUN_STATE_COMPLETE
-  STUCK         a stage started MAX_ATTEMPTS times without a result: do not resume, tell the learner
+  STUCK         a stage started MAX_ATTEMPTS times without a result, not counting the starts that a usage limit
+                cut (the launches' output files name those): do not resume, tell the learner
   RESUME        the last launch ended (or died) and the run is not complete: resume it
 
 The state file robotics-next.state.json beside this script holds the script, the args file, the run id, the run's
@@ -98,6 +99,23 @@ def attempts(journal: Path) -> dict:
     return counts
 
 
+LIMIT_CUT = re.compile(r"\[([^\]\s]+)\] failed: You.{0,6}ve hit your")
+
+
+def limit_cuts(launches: list) -> dict:
+    """Per stage label: in how many launches a usage limit ended that stage. Such a start says nothing against the
+    stage, so STUCK does not count it."""
+    cuts = {}
+    for launch in launches:
+        try:
+            text = Path(launch["output"]).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for label in set(LIMIT_CUT.findall(text)):
+            cuts[label] = cuts.get(label, 0) + 1
+    return cuts
+
+
 def newest_change(paths: list) -> float:
     newest = 0.0
     for path in paths:
@@ -128,9 +146,12 @@ def status() -> str:
         return f"HOLD: the run stops before a wave that args.lastWave holds back; raise it to go on; {summary}"
     if not ended and idle < ACTIVE_MINUTES:
         return f"RUNNING: last change {idle:.0f} min ago; {summary}"
-    stuck = sorted(k for k, v in counts.items() if not v["results"] and v["started"] >= MAX_ATTEMPTS)
+    cuts = limit_cuts(launches)
+    stuck = sorted(k for k, v in counts.items()
+                   if not v["results"] and v["started"] - cuts.get(k, 0) >= MAX_ATTEMPTS)
     if stuck:
-        return f"STUCK: {', '.join(stuck)} started {MAX_ATTEMPTS} times or more without a result; {summary}"
+        return (f"STUCK: {', '.join(stuck)} started {MAX_ATTEMPTS} times or more without a result, "
+                f"not counting starts that a usage limit cut; {summary}")
     if ended and "hit your" in text:
         now = datetime.now()
         target = reset_time(text, datetime.fromtimestamp(output.stat().st_mtime))

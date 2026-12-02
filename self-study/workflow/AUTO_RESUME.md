@@ -8,7 +8,7 @@ The learner asked on 2026-12-02: "usage 리셋이 되돌아오는대로 중단�
 When either fires, do this and nothing else. Paths are relative to `C:/opt/sesac/machine-learning-self-study/self-study/`; `PY=C:/opt/sesac/machine-learning/.venv/Scripts/python.exe`.
 
 1. Run `$PY -X utf8 workflow/next_status.py`. It prints one line.
-2. `RUNNING` or `WAIT`: answer with that line and stop.
+2. `RUNNING` or `WAIT`: answer with that line and stop. One exception to `WAIT`: the limit it names belongs to the model the stages ran on. If the session has been switched to another model since (the learner does that; the system notes at the top of a turn name the model), the stages inherit that model and can run now: go on as under `RESUME`. The learner's rule of 2026-12-01 is to work on whichever of Fable 5.2 and Opus 5.5 has usage left, at maximum effort.
 3. `RESUME`:
    1. Commit what the stopped launch left, if anything: `git add self-study` (never `tmp/`, `.claude/`, `.vscode/`, a zip or the answer key; the `.gitignore` files keep the rest out), then a short commit message that names the stages done, then `git push`.
    2. Read `workflow/robotics-next.args.json` and `workflow/robotics-next.state.json`. Call Workflow with `scriptPath` = `C:\opt\sesac\machine-learning-self-study\self-study\workflow\robotics-next.js`, `resumeFromRunId` = the state file's `run_id` and `args` = the JSON object of the args file, unchanged (the args feed the prompts: a changed byte makes finished stages run again).
