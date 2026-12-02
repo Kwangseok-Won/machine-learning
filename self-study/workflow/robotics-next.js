@@ -29,7 +29,7 @@ export const meta = {
 // - If a stage of a wave returns nothing (a usage limit or an error), the run stops after that wave and reports
 //   RUN_STATE_STOPPED. AUTO_RESUME.md says how the main session resumes it; next_status.py counts attempts and
 //   reports STUCK instead of resuming a stage that failed four times.
-// Extended 2026-12-02 at 12:30, after waves 1 to 3 had finished and wave 4 had been cut by the 5-hour limit: the
+// Extended 2026-12-02 at 12:25, after waves 1 to 3 had finished and wave 4 had been cut by the 5-hour limit: the
 // deck of that day (추정과제어_SLAM_PID.pdf, chapters 11 and 12) arrived in the course repository, and the learner
 // sent five references on ICP and log-odds (R/ch11/sources.md). So waves 4 to 11 replace the old waves 4 to 8. The
 // prompts and opts of the eight finished calls (waves 1 to 3) are unchanged, byte for byte, so a resumed run finds
