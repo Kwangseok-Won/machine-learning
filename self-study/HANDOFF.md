@@ -483,7 +483,13 @@
   - 13~15차시를 배운 날을 학습자가 알려 주면 이 아래에 적습니다. `site:joinC`가 이 절을 읽습니다.
   - 팀프로젝트: 수업은 6일차 차례이고, 학습자는 12-02에 1~3일차를 직접 써서 제출합니다. 4~6일차는 미리 준비해 두는 초안입니다. 14:27에 6일차 초안 열 개를 `robo-cleaner` 작업 폴더에 넣었습니다(새 파일 `docs/mechanism.md`, `scripts/check_reach.py`, `docs/img/`의 SVG 셋, 바꾼 파일 `README.md`, `docs/architecture.md`, `docs/functions.md`, `docs/register.md`, `docs/scene.md`). 커밋은 하지 않았습니다. 바꾸기 전 판은 스크래치 `proj-backup-1202b/`에 있고, 다음 맞춤의 기준은 `team-install-base-6/`입니다. 저장소 폴더는 Python 제안의 세 파일(`.python-version`, `pyproject.toml`, `uv.lock`)만 `robotics/team/repo/`와 다릅니다.
   - 저장소의 상태(14:27): 올리지 않은 로컬 커밋 셋(`a14555d` 학습자, `6e05d76` 2일차, `f824e56` 3일차). 1일차 문서(`docs/charter.md`, `README.md`, `docs/register.md`)의 고친 판은 커밋되지 않았습니다. 작업 폴더의 `README.md`와 `docs/register.md`는 4~6일차 문서까지 가리킵니다.
-- 2026-12-02 15:00쯤 학습자가 구조 해석(FEA) 링크 셋(Illinois MechSE 블로그, Wikipedia, MIT 3.11의 Roylance 자료)을 보냈습니다. 6일차 교안 15쪽 "전공자는 이렇게 정한다"의 구조 해석과 이어집니다. 읽은 내용은 `robotics/team/sources.md`에 적었고, `robotics/team/notes.md`의 6일차 "교안의 흐름" 끝에 문단 하나와 링크 셋을 더했습니다. 팀 페이지는 자기 폴더에서 다시 빌드했습니다(`team.html`, 오류 없음). 사이트 사본과 게시는 `site:joinC`가 합니다(프롬프트에 적음). Wikipedia는 앞쪽 약 10만 자만 읽었습니다.
+- 2026-12-02 14:45쯤 학습자가 구조 해석(FEA) 링크 셋(Illinois MechSE 블로그, Wikipedia, MIT 3.11의 Roylance 자료)을 보냈습니다. 6일차 교안 15쪽 "전공자는 이렇게 정한다"의 구조 해석과 이어집니다. 읽은 내용은 `robotics/team/sources.md`에 적었고, `robotics/team/notes.md`의 6일차 "교안의 흐름" 끝에 문단 하나와 링크 셋을 더했습니다. 팀 페이지는 자기 폴더에서 다시 빌드했습니다(`team.html`, 오류 없음). 사이트 사본과 게시는 `site:joinC`가 합니다(프롬프트에 적음). Wikipedia는 앞쪽 약 10만 자만 읽었습니다.
+- 2026-12-02 15:00쯤 학습자의 말: "글이 길더라도 정확한 내용을 보장하기 위해 노력". 같은 때 레이저 거리계 링크(Wikipedia, Laser rangefinder)도 왔습니다. 그날 받은 자료 열둘(11장 아홉, 팀프로젝트 셋)을 모두 끝까지 다시 읽고, 적어 둔 사실을 원문과 대조했습니다.
+  - 방법: 위키백과는 API의 절 단위 원문으로 문장마다 맞는지 물었습니다. PDF는 세 도구(pdftotext, PDFium, Ghostscript)의 글을 견주고 쪽을 그림으로 그려 보았습니다. ScienceDirect는 학습자의 브라우저로 발췌 열 개를 모두 읽었습니다. IEEE 논문은 사람 확인 화면을 넘지 않고 arXiv 공개본(2007.07627)으로 초록과 4절의 식을 확인했습니다. Springer 항목은 로그인이 필요해 서지만 확인했습니다.
+  - 고친 것: 위키백과 FEM 글의 1941과 1943은 참고문헌에만 있는 해입니다. 위키백과 ICP 글도 해가 참고문헌에만 있습니다. ScienceDirect는 발췌 하나만 적었던 것을 열 개로 고쳤습니다. Rotella PDF와 Olson 자료에서 틀린 곳을 하나씩 더 찾았습니다. Roylance 자료의 절점과 요소 수는 입력 자료의 마지막 번호라고 고쳐 적었습니다.
+  - 적은 곳: `robotics/ch11/sources.md`(9번 레이저 거리계, 끝의 "읽은 범위와 대조" 표), `robotics/team/sources.md`(같은 표), `robotics/ch11/notes.md`(11.1절 한 문단, 11.3절 6~8번, 두 "더 읽을거리"), `robotics/ch11/STATE.md`("바깥 참고 자료에서 틀린 곳" 4~6번), `robotics/team/notes.md`(6일차 문단의 두 문장). 팀 페이지는 다시 빌드했습니다.
+  - 규칙으로 남긴 곳: `CLAUDE.md`의 Rules에 "끝까지 읽고 대조한다"를 넣었습니다. 실행의 단계들도 이 규칙을 받습니다. `ch11:page`의 프롬프트에 노트가 고쳐졌다고 적었습니다(끝난 19단계와 그 뒤 두 단계의 프롬프트는 그대로).
+  - 학습자가 사람 확인 화면에 막히면 Buster와 hcaptcha-solver를 쓰라고 권했습니다. 사람 확인을 대신 풀거나 넘는 일은 하지 않습니다. 공개본을 찾거나, 학습자가 브라우저에서 글을 복사해 주면 읽습니다.
 - 2026-12-02 14:20쯤 세션 모델이 Fable 5.2로 바뀌어 있었습니다(바꾼 것은 메인 세션이 아님). 단계는 세션 모델을 따릅니다. 세션 모델의 주간 한도가 바닥나면 `args.models`로 결과 없는 단계에만 다른 모델을 줍니다(`AUTO_RESUME.md`).
 
 ## 수업 진도와 자료 (2026-11-17 기준)

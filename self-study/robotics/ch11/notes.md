@@ -191,6 +191,8 @@ $$d = \frac{c\,\Delta t}{2}$$
 
 빛이 벽까지 갔다가 돌아오므로 갔다 온 시간 $\Delta t$ 동안 간 길 $c\,\Delta t$의 절반이 거리입니다. $c = 3 \times 10^8$m/s입니다. 앞 벽 7.25m라면 $\Delta t = 2 \times 7.25 / (3 \times 10^8) = 4.83 \times 10^{-8}$초 $= 48.3$ns입니다. 거리 1cm의 차이는 $2 \times 0.01 / (3 \times 10^8) = 0.067$ns입니다(교안 19쪽). 이렇게 짧은 시간을 재기는 어려워서 값싼 라이다는 시간 대신 삼각측량(triangulation)을 씁니다. 쏜 점, 받은 점, 물체가 이루는 삼각형에서 거리를 구합니다. 돌아온 빛이 센서의 어느 자리에 맺히는지를 보면 됩니다. 교안 7쪽의 표는 ToF가 책의 설명과 MuJoCo 흉내이고, 삼각측량이 RPLIDAR A1과 로봇 청소기의 LDS(laser distance sensor)라고 정리합니다.
 
+학습자가 보낸 위키백과 "Laser rangefinder"(참고 자료 9)도 같은 식을 $D = ct/2$로 싣습니다. 그 글은 레이저로 거리를 재는 방법 넷을 듭니다. 비행 시간, 여러 주파수의 위상 변화, 간섭계, 대기 흡수에 의한 감쇠입니다. 비행 시간 방식에는 1나노초보다 짧은 시간을 재는 회로가 필요하고, 1 mm보다 정밀한 측정에는 삼각측량 같은 다른 방법을 쓴다고 적습니다. 라이다 스캐너가 빔마다 재는 것은 "처음 닿는 물체까지의 거리"라는 설명도 있습니다. 아래 11.1의 레이 캐스팅이 흉내 내는 것이 이것입니다.
+
 교안 7쪽의 값싼 2D 라이다 RPLIDAR A1(Slamtec)의 사양입니다(교안이 Waveshare, Farnell 자료로 2026-11-29 확인).
 
 | 항목 | 값 | 풀어 보기 |
@@ -568,8 +570,9 @@ $$\text{어긋남} \approx \text{거리} \times \text{방향 오차(rad)}$$
 
 ### 더 읽을거리 (11차시)
 
-학습자가 2026-12-02에 보낸 오도메트리 자료 세 개입니다. 요약은 `sources.md` 6~8번에 있습니다.
+학습자가 2026-12-02에 보낸 자료 네 개입니다. 오도메트리 셋과 레이저 거리 측정 하나입니다. 요약은 `sources.md` 6~9번에 있습니다.
 
+- 위키백과, "Laser rangefinder": https://en.wikipedia.org/wiki/Laser_rangefinder. 11.1절의 라이다가 거리를 재는 원리(비행 시간, 위상 변화, 간섭계)와 식 $D = ct/2$를 다룹니다.
 - 위키백과, "Odometry": https://en.wikipedia.org/wiki/Odometry
 - Edwin Olson, "A Primer on Odometry and Motor Control", MIT 6.186(Maslab) 자료, 2007-01-08: https://web.mit.edu/6.186/2007/tutorials/odomtutorial/odomtutorial.pdf. 두 방향 추정을 칼만 필터로 합치는 대목은 Maybeck의 책 1장을 가리킵니다. 3~4절의 모터와 센서(역기전력, PWM, 직교 위상 엔코더)는 7장(하드웨어)과 12장(PID)에 이어집니다.
 - Kevin M. Lynch, Frank C. Park, Modern Robotics(Cambridge University Press) 13.4절 동영상 페이지(Northwestern 대학): https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-4-odometry/
@@ -807,12 +810,14 @@ $$\mathbf{n}_i^\top(\mathbf{p}_i - \mathbf{q}_i) + \alpha\,(p_{ix}n_{iy} - p_{iy
 
 5. 갈래 비교와 로봇용 정리(참고 자료 1): Rusinkiewicz와 Levoy(2001)는 ICP의 여러 갈래를 견준 논문이고, Pomerleau, Colas, Siegwart(2015)는 이동 로봇을 위한 점구름 정합 알고리즘을 정리한 개관입니다. 위키백과가 꼽는 갈래는 점 고르기, 가중치 주기, 이상점 버리기, 오차의 꼴(점과 점, 점과 면) 같은 것입니다. 수업의 ICP를 이 갈래로 읽으면 이렇습니다. 점은 모두 쓰고(13차시의 파티클 필터는 12점마다 하나만 씀), 짝은 가장 가까운 점, 가중치는 모두 같고, 이상점은 고정 한계로 버리고, 오차는 점과 점, 풀기는 SVD 한 번입니다.
 
-6. 빠르고 튼튼한 ICP(참고 자료 2, Zhang, Yao, Deng 2022): 초록만 읽었습니다(`sources.md`). 고전 ICP의 약점은 느린 수렴이고, 이상점, 빠진 데이터, 부분 겹침에도 약합니다. 앞선 Sparse ICP는 튼튼하지만 느립니다. 저자들은 점과 점 ICP를 MM(majorization-minimization) 알고리즘으로 보고 Anderson 가속으로 수렴을 빠르게 하고, Welsch 함수로 만든 튼튼한 오차를 같은 방식으로 풀며, 이 방식을 점과 면 ICP로도 넓혔습니다. 잡음과 부분 겹침이 있는 자료에서 Sparse ICP와 비슷하거나 더 정확하고 적어도 열 배 빠르다고 보고합니다. 세 낱말을 수업 코드로 풀어 봅니다.
+6. 빠르고 튼튼한 ICP(참고 자료 2, Zhang, Yao, Deng 2022): 초록과, arXiv 공개본 4절의 식을 확인했습니다(`sources.md`). 실험 절은 읽지 않았습니다. 고전 ICP의 약점은 느린 수렴이고, 이상점, 빠진 데이터, 부분 겹침에도 약합니다. 앞선 Sparse ICP는 튼튼하지만 느립니다. 저자들은 점과 점 ICP를 MM(majorization-minimization) 알고리즘으로 보고 Anderson 가속으로 수렴을 빠르게 하고, Welsch 함수로 만든 튼튼한 오차를 같은 방식으로 풀며, 이 방식을 점과 면 ICP로도 넓혔습니다. 잡음과 부분 겹침이 있는 자료에서 Sparse ICP와 비슷하거나 더 정확하고 적어도 열 배 빠르다고 보고합니다. 세 낱말을 수업 코드로 풀어 봅니다.
    - MM: 짝을 고정하면 ICP 한 번의 반복은 "대신 풀 쉬운 문제"를 풉니다. 고정한 짝으로 잰 오차 $S(T) = \sum_i \lVert T\mathbf{p}_i - \mathbf{q}_{c(i)}\rVert^2$는 가장 가까운 점으로 잰 참 오차 $E(T) = \sum_i \min_j \lVert T\mathbf{p}_i - \mathbf{q}_j\rVert^2$보다 언제나 크거나 같습니다. 고정한 짝이 가장 가까운 점이 아닐 수 있으니까요. 지금 자리 $T_k$에서는 짝이 가장 가까운 점이라 둘이 같습니다. 그래서 $E(T_{k+1}) \le S(T_{k+1}) \le S(T_k) = E(T_k)$이고, 참 오차는 반복마다 줄거나 그대로입니다. 위에서 올라가는 함수(majorizer)를 내리는(minimization) 셈이라 MM입니다. 수업 코드처럼 0.5m 넘는 짝을 버려도, 버린 짝을 $0.5^2$로 세는 잘린 오차에 대해 같은 부등식이 성립합니다. `b08`에서 잰 잘린 제곱합이 한 번도 늘지 않은 것이 이것입니다(기록은 평균 거리라서 잠깐 늘었음).
    - Anderson 가속: 지난 몇 번의 반복에서 변환이 어떻게 바뀌어 왔는지를 보고 다음 변환을 더 멀리 내다보는 방법입니다. `b08`처럼 미끄러지는 방향으로 같은 쪽으로 조금씩 기어가는 반복을 줄이는 데 맞는 도구입니다.
-   - Welsch 함수: 거리 $r$에 대해 $\psi_\nu(r) = 1 - \exp\!\left(-r^2/(2\nu^2)\right)$ 꼴의 함수입니다. 가까운 짝에서는 $r^2$처럼 커지다가 멀어지면 1에 다가가 더 커지지 않습니다. 그래서 먼 짝(이상점)이 결과를 끌어당기는 힘이 저절로 사라집니다. 수업의 0.5m 한계는 "0.5m 안은 제곱, 밖은 상수"인 딱딱한 자르기이고, Welsch 함수는 그것을 매끄럽게 만든 것으로 볼 수 있습니다.
+   - Welsch 함수: 거리 $r$에 대해 $\psi_\nu(r) = 1 - \exp\!\left(-r^2/(2\nu^2)\right)$ 꼴의 함수입니다(논문의 식 14. $\nu > 0$는 사용자가 정하는 값). 논문은 이 오차를 풀 때 짝마다 가중치 $\exp(-r_i^2/(2\nu^2))$가 붙은 거리 제곱합을 닫힌 꼴로 풉니다. 먼 짝일수록 가중치가 0에 가까워집니다. 가까운 짝에서는 $r^2$처럼 커지다가 멀어지면 1에 다가가 더 커지지 않습니다. 그래서 먼 짝(이상점)이 결과를 끌어당기는 힘이 저절로 사라집니다. 수업의 0.5m 한계는 "0.5m 안은 제곱, 밖은 상수"인 딱딱한 자르기이고, Welsch 함수는 그것을 매끄럽게 만든 것으로 볼 수 있습니다.
 
-7. 강체와 비강체(참고 자료 3, ScienceDirect Topics 개관의 첫 발췌): Hua 외(Spectral Geometry of Shapes, 2020)의 한 장이 ICP를 Besl과 McKay가 소개한 공간 기반 정합의 대표 방법으로 들고, 휘고 늘어난 해마 표면 모형에서는 강체 ICP가 위아래 끝을 맞추지 못한다는 비교를 보입니다. 강체 ICP는 모양이 같은 두 스캔 사이의 회전과 이동을 찾는 도구입니다. 방의 벽처럼 변하지 않는 것을 두 번 잰 라이다 스캔이 그 경우입니다. 사람이 지나가거나 가구를 옮긴 장면은 이 가정을 깹니다(교안 33쪽 현장 사례).
+7. 강체와 비강체(참고 자료 3, ScienceDirect Topics 개관의 발췌 열 개 가운데 다섯째): Hua 외(Spectral Geometry of Shapes, 2020)의 한 장이 ICP를 Besl과 McKay가 소개한 공간 기반 정합의 대표 방법으로 들고, 휘고 늘어난 해마 표면 모형에서는 강체 ICP가 위아래 끝을 맞추지 못한다는 비교를 보입니다. 강체 ICP는 모양이 같은 두 스캔 사이의 회전과 이동을 찾는 도구입니다. 방의 벽처럼 변하지 않는 것을 두 번 잰 라이다 스캔이 그 경우입니다. 사람이 지나가거나 가구를 옮긴 장면은 이 가정을 깹니다(교안 33쪽 현장 사례).
+
+8. 처음 값, 짝 버리기, 점과 선(참고 자료 3의 넷째와 아홉째 발췌): 자율주행 차의 위치 추정을 다룬 넷째 발췌(Zhou 외, 2022)는 ICP에 좋은 처음 값이 필요하고, 처음 값이 나쁘면 전체 최적 대신 국소 최적에 빠진다고 적습니다. 교안의 "처음 추측이 중요하다"와 같은 말입니다. 풀이도 수업과 같이 SVD입니다. 거리가 너무 먼 짝과 가장자리 점이 든 짝은 걸러야 한다고 합니다. 점구름 라이브러리 PCL에서 미리 정하는 값도 수업의 `icp` 인자와 짝이 맞습니다. 최대 반복 수(`max_iter`), 멈춤 문턱(`tol`), 짝으로 인정하는 가장 먼 거리(`pair_limit`, 수업은 0.5m)입니다. 발췌는 마지막 값이 결과에 큰 영향을 준다고 적습니다. 아홉째 발췌(Du 외, 2023)는 Censi의 점과 선 ICP(PLICP)가 더 적은 반복으로 더 정확하지만 처음 어긋남이 아주 크면 덜 믿을 만하다고 적습니다. 위 3번에서 직접 해 본 결과와 같은 방향입니다. 같은 발췌는 ICP와 그 갈래가 정확도, 수렴 속도, 안정성을 한꺼번에 보장하기는 아직 어렵다고 맺습니다.
 
 ### 11.4 모눈종이에 칠하는 지도, 점유 격자 (교안 28쪽, `격자도구.py`)
 
@@ -1030,9 +1035,9 @@ for poses, count, title in [(true_poses, 1, "one scan"), (true_poses, 85, "true 
 학습자가 2026-12-02에 보낸 자료 다섯 개입니다. 요약은 `sources.md` 1~5번에 있습니다.
 
 - 위키백과, "Iterative closest point": https://en.wikipedia.org/wiki/Iterative_closest_point
-- J. Zhang, Y. Yao, B. Deng, "Fast and Robust Iterative Closest Point", IEEE TPAMI 44(7):3450-3466, 2022, doi:10.1109/TPAMI.2021.3054619: https://ieeexplore.ieee.org/document/9336308 (사람 확인 화면 때문에 자동으로 읽지 못함. 저자 원고: https://orca.cardiff.ac.uk/id/eprint/137995/)
-- ScienceDirect Topics, "Iterative Closest Point Algorithm": https://www.sciencedirect.com/topics/engineering/iterative-closest-point-algorithm (자동 요청이 막혀 첫 발췌만 읽음)
-- Z. Zhang, "Iterative Closest Point (ICP)", Computer Vision(Springer, Cham, 2021), 718-720쪽, doi:10.1007/978-3-030-63416-2_179: https://link.springer.com/rwe/10.1007/978-3-030-63416-2_179 (본문은 로그인이 필요해 읽지 못함)
+- J. Zhang, Y. Yao, B. Deng, "Fast and Robust Iterative Closest Point", IEEE TPAMI 44(7):3450-3466, 2022, doi:10.1109/TPAMI.2021.3054619: https://ieeexplore.ieee.org/document/9336308 (이 페이지는 사람 확인 화면 때문에 읽지 못함. 같은 논문의 공개본으로 읽음: https://arxiv.org/abs/2007.07627, 저자 원고: https://orca.cardiff.ac.uk/id/eprint/137995/)
+- ScienceDirect Topics, "Iterative Closest Point Algorithm": https://www.sciencedirect.com/topics/engineering/iterative-closest-point-algorithm (책과 논문의 발췌 열 개. 브라우저로 모두 읽음. 자율주행 위치 추정, 의료 영상, 3차원 얼굴 인식, 제조에서 ICP를 쓰는 예가 있음)
+- Z. Zhang, "Iterative Closest Point (ICP)", Computer Vision(Springer, Cham, 2021), 718-720쪽, doi:10.1007/978-3-030-63416-2_179: https://link.springer.com/rwe/10.1007/978-3-030-63416-2_179 (본문은 로그인이 필요해 읽지 못함. 서지와 참고문헌만 확인)
 - Jay Rotella, "Probability, log-odds, and odds", Montana State University WILD 502: https://www.montana.edu/rotella/documents/502/Prob_odds_log-odds.pdf
 
 이 자료들이 인용한 원전입니다(`sources.md`의 서지).

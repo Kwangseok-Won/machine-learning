@@ -124,7 +124,7 @@ const CH = {
     page: `- Nearest model: R/ch8/page/, built in this run from notes of the same course (로봇 추정과 제어).
 - Session 12, ICP: one small widget in 2D with a fixed scan and a moved copy (the textbook's data or a room corner like 방장면.py), buttons 짝 짓기 (nearest points joined by lines), 회전·이동 풀기 (the SVD solution as 정합도구.py computes it) and 한 번 더, a readout of the error and of the rotation and shift found so far, and a slider for the initial angle that shows a poor initial guess ending in a false valley (b10_icp_init.py). Its numbers must match the Python icp of R/en/11-slam on the same data: test that in Node.
 - Session 12, occupancy grid: if it helps, one cell whose log-odds rise and fall with hits and misses, showing probability, odds and log-odds side by side (R/ch11/sources.md, item 5). Keep it small.
-- The references the learner sent (R/ch11/sources.md: eight by the end of that day) appear in the sections of sessions 11 and 12 as the notes give them (the lists 더 읽을거리), with their links.
+- The references the learner sent (R/ch11/sources.md: nine by the end of that day) appear in the sections of sessions 11 and 12 as the notes give them (the lists 더 읽을거리), with their links. After the notes stage had finished, the main session read every reference to its end, corrected sources.md and the notes where they had rested on a partial read (the section "바깥 참고 자료에서 틀린 곳" of R/ch11/STATE.md lists it), and added the ninth reference (laser rangefinders, session 11): build from the notes as they are now.
 - ${PROGRESS_1202}. Where the page states the class days, give the learner's record with its date and mark session 13 as not yet taught on that day; correct the sentence in R/ch11/notes.md that gives the plan as the day's record.
 `,
   },
