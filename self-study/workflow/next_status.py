@@ -1,22 +1,26 @@
-"""Report the state of the workflow run robotics-next, for automatic resumption (AUTO_RESUME.md).
+"""Report the state of a workflow run, for automatic resumption (AUTO_RESUME.md). The run is robotics-next
+unless --state names the state file of another run (refs-1202.state.json since 2026-12-02).
 
 Usage:
-  python next_status.py                       print one line: the state and what to do
-  python next_status.py --record-launch TASK_ID OUTPUT_FILE [RUN_ID JOURNAL]
-                                              add a launch to robotics-next.state.json (and set a new run)
+  python next_status.py [--state FILE]        print one line: the state and what to do
+  python next_status.py [--state FILE] --record-launch TASK_ID OUTPUT_FILE [RUN_ID JOURNAL]
+                                              add a launch to the state file (and set a new run)
+  python next_status.py [--state FILE] --unfinished [MODEL]
+                                              the stages without a result, as the object for args.models
 
 States (first word of the line):
   NOT_STARTED   the state file names no run yet
   RUNNING       a file of the run changed within ACTIVE_MINUTES: do nothing
   WAIT          the last launch stopped on a usage limit that has not reset yet: do nothing
-  HOLD          the last launch stopped before a wave that args.lastWave holds back: do nothing
+  HOLD          the last launch returned RUN_STATE_HELD: it stopped before a wave that its args hold back
+                (the state file's "hold" says what releases it)
   DONE          the last launch returned RUN_STATE_COMPLETE
   STUCK         a stage started MAX_ATTEMPTS times without a result, not counting the starts that a usage limit
                 cut (the launches' output files name those): do not resume, tell the learner
   RESUME        the last launch ended (or died) and the run is not complete: resume it
 
-The state file robotics-next.state.json beside this script holds the script, the args file, the run id, the run's
-journal and every launch with its task output file. Standard library only.
+The state file (robotics-next.state.json beside this script by default) holds the script, the args file, the run
+id, the run's journal and every launch with its task output file. Standard library only.
 """
 
 import json
@@ -143,7 +147,8 @@ def status() -> str:
     if "RUN_STATE_COMPLETE" in text:
         return f"DONE: {summary}"
     if "RUN_STATE_HELD" in text:
-        return f"HOLD: the run stops before a wave that args.lastWave holds back; raise it to go on; {summary}"
+        hold = state.get("hold") or "the run stops before a wave that its args hold back"
+        return f"HOLD: {hold}; {summary}"
     if not ended and idle < ACTIVE_MINUTES:
         return f"RUNNING: last change {idle:.0f} min ago; {summary}"
     cuts = limit_cuts(launches)
@@ -162,6 +167,10 @@ def status() -> str:
 
 
 def main() -> None:
+    global STATE
+    if len(sys.argv) >= 3 and sys.argv[1] == "--state":
+        STATE = Path(sys.argv[2]).resolve()
+        del sys.argv[1:3]
     if len(sys.argv) >= 2 and sys.argv[1] == "--unfinished":
         # The stages without a result, as the object for args.models (AUTO_RESUME.md, step 3.2).
         state = load_state()

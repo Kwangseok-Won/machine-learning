@@ -525,6 +525,23 @@
 - 사이트 합류: `robotics-next`의 `site:joinC`(프롬프트의 4d 항목)가 합니다. 그 단계가 `site/pages.json`에 `depth`를 넣고, 10장 10.6절과 서로 링크하고, `robotics/published.json`에 키 `depth`를 적습니다. 따로 있는 아티팩트는 그대로 둡니다. 그 단계의 보고가 합류하지 못했다고 하면, 다음에 사이트를 묶을 때 넣습니다.
 - 남은 작은 흠은 `depth/STATE.md`에 있습니다. 400px에서 4절의 22,435쌍 가운데 4쌍은 이름표가 맞닿습니다. 4절에서 자세가 셋이나 하나인 상태는 막대로 만들 수 없습니다(본문에 적혀 있습니다). 7절의 "시간" 칸은 수업 자료에 없는 추론이고, 페이지에 추론이라고 적혀 있습니다.
 
+## 받은 링크 다섯 개를 자료로 넣기: refs-1202 (2026-12-02 20:24 시작)
+
+학습자가 2026-12-02 19:58쯤 링크 다섯 개를 설명 없이 보냈습니다. 이런 링크는 관련된 장에 넣을 자료입니다(작업 규칙).
+
+- 로지스틱 회귀모형(동국대 의학통계 강의록의 한 장, `bigdata.dongguk.ac.kr/lectures/med_stat/_book/로지스틱-회귀모형.html`): 11장 11.4절 "확률, 오즈, 로그 오즈"에 붙습니다. `robotics/ch11/sources.md`의 참고 자료 10번이 됩니다.
+- FMEA와 FMECA 넷(Wikipedia의 FMECA 문서, IBM의 설명 글, CMS의 안내서 PDF, PMC10229026 논문): 팀프로젝트 8일차 "동작 설계와 위험성 평가"에 붙습니다. 교안 `team8` 17쪽에 FMEA가 표의 한 줄로 나옵니다(교안의 우리말은 "고장 형태와 영향 분석"). `robotics/team/sources.md`에 8일차 절이 생깁니다.
+
+워크플로는 `workflow/refs-1202.js`입니다(네 단계, 세션 모델). `refs:logit`과 `refs:fmea`가 자료를 끝까지 읽고 사실 파일에 적습니다(병렬, max). `refs:check`가 자료를 한 번 더 읽고 적힌 사실을 하나씩 대조해 고칩니다(max). `refs:apply`가 11.4절과 8일차 노트에 넣고, 두 페이지를 다시 만들고, 사이트에 게시합니다(high). 시작 전에 학습자에게 알린 예상 비용은 110만~140만 토큰입니다.
+
+- 앞의 세 단계는 사실 파일 둘과 스크래치에만 씁니다. 페이지 빌드는 그 두 파일을 읽지 않습니다(`grep`으로 확인). 그래서 `robotics-next`의 마지막 단계 `site:final`과 같이 돌렸습니다.
+- `refs:apply`는 인자 `apply`가 true일 때만 돕니다. 그 전에는 `refs:check` 뒤에 `RUN_STATE_HELD`로 끝납니다. `robotics-next`가 DONE이고 그 뒤처리(AUTO_RESUME.md의 4번)가 끝나면 `workflow/refs-1202.args.json`을 `{"apply": true}`로 바꾸고 같은 실행을 재개합니다. `apply`는 어느 프롬프트에도 들어가지 않으므로 끝난 세 호출은 캐시에서 옵니다(스텁 하네스로 두 값의 첫 세 호출이 바이트까지 같음을 확인).
+- 자동 재개: 상태 파일은 `workflow/refs-1202.state.json`이고, `next_status.py --state workflow/refs-1202.state.json`이 읽습니다(2026-12-02에 `--state` 인자를 더했습니다. 인자가 없으면 전처럼 `robotics-next`를 봅니다). 크론 작업 `6b2cb4ff`(세 시간마다 47분, 프롬프트가 `[auto-resume: refs-1202]`로 시작)와 대기 스크립트가 세션을 깨웁니다. 순서는 `workflow/AUTO_RESUME.md`의 "The run refs-1202" 절에 있습니다.
+
+실행 기록입니다.
+
+- 2026-12-02 20:24 첫 실행: 작업 `wgdlxbdqs`, 실행 `wf_698d2d7a-57b`, 인자 `{"apply": false}`, 대기 스크립트 `bxsuzml6a`. 이때 `robotics-next`는 32단계 가운데 31단계가 끝나 `site:final`이 돌고 있었습니다.
+
 ## 수업 진도와 자료 (2026-11-17 기준)
 
 - 과정의 로봇기초 수업은 2026-11-16(월)에 시작했습니다. 실습 저장소는 `C:/opt/sesac/robotics`이고 교재는 파이썬 백과 3권입니다. 1일차 범위는 1장과 2장입니다.
