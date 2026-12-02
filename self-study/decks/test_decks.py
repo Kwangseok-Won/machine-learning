@@ -1,4 +1,4 @@
-# ruff: noqa: E501
+# ruff: noqa: E501, RUF001
 """Static checks of the deck kit (SP/decks) and of the slide parts of the site (standard library only).
 
 python test_decks.py      the last line is "ALL CHECKS PASSED", or the script exits non-zero with the failures.
@@ -14,7 +14,8 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    zero-width space, no double space, no blank line); pages taken from pdftotext are the ones listed.
 4. Viewers: out/decks/<id>/index.html has one slide #p1..#pN in order, each with its own sprite and offset classes,
    alt text, page number and text; every link into a viewer anywhere in out/ points to an existing slide.
-5. search.json covers every page of every deck with the record's text; out/decks has the same copy.
+5. search.json covers every page of every deck with the record's text; out/decks has the same copy, except that the
+   pages of a deck with corrected text carry its plain form there (and nothing else differs).
 6. Chapter pages: one strip per deck session whose study link points into the page, with every page of the
    session's range, and one strip of all its slides for a deck used as a whole whose own study link points into the
    page (the team-project page); every slide reference (the lab blocks' and the team page's) became a link; the
@@ -30,6 +31,12 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    carries those class days in data.json, on its card in the main page's deck list, on its card in the page-finder
    section and in its viewer. A deck that no slot names says in the deck list and in its viewer that it has no
    class record.
+11. Corrected text (fixed/, README.md section "고친 글"): check_fixed.py finds no problem; the viewer of a deck with
+   corrected text shows on every corrected page the corrected text with its formulas marked for MathJax, the slide's
+   errors and a nested fold with the fixes and the raw text, gives its alt texts and its find the plain form, names the
+   corrections in its facts and loads MathJax only when the text has formulas; every other viewer has none of it. The
+   same is checked on viewers rendered here from fix files built in memory (formulas; no formula; nothing to fix), so
+   that it runs while no deck has corrected text yet, together with the search.json overlay.
 """
 
 from __future__ import annotations
@@ -39,11 +46,14 @@ import json
 import re
 import subprocess
 import sys
+from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+import check_fixed
 import decks_site
+import fix_tools
 
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
@@ -256,7 +266,14 @@ def check_search(records: dict) -> None:
             ok(d["n"] == record["page_count"] == len(d["pages"]), f"search.json {d['id']}: page count")
             ok(d["pages"] == [p["text"] for p in record["pages"]], f"search.json {d['id']}: text differs from the record")
             ok(d["title"] == record["title"] and d["short"] == record["short"], f"search.json {d['id']}: names")
-    ok((OUT / "decks" / "search.json").read_bytes() == (HERE / "data" / "search.json").read_bytes(), "out/decks/search.json is not data/search.json")
+    fixed = {rid: r["fixed"] for rid, r in records.items() if r.get("fixed")}
+    out_bytes, data_bytes = (OUT / "decks" / "search.json").read_bytes(), (HERE / "data" / "search.json").read_bytes()
+    if not fixed:
+        ok(out_bytes == data_bytes, "out/decks/search.json is not data/search.json")
+    else:
+        check_overlay(json.loads(out_bytes), fixed, "out/decks/search.json")
+        ok(out_bytes.endswith(b"\r\n") == data_bytes.endswith(b"\r\n") and out_bytes.count(b"\n") == data_bytes.count(b"\n"),
+           "out/decks/search.json is not written in the spelling of data/search.json")
     ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
     covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
     size = webp_size((HERE / "img" / "covers.webp").read_bytes())
@@ -464,6 +481,146 @@ def check_copy() -> None:
     for s in strings:
         for p in see_also.copy_problems(s, "slide search script", sentences=s.endswith(".")):
             ok(False, p)
+    for name, table, keys in (("KIND_WORDS", decks_site.KIND_WORDS, fix_tools.KINDS), ("HOW_WORDS", decks_site.HOW_WORDS, fix_tools.HOWS)):
+        ok(list(table) == list(keys), f"decks_site.{name} does not name the fix_tools list in its order")
+        for key, value in table.items():
+            for p in see_also.copy_problems(value, f"decks_site.{name}[{key}]"):
+                ok(False, p)
+
+
+# ------------------------------------------------------------------------------------------------ 11
+def check_overlay(got: dict, fixed: dict, where: str) -> None:
+    """`got` is data/search.json with the plain form of the corrected text over the pages of the decks in `fixed`
+    ({deck id: fixed/<id>.json}), and nothing else differs."""
+    want = json.loads((HERE / "data" / "search.json").read_text(encoding="utf-8"))
+    for d in want["decks"]:
+        if d["id"] in fixed:
+            d["pages"] = [p["plain"] for p in fixed[d["id"]]["pages"]]
+    ok(got == want, f"{where} is not data/search.json with the plain corrected text of {', '.join(fixed)}")
+
+
+def slides_of(html: str) -> dict[int, str]:
+    """{page: the viewer's markup of that slide}."""
+    body = html[html.find('<ol class="dk-slides">'):html.find("</ol></main>")]
+    out = {}
+    for part in body.split('<li class="dk-slide" id="p')[1:]:
+        n, _, rest = part.partition('"')
+        out[int(n)] = rest
+    return out
+
+
+PLAIN_JS = re.compile(r"\n  var PLAIN = (.*);  // the plain form of the corrected text by slide id\n")
+
+
+def check_fixed_viewer(where: str, record: dict, html: str) -> None:
+    """The viewer `html` of a deck whose record carries its corrected text under "fixed"."""
+    fixed = record["fixed"]
+    slides = slides_of(html)
+    ok(sorted(slides) == list(range(1, record["page_count"] + 1)), f"{where}: slides")
+    imgs = [a for t, a in tags_of(html) if t == "img" and a.get("src", "").endswith(".webp")]
+    folds = 0
+    for page, fp, img in zip(record["pages"], fixed["pages"], imgs, strict=False):
+        n, s = page["n"], slides.get(page["n"], "")
+        errors = [e["note"] for e in fixed["slide_errors"] if e["page"] == n]
+        alt = f"{n}쪽" + (": " + decks_site.first_line(fp["plain"]) if fp["plain"] else "")
+        ok(img.get("alt") == alt, f"{where} p{n}: alt text {img.get('alt')!r}, wanted the plain form {alt!r}")
+        if not (fp["fixes"] or errors):
+            ok("dk-fixed" not in s and "dk-raw" not in s, f"{where} p{n}: a page without fixes shows a corrected text")
+            continue
+        folds += 1
+        ok(s.count('<div class="dk-fixed dk-notex">') == 1 and s.count('<details class="dk-raw dk-notex">') == 1,
+           f"{where} p{n}: the corrected text or the nested fold is missing")
+        inner = s.split('<div class="dk-fixed dk-notex">', 1)[-1].split('<details class="dk-raw dk-notex">', 1)[0]
+        inner = re.sub(r'<p class="dk-err">.*?</p>', "", inner).removesuffix("</div>")
+        ok(fix_tools.compact(unescape(re.sub(r"<[^>]+>", "", inner))) == fix_tools.compact(fp["text"]),
+           f"{where} p{n}: the corrected text shown is not the page's corrected text")
+        ok(s.count('<span class="dk-tex">') + s.count('<div class="dk-tex dk-dm">') == fp["formulas"],
+           f"{where} p{n}: {fp['formulas']} formulas, not all of them marked for MathJax")
+        ok(s.count('<li><p class="dk-fx-h">') == len(fp["fixes"]), f"{where} p{n}: the nested fold lists another number of fixes")
+        raw = page["text"]
+        ok((f"<pre>{escape(raw)}</pre>" in s) if raw else ("<pre>" not in s), f"{where} p{n}: the raw text in the nested fold")
+        for note in errors:
+            ok(f'<p class="dk-err"><b>{escape(decks_site.WORDS["slide_error"])}</b>{escape(note)}</p>' in s, f"{where} p{n}: slide error {note!r} not shown")
+    ok(html.count('<div class="dk-fixed dk-notex">') == folds, f"{where}: corrected texts outside the slides")
+    ok(f'<dt>{escape(decks_site.WORDS["fixed"])}</dt><dd>{escape(decks_site.fixed_fact(fixed["counts"]))}</dd>' in html,
+       f"{where}: the facts do not name the corrected text")
+    ok(decks_site.FIXED_CSS.strip()[:40] in html, f"{where}: the styles of the corrected text are missing")
+    formulas = sum(p["formulas"] for p in fixed["pages"])
+    ok(html.count("tex-svg.min.js") == (1 if formulas else 0) and (decks_site.MATHJAX in html) == bool(formulas),
+       f"{where}: {formulas} formulas, MathJax loaded {html.count('tex-svg.min.js')} times")
+    plain = {f"p{p['n']}": p["plain"] for p, q in zip(fixed["pages"], record["pages"], strict=True) if p["plain"] != q["text"]}
+    m = PLAIN_JS.search(html)
+    ok((json.loads(m.group(1)) if m else {}) == plain, f"{where}: the find does not search the plain form of the corrected text")
+
+
+def check_fixed_text(index: dict, records: dict) -> None:
+    """check_fixed.py passes, and every viewer in out/ shows the corrected text its deck has, or none."""
+    problems, _lines, totals = check_fixed.check()
+    for p in problems:
+        ok(False, f"check_fixed.py: {p}")
+    fixed = [rid for rid, r in records.items() if r.get("fixed")]
+    ok(sorted(fixed) == fix_tools.fixed_ids(), f"decks with corrected text {fixed}, fixed/ holds {fix_tools.fixed_ids()}")
+    for rid, record in records.items():
+        path = OUT / "decks" / rid / "index.html"
+        if not path.exists():
+            continue  # check_viewers reports it
+        html = path.read_text(encoding="utf-8")
+        if record.get("fixed"):
+            check_fixed_viewer(rid, record, html)
+        else:
+            ok(not any(m in html for m in ("dk-fixed", "dk-raw", 'class="dk-tex"', "dk-tex dk-dm", "tex-svg", "window.MathJax={", "var PLAIN")),
+               f"{rid}: a viewer without corrected text carries parts of it")
+    print(f"corrected text: {len(fixed)} decks" + (f" ({', '.join(fixed)}; " + ", ".join(f"{k} {v}" for k, v in totals.items()) + ")" if fixed else ""))
+
+
+def check_fixed_render(index: dict, records: dict) -> None:
+    """Viewers rendered here from fix files built in memory (nothing is written): one with an inline and a display
+    formula, a whole-page fix and a slide error; one with a fix and no formula; one where nothing needed a fix."""
+    rid = "est" if "est" in records else next(iter(records))
+    record = {k: v for k, v in records[rid].items() if k != "fixed"}
+    a, b = [p["n"] for p in record["pages"] if p["text"] and "\\" not in p["text"]][:2]
+    raw_a = record["pages"][a - 1]["text"]
+    deck = next(d for d in index["decks"] if d["id"] == rid)
+    pages = decks_site.anchors.load_pages()
+    joined = {p["key"] for p in pages["pages"] if p.get("joined")} | {pages["site"]["main"]}
+
+    def built(extra: dict) -> tuple[dict, dict, str]:
+        lines = []
+        for n in range(1, record["page_count"] + 1):
+            lines += [f"@ {n}", *extra.get(n, [])]
+        fixed = fix_tools.build_source(rid, "\n".join(lines) + "\n", record)
+        with_fixed = {**record, "fixed": fixed}
+        return fixed, with_fixed, decks_site.viewer(deck, with_fixed, index, pages, joined)
+
+    tex = {a: ["@@ picture", "@@ fix formula picture 시험용 고침입니다", "@@ page", "@@ to",
+               "첫 줄 \\(\\tau = \\alpha \\cdot \\Delta t\\) <b>&", "\\[", "x_k = \\frac{1}{2}", "\\]", "끝 줄", "@@ end"],
+           b: ["@@ slide 시험용 기록입니다."]}
+    fixed, with_fixed, html = built(tex)
+    check_fixed_viewer(f"{rid} (fix file in memory, formulas)", with_fixed, html)
+    s = slides_of(html)[a]
+    ok('<span class="dk-tex">\\(\\tau = \\alpha \\cdot \\Delta t\\)</span>' in s
+       and re.search(r'<div class="dk-tex dk-dm">\\\[\s*x_k = \\frac\{1\}\{2\}\s*\\\]</div>', s) is not None
+       and "&lt;b&gt;&amp;" in s, f"{rid} (in memory): the formulas or the escaped text of p{a} are not as written")
+    ok(f'<code class="dk-fx-o">{escape(decks_site.WORDS["whole"])}</code>' in s, f"{rid} (in memory): a whole-page fix does not say so")
+    ok("τ = α · Δt" in fixed["pages"][a - 1]["plain"] and "xₖ = 1/2" in fixed["pages"][a - 1]["plain"],
+       f"{rid} (in memory): plain form {fixed['pages'][a - 1]['plain']!r}")
+    got = json.loads(decks_site.search_json({rid: with_fixed}))
+    check_overlay(got, {rid: fixed}, f"search.json overlay of {rid} (in memory)")
+    mine = next(d for d in got["decks"] if d["id"] == rid)["pages"]
+    ok([n for n, (x, p) in enumerate(zip(mine, record["pages"], strict=True), 1) if x != p["text"]] == [a],
+       f"{rid} (in memory): the overlay changes other pages than p{a}")
+
+    _fixed, with_fixed, html = built({a: ["@@ fix spacing context 시험용 고침입니다", "@@ page", "@@ to", *raw_a.split("\n"), "시험 줄", "@@ end"]})
+    check_fixed_viewer(f"{rid} (fix file in memory, no formula)", with_fixed, html)
+    ok("tex-svg" not in html and "window.MathJax={" not in html and "dk-fixed dk-notex" in html, f"{rid} (in memory): a corrected text without formulas loads MathJax")
+
+    _fixed, with_fixed, html = built({})
+    check_fixed_viewer(f"{rid} (fix file in memory, nothing to fix)", with_fixed, html)
+    ok(decks_site.WORDS["fixed_none"] in html and "var PLAIN" not in html and "dk-fixed dk-notex" not in html,
+       f"{rid} (in memory): a deck read without fixes shows corrections")
+    if not records[rid].get("fixed"):
+        ok(decks_site.viewer(deck, record, index, pages, joined) == (OUT / "decks" / rid / "index.html").read_text(encoding="utf-8"),
+           f"{rid}: the viewer in out/ is not what decks_site.py renders now")
 
 
 def main() -> None:
@@ -479,6 +636,8 @@ def main() -> None:
     check_left_out(index, records)
     check_main_page(records)
     check_class_dates(index)
+    check_fixed_text(index, records)
+    check_fixed_render(index, records)
     if FAILS:
         print("\n".join(FAILS[:60]))
         print(f"{len(FAILS)} of {COUNT['n']} checks failed")

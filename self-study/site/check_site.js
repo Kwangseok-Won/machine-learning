@@ -50,7 +50,11 @@ const deckCache = {};
 const deckOf = (id) => (deckCache[id] = deckCache[id] || JSON.parse(fs.readFileSync(path.join(DECKS_DATA, id + '.json'), 'utf8')));
 const indexData = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'robotics', 'course-index', 'data.json'), 'utf8'));
 const covers = JSON.parse(fs.readFileSync(path.join(DECKS_DATA, 'covers.json'), 'utf8'));
-const searchData = JSON.parse(fs.readFileSync(path.join(DECKS_DATA, 'search.json'), 'utf8'));
+const searchData = JSON.parse(fs.readFileSync(path.join(OUT, 'decks', 'search.json'), 'utf8'));
+const FIXED = path.join(HERE, '..', 'decks', 'fixed');
+const fixedCache = {};
+const fixedOf = (id) => (id in fixedCache ? fixedCache[id] : (fixedCache[id] = fs.existsSync(path.join(FIXED, id + '.json')) ? JSON.parse(fs.readFileSync(path.join(FIXED, id + '.json'), 'utf8')) : null));
+const plainOf = (id, page) => { const f = fixedOf(id); const p = f && f.pages[page.n - 1]; return p && p.read ? p.plain : page.text; };
 const flat = (t) => t.replace(/\s+/g, '').toLowerCase();
 // The pages a search finds: every word, case and spaces ignored (as the page scripts do).
 const hitsOf = (decks, q) => { const ws = q.toLowerCase().split(/\s+/).filter(Boolean); const out = [];
@@ -83,8 +87,8 @@ const stripsOf = (key) => { const out = [];
   }
   return out; };
 // A thumbnail's tooltip, as decks_site.strip_html writes it: the page number and the slide text's first line.
-const tipOf = (page) => { const line = page.text.split('\n').find((x) => x.trim()) || ''; const cp = [...line];
-  return `${page.n}쪽` + (page.text ? ': ' + (cp.length <= 90 ? line : cp.slice(0, 89).join('') + '…') : ''); };
+const tipOf = (page, id) => { const t = id ? plainOf(id, page) : page.text; const line = t.split('\n').find((x) => x.trim()) || ''; const cp = [...line];
+  return `${page.n}쪽` + (t ? ': ' + (cp.length <= 90 ? line : cp.slice(0, 89).join('') + '…') : ''); };
 // --strips=sample: follow one strip's links and one lab link per page; the default follows them all.
 const stripArg = (args.find((a) => a.startsWith('--strips=')) || '--strips=all').slice('--strips='.length);
 if (!['all', 'sample'].includes(stripArg)) { console.error('--strips takes all or sample'); process.exit(2); }
@@ -476,7 +480,7 @@ function getJson(u) {
         const n = a + i, page = deck.pages[n - 1];
         if (!page) continue;
         ok(x.hrefs[i] === viewerHref(x.deck, n) && x.shown[i] === String(n) && x.alts[i] === `${n}쪽`, `${tag} ${key}: strip ${k(x)} item ${i}: link ${x.hrefs[i]}, number ${x.shown[i]}, alt ${x.alts[i]}`);
-        ok(x.tips[i] === tipOf(page), `${tag} ${key}: strip ${k(x)} item ${i}: tooltip "${x.tips[i]}", wanted "${tipOf(page)}"`);
+        ok(x.tips[i] === tipOf(page, x.deck), `${tag} ${key}: strip ${k(x)} item ${i}: tooltip "${x.tips[i]}", wanted "${tipOf(page, x.deck)}"`);
         frames.push({ deck: x.deck, n, thumb: page.thumb });
       }
     }
@@ -644,10 +648,12 @@ function getJson(u) {
       await waitHash(`#p${target + 1}`);
       await checkLanding(tag, `deck ${id} next link from ${target}`, `#p${target + 1}`);
       const tv = await ev(`(() => { const d = document.querySelector('#p${target + 1} details.dk-text'); if (!d) return null; d.querySelector('summary').click();
-        const pre = d.querySelector('pre'); return { open: d.open, h: Math.round(pre.getBoundingClientRect().height), len: pre.textContent.length }; })()`);
-      ok(tv && tv.open && tv.h > 10 && tv.len === d.pages[target].text.length, `${tag} deck ${id}: text control ${JSON.stringify(tv)}`);
-      const word = (d.pages[Math.ceil(n / 3) - 1].text.match(/[A-Za-z가-힣_]{3,}/g) || ['로봇'])[0];
-      const wantHits = hitsOf([{ id, pages: d.pages.map((p) => p.text) }], word);
+        const fx = d.querySelector('.dk-fixed'); const pre = d.querySelector('pre'); const shown = fx || pre;
+        return { open: d.open, fixed: !!fx, h: Math.round(shown.getBoundingClientRect().height), len: pre.textContent.length, rawOpen: !!(fx && d.querySelector('details.dk-raw').open) }; })()`);
+      const fxp = fixedOf(id) && fixedOf(id).pages[target].read && fixedOf(id).pages[target].fixes.length > 0;
+      ok(tv && tv.open && tv.h > 10 && tv.len === d.pages[target].text.length && tv.fixed === !!fxp && !tv.rawOpen, `${tag} deck ${id}: text control ${JSON.stringify(tv)}`);
+      const word = (plainOf(id, d.pages[Math.ceil(n / 3) - 1]).match(/[A-Za-z가-힣_]{3,}/g) || ['로봇'])[0];
+      const wantHits = hitsOf([{ id, pages: d.pages.map((p) => plainOf(id, p)) }], word);
       await ev(`(() => { const q = document.getElementById('dk-q'); q.value = ${JSON.stringify(word)}; q.dispatchEvent(new Event('input')); })()`);
       await sleep(600);
       const sr = await ev(`(() => { const h = document.getElementById('dk-hits'); const a = [...h.querySelectorAll('a')];

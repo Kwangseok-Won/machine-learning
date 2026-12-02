@@ -1173,3 +1173,30 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 11장 12차시 "더 읽을거리"의 의학통계 9장 링크를 누르면 바깥 페이지가 새로 열리는지(주소에 한글이 있습니다).
 - `symbols` 페이지 12절의 "안정적으로 계산하고, 로봇의 지도에도 쓴다" 끝에 함께 보기 상자가 있고, 누르면 11장 11.4절이 열리는지.
 - 팀 페이지 8일차 "교안의 흐름" 끝에 FMEA 문단 둘과 링크 넷이 있고, "교안 17쪽", "교안 13쪽", 초안 항목의 "교안 14쪽"을 누르면 8일차 교안의 그 쪽이 열리는지. "내 프로젝트 초안"에 "FMEA처럼 한 줄씩 보면" 항목이 있는지.
+
+## fix:site, 판 34 (2026-12-03)
+
+`workflow/decks-fix.js`의 셋째 단계입니다. 교안 `est`(추정과 제어 1일차 보강판)의 고친 글을 사이트에 넣었습니다. 고친 글의 꼴은 `SP/decks/README.md`의 "고친 글", 만든 법과 검사는 `SP/decks/STATE.md`의 "fix:kit", "fix:est", "fix:site"에 있습니다. 진행 기록은 `workflow/progress/fix-site.md`입니다.
+
+- **시작할 때:** 판 33(`1796217860-dcd8`, 파일 351개, read는 owner). `list_files`의 sha256을 `out/`의 파일과 견주어 보니, 이 단계가 다시 만든 세 파일 말고 348개가 모두 같았습니다.
+- **빌드:** `SP/decks`의 `decks_site.py`, 여기의 `build_site.py`(키 없이). 바뀐 파일은 `decks/est/index.html`, `decks/search.json`, `ch8/index.html` 셋입니다. `index.html`, `site.json`, `publish_files.json`, 다른 페이지는 같습니다.
+- **게시 전에 읽은 것:** `ch8`은 git `HEAD`와의 차이 9곳(슬라이드 줄 풍선 도움말의 띄어쓰기)을 모두 읽었습니다. `search.json`은 `est`의 65쪽만 바뀌었고 그 글이 `fixed/est.json`의 평문 꼴과 같은 것을 스크립트로 보았습니다. 슬라이드 보기는 차이의 머리(스타일, MathJax 설정, 사실 목록의 "고친 글" 줄)와 꼬리(찾기 스크립트의 `PLAIN`과 한 줄)를 읽고, 고친 65쪽의 글을 모두 읽었습니다. 고침 목록과 뽑은 글은 `fixed/est.txt`와 `data/est.json`에서 나온 것이라 몇 쪽만 읽었습니다.
+- **확인:** `test_site.py` 31,445개, `SP/decks/test_decks.py` 21,281개 통과. `check_site.js`는 고친 글을 아직 모르므로(`SP/decks/STATE.md`의 "fix:kit") 네 곳을 고친 스크래치 사본으로 주 페이지와 `ch8`을 `--decks=est --strips=sample`로 돌렸습니다: ALL CHECKS PASSED.
+
+### 게시 (2026-12-03 00:32)
+
+- **판:** 34, 판 id `1796225553-eefa`. 파일 351개 그대로입니다. `publish_files`에 `slug`와 `base_version` `1796217860-dcd8`, 파일 넷(`index.html`, `decks/est/index.html`, `decks/search.json`, `ch8/index.html`)을 주었고, `title`, `icon`, `contract`, `mode`는 주지 않았습니다. `index.html`은 바뀌지 않았지만 절차대로 함께 보냈습니다.
+- **게시한 뒤:** `decks/est/index.html`, `decks/search.json`, `ch8/index.html`을 판 34에서 `read_file`로 받아 `out/`과 바이트까지 같음을 보았습니다.
+- **`R/published.json`:** `index`와 `ch8`의 `site_version`을 "34 (1796225553-eefa)"로 적고 `index.site_checked`에 이 게시를 더했습니다. 슬라이드 보기는 그 파일에 칸이 없습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 34와 같습니다.
+- `check_site.js`를 고친 글에 맞게 고치는 일이 남았습니다. 고칠 네 곳은 스크래치의 `decks-fix/fix-site/check_site.patch`에 있습니다(`HERE` 줄은 스크래치에서 돌리려고 바꾼 것이라 빼고 씁니다). 고치기 전에는 `--decks=est`를 주면 그 검사들이 실패합니다. 기본값 `--decks=basics2,ros2,est`에도 `est`가 들어 있습니다.
+- `site/REVIEW.md` 1절의 판 표는 아직 판 32입니다.
+
+### 학습자가 claude.ai에서 확인할 것
+
+- 슬라이드 보기 `est`의 머리 사실 목록에 "고친 글: 텍스트 보기의 글을 65쪽에서 216곳 고쳤습니다."가 있는지.
+- 21쪽의 "텍스트 보기"를 펼치면 표가 " | "로 나뉘어 있고, τ 식 둘이 수식으로 그려지며, 그 아래 노란 상자 "교안의 잘못"에 18쪽 이야기가 있는지. 그 안의 "뽑은 그대로의 글과 고친 곳"은 닫혀 있고, 펼치면 고침 목록과 뽑은 글이 수식으로 바뀌지 않은 채 있는지.
+- 주 페이지의 슬라이드 찾기에 "NEES = eᵀ P⁻¹ e"를 넣으면 `est` 67쪽과 72쪽이 나오는지.
