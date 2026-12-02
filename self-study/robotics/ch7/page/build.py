@@ -245,6 +245,16 @@ def render_list(items) -> str:
     return "".join(out)
 
 
+def image_size(path: Path) -> tuple[int, int]:
+    """Width and height of a figure file: the IHDR chunk of a PNG, the logical screen of a GIF."""
+    head = path.read_bytes()[:24]
+    if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if head[:6] in (b"GIF87a", b"GIF89a"):
+        return int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    sys.exit(f"build.py: {path.name} is neither a PNG nor a GIF file")
+
+
 def render_table(rows) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
@@ -254,7 +264,11 @@ def render_table(rows) -> str:
 
 
 def figure(name: str, cap: str) -> str:
-    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" loading="lazy">'
+    # width and height keep the figure's place before the lazy picture arrives; without them a click in the
+    # contents list stops short of its section, because the figures on the way load and push the text down
+    # while the page is still scrolling
+    width, height = image_size(OUTS / name)
+    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" width="{width}" height="{height}" loading="lazy">'
             f'<figcaption><code>{esc(Path(name).name)}</code> {esc(cap)}</figcaption></figure>')
 
 

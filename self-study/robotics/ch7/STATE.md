@@ -74,3 +74,13 @@ lab:ch7의 일을 따로 점검했습니다. 고친 것은 로컬 빌드에만 �
 - **코드 블록 펴기(site:chapters:check, 사이트 판 19, 2026-11-27 20:39):** 실험실 블록의 파일 이름 링크 30개가 접힌 코드 블록을 펴지 않던 것을 고쳤습니다. `page/page.js`에 4장과 같은 13줄을 넣었습니다. 5장과 같은 결함이고, 앞 단계들의 기록에는 7장이 빠져 있었습니다.
 - **그림 설명(decks:review, 사이트 판 20, 2026-11-28 00:03):** `so101_wave.png`의 설명이 "6.5초 궤적"이었습니다. `trajectory.py`의 궤적은 6초(1.5 + 3 + 1.5)이고, 6.5초는 b20이 고리를 도는 시간(325주기)입니다. `page/build.py`의 설명과 `notes.md`의 그 줄을 두 수가 모두 맞게 고쳤습니다. 게시본과 다른 곳은 그 한 줄입니다.
 - **지금 파일:** 사이트 사본 `ch7/index.html`은 470,738바이트입니다. 옛 단독 artifact에는 두 고침이 없습니다. 기록은 `site/STATE.md`의 "site:chapters:check" 절과 "decks:review" 절에 있습니다.
+
+## toc:apply: 그림에 폭과 높이를 적음 (2026-12-03)
+
+`workflow/toc-fix.js`의 셋째 단계입니다. 진행 기록은 `workflow/progress/toc-apply.md`입니다.
+
+- **까닭:** 목차를 처음 누르면 목적지보다 앞에 멈췄습니다(팀 페이지 8일차는 776x440 틀에서 1,246 px 모자람). 이 페이지의 그림(`img loading="lazy"`)에 폭과 높이가 없어서, 부드러운 스크롤 도중에 지나가는 그림이 불러와지며 0 px에서 커지고 절을 아래로 밀었습니다. 스크롤은 누를 때 정한 자리에서 멈춥니다. 진단과 독립 점검은 스크래치의 `toc-fix/toc-diagnose/report.md`와 `toc-fix/toc-verify/report.md`에 있습니다.
+- **고친 것:** `page/build.py`의 `image_size()`가 그림 파일의 머리(PNG의 IHDR, GIF의 화면 크기)에서 크기를 읽고, 빌드가 `<img>`에 `width`와 `height`를 적습니다. 다른 꼴의 그림 파일을 만나면 빌드가 멈춥니다. CSS의 `width:100%;height:auto`는 그대로라서, 그림이 다 온 뒤의 화면은 전과 같습니다. 새 빌드는 크기 쌍 6개를 빼면 전과 바이트까지 같습니다. 사이트 사본 `SP/site/out/ch7/index.html`도 같습니다. `SP/site/test_site.py`의 새 검사(`check_image_boxes`)가 사이트의 그림마다 폭과 높이를 봅니다.
+- **확인:** `page/test_widgets.js` 통과. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
+- **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
+- **린트:** `ruff check`에서 늘어난 것은 줄 길이(E501) 경고뿐입니다(3줄).

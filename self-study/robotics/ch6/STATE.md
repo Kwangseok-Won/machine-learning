@@ -87,3 +87,13 @@ ROS 2는 이 PC의 WSL 안 Docker에서 돕니다(2026-12-01에 학습자가 알
 ## check:A (2026-12-02, 10:00~10:40)
 
 - 다시 돌린 것: 영문판 `b13`, `b25`를 새 스크래치 사본에서 수업 이미지의 새 컨테이너로(`/src` 읽기 전용, `/out`) 돌렸고 출력이 `../en/06-urdf/outputs/`의 것과 바이트까지 같았습니다(`b13` 5.6e-16). `lyrical-sys`의 `b21`은 `No module named 'PIL'`로 멈추는 것이 같았고, pymycobot 4.0.7의 `MyCobot280` `coords_max`도 다시 확인했습니다. 고친 것 셋: `notes.md` 28차시의 "(pymycobot이 없어 확인 못 함)"을 0절과 같게 확인한 사실로 바꿈(페이지에 나오는 문장), `page/build.py`의 `RUN_NOTES["b14_launch.sh"]` "이 예제만 새 컨테이너에서"를 "이번에는 예제마다 새 컨테이너에서"로(모든 예제가 새 컨테이너였음), `../en/06-urdf/README.md`의 "표준 오류는 없었습니다"를 lyrical의 26번으로 한정(`b21`의 실행에는 표준 오류가 있음). 다시 빌드한 `urdf.html`은 508,782바이트이고 `test_widgets.js`와 Edge 검사(수식 366개 오류 0, 남은 TeX 0)를 통과했습니다. 기록: `R/team/STATE.md`의 "check:A" 절.
+
+## toc:apply: 그림에 폭과 높이를 적음 (2026-12-03)
+
+`workflow/toc-fix.js`의 셋째 단계입니다. 진행 기록은 `workflow/progress/toc-apply.md`입니다.
+
+- **까닭:** 목차를 처음 누르면 목적지보다 앞에 멈췄습니다(팀 페이지 8일차는 776x440 틀에서 1,246 px 모자람). 이 페이지의 그림(`img loading="lazy"`)에 폭과 높이가 없어서, 부드러운 스크롤 도중에 지나가는 그림이 불러와지며 0 px에서 커지고 절을 아래로 밀었습니다. 스크롤은 누를 때 정한 자리에서 멈춥니다. 진단과 독립 점검은 스크래치의 `toc-fix/toc-diagnose/report.md`와 `toc-fix/toc-verify/report.md`에 있습니다.
+- **고친 것:** `page/build.py`의 `image_size()`가 그림 파일의 머리(PNG의 IHDR, GIF의 화면 크기)에서 크기를 읽고, 빌드가 `<img>`에 `width`와 `height`를 적습니다. 다른 꼴의 그림 파일을 만나면 빌드가 멈춥니다. CSS의 `width:100%;height:auto`는 그대로라서, 그림이 다 온 뒤의 화면은 전과 같습니다. 새 빌드는 크기 쌍 18개를 빼면 전과 바이트까지 같습니다. 사이트 사본 `SP/site/out/ch6/index.html`도 같습니다. `SP/site/test_site.py`의 새 검사(`check_image_boxes`)가 사이트의 그림마다 폭과 높이를 봅니다.
+- **확인:** `page/test_widgets.js` 통과. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
+- **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
+- **린트:** `ruff check`에서 늘어난 것은 줄 길이(E501) 경고뿐입니다(3줄).

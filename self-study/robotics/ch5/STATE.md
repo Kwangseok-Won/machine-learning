@@ -107,3 +107,13 @@ ROS 2는 이 PC의 WSL 안 Docker에서 돕니다(2026-12-01에 학습자가 알
 ## check:A (2026-12-02, 10:00~10:40)
 
 - 다시 돌린 것: 영문판 `b03`, `b05`, `b20`을 새 스크래치 사본에서 수업 이미지의 새 컨테이너로 돌렸고, 출력이 `../en/05-ros2-basics/outputs/`의 것과 바이트까지 같았습니다(패키지 199개, 메시지 타입 188개). 고친 것 하나: `b20` 비교 줄의 `grep "^\[battery"`가 코드 표시 없이 본문에 있어서 사이트 검사가 "TeX delimiters left as text"를 네 보기에서 냈습니다. `page/page.js`가 비교 줄의 `` `…` ``를 `<code>`로 보이게 하고, `page/build.py`의 `RUN_NOTES["b20_launch.sh"]`가 그 명령을 백틱으로 감쌉니다. 다시 빌드한 `ros2.html`(413,642바이트)은 사이트 검사와 같은 셈(`pre`, `code` 밖의 `\(`, `\[`)으로 네 보기 모두 0입니다(고치기 전 빌드는 1). 사이트 사본은 site:final이 `build_site.py ch5`로 다시 만듭니다. 기록: `R/team/STATE.md`의 "check:A" 절.
+
+## toc:apply: 그림에 폭과 높이를 적음 (2026-12-03)
+
+`workflow/toc-fix.js`의 셋째 단계입니다. 진행 기록은 `workflow/progress/toc-apply.md`입니다.
+
+- **까닭:** 목차를 처음 누르면 목적지보다 앞에 멈췄습니다(팀 페이지 8일차는 776x440 틀에서 1,246 px 모자람). 이 페이지의 그림(`img loading="lazy"`)에 폭과 높이가 없어서, 부드러운 스크롤 도중에 지나가는 그림이 불러와지며 0 px에서 커지고 절을 아래로 밀었습니다. 스크롤은 누를 때 정한 자리에서 멈춥니다. 진단과 독립 점검은 스크래치의 `toc-fix/toc-diagnose/report.md`와 `toc-fix/toc-verify/report.md`에 있습니다.
+- **고친 것:** `page/build.py`의 `image_size()`가 그림 파일의 머리(PNG의 IHDR, GIF의 화면 크기)에서 크기를 읽고, 빌드가 `<img>`에 `width`와 `height`를 적습니다. 다른 꼴의 그림 파일을 만나면 빌드가 멈춥니다. CSS의 `width:100%;height:auto`는 그대로라서, 그림이 다 온 뒤의 화면은 전과 같습니다. 새 빌드는 크기 쌍 1개를 빼면 전과 바이트까지 같습니다. 사이트 사본 `SP/site/out/ch5/index.html`도 같습니다. `SP/site/test_site.py`의 새 검사(`check_image_boxes`)가 사이트의 그림마다 폭과 높이를 봅니다.
+- **확인:** `page/test_widgets.js` 통과. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
+- **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
+- **린트:** `ruff check`에서 늘어난 것은 줄 길이(E501) 경고뿐입니다(3줄).

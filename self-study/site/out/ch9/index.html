@@ -634,7 +634,7 @@ print("Depth image:", depth.shape, depth.dtype)
 print("Center pixel (row 240, col 320) RGB:", color[240, 320], "/ depth:", round(float(depth[240, 320]), 3), "m")</code></pre></div>
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p7" data-deck="vision2" data-deck-page="7">교안 7쪽</a>과 같음).</p>
 <div class="code" id="code-b01_first_look.py" data-file="09-robot-vision/b01_first_look.py"></div>
-<figure class="fig"><img src="img/head_view.png" alt="머리 카메라로 찍은 첫 사진(640 × 480). 탁자 위에 빨간 원기둥(컵), 노란 원기둥, 초록 상자, 파란 공이 있습니다." loading="lazy"><figcaption><code>head_view.png</code> 머리 카메라로 찍은 첫 사진(640 × 480). 탁자 위에 빨간 원기둥(컵), 노란 원기둥, 초록 상자, 파란 공이 있습니다.</figcaption></figure>
+<figure class="fig"><img src="img/head_view.png" alt="머리 카메라로 찍은 첫 사진(640 × 480). 탁자 위에 빨간 원기둥(컵), 노란 원기둥, 초록 상자, 파란 공이 있습니다." width="640" height="480" loading="lazy"><figcaption><code>head_view.png</code> 머리 카메라로 찍은 첫 사진(640 × 480). 탁자 위에 빨간 원기둥(컵), 노란 원기둥, 초록 상자, 파란 공이 있습니다.</figcaption></figure>
 <ul>
 <li>컬러 사진은 (높이, 너비, 3) 모양의 <code>uint8</code> 배열입니다. 세로 480줄, 가로 640칸이고 칸마다 빨강, 초록, 파랑 세 값이 0~255로 들어 있습니다. 깊이 영상(depth image)은 같은 격자에 m 단위 실수(<code>float32</code>)가 하나씩 들어 있습니다.</li>
 <li><code>찍기</code>는 4장의 <code>Renderer</code>로 같은 순간을 두 번 렌더링합니다. 한 번은 컬러, <code>enable_depth_rendering()</code>을 켠 뒤 한 번은 깊이입니다.</li>
@@ -704,7 +704,7 @@ real, _ = cv2.projectPoints(rays, np.zeros(3), np.zeros(3), K_TRUE, DIST_TRUE)
 shift = np.linalg.norm(real.reshape(-1, 2) - np.stack([u.ravel(), v.ravel()], axis=1), axis=1)</code></pre></div>
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p11" data-deck="vision2" data-deck-page="11">교안 11쪽</a>과 같음).</p>
 <div class="code" id="code-b06_distortion_look.py" data-file="09-robot-vision/b06_distortion_look.py"></div>
-<figure class="fig"><img src="img/distortion.png" alt="같은 체커보드를 이상적인 카메라(왼쪽), 왜곡 있는 렌즈(가운데), cv2.undistort로 되돌린 사진(오른쪽)으로 그린 것입니다. 가운데 사진에서 보드의 곧은 가장자리가 바깥으로 볼록하게 휩니다(술통 왜곡)." loading="lazy"><figcaption><code>distortion.png</code> 같은 체커보드를 이상적인 카메라(왼쪽), 왜곡 있는 렌즈(가운데), cv2.undistort로 되돌린 사진(오른쪽)으로 그린 것입니다. 가운데 사진에서 보드의 곧은 가장자리가 바깥으로 볼록하게 휩니다(술통 왜곡).</figcaption></figure>
+<figure class="fig"><img src="img/distortion.png" alt="같은 체커보드를 이상적인 카메라(왼쪽), 왜곡 있는 렌즈(가운데), cv2.undistort로 되돌린 사진(오른쪽)으로 그린 것입니다. 가운데 사진에서 보드의 곧은 가장자리가 바깥으로 볼록하게 휩니다(술통 왜곡)." width="2000" height="580" loading="lazy"><figcaption><code>distortion.png</code> 같은 체커보드를 이상적인 카메라(왼쪽), 왜곡 있는 렌즈(가운데), cv2.undistort로 되돌린 사진(오른쪽)으로 그린 것입니다. 가운데 사진에서 보드의 곧은 가장자리가 바깥으로 볼록하게 휩니다(술통 왜곡).</figcaption></figure>
 <p>손으로 검산합니다. 접선 항이 0이면 가운데서 \(\rho\)픽셀 떨어진 점은 반지름 방향으로만 움직입니다. \(r = \rho / f\)이고, 밀린 거리는</p>
 <div class="math">\[\Delta\rho = \rho\,\bigl(1 - (1 + k_1 r^2 + k_2 r^4)\bigr) = -\rho\,(k_1 r^2 + k_2 r^4)\]</div>
 <p>입니다. \(\rho = 100\): \(r = 0.194\), \(r^2 = 0.0378\)이라 \(1 - 0.28 \times 0.0378 + 0.08 \times 0.0014 = 0.9895\), 밀림 1.05px. \(\rho = 200\): 8.09px. \(\rho = 300\): 25.8px. \(\rho = 390\): \(r = 0.758\), 배율 0.866, 밀림 52.4px입니다. 표의 51.8px가 52.4px보다 조금 작은 까닭은 표가 20픽셀 격자점만 보기 때문입니다. 390px 안의 가장 먼 격자점은 (0, 460)이고 가운데서 388.2px라 51.8px가 나옵니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p18" data-deck="vision2" data-deck-page="18">교안 18쪽</a>의 "390px: r 0.758 → 약 52px 밀림"은 정확히 390px에서 계산한 값입니다.</p>
@@ -805,7 +805,7 @@ shift = np.linalg.norm(real.reshape(-1, 2) - np.stack([u.ravel(), v.ravel()], ax
 <p>광선 위의 점은 카메라 위치 \(+\ s \times\) 방향이고, 그 점의 세계 높이 \(t_z + s\,(\text{방향})_z\)가 0.75가 되는 \(s\)를 구했습니다. 방향 <code>ray_camera</code>의 \(z\) 칸이 1이라서 \(s\)가 곧 \(z\) 성분이고, 곧은 거리는 \(s \times \|\text{ray\_camera}\|\)입니다.</p>
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p22" data-deck="vision2" data-deck-page="22">교안 22쪽</a>과 같음).</p>
 <div class="code" id="code-b08_depth.py" data-file="09-robot-vision/b08_depth.py"></div>
-<figure class="fig"><img src="img/depth.png" alt="왼쪽은 컬러 사진, 오른쪽은 깊이 영상(m)입니다. 가까운 탁자 앞쪽이 약 0.5m(보라)이고, 탁자 너머 바닥은 2m가 넘습니다(노랑). 3m 이상인 곳은 지워서(nan) 하얗게 비었습니다." loading="lazy"><figcaption><code>depth.png</code> 왼쪽은 컬러 사진, 오른쪽은 깊이 영상(m)입니다. 가까운 탁자 앞쪽이 약 0.5m(보라)이고, 탁자 너머 바닥은 2m가 넘습니다(노랑). 3m 이상인 곳은 지워서(nan) 하얗게 비었습니다.</figcaption></figure>
+<figure class="fig"><img src="img/depth.png" alt="왼쪽은 컬러 사진, 오른쪽은 깊이 영상(m)입니다. 가까운 탁자 앞쪽이 약 0.5m(보라)이고, 탁자 너머 바닥은 2m가 넘습니다(노랑). 3m 이상인 곳은 지워서(nan) 하얗게 비었습니다." width="1800" height="680" loading="lazy"><figcaption><code>depth.png</code> 왼쪽은 컬러 사진, 오른쪽은 깊이 영상(m)입니다. 가까운 탁자 앞쪽이 약 0.5m(보라)이고, 탁자 너머 바닥은 2m가 넘습니다(노랑). 3m 이상인 곳은 지워서(nan) 하얗게 비었습니다.</figcaption></figure>
 <p>검산(<a class="lab-deck-ref" href="../decks/vision2/index.html#p22" data-deck="vision2" data-deck-page="22">교안 22쪽</a>): (40, 420)에서 \(x = (40 - 319.5)/415.7 = -0.672\), \(y = (420 - 239.5)/415.7 = 0.434\), \(\sqrt{1 + 0.452 + 0.189} = \sqrt{1.641} = 1.281\), \(0.4613 \times 1.281 = 0.5909\)m입니다. MuJoCo의 깊이 영상은 광학 \(z\) 성분이라 역투영에 그대로 넣습니다. 곧은 거리를 \(Z\) 자리에 넣으면 (40, 420)이 0.4613m 대신 0.5909m, 13cm(28%) 멀게 계산되고 오류도 나지 않습니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p22" data-deck="vision2" data-deck-page="22">교안 22쪽</a>, 보충판에 더한 설명). 곧은 거리를 주는 센서(원고: 일부 레이저 거리계)를 쓸 때는 \(Z = \ell / \sqrt{1 + x^2 + y^2}\)로 바꿔 씁니다.</p>
 <p><code>depth.png</code>(<a class="lab-deck-ref" href="../decks/vision2/index.html#p22" data-deck="vision2" data-deck-page="22">교안 22쪽</a> 그림): 왼쪽 컬러, 오른쪽 깊이(m). 가까운 탁자 앞쪽은 약 0.5m(보라), 멀수록 밝고, 탁자 너머 바닥은 2m 이상(노랑)입니다. 코드는 3m 이상을 <code>nan</code>으로 지워서 그렸습니다. 아무것도 없는 곳의 깊이는 아주 큰 값으로 나오기 때문입니다(이 노트의 확인: 이 장면의 최댓값 78.3m, 3m 이상인 픽셀 69,120개).</p>
 <h3>9.4 점구름 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p23" data-deck="vision2" data-deck-page="23">교안 23쪽</a>, <code>b09_pointcloud.py</code>)</h3>
@@ -824,7 +824,7 @@ points_world = points_camera.reshape(-1, 3) @ T[:3, :3].T + T[:3, 3]      # appl
 <li>세계로 옮기는 식: 점 하나를 열 벡터로 쓰면 \(p_w = R\,p_c + t\)입니다. 점 \(N\)개를 행으로 쌓은 \(N \times 3\) 행렬 \(P_c\)에서는 양변을 전치해 \(P_w = P_c\,R^\mathsf{T} + t^\mathsf{T}\)가 됩니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p23" data-deck="vision2" data-deck-page="23">교안 23쪽</a>의 "점_카메라 · Rᵀ + p"). 코드의 <code>@ T[:3, :3].T + T[:3, 3]</code>이 이 식이고, 마지막 덧셈은 브로드캐스팅으로 모든 행에 \(t\)를 더합니다.</li></ul>
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p23" data-deck="vision2" data-deck-page="23">교안 23쪽</a>과 같음).</p>
 <div class="code" id="code-b09_pointcloud.py" data-file="09-robot-vision/b09_pointcloud.py"></div>
-<figure class="fig"><img src="img/pointcloud.png" alt="깊이 영상을 세계 기준 점구름으로 옮겨 그린 것입니다. 물체마다 뒤쪽에 점이 없는 빈자리가 있고, 파란 공은 카메라 쪽 앞면에만 점이 있습니다." loading="lazy"><figcaption><code>pointcloud.png</code> 깊이 영상을 세계 기준 점구름으로 옮겨 그린 것입니다. 물체마다 뒤쪽에 점이 없는 빈자리가 있고, 파란 공은 카메라 쪽 앞면에만 점이 있습니다.</figcaption></figure>
+<figure class="fig"><img src="img/pointcloud.png" alt="깊이 영상을 세계 기준 점구름으로 옮겨 그린 것입니다. 물체마다 뒤쪽에 점이 없는 빈자리가 있고, 파란 공은 카메라 쪽 앞면에만 점이 있습니다." width="1200" height="900" loading="lazy"><figcaption><code>pointcloud.png</code> 깊이 영상을 세계 기준 점구름으로 옮겨 그린 것입니다. 물체마다 뒤쪽에 점이 없는 빈자리가 있고, 파란 공은 카메라 쪽 앞면에만 점이 있습니다.</figcaption></figure>
 <ul>
 <li>점 개수 238,080은 전체 307,200픽셀에서 깊이 3m 이상인 69,120픽셀(하늘, 아무것도 없는 곳)을 뺀 수입니다.</li>
 <li>탁자 영역 점들의 높이 중앙값 0.7500m는 탁자 윗면 그대로이고, 가장 높은 점 0.870m는 노란 원기둥의 윗면(중심 0.81m + 반높이 0.06m)입니다.</li>
@@ -884,7 +884,7 @@ disparity = col_mean["left_eye"] - col_mean["right_eye"]</code></pre></div>
 <p>이고, \(H_{\text{deg}} &lt; 0\)이면 360을 더한 뒤 8비트에 담으려고 \(H = H_{\text{deg}} / 2\)로 저장합니다(0~179). 빨강 0도 → 0, 초록 120도 → 60, 파랑 240도 → 120입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p27" data-deck="vision2" data-deck-page="27">교안 27쪽</a>).</p>
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p27" data-deck="vision2" data-deck-page="27">교안 27쪽</a>과 같음).</p>
 <div class="code" id="code-b12_hsv.py" data-file="09-robot-vision/b12_hsv.py"></div>
-<figure class="fig"><img src="img/hsv_masks.png" alt="네 색의 마스크(빨강 3724, 초록 1880, 파랑 2123, 노랑 2010픽셀)입니다. 그림자와 탁자는 채도에서 걸러져 물체 하나씩만 남았습니다." loading="lazy"><figcaption><code>hsv_masks.png</code> 네 색의 마스크(빨강 3724, 초록 1880, 파랑 2123, 노랑 2010픽셀)입니다. 그림자와 탁자는 채도에서 걸러져 물체 하나씩만 남았습니다.</figcaption></figure>
+<figure class="fig"><img src="img/hsv_masks.png" alt="네 색의 마스크(빨강 3724, 초록 1880, 파랑 2123, 노랑 2010픽셀)입니다. 그림자와 탁자는 채도에서 걸러져 물체 하나씩만 남았습니다." width="2000" height="440" loading="lazy"><figcaption><code>hsv_masks.png</code> 네 색의 마스크(빨강 3724, 초록 1880, 파랑 2123, 노랑 2010픽셀)입니다. 그림자와 탁자는 채도에서 걸러져 물체 하나씩만 남았습니다.</figcaption></figure>
 <p>검산: 윗면 \(S = (255 - 33)/255 \times 255 = 222\), 옆면 \(S = (143 - 17)/143 \times 255 = 224.7 \to 225\)입니다. 두 면은 RGB로는 크게 달라도 \(H = 0\), \(S\) 222~225로 같고 \(V\)만 255와 143으로 다릅니다. 그림자 \((138, 138, 133)\)은 \(S = 5/138 \times 255 = 9\)라서 거의 회색입니다. \(H = 60 \times 5/5 / 2 = 30\)은 노란 쪽이지만, 채도 기준 120에서 걸러지니 \(H\)가 무엇이든 상관없습니다.</p>
 <p>함정 둘(<a class="lab-deck-ref" href="../decks/vision2/index.html#p27" data-deck="vision2" data-deck-page="27">교안 27쪽</a>): OpenCV의 \(H\)는 0~179입니다(각도 0~360의 절반). 그리고 빨강은 색상환의 0도에 걸쳐 있어서 0 근처와 179 근처 두 범위를 합쳐야 합니다.</p>
 <div class="code" id="code-color_finder.py" data-file="09-robot-vision/color_finder.py"></div>
@@ -916,7 +916,7 @@ def color_mask(color_rgb: np.ndarray, name: str) -&gt; np.ndarray:
 <p>\(m_{10}\)은 덩어리 픽셀들의 \(u\)를 다 더한 값이라 \(m_{10}/m_{00}\)이 \(u\)의 평균, 곧 무게 중심(centroid)입니다. <code>cv2.moments</code>에 윤곽을 넘기면 윤곽선이 둘러싼 다각형으로 계산합니다. 윤곽선이 가장자리 픽셀들의 가운데를 지나므로 넓이는 마스크의 픽셀 수보다 둘레의 절반쯤 작습니다(이 노트의 확인: 빨강 윤곽 넓이 3614, 마스크 픽셀 3724, 둘레 242px). 결과에는 윤곽, 넓이, 중심과 함께 윤곽 안을 채운 덩어리 마스크(<code>덩어리</code>)도 담아서 깊이를 읽을 때 씁니다.</p>
 <p>직접 실행 출력입니다(원고와 같음, 끝자리만 다름. 원고는 빨강 3615px, \(u\) 236.0, 노랑 1918px, 1547, 3726).</p>
 <div class="code" id="code-b13_contours.py" data-file="09-robot-vision/b13_contours.py"></div>
-<figure class="fig"><img src="img/contours.png" alt="찾은 윤곽(자홍색 선)과 중심(+)입니다." loading="lazy"><figcaption><code>contours.png</code> 찾은 윤곽(자홍색 선)과 중심(+)입니다.</figcaption></figure>
+<figure class="fig"><img src="img/contours.png" alt="찾은 윤곽(자홍색 선)과 중심(+)입니다." width="640" height="480" loading="lazy"><figcaption><code>contours.png</code> 찾은 윤곽(자홍색 선)과 중심(+)입니다.</figcaption></figure>
 <ul>
 <li>빨간 컵의 중심 (236, 250)이 들어가며의 "왼쪽에서 236번째, 위에서 250번째 픽셀"입니다. 상자는 <code>cv2.boundingRect</code>의 \(x\)~\(x + w\), \(y\)~\(y + h\)입니다.</li>
 <li>마지막 두 줄이 흔한 실수입니다. OpenCV는 컬러 사진을 BGR 순서(파랑, 초록, 빨강)로 다루는 것이 기본이고, <code>cv2.imread</code>로 읽은 사진도 BGR입니다. MuJoCo, matplotlib, Pillow, torchvision은 RGB입니다. RGB 사진을 BGR인 줄 알고 <code>COLOR_BGR2HSV</code>로 바꾸면 빨강과 파랑이 뒤바뀌어서, 빨간 컵이 파랑 범위에(3725픽셀), 파란 공의 일부가 빨강 범위에(1549픽셀) 들어옵니다. 오류는 나지 않으니 "빨간 컵을 집어"라는 명령에 파란 공을 집으러 갑니다. 사진이 어디서 왔는지 따라가며 순서를 확인하는 습관이 2장의 쿼터니언 순서만큼 중요합니다(원고 9.5).</li></ul>
@@ -1211,7 +1211,7 @@ def estimate_object_positions(color: np.ndarray, depth: np.ndarray, K: np.ndarra
 <li>정답은 물체 목록의 세계 위치에서 \(z\)를 0.75 뺀 로봇 기준 위치입니다.</li></ul>
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p48" data-deck="vision2" data-deck-page="48">교안 48쪽</a>과 같음. 노랑 머리 오차만 원고 0.35cm).</p>
 <div class="code" id="code-b19_practice.py" data-file="09-robot-vision/b19_practice.py"></div>
-<figure class="fig"><img src="img/practice.png" alt="머리 카메라 사진, 손목 카메라 사진, 위에서 본 정답(○)과 두 카메라의 추정(머리 ×, 손목 +)입니다. 위에서 본 그림에는 x와 y만 있어서 손목 카메라의 위아래 오차는 보이지 않습니다." loading="lazy"><figcaption><code>practice.png</code> 머리 카메라 사진, 손목 카메라 사진, 위에서 본 정답(○)과 두 카메라의 추정(머리 ×, 손목 +)입니다. 위에서 본 그림에는 x와 y만 있어서 손목 카메라의 위아래 오차는 보이지 않습니다.</figcaption></figure>
+<figure class="fig"><img src="img/practice.png" alt="머리 카메라 사진, 손목 카메라 사진, 위에서 본 정답(○)과 두 카메라의 추정(머리 ×, 손목 +)입니다. 위에서 본 그림에는 x와 y만 있어서 손목 카메라의 위아래 오차는 보이지 않습니다." width="2200" height="660" loading="lazy"><figcaption><code>practice.png</code> 머리 카메라 사진, 손목 카메라 사진, 위에서 본 정답(○)과 두 카메라의 추정(머리 ×, 손목 +)입니다. 위에서 본 그림에는 x와 y만 있어서 손목 카메라의 위아래 오차는 보이지 않습니다.</figcaption></figure>
 <ul>
 <li>위에서 본 그림(<code>practice.png</code>, <a class="lab-deck-ref" href="../decks/vision2/index.html#p47" data-deck="vision2" data-deck-page="47">교안 47쪽</a>): 네 물체 모두 두 카메라의 추정이 정답 동그라미 위에 겹칩니다. 머리 카메라는 네 물체 모두 1cm 안입니다. 잡음과 구멍을 넣었는데도 7차시의 깨끗한 깊이 때와 거의 같은 것은 0을 뺀 중앙값 덕분입니다.</li>
 <li>그런데 표를 보면(<a class="lab-deck-ref" href="../decks/vision2/index.html#p48" data-deck="vision2" data-deck-page="48">교안 48쪽</a>) 손목 카메라의 빨간 원기둥 1.63cm, 노란 원기둥 3.43cm가 나쁩니다. 그림은 \(x, y\)만 보여 주니 위아래(\(z\))로 틀린 것입니다. 손목 카메라는 거의 바로 위에서 내려다봐서 원기둥의 윗면만 봅니다. 윗면은 중심보다 반높이만큼 높은데, 보정은 반지름만큼만 밀어 넣었습니다.</li></ul>
@@ -1263,7 +1263,7 @@ distortion_coefficients:
   cols: 5
   data: [-0.283944, 0.0986576, -6.33122e-05, -0.000155681, 0]</code></pre></div>
 <div class="code" id="code-fake_calib_record.py" data-file="09-robot-vision/fake_calib_record.py"></div>
-<figure class="fig"><img src="img/fake_calib_record_00.png" alt="가짜 기록의 첫 사진입니다. 9.3절의 왜곡 있는 렌즈로 찍은 체커보드(안쪽 꼭짓점 9 × 6)이고, 수업 판이 만든 사진과 바이트까지 같습니다." loading="lazy"><figcaption><code>fake_calib_record_00.png</code> 가짜 기록의 첫 사진입니다. 9.3절의 왜곡 있는 렌즈로 찍은 체커보드(안쪽 꼭짓점 9 × 6)이고, 수업 판이 만든 사진과 바이트까지 같습니다.</figcaption></figure>
+<figure class="fig"><img src="img/fake_calib_record_00.png" alt="가짜 기록의 첫 사진입니다. 9.3절의 왜곡 있는 렌즈로 찍은 체커보드(안쪽 꼭짓점 9 × 6)이고, 수업 판이 만든 사진과 바이트까지 같습니다." width="640" height="480" loading="lazy"><figcaption><code>fake_calib_record_00.png</code> 가짜 기록의 첫 사진입니다. 9.3절의 왜곡 있는 렌즈로 찍은 체커보드(안쪽 꼭짓점 9 × 6)이고, 수업 판이 만든 사진과 바이트까지 같습니다.</figcaption></figure>
 <h3>직접 실행 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p51" data-deck="vision2" data-deck-page="51">교안 51쪽</a>)</h3>
 <p>이 노트에서도 돌렸습니다(수업 판의 사본을 고쳐서 돌림, 수업 파일 아님).</p>
 <ol>

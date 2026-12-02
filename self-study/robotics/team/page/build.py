@@ -130,6 +130,23 @@ def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+def image_size(path: Path) -> tuple[int, int]:
+    """Width and height of a figure: the IHDR chunk of a PNG file, the width and height (or the viewBox) of an SVG."""
+    head = path.read_bytes()
+    if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if path.suffix == ".svg":
+        tag = re.search(r"<svg\b[^>]*>", head.decode("utf-8"))
+        attrs = dict(re.findall(r'\s([\w:-]+)="([^"]*)"', tag.group(0))) if tag else {}
+        size = re.fullmatch(r"([\d.]+)(?:px)?", attrs.get("width", "")), re.fullmatch(r"([\d.]+)(?:px)?", attrs.get("height", ""))
+        if all(size):
+            return round(float(size[0].group(1))), round(float(size[1].group(1)))
+        box = attrs.get("viewBox", "").replace(",", " ").split()
+        if len(box) == 4:
+            return round(float(box[2])), round(float(box[3]))
+    stop(f"no width and height for the figure {path.name}")
+
+
 class Md:
     """One Markdown document (the notes or a draft) to HTML.
 
@@ -446,7 +463,11 @@ class Page:
         if self.figures.get(name, src) != src:
             stop(f"two figures named {src.name}")
         self.figures[name] = src
-        img = f'<img src="{name}" alt="{esc(alt)}" loading="lazy">'
+        # width and height keep the figure's place before the lazy picture arrives. Without them a click in the
+        # contents list stopped short (day 8: 1,246 px in a 776 px wide frame), because the figures of days 4 to 6
+        # loaded while the page was still scrolling and pushed the section down.
+        width, height = image_size(src)
+        img = f'<img src="{name}" alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy">'
         caption = f"<figcaption><code>{esc(target)}</code> {esc(alt)}</figcaption>"
         if src.suffix == ".svg":  # a diagram: full column width, its own sideways scroll on a narrow screen
             return f'<figure class="fig wide"><div class="fig-scroll">{img}</div>{caption}</figure>'

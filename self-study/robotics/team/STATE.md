@@ -1096,3 +1096,13 @@ team:day6 절의 목록과 같고, 그 가운데 셋은 이 단계에서 다시 
 
 - IBM의 "S가 9 이상이면 H"가 설계 FMEA와 공정 FMEA의 AP 표에서 맞는지는 핸드북이 유료라 확인하지 못했고, 노트에 그렇게 적었습니다.
 - 7~9일차의 초안을 쓸 때 `docs/risk.md`에 FMEA 꼴의 칸(고장 형태, 원인, 검출)을 넣을지는 학습자가 정합니다. 교안이 내라고 한 칸은 여섯입니다.
+
+## toc:apply: 그림에 폭과 높이를 적음 (2026-12-03)
+
+`workflow/toc-fix.js`의 셋째 단계입니다. 진행 기록은 `workflow/progress/toc-apply.md`입니다.
+
+- **까닭:** 목차를 처음 누르면 목적지보다 앞에 멈췄습니다(팀 페이지 8일차는 776x440 틀에서 1,246 px 모자람). 이 페이지의 그림(`img loading="lazy"`)에 폭과 높이가 없어서, 부드러운 스크롤 도중에 지나가는 그림이 불러와지며 0 px에서 커지고 절을 아래로 밀었습니다. 스크롤은 누를 때 정한 자리에서 멈춥니다. 진단과 독립 점검은 스크래치의 `toc-fix/toc-diagnose/report.md`와 `toc-fix/toc-verify/report.md`에 있습니다.
+- **고친 것:** `page/build.py`의 `image_size()`가 그림 파일의 머리(PNG의 IHDR, SVG의 width와 height 또는 viewBox)에서 크기를 읽고, 빌드가 `<img>`에 `width`와 `height`를 적습니다. 다른 꼴의 그림 파일을 만나면 빌드가 멈춥니다. CSS의 `width:100%;height:auto`는 그대로라서, 그림이 다 온 뒤의 화면은 전과 같습니다. 새 빌드는 크기 쌍 9개를 빼면 전과 바이트까지 같습니다. 사이트 사본 `SP/site/out/team/index.html`도 같습니다. `SP/site/test_site.py`의 새 검사(`check_image_boxes`)가 사이트의 그림마다 폭과 높이를 봅니다.
+- **확인:** 이 페이지에는 위젯 검사가 없습니다. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
+- **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
+- **린트:** `ruff check`에서 경고가 없습니다(전과 같이 0개).

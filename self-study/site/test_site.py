@@ -481,6 +481,31 @@ def check_code_links(pages: dict) -> None:
     ok(with_links >= 5 and links >= 150, f"only {links} code-block links on {with_links} pages checked")
 
 
+# Pictures whose box the kit's own CSS sets before they load: the slide strip thumbnails (decks_site.STRIP_CSS,
+# classes tw<cols> ...) and the deck covers of the main page (class cv<n> in a .cover frame).
+CSS_BOXED = re.compile(r'\bclass="(?:tw\d|cv\d)')
+
+
+def check_image_boxes(pages: dict) -> None:
+    """Every other picture carries width and height, so the browser keeps its box before the lazy picture arrives.
+    Without them a click in a page's contents list stopped short of its section (the team page's day 8 by 1,246 px
+    in a 776 px wide frame, 2026-12-02), because pictures on the way loaded during the smooth scroll and pushed the
+    section down."""
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    pictures = 0
+    for page in pages["pages"]:
+        if page["key"] not in joined or not page.get("site_path"):
+            continue
+        text = SCRIPT.sub("", (OUT / page["site_path"]).read_text(encoding="utf-8"))
+        for tag in re.findall(r"<img\b[^>]*>", text):
+            if CSS_BOXED.search(tag):
+                continue
+            pictures += 1
+            ok(re.search(r'\swidth="\d+"', tag) is not None and re.search(r'\sheight="\d+"', tag) is not None,
+               f"{page['site_path']}: a picture without width and height: {tag[:90]}")
+    ok(pictures >= 60, f"only {pictures} pictures checked for width and height")
+
+
 def main() -> None:
     pages = anchors.load_pages()
     check_units(pages)
@@ -494,6 +519,7 @@ def main() -> None:
         check_links(pages)
         check_plain_links(pages)
         check_code_links(pages)
+        check_image_boxes(pages)
     else:
         ok(False, "out/ missing; run build_site.py")
     if FAILS:
