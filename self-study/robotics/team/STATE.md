@@ -1106,3 +1106,110 @@ team:day6 절의 목록과 같고, 그 가운데 셋은 이 단계에서 다시 
 - **확인:** 이 페이지에는 위젯 검사가 없습니다. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
 - **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
 - **린트:** `ruff check`에서 경고가 없습니다(전과 같이 0개).
+
+## day4 (2026-12-07)
+
+`workflow/team-day4.js`의 두 단계와 메인 세션의 설치입니다. 학습자의 말, 보관, 되돌림은 `HANDOFF.md`의 "팀프로젝트 4일차 다시 쓰기" 절에 있습니다. 두 단계의 보고와 설치 기록은 `runs/team-day4/`에 있습니다.
+
+이 절부터 프로젝트는 하루씩 갑니다. 학습자가 커밋하고 올린 것 위에 그날 것만 쓰고, 다음 날은 학습자가 앞의 날을 마쳤다고 말한 뒤에 시작합니다. 앞의 절들이 말하는 `repo/`의 초안(6일차까지)은 자료로만 남고, 프로젝트에 더는 맞추어 넣지 않습니다.
+
+### 실행
+
+- 2026-12-07 14:50~15:41입니다. 두 단계 모두 Opus 5.5, max입니다. 합쳐서 51만 9천 토큰, 도구 호출 209번입니다.
+- 스크래치 클론(`scratchpad/team-day4/repo`)에서만 썼습니다. 기준 커밋 `424a238`은 올린 커밋 `893018f`에 학습자가 스테이징한 다섯 파일을 더한 것입니다. 두 단계 모두 프로젝트를 건드리지 않았습니다.
+- `day4:check`의 판정은 "프로젝트에 넣어도 됩니다. 막는 것은 없습니다."입니다.
+
+### 4일차에 넣은 것
+
+작업 폴더에 넣었고 커밋하지 않았습니다.
+
+- 새 파일 셋
+  - `docs/architecture.md`: D06 시스템 구조(관계도, 모듈 표, 인터페이스 표 ①~⑨, ROS 2 설계)와 D08 안전 개념(S-01~S-05)입니다. ROS 2는 설계만 적었습니다. 학습자가 다듬던 두 판의 낱말과 모양을 따랐습니다. 보관본의 스테이징 판(`index/docs/architecture.md`)과 14:29에 저장된 작업 폴더 판(`worktree/docs/architecture.md`)입니다.
+  - `scripts/check_scene.py`: 4일차 교안 15쪽의 확인 코드를 넓힌 것입니다. `5 0.5`와 PASS 31줄을 찍습니다. 닿는 거리와 Inverse Kinematics 검사는 6일차 몫이라 뺐습니다.
+  - `scripts/fetch_model.py`: 장면이 읽는 SO-101 모델을 `.menagerie/`에 받고 패키지의 digest와 견줍니다. 커밋된 `docs/scene.md`가 이 파일을 가리킵니다.
+- 커밋된 파일 넷의 최소 수정입니다. 고친 곳마다 까닭은 `runs/team-day4/findings-check.json`의 `committed_edits`에, 내용은 `day4-tracked.diff`에 있습니다.
+  - README.md: ROS 2를 컨테이너에서 돌렸다는 두 문장을 지웠습니다. 5일차 줄의 링크 셋을 "없습니다"로 바꿨습니다. "기능은 F", 추적표의 두 열(기능, 개념 설계의 기준), 개념 설계 문장을 뺐습니다. "처음 한 번"의 ruff 줄 뒤에 `uv run python scripts/fetch_model.py`를 더했습니다. "아직 없는 것"의 ROS 2 노드 줄을 "없습니다"와 "설계만 있습니다"로 바꿨습니다. "학습자가 구상한"에서 "학습자가 "를 지웠습니다.
+  - docs/scene.md: 팔 숫자의 출처를 `platform.md` 링크에서 모델 파일 `so101.xml`로 바꿨습니다.
+  - scenes/desk_v0.xml: 주석만 고쳤습니다. 트리에 없는 파일(platform.md, measure_arm.py, pick_place.py, ros2/의 두 스크립트)을 가리키는 말과 초안 이력 문장을 지웠습니다. 장면은 같습니다.
+  - scripts/render_scene.py: 독스트링의 초안 이력 문장을 지웠습니다.
+- 그대로 둔 것
+  - 학습자가 스테이징한 다섯 파일(`.gitignore`, `pyproject.toml`, `uv.lock`, 그림 둘)은 스테이징한 채입니다.
+  - 1~3일차 문서(charter, problem, requirements, roadmap)와 `docs/register.md`는 커밋된 판입니다. register는 5일차에 갱신합니다(5일차 교안 8쪽).
+
+### 확인한 것
+
+- `day4:write`와 `day4:check`가 따로 돌렸습니다.
+  - `uv sync --frozen`(CPython 3.15.2, mujoco 4.0.1)
+  - `fetch_model.py`의 PASS 세 줄
+  - `docs/scene.md`의 코드가 찍는 `5 0.5`
+  - `check_scene.py`의 `5 0.5`와 PASS 31줄. mujoco 4.1.0에서도 같습니다.
+  - 고장 장면 여섯이 저마다 FAIL과 종료 코드 1
+  - pytest 9개 통과, ruff, 문서 링크
+- 교안 4쪽과 19쪽이 내라는 것이 모두 있습니다. 5일차 이후의 내용(F 번호, 개념 설계, env.md, 기구, 닿는 거리)은 없습니다.
+- 대조한 사실은 넷입니다.
+  - architecture.md의 R 코드가 README 추적표, requirements.md와 같습니다.
+  - 모델 사실이 so101.xml과 같습니다.
+  - 수업 코드 사실이 수업 저장소 HEAD와 같습니다.
+  - 원고 21.1절과 21.8절의 인용이 원고와 같습니다.
+- 다시 그린 그림은 스테이징한 그림과 같은 장면입니다. 팔 가장자리의 화소(전체 그림 1,143개, 위 그림 654개)만 10단계보다 더 다릅니다. 그래서 스테이징한 그림을 그대로 둡니다.
+
+### 설치 (15:46)
+
+- 리셋한 뒤 작업 폴더에서 바뀐 것은 학습자가 15:04에 만든 `scripts/docker.sh` 하나였습니다. 추적하지 않는 한 줄짜리 파일입니다(`python-book-ros:lyrical-sys`를 `--network none`으로 띄움). 설치할 일곱 경로와 겹치지 않아서 그대로 두고 설치했습니다.
+- HEAD는 `893018f`였고, 스테이징한 다섯 파일의 blob은 보관본의 sha256과 같았습니다.
+- 줄 끝
+  - 있던 파일은 디스크의 줄 끝을 그대로 두었습니다. README.md와 scene.md는 CRLF, desk_v0.xml과 render_scene.py는 LF입니다.
+  - 새 파일은 같은 폴더의 파일을 따랐습니다. architecture.md는 CRLF, scripts/의 둘은 LF입니다.
+  - 이 저장소는 `core.autocrlf=true`라 커밋하면 모두 LF가 됩니다. `AUTO_RESUME.md`는 CRLF로 쓰라고 했지만, 작업 폴더의 파일이 이미 둘로 섞여 있어 파일마다 지금 것을 따랐습니다.
+- 일곱 파일의 글이 클론과 같습니다(줄 끝을 LF로 맞추어 견줌). 커밋된 파일 넷의 `git diff`가 클론의 `git diff 424a238`과 글자까지 같습니다(143줄). 인덱스는 건드리지 않았고, 커밋과 푸시는 하지 않았습니다.
+- 학습자의 `.venv`는 mujoco 4.0.1, numpy 2.5.5입니다. 작업 폴더에서는 아무것도 실행하지 않았습니다. 장면을 불러오면 MuJoCo가 `MUJOCO_LOG.TXT`에 경고 한 줄을 덧붙이기 때문입니다. 학습자의 12-04 실행에도 같은 경고가 있습니다.
+- 설치한 뒤의 `git status --short -uall`입니다.
+
+  ```
+  M  .gitignore
+   M README.md
+  A  docs/img/scene_v0.png
+  A  docs/img/scene_v0_top.png
+   M docs/scene.md
+  M  pyproject.toml
+   M scenes/desk_v0.xml
+   M scripts/render_scene.py
+  M  uv.lock
+  ?? .vscode/settings.json
+  ?? docs/architecture.md
+  ?? scripts/check_scene.py
+  ?? scripts/docker.sh
+  ?? scripts/fetch_model.py
+  ```
+
+### 보관본에 남은 것과 쓸 날
+
+보관본은 `archive/robo-cleaner-2026-12-07/`입니다. 다음 날을 쓸 때는 학습자가 그때까지 커밋한 것 위에 다시 맞춥니다.
+
+- 5일차
+  - `docs/functions.md`, `docs/concept.md`, `docs/env.md`, `docs/img/function_blocks.svg`, `docs/register.md`의 갱신입니다.
+  - README에서 뺀 것(5일차 줄의 링크, "기능은 F", 추적표의 두 열, 개념 설계 문장)은 `893018f`의 글로 되돌립니다.
+  - `env.md`의 Python 3.14 제안은 학습자의 3.15 설정과 맞춰 다시 봅니다.
+- 6일차
+  - `docs/mechanism.md`, `docs/img/reach_v1.svg`, `scripts/check_reach.py`입니다.
+  - 집기 PoC와 팔 측정입니다. `docs/platform.md`, `scripts/measure_arm.py`, `scripts/pick_place.py`, `scripts/so101_tools.py`, `scripts/describe_arm.py`입니다.
+  - `check_scene.py`의 닿는 거리와 IK 검사, `docs/scene.md`의 갱신과 출처 줄(platform.md), `desk_v0.xml`의 주석도 이때 되돌립니다. `scene.md`의 0.225 m의 근거가 이때 들어옵니다.
+- 개발 단계
+  - `ros2/`의 여섯 파일, `src/robo_cleaner/simulation.py`, `tests/test_simulation.py`, `scripts/lockstep_replay.py`, `.gitattributes`입니다.
+  - architecture.md에서 뺀 실행 기록과 README의 ROS 2 실행 문장도 이때입니다.
+- 다시 넣지 않을 것: `docs/img/modules_d06.svg`(학습자의 판은 화살표 목록으로 관계도를 씀), 초안의 `.python-version`(3.14)입니다.
+- 교안 순서로는 장면을 6, 7일차에, 안전 개념을 8일차에, 인터페이스를 9일차에 다시 고칩니다(5일차 교안 8쪽).
+
+### 학습자가 정할 것
+
+1. `uv.lock`이 스테이징한 `pyproject.toml`(mujoco>=4.1.0)보다 오래되었습니다. 잠금은 mujoco 4.0.1입니다. `--frozen` 없이 `uv sync`나 `uv run`을 하면 uv가 `uv.lock`을 다시 씁니다. `uv lock`을 한 번 돌리고 둘을 함께 커밋하면 됩니다.
+2. README 37행 "Python 3.14 이상, MuJoCo 4.0.1 이상"과 85행의 실행 기록(CPython 3.14.10)이 `pyproject.toml`(Python 3.15 이상, mujoco 4.1.0 이상)과 다릅니다. 학습자가 커밋한 글이라 고치지 않았습니다.
+3. `src/judge.py`와 `tests/test_judge.py`의 독스트링에 "A draft written for the learner"와 날짜가 붙은 실행 기록이 남아 있습니다. 3일차 파일이라 두었습니다.
+4. `docs/requirements.md`의 요구사항 표에는 R-01~R-03만 있습니다. architecture.md와 README는 R-07까지 씁니다. 빠진 네 줄은 보관본 `worktree/docs/requirements.md`의 44~47행에 있습니다.
+5. `docs/scene.md`의 "회전축에서 0.13 - 0.225m"는 4일차 트리 안에 근거가 없습니다. 근거는 6일차의 닿는 거리 측정입니다.
+6. MuJoCo 뷰어는 아직 아무도 열지 않았습니다. 교안 4쪽은 겹쳐 튀는 문제가 눈으로만 보인다고 합니다. 명령은 `uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml`입니다.
+7. architecture.md 머리의 "**초안입니다.**"와 "양식은 4일차 교안 8쪽의 예시문(로봇 A)을 따랐습니다."는 `day4:write`가 넣었습니다. 학습자의 14:29 판은 이 문단을 지웠습니다.
+8. 학습자가 고친 줄의 "관절 커맨드", "관절 명령", "관절 상태"와 인터페이스 표 ②의 "meter"는 그대로 두었습니다.
+9. desk_v0.xml과 render_scene.py의 "What was run on 2026-12-01" 단락은 남겼습니다.
+10. README의 폴더 표에 `scripts/` 줄이 없습니다. `893018f`에도 없었습니다.
+11. 커밋된 글을 고친 곳은 모두 되돌릴 수 있습니다. 위 "4일차에 넣은 것"의 목록과 `day4-tracked.diff`가 그 범위입니다.

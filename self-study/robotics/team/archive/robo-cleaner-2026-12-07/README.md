@@ -7,7 +7,7 @@
 - 그때의 HEAD와 `origin/main`은 `893018f`입니다.
 - `worktree/`: 작업 폴더의 판입니다. 39개 경로를 바이트 그대로 옮겼습니다.
 - `index/`: 스테이징되어 있던 판입니다. 6개입니다.
-  - `docs/architecture.md`는 학습자가 14:29에 6일차 초안을 4일차에 맞게 다듬던 판입니다. 위에서 110줄쯤까지 다듬었습니다.
+  - `docs/architecture.md`는 학습자가 6일차 초안을 4일차에 맞게 다듬으며 스테이징한 판입니다. 위에서 110줄쯤까지 다듬었습니다. 작업 폴더 판(`worktree/docs/architecture.md`, 14:29에 저장)에도 학습자가 고친 곳이 있습니다(원고 7.10절 링크 등).
   - 나머지 다섯(`.gitignore`, `pyproject.toml`, `uv.lock`, `docs/img/scene_v0.png`, `docs/img/scene_v0_top.png`)은 작업 폴더에 스테이징한 채로 남겼습니다.
 - `staged.patch`, `unstaged.patch`: 그때의 `git diff --cached --binary`와 `git diff --binary`입니다. 적용하면 글은 같고, 줄 끝은 그 저장소의 설정(`core.autocrlf=true`)을 따릅니다.
 - `manifest.json`: 경로마다 상태, HEAD와 스테이징과 작업 폴더 판의 sha256, 크기, 저장 시각이 있습니다.
