@@ -678,6 +678,14 @@
   - robo-cleaner 커밋 `72d2430` "day 4 - Add system architecture, scene check scripts and pictures"입니다. 13개 파일이고, 학습자가 스테이징한 것과 네 파일입니다. 메시지에 Claude 줄은 없습니다. 푸시는 하지 않았습니다.
   - 바꾼 것, 확인한 것, 학습자가 정할 것은 `robotics/team/STATE.md`의 "day4c (2026-12-07)" 절에 있습니다. 기록은 `robotics/team/runs/team-day4c/`에 있습니다.
 
+## 4일차 푸시와 R-04 줄 (2026-12-07 17:10~17:20, 끝)
+
+- 학습자의 답(17:10쯤): "직접 git push 했음", "`requirements.md`: 빠진 R-0n 줄도 n일차에 맞게 작성할 것", 뷰어 명령 `uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml`에 "실행 잘 됨".
+- 푸시: 학습자가 17:08에 `72d2430`을 되돌리고 다시 커밋했습니다. 푸시된 4일차는 `bc3b604`입니다. 다른 곳은 `docs/scene.md`의 "**초안입니다.**" 줄을 지운 것 하나입니다.
+- 읽은 뜻: R-0n 줄은 n일차에 씁니다. 4일차에는 R-04, 5일차에 R-05, 6일차에 R-06, 7일차에 R-07입니다. 네 줄을 지금 모두 넣으라는 뜻일 수도 있어 학습자에게 알렸습니다.
+- 17:18에 R-04 줄 하나를 프로젝트의 `docs/requirements.md`에 넣었습니다. 커밋과 스테이징은 하지 않았습니다. 기록은 `robotics/team/runs/day4-r04/`, 줄의 근거와 남은 것은 `robotics/team/STATE.md`의 "day4 R-04 (2026-12-07)" 절에 있습니다.
+- 5일차는 학습자가 4일차가 끝났다고 할 때 시작합니다.
+
 ## 수업 진도와 자료 (2026-11-17 기준)
 
 - 과정의 로봇기초 수업은 2026-11-16(월)에 시작했습니다. 실습 저장소는 `C:/opt/sesac/robotics`이고 교재는 파이썬 백과 3권입니다. 1일차 범위는 1장과 2장입니다.
