@@ -104,6 +104,8 @@ On 2026-12-07 at 16:07 the learner wrote: "`scripts/`와 `README.md`를 4일차�
    7. Tell the learner in Korean: the commit (hash, message, files), what changed in `README.md` and `scripts/` and why, the open issues, that the push is theirs to do, and that day 5 starts only when they say day 4 is done.
 5. `STUCK`: as step 5 of the procedure above, with this run's cron job.
 
+The run ended on 2026-12-07 at 16:52 (0.57 million tokens, 37 minutes); its cron job was deleted right after. The project still equalled the snapshot, so step 4 went as written: at 16:53 the four files went in and the learner's project got commit `72d2430` (13 files, not pushed). The scripts of the install are in `robotics/team/runs/team-day4c/`.
+
 ## Why the run is built the way it is
 
 The learner also asked for "정확한 결과를 보장하며 낭비하는 토큰이 없을 조건에서 여러 (sub)agent를 병렬 실행". So `robotics-next.js` runs stages in waves of at most four, and only stages with disjoint write scopes share a wave. Everything shared (the site kit, `site/out`, the course index, `published.json`, the shared glossary, every publish) belongs to one serial stage at a time. A wave is awaited as a whole, so agent calls are made in the same order on every run and a resumed run finds its finished calls in the cache. If a stage of a wave returns nothing, the run stops after that wave. A stage that is cut off continues from its progress file. `next_status.py` reports `STUCK` instead of resuming a stage that started four times without a result.

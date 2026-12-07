@@ -1213,3 +1213,61 @@ team:day6 절의 목록과 같고, 그 가운데 셋은 이 단계에서 다시 
 9. desk_v0.xml과 render_scene.py의 "What was run on 2026-12-01" 단락은 남겼습니다.
 10. README의 폴더 표에 `scripts/` 줄이 없습니다. `893018f`에도 없었습니다.
 11. 커밋된 글을 고친 곳은 모두 되돌릴 수 있습니다. 위 "4일차에 넣은 것"의 목록과 `day4-tracked.diff`가 그 범위입니다.
+
+## day4c (2026-12-07)
+
+`workflow/team-day4c.js`의 두 단계와 메인 세션의 설치와 커밋입니다. 학습자의 말은 `HANDOFF.md`의 "4일차의 README와 scripts를 다듬고 커밋" 절에 있습니다. 보고, 스냅숏, 스크립트, 커밋 기록은 `runs/team-day4c/`에 있습니다.
+
+### 실행
+
+- 2026-12-07 16:15~16:52입니다. 두 단계 모두 Opus 5.5, max입니다. 합쳐서 57만 1천 토큰(어림 30만~50만보다 많음), 도구 호출 161번, 37분입니다.
+- 스크래치 클론 `scratchpad/team-day4c/repo`에서만 고쳤습니다. 기준 커밋 `3dab445`는 16:11 프로젝트의 인덱스와 blob까지 같습니다. 고친 것은 네 파일(README.md, `scripts/`의 파이썬 파일 셋)뿐입니다.
+- `day4c:check`의 판정은 "커밋해도 됩니다. 막는 것은 없습니다."입니다. 고친 곳은 하나입니다. README "장면 그림"의 마지막 문장 "달라집니다"를 "달라질 수 있습니다"로 바꿨습니다.
+
+### 바꾼 것
+
+학습자가 스테이징한 상태(`3dab445`)와 견준 것입니다.
+
+- README.md
+  - 15:46의 수정은 그대로입니다. ROS 2를 돌렸다는 두 문장, "학습자가 ", F와 개념 설계, "아직 없는 것"의 노드 줄입니다.
+  - 폴더 표에 `scripts/` 줄을 더했습니다. 네 파일이 하는 일을 적었습니다. "확인 코드."는 학습자의 앞 커밋에 있던 낱말입니다.
+  - 일차 표의 4일차 줄에 `docs/img/scene_v0_top.png`를 더하고, 5일차 줄을 뺐습니다. 5일차에 `893018f`의 줄로 되돌립니다.
+  - "처음 한 번"에서 `fetch_model.py` 다음에 `check_scene.py`를 넣었습니다. 실행 기록 줄은 이번 실행으로 바꿨습니다(Windows 11, CPython 3.15.2, MuJoCo 4.1.0, `5 0.5`와 PASS 31줄).
+  - 새 절 "장면 그림"을 넣었습니다. 두 그림을 다시 그리는 명령 둘과, 다시 그리면 화소가 달라질 수 있다는 문장입니다.
+- scripts/render_scene.py: 초안 이력 문장을 지웠습니다(15:46). 12-01 기록 뒤에 12-07 기록 단락을 더했습니다. 4.1.0으로 다시 그린 그림과 커밋된 그림의 화소 차이를 적었습니다.
+- scripts/check_scene.py: 독스트링 한 문장을 고쳤습니다(마지막 줄이 버전 줄이라는 것). 코드는 같습니다.
+- scripts/fetch_model.py: 독스트링 두 곳을 고쳤습니다(어느 digest와 견주는지, PASS 앞의 머리 두 줄). 코드는 같습니다.
+- `scripts/docker.sh`와 학습자가 스테이징한 다른 파일은 바이트까지 그대로입니다.
+
+### 확인한 것
+
+- `uv lock --check`가 통과합니다. 학습자가 다시 잠근 `uv.lock`이 `pyproject.toml`과 맞습니다.
+- `uv sync --frozen`이 깐 판은 CPython 3.15.2, mujoco 4.1.0, mujoco-menagerie 2026.11.4, numpy 2.5.5, pytest 9.2.0, ruff 0.17.6입니다.
+- 돌린 것과 결과
+  - `uv run robo-cleaner`의 인사말, pytest 9개 통과, ruff
+  - `fetch_model.py`의 PASS 세 줄
+  - `check_scene.py`: `5 0.5`, PASS 31줄, 버전 줄. stderr의 empty prefix 경고 한 줄은 4.1.0에서도 나옵니다. 모델이 없으면 FAIL과 종료 코드 1입니다.
+  - `docs/scene.md`의 코드가 찍는 `5 0.5`, README의 링크와 경로
+- `.menagerie/`와 `.venv/`가 없는 새 클론에서도 README 순서대로 모두 통과했습니다. 모델은 약 4 MB를 받았습니다.
+- 다시 그린 그림은 세 번 모두 같은 바이트입니다. 오늘 낮에 4.0.1로 그린 그림과도 같습니다. 커밋된 그림(12-01)과는 같은 장면이지만 화소 213,894개와 164,643개가 다릅니다. 10단계 넘게 다른 화소는 1,143개와 654개(최대 94와 66)이고, 대부분 팔 가장자리입니다. 그래서 차이는 MuJoCo 판에서 오지 않고 그리는 환경에서 옵니다. 커밋된 그림을 그대로 둡니다.
+
+### 설치와 커밋 (16:53)
+
+- 프로젝트가 16:11 스냅숏과 같았습니다. HEAD, 인덱스 22개 항목, 네 파일과 `scripts/docker.sh`의 sha256, `git status`를 견주었습니다.
+- 네 파일을 줄 끝 그대로 옮겼습니다(README.md는 CRLF, 스크립트는 LF). 그 네 경로만 `git add` 했습니다. 스테이징된 blob이 클론의 파일과 같음을 `git hash-object`로 확인했습니다.
+- 커밋 `72d2430` "day 4 - Add system architecture, scene check scripts and pictures"입니다. 13개 파일, 591줄 추가, 63줄 삭제입니다.
+  - 메시지에 Claude와 Co-Authored-By 줄은 없습니다. 학습자의 공개 저장소 규칙입니다.
+  - 푸시하지 않았습니다. `main`이 `origin/main`보다 커밋 하나 앞섭니다.
+- 남은 것은 추적하지 않는 `.vscode/settings.json` 하나입니다.
+
+### 학습자가 정하거나 볼 것
+
+1. 푸시는 학습자가 합니다.
+2. MuJoCo 뷰어로 장면을 한 번 열어 봅니다. 4일차 교안 4쪽은 겹쳐 튀는 문제가 눈으로만 보인다고 합니다.
+3. `scripts/docker.sh`가 띄우는 이미지 `python-book-ros:lyrical-sys`는 수업 저장소의 `ros/Dockerfile.sys`로 만듭니다. 그 이미지는 Python 3.14에 `mujoco==3.17.0`을 깝니다. 프로젝트의 요구(Python 3.15 이상, mujoco 4.1.0 이상)와 다르고, uv와 mujoco-menagerie가 없습니다. `--network none`이라 안에서 설치할 수도 없습니다. 개발 단계에서 컨테이너로 프로젝트를 돌리려면 이 차이를 먼저 풀어야 합니다. 파일 모드는 100644라 `bash scripts/docker.sh`로 돌립니다.
+4. 날짜가 붙은 실행 기록을 남길지 정합니다. README의 실행 기록 줄, render_scene.py의 12-01과 12-07 단락, desk_v0.xml의 12-01 단락입니다. 지금은 모두 사실입니다.
+5. 범위 밖이라 두었습니다(학습자가 스테이징한 파일과 3일차 파일).
+   - scene.md: "**초안입니다.**"와 "양식은 ..." 두 줄, "집게"라는 말, "0.13 - 0.225m"의 근거(6일차)
+   - requirements.md: R-04~R-07 줄
+   - judge.py와 test_judge.py: 독스트링의 초안 이력
+6. 4.1.0으로 그림을 다시 그리고 싶으면 README "장면 그림"의 두 명령을 씁니다. `docs/img`가 바뀝니다.
