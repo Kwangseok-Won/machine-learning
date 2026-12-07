@@ -30,6 +30,26 @@ A firing of the cron job that finds `DONE` does all of step 4, also when its pro
 
 If a tool call is refused by a usage limit or by the permission check, the limit is still on: do not retry, answer with one line and stop. The next firing tries again.
 
+## Weekly resumption (since 2026-12-08)
+
+On 2026-12-08 at about 07:05 the learner asked: "중단됐던 모든 작업을 매 주 화요일 3:01 AM에 자동 재개". The weekly usage limits reset on Tuesday at 03:00 (Asia/Seoul), so every Tuesday at 03:01 the session looks at every run and resumes those that a usage limit stopped. This comes on top of each run's own cron job and waiter.
+
+The schedule is a chain of one-shot durable cron jobs, one per Tuesday at 03:01, four weeks ahead; their prompts start with `[auto-resume: weekly]`. One-shot jobs fire at the minute set, while the scheduler shifts a recurring job by a fixed offset of up to 30 minutes and deletes it after 30 days; a one-shot job that was missed while Claude Code was closed is offered at the next start. Each firing creates the job four weeks ahead, so the chain goes on until the learner says stop (then CronList and CronDelete every `[auto-resume: weekly]` job). Created on 2026-12-08 at 07:14: `7c7cde05` (2026-12-15), `3d1f836b` (12-22), `5d388275` (12-29), `0c9a1ed3` (2027-01-05).
+
+When such a job fires:
+
+1. Top up first, so that a limit later in the turn cannot break the chain: CronList; for each of the next four Tuesdays after today that has no job whose prompt starts with `[auto-resume: weekly]`, call CronCreate with cron `1 3 <day> <month> *` (never a weekday field next to a day: cron would then fire on either), `recurring: false`, `durable: true` and the prompt of the job that fired, word for word. Write the new ids into this paragraph.
+2. For every state file `workflow/*.state.json`, run `$PY -X utf8 workflow/next_status.py --state <file>` (`robotics-next.state.json` is also the default without `--state`):
+   - `DONE`, `NOT_STARTED`, `RUNNING`: nothing.
+   - `HOLD`, `STUCK`: nothing; they wait for the learner. Name them in the answer.
+   - `RESUME`: follow that run's section in this file, step `RESUME`.
+   - `WAIT` with a reset at or before now plus ten minutes: start `wait_for_reset.py "<the last launch's output file>"` in the background (Bash, `run_in_background`); when it exits, follow that run's section, step `RESUME`.
+   - `WAIT` with a later reset: the limit belongs to one model. If the session runs on another model, go on as under `RESUME` (the exception of step 2 at the top of this file); otherwise nothing.
+   On 2026-12-08 every state file except `midterm.state.json` said `DONE`.
+3. Models (the learner's rule of 2026-12-01: Fable 5.2 first, Opus 5.5 when Fable's usage runs short): if a run's args pin unfinished stages to `"opus"` because Fable's limit had run out, and the session now runs on Fable 5.2, remove the entries of those unfinished stages (`next_status.py --unfinished` lists the stages without a result) before resuming, so that they run on Fable again. Never change or remove the entry of a finished stage: its calls would no longer match the cache.
+4. Start nothing that waits for the learner's word: a run in `HOLD`, and the open questions in `HANDOFF.md`.
+5. Commit and push what changed (records only), and answer with one line per run that was not `DONE`.
+
 ## The run refs-1202 (since 2026-12-02 20:24)
 
 The learner sent five bare links on 2026-12-02 at about 19:58: one on the logistic regression model (for section 11.4 of chapter 11, log-odds) and four on FMEA and FMECA (for team-project day 8; deck `team8` page 17 names FMEA). `workflow/refs-1202.js` folds them in with four stages. `refs:logit` and `refs:fmea` read the sources to their ends and write the facts into `robotics/ch11/sources.md` and `robotics/team/sources.md`. `refs:check` reads the sources a second time and corrects the entries. `refs:apply` writes the notes of section 11.4 and of day 8, rebuilds the two pages and publishes them in the site. The first three write nothing but the two facts files (no page build reads those), so they ran beside the last stage of robotics-next. `refs:apply` runs only when the args say `"apply": true`; until then the run ends with `RUN_STATE_HELD` after `refs:check`.
@@ -130,11 +150,12 @@ On 2026-12-07 at about 19:30 the learner asked: "다음 주 중에 치를 시험
 - wave 1: `midterm:parse` (PDFs to `midterm/data/questions.json`, high) and `midterm:map` (manuscripts of vol. 1 and 2 into the git-ignored `midterm/web/`, the source map `midterm/SOURCES.md`, high);
 - waves 2 to 4: ten writers `write:q001` to `write:q271` (thirty questions each into `midterm/content/q<a>-<b>.md`, max);
 - waves 4 and 5: five checkers `check:q001` to `check:q241` (sixty each, edit the content in place, record in `midterm/check/`, max);
+- wave 5 also: `verdict:q001` (added on 2026-12-08: applies the one 판정 rule to 1 to 120 and records it at the end of both check files, max);
 - wave 6: `midterm:page` alone (`midterm/build.py`, tests, headless Edge, the site join done locally, high);
 - then the run stops with `RUN_STATE_HELD` unless `args.publish` is true;
 - wave 7: `midterm:publish` (final rebuild, checks, reading, publish to the site, high).
 
-The stages run on the session's model: Opus 5.5 for the first launch (the six stages that finished on 2026-12-07), Fable 5.2 since the resume of 2026-12-08 03:13. Files: args `workflow/midterm.args.json`, state `workflow/midterm.state.json`, progress `workflow/progress/midterm-*.md`, `write-q*.md`, `check-q*.md`. A cron job of its own (every three hours at :41; its prompt starts with `[auto-resume: midterm]`; its id is in the state file) and a waiter wake the session.
+The stages run on the session's model: Opus 5.5 for the first launch (the six stages that finished on 2026-12-07), Fable 5.2 from the resume of 2026-12-08 03:13 (eight stages), and Opus 5.5 again since 07:11 (`args.models` pins the unfinished stages to `opus`). Files: args `workflow/midterm.args.json`, state `workflow/midterm.state.json`, progress `workflow/progress/midterm-*.md`, `write-q*.md`, `check-q*.md`. A cron job of its own (every three hours at :41; its prompt starts with `[auto-resume: midterm]`; its id is in the state file) and a waiter wake the session.
 
 Why the hold: where the pages go is the main session's choice, the learner's words name the site only as the reference, and `get_artifact` said on 2026-12-02 that people outside the learner's organization have been invited to the site. The learner was told at the launch (19:55) and again at the resume, and had not answered by then. So nothing is published before they say so.
 
@@ -159,6 +180,9 @@ Log of the launches:
 - 2026-12-07 19:53, task `w0johnji5`, run `wf_3f91d4cc-843`: stopped at 21:21 in wave 3 on the weekly limit ("resets 3am"), 2.81 million tokens, 1,276 tool calls. Finished: parse, map and the writers of 1 to 120 (no answer key changed; nine explanations corrected: 15, 23, 34, 41, 56, 60, 67, 70, 101). The four writers of wave 3 had run for four minutes.
 - 2026-12-08 03:10, before the resume: the main session saved `midterm/extract/REPORT.md` from the report of `midterm:parse`, and changed the script in calls without a result only (a stub run compared both versions: calls 1 to 12 have the same prompt and opts): `midterm:page` runs alone after the last checks, the checkers and the page stage get the main session's notes (`MAIN_NOTES`: the report file, refused files, CRLF line ends, links to the Python documentation pinned to `/3.14/`), and the hold before `midterm:publish`.
 - 2026-12-08 03:13, task `wezgoo95h`, the same run: the six finished calls came from the cache (the journal shows no new start for them), and wave 3 started again with its four writers.
+- That launch ended at about 05:50 (2.12 million tokens, 2,007 tool calls): the six writers of 121 to 300 and the checkers of 1 to 120 finished; Fable's weekly limit ("resets Dec 15, 3am") cut `check:q121`, `check:q181` and `check:q241`. The checkers of 1 to 120 changed no 판정 (1 to 60: 54 맞음, 6 풀이 고침; 61 to 120: 57 맞음, 3 풀이 고침) and said that the two halves had drawn the line between 맞음 and 풀이 고침 differently; the writers of 121 to 300 found 245 and 294 풀이 고침, the rest 맞음.
+- 2026-12-08 07:10, before the third launch: the session ran on Opus 5.5. The script changed in calls without a result only (a stub run showed calls 1 to 14 unchanged): `LATER_NOTES` for the last checkers and the page stage (the CRLF line of `MAIN_NOTES` was wrong: only `q061-090.md` has CRLF), one 판정 rule for all 300 questions (풀이 고침 when any statement of the original explanation is false, including a named misreading that does not give its option), the hazard of try-it blocks that write files, and a new stage `verdict:q001` in the wave of the last checkers that applies the rule to 1 to 120. `args.models` pins the six unfinished stages to `opus` (step 3.2 above).
+- 2026-12-08 07:11, task `w632pk8yq`, the same run: the fourteen finished calls came from the cache; `check:q121`, `check:q181`, `check:q241` and `verdict:q001` started.
 
 ## Why the run is built the way it is
 
