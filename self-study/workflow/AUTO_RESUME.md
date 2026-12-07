@@ -134,7 +134,7 @@ On 2026-12-07 at about 19:30 the learner asked: "다음 주 중에 치를 시험
 - then the run stops with `RUN_STATE_HELD` unless `args.publish` is true;
 - wave 7: `midterm:publish` (final rebuild, checks, reading, publish to the site, high).
 
-The stages run on the session's model: Opus 5.5 for the first launch (the six stages that finished on 2026-12-07), Fable 5.2 since the resume of 2026-12-08 03:15. Files: args `workflow/midterm.args.json`, state `workflow/midterm.state.json`, progress `workflow/progress/midterm-*.md`, `write-q*.md`, `check-q*.md`. A cron job of its own (every three hours at :41; its prompt starts with `[auto-resume: midterm]`; its id is in the state file) and a waiter wake the session.
+The stages run on the session's model: Opus 5.5 for the first launch (the six stages that finished on 2026-12-07), Fable 5.2 since the resume of 2026-12-08 03:13. Files: args `workflow/midterm.args.json`, state `workflow/midterm.state.json`, progress `workflow/progress/midterm-*.md`, `write-q*.md`, `check-q*.md`. A cron job of its own (every three hours at :41; its prompt starts with `[auto-resume: midterm]`; its id is in the state file) and a waiter wake the session.
 
 Why the hold: where the pages go is the main session's choice, the learner's words name the site only as the reference, and `get_artifact` said on 2026-12-02 that people outside the learner's organization have been invited to the site. The learner was told at the launch (19:55) and again at the resume, and had not answered by then. So nothing is published before they say so.
 
@@ -158,6 +158,7 @@ Log of the launches:
 
 - 2026-12-07 19:53, task `w0johnji5`, run `wf_3f91d4cc-843`: stopped at 21:21 in wave 3 on the weekly limit ("resets 3am"), 2.81 million tokens, 1,276 tool calls. Finished: parse, map and the writers of 1 to 120 (no answer key changed; nine explanations corrected: 15, 23, 34, 41, 56, 60, 67, 70, 101). The four writers of wave 3 had run for four minutes.
 - 2026-12-08 03:10, before the resume: the main session saved `midterm/extract/REPORT.md` from the report of `midterm:parse`, and changed the script in calls without a result only (a stub run compared both versions: calls 1 to 12 have the same prompt and opts): `midterm:page` runs alone after the last checks, the checkers and the page stage get the main session's notes (`MAIN_NOTES`: the report file, refused files, CRLF line ends, links to the Python documentation pinned to `/3.14/`), and the hold before `midterm:publish`.
+- 2026-12-08 03:13, task `wezgoo95h`, the same run: the six finished calls came from the cache (the journal shows no new start for them), and wave 3 started again with its four writers.
 
 ## Why the run is built the way it is
 
