@@ -7,15 +7,24 @@ export const meta = {
     { title: 'Write Python' },
     { title: 'Write AI and robots' },
     { title: 'Write robots, check Python' },
-    { title: 'Check AI and robots, build pages' },
+    { title: 'Check AI and robots' },
+    { title: 'Build pages' },
     { title: 'Publish' },
   ],
 }
 
 // Written 2026-12-07 at about 20:00 by the main session, for the learner's request of about 19:30.
 // - Waves of at most four stages with disjoint write scopes; every shared thing (the site kit, SITE/out, the course
-//   index, published.json, the publish) belongs to one stage at a time (midterm:page in wave 5, midterm:publish in wave 6).
+//   index, published.json, the publish) belongs to one stage at a time (midterm:page in wave 6, midterm:publish in wave 7).
 // - No retries and no records that stand in for calls. A stage that was cut off continues from its progress file.
+// Changed 2026-12-08 at about 03:10, after the weekly limit had cut the run in wave 3 (six calls finished: parse, map
+// and the writers of 1 to 120). The six finished calls are untouched (COMMON, PARSE, MAP, KIND, WRITE, OUT, the phase
+// titles of waves 1 to 4 and makeOpts are as they were). What changed, all in calls that had no result:
+// - midterm:page runs alone after the last three checks (it was the fourth stage of their wave), so it builds from
+//   final content; the order of the agent() calls is the same.
+// - CHECK and PAGE carry the main session's notes on what the first four writers left (MAIN_NOTES).
+// - The run stops with RUN_STATE_HELD before midterm:publish unless args.publish is true: the site is shared with
+//   people outside the learner's organization, and the learner has not yet said where these pages go.
 
 const SP = 'C:/opt/sesac/machine-learning-self-study/self-study'
 const M = SP + '/midterm'
@@ -193,6 +202,16 @@ const wave1Brief = () => {
 
 const notRight = (r) => (r && Array.isArray(r.verdicts)) ? r.verdicts.filter((v) => v && v.verdict && v.verdict !== '맞음') : []
 
+// Notes of the main session for the stages that started after the first stop (2026-12-08). Not part of COMMON,
+// which the finished calls carry.
+const MAIN_NOTES = (python) => `
+NOTES OF THE MAIN SESSION (2026-12-08, after the stages parse, map and the writers of questions 1 to 120)
+- M/extract/REPORT.md exists since 2026-12-08 03:08. Stage midterm:parse could not write it (a rule for subagents against report files refused the file), so the main session saved the text it returned. The writers of 1 to 120 worked without it, from the anomaly list in their task.
+- A file that the Write tool refuses for that reason: do not work around the refusal. Return the file's complete text as the first item of notes_for_main, with its path in the first line, and the main session saves it.
+- The four content files written so far have CRLF line ends on every line. Keep the line ends a file has.
+- docs.python.org: the writers reported that https://docs.python.org/3/ now serves the documentation of Python 3.15 (they saw 3.15.2) and that pages and anchors differ between 3.14 and 3.15 (write:q001: in 3.14 the built-in functions, types and exceptions are under /3.14/builtins/ and the old library/ addresses answer with a redirect; "#mapping-types-dict" has another name in 3.15). That is their report: check it. The rule for this edition: a [url:...] link to the Python documentation is pinned to https://docs.python.org/3.14/ (the version the code was run on), at an address that answers without a redirect, and its anchor exists on that page.${python ? ' q001-030.md does this already (60 links). q031-060.md (20 links), q061-090.md (5) and q091-120.md (38) link /3/: bring each of them to its /3.14/ address, fetch that page once into your scratch subfolder, and check that the anchor exists there and that the passage says what the section takes from it.' : ''}
+`
+
 const WRITE = (w) => `
 TASK (stage ${w.key}): write the expansion of questions ${w.a} to ${w.b} (${w.part} ${w.title}, ${w.scope}) into ${w.file} in the content format. PROG = ${prog(w.key)}. Scratch: ${scr(w.key)}. Write scope: that one content file.
 Read first: M/SOURCES.md (and M/data/sources.json for anchors), M/extract/REPORT.md (the anomalies), your questions in M/data/questions.json.
@@ -222,7 +241,7 @@ For every question:
 3. Check the format (if M/build.py exists by then, run it in check mode as its README says; otherwise check against the format above) and the style rules.
 4. Correct in place. Keep the writer's text where it is right; rewrite what is wrong or unclear; add what the exam needs and the section lacks (a missing step, an option left unexplained, a missing site link for vol. 3).
 5. The check file (Korean): a table with one row per question: n, your answer, the original answer, 판정 before and after, what you changed and why (with the evidence). Then the questions you could not settle: such a question keeps 판정 문항 결함, with both views in 고친 곳.
-KIND RULES (${c.kind})${KIND[c.kind]}
+KIND RULES (${c.kind})${KIND[c.kind]}${MAIN_NOTES(c.kind === 'pyrun' || c.kind === 'pyconcept')}
 WHAT THE WRITERS REPORTED (their words, not evidence)
 ${brief}
 Return: summary; file (the check file); files (the two content files); verdicts (final) [{n, verdict, answer, note}] for all ${c.b - c.a + 1} questions; changed [{n, what}]; disagreements.
@@ -237,8 +256,9 @@ const checkBrief = () => CHECKS.map((c) => {
 }).join('\n')
 
 const PAGE = () => `
-TASK (stage midterm:page): build the pages of the expanded edition and join them to the site locally. Do not publish. PROG = ${prog('midterm:page')}. Scratch: ${scr('midterm:page')}. Write scope: M/build.py, M/test_midterm.py, M/out/, M/README.md, M/STATE.md, and the site kit for the join (SITE/pages.json and whatever SITE/README.md's steps for a new page write: SITE/out/, SITE/anchors.json, SITE/links.json, SITE/publish_files.json, R/course-index (STUDY_PAGES and its outputs), R/published.json, DECKS/out or wherever decks_site.py writes). No other stage touches the site kit during this wave.
-While you work, check:q121, check:q181 and check:q241 edit M/content/q121-150.md to q271-300.md. Build with what is there; if a file fails to parse in the middle of an edit, wait a few minutes and build again. The publish stage rebuilds with the final content.
+TASK (stage midterm:page): build the pages of the expanded edition and join them to the site locally. Do not publish. PROG = ${prog('midterm:page')}. Scratch: ${scr('midterm:page')}. Write scope: M/build.py, M/test_midterm.py, M/out/, M/README.md, M/STATE.md, M/content/*.md for repairs of the format only, and the site kit for the join (SITE/pages.json and whatever SITE/README.md's steps for a new page write: SITE/out/, SITE/anchors.json, SITE/links.json, SITE/publish_files.json, SITE/STATE.md, R/course-index (STUDY_PAGES and its outputs), R/published.json, DECKS/out or wherever decks_site.py writes). Nothing else runs while you work.
+The ten writers and the five checkers are finished: the content files are final. If M/build.py finds a format error in a content file, repair the format there without changing what the text says, and list every such repair in M/STATE.md (file, question, what).
+After this stage the run stops and waits (RUN_STATE_HELD): the site is shared with people outside the learner's organization, so the main session asks the learner where these pages go before anything is published. Leave SITE/out complete and consistent. Add one dated entry to SITE/STATE.md: SITE/out holds the six new pages and whatever the join changed, and is ahead of the live version 35 until the publish stage runs. In notes_for_main say how the learner can read the local copy in a browser before it is published: the exact file to open or command to run, and whether the links between pages, the formulas and the fonts work that way (try it in headless Edge).
 1. M/build.py (standard library, PY): reads M/data/questions.json and M/content/*.md and writes six standalone pages to M/out/: midterm.html (overview), midterm1.html (Ⅰ, 1~60), midterm2.html (Ⅱ, 61~120), midterm3.html (Ⅲ, 121~180), midterm4.html (Ⅳ 로봇 1~6장, 181~240), midterm5.html (Ⅳ 로봇 7~12장, 241~300). It stops with a clear message (file, line, question) on any format error: an unknown heading, a missing or misplaced section, a 판정 or 정답 outside the lists, a question without its section or with two, 고친 곳 missing or present against its 판정, HTML in the text, a link whose target does not exist (site anchors from SITE/anchors.json, deck pages from DECKS/data/<id>.json, book anchors from M/data/sources.json, q numbers 1 to 300). A check mode (--check) parses and validates without writing.
    - Every question: its number, chapter tag, stem, code block (as printed, monospace, its own horizontal scroll), the four options; then a fold "정답과 풀이", closed at first, with the answer and a badge for its 판정, "원래 풀이" (questions.json's explanation as printed, labelled as the PDF's), 확인 (출처 is not shown), and the sections. Clicking an option tells whether it is right and opens the fold (no storage). Buttons to open and close all folds. Ids q<n> on every question and c<book>-<chapter> on chapter headings; a table of contents by chapter.
    - The overview: what these pages are and how to use them (in the learner's words: a 보충, 증보 of the PDF's solutions); how the answers were verified (code run on Python 3.14.10, manuscript sections, the site and the slides, an independent check of every question); the answer table of all 300 with changed answers marked; the list of every question whose 판정 is not 맞음, with its reason in one line and a link; the chapter map (questions per chapter and the site pages that teach each chapter); the sources and licenses (the manuscripts CC BY-NC-SA 4.0 and their code MIT, github.com/playideas/python-book; the two PDFs are the learner's practice set).
@@ -249,18 +269,20 @@ While you work, check:q121, check:q181 and check:q241 edit M/content/q121-150.md
 3. Headless Edge: node R/ch4/page/check_page.js <page> <empty scratch dir> -1 for every page (1280 and 400 px, light and dark); read the reports and look at the screenshots; fix what they show.
 4. Join the site locally as SITE/README.md says for a new page ("페이지를 사이트에 넣거나 고치는 법", step 5 included): entries in SITE/pages.json (a new group 시험 대비; keys midterm, midterm1 to midterm5; titles; short names; joined true; the source paths in M/out), R/course-index STUDY_PAGES and its rebuild, R/published.json entries with site_path and no url, DECKS decks_site.py, build_site.py without keys, anchors.py, see_also.py, test_site.py, and node SITE/check_site.js <empty scratch dir> midterm midterm1 midterm2 midterm3 midterm4 midterm5 --strips=sample, then once more with midterm first alone for the theme and deep-link checks. Optional and only where cheap and correct: see-also links from the chapter pages of vol. 3 to the matching chapter of midterm4 or midterm5 (read both sections; SITE/README.md says how).
 5. M/README.md (files, commands, the content format in short) and M/STATE.md (what was built and checked, sizes, what is left for the publish stage), both in Korean.
+${MAIN_NOTES(false)}- M/test_midterm.py also fails on a link to docs.python.org that is not under /3.14/.
 WHAT THE EARLIER STAGES REPORTED (their words, not evidence)
 ${wave1Brief()}
 ${checkBrief()}
-Return: summary; file (M/STATE.md); pages [{key, bytes}]; tests [{name, result}]; issues.
+Return: summary; file (M/STATE.md); pages [{key, bytes}]; tests [{name, result}]; issues; notes_for_main.
 `
 
 const PUBLISH = () => {
   const p = results['midterm:page']
   return `
 TASK (stage midterm:publish): rebuild with the final content, check everything, and publish the site. PROG = ${prog('midterm:publish')}. Scratch: ${scr('midterm:publish')}. Write scope: everything midterm:page could write, M/STATE.md, SITE/STATE.md, R/published.json.
+This stage runs only after the learner has said that these pages go into the site (the main session then sets args.publish). The run waited for that after midterm:page, and the main session may have committed the local join in between.
 1. Rebuild: M/build.py, M/test_midterm.py, then the site steps (build_site.py for the keys that changed, or without keys if the page list changed; anchors.py; see_also.py; test_site.py; node SITE/check_site.js <empty scratch dir> midterm midterm1 midterm2 midterm3 midterm4 midterm5 --strips=sample, and index). Every check passes before you publish.
-2. Read before you publish: the six new pages in full (in parts), and every other changed file as a complete diff against its live version (git diff -- self-study/site/out/<path> shows it while SITE/STATE.md says that out equals version 35; read_file fetches a live file when you need its bytes).
+2. Read before you publish: the six new pages in full (in parts), and every other changed file as a complete diff against its live version (git diff 5e8e9ae -- self-study/site/out/<path> shows it: the worktree's commit 5e8e9ae of 2026-12-07 holds SITE/out as it was published in version 35; read_file fetches a live file when you need its bytes).
 3. Publish:
    - Load the schemas with ToolSearch ("select:mcp__claude-artifacts__guide,mcp__claude-artifacts__get_artifact,mcp__claude-artifacts__list_files,mcp__claude-artifacts__publish_files,mcp__claude-artifacts__read_file") and read the server's rules once: guide with topic "pages".
    - get_artifact with the slug ${SITE_SLUG} gives the live version id (1796235780-37f8 is version 35); list_files gives the served paths: keep every path exactly as listed.
@@ -335,14 +357,15 @@ await wave('Write robots, check Python', [
   ...RANGES.slice(8, 10).map((w) => ({ key: w.key, prompt: WRITE(w) })),
   ...CHECKS.slice(0, 2).map((c) => ({ key: c.key, prompt: CHECK(c) })),
 ])
-await wave('Check AI and robots, build pages', [
-  ...CHECKS.slice(2, 5).map((c) => ({ key: c.key, prompt: CHECK(c) })),
-  { key: 'midterm:page', prompt: PAGE() },
-])
-await wave('Publish', [{ key: 'midterm:publish', prompt: PUBLISH() }])
+await wave('Check AI and robots', CHECKS.slice(2, 5).map((c) => ({ key: c.key, prompt: CHECK(c) })))
+if (!stoppedAt) await wave('Build pages', [{ key: 'midterm:page', prompt: PAGE() }])
+// The publish waits for the learner's word (args.publish true releases it; AUTO_RESUME.md, "The run midterm").
+const held = !stoppedAt && !(args && args.publish === true)
+if (held) log('holding before Publish: the learner decides where the pages go (args.publish releases it)')
+else if (!stoppedAt) await wave('Publish', [{ key: 'midterm:publish', prompt: PUBLISH() }])
 
 return {
-  run_state: stoppedAt ? 'RUN_STATE_STOPPED' : 'RUN_STATE_COMPLETE',
+  run_state: stoppedAt ? 'RUN_STATE_STOPPED' : (held ? 'RUN_STATE_HELD' : 'RUN_STATE_COMPLETE'),
   stopped_after: stoppedAt,
   done,
   failed,
