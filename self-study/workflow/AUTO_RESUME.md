@@ -159,6 +159,8 @@ The stages run on the session's model: Opus 5.5 for the first launch (the six st
 
 Why the hold: where the pages go is the main session's choice, the learner's words name the site only as the reference, and `get_artifact` said on 2026-12-02 that people outside the learner's organization have been invited to the site. The learner was told at the launch (19:55) and again at the resume, and had not answered by then. So nothing is published before they say so.
 
+The learner answered on 2026-12-08 at 07:15: "midterm 시험 대비 자료를 사이트에 게시". So `args.publish` is true since then (the third launch had started without it and ends in `HOLD`); at `HOLD` go straight to step 4.2. A stub run showed that with `publish` true calls 1 to 19 stay the same, so the resume runs `midterm:publish` alone.
+
 When the cron job or the waiter fires:
 
 1. Run `$PY -X utf8 workflow/next_status.py --state workflow/midterm.state.json`.
@@ -183,6 +185,7 @@ Log of the launches:
 - That launch ended at about 05:50 (2.12 million tokens, 2,007 tool calls): the six writers of 121 to 300 and the checkers of 1 to 120 finished; Fable's weekly limit ("resets Dec 15, 3am") cut `check:q121`, `check:q181` and `check:q241`. The checkers of 1 to 120 changed no 판정 (1 to 60: 54 맞음, 6 풀이 고침; 61 to 120: 57 맞음, 3 풀이 고침) and said that the two halves had drawn the line between 맞음 and 풀이 고침 differently; the writers of 121 to 300 found 245 and 294 풀이 고침, the rest 맞음.
 - 2026-12-08 07:10, before the third launch: the session ran on Opus 5.5. The script changed in calls without a result only (a stub run showed calls 1 to 14 unchanged): `LATER_NOTES` for the last checkers and the page stage (the CRLF line of `MAIN_NOTES` was wrong: only `q061-090.md` has CRLF), one 판정 rule for all 300 questions (풀이 고침 when any statement of the original explanation is false, including a named misreading that does not give its option), the hazard of try-it blocks that write files, and a new stage `verdict:q001` in the wave of the last checkers that applies the rule to 1 to 120. `args.models` pins the six unfinished stages to `opus` (step 3.2 above).
 - 2026-12-08 07:11, task `w632pk8yq`, the same run: the fourteen finished calls came from the cache; `check:q121`, `check:q181`, `check:q241` and `verdict:q001` started.
+- 2026-12-08 07:15: the learner chose the site; `args.publish` set to true, the publish prompt names their words. The running launch keeps its args and stops at `HOLD` after `midterm:page`.
 
 ## Why the run is built the way it is
 
