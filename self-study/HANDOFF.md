@@ -657,6 +657,19 @@
   - 글이 클론과 같고, 프로젝트의 `git diff`가 클론의 것과 글자까지 같음을 확인했습니다. 줄 끝은 파일마다 작업 폴더에 있던 것을 따랐습니다.
 - 5일차는 학습자가 4일차를 마쳤다고 말한 뒤에 시작합니다. 그때 보관본의 5일차 초안을 학습자의 4일차 커밋 위에 다시 맞춥니다. 6일차도 같은 방식입니다.
 
+## 4일차의 README와 scripts를 다듬고 커밋: team-day4c (2026-12-07 16:20 시작)
+
+- 학습자의 말(2026-12-07 16:07): "`scripts/`와 `README.md`를 4일차에 맞게 조정하고나서 git commit".
+- 본 것(16:07)
+  - 학습자는 15:46 설치 뒤에 4일차를 거의 다 스테이징했습니다. `docs/architecture.md`(직접 고침), `docs/scene.md`, `scenes/desk_v0.xml`, `.gitignore`, `pyproject.toml`, 그림 둘, 자신의 `scripts/docker.sh`입니다.
+  - `docs/architecture.md`에서 고친 것: 머리의 "**초안입니다.**"와 "양식은 ... 따랐습니다." 두 줄, D08의 "양식은 4일차 교안 7쪽의 표입니다."를 지웠습니다. 원고 21.1절과 21.8절에 링크를 달았고, "감시견"을 "watchdog"으로 바꿨습니다.
+  - `uv lock`을 다시 해서 `uv.lock`이 mujoco 4.1.0과 mujoco-menagerie 2026.11.4를 잠급니다. README의 버전 줄(Python 3.15 이상, MuJoCo 4.1.0 이상)도 고쳐 그 줄만 스테이징했습니다.
+  - 스테이징하지 않은 것: README.md의 나머지, `scripts/render_scene.py`, 추적하지 않는 `scripts/check_scene.py`와 `scripts/fetch_model.py`입니다. 요청의 "`scripts/`와 `README.md`"가 바로 이것입니다.
+- 읽은 뜻: 이 네 파일을 4일차와 학습자가 스테이징한 상태에 맞게 고친 뒤, 스테이징한 것과 함께 프로젝트에 커밋합니다. 푸시는 하지 않습니다.
+- 준비(16:11): 스크래치 클론 `scratchpad/team-day4c/repo`(가지 `day4c`, 기준 커밋 `3dab445`는 프로젝트의 인덱스와 blob까지 같음)와 프로젝트의 스냅숏 `snapshot.json`을 만들었습니다.
+- 실행 `workflow/team-day4c.js`: `day4c:adjust`가 클론에서 네 파일을 고치고 새 잠금(MuJoCo 4.1.0)으로 모두 돌립니다. `day4c:check`가 따로 확인하고 고치고 커밋 메시지를 정합니다. 두 단계 모두 Opus 5.5, max입니다. 비용 어림은 30만~50만 토큰입니다.
+- 끝나면 메인 세션이 스냅숏과 견주어 학습자가 그사이 바꾼 것이 없는지 보고, 네 파일을 넣어 커밋합니다. 순서는 `workflow/AUTO_RESUME.md`의 "The run team-day4c" 절에 있습니다.
+
 ## 수업 진도와 자료 (2026-11-17 기준)
 
 - 과정의 로봇기초 수업은 2026-11-16(월)에 시작했습니다. 실습 저장소는 `C:/opt/sesac/robotics`이고 교재는 파이썬 백과 3권입니다. 1일차 범위는 1장과 2장입니다.
