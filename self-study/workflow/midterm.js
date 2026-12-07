@@ -25,6 +25,11 @@ export const meta = {
 // - CHECK and PAGE carry the main session's notes on what the first four writers left (MAIN_NOTES).
 // - The run stops with RUN_STATE_HELD before midterm:publish unless args.publish is true: the site is shared with
 //   people outside the learner's organization, and the learner has not yet said where these pages go.
+// Changed 2026-12-08 at about 07:30, after Fable's weekly limit had cut the three last checkers (fourteen calls
+// finished; the session went on with Opus 5.5). Again only calls without a result changed (a stub run compared both
+// versions): the last checkers and midterm:page get LATER_NOTES (MAIN_NOTES stays as the two finished checkers got it;
+// its line about CRLF was wrong), one 판정 rule for all 300 questions, and a new stage verdict:q001 in the wave of the
+// last checkers, which applies that rule to 1 to 120.
 
 const SP = 'C:/opt/sesac/machine-learning-self-study/self-study'
 const M = SP + '/midterm'
@@ -212,6 +217,43 @@ NOTES OF THE MAIN SESSION (2026-12-08, after the stages parse, map and the write
 - docs.python.org: the writers reported that https://docs.python.org/3/ now serves the documentation of Python 3.15 (they saw 3.15.2) and that pages and anchors differ between 3.14 and 3.15 (write:q001: in 3.14 the built-in functions, types and exceptions are under /3.14/builtins/ and the old library/ addresses answer with a redirect; "#mapping-types-dict" has another name in 3.15). That is their report: check it. The rule for this edition: a [url:...] link to the Python documentation is pinned to https://docs.python.org/3.14/ (the version the code was run on), at an address that answers without a redirect, and its anchor exists on that page.${python ? ' q001-030.md does this already (60 links). q031-060.md (20 links), q061-090.md (5) and q091-120.md (38) link /3/: bring each of them to its /3.14/ address, fetch that page once into your scratch subfolder, and check that the anchor exists there and that the passage says what the section takes from it.' : ''}
 `
 
+// Notes for the stages that start after the second stop (2026-12-08 07:30): the three last checkers, verdict:q001
+// and midterm:page. MAIN_NOTES stays as the two finished checkers got it.
+const LATER_NOTES = `
+NOTES OF THE MAIN SESSION (2026-12-08 07:30, after fourteen stages: parse, map, the ten writers, and the checkers of questions 1 to 120)
+- M/extract/REPORT.md holds the report of stage midterm:parse (how the PDFs were read, and the anomalies of the exam text). That stage could not write the file itself, because a rule for subagents against report files refused it; the main session saved the text it returned. If the Write tool refuses a file of yours for that reason, do not work around the refusal: return the file's complete text as the first item of notes_for_main, with its path in the first line. (The two check files of 1 to 120 were accepted.)
+- Line ends: q061-090.md has CRLF and the other nine content files have LF (measured 2026-12-08 07:20). Keep the line ends a file has. An earlier note told the checkers of 1 to 120 that four files had CRLF; that was wrong.
+- 판정, one rule for all 300 questions. The checkers of 1 to 120 found that the two halves had drawn the line between 맞음 and 풀이 고침 in different places, so the main session set this rule. 풀이 고침 when any statement of the original explanation is false. That includes its account of how a wrong option arises: when the misreading it names, carried out exactly, gives something other than that option (even if part of it matches), the account is false. A statement that is false as written and right only in a loose reading counts as false; 고친 곳 then says how to read it. 맞음 when everything the original explanation says is true, even if it leaves things out; 보기 then completes it. 정답 고침 and 문항 결함 stay as the format defines them.
+- 해 보기 blocks must not write, overwrite or delete files in the folder they run in, because a learner may run them inside a project of their own. Use tempfile.TemporaryDirectory() or io.StringIO. check:q061 found four such blocks (94, 100, 101, 113) and moved them into a temporary folder without changing their printed output. Look for open(..., "w"), Path.write_text, os.remove, shutil, torch.save, np.save, to_csv, savefig and the like.
+- [q:n] links: the idea the label names must be part of both questions (an option, the worked code or the explanation). A shared chapter is not enough.
+- docs.python.org: link https://docs.python.org/3.14/ at an address that answers without a redirect, with an anchor that exists on that page. check:q061 confirmed that /3/ serves 3.15.2 and that /3.14/library/functions.html and exceptions.html answer 301 to /3.14/builtins/. The files of 1 to 120 follow this now.
+`
+
+const PAGE_NOTES = `- What the writers and checkers reported for the build: display formulas can be three-line blocks (a line with only \\[, the formula, a line with only \\]); TeX contains \\\\, \\, and underscores, so protect math before any Markdown processing. Tables stand inside 풀이, 보기 and 더 알기, also between a paragraph and a list. Inline code can hold angle brackets (\`<sensor>\` in 219): escape all text for HTML. The lead of 해 보기 is one to three sentences in places. Link labels can hold inline code. A text block can end a line with blanks that belong to a printed output (question 120 in q091-120.md): keep them. Exclamation marks inside code are code; the style rules apply to prose.
+- 출처 lines hold local paths; the pages do not show them.
+- The overview's list of corrections comes from the final 판정 lines of the content files (the rule above holds since 2026-12-08; verdict:q001 applied it to 1 to 120).
+- M/test_midterm.py also fails on a link to docs.python.org that is not under /3.14/.
+`
+
+const VERDICT = () => {
+  const brief = ['check:q001', 'check:q061'].map((k) => {
+    const r = results[k]
+    return k + ': ' + (r ? clip(r.summary, 900) + '\n verdicts other than 맞음:\n' + listOf(notRight(r), 30) + '\n disagreements:\n' + listOf(r.disagreements, 10) + '\n notes for the main session:\n' + listOf(r.notes_for_main, 12) : 'no report')
+  }).join('\n')
+  return `
+TASK (stage verdict:q001): apply the one 판정 rule (NOTES below) to questions 1 to 120, which were written and checked before the rule was set. PROG = ${prog('verdict:q001')}. Scratch: ${scr('verdict:q001')}. Write scope: M/content/q001-030.md, q031-060.md, q061-090.md and q091-120.md, and one added section at the end of M/check/q001-060.md and of M/check/q061-120.md.
+1. Candidates: the questions that the check files and the reports below name as borderline: an original explanation that is partial, loose, vague, or right in one reading only. M/check/q001-060.md, section "원래 풀이가 일부만 맞는 문항", names 9, 10, 11, 12, 14, 17, 19, 27, 28, 29, 40 and 50; read M/check/q061-120.md for its own (write:q091 called the original note on 95 ④ loose). Then read the 보기 and 더 알기 sections of every question of 1 to 120 whose 판정 is 맞음 once, looking for any other place where the section says or shows that something in the original explanation does not hold.
+2. For each candidate: read the original explanation (M/data/questions.json) and the section; where the explanation names a misreading, carry it out exactly (run the variant in your scratch subfolder with PY) and compare the result with the option; decide under the rule.
+3. Where the 판정 becomes 풀이 고침: change the 판정 line and add ### 고친 곳 in its place in the section order (what is false, what is right, the evidence: the run and its output). Keep 보기 consistent with it without saying the same twice (보기 may point to 고친 곳). Where the 판정 stays 맞음, change nothing.
+4. Keep everything else as it is: the other sections, the links, the line ends (q061-090.md has CRLF, the other three LF).
+5. Add the section "## 판정 기준 통일 (2026-12-08)" at the end of each check file (Korean): the rule in two or three sentences, then a table with one row per candidate: n, the statement of the original explanation in question, the result of carrying it out, the 판정 before and after.
+WHAT THE CHECKERS OF 1 TO 120 REPORTED (their words, not evidence)
+${brief}
+${LATER_NOTES}
+Return: summary; file (M/check/q001-060.md); files (the content files you changed); verdicts [{n, verdict, answer, note}] for every question of 1 to 120 whose final 판정 is not 맞음; changed [{n, what}].
+`
+}
+
 const WRITE = (w) => `
 TASK (stage ${w.key}): write the expansion of questions ${w.a} to ${w.b} (${w.part} ${w.title}, ${w.scope}) into ${w.file} in the content format. PROG = ${prog(w.key)}. Scratch: ${scr(w.key)}. Write scope: that one content file.
 Read first: M/SOURCES.md (and M/data/sources.json for anchors), M/extract/REPORT.md (the anomalies), your questions in M/data/questions.json.
@@ -241,7 +283,7 @@ For every question:
 3. Check the format (if M/build.py exists by then, run it in check mode as its README says; otherwise check against the format above) and the style rules.
 4. Correct in place. Keep the writer's text where it is right; rewrite what is wrong or unclear; add what the exam needs and the section lacks (a missing step, an option left unexplained, a missing site link for vol. 3).
 5. The check file (Korean): a table with one row per question: n, your answer, the original answer, 판정 before and after, what you changed and why (with the evidence). Then the questions you could not settle: such a question keeps 판정 문항 결함, with both views in 고친 곳.
-KIND RULES (${c.kind})${KIND[c.kind]}${MAIN_NOTES(c.kind === 'pyrun' || c.kind === 'pyconcept')}
+KIND RULES (${c.kind})${KIND[c.kind]}${(c.kind === 'pyrun' || c.kind === 'pyconcept') ? MAIN_NOTES(true) : LATER_NOTES}
 WHAT THE WRITERS REPORTED (their words, not evidence)
 ${brief}
 Return: summary; file (the check file); files (the two content files); verdicts (final) [{n, verdict, answer, note}] for all ${c.b - c.a + 1} questions; changed [{n, what}]; disagreements.
@@ -255,9 +297,14 @@ const checkBrief = () => CHECKS.map((c) => {
   return c.key + ': ' + (r ? clip(r.summary, 900) + '\n verdicts other than 맞음:\n' + listOf(notRight(r), 30) + '\n disagreements:\n' + listOf(r.disagreements, 10) : 'not run yet or no report')
 }).join('\n')
 
+const verdictBrief = () => {
+  const r = results['verdict:q001']
+  return 'verdict:q001: ' + (r ? clip(r.summary, 900) + '\n verdicts other than 맞음 (1 to 120, final):\n' + listOf(r.verdicts, 40) + '\n changed:\n' + listOf(r.changed, 20) : 'not run yet or no report')
+}
+
 const PAGE = () => `
 TASK (stage midterm:page): build the pages of the expanded edition and join them to the site locally. Do not publish. PROG = ${prog('midterm:page')}. Scratch: ${scr('midterm:page')}. Write scope: M/build.py, M/test_midterm.py, M/out/, M/README.md, M/STATE.md, M/content/*.md for repairs of the format only, and the site kit for the join (SITE/pages.json and whatever SITE/README.md's steps for a new page write: SITE/out/, SITE/anchors.json, SITE/links.json, SITE/publish_files.json, SITE/STATE.md, R/course-index (STUDY_PAGES and its outputs), R/published.json, DECKS/out or wherever decks_site.py writes). Nothing else runs while you work.
-The ten writers and the five checkers are finished: the content files are final. If M/build.py finds a format error in a content file, repair the format there without changing what the text says, and list every such repair in M/STATE.md (file, question, what).
+The ten writers, the five checkers and the stage verdict:q001 are finished: the content files are final. If M/build.py finds a format error in a content file, repair the format there without changing what the text says, and list every such repair in M/STATE.md (file, question, what).
 After this stage the run stops and waits (RUN_STATE_HELD): the site is shared with people outside the learner's organization, so the main session asks the learner where these pages go before anything is published. Leave SITE/out complete and consistent. Add one dated entry to SITE/STATE.md: SITE/out holds the six new pages and whatever the join changed, and is ahead of the live version 35 until the publish stage runs. In notes_for_main say how the learner can read the local copy in a browser before it is published: the exact file to open or command to run, and whether the links between pages, the formulas and the fonts work that way (try it in headless Edge).
 1. M/build.py (standard library, PY): reads M/data/questions.json and M/content/*.md and writes six standalone pages to M/out/: midterm.html (overview), midterm1.html (Ⅰ, 1~60), midterm2.html (Ⅱ, 61~120), midterm3.html (Ⅲ, 121~180), midterm4.html (Ⅳ 로봇 1~6장, 181~240), midterm5.html (Ⅳ 로봇 7~12장, 241~300). It stops with a clear message (file, line, question) on any format error: an unknown heading, a missing or misplaced section, a 판정 or 정답 outside the lists, a question without its section or with two, 고친 곳 missing or present against its 판정, HTML in the text, a link whose target does not exist (site anchors from SITE/anchors.json, deck pages from DECKS/data/<id>.json, book anchors from M/data/sources.json, q numbers 1 to 300). A check mode (--check) parses and validates without writing.
    - Every question: its number, chapter tag, stem, code block (as printed, monospace, its own horizontal scroll), the four options; then a fold "정답과 풀이", closed at first, with the answer and a badge for its 판정, "원래 풀이" (questions.json's explanation as printed, labelled as the PDF's), 확인 (출처 is not shown), and the sections. Clicking an option tells whether it is right and opens the fold (no storage). Buttons to open and close all folds. Ids q<n> on every question and c<book>-<chapter> on chapter headings; a table of contents by chapter.
@@ -269,10 +316,10 @@ After this stage the run stops and waits (RUN_STATE_HELD): the site is shared wi
 3. Headless Edge: node R/ch4/page/check_page.js <page> <empty scratch dir> -1 for every page (1280 and 400 px, light and dark); read the reports and look at the screenshots; fix what they show.
 4. Join the site locally as SITE/README.md says for a new page ("페이지를 사이트에 넣거나 고치는 법", step 5 included): entries in SITE/pages.json (a new group 시험 대비; keys midterm, midterm1 to midterm5; titles; short names; joined true; the source paths in M/out), R/course-index STUDY_PAGES and its rebuild, R/published.json entries with site_path and no url, DECKS decks_site.py, build_site.py without keys, anchors.py, see_also.py, test_site.py, and node SITE/check_site.js <empty scratch dir> midterm midterm1 midterm2 midterm3 midterm4 midterm5 --strips=sample, then once more with midterm first alone for the theme and deep-link checks. Optional and only where cheap and correct: see-also links from the chapter pages of vol. 3 to the matching chapter of midterm4 or midterm5 (read both sections; SITE/README.md says how).
 5. M/README.md (files, commands, the content format in short) and M/STATE.md (what was built and checked, sizes, what is left for the publish stage), both in Korean.
-${MAIN_NOTES(false)}- M/test_midterm.py also fails on a link to docs.python.org that is not under /3.14/.
-WHAT THE EARLIER STAGES REPORTED (their words, not evidence)
+${LATER_NOTES}${PAGE_NOTES}WHAT THE EARLIER STAGES REPORTED (their words, not evidence)
 ${wave1Brief()}
 ${checkBrief()}
+${verdictBrief()}
 Return: summary; file (M/STATE.md); pages [{key, bytes}]; tests [{name, result}]; issues; notes_for_main.
 `
 
@@ -295,6 +342,7 @@ WHAT midterm:page REPORTED (its words, not evidence)
 ${p ? clip(p.summary, 2500) + '\n pages:\n' + listOf(p.pages, 10) + '\n issues:\n' + listOf(p.issues, 20) : 'no report'}
 WHAT THE CHECKERS REPORTED
 ${checkBrief()}
+${verdictBrief()}
 Return: summary; file (M/STATE.md); site_version; files_published; tests [{name, result}]; issues; notes_for_main.
 `
 }
@@ -327,6 +375,7 @@ const OUT = {
 const EFFORT = { 'midterm:parse': 'high', 'midterm:map': 'high', 'midterm:page': 'high', 'midterm:publish': 'high' }
 RANGES.forEach((w) => { EFFORT[w.key] = 'max' })
 CHECKS.forEach((c) => { EFFORT[c.key] = 'max' })
+EFFORT['verdict:q001'] = 'max'
 // args.models: a model for single stages without a result, by key (see AUTO_RESUME.md). Never for a finished stage.
 const models = (args && args.models && typeof args.models === 'object') ? args.models : {}
 const done = []
@@ -357,7 +406,10 @@ await wave('Write robots, check Python', [
   ...RANGES.slice(8, 10).map((w) => ({ key: w.key, prompt: WRITE(w) })),
   ...CHECKS.slice(0, 2).map((c) => ({ key: c.key, prompt: CHECK(c) })),
 ])
-await wave('Check AI and robots', CHECKS.slice(2, 5).map((c) => ({ key: c.key, prompt: CHECK(c) })))
+await wave('Check AI and robots', [
+  ...CHECKS.slice(2, 5).map((c) => ({ key: c.key, prompt: CHECK(c) })),
+  { key: 'verdict:q001', prompt: VERDICT() },
+])
 if (!stoppedAt) await wave('Build pages', [{ key: 'midterm:page', prompt: PAGE() }])
 // The publish waits for the learner's word (args.publish true releases it; AUTO_RESUME.md, "The run midterm").
 const held = !stoppedAt && !(args && args.publish === true)
