@@ -121,6 +121,8 @@ On 2026-12-07, a few minutes after 17:20, the learner corrected the session's re
    5. Tell the learner in Korean: what the decks say about the document management codes (short), how the tools were used, the reading of their instruction and what changed in the project, and what is left for them.
 5. `STUCK`: as step 5 of the procedure above, with this run's cron job.
 
+The run ended on 2026-12-07 at 18:43 (0.80 million tokens, 254 tool calls, 65 minutes); its cron job was deleted right after. `codes:map` and `codes:check` both recommended the same reading (all missing R rows now, with reasons from codes that exist by day 4), so step 3 went without a question: at 18:48 `robotics/team/runs/day4-r05-r07/add_rows.py` kept the R-04 row, put the charter's words at the front of its reason cell and inserted R-05, R-06 and R-07 below it (uncommitted).
+
 ## Why the run is built the way it is
 
 The learner also asked for "정확한 결과를 보장하며 낭비하는 토큰이 없을 조건에서 여러 (sub)agent를 병렬 실행". So `robotics-next.js` runs stages in waves of at most four, and only stages with disjoint write scopes share a wave. Everything shared (the site kit, `site/out`, the course index, `published.json`, the shared glossary, every publish) belongs to one serial stage at a time. A wave is awaited as a whole, so agent calls are made in the same order on every run and a resumed run finds its finished calls in the cache. If a stage of a wave returns nothing, the run stops after that wave. A stage that is cut off continues from its progress file. `next_status.py` reports `STUCK` instead of resuming a stage that started four times without a result.

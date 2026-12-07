@@ -106,10 +106,11 @@ def main():
                     "first_line": kit.split("\n", 1)[0][:60],
                 }
             )
+            last = report[-1]
             print(
-                f"team{day} p{n}: chars {report[-1]['chars']} same {chars} "
-                f"order {report[-1]['order_pdftotext']}/{report[-1]['order_ghostscript']} "
-                f"table {report[-1]['table_lines']}",
+                f"team{day} p{n}: chars {last['chars']} same {chars} "
+                f"order {last['order_pdftotext']}/{last['order_ghostscript']} "
+                f"table {last['table_lines']}",
                 flush=True,
             )
     (out / "tools.json").write_text(
