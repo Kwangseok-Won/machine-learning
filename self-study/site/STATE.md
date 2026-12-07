@@ -1230,3 +1230,28 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 팀 페이지를 새로 열고(다른 페이지에서 오거나 새로 고침) 목차를 펴서 "8일차"를 누르면, 움직임이 멈춘 뒤(3초쯤 기다려서) 8일차 제목이 막대 바로 아래에 있는지. "7일차", "9일차"도 처음 누름에 제자리로 가는지.
 - 11장에서 목차의 "12차시"를 누르고 3초 뒤 12차시 제목이 막대 바로 아래에 있는지. 이 일은 headless Edge에서 다시 일어나지 않았습니다.
 - 4장이나 6장처럼 그림이 많은 페이지에서 그림이 찌그러지지 않고, 다 온 뒤의 모습이 전과 같은지.
+
+## midterm:page, 게시 전 (2026-12-08)
+
+워크플로 `midterm.js`의 단계 `midterm:page`가 중간고사 예상문제 풀이 증보 여섯 페이지를 사이트에 로컬로 넣었습니다. 게시는 하지 않았습니다. **`out/`은 이 날부터 판 35보다 앞서 있고, 게시 단계가 돌 때까지 그렇습니다.**
+
+### 한 일
+
+- `pages.json`: 묶음 "시험 대비"를 "연습" 뒤에 더하고, 페이지 `midterm`(안내와 정답표), `midterm1`~`midterm5`(Ⅰ 1~60번, Ⅱ 61~120번, Ⅲ 121~180번, Ⅳ 181~240번, Ⅳ 241~300번)를 `trainer` 뒤에 더했습니다. 원본은 `SP/midterm/out/<키>.html`(문서 한 벌, `SP/midterm/build.py`가 만듦), 사이트 경로는 `<키>/index.html`, 주소는 따로 서는 artifact가 없으므로 사이트의 딥 링크 `<색인 주소>#<키>`입니다.
+- `R/published.json`: 여섯 항목을 `url` 없이 `site_path`와 `"published": null`로 더했습니다.
+- `R/course-index/gen_data.py`: `STUDY_PAGES`와 `PAGE_NOTES`에 여섯 페이지를 더했습니다. **`gen_data.py`는 돌리지 못했습니다.** 강의 저장소 docs에 새 PDF 둘(`추정과제어_3일차_개정_20261201_13-15차시 보충.pdf` 2026-12-03, `추정과제어-4일차_보완.pdf` 2026-12-07)이 `DECKS`에도 `EXCLUDED_PDFS`에도 없어서 멈춥니다. 그래서 `data.json`과 `course-index.html`은 그대로이고, `SP/decks/test_decks.py`도 같은 까닭으로 한 검사가 실패합니다(21,799개 가운데 1개). 이 단계 전부터 있던 일이고, 교안을 들일지 정하는 것은 이 단계의 범위 밖입니다.
+- `SP/decks/decks_site.py`(슬라이드 보기 24개를 다시 씀), `anchors.py`(midterm 8, midterm1~5 각 81, 81, 82, 67, 67개), `see_also.py`(OK, 243개, 바뀌지 않음), `build_site.py`(키 없이, 모든 페이지).
+- `out/`에서 바뀐 것: 새 파일 여섯(`midterm/index.html`, `midterm1/index.html`~`midterm5/index.html`), 막대의 페이지 목록이 바뀐 HTML 46개(주 페이지, 장 페이지와 참고 페이지 21개, 슬라이드 보기 24개)와 `site.json`. 그림과 다른 파일은 바뀌지 않았습니다. `out/`은 357개 파일입니다. 사이트 사본의 크기는 223,745(`midterm`), 449,195, 478,576, 608,461, 525,907, 565,030바이트입니다.
+- 함께 보기(`links.json`)는 더하지 않았습니다. 3권 장 페이지에서 `midterm4`, `midterm5`의 장으로 가는 상자는 선택 항목이라 남겨 두었습니다.
+
+### 검사
+
+- `test_site.py`: ALL CHECKS PASSED(41,291개).
+- `node check_site.js <폴더> midterm midterm1 midterm2 midterm3 midterm4 midterm5 --strips=sample`: ALL CHECKS PASSED(사이트 안 링크 156개, 새 탭 링크 6개). `node check_site.js <폴더> midterm`(테마 전달과 딥 링크): ALL CHECKS PASSED.
+- 디스크에서 바로 연 경우(`file://`, headless Edge, `midterm4`): 수식 340개 오류 없음, 글꼴 셋 도착, 교안 링크 95개가 모두 링크이고 `decks/basics1/index.html#p4`가 그 쪽에서 섰습니다. 다른 페이지와 주 페이지의 절로 가는 링크도 열립니다. 콘솔에는 `site.json`을 읽지 못했다는 오류만 남습니다(file://에서는 fetch가 막힘). 링크는 빌드할 때 이미 맞게 적혀 있어서 동작에는 영향이 없습니다.
+
+### 다음 단계가 알아야 할 것
+
+- 게시하기 전에 메인 세션이 학습자에게 이 페이지를 사이트에 둘지 묻습니다. 사이트는 조직 밖 사람에게도 열려 있고, 문항과 원래 풀이는 학습자의 연습 자료 PDF에서 옮긴 글입니다.
+- 게시한다면 새 파일 여섯과 바뀐 HTML 46개, `site.json`, `index.html`을 보냅니다(README "게시하는 법"). 슬라이드 보기 24개의 HTML도 막대 때문에 바뀌었습니다.
+- 게시하지 않기로 하면 `pages.json`의 여섯 항목과 묶음 "시험 대비", `R/published.json`의 여섯 항목, `gen_data.py`의 `STUDY_PAGES`와 `PAGE_NOTES` 여섯 줄을 빼고 `decks_site.py`, `anchors.py`, `build_site.py`를 다시 돌리면 `out/`이 판 35로 돌아갑니다.

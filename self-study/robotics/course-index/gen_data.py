@@ -634,6 +634,13 @@ STUDY_PAGES = {
     "team": ("robotics", "team", "팀프로젝트 자습"),
     "guide": ("guide", "guide_url", "사다리"),
     "trainer": ("guide", "trainer_url", "꺼내는 순서"),
+    # 2026-12-08 (stage midterm:page of workflow midterm.js): the expanded solutions of the midterm practice set.
+    "midterm": ("robotics", "midterm", "예상문제 풀이 안내"),
+    "midterm1": ("robotics", "midterm1", "예상문제 Ⅰ"),
+    "midterm2": ("robotics", "midterm2", "예상문제 Ⅱ"),
+    "midterm3": ("robotics", "midterm3", "예상문제 Ⅲ"),
+    "midterm4": ("robotics", "midterm4", "예상문제 Ⅳ 1~6장"),
+    "midterm5": ("robotics", "midterm5", "예상문제 Ⅳ 7~12장"),
 }
 PAGE_NOTES = {
     "day2": "3장 기구학 자습 세트입니다. 절은 책의 3.1~3.8을 따릅니다.",
@@ -658,6 +665,12 @@ PAGE_NOTES = {
     "team": "팀프로젝트 1일차부터 9일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다. 프로젝트 문서의 초안은 6일차까지 있고, 7일차부터 9일차까지는 교안이 내라는 것과 이미 있는 것을 날마다 적었습니다. 강사는 팀프로젝트를 날짜에 맞추어 하루하루 의무적으로 진행할 필요는 없다고 말했습니다(학습자가 2026-12-02에 전한 말).",
     "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
+    "midterm": "중간고사 예상문제 300문항의 「정답과 풀이」를 보충하고 증보한 페이지의 안내와 정답표입니다.",
+    "midterm1": "예상문제 1~60번, 1권의 코드 실행 결과를 묻는 문항입니다.",
+    "midterm2": "예상문제 61~120번, 1권의 파이썬 개념 문항입니다.",
+    "midterm3": "예상문제 121~180번, 2권의 딥러닝 문항입니다.",
+    "midterm4": "예상문제 181~240번, 3권 1~6장의 로봇 문항입니다.",
+    "midterm5": "예상문제 241~300번, 3권 7~12장의 로봇 문항입니다.",
 }
 PENDING = {"ch6": "6장 자습 세트는 만드는 중입니다.", "ch7": "7장 자습 세트는 만드는 중입니다."}
 
