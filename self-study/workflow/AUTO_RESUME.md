@@ -203,12 +203,43 @@ The run midterm published site version 36 on 2026-12-08 at about 08:58, but its 
    2. Read the reports: the readers' findings, the decisions of `read:verify` and the report of `read:apply`. If `read:apply` published, check that `R/published.json`, `site/STATE.md` and `midterm/STATE.md` name the new version. If nothing was published, record that the full read found nothing that had to change.
    3. Records: the log below, a closing entry in `HANDOFF.md`, `CLAUDE.md` (the workflow bullet and the site's version); commit and push.
    4. Tell the learner in Korean: that every line of the six pages has now been read, what was found and what changed (a short list), the site version, and what is left for them.
+   5. Then look at the run site-1208 (the section below): its join waits for this step.
 5. `STUCK`: as step 5 of the procedure above, with this run's cron job.
 
 Log of the launches:
 
 - 2026-12-08 09:11, before the launch: a stub run (`scratchpad/midterm/cmp/stub_read.js`) went through the three paths (findings with edits: 13 calls; no findings: 11; findings without edits: 12), and no prompt held "undefined". Cron job `f30c4a17` armed first.
 - 2026-12-08 09:11, task `wyll6fbiy`, run `wf_89d5352f-65a`, waiter `bcfgrxdyl`.
+
+## The run site-1208 (since 2026-12-08 about 10:00)
+
+On 2026-12-08 at about 09:20 the learner answered the report of the run midterm: "1. 새 교안 PDF 두 개를 사이트 교안에 넣을 것 2. 검사 단계가 자습서에서 찾은 오류 두 곳을 고칠 것 --- 뷰어에서만 확인할 수 있는 것을 Claude가 브라우저 확장으로 확인하길 원함". `workflow/site-1208.js` does the first two in four stages; the main session does the viewer checks itself (step 5.2 below, and once for version 36 right after the launch).
+
+- wave 1, beside midterm-read: `decks:prep` (high) reads the two PDFs of the course repository's docs folder (`추정과제어_3일차_개정_20261201_13-15차시 보충.pdf`, 93 pages, a revised day 3 beside the deck `slampid`; `추정과제어-4일차_보완.pdf`, 90 pages, day 4, sessions 16 to 20, book chapter 13 path planning) and writes, in its scratch folder only, the exact entries for `gen_data.py` and the kit as a proposal; `fix:notes` (max) fixes the stability bound of chapter 4 (hω < 2, strict; also 점검 19) and the two sentences of chapter 5 session 19, and rebuilds the two pages in their own folders (not their site copies). Neither writes a shared file: midterm-read owns the site kit until it is done.
+- then the run stops with `RUN_STATE_HELD` unless the args say `"join": true` and `"live": {"version": <n>, "id": "<version id>", "commit": "<commit>"}`;
+- wave 2: `site:join` (high) applies the proposal, runs the kit in its rebuild order, rebuilds every site page, runs the tests and `check_site.js` on ch4, ch5, ch11, ch12, midterm and the two new viewers;
+- wave 3: `site:publish` (high) reads every change, every new file and every new slide picture, then publishes the site in patch mode on the live version and records it.
+
+Files: args `workflow/site-1208.args.json` (all four stages pinned to `opus` from the start), state `workflow/site-1208.state.json`, progress `workflow/progress/decks-prep.md`, `fix-notes.md`, `site-join.md`, `site-publish.md`, scratch `scratchpad/site-1208/`. A cron job of its own (every three hours at :29; its prompt starts with `[auto-resume: site-1208]`; its id is in the state file) and a waiter wake the session. When either fires:
+
+1. Run `$PY -X utf8 workflow/next_status.py --state workflow/site-1208.state.json`.
+2. `RUNNING` or `WAIT`: answer with that line and stop (the exception of step 2 at the top for a changed session model holds here too).
+3. `HOLD`: wave 1 has results and the join waits. Release it only when midterm-read is `DONE` (`next_status.py --state workflow/midterm-read.state.json`) and its step 4 is finished (its records committed). Otherwise answer with the line and stop. To release:
+   1. Read the reports of `decks:prep` and `fix:notes` in the run's journal. If `decks:prep` names a choice that is the learner's (for example whether the revised deck takes the place of `slampid` on the chapter pages, or a class date that only they know), ask them and wait; a choice the kit's own rules settle (vision2 beside vision is the model) needs no question.
+   2. `get_artifact` on the site's slug gives the live version id; the version number is in `site/STATE.md` and `R/published.json`. `git status --short -- site/out` must print nothing, and `git log -1 --format=%h -- site/out` gives the commit that holds the live files.
+   3. Write `"join": true` and `"live": {"version": <n>, "id": "<id>", "commit": "<commit>"}` into `workflow/site-1208.args.json` (keep `models`), call Workflow with `scriptPath` = `C:\opt\sesac\machine-learning-self-study\self-study\workflow\site-1208.js`, `resumeFromRunId` = the state file's `run_id` and `args` = that object. No prompt of wave 1 reads the args (the stub run of 2026-12-08 compared them byte for byte), so the two finished calls come from the cache. Record the launch, start the waiter on the new output file, add a line to the log below and to `HANDOFF.md`, commit and push.
+4. `RESUME`: as step 3 of the procedure at the top, with this run's script, args file and state file (`--state workflow/site-1208.state.json` on every call). Pass the args file's object unchanged.
+5. `DONE`:
+   1. Delete this run's cron job. Write the reports of all stages from the journal into `workflow/site-1208.reports.json`. Read them; check that `R/published.json` and `site/STATE.md` name the new version.
+   2. Viewer checks through the browser extension, by the rules of step 4.4 at the top (Edge, "Browser 1"; only artifact addresses; enter nothing; close the tabs you opened): the main page's deck list and class days with the two new decks and chapter 13; both new viewers (a slide anchor, the text fold, one slide image); the strips under the sessions of ch11 and ch12; the fixed places of ch4 (stability bound, 점검 19) and ch5 (session 19); the six 시험 대비 pages in the main page's list. Write what you saw into `site/REVIEW.md` and `HANDOFF.md`.
+   3. Records: `CLAUDE.md` (deck and page counts, the site version, the workflow bullet), `HANDOFF.md`, the log below; commit and push.
+   4. Tell the learner in Korean: the two decks (ids, what each holds, what the revision changes against `slampid`, the class-date record), the two fixes, the site version, what was checked in the viewer, and what is left for them.
+6. `STUCK`: as step 5 of the procedure at the top, with this run's cron job.
+
+Log of the launches:
+
+- 2026-12-08 09:50, before the launch: a stub run (`scratchpad/site-1208/stub.js`) went through four cases: no args (2 calls, `RUN_STATE_HELD`), released (4 calls, `RUN_STATE_COMPLETE`), `fix:notes` without a result (2 calls, `RUN_STATE_STOPPED`), `join` without `live` (2 calls, held). The prompts and opts of wave 1 were the same bytes with and without the release. `anchors.py` reads the built ch4 and ch5 pages, but `build_site.py` with keys rebuilds only the main page and the named pages, so `fix:notes` cannot leak into a publish of midterm-read; the two headless Edge checkers use separate port ranges.
+- 2026-12-08 09:50, task `wkosdiaw7`, run `wf_fbf10392-755`, waiter `bnxxe94ox`, cron job `b146f5ce` (armed first, every three hours at :29). midterm-read was then in `read:verify` (11 of 13 stages done), so at most three stages ran at once.
 
 ## Why the run is built the way it is
 
