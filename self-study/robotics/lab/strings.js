@@ -77,7 +77,7 @@
       duration: '시뮬레이션 시간',
       row: (dt, hw) => `timestep ${dt}초, hω ${hw}`,
       stable: '흔들림 유지(hω < 2)',
-      unstable: '폭발(hω > 2)',
+      unstable: '흔들림 커짐(hω ≥ 2)',
       theoryLine: (v) => `이론 최대 ${v}m`,
       farthestNote: (v) => `가장 멀리 ${v}m`,
       xLabel: '시간(초)',
