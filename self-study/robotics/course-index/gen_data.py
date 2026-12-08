@@ -40,11 +40,11 @@ DOCS = Path("C:/opt/sesac/robotics/docs")
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-12-02"
+UPDATED = "2026-12-08"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
-# on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days (see DAYS
-# and DAY_NOTES).
-LAST_CLASS_DAY = "2026-12-02"
+# on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
+# 2026-12-07 from their message of 2026-12-08 (see DAYS and DAY_NOTES).
+LAST_CLASS_DAY = "2026-12-07"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
 LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
@@ -78,9 +78,15 @@ COURSES = {
 #   The learner said on that day that the agent special lecture is not needed. They had been in the index and in
 #   the site as agent1 and agent2 (course "agent") for a few hours; SP/decks/STATE.md, "decks:drop", has the details.
 # (The day-2 deck of 2026-12-01 stood here for a few hours on that day, until it was entered in DECKS as vision2.)
+# - 2026-12-08, provisional (stage site:join of the run site-1208; not a decision of the learner): the file
+#   "추정과제어 경로 설계 및 mujoco 보충.pdf" (157 pages, 52,544,311 bytes, saved 2026-12-08 10:05, untracked in the
+#   course repository) appeared after the learner had asked at about 09:20 that day to put the two new decks into the
+#   site (they became slampid2 and path). Its cover and timetable are those of path (day 4, sessions 16 to 20, book
+#   chapter 13); it is longer, with MuJoCo supplements. It stays out until the learner says whether it joins the site.
 EXCLUDED_PDFS = [
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
+    "추정과제어 경로 설계 및 mujoco 보충.pdf",
 ]
 
 # The note of the decks team7, team8 and team9 (see the comment in front of team7 in DECKS). The instructor's remark
@@ -268,6 +274,45 @@ DECKS = [
             (13, "파티클 필터, 루프 닫기, 방 한 바퀴 SLAM", 37, "11.5~11.9"),
             (14, "PID를 한 항씩: P, D, I, 주기, 와인드업", 52, "12장 들어가며~12.6"),
             (15, "미분 킥, 튜닝, 앞먹임, 2관절 팔 실습", 69, "12.7~12.13"),
+        ],
+    },
+    # The revised day-3 deck of 로봇 추정과 제어 (cover: "3일차 SLAM과 PID 제어"), saved on 2026-12-03 at 16:22 and
+    # untracked in the course repository on 2026-12-08 (the file name carries 20261201). Topics and book sections are
+    # the timetable on its page 2. Pages 1 to 45 are the pages of slampid with edits (titles, example paths
+    # 11-slam\ and 12-pid\ in place of v3c11/ and v3c12/, numbered notes on the code pages, rerun numbers);
+    # new are the four "교재 밖 보충" pages 46, 58, 65 and 77, and sections 12.9 to 12.12 grew from four pages
+    # (slampid 74 to 77) to nine (78 to 86). It also corrects the quiz of session 15 (page 88; slampid page 79 named
+    # 3.1% for PD with feedforward, which its own table on page 74 gives as 0.0%). No class record names this file.
+    # The lab copy (zip of 2026-11-25) has no chapter 11 or 12, so the deck carries no "lab". Entered by stage
+    # site:join of the run site-1208 (2026-12-08), on the learner's request of that day.
+    {
+        "id": "slampid2", "course": "estimation", "file": "추정과제어_3일차_개정_20261201_13-15차시 보충.pdf", "pages": 93,
+        "name": "로봇 추정과 제어 3일차: SLAM과 PID 제어 (개정판, 13~15차시 보충)", "short": "추정과 제어 3일차 개정판",
+        "note": "12/3 오후에 저장된 개정판입니다. 파일 이름의 날짜는 20261201입니다. 첫 판(84쪽)을 고쳐 93쪽이 되었습니다. 표지 제목이 'SLAM과 PID 제어'로 바뀌었고, 예제 경로는 examples\\vol3\\11-slam과 12-pid로, '앞먹임'은 '피드포워드'로 바뀌었습니다. 새로 생긴 쪽은 교재 밖 보충 네 쪽(현장의 SLAM 46쪽, 진짜 모터의 토크 58쪽, 마찰과 적분 65쪽, 자동 튜닝 77쪽)과, 첫 판에서 한 쪽씩이던 12.9절~12.12절을 아홉 쪽으로 늘린 78~86쪽입니다. 코드 쪽에는 번호를 단 풀이가, 실행 결과 쪽에는 다시 실행한 숫자가 더해졌습니다. 15차시 확인 문제(88쪽)의 질문도 고쳐졌습니다. 그래서 46쪽부터 쪽 번호가 첫 판과 다릅니다. 수업 기록에 이 파일은 아직 없습니다.",
+        "sessions": [
+            (11, "SLAM의 닭과 달걀, 라이다, 바퀴 오도메트리 지도", 4, "11장 들어가며~11.2"),
+            (12, "스캔 정합 ICP와 점유 격자 지도", 21, "11.3~11.4"),
+            (13, "파티클 필터, 루프 닫기, SLAM 실습", 37, "11.5~11.9"),
+            (14, "PID의 P, D, I, 제어 주기, 적분 와인드업", 53, "12장 들어가며~12.6"),
+            (15, "미분 킥, 튜닝, 피드포워드(feedforward), 2관절 팔 실습", 72, "12.7~12.13"),
+        ],
+    },
+    # The day-4 deck of 로봇 추정과 제어 (cover: "4일차 부딪히지 않는 길 찾기"), saved on 2026-12-07 at 08:48 and
+    # committed in the course repository as 6f9f18a (2026-12-07 14:38, with src/13-path-planning). Topics and book
+    # sections are the timetable on its page 2. The lab copy has no chapter 13, so the deck carries no "lab". The class
+    # of 2026-12-07 taught sessions 16 to 18 in the morning (pages 6 to 57): see DAYS. Entered by stage site:join of
+    # the run site-1208 (2026-12-08), on the learner's request of that day. A longer edition with the same cover saved
+    # on 2026-12-08 is in EXCLUDED_PDFS for now.
+    {
+        "id": "path", "course": "estimation", "file": "추정과제어-4일차_보완.pdf", "pages": 90,
+        "name": "로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기", "short": "추정과 제어 4일차",
+        "note": "12/7 아침에 저장된 교안입니다. 파일 이름에 '보완'이 붙어 있습니다. 교안 2쪽의 시간표는 16~20차시를 책 13장 경로 계획(path planning)에 둡니다. 차시마다 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 87~89쪽은 4일차 용어 사전이고, 90쪽은 4일차 마무리와 숙제입니다. 학습자가 12/7 오전에 18차시 정리인 57쪽까지 배웠다고 적었습니다. 19차시와 20차시는 수업 기록이 아직 없습니다.",
+        "sessions": [
+            (16, "구성 공간(C-space): 규칙이 갇히는 곳, 로봇을 점으로", 6, "13장 들어가며~13.1"),
+            (17, "격자 경로 탐색: BFS, 다익스트라, A*", 23, "13.2"),
+            (18, "퍼텐셜 필드와 거리장, 표본 기반 계획", 39, "13.3~13.4"),
+            (19, "경로 다듬기, 시간 매개변수화(time parameterization), 손끝 확인", 58, "13.5~13.6"),
+            (20, "실습: 기둥 사이로 팔 뻗기, 13장 정리", 74, "13.7~13.8"),
         ],
     },
     {
@@ -565,17 +610,32 @@ DAYS = [
          "SLAM 입문: 지도와 위치의 닭과 달걀 문제, 라이다 흉내와 오도메트리 지도, ICP 스캔 정합과 점유 격자 지도. 학습자가 2026-12-02에 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 36쪽은 12차시의 마지막 쪽입니다. 13차시부터 15차시까지는 이날 배우지 않았습니다. 오전과 오후를 나눈 기록은 없습니다.",
          [{"deck": "slampid", "sessions": [11, 12], "until": 36}]),
     ]),
+    # 2026-12-07 is not in the class summary either. Its source is the learner's message of 2026-12-08 (about 10:45):
+    # "2026-12-07 / 오전 / - `C:\opt\sesac\robotics\docs\추정과제어-4일차_보완.pdf` 페이지 57 (18차시 정리)까지 배움".
+    # Page 57 is the summary page that closes session 18 (session 19 starts on page 58), so the morning taught
+    # sessions 16 to 18 (pages 6 to 57). The learner's commit 6f9f18a of 2026-12-07 14:38 in the course repository
+    # says the same in its body ("추정과 제어 - 4일차 / - page 57(Potential Field, PRM, RRT, RRT*) 까지"). The learner
+    # wrote nothing about the afternoon, so that slot is empty (the page prints "진도 기록이 없습니다."). Sessions 13
+    # to 15 of day 3 (slampid, slampid2) still have no class day: the message does not name them.
+    ("2026-12-07", "월", [
+        ("오전", "estimation", "로봇 추정과 제어 4일차 16~18차시",
+         "경로 계획(path planning): 반응형 규칙이 갇히는 곳과 구성 공간, 격자 경로 탐색(BFS, 다익스트라, A*), 퍼텐셜 필드와 거리장, 표본 기반 계획(PRM, RRT, RRT*). 학습자가 2026-12-08에 이날 오전 교안 57쪽의 18차시 정리까지 배웠다고 적었습니다. 57쪽은 18차시의 마지막 쪽입니다. 19차시와 20차시는 이날 오전에 배우지 않았습니다.",
+         [{"deck": "path", "sessions": [16, 17, 18], "until": 57}]),
+        ("오후", None, None, None, []),
+    ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
 DAY_NOTES = {
     "2026-11-30": "수업 정리에 아직 없는 날입니다. 학습자가 2026-11-30에 적은 진도를 옮겼습니다.",
     "2026-12-01": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-01에 적은 진도를 옮겼습니다. 오전과 오후를 나눈 기록은 없습니다.",
     "2026-12-02": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-02에 적은 진도를 옮겼습니다. 오전과 오후를 나눈 기록은 없습니다.",
+    "2026-12-07": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-08에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
     ("2026-11-23", "11/21 (토), 11/22 (일) 주말"),
     ("2026-11-30", "11/27 (금)은 진도 기록이 없습니다. 11/28 (토), 11/29 (일) 주말"),
+    ("2026-12-07", "12/3 (목), 12/4 (금)은 진도 기록이 없습니다. 12/5 (토), 12/6 (일) 주말"),
 ]
 WEEKEND = ("2026-11-21", "2026-11-22")  # kept in data.json under its old key; the page prints GAPS
 
@@ -606,11 +666,18 @@ CHAPTERS = [
     # Chapters 11 and 12: titles from the manuscript headings (G/web/vol3/11-slam.md and 12-pid.md, read on
     # 2026-12-02). The dates are the learner's record of 2026-12-02 (see DAYS), not the plan of the deck slampid.
     (11, "SLAM 입문: 지도를 그리며 내 위치 찾기", "11-slam",
-     "12/2(11~12차시). 학습자가 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 13차시는 수업 기록이 아직 없습니다.", [("slampid", [11, 12, 13])], ["ch11"]),
+     "12/2(11~12차시). 학습자가 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 13차시는 수업 기록이 아직 없습니다.", [("slampid", [11, 12, 13]), ("slampid2", [11, 12, 13])], ["ch11"]),
     (12, "PID 제어: 목표를 따라가는 가장 오래된 지혜", "12-pid",
-     "수업 기록이 아직 없습니다. 12/2 수업은 11장의 12차시(교안 36쪽)에서 끝났습니다. 교안의 시간표는 이 장을 3일차 오후(14~15차시)에 둡니다.", [("slampid", [14, 15])], ["ch12"]),
+     "수업 기록이 아직 없습니다. 12/2 수업은 11장의 12차시(교안 36쪽)에서 끝났습니다. 교안의 시간표는 이 장을 3일차 오후(14~15차시)에 둡니다.", [("slampid", [14, 15]), ("slampid2", [14, 15])], ["ch12"]),
+    # Chapter 13 (site:join of the run site-1208, 2026-12-08): title from the manuscript heading
+    # (SP/guide/web/vol3/13-path-planning.md, "# Chapter 13. 경로 계획: 부딪히지 않는 길 찾기", cached 2026-11-17).
+    # The dates are the learner's record of 2026-12-07 (see DAYS). No study page yet (study []: the page prints
+    # "아직 없습니다."), no English code (en/13-path-planning does not exist), and the lab copy has no chapter 13.
+    (13, "경로 계획: 부딪히지 않는 길 찾기", "13-path-planning",
+     "12/7 오전(16~18차시). 학습자가 교안 57쪽의 18차시 정리까지 배웠다고 적었습니다. 19차시와 20차시는 수업 기록이 아직 없습니다.", [("path", [16, 17, 18, 19, 20])], []),
 ]
-CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation", 11: "estimation", 12: "estimation"}
+CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation", 11: "estimation", 12: "estimation",
+                  13: "estimation"}
 
 # Self-study pages: key -> (published.json, key or field, short label)
 STUDY_PAGES = {
@@ -693,6 +760,10 @@ STUDY_SECTIONS = {
     # the class had not reached them on 2026-12-02: the pages say so in each session's date line.
     **{("slampid", n): ("ch11", f"s{n}") for n in range(11, 14)},
     **{("slampid", n): ("ch12", f"s{n}") for n in range(14, 16)},
+    # The revised day-3 deck (site:join of the run site-1208, 2026-12-08): its sessions get strips beside those of
+    # slampid, as vision2 beside vision. The day-4 deck path has no study page (chapter 13), so no strips.
+    **{("slampid2", n): ("ch11", f"s{n}") for n in range(11, 14)},
+    **{("slampid2", n): ("ch12", f"s{n}") for n in range(14, 16)},
 }
 
 # A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
@@ -708,6 +779,9 @@ SAME_CONTENT = {
     **{("est0", n): ("est", n) for n in range(1, 6)},
     **{("vision0", n): ("vision", n) for n in range(6, 11)},
     **{("vision2", n): ("vision", n) for n in range(6, 11)},
+    # Sessions 11 and 12 of the revised day-3 deck keep the content of slampid (pages 1 to 45 are its pages with
+    # edits); sessions 13 to 15 gained pages, so they are not mapped.
+    **{("slampid2", n): ("slampid", n) for n in (11, 12)},
 }
 
 EXTRAS = [
@@ -722,6 +796,9 @@ EXTRAS = [
     ("page", "rank", None),
     ("page", "guide", None),
     ("page", "trainer", None),
+    # 2026-12-08 (site:join of the run site-1208): the six midterm pages, whose STUDY_PAGES and PAGE_NOTES entries
+    # (stage midterm:page) take effect here; PAGE_NOTES shows only through this list.
+    *[("page", key, None) for key in ("midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5")],
 ]
 
 

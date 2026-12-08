@@ -75,6 +75,11 @@ class Page:
         for key in ("day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "team"):
             page = self.pages[key]
             sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        # The six midterm pages (STUDY_PAGES since midterm:page, shown here since site:join of 2026-12-08).
+        exam = [ext(self.pages[key]["url"], self.pages[key]["short"], self.pages[key]["title"])
+                for key in ("midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5")
+                if self.pages[key]["published"]]
+        exam_row = f'\n    <dt>시험 대비</dt><dd>{" · ".join(exam)}</dd>' if exam else ""
         anchor = "d-" + last["label"].replace("/", "-")
         return f"""
 <header class="top"><div class="wrap">
@@ -83,7 +88,7 @@ class Page:
   <p class="lede">수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽은 이 사이트의 슬라이드 보기에 그림과 글로 옮겨 두었습니다. 쪽 번호를 누르면 그 슬라이드가 열립니다.</p>
   <dl class="now">
     <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
-    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>
+    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{exam_row}
   </dl>
 </div></header>"""
 

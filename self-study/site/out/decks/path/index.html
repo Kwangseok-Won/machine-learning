@@ -1,0 +1,2260 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+.dk-frame{aspect-ratio:1280/720}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/path"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기</h1><p class="dk-lede">교안 파일 추정과제어-4일차_보완.pdf의 90쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>추정과제어-4일차_보완.pdf</code></dd><dt>쪽 수</dt><dd>90쪽</dd><dt>파일 저장</dt><dd>2026-12-07 08:48</dd><dt>수업</dt><dd>12/7</dd></dl><p class="dk-note">12/7 아침에 저장된 교안입니다. 파일 이름에 &#x27;보완&#x27;이 붙어 있습니다. 교안 2쪽의 시간표는 16~20차시를 책 13장 경로 계획(path planning)에 둡니다. 차시마다 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 87~89쪽은 4일차 용어 사전이고, 90쪽은 4일차 마무리와 숙제입니다. 학습자가 12/7 오전에 18차시 정리인 57쪽까지 배웠다고 적었습니다. 19차시와 20차시는 수업 기록이 아직 없습니다.</p><p class="dk-back"><a href="../../index.html#deck-path">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="90" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p6"><b>16차시</b>구성 공간(C-space): 규칙이 갇히는 곳, 로봇을 점으로</a><span class="j-r">6~22쪽</span></li><li><a class="j-a" href="#p23"><b>17차시</b>격자 경로 탐색: BFS, 다익스트라, A*</a><span class="j-r">23~38쪽</span></li><li><a class="j-a" href="#p39"><b>18차시</b>퍼텐셜 필드와 거리장, 표본 기반 계획</a><span class="j-r">39~57쪽</span></li><li><a class="j-a" href="#p58"><b>19차시</b>경로 다듬기, 시간 매개변수화(time parameterization), 손끝 확인</a><span class="j-r">58~73쪽</span></li><li><a class="j-a" href="#p74"><b>20차시</b>실습: 기둥 사이로 팔 뻗기, 13장 정리</a><span class="j-r">74~90쪽</span></li></ol></section>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 90</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안
+4일차
+부딪히지 않는
+길 찾기
+16~20차시 · 책 13장 경로 계획
+한 차시 50분 · 하루 5차시 · 예제 examples\vol3\13-path-planning</pre></details></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 90</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
+차시 주제 책 범위
+16 구성 공간: 규칙이 갇히는 곳, 로봇을 점으로 13장 들어가며 ~ 13.1
+17 격자 경로 탐색: BFS, 다익스트라, A* 13.2
+18 퍼텐셜 필드와 거리장, 표본 기반 계획 13.3 ~ 13.4
+19 경로 다듬기, 시간 매개변수화, 손끝 확인 13.5 ~ 13.6
+20 실습: 기둥 사이로 팔 뻗기, 13장 정리 13.7 ~ 13.8
+한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분
+4일차 · 책 13장 경로 계획 · 준비는 다음 장
+4일차 목표: 로봇을 점으로 바꿔 부딪히지 않는 길을 찾고, 팔이 따라갈 수 있는 궤적으로 만들어 실행한다.</pre></details></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 90</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 실습 환경 준비" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 환경 준비
+4일차 · 준비 · 내려받을 데이터·가중치 없음, Docker는 오늘 쓰지 않는다
+예제는 examples\vol3\13-path-planning 폴더에서, 교재와 같은 판의 라이브러리로 돌린다.
+단계 할 일 명령(PowerShell) 확인
+1 vol3 폴더로 가서 라이브러리를 맞춘다(수업 전 한 번).
+numpy·scipy·mujoco·matplotlib을 교재 판으로 깐다
+cd examples\vol3
+uv sync
+.venv 폴더가 생긴다
+2 13장 폴더로 들어간다. 예제가 같은 폴더의 모듈(지도준비.py
+등)을 불러오므로 반드시 이 폴더 안에서 실행한다
+cd 13-path-planning dir에 b01_trapped.py가 보인다
+3 첫 예제를 돌려 본다 uv run python b01_trapped.py &#x27;60초 뒤 위치 [1.7 1.027]&#x27;
+안 될 때 ModuleNotFoundError → 13장 폴더 밖에서 실행한 것.
+findfont: AppleGothic 경고 줄은 맥 글꼴 이름 때문이고
+숫자 결과에는 영향이 없다(그림의 한글만 □로 나올 수 있다)
+실행 시간 대부분 1초 안. b11_prm_rrt.py는 수 초(RRT* 3000번), b20_execute.py는 계획과 두 번의 실행을 합쳐 몇 초.
+숫자 결과 끝자리가 화면과 조금 다를 수 있다(펼친 칸 수, RRT 뽑은 횟수 등). 운영 체제·라이브러리 계산 순서 차이다. 경향이 같은지 본다.</pre></details></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 90</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 4일차 전체 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4일차 전체 구조
+4일차 · 전체 구조 · 차시 표지마다 같은 그림에 그 차시 칸을 칠한다
+공통 칸 구성 공간에서 두 갈래: 바퀴 로봇은 지도 위 격자 탐색, 팔은 관절 공간의 표본 계획 → 다듬기 → 시간 → 실행.
+차시 질문
+16 규칙은 왜 갇히나? 크기 있는 로봇을
+어떻게 점으로?
+17 격자 지도에서 가장 짧은 길을 어떻게,
+얼마나 적게 일하고 찾나?
+18 웅덩이에 안 갇히는 높이는? 관절이
+많아 칸을 못 셀 때는?
+19 구불구불한 길을 팔이 따라갈
+궤적으로 어떻게 바꾸나?
+20 MuJoCo 팔이 기둥 사이로 부딪히지
+않게 뻗을까?</pre></details></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 90</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 4일차에 배우는 방법들" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4일차에 배우는 방법들
+4일차 · 방법 미리 보기 · 자세한 정의와 숫자는 각 차시에서
+오늘 배우는 방법은 공간 만들기 → 길 찾기 → 다듬기 → 시간 매기기 → 실행 순서에 놓인다. 이름과 한 줄 뜻만 먼저 본다.
+단계 방법 한 줄 뜻 넣는 것 → 나오는 것 좋은 점 / 한계 차시
+비교용 반응형 규칙 지금 센서 값에 그때그때 반응 벽 거리 → 속도 가볍다 / 갇힌다 16
+공간 만들기 구성 공간, 부풀리기 장애물을 반지름만큼 부풀려 로봇을 점으로 지도 → 통과 칸 계획기는 점만 다룬다 16
+격자 탐색 BFS, 다익스트라, A* 칸을 넓혀 찾는다. 꺼내는 순서만 다르다 칸 지도 → 경로 최단 보장 / 축 많으면 불가 17
+높이 지도 퍼텐셜, 거리장 높이를 매기고 내리막을 따라간다 높이 → 경로 가볍다 / 퍼텐셜은 갇힌다 18
+표본 계획 PRM, RRT, RRT* 자세를 무작위로 뽑아 지도·나무로 엮는다 충돌 검사 → 경로 관절 많아도 된다 / 구불구불 18
+다듬기 지름길, 3차 스플라인 안전하면 잘라 내고, 매끄러운 곡선으로 경로 → 짧은 경로 꼭짓점 준다 / 곡선은 재검사 19
+시간 매기기 사다리꼴 속도 한계 안에서 가속 → 등속 → 감속 경로 → 궤적 모터가 따라온다 / 멈추면 느리다 19
+확인 순기구학, 야코비안 관절 각도 → 손끝 위치, 특이점 확인 관절 → 손끝 경로 실제 지나는 곳을 본다 19
+실행 MuJoCo 검사, 기록 엔진이 거리를 재고 가는 동안을 남긴다 궤적 → 실행 기록 가는 동안 사고를 잡는다 20</pre></details></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 16차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>16차시
+16
+구성 공간
+책 13장 들어가며 ~ 13.1절
+학습 목표
+• 규칙 몇 줄로 달리는 로봇이 ㄷ자 벽에 갇히는 까닭을 설명한다
+• 반응형과 숙고형(경로 계획), 경로와 궤적을 구분한다
+• 장애물을 로봇 크기만큼 부풀려 로봇을 점으로 만든다
+• 두 마디 팔(2링크 팔)의 관절 공간에 장애물을 그려 본다
+이 차시는 규칙만으로는 갇힌다 → 지도로 미리 길을 찾자 → 그러려면 로봇을 점으로 바꾼다</pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 들어가며 ㄷ자 벽과 규칙 세 줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 ㄷ자 벽과 규칙 세 줄
+16차시 · 13장 들어가며 · 예제 examples\vol3\13-path-planning\디귿장면.py, 점로봇.py · 점 로봇과 규칙은 책 1.8절
+센서로 벽까지 거리만 재며 그때그때 움직이는 로봇이, 목표 앞을 막은 ㄷ자 벽을 지날 수 있을까?
+용어 점 로봇 크기 없이 속도 명령대로 움직이는 점 이득 차이에 몇 배로 반응할지 정하는 수. 규칙 1의 1.5 감지 범위 벽을 신경 쓰기 시작하는 거리 0.4m 안쪽 벽 x
+1.9~2.0, y 0.3~1.7
+점 로봇은 0.1초마다
+감지: 내 위치, 가장 가까운 벽까지 거리·방향 → 판단: 규칙 셋의
+화살표(속도)를 더한다 → 행동: 그 속도로 0.1초. 합이 0.5m/s를
+넘으면 방향은 두고 크기만 0.5로 줄인다
+규칙 하는 일 세기(m/s)
+1 목표 쪽으로 간다 화살표 1.5 × (목표 − 위치), 크기
+최대 0.5
+2 벽까지 0.4m 안이면 벽 반대쪽
+(벽 → 로봇 방향)으로 밀려난다
+0.5(최대 속도) × 2 × (1 − 거리 ÷
+0.4). 0.4m에서 0, 0.2m에서
+0.5, 붙으면 1
+3 벽면을 따라 위나 아래로 돈다.
+둘 중 목표 쪽과 같은 방향을
+고른다
+규칙 2와 같은 크기</pre></details></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 들어가며 ㄷ자 벽 규칙 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 ㄷ자 벽 규칙 코드
+16차시 · 13장 들어가며 · 예제 examples\vol3\13-path-planning\디귿장면.py (핵심 부분)
+판단 함수 하나가 지금 위치를 받아, 세 규칙의 화살표를 더한 속도를 돌려준다.
+용어 최대_속도 0.5m/s(점로봇.py) 내적 두 화살표가 얼마나 같은 쪽을 보는지 재는 값 바깥 벽에서 로봇 쪽을 가리키는 길이 1짜리 화살표 주기 판단을 되풀이하는
+시간 간격
+시작, 목표 = np.array([0.0, 1.0]), np.array([3.0, 1.0]) # m
+# 벽은 직사각형 (x최소, x최대, y최소, y최대). 입구가 시작점 쪽으로 열린 ㄷ자
+벽들 = np.array([[1.9, 2.0, 0.3, 1.7], # 안쪽 벽
+[1.0, 2.0, 1.6, 1.7], # 위 팔
+[1.0, 2.0, 0.3, 0.4]]) # 아래 팔
+감지_범위 = 0.4 # m
+주기, 이득 = 0.1, 1.5 # 초, 배수
+def 판단(위치):
+속도 = 속도_제한(이득 * (목표 - 위치)) # 규칙 1 화살표(m/s)
+거리, 바깥 = 벽까지(위치) # m, 벽 로봇 방향 →
+if 거리 &gt; 감지_범위:
+return 속도
+세기 = 최대_속도 * 2 * (1 - 거리 / 감지_범위) # 규칙 2·3 세기(m/s)
+둘레 = np.array([-바깥[1], 바깥[0]]) # 바깥을 90도 돌림
+if np.dot(둘레, 목표 - 위치) &lt; 0:
+둘레 = -둘레 # 목표 반대쪽이면 뒤집기
+return 속도 + 세기 * 바깥 + 세기 * 둘레
+①
+②
+③
+④
+⑤
+⑥
+하는 일
+① 장면: 시작·목표, 벽 셋, 범위, 주기
+② 규칙 1: 목표 쪽, 0.5m/s까지
+③ 벽까지 거리·방향을 잰다
+④ 규칙 2: 벽에 가까울수록 세게
+⑤ 규칙 3: (x, y) → (−y, x)는 반시계 90도 회전. 목표와
+반대쪽(내적 &lt; 0)이면 뒤집는다
+⑥ 세 화살표를 더한다. 0.5 넘으면 움직일 때 줄인다
+함수 하는 일 · 쓰는 때
+속도_제한(v) 0.5m/s 넘으면 크기만 줄임
+벽까지(위치) 가장 가까운 벽까지 거리·방향
+np.dot(a, b) 내적: 같은 쪽 +, 반대 −</pre></details></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 들어가며 규칙 로봇이 갇힌 자리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 규칙 로봇이 갇힌 자리
+60초 뒤 위치 [1.7 1.027]
+목표까지 1.300m
+벽과 가장 가까울 때 0.200m
+마지막 10초 동안 움직인 범위:
+x 0.000m, y 0.050m
+16차시 · 13장 들어가며 · 예제 examples\vol3\13-path-planning\b01_trapped.py · 검은 점 시작, 청록 선 규칙대로 달린 길, 별 목표, 가로·세로 m
+60초 뒤에도 안쪽 벽 앞 0.2m에서 떤다. 끌기 0.5와 밀기 0.5가 정확히 비겼기 때문이다.
+용어 갇힘 목표 전에 힘이 비겨 멈춘 상태. 18차시의 국소 최소점과 같은 현상 1.3m 목표 x 3.0 − 멈춘 x 1.7
+왜 멈췄나 계산
+규칙 1 끌기 1.5 × 1.3m = 1.95 → 최대 0.5로 깎임, 오른쪽
+규칙 2 밀기 0.5 × 2 × (1 − 0.2 ÷ 0.4) = 0.5, 왼쪽
+규칙 3 둘레 목표가 정면(같은 높이)이라 위·아래 중 목표 쪽이
+걸음마다 바뀐다 → 0.5m/s × 0.1초 = 0.05m씩
+위아래로 떤다(출력 y 0.050m)
+왜 0.2m 밀기가 0.5가 되는 거리: 1 − 거리 ÷ 0.4 = 0.5 →
+거리 0.2m. 끌기 0.5와 비기는 자리
+빠져나가려면 ㄷ자 입구로 되돌아 나가 위 팔을 돌아야 한다. 곧 목표에서 잠시 멀어져야
+한다. 지금 자리만 보는 규칙은 이 결정을 못 내린다.</pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 들어가며 반응형과 숙고형, 경로와 궤적" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 반응형과 숙고형, 경로와 궤적
+16차시 · 13장 들어가며
+빠져나가려면 고개를 들어 지도 전체를 보고 길을 미리 찾아야 한다: 경로 계획.
+용어 숙고(deliberation) 지도를 놓고 미리 생각해 정하는 것
+방법 하는 일 장점 한계 예
+반응형(reactive) 지금 센서 값에 그때그때 반응한다(앞 장의
+규칙 세 줄)
+지도가 없어도 된다. 계산이 가볍고
+빠르다
+막다른 곳에 갇힌다. 목표에서
+멀어지는 결정을 못 한다
+범퍼로 양말
+피하기
+숙고형(deliberative)
+= 경로 계획
+지도 전체를 놓고 시작에서 목표까지 길을
+미리 찾는다
+목표에서 잠시 멀어지는 길도 고른다 지도가 있어야 한다. 계산이 많다.
+목표가 바뀌면 다시 계산
+방 지도로 청소
+순서 짜기
+실제 로봇 둘을 함께: 큰 길은 계획으로, 지도에 없던
+사람은 반응으로
+두 장점을 함께 둘을 엮는 구조가 필요(5일차, 책 14
+장)
+로봇 청소기:
+지도로 청소 길
+계획, 양말은
+범퍼로 반응
+낱말 무엇 예 다루는 차시
+경로(path) 지나갈 자리들의 순서. 지도 위에 그은 선 ㄷ자 장면에서 위 팔을 돌아: (0, 1) → (1, 2.2) →
+(2.4, 2.2) → (3, 1)
+16~18차시
+궤적(trajectory) 경로 + 각 자리에 언제 있을지(시간). 선 위에 붙인 시간표 0.5m/s로: 0초 (0, 1) → 3.1초 (1, 2.2) → 5.9초
+(2.4, 2.2) → 8.6초 (3, 1)
+19차시
+같은 경로라도 천천히 가면 한 궤적, 빨리 가면 다른 궤적이다. 모터에 보내려면 &#x27;언제 어디에&#x27;가 있어야 하므로 경로를 찾은 뒤 궤적으로 바꾼다.</pre></details></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 13.1 구성 공간" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 구성 공간
+16차시 · 13.1 구성 공간 · 그림: 폭 0.8m 복도, 로봇 반지름 0.2m, 같은 두 자리 A·B를 양쪽에 찍었다
+로봇에는 크기가 있어 중심만 보고 길을 찾으면 몸통이 벽을 긁는다. 그래서 로봇을 점으로 줄이고, 장애물을 로봇 반지름만큼 부풀린다.
+용어 작업 공간 로봇이 실제로 움직이는 바닥(x, y, 단위 m) 차원 공간의 축 수 앞 장 점 로봇과 차이 앞 장은 크기를 없다고 쳤고, 여기서는 크기 있는 로봇을 점으로 바꾼다
+그림 읽기(같은 두 자리를 양쪽에 찍었다)
+A 양쪽 벽까지 0.4m &gt; 0.2m → 안 닿음 = 흰 곳의 점
+B 왼쪽 벽까지 0.12m &lt; 0.2m → 몸통이 닿음 = 주황 띠 안의 점
+구성 공간(형상 공간, C-space)
+로봇의 자세를 정하는 숫자들을 축으로 한 공간. 자세 하나가 점
+하나다. 원 로봇의 자세는 중심 좌표 두 숫자라, 그림의 A = (0.4, 0.9)
+가 오른쪽의 점 하나가 된다.
+로봇 자세를 정하는 숫자(예) 개수
+원 바퀴 로봇 (0.4m, 0.9m). 돌아도 모양이 같아
+방향은 필요 없다
+2
+길쭉한 로봇 (0.4m, 0.9m, 90°) 방향까지 3
+두 마디 팔 (어깨 −20°, 팔꿈치 40°) 2
+6관절 팔 (10°, −30°, 45°, 0°, 60°, 5°) 6
+숫자 개수 = 구성 공간의 차원(축 수)
+쓰는 곳
+계획기는 로봇 몸을 계산하지 않고 &#x27;점이 주황 띠에 들어가나&#x27;만 본다.
+길 찾기가 점 하나를 옮기는 문제가 된다.
+주의
+주황 띠 두께는 반지름 그대로 0.2m다.</pre></details></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 13.1 장애물 부풀리기 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 장애물 부풀리기 코드
+16차시 · 13.1 구성 공간 · 예제 examples\vol3\13-path-planning\지도준비.py (핵심 부분)
+3일차(책 11장) 점유 격자 지도의 칸마다 가장 가까운 막힌 칸까지 거리를 한 번에 재고, 로봇 반지름보다 먼 칸만 남긴다.
+용어 거리 변환(edt) 칸마다 가장 가까운 막힌 칸까지 곧은 거리를 한꺼번에 재는 계산. 대각선 한 칸 √2 1.4 ≈ 해상도 칸 한 변 0.05m
+로봇_반지름 = 0.2 # m. 3일차 방 로봇(원기둥 반지름 0.2m)
+def 막힌_칸():
+참_포즈들, _, 스캔들 = 주행_기록() # 3일차 참 위치들, 스캔들
+return 지도_만들기(참_포즈들, 스캔들).확률() &gt;= 0.5
+def 부풀리기(막힘, 반지름):
+벽까지_거리 = ndimage.distance_transform_edt(~막힘) * 해상도 # m
+return 벽까지_거리 &gt; 반지름
+def 칸(점): # 방 좌표(m) → 칸 번호 (i, j)
+# 칸 번호
+i, j = np.floor((np.asarray(점) - 지도_원점) / 해상도).astype(int)
+return int(i), int(j)
+①
+②
+③
+④
+함수·값 하는 일 왜
+① 로봇_반지름 원기둥 로봇의 반지름 0.2m 부풀릴 두께
+② 막힌_칸() 확률 0.5 이상인 칸(찬칸 + 모르는 칸)을 True로 모르는 곳으로 가지 않게
+③ distance_transform_edt(~막힘) ~는 참·거짓 뒤집기. 칸 수 × 0.05m &gt; 반지름인 칸만 True 벽 둘레 띠를 한 번에
+④ 칸(점) (좌표 − 원점) ÷ 0.05를 내림해 칸 번호 (i: x 방향, j: y 방향) 출발·목표를 칸으로</pre></details></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 13.1 부풀리기 조건" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 부풀리기 조건
+16차시 · 13.1 구성 공간 · 예제 examples\vol3\13-path-planning\지도준비.py 부풀리기
+칸이 통과인지는 가장 가까운 벽까지 거리가 로봇 반지름보다 큰가 하나로 정한다.
+용어 통과 칸 부풀린 뒤 로봇 중심을 둘 수 있는 칸 w 틈의 폭
+통과(p) ⇔ d(p) &gt; r
+⇔: 왼쪽과 오른쪽이 같은 말. 대입: r = 0.2m ÷ 칸 0.05m = 4
+칸 → 벽에서 4칸보다 먼 칸만 통과
+기호 뜻
+p 지도의 칸 하나
+d(p) p에서 가장 가까운 막힌 칸까지 거리(m) = 거리 변환 값(칸
+수) × 0.05m. 칸 중심끼리 잰 값이다
+r 로봇 반지름 0.2m
+코드 벽까지_거리 &gt; 반지름 ↔ d(p) &gt; r
+틈 (5.0, 0.2) 방 아래쪽 기둥과 아래 벽 사이(다음 장 빨강). 폭
+0.40m(8칸) = 2r. 가운데 칸도 벽까지 4칸이라 &#x27;4칸보다 멀다&#x27;를
+못 넘어 막힌다</pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 13.1 부풀린 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 부풀린 지도
+칸 한 변 0.05m, 전체 39600칸
+빈칸 26929칸 부풀린 뒤 로봇 중심을 둘 수 있는 칸 → 22187칸
+기둥과 아래 벽 사이 틈 (5.0, 0.2): 원래 지도 빈칸, 부풀린 지도 막힘
+섬 아래 넓은 통로 (5.0, 2.0): 원래 지도 빈칸, 부풀린 지도 통과
+16차시 · 13.1 구성 공간 · 예제 examples\vol3\13-path-planning\b02_inflate.py · 그림: 책 그림 13.1(제목의 11장 지도 = 3일차 지도, 원 = 로봇 크기 0.2m)
+빈칸 26929칸 중 22187칸만 통과. 벽·기둥 둘레 띠가 막히고, 로봇 지름과 폭이 같은 틈도 막힌다.
+용어 점유 격자 지도 방을 칸으로 나눠 칸마다 막혔을 확률을 적은 표(3일차)
+항목 값
+지도 범위 11m × 9m(방 안쪽 10 × 8m)
+칸 한 변 0.05m, 220 × 180 = 39600칸
+만든 법 3일차: 로봇을 85곳에 세워 라이다로 잰 값을
+모음
+빈칸 → 통과 26929 → 22187칸(약 4700칸이 둘레 띠로
+막힘)
+빨강 (5.0, 0.2) 기둥과 아래 벽 사이 틈. 원래 빈칸 → 막힘
+파랑 (5.0, 2.0) 섬(가운데 큰 직사각형) 아래 넓은 통로 →
+그대로 통과
+나머지 12671칸 벽과 라이다가 못 본 칸(모르는 칸)</pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 13.1 팔의 구성 공간" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 팔의 구성 공간
+16차시 · 13.1 팔의 구성 공간 · 예제 examples\vol3\13-path-planning\팔공간.py (핵심 부분)
+팔은 자세마다 모양이 바뀌어 장애물을 &#x27;팔 모양만큼&#x27; 부풀릴 수 없다. 그래서 (어깨각, 팔꿈치각) 평면의 점 하나 = 자세 하나로 보고, 부딪히는
+자세를 칠한다.
+용어 순기구학 관절 각도 → 팔꿈치·손끝 위치 계산 여유 팔 표면과 장애물 표면 사이 거리(m). 음수면 부딪힘 바닥 코드에서 팔이 달린 어깨 (0, 0)
+링크_반지름 = 0.02 # m. 팔 막대의 두께(반지름)
+장애물들 = np.array([[0.45, 0.30, 0.10], # (x, y, 반지름) m
+[-0.20, 0.45, 0.10],
+[0.10, -0.45, 0.12]])
+def 여유(q):
+팔꿈치, 손끝 = 관절_점들(q) # 순기구학
+바닥 = np.zeros_like(팔꿈치) # 어깨 (0, 0)
+거리 = [] # 장애물별 거리 목록
+for x, y, r in 장애물들:
+중심 = np.array([x, y]) # 장애물 중심
+d = np.minimum(선분_거리(바닥, 팔꿈치, 중심), # m
+선분_거리(팔꿈치, 손끝, 중심))
+거리.append(d - r - 링크_반지름)
+return np.min(거리, axis=0)
+①
+②
+③
+④
+하는 일
+① 팔 막대 두께(반지름 2cm)와 둥근 장애물 셋 (x, y,
+반지름)
+② 관절_점들(q): 순기구학으로 팔꿈치·손끝 위치(아래 식)
+③ 장애물 중심에서 위팔·아래팔 선분까지 가장 짧은 거리
+(다음 장 식)
+④ 여유 = 거리 − 장애물 반지름 − 팔 두께, 셋 중 가장 작은
+값
+팔꿈치 = L₁(cos q₁, sin q₁)
+손끝 = 팔꿈치 + L₂(cos(q₁+q₂), sin(q₁+q₂))
+q₁ 어깨각(x축에서 반시계, rad), q₂ 팔꿈치각(위팔 기
+준), L₁ = 0.4m, L₂ = 0.3m
+관절 공간 가로축 어깨각 q₁, 세로축 팔꿈치각 q₂인 평면. 점 (−20°, 40°) 하나가 팔 자세 하나다.
+칸마다 그 자세의 여유를 재서 음수면 칠한다 → 관절 공간의 장애물.
+두 마디 팔(2링크 팔) 위팔 0.4m, 아래팔 0.3m. 팔꿈치각은 위팔 기준이라 아래팔 방향은 q₁ + q₂.
+팔 두께 2cm는 거리에서 뺀다(④). 장애물 셋의 자리는 관절 공간의 장애물 장 왼쪽 그림.</pre></details></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 13.1 점과 선분 사이 거리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 점과 선분 사이 거리
+16차시 · 13.1 팔의 구성 공간 · 예제 examples\vol3\13-path-planning\팔공간.py 선분_거리
+팔 막대는 선분이다. 장애물 중심에서 선분 위 가장 가까운 점을 찾아 거리를 잰다.
+용어 발(수선의 발) P에서 선분에 수직으로 내린 선이 닿는 점 내적 AP·AB = 두 화살표 성분을 곱해 더한 값 |AB|² AB 길이의 제곱
+t = (AP · AB) ÷ |AB|², t를 0~1로 자름
+거리 = |AP − t·AB|
+AP, AB: A에서 P, B로 가는 화살표. 팔에서 A·B = 어깨·팔꿈치(위팔) 또는 팔꿈
+치·손끝(아래팔). t = 발의 비율(0 = A, 1 = B)
+ab, ap = b - a, 점 - a # AB, AP 화살표
+t = np.clip(np.sum(ap * ab, axis=-1) # 발의 비율 t(0~1)
+/ np.maximum(np.sum(ab * ab, axis=-1), 1e-12), 0, 1)
+return np.linalg.norm(ap - t[..., None] * ab, axis=-1)
+대입 결과
+A(0,0) B(1,0) P(0.5, 0.3) t = 0.5 → 발 (0.5, 0) → 거리 0.3
+A(0,0) B(1,0) P(2, 0) t = 2 → 1로 자름 → 발 = B → 거리 1
+왜 자르나 발이 선분 밖이면 가장 가까운 곳은 끝점이다. t를 0~1로
+자르면 끝점이 된다.
+1e-12 A와 B가 같은 점이면 |AB|² = 0으로 나누게 되어, 아주 작은
+수로 막는다.</pre></details></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 13.1 관절 공간의 장애물" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 관절 공간의 장애물
+관절 공간 130321칸 중 28.3%가 장애물
+자세 가 (어깨 -20도, 팔꿈치 40도): 여유 0.249m
+자세 나 (어깨 85도, 팔꿈치 30도): 여유 0.071m
+자세 다 (어깨 40도, 팔꿈치 0도): 부딪힘
+자세 라 (어깨 110도, 팔꿈치 -60도): 부딪힘
+16차시 · 13.1 팔의 구성 공간 · 예제 examples\vol3\13-path-planning\b03_cspace_arm.py · 그림: 책 그림 13.2 (왼쪽 작업 공간 x, y m / 오른쪽 관절 공간 어깨·팔꿈치 도)
+둥근 장애물 셋이 관절 공간에서는 세로 띠 둘과 비스듬한 덩어리 하나가 된다.
+용어 자세 가~라 가 (−20, 40)도, 나 (85, 30)도, 다 (40, 0)도, 라 (110, −60)도 = (어깨, 팔꿈치)
+모양 왜
+세로 띠 둘 아래·왼쪽 위 장애물은 가장자리가 어깨에서 0.4m 안 →
+위팔이 닿는다. 위팔 방향은 어깨각만 정하니 팔꿈치와
+상관없이 세로로 막힌다. 띠 가운데 = 장애물 방향(어깨 약 −
+77도, 114도)
+비스듬한 덩어리 오른쪽 위 장애물은 0.54m 떨어져 아래팔만 닿는다. 아래팔
+자리는 두 각이 함께 정해, 어깨를 올리면 팔꿈치를 내려야
+닿으므로 비스듬하다
+가로 끝 어깨 −180도와 180도는 같은 자세라 그림 양 끝이
+이어진다
+무엇을 했나: 어깨·팔꿈치를 −180~180도에서 1도 간격으로(361 × 361 = 130321
+자세) 모두 검사. 28.3%가 부딪힘.
+가 → 나: 곧게 이으면 덩어리를 가로지른다. 팔꿈치를 크게 접어(그림에서 위) 돌거나
+반대로 접어(아래) 돌아야 한다(18차시).</pre></details></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 13.1 높은 차원의 구성 공간" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.1 높은 차원의 구성 공간
+16차시 · 13.1 팔의 구성 공간 · 예제 examples\vol3\13-path-planning\팔공간.py (핵심 부분)
+6관절이면 6차원이라 그릴 수 없고, 1도 간격이면 361⁶ 2.2 ≈ × 10¹⁵칸이라 다 검사할 수도 없다. 필요한 자세만 그때그때 묻는다.
+용어 라디안(rad) 반지름만큼 호를 걸은 각. 1rad 57.3 ≈ 도, 0.02rad 1.1 ≈ 도, 360도 ≈ 6.28rad. 코드는 각도를 라디안으로 다룬다
+def 충돌(q) -&gt; bool:
+return bool(여유(q) &lt; 0)
+def 선분_충돌(q1, q2, 간격=0.02): # rad
+개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1 # 검사할 자세 수
+t = np.linspace(0, 1, 개수)[:, None] # 0~1 사이 비율들
+return bool((여유(q1 + t * (q2 - q1)) &lt; 0).any())
+①
+②
+하는 일
+① 충돌(q): 자세 하나가 부딪히나(여유 &lt; 0)
+② 선분_충돌(q1, q2): 관절 공간에서 곧게 이은 길(길이 =
+각도 차이 벡터의 크기)을 0.02rad마다 잘라 한 곳이라도
+부딪히면 True. 여유()는 자세 여러 개를 한꺼번에 받는다
+([:, None])
+검사 간격 좋은 점 나쁜 점
+크게 검사 횟수가 적어 빠르다 얇은 장애물을 건너뛰어 &#x27;안 부딪힌다&#x27;고 잘못 답할 수 있다
+작게 놓치지 않는다 검사가 많아 느리다
+두 마디 팔처럼 관절이 둘이면 칸을 다 칠해 그림으로 볼 수 있다. 관절이 많으면 이 두 함수로 필요한 자세만 묻는다. 18차시 표본 기반 계획(무작위로 뽑은
+자세로 길을 찾는 방법)의 기본 부품이다.</pre></details></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 현장 사례 부풀리기와 충돌 검사" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 부풀리기와 충돌 검사
+16차시 · 현장 사례 · Nav2 Inflation Layer 문서, Nav2 Smac Planner 문서, MoveIt OMPL 설정 문서 · 확인 2026-12-06
+실제 로봇도 같은 일을 한다: 바퀴 로봇은 Nav2 비용 지도의 부풀리기 층, 팔은 MoveIt 2의 충돌 검사.
+용어 Nav2 / MoveIt 2 ROS 2의 바퀴 로봇 내비게이션 / 로봇 팔 계획 도구 층(layer) 비용 지도를 겹쳐 만드는 한 장 풋프린트 로봇 바닥 모양 FCL 충돌 검사
+라이브러리
+내용
+어디서 쓰나 로봇 청소기·배달 로봇·창고 운반 로봇(Nav2), 산업용 로봇 팔(MoveIt 2)
+맡는 자리 Nav2: 지도 → 비용 지도(칸마다 &#x27;가기 싫은 정도&#x27;를 적은 지도. 장애물 층 + 부풀리기 층) → 계획기. inflation_radius 기본 0.55m = 로봇
+반지름 + 오차 여유. 오늘처럼 막힘/통과 둘이 아니라 벽에 가까울수록 비용을 높인다(5일차 23차시)
+MoveIt 2: 계획기가 자세·길을 물을 때마다 충돌 검사. 곧은 길을 잘라 검사하는 간격 설정(오늘의 0.02rad와 같은 것)이 있고, 크게 잡으면 작고
+좁은 물체 근처 충돌을 놓친다고 문서가 경고한다
+시뮬레이션과 현실 오늘: 원기둥 로봇, 지도 정확, 반지름만큼만 부풀림. 현실: 지도·위치·바퀴 오차 → 반지름보다 크게 부풀림. 길쭉한 로봇은 같은 자리라도 방향에
+따라 덩치가 달라 (x, y, 방향) 3차원 구성 공간 → Nav2 Smac Hybrid-A*·State Lattice는 풋프린트를 방향까지 따져 검사
+현업 연결 직무: 자율주행 로봇 SW 엔지니어, 매니퓰레이션 엔지니어 · 키워드: costmap, inflation, collision checking, C-space · 도구: Nav2,
+MoveIt 2, FCL(충돌 검사 라이브러리)
+최신 동향 GPU로 충돌 검사와 경로 최적화를 한꺼번에 돌리는 도구(NVIDIA cuRobo, 2023)가 나왔다(18차시 현장 사례)</pre></details></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+16차시 · 직접 실행 · 예제 examples\vol3\13-path-planning · 세 파일 모두 1초 안
+먼저 예상하고 돌린 뒤 비교한다. 공용 모듈(지도준비.py, 팔공간.py)은 고치지 않는다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+b01, b02, b03을 돌려
+출력과 그림을 화면과
+견준다
+고치지 않음 uv run python
+b01_trapped.py
+(b02, b03도)
+b01: 로봇이 어디서
+멈출까?
+숫자 끝자리가 조금
+달라도 경향이 같은지
+ModuleNotFoundError
+: 13장 폴더 안에서 실행
+부풀리기 반지름을 0.1m,
+0.3m로(두 번 돌린다)
+b02_inflate.py의
+부풀리기(막힘, 로봇_반지름)
+→ 부풀리기(막힘, 0.1), 다음엔
+0.3
+uv run python b02_inflate.py 통과 칸은 늘까 줄까?
+틈 (5.0, 0.2)는 통과?
+(w &gt; 2r)
+출력 「빈칸 … → …
+칸」 줄의 통과 칸 수,
+틈 줄
+지도준비.py를 고치면
+다른 예제까지 바뀐다
+자세 넷의 여유를 재고, 관절
+공간 그림(책 그림 13.2)
+에서 손으로 짚기. (어깨,
+팔꿈치) = (0°, 90°), (45°,
+45°), (−90°, 0°), (85°,
+100°)
+13-path-planning 폴더 안 새
+파일(예: 내여유.py)에 세 줄
+from 팔공간 import 여유
+import numpy as np
+print(여유(np.deg2rad([0,
+90])))
+그림에서 흰 곳일까
+회색일까?
+양수 = 여유, 음수 =
+부딪힘
+도를 그대로 넣으면
+틀린다: np.deg2rad로
+라디안</pre></details></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 로봇 반지름" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇 반지름
+부풀리면?
+0.2m인데 장애물을 0.2m 대신 0.05m만 Q
+가 길을 못 찾는 일이 늘어난다 나 찾은 길로 가다가 몸통이 벽을 긁을 수 있다
+다 로봇이 점이 아니게 된다 라 아무 차이 없다
+16차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 16차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>16차시 정리
+지금 자리만 보는 반응형 규칙은 ㄷ자 벽 앞에 갇힌다(끌기 0.5 = 밀기 0.5). 지도 전체를 보는 경로 계획(숙고형)이
+필요하다. 경로는 자리의 순서, 궤적은 경로 + 시간
+구성 공간: 장애물을 로봇 반지름만큼 부풀리면 로봇은 점이 된다(거리 변환)
+팔의 구성 공간은 관절 공간. 둥근 장애물이 띠와 덩어리가 되고, 높은 차원에서는 충돌(q)로 필요한 자세만 묻는다
+다음 차시 질문: 부풀린 지도 위에서 점 하나를 옮기는 가장 짧은 길은 어떻게 찾나? → BFS, 다익스트라, A*
+16차시 · 정리 · 복습: 책 13장 들어가며 ~ 13.1절
+목표 다시 보기: 규칙이 갇히는 까닭 · 반응형과 숙고형, 경로와 궤적 · 장애물 부풀리기 · 팔의 관절 공간</pre></details></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 17차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>17차시
+17
+격자 위의 BFS, 다익스트라, A*
+책 13.2절
+학습 목표
+• 물결처럼 번지는 BFS로 가장 적은 걸음 수를 구한다
+• 다익스트라와 A*의 차이를 꺼내는 순서로 설명한다
+• 펼친 칸 수와 경로 길이로 다섯 방법을 비교한다
+• 휴리스틱의 허용성을 데이터로 확인한다
+이 차시는 부풀린 지도 위에서 칸을 넓혀 가며 가장 짧은 길을 찾는다</pre></details></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 13.2 연못에 돌을 던지면: BFS" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 연못에 돌을 던지면: BFS
+3 2 3 4 5 6 7 8 9 10
+2 1 2 3 # 7 8 9 10 11
+1 0 1 2 # 8 9 10 11 12
+2 1 2 3 # 9 10 11 12 13
+3 2 3 4 # # # # 11 12
+4 3 4 5 6 7 8 9 10 11
+목표까지 가장 적은 걸음 수: 10
+17차시 · 13.2 너비 우선 탐색 · 예제 examples\vol3\13-path-planning\b04_bfs_wave.py
+16차시 부풀린 지도에서 가장 짧은 길을 찾는다 → 가장 단순한 방법: 시작에서 물결처럼 한 겹씩 넓힌다.
+용어 줄(큐, queue) 먼저 넣은 것을 먼저 꺼내는 자료 구조 걸음 수 한 칸 옮길 때마다 1씩 센 수
+BFS(너비 우선 탐색) 시작에서 가까운 칸부터 한 겹씩 넓혀 가며
+살핀다. 어떤 칸에 처음 닿은 걸음 수 = 그 칸까지 가장 적은 걸음
+수
+숫자 지도 읽기 0 = 시작 S, 10 = 목표 G, # = 벽. 숫자 = 그
+칸까지 가장 적은 걸음 수. 물결이 벽 위아래로 갈라졌다 다시
+만난다
+왜 가장 적은가 1걸음 칸이 모두 나간 뒤에야 2걸음 칸이 나간다.
+그래서 어떤 칸에 처음 닿았을 때보다 적은 걸음으로 닿는 길은
+남아 있지 않다</pre></details></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 13.2 줄 하나로 물결을 만든다: BFS 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 줄 하나로 물결을 만든다: BFS 코드
+17차시 · 13.2 너비 우선 탐색 · 예제 examples\vol3\13-path-planning\b04_bfs_wave.py (핵심 부분)
+앞 장의 &#x27;한 겹씩&#x27;을 코드로: 먼저 선 칸이 먼저 나가는 줄(deque)에 칸을 넣고 꺼내면 1걸음 칸이 다 나간 뒤 2걸음 칸이 나간다.
+용어 deque 앞뒤 양쪽에서 빠르게 넣고 빼는 줄(collections 모듈) 딕셔너리 칸 → 걸음 수처럼 이름표로 값을 찾는 표
+걸음 = {시작: 0} # 칸 시작에서 걸음 수 →
+줄 = deque([시작]) # 먼저 들어온 칸부터 꺼내는 줄
+while 줄:
+r, c = 줄.popleft() # 꺼낸 칸(행, 열)
+for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]: # 네 방향
+다음 = (r + dr, c + dc) # 이웃 칸
+if 0 &lt;= 다음[0] &lt; 행수 and 0 &lt;= 다음[1] &lt; 열수 \
+and 지도[다음[0]][다음[1]] != &quot;#&quot; and 다음 not in 걸음:
+걸음[다음] = 걸음[(r, c)] + 1
+줄.append(다음)
+①
+②
+③
+④
+⑤
+하는 일
+① 시작 칸 걸음 0을 적고, 줄에 시작 칸 하나를 세운다
+② 줄이 빌 때까지 맨 앞 칸을 꺼낸다
+③ 위·아래·왼쪽·오른쪽 이웃 칸 번호를 만든다
+④ 지도 안이고, 벽(#)이 아니고, 아직 걸음을 적지 않은 칸만
+⑤ 내 걸음 + 1을 적고 줄 맨 뒤에 세운다
+함수·식 하는 일 언제 쓰나
+deque([시작]) 시작 칸 하나가 든 줄을 만든다 BFS의 줄
+줄.popleft() 맨 앞에서 하나를 꺼낸다(먼저 들어온 것) 가까운 칸부터 살필 때
+줄.append(다음) 맨 뒤에 하나를 세운다 새로 찾은 칸을 나중에 살필 때
+다음 not in 걸음 딕셔너리에 그 칸이 아직 없으면 True 같은 칸을 두 번 줄에 세우지 않게</pre></details></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 13.2 대각선으로 가면 더 짧다: 여덟 방향 이웃" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 대각선으로 가면 더 짧다: 여덟 방향 이웃
+17차시 · 13.2 다익스트라와 A* · 예제 examples\vol3\13-path-planning\격자탐색.py (핵심 부분)
+앞 장 BFS는 네 방향만 간다 → 대각선을 더하면 길이 짧아지지만, 한 걸음 길이가 1과 √2로 달라진다.
+용어 이웃 한 칸에서 한 걸음에 갈 수 있는 칸 모서리 긁기 막힌 칸의 귀퉁이를 대각선으로 스치고 지나가는 것
+# (행 이동, 열 이동, 비용)
+이웃들 = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+(1, 1, 2**0.5), (1, -1, 2**0.5), (-1, 1, 2**0.5), (-1, -1, 2**0.5)]
+def 갈_수_있는_이웃(통과, 칸):
+i, j = 칸 # 지금 칸
+for di, dj, 비용 in 이웃들:
+a, b = i + di, j + dj # 이웃 칸
+if 0 &lt;= a &lt; 통과.shape[0] and 0 &lt;= b &lt; 통과.shape[1] and 통과[a, b] \
+and 통과[i + di, j] and 통과[i, j + dj]:
+yield (a, b), 비용
+①
+②
+③
+④
+⑤
+하는 일
+① (행 이동, 열 이동, 비용) 여덟 개. 가로·세로 1칸, 대각선 √2 1.414 ≈ 칸
+② 여덟 방향마다 이웃 칸 (a, b)를 만든다
+③ 지도 안이고 이웃 칸이 통과 칸인가
+④ 대각선이면 양옆 두 칸도 통과인가(가로·세로 이동이면 같은 칸을 다시 보는 셈이라 늘 참)
+⑤ yield: 조건을 지난 이웃을 하나씩 내준다
+왜 대각선 가로 3, 세로 3칸 떨어진 칸: 네 방향이면 6걸음 = 6
+칸 길이. 대각선이면 3걸음 = 3 × 1.41 = 4.24칸 길이. 실제
+로봇은 비스듬히 간다.
+모서리 긁기 금지 대각선은 양옆 두 칸이 모두 비어야 간다.
+아니면 로봇이 벽 귀퉁이에 걸린다(위 그림).
+남는 문제 BFS는 대각선도 1걸음으로 센다. 걸음 수가 같아도
+길이가 다르다. 다음 장에서 푼다.</pre></details></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 13.2 걸음 수 대신 길이의 합: 다익스트라" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 걸음 수 대신 길이의 합: 다익스트라
+17차시 · 13.2 다익스트라와 A* · 책 13.2절 다익스트라와 A*
+앞 장: 한 걸음 길이가 1과 √2로 달라졌다 → 걸음 수가 아니라 지금까지 길이의 합 g가 작은 칸부터 꺼낸다.
+용어 우선순위 힙에 넣을 때 함께 넣는 값. 작을수록 먼저 나온다
+다익스트라 시작에서 그 칸까지 길이의 합(비용 g)이 가장 작은 칸부터 꺼내 펼친다. 미터로 가장 짧은
+길을 찾는다.
+왜·어디에 한 걸음 비용이 제각각일 때(대각선 √2, 벽 근처를 비싸게 칠 때). 5일차 비용 지도 A*의
+바탕
+BFS의 줄로 대각선 지도를 펼치면
+현상 줄은 넣은 순서대로 꺼낸다. 걸음 비용이 모두 1일 때는 먼저 나온 칸이 가장 가까운
+칸이었다(줄 하나로 물결을 만든다 장)
+원인 대각선(√2)이 섞이면 걸음 수와 길이가 따로 논다. 예: 오른쪽으로 2칸 떨어진 칸은
+가로 2걸음 = 2.0, 대각선 위 → 대각선 아래 2걸음 = 2.83. 걸음 수는 둘 다 2라
+줄은 어느 쪽을 먼저 적을지 모른다
+해결 지금까지 비용 합 g가 가장 작은 칸부터 꺼낸다 = 다익스트라. 가장 작은 값을 늘
+꺼내 주는 힙을 줄 대신 쓴다
+비용 g 예 오른쪽 2칸 + 대각선 1칸 → g = 1 + 1 + 1.41 = 3.41
+힙(책: 더미) 넣은 것 중 가장 작은 값을 늘 먼저 꺼내 준다.
+왜·어디에 g가 가장 작은 칸을 빨리 꺼내려고 줄 대신 쓴다
+힙에 넣고 꺼내기 힙 안 (작은 값이 맨 앞)
+5, 1, 4, 2를 넣는다 1, 2, 4, 5
+하나 꺼낸다 → 1 2, 4, 5
+3을 넣는다 2, 3, 4, 5
+하나 꺼낸다 → 2 3, 4, 5
+함수 (heapq 모듈) 하는 일
+heapq.heappush(힙, (값, 칸)) 값 순서를 지키며 넣는다
+heapq.heappop(힙) 값이 가장 작은 것을 꺼낸다</pre></details></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 13.2 목표 쪽부터 살핀다: A*" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 목표 쪽부터 살핀다: A*
+17차시 · 13.2 다익스트라와 A* · 책 13.2절 다익스트라와 A*
+앞 장 다익스트라는 목표 반대쪽까지 똑같이 번진다 → 남은 거리 어림 h를 더해 목표 쪽 칸부터 꺼낸다.
+A* g + h가 가장 작은 칸부터 꺼낸다. h(휴리스틱) = 목표까지 남았을 것 같은 거리의 어림값.
+왜·어디에 다익스트라와 같은 길을 훨씬 적게 펼쳐 찾는다(&#x27;같은 답, 다른 일의 양&#x27; 장: 20994칸 → 3786칸)
+다익스트라의 낭비
+현상 목표가 오른쪽에 있어도 왼쪽을 똑같이 살핀다. BFS 숫자 지도에서도 목표 G는
+오른쪽인데 시작 S 왼쪽 칸까지 1, 2가 적혔다
+원인 꺼내는 순서가 지나온 거리 g만 본다. 목표가 어디 있는지는 순서에 들어가지 않는다
+해결 우선순위를 g + h로 한다. h = 목표까지 남았을 것 같은 거리. 진짜 남은 거리는 길을 다
+찾기 전에는 모르니 어림한다 = 휴리스틱
+우선순위 = g + h
+g: 지나온 거리, h: 남은 거리 어림
+예 g h g + h
+칸 가 3 2 5 → 먼저
+칸 나 3 6 9
+읽기 지나온 거리가 같으면 목표에 더 가까워 보이는 칸을 먼저 꺼낸다. h를 어떻게 계산하는지는
+다음 장, 일이 얼마나 줄어드는지는 &#x27;같은 답, 다른 일의 양&#x27; 장에서 본다.
+비유 다익스트라는 눈을 감고 가까운 곳부터 더듬기, A*는 목표 쪽 어림을 보며 더듬기</pre></details></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 13.2 h를 어림하는 두 방법: 옥타일과 맨해튼" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 h를 어림하는 두 방법: 옥타일과 맨해튼
+17차시 · 13.2 다익스트라와 A* · 예제 examples\vol3\13-path-planning\격자탐색.py 옥타일, 맨해튼
+앞 장 A*에 넣을 h를 계산한다: 장애물이 없다고 치고 남은 거리를 잰다. 맨해튼은 뒤의 허용성 비교에 쓴다.
+옥타일 거리 장애물이 없다고 치고 여덟 방향으로 간 가장 짧은 칸 거리. A*의 h로 쓴다.
+맨해튼 거리 가로·세로로만 간 칸 거리(바둑판 거리). 대각선 지도에서는 길게 어림해, &#x27;휴리스틱은
+정직해야 한다&#x27; 장에서 비교용으로 쓴다
+옥타일 = max( i, j) Δ Δ Δ Δ + (√2 − 1) · min( i, j)
+맨해튼 = i Δ Δ+ j
+Δ Δ i, j: 두 칸의 행 차이와 열 차이(절댓값)
+단계 가로 5칸, 세로 3칸 대입
+① 대각선 작은 쪽 3만큼 대각선: 3 × √2 = 4.243
+② 곧게 남은 5 − 3 = 2칸을 곧게: 2
+옥타일 4.243 + 2 = 6.243 = 5 + (1.414 − 1) × 3
+맨해튼 5 + 3 = 8 (대각선을 못 쓰는 길)
+식 풀기 대각선 한 걸음(√2)은 가로 한 걸음 + 세로 한 걸음(2)을 대신한다. 그래서 작은
+쪽만큼은 한 칸에 √2, 나머지는 한 칸에 1. 합치면 max + (√2 − 1)·min.
+대각선이 되는 지도에서 맨해튼은 실제보다 길게 어림한다. 이것이
+왜 문제인지는 &#x27;휴리스틱은 정직해야 한다&#x27; 장에서 데이터로 본다.</pre></details></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 13.2 세 방법은 꺼내는 순서만 다르다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 세 방법은 꺼내는 순서만 다르다
+17차시 · 13.2 다익스트라와 A* · 예제 examples\vol3\13-path-planning\격자탐색.py 탐색 (핵심 부분)
+앞에서 본 세 방법을 함수 하나로: 힙에 넣는 값만 바꾼다. 다음 장 비교 실험과 18차시 거리장이 이 함수를 쓴다.
+용어 펼치다 칸을 꺼내 이웃을 살피는 것. 펼친 칸 수 = 일한 양(다음 장에서 견줌) 부모 그 칸에 가장 싸게 올 때 바로 앞 칸. 목표에서 거슬러 길을 만든다
+비용 = np.full(통과.shape, np.inf) # g: 처음엔 모두 무한대
+비용[시작] = 0.0
+부모, 더미 = {시작: None}, [(0.0, 시작)] # 앞 칸 표, 힙
+while 더미:
+_, 칸 = heapq.heappop(더미) # 꺼낸 칸
+if 펼침[칸]:
+continue # 더 싼 길로 이미 펼친 칸
+펼침[칸] = True
+if 칸 == 목표:
+... 부모를 거슬러 경로를 만들어 돌려준다
+for 다음, 한걸음 in 갈_수_있는_이웃(통과, 칸):
+새_비용 = 비용[칸] + (1.0 if 방법 == &quot;BFS&quot; else 한걸음) # g
+if 새_비용 &lt; 비용[다음]:
+비용[다음], 부모[다음] = 새_비용, 칸
+h = 휴리스틱(다음, 목표) if 방법 == &quot;A*&quot; else 0.0
+heapq.heappush(더미, (새_비용 + 가중치 * h, 다음))
+①
+②
+③
+④
+⑤
+⑥
+⑦
+하는 일
+① g를 모두 ∞, 시작만 0
+② 우선순위가 가장 작은 칸을 꺼낸다
+③ 이미 펼친 칸이면 건너뛴다
+④ 목표면 부모를 거슬러 길을 만든다. 목표=None이면
+끝까지 펼쳐 g 표를 돌려준다
+⑤ 새 비용: BFS는 1, 나머지 1 또는 √2
+⑥ 더 싸면 g와 부모를 고쳐 적는다
+⑦ 우선순위 = g + 가중치 × h(가중치는 지금 1)
+방법 한 걸음 비용(⑤) 힙에 넣는 값(⑦) 결과
+BFS 모두 1 (여덟 방향) g = 걸음 수 걸음 수가 가장 적은 길
+다익스트라 1 또는 √2 g 미터로 가장 짧은 길
+A* 1 또는 √2 g + 가중치 × h 같은 길을 더 적게 펼쳐 찾는다</pre></details></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 13.2 같은 답, 다른 일의 양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 같은 답, 다른 일의 양
+방법 경로 길이 걸음 수 펼친 칸
+BFS (걸음 수만) 8.143m 138 20998
+다익스트라 7.982m 141 20994
+A* (옥타일) 7.982m 141 3786
+A* (맨해튼) 7.982m 141 2649
+가중 A* (옥타일 × 2) 8.023m 141 1446
+펼친 칸 수 · ■ 가장 짧은 길 7.982m · ■ 더 긴 길
+17차시 · 13.2 다익스트라와 A* · 예제 examples\vol3\13-path-planning\b05_grid_search.py
+앞 장 함수로 다섯 방법을 같은 문제에 돌린다 → 길이는 같고, 일한 양(펼친 칸)이 다르다.
+용어 펼친 칸 꺼내서 이웃을 살펴본 칸의 수. 계획기가 일한 양 가중 A* h에 1보다 큰 수를 곱해 목표 쪽으로 더 서두르는 A*
+문제 섬 아래 (6.0, 1.7)m에서 섬 위 (3.7, 6.7)m까지. 부풀린 지도의 통과 칸 22187개.
+BFS가 더 긴 까닭 &#x27;대각선으로 가면 더 짧다&#x27; 장에서 남긴 문제 그대로다. BFS는 대각선도 1걸음으로 센다. 걸음 수(138)는 가장 적지만 미터로는 8.143m로 길다.
+가중 A* 1446칸만 펼치고 8.023m. 가장 짧은 길보다 0.5% 길다.</pre></details></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 13.2 노란 칸이 일한 자리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 노란 칸이 일한 자리
+다익스트라: 목표 반대쪽 방 오른쪽 아래까지 퍼졌다 A*: 섬 왼쪽으로 도는 길 근처만 가중 A*: 거의 길 위만
+17차시 · 13.2 다익스트라와 A* · 예제 examples\vol3\13-path-planning\b05_grid_search.py · 그림: 책 그림 13.3
+앞 장 표의 펼친 칸을 지도에 칠한다 → 다익스트라는 사방으로, A*는 길 근처만 펼친다.
+그림 읽기 흰 바탕 = 통과 칸, 짙은 회색 = 벽, 옅은 회색 = 부풀려 막은 띠, 노랑 = 펼친 칸, 파랑 = 찾은 길, 점 = 시작, 별 = 목표</pre></details></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 13.2 휴리스틱은 정직해야 한다: 허용성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 휴리스틱은 정직해야 한다: 허용성
+17차시 · 13.2 휴리스틱의 정직함: 허용성 · 예제 examples\vol3\13-path-planning\b07_heuristic.py (핵심 부분)
+앞 장에서 맨해튼도 같은 길을 찾았다. 늘 그럴까? → h가 진짜 남은 거리를 넘지 않아야 보장된다.
+용어 h*(n) 칸 n에서 목표까지 진짜 가장 짧은 거리
+h(n) ≤ h*(n) (모든 칸 n)
+예: &#x27;부산까지 아무리 빨라도 300km는 남았다&#x27; = 정직한 어림
+허용적(admissible) 모든 칸에서 h가 진짜 남은 거리를 넘지 않는
+휴리스틱
+왜 보장되나
+① 목표를 꺼낼 때 그 값은 g(목표) = 찾은 길이
+② 힙에 남은 칸의 g + h는 그보다 크거나 같다
+③ h가 정직하면 g + h ≤ 그 칸을 지나는 진짜 길이
+④ 그러니 남은 칸을 지나는 길은 찾은 길보다 짧을 수 없다
+# 목표에서 출발해 끝까지 펼치면 모든 칸의 &#x27;진짜 남은 거리&#x27;를 안다
+# 칸마다 진짜 남은 거리
+남은, _ = 탐색(통과, 목표, None, &quot;다익스트라&quot;)
+for 이름, 휴리스틱 in [(&quot;옥타일&quot;, 옥타일), (&quot;맨해튼&quot;, 맨해튼)]:
+# 칸마다 어림값
+h = np.array([휴리스틱(tuple(c), 목표) for c in 칸들])
+넘침 = h &gt; 남은[갈수있음] + 1e-9 # 크게 어림한 칸(True)
+휴리스틱 크게 어림한 칸 / 닿는 칸 가장 크게 넘친 것
+옥타일 0 / 22177 0.000m
+맨해튼 21244 / 22177 2.900m
+읽기 옥타일은 한 칸도 넘치지 않는다(허용적). 맨해튼은 대부분 칸에서 넘친다(최대
+2.9m).
+22187 대 22177 22187은 통과 칸 전체, 22177은 그중 목표에서 실제로 닿는 칸.
+따로 떨어진 작은 조각과 대각선으로만 이어진 칸(모서리 긁기 금지로 막힘) 10칸이
+빠진다.
+한 가지 더 이 코드는 펼친 칸을 다시 펼치지 않는다. 그래서 h가 한 걸음마다 &#x27;걸음
+비용보다 더 줄지 않아야&#x27; 한다(일관성). 옥타일은 이것도 지킨다.</pre></details></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 13.2 빨리 끝내는 값: 얼마나 나빠질지 알고 쓴다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.2 빨리 끝내는 값: 얼마나 나빠질지 알고 쓴다
+구석에서 구석까지 경로 길이 가장 짧은 길의 펼친 칸
+A* 옥타일 (허용적) 11.810m 1배 8347
+A* 맨해튼 (허용적이 아님) 12.338m 1.04배 231
+가중 A* 옥타일 × 2 12.379m 1.05배 (2배 이내 보장) 440
+17차시 · 13.2 휴리스틱의 정직함: 허용성 · 예제 examples\vol3\13-path-planning\b07_heuristic.py
+앞 장: 맨해튼은 빨리 끝나도 얼마나 나빠질지 모른다 → h에 w를 곱하면 w배 이내로 정해진다.
+용어 배수 찾은 길이 ÷ 가장 짧은 길이
+가중 A*: f = g + w · h
+w(가중치) &gt; 1을 h에 곱한 A*. w = 1이면 보통 A*, w = 2면 목표 쪽으로 두 배
+서두름
+w &#x27;세 방법은 꺼내는 순서만 다르다&#x27; 장 ⑦의 가중치가 이 w다.
+보장 h가 허용적이면 찾은 길이 ≤ w × 가장 짧은 길이
+대입 12.379 ÷ 11.810 = 1.048 ≤ 2. 펼친 칸은 8347 → 440
+맨해튼 더 적게 펼쳤지만(231칸) 허용적이 아니어서 보장이 없다. 이번에는 1.04배였지만 다른 지도에서는 더 나빠질 수 있다.
+언제 쓰나 계산 시간이 빠듯하고, 조금 긴 길을 받아들일 수 있을 때. 얼마나 나빠질지 w로 미리 안다.</pre></details></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 현장 사례 실제 로봇의 격자 계획기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 실제 로봇의 격자 계획기
+17차시 · 현장 사례 · Nav2 NavFn Planner 문서, Nav2 Smac Planner 문서, Nav2 Theta Star Planner 문서 · 확인 2026-12-06
+Nav2의 격자 계획기들도 다익스트라와 A*다. 비용 지도 위에서 같은 방식으로 칸을 펼친다.
+용어 비용 지도 칸마다 &#x27;지나가기 얼마나 싫은지&#x27; 값을 적은 지도 any-angle 칸 중심끼리 45도 단위가 아니라 아무 각도로 곧게 잇는 방식
+내용
+어디서 쓰나 Nav2를 쓰는 바퀴 로봇: 실내 배달·서빙 로봇, 창고 운반 로봇, 연구용 이동 로봇
+맡는 자리 NavFn: 기본은 물결처럼 번지는 다익스트라, 설정 use_astar로 A*
+Smac 2D: 4방향·8방향 이웃 A*(오늘 코드와 같은 꼴)
+Theta*: A*에 &#x27;보이면 곧게 잇기&#x27;를 더해 덜 꺾인 길. 문서 예: 87.5m 길에 약 46ms
+시뮬레이션과 현실 오늘: 칸은 통과/막힘 둘뿐, 한 걸음 비용 1과 √2. 현실: 칸마다 비용(벽에 가까울수록 비쌈)을 더해 벽에서 떨어진 길을 고른다. 지도가 바뀌면 1
+초에 몇 번씩 다시 계획한다
+현업 연결 직무: 자율주행 로봇 SW 엔지니어 · 키워드: global planner, A*, Dijkstra, heuristic, costmap · 도구: Nav2 Planner Server
+최신 동향 넓은 실외에서는 격자 대신 길 지도(그래프) 위 A*, 방향까지 따지는 Hybrid-A*(Smac Hybrid)로 자동차형 로봇을 계획한다</pre></details></li>
+<li class="dk-slide" id="p36" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+먼저 예상하고 돌린 뒤 비교한다. 공용 모듈(격자탐색.py, 지도준비.py)은 고치지 않는다.
+할 일 벽에 구멍을 내고 목표까지 걸음 수 보기
+가중 A* 가중치를 1.5, 3, 5 로
+구석→구석에서도 w배 안에 드는지
+고칠 곳
+b04_bfs_wave.py 지도 셋째 줄 &quot;.S..#..G..&quot; → &quot;.S.....G..&quot;
+b05_grid_search.py (&quot;가중 A* (옥타일 × 2)&quot;, &quot;A*&quot;, 옥타일, 2.0)의 2.0
+b07_heuristic.py (&quot;가중 A* 옥타일×2&quot;, 옥타일, 2.0)의 2.0
+명령(PowerShell) uv run python b04_bfs_wave.py
+uv run python b05_grid_search.py
+uv run python b07_heuristic.py
+먼저 예상
+확인
+10보다 줄까? 몇 걸음? 마지막 줄 걸음 수, 숫자 지도의 물결 모양
+안 될 때
+줄 길이(10글자)가 달라지면 IndexError
+w가 크면 길이와 펼친 마지막 줄의 경로 길이· findfont 경고는 글꼴
+칸은?
+펼친 칸
+이름 문제. 숫자는 맞다
+길이 ÷ 11.81이 w 보다 작을까?
+마지막 줄 경로 길이 ÷ 가장 짧은 길이
+이름표 글자는 그대로 두고 숫자만
+17차시 · 직접 실행 · 예제 examples\vol3\13-path-planning · 세 파일 모두 1초 안</pre></details></li>
+<li class="dk-slide" id="p37" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 대각선으로 갈 수 있는 격자에서 A*가 가장 짧은 길을 보장하는 휴리스틱은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>대각선으로 갈 수 있는 격자에서 A*가 가장 짧은 길을 보장하는 휴리스틱은?
+가 맨해튼 거리
+나 옥타일 거리
+다 옥타일 거리 × 2
+라 아무 휴리스틱이나 같다
+Q
+17차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">17차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 17차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>17차시 정리
+BFS는 걸음 수, 다익스트라는 비용으로 가장 짧은 길을 찾는다. 셋은 꺼내는 순서만 다르다
+A*는 g + h 순서로 목표 쪽부터 살펴 같은 답을 훨씬 적게 펼친다 (20994칸 → 3786칸)
+허용적 휴리스틱(옥타일)이면 가장 짧은 길을 보장한다. 가중 A*는 w배 이내를 보장하며 일을 줄인다
+다음 차시 질문: 칸을 하나하나 펼치지 않고 길을 찾을 수는 없을까? 관절이 6개라 칸을 만들 수 없으면? → 퍼텐셜 필드, 표본 기반 계획
+17차시 · 정리 · 복습: 책 13.2절
+목표 다시 보기: BFS로 가장 적은 걸음 · 다익스트라와 A*의 꺼내는 순서 · 다섯 방법 비교 · 휴리스틱의 허용성</pre></details></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 18차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>18차시
+18
+퍼텐셜 필드와 거리장, 표본 기반 계획
+책 13.3 ~ 13.4절
+학습 목표
+• 퍼텐셜 필드가 국소 최소점에 빠지는 모습을 숫자로 확인한다
+• 거리장(내비게이션 함수)으로 그 함정을 피한다
+• 관절이 많으면 격자를 쓸 수 없는 까닭을 계산한다
+• PRM, RRT, RRT*를 비교하고 무작위성을 시드로 다룬다
+이 차시는 내리막만 보면 웅덩이에 갇힌다 → 지도로 높이를 만든다 → 관절이 많으면 무작위로 뽑는다</pre></details></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 13.3 언덕을 굴러 내려가는 공: 퍼텐셜 필드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 언덕을 굴러 내려가는 공: 퍼텐셜 필드
+18차시 · 13.3 퍼텐셜 필드 · 예제 examples\vol3\13-path-planning\퍼텐셜.py, b08_potential.py
+17차시처럼 칸을 하나씩 펼치지 않고 길을 찾을 수는 없을까? → 방 전체에 높이를 매기고 공처럼 내리막만 따라간다.
+퍼텐셜 필드
+자리마다 높이(에너지)를 매긴 지도. 목표는 가장 낮은
+골짜기, 벽은 솟은 언덕. 로봇은 지금 자리에서 내리막
+쪽으로 간다
+왜 쓰나
+내리막 방향은 지금 자리와 가장 가까운 벽만 알면
+바로 계산된다. 지도 없이 센서 값만으로 된다. 그래서
+오래전부터 쓰였다
+그림 읽기
+16차시 ㄷ자 장면에서 시작 (0, 1)과 목표 (3, 1)을
+잇는 줄 위의 높이. 안쪽 벽 앞 (1.70, 1.0)에 우묵한
+곳이 있다. 공이 여기 빠질까? 식과 코드를 본 뒤 &#x27;공이
+우묵한 곳에 빠졌다&#x27; 장에서 확인한다</pre></details></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 13.3 높이를 만드는 식: 그릇 + 언덕" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 높이를 만드는 식: 그릇 + 언덕
+18차시 · 13.3 퍼텐셜 필드 · 예제 examples\vol3\13-path-planning\퍼텐셜.py 퍼텐셜
+앞 장의 높이를 식으로: 목표까지 거리의 제곱(그릇) + 벽에 가까울수록 커지는 값(언덕). 벽에서 d₀보다 멀면 언덕은 0
+용어 에너지 여기서는 &#x27;높이&#x27;와 같은 말. 높을수록 가고 싶지 않은 자리 x_목표 목표 위치. 17차시 비용 g와 헷갈리지 않게 이렇게 쓴다
+U(x) = ½·k·|x − x_목표|² + ½· ·(1/d η − 1/d₀)²
+둘째 항은 d &lt; d₀일 때만. d ≥ d₀이면 0
+기호 뜻 코드 · 값
+x 로봇 위치 (x, y) 위치
+k 목표가 당기는 세기 당김 = 1.0
+d 가장 가까운 벽까지 거리 벽까지(위치)
+η (에타) 벽이 미는 세기 밂 = 0.02
+d₀ 벽이 미는 범위. 16차시 감지 범위와 같다 밂_범위 = 0.4m
+첫째 항: 그릇
+목표에서 멀수록 거리의 제곱만큼 높다. 목표에서 높이 0
+둘째 항: 언덕
+d가 0에 가까우면 1/d가 커져 높이가 치솟는다
+왜 1/d₀를 빼나
+d = d₀에서 괄호가 0이 되어, 언덕이 범위 끝에서 끊김 없이 0
+으로 이어진다. 빼지 않으면 d₀ 경계에서 높이가 갑자기 뛴다
+대입: 웅덩이 (1.702, 1.0)
+½ × 1.298² = 0.842, ½ × 0.02 × (1/0.198 − 1/0.4)² =
+0.065
+합 0.907 = 출력의 높이 0.90745</pre></details></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 13.3 가장 빨리 내려가는 쪽: 기울기와 내리막" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 가장 빨리 내려가는 쪽: 기울기와 내리막
+18차시 · 13.3 퍼텐셜 필드 · 예제 examples\vol3\13-path-planning\퍼텐셜.py 내리막
+앞 장 높이에서 공이 굴러갈 쪽을 구한다: 높이가 가장 빨리 높아지는 방향 ∇U의 반대 −∇U가 내리막이다.
+용어 n̂ 벽에서 로봇 쪽을 가리키는 길이 1 화살표(코드의 바깥)
+−∇U(x) = k·(x_목표 − x) + ·(1/d η − 1/d₀)·(1/d²)·n̂
+기울기 ∇U: x, y로 조금 움직일 때 높이가 가장 빨리 높아지는 방향과 세기. 둘째 항은 d &lt; d₀일
+때만
+항 어떻게 나왔나 16차시와 견주면
+k·(x_목표 − x) ½k|x − x_목표|²를 x로 미분하면 k(x − x_
+목표). 부호를 바꾸면 목표 쪽
+규칙 1(목표로 끌기)과 같은 꼴
+η(…)(1/d²)·n̂ ½η(1/d − 1/d₀)²를 d로 미분하면 −η(1/d
+− 1/d₀)/d². 벽에서 멀어지면 d가 커지므로
+n̂ 방향
+규칙 2(벽에서 밀기). 다만 벽에
+붙을수록 1/d²로 훨씬 세다
+비유 눈을 가리고 산비탈에 서서 발바닥으로 가장 가파르게 내려가는 쪽을 느껴 한 발 내딛는다.
+이것을 0.01초마다 되풀이한다.
+미분 한 줄씩
+① 그릇: |x − x_목표|²의 기울기 = 2(x − x_목표). ½이
+2를 지운다
+② 언덕: u = 1/d − 1/d₀라 두면 ½ηu². u를 d로
+미분하면 −1/d²
+③ 연쇄 법칙: ½η η · 2u · (−1/d²) = − u/d²
+④ d의 기울기 = n̂ (벽에서 멀어지는 방향). 그래서 −∇ =
++ u/d η ² · n̂
+세기 견주기
+d = 0.198m: 0.02 × 2.55 ÷ 0.039 ≈ 1.30
+d = 0.05m: 0.02 × 17.5 ÷ 0.0025 = 140</pre></details></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 13.3 식의 두 항이 코드의 두 덩어리: 퍼텐셜 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 식의 두 항이 코드의 두 덩어리: 퍼텐셜 코드
+18차시 · 13.3 퍼텐셜 필드 · 예제 examples\vol3\13-path-planning\퍼텐셜.py
+앞 두 장의 식을 코드로: 퍼텐셜()은 높이 U, 내리막()은 굴러갈 방향 −∇U를 돌려준다.
+용어 1e-3 0.001. d가 0이 되어 1/d가 무한대가 되는 것을 막는 바닥값
+당김, 밂, 밂_범위 = 1.0, 0.02, 0.4 # k, , d₀(m) η
+def 퍼텐셜(위치):
+U = 0.5 * 당김 * np.sum((위치 - 목표) ** 2) # 그릇
+d, _ = 벽까지(위치) # m
+if d &lt; 밂_범위:
+U += 0.5 * 밂 * (1 / max(d, 1e-3) - 1 / 밂_범위) ** 2
+return U
+def 내리막(위치):
+힘 = 당김 * (목표 - 위치) # 끌기
+d, 바깥 = 벽까지(위치) # d, n̂
+if d &lt; 밂_범위:
+d = max(d, 1e-3) # 0 나누기 막기
+힘 = 힘 + 밂 * (1 / d - 1 / 밂_범위) / d**2 * 바깥 # 밀기
+return 힘
+①
+②
+③
+④
+⑤
+식과 짝
+① k = 1.0, η = 0.02, d₀ = 0.4m
+② 그릇 ½k|x − x_목표|²
+③ 벽까지 d가 d₀ 안이면 언덕 ½η(1/d − 1/d₀)²을 더한다
+④ 끌기 k(x_목표 − x)
+⑤ 밀기 η(1/d − 1/d₀)/d² · . n̂ 바깥 = n̂
+함수 하는 일 언제 쓰나
+벽까지(위치) 가장 가까운 벽까지 거리 d와 &#x27;벽 → 로봇&#x27; 방향(16차시 디귿장면.py) 언덕 항의 d와 n̂</pre></details></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 13.3 공이 우묵한 곳에 빠졌다: 국소 최소점" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 공이 우묵한 곳에 빠졌다: 국소 최소점
+60초 뒤 위치 [1.702 1. ], 목표까지 1.298m, 벽까지 0.198m
+그 자리의 내리막 세기 0.000000
+높이: 그 자리 0.90745, 둘레 1cm 중 가장 낮은 곳 0.90750
+둘레 여덟 곳이 모두 더 높은가? True
+높이: 목표 0.00000
+18차시 · 13.3 국소 최소점 · 예제 examples\vol3\13-path-planning\b08_potential.py (핵심 부분)
+앞 장 코드로 ㄷ자 장면에서 공을 60초 굴린다 → 벽 앞 0.198m에서 멈췄다. 끌기 1.298과 밀기 약 1.30이 비겼다.
+용어 속도_제한 속도 크기가 0.5m/s를 넘으면 크기만 줄인다(16차시 점로봇.py)
+주기 = 0.01 # 벽 근처는 비탈이 가팔라서 잘게 걷는다
+위치 = 시작.copy() # (0, 1)에서 출발
+for _ in range(6000): # 60초 동안 내리막을 따라 굴러간다
+위치 = 위치 + 속도_제한(내리막(위치)) * 주기 # 0.01초 한 걸음
+# 1cm 둘레 여덟 점
+둘레 = [위치 + 0.01 * np.array([np.cos(a), np.sin(a)])
+for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
+①
+②
+③
+하는 일
+① 0.01초마다 한 걸음. 시작 (0, 1)
+② 내리막 화살표를 0.5m/s로 깎아 0.01초만큼 움직이기를
+6000번
+③ 멈춘 자리 둘레 1cm에 여덟 점을 찍어 높이를 견준다
+견주기 16차시 규칙 18차시 퍼텐셜
+주기 · 밀기 0.1초 · 0.5 × 2 × (1 − d/0.4), 벽에 붙어도 1까지 0.01초 · (1 η /d − 1/d₀)/d², 벽에 붙을수록 끝없이 커진다
+멈춘 곳 (1.7, 1.027) 근처에서 위아래로 떤다(규칙 3 둘레 돌기) (1.702, 1.0)에 가만히 선다(둘레 돌기 없음)
+국소 최소점(local minimum) 둘레보다 낮지만 가장 낮은 곳
+(목표)은 아닌 웅덩이. 내리막만 보는 방법은 모두 빠질 수 있다.
+읽기 둘레 여덟 곳 중 가장 낮은 곳(0.90750)도 그 자리
+(0.90745)보다 높다. 어느 쪽도 오르막이다.</pre></details></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 13.3 우묵한 곳이 없는 높이: 거리장" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 우묵한 곳이 없는 높이: 거리장
+거리장 따라 내려가기: 60걸음 만에 목표 칸 도착, 길이 3.704m
+시작 칸의 &#x27;남은 거리&#x27; 3.704m
+18차시 · 13.3 거리장 · 예제 examples\vol3\13-path-planning\b09_navfn.py (핵심 부분, ㄷ자 장면을 5cm 칸으로, 벽에서 0.15m 안쪽은 막음)
+앞 장: 내리막만 보면 웅덩이에 갇힌다 → 목표에서 물결을 퍼뜨려 잰 진짜 남은 거리를 높이로 쓴다.
+남은, _ = 탐색(통과, 칸(목표), None, &quot;다익스트라&quot;) # 목표에서 끝까지 펼친 &#x27;남은 거리&#x27;
+현재, 길 = 칸(시작), [칸(시작)] # 지금 칸, 지나온 칸 목록
+while 남은[현재] &gt; 0:
+# 남은 거리가 가장 작은 이웃
+현재 = min((다음 for 다음, _ in 갈_수_있는_이웃(통과, 현재)), key=lambda c: 남은[c])
+길.append(현재)
+①
+②
+③
+하는 일
+① 목표에서 시작해 끝까지 펼친다(17차시 탐색
+함수, 목표=None). 칸마다 남은 거리
+② 시작 칸에서 출발
+③ 이웃 중 남은 거리가 가장 작은 칸으로 한 칸씩
+내려간다
+함수·식 하는 일 언제 쓰나
+min(…, key=lambda c: 남은[c]) 여러 칸 중 &#x27;남은 거리&#x27;가 가장 작은 칸을 고른다 가장 가파른 내리막 칸 고르기
+lambda c: 남은[c] 칸 c를 받아 남은[c]를 돌려주는 이름 없는 작은 함수 min이 무엇으로 견줄지 알려 줄 때
+거리장(내비게이션 함수) 칸마다 목표까지 벽을 돌아서 잰 진짜 남은 거리를 적은 높이 지도. 17차시 BFS 숫자 지도와 같은 생각이다.
+왜 웅덩이가 없나 어떤 칸의 남은 거리는 &#x27;가장 좋은 이웃의 남은 거리 + 한 걸음&#x27;이다. 그래서 목표가 아니면 반드시 더 작은 이웃이 있다. 그 이웃을 따라가면
+가장 짧은 길(3.704m)이 된다.
+헷갈리지 말기 16차시 거리 변환 = 가장 가까운 벽까지 거리(부풀리기용). 거리장 = 목표까지 벽을 돌아가는 남은 거리(길 찾기용).</pre></details></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 13.3 그릇 바닥에 갇히거나, 처음부터 돌아가거나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.3 그릇 바닥에 갇히거나, 처음부터 돌아가거나
+18차시 · 13.3 거리장 · 예제 examples\vol3\13-path-planning\b09_navfn.py · 그림: 책 그림 13.4 (가로·세로 m, 왼쪽 등고선 = 퍼텐셜 높이, 오른쪽 색 = 남은 거리)
+앞 두 방법을 한 그림에: 퍼텐셜은 가볍지만 갇히고, 거리장은 안 갇히지만 지도 전체가 있어야 한다.
+용어 전역 계획 지도 전체로 길을 미리 찾는 것 지역 계획 지금 둘레만 보고 바로 다음 움직임을 정하는 것
+퍼텐셜
+목표와 가장 가까운 벽만
+알면 된다. 국소 최소점에
+갇힌다. 목표가 바뀌어도
+그대로 쓴다
+거리장
+지도 전체가 있어야 한다.
+웅덩이가 없다. 목표가
+바뀌면 다시 계산
+그림 읽기 왼쪽 주황 = 16차시 규칙, 빨간 점선 = 퍼텐셜 내리막: 둘 다 안쪽 벽 앞에서 멈춘다. 오른쪽 흰 선 = 거리장 내리막: ㄷ자 밖으로 돌아 목표에 닿는다.
+실제 로봇은 둘을 함께 쓴다(5일차).</pre></details></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 13.4 칸을 다 셀 수 없다: 차원의 저주" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 칸을 다 셀 수 없다: 차원의 저주
+관절 수 칸 수 칸마다 1바이트 모두 검사
+2 3.2만 32KB 0.03초
+3 583만 5.8MB 5.8초
+4 10억 1GB 17.5분
+6 34조 34TB 1.1년
+7 6100조 6.1PB 194년
+18차시 · 13.4 표본 기반 계획 · 책 13.4절의 계산
+지금까지는 축이 둘(바닥 x·y, 두 마디 팔)이라 칸을 다 셌다 → 관절이 하나 늘 때마다 칸이 180배씩 는다.
+용어 2도 칸 16차시 그림은 1도 칸(361 × 361), 여기는 2도 칸(한 축 180칸)
+칸 수 = 180ᵈ
+360도 ÷ 2도 = 180칸, 관절 d개
+대입
+d = 2: 180² = 32400 ≈ 3.2만
+d = 6: 180⁶ ≈ 3.4 × 10¹³ = 34조
+검사 시간 = 칸 수 × 1마이크로초(칸 하나 검사에 걸린다고 친 값)
+차원의 저주 축(차원)이 늘수록 칸 수가 곱으로 불어나 다 셀 수 없게 되는 일. 실제 팔은 산업용 6관절, 사람 팔을 닮은 팔 7관절이다.
+그래서 격자를 만들지 않는다. 자세를 무작위로 몇 개 뽑아 16차시의 충돌(q), 선분_충돌(q1, q2)만 묻는다: 표본 기반 계획.</pre></details></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 13.4 칸 대신 무작위로 뽑는다: 표본 기반 계획" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 칸 대신 무작위로 뽑는다: 표본 기반 계획
+18차시 · 13.4 표본 기반 계획 · 예제 examples\vol3\13-path-planning\표본계획.py
+앞 장: 칸을 다 셀 수 없다 → 자세를 무작위로 몇 개 뽑아 부딪히는지만 묻는다. 뽑은 자세를 엮는 방법이 셋.
+용어 간선 두 표본을 잇는 곧은 선. 안 부딪힐 때만 잇는다 나무 고리 없이 가지만 뻗는 연결. 점마다 부모가 하나
+방법 만드는 법 좋은 점 한계 언제 쓰나
+PRM
+확률적 길 지도
+빈 곳에 자세 수백 개를 뿌리고, 가까운 10개끼리
+잇고, 그 위에서 다익스트라
+지도를 한 번 만들면 시작·목표만
+바꿔 다시 쓴다
+처음 지도 만들기가 무겁다 같은 장면에서 여러 번
+RRT
+빨리 뻗는 무작위 나무
+무작위 자세 쪽으로, 가장 가까운 가지에서 한 걸음씩
+뻗는다. 목표 근처면 끝
+하나를 빨리 찾는다 길이 구불구불하다 한 번만 빨리
+RRT* RRT + 새 점의 부모를 반경(0.5rad) 안 이웃 중 &#x27;
+시작부터 비용 + 새 점까지 거리&#x27;가 가장 작은 점으로
++ 새 점을 거치면 싸지는 이웃은 다시 잇기
+오래 돌릴수록 짧아진다 끝까지 돌아 느리다 시간이 있고 짧은 길이
+중요할 때
+내용
+표본 기반 계획 무작위로 뽑은 자세(표본)로 길을 찾는 방법(sampling-based planning)
+왜 관절이 많으면 칸을 다 셀 수 없다(6관절이면 34조 칸, 다 검사하면 1.1년). 그래서 칸을 만들지 않고 자세를 무작위로 몇 개만 뽑아 검사한다
+표본 하나 무작위로 뽑은 자세 하나. 예: (어깨 37°, 팔꿈치 −112°). 수백~수천 개면 길을 찾는다
+필요한 것 16차시의 두 함수뿐: 충돌(q) &#x27;이 자세가 부딪히나?&#x27;, 선분_충돌(q1, q2) &#x27;두 자세를 곧게 이은 길이 부딪히나?&#x27;</pre></details></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 13.4 RRT의 반복 한 번" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 RRT의 반복 한 번
+18차시 · 13.4 표본 기반 계획 · 예제 examples\vol3\13-path-planning\표본계획.py RRT
+앞 장 세 방법 중 RRT를 자세히: 뽑기 → 가장 가까운 점 → 한 걸음 → 안전하면 붙이기를 목표 근처까지 되풀이한다.
+용어 걸음 가지 하나의 가장 긴 길이(0.2rad) 목표_쪽 표본 대신 목표를 뽑을 비율(0.1 = 열 번에 한 번)
+새점 = 가까운 + (표본 − 가까운) ÷ |표본 − 가까운| × 걸음
+표본이 걸음보다 가까우면 새점 = 표본
+한 번에 하는 일
+① 자세를 하나 뽑는다. 열 번에 한 번은 목표 자체
+② 나무 점 중 표본에서 가장 가까운 점
+③ 그 점에서 표본 쪽으로 걸음(0.2rad)만큼만 뻗은 새 점
+④ 곧은 가지가 안 부딪히면(선분_충돌) 붙이고 부모를 적는다
+식 읽기 (표본 − 가까운) ÷ |표본 − 가까운|은 표본 쪽을 가리키는 길이 1 화살표. 여기에 걸음을 곱해 한 걸음만 간다. 멀리 뽑혀도 가지가 길어지지 않는다.</pre></details></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><span class="dk-no">50쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 13.4 네 단계가 코드 몇 줄: RRT 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 네 단계가 코드 몇 줄: RRT 코드
+18차시 · 13.4 표본 기반 계획 · 예제 examples\vol3\13-path-planning\표본계획.py RRT (RRT만 쓰는 부분)
+앞 장 네 단계를 코드로: 무작위 수는 시드로 정한 생성기가 내고, 목표에 닿으면 부모를 거슬러 길을 만든다.
+용어 생성기 무작위 수를 내는 기계. np.random.default_rng(씨앗)으로 만든다 시드(seed, 책: 씨앗) 생성기의 시작 번호. 같으면 같은 무작위 수가 같은 순서로 나온다.
+코드 변수는 씨앗=0
+for 반복 in range(1, 최대_반복 + 1):
+# 뽑은 자세(rad)
+표본 = 목표 if 생성기.random() &lt; 목표_쪽 else 생성기.uniform(하한, 상한)
+배열 = np.array(점들) # 나무 점들
+거리 = np.linalg.norm(배열 - 표본, axis=1) # 점마다 거리
+i = int(np.argmin(거리)) # 가까운 점 번호
+# 새 점
+새점 = 표본 if 거리[i] &lt;= 걸음 else 배열[i] + (표본 - 배열[i]) / 거리[i] * 걸음
+if not 선분_충돌(배열[i], 새점):
+점들.append(새점)
+부모.append(i)
+if np.linalg.norm(새점 - 목표) &lt;= 걸음 and not 선분_충돌(새점, 목표):
+점들.append(목표)
+부모.append(len(점들) - 2)
+return 거슬러_잇기(점들, 부모, len(점들) - 1), np.array(점들), 부모, 반복
+①
+②
+③
+④
+⑤
+하는 일
+① 뽑기(목표 쪽 0.1)
+② 가장 가까운 나무 점 i
+③ 한 걸음 뻗은 새 점
+④ 안전하면 붙이고 부모 = i
+⑤ 목표가 한 걸음 안이면 목표를 붙이고
+부모를 거슬러 길을 만든다
+함수 하는 일 언제 쓰나
+생성기.random() 0 이상 1 미만의 수 하나 열 번에 한 번 정하기(&lt; 0.1)
+생성기.uniform(하한, 상한) 관절마다 하한~상한 사이 고르게 무작위 자세 하나 뽑기
+np.argmin(거리) 가장 작은 값의 자리 번호 가장 가까운 점 찾기</pre></details></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><span class="dk-no">51쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 13.4 16차시의 자세 가 → 나를 세 방법으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 16차시의 자세 가 → 나를 세 방법으로
+곧게 이으면 부딪히는가? True, 곧은 거리 1.841rad
+PRM : 점 302개, 간선 1491개, 경로 3.684rad
+RRT : 599번 뽑아 나무 점 201개, 경로 6.623rad
+RRT*: 가장 좋은 경로 500번째 inf, 1000번째 4.873, 2000번째 3.653, 3000번째 3.528rad
+18차시 · 13.4 표본 기반 계획 · 예제 examples\vol3\13-path-planning\b11_prm_rrt.py (5~6초) · 그림: 책 그림 13.5 (가로 어깨 도, 세로 팔꿈치 도)
+16차시에 곧게 가면 덩어리에 부딪혔던 팔 자세 가 → 나를 푼다: PRM 3.684, RRT 6.623, RRT* 3.528rad.
+용어 rad 길이 관절 공간에서 잰 경로 길이. 관절 각 변화를 모두 합친 것
+방법 읽기
+PRM 점 302개를 미리 엮어 짧은 길
+RRT 599번 뽑아 빨리 찾았지만 구불구불
+RRT* 1000번 뒤 4.873 → 3000번 뒤 3.528로
+짧아짐</pre></details></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><span class="dk-no">52쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 13.4 운에 맡기되 다시 재현할 수 있게: 시드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 운에 맡기되 다시 재현할 수 있게: 시드
+가로 시드 · 세로 경로 길이(rad) · ● 덩어리 위로 · ■ 팔꿈치를 음수로 접어 아래로 · 점선 평균
+씨앗 20개: 모두 찾음, 뽑은 횟수 206~788번
+경로 길이 3.95~8.17rad (평균 5.72)
+팔꿈치를 음수 쪽으로 접어 장애물 아래로 돌아간 경로: 5개
+같은 씨앗을 다시 쓰면 같은 경로인가? True
+• 실험·디버깅: 시드를 고정해 같은 결과를 다시 본다
+• 성능 비교: 한 번이 아니라 분포(가장 짧음·평균·가장
+김)를 본다
+18차시 · 13.4 표본 기반 계획 · 예제 examples\vol3\13-path-planning\b12_rrt_seeds.py
+앞 장 RRT 결과는 무작위에 달렸다 → 시드 20개로 돌린다. 실험은 시드 고정, 성능은 여러 시드의 분포로 본다.</pre></details></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><span class="dk-no">53쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: 13.4 지금까지 본 길 찾기 방법 한눈에" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.4 지금까지 본 길 찾기 방법 한눈에
+18차시 · 13.2 ~ 13.4 정리 · 격자 결과: 3일차 지도 섬 아래 → 섬 위(m, 펼친 칸) · 퍼텐셜·거리장: ㄷ자 장면 · 표본 결과: 팔 자세 가 → 나(관절 공간 rad)
+17~18차시 길 찾기 방법 아홉 가지를 다음 자리를 고르는 기준, 필요한 것, 보장과 한계로 한 표에 모은다.
+묶음 방법 다음 자리를 고르는 기준 필요한 것 보장 / 한계 결과
+격자 BFS 걸음 수 적은 칸부터(줄) 칸 지도 걸음 수 최소 / 미터로는 길다 8.143m · 20998칸
+격자 다익스트라 길이 합 g 작은 칸부터(힙) 칸 지도 가장 짧은 길 / 일이 많다 7.982m · 20994칸
+격자 A* g + h 작은 칸부터 칸 지도, 허용적 h 가장 짧은 길 / 적게 펼친다 7.982m · 3786칸
+격자 가중 A* g + w·h 작은 칸부터 칸 지도, h, w w배 이내 / 더 적게 펼친다 8.023m · 1446칸
+높이 퍼텐셜 필드 지금 자리 내리막 −∇U 가까운 벽까지 거리 가볍다 / 국소 최소점에 갇힌다 벽 앞 0.198m 멈춤
+높이 거리장 남은 거리 가장 작은 이웃 지도 전체 안 갇힌다 / 목표 바뀌면 재계산 60걸음 · 3.704m
+표본 PRM 길 지도 위 다익스트라 충돌 검사 두 함수 지도를 다시 쓴다 / 짓기 무겁다 3.684rad
+표본 RRT 가까운 나무 점에서 한 걸음 충돌 검사 두 함수 빨리 하나 / 구불구불 6.623rad · 599번
+표본 RRT* 반경 안 비용 최소 부모 + 다시 잇기 충돌 검사 두 함수 오래 돌릴수록 짧다 / 느리다 3.528rad · 3000번
+고르는 법 축이 둘이고 칸 지도가 있다 → A*(급하면 가중 A*). 관절이 많다 → 표본: 같은 장면을 여러 번 → PRM, 한 번 빨리 → RRT, 시간이 있으면 → RRT*.</pre></details></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><span class="dk-no">54쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 현장 사례 팔의 표본 기반 계획" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 팔의 표본 기반 계획
+18차시 · 현장 사례 · MoveIt 2 OMPL 설정 문서, OMPL 문서, NVIDIA cuRobo 논문(2023) · 확인 2026-12-06
+MoveIt 2는 기본으로 OMPL의 RRTConnect를 쓴다. 찾은 길은 지름길·매끄럽게 다듬기를 거친다(19차시).
+용어 OMPL 표본 기반 계획 방법을 모은 라이브러리 RRTConnect 시작과 목표에서 나무 두 개를 키워 서로 이으려는 RRT 확률적 완전성 길이 있으면 표본을 늘릴수록
+찾을 확률이 1에 가까워지는 성질
+내용
+어디서 쓰나 산업용 로봇 팔의 집기·놓기, 협동 로봇, 연구용 팔(MoveIt 2)
+맡는 자리 MoveIt 2: 계획 요청 → OMPL 계획기(기본 RRTConnect) → 다듬기 → 시간 매기기(19차시) → 제어기(20차시)
+시뮬레이션과 현실 오늘: 2관절, 장애물 셋, 실패 없음. 현실: 6~7관절, 좁은 통로(선반 안, 상자 안)는 표본이 거의 안 떨어져 오래 걸리거나 시간 안에 못 찾는다.
+그래서 시간 한계와 재시도를 둔다
+현업 연결 직무: 매니퓰레이션·모션 플래닝 엔지니어 · 키워드: sampling-based planning, RRTConnect, PRM, narrow passage · 도구: MoveIt 2,
+OMPL
+최신 동향 NVIDIA cuRobo(2023): 표본 기반이 아니라 GPU에서 수많은 궤적 후보를 한꺼번에 최적화해 수십 ms 안에 충돌 없는 궤적을 낸다</pre></details></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><span class="dk-no">55쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+18차시 · 직접 실행 · 예제 examples\vol3\13-path-planning · b08 1초 안, b11 약 6초
+먼저 예상하고 돌린 뒤 비교한다. 공용 모듈(퍼텐셜.py, 표본계획.py, 팔공간.py)은 고치지 않는다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+퍼텐셜 출발점을 (0.0, 2.3),
+(1.5, 2.2), (2.5, 0.0)으로
+b08_potential.py
+위치 = 시작.copy()
+→ 위치 = np.array([0.0, 2.3])
+uv run python
+b08_potential.py
+ㄷ자 밖에서 출발하면
+갇힐까?
+첫 줄 &#x27;목표까지&#x27; 거리 np.array 대괄호를
+빠뜨리면 TypeError
+PRM 표본 수를 30, 100
+으로
+b11_prm_rrt.py PRM(…,
+np.random.default_rng(0))
+괄호 안 끝에 , 표본_수=30
+uv run python
+b11_prm_rrt.py
+길이는 길어질까? 못
+찾을까?
+PRM 줄의 점 수·경로
+길이
+이름을 틀리게 쓰면
+TypeError(unexpected
+keyword)
+RRT 걸음을 0.1, 0.4로 b11_prm_rrt.py RRT(…,
+np.random.default_rng(0))
+괄호 안 끝에 , 걸음=0.1
+uv run python
+b11_prm_rrt.py
+뽑는 횟수와 나무 점은? RRT 줄의 횟수·점 수·
+길이
+RRT* 줄은 바꾸지 않는다
+숫자는 책과 끝자리가 다를 수 있다(무작위 수를 내는 라이브러리 판이 다르면 같은 시드도 다른 수를 낸다). 같은 경향인지 본다.</pre></details></li>
+<li class="dk-slide" id="p56" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">56쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 같은 팔, 같은 장면에서 시작·목표만 바꿔 계획을 수백 번 해야 한다면?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>같은 팔, 같은 장면에서 시작·목표만 바꿔 계획을 수백 번 해야 한다면?
+Q
+가 RRT: 빨리 하나 찾는다
+나 PRM: 길 지도를 한 번 만들어 다시 쓴다
+다 퍼텐셜 필드: 계산이 가볍다
+라 7관절 격자 다익스트라
+18차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><span class="dk-no">57쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">18차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 18차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>18차시 정리
+내리막만 보는 퍼텐셜 필드는 국소 최소점에 갇힌다. 목표에서 잰 거리장은 우묵한 곳이 없지만 지도 전체가 필요하다
+관절이 많으면 칸을 셀 수 없다(6관절 34조 칸). PRM은 다시 쓰는 지도, RRT는 빨리 하나, RRT*는 오래 돌릴수록
+짧게
+무작위성은 시드로 고정하고, 여러 시드의 분포를 본다
+다음 차시 질문: RRT가 찾은 구불구불한 길을 팔이 실제로 따라가게 하려면? → 지름길, 스플라인, 사다리꼴 속도
+18차시 · 정리 · 복습: 책 13.3 ~ 13.4절
+목표 다시 보기: 퍼텐셜의 국소 최소점 · 거리장으로 피하기 · 차원의 저주 · PRM, RRT, RRT*와 시드</pre></details></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><span class="dk-no">58쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 19차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>19차시
+19
+경로 다듬기, 시간 매기기, 손끝 확인
+책 13.5 ~ 13.6절
+학습 목표
+• 지름길과 스플라인으로 구불구불한 경로를 다듬는다
+• 다듬은 경로를 다시 검사해야 하는 까닭을 숫자로 본다
+• 사다리꼴 속도로 속도·가속도 한계를 지키며 시간을 매긴다
+• 관절 경로를 손끝 경로로 바꿔 보고 특이점을 피한다
+이 차시는 구불구불한 경로를 팔이 따라갈 수 있는 궤적으로 바꾼다</pre></details></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><span class="dk-no">59쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 13.5 굽이길 대신 능선을 가로지르는 지름길" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 굽이길 대신 능선을 가로지르는 지름길
+19차시 · 13.5 지름길과 스플라인 · 예제 examples\vol3\13-path-planning\표본계획.py 지름길
+18차시 RRT 길은 꼭짓점 35개, 6.623rad로 구불구불하다 → 두 점을 곧게 이어도 안 부딪히면 사이를 잘라 낸다(200번).
+용어 경유점(꼭짓점) 경로가 지나는 점들. 꺾은선의 꺾이는 곳 꺾은선 경유점을 곧은 선분으로 차례로 이은 선
+def 지름길(경로, 선분_충돌, 생성기, 시도=200):
+경로 = np.array(경로, dtype=float) # 경유점 배열(rad)
+for _ in range(시도):
+# 고른 경유점 번호 둘
+i, j = sorted(생성기.choice(len(경로), size=2, replace=False))
+if j - i &gt;= 2 and not 선분_충돌(경로[i], 경로[j]):
+# 사이를 잘라 낸 경로
+경로 = np.concatenate([경로[:i + 1], 경로[j:]])
+return 경로
+①
+②
+③
+④
+하는 일
+① 200번 시도한다
+② 경유점 번호 둘을 겹치지 않게 뽑아 작은 것이 i, 큰 것이 j
+③ 사이에 점이 하나 이상 있고(j − i ≥ 2), i와 j를 곧게 이어도 안 부딪히면
+④ i까지 + j부터를 이어 붙인다. 사이 점들이 사라진다
+함수 하는 일
+생성기.choice(n, size=2,
+replace=False)
+0~n−1에서 서로 다른 둘
+sorted(…) 작은 것부터 늘어놓기
+np.concatenate([a, b]) 배열 둘을 이어 붙이기</pre></details></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><span class="dk-no">60쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 13.5 꼭짓점에서 멈추지 않으려면: 3차 스플라인" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 꼭짓점에서 멈추지 않으려면: 3차 스플라인
+19차시 · 13.5 지름길과 스플라인 · 예제 examples\vol3\13-path-planning\시간매기기.py 스플라인
+앞 장 지름길 뒤에도 꺾은선이다 → 꼭짓점에서 멈추지 않고 지나려면 경유점을 모두 지나는 매끄러운 곡선이 필요하다.
+용어 clamped 양 끝에서 s에 대한 기울기를 0으로 묶은 조건. 끝 방향을 정할 뿐, 서서 출발·도착은 시간 매기기(사다리꼴)가 맡는다
+왜 꺾은선이면 안 되나 꼭짓점에서 방향이 순간에 바뀐다. 멈추지 않고
+지나려면 가속이 무한히 커야 한다. 그래서 멈추지 않고 갈 때
+스플라인을 쓴다(20차시 실습은 꼭짓점마다 멈췄다 간다).
+비유 얇고 휘는 자를 꼭짓점 못에 걸면 자가 가장 덜 휘는 모양으로
+선다. 옛 배 설계 도구 이름이 스플라인이다.
+구간 k: q(s) = a ₖ ₖ ₖ ₖ + b ·s + c ·s² + d ·s³
+3차 스플라인: 구간마다 3차식을 이어 붙이되 이음매에서 위치·기울기·휘는 정도를
+맞춘 곡선. s: 경로를 따라 쌓은 거리
+누적 = np.concatenate([[0], np.cumsum( # 경로를 따라 쌓은 거리 s
+np.linalg.norm(np.diff(경유점들, axis=0), axis=1))])
+곡선 = CubicSpline(누적, 경유점들, bc_type=&quot;clamped&quot;)
+return 곡선(np.linspace(0, 누적[-1], 개수))
+①
+②
+③
+함수 하는 일
+① np.diff → norm → cumsum 이웃 경유점 사이 거리를 재서 차례로 쌓는다(0,
+0.8, 2.1, …)
+② CubicSpline(x, y, bc_type) s → 자세 함수. x마다 y를 지나는 3차 스플라인
+(관절마다)
+③ np.linspace(0, 끝, 2000) 곡선 위 2000곳을 고르게 찍는다</pre></details></li>
+<li class="dk-slide" id="p61"><div class="dk-head"><span class="dk-no">61쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 13.5 스플라인이 장애물을 파고들었다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 스플라인이 장애물을 파고들었다
+RRT 그대로: 꼭짓점 35개, 길이 6.623rad
+지름길 뒤: 꼭짓점 4개, 길이 4.953rad
+스플라인: 길이 5.369rad, 가장 좁은 여유 -36.6mm
+안전 스플라인: 길이 4.975rad, 가장 좁은 여유 4.7mm
+가운데 점 넣기 3번 만에 안전: 경유점 4개 → 25개
+19차시 · 13.5 지름길과 스플라인 · 예제 examples\vol3\13-path-planning\b13_smooth.py · 그림: 책 그림 13.6 (가로 어깨 도, 세로 팔꿈치 도)
+앞 장 스플라인은 꼭짓점 사이에서 꺾은선 바깥으로 부푼다 → 장애물을 36.6mm 파고들었다. 다듬은 경로는 반드시 다시 검사한다.
+용어 파고듦 여유가 음수. 곡선 위 자세에서 팔이 장애물 안에 들어감
+단계 읽기
+RRT → 지름길 꼭짓점 35 → 4개, 6.623 → 4.953rad. 가장 큰 효과
+스플라인 길이는 5.369rad로 늘고, 여유 −36.6mm(파고듦)
+안전 스플라인 경유점 사이마다 가운데 점을 넣어 꺾은선에 붙인다. 3번 넣어
+4.7mm 여유
+4개 → 25개 가운데 점을 한 번 넣으면 구간이 두 배: 구간 3 → 6 → 12 → 24, 점은 구간
++ 1 = 25. 식으로 (4 − 1) × 2³ + 1.</pre></details></li>
+<li class="dk-slide" id="p62"><div class="dk-head"><span class="dk-no">62쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s07.webp" alt="62쪽: 13.5 신호등 사이를 달리는 자동차: 사다리꼴 속도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 신호등 사이를 달리는 자동차: 사다리꼴 속도
+19차시 · 13.5 사다리꼴 속도 · 예제 examples\vol3\13-path-planning\시간매기기.py 사다리꼴 (핵심 부분)
+앞 장까지 만든 것은 &#x27;어디를 지날지&#x27;(경로)뿐 → &#x27;언제 어디에&#x27;를 붙인다. 한계 안에서 가장 빨리: 가속 → 등속 → 감속.
+용어 v최대, a최대 관절이 낼 수 있는 가장 큰 속도(rad/s), 가속(rad/s²)
+def 사다리꼴(거리, v최대, a최대): # 거리: 관절 공간의 구간 길이(rad)
+가속_시간 = v최대 / a최대 # 초
+if 거리 &lt; v최대 * 가속_시간: # 가속·감속만으로 거리를 다 쓴다(삼각형)
+가속_시간 = np.sqrt(거리 / a최대) # 삼각형의 가속 시간
+v최대 = a최대 * 가속_시간 # 닿는 가장 빠른 속도
+등속_시간 = (거리 - v최대 * 가속_시간) / v최대 # 초
+총시간 = 2 * 가속_시간 + 등속_시간 # 초
+... # 간_거리(t): 시각 t에 간 거리를 돌려주는 함수를 만든다
+return 총시간, 간_거리
+①
+②
+③
+④
+⑤
+하는 일
+① 0에서 v최대까지 가속하는 시간
+② 거리가 짧아 v최대에 못 닿으면, 가속 시간과 가장 빠른
+속도를 줄인다(삼각형)
+③ 남은 거리를 v최대로 가는 시간
+④ 가속 + 등속 + 감속(가속과 같다)
+⑤ 총시간과, 시각 → 간 거리 함수
+비유 신호등 사이를 달리는 자동차. 출발하며 밟고(가속), 제한 속도로 달리다가(등속), 다음 신호 앞에서 브레이크(감속). 속도 그래프가 사다리꼴이다.
+시간 매개변수화(책: 시간 매기기) 경로의 자리마다 몇 초에 거기 있을지 정하는 일. 경로(선)를 궤적(시간표)으로 바꾼다. 모터에 보내려면 &#x27;언제 어디에&#x27;가 있어야
+하고, 한계를 넘는 명령은 모터가 못 따라오거나 팔이 흔들린다(20차시).</pre></details></li>
+<li class="dk-slide" id="p63"><div class="dk-head"><span class="dk-no">63쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 13.5 사다리꼴이냐 삼각형이냐: 시간의 식" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 사다리꼴이냐 삼각형이냐: 시간의 식
+19차시 · 13.5 사다리꼴 속도 · 예제 examples\vol3\13-path-planning\시간매기기.py 사다리꼴
+앞 장 코드의 갈림(②)을 식으로: 가속·감속 거리 합 v²/a보다 길면 사다리꼴, 짧으면 삼각형.
+용어 d 갈 거리(rad) T 걸리는 시간(초)
+d ≥ v²/a: T = d/v + v/a
+사다리꼴 (등속 구간이 있다)
+d &lt; v²/a: T = 2√(d/a)
+삼각형, 가장 빠를 때 √(a·d)
+단계 사다리꼴 식 풀기
+가속 시간 v/a, 거리 ½·a·(v/a)² = v²/(2a)
+감속 가속과 똑같다: v/a, v²/(2a)
+등속 남은 거리 d − v²/a를 v로: d/v − v/a
+합 2·v/a + d/v − v/a = d/v + v/a
+단계 삼각형 식 풀기
+가속 t초 가속하면 ½·a·t²
+가속 + 감속 2 × ½·a·t² = a·t² = d → t = √(d/a)
+합 T = 2t = 2√(d/a)
+가장 빠를 때 a·t = √(a·d)
+대입 (v = 1rad/s, a = 2rad/s²) v²/a T 가장 빠를 때
+d = 2.0rad 0.5 &lt; 2 → 사다리꼴 2 + 0.5 = 2.5초 1rad/s
+d = 0.3rad 0.5 &gt; 0.3 → 삼각형 2√0.15 = 0.775초 √0.6 = 0.775rad/s</pre></details></li>
+<li class="dk-slide" id="p64"><div class="dk-head"><span class="dk-no">64쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s07.webp" alt="64쪽: 13.5 2rad는 사다리꼴, 0.3rad는 삼각형" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 2rad는 사다리꼴, 0.3rad는 삼각형
+거리 2.0rad: 2.500초
+가장 빠를 때 1.000rad/s
+가장 센 가속 2.00rad/s²
+거리 0.3rad: 0.775초
+가장 빠를 때 0.774rad/s
+가장 센 가속 2.00rad/s²
+• 가속 0.5초(1 ÷ 2) + 등속 1.5초 + 감속 0.5초
+• 0.3rad는 최대 속도에 닿지 못한다
+• 위치가 매끄럽게 이어져 모터가 튀지 않는다
+19차시 · 13.5 사다리꼴 속도 · 예제 examples\vol3\13-path-planning\b14_trapezoid.py · 그림: 책 그림 13.7 (위 간 거리 rad, 아래 속도 rad/s, 가로 초)
+앞 장 식을 코드로 확인: 2rad는 등속 1.5초가 있는 사다리꼴, 0.3rad는 최대 속도에 닿지 못하는 삼각형.
+용어 np.gradient 이웃 값의 차이로 변화율(기울기)을 어림하는 함수. 간 거리 → 속도 → 가속
+0.774 대 0.775 식으로는 둘 다 √0.6 = 0.7746. 코드는 2001개 시각에서
+속도를 어림해, 꼭대기 순간을 정확히 찍지 못해 끝자리가 조금 작다.</pre></details></li>
+<li class="dk-slide" id="p65"><div class="dk-head"><span class="dk-no">65쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s07.webp" alt="65쪽: 13.5 경로 전체에 시간 매기기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 경로 전체에 시간 매기기
+19차시 · 13.5 경로 전체에 시간 매기기 · 예제 examples\vol3\13-path-planning\시간매기기.py
+앞 장은 구간 하나, 경로는 구간 여럿 → 경유점마다 멈췄다 가거나, 곡선 위를 멈추지 않고 간다. 실습(20차시)은 앞의 방법.
+용어 휘는 정도(곡률 κ) 곡선이 얼마나 급하게 도는지. 반지름 r인 원이면 1/r
+경유점마다 멈췄다 가기 곡선 위를 멈추지 않고
+하는 법 꺾은선 구간마다 사다리꼴 하나 스플라인 위에서 빠르기를 정한다
+한계 지키기 꼭짓점에서 속도 0이라 방향이 확 바뀌어도 된다 휘는 곳에서는 느려져야 한다: 관절 가속 ∝ 빠르기² × 휘는 정도
+빠르기 꼭짓점이 적을수록 빠르다(지름길이 중요) 급커브에서 거의 멈출 만큼 느려져, 멈췄다 가기보다 느릴 때도 있다
+언제 20차시 실습. 단순하고 늘 안전 물컵 든 팔처럼 끊김이 싫을 때
+a = v² · κ
+원을 도는 물체: 빠르기 v, 휘는 정도 κ = 1/r일 때 안쪽으로 필요한 가속
+식 읽기 같은 커브를 두 배 빨리 돌면 가속은 네 배. 가속 한계 a최대가 있으니 κ가
+큰 곳에서는 v ≤ √(a최대 / )κ 로 줄여야 한다. 자동차가 급커브 앞에서 속도를
+줄이는 까닭과 같다.</pre></details></li>
+<li class="dk-slide" id="p66"><div class="dk-head"><span class="dk-no">66쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s07.webp" alt="66쪽: 13.5 구간마다 사다리꼴: 멈추며 가는 궤적 코드" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.5 구간마다 사다리꼴: 멈추며 가는 궤적 코드
+19차시 · 13.5 경로 전체에 시간 매기기 · 예제 examples\vol3\13-path-planning\시간매기기.py 멈추며_가는_궤적
+앞 장 &#x27;멈췄다 가기&#x27;를 코드로: 구간마다 사다리꼴, 시각 t가 오면 몇 번째 구간의 몇 % 지점인지 찾는다.
+용어 클로저(안쪽 함수) 함수 안에서 만든 함수. 바깥의 구간들, 시작_시각을 기억한 채로 돌려준다
+def 멈추며_가는_궤적(경유점들, v최대, a최대):
+구간들 = [(a, b, *사다리꼴(np.linalg.norm(b - a), v최대, a최대)) # 구간 목록
+for a, b in zip(경유점들[:-1], 경유점들[1:])]
+시작_시각 = np.concatenate([[0], np.cumsum([구간[2] for 구간 in 구간들])]) # 초
+def 자세(t):
+# 구간 번호
+k = min(int(np.searchsorted(시작_시각, t, side=&quot;right&quot;)) - 1, len(구간들) - 1)
+a, b, _, 간_거리 = 구간들[max(k, 0)] # 그 구간
+# 0~1
+비율 = 간_거리(t - 시작_시각[max(k, 0)]) / max(np.linalg.norm(b - a), 1e-12)
+return a + 비율 * (b - a)
+return float(시작_시각[-1]), 자세
+①
+②
+③
+④
+⑤
+⑥
+하는 일
+① 경유점 a → b마다 사다리꼴 하나
+② 구간마다 시작 시각을 쌓는다
+③ t가 몇 번째 구간에 드는지
+④ 그 구간을 꺼낸다
+⑤ 간 비율만큼 a에서 b 쪽으로
+⑥ 총시간과 자세(t) 함수
+함수 하는 일 예
+zip(경유점들[:-1], 경유점들[1:]) 이웃한 두 점씩 짝짓기 (p0, p1), (p1, p2), …
+np.cumsum(목록) 앞에서부터 차례로 더한 합 [2, 1, 3] → [2, 3, 6]
+np.searchsorted(정렬된 배열, t) t가 들어갈 자리 번호 [0, 2, 3, 6]에서 2.5 → 2, 빼기 1 → 구간 1</pre></details></li>
+<li class="dk-slide" id="p67"><div class="dk-head"><span class="dk-no">67쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s07.webp" alt="67쪽: 13.6 관절 공간의 길, 작업 공간의 길" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.6 관절 공간의 길, 작업 공간의 길
+손끝이 지나간 길 1.348m (시작과 끝 손끝 사이 곧은 거리 1.029m)
+손끝이 받침에서 가장 가까울 때 0.371m
+야코비안 행렬식: 가장 작을 때 0.0600 (팔꿈치 30.0도)
+19차시 · 13.6 관절 공간의 길, 작업 공간의 길 · 예제 examples\vol3\13-path-planning\b16_fk_path.py (핵심 부분)
+지금까지는 관절 각도 그림만 봤다. 팔은 실제로 어디를 지날까? → 다듬은 경로를 순기구학으로 손끝 경로로 바꾼다.
+용어 순기구학 관절 각도 → 손끝 위치 계산(16차시 팔꿈치·손끝 식) 역기구학 손끝 위치 → 관절 각도 계산(거꾸로) 행렬식(det) 2×2 표 [[a, b], [c, d]]에서 ad − bc
+# 자세 2000개(rad)
+곡선, _ = 안전한_스플라인(지름길(날것, 선분_충돌, np.random.default_rng(1)),
+lambda 점들: bool((여유(점들) &lt; 0).any()))
+팔꿈치들, 손끝들 = 관절_점들(곡선) # 순기구학
+# 자세마다 det J
+행렬식 = np.array([np.linalg.det(야코비안2(q)) for q in 곡선])
+①
+②
+③
+하는 일
+① RRT 경로 → 지름길 → 안전 스플라인(앞 장들)
+② 곡선 위 자세 2000개의 팔꿈치·손끝 위치
+③ 자세마다 야코비안 행렬식
+det J = L₁·L₂·sin q₂
+L₁ = 0.4m, L₂ = 0.3m, q₂ 팔꿈치각
+야코비안 J 관절을 조금 움직일 때 손끝이 얼마나, 어느
+쪽으로 움직이는지 담은 표(2×2 행렬). 행렬식 det J는 그
+표가 손끝 움직임을 얼마나 키우는지를 나타낸다.
+행렬식 읽기 0이면 특이점: 팔이 쭉 펴지거나(q₂ = 0)
+완전히 접혀(±180도) 손끝이 어떤 방향으로는 못 움직인다.
+대입 0.4 × 0.3 × sin 30도 = 0.12 × 0.5 = 0.06. 출력의
+가장 작은 값 0.0600(팔꿈치 30도)
+31% 길다 손끝 1.348m ÷ 곧은 거리 1.029m = 1.31.
+관절 공간에서 짧게 다듬어도 손끝은 돌아간다.</pre></details></li>
+<li class="dk-slide" id="p68"><div class="dk-head"><span class="dk-no">68쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s07.webp" alt="68쪽: 13.6 팔꿈치를 접어 장애물 안쪽을 지난다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.6 팔꿈치를 접어 장애물 안쪽을 지난다
+19차시 · 13.6 관절 공간의 길, 작업 공간의 길 · 예제 examples\vol3\13-path-planning\b16_fk_path.py · 그림: 책 그림 13.8 (가로·세로 m)
+앞 장 손끝 경로를 그림으로: 관절 공간의 &#x27;덩어리 위로&#x27; = 팔꿈치를 접어 손끝을 받침 쪽으로 끌어당긴 채 지난다.
+용어 받침 팔이 달린 어깨 자리, 원점 (0, 0)
+보이는 것 읽기
+팔 아홉 개 경로 위 아홉 순간의 팔 모양. 보라(처음) → 노랑(끝)
+빨간 선 손끝이 지나간 길 1.348m
+회색 원 셋 16차시의 둥근 장애물
+가운데를 지남 손끝이 받침에서 0.371m까지 다가온다. 팔꿈치를 많이 접었다는 뜻
+특이점에서 멀다 행렬식이 가장 작은 곳도 0.06, 경로 끝(팔꿈치 30도). 팔이 쭉 펴진
+순간이 없다</pre></details></li>
+<li class="dk-slide" id="p69"><div class="dk-head"><span class="dk-no">69쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 13.6 특이점은 장애물로 칠한다, 다만" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.6 특이점은 장애물로 칠한다, 다만
+19차시 · 13.6 관절 공간의 길, 작업 공간의 길
+18차시 시드 실험에서 아래로 돈 길 5개는 팔꿈치 0도(특이점)를 두 번 지난다 → 근처를 막힌 칸으로 칠한다. 다만 넘나들 때는 못 피한다.
+용어 팔꿈치 위·아래 같은 손끝 자리에 닿는 두 자세. 팔꿈치각이 +인 쪽과 −인 쪽 DLS(감쇠 최소제곱) 특이점 근처에서 역기구학이 큰 관절 속도를 내지 않게 작은 수를 더해
+누르는 방법
+특이점 근처를 막기 막아도 안 되는 경우
+예 팔꿈치 0도 ± 15도 띠를 막힌 칸으로 팔꿈치 +40도 → −40도
+결과 계획기는 덩어리 위로 도는 길만 고른다 각도가 이어서 바뀌는 한 0도(또는 ±180도)를 반드시 지난다
+까닭 구성 공간에서는 어떤 조건이든 막힌 점으로 칠할 수 있다(16차시
+부풀리기와 같은 생각)
+팔꿈치 위와 아래는 특이점 선(0도, ±180도)으로 갈라진 두 동네다
+실제 팔
+① 역기구학으로 목표 자세를 고를 때, 지금 팔꿈치와 같은 쪽의 답을 고른다
+② 꼭 넘어가야 하면 DLS 같은 안전장치를 켜고 천천히 지난다</pre></details></li>
+<li class="dk-slide" id="p70"><div class="dk-head"><span class="dk-no">70쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 현장 사례 실제 팔의 시간 매기기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 실제 팔의 시간 매기기
+19차시 · 현장 사례 · MoveIt 2 시간 매개변수화 문서, joint_limits.yaml 설정 문서, Ruckig 논문(2021) · 확인 2026-12-06
+MoveIt 2도 경로를 찾은 뒤 관절 속도·가속 한계 안에서 시간을 매긴다. 더 부드럽게 하려면 저크까지 묶는다.
+용어 저크(jerk) 가속이 바뀌는 빠르기. 크면 팔이 덜컥거린다 S-커브 저크까지 묶어 속도 그래프 모서리를 둥글린 모양
+내용
+어디서 쓰나 산업용 팔의 집기·놓기, 용접·도장 팔, 협동 로봇
+맡는 자리 MoveIt 2: 계획 → 다듬기 → 시간 매개변수화(기본: 시간 최적 궤적 생성, TOTG) → 제어기. 관절마다 최대 속도·가속을 joint_limits.yaml에
+적는다
+시뮬레이션과 현실 오늘: 경유점마다 멈춤, 속도·가속만. 현실: 멈추지 않고 이어 가며 시간을 줄인다. 다만 이어 붙인 곡선이 원래 꺾은선을 벗어날 수 있어 충돌
+검사를 다시 한다(13.5와 같은 까닭)
+현업 연결 직무: 모션 플래닝·제어 엔지니어 · 키워드: time parameterization, trapezoidal profile, jerk limit, TOTG · 도구: MoveIt 2, Ruckig
+최신 동향 Ruckig(2021): 속도·가속·저크 한계를 모두 지키는 궤적을 1ms 안에 다시 계산해, 움직이는 도중 목표가 바뀌어도 부드럽게 따라간다</pre></details></li>
+<li class="dk-slide" id="p71"><div class="dk-head"><span class="dk-no">71쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s08.webp" alt="71쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+19차시 · 직접 실행 · 예제 examples\vol3\13-path-planning · 모두 1초 안
+먼저 식으로 예상하고 돌린 뒤 비교한다. 공용 모듈(시간매기기.py, 두링크.py)은 고치지 않는다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+2rad를 (v최대, a최대) =
+(2, 2), (1, 8), (0.5, 2)로
+b14_trapezoid.py
+v최대, a최대 = 1.0, 2.0
+→ 2.0, 2.0
+uv run python
+b14_trapezoid.py
+T = d/v + v/a로 세
+시간
+첫 줄 &#x27;거리 2.0rad&#x27;의
+시간
+(2, 2)는 v²/a = 2 = d:
+등속 0초
+RRT 경로(시드 0)에 지름길
+0, 10, 50, 200번: 꼭짓점
+수, 길이
+새 파일 lab193_지름길.py: 아래
+코드
+uv run python lab193_지름
+길.py
+꼭짓점은 몇 개까지
+줄까?
+줄마다 앞 세 숫자 13-path-planning
+폴더에서 실행
+각각 멈추며_가는_궤적
+(1rad/s, 2rad/s²)의 시간
+비교
+같은 파일, 마지막 숫자 (2번과 같다) 길이 25% 줄면
+시간도 25%만?
+줄마다 마지막 숫자
+(초)
+꼭짓점마다 멈춘다
+from 팔공간 import 상한, 선분_충돌, 하한
+from 표본계획 import RRT, 경로_길이, 지름길
+from 시간매기기 import 멈추며_가는_궤적
+import numpy as np
+시작, 목표 = np.deg2rad([-20, 40]), np.deg2rad([85, 30])
+날것 = RRT(시작, 목표, 선분_충돌, 하한, 상한, np.random.default_rng(0))[0] # 시드 0의 RRT 경로
+for 시도 in (0, 10, 50, 200):
+짧게 = 지름길(날것, 선분_충돌, np.random.default_rng(1), 시도=시도)
+print(시도, len(짧게), 경로_길이(짧게), 멈추며_가는_궤적(짧게, 1, 2)[0]) # 시도, 꼭짓점 수, 길이(rad), 시간(초)
+②
+③</pre></details></li>
+<li class="dk-slide" id="p72"><div class="dk-head"><span class="dk-no">72쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s08.webp" alt="72쪽: 지름길로 다듬은" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>지름길로 다듬은
+해야 할 일은?
+꺾은선을 스플라인으로 바꾼 뒤 꼭 Q
+가 꼭짓점을 다시 늘린다 나 곡선이 장애물에 닿지 않는지 다시 검사한다
+다 속도 한계를 없앤다 라 시드를 바꿔 다시 계획한다
+19차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p73"><div class="dk-head"><span class="dk-no">73쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s08.webp" alt="73쪽: 19차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>19차시 정리
+지름길이 가장 큰 효과(꼭짓점 35 → 4개). 스플라인은 장애물을 파고들 수 있으니 다시 검사한다
+사다리꼴 속도는 속도·가속 한계 안에서 가장 빨리 간다. 경유점마다 멈추면 꺾은선도 한계를 지킨다
+관절 경로를 순기구학으로 손끝 경로로 바꿔 확인한다. 팔꿈치 위·아래 사이는 특이점을 지나지 않고 갈 수 없다
+다음 차시 질문: 지금까지 만든 부품을 이으면 MuJoCo 속 3관절 팔이 기둥 사이로 부딪히지 않고 팔을 뻗을까?
+19차시 · 정리 · 복습: 책 13.5 ~ 13.6절
+목표 다시 보기: 지름길과 스플라인 · 다듬은 경로 다시 검사 · 사다리꼴 시간 매기기 · 손끝 경로와 특이점</pre></details></li>
+<li class="dk-slide" id="p74"><div class="dk-head"><span class="dk-no">74쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 20차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>20차시
+20
+실습: 기둥 사이로 팔 뻗기
+책 13.7 ~ 13.8절
+학습 목표
+• MuJoCo에 3관절 팔과 기둥 장면을 만들고 MJCF 각도 단위를 확인한다
+• 부딪힘 검사를 MuJoCo의 거리 계산에 맡긴다
+• RRT → 지름길 → 시간 매기기를 한 줄로 잇는다
+• 한 번에 보낸 팔과 계획대로 간 팔을 기록으로 비교한다
+이 차시는 16~19차시 부품을 이어, 시뮬레이션 속 팔을 부딪히지 않게 움직인다</pre></details></li>
+<li class="dk-slide" id="p75"><div class="dk-head"><span class="dk-no">75쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s08.webp" alt="75쪽: 13.7 기둥 세 개가 선 탁자 위의 3관절 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 기둥 세 개가 선 탁자 위의 3관절 팔
+20차시 · 13.7 장면 만들기 · 예제 examples\vol3\13-path-planning\실습장면.py (핵심 부분)
+16~19차시 부품을 MuJoCo 속 팔에서 시험한다: 기둥 셋 사이의 3관절 팔. MJCF에 옮길 때 함정 둘을 피한다.
+용어 MJCF MuJoCo 장면을 적는 XML 글 contype / conaffinity 접촉을 계산할 상대를 고르는 번호. 둘 다 0이면 빠진다
+길이들 = (0.30, 0.25, 0.15) # 링크 길이(m)
+팔_높이 = 0.45 # 탁자 윗면 0.4m보다 5cm 위
+기둥들 = [(0.40, 0.12, 0.045), # (x, y, 반지름) m
+(0.12, 0.40, 0.045),
+(0.42, -0.24, 0.045)]
+관절_한계 = np.deg2rad([[-170, 170], [-150, 150], [-150, 150]]) # rad
+시작_자세 = np.deg2rad([-70.0, 25.0, 35.0]) # rad
+목표_자세 = np.deg2rad([100.0, -115.0, 45.0]) # rad
+# MJCF 각도는 기본이 도(degree)
+# MJCF에 적을 글(도)
+범위 = [&quot; &quot;.join(f&quot;{v:.0f}&quot; for v in np.rad2deg(한계))
+for 한계 in 관절_한계]
+# &lt;joint name=&quot;j1&quot; range=&quot;-170 170&quot;/&gt; ...
+①
+②
+③
+④
+하는 일
+①
+②
+팔 세 마디 길이, 팔 높이, 기둥 셋의 자리와 굵기
+③ 관절 한계와 시작·목표 자세를 라디안으로
+④ MJCF에 적을 때는 도로 바꿔 적는다
+함정 무엇이 왜
+각도 단위 라디안 값(−2.97 2.97)을 그대로 range에 적으면
+MJCF는 도로 읽어 ±3도. 팔이 거의 안 움직인다
+받침 접촉 어깨 받침 원기둥이 위팔과 늘 맞닿아 &#x27;접촉&#x27;으로
+잡힌다. contype=&quot;0&quot; conaffinity=&quot;0&quot;으로 접촉
+계산에서 뺀다
+장면 관절 셋이 모두 세로축으로 돈다. 팔은 높이 0.45m 평면
+안에서만 움직이니, 위에서 내려다보면 16차시 두 마디 팔에 한
+마디를 더한 것이다.</pre></details></li>
+<li class="dk-slide" id="p76"><div class="dk-head"><span class="dk-no">76쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: 13.7 부딪힘 검사는 MuJoCo에게 묻는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 부딪힘 검사는 MuJoCo에게 묻는다
+20차시 · 13.7 장면 만들기 · 예제 examples\vol3\13-path-planning\실습장면.py 충돌검사기 (핵심 부분)
+앞 장 장면에서 부딪힘은? 16차시처럼 선분·원 거리를 손으로 재는 대신 → 물리 엔진이 모양 사이 거리를 잰다.
+용어 짝 거리를 잴 geom 둘
+class 충돌검사기:
+def __init__(self, 여유=0.03):
+...
+# 거리를 잴 geom 짝
+self.짝들 = [(a, b) for a in 팔 for b in 기둥] + [(팔[0], 팔[2])]
+def 거리(self, q):
+self.검사_수 += 1
+self.데이터.qpos[:] = q
+mujoco.mj_kinematics(self.모델, self.데이터)
+return min(mujoco.mj_geomDistance(self.모델, self.데이터, a, b, 1.0, None)
+for a, b in self.짝들)
+def 충돌(self, q):
+return self.거리(q) &lt; self.여유
+①
+②
+③
+④
+⑤
+⑥
+하는 일
+① 여유(margin) 3cm: 이보다 가까우면 부딪힌 것으로
+친다. 16차시 부풀리기와 같은 생각
+② 팔 마디 3 × 기둥 3 = 9짝 + 위팔–손목 1짝 = 10짝
+③ 검사 횟수를 세고, 자세 q를 넣는다
+④ 위치만 계산(힘·접촉은 건너뛰어 빠르다)
+⑤ 10짝의 거리 중 가장 짧은 값
+⑥ 여유보다 가까우면 부딪힘
+함수 하는 일 언제 쓰나
+mujoco.mj_kinematics(모델, 데이터) qpos로 모든 몸체·geom 위치를 계산 자세만 바꿔 거리를 잴 때
+mujoco.mj_geomDistance(모델, 데이터, a, b, 1.0, None) geom a와 b 사이 가장 짧은 거리(m). 1.0m까지만 재고,
+파고들면 음수
+충돌 검사</pre></details></li>
+<li class="dk-slide" id="p77"><div class="dk-head"><span class="dk-no">77쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s08.webp" alt="77쪽: 13.7 시작과 목표는 안전한데 곧게 이으면 부딪힌다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 시작과 목표는 안전한데 곧게 이으면 부딪힌다
+관절 한계(도): [[-170, 170], [-150, 150], [-150, 150]]
+시작 자세 [-70 25 35]도: 팔과 기둥 사이 179mm
+목표 자세 [ 100 -115 45]도: 팔과 기둥 사이 83mm
+시작과 목표를 관절 공간에서 곧게 이으면 부딪히는가? True
+20차시 · 13.7 장면 만들기 · 예제 examples\vol3\13-path-planning\b18_scene.py · 그림: 책 그림 13.9
+앞 장 검사기로 재면 시작·목표 자세는 각각 안전하다 → 그러나 관절 공간에서 곧게 이으면 부딪힌다. 그래서 계획이 필요하다.
+용어 관절 한계 관절이 돌 수 있는 범위. 어깨 ±170도, 나머지 ±150도
+읽기 시작 179mm, 목표 83mm로 둘 다 여유 30mm보다
+멀다.
+왜 부딪히나 어깨가 −70도 → 100도로 170도를 도는 동안,
+곧게 이으면 팔이 기둥 두 개를 휩쓴다.</pre></details></li>
+<li class="dk-slide" id="p78"><div class="dk-head"><span class="dk-no">78쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s08.webp" alt="78쪽: 13.7 계획을 한 줄로: RRT → 지름길 → 시간 매기기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 계획을 한 줄로: RRT → 지름길 → 시간 매기기
+20차시 · 13.7 계획을 한 줄로 잇기 · 예제 examples\vol3\13-path-planning\실습계획.py, 실행도구.py (핵심 부분)
+앞 장 문제를 18·19차시 부품으로: RRT → 지름길 → 멈추며 가는 궤적을 한 함수로 잇고, 0.002초마다 그 시각 자세를 ctrl에 넣는다.
+용어 position 액추에이터 목표 각도(ctrl)를 주면 용수철 + 감쇠기처럼 당겨 따라가는 모터. PD 제어에 해당 ctrl 액추에이터에 주는 명령 값
+v최대, a최대 = 1.0, 2.0 # 관절 속도·가속 벡터 크기의 한계(rad/s, rad/s²)
+def 계획하기(씨앗=0, 여유=0.03):
+검사기 = 충돌검사기(여유) # 3cm
+생성기 = np.random.default_rng(씨앗) # 씨앗
+날것, 나무, _, 반복 = RRT(시작_자세, 목표_자세, 검사기.선분_충돌, # 경로·나무·횟수
+관절_한계[:, 0], 관절_한계[:, 1], 생성기, 걸음=0.3, 최대_반복=8000)
+짧게 = 지름길(날것, 검사기.선분_충돌, 생성기) # 다듬은 경로
+총시간, 자세 = 멈추며_가는_궤적(짧게, v최대, a최대) # 초, 함수
+...
+return 정보, 총시간, 자세
+①
+②
+③
+④
+⑤
+⑥
+하는 일
+① 한계: 관절 속도 벡터의 크기 ≤ 1rad/s
+② 여유 3cm 검사기, 시드로 생성기
+③ RRT(걸음 0.3rad, 8000번까지)
+④
+⑤
+지름길 → 구간마다 사다리꼴
+⑥ 총시간과 자세(t) 함수
+실행도구.실행(목표_함수,
+시간)
+매 걸음 목표_함수(t)를
+position 액추에이터의 ctrl에
+넣고, 팔–기둥 접촉 수와
+거리를 기록한다</pre></details></li>
+<li class="dk-slide" id="p79"><div class="dk-head"><span class="dk-no">79쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 13.7 한 번에 보내기 대 계획대로 가기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 한 번에 보내기 대 계획대로 가기
+계획: RRT 반복 1083, 나무 점 596, RRT 꼭짓점 32, 지름길 꼭짓점 5, 경로 길이(rad) 7.127,
+충돌 검사 12219 / 걸리는 시간 9.127초
+[한 번에 목표] 기둥과 닿은 시간 0.010초, 가장 좁은 거리 -51.8mm, 가장 빠른 관절 135.12rad/s,
+마지막 관절 [ 100. -115. 45.]도
+[계획한 궤적] 기둥과 닿은 시간 0.000초, 가장 좁은 거리 35.2mm, 가장 빠른 관절 0.99rad/s,
+마지막 관절 [ 100. -115. 45.]도
+[계획한 궤적] 목표와 실제 관절의 차이: 가장 클 때 [1.85 0.55 0.22]도
+20차시 · 13.7 한 번에 보내기와 계획대로 가기 · 예제 examples\vol3\13-path-planning\b20_execute.py (핵심 부분)
+앞 장 계획을 돌려 한 번에 보낸 팔과 견준다 → 둘 다 도착했지만 한 번에 보낸 팔은 기둥을 51.8mm 파고들었다.
+용어 한 번에 보내기 목표 자세를 처음부터 ctrl에 넣어 두는 것. 모터가 한계 없이 최대 힘으로 당긴다
+정보, 총시간, 자세 = 계획하기(씨앗=0) # 계획 정보, 초, 시각 자세 → 함수
+한번에 = 실행(lambda t: 목표_자세, 시간=3.0) # 목표 자세를 처음부터 한 번에 준다
+계획대로 = 실행(자세, 시간=총시간 + 0.5) # 계획한 궤적을 따라가고 0.5초 더 지켜본다
+한 번에 보낸 팔 무슨 일이 있었나(시간 순)
+출발 직후 목표가 멀어 모터가 세게 당긴다. 둘째 관절이 한때 135rad/s(1초에 21바퀴 빠르기)까지 휘둘린다
+약 0.06초 손목 마디가 약 20rad/s로 기둥에 닿는다. 5걸음(0.01초) 동안 거리 9.1 → −22.3 → −48.6 → −51.8 → −30.0 → −8.7mm로 파고들었다
+빠져나간다
+끝 마지막 관절은 목표와 같다. 도착만 보면 성공처럼 보인다</pre></details></li>
+<li class="dk-slide" id="p80"><div class="dk-head"><span class="dk-no">80쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s08.webp" alt="80쪽: 13.7 도착 기록만 보면 둘 다 성공이다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 도착 기록만 보면 둘 다 성공이다
+20차시 · 13.7 한 번에 보내기와 계획대로 가기 · 예제 examples\vol3\13-path-planning\b20_execute.py · 그림: 책 그림 13.10
+앞 장 사고는 끝 상태에 남지 않는다 → 가는 동안 접촉과 거리를 기록해야 안다. 그 기록을 그림으로 본다.
+용어 기록(로그) 시각마다 관절·목표·접촉·거리를 저장해 둔 것
+왼쪽
+위에서 본 손끝 길(x, y m).
+빨강 = 한 번에, 파랑 =
+계획대로, 갈색 원 = 기둥
+오른쪽
+시간(초)별 팔–기둥 거리
+(mm). 0 아래 = 파고듦.
+빨강 0.06초쯤 −51.8mm,
+파랑은 가장 가까울 때
+35.2mm
+시뮬레이션의 접촉 MuJoCo는 부딪힘을 &#x27;조금 파고든 뒤 밀어내는 힘&#x27;으로 계산해, 아주 빠른 팔은 한 걸음 사이 깊이 들어간다. 진짜 팔이면 기둥이나 팔이
+부서진다.</pre></details></li>
+<li class="dk-slide" id="p81"><div class="dk-head"><span class="dk-no">81쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s09.webp" alt="81쪽: 13.7 계획의 여유는 오차를 담는 그릇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.7 계획의 여유는 오차를 담는 그릇
+[계획한 궤적] 목표와 실제 관절의 차이:
+가장 클 때 [1.85 0.55 0.22]도
+20차시 · 13.7 한 번에 보내기와 계획대로 가기 · 예제 examples\vol3\13-path-planning\b20_execute.py 마지막 줄
+계획대로 간 팔도 목표보다 조금 늦는다(어깨 1.85도) → 계획의 여유 3cm가 이런 오차를 담는다.
+용어 앞먹임(feedforward) 목표가 움직일 빠르기를 미리 알고 그만큼 명령에 더해 주는 것
+뒤처짐 ≈ kv · q̇ ÷ kp
+대입(어깨): 1.732 × 0.946 ÷ 50 = 0.033rad ≈ 1.9도
+왜 늦나 뒤처짐(추종 오차) = 목표 각도 − 실제 각도
+position 액추에이터 = 용수철(kp = 50) + 감쇠기(kv). 감쇠기는 &#x27;움직이는
+빠르기에 맞서는 힘&#x27;이라, 일정한 빠르기로 따라갈 때도 용수철이 조금 늘어나
+있어야 맞선다
+어깨는 팔 전체를 돌려 kv가 가장 크다(1.732 / 0.581 / 0.245)
+내용
+여유 3cm가 담는 것 지도 오차 · 제어 뒤처짐 · 모델 오차
+여유 0이었다면 계획한 길은 안전해도 실제 팔은 늦게 따라가며 기둥을 스칠
+수 있다
+뒤처짐 줄이기 kp를 키운다(용수철을 세게) · 궤적의 속도를 앞먹임으로
+명령에 더한다</pre></details></li>
+<li class="dk-slide" id="p82"><div class="dk-head"><span class="dk-no">82쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s09.webp" alt="82쪽: 현장 사례 실제 팔 계획 도구의 흐름" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 실제 팔 계획 도구의 흐름
+20차시 · 현장 사례 · MoveIt 2 문서(Planning Scene, OMPL, 시간 매개변수화), ros2_control 문서, FCL 문서 · 확인 2026-12-06
+오늘 이은 파이프라인이 MoveIt 2의 흐름 그대로다. 부품마다 실제 도구가 있다.
+용어 계획 장면 로봇과 둘레 물체를 모은 충돌 검사용 세계 모형 ros2_control ROS 2의 모터 제어 틀. 궤적을 받아 관절을 따라가게 한다
+단계 오늘 실습 MoveIt 2 / ROS 2
+장면과 충돌 검사 MJCF 장면 + mj_geomDistance, 여유 3cm 계획 장면(Planning Scene) + FCL 충돌 검사, 패딩(여유)
+경로 찾기 RRT(걸음 0.3rad) OMPL 계획기(기본 RRTConnect)
+다듬기 지름길 지름길·매끄럽게 하기(OMPL 후처리)
+시간 매기기 멈추며 가는 사다리꼴, 1rad/s, 2rad/s² 시간 최적 궤적 생성(TOTG), joint_limits.yaml
+실행과 기록 position 액추에이터, 0.002초마다 ctrl, 접촉·거리 기록 ros2_control의 궤적 제어기(PID), 상태 기록과 감시
+현업 연결 직무: 매니퓰레이션 엔지니어, 로봇 SW 통합 엔지니어 · 키워드: planning pipeline, collision padding, trajectory execution, logging · 도구: MoveIt
+2, ros2_control, MuJoCo·Isaac Sim(시뮬레이션 검증)</pre></details></li>
+<li class="dk-slide" id="p83"><div class="dk-head"><span class="dk-no">83쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s09.webp" alt="83쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+20차시 · 직접 실행 · 예제 examples\vol3\13-path-planning · b20 한 번 약 3초
+먼저 예상하고 돌린 뒤 비교한다. 끝나면 바꾼 값을 원래대로 되돌린다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+b20을 돌려 출력과 그림을
+화면과 견준다
+고치지 않음 uv run python
+b20_execute.py
+— 같은 경향인지(충돌
+검사 수 끝자리는 다를
+수 있다)
+MuJoCo 창 오류: 그림은
+파일로만 저장된다
+계획 여유를 0.0, 0.06으로 b20_execute.py
+계획하기(씨앗=0)
+→ 계획하기(씨앗=0, 여유=0.0)
+uv run python
+b20_execute.py
+여유 0이면 가장 좁은
+거리는?
+계획 줄의 RRT 반복·
+경로 길이, [계획한
+궤적] 거리
+0.06에서 TypeError:
+8000번 안에 길을 못
+찾은 것
+kp를 200으로 키워 뒤처짐
+재기
+실습장면.py
+def XML(kp: float = 50)
+→ 200
+uv run python
+b20_execute.py
+뒤처짐은 몇 배로 줄까? 마지막 줄 [1.85 0.55
+0.22]도와 견주기
+끝나면 50으로 되돌린다
+(다른 예제도 쓴다)</pre></details></li>
+<li class="dk-slide" id="p84"><div class="dk-head"><span class="dk-no">84쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a><a href="#p85">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s09.webp" alt="84쪽: 한" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>한
+이 실
+번에 목표를 준 팔은 마지막 관절이 목표와 같
+험에서 배운 것은?
+았다. Q
+가 도착했으니 성공이다 나 가는 동안의 접촉과 거리를 기록해야 사고를
+안다
+다 MuJoCo 접촉은 절대 파고들지 않는다 라 kp를 키우면 기둥을 통과하지 않는다
+20차시 · 확인 문제</pre></details></li>
+<li class="dk-slide" id="p85"><div class="dk-head"><span class="dk-no">85쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p84">이전 쪽</a><a href="#p86">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s09.webp" alt="85쪽: 20차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>20차시 정리
+MJCF 각도는 기본이 도. 부딪힘 검사는 MuJoCo의 mj_geomDistance에 맡기고 여유를 둔다
+RRT → 지름길 → 멈췄다 가기: 9.127초, 가장 좁은 거리 35.2mm, 관절 0.99rad/s로 한계를 지켰다
+한 번에 보낸 팔은 0.06초 만에 기둥을 51.8mm 파고들었다(관절 최고 135rad/s). 가는 동안을 기록해야 안다
+다음: 13장 전체 정리, 4일차 용어, 5일차 예고
+20차시 · 정리 · 복습: 책 13.7절
+목표 다시 보기: MJCF 각도 단위 · MuJoCo 거리로 충돌 검사 · RRT → 지름길 → 시간 매기기 · 가는 동안의 기록</pre></details></li>
+<li class="dk-slide" id="p86"><div class="dk-head"><span class="dk-no">86쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p85">이전 쪽</a><a href="#p87">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s09.webp" alt="86쪽: 13.8 13장 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13.8 13장 정리
+20차시 · 13.8 정리
+목표 다시 보기: 로봇을 점으로 바꿔 부딪히지 않는 길을 찾고, 팔이 따라갈 수 있는 궤적으로 만들어 실행한다.
+주제 기억할 한 줄
+반응형의 한계 내리막만 보는 방법(16차시 규칙, 퍼텐셜)은 ㄷ자 같은 국소 최소점에 갇힌다
+구성 공간 장애물을 로봇만큼 부풀리면 로봇은 점. 팔의 구성 공간은 관절 공간
+격자 탐색 A*는 다익스트라와 같은 답을 훨씬 적게 펼친다(20994 → 3786칸)
+허용성 · 거리장 옥타일은 허용적. 가중 A*는 w배 이내. 거리장엔 국소 최소점이 없다
+표본 기반 계획 PRM 다시 쓰는 지도, RRT 빨리 하나, RRT* 오래 돌릴수록 짧게. 시드 고정
+다듬기 · 시간 지름길이 가장 큰 효과. 스플라인은 다시 검사. 사다리꼴로 한계 지키기
+손끝 · 특이점 순기구학으로 손끝 확인. 팔꿈치 위·아래 사이는 특이점을 지나야 한다
+실행 계획한 궤적을 따라가며 가는 동안을 기록한다. 여유가 오차를 담는다</pre></details></li>
+<li class="dk-slide" id="p87"><div class="dk-head"><span class="dk-no">87쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p86">이전 쪽</a><a href="#p88">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s09.webp" alt="87쪽: 4일차 용어 사전 (16~17차시)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4일차 용어 사전 (16~17차시)
+4일차 · 용어 사전
+학술 용어(현업 용어) · 처음 나온 차시
+용어 뜻 차시
+경로 계획(path planning) 지도 전체를 보고 시작에서 목표까지 길을 미리 찾는 일 16
+경로(path) · 궤적(trajectory) 지나갈 자리들의 순서 · 경로 + 시각 16
+구성 공간(C-space) 로봇 자세 하나를 점 하나로 보는 공간 16
+부풀리기(inflation) 장애물을 로봇 반지름만큼 두껍게 칠하는 일 16
+거리 변환(distance transform) 칸마다 가장 가까운 막힌 칸까지 거리 16
+관절 공간(joint space) · 작업 공간(task space) 관절 각도를 축으로 한 공간 · 팔이 실제로 움직이는 공간 16
+너비 우선 탐색(BFS) 가까운 칸부터 한 겹씩 넓혀 가는 탐색 17
+다익스트라(Dijkstra) · A* 비용 g가 작은 칸부터 · g + h가 작은 칸부터 펼치는 탐색 17
+휴리스틱(heuristic) 목표까지 남은 거리의 어림값 h 17
+허용성(admissible) h가 진짜 남은 거리를 넘지 않는 성질 17</pre></details></li>
+<li class="dk-slide" id="p88"><div class="dk-head"><span class="dk-no">88쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p87">이전 쪽</a><a href="#p89">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s09.webp" alt="88쪽: 4일차 용어 사전 (18차시)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4일차 용어 사전 (18차시)
+4일차 · 용어 사전
+학술 용어(현업 용어) · 처음 나온 차시
+용어 뜻 차시
+퍼텐셜 필드(potential field) 자리마다 높이를 매겨 내리막으로 가는 방법 18
+기울기(gradient, ∇) 높이가 가장 빨리 높아지는 방향과 세기 18
+국소 최소점(local minimum) 둘레보다 낮지만 목표는 아닌 웅덩이 18
+거리장(navigation function) 목표까지 진짜 남은 거리를 적은 높이 지도 18
+전역 계획(global planner) · 지역 계획(local
+planner)
+지도 전체로 큰 길 · 둘레만 보고 바로 다음 움직임 18
+차원의 저주(curse of dimensionality) 축이 늘수록 칸 수가 곱으로 불어나는 일 18
+표본 기반 계획(sampling-based planning) 자세를 무작위로 뽑아 충돌만 물으며 길을 찾는 방법 18
+PRM · RRT · RRT* 확률적 길 지도 · 빨리 뻗는 무작위 나무 · 오래 돌릴수록 짧아지는 RRT 18
+시드(seed, 책: 씨앗) 무작위 수 생성기의 시작 번호. 같으면 결과가 같다 18</pre></details></li>
+<li class="dk-slide" id="p89"><div class="dk-head"><span class="dk-no">89쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p88">이전 쪽</a><a href="#p90">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s09.webp" alt="89쪽: 4일차 용어 사전 (19~20차시)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4일차 용어 사전 (19~20차시)
+4일차 · 용어 사전
+학술 용어(현업 용어) · 처음 나온 차시
+용어 뜻 차시
+경유점(waypoint) 경로가 지나는 점, 꺾은선의 꺾이는 곳 19
+3차 스플라인(cubic spline) 구간마다 3차식을 매끄럽게 이은 곡선 19
+시간 매개변수화(time parameterization) 경로에 &#x27;언제 어디에&#x27;를 매기는 일(책: 시간 매기기) 19
+사다리꼴 속도(trapezoidal profile) 가속 → 등속 → 감속 19
+순기구학(FK) · 역기구학(IK) 관절 각도 → 손끝 위치 · 손끝 위치 → 관절 각도 19
+야코비안(Jacobian) · 특이점(singularity) 관절 속도 → 손끝 속도 표 · 행렬식이 0이라 어떤 방향으로 못 움직이는 자세 19
+MJCF MuJoCo 장면을 적는 XML 글 20
+position 액추에이터(위치 서보) 목표 각도를 용수철 + 감쇠기처럼 따라가는 모터(PD) 20
+추종 오차(tracking error) 목표와 실제 각도의 차이 20
+여유(collision padding) 이보다 가까우면 부딪힌 것으로 치는 거리 20</pre></details></li>
+<li class="dk-slide" id="p90"><div class="dk-head"><span class="dk-no">90쪽</span><span class="dk-of">/ 90</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p89">이전 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s09.webp" alt="90쪽: 4일차 마무리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4일차 마무리
+4일차 끝 · 복습: 책 13장 전체
+오늘 목표: 로봇을 점으로 바꿔 부딪히지 않는 길을 찾고, 팔이 따라갈 수 있는 궤적으로 만들어 실행한다.
+내용
+오늘 한 일 규칙이 갇히는 곳에서 출발 → 구성 공간 → 격자 탐색(BFS, 다익스트라, A*) → 거리장 → 표본 기반 계획 → 다듬기와 시간 매기기 → 기둥
+사이로 팔 뻗기
+5일차 예고 (책 14장) 3일차 지도와 위치 추정 위에서 A*로 전역 경로를 찾고, 바퀴 두 개 로봇이 그 길을 실제로 따라 달린다. ROS 2 Nav2의 역할 나누기
+숙제 (하나 골라 한 줄로) ① b20_execute.py에서 시드를 0~9로 바꿔 걸리는 시간·가장 좁은 거리의 분포 적기
+② 실습장면.py 기둥들 목록에 (x, y, 0.045) 한 줄을 더해 길을 좁히고, RRT 반복 수가 어떻게 바뀌는지 적기. 시작·목표 자세에서 30mm
+넘게 떨어진 자리로(끝나면 되돌린다)</pre></details></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 추정과제어-4일차_보완.pdf(3,667,725바이트, 2026-12-07 08:48 저장, sha256 ee806a39b9d0011c…)입니다.</p><p>그림은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 1280px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.</p><p>슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch10", "ch11", "ch12", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

@@ -1299,3 +1299,72 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - **게시한 뒤:** 여섯 파일을 판 37에서 `read_file`로 받아 `out/`과 바이트까지 같음을 보았습니다. `list_files`의 sha256 357개도 모두 `out/`과 같습니다.
 - **`R/published.json`:** 여섯 `midterm` 항목의 `site_version`을 "37 (1796695974-8114)"로 적고 `updated`와 note를 더했습니다. `index.html`은 보내지 않았으므로 `index.site_version`은 36으로 두고, `index.site_checked`에 이 게시와 지금 판(37)을 적었습니다.
 - **다음 단계가 알아야 할 것:** `out/`은 판 37과 같습니다. 주 페이지에 로컬 경로(교안 PDF의 경로와 "경로 복사" 단추, 장 표의 폴더)가 보입니다. 사이트가 조직 밖에도 열려 있으니 수업 색인이나 사이트 빌드에서 고치고 `index.html`을 다시 게시해야 합니다.
+
+## site:join, 게시 전 (2026-12-08)
+
+워크플로 `site-1208.js`의 단계 `site:join`이 두 교안, 고친 4장과 5장, 2026-12-07의 수업 기록을 사이트에 로컬로 넣었습니다. 학습자가 2026-12-08 09:20쯤 "1. 새 교안 PDF 두 개를 사이트 교안에 넣을 것 2. 검사 단계가 자습서에서 찾은 오류 두 곳을 고칠 것"이라고 했고, 10:45쯤 2026-12-07 오전의 진도를 적었습니다. 게시는 하지 않았습니다. **`out/`은 이 날부터 판 37(`1796695974-8114`)보다 앞서 있고, 게시 단계 `site:publish`가 돌 때까지 그렇습니다.** 진행 기록은 `workflow/progress/site-join.md`, 로그와 브라우저 검사는 스크래치의 `site-1208/site-join/`(`check/`, `check2/`)에 있습니다. 교안 쪽의 기록은 `SP/decks/STATE.md`의 "site:join"에 있습니다.
+
+### 한 일과 까닭
+
+- **교안 둘:** `slampid2`(추정과 제어 3일차 개정판, 93쪽, 2026-12-03 저장)와 `path`(4일차, 90쪽, 2026-12-07 저장, 책 13장 경로 계획). 앞 단계 `decks:prep`의 제안을 PDF와 코드에 맞춰 보고 `R/course-index/gen_data.py`(`DECKS`, `CHAPTERS`, `CHAPTER_COURSE`, `STUDY_SECTIONS`, `SAME_CONTENT`)와 `SP/decks/decks_site.py`(게시 묶음 `H`)에 넣었습니다. 11장과 12장 표에서는 수업에 쓴 `slampid`를 앞에 두었습니다(제안은 개정판을 앞에 두었습니다).
+- **수업일 2026-12-07:** 학습자의 기록대로 오전 칸(`path` 16~18차시, 57쪽까지)과 빈 오후 칸, `DAY_NOTES`, `GAPS`, `LAST_CLASS_DAY` 2026-12-07, `UPDATED` 2026-12-08. 주 페이지의 머리("2026년 11월 16일부터 12월 7일까지", "색인의 마지막 수업일 12/7 (월) · 오전 로봇 추정과 제어 4일차 16~18차시")와 "출처와 메모"의 날짜 목록이 따라 바뀌었습니다. 13장 줄이 생겼습니다(자습 페이지, 영문 코드, 실험실 사본은 없음).
+- **시험 대비 여섯 페이지:** `midterm:page`가 `STUDY_PAGES`와 `PAGE_NOTES`에 넣은 항목은 `gen_data.py`가 이번에 처음 돌아 `data.json`에 들어갔습니다. 그 단계는 이것으로 주 페이지의 머리 목록에 들어간다고 보았지만, 머리의 "자습 세트"는 `build.py`에 키가 박혀 있어서 들어가지 않았습니다. 그래서 `build.py`의 머리에 "시험 대비" 줄(여섯 페이지의 짧은 이름)을 더하고, `gen_data.py`의 `EXTRAS`에 여섯 페이지를 더해 "그 밖의 자료"에 제목과 `PAGE_NOTES`의 설명이 나오게 했습니다. 사이트 막대와 주 페이지 아래의 페이지 목록에는 판 36부터 들어 있습니다.
+- **잠시 뺀 PDF:** 강의 저장소 docs에 2026-12-08 10:05에 생긴 `추정과제어 경로 설계 및 mujoco 보충.pdf`(157쪽, 표지와 시간표는 `path`와 같음)를 `EXCLUDED_PDFS`에 적었습니다. 학습자가 넣으라고 한 두 PDF 뒤에 생긴 파일이라, 넣을지는 학습자가 정합니다. 적지 않으면 `gen_data.py`와 `gen_decks.py`가 멈춥니다.
+- **4장과 5장:** 앞 단계 `fix:notes`가 고친 원본(커밋 `eb45e84`)의 사이트 사본을 다시 만들었습니다. 바뀐 곳은 4장의 안정 조건(hω < 2와 등호의 결과, 점검 19, timestep 위젯 설명, 실험실 키트 표시 '흔들림 커짐(hω ≥ 2)')과 5장 19차시의 두 문장입니다. `ch6`과 `day2`는 같은 키트 파일의 옛 표시를 품고 있지만 그 장면이 없어 화면에 나오지 않으므로 다시 만들지 않았습니다.
+- **돌린 것:** `gen_decks.py`(새 두 교안만 그림), `gen_data.py`, 색인 `build.py`, `decks_site.py`, `anchors.py`, `see_also.py`(OK: 243 links), `build_site.py`(키 없이).
+
+### out/에서 바뀐 것 (판 37 대비)
+
+- **새 파일 23개:** `decks/slampid2/`(`index.html`, `s01.webp`~`s10.webp`, `t01.webp`, 12개), `decks/path/`(`index.html`, `s01.webp`~`s09.webp`, `t01.webp`, 11개).
+- **바뀐 파일 7개:** `index.html`(359,074바이트), `ch4/index.html`, `ch5/index.html`, `ch11/index.html`과 `ch12/index.html`(`slampid2`의 슬라이드 줄 셋과 둘), `decks/search.json`(1,496쪽), `decks/covers.webp`(표지 26개, git이 무시하는 파일).
+- 다른 페이지와 슬라이드 보기 24개는 바이트까지 그대로입니다. `site.json`도 그대로입니다. 게시하면 파일은 357개에서 380개가 됩니다. `publish_files.json`의 항목은 379개(`index.html` 빼고)입니다.
+- `anchors.json`에 주 페이지의 `deck-slampid2`, `deck-path`가 더해졌습니다.
+
+### 검사
+
+- `test_site.py` ALL CHECKS PASSED(43,444개). `SP/decks/test_decks.py` ALL CHECKS PASSED(24,165개).
+- `node check_site.js <폴더> ch4 ch5 ch11 ch12 midterm --decks=slampid2,path --strips=sample`: ALL CHECKS PASSED(1280px와 400px, 밝은 테마와 어두운 테마; 사이트 안 링크 181, 새 탭 링크 6, 슬라이드 줄 92, 축소판 1,420, 실험실 슬라이드 링크 1,124, 실험실 파일 이름 링크 384). 머리의 "시험 대비" 줄을 더한 뒤 `node check_site.js <폴더> midterm --decks=slampid2,path --strips=sample`: ALL CHECKS PASSED.
+- 스크린숏으로 본 것: 주 페이지 머리(마지막 수업일 12/7, "시험 대비" 줄), 슬라이드 단(교안 26개, 1496쪽), 새 보기 `path`의 머리, 11장 13차시의 슬라이드 줄 둘. 교안 카드, 날짜별 12/7, 교안별 `slampid2` 표는 색인 `course-index.html`을 헤드리스 Edge로 연 화면에서 보았고, 13장 줄은 `out/index.html`의 글로 읽었습니다.
+
+### 다음 단계가 알아야 할 것
+
+- 게시(`site:publish`): 새 파일 23개와 바뀐 7개(`index.html` 포함)를 판 37 위에 보냅니다. 슬라이드 보기 다른 24개와 다른 페이지는 보내지 않아도 됩니다.
+- 13장 줄의 "교재 코드 v3c13" 링크(`build-src/vol3/v3c13`)는 확인하지 않았습니다. 새 교안들은 예제 경로를 `examples\vol3\<NN-name>`으로 적습니다.
+- 학습자가 정할 것: 157쪽 PDF를 넣을지, `slampid`와 `slampid2`의 13~15차시와 `path`의 19, 20차시를 배운 날, 2026-12-07 오후의 진도.
+- 주 페이지에 로컬 경로(교안 PDF 경로와 "경로 복사" 단추, 장 표의 폴더)가 보이는 일은 그대로입니다(판 37의 기록).
+
+## site:publish, 판 38 (2026-12-08)
+
+워크플로 `site-1208.js`의 단계 `site:publish`가 `site:join`이 로컬에 넣은 것을 게시했습니다. 진행 기록은 `workflow/progress/site-publish.md`, 비교 스크립트와 그림 묶음은 스크래치의 `site-1208/site-publish/`에 있습니다. `out/`은 고치지 않았습니다.
+
+### 게시 전에 읽은 것
+
+- **판 37과의 차이:** `git diff b9698ca -- self-study/site/out`을 낱말 단위로 묶어 모두 읽었습니다. 바뀐 것은 위 "site:join" 절이 적은 것뿐이었습니다. 주 페이지의 머리(12/7, "시험 대비" 줄), 교안 카드 둘, 날짜별 12/7, 13장 줄, 4장의 안정 조건(hω < 2, 등호에서는 흔들림이 커짐; 25걸음 뒤 5.1m, 50걸음 뒤 10.1m, 100걸음 뒤 20.1m를 x_n = (-1)^n x0 (1 + 2n)으로 검산함), 5장 19차시의 두 문장, 11장과 12장의 `slampid2` 슬라이드 줄입니다.
+- **`decks/search.json`:** 교안 24개는 판 37과 같고, 빠진 교안은 없고, `slampid2`와 `path`가 더해졌습니다(구조 비교). 게시된 판 37의 파일은 커밋 `b9698ca`의 파일과 끝의 줄바꿈(CRLF)만 다릅니다.
+- **새 슬라이드 보기 둘:** 머리, 막대, 끝은 `slampid` 보기와 같은 틀입니다. 쪽마다 글이 `SP/decks/data/<id>.json`과 `search.json`의 글과 같고, 그림 참조(스프라이트, 위치, 높이)가 맞습니다(어긋남 0). 두 교안의 글을 모두 읽었습니다. pdftotext의 글을 쓴 쪽은 `slampid2` 67, 88쪽과 `path` 36, 37, 56쪽입니다.
+- **그림:** 두 교안의 183쪽을 네 쪽씩 묶은 47장(`slampid2` 24장, `path` 23장), 축소판 둘, 표지 묶음 `decks/covers.webp`(표지 26개, `cv14`가 `slampid2`, `cv15`가 `path`)를 모두 보았습니다. 강의 슬라이드 밖의 것(개인 정보, 로컬 경로, 다른 수강생의 것)은 없었습니다. 몇몇 쪽에는 출처를 적은 제3자 사진(예: NASA/JPL-Caltech)이 있습니다(사이트 전체의 기록과 같은 조건).
+
+### 게시
+
+- **시작할 때:** 판 37(`1796695974-8114`, 파일 357개, read는 owner). `get_artifact`가 조직 밖 손님이 초대되어 있다고 알렸습니다. `list_files`의 sha256 357개 가운데 350개가 `out/`과 같았고, 다른 7개가 위의 바뀐 파일과 꼭 맞았습니다. 게시된 `index.html`, `ch4`, `ch5`, `ch11`, `ch12`는 커밋 `b9698ca`의 파일과 같았습니다.
+- **판:** 38, 판 id `1796698976-4788`, 파일 380개(2026-12-08 12:02). `publish_files` 한 번에 `slug`, `base_version` `1796695974-8114`, 파일 30개(바뀐 7개와 새 23개, 13.1 MB쯤)를 주었습니다. `title`, `icon`, `contract`, `mode`는 주지 않았습니다.
+  - 바뀐 7개: `index.html`, `ch4/index.html`, `ch5/index.html`, `ch11/index.html`, `ch12/index.html`, `decks/covers.webp`, `decks/search.json`.
+  - 새 23개: `decks/slampid2/`(`index.html`, `s01.webp`~`s10.webp`, `t01.webp`)와 `decks/path/`(`index.html`, `s01.webp`~`s09.webp`, `t01.webp`).
+- **게시한 뒤:** `decks/path/index.html`, `decks/slampid2/s01.webp`, `index.html`을 판 38에서 `read_file`로 받아 `out/`과 바이트까지 같음을 `cmp`로 보았습니다. `list_files`의 sha256 380개도 모두 `out/`과 같습니다.
+- **`R/published.json`:** `ch4`, `ch5`, `ch11`, `ch12`, `index`의 `site_version`을 "38 (1796698976-4788)"로, `updated`를 2026-12-08로 적고, `index.site_checked`에 이 게시를 더했습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 38과 같습니다.
+- `publish_files.json`에는 주 페이지 `index.html`이 없습니다(항목 379개). 게시 목록을 그 파일만으로 만들면 주 페이지가 빠지니, `index.html`을 따로 더해야 합니다.
+- 그대로 남은 것: 157쪽 PDF(`EXCLUDED_PDFS`에 잠시 적음)를 넣을지, `slampid`와 `slampid2`의 13~15차시와 `path`의 19, 20차시를 배운 날, 2026-12-07 오후의 진도는 학습자가 정합니다. 13장 줄의 "교재 코드 v3c13" 링크는 확인하지 않았습니다. 주 페이지의 로컬 경로(판 37의 기록)도 그대로입니다.
+
+### 학습자가 claude.ai에서 확인할 것
+
+- 주 페이지 머리에 "색인의 마지막 수업일 12/7 (월)"과 "시험 대비" 줄이 보이는지, 그 줄의 링크가 여섯 페이지를 여는지.
+- 슬라이드 단에 교안 26개와 1496쪽이 적혀 있고, 교안 목록에 `slampid2`(3일차 개정판)와 `path`(4일차)의 카드가 제 표지로 보이는지. 카드를 누르면 보기가 열리는지.
+- 날짜별의 12/7 오전 카드(16~18차시, 57쪽까지)와 장 표의 13장 줄.
+- 11장 11~13차시와 12장 14, 15차시의 슬라이드 줄에 개정판 줄이 있고, 축소판을 누르면 `decks/slampid2`의 그 쪽(`#pN`)에서 서는지.
+- `path` 보기에서 "차시별로 가기"와 "텍스트 보기"가 움직이는지.
+- 4장의 timestep 위젯과 점검 19에서 hω = 2가 "흔들림 커짐"으로 나오는지, 5장 19차시의 고친 두 문장.
+- 주 페이지의 슬라이드 찾기에서 새 교안의 낱말(예: "릴레이 자동 튜닝", "RRT*")을 찾으면 `slampid2`, `path`의 쪽이 나오는지.
