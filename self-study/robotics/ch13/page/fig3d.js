@@ -8,7 +8,7 @@
 //   <script type="module" src="fig3d.js"></script>
 // The libraries (react, react-dom/client, three, @react-three/fiber, OrbitControls) load through the page's
 // import map only when the first view comes near the screen, and each view pauses while it is off screen.
-// Views: cspace (16th session), bfs (17th), potential and navfn (18th), inflate (16th), arm3 (20th).
+// Views: cspace (16th session), bfs (17th), potential, potcut and navfn (18th), inflate (16th), arm3 (20th).
 // The data files are written by robotics/ch13/figures/gen_figures.py from the class code and its runs.
 
 const TEST = Boolean(window.__FIG3D_TEST__);
@@ -134,6 +134,7 @@ const CSS = `
   text-shadow:0 0 3px var(--f3-bg),0 0 2px var(--f3-bg),0 0 1px var(--f3-bg)}
 :where(.fig3d) .fig3d-label.is-num{font-size:11px;padding:0 3px;font-variant-numeric:tabular-nums}
 :where(.fig3d) .fig3d-label.is-probe{font-size:11px;border:1px solid var(--f3-ink)}
+:where(.fig3d) .fig3d-label.is-pre{white-space:pre;line-height:1.3}
 :where(.fig3d) .fig3d-label.is-back{opacity:.28}
 :where(.fig3d) .fig3d-reset{position:absolute;top:8px;right:8px}
 :where(.fig3d) .fig3d-help{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--f3-muted)}
@@ -251,11 +252,12 @@ function start() {
 
 function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   const h = React.createElement;
-  const { useState, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } = React;
+  const { useState, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useId } = React;
   const { Canvas, useFrame, useThree } = Fiber;
   const UP = new THREE.Vector3(0, 1, 0);
   const ANCHOR = { above: 'translate(-50%, calc(-100% - 7px))', below: 'translate(-50%, 7px)',
-    left: 'translate(calc(-100% - 7px), -50%)', right: 'translate(7px, -50%)', center: 'translate(-50%, -50%)' };
+    left: 'translate(calc(-100% - 7px), -50%)', right: 'translate(7px, -50%)', center: 'translate(-50%, -50%)',
+    belowLeft: 'translate(calc(-100% + 4px), 7px)' };  // below the point, ending at it (clear of ticks to its right)
 
   const setSrgb = (c, rgb) => c.setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace);
   const setHex = (c, hx) => setSrgb(c, hexRgb(hx));
@@ -466,12 +468,15 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
 
   // ---------------------------------------------------------------- the stage shared by every view
 
+  // ctlRef (optional) receives the OrbitControls, onReset (optional) runs after "처음 시점", and help (optional) is
+  // a sentence added to the help line under the canvas.
   function Stage({ entry, data, theme, reduced, visible, camera, target, dist, labels = [], children, controls,
-    below, frameloop = 'demand' }) {
+    below, frameloop = 'demand', ctlRef: outerCtl, onReset, help }) {
     const pal = PAL[theme];
     const stageRef = useRef(null);
     const layerRef = useRef(null);
-    const ctlRef = useRef(null);
+    const innerCtl = useRef(null);
+    const ctlRef = outerCtl || innerCtl;
     const [focused, setFocused] = useState(false);
     const onKeyDown = (e) => {
       const ctl = ctlRef.current;
@@ -487,6 +492,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const reset = () => {
       const ctl = ctlRef.current;
       if (ctl) ctl.reset();
+      if (onReset) onReset();
       entry.invalidate();
     };
     const onPointerDown = () => {
@@ -522,16 +528,16 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       h('button', { type: 'button', className: 'fig3d-reset', onClick: reset }, '처음 시점')),
       h('p', { className: 'fig3d-help' },
         '끌어서 돌립니다(휴대폰은 가로로 끕니다). 그림을 한 번 누른 뒤에는 휠이나 두 손가락으로 크기를 바꿉니다. '
-        + '그림을 고른 뒤 화살표 키와 +, - 키도 씁니다.'),
+        + '그림을 고른 뒤 화살표 키와 +, - 키도 씁니다.' + (help ? ` ${help}` : '')),
       controls ? h('div', { className: 'fig3d-controls' }, controls) : null,
       below || null,
       h('p', { className: 'fig3d-caption' }, data.caption));
   }
 
-  function Range({ label, min, max, step, value, onChange, text, valueText }) {
+  function Range({ label, min, max, step, value, onChange, text, valueText, list }) {
     return h('label', { className: 'fig3d-range' },
       h('span', null, label),
-      h('input', { type: 'range', min, max, step, value, 'aria-valuetext': valueText || text,
+      h('input', { type: 'range', min, max, step, value, list, 'aria-valuetext': valueText || text,
         onChange: (e) => onChange(Number(e.target.value)) }),
       h('output', null, text));
   }
@@ -1332,10 +1338,507 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       labels, controls, below }, scene);
   }
 
+  // ---------------------------------------------------------------- 18th session: the cut of deck page 57 (potcut)
+
+  // The surface U(x, y) of the ㄷ scene up to the window top of deck page 57 (U = 4), cut by a vertical curtain
+  // along the line y = c (c = 1 is the slide's line from the start to the goal) or, on demand, across it at the
+  // stop x = 1.702. The part of the surface between the camera and the curtain is clipped away, so the curtain
+  // stands on the cut edge and the profile is that edge. Facing the curtain turns the view into the plane figure.
+  const PC = {
+    zs: 0.5,  // U = 4 is 2 units high over the 4 m of the room: the proportions of the slide's window
+    light: { curtain: '#ffffff', grid: '#c3ccd2', frame: '#4b5a66', band: '#5b6567', curve: '#0b6b70', cross: '#7b4fb0',
+      min: '#c8462e', ball: '#1f5fa8' },
+    dark: { curtain: '#1b252d', grid: '#46555f', frame: '#a2b1bb', band: '#8d99a3', curve: '#5cc2c4', cross: '#c39bdf',
+      min: '#ff7a63', ball: '#8cc8f0' },
+  };
+
+  // Runs of a sampled profile where U <= top; a run that meets the top ends exactly there (linear interpolation),
+  // as the curve of the plane figure leaves its window at the top edge.
+  function profileRuns(n, sAt, uAt, top) {
+    const runs = [];
+    let cur = null;
+    for (let i = 0; i < n; i++) {
+      const s = sAt(i);
+      const u = uAt(i);
+      if (u <= top) {
+        if (!cur) {
+          cur = [];
+          if (i > 0) {
+            const s0 = sAt(i - 1);
+            const u0 = uAt(i - 1);
+            cur.push([s0 + ((s - s0) * (u0 - top)) / (u0 - u), top]);
+          }
+          runs.push(cur);
+        }
+        cur.push([s, u]);
+      } else if (cur) {
+        const s0 = sAt(i - 1);
+        const u0 = uAt(i - 1);
+        cur.push([s0 + ((s - s0) * (top - u0)) / (u - u0), top]);
+        cur = null;
+      }
+    }
+    return runs;
+  }
+
+  function thinPath(points, step) {  // keeps both ends and every point at least step away from the last one kept
+    if (points.length <= 2) return points;
+    const out = [points[0]];
+    let last = points[0];
+    for (let i = 1; i < points.length - 1; i++) {
+      const p = points[i];
+      if (Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) >= step) { out.push(p); last = p; }
+    }
+    out.push(points[points.length - 1]);
+    return out;
+  }
+
+  function segmentsGeometry(pairs) {  // [[a, b], ...] of [x, y, z] points, drawn as one lineSegments
+    const pos = new Float32Array(pairs.length * 6);
+    pairs.forEach(([a, b], i) => { pos.set(a, 6 * i); pos.set(b, 6 * i + 3); });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return g;
+  }
+
+  function ClipOn() {  // the clipping planes of this view's materials need the renderer's local clipping
+    const { gl, invalidate } = useThree();
+    useLayoutEffect(() => { gl.localClippingEnabled = true; invalidate(); }, [gl]);
+    return null;
+  }
+
+  // Opacity of a curtain's materials from the angle between the view and the curtain's normal: faint from an
+  // oblique view (the surface behind shows through), nearly opaque when the camera faces it (the plane figure).
+  function CurtainFade({ normal, mats, faceRef, name }) {
+    const tmp = useMemo(() => ({ d: new THREE.Vector3(), n: new THREE.Vector3() }), []);
+    useFrame((state) => {
+      state.camera.getWorldDirection(tmp.d);
+      const f = clamp((Math.abs(tmp.d.dot(tmp.n.fromArray(normal))) - 0.85) / 0.14, 0, 1);
+      faceRef.current[name] = f;
+      for (const [ref, lo, hi] of mats) if (ref.current) ref.current.opacity = lo + (hi - lo) * f;
+    });
+    return null;
+  }
+
+  // Moves the camera to move.pos looking at move.target: the target in a straight line, the offset around it
+  // (angle and distance), in 0.9 s; at once when the reader asks for reduced motion. A drag stops the move.
+  function CamMove({ ctlRef, move, reduced, tweenRef }) {
+    const { invalidate } = useThree();
+    useEffect(() => {
+      const ctl = ctlRef.current;
+      if (!move || !ctl) return undefined;
+      const t1 = new THREE.Vector3().fromArray(move.target);
+      if (reduced) {
+        tweenRef.current = null;
+        ctl.target.copy(t1);
+        ctl.object.position.fromArray(move.pos);
+        ctl.object.lookAt(t1);
+        ctl.update();
+        invalidate();
+        return undefined;
+      }
+      const t0 = ctl.target.clone();
+      const o0 = new THREE.Spherical().setFromVector3(ctl.object.position.clone().sub(t0));
+      const o1 = new THREE.Spherical().setFromVector3(new THREE.Vector3().fromArray(move.pos).sub(t1));
+      const dTheta = Math.atan2(Math.sin(o1.theta - o0.theta), Math.cos(o1.theta - o0.theta));
+      tweenRef.current = { start: performance.now(), dur: 900, t0, t1, o0, o1, dTheta };
+      const stop = () => { tweenRef.current = null; };
+      ctl.addEventListener('start', stop);
+      invalidate();
+      return () => ctl.removeEventListener('start', stop);
+    }, [move]);
+    useFrame((state) => {
+      const s = tweenRef.current;
+      const ctl = ctlRef.current;
+      if (!s || !ctl) return;
+      const a = clamp((performance.now() - s.start) / s.dur, 0, 1);
+      const e = a < 0.5 ? 2 * a * a : 1 - ((2 - 2 * a) ** 2) / 2;
+      const sph = new THREE.Spherical(s.o0.radius + (s.o1.radius - s.o0.radius) * e,
+        s.o0.phi + (s.o1.phi - s.o0.phi) * e, s.o0.theta + s.dTheta * e);
+      ctl.target.copy(s.t0).lerp(s.t1, e);
+      ctl.object.position.copy(ctl.target).add(new THREE.Vector3().setFromSpherical(sph));
+      ctl.object.lookAt(ctl.target);
+      ctl.update();
+      if (a >= 1) tweenRef.current = null;
+      else state.invalidate();
+    });
+    return null;
+  }
+
+  const GOAL_TAG = [0.3, 1.3];  // the goal's leader line runs from U 0.3 (above the star) to its label at U 1.3
+
+  function PotcutView({ data, entry, theme, reduced, visible }) {
+    const pal = PAL[theme];
+    const col = PC[theme];
+    const zs = PC.zs;
+    const L = data.labels;
+    const S = data.surface;
+    const Ls = data.lines;
+    const R = data.roll;
+    const stop = data.stop;
+    const top = data.window.U[1];
+    const xr = data.window.x;
+    const yr = [S.y0, S.y0 + (S.ny - 1) * S.dy];
+    const cx = (xr[0] + xr[1]) / 2;
+    const yLine = data.line.y;
+    const xc = data.cross.x;
+    const X = (x) => x - cx;
+    const Z = (y) => -(y - yLine);
+    const tEnd = (R.n - 1) * R.dt;
+    const [mode, setMode] = useState('free');
+    const [jc, setJc] = useState(Ls.line_index);
+    const [t, setT] = useState(0);
+    const [playing, setPlaying] = useState(false);
+    const [move, setMove] = useState(null);
+    const listId = `fig3d-lines${useId()}`;
+    const ctlRef = useRef(null);
+    const tweenRef = useRef(null);
+    const faceRef = useRef({ main: 0, cross: 0 });
+    const tRef = useRef(0);
+    const jcRef = useRef(Ls.line_index);
+    const modeRef = useRef('free');
+    const info = Ls.info[jc];
+    const cv = info.c;
+    const onLine = jc === Ls.line_index;
+    const dec = useMemo(() => ({
+      surf: u16Of(S.heights_u16, S.nx * S.ny), cut: bitsOf(S.cut_bits, S.nx * S.ny),
+      inside: bitsOf(S.inside_wall_bits, S.nx * S.ny), line: u16Of(data.line.u16, data.line.n),
+      cross: u16Of(data.cross.u16, data.cross.n), lines: u16Of(Ls.u16, Ls.nc * Ls.nx),
+    }), [data]);
+    const crossU = (y) => (dec.cross[clamp(Math.round((y - data.cross.y0) / data.cross.dy), 0, data.cross.n - 1)] / 65535)
+      * data.cross.cap;
+
+    // the surface, shown as min(U, 4): cells above the window top are paled, cells inside a wall are grey
+    const geom = useDisposable(() => {
+      const rgb = [0, 0, 0];
+      return gridGeometry(S.nx, S.ny, (i, j, o) => {
+        o[0] = X(S.x0 + i * S.dx);
+        o[1] = (dec.surf[i * S.ny + j] / 65535) * top * zs;
+        o[2] = Z(S.y0 + j * S.dy);
+      }, (i, j, c) => {
+        const m = i * S.ny + j;
+        if (dec.inside[m]) { setHex(c, pal.wall); return; }
+        viridis(dec.surf[m] / 65535, rgb);
+        if (dec.cut[m]) for (let q = 0; q < 3; q++) rgb[q] += (1 - rgb[q]) * pal.paleMix;
+        setSrgb(c, rgb);
+      });
+    }, [dec, theme]);
+    const floor = useDisposable(() => segmentsGeometry([[xr[0], yr[0]], [xr[1], yr[0]], [xr[1], yr[1]], [xr[0], yr[1]]]
+      .map(([x, y], i, a) => [[X(x), 0, Z(y)], [X(a[(i + 1) % 4][0]), 0, Z(a[(i + 1) % 4][1])]])), []);
+
+    // clipping: keep y >= c (the curtain along the line) or x <= x_stop (the cross curtain); the marks keep 0.1
+    // more, so that a mark standing on the curtain stays whole
+    const planes = useMemo(() => ({ surf: new THREE.Plane(), mark: new THREE.Plane() }), []);
+    const surfClip = useMemo(() => [planes.surf], [planes]);
+    const markClip = useMemo(() => [planes.mark], [planes]);
+    useLayoutEffect(() => {
+      if (mode === 'cross') {
+        planes.surf.normal.set(-1, 0, 0); planes.surf.constant = X(xc);
+        planes.mark.normal.set(-1, 0, 0); planes.mark.constant = X(xc) + 0.1;
+      } else {
+        planes.surf.normal.set(0, 0, -1); planes.surf.constant = Z(cv);
+        planes.mark.normal.set(0, 0, -1); planes.mark.constant = Z(cv) + 0.1;
+      }
+      entry.invalidate();
+    }, [mode, cv]);
+
+    // the profiles: the 1 mm line of the slide for c = 1, the 12.5 mm stack for the other lines
+    const mainRuns = useMemo(() => {
+      const runs = onLine
+        ? profileRuns(data.line.n, (i) => data.line.x0 + i * data.line.dx, (i) => (dec.line[i] / 65535) * data.line.cap, top)
+        : profileRuns(Ls.nx, (i) => Ls.x0 + i * Ls.dx, (i) => (dec.lines[jc * Ls.nx + i] / 65535) * Ls.cap, top);
+      return runs.map((r) => thinPath(r.map(([x, u]) => [X(x), u * zs, 0]), 0.012));
+    }, [dec, jc]);
+    const crossRuns = useMemo(() => profileRuns(data.cross.n, (i) => data.cross.y0 + i * data.cross.dy,
+      (i) => (dec.cross[i] / 65535) * data.cross.cap, top).map((r) => thinPath(r.map(([y, u]) => [0, u * zs, Z(y)]), 0.012)),
+    [dec]);
+    const xTicks = range(xr[0], xr[1], 0.5);
+    const yTicks = range(yr[0], yr[1], 0.5);
+    const uTicks = range(0, top, 1);
+    const mainGrid = useDisposable(() => segmentsGeometry([
+      ...xTicks.map((x) => [[X(x), 0, 0], [X(x), top * zs, 0]]), ...uTicks.map((u) => [[X(xr[0]), u * zs, 0], [X(xr[1]), u * zs, 0]]),
+    ]), []);
+    const crossGrid = useDisposable(() => segmentsGeometry([
+      ...yTicks.map((y) => [[0, 0, Z(y)], [0, top * zs, Z(y)]]), ...uTicks.map((u) => [[0, u * zs, Z(yr[0])], [0, u * zs, Z(yr[1])]]),
+    ]), []);
+    const mainFrame = useDisposable(() => segmentsGeometry([[xr[0], 0], [xr[1], 0], [xr[1], top], [xr[0], top]]
+      .map(([x, u], i, a) => [[X(x), u * zs, 0], [X(a[(i + 1) % 4][0]), a[(i + 1) % 4][1] * zs, 0]])), []);
+    const crossFrame = useDisposable(() => segmentsGeometry([[yr[0], 0], [yr[1], 0], [yr[1], top], [yr[0], top]]
+      .map(([y, u], i, a) => [[0, u * zs, Z(y)], [0, a[(i + 1) % 4][1] * zs, Z(a[(i + 1) % 4][0])]])), []);
+
+    const goalLead = useDisposable(() => segmentsGeometry([[[X(data.goal[0]), (GOAL_TAG[1] - 0.06) * zs, 0],
+      [X(data.goal[0]), GOAL_TAG[0] * zs, 0]]]), []);
+
+    // the camera: the controls' saved state (처음 시점), facing the curtain along y = c, facing the cross curtain
+    const goalOf = (m, j) => {
+      const ctl = ctlRef.current;
+      if (m === 'line') {
+        const z = Z(Ls.info[j].c);
+        return { pos: [-0.05, 0.92, z + 5.0], target: [-0.05, 0.92, z] };
+      }
+      if (m === 'cross') return { pos: [X(xc) + 4.1, 0.92, 0], target: [X(xc), 0.92, 0] };
+      return { pos: ctl.position0.toArray(), target: ctl.target0.toArray() };
+    };
+    const go = (m) => {
+      modeRef.current = m;
+      setMode(m);
+      if (ctlRef.current) setMove({ ...goalOf(m, jcRef.current) });
+    };
+    const changeC = (v) => {
+      const j = clamp(Math.round((v - Ls.c0) / Ls.dc), 0, Ls.nc - 1);
+      const ctl = ctlRef.current;
+      if (modeRef.current === 'line' && ctl) {  // the camera keeps its angle and moves with the curtain
+        const dz = Z(Ls.info[j].c) - Z(Ls.info[jcRef.current].c);
+        const tw = tweenRef.current;
+        if (tw) { tw.t0.z += dz; tw.t1.z += dz; }
+        ctl.object.position.z += dz;
+        ctl.target.z += dz;
+        ctl.update();
+      }
+      jcRef.current = j;
+      setJc(j);
+    };
+    const onReset = () => {
+      tweenRef.current = null;
+      modeRef.current = 'free';
+      setMode('free');
+      jcRef.current = Ls.line_index;
+      setJc(Ls.line_index);
+    };
+
+    // b08's ball: the positions of its loop, 0.01 s apart, played at the speed of the run
+    const setTime = (v) => { tRef.current = v; setT(v); };
+    useLoop(playing && visible, (dt) => {
+      const nv = tRef.current + dt;
+      if (nv >= tEnd) { setTime(tEnd); setPlaying(false); return false; }
+      setTime(nv);
+      return true;
+    });
+    const play = () => {
+      if (playing) { setPlaying(false); return; }
+      if (jcRef.current !== Ls.line_index) changeC(yLine);
+      if (modeRef.current === 'cross') go('line');
+      if (tRef.current >= tEnd - 1e-9) setTime(0);
+      setPlaying(true);
+    };
+    const fi = clamp(t / R.dt, 0, R.n - 1);
+    const i0 = Math.floor(fi);
+    const i1 = Math.min(i0 + 1, R.n - 1);
+    const bx = R.x[i0] + (R.x[i1] - R.x[i0]) * (fi - i0);
+    const bu = R.U[i0] + (R.U[i1] - R.U[i0]) * (fi - i0);
+    const ballOn = onLine && mode !== 'cross';
+    const ballShown = ballOn && (t > 0 || playing);  // at 0 s the ball would hide the start mark
+
+    useEffect(() => {
+      entry.api = {
+        setMode: (m) => { if (['free', 'line', 'cross'].includes(m)) go(m); },
+        setC: (v) => changeC(Number(v)),
+        setTime: (v) => { setPlaying(false); setTime(clamp(Number(v), 0, tEnd)); },
+        state: () => {
+          const ctl = ctlRef.current;
+          return { mode: modeRef.current, c: Ls.info[jcRef.current].c, t: tRef.current, moving: Boolean(tweenRef.current),
+            face: { ...faceRef.current }, camera: ctl ? ctl.object.position.toArray() : null,
+            target: ctl ? ctl.target.toArray() : null, home: ctl ? ctl.position0.toArray() : null,
+            clip: [...planes.surf.normal.toArray(), planes.surf.constant], ring: cRing };
+        },
+      };
+    });
+
+    // marks: on the line y = 1 (start, goal, b08's stop, the ball), on the curtain (wall bands, dips), on the cross
+    const curtainRef = useRef();
+    const gridRef = useRef();
+    const bandRefs = [useRef(), useRef(), useRef()];
+    const cCurtainRef = useRef();
+    const cGridRef = useRef();
+    const cBandRefs = [useRef(), useRef()];
+    const startP = [X(data.start[0]), top * zs, Z(data.start[1])];
+    const goalP = [X(data.goal[0]), data.goal_U * zs + 0.06, Z(data.goal[1])];
+    const stopP = [X(stop.xy[0]), stop.U * zs, Z(stop.xy[1])];
+    const atM = (x, u) => [X(x), u * zs, Z(cv)];
+    const atC = (y, u) => [X(xc), u * zs, Z(y)];
+    const fmt1 = (v) => fmtFix(v, 1);
+    const cText = fmtFix(cv, 2);
+    const minText = `${L.min} (${fmtFix(stop.xy[0], 3)}, ${fmt1(stop.xy[1])})\n높이 ${fmtFix(stop.U, 3)}`;
+    // where the line y = c crosses the cross cut: inside an arm (the class function clamps d there and gives about
+    // 9950), above the window top, or on the drawn profile (only then the ring). The ring has no scene label: placed
+    // next to it, a label covered the cross profile at 42 (1280 px) and 45 (400 px) of the 50 slider values that draw
+    // a ring, so the readout names the ring instead
+    const cBand = data.cross.bands.find(([a, b]) => cv >= a - 1e-9 && cv <= b + 1e-9);
+    const cU = data.cross.at_lines[jc];
+    const cRing = !onLine && !cBand && cU <= top;
+    const labels = [];
+    if (mode !== 'cross') {
+      const face = mode === 'line';
+      (face ? xTicks : [0, 1, 2, 3]).forEach((v) => labels.push({ id: `mx${v}`, text: face ? fmt1(v) : minus(v),
+        pos: atM(v, 0), cls: 'is-tick', anchor: 'below' }));
+      uTicks.forEach((v) => labels.push({ id: `mu${v}`, text: String(v), pos: atM(xr[0], v), cls: 'is-tick', anchor: 'left' }));
+      if (face) {
+        labels.push({ id: 'mxn', text: onLine ? data.slide.xlabel : `x (m), y = ${cText}m 줄을 따라`,
+          pos: atM((xr[0] + xr[1]) / 2, -0.5), cls: 'is-tick', anchor: 'below' });
+      } else {
+        labels.push({ id: 'mxn', text: L.x, pos: atM(xr[1], 0), cls: 'is-tick', anchor: 'right' });
+      }
+      labels.push(face ? { id: 'mun', text: data.slide.ylabel, pos: atM(xr[0], top), cls: 'is-tick', anchor: 'above' }
+        : { id: 'mun', text: data.slide.ylabel, pos: atM(xr[0], 2.5), anchor: 'left' });  // clear of the plateau
+      info.bands.forEach(([, b, name], k) => labels.push({ id: `mb${k}`, text: `← ${name}`, pos: atM(b + 0.03, face ? 3.72 : 3.3),
+        anchor: 'right' }));
+      if (onLine) {
+        // below-left of the minimum in both views: centred below it, the label covered the valley behind the wall
+        // (x 2.1 to 2.6) in the face-on view, and in the oblique view the x ticks 2 and 3 lie just below and right of it
+        labels.push({ id: 'min', text: minText, pos: stopP, cls: 'is-strong is-pre', anchor: 'belowLeft', color: col.min });
+        labels.push({ id: 'goal', text: `목표: 높이 ${data.goal_U}`, pos: atM(data.goal[0], GOAL_TAG[1]), cls: 'is-strong',
+          anchor: 'above' });
+        // face-on, the top-left corner is too narrow at 400 px (the label covered the curve from x 0.19 to 0.51): the
+        // label goes lower, under the start's x and left of the curve, and its arrow points up to the start
+        labels.push({ id: 'start', text: `${L.start}\n높이 ${data.start_U} ↑`, pos: atM(xr[0] + 0.03, face ? 2.2 : 3.55),
+          cls: 'is-pre', anchor: 'right' });
+      } else {
+        // below-left of each dip, where the curve is higher (the dip is a low point of the line): centred below it,
+        // the label met the curve and the wall label at 400 px (y = 0.2, 0.45, 0.5 and their mirrors)
+        info.dips.forEach(([x, u], k) => labels.push({ id: `md${k}`, text: '우묵한 곳', pos: atM(x, u), cls: 'is-num',
+          anchor: 'belowLeft', color: col.min }));
+      }
+      if (!face) {
+        // ends at the curtain's top-right corner, so it stays inside the canvas when the curtain comes nearer (c < 1)
+        labels.push({ id: 'line', text: `줄 y = ${cText}m`, pos: atM(xr[1], top), cls: 'is-strong', anchor: 'belowLeft' });
+        if (cv <= 2.0) labels.push({ id: 'cut', text: L.cut, pos: [X(xr[0] + 0.05), top * zs, Z(2.35)], anchor: 'right' });
+      }
+    } else {
+      yTicks.forEach((v) => labels.push({ id: `cy${v}`, text: fmt1(v), pos: atC(v, 0), cls: 'is-tick', anchor: 'below' }));
+      uTicks.forEach((v) => labels.push({ id: `cu${v}`, text: String(v), pos: atC(yr[0], v), cls: 'is-tick', anchor: 'left' }));
+      labels.push({ id: 'cyn', text: `y (m), x = ${fmtFix(xc, 3)}m 줄을 따라`, pos: atC((yr[0] + yr[1]) / 2, -0.5),
+        cls: 'is-tick', anchor: 'below' });
+      labels.push({ id: 'cun', text: data.slide.ylabel, pos: atC(yr[0], top), cls: 'is-tick', anchor: 'above' });
+      data.cross.bands.forEach(([a, b, name], k) => labels.push({ id: `cb${k}`, text: name, pos: atC((a + b) / 2, top),
+        anchor: 'above' }));
+      labels.push({ id: 'cmin', text: minText, pos: stopP, cls: 'is-strong is-pre', anchor: 'below', color: col.min });
+    }
+
+    // the curtain, its grid, bands and frame are all drawn after the opaque scene, in this order (renderOrder)
+    const basic = (ref, color) => h('meshBasicMaterial', { ref, color, transparent: true, depthWrite: false,
+      side: THREE.DoubleSide });
+    const frameMat = () => h('lineBasicMaterial', { color: col.frame, transparent: true, depthWrite: false });
+    const ring = (key, pos, rotY) => h('mesh', { key, position: pos, rotation: [0, rotY, 0] },
+      h('torusGeometry', { args: [0.05, 0.011, 10, 28] }), h('meshStandardMaterial', { color: col.min, roughness: 0.5 }));
+    const scene = [
+      h(ClipOn, { key: 'clip' }),
+      h(CamMove, { key: 'cam', ctlRef, move, reduced, tweenRef }),
+      h(CurtainFade, { key: 'fadeM', name: 'main', normal: [0, 0, 1], faceRef,
+        mats: [[curtainRef, 0.22, 0.96], [gridRef, 0.35, 0.9], ...bandRefs.map((r) => [r, 0.45, 0.95])] }),
+      h(CurtainFade, { key: 'fadeC', name: 'cross', normal: [1, 0, 0], faceRef,
+        mats: [[cCurtainRef, 0.22, 0.96], [cGridRef, 0.35, 0.9], ...cBandRefs.map((r) => [r, 0.45, 0.95])] }),
+      h('mesh', { key: 'surf', geometry: geom },
+        h('meshLambertMaterial', { vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1, clippingPlanes: surfClip })),
+      h('lineSegments', { key: 'floor', geometry: floor }, h('lineBasicMaterial', { color: pal.grid, clippingPlanes: surfClip })),
+      h('group', { key: 'main', position: [0, 0, Z(cv)], visible: mode !== 'cross' },
+        h('mesh', { position: [0, (top * zs) / 2, 0], renderOrder: 1 },
+          h('planeGeometry', { args: [xr[1] - xr[0], top * zs] }), basic(curtainRef, col.curtain)),
+        h('lineSegments', { geometry: mainGrid, renderOrder: 2 },
+          h('lineBasicMaterial', { ref: gridRef, color: col.grid, transparent: true, depthWrite: false })),
+        h('lineSegments', { geometry: mainFrame, renderOrder: 3 }, frameMat()),
+        ...info.bands.slice(0, 3).map(([a, b], k) => h('mesh', { key: `b${jc}-${k}`, position: [(X(a) + X(b)) / 2, (top * zs) / 2, 0],
+          renderOrder: 2 }, h('planeGeometry', { args: [b - a, top * zs] }), basic(bandRefs[k], col.band))),
+        ...mainRuns.map((r, k) => h(PolyTube, { key: `p${jc}-${k}`, points: r, radius: 0.016, color: col.curve })),
+        ...(onLine ? [] : info.dips.map(([x, u], k) => ring(`d${jc}-${k}`, [X(x), u * zs, 0], 0))),
+        onLine ? h('lineSegments', { key: 'lead', geometry: goalLead, renderOrder: 3 },
+          h('lineBasicMaterial', { color: pal.ink, transparent: true, depthWrite: false })) : null),
+      h('group', { key: 'cross', position: [X(xc), 0, 0], visible: mode === 'cross' },
+        h('mesh', { position: [0, (top * zs) / 2, 0], rotation: [0, Math.PI / 2, 0], renderOrder: 1 },
+          h('planeGeometry', { args: [yr[1] - yr[0], top * zs] }), basic(cCurtainRef, col.curtain)),
+        h('lineSegments', { geometry: crossGrid, renderOrder: 2 },
+          h('lineBasicMaterial', { ref: cGridRef, color: col.grid, transparent: true, depthWrite: false })),
+        h('lineSegments', { geometry: crossFrame, renderOrder: 3 }, frameMat()),
+        ...data.cross.bands.slice(0, 2).map(([a, b], k) => h('mesh', { key: `cb${k}`, position: [0, (top * zs) / 2, (Z(a) + Z(b)) / 2],
+          rotation: [0, Math.PI / 2, 0], renderOrder: 2 }, h('planeGeometry', { args: [b - a, top * zs] }), basic(cBandRefs[k], col.band))),
+        ...crossRuns.map((r, k) => h(PolyTube, { key: `q${k}`, points: r, radius: 0.016, color: col.cross })),
+        cRing ? ring('cring', [0, crossU(cv) * zs, Z(cv)], Math.PI / 2) : null),
+      h('mesh', { key: 'start', position: [startP[0], startP[1] + 0.035, startP[2]] },
+        h('coneGeometry', { args: [0.04, 0.07, 20] }), h('meshStandardMaterial', { color: pal.ink, clippingPlanes: markClip })),
+      h('mesh', { key: 'goal', position: goalP }, h('octahedronGeometry', { args: [0.075] }),
+        h('meshStandardMaterial', { color: pal.gold, roughness: 0.35, clippingPlanes: markClip })),
+      h('mesh', { key: 'stop', position: stopP }, h('sphereGeometry', { args: [0.045, 20, 14] }),
+        h('meshStandardMaterial', { color: col.min, roughness: 0.45, clippingPlanes: markClip })),
+      ballShown ? h('mesh', { key: 'ball', position: [X(bx), Math.min(bu, top) * zs + 0.05, Z(yLine)] },
+        h('sphereGeometry', { args: [0.05, 20, 14] }),
+        h('meshStandardMaterial', { color: col.ball, roughness: 0.4, clippingPlanes: markClip })) : null,
+    ];
+
+    const pressedLine = mode === 'line';
+    const pressedCross = mode === 'cross';
+    const controls = [
+      h('div', { key: 'views', className: 'fig3d-buttons' },
+        h('button', { type: 'button', 'aria-pressed': pressedLine, onClick: () => go(pressedLine ? 'free' : 'line') },
+          '평면 그림처럼 보기'),
+        h('button', { type: 'button', 'aria-pressed': pressedCross, onClick: () => go(pressedCross ? 'free' : 'cross') },
+          `가로 단면 보기(x = ${fmtFix(xc, 3)})`),
+        h('button', { type: 'button', 'aria-pressed': playing, onClick: play }, playing ? '멈춤' : '공 굴리기')),
+      h(Range, { key: 'c', label: '줄 y =', min: Ls.c0, max: Ls.c0 + (Ls.nc - 1) * Ls.dc, step: Ls.dc, value: cv,
+        list: listId, text: `${cText}m`, valueText: `y = ${cText}m${onLine ? ', 교안 57쪽의 줄' : ''}`, onChange: changeC }),
+      h('datalist', { key: 'dl', id: listId }, h('option', { value: yLine, label: '교안의 줄' })),
+      h(Range, { key: 'time', label: '시간', min: 0, max: tEnd, step: R.dt, value: t, text: `${t.toFixed(2)}초`,
+        valueText: `${t.toFixed(2)}초`, onChange: (v) => { setPlaying(false); setTime(v); } }),
+    ];
+
+    // the readout: the line (its walls, its lowest point, its dips and what 1 cm across the line does), the cross cut,
+    // the ball
+    const f3 = (v) => fmtFix(v, 3);
+    const f5 = (v) => fmtFix(v, 5);
+    const ringMin = Math.min(...stop.ring_U);
+    const lineParts = [`줄 y = ${cText}m${onLine ? '(교안 57쪽의 줄)' : ''}: `,
+      info.bands.length ? `벽을 지나는 구간 ${info.bands.map(([a, b, n]) => `x ${f3(a)}~${f3(b)}m(${n})`).join(', ')}. `
+        : '벽을 지나지 않습니다. ',
+      `가장 낮은 곳 x = ${f3(info.lowest[0])}m, U = ${f3(info.lowest[1])}. `];
+    if (!info.dips.length) lineParts.push('벽 앞(x < 2.5m)에는 우묵한 곳이 없습니다.');
+    for (const [x, u, up, down] of info.dips) {
+      const lo = Math.min(up, down);
+      if (lo > 0 && onLine) {
+        lineParts.push(`우묵한 곳 x = ${f3(x)}m, U = ${f3(u)}: 줄을 가로질러 1cm 옮기면 양쪽 모두 ${f5(lo)} 높아집니다. `
+          + `b08_potential.py가 잰 둘레 1cm 여덟 곳도 모두 더 높아(가장 낮은 곳 ${f5(ringMin)}) 공이 멈추는 곳(국소 최소점)입니다. `);
+      } else if (lo > 0) {
+        lineParts.push(`우묵한 곳 x = ${f3(x)}m, U = ${f3(u)}: 줄을 가로질러 1cm 옮겨도 양쪽 모두 ${f5(lo)} 이상 높아집니다. `);
+      } else {
+        lineParts.push(`우묵한 곳 x = ${f3(x)}m, U = ${f3(u)}: 줄을 가로질러 1cm 옮기면 ${up < down ? 'y가 커지는' : 'y가 작아지는'} `
+          + `쪽으로 ${f5(-lo)} 낮아집니다. 이 줄 위에서만 우묵하고, 공은 그쪽으로 더 내려갑니다. `);
+      }
+    }
+    const [b0, b1] = data.cross.bands;
+    const gm = data.cross.grid_min;
+    const crossParts = [`가로 단면 x = ${f3(xc)}m: ${b0[2]}(y ${f3(b0[0])}~${f3(b0[1])}m)과 ${b1[2]}(y ${f3(b1[0])}~${f3(b1[1])}m) `
+      + `사이에서 가장 낮은 곳은 y = ${f3(gm.y)}m, U = ${f3(gm.U)}입니다. `
+      + Object.entries(data.cross.samples).map(([y, u]) => `y = ${y}m에서는 U = ${f3(u)}`).join(', ')
+      + '입니다. 줄을 따라 보아도 가로질러 보아도 둘레보다 낮고, b08_potential.py가 잰 둘레 1cm 여덟 곳도 모두 더 높아서 '
+      + '공은 여기서 멈춥니다(교안 61~62쪽). '];
+    if (cBand && !onLine) {
+      crossParts.push(`줄 y = ${cText}m는 이 단면에서 ${cBand[2]}(y ${f3(cBand[0])}~${f3(cBand[1])}m) 안을 지납니다.`);
+    } else if (!onLine) {
+      crossParts.push(`줄 y = ${cText}m는 이 단면의 y = ${cText}m${cRing ? '(빈 동그라미)' : ''}를 지나고, 그곳의 높이는 U = ${f3(cU)}입니다.`
+        + (cU > top ? ` 창 위 끝 ${top}보다 높아서 그림에는 표시하지 않습니다.` : ''));
+    }
+    const printedStop = (data.printed['b08_potential.py'][0].match(/위치 \[([^\]]+)\]/) || ['', ''])[1].trim().replace(/\s+/g, ' ');
+    let rollText = `공: ${t.toFixed(2)}초, x = ${f3(bx)}m, y = ${f3(yLine)}m, U = ${f3(bu)}. `;
+    if (!onLine) {
+      rollText = `공은 줄 y = ${yLine}m 위를 굴러갑니다. 막대를 ${yLine}로 두면 보이고, "공 굴리기"를 누르면 막대가 저절로 `
+        + `${yLine}이 됩니다. `;
+    } else if (mode === 'cross') {
+      rollText = `공은 줄 y = ${yLine}m 위를 굴러가므로 가로 단면에서는 그리지 않습니다. "공 굴리기"를 누르면 줄 정면으로 돌아갑니다. `;
+    }
+    const below = h('div', null,
+      h('p', { className: 'fig3d-readout' }, mode === 'cross' ? crossParts.join('') : lineParts.join('')),
+      h('p', { className: 'fig3d-readout' }, rollText,
+        `b08_potential.py와 같은 걸음(0.01초, ${R.steps}걸음)입니다. ${R.still_from_s}초부터는 멈춘 자리 x = ${f3(R.final_x)}m에서 `
+        + `0.01mm 안에 있고, ${R.steps}걸음 내내 y는 ${yLine}에서 벗어나지 않습니다(가장 큰 차이 ${R.y_max_offset}m). `
+        + `b08_potential.py는 60초 뒤 위치를 [${printedStop}]로 찍습니다.`));
+    const help = '"평면 그림처럼 보기"는 카메라를 줄 y = c의 커튼 정면으로 돌려 평면 그림과 같은 모습을 만들고, 한 번 더 누르면 '
+      + '처음의 비스듬한 시점으로 돌아갑니다. "가로 단면 보기"는 줄을 가로지르는 커튼을 세우고 그 정면으로 돌립니다.';
+    return h(Stage, { entry, data, theme, reduced, visible, camera: [-3.05, 3.65, 3.78], target: [-0.25, 0.6, -0.7], dist: [1.5, 20],
+      labels, controls, below, ctlRef, onReset, help }, scene);
+  }
+
   // ---------------------------------------------------------------- root
 
-  const VIEWS = { cspace: CspaceView, bfs: BfsView, potential: PotentialView, navfn: NavfnView, inflate: InflateView,
-    arm3: Arm3View };
+  const VIEWS = { cspace: CspaceView, bfs: BfsView, potential: PotentialView, potcut: PotcutView, navfn: NavfnView,
+    inflate: InflateView, arm3: Arm3View };
 
   function Root({ name, data, entry }) {
     const theme = useSyncExternalStore(themeStore.subscribe, themeStore.get);

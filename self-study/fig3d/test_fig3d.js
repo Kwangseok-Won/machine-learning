@@ -8,7 +8,7 @@ const path = require('path');
 
 const DATA = path.resolve(__dirname, '../robotics/ch13/figures/data');
 const IMG = path.resolve(__dirname, '../robotics/ch13/figures/img');
-const VIEWS = ['cspace', 'bfs', 'potential', 'navfn', 'inflate', 'arm3'];
+const VIEWS = ['cspace', 'bfs', 'potential', 'potcut', 'navfn', 'inflate', 'arm3'];
 const DEG = Math.PI / 180;
 let checks = 0;
 let failures = 0;
@@ -240,6 +240,202 @@ const wallDist = (walls, x, y) => Math.min(...walls.map(([x0, x1, y0, y1]) => Ma
   ok(uErr < 2e-4, `ball path heights recomputed (max error ${uErr})`);
   ok(bp.xy.length === 601 && d.rule_path.xy.length === 601, 'path lengths');
   console.log(`grid ${G.nx}x${G.ny}: height error ${hErr.toExponential(2)}, clipped ${sum(clip)} (inside walls ${sum(inside)})`);
+}
+
+// ---------------------------------------------------------------- potcut (18th session, deck page 57)
+section('potcut');
+{
+  const d = all.potcut;
+  ok(fs.statSync(path.join(DATA, 'potcut.json')).size < 150 * 1024, 'potcut.json under 150 KB');
+  const P = all.potential;
+  ok(JSON.stringify(d.walls) === JSON.stringify(P.walls) && JSON.stringify(d.constants) === JSON.stringify(P.constants)
+    && String(d.start) === String(P.start) && String(d.goal) === String(P.goal), 'same scene as the potential view');
+  const { k_attract: k, eta_repel: eta, d0 } = d.constants;
+  const [gx, gy] = d.goal;
+  // 디귿장면.벽까지 and 퍼텐셜.퍼텐셜 with the same operations in the same order (np.linalg.norm is sqrt(a² + b²))
+  const nearest = (x, y) => {
+    let best = Infinity;
+    let ux = 0;
+    let uy = 0;
+    for (const [x0, x1, y0, y1] of d.walls) {
+      const dx = x - clamp(x, x0, x1);
+      const dy = y - clamp(y, y0, y1);
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < best) { best = dist; ux = dx / Math.max(dist, 1e-9); uy = dy / Math.max(dist, 1e-9); }
+    }
+    return [best, ux, uy];
+  };
+  const U = (x, y) => {
+    let u = 0.5 * k * ((x - gx) ** 2 + (y - gy) ** 2);
+    const w = nearest(x, y)[0];
+    if (w < d0) u += 0.5 * eta * (1 / Math.max(w, 1e-3) - 1 / d0) ** 2;
+    return u;
+  };
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const inWall = (x, y) => nearest(x, y)[0] === 0;
+  const bandsOf = (coords, inside, fixed, alongX) => {  // runs inside a wall, named by the rectangle that covers them
+    const out = [];
+    for (let s = 0; s < inside.length; s++) {
+      if (!inside[s]) continue;
+      let e = s;
+      while (e + 1 < inside.length && inside[e + 1]) e++;
+      const [a, b] = [coords[s], coords[e]];
+      const w = d.walls.findIndex(([x0, x1, y0, y1]) => (alongX ? x0 <= a && b <= x1 && y0 <= fixed && fixed <= y1
+        : y0 <= a && b <= y1 && x0 <= fixed && fixed <= x1));
+      out.push([r6(a), r6(b), w >= 0 ? d.wall_names[w] : '벽']);
+      s = e;
+    }
+    return out;
+  };
+  near(U(...d.start), d.start_U, 1e-9, 'start U');
+  ok(d.goal_U === 0 && d.start[1] === d.goal[1] && d.line.y === d.start[1], 'the line of page 57 joins the start and the goal');
+
+  // the line y = 1 on a 1 mm grid: heights (uint16 over [0, cap]), the wall band, the window crossings, the minimum
+  const L = d.line;
+  const lq = u16(L.u16, L.n);
+  const xs = Array.from({ length: L.n }, (_, i) => r6(L.x0 + i * L.dx));
+  const prof = xs.map((x) => U(x, L.y));
+  const lErr = Math.max(...prof.map((u, i) => Math.abs((lq[i] / 65535) * L.cap - Math.min(u, L.cap))));
+  ok(lErr <= L.cap / 65535 / 2 + 1e-9, `line heights recomputed: max error ${lErr}`);
+  const lIn = xs.map((x) => inWall(x, L.y));
+  ok(JSON.stringify(bandsOf(xs, lIn, L.y, true)) === JSON.stringify(L.bands), `line bands ${JSON.stringify(L.bands)}`);
+  const top = d.window.U[1];
+  const cross4 = [];
+  for (let i = 0; i + 1 < L.n; i++) if ((prof[i] > top) !== (prof[i + 1] > top)) cross4.push([xs[i], xs[i + 1]]);
+  ok(JSON.stringify(cross4) === JSON.stringify(L.crossings), `window crossings ${JSON.stringify(cross4)}`);
+  let kMin = 0;
+  for (let i = 0; i < L.n; i++) if (xs[i] < L.bands[0][0] && prof[i] < prof[kMin]) kMin = i;
+  ok(xs[kMin] === L.grid_min.x && r6(prof[kMin]) === L.grid_min.U, `grid minimum x ${xs[kMin]} U ${prof[kMin]}`);
+  ok(r6(prof[0]) === L.ends[0] && r6(prof[L.n - 1]) === L.ends[1], 'line ends');
+
+  // b08's stop and ring against its own prints
+  const S = d.stop;
+  const sm = printed(d, 'b08_potential.py', /60초 뒤 위치 \[([\d.]+)\s+([\d.]+)\s*\], 목표까지 ([\d.]+)m, 벽까지 ([\d.]+)m/);
+  ok(Number(sm[1]) === Math.round(S.xy[0] * 1000) / 1000 && Number(sm[2]) === S.xy[1], `stop ${S.xy} vs printed [${sm[1]} ${sm[2]}]`);
+  ok(S.to_goal === Number(sm[3]) && S.to_wall === Number(sm[4]), 'stop distances vs printed');
+  const um = printed(d, 'b08_potential.py', /높이: 그 자리 ([\d.]+), 둘레 1cm 중 가장 낮은 곳 ([\d.]+)/);
+  ok(S.U.toFixed(5) === um[1] && Math.min(...S.ring_U).toFixed(5) === um[2], `stop U ${S.U} and ring ${Math.min(...S.ring_U)} vs printed`);
+  near(U(...S.xy), S.U, 1e-6, 'stop U recomputed');
+  ok(Math.abs(S.xy[0] - L.grid_min.x) < 1e-3 && Math.abs(S.U - L.grid_min.U) < 1e-6, 'the stop is the grid minimum of the line');
+  {
+    const rise = Math.min(...S.ring_U) - S.U;
+    near(rise, S.ring_rise_min, 1e-6, 'ring rise');
+    ok(rise > 0 && printed(d, 'b08_potential.py', /둘레 여덟 곳이 모두 더 높은가\? (True|False)/)[1] === 'True', 'all eight ring points higher');
+    // b08's 둘레: 위치 + 0.01 (cos a, sin a) for a = 2πi/8 (np.linspace(0, 2π, 8, endpoint=False)); S.xy keeps 6 decimals
+    const ringErr = Math.max(...S.ring_U.map((u, i) => {
+      const a = i * ((2 * Math.PI) / 8);
+      return Math.abs(U(S.xy[0] + 0.01 * Math.cos(a), S.xy[1] + 0.01 * Math.sin(a)) - u);
+    }));
+    ok(S.ring_U.length === 8 && ringErr <= 2e-6, `ring heights recomputed: max error ${ringErr}`);
+  }
+
+  // the ball: b08's loop again (내리막, 속도_제한, 0.01 s), from the start for 6000 steps; y never leaves 1
+  const R = d.roll;
+  const down = (x, y) => {
+    let fx = k * (gx - x);
+    let fy = k * (gy - y);
+    const [w, ux, uy] = nearest(x, y);
+    if (w < d0) {
+      const dm = Math.max(w, 1e-3);
+      fx += (eta * (1 / dm - 1 / d0)) / dm ** 2 * ux;
+      fy += (eta * (1 / dm - 1 / d0)) / dm ** 2 * uy;
+    }
+    const m = Math.sqrt(fx * fx + fy * fy);
+    return m > R.max_speed ? [fx * (R.max_speed / m), fy * (R.max_speed / m)] : [fx, fy];
+  };
+  let [bx, by] = d.start;
+  const run = [[bx, by]];
+  for (let s = 0; s < R.steps; s++) {
+    const [vx, vy] = down(bx, by);
+    bx += vx * R.dt;
+    by += vy * R.dt;
+    run.push([bx, by]);
+  }
+  ok(run.length === R.steps + 1 && R.x.length === R.n && R.U.length === R.n, 'roll lengths');
+  const xErr = Math.max(...R.x.map((x, i) => Math.abs(x - run[i][0])));
+  const yOff = Math.max(...run.map((p) => Math.abs(p[1] - d.line.y)));
+  ok(xErr <= 5e-7 && yOff === 0 && R.y_max_offset === 0, `roll recomputed: x error ${xErr}, |y - 1| max ${yOff}`);
+  near(run.at(-1)[0], S.xy[0], 5e-7, 'roll ends at b08\'s stop');
+  ok(R.final_x === S.xy[0] && Math.max(...R.U.map((u, i) => Math.abs(u - U(R.x[i], d.line.y)))) <= 2e-6, 'roll heights');
+  let still = R.steps;
+  while (still > 0 && Math.abs(run[still - 1][0] - run.at(-1)[0]) < 1e-5) still--;
+  ok(Math.abs(still * R.dt - R.still_from_s) < 1e-9 && R.still_from_s < (R.n - 1) * R.dt, `still from ${still * R.dt} s`);
+  const pb = P.ball_path;  // the potential view keeps every tenth position of the same loop (4 decimals)
+  ok(pb.xy.every((p) => p[1] === d.line.y) && pb.xy.slice(0, 61).every((p, i) => Math.abs(p[0] - R.x[10 * i]) <= 5e-5), 'roll agrees with the potential view');
+  ok(R.x.every((x, i) => i === 0 || (x >= R.x[i - 1] && x - R.x[i - 1] <= R.max_speed * R.dt + 1e-12)), 'the ball never goes back or faster than the limit');
+
+  // the cut across the line at the stop's x
+  const C = d.cross;
+  const cq = u16(C.u16, C.n);
+  const ys = Array.from({ length: C.n }, (_, i) => r6(C.y0 + i * C.dy));
+  const cprof = ys.map((y) => U(C.x, y));
+  const cErr = Math.max(...cprof.map((u, i) => Math.abs((cq[i] / 65535) * C.cap - Math.min(u, C.cap))));
+  ok(C.x === S.xy[0] && cErr <= C.cap / 65535 / 2 + 1e-9, `cross heights recomputed: max error ${cErr}`);
+  ok(JSON.stringify(bandsOf(ys, ys.map((y) => inWall(C.x, y)), C.x, false)) === JSON.stringify(C.bands), `cross bands ${JSON.stringify(C.bands)}`);
+  let kc = -1;
+  ys.forEach((y, i) => { if (y > C.bands[0][1] && y < C.bands.at(-1)[0] && (kc < 0 || cprof[i] < cprof[kc])) kc = i; });
+  ok(ys[kc] === C.grid_min.y && Math.abs(cprof[kc] - C.grid_min.U) <= 2e-6 && C.grid_min.y === d.line.y, `cross minimum y ${ys[kc]}`);
+  ok(Object.entries(C.samples).every(([y, u]) => Math.abs(U(C.x, Number(y)) - u) <= 2e-6), 'cross samples');
+
+  // the slider lines y = c: heights on 12.5 mm, and the bands, dips and lowest point of a 1 mm scan
+  const Ls = d.lines;
+  const sq = u16(Ls.u16, Ls.nc * Ls.nx);
+  const cs = Array.from({ length: Ls.nc }, (_, j) => r6(Ls.c0 + j * Ls.dc));
+  const xl = Array.from({ length: Ls.nx }, (_, i) => r6(Ls.x0 + i * Ls.dx));
+  let sErr = 0;
+  const infoBad = [];
+  cs.forEach((c, j) => {
+    xl.forEach((x, i) => { sErr = Math.max(sErr, Math.abs((sq[j * Ls.nx + i] / 65535) * Ls.cap - Math.min(U(x, c), Ls.cap))); });
+    const p = xs.map((x) => U(x, c));
+    const ins = xs.map((x) => inWall(x, c));
+    const dips = [];
+    for (let i = 1; i + 1 < xs.length; i++) {
+      if (!ins[i] && xs[i] < 2.5 && p[i] < p[i - 1] && p[i] <= p[i + 1]) {
+        dips.push([xs[i], r6(p[i]), r6(U(xs[i], c + 0.01) - p[i]), r6(U(xs[i], c - 0.01) - p[i])]);
+      }
+    }
+    let lo = 0;
+    p.forEach((u, i) => { if (u < p[lo]) lo = i; });
+    const I = Ls.info[j];
+    const dipsOk = I.dips.length === dips.length && I.dips.every((q, n) => q.every((v, m) => Math.abs(v - dips[n][m]) <= 1.5e-6));
+    if (I.c !== c || JSON.stringify(I.bands) !== JSON.stringify(bandsOf(xs, ins, c, true)) || !dipsOk
+      || I.lowest[0] !== xs[lo] || Math.abs(I.lowest[1] - p[lo]) > 1e-6) infoBad.push(c);
+    near(C.at_lines[j], U(C.x, c), 2e-6, `cross height at line ${c}`);  // C.x keeps 6 decimals of the stop's x
+  });
+  ok(sErr <= Ls.cap / 65535 / 2 + 1e-9, `line stack recomputed: max error ${sErr}`);
+  ok(infoBad.length === 0, `line info recomputed (bad: ${infoBad.join(', ')})`);
+  ok(cs[Ls.line_index] === d.line.y, 'the stack holds the line of the slide');
+  ok(xl.every((x, i) => i % 2 === 1 || sq[Ls.line_index * Ls.nx + i] === lq[Math.round((x - L.x0) / L.dx)]), 'stack row of y = 1 equals the 1 mm line (every 25 mm)');
+  const one = Ls.info[Ls.line_index];
+  ok(one.dips.length === 1 && one.dips[0][0] === L.grid_min.x && one.dips[0][2] > 0 && one.dips[0][3] > 0, 'on y = 1 the dip rises on both sides');
+  const sideways = Ls.info.filter((I) => I.c !== d.line.y && I.dips.some((q) => Math.abs(q[0] - L.grid_min.x) < 2e-3));
+  ok(sideways.length > 0 && sideways.every((I) => I.dips.some((q) => Math.min(q[2], q[3]) < 0)), 'off y = 1 the dip at 1.702 falls on one side');
+
+  // the surface over the room: min(U, 4), cut and inside bits
+  const F = d.surface;
+  const NF = F.nx * F.ny;
+  const fq = u16(F.heights_u16, NF);
+  const cut = bits(F.cut_bits, NF);
+  const fin = bits(F.inside_wall_bits, NF);
+  let fErr = 0;
+  let cutBad = 0;
+  let inBad = 0;
+  for (let i = 0; i < F.nx; i++) {
+    for (let j = 0; j < F.ny; j++) {
+      const x = r6(F.x0 + i * F.dx);
+      const y = r6(F.y0 + j * F.dy);
+      const u = U(x, y);
+      const m = i * F.ny + j;
+      fErr = Math.max(fErr, Math.abs((fq[m] / 65535) * F.top - Math.min(u, F.top)));
+      cutBad += (u > F.top) !== (cut[m] === 1);
+      inBad += inWall(x, y) !== (fin[m] === 1);
+    }
+  }
+  ok(F.top === top && fErr <= F.top / 65535 / 2 + 1e-9, `surface recomputed: max error ${fErr}`);
+  ok(cutBad === 0 && inBad === 0 && sum(cut) === F.cut_cells, `cut bits differ ${cutBad}, inside bits differ ${inBad}`);
+  ok(d.slide.page === 57 && d.slide.title && d.slide.xlabel && d.slide.ylabel && d.deck_pages.includes(57), 'slide words quoted');
+  console.log(`line ${L.n} points: min x ${L.grid_min.x} U ${L.grid_min.U}, band ${JSON.stringify(L.bands)}; roll still from `
+    + `${R.still_from_s} s, |y - 1| max ${yOff}; surface cut ${F.cut_cells} of ${NF}`);
 }
 
 // ---------------------------------------------------------------- navfn (18th session)

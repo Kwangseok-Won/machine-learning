@@ -2,8 +2,8 @@
 "robot estimation and control, day 4" in its supplemented edition path2, 157 pages, text only in the site).
 
 usage: python build.py [--no-code-check]
-  writes ch13.html (a whole HTML document: its head carries the import map of the 3D figures), img/ (the six 2D
-  figures), data/ (the six 3D figure data files), fig3d.js (the 3D figure script) and publish_files.json.
+  writes ch13.html (a whole HTML document: its head carries the import map of the 3D figures), img/ (the seven 2D
+  figures), data/ (the seven 3D figure data files), fig3d.js (the 3D figure script) and publish_files.json.
   --no-code-check skips the comparison of the Python snippets with the class code (for a machine without the course
   repository).
 
@@ -61,7 +61,7 @@ IMPORT_MAP = """<script type="importmap">
 }}
 </script>"""
 
-# The six figure pairs: (alt of the 2D picture, caption of the 2D picture, fallback text of the 3D place, stacked).
+# The seven figure pairs: (alt of the 2D picture, caption of the 2D picture, fallback text of the 3D place, stacked).
 # The fallback stays when a browser has no WebGL or the libraries do not load. arm3 is wide (2000 x 840): its pair
 # is always stacked.
 FALLBACK_HEAD = "이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. "
@@ -78,6 +78,9 @@ FIG_PAIRS = {
     "potential": ("ㄷ자 벽 장면의 퍼텐셜 등고선. 공이 시작에서 굴러 안쪽 벽 앞의 국소 최소점에서 멈춥니다.",
                   "평면 그림: 퍼텐셜 등고선, 공의 내리막 길(빨강 점선), 1장 규칙의 길(주황), 멈춘 곳.",
                   "퍼텐셜을 높이로 세우면 공이 멈춘 곳이 우묵한 곳(국소 최소점)으로 보입니다.", False),
+    "potcut": ("시작 (0, 1)에서 목표 (3, 1)까지 곧은 줄 y = 1 위의 높이 곡선. 안쪽 벽 앞 x = 1.702에 높이 0.907의 우묵한 곳(국소 최소점)이 있고, 벽 띠 x 1.9~2.0에서 곡선이 솟으며, 목표의 높이는 0입니다.",
+               "평면 그림: 교안 57쪽 그림을 수업 함수 퍼텐셜()로 다시 그렸습니다. 곧은 줄 y = 1 위의 높이, 안쪽 벽(회색 띠), 국소 최소점(빨강), 목표(별). 시작 (0, 1)의 높이 4.5는 그림 위 끝 4보다 높습니다. 그래서 교안에 없는 삼각형 표시를 위 가장자리에 더했습니다.",
+               "퍼텐셜 면을 곧은 줄 y = 1을 따라 세운 커튼으로 자르면, 커튼과 면이 만나는 선이 평면 그림의 곡선입니다.", False),
     "navfn": ("목표에서 잰 남은 거리를 색으로 칠한 격자와, 시작에서 목표까지 내려가는 흰 길.",
               "평면 그림: 목표에서 잰 남은 거리(거리장)와 내리막 길.",
               "거리장을 높이로 세우면 목표가 가장 낮고, 어디서든 내려가면 목표에 닿습니다.", False),

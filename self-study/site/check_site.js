@@ -13,10 +13,11 @@
 // the first hit lands on its slide), deck list with covers and page-number links; three slide viewers (--decks,
 // default basics2, ros2, est): nav, lazy images, alt texts, deep links #p<N> landing under the sticky bar, the
 // session jump, page box, next link, text control and search. A slide or thumbnail counts as drawn when the
-// screenshot of its box matches its sprite region (pixel check). A text-only deck (SP/decks/README.md, "글만 옮긴
-// 교안") has no picture: its viewer must show no image, every page's text (or the note of a page without text) in the
-// open, and a link into it must land on a page whose text is on screen; the main page shows it as a text card, and
-// screenshots of the deck list's text-only group and of the last class day are taken.
+// screenshot of its box matches its sprite region (pixel check, the best of crops moved by up to half a pixel).
+// A text-only deck (SP/decks/README.md, "글만 옮긴 교안") has no picture: its viewer must show no image, every
+// page's text (or the note of a page without text) in the open, and a link into it must land on a page whose text
+// is on screen; the main page shows it as a text card, and screenshots of the deck list's text-only group and of the
+// last class day are taken.
 // Slide strips: on every named page that the course index links deck sessions into (the chapter pages), at each
 // width and scheme: the strips are the ones data.json asks for (deck, session, page range, title, under the
 // session's heading); every thumbnail's link, number, alt text and tooltip agree with the deck record and its frame
@@ -394,8 +395,17 @@ function getJson(u) {
         const shot = await load('data:image/png;base64,${png}');
         const sprite = await load(img.currentSrc || img.src);
         const ex = ${JSON.stringify(expect)};
-        const a = lum(shot, box.x, box.y, box.w, box.h);
-        const dist = (r) => { const b = lum(sprite, r.x, r.y, r.w, r.h); let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+        // The box sits at a fraction of a pixel that depends on everything above it, and a slide full of small print
+        // compares worse at one fraction than at another (path page 75 on chapter 13, desktop dark: 4.86 at a top of
+        // .438 px, 10.82 at .969, 2026-12-08). So the crop is also taken moved by up to half a pixel (down -0.5 to 0.5
+        // in steps of 0.25, across -0.5, 0, 0.5), and every region, the box's own and the others alike, is scored by
+        // its best crop. The contrast (sd) is that of the unmoved crop.
+        const crops = [];
+        for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dx of [-0.5, 0, 0.5]) crops.push(lum(shot, box.x + dx, box.y + dy, box.w, box.h));
+        const a = crops[7];
+        const dist = (r) => { const b = lum(sprite, r.x, r.y, r.w, r.h); let best = Infinity;
+          for (const c of crops) { let s = 0; for (let i = 0; i < c.length; i++) s += Math.abs(c[i] - b[i]); best = Math.min(best, s / c.length); }
+          return best; };
         const diff = dist(ex);
         const rest = ${JSON.stringify(others || [])}.filter((r) => r.x !== ex.x || r.y !== ex.y).map(dist);
         const nearest = rest.length ? Math.min(...rest) : null;
@@ -413,7 +423,9 @@ function getJson(u) {
   // little contrast, but a frame that was never painted has none at all. maxDiff is how far the box may be from its
   // region. Thumbnails get 10: they are drawn at about two thirds of their sprite size, and a slide full of small
   // print then differs more (7.94 for urdf28 page 11 at desktop light, the largest of the 298 thumbnails of
-  // chapters 6 and 7 on 2026-11-27). A thumbnail at a wrong cell still fails the comparison with the other cells.
+  // chapters 6 and 7 on 2026-11-27, before pixels() tried crops moved by up to half a pixel; with them, the largest
+  // of the 60 compared on chapter 13 in the four views was 6.3, path page 75 at desktop dark, on 2026-12-08).
+  // A thumbnail at a wrong cell still fails the comparison with the other cells.
   const drawn = (px, minSd = 6, maxDiff = 8) => !px.error && px.loaded && px.inView && px.diff < maxDiff && px.sd > minSd && (px.nearestOther === null || px.diff <= px.nearestOther + 1);
   // The other regions of the sprite that holds a page's image (or thumbnail).
   const sameSprite = (deck, kind, n) => deck.pages.filter((p) => p[kind].sprite === deck.pages[n - 1][kind].sprite).map((p) => p[kind]);

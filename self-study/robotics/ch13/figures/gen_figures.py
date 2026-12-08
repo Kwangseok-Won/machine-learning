@@ -9,7 +9,9 @@ the class scripts save pictures into the current folder, so this script runs the
 The only change made to a class script before running it is its Mac font name ("AppleGothic"), which is
 replaced by a Korean font that exists here, so that the class picture can show its Korean labels.
 
-Views: cspace (16th session), bfs (17th), potential and navfn (18th), inflate (16th) and arm3 (20th).
+Views: cspace (16th session), bfs (17th), potential, potcut and navfn (18th), inflate (16th) and arm3 (20th).
+potcut is the figure of deck page 57 (the height along the straight line y = 1 from the start to the goal),
+drawn again from the class function 퍼텐셜(), with the data of its 3D view (the same cut on the surface U(x, y)).
 inflate and arm3 import MuJoCo: run them with an environment built from the course uv.lock
 (mujoco 4.0.1, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2).
 
@@ -35,9 +37,15 @@ import numpy as np
 from matplotlib import font_manager
 
 HERE = Path(__file__).resolve().parent
-ALL_VIEWS = ["cspace", "bfs", "potential", "navfn", "inflate", "arm3"]
+ALL_VIEWS = ["cspace", "bfs", "potential", "potcut", "navfn", "inflate", "arm3"]
 DPI = 150
 POTENTIAL_CLIP = 3.0  # the wall (obstacle) term of U is cut at this value where it runs off to infinity
+POTCUT_TOP = 4.0  # potcut: the top of the window of deck page 57 (U from 0 to 4); the 3D surface is cut flat here
+POTCUT_CAP = 8.0  # potcut: profiles are stored as uint16 over [0, 8] (the start is 4.5, the room's corners 7.25)
+# The axes of the figure on deck page 57, measured on a 150 dpi render of the page (Ghostscript): the spines sit
+# at x = -0.6 and 3.7 and at U = -0.2 and 4.0 (ticks every 0.5 m and every 1). STATE.md, section p57, has the numbers.
+POTCUT_AXES = {"x": [-0.6, 3.7], "U": [-0.2, 4.0]}
+POTCUT_COLORS = {"curve": "#0b6b70", "wall": "#5b6567", "min": "#c8462e", "grid": "#e6e6e6"}  # sampled on page 57
 FONT_CANDIDATES = ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR")
 
 
@@ -323,6 +331,210 @@ def make_potential(ctx: Context, out: Path) -> tuple[dict, str]:
     return data, summary
 
 
+def scaled_u16(values, top: float) -> str:
+    """uint16 over [0, top]: code = round(min(max(v, 0), top) / top * 65535); 65535 means top or higher."""
+    v = np.clip(np.asarray(values, dtype=float), 0.0, top)
+    return u16_b64(np.round(v / top * 65535))
+
+
+def runs_of(flags) -> list[tuple[int, int]]:
+    """(first, last) index of every run of True."""
+    out, k, n = [], 0, len(flags)
+    while k < n:
+        if flags[k]:
+            s = k
+            while k + 1 < n and flags[k + 1]:
+                k += 1
+            out.append((s, k))
+        k += 1
+    return out
+
+
+def make_potcut(ctx: Context, out: Path) -> tuple[dict, str]:
+    """Deck page 57: the height U along the straight line y = 1 from the start (0, 1) to the goal (3, 1),
+    drawn again from 퍼텐셜(), and the data of its 3D view: the same cut standing on the surface U(x, y)."""
+    pot, scene, robot = ctx.mod("퍼텐셜"), ctx.mod("디귿장면"), ctx.mod("점로봇")
+    g8, printed_b08 = ctx.run("b08_potential.py")
+    g9, printed_b09 = ctx.run("b09_navfn.py")
+    height = pot.퍼텐셜
+    start, goal = np.asarray(scene.시작), np.asarray(scene.목표)
+    assert start[1] == goal[1], "the cut line of page 57 joins the start and the goal"
+    y_line = float(start[1])
+    walls = np.asarray(scene.벽들)
+    wall_names = ["안쪽 벽", "위 팔", "아래 팔"]  # the comments of 디귿장면.벽들, in its order
+    assert len(walls) == len(wall_names)
+
+    def at(x, y) -> float:
+        return float(height(np.array([x, y])))
+
+    def in_wall(x, y) -> bool:
+        return scene.벽까지(np.array([x, y]))[0] == 0
+
+    def bands(coords, inside, fixed: float, along_x: bool) -> list:
+        """Intervals of the line inside a wall, each named by the wall rectangle that covers it."""
+        found = []
+        for s, e in runs_of(inside):
+            a, b = float(coords[s]), float(coords[e])
+            name = "벽"
+            for (x0, x1, y0, y1), wall_name in zip(walls, wall_names, strict=True):
+                cover = (x0 <= a and b <= x1 and y0 <= fixed <= y1) if along_x else (y0 <= a and b <= y1 and x0 <= fixed <= x1)
+                if cover:
+                    name = wall_name
+                    break
+            found.append([round(a, 4), round(b, 4), name])
+        return found
+
+    # the line of page 57 on a 1 mm grid (the curve of the plane picture)
+    xs = np.round(-0.5 + 0.001 * np.arange(4001), 6)
+    prof = np.array([at(x, y_line) for x in xs])
+    inside = np.array([in_wall(x, y_line) for x in xs])
+    line_bands = bands(xs, inside, y_line, True)
+    k_min = int(np.argmin(np.where(xs < line_bands[0][0], prof, np.inf)))  # the lowest point before the wall
+    crossings = [[float(xs[k]), float(xs[k + 1])] for k in np.flatnonzero(np.diff((prof > POTCUT_TOP).astype(int)))]
+
+    # b08's run: its final position and its eight points 1 cm around it; the positions of the same loop, which
+    # b09_navfn.py records (6000 steps of 0.01 s, 속도_제한(내리막(위치)) * 0.01, as in b08_potential.py)
+    stop = np.asarray(g8["위치"], dtype=float)
+    path = np.asarray(g9["퍼텐셜_길"], dtype=float)
+    assert len(path) == 6001 and np.array_equal(path[-1], stop), "b09 records the loop of b08"
+    y_off = float(np.abs(path[:, 1] - y_line).max())
+    x_end = float(path[-1, 0])
+    moving = np.flatnonzero(np.abs(path[:, 0] - x_end) >= 1e-5)
+    still_from = (int(moving[-1]) + 1) * 0.01 if len(moving) else 0.0
+    roll_n = 601  # 0 to 6 s: the ball has stopped (within 0.01 mm) long before
+    after = float(np.abs(path[roll_n - 1:, 0] - x_end).max())
+    roll_u = [at(*p) for p in path[:roll_n]]
+    ring = np.asarray(g8["둘레"], dtype=float)
+    ring_u = [at(*p) for p in ring]
+    stop_u = at(*stop)
+    assert min(ring_u) > stop_u
+
+    # the cross cut through the stop, across the line (x fixed at b08's final x), on a 1 mm grid
+    x_cross = float(stop[0])
+    ys = np.round(-0.5 + 0.001 * np.arange(3001), 6)
+    cprof = np.array([at(x_cross, y) for y in ys])
+    cinside = np.array([in_wall(x_cross, y) for y in ys])
+    cross_bands = bands(ys, cinside, x_cross, False)
+    corridor = (ys > cross_bands[0][1]) & (ys < cross_bands[-1][0])
+    k_cmin = int(np.argmin(np.where(corridor, cprof, np.inf)))
+
+    # cut lines y = c for the slider: stored on a 12.5 mm grid; bands and dips found on a 1 mm grid
+    cs = np.round(-0.5 + 0.05 * np.arange(61), 6)
+    xl = np.round(-0.5 + 0.0125 * np.arange(321), 6)
+    stack, info = [], []
+    for c in cs:
+        stack.append([at(x, c) for x in xl])
+        p = np.array([at(x, c) for x in xs])
+        ins = np.array([in_wall(x, c) for x in xs])
+        dips = []
+        for k in range(1, len(xs) - 1):
+            if not ins[k] and xs[k] < 2.5 and p[k] < p[k - 1] and p[k] <= p[k + 1]:
+                x = float(xs[k])
+                dips.append([x, round(float(p[k]), 6), round(at(x, c + 0.01) - p[k], 6), round(at(x, c - 0.01) - p[k], 6)])
+        lo = int(np.argmin(p))
+        info.append({"c": float(c), "bands": bands(xs, ins, float(c), True), "dips": dips,
+                     "lowest": [float(xs[lo]), round(float(p[lo]), 6)]})
+    k_line = int(np.flatnonzero(cs == y_line)[0])
+    assert np.allclose(stack[k_line], [at(x, y_line) for x in xl])
+
+    # the surface over the room (the grid of the potential view), cut flat at the window top
+    xg = np.round(np.linspace(-0.5, 3.5, 161), 6)
+    yg = np.round(np.linspace(-0.5, 2.5, 121), 6)
+    surf = np.array([[at(x, y) for y in yg] for x in xg])  # [ix, iy]
+    surf_inside = np.array([[in_wall(x, y) for y in yg] for x in xg])
+    cut = surf > POTCUT_TOP
+
+    def fx(v) -> float:
+        return round(float(v), 6)
+
+    data = {
+        "view": "potcut", "session": 18, "deck": "path2", "deck_pages": [57, 61, 62],
+        "class_files": ["퍼텐셜.py", "디귿장면.py", "점로봇.py", "b08_potential.py", "b09_navfn.py"],
+        "sources": {
+            "line": "퍼텐셜.퍼텐셜((x, 1.0)) for x = -0.5 + 0.001 k, k = 0..4000 (class function, committed code)",
+            "bands": "points where 디귿장면.벽까지(p)[0] == 0, named by the rectangle of 디귿장면.벽들 that covers them",
+            "stop": "b08_potential.py: 위치 after its 6000 steps; ring: its 둘레 (eight points 1 cm around), heights by 퍼텐셜()",
+            "roll": "b09_navfn.py: 퍼텐셜_길, the same loop as b08_potential.py, positions 0.01 s apart (first 6 s kept)",
+            "cross": "퍼텐셜.퍼텐셜((x_stop, y)) for y = -0.5 + 0.001 k, k = 0..3000",
+            "lines": "퍼텐셜.퍼텐셜((x, c)) for c = -0.5 + 0.05 j and x = -0.5 + 0.0125 k; bands and dips from a 1 mm scan",
+            "surface": "퍼텐셜.퍼텐셜((x, y)) on the 0.025 m grid of the potential view, shown as min(U, 4)",
+            "slide": "deck path2 page 57: title, axis labels and marks quoted; axes measured on a 150 dpi render",
+        },
+        "constants": {"k_attract": pot.당김, "eta_repel": pot.밂, "d0": pot.밂_범위},
+        "walls": rounded(walls, 3), "wall_names": wall_names,
+        "start": rounded(start, 3), "goal": rounded(goal, 3), "start_U": round(at(*start), 6), "goal_U": round(at(*goal), 6),
+        "window": {"x": [float(xs[0]), float(xs[-1])], "U": [0.0, POTCUT_TOP], "slide_axes": POTCUT_AXES},
+        "line": {"y": y_line, "x0": float(xs[0]), "dx": 0.001, "n": len(xs), "cap": POTCUT_CAP,
+                 "u16": scaled_u16(prof, POTCUT_CAP), "bands": line_bands, "crossings": crossings,
+                 "grid_min": {"x": float(xs[k_min]), "U": fx(prof[k_min])}, "ends": [fx(prof[0]), fx(prof[-1])]},
+        "stop": {"xy": [fx(stop[0]), fx(stop[1])], "U": fx(stop_u), "ring_U": [fx(u) for u in ring_u],
+                 "ring_rise_min": fx(min(ring_u) - stop_u), "to_goal": round(float(np.linalg.norm(goal - stop)), 3),
+                 "to_wall": round(float(scene.벽까지(stop)[0]), 3)},
+        "roll": {"dt": 0.01, "steps": len(path) - 1, "n": roll_n, "x": [fx(v) for v in path[:roll_n, 0]],
+                 "U": [fx(u) for u in roll_u], "y_max_offset": y_off, "final_x": fx(x_end),
+                 "still_from_s": round(still_from, 2), "after_6s_max_dx": after, "max_speed": float(robot.최대_속도)},
+        "cross": {"x": fx(x_cross), "y0": float(ys[0]), "dy": 0.001, "n": len(ys), "cap": POTCUT_CAP,
+                  "u16": scaled_u16(cprof, POTCUT_CAP), "bands": cross_bands,
+                  "grid_min": {"y": float(ys[k_cmin]), "U": fx(cprof[k_cmin])},
+                  "samples": {f"{y:.1f}": fx(at(x_cross, y)) for y in (0.6, 1.4)},
+                  "at_lines": [fx(at(x_cross, c)) for c in cs]},  # where each slider line crosses this cut
+        "lines": {"c0": float(cs[0]), "dc": 0.05, "nc": len(cs), "x0": float(xl[0]), "dx": 0.0125, "nx": len(xl),
+                  "cap": POTCUT_CAP, "u16": scaled_u16(np.array(stack), POTCUT_CAP), "line_index": k_line, "info": info},
+        "surface": {"nx": len(xg), "ny": len(yg), "x0": -0.5, "y0": -0.5, "dx": 0.025, "dy": 0.025, "order": "x-major",
+                    "top": POTCUT_TOP, "heights_u16": scaled_u16(surf, POTCUT_TOP), "cut_bits": bits_b64(cut),
+                    "inside_wall_bits": bits_b64(surf_inside), "cut_cells": int(cut.sum())},
+        "printed": {"b08_potential.py": printed_b08, "b09_navfn.py": printed_b09},
+        "slide": {"page": 57, "title": "시작에서 목표까지 곧은 줄 위의 높이: 벽 앞에 웅덩이",
+                  "xlabel": "x (m), y = 1m 줄을 따라", "ylabel": "높이 U"},
+        "labels": {"x": "x (m)", "y": "y (m)", "U": "높이 U", "start": f"시작 ({start[0]:g}, {start[1]:g})",
+                   "goal": f"목표 ({goal[0]:g}, {goal[1]:g})", "min": "국소 최소점", "cut": f"{POTCUT_TOP:g}보다 높은 곳은 {POTCUT_TOP:g}에서 자름"},
+        "title": "곧은 줄 y = 1을 따라 자른 퍼텐셜 면",
+        "caption": "",
+        "alt": "ㄷ자 벽 장면의 퍼텐셜 면을 시작과 목표를 잇는 곧은 줄 y = 1을 따라 세운 커튼으로 자르고, 커튼에 그 줄 위의 높이 곡선을 그린 3차원 그림",
+    }
+    s = data["stop"]
+    data["caption"] = (
+        f"퍼텐셜 면 U(x, y)를 높이로 세우고, 시작 ({start[0]:g}, {start[1]:g})과 목표 ({goal[0]:g}, {goal[1]:g})을 잇는 곧은 줄 "
+        f"y = {y_line:g}에 세로 커튼을 세웠습니다. 커튼 앞쪽의 면은 잘라 냈으므로 커튼과 면이 만나는 선, 곧 잘린 면의 가장자리가 "
+        f"평면 그림의 곡선입니다. \"평면 그림처럼 보기\"를 누르면 카메라가 커튼 정면으로 돌아 평면 그림과 같은 모습이 됩니다. "
+        f"\"가로 단면 보기\"는 멈춘 곳 x = {x_cross:.3f}를 지나며 줄을 가로지르는 커튼을 세웁니다. 가로질러 보아도 "
+        f"y = {ys[k_cmin]:g}이 가장 낮습니다. 막대로 줄 y = c를 옮기면 커튼과 곡선이 함께 바뀌고, 우묵한 곳에서 줄을 가로질러 "
+        f"1cm 옮기면 높이가 어떻게 되는지 그림 아래에 나옵니다. \"공 굴리기\"는 b08_potential.py의 공을 0.01초 걸음 그대로 "
+        f"움직입니다. "
+        f"공은 {still_from:.2f}초쯤 ({s['xy'][0]:.3f}, {s['xy'][1]:g})에서 멈추고, y = {y_line:g} 줄을 한 번도 벗어나지 않습니다. "
+        f"평면 그림과 같은 창을 보여 주므로 높이 {POTCUT_TOP:g}보다 높은 곳(왼쪽 끝과 벽 둘레)은 {POTCUT_TOP:g}에서 평평하게 잘라 "
+        f"옅게 칠했고, 벽 안은 회색입니다.")
+
+    # the plane picture: page 57's figure drawn again from the class function (no part of the slide is used)
+    col = POTCUT_COLORS
+    fig, ax = plt.subplots(figsize=(5.6, 3.4))  # axes about 2:1 like the slide's window and the 3D curtain
+    ax.grid(True, color=col["grid"], linewidth=0.8)
+    ax.set_axisbelow(True)
+    for a, b, _ in line_bands:
+        ax.axvspan(a, b, color=col["wall"], zorder=1, linewidth=0)
+    ax.plot(xs, prof, color=col["curve"], linewidth=2.2, zorder=2)
+    ax.plot(s["xy"][0], s["U"], "o", color=col["min"], markersize=8, zorder=4)
+    ax.annotate(f"{data['labels']['min']} ({s['xy'][0]:.3f}, {s['xy'][1]:.1f})\n높이 {s['U']:.3f}", (s["xy"][0], s["U"]),
+                xytext=(0.0, 0.3), textcoords="data", color=col["min"], fontsize=8.5, ha="left", va="center",
+                arrowprops={"arrowstyle": "->", "color": col["min"], "linewidth": 1.0, "shrinkB": 5})
+    ax.plot(goal[0], data["goal_U"], "*", color="gold", markeredgecolor="k", markersize=15, zorder=4)
+    ax.annotate(f"목표: 높이 {data['goal_U']:g}", (goal[0], data["goal_U"]), xytext=(2.55, 1.25), textcoords="data",
+                fontsize=8.5, ha="left", va="center",
+                arrowprops={"arrowstyle": "->", "color": "k", "linewidth": 0.9, "shrinkB": 6})
+    wall_band = line_bands[0]
+    ax.text(wall_band[1] + 0.05, 3.72, f"← {wall_band[2]}", fontsize=8.5, va="center")
+    ax.plot(start[0], POTCUT_AXES["U"][1], "^", color="k", markersize=6, clip_on=False, zorder=5)
+    ax.text(-0.55, 3.62, f"{data['labels']['start']}\n높이 {data['start_U']:g} ↑", fontsize=8, va="center")
+    ax.set(xlim=POTCUT_AXES["x"], ylim=POTCUT_AXES["U"], xticks=np.arange(-0.5, 3.51, 0.5), yticks=range(5),
+           title=data["slide"]["title"], xlabel=data["slide"]["xlabel"], ylabel=data["slide"]["ylabel"])
+    style_axes(ax)
+    save(fig, out / "img" / "potcut.png")
+    summary = (f"potcut: line min {xs[k_min]:.3f} U {prof[k_min]:.5f} (b08 {np.round(stop, 3).tolist()} U {stop_u:.5f}), "
+               f"bands {line_bands}, crossings {crossings}, roll |y-1| max {y_off}, still from {still_from:.2f} s, "
+               f"cross min y {ys[k_cmin]:.3f} U {cprof[k_cmin]:.5f}, surface cut {int(cut.sum())} cells")
+    return data, summary
+
+
 def make_navfn(ctx: Context, out: Path) -> tuple[dict, str]:
     scene = ctx.mod("디귿장면")
     g, printed = ctx.run("b09_navfn.py")
@@ -500,8 +712,8 @@ def make_arm3(ctx: Context, out: Path) -> tuple[dict, str]:
     return data, summary
 
 
-MAKERS = {"cspace": make_cspace, "bfs": make_bfs, "potential": make_potential, "navfn": make_navfn,
-          "inflate": make_inflate, "arm3": make_arm3}
+MAKERS = {"cspace": make_cspace, "bfs": make_bfs, "potential": make_potential, "potcut": make_potcut,
+          "navfn": make_navfn, "inflate": make_inflate, "arm3": make_arm3}
 
 
 def main() -> None:

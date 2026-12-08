@@ -68,7 +68,7 @@ ok((html.match(/<script type="module" src="fig3d.js"><\/script>/g) || []).length
 const pub = JSON.parse(fs.readFileSync(path.join(here, 'publish_files.json'), 'utf8'));
 const pngSize = (p) => { const b = fs.readFileSync(p); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const pairs = [...html.matchAll(/<div class="fig-pair[^"]*" id="fig-(\w+)">([\s\S]*?)<\/div>\n<\/div>/g)];
-ok(pairs.length === 6, `${pairs.length} figure pairs (want 6)`);
+ok(pairs.length === 7, `${pairs.length} figure pairs (want 7)`);
 const loaded = new Set(['fig3d.js']);
 for (const [, key, body] of pairs) {
   const img = body.match(/<img src="(img\/\w+\.png)" width="(\d+)" height="(\d+)" alt="([^"]+)"/);

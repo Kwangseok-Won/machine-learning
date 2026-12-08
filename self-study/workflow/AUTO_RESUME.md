@@ -278,7 +278,7 @@ Log of the launches:
 - 2026-12-08 13:10, task `w3a0jj2aq`, run `wf_ec15c1bb-c9c`, waiter `b0molzvtr`, cron job `98266ade` (armed first, every three hours at :41; the scheduler named 16:11 as its first firing). The prompts say the learner's messages came "between about 12:20 and 13:20" and that the plan was told "at about 13:35": guesses written before the clock was read (the launch was at 13:10). They stay as they are, because a changed prompt would make finished calls run again.
 - 2026-12-08 16:59, the cron job's first firing (16:11) had found `RUNNING` with 7 of 9 stages; the task notification at 16:59 found `DONE` (9 of 9, `RUN_STATE_COMPLETE`, 2.43 million tokens, 3 h 49 min). Step 4 was done: cron job `98266ade` deleted at 16:59, the waiter ended by itself, `workflow/site-1208b.reports.json` written at 17:00 from the journal, `R/published.json` and `site/STATE.md` name version 39 (`1796716634-3121`), viewer checks in Edge 17:01 to 17:07 (`site/REVIEW.md`, section "판 39"), records in `CLAUDE.md` and `HANDOFF.md`.
 
-## The run p57-fig (since 2026-12-08 about 19:30)
+## The run p57-fig (2026-12-08 19:27 to 21:41, finished: site version 42)
 
 On 2026-12-08 at about 19:15 the learner asked (verbatim in `WORDS` of `workflow/p57-fig.js`) for an r3f view beside the figure of `path2` page 57 (session 18, section 13.3, the height along the straight line from the start (0, 1) to the goal (3, 1), with the dip in front of the inner wall). The page's pair `potential` shows the whole room (contour map and surface), so the run makes a seventh pair `potcut` on the chapter 13 page: page 57's figure drawn again from the class function, and a 3D view of the same cut on the surface.
 
@@ -302,6 +302,7 @@ Files: args `workflow/p57-fig.args.json` (all three stages pinned to `opus` from
 Log of the launches:
 
 - 2026-12-08 19:27, task `wxp5cf876`, run `wf_fcb7e0e2-597`, waiter `bacmniz4h`, cron job `a3aa9ac8` (armed first, every three hours at :17; the scheduler named 21:47 as its first firing). Before the launch a stub run (`scratchpad/site-1208b/stub.js` on this script; prompts in `scratchpad/p57-fig/stub-ok/`) made three calls with a complete run and two with `p57:ref` failing (`RUN_STATE_STOPPED` after wave 1); no prompt held "undefined" or "null".
+- 2026-12-08 21:41, the run finished (`RUN_STATE_COMPLETE`, three stages, 699,724 subagent tokens, 528 tool uses, 2 h 14 min). The main session deleted cron job `a3aa9ac8` at 21:41 and wrote `workflow/p57-fig.reports.json`; one prompt of the cron job still came at 21:47 and found DONE. Step 4: site version 42 (`1796736260-c48d`) at 22:24, four files of `ch13/`; `site/check_site.js` first needed a fix of its pixel comparison (`site/REVIEW.md`, section "판 42").
 
 ## Why the run is built the way it is
 

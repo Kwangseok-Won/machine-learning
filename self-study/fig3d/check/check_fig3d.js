@@ -1,13 +1,17 @@
 // Headless Edge check of the fig3d views, with WebGL drawn by SwiftShader (software).
 // usage: node check/check_fig3d.js <root dir to serve> <page path under root> <out dir> [--smoke]
-//        [--widths=1280,400] [--themes=light,dark] [--page]
+//        [--widths=1280,400] [--themes=light,dark] [--page] [--views=potcut,...]
 // --page is for a chapter page or its site copy: it emulates reduced motion (chapter pages scroll
 // smoothly, so scrollIntoView would not land before the drag) and allows cdnjs (MathJax) and Google
 // Fonts, which every chapter page loads. Without it the check is the one written for fig3d/demo.html.
+// --views starts and checks only the named views (the fallback check without WebGL still covers all).
 // Serves <root> on 127.0.0.1, loads the page at 1280 and 400 px in light and dark, and checks: console errors
 // and warnings, failed requests, one React and one three.js URL, every canvas draws, a drag turns the view,
 // arrow keys turn it, the fold control changes the surface, the probe, the theme switch, horizontal overflow,
-// and the plain fallback text without WebGL. Screenshots and report.json go to <out dir>. Exit code 1 on failure.
+// the potcut controls (face-on view and its labels clear of the curve, line slider with the dip labels of y = 0.50
+// clear of their curve, cross cut with the line on the profile, inside an arm and above the window, no label over
+// the cross profile, the ball's run) and the plain fallback text without WebGL.
+// Screenshots and report.json go to <out dir>. Exit code 1 on failure.
 // Started from robotics/ch4/page/check_page.js; it differs in the flags (no --disable-gpu) and the checks.
 'use strict';
 const { spawn } = require('child_process');
@@ -22,7 +26,7 @@ const opts = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) =
 }));
 const [rootArg, pageArg, outArg] = argv.filter((a) => !a.startsWith('--'));
 if (!rootArg || !pageArg || !outArg) {
-  console.error('usage: node check_fig3d.js <root> <page under root> <out dir> [--smoke] [--widths=..] [--themes=..] [--page]');
+  console.error('usage: node check_fig3d.js <root> <page under root> <out dir> [--smoke] [--widths=..] [--themes=..] [--page] [--views=..]');
   process.exit(2);
 }
 const root = path.resolve(rootArg);
@@ -31,6 +35,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const widths = String(opts.widths || '1280,400').split(',').map(Number);
 const themes = String(opts.themes || 'light,dark').split(',');
 const pageMode = !!opts.page;
+const only = opts.views ? String(opts.views).split(',') : null;
 const PAGE_ORIGINS = ['https://cdnjs.cloudflare.com/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -165,13 +170,16 @@ window.__chk = {
         await shot(`smoke_${tag}.png`);
       } else {
         // scroll through the page so that every view starts (lazy start), then wait until all are ready
-        const total = await ev('document.querySelectorAll(".fig3d[data-fig]").length');
-        for (let i = 0; i < total; i++) {
+        const figs = await ev('[...document.querySelectorAll(".fig3d[data-fig]")].map((e) => e.dataset.fig)');
+        const wanted = figs.map((f, i) => [f, i]).filter(([f]) => !only || only.includes(f));
+        const total = wanted.length;
+        for (const [, i] of wanted) {
           await ev(`document.querySelectorAll('.fig3d[data-fig]')[${i}].scrollIntoView({block: 'center'})`);
           await sleep(400);
         }
         for (let i = 0; i < 80; i++) {
-          const ok = await ev(`(() => { const v = (window.__fig3d && window.__fig3d.views) || {}; return Object.keys(v).length >= ${total} && Object.values(v).every((x) => x.ready); })()`);
+          const ok = await ev(`(() => { const v = (window.__fig3d && window.__fig3d.views) || {};
+            return ${JSON.stringify(wanted.map(([f]) => f))}.every((f) => v[f] && v[f].ready); })()`);
           if (ok) break;
           await sleep(500);
         }
@@ -189,12 +197,12 @@ window.__chk = {
         if (run.page.scrollW > run.page.clientW + 1) fail(`${tag}: horizontal scroll ${run.page.scrollW} > ${run.page.clientW}`);
         if (run.page.badImgs) fail(`${tag}: ${run.page.badImgs} broken images`);
         if (run.page.foreign.length) fail(`${tag}: loaded from outside the page and cdn.jsdelivr.net/npm: ${run.page.foreign.join(' ')}`);
-        if (run.page.views.length < total) fail(`${tag}: only ${run.page.views.length} of ${total} views ready`);
+        const names = run.page.views.filter((n) => !only || only.includes(n));
+        if (names.length < total) fail(`${tag}: only ${names.length} of ${total} views ready`);
         const reactBad = run.page.reactUrls.filter((u) => !/\/npm\/react@19\.3\.1\/(\+esm|jsx-runtime\/\+esm)$|\/npm\/react-dom@19\.3\.1\/(client\/)?\+esm$/.test(u));
         if (reactBad.length) fail(`${tag}: other React URLs loaded: ${reactBad.join(' ')}`);
         const threeBad = run.page.threeUrls.filter((u) => !/\/npm\/three@0\.182\.0\//.test(u));
         if (threeBad.length) fail(`${tag}: other three URLs loaded: ${threeBad.join(' ')}`);
-        const names = run.page.views;
         for (const name of names) {
           const v = {};
           const sel = `window.__fig3d.views[${JSON.stringify(name)}]`;
@@ -265,6 +273,152 @@ window.__chk = {
             v.direct = await ev(`(async () => { ${sel}.api.setRun('direct'); ${sel}.api.setTime(0.066); await __chk.frames(4); return ${sel}.el.querySelector('.fig3d-readout').textContent; })()`);
             if (!/닿음/.test(v.direct)) fail(`${tag} arm3: contact not shown at 0.066 s: ${v.direct}`);
             await shot(`${tag}_${name}_direct.png`);
+          }
+          if (name === 'potcut') {
+            // the controls are clicked and keyed as a reader would; the api only reads the state and sets the time
+            const P = {};
+            const settle = async () => { await sleep(pageMode ? 300 : 1300); await ev(`(async () => { ${sel}.invalidate(); await __chk.frames(4); })()`); };
+            const look = async (file) => {
+              const r = await ev(`(async () => ({ state: ${sel}.api.state(), s: await __chk.stats(${sel}.canvas),
+                text: [...${sel}.el.querySelectorAll('.fig3d-readout')].map((p) => p.textContent).join(' | '),
+                pressed: [...${sel}.el.querySelectorAll('.fig3d-controls button')].map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')) }))()`);
+              if (file) await shot(`${tag}_${name}_${file}.png`);
+              return r;
+            };
+            const click = (label) => ev(`(() => { const b = [...${sel}.el.querySelectorAll('.fig3d-controls button')].find((x) => x.textContent.startsWith(${JSON.stringify(label)}));
+              if (!b) return false; b.click(); return true; })()`);
+            const near = (a, b, tol) => Math.abs(a - b) <= tol;
+            await ev(`(async () => { ${sel}.el.querySelector('.fig3d-reset').click(); await __chk.frames(4); })()`);
+            await settle();
+            P.free = await look(null);
+            if (P.free.state.mode !== 'free' || P.free.state.c !== 1) fail(`${tag} potcut: reset did not give the free view at c = 1 ${JSON.stringify(P.free.state)}`);
+            if (!/양쪽 모두 0\.00005 높아집니다/.test(P.free.text) || !/0\.90750/.test(P.free.text)) fail(`${tag} potcut: line readout at c = 1 wrong: ${P.free.text}`);
+            const help = await ev(`${sel}.el.querySelector('.fig3d-help').textContent`);
+            if (!/평면 그림처럼 보기/.test(help)) fail(`${tag} potcut: the help line does not name the face-on button`);
+            // face-on: the camera looks straight along -z at the curtain y = 1, which is then nearly opaque
+            if (!await click('평면 그림처럼 보기')) fail(`${tag} potcut: no face-on button`);
+            await settle();
+            P.line = await look('line');
+            const L = P.line.state;
+            const straight = L.camera && near(L.camera[0], L.target[0], 1e-3) && near(L.camera[1], L.target[1], 1e-3) && L.camera[2] > L.target[2];
+            if (L.mode !== 'line' || !straight || L.face.main < 0.99) fail(`${tag} potcut: face-on view not reached ${JSON.stringify(L)}`);
+            if (JSON.stringify(L.clip.slice(0, 3)) !== JSON.stringify([0, 0, -1])) fail(`${tag} potcut: line mode clip plane ${L.clip}`);
+            if (!P.line.pressed.some((p) => p.startsWith('평면 그림처럼 보기=true'))) fail(`${tag} potcut: face-on button not pressed ${P.line.pressed}`);
+            if (P.line.s.hash === P.free.s.hash) fail(`${tag} potcut: face-on view looks like the free view`);
+            // face-on, no scene label may cover the drawn profile: kind 'line' is the curve y = 1 of the slide (mode line,
+            // c = 1), 'lines' the curve of the line y = c (mode line, c not 1), 'cross' the cross profile at x = 1.702
+            // (mode cross). The profile (the polyline through the data points, U <= 4) is put on the screen through two
+            // tick labels per axis, and every visible label box except the ticks is tested against it
+            const coverOf = (kind) => ev(`(async () => { const v = ${sel};
+              const d = await (await fetch(v.el.dataset.src)).json(); const Ls = d.lines;
+              const jc = Math.round((v.api.state().c - Ls.c0) / Ls.dc);
+              const M = { t: ['mx-0.5', 'mx3.5', 'mu0', 'mu4'], span: d.window.x, skip: /^m[xu]-?[\\d.]/ };
+              const P = { line: { ...M, b64: d.line.u16, off: 0, n: d.line.n, a0: d.line.x0, step: d.line.dx, cap: d.line.cap },
+                lines: { ...M, b64: Ls.u16, off: jc * Ls.nx, n: Ls.nx, a0: Ls.x0, step: Ls.dx, cap: Ls.cap },
+                cross: { t: ['cy-0.5', 'cy2.5', 'cu0', 'cu4'], span: [d.cross.y0, d.cross.y0 + (d.cross.n - 1) * d.cross.dy],
+                  skip: /^c[yu]-?[\\d.]/, b64: d.cross.u16, off: 0, n: d.cross.n, a0: d.cross.y0, step: d.cross.dy, cap: d.cross.cap } }['${kind}'];
+              const by = Uint8Array.from(atob(P.b64), (c) => c.charCodeAt(0)); const dv = new DataView(by.buffer);
+              const U = (i) => (dv.getUint16(2 * (P.off + i), true) / 65535) * P.cap;
+              const at = (id) => { const el = v.el.querySelector('.fig3d-label[data-id="' + id + '"]');
+                const m = el && /translate\\(([-\\d.]+)px, ([-\\d.]+)px\\)/.exec(el.style.transform); return m ? [Number(m[1]), Number(m[2])] : null; };
+              const aL = at(P.t[0]); const aR = at(P.t[1]); const u0 = at(P.t[2]); const u4 = at(P.t[3]);
+              if (!aL || !aR || !u0 || !u4) return ['tick labels missing'];
+              const sx = (aR[0] - aL[0]) / (P.span[1] - P.span[0]); const su = (u0[1] - u4[1]) / d.window.U[1];
+              const lay = v.el.querySelector('.fig3d-labels').getBoundingClientRect(); const out = [];
+              for (const el of v.el.querySelectorAll('.fig3d-label')) {
+                if (el.style.visibility !== 'visible' || P.skip.test(el.dataset.id)) continue;
+                const r = el.getBoundingClientRect(); let n = 0;
+                for (let i = 1; i < P.n; i++) {
+                  const q0 = U(i - 1); const q1 = U(i);
+                  if (q0 > d.window.U[1] || q1 > d.window.U[1]) continue;  // the drawn runs stop where U > 4
+                  for (let s = 0; s < 4; s++) {
+                    const a = P.a0 + (i - 1 + s / 4) * P.step; const u = q0 + ((q1 - q0) * s) / 4;
+                    const px = lay.left + aL[0] + (a - P.span[0]) * sx; const py = lay.top + u0[1] - u * su;
+                    if (px >= r.left && px <= r.right && py >= r.top && py <= r.bottom) n++;
+                  }
+                }
+                if (n) out.push(el.dataset.id + ' ' + n);
+              }
+              return out; })()`);
+            P.cover = await coverOf('line');
+            if (!Array.isArray(P.cover) || P.cover.length) fail(`${tag} potcut: face-on labels cover the curve ${JSON.stringify(P.cover)}`);
+            // the line slider by keyboard: four steps down to y = 0.80, where the dip is only a dip of the line
+            await ev(`${sel}.el.querySelector('.fig3d-range input').focus()`);
+            for (let k = 0; k < 4; k++) await key('ArrowLeft', 'ArrowLeft', 37);
+            await settle();
+            P.c080 = await look('c080');
+            if (P.c080.state.c !== 0.8) fail(`${tag} potcut: slider keys gave c = ${P.c080.state.c}`);
+            if (!near(P.c080.state.target[2], 0.2, 1e-6) || !near(P.c080.state.camera[0], P.c080.state.target[0], 1e-3)) fail(`${tag} potcut: the camera did not follow the curtain ${JSON.stringify(P.c080.state)}`);
+            if (!/y가 커지는 쪽으로 0\.00195 낮아집니다/.test(P.c080.text)) fail(`${tag} potcut: readout at c = 0.8 wrong: ${P.c080.text}`);
+            if (P.c080.s.hash === P.line.s.hash) fail(`${tag} potcut: moving the line did not change the view`);
+            // six more steps down to y = 0.50, which has two dips (x 0.87 and 1.80, beside the wall): their labels may
+            // not cover the curve of that line; then back up to y = 0.80
+            for (let k = 0; k < 6; k++) await key('ArrowLeft', 'ArrowLeft', 37);
+            await settle();
+            P.c050 = { c: (await ev(`${sel}.api.state()`)).c, dips: await ev(`[...${sel}.el.querySelectorAll('.fig3d-label[data-id^="md"]')].filter((el) => el.style.visibility === 'visible').length`),
+              cover: await coverOf('lines') };
+            if (P.c050.c !== 0.5 || P.c050.dips !== 2 || !Array.isArray(P.c050.cover) || P.c050.cover.length) fail(`${tag} potcut: dip labels at y = 0.50 ${JSON.stringify(P.c050)}`);
+            for (let k = 0; k < 6; k++) await key('ArrowRight', 'ArrowRight', 39);
+            await settle();
+            if ((await ev(`${sel}.api.state()`)).c !== 0.8) fail(`${tag} potcut: slider keys did not return to y = 0.80`);
+            // the cross cut at the stop: its own curtain, faced from +x; the lowest point between the arms is y = 1
+            if (!await click('가로 단면 보기')) fail(`${tag} potcut: no cross-cut button`);
+            await settle();
+            P.cross = await look('cross');
+            const C = P.cross.state;
+            if (C.mode !== 'cross' || C.face.cross < 0.99 || !(C.camera[0] > C.target[0]) || !near(C.camera[2], C.target[2], 1e-3)) fail(`${tag} potcut: cross view not reached ${JSON.stringify(C)}`);
+            if (JSON.stringify(C.clip.slice(0, 3)) !== JSON.stringify([-1, 0, 0])) fail(`${tag} potcut: cross mode clip plane ${C.clip}`);
+            if (!/가장 낮은 곳은 y = 1\.000m, U = 0\.907/.test(P.cross.text)
+              || !/줄 y = 0\.80m는 이 단면의 y = 0\.80m\(빈 동그라미\)를 지나고, 그곳의 높이는 U = 0\.927입니다/.test(P.cross.text)) fail(`${tag} potcut: cross readout wrong: ${P.cross.text}`);
+            // the ring where the line y = c meets the cut has no scene label (one covered the profile); no label may
+            // cover the cross profile at y = 0.80 or at y = 0.00, where the profile is flattest beside the ring
+            P.crossRing = { c080: P.cross.state.ring };
+            P.crossCover = { c080: await coverOf('cross') };
+            // the line inside the lower arm (y = 0.35) and above the window (y = 0.25): no ring, a sentence instead
+            await ev(`${sel}.el.querySelector('.fig3d-range input').focus()`);
+            for (let k = 0; k < 9; k++) await key('ArrowLeft', 'ArrowLeft', 37);
+            await settle();
+            P.c035 = await look('cross_c035');
+            P.crossRing.c035 = P.c035.state.ring;
+            if (P.c035.state.c !== 0.35 || !/줄 y = 0\.35m는 이 단면에서 아래 팔\(y 0\.300~0\.400m\) 안을 지납니다/.test(P.c035.text) || P.crossRing.c035) fail(`${tag} potcut: cross cut with the line inside the arm: ${P.c035.text}`);
+            for (let k = 0; k < 2; k++) await key('ArrowLeft', 'ArrowLeft', 37);
+            await settle();
+            P.c025 = await look(null);
+            P.crossRing.c025 = P.c025.state.ring;
+            if (P.c025.state.c !== 0.25 || !/U = 4\.186입니다\. 창 위 끝 4보다 높아서/.test(P.c025.text) || /빈 동그라미/.test(P.c025.text) || P.crossRing.c025 || !P.crossRing.c080) fail(`${tag} potcut: cross ring ${JSON.stringify(P.crossRing)}: ${P.c025.text}`);
+            for (let k = 0; k < 5; k++) await key('ArrowLeft', 'ArrowLeft', 37);
+            await settle();
+            P.c000 = await look(null);
+            P.crossRing.c000 = P.c000.state.ring;
+            P.crossCover.c000 = await coverOf('cross');
+            if (P.c000.state.c !== 0 || !P.crossRing.c000 || !/줄 y = 0\.00m는 이 단면의 y = 0\.00m\(빈 동그라미\)를 지나고/.test(P.c000.text)) fail(`${tag} potcut: cross ring at y = 0: ${P.c000.text}`);
+            if (Object.values(P.crossCover).some((c) => !Array.isArray(c) || c.length)) fail(`${tag} potcut: labels cover the cross profile ${JSON.stringify(P.crossCover)}`);
+            // the ball: play from the cross view goes back to the line y = 1 face-on, then pause and set times
+            if (!await click('공 굴리기')) fail(`${tag} potcut: no play button`);
+            await sleep(1600);
+            P.play = await look('roll');
+            if (P.play.state.mode !== 'line' || P.play.state.c !== 1 || !(P.play.state.t > 0.3)) fail(`${tag} potcut: play did not run the ball on y = 1 ${JSON.stringify(P.play.state)}`);
+            await click('멈춤');
+            const t1 = (await ev(`${sel}.api.state()`)).t;
+            await sleep(400);
+            const t2 = (await ev(`${sel}.api.state()`)).t;
+            if (t1 !== t2) fail(`${tag} potcut: pause did not stop the ball (${t1} then ${t2})`);
+            P.times = {};
+            for (const tt of [0, 2, 6]) {
+              P.times[tt] = await ev(`(async () => { ${sel}.api.setTime(${tt}); await __chk.frames(4);
+                return [...${sel}.el.querySelectorAll('.fig3d-readout')][1].textContent; })()`);
+            }
+            if (!/x = 0\.000m, y = 1\.000m, U = 4\.500/.test(P.times[0]) || !/x = 1\.702m, y = 1\.000m, U = 0\.907/.test(P.times[6])
+              || !/3\.62초부터/.test(P.times[6]) || !/\[1\.702 1\.\]/.test(P.times[6])) fail(`${tag} potcut: ball readout wrong ${JSON.stringify(P.times)}`);
+            // back: the face-on button again returns to the free view, and 처음 시점 keeps it there
+            await click('평면 그림처럼 보기');
+            await settle();
+            P.back = await look(null);
+            const B = P.back.state;
+            if (B.mode !== 'free' || ![0, 1, 2].every((k) => near(B.camera[k], B.home[k], 1e-3))) fail(`${tag} potcut: the face-on button did not return to the free view ${JSON.stringify(B)}`);
+            v.potcut = { free: P.free.state, line: P.line.state, cover: P.cover, c080: P.c080.state, cross: P.cross.state,
+              c050: P.c050, crossRing: P.crossRing, crossCover: P.crossCover, play: P.play.state, times: P.times, back: B,
+              texts: { free: P.free.text, c080: P.c080.text, cross: P.cross.text, c035: P.c035.text, c025: P.c025.text, c000: P.c000.text } };
           }
           run.views[name] = v;
         }
