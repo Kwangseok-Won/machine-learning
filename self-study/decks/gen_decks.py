@@ -32,6 +32,16 @@ run that extracts text needs Ghostscript (gswin64c.exe under C:/Program Files/gs
 When only the text rule changed, the text is extracted again and the pictures are kept.
 --sheets DIR writes contact sheets (every page as a numbered thumbnail) for reviewing; they are never published.
 --compare runs xpdf pdftotext on the named decks and writes how its text differs from PDFium's (DIR/compare.json).
+
+Text-only decks (gen_data.DECKS entries with "text_only": True; since 2026-12-08, README.md "글만 옮긴 교안"): the text
+of every page by the same rule, and no picture at all: no slide sprite, no thumbnail, no cover, nothing under img/<id>/
+("sprites" and "thumbs" stay empty lists). Their record also says, page by page, how the three tools compare
+(text_tools: the characters each tool finds once blanks are left out, and whether pdftotext and Ghostscript find the
+chosen text's characters in the same order, in another order or other characters), how many picture objects PDFium
+finds on the page ("pictures"), which pages have fewer than SHORT_PAGE characters besides blanks (short_pages), and
+where personal data was taken out of the text (gen_data.redact: e-mail addresses, chat invitations, names of private
+people; "redacted"). A deck can live outside the course repository's docs folder: its "root" names the folder
+(gen_data.ROOTS), and the record carries that folder. The check for PDFs in neither list covers the docs folder only.
 """
 
 from __future__ import annotations
@@ -61,6 +71,7 @@ sys.path.insert(0, str(SP / "robotics" / "course-index"))
 import gen_data  # noqa: E402  (the deck table of the course index)
 
 DOCS = gen_data.DOCS
+deck_pdf = gen_data.deck_pdf  # a deck's PDF in the folder of its root (gen_data.ROOTS)
 # PDFs in DOCS that the kit leaves out on purpose: no images, no text, no search entry. It is the course index's
 # list, so that the index and the slides cannot disagree; gen_data.py gives the reason and the date for every file.
 # Since 2026-11-27 it holds the two agent special-lecture decks (에이전트특강_1부_슬라이드.pdf and
@@ -121,6 +132,10 @@ def file_facts(pdf: Path) -> dict:
     return {"file": pdf.name, "size": st.st_size, "time": when.isoformat(timespec="seconds"), "sha256": sha256_of(pdf)}
 
 
+SHORT_PAGE = 40  # a text-only deck's page with fewer characters (blanks left out) is a short page (see text_only_record)
+REDACTION_RULE = ("e-mail addresses (except " + ", ".join(sorted(gen_data.EXAMPLE_EMAILS)) + "), chat invitation links and "
+                  f"the names of {len(gen_data.PRIVATE_NAMES_SHA256)} private people (SHA-256 list) are replaced by "
+                  + ", ".join(gen_data.REDACTED.values()))
 TEXT_RULE = ("PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that "
              "pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more "
              "after text of another line takes the pdftotext text if it has the same characters, else the "
@@ -352,6 +367,83 @@ def refresh_text(deck: dict, record: dict) -> dict:
     return fresh
 
 
+def text_only_settings() -> dict:
+    return {"text_only": True, "text": TEXT_RULE, "short_page": SHORT_PAGE, "redaction": REDACTION_RULE,
+            "versions": VERSIONS}
+
+
+def agreement(chosen: str, other: str) -> str:
+    """How another tool's text compares with the chosen text, blanks left out: "same" (the same characters in the
+    same order), "order" (the same characters in another order) or "other" (other characters)."""
+    a, b = compact(chosen), compact(other)
+    if a == b:
+        return "same"
+    return "order" if Counter(a) == Counter(b) else "other"
+
+
+def text_only_current(deck: dict, facts: dict) -> bool:
+    path = DATA / f"{deck['id']}.json"
+    if not path.exists():
+        return False
+    old = json.loads(path.read_text(encoding="utf-8"))
+    return old.get("sha256") == facts["sha256"] and old.get("render") == text_only_settings()
+
+
+def text_only_record(deck: dict) -> dict:
+    """The record of a text-only deck: the text of every page by TEXT_RULE, then without personal data
+    (gen_data.redact), how the three tools compare on each page, and no picture (README.md, "글만 옮긴 교안")."""
+    deck_id = deck["id"]
+    pdf_path = deck_pdf(deck)
+    facts = file_facts(pdf_path)
+    pdf = pdfium.PdfDocument(str(pdf_path))
+    count = len(pdf)
+    if count != deck["pages"]:
+        raise SystemExit(f"gen_decks.py: {deck['file']} has {count} pages; gen_data.py says {deck['pages']}")
+    pw, ph = pdf[0].get_size()
+    pages = []
+    for i in range(count):
+        page = pdf[i]
+        textpage = page.get_textpage()
+        text = clean_text(textpage.get_text_range())
+        broken = interleaved(textpage)
+        textpage.close()
+        pictures = sum(1 for _ in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE]))
+        page.close()
+        pages.append({"n": i + 1, "text": text, "chars": len(text), "pictures": pictures})
+        if broken >= INTERLEAVE_LIMIT:
+            pages[-1]["interleaved"] = broken
+    pdf.close()
+    pdfium_texts = [p["text"] for p in pages]
+    xpdf, gs = xpdf_pages(pdf_path), ghostscript_pages(pdf_path)
+    if len(xpdf) != count:
+        raise SystemExit(f"gen_decks.py: pdftotext gave {len(xpdf)} pages of {pdf_path.name}, PDFium {count}")
+    lists = choose_texts(pages, pdf_path, {"pdftotext": xpdf, "ghostscript": gs})
+    tally = {"pdftotext": Counter(), "ghostscript": Counter()}
+    redacted, removed = [], 0
+    for page, pdfium_text, xpdf_text, gs_text in zip(pages, pdfium_texts, xpdf, gs, strict=True):
+        tools = {"chars": [len(compact(pdfium_text)), len(compact(xpdf_text)), len(compact(gs_text))],
+                 "pdftotext": agreement(page["text"], xpdf_text), "ghostscript": agreement(page["text"], gs_text)}
+        page["tools"] = tools
+        tally["pdftotext"][tools["pdftotext"]] += 1
+        tally["ghostscript"][tools["ghostscript"]] += 1
+        text, n = gen_data.redact(page["text"])
+        if n:
+            page.update(text=text, chars=len(text), redacted=n)
+            redacted.append(page["n"])
+            removed += n
+    both = sum(1 for p in pages if p["tools"]["pdftotext"] == p["tools"]["ghostscript"] == "same")
+    record = {"id": deck_id, "title": deck["name"], "short": deck["short"], **facts,
+              "folder": pdf_path.parent.as_posix(), "page_count": count, "page_size_pt": [round(pw, 2), round(ph, 2)],
+              "render": text_only_settings(), "text_only": True, "sprites": [], "thumbs": [],
+              "image_only": [p["n"] for p in pages if not p["text"]], **lists,
+              "text_tools": {"pdftotext": dict(sorted(tally["pdftotext"].items())),
+                             "ghostscript": dict(sorted(tally["ghostscript"].items())), "both_same": both},
+              "short_pages": [p["n"] for p in pages if len(compact(p["text"])) < SHORT_PAGE],
+              "redacted": {"pages": redacted, "count": removed},
+              "pages": pages}
+    return record
+
+
 def render_deck(deck: dict, sheets: Path | None) -> dict:
     deck_id = deck["id"]
     pdf_path = DOCS / deck["file"]
@@ -492,7 +584,7 @@ def compare(deck_id: str) -> dict:
     """How xpdf pdftotext's text of each page differs from PDFium's, after the same normalisation."""
     record = json.loads((DATA / f"{deck_id}.json").read_text(encoding="utf-8"))
     ours = [p["text"] for p in record["pages"]]
-    theirs = xpdf_pages(DOCS / record["file"])
+    theirs = xpdf_pages(Path(record.get("folder") or DOCS) / record["file"])
     result = {"id": deck_id, "pages": len(ours), "xpdf_pages": len(theirs), "same": 0, "same_without_spaces": 0,
               "same_characters_other_order": 0, "differ": [], "taken_from_pdftotext": record["text_from_pdftotext"]}
     for n, (a, b) in enumerate(zip(ours, theirs, strict=False), start=1):
@@ -517,7 +609,9 @@ def compare(deck_id: str) -> dict:
 
 
 def write_covers(records: list) -> dict:
-    """img/covers.webp: the first page of every deck in one row, for the deck list on the site's main page."""
+    """img/covers.webp: the first page of every deck in one row, for the deck list on the site's main page. A text-only
+    deck has no cover (its card on the main page is text), so the covers of the other decks keep their places."""
+    records = [r for r in records if not r.get("text_only")]
     cells = []
     for r in records:
         first = r["pages"][0]["thumb"]
@@ -556,7 +650,7 @@ def main() -> None:
     if unknown:
         raise SystemExit(f"gen_decks.py: unknown deck ids {unknown}")
     on_disk = sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS)
-    listed = sorted(d["file"] for d in decks)
+    listed = sorted(d["file"] for d in decks if d.get("root", "robotics") == "robotics")
     if on_disk != listed:
         raise SystemExit("gen_decks.py: the PDFs in docs and gen_data.DECKS differ (EXCLUDED_PDFS left out): "
                          f"{sorted(set(on_disk) ^ set(listed))}")
@@ -565,7 +659,25 @@ def main() -> None:
     for deck in decks:
         path = DATA / f"{deck['id']}.json"
         chosen = not args.ids or deck["id"] in args.ids
-        facts = file_facts(DOCS / deck["file"])
+        facts = file_facts(deck_pdf(deck))
+        if deck.get("text_only"):
+            if chosen and (args.force or not text_only_current(deck, facts)):
+                record = text_only_record(deck)
+                path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                done = "text extracted"
+            elif path.exists():
+                record = json.loads(path.read_text(encoding="utf-8"))
+                done = "kept" if record["sha256"] == facts["sha256"] else "STALE (PDF changed; extract it)"
+            else:
+                missing.append(deck["id"])
+                continue
+            records.append(record)
+            tools = record["text_tools"]
+            print(f"{deck['id']}: {record['page_count']} pages, text only (no pictures), "
+                  f"{sum(len(compact(p['text'])) for p in record['pages']):,} characters; pdftotext {tools['pdftotext']}, "
+                  f"Ghostscript {tools['ghostscript']}; short pages {len(record['short_pages'])}, "
+                  f"redacted {record['redacted']['count']}: {done}")
+            continue
         if chosen and (args.force or args.sheets or not up_to_date(deck["id"], facts)):
             record = render_deck(deck, args.sheets)
             path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -593,7 +705,7 @@ def main() -> None:
         (DATA / "search.json").write_text(text, encoding="utf-8")
         print(f"search.json: {len(text.encode('utf-8')):,} bytes, {sum(r['page_count'] for r in records)} pages")
         covers = write_covers(records)
-        print(f"covers.webp: {covers['count']} covers, {covers['bytes']:,} bytes")
+        print(f"covers.webp: {covers['count']} covers (text-only decks have none), {covers['bytes']:,} bytes")
     if args.compare:
         report = [compare(i) for i in args.compare.split(",")]
         folder = args.report or args.sheets or HERE

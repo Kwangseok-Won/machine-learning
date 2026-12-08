@@ -1,0 +1,611 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>실습 저장소로 시험 대비: 안내와 장별 지도</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap">
+<style>
+:root{
+  --paper:#EEF2F4; --sheet:#FFFFFF; --ink:#14202A; --ink-2:#4B5A66; --rule:#C9D3D9; --accent:#0F6B8C;
+  --accent-soft:#DCEEF4; --code-bg:#F2F5F7; --bad:#B3261E; --bad-soft:#FBE3E0; --good:#1D7044; --good-soft:#DDF0E4;
+  --note-soft:#FFF3D6; --note-ink:#6A4B00;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace;
+  --t-xs:12.5px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:26px; --t-hero:clamp(28px,4.6vw,40px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --accent:#5CC2E0;
+    --accent-soft:#113745; --code-bg:#111A20; --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826;
+    --note-soft:#3A2F12; --note-ink:#F3D88E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --accent:#5CC2E0;
+  --accent-soft:#113745; --code-bg:#111A20; --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826;
+  --note-soft:#3A2F12; --note-ink:#F3D88E;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.75;
+  word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding-block:28px 80px}
+main{min-width:0;max-width:860px}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:var(--t-sm)}
+.toc details>summary{display:none}
+.toc .toc-title{font-family:var(--display);font-size:var(--t-sm);letter-spacing:.08em;color:var(--ink-2);margin:0 0 8px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;line-height:1.4}
+.toc a .rng{display:block;font-size:var(--t-xs);opacity:.85}
+.toc a:hover{background:var(--sheet);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
+  .toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;max-height:none;overflow:visible;background:var(--paper);
+    border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:8px max(16px,env(safe-area-inset-left,0px))}
+  .toc details>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;padding:4px 0}
+  .toc details>summary::-webkit-details-marker{display:none}
+  .toc details>summary .now{font-weight:400;color:var(--ink-2);font-size:var(--t-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:12px}
+  .toc details:not([open]) .toc-body{display:none}
+  .toc .toc-body{max-height:60vh;overflow:auto;padding-block:6px}
+  .toc .toc-title{display:none}
+}
+.hero{padding-block:8px 18px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.eyebrow{font-size:var(--t-xs);letter-spacing:.12em;color:var(--ink-2);margin:0}
+h1{font-family:var(--display);font-size:var(--t-hero);line-height:1.2;margin:6px 0 10px;text-wrap:balance;font-weight:700}
+.hero p{max-width:68ch;margin:0 0 8px;color:var(--ink-2)}
+h1 .sub{font-size:.6em;color:var(--ink-2);margin-left:8px;white-space:nowrap}
+nav.set{margin:14px 0 4px}
+nav.set ul{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:0;padding:0}
+nav.set li{margin:0}
+nav.set a,nav.set span.here{display:inline-block;font-size:var(--t-xs);border:1px solid var(--rule);border-radius:999px;padding:3px 11px;
+  background:var(--sheet);text-decoration:none;color:var(--ink)}
+nav.set span.here{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 0;font-size:var(--t-sm);color:var(--ink-2)}
+.tools button{font:inherit;font-size:var(--t-sm);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:5px 12px;cursor:pointer}
+.tools button:hover{border-color:var(--accent)}
+section.chapter,section.block{padding-block:30px 8px;border-bottom:1px solid var(--rule)}
+h2{font-weight:700;font-size:var(--t-xl);line-height:1.3;margin:0 0 6px;text-wrap:balance;scroll-margin-top:70px}
+h2 .num{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+.where{font-size:var(--t-sm);color:var(--ink-2);margin:0 0 14px}
+p,li{max-width:70ch}
+code{font-family:var(--mono);font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{margin:8px 0;overflow-x:auto;background:var(--code-bg);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4}
+pre code{background:none;padding:0;font-size:inherit}
+pre.out{border-left:3px solid var(--accent)}
+table{border-collapse:collapse;font-size:var(--t-sm)}
+.tbl{overflow-x:auto;max-width:100%;margin:10px 0}
+th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink-2)}
+.math{overflow-x:auto;overflow-y:hidden;max-width:100%;padding-block:2px}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container.mjx-wide{display:block!important;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:4px}
+article.q{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px 18px 12px;margin:16px 0;scroll-margin-top:70px}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.qh h3{margin:0;font-size:var(--t-lg);font-variant-numeric:tabular-nums}
+.qh .tag{font-size:var(--t-xs);color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:1px 9px}
+.stem{margin:8px 0;white-space:pre-line;font-weight:600;max-width:none}
+.qcode pre{margin:8px 0 10px}
+ol.opts{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:none}
+ol.opts li{max-width:none}
+button.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;
+  border:1px solid var(--rule);border-radius:8px;padding:6px 12px;cursor:pointer;line-height:1.6}
+button.opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+button.opt .on{font-weight:600;flex:none}
+button.opt .ot{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+button.opt .ot.mono{font-family:var(--mono);font-size:14px}
+button.opt.right{border-color:var(--good);background:var(--good-soft)}
+button.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+button.opt.key{border-color:var(--good);border-style:dashed}
+.pick{margin:6px 0 0;font-size:var(--t-sm);font-weight:600}
+.pick.right{color:var(--good)} .pick.wrong{color:var(--bad)}
+details.sol{margin:10px 0 2px;border-top:1px dashed var(--rule)}
+details.sol>summary{cursor:pointer;padding:8px 0 4px;font-weight:600;color:var(--accent);width:max-content;max-width:100%}
+.sol-body{padding:2px 0 4px}
+.ans{margin:6px 0 10px;font-size:var(--t-md)}
+.ans .am{font-size:var(--t-lg)}
+.ans .was{font-size:var(--t-sm);color:var(--bad)}
+.badge{display:inline-block;font-size:var(--t-xs);font-weight:600;border-radius:999px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+.v-ok{color:var(--good);background:var(--good-soft)}
+.v-fix{color:var(--note-ink);background:var(--note-soft)}
+.v-key,.v-bad{color:var(--bad);background:var(--bad-soft)}
+.orig{border-left:3px solid var(--rule);background:var(--paper);border-radius:0 6px 6px 0;padding:6px 12px;margin:8px 0;font-size:var(--t-sm)}
+.orig p{margin:2px 0;white-space:pre-line;max-width:none}
+.lab{font-weight:600;color:var(--ink-2);font-size:var(--t-xs);letter-spacing:.04em}
+.lab span{font-weight:400;margin-left:6px}
+.chk{font-size:var(--t-sm);color:var(--ink-2);margin:8px 0}
+.chk .lab{margin-right:6px}
+.part{margin:14px 0 0}
+.part h4{font-size:var(--t-md);margin:0 0 4px;color:var(--ink)}
+.part p{margin:4px 0 8px}
+.part ol,.part ul{margin:4px 0 8px;padding-left:22px}
+.part li{margin:2px 0}
+.part.fixnote{background:var(--note-soft);border-radius:8px;padding:10px 14px}
+.part.fixnote h4{color:var(--note-ink)}
+ul.see{list-style:none;padding-left:0;font-size:var(--t-sm)}
+ul.see li{margin:4px 0;max-width:none}
+.lk{display:inline-block;min-width:3.6em;text-align:center;font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:0 4px;margin-right:4px}
+.akey-part{margin:12px 0 18px}
+.akey-part h3{font-size:var(--t-md);margin:0 0 6px}
+ol.akey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:none}
+ol.akey li{max-width:none}
+ol.akey a{display:flex;justify-content:space-between;gap:2px;border:1px solid var(--rule);border-radius:5px;padding:2px 6px;background:var(--sheet);
+  text-decoration:none;color:var(--ink);font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+ol.akey a .n{color:var(--ink-2);font-size:var(--t-xs)}
+ol.akey a.fix{border-color:var(--note-ink);background:var(--note-soft)}
+ol.akey a.key,ol.akey a.bad{border-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:640px){ol.akey{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.legend{font-size:var(--t-sm);color:var(--ink-2)}
+.legend .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px;border:1px solid var(--rule)}
+.legend .sw.fix{background:var(--note-soft);border-color:var(--note-ink)}
+.legend .sw.key{background:var(--bad-soft);border-color:var(--bad)}
+ul.fixes li{margin:6px 0}
+ul.fixes .why{color:var(--ink-2);font-size:var(--t-sm)}
+.counts td.n,.counts th.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:36px;font-size:var(--t-sm);color:var(--ink-2)}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .toc,.tools,nav.set,.pick,.snav,.salso,.spages{display:none!important}
+  .layout{display:block;padding:0}
+  main{max-width:none}
+  details.sol::details-content{content-visibility:visible;display:block}
+  details.sol>summary{display:none}
+  article.q{break-inside:avoid-page;border-color:#999}
+  pre{white-space:pre-wrap;overflow:visible}
+  a{color:inherit}
+  h2{break-after:avoid-page}
+}
+
+.concept-block{margin:22px 0 6px}
+h3.concept{font-size:var(--t-lg);margin:22px 0 6px;scroll-margin-top:70px}
+.where .lab{margin-right:6px}
+.small{font-size:var(--t-xs);color:var(--ink-2)}
+.note{color:var(--ink-2);font-size:var(--t-sm)}
+.qhead{margin:12px 0 4px}
+ul.qlist{list-style:none;padding:0;margin:4px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;font-size:var(--t-sm);max-width:none}
+ul.qlist li{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){ul.qlist{grid-template-columns:minmax(0,1fr)}ul.qlist li{white-space:normal}}
+.items{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+details.item{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:2px 12px;margin:0;scroll-margin-top:70px}
+details.item>summary{width:auto;padding:6px 0;color:var(--ink);font-weight:400}
+details.item .kind{font-size:var(--t-xs);color:var(--ink-2);margin-right:4px}
+pre.err{border-left:3px solid var(--bad)}
+article.pr .stmt{font-size:var(--t-sm)}
+article.pr .stmt p,article.pr .stmt li{max-width:none}
+article.pr .stmt ul,article.pr .stmt ol{padding-left:22px}
+article.pr .stmt .mdh{font-weight:600}
+details.hint{margin:6px 0;font-size:var(--t-sm)}
+details.hint>summary{cursor:pointer;color:var(--accent)}
+.sol-body .lab{display:block;margin-top:10px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.wide td,table.wide th{padding:4px 8px}
+table.map td:first-child{white-space:nowrap}
+</style>
+</head><body>
+
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="exercise"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>실습 저장소로 시험 대비: 안내와 장별 지도</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 설계: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">실습 저장소로 시험 대비: 안내와 장별 지도</a><span class="snav-cur">지금 페이지</span></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<div class="layout">
+<nav class="toc" aria-label="목차"><p class="toc-title">목차</p><details id="toc-details" open><summary><span>목차</span><span class="now" id="toc-now"></span></summary><div class="toc-body"><ol id="toc-list"><li><a href="#about" data-short="이 페이지들">이 페이지들</a></li><li><a href="#use" data-short="쓰는 법">쓰는 법</a></li><li><a href="#map" data-short="장별 지도">장별 지도</a></li><li><a href="#runs" data-short="돌려 본 결과">돌려 본 방법과 결과</a></li><li><a href="#bugs" data-short="고칠 곳">고칠 곳이 보이는 코드</a></li><li><a href="#notebooks" data-short="수업 노트북">수업 노트북 47개</a></li><li><a href="#programmers" data-short="프로그래머스">프로그래머스 문제 105개</a></li><li><a href="#noitem" data-short="짝이 없는 문항">실습과 짝이 없는 문항</a></li><li><a href="#left" data-short="싣지 않은 것">싣지 않은 것</a></li></ol></div></details></nav>
+<main>
+<header class="hero"><p class="eyebrow">실습 저장소로 시험 대비</p>
+<h1>내 실습 코드로 예상문제를 다시 봅니다</h1>
+<p>수업 시간에 쓴 실습 저장소의 스크립트, 테스트, 노트북, 실습 문제를 중간고사 예상문제와 장별로 이어 둔 페이지입니다. 예상문제 300문항 가운데 1~120번(1권 파이썬)과 딥러닝 문항 몇 개가 실습과 이어집니다. 코드는 모두 사본에서 다시 돌려, 지금 그대로 돌리면 무엇이 나오는지 함께 실었습니다.</p>
+<nav class="set" aria-label="실습 저장소 페이지"><ul><li><span class="here" aria-current="page">실습 안내</span></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 1권 1~5장</a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 1권 6~9장</a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 1권 10~20장과 그 밖</a></li><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">예상문제 안내와 정답표</a></li></ul></nav>
+</header>
+<section class="block"><h2 id="about">이 페이지들</h2>
+<p>이 안내 페이지와 장별 페이지 셋입니다. 장별 페이지는 1권의 장 순서를 따르고, 마지막 페이지에 2권(딥러닝)과 책 밖의 주제가 있습니다.</p>
+<div class="tbl"><table><thead><tr><th>페이지</th><th>범위</th></tr></thead><tbody><tr><td><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 1권 1~5장</a></td><td>1권 1~5장</td></tr><tr><td><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 1권 6~9장</a></td><td>1권 6~9장</td></tr><tr><td><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 1권 10~20장과 그 밖</a></td><td>1권 10~20장, 2권, 책 밖의 주제</td></tr></tbody></table></div>
+<p>장마다 이런 순서로 적었습니다.</p>
+<ul><li><strong>이 장의 예상문제</strong>: 번호를 누르면 예상문제 풀이 페이지의 그 문항으로 갑니다.</li><li><strong>개념</strong>: 장을 개념으로 나누고, 개념마다 이어지는 예상문제, 교안 쪽, 수업 노트북의 날짜와 주제를 적었습니다.</li><li><strong>스크립트와 테스트</strong>: 학습자가 쓴 코드 그대로입니다. 이름을 누르면 코드, 표준 입력으로 준 값, 출력이 펴집니다.</li><li><strong>실습 문제</strong>: 실습 노트북 네 개의 문제 140개입니다. 문제 글이 먼저 보이고, 「내 풀이와 출력」을 펴면 학습자의 풀이, 그 출력, 채점 셀과 그 결과가 나옵니다.</li></ul>
+</section>
+<section class="block"><h2 id="use">쓰는 법</h2>
+<ol><li>예상문제 풀이 페이지에서 틀린 문항이 있으면, 아래 장별 지도에서 그 장을 찾아 실습 코드를 다시 봅니다.</li><li>실습 문제는 문제 글과 힌트만 보고 먼저 풀어 봅니다. 그다음 「내 풀이와 출력」을 펴서 예전 풀이와 견줍니다.</li><li>교안 쪽 링크는 이 사이트의 교안 보기로 갑니다. 파이썬 교안 열 개는 글만 옮긴 보기라서, 그림으로 된 코드는 그 쪽에 없습니다. 같은 코드는 이 페이지의 스크립트에서 봅니다.</li><li>페이지 위의 단추로 모든 풀이와 코드를 한꺼번에 펴거나 접습니다. 인쇄하면 모두 펴진 채로 나옵니다.</li></ol>
+</section>
+<section class="block"><h2 id="map">장별 지도</h2>
+<p>장 이름을 누르면 그 장의 실습으로 갑니다. 문항은 그 장의 예상문제 수(1~120번과 이어진 딥러닝 문항), 코드는 스크립트와 테스트 수, 실습은 그 장에 실은 실습 문제 수입니다. 교안은 그 장의 개념에 이어 둔 교안 쪽입니다.</p>
+<div class="tbl"><table class="wide map"><thead><tr><th>장</th><th>제목</th><th class="n">문항</th><th class="n">코드</th><th class="n">실습</th><th>교안</th></tr></thead><tbody><tr><td><a href="../exercise1/index.html#c1-1" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/c1-1" data-site-path="exercise1/index.html#c1-1">1권 1장</a></td><td>파이썬 첫 걸음</td><td class="n">5</td><td class="n"></td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/pyenv/index.html#p1" data-deck="pyenv" data-deck-page="1">파이썬 개발 환경 1~108쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p6" data-deck="py3" data-deck-page="6">파이썬 3 불변 객체 6~24쪽</a></td></tr><tr><td><a href="../exercise1/index.html#c1-2" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/c1-2" data-site-path="exercise1/index.html#c1-2">1권 2장</a></td><td>변수와 데이터</td><td class="n">6</td><td class="n">24</td><td class="n">17</td><td><a class="lab-deck-ref" href="../decks/py3/index.html#p18" data-deck="py3" data-deck-page="18">파이썬 3 불변 객체 18~22쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p25" data-deck="py3" data-deck-page="25">파이썬 3 불변 객체 25~50쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p52" data-deck="py3" data-deck-page="52">파이썬 3 불변 객체 52~76쪽</a>, <a class="lab-deck-ref" href="../decks/py4/index.html#p22" data-deck="py4" data-deck-page="22">파이썬 4 가변 객체 22~25쪽</a>, <a class="lab-deck-ref" href="../decks/py5/index.html#p18" data-deck="py5" data-deck-page="18">파이썬 5 제어문 18쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p22" data-deck="py6" data-deck-page="22">파이썬 6 함수 22쪽</a></td></tr><tr><td><a href="../exercise1/index.html#c1-3" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/c1-3" data-site-path="exercise1/index.html#c1-3">1권 3장</a></td><td>연산과 표현식</td><td class="n">7</td><td class="n">2</td><td class="n">7</td><td><a class="lab-deck-ref" href="../decks/py3/index.html#p31" data-deck="py3" data-deck-page="31">파이썬 3 불변 객체 31~33쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p41" data-deck="py3" data-deck-page="41">파이썬 3 불변 객체 41~44쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p74" data-deck="py3" data-deck-page="74">파이썬 3 불변 객체 74쪽</a>, <a class="lab-deck-ref" href="../decks/py5/index.html#p15" data-deck="py5" data-deck-page="15">파이썬 5 제어문 15~17쪽</a></td></tr><tr><td><a href="../exercise1/index.html#c1-4" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/c1-4" data-site-path="exercise1/index.html#c1-4">1권 4장</a></td><td>조건문과 분기</td><td class="n">7</td><td class="n">17</td><td class="n">9</td><td><a class="lab-deck-ref" href="../decks/py5/index.html#p4" data-deck="py5" data-deck-page="4">파이썬 5 제어문 4~25쪽</a></td></tr><tr><td><a href="../exercise1/index.html#c1-5" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/c1-5" data-site-path="exercise1/index.html#c1-5">1권 5장</a></td><td>반복문과 루프</td><td class="n">7</td><td class="n">22</td><td class="n">12</td><td><a class="lab-deck-ref" href="../decks/py5/index.html#p26" data-deck="py5" data-deck-page="26">파이썬 5 제어문 26~33쪽</a>, <a class="lab-deck-ref" href="../decks/py5/index.html#p40" data-deck="py5" data-deck-page="40">파이썬 5 제어문 40~48쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p85" data-deck="py6" data-deck-page="85">파이썬 6 함수 85~86쪽</a>, <a class="lab-deck-ref" href="../decks/py4/index.html#p20" data-deck="py4" data-deck-page="20">파이썬 4 가변 객체 20쪽</a></td></tr><tr><td><a href="../exercise2/index.html#c1-6" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/c1-6" data-site-path="exercise2/index.html#c1-6">1권 6장</a></td><td>리스트와 튜플</td><td class="n">7</td><td class="n">18</td><td class="n">13</td><td><a class="lab-deck-ref" href="../decks/py4/index.html#p6" data-deck="py4" data-deck-page="6">파이썬 4 가변 객체 6~21쪽</a>, <a class="lab-deck-ref" href="../decks/py4/index.html#p26" data-deck="py4" data-deck-page="26">파이썬 4 가변 객체 26쪽</a>, <a class="lab-deck-ref" href="../decks/py4/index.html#p41" data-deck="py4" data-deck-page="41">파이썬 4 가변 객체 41쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p57" data-deck="py3" data-deck-page="57">파이썬 3 불변 객체 57~59쪽</a>, <a class="lab-deck-ref" href="../decks/py3/index.html#p77" data-deck="py3" data-deck-page="77">파이썬 3 불변 객체 77~84쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p87" data-deck="py6" data-deck-page="87">파이썬 6 함수 87쪽</a></td></tr><tr><td><a href="../exercise2/index.html#c1-7" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/c1-7" data-site-path="exercise2/index.html#c1-7">1권 7장</a></td><td>딕셔너리와 집합</td><td class="n">7</td><td class="n">9</td><td class="n">12</td><td><a class="lab-deck-ref" href="../decks/py4/index.html#p30" data-deck="py4" data-deck-page="30">파이썬 4 가변 객체 30~43쪽</a>, <a class="lab-deck-ref" href="../decks/py4/index.html#p47" data-deck="py4" data-deck-page="47">파이썬 4 가변 객체 47~58쪽</a>, <a class="lab-deck-ref" href="../decks/py7/index.html#p50" data-deck="py7" data-deck-page="50">파이썬 7 알고리즘 50~65쪽</a></td></tr><tr><td><a href="../exercise2/index.html#c1-8" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/c1-8" data-site-path="exercise2/index.html#c1-8">1권 8장</a></td><td>고급 데이터 구조</td><td class="n">7</td><td class="n"></td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py4/index.html#p44" data-deck="py4" data-deck-page="44">파이썬 4 가변 객체 44~46쪽</a>, <a class="lab-deck-ref" href="../decks/py7/index.html#p74" data-deck="py7" data-deck-page="74">파이썬 7 알고리즘 74~86쪽</a></td></tr><tr><td><a href="../exercise2/index.html#c1-9" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/c1-9" data-site-path="exercise2/index.html#c1-9">1권 9장</a></td><td>함수</td><td class="n">7</td><td class="n">9</td><td class="n">70</td><td><a class="lab-deck-ref" href="../decks/py6/index.html#p3" data-deck="py6" data-deck-page="3">파이썬 6 함수 3~27쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p35" data-deck="py6" data-deck-page="35">파이썬 6 함수 35~53쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p57" data-deck="py6" data-deck-page="57">파이썬 6 함수 57~69쪽</a>, <a class="lab-deck-ref" href="../decks/py7/index.html#p84" data-deck="py7" data-deck-page="84">파이썬 7 알고리즘 84~86쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-10" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-10" data-site-path="exercise3/index.html#c1-10">1권 10장</a></td><td>함수형 프로그래밍</td><td class="n">8</td><td class="n">5</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py6/index.html#p13" data-deck="py6" data-deck-page="13">파이썬 6 함수 13쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p28" data-deck="py6" data-deck-page="28">파이썬 6 함수 28~35쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p54" data-deck="py6" data-deck-page="54">파이썬 6 함수 54~56쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p70" data-deck="py6" data-deck-page="70">파이썬 6 함수 70~90쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p94" data-deck="py6" data-deck-page="94">파이썬 6 함수 94~96쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-11" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-11" data-site-path="exercise3/index.html#c1-11">1권 11장</a></td><td>객체 지향 프로그래밍</td><td class="n">6</td><td class="n">6</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py9/index.html#p3" data-deck="py9" data-deck-page="3">파이썬 9 클래스 3~37쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-12" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-12" data-site-path="exercise3/index.html#c1-12">1권 12장</a></td><td>파일과 예외 처리</td><td class="n">7</td><td class="n">15</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py5/index.html#p45" data-deck="py5" data-deck-page="45">파이썬 5 제어문 45~46쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-13" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-13" data-site-path="exercise3/index.html#c1-13">1권 13장</a></td><td>상속과 다형성 (Inheritance and Polymorphism)</td><td class="n">6</td><td class="n">14</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py9/index.html#p9" data-deck="py9" data-deck-page="9">파이썬 9 클래스 9~10쪽</a>, <a class="lab-deck-ref" href="../decks/py9/index.html#p44" data-deck="py9" data-deck-page="44">파이썬 9 클래스 44~47쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-14" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-14" data-site-path="exercise3/index.html#c1-14">1권 14장</a></td><td>모듈과 패키지</td><td class="n">4</td><td class="n">1</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py8a/index.html#p4" data-deck="py8a" data-deck-page="4">파이썬 8 라이브러리 1 4~9쪽</a>, <a class="lab-deck-ref" href="../decks/pyenv/index.html#p109" data-deck="pyenv" data-deck-page="109">파이썬 개발 환경 109~121쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-15" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-15" data-site-path="exercise3/index.html#c1-15">1권 15장</a></td><td>반복자, 제너레이터, 코루틴</td><td class="n">7</td><td class="n">1</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py4/index.html#p27" data-deck="py4" data-deck-page="27">파이썬 4 가변 객체 27~28쪽</a>, <a class="lab-deck-ref" href="../decks/py6/index.html#p91" data-deck="py6" data-deck-page="91">파이썬 6 함수 91~93쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-16" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-16" data-site-path="exercise3/index.html#c1-16">1권 16장</a></td><td>메타프로그래밍과 고급 기법</td><td class="n">5</td><td class="n">1</td><td class="n"></td><td></td></tr><tr><td><a href="../exercise3/index.html#c1-17" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-17" data-site-path="exercise3/index.html#c1-17">1권 17장</a></td><td>표준 라이브러리 핵심 가이드</td><td class="n">5</td><td class="n">9</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py8a/index.html#p8" data-deck="py8a" data-deck-page="8">파이썬 8 라이브러리 1 8~21쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c1-18" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-18" data-site-path="exercise3/index.html#c1-18">1권 18장</a></td><td>데이터베이스 연동</td><td class="n">4</td><td class="n"></td><td class="n"></td><td></td></tr><tr><td><a href="../exercise3/index.html#c1-19" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-19" data-site-path="exercise3/index.html#c1-19">1권 19장</a></td><td>웹 개발 기초</td><td class="n">4</td><td class="n"></td><td class="n"></td><td></td></tr><tr><td><a href="../exercise3/index.html#c1-20" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c1-20" data-site-path="exercise3/index.html#c1-20">1권 20장</a></td><td>데이터 분석과 시각화</td><td class="n">4</td><td class="n"></td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py8a/index.html#p28" data-deck="py8a" data-deck-page="28">파이썬 8 라이브러리 1 28~45쪽</a>, <a class="lab-deck-ref" href="../decks/py8b/index.html#p1" data-deck="py8b" data-deck-page="1">파이썬 8 라이브러리 2 1~39쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c2-4" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c2-4" data-site-path="exercise3/index.html#c2-4">2권 4장</a></td><td>텐서</td><td class="n">2</td><td class="n"></td><td class="n"></td><td></td></tr><tr><td><a href="../exercise3/index.html#c2-5" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c2-5" data-site-path="exercise3/index.html#c2-5">2권 5장</a></td><td>자동 미분과 경사하강법</td><td class="n">2</td><td class="n"></td><td class="n"></td><td></td></tr><tr><td><a href="../exercise3/index.html#c3-13" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c3-13" data-site-path="exercise3/index.html#c3-13">3권 13장</a></td><td>경로 계획 (시험 범위 밖)</td><td class="n"></td><td class="n">1</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py7/index.html#p87" data-deck="py7" data-deck-page="87">파이썬 7 알고리즘 87~105쪽</a></td></tr><tr><td><a href="../exercise3/index.html#c-none" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/c-none" data-site-path="exercise3/index.html#c-none">책 밖</a></td><td>책 밖의 주제</td><td class="n"></td><td class="n">4</td><td class="n"></td><td><a class="lab-deck-ref" href="../decks/py7/index.html#p14" data-deck="py7" data-deck-page="14">파이썬 7 알고리즘 14~49쪽</a>, <a class="lab-deck-ref" href="../decks/py7/index.html#p66" data-deck="py7" data-deck-page="66">파이썬 7 알고리즘 66~73쪽</a>, <a class="lab-deck-ref" href="../decks/git/index.html#p1" data-deck="git" data-deck-page="1">Git 사용법 1~30쪽</a></td></tr></tbody></table></div>
+</section>
+<section class="block"><h2 id="runs">돌려 본 방법과 결과</h2>
+<ul><li>실습 저장소는 읽기만 했습니다. 스크립트, 테스트, 노트북은 임시 폴더의 사본에서 Python 3.14.10으로 돌렸습니다. 스크립트는 하나씩 20초 제한으로 돌리고, <code>input()</code>을 부르는 스크립트에는 표본 입력을 주었습니다. 그 값은 스크립트마다 「표준 입력으로 준 값」에 있습니다.</li><li>스크립트 118개 가운데 116개가 정상으로 끝났고 2개는 오류로 끝났습니다. 웹 API의 키가 필요한 스크립트 하나는 돌리지 않았고 싣지도 않았습니다.</li><li>노트북 47개의 코드 셀 823개를 노트북마다 한 프로세스에서 순서대로 다시 돌렸습니다. 621개 셀의 출력이 노트북에 저장된 출력과 같습니다. 네트워크는 막았습니다. 저장된 출력과 다른 셀은 출력을 저장한 뒤 셀을 고쳤거나 순서를 바꿔 돌린 경우, id()와 hash()와 집합의 순서, 난수, 시각, 이번 실행의 표본 입력, 사본의 경로, Jupyter와 repr()의 표시 차이, pandas와 Matplotlib 그림의 표시, help()의 글, IPython에만 있는 값 때문입니다.</li><li>실습 문제 140개 가운데 이번 실행에서 채점 셀을 통과한 문제는 107개입니다 (노트북 01: 34, 02: 16, 03: 25, 04: 32). 통과하지 못한 문제 가운데 9개는 답 자리에 <code>...</code>가 남아 있습니다.</li><li>이 환경에는 pytest가 없습니다. 테스트 파일은 <code>test_*</code> 함수를 직접 부르는 대용 실행기로 돌렸고, <code>pytest.raises</code>만 대신 만들어 주었습니다. pytest 자체로는 돌려 보지 않았습니다.</li></ul>
+<div class="tbl"><table class="wide"><thead><tr><th>테스트 파일</th><th>돌린 방법</th><th>결과</th><th>집계</th></tr></thead><tbody><tr><td><a href="../exercise3/index.html#t-assert-basic" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-assert-basic" data-site-path="exercise3/index.html#t-assert-basic"><code>tests/assert_basic.py</code></a></td><td>스크립트로 실행</td><td><span class="badge v-ok">통과</span></td><td></td></tr><tr><td><a href="../exercise3/index.html#t-assert-fail" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-assert-fail" data-site-path="exercise3/index.html#t-assert-fail"><code>tests/assert_fail.py</code></a></td><td>스크립트로 실행</td><td><span class="badge v-key">실패나 오류</span></td><td></td></tr><tr><td><a href="../exercise3/index.html#t-test-add" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-add" data-site-path="exercise3/index.html#t-test-add"><code>tests/test_add.py</code></a></td><td>대용 실행기</td><td><span class="badge v-ok">통과</span></td><td>test_ 함수 없음. 파일 안의 assert가 모두 통과</td></tr><tr><td><a href="../exercise1/index.html#t-test-edge" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/t-test-edge" data-site-path="exercise1/index.html#t-test-edge"><code>tests/test_edge.py</code></a></td><td>대용 실행기</td><td><span class="badge v-ok">통과</span></td><td>test_ 함수 없음. 파일 안의 assert가 모두 통과</td></tr><tr><td><a href="../exercise3/index.html#t-test-lx-lab04-textproc" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-lx-lab04-textproc" data-site-path="exercise3/index.html#t-test-lx-lab04-textproc"><code>tests/test_lx-lab04-textproc.py</code></a></td><td>대용 실행기</td><td><span class="badge v-key">실패나 오류</span></td><td>passed=0 failed=4 errors=4</td></tr><tr><td><a href="../exercise3/index.html#t-test-lx-lab07-script" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-lx-lab07-script" data-site-path="exercise3/index.html#t-test-lx-lab07-script"><code>tests/test_lx_lab07_script.py</code></a></td><td>대용 실행기</td><td><span class="badge v-key">실패나 오류</span></td><td></td></tr><tr><td><a href="../exercise3/index.html#t-test-math" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-math" data-site-path="exercise3/index.html#t-test-math"><code>tests/test_math.py</code></a></td><td>대용 실행기</td><td><span class="badge v-ok">통과</span></td><td>passed=3 failed=0 errors=0</td></tr><tr><td><a href="../exercise2/index.html#t-test-py-lab04c-tuple" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/t-test-py-lab04c-tuple" data-site-path="exercise2/index.html#t-test-py-lab04c-tuple"><code>tests/test_py-lab04c-tuple.py</code></a></td><td>대용 실행기</td><td><span class="badge v-key">실패나 오류</span></td><td></td></tr><tr><td><a href="../exercise1/index.html#t-test-py-lab06-condition" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/t-test-py-lab06-condition" data-site-path="exercise1/index.html#t-test-py-lab06-condition"><code>tests/test_py-lab06-condition.py</code></a></td><td>대용 실행기</td><td><span class="badge v-key">실패나 오류</span></td><td>passed=0 failed=0 errors=5</td></tr><tr><td><a href="../exercise3/index.html#t-test-py-lab11-inherit" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-py-lab11-inherit" data-site-path="exercise3/index.html#t-test-py-lab11-inherit"><code>tests/test_py-lab11-inherit.py</code></a></td><td>대용 실행기</td><td><span class="badge v-key">실패나 오류</span></td><td></td></tr><tr><td><a href="../exercise3/index.html#t-test-py-lab15-testing" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-py-lab15-testing" data-site-path="exercise3/index.html#t-test-py-lab15-testing"><code>tests/test_py-lab15-testing.py</code></a></td><td>대용 실행기</td><td><span class="badge v-ok">통과</span></td><td>passed=8 failed=0 errors=0</td></tr></tbody></table></div>
+</section>
+<section class="block"><h2 id="bugs">고칠 곳이 보이는 코드</h2>
+<p>다시 돌려 보다가 드러난 것입니다. 페이지의 코드는 고치지 않고 그대로 실었습니다.</p>
+<ul><li><a href="../exercise2/index.html#s-py-lab04c-tuple" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/s-py-lab04c-tuple" data-site-path="exercise2/index.html#s-py-lab04c-tuple"><code>src/py-lab04c-tuple.py</code></a>: 파일 안의 마지막 테스트가 실패합니다. <code>try_change</code>는 오류를 출력만 하고 <code>None</code>을 돌려주는데, 테스트는 바꿀 수 없다는 결과를 기대합니다.</li><li><a href="../exercise1/index.html#s-search" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/s-search" data-site-path="exercise1/index.html#s-search"><code>src/search.py</code></a>: 표본 입력 <code>a</code>에서 <code>s.index(f"...")</code>가 f-string 전체를 찾다가 <code>ValueError</code>를 냅니다. 같은 줄 근처의 <code>find(ch) == 1</code>은 <code>!= -1</code>을 뜻한 것으로 보입니다.</li><li><a href="../exercise3/index.html#s-a-star" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/s-a-star" data-site-path="exercise3/index.html#s-a-star"><code>src/a_star.py</code></a>: 이웃 방향 목록에 <code>(0, -11)</code>이 있습니다. <code>(0, -1)</code>을 뜻한 것으로 보입니다. 이 격자에서는 그래도 경로를 찾습니다.</li><li><a href="../exercise1/index.html#s-py-mini05-gradebook" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/s-py-mini05-gradebook" data-site-path="exercise1/index.html#s-py-mini05-gradebook"><code>src/py-mini05-gradebook.py</code></a>: 등급을 <code>if</code> 네 개로 따로 정해서, 마지막 <code>if</code>/<code>else</code>가 앞의 결과를 덮습니다. 70점 이상은 모두 C가 됩니다. <code>elif</code>로 이어야 합니다.</li><li><a href="../exercise3/index.html#s-lx-lab04-textproc" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/s-lx-lab04-textproc" data-site-path="exercise3/index.html#s-lx-lab04-textproc"><code>src/lx_lab04_textproc.py</code></a>와 <a href="../exercise3/index.html#t-test-lx-lab04-textproc" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-lx-lab04-textproc" data-site-path="exercise3/index.html#t-test-lx-lab04-textproc"><code>tests/test_lx-lab04-textproc.py</code></a>: 아직 다 쓰지 않은 랩이라 테스트가 실패합니다.</li><li><a href="../exercise3/index.html#t-test-lx-lab07-script" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-lx-lab07-script" data-site-path="exercise3/index.html#t-test-lx-lab07-script"><code>tests/test_lx_lab07_script.py</code></a>: 자기 자신을 상대 경로로 import해서 불러올 수 없습니다. <a href="../exercise2/index.html#t-test-py-lab04c-tuple" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2/t-test-py-lab04c-tuple" data-site-path="exercise2/index.html#t-test-py-lab04c-tuple"><code>tests/test_py-lab04c-tuple.py</code></a>와 <a href="../exercise3/index.html#t-test-py-lab11-inherit" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-test-py-lab11-inherit" data-site-path="exercise3/index.html#t-test-py-lab11-inherit"><code>tests/test_py-lab11-inherit.py</code></a>: 첫 줄의 import가 파이썬 문법에 맞지 않습니다. <a href="../exercise1/index.html#t-test-py-lab06-condition" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1/t-test-py-lab06-condition" data-site-path="exercise1/index.html#t-test-py-lab06-condition"><code>tests/test_py-lab06-condition.py</code></a>: 픽스처 <code>run_solution</code>을 정의한 <code>conftest.py</code>가 없습니다. pytest로 돌려도 같은 까닭으로 실패할 것으로 봅니다.</li><li><a href="../exercise3/index.html#t-assert-fail" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3/t-assert-fail" data-site-path="exercise3/index.html#t-assert-fail"><code>tests/assert_fail.py</code></a>는 일부러 실패하는 예제입니다.</li></ul>
+</section>
+<section class="block"><h2 id="notebooks">수업 노트북 47개</h2>
+<p>노트북은 날짜(수업한 날)별 파일입니다. 이 페이지들에는 노트북의 코드를 옮기지 않고, 주제만 개념 옆에 적었습니다. 같은 셀은 다시 돌린 출력이 노트북에 저장된 출력과 같은 코드 셀의 수, 오류는 이번 실행에서 오류가 난 셀의 수입니다. 실습 노트북의 오류는 대부분 아직 풀지 않은 문제의 채점 셀이고, 수업 노트북의 오류는 수업에서 일부러 보인 오류(튜플 항목 바꾸기, 추상 클래스로 객체 만들기)와 셀을 고친 뒤 다시 돌리지 않은 자리입니다.</p>
+<div class="tbl"><table class="wide"><thead><tr><th>노트북</th><th>주제</th><th class="n">코드 셀</th><th class="n">같은 셀</th><th class="n">오류</th></tr></thead><tbody><tr><td>2026-09-07</td><td>첫 셀 hello world</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-09-08</td><td>불변 객체: type, dir, id, 숫자, 정밀도, bool, 형 변환, 문자열, 튜플</td><td class="n">56</td><td class="n">44</td><td class="n"></td></tr><tr><td>2026-09-09</td><td>가변 객체: list, copy와 deepcopy, dict, setdefault, set, hash</td><td class="n">35</td><td class="n">25</td><td class="n">1</td></tr><tr><td>2026-09-10</td><td>복습: 작명, 정밀도, 튜플, list, dict, set, 보조 제어문</td><td class="n">45</td><td class="n">41</td><td class="n"></td></tr><tr><td>2026-09-11</td><td>2차원 리스트 한 셀</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-09-14</td><td>함수: 기본값, 가변 인자, 타입 힌트, 네임스페이스, 클로저, 데코레이터, 하노이 탑</td><td class="n">40</td><td class="n">28</td><td class="n"></td></tr><tr><td>2026-09-15</td><td>내장 함수, 제너레이터, 람다</td><td class="n">18</td><td class="n">14</td><td class="n"></td></tr><tr><td>2026-09-16</td><td>프로그래머스 풀이</td><td class="n">10</td><td class="n">8</td><td class="n"></td></tr><tr><td>2026-09-17</td><td>for와 zip, while, 클로저, round, 클래스</td><td class="n">18</td><td class="n">16</td><td class="n"></td></tr><tr><td>2026-09-18</td><td>프로그래머스 풀이</td><td class="n">5</td><td class="n">4</td><td class="n"></td></tr><tr><td>2026-09-21</td><td>슬라이싱, 타이머 데코레이터, 에라토스테네스의 체, 7.알고리즘 교안 문제, 일정 관리 CRUD</td><td class="n">17</td><td class="n">9</td><td class="n"></td></tr><tr><td>2026-09-22</td><td>시간 복잡도 측정, 이진 탐색, 정렬 알고리즘</td><td class="n">9</td><td class="n">6</td><td class="n"></td></tr><tr><td>2026-09-23</td><td>스택, 표준 라이브러리, NumPy</td><td class="n">28</td><td class="n">17</td><td class="n">1</td></tr><tr><td>2026-09-29</td><td>문제 풀이, 재귀, dataclass, classmethod, staticmethod, 합성, property, 추상 클래스</td><td class="n">23</td><td class="n">4</td><td class="n">3</td></tr><tr><td>2026-09-30</td><td>pandas DataFrame, concat</td><td class="n">9</td><td class="n">7</td><td class="n"></td></tr><tr><td>2026-10-01</td><td>pandas merge, stack, unstack, 클래스 연습</td><td class="n">8</td><td class="n">5</td><td class="n"></td></tr><tr><td>2026-10-06</td><td>파일 입출력, deque, 벡터 연산 (리스트와 NumPy)</td><td class="n">22</td><td class="n">14</td><td class="n">1</td></tr><tr><td>2026-10-07</td><td>연립방정식, 전치, 원소별 곱과 행렬 곱</td><td class="n">10</td><td class="n">9</td><td class="n"></td></tr><tr><td>2026-10-08</td><td>자료형과 제어문 복습</td><td class="n">69</td><td class="n">60</td><td class="n"></td></tr><tr><td>2026-10-12</td><td>프로그래머스 풀이 5문제</td><td class="n">8</td><td class="n">7</td><td class="n"></td></tr><tr><td>2026-10-13</td><td>프로그래머스 풀이 11문제</td><td class="n">11</td><td class="n">9</td><td class="n"></td></tr><tr><td>2026-10-14</td><td>프로그래머스 풀이 3문제</td><td class="n">3</td><td class="n">3</td><td class="n"></td></tr><tr><td>2026-10-15</td><td>프로그래머스 풀이 2문제</td><td class="n">2</td><td class="n">2</td><td class="n"></td></tr><tr><td>2026-10-16</td><td>프로그래머스 풀이 7문제</td><td class="n">7</td><td class="n">5</td><td class="n">1</td></tr><tr><td>2026-10-19</td><td>프로그래머스 풀이 7문제</td><td class="n">7</td><td class="n">6</td><td class="n"></td></tr><tr><td>2026-10-20</td><td>프로그래머스 풀이와 퍼셉트론, 시그모이드 학습</td><td class="n">10</td><td class="n">9</td><td class="n"></td></tr><tr><td>2026-10-21-ml</td><td>은닉 노드 둘인 작은 신경망을 시그모이드와 역전파로 손으로 학습 (저장된 출력 없음)</td><td class="n">1</td><td class="n">0</td><td class="n"></td></tr><tr><td>2026-10-21</td><td>프로그래머스 풀이 1문제</td><td class="n">3</td><td class="n">2</td><td class="n"></td></tr><tr><td>2026-10-22</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-10-26</td><td>프로그래머스 풀이 6문제</td><td class="n">6</td><td class="n">6</td><td class="n"></td></tr><tr><td>2026-10-27</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-10-28</td><td>프로그래머스 풀이 1문제</td><td class="n">3</td><td class="n">3</td><td class="n"></td></tr><tr><td>2026-10-29</td><td>프로그래머스 풀이 2문제</td><td class="n">5</td><td class="n">4</td><td class="n">1</td></tr><tr><td>2026-10-30</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-11-02</td><td>프로그래머스 풀이 3문제</td><td class="n">6</td><td class="n">6</td><td class="n"></td></tr><tr><td>2026-11-03</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-11-04</td><td>프로그래머스 풀이 10문제</td><td class="n">14</td><td class="n">8</td><td class="n">3</td></tr><tr><td>2026-11-05</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">0</td><td class="n"></td></tr><tr><td>2026-11-06</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-11-09</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-11-10</td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n"></td></tr><tr><td>2026-11-12</td><td>프로그래머스 풀이 2문제</td><td class="n">2</td><td class="n">0</td><td class="n"></td></tr><tr><td>4-mutables</td><td>가변 객체 실습 (list와 tuple, 빈칸 채우기)</td><td class="n">23</td><td class="n">16</td><td class="n">1</td></tr><tr><td>py-practice-01-datatypes-control</td><td>실습 문제 35개 (자료형과 제어문 1)</td><td class="n">70</td><td class="n">64</td><td class="n">1</td></tr><tr><td>py-practice-02-datatypes-control</td><td>실습 문제 35개 (자료형과 제어문 2)</td><td class="n">70</td><td class="n">32</td><td class="n">19</td></tr><tr><td>py-practice-03-function</td><td>실습 문제 35개 (함수 1)</td><td class="n">70</td><td class="n">54</td><td class="n">11</td></tr><tr><td>py-practice-04-function</td><td>실습 문제 35개 (함수 2)</td><td class="n">70</td><td class="n">65</td><td class="n">4</td></tr></tbody></table></div>
+</section>
+<section class="block"><h2 id="programmers">프로그래머스 문제 105개</h2>
+<p>노트북에 문제 번호가 적힌 프로그래머스 문제입니다. 번호를 누르면 프로그래머스의 문제로 갑니다. 문제 글은 옮기지 않았습니다. 28문제는 연습장 「혼자 푸는 사다리」에 들어 있어 제목과 사다리의 단계를 적었습니다. 단계를 누르면 사다리가 열립니다. 나머지 문제는 제목을 확인하지 않았습니다.</p>
+<div class="tbl"><table class="wide"><thead><tr><th class="n">번호</th><th>제목</th><th>사다리</th><th>노트북</th></tr></thead><tbody><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/1844" target="_blank" rel="noopener">1844</a></td><td>게임 맵 최단거리</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">7단계 BFS와 DFS</a></td><td>2026-11-05</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/1845" target="_blank" rel="noopener">1845</a></td><td>폰켓몬</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">1단계 Kit의 Lv.1 일곱 문제</a></td><td>2026-11-10</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12903" target="_blank" rel="noopener">12903</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12906" target="_blank" rel="noopener">12906</a></td><td>같은 숫자는 싫어</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">1단계 Kit의 Lv.1 일곱 문제</a></td><td>2026-09-23</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12909" target="_blank" rel="noopener">12909</a></td><td>올바른 괄호</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">5단계 스택</a></td><td>2026-10-29</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12910" target="_blank" rel="noopener">12910</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12912" target="_blank" rel="noopener">12912</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12914" target="_blank" rel="noopener">12914</a></td><td>멀리 뛰기</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">10단계 DP 입문</a></td><td>2026-10-19</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12916" target="_blank" rel="noopener">12916</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12943" target="_blank" rel="noopener">12943</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12951" target="_blank" rel="noopener">12951</a></td><td>JadenCase 문자열 만들기</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">2단계 첫 Lv.2 여섯 문제</a></td><td>2026-10-15</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12953" target="_blank" rel="noopener">12953</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42576" target="_blank" rel="noopener">42576</a></td><td>완주하지 못한 선수</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">1단계 Kit의 Lv.1 일곱 문제</a></td><td>2026-10-07</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42577" target="_blank" rel="noopener">42577</a></td><td>전화번호 목록</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">3단계 딕셔너리와 집합</a></td><td>2026-10-22</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42583" target="_blank" rel="noopener">42583</a></td><td>다리를 지나는 트럭</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">6단계 큐와 시뮬레이션</a></td><td>2026-10-30</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42584" target="_blank" rel="noopener">42584</a></td><td>주식가격</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">5단계 스택</a></td><td>2026-09-29, 2026-11-02</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42586" target="_blank" rel="noopener">42586</a></td><td>기능개발</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">6단계 큐와 시뮬레이션</a></td><td>2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42587" target="_blank" rel="noopener">42587</a></td><td>프로세스</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">6단계 큐와 시뮬레이션</a></td><td>2026-10-29</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42748" target="_blank" rel="noopener">42748</a></td><td>K번째수</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">1단계 Kit의 Lv.1 일곱 문제</a></td><td>2026-09-23</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42839" target="_blank" rel="noopener">42839</a></td><td>소수 찾기</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">8단계 완전탐색</a></td><td>2026-11-02</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42840" target="_blank" rel="noopener">42840</a></td><td>모의고사</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">1단계 Kit의 Lv.1 일곱 문제</a></td><td>2026-11-02</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42842" target="_blank" rel="noopener">42842</a></td><td>카펫</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">8단계 완전탐색</a></td><td>2026-10-19</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42884" target="_blank" rel="noopener">42884</a></td><td>단속카메라</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">단계 밖의 Kit 문제</a></td><td>2026-11-12</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42885" target="_blank" rel="noopener">42885</a></td><td>구명보트</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">9단계 힙과 탐욕법</a></td><td>2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42895" target="_blank" rel="noopener">42895</a></td><td>N으로 표현</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">단계 밖의 Kit 문제</a></td><td>2026-10-28</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42898" target="_blank" rel="noopener">42898</a></td><td>등굣길</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">단계 밖의 Kit 문제</a></td><td>2026-10-26</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/43105" target="_blank" rel="noopener">43105</a></td><td>정수 삼각형</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">단계 밖의 Kit 문제</a></td><td>2026-10-27</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/43162" target="_blank" rel="noopener">43162</a></td><td>네트워크</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">단계 밖의 Kit 문제</a></td><td>2026-11-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/43165" target="_blank" rel="noopener">43165</a></td><td>타겟 넘버</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">7단계 BFS와 DFS</a></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/81301" target="_blank" rel="noopener">81301</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/86491" target="_blank" rel="noopener">86491</a></td><td>최소직사각형</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">1단계 Kit의 Lv.1 일곱 문제</a></td><td>2026-10-14</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/87946" target="_blank" rel="noopener">87946</a></td><td>피로도</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">8단계 완전탐색</a></td><td>2026-11-03</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120808" target="_blank" rel="noopener">120808</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120812" target="_blank" rel="noopener">120812</a></td><td>최빈값 구하기</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">0단계 기초 체력 (Lv.0)</a></td><td>2026-09-23</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120923" target="_blank" rel="noopener">120923</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-23</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/131127" target="_blank" rel="noopener">131127</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-21</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/131705" target="_blank" rel="noopener">131705</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-14</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/138476" target="_blank" rel="noopener">138476</a></td><td>귤 고르기</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">3단계 딕셔너리와 집합</a></td><td>2026-10-15</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/154540" target="_blank" rel="noopener">154540</a></td><td>무인도 여행</td><td><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">7단계 BFS와 DFS</a></td><td>2026-11-09</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/155652" target="_blank" rel="noopener">155652</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-12</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181869" target="_blank" rel="noopener">181869</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181870" target="_blank" rel="noopener">181870</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181871" target="_blank" rel="noopener">181871</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181872" target="_blank" rel="noopener">181872</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181873" target="_blank" rel="noopener">181873</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-26</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181874" target="_blank" rel="noopener">181874</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-26</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181875" target="_blank" rel="noopener">181875</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-26</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181876" target="_blank" rel="noopener">181876</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-26</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181877" target="_blank" rel="noopener">181877</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-26</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181878" target="_blank" rel="noopener">181878</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181879" target="_blank" rel="noopener">181879</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181880" target="_blank" rel="noopener">181880</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181881" target="_blank" rel="noopener">181881</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181882" target="_blank" rel="noopener">181882</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-19, 2026-10-20</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181883" target="_blank" rel="noopener">181883</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-19</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181884" target="_blank" rel="noopener">181884</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-19</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181885" target="_blank" rel="noopener">181885</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-19</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181886" target="_blank" rel="noopener">181886</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-19</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181887" target="_blank" rel="noopener">181887</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181888" target="_blank" rel="noopener">181888</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181889" target="_blank" rel="noopener">181889</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181890" target="_blank" rel="noopener">181890</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181891" target="_blank" rel="noopener">181891</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181892" target="_blank" rel="noopener">181892</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181893" target="_blank" rel="noopener">181893</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181894" target="_blank" rel="noopener">181894</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-14</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181895" target="_blank" rel="noopener">181895</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181896" target="_blank" rel="noopener">181896</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181897" target="_blank" rel="noopener">181897</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181898" target="_blank" rel="noopener">181898</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181899" target="_blank" rel="noopener">181899</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181900" target="_blank" rel="noopener">181900</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181901" target="_blank" rel="noopener">181901</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181908" target="_blank" rel="noopener">181908</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-13</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181909" target="_blank" rel="noopener">181909</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-12</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181910" target="_blank" rel="noopener">181910</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-12</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181911" target="_blank" rel="noopener">181911</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-12</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181912" target="_blank" rel="noopener">181912</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-12</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181913" target="_blank" rel="noopener">181913</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-07</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181914" target="_blank" rel="noopener">181914</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-07</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181915" target="_blank" rel="noopener">181915</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-07</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181916" target="_blank" rel="noopener">181916</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-07</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181917" target="_blank" rel="noopener">181917</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-07</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181918" target="_blank" rel="noopener">181918</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181919" target="_blank" rel="noopener">181919</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181920" target="_blank" rel="noopener">181920</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181921" target="_blank" rel="noopener">181921</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181923" target="_blank" rel="noopener">181923</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181924" target="_blank" rel="noopener">181924</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-21, 2026-09-30, 2026-10-06</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181925" target="_blank" rel="noopener">181925</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-21</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181929" target="_blank" rel="noopener">181929</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-21</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181930" target="_blank" rel="noopener">181930</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-21</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181931" target="_blank" rel="noopener">181931</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-18</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181932" target="_blank" rel="noopener">181932</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-18</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181934" target="_blank" rel="noopener">181934</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-18</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181935" target="_blank" rel="noopener">181935</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-18</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/181943" target="_blank" rel="noopener">181943</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/250126" target="_blank" rel="noopener">250126</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/250128" target="_blank" rel="noopener">250128</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/250131" target="_blank" rel="noopener">250131</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/340200" target="_blank" rel="noopener">340200</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/340201" target="_blank" rel="noopener">340201</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/340202" target="_blank" rel="noopener">340202</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/340203" target="_blank" rel="noopener">340203</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-09-16</td></tr><tr><td class="n"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/468371" target="_blank" rel="noopener">468371</a></td><td><span class="small">제목 미확인</span></td><td></td><td>2026-11-04</td></tr></tbody></table></div>
+</section>
+<section class="block"><h2 id="noitem">실습과 짝이 없는 문항</h2>
+<p>1~120번 가운데 14문항은 실습 저장소에 같은 개념을 다룬 코드가 없습니다. 예상문제의 풀이와 교재 원고로 공부합니다.</p>
+<ul><li><a href="../midterm1/index.html#q27" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1/q27" data-site-path="midterm1/index.html#q27">27번</a> <span class="small">1권 8장</span> <code class="pdf">from enum import Enum, auto</code></li><li><a href="../midterm1/index.html#q53" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1/q53" data-site-path="midterm1/index.html#q53">53번</a> <span class="small">1권 15장</span> <code class="pdf">import asyncio</code></li><li><a href="../midterm1/index.html#q56" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1/q56" data-site-path="midterm1/index.html#q56">56번</a> <span class="small">1권 17장</span> <code class="pdf">from itertools import accumulate, isli…</code></li><li><a href="../midterm1/index.html#q58" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1/q58" data-site-path="midterm1/index.html#q58">58번</a> <span class="small">1권 18장</span> <code class="pdf">import sqlite3</code></li><li><a href="../midterm1/index.html#q59" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1/q59" data-site-path="midterm1/index.html#q59">59번</a> <span class="small">1권 19장</span> <code class="pdf">from http import HTTPStatus</code></li><li><a href="../midterm1/index.html#q60" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1/q60" data-site-path="midterm1/index.html#q60">60번</a> <span class="small">1권 20장</span> <code class="pdf">import statistics as st</code></li><li><a href="../midterm2/index.html#q104" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q104" data-site-path="midterm2/index.html#q104">104번</a> <span class="small">1권 15장</span> <span class="pdf">async def 코루틴 안에서 time.sleep(1) 대신 await async…</span></li><li><a href="../midterm2/index.html#q106" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q106" data-site-path="midterm2/index.html#q106">106번</a> <span class="small">1권 16장</span> <span class="pdf">메타클래스에 대한 설명으로 옳은 것은?</span></li><li><a href="../midterm2/index.html#q112" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q112" data-site-path="midterm2/index.html#q112">112번</a> <span class="small">1권 18장</span> <span class="pdf">f"SELECT * FROM users WHERE name = '{name}'"처럼…</span></li><li><a href="../midterm2/index.html#q113" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q113" data-site-path="midterm2/index.html#q113">113번</a> <span class="small">1권 18장</span> <span class="pdf">계좌 이체처럼 여러 SQL 작업을 하나의 트랜잭션으로 묶을 때 옳은 설명은?</span></li><li><a href="../midterm2/index.html#q114" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q114" data-site-path="midterm2/index.html#q114">114번</a> <span class="small">1권 18장</span> <span class="pdf">데이터베이스에 대한 설명으로 옳지 않은 것은?</span></li><li><a href="../midterm2/index.html#q115" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q115" data-site-path="midterm2/index.html#q115">115번</a> <span class="small">1권 19장</span> <span class="pdf">GET /restaurants/3?지역=서울 요청에서 3과 지역=서울에 대한 설명으…</span></li><li><a href="../midterm2/index.html#q116" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q116" data-site-path="midterm2/index.html#q116">116번</a> <span class="small">1권 19장</span> <span class="pdf">FastAPI에서 평점을 int로 선언한 Pydantic 모델에 평점 값으로 '다섯…</span></li><li><a href="../midterm2/index.html#q117" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2/q117" data-site-path="midterm2/index.html#q117">117번</a> <span class="small">1권 19장</span> <span class="pdf">HTTP 메서드와 상태 코드에 대한 설명으로 옳지 않은 것은?</span></li></ul>
+</section>
+<section class="block"><h2 id="left">싣지 않은 것</h2>
+<ul><li>비밀 설정 파일과, 그 파일의 키로 날씨 웹 API를 부르는 스크립트 하나: 열지도 돌리지도 않았습니다.</li><li>개인 메모 파일과, 스크립트를 돌리다 저장소에 남은 파일.</li><li>팀 프로젝트 기획 메모: 시험 범위 밖입니다.</li><li>설정과 뼈대 파일: 프로젝트 설정, 잠금 파일, 편집기 설정, 빈 README, 편집기의 예제 스크립트, 빈 셸 스크립트, 패키지 뼈대.</li><li>노트북이 읽고 쓰는 데이터 파일(CSV와 텍스트 파일 열 개): 노트북의 주제만 실었으므로 싣지 않았습니다.</li><li>다른 과정의 안내문 두 개와 출처를 모르는 글 하나.</li><li>파이썬 교안과 같은 곳에서 나온 선형대수 교안(170쪽): 이번에 넣은 교안 열 개에 들지 않습니다. 넣을지는 학습자가 정합니다.</li><li>다른 사람의 책에서 온 장 세 개: 파일 대신 공개된 곳으로 잇습니다.<ul><li><a href="https://web.mit.edu/15.053/www/AMP-Chapter-11.pdf" target="_blank" rel="noopener">Applied Mathematical Programming, Chapter 11: Dynamic Programming</a></li><li><a href="https://people.eecs.berkeley.edu/~vazirani/algorithms/chap6.pdf" target="_blank" rel="noopener">Algorithms, Chapter 6: Dynamic programming</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf" target="_blank" rel="noopener">Algorithms, Chapter 2: Backtracking</a> 저장소의 파일은 같은 장의 다른 판입니다.</li></ul></li><li>사람 이름: 교안과 노트북에 적힌 이름과 연락처는 옮기지 않았습니다. 코드의 예제 이름(철수, 영희 같은 이름)은 지어낸 이름이라 그대로 두었습니다.</li></ul>
+</section>
+<footer><p>2026-12-08 작성. 코드, 테스트, 실습 노트북은 학습자의 실습 저장소에서 작업 트리 그대로 옮겼습니다. 출력은 2026-12-08에 그 사본을 Python 3.14.10으로 다시 돌려 얻은 것입니다. 출력과 오류 메시지에 찍힌 임시 폴더 경로만 <code>&lt;사본&gt;</code>으로 줄였습니다. 실습 노트북의 문제 글과 채점 셀, 교안은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다. 교재 원고는 github.com/playideas/python-book의 글(CC BY-NC-SA 4.0)입니다.</p></footer>
+</main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var MARK = ['없음', '①', '②', '③', '④'];
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.opt');
+    if (b) {
+      var art = b.closest('article.q');
+      var answer = +art.getAttribute('data-answer');
+      var n = +b.getAttribute('data-n');
+      art.querySelectorAll('button.opt').forEach(function (o) {
+        o.classList.remove('right', 'wrong', 'key');
+        if (+o.getAttribute('data-n') === answer && o !== b) o.classList.add('key');
+      });
+      var right = n === answer;
+      b.classList.add(right ? 'right' : 'wrong');
+      var p = art.querySelector('.pick');
+      p.hidden = false;
+      p.className = 'pick ' + (right ? 'right' : 'wrong');
+      p.textContent = '고른 답 ' + MARK[n] + ': ' + (right ? '정답입니다.' : (answer ? '정답이 아닙니다. 정답은 ' + MARK[answer] + '입니다.' : '이 문항에는 맞는 보기가 없습니다.'));
+      var d = art.querySelector('details.sol');
+      if (d) d.open = true;
+      return;
+    }
+    var f = e.target.closest && e.target.closest('button[data-fold]');
+    if (f) {
+      var open = f.getAttribute('data-fold') === 'open';
+      document.querySelectorAll('details.sol').forEach(function (d) { d.open = open; });
+      return;
+    }
+    var t = e.target.closest && e.target.closest('.toc a');
+    if (t && window.matchMedia('(max-width:980px)').matches) {
+      var td = document.getElementById('toc-details');
+      if (td) td.open = false;
+    }
+  });
+  // An inline formula wider than its line becomes a block of its own that scrolls sideways (class mjx-wide). A formula
+  // in a closed fold has no width yet, so the check runs again when a fold opens and when the window changes size.
+  window.fitMath = function (root) {
+    root.querySelectorAll('mjx-container:not([display="true"])').forEach(function (c) {
+      c.classList.remove('mjx-wide');
+      var box = c.parentElement;
+      if (box && c.getBoundingClientRect().width > box.clientWidth + 1) c.classList.add('mjx-wide');
+    });
+  };
+  document.addEventListener('toggle', function (e) {
+    if (e.target.open && e.target.querySelector) window.fitMath(e.target);
+  }, true);
+  var resizing = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizing);
+    resizing = setTimeout(function () { window.fitMath(document); }, 200);
+  });
+  var saved = null;
+  window.addEventListener('beforeprint', function () {
+    saved = [];
+    document.querySelectorAll('details.sol').forEach(function (d) { saved.push(d.open); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    if (!saved) return;
+    document.querySelectorAll('details.sol').forEach(function (d, i) { d.open = saved[i]; });
+    saved = null;
+  });
+  var td = document.getElementById('toc-details');
+  if (td && window.matchMedia('(max-width:980px)').matches) td.open = false;
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var now = document.getElementById('toc-now');
+  function mark() {
+    var cur = -1;
+    for (var i = 0; i < heads.length; i++) { if (heads[i] && heads[i].getBoundingClientRect().top < 120) cur = i; }
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+    if (now) now.textContent = cur >= 0 ? links[cur].getAttribute('data-short') || '' : '';
+  }
+  var queued = false;
+  window.addEventListener('scroll', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; mark(); });
+  }, { passive: true });
+  mark();
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch10", "ch11", "ch12", "ch13", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "exercise", "exercise1", "exercise2", "exercise3", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 설계: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

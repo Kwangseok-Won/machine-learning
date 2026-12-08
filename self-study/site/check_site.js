@@ -13,7 +13,10 @@
 // the first hit lands on its slide), deck list with covers and page-number links; three slide viewers (--decks,
 // default basics2, ros2, est): nav, lazy images, alt texts, deep links #p<N> landing under the sticky bar, the
 // session jump, page box, next link, text control and search. A slide or thumbnail counts as drawn when the
-// screenshot of its box matches its sprite region (pixel check).
+// screenshot of its box matches its sprite region (pixel check). A text-only deck (SP/decks/README.md, "글만 옮긴
+// 교안") has no picture: its viewer must show no image, every page's text (or the note of a page without text) in the
+// open, and a link into it must land on a page whose text is on screen; the main page shows it as a text card, and
+// screenshots of the deck list's text-only group and of the last class day are taken.
 // Slide strips: on every named page that the course index links deck sessions into (the chapter pages), at each
 // width and scheme: the strips are the ones data.json asks for (deck, session, page range, title, under the
 // session's heading); every thumbnail's link, number, alt text and tooltip agree with the deck record and its frame
@@ -70,6 +73,7 @@ const studyOf = (study) => { const u = (study && study.url) || ''; let best = nu
   return best ? { key: best.key, anchor: u.slice(best.url.length + 1) } : null; };
 const stripsOf = (key) => { const out = [];
   for (const d of indexData.decks) {
+    if (d.text_only) continue;  // a text-only deck keeps no thumbnails, so it has no strip (decks_site.session_strips)
     const sessions = d.sessions || [];
     const starts = sessions.map((s) => s.page);
     sessions.forEach((s, i) => { const t = studyOf(s.study);
@@ -422,13 +426,24 @@ function getJson(u) {
   const waitHash = async (hash) => { for (let i = 0; i < 30; i++) { if ((await ev('location.hash')) === hash) break; await sleep(100); } await sleep(500); };
   const slideFrom = (pathname, hash) => { const m = /\/decks\/([^/]+)\/index\.html$/.exec(pathname); const n = +(hash || '').replace('#p', '');
     return m && n ? { id: m[1], n } : null; };
-  // After a link into a viewer: the slide is under the bar, its image draws, and nothing failed on the way.
+  // What a page of a text-only deck shows: its text in the open (pre.dk-page, or the corrected div.dk-fixed) or the
+  // note of a page without text, and no picture.
+  const textShown = (n) => `(() => { const el = document.getElementById('p${n}'); if (!el) return { found: false };
+    const t = el.querySelector('pre.dk-page, div.dk-fixed, p.dk-short'); const r = t ? t.getBoundingClientRect() : null;
+    return { found: true, imgs: el.querySelectorAll('img').length, h: r ? Math.round(r.height) : 0,
+      visible: !!r && r.top < innerHeight && r.bottom > 0, len: t ? t.textContent.length : 0 }; })()`;
+  // After a link into a viewer: the slide is under the bar, its image draws (a text-only deck: its text is on
+  // screen), and nothing failed on the way.
   const checkLanding = async (tag, what, expectHash, minSd) => {
     const r = await ev(landing((expectHash || '').slice(1)));
     const slide = slideFrom(r.p, r.hash);
     ok(r.hash === expectHash && slide, `${tag} ${what}: landed at ${r.p}${r.hash}, wanted ${expectHash}`);
     ok(landed(r), `${tag} ${what}: slide ${expectHash} not under the bar (${JSON.stringify(r)})`);
-    if (slide) {
+    if (slide && deckOf(slide.id).text_only) {
+      const tx = await ev(textShown(slide.n));
+      report.push({ tag, test: 'text shown', what, slide, ...tx });
+      ok(tx.found && tx.imgs === 0 && tx.h > 10 && tx.visible, `${tag} ${what}: the text of ${slide.id} p${slide.n} is not on screen (${JSON.stringify(tx)})`);
+    } else if (slide) {
       const px = await pixels(`#p${slide.n} .dk-frame`, deckOf(slide.id).pages[slide.n - 1].image, sameSprite(deckOf(slide.id), 'image', slide.n));
       report.push({ tag, test: 'slide drawn', what, slide, ...px });
       ok(drawn(px, minSd), `${tag} ${what}: slide ${slide.id} p${slide.n} not drawn right (${JSON.stringify(px)})`);
@@ -586,10 +601,23 @@ function getJson(u) {
     ok(ms.scrollX <= 0, `${tag} main: horizontal scroll ${ms.scrollX}px with search results`);
     await ev(`document.getElementById('slides').scrollIntoView({ behavior: 'instant' })`); await sleep(300);
     await shot(`${tag}-main-slides`);
-    const first = indexData.decks[0].id;
-    const cov = await pixels('.sdecks li:first-child .cover', covers.decks[first], Object.values(covers.decks));
+    const first = indexData.decks.find((x) => !x.text_only).id;
+    const cov = await pixels(`.sdecks a.sdeck[href="decks/${first}/index.html"] .cover`, covers.decks[first], Object.values(covers.decks));
     report.push({ tag, test: 'cover drawn', ...cov });
     ok(drawn(cov), `${tag} main: cover of ${first} not drawn (${JSON.stringify(cov)})`);
+    // The text-only decks: a text card each (no picture), every other deck a cover; then screenshots of the deck
+    // list's text-only group and of the last class day.
+    const textOnly = indexData.decks.filter((x) => x.text_only).length;
+    const tc = await ev(`({ cards: document.querySelectorAll('.sdecks .cover.tcard').length, imgs: document.querySelectorAll('.sdecks .cover.tcard img').length,
+      covers: document.querySelectorAll('.sdecks .cover img').length })`);
+    report.push({ tag, test: 'text cards', textOnly, ...tc });
+    ok(tc.cards === textOnly && tc.imgs === 0 && tc.covers === indexData.decks.length - textOnly,
+      `${tag} main: ${tc.cards} text cards and ${tc.covers} covers for ${textOnly} text-only decks of ${indexData.decks.length}`);
+    const group = await ev(`(() => { const g = document.querySelector('#slides .sgroup'); if (!g) return false; window.scrollTo({ top: g.getBoundingClientRect().top + scrollY - 120, behavior: 'instant' }); return true; })()`);
+    ok(group || !textOnly, `${tag} main: no heading over the text-only decks of the deck list`);
+    if (group) { await sleep(300); await shot(`${tag}-main-slides-text`); }
+    const day = await ev(`(() => { const d = document.querySelector('#days li.day:last-child'); if (!d) return false; d.scrollIntoView({ behavior: 'instant' }); return true; })()`);
+    if (day) { await sleep(300); await shot(`${tag}-main-lastday`); }
     await ev(`window.scrollTo({ top: 0, behavior: 'instant' })`);
     ok(logs.length === 0, `${tag} main: console errors with the slide search: ${logs.join(' | ')}`);
     await ev(`document.querySelector('#shits a').click()`);
@@ -617,18 +645,32 @@ function getJson(u) {
       const f = await ev(`({ slides: document.querySelectorAll('.dk-slide').length, imgs: document.querySelectorAll('.dk-slide .dk-frame img[loading="lazy"]').length,
         alts: [...document.querySelectorAll('.dk-slide img')].filter((i) => /^\\d+쪽/.test(i.alt)).length,
         texts: document.querySelectorAll('.dk-slide details.dk-text').length, jumps: document.querySelectorAll('.dk-jumps .j-a').length,
-        loadedEarly: [...document.querySelectorAll('.dk-slide img')].filter((i) => i.complete && i.naturalWidth).length })`);
+        loadedEarly: [...document.querySelectorAll('.dk-slide img')].filter((i) => i.complete && i.naturalWidth).length,
+        anyImg: document.querySelectorAll('img').length, pres: document.querySelectorAll('.dk-slide > pre.dk-page').length,
+        fixedOpen: document.querySelectorAll('.dk-slide > div.dk-fixed').length, notes: document.querySelectorAll('.dk-slide > p.dk-short').length,
+        plain: document.querySelectorAll('main p.dk-plain').length })`);
       report.push({ tag, test: 'deck facts', id, ...f });
-      ok(f.slides === n && f.imgs === n && f.alts === n, `${tag} deck ${id}: ${f.slides} slides, ${f.imgs} lazy images, ${f.alts} alt texts for ${n} pages`);
-      ok(f.texts === n - d.image_only.length, `${tag} deck ${id}: ${f.texts} text controls`);
-      ok(f.loadedEarly < n, `${tag} deck ${id}: every image loaded at once (lazy loading does not work)`);
+      // A page of a text-only deck is "corrected" where its fix file has fixes or slide errors on it (decks_site.corrected).
+      const fx = fixedOf(id);
+      const corr = (i) => !!fx && (fx.pages[i].fixes.length > 0 || fx.slide_errors.some((e) => e.page === i + 1));
+      if (d.text_only) {
+        const wantPres = d.pages.filter((p, i) => p.text && !corr(i)).length, wantFixed = d.pages.filter((p, i) => corr(i)).length;
+        const wantNotes = d.pages.filter((p) => d.short_pages.includes(p.n) && (p.pictures > 0 || !p.text)).length;
+        ok(f.slides === n && f.anyImg === 0 && f.texts === 0 && f.plain === 1, `${tag} deck ${id}: ${f.slides} pages for ${n}, ${f.anyImg} images, ${f.texts} folds, ${f.plain} lines over the text (text only)`);
+        ok(f.pres === wantPres && f.fixedOpen === wantFixed && f.notes === wantNotes,
+          `${tag} deck ${id}: ${f.pres} texts, ${f.fixedOpen} corrected texts, ${f.notes} notes in the open; wanted ${wantPres}, ${wantFixed}, ${wantNotes}`);
+      } else {
+        ok(f.slides === n && f.imgs === n && f.alts === n, `${tag} deck ${id}: ${f.slides} slides, ${f.imgs} lazy images, ${f.alts} alt texts for ${n} pages`);
+        ok(f.texts === n - d.image_only.length, `${tag} deck ${id}: ${f.texts} text controls`);
+        ok(f.loadedEarly < n, `${tag} deck ${id}: every image loaded at once (lazy loading does not work)`);
+      }
       await shot(`${tag}-deck-${id}-top`);
       for (const p of [1, Math.ceil(n / 2), n]) {
         logs.length = 0;
         await go(`${url}?load=${p}#p${p}`, `/decks/${id}/index.html`);
         await checkLanding(tag, `deck ${id} deep link #p${p}`, `#p${p}`);
         ok(logs.length === 0, `${tag} deck ${id} #p${p}: console errors: ${logs.join(' | ')}`);
-        if (p === 1) {
+        if (p === 1 && !d.text_only) {
           // Negative control: slide 1 on screen must not pass as slide 2.
           const neg = await pixels('#p1 .dk-frame', d.pages[1].image, sameSprite(d, 'image', 2));
           report.push({ tag, test: 'pixel check rejects a neighbour', id, ...neg });
@@ -647,12 +689,24 @@ function getJson(u) {
       await ev(`document.querySelector('#p${target} .dk-pn a:last-child').click()`);
       await waitHash(`#p${target + 1}`);
       await checkLanding(tag, `deck ${id} next link from ${target}`, `#p${target + 1}`);
-      const tv = await ev(`(() => { const d = document.querySelector('#p${target + 1} details.dk-text'); if (!d) return null; d.querySelector('summary').click();
-        const fx = d.querySelector('.dk-fixed'); const pre = d.querySelector('pre'); const shown = fx || pre;
-        return { open: d.open, fixed: !!fx, h: Math.round(shown.getBoundingClientRect().height), len: pre.textContent.length, rawOpen: !!(fx && d.querySelector('details.dk-raw').open) }; })()`);
-      const fxp = fixedOf(id) && fixedOf(id).pages[target].read && fixedOf(id).pages[target].fixes.length > 0;
-      ok(tv && tv.open && tv.h > 10 && tv.len === d.pages[target].text.length && tv.fixed === !!fxp && !tv.rawOpen, `${tag} deck ${id}: text control ${JSON.stringify(tv)}`);
-      const word = (plainOf(id, d.pages[Math.ceil(n / 3) - 1]).match(/[A-Za-z가-힣_]{3,}/g) || ['로봇'])[0];
+      if (d.text_only) {
+        // No fold: the page's own text (or its corrected text) is in the open.
+        const tt = await ev(`(() => { const el = document.getElementById('p${target + 1}'); const pre = el && el.querySelector(':scope > pre.dk-page');
+          return { pre: pre ? pre.textContent : null, fixed: !!(el && el.querySelector(':scope > div.dk-fixed')), folds: el ? el.querySelectorAll('details.dk-text').length : -1 }; })()`);
+        const want = d.pages[target].text;
+        ok(tt.folds === 0 && (corr(target) ? tt.fixed && tt.pre === null : !tt.fixed && tt.pre === (want || null)),
+          `${tag} deck ${id}: the text of p${target + 1} in the open ${JSON.stringify(tt).slice(0, 160)}`);
+      } else {
+        const tv = await ev(`(() => { const d = document.querySelector('#p${target + 1} details.dk-text'); if (!d) return null; d.querySelector('summary').click();
+          const fx = d.querySelector('.dk-fixed'); const pre = d.querySelector('pre'); const shown = fx || pre;
+          return { open: d.open, fixed: !!fx, h: Math.round(shown.getBoundingClientRect().height), len: pre.textContent.length, rawOpen: !!(fx && d.querySelector('details.dk-raw').open) }; })()`);
+        const fxp = fixedOf(id) && fixedOf(id).pages[target].read && fixedOf(id).pages[target].fixes.length > 0;
+        ok(tv && tv.open && tv.h > 10 && tv.len === d.pages[target].text.length && tv.fixed === !!fxp && !tv.rawOpen, `${tag} deck ${id}: text control ${JSON.stringify(tv)}`);
+      }
+      // The search word: the first word of three letters or more from page n/3 on (a page of a text-only deck can
+      // be nearly empty, so the pages after it are tried in turn).
+      let word = '로봇';
+      for (let k = 0; k < n; k++) { const m = plainOf(id, d.pages[(Math.ceil(n / 3) - 1 + k) % n]).match(/[A-Za-z가-힣_]{3,}/g); if (m) { word = m[0]; break; } }
       const wantHits = hitsOf([{ id, pages: d.pages.map((p) => plainOf(id, p)) }], word);
       await ev(`(() => { const q = document.getElementById('dk-q'); q.value = ${JSON.stringify(word)}; q.dispatchEvent(new Event('input')); })()`);
       await sleep(600);

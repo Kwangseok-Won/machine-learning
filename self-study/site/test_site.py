@@ -298,6 +298,23 @@ def check_units(pages: dict) -> None:
         first16 = out.find("<aside", out.find('id="s16"'))
         ok('data-deck="mujoco" data-session="16"' in out[first16:first16 + 200],
            "insert_strips: the page's own deck must come first")
+    plain = next((rid for rid, r in records.items() if r.get("text_only")), None)
+    if plain and "ch4" in joined:
+        # A text-only deck (SP/decks/README.md, "글만 옮긴 교안") keeps no thumbnails: even with a session that points
+        # into a page, it gets no strip there, and the strips of the other decks stay.
+        index = decks_site.load_index()
+        mujoco = next(d for d in index["decks"] if d["id"] == "mujoco")
+        study = next(s for s in mujoco["sessions"] if s["n"] == 13)["study"]
+        fake = json.loads(json.dumps(index))
+        deck = next(d for d in fake["decks"] if d["id"] == plain)
+        deck["sessions"] = [{"n": 13, "page": 1, "topic": "t", "study": study}]
+        strips = decks_site.session_strips("ch4", "../", records, fake)
+        ok(not any(f'data-deck="{plain}"' in s for items in strips.values() for s in items)
+           and any('data-deck="mujoco"' in s for s in strips.get("s13", [])),
+           f"session_strips: the text-only deck {plain} got a strip, or the picture decks lost theirs")
+        viewer = (OUT / "decks" / plain / "index.html").read_text(encoding="utf-8")
+        ok("<img" not in viewer and viewer.count('<li class="dk-slide" id="p') == records[plain]["page_count"],
+           f"decks/{plain}: a text-only viewer shows a picture or lacks a page anchor")
 
 
 def check_families(pages: dict) -> None:

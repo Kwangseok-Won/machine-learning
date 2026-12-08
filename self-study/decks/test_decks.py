@@ -7,9 +7,11 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
 1. Decks: every PDF directly in the course repository's docs folder has a record (data/<id>.json) made from the same
    file (size and sha256), with as many pages as pdftotext counts and as the course index says. The PDFs left out on
    purpose (gen_data.EXCLUDED_PDFS) are the exception: they are in no list, and gen_data.py still stops on a PDF
-   that is neither a deck nor excluded.
+   that is neither a deck nor excluded. A deck of another root (gen_data.ROOTS, the exercise repository's docs) is
+   checked the same way in its own folder; that folder is not required to hold decks only.
 2. Images: every page's image and thumbnail lie inside their sprite (sizes read from the WebP headers), in the order
-   of the pages; the sprites in img/ and out/decks/ are the files the record lists (size and sha256).
+   of the pages; the sprites in img/ and out/decks/ are the files the record lists (size and sha256). A text-only
+   deck has none: no sprite, no place on a page, no img/<id>, and out/decks/<id> holds only its viewer.
 3. Text: every page has text, or is listed as image-only; the text is normalised (no CR, tab, U+FFFE, no-break or
    zero-width space, no double space, no blank line); pages taken from pdftotext are the ones listed.
 4. Viewers: out/decks/<id>/index.html has one slide #p1..#pN in order, each with its own sprite and offset classes,
@@ -37,6 +39,13 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    corrections in its facts and loads MathJax only when the text has formulas; every other viewer has none of it. The
    same is checked on viewers rendered here from fix files built in memory (formulas; no formula; nothing to fix), so
    that it runs while no deck has corrected text yet, together with the search.json overlay.
+12. Text-only decks (README.md, "글만 옮긴 교안"): the viewer has no <img> and names no picture; every page's text is
+   in the open (pre.dk-page, the record's text) under its #p<N> anchor, or its corrected text (a viewer rendered here
+   from a fix file built in memory); a line above the pages says which; a short page gets the note its pictures call
+   for; the facts compare the three tools and count what was left out; the record's tool tallies, short pages and
+   redaction counts agree with its pages. The main page shows a text card (no cover) for such a deck, and no chapter
+   page has a strip of it. No text the site shows (the records' text, every viewer, search.json, the main page) holds
+   personal data by gen_data.private_data (e-mail addresses but the example, chat invites, the hashed private names).
 """
 
 from __future__ import annotations
@@ -119,8 +128,10 @@ def tags_of(html: str) -> list:
 def check_records(index: dict, records: dict) -> None:
     listed = [d["id"] for d in index["decks"]]
     excluded = set(gen_data.EXCLUDED_PDFS)
-    ok(sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in excluded) == sorted(d["file"] for d in index["decks"]),
+    in_docs = sorted(d["file"] for d in index["decks"] if d.get("root", "robotics") == "robotics")
+    ok(sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in excluded) == in_docs,
        "the PDFs in docs (without gen_data.EXCLUDED_PDFS) and the course index decks differ")
+    ok({d.get("root", "robotics") for d in index["decks"]} <= set(gen_data.ROOTS), "a deck of an unknown root")
     ok([(d["id"], d["file"], d["pages"]) for d in gen_data.DECKS] == [(d["id"], d["file"], d["pages"]) for d in index["decks"]],
        "data.json does not follow gen_data.DECKS; run gen_data.py")
     ok(not excluded & {d["file"] for d in index["decks"]}, "an excluded PDF is a deck of the course index")
@@ -131,8 +142,11 @@ def check_records(index: dict, records: dict) -> None:
         if not record:
             ok(False, f"{rid}: no data/{rid}.json")
             continue
-        pdf = DOCS / deck["file"]
+        pdf = gen_data.deck_pdf(deck)
         ok(record["file"] == deck["file"], f"{rid}: file {record['file']}")
+        ok(bool(record.get("text_only")) == bool(deck.get("text_only")), f"{rid}: text_only differs between the record and the course index")
+        if record.get("text_only"):
+            ok(record["folder"] == pdf.parent.as_posix(), f"{rid}: the record's folder {record['folder']} is not {pdf.parent.as_posix()}")
         ok(pdf.stat().st_size == record["size"], f"{rid}: the PDF size changed; run gen_decks.py")
         ok(hashlib.sha256(pdf.read_bytes()).hexdigest() == record["sha256"], f"{rid}: the PDF changed; run gen_decks.py")
         count = pdf_page_count(pdf)
@@ -144,6 +158,14 @@ def check_records(index: dict, records: dict) -> None:
 
 
 def check_images(rid: str, record: dict) -> None:
+    if record.get("text_only"):
+        ok(record["sprites"] == [] and record["thumbs"] == [], f"{rid}: a text-only deck lists sprites")
+        ok(not any("image" in p or "thumb" in p for p in record["pages"]), f"{rid}: a text-only page has a picture place")
+        ok(not (HERE / "img" / rid).exists(), f"{rid}: img/{rid} exists for a text-only deck")
+        folder = OUT / "decks" / rid
+        held = sorted(f.relative_to(folder).as_posix() for f in folder.rglob("*")) if folder.exists() else []
+        ok(held == ["index.html"], f"{rid}: out/decks/{rid} holds {held}, wanted only index.html")
+        return
     for kind in ("sprites", "thumbs"):
         for item in record[kind]:
             for folder in (HERE / "img" / rid, OUT / "decks" / rid):
@@ -215,6 +237,19 @@ def check_viewers(index: dict, records: dict) -> None:
         ids = re.findall(r'<li class="dk-slide" id="p(\d+)"', html)
         ok(ids == [str(i) for i in range(1, n + 1)], f"{rid}: viewer slides {ids[:3]}... not p1..p{n}")
         ok(len(re.findall(r'\bid="p\d+"', html)) == n, f"{rid}: a #p anchor is not unique")
+        ok(all(f'href="#p{k}"' in html for k in range(2, n + 1)) and all(f'href="#p{k}"' in html for k in range(1, n)),
+           f"{rid}: a page lacks its previous or next link")
+        if record.get("text_only"):
+            check_text_viewer(rid, record, html)
+            ok(decks_site.WORDS["eyebrow"] in html and record["file"] in html, f"{rid}: the study-copy label or the file name missing")
+            deck = next(d for d in index["decks"] if d["id"] == rid)
+            if not deck["dates"]:
+                ok(decks_site.WORDS["no_class"] in html, f"{rid}: a deck without class records must say so")
+            for s in deck["sessions"]:
+                ok(f'href="#p{s["page"]}"' in html, f"{rid}: no jump to session {s['n']} (p{s['page']})")
+            continue
+        ok(decks_site.TEXT_CSS.strip()[:40] not in html and 'class="dk-page"' not in html and 'class="dk-plain"' not in html,
+           f"{rid}: a picture deck's viewer carries the parts of a text-only one")
         imgs = [a for t, a in tags_of(html) if t == "img" and a.get("src", "").endswith(".webp")]
         ok(len(imgs) == n, f"{rid}: {len(imgs)} slide images for {n} pages")
         for page, a in zip(record["pages"], imgs, strict=False):
@@ -257,6 +292,93 @@ def check_viewers(index: dict, records: dict) -> None:
     print(f"slide links checked: {sum(links.values())} in {len(links)} pages")
 
 
+def check_text_viewer(where: str, record: dict, html: str) -> None:
+    """The viewer `html` of a text-only deck (with or without corrected text under "fixed")."""
+    tags = tags_of(html)
+    ok(not any(t == "img" for t, _a in tags), f"{where}: a text-only viewer has an <img>")
+    ok(".webp" not in html and 'class="dk-frame"' not in html and "covers" not in html, f"{where}: a text-only viewer names a picture")
+    ok(decks_site.TEXT_CSS.strip()[:40] in html, f"{where}: the text styles are missing")
+    ok('<details class="dk-text">' not in html, f"{where}: a text-only viewer folds its text away")
+    fixed = record.get("fixed")
+    ok((decks_site.TEXT_FIXED_CSS.strip()[:30] in html) == bool(fixed), f"{where}: the styles of a corrected page's fold")
+    line = decks_site.WORDS["fixed_line" if fixed else "raw_line"]
+    ok(f'<p class="dk-plain">{escape(line)}</p>' in html and html.count('class="dk-plain"') == 1, f"{where}: the line on the text shown")
+    ok(escape(decks_site.WORDS["lede_text"].format(file=record["file"], n=record["page_count"])) in html, f"{where}: the lede")
+    slides = slides_of(html)
+    ok(sorted(slides) == list(range(1, record["page_count"] + 1)), f"{where}: slides")
+    limit = record["render"]["short_page"]
+    ok(record["short_pages"] == [p["n"] for p in record["pages"] if len(fix_tools.compact(p["text"])) < limit],
+       f"{where}: the short pages are not those under {limit} characters")
+    notes = 0
+    for page in record["pages"]:
+        n, s = page["n"], slides.get(page["n"], "")
+        fp, _errors = decks_site.corrected(record, n)
+        if fp:
+            ok('<pre class="dk-page">' not in s, f"{where} p{n}: a corrected page also shows the raw text in the open")
+        else:
+            want = f'<pre class="dk-page">{escape(page["text"])}</pre>' if page["text"] else ""
+            ok((want in s and s.count("<pre") == 1) if want else ("<pre" not in s), f"{where} p{n}: the page's text in the open")
+        note = ""
+        if n in record["short_pages"]:
+            if page["pictures"]:
+                note = decks_site.WORDS["short_pic" if page["text"] else "empty_pic"]
+            elif not page["text"]:
+                note = decks_site.WORDS["empty"]
+        notes += bool(note)
+        ok((f'<p class="dk-short">{escape(note)}</p>' in s) if note else ('class="dk-short"' not in s), f"{where} p{n}: the note on a short page")
+    ok(html.count('<p class="dk-short">') == notes, f"{where}: notes outside the pages")
+    tools = record["text_tools"]
+    for name in ("pdftotext", "ghostscript"):
+        tally = {k: sum(1 for p in record["pages"] if p["tools"][name] == k) for k in ("same", "order", "other")}
+        ok(tools[name] == {k: v for k, v in sorted(tally.items()) if v}, f"{where}: text_tools {name} {tools[name]}, the pages say {tally}")
+    both = sum(1 for p in record["pages"] if p["tools"]["pdftotext"] == p["tools"]["ghostscript"] == "same")
+    ok(tools["both_same"] == both, f"{where}: text_tools both_same")
+    ok(decks_site.text_facts(record) in html, f"{where}: the facts on the three tools")
+    marks = sum(p["text"].count(m) for p in record["pages"] for m in gen_data.REDACTED.values())
+    red = record["redacted"]
+    ok(marks == red["count"] == sum(p.get("redacted", 0) for p in record["pages"])
+       and red["pages"] == [p["n"] for p in record["pages"] if p.get("redacted")], f"{where}: the redaction counts")
+    ok(decks_site.REDACTED_MARKS == gen_data.REDACTED, f"{where}: the viewer counts other markers than gen_data.redact() writes")
+    kinds = {kind: sum(p["text"].count(mark) for p in record["pages"]) for kind, mark in gen_data.REDACTED.items()}
+    contacts, names = kinds["email"] + kinds["invite"], kinds["name"]
+    want = (decks_site.WORDS["private_n"].format(c=contacts, m=names) if contacts and names
+            else decks_site.WORDS["private_c"].format(c=contacts) if contacts
+            else decks_site.WORDS["private_m"].format(m=names) if names else "")
+    ok(decks_site.private_fact(record) == want and contacts + names == red["count"], f"{where}: the fact on what was left out, {kinds}")
+    label = f'<dt>{escape(decks_site.WORDS["private"])}</dt>'
+    ok((bool(want) and escape(want) in html) == bool(red["count"]) and html.count(label) == (1 if red["count"] else 0),
+       f"{where}: the fact on what was left out is not in the viewer as {want!r}")
+
+
+def check_text_only(index: dict, records: dict) -> None:
+    """12. The main page and the chapter pages for the text-only decks, and no personal data anywhere."""
+    main = (OUT / "index.html").read_text(encoding="utf-8")
+    plain = [rid for rid, r in records.items() if r.get("text_only")]
+    for rid in records:
+        card = re.search(rf'<a class="sdeck" href="decks/{rid}/index\.html">.*?</a>', main, re.DOTALL)
+        card = card.group(0) if card else ""
+        if rid in plain:
+            ok('<span class="cover tcard">' in card and "<img" not in card, f"{rid}: the main page's deck list shows no text card")
+        else:
+            ok('<span class="cover"><img' in card and "tcard" not in card, f"{rid}: the main page's deck list shows no cover")
+    strips = set()
+    for f in sorted(OUT.rglob("index.html")):
+        strips |= set(re.findall(r'<aside class="sslide"[^>]*data-deck="([^"]+)"', f.read_text(encoding="utf-8")))
+    ok(not strips & set(plain), f"strips of text-only decks: {sorted(strips & set(plain))}")
+    texts = {}
+    for rid, r in records.items():
+        texts[f"data/{rid}.json"] = "\n".join(p["text"] for p in r["pages"])
+    for name, path in (("data/search.json", HERE / "data" / "search.json"), ("out/decks/search.json", OUT / "decks" / "search.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        texts[name] = "\n".join(x for d in data["decks"] for x in d["pages"])
+    for f in [OUT / "index.html", *sorted((OUT / "decks").glob("*/index.html"))]:
+        texts[f.relative_to(OUT).as_posix()] = unescape(re.sub(r"<[^>]+>", "\n", f.read_text(encoding="utf-8")))
+    for where, text in texts.items():
+        found = gen_data.private_data(text)
+        ok(not found, f"{where}: personal data ({len(found)} places)")
+    print(f"text-only decks: {len(plain)} ({sum(records[r]['page_count'] for r in plain)} pages); personal data checked in {len(texts)} texts")
+
+
 def check_search(records: dict) -> None:
     data = json.loads((HERE / "data" / "search.json").read_text(encoding="utf-8"))
     ok([d["id"] for d in data["decks"]] == list(records), "search.json: decks or order")
@@ -277,7 +399,8 @@ def check_search(records: dict) -> None:
     ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
     covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
     size = webp_size((HERE / "img" / "covers.webp").read_bytes())
-    ok(size == (covers["w"], covers["h"]) and set(covers["decks"]) == set(records), "covers.json")
+    pictured = [rid for rid, r in records.items() if not r.get("text_only")]
+    ok(size == (covers["w"], covers["h"]) and list(covers["decks"]) == pictured, "covers.json: the picture decks' covers, in order")
 
 
 # ------------------------------------------------------------------------------------------------ 6
@@ -410,10 +533,12 @@ def check_main_page(records: dict) -> None:
     ok(re.findall(r'<a class="sdeck" href="decks/([a-z0-9]+)/index\.html">', main) == list(records), "the main page's deck list")
     ok(re.findall(r'<article class="deck" id="deck-([a-z0-9]+)"', main) == list(records), "the main page's deck cards")
     covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
-    ok(covers["count"] == len(records) and [c["index"] for c in covers["decks"].values()] == list(range(len(records))),
-       "covers.json: one cover per deck, in the decks' order")
-    ok(f".sdecks .cover img{{width:{len(records) * 100}%}}" in main, "the main page scales the covers sprite for another number of covers")
-    ok(main.count('src="decks/covers.webp"') == len(records), "the main page's cover images")
+    pictured = [rid for rid, r in records.items() if not r.get("text_only")]  # a text-only deck has a text card
+    ok(covers["count"] == len(pictured) and [c["index"] for c in covers["decks"].values()] == list(range(len(pictured))),
+       "covers.json: one cover per picture deck, in the decks' order")
+    ok(f".sdecks .cover img{{width:{len(pictured) * 100}%}}" in main, "the main page scales the covers sprite for another number of covers")
+    ok(main.count('src="decks/covers.webp"') == len(pictured), "the main page's cover images")
+    ok(main.count('<span class="cover tcard">') == len(records) - len(pictured), "the main page's text cards")
     print(f"decks: {len(records)}, pages: {total}")
 
 
@@ -518,12 +643,15 @@ def check_fixed_viewer(where: str, record: dict, html: str) -> None:
     slides = slides_of(html)
     ok(sorted(slides) == list(range(1, record["page_count"] + 1)), f"{where}: slides")
     imgs = [a for t, a in tags_of(html) if t == "img" and a.get("src", "").endswith(".webp")]
+    text_only = bool(record.get("text_only"))  # its corrected text is in the open, and it has no image
     folds = 0
-    for page, fp, img in zip(record["pages"], fixed["pages"], imgs, strict=False):
+    for k, (page, fp) in enumerate(zip(record["pages"], fixed["pages"], strict=True)):
         n, s = page["n"], slides.get(page["n"], "")
         errors = [e["note"] for e in fixed["slide_errors"] if e["page"] == n]
-        alt = f"{n}쪽" + (": " + decks_site.first_line(fp["plain"]) if fp["plain"] else "")
-        ok(img.get("alt") == alt, f"{where} p{n}: alt text {img.get('alt')!r}, wanted the plain form {alt!r}")
+        if not text_only:
+            img = imgs[k] if k < len(imgs) else {}
+            alt = f"{n}쪽" + (": " + decks_site.first_line(fp["plain"]) if fp["plain"] else "")
+            ok(img.get("alt") == alt, f"{where} p{n}: alt text {img.get('alt')!r}, wanted the plain form {alt!r}")
         if not (fp["fixes"] or errors):
             ok("dk-fixed" not in s and "dk-raw" not in s, f"{where} p{n}: a page without fixes shows a corrected text")
             continue
@@ -621,6 +749,34 @@ def check_fixed_render(index: dict, records: dict) -> None:
     if not records[rid].get("fixed"):
         ok(decks_site.viewer(deck, record, index, pages, joined) == (OUT / "decks" / rid / "index.html").read_text(encoding="utf-8"),
            f"{rid}: the viewer in out/ is not what decks_site.py renders now")
+    check_text_fixed_render(index, records, pages, joined)
+
+
+def check_text_fixed_render(index: dict, records: dict, pages: dict, joined: set) -> None:
+    """A text-only deck's viewer rendered here from a fix file built in memory: the corrected text in the open with
+    its formula and the nested fold, a slide error on another page, the raw text in the open on the other pages."""
+    rid = next((r for r, rec in records.items() if rec.get("text_only")), None)
+    if rid is None:
+        return
+    record = {k: v for k, v in records[rid].items() if k != "fixed"}
+    deck = next(d for d in index["decks"] if d["id"] == rid)
+    a, b = [p["n"] for p in record["pages"] if p["text"] and "\\" not in p["text"]][:2]
+    lines = []
+    extra = {a: ["@@ picture", "@@ fix formula picture 시험용 고침입니다", "@@ page", "@@ to", "첫 줄 \\(x_k = \\frac{1}{2}\\)", "끝 줄", "@@ end"],
+             b: ["@@ slide 시험용 기록입니다."]}
+    for n in range(1, record["page_count"] + 1):
+        lines += [f"@ {n}", *extra.get(n, [])]
+    fixed = fix_tools.build_source(rid, "\n".join(lines) + "\n", record)
+    with_fixed = {**record, "fixed": fixed}
+    html = decks_site.viewer(deck, with_fixed, index, pages, joined)
+    where = f"{rid} (text only, fix file in memory)"
+    check_fixed_viewer(where, with_fixed, html)
+    check_text_viewer(where, with_fixed, html)
+    s = slides_of(html)[a]
+    ok('<span class="dk-tex">\\(x_k = \\frac{1}{2}\\)</span>' in s and "tex-svg.min.js" in html, f"{where}: the formula of p{a}")
+    if not records[rid].get("fixed"):
+        ok(decks_site.viewer(deck, record, index, pages, joined) == (OUT / "decks" / rid / "index.html").read_text(encoding="utf-8"),
+           f"{rid}: the viewer in out/ is not what decks_site.py renders now")
 
 
 def main() -> None:
@@ -638,6 +794,7 @@ def main() -> None:
     check_class_dates(index)
     check_fixed_text(index, records)
     check_fixed_render(index, records)
+    check_text_only(index, records)
     if FAILS:
         print("\n".join(FAILS[:60]))
         print(f"{len(FAILS)} of {COUNT['n']} checks failed")

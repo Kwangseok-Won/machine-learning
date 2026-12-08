@@ -276,6 +276,7 @@ Log of the launches:
 
 - 2026-12-08 13:08, before the launch: a stub run (`scratchpad/site-1208b/stub.js`) made nine calls with a complete run and four with `fig:ch13` failing (`RUN_STATE_STOPPED` after wave 1); no prompt held "undefined" or "null".
 - 2026-12-08 13:10, task `w3a0jj2aq`, run `wf_ec15c1bb-c9c`, waiter `b0molzvtr`, cron job `98266ade` (armed first, every three hours at :41; the scheduler named 16:11 as its first firing). The prompts say the learner's messages came "between about 12:20 and 13:20" and that the plan was told "at about 13:35": guesses written before the clock was read (the launch was at 13:10). They stay as they are, because a changed prompt would make finished calls run again.
+- 2026-12-08 16:59, the cron job's first firing (16:11) had found `RUNNING` with 7 of 9 stages; the task notification at 16:59 found `DONE` (9 of 9, `RUN_STATE_COMPLETE`, 2.43 million tokens, 3 h 49 min). Step 4 was done: cron job `98266ade` deleted at 16:59, the waiter ended by itself, `workflow/site-1208b.reports.json` written at 17:00 from the journal, `R/published.json` and `site/STATE.md` name version 39 (`1796716634-3121`), viewer checks in Edge 17:01 to 17:07 (`site/REVIEW.md`, section "판 39"), records in `CLAUDE.md` and `HANDOFF.md`.
 
 ## Why the run is built the way it is
 

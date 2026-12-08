@@ -31,19 +31,20 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 
 장 페이지 둘의 슬라이드 줄을 모두 검사하면 20분쯤 걸립니다. `--strips=sample`은 줄과 축소판의 정적 검사는 그대로 하고, 누르는 링크만 페이지마다 줄 하나와 실험실 링크 하나로 줄입니다.
 
-## 페이지 목록 (2026-12-02, site:joinC 뒤)
+## 페이지 목록 (2026-12-08, site-1208b의 site:join 뒤)
 
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음) |
+| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다 |
 | 팀프로젝트 | `team` | `R/team/page` |
 | 참고 자료 | `wiki`, `materials` | `R/wiki`, `R/materials` |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
 | 연습 | `guide` (따로 있는 artifact), `trainer` | `SP/guide`, `SP/trainer` |
+| 시험 대비 | `midterm`, `midterm1`~`midterm5`, `exercise`, `exercise1`~`exercise3` | `SP/midterm/out`, `SP/exercise/page/out` (둘 다 문서 한 벌) |
 | 함께 쓰는 것 | `labcopy` (강의 코드 실험실 사본, 2026-12-02 합류) | `SP/labcopy` (원본 그대로, 빌드 없음) |
 
-슬라이드 보기 스물네 개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
+슬라이드 보기 서른일곱 개(`decks/<id>/index.html`, 그 가운데 열한 개는 글만 옮긴 교안)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
 
 ## 묶음 상자
 

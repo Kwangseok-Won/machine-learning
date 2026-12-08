@@ -17,6 +17,8 @@ python fix_tools.py crop <id> <n> <x0> <y0> <x1> <y1> --out <png>
 python fix_tools.py build <id>                               fixed/<id>.txt -> fixed/<id>.json
 python fix_tools.py show <id> <n>                            the corrected text of page n with its fixes
 --fixed <dir> (any command) reads and writes the fix files in <dir> instead of SP/decks/fixed, for a draft.
+A text-only deck (README.md, "글만 옮긴 교안") keeps no pictures: sheet and crop draw its pages from its PDF at the kit's
+width (1280 px), which needs pypdfium2, so run those two with the PDFium environment of README.md for such a deck.
 
 The format (fixed/<id>.txt, UTF-8, LF or CRLF; nothing is escaped, a TeX backslash is written once):
 
@@ -749,7 +751,9 @@ def cmd_text(deck_id: str, spec: str) -> None:
 
 
 def pdf_of(record: dict) -> Path:
-    pdf = DOCS / record["file"]
+    """The deck's PDF, in the folder its record names (a text-only deck of the exercise repository lives outside
+    DOCS), else in DOCS."""
+    pdf = Path(record.get("folder") or DOCS) / record["file"]
     if not pdf.exists():
         raise FixError(f"{pdf.as_posix()} is missing")
     return pdf
@@ -805,6 +809,8 @@ def cmd_alt(deck_id: str, n: int) -> None:
 def _sprites(record: dict, deck_id: str):
     from PIL import Image  # only the picture commands need Pillow
 
+    if record.get("text_only"):
+        return _drawn(record)
     cache: dict = {}
 
     def page_image(n: int):
@@ -814,6 +820,31 @@ def _sprites(record: dict, deck_id: str):
                 cache[place["sprite"]] = im.convert("RGB")
         sprite = cache[place["sprite"]]
         return sprite.crop((place["x"], place["y"], place["x"] + place["w"], place["y"] + place["h"]))
+
+    return page_image
+
+
+DRAW_WIDTH = 1280  # the width a text-only deck's page is drawn at: the kit's picture width (gen_decks.WIDTH)
+
+
+def _drawn(record: dict):
+    """page_image for a text-only deck, which keeps no pictures: the page drawn from its PDF, DRAW_WIDTH wide."""
+    try:
+        import pypdfium2 as pdfium
+    except ImportError as e:
+        raise FixError("a text-only deck keeps no pictures, and drawing its page from the PDF needs pypdfium2: run "
+                       "sheet and crop with the PDFium environment (README.md)") from e
+    path = pdf_of(record)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
+        print(f"warning: {path.name} is not the file the record was made from (sha256 differs); run gen_decks.py")
+    pdf = pdfium.PdfDocument(str(path))
+
+    def page_image(n: int):
+        page = pdf[n - 1]
+        try:
+            return page.render(scale=DRAW_WIDTH / page.get_width()).to_pil().convert("RGB")
+        finally:
+            page.close()
 
     return page_image
 
@@ -836,8 +867,10 @@ def cmd_sheet(deck_id: str, numbers: list[int], out: Path) -> None:
         font = ImageFont.load_default(size=30)
     except (TypeError, OSError):
         font = ImageFont.load_default()
+    sizes = []
     for k, n in enumerate(numbers):
         im = page_image(n)
+        sizes.append(im.size)
         scale = min(cw / im.width, ch / im.height)
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.Resampling.LANCZOS)
         x0, y0 = (k % cols) * (cw + gap), (k // cols) * (ch + gap)
@@ -852,22 +885,23 @@ def cmd_sheet(deck_id: str, numbers: list[int], out: Path) -> None:
         sheet.paste(cell, (x0, y0))
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
-    first = record["pages"][numbers[0] - 1]["image"]
+    where = "drawn from the PDF" if record.get("text_only") else "in its sprite"
     print(f"{out.as_posix()}: {deck_id} pages {', '.join(map(str, numbers))}, {sheet.width}x{sheet.height}; a page is "
-          f"{first['w']}x{first['h']} in its sprite and {cw}x{ch} here; crop takes page pixels or fractions 0..1")
+          f"{sizes[0][0]}x{sizes[0][1]} {where} and {cw}x{ch} here; crop takes page pixels or fractions 0..1")
 
 
 def cmd_crop(deck_id: str, n: int, box: list[float], out: Path) -> None:
     record = load_record(deck_id)
     if not 1 <= n <= record["page_count"]:
         raise FixError(f"page {n}: the deck has pages 1 to {record['page_count']}")
-    place = record["pages"][n - 1]["image"]
+    full = _sprites(record, deck_id)(n)  # the page at full resolution (its place in the sprite, or drawn)
+    w, h = full.size
     if all(0 <= v <= 1 for v in box):
-        box = [box[0] * place["w"], box[1] * place["h"], box[2] * place["w"], box[3] * place["h"]]
+        box = [box[0] * w, box[1] * h, box[2] * w, box[3] * h]
     x0, y0, x1, y1 = (round(v) for v in box)
-    if not (0 <= x0 < x1 <= place["w"] and 0 <= y0 < y1 <= place["h"]):
-        raise FixError(f"crop {x0} {y0} {x1} {y1}: the page is {place['w']}x{place['h']} pixels")
-    im = _sprites(record, deck_id)(n).crop((x0, y0, x1, y1))
+    if not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
+        raise FixError(f"crop {x0} {y0} {x1} {y1}: the page is {w}x{h} pixels")
+    im = full.crop((x0, y0, x1, y1))
     out.parent.mkdir(parents=True, exist_ok=True)
     im.save(out)
     print(f"{out.as_posix()}: {deck_id} p{n} region {x0},{y0}-{x1},{y1} ({im.width}x{im.height}, full resolution)")

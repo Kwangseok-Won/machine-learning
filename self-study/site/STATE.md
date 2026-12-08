@@ -1368,3 +1368,78 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - `path` 보기에서 "차시별로 가기"와 "텍스트 보기"가 움직이는지.
 - 4장의 timestep 위젯과 점검 19에서 hω = 2가 "흔들림 커짐"으로 나오는지, 5장 19차시의 고친 두 문장.
 - 주 페이지의 슬라이드 찾기에서 새 교안의 낱말(예: "릴레이 자동 튜닝", "RRT*")을 찾으면 `slampid2`, `path`의 쪽이 나오는지.
+
+## site:join of site-1208b, 게시 전 (2026-12-08 16:07 ~ 16:45)
+
+워크플로 `site-1208b.js`의 단계 `site:join`이 13장 자습 페이지 `ch13`, 실습 저장소 페이지 넷(`exercise`, `exercise1`~`exercise3`), 글만 옮긴 교안 열한 개(`path2`와 파이썬 과정 교안 열 개)를 사이트에 넣고 로컬에서 검사했습니다. 게시는 하지 않았습니다. **`out/`은 지금 게시된 판 38(`1796698976-4788`, 커밋 `c9f1b50`)보다 앞서 있습니다.** 진행 기록은 `workflow/progress/site-1208b/site-join.md`, 스크립트와 스크린숏은 스크래치의 `site-1208b/site-join/`에 있습니다.
+
+### 한 일과 까닭
+
+- **`pages.json`:** `ch13`을 장별 자습의 `ch12` 뒤에, `exercise`, `exercise1`, `exercise2`, `exercise3`을 시험 대비의 `midterm5` 뒤에 더했습니다. 제목은 각 페이지의 `<title>`, 짧은 이름은 "13장 경로 설계", "실습 안내와 장별 지도", "실습 1권 1~5장", "실습 1권 6~9장", "실습 1권 10~20장과 그 밖"입니다. 다섯 페이지 모두 따로 서는 artifact가 없어 `url`은 사이트의 딥 링크입니다. `ch13`의 `assets`는 `R/ch13/page/publish_files.json`(그림 6, 데이터 6, `fig3d.js`)입니다.
+- **`R/published.json`:** 다섯 페이지의 항목(`file`, `built`, `site_path`, `note`)을 더했습니다. `published`와 `site_version`은 게시 단계가 적습니다. 수업 색인의 `gen_data.py`가 이 항목으로 페이지 주소와 절 이름을 읽습니다.
+- **수업 색인(`R/course-index`):** `gen_data.py`에서 13장 줄의 자습을 `ch13`으로, `STUDY_PAGES`와 `PAGE_NOTES`에 `ch13`과 실습 페이지 넷을, `STUDY_SECTIONS`에 `path`와 `path2`의 16~20차시를 `ch13`의 `s16`~`s20`으로, `EXTRAS`에 실습 페이지 넷을 더했습니다. `build.py`의 머리에서 "자습 세트"에 `ch13`을, "시험 대비" 줄에 실습 페이지 넷을 더했습니다. 그래서 날짜별 12/7과 12/8 카드, 교안별 `path`와 `path2`, 13장 줄이 `ch13`의 차시 절로 이어집니다.
+- **슬라이드 줄:** `path`(그림 있는 교안)의 16~20차시 줄 다섯 개가 `ch13`의 차시 제목 아래에 놓입니다. `path2`는 글만 옮긴 교안이라 줄이 없고, `ch13` 본문의 교안 쪽 표시 144개가 `decks/path2/index.html#pN` 링크가 됩니다. `path2`와 `path`의 보기에서 "차시별로 가기"의 자습 링크도 `ch13`으로 갑니다. `path`의 19, 20차시는 수업에서 `path2`로 배웠지만, 12장처럼 수업 전 차시에도 줄을 둡니다.
+- **함께 보기(`links.json`, 243개에서 296개):** 13장 쪽 16개(12장 정리에서 13장으로, 11장 점유 격자와 13.1 부풀리기 양쪽, 3장 순기구학과 13.1 관절 공간 양쪽, 13.2 꺼내는 순서에서 꺼내는 순서 페이지로, 13.2 A*와 실습 3권 13장 양쪽, 3장 특이점과 13.6 양쪽, 부록 C에서 3장 역기구학과 야코비안으로, 13.7 장면에서 4장의 도와 라디안 규칙으로, 13.7에서 12장 12.12, 12.2, 12.9로)와 시험 대비 쪽 37개(예상문제 안내의 장별 지도에서 실습 안내의 장별 지도로, `midterm1`과 `midterm2`의 1권 각 장에서 실습 페이지의 같은 장으로; 실습 항목이 없는 18, 19장은 뺐습니다)입니다. 덱 보기는 `pages.json`의 페이지가 아니라서 함께 보기의 목적지가 될 수 없습니다. `ch13`과 두 덱은 위의 슬라이드 줄, 교안 쪽 링크, 보기의 자습 링크로 이어집니다. 줄 배치를 지키려고 새 줄은 파일 끝에 덧붙였습니다.
+- **`README.md`:** 페이지 목록 표에 `ch13`과 시험 대비 줄을 더하고, 슬라이드 보기 수를 서른일곱으로 고쳤습니다.
+- **다시 만든 순서:** `gen_decks.py`(PDFium 가상 환경; `decks/data`, `img`, `fixed`의 241개 파일이 그대로), `gen_data.py`와 `build.py`(교안 37개, 수업일 14일, 장 13개), `decks_site.py`(보기 37개를 모두 다시 씀: 막대의 페이지 목록에 새 페이지 다섯이 들어감), `anchors.py`, `see_also.py`(296개 OK), `build_site.py`(키 없이 모든 페이지). `SP/midterm/out/midterm.html`의 오후 수정(F26, 자료와 라이선스의 두 문장)도 이때 들어갔습니다.
+
+### out/에서 바뀐 것
+
+- 이 단계 앞의 `out/`과 견주어: 새 파일 18개(`ch13/` 14개(페이지와 보조 파일 13개), `exercise`~`exercise3`의 4개)와 바뀐 파일 65개(주 페이지, 페이지 27개, `site.json`, 슬라이드 보기 37개). 페이지와 보기는 막대의 페이지 목록과 페이지 표가 바뀌어서 모두 달라졌습니다. 내용이 바뀐 페이지는 `ch11`, `ch12`, `day2`, `ch4`, `trainer`, `midterm`, `midterm1`, `midterm2`(함께 보기 상자), `midterm`(F26), 주 페이지(색인)입니다.
+- 게시된 판 38(커밋 `c9f1b50`)과 견주어: 84개 파일, 19.2 MB(바뀐 55개, 새 29개). 목록은 스크래치의 `site-1208b/site-join/to_publish_vs_v38.txt`에 있습니다. `decks/` 38개(보기 37개와 `search.json`), `ch13/` 14개(페이지와 보조 파일 13개), 실습 페이지 4개, 주 페이지, `site.json`, 다른 페이지 27개입니다. `decks/covers.webp`와 그림 파일은 그대로입니다. `publish_files.json`은 408개(주 페이지 빼고)입니다.
+- `ch13/index.html`은 문서 한 벌이라 `split_document()`로 넣었습니다. 사이트 사본의 머리에 import map이 하나 있고, 그 앞에는 테마 초기화 스크립트(모듈이 아닌 것) 하나뿐이며, 모듈 스크립트 `fig3d.js`는 body 끝에 하나입니다.
+
+### 검사
+
+- `SP/decks/test_decks.py`: ALL CHECKS PASSED(29,975). `test_site.py`: ALL CHECKS PASSED(57,904).
+- `SP/fig3d/test_fig3d.js` 185개, `R/ch13/page/test_page.js` 80개, `SP/exercise/page/test_page.py` 모두 통과.
+- `node check_site.js <빈 폴더> ch13 exercise exercise1 exercise2 exercise3 midterm midterm1 ch12 --decks=path2,py6,git --strips=sample`(16:13~16:38): ALL CHECKS PASSED. 사이트 안 링크 294개를 눌렀고, 슬라이드 줄 36개(네 화면 합), 축소판 636개, 픽셀 비교 108개, 교안 쪽 링크 1040개를 보았습니다.
+- 3차원 보기: `ch13:page`가 만든 `check_fig3d.js`의 페이지용 사본(줄임 움직임 흉내, cdnjs와 Google Fonts 허용)에 `.webp` 형식을 더한 사본으로 사이트 사본 `out/ch13/index.html`을 1280px와 400px, 밝은 테마와 어두운 테마에서 돌렸습니다. ALL CHECKS PASSED: 보기 6개가 모두 그려지고, React 한 벌, jsdelivr 파일 15개, 콘솔 기록 0, 실패한 요청 0, WebGL이 없을 때의 안내 글. 원본 `SP/fig3d/check/check_fig3d.js`는 장 페이지에서 그대로는 통과하지 못합니다(`ch13:page`의 기록).
+- 스크린숏을 네 장씩 묶어 읽었습니다: 주 페이지의 머리(마지막 수업일 12/8, 자습 세트의 13장, 시험 대비 줄의 실습 네 링크), 페이지 목록(장별 자습의 13장, 시험 대비 열 개), 날짜별 12/8 카드(자습 19, 20), 슬라이드 찾기, `ch13`의 머리와 16차시 슬라이드 줄과 함께 보기 상자, 3차원 보기(토러스, 퍼텐셜 곡면, 거리장, 부풀리기, 3관절 팔), `path2` 보기 79쪽(수식), `py6` 보기, 실습 페이지 넷, `midterm1`의 새 함께 보기 상자. 400px와 어두운 테마도 보았습니다. 깨진 곳은 없었습니다.
+
+### 다음 단계가 알아야 할 것
+
+- **`path2` 보기의 사실 줄 "고친 글"이 "텍스트 보기의 글을 59쪽에서 64곳 고쳤습니다."라고 적습니다.** 글만 옮긴 보기에는 "텍스트 보기" 접기가 없어서 맞지 않는 문장입니다. 문구는 `SP/decks/decks_site.py`의 `FACT`(`fixed_n`, 105행)에 있고, 이 단계의 쓰기 범위 밖이라 고치지 않았습니다(`fix:path2`도 같은 것을 적었습니다). 고치면 `decks_site.py`, `build_site.py`(키 없이 돌릴 필요는 없고 보기만 바뀜), `test_decks.py`를 다시 돌립니다.
+- `ch13` 페이지는 장 제목을 교안의 말인 "경로 설계"로 적고, 원고와 수업 색인의 13장 줄은 "경로 계획"입니다. 머리 줄의 "교재 13장 경로 설계"는 원고 제목과 다릅니다. 고치지 않았습니다.
+- 게시: 위의 84개 파일을 한 번에 보냅니다(파일 256개, 64 MiB 안). 게시 뒤에 `R/published.json`의 새 항목 다섯에 `published`와 `site_version`을 적습니다.
+- 게시한 뒤 claude.ai 화면에서 볼 것: `ch13`의 3차원 보기 여섯이 jsdelivr 모듈과 `ch13/data/*.json`을 읽어 그려지는지(이 사이트의 프레임에서 스크립트가 돌아야 합니다), 실습 페이지의 접기와 링크, `path2` 보기의 수식.
+- `guide/gen_robotics.py`와 `guide/check_robotics.py`는 수업 색인의 마지막 수업일이 2026-12-08이라 그대로 멈춥니다(`kit:text`의 기록).
+
+## site:publish of site-1208b, 판 39 (2026-12-08 16:57)
+
+워크플로 `site-1208b.js`의 단계 `site:publish`가 위 `site:join` 절이 로컬에 넣은 것을 게시했습니다. 진행 기록은 `workflow/progress/site-1208b/site-publish.md`, 검사 스크립트는 스크래치의 `site-1208b/site-publish/tools/`에 있습니다. `out/`은 고치지 않았습니다.
+
+### 게시 전에 읽은 것
+
+- **새 페이지:** `ch13`(본문, 그림 6장, 데이터 6개, `fig3d.js`)과 실습 페이지 넷(`exercise`, `exercise1`~`exercise3`)을 처음부터 끝까지 읽었습니다. 실습 페이지의 "fixture not found" 오류는 실습 저장소에 `conftest.py`가 없어서 실제로 나는 것입니다.
+- **바뀐 페이지:** 판 38(커밋 `c9f1b50`)과의 차이를 읽었습니다. 막대의 페이지 목록, 주 페이지의 색인(12/8 카드, 13장 줄, 시험 대비 줄의 실습 링크), 함께 보기 상자, `midterm`의 F26 문장입니다.
+- **새 슬라이드 보기 11개:** `tools/deckcheck.py`로 쪽마다 보기의 글이 `SP/decks/data/<id>.json`과 같음을 보았습니다(어긋남 0). `path2`는 뽑은 글 98쪽, 고친 글 59쪽이고, 고친 글은 `SP/decks/fixed/path2.json`과 같고 접기 안의 원래 글은 뽑은 글과 같습니다. `path2`의 고침 64곳을 모두 읽었습니다. 11개 보기의 머리, 사실 줄, 메모, 끝을 읽었습니다. 가린 자리("(초대 링크 생략)", "(전자우편 주소 생략)", "(이름 생략)")가 남아 있고 전화번호는 없습니다.
+- **`decks/search.json`:** 교안 37개. 새 11개의 글은 뽑은 글이거나 `path2`의 고친 글(평문 35쪽)과 같습니다.
+- **개인 정보:** 전자우편은 `me@mail.com`(git 교안의 예), pyenv 교안이 말하는 학교 도메인, 실습 1권 노트북의 예시 자료 `hong.gildong@sesac.co.kr`, `@example` 주소뿐입니다. 학습자의 로컬 경로는 없습니다.
+
+### 게시
+
+- **시작할 때:** 판 38(`1796698976-4788`, 파일 380개). `list_files`의 sha256 380개 가운데 325개가 `out/`과 같고, 다른 55개와 새 29개가 `site:join`의 목록 84개와 꼭 맞았습니다.
+- **판:** 39, 판 id `1796716634-3121`, 파일 409개(2026-12-08 16:57 KST). `publish_files` 한 번에 `slug`, `base_version` `1796698976-4788`, 파일 84개(19,244,466바이트)를 주었습니다. `title`, `icon`, `contract`, `mode`는 주지 않았습니다.
+  - 새 29개: `ch13/` 14개(`index.html`, `fig3d.js`, `data/` 6개, `img/` 6개), `exercise`~`exercise3`의 `index.html` 4개, 슬라이드 보기 11개(`decks/path2`, `git`, `pyenv`, `py3`~`py9`, `py8a`, `py8b`의 `index.html`).
+  - 바뀐 55개: 주 페이지 `index.html`, `site.json`, 페이지 27개(막대의 페이지 목록), 슬라이드 보기 26개, `decks/search.json`.
+- **게시한 뒤:** `ch13/index.html`, `exercise1/index.html`, `index.html`을 판 39에서 `read_file`로 받아 `out/`과 바이트까지 같음을 `cmp`로 보았습니다. `list_files`의 sha256 409개가 모두 `out/`과 같습니다.
+- **`R/published.json`:** 사이트 자리가 있는 31개 항목의 `site_version`을 "39 (1796716634-3121)"로 적고(판 39는 모든 페이지를 다시 보냈습니다), 새 다섯 항목에 `published` 2026-12-08을 더하고, `index.site_checked`에 이 게시를 더했습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 39와 같습니다. `publish_files.json`에는 주 페이지 `index.html`이 없으니 게시 목록에 따로 더해야 합니다.
+- 고치지 않고 남긴 것:
+  - `ch13`의 장 제목 "경로 설계"는 교안 1쪽, 원고, 수업 색인의 "책 13장 경로 계획"과 다릅니다.
+  - `path2` 보기의 사실 줄이 글만 옮긴 보기에는 없는 "텍스트 보기"를 말합니다(`SP/decks/decks_site.py`, `FACT["fixed_n"]`).
+  - `ch13`의 3관절 팔 3차원 보기 설명이 (0.40, 0.12)의 기둥을 "오른쪽 위 기둥"이라 부릅니다. 작은 것입니다.
+  - 실습 저장소의 `src/copy.py`가 표준 모듈 `copy`를 가립니다. 그래서 `src/search.py`(실습 1권), `src/py-lab04c-tuple.py`(실습 2권, traceback을 거쳐), `src/map_filter.py`(실습 3권, `help()`를 거쳐)의 출력에 설명 없는 "[1, 2, 3]"과 "[1, 2, 3, 4]" 두 줄이 있습니다. `py-mini04-roster`의 `from solution import`도 `solution.py`의 출력을 함께 찍습니다. 페이지가 이를 설명하지 않습니다.
+  - 팀 페이지에 학습자의 공개 저장소 주소가 있습니다(이번 변경 전부터).
+- `guide/gen_robotics.py`와 `guide/check_robotics.py`는 그대로 멈춥니다. `fig3d`의 페이지용 검사 사본은 스크래치에만 있습니다.
+
+### 학습자가 claude.ai에서 확인할 것
+
+- `ch13`의 3차원 보기 여섯이 그려지는지. 이 보기는 jsdelivr의 모듈과 `ch13/data/*.json`을 읽으므로 사이트 프레임에서 스크립트가 돌아야 합니다(NoScript는 프레임 도메인마다 허용합니다).
+- 실습 페이지의 접기, "모두 펴기"와 "모두 접기", 시험 대비 페이지로 가는 링크.
+- `path2` 보기의 고친 글에 있는 수식(MathJax).
+- 주 페이지의 12/8 카드와 시험 대비 줄의 실습 링크.
