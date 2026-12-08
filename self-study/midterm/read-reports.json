@@ -1,0 +1,2072 @@
+{
+ "run": "wf_89d5352f-65a",
+ "written": "2026-12-08 11:16",
+ "note": "Each stage's return value as the workflow journal recorded it (the stage's own words, not evidence).",
+ "stages_done": [
+  "read:q001",
+  "read:q031",
+  "read:q061",
+  "read:q091",
+  "read:q121",
+  "read:q151",
+  "read:q181",
+  "read:q211",
+  "read:q241",
+  "read:q271",
+  "read:overview",
+  "read:verify",
+  "read:apply"
+ ],
+ "stages_missing": [],
+ "stages": {
+  "read:q001": {
+   "summary": "I read every line from 320 to 1734 of site/out/midterm1/index.html in order (questions 1 to 30 and the chapter headings for vol. 1 chapters 1 to 9). One minor finding came up: question 10, 더 알기, says that a name without a dot is always a capture pattern. That is not true of `_`, which is the wildcard pattern and appears in this very question's code. No other problems were found.\n\nChecks that passed:\n- The exam's own text (stem, code, options, original explanation) matches questions.json exactly for all 30 questions. Indentation and line breaks are intact and nothing is cut.\n- For each question, data-answer, the answer shown in the fold and questions.json agree. Every badge matches the content file's 판정 (14 맞음, 16 풀이 고침). 고친 곳 appears exactly on the 16 풀이 고침 questions.\n- All 30 해 보기 blocks were run as files with Python 3.14.10. Every output matches the page exactly, and none writes a file.\n- Every link resolves:\n  - Book anchors exist, and the section numbers in the labels match the manuscript headings.\n  - Links within the page and to midterm2 reach existing ids. The trainer frame-title target exists.\n  - The docs.python.org paths under builtins/ are real in the 3.14.10 docs.\n- I checked every quote and claim about the manuscript against M/web/vol1, and the claims about Python's docs against the docs themselves. They hold.\n- The 고친 곳 and 확인 statements I could check with variant runs give the outputs the page states.\n- Publishability: no local paths, work marks, private file names or AI names. 아니라 appears only inside quotes from the book. TeX is properly delimited, and the page loads a math renderer.",
+   "read": {
+    "from": 320,
+    "to": 1734,
+    "calls": 10,
+    "long_lines_printed": 0
+   },
+   "findings": [
+    {
+     "q": 10,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "더 알기, bullet 3; M/content/q001-030.md line 449 (page line 740)",
+     "quote": "점이 없는 이름은 언제나 캡처 패턴입니다.",
+     "problem": "A bare `_` has no dot but is not a capture pattern. It is the wildcard pattern and binds nothing. This question's own code ends with `case _:`, so the absolute 언제나 is wrong exactly where the learner reads it.",
+     "evidence": "Python 3.14 language reference, compound_stmts.html#capture-patterns: \"A single underscore _ is not a capture pattern (this is what !'_' expresses). It is instead treated as a wildcard_pattern.\" The page's own 풀이 relies on `case _` matching without binding.",
+     "fix": "Replace the sentence with: \"점이 없는 이름 하나만 쓴 패턴은 캡처 패턴입니다. 다만 `_`는 값을 담지 않는 와일드카드 패턴(wildcard pattern)입니다.\""
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text (stem, code, options, original explanation) vs questions.json, 30 articles, script W/read-q001/check.py",
+     "result": "all equal; no cut text; code indentation and line breaks kept"
+    },
+    {
+     "name": "answer agreement (data-answer, shown answer, questions.json, content 정답)",
+     "result": "all 30 agree"
+    },
+    {
+     "name": "verdict badge vs content 판정, 고친 곳 present exactly when not 맞음",
+     "result": "all 30 consistent (14 맞음, 16 풀이 고침)"
+    },
+    {
+     "name": "해 보기 runs, 30 blocks as files with PY -I -X utf8 (W/read-q001/tries.py, run_qNN/)",
+     "result": "all outputs identical to the page; no files written"
+    },
+    {
+     "name": "variant runs for 고친 곳 and 더 알기 claims (W/read-q001/extra/x.py)",
+     "result": "q8 SyntaxError text, q13 SyntaxWarning text, q10 '기타 원점 기타', q12 '음수 정수 문자2 음수', q15 '3 3', round(0.5/-0.5/1.5) all as stated"
+    },
+    {
+     "name": "links: 149 listed (book anchors with section numbers vs sources.json headings, same-page #q, midterm2 ids, trainer#frame-title, url)",
+     "result": "all targets exist; labels fit the target sections and questions; docs.python.org/3.14/builtins/... paths exist in the 3.14.10 docs"
+    },
+    {
+     "name": "manuscript quotes and claims (vol1 ch2-9, 12) grepped and read in M/web/vol1",
+     "result": "all hold, including section attributions (e.g. 6.2 question box at line 160, 7.6 ([1],) at line 491, 7.8 problem 5)"
+    },
+    {
+     "name": "official docs claims checked by fetch (tutorial 8.7 incl. PEP 765 wording, reference 6.2.8/6.5/6.7/6.16 numbering, stdtypes 1/1.0/True and setdefault)",
+     "result": "all hold"
+    },
+    {
+     "name": "style and publishability scan of non-exam text (dashes, !, emoji, 아니라, raw Markdown, entities, paths, work marks, private file names, AI names)",
+     "result": "clean; 아니라 appears only inside quotes from the book"
+    }
+   ],
+   "notes_for_main": [
+    "The scratch folder C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q001 holds the scripts and their output (check_out.txt, tries_out.txt). The progress file C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q001.md ends with 'complete'.",
+    "Possible inconsistency, not reported as a finding: Q5 is 풀이 고침 because '101' comes from dropping the base argument only in the first call, while Q6 is 맞음 although option 4's second line (1) does not come from the //-as-/ misreading the original names. The verdict stage weighed both cases (M/check/q001-060.md lines 164-165) and judged that in Q6 the misreading applies only to //. read:verify may want to confirm this is the intended reading of the rule.",
+    "Q12's 고친 곳 reads '가드가 float에 적용 안 된다' literally (floats match without the guard). That reading was weighed at M/check/q001-060.md line 169. It follows the rule's 'false as written' clause, so it is not reported.",
+    "On every site page, the link to the trainer page carries data-site-url pointing to the trainer's standalone artifact 7842d9a1, while the href is the site-relative ../trainer/index.html. That is a site-wide convention of the site build, not specific to this page."
+   ]
+  },
+  "read:q031": {
+   "summary": "read:q031 is done. I read every line of SITE/out/midterm1/index.html from 1735 to 3150 (questions 31 to 60 and the chapter headings for chapters 9 to 20), plus the shell (lines 1 to 319 and 3151 to 3396). All four scripts came back clean:\n- Exam text: equal to questions.json for all 30 questions (stem, code, options, original explanation).\n- Answers, 판정 badges and 고친 곳 parts: consistent with each other and with the content file.\n- Links: all 141 targets exist.\n- 해 보기: all 30 blocks print exactly the output shown, and none writes a file.\n- Publishability: nothing to report.\n- Facts: every manuscript claim in the parts held against the vol. 1 manuscript lines, and every side claim I could run held in 3.14.10.\n\nI re-checked each original explanation of the questions judged 맞음 under THE 판정 RULE. Two of them name a misreading that, carried out exactly, does not give the option it explains. Both need 풀이 고침:\n- q51: the \"next가 다음 yield 직전까지 간다는 착각\" would print 중간 before 1.\n- q59: the \"path에 쿼리가 포함된다는 착각\" would give /posts?id=3&tag=a&tag=b, not ②'s /posts?id=3.\n\nThere are also two minor style points: q53's \"이 컴퓨터에서\", and q54 and q55 using 데코레이터 and 제너레이터 the first time without the English term.",
+   "read": {
+    "from": 1735,
+    "to": 3150,
+    "calls": 6,
+    "shell_ranges": [
+     "1-319 (2 calls)",
+     "3151-3396 (1 call)"
+    ],
+    "long_lines_printed": 0,
+    "note": "No line in 1735-3150 was cut. Lines 307, 309 and 3246 came back whole from the Read tool, so they were read directly."
+   },
+   "findings": [
+    {
+     "q": 51,
+     "kind": "verdict",
+     "severity": "must-fix",
+     "where": "판정 line and a missing 고친 곳 part; M/content/q031-060.md line 947 (판정), 고친 곳 to go after 풀이 (after line 960)",
+     "quote": "판정: 맞음 / original: '중간'이 찍히는 보기는 next가 다음 yield 직전까지 간다는 착각",
+     "problem": "The original explanation says option ③ (생성/시작/1/중간) comes from thinking that next() runs on to just before the next yield. Carried out exactly, that misreading runs print(\"중간\") inside next(g), before the outer print shows 1. The output is then 생성/시작/중간/1, which is not ③. Under THE 판정 RULE the account is false, so 맞음 is wrong. The verdict stage did not list q51 (workflow/progress/verdict-q001.md lists 31,34,39,40,45,47,50,52,53,57).",
+     "evidence": "W/read-q031/misreadings.py (3.14.10) moves the yield of 1 below print(\"중간\"), which models next() going to just before yield 2. It printed 생성, 시작, 중간, 1. Page line 2690 has the original text.",
+     "fix": "판정: 풀이 고침\n(insert after the 풀이 part)\n### 고친 곳\n원래 설명은 ③을 \"'중간'이 찍히는 보기는 next가 다음 yield 직전까지 간다는 착각\"으로 풀었습니다. 첫 `next(g)`가 `yield 1`을 지나 `yield 2` 바로 앞까지 간다고 보면 `print(\"중간\")`은 `next(g)` 안에서 실행됩니다. 바깥의 `print`는 `next(g)`가 끝난 뒤에 1을 찍으므로 출력은 `생성`, `시작`, `중간`, `1` 순서입니다. `yield 1`을 `print(\"중간\")` 아래로 옮긴 코드를 Python 3.14.10으로 실행해 이 순서를 확인했습니다. ③처럼 `1` 다음에 `중간`이 찍히려면 `next()`가 한 번 더 불려야 합니다. 이 착각으로는 ③이 나오지 않습니다. 정답 ②는 그대로입니다."
+    },
+    {
+     "q": 59,
+     "kind": "verdict",
+     "severity": "must-fix",
+     "where": "판정 line and a missing 고친 곳 part; M/content/q031-060.md line 1338 (판정), 고친 곳 to go after 풀이, before 더 알기 (line 1353)",
+     "quote": "판정: 맞음 / original: '?id=3'은 path에 쿼리가 포함된다는 착각",
+     "problem": "Option ② begins with /posts?id=3. If the path is taken to include the query, the first value is /posts?id=3&tag=a&tag=b, not /posts?id=3. The misreading as named, carried out exactly, does not give ② (only part of it matches), so the account is false under THE 판정 RULE. The verdict stage's record does not mention q59.",
+     "evidence": "W/read-q031/misreadings.py (3.14.10): u.path + \"?\" + u.query printed /posts?id=3&tag=a&tag=b. The code URL is https://ex.com/posts?id=3&tag=a&tag=b (questions.json; page line 3077).",
+     "fix": "판정: 풀이 고침\n(insert after the 풀이 part)\n### 고친 곳\n원래 풀이는 ②의 `/posts?id=3`을 \"path에 쿼리가 포함된다는 착각\"이라고 했습니다. `path`에 쿼리가 들어간다고 보면 첫 값은 쿼리 전체가 붙은 `/posts?id=3&tag=a&tag=b`입니다. Python 3.14.10에서 `u.path + \"?\" + u.query`가 이 문자열이었습니다. ②의 `/posts?id=3`은 쿼리의 첫 항목 `id=3`까지만 붙인 모양이라 이 착각을 그대로 적용해서는 나오지 않습니다. 정답 ④는 그대로입니다."
+    },
+    {
+     "q": 53,
+     "kind": "style",
+     "severity": "minor",
+     "where": "더 알기, third bullet; M/content/q031-060.md line 1074 (page line 2808)",
+     "quote": "이 컴퓨터에서 잰 시간은 `gather`가 약 0.16초, 하나씩 `await`가 약 0.33초였습니다.",
+     "problem": "On a page shared with other readers, \"이 컴퓨터\" does not say which computer. The sentence refers to the writer's run.",
+     "evidence": "Page line 2808. The same parts say elsewhere that the runs used Python 3.14.10 and 3.12.16.",
+     "fix": "- Python 3.14.10으로 잰 시간은 `gather`가 약 0.16초, 하나씩 `await`가 약 0.33초였습니다. 가장 긴 0.15초와 세 시간의 합 0.3초에 가깝습니다."
+    },
+    {
+     "q": 54,
+     "kind": "style",
+     "severity": "minor",
+     "where": "핵심 of q54 (page line 2861) and 핵심 of q55 (page line 2909); M/content/q031-060.md, the 핵심 paragraphs of 54번 and 55번",
+     "quote": "q54: 괄호가 있는 데코레이터는 / q55: 제너레이터 함수 하나로 컨텍스트 매니저(context manager)를 만듭니다",
+     "problem": "The style rule puts the English term in parentheses at its first use within a question's parts. q54 never gives 데코레이터(decorator), and q55 never gives 제너레이터(generator). Every other question in 31 to 60 follows the rule.",
+     "evidence": "Page lines 2861-2867 (q54) and 2909-2915 (q55): neither has (decorator) or (generator).",
+     "fix": "q54 핵심: \"`@repeat(3)`처럼 괄호가 있는 데코레이터(decorator)는 ...\"; q55 핵심: \"`@contextmanager`는 제너레이터(generator) 함수 하나로 컨텍스트 매니저(context manager)를 만듭니다.\""
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text 31-60 vs questions.json (stem, code, options, explanation)",
+     "result": "0 differences (W/read-q031/check_text.py, check_text.out). Code keeps its indentation and line breaks. Multi-line options (42, 51) keep their breaks."
+    },
+    {
+     "name": "answer, data-answer, shown answer, content 정답; badge vs content 판정; 고친 곳 present exactly when not 맞음",
+     "result": "0 problems. Questions 31-60 have 13 풀이 고침 (31,34,39,40,41,45,47,50,52,53,56,57,60) and 17 맞음. The page has 31 맞음 and 29 풀이 고침, which matches the lede on line 314 (\"29문항\")."
+    },
+    {
+     "name": "links in 1735-3150",
+     "result": "141 links. All book anchors exist in sources.json, all site ids exist, and data-site-url is consistent. I read every label against its target: the book section headings with the cited manuscript lines, the q-link target stems (including q6 and q13), and trainer#frame-title (a table of four recursive codes with end conditions, plus a stack stepper). All fit."
+    },
+    {
+     "name": "해 보기 runs",
+     "result": "30/30 outputs match exactly when each block runs as a file in its own scratch subfolder (W/read-q031/run_tries.py). No block writes a file."
+    },
+    {
+     "name": "side claims run (3.14.10)",
+     "result": "All hold (W/read-q031/side_claims.out): q31 SyntaxError text and option ② with global in both functions; q32 25/59 calls; q33 TypeError text; q41 __hash__ None and the 3.14 set message; q47 3.14 traceback has no caret line, and the non-ABC variant prints 2/None; q49; q50 30; q53 sequential awaits give ①, as_completed gives ②; q55 try/finally; q57 Sat/365; q58 ProgrammingError text; q60 2.0. The 3.12.16 statements were not rerun because there is no 3.12 here."
+    },
+    {
+     "name": "manuscript claims (vol. 1, M/web/vol1)",
+     "result": "Every quoted or cited statement in 확인 and the parts of 31-60 checked against its line and holds. This includes the book errors that q44 states (12장 line 1512 and 17장 line 346 show Korean where the escaped form belongs)."
+    },
+    {
+     "name": "original explanations under THE 판정 RULE",
+     "result": "Each named misreading re-derived for all 17 맞음 questions. Two fail (q51, q59; see findings). The 고친 곳 of the 13 풀이 고침 questions hold."
+    },
+    {
+     "name": "publishability (lines 1-319, 1735-3396)",
+     "result": "Clean (W/read-q031/scan_publish.py): no local path, personal data, answer-key file name, work mark or AI name. The footer names the sources and licenses."
+    },
+    {
+     "name": "shell and script behaviour",
+     "result": "Line 1 only reads localStorage \"robot-site-theme\". The site script's setItem and removeItem run only under IS_MAIN, which is false on this page, so the page stores nothing. The page script handles option clicks (feedback, opens the fold), fold all and unfold all, TOC marking, fitting wide math and printing with folds open. The site script fetches the site's own site.json, closes the page list on Escape or an outside click, and re-lands on #anchor after MathJax and fonts. External loads are only Google Fonts (lines 133-135) and MathJax 3.2.2 from cdnjs (line 304)."
+    },
+    {
+     "name": "rendering",
+     "result": "No raw Markdown or TeX outside code. The only ** in the text are the literal **info and **kwargs in link labels. ul, ol, div and details are balanced (68/68, 60/60, 286/286, 30/30)."
+    }
+   ],
+   "notes_for_main": [
+    "If findings 1 and 2 are accepted, the midterm1 lede on page line 314 changes from \"29문항\" to 31 (it is built from the counts), and the overview changes from 256 맞음 / 44 풀이 고침 to 254 / 46. Its list of corrected questions and the answer-table colours change with it. Rebuild with M/build.py and then SITE/build_site.py.",
+    "q031-060.md has LF line ends. Keep them when editing.",
+    "The proposed 고친 곳 texts say only 'Python 3.14.10' because 3.12.16 was not rerun here. Add 3.12.16 if the apply stage runs it there.",
+    "Scripts and outputs are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q031 (check_text.py, check_links.py, run_tries.py, side_claims.py, misreadings.py, scan_publish.py and their .out files).",
+    "Progress file: C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q031.md (ends with 'complete')."
+   ]
+  },
+  "read:q061": {
+   "summary": "I read every line of SITE/out/midterm2/index.html from 320 to 1845 (questions 61 to 90 and the chapter headings between them). I also read line 1 and lines 307 to 319 (title, site bar, contents list, header, first chapter heading). No must-fix finding. The exam's own text equals questions.json for all 30 questions, with 0 differences. For every question, data-answer, the answer shown in the fold and questions.json agree. Every badge matches the content file's 판정 (28 맞음, 2 풀이 고침: q67 and q70), and 고친 곳 appears exactly for those two. Both corrections hold against the book (vol1 3.2 and 4.2 line 321) and a run. All 30 해 보기 blocks print exactly the output shown, and none writes a file. Head lines 2 to 306 and tail lines 3587 to 3832 are identical to the matching lines of midterm1. All 148 links in the range resolve: book anchors in sources.json, the trainer anchor frame-title, and q targets. Every q-link label fits both questions, and the trainer labels match the trainer page: the stages 줄과 스택 and 끝 조건, and the table rows for 타겟 넘버 nonlocal answer and 이진 탐색 left > right (노트북 코드에 없음). The range has no publishability hits, no raw Markdown and no escaped entities shown as text; its 8 TeX spans are well formed. The header line 314 says 4 of 60 explanations were corrected, which matches the content files (2 in 61-90, 2 in 91-120). I checked every book claim against the vol1 manuscript and every runtime claim with Python 3.14.10, and all hold. Three minor wording findings remain.",
+   "read": {
+    "from": 320,
+    "to": 1845,
+    "calls": 7,
+    "also_read": "line 1 and lines 307-319 (2 calls)",
+    "long_lines_printed": 0,
+    "note": "No line in the range was cut by the Read tool. Lines 307 and 309 (over 1,900 characters) came back whole."
+   },
+   "findings": [
+    {
+     "q": 73,
+     "kind": "style",
+     "severity": "minor",
+     "where": "더 알기, second bullet; M/content/q061-090.md line 663",
+     "quote": "안쪽 반복에 `break`가 없으면 `else`는 매번 실행되므로 붙일 까닭이 없습니다.",
+     "problem": "The phrase '안쪽 반복' (inner loop) refers to nothing on the page, because no nested loop is mentioned before it. The sentence comes from the book's comment on the inner loop of 완전수_찾기, where 'every time' means every pass of the outer loop. Without that context the reader cannot tell which loop is meant.",
+     "evidence": "M/web/vol1/05-loops.md line 626: \"첫 번째 `완전수_찾기`는 비교를 위해 넣은 예제입니다. 안쪽 반복에 `break`가 하나도 없죠? 이럴 때 `else`를 붙이면 매번 실행되니 ...\"",
+     "fix": "- 5.3절의 `완전수_찾기`처럼 반복 안에 `break`가 하나도 없으면 `else`는 반복이 끝날 때마다 늘 실행되므로 붙일 까닭이 없습니다. 5.3절은 반복문의 `else`가 \"`break`와 짝을 이룰 때 비로소 의미가 생깁니다\"라고 적습니다."
+    },
+    {
+     "q": 67,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "더 알기, first bullet; M/content/q061-090.md line 323",
+     "quote": "거짓으로 치는 값은 `None`, `False`, 숫자 0(`0`, `0.0`), 빈 문자열 `''`, 빈 튜플, 빈 리스트, 빈 딕셔너리, 빈 집합입니다",
+     "problem": "The sentence reads as a complete list and cites the two docs. Both docs say 'numeric zero of all types' (0j, Decimal(0) and so on) and 'empty strings and containers' (also frozenset and range(0)). The page lists only 0 and 0.0 and four kinds of container.",
+     "evidence": "Python 3.14 language reference, Boolean operations: \"False, None, numeric zero of all types, and empty strings and containers (including strings, tuples, lists, dictionaries, sets and frozensets)\". Built-in types, Truth Value Testing: zero of any numeric type (0, 0.0, 0j, Decimal(0), Fraction(0, 1)) and empty sequences and collections ('', (), [], {}, set(), range(0)).",
+     "fix": "- 거짓으로 치는 값은 `None`, `False`, 모든 숫자 타입의 0(`0`, `0.0` 등), 그리고 빈 문자열 `''`, 빈 튜플, 빈 리스트, 빈 딕셔너리, 빈 집합 같은 빈 묶음입니다(언어 참조의 Boolean operations, 내장 타입 문서의 Truth Value Testing). 3.2절의 요약은 \"비어 있으면 거짓\"입니다. `[0]`과 `\" \"`는 무언가 들어 있으니 참입니다."
+    },
+    {
+     "q": 71,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "더 알기, third bullet; M/content/q061-090.md line 557",
+     "quote": "매칭 뒤에 `_`를 읽으면 `NameError`가 납니다(Python 3.14.10에서 확인).",
+     "problem": "This holds only when nothing else has bound `_`. In the interactive interpreter `_` holds the last value it displayed, so a learner who tries it there sees no NameError. What is always true is that the wildcard does not bind `_`.",
+     "evidence": "Run (scratch read-q061/claims.py): after `match 7: case _: pass` in a fresh namespace, '_' is not in the namespace (False), so reading it there raises NameError. In the REPL `_` is bound by sys.displayhook (builtins._).",
+     "fix": "- `_`는 와일드카드(wildcard)입니다. 모든 값과 맞지만 이름에 값을 담지 않습니다. `_`를 따로 정의하지 않은 스크립트에서 매칭 뒤에 `_`를 읽으면 `NameError`가 납니다(Python 3.14.10에서 확인)."
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text (stem, code, options, original explanation) vs questions.json, 30 questions",
+     "result": "0 differences. Code blocks absent as in questions.json (all 30 have code null). questions.json notes on q61 and q81 are line-join notes; the joined text reads correctly."
+    },
+    {
+     "name": "answer / badge / 고친 곳 consistency",
+     "result": "All 30 agree. 28 맞음, 2 풀이 고침 (q67, q70). fixnote present exactly for q67 and q70."
+    },
+    {
+     "name": "풀이 고침 corrections q67 and q70",
+     "result": "Hold. q67: 5 and 10 involves no short-circuit, matching vol1 3.2 and the language reference. q70: moving case (0, 0) below case _ gives 'SyntaxError: wildcard makes remaining patterns unreachable' (run). The book's own wording at 04-control-flow.md line 321 is noted."
+    },
+    {
+     "name": "해 보기 runs (30 blocks, PY -I, scratch read-q061/tries)",
+     "result": "All 30 outputs equal the shown text exactly, including q74's tracemalloc numbers. No file written."
+    },
+    {
+     "name": "links (148 in range)",
+     "result": "No missing book anchor (sources.json), site key or anchor (anchors.json), or same-page q target. 5 docs.python.org reference links. All q-link labels fit both questions. The 5 trainer#frame-title labels and the trainer page link match the trainer page's 네 가지 코드의 같은 틀 table and its 줄과 스택 and 끝 조건 stages."
+    },
+    {
+     "name": "page shell",
+     "result": "Lines 2-306 and 3587-3832 of midterm2 are identical to lines 2-306 and 3151-3396 of midterm1. Line 1 title, site bar (line 307), contents list (line 309) and header (lines 311-317) read correctly. The header's '4문항' equals 2 (61-90) + 2 (91-120)."
+    },
+    {
+     "name": "book facts",
+     "result": "Every cited vol1 statement checked against M/web/vol1 (chapters 1-10, 12, 14-17), including the quotes, numbers (48 bytes / 8MB, 8,856 / 8,040 bytes, 8/33/37KB, 0.3ms / 26ns, 800,984 / 200 bytes) and section numbers. All match."
+    },
+    {
+     "name": "runtime facts (scratch read-q061/claims.py, Python 3.14.10)",
+     "result": "All hold: 2000! has 5,736 digits and 19,053 bits; the str() 4,300-digit ValueError; recursive factorial(2000) RecursionError; the SyntaxWarning text; equal body bytecode; the name-capture SyntaxError; set-element and dict-key TypeError texts; dataclass defaults ({} / set() / bytearray() rejected, frozenset() accepted); the frozen-inheritance TypeError; the class-scope NameError; the bucket=list descriptor TypeError; ([1, 2],); the global-closure NameError; WRAPPER_ASSIGNMENTS; 'add() takes 1 positional argument'; signature (a, b)."
+    },
+    {
+     "name": "publishability",
+     "result": "No local path, private file name, members, work mark, AI or chat-service name, secret or long third-party copy in lines 320-1845. 출처 lines are not rendered."
+    },
+    {
+     "name": "rendering",
+     "result": "8 inline TeX spans, all well formed. No raw Markdown, no [book:/[q: marks and no doubly escaped entities in rendered text. Code blocks keep their indentation and line breaks."
+    },
+    {
+     "name": "style (content lines outside code)",
+     "result": "No dashes, exclamation marks, '아니라' construction or 해요체 in the parts. The English term appears in parentheses at first use."
+    }
+   ],
+   "notes_for_main": [
+    "No must-fix or should-fix finding for questions 61-90. The three findings are minor rewordings of M/content/q061-090.md lines 323, 557 and 663. That file has CRLF line ends, so keep CRLF when editing it.",
+    "Progress file C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q061.md ends with 'complete'. The scripts and outputs are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q061 (check.py, check_out.txt, claims.py, claims_out.txt, tries/).",
+    "One slip: a shell command briefly wrote a copy of lines 320-1845 to Git Bash /tmp/r.html, outside the write scope. I deleted it at once. Nothing in the project was changed."
+   ]
+  },
+  "read:q091": {
+   "summary": "I read every line of SITE/out/midterm2/index.html from 1846 to 3586 (questions 91 to 120 and the chapter headings for 1권 11~20장) in 8 Read calls. I found nothing that must be fixed. There are no publishability problems. For all 30 questions the exam's text (stem, options, original explanation; none of these questions has a code block) matches questions.json exactly. The answer and 판정 agree everywhere: data-answer, the shown answer, questions.json and the content file. The badges match the content file. \"고친 곳\" appears exactly for 95 and 101, the only questions marked 풀이 고침, and both corrections hold under the 판정 rule. Every original explanation marked 맞음 was read and contains no false statement.\n\nAll 29 해 보기 blocks were run from scratch folders (102 has none). 28 print exactly what the page shows. Q109 is a timing demo and its seconds differ from run to run, which the page itself says. No block writes files where it runs.\n\nAll 154 links resolve: every book anchor exists in sources.json, and the headings fit their labels. Every q-link target exists and shares the idea its label names. The url links point to primary documentation. Spot checks of facts against the manuscripts all held, as did every book quote. The version numbers and measurements stated on the page were confirmed by a probe run.\n\nTwo style points remain. Q102 gives the English for 가상환경 only at its second use (should-fix). Q91 gives no English for 정적 메서드 (minor).",
+   "read": {
+    "from": 1846,
+    "to": 3586,
+    "calls": 8,
+    "long_lines_printed": 0
+   },
+   "findings": [
+    {
+     "q": 102,
+     "kind": "style",
+     "severity": "should-fix",
+     "where": "풀이 item 1, C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md line 736 (English given only later in 보기 ①, line 742)",
+     "quote": "`requests`를 적고, 가상환경에 설치하고, 실제로 설치된 정확한 버전을",
+     "problem": "The style rule wants the English term in parentheses at the term's first use within the question's parts. 가상환경 first appears in 풀이 1 without it, and \"(virtual environment)\" comes only at the second use in 보기 ①.",
+     "evidence": "content file lines 736 and 742; the page shows the same order at lines 2518 and 2521",
+     "fix": "line 736: \"... `requests`를 적고, 가상환경(virtual environment)에 설치하고, ...\"; line 742: \"- ①: 가상환경은 프로젝트 폴더의 `.venv`이고, ...\""
+    },
+    {
+     "q": 91,
+     "kind": "style",
+     "severity": "minor",
+     "where": "보기 ①, C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md line 19",
+     "quote": "`@staticmethod`를 붙인 정적 메서드는 `self`도 `cls`도 받지 않습니다.",
+     "problem": "정적 메서드 is a technical term used here for the first time without its English term. In the same sentence group 클래스 메서드(class method) does carry one.",
+     "evidence": "content file line 19; page line 1867",
+     "fix": "\"`@staticmethod`를 붙인 정적 메서드(static method)는 `self`도 `cls`도 받지 않습니다.\""
+    }
+   ],
+   "checks": [
+    {
+     "name": "every line 1846-3586 read with Read (8 calls of at most 231 lines); no line was cut",
+     "result": "pass"
+    },
+    {
+     "name": "exam text: a script parsed 30 articles and compared stem, code presence, options and original explanation (tags stripped, entities unescaped) with questions.json",
+     "result": "pass: 0 differences; questions.json notes on print anomalies exist for 94, 101 and 116 and are shown as printed"
+    },
+    {
+     "name": "answer agreement data-answer = shown answer = questions.json = content 정답; badge = content 판정; fixnote exactly when 판정 is not 맞음; chapter tag",
+     "result": "pass for 30 of 30 (풀이 고침: 95 and 101)"
+    },
+    {
+     "name": "판정 rule: every original explanation of the 28 맞음 questions read for false statements; 고친 곳 of 95 (④ is not a swap of the two conditions) and 101 (③ 'more broken' is false, namespace packages) checked",
+     "result": "pass"
+    },
+    {
+     "name": "해 보기: 29 blocks run with PY -I, each in its own scratch folder (W/read-q091/runs/q<n>), outputs compared exactly",
+     "result": "28 identical; q109 timings differ (my run gave 1.1/1.1/0.4 for the sums), which the page itself says can happen; no block wrote files"
+    },
+    {
+     "name": "links: 154 hrefs listed with labels (W/read-q091/links.txt); book anchors looked up in sources.json with their heading and section; q-link targets' stems and code read",
+     "result": "pass: all anchors exist, headings fit the labels, q-link ideas shared; no site or deck links in range other than midterm1 q-links"
+    },
+    {
+     "name": "publishability scan of the range text (paths, private answer-key file names, members, AI or chat-service names, work marks, emails, phones, tokens) and style scan (dashes, exclamation marks, 아니라)",
+     "result": "pass: hits only inside code, in the exam's own text (q97 original explanation) or in f-string !r"
+    },
+    {
+     "name": "raw Markdown or TeX left outside code (**, ](, [book:, &amp;lt;, $, \\( )",
+     "result": "pass: none"
+    },
+    {
+     "name": "book quotes: 58 quoted Korean phrases in the content file looked up in vol. 1 manuscripts",
+     "result": "pass: every book quote found; the 13 not found are quotes of the options, the original explanations or the page's own framing"
+    },
+    {
+     "name": "facts against manuscripts: q92 (self.account_count trap at 11.1 line 190), q95 (three inputs, example 3 finally closes the file), q96 (12.3 SyntaxError), q99 (13.3 runtime_checkable), q100/q109 (17 guard, RuntimeError, BrokenProcessPool, 5 s to about 2 s), q101 (14.6 PEP 8 reason), q103 (800,984 and 200 bytes on 3.12), q104 (3.01 and 1.00 s, to_thread in REFACTOR), q105 (오해 1 and 2), q106 (type itself, 2.2 caveats), q108 (데이터베이스_트랜잭션), q110 (utf-8-sig, Q&A, 12.5 table), q111 (three merits, logger set up once), q114 (-W default, ResourceWarning, LEFT JOIN 18.3), q115 (loc path), q116 (Unprocessable Content from 3.13), q119 (FutureWarning in 2.2, ChainedAssignmentError in 3.0), q120 (merge keeps rows found on both sides)",
+     "result": "pass"
+    },
+    {
+     "name": "probe run of the page's stated versions and measurements",
+     "result": "pass: Python 3.14.10, SQLite 3.54.1, NumPy 2.5.4, pandas 2.3.3, uv 0.13.12; on 3.14 the list is 800,984 bytes and the generator 208; GIL enabled; chained inplace fillna gives no warning by default and changes the original, and gives a FutureWarning with mode.copy_on_write='warn'"
+    }
+   ],
+   "notes_for_main": [
+    "No must-fix finding for questions 91 to 120; two small style edits to C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md (lines 736/742 and 19). That file has LF line ends.",
+    "q109's timing output is the writer's own run; the page says times vary. My run gave threads 1.1 s, the same as one by one. The page's '1.5 s, longer than 1.2 s' stays true as a statement about its own run, and q105 ③ cites the same numbers consistently.",
+    "Scratch: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q091 (check.py, links.txt, runtry.py and runtry_out.txt, probe.py, quotes.py). check_out.txt and quotes_out.txt are in cp949, because -I ignores PYTHONIOENCODING.",
+    "Progress file C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q091.md ends with 'complete'."
+   ]
+  },
+  "read:q121": {
+   "summary": "I read every line from 320 to 2356 of site/out/midterm3/index.html (questions 121 to 150 and the chapter headings for chapters 1 to 9). I also read line 1 and lines 307 to 319 of the page shell. Nothing on the page breaks the publishing rules. The exam's own text matches questions.json for all 30 questions. Answers, 판정 badges and 고친 곳 parts agree with the content file. All 30 해 보기 blocks print exactly the output the page shows and write no files. All 195 links reach an existing target, and their labels fit what is there. The head and tail lines are identical to midterm1. I checked the numbers and quotes in the parts against the vol. 2 manuscript and found three things to change. (1) In 126번 더 알기, one sentence calls shuffled StratifiedKFold the default. scikit-learn's default (cv=5) does not shuffle, as the book and 130번 both say. (2) In 137번 고친 곳, a complex-gradient example does not name the function it differentiates. (3) Several technical terms are missing their English term at first use within a question. No answer, 판정, exam text, rendering or publishing problem was found.",
+   "read": {
+    "from": 320,
+    "to": 2356,
+    "calls": 9,
+    "long_lines_printed": 0,
+    "shell_lines_read": "1, 307-319 (one Read call each; lines 307 and 309 are 7884 and 2169 characters and the Read tool showed them whole, ending in </script> and </nav>)",
+    "max_chars_in_range": 1848
+   },
+   "findings": [
+    {
+     "q": 126,
+     "kind": "fact",
+     "severity": "should-fix",
+     "where": "더 알기, last bullet; M/content/q121-150.md line 367",
+     "quote": "분류의 교차 검증에서는 섞은 `StratifiedKFold`가 기본입니다. 시간 데이터에서는 섞지 않습니다(3.9절).",
+     "problem": "Read as a statement about scikit-learn, this is wrong. With cv=5, scikit-learn uses StratifiedKFold without shuffling. The book only recommends making a shuffled StratifiedKFold and passing it in. The page contradicts itself: 130번 더 알기 says correctly that StratifiedKFold is used but not shuffled. The sentence also cites 3.9절 for the time-data rule, which the book covers in chapter 2 (2.9절).",
+     "evidence": "M/web/vol2/03-classic-ml.md line 1062: \"분류 문제에서는 `StratifiedKFold`를 기본으로 쓰세요 ... `cross_val_score(모델, X, y, cv=5)`처럼 숫자만 주면 scikit-learn은 분류 모델에 알아서 `StratifiedKFold`를 쓰지만, 섞지는 않습니다. ... `shuffle=True`와 `random_state`를 준 객체를 직접 넘기는 편이 안전해요. 시간 순서가 있는 데이터는 섞으면 안 된다는 점(미래로 과거를 맞히는 누수)은 2장에서 다뤘습니다.\" Page line 870 (130번 더 알기) says the same.",
+     "fix": "- 책은 분류의 교차 검증에 섞은 `StratifiedKFold`를 직접 만들어 넘기라고 권합니다(3.9절). `cv=5`처럼 숫자만 주면 scikit-learn은 섞지 않습니다(130번). 시간 순서가 있는 데이터는 섞지 않습니다."
+    },
+    {
+     "q": 0,
+     "kind": "style",
+     "severity": "should-fix",
+     "where": "M/content/q121-150.md, first uses within a question: q125 line 293 and q130 line 634 하이퍼파라미터; q131 line 727 브로드캐스팅; q129 line 562 잔차 and line 568 학습률; q141 line 1454 로짓, 소프트맥스; q136 line 1075 그래디언트 클리핑; q121 line 33 드롭아웃, 배치 정규화; q145 line 1878 은닉층; q150 line 2368 배치 정규화",
+     "quote": "- ①: 하이퍼파라미터를 고를 때마다 테스트 점수를 보면 위 실험과 같은 일이 됩니다. (q125); - `*`는 같은 자리끼리 곱하는 연산이고 브로드캐스팅 규칙(132번)을 따릅니다. (q131)",
+     "problem": "The style rule asks for the English term in parentheses at a term's first use within a question's parts. These technical terms appear in their question without the English term. Other questions give it, for example 하이퍼파라미터(hyperparameter) in 122, 브로드캐스팅(broadcasting) in 132 and 학습률(learning rate) in 135. The script scanned only a fixed list of 26 terms, so the list may be incomplete.",
+     "evidence": "A scripted scan of the content file for the first use of each term after each '## n번' heading, skipping 판정, 정답, 확인 and 출처 lines and the 해 보기 parts.",
+     "fix": "At each listed first use add the English term: 하이퍼파라미터(hyperparameter), 브로드캐스팅(broadcasting), 잔차(residual), 학습률(learning rate), 로짓(logit), 소프트맥스(softmax), 그래디언트 클리핑(gradient clipping), 드롭아웃(dropout), 배치 정규화(batch normalization), 은닉층(hidden layer). In 121 line 33 the terms sit inside a parenthesis already. Writing it as '정규화(regularization): 가중치 감쇠(weight decay), 드롭아웃(dropout), 배치 정규화(batch normalization)' would avoid nested parentheses."
+    },
+    {
+     "q": 137,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "고친 곳; M/content/q121-150.md line 1149",
+     "quote": "PyTorch 2.15에서 `torch.tensor([1+2j, 3-1j], requires_grad=True)`로 만든 텐서는 오류 없이 기울기 `[2+4j, 6-2j]`를 받았습니다.",
+     "problem": "A gradient depends on the function being differentiated, and the sentence names none. A learner cannot check the value [2+4j, 6-2j]. It is the gradient of the sum of |z|^2.",
+     "evidence": "Run of scratch read-q121/cplx.py: z = torch.tensor([1+2j, 3-1j], requires_grad=True); (z.abs()**2).sum().backward(); print(z.grad) -> tensor([2.+4.j, 6.-2.j]). Checker record M/check/q121-180.md line 78 cites side/q137_q156_side.py.",
+     "fix": "PyTorch 2.15에서 `torch.tensor([1+2j, 3-1j], requires_grad=True)`로 만든 텐서에서 \\( \\sum |z|^2 \\)의 기울기를 구하자 오류 없이 `[2+4j, 6-2j]`가 나왔습니다."
+    }
+   ],
+   "checks": [
+    {
+     "name": "publishability (personal data, local paths, answer-key names, work marks, AI or chat-service names, text addressed to an AI, secrets) over the visible text and the raw range",
+     "result": "no hits"
+    },
+    {
+     "name": "exam text: stem, code, options and original explanation of 121-150 against questions.json (tags stripped, entities unescaped)",
+     "result": "all 30 equal; none of these questions has a code field; json notes only on 134 and 143 (line joins), and both render as expected"
+    },
+    {
+     "name": "answer and 판정: data-answer, shown answer, questions.json answer, content 정답; badge against content 판정; 고친 곳 present exactly when 판정 is not 맞음",
+     "result": "all consistent; 28 맞음, 2 풀이 고침 (137, 138); 121-180 holds 55 맞음 and 5 풀이 고침, so the header's '60문항 가운데 5문항' is right"
+    },
+    {
+     "name": "해 보기: all 30 python blocks run with PY -I in a scratch folder each, output compared exactly",
+     "result": "30/30 identical, no files written"
+    },
+    {
+     "name": "links: 195 hrefs (book anchors against sources.json headings, site key and id against anchors.json, q targets against questions.json)",
+     "result": "0 broken; all labels fit (section numbers, headings and target stems read; symbols s4/s8-2/s8-3, detgrad s6-4/s8, rank s5, linalg s5, ch11 s12-4b, ch10 s9-2 content read); ch9#s8 is the 8차시 section that contains the 9.8 detector subsection, which has no id of its own"
+    },
+    {
+     "name": "page shell: head lines 2-306 and tail lines 4628-4873 against midterm1 lines 2-306 and 3151-3396",
+     "result": "identical"
+    },
+    {
+     "name": "chapter headings 1-9 against the book titles in sources.json",
+     "result": "equal"
+    },
+    {
+     "name": "style scan of visible text outside pdf, code and pre (em/en dash, exclamation mark, 아니라, emoji, entity shown as text, dollar sign, raw Markdown, raw TeX outside math)",
+     "result": "no hits; English-at-first-use gaps reported as a finding"
+    },
+    {
+     "name": "facts against M/web/vol2 (chapters 1-9): every number, quote and claim about the book in 확인 and the parts",
+     "result": "all verified except the q126 sentence; q137 example lacks its function"
+    }
+   ],
+   "notes_for_main": [
+    "The page itself has no blocking problem: answers, 판정, exam text, links, outputs and the page shell are all right. The two content fixes (q126 line 367, q137 line 1149) and the term glosses touch only M/content/q121-150.md, which uses LF line ends.",
+    "Not reported, for read:verify to judge if it wants: in 131번 the original explanation says of ① '가운데 차원을 곱한 모양으로 착각한 것이다'. I read '곱한 모양' as the usual way of writing the shape 784 × 784, which makes it true, so 맞음 stands. A stricter reading ('multiply 784 by 784') would give a number, not a shape.",
+    "The missing English terms look like a pattern across the whole edition, not only 121-150. If they are fixed, do it consistently in all content files or not at all.",
+    "Lines 307 and 309 (over 1,900 characters) were shown whole by the Read tool, so no line had to be printed in pieces. The longest line in 320-2356 has 1,848 characters.",
+    "Scratch: the check scripts and outputs are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q121 (check.py, links.py with links_out.txt, tries.py with runs/, sect.py, cplx.py). The progress file C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q121.md ends with 'complete'."
+   ]
+  },
+  "read:q151": {
+   "summary": "Read every line from 2357 to 4627 of SITE/out/midterm3/index.html in 10 Read calls. The range covers questions 151 to 180 and the chapter headings for vol. 2 chapters 10 to 21. Nothing must be fixed. The publishability scan is clean. The exam's own text (stem, code, options, original explanation) matches questions.json for all 30 articles. Each article's data-answer, the answer shown in the fold and the answer in questions.json agree; each badge matches the content file's 판정; and a \"고친 곳\" part appears exactly for 156, 171 and 179. Every book anchor and every site or q link resolves. Rendering is intact. The 해 보기 code was run for all 30 questions: 27 match exactly. In q170, q177 and q178 only the timing numbers differ, and each page already says the times vary by machine. None of the code writes files where it runs. Facts in 확인 and the parts were checked against the vol. 2 manuscript and the site notes. Three minor findings: q169 says bfloat16's largest number equals float32's, but the table right above shows 3.39e+38 against 3.40e+38. q173 writes \"1.41 ÷ 0.26 = 5.5\", which is 5.42 with the rounded numbers. q170 has a q link to 169 whose label names an idea that is not in question 169's stem or options.",
+   "read": {
+    "from": 2357,
+    "to": 4627,
+    "calls": 10,
+    "long_lines_printed": 0,
+    "note": "Line 4623 is 2,262 bytes but under 2,000 characters; the Read tool showed it whole, so no line had to be printed in pieces."
+   },
+   "findings": [
+    {
+     "q": 169,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "풀이 step 4 (M/content/q151-180.md line 1438); same looseness in 확인 (line 1428)",
+     "quote": "4. bfloat16은 가장 큰 수와 가장 작은 수가 float32와 같습니다. 작은 기울기가 0이 되지 않으니 배율이 필요 없습니다. ③입니다.",
+     "problem": "The table directly above this step, and the 해 보기 output, show the largest number as 3.39e+38 for bfloat16 and 3.40e+38 for float32. Only the smallest normal number (1.18e-38) is equal. So the sentence contradicts the table on the same page. 확인 says the same thing more loosely: \"bfloat16의 범위는 float32와 같았습니다\". The book uses the same loose wording.",
+     "evidence": "torch.finfo output in the 해 보기 (page lines 3613-3615): float32 max 3.40e+38, bfloat16 max 3.39e+38, both smallest normal 1.18e-38. The book M/web/vol2/16-gpu-performance.md line 566 prints \"최대 3.39e+38\", and line 575 says \"가장 큰 수와 가장 작은 수가 float32와 같습니다\".",
+     "fix": "Line 1438: \"4. bfloat16은 가장 작은 정규 수가 float32와 같고, 가장 큰 수도 거의 같습니다(3.39e+38과 3.40e+38). 작은 기울기가 0이 되지 않으니 배율이 필요 없습니다. ③입니다.\" Optional, line 1428: \"bfloat16의 범위는 float32와 거의 같았습니다(가장 작은 정규 수는 같고 가장 큰 수는 3.39e+38과 3.40e+38)\"."
+    },
+    {
+     "q": 173,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "더 알기 bullet 3 (M/content/q151-180.md line 1823)",
+     "quote": "책의 예에서 lr 비교는 0.07 ÷ 0.10 = 0.7, SGD 비교는 1.41 ÷ 0.26 = 5.5입니다.",
+     "problem": "As written, the division of the rounded numbers is wrong: 1.41 ÷ 0.26 = 5.42, which rounds to 5.4. The book's 5.5 comes from the unrounded mean and standard error.",
+     "evidence": "M/web/vol2/18-experiment-management.md lines 1066-1067 print \"평균 +1.41%p, 표준편차 0.57%p, 표준오차 0.26%p, 평균 ÷ 표준오차 = 5.5\". 1.41/0.26 = 5.423.",
+     "fix": "\"책의 예에서 lr 비교는 0.07 ÷ 0.10 = 0.7이고, SGD 비교는 1.41 ÷ 0.26으로 약 5.5입니다(책이 반올림하기 전의 값으로 나눈 값).\""
+    },
+    {
+     "q": 170,
+     "kind": "link",
+     "severity": "minor",
+     "where": "함께 보기 (M/content/q151-180.md line 1601)",
+     "quote": "- [q:169] 책이 GPU에서 잰 한 걸음 시간을 자료형별로 견주는 169번",
+     "problem": "The label names an idea that is not part of question 169. Its stem and options ask why bfloat16 needs no GradScaler. The book's step times per dtype appear only in 169's 더 알기. The idea the two questions share is the GPU and 16-bit performance chapter, not timing.",
+     "evidence": "questions.json 169 stem: \"혼합 정밀도에서 float16과 달리 bfloat16은 보통 GradScaler가 필요 없습니다. 그 이유는?\" No option mentions time. The times 36.1/14.7/14.4 ms appear only in 169's 더 알기 (page line 3582).",
+     "fix": "\"- [q:169] 혼합 정밀도에서 float16과 bfloat16을 견주는 169번(더 알기에 책이 GPU에서 잰 한 걸음 시간)\""
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text vs questions.json (stem, code, options, original explanation) for q151-180",
+     "result": "30 articles parsed, 0 differences (scratch read-q151/check.py -> check_out.txt); code blocks keep indentation and line breaks (seen while reading)"
+    },
+    {
+     "name": "answer and 판정",
+     "result": "data-answer, the answer shown in the fold and the questions.json answer agree for all 30; each badge matches the content 판정 (27 맞음; 풀이 고침 for 156, 171, 179); 고친 곳 present exactly for those three"
+    },
+    {
+     "name": "해 보기 runs (read-q151/tries.py, PY -I in scratch run_q151..run_q180)",
+     "result": "27 exact; q170, q177, q178 differ only in measured times (their parts say times vary per machine); no new files written in the run folders"
+    },
+    {
+     "name": "book links",
+     "result": "103 book links (manuscript-vol2) all resolve to an anchor in M/data/sources.json; each heading fits its label"
+    },
+    {
+     "name": "site links",
+     "result": "All resolve in SITE/anchors.json: symbols#s12-2/s12-3/s7-4/s9, rank#s11-1/s11-3/s11-4, linalg#s11, ch9#s8 (covers 9.6-9.10, so the label's 9.8 part is inside), ch10#s9-2, midterm2#q104/q109, midterm4#q226. Chapter-heading labels are the site's page labels in site/pages.json"
+    },
+    {
+     "name": "q links",
+     "result": "All targets exist. Targets outside the range (104, 109, 124, 126, 128, 130, 134, 136, 138, 139, 144, 145, 146, 148, 149, 150, 226) were read from questions.json and fit. One weak label: 170 -> 169 (finding)"
+    },
+    {
+     "name": "deck links",
+     "result": "none in this range"
+    },
+    {
+     "name": "rendering",
+     "result": "No raw backticks, asterisks, entities, dollar signs, stray backslashes or [book:/[q: marks outside code; TeX balanced in every p/li/td block (read-q151/render.py -> render_out.txt); tables and lists intact while reading"
+    },
+    {
+     "name": "publishability",
+     "result": "No local paths, private-file names, members, work marks, model-as-writer or personal data. Matches were only claude.ai artifact URLs in data-site-url, 'token' as subject matter, and 'GPT' as a model family in the content; 'RTX 5050 Laptop GPU' is a hardware name"
+    },
+    {
+     "name": "style (non-pdf, non-code text)",
+     "result": "No em/en dashes, exclamation marks, emoji or 'A가 아니라 B' in the range"
+    },
+    {
+     "name": "facts",
+     "result": "Numbers and claims checked against M/web/vol2 chapters 2, 7 and 9-21 and R/ch9, R/ch10 notes; all hold except the two minor items reported. The three 고친 곳 hold against the book (11-rnn-lstm l.646; 17-distributed l.209; 21-capstone l.1259-1265)"
+    },
+    {
+     "name": "verdicts of the 27 맞음",
+     "result": "Each original explanation was read against its parts; none has a statement the 판정 rule would make 풀이 고침"
+    }
+   ],
+   "notes_for_main": [
+    "The heading of vol. 2 chapter 14 (page line 3247) and the 함께 보기 of q166 (line 3391) link to linalg with data-site-url https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d#s11. That is the standalone linalg artifact, not the site slug. Chapter pages ch4 to ch12 in SITE/out do the same, so it is the site's existing convention and not reported as a finding. It is mentioned in case the standalone artifact is not shared as widely as the site.",
+    "All three findings are minor. If the q151-180 content is not touched otherwise, they can wait. If it is rebuilt, the fixes are one-line replacements on lines 1438 (and optionally 1428), 1823 and 1601 of M/content/q151-180.md, which uses LF line ends.",
+    "Scratch: read-q151/check.py and check_out.txt (exam text and links), tries.py and tries_out.txt (try runs), render.py and render_out.txt (rendering), range.html (the range as served). Progress: C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q151.md (ends with 'complete')."
+   ]
+  },
+  "read:q181": {
+   "summary": "I read every line from 320 to 1817 of site/out/midterm4/index.html: questions 181 to 210 and the headings of chapters 1, 2 and 3. I also read lines 1 and 307 to 319 of the page shell. Nothing on these pages needs a must-fix change. The exam text matches questions.json exactly. Answers, 판정 badges and the 고친 곳 parts agree with the content file (181, 191 and 200 are 풀이 고침; the other 27 are 맞음). All 28 해 보기 blocks print exactly the output shown. All 223 links reach an existing page and id. I checked each fact against the manuscript, the decks, the site notes and pages, or a fresh run, and found no wrong statement. The three 고친 곳 corrections hold under the 판정 rule. Two minor wording fixes are below. Outside this range, the main page site/out/index.html shows local paths (see notes_for_main).",
+   "read": {
+    "from": 320,
+    "to": 1817,
+    "calls": 10,
+    "long_lines_printed": [
+     726,
+     834,
+     1059,
+     1089,
+     1189,
+     1239,
+     1560,
+     1667,
+     1755,
+     1781
+    ],
+    "shell_lines_read": "1, 307 (printed in 6 pieces), 308-319",
+    "note": "Lines 1268, 1365 and 1916-1940-character lines were under 2,000 characters and read whole with the Read tool; every line over 2,000 characters was printed whole in pieces of 1,500."
+   },
+   "findings": [
+    {
+     "q": 199,
+     "kind": "link",
+     "severity": "minor",
+     "where": "함께 보기, deck link to basics2... (deck basics1 p66); content M/content/q181-210.md line 1166",
+     "quote": "- [deck:basics1#p66] 곱하는 순서가 틀린 식을 고르는 확인 문제",
+     "problem": "The label says the check question asks you to pick the wrongly ordered formula. Deck page 66 shows one formula, 손_방 = (T_로봇_손 @ T_방_로봇)[:3, 3], and asks what is wrong with it. Its four options are causes (곱하는 순서, 쿼터니언 순서, 도와 라디안, 짐벌 락), not formulas. The 더 알기 sentence of the same question describes it correctly.",
+     "evidence": "decks/data/basics1.json pages[65].text: \"손 위치가 (1.8, 0, 0.4)로 나왔다. 무엇이 틀렸을까요? Q 손_방 = (T_로봇_손 @ T_방_로봇)[:3, 3] 가 곱하는 순서: 안쪽 글자가 맞물리지 않는다 나 쿼터니언 순서를 [x,y,z,w]로 넣었다 ...\"",
+     "fix": "- [deck:basics1#p66] 순서를 바꿔 곱한 식이 왜 틀렸는지 묻는 확인 문제"
+    },
+    {
+     "q": 189,
+     "kind": "style",
+     "severity": "minor",
+     "where": "확인, M/content/q181-210.md line 461",
+     "quote": "이 PC의 파이썬에는 MuJoCo가 없어서 책의 실험은 다시 돌리지 못했고",
+     "problem": "\"이 PC\" means the machine the page was written on. A learner reading the page can take it to mean their own PC. It reads like a working note.",
+     "evidence": "Page line 697. The statement is true of the checking environment (the checker record M/check/q181-240.md shows MuJoCo was used only in separate scratch environments for chapter 4).",
+     "fix": "확인에 쓴 파이썬 환경에는 MuJoCo가 없어서 책의 실험은 다시 돌리지 못했고"
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text vs questions.json (check_text.py: stem, code, options, original explanation, answer, badge, 고친 곳 presence)",
+     "result": "30 articles in range, 0 differences; data-answer, shown answer, content answer and questions.json agree; badges equal the content 판정; 고친 곳 present exactly for 181, 191, 200; whole page 56 맞음 / 4 풀이 고침, matching the header sentence on line 314"
+    },
+    {
+     "name": "해 보기 runs (run_tries.py, each block run as a file with PY -I in its own folder)",
+     "result": "28 blocks, all outputs identical, no files written; 181 and 185 have no 해 보기"
+    },
+    {
+     "name": "extra runs for claims in 더 알기",
+     "result": "slip 0.4 gives 0.629/0.007 (q182); delay with gain 2 gives 0.321/0.003 (q188); watchdog limit 0.1 gives 14 periods/0.992 (q190); re-ran the book's 2.11 gyro experiment (gyro.py): 3.41, 3.44, 3.62, 5.73, 6.99 deg all reproduced (q200); pinv x-direction (0.915, -4.998) (q206); SVD table incl. 180 deg (q208); DLS multipliers 364, 1.10, 1.313, 1.307 (q209); 360^6 = 2.18e15 (q202)"
+    },
+    {
+     "name": "facts vs sources",
+     "result": "Every quoted sentence and number checked against vol3 ch1-3 manuscript lines, decks basics1 (p4-66) and basics2 (p4-40), robotics notes ch4/ch7/ch8/ch9/ch12/day2, and the served pages day2, wiki (tm, dh, gl, er sections) and materials (mih, rod, ece sections); no wrong statement found"
+    },
+    {
+     "name": "links (check_links.py + check_links2.py)",
+     "result": "223 links: 56 book (all anchors in sources.json, headings fit), 58 q (targets on page; ideas shared), 47 site (ids exist; notes sections confirmed for ch7 21/23/25차시, ch4 15차시, ch9 6차시), 12 main-page anchors (deck-basics1, chapters exist), 50 deck links (all pages exist; texts read; one label mismatch F1)"
+    },
+    {
+     "name": "publishability/style/render scan (scan.py on text outside code and exam text)",
+     "result": "no em/en dash, '!', emoji, local path, answer-key file name, work mark, AI or chat-service name, members, raw Markdown, stray entity, TeX outside math or unbalanced math delimiter; '아니라' appears only inside quotes of the original explanation"
+    },
+    {
+     "name": "page shell (shell.py)",
+     "result": "head lines 2-306 equal midterm1 lines 2-306; tail lines 3112-3357 equal midterm1 lines 3151-3396; lines 1 and 307-319 read: title, site bar, header, contents list and first chapter heading are correct"
+    }
+   ],
+   "notes_for_main": [
+    "Out of this range but a publishability issue: the main page site/out/index.html shows local paths in its deck entries and chapter table, for example 'C:\\opt\\sesac\\robotics\\docs\\로봇기초-1일차_수정본.pdf' with a 경로 복사 button, 'C:\\opt\\sesac\\robotics\\src\\02-frames-rotations' and 'C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en\\02-frames-rotations'. The site is shared outside the learner's organization.",
+    "midterm5 also contains the words '이 PC' (lines 1886, 1917, 1998, 2397, 2535 of site/out/midterm5/index.html, in 함께 보기 lists). Its readers should decide whether they need the same wording fix as F2.",
+    "Q202's 더 알기 correctly says the book's '2조 개가 넘습니다' understates 360^6 (about 2,177조). If the project records source errors in a state file, this is one.",
+    "Scratch scripts and outputs are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q181 (check_text.py, run_tries.py, check_links.py, check_links2.py, deck_texts.out, gyro.py, scan.py, shell.py). The progress file C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q181.md ends with 'complete'."
+   ]
+  },
+  "read:q211": {
+   "summary": "I read every line from 1818 to 3111 of the served midterm4 page (site/out/midterm4/index.html), in order. That range holds questions 211 to 240 and the chapter headings for 3권 4장, 5장 and 6장. Nothing needs to change. The exam's own text, answers, 판정 badges and \"고친 곳\" parts all match the sources. Every 해 보기 block prints exactly the output shown and writes no files. All 192 links reach an existing target whose heading or page text fits the label. I found nothing unpublishable and no break of the style rules. I checked the facts, numbers, traces and formulas in 확인 and in the parts against vol. 3 chapters 2 to 6, the ch4, ch5 and ch6 notes, the verified outputs in en/06-urdf/outputs and the deck pages, and all of them hold. The one 풀이 고침 (228) holds: deck urdf p72 says a ReentrantCallbackGroup lets callbacks in the same group run at once. So the original line \"MultiThreadedExecutor와 서로 다른 콜백 그룹이 필요하다\" is false as written.",
+   "read": {
+    "from": 1818,
+    "to": 3111,
+    "calls": 13,
+    "long_lines_printed": 0,
+    "note": "No line in the range is over 2,000 characters (longest 1,829, line 2165), so no line was cut."
+   },
+   "findings": [],
+   "checks": [
+    {
+     "name": "exam text (stem, code, options, original explanation) vs questions.json, 211-240",
+     "result": "0 differences (check.py parses each article, strips tags, unescapes entities and compares field by field). Code blocks keep their indentation and line breaks."
+    },
+    {
+     "name": "answer agreement: data-answer, fold answer, questions.json, content file 정답",
+     "result": "all 30 agree"
+    },
+    {
+     "name": "badge equals the content file's 판정; 고친 곳 present exactly when 판정 is not 맞음",
+     "result": "OK: 29 맞음, 1 풀이 고침 (228); 고친 곳 only in 228"
+    },
+    {
+     "name": "해 보기 runs (19 blocks: 213-221, 223, 225, 227, 228, 231, 233, 235, 236, 238, 239)",
+     "result": "every block, run with PY -I -X utf8 in its own scratch folder, printed exactly the shown output; no new files"
+    },
+    {
+     "name": "links (192: book 54, q 53, deck 45, site 40)",
+     "result": "all targets exist. Book anchors are in sources.json and sit in the section the label names. Site ids exist and their anchors.json headings fit. The 42 distinct deck pages were read and teach what the labels say. Questions 182-201 linked from outside the range share the idea their labels name."
+    },
+    {
+     "name": "publishability scan of the visible text outside code",
+     "result": "no paths, answer-key file names, work marks, model or chat names, personal data or secrets"
+    },
+    {
+     "name": "style scan (em or en dash, exclamation mark, 'A가 아니라 B', raw Markdown or TeX, entities shown as text)",
+     "result": "none outside code. The only '$' is '$(arg 이름)' inside the exam's own original explanation for 240."
+    },
+    {
+     "name": "facts against primary sources",
+     "result": "all numbers, traces and quoted sentences checked hold. Sources: vol3 ch4 lines 123-1239, ch5 46-1750, ch6 66-1209, ch2 404-432; ch4 notes 27-53, 1046, 1140-1189; ch5 notes 142, 608-615, 784-804, 891-948, 1184-1193, 1461; ch6 notes 31, 365-451; outputs lab24, b07, b08, b12_rsp, b17; decks mujoco, ros2 and urdf. Hand checks: 211 -0.231/0.797; 213 0.8058; 217 0.32 and 0.45 from x0/sqrt(1-(hω)^2/4); 218 4.93 N·m; 220 RK4 factor; 233 (0.606, 0.35); 235 0.785 kg and the two inertia values; 238 inverse translation (-0.583, 0.283, -0.05) and the moved point (0.45, 0.586)."
+    }
+   ],
+   "notes_for_main": [
+    "No change is needed for questions 211-240.",
+    "Scripts and outputs: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q211/check.py (check_out.txt, links.txt) and tries.py (tries_out.txt, run_q<n>/try.py).",
+    "The 확인 line of 217 says the scene was rerun on MuJoCo 4.0.1 and 3.17. I could not rerun that here (no MuJoCo in PY). The page's own 해 보기 reproduces the 5.1 m at timestep 0.04 s, and 출처 points to the checker's script chk_ch4.py.",
+    "Under -I, Python ignores PYTHONIOENCODING, so Korean output comes out in cp949 unless -X utf8 is added. Other readers running tries with -I may see garbled text."
+   ]
+  },
+  "read:q241": {
+   "summary": "I read lines 320 to 1807 of site/out/midterm5/index.html in full: questions 241 to 270 and the headings of chapters 8 and 9. I also read the shell lines 1 and 307 to 319. Every check came back clean. Nothing has to be fixed. The exam text matches questions.json exactly for all 30 questions. The answers and verdicts are consistent: 29 맞음 and one 풀이 고침, question 245, and its 고친 곳 holds. All 26 해 보기 blocks print exactly the output the page shows, and none of them writes files. All 221 links resolve, and each one fits its label. The facts were checked against the manuscript text, the decks, the chapter notes and my own reruns, and none is wrong. The page shell is identical to midterm1. I found two small Korean wording points. In question 244, 보드레이트 gets its English gloss only at its fourth use (should-fix). In question 245, the phrase \"1번과 같은 결과\" is ambiguous on a page where \"N번\" names questions (minor).",
+   "read": {
+    "from": 320,
+    "to": 1807,
+    "calls": 7,
+    "long_lines_printed": [
+     1185,
+     1231
+    ],
+    "also_read": "line 1 and lines 307-319 (line 307, 8,881 characters, read whole with the Read tool); all 69 deck-link pages (text of decks hw, est, vision2 in W/deckpages.txt), fixed text of est p18, est p55, depth#ray section text",
+    "scratch": "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q241"
+   },
+   "findings": [
+    {
+     "q": 244,
+     "kind": "style",
+     "severity": "should-fix",
+     "where": "핵심 (M/content/q241-270.md line 151); the gloss first appears in 더 알기 (line 169)",
+     "quote": "선 위에서 걸리는 시간은 바이트 수에 10을 곱하고 보드레이트로 나눈 값입니다.",
+     "problem": "보드레이트 first appears in the parts without its English term. It gets (baud rate) only in 더 알기, at its fourth use in the question. The style rule wants the English term in parentheses at the first use within a question's parts.",
+     "evidence": "Script W/firstuse.py on the content file. Within the parts, this is the only late gloss among questions 241 to 270. The other hits are uses on the 확인 line, quoted book tables or false positives.",
+     "fix": "Line 151: \"...바이트 수에 10을 곱하고 보드레이트(baud rate)로 나눈 값입니다.\" Line 169: \"- 보드레이트(baud rate)는 두 장치가 미리 맞춰 둔 속도 약속입니다.\" becomes \"- 보드레이트는 두 장치가 미리 맞춰 둔 속도 약속입니다.\""
+    },
+    {
+     "q": 245,
+     "kind": "style",
+     "severity": "minor",
+     "where": "풀이, step 2 (M/content/q241-270.md line 212)",
+     "quote": "0x0954를 두 자리씩 끊으면 09와 54입니다. 1번과 같은 결과입니다.",
+     "problem": "\"1번\" means step 1 of the list. On this page \"N번\" names questions (241번, 242번 and so on), and the options are also numbered. A reader can take it as a pointer to question 1 or to option ①.",
+     "evidence": "Page line 491 shows the sentence inside the ordered list of 풀이. The 함께 보기 lists of the same page write question links as \"…242번\".",
+     "fix": "Line 212: \"0x0954를 두 자리씩 끊으면 09와 54입니다. 1단계의 계산과 같은 결과입니다.\""
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text (stem, code, options, original explanation) of all 30 articles against questions.json, tags stripped and entities unescaped",
+     "result": "0 differences (W/check.py, W/check.out)"
+    },
+    {
+     "name": "answers: data-answer, the answer shown, questions.json answer and the content file's 정답",
+     "result": "all agree for questions 241 to 270"
+    },
+    {
+     "name": "판정 badge against the content file; 고친 곳 present exactly when the verdict is not 맞음",
+     "result": "OK. 29 맞음; 245 is 풀이 고침 and has 고친 곳. Its correction holds: 0954 reversed is 4590, and 95 40 is 0954 shifted by one digit."
+    },
+    {
+     "name": "verdict rule against each original explanation (read every statement)",
+     "result": "No 맞음 found with a false statement; no 풀이 고침 without cause."
+    },
+    {
+     "name": "page header count, line 314 ('60문항 가운데 2문항')",
+     "result": "OK: the content for 241 to 300 has 58 맞음 and 2 풀이 고침"
+    },
+    {
+     "name": "해 보기: 26 blocks run as files with PY -I in the scratch folder (cv2 5.0.0, scipy available)",
+     "result": "26 of 26 outputs identical to the page; no files written"
+    },
+    {
+     "name": "links: 221 a-href in the range (W/links.txt)",
+     "result": "0 structural problems. All site pages and ids exist, and headings fit the labels (anchors.json). Every book anchor exists in sources.json, and its section number matches the manuscript's ## headings. The 69 deck links point to the page the label names, and the deck text (read in full) teaches what the label says. Every q target is on this page and fits its label."
+    },
+    {
+     "name": "rendering scan of visible text outside code and math (raw **, $, #, entities, raw link tokens, TeX outside math, dashes, '!', work marks, unbalanced \\( \\))",
+     "result": "none"
+    },
+    {
+     "name": "publishability scan of the range (paths, answer-key file names, members, model or chat names, work marks)",
+     "result": "clean"
+    },
+    {
+     "name": "facts against sources",
+     "result": "Everything checked holds. Sources: the vol3 manuscript (85 quoted phrases or numbers found, with context read for numbers), ch7, ch8 and ch9 notes, the decks hw, est and vision2, and the depth page section 2. Independent recomputations agree: the q246 two-bit breakdown (50 = 20 + 10 + 20), q264 corner ray 0.9570 and 1349.8px, the q266 unrounded ratios 4.04/4.08/4.17, the q257 steady K 0.1461, cv2 5.0.0 having no calibrateHandEye (only constants), the q252 and q255 arithmetic, and q259 e^{-sigma^2/2}."
+    },
+    {
+     "name": "page shell: head lines 2-306 and tail 3286-3531 against midterm1 (2-306, 3151-3396)",
+     "result": "identical"
+    },
+    {
+     "name": "English term at first use within parts (W/firstuse.py)",
+     "result": "one break: q244 보드레이트"
+    }
+   ],
+   "notes_for_main": [
+    "No fact, answer, 판정, exam-text, link, rendering or publishability problem in questions 241 to 270. The two findings are wording edits in M/content/q241-270.md, which has LF line ends.",
+    "On the deck side, not the page: est p21 says the crossover figure is on '16 쪽'. In the current deck it is p18, and the corrected text of p18 carries τ = 0.49초 (0.32Hz). The page links p18, which is right.",
+    "For q270, deck vision2 p42 gives 15.2cm and 118.5° for two poses. The page quotes the notes' rerun, 12.04cm and 82.03°, and names the notes as the source, which is accurate. The notes say why the two differ.",
+    "Running scripts under PY -I ignores PYTHONIOENCODING. A script that prints Korean has to call sys.stdout.reconfigure(encoding='utf-8') itself, or its redirected output is cp949."
+   ]
+  },
+  "read:q271": {
+   "summary": "I read lines 1808 to 3285 of SITE/out/midterm5/index.html once each: questions 271 to 300 and the chapter heads for 3권 10, 11 and 12. There are no must-fix findings. The exam text, answers, 판정 badges, all 21 해 보기 runs, and the facts and numbers checked against the manuscripts, the ch10/11/12 notes and the deck pages all hold. One should-fix: on the chapter-11 head, the link that goes to the symbols page's sigmoid/log-odds subsection is labelled \"노름과 소프트맥스\". The cause is M/build.py's chapter_site_links, which shows the page's short label and puts the topic only in the title attribute. Two minor items: the label of q288's link to q290 says q290 asks about a symmetric room, which its stem does not. And four 해 보기 lead sentences are long or join two unrelated statements with \"-며,\".",
+   "read": {
+    "from": 1808,
+    "to": 3285,
+    "calls": 6,
+    "long_lines_printed": [
+     2101
+    ],
+    "note": "Read calls: 1808-2057, 2058-2307, 2308-2557, 2558-2807, 2808-3057, 3058-3285. Only line 2101 is over 1,900 characters (2,075); it was printed whole in two pieces of 1,500 characters and both were read. The other lines flagged by awk were over 1,900 bytes, not characters. Read showed them whole, and their tails were confirmed by script."
+   },
+   "findings": [
+    {
+     "q": 0,
+     "kind": "link",
+     "severity": "should-fix",
+     "where": "chapter head of 3권 11장 (served line 2293), produced by M/build.py chapter_site_links (lines 962-976) from site/pages.json label and midterm/data/sources.json site entry for symbols",
+     "quote": "자습서: <a ... href=\"../symbols/index.html#s12-4\" title=\"로그 오즈와 시그모이드(11.4절 점유 격자)\">노름과 소프트맥스</a>",
+     "problem": "The link jumps to the symbols subsection s12-4 '안정적으로 계산하고, 로봇의 지도에도 쓴다', which covers the sigmoid and log-odds in the occupancy grid. The visible label is the page's short label '노름과 소프트맥스', which names neither topic. The real topic is only in the title attribute, which a touch reader never sees, so next to a SLAM chapter the label looks wrong.",
+     "evidence": "SITE/anchors.json symbols: s12 '머신러닝에서 시그모이드는 은닉층을 떠나 출력층과 게이트에 남았다', s12-4 '안정적으로 계산하고, 로봇의 지도에도 쓴다'. site/pages.json symbols: title '노름, 그리스 문자, 소프트맥스와 시그모이드', label '노름과 소프트맥스'. midterm/data/sources.json line ~23882: why '로그 오즈와 시그모이드(11.4절 점유 격자)'. build.py line 974-975 uses targets.by_key[key]['label'] as the link text.",
+     "fix": "In M/build.py chapter_site_links, when an anchor is used, show the reason in the text: label = f'{targets.by_key[key][\"label\"]}: {p[\"why\"]}' if anchor else targets.by_key[key]['label']. The head then reads '노름과 소프트맥스: 로그 오즈와 시그모이드(11.4절 점유 격자)'. The same function builds every chapter head, so other pages' heads would change wherever an anchored site link appears."
+    },
+    {
+     "q": 288,
+     "kind": "link",
+     "severity": "minor",
+     "where": "함께 보기, M/content/q271-300.md line 1109",
+     "quote": "- [q:290] 대칭인 방에서 생기는 거짓 루프를 묻는 290번",
+     "problem": "The label says question 290 asks about a false loop in a symmetric room. Its stem and options ask about false loops in general and do not mention symmetry. The symmetric room appears only in 290's 더 알기, so '묻는' overstates what the question covers.",
+     "evidence": "questions.json 290 stem: \"루프 닫기에서 실제로는 다른 장소인 두 스캔을 '같은 곳'이라고 잘못 받아들인 거짓 루프가 섞이면 어떻게 되는가?\" Options: 영향이 없다 / 루프를 하나 놓친 것과 같다 / 그래프 전체가 비틀려 지도가 크게 망가진다 / 그 부분만 흐려진다. None mentions symmetry.",
+     "fix": "- [q:290] 거짓 루프 하나가 지도 전체를 비트는 일을 묻는 290번"
+    },
+    {
+     "q": 274,
+     "kind": "style",
+     "severity": "minor",
+     "where": "해 보기 lead lines: M/content/q271-300.md line 182 (q274), line 513 (q279), line 1019 (q287), line 1142 (q289)",
+     "quote": "책의 두 발목 x좌표(왼발목 532, 오른발목 392)로 제곱 오차가 가장 작은 답과 히트맵의 답을 견주며, 둘째 봉우리의 높이 4.0은 예로 넣은 값입니다.",
+     "problem": "Three leads join two unrelated statements into one sentence with '-며,' (q274, q279, q287), which reads awkwardly. q289's lead is a single sentence of about 160 characters. The style rule asks for short sentences, and the lead may have up to three.",
+     "evidence": "Line 513: '...2D 각도를 재며, 책의 자세를 단순하게 줄인 장면이라 정면 각도가 책(13.3도)과 조금 다릅니다.' Line 1019: '...확인하며, 마지막 줄은 책의 증거(확률 0.7)를 두 번 받은 값입니다.' Line 1142: '1m씩 네 걸음 갔다가 ... 최소 제곱으로 풉니다.'",
+     "fix": "182: '책의 두 발목 x좌표(왼발목 532, 오른발목 392)로 제곱 오차가 가장 작은 답과 히트맵의 답을 견줍니다. 둘째 봉우리의 높이 4.0은 예로 넣은 값입니다.' / 513: '위팔을 앞쪽으로 70도 들어 올리고 팔꿈치를 90도로 굽힌 팔을 정면과 옆에서 찍어 2D 각도를 잽니다. 책의 자세를 단순하게 줄인 장면이라 정면 각도가 책(13.3도)과 조금 다릅니다.' / 1019: '로그 오즈를 더하는 방법과 오즈를 곱하는 방법으로 같은 답이 나오는지 확인합니다. 마지막 줄은 책의 증거(확률 0.7)를 두 번 받은 값입니다.' / 1142: '1m씩 네 걸음 갔다가 네 걸음 돌아오는 직선 위의 포즈 그래프입니다. 걸음마다 +x 쪽으로 0.05m씩 더 간 것으로 재서(가는 걸음 1.05m, 돌아오는 걸음 -0.95m) 끝이 0.4m 어긋났습니다. 루프 간선 하나(8번은 0번과 같은 자리)를 더해 최소 제곱으로 풉니다.'"
+    }
+   ],
+   "checks": [
+    {
+     "name": "exam text (stem, code, options, original explanation) vs questions.json, scripted over 30 articles after stripping tags and unescaping",
+     "result": "30/30 equal; no code fields in this range; q294 notes (print anomalies) consistent with the page"
+    },
+    {
+     "name": "answer agreement: data-answer = shown answer = questions.json = content file; badge = content 판정; 고친 곳 present exactly when 판정 is not 맞음",
+     "result": "all agree; 29 맞음, q294 풀이 고침 with 고친 곳"
+    },
+    {
+     "name": "판정 rule against every original explanation in the range",
+     "result": "no 맞음 hides a false statement; q294's 고친 곳 holds (4 + 1.2 + 2.5 = 7.7, and 5.2 = 4 + 1.2)"
+    },
+    {
+     "name": "links: 216 <a href> in range (180 book/site/q/midterm, 36 deck)",
+     "result": "every book anchor exists in sources.json with a fitting heading; every site page and id exists in anchors.json; every q/midterm target exists, and the stems and options read fit the labels except the q288 to q290 label; all 36 deck pages (vision2 60-86, slampid 5-82) read from decks/data and they teach what the labels say; depth links use the depth artifact address as the site does elsewhere"
+    },
+    {
+     "name": "해 보기: 21 python blocks extracted from the served HTML, run with PY -I in scratch/tries",
+     "result": "all 21 outputs identical to the shown text blocks; no files written"
+    },
+    {
+     "name": "facts against sources",
+     "result": "Checked against the vol3 manuscript chapters 10, 11 and 12, R/ch10, ch11 and ch12 notes.md, R/en/12-pid/outputs/b09_windup.txt and the deck pages. Every number and quote checked holds, including the Windows-run values, 0.51/0.38/0.35 s, 17.46 vs 17.47, 0.076 m, 1918/26928, 6.05 m, and the hand calculations (q280 13.7 mm, q293 1.50 deg balance, q297 316.65 N·m split, q300 Ti/Td)."
+    },
+    {
+     "name": "publishability scan (paths, answer-key names, members, work marks, AI/chat names, emails, phones, tokens)",
+     "result": "clean; the only 'claude' hits are the site's own artifact addresses in data-site-url"
+    },
+    {
+     "name": "style and rendering scan of learner text (exam text, code and quotes excluded by inspection)",
+     "result": "No dashes, exclamation marks or emoji. Every '아니라' is inside a quote of the book or a deck. No raw Markdown, dollar signs or entities shown as text. TeX delimiters and braces are balanced, and HTML tags are balanced in the range."
+    }
+   ],
+   "notes_for_main": [
+    "No must-fix finding in questions 271-300. The only should-fix (finding 1) is in the chapter-head builder M/build.py chapter_site_links. The same pattern can show up in other pages' heads wherever an anchored site link is used, so the readers of those ranges may report it too, and it is fixed once in build.py.",
+    "Scratch outputs are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-q271/: check_out.txt (exam text, answers, links), links_nondeck.txt, decks.txt, tries_out.txt, scan_out.txt.",
+    "When a script is run with PY -I, PYTHONIOENCODING is ignored, so console output comes out in cp949 mojibake. Use sys.stdout.reconfigure(encoding='utf-8') inside the script.",
+    "Progress file C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-q271.md ends with 'complete'."
+   ]
+  },
+  "read:overview": {
+   "summary": "I read the whole served overview page site/out/midterm/index.html: 637 lines, 638 counting the closing line. I read the eight long lines (307, 332 to 336, 389, 488) whole, in 1,500-character pieces, 99 pieces in all. Scripts confirmed four things. First, all 300 answers in the answer table equal questions.json, the PDF's answer table on pages 1 to 3 and the 정답 lines of the content files. Second, the list of corrected questions is exactly the 44 questions whose 판정 is not 맞음, with the right chapter tags, links and ids, and each line is a verbatim start of that question's 고친 곳. Third, all 73 rows of the chapter map have the right ranges, counts (total 300) and correction counts (total 44). Fourth, every site anchor and deck page in the map exists. The claims about how the edition was made are true to M/STATE.md and the stages' own reports: 256 맞음 and 44 풀이 고침; Python 3.14.10 with NumPy 2.5.4, PyTorch 2.15.0 and scikit-learn 1.9.1, checked with PY; 3.12.16 and 3.15.2 runs in the check of 1 to 60; every checker set its answers before reading the sections; the PDFs have 32 and 57 pages; 60 code questions, all in 1 to 60; commit ef89393f of 2026-10-25. The licenses are confirmed in the book's README at that commit: text CC BY-NC-SA 4.0, code MIT. The publishability scan found no local paths, personal data, files of the private answer key, AI or service names, or work marks in the page's text. The only internal mark is a CSS comment that every site page shares. The style scan found no dashes, exclamation marks or emoji outside quotes, and the only \"A가 아니라 B\" is inside a quote. Ten findings follow, none must-fix: three should-fix (one link that lands far from its topic, nine correction lines cut before they say what is wrong, and no stated origin for the copied exam PDFs) and seven minor.",
+   "read": {
+    "from": 1,
+    "to": 638,
+    "calls": "7 Read calls (1-200, 201-305, 308-331, 337-387, 388, 390-487, 489-638) plus 13 piece-print calls (8 long lines)",
+    "long_lines_printed": {
+     "307": "6 pieces",
+     "332": "11",
+     "333": "11",
+     "334": "11",
+     "335": "11",
+     "336": "11",
+     "389": "35",
+     "488": "3"
+    }
+   },
+   "findings": [
+    {
+     "q": 0,
+     "kind": "link",
+     "severity": "should-fix",
+     "where": "장별 지도, rows 2권 9장 and 2권 10장 (page line 389); the anchor comes from M/data/sources.json (site entries vol 2 ch 9 and ch 10, page ch9, anchors[0] = s8), applied by M/build.py chapter_site_links",
+     "quote": "<a title=\"로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3, 9.8절)\" href=\"../ch9/index.html#s8\">9장 로봇 비전</a> (and title \"COCO로 학습한 가중치를 그대로 쓰는 검출기\" with the same href)",
+     "problem": "The link promises section 9.8 (the CNN detector) but lands on the heading \"8차시 ArUco, 손눈 보정, 두 카메라 실습\". The 9.8 heading has no id and sits about 23,000 characters lower, after all of 9.6 and 9.7.",
+     "evidence": "SITE/anchors.json ch9 lists only before, s6, s7, s8, next, terms, quiz. In SITE/out/ch9/index.html the h3 \"9.8 신경망 검출기는 이 장면을 알아볼까\" is at offset 168685 with no id, s8 starts about 23,000 characters earlier, and the code block id code-b18_detector.py follows at 170699.",
+     "fix": "Give the 9.8 h3 of the ch9 page an id (R/ch9/page build), rerun SITE/anchors.py, and use that id for vol 2 ch 9 and ch 10 in M/data/sources.json. If the ch9 page is not changed, add 8차시 to the title, for example \"8차시 끝의 9.8절: 로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3)\"."
+    },
+    {
+     "q": 0,
+     "kind": "style",
+     "severity": "should-fix",
+     "where": "원래 풀이를 고친 문항 44개 (page lines 341-384), produced by M/build.py first_sentences(count=2); the lines are the first paragraph of 고친 곳 in q001-030.md lines 194, 444, 563, 803, 908, 1362 and q031-060.md lines 506, 686, 777",
+     "quote": "47번: 원래 설명은 ②를 \"AttributeError는 area를 부를 때야 문제가 된다는 착각\"으로 풀었습니다. 그 착각대로라면 객체를 만들 때는 아무 일도 없습니다. / 41번: ... __repr__이 없으면 파이썬은 기본 표시를 씁니다. / 12번: ... 글자대로 읽으면 float()는 가드 없이 맞는다는 뜻입니다.",
+     "problem": "The list promises a statement of what was corrected, but for 5, 10, 12, 16, 18, 27, 41, 45 and 47 the two-sentence cut stops after the premise. The reader does not learn what was wrong (the option does not follow from the named misreading). The line for 47 even reads as if it agreed with the original.",
+     "evidence": "W/read-overview/fixes.json compares each excerpt with its whole first paragraph. The rest of 47's paragraph says \"이 코드는 area를 부르지 않으므로 예외 없이 2를 찍고 ... ②의 AttributeError는 이 착각으로 나오지 않습니다\". 41 continues \"그래서 __repr__을 무시해도 (4, 6)은 나오지 않습니다\". 12 continues \"④의 맨 앞 기타는 이 착각으로 나오지 않습니다\".",
+     "fix": "In M/build.py first_sentences, cut at the first sentence that states the result: one matching 나오지 않|틀립니다|틀린|맞지 않|설명되지 않|아닙니다, or the first sentence after the second one; fall back to two sentences. Alternatively give each corrected question a one-sentence summary. In both cases check the 44 lines again."
+    },
+    {
+     "q": 0,
+     "kind": "publish",
+     "severity": "should-fix",
+     "where": "자료와 라이선스, first item (page line 392; M/build.py overview_page, the sources list) and footer (line 394)",
+     "quote": "문항, 보기, 원래 풀이: 학습자가 받은 연습 자료 두 PDF입니다. ... 문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다.",
+     "problem": "The six pages reproduce the whole practice set word for word: 300 stems, 1,200 options and every original explanation. The site is shared with people outside the learner's organization. The page does not say who made the PDFs or on what terms they may be shared. The decks get exactly that note (\"교안은 강사의 수업 자료이고 ... 공부용 사본\"). Under the publishability rule a long copy of third-party text needs its source.",
+     "evidence": "HANDOFF.md lines 714-715 and 733 (the PDFs are in the learner's tmp/; the audience was noted); the learner asked on 2026-12-08 07:15 to publish. Nothing in M/SOURCES.md or M/README.md records where the PDFs come from.",
+     "fix": "Ask the learner who gave out the PDFs and whether they may be shared. Then add the origin in the same form as the deck note, for example \"문항, 보기, 원래 풀이: <누가> 나눠 준 연습 자료 두 PDF입니다. 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.\" If sharing is not allowed, the learner decides whether the pages stay on the shared site."
+    },
+    {
+     "q": 0,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "자료와 라이선스, first item (page line 392; M/build.py overview_page, the sources list)",
+     "quote": "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다.",
+     "problem": "This is true of the characters, but the parse also joined the PDF's line breaks by hand. In 14 places where a join allows two spellings (for example 초기|값), one spelling was chosen and noted. Long code lines that the code box had wrapped were also joined back, in 22 questions.",
+     "evidence": "M/reports.json stages.midterm:parse: line_joins_answers_pdf 1740, line_joins_questions_pdf 559, joins_tsv_rows 750, unsure_joins 14, code_soft_wraps_joined_questions 22, and the anomalies list (2, 10, 27, 36, ... spellings; 8, 10, 12, 17, ... code wraps).",
+     "fix": "Append: \"다만 PDF에서 줄이 바뀐 곳은 이어 붙였고, 코드 상자가 접은 긴 줄은 한 줄로 되돌렸습니다. 어느 쪽으로도 읽히는 이음 14곳은 흔한 표기를 골랐습니다.\""
+    },
+    {
+     "q": 0,
+     "kind": "fact",
+     "severity": "minor",
+     "where": "이 페이지들, list item 해 보기 (line 320), and 정답을 확인한 방법, fourth item (line 326); M/build.py overview_page",
+     "quote": "출력은 Python 3.14.10에서 찍힌 그대로입니다. / 「해 보기」의 코드는 다시 돌려 출력이 같은지 보았습니다.",
+     "problem": "For the 해 보기 blocks that measure time, a rerun gives different numbers. A learner who runs them will see other values than the page shows.",
+     "evidence": "M/reports.json check:q061 (\"58 byte-identical, 109 differs in its timings only\") and check:q121 (\"170·177·178번은 시간 숫자만 달랐습니다\").",
+     "fix": "Add to the fourth item of 정답을 확인한 방법: \"시간을 재는 해 보기(109, 170, 177, 178번)는 돌릴 때마다 시간 숫자만 조금 달라집니다.\""
+    },
+    {
+     "q": 0,
+     "kind": "link",
+     "severity": "minor",
+     "where": "장별 지도, 자습서와 교안 column (line 389); labels from the Targets label table in M/build.py (targets.by_key[key][\"label\"])",
+     "quote": "<a ... href=\"../linalg/index.html#s5\">노름과 랭크</a>, <a ... href=\"../rank/index.html#s5\">노름과 랭크 본문</a>",
+     "problem": "Two different pages, linalg (\"벡터 공간에서 노름과 랭크까지\") and rank (\"랭크는 차원을 세고 노름은 크기를 잰다\"), get almost the same label. \"본문\" suggests that the other one is a summary of it.",
+     "evidence": "PAGES in the page script (line 488) and the site bar (line 307) give the two titles.",
+     "fix": "Use distinct short names taken from the titles, for example \"벡터 공간에서 노름과 랭크까지\" for linalg and \"랭크는 차원을 센다\" for rank."
+    },
+    {
+     "q": 0,
+     "kind": "link",
+     "severity": "minor",
+     "where": "장별 지도, row 3권 10장 (line 389); title from M/data/sources.json vol 3 ch 10, page depth, why",
+     "quote": "<a title=\"이 장의 자습 페이지 전체\" href=\"../depth/index.html\">10.6절 깊이 모호성</a>",
+     "problem": "The depth page explains one example of section 10.6. It is not the chapter's whole study page.",
+     "evidence": "CLAUDE.md, the depth section: one interactive page on b11_depth_ambiguity.py.",
+     "fix": "Set why to \"10.6절 예제 한 장의 사진에 맞는 네 팔 자세를 그림으로 풀었습니다\"."
+    },
+    {
+     "q": 0,
+     "kind": "style",
+     "severity": "minor",
+     "where": "자료와 라이선스, last item (line 392; M/build.py, the hard-coded sources list)",
+     "quote": "실행: 코드는 이 컴퓨터의 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.",
+     "problem": "\"이 컴퓨터\" means nothing to a reader of a shared page.",
+     "evidence": "The versions themselves are right: PY prints 3.14.10, numpy 2.5.4, torch 2.15.0+cu134, sklearn 1.9.1.",
+     "fix": "\"실행: 풀이의 코드는 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.\""
+    },
+    {
+     "q": 0,
+     "kind": "style",
+     "severity": "minor",
+     "where": "자료와 라이선스, second item (line 392; M/build.py)",
+     "quote": "링크는 main 가지의 같은 파일로 갑니다.",
+     "problem": "\"가지\" for a git branch is unusual Korean. It also breaks the rule of giving the English term in parentheses at first use.",
+     "evidence": "The style rules.",
+     "fix": "\"링크는 main 브랜치(branch)의 같은 파일로 갑니다.\""
+    },
+    {
+     "q": 0,
+     "kind": "publish",
+     "severity": "minor",
+     "where": "Page head, CSS comment on line 2. It is site-wide and comes from SITE/nav.py line 42, so every site page has it.",
+     "quote": "/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, ...",
+     "problem": "An internal work-path notation (SP = the self-study folder) is shipped in every served page. It is not a local absolute path, but it is a work mark.",
+     "evidence": "A grep of the page finds no other path or work mark.",
+     "fix": "In SITE/nav.py line 42 write \"/* Site kit: navigation bar, see-also boxes, ...\". This affects all site pages, so fix it at the next full site rebuild."
+    }
+   ],
+   "checks": [
+    {
+     "name": "a. publishability of the whole page (head, site bar, text, tables, links, script)",
+     "result": "No local path, personal data, private answer-key file name, members folder, AI or service named as writer, TODO/FIXME, stage key or secret. Only a site-wide CSS comment names SP/site/nav.py (minor). The exam PDFs' origin is not stated (should-fix, the learner decides)."
+    },
+    {
+     "name": "b. claims about the edition",
+     "result": "True: counts 256/44/0/0, Python 3.14.10 and library versions, 3.12.16 and 3.15.2 runs (check:q001), answers set before reading (all five checkers), 60 code questions all in 1-60, the PDFs' answer table equals the per-question answers, PDFs of 32 and 57 pages, commit ef89393f of 2026-10-25, 3권 1장 and 2장 have no chapter page (day2 covers chapter 3 only). Imprecise: '글자 그대로' leaves out the hand-made line joins, and the 해 보기 timings vary between runs (both minor)."
+    },
+    {
+     "name": "c. answer table",
+     "result": "PASS. 300 cells: answers equal questions.json and the content files' 정답 lines, the 판정 titles and the fix class match the content files, links and data-site-path go to the right page and q id, and every q id exists in the five question pages."
+    },
+    {
+     "name": "d. list of corrected questions",
+     "result": "PASS. Exactly the 44 questions that are not 맞음, with the right verdict badges and book and chapter tags, and the right links and ids. Every line is a verbatim start (two sentences) of that question's 고친 곳. Nine lines stop before saying what was wrong (should-fix)."
+    },
+    {
+     "name": "e. chapter map",
+     "result": "PASS for 73 rows: ranges contiguous and equal to questions.json's chapter tags, counts total 300, corrections total 44, c<book>-<chapter> anchors exist. All 48 site links resolve in anchors.json and all 47 deck links are inside their decks. Label problems: ch9#s8 for 9.8 (should-fix); the linalg and rank labels and the depth title (minor)."
+    },
+    {
+     "name": "f. sources and licenses",
+     "result": "PASS. The book README at ef89393f says text (manuscript, figures, PDF) CC BY-NC-SA 4.0 and code MIT, as M/SOURCES.md and the page say."
+    },
+    {
+     "name": "g. script",
+     "result": "The page script handles option clicks (marks right or wrong and opens the fold), fold all, the contents list on narrow screens, MathJax width fitting and print open or restore. It stores nothing. The site script fetches ../site.json, a same-origin file of the site, to fix link targets, re-jumps to #anchors after fonts and MathJax, and writes localStorage only on the main page (IS_MAIN false here). The head script only reads localStorage robot-site-theme. Outside loads: Google Fonts and MathJax 3.2.2 from cdnjs."
+    },
+    {
+     "name": "h. style and rendering",
+     "result": "No dashes, exclamation marks or emoji in visible text outside quotes. The only 'A가 아니라 B' is inside the original explanation of 191, which is a quote. Minor wording: '이 컴퓨터', 'main 가지'. No rendering damage was seen in the HTML."
+    }
+   ],
+   "notes_for_main": [
+    "The exam PDFs: the pages copy the whole practice set (300 questions, options and explanations) verbatim onto a site shared outside the organization, and the page does not say where the PDFs come from. The learner asked to publish, but read:verify should put the origin and sharing terms to the learner. The fix is a sentence once the learner answers.",
+    "The ch9#s8 link fix needs an id on the 9.8 h3 of the ch9 page plus an anchors.py run, or a reworded title. Changing only M/data/sources.json to code-b18_detector.py will be refused by build.py, because anchors.json lists only h2 ids.",
+    "Checks c, d and e are scripted in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-overview/check.py. Its output is check_out.txt and the excerpt comparison is fixes.json, both in that folder. They can be rerun after read:apply rebuilds. The one 'text not start' report for 25 is an artifact of the script (it strips ** inside code), not a defect.",
+    "The CSS comment fix (SITE/nav.py line 42) changes every site page. Apply it only at a full rebuild, or skip it.",
+    "Python run with -I ignores PYTHONIOENCODING. Use -X utf8 for UTF-8 console output.",
+    "Progress file: C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-overview.md (ends with 'complete')."
+   ]
+  },
+  "read:verify": {
+   "summary": "read:verify had already finished when this restart began: its progress file ended with \"complete\". This report comes from what that file and the scratch folder record. On restart I checked the saved edits again against the current files: 80 edits, 0 problems, edits.json byte-identical, and git shows no change under midterm/ since 9413bfb. The edited scratch tree passes build.py --check (300 questions; links book 678, deck 200, q 563, site 200, url 65), the full build, and test_midterm.py (ALL CHECKS PASSED). The rebuilt overview counts 254 맞음 and 46 풀이 고침, and midterm1 says 31 of its 60 explanations were corrected.\n\nDecisions: 33 findings. 28 are fixed and 5 rejected (F21, F25, F26, F29, F33). F26 is really an open question for the learner. The two substantive ones are q51 and q59. Their original explanations name a misreading that, carried out exactly, does not give the option it explains (runs in 3.14.10). So both go from 맞음 to 풀이 고침, each with a 고친 곳 after 풀이. No answer key changes.\n\nThe other fixes:\n- q10: the capture-pattern claim leaves out `_`.\n- q67: the falsy list is now open-ended.\n- q71: the `_` NameError holds only when `_` is unbound.\n- q126: StratifiedKFold through cv=5 does not shuffle.\n- q137: the function the gradient belongs to is now named.\n- q169: bfloat16's max is 3.39e+38 against float32's 3.40e+38.\n- q173: 1.41 ÷ 0.26 is 5.4; the book's 5.5 comes from the unrounded numbers.\n- Labels: q170, q199, q288.\n- Wording: q53, q189, q245, and four 해 보기 leads.\n- Overview, by text edits: the ch9#s8 and depth link titles, two sentences on how the PDF text was joined and on timing outputs, \"이 컴퓨터\", and \"main 가지\".\n\nEnglish glosses at first use (F12) are applied across the whole edition, as one reader asked (\"consistently or not at all\"): 14 edits in 121 to 150 plus 24 elsewhere (G01 to G24).",
+   "decisions": [
+    {
+     "id": "F01",
+     "q": 10,
+     "finding": "read:q001 #1: 더 알기 says a name without a dot is always (언제나) a capture pattern; `_` has no dot but is the wildcard pattern, and the question's code ends with `case _:`.",
+     "verdict": "fix",
+     "reason": "Holds. The claim is false exactly where the learner reads it. The expansion's own part is fixed; the 판정 (풀이 고침) stays.",
+     "evidence": "Python language reference, capture patterns: 'A single underscore _ is not a capture pattern ... treated as a wildcard_pattern'. W/read-verify/variants.py (3.14.10): nothing is bound after `case _:`, `case name:` binds. Edit F01."
+    },
+    {
+     "id": "F02",
+     "q": 51,
+     "finding": "read:q031 #1: the original explains ③ as 'next가 다음 yield 직전까지 간다는 착각'; carried out exactly, that prints 중간 before 1, so it does not give ③; 판정 맞음 should be 풀이 고침.",
+     "verdict": "fix",
+     "reason": "Holds under the 판정 rule: the named misreading, carried out exactly, gives 생성/시작/중간/1, not ③ (생성/시작/1/중간). The verdict stage had not examined 51 (M/check/q001-060.md verdict section; its variants script has no 51). The 판정 becomes 풀이 고침, and a 고친 곳 goes after 풀이 because the question has no 보기 part. The first two sentences of that 고친 곳 state the error, so its excerpt in the overview's list is informative. Answer ② unchanged.",
+     "evidence": "W/read-verify/variants.py -> variants_out.txt (3.14.10): with `yield 1` moved below print(\"중간\"), the output is 생성, 시작, 중간, 1. Edits F02a, F02b."
+    },
+    {
+     "id": "F03",
+     "q": 59,
+     "finding": "read:q031 #2: the original explains ②'s /posts?id=3 as 'path에 쿼리가 포함된다는 착각'; that gives /posts?id=3&tag=a&tag=b, so only part matches; 판정 맞음 should be 풀이 고침.",
+     "verdict": "fix",
+     "reason": "Holds under the 판정 rule: only part of ② matches what the misreading gives, so the account is false. The 판정 becomes 풀이 고침, and a 고친 곳 goes after 풀이 (there is no 보기 part). Its first two sentences state the error. Answer ④ unchanged.",
+     "evidence": "W/read-verify/variants.py (3.14.10): u.path + \"?\" + u.query = /posts?id=3&tag=a&tag=b for the question's URL (questions.json). Edits F03a, F03b."
+    },
+    {
+     "id": "F04",
+     "q": 53,
+     "finding": "read:q031 #3: '이 컴퓨터에서 잰 시간' names no machine on a shared page.",
+     "verdict": "fix",
+     "reason": "Holds. The new text names the Python version, and the numbers stand.",
+     "evidence": "W/read-verify/q53_time.py rerun in 3.14.10: gather 0.155 s, one by one 0.325 to 0.331 s. Edit F04."
+    },
+    {
+     "id": "F05",
+     "q": [
+      54,
+      55
+     ],
+     "finding": "read:q031 #4: 데코레이터 (q54) and 제너레이터 (q55) appear without the English term at their first use in the question's parts.",
+     "verdict": "fix",
+     "reason": "Holds (style rule). q55 is written as 제너레이터 함수(generator function), as in 51 and 103.",
+     "evidence": "M/content/q031-060.md 핵심 of 54 and 55. Edits F05a, F05b."
+    },
+    {
+     "id": "F06",
+     "q": 73,
+     "finding": "read:q061 #1: '안쪽 반복에 break가 없으면' refers to no nested loop on the page.",
+     "verdict": "fix",
+     "reason": "Holds. The sentence comes from the book's 완전수_찾기. The new text states the rule for any loop and names the book's example.",
+     "evidence": "M/web/vol1/05-loops.md lines 559-575 (완전수_찾기) and 626. Edit F06 (q061-090.md, CRLF)."
+    },
+    {
+     "id": "F07",
+     "q": 67,
+     "finding": "read:q061 #2: the list of false values reads as complete but leaves out other numeric zeros and empty containers that the cited docs include.",
+     "verdict": "fix",
+     "reason": "Holds. The list is made open (모든 숫자 타입의 0 ... 같은 빈 컨테이너), as the two cited docs put it.",
+     "evidence": "W/read-verify/facts.py -> facts_out.txt (3.14.10): 0j, Decimal(0), Fraction(0), frozenset() and range(0) are false. Language reference, Boolean operations: 'numeric zero of all types, and empty strings and containers'. Edit F07."
+    },
+    {
+     "id": "F08",
+     "q": 71,
+     "finding": "read:q061 #3: '매칭 뒤에 _를 읽으면 NameError' holds only when nothing bound `_` before (the REPL binds it).",
+     "verdict": "fix",
+     "reason": "Holds. The sentence is now limited to a script that has not defined `_`.",
+     "evidence": "W/read-verify/variants.py: in a fresh namespace `_` is unbound after `case _:`; with `_ = \"earlier\"` before, the script prints earlier. sys.displayhook binds builtins._ in the REPL. Edit F08."
+    },
+    {
+     "id": "F09",
+     "q": 102,
+     "finding": "read:q091 #1: 가상환경 gets (virtual environment) only at its second use (보기 ①).",
+     "verdict": "fix",
+     "reason": "Holds. The gloss moves to the first use in 풀이 1.",
+     "evidence": "M/content/q091-120.md lines 736 and 742. Edits F09a, F09b."
+    },
+    {
+     "id": "F10",
+     "q": 91,
+     "finding": "read:q091 #2: 정적 메서드 has no English term.",
+     "verdict": "fix",
+     "reason": "Holds (style rule).",
+     "evidence": "M/content/q091-120.md line 19. Edit F10."
+    },
+    {
+     "id": "F11",
+     "q": 126,
+     "finding": "read:q121 #1: '분류의 교차 검증에서는 섞은 StratifiedKFold가 기본입니다' is false as a statement about scikit-learn, and the time-data rule is cited as 3.9절.",
+     "verdict": "fix",
+     "reason": "Holds. With cv=5, scikit-learn uses StratifiedKFold for a classifier but does not shuffle. The book only recommends passing a shuffled one, and 130번 says the same. The time-order rule is in 2.9.",
+     "evidence": "facts_out.txt: check_cv(5, y, classifier=True) = StratifiedKFold(n_splits=5, shuffle=False) in scikit-learn 1.9.1. M/web/vol2/03-classic-ml.md line 1062; 02-data-preparation.md line 947. Edit F11."
+    },
+    {
+     "id": "F12",
+     "q": [
+      121,
+      125,
+      129,
+      130,
+      131,
+      134,
+      136,
+      141,
+      145,
+      147,
+      150
+     ],
+     "finding": "read:q121 #2: technical terms lack the English term at their first use within a question (하이퍼파라미터, 브로드캐스팅, 잔차, 학습률, 로짓, 소프트맥스, 그래디언트 클리핑, 드롭아웃, 배치 정규화, 은닉층). The reader asked that it be fixed consistently in all content files or not at all.",
+     "verdict": "fix",
+     "reason": "Holds (style rule). The reader's list is fixed, plus the same-scan hits it missed: q130 학습률, q134 학습률, q145 배치 정규화 (a 함께 보기 label) and q147 배치 정규화 (F12a to F12n). The same scan carried through the edition gives G01 to G24 (q12, 31, 32, 36, 52, 53, 54, 56, 61, 62, 85, 89, 108, 152, 153, 155, 161, 169, 171, 173, 174). In q121 and q174 the sentence is split to avoid nested parentheses. Two hits are skipped: q146 (드롭아웃 only inside a book anchor) and q152 잔차 (already glossed as 잔차 블록(residual block)).",
+     "evidence": "W/read-verify/terms.py -> terms_out.txt: 54 question-term pairs across the edition, 18 terms. terms_after.txt after the edits: every remaining flag is a compound gloss, an anchor slug or a quote. Edits F12a to F12n, G01 to G24."
+    },
+    {
+     "id": "F13",
+     "q": 137,
+     "finding": "read:q121 #3: the gradient [2+4j, 6-2j] is given without the function it belongs to.",
+     "verdict": "fix",
+     "reason": "Holds. The function is now named in code form.",
+     "evidence": "facts_out.txt (torch 2.15.0): z = torch.tensor([1+2j, 3-1j], requires_grad=True); (z.abs()**2).sum().backward() gives tensor([2.+4.j, 6.-2.j]). Edit F13."
+    },
+    {
+     "id": "F14",
+     "q": 169,
+     "finding": "read:q151 #1: 풀이 4 says bfloat16's largest and smallest numbers equal float32's; the table above shows 3.39e+38 against 3.40e+38 (확인 says the same loosely).",
+     "verdict": "fix",
+     "reason": "Holds. Only the smallest normal number is equal. Both 풀이 4 and 확인 are fixed. The book's own sentence is just as loose (a source note).",
+     "evidence": "facts_out.txt: torch.finfo bf16 max 3.389531e+38, f32 3.402823e+38, tiny 1.175494e-38 for both. M/web/vol2/16-gpu-performance.md lines 566 and 575. Edits F14a, F14b."
+    },
+    {
+     "id": "F15",
+     "q": 173,
+     "finding": "read:q151 #2: '1.41 ÷ 0.26 = 5.5' is 5.42 with the rounded numbers.",
+     "verdict": "fix",
+     "reason": "Holds. The new text says that the book's 5.5 comes from the unrounded mean and standard error, and that the rounded division gives about 5.4.",
+     "evidence": "M/web/vol2/18-experiment-management.md lines 1061-1067; recomputed mean 1.406, se 0.2568, t 5.476; 1.41/0.26 = 5.423. Edit F15."
+    },
+    {
+     "id": "F16",
+     "q": 170,
+     "finding": "read:q151 #3: the q:169 link label names step times by dtype, which question 169 does not ask about.",
+     "verdict": "fix",
+     "reason": "Holds. The label now names what 169 asks and says where the times are (its 더 알기).",
+     "evidence": "questions.json 169 stem (GradScaler and bfloat16); the times 36.1/14.7/14.4 ms are only in 169's 더 알기. Edit F16."
+    },
+    {
+     "id": "F17",
+     "q": 199,
+     "finding": "read:q181 #1: the deck basics1 p66 label says the check question asks you to pick the wrongly ordered formula; it shows one formula and asks what is wrong.",
+     "verdict": "fix",
+     "reason": "Holds.",
+     "evidence": "DECKS/data/basics1.json pages[65].text: the options are causes, not formulas. Edit F17."
+    },
+    {
+     "id": "F18",
+     "q": 189,
+     "finding": "read:q181 #2: '이 PC의 파이썬에는 MuJoCo가 없어서' reads as the reader's own PC.",
+     "verdict": "fix",
+     "reason": "Holds. On this site '이 PC' names the learner's PC, which has MuJoCo. What is true is that the Python environment used for the check had none.",
+     "evidence": "R/ch10/notes.md line 25 (MuJoCo 4.0.1 on the learner's PC); 217번 확인. Edit F18."
+    },
+    {
+     "id": "F19",
+     "q": 244,
+     "finding": "read:q241 #1: 보드레이트 gets (baud rate) only at its fourth use (더 알기).",
+     "verdict": "fix",
+     "reason": "Holds. The gloss moves to the first use in 핵심.",
+     "evidence": "M/content/q241-270.md lines 151 and 169. Edits F19a, F19b."
+    },
+    {
+     "id": "F20",
+     "q": 245,
+     "finding": "read:q241 #2: '1번과 같은 결과' is ambiguous where N번 names questions.",
+     "verdict": "fix",
+     "reason": "Holds. Now '1단계의 계산과 같은 결과'.",
+     "evidence": "M/content/q241-270.md line 212. Edit F20."
+    },
+    {
+     "id": "F21",
+     "q": 0,
+     "finding": "read:q271 #1: the chapter head of 3권 11장 shows the symbols page's short label '노름과 소프트맥스' for a link to its sigmoid/log-odds subsection (M/build.py chapter_site_links).",
+     "verdict": "reject",
+     "reason": "The link text is the target page's own short name from site/pages.json. That is the convention of every chapter head and of the site bar. The link lands on the right subsection (s12-4), and its title names the topic. The label is not false. Showing the reason in the text would change every anchored chapter head on all six pages, which is a design change outside a content fix.",
+     "evidence": "SITE/anchors.json symbols s12-4; site/pages.json symbols label '노름과 소프트맥스'; M/build.py chapter_site_links lines 962-976."
+    },
+    {
+     "id": "F22",
+     "q": 288,
+     "finding": "read:q271 #2: the q:290 label says 290 asks about a false loop in a symmetric room; its stem does not mention symmetry.",
+     "verdict": "fix",
+     "reason": "Holds for '묻는'. The symmetric room is discussed in 290's 더 알기, so '다루는' is true. 290's own link back to 288 also says 다루는.",
+     "evidence": "questions.json 290 stem and options; 290's 더 알기. Edit F22."
+    },
+    {
+     "id": "F23",
+     "q": [
+      274,
+      279,
+      287,
+      289
+     ],
+     "finding": "read:q271 #3: three 해 보기 leads join two unrelated statements with '-며,', and q289's lead is one sentence of about 160 characters.",
+     "verdict": "fix",
+     "reason": "Holds (short sentences). Each lead is split. In q289, '8번은 0번' becomes '포즈 8이 포즈 0', because N번 names questions on these pages.",
+     "evidence": "M/content/q271-300.md lines 182, 513, 1019 and 1142. Edits F23a to F23d."
+    },
+    {
+     "id": "F24",
+     "q": 0,
+     "finding": "read:overview #1: the 장별 지도 links of 2권 9장 and 2권 10장 promise 9.8절 (CNN detector) but land on ch9#s8, the heading '8차시 ArUco, 손눈 보정, 두 카메라 실습'; the 9.8 h3 has no id and sits about 23,000 characters lower.",
+     "verdict": "fix",
+     "reason": "Holds. The anchor cannot move without changing the ch9 page, which is outside this run: anchors.json lists only h2 ids, and build.py refuses others. So the title now says where 9.8 is ('8차시 뒷부분의 9.8절'), which is the reader's fallback. The change is in M/tools/gen_sources.py and, as text, in M/data/sources.json. It shows in the overview's map and in midterm3's chapter heads of 2권 9장 and 10장.",
+     "evidence": "SITE/anchors.json ch9: before, s6, s7, s8, next, terms, quiz; SITE/out/ch9/index.html (9.8 h3 without id). W/read-verify/gs_test.py: the edited generator produces exactly the sources.json edits. Edits F24a to F24d."
+    },
+    {
+     "id": "F25",
+     "q": 0,
+     "finding": "read:overview #2: in the list of corrected questions, the two-sentence excerpt stops after the premise for 5, 10, 12, 16, 18, 27, 41, 45 and 47 (47 even reads as agreeing with the original).",
+     "verdict": "reject",
+     "reason": "The overview says what each line is: '줄마다 그 문항의 「고친 곳」 첫머리를 옮겼습니다. 번호를 누르면 문항으로 가고'. Each line is a true quote of that beginning and links to the whole part. A cut at the first 'result' sentence was tried and is unreliable across the list. The new 고친 곳 of 51 and 59 state the error in their first two sentences.",
+     "evidence": "SITE/out/midterm/index.html (the list's lead); W/read-verify/excerpts.py -> excerpts_out.txt."
+    },
+    {
+     "id": "F26",
+     "q": 0,
+     "finding": "read:overview #3: the six pages reproduce the whole practice set (300 stems, 1,200 options, every original explanation) on a site shared outside the learner's organization, without saying who made the PDFs or on what terms they may be shared.",
+     "verdict": "reject",
+     "reason": "No edit can be written now. Only the learner can say who made the PDFs and whether they may be shared. The learner asked on 2026-12-08 07:15 to publish the material on the site. This is put to the main session as an open question (notes_for_main). If sharing is allowed, a sentence in the form of the deck note goes into the overview's 자료와 라이선스 (M/build.py).",
+     "evidence": "M/SOURCES.md and M/README.md record no origin of the PDFs; the deck viewers carry the note '교안은 강사의 수업 자료이고 ... 공부용 사본'."
+    },
+    {
+     "id": "F27",
+     "q": 0,
+     "finding": "read:overview #4: '문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고' leaves out that line breaks were joined, wrapped code lines rejoined and 14 unsure joins chosen.",
+     "verdict": "fix",
+     "reason": "Holds. One sentence is appended to the hard-coded overview text in M/build.py.",
+     "evidence": "M/reports.json stages.midterm:parse (line joins 1,740 and 559, 22 code wraps, 14 unsure joins); M/extract/REPORT.md sections 6 and 7. Edit F27."
+    },
+    {
+     "id": "F28",
+     "q": 0,
+     "finding": "read:overview #5: the 해 보기 blocks that measure time give other numbers when run again.",
+     "verdict": "fix",
+     "reason": "Holds. A sentence names 109, 170, 177 and 178 (M/build.py).",
+     "evidence": "M/reports.json check:q061 ('109 differs in its timings only') and check:q121 ('170·177·178번은 시간 숫자만 달랐습니다'); read:q091 and read:q151 saw the same. Edit F28."
+    },
+    {
+     "id": "F29",
+     "q": 0,
+     "finding": "read:overview #6: linalg and rank get almost the same labels ('노름과 랭크', '노름과 랭크 본문') in the 장별 지도.",
+     "verdict": "reject",
+     "reason": "Both labels are the site's own short names of the two pages (site/pages.json), used in the site bar on every page. Each names the page it links to. Renaming them is a site-wide change outside this run.",
+     "evidence": "site/pages.json; the site bar of SITE/out/midterm/index.html line 307."
+    },
+    {
+     "id": "F30",
+     "q": 0,
+     "finding": "read:overview #7: the depth link of 3권 10장 has the title '이 장의 자습 페이지 전체', but the depth page explains one example of 10.6.",
+     "verdict": "fix",
+     "reason": "Holds. gen_sources.py's page_all gets a why parameter, and the depth entry gets its own why; sources.json is edited as text. This shows in the overview's map and in midterm5's head of 3권 10장. The depth page has 21 anchors, so chapter_site_links still links the page top.",
+     "evidence": "CLAUDE.md, the depth section (b11_depth_ambiguity.py, section 10.6). Edits F30a to F30d."
+    },
+    {
+     "id": "F31",
+     "q": 0,
+     "finding": "read:overview #8: '코드는 이 컴퓨터의 Python 3.14.10 ... 에서 돌렸습니다' means nothing to a reader of a shared page.",
+     "verdict": "fix",
+     "reason": "Holds (M/build.py).",
+     "evidence": "PY prints 3.14.10, numpy 2.5.4, torch 2.15.0, sklearn 1.9.1. Edit F31."
+    },
+    {
+     "id": "F32",
+     "q": 0,
+     "finding": "read:overview #9: 'main 가지' for a git branch is unusual and has no English term.",
+     "verdict": "fix",
+     "reason": "Holds. Now 'main 브랜치(branch)' (M/build.py).",
+     "evidence": "Style rules. Edit F32."
+    },
+    {
+     "id": "F33",
+     "q": 0,
+     "finding": "read:overview #10: the CSS comment '/* Site kit (SP/site/nav.py) ...' on line 2 of every site page is a work mark.",
+     "verdict": "reject",
+     "reason": "The comment comes from SITE/nav.py line 42 and is in every site page. It names a source file of the kit in a relative notation. It is not a local absolute path, personal data or one of the listed work marks, and it is not shown on the page. Changing it means republishing every site page. Left for the next full site rebuild (notes_for_main).",
+     "evidence": "SITE/nav.py line 42; read:overview's grep found no other path or work mark."
+    }
+   ],
+   "edits": [
+    {
+     "id": "F01",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q001-030.md",
+     "q": 10,
+     "old": "점이 없는 이름은 언제나 캡처 패턴입니다.",
+     "new": "점이 없는 이름 하나만 쓴 패턴은 캡처 패턴입니다. 예외는 `_` 하나입니다. `_`는 무엇에나 맞지만 값을 담지 않는 와일드카드 패턴(wildcard pattern)입니다.",
+     "why": "A bare `_` has no dot but is the wildcard pattern, not a capture pattern (language reference, capture patterns: \"A single underscore _ is not a capture pattern\"), and this question's code ends with `case _:`. Run: `_` binds nothing after `case _:`, `case name:` binds."
+    },
+    {
+     "id": "F02a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 51,
+     "old": "## 51번\n판정: 맞음",
+     "new": "## 51번\n판정: 풀이 고침",
+     "why": "The original's account of ③ is false under the 판정 rule (see F02b)."
+    },
+    {
+     "id": "F02b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 51,
+     "old": "이 코드에는 다음 `next()`가 없으므로 `중간`은 찍히지 않습니다.\n\n### 더 알기",
+     "new": "이 코드에는 다음 `next()`가 없으므로 `중간`은 찍히지 않습니다.\n\n### 고친 곳\n원래 설명은 ③을 \"'중간'이 찍히는 보기는 next가 다음 yield 직전까지 간다는 착각\"으로 풀었습니다. 그 착각대로 실행하면 `중간`이 `1`보다 먼저 찍히므로 ③은 나오지 않습니다. 첫 `next(g)`가 `yield 1`에서 멈추지 않고 `yield 2` 바로 앞까지 간다고 보면, `print(\"중간\")`은 `next(g)` 안에서 실행됩니다. 바깥의 `print`는 `next(g)`가 1을 돌려준 뒤에야 `1`을 찍습니다. `yield 1`을 `print(\"중간\")` 아래로 옮겨 Python 3.14.10으로 실행하면 `생성`, `시작`, `중간`, `1` 순서로 찍힙니다. ③처럼 `1` 다음에 `중간`이 찍히려면 `next()`를 한 번 더 불러야 합니다. 정답 ②는 그대로입니다.\n\n### 더 알기",
+     "why": "'next가 다음 yield 직전까지 간다는 착각' carried out exactly runs print(\"중간\") inside next(g), so the output is 생성/시작/중간/1, not ③ (생성/시작/1/중간). Run in 3.14.10 (yield 1 moved below print(\"중간\")). 고친 곳 goes after 풀이 (no 보기 part)."
+    },
+    {
+     "id": "F04",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 53,
+     "old": "- 이 컴퓨터에서 잰 시간은 `gather`가 약 0.16초,",
+     "new": "- Python 3.14.10으로 잰 시간은 `gather`가 약 0.16초,",
+     "why": "'이 컴퓨터' names no machine on a shared page. A rerun in 3.14.10 gave gather 0.155 s and one by one 0.325 to 0.331 s, so the numbers stand."
+    },
+    {
+     "id": "F05a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 54,
+     "old": "`@repeat(3)`처럼 괄호가 있는 데코레이터는 먼저",
+     "new": "`@repeat(3)`처럼 괄호가 있는 데코레이터(decorator)는 먼저",
+     "why": "First use of 데코레이터 in question 54's parts has no English term (style rule)."
+    },
+    {
+     "id": "F05b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 55,
+     "old": "`@contextmanager`는 제너레이터 함수 하나로 컨텍스트 매니저(context manager)를 만듭니다.",
+     "new": "`@contextmanager`는 제너레이터 함수(generator function) 하나로 컨텍스트 매니저(context manager)를 만듭니다.",
+     "why": "First use of 제너레이터 함수 in question 55's parts has no English term; written as in 51 and 103 (제너레이터 함수(generator function))."
+    },
+    {
+     "id": "F03a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 59,
+     "old": "## 59번\n판정: 맞음",
+     "new": "## 59번\n판정: 풀이 고침",
+     "why": "The original's account of ② is false under the 판정 rule (see F03b)."
+    },
+    {
+     "id": "F03b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 59,
+     "old": "5. 그래서 `/posts ['a', 'b'] Not Found`가 찍힙니다.\n\n### 더 알기",
+     "new": "5. 그래서 `/posts ['a', 'b'] Not Found`가 찍힙니다.\n\n### 고친 곳\n원래 설명은 ②를 \"'?id=3'은 path에 쿼리가 포함된다는 착각\"으로 풀었습니다. 그 착각대로라면 첫 값은 쿼리 전체가 붙은 `/posts?id=3&tag=a&tag=b`이므로 ②의 `/posts?id=3`은 나오지 않습니다. `path` 뒤에 `?`와 `query`를 이어 붙인 `u.path + \"?\" + u.query`를 Python 3.14.10으로 찍으면 이 문자열이 나옵니다. ②는 쿼리의 첫 항목 `id=3`까지만 붙인 모양입니다. 정답 ④는 그대로입니다.\n\n### 더 알기",
+     "why": "'?id=3'은 path에 쿼리가 포함된다는 착각 carried out exactly gives /posts?id=3&tag=a&tag=b (3.14.10: u.path + '?' + u.query), not ②'s /posts?id=3; only part matches, so the account is false. 고친 곳 goes after 풀이 (no 보기 part)."
+    },
+    {
+     "id": "F07",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 67,
+     "old": "- 거짓으로 치는 값은 `None`, `False`, 숫자 0(`0`, `0.0`), 빈 문자열 `''`, 빈 튜플, 빈 리스트, 빈 딕셔너리, 빈 집합입니다(언어 참조의 Boolean operations, 내장 타입 문서의 Truth Value Testing).",
+     "new": "- 내장 값 가운데 거짓으로 치는 것은 `None`, `False`, 모든 숫자 타입의 0(`0`, `0.0`, `0j` 등), 그리고 빈 문자열 `''`, 빈 튜플, 빈 리스트, 빈 딕셔너리, 빈 집합 같은 빈 컨테이너(container)입니다(언어 참조의 Boolean operations, 내장 타입 문서의 Truth Value Testing).",
+     "why": "The sentence reads as a complete list but the two cited docs say 'numeric zero of all types' and 'empty strings and containers' (0j, Decimal(0), frozenset(), range(0) are false too; run in 3.14.10)."
+    },
+    {
+     "id": "F08",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 71,
+     "old": "매칭 뒤에 `_`를 읽으면 `NameError`가 납니다(Python 3.14.10에서 확인).",
+     "new": "`_`를 따로 정의하지 않은 스크립트에서 매칭 뒤에 `_`를 읽으면 `NameError`가 납니다(Python 3.14.10에서 확인).",
+     "why": "True only when nothing bound `_` before (the REPL binds `_` to the last shown value; a run with `_ = \"earlier\"` printed earlier). The wildcard itself binds nothing."
+    },
+    {
+     "id": "F06",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 73,
+     "old": "- 안쪽 반복에 `break`가 없으면 `else`는 매번 실행되므로 붙일 까닭이 없습니다. 5.3절은",
+     "new": "- 반복 안에 `break`가 하나도 없으면 `else`는 반복이 끝날 때마다 늘 실행됩니다. 반복문 바로 아래에 쓴 코드와 다르지 않으므로 붙일 까닭이 없습니다. 5.3절의 `완전수_찾기`가 안쪽 반복에 `else`를 붙이지 않은 것도 이 때문입니다. 5.3절은",
+     "why": "'안쪽 반복' refers to nothing on the page; it comes from the book's 완전수_찾기 (M/web/vol1/05-loops.md lines 559-575 and 626), which the new text names."
+    },
+    {
+     "id": "F10",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md",
+     "q": 91,
+     "old": "`@staticmethod`를 붙인 정적 메서드는 `self`도 `cls`도 받지 않습니다.",
+     "new": "`@staticmethod`를 붙인 정적 메서드(static method)는 `self`도 `cls`도 받지 않습니다.",
+     "why": "First use of 정적 메서드 in question 91's parts has no English term (style rule)."
+    },
+    {
+     "id": "F09a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md",
+     "q": 102,
+     "old": "`requests`를 적고, 가상환경에 설치하고,",
+     "new": "`requests`를 적고, 가상환경(virtual environment)에 설치하고,",
+     "why": "가상환경 first appears in 풀이 1; the English term came only at the second use in 보기 ①."
+    },
+    {
+     "id": "F09b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md",
+     "q": 102,
+     "old": "- ①: 가상환경(virtual environment)은 프로젝트 폴더의 `.venv`이고,",
+     "new": "- ①: 가상환경은 프로젝트 폴더의 `.venv`이고,",
+     "why": "The English term moves to the first use (F09a)."
+    },
+    {
+     "id": "F12a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 121,
+     "old": "- 과적합일 때 먼저 해 볼 일은 데이터 늘리기와 증강, 정규화(가중치 감쇠, 드롭아웃, 배치 정규화), 조기 종료입니다.",
+     "new": "- 과적합일 때 먼저 해 볼 일은 데이터 늘리기와 증강, 정규화, 조기 종료입니다. 여기서 정규화는 가중치 감쇠(weight decay), 드롭아웃(dropout), 배치 정규화(batch normalization)를 말합니다(8.2~8.4절).",
+     "why": "First uses of 가중치 감쇠, 드롭아웃 and 배치 정규화 without English terms; split to avoid nested parentheses. Vol. 2 8.2, 8.3, 8.4 are these three sections (M/web/vol2/08-training-well.md 250, 344, 460)."
+    },
+    {
+     "id": "F12b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 125,
+     "old": "- ①: 하이퍼파라미터를 고를 때마다",
+     "new": "- ①: 하이퍼파라미터(hyperparameter)를 고를 때마다",
+     "why": "First use of 하이퍼파라미터 in question 125's parts has no English term."
+    },
+    {
+     "id": "F12c",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 129,
+     "old": "앞 나무들이 틀린 만큼(잔차)을 다음 나무가 고칩니다.",
+     "new": "앞 나무들이 틀린 만큼인 잔차(residual)를 다음 나무가 고칩니다.",
+     "why": "First use of 잔차 in question 129's parts has no English term."
+    },
+    {
+     "id": "F12d",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 129,
+     "old": "학습률을 \\(\\eta\\)라고 하면",
+     "new": "학습률(learning rate)을 \\(\\eta\\)라고 하면",
+     "why": "First use of 학습률 in question 129's parts has no English term."
+    },
+    {
+     "id": "F12e",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 130,
+     "old": "하이퍼파라미터 탐색은 그 교차 검증 점수로",
+     "new": "하이퍼파라미터(hyperparameter) 탐색은 그 교차 검증 점수로",
+     "why": "First use of 하이퍼파라미터 in question 130's parts has no English term."
+    },
+    {
+     "id": "F12f",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 130,
+     "old": "학습률은 `loguniform`으로 자릿수 기준으로",
+     "new": "학습률(learning rate)은 `loguniform`으로 자릿수 기준으로",
+     "why": "First use of 학습률 in question 130's parts has no English term (found by the same scan, not in the reader's list)."
+    },
+    {
+     "id": "F12g",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 131,
+     "old": "브로드캐스팅 규칙(132번)을 따릅니다.",
+     "new": "브로드캐스팅(broadcasting) 규칙(132번)을 따릅니다.",
+     "why": "First use of 브로드캐스팅 in question 131's parts has no English term."
+    },
+    {
+     "id": "F12h",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 134,
+     "old": "- ①: 학습률은 옵티마이저를 만들 때 정한 설정입니다.",
+     "new": "- ①: 학습률(learning rate)은 옵티마이저를 만들 때 정한 설정입니다.",
+     "why": "First use of 학습률 in question 134's parts has no English term (same scan, not in the reader's list)."
+    },
+    {
+     "id": "F12i",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 136,
+     "old": "그래디언트 클리핑이 한 걸음의 보폭에 상한을 둡니다(148번).",
+     "new": "그래디언트 클리핑(gradient clipping)이 한 걸음의 보폭에 상한을 둡니다(148번).",
+     "why": "First use of 그래디언트 클리핑 in question 136's parts has no English term."
+    },
+    {
+     "id": "F12j",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 141,
+     "old": "출력 로짓 10개가 서로 비슷하므로 소프트맥스를 거친 확률 10개도 거의 같습니다.",
+     "new": "출력 로짓(logit) 10개가 서로 비슷하므로 소프트맥스(softmax)를 거친 확률 10개도 거의 같습니다.",
+     "why": "First uses of 로짓 and 소프트맥스 in question 141's parts have no English term."
+    },
+    {
+     "id": "F12k",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 145,
+     "old": "칸이 많은 은닉층 뒤에 넣으라고 합니다.",
+     "new": "칸이 많은 은닉층(hidden layer) 뒤에 넣으라고 합니다.",
+     "why": "First use of 은닉층 in question 145's parts has no English term."
+    },
+    {
+     "id": "F12l",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 145,
+     "old": "- [q:146] 모드에 따라 동작이 다른 또 하나의 층인 배치 정규화를 묻는 146번",
+     "new": "- [q:146] 모드에 따라 동작이 다른 또 하나의 층인 배치 정규화(batch normalization)를 묻는 146번",
+     "why": "First use of 배치 정규화 in question 145's parts (a 함께 보기 label) has no English term (same scan)."
+    },
+    {
+     "id": "F12m",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 147,
+     "old": "- 배치 정규화는 층마다 값을 다시 표준화해서",
+     "new": "- 배치 정규화(batch normalization)는 층마다 값을 다시 표준화해서",
+     "why": "First use of 배치 정규화 in question 147's parts has no English term (same scan)."
+    },
+    {
+     "id": "F12n",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 150,
+     "old": "- 배치 정규화 바로 앞의 합성곱은",
+     "new": "- 배치 정규화(batch normalization) 바로 앞의 합성곱은",
+     "why": "First use of 배치 정규화 in question 150's parts has no English term."
+    },
+    {
+     "id": "F11",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 126,
+     "old": "- 분류의 교차 검증에서는 섞은 `StratifiedKFold`가 기본입니다. 시간 데이터에서는 섞지 않습니다(3.9절).",
+     "new": "- 책은 분류의 교차 검증에 `shuffle=True`와 `random_state`를 준 `StratifiedKFold`를 직접 넘기라고 권합니다(3.9절). `cv=5`처럼 숫자만 주면 scikit-learn은 분류 모델에 `StratifiedKFold`를 쓰지만 섞지는 않습니다(130번). 시간 순서가 있는 데이터는 섞지 않습니다(2.9절).",
+     "why": "Read as a statement about scikit-learn the sentence is false: check_cv(5, y, classifier=True) is StratifiedKFold(n_splits=5, shuffle=False) in scikit-learn 1.9.1, as the book (M/web/vol2/03-classic-ml.md 1062) and 130번 say. The time rule is 2.9 (02-data-preparation.md 947)."
+    },
+    {
+     "id": "F13",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q121-150.md",
+     "q": 137,
+     "old": "PyTorch 2.15에서 `torch.tensor([1+2j, 3-1j], requires_grad=True)`로 만든 텐서는 오류 없이 기울기 `[2+4j, 6-2j]`를 받았습니다.",
+     "new": "PyTorch 2.15에서 `z = torch.tensor([1+2j, 3-1j], requires_grad=True)`로 만든 텐서는 오류 없이 만들어졌고, `(z.abs() ** 2).sum()`에서 `backward()`를 부르자 기울기 `[2+4j, 6-2j]`를 받았습니다.",
+     "why": "A gradient needs the function it belongs to; the value is that of (z.abs() ** 2).sum(), the checker's side script, rerun with torch 2.15.0: tensor([2.+4.j, 6.-2.j])."
+    },
+    {
+     "id": "F14a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 169,
+     "old": "4. bfloat16은 가장 큰 수와 가장 작은 수가 float32와 같습니다. 작은 기울기가",
+     "new": "4. bfloat16은 가장 작은 정규 수가 float32와 같고, 가장 큰 수도 거의 같습니다(3.39e+38과 3.40e+38). 작은 기울기가",
+     "why": "The table and the 해 보기 on the same page show max 3.39e+38 (bfloat16) against 3.40e+38 (float32); torch.finfo: 3.389531e+38 and 3.402823e+38, tiny 1.175494e-38 for both. The book's own sentence (16-gpu-performance.md 575) is just as loose."
+    },
+    {
+     "id": "F14b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 169,
+     "old": "PyTorch 2.15의 `torch.finfo`가 알려 주는 bfloat16의 범위는 float32와 같았습니다.",
+     "new": "PyTorch 2.15의 `torch.finfo`로 보니 bfloat16의 가장 작은 정규 수는 float32와 같았고, 가장 큰 수는 3.39e+38로 float32의 3.40e+38과 거의 같았습니다.",
+     "why": "Same looseness in the 확인 line, which the page shows."
+    },
+    {
+     "id": "F16",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 170,
+     "old": "- [q:169] 책이 GPU에서 잰 한 걸음 시간을 자료형별로 견주는 169번",
+     "new": "- [q:169] 혼합 정밀도의 float16과 bfloat16을 묻는 169번(더 알기에 책이 GPU에서 잰 자료형별 한 걸음 시간)",
+     "why": "Question 169 asks why bfloat16 needs no GradScaler; the step times are only in its 더 알기 (36.1, 14.7, 14.4 ms)."
+    },
+    {
+     "id": "F15",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 173,
+     "old": "책의 예에서 lr 비교는 0.07 ÷ 0.10 = 0.7, SGD 비교는 1.41 ÷ 0.26 = 5.5입니다.",
+     "new": "책의 예에서 lr 비교는 0.07 ÷ 0.10 = 0.7이고, SGD 비교는 5.5입니다. 책의 5.5는 반올림하기 전의 평균 1.406과 표준오차 0.257로 나눈 값입니다. 반올림해 적은 1.41과 0.26으로 나누면 약 5.4입니다.",
+     "why": "1.41 ÷ 0.26 = 5.42, not 5.5. From the book's table (18-experiment-management.md 1061-1067): mean 1.406, sd 0.574, se 0.2568, t 5.476; rounded 1.41 / 0.26 = 5.423 (run)."
+    },
+    {
+     "id": "F18",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q181-210.md",
+     "q": 189,
+     "old": "이 PC의 파이썬에는 MuJoCo가 없어서 책의 실험은 다시 돌리지 못했고,",
+     "new": "확인에 쓴 파이썬 환경에는 MuJoCo가 없어서 책의 실험은 다시 돌리지 못했고,",
+     "why": "'이 PC' reads as the reader's own PC, and on this site it names the learner's PC, which has MuJoCo 4.0.1 (R/ch10/notes.md line 25; 217번 확인). True statement: the Python used for the check had none."
+    },
+    {
+     "id": "F17",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q181-210.md",
+     "q": 199,
+     "old": "- [deck:basics1#p66] 곱하는 순서가 틀린 식을 고르는 확인 문제",
+     "new": "- [deck:basics1#p66] 순서를 바꿔 곱한 식이 왜 틀렸는지 묻는 확인 문제",
+     "why": "Deck basics1 p66 shows one formula and asks what is wrong; its four options are causes (decks/data/basics1.json pages[65]). The question's 더 알기 already says so."
+    },
+    {
+     "id": "F19a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q241-270.md",
+     "q": 244,
+     "old": "바이트 수에 10을 곱하고 보드레이트로 나눈 값입니다.",
+     "new": "바이트 수에 10을 곱하고 보드레이트(baud rate)로 나눈 값입니다.",
+     "why": "보드레이트 first appears in 핵심; the English term came only in 더 알기."
+    },
+    {
+     "id": "F19b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q241-270.md",
+     "q": 244,
+     "old": "- 보드레이트(baud rate)는 두 장치가 미리 맞춰 둔 속도 약속입니다.",
+     "new": "- 보드레이트는 두 장치가 미리 맞춰 둔 속도 약속입니다.",
+     "why": "The English term moves to the first use (F19a)."
+    },
+    {
+     "id": "F20",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q241-270.md",
+     "q": 245,
+     "old": "0x0954를 두 자리씩 끊으면 09와 54입니다. 1번과 같은 결과입니다.",
+     "new": "0x0954를 두 자리씩 끊으면 09와 54입니다. 1단계의 계산과 같은 결과입니다.",
+     "why": "On these pages 'N번' names questions; here it means step 1 of the list."
+    },
+    {
+     "id": "F23a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q271-300.md",
+     "q": 274,
+     "old": "제곱 오차가 가장 작은 답과 히트맵의 답을 견주며, 둘째 봉우리의 높이 4.0은 예로 넣은 값입니다.",
+     "new": "제곱 오차가 가장 작은 답과 히트맵의 답을 견줍니다. 둘째 봉우리의 높이 4.0은 예로 넣은 값입니다.",
+     "why": "Two unrelated statements joined with '-며,'; style rule asks for short sentences."
+    },
+    {
+     "id": "F23b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q271-300.md",
+     "q": 279,
+     "old": "정면과 옆에서 찍어 2D 각도를 재며, 책의 자세를 단순하게 줄인 장면이라",
+     "new": "정면과 옆에서 찍어 2D 각도를 잽니다. 책의 자세를 단순하게 줄인 장면이라",
+     "why": "Same as F23a."
+    },
+    {
+     "id": "F23c",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q271-300.md",
+     "q": 287,
+     "old": "같은 답이 나오는지 확인하며, 마지막 줄은 책의 증거(확률 0.7)를 두 번 받은 값입니다.",
+     "new": "같은 답이 나오는지 확인합니다. 마지막 줄은 책의 증거(확률 0.7)를 두 번 받은 값입니다.",
+     "why": "Same as F23a."
+    },
+    {
+     "id": "F23d",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q271-300.md",
+     "q": 289,
+     "old": "1m씩 네 걸음 갔다가 네 걸음 돌아오는 직선 위의 포즈 그래프에서 걸음마다 +x 쪽으로 0.05m씩 더 간 것으로 재서(가는 걸음 1.05m, 돌아오는 걸음 -0.95m) 끝이 0.4m 어긋났을 때, 루프 간선 하나(8번은 0번과 같은 자리)를 더해 최소 제곱으로 풉니다.",
+     "new": "1m씩 네 걸음 갔다가 네 걸음 돌아오는 직선 위의 포즈 그래프입니다. 걸음마다 +x 쪽으로 0.05m씩 더 간 것으로 재서(가는 걸음 1.05m, 돌아오는 걸음 -0.95m) 끝이 0.4m 어긋났습니다. 포즈 8이 포즈 0과 같은 자리라는 루프 간선 하나를 더해 최소 제곱으로 풉니다.",
+     "why": "One sentence of about 160 characters; three short ones now. '8번은 0번' becomes '포즈 8이 포즈 0' because 'N번' names questions on these pages (the code calls them x8 and x0)."
+    },
+    {
+     "id": "F22",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q271-300.md",
+     "q": 288,
+     "old": "- [q:290] 대칭인 방에서 생기는 거짓 루프를 묻는 290번",
+     "new": "- [q:290] 대칭인 방에서 생기는 거짓 루프를 다루는 290번",
+     "why": "Question 290 does not ask about a symmetric room; its 더 알기 does discuss it (the room looks alike from the other side). 290's own link back to 288 says 다루는 too."
+    },
+    {
+     "id": "F24a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py",
+     "q": 0,
+     "old": "            \"로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3, 9.8절)\",",
+     "new": "            (\n                \"로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3): \"\n                \"8차시 뒷부분의 9.8절\"\n            ),",
+     "why": "ch9#s8 lands on '8차시 ArUco, 손눈 보정, 두 카메라 실습'; the 9.8 h3 has no id and sits about 23,000 characters lower in that session. The title now says so. Generator of sources.json (LF file; ruff shows the same 13 errors as before)."
+    },
+    {
+     "id": "F24b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py",
+     "q": 0,
+     "old": "        page_some(\"ch9\", [\"s8\"], \"COCO로 학습한 가중치를 그대로 쓰는 검출기\"),",
+     "new": "        page_some(\n            \"ch9\",\n            [\"s8\"],\n            \"COCO로 학습한 가중치를 그대로 쓰는 검출기: 8차시 뒷부분의 9.8절\",\n        ),",
+     "why": "Same as F24a for vol. 2 chapter 10."
+    },
+    {
+     "id": "F24c",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/data/sources.json",
+     "q": 0,
+     "old": "\"why\": \"로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3, 9.8절)\",",
+     "new": "\"why\": \"로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3): 8차시 뒷부분의 9.8절\",",
+     "why": "The generator's output, edited to what F24a produces (sources.json is CRLF on disk)."
+    },
+    {
+     "id": "F24d",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/data/sources.json",
+     "q": 0,
+     "old": "\"why\": \"COCO로 학습한 가중치를 그대로 쓰는 검출기\",",
+     "new": "\"why\": \"COCO로 학습한 가중치를 그대로 쓰는 검출기: 8차시 뒷부분의 9.8절\",",
+     "why": "The generator's output, edited to what F24b produces."
+    },
+    {
+     "id": "F30a",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py",
+     "q": 0,
+     "old": "def page_all(key: str) -> dict:",
+     "new": "def page_all(key: str, why: str = \"이 장의 자습 페이지 전체\") -> dict:",
+     "why": "The depth page needs its own why (F30c); the chapter pages keep theirs."
+    },
+    {
+     "id": "F30b",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py",
+     "q": 0,
+     "old": "        \"why\": \"이 장의 자습 페이지 전체\",",
+     "new": "        \"why\": why,",
+     "why": "Same as F30a."
+    },
+    {
+     "id": "F30c",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py",
+     "q": 0,
+     "old": "    10: [page_all(\"depth\")],",
+     "new": "    10: [\n        page_all(\n            \"depth\",\n            \"10.6절의 예제 하나를 그림으로 푼 페이지(한 장의 사진에 맞는 네 팔 자세)\",\n        )\n    ],",
+     "why": "The depth page explains one example of 10.6 (b11_depth_ambiguity.py), so the title 'this chapter's whole study page' is false. It has 21 anchors, so chapter_site_links still links the page top."
+    },
+    {
+     "id": "F30d",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/data/sources.json",
+     "q": 0,
+     "old": "\"key\": \"depth\",\n     \"why\": \"이 장의 자습 페이지 전체\",",
+     "new": "\"key\": \"depth\",\n     \"why\": \"10.6절의 예제 하나를 그림으로 푼 페이지(한 장의 사진에 맞는 네 팔 자세)\",",
+     "why": "The generator's output, edited to what F30a to F30c produce."
+    },
+    {
+     "id": "F27",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/build.py",
+     "q": 0,
+     "old": "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다.</li>",
+     "new": "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다. 다만 PDF에서 줄이 바뀐 자리는 이어 붙였고, 코드 상자가 다음 줄로 넘겨 그린 긴 줄은 한 줄로 되돌렸습니다. 띄어 써도 붙여 써도 되는 이음 14곳은 더 흔한 표기를 골랐습니다.</li>",
+     "why": "The parse joined the PDF's line breaks (1,740 + 559), rejoined wrapped code in 22 questions and chose the commoner spelling at 14 unsure joins (M/extract/REPORT.md sections 6 and 7). build.py is CRLF on disk."
+    },
+    {
+     "id": "F28",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/build.py",
+     "q": 0,
+     "old": "「해 보기」의 코드는 다시 돌려 출력이 같은지 보았습니다.</li>",
+     "new": "「해 보기」의 코드는 다시 돌려 출력이 같은지 보았습니다. 걸린 시간을 찍는 109, 170, 177, 178번은 시간 숫자만 달랐습니다.</li>",
+     "why": "M/reports.json: check:q061 '109 differs in its timings only', check:q121 '170·177·178번은 시간 숫자만 달랐습니다'; read:q091 and read:q151 saw the same."
+    },
+    {
+     "id": "F32",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/build.py",
+     "q": 0,
+     "old": "링크는 main 가지의 같은 파일로 갑니다.",
+     "new": "링크는 main 브랜치(branch)의 같은 파일로 갑니다.",
+     "why": "'가지' for a git branch is unusual; the usual word is 브랜치, with the English term at first use."
+    },
+    {
+     "id": "F31",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/build.py",
+     "q": 0,
+     "old": "<li>실행: 코드는 이 컴퓨터의 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.</li>",
+     "new": "<li>실행: 문항의 코드와 해 보기는 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.</li>",
+     "why": "'이 컴퓨터' names no machine on a shared page, and some 확인 runs used other environments (3.12.16, 3.15.2, MuJoCo, the ROS 2 container). Versions confirmed: 3.14.10, numpy 2.5.4, torch 2.15.0, sklearn 1.9.1."
+    },
+    {
+     "id": "G01",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q001-030.md",
+     "q": 12,
+     "old": "- [q:10] 시퀀스 패턴과 캡처 패턴을 쓰는 10번",
+     "new": "- [q:10] 시퀀스 패턴(sequence pattern)과 캡처 패턴(capture pattern)을 쓰는 10번",
+     "why": "F12 extended: first use of 캡처 패턴 and 시퀀스 패턴 (a 함께 보기 label, their only use) in question 12's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G02",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 31,
+     "old": "1권 10.5절 클로저: nonlocal count로",
+     "new": "1권 10.5절 클로저(closure): nonlocal count로",
+     "why": "F12 extended: first use of 클로저 (a 함께 보기 label) in question 31's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G03",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 32,
+     "old": "같은 수열을 반복문과 제너레이터로 만듭니다.",
+     "new": "같은 수열을 반복문과 제너레이터(generator)로 만듭니다.",
+     "why": "F12 extended: first use of 제너레이터 in question 32's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G04",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 36,
+     "old": "다시 꺼내면 빈 리스트가 나온다는 설명\n- [q:50] 다 쓴 제너레이터를 다시 더하면 0이 되는 50번",
+     "new": "다시 꺼내면 빈 리스트가 나온다는 설명\n- [q:50] 다 쓴 제너레이터(generator)를 다시 더하면 0이 되는 50번",
+     "why": "F12 extended: first use of 제너레이터 (a 함께 보기 label; the same label of another question is left) in question 36's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G05",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 52,
+     "old": "`__iter__`를 제너레이터 함수로 쓰면 됩니다.",
+     "new": "`__iter__`를 제너레이터 함수(generator function)로 쓰면 됩니다.",
+     "why": "F12 extended: first use of 제너레이터 함수 in question 52's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G06",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 53,
+     "old": "- [q:51] 제너레이터 함수도 불러서는 본문이 실행되지 않는 51번",
+     "new": "- [q:51] 제너레이터 함수(generator function)도 불러서는 본문이 실행되지 않는 51번",
+     "why": "F12 extended: first use of 제너레이터 함수 (a 함께 보기 label) in question 53's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G07",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 54,
+     "old": "안쪽 함수들이 클로저로 바깥의 값을 기억한다고 설명합니다.",
+     "new": "안쪽 함수들이 클로저(closure)로 바깥의 값을 기억한다고 설명합니다.",
+     "why": "F12 extended: first use of 클로저 in question 54's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G08",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q031-060.md",
+     "q": 56,
+     "old": "`fibonacci()` 제너레이터에서도",
+     "new": "`fibonacci()` 제너레이터(generator)에서도",
+     "why": "F12 extended: first use of 제너레이터 in question 56's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G09",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 61,
+     "old": "1권 14.8절 가상환경과 실행: .venv 폴더와 uv run",
+     "new": "1권 14.8절 가상환경(virtual environment)과 실행: .venv 폴더와 uv run",
+     "why": "F12 extended: first use of 가상환경 (a 함께 보기 label) in question 61's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G10",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 62,
+     "old": "16장의 `retry` 데코레이터는",
+     "new": "16장의 `retry` 데코레이터(decorator)는",
+     "why": "F12 extended: first use of 데코레이터 in question 62's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G11",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 85,
+     "old": "- [q:89] 클로저와 nonlocal을 묻는 89번",
+     "new": "- [q:89] 클로저(closure)와 nonlocal을 묻는 89번",
+     "why": "F12 extended: first use of 클로저 (a 함께 보기 label) in question 85's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G12",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q061-090.md",
+     "q": 89,
+     "old": "- 10.4절의 매개변수를 받는 데코레이터도 클로저로 동작합니다.",
+     "new": "- 10.4절의 매개변수를 받는 데코레이터(decorator)도 클로저로 동작합니다.",
+     "why": "F12 extended: first use of 데코레이터 in question 89's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G13",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q091-120.md",
+     "q": 108,
+     "old": "비동기 `async with`용 데코레이터는",
+     "new": "비동기 `async with`용 데코레이터(decorator)는",
+     "why": "F12 extended: first use of 데코레이터 in question 108's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G14",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 152,
+     "old": "지름길에 1 × 1 합성곱과 배치 정규화를 두므로",
+     "new": "지름길에 1 × 1 합성곱과 배치 정규화(batch normalization)를 두므로",
+     "why": "F12 extended: first use of 배치 정규화 in question 152's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G15",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 153,
+     "old": "몸통의 학습률이 없습니다.",
+     "new": "몸통의 학습률(learning rate)이 없습니다.",
+     "why": "F12 extended: first use of 학습률 in question 153's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G16",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 155,
+     "old": "옵티마이저의 학습률 숫자만 바꿉니다.",
+     "new": "옵티마이저의 학습률(learning rate) 숫자만 바꿉니다.",
+     "why": "F12 extended: first use of 학습률 in question 155's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G17",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 155,
+     "old": "- 드롭아웃도 모드를 따릅니다.",
+     "new": "- 드롭아웃(dropout)도 모드를 따릅니다.",
+     "why": "F12 extended: first use of 드롭아웃 in question 155's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G18",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 161,
+     "old": "- ④: 소프트맥스의 쏠림을 막는 장치는",
+     "new": "- ④: 소프트맥스(softmax)의 쏠림을 막는 장치는",
+     "why": "F12 extended: first use of 소프트맥스 in question 161's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G19",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 169,
+     "old": "소프트맥스와 손실은 `torch.float32`로 올려 계산합니다",
+     "new": "소프트맥스(softmax)와 손실은 `torch.float32`로 올려 계산합니다",
+     "why": "F12 extended: first use of 소프트맥스 in question 169's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G20",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 169,
+     "old": "그래디언트 클리핑은 `스케일러.unscale_(옵티마이저)` 뒤에 합니다.",
+     "new": "그래디언트 클리핑(gradient clipping)은 `스케일러.unscale_(옵티마이저)` 뒤에 합니다.",
+     "why": "F12 extended: first use of 그래디언트 클리핑 in question 169's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G21",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 171,
+     "old": "학습률 4배가 또 곱해집니다.",
+     "new": "학습률(learning rate) 4배가 또 곱해집니다.",
+     "why": "F12 extended: first use of 학습률 in question 171's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G22",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 171,
+     "old": "- 그래디언트 클리핑은 누적이 끝난 뒤,",
+     "new": "- 그래디언트 클리핑(gradient clipping)은 누적이 끝난 뒤,",
+     "why": "F12 extended: first use of 그래디언트 클리핑 in question 171's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G23",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 173,
+     "old": "- [q:130] 교차 검증과 하이퍼파라미터 탐색을 묻는 130번",
+     "new": "- [q:130] 교차 검증(cross-validation)과 하이퍼파라미터(hyperparameter) 탐색을 묻는 130번",
+     "why": "F12 extended: first use of 하이퍼파라미터 and 교차 검증 (a 함께 보기 label, their only use) in question 173's parts has no English term (W/read-verify/terms_out.txt)."
+    },
+    {
+     "id": "G24",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/content/q151-180.md",
+     "q": 174,
+     "old": "가중치 말고도 옵티마이저(Adam의 이동 평균), 스케줄러(학습률이 곡선의 어디에 있는지), 난수(섞는 순서와 드롭아웃)가 상태입니다.",
+     "new": "가중치 말고도 옵티마이저, 스케줄러, 난수가 상태를 가집니다. 옵티마이저는 Adam의 이동 평균을, 스케줄러는 학습률(learning rate)이 곡선의 어디에 있는지를 기억합니다. 난수는 섞는 순서와 드롭아웃(dropout)이 끌 값을 정합니다.",
+     "why": "F12 extended: first use of 학습률 and 드롭아웃 in question 174's parts has no English term (W/read-verify/terms_out.txt). Both sat inside parentheses, so the sentence is split to avoid nested parentheses (as in F12a)."
+    }
+   ],
+   "build_changes": [
+    {
+     "id": "F27, F28, F31, F32",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/build.py (CRLF on disk)",
+     "kind": "Hard-coded overview text, not rendering. Given as the edits F27, F28, F31 and F32.",
+     "change": "Four sentences of the overview: 자료와 라이선스 items 1, 2 and the last one, and 정답을 확인한 방법 item 4. Item 1 gains a sentence on the joined line breaks, rejoined code wraps and 14 chosen joins. Item 4 gains a sentence on the timing outputs of 109, 170, 177 and 178. 'main 가지' becomes 'main 브랜치(branch)'. '코드는 이 컴퓨터의 Python 3.14.10' becomes '문항의 코드와 해 보기는 Python 3.14.10'.",
+     "pages": "midterm only",
+     "test": "Scratch build in W/read-verify/tree/midterm: every new sentence occurs once in out/midterm.html and in no other page; build.py --check OK; test_midterm.py ALL CHECKS PASSED."
+    },
+    {
+     "id": "F24",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py (LF) and C:/opt/sesac/machine-learning-self-study/self-study/midterm/data/sources.json (CRLF)",
+     "kind": "Title text (why) of two site links. Given as the edits F24a to F24d.",
+     "change": "The why of the ch9#s8 links for vol. 2 chapters 9 and 10 now says '8차시 뒷부분의 9.8절'. The anchor stays, because the 9.8 h3 of the ch9 page has no id. Giving it one is a change to R/ch9/page and SITE/anchors.py, outside this run.",
+     "pages": "midterm (장별 지도, once) and midterm3 (chapter heads of 2권 9장 and 10장, twice)",
+     "test": "W/read-verify/gs_test.py ran the original and the edited gen_sources.py from scratch copies. The difference between their outputs equals the difference between the current and the edited sources.json. Apply the sources.json edits as text and do not rerun the generator (see notes_for_main)."
+    },
+    {
+     "id": "F30",
+     "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/tools/gen_sources.py and C:/opt/sesac/machine-learning-self-study/self-study/midterm/data/sources.json",
+     "kind": "Title text (why) of the depth link. Given as the edits F30a to F30d.",
+     "change": "page_all() takes an optional why, which defaults to the old text. The depth entry for vol. 3 chapter 10 gets '10.6절의 예제 하나를 그림으로 푼 페이지(한 장의 사진에 맞는 네 팔 자세)'.",
+     "pages": "midterm (장별 지도 row 3권 10장) and midterm5 (chapter head of 3권 10장)",
+     "test": "Same generator test (gs_test.py); grep finds the new title once in out/midterm.html and once in out/midterm5.html of the scratch build."
+    },
+    {
+     "id": "F02, F03 (effects only, no code change)",
+     "file": "none",
+     "kind": "What the rebuild changes by itself after the 판정 edits of 51 and 59",
+     "change": "The midterm1 lede goes from 29 to 31 of 60 corrected. The overview counts go to 254 맞음 and 46 풀이 고침. Its corrected list grows to 46 lines (51 and 59 added). The marks of 51 and 59 in the answer table change.",
+     "pages": "midterm, midterm1",
+     "test": "Scratch build: '원래 풀이를 고친 문항 46개' in out/midterm.html, '60문항 가운데 31문항' in out/midterm1.html; test_midterm.py ALL CHECKS PASSED (7582 checks)."
+    }
+   ],
+   "notes_for_main": [
+    "The stage had already completed before this restart (its progress file ended with 'complete'). On restart I reran W/read-verify/apply_check.py against the current files at 10:53: 80 edits, 0 problems, and edits.json byte-identical to the saved one. git shows no change under self-study/midterm/ since 9413bfb. prep_tree.py, then build.py --check (OK), build, and test_midterm.py (ALL CHECKS PASSED) on the edited tree.",
+    "Line ends: besides q061-090.md, M/build.py and M/data/sources.json are CRLF on disk. In the edits, old and new use LF, so read:apply must convert them for all three files. The task named only q061-090.md. M/tools/gen_sources.py and the other nine content files are LF.",
+    "The 80 edits are saved byte-exact, with ids, in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-verify/edits.json. They are generated from edits_src.py by apply_check.py, which also checks uniqueness and writes the edited copies under tree/midterm. Applying from that file avoids copy errors. After applying, the content files, tools/gen_sources.py and data/sources.json should equal tree/midterm's copies byte for byte. build.py should too, except for its SP line, which prep_tree.py changed in the copy only.",
+    "Apply the sources.json edits (F24c, F24d, F30d) as text. Do not rerun tools/gen_sources.py: a rerun would also move 39 line ranges of R/ch4/notes.md, which changed after version 36 (git diff 9413bfb..HEAD touches R/ch4/notes.md and R/ch5/notes.md).",
+    "Rebuild order: M/build.py, then SITE/build_site.py midterm midterm1 midterm2 midterm3 midterm4 midterm5. All six pages change. midterm: counts 254 맞음 / 46 풀이 고침, list of 46, answer-table marks of 51 and 59, three map titles, four overview sentences. midterm1: q10, 12, 31, 32, 36, 51 to 56, 59, lede 31 of 60. midterm2: q61, 62, 67, 71, 73, 85, 89, 91, 102, 108. midterm3: q121 to 174 as listed, plus the heads of 2권 9장 and 10장. midterm4: q189, 199. midterm5: q244, 245, 274, 279, 287 to 289, plus the head of 3권 10장. The segment diffs of all six scratch pages were read: only the intended changes (W/read-verify/seg_midterm.txt, seg_12.txt, seg_345.txt, seg_123b.txt).",
+    "Records that still say 256 맞음 / 44 풀이 고침 and need 254 / 46 after the republish: self-study/HANDOFF.md, self-study/midterm/STATE.md, self-study/workflow/AUTO_RESUME.md and CLAUDE.md. midterm/reports.json and workflow/midterm-read.js are history and stay as they are. The site main page and build_site.py do not state the count.",
+    "Open question for the learner (F26): who made the two practice PDFs, and may they be shared on the site? People outside the learner's organization have been invited to it. The six pages reproduce all 300 stems, options and original explanations word for word, and the only source note is '학습자가 받은 연습 자료 두 PDF'. If sharing is allowed, add a sentence in the form of the deck note to 자료와 라이선스 (M/build.py, overview_page). If not, the learner decides whether the pages stay.",
+    "Outside the six pages, but a publishability problem on the shared site (read:q181, confirmed by grep): the site's main page SITE/out/index.html shows local paths. For example 'C:\\opt\\sesac\\robotics\\docs\\로봇기초-1일차_수정본.pdf' with a 경로 복사 button, and the robotics src and self-study en folders, in the deck entries and the chapter table. It needs a fix in the course index or site build and a republish of index.html. That is outside this run's write scope.",
+    "Site-wide items left on purpose, for a later full-site change: F21 (anchored chapter-head links show the target page's short name; the topic is only in title), F29 (the short names of linalg and rank are nearly the same), F33 (the CSS comment '/* Site kit (SP/site/nav.py) ...' from SITE/nav.py line 42 is in every page).",
+    "Reader notes weighed, no change. q6 (read:q001): the verdict stage's record M/check/q001-060.md line 165 reads ④ as the two named misreadings together, so 맞음 stands. q131 (read:q121): '가운데 차원을 곱한 모양' names the shape 784 × 784, which is ①, so 맞음 stands. The '이 PC' in five 함께 보기 labels of midterm5 names what the ch10/ch11 site sections show, and those pages use the phrase themselves. The q109 timings: the page says times vary, and F28 now says so on the overview too.",
+    "Errors in the sources, for the state files (no page defect): the book's '2조 개가 넘습니다' understates 360^6, about 2,177조 (q202's 더 알기 already says so). Deck est p21 sends the reader to '16 쪽' for the crossover figure, which is now p18. Vol. 2 16-gpu-performance.md line 575 says bfloat16's largest and smallest numbers equal float32's, but the largest is 3.39e+38 against 3.40e+38.",
+    "Running a script with PY -I ignores PYTHONIOENCODING. Add -X utf8 or call sys.stdout.reconfigure(encoding='utf-8'); otherwise Korean output comes out in cp949."
+   ]
+  },
+  "read:apply": {
+   "summary": "read:apply finished. All 80 verified edits went in through one script. Each old text occurred exactly once, and every file kept its line ends: q061-090.md, build.py and data/sources.json are CRLF. The 12 edited files are now byte-identical to read:verify's scratch tree. M/build.py and test_midterm.py passed, and the six rebuilt M/out pages are byte-identical to read:verify's scratch build.\n\nOn the site I rebuilt the six midterm keys and ran anchors.py and see_also.py. In anchors.json only the midterm 'fixes' heading changed (44 to 46). index.html did not change. test_site.py and check_site.js both pass.\n\nBefore publishing I read every changed line of git diff 9413bfb -- site/out at character level. Only the six pages differ, there are no new files, and every change is one of the 80 edits or something they rebuild: the counts 254 맞음 / 46 풀이 고침, 51 and 59 added to the corrected list, two marks in the answer table, the per-chapter corrected counts in the chapter map, and midterm1 at 31 of 60.\n\nPublishing: get_artifact showed live version 1796687920-83af (36) as expected. list_files showed 351 of 357 sha256 values equal to SITE/out; the other 6 were the six changed pages. publish_files then sent only those six files, with slug and base_version and nothing else. The result is site version 37, id 1796695974-8114, at 2026-12-08 11:12 KST. All six were fetched back with read_file and are byte-identical to SITE/out, and list_files gives 357 sha256 values, all equal to SITE/out.\n\nNo answer key changed. 51 and 59 moved from 맞음 to 풀이 고침, so the counts are now 254 맞음 and 46 풀이 고침.\n\nRecords:\n- M/STATE.md: new section 'midterm-read: 전체 읽기와 고침, 판 37 (2026-12-08)'.\n- SITE/STATE.md: new entry 'read:apply, 판 37 (2026-12-08)'.\n- R/published.json: the six midterm entries now have site_version 37, updated 2026-12-08 and a longer note. index.site_version stays 36 because index.html was not sent; index.site_checked records version 37 as the live version.\n\nNothing was committed.",
+   "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/STATE.md",
+   "site_version": "37 (1796695974-8114)",
+   "files_published": [
+    "midterm/index.html",
+    "midterm1/index.html",
+    "midterm2/index.html",
+    "midterm3/index.html",
+    "midterm4/index.html",
+    "midterm5/index.html"
+   ],
+   "tests": [
+    {
+     "name": "apply.py (80 edits, each old once, line ends kept, equal to read-verify tree/)",
+     "result": "OK, 0 problems, 12 files"
+    },
+    {
+     "name": "midterm build.py --check",
+     "result": "OK: 300 questions, links book 678, deck 200, q 563, site 200, url 65"
+    },
+    {
+     "name": "midterm build.py",
+     "result": "OK; 6 pages byte-identical to read-verify scratch build"
+    },
+    {
+     "name": "midterm test_midterm.py",
+     "result": "ALL CHECKS PASSED (7582 checks)"
+    },
+    {
+     "name": "site build_site.py midterm midterm1..midterm5; anchors.py; see_also.py",
+     "result": "OK (see_also: OK: 243 links); anchors.json changed only in the midterm fixes heading"
+    },
+    {
+     "name": "site test_site.py",
+     "result": "ALL CHECKS PASSED (41303 checks)"
+    },
+    {
+     "name": "node check_site.js <scratch> midterm midterm1..midterm5 --strips=sample",
+     "result": "ALL CHECKS PASSED (main page plus 6 pages, 156 internal links, 6 new-tab links)"
+    },
+    {
+     "name": "character-level read of git diff 9413bfb -- site/out",
+     "result": "only the 6 pages; every change comes from the 80 edits or what they rebuild"
+    },
+    {
+     "name": "after publish: read_file of the 6 files, cmp with SITE/out",
+     "result": "all byte-identical"
+    },
+    {
+     "name": "after publish: list_files sha256 vs SITE/out",
+     "result": "357 of 357 equal"
+    }
+   ],
+   "issues": [
+    "Open question for the learner (F26): who made the two practice PDFs, and may they be shared on the site? People outside the learner's organization have been invited to it, and the six pages reproduce all 300 stems, options and original explanations word for word.",
+    "The site's main page SITE/out/index.html shows local paths, for example a deck PDF path under C:/opt/sesac/robotics/docs with a 경로 복사 button, and folders in the chapter table. The site is shared outside the organization, so this should be fixed in the course index or site build and index.html republished. It is outside this stage's scope.",
+    "Rejected on purpose, for a later site-wide change: F21 (anchored chapter-head links show the target page's short name only), F29 (the short names of linalg and rank are nearly the same), F33 (the CSS comment naming SP/site/nav.py is in every page). The 9.8 heading of ch9 has no id, so the links now say '8차시 뒷부분의 9.8절'; giving it an id needs R/ch9/page and SITE/anchors.py.",
+    "ruff on midterm/tools/gen_sources.py reports 13 errors, the same count as before the edits."
+   ],
+   "notes_for_main": [
+    "Records that still say 256 맞음 / 44 풀이 고침 or name version 36 as live: self-study/HANDOFF.md, self-study/workflow/AUTO_RESUME.md and CLAUDE.md (main session). M/STATE.md now carries the new counts in its new section; its older '판정 수' section is kept as history.",
+    "site-1208 can be released: the live site is version 37, id 1796695974-8114. SITE/out equals version 37, but nothing is committed yet: the midterm sources, M/out, SITE/out (six pages), SITE/anchors.json, the two STATE files and R/published.json are all uncommitted. Commit before setting live.commit in site-1208.args.json.",
+    "M/data/sources.json was edited as text and tools/gen_sources.py was not rerun. A rerun would also move 39 line ranges of R/ch4/notes.md, which changed after version 36.",
+    "To check in the claude.ai viewer: the 시험 대비 overview should say 원래 풀이를 고친 문항 46개 and show 254 맞음 / 46 풀이 고침 in its table. On page Ⅰ, questions 51 and 59 should show the 풀이 고침 badge and a 고친 곳 part after 풀이. On page Ⅲ, question 173 should say the SGD comparison is about 5.4 with rounded numbers.",
+    "Errors in the sources (no defect on the pages), now recorded in M/STATE.md: vol. 1's '2조 개가 넘습니다' understates 360^6 (about 2,177조); deck est p21 points to '16 쪽' for the crossover figure, which is now p18; vol. 2 16-gpu-performance.md line 575 says bfloat16's largest number equals float32's (it is 3.39e+38 against 3.40e+38).",
+    "Progress file: C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/read-apply.md (ends with 'complete'). Scratch: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/midterm-read/read-apply (apply.py, edits.json, seg_a/b/c.txt diff reads, check/ report and screenshots)."
+   ]
+  }
+ }
+}

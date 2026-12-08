@@ -1032,7 +1032,7 @@ def overview_page(questions: dict, metas: dict, parts: dict, data: dict, targets
            "<li>두 PDF를 글자 단위로 읽어 문항 300개를 옮겼습니다. 문제집과 「정답과 풀이」의 문제, 보기가 모두 같고, 「정답과 풀이」 1~3쪽의 정답표도 문항마다 적힌 정답과 같습니다.</li>"
            "<li>코드가 있는 60문항(1~60번)은 문항의 코드를 Python 3.14.10으로 실행해 출력을 정답과 맞춰 보았습니다. 검토 단계에서는 Python 3.12.16과 3.15.2로도 돌려 같은 출력을 얻었습니다.</li>"
            "<li>개념 문항은 교재 원고의 해당 절, 이 사이트의 자습 페이지와 그 검증된 실행 결과, 교안 슬라이드로 확인했습니다. 문항마다 「확인」 줄에 무엇으로 확인했는지 적었습니다.</li>"
-           "<li>풀이를 쓴 단계와 따로, 검토 단계가 60문항씩 다시 보았습니다. 검토 단계는 풀이를 읽기 전에 스스로 답을 정했고, 300문항 모두 PDF의 정답과 같았습니다. 「해 보기」의 코드는 다시 돌려 출력이 같은지 보았습니다.</li>"
+           "<li>풀이를 쓴 단계와 따로, 검토 단계가 60문항씩 다시 보았습니다. 검토 단계는 풀이를 읽기 전에 스스로 답을 정했고, 300문항 모두 PDF의 정답과 같았습니다. 「해 보기」의 코드는 다시 돌려 출력이 같은지 보았습니다. 걸린 시간을 찍는 109, 170, 177, 178번은 시간 숫자만 달랐습니다.</li>"
            "<li>판정은 한 가지 기준을 따릅니다. 원래 풀이의 문장이 쓰인 그대로 하나라도 틀리면 「풀이 고침」입니다. 오답 보기가 어떤 착각에서 나왔다는 설명도 그 착각대로 계산해서 그 보기가 나오지 않으면 틀린 것으로 셉니다. 원래 풀이가 말한 것이 모두 맞으면 빠진 설명이 있어도 「맞음」이고, 빠진 것은 「보기」와 「풀이」에서 채웠습니다.</li></ul>\n"
            '<div class="tbl"><table class="counts"><thead><tr><th>판정</th><th class="n">문항</th><th>뜻</th></tr></thead><tbody>'
            f'<tr><td><span class="badge v-ok">맞음</span></td><td class="n">{counts["맞음"]}</td><td>정답과 원래 풀이가 맞습니다.</td></tr>'
@@ -1099,12 +1099,12 @@ def overview_page(questions: dict, metas: dict, parts: dict, data: dict, targets
     src = data["source"]
     out.append('<section class="block"><h2 id="sources">자료와 라이선스</h2>\n<ul>'
                f"<li>문항, 보기, 원래 풀이: 학습자가 받은 연습 자료 두 PDF입니다. 예상문제집({src['pages']['questions_pdf']}쪽)과 「정답과 풀이」({src['pages']['answers_pdf']}쪽)입니다. "
-               "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다.</li>"
+               "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다. 다만 PDF에서 줄이 바뀐 자리는 이어 붙였고, 코드 상자가 다음 줄로 넘겨 그린 긴 줄은 한 줄로 되돌렸습니다. 띄어 써도 붙여 써도 되는 이음 14곳은 더 흔한 표기를 골랐습니다.</li>"
                '<li>교재 원고: 「파이썬 백과」 1권(파이썬), 2권(딥러닝), 3권(로봇)의 원고입니다(<a href="https://github.com/playideas/python-book" target="_blank" rel="noopener">github.com/playideas/python-book</a>). '
-               f"2026-10-25의 커밋 {esc(targets.sources['commit'][:8])}에서 읽었고, 링크는 main 가지의 같은 파일로 갑니다. 원고의 글은 CC BY-NC-SA 4.0, 코드는 MIT 라이선스입니다.</li>"
+               f"2026-10-25의 커밋 {esc(targets.sources['commit'][:8])}에서 읽었고, 링크는 main 브랜치(branch)의 같은 파일로 갑니다. 원고의 글은 CC BY-NC-SA 4.0, 코드는 MIT 라이선스입니다.</li>"
                "<li>자습서와 교안: 이 사이트의 장별 자습 페이지, 수학 기초 페이지, 교안 슬라이드 보기입니다. 교안은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
                '<li>파이썬 문서: 몇몇 문항은 Python 3.14 공식 문서(<a href="https://docs.python.org/3.14/" target="_blank" rel="noopener">docs.python.org/3.14</a>)의 절로 잇습니다.</li>'
-               "<li>실행: 코드는 이 컴퓨터의 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.</li></ul>\n</section>")
+               "<li>실행: 문항의 코드와 해 보기는 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.</li></ul>\n</section>")
     return document(title, toc, "\n".join(out) + "\n" + FOOTER)
 
 

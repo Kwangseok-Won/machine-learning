@@ -64,13 +64,13 @@ def heading(key: str, aid: str) -> str:
     return ""
 
 
-def page_all(key: str) -> dict:
+def page_all(key: str, why: str = "이 장의 자습 페이지 전체") -> dict:
     """Every titled section of a page (the chapter pages and depth)."""
     if key not in joined:
         fail(f"{key} is not a joined site page")
     return {
         "key": key,
-        "why": "이 장의 자습 페이지 전체",
+        "why": why,
         "anchors": [
             {"id": a["id"], "heading": a["heading"]}
             for a in anchors[key]["anchors"]
@@ -175,7 +175,12 @@ VOL3_EXTRA = {
         page_some("detgrad", ["s7"], "야코비 행렬(8.5절 EKF의 선형화)"),
         page_some("wiki", ["a-jac", "jac-s3"], "야코비안 행렬(EKF의 F, H)"),
     ],
-    10: [page_all("depth")],
+    10: [
+        page_all(
+            "depth",
+            "10.6절의 예제 하나를 그림으로 푼 페이지(한 장의 사진에 맞는 네 팔 자세)",
+        )
+    ],
     11: [
         page_some(
             "symbols", ["s12-4", "s12-1"], "로그 오즈와 시그모이드(11.4절 점유 격자)"
@@ -242,7 +247,10 @@ VOL12_SITE = {
         page_some(
             "ch9",
             ["s8"],
-            "로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3, 9.8절)",
+            (
+                "로봇 수업에서 쓰는 CNN 검출기(Faster R-CNN, MobileNetV3): "
+                "8차시 뒷부분의 9.8절"
+            ),
         ),
         page_some("ch10", ["s9-2", "s9-3"], "Keypoint R-CNN(ResNet-50 FPN)과 히트맵"),
     ],
@@ -250,7 +258,11 @@ VOL12_SITE = {
         page_some(
             "ch10", ["s9-2"], "사전학습 모델을 불러 쓰는 법(2권 10장과 같은 방법)"
         ),
-        page_some("ch9", ["s8"], "COCO로 학습한 가중치를 그대로 쓰는 검출기"),
+        page_some(
+            "ch9",
+            ["s8"],
+            "COCO로 학습한 가중치를 그대로 쓰는 검출기: 8차시 뒷부분의 9.8절",
+        ),
     ],
     (2, 11): [
         page_some(

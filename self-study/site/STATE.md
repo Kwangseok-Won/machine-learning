@@ -1286,3 +1286,16 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - "중간고사 예상문제 풀이 증보"를 열어 정답표의 번호(예: 156)를 누르면 Ⅲ 페이지의 그 문항으로 가는지.
 - 문항 페이지에서 보기를 누르면 "고른 답 ...: 정답입니다." 또는 정답 안내가 나오고 「정답과 풀이」가 펴지는지. "풀이 모두 펴기"를 누른 뒤 수식(예: 294번, 156번)이 그려지는지.
 - 함께 보기의 교안 링크(예: 294번의 "추정과 제어 3일차 56쪽")가 사이트 안의 슬라이드 보기 그 쪽에서 서는지, 교재 링크가 GitHub 원고를 새 창으로 여는지.
+
+## read:apply, 판 37 (2026-12-08)
+
+워크플로 `midterm-read.js`의 단계 `read:apply`가 시험 대비 여섯 페이지를 고쳐 다시 게시했습니다. 판 36의 여섯 페이지를 모두 읽은 단계(`read:q001`~`read:q271`, `read:overview`)가 찾은 것을 `read:verify`가 판정해 바꾸기 80개로 적었고, 그것을 `SP/midterm`의 내용 파일, `build.py`, `tools/gen_sources.py`, `data/sources.json`에 적용했습니다. 무엇을 왜 고쳤는지는 `SP/midterm/STATE.md`의 "midterm-read" 절에 있습니다. 진행 기록은 `workflow/progress/read-apply.md`에 있습니다.
+
+- **다시 만든 것:** `build_site.py midterm midterm1 midterm2 midterm3 midterm4 midterm5`, `anchors.py`(`anchors.json`에서 `midterm`의 `fixes` 제목이 "원래 풀이를 고친 문항 46개"로 바뀜), `see_also.py`(OK: 243 links). 주 페이지 `index.html`은 바이트까지 그대로입니다.
+- **검사:** `test_site.py` ALL CHECKS PASSED(41,303개). `node check_site.js <폴더> midterm midterm1 midterm2 midterm3 midterm4 midterm5 --strips=sample` ALL CHECKS PASSED(주 페이지와 여섯 페이지, 1280px와 400px, 밝은 테마와 어두운 테마, 사이트 안 링크 156개, 새 탭 링크 6개).
+- **판 36과의 차이(게시 전에 읽음):** `git diff 9413bfb -- site/out`에서 바뀐 파일은 여섯 페이지뿐이고 새 파일은 없습니다. 바뀐 줄을 모두 글자 단위로 읽었고, 바꾸기 80개와 그것이 다시 만든 것(판정 수 254와 46, 고친 문항 목록의 51번과 59번, 정답표의 두 표시, 장별 지도의 고친 수)뿐이었습니다.
+- **시작할 때:** 판 36(`1796687920-83af`, 파일 357개, read는 owner). `list_files`의 sha256 357개 가운데 351개가 `out/`과 같았고, 다른 여섯이 위의 여섯 페이지였습니다.
+- **판:** 37, 판 id `1796695974-8114`, 파일 357개(2026-12-08 11:12). `publish_files` 한 번에 `slug`, `base_version` `1796687920-83af`, 파일 여섯(`midterm/index.html`, `midterm1/index.html`~`midterm5/index.html`)을 주었고 `title`, `icon`, `contract`, `mode`는 주지 않았습니다.
+- **게시한 뒤:** 여섯 파일을 판 37에서 `read_file`로 받아 `out/`과 바이트까지 같음을 보았습니다. `list_files`의 sha256 357개도 모두 `out/`과 같습니다.
+- **`R/published.json`:** 여섯 `midterm` 항목의 `site_version`을 "37 (1796695974-8114)"로 적고 `updated`와 note를 더했습니다. `index.html`은 보내지 않았으므로 `index.site_version`은 36으로 두고, `index.site_checked`에 이 게시와 지금 판(37)을 적었습니다.
+- **다음 단계가 알아야 할 것:** `out/`은 판 37과 같습니다. 주 페이지에 로컬 경로(교안 PDF의 경로와 "경로 복사" 단추, 장 표의 폴더)가 보입니다. 사이트가 조직 밖에도 열려 있으니 수업 색인이나 사이트 빌드에서 고치고 `index.html`을 다시 게시해야 합니다.
