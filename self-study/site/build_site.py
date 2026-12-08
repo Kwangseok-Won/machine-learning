@@ -64,6 +64,13 @@ MAIN_SKELETON = (SKELETON_HEAD + '<meta name=viewport content="width=device-widt
                  "color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>"
                  "</head><body>")
 MAIN_TAIL = "\n</body></html>"
+# The main page's claude:search description (under 600 characters; it names no person and only what the site shows).
+SEARCH_DESCRIPTION = (
+    "로봇 공학 수업의 장별 자습 페이지, 교안 슬라이드 보기, 수학 기초, 연습 페이지, 시험 대비 예상문제 풀이를 "
+    "한 곳에 묶은 한국어 학습 사이트입니다. 위쪽 막대의 페이지 목록에서 페이지를 골라 읽고, 수업 날짜와 차시별 "
+    "색인에서 교안 쪽으로 가고, 교안 글을 검색합니다. 장마다 코드와 실행 결과, 그림, 수식이 있는 강의 노트 묶음이자 "
+    "문제 풀이집입니다."
+)
 
 CONTENT_TYPES = {
     ".html": "text/html", ".json": "application/json", ".js": "text/javascript", ".css": "text/css",
@@ -264,7 +271,10 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
         report["site_css"] = True
     if main:
         # The site's title replaces the page's own; the Artifact tool reads it from the first 8 KB.
-        html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n<style>{css}</style>\n"
+        # The publishing server asks every page it serves for a claude:search description right after its <title>
+        # (2026-12-08, guide topic pages): plain sentences on what the page is and what a reader does in it.
+        html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n"
+                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n<style>{css}</style>\n'
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
         # A whole-document source keeps its head elements (import map, stylesheets, styles) in the head, after the

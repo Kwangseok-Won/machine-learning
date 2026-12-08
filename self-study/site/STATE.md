@@ -1255,3 +1255,34 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 게시하기 전에 메인 세션이 학습자에게 이 페이지를 사이트에 둘지 묻습니다. 사이트는 조직 밖 사람에게도 열려 있고, 문항과 원래 풀이는 학습자의 연습 자료 PDF에서 옮긴 글입니다.
 - 게시한다면 새 파일 여섯과 바뀐 HTML 46개, `site.json`, `index.html`을 보냅니다(README "게시하는 법"). 슬라이드 보기 24개의 HTML도 막대 때문에 바뀌었습니다.
 - 게시하지 않기로 하면 `pages.json`의 여섯 항목과 묶음 "시험 대비", `R/published.json`의 여섯 항목, `gen_data.py`의 `STUDY_PAGES`와 `PAGE_NOTES` 여섯 줄을 빼고 `decks_site.py`, `anchors.py`, `build_site.py`를 다시 돌리면 `out/`이 판 35로 돌아갑니다.
+
+## midterm:publish, 판 36 (2026-12-08)
+
+워크플로 `midterm.js`의 단계 `midterm:publish`가 중간고사 예상문제 풀이 증보 여섯 페이지를 넣은 사이트를 게시했습니다. 학습자가 2026-12-08 07:15에 "midterm 시험 대비 자료를 사이트에 게시"라고 했습니다. 진행 기록은 `workflow/progress/midterm-publish.md`, 검사 결과와 스크린숏은 스크래치의 `midterm/midterm-publish/`에 있습니다.
+
+### 게시 전
+
+- **다시 만든 것:** `SP/midterm/build.py`(OK, 문항 300개), `SP/midterm/test_midterm.py`(ALL CHECKS PASSED, 7,578개), `build_site.py`(키 없이), `anchors.py`, `see_also.py`(OK: 243 links). `out/`은 커밋 `e22da17`과 바이트까지 같았습니다.
+- **주 페이지에 더한 것:** 게시 서버의 규칙(guide, topic pages)대로 주 페이지의 `<title>` 바로 뒤에 `<meta name="claude:search">` 설명을 넣었습니다. 문구는 `build_site.py`의 `SEARCH_DESCRIPTION`에 있습니다. 다른 페이지의 파일은 이 일로 바뀌지 않았습니다.
+- **검사:** `test_site.py` ALL CHECKS PASSED(41,291개, 메타를 넣은 뒤에도). `node check_site.js <폴더> midterm midterm1 midterm2 midterm3 midterm4 midterm5 --strips=sample`: ALL CHECKS PASSED(사이트 안 링크 156개, 새 탭 링크 6개). 메타를 넣은 뒤 `node check_site.js <폴더> midterm --strips=sample`: ALL CHECKS PASSED.
+- **판 35와의 차이(게시 전에 읽음):** `git diff 5e8e9ae -- self-study/site/out`을 낱말 단위로 묶어 읽었습니다. 바뀐 46개 파일(주 페이지, 페이지 21개, 슬라이드 보기 24개, `site.json`)의 차이는 모두 막대의 묶음 "시험 대비"와 여섯 페이지의 항목, 합류 목록(`BUILT_JOINED`, `PAGES`), 주 페이지의 페이지 목록 항목, `site.json`의 `joined`와 `updated`뿐이었습니다. 그 뒤 주 페이지에 메타 한 줄이 더해졌습니다.
+- **새 여섯 페이지(게시 전에 읽음):** 여섯 페이지의 스타일과 스크립트는 바이트까지 같고, 그 페이지 스크립트(보기 누르기, 풀이 펴기, 인쇄, `fitMath`, 목차 표시)와 MathJax 설정, 페이지 CSS를 읽었습니다. 안내 페이지 `midterm`의 글은 모두 읽었습니다. 문항 페이지 다섯은 글만 907,000자쯤이라 모두 읽지는 못했고, 각 페이지에서 문항 몇 개(1, 2, 60, 95, 156, 181, 228, 261, 294번)를 끝까지 읽고 나머지는 기계로 훑었습니다. 로컬 경로, 개인 이름과 메일, `members`, 답안 파일 이름, 작업 파일 표시, 출처 줄, 모델 이름은 없었습니다(사이트 키트의 CSS 주석 `SP/site/nav.py`만 있음). 바깥 주소는 claude.ai의 사이트와 따로 서는 artifact, github.com/playideas/python-book, docs.python.org와 몇몇 공식 문서, 글꼴과 MathJax CDN뿐입니다.
+- **시작할 때:** 판 35(`1796235780-37f8`, 파일 351개, read는 owner). `list_files`의 sha256 351개 가운데 305개가 `out/`과 같았고, 다른 46개와 새 파일 여섯이 위의 차이와 꼭 맞았습니다.
+
+### 게시 (2026-12-08)
+
+- **판:** 36, 판 id `1796687920-83af`, 파일 357개. `publish_files` 한 번에 `slug`, `base_version` `1796235780-37f8`, 파일 52개(새 파일 여섯, 바뀐 46개; `index.html` 포함, 13.5 MB)를 주었고 `title`, `icon`, `contract`, `mode`는 주지 않았습니다.
+- **게시한 뒤:** `index.html`, `midterm3/index.html`, `decks/est/index.html`, `site.json`을 판 36에서 `read_file`로 받아 `out/`과 바이트까지 같음을 보았습니다. `list_files`의 sha256 357개도 모두 `out/`과 같습니다.
+- **`R/published.json`:** 사이트에 든 모든 페이지의 `site_version`을 "36 (1796687920-83af)"로 적었습니다(막대가 바뀌어 모든 페이지를 다시 보냈습니다). 여섯 `midterm` 항목에 `published` 2026-12-08과 판을 적고, `index.site_checked`에 이 게시를 더했습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 36과 같습니다.
+- 수업 색인(`R/course-index`)은 아직 다시 만들지 못했습니다. 강의 저장소 docs의 새 PDF 둘(2026-12-03, 2026-12-07)이 `DECKS`에도 `EXCLUDED_PDFS`에도 없어서 `gen_data.py`가 멈춥니다. 메인 세션이 학습자와 정합니다. 그 뒤 `gen_data.py`와 `build.py`를 돌리면 `STUDY_PAGES`와 `PAGE_NOTES`의 여섯 페이지가 주 페이지의 머리 목록에도 들어갑니다.
+
+### 학습자가 claude.ai에서 확인할 것
+
+- 사이트를 열고 막대의 "페이지 목록 열기"에 묶음 "시험 대비"와 여섯 페이지가 "새 탭" 표시 없이 보이는지. 주 페이지 아래의 페이지 목록에도 같은 묶음이 있는지.
+- "중간고사 예상문제 풀이 증보"를 열어 정답표의 번호(예: 156)를 누르면 Ⅲ 페이지의 그 문항으로 가는지.
+- 문항 페이지에서 보기를 누르면 "고른 답 ...: 정답입니다." 또는 정답 안내가 나오고 「정답과 풀이」가 펴지는지. "풀이 모두 펴기"를 누른 뒤 수식(예: 294번, 156번)이 그려지는지.
+- 함께 보기의 교안 링크(예: 294번의 "추정과 제어 3일차 56쪽")가 사이트 안의 슬라이드 보기 그 쪽에서 서는지, 교재 링크가 GitHub 원고를 새 창으로 여는지.

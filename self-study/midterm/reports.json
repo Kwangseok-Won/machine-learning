@@ -1,6 +1,6 @@
 {
  "run": "wf_3f91d4cc-843",
- "written": "2026-12-08 08:39 KST",
+ "written": "2026-12-08 09:04 KST",
  "note": "Each stage's return value as the workflow journal recorded it (the stage's own words, not evidence).",
  "stages_done": [
   "midterm:parse",
@@ -21,11 +21,10 @@
   "check:q181",
   "check:q241",
   "verdict:q001",
-  "midterm:page"
- ],
- "stages_missing": [
+  "midterm:page",
   "midterm:publish"
  ],
+ "stages_missing": [],
  "stages": {
   "midterm:parse": {
    "summary": "I parsed both PDFs into 300 checked questions in C:/opt/sesac/machine-learning-self-study/self-study/midterm/data/questions.json. The parse is strict and passes: 300 questions with 4 options each, and the questions PDF and the answers PDF agree in every field (0 differences). The answer table on pages 1 to 3 matches every per-question answer. Every chapter tag lies inside its part's scope. All 60 code blocks run and give the keyed answer: 58 print the keyed option, and q30 and q47 raise the keyed exception. The 15 code blocks with more than one indent level match the page images.\n\nThe scripts are in C:/opt/sesac/machine-learning-self-study/self-study/midterm/extract/:\n- extract.py: dumps PDFium characters and boxes; run it with the decks Python that has pypdfium2.\n- parse.py: standard library only. It stops if a line join is left undecided.\n- joins.tsv: 750 hand-decided line joins with the reason for each.\n- check_questions.py: standard library only. Its last line is \"OK: 300 questions (I 60, II 60, III 60, IV 120), 1200 options, answers 1:75 2:75 3:75 4:75, answer table equal, 0 PDF differences, 53 chapters in scope, 60 code blocks, 39 questions with notes\". It also passes with --raw (parsing the dumps again gives the same file) and --pdf (sha256 of both PDFs). On a deliberately broken copy it printed 6 FAIL lines and exited with 1.\n\nThe exam text is kept exactly as printed. Anomalies are written, in English, only in each question's notes.\n\nREPORT.md is not written yet. The Write tool refused it under the subagent rule against report files. Its full Korean text is the first item of notes_for_main; the main session needs to save it as C:/opt/sesac/machine-learning-self-study/self-study/midterm/extract/REPORT.md.\n\nThe progress file ends with \"complete\".",
@@ -5428,6 +5427,94 @@
     "C:/opt/sesac/machine-learning-self-study/self-study/robotics/published.json",
     "C:/opt/sesac/machine-learning-self-study/self-study/robotics/course-index/gen_data.py",
     "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/midterm-page.md"
+   ]
+  },
+  "midterm:publish": {
+   "summary": "midterm:publish is complete. The site \"로봇 수업 자습서\" is now at version 36 (id 1796687920-83af, 357 files). It carries the six 시험 대비 pages: midterm, the overview with the answer table, and midterm1 to midterm5, the questions in five ranges.\n\nRebuild: M/build.py printed OK for 300 questions. M/test_midterm.py passed 7,578 checks. Then build_site.py (no keys), anchors.py and see_also.py (OK: 243 links). The rebuilt output was byte-identical to commit e22da17.\n\nOne change of my own before publishing: the server's guide (topic pages) asks for a claude:search meta right after <title>, and the site had none. I added it to the main page only, through SEARCH_DESCRIPTION in SITE/build_site.py. test_site.py then passed: 41,291 checks, and 41,293 on the rerun after published.json was updated.\n\ncheck_site.js passed (ALL CHECKS PASSED) twice. First on the six pages plus the main page with --strips=sample: 156 in-site links and 6 new-tab links followed. Then on the main page and midterm after the meta was added.\n\nRead before publishing:\n- I read the change against version 35 (git diff 5e8e9ae) as token chunks. All 46 changed files differ only by the new 시험 대비 group in the bar and in the page list, the joined lists, and site.json.\n- list_files of version 35 matched SITE/out on the other 305 files.\n- The six pages share byte-identical CSS and JS. I read the page script, the MathJax config and the page CSS. I read the overview page's text in full.\n- The five question pages hold about 907,000 characters of text, so I did not read them in full. I read nine questions completely (1, 2, 60, 95, 156, 181, 228, 261, 294) and scanned all six pages by machine. The scan found no local paths, personal names or emails, 'members', answer-key file names, 출처 lines, work-file marks or model names. External hosts are only claude.ai, github.com/playideas/python-book, docs.python.org and a few other official docs, plus the font and MathJax CDNs.\n\nPublish: one publish_files call with slug and base_version 1796235780-37f8, sending 52 files (13.5 MB). No title, icon, contract or mode. Afterwards, index.html, midterm3/index.html, decks/est/index.html and site.json were fetched with read_file and are byte-identical to SITE/out. list_files of version 36 gives 357 sha256 values, all equal to SITE/out.\n\nRecords: R/published.json has site_version \"36 (1796687920-83af)\" on every joined page, the six midterm entries have published 2026-12-08, and index.site_checked was extended. SITE/STATE.md and M/STATE.md each have a new publish section. Nothing is committed.",
+   "file": "C:/opt/sesac/machine-learning-self-study/self-study/midterm/STATE.md",
+   "site_version": "36 (1796687920-83af)",
+   "files_published": [
+    "index.html",
+    "site.json",
+    "midterm/index.html",
+    "midterm1/index.html",
+    "midterm2/index.html",
+    "midterm3/index.html",
+    "midterm4/index.html",
+    "midterm5/index.html",
+    "ch4/index.html",
+    "ch5/index.html",
+    "ch6/index.html",
+    "ch7/index.html",
+    "ch8/index.html",
+    "ch9/index.html",
+    "ch10/index.html",
+    "ch11/index.html",
+    "ch12/index.html",
+    "day2/index.html",
+    "depth/index.html",
+    "detgrad/index.html",
+    "labcopy/index.html",
+    "linalg/index.html",
+    "materials/index.html",
+    "rank/index.html",
+    "symbols/index.html",
+    "team/index.html",
+    "trainer/index.html",
+    "wiki/index.html",
+    "decks/<id>/index.html for all 24 decks (basics1, basics2, est, est0, hw, hw2, makeup, mujoco, ros2, slampid, team1-team9, urdf, urdf28, vision, vision0, vision2)"
+   ],
+   "tests": [
+    {
+     "name": "M/build.py",
+     "result": "OK: 300 questions on 5 pages and the overview; links book 678, deck 200, q 563, site 200, url 65"
+    },
+    {
+     "name": "M/test_midterm.py",
+     "result": "ALL CHECKS PASSED (7578)"
+    },
+    {
+     "name": "SITE/see_also.py",
+     "result": "OK: 243 links"
+    },
+    {
+     "name": "SITE/test_site.py",
+     "result": "ALL CHECKS PASSED (41291 before the meta, and again after it; 41293 on the final rerun)"
+    },
+    {
+     "name": "check_site.js midterm midterm1-5 --strips=sample",
+     "result": "ALL CHECKS PASSED (156 in-site links, 6 new-tab links)"
+    },
+    {
+     "name": "check_site.js midterm --strips=sample (after claude:search meta)",
+     "result": "ALL CHECKS PASSED"
+    },
+    {
+     "name": "post-publish read_file compare (index.html, midterm3, decks/est, site.json)",
+     "result": "byte-identical"
+    },
+    {
+     "name": "post-publish list_files sha256",
+     "result": "357 of 357 equal to SITE/out"
+    }
+   ],
+   "issues": [
+    "Added a <meta name=\"claude:search\"> to the main page (SITE/build_site.py, SEARCH_DESCRIPTION) because the server's guide (topic pages) asks every edit of a page to add one. This is a site-kit change beyond the prompt's list; it changes only out/index.html. ruff shows only E501 (88-column default) on the new lines, the same as the rest of the file.",
+    "The five question pages were not read in full before publishing: their text alone is about 907,000 characters. I read the shared shell, the full overview text, nine complete questions and machine scans of all six pages. The content had already been checked by five checker stages and the verdict stage.",
+    "Small wording ambiguity seen in question 228's 확인 line: '(143번, 198번)' means 143 and 198 motor calls, but it can be read as question numbers 143 and 198. Not changed, because content files are outside this stage's job.",
+    "Unchanged from midterm:page: R/course-index is not rebuilt. gen_data.py stops on the two new lecture PDFs (2026-12-03, 2026-12-07). The midterm pages therefore appear in the site's page lists but not yet in the main page's head list.",
+    "Four site copies are over 450 KB (midterm3 608 KB, midterm5 565 KB, midterm4 526 KB, midterm2 479 KB), almost all of it explanation text.",
+    "Changes are uncommitted: midterm/STATE.md, robotics/published.json, site/STATE.md, site/build_site.py, site/out/index.html."
+   ],
+   "notes_for_main": [
+    "Viewer checks (only claude.ai can show these): open the site (https://claude.ai/artifact/EJQbqmUDagJbcfaXXuV5xd). Click 페이지 목록 열기. The group 시험 대비 should list six pages with no 새 탭 mark, and the main page's page list should show the same group.",
+    "Open 중간고사 예상문제 풀이 증보 and click 156 in the answer table. Page Ⅲ should open at question 156 (the site passes only a plain #name, so this is an in-page link inside the frame).",
+    "On a question page, click an option. A line '고른 답 ①: 정답입니다.' (or the correct-answer notice) should appear and 「정답과 풀이」 should open. Then click 풀이 모두 펴기 and check that formulas render (for example 294 and 156), and at phone width that a long formula scrolls sideways instead of widening the page (241).",
+    "On question 294, click the deck link (추정과 제어 3일차 56쪽). It should stop at that slide in the in-site deck viewer. A book link should open the GitHub manuscript outside the page.",
+    "On a chapter page (for example ch12), the bar's page list should now include 시험 대비, and links there should stay inside the site.",
+    "The theme follows the learner's settings. Dark theme and a real phone stay with the learner.",
+    "HANDOFF.md and CLAUDE.md still say version 35 for the site. Version 36 = 1796687920-83af (2026-12-08, about 08:58 KST, stage midterm:publish). The midterm.js run can be marked DONE.",
+    "get_artifact still reports outside guests invited, with read=owner. Only study material was sent. The question stems and original explanations come from the learner's practice PDFs, which the learner chose to put in the site."
    ]
   }
  }

@@ -51,3 +51,13 @@
 - `SP/site/out`은 판 35보다 앞서 있습니다. 새 페이지 여섯(`midterm/index.html`, `midterm1/index.html`~`midterm5/index.html`)과, 막대의 페이지 목록이 바뀐 모든 HTML(주 페이지, 장 페이지와 참고 페이지, 슬라이드 보기 24개), `site.json`이 바뀌었습니다. 게시 전에 학습자가 이 페이지를 사이트에 둘지 정합니다. 사이트에 두지 않기로 하면 `SP/site/pages.json`의 여섯 항목과 묶음 "시험 대비", `R/published.json`의 여섯 항목을 빼고 사이트를 다시 만듭니다.
 - 수업 색인(`R/course-index`)은 다시 만들지 못했습니다. `gen_data.py`가 강의 저장소 docs의 새 PDF 둘(`추정과제어_3일차_개정_20261201_13-15차시 보충.pdf`, 2026-12-03; `추정과제어-4일차_보완.pdf`, 2026-12-07)이 `DECKS`에도 `EXCLUDED_PDFS`에도 없다며 멈춥니다. 이 단계의 범위 밖입니다. `STUDY_PAGES`와 `PAGE_NOTES`에 여섯 페이지를 더해 두었으니, 교안이 정해진 뒤 `gen_data.py`와 `build.py`를 돌리면 들어갑니다. 지금 주 페이지의 머리 목록에는 이 페이지가 들어가지 않는데, 사이트의 페이지 목록(막대와 주 페이지의 목록)에는 들어 있습니다.
 - 자습서 3권 장 페이지에서 midterm4, midterm5로 가는 함께 보기는 넣지 않았습니다(선택 항목).
+
+## midterm:publish (2026-12-08)
+
+학습자가 2026-12-08 07:15에 "midterm 시험 대비 자료를 사이트에 게시"라고 해서, 단계 `midterm:publish`가 여섯 페이지를 넣은 사이트 "로봇 수업 자습서"를 게시했습니다.
+
+- **판:** 사이트 판 36, 판 id `1796687920-83af`(파일 357개). 사이트 주소는 `R/published.json`의 `index`이고, 페이지는 `midterm/index.html`, `midterm1/index.html`~`midterm5/index.html`입니다. 사이트 밖에서 여는 주소는 `<사이트 주소>#midterm`처럼 딥 링크입니다.
+- **다시 만들고 검사한 것:** `build.py`(OK, 문항 300개, 링크 교재 678, 교안 200, 문항 563, 자습서 200, 문서 65), `test_midterm.py`(ALL CHECKS PASSED, 7,578개), 사이트의 `build_site.py`, `anchors.py`, `see_also.py`, `test_site.py`(ALL CHECKS PASSED, 41,291개), headless Edge의 `check_site.js`(여섯 페이지와 주 페이지, 1280px와 400px, 밝은 테마와 어두운 테마: ALL CHECKS PASSED). `out/`은 `midterm:page`가 만든 것과 바이트까지 같았고, 내용 파일은 바뀌지 않았습니다.
+- **게시한 뒤:** `midterm3/index.html`을 포함한 네 파일을 받아 바이트까지 같음을 보았고, 서버가 알려 준 357개 파일의 sha256이 모두 `SP/site/out`과 같습니다. 자세한 것은 `SP/site/STATE.md`의 "midterm:publish, 판 36" 절에 있습니다.
+- **크기:** 사이트 사본은 223,745(`midterm`), 449,195, 478,576, 608,461, 525,907, 565,030바이트입니다. 450 KB를 넘는 페이지가 넷이고, 거의 모두 풀이의 글입니다.
+- **남은 것:** 3권 장 페이지에서 `midterm4`, `midterm5`의 장으로 가는 함께 보기 상자(선택 항목), `build.py`와 `test_midterm.py`의 ruff 지적(88열 기준의 E501과 작은 것 몇 개), 수업 색인의 머리 목록(교안 PDF 둘이 정해진 뒤 `gen_data.py`).
