@@ -84,3 +84,16 @@ node ../../robotics/ch4/page/check_page.js out/<key>.html <빈 임시 폴더> 0 
 - `test_page.py`가 보는 것: 문서 한 벌인지, 400 KB 이하, `<img>` 없음, 바깥 스크립트 없음, id 중복, 같은 페이지와 페이지 사이와 사이트 페이지의 링크 대상(`site/pages.json`, `site/anchors.json`), 교안 표시의 꼴과 쪽 범위, 장 절과 실습 문제 140개와 코드 접기 129개, 1~120번이 모두 이어졌는지, 사적 이름(`gen_data.private_names`)과 초대 링크와 허용 목록 밖의 전자우편 주소, 임시 경로, 우리가 쓴 글의 대시, 느낌표, 이모지, "A가 아니라 B". 실습 문제의 문제 글과 제목, 예상문제의 발췌(강사와 PDF의 글)는 글 규칙 검사에서 뺍니다. 허용한 전자우편 주소는 예제의 지어낸 주소 다섯 개(홍길동 꼴과 example 도메인)입니다.
 - 2026-12-08 16:06 기준 검사 결과: `build.py` OK, `test_page.py` ALL CHECKS PASSED, `check_page.js`는 네 페이지 모두 1280px와 400px, 밝은 테마와 어두운 테마에서 가로 넘침, 콘솔 오류, 깨진 그림이 없습니다. 스크린숏으로 첫 화면, 장별 지도, 펼친 실습 문제와 스크립트(모두 편 사본)를 보았습니다.
 - 남은 일: 사이트에 넣기(`site/pages.json`에 네 키, 묶음 「시험 대비」). 사이트에 넣은 뒤에는 교안 표시가 링크가 되었는지 `check_site.js`로 봅니다. 3권 13장 자리는 새 `ch13` 페이지가 사이트에 들어오면 그쪽으로 잇는 링크를 더할 수 있습니다.
+
+## 판 40 고침 (2026-12-08, 메인 세션): 스크립트가 찍지 않은 출력 줄
+
+판 39를 게시한 `site:publish`가 찾았습니다. 몇 스크립트의 출력에 그 스크립트가 찍지 않은 줄이 설명 없이 있었습니다.
+
+- `src/copy.py`가 표준 모듈 `copy`를 가립니다. 모듈을 찾는 첫 자리(`sys.path[0]`)가 실행한 스크립트의 폴더입니다. 그래서 무엇이든 `import copy`를 하면 `src/copy.py`가 실행되고, 그 파일의 `print` 두 줄("[1, 2, 3]", "[1, 2, 3, 4]")이 찍힙니다.
+  - 스크래치 폴더에서 파이썬 3.14.10과 `-X importtime`으로 확인했습니다. 오류 메시지를 찍을 때는 traceback, _colorize, dataclasses, copy 차례로 불러오고, `help()`는 pydoc, _colorize, dataclasses, copy 차례로 불러옵니다.
+  - 해당하는 스크립트: `src/search.py`(`exercise1`, 오류 메시지), `src/py-lab04c-tuple.py`(`exercise2`, 마지막 검사의 AssertionError), `src/map_filter.py`(`exercise3`, `help(map)`).
+  - `src/list_add.py`와 `src/reference.py`에 보이는 같은 목록은 그 스크립트가 직접 찍은 것입니다.
+- `src/py-mini04-roster.py`(`exercise1`)의 처음 세 줄은 `src/solution.py`가 찍습니다. 첫 줄의 `from solution import sorted_scores`가 그 파일을 실행하고, 그 파일은 맨 바깥에서 `print`를 세 번 합니다.
+- `page/build.py`에 `SCRIPT_NOTES`를 더해 네 스크립트의 출력 아래에 설명 문단을 붙였습니다. 학습자의 코드와 출력은 그대로입니다.
+- 검사: `build.py` OK, `test_page.py` ALL CHECKS PASSED. 판 39와 비교해 네 페이지에서 바뀐 것은 이 문단 넷과 막대의 13장 이름뿐입니다.
+- 학습자가 할 수 있는 것: `src/copy.py`의 이름을 표준 모듈과 다르게 바꾸면 이 줄이 사라집니다. 저장소는 읽기만 하므로 바꾸지 않았습니다.

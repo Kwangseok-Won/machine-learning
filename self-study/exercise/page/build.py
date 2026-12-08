@@ -399,6 +399,45 @@ def pre(text: str, cls: str = "") -> str:
     return f'<pre{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}><code>{esc(text)}</code></pre>'
 
 
+# Output lines that the script itself did not print
+# (checked 2026-12-08 with Python 3.14.10 and -X importtime).
+_SHADOW = (
+    "모듈을 찾는 첫 자리(<code>sys.path[0]</code>)는 실행한 스크립트의 "
+    "폴더입니다. 그래서 <code>import copy</code>는 표준 모듈 대신 "
+    "이름이 같은 <code>src/copy.py</code>를 찾아 실행하고, 그 파일의 "
+    "<code>print</code> 두 줄이 찍힙니다. 표준 모듈과 같은 이름으로 "
+    "파일을 만들지 않으면 생기지 않습니다.")
+_COPY = (
+    "<code>[1, 2, 3]</code>과 <code>[1, 2, 3, 4]</code>는 같은 폴더의 "
+    "<code>src/copy.py</code>가 찍은 줄입니다. ")
+_CHAIN = (
+    "<code>traceback</code>, <code>_colorize</code>, "
+    "<code>dataclasses</code>를 차례로 불러오고, "
+    "<code>dataclasses</code>가 <code>copy</code>를 불러옵니다. ")
+SCRIPT_NOTES = {
+    "src/search.py": (
+        "출력 끝의 " + _COPY
+        + "파이썬 3.14는 오류 메시지를 찍으려고 " + _CHAIN + _SHADOW),
+    "src/py-lab04c-tuple.py": (
+        "출력 끝의 " + _COPY
+        + "마지막 검사의 <code>AssertionError</code>를 찍으려고 "
+        + "파이썬 3.14가 " + _CHAIN + _SHADOW),
+    "src/map_filter.py": (
+        "<code>help(map)</code>의 설명 바로 앞에 찍힌 " + _COPY
+        + "<code>help()</code>가 <code>pydoc</code>을 불러오고, 그 안에서 "
+        "<code>_colorize</code>, <code>dataclasses</code>를 거쳐 "
+        "<code>copy</code>를 불러옵니다. " + _SHADOW),
+    "src/py-mini04-roster.py": (
+        "출력의 처음 세 줄은 <code>src/solution.py</code>가 찍은 것입니다. "
+        "첫 줄의 <code>from solution import sorted_scores</code>는 "
+        "<code>solution.py</code>를 처음부터 끝까지 실행한 뒤에 이름을 "
+        "가져오고, 그 파일은 맨 바깥에서 <code>print</code>를 세 번 "
+        "합니다. 불러와 쓸 파일의 실행 코드는 "
+        "<code>if __name__ == \"__main__\":</code> 아래에 두면 불러올 때 "
+        "실행되지 않습니다."),
+}
+
+
 def render_script(d: Data, item: str) -> str:
     st = d.status[item]
     code = read_text(EX / item)
@@ -413,6 +452,8 @@ def render_script(d: Data, item: str) -> str:
         body.append('<p class="lab">출력</p>' + pre(run.get("stdout") or "(출력 없음)", "out"))
         if run.get("stderr"):
             body.append('<p class="lab">오류 출력</p>' + pre(run["stderr"], "out err"))
+        if item in SCRIPT_NOTES:
+            body.append(f'<p class="note">{SCRIPT_NOTES[item]}</p>')
         kind = "스크립트"
     else:
         run = parse_script_run(RUNS / "tests" / (Path(item).stem + ".txt"))

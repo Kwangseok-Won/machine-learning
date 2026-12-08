@@ -749,7 +749,8 @@ else:
   File "&lt;사본&gt;\src\search.py", line 20, in &lt;module&gt;
     print(s.index(f"{ch}의 위치: {s.index(ch)}"))
           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: substring not found</code></pre></div></details>
+ValueError: substring not found</code></pre>
+<p class="note">출력 끝의 <code>[1, 2, 3]</code>과 <code>[1, 2, 3, 4]</code>는 같은 폴더의 <code>src/copy.py</code>가 찍은 줄입니다. 파이썬 3.14는 오류 메시지를 찍으려고 <code>traceback</code>, <code>_colorize</code>, <code>dataclasses</code>를 차례로 불러오고, <code>dataclasses</code>가 <code>copy</code>를 불러옵니다. 모듈을 찾는 첫 자리(<code>sys.path[0]</code>)는 실행한 스크립트의 폴더입니다. 그래서 <code>import copy</code>는 표준 모듈 대신 이름이 같은 <code>src/copy.py</code>를 찾아 실행하고, 그 파일의 <code>print</code> 두 줄이 찍힙니다. 표준 모듈과 같은 이름으로 파일을 만들지 않으면 생기지 않습니다.</p></div></details>
 <details class="sol item" id="s-split-join"><summary><span class="kind">스크립트</span> <code>src/split_join.py</code> <span class="badge v-ok">정상 종료</span></summary>
 <div class="sol-body"><pre><code># https://pilab-textbook.fly.dev/#/python/ch04b_string
 
@@ -2999,7 +3000,8 @@ average: 88.0
 top: 95
 passed: ['민수', '영희', '지우']
 passed: ['민수', '영희', '지우']
-passed: ['민수', '영희', '지우']</code></pre></div></details>
+passed: ['민수', '영희', '지우']</code></pre>
+<p class="note">출력의 처음 세 줄은 <code>src/solution.py</code>가 찍은 것입니다. 첫 줄의 <code>from solution import sorted_scores</code>는 <code>solution.py</code>를 처음부터 끝까지 실행한 뒤에 이름을 가져오고, 그 파일은 맨 바깥에서 <code>print</code>를 세 번 합니다. 불러와 쓸 파일의 실행 코드는 <code>if __name__ == "__main__":</code> 아래에 두면 불러올 때 실행되지 않습니다.</p></div></details>
 <details class="sol item" id="s-variety"><summary><span class="kind">스크립트</span> <code>src/variety.py</code> <span class="badge v-ok">정상 종료</span></summary>
 <div class="sol-body"><pre><code>print([x for x in range(10)])
 

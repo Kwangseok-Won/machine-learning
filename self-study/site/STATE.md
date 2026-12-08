@@ -1443,3 +1443,28 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 실습 페이지의 접기, "모두 펴기"와 "모두 접기", 시험 대비 페이지로 가는 링크.
 - `path2` 보기의 고친 글에 있는 수식(MathJax).
 - 주 페이지의 12/8 카드와 시험 대비 줄의 실습 링크.
+
+## 판 40 (2026-12-08 17:42, 메인 세션): 판 39 뒤에 고친 넷
+
+판 39의 뷰어 확인과 위 `site:publish` 절의 "고치지 않고 남긴 것"에서 넷을 고쳐 판 40(`1796719331-7b19`)으로 게시했습니다. 자세한 것은 `REVIEW.md`의 "판 40" 절에 있습니다.
+
+### 바꾼 것
+
+- `pages.json`: 13장의 제목과 목록 이름을 "13장 경로 계획: 부딪히지 않는 길 찾기"로 바꿨습니다. 그래서 모든 페이지와 보기의 막대가 바뀌었습니다.
+- 13장 페이지와 그림 데이터: 제목과 3관절 팔 설명(`R/ch13/STATE.md`의 "판 40 고침").
+- `SP/decks/decks_site.py`: 글만 옮긴 보기의 "고친 글" 문장(`SP/decks/STATE.md`의 "판 40 고침").
+- `SP/exercise/page/build.py`: 출력 줄 넷의 설명(`SP/exercise/STATE.md`의 "판 40 고침").
+- `SP/fig3d/check/check_fig3d.js`: 장 페이지와 그 사이트 사본을 위한 `--page`를 더했습니다(줄인 움직임을 흉내 내고, cdnjs와 Google Fonts를 허용).
+- 다시 만든 순서: 13장 그림 데이터, 13장 페이지, 실습 페이지, 수업 색인(`gen_data.py`, `build.py`), `decks_site.py`, `anchors.py`, `see_also.py`, `build_site.py`.
+
+### 검사와 게시
+
+- 검사: `test_decks.py`(29,977), `test_site.py`, `test_fig3d.js`, 13장 `test_page.js`, 실습 `test_page.py`, `check_site.js`(주 페이지, `ch13`, `exercise1`~`exercise3`, `--decks=path2 --strips=sample`), `check_fig3d.js --page`(사이트 사본 `ch13`)가 모두 통과했습니다.
+- 게시 전: `list_files`의 409개 가운데 339개는 `out/`과 같았고 70개는 판 39를 커밋한 상태와 같았습니다. 그 70개를 판 39와 비교해 모두 읽었습니다.
+- 게시: `publish_files` 한 번, `base_version` `1796716634-3121`, 파일 70개(16,671,634바이트), 바뀐 것만 보냈고 새 파일은 없습니다. `title`, `icon`, `contract`, `mode`는 주지 않았습니다.
+- 게시 뒤: 409개의 sha256이 모두 `out/`과 같습니다. 네 파일은 받아서 `cmp`로 같음을 보았습니다. `R/published.json`의 31개 `site_version`을 "40 (1796719331-7b19)"로 적었습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 40과 같습니다.
+- 13장을 새로 열고 목차의 먼 차시(19, 20차시)를 처음 누르면 일찍 멈춥니다. 3차원 보기가 스크롤 도중에 붙으며 커지기 때문입니다. `nav.py`의 고칠 길은 `REVIEW.md`의 "판 40" 절에 있습니다.

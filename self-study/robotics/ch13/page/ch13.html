@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13장 경로 설계: 부딪히지 않는 길 찾기</title>
+<title>13장 경로 계획: 부딪히지 않는 길 찾기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -338,8 +338,8 @@ window.MathJax = {
   </nav>
   <main>
     <header class="hero">
-      <p class="eyebrow">로봇 추정과 제어 4일차 교안 · 교재 13장 경로 설계 (16~20차시) · 2026-12-07, 2026-12-08 수업</p>
-      <h1>13장 경로 설계: 부딪히지 않는 길 찾기</h1>
+      <p class="eyebrow">로봇 추정과 제어 4일차 교안 · 교재 13장 경로 계획 (16~20차시) · 2026-12-07, 2026-12-08 수업</p>
+      <h1>13장 경로 계획: 부딪히지 않는 길 찾기</h1>
       <p>규칙 몇 줄로 달리는 로봇은 ㄷ자 벽 앞에 갇힙니다. 빠져나가려면 지도 전체를 보고 길을 미리 찾아야 합니다. 이 장은 그 경로 계획(path planning)을 처음부터 만듭니다. 16차시는 로봇을 점으로 바꾸는 구성 공간(configuration space)과 부풀리기, 17차시는 격자 위의 BFS, 다익스트라, A*와 허용적 휴리스틱입니다. 18차시는 퍼텐셜 필드가 갇히는 까닭과 갇히지 않는 거리장, 칸을 셀 수 없을 때의 표본 기반 계획(PRM, RRT, RRT*)입니다. 19차시는 찾은 길을 지름길과 스플라인으로 다듬고 사다리꼴 속도로 시간을 매기며, 20차시는 MuJoCo의 3관절 팔을 기둥 사이로 보냅니다.</p>
       <p>평면 그림만으로 알아보기 힘든 그림 여섯에는 같은 데이터를 3차원으로 세운 그림을 나란히 두었습니다. 관절 공간을 접은 고리, 퍼텐셜과 거리장의 높이, BFS의 물결, 벽까지 거리, 3관절 팔의 실행 기록입니다. 3차원 그림은 끌어서 돌리고, 그림을 한 번 누른 뒤 휠이나 +, - 키로 크기를 바꿉니다. 숫자는 모두 강의 저장소의 수업 코드를 이 컴퓨터에서 돌린 값입니다.</p>
       <p>코드 조각은 수업 코드를 그대로 옮겨 이름이 한국어입니다. 이 장에는 영문판을 따로 만들지 않았습니다. 이 컴퓨터의 실행은 대부분 교안의 숫자와 같습니다. 무작위를 쓰는 예제 몇 개가 다른 까닭, 1씩 다른 칸 수, 교안에서 고쳐 읽을 곳 여섯 군데는 "읽기 전에"에 모았습니다.</p>
@@ -923,7 +923,7 @@ RRT*: 가장 좋은 경로 500번째 inf, 1000번째 6.168, 2000번째 3.674, 30
   <figure class="fig-2d"><img src="img/arm3.png" width="2000" height="840" alt="위에서 본 손끝 경로와 시간에 따른 팔과 기둥 사이 거리. 한 번에 목표를 준 팔은 거리가 음수로 내려가 기둥을 파고듭니다." loading="lazy"><figcaption>평면 그림(수업 코드 b20_execute.py가 그린 그림): 손끝 경로와 팔과 기둥 사이 거리.</figcaption></figure>
   <div class="fig3d" data-fig="arm3" data-src="data/arm3.json"><p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. MuJoCo 실행 기록으로 팔이 기둥 사이를 지나가는 모습을 다시 움직입니다.</p></div>
 </div>
-<p class="pair-cap"><span class="k">그림 쌍</span>평면 그림(수업 코드 <code>b20_execute.py</code>가 그린 그림)은 위에서 본 손끝 경로와 시간별 팔과 기둥 사이 거리입니다. 3차원 그림은 같은 MuJoCo 실행 기록으로 팔을 다시 움직입니다. 실행 기록을 "한 번에 목표"로 바꾸고 시각 막대를 0.06초 근처로 옮기면, 손목 마디가 오른쪽 위 기둥에 파고든 순간이 보입니다. 반투명 팔은 그 순간의 목표 자세(ctrl)입니다. "계획한 궤적"으로 재생하면 팔이 꼭짓점마다 멈췄다 가며 기둥 사이로 손끝을 넣습니다. 평면 그림의 손끝 자취 두 줄이 어떤 팔 동작에서 나왔는지를 3차원으로 맞춰 봅니다.</p>
+<p class="pair-cap"><span class="k">그림 쌍</span>평면 그림(수업 코드 <code>b20_execute.py</code>가 그린 그림)은 위에서 본 손끝 경로와 시간별 팔과 기둥 사이 거리입니다. 3차원 그림은 같은 MuJoCo 실행 기록으로 팔을 다시 움직입니다. 실행 기록을 "한 번에 목표"로 바꾸고 시각 막대를 0.06초 근처로 옮기면, 손목 마디가 (0.40, 0.12)에 선 기둥에 파고든 순간이 보입니다. 반투명 팔은 그 순간의 목표 자세(ctrl)입니다. "계획한 궤적"으로 재생하면 팔이 꼭짓점마다 멈췄다 가며 기둥 사이로 손끝을 넣습니다. 평면 그림의 손끝 자취 두 줄이 어떤 팔 동작에서 나왔는지를 3차원으로 맞춰 봅니다.</p>
 <h3 id="s20-6">13.7 계획의 여유는 오차를 담는 그릇</h3>
 <p>계획대로 가도 조금 늦습니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="137">137쪽</span>~140쪽). position 액추에이터는 용수철이라 목표가 움직이면 늘 조금 뒤처져 따라갑니다. 줄로 끄는 썰매와 같습니다. 끄는 힘(용수철)과 막는 힘(감쇠기)이 같아지는 곳에서 뒤처짐이 정해집니다.</p>
 <div class="math">\[k_p \cdot \text{뒤처짐} = k_v \cdot \dot q \quad\Rightarrow\quad \text{뒤처짐} \approx \frac{k_v \dot q}{k_p}\]</div>

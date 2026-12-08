@@ -301,6 +301,10 @@ def check_text_viewer(where: str, record: dict, html: str) -> None:
     ok('<details class="dk-text">' not in html, f"{where}: a text-only viewer folds its text away")
     fixed = record.get("fixed")
     ok((decks_site.TEXT_FIXED_CSS.strip()[:30] in html) == bool(fixed), f"{where}: the styles of a corrected page's fold")
+    if fixed:
+        fact = decks_site.fixed_fact(fixed["counts"], True)
+        ok(f'<dt>{escape(decks_site.WORDS["fixed"])}</dt><dd>{escape(fact)}</dd>' in html and "텍스트 보기" not in fact,
+           f"{where}: the fact line on the corrected text names a fold the viewer does not have")
     line = decks_site.WORDS["fixed_line" if fixed else "raw_line"]
     ok(f'<p class="dk-plain">{escape(line)}</p>' in html and html.count('class="dk-plain"') == 1, f"{where}: the line on the text shown")
     ok(escape(decks_site.WORDS["lede_text"].format(file=record["file"], n=record["page_count"])) in html, f"{where}: the lede")
@@ -670,7 +674,7 @@ def check_fixed_viewer(where: str, record: dict, html: str) -> None:
         for note in errors:
             ok(f'<p class="dk-err"><b>{escape(decks_site.WORDS["slide_error"])}</b>{escape(note)}</p>' in s, f"{where} p{n}: slide error {note!r} not shown")
     ok(html.count('<div class="dk-fixed dk-notex">') == folds, f"{where}: corrected texts outside the slides")
-    ok(f'<dt>{escape(decks_site.WORDS["fixed"])}</dt><dd>{escape(decks_site.fixed_fact(fixed["counts"]))}</dd>' in html,
+    ok(f'<dt>{escape(decks_site.WORDS["fixed"])}</dt><dd>{escape(decks_site.fixed_fact(fixed["counts"], text_only))}</dd>' in html,
        f"{where}: the facts do not name the corrected text")
     ok(decks_site.FIXED_CSS.strip()[:40] in html, f"{where}: the styles of the corrected text are missing")
     formulas = sum(p["formulas"] for p in fixed["pages"])

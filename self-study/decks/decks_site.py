@@ -103,6 +103,7 @@ WORDS = {
     # corrected text (fixed/<id>.json)
     "fixed": "고친 글",
     "fixed_n": "텍스트 보기의 글을 {pages}쪽에서 {fixes}곳 고쳤습니다.",
+    "fixed_n_text": "{pages}쪽에서 {fixes}곳을 고쳤습니다.",  # a text-only viewer has no fold 텍스트 보기
     "fixed_part": "{read}쪽을 읽고 그 가운데 {pages}쪽에서 {fixes}곳을 고쳤습니다.",
     "fixed_none": "모든 쪽의 글을 읽었고 고칠 곳은 없었습니다.",
     "raw": "뽑은 그대로의 글과 고친 곳",
@@ -137,7 +138,8 @@ KIND_WORDS = {"order": "순서", "spacing": "띄어쓰기", "typo": "오타", "n
 HOW_WORDS = {"picture": "슬라이드 그림", "pdftotext": "pdftotext의 글", "ghostscript": "Ghostscript의 글",
              "context": "앞뒤 글", "manuscript": "원고", "run": "예제 실행"}
 WHOLE = "all"  # a strip of a whole deck carries data-session="all" (a deck used as a whole has no session)
-SENTENCES = {"lede", "none", "no_text", "source", "render", "rights", "fixed_n", "fixed_part", "fixed_none", "lede_text",
+SENTENCES = {"lede", "none", "no_text", "source", "render", "rights", "fixed_n", "fixed_n_text", "fixed_part", "fixed_none",
+             "lede_text",
              "raw_line", "fixed_line", "tools_n", "short_n", "short_none", "private_n", "private_c", "private_m", "short_pic",
              "empty_pic", "empty", "render_text", "rights_text"}
 # The markers that gen_data.redact() puts where it leaves personal data out of a text-only deck (SP/decks/test_decks.py
@@ -720,7 +722,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
              f'<dt>{esc(WORDS["pages"])}</dt><dd>{esc(WORDS["pages_n"].format(n=record["page_count"]))}</dd>'
              f'<dt>{esc(WORDS["time"])}</dt><dd>{esc(when)}</dd>'
              f'<dt>{esc(WORDS["classes"])}</dt><dd>{esc(classes)}</dd>'
-             + (f'<dt>{esc(WORDS["fixed"])}</dt><dd>{esc(fixed_fact(fixed["counts"]))}</dd>' if fixed else "")
+             + (f'<dt>{esc(WORDS["fixed"])}</dt><dd>{esc(fixed_fact(fixed["counts"], text_only))}</dd>' if fixed else "")
              + (text_facts(record) if text_only else "")
              + "</dl>")
     note = f'<p class="dk-note">{esc(deck["note"])}</p>' if deck.get("note") else ""
@@ -786,13 +788,13 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     return head + body + "</body></html>\n"
 
 
-def fixed_fact(counts: dict) -> str:
-    """The viewer's fact line on the corrected text."""
+def fixed_fact(counts: dict, text_only: bool = False) -> str:
+    """The viewer's fact line on the corrected text (a text-only viewer has no fold 텍스트 보기 to name)."""
     if counts["read"] < counts["pages"]:
         return WORDS["fixed_part"].format(read=counts["read"], pages=counts["fixed"], fixes=counts["fixes"])
     if not counts["fixes"]:
         return WORDS["fixed_none"]
-    return WORDS["fixed_n"].format(pages=counts["fixed"], fixes=counts["fixes"])
+    return WORDS["fixed_n_text" if text_only else "fixed_n"].format(pages=counts["fixed"], fixes=counts["fixes"])
 
 
 # ------------------------------------------------------------------------------------------------ chapter pages
