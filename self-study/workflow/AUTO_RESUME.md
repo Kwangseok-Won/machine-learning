@@ -278,6 +278,31 @@ Log of the launches:
 - 2026-12-08 13:10, task `w3a0jj2aq`, run `wf_ec15c1bb-c9c`, waiter `b0molzvtr`, cron job `98266ade` (armed first, every three hours at :41; the scheduler named 16:11 as its first firing). The prompts say the learner's messages came "between about 12:20 and 13:20" and that the plan was told "at about 13:35": guesses written before the clock was read (the launch was at 13:10). They stay as they are, because a changed prompt would make finished calls run again.
 - 2026-12-08 16:59, the cron job's first firing (16:11) had found `RUNNING` with 7 of 9 stages; the task notification at 16:59 found `DONE` (9 of 9, `RUN_STATE_COMPLETE`, 2.43 million tokens, 3 h 49 min). Step 4 was done: cron job `98266ade` deleted at 16:59, the waiter ended by itself, `workflow/site-1208b.reports.json` written at 17:00 from the journal, `R/published.json` and `site/STATE.md` name version 39 (`1796716634-3121`), viewer checks in Edge 17:01 to 17:07 (`site/REVIEW.md`, section "판 39"), records in `CLAUDE.md` and `HANDOFF.md`.
 
+## The run p57-fig (since 2026-12-08 about 19:30)
+
+On 2026-12-08 at about 19:15 the learner asked (verbatim in `WORDS` of `workflow/p57-fig.js`) for an r3f view beside the figure of `path2` page 57 (session 18, section 13.3, the height along the straight line from the start (0, 1) to the goal (3, 1), with the dip in front of the inner wall). The page's pair `potential` shows the whole room (contour map and surface), so the run makes a seventh pair `potcut` on the chapter 13 page: page 57's figure drawn again from the class function, and a 3D view of the same cut on the surface.
+
+- wave 1: `p57:build` (max) writes the data, the plane picture, the view in `fig3d/fig3d.js`, the notes paragraph and the page; `p57:ref` (high) makes an independent reference in its scratch folder (the class function along y = 1 and the slide's own figure, digitized).
+- wave 2: `p57:check` (max) checks the build against the reference, adversarially, and fixes it in place.
+- No site stage: the main session joins the page into the site (`build_site.py ch13`), checks it and publishes after the run, on top of site version 41 (the `nav.py` fix that it publishes while the run works).
+
+Files: args `workflow/p57-fig.args.json` (all three stages pinned to `opus` from the start), state `workflow/p57-fig.state.json`, progress `workflow/progress/p57-fig/<stage>.md`, scratch `scratchpad/p57-fig/`. A cron job of its own (every three hours at :17; its prompt starts with `[auto-resume: p57-fig]`).
+
+1. Run `$PY -X utf8 workflow/next_status.py --state workflow/p57-fig.state.json`.
+2. `RUNNING` or `WAIT`: answer with that line and stop (the exception of step 2 at the top for a changed session model holds here too).
+3. `RESUME`: as step 3 of the procedure at the top, with this run's script, args file and state file (`--state workflow/p57-fig.state.json` on every call). Pass the args file's object unchanged.
+4. `DONE`:
+   1. Delete this run's cron job. Write the reports of the three stages from the journal into `workflow/p57-fig.reports.json` and read them.
+   2. If site version 41 is not published yet, finish it first (`site/REVIEW.md`, section "판 41"). Then join: `site/build_site.py ch13`, `site/test_site.py`, `check_site.js <empty scratch> ch13 --strips=sample`, `fig3d/check/check_fig3d.js <site out> ch13/index.html <empty scratch> --page`; compare with the served files (`list_files`), publish the changed files of `ch13/` in patch mode on the live version, check the sha256 of every served file, record the version in `robotics/published.json`, `site/STATE.md` and `site/REVIEW.md`.
+   3. Viewer check through the browser extension by the rules of step 4.4 at the top: the chapter 13 page, section 13.3, the new pair (the plane picture, the 3D view, the face-on control, the cross cut, the slider). Close the tabs you opened.
+   4. Records: `CLAUDE.md` (seven pairs, the run bullet), `HANDOFF.md`, the log below; commit and push.
+   5. Tell the learner in Korean: where the pair is, what the 3D view shows and how to use it, what the reference and the check found (also any difference between the slide's figure and the class function), and what is left.
+5. `STUCK`: as step 5 of the procedure at the top, with this run's cron job.
+
+Log of the launches:
+
+- 2026-12-08 19:27, task `wxp5cf876`, run `wf_fcb7e0e2-597`, waiter `bacmniz4h`, cron job `a3aa9ac8` (armed first, every three hours at :17; the scheduler named 21:47 as its first firing). Before the launch a stub run (`scratchpad/site-1208b/stub.js` on this script; prompts in `scratchpad/p57-fig/stub-ok/`) made three calls with a complete run and two with `p57:ref` failing (`RUN_STATE_STOPPED` after wave 1); no prompt held "undefined" or "null".
+
 ## Why the run is built the way it is
 
 The learner also asked for "정확한 결과를 보장하며 낭비하는 토큰이 없을 조건에서 여러 (sub)agent를 병렬 실행". So `robotics-next.js` runs stages in waves of at most four, and only stages with disjoint write scopes share a wave. Everything shared (the site kit, `site/out`, the course index, `published.json`, the shared glossary, every publish) belongs to one serial stage at a time. A wave is awaited as a whole, so agent calls are made in the same order on every run and a resumed run finds its finished calls in the cache. If a stage of a wave returns nothing, the run stops after that wave. A stage that is cut off continues from its progress file. `next_status.py` reports `STUCK` instead of resuming a stage that started four times without a result.
