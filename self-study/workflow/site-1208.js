@@ -102,16 +102,39 @@ const prepBrief = () => {
     '\n tests:\n' + clip(JSON.stringify(f.tests || [], null, 1), 2000) + '\n notes:\n' + clip(JSON.stringify(f.notes_for_main || [], null, 1), 3000) : 'no report')
 }
 
+// Written 2026-12-08 at about 10:55, after wave 1 and before the join ran: the learner's class record and the main
+// session's decisions. Only site:join reads it, so the finished calls of wave 1 stay the same.
+const JOIN_NOTES = `THE LEARNER'S CLASS RECORD AND THE MAIN SESSION'S DECISIONS (2026-12-08, after wave 1)
+- The learner answered the question about class dates on 2026-12-08 at about 10:45, verbatim:
+  "2026-12-07
+
+  오전
+   - \`C:\\opt\\sesac\\robotics\\docs\\추정과제어-4일차_보완.pdf\` 페이지 57 (18차시 정리)까지 배움"
+  Page 57 is the summary page that closes session 18 (decks:prep: session 18 runs from page 39 to 57, session 19 starts on page 58). Their commit 6f9f18a of 2026-12-07 14:38 in the course repository says the same in its body ("추정과 제어 - 4일차 / - page 57(Potential Field, PRM, RRT, RRT*) 까지"), as their commit 126f04c did for 2026-12-02. Enter this record in the style of the entries of 2026-12-01 and 2026-12-02 (a comment above the entry with the source and the learner's words):
+  - DAYS: a day ("2026-12-07", "월", ...) with the slot ("오전", "estimation", "로봇 추정과 제어 4일차 16~18차시", <one or two sentences on what sessions 16 to 18 of the deck cover, then the record: the learner wrote that the morning reached page 57 of the deck, the summary of session 18; sessions 19 and 20 were not reached that morning>, [{"deck": "path", "sessions": [16, 17, 18], "until": 57}]) and the slot ("오후", None, None, None, []), because the learner wrote nothing about the afternoon (build.py shows such a slot as "진도 기록이 없습니다.").
+  - DAY_NOTES["2026-12-07"] in the style of the other notes: not in the class summary; the learner's record of 2026-12-08; no record of the afternoon.
+  - GAPS: ("2026-12-07", "12/3 (목), 12/4 (금)은 진도 기록이 없습니다. 12/5 (토), 12/6 (일) 주말"), as the line in front of 2026-11-30 says it.
+  - LAST_CLASS_DAY = "2026-12-07" and UPDATED = "2026-12-08".
+  - Chapter 13's text in CHAPTERS starts with the class date, in the style of chapter 11: 12/7 오전 (16~18차시); the learner's record of page 57; no record yet for sessions 19 and 20.
+  - The note of the deck path says the same in place of the no-record sentence of the proposal.
+  - Sessions 13 to 15 (slampid, slampid2): the learner's answer does not name them, so every text that says they have no record stays.
+  Then run check_deck_dates() and the tests, and bring into line whatever else names the last class day or counts the class days (the lead of the main page, test counts). Texts that say what happened on 12/2 stay as they are.
+- The guide scripts SP/guide/gen_robotics.py and SP/guide/check_robotics.py (block 7 of the proposal): do not apply it. SP/guide is outside your write scope; the scripts stop anyway once the index moves past 2026-12-02 and are changed together at the next refresh of the guide (CLAUDE.md: "When the class moves on, change together"). Name them in notes_for_main.
+- The pages ch6 and day2 carry the lab kit's strings.js inline with the old label of b19 (fix:notes' note); no scene of theirs shows it. Do not rebuild those pages in this stage.
+- fix:notes' changes are committed in this worktree (commit eb45e84). SITE/out still holds the old site copies of ch4 and ch5 until build_site.py runs.
+`
+
 const JOIN = () => {
   const live = liveOf()
   return `
 TASK (stage site:join): enter the two decks into the kit and the course index, take in the fixed chapter pages 4 and 5, rebuild the site and check it, locally. Do not publish: site:publish does. PROG = ${prog('site:join')}. Scratch: ${scr('site:join')}. Write scope: the deck kit (DECKS: data/, img/, out/ or wherever gen_decks.py and decks_site.py write, STATE.md, README.md), CI (gen_data.py, data.json and what its build writes), SITE (pages.json if needed, out/, anchors.json, links.json, publish_files.json, STATE.md), and R/published.json only where the kit's steps write it.
 The run midterm-read is done; the main session released this stage. SITE/out equals the live version ${live.version} (version id ${live.id}), committed in this worktree as ${live.commit}.
 1. Apply the proposal of decks:prep (below) to CI/gen_data.py and wherever else it names. Check it against the PDFs and the code before you paste it; correct what does not hold and say so.
-2. Run the kit in the order CLAUDE.md gives ("Rebuild order when a deck or the course index changes"): in DECKS, PYD -X utf8 gen_decks.py (it renders the two new decks and extracts their text; it needs GS); in CI, PY -X utf8 gen_data.py and PY -X utf8 build.py; in DECKS, PY -X utf8 decks_site.py; in SITE, PY -X utf8 build_site.py (no keys: every joined page, since the main page, the strips of ch11 and ch12, ch4 and ch5 change), PY -X utf8 anchors.py, PY -X utf8 see_also.py. Tests: in DECKS, PY -X utf8 test_decks.py; in SITE, PY -X utf8 test_site.py; node SITE/check_site.js <an empty scratch folder> ch4 ch5 ch11 ch12 midterm --decks=<the two new ids> --strips=sample. Every check passes; fix what fails within your write scope.
+2. Run the kit in the order CLAUDE.md gives ("Rebuild order when a deck or the course index changes"): in DECKS, PYD -X utf8 gen_decks.py (it renders the two new decks and extracts their text; it needs GS); in CI, PY -X utf8 gen_data.py and PY -X utf8 build.py; in DECKS, PY -X utf8 decks_site.py; in SITE, PY -X utf8 anchors.py, PY -X utf8 see_also.py, then PY -X utf8 build_site.py (no keys: every joined page, since the main page, the strips of ch11 and ch12, ch4 and ch5 change). Tests: in DECKS, PY -X utf8 test_decks.py; in SITE, PY -X utf8 test_site.py; node SITE/check_site.js <an empty scratch folder> ch4 ch5 ch11 ch12 midterm --decks=<the two new ids> --strips=sample. Every check passes; fix what fails within your write scope.
 3. Look at the result in the headless screenshots (check_site.js writes them): the main page's deck list, class days and chapter 13, the two new viewers, the strips of ch11 and ch12, the fixed places of ch4 and ch5. The midterm pages, whose entries in STUDY_PAGES only now take effect, should appear in the main page's list as midterm:page intended.
 4. Records: DECKS/STATE.md (the two decks: what they are, what the revision changes against slampid, the class-date record, slide errors), SITE/STATE.md (a dated entry: SITE/out is ahead of the live version; what changed and why).
 Return: summary; file (SITE/STATE.md); changed {new: [...served paths], changed: [...], counts}; tests [{name, result}]; issues; notes_for_main.
+${JOIN_NOTES}
 WHAT WAVE 1 REPORTED (their words, not evidence)
 ${prepBrief()}
 `
