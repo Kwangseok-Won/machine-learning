@@ -325,11 +325,40 @@ Files: args `workflow/hbkb.args.json` (all eleven stages pinned to `opus` from t
    3. Viewer check through the browser extension by the rules of step 4.4 at the top: the main page's bar (the new page in 참고 자료), the page `hbkb` (term table at the window's width, a KB link opens outside: do not follow it), a 바깥 참고 box on chapter 5 and on the team page. Close the tabs you opened.
    4. Records: `CLAUDE.md` (the term-standard rule under Rules; the page and the folder `hbkb/` in the site section; the run bullet), `HANDOFF.md`, `site/REVIEW.md`, the log below; commit and push.
    5. Tell the learner in Korean: the page and the boxes, the term standard and how many English terms changed where, the Korean variants they may want to unify, what the checks found, what is left.
+   6. Then release the run dwa (the section below): add `"site": true` to `workflow/dwa.args.json`; if `next_status.py --state workflow/dwa.state.json` says `HOLD`, resume it at once as its step 3; if it says `RUNNING`, its waves 1 to 3 are still working and it will stop with `HOLD` later: resume it then.
 5. `STUCK`: as step 5 of the procedure at the top, with this run's cron job.
 
 Log of the launches:
 
 - 2026-12-10 11:22, task `wsvqihtmz`, run `wf_95835973-763`, waiter `bsaimgv4z`, cron job `ec26b846` (armed first, every three hours at :41; the scheduler named 13:11 as its first firing). Before the launch a stub run (`scratchpad/site-1208b/stub.js` on this script; prompts in `scratchpad/hbkb/stub-ok/`) made eleven calls with a complete run and six with `kb:map` failing (`RUN_STATE_STOPPED` after wave 2); no prompt held "undefined", and "null" only in the readers' "(null if none)".
+
+## The run dwa (since 2026-12-10 14:19)
+
+On 2026-12-10 at about 14:15 Hermes (the learner's other agent on this PC) relayed the learner's words (verbatim in `WORDS` of `workflow/dwa.js`; Hermes's handoff is `C:/opt/hermes/work/dwa/HANDOFF-dwa.md`): the interactive material on page 81 of `추정과제어 5일차 보충(24-25차시).pdf` (14.5 DWA, the dynamic window approach), which Hermes had built by mistake as lesson 7 of the learner's repository ai-robotics-study (branch `hermes/lesson-7-dwa`, pull request 15, left as it is), belongs in the study site. The run makes an explainer page `dwa` in the model of `depth`, and after the run hbkb enters the three new chapter-14 decks (`navi`, `navi2`, `navi3`, text-only), the class day 2026-12-09 and chapter 14 into the index, and publishes.
+
+- wave 1 (beside hbkb): `dwa:read` (high) reads the deck, the manuscript, the paper (the CMU author manuscript), Wikipedia and Hermes's lesson to their ends (`dwa/sources.md`, `dwa/notes/`); `dwa:ref` (max) runs the class code from scratch copies and checks every number and every claim of error (`dwa/data/reference.json`, `dwa/check/reference.md`).
+- wave 2: `dwa:page` (max) builds `dwa/` (data from the class code, the page with linked velocity space and top view, a 3D view of its own, tests, browser checks).
+- wave 3: `dwa:check` (max) checks adversarially and fixes.
+- Then the run returns `RUN_STATE_HELD` (`next_status.py` prints `HOLD`) until `"site": true` is in `workflow/dwa.args.json`: the deck kit, the course index, `site/` and the publish belong to hbkb until it is DONE. Waves 1 to 3 write only `dwa/` and scratch, and their headless Edge runs use debugging ports 10100 to 10299 (hbkb's checkers use 9300 to 9949).
+- waves 4 to 6: `dwa:kit` (high) enters the decks, the class day and chapter 14; `site:join` (high) joins the page, see-also links and KB boxes; `site:publish` (high) reads every change and publishes on top of hbkb's version.
+
+Files: args `workflow/dwa.args.json` (all seven stages pinned to `opus` from the start; `"site": true` added when hbkb is DONE), state `workflow/dwa.state.json`, progress `workflow/progress/dwa/<stage>.md`, scratch `scratchpad/dwa/`. A cron job of its own (every three hours at :53; its prompt starts with `[auto-resume: dwa]`).
+
+1. Run `$PY -X utf8 workflow/next_status.py --state workflow/dwa.state.json`.
+2. `RUNNING` or `WAIT`: answer with that line and stop (the exception of step 2 at the top for a changed session model holds here too).
+3. `RESUME`: as step 3 of the procedure at the top, with this run's script, args file and state file (`--state workflow/dwa.state.json` on every call). Pass the args file's object unchanged.
+4. `HOLD`: if `next_status.py --state workflow/hbkb.state.json` says `DONE` and the hbkb section's step 4 is done (its log line says so), add `"site": true` to the args file and resume as step 3; otherwise answer with one line and stop.
+5. `DONE`:
+   1. Delete this run's cron job. Write the reports of the seven stages from the journal into `workflow/dwa.reports.json` and read them.
+   2. Check what `site:publish` reports: the version, `list_files` against `site/out` (sha256 of every served file).
+   3. Viewer check through the browser extension by the rules of step 4.4 at the top: the page `dwa` (the velocity space and the top view by clicks and keys, the 3D view, one cycle forward), the main page's chapter 14 and 12/9 rows, the viewer `navi3` at page 81. Close the tabs you opened.
+   4. Records: `CLAUDE.md` (the page and the folder `dwa/`, the three decks, the run bullet), `HANDOFF.md`, `site/REVIEW.md`, the log below; commit and push. Tell Hermes nothing directly: the learner reads the answer here.
+   5. Tell the learner in Korean: where the page is and how to use it, what the reference and the check found (the errors of the deck, the manuscript and the paper that held, and those that did not), the new decks and the class day, what is left (questions about class days).
+6. `STUCK`: as step 5 of the procedure at the top, with this run's cron job.
+
+Log of the launches:
+
+- 2026-12-10 14:19, task `w3zbi25mj`, run `wf_1371dde5-692`, waiter `bidu1sv3b`, cron job `d51df5a4` (every three hours at :53; the scheduler named 16:23 as its first firing). The run hbkb was in its wave 4 (8 of 11 stages done). Before the launch a stub run (`scratchpad/site-1208b/stub.js`; prompts in `scratchpad/dwa/stub-held/`, `stub-ok/`, `stub-fail/`) made four calls and `RUN_STATE_HELD` without `site`, seven with `"site": true` (the first four prompts byte for byte the same, so a resume finds them in the cache) and two with `dwa:ref` failing; no prompt held "undefined".
 
 ## Why the run is built the way it is
 
