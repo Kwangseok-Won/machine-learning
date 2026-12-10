@@ -359,6 +359,7 @@ Files: args `workflow/dwa.args.json` (all seven stages pinned to `opus` from the
 Log of the launches:
 
 - 2026-12-10 14:19, task `w3zbi25mj`, run `wf_1371dde5-692`, waiter `bidu1sv3b`, cron job `d51df5a4` (every three hours at :53; the scheduler named 16:23 as its first firing). The run hbkb was in its wave 4 (8 of 11 stages done). Before the launch a stub run (`scratchpad/site-1208b/stub.js`; prompts in `scratchpad/dwa/stub-held/`, `stub-ok/`, `stub-fail/`) made four calls and `RUN_STATE_HELD` without `site`, seven with `"site": true` (the first four prompts byte for byte the same, so a resume finds them in the cache) and two with `dwa:ref` failing; no prompt held "undefined".
+- 2026-12-10 14:26, the learner's answer about the class days (relayed by Hermes at about 14:25: 2026-12-09 오전 was `navi2` from start to end, `navi3` is its revised and expanded edition; no answer for `navi` or the afternoon of 2026-12-08) went into the prompts of `dwa:kit` and `site:join` in `workflow/dwa.js`, which had not run. A stub run showed the first four prompts byte for byte unchanged (`scratchpad/dwa/stub-ok3/` against `stub-held/`), so the resume after the hold finds them in the cache; the running launch keeps its own copy of the script.
 
 ## Why the run is built the way it is
 
