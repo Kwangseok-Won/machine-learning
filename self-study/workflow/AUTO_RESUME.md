@@ -302,7 +302,34 @@ Files: args `workflow/p57-fig.args.json` (all three stages pinned to `opus` from
 Log of the launches:
 
 - 2026-12-08 19:27, task `wxp5cf876`, run `wf_fcb7e0e2-597`, waiter `bacmniz4h`, cron job `a3aa9ac8` (armed first, every three hours at :17; the scheduler named 21:47 as its first firing). Before the launch a stub run (`scratchpad/site-1208b/stub.js` on this script; prompts in `scratchpad/p57-fig/stub-ok/`) made three calls with a complete run and two with `p57:ref` failing (`RUN_STATE_STOPPED` after wave 1); no prompt held "undefined" or "null".
-- 2026-12-08 21:41, the run finished (`RUN_STATE_COMPLETE`, three stages, 699,724 subagent tokens, 528 tool uses, 2 h 14 min). The main session deleted cron job `a3aa9ac8` at 21:41 and wrote `workflow/p57-fig.reports.json`; one prompt of the cron job still came at 21:47 and found DONE. Step 4: site version 42 (`1796736260-c48d`) at 22:24, four files of `ch13/`; `site/check_site.js` first needed a fix of its pixel comparison (`site/REVIEW.md`, section "판 42").
+- 2026-12-08 21:41, the run finished (`RUN_STATE_COMPLETE`, three stages, 699,724 subagent tokens, 528 tool uses, 2 h 14 min). The main session deleted cron job `a3aa9ac8` at 21:41 and wrote `workflow/p57-fig.reports.json`; one prompt of the cron job still came at 21:47 and found DONE. Step 4: site version 42 (`1796736260-c48d`) at 22:24, four files of `ch13/`; `site/check_site.js` first needed a fix of its pixel comparison (`site/REVIEW.md`, section "판 42"). Another prompt of the deleted job came on 2026-12-09 at 00:48 (three hours after the first; CronList and `.claude/scheduled_tasks.json` no longer had the job, and CronDelete answered that it does not exist); it found DONE with step 4 already done and was answered in a few lines.
+
+## The run hbkb (since 2026-12-10 11:22)
+
+On 2026-12-10 in the morning the learner asked (verbatim in `WORDS` of `workflow/hbkb.js`): "용어 기준 및 참고 자료 사이트 추가 https://wimblerobotics.github.io/". The site is the HB Robotics Knowledge Base (KB): 223 pages of short ROS 2 articles (Jazzy, mostly mobile robots), no license file. The main session fetched it into `hbkb/web/` (git-ignored) with `hbkb/tools/fetch_kb.py` and wrote `hbkb/kb_pages.json`, `hbkb/work/our_sections.tsv` and `hbkb/work/our_terms.tsv`. The run makes the KB the site's term standard (English terms as the KB writes them; Korean terms from the course) and reference material (a page `hbkb` in the group 참고 자료, and boxes of KB links at the end of our sections).
+
+- wave 1: `read:nav-a`, `read:nav-b`, `read:hw`, `read:sw` (high) read all 223 pages and write `hbkb/digest/<part>.json`.
+- wave 2: `kb:terms` (max) writes `hbkb/terms.json` and applies the deviations to our page sources (rebuilding those pages); `kb:map` (max) writes `hbkb/links.json`.
+- wave 3: `kb:page` (max) builds `hbkb/out/hbkb.html`, `hbkb/sources.md`, `hbkb/README.md`, `hbkb/STATE.md`.
+- wave 4: `check:kb` and `check:ours` (max) check adversarially and fix (records `hbkb/check/kb.md`, `hbkb/check/ours.md`).
+- waves 5 and 6: `site:join` (high) joins locally; `site:publish` (high) reads every change and publishes on top of site version 42 (`1796736260-c48d`).
+
+Files: args `workflow/hbkb.args.json` (all eleven stages pinned to `opus` from the start), state `workflow/hbkb.state.json`, progress `workflow/progress/hbkb/<stage>.md`, scratch `scratchpad/hbkb/`. A cron job of its own (every three hours at :41; its prompt starts with `[auto-resume: hbkb]`).
+
+1. Run `$PY -X utf8 workflow/next_status.py --state workflow/hbkb.state.json`.
+2. `RUNNING` or `WAIT`: answer with that line and stop (the exception of step 2 at the top for a changed session model holds here too).
+3. `RESUME`: as step 3 of the procedure at the top, with this run's script, args file and state file (`--state workflow/hbkb.state.json` on every call). Pass the args file's object unchanged.
+4. `DONE`:
+   1. Delete this run's cron job. Write the reports of the eleven stages from the journal into `workflow/hbkb.reports.json` and read them.
+   2. Check what `site:publish` reports: the version, `list_files` against `site/out` (sha256 of every served file).
+   3. Viewer check through the browser extension by the rules of step 4.4 at the top: the main page's bar (the new page in 참고 자료), the page `hbkb` (term table at the window's width, a KB link opens outside: do not follow it), a 바깥 참고 box on chapter 5 and on the team page. Close the tabs you opened.
+   4. Records: `CLAUDE.md` (the term-standard rule under Rules; the page and the folder `hbkb/` in the site section; the run bullet), `HANDOFF.md`, `site/REVIEW.md`, the log below; commit and push.
+   5. Tell the learner in Korean: the page and the boxes, the term standard and how many English terms changed where, the Korean variants they may want to unify, what the checks found, what is left.
+5. `STUCK`: as step 5 of the procedure at the top, with this run's cron job.
+
+Log of the launches:
+
+- 2026-12-10 11:22, task `wsvqihtmz`, run `wf_95835973-763`, waiter `bsaimgv4z`, cron job `ec26b846` (armed first, every three hours at :41; the scheduler named 13:11 as its first firing). Before the launch a stub run (`scratchpad/site-1208b/stub.js` on this script; prompts in `scratchpad/hbkb/stub-ok/`) made eleven calls with a complete run and six with `kb:map` failing (`RUN_STATE_STOPPED` after wave 2); no prompt held "undefined", and "null" only in the readers' "(null if none)".
 
 ## Why the run is built the way it is
 
