@@ -453,32 +453,111 @@ _SCRIPT = r"""
     document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
   }
 
-  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
-  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
-  // started to scroll or click by then.
-  var moved = false;
-  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
-    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
-  });
-  function land() {
-    if (moved || !location.hash) return;
-    var el = null;
-    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
     if (!el) return;
     var de = document.documentElement, behavior = de.style.scrollBehavior;
-    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
-    el.scrollIntoView();
-    de.style.scrollBehavior = behavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
-  function afterTypeset(tries) {
-    var mj = window.MathJax;
-    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
-    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
   }
-  if (location.hash) {
-    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
-    window.addEventListener('load', function () { setTimeout(land, 50); });
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
   }
 
   // Clicking a link to a section of this page: the smooth scroll aims at where

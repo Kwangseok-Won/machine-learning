@@ -17,7 +17,8 @@ standalone builds, and writes SP/site/out/ and SP/site/publish_files.json:
 - publish_files.json      {published path: {"from": source, "contentType": type}} for every file in out/ except
                           index.html (the publish file_path), in the map form the Artifact tool's files takes.
 
-Each wrapped page gets the navigation bar (nav.py), its see-also boxes (see_also.py, links.json), links between
+Each wrapped page gets the navigation bar (nav.py), its see-also boxes (see_also.py, links.json), its boxes of links
+to the HB Robotics Knowledge Base after them (kb_refs.py, SP/hbkb/links.json), links between
 pages of the set rewritten to site links, and the lab base path moved to the site root. Stdlib only.
 """
 
@@ -32,6 +33,7 @@ import sys
 from pathlib import Path
 
 import anchors
+import kb_refs
 import nav
 import see_also
 
@@ -222,7 +224,7 @@ def insert_family(html: str, key: str, pages: dict, joined: set, root: str) -> t
     raise SystemExit(f"build_site.py: {key}: a page of a family needs a </header> to put the family box after")
 
 
-def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dict]:
+def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | None = None) -> tuple[str, dict]:
     """The site copy of page `key` and a report of what changed."""
     known = nav.by_key(pages)
     page = known[key]
@@ -238,6 +240,8 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
         report["document"] = True
     text, report["links_rewritten"] = rewrite_links(text, pages, joined, root)
     text, report["see_also"] = see_also.insert(text, key, pages, joined, root, links)
+    # After the see-also boxes, so that a section with both shows the see-also box first.
+    text, report["kb_boxes"] = kb_refs.insert(text, key, pages, joined, root, kb_links)
     text, report["lab_rebased"] = rebase_lab(text, page["site_path"].count("/"))
     text, report["slide_links"] = decks_site.link_lab_refs(text, root)
     text, report["strips"] = decks_site.insert_strips(text, key, root)
@@ -263,7 +267,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
         text, title = take_title(text)
         head, body_attrs, lang = "", "", "ko"
     cut = first_visible(text)
-    css = nav.CSS + (decks_site.STRIP_CSS if report["strips"] else "")
+    css = nav.CSS + (decks_site.STRIP_CSS if report["strips"] else "") + (kb_refs.CSS if report["kb_boxes"] else "")
     if page.get("site_css"):
         # A stylesheet that only the site copy of this page needs (the lab copy: the lab's full-window layout under
         # the bar). It is written for its page and kept next to its source.
@@ -337,6 +341,10 @@ def build(keys: list) -> list:
     problems = see_also.check(pages, links)
     if problems:
         raise SystemExit("build_site.py: links.json:\n" + "\n".join(problems))
+    kb_links = kb_refs.load_links()
+    problems = kb_refs.check(pages, kb_links)
+    if problems:
+        raise SystemExit("build_site.py: hbkb/links.json:\n" + "\n".join(problems))
     known = nav.by_key(pages)
     main = pages["site"]["main"]
     joined = {p["key"] for p in pages["pages"] if p.get("joined")} | {main}
@@ -352,7 +360,7 @@ def build(keys: list) -> list:
     OUT.mkdir(exist_ok=True)
     for k in keys:
         page = known[k]
-        html, report = wrap_page(k, pages, joined, links)
+        html, report = wrap_page(k, pages, joined, links, kb_links)
         if k == main:
             html = main_document(html)
         target = OUT / page["site_path"]
@@ -360,7 +368,7 @@ def build(keys: list) -> list:
         target.write_text(html, encoding="utf-8", newline="")
         written.append((page["site_path"], target.stat().st_size))
         print(f"{k}: {page['site_path']} {target.stat().st_size} bytes, links rewritten {report['links_rewritten']}, "
-              f"see-also boxes {report['see_also']}, lab rebased {report['lab_rebased']}, "
+              f"see-also boxes {report['see_also']}, KB boxes {report['kb_boxes']}, lab rebased {report['lab_rebased']}, "
               f"slide links {report['slide_links']}, slide strips {report['strips']}"
               + (", whole document" if report.get("document") else "")
               + (", bar kept" if report.get("keeps_nav") else "")

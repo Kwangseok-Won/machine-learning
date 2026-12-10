@@ -136,3 +136,10 @@ ROS 2는 이 PC의 WSL 안 Docker에서 돕니다(2026-12-01에 학습자가 알
 - **다른 원고에서 찾아본 것:** `R/`, `SP/site`의 페이지 원본, `SP/guide/gen_robotics.py`, `SP/depth`, `R/lab`, `R/wiki`, `R/materials`에서 두 문장과 같은 말을 찾았습니다. 이 노트의 두 줄 말고는 없었습니다. `SP/midterm`은 이미 맞게 적혀 있어 건드리지 않았습니다(221번).
 - **확인:** 고치기 전에 다시 빌드한 `ros2.html`이 커밋 판과 같았습니다. 고친 뒤 `build.py`(414,169바이트), `node test_widgets.js` all passed, `node check_page.js ros2.html <스크래치> 0,1400`(1280px와 400px, 밝은·어두운 테마): 콘솔 오류 0, 수식 179개 오류 0, 가로 스크롤 없음, 코드 블록 49, 그림 1, 위젯 10. `git diff`로 본 `ros2.html`의 차이는 두 문장뿐입니다.
 - **남은 것:** 사이트 사본 `SP/site/out/ch5/index.html`은 다음 단계 `site:join`이 `build_site.py ch5`로 다시 만들고 게시합니다.
+
+2026-12-10 용어 기준(HB Robotics Knowledge Base, `SP/hbkb/terms.md`)에 맞춰 영어 용어 1곳을 고쳤습니다: `page/content/00-intro.html`의 실행기(Executor)를 실행기(executor)로. 5.7절 제목, 슬라이드를 옮긴 상자(`content/add/s21-summary.html`, `s22-goals.html`, `s22-summary.html`)와 노트의 슬라이드 인용(444, 974, 1227, 1410행)은 교안대로 Executor입니다. 다시 빌드한 `ros2.html`은 이 한 곳만 바뀌었고 id는 그대로이며, `node test_widgets.js`는 통과했습니다.
+
+## 사이트 판 44: 페이지가 스스로 절로 뛰는 때 (2026-12-10, 메인 세션)
+
+- `page/page.js`의 `again()`은 문서를 읽은 뒤와 MathJax가 수식을 다 그린 뒤 주소의 절로 다시 뜁니다. 이제 읽는 사람이 휠, 터치, 포인터, 마우스, 키를 쓴 뒤나 주소가 다른 곳을 가리키게 된 뒤에는 뛰지 않습니다. 전에는 처음 몇 초 안에 스크롤하면 절로 끌려갔고, 그 사이에 목차를 누르면 수백에서 수천 px 모자라게 섰습니다. 판 44 전의 독립 검토가 찾았습니다(`site/REVIEW.md`의 "판 44").
+- 페이지를 다시 빌드했고, 바뀐 것은 이 스크립트뿐입니다. 사이트 사본은 `site/out`에서 판 44로 게시했습니다.

@@ -1510,3 +1510,88 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 
 - `out/`은 판 42와 같습니다.
 - `check_site.js`는 한 번에 하나만 돌리고, `fig3d/check/check_fig3d.js`와도 함께 돌리지 않습니다. 두 스크립트의 디버깅 포트 범위(9800~9949, 9850~9949)가 겹칩니다. 2026-12-08에 두 `check_site.js`가 같은 포트를 골라 한 브라우저를 함께 몰았습니다.
+
+## hbkb의 site:join (2026-12-10, 게시 전): 페이지 hbkb와 바깥 참고 상자
+
+학습자의 요청(2026-12-10 오전) "용어 기준 및 참고 자료 사이트 추가 https://wimblerobotics.github.io/"에 따라, 실행 `hbkb`(`workflow/hbkb.js`)가 HB Robotics Knowledge Base(영어로 쓴 ROS 2 글 모음, 라이선스 없음)를 사이트의 용어 기준과 참고 자료로 넣었습니다. 이 단계는 로컬에서 넣고 검사만 했습니다. **`out/`은 이제 게시된 판 42보다 앞서 있습니다.** 게시는 다음 단계 site:publish가 합니다. (2026-12-10 15:00에 판 43으로 게시했습니다. 아래 절 "판 43"을 보십시오.) 페이지와 데이터의 상태는 `SP/hbkb/STATE.md`에 있습니다.
+
+### 바꾼 것
+
+- `pages.json`: 페이지 `hbkb`(제목 "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", 짧은 이름 "HB 지식 베이스", 묶음 참고 자료의 `materials` 뒤, 원본 `hbkb/out/hbkb.html`, 사이트 경로 `hbkb/index.html`, 따로 서는 artifact 없이 `url`은 `<색인 주소>#hbkb`)를 더했습니다. 원본은 문서 한 벌이라 `split_document()`가 나눕니다.
+- `kb_refs.py`(새 파일): 「바깥 참고: HB Robotics Knowledge Base」 상자입니다. `SP/hbkb/links.json`의 링크 97개를 출발 절마다 상자 하나로 묶어 그 절 끝에 넣습니다. 페이지 12개(day2, ch4~ch13, team)에 상자 56개입니다. `build_site.py`는 `see_also.insert` 다음에 부르므로, 같은 절에 함께 보기 상자가 있으면 그 뒤에 옵니다. KB 링크는 모두 새 탭(`target="_blank" rel="noopener"`, `lang="en"`)이고, 상자 끝 줄은 KB가 영어로 쓴 바깥 글이라는 것과 `hbkb`의 그 장 읽기 지도(`#m-<key>`)로 가는 링크입니다. 상자의 스타일(`kb_refs.CSS`)은 상자가 있는 페이지에만 들어갑니다. 점검(`kb_refs.check`)은 `SP/hbkb/kb_pages.json`과 `anchors.json`만 읽고, git이 무시하는 KB 사본 `SP/hbkb/web`은 읽지 않습니다.
+- `build_site.py`: `kb_refs`를 가져와 빌드 처음에 점검하고, 페이지마다 상자를 넣습니다. 빌드 줄에 `KB boxes <수>`가 더해졌습니다.
+- `test_site.py`: 검사 11을 더했습니다. `kb_refs.check`, 상자 낱말의 문구 규칙, 페이지마다 상자의 수가 `links.json`의 출발 절 수와 같은지, 상자가 앵커 뒤에 있고 같은 절의 함께 보기 상자 뒤에 있는지, KB 링크의 주소와 순서와 새 탭, 읽기 지도 링크, 그리고 모든 페이지와 슬라이드 보기 서른일곱 개의 막대에 `hbkb`가 있는지 봅니다. 일부러 넣은 고장 여덟 가지(링크 하나 뺌, 없는 KB 쪽, 같은 짝 두 번, 없는 앵커, rel 빠짐, 상자 하나 빠짐, 막대에서 `hbkb` 빠짐 등)를 모두 잡았습니다(임시 스크립트 `mutate_kb.py`).
+- `anchors.json`: `anchors.py`를 다시 돌렸습니다. `hbkb`의 앵커 38개만 더해졌고 다른 페이지는 그대로입니다.
+- `README.md`: 파일 표에 `kb_refs.py`, 페이지 목록에 `hbkb`, 새 절 "바깥 참고 상자", 다시 돌릴 것 표에 `SP/hbkb`의 줄을 더했습니다.
+- `out/`: `SP/decks/decks_site.py`(슬라이드 보기 서른일곱 개의 막대)와 `build_site.py`(키 없이, 모든 페이지)를 다시 돌렸습니다. 막대가 모든 페이지에 `hbkb`를 싣기 때문입니다. 판 42와 견주면 새 파일 1개(`hbkb/index.html`, 592,757바이트), 바뀐 파일 70개(HTML 페이지 32개 모두, `site.json`, `decks/<id>/index.html` 37개)입니다. 슬라이드 그림과 그 밖의 파일은 그대로입니다. `publish_files.json`은 411개입니다.
+- 장 페이지의 사이트 사본에는 kb:terms와 check:ours가 원본에 넣은 용어 고침도 함께 들어갔습니다(5장, 6장, 11장, 시험 대비 Ⅳ 7~12장 `midterm5`. `SP/hbkb/terms.json`의 `deviations`). 6장 사본은 이제 실습 키트의 새 문자열 "흔들림 커짐(hω ≥ 2)"을 씁니다.
+
+### 검사
+
+- `anchors.py`, `see_also.py`(OK: 296 links), `kb_refs.py`(OK: 97 links in 56 boxes on 12 pages), `SP/hbkb/page`의 `build.py`(OK, 524,327 bytes)와 `test_page.py`(ALL CHECKS PASSED), `test_site.py`(64,253 checks, ALL CHECKS PASSED). ruff는 `kb_refs.py`, `build_site.py`, `test_site.py` 모두 통과입니다.
+- 용어 고침이 든 원본의 검사: 5장, 6장, 11장의 `node test_widgets.js` 통과, `SP/midterm`의 `build.py --check` OK와 `test_midterm.py` ALL CHECKS PASSED.
+- `check_site.js <임시 폴더> hbkb ch5 ch11 ch13 team --strips=sample`(14:53에 끝남): ALL CHECKS PASSED. 사이트 안 링크 213개를 따라가고 새 탭 링크 6개를 보았습니다. 슬라이드 줄 100개, 축소판 1,856개, 픽셀 비교 300번, 실험실 파일 이름 링크 280개 모두 통과입니다. 이 실행 뒤에 상자 끝 줄의 낱말 하나("이 장의"를 "이 페이지의"로. 팀프로젝트는 장이 아니기 때문)만 바꾸어 12쪽을 다시 만들고 `test_site.py`를 다시 돌렸습니다.
+- 상자 화면(임시 스크립트 `boxshot.js`, `ch5#s19`, `team#day4`, `ch11#s12-4b`, 1280px과 400px, 밝게와 어둡게): 열두 경우 모두 콘솔 오류, 가로 스크롤, 넘치는 상자가 없고, 함께 보기 상자 바로 뒤에 놓이며, KB 링크는 모두 `_blank`와 `noopener`입니다. 스크린숏을 읽었습니다. `hbkb`의 머리(1280px 밝게, 400px 어둡게)와 주 페이지의 펼친 막대(참고 자료에 "HB 지식 베이스: 용어 기준과 읽기 지도")도 읽었습니다.
+- `SP/decks/test_decks.py`: 29,996개 가운데 1개 실패(아래 "다음 단계가 알아야 할 것"의 새 PDF 셋). 이 단계의 변경과 무관합니다.
+
+### 다음 단계가 알아야 할 것
+
+- 게시할 파일: 위의 71개(새 1개, `index.html`을 포함한 바뀐 70개, 17,609,307바이트)입니다. 한 번에 보낼 수 있는 256개, 64 MiB 안입니다. 목록은 임시 폴더 `site-join/publish_paths.txt`에 있습니다.
+- 3장(`day2`) 원본 `R/day2/page/kinematics.web.html`에는 커밋 `eb45e84` 전의 실습 문자열 "폭발(hω > 2)"이 남아 있어 사이트 사본 `day2`에도 있습니다. `R/day2/page`에서 `build.py --web`을 다시 돌린 뒤 `build_site.py day2`를 돌려야 합니다. 이 단계의 쓰기 범위 밖입니다.
+- `SP/decks/test_decks.py`는 한 검사에서 실패합니다. 수업 저장소의 docs에 새 PDF 셋(`추정과_제어_5챕터.pdf`, `추정과제어 5챕터 보충(21~23차시).pdf`, `추정과제어 5일차 보충(24-25차시).pdf`, 2026-12-09와 12-10에 생김)이 `DECKS`에도 `EXCLUDED_PDFS`에도 없기 때문입니다. 이 단계의 변경과는 무관하고, 슬라이드 보기는 그대로입니다.
+- 주 페이지(수업 색인)의 "참고 자료" 목록(`R/course-index/gen_data.py`의 `STUDY_PAGES`, `PAGE_NOTES`, `EXTRAS`)과 `R/published.json`에는 `hbkb`가 아직 없습니다. 쓰기 범위 밖이라 두었습니다. 주 페이지의 페이지 목록(`set_list_html`)과 막대에는 `hbkb`가 있습니다.
+- `check_site.js`는 한 번에 하나만 돌리고, `fig3d/check/check_fig3d.js`와도 함께 돌리지 않습니다.
+
+## 판 43 (2026-12-10 15:00, hbkb의 site:publish): 페이지 hbkb와 바깥 참고 상자 게시
+
+위 절 "hbkb의 site:join"이 로컬에서 넣은 것을 판 43(`1796882440-d1d2`)으로 게시했습니다. 게시 전에 바뀐 것을 모두 읽었습니다.
+
+### 게시 전에 읽은 것
+
+- `out/`의 sha256 412개가 site:join이 마지막에 적은 값(`site-join/out_after2.sha`)과 모두 같았습니다. 판 42의 커밋 `fc9e86d`과 견주면 바뀐 파일 70개와 새 파일 1개로, site:join이 보고한 목록과 같습니다.
+- 막대 변경: 페이지 57개(슬라이드 보기 37개, `depth`, `detgrad`, `exercise`~`exercise3`, `labcopy`, `linalg`, `materials`, `midterm`~`midterm4`, `rank`, `symbols`, `trainer`, `wiki`)는 막대의 `hbkb` 항목(`materials` 바로 뒤), `BUILT_JOINED`의 `"hbkb"`, `PAGES`의 `hbkb` 항목 셋만 다릅니다. `wiki`의 차이를 다 읽고, 나머지는 스크립트로 그 셋을 빼면 판 42와 바이트까지 같은지 보았습니다.
+- 나머지 14개는 그 셋을 뺀 차이를 줄마다 읽었습니다. 상자 56개(day2 1, ch4 3, ch5 5, ch6 4, ch7 5, ch8 5, ch9 3, ch10 2, ch11 14, ch12 3, ch13 7, team 4)와 링크 97개, 열두 페이지에 똑같이 들어간 상자 CSS 24줄, 상자 끝 줄. 용어 고침(5장 실행기(executor), 6장 tf에서 TF 아홉 곳과 실습 문자열 "흔들림 커짐(hω ≥ 2)", 11장 lidar와 SLAM과 MCL의 소문자, `midterm5`의 SLAM 소문자). 주 페이지는 페이지 목록의 `hbkb` 항목, `site.json`은 `hbkb`와 날짜만 다릅니다.
+- 새 페이지 `hbkb`: 보이는 글 전체(용어 표 열두 묶음 186개, 기준과 다르게 쓴 곳 21곳, 장별 읽기 지도 12개, KB 223쪽의 한 줄 요약, 읽은 방법)를 처음부터 끝까지 읽었습니다. 스타일과 스크립트는 사이트 키트의 것과 같고, 페이지 스크립트는 `midterm`의 것과 같으며, 페이지 CSS는 `midterm`의 것에 이 페이지의 규칙을 더한 것입니다. 바깥 자원은 Google Fonts와 막대의 가이드 링크뿐입니다.
+- 링크 점검(임시 스크립트 `links.py`): `hbkb`와 상자가 있는 12쪽의 링크 2,484개가 모두 있는 KB 쪽(`SP/hbkb/kb_pages.json`)이나 있는 앵커로 갑니다. 남은 것은 판 42부터 있던 키트의 `#` 링크뿐입니다.
+- `test_site.py`: 64,253개, ALL CHECKS PASSED(게시 직전에 다시 돌림).
+
+### 게시
+
+- `get_artifact`: 살아 있는 판이 `1796736260-c48d`(판 42)인 것을 확인했습니다. 조직 밖 사람이 초대되어 있다고 알려 주며, 학습자는 2026-12-10에 그들이 학습 자료를 보아도 된다고 했습니다.
+- `list_files`: 게시 전 411개 가운데 341개가 `out/`과 sha256이 같고, 다른 70개가 게시 목록과 같았습니다.
+- `publish_files` 한 번, `base_version` `1796736260-c48d`, 파일 71개(바뀐 70개와 새 `hbkb/index.html`, 17,609,307바이트). `title`, `icon`, `contract`, `mode`는 주지 않았습니다. 결과는 판 43, `1796882440-d1d2`, 파일 412개입니다.
+- 게시 뒤: `list_files`의 sha256 412개가 모두 `out/`과 같습니다. `read_file`로 `hbkb/index.html`, `ch5/index.html`, `index.html`을 받아 `out/`과 바이트까지 같은 것을 보았습니다. `R/published.json`의 `site_version` 31개를 "43 (1796882440-d1d2)"로 적고, 항목 `hbkb`를 더했습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 43과 같습니다.
+- `hbkb`의 요약 한 줄(software/robot-state-publisher-and-joint-state-publisher)에 마크다운 백틱이 글자 그대로 보입니다(`` `robot_state_publisher` ``). 원본은 `SP/hbkb/digest/sw.json`입니다. 이 단계의 쓰기 범위 밖이라 두었습니다.
+- 위 절의 남은 일(3장 `day2`의 옛 실습 문자열, 수업 색인 목록의 `hbkb`, 새 PDF 셋)은 그대로입니다. `trainer`의 기록은 `guide/published.json`에 있어서 고치지 않았습니다.
+- 실제 보기 창에서만 볼 수 있는 것(막대의 새 항목, 상자의 새 탭 링크, 읽기 지도 링크)은 아직 확인하지 않았습니다.
+
+## 판 44 (2026-12-10 18:34, 메인 세션): 다른 페이지에서 절로 오는 링크의 착지
+
+판 43의 뷰어 확인에서 찾은 착지 결함(5장 상자의 끝 줄에서 `hbkb#m-ch5`로 가면 절보다 아래에 섬)을 고쳐 판 44(`1796895295-2613`)로 게시했습니다. 원인, 고친 것, 독립 검토(워크플로 `land-review`)와 그 뒤의 고침, 측정, 뷰어 확인은 `REVIEW.md`의 "판 44" 절에 있습니다.
+
+### 바뀐 것
+
+- `nav.py`: 공통 스크립트의 착지(`land()`)를 `landOn()`으로 바꿨습니다. `#앵커`로 열린 페이지는 착지가 끝날 때까지 부드러운 스크롤을 끄고, 스크롤이 멈출 때마다 절의 자리를 다시 봅니다. 프레임마다 입력 없는 이동도 가립니다. 페이지가 움직였는데 절의 위치와 문서 높이와 창 크기가 그대로이고 절이 제자리에 있지 않으면, 독자나 스크립트의 이동(찾기, 보조 기술)으로 보고 착지를 끝냅니다. 뒤로 가기, 앞으로 가기, 새로 고침에서는 착지하지 않습니다. 판 41의 따라가기(같은 페이지 안의 목차 링크)는 그대로입니다. ruff의 E501(긴 줄)은 156개에서 150개가 되었습니다.
+- `R/day2/page`, `R/ch4/page`~`R/ch13/page`, `R/team/page`의 `page.js`: 독자가 휠, 터치, 포인터, 마우스, 키를 쓴 뒤나 주소가 다른 곳을 가리키게 된 뒤에는 페이지가 스스로 주소의 절로 뛰지 않습니다(`again()`, 팀 페이지는 카드를 연 뒤의 이동). 열두 페이지를 다시 빌드했고, 바뀐 것은 페이지에 들어간 이 스크립트뿐입니다. 단위 시험이 모두 통과했습니다. 각 장의 `STATE.md`에 절 "사이트 판 44"를 더했습니다.
+- `measure_land.js`(새 파일): 다른 페이지의 링크를 누르거나 `#앵커`를 단 주소를 새로 열고 선 자리를 재는 headless Edge 스크립트입니다. 머리 주석에 쓰는 법이 있고, 포트는 10400~10499입니다. 페이지 키(`ch5`)도 받고, 페이지를 다 받은 뒤에 잽니다. 끝 줄은 `landings <n>, misses <m>, missing <k>`이고, 어긋나거나 찾지 못한 링크가 있으면 종료 코드가 1입니다.
+- `README.md`: 측정 스크립트 두 개의 줄과 절 "절로 가는 링크의 착지".
+- `out/`: `SP/decks/decks_site.py`와 `build_site.py`(키 없이)를 다시 돌렸습니다. 판 43과 견주면 바뀐 파일 70개(주 페이지, 페이지 32개, 슬라이드 보기 37개)이고, 새 파일과 없어진 파일은 없습니다. 57개는 착지 코드 덩어리만 다릅니다. 장 페이지 10개(4~13장)와 팀 페이지는 `page.js`의 고침이 더 있습니다. `hbkb`는 `SP/hbkb/page/content/lines.json`과 `all.html`의 고침(한 줄 요약에 보이던 마크다운 백틱)이, `day2`는 `page.js`의 고침과, `R/day2/page`를 다시 빌드해 들어온 실습 문자열 "흔들림 커짐(hω ≥ 2)"이 더 있습니다.
+
+### 게시
+
+- `get_artifact`: 살아 있는 판이 `1796882440-d1d2`(판 43)인 것을 확인했습니다.
+- `list_files`: 게시 전 412개가 판 43의 사본과 모두 같고, `out/`과 다른 70개가 게시 목록과 같았습니다.
+- `publish_files` 한 번(18:34), `base_version` `1796882440-d1d2`, 파일 70개(17,863,244바이트). `title`, `icon`, `contract`, `mode`는 주지 않았습니다. 결과는 판 44, `1796895295-2613`, 파일 412개입니다.
+- 게시 뒤: `list_files`의 sha256 412개가 모두 `out/`과 같습니다. `read_file`로 `hbkb/index.html`, `ch5/index.html`, `index.html`을 받아 `out/`과 바이트까지 같은 것을 보았습니다. `R/published.json`의 `site_version` 32개를 "44 (1796895295-2613)"로 적었습니다.
+- 뷰어 확인(18:36~18:38): 5장 상자의 끝 줄이 `hbkb`의 5장 읽기 지도 제목에 두 번 다 섰고, 뒤로 가기는 읽던 자리로 돌아왔습니다(`REVIEW.md`의 "판 44").
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 44와 같습니다.
+- 위 판 43 절의 남은 일 가운데 3장 `day2`의 옛 실습 문자열과 `hbkb`의 백틱은 판 44에서 풀렸습니다. 수업 색인 목록의 `hbkb`와 새 PDF 셋은 실행 dwa의 단계 dwa:kit이 넣습니다(2026-12-10에 그 지시문에 더함).
+- 13장만 남은 것: 3차원 보기의 모듈 스크립트가 DOMContentLoaded를 늦추는 동안 독자가 스크롤하면, 문서 읽기가 끝날 때 브라우저가 주소의 절로 한 번 더 갑니다. 고치려면 `fig3d/`의 키트를 바꿔야 합니다(`REVIEW.md`의 "판 44", 남은 것).
+- 실행 dwa가 다음 판으로 게시합니다(`workflow/AUTO_RESUME.md`의 "The run dwa").

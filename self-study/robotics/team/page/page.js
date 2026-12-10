@@ -99,6 +99,15 @@
     if (d) d.open = true;
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.snip pre[data-lang="python"] code').forEach((c) => { c.innerHTML = highlight(c.textContent); });
     buildToc();
@@ -111,8 +120,9 @@
       const a = e.target.closest && e.target.closest('a[href^="#draft-"], a[href^="#code-"]');
       if (a) openDraft(decodeURIComponent(a.getAttribute('href').slice(1)));
     });
-    // opening a card changes the page height after the browser jumped to #hash; jump again
-    const t = hashId() && document.getElementById(hashId());
+    // opening a card changes the page height after the browser jumped to #hash; jump again, unless the
+    // reader has moved since the page opened (readerMoved)
+    const t = !readerMoved && location.hash === openedHash && hashId() && document.getElementById(hashId());
     if (t) t.scrollIntoView({ behavior: 'instant' });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

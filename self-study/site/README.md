@@ -11,8 +11,10 @@
 | `mdpage.py` | 학습자가 대화에서 저장한 Markdown 보고서를 linalg 페이지의 모양으로 바꾸는 변환기입니다. `SP/detgrad/build.py`, `SP/symbols/build.py`, `SP/rank/build.py`가 씁니다. `render(quote=...)`는 인용 블록을 그림 상자와 함께 보기 상자로 바꿉니다(`rank`). 다루지 못하는 꼴을 만나면 줄 번호와 함께 멈추고, 빌드는 고칠 곳을 `FIXES`에 적습니다. |
 | `anchors.py` | 모든 페이지의 절 앵커(id, 제목, 수준)를 `anchors.json`에 적습니다. 다른 스크립트가 쓰는 HTML 훑기 도우미도 여기 있습니다. |
 | `links.json`, `see_also.py` | 서로 다른 페이지의 절 사이를 잇는 "다른 페이지에서 함께 보기" 목록과 그 점검, 끼워 넣기. |
+| `kb_refs.py` | 우리 절 끝의 「바깥 참고: HB Robotics Knowledge Base」 상자. 데이터는 `SP/hbkb/links.json`이고, 점검과 끼워 넣기와 상자의 스타일(`CSS`)과 학습자가 읽는 낱말(`WORDS`)이 여기 있습니다. 아래 "바깥 참고 상자" 절을 봅니다. |
 | `build_site.py` | 주 페이지(늘)와 이름 준 페이지를 `out/`에 만들고, `out/site.json`과 `publish_files.json`을 씁니다. |
-| `test_site.py` | 정적 검사. 실험실 블록의 파일 이름 링크(`#code-<파일>`)가 코드 블록에 닿는지, 그 페이지에 접힌 코드 블록을 펴는 스크립트가 있는지도 봅니다. 마지막 줄이 `ALL CHECKS PASSED`입니다. |
+| `test_site.py` | 정적 검사. 실험실 블록의 파일 이름 링크(`#code-<파일>`)가 코드 블록에 닿는지, 그 페이지에 접힌 코드 블록을 펴는 스크립트가 있는지도 봅니다. 바깥 참고 상자와, 모든 페이지와 슬라이드 보기의 막대에 `hbkb`가 있는지도 봅니다(검사 11). 마지막 줄이 `ALL CHECKS PASSED`입니다. |
+| `measure_toc.js`, `measure_land.js` | 누른 링크가 절의 제자리에 서는지 headless Edge로 재는 스크립트. `measure_toc.js`는 같은 페이지의 목차 링크(판 41), `measure_land.js`는 다른 페이지에서 절로 오는 링크와 `#앵커`를 붙인 새 열기(판 44, `--slow`는 느린 네트워크 흉내)를 잽니다. 마지막 줄이 `clicks <n>, misses <m>`, `landings <n>, misses <m>, missing <k>`입니다. `measure_land.js`는 어긋난 것이나 재지 못한 것(링크가 없거나 페이지가 오지 않음)이 있으면 종료 코드 1로 끝납니다. 둘이 재는 코드는 `nav.py`의 공통 스크립트입니다. |
 | `check_site.js` | `out/`의 사본을 http로 띄워 headless Edge로 보는 검사. 1280px와 400px, 밝은 테마와 어두운 테마에서 콘솔 오류, 가로 스크롤, 내비게이션, 수식(MathJax), 그림, 데모(`figure.demo`)와 페이지 위젯(`ACTIONS` 표)을 보고, 함께 보기와 내비게이션 링크를 하나씩 눌러 봅니다. 슬라이드 보기 몇 개(`--decks=id,id`)와, 이름 준 장 페이지의 슬라이드 줄과 슬라이드 링크도 봅니다. 줄의 수와 제목과 쪽 범위는 수업 색인 데이터와, 축소판은 교안 기록과 스프라이트 칸과 견주고, 링크를 눌러 슬라이드 보기가 그 쪽에서 멈추는지 확인합니다. 실험실 블록의 파일 이름 링크는 모두 눌러, 접혀 있던 코드 블록이 펴지는지 봅니다. 마지막 줄이 `ALL CHECKS PASSED`입니다. |
 | `out/` | 사이트 파일. `index.html`(주 페이지, 게시 뼈대 없음), `<key>/index.html`, 페이지의 그림, `lab/`(실험실 파일, 사이트에 한 번), `site.json`. |
 
@@ -31,14 +33,31 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 
 장 페이지 둘의 슬라이드 줄을 모두 검사하면 20분쯤 걸립니다. `--strips=sample`은 줄과 축소판의 정적 검사는 그대로 하고, 누르는 링크만 페이지마다 줄 하나와 실험실 링크 하나로 줄입니다.
 
-## 페이지 목록 (2026-12-08, site-1208b의 site:join 뒤)
+```bash
+# out/에서. 다른 페이지에서 절로 오는 링크: "<출발 페이지>><페이지>#<앵커>", 출발 페이지가 -이면 바로 엽니다
+# 페이지는 경로(ch5/index.html)나 키(ch5, decks/est)로 씁니다
+node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297" --slow
+```
+
+## 절로 가는 링크의 착지
+
+공통 스크립트(`nav.py`)가 두 가지를 맡습니다.
+
+- 같은 페이지의 절로 가는 링크(목차 등): 부드러운 스크롤이 멈출 때마다 절의 자리를 보고, 모자라면 다시 갑니다(판 41).
+- 주소에 `#앵커`를 달고 열린 페이지(다른 페이지의 링크, 새로 열기): 착지가 끝날 때까지 페이지의 부드러운 스크롤을 끕니다. 그리고 스크롤이 멈출 때마다 절의 자리를 보고 제자리가 아니면 다시 갑니다(판 44). 휠, 터치, 포인터, 마우스, 키 입력이 있거나, 주소가 다른 절을 가리키거나, 문서와 글꼴과 수식을 다 받은 뒤 1.5초 동안 제자리에 있었거나, 15초가 지나면 끝납니다. 페이지가 움직였는데 절의 위치와 문서 높이와 창 크기가 하나도 바뀌지 않았고 절이 제자리에 있지 않을 때도 끝납니다. 스크롤 앵커링은 무엇인가의 크기가 바뀔 때만 페이지를 움직이므로, 그런 이동은 독자나 스크립트(찾기, 보조 기술)의 것입니다. 이 판정은 프레임마다 합니다. 뒤로 가기, 앞으로 가기, 새로 고침은 브라우저가 되돌린 자리를 그대로 둡니다.
+
+장 페이지의 스크립트(`R/<장>/page/page.js`)도 문서를 읽은 뒤와 수식을 다 그린 뒤 주소의 절로 한 번씩 더 뜁니다(`again()`). 판 44부터 이 이동은 독자의 첫 입력 뒤나 주소가 바뀐 뒤에는 하지 않습니다. 그러지 않으면 읽기 시작한 독자를 끌어당기고, 그동안 누른 목차의 따라가기를 끊습니다.
+
+판 43까지는 브라우저가 문서를 읽은 뒤 절로 가는 첫 이동이 부드러운 스크롤이었습니다. 그 사이에 보정 코드가 한 번에 건너뛰어도 애니메이션이 이어져서 절을 지나쳤습니다(2026-12-10 뷰어에서 5장에서 `hbkb#m-ch5`로 가는 링크가 한두 화면 아래에 섰습니다).
+
+## 페이지 목록 (2026-12-10, hbkb의 site:join 뒤)
 
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
 | 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다 |
 | 팀프로젝트 | `team` | `R/team/page` |
-| 참고 자료 | `wiki`, `materials` | `R/wiki`, `R/materials` |
+| 참고 자료 | `wiki`, `materials`, `hbkb` | `R/wiki`, `R/materials`, `SP/hbkb/page` (`hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
 | 연습 | `guide` (따로 있는 artifact), `trainer` | `SP/guide`, `SP/trainer` |
 | 시험 대비 | `midterm`, `midterm1`~`midterm5`, `exercise`, `exercise1`~`exercise3` | `SP/midterm/out`, `SP/exercise/page/out` (둘 다 문서 한 벌) |
@@ -49,6 +68,15 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 ## 묶음 상자
 
 `pages.json`의 `families`에 적은 페이지들은 서로 이어 읽는 글입니다. 지금은 "수학 기초 보고서 세 편"(`detgrad`, `symbols`, `linalg`, `rank`) 하나입니다. 셋째 보고서는 그림 페이지(`linalg`)와 본문 페이지(`rank`) 둘입니다. `build_site.py`가 그 페이지마다 첫 `</header>` 바로 뒤에 묶음 상자(`aside.sfam`)를 넣습니다. 상자는 묶음의 페이지를 차례대로 보이고 지금 페이지에 표시를 하며, 페이지마다 다른 한 줄(`notes`)을 덧붙일 수 있습니다. 페이지 원본에는 상자가 없습니다. 묶음에 든 페이지에 `</header>`가 없으면 빌드가 멈춥니다. `test_site.py`가 상자의 수, 순서, 지금 페이지 표시, 문구의 원칙을 봅니다.
+
+## 바깥 참고 상자 (2026-12-10부터)
+
+HB Robotics Knowledge Base(https://wimblerobotics.github.io/, 영어로 쓴 ROS 2 글 모음, 라이선스 없음)는 사이트의 용어 기준이자 참고 자료입니다(실행 `hbkb`, `SP/hbkb/README.md`). 장 페이지와 팀프로젝트 페이지의 절 끝에 그 글로 가는 상자 「바깥 참고: HB Robotics Knowledge Base」가 놓입니다. 함께 보기 상자와 다른 상자입니다.
+
+- **데이터:** `SP/hbkb/links.json`의 `links`입니다. 링크마다 `from`(`<key>#<앵커>`, 우리 절), `kb`(KB 쪽의 경로), `url`(`https://wimblerobotics.github.io/` 뒤에 `kb`), `text`(KB가 적은 쪽 제목 그대로), `why`(거기서 무엇을 얻는지 우리 말로 쓴 한두 문장), `note`(KB의 환경이 수업과 다른 점, 없으면 빈 문자열)가 있습니다. 2026-12-10에 링크 97개, 상자 56개, 페이지 12개입니다.
+- **끼워 넣기:** `build_site.py`가 `see_also.insert` 다음에 `kb_refs.insert`를 부릅니다. 상자는 출발 절마다 하나이고 그 절의 끝에 놓이며, 같은 절에 함께 보기 상자가 있으면 그 뒤에 옵니다. KB 링크는 모두 새 탭(`target="_blank" rel="noopener"`)으로 열리고, 상자 끝 줄은 KB가 바깥의 영어 글이라는 것과 `hbkb` 페이지의 그 장 읽기 지도(`#m-<key>`)로 가는 링크입니다. 페이지 원본에는 상자가 없습니다.
+- **점검:** `kb_refs.check`(빌드할 때와 `test_site.py` 검사 11)는 출발 페이지가 사이트에 들어왔는지, 앵커가 페이지 원본에 있는지, `kb`가 `SP/hbkb/kb_pages.json`(커밋된 KB 쪽 목록)에 있고 `url`과 `text`가 그 기록과 같은지, 같은 짝이 두 번 없는지, 글이 문구 규칙(`see_also.copy_problems`, `why`와 `note`는 합니다체 문장)을 지키는지 봅니다. 키트는 git이 무시하는 KB 사본 `SP/hbkb/web`을 읽지 않습니다. `test_site.py`는 사이트 파일에서 상자의 수가 페이지마다 `links.json`의 출발 절 수와 같은지, 상자가 앵커 뒤에 있는지, 링크의 순서와 주소도 봅니다.
+- **링크를 더하는 법:** 우리 절과 KB 글을 둘 다 끝까지 읽고 고릅니다. KB 글을 옮기거나 문단을 번역하지 않고, `why`는 우리 말의 요약으로 씁니다. 한국어 용어는 `SP/hbkb/terms.json`의 기준을 따릅니다. `links.json`과 `links.md`에 줄을 더한 뒤 `python kb_refs.py`(마지막 줄이 OK), `SP/hbkb/page`의 `build.py`와 `test_page.py`(읽기 지도의 상자 수가 바뀝니다), `build_site.py <그 페이지> hbkb`, `test_site.py`를 돌립니다.
 
 ## 원본 그대로 넣는 페이지
 
@@ -80,7 +108,8 @@ node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sa
 | --- | --- |
 | 교안 PDF(새 파일, 바뀐 파일, 빼는 파일) | `SP/decks`의 `gen_decks.py`(PDFium 가상 환경), `R/course-index`의 `gen_data.py`와 `build.py`, `SP/decks`의 `decks_site.py`, 여기의 `build_site.py`(키 없이), `test_site.py`, `SP/decks`의 `test_decks.py`, `check_site.js <폴더> <그 교안의 장 페이지> --decks=<그 교안>` |
 | 수업 색인(`gen_data.py`의 날짜, 차시, 쪽) | `gen_data.py`와 `build.py`, `decks_site.py`(보기의 수업 날짜와 차시별로 가기가 여기서 나옴), `build_site.py`(키 없이. 줄의 쪽 범위가 바뀔 수 있음), 두 정적 검사, `check_site.js` |
-| 장 페이지나 참고 페이지 하나 | 그 페이지의 빌드, `anchors.py`, `see_also.py`, `build_site.py <key>`, `test_site.py`, `check_site.js <폴더> <key> --strips=sample` |
+| 장 페이지나 참고 페이지 하나 | 그 페이지의 빌드, `anchors.py`, `see_also.py`, `kb_refs.py`, `build_site.py <key>`, `test_site.py`, `check_site.js <폴더> <key> --strips=sample` |
+| `SP/hbkb`의 링크나 용어 | `SP/hbkb/page`의 `build.py`와 `test_page.py`, `kb_refs.py`, `build_site.py hbkb <상자가 바뀐 페이지>`, `test_site.py` |
 
 다시 돌린 뒤에는 `out/`의 파일 해시를 앞뒤로 견주어 바뀐 파일만 게시합니다. 교안을 빼면 게시할 때 그 교안의 경로마다 `null`을 줍니다.
 

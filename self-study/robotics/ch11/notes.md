@@ -133,7 +133,7 @@
 
 ### 이 차시가 푸는 문제
 
-처음 온 로봇은 지도도 없고 자기 위치도 모릅니다. 지도를 그리려면 위치가 필요하고, 위치를 알려면 지도가 필요합니다. 이것이 SLAM(Simultaneous Localization And Mapping, 동시적 위치 추정과 지도 작성)의 닭과 달걀 문제입니다. 11차시는 그 문제를 숫자로 확인하고(들어가며), 로봇이 보는 세상을 점으로 얻는 라이다(LiDAR)를 MuJoCo로 흉내 내고(11.1), 바퀴로 잰 움직임만 믿고 지도를 그려서 무엇이 망가지는지 봅니다(11.2). 이 차시의 결론은 "작은 방향 오차가 쌓이면 지도가 돌고 번진다"이고, 12, 13차시가 그 오차를 고치는 방법입니다.
+처음 온 로봇은 지도도 없고 자기 위치도 모릅니다. 지도를 그리려면 위치가 필요하고, 위치를 알려면 지도가 필요합니다. 이것이 SLAM(simultaneous localization and mapping, 동시적 위치 추정과 지도 작성)의 닭과 달걀 문제입니다. 11차시는 그 문제를 숫자로 확인하고(들어가며), 로봇이 보는 세상을 점으로 얻는 라이다(lidar)를 MuJoCo로 흉내 내고(11.1), 바퀴로 잰 움직임만 믿고 지도를 그려서 무엇이 망가지는지 봅니다(11.2). 이 차시의 결론은 "작은 방향 오차가 쌓이면 지도가 돌고 번진다"이고, 12, 13차시가 그 오차를 고치는 방법입니다.
 
 ### 들어가며: 위치가 틀리면 지도가 틀린다 (교안 5쪽, `b01_chicken_egg.py`)
 
@@ -1082,7 +1082,7 @@ for poses, count, title in [(true_poses, 1, "one scan"), (true_poses, 85, "true 
 2. 갱신(update): 입자마다 "내가 이 자리에 있다면 지금 스캔이 지도의 벽과 얼마나 맞나"로 점수(무게)를 매깁니다.
 3. 다시 뽑기(resampling): 점수가 높은 입자는 늘리고 낮은 입자는 없앱니다.
 
-로봇 위치 추정에 쓰는 파티클 필터를 몬테카를로 위치 추정(MCL, Monte Carlo Localization)이라고 합니다. ROS 2 내비게이션 도구 모음 Nav2의 AMCL(Adaptive Monte-Carlo Localizer)이 이 방법을 다듬은 것이고, 14장 내비게이션에서 만납니다(원고 887행). 8장 8.6절에서 성격만 비교해 본 그 필터입니다.
+로봇 위치 추정에 쓰는 파티클 필터를 몬테카를로 위치 추정(MCL, Monte Carlo localization)이라고 합니다. ROS 2 내비게이션 도구 모음 Nav2의 AMCL(Adaptive Monte-Carlo Localizer)이 이 방법을 다듬은 것이고, 14장 내비게이션에서 만납니다(원고 887행). 8장 8.6절에서 성격만 비교해 본 그 필터입니다.
 
 ```python
 MEAS_SIGMA = 0.3              # m; a scan point this far from a map wall is common
@@ -1554,7 +1554,7 @@ for poses, title in [(wheel_poses, "wheel odometry"), (icp_poses, "scan matching
 | 닭과 달걀 문제 | chicken-and-egg problem | 11 |
 | 포즈 | pose | 11 |
 | 지도 | map | 11 |
-| 라이다 | LiDAR (light detection and ranging) | 11 |
+| 라이다 | lidar (light detection and ranging) | 11 |
 | 2D 라이다 | 2D lidar | 11 |
 | 스캔 | scan | 11 |
 | 비행 시간 방식 | time of flight (ToF) | 11 |

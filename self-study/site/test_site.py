@@ -23,6 +23,11 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
 10. A page whose source is a whole document (the lab copy's loader) is one document again, with the source's head
    elements in the head, its body attributes kept and every script and style unchanged. A page that replaces its
    own body carries the script that keeps the bar, and a site note shows under the bar where pages.json asks.
+11. The boxes "바깥 참고: HB Robotics Knowledge Base" (kb_refs.py, SP/hbkb/links.json): the links pass kb_refs.check
+   (source anchors, KB pages of SP/hbkb/kb_pages.json, titles, no pair twice, copy rules); every page of the site
+   carries exactly one box per source section of links.json, after its anchor and after a see-also box of the same
+   section, each KB link opening in a new tab with rel noopener; and the page hbkb is in the bar of every page and
+   slide viewer.
 """
 
 from __future__ import annotations
@@ -36,6 +41,7 @@ from urllib.parse import unquote, urlsplit
 
 import anchors
 import build_site
+import kb_refs
 import nav
 import see_also
 from build_site import decks_site
@@ -523,6 +529,88 @@ def check_image_boxes(pages: dict) -> None:
     ok(pictures >= 60, f"only {pictures} pictures checked for width and height")
 
 
+KB_BOX = re.compile(r'<aside class="skb"[^>]*? data-kb-from="([^"]*)">(.*?)</aside>', re.DOTALL)
+KB_LINK = re.compile(r'<a class="skb-a" href="([^"]*)"([^>]*)>')
+
+
+def check_kb_boxes(pages: dict) -> None:
+    """Check 11: the KB boxes against hbkb/links.json, and the page hbkb in every bar."""
+    for p in kb_refs.check(pages):
+        ok(False, p)
+    for k, v in kb_refs.WORDS.items():
+        for p in see_also.copy_problems(v, f"kb_refs.WORDS[{k}]", sentences=k == "foot"):
+            ok(False, p)
+    ok(not re.search("[\uac00-\ud7a3]", Path(kb_refs.__file__).read_text(encoding="utf-8").split("WORDS = {")[0]
+                     .split('"""', 2)[2]),
+       "kb_refs.py: Korean outside the WORDS table (the docstring aside)")
+    kb = kb_refs.kb_pages()
+    links = kb_refs.load_links()
+    want: dict[str, dict] = {}
+    for link in links:
+        fk, fa = see_also.split(link["from"])
+        want.setdefault(fk, {}).setdefault(fa, []).append(link["kb"])
+    also = {see_also.split(link["from"]) for link in see_also.load_links()}
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    total = 0
+    for page in pages["pages"]:
+        if page["key"] not in joined or not nav.in_site(page):
+            ok(page["key"] not in want, f"hbkb/links.json: {page['key']} has links but no site copy")
+            continue
+        f = OUT / page["site_path"]
+        if not f.exists():
+            continue
+        text = f.read_text(encoding="utf-8")
+        boxes = [(m.group(1), m.group(2), m.start()) for m in KB_BOX.finditer(text)]
+        expected = want.get(page["key"], {})
+        where = f"{page['site_path']}: KB boxes"
+        ok(len(boxes) == len(expected), f"{where}: {len(boxes)} boxes, hbkb/links.json has {len(expected)} sections")
+        ok(text.count('<aside class="skb"') == len(boxes), f"{where}: a box without data-kb-from")
+        ok(len({b[0] for b in boxes}) == len(boxes), f"{where}: a section with two boxes")
+        ok((kb_refs.CSS in text) == bool(boxes), f"{where}: the box style is missing or not needed")
+        ids = {a["id"]: a["start"] for a in anchors.scan(text)}
+        for anchor, inner, at in boxes:
+            total += 1
+            bw = f"{where} #{anchor}"
+            ok(anchor in expected, f"{bw}: not a source section of hbkb/links.json")
+            ok(anchor in ids and ids[anchor] < at, f"{bw}: the source anchor is missing or after the box")
+            found = KB_LINK.findall(inner)
+            ok(len(found) == inner.count('class="skb-a"'), f"{bw}: a KB link in another form")
+            ok(all(rest.strip() == 'target="_blank" rel="noopener" lang="en"' for _u, rest in found),
+               f"{bw}: a KB link without target _blank and rel noopener")
+            paths = [u[len(kb_refs.KB_BASE):] if u.startswith(kb_refs.KB_BASE) else None for u, _r in found]
+            ok(all(p in kb for p in paths), f"{bw}: a url that is not a page of hbkb/kb_pages.json")
+            ok(len(set(paths)) == len(paths), f"{bw}: a KB page twice")
+            ok(paths == expected.get(anchor), f"{bw}: links differ from hbkb/links.json")
+            ok('data-site-key="hbkb"' in inner and f"#m-{page['key']}" in inner, f"{bw}: no link to the reading map")
+            if (page["key"], anchor) in also:
+                before = text.rfind('<aside class="salso"', 0, at)
+                ok(before > ids.get(anchor, len(text)), f"{bw}: the see-also box of this section does not come first")
+    ok(total == len({link["from"] for link in links}), f"KB boxes: {total} in out/, {len({link['from'] for link in links})} in hbkb/links.json")
+    # Unit: a section with a see-also box and a KB box shows them in that order, both before the next heading.
+    link = next(x for x in links if x["from"].startswith("ch5#"))
+    anchor = see_also.split(link["from"])[1]
+    html = f'<h2 id="{anchor}">a</h2><p>b</p><h2 id="zz-next">c</h2>'
+    unit_also = [{"from": link["from"], "to": "ch6", "text": "t", "why": "w"}]
+    html, n_also = see_also.insert(html, "ch5", pages, joined, "../", unit_also)
+    html, n_kb = kb_refs.insert(html, "ch5", pages, joined, "../", [link])
+    ok(n_also == 1 and n_kb == 1 and 0 < html.find('class="salso"') < html.find('class="skb"') < html.find('id="zz-next"'),
+       "kb_refs.insert: the KB box does not follow the see-also box inside the section")
+    # The page hbkb is in the bar of every page and slide viewer.
+    bars = 0
+    for f in sorted(OUT.rglob("*.html")):
+        text = f.read_text(encoding="utf-8")
+        start = text.find('<nav class="snav"')
+        if start < 0:
+            continue
+        bars += 1
+        bar = text[start:text.find("</nav>", start)]
+        rel = f.relative_to(OUT).as_posix()
+        here = rel == "hbkb/index.html"
+        ok(('data-site-key="hbkb"' in bar) != here and (not here or 'aria-current="page"' in bar),
+           f"{rel}: the page hbkb is not in the bar")
+    ok(bars > 60, f"only {bars} bars checked for the page hbkb")
+
+
 def main() -> None:
     pages = anchors.load_pages()
     check_units(pages)
@@ -537,6 +625,7 @@ def main() -> None:
         check_plain_links(pages)
         check_code_links(pages)
         check_image_boxes(pages)
+        check_kb_boxes(pages)
     else:
         ok(False, "out/ missing; run build_site.py")
     if FAILS:

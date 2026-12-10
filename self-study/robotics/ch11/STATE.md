@@ -293,3 +293,10 @@
 
 - 함께 보기 둘을 더했습니다(`SP/site/links.json`). `ch11#s12-4b` → `symbols#s12-1`(로지스틱 회귀와 이진 크로스 엔트로피)과 `symbols#s12-4`(점유 격자에 로짓을 쓰는 문단) → `ch11#s12-4b`. 앞서 있던 `ch11#s12-4b` → `symbols#s11`은 그대로입니다.
 - 2026-12-02 22:24에 사이트 판 33(`1796217860-dcd8`)으로 게시했습니다. 확인은 `SP/site/STATE.md`의 "refs:apply" 절에 있습니다.
+
+2026-12-10 용어 기준(HB Robotics Knowledge Base, `SP/hbkb/terms.md`)에 맞춰 영어 용어 5곳을 고쳤습니다: 노트 136행의 라이다(LiDAR)와 SLAM(Simultaneous Localization And Mapping, ...)을 라이다(lidar)와 SLAM(simultaneous localization and mapping, ...)으로, 1085행의 (MCL, Monte Carlo Localization)을 (MCL, Monte Carlo localization)으로, 1557행 용어 표의 LiDAR를 lidar로, `page/content/00-intro.html`의 라이다(LiDAR)를 라이다(lidar)로. 채용 공고 키워드를 옮긴 줄(553, 1024, 1491행의 LiDAR SLAM, Localization, Loop Closure, ROS2)과 1085행의 AMCL(Adaptive Monte-Carlo Localizer)은 출처의 표기대로 둡니다. 다시 빌드한 `slam.html`은 이 다섯 곳만 바뀌었고 id는 그대로이며, `node test_widgets.js`는 통과했습니다.
+
+## 사이트 판 44: 페이지가 스스로 절로 뛰는 때 (2026-12-10, 메인 세션)
+
+- `page/page.js`의 `again()`은 문서를 읽은 뒤와 MathJax가 수식을 다 그린 뒤 주소의 절로 다시 뜁니다. 이제 읽는 사람이 휠, 터치, 포인터, 마우스, 키를 쓴 뒤나 주소가 다른 곳을 가리키게 된 뒤에는 뛰지 않습니다. 전에는 처음 몇 초 안에 스크롤하면 절로 끌려갔고, 그 사이에 목차를 누르면 수백에서 수천 px 모자라게 섰습니다. 판 44 전의 독립 검토가 찾았습니다(`site/REVIEW.md`의 "판 44").
+- 페이지를 다시 빌드했고, 바뀐 것은 이 스크립트뿐입니다. 사이트 사본은 `site/out`에서 판 44로 게시했습니다.
