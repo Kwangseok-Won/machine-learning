@@ -1,0 +1,69 @@
+<section class="chapter">
+<h2 id="window" data-short="2. 81쪽 그림"><span class="num">2</span>81쪽 그림 다시 그리기: 동적 창</h2>
+<p class="lede">그림의 점 하나가 명령 하나입니다. 가로는 각속도 ω, 세로는 선속도 v입니다. 이런 평면을 속도 공간(velocity space)이라고 합니다.</p>
+<p>큰 청록 칸은 로봇이 낼 수 있는 전체입니다. 수업 코드는 v를 {{params.v_min|.1f}}~{{params.v_max|.1f}} m/s, ω를 ±{{params.w_max|.1f}} rad/s로 둡니다(4~5줄). 후진은 없습니다.</p>
+<p>그러나 바퀴는 속도를 한순간에 바꾸지 못합니다. 가속 한계가 a = {{params.acc_v|.1f}} m/s², α = {{params.acc_w|.1f}} rad/s²이고 제어 주기(control cycle)가 Δt = {{params.cycle|.1f}}초이면, 다음 주기 안에 낼 수 있는 속도는 지금 속도 둘레의 작은 직사각형뿐입니다. 이것이 동적 창(dynamic window)입니다(28~29줄, 92쪽).</p>
+\[ v \in \big[\max(0,\ v_0 - a\,\Delta t),\ \min(0.5,\ v_0 + a\,\Delta t)\big] \]
+\[ \omega \in \big[\max(-1.5,\ \omega_0 - \alpha\,\Delta t),\ \min(1.5,\ \omega_0 + \alpha\,\Delta t)\big] \]
+<p>81쪽의 지금 속도는 (v₀, ω₀) = (0.4, 0.0)입니다. 이 값을 넣으면 v는 0.4 − 1.0 × 0.1 = {{p81.window_v.0|.1f}}부터 0.4 + 1.0 × 0.1 = {{p81.window_v.1|.1f}}까지, ω는 {{p81.window_w.0|.1f}}부터 {{p81.window_w.1|+.1f}}까지입니다. 코드는 이 창을 v 7개, ω 15개로 나눈 격자를 후보로 씁니다. 간격은 v {{p81.step_v|.4f}} m/s, ω {{p81.step_w|.4f}} rad/s입니다. <code>np.linspace</code>는 양 끝값을 넣으므로 창의 네 변 위에도 점이 있습니다.</p>
+
+<details class="code">
+  <summary>코드 보기: 동적창.py 4~10줄, 26~30줄</summary>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">동적창.py</span><span>수업 저장소 {{source.commit|short}}, 4~10줄: 한계와 무게</span></span>
+    <pre><code>{{code:dwa:4-10}}</code></pre>
+  </div>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">동적창.py</span><span>26~30줄: 창과 격자</span></span>
+    <pre><code>{{code:dwa:26-30}}</code></pre>
+  </div>
+</details>
+
+<figure class="widget" data-fig="window">
+  <div class="w-head"><b>속도 공간과 동적 창</b><span>지금 속도, 가속 한계, 제어 주기를 바꾸면 창이 옮겨 가고 크기가 바뀝니다.</span></div>
+  <div class="w-body">
+    <div class="fig" data-role="vel" tabindex="0" data-label="속도 공간. 가로는 각속도 ω, 세로는 선속도 v입니다. 큰 칸은 로봇이 낼 수 있는 전체, 노란 창은 다음 주기 안에 낼 수 있는 곳, 빨간 점은 지금 속도입니다." aria-label="속도 공간 그림. 누르거나 끌면 지금 속도가 그곳으로 옮겨 갑니다. 화살표 키로도 옮깁니다."></div>
+    <ul class="legend">
+      <li><i class="range"></i>로봇이 낼 수 있는 전체</li>
+      <li><i class="win"></i>동적 창</li>
+      <li><i class="pt"></i>후보 105개</li>
+      <li><i class="now"></i>지금 속도</li>
+      <li><i class="off"></i>84쪽 회색 속도(켰을 때)</li>
+    </ul>
+    <p class="status" aria-live="polite"></p>
+    <div class="w-controls">
+      <div class="ctl"><label for="win-v">지금 v</label><input type="range" id="win-v" min="0" max="0.5" step="0.05" value="0.4"><output id="win-v-out" for="win-v"></output></div>
+      <div class="ctl"><label for="win-w">지금 ω</label><input type="range" id="win-w" min="-1.5" max="1.5" step="0.1" value="0"><output id="win-w-out" for="win-w"></output></div>
+      <div class="ctl"><label for="win-a">가속 한계 a</label><input type="range" id="win-a" min="0.25" max="2" step="0.25" value="1"><output id="win-a-out" for="win-a"></output></div>
+      <div class="ctl"><label for="win-al">각가속 한계 α</label><input type="range" id="win-al" min="0.5" max="6" step="0.5" value="3"><output id="win-al-out" for="win-al"></output></div>
+      <div class="ctl"><label for="win-dt">제어 주기 Δt</label><input type="range" id="win-dt" min="0.05" max="0.25" step="0.05" value="0.1"><output id="win-dt-out" for="win-dt"></output></div>
+      <fieldset class="row"><legend class="sr">장면 고르기</legend><span class="row-label" aria-hidden="true">장면</span>
+        <button type="button" class="b" data-set="p81">81쪽 (0.4, 0)</button>
+        <button type="button" class="b" data-set="stand">서 있을 때 (0, 0)</button>
+        <button type="button" class="b" data-set="top">최고 속도 (0.5, 0)</button>
+        <button type="button" class="b" data-set="after">한 주기 뒤 (0.4, −0.3)</button>
+        <button type="button" class="b" data-set="turning">돌고 있을 때 (0.4, 1.5)</button>
+      </fieldset>
+      <fieldset class="row"><legend class="sr">함께 보기</legend>
+        <button type="button" class="b" data-toggle="grey" aria-pressed="false">84쪽 회색 속도 {{grey.n}}개</button>
+      </fieldset>
+    </div>
+    <dl class="readout"></dl>
+    <figcaption>장면 단추는 수업 코드의 가속 한계와 주기로 되돌립니다. 그림을 누르거나 끌면 지금 속도가 그 자리로 옮겨 갑니다. 그림을 Tab으로 고른 뒤 화살표 키로도 옮길 수 있습니다. 창이 로봇의 한계를 넘는 부분은 점선으로 그렸고, 그 부분은 잘려 나갑니다.</figcaption>
+  </div>
+</figure>
+
+<h3>⑤를 숫자로 다시 읽기</h3>
+<p>81쪽 ⑤는 "0.4m/s로 달리는 로봇은 가속 한계 1.0m/s² 때문에 0.1초 뒤에 0이나 0.5m/s를 낼 수 없다"입니다. 위 계산대로라면 창의 아래 끝은 {{p81.window_v.0|.3f}}, 위 끝은 {{p81.window_v.1|.3f}}입니다. 그래서 0.1초 뒤에 0 m/s는 낼 수 없고, 0.5 m/s는 낼 수 있습니다. 창의 위 끝이 마침 로봇의 최고 속도와 겹칠 뿐입니다. 위젯에서 "81쪽"을 누르면 맨 위 줄의 점 15개가 v 0.500에 있습니다. 코드의 후보에도 v 0.500인 것이 15개 들어 있습니다.</p>
+<p>창은 낼 수 있는 전체의 {{stop/window_area_share|pct.0f}}%입니다. "최고 속도 (0.5, 0)" 단추를 누르면 창의 위쪽 반이 한계 밖으로 나가 잘리고, "서 있을 때 (0, 0)" 단추를 누르면 아래쪽 반이 잘립니다. 서 있는 로봇은 0.1초 안에 v {{windows.stand.v.1|.1f}} m/s까지만 낼 수 있습니다. "돌고 있을 때 (0.4, 1.5)"를 누르면 창의 오른쪽 끝이 ω의 한계 1.5에서 잘립니다.</p>
+<p>"84쪽 회색 속도"를 켜면 <code>b09_dwa_fan.py</code>가 회색으로 그리는 속도 {{grey.n}}개가 나타납니다. 84쪽 그림은 이 파일이 그리는 교재 그림을 같은 계산으로 다시 그린 것입니다. v 0~0.5를 6개, ω −1.5~1.5를 13개로 나눈 격자입니다. 그 가운데 {{grey.inside}}개는 81쪽의 창 안에 있습니다. 회색이 모두 낼 수 없는 속도인 것은 아닙니다(<a href="#fix-grey">7절</a>).</p>
+
+<div class="box note">
+  <strong>그림을 읽을 때 알아 둘 것</strong>
+  <ul>
+    <li>가로축의 왼쪽은 ω가 음수입니다. ω가 음수이면 로봇은 오른쪽(시계 방향)으로 돕니다. 그래서 그림 왼쪽의 점이 로봇을 오른쪽으로 돌립니다.</li>
+    <li>83쪽 그림은 축이 바뀌어 가로가 v, 세로가 ω입니다. Modern Robotics의 그림 13.11도 가로가 v입니다. 논문의 그림은 81쪽처럼 가로가 ω입니다. 다만 논문에서는 ω가 양수일 때 로봇이 오른쪽으로 돕니다(<a href="#fixes">7절</a>).</li>
+    <li>큰 청록 칸이 직사각형인 것은 예제의 단순화입니다. 실제 차동 구동(differential drive) 로봇은 두 바퀴의 속도 한계 때문에 낼 수 있는 (v, ω)가 마름모 모양입니다(Modern Robotics 13.3.1절, 그림 13.11). 수업 코드는 v와 ω의 한계를 따로 둡니다.</li>
+  </ul>
+</div>
+</section>

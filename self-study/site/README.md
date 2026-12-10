@@ -50,12 +50,12 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 
 판 43까지는 브라우저가 문서를 읽은 뒤 절로 가는 첫 이동이 부드러운 스크롤이었습니다. 그 사이에 보정 코드가 한 번에 건너뛰어도 애니메이션이 이어져서 절을 지나쳤습니다(2026-12-10 뷰어에서 5장에서 `hbkb#m-ch5`로 가는 링크가 한두 화면 아래에 섰습니다).
 
-## 페이지 목록 (2026-12-10, hbkb의 site:join 뒤)
+## 페이지 목록 (2026-12-10, dwa의 site:join 뒤)
 
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다 |
+| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `dwa` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다 |
 | 팀프로젝트 | `team` | `R/team/page` |
 | 참고 자료 | `wiki`, `materials`, `hbkb` | `R/wiki`, `R/materials`, `SP/hbkb/page` (`hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
@@ -63,7 +63,7 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 | 시험 대비 | `midterm`, `midterm1`~`midterm5`, `exercise`, `exercise1`~`exercise3` | `SP/midterm/out`, `SP/exercise/page/out` (둘 다 문서 한 벌) |
 | 함께 쓰는 것 | `labcopy` (강의 코드 실험실 사본, 2026-12-02 합류) | `SP/labcopy` (원본 그대로, 빌드 없음) |
 
-슬라이드 보기 서른일곱 개(`decks/<id>/index.html`, 그 가운데 열한 개는 글만 옮긴 교안)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
+슬라이드 보기 마흔 개(`decks/<id>/index.html`, 그 가운데 열네 개는 글만 옮긴 교안)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
 
 ## 묶음 상자
 
@@ -73,14 +73,14 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 
 HB Robotics Knowledge Base(https://wimblerobotics.github.io/, 영어로 쓴 ROS 2 글 모음, 라이선스 없음)는 사이트의 용어 기준이자 참고 자료입니다(실행 `hbkb`, `SP/hbkb/README.md`). 장 페이지와 팀프로젝트 페이지의 절 끝에 그 글로 가는 상자 「바깥 참고: HB Robotics Knowledge Base」가 놓입니다. 함께 보기 상자와 다른 상자입니다.
 
-- **데이터:** `SP/hbkb/links.json`의 `links`입니다. 링크마다 `from`(`<key>#<앵커>`, 우리 절), `kb`(KB 쪽의 경로), `url`(`https://wimblerobotics.github.io/` 뒤에 `kb`), `text`(KB가 적은 쪽 제목 그대로), `why`(거기서 무엇을 얻는지 우리 말로 쓴 한두 문장), `note`(KB의 환경이 수업과 다른 점, 없으면 빈 문자열)가 있습니다. 2026-12-10에 링크 97개, 상자 56개, 페이지 12개입니다.
+- **데이터:** `SP/hbkb/links.json`의 `links`입니다. 링크마다 `from`(`<key>#<앵커>`, 우리 절), `kb`(KB 쪽의 경로), `url`(`https://wimblerobotics.github.io/` 뒤에 `kb`), `text`(KB가 적은 쪽 제목 그대로), `why`(거기서 무엇을 얻는지 우리 말로 쓴 한두 문장), `note`(KB의 환경이 수업과 다른 점, 없으면 빈 문자열)가 있습니다. 2026-12-10에 링크 97개, 상자 56개, 페이지 12개였고, 같은 날 dwa의 site:join이 `dwa`의 상자 셋(링크 셋)을 더해 링크 100개, 상자 59개, 페이지 13개입니다. 이 데이터는 `SP/hbkb/tools/build_links.py`가 씁니다.
 - **끼워 넣기:** `build_site.py`가 `see_also.insert` 다음에 `kb_refs.insert`를 부릅니다. 상자는 출발 절마다 하나이고 그 절의 끝에 놓이며, 같은 절에 함께 보기 상자가 있으면 그 뒤에 옵니다. KB 링크는 모두 새 탭(`target="_blank" rel="noopener"`)으로 열리고, 상자 끝 줄은 KB가 바깥의 영어 글이라는 것과 `hbkb` 페이지의 그 장 읽기 지도(`#m-<key>`)로 가는 링크입니다. 페이지 원본에는 상자가 없습니다.
 - **점검:** `kb_refs.check`(빌드할 때와 `test_site.py` 검사 11)는 출발 페이지가 사이트에 들어왔는지, 앵커가 페이지 원본에 있는지, `kb`가 `SP/hbkb/kb_pages.json`(커밋된 KB 쪽 목록)에 있고 `url`과 `text`가 그 기록과 같은지, 같은 짝이 두 번 없는지, 글이 문구 규칙(`see_also.copy_problems`, `why`와 `note`는 합니다체 문장)을 지키는지 봅니다. 키트는 git이 무시하는 KB 사본 `SP/hbkb/web`을 읽지 않습니다. `test_site.py`는 사이트 파일에서 상자의 수가 페이지마다 `links.json`의 출발 절 수와 같은지, 상자가 앵커 뒤에 있는지, 링크의 순서와 주소도 봅니다.
-- **링크를 더하는 법:** 우리 절과 KB 글을 둘 다 끝까지 읽고 고릅니다. KB 글을 옮기거나 문단을 번역하지 않고, `why`는 우리 말의 요약으로 씁니다. 한국어 용어는 `SP/hbkb/terms.json`의 기준을 따릅니다. `links.json`과 `links.md`에 줄을 더한 뒤 `python kb_refs.py`(마지막 줄이 OK), `SP/hbkb/page`의 `build.py`와 `test_page.py`(읽기 지도의 상자 수가 바뀝니다), `build_site.py <그 페이지> hbkb`, `test_site.py`를 돌립니다.
+- **링크를 더하는 법:** 우리 절과 KB 글을 둘 다 끝까지 읽고 고릅니다. KB 글을 옮기거나 문단을 번역하지 않고, `why`는 우리 말의 요약으로 씁니다. 한국어 용어는 `SP/hbkb/terms.json`의 기준을 따릅니다. `SP/hbkb/tools/build_links.py`의 `LINKS`에 줄을 더하고(장별 읽기 지도는 `CHAPTERS`, 새 페이지는 `PAGE_ORDER`와 `SP/hbkb/work/our_sections.tsv`의 절 줄도), 같은 `made` 값으로 그 스크립트를 다시 돌려 `links.json`과 `links.md`를 쓴 뒤 `python kb_refs.py`(마지막 줄이 OK), `SP/hbkb/page`의 `build.py`와 `test_page.py`(읽기 지도의 상자 수가 바뀝니다), `build_site.py <그 페이지> hbkb`, `test_site.py`를 돌립니다.
 
 ## 원본 그대로 넣는 페이지
 
-다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy`(`SP/labcopy/README.md`)와 `depth`(`SP/depth/README.md`, 2026-12-02 합류) 둘입니다. `depth`는 `site_css`와 `site_note` 없이 들어갑니다. 사이트 막대는 화면에 붙지 않고 페이지와 함께 올라가므로, 그 페이지의 위에 붙는 목차와 겹치지 않습니다. 테마는 사이트의 전환을 따릅니다. 원본의 조작 검사(`SP/depth/check/drive.js`와 `check/controls.js`)는 사이트 사본 `out/depth/index.html`에도 그대로 돌릴 수 있습니다.
+다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy`(`SP/labcopy/README.md`)와 `depth`(`SP/depth/README.md`, 2026-12-02 합류) 둘입니다. `dwa`(`SP/dwa/README.md`, 2026-12-10 합류)도 `depth`처럼 `site_css`와 `site_note` 없이 원본을 그대로 넣습니다. 원본의 조작 검사(`SP/dwa/check/drive.js`와 `look.js`, `controls.js`, `extra.js`)는 사이트 사본에도 돌릴 수 있습니다. `depth`는 `site_css`와 `site_note` 없이 들어갑니다. 사이트 막대는 화면에 붙지 않고 페이지와 함께 올라가므로, 그 페이지의 위에 붙는 목차와 겹치지 않습니다. 테마는 사이트의 전환을 따릅니다. 원본의 조작 검사(`SP/depth/check/drive.js`와 `check/controls.js`)는 사이트 사본 `out/depth/index.html`에도 그대로 돌릴 수 있습니다.
 
 - **문서 한 벌인 원본.** `source`가 doctype, html, head, body를 모두 가진 문서이면 `build_site.split_document()`가 나눕니다. 사이트 사본은 사이트의 머리 요소 뒤에 원본의 머리 요소(charset과 viewport 메타는 빼고)를 두고, 원본 body의 속성을 사이트 사본의 body에 둡니다. 주 페이지는 이렇게 넣을 수 없습니다.
 - **`keeps_nav`.** 페이지 스크립트가 body를 통째로 바꾸는 페이지입니다. 막대 뒤에 `nav.keep_bar_script()`가 들어가 막대가 빠질 때마다 같은 요소를 body 맨 위에 다시 붙이고, 막대 높이를 CSS 변수 `--site-bar-h`에 적습니다.

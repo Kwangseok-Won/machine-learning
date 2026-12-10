@@ -188,6 +188,12 @@ const ACTIONS = {
   // SP/depth/check/drive.js with controls.js drives every control of the page.
   depth: [['ray-s', 'ray-cam'], ['cir-mark', 'cir-len'], ['arm-wrist', 'arm-status'], ['push', 'push-cam'],
     ['cam2-phi', 'cam2-gap']].map(([id, out]) => ({ slide: `#${id}`, watch: `#${out}` })),
+  // the page dwa (section 14.5 in pictures, 2026-12-10): one slider of each of its five widgets and the widget's status
+  // line (the rollout time slider changes the readout table, its status names only the candidate);
+  // SP/dwa/check/drive.js with controls.js and extra.js drives every control of the page.
+  dwa: [['window', 'win-v', '.status'], ['rollout', 'rol-t', '.readout'], ['discard', 'dis-h', '.status'],
+    ['score', 'sco-wg', '.status'], ['loop', 'loop-k', '.status']]
+    .map(([fig, id, out]) => ({ slide: `#${id}`, watch: `figure[data-fig="${fig}"] ${out}` })),
 };
 
 // Served variants of out/: A as built; B without the first sub-page in site.json; C with an extra page; D without

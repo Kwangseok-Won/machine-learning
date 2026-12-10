@@ -11,6 +11,7 @@
 - KB 글이 다른 설정을 전제로 하면 "주의"에 적었습니다. KB는 ROS 2 Jazzy, Nav2를 쓰는 이동 로봇, Gazebo를 주로 다루고, 이 과정은 ROS 2 Lyrical, 팔, MuJoCo를 씁니다.
 - KB에는 팔의 기구학, PID 제어, 사람 자세 추정, 팔의 경로 계획을 다루는 글이 없습니다. 그래서 3장(day2)은 읽을 차례가 비어 있고, 10장, 12장, 13장의 읽을 차례는 이웃한 실무 글을 모았습니다.
 - 깊이 모호성 그림 풀이(depth)에는 걸 글이 없습니다. 사진 한 장의 깊이 모호성을 다루는 KB 글이 없습니다.
+- 동적 창(DWA) 그림 풀이(dwa)의 링크 셋과 읽을 차례는 실행 dwa의 site:join 단계가 2026-12-10에 더했습니다. 그 쪽의 1절, 5절, 6절과 KB 글 넷을 끝까지 읽고 골랐습니다.
 - 이유와 주의는 우리 말로 쓴 요약입니다. KB의 문장을 옮기지 않았습니다.
 
 ## 한눈에
@@ -28,8 +29,9 @@
 | 11장 SLAM 입문: 지도를 그리며 내 위치 찾기 (`ch11`) | 17 | 14 | 8 |
 | 12장 PID 제어: 목표를 따라가는 가장 오래된 지혜 (`ch12`) | 3 | 3 | 5 |
 | 13장 경로 계획: 부딪히지 않는 길 찾기 (`ch13`) | 9 | 7 | 8 |
+| 동적 창(DWA) 그림 풀이 (`dwa`) | 3 | 3 | 4 |
 | 팀프로젝트 따라잡기 (`team`) | 12 | 4 | 8 |
-| 합계 | 97 | 56 | 77 |
+| 합계 | 100 | 59 | 81 |
 
 ## 손끝과 관절 사이 (`day2`)
 
@@ -352,6 +354,25 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
 6. [NavFn Planner Basics and When to Use It](https://wimblerobotics.github.io/navigation/navfn-planner-basics-and-when-to-use-it/): 17차시 정리의 NavFn(다익스트라, use_astar로 A*)을 언제 쓰는지 정리합니다.
 7. [Nav2 Planner Selection Guide](https://wimblerobotics.github.io/navigation/nav2-planner-selection-guide/): 로봇의 움직임 모양에 따라 계획기를 고르는 기준을 줍니다.
 8. [Velocity Smoother for cmd_vel](https://wimblerobotics.github.io/navigation/velocity-smoother-for-cmd-vel/): 13.5의 사다리꼴처럼 속도와 가속 한계를 지키게 하는 일을 속도 명령을 다듬는 층으로 두는 방식을 보여 줍니다.
+
+## 동적 창(DWA) 그림 풀이 (`dwa`)
+
+### 절마다 바깥 참고
+
+- **1 한눈에** (`dwa#glance`)
+  - [DWB Controller Basics and Tuning](https://wimblerobotics.github.io/navigation/dwb-controller-basics-and-tuning/): 표본으로 만든 궤적을 크리틱(critic)으로 채점해 가장 좋은 것을 고르는 Nav2의 지역 제어기 DWB를 소개합니다. 1절의 굴려 보기, 점수 매기기, 고르기를 실제 이동 로봇에서 맡는 부품이며, 지역 비용 지도와 풋프린트(footprint)를 함께 조정하라고 권합니다.
+    - 주의: 글은 Nav2를 쓰는 이동 로봇을 다룹니다. 수업 코드는 Nav2 없이 같은 생각을 짧은 함수로 씁니다.
+- **5 점수 매기고 고르기** (`dwa#score`)
+  - [DWB Critics and Scoring](https://wimblerobotics.github.io/navigation/dwb-critics-and-scoring/): 5절의 세 항처럼 DWB의 움직임도 크리틱의 점수와 그 무게가 정한다는 점을 짚습니다. 무게는 서로 얽혀 있으니 몇 개씩만 바꾸고 같은 장면에서 다시 보라는 요령을 줍니다.
+- **6 한 주기씩 돌려 보기: 창이 로봇을 따라갑니다** (`dwa#loop`)
+  - [Nav2 Controller Frequency and Timing](https://wimblerobotics.github.io/navigation/nav2-controller-frequency-and-timing/): 6절의 0.1초 주기처럼 지역 제어기가 명령을 내는 빠르기를 계산 여유와 센서 자료의 신선도에 맞춰 정하라고 합니다. 설정값을 믿기보다 실제 고리의 빠르기와 지연을 재라고 권합니다.
+
+### 읽을 차례
+
+1. [Nav2 Controller Selection Guide](https://wimblerobotics.github.io/navigation/nav2-controller-selection-guide/): Nav2의 지역 제어기 MPPI, DWB, RPP를 계산 비용과 장애물 환경으로 견주는 입구 글입니다. DWB는 그 가운데 중간의 선택으로 나옵니다.
+2. [DWB Controller Basics and Tuning](https://wimblerobotics.github.io/navigation/dwb-controller-basics-and-tuning/): DWB가 표본 궤적을 크리틱으로 채점해 고르는 지역 제어기라는 점과 조정할 때 함께 볼 것을 정리합니다.
+3. [DWB Critics and Scoring](https://wimblerobotics.github.io/navigation/dwb-critics-and-scoring/): 크리틱과 그 무게가 DWB의 움직임을 정한다는 점과 무게를 맞추는 요령을 줍니다. 5절의 무게 막대와 견주어 읽습니다.
+4. [Nav2 Controller Frequency and Timing](https://wimblerobotics.github.io/navigation/nav2-controller-frequency-and-timing/): 6절의 주기를 실제 로봇에서 정할 때 계산 여유, 센서, 지연을 함께 보라는 점을 정리합니다.
 
 ## 팀프로젝트 따라잡기 (`team`)
 

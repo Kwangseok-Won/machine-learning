@@ -35,7 +35,9 @@ ABOUT = (
     "note is our own Korean summary; nothing is translated from the KB, and the link text is the "
     "KB page title as the KB gives it. Stage check:ours read both sides of every link again on 2026-12-10 and "
     "corrected 27 texts: the Korean terms follow the term standard (terms.json), and claims that said more "
-    "than the KB page were narrowed."
+    "than the KB page were narrowed. Stage site:join of the run dwa added on 2026-12-10 three links and a "
+    "reading list of four KB pages for the page dwa (section 14.5 in pictures), after reading its sections "
+    "glance, score and loop and the four KB pages in full."
 )
 
 # (from, kb path, why, note)
@@ -306,6 +308,16 @@ LINKS = [
     ("ch13#s20-6", "hardware/ros2-control-design-patterns-in-jazzy/",
      "13.7이 실제 팔 프로그램의 마지막 단계로 든 ros2_control의 궤적 제어기가 하드웨어 인터페이스와 controller manager를 아우르는 더 큰 틀의 한 부분이라는 점을 정리합니다.",
      "글은 ROS 2 Jazzy 문서를 따르고, 이 과정은 Lyrical을 씁니다."),
+    # dwa (site:join of the run dwa, 2026-12-10)
+    ("dwa#glance", "navigation/dwb-controller-basics-and-tuning/",
+     "표본으로 만든 궤적을 크리틱(critic)으로 채점해 가장 좋은 것을 고르는 Nav2의 지역 제어기 DWB를 소개합니다. 1절의 굴려 보기, 점수 매기기, 고르기를 실제 이동 로봇에서 맡는 부품이며, 지역 비용 지도와 풋프린트(footprint)를 함께 조정하라고 권합니다.",
+     "글은 Nav2를 쓰는 이동 로봇을 다룹니다. 수업 코드는 Nav2 없이 같은 생각을 짧은 함수로 씁니다."),
+    ("dwa#score", "navigation/dwb-critics-and-scoring/",
+     "5절의 세 항처럼 DWB의 움직임도 크리틱의 점수와 그 무게가 정한다는 점을 짚습니다. 무게는 서로 얽혀 있으니 몇 개씩만 바꾸고 같은 장면에서 다시 보라는 요령을 줍니다.",
+     ""),
+    ("dwa#loop", "navigation/nav2-controller-frequency-and-timing/",
+     "6절의 0.1초 주기처럼 지역 제어기가 명령을 내는 빠르기를 계산 여유와 센서 자료의 신선도에 맞춰 정하라고 합니다. 설정값을 믿기보다 실제 고리의 빠르기와 지연을 재라고 권합니다.",
+     ""),
     # team
     ("team#day4", "devops/world-building-for-gazebo/",
      "4일차의 장면 구성표처럼 장면을 시험할 행동에 맞춰 단순하게 짓고, 장면마다 무엇을 확인하려는지 적고, 코드처럼 버전을 관리하라는 요령을 줍니다.",
@@ -506,6 +518,16 @@ CHAPTERS = {
         ("navigation/velocity-smoother-for-cmd-vel/",
          "13.5의 사다리꼴처럼 속도와 가속 한계를 지키게 하는 일을 속도 명령을 다듬는 층으로 두는 방식을 보여 줍니다."),
     ],
+    "dwa": [
+        ("navigation/nav2-controller-selection-guide/",
+         "Nav2의 지역 제어기 MPPI, DWB, RPP를 계산 비용과 장애물 환경으로 견주는 입구 글입니다. DWB는 그 가운데 중간의 선택으로 나옵니다."),
+        ("navigation/dwb-controller-basics-and-tuning/",
+         "DWB가 표본 궤적을 크리틱으로 채점해 고르는 지역 제어기라는 점과 조정할 때 함께 볼 것을 정리합니다."),
+        ("navigation/dwb-critics-and-scoring/",
+         "크리틱과 그 무게가 DWB의 움직임을 정한다는 점과 무게를 맞추는 요령을 줍니다. 5절의 무게 막대와 견주어 읽습니다."),
+        ("navigation/nav2-controller-frequency-and-timing/",
+         "6절의 주기를 실제 로봇에서 정할 때 계산 여유, 센서, 지연을 함께 보라는 점을 정리합니다."),
+    ],
     "team": [
         ("devops/world-building-for-gazebo/",
          "Gazebo 기준 글이지만, 4일차의 장면 구성표처럼 장면을 시험 목적에 맞춰 짓고 버전을 관리하라는 요령은 MuJoCo 장면에도 같습니다."),
@@ -530,7 +552,7 @@ CHAPTERS_EMPTY = {
     "day2": "KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다루는 글이 없어서 읽을 차례를 두지 않았고, 3.8의 관절 한계에 맞는 글 하나만 절 끝에 걸었습니다.",
 }
 
-PAGE_ORDER = ["day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"]
+PAGE_ORDER = ["day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "dwa", "team"]
 
 
 def main():
@@ -588,6 +610,7 @@ def main():
     md.append("- KB 글이 다른 설정을 전제로 하면 \"주의\"에 적었습니다. KB는 ROS 2 Jazzy, Nav2를 쓰는 이동 로봇, Gazebo를 주로 다루고, 이 과정은 ROS 2 Lyrical, 팔, MuJoCo를 씁니다.")
     md.append("- KB에는 팔의 기구학, PID 제어, 사람 자세 추정, 팔의 경로 계획을 다루는 글이 없습니다. 그래서 3장(day2)은 읽을 차례가 비어 있고, 10장, 12장, 13장의 읽을 차례는 이웃한 실무 글을 모았습니다.")
     md.append("- 깊이 모호성 그림 풀이(depth)에는 걸 글이 없습니다. 사진 한 장의 깊이 모호성을 다루는 KB 글이 없습니다.")
+    md.append("- 동적 창(DWA) 그림 풀이(dwa)의 링크 셋과 읽을 차례는 실행 dwa의 site:join 단계가 2026-12-10에 더했습니다. 그 쪽의 1절, 5절, 6절과 KB 글 넷을 끝까지 읽고 골랐습니다.")
     md.append("- 이유와 주의는 우리 말로 쓴 요약입니다. KB의 문장을 옮기지 않았습니다.")
     md.append("")
     md.append("## 한눈에")

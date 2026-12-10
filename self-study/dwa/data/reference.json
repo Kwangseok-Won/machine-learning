@@ -1,0 +1,5150 @@
+{
+ "made": "2026-12-10, stage dwa:ref of workflow dwa.js (independent reference; Hermes's lesson read only as material)",
+ "sources": {
+  "class_code": "class code: course repository HEAD 5a0a40f (2026-12-09 10:43), src/14-navigation/동적창.py and 이동도구.py, imported from a scratch copy and called as they are",
+  "deck": "C:/opt/sesac/robotics/docs/추정과제어 5일차 보충(24-25차시).pdf (148 pages, staged, not committed): text by PDFium, pictures of pages 81 and 84 by Ghostscript",
+  "manuscript": "C:/opt/sesac/python-book/build-src/vol3/v3c14/template.md (playideas/python-book ef89393), section 14.5 lines 205~260; book 동적창.py differs from course HEAD only in two comments (line 9, line 38)",
+  "paper": "Fox, Burgard, Thrun, 'The dynamic window approach to collision avoidance', IEEE Robotics & Automation Magazine 4(1), 1997; read as the author manuscript (23 pages) published by CMU, copy C:/opt/hermes/work/dwa/fox1997.pdf, text read to its end, equations read from page pictures",
+  "modern_robotics": "Lynch and Park, Modern Robotics, May 2017 preprint, copy C:/opt/hermes/work/mr/MR.pdf, PDF pages 539~545 (printed 521~527)",
+  "hermes": "C:/opt/hermes/work/dwa/HANDOFF-dwa.md; git -C C:/opt/hermes/study show 940e570:packages/kinematics/fixtures/dwa.json and fixtures/make_dwa_fixtures.m"
+ },
+ "method": {
+  "class_numbers": "locals of the class function dwa() captured at its return with sys.setprofile (no re-implementation)",
+  "runs": {
+   "b09_dwa_fan.py": [
+    "창 안의 후보 105개 중 버린 것 56개",
+    "고른 명령: v 0.400m/s, ω -0.300rad/s",
+    "저장: dwa_fan.png"
+   ],
+   "lab23c_dwa_pillar.py": [
+    "기둥 y +0.05, 지금 v 0.4: 버린 후보 56/105, 고른 v 0.400, ω -0.300 → 오른쪽(시계)",
+    "기둥 y -0.05, 지금 v 0.4: 버린 후보 56/105, 고른 v 0.400, ω +0.300 → 왼쪽(반시계)",
+    "기둥 y +0.05, 지금 v 0.2: 버린 후보 0/105, 고른 v 0.300, ω -0.171 → 오른쪽(시계)"
+   ],
+   "b10_dwa_vs_pp.py": [
+    "순수 추종만: 11번 중 부딪힘 11번, 걸린 시간 17.1~17.1초, 가장 깊이 겹친 여유 -0.400m, 그 순간 로봇 속도 0.40m/s",
+    "DWA   : 11번 중 부딪힘 1번, 걸린 시간 16.9~18.7초, 가장 깊이 겹친 여유 -0.161m, 그 순간 로봇 속도 0.00m/s",
+    "저장: dwa_vs_pp.png"
+   ]
+  },
+  "python": "C:/opt/sesac/machine-learning/.venv/Scripts/python.exe (3.14, numpy); no MuJoCo needed",
+  "scripts": "scratchpad/dwa/dwa-ref/tools: ref_compute.py, compare_octave.py, toofast.py, extra.py, eq_boxes.py, crop_sheet.py, build_reference.py"
+ },
+ "parameters": {
+  "v_max": 0.5,
+  "v_min": 0.0,
+  "omega_max": 1.5,
+  "acc_v": 1.0,
+  "acc_omega": 3.0,
+  "cycle_s": 0.1,
+  "horizon_s": 1.5,
+  "rollout_step_s": 0.1,
+  "rollout_steps": 15,
+  "body_radius": 0.2,
+  "weights": {
+   "목표": 1.0,
+   "여유": 0.6,
+   "속도": 0.4
+  },
+  "sensing_range_m": 3.0,
+  "clearance_cap_m": 0.5,
+  "clearance_if_no_obstacle": 3.0,
+  "grid": [
+   7,
+   15
+  ],
+  "source": "동적창.py lines 4~10, 28~41 (3.0 m sensing range line 32, 0.5 m clearance cap line 41, 3.0 when no obstacle line 37)"
+ },
+ "scene_p81": {
+  "start_pose": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "start_v": 0.4,
+  "start_omega": 0.0,
+  "pillar_centre": [
+   1.1,
+   0.05
+  ],
+  "pillar_radius": 0.25,
+  "pillar_points": 40,
+  "goal": [
+   2.5,
+   0.0
+  ],
+  "source": "b09_dwa_fan.py lines 9~12 (pillar as 40 points on its outline)"
+ },
+ "p81": {
+  "window_v": [
+   0.3,
+   0.5
+  ],
+  "window_omega": [
+   -0.3,
+   0.3
+  ],
+  "grid_v": [
+   0.3,
+   0.333333,
+   0.366667,
+   0.4,
+   0.433333,
+   0.466667,
+   0.5
+  ],
+  "grid_omega": [
+   -0.3,
+   -0.257143,
+   -0.214286,
+   -0.171429,
+   -0.128571,
+   -0.085714,
+   -0.042857,
+   0.0,
+   0.042857,
+   0.085714,
+   0.128571,
+   0.171429,
+   0.214286,
+   0.257143,
+   0.3
+  ],
+  "step_v": 0.033333,
+  "step_omega": 0.042857,
+  "n_candidates": 105,
+  "n_dropped": 56,
+  "n_contact": 28,
+  "n_too_fast": 28,
+  "n_kept": 49,
+  "per_v_from_bottom": [
+   {
+    "v": 0.3,
+    "kept": 15,
+    "contact": 0,
+    "too_fast": 0
+   },
+   {
+    "v": 0.333333,
+    "kept": 15,
+    "contact": 0,
+    "too_fast": 0
+   },
+   {
+    "v": 0.366667,
+    "kept": 15,
+    "contact": 0,
+    "too_fast": 0
+   },
+   {
+    "v": 0.4,
+    "kept": 4,
+    "contact": 0,
+    "too_fast": 11
+   },
+   {
+    "v": 0.433333,
+    "kept": 0,
+    "contact": 0,
+    "too_fast": 15
+   },
+   {
+    "v": 0.466667,
+    "kept": 0,
+    "contact": 13,
+    "too_fast": 2
+   },
+   {
+    "v": 0.5,
+    "kept": 0,
+    "contact": 15,
+    "too_fast": 0
+   }
+  ],
+  "choice": {
+   "v": 0.4,
+   "omega": -0.3
+  },
+  "score_gap_best_runner_up": 0.00022,
+  "top5": [
+   {
+    "v": 0.4,
+    "omega": -0.3,
+    "total": -1.703446
+   },
+   {
+    "v": 0.4,
+    "omega": -0.257143,
+    "total": -1.703666
+   },
+   {
+    "v": 0.4,
+    "omega": -0.214286,
+    "total": -1.703901
+   },
+   {
+    "v": 0.4,
+    "omega": 0.3,
+    "total": -1.719224
+   },
+   {
+    "v": 0.366667,
+    "omega": -0.214286,
+    "total": -1.73834
+   }
+  ]
+ },
+ "p81_choice": {
+  "index": 3,
+  "i_omega": 0,
+  "j_v": 3,
+  "v": 0.4,
+  "omega": -0.3,
+  "end": [
+   0.577919,
+   -0.141427,
+   -0.45
+  ],
+  "clearance": 0.106384,
+  "min_center_dist": 0.306384,
+  "min_at_step": 15,
+  "min_at_time_s": 1.5,
+  "nearest_obstacle_point": 22,
+  "v_allowed_by_clearance": 0.461268,
+  "reason": "kept",
+  "goal_dist_end": 1.927277,
+  "term_goal": -1.927277,
+  "term_clearance": 0.06383,
+  "term_speed": 0.16,
+  "total_raw": -1.703446,
+  "score_class": -1.703446
+ },
+ "p81_runner_up": {
+  "index": 10,
+  "i_omega": 1,
+  "j_v": 3,
+  "v": 0.4,
+  "omega": -0.257143,
+  "end": [
+   0.583731,
+   -0.121805,
+   -0.385714
+  ],
+  "clearance": 0.094117,
+  "min_center_dist": 0.294117,
+  "min_at_step": 15,
+  "min_at_time_s": 1.5,
+  "nearest_obstacle_point": 22,
+  "v_allowed_by_clearance": 0.433859,
+  "reason": "kept",
+  "goal_dist_end": 1.920136,
+  "term_goal": -1.920136,
+  "term_clearance": 0.05647,
+  "term_speed": 0.16,
+  "total_raw": -1.703666,
+  "score_class": -1.703666
+ },
+ "p81_named": {
+  "straight_0.5_0": {
+   "index": 55,
+   "i_omega": 7,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.0,
+   "end": [
+    0.75,
+    0.0,
+    0.0
+   ],
+   "clearance": -0.096348,
+   "min_center_dist": 0.103652,
+   "min_at_step": 15,
+   "min_at_time_s": 1.5,
+   "nearest_obstacle_point": 21,
+   "v_allowed_by_clearance": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.75,
+   "term_goal": -1.75,
+   "term_clearance": -0.057809,
+   "term_speed": 0.2,
+   "total_raw": -1.607809,
+   "score_class": null
+  },
+  "v0.433_w-0.300": {
+   "index": 4,
+   "i_omega": 0,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.3,
+   "end": [
+    0.626079,
+    -0.153212,
+    -0.45
+   ],
+   "clearance": 0.066711,
+   "min_center_dist": 0.266711,
+   "min_at_step": 15,
+   "min_at_time_s": 1.5,
+   "nearest_obstacle_point": 23,
+   "v_allowed_by_clearance": 0.365269,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.880173,
+   "term_goal": -1.880173,
+   "term_clearance": 0.040026,
+   "term_speed": 0.173333,
+   "total_raw": -1.666814,
+   "score_class": null
+  },
+  "v0.4_w0": {
+   "index": 52,
+   "i_omega": 7,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.0,
+   "end": [
+    0.6,
+    0.0,
+    0.0
+   ],
+   "clearance": 0.053312,
+   "min_center_dist": 0.253312,
+   "min_at_step": 15,
+   "min_at_time_s": 1.5,
+   "nearest_obstacle_point": 21,
+   "v_allowed_by_clearance": 0.326534,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.9,
+   "term_goal": -1.9,
+   "term_clearance": 0.031987,
+   "term_speed": 0.16,
+   "total_raw": -1.708013,
+   "score_class": null
+  },
+  "v0.5_w-0.3": {
+   "index": 6,
+   "i_omega": 0,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.3,
+   "end": [
+    0.722399,
+    -0.176783,
+    -0.45
+   ],
+   "clearance": -0.008136,
+   "min_center_dist": 0.191864,
+   "min_at_step": 15,
+   "min_at_time_s": 1.5,
+   "nearest_obstacle_point": 23,
+   "v_allowed_by_clearance": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.78637,
+   "term_goal": -1.78637,
+   "term_clearance": -0.004882,
+   "term_speed": 0.2,
+   "total_raw": -1.591251,
+   "score_class": null
+  },
+  "v0.4_w+0.3": {
+   "index": 101,
+   "i_omega": 14,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.3,
+   "end": [
+    0.577919,
+    0.141427,
+    0.45
+   ],
+   "clearance": 0.080088,
+   "min_center_dist": 0.280088,
+   "min_at_step": 15,
+   "min_at_time_s": 1.5,
+   "nearest_obstacle_point": 19,
+   "v_allowed_by_clearance": 0.40022,
+   "reason": "kept",
+   "goal_dist_end": 1.927277,
+   "term_goal": -1.927277,
+   "term_clearance": 0.048053,
+   "term_speed": 0.16,
+   "total_raw": -1.719224,
+   "score_class": -1.719224
+  }
+ },
+ "p81_straight_first_touch_x": {
+  "40_points": 0.653375,
+  "true_circle": 0.652786,
+  "true_circle_formula": "1.1 - sqrt(0.45^2 - 0.05^2) = 1.1 - sqrt(0.2)"
+ },
+ "p81_reason_grid": {
+  "rows": "ω from -0.3 (top) to +0.3, columns v 0.3 to 0.5; K kept, T too fast, C contact",
+  "grid": [
+   "KKKKTTC",
+   "KKKKTTC",
+   "KKKKTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKTTCC",
+   "KKKKTCC"
+  ]
+ },
+ "p81_candidates": [
+  {
+   "index": 0,
+   "i_omega": 0,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.3,
+   "end_pose": [
+    0.43344,
+    -0.10607,
+    -0.45
+   ],
+   "clearance_d_min": 0.235633,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.686488,
+   "reason": "kept",
+   "goal_dist_end": 2.069281,
+   "term_goal": -2.069281,
+   "term_clearance": 0.14138,
+   "term_speed": 0.12,
+   "score": -1.807901,
+   "score_class": -1.807901,
+   "not_class_dist_along_exact_arc_40pts": null,
+   "not_class_dist_along_exact_arc_true_circle": null,
+   "not_class_touch_after_rollout_end_m": null,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 1,
+   "i_omega": 0,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.3,
+   "end_pose": [
+    0.4816,
+    -0.117855,
+    -0.45
+   ],
+   "clearance_d_min": 0.19127,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.618499,
+   "reason": "kept",
+   "goal_dist_end": 2.021838,
+   "term_goal": -2.021838,
+   "term_clearance": 0.114762,
+   "term_speed": 0.133333,
+   "score": -1.773743,
+   "score_class": -1.773743,
+   "not_class_dist_along_exact_arc_40pts": null,
+   "not_class_dist_along_exact_arc_true_circle": null,
+   "not_class_touch_after_rollout_end_m": null,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 2,
+   "i_omega": 0,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.3,
+   "end_pose": [
+    0.52976,
+    -0.129641,
+    -0.45
+   ],
+   "clearance_d_min": 0.147884,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.543846,
+   "reason": "kept",
+   "goal_dist_end": 1.974501,
+   "term_goal": -1.974501,
+   "term_clearance": 0.088731,
+   "term_speed": 0.146667,
+   "score": -1.739104,
+   "score_class": -1.739104,
+   "not_class_dist_along_exact_arc_40pts": null,
+   "not_class_dist_along_exact_arc_true_circle": null,
+   "not_class_touch_after_rollout_end_m": null,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 3,
+   "i_omega": 0,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.3,
+   "end_pose": [
+    0.577919,
+    -0.141427,
+    -0.45
+   ],
+   "clearance_d_min": 0.106384,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.461268,
+   "reason": "kept",
+   "goal_dist_end": 1.927277,
+   "term_goal": -1.927277,
+   "term_clearance": 0.06383,
+   "term_speed": 0.16,
+   "score": -1.703446,
+   "score_class": -1.703446,
+   "not_class_dist_along_exact_arc_40pts": 0.794278,
+   "not_class_dist_along_exact_arc_true_circle": 0.792533,
+   "not_class_touch_after_rollout_end_m": 0.194278,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 4,
+   "i_omega": 0,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.3,
+   "end_pose": [
+    0.626079,
+    -0.153212,
+    -0.45
+   ],
+   "clearance_d_min": 0.066711,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.365269,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.880173,
+   "term_goal": -1.880173,
+   "term_clearance": 0.040026,
+   "term_speed": 0.173333,
+   "score": -1.666814,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.756961,
+   "not_class_dist_along_exact_arc_true_circle": 0.755139,
+   "not_class_touch_after_rollout_end_m": 0.106961,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 5,
+   "i_omega": 0,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.3,
+   "end_pose": [
+    0.674239,
+    -0.164998,
+    -0.45
+   ],
+   "clearance_d_min": 0.026969,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.232245,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.833201,
+   "term_goal": -1.833201,
+   "term_clearance": 0.016181,
+   "term_speed": 0.186667,
+   "score": -1.630353,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.735473,
+   "not_class_dist_along_exact_arc_true_circle": 0.734582,
+   "not_class_touch_after_rollout_end_m": 0.035473,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 6,
+   "i_omega": 0,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.3,
+   "end_pose": [
+    0.722399,
+    -0.176783,
+    -0.45
+   ],
+   "clearance_d_min": -0.008136,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.78637,
+   "term_goal": -1.78637,
+   "term_clearance": -0.004882,
+   "term_speed": 0.2,
+   "score": -1.591251,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.720915,
+   "not_class_dist_along_exact_arc_true_circle": 0.720913,
+   "not_class_touch_after_rollout_end_m": -0.029085,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 7,
+   "i_omega": 1,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.257143,
+   "end_pose": [
+    0.437798,
+    -0.091354,
+    -0.385714
+   ],
+   "clearance_d_min": 0.227681,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.674805,
+   "reason": "kept",
+   "goal_dist_end": 2.064224,
+   "term_goal": -2.064224,
+   "term_clearance": 0.136609,
+   "term_speed": 0.12,
+   "score": -1.807615,
+   "score_class": -1.807615,
+   "not_class_dist_along_exact_arc_40pts": null,
+   "not_class_dist_along_exact_arc_true_circle": null,
+   "not_class_touch_after_rollout_end_m": null,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 8,
+   "i_omega": 1,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.257143,
+   "end_pose": [
+    0.486443,
+    -0.101504,
+    -0.385714
+   ],
+   "clearance_d_min": 0.183058,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.605076,
+   "reason": "kept",
+   "goal_dist_end": 2.016114,
+   "term_goal": -2.016114,
+   "term_clearance": 0.109835,
+   "term_speed": 0.133333,
+   "score": -1.772946,
+   "score_class": -1.772946,
+   "not_class_dist_along_exact_arc_40pts": 0.819825,
+   "not_class_dist_along_exact_arc_true_circle": 0.816181,
+   "not_class_touch_after_rollout_end_m": 0.319826,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 9,
+   "i_omega": 1,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.257143,
+   "end_pose": [
+    0.535087,
+    -0.111654,
+    -0.385714
+   ],
+   "clearance_d_min": 0.137861,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.525092,
+   "reason": "kept",
+   "goal_dist_end": 1.968083,
+   "term_goal": -1.968083,
+   "term_clearance": 0.082716,
+   "term_speed": 0.146667,
+   "score": -1.7387,
+   "score_class": -1.7387,
+   "not_class_dist_along_exact_arc_40pts": 0.760893,
+   "not_class_dist_along_exact_arc_true_circle": 0.759695,
+   "not_class_touch_after_rollout_end_m": 0.210893,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 10,
+   "i_omega": 1,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.257143,
+   "end_pose": [
+    0.583731,
+    -0.121805,
+    -0.385714
+   ],
+   "clearance_d_min": 0.094117,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.433859,
+   "reason": "kept",
+   "goal_dist_end": 1.920136,
+   "term_goal": -1.920136,
+   "term_clearance": 0.05647,
+   "term_speed": 0.16,
+   "score": -1.703666,
+   "score_class": -1.703666,
+   "not_class_dist_along_exact_arc_40pts": 0.735473,
+   "not_class_dist_along_exact_arc_true_circle": 0.734582,
+   "not_class_touch_after_rollout_end_m": 0.135473,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 11,
+   "i_omega": 1,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.257143,
+   "end_pose": [
+    0.632375,
+    -0.131955,
+    -0.385714
+   ],
+   "clearance_d_min": 0.052583,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.324293,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.87228,
+   "term_goal": -1.87228,
+   "term_clearance": 0.03155,
+   "term_speed": 0.173333,
+   "score": -1.667397,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.719081,
+   "not_class_dist_along_exact_arc_true_circle": 0.719053,
+   "not_class_touch_after_rollout_end_m": 0.069081,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 12,
+   "i_omega": 1,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.257143,
+   "end_pose": [
+    0.68102,
+    -0.142106,
+    -0.385714
+   ],
+   "clearance_d_min": 0.011388,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.150918,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.824523,
+   "term_goal": -1.824523,
+   "term_clearance": 0.006833,
+   "term_speed": 0.186667,
+   "score": -1.631023,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.709053,
+   "not_class_dist_along_exact_arc_true_circle": 0.708301,
+   "not_class_touch_after_rollout_end_m": 0.009053,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 13,
+   "i_omega": 1,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.257143,
+   "end_pose": [
+    0.729664,
+    -0.152256,
+    -0.385714
+   ],
+   "clearance_d_min": -0.027781,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.776871,
+   "term_goal": -1.776871,
+   "term_clearance": -0.016669,
+   "term_speed": 0.2,
+   "score": -1.59354,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.702249,
+   "not_class_dist_along_exact_arc_true_circle": 0.700374,
+   "not_class_touch_after_rollout_end_m": -0.047751,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 14,
+   "i_omega": 2,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.214286,
+   "end_pose": [
+    0.441506,
+    -0.076437,
+    -0.321429
+   ],
+   "clearance_d_min": 0.220735,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.664432,
+   "reason": "kept",
+   "goal_dist_end": 2.059913,
+   "term_goal": -2.059913,
+   "term_clearance": 0.132441,
+   "term_speed": 0.12,
+   "score": -1.807472,
+   "score_class": -1.807472,
+   "not_class_dist_along_exact_arc_40pts": 0.767347,
+   "not_class_dist_along_exact_arc_true_circle": 0.766904,
+   "not_class_touch_after_rollout_end_m": 0.317347,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 15,
+   "i_omega": 2,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.214286,
+   "end_pose": [
+    0.490562,
+    -0.08493,
+    -0.321429
+   ],
+   "clearance_d_min": 0.174966,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.59155,
+   "reason": "kept",
+   "goal_dist_end": 2.011232,
+   "term_goal": -2.011232,
+   "term_clearance": 0.104979,
+   "term_speed": 0.133333,
+   "score": -1.772919,
+   "score_class": -1.772919,
+   "not_class_dist_along_exact_arc_40pts": 0.735473,
+   "not_class_dist_along_exact_arc_true_circle": 0.734582,
+   "not_class_touch_after_rollout_end_m": 0.235474,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 16,
+   "i_omega": 2,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.214286,
+   "end_pose": [
+    0.539619,
+    -0.093423,
+    -0.321429
+   ],
+   "clearance_d_min": 0.129333,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.508592,
+   "reason": "kept",
+   "goal_dist_end": 1.962606,
+   "term_goal": -1.962606,
+   "term_clearance": 0.0776,
+   "term_speed": 0.146667,
+   "score": -1.73834,
+   "score_class": -1.73834,
+   "not_class_dist_along_exact_arc_40pts": 0.716713,
+   "not_class_dist_along_exact_arc_true_circle": 0.716604,
+   "not_class_touch_after_rollout_end_m": 0.166713,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 17,
+   "i_omega": 2,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.214286,
+   "end_pose": [
+    0.588675,
+    -0.101916,
+    -0.321429
+   ],
+   "clearance_d_min": 0.083567,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.408819,
+   "reason": "kept",
+   "goal_dist_end": 1.914041,
+   "term_goal": -1.914041,
+   "term_clearance": 0.05014,
+   "term_speed": 0.16,
+   "score": -1.703901,
+   "score_class": -1.703901,
+   "not_class_dist_along_exact_arc_40pts": 0.706038,
+   "not_class_dist_along_exact_arc_true_circle": 0.70486,
+   "not_class_touch_after_rollout_end_m": 0.106038,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 18,
+   "i_omega": 2,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.214286,
+   "end_pose": [
+    0.637731,
+    -0.110409,
+    -0.321429
+   ],
+   "clearance_d_min": 0.03941,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.280749,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.865539,
+   "term_goal": -1.865539,
+   "term_clearance": 0.023646,
+   "term_speed": 0.173333,
+   "score": -1.66856,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.698573,
+   "not_class_dist_along_exact_arc_true_circle": 0.696542,
+   "not_class_touch_after_rollout_end_m": 0.048573,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 19,
+   "i_omega": 2,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.214286,
+   "end_pose": [
+    0.686787,
+    -0.118902,
+    -0.321429
+   ],
+   "clearance_d_min": -0.002057,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.817107,
+   "term_goal": -1.817107,
+   "term_clearance": -0.001234,
+   "term_speed": 0.186667,
+   "score": -1.631674,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.691137,
+   "not_class_dist_along_exact_arc_true_circle": 0.690343,
+   "not_class_touch_after_rollout_end_m": -0.008864,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 20,
+   "i_omega": 2,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.214286,
+   "end_pose": [
+    0.735843,
+    -0.127395,
+    -0.321429
+   ],
+   "clearance_d_min": -0.044828,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.76875,
+   "term_goal": -1.76875,
+   "term_clearance": -0.026897,
+   "term_speed": 0.2,
+   "score": -1.595647,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.685788,
+   "not_class_dist_along_exact_arc_true_circle": 0.685552,
+   "not_class_touch_after_rollout_end_m": -0.064212,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 21,
+   "i_omega": 3,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.171429,
+   "end_pose": [
+    0.444553,
+    -0.061352,
+    -0.257143
+   ],
+   "clearance_d_min": 0.214863,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.655536,
+   "reason": "kept",
+   "goal_dist_end": 2.056362,
+   "term_goal": -2.056362,
+   "term_clearance": 0.128918,
+   "term_speed": 0.12,
+   "score": -1.807444,
+   "score_class": -1.807444,
+   "not_class_dist_along_exact_arc_40pts": 0.713537,
+   "not_class_dist_along_exact_arc_true_circle": 0.713235,
+   "not_class_touch_after_rollout_end_m": 0.263537,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 22,
+   "i_omega": 3,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.171429,
+   "end_pose": [
+    0.493948,
+    -0.068169,
+    -0.257143
+   ],
+   "clearance_d_min": 0.167729,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.579188,
+   "reason": "kept",
+   "goal_dist_end": 2.00721,
+   "term_goal": -2.00721,
+   "term_clearance": 0.100638,
+   "term_speed": 0.133333,
+   "score": -1.773239,
+   "score_class": -1.773239,
+   "not_class_dist_along_exact_arc_40pts": 0.702249,
+   "not_class_dist_along_exact_arc_true_circle": 0.700374,
+   "not_class_touch_after_rollout_end_m": 0.20225,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 23,
+   "i_omega": 3,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.171429,
+   "end_pose": [
+    0.543343,
+    -0.074986,
+    -0.257143
+   ],
+   "clearance_d_min": 0.12142,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.492788,
+   "reason": "kept",
+   "goal_dist_end": 1.958094,
+   "term_goal": -1.958094,
+   "term_clearance": 0.072852,
+   "term_speed": 0.146667,
+   "score": -1.738575,
+   "score_class": -1.738575,
+   "not_class_dist_along_exact_arc_40pts": 0.69276,
+   "not_class_dist_along_exact_arc_true_circle": 0.691739,
+   "not_class_touch_after_rollout_end_m": 0.14276,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 24,
+   "i_omega": 3,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.171429,
+   "end_pose": [
+    0.592737,
+    -0.081803,
+    -0.257143
+   ],
+   "clearance_d_min": 0.074964,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.387204,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.909016,
+   "term_goal": -1.909016,
+   "term_clearance": 0.044978,
+   "term_speed": 0.16,
+   "score": -1.704038,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.685788,
+   "not_class_dist_along_exact_arc_true_circle": 0.685552,
+   "not_class_touch_after_rollout_end_m": 0.085788,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 25,
+   "i_omega": 3,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.171429,
+   "end_pose": [
+    0.642132,
+    -0.08862,
+    -0.257143
+   ],
+   "clearance_d_min": 0.028498,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.238739,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.85998,
+   "term_goal": -1.85998,
+   "term_clearance": 0.017099,
+   "term_speed": 0.173333,
+   "score": -1.669548,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.680926,
+   "not_class_dist_along_exact_arc_true_circle": 0.680918,
+   "not_class_touch_after_rollout_end_m": 0.030926,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 26,
+   "i_omega": 3,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.171429,
+   "end_pose": [
+    0.691527,
+    -0.095437,
+    -0.257143
+   ],
+   "clearance_d_min": -0.016178,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.810989,
+   "term_goal": -1.810989,
+   "term_clearance": -0.009707,
+   "term_speed": 0.186667,
+   "score": -1.63403,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.677377,
+   "not_class_dist_along_exact_arc_true_circle": 0.677329,
+   "not_class_touch_after_rollout_end_m": -0.022624,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 27,
+   "i_omega": 3,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.171429,
+   "end_pose": [
+    0.740922,
+    -0.102254,
+    -0.257143
+   ],
+   "clearance_d_min": -0.058271,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.762048,
+   "term_goal": -1.762048,
+   "term_clearance": -0.034963,
+   "term_speed": 0.2,
+   "score": -1.597011,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.674701,
+   "not_class_dist_along_exact_arc_true_circle": 0.674477,
+   "not_class_touch_after_rollout_end_m": -0.075299,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 28,
+   "i_omega": 4,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.128571,
+   "end_pose": [
+    0.446931,
+    -0.046133,
+    -0.192857
+   ],
+   "clearance_d_min": 0.21013,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.648275,
+   "reason": "kept",
+   "goal_dist_end": 2.053587,
+   "term_goal": -2.053587,
+   "term_clearance": 0.126078,
+   "term_speed": 0.12,
+   "score": -1.807509,
+   "score_class": -1.807509,
+   "not_class_dist_along_exact_arc_40pts": 0.685788,
+   "not_class_dist_along_exact_arc_true_circle": 0.685552,
+   "not_class_touch_after_rollout_end_m": 0.235788,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 29,
+   "i_omega": 4,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.128571,
+   "end_pose": [
+    0.49659,
+    -0.051259,
+    -0.192857
+   ],
+   "clearance_d_min": 0.161865,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.568972,
+   "reason": "kept",
+   "goal_dist_end": 2.004065,
+   "term_goal": -2.004065,
+   "term_clearance": 0.097119,
+   "term_speed": 0.133333,
+   "score": -1.773613,
+   "score_class": -1.773613,
+   "not_class_dist_along_exact_arc_40pts": 0.679624,
+   "not_class_dist_along_exact_arc_true_circle": 0.679623,
+   "not_class_touch_after_rollout_end_m": 0.179625,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 30,
+   "i_omega": 4,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.128571,
+   "end_pose": [
+    0.546249,
+    -0.056385,
+    -0.192857
+   ],
+   "clearance_d_min": 0.114117,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.477739,
+   "reason": "kept",
+   "goal_dist_end": 1.954564,
+   "term_goal": -1.954564,
+   "term_clearance": 0.06847,
+   "term_speed": 0.146667,
+   "score": -1.739427,
+   "score_class": -1.739427,
+   "not_class_dist_along_exact_arc_40pts": 0.675515,
+   "not_class_dist_along_exact_arc_true_circle": 0.675359,
+   "not_class_touch_after_rollout_end_m": 0.125514,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 31,
+   "i_omega": 4,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.128571,
+   "end_pose": [
+    0.595909,
+    -0.061511,
+    -0.192857
+   ],
+   "clearance_d_min": 0.067167,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.366516,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.905085,
+   "term_goal": -1.905085,
+   "term_clearance": 0.0403,
+   "term_speed": 0.16,
+   "score": -1.704785,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.672633,
+   "not_class_dist_along_exact_arc_true_circle": 0.672163,
+   "not_class_touch_after_rollout_end_m": 0.072633,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 32,
+   "i_omega": 4,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.128571,
+   "end_pose": [
+    0.645568,
+    -0.066636,
+    -0.192857
+   ],
+   "clearance_d_min": 0.020218,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.201089,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.855629,
+   "term_goal": -1.855629,
+   "term_clearance": 0.012131,
+   "term_speed": 0.173333,
+   "score": -1.670165,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.670535,
+   "not_class_dist_along_exact_arc_true_circle": 0.66969,
+   "not_class_touch_after_rollout_end_m": 0.020535,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 33,
+   "i_omega": 4,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.128571,
+   "end_pose": [
+    0.695227,
+    -0.071762,
+    -0.192857
+   ],
+   "clearance_d_min": -0.027162,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.8062,
+   "term_goal": -1.8062,
+   "term_clearance": -0.016297,
+   "term_speed": 0.186667,
+   "score": -1.63583,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.668966,
+   "not_class_dist_along_exact_arc_true_circle": 0.667728,
+   "not_class_touch_after_rollout_end_m": -0.031035,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 34,
+   "i_omega": 4,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.128571,
+   "end_pose": [
+    0.744886,
+    -0.076888,
+    -0.192857
+   ],
+   "clearance_d_min": -0.072585,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.756798,
+   "term_goal": -1.756798,
+   "term_clearance": -0.043551,
+   "term_speed": 0.2,
+   "score": -1.600349,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.667766,
+   "not_class_dist_along_exact_arc_true_circle": 0.666138,
+   "not_class_touch_after_rollout_end_m": -0.082234,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 35,
+   "i_omega": 5,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.085714,
+   "end_pose": [
+    0.448635,
+    -0.030812,
+    -0.128571
+   ],
+   "clearance_d_min": 0.206588,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.642787,
+   "reason": "kept",
+   "goal_dist_end": 2.051597,
+   "term_goal": -2.051597,
+   "term_clearance": 0.123953,
+   "term_speed": 0.12,
+   "score": -1.807644,
+   "score_class": -1.807644,
+   "not_class_dist_along_exact_arc_40pts": 0.669696,
+   "not_class_dist_along_exact_arc_true_circle": 0.668655,
+   "not_class_touch_after_rollout_end_m": 0.219696,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 36,
+   "i_omega": 5,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.085714,
+   "end_pose": [
+    0.498483,
+    -0.034235,
+    -0.128571
+   ],
+   "clearance_d_min": 0.157455,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.561168,
+   "reason": "kept",
+   "goal_dist_end": 2.00181,
+   "term_goal": -2.00181,
+   "term_clearance": 0.094473,
+   "term_speed": 0.133333,
+   "score": -1.774004,
+   "score_class": -1.774004,
+   "not_class_dist_along_exact_arc_40pts": 0.667766,
+   "not_class_dist_along_exact_arc_true_circle": 0.666138,
+   "not_class_touch_after_rollout_end_m": 0.167766,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 37,
+   "i_omega": 5,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.085714,
+   "end_pose": [
+    0.548331,
+    -0.037659,
+    -0.128571
+   ],
+   "clearance_d_min": 0.10859,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.466025,
+   "reason": "kept",
+   "goal_dist_end": 1.952032,
+   "term_goal": -1.952032,
+   "term_clearance": 0.065154,
+   "term_speed": 0.146667,
+   "score": -1.740211,
+   "score_class": -1.740211,
+   "not_class_dist_along_exact_arc_40pts": 0.665813,
+   "not_class_dist_along_exact_arc_true_circle": 0.664255,
+   "not_class_touch_after_rollout_end_m": 0.115812,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 38,
+   "i_omega": 5,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.085714,
+   "end_pose": [
+    0.59818,
+    -0.041082,
+    -0.128571
+   ],
+   "clearance_d_min": 0.060143,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.346823,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.902264,
+   "term_goal": -1.902264,
+   "term_clearance": 0.036086,
+   "term_speed": 0.16,
+   "score": -1.706178,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.663922,
+   "not_class_dist_along_exact_arc_true_circle": 0.662803,
+   "not_class_touch_after_rollout_end_m": 0.063922,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 39,
+   "i_omega": 5,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.085714,
+   "end_pose": [
+    0.648028,
+    -0.044506,
+    -0.128571
+   ],
+   "clearance_d_min": 0.012401,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.15749,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.852507,
+   "term_goal": -1.852507,
+   "term_clearance": 0.007441,
+   "term_speed": 0.173333,
+   "score": -1.671733,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.662466,
+   "not_class_dist_along_exact_arc_true_circle": 0.661652,
+   "not_class_touch_after_rollout_end_m": 0.012466,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 40,
+   "i_omega": 5,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.085714,
+   "end_pose": [
+    0.697876,
+    -0.04793,
+    -0.128571
+   ],
+   "clearance_d_min": -0.034345,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.802761,
+   "term_goal": -1.802761,
+   "term_clearance": -0.020607,
+   "term_speed": 0.186667,
+   "score": -1.636701,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.661316,
+   "not_class_dist_along_exact_arc_true_circle": 0.660721,
+   "not_class_touch_after_rollout_end_m": -0.038685,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 41,
+   "i_omega": 5,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.085714,
+   "end_pose": [
+    0.747724,
+    -0.051353,
+    -0.128571
+   ],
+   "clearance_d_min": -0.08298,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.753028,
+   "term_goal": -1.753028,
+   "term_clearance": -0.049788,
+   "term_speed": 0.2,
+   "score": -1.602816,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.660391,
+   "not_class_dist_along_exact_arc_true_circle": 0.659955,
+   "not_class_touch_after_rollout_end_m": -0.089609,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 42,
+   "i_omega": 6,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": -0.042857,
+   "end_pose": [
+    0.449658,
+    -0.015423,
+    -0.064286
+   ],
+   "clearance_d_min": 0.204277,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.639182,
+   "reason": "kept",
+   "goal_dist_end": 2.0504,
+   "term_goal": -2.0504,
+   "term_clearance": 0.122566,
+   "term_speed": 0.12,
+   "score": -1.807833,
+   "score_class": -1.807833,
+   "not_class_dist_along_exact_arc_40pts": 0.658474,
+   "not_class_dist_along_exact_arc_true_circle": 0.658308,
+   "not_class_touch_after_rollout_end_m": 0.208474,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 43,
+   "i_omega": 6,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": -0.042857,
+   "end_pose": [
+    0.49962,
+    -0.017137,
+    -0.064286
+   ],
+   "clearance_d_min": 0.154567,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.555998,
+   "reason": "kept",
+   "goal_dist_end": 2.000453,
+   "term_goal": -2.000453,
+   "term_clearance": 0.09274,
+   "term_speed": 0.133333,
+   "score": -1.774379,
+   "score_class": -1.774379,
+   "not_class_dist_along_exact_arc_40pts": 0.657637,
+   "not_class_dist_along_exact_arc_true_circle": 0.657556,
+   "not_class_touch_after_rollout_end_m": 0.157638,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 44,
+   "i_omega": 6,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": -0.042857,
+   "end_pose": [
+    0.549583,
+    -0.01885,
+    -0.064286
+   ],
+   "clearance_d_min": 0.104949,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.458147,
+   "reason": "kept",
+   "goal_dist_end": 1.950509,
+   "term_goal": -1.950509,
+   "term_clearance": 0.06297,
+   "term_speed": 0.146667,
+   "score": -1.740872,
+   "score_class": -1.740872,
+   "not_class_dist_along_exact_arc_40pts": 0.65701,
+   "not_class_dist_along_exact_arc_true_circle": 0.656975,
+   "not_class_touch_after_rollout_end_m": 0.107009,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 45,
+   "i_omega": 6,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": -0.042857,
+   "end_pose": [
+    0.599545,
+    -0.020564,
+    -0.064286
+   ],
+   "clearance_d_min": 0.055477,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.333098,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.900567,
+   "term_goal": -1.900567,
+   "term_clearance": 0.033286,
+   "term_speed": 0.16,
+   "score": -1.70728,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.656526,
+   "not_class_dist_along_exact_arc_true_circle": 0.656515,
+   "not_class_touch_after_rollout_end_m": 0.056526,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 46,
+   "i_omega": 6,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": -0.042857,
+   "end_pose": [
+    0.649507,
+    -0.022278,
+    -0.064286
+   ],
+   "clearance_d_min": 0.006256,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.111855,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.850627,
+   "term_goal": -1.850627,
+   "term_clearance": 0.003753,
+   "term_speed": 0.173333,
+   "score": -1.673541,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.656143,
+   "not_class_dist_along_exact_arc_true_circle": 0.656142,
+   "not_class_touch_after_rollout_end_m": 0.006143,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 47,
+   "i_omega": 6,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": -0.042857,
+   "end_pose": [
+    0.699469,
+    -0.023991,
+    -0.064286
+   ],
+   "clearance_d_min": -0.04248,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.800691,
+   "term_goal": -1.800691,
+   "term_clearance": -0.025488,
+   "term_speed": 0.186667,
+   "score": -1.639512,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.655835,
+   "not_class_dist_along_exact_arc_true_circle": 0.655834,
+   "not_class_touch_after_rollout_end_m": -0.044166,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 48,
+   "i_omega": 6,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": -0.042857,
+   "end_pose": [
+    0.749431,
+    -0.025705,
+    -0.064286
+   ],
+   "clearance_d_min": -0.090082,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.750758,
+   "term_goal": -1.750758,
+   "term_clearance": -0.054049,
+   "term_speed": 0.2,
+   "score": -1.604807,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.655582,
+   "not_class_dist_along_exact_arc_true_circle": 0.655576,
+   "not_class_touch_after_rollout_end_m": -0.094418,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 49,
+   "i_omega": 7,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.0,
+   "end_pose": [
+    0.45,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": 0.203113,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.637358,
+   "reason": "kept",
+   "goal_dist_end": 2.05,
+   "term_goal": -2.05,
+   "term_clearance": 0.121868,
+   "term_speed": 0.12,
+   "score": -1.808132,
+   "score_class": -1.808132,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": 0.203375,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 50,
+   "i_omega": 7,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.0,
+   "end_pose": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": 0.153246,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.553617,
+   "reason": "kept",
+   "goal_dist_end": 2.0,
+   "term_goal": -2.0,
+   "term_clearance": 0.091948,
+   "term_speed": 0.133333,
+   "score": -1.774719,
+   "score_class": -1.774719,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": 0.153376,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 51,
+   "i_omega": 7,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.0,
+   "end_pose": [
+    0.55,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": 0.103274,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.454475,
+   "reason": "kept",
+   "goal_dist_end": 1.95,
+   "term_goal": -1.95,
+   "term_clearance": 0.061964,
+   "term_speed": 0.146667,
+   "score": -1.741369,
+   "score_class": -1.741369,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": 0.103375,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 52,
+   "i_omega": 7,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.0,
+   "end_pose": [
+    0.6,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": 0.053312,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.326534,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.9,
+   "term_goal": -1.9,
+   "term_clearance": 0.031987,
+   "term_speed": 0.16,
+   "score": -1.708013,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": 0.053375,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 53,
+   "i_omega": 7,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.0,
+   "end_pose": [
+    0.65,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": 0.00337,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.082095,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.85,
+   "term_goal": -1.85,
+   "term_clearance": 0.002022,
+   "term_speed": 0.173333,
+   "score": -1.674645,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": 0.003375,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 54,
+   "i_omega": 7,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.0,
+   "end_pose": [
+    0.7,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": -0.046535,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.8,
+   "term_goal": -1.8,
+   "term_clearance": -0.027921,
+   "term_speed": 0.186667,
+   "score": -1.641254,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": -0.046625,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 55,
+   "i_omega": 7,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.0,
+   "end_pose": [
+    0.75,
+    0.0,
+    0.0
+   ],
+   "clearance_d_min": -0.096348,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.75,
+   "term_goal": -1.75,
+   "term_clearance": -0.057809,
+   "term_speed": 0.2,
+   "score": -1.607809,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.653375,
+   "not_class_dist_along_exact_arc_true_circle": 0.652786,
+   "not_class_touch_after_rollout_end_m": -0.096625,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 56,
+   "i_omega": 8,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.042857,
+   "end_pose": [
+    0.449658,
+    0.015423,
+    0.064286
+   ],
+   "clearance_d_min": 0.201832,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.635346,
+   "reason": "kept",
+   "goal_dist_end": 2.0504,
+   "term_goal": -2.0504,
+   "term_clearance": 0.121099,
+   "term_speed": 0.12,
+   "score": -1.8093,
+   "score_class": -1.8093,
+   "not_class_dist_along_exact_arc_40pts": 0.651911,
+   "not_class_dist_along_exact_arc_true_circle": 0.651372,
+   "not_class_touch_after_rollout_end_m": 0.201911,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 57,
+   "i_omega": 8,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.042857,
+   "end_pose": [
+    0.49962,
+    0.017137,
+    0.064286
+   ],
+   "clearance_d_min": 0.151917,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.551212,
+   "reason": "kept",
+   "goal_dist_end": 2.000453,
+   "term_goal": -2.000453,
+   "term_clearance": 0.09115,
+   "term_speed": 0.133333,
+   "score": -1.775969,
+   "score_class": -1.775969,
+   "not_class_dist_along_exact_arc_40pts": 0.652054,
+   "not_class_dist_along_exact_arc_true_circle": 0.651336,
+   "not_class_touch_after_rollout_end_m": 0.152055,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 58,
+   "i_omega": 8,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.042857,
+   "end_pose": [
+    0.549583,
+    0.01885,
+    0.064286
+   ],
+   "clearance_d_min": 0.102028,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.451726,
+   "reason": "kept",
+   "goal_dist_end": 1.950509,
+   "term_goal": -1.950509,
+   "term_clearance": 0.061217,
+   "term_speed": 0.146667,
+   "score": -1.742625,
+   "score_class": -1.742625,
+   "not_class_dist_along_exact_arc_40pts": 0.652219,
+   "not_class_dist_along_exact_arc_true_circle": 0.651336,
+   "not_class_touch_after_rollout_end_m": 0.102218,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 59,
+   "i_omega": 8,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.042857,
+   "end_pose": [
+    0.599545,
+    0.020564,
+    0.064286
+   ],
+   "clearance_d_min": 0.052179,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.323046,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.900567,
+   "term_goal": -1.900567,
+   "term_clearance": 0.031308,
+   "term_speed": 0.16,
+   "score": -1.709259,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.652391,
+   "not_class_dist_along_exact_arc_true_circle": 0.651356,
+   "not_class_touch_after_rollout_end_m": 0.052391,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 60,
+   "i_omega": 8,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.042857,
+   "end_pose": [
+    0.649507,
+    0.022278,
+    0.064286
+   ],
+   "clearance_d_min": 0.002401,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.069295,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.850627,
+   "term_goal": -1.850627,
+   "term_clearance": 0.001441,
+   "term_speed": 0.173333,
+   "score": -1.675854,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.652559,
+   "not_class_dist_along_exact_arc_true_circle": 0.651388,
+   "not_class_touch_after_rollout_end_m": 0.002559,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 61,
+   "i_omega": 8,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.042857,
+   "end_pose": [
+    0.699469,
+    0.023991,
+    0.064286
+   ],
+   "clearance_d_min": -0.047238,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.800691,
+   "term_goal": -1.800691,
+   "term_clearance": -0.028343,
+   "term_speed": 0.186667,
+   "score": -1.642367,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.652721,
+   "not_class_dist_along_exact_arc_true_circle": 0.651425,
+   "not_class_touch_after_rollout_end_m": -0.04728,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 62,
+   "i_omega": 8,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.042857,
+   "end_pose": [
+    0.749431,
+    0.025705,
+    0.064286
+   ],
+   "clearance_d_min": -0.096538,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.750758,
+   "term_goal": -1.750758,
+   "term_clearance": -0.057923,
+   "term_speed": 0.2,
+   "score": -1.608681,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.652875,
+   "not_class_dist_along_exact_arc_true_circle": 0.651465,
+   "not_class_touch_after_rollout_end_m": -0.097125,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 63,
+   "i_omega": 9,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.085714,
+   "end_pose": [
+    0.448635,
+    0.030812,
+    0.128571
+   ],
+   "clearance_d_min": 0.201824,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.635333,
+   "reason": "kept",
+   "goal_dist_end": 2.051597,
+   "term_goal": -2.051597,
+   "term_clearance": 0.121094,
+   "term_speed": 0.12,
+   "score": -1.810502,
+   "score_class": -1.810502,
+   "not_class_dist_along_exact_arc_40pts": 0.654101,
+   "not_class_dist_along_exact_arc_true_circle": 0.65393,
+   "not_class_touch_after_rollout_end_m": 0.204101,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 64,
+   "i_omega": 9,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.085714,
+   "end_pose": [
+    0.498483,
+    0.034235,
+    0.128571
+   ],
+   "clearance_d_min": 0.15187,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.551127,
+   "reason": "kept",
+   "goal_dist_end": 2.00181,
+   "term_goal": -2.00181,
+   "term_clearance": 0.091122,
+   "term_speed": 0.133333,
+   "score": -1.777354,
+   "score_class": -1.777354,
+   "not_class_dist_along_exact_arc_40pts": 0.653122,
+   "not_class_dist_along_exact_arc_true_circle": 0.65309,
+   "not_class_touch_after_rollout_end_m": 0.153122,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 65,
+   "i_omega": 9,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.085714,
+   "end_pose": [
+    0.548331,
+    0.037659,
+    0.128571
+   ],
+   "clearance_d_min": 0.101921,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.451489,
+   "reason": "kept",
+   "goal_dist_end": 1.952032,
+   "term_goal": -1.952032,
+   "term_clearance": 0.061153,
+   "term_speed": 0.146667,
+   "score": -1.744213,
+   "score_class": -1.744213,
+   "not_class_dist_along_exact_arc_40pts": 0.652528,
+   "not_class_dist_along_exact_arc_true_circle": 0.652528,
+   "not_class_touch_after_rollout_end_m": 0.102527,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 66,
+   "i_omega": 9,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.085714,
+   "end_pose": [
+    0.59818,
+    0.041082,
+    0.128571
+   ],
+   "clearance_d_min": 0.051978,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.322423,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.902264,
+   "term_goal": -1.902264,
+   "term_clearance": 0.031187,
+   "term_speed": 0.16,
+   "score": -1.711077,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.652171,
+   "not_class_dist_along_exact_arc_true_circle": 0.652143,
+   "not_class_touch_after_rollout_end_m": 0.052171,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 67,
+   "i_omega": 9,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.085714,
+   "end_pose": [
+    0.648028,
+    0.044506,
+    0.128571
+   ],
+   "clearance_d_min": 0.002047,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.063982,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.852507,
+   "term_goal": -1.852507,
+   "term_clearance": 0.001228,
+   "term_speed": 0.173333,
+   "score": -1.677945,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.651966,
+   "not_class_dist_along_exact_arc_true_circle": 0.651877,
+   "not_class_touch_after_rollout_end_m": 0.001966,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 68,
+   "i_omega": 9,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.085714,
+   "end_pose": [
+    0.697876,
+    0.04793,
+    0.128571
+   ],
+   "clearance_d_min": -0.047862,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.802761,
+   "term_goal": -1.802761,
+   "term_clearance": -0.028717,
+   "term_speed": 0.186667,
+   "score": -1.644812,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.65186,
+   "not_class_dist_along_exact_arc_true_circle": 0.651691,
+   "not_class_touch_after_rollout_end_m": -0.048141,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 69,
+   "i_omega": 9,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.085714,
+   "end_pose": [
+    0.747724,
+    0.051353,
+    0.128571
+   ],
+   "clearance_d_min": -0.097716,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.753028,
+   "term_goal": -1.753028,
+   "term_clearance": -0.058629,
+   "term_speed": 0.2,
+   "score": -1.611657,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.65182,
+   "not_class_dist_along_exact_arc_true_circle": 0.651561,
+   "not_class_touch_after_rollout_end_m": -0.09818,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 70,
+   "i_omega": 10,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.128571,
+   "end_pose": [
+    0.446931,
+    0.046133,
+    0.192857
+   ],
+   "clearance_d_min": 0.203087,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.637318,
+   "reason": "kept",
+   "goal_dist_end": 2.053587,
+   "term_goal": -2.053587,
+   "term_clearance": 0.121852,
+   "term_speed": 0.12,
+   "score": -1.811735,
+   "score_class": -1.811735,
+   "not_class_dist_along_exact_arc_40pts": 0.661965,
+   "not_class_dist_along_exact_arc_true_circle": 0.660855,
+   "not_class_touch_after_rollout_end_m": 0.211965,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 71,
+   "i_omega": 10,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.128571,
+   "end_pose": [
+    0.49659,
+    0.051259,
+    0.192857
+   ],
+   "clearance_d_min": 0.153412,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.553917,
+   "reason": "kept",
+   "goal_dist_end": 2.004065,
+   "term_goal": -2.004065,
+   "term_clearance": 0.092047,
+   "term_speed": 0.133333,
+   "score": -1.778685,
+   "score_class": -1.778685,
+   "not_class_dist_along_exact_arc_40pts": 0.659936,
+   "not_class_dist_along_exact_arc_true_circle": 0.658271,
+   "not_class_touch_after_rollout_end_m": 0.159936,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 72,
+   "i_omega": 10,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.128571,
+   "end_pose": [
+    0.546249,
+    0.056385,
+    0.192857
+   ],
+   "clearance_d_min": 0.103818,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.45567,
+   "reason": "kept",
+   "goal_dist_end": 1.954564,
+   "term_goal": -1.954564,
+   "term_clearance": 0.062291,
+   "term_speed": 0.146667,
+   "score": -1.745607,
+   "score_class": -1.745607,
+   "not_class_dist_along_exact_arc_40pts": 0.657433,
+   "not_class_dist_along_exact_arc_true_circle": 0.65649,
+   "not_class_touch_after_rollout_end_m": 0.107433,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 73,
+   "i_omega": 10,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.128571,
+   "end_pose": [
+    0.595909,
+    0.061511,
+    0.192857
+   ],
+   "clearance_d_min": 0.054352,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.329703,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.905085,
+   "term_goal": -1.905085,
+   "term_clearance": 0.032611,
+   "term_speed": 0.16,
+   "score": -1.712474,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.655735,
+   "not_class_dist_along_exact_arc_true_circle": 0.655224,
+   "not_class_touch_after_rollout_end_m": 0.055735,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 74,
+   "i_omega": 10,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.128571,
+   "end_pose": [
+    0.645568,
+    0.066636,
+    0.192857
+   ],
+   "clearance_d_min": 0.005108,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.101077,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.855629,
+   "term_goal": -1.855629,
+   "term_clearance": 0.003065,
+   "term_speed": 0.173333,
+   "score": -1.679231,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.654554,
+   "not_class_dist_along_exact_arc_true_circle": 0.654299,
+   "not_class_touch_after_rollout_end_m": 0.004554,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 75,
+   "i_omega": 10,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.128571,
+   "end_pose": [
+    0.695227,
+    0.071762,
+    0.192857
+   ],
+   "clearance_d_min": -0.043704,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.8062,
+   "term_goal": -1.8062,
+   "term_clearance": -0.026222,
+   "term_speed": 0.186667,
+   "score": -1.645755,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.653718,
+   "not_class_dist_along_exact_arc_true_circle": 0.653611,
+   "not_class_touch_after_rollout_end_m": -0.046283,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 76,
+   "i_omega": 10,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.128571,
+   "end_pose": [
+    0.744886,
+    0.076888,
+    0.192857
+   ],
+   "clearance_d_min": -0.091501,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.756798,
+   "term_goal": -1.756798,
+   "term_clearance": -0.054901,
+   "term_speed": 0.2,
+   "score": -1.611698,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.653122,
+   "not_class_dist_along_exact_arc_true_circle": 0.65309,
+   "not_class_touch_after_rollout_end_m": -0.096878,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 77,
+   "i_omega": 11,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.171429,
+   "end_pose": [
+    0.444553,
+    0.061352,
+    0.257143
+   ],
+   "clearance_d_min": 0.205606,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.641258,
+   "reason": "kept",
+   "goal_dist_end": 2.056362,
+   "term_goal": -2.056362,
+   "term_clearance": 0.123363,
+   "term_speed": 0.12,
+   "score": -1.812999,
+   "score_class": -1.812999,
+   "not_class_dist_along_exact_arc_40pts": 0.673383,
+   "not_class_dist_along_exact_arc_true_circle": 0.673287,
+   "not_class_touch_after_rollout_end_m": 0.223383,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 78,
+   "i_omega": 11,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.171429,
+   "end_pose": [
+    0.493948,
+    0.068169,
+    0.257143
+   ],
+   "clearance_d_min": 0.156515,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.559492,
+   "reason": "kept",
+   "goal_dist_end": 2.00721,
+   "term_goal": -2.00721,
+   "term_clearance": 0.093909,
+   "term_speed": 0.133333,
+   "score": -1.779967,
+   "score_class": -1.779967,
+   "not_class_dist_along_exact_arc_40pts": 0.667609,
+   "not_class_dist_along_exact_arc_true_circle": 0.667532,
+   "not_class_touch_after_rollout_end_m": 0.16761,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 79,
+   "i_omega": 11,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.171429,
+   "end_pose": [
+    0.543343,
+    0.074986,
+    0.257143
+   ],
+   "clearance_d_min": 0.107674,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.464055,
+   "reason": "kept",
+   "goal_dist_end": 1.958094,
+   "term_goal": -1.958094,
+   "term_clearance": 0.064604,
+   "term_speed": 0.146667,
+   "score": -1.746823,
+   "score_class": -1.746823,
+   "not_class_dist_along_exact_arc_40pts": 0.664133,
+   "not_class_dist_along_exact_arc_true_circle": 0.663626,
+   "not_class_touch_after_rollout_end_m": 0.114132,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 80,
+   "i_omega": 11,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.171429,
+   "end_pose": [
+    0.592737,
+    0.081803,
+    0.257143
+   ],
+   "clearance_d_min": 0.059221,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.344154,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.909016,
+   "term_goal": -1.909016,
+   "term_clearance": 0.035533,
+   "term_speed": 0.16,
+   "score": -1.713483,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.661965,
+   "not_class_dist_along_exact_arc_true_circle": 0.660855,
+   "not_class_touch_after_rollout_end_m": 0.061965,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 81,
+   "i_omega": 11,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.171429,
+   "end_pose": [
+    0.642132,
+    0.08862,
+    0.257143
+   ],
+   "clearance_d_min": 0.010946,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.147961,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.85998,
+   "term_goal": -1.85998,
+   "term_clearance": 0.006568,
+   "term_speed": 0.173333,
+   "score": -1.680079,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.660599,
+   "not_class_dist_along_exact_arc_true_circle": 0.658826,
+   "not_class_touch_after_rollout_end_m": 0.010599,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 82,
+   "i_omega": 11,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.171429,
+   "end_pose": [
+    0.691527,
+    0.095437,
+    0.257143
+   ],
+   "clearance_d_min": -0.038325,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.810989,
+   "term_goal": -1.810989,
+   "term_clearance": -0.022995,
+   "term_speed": 0.186667,
+   "score": -1.647318,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.658559,
+   "not_class_dist_along_exact_arc_true_circle": 0.657302,
+   "not_class_touch_after_rollout_end_m": -0.041442,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 83,
+   "i_omega": 11,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.171429,
+   "end_pose": [
+    0.740922,
+    0.102254,
+    0.257143
+   ],
+   "clearance_d_min": -0.087076,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.762048,
+   "term_goal": -1.762048,
+   "term_clearance": -0.052246,
+   "term_speed": 0.2,
+   "score": -1.614293,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.656947,
+   "not_class_dist_along_exact_arc_true_circle": 0.656134,
+   "not_class_touch_after_rollout_end_m": -0.093053,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 84,
+   "i_omega": 12,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.214286,
+   "end_pose": [
+    0.441506,
+    0.076437,
+    0.321429
+   ],
+   "clearance_d_min": 0.209349,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.647068,
+   "reason": "kept",
+   "goal_dist_end": 2.059913,
+   "term_goal": -2.059913,
+   "term_clearance": 0.125609,
+   "term_speed": 0.12,
+   "score": -1.814303,
+   "score_class": -1.814303,
+   "not_class_dist_along_exact_arc_40pts": 0.69479,
+   "not_class_dist_along_exact_arc_true_circle": 0.693952,
+   "not_class_touch_after_rollout_end_m": 0.24479,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 85,
+   "i_omega": 12,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.214286,
+   "end_pose": [
+    0.490562,
+    0.08493,
+    0.321429
+   ],
+   "clearance_d_min": 0.161131,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.567681,
+   "reason": "kept",
+   "goal_dist_end": 2.011232,
+   "term_goal": -2.011232,
+   "term_clearance": 0.096679,
+   "term_speed": 0.133333,
+   "score": -1.78122,
+   "score_class": -1.78122,
+   "not_class_dist_along_exact_arc_40pts": 0.683699,
+   "not_class_dist_along_exact_arc_true_circle": 0.682303,
+   "not_class_touch_after_rollout_end_m": 0.183699,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 86,
+   "i_omega": 12,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.214286,
+   "end_pose": [
+    0.539619,
+    0.093423,
+    0.321429
+   ],
+   "clearance_d_min": 0.113404,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.476244,
+   "reason": "kept",
+   "goal_dist_end": 1.962606,
+   "term_goal": -1.962606,
+   "term_clearance": 0.068043,
+   "term_speed": 0.146667,
+   "score": -1.747897,
+   "score_class": -1.747897,
+   "not_class_dist_along_exact_arc_40pts": 0.674971,
+   "not_class_dist_along_exact_arc_true_circle": 0.674763,
+   "not_class_touch_after_rollout_end_m": 0.12497,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 87,
+   "i_omega": 12,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.214286,
+   "end_pose": [
+    0.588675,
+    0.101916,
+    0.321429
+   ],
+   "clearance_d_min": 0.064713,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.359759,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.914041,
+   "term_goal": -1.914041,
+   "term_clearance": 0.038828,
+   "term_speed": 0.16,
+   "score": -1.715213,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.66956,
+   "not_class_dist_along_exact_arc_true_circle": 0.669556,
+   "not_class_touch_after_rollout_end_m": 0.06956,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 88,
+   "i_omega": 12,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.214286,
+   "end_pose": [
+    0.637731,
+    0.110409,
+    0.321429
+   ],
+   "clearance_d_min": 0.016398,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.181096,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.865539,
+   "term_goal": -1.865539,
+   "term_clearance": 0.009839,
+   "term_speed": 0.173333,
+   "score": -1.682367,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.666014,
+   "not_class_dist_along_exact_arc_true_circle": 0.665798,
+   "not_class_touch_after_rollout_end_m": 0.016014,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 89,
+   "i_omega": 12,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.214286,
+   "end_pose": [
+    0.686787,
+    0.118902,
+    0.321429
+   ],
+   "clearance_d_min": -0.031061,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.817107,
+   "term_goal": -1.817107,
+   "term_clearance": -0.018637,
+   "term_speed": 0.186667,
+   "score": -1.649077,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.663615,
+   "not_class_dist_along_exact_arc_true_circle": 0.662996,
+   "not_class_touch_after_rollout_end_m": -0.036386,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 90,
+   "i_omega": 12,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.214286,
+   "end_pose": [
+    0.735843,
+    0.127395,
+    0.321429
+   ],
+   "clearance_d_min": -0.076672,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.76875,
+   "term_goal": -1.76875,
+   "term_clearance": -0.046003,
+   "term_speed": 0.2,
+   "score": -1.614754,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.661965,
+   "not_class_dist_along_exact_arc_true_circle": 0.660855,
+   "not_class_touch_after_rollout_end_m": -0.088035,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 91,
+   "i_omega": 13,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.257143,
+   "end_pose": [
+    0.437798,
+    0.091354,
+    0.385714
+   ],
+   "clearance_d_min": 0.214271,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.654631,
+   "reason": "kept",
+   "goal_dist_end": 2.064224,
+   "term_goal": -2.064224,
+   "term_clearance": 0.128563,
+   "term_speed": 0.12,
+   "score": -1.815662,
+   "score_class": -1.815662,
+   "not_class_dist_along_exact_arc_40pts": 0.733833,
+   "not_class_dist_along_exact_arc_true_circle": 0.730843,
+   "not_class_touch_after_rollout_end_m": 0.283833,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 92,
+   "i_omega": 13,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.257143,
+   "end_pose": [
+    0.486443,
+    0.101504,
+    0.385714
+   ],
+   "clearance_d_min": 0.166845,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.577659,
+   "reason": "kept",
+   "goal_dist_end": 2.016114,
+   "term_goal": -2.016114,
+   "term_clearance": 0.100107,
+   "term_speed": 0.133333,
+   "score": -1.782674,
+   "score_class": -1.782674,
+   "not_class_dist_along_exact_arc_40pts": 0.705898,
+   "not_class_dist_along_exact_arc_true_circle": 0.705892,
+   "not_class_touch_after_rollout_end_m": 0.205899,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 93,
+   "i_omega": 13,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.257143,
+   "end_pose": [
+    0.535087,
+    0.111654,
+    0.385714
+   ],
+   "clearance_d_min": 0.118789,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.48742,
+   "reason": "kept",
+   "goal_dist_end": 1.968083,
+   "term_goal": -1.968083,
+   "term_clearance": 0.071274,
+   "term_speed": 0.146667,
+   "score": -1.750143,
+   "score_class": -1.750143,
+   "not_class_dist_along_exact_arc_40pts": 0.692763,
+   "not_class_dist_along_exact_arc_true_circle": 0.691597,
+   "not_class_touch_after_rollout_end_m": 0.142763,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 94,
+   "i_omega": 13,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.257143,
+   "end_pose": [
+    0.583731,
+    0.121805,
+    0.385714
+   ],
+   "clearance_d_min": 0.071324,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.377688,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.920136,
+   "term_goal": -1.920136,
+   "term_clearance": 0.042794,
+   "term_speed": 0.16,
+   "score": -1.717342,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.683699,
+   "not_class_dist_along_exact_arc_true_circle": 0.682303,
+   "not_class_touch_after_rollout_end_m": 0.083699,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 95,
+   "i_omega": 13,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.257143,
+   "end_pose": [
+    0.632375,
+    0.131955,
+    0.385714
+   ],
+   "clearance_d_min": 0.024823,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.222815,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.87228,
+   "term_goal": -1.87228,
+   "term_clearance": 0.014894,
+   "term_speed": 0.173333,
+   "score": -1.684053,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.676138,
+   "not_class_dist_along_exact_arc_true_circle": 0.675825,
+   "not_class_touch_after_rollout_end_m": 0.026138,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 96,
+   "i_omega": 13,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.257143,
+   "end_pose": [
+    0.68102,
+    0.142106,
+    0.385714
+   ],
+   "clearance_d_min": -0.019965,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.824523,
+   "term_goal": -1.824523,
+   "term_clearance": -0.011979,
+   "term_speed": 0.186667,
+   "score": -1.649835,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.671106,
+   "not_class_dist_along_exact_arc_true_circle": 0.671098,
+   "not_class_touch_after_rollout_end_m": -0.028895,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 97,
+   "i_omega": 13,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.257143,
+   "end_pose": [
+    0.729664,
+    0.152256,
+    0.385714
+   ],
+   "clearance_d_min": -0.065091,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.776871,
+   "term_goal": -1.776871,
+   "term_clearance": -0.039055,
+   "term_speed": 0.2,
+   "score": -1.615926,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.667609,
+   "not_class_dist_along_exact_arc_true_circle": 0.667532,
+   "not_class_touch_after_rollout_end_m": -0.082391,
+   "braking_distance_v2_2a": 0.125
+  },
+  {
+   "index": 98,
+   "i_omega": 14,
+   "j_v": 0,
+   "v": 0.3,
+   "omega": 0.3,
+   "end_pose": [
+    0.43344,
+    0.10607,
+    0.45
+   ],
+   "clearance_d_min": 0.219981,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.663296,
+   "reason": "kept",
+   "goal_dist_end": 2.069281,
+   "term_goal": -2.069281,
+   "term_clearance": 0.131989,
+   "term_speed": 0.12,
+   "score": -1.817292,
+   "score_class": -1.817292,
+   "not_class_dist_along_exact_arc_40pts": null,
+   "not_class_dist_along_exact_arc_true_circle": null,
+   "not_class_touch_after_rollout_end_m": null,
+   "braking_distance_v2_2a": 0.045
+  },
+  {
+   "index": 99,
+   "i_omega": 14,
+   "j_v": 1,
+   "v": 0.333333,
+   "omega": 0.3,
+   "end_pose": [
+    0.4816,
+    0.117855,
+    0.45
+   ],
+   "clearance_d_min": 0.172589,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.587518,
+   "reason": "kept",
+   "goal_dist_end": 2.021838,
+   "term_goal": -2.021838,
+   "term_clearance": 0.103553,
+   "term_speed": 0.133333,
+   "score": -1.784952,
+   "score_class": -1.784952,
+   "not_class_dist_along_exact_arc_40pts": 0.749381,
+   "not_class_dist_along_exact_arc_true_circle": 0.74891,
+   "not_class_touch_after_rollout_end_m": 0.249381,
+   "braking_distance_v2_2a": 0.055555
+  },
+  {
+   "index": 100,
+   "i_omega": 14,
+   "j_v": 2,
+   "v": 0.366667,
+   "omega": 0.3,
+   "end_pose": [
+    0.52976,
+    0.129641,
+    0.45
+   ],
+   "clearance_d_min": 0.125849,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.501695,
+   "reason": "kept",
+   "goal_dist_end": 1.974501,
+   "term_goal": -1.974501,
+   "term_clearance": 0.075509,
+   "term_speed": 0.146667,
+   "score": -1.752325,
+   "score_class": -1.752325,
+   "not_class_dist_along_exact_arc_40pts": 0.71886,
+   "not_class_dist_along_exact_arc_true_circle": 0.718145,
+   "not_class_touch_after_rollout_end_m": 0.16886,
+   "braking_distance_v2_2a": 0.067222
+  },
+  {
+   "index": 101,
+   "i_omega": 14,
+   "j_v": 3,
+   "v": 0.4,
+   "omega": 0.3,
+   "end_pose": [
+    0.577919,
+    0.141427,
+    0.45
+   ],
+   "clearance_d_min": 0.080088,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.40022,
+   "reason": "kept",
+   "goal_dist_end": 1.927277,
+   "term_goal": -1.927277,
+   "term_clearance": 0.048053,
+   "term_speed": 0.16,
+   "score": -1.719224,
+   "score_class": -1.719224,
+   "not_class_dist_along_exact_arc_40pts": 0.701256,
+   "not_class_dist_along_exact_arc_true_circle": 0.701082,
+   "not_class_touch_after_rollout_end_m": 0.101256,
+   "braking_distance_v2_2a": 0.08
+  },
+  {
+   "index": 102,
+   "i_omega": 14,
+   "j_v": 4,
+   "v": 0.433333,
+   "omega": 0.3,
+   "end_pose": [
+    0.626079,
+    0.153212,
+    0.45
+   ],
+   "clearance_d_min": 0.035876,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.267866,
+   "reason": "too_fast_for_clearance",
+   "goal_dist_end": 1.880173,
+   "term_goal": -1.880173,
+   "term_clearance": 0.021526,
+   "term_speed": 0.173333,
+   "score": -1.685314,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.691447,
+   "not_class_dist_along_exact_arc_true_circle": 0.690034,
+   "not_class_touch_after_rollout_end_m": 0.041447,
+   "braking_distance_v2_2a": 0.093889
+  },
+  {
+   "index": 103,
+   "i_omega": 14,
+   "j_v": 5,
+   "v": 0.466667,
+   "omega": 0.3,
+   "end_pose": [
+    0.674239,
+    0.164998,
+    0.45
+   ],
+   "clearance_d_min": -0.008252,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.833201,
+   "term_goal": -1.833201,
+   "term_clearance": -0.004951,
+   "term_speed": 0.186667,
+   "score": -1.651486,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.683699,
+   "not_class_dist_along_exact_arc_true_circle": 0.682303,
+   "not_class_touch_after_rollout_end_m": -0.016302,
+   "braking_distance_v2_2a": 0.108889
+  },
+  {
+   "index": 104,
+   "i_omega": 14,
+   "j_v": 6,
+   "v": 0.5,
+   "omega": 0.3,
+   "end_pose": [
+    0.722399,
+    0.176783,
+    0.45
+   ],
+   "clearance_d_min": -0.051651,
+   "d_min_at_s": 1.5,
+   "v_allowed_sqrt_2a_dmin": 0.0,
+   "reason": "contact",
+   "goal_dist_end": 1.78637,
+   "term_goal": -1.78637,
+   "term_clearance": -0.030991,
+   "term_speed": 0.2,
+   "score": -1.61736,
+   "score_class": null,
+   "not_class_dist_along_exact_arc_40pts": 0.677031,
+   "not_class_dist_along_exact_arc_true_circle": 0.676625,
+   "not_class_touch_after_rollout_end_m": -0.072969,
+   "braking_distance_v2_2a": 0.125
+  }
+ ],
+ "deck_numbers": {
+  "window_v_from_0.4": [
+   0.3,
+   0.5
+  ],
+  "window_omega_from_0": [
+   -0.3,
+   0.3
+  ],
+  "upper_v_is_exactly_0.5": true,
+  "stop_dist_v0.5": 0.125,
+  "stop_dist_v0.3": 0.045,
+  "v_allowed_clearance_0.1": 0.447214,
+  "rollout_length_v0.5": 0.75,
+  "rollout_length_v0.3": 0.45,
+  "clearance_needed_for_v": {
+   "0.300000": 0.045,
+   "0.333333": 0.055555,
+   "0.366667": 0.067222,
+   "0.400000": 0.08,
+   "0.433333": 0.093889,
+   "0.466667": 0.108889,
+   "0.500000": 0.125
+  }
+ },
+ "deck_checks": [
+  {
+   "page": 81,
+   "text": "① 큰 청록 칸 로봇이 낼 수 있는 전체: v 0~0.5m/s, ω ±1.5rad/s",
+   "class": "최저_v 0.0, 최고_v 0.5, 최고_ω 1.5 (동적창.py lines 4-5)",
+   "status": "agrees"
+  },
+  {
+   "page": 81,
+   "text": "② 노란 창 0.1초 안에 낼 수 있는 곳: v 0.3~0.5, ω −0.3~0.3",
+   "class": "window v [0.3, 0.5], ω [-0.3, 0.3]",
+   "status": "agrees"
+  },
+  {
+   "page": 81,
+   "text": "③ 점 7 × 15 후보 105개",
+   "class": "np.linspace(..., 7) × np.linspace(..., 15) = 105",
+   "status": "agrees"
+  },
+  {
+   "page": 81,
+   "text": "④ 빨간 점 지금 속도 (v 0.4, ω 0.0)",
+   "class": "b09: dwa(np.zeros(3), 0.4, 0.0, ...); (0.4, 0.0) is itself candidate 52 and is dropped as too fast (d_min 0.0533 < v²/2a 0.08)",
+   "status": "agrees"
+  },
+  {
+   "page": 81,
+   "text": "⑤ 0.4m/s로 달리는 로봇은 가속 한계 1.0m/s² 때문에 0.1초 뒤에 0이나 0.5m/s를 낼 수 없다",
+   "class": "window top min(0.5, 0.4 + 1.0 × 0.1) = 0.5 exactly; 0.5 is the top row of the 105; 0 is below the window bottom 0.3",
+   "status": "half wrong: 0 is right, 0.5 is reachable (claim a)"
+  },
+  {
+   "page": 81,
+   "text": "⑥ 1.5초 앞까지 ... 로봇은 105개를 모두 굴린다",
+   "class": "내다볼_초 1.5, 굴림_간격 0.1: 15 points per candidate, 105 rollouts",
+   "status": "agrees"
+  },
+  {
+   "page": 82,
+   "text": "가속_v, 가속_ω = 1.0, 3.0; 내다볼_초, 굴림_간격 = 1.5, 0.1; 무게 1.0, 0.6, 0.4; 3m 안만",
+   "class": "동적창.py lines 6, 8, 10 and line 32 (norm < 3.0)",
+   "status": "agrees"
+  },
+  {
+   "page": 83,
+   "text": "v 창 0.4 ± 1.0 × 0.1 = 0.3~0.5m/s; ω 창 ± 3.0 × 0.1 = ±0.3rad/s",
+   "class": "0.3~0.5 and -0.3~0.3",
+   "status": "agrees"
+  },
+  {
+   "page": 83,
+   "text": "멈춤 거리 v 0.5 → 0.125m · v 0.3 → 0.045m; 여유 0.1m면 0.447m/s",
+   "class": "0.125, 0.045, 0.447214",
+   "status": "agrees"
+  },
+  {
+   "page": 83,
+   "text": "멈춤 거리는 많아야 0.125m인데 1.5초 궤적은 0.75m까지 간다",
+   "class": "v 0.5 × 1.5 s = 0.75 m (Euler steps of 0.05 m, 15 of them)",
+   "status": "agrees"
+  },
+  {
+   "page": 83,
+   "text": "후보 하나 = 원호 하나 ... 반지름 v/ω인 원 위를 간다",
+   "class": "Euler points lie on a circle of radius vΔt/(2 sin(ωΔt/2)) (1.33338 for (0.4, -0.3); v/ω 1.33333), turned by ωΔt/2 = 0.015 rad; end points within 11.2 mm of the exact arcs",
+   "status": "agrees to within 1.2 cm (the code steps the arc by Euler: turn first, then move)"
+  },
+  {
+   "page": 84,
+   "text": "105개 후보 중 56개를 버리고 오른쪽으로 비켰다 (그림: 빨강 56, 초록 49, v 0.4 ω -0.3)",
+   "class": "56 dropped (28 contact + 28 too fast), 49 kept, choice {'v': 0.4, 'omega': -0.3}",
+   "status": "agrees"
+  },
+  {
+   "page": 84,
+   "text": "왜 아래로? 기둥 중심이 y 0.05로 길보다 조금 위라 아래쪽 여유가 더 크다",
+   "class": "(0.4, -0.3): d_min 0.106384; mirror (0.4, +0.3): d_min 0.080088; same goal and speed terms; the score gap 0.015778 is the clearance term only",
+   "status": "agrees"
+  },
+  {
+   "page": 85,
+   "text": "순수 추종은 11번 모두, DWA는 1번 부딪혔다",
+   "class": "b10 run: 순수 추종만: 11번 중 부딪힘 11번, 걸린 시간 17.1~17.1초, 가장 깊이 겹친 여유 -0.400m, 그 순간 로봇 속도 0.40m/s / DWA   : 11번 중 부딪힘 1번, 걸린 시간 16.9~18.7초, 가장 깊이 겹친 여유 -0.161m, 그 순간 로봇 속도 0.00m/s",
+   "status": "agrees (page 96 output identical)"
+  },
+  {
+   "page": 87,
+   "text": "기둥을 y −0.05로, 지금 속도 0.2; ω + 왼쪽, − 오른쪽",
+   "class": "lab23c run: 기둥 y +0.05, 지금 v 0.4: 버린 후보 56/105, 고른 v 0.400, ω -0.300 → 오른쪽(시계) / 기둥 y -0.05, 지금 v 0.4: 버린 후보 56/105, 고른 v 0.400, ω +0.300 → 왼쪽(반시계) / 기둥 y +0.05, 지금 v 0.2: 버린 후보 0/105, 고른 v 0.300, ω -0.171 → 오른쪽(시계)",
+   "status": "agrees; sign rule matches the code"
+  },
+  {
+   "page": 92,
+   "text": "v 창 = 지금 v ± a·Δt, ω 창 = 지금 ω ± α·Δt; 대입 0.4 ± 0.1 = 0.3~0.5m/s, ω ±0.3rad/s",
+   "class": "동적창.py lines 28-29 (clipped to the limits)",
+   "status": "agrees"
+  },
+  {
+   "page": 93,
+   "text": "멈춤 거리 = v²/(2a); 0.5 → 0.125m, 0.3 → 0.045m",
+   "class": "same",
+   "status": "agrees"
+  },
+  {
+   "page": 94,
+   "text": "v ≤ √(2·a·여유); 여유 0.1m → 0.447m/s",
+   "class": "동적창.py line 39",
+   "status": "agrees"
+  },
+  {
+   "page": 96,
+   "text": "창 안의 후보 105개 중 버린 것 56개 / 고른 명령: v 0.400m/s, ω -0.300rad/s",
+   "class": "b09 run: 창 안의 후보 105개 중 버린 것 56개 / 고른 명령: v 0.400m/s, ω -0.300rad/s",
+   "status": "agrees"
+  },
+  {
+   "page": 98,
+   "text": "멈춤 거리 ... v²/2a 0.125m",
+   "class": "0.125",
+   "status": "agrees"
+  }
+ ],
+ "variations_p87": {
+  "source": "lab23c_dwa_pillar.py (three separate cases) and one more with both changes at once",
+  "pillar_y_-0.05": {
+   "window_v": [
+    0.3,
+    0.5
+   ],
+   "window_omega": [
+    -0.3,
+    0.3
+   ],
+   "n_dropped": 56,
+   "n_contact": 28,
+   "n_too_fast": 28,
+   "per_v_from_bottom": [
+    {
+     "v": 0.3,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.333333,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.366667,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.4,
+     "kept": 4,
+     "contact": 0,
+     "too_fast": 11
+    },
+    {
+     "v": 0.433333,
+     "kept": 0,
+     "contact": 0,
+     "too_fast": 15
+    },
+    {
+     "v": 0.466667,
+     "kept": 0,
+     "contact": 13,
+     "too_fast": 2
+    },
+    {
+     "v": 0.5,
+     "kept": 0,
+     "contact": 15,
+     "too_fast": 0
+    }
+   ],
+   "choice": {
+    "v": 0.4,
+    "omega": 0.3
+   }
+  },
+  "start_v_0.2": {
+   "window_v": [
+    0.1,
+    0.3
+   ],
+   "window_omega": [
+    -0.3,
+    0.3
+   ],
+   "n_dropped": 0,
+   "n_contact": 0,
+   "n_too_fast": 0,
+   "per_v_from_bottom": [
+    {
+     "v": 0.1,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.133333,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.166667,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.2,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.233333,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.266667,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    },
+    {
+     "v": 0.3,
+     "kept": 15,
+     "contact": 0,
+     "too_fast": 0
+    }
+   ],
+   "choice": {
+    "v": 0.3,
+    "omega": -0.171429
+   }
+  },
+  "both_changes": {
+   "n_dropped": 0,
+   "choice": {
+    "v": 0.3,
+    "omega": 0.171429
+   },
+   "window_v": [
+    0.1,
+    0.3
+   ],
+   "runner_up": [
+    0.3,
+    0.214286
+   ]
+  }
+ },
+ "one_cycle_later": {
+  "pose": [
+   0.039994,
+   -0.0006,
+   -0.03
+  ],
+  "pose_one_exact_step": [
+   0.039994,
+   -0.0006,
+   -0.03
+  ],
+  "window_v": [
+   0.3,
+   0.5
+  ],
+  "window_omega": [
+   -0.6,
+   0.0
+  ],
+  "n_dropped": 44,
+  "n_contact": 20,
+  "n_too_fast": 24,
+  "per_v_from_bottom": [
+   {
+    "v": 0.3,
+    "kept": 15,
+    "contact": 0,
+    "too_fast": 0
+   },
+   {
+    "v": 0.333333,
+    "kept": 15,
+    "contact": 0,
+    "too_fast": 0
+   },
+   {
+    "v": 0.366667,
+    "kept": 14,
+    "contact": 0,
+    "too_fast": 1
+   },
+   {
+    "v": 0.4,
+    "kept": 8,
+    "contact": 0,
+    "too_fast": 7
+   },
+   {
+    "v": 0.433333,
+    "kept": 5,
+    "contact": 4,
+    "too_fast": 6
+   },
+   {
+    "v": 0.466667,
+    "kept": 3,
+    "contact": 7,
+    "too_fast": 5
+   },
+   {
+    "v": 0.5,
+    "kept": 1,
+    "contact": 9,
+    "too_fast": 5
+   }
+  ],
+  "choice": {
+   "v": 0.5,
+   "omega": -0.6
+  },
+  "how": "pose after 0.1 s of (0.4, -0.3) moved by 유니사이클_걸음 in ten 0.01 s steps (as b10 does), current velocity (0.4, -0.3)"
+ },
+ "horizon_3s": {
+  "n_dropped": 104,
+  "n_contact": 99,
+  "n_too_fast": 5,
+  "per_v_from_bottom": [
+   {
+    "v": 0.3,
+    "kept": 1,
+    "contact": 12,
+    "too_fast": 2
+   },
+   {
+    "v": 0.333333,
+    "kept": 0,
+    "contact": 13,
+    "too_fast": 2
+   },
+   {
+    "v": 0.366667,
+    "kept": 0,
+    "contact": 14,
+    "too_fast": 1
+   },
+   {
+    "v": 0.4,
+    "kept": 0,
+    "contact": 15,
+    "too_fast": 0
+   },
+   {
+    "v": 0.433333,
+    "kept": 0,
+    "contact": 15,
+    "too_fast": 0
+   },
+   {
+    "v": 0.466667,
+    "kept": 0,
+    "contact": 15,
+    "too_fast": 0
+   },
+   {
+    "v": 0.5,
+    "kept": 0,
+    "contact": 15,
+    "too_fast": 0
+   }
+  ],
+  "choice": {
+   "v": 0.3,
+   "omega": -0.3
+  },
+  "rollout_steps": 30,
+  "how": "동적창.내다볼_초 set to 3.0 for one call"
+ },
+ "closed_loop": {
+  "b10_style": {
+   "stop_time_s": 7.81,
+   "n_dwa_calls": 79,
+   "final_pose": [
+    2.415362,
+    -0.052264,
+    0.531857
+   ],
+   "final_heading_deg": 30.47317,
+   "final_goal_dist": 0.099474,
+   "min_gap_true_circle_every_0.01s": {
+    "t": 2.59,
+    "gap": 0.046524
+   },
+   "min_gap_true_circle_at_cycle_starts": {
+    "t": 2.6,
+    "gap": 0.046526
+   },
+   "min_gap_40_points_every_0.01s": {
+    "t": 2.54,
+    "gap": 0.046632
+   },
+   "min_gap_40_points_at_cycle_starts": {
+    "t": 2.5,
+    "gap": 0.046789
+   },
+   "any_blocked": false,
+   "commands_first10": [
+    [
+     0.0,
+     0.4,
+     -0.3
+    ],
+    [
+     0.1,
+     0.5,
+     -0.6
+    ],
+    [
+     0.2,
+     0.5,
+     -0.6
+    ],
+    [
+     0.3,
+     0.5,
+     -0.6
+    ],
+    [
+     0.4,
+     0.5,
+     -0.6
+    ],
+    [
+     0.5,
+     0.5,
+     -0.6
+    ],
+    [
+     0.6,
+     0.483333,
+     -0.557143
+    ],
+    [
+     0.7,
+     0.461111,
+     -0.471429
+    ],
+    [
+     0.8,
+     0.430556,
+     -0.385714
+    ],
+    [
+     0.9,
+     0.415278,
+     -0.342857
+    ]
+   ]
+  },
+  "check_per_cycle": {
+   "stop_time_s": 7.9,
+   "n_dwa_calls": 79,
+   "final_pose": [
+    2.421669,
+    -0.048537,
+    0.535714
+   ],
+   "final_heading_deg": 30.694168,
+   "final_goal_dist": 0.09215,
+   "min_gap_true_circle_every_0.01s": {
+    "t": 2.59,
+    "gap": 0.046524
+   },
+   "min_gap_true_circle_at_cycle_starts": {
+    "t": 2.6,
+    "gap": 0.046526
+   },
+   "min_gap_40_points_every_0.01s": {
+    "t": 2.54,
+    "gap": 0.046632
+   },
+   "min_gap_40_points_at_cycle_starts": {
+    "t": 2.5,
+    "gap": 0.046789
+   },
+   "any_blocked": false,
+   "commands_first10": [
+    [
+     0.0,
+     0.4,
+     -0.3
+    ],
+    [
+     0.1,
+     0.5,
+     -0.6
+    ],
+    [
+     0.2,
+     0.5,
+     -0.6
+    ],
+    [
+     0.3,
+     0.5,
+     -0.6
+    ],
+    [
+     0.4,
+     0.5,
+     -0.6
+    ],
+    [
+     0.5,
+     0.5,
+     -0.6
+    ],
+    [
+     0.6,
+     0.483333,
+     -0.557143
+    ],
+    [
+     0.7,
+     0.461111,
+     -0.471429
+    ],
+    [
+     0.8,
+     0.430556,
+     -0.385714
+    ],
+    [
+     0.9,
+     0.415278,
+     -0.342857
+    ]
+   ]
+  },
+  "details": {
+   "how": "loop of b10_dwa_vs_pp.py (dwa every 0.1 s, current velocity = last command, 유니사이클_걸음 in 0.01 s steps, stop within 0.1 m) on the b09 scene, start v 0.4",
+   "stop_t": 7.81,
+   "min_y": -0.4552446947840821,
+   "max_y": 0.0,
+   "gap_min_true_circle": 0.046524347672099176,
+   "gap_min_t": 2.59,
+   "pose_at_gap_min": [
+    0.8935703418221278,
+    -0.40157859122833806,
+    -0.42857142857144215
+   ],
+   "passes": "below the pillar",
+   "y_at_x_1.1": -0.45319855042391743,
+   "v_max_cmd": 0.5,
+   "first_time_v_0.5": 0.1,
+   "omega_range_cmd": [
+    -0.6000000000000001,
+    0.5571428571428576
+   ],
+   "path_length_m": 2.6017414571334405,
+   "last5_cmds": [
+    [
+     7.4,
+     0.1101851851851852,
+     0.04285714285714309
+    ],
+    [
+     7.5,
+     0.07685185185185187,
+     0.04285714285714309
+    ],
+    [
+     7.6,
+     0.08842592592592594,
+     0.04285714285714309
+    ],
+    [
+     7.7,
+     0.06280864197530865,
+     0.04285714285714309
+    ],
+    [
+     7.8,
+     0.08140432098765432,
+     0.04285714285714309
+    ]
+   ]
+  },
+  "discarded_per_cycle": [
+   56,
+   44,
+   32,
+   31,
+   31,
+   29,
+   28,
+   30,
+   40,
+   48,
+   51,
+   57,
+   55,
+   59,
+   58,
+   61,
+   62,
+   55,
+   57,
+   61,
+   64,
+   60,
+   62,
+   57,
+   62,
+   61,
+   67,
+   67,
+   74,
+   74,
+   73,
+   68,
+   62,
+   49,
+   47,
+   45,
+   30,
+   45,
+   30,
+   30,
+   15,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "commands_all_t_v_omega": [
+   [
+    0.0,
+    0.4,
+    -0.3
+   ],
+   [
+    0.1,
+    0.5,
+    -0.6
+   ],
+   [
+    0.2,
+    0.5,
+    -0.6
+   ],
+   [
+    0.3,
+    0.5,
+    -0.6
+   ],
+   [
+    0.4,
+    0.5,
+    -0.6
+   ],
+   [
+    0.5,
+    0.5,
+    -0.6
+   ],
+   [
+    0.6,
+    0.483333,
+    -0.557143
+   ],
+   [
+    0.7,
+    0.461111,
+    -0.471429
+   ],
+   [
+    0.8,
+    0.430556,
+    -0.385714
+   ],
+   [
+    0.9,
+    0.415278,
+    -0.342857
+   ],
+   [
+    1.0,
+    0.407639,
+    -0.3
+   ],
+   [
+    1.1,
+    0.403819,
+    -0.3
+   ],
+   [
+    1.2,
+    0.369213,
+    -0.171429
+   ],
+   [
+    1.3,
+    0.369213,
+    -0.171429
+   ],
+   [
+    1.4,
+    0.33588,
+    -0.042857
+   ],
+   [
+    1.5,
+    0.33588,
+    -0.042857
+   ],
+   [
+    1.6,
+    0.33588,
+    -0.085714
+   ],
+   [
+    1.7,
+    0.33588,
+    -0.042857
+   ],
+   [
+    1.8,
+    0.302546,
+    0.128571
+   ],
+   [
+    1.9,
+    0.302546,
+    0.171429
+   ],
+   [
+    2.0,
+    0.302546,
+    0.171429
+   ],
+   [
+    2.1,
+    0.302546,
+    0.214286
+   ],
+   [
+    2.2,
+    0.302546,
+    0.214286
+   ],
+   [
+    2.3,
+    0.302546,
+    0.3
+   ],
+   [
+    2.4,
+    0.302546,
+    0.342857
+   ],
+   [
+    2.5,
+    0.302546,
+    0.428571
+   ],
+   [
+    2.6,
+    0.302546,
+    0.471429
+   ],
+   [
+    2.7,
+    0.302546,
+    0.557143
+   ],
+   [
+    2.8,
+    0.302546,
+    0.557143
+   ],
+   [
+    2.9,
+    0.302546,
+    0.557143
+   ],
+   [
+    3.0,
+    0.302546,
+    0.514286
+   ],
+   [
+    3.1,
+    0.302546,
+    0.471429
+   ],
+   [
+    3.2,
+    0.302546,
+    0.428571
+   ],
+   [
+    3.3,
+    0.33588,
+    0.385714
+   ],
+   [
+    3.4,
+    0.33588,
+    0.385714
+   ],
+   [
+    3.5,
+    0.33588,
+    0.342857
+   ],
+   [
+    3.6,
+    0.369213,
+    0.3
+   ],
+   [
+    3.7,
+    0.369213,
+    0.3
+   ],
+   [
+    3.8,
+    0.402546,
+    0.257143
+   ],
+   [
+    3.9,
+    0.434182,
+    0.257143
+   ],
+   [
+    4.0,
+    0.472364,
+    0.214286
+   ],
+   [
+    4.1,
+    0.5,
+    0.214286
+   ],
+   [
+    4.2,
+    0.5,
+    0.214286
+   ],
+   [
+    4.3,
+    0.5,
+    0.214286
+   ],
+   [
+    4.4,
+    0.5,
+    0.171429
+   ],
+   [
+    4.5,
+    0.5,
+    0.171429
+   ],
+   [
+    4.6,
+    0.5,
+    0.171429
+   ],
+   [
+    4.7,
+    0.5,
+    0.171429
+   ],
+   [
+    4.8,
+    0.5,
+    0.128571
+   ],
+   [
+    4.9,
+    0.5,
+    0.128571
+   ],
+   [
+    5.0,
+    0.483333,
+    0.128571
+   ],
+   [
+    5.1,
+    0.461111,
+    0.128571
+   ],
+   [
+    5.2,
+    0.430556,
+    0.128571
+   ],
+   [
+    5.3,
+    0.415278,
+    0.128571
+   ],
+   [
+    5.4,
+    0.376852,
+    0.085714
+   ],
+   [
+    5.5,
+    0.343519,
+    0.085714
+   ],
+   [
+    5.6,
+    0.310185,
+    0.085714
+   ],
+   [
+    5.7,
+    0.310185,
+    0.085714
+   ],
+   [
+    5.8,
+    0.276852,
+    0.085714
+   ],
+   [
+    5.9,
+    0.276852,
+    0.085714
+   ],
+   [
+    6.0,
+    0.243519,
+    0.085714
+   ],
+   [
+    6.1,
+    0.243519,
+    0.085714
+   ],
+   [
+    6.2,
+    0.210185,
+    0.085714
+   ],
+   [
+    6.3,
+    0.210185,
+    0.085714
+   ],
+   [
+    6.4,
+    0.176852,
+    0.042857
+   ],
+   [
+    6.5,
+    0.176852,
+    0.042857
+   ],
+   [
+    6.6,
+    0.176852,
+    0.042857
+   ],
+   [
+    6.7,
+    0.143519,
+    0.042857
+   ],
+   [
+    6.8,
+    0.143519,
+    0.042857
+   ],
+   [
+    6.9,
+    0.143519,
+    0.042857
+   ],
+   [
+    7.0,
+    0.110185,
+    0.042857
+   ],
+   [
+    7.1,
+    0.110185,
+    0.042857
+   ],
+   [
+    7.2,
+    0.110185,
+    0.042857
+   ],
+   [
+    7.3,
+    0.110185,
+    0.042857
+   ],
+   [
+    7.4,
+    0.110185,
+    0.042857
+   ],
+   [
+    7.5,
+    0.076852,
+    0.042857
+   ],
+   [
+    7.6,
+    0.088426,
+    0.042857
+   ],
+   [
+    7.7,
+    0.062809,
+    0.042857
+   ],
+   [
+    7.8,
+    0.081404,
+    0.042857
+   ]
+  ]
+ },
+ "not_class_paper_rule": {
+  "how": "not class code: exact circular arcs from (0,0,0); dist = arc length to the first point where the centre is within 0.2 m of one of the 40 pillar points (and, separately, within 0.45 m of the pillar centre); eq. (14) with v_b' = 1.0 m/s^2 and w_b' = 3.0 rad/s^2",
+  "min_dist_40pts": 0.65182,
+  "min_dist_true_circle": 0.651336,
+  "argmin_40pts": [
+   [
+    0.5,
+    0.085714
+   ]
+  ],
+  "argmin_true_circle": [
+   [
+    0.333333,
+    0.042857
+   ],
+   [
+    0.366667,
+    0.042857
+   ]
+  ],
+  "n_no_contact_full_circle_40pts": 5,
+  "no_contact_full_circle_40pts": [
+   [
+    0.3,
+    -0.3
+   ],
+   [
+    0.333333,
+    -0.3
+   ],
+   [
+    0.366667,
+    -0.3
+   ],
+   [
+    0.3,
+    -0.257143
+   ],
+   [
+    0.3,
+    0.3
+   ]
+  ],
+  "n_no_contact_full_circle_true": 5,
+  "no_contact_full_circle_true": [
+   [
+    0.3,
+    -0.3
+   ],
+   [
+    0.333333,
+    -0.3
+   ],
+   [
+    0.366667,
+    -0.3
+   ],
+   [
+    0.3,
+    -0.257143
+   ],
+   [
+    0.3,
+    0.3
+   ]
+  ],
+  "n_dropped_v_rule": 0,
+  "n_dropped_w_rule_as_printed": 0,
+  "n_dropped_w_rule_angle_version": 0,
+  "n_contact_within_1.5s_exact_arc": 28,
+  "sampled_check_max_abs_diff_m": 0.000191,
+  "label": "not class code: computed separately in this stage; kept apart from the class numbers"
+ },
+ "not_class_exact_arcs": {
+  "how": "not class code: 후보_굴리기 replaced by exact arcs (class 유니사이클_걸음, 0.1 s steps) for one dwa() call on the page 81 scene",
+  "n_dropped": 57,
+  "n_contact": 28,
+  "n_too_fast": 29,
+  "per_v_from_bottom": [
+   15,
+   15,
+   15,
+   3,
+   0,
+   0,
+   0
+  ],
+  "choice": {
+   "v": 0.4,
+   "omega": -0.3
+  },
+  "runner_up": [
+   0.4,
+   -0.257143
+  ],
+  "reasons_that_change": [
+   [
+    0.4,
+    0.3,
+    "kept",
+    "too_fast_for_clearance"
+   ]
+  ],
+  "end_point_diff_max_m": 0.011155457551375996,
+  "end_point_diff_mean_m": 0.004776935400359037,
+  "label": "not class code: computed separately in this stage; kept apart from the class numbers"
+ },
+ "not_class_euler_circle": {
+  "fit_centre": [
+   -0.02000000000000023,
+   -1.3332333318333012
+  ],
+  "fit_radius": 1.3333833346458643,
+  "radius_formula": 1.3333833346458648,
+  "v_over_w": 1.3333333333333335,
+  "exact_arc_centre": [
+   0.0,
+   -1.3333333333333335
+  ],
+  "centre_turned_by_rad": -0.015000000000000173,
+  "half_turn_w_dt": 0.015,
+  "max_residual": 2.220446049250313e-16,
+  "label": "not class code: computed separately in this stage; kept apart from the class numbers"
+ },
+ "not_class_euler_vs_exact_choice_end": {
+  "euler": [
+   0.577919,
+   -0.141427,
+   -0.45
+  ],
+  "exact": [
+   0.579954,
+   -0.132737,
+   -0.45
+  ],
+  "diff_m": 0.008924
+ },
+ "too_fast_analysis": {
+  "label": "not class code: computed separately in this stage; kept apart from the class numbers (exact arcs for the distance along the path)",
+  "n": 28,
+  "d_min_at_rollout_end": 28,
+  "touch_later_on_exact_arc": 28,
+  "touch_beyond_rollout_end_m": [
+   0.001966,
+   0.106961
+  ],
+  "braking_now_would_hit": 0,
+  "braking_at_rollout_end_would_hit": 25,
+  "kept_with_d_min_at_end": 49,
+  "kept_that_touch_later": 44
+ },
+ "b09_grey_fan": {
+  "n": 78,
+  "v": [
+   0.0,
+   0.1,
+   0.2,
+   0.30000000000000004,
+   0.4,
+   0.5
+  ],
+  "omega": [
+   -1.5,
+   -1.25,
+   -1.0,
+   -0.75,
+   -0.5,
+   -0.25,
+   0.0,
+   0.25,
+   0.5,
+   0.75,
+   1.0,
+   1.25,
+   1.5
+  ]
+ },
+ "compare_hermes_handoff": [
+  {
+   "hermes": "매개변수 vMax 0.5, vMin 0, wMax 1.5, 1.0 m/s², 3.0 rad/s², 주기 0.1 s, 1.5 s (0.1 s × 15), 몸 반지름 0.2 m, 센서 거리 3.0 m, 여유 상한 0.5 m, 7 × 15, 무게 1.0/0.6/0.4",
+   "ours": {
+    "v_max": 0.5,
+    "v_min": 0.0,
+    "omega_max": 1.5,
+    "acc_v": 1.0,
+    "acc_omega": 3.0,
+    "cycle_s": 0.1,
+    "horizon_s": 1.5,
+    "rollout_step_s": 0.1,
+    "rollout_steps": 15,
+    "body_radius": 0.2,
+    "weights": {
+     "목표": 1.0,
+     "여유": 0.6,
+     "속도": 0.4
+    },
+    "sensing_range_m": 3.0,
+    "clearance_cap_m": 0.5,
+    "clearance_if_no_obstacle": 3.0,
+    "grid": [
+     7,
+     15
+    ]
+   },
+   "same": true
+  },
+  {
+   "hermes": "윈도 v 0.300~0.500, ω -0.300~0.300; 격자 간격 0.0333 m/s, 0.0429 rad/s",
+   "ours": [
+    [
+     0.3,
+     0.5
+    ],
+    [
+     -0.3,
+     0.3
+    ],
+    0.033333,
+    0.042857
+   ],
+   "same": true
+  },
+  {
+   "hermes": "버린 후보 56 = 닿음 28 + 가까움 28; v 열마다 남은 후보 15, 15, 15, 4, 0, 0, 0",
+   "ours": [
+    56,
+    28,
+    28,
+    [
+     15,
+     15,
+     15,
+     4,
+     0,
+     0,
+     0
+    ]
+   ],
+   "same": true
+  },
+  {
+   "hermes": "고른 (0.400, -0.300): 여유 0.106 m, 끝점-목표 1.927 m, 점수 -1.7034; 2위 (0.400, -0.257) -1.7037, 차이 0.0002",
+   "ours": [
+    0.106384,
+    1.927277,
+    -1.703446,
+    [
+     0.4,
+     -0.257143,
+     -1.703666
+    ],
+    0.00022
+   ],
+   "same": true
+  },
+  {
+   "hermes": "(0.5, 0): 여유 -0.096 m, 직선을 따라 0.653 m에서 닿음",
+   "ours": [
+    -0.096348,
+    {
+     "40_points": 0.653375,
+     "true_circle": 0.652786,
+     "true_circle_formula": "1.1 - sqrt(0.45^2 - 0.05^2) = 1.1 - sqrt(0.2)"
+    }
+   ],
+   "same": true,
+   "note": "0.653375 with the 40 outline points, 0.652786 with the true circle; both round to 0.653"
+  },
+  {
+   "hermes": "(0.433, -0.300): 여유 0.067 m, √(2 × 1.0 × 0.067) = 0.365 < 0.433, 가까움으로 버림",
+   "ours": [
+    0.066711,
+    0.365269
+   ],
+   "same": true
+  },
+  {
+   "hermes": "논문 식 (14)로는 하나도 버리지 않음; dist 최소 0.652 m; 한 바퀴 돌아도 닿지 않는 원호 5개; 0.5 m/s 제동 거리 0.125 m",
+   "ours": [
+    0,
+    0,
+    0.65182,
+    5,
+    0.125
+   ],
+   "same": true,
+   "note": "0.65182 with the 40 points (Hermes's model); 0.651336 with the true circle"
+  },
+  {
+   "hermes": "기둥 y -0.05: 56개, (0.400, +0.300); 처음 v 0.2: 윈도 v 0.1~0.3, 0개, (0.300, -0.171)",
+   "ours": [
+    56,
+    {
+     "v": 0.4,
+     "omega": 0.3
+    },
+    [
+     0.1,
+     0.3
+    ],
+    0,
+    {
+     "v": 0.3,
+     "omega": -0.171429
+    }
+   ],
+   "same": true
+  },
+  {
+   "hermes": "한 주기 뒤: 윈도 ω -0.6~0, 44개, (0.5, -0.6)",
+   "ours": [
+    [
+     -0.6,
+     0.0
+    ],
+    44,
+    {
+     "v": 0.5,
+     "omega": -0.6
+    }
+   ],
+   "same": true
+  },
+  {
+   "hermes": "3 s: 104개, (0.300, -0.300)",
+   "ours": [
+    104,
+    {
+     "v": 0.3,
+     "omega": -0.3
+    }
+   ],
+   "same": true
+  },
+  {
+   "hermes": "폐루프: 79번째 주기(7.9 s), (2.422, -0.049), 30.7°, 가장 가까울 때 0.047 m",
+   "ours": {
+    "per_cycle_check": {
+     "stop_time_s": 7.9,
+     "n_dwa_calls": 79,
+     "final_pose": [
+      2.421669,
+      -0.048537,
+      0.535714
+     ],
+     "final_heading_deg": 30.694168
+    },
+    "b10_check_every_0.01s": {
+     "stop_time_s": 7.81,
+     "n_dwa_calls": 79,
+     "final_pose": [
+      2.415362,
+      -0.052264,
+      0.531857
+     ],
+     "final_heading_deg": 30.47317
+    },
+    "gap_40pts_cycle_boundaries": {
+     "t": 2.5,
+     "gap": 0.046789
+    },
+    "gap_true_circle_every_0.01s": {
+     "t": 2.59,
+     "gap": 0.046524
+    }
+   },
+   "same": true,
+   "note": "Hermes checks arrival once per cycle (7.9 s); b10 checks every 0.01 s and stops at 7.81 s with the same 79 dwa() calls. Gap 0.046789 at cycle boundaries to the 40 points (Hermes's measure), 0.046524 every 0.01 s to the true circle; both 0.047."
+  }
+ ],
+ "compare_octave_fixtures": {
+  "scenarios": [
+   {
+    "name": "deck",
+    "window_ours": [
+     0.30000000000000004,
+     0.5,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 3,
+    "best_fx": 3,
+    "command_ours": [
+     0.4,
+     -0.30000000000000004
+    ],
+    "command_fx": [
+     0.4,
+     -0.30000000000000004
+    ],
+    "counts_ours": [
+     28,
+     28
+    ],
+    "counts_fx": [
+     28,
+     28
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.2401191185062999e-13,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "pillar-below",
+    "window_ours": [
+     0.30000000000000004,
+     0.5,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 101,
+    "best_fx": 101,
+    "command_ours": [
+     0.4,
+     0.30000000000000004
+    ],
+    "command_fx": [
+     0.4,
+     0.30000000000000004
+    ],
+    "counts_ours": [
+     28,
+     28
+    ],
+    "counts_fx": [
+     28,
+     28
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.2401191185062999e-13,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "slow",
+    "window_ours": [
+     0.1,
+     0.30000000000000004,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 27,
+    "best_fx": 27,
+    "command_ours": [
+     0.30000000000000004,
+     -0.17142857142857146
+    ],
+    "command_fx": [
+     0.30000000000000004,
+     -0.17142857142857146
+    ],
+    "counts_ours": [
+     0,
+     0
+    ],
+    "counts_fx": [
+     0,
+     0
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.965094753586527e-14,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "clipped",
+    "window_ours": [
+     0.0,
+     0.15000000000000002,
+     1.0999999999999999,
+     1.5
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 6,
+    "best_fx": 6,
+    "command_ours": [
+     0.15000000000000002,
+     1.0999999999999999
+    ],
+    "command_fx": [
+     0.15000000000000002,
+     1.0999999999999999
+    ],
+    "counts_ours": [
+     0,
+     0
+    ],
+    "counts_fx": [
+     0,
+     0
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 0.0,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "blocked",
+    "window_ours": [
+     0.4,
+     0.5,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": -1,
+    "best_fx": -1,
+    "command_ours": [
+     0.0,
+     0.0
+    ],
+    "command_fx": [
+     0,
+     0
+    ],
+    "counts_ours": [
+     105,
+     0
+    ],
+    "counts_fx": [
+     105,
+     0
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": true,
+    "blocked_fx": true,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 7.639722188201858e-14,
+    "paper_discarded_ours": 60,
+    "paper_discarded_fx": 60
+   },
+   {
+    "name": "acc-v-2",
+    "window_ours": [
+     0.2,
+     0.5,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 4,
+    "best_fx": 4,
+    "command_ours": [
+     0.4,
+     -0.30000000000000004
+    ],
+    "command_fx": [
+     0.4,
+     -0.30000000000000004
+    ],
+    "counts_ours": [
+     24,
+     6
+    ],
+    "counts_fx": [
+     24,
+     6
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.2401191185062999e-13,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "acc-w-6",
+    "window_ours": [
+     0.30000000000000004,
+     0.5,
+     -0.6000000000000001,
+     0.6000000000000001
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 6,
+    "best_fx": 6,
+    "command_ours": [
+     0.5,
+     -0.6000000000000001
+    ],
+    "command_fx": [
+     0.5,
+     -0.6000000000000001
+    ],
+    "counts_ours": [
+     14,
+     28
+    ],
+    "counts_fx": [
+     14,
+     28
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.7763568394002505e-14,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "period-0.2",
+    "window_ours": [
+     0.2,
+     0.5,
+     -0.6000000000000001,
+     0.6000000000000001
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 6,
+    "best_fx": 6,
+    "command_ours": [
+     0.5,
+     -0.6000000000000001
+    ],
+    "command_fx": [
+     0.5,
+     -0.6000000000000001
+    ],
+    "counts_ours": [
+     12,
+     20
+    ],
+    "counts_fx": [
+     12,
+     20
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.099120794378905e-14,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "horizon-3",
+    "window_ours": [
+     0.30000000000000004,
+     0.5,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 0,
+    "best_fx": 0,
+    "command_ours": [
+     0.30000000000000004,
+     -0.30000000000000004
+    ],
+    "command_fx": [
+     0.30000000000000004,
+     -0.30000000000000004
+    ],
+    "counts_ours": [
+     99,
+     5
+    ],
+    "counts_fx": [
+     99,
+     5
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.2401191185062999e-13,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "horizon-0.5",
+    "window_ours": [
+     0.30000000000000004,
+     0.5,
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 20,
+    "best_fx": 20,
+    "command_ours": [
+     0.5,
+     -0.2142857142857143
+    ],
+    "command_fx": [
+     0.5,
+     -0.2142857142857143
+    ],
+    "counts_ours": [
+     0,
+     0
+    ],
+    "counts_fx": [
+     0,
+     0
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 1.2401191185062999e-13,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   },
+   {
+    "name": "turning",
+    "window_ours": [
+     0.19999999999999998,
+     0.4,
+     -0.9,
+     -0.29999999999999993
+    ],
+    "window_max_diff": 0.0,
+    "grid_max_diff": 0.0,
+    "clearance_max_diff": 0.0,
+    "end_max_diff": 0.0,
+    "end_distance_max_diff": 0.0,
+    "raw_score_max_diff": 0.0,
+    "collides_same": true,
+    "feasible_same": true,
+    "best_ours": 97,
+    "best_fx": 97,
+    "command_ours": [
+     0.4,
+     -0.34285714285714275
+    ],
+    "command_fx": [
+     0.4,
+     -0.34285714285714275
+    ],
+    "counts_ours": [
+     0,
+     0
+    ],
+    "counts_fx": [
+     0,
+     0
+    ],
+    "used_ours": 40,
+    "used_fx": 40,
+    "blocked_ours": false,
+    "blocked_fx": false,
+    "arc_inf_pattern_same": true,
+    "arc_max_diff_finite": 2.9976021664879227e-15,
+    "paper_discarded_ours": 0,
+    "paper_discarded_fx": 0
+   }
+  ],
+  "run": {
+   "cycles_ours": 79,
+   "cycles_fx": 79,
+   "x_max_diff": 1.7763568394002505e-14,
+   "y_max_diff": 1.7208456881689926e-14,
+   "th_max_diff": 2.098321516541546e-14,
+   "v_max_diff": 0.0,
+   "w_max_diff": 0.0,
+   "discarded_same": true,
+   "final_ours": [
+    2.4216690990003142,
+    -0.04853662983761225,
+    0.5357142857143087
+   ],
+   "final_fx": [
+    2.4216690990003293,
+    -0.04853662983760986,
+    0.5357142857142883
+   ],
+   "min_clearance_ours": 0.046789480497459984,
+   "min_clearance_fx": 0.04678948049744494,
+   "final_cmd_ours": [
+    0.08140432098765432,
+    0.04285714285714309
+   ],
+   "final_cmd_fx": [
+    0.08140432098765432,
+    0.04285714285714309
+   ]
+  },
+  "summary": "all 11 scenarios equal the class code bit for bit (window, grid, clearance, end points, end distance, raw score, flags, best, command, counts, 40 points used); arc distances agree to 1.2e-13 m; paper discards equal. Run: 79 cycles, poses within 2.1e-14, commands and per-cycle discards identical, min clearance 0.0467895 both."
+ },
+ "claims": [
+  {
+   "id": "a",
+   "claim": "교안 81쪽 ⑤와 교재 14.5절: 0.4m/s로 달리는 로봇은 0.1초 뒤에 0이나 0.5m/s를 낼 수 없다",
+   "verdict": "confirmed",
+   "evidence": "동적창.py line 28: v 창 = linspace(max(0.0, 0.4 - 1.0 × 0.1), min(0.5, 0.4 + 1.0 × 0.1), 7) = 0.3~0.5; in floating point min(0.5, 0.4 + 0.1) == 0.5 is True and linspace includes the end, so v 0.5 is the top row of the 105 candidates (15 of them). 0 is below the window (0.3), so that half is right. The same deck page ② and pages 83 and 92 give 0.3~0.5. The paper's eq. (15) is a closed interval too. Manuscript template.md line 223 has the same sentence (without the number 1.0m/s²)."
+  },
+  {
+   "id": "b",
+   "claim": "교재 14.5절 3단계 '장애물에 닿거나, 지금 브레이크를 잡아도 장애물 앞에서 못 서는 후보는 버린다'는 코드가 보는 것과 다르다",
+   "verdict": "confirmed",
+   "evidence": "The code (line 39) keeps a candidate when d_min > 0 and v <= sqrt(2 × 1.0 × d_min), d_min = smallest distance (any direction) from the 15 rollout points to the obstacle points minus 0.2 m. It measures no distance along the path. Braking now would stop every one of the 28 'too fast' candidates in time: their exact arcs first touch the pillar after 0.652~0.757 m, their braking distances are 0.080~0.109 m. In this scene all 28 have d_min at the rollout end (1.5 s) and touch the pillar 0.002~0.107 m beyond it, so the rule acts here like 'could it still stop at the end of the 1.5 s'; with the closest distance in place of the path distance it is stricter (3 of the 28 would stop in time at the end). The manuscript's own later sentence ('1.5초 앞까지만 굴려 보니, 그보다 먼 곳의 장애물을 위한 안전장치') fits this scene; the step-3 wording 'braking now' does not. The course HEAD version of 동적창.py (committed 2026-12-09) writes the comment of line 38 as 'v²/(2×감속)보다 가까이 스치는 후보는 버린다(빠를수록 넓게 비켜 가게)', while the book repository's file (ef89393) has the manuscript's wording; deck pages 82~83 use the course reading. Read literally, step 3 drops only the 28 that touch and none for speed."
+  },
+  {
+   "id": "c",
+   "claim": "논문 저자 원고의 식 (7), (9)는 식 (5)를 적분한 결과와 부호가 반대다",
+   "verdict": "confirmed",
+   "evidence": "Printed (author manuscript, PDF pages 6~7, read from page pictures rendered with Ghostscript): (7) F_x = (v/ω)(sin θ(t_i) − sin(θ(t_i) + ω(t − t_i))); (9) F_y = −(v/ω)(cos θ(t_i) − cos(θ(t_i) + ω(t − t_i))). Integral of (5): ∫ v cos(θ_i + ω(τ − t_i)) dτ from t_i to t = (v/ω)(sin(θ_i + ω(t − t_i)) − sin θ_i); the y analogue = (v/ω)(cos θ_i − cos(θ_i + ω(t − t_i))). Both printed lines are the negatives. The paper's own (10)~(12) (M_x = −(v/ω) sin θ_i, M_y = (v/ω) cos θ_i, circle of radius v/ω) hold with the corrected signs and fail with the printed ones: (F_x − M_x)² + (F_y − M_y)² = (v/ω)²(5 − 4 cos ωΔt). Example θ_i = 0, v = ω = 1, Δt = π/2: true displacement (1, 1), printed (−1, −1). The published IEEE version could not be read (see issues)."
+  },
+  {
+   "id": "d",
+   "claim": "식 (14)의 ω 조건 ω ≤ √(2·dist·ω̇_b)는 단위가 맞지 않는다",
+   "verdict": "confirmed",
+   "evidence": "Printed (14), PDF page 9: V_a = {(v, ω) | v ≤ √(2·dist(v,ω)·v̇_b) ∧ ω ≤ √(2·dist(v,ω)·ω̇_b)}. dist is a length (section 5.2: dist = γ·r, Figure 19), ω̇_b an angular acceleration (60 deg/sec² in the examples). √(m · rad/s²) is √(m·rad)/s, not rad/s. A consistent form uses the angle turned until contact, γ = dist/r = dist·|ω|/v: |ω| ≤ √(2·γ·ω̇_b). The printed line also lacks |ω| (a negative ω always passes). In the page-81 scene every version of (14) drops none of the 105."
+  },
+  {
+   "id": "e",
+   "claim": "회전 방향: 교안 코드와 Modern Robotics는 ω > 0이 왼쪽, 논문 예 3은 양의 회전 속도가 오른쪽으로 돈다고 쓴다",
+   "verdict": "confirmed as a difference of convention; not an error of the paper",
+   "evidence": "Class code: 이동도구.py ω = (오른 − 왼)/바퀴_간격; 동적창.py θ += ω·Δt, y += v sin θ·Δt, so ω > 0 turns a robot facing +x toward +y (left, counterclockwise); lab23c prints '오른쪽(시계)' for ω < 0; deck page 87 'ω + 왼쪽, − 오른쪽'. Modern Robotics (May 2017 preprint, printed pages 523~526): (13.15) φ̇ = (r/2d)(u_R − u_L), right wheel faster gives φ̇ > 0, a left turn; (13.18) φ̇ = ω. Paper (PDF page 12): 'Because positive rotational velocities yield curvatures to the right we find the best velocities on the right side of the velocity space'; Figure 4 puts right wall I, right wall II and the door on the positive side (90 deg/sec). The paper never states the sense of its axes, and its figures and text agree with each other, so this is a convention to flip when reading its figures next to deck page 81 (positive ω on the right of the axis means a left turn there). The sign error of (7) and (9) is separate: it holds in any frame."
+  },
+  {
+   "id": "f",
+   "claim": "(이 단계에서 더 찾은 것) 식 (7), (9)의 ω = 0 줄 'v_i cos(θ(t_i)) · t'",
+   "verdict": "minor: should be (t − t_i)",
+   "evidence": "The ω ≠ 0 line of the same equations uses (t − t_i), and the limit ω → 0 of the corrected line is v_i cos θ(t_i)·(t − t_i). '· t' is right only when t_i = 0."
+  }
+ ]
+}

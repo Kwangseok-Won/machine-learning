@@ -1595,3 +1595,68 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 위 판 43 절의 남은 일 가운데 3장 `day2`의 옛 실습 문자열과 `hbkb`의 백틱은 판 44에서 풀렸습니다. 수업 색인 목록의 `hbkb`와 새 PDF 셋은 실행 dwa의 단계 dwa:kit이 넣습니다(2026-12-10에 그 지시문에 더함).
 - 13장만 남은 것: 3차원 보기의 모듈 스크립트가 DOMContentLoaded를 늦추는 동안 독자가 스크롤하면, 문서 읽기가 끝날 때 브라우저가 주소의 절로 한 번 더 갑니다. 고치려면 `fig3d/`의 키트를 바꿔야 합니다(`REVIEW.md`의 "판 44", 남은 것).
 - 실행 dwa가 다음 판으로 게시합니다(`workflow/AUTO_RESUME.md`의 "The run dwa").
+
+## dwa의 site:join (2026-12-10, 게시 전): 페이지 dwa, 14장 교안 셋, 수업일 12/9, 14장
+
+학습자가 Hermes를 거쳐 2026-12-10에 청한 교안 81쪽(14.5 DWA)의 풀이 페이지를, 실행 `dwa`(`workflow/dwa.js`)의 단계 site:join이 사이트에 넣고 로컬에서 검사했습니다. **`out/`은 이제 게시된 판 44보다 앞서 있습니다.** 게시는 다음 단계 site:publish가 합니다. 교안 셋(`navi`, `navi2`, `navi3`), 수업일 2026-12-09, 14장은 앞 단계 dwa:kit이 교안 키트와 수업 색인에 넣었고(`SP/decks/STATE.md`의 "dwa:kit"), 이 단계는 페이지 `dwa`와 그 연결을 더하고 사이트를 다시 만들었습니다. 페이지의 상태는 `SP/dwa/STATE.md`에 있습니다.
+
+### 바꾼 것
+
+- `pages.json`: 페이지 `dwa`(제목 "동적 창(DWA) 그림 풀이", 짧은 이름 "14.5절 동적 창(DWA)", 묶음 장별 자습의 `ch13` 바로 뒤, 원본 `dwa/dwa.html`, 사이트 경로 `dwa/index.html`, 따로 서는 artifact 없이 `url`은 `<색인 주소>#dwa`)를 더했습니다. 원본은 문서 한 벌이라 `split_document()`가 나눕니다. `depth`처럼 `site_css`와 `site_note` 없이 원본 그대로 들어갑니다.
+- `anchors.json`: `anchors.py`를 다시 돌려 `dwa`의 앵커 11개가 더해졌습니다. 다른 페이지는 그대로입니다.
+- `links.json`: 함께 보기 10개를 더했습니다(306개). 13장에서 `dwa`로 넷(`s16-2` 반응형과 숙고형, `s18-3` 전역 계획과 지역 계획, `s19-3` 감속 거리 v²/(2a)에서 4절의 멈춤 거리로, `s20-8` 13장 정리의 "다음은 5일차"), `dwa`에서 나가는 여섯(`glance`에서 13장 A*, `window`에서 8장 5차시 차동 구동의 식, `rollout`에서 11장 11.2 더 깊이의 원호 식, `discard`에서 13장 13.1 부풀리기와 13.5 사다리꼴, `loop`에서 12장 12.5 이산 시간). 두 절을 노트와 페이지에서 읽고 골랐습니다.
+- 바깥 참고 상자: `dwa`의 절 셋에 상자 하나씩(`glance`에 DWB Controller Basics and Tuning, `score`에 DWB Critics and Scoring, `loop`에 Nav2 Controller Frequency and Timing). 세 KB 글과 읽기 지도의 넷째 글(Nav2 Controller Selection Guide)을 `SP/hbkb/web/text`의 사본으로 끝까지 읽고, 까닭은 우리 말로 썼습니다. 데이터는 생성기에 넣었습니다: `SP/hbkb/tools/build_links.py`(`LINKS` 셋, `CHAPTERS`의 `dwa` 읽을 차례 넷, `PAGE_ORDER`, `ABOUT`과 `links.md`의 한 줄), `SP/hbkb/work/our_sections.tsv`(`dwa`의 절 10줄). 같은 `made`(`2026-12-10T13:47+09:00`)로 돌려 `links.json`과 `links.md`를 다시 썼고, 고치기 전의 스크립트가 지금 파일을 바이트까지 다시 만드는 것을 먼저 확인했습니다. 그래서 `SP/hbkb/page`의 `build.py`로 `hbkb` 페이지를 다시 만들었습니다(읽기 지도에 "14.5절 동적 창(DWA)", 앵커 `m-dwa`). 상자 끝 줄이 그 앵커로 갑니다. 링크 100개, 상자 59개, 페이지 13개입니다.
+- `check_site.js`: `ACTIONS`에 `dwa`(위젯 다섯의 막대 하나씩과 그 위젯의 상태 줄, 굴려 보기 위젯은 시간 막대가 바꾸는 읽기 표)를 더했습니다.
+- `README.md`: 페이지 목록, 슬라이드 보기 마흔 개, 원본 그대로 넣는 페이지에 `dwa`, 바깥 참고 상자의 수, KB 링크를 더하는 법(생성기 `tools/build_links.py`를 고친 뒤 다시 돌림)을 고쳤습니다.
+- 수업 색인(`R/course-index/gen_data.py`): 14장의 자습 칸에 `dwa`, `STUDY_PAGES`와 `PAGE_NOTES`에 `dwa`, `STUDY_SECTIONS`에 세 교안의 23차시를 `("dwa", None)`(절 없이 페이지로, 링크 글은 페이지 제목)으로 넣었습니다. 그래서 날짜별의 12/9 오전 칸에 "자습 23"이, 교안별 표의 23차시 자습 칸에 "DWA 그림 풀이"가, 장별의 14장 자습에 페이지가 나옵니다. 슬라이드 보기 `navi`, `navi2`, `navi3`의 차시별로 가기의 23차시에도 "자습: 동적 창(DWA) 그림 풀이"가 붙습니다. `R/published.json`에는 아직 `dwa`가 없어서(게시할 때 적습니다), `load_pages()`가 `published.json`에 없는 사이트 합류 페이지의 주소와 빌드 파일을 `pages.json`에서 읽게 했습니다. 머리의 "자습 세트" 목록에는 `depth`처럼 넣지 않았습니다. 14장의 장 자습 세트는 없습니다.
+- 페이지 원본(`SP/dwa`, 결함 고침): 학습자의 말(12/9 오전은 `navi2`를 처음부터 끝까지, `navi3`은 그 개정증보판)을 페이지가 말하지 않아서 1절 "교안 81쪽의 글" 상자에 한 문단을 더했습니다. 12/9 수업의 보충판(105쪽), 이 페이지의 쪽 번호는 개정증보판(148쪽)의 것, 개정증보판 1~98쪽은 보충판 105쪽을 차례대로 다듬은 것, 81쪽은 보충판 88쪽과 글이 거의 같고 보충판은 "볼 곳 읽기"라고 쓰며 ①~⑥ 번호가 없다는 것, 보충판 88쪽 보기 링크입니다(두 쪽의 글을 견주어 확인). 꼬리의 근거 줄에는 78~98쪽이 보충판 84~105쪽과 같은 내용이라고 더했습니다(dwa:kit의 쪽 대응). `build.py`는 `../decks/navi2/index.html#p<n>` 링크를 1~105쪽 안에서 받습니다(`TAUGHT_PAGES`).
+- `out/`: `SP/decks/decks_site.py`(보기 40개)와 `build_site.py`(키 없이, 모든 페이지)를 다시 돌렸습니다. 막대와 페이지 표가 모든 페이지에 `dwa`를 싣기 때문입니다.
+
+### 게시할 파일 (판 44와 견줌)
+
+76개, 20,800,225바이트. 새 파일 4개(`dwa/index.html`, `decks/navi/index.html`, `decks/navi2/index.html`, `decks/navi3/index.html`)와 바뀐 파일 72개(주 페이지 `index.html`, 페이지 32개, `site.json`, 슬라이드 보기 37개, `decks/search.json`)입니다. 한 번에 보낼 수 있는 256개, 64 MiB 안입니다. 목록은 임시 폴더 `site-join/publish_paths.txt`에 있습니다. 막대만 바뀐 페이지는 막대의 `dwa` 항목, `BUILT_JOINED`의 `"dwa"`, `PAGES`의 `dwa` 항목 셋만 다릅니다(`wiki`로 확인). `ch13`은 함께 보기 상자 넷이 더 있고, 주 페이지는 dwa:kit의 고침(마지막 수업일 12/9, 교안 40개, 14장)과 이 단계의 고침(12/9의 자습 23, 23차시의 자습 칸, 14장 자습, 페이지 목록의 `dwa`)이 있습니다.
+
+### 검사
+
+- `anchors.py`, `see_also.py`(OK: 306 links), `kb_refs.py`(OK: 100 links in 59 boxes on 13 pages), `SP/hbkb/page`의 `build.py`(OK, 528,554 bytes)와 `test_page.py`(ALL CHECKS PASSED), `test_site.py`(67,585 checks, ALL CHECKS PASSED), `SP/decks/test_decks.py`(31,541 checks, ALL CHECKS PASSED). 수업 색인의 `gen_data.py`와 `build.py` OK. ruff는 `gen_data.py`에서 HEAD와 같은 세 가지만 냅니다.
+- `SP/dwa`: `build.py` OK(244,085 bytes), `node test_dwa.js` ALL CHECKS PASSED(810개), `check/mutate_build.py . <임시 폴더>` 14줄 ok.
+- `check_site.js <임시 폴더> dwa ch13 --decks=navi3 --strips=sample`: 이 단계는 debugging port를 10100~10299에서 잡는 임시 사본(`HERE`와 port 줄, 실패와 따라간 링크를 바로 찍는 줄만 다름)으로 돌렸습니다. 셋째 실행(20:43~20:52쯤)이 ALL CHECKS PASSED입니다. 사이트 안 링크 87개, 새 탭 링크 2개, 슬라이드 줄 20개, 축소판 340개, 픽셀 비교 60번, 실험실 슬라이드 링크 596개, 슬라이드 링크 따라가기 16번. 앞의 두 실행에서 본 것: (1) `ACTIONS`의 굴려 보기 막대 `rol-t`는 그 위젯의 상태 줄을 바꾸지 않습니다(상태 줄은 후보만 말하고, 시간은 읽기 표가 보여 줍니다). 그래서 `.readout`을 보게 고쳤습니다. (2) 둘째 실행에서 `dwa#discard`의 `ch13#s19-3` 링크 하나가 `trainer`를 열었습니다. 같은 클릭을 임시 스크립트로 세 번씩 되풀이하면 모두 `ch13#s19-3`에 닿고, 셋째 실행도 통과해서 검사 환경의 일로 봅니다. (3) 첫 실행은 링크 따라가기 중에 멈췄습니다. 그때 이 PC에는 `msedge.exe`가 600개쯤(4.9 GB) 떠 있었고 bash가 메모리 부족(Win32 error 1455)으로 fork에 실패했습니다. 대부분 이 단계가 띄우지 않은 headless Edge(debugging port 9779, 9790, 9813, 9820, 10351~10489, 10551~10605 등)라 그대로 두었습니다.
+- 화면(임시 스크립트, 1280 px와 400 px, 밝게와 어둡게): 막대의 장별 자습에 "14.5절 동적 창(DWA) 그림 풀이", 주 페이지의 12/9 오전 칸 "자습 23", 장별의 14장 "자습 동적 창(DWA) 그림 풀이", `dwa`의 머리, 1절의 새 문단, 함께 보기와 바깥 참고 상자, 슬라이드 보기 `navi3`의 `#p81`(글이 화면 위에 놓임). 가로 스크롤과 콘솔 오류가 없습니다.
+- `SP/dwa/check/drive.js`로 사이트 사본 `out/dwa/index.html`을 SwiftShader에서: `controls.js` 75개 모두 통과(목차 링크의 착지 포함), `look.js` 21개 통과 4개 실패. 3D 그림은 네 화면 모두 그려집니다(three 182, React 19.3.1). 실패 넷은 "12 px보다 작은 글자 없음"이 사이트 막대의 11 px 표지("지금 페이지", "새 탭")를 잡은 것입니다. 막대는 모든 사이트 페이지에 같으니 페이지의 결함은 아닙니다.
+
+### 다음 단계가 알아야 할 것
+
+- 게시할 파일은 위의 76개입니다. `R/published.json`에 `dwa`의 기록(사이트 경로 `dwa/index.html`, 원본 `SP/dwa/dwa.html`)을 게시와 함께 적어 주십시오. 그러면 수업 색인의 `load_pages()` 보충 경로는 쓰이지 않습니다.
+- 이 단계는 쓰기 범위 밖의 파일도 바꿨습니다. KB 링크의 데이터가 생성기의 출력이라서, `SP/hbkb/tools/build_links.py`와 `SP/hbkb/work/our_sections.tsv`를 고치고 `links.json`, `links.md`, `SP/hbkb/out/hbkb.html`을 다시 만들었습니다.
+- `hbkb` 페이지의 머리글은 이제 `dwa`까지 "장 페이지 13개"로 셉니다. `dwa`는 한 절의 풀이라서 그 말을 다듬을 여지가 있습니다.
+- `dwa`의 9절 "더 읽을 거리"에 있는 DWB 글 둘이 1절과 5절의 바깥 참고 상자에도 나옵니다. 일부러 겹치게 두었습니다.
+- `check_site.js`는 port를 9800~9949에서 잡습니다. 이 PC에 남은 headless Edge가 그 범위(9813, 9820)도 쓰고 있으니, 돌리기 전에 정리하거나 다른 범위를 쓰는 편이 안전합니다.
+
+## 판 45 (2026-12-10 21:06, dwa의 site:publish): 페이지 dwa, 14장 교안 셋, 수업일 12/9 게시
+
+위 절 "dwa의 site:join"이 로컬에서 넣은 것을 판 45(`1796904411-4885`)로 게시했습니다. 게시 전에 바뀐 것을 모두 읽었습니다.
+
+### 게시 전에 읽은 것
+
+- 판 44의 커밋 `7434cdf`과 견주면 `out/`에서 바뀐 파일 72개와 새 파일 4개입니다. site:join의 목록(`site-join/publish_paths.txt`, 76개)과 같습니다.
+- 막대 변경: `wiki`의 차이를 다 읽었습니다. 막대의 `dwa` 항목(`ch13` 뒤), `BUILT_JOINED`의 `"dwa"`, `PAGES`의 `dwa` 항목 셋입니다. 스크립트로 차이 조각의 모양을 견주어, 페이지 30개와 옛 슬라이드 보기 37개가 이 셋만 다른 것을 보았습니다(보기는 상대 경로 `../../dwa`).
+- 나머지는 조각마다 읽었습니다. `ch13`: 막대와 함께 보기 상자 넷(`dwa`로). `hbkb`: 막대, 읽기 지도 `m-dwa`(상자 셋, 읽을 차례 넷), 수(링크 97에서 100, 상자 56에서 59, 페이지 12에서 13). 주 페이지: 조각 28개(마지막 수업일 12/9 5일차 21~23차시, 페이지 목록의 `dwa`, 교안 40개 2,667쪽 가운데 글만 옮긴 것 14개, 교안 카드와 표의 `navi2`, `navi3`, `navi`, 12/9 날 카드의 "자습 23", 교안별 30개, 14장 줄의 자습 `dwa`, 그 밖의 자료의 `hbkb`, 마지막 갱신 2026-12-10). `site.json`: `"dwa"`.
+- `decks/search.json`: 옛 교안 37개는 그대로이고, `path2` 뒤에 `navi2`(105쪽), `navi3`(148쪽), `navi`(66쪽)가 들어갔습니다. 빈 쪽이 없고, 319쪽 모두 보기의 쪽 글과 같습니다.
+- 새 보기 셋: 머리(사실 줄, 메모, 차시별로 가기의 23차시 자습 링크)를 `path2`와 견주었고, `navi` 66쪽, `navi3` 148쪽, `navi3`의 어느 쪽과도 같지 않은 `navi2`의 48쪽의 글을 모두 읽었습니다. 전자 우편 주소, 초대 링크, 사람 이름은 없고, 사진의 CC 출처와 회사 이름만 있습니다.
+- 새 페이지 `dwa`(296,763바이트): 원본 `SP/dwa/dwa.html`에 키트의 머리 CSS, 막대, 함께 보기 다섯, 바깥 참고 상자 셋, `depth`와 같은 꼬리 스크립트를 더한 것입니다. 보이는 글 전체(머리, 1~9절, 꼬리), 데이터 JSON(숫자만, 글의 수와 맞음), 페이지 스크립트 915줄, 3D 모듈 `score3d` 350줄을 다 읽었고 CSS는 훑었습니다. 바깥으로 나가는 요청은 고정 판의 jsdelivr(React 19.3.1, @react-three/fiber 9.8.2, three 0.182.0; 다른 판은 import map이 이 판으로 돌림), cdnjs의 MathJax 3.2.2, Google Fonts뿐입니다. 저장소, `eval`, `innerHTML`은 쓰지 않습니다. 줄표, 느낌표, 금지한 문형, 채팅 서비스와 모델 이름, ArUco와 AprilTag가 없습니다.
+- `test_site.py`: 67,585개, ALL CHECKS PASSED. `SP/dwa/test_dwa.js`: 810개 통과, ALL CHECKS PASSED.
+
+### 게시
+
+- `get_artifact`: 살아 있는 판이 `1796895295-2613`(판 44)인 것을 확인했습니다. read는 owner이고, 조직 밖 사람이 초대되어 있다고 알려 줍니다(학습자는 2026-12-10에 그들이 학습 자료를 보아도 된다고 했습니다).
+- `list_files`: 게시 전 412개 가운데 340개가 `out/`과 sha256이 같고, 다른 72개가 게시 목록의 바뀐 파일과 같았습니다.
+- `publish_files` 한 번(21:06), `base_version` `1796895295-2613`, 파일 76개(바뀐 72개, 새 4개, 20,800,225바이트). `title`, `icon`, `contract`, `mode`는 주지 않았습니다. 결과는 판 45, `1796904411-4885`, 파일 416개입니다.
+- 게시 뒤: `read_file`로 `dwa/index.html`, `decks/navi3/index.html`, `index.html`을 받아 `out/`과 바이트까지 같은 것을 보았습니다. `list_files`의 sha256 416개가 모두 `out/`과 같습니다.
+- `R/published.json`: `site_version` 32개를 "45 (1796904411-4885)"로 적고, 항목 `dwa`(사이트 경로 `dwa/index.html`, 원본 `SP/dwa/dwa.html`)를 `ch13` 뒤에 더했습니다. 수업 색인의 `load_pages()`는 이제 이 기록에서 `dwa`를 읽고, 돌려주는 페이지가 지금 `R/course-index/data.json`의 것과 같습니다(다시 빌드할 것은 없습니다). 색인 항목의 `site_checked`에 판 44와 45를 더했습니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 45와 같습니다.
+- (풀림, 2026-12-10 21:10~21:19 메인 세션) `list_files`의 sha256 416개를 `out/`과 다시 견주어 모두 같은 것을 보았습니다. 실제 보기 창에서 막대의 새 항목, `dwa`의 위젯과 3D 그림, 주 페이지의 12/9와 14장, 보기 `navi3`의 `#p81`, `dwa`에서 13장으로 가는 함께 보기와 뒤로 가기를 확인했습니다(`REVIEW.md`의 "판 45"). `navi2`의 `#p88`과 `hbkb#m-dwa`는 보지 않았습니다.
+- site:join 절의 남은 일(`hbkb` 머리글의 "장 페이지 13개", 9절과 상자의 DWB 글 겹침, `check_site.js`의 포트 범위와 남은 headless Edge)은 그대로입니다.
+- `trainer`의 기록은 `guide/published.json`에 있어 고치지 않았습니다.

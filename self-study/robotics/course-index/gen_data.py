@@ -49,11 +49,12 @@ ROOTS = {"robotics": DOCS, "exercise": Path("C:/opt/sesac/exercise/docs")}
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-12-08"
+UPDATED = "2026-12-10"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
-# 2026-12-07 and 2026-12-08 from their messages of 2026-12-08 (see DAYS and DAY_NOTES).
-LAST_CLASS_DAY = "2026-12-08"
+# 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, and 2026-12-09 from their message of 2026-12-10 (see DAYS
+# and DAY_NOTES).
+LAST_CLASS_DAY = "2026-12-09"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
 LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
@@ -409,6 +410,61 @@ DECKS = [
             (18, "퍼텐셜 필드와 거리장, 표본 기반 계획", 56, "13.3~13.4"),
             (19, "경로 다듬기, 시간 매개변수화(time parameterization), 손끝 확인", 83, "13.5~13.6"),
             (20, "실습: 기둥 사이로 팔 뻗기, 13장 정리", 119, "13.7~13.8"),
+        ],
+    },
+    # The three day-5 decks of 로봇 추정과 제어 (cover: "5일차 바퀴 로봇을 목적지까지, 21~25차시 · 책 14장 내비게이션"),
+    # entered by stage dwa:kit of the run dwa (2026-12-10) as text-only decks, by the learner's rule of 2026-12-08 for new
+    # decks. Topics and book sections are the timetables on their page 2 (the three agree; navi writes "정리" where the
+    # other two write "14장 정리" in session 25). Measured on the kit's text (SP/decks/STATE.md, "dwa:kit"):
+    # - navi2 ("추정과제어 5챕터 보충(21~23차시).pdf", saved 2026-12-09 09:20, committed in the course repository as 5a0a40f
+    #   on 2026-12-09 10:43 with src/14-navigation) holds sessions 21 to 23 only (pages 5 to 105), rewritten and longer
+    #   than navi's pages 3 to 39. The learner wrote on 2026-12-10 that the class of 2026-12-09 morning taught it from
+    #   start to end (see DAYS).
+    # - navi3 ("추정과제어 5일차 보충(24-25차시).pdf", saved 2026-12-10 10:06, added to the course repository's index but not
+    #   committed that day) is, in the learner's words, the revised and expanded edition of navi2: its pages 1 to 98
+    #   carry navi2's 105 pages in order (62 with the same characters, 31 nearly the same; navi2's pages 6 and 7 became
+    #   one page, three figure pages 16, 20 and 52 went, and 22, 80 and 86 left part of their text in a neighbour), and
+    #   pages 99 to 148 are new sessions 24 and 25 (navi's pages 40 to 66 rewritten as 50 pages, with appendices).
+    #   Page 98, where the learner's first message put the end of that morning, is navi2's last page (105).
+    # - navi ("추정과_제어_5챕터.pdf", saved 2026-12-09 09:25, in the same commit 5a0a40f) is the short form of all five
+    #   sessions (66 pages). No class record names it (SP/decks/STATE.md lists the questions for the learner).
+    # Order as vision2, vision, vision0: the deck used in class first, the first edition last. The lab copy has no
+    # chapter 14, so no deck carries a "lab". None of the three shares a page with path or path2.
+    {
+        "id": "navi2", "course": "estimation", "file": "추정과제어 5챕터 보충(21~23차시).pdf", "pages": 105,
+        "text_only": True,
+        "name": "로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (21~23차시 보충판)", "short": "추정과 제어 5일차 보충판",
+        "note": "12/9 아침에 저장된 보충판입니다. 파일 이름은 '5챕터 보충(21~23차시)'입니다. 표지와 2쪽 시간표는 5일차 교안(66쪽)과 같이 21~25차시를 책 14장 내비게이션에 두지만, 이 파일에는 21~23차시(5~105쪽)만 있습니다. 3쪽은 실습 환경 준비, 4쪽은 5일차 전체 구조입니다. 21~23차시는 5일차 교안의 3~39쪽(37쪽)을 101쪽으로 다시 쓰고 늘렸습니다. 그림 읽기 쪽, 현장 사례, 차시마다의 부록 A 수식 풀이와 부록 B 용어 정리가 더해졌습니다. 예제 경로는 examples\\vol3\\14-navigation입니다. 학습자가 12/9 오전에 이 교안을 처음부터 끝까지 배웠다고 적었습니다. 12/10에 저장된 개정증보판(148쪽)의 1~98쪽이 이 교안의 내용입니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "sessions": [
+            (21, "차동 구동(differential drive), 옆으로 못 가는 로봇", 5, "14장 들어가며~14.1"),
+            (22, "점으로 가기, 순수 추종(pure pursuit)과 스탠리", 45, "14.2~14.3"),
+            (23, "비용 지도(costmap)와 동적 창 방식(DWA, dynamic window approach)", 76, "14.4~14.5"),
+        ],
+    },
+    {
+        "id": "navi3", "course": "estimation", "file": "추정과제어 5일차 보충(24-25차시).pdf", "pages": 148,
+        "text_only": True,
+        "name": "로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (개정증보판, 24~25차시 보충)", "short": "추정과 제어 5일차 개정증보판",
+        "note": "12/10 아침에 저장된 개정증보판입니다. 파일 이름은 '5일차 보충(24-25차시)'입니다. 표지와 2~4쪽은 보충판(105쪽)과 같습니다. 1~98쪽은 보충판의 105쪽을 차례대로 담았습니다. 62쪽은 글이 같고 31쪽은 거의 같습니다. 보충판의 6쪽과 7쪽은 한 쪽이 되었고, 그림 쪽 셋(16, 20, 52쪽)은 빠졌고, 22, 80, 86쪽은 글의 일부가 이웃 쪽에 들었습니다. 99~148쪽은 새로 쓴 24~25차시입니다. 5일차 교안(66쪽)의 40~66쪽(27쪽)이 50쪽이 되었고, 24차시의 부록 C 복습(오도메트리, EKF, 좌표계, MCL)과 부록 D-3(실물 TurtleBot3의 ROS 2 실행 순서), 25차시의 부록 C-1 복습(A*)이 있습니다. 141쪽은 5일차 정리, 142쪽은 5일차와 과정 마무리입니다. 학습자는 이 교안을 보충판의 개정증보판이라고 적었고, 12/9 오전에 이 교안의 98쪽까지 배웠다고도 적었습니다. 98쪽은 23차시 부록 B 용어 정리로, 보충판의 마지막 쪽(105쪽)과 글이 같습니다. 24~25차시는 수업 기록이 아직 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "sessions": [
+            (21, "차동 구동(differential drive), 옆으로 못 가는 로봇", 5, "14장 들어가며~14.1"),
+            (22, "점으로 가기, 순수 추종(pure pursuit)과 스탠리", 41, "14.2~14.3"),
+            (23, "비용 지도(costmap)와 동적 창 방식(DWA, dynamic window approach)", 71, "14.4~14.5"),
+            (24, "위치 추정과 합치기, 막혔을 때, Nav2", 99, "14.6~14.8"),
+            (25, "실습: 방 안의 네 목적지 돌기, 14장 정리", 127, "14.9~14.10"),
+        ],
+    },
+    {
+        "id": "navi", "course": "estimation", "file": "추정과_제어_5챕터.pdf", "pages": 66,
+        "text_only": True,
+        "name": "로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지", "short": "추정과 제어 5일차",
+        "note": "12/9 아침에 저장된 교안입니다. 파일 이름은 '추정과_제어_5챕터'입니다. 교안 2쪽의 시간표는 21~25차시를 책 14장 내비게이션에 둡니다. 차시마다 직접 실행, 확인 문제, 정리 쪽으로 끝나고, 66쪽은 5일차와 과정 마무리입니다. 예제 폴더는 build-src/vol3/v3c14로 적혀 있습니다. 같은 차시를 더 길게 담은 판이 둘 있습니다. 21~23차시는 같은 날 저장된 보충판(105쪽)이, 21~25차시는 12/10에 저장된 개정증보판(148쪽)이 담습니다. 수업 기록에 이 파일은 아직 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "sessions": [
+            (21, "차동 구동(differential drive), 옆으로 못 가는 로봇", 3, "14장 들어가며~14.1"),
+            (22, "점으로 가기, 순수 추종(pure pursuit)과 스탠리", 16, "14.2~14.3"),
+            (23, "비용 지도(costmap)와 동적 창 방식(DWA, dynamic window approach)", 28, "14.4~14.5"),
+            (24, "위치 추정과 합치기, 막혔을 때, Nav2", 40, "14.6~14.8"),
+            (25, "실습: 방 안의 네 목적지 돌기, 정리", 53, "14.9~14.10"),
         ],
     },
     {
@@ -791,6 +847,20 @@ DAYS = [
          [{"deck": "path2", "sessions": [19, 20], "start": 83, "until": 157}]),
         ("오후", None, None, None, []),
     ]),
+    # 2026-12-09 is not in the class summary either. Its source is the learner's answer to the main session's question,
+    # relayed by Hermes on 2026-12-10 at about 14:25: "어제 오전 C:\opt\sesac\robotics\docs\추정과제어 5챕터 보충(21~23차시).pdf
+    # 를 처음부터 끝까지 배웠는데, C:\opt\sesac\robotics\docs\추정과제어 5일차 보충(24-25차시).pdf 가 개정증보판임" ("어제" is
+    # 2026-12-09). That file is the deck navi2 (sessions 21 to 23, pages 1 to 105). The learner's earlier message of that
+    # morning to Hermes put the end at page 98 of navi3, which is navi2's last page (stage dwa:kit compared the text).
+    # The learner's commit 5a0a40f of 2026-12-09 10:43 in the course repository ("추정과제어 5챕터 - 보충(21~23차시)") added
+    # navi and navi2 during that morning. Nothing is known about the afternoon, so that slot is empty, and nothing about
+    # when navi (the first form) was taught or what the afternoon of 2026-12-08 covered (SP/decks/STATE.md, "dwa:kit").
+    ("2026-12-09", "수", [
+        ("오전", "estimation", "로봇 추정과 제어 5일차 21~23차시",
+         "내비게이션(navigation): 차동 구동(differential drive)과 유니사이클 모델(unicycle model), 옆으로 못 가는 바퀴 로봇, 점으로 가기와 순수 추종(pure pursuit), 스탠리 방법, 비용 지도(costmap)와 비용을 따지는 A*, 동적 창(dynamic window) 방식(DWA, dynamic window approach). 학습자가 2026-12-10에 이날 오전 5일차 보충판 교안(105쪽)을 처음부터 끝까지 배웠다고 적었습니다. 이 교안에는 24차시와 25차시가 없습니다. 12/10에 저장된 개정증보판(148쪽)에서는 1~98쪽이 같은 내용입니다.",
+         [{"deck": "navi2", "sessions": [21, 22, 23], "start": 1, "until": 105}]),
+        ("오후", None, None, None, []),
+    ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
 DAY_NOTES = {
@@ -799,6 +869,7 @@ DAY_NOTES = {
     "2026-12-02": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-02에 적은 진도를 옮겼습니다. 오전과 오후를 나눈 기록은 없습니다.",
     "2026-12-07": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-08에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
     "2026-12-08": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-08에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
+    "2026-12-09": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-10에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
@@ -846,9 +917,16 @@ CHAPTERS = [
     # chapter 13.
     (13, "경로 계획: 부딪히지 않는 길 찾기", "13-path-planning",
      "12/7 오전(16~18차시), 12/8 오전(19~20차시). 학습자가 적은 진도는 12/7에 4일차 교안 57쪽의 18차시 정리까지, 12/8에 보충판 교안의 83쪽부터 끝까지입니다.", [("path", [16, 17, 18, 19, 20]), ("path2", [16, 17, 18, 19, 20])], ["ch13"]),
+    # Chapter 14 (stage dwa:kit of the run dwa, 2026-12-10): title from the manuscript heading
+    # (C:/opt/sesac/python-book/manuscript-vol3/chapters/14-navigation.md and build-src/vol3/v3c14/template.md,
+    # "# Chapter 14. 내비게이션: 바퀴 로봇을 목적지까지"). The date is the learner's record of 2026-12-09 (see DAYS). No English
+    # code, no lab copy. Its study page is the explainer dwa (section 14.5, deck navi3 page 81), joined to the site in stage
+    # site:join of the run dwa on 2026-12-10; there is no chapter set for chapter 14.
+    (14, "내비게이션: 바퀴 로봇을 목적지까지", "14-navigation",
+     "12/9 오전(21~23차시). 학습자가 적은 진도는 5일차 보충판 교안의 처음부터 끝까지입니다. 그 내용은 개정증보판의 1~98쪽입니다. 24~25차시는 수업 기록이 아직 없습니다.", [("navi2", [21, 22, 23]), ("navi3", [21, 22, 23, 24, 25]), ("navi", [21, 22, 23, 24, 25])], ["dwa"]),
 ]
 CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation", 11: "estimation", 12: "estimation",
-                  13: "estimation"}
+                  13: "estimation", 14: "estimation"}
 
 # Self-study pages: key -> (published.json, key or field, short label)
 STUDY_PAGES = {
@@ -864,8 +942,14 @@ STUDY_PAGES = {
     "ch11": ("robotics", "ch11", "11장 자습"),
     "ch12": ("robotics", "ch12", "12장 자습"),
     "ch13": ("robotics", "ch13", "13장 자습"),
+    # 2026-12-10 (site:join of the run dwa): the explainer of deck navi3 page 81 (section 14.5). It lives only in the
+    # site; until R/published.json has an entry for it, load_pages() takes its address from SP/site/pages.json.
+    "dwa": ("robotics", "dwa", "DWA 그림 풀이"),
     "wiki": ("robotics", "wiki", "위키"),
     "materials": ("robotics", "materials", "자료실"),
+    # 2026-12-10 (stage dwa:kit of the run dwa; open item 11 of SP/hbkb/STATE.md): the HB Robotics Knowledge Base page,
+    # in the site since version 43 (run hbkb). It lives only in the site, so load_pages() gives it the site's deep link.
+    "hbkb": ("robotics", "hbkb", "HB 지식 베이스"),
     "linalg": ("robotics", "linalg", "노름과 랭크"),
     "detgrad": ("robotics", "detgrad", "행렬식과 그레이디언트"),
     "symbols": ("robotics", "symbols", "노름과 소프트맥스"),
@@ -899,8 +983,10 @@ PAGE_NOTES = {
     "ch11": "11장 자습 세트입니다. 절은 추정과 제어 3일차의 11~13차시를 따릅니다. 12/2 수업은 12차시까지 나갔습니다.",
     "ch12": "12장 자습 세트입니다. 절은 추정과 제어 3일차의 14~15차시를 따릅니다. 12/2 수업은 이 장에 닿지 않았습니다.",
     "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판(덱 path2) 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 일곱 개는 3차원 보기를 옆에 둡니다.",
+    "dwa": "14장 14.5절, 교안 81쪽(23차시)의 동적 창(dynamic window) 그림을 수업 예제 동적창.py로 한 단계씩 움직여 보는 페이지입니다. 12/9 수업에 쓴 보충판 교안에서는 88쪽이 같은 그림입니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
+    "hbkb": "HB Robotics Knowledge Base를 자습서의 용어 기준과 참고 자료로 쓰는 페이지입니다. 이 지식 베이스(knowledge base)는 ROS 2로 로봇을 만드는 사람을 위한 짧은 영어 글 모음입니다. 용어 기준 표, 장별 읽기 지도, 모든 글의 한 줄 요약이 있습니다.",
     "linalg": "벡터에서 열공간과 랭크(rank), 노름(norm), 특잇값 분해(SVD)를 지나 로봇 팔의 특이 자세까지 가는 선형대수 페이지입니다. 수학 기초 세 편 가운데 셋째 편을 그림으로 옮겼습니다. 본문은 「랭크는 차원을 세고 노름은 크기를 잰다」 페이지에 있습니다.",
     "detgrad": "행렬식, 편미분, 그레이디언트, 연쇄 법칙을 야코비 행렬(Jacobian) 하나로 잇는 보고서입니다. 수학 기초 세 편의 첫째 편입니다.",
     "symbols": "노름(norm) 기호와 그리스 문자를 읽는 법, 소프트맥스(softmax)와 시그모이드(sigmoid)를 다루는 보고서입니다. 수학 기초 세 편의 둘째 편입니다.",
@@ -950,6 +1036,10 @@ STUDY_SECTIONS = {
     # picture deck path gets a strip under each session heading; the text-only deck path2 gets none (decks_site.py),
     # and ch13 links its pages itself.
     **{(deck, n): ("ch13", f"s{n}") for deck in ("path2", "path") for n in range(16, 21)},
+    # Chapter 14 (site:join of the run dwa, 2026-12-10): session 23 (costmaps and the dynamic window approach, book
+    # 14.4 to 14.5) of all three day-5 decks leads to the explainer dwa. Its anchor is None: the link goes to the page
+    # itself and carries the page's title (study_link). The text-only decks get no strips.
+    **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
 }
 
 # A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
@@ -975,6 +1065,10 @@ SAME_CONTENT = {
     # decks' sessions lead to ch13 (STUDY_SECTIONS, since site:join of the run site-1208b).
     **{("path2", n): ("path", n) for n in (16, 17, 18)},
     **{("path", n): ("path2", n) for n in (19, 20)},
+    # The day-5 decks (stage dwa:kit of the run dwa, 2026-12-10): sessions 21 to 23 were taught from navi2 on 12/9.
+    # navi3 carries navi2's pages in its pages 1 to 98 (its revised and expanded edition), and navi holds the same
+    # sessions in a shorter form under the same titles and book sections. So both show navi2's class day.
+    **{(deck, n): ("navi2", n) for deck in ("navi3", "navi") for n in (21, 22, 23)},
 }
 
 EXTRAS = [
@@ -983,6 +1077,7 @@ EXTRAS = [
     ("file", SUMMARY_FILE, "이 색인이 날짜와 진도의 근거로 삼은 수업 정리입니다."),
     ("page", "wiki", None),
     ("page", "materials", None),
+    ("page", "hbkb", None),  # 2026-12-10 (stage dwa:kit of the run dwa)
     ("page", "detgrad", None),
     ("page", "symbols", None),
     ("page", "linalg", None),
@@ -1079,6 +1174,13 @@ def page_title(path: Path) -> str | None:
 def load_pages() -> dict:
     robotics = json.loads((ROBOTICS / "published.json").read_text(encoding="utf-8"))
     guide = json.loads((SELF_STUDY / "guide" / "published.json").read_text(encoding="utf-8"))
+    # A page joined to the site whose record R/published.json does not have yet (it is written when the site is
+    # published) takes its address and its build file from the site's page list (SP/site/pages.json).
+    site_pages = json.loads((SELF_STUDY / "site" / "pages.json").read_text(encoding="utf-8"))["pages"]
+    for page in site_pages:
+        if page["key"] in STUDY_PAGES and page["key"] not in robotics and page.get("joined") and page.get("site_path"):
+            robotics[page["key"]] = {"url": page["url"], "file": str(SELF_STUDY / page["source"]),
+                                     "site_path": page["site_path"]}
     files = {"guide": SELF_STUDY / "guide" / "honja.html", "trainer": SELF_STUDY / "trainer" / "kkeonaeneun.html"}
     pages = {}
     for key, (source, field, short) in STUDY_PAGES.items():

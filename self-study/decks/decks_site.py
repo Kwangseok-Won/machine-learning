@@ -440,6 +440,8 @@ BATCHES = {
     "H": ["slampid2", "path"],  # the revised day-3 deck (saved 2026-12-03) and the day-4 deck (saved 2026-12-07)
     # the text-only decks (2026-12-08): the longer day-4 deck and the ten decks of the Python course; one file each
     "I": ["path2", "pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
+    # the three text-only day-5 decks of chapter 14 (stage dwa:kit of the run dwa, 2026-12-10); one file each
+    "J": ["navi2", "navi3", "navi"],
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
