@@ -344,7 +344,7 @@ def write_files(figures: dict[str, Path], lab_files: dict) -> dict:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists() or dest.read_bytes() != src.read_bytes():
             shutil.copyfile(src, dest)
-        listing[rel] = {"from": dest.as_posix(), "contentType": CONTENT_TYPES[dest.suffix]}
+        listing[rel] = {"from": rel, "contentType": CONTENT_TYPES[dest.suffix]}
     for folder in ("img", "lab"):
         for f in sorted((HERE / folder).rglob("*")) if (HERE / folder).is_dir() else []:
             if f.is_file() and f.relative_to(HERE).as_posix() not in wanted:

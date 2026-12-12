@@ -135,6 +135,8 @@ def check_nav(pages: dict) -> None:
         bar = nav.nav_html(page["key"], pages, joined, root, external=external)
         where = f"nav of {page['key']}"
         ok(bar.count("<nav ") == 1 and bar.endswith("</nav>"), f"{where}: not one nav element")
+        ok(re.findall(r'data-step="(\w+)"', bar) == ["prev", "up", "next"], f"{where}: page controls")
+        ok(bar.count('class="snav-top"') == 1, f"{where}: back to top")
         ok(bar.count('aria-current="page"') == 1, f"{where}: current page not marked once")
         ok(nav.esc(page["title"]) in bar, f"{where}: current title missing")
         for group in pages["groups"]:
@@ -190,7 +192,7 @@ def check_outputs(pages: dict) -> None:
     on_disk = {f.relative_to(OUT).as_posix() for f in OUT.rglob("*") if f.is_file()} - {"index.html"}
     ok(set(files) == on_disk, "publish_files.json does not list exactly the files in out/ (index.html aside)")
     for path, entry in files.items():
-        ok(Path(entry["from"]).exists(), f"publish_files.json: {path}: source missing")
+        ok((HERE / entry["from"]).is_file(), f"publish_files.json: {path}: source missing")
         ok(entry["contentType"] == build_site.content_type(path), f"publish_files.json: {path}: content type")
         if path.endswith(".wasm"):
             ok(entry["contentType"] == "application/wasm", f"{path}: must be application/wasm")
@@ -198,6 +200,12 @@ def check_outputs(pages: dict) -> None:
     ok(main.startswith(f"<title>{pages['site']['title']}</title>"), "index.html: the site title is not first")
     ok("<!doctype" not in main[:200].lower(), "index.html: the main page must stay skeleton-free")
     ok(main.count('id="site-nav"') == 1 and main.count('id="site-pages"') == 1, "index.html: nav or page list")
+    for chapter, units in (("ch1", [1, 2, 3]), ("ch2", [4, 5])):
+        ok(f'id="site-page-{chapter}"' in main, f"{chapter}: missing from index")
+        lesson = (OUT / known[chapter]["site_path"]).read_text(encoding="utf-8")
+        for unit in units:
+            ok(f'href="{chapter}/index.html#s{unit}"' in main, f"{chapter}: missing session link {unit}")
+            ok(f'class="snav-anchor" href="#s{unit}"' in lesson, f"{chapter}: missing permalink {unit}")
     for f in OUT.rglob("index.html"):
         if f.parent == OUT:
             continue

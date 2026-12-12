@@ -20,6 +20,10 @@ WORDS = {
     "here": "지금 페이지",
     "open": "페이지 목록 열기",
     "close": "페이지 목록 닫기",
+    "prev": "이전",
+    "up": "위로",
+    "next": "다음",
+    "top": "맨 위로",
     "out": "새 탭",
     "note": "새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.",
     "list_title": "이 사이트의 페이지",
@@ -69,6 +73,34 @@ CSS = """
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
 .snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
 .snav details.snav-more{display:block;margin-left:auto}
 .snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
   font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
@@ -183,7 +215,46 @@ def _merge_class(attrs: str, extra: str) -> str:
     return f'class="{extra}" ' + attrs
 
 
-def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = False, title: str | None = None) -> str:
+def _page_controls(key: str, pages: dict, joined: set, root: str, external: bool, deck_order: list | None) -> str:
+    """Follow the reading order of the site or the order of the slide decks in the course index."""
+    home = by_key(pages)[pages["site"]["main"]]
+    parent_anchor = "site-pages"
+    if deck_order is not None:
+        parent_anchor = "deck-" + key.removeprefix("decks/")
+        order = [(f'decks/{d["id"]}', d["name"], f'href="{esc(root)}decks/{esc(d["id"])}/index.html"')
+                 for d in deck_order if d.get("slides")]
+    else:
+        order = []
+        for page in pages["pages"]:
+            if page["key"] in joined or page["key"] == key:
+                attrs = external_attrs(page, "", joined, pages) if external else link_attrs(page, "", joined, root)
+                order.append((page["key"], page["label"], attrs))
+
+    pos = next((i for i, item in enumerate(order) if item[0] == key), None)
+    parent_attrs = (external_attrs(home, parent_anchor, joined, pages) if external
+                    else link_attrs(home, parent_anchor, joined, root))
+    targets = {
+        "prev": order[pos - 1] if pos is not None and pos > 0 else None,
+        "up": (home["key"], home["label"], parent_attrs) if key != home["key"] else None,
+        "next": order[pos + 1] if pos is not None and pos + 1 < len(order) else None,
+    }
+    controls = []
+    for direction, arrow in (("prev", "←"), ("up", "↑"), ("next", "→")):
+        icon = f'<span aria-hidden="true">{arrow}</span>'
+        label = esc(WORDS[direction])
+        text = label + icon if direction == "next" else icon + label
+        target = targets[direction]
+        if target:
+            _, name, attrs = target
+            tip = f"{label} · {esc(name)}"
+            controls.append(f'<a data-step="{direction}" {attrs} aria-label="{tip}" title="{tip}">{text}</a>')
+        else:
+            controls.append(f'<button type="button" data-step="{direction}" disabled>{text}</button>')
+    return f'<div class="snav-steps">{"".join(controls)}</div>'
+
+
+def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = False, title: str | None = None,
+             deck_order: list | None = None) -> str:
     """The navigation bar of page `key`. root is the path from this page to the site root ("" or "../").
     external=True is for a page that stays its own artifact (the guide): every link opens in a new tab, and
     pages of the site open through the main page's deep links. A page that is not in pages.json (a slide viewer,
@@ -222,10 +293,12 @@ def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = Fal
         f'data-site-here="{esc(key)}"{" data-site-external" if external else ""}><div class="snav-bar">'
         f'{home}{esc(pages["site"]["title"])}</a>'
         f'<span class="snav-here"><span class="snav-k">{esc(WORDS["here"])}</span><b>{esc(here["title"])}</b></span>'
+        f'{_page_controls(key, pages, joined, root, external, deck_order)}'
         f'<details class="snav-more"><summary><span class="snav-open">{esc(WORDS["open"])}</span>'
         f'<span class="snav-close">{esc(WORDS["close"])}</span></summary>'
         f'<div class="snav-panel"><div class="snav-groups">{"".join(groups)}{note}</div></div></details>'
-        f"</div></nav>")
+        f'<button type="button" class="snav-top" aria-label="{esc(WORDS["top"])}" title="{esc(WORDS["top"])}" '
+        f'hidden>↑</button></div></nav>')
 
 
 def set_list_html(key: str, pages: dict, joined: set, root: str) -> str:
@@ -333,6 +406,37 @@ _SCRIPT = r"""
     });
     document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
   }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
 
   // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
   // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has

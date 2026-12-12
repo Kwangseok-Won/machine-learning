@@ -1,0 +1,78 @@
+<title>2장 좌표계와 회전</title>
+<link rel="stylesheet" href="study.css">
+<main class="lesson">
+  <header>
+    <h1>2장 좌표계와 회전</h1>
+    <p>방 안의 컵은 그대로인데 로봇이 몸을 돌리면 컵의 좌표는 바뀝니다. 어떤 좌표계에서 측정한 값인지부터 확인합니다.</p>
+    <nav aria-label="2장 차시">
+      <a href="#s4">4차시 회전 행렬</a>
+      <a href="#s5">5차시 쿼터니언과 동차 변환</a>
+    </nav>
+  </header>
+  <section>
+    <h2 id="s4" data-short="4차시 좌표계와 회전 행렬">4차시 · 좌표계와 회전 행렬</h2>
+    <p class="where">교재 2.1~2.5절 · 1일차 수정본 42~54쪽</p>
+    <p>방에서 본 컵의 위치는 (2, 1) m, 로봇의 위치는 (1.5, 0) m입니다. 두 위치를 빼면 로봇에서 컵으로 향하는 벡터가 방 기준으로 (0.5, 1) m입니다. 로봇 기준으로 표현하려면 <a href="../glossary/index.html#pose">포즈(pose)</a>에서 위치와 함께 방향도 알아야 합니다.</p>
+    <h3 id="cup">로봇의 정면을 바꿔 보기</h3>
+    <p>로봇의 x축은 앞, y축은 왼쪽, z축은 위를 향합니다. 로봇이 방의 x축에서 반시계 방향으로 θ만큼 회전했다면 방 기준 벡터에 역회전 <code>R(−θ)</code>를 적용합니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="43">교안 43쪽의 컵과 로봇</span>을 기준으로 계산합니다.</p>
+    <div class="experiment">
+      <label for="yaw">로봇의 요 각도
+        <input id="yaw" type="range" min="-180" max="180" step="5" value="90">
+        <output id="angle" for="yaw">90°</output>
+      </label>
+      <output id="cup-position" for="yaw"></output>
+      <p>양의 x는 앞쪽, 음의 x는 뒤쪽입니다. 양의 y는 왼쪽, 음의 y는 오른쪽입니다.</p>
+    </div>
+    <details>
+      <summary>Python으로 로봇 기준 좌표 계산하기</summary>
+      <pre data-lang="python"><code>from math import cos, radians, sin
+
+yaw = radians(90)
+dx, dy = 2 - 1.5, 1 - 0
+x = cos(yaw) * dx + sin(yaw) * dy
+y = -sin(yaw) * dx + cos(yaw) * dy
+print(round(x, 3), round(y, 3))</code></pre>
+    </details>
+    <h3 id="rotation-order">3차원에서는 회전 순서가 중요합니다</h3>
+    <p>회전 행렬 R의 각 열에는 회전한 좌표축의 방향이 들어갑니다. 각 열은 길이가 1이고 서로 직교하므로 <code>R⁻¹ = Rᵀ</code>입니다. 회전 행렬의 행렬식은 +1입니다.</p>
+    <p>고정된 축을 기준으로 벡터 (1, 0, 0)을 x축, z축 순서로 90°씩 돌리면 (0, 1, 0)이 됩니다. 반대로 z축부터 돌리면 (0, 0, 1)이 됩니다. 열벡터를 쓸 때 <code>Rz @ Rx @ v</code>에서는 오른쪽의 Rx가 먼저 적용됩니다.</p>
+    <p><a href="../glossary/index.html#rpy">롤·피치·요(RPY)</a>를 <code>Rz(yaw) @ Ry(pitch) @ Rx(roll)</code> 순서로 조합하면 피치가 90°일 때 롤과 요를 따로 결정할 수 없습니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="50">짐벌 락(50쪽)</span>에서 같은 자세를 나타내는 여러 각도 조합을 비교해 보세요.</p>
+    <details>
+      <summary>로봇이 180° 돌아서면 컵은 어디에 있을까요?</summary>
+      <p>두 축이 모두 반대 방향을 향합니다. 로봇 기준으로 (−0.5, −1) m이므로 뒤로 0.5 m, 오른쪽으로 1 m입니다. 컵까지의 거리는 약 1.12 m로 같습니다.</p>
+    </details>
+  </section>
+  <section>
+    <h2 id="s5" data-short="5차시 쿼터니언과 동차 변환">5차시 · 쿼터니언과 동차 변환</h2>
+    <p class="where">교재 2.6~2.12절 · 1일차 수정본 55~68쪽</p>
+    <h3 id="quaternion">회전을 나타내는 네 성분</h3>
+    <p>회전 벡터는 단위 회전축 k에 각도 θ(rad)를 곱한 값입니다. 같은 회전을 단위 <a href="../glossary/index.html#quaternion">쿼터니언(quaternion)</a>으로 쓰면 스칼라 성분은 cos(θ/2), 벡터 성분은 k sin(θ/2)입니다.</p>
+    <p>z축을 중심으로 90° 회전할 때 MuJoCo의 <code>[w, x, y, z]</code> 순서로는 [0.7071, 0, 0, 0.7071]입니다. SciPy의 <code>as_quat()</code> 기본 순서는 <code>[x, y, z, w]</code>입니다. MuJoCo에 전달할 때는 <code>as_quat(scalar_first=True)</code>로 순서를 맞춥니다.</p>
+    <p>q와 −q는 같은 회전을 나타냅니다. 두 자세 사이를 구면 선형 보간(SLERP)할 때는 두 단위 쿼터니언의 내적이 음수이면 한쪽 부호를 바꿔 짧은 경로를 선택합니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="59">59쪽</span>에서 같은 시간 간격에 회전한 각도를 비교해 보세요.</p>
+    <h3 id="transform">카메라에서 방까지 좌표계 연결하기</h3>
+    <p>동차 변환 행렬 <code>T_A_B</code>는 B 좌표계의 점을 A 좌표계로 변환합니다. 왼쪽 위 3×3 블록은 회전 행렬, 오른쪽 열의 위 세 성분은 A에서 본 B의 원점입니다. 점에는 마지막 성분으로 1을, 방향 벡터에는 0을 붙입니다.</p>
+    <p><code>T_room_camera = T_room_robot @ T_robot_camera</code></p>
+    <p><span class="lab-deck-ref" data-deck="basics1" data-deck-page="61">교안 61쪽</span>에서 카메라의 원점은 로봇 기준 (0.1, 0, 0.5) m입니다. 로봇이 왼쪽으로 90° 돌아 있으므로 방 기준으로는 (1.5, 0.1, 0.5) m입니다. 카메라가 측정한 컵의 위치에 위 변환을 적용하면 방 기준 약 (2, 1, 0) m가 됩니다.</p>
+    <h3 id="gyro">자이로 바이어스와 드리프트</h3>
+    <p><a href="../glossary/index.html#imu">IMU</a>의 자이로스코프는 각속도를 측정합니다. 100 Hz로 측정한다면 0.01초 동안의 회전 벡터를 쿼터니언으로 바꿔 누적합니다. 일정한 바이어스가 있으면 시간이 지날수록 자세 추정 오차가 커질 수 있습니다.</p>
+    <details>
+      <summary>정지 상태에서 한 축에 0.01 rad/s의 바이어스가 있으면 10초 뒤 각도 오차는 얼마일까요?</summary>
+      <p>바이어스가 일정하고 다른 오차와 보정이 없으면 0.1 rad, 약 5.73°입니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="64">64쪽 실습</span>에서는 여러 축이 회전하고 센서 잡음도 있어서 같은 계산으로 결과를 예측하기 어렵습니다.</p>
+    </details>
+  </section>
+</main>
+<script>
+(() => {
+  const yaw = document.getElementById('yaw');
+  function update() {
+    const radians = yaw.valueAsNumber * Math.PI / 180;
+    const x = 0.5 * Math.cos(radians) + Math.sin(radians);
+    const y = -0.5 * Math.sin(radians) + Math.cos(radians);
+    document.getElementById('angle').value = yaw.value + '°';
+    document.getElementById('cup-position').value =
+      '로봇 기준 컵의 좌표  (' + x.toFixed(2) + ', ' + y.toFixed(2) + ') m';
+  }
+  yaw.addEventListener('input', update);
+  update();
+})();
+</script>

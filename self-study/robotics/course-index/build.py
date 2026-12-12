@@ -72,7 +72,7 @@ class Page:
         last = next(d for d in self.data["days"] if d["last"])
         slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
         sets = []
-        for key in ("day2", "ch4", "ch5", "ch6", "ch7"):
+        for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7"):
             page = self.pages[key]
             sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
         anchor = "d-" + last["label"].replace("/", "-")
