@@ -39,6 +39,8 @@ OUT = SITE / "out"
 DATA = HERE / "data"
 IMG = HERE / "img"
 INDEX_DATA = SP / "robotics" / "course-index" / "data.json"
+FIGURES = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
+EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(SITE))
 import anchors  # noqa: E402
 import nav  # noqa: E402
@@ -69,6 +71,12 @@ WORDS = {
     "prev": "이전 쪽",
     "next": "다음 쪽",
     "text": "텍스트 보기",
+    "interactive": "3D 실습",
+    "example": "코드 예제",
+    "expand": "교안 확대",
+    "collapse": "나란히 보기",
+    "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다.",
+    "loading": "3D 실습을 불러오는 중입니다.",
     "no_text": "이 쪽에는 글자 층이 없습니다.",
     "source": "원본은 {file}({size}바이트, {time} 저장, sha256 {sha})입니다.",
     "render": "그림은 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 {width}px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.",
@@ -157,6 +165,39 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
   border-radius:6px}
 .dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
 .dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
@@ -178,6 +219,29 @@ VIEWER_JS = r"""
   if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
   var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
   var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
   var form = document.getElementById('dk-go');
   var num = document.getElementById('dk-n');
   function jump(n) {
@@ -220,7 +284,7 @@ VIEWER_JS = r"""
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('pre');
+        var pre = s.querySelector('.dk-text pre');
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -297,8 +361,11 @@ STRIP_CSS = """
 .sslide .sslide-f{display:block;position:relative;overflow:hidden;width:152px;aspect-ratio:16/9;
   border:1px solid var(--snav-rule);border-radius:4px;background:var(--snav-soft)}
 .sslide .sslide-a:hover .sslide-f{border-color:var(--snav-accent)}
+.sslide .sslide-caption{padding:8px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .sslide .sslide-f img{position:absolute;display:block;max-width:none;margin:0;padding:0;border:0;left:0;top:0}
 .sslide .sslide-n{display:block;margin:2px 0 0;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.sslide .sslide-f[data-figure]::after{content:"3D";position:absolute;right:4px;bottom:4px;padding:1px 6px;
+  border-radius:4px;background:#0b5673;color:white;font-weight:600;font-size:12px}
 """
 THUMB_COLS, THUMB_ROWS = 8, 15  # the thumbnail sprites' largest grid (gen_decks.THUMB_COLS, THUMB_PAGES // THUMB_COLS)
 
@@ -310,7 +377,7 @@ BATCHES = {
     "B": ["urdf", "urdf28", "hw2", "hw"],
     "C": ["est", "est0", "makeup", "team1", "team2", "team3", "team4"],
 }
-BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "index.html"]}
+BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "editor.js", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
           "version_bytes": 256 * 1024 * 1024, "text_bytes": 16 * 1024 * 1024, "binary_bytes": 15 * 1024 * 1024}
 STRIP_CSS += "".join(
@@ -420,6 +487,24 @@ def session_of_pages(deck: dict, n_pages: int) -> dict:
     return out
 
 
+def practice_links(deck_id: str) -> str:
+    """One jump per slide that adds a model or an editable code sample."""
+    figures = FIGURES.get(deck_id, {})
+    examples = EXAMPLES.get(deck_id, {})
+    links = []
+    for number in sorted(figures.keys() | examples.keys(), key=int):
+        labels = []
+        if number in figures:
+            labels.append(esc(figures[number]["title"]))
+        if number in examples:
+            labels.append(WORDS["example"])
+        links.append(f'<li><a href="#p{number}"><b>{number}쪽</b>{" · ".join(labels)}</a></li>')
+    if not links:
+        return ""
+    title = " · ".join(name for name, entries in ((WORDS["interactive"], figures), (WORDS["example"], examples)) if entries)
+    return f'<details class="dk-practice"><summary>{title} ({len(links)})</summary><ul>{"".join(links)}</ul></details>'
+
+
 def slide_html(record: dict, page: dict, session: int | None) -> str:
     n, total = page["n"], record["page_count"]
     img = page["image"]
@@ -436,11 +521,24 @@ def slide_html(record: dict, page: dict, session: int | None) -> str:
     text = (f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary><pre>{esc(page["text"])}</pre></details>'
             if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
     source = ' data-text-source="pdftotext"' if page.get("source") == "pdftotext" else ""
-    return (f'<li class="dk-slide" id="p{n}"{source}><div class="dk-head"><span class="dk-no">{esc(WORDS["page"].format(n=n))}'
-            f'</span><span class="dk-of">{esc(WORDS["of"].format(n=total))}</span>{tag}'
-            f'<span class="dk-pn">{"".join(pn)}</span></div>'
-            f'<div class="dk-frame"><img class="k{k} n{count}" src="{esc(img["sprite"])}" alt="{esc(alt)}" '
-            f'width="{sprite["w"]}" height="{sprite["h"]}" loading="lazy" decoding="async"></div>{text}</li>')
+    frame = (f'<div class="dk-frame"><img class="k{k} n{count}" src="{esc(img["sprite"])}" alt="{esc(alt)}" '
+             f'width="{sprite["w"]}" height="{sprite["h"]}" loading="lazy" decoding="async"></div>')
+    content = frame + text
+    figure = FIGURES.get(record["id"], {}).get(str(n))
+    if figure:
+        content = (f'<div class="dk-compare"><div class="dk-original">{frame}'
+                   f'<button class="dk-zoom" type="button" aria-expanded="false">{WORDS["expand"]}</button>{text}</div>'
+                   f'<figure><figcaption><h3>{esc(figure["title"])}</h3><p>{esc(figure["note"])}</p></figcaption>'
+                   f'<div class="fig-interactive" data-scene="{esc(figure["scene"])}">{WORDS["loading"]}</div>'
+                   f'</figure></div>')
+    example = EXAMPLES.get(record["id"], {}).get(str(n))
+    if example:
+        language = esc(example["language"])
+        content += (f'<details class="dk-code"><summary>{WORDS["example"]} · {language}</summary>'
+                    f'<pre data-lang="{language}"><code>{esc(example["code"])}</code></pre></details>')
+    return (f'<li class="dk-slide" id="p{n}"{source}><div class="dk-head"><a class="dk-no" href="#p{n}">'
+            f'{esc(WORDS["page"].format(n=n))}</a><span class="dk-of">{esc(WORDS["of"].format(n=total))}</span>{tag}'
+            f'<span class="dk-pn">{"".join(pn)}</span></div>{content}</li>')
 
 
 def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> str:
@@ -470,19 +568,23 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     foot = (f'<footer class="dk-foot wrap"><p>{esc(WORDS["source"].format(file=record["file"], size=f"{record["size"]:,}", time=when, sha=record["sha256"][:16] + "…"))}</p>'
             f'<p>{esc(WORDS["render"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"], width=record["render"]["width"]))}</p>'
             f'<p>{esc(WORDS["rights"])}</p></footer>')
-    words_js = json.dumps({k: WORDS[k] for k in ("found", "none", "page")}, ensure_ascii=False)
+    words_js = json.dumps({k: WORDS[k] for k in ("found", "none", "page", "expand", "collapse", "unavailable")}, ensure_ascii=False)
     script = "<script>" + VIEWER_JS.replace("__WORDS__", words_js).replace("</", "<\\/") + "</script>"
-    body = (nav.nav_html(key, pages, joined, root, title=title) + nav.fit_script()
+    if deck["id"] in FIGURES:
+        script += '<script defer src="../figures.js"></script>'
+    if deck["id"] in EXAMPLES:
+        script += '<script defer src="../../editor.js"></script>'
+    body = (nav.nav_html(key, pages, joined, root, title=title, deck_order=index["decks"]) + nav.fit_script()
             + f'\n<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">{esc(WORDS["eyebrow"])}</p>'
             f'<h1>{esc(deck["name"])}</h1><p class="dk-lede">{esc(WORDS["lede"].format(file=record["file"], n=n))}</p>'
             f"{facts}{note}{back}</div></header>\n{bar}\n"
-            f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}\n<ol class="dk-slides">\n{slides}\n</ol></main>\n'
+            f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{practice_links(deck["id"])}\n'
+            f'<ol class="dk-slides">\n{slides}\n</ol></main>\n'
             f"{foot}\n{script}\n{nav.script(key, pages, joined)}\n")
     head = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f"<style>{nav.RESET}</style>{nav.theme_init_script()}<title>{esc(title)}</title>"
             f"<style>{nav.CSS}</style>{FONTS}<style>{VIEWER_CSS}{sprite_classes(record)}</style></head><body>\n")
-    _ = index
     return head + body + "</body></html>\n"
 
 
@@ -524,7 +626,8 @@ def strip_html(deck: dict, record: dict, session: int, a: int, b: int, root: str
         tip = label + (": " + first_line(page["text"]) if page["text"] else "")
         href = root + viewer_path(deck["id"], page["n"])
         src = root + f"decks/{deck['id']}/{t['sprite']}"
-        items.append(f'<li><a class="sslide-a" href="{esc(href)}" title="{esc(tip)}"><span class="sslide-f">'
+        badge = " data-figure" if str(page["n"]) in FIGURES.get(deck["id"], {}) else ""
+        items.append(f'<li><a class="sslide-a" href="{esc(href)}" title="{esc(tip)}"><span class="sslide-f"{badge}>'
                      f'<img class="tw{cols} th{rows} tc{c} tr{r}" src="{esc(src)}" alt="{esc(label)}" loading="lazy" '
                      f'decoding="async"></span><span class="sslide-n">{page["n"]}</span></a></li>')
     head = WORDS["strip_head"].format(short=deck["short"], pages=page_range(a, b), n=session)
@@ -627,7 +730,7 @@ def main() -> None:
     missing = [d for d in decks if d not in records]
     if missing:
         raise SystemExit(f"decks_site.py: not rendered: {missing}; run gen_decks.py")
-    wanted = {"search.json", "covers.webp"}
+    wanted = {"search.json", "covers.webp", "figures.js"}
     written = []
     for deck_id, record in records.items():
         folder = OUT / "decks" / deck_id

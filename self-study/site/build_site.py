@@ -45,7 +45,6 @@ FORBIDDEN = {
     "83054d23ccdab37bc6d408522f87a476d88f1b7deecce0ce5663a6616d264b3f",
 }
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-ARTIFACT = re.compile(r"^https://claude\.ai/code/artifact/([0-9a-f-]{36})(?:#(.*))?$")
 SKELETON_HEAD = "<!doctype html><html><head><meta charset=utf8>"
 
 CONTENT_TYPES = {
@@ -86,15 +85,15 @@ def outside_raw(html: str):
 ATTR = re.compile(r'([^\s=/>]+)(?:\s*=\s*"([^"]*)")?')
 
 
-def _rewrite_tag(tag: str, url_keys: dict, pages: dict, joined: set, root: str) -> tuple[str, bool]:
+def _rewrite_tag(tag: str, by_url: dict, joined: set, root: str) -> tuple[str, bool]:
     m = re.search(r'\shref="([^"]*)"', tag)
     if not m:
         return tag, False
-    hit = ARTIFACT.match(m.group(1))
-    if not hit or hit.group(1) not in url_keys:
+    url, _, anchor = m.group(1).partition("#")
+    if url not in by_url:
         return tag, False
-    page = nav.by_key(pages)[url_keys[hit.group(1)]]
-    new = nav.link_attrs(page, hit.group(2) or "", joined, root)
+    page = by_url[url]
+    new = nav.link_attrs(page, anchor, joined, root)
     kept = []
     for name, value in ATTR.findall(tag[2:-1]):
         if name in ("href", "target", "rel") or name.startswith("data-site-"):
@@ -108,11 +107,7 @@ def _rewrite_tag(tag: str, url_keys: dict, pages: dict, joined: set, root: str) 
 
 def rewrite_links(html: str, pages: dict, joined: set, root: str) -> tuple[str, int]:
     """Links to the standalone url of a page of the set become site links (see nav.link_attrs)."""
-    url_keys = {}
-    for page in pages["pages"]:
-        m = ARTIFACT.match(page["url"])
-        if m:
-            url_keys[m.group(1)] = page["key"]
+    by_url = {page["url"]: page for page in pages["pages"] if page.get("url")}
     parts, count = [], 0
     last = 0
     for start, end in outside_raw(html):
@@ -121,7 +116,7 @@ def rewrite_links(html: str, pages: dict, joined: set, root: str) -> tuple[str, 
 
         def swap(m):
             nonlocal count
-            new, changed = _rewrite_tag(m.group(0), url_keys, pages, joined, root)
+            new, changed = _rewrite_tag(m.group(0), by_url, joined, root)
             count += changed
             return new
 
@@ -179,14 +174,19 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
         cut = end + len("</header>") if end >= 0 else first_visible(text)
         text = text[:cut] + "\n" + nav.set_list_html(key, pages, joined, root) + "\n" + text[cut:]
         report["set_list"] = True
+    text = anchors.link_units(text)
     bar = nav.nav_html(key, pages, joined, root) + nav.fit_script()
     script = nav.script(key, pages, joined)
+    if "data-code-src" in text or "<pre data-lang=" in text or '<figure class="code">' in text:
+        script += f'\n<script defer src="{root}editor.js"></script>'
     text, title = take_title(text)
     cut = first_visible(text)
     css = nav.CSS + (decks_site.STRIP_CSS if report["strips"] else "")
     if main:
         # The site's title replaces the page's own; the Artifact tool reads it from the first 8 KB.
-        html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n<style>{css}</style>\n"
+        html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n"
+                '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                f"<style>{css}</style>\n"
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
         html = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
@@ -203,12 +203,16 @@ def page_assets(page: dict) -> dict:
     """{published path next to the standalone page: source path} from the page's publish_files.json."""
     if not page.get("assets"):
         return {}
-    data = json.loads((SP / page["assets"]).read_text(encoding="utf-8"))
+    manifest = SP / page["assets"]
+    data = json.loads(manifest.read_text(encoding="utf-8"))
     out = {}
     for path, value in data.items():
         if path.startswith("_"):
             continue
-        out[path] = value["from"] if isinstance(value, dict) else value
+        source = value["from"] if isinstance(value, dict) else value
+        # Earlier builds recorded absolute paths to the original Windows checkout.
+        _, marker, relative = source.replace("\\", "/").rpartition("/self-study/")
+        out[path] = SP / relative if marker else manifest.parent / source
     return out
 
 
@@ -235,7 +239,7 @@ def write_publish_map() -> dict:
         rel = f.relative_to(OUT).as_posix()
         if rel == "index.html":
             continue
-        files[rel] = {"from": f.as_posix(), "contentType": content_type(rel)}
+        files[rel] = {"from": f.relative_to(HERE).as_posix(), "contentType": content_type(rel)}
     (HERE / "publish_files.json").write_text(json.dumps(files, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return files
 

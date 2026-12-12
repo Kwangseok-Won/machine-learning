@@ -1,0 +1,653 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇공학 용어집</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
+   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Orbit&amp;display=swap">
+<style>
+body {
+  margin: 0;
+  font: 16px/1.65 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--snav-ink, #14202a);
+  background: var(--snav-soft, #eef2f4);
+}
+.glossary {
+  --accent: var(--snav-accent, #0f6b8c);
+  --paper: var(--snav-bg, white);
+  --muted: var(--snav-muted, #4b5a66);
+  --line: var(--snav-rule, #c9d3d9);
+  max-width: 1080px;
+  padding: 32px 18px 80px;
+  margin: auto;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.glossary h1, .glossary h2 {font-family: Orbit, "IBM Plex Sans KR", sans-serif; font-weight: 600; line-height: 1.35}
+.glossary h1 {margin: 0 0 22px; font-size: clamp(28px, 4vw, 38px)}
+.glossary h2 {margin: 32px 0 12px; font-size: 22px}
+.glossary h3 {font-size: 17px; margin: 0}
+.glossary :is(h2, h3) {scroll-margin-top: 6rem}
+.glossary a {color: var(--accent); text-underline-offset: 3px}
+.glossary :focus-visible {outline: 2px solid var(--accent); outline-offset: 3px}
+.glossary [hidden] {display: none}
+.glossary nav {display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 15px}
+.glossary [role="search"] {display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center}
+.glossary input {
+  flex: 0 1 36rem;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.glossary output, .glossary footer {font-size: 14px; color: var(--muted)}
+.glossary article {display: grid; grid-template-columns: 26% 1fr 8em; align-items: baseline; gap: 18px;
+  padding: 16px 20px; background: var(--paper); border-bottom: 1px solid var(--line)}
+.glossary article:first-of-type {border-radius: 10px 10px 0 0}
+.glossary article:last-of-type {border-radius: 0 0 10px 10px}
+.glossary article:has(:target) {box-shadow: inset 4px 0 var(--accent); background: var(--snav-accent-soft, #dceef4)}
+.glossary article span[lang="en"] {display: block; color: var(--muted); font-size: 14px; word-break: normal}
+.glossary article p {margin: 0}
+.glossary article > a {justify-self: end; font-size: 14px}
+.glossary footer {display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 36px}
+@media (max-width: 740px) {
+  .glossary {padding-top: 20px}
+  .glossary article {grid-template-columns: 1fr; gap: 8px; padding: 16px}
+  .glossary article > a {justify-self: start}
+}
+</style>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="glossary"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇공학 용어집</b></span><div class="snav-steps"><a data-step="prev" href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html" aria-label="이전 · 7장 하드웨어" title="이전 · 7장 하드웨어"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html" aria-label="다음 · 기구학 위키" title="다음 · 기구학 위키">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="./ch1/index.html" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="./ch2/index.html" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="#" aria-current="page">로봇공학 용어집</a><span class="snav-cur">지금 페이지</span></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<main class="glossary">
+  <h1>로봇공학 용어집</h1>
+  <div role="search" hidden>
+    <input id="term-query" type="search" aria-label="한국어, 영어, 약어로 용어 찾기" placeholder="한국어, 영어, 약어로 검색 · 역기구학, pose, IMU">
+    <output for="term-query" aria-live="polite"></output>
+  </div>
+  <nav aria-label="주제별 용어">
+    <a href="#control">제어와 센서</a>
+    <a href="#geometry">좌표계와 회전</a>
+    <a href="#kinematics">기구학</a>
+    <a href="#simulation">시뮬레이션</a>
+    <a href="#software">ROS 2와 모델링</a>
+    <a href="#hardware">하드웨어와 통신</a>
+  </nav>
+
+  <section>
+    <h2 id="control">제어와 센서<a class="snav-anchor" href="#control" aria-label="제어와 센서 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="feedback">피드백<a class="snav-anchor" href="#feedback" aria-label="피드백 링크" title="이 단원의 링크"></a></h3><span lang="en">Feedback</span></div>
+      <p>출력을 측정해 다음 제어 입력을 정하는 데 사용합니다. 관절의 실제 각도를 읽어 목표 각도와 비교하는 과정이 한 예입니다.</p>
+      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+    </article>
+    <article>
+      <div><h3 id="open-loop">개루프 제어<a class="snav-anchor" href="#open-loop" aria-label="개루프 제어 링크" title="이 단원의 링크"></a></h3><span lang="en">Open-loop control</span></div>
+      <p>출력의 피드백 없이 명령을 보냅니다. 이동 거리를 시간으로만 정하면 바퀴가 미끄러져도 같은 시간 동안 구동합니다.</p>
+      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+    </article>
+    <article>
+      <div><h3 id="closed-loop">폐루프 제어<a class="snav-anchor" href="#closed-loop" aria-label="폐루프 제어 링크" title="이 단원의 링크"></a></h3><span lang="en">Closed-loop control</span></div>
+      <p>측정한 출력을 제어기에 피드백합니다. 위치 제어에서는 매 주기마다 목표 위치와 현재 위치의 차이를 계산해 명령을 갱신합니다.</p>
+      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+    </article>
+    <article>
+      <div><h3 id="gain">비례 이득<a class="snav-anchor" href="#gain" aria-label="비례 이득 링크" title="이 단원의 링크"></a></h3><span lang="en">Proportional gain · Kp</span></div>
+      <p>비례 제어에서 오차에 곱하는 계수입니다. 위치 오차가 0.1 m이고 이득이 2 s⁻¹이면 속도 명령은 0.2 m/s입니다.</p>
+      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+    </article>
+    <article>
+      <div><h3 id="period">제어 주기<a class="snav-anchor" href="#period" aria-label="제어 주기 링크" title="이 단원의 링크"></a></h3><span lang="en">Control period</span></div>
+      <p>제어기가 명령을 갱신하는 시간 간격입니다. 20 ms마다 한 번 갱신하면 제어 주파수는 50 Hz입니다.</p>
+      <a href="../ch1/index.html#s2">1장 제어 주기</a>
+    </article>
+    <article>
+      <div><h3 id="bias">바이어스<a class="snav-anchor" href="#bias" aria-label="바이어스 링크" title="이 단원의 링크"></a></h3><span lang="en">Bias</span></div>
+      <p>측정값의 평균이 참값에서 벗어난 양입니다. 정지한 자이로가 평균 0.01 rad/s를 읽으면 그대로 적분했을 때 10초 뒤 각도 오차가 0.1 rad 쌓입니다.</p>
+      <a href="../ch2/index.html#s5">2장 자이로</a>
+    </article>
+    <article>
+      <div><h3 id="imu">관성 측정 장치<a class="snav-anchor" href="#imu" aria-label="관성 측정 장치 링크" title="이 단원의 링크"></a></h3><span lang="en">Inertial measurement unit · IMU</span></div>
+      <p>가속도계와 자이로스코프를 함께 쓰는 센서 모듈입니다. 각속도를 적분해 자세를 추정할 때는 바이어스 때문에 오차가 누적되는 드리프트를 고려합니다.</p>
+      <a href="../ch7/index.html#s24">7장 센서</a>
+    </article>
+  </section>
+
+  <section>
+    <h2 id="geometry">좌표계와 회전<a class="snav-anchor" href="#geometry" aria-label="좌표계와 회전 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="frame">좌표계<a class="snav-anchor" href="#frame" aria-label="좌표계 링크" title="이 단원의 링크"></a></h3><span lang="en">Coordinate frame</span></div>
+      <p>위치와 방향을 표현하는 기준입니다. ROS의 로봇 본체 좌표계에서는 보통 x축이 전방, y축이 왼쪽, z축이 위쪽을 향합니다.</p>
+      <a href="../ch2/index.html#s4">2장 좌표계</a>
+    </article>
+    <article>
+      <div><h3 id="pose">포즈<a class="snav-anchor" href="#pose" aria-label="포즈 링크" title="이 단원의 링크"></a></h3><span lang="en">Pose</span></div>
+      <p>기준 좌표계에서 본 위치(position)와 자세(orientation)를 함께 나타냅니다. 그리퍼가 같은 곳에서 회전하면 위치는 같고 포즈는 달라집니다.</p>
+      <a href="../ch2/index.html#s4">2장 좌표계</a>
+    </article>
+    <article>
+      <div><h3 id="rotation-matrix">회전 행렬<a class="snav-anchor" href="#rotation-matrix" aria-label="회전 행렬 링크" title="이 단원의 링크"></a></h3><span lang="en">Rotation matrix</span></div>
+      <p>3차원에서 회전을 표현하는 3×3 직교 행렬입니다. 행렬식은 1이고 역행렬은 전치 행렬과 같습니다.</p>
+      <a href="../ch2/index.html#s4">2장 회전</a>
+    </article>
+    <article>
+      <div><h3 id="rpy">롤·피치·요<a class="snav-anchor" href="#rpy" aria-label="롤·피치·요 링크" title="이 단원의 링크"></a></h3><span lang="en">Roll, pitch, yaw · RPY</span></div>
+      <p>URDF의 <code>rpy</code>는 고정된 x, y, z축을 기준으로 차례로 회전하는 각도입니다. 열벡터에 적용하는 회전 행렬은 Rz(yaw) Ry(pitch) Rx(roll) 순으로 곱합니다.</p>
+      <a href="../ch6/index.html#s24">6장 URDF</a>
+    </article>
+    <article>
+      <div><h3 id="gimbal-lock">짐벌 락<a class="snav-anchor" href="#gimbal-lock" aria-label="짐벌 락 링크" title="이 단원의 링크"></a></h3><span lang="en">Gimbal lock</span></div>
+      <p>오일러 각으로 자세를 표현할 때 두 회전축이 나란해지는 특이점입니다. RPY에서 피치가 ±90°이면 롤과 요를 유일하게 정할 수 없습니다.</p>
+      <a href="../wiki/index.html#demo-gimbal">짐벌 락 실습</a>
+    </article>
+    <article>
+      <div><h3 id="quaternion">쿼터니언<a class="snav-anchor" href="#quaternion" aria-label="쿼터니언 링크" title="이 단원의 링크"></a></h3><span lang="en">Quaternion</span></div>
+      <p>회전을 표현할 때 쓰는 단위 쿼터니언은 성분이 네 개입니다. q와 −q는 같은 회전을 나타냅니다. ROS 메시지는 (x, y, z, w), MuJoCo는 (w, x, y, z) 순서를 씁니다.</p>
+      <a href="../ch2/index.html#s5">2장 쿼터니언</a>
+    </article>
+    <article>
+      <div><h3 id="slerp">구면 선형 보간<a class="snav-anchor" href="#slerp" aria-label="구면 선형 보간 링크" title="이 단원의 링크"></a></h3><span lang="en">Spherical linear interpolation · SLERP</span></div>
+      <p>두 단위 쿼터니언 사이를 구면 위의 호를 따라 보간합니다. 보간 비율을 시간에 비례해 바꾸면 일정한 각속도로 회전합니다.</p>
+      <a href="../ch2/index.html#s5">2장 자세 보간</a>
+    </article>
+    <article>
+      <div><h3 id="homogeneous-transform">동차 변환 행렬<a class="snav-anchor" href="#homogeneous-transform" aria-label="동차 변환 행렬 링크" title="이 단원의 링크"></a></h3><span lang="en">Homogeneous transformation matrix</span></div>
+      <p>3차원 강체의 회전과 평행이동을 4×4 행렬로 표현합니다. 카메라에서 로봇으로, 로봇에서 월드로 가는 변환을 곱해 물체의 월드 좌표를 구할 수 있습니다.</p>
+      <a href="../materials/index.html#a-mih">동차 변환 자료</a>
+    </article>
+  </section>
+
+  <section>
+    <h2 id="kinematics">기구학<a class="snav-anchor" href="#kinematics" aria-label="기구학 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="dof">자유도<a class="snav-anchor" href="#dof" aria-label="자유도 링크" title="이 단원의 링크"></a></h3><span lang="en">Degrees of freedom · DOF</span></div>
+      <p>시스템의 구성을 정하는 데 필요한 독립 변수의 수입니다. 공간에서 자유롭게 움직이는 강체는 병진 3개와 회전 3개로 총 6자유도입니다.</p>
+      <a href="../ch1/index.html#s2">1장 자유도</a>
+    </article>
+    <article>
+      <div><h3 id="link">링크<a class="snav-anchor" href="#link" aria-label="링크 링크" title="이 단원의 링크"></a></h3><span lang="en">Link</span></div>
+      <p>기구를 구성하는 강체입니다. 2링크 로봇 팔에서 위팔과 아래팔을 각각 하나의 링크로 모델링합니다.</p>
+      <a href="../day2/index.html#s31">3장 관절과 링크</a>
+    </article>
+    <article>
+      <div><h3 id="joint">관절<a class="snav-anchor" href="#joint" aria-label="관절 링크" title="이 단원의 링크"></a></h3><span lang="en">Joint</span></div>
+      <p>두 링크의 상대 운동을 제한하는 연결부입니다. 회전 관절(revolute joint)은 한 축 주위로 돌고, 직동 관절(prismatic joint)은 한 축을 따라 움직입니다.</p>
+      <a href="../day2/index.html#s31">3장 관절과 링크</a>
+    </article>
+    <article>
+      <div><h3 id="end-effector">엔드 이펙터<a class="snav-anchor" href="#end-effector" aria-label="엔드 이펙터 링크" title="이 단원의 링크"></a></h3><span lang="en">End effector</span></div>
+      <p>로봇 팔 끝에 장착해 작업을 수행하는 장치입니다. 그리퍼, 흡착 패드, 용접 토치가 대표적입니다.</p>
+      <a href="../day2/index.html#s33">3장 로봇 팔</a>
+    </article>
+    <article>
+      <div><h3 id="tcp">툴 센터 포인트<a class="snav-anchor" href="#tcp" aria-label="툴 센터 포인트 링크" title="이 단원의 링크"></a></h3><span lang="en">Tool center point · TCP</span></div>
+      <p>로봇의 경로를 지정할 때 공구에 설정하는 기준점입니다. 집게라면 두 손가락 사이의 중심을 TCP로 정할 수 있습니다.</p>
+      <a href="../ch6/index.html#s28">6장 궤적 실습</a>
+    </article>
+    <article>
+      <div><h3 id="fk">순기구학<a class="snav-anchor" href="#fk" aria-label="순기구학 링크" title="이 단원의 링크"></a></h3><span lang="en">Forward kinematics · FK</span></div>
+      <p>관절값과 링크 사이의 기하학적 관계로 엔드 이펙터의 포즈를 계산합니다. 수업 코드의 <code>forward_kinematics</code>가 이 계산을 수행합니다.</p>
+      <a href="../day2/index.html#s32">3장 순기구학</a>
+    </article>
+    <article>
+      <div><h3 id="ik">역기구학<a class="snav-anchor" href="#ik" aria-label="역기구학 링크" title="이 단원의 링크"></a></h3><span lang="en">Inverse kinematics · IK</span></div>
+      <p>목표 포즈를 만족하는 관절값을 구합니다. 목표와 관절 한계에 따라 해가 여러 개이거나 없을 수 있습니다.</p>
+      <a href="../day2/index.html#s34">3장 역기구학</a>
+    </article>
+    <article>
+      <div><h3 id="dh">DH 파라미터<a class="snav-anchor" href="#dh" aria-label="DH 파라미터 링크" title="이 단원의 링크"></a></h3><span lang="en">Denavit–Hartenberg parameters</span></div>
+      <p>인접한 링크 좌표계 사이의 변환을 네 변수로 표현합니다. 표준 DH와 수정 DH는 좌표계를 부착하는 규칙과 변환 순서가 다릅니다.</p>
+      <a href="../materials/index.html#demo-dhcompare">DH 비교 실습</a>
+    </article>
+    <article>
+      <div><h3 id="jacobian">야코비안<a class="snav-anchor" href="#jacobian" aria-label="야코비안 링크" title="이 단원의 링크"></a></h3><span lang="en">Jacobian</span></div>
+      <p>현재 관절값에서 관절 속도를 작업 공간의 속도로 변환하는 행렬입니다. 각 열은 해당 관절만 단위 속도로 움직일 때의 기여도를 나타냅니다.</p>
+      <a href="../day2/index.html#s35">3장 야코비안</a>
+    </article>
+    <article>
+      <div><h3 id="singularity">특이점<a class="snav-anchor" href="#singularity" aria-label="특이점 링크" title="이 단원의 링크"></a></h3><span lang="en">Singularity</span></div>
+      <p>야코비안의 랭크가 최대값보다 작아지는 관절 구성입니다. 평면 2링크 팔을 곧게 펴면 그 순간 팔의 길이 방향으로 손끝 속도를 낼 수 없습니다.</p>
+      <a href="../day2/index.html#s37">3장 특이점</a>
+    </article>
+  </section>
+
+  <section>
+    <h2 id="simulation">시뮬레이션<a class="snav-anchor" href="#simulation" aria-label="시뮬레이션 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="mujoco">MuJoCo<a class="snav-anchor" href="#mujoco" aria-label="MuJoCo 링크" title="이 단원의 링크"></a></h3><span lang="en">Multi-Joint dynamics with Contact</span></div>
+      <p>관절로 연결된 물체의 운동과 접촉을 계산하는 물리 엔진입니다. 모델은 <code>MjModel</code>에, 시뮬레이션 중 바뀌는 상태는 <code>MjData</code>에 담습니다.</p>
+      <a href="../ch4/index.html#s14">4장 모델과 상태</a>
+    </article>
+    <article>
+      <div><h3 id="mjcf">MJCF<a class="snav-anchor" href="#mjcf" aria-label="MJCF 링크" title="이 단원의 링크"></a></h3><span lang="en">MuJoCo Modeling Format</span></div>
+      <p>MuJoCo에서 사용하는 XML 기반 모델 형식입니다. 물체와 관절, 액추에이터, 센서 등을 한 장면 안에 정의합니다.</p>
+      <a href="../ch4/index.html#s13">4장 장면 구성</a>
+    </article>
+    <article>
+      <div><h3 id="timestep">시간 간격<a class="snav-anchor" href="#timestep" aria-label="시간 간격 링크" title="이 단원의 링크"></a></h3><span lang="en">Time step</span></div>
+      <p>수치 적분 한 번에 진행하는 시뮬레이션 시간입니다. <code>timestep</code>이 0.002초이고 제어 주기가 0.01초이면 제어 주기마다 적분을 다섯 번 수행합니다.</p>
+      <a href="../ch4/index.html#s17">4장 시간 간격</a>
+    </article>
+    <article>
+      <div><h3 id="actuator">액추에이터<a class="snav-anchor" href="#actuator" aria-label="액추에이터 링크" title="이 단원의 링크"></a></h3><span lang="en">Actuator</span></div>
+      <p>제어 입력에 따라 힘이나 토크를 발생시키는 구동기입니다. MuJoCo에서 <code>ctrl</code>의 의미는 모터, 위치 제어 등 액추에이터 설정에 따라 달라집니다.</p>
+      <a href="../ch4/index.html#s16">4장 모터 제어</a>
+    </article>
+  </section>
+
+  <section>
+    <h2 id="software">ROS 2와 모델링<a class="snav-anchor" href="#software" aria-label="ROS 2와 모델링 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="ros2">ROS 2<a class="snav-anchor" href="#ros2" aria-label="ROS 2 링크" title="이 단원의 링크"></a></h3><span lang="en">Robot Operating System 2</span></div>
+      <p>로봇 소프트웨어를 개발하는 데 쓰는 라이브러리와 도구 모음입니다. 센서 처리나 모터 제어 같은 기능을 노드 단위로 나누어 연결합니다.</p>
+      <a href="../ch5/index.html#s19">5장 노드</a>
+    </article>
+    <article>
+      <div><h3 id="topic">토픽<a class="snav-anchor" href="#topic" aria-label="토픽 링크" title="이 단원의 링크"></a></h3><span lang="en">Topic</span></div>
+      <p>메시지를 발행하고 구독하는 이름이 있는 통신 채널입니다. 여러 노드가 같은 카메라 토픽을 구독해 영상 스트림을 받을 수 있습니다.</p>
+      <a href="../ch5/index.html#s20">5장 토픽</a>
+    </article>
+    <article>
+      <div><h3 id="qos">QoS<a class="snav-anchor" href="#qos" aria-label="QoS 링크" title="이 단원의 링크"></a></h3><span lang="en">Quality of Service</span></div>
+      <p>신뢰성, 메시지 보관 방식 등 통신 동작을 정하는 정책입니다. 발행자와 구독자의 QoS가 호환되어야 메시지가 전달됩니다.</p>
+      <a href="../ch5/index.html#s21">5장 QoS</a>
+    </article>
+    <article>
+      <div><h3 id="service">서비스<a class="snav-anchor" href="#service" aria-label="서비스 링크" title="이 단원의 링크"></a></h3><span lang="en">Service</span></div>
+      <p>클라이언트가 요청을 보내고 서버가 응답을 돌려주는 통신 방식입니다. 설정값 조회처럼 빨리 끝나는 작업에 사용합니다.</p>
+      <a href="../ch5/index.html#s21">5장 서비스</a>
+    </article>
+    <article>
+      <div><h3 id="action">액션<a class="snav-anchor" href="#action" aria-label="액션 링크" title="이 단원의 링크"></a></h3><span lang="en">Action</span></div>
+      <p>목표와 결과 외에 진행 상황과 취소 요청을 주고받는 통신 방식입니다. 로봇이 목적지까지 이동하는 동안 남은 거리를 전달할 수 있습니다.</p>
+      <a href="../ch5/index.html#s22">5장 액션</a>
+    </article>
+    <article>
+      <div><h3 id="urdf">URDF<a class="snav-anchor" href="#urdf" aria-label="URDF 링크" title="이 단원의 링크"></a></h3><span lang="en">Unified Robot Description Format</span></div>
+      <p>로봇의 링크와 관절을 트리 구조로 기술하는 XML 형식입니다. 각 링크의 시각화 형상, 충돌 형상, 관성 특성을 따로 지정할 수 있습니다.</p>
+      <a href="../ch6/index.html#s25">6장 링크 모델링</a>
+    </article>
+    <article>
+      <div><h3 id="tf2">tf2<a class="snav-anchor" href="#tf2" aria-label="tf2 링크" title="이 단원의 링크"></a></h3><span lang="en">ROS 2 transform library</span></div>
+      <p>시간에 따라 달라지는 좌표계 간 변환을 관리합니다. 카메라가 물체를 관측한 시각을 지정해 물체의 좌표를 로봇 기준으로 변환할 수 있습니다.</p>
+      <a href="../ch6/index.html#s27">6장 tf2</a>
+    </article>
+  </section>
+
+  <section>
+    <h2 id="hardware">하드웨어와 통신<a class="snav-anchor" href="#hardware" aria-label="하드웨어와 통신 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="encoder">엔코더<a class="snav-anchor" href="#encoder" aria-label="엔코더 링크" title="이 단원의 링크"></a></h3><span lang="en">Encoder</span></div>
+      <p>회전각이나 직선 변위를 신호로 바꾸는 센서입니다. 관절각을 구하려면 기준 위치와 회전 방향, 한 바퀴당 카운트 수를 확인합니다.</p>
+      <a href="../ch7/index.html#s23">7장 영점 보정</a>
+    </article>
+    <article>
+      <div><h3 id="servo">서보<a class="snav-anchor" href="#servo" aria-label="서보 링크" title="이 단원의 링크"></a></h3><span lang="en">Servo</span></div>
+      <p>피드백으로 위치나 속도 등을 목표값에 맞추는 구동 시스템입니다. 위치 제어 서보는 목표 각도와 실제 각도의 차이에 따라 모터를 구동합니다.</p>
+      <a href="../ch7/index.html#s21">7장 모터</a>
+    </article>
+    <article>
+      <div><h3 id="pwm">펄스 폭 변조<a class="snav-anchor" href="#pwm" aria-label="펄스 폭 변조 링크" title="이 단원의 링크"></a></h3><span lang="en">Pulse width modulation · PWM</span></div>
+      <p>펄스 폭을 바꿔 신호를 전달하거나 평균 전력을 조절합니다. 한 주기에서 신호가 켜져 있는 시간의 비율을 듀티 사이클이라고 합니다.</p>
+      <a href="../ch7/index.html#s21">7장 모터</a>
+    </article>
+    <article>
+      <div><h3 id="uart">UART<a class="snav-anchor" href="#uart" aria-label="UART 링크" title="이 단원의 링크"></a></h3><span lang="en">Universal asynchronous receiver/transmitter</span></div>
+      <p>비동기 직렬 통신을 담당하는 하드웨어입니다. 송신 측과 수신 측이 전송 속도와 데이터 비트, 패리티, 정지 비트 설정을 맞춰야 합니다.</p>
+      <a href="../ch7/index.html#s22">7장 직렬 통신</a>
+    </article>
+  </section>
+
+  <footer>
+    <strong>표기와 규약</strong>
+    <a href="https://www.ros.org/reps/rep-0103.html">ROS REP 103 · 단위와 좌표계</a>
+    <a href="https://docs.ros.org/en/rolling/Concepts/Basic.html">ROS 2 · 통신 개념</a>
+    <a href="https://mujoco.readthedocs.io/en/stable/XMLreference.html">MuJoCo · XML 규격</a>
+    <a href="../materials/index.html#a-mr">Modern Robotics · 기구학</a>
+  </footer>
+</main>
+<script>
+(() => {
+  const glossary = document.querySelector('.glossary');
+  const query = glossary.querySelector('input');
+  const count = glossary.querySelector('output');
+  const groups = [...glossary.querySelectorAll('section')];
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s_.·–-]/g, '');
+  const entries = [...glossary.querySelectorAll('article')].map(article => ({
+    article,
+    terms: normalize(article.querySelector('div').textContent + ' ' + article.querySelector('p').textContent)
+  }));
+
+  function filter() {
+    const match = normalize(query.value);
+    let total = 0;
+    for (const {article, terms} of entries) {
+      article.hidden = !terms.includes(match);
+      if (!article.hidden) total++;
+    }
+    for (const group of groups) {
+      group.hidden = !group.querySelector('article:not([hidden])');
+      const id = group.querySelector('h2').id;
+      glossary.querySelector('nav a[href="#' + id + '"]').hidden = group.hidden;
+    }
+    count.textContent = total ? '용어 ' + total + '개' : '일치하는 용어가 없습니다.';
+  }
+
+  query.addEventListener('input', filter);
+  window.addEventListener('hashchange', () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.closest('[hidden]')) {
+      query.value = '';
+      filter();
+      target.scrollIntoView();
+    }
+  });
+  filter();
+  glossary.querySelector('[role="search"]').hidden = false;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch2", "ch4", "ch5", "ch6", "ch7", "day2", "glossary", "index", "linalg", "materials", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "./ch1/index.html", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "./ch2/index.html", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "./glossary/index.html", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
+  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
+  // started to scroll or click by then.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
+  });
+  function land() {
+    if (moved || !location.hash) return;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
+    el.scrollIntoView();
+    de.style.scrollBehavior = behavior;
+  }
+  function afterTypeset(tries) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  }
+  if (location.hash) {
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
+    window.addEventListener('load', function () { setTimeout(land, 50); });
+  }
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -45,7 +46,7 @@ OUT = decks_site.OUT
 sys.path.insert(0, str(SP / "site"))
 import see_also  # noqa: E402
 
-DOCS = Path("C:/opt/sesac/robotics/docs")
+DOCS = Path(os.environ.get("ROBOTICS_DOCS", "C:/opt/sesac/robotics/docs"))
 COURSE_INDEX = SP / "robotics" / "course-index"
 sys.path.insert(0, str(COURSE_INDEX))
 import gen_data  # noqa: E402  (DECKS and EXCLUDED_PDFS; importing it runs nothing)
@@ -180,6 +181,8 @@ SLIDE_LINK = re.compile(r"(?:^|/)decks/([a-z0-9]+)/index\.html(?:#p(\d+))?$")
 
 
 def check_viewers(index: dict, records: dict) -> None:
+    for mapping in (decks_site.FIGURES, decks_site.EXAMPLES):
+        ok(set(mapping) <= set(records), f"unknown practice decks: {set(mapping) - set(records)}")
     for rid, record in records.items():
         path = OUT / "decks" / rid / "index.html"
         if not path.exists():
@@ -189,6 +192,18 @@ def check_viewers(index: dict, records: dict) -> None:
         n = record["page_count"]
         ids = re.findall(r'<li class="dk-slide" id="p(\d+)"', html)
         ok(ids == [str(i) for i in range(1, n + 1)], f"{rid}: viewer slides {ids[:3]}... not p1..p{n}")
+        figures = decks_site.FIGURES.get(rid, {})
+        examples = decks_site.EXAMPLES.get(rid, {})
+        ok((figures.keys() | examples.keys()) <= set(ids), f"{rid}: practice item outside the deck")
+        ok(('src="../figures.js"' in html) == bool(figures), f"{rid}: 3D script")
+        ok(('src="../../editor.js"' in html) == bool(examples), f"{rid}: editor script")
+        for number, slide in zip(ids, html.split('<li class="dk-slide"')[1:], strict=True):
+            model = re.findall(r'data-scene="([^"]+)"', slide)
+            ok(model == ([figures[number]["scene"]] if number in figures else []), f"{rid} p{number}: 3D model")
+            snippet = re.findall(r'<pre data-lang="([^"]+)"><code>(.*?)</code></pre>', slide, re.DOTALL)
+            sample = examples.get(number)
+            expected = [(sample["language"], decks_site.esc(sample["code"]))] if sample else []
+            ok(snippet == expected, f"{rid} p{number}: editable example")
         ok(len(re.findall(r'\bid="p\d+"', html)) == n, f"{rid}: a #p anchor is not unique")
         imgs = [a for t, a in tags_of(html) if t == "img" and a.get("src", "").endswith(".webp")]
         ok(len(imgs) == n, f"{rid}: {len(imgs)} slide images for {n} pages")
@@ -249,8 +264,8 @@ def check_search(records: dict) -> None:
 
 
 # ------------------------------------------------------------------------------------------------ 6
-SOURCES = {"day2": "robotics/day2/page/kinematics.web.html", "ch4": "robotics/ch4/page/mujoco.html",
-           "ch5": "robotics/ch5/page/ros2.html", "ch6": "robotics/ch6/page/urdf.html", "ch7": "robotics/ch7/page/hardware.html"}
+SOURCES = {page["key"]: page["source"] for page in decks_site.anchors.load_pages()["pages"]
+           if page["group"] == "장별 자습" and page["joined"]}
 
 
 def check_chapters(index: dict, records: dict) -> None:
@@ -274,7 +289,9 @@ def check_chapters(index: dict, records: dict) -> None:
         ok("sslide" not in text and "decks/" not in text, f"{source}: site-only markup in the page source")
         ok(text.count('<span class="lab-deck-ref"') > 0, f"{source}: the lab blocks' slide references are not marked")
     main = (OUT / "index.html").read_text(encoding="utf-8")
-    ok("sslide" not in main.split("</style>", 1)[1], "the main page must not carry strips")
+    # The shared script also references the strip class on pages that have no strips.
+    ok(not any("sslide" in attrs.get("class", "").split() for _, attrs in tags_of(main)),
+       "the main page must not carry strips")
     ok('<span class="chip">' not in main, "a page number on the main page does not link to its slide")
 
 
