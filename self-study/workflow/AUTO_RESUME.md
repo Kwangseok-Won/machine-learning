@@ -393,6 +393,8 @@ On 2026-12-14 at about 15:25 the learner asked (verbatim in `WORDS` of `workflow
 
 Log of the launches:
 
+- 2026-12-14 15:55, task `wxftr47qc`, run `wf_0097730d-71c`, waiter `b3nht1se7`, cron job `9f91439d` (every three hours at :37; the scheduler named 19:07 as its first firing). All fifteen stages pinned to `opus` (Fable's limit until 2026-12-15 03:00). Before the launch, three stub runs (`scratchpad/h1214/stub.js`, prompts in `scratchpad/h1214/stubA`, `stubB`, `stubC`): with every stage on opus, 15 calls and `RUN_STATE_COMPLETE`; with `en:14` on fable failing once, 16 calls (the same label once more on opus) and `RUN_STATE_COMPLETE`; with `review:pages` failing, 8 calls and `RUN_STATE_STOPPED` after the wave Review, the first 8 prompts byte for byte as in the first stub. No prompt held "undefined" or an unfilled placeholder.
+
 ## Why the run is built the way it is
 
 The learner also asked for "정확한 결과를 보장하며 낭비하는 토큰이 없을 조건에서 여러 (sub)agent를 병렬 실행". So `robotics-next.js` runs stages in waves of at most four, and only stages with disjoint write scopes share a wave. Everything shared (the site kit, `site/out`, the course index, `published.json`, the shared glossary, every publish) belongs to one serial stage at a time. A wave is awaited as a whole, so agent calls are made in the same order on every run and a resumed run finds its finished calls in the cache. If a stage of a wave returns nothing, the run stops after that wave. A stage that is cut off continues from its progress file. `next_status.py` reports `STUCK` instead of resuming a stage that started four times without a result.

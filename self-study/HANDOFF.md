@@ -986,7 +986,7 @@
   - "Codex의 작업분을 인계받아 처리 - git log `1fee2fc`", "한글 소스코드를 업계 관례에 맞는 영문자로 번역", "2026-12-11 Friday에 `C:\opt\sesac\robotics\src\SLAM12_수업자료` 보충 수업 들었음".
   - 설명 없이 링크 15개를 함께 주었습니다: Next.js 통계(telemetry) 끄기, styled-jsx 둘, Prettier의 `.editorconfig`, shadcn/ui, prettier-plugin-tailwindcss와 Tailwind 글 둘, Turborepo, pnpm 작업 공간(모노레포), MathJax 셋, Floating UI(React).
   - 그 뒤의 답글: "Codex 등 외부 AI 에이전트가 작업할 때에도 마찬가지로 한글 코드를 업계 관례에 맞는 영문자 코드로 번역하도록".
-- 본 것(15:28~16:40)
+- 본 것(15:28~15:50)
   - headless Edge: 남은 것이 없었습니다. `msedge.exe`는 13개이고 모두 화면이 있는 보통 Edge입니다. 그 사이 PC가 다시 시작된 것으로 보입니다. 12/10에 적은 약 600개는 사라졌습니다.
   - Codex의 작업: `origin/main`의 병합 커밋 `1fee2fc`(PR #3, 2026-12-13 07:38)가 브랜치 `feature/robotics-study-navigation-3d`의 커밋 `e0f6159`(파일 73개, 모두 `self-study/` 안)를 합쳤습니다. 1·2장 페이지, 용어 40개의 용어집, 이전·상위·다음 이동과 링크 복사, 교안 118쪽에 붙은 3차원 모델 38종(React Three Fiber), 슬라이드 239쪽의 코드와 CodeMirror 편집기입니다. 바탕은 이 브랜치의 `3d5301e`(2026-11-27 19:41)입니다. 이 브랜치에는 그 뒤로 커밋이 78개 더 있으므로(판 45까지) 공통 파일과 빌드 결과가 많이 겹칩니다.
   - Codex의 `decks/examples.json`은 슬라이드 코드의 한글 이름을 그대로 씁니다(239개 가운데 216개).
@@ -1014,6 +1014,7 @@
 - 어림: 450만~600만 토큰, 10~16시간(사용 한도로 기다리는 시간 포함).
 - 가짜 실행(스텁) 세 번으로 확인했습니다: 모두 Opus일 때 호출 15번, Fable이 실패하면 같은 이름으로 Opus 한 번 더, 중간 실패 때는 그 물결 뒤에서 멈춤. 앞 호출의 지시문은 바이트 단위로 같고 빈 값이 없습니다.
 - 기록 위치: 인계 기록 `codex/`(MERGE.md, inventory.json, 검토 기록), 인자 `workflow/codex-1214.args.json`, 상태 `workflow/codex-1214.state.json`, 진행 파일 `workflow/progress/codex-1214/`. 이어 가는 순서는 `workflow/AUTO_RESUME.md`의 "The run codex-1214" 절에 있습니다.
+- 2026-12-14 15:55 시작: 작업 `wxftr47qc`, 실행 `wf_0097730d-71c`, 대기 스크립트 `b3nht1se7`, 크론 작업 `9f91439d`(세 시간마다 37분, 프롬프트가 `[auto-resume: codex-1214]`로 시작, 예약기가 정한 첫 실행 19:07). 열다섯 단계 모두 Opus 5.5입니다.
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 

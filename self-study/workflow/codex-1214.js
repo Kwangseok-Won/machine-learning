@@ -12,7 +12,7 @@ export const meta = {
   ],
 }
 
-// Written 2026-12-14 at about 16:30 by the main session, for the learner's message of that afternoon (WORDS).
+// Written 2026-12-14 at about 15:50 by the main session, for the learner's message of that afternoon (WORDS).
 // - Six waves. Stages of one wave write disjoint scopes; everything shared (the site kit, SITE/out, the course index,
 //   published.json, R/en/glossary.md, every publish) belongs to one stage at a time. Waves are awaited as a whole, so
 //   the first agent() calls come in the same order on every run and a resume finds finished calls in the cache.
