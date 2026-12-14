@@ -979,6 +979,42 @@
   - 환경: `scratchpad/decks-venv`의 Pillow가 깨졌습니다(2026-12-10 13:07부터 `PIL/__init__.py` 등이 없음). `dwa:kit`는 같은 판의 새 venv(`scratchpad/dwa/dwa-kit/venv`)를 썼습니다. 다음에 교안 키트를 돌리기 전에 `decks/README.md`대로 다시 만듭니다.
   - 환경: `site:join`이 본 이 PC의 headless Edge는 약 600개(약 4.9GB)이고, 디버깅 포트 9779, 9790, 9813, 9820, 10351~10489, 10551~10605를 쥐고 있었습니다. 포트로 보아 대부분 이 세션의 검사 스크립트가 남긴 것입니다. 메인 세션의 프로세스 조회는 자동 모드 분류기가 막았으므로, 학습자가 작업 관리자로 정리하거나 조회와 정리를 허락해야 합니다. `check_site.js`의 포트(9800~9949)와 겹치므로 다음 사이트 검사 전에 정리합니다.
 
+## Codex 작업 인계, 한글 코드를 영어로, 12/11 SLAM 보충: codex-1214 (2026-12-14 시작)
+
+- 학습자의 말(2026-12-14 15:25쯤, 원문은 `workflow/codex-1214.js`의 `WORDS`)
+  - 쓰지 않는 headless 프로세스를 닫아도 됩니다. 정확성을 지키며 토큰을 낭비하지 않는 선에서 여러 에이전트를 병렬로 돌리고, 사용량이 떨어지면 풀리는 때에 자동으로 이어 가도록 예약합니다. 모델은 Fable 최신이 먼저이고 그다음이 Opus 최신입니다. Max effort와 ultracode로 합니다.
+  - "Codex의 작업분을 인계받아 처리 - git log `1fee2fc`", "한글 소스코드를 업계 관례에 맞는 영문자로 번역", "2026-12-11 Friday에 `C:\opt\sesac\robotics\src\SLAM12_수업자료` 보충 수업 들었음".
+  - 설명 없이 링크 15개를 함께 주었습니다: Next.js 통계(telemetry) 끄기, styled-jsx 둘, Prettier의 `.editorconfig`, shadcn/ui, prettier-plugin-tailwindcss와 Tailwind 글 둘, Turborepo, pnpm 작업 공간(모노레포), MathJax 셋, Floating UI(React).
+  - 그 뒤의 답글: "Codex 등 외부 AI 에이전트가 작업할 때에도 마찬가지로 한글 코드를 업계 관례에 맞는 영문자 코드로 번역하도록".
+- 본 것(15:28~16:40)
+  - headless Edge: 남은 것이 없었습니다. `msedge.exe`는 13개이고 모두 화면이 있는 보통 Edge입니다. 그 사이 PC가 다시 시작된 것으로 보입니다. 12/10에 적은 약 600개는 사라졌습니다.
+  - Codex의 작업: `origin/main`의 병합 커밋 `1fee2fc`(PR #3, 2026-12-13 07:38)가 브랜치 `feature/robotics-study-navigation-3d`의 커밋 `e0f6159`(파일 73개, 모두 `self-study/` 안)를 합쳤습니다. 1·2장 페이지, 용어 40개의 용어집, 이전·상위·다음 이동과 링크 복사, 교안 118쪽에 붙은 3차원 모델 38종(React Three Fiber), 슬라이드 239쪽의 코드와 CodeMirror 편집기입니다. 바탕은 이 브랜치의 `3d5301e`(2026-11-27 19:41)입니다. 이 브랜치에는 그 뒤로 커밋이 78개 더 있으므로(판 45까지) 공통 파일과 빌드 결과가 많이 겹칩니다.
+  - Codex의 `decks/examples.json`은 슬라이드 코드의 한글 이름을 그대로 씁니다(239개 가운데 216개).
+  - 한글 코드: 강의 저장소 HEAD `5a0a40f`의 `src/01-what-is-a-robot`(파일 28개), `src/13-path-planning`(36개), `src/14-navigation`(46개)에는 아직 영문판이 없습니다. 13장 페이지와 `dwa`는 수업 코드의 한글 이름을 인용합니다.
+  - 12/11 수업: `src/SLAM12_수업자료`(커밋되지 않은 폴더, 파일 49개)입니다. 그 안의 `b*.py`와 한글 이름 모듈 26개는 `src/11-slam`과 같고, `v3c08`의 4개는 `src/08-kalman`과 같습니다. 새 것은 교시별 실습 `c01`~`c11`과 12교시의 ROS 2 실습(`ros/`, slam_toolbox)입니다. 그날 10:11에 교안 PDF 둘(`SLAM 12교시 1일차 (1~6교시).pdf`, `SLAM 12교시 2일차 (7~12교시).pdf`)이, 15:50에 읽을거리 PDF 둘(`docs/materials/L13occupancygrids.pdf`, `docs/materials/lec9_mapping.pdf`)이 저장되었습니다. 학습자는 날짜와 폴더만 말했습니다.
+  - 링크 목록은 학습자의 다른 저장소 ai-robotics-study에서 정한 스택 규칙(그 저장소의 `AGENTS.md`)과 같습니다.
+  - Fable은 한도에 걸려 있습니다. 15:35쯤 짧은 호출로 확인했고, 2026-12-15 03:00에 풀립니다.
+  - 임시 폴더의 Python 환경 `rob-env`(numpy)와 `decks-venv`(Pillow)가 또 깨져 있었습니다. 새로 만들었습니다: `scratchpad/envs/rob1214`, `scratchpad/envs/decks1214`.
+- 메인 세션이 한 것
+  - 저장소 맨 위에 `AGENTS.md`를 새로 썼습니다. Codex 같은 외부 에이전트에게 한글 코드를 업계 관례에 맞는 영어 코드로 옮기라는 규칙과 그 밖의 핵심 규칙을 적었습니다. Codex는 작업하는 브랜치의 `AGENTS.md`를 읽습니다. 그래서 이 브랜치가 `main`에 합쳐져야 Codex에게 닿습니다.
+  - `CLAUDE.md`의 규칙에 "Korean code becomes English code"를 더하고, 환경 줄을 Node 26과 pnpm 12로 고쳤습니다.
+- 정한 것
+  - Codex의 변경은 `git apply --3way`로 이 브랜치에 들여옵니다. `main`을 병합하지 않는 까닭: `main`은 `.claude/settings.json`을 추적하고, 이 작업 폴더에서는 그 파일이 추적되지 않는 안전 훅 설정입니다. 병합하면 멈추거나 그 설정을 덮을 수 있습니다. 빌드 결과는 다시 만듭니다. Codex가 `HANDOFF.md`에 쓴 여섯 줄은 메인 세션이 옮깁니다.
+  - 한글 코드는 영문판을 만듭니다: `robotics/en/01-what-is-a-robot`, `13-path-planning`, `14-navigation`, `slam12`. 이름을 서로 맞춘 뒤 `examples.json`, 13장 페이지, `dwa`, Codex의 1·2장 페이지의 코드를 영어로 바꿉니다.
+  - 12/11: 교안 둘을 글 교안 `slam12a`, `slam12b`로 넣고, 12/11을 수업일로 넣고, 11장 페이지에 "12/11 보충 수업: SLAM 12교시"를 더합니다. 그날 어느 교시를 배웠는지는 학습자에게 묻습니다.
+  - 링크 목록은 Codex가 더한 JavaScript(`decks/interactive`)에 맞는 것만 씁니다(pnpm 작업 공간, Turborepo, Prettier와 `.editorconfig`, MathJax, Floating UI). Next.js, styled-jsx, shadcn/ui, Tailwind는 이 사이트에 없으므로 왜 맞지 않는지 기록합니다.
+- 단계(모두 max effort, `workflow/codex-1214.js`, 물결 여섯)
+  1. Merge: `codex:merge`, `en:13`, `en:14`, `en:slam12`
+  2. Review: `en:01`, `review:pages`, `review:figures`, `kit:slam12`
+  3. Names: `en:check`, `tooling`
+  4. English: `examples:en`, `pages:en`, `ch11:slam12`
+  5. Join: `site:join`
+  6. Publish: `site:publish`
+- 모델: 첫 실행은 모두 Opus 5.5입니다(Fable 한도). 2026-12-15 03:00 뒤에 이어 갈 때는 끝나지 않은 단계를 Fable 5.2로 바꿉니다. Fable 호출이 결과 없이 끝나면 그 단계는 같은 이름으로 Opus에서 한 번 더 돕니다.
+- 어림: 450만~600만 토큰, 10~16시간(사용 한도로 기다리는 시간 포함).
+- 가짜 실행(스텁) 세 번으로 확인했습니다: 모두 Opus일 때 호출 15번, Fable이 실패하면 같은 이름으로 Opus 한 번 더, 중간 실패 때는 그 물결 뒤에서 멈춤. 앞 호출의 지시문은 바이트 단위로 같고 빈 값이 없습니다.
+- 기록 위치: 인계 기록 `codex/`(MERGE.md, inventory.json, 검토 기록), 인자 `workflow/codex-1214.args.json`, 상태 `workflow/codex-1214.state.json`, 진행 파일 `workflow/progress/codex-1214/`. 이어 가는 순서는 `workflow/AUTO_RESUME.md`의 "The run codex-1214" 절에 있습니다.
+
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
 - 학습자의 말(2026-12-08 07:05쯤): "중단됐던 모든 작업을 매 주 화요일 3:01 AM에 자동 재개".
