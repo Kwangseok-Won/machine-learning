@@ -96,15 +96,38 @@
     wide.addEventListener('change', sync);
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.code[data-file]').forEach(renderCodeBlock);
     // short snippets from the notes get the same colouring as the code blocks
     document.querySelectorAll('.snip pre[data-lang="python"] code').forEach((c) => { c.innerHTML = highlight(c.textContent); });
     buildToc();
+    // the lab blocks link each example's file name to its code block (#code-<file>): open that block
+    const openCode = (id) => {
+      const el = id && document.getElementById(id);
+      const d = el && el.classList.contains('code') && el.querySelector('details');
+      if (d) d.open = true;
+    };
+    const hashId = () => (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '');
+    openCode(hashId());
+    window.addEventListener('hashchange', () => openCode(hashId()));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#code-"]');
+      if (a) openCode(decodeURIComponent(a.getAttribute('href').slice(1)));
+    });
     // widgets.js is a separate file published next to the page; without it the widget places stay empty and hidden
     if (window.initWidgets) { try { window.initWidgets(); } catch (e) { console.error(e); } }
-    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again
-    const again = () => { const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again,
+    // unless the reader has moved since the page opened (readerMoved)
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     let tries = 0;                    // give up after about 10 s if the formula library never loads
     // an inline formula wider than its paragraph (phones) gets its own scrolling line

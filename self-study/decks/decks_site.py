@@ -4,6 +4,10 @@
 
 python decks_site.py          run from this folder after gen_decks.py (before or after build_site.py)
 python decks_site.py --plan   print the publish batches (BATCHES) with their file counts and sizes
+python decks_site.py --out <dir> [--decks id,id] [--fixed <dir>]
+                              a preview: the viewers (all, or the named ones), their sprites and search.json under
+                              <dir>/decks; SP/site/out and publish_files.json stay as they are. --fixed reads the
+                              corrected text from another folder than fixed/ (a draft).
 
 For every deck that gen_decks.py rendered (data/<id>.json), writes SP/site/out/decks/<id>/index.html: a full
 document in the site's style, with the site's navigation bar, that shows every slide as its image (loaded lazily from
@@ -20,17 +24,37 @@ SP/site/build_site.py imports this module for the chapter pages: insert_strips()
 session's slides under that session's heading, and link_lab_refs() turns the slide references of the lab blocks
 (spans that R/lab/embed.py marks with data-deck and data-deck-page) into links to the viewer.
 
-The learner-facing Korean words are in WORDS. The slide text is quoted course material and is shown as extracted.
+Corrected text (fixed/<id>.json, built by fix_tools.py from fixed/<id>.txt; README.md, section "고친 글"): in a deck
+that has it, the fold "텍스트 보기" of a page with fixes shows the corrected text, its formulas typeset by MathJax
+(loaded only on a viewer whose text has formulas), and inside it a second fold with the fixes and the raw text. The
+viewer's facts say how much was corrected; its find, the alt texts, the strips' tooltips and out/decks/search.json
+use the plain form of the corrected text (formulas as readable characters). data/search.json stays gen_decks.py's.
+A fixed file made for another version of the PDF stops the script. Pages and decks without corrected text are
+written exactly as before.
+
+Text-only decks (gen_decks.py records with "text_only"; README.md, "글만 옮긴 교안"; since 2026-12-08): the viewer has no
+slide image anywhere. Each page shows its text in the open, under the same #p<N> anchor, page number, session tag and
+previous and next links: the corrected text where fixed/<id>.json has fixes for the page (with its formulas, the
+slide's errors and the nested fold of the fixes and the raw text, as above), else the text the tools found. A line
+above the pages says which of the two the reader sees. A page with fewer than gen_decks.SHORT_PAGE characters gets a
+note: where PDFium finds a picture on it, that the rest of its content is in pictures the tools cannot read. The facts
+say how the three tools compare and how many places of personal data were left out. Such a deck gets no strip on the
+chapter pages and no cover; its sprites and thumbs are empty lists, so out/decks/<id>/ holds only its index.html.
+
+The learner-facing Korean words are in WORDS, KIND_WORDS and HOW_WORDS. The slide text is quoted course material.
 """
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import re
 import shutil
 import sys
 from pathlib import Path
+
+import fix_tools
 
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
@@ -83,8 +107,52 @@ WORDS = {
     "rights": "슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.",
     "strip": "교안 슬라이드",
     "strip_head": "교안 슬라이드: {short} {pages}({n}차시)",
+    "strip_head_deck": "교안 슬라이드: {short} {pages}(교안 전체)",
+    # corrected text (fixed/<id>.json)
+    "fixed": "고친 글",
+    "fixed_n": "텍스트 보기의 글을 {pages}쪽에서 {fixes}곳 고쳤습니다.",
+    "fixed_n_text": "{pages}쪽에서 {fixes}곳을 고쳤습니다.",  # a text-only viewer has no fold 텍스트 보기
+    "fixed_part": "{read}쪽을 읽고 그 가운데 {pages}쪽에서 {fixes}곳을 고쳤습니다.",
+    "fixed_none": "모든 쪽의 글을 읽었고 고칠 곳은 없었습니다.",
+    "raw": "뽑은 그대로의 글과 고친 곳",
+    "raw_text": "뽑은 그대로의 글",
+    "before": "고치기 전",
+    "after": "고친 뒤",
+    "whole": "쪽 전체의 글",
+    "removed": "(지움)",
+    "basis": "근거",
+    "slide_error": "교안의 잘못",
+    # text-only decks (no page pictures)
+    "lede_text": "교안 파일 {file}의 {n}쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.",
+    "raw_line": "아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.",
+    "fixed_line": "아래 글은 세 도구가 뽑은 글을 읽고 고친 것입니다. 고친 쪽에는 뽑은 그대로의 글과 고친 곳을 접어 두었습니다.",
+    "tools": "세 도구",
+    "tools_n": "{n}쪽 가운데 pdftotext는 {x}쪽, Ghostscript는 {g}쪽에서 PDFium과 같은 글자를 찾았습니다.",
+    "short": "글이 짧은 쪽",
+    "short_n": "{n}쪽 가운데 {k}쪽은 빈칸을 빼고 {limit}자가 안 됩니다.",
+    "short_none": "빈칸을 빼고 {limit}자가 안 되는 쪽은 없습니다.",
+    "private": "개인 정보",
+    "private_n": "연락처 {c}곳과 사람 이름 {m}곳은 옮기지 않고 생략 표시를 넣었습니다.",
+    "private_c": "연락처 {c}곳은 옮기지 않고 생략 표시를 넣었습니다.",
+    "private_m": "사람 이름 {m}곳은 옮기지 않고 생략 표시를 넣었습니다.",
+    "short_pic": "세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.",
+    "empty_pic": "세 도구가 이 쪽에서 찾은 글이 없습니다. 이 쪽의 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.",
+    "empty": "세 도구가 이 쪽에서 찾은 글이 없습니다.",
+    "render_text": "글은 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.",
+    "rights_text": "교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.",
 }
-SENTENCES = {"lede", "none", "no_text", "source", "render", "rights"}
+KIND_WORDS = {"order": "순서", "spacing": "띄어쓰기", "typo": "오타", "number": "숫자", "formula": "수식", "table": "표",
+              "missing": "빠진 글", "other": "그 밖"}
+HOW_WORDS = {"picture": "슬라이드 그림", "pdftotext": "pdftotext의 글", "ghostscript": "Ghostscript의 글",
+             "context": "앞뒤 글", "manuscript": "원고", "run": "예제 실행"}
+WHOLE = "all"  # a strip of a whole deck carries data-session="all" (a deck used as a whole has no session)
+SENTENCES = {"lede", "none", "no_text", "source", "render", "rights", "fixed_n", "fixed_n_text", "fixed_part", "fixed_none",
+             "lede_text",
+             "raw_line", "fixed_line", "tools_n", "short_n", "short_none", "private_n", "private_c", "private_m", "short_pic",
+             "empty_pic", "empty", "render_text", "rights_text"}
+# The markers that gen_data.redact() puts where it leaves personal data out of a text-only deck (SP/decks/test_decks.py
+# checks that they are gen_data.REDACTED): e-mail addresses and chat invitations are contacts, the rest are names.
+REDACTED_MARKS = {"email": "(전자우편 주소 생략)", "invite": "(초대 링크 생략)", "name": "(이름 생략)"}
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -284,7 +352,7 @@ VIEWER_JS = r"""
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('.dk-text pre');
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -342,6 +410,62 @@ VIEWER_JS = r"""
   });
 })();
 """
+# A deck with corrected text: the find reads the plain form of a corrected page from PLAIN ({"p<n>": text}) and the
+# raw text of the other pages from their <pre>. The two lines of VIEWER_JS on the left become the ones on the right
+# (viewer() checks that each occurs once), so the viewers of the other decks keep the script byte for byte.
+FIND_FIXED = (("  var WORDS = __WORDS__;\n",
+               "  var WORDS = __WORDS__;\n  var PLAIN = __PLAIN__;  // the plain form of the corrected text by slide id\n"),
+              ("        var text = pre ? pre.textContent : '';\n",
+               "        var text = PLAIN.hasOwnProperty(s.id) ? PLAIN[s.id] : (pre ? pre.textContent : '');\n"))
+# The fold of a corrected page (FIXED_CSS, only in the viewers of decks with corrected text): the corrected text in
+# div.dk-fixed with its line breaks; a nested fold with the fixes and the raw text in a <pre>.
+FIXED_CSS = """
+.dk-fixed{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto}
+.dk-fixed .dk-dm{margin:2px 0}
+.dk-fixed mjx-container[display="true"]{margin:.3em 0}
+.dk-err{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:4px 10px}
+.dk-err b{font-weight:600;margin-right:8px}
+.dk-raw{margin:8px 0 0}
+.dk-raw summary{cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600;width:max-content;max-width:100%}
+.dk-fixes{margin:6px 0 0;padding:0 0 0 1.6em;font-size:13.5px}
+.dk-fixes li{margin:0 0 10px;min-width:0}
+.dk-fx-h{margin:0}
+.dk-fx-h b{font-weight:600;color:var(--accent);margin-right:8px}
+.dk-fx-b{font-size:12.5px;color:var(--ink-2);margin-right:8px}
+.dk-fx-l{display:block;margin:4px 0 0;font-size:12px;color:var(--ink-2)}
+.dk-fx-o,.dk-fx-n{display:block;margin:2px 0 0;padding:4px 8px;border-radius:6px;font-family:var(--body);font-size:13.5px;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-fx-o{background:var(--grid)}
+.dk-fx-n{background:var(--accent-soft)}
+.dk-raw-h{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
+"""
+# MathJax 3.2.2 (the address the site's pages use), only in a viewer whose corrected text has formulas. It reads
+# \( \) and \[ \] only (no dollar signs, no environments or escapes outside a formula), draws SVG, typesets only inside
+# div.dk-fixed, and there only the formula elements (dk-tex) inside the ignored container (dk-notex); the nested fold
+# with the fixes and the raw text carries dk-notex too, and its <code> and <pre> are skipped anyway.
+MATHJAX = (r"<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:false,"
+           r"processEnvironments:false,processRefs:false},svg:{fontCache:'global'},options:{ignoreHtmlClass:'dk-notex',"
+           r"processHtmlClass:'dk-tex',menuOptions:{settings:{inTabOrder:false}}},startup:{elements:['.dk-fixed']}};"
+           "</script>\n"
+           '<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>')
+
+# The page text of a text-only deck (TEXT_CSS, only in those viewers): the text in the open in pre.dk-page, the line on
+# what the reader sees above the pages, and the note under a short page.
+TEXT_CSS = """
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+"""
+# A corrected page of a text-only deck shows div.dk-fixed in the open, so its nested fold lies outside .dk-text: the raw
+# text's <pre> there gets the wrapping of the fold of a picture deck (TEXT_FIXED_CSS, only in such a viewer).
+TEXT_FIXED_CSS = """
+.dk-raw pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+"""
 
 STRIP_CSS = """
 /* Slide strips (SP/decks/decks_site.py, inserted by build_site.py): thumbnails of a session's slides under its
@@ -376,6 +500,15 @@ BATCHES = {
     "A": ["basics1", "basics2", "mujoco", "ros2"],
     "B": ["urdf", "urdf28", "hw2", "hw"],
     "C": ["est", "est0", "makeup", "team1", "team2", "team3", "team4"],
+    "D": ["vision", "vision0", "team5", "team6"],  # the four decks of 2026-11-30
+    "E": ["vision2"],  # the day-2 deck of 2026-12-01 (the revised vision deck with supplementary slides)
+    "F": ["slampid"],  # the day-3 deck of 2026-12-02 (SLAM and PID, sessions 11 to 15)
+    "G": ["team7", "team8", "team9"],  # team-project days 7 to 9 (files of 2026-12-01 09:36, entered 2026-12-02)
+    "H": ["slampid2", "path"],  # the revised day-3 deck (saved 2026-12-03) and the day-4 deck (saved 2026-12-07)
+    # the text-only decks (2026-12-08): the longer day-4 deck and the ten decks of the Python course; one file each
+    "I": ["path2", "pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
+    # the three text-only day-5 decks of chapter 14 (stage dwa:kit of the run dwa, 2026-12-10); one file each
+    "J": ["navi2", "navi3", "navi"],
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "editor.js", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
@@ -392,14 +525,29 @@ def esc(text) -> str:
 
 
 def load_records() -> dict:
-    """{deck id: data/<id>.json} in the course index's deck order (decks never rendered are left out)."""
+    """{deck id: data/<id>.json} in the course index's deck order (decks never rendered are left out). A deck with
+    corrected text carries its fixed/<id>.json under "fixed"; a stale one stops the script (fix_tools.load_fixed)."""
     index = json.loads(INDEX_DATA.read_text(encoding="utf-8"))
     out = {}
     for deck in index["decks"]:
         path = DATA / f"{deck['id']}.json"
         if path.exists():
-            out[deck["id"]] = json.loads(path.read_text(encoding="utf-8"))
+            record = json.loads(path.read_text(encoding="utf-8"))
+            try:
+                fixed = fix_tools.load_fixed(deck["id"], record)
+            except fix_tools.FixError as e:
+                raise SystemExit(f"decks_site.py: deck {deck['id']}: {e}") from e
+            if fixed:
+                record["fixed"] = fixed
+            out[deck["id"]] = record
     return out
+
+
+def shown_text(record: dict, page: dict) -> str:
+    """The text a page shows in alt texts, tooltips and searches: the plain form of its corrected text where the deck
+    has one, else the extracted text."""
+    fixed = record.get("fixed")
+    return fixed["pages"][page["n"] - 1]["plain"] if fixed else page["text"]
 
 
 def load_index() -> dict:
@@ -431,13 +579,18 @@ def viewer_path(deck_id: str, page: int | None = None) -> str:
 
 def study_attrs(study: dict | None, pages: dict, joined: set, root: str) -> tuple[str, str] | None:
     """(link attributes, label) for a session's study section, as a site link (see nav.link_attrs)."""
+    target = study_target(study, pages)
+    if target is None:
+        return None
+    page, anchor = target
+    return nav.link_attrs(page, anchor, joined, root), study.get("label") or page["title"]
+
+
+def study_target(study: dict | None, pages: dict) -> tuple[dict, str] | None:
+    """(page of the site, anchor) that a study link of the course index data points to (see nav.page_address)."""
     if not study or study.get("pending") or not study.get("url"):
         return None
-    url, _, anchor = study["url"].partition("#")
-    page = next((p for p in pages["pages"] if p["url"] == url), None)
-    if page is None:
-        return None
-    return nav.link_attrs(page, anchor, joined, root), study.get("label") or page["title"]
+    return nav.split_address(study["url"], pages)
 
 
 # ------------------------------------------------------------------------------------------------ the viewer
@@ -487,6 +640,65 @@ def session_of_pages(deck: dict, n_pages: int) -> dict:
     return out
 
 
+def fixed_html(fixed_page: dict) -> str:
+    """The corrected text as HTML: the text with its line breaks (div.dk-fixed keeps them), every inline formula in
+    span.dk-tex and every display formula in div.dk-tex.dk-dm, which makes its own line, with its delimiters."""
+    text = fixed_page["text"]
+    segs = fix_tools.segments(text) if fixed_page["formulas"] else [("text", text)]
+    out = []
+    for k, (kind, value) in enumerate(segs):
+        if kind == "text":
+            if k and segs[k - 1][0] == "display":
+                value = value.removeprefix("\n")
+            if k + 1 < len(segs) and segs[k + 1][0] == "display":
+                value = value.removesuffix("\n")
+            out.append(esc(value))
+        elif kind == "inline":
+            out.append(f'<span class="dk-tex">{esc(TEX_INLINE[0] + value + TEX_INLINE[1])}</span>')
+        else:
+            out.append(f'<div class="dk-tex dk-dm">{esc(TEX_DISPLAY[0] + value + TEX_DISPLAY[1])}</div>')
+    return "".join(out)
+
+
+TEX_INLINE, TEX_DISPLAY = ("\\(", "\\)"), ("\\[", "\\]")
+
+
+def fixed_fold(page: dict, fixed_page: dict, errors: list) -> str:
+    """The fold "텍스트 보기" of a corrected page: the corrected text, the slide's own errors, and a nested fold with
+    the fixes (kind, basis, note, old and new) and the raw text."""
+    return f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary>{fixed_inner(page, fixed_page, errors)}</details>'
+
+
+def fixed_inner(page: dict, fixed_page: dict, errors: list) -> str:
+    """The corrected text of a page, the slide's errors and the nested fold with the fixes and the raw text: inside the
+    fold "텍스트 보기" of a picture deck (fixed_fold), in the open on a text-only deck (text_slide_html)."""
+    items = []
+    for f in fixed_page["fixes"]:
+        old = esc(WORDS["whole"]) if f.get("whole") else esc(f["old"])
+        new = esc(f["new"]) if f["new"] else esc(WORDS["removed"])
+        items.append(f'<li><p class="dk-fx-h"><b>{esc(KIND_WORDS[f["kind"]])}</b><span class="dk-fx-b">'
+                     f'{esc(WORDS["basis"])}: {esc(HOW_WORDS[f["how"]])}</span>{esc(f["note"])}</p>'
+                     f'<span class="dk-fx-l">{esc(WORDS["before"])}</span><code class="dk-fx-o">{old}</code>'
+                     f'<span class="dk-fx-l">{esc(WORDS["after"])}</span><code class="dk-fx-n">{new}</code></li>')
+    fixes = f'<ol class="dk-fixes">{"".join(items)}</ol>' if items else ""
+    errs = "".join(f'<p class="dk-err"><b>{esc(WORDS["slide_error"])}</b>{esc(e["note"])}</p>' for e in errors)
+    return (f'<div class="dk-fixed dk-notex">{fixed_html(fixed_page)}</div>{errs}'
+            f'<details class="dk-raw dk-notex"><summary>{esc(WORDS["raw"])}</summary>{fixes}'
+            f'<p class="dk-raw-h">{esc(WORDS["raw_text"])}</p>'
+            + (f'<pre>{esc(page["text"])}</pre>' if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
+            + "</details>")
+
+
+def corrected(record: dict, n: int) -> tuple[dict | None, list]:
+    """(the corrected page, the slide's errors on it) where page n has fixes or slide errors, else (None, [])."""
+    fixed = record.get("fixed")
+    if not fixed:
+        return None, []
+    errors = [e for e in fixed["slide_errors"] if e["page"] == n]
+    page = fixed["pages"][n - 1]
+    return (page, errors) if page["fixes"] or errors else (None, [])
+
+
 def practice_links(deck_id: str) -> str:
     """One jump per slide that adds a model or an editable code sample."""
     figures = FIGURES.get(deck_id, {})
@@ -511,16 +723,21 @@ def slide_html(record: dict, page: dict, session: int | None) -> str:
     sprite = next(s for s in record["sprites"] if s["file"] == img["sprite"])
     k = img["y"] // img["h"]
     count = sprite["pages"][1] - sprite["pages"][0] + 1
-    alt = WORDS["page"].format(n=n) + (": " + first_line(page["text"]) if page["text"] else "")
+    shown = shown_text(record, page)
+    alt = WORDS["page"].format(n=n) + (": " + first_line(shown) if shown else "")
     pn = []
     if n > 1:
         pn.append(f'<a href="#p{n - 1}">{esc(WORDS["prev"])}</a>')
     if n < total:
         pn.append(f'<a href="#p{n + 1}">{esc(WORDS["next"])}</a>')
     tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session))}</span>' if session else ""
-    text = (f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary><pre>{esc(page["text"])}</pre></details>'
-            if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
-    source = ' data-text-source="pdftotext"' if page.get("source") == "pdftotext" else ""
+    fixed_page, errors = corrected(record, n)
+    if fixed_page:
+        text = fixed_fold(page, fixed_page, errors)
+    else:
+        text = (f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary><pre>{esc(page["text"])}</pre></details>'
+                if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
+    source = f' data-text-source="{esc(page["source"])}"' if page.get("source") else ""
     frame = (f'<div class="dk-frame"><img class="k{k} n{count}" src="{esc(img["sprite"])}" alt="{esc(alt)}" '
              f'width="{sprite["w"]}" height="{sprite["h"]}" loading="lazy" decoding="async"></div>')
     content = frame + text
@@ -541,6 +758,57 @@ def slide_html(record: dict, page: dict, session: int | None) -> str:
             f'<span class="dk-pn">{"".join(pn)}</span></div>{content}</li>')
 
 
+def text_slide_html(record: dict, page: dict, session: int | None) -> str:
+    """A page of a text-only deck: the head of a slide and the page's text in the open (no image, no fold)."""
+    n, total = page["n"], record["page_count"]
+    pn = []
+    if n > 1:
+        pn.append(f'<a href="#p{n - 1}">{esc(WORDS["prev"])}</a>')
+    if n < total:
+        pn.append(f'<a href="#p{n + 1}">{esc(WORDS["next"])}</a>')
+    tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session))}</span>' if session else ""
+    fixed_page, errors = corrected(record, n)
+    if fixed_page:
+        body = fixed_inner(page, fixed_page, errors)
+    else:
+        body = f'<pre class="dk-page">{esc(page["text"])}</pre>' if page["text"] else ""
+    note = ""
+    if n in record["short_pages"]:
+        if page["pictures"]:
+            note = WORDS["short_pic"] if page["text"] else WORDS["empty_pic"]
+        elif not page["text"]:
+            note = WORDS["empty"]
+    note_html = f'<p class="dk-short">{esc(note)}</p>' if note else ""
+    source = f' data-text-source="{esc(page["source"])}"' if page.get("source") else ""
+    return (f'<li class="dk-slide" id="p{n}"{source}><div class="dk-head"><a class="dk-no" href="#p{n}">'
+            f'{esc(WORDS["page"].format(n=n))}</a><span class="dk-of">{esc(WORDS["of"].format(n=total))}</span>{tag}'
+            f'<span class="dk-pn">{"".join(pn)}</span></div>{body}{note_html}</li>')
+
+
+def text_facts(record: dict) -> str:
+    """The facts of a text-only deck: how the three tools compare, the short pages, the personal data left out."""
+    tools = record["text_tools"]
+    found = {name: tools[name].get("same", 0) + tools[name].get("order", 0) for name in ("pdftotext", "ghostscript")}
+    k, limit = len(record["short_pages"]), record["render"]["short_page"]
+    short = WORDS["short_n"].format(n=record["page_count"], k=k, limit=limit) if k else WORDS["short_none"].format(limit=limit)
+    out = (f'<dt>{esc(WORDS["tools"])}</dt><dd>{esc(WORDS["tools_n"].format(n=record["page_count"], x=found["pdftotext"], g=found["ghostscript"]))}</dd>'
+           f'<dt>{esc(WORDS["short"])}</dt><dd>{esc(short)}</dd>')
+    fact = private_fact(record)
+    if fact:
+        out += f'<dt>{esc(WORDS["private"])}</dt><dd>{esc(fact)}</dd>'
+    return out
+
+
+def private_fact(record: dict) -> str:
+    """What was left out of a text-only deck, counted by kind from the markers in its text ("" when nothing was)."""
+    texts = [page["text"] for page in record["pages"]]
+    c = sum(text.count(REDACTED_MARKS[kind]) for text in texts for kind in ("email", "invite"))
+    m = sum(text.count(REDACTED_MARKS["name"]) for text in texts)
+    if c and m:
+        return WORDS["private_n"].format(c=c, m=m)
+    return WORDS["private_c"].format(c=c) if c else WORDS["private_m"].format(m=m) if m else ""
+
+
 def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> str:
     key = f"decks/{deck['id']}"
     root = "../../"
@@ -548,12 +816,22 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     sessions = session_of_pages(deck, record["page_count"])
     when = record["time"][:16].replace("T", " ")
     classes = ", ".join(deck["dates"]) if deck["dates"] else WORDS["no_class"]
+    fixed = record.get("fixed")
+    text_only = bool(record.get("text_only"))
     facts = (f'<dl class="dk-facts"><dt>{esc(WORDS["file"])}</dt><dd><code>{esc(record["file"])}</code></dd>'
              f'<dt>{esc(WORDS["pages"])}</dt><dd>{esc(WORDS["pages_n"].format(n=record["page_count"]))}</dd>'
              f'<dt>{esc(WORDS["time"])}</dt><dd>{esc(when)}</dd>'
-             f'<dt>{esc(WORDS["classes"])}</dt><dd>{esc(classes)}</dd></dl>')
+             f'<dt>{esc(WORDS["classes"])}</dt><dd>{esc(classes)}</dd>'
+             + (f'<dt>{esc(WORDS["fixed"])}</dt><dd>{esc(fixed_fact(fixed["counts"], text_only))}</dd>' if fixed else "")
+             + (text_facts(record) if text_only else "")
+             + "</dl>")
     note = f'<p class="dk-note">{esc(deck["note"])}</p>' if deck.get("note") else ""
     back = f'<p class="dk-back"><a href="{root}index.html#deck-{esc(deck["id"])}">{esc(WORDS["back"])}</a></p>'
+    # A deck used as a whole (no sessions) can name the study section that follows it (gen_data.DECK_SECTIONS).
+    study = study_attrs(deck.get("study"), pages, joined, root)
+    if study:
+        back += (f'<p class="dk-back">{esc(WORDS["study"])}: <a {study[0]}>{esc(study[1])}'
+                 f'<span class="snav-out">{esc(nav.WORDS["out"])}</span></a></p>')
     n = record["page_count"]
     bar = (f'<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in">'
            f'<form class="dk-go" id="dk-go"><label for="dk-n">{esc(WORDS["jump"])}</label>'
@@ -563,49 +841,94 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
            f'<input id="dk-q" type="search" placeholder="{esc(WORDS["find"])}" autocomplete="off" spellcheck="false">'
            f'<span class="dk-count" id="dk-count" aria-live="polite"></span></div></div>'
            f'<div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>')
-    slides = "\n".join(slide_html(record, p, sessions.get(p["n"])) for p in record["pages"])
     v = record["render"]["versions"]
-    foot = (f'<footer class="dk-foot wrap"><p>{esc(WORDS["source"].format(file=record["file"], size=f"{record["size"]:,}", time=when, sha=record["sha256"][:16] + "…"))}</p>'
-            f'<p>{esc(WORDS["render"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"], width=record["render"]["width"]))}</p>'
-            f'<p>{esc(WORDS["rights"])}</p></footer>')
+    source_line = f'<p>{esc(WORDS["source"].format(file=record["file"], size=f"{record["size"]:,}", time=when, sha=record["sha256"][:16] + "…"))}</p>'
+    if text_only:
+        slides = "\n".join(text_slide_html(record, p, sessions.get(p["n"])) for p in record["pages"])
+        foot = (f'<footer class="dk-foot wrap">{source_line}'
+                f'<p>{esc(WORDS["render_text"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"]))}</p>'
+                f'<p>{esc(WORDS["rights_text"])}</p></footer>')
+    else:
+        slides = "\n".join(slide_html(record, p, sessions.get(p["n"])) for p in record["pages"])
+        foot = (f'<footer class="dk-foot wrap">{source_line}'
+                f'<p>{esc(WORDS["render"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"], width=record["render"]["width"]))}</p>'
+                f'<p>{esc(WORDS["rights"])}</p></footer>')
     words_js = json.dumps({k: WORDS[k] for k in ("found", "none", "page", "expand", "collapse", "unavailable")}, ensure_ascii=False)
-    script = "<script>" + VIEWER_JS.replace("__WORDS__", words_js).replace("</", "<\\/") + "</script>"
+    js, plain, extra_css, head_scripts = VIEWER_JS, {}, "", ""
+    if fixed:
+        plain = {f"p{p['n']}": p["plain"] for p, q in zip(fixed["pages"], record["pages"], strict=True)
+                 if p["plain"] != q["text"]}
+        if plain:
+            for old, new in FIND_FIXED:
+                if js.count(old) != 1:
+                    raise SystemExit(f"decks_site.py: VIEWER_JS no longer holds {old.strip()!r} once; update FIND_FIXED")
+                js = js.replace(old, new)
+        extra_css = FIXED_CSS
+        head_scripts = MATHJAX if any(p["formulas"] for p in fixed["pages"]) else ""
+    js = js.replace("__WORDS__", words_js)
+    if plain:
+        js = js.replace("__PLAIN__", json.dumps(plain, ensure_ascii=False))
+    script = "<script>" + js.replace("</", "<\\/") + "</script>"
     if deck["id"] in FIGURES:
         script += '<script defer src="../figures.js"></script>'
     if deck["id"] in EXAMPLES:
         script += '<script defer src="../../editor.js"></script>'
+    lede = WORDS["lede_text" if text_only else "lede"].format(file=record["file"], n=n)
+    # A text-only deck says above its pages whether the reader sees the tools' text or the corrected text.
+    plain_line = f'<p class="dk-plain">{esc(WORDS["fixed_line" if fixed else "raw_line"])}</p>' if text_only else ""
     body = (nav.nav_html(key, pages, joined, root, title=title, deck_order=index["decks"]) + nav.fit_script()
             + f'\n<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">{esc(WORDS["eyebrow"])}</p>'
-            f'<h1>{esc(deck["name"])}</h1><p class="dk-lede">{esc(WORDS["lede"].format(file=record["file"], n=n))}</p>'
+            f'<h1>{esc(deck["name"])}</h1><p class="dk-lede">{esc(lede)}</p>'
             f"{facts}{note}{back}</div></header>\n{bar}\n"
-            f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{practice_links(deck["id"])}\n'
+            f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{plain_line}{practice_links(deck["id"])}\n'
             f'<ol class="dk-slides">\n{slides}\n</ol></main>\n'
             f"{foot}\n{script}\n{nav.script(key, pages, joined)}\n")
+    styles = VIEWER_CSS + (TEXT_CSS + (TEXT_FIXED_CSS if fixed else "") if text_only else sprite_classes(record)) + extra_css
     head = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f"<style>{nav.RESET}</style>{nav.theme_init_script()}<title>{esc(title)}</title>"
-            f"<style>{nav.CSS}</style>{FONTS}<style>{VIEWER_CSS}{sprite_classes(record)}</style></head><body>\n")
+            f"<style>{nav.CSS}</style>{FONTS}<style>{styles}</style>"
+            f"{head_scripts}</head><body>\n")
     return head + body + "</body></html>\n"
+
+
+def fixed_fact(counts: dict, text_only: bool = False) -> str:
+    """The viewer's fact line on the corrected text (a text-only viewer has no fold 텍스트 보기 to name)."""
+    if counts["read"] < counts["pages"]:
+        return WORDS["fixed_part"].format(read=counts["read"], pages=counts["fixed"], fixes=counts["fixes"])
+    if not counts["fixes"]:
+        return WORDS["fixed_none"]
+    return WORDS["fixed_n_text" if text_only else "fixed_n"].format(pages=counts["fixed"], fixes=counts["fixes"])
 
 
 # ------------------------------------------------------------------------------------------------ chapter pages
 def session_strips(key: str, root: str, records: dict | None = None, index: dict | None = None) -> dict:
     """{section anchor: [strip HTML]} for the study page `key`: one strip per deck session whose study link points
-    into that page, with a thumbnail of every slide of the session (its page range in the course index data)."""
+    into that page, with a thumbnail of every slide of the session (its page range in the course index data).
+    A deck used as a whole (no sessions) whose own study link points into the page gets one strip of all its
+    slides."""
     records = load_records() if records is None else records
     index = load_index() if index is None else index
     pages = anchors.load_pages()
-    page_url = next((p["url"] for p in pages["pages"] if p["key"] == key), None)
     out: dict[str, list] = {}
+
+    def anchor_in_page(study) -> str:
+        target = study_target(study, pages)
+        return target[1] if target and target[0]["key"] == key else ""
+
     for deck in index["decks"]:
         record = records.get(deck["id"])
-        if not record or not deck["sessions"]:
+        if not record or record.get("text_only"):  # a text-only deck has no thumbnails, so no strip
+            continue
+        if not deck["sessions"]:
+            anchor = anchor_in_page(deck.get("study"))
+            if anchor:
+                out.setdefault(anchor, []).append((None, strip_html(deck, record, None, 1, record["page_count"], root)))
             continue
         spans = ranges([s["page"] for s in deck["sessions"]], record["page_count"])
         for s, (a, b) in zip(deck["sessions"], spans, strict=True):
-            study = s.get("study") or {}
-            url, _, anchor = (study.get("url") or "").partition("#")
-            if not anchor or url != page_url:
+            anchor = anchor_in_page(s.get("study"))
+            if not anchor:
                 continue
             out.setdefault(anchor, []).append((s["n"], strip_html(deck, record, s["n"], a, b, root)))
     # The page's own deck first: the session whose number is the section's (s16 for session 16), then the others.
@@ -613,7 +936,7 @@ def session_strips(key: str, root: str, records: dict | None = None, index: dict
             for anchor, items in out.items()}
 
 
-def strip_html(deck: dict, record: dict, session: int, a: int, b: int, root: str) -> str:
+def strip_html(deck: dict, record: dict, session: int | None, a: int, b: int, root: str) -> str:
     items = []
     thumbs = {t["file"]: t for t in record["thumbs"]}
     for page in record["pages"][a - 1:b]:
@@ -623,17 +946,21 @@ def strip_html(deck: dict, record: dict, session: int, a: int, b: int, root: str
         rows = -(-(sprite["pages"][1] - sprite["pages"][0] + 1) // cols)
         c, r = t["x"] // t["w"], t["y"] // t["h"]
         label = WORDS["page"].format(n=page["n"])
-        tip = label + (": " + first_line(page["text"]) if page["text"] else "")
+        shown = shown_text(record, page)
+        tip = label + (": " + first_line(shown) if shown else "")
         href = root + viewer_path(deck["id"], page["n"])
         src = root + f"decks/{deck['id']}/{t['sprite']}"
         badge = " data-figure" if str(page["n"]) in FIGURES.get(deck["id"], {}) else ""
         items.append(f'<li><a class="sslide-a" href="{esc(href)}" title="{esc(tip)}"><span class="sslide-f"{badge}>'
                      f'<img class="tw{cols} th{rows} tc{c} tr{r}" src="{esc(src)}" alt="{esc(label)}" loading="lazy" '
                      f'decoding="async"></span><span class="sslide-n">{page["n"]}</span></a></li>')
-    head = WORDS["strip_head"].format(short=deck["short"], pages=page_range(a, b), n=session)
+    if session is None:  # the whole deck
+        head = WORDS["strip_head_deck"].format(short=deck["short"], pages=page_range(a, b))
+    else:
+        head = WORDS["strip_head"].format(short=deck["short"], pages=page_range(a, b), n=session)
     first = root + viewer_path(deck["id"], a)
     return (f'<aside class="sslide" aria-label="{esc(WORDS["strip"])}" data-deck="{esc(deck["id"])}" '
-            f'data-session="{session}" data-pages="{a}-{b}"><p class="sslide-h"><a href="{esc(first)}">{esc(head)}</a></p>'
+            f'data-session="{WHOLE if session is None else session}" data-pages="{a}-{b}"><p class="sslide-h"><a href="{esc(first)}">{esc(head)}</a></p>'
             f'<ol class="sslide-list">{"".join(items)}</ol></aside>')
 
 
@@ -719,9 +1046,28 @@ def copy_if_changed(src: Path, dest: Path) -> bool:
     return True
 
 
-def main() -> None:
+def search_json(records: dict) -> str | None:
+    """out/decks/search.json where a deck has corrected text: data/search.json with the plain form of the corrected
+    text over that deck's pages, in gen_decks.py's spelling; None when no deck has corrected text (then the file is
+    copied byte for byte)."""
+    fixed = {rid: r["fixed"] for rid, r in records.items() if r.get("fixed")}
+    if not fixed:
+        return None
+    data = json.loads((DATA / "search.json").read_text(encoding="utf-8"))
+    for deck in data["decks"]:
+        if deck["id"] in fixed:
+            deck["pages"] = [p["plain"] for p in fixed[deck["id"]]["pages"]]
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def main(out: Path = OUT, only: list | None = None) -> None:
+    """Write the viewers, sprites, search.json and covers under out/decks. With out=OUT (the site) also remove what
+    is no longer produced and rewrite publish_files.json; another folder is a preview of the decks in `only`."""
     import build_site  # SP/site; imported here so that build_site can import this module
 
+    site = out.resolve() == OUT.resolve()
+    if only and site:
+        raise SystemExit("decks_site.py: --decks writes a preview and needs --out <another folder>")
     index = load_index()
     records = load_records()
     pages = anchors.load_pages()
@@ -730,10 +1076,15 @@ def main() -> None:
     missing = [d for d in decks if d not in records]
     if missing:
         raise SystemExit(f"decks_site.py: not rendered: {missing}; run gen_decks.py")
+    unknown = sorted(set(only or []) - set(records))
+    if unknown:
+        raise SystemExit(f"decks_site.py: no such decks: {unknown}")
     wanted = {"search.json", "covers.webp", "figures.js"}
     written = []
     for deck_id, record in records.items():
-        folder = OUT / "decks" / deck_id
+        if only and deck_id not in only:
+            continue
+        folder = out / "decks" / deck_id
         html_text = viewer(decks[deck_id], record, index, pages, joined)
         target = folder / "index.html"
         folder.mkdir(parents=True, exist_ok=True)
@@ -745,27 +1096,47 @@ def main() -> None:
             wanted.add(f"{deck_id}/{item['file']}")
             if copy_if_changed(IMG / deck_id / item["file"], folder / item["file"]):
                 written.append(f"decks/{deck_id}/{item['file']}")
-    for name, src in (("search.json", DATA / "search.json"), ("covers.webp", IMG / "covers.webp")):
-        if copy_if_changed(src, OUT / "decks" / name):
-            written.append(f"decks/{name}")
+    search = search_json(records)
+    if search is None:
+        if copy_if_changed(DATA / "search.json", out / "decks" / "search.json"):
+            written.append("decks/search.json")
+    elif not (out / "decks" / "search.json").exists() or (out / "decks" / "search.json").read_text(encoding="utf-8") != search:
+        (out / "decks" / "search.json").write_text(search, encoding="utf-8")  # LF becomes CRLF, as gen_decks.py writes it
+        written.append("decks/search.json")
+    if copy_if_changed(IMG / "covers.webp", out / "decks" / "covers.webp"):
+        written.append("decks/covers.webp")
     removed = []
-    for f in sorted((OUT / "decks").rglob("*")):
-        rel = f.relative_to(OUT / "decks").as_posix()
+    for f in sorted((out / "decks").rglob("*")):
+        rel = f.relative_to(out / "decks").as_posix()
         if f.is_file() and rel not in wanted:
             f.unlink()
             removed.append(rel)
-    for d in sorted((OUT / "decks").iterdir()):
+    for d in sorted((out / "decks").iterdir()):
         if d.is_dir() and not any(d.iterdir()):
             d.rmdir()
+    fixed = [rid for rid, r in records.items() if r.get("fixed")]
+    note = f"; corrected text: {', '.join(fixed)}" if fixed else ""
+    size = sum(f.stat().st_size for f in (out / "decks").rglob("*") if f.is_file())
+    count = sum(1 for f in (out / "decks").rglob("*") if f.is_file())
+    if not site:
+        print(f"preview: {len(only or records)} viewers, {count} files, {size:,} bytes under {(out / 'decks').as_posix()}; "
+              f"written {len(written)}, removed {len(removed)}{note}")
+        return
     files = build_site.write_publish_map()
-    size = sum(f.stat().st_size for f in (OUT / "decks").rglob("*") if f.is_file())
-    count = sum(1 for f in (OUT / "decks").rglob("*") if f.is_file())
     print(f"decks: {len(records)} viewers, {count} files, {size:,} bytes under out/decks; "
-          f"written {len(written)}, removed {len(removed)}; publish_files.json lists {len(files)} files")
+          f"written {len(written)}, removed {len(removed)}; publish_files.json lists {len(files)} files{note}")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--plan"]:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--plan", action="store_true", help="print the publish batches")
+    ap.add_argument("--out", help="write a preview under <dir>/decks instead of SP/site/out/decks")
+    ap.add_argument("--decks", help="with --out: only these viewers (comma-separated ids)")
+    ap.add_argument("--fixed", help="the folder of the corrected text (default SP/decks/fixed)")
+    args = ap.parse_args()
+    if args.fixed:
+        fix_tools.FIXED = Path(args.fixed).resolve()
+    if args.plan:
         plan()
     else:
-        main()
+        main(Path(args.out).resolve() if args.out else OUT, args.decks.split(",") if args.decks else None)

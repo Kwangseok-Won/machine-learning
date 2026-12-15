@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>5장 ROS 2 기초</title><style>
-/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
-   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
 :root{
   --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
   --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
@@ -15,7 +16,7 @@
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -119,6 +120,44 @@ a:not(.site-out) > .snav-out{display:none}
 .spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
   border-radius:8px;background:var(--snav-bg);font-size:13.5px}
 
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+
 /* Slide strips (SP/decks/decks_site.py, inserted by build_site.py): thumbnails of a session's slides under its
    heading, each a link into the slide viewer. Scoped to .sslide and reset like the see-also boxes. */
 .sslide,.sslide *{all:revert;box-sizing:border-box}
@@ -142,6 +181,30 @@ a:not(.site-out) > .snav-out{display:none}
 .sslide .sslide-f[data-figure]::after{content:"3D";position:absolute;right:4px;bottom:4px;padding:1px 6px;
   border-radius:4px;background:#0b5673;color:white;font-weight:600;font-size:12px}
 .sslide img.tw1{width:100%}.sslide img.tw2{width:200%}.sslide img.tw3{width:300%}.sslide img.tw4{width:400%}.sslide img.tw5{width:500%}.sslide img.tw6{width:600%}.sslide img.tw7{width:700%}.sslide img.tw8{width:800%}.sslide img.th1{height:100%}.sslide img.th2{height:200%}.sslide img.th3{height:300%}.sslide img.th4{height:400%}.sslide img.th5{height:500%}.sslide img.th6{height:600%}.sslide img.th7{height:700%}.sslide img.th8{height:800%}.sslide img.th9{height:900%}.sslide img.th10{height:1000%}.sslide img.th11{height:1100%}.sslide img.th12{height:1200%}.sslide img.th13{height:1300%}.sslide img.th14{height:1400%}.sslide img.th15{height:1500%}.sslide img.tc0{left:-0%}.sslide img.tc1{left:-100%}.sslide img.tc2{left:-200%}.sslide img.tc3{left:-300%}.sslide img.tc4{left:-400%}.sslide img.tc5{left:-500%}.sslide img.tc6{left:-600%}.sslide img.tc7{left:-700%}.sslide img.tr0{top:-0%}.sslide img.tr1{top:-100%}.sslide img.tr2{top:-200%}.sslide img.tr3{top:-300%}.sslide img.tr4{top:-400%}.sslide img.tr5{top:-500%}.sslide img.tr6{top:-600%}.sslide img.tr7{top:-700%}.sslide img.tr8{top:-800%}.sslide img.tr9{top:-900%}.sslide img.tr10{top:-1000%}.sslide img.tr11{top:-1100%}.sslide img.tr12{top:-1200%}.sslide img.tr13{top:-1300%}.sslide img.tr14{top:-1400%}
+
+/* KB boxes (SP/site/kb_refs.py): links to the HB Robotics Knowledge Base at the end of a section. Scoped to .skb and
+   reset to the browser defaults like the see-also box (.salso), with a plain rule instead of the accent bar so the
+   two boxes read apart. */
+.skb,.skb *{all:revert;box-sizing:border-box}
+.skb{display:block;margin:12px 0 6px;padding:10px 14px;border:1px solid var(--snav-rule);border-left:3px solid var(--snav-muted);
+  background:var(--snav-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.skb .skb-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.skb .skb-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.skb .skb-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.skb .skb-item:last-child{margin-bottom:0}
+.skb .skb-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.skb .skb-a:focus-visible,.skb .skb-map:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.skb .skb-out{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;font-style:normal;
+  color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;padding:0 4px;line-height:1.4;
+  text-decoration:none;vertical-align:1px}
+.skb .skb-why{display:block;margin:2px 0 0;color:var(--snav-ink);font-size:13px}
+.skb .skb-note{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+.skb .skb-foot{display:block;margin:8px 0 0;padding:6px 0 0;border-top:1px solid var(--snav-rule);
+  color:var(--snav-muted);font-size:12.5px}
+.skb .skb-map{color:var(--snav-accent);text-decoration:underline;text-underline-offset:2px}
+.skb a:not(.site-out) > .snav-out{display:none}
 </style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -269,6 +332,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--m
 .code pre{margin:0;overflow-x:auto;background:var(--code-bg);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4}
 .code pre code{background:none;padding:0;font-size:inherit}
 .code .out-label{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);margin-top:4px}
+.code .out-note{font-size:var(--t-xs);color:var(--ink-2);line-height:1.5;margin-top:2px}
 .code pre.out{border-left:3px solid var(--accent)}
 .code .gloss caption{text-align:left;font-size:var(--t-xs);font-weight:600;color:var(--ink-2);padding-bottom:4px}
 .tok-c{color:var(--ink-2);font-style:italic} .tok-s{color:var(--sol-b)} .tok-k{color:var(--accent);font-weight:600} .tok-n{color:var(--sol-a)}
@@ -481,7 +545,7 @@ window.MathJax = {
 };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="ch5"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>5장 ROS 2 기초</b></span><div class="snav-steps"><a data-step="prev" href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html" aria-label="이전 · 4장 MuJoCo" title="이전 · 4장 MuJoCo"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html" aria-label="다음 · 6장 URDF" title="다음 · 6장 URDF">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="./ch1/index.html" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="./ch2/index.html" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">5장 ROS 2 기초</a><span class="snav-cur">지금 페이지</span></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-url="./glossary/index.html" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="ch5"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>5장 ROS 2 기초</b></span><div class="snav-steps"><a data-step="prev" href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html" aria-label="이전 · 4장 MuJoCo" title="이전 · 4장 MuJoCo"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html" aria-label="다음 · 6장 URDF" title="다음 · 6장 URDF">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">5장 ROS 2 기초</a><span class="snav-cur">지금 페이지</span></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <div class="layout">
   <nav class="toc" aria-label="목차">
     <p class="toc-title">목차</p>
@@ -495,10 +559,10 @@ window.MathJax = {
       <p class="eyebrow">로봇 기초 복습 · 수업일 2026-11-19(목), launch 부분은 2026-11-20(금) 오전 · 교재 5장 ROS 2 기초 (19~23차시)</p>
       <h1>5장 ROS 2 기초</h1>
       <p>2026-11-19 수업에서 빠르게 지나간 5장을 차시 순서대로 다시 걷습니다. 한 프로그램을 여러 노드(node)로 나누고, 토픽(topic)으로 주고받고, QoS와 서비스(service), 파라미터(parameter)를 다루고, 시간과 패키지와 액션(action)을 거쳐, 마지막에 launch로 점 로봇 세 노드를 함께 띄웁니다.</p>
-      <p>각 차시는 이 차시가 푸는 문제, 핵심 내용과 식, 예제, 자주 하는 실수 순서입니다. 예제 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판입니다. 이 컴퓨터에는 ROS 2와 Docker가 없어서 rclpy 예제와 셸 스크립트는 직접 돌리지 못했습니다. 그런 예제의 출력은 원고나 슬라이드에서 옮긴 것이고, 본문에 출처를 적었습니다. ROS 없이 돌아가는 예제(b01, 보충 계산, 록스텝 재현, b23 그림)만 직접 실행한 결과입니다. 이 페이지에서는 코드를 실행할 수 없습니다. 대신 위젯 10개가 영문판 코드의 계산을 자바스크립트로 다시 해서 보여 줍니다. 위젯이 내는 숫자는 검증한 출력과 같은지 확인해 두었습니다.</p>
-      <p>차시마다 맨 앞에 그 차시의 학습 목표를, 끝에 차시 정리를 교안에서 옮겨 두었습니다. 그 뒤에는 강의 코드 실험실(class code lab) 블록이 있습니다. 실험실 블록은 그 차시의 수업 예제마다 책의 절, 영문 파일 이름(누르면 이 페이지의 코드 블록으로 갑니다), 강의실 서버에서 돌린 결과를 적습니다. 강의실 서버에는 ROS 2가 없어서, ROS 2 모듈이 필요한 예제 23개는 실행하지 않았습니다. 정상 실행된 것은 ROS 없이 도는 b01, b23과 도우미 <code>pointbot.py</code> 셋입니다. 이 장에는 3D 재생(replay)과 실시간 실험 장면(live scene)이 없습니다. 교안 그림 가운데 뜻이 그림에 담긴 것은 다시 그려 해당 절에 넣었고, 교안의 용어 줄에만 있는 낱말은 용어집 끝에 모았습니다.</p>
+      <p>각 차시는 이 차시가 푸는 문제, 핵심 내용과 식, 예제, 자주 하는 실수 순서입니다. 예제 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판입니다. 출력은 두 곳에 있습니다. 본문의 한국어 출력 블록은 원고나 슬라이드에서 옮긴 것이고, 출처를 적었습니다. 코드 블록을 펼치면 나오는 출력은 2026-12-02에 이 컴퓨터의 WSL 안 Docker에서 수업 이미지 python-book-ros:lyrical로 영문판을 돌린 결과입니다. 출력 위의 한 줄에 원고나 슬라이드의 출력과 같은지, 다르면 무엇이 왜 다른지 적었습니다. 원고와 숫자가 다른 것은 패키지 수(b03)와 메시지 타입 수(b05) 둘이고, 둘 다 슬라이드의 수와 같습니다. 노드와 launch 파일의 코드 블록은 그 파일을 실행하는 스크립트의 코드 블록으로 이어 줍니다. 이 페이지에서는 코드를 실행할 수 없습니다. 대신 위젯 10개가 영문판 코드의 계산을 자바스크립트로 다시 해서 보여 줍니다. 위젯이 내는 숫자는 검증한 출력과 같은지 확인해 두었습니다.</p>
+      <p>차시마다 맨 앞에 그 차시의 학습 목표를, 끝에 차시 정리를 교안에서 옮겨 두었습니다. 그 뒤에는 강의 코드 실험실(class code lab) 블록이 있습니다. 실험실 블록은 그 차시의 수업 예제마다 책의 절, 영문 파일 이름(누르면 이 페이지의 코드 블록으로 갑니다), 강의실 서버에서 돌린 결과를 적습니다. 강의실 서버에는 ROS 2가 없어서, ROS 2 모듈이 필요한 예제 23개는 실행하지 않았습니다. 그 예제들을 이 컴퓨터의 컨테이너에서 돌린 출력은 각 코드 블록에 있습니다. 정상 실행된 것은 ROS 없이 도는 b01, b23과 도우미 <code>pointbot.py</code> 셋입니다. 이 장에는 3D 재생(replay)과 실시간 실험 장면(live scene)이 없습니다. 교안 그림 가운데 뜻이 그림에 담긴 것은 다시 그려 해당 절에 넣었고, 교안의 용어 줄에만 있는 낱말은 용어집 끝에 모았습니다.</p>
       <dl class="days">
-        <dt>19~22차시</dt><dd>2026-11-19(목) 오전. 수업 진도 기록에 노드, 토픽의 발행과 구독, QoS, 서비스, 파라미터, 실행기(Executor)와 액션이 적혀 있고, 오후는 진도 기록이 없습니다.</dd>
+        <dt>19~22차시</dt><dd>2026-11-19(목) 오전. 수업 진도 기록에 노드, 토픽의 발행과 구독, QoS, 서비스, 파라미터, 실행기(executor)와 액션이 적혀 있고, 오후는 진도 기록이 없습니다.</dd>
         <dt>23차시</dt><dd>2026-11-20(금) 오전으로 봅니다. 11-19 기록에 마지막 launch 사용법이 남은 범위로 적혀 있고, 11-20 오전 기록에도 이 교안의 launch 부분이 남은 범위로 표시되어 있습니다. 그날 오전에는 6장 25차시도 했습니다.</dd>
       </dl>
       <p class="plan">교안 2쪽의 하루 구성: 한 차시는 50분이고, 도입 5분, 설명과 시연 30분, 직접 실행 10분, 정리 5분입니다. 이날의 목표는 1장의 점 로봇을 감지, 판단, 행동 세 노드로 나눠도 같은 답이 나오는지 23차시에 확인하는 것입니다. 예제 폴더는 <code>05-ros2-basics</code>이고, Docker 이미지 <code>python-book-ros:lyrical</code> 안에서 실행합니다. 19차시의 그림 "3일차 전체 구조"가 이 장의 지도입니다.</p>
@@ -511,7 +575,7 @@ window.MathJax = {
 <h2 id="before" data-short="읽기 전에"><span class="num">0</span>읽기 전에: 고쳐 읽을 곳, 기호, 이름 대응<a class="snav-anchor" href="#before" aria-label="읽기 전에 링크" title="이 단원의 링크"></a></h2>
 <p class="lede">슬라이드와 교재를 볼 때 알아 둘 차이, 이 페이지가 쓰는 기호, 한국어 이름과 영어 이름의 대응입니다.</p>
 <h3>실행 결과와 교안 숫자의 차이</h3>
-<ul><li>직접 돌린 <code>b01_one_program.py</code>, <code>록스텝_재현.py</code>, <code>보충_계산.py</code>의 출력은 슬라이드 5, 32, 71, 86, 95, 97, 99, 101의 숫자와 한 글자도 다르지 않았습니다.</li><li>환경 확인(b03): 설치된 패키지 수가 원고는 197, 슬라이드 17은 199입니다. 메시지 타입 수(b05)는 원고 172, 슬라이드 27은 188입니다. 이미지를 만든 날에 따라 apt가 받아 오는 패키지가 달라서 생기는 차이로 보입니다. 이 PC에서는 확인할 수 없었습니다.</li><li>실행기 실험(b15)의 "가장 긴 간격"은 컴퓨터와 실행마다 조금씩 다릅니다. 슬라이드 70은 실측 0.017초(<code>.1f</code>로 찍으면 0.0초), 슬라이드 71은 실습 실측 0.202/0.204, 0.216/0.214, 0.012초를 보입니다.</li></ul>
+<ul><li>직접 돌린 <code>b01_one_program.py</code>, <code>록스텝_재현.py</code>, <code>보충_계산.py</code>의 출력은 슬라이드 5, 32, 71, 86, 95, 97, 99, 101의 숫자와 한 글자도 다르지 않았습니다.</li><li>환경 확인(b03): 설치된 패키지 수가 원고는 197, 슬라이드 17은 199입니다. 메시지 타입 수(b05)는 원고 172, 슬라이드 27은 188입니다. 이미지를 만든 날과 깔린 패키지에 따라 달라지는 수입니다. 2026-12-02에 수업 이미지 <code>python-book-ros:lyrical</code>에서 돌리니 199개와 188개로 슬라이드와 같았습니다. MuJoCo 등을 더 얹은 <code>lyrical-sys</code> 이미지에서는 200개와 227개였습니다(2026-12-01).</li><li>실행기 실험(b15)의 "가장 긴 간격"은 컴퓨터와 실행마다 조금씩 다릅니다. 슬라이드 70은 실측 0.017초(<code>.1f</code>로 찍으면 0.0초), 슬라이드 71은 실습 실측 0.202/0.204, 0.216/0.214, 0.012초를 보입니다.</li></ul>
 <h3>슬라이드에서 고쳐 읽을 곳</h3>
 <ul><li>슬라이드 104 "WARN 이 3줄뿐인 이유: 11.8V 아래는 5번 불렸지만": 실제로 경고 분기에 들어가는 것은 <strong>7번</strong>입니다(11.72, 11.64, 11.56, 11.48, 11.40, 11.32, 11.24V). 0.5초 제한 때문에 그중 11.72, 11.48, 11.24V 세 줄만 찍힙니다. 슬라이드의 출력 줄과 "26줄 = DEBUG 20 + INFO 1 + WARN 3 + ERROR 2"는 맞습니다. 검산은 23차시 절에 있습니다.</li><li>슬라이드 3, 9의 "tf2 는 4일차", 슬라이드 102의 "2일차의 MuJoCo": 슬라이드의 날짜 번호입니다. 책으로는 tf2가 6장(수업일 11-20), MuJoCo가 4장(11-18)입니다.</li><li>슬라이드 109 "복습: 책 5.10 ~ 5.13절": 내려받은 원고 사본에는 5.13절이 없습니다. 로그 수준과 녹화는 슬라이드와 예제 파일로만 공부할 수 있습니다.</li><li>슬라이드 2의 시간표 표는 pdftotext로 뽑으면 "책 범위" 칸이 한 줄씩 밀려 보입니다. 바르게 읽으면 19차시 = 들어가며~5.2, 20차시 = 5.3, 21차시 = 5.4~5.6, 22차시 = 5.7~5.9, 23차시 = 5.10~5.13입니다(내려받은 원고 사본에는 5.13절이 없습니다).</li></ul>
 <h3>수업 판(커밋 판)과 원고의 차이</h3>
@@ -589,7 +653,7 @@ window.MathJax = {
 모터 명령을 보낸 시각: [0.05, 0.1, 0.15]
 명령 사이 간격: [0.05, 0.05] (보내야 하는 간격은 0.01초)</pre>
 <p>슬라이드가 건너뛴 계산을 적으면 이렇습니다.</p>
-<ul><li>한 바퀴의 길이는 가장 느린 일의 길이입니다. 모터 명령은 사진 처리가 끝나야 나가므로 명령 간격 = 사진 처리 시간입니다. \[T_{\text{명령}} = T_{\text{카메라}} = 0.05\ \text{s} \quad\Rightarrow\quad f_{\text{명령}} = \frac{1}{0.05} = 20\ \text{Hz}\] 모터가 필요로 하는 것은 \(f = 1/0.01 = 100\ \text{Hz}\)입니다. 다섯 배 느립니다. 이렇게 가장 느린 단계가 전체 속도를 묶는 곳을 병목(bottleneck)이라고 합니다.</li><li>멈춘 시각: \(k\)번째 사진 처리가 끝나는 시각은 \(t_k = k \cdot T_{\text{카메라}}\)입니다. 4번째 사진에서 오류가 나므로 \(t_4 = 4 \times 0.05 = 0.20\)초에 멈춥니다. 그 전에 명령은 \(t_1, t_2, t_3\) 세 번만 나갔습니다.</li><li>오류 하나가 전체를 멈춘 이유: <code>raise</code>가 <code>for</code> 고리 전체를 빠져나와 <code>except</code>로 갑니다. 카메라 쪽 오류인데 모터 명령까지 끊깁니다. 달리던 로봇이라면 멈출 명령조차 못 보냅니다.</li></ul>
+<ul><li>한 바퀴의 길이는 고리 안의 일을 모두 더한 시간입니다. 모터 명령은 한 바퀴에 한 번, 사진 처리가 끝난 뒤에 나가므로 명령 간격이 곧 한 바퀴의 길이입니다(슬라이드 6 "한 바퀴 시간이 곧 명령 간격"). 이 흉내에서 시간을 쓰는 일은 사진 처리뿐이라 명령 간격 = 사진 처리 시간입니다. \[T_{\text{명령}} = T_{\text{카메라}} = 0.05\ \text{s} \quad\Rightarrow\quad f_{\text{명령}} = \frac{1}{0.05} = 20\ \text{Hz}\] 모터가 필요로 하는 것은 \(f = 1/0.01 = 100\ \text{Hz}\)입니다. 다섯 배 느립니다. 이렇게 가장 느린 단계가 전체 속도를 묶는 곳을 병목(bottleneck)이라고 합니다.</li><li>멈춘 시각: \(k\)번째 사진 처리가 끝나는 시각은 \(t_k = k \cdot T_{\text{카메라}}\)입니다. 4번째 사진에서 오류가 나므로 \(t_4 = 4 \times 0.05 = 0.20\)초에 멈춥니다. 그 전에 명령은 \(t_1, t_2, t_3\) 세 번만 나갔습니다.</li><li>오류 하나가 전체를 멈춘 이유: <code>raise</code>가 <code>for</code> 고리 전체를 빠져나와 <code>except</code>로 갑니다. 카메라 쪽 오류인데 모터 명령까지 끊깁니다. 달리던 로봇이라면 멈출 명령조차 못 보냅니다.</li></ul>
 <div class="box slide" id="slide-06"><strong>교안 6쪽 그림: 보내야 할 때와 실제로 보낸 때</strong><span class="src">슬라이드 6쪽 · b01_one_program.py의 출력</span>
   <p>그림은 0.30초까지를 그립니다. 0.01초마다 보내야 할 명령은 30번입니다. 실제로 나간 명령은 0.05, 0.10, 0.15초의 3번이고, 4번째 사진의 오류로 반복문이 끝난 0.20초 뒤로는 0번입니다. 한 바퀴가 사진 한 장의 처리 시간이라 명령 간격도 0.05초입니다. 교안은 그림 아래에 세 줄로 정리합니다. 한 바퀴 시간이 곧 명령 간격이고, 오류 하나가 반복문을 끝내 모터 명령도 멈추고, 따로 도는 프로그램(노드)으로 나누면 모터는 0.01초를 지킵니다.</p>
 </div>
@@ -598,7 +662,7 @@ window.MathJax = {
 <p>해결책: 일을 역할별로 나눠 따로 도는 프로그램(노드)으로 만들고, 프로그램끼리 메시지를 주고받게 합니다(슬라이드 7, 8). 그러면 두 가지가 풀립니다.</p>
 <ul><li>주기 분리: 모터 노드는 자기 주기(0.01초)대로 돌다가 카메라 소식이 오면 반영합니다.</li><li>고장 격리: 카메라 노드가 죽어도 모터 노드는 살아서 로봇을 세울 수 있습니다.</li></ul>
 <p>비유는 라디오 방송입니다. 방송국(발행자)은 누가 듣는지 모르고 정해진 주파수(토픽 이름)로 내보내고, 라디오(구독자)는 주파수만 맞추면 듣습니다. 다른 점이 하나 있습니다. 토픽은 이름에 더해 <strong>메시지 타입</strong>까지 같아야 이어집니다.</p>
-<blockquote>직접 실행 2번(슬라이드 21): <code>카메라_처리_시간</code>을 0.02로 바꾸면? 검산 결과 0.08초에 멈추고, 명령은 [0.02, 0.04, 0.06]에 나가며 간격은 0.02초입니다. 여전히 0.01초를 못 지킵니다. 사진 처리가 0.01초보다 빨라지지 않는 한 한 고리 구조로는 풀리지 않습니다.</blockquote>
+<blockquote>직접 실행 2번(슬라이드 21): <code>카메라_처리_시간</code>을 0.02로 바꾸면? 검산 결과 0.08초에 멈추고, 명령은 [0.02, 0.04, 0.06]에 나가며 간격은 0.02초입니다. 여전히 0.01초를 못 지킵니다. 사진 처리가 0.01초 이하로 줄지 않는 한 한 고리 구조로는 풀리지 않습니다. 0.01로 바꾸면 명령이 [0.01, 0.02, 0.03]에 나가고 간격이 0.01초로 필요한 간격과 같아집니다(2026-12-08 영문판 사본으로 확인). 고리 안에 시간을 쓰는 일이 더 있으면 그 시간까지 모두 더한 한 바퀴가 0.01초 이하여야 합니다.</blockquote>
 <div class="code" id="code-b01_one_program.py" data-file="05-ros2-basics/b01_one_program.py"></div>
 <div class="widget" data-widget="loop"></div>
 <h3>5.1 ROS 2는 무엇인가 (슬라이드 9~11)</h3>
@@ -631,7 +695,7 @@ window.MathJax = {
 <p>어디서 무엇을 하는지가 헷갈리기 쉽습니다(슬라이드 16).</p>
 <div class="tbl"><table><thead><tr><th>하는 일</th><th>어디서</th><th>이유</th></tr></thead><tbody><tr><td>코드 편집 (VS Code 등)</td><td>Windows</td><td><code>-v</code>로 Windows 폴더 = 컨테이너 <code>/src</code></td></tr><tr><td>노드 실행 <code>python3 /src/...py</code></td><td>컨테이너</td><td>rclpy는 컨테이너에만 설치됨</td></tr><tr><td><code>ros2</code> 명령, <code>colcon build</code></td><td>컨테이너</td><td>ROS 2 도구</td></tr><tr><td>그래프 그리기(b23)</td><td>Windows</td><td>matplotlib은 Windows 쪽 uv 환경에 있음</td></tr><tr><td>ROS 없는 예제(b01, 보충)</td><td>어디서나</td><td>보통 파이썬</td></tr></tbody></table></div>
 <p>터미널을 하나 더 쓰려면 <code>docker ps</code>로 컨테이너 이름을 보고 <code>docker exec -it &lt;이름&gt; bash</code>로 <strong>같은</strong> 컨테이너에 들어갑니다. <code>docker run</code>을 또 하면 별개의 컨테이너가 생겨서 앞 컨테이너의 <code>/tmp/ws</code> 빌드 결과가 안 보입니다. <code>--rm</code>이라 컨테이너를 닫으면 <code>/src</code> 밖(<code>/tmp/ws</code> 등)에 만든 것은 사라지고 <code>/src</code> 안 파일만 Windows에 남습니다.</p>
-<p>환경 확인(b03) 출력입니다(원고에서 옮김. 슬라이드 17은 패키지 수 199).</p>
+<p>환경 확인(b03) 출력입니다(원고에서 옮김. 슬라이드 17은 패키지 수 199). 2026-12-02에 수업 컨테이너에서 돌린 영문판도 패키지 수가 199개입니다.</p>
 <pre class="plain">ROS 2 배포판: lyrical
 Python 3.14.4
 통신 미들웨어: rmw_fastrtps_cpp
@@ -680,7 +744,7 @@ def main() -&gt; None:
 [INFO] [first_node]: 3번째 박자
 [INFO] [first_node]: 세 박자를 셌으니 끝낸다</pre>
 <p>로그 한 줄은 <code>[수준] [노드 이름]: 내용</code>입니다. 로그 수준은 DEBUG &lt; INFO &lt; WARN &lt; ERROR &lt; FATAL이고 기본은 INFO 이상만 보입니다(23차시에서 다시 봄).</p>
-<blockquote>직접 실행 3번(슬라이드 21): 0.2초마다, 다섯 번 세고 끝나게 고치면 로그는 몇 줄? <code>create_timer(0.2, ...)</code>, <code>if self.박자 == 5:</code>로 고치면 시작 1줄 + 박자 5줄 + 끝 1줄 = 7줄입니다(코드를 읽고 센 값. 실행하지 못함). 일찍 끝낸 사람 과제처럼 <code>warning</code>으로 바꾸면 그 줄들이 <code>[WARN]</code>으로 찍힙니다.</blockquote>
+<blockquote>직접 실행 3번(슬라이드 21): 0.2초마다, 다섯 번 세고 끝나게 고치면 로그는 몇 줄? <code>create_timer(0.2, ...)</code>, <code>if self.박자 == 5:</code>로 고치면 시작 1줄 + 박자 5줄 + 끝 1줄 = 7줄입니다(코드를 읽고 센 값. 2026-12-02 컨테이너에서 돌려도 7줄). 일찍 끝낸 사람 과제처럼 <code>warning</code>으로 바꾸면 그 줄들이 <code>[WARN]</code>으로 찍힙니다.</blockquote>
 <div class="code" id="code-book_env.sh" data-file="05-ros2-basics/book_env.sh"></div>
 <div class="code" id="code-b04_run_first.sh" data-file="05-ros2-basics/b04_run_first.sh"></div>
 <h3>확인 문제 (슬라이드 22)</h3>
@@ -706,7 +770,8 @@ def main() -&gt; None:
 <li class="lab-item" id="lab-05-first_node"><div class="lab-row"><span class="lab-sec">5.2</span><span class="lab-name">첫 노드: 0.5초마다 세 박자를 세고 끝내기 (수업 파일 첫노드.py)</span><code class="lab-file"><a href="#code-first_node.py">first_node.py</a></code><span class="lab-run lab-skipped">강의실 실행: 실행하지 않음</span></div></li>
 </ul>
 </div>
-<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch7/index.html#s24" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s24" data-site-path="ch7/index.html#s24">7장 24차시: 50Hz로 서보 셋을 돌리는 제어 고리<span class="snav-out">새 탭</span></a><span class="salso-why">읽고, 보내고, 다음 박자까지 기다리는 한 주기를 서보 버스 위에서 0.02초마다 지킵니다.</span></li></ul></aside>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch7/index.html#s24" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s24" data-site-path="ch7/index.html#s24">7장 24차시: 50Hz로 서보 셋을 돌리는 제어 고리<span class="snav-out">새 탭</span></a><span class="salso-why">읽고, 보내고, 다음 박자까지 기다리는 한 주기를 서보 버스 위에서 0.02초마다 지킵니다.</span></li><li class="salso-item"><a class="salso-a" href="../team/index.html#now" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team/now" data-site-path="team/index.html#now">팀프로젝트: 컨테이너에서 돌린 ROS 2 노드<span class="snav-out">새 탭</span></a><span class="salso-why">이 컴퓨터의 WSL에서 수업의 컨테이너를 열어 노드 둘을 돌린 명령과 출력이 있습니다.</span></li><li class="salso-item"><a class="salso-a" href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본): 강의실 화면 그대로<span class="snav-out">새 탭</span></a><span class="salso-why">zip을 넣으면 이 장의 예제를 강의실 실험실 화면 그대로, 수업 원본 코드와 함께 봅니다.</span></li></ul></aside>
+<aside class="skb" aria-label="바깥 참고: HB Robotics Knowledge Base" data-kb-from="s19"><p class="skb-h">바깥 참고: HB Robotics Knowledge Base</p><ul class="skb-list"><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/devops/docker-for-ros2-development/" target="_blank" rel="noopener" lang="en">Docker for ROS 2 Development</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.1처럼 Docker로 ROS 2를 띄울 때 장치, 화면, DDS 네트워크를 컨테이너 밖과 어떻게 이을지 미리 정해야 한다는 점을 정리합니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/devops/ros2-multi-machine-networking-and-discovery/" target="_blank" rel="noopener" lang="en">ROS 2 Multi-Machine Networking and Discovery</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.1의 DDS와 ROS_DOMAIN_ID를 여러 컴퓨터로 넓힐 때 무엇부터 확인하는지 알려 줍니다.</span><span class="skb-note">글은 ROS 2 Jazzy와 라즈베리파이 같은 로봇 컴퓨터를 예로 듭니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/writing-rclpy-nodes/" target="_blank" rel="noopener" lang="en">Writing rclpy Nodes in ROS 2</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.2의 첫 노드 다음으로, 클래스 노드의 시작과 정리, spin과 실행기 선택, 파이썬 GIL의 한계를 짧게 정리합니다.</span></li></ul><p class="skb-foot">영어로 쓴 바깥 글 모음입니다. 이 페이지의 내용은 수업 자료에서 왔고, 이 글들은 더 읽을 거리입니다. <a class="skb-map" href="../hbkb/index.html#m-ch5" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb/m-ch5" data-site-path="hbkb/index.html#m-ch5">용어 기준과 이 페이지의 읽기 지도<span class="snav-out">새 탭</span></a></p></aside>
 </section>
 <section class="chapter">
 <h2 id="s20" data-short="20차시 토픽, 발행하고 구독하기"><span class="num">20차시</span>토픽, 발행하고 구독하기<a class="snav-anchor" href="#s20" aria-label="20차시 토픽, 발행하고 구독하기 링크" title="이 단원의 링크"></a></h2>
@@ -768,7 +833,7 @@ Point point
 <p>Twist의 방향 약속(REP 103, 슬라이드 28)은 2장 몸 좌표와 같습니다. x 앞, y 왼쪽, z 위(오른손 법칙). <code>linear.x &gt; 0</code>은 앞으로, <code>angular.z &gt; 0</code>은 위에서 볼 때 반시계 회전입니다. 1 rad ≈ 57.3°이니 <code>angular.z = 0.5</code>는 1초에 약 28.6°를 돕니다. 바퀴 둘 달린 로봇은 옆으로 못 가니 <code>linear.x</code>와 <code>angular.z</code>만 쓰고, 23차시 점 로봇은 옆으로도 가서 <code>linear.y</code>까지 씁니다.</p>
 <div class="code" id="code-b05_interface_show.sh" data-file="05-ros2-basics/b05_interface_show.sh"></div>
 <h3>5.3 파이썬에서 메시지 다루기 (슬라이드 29, <code>b06_msg_python.py</code>)</h3>
-<p>빈 메시지는 모든 칸이 0으로 시작하고, 점(<code>.</code>)으로 안쪽 칸까지 찾아 넣습니다. 만들면서 <code>Point(x=2.0, y=1.0)</code>처럼 채울 수도 있습니다. 원고 출력입니다(ROS가 없어 실행하지 못함).</p>
+<p>빈 메시지는 모든 칸이 0으로 시작하고, 점(<code>.</code>)으로 안쪽 칸까지 찾아 넣습니다. 만들면서 <code>Point(x=2.0, y=1.0)</code>처럼 채울 수도 있습니다. 원고 출력입니다. 2026-12-02 컨테이너 실행도 같습니다.</p>
 <pre class="plain">geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=0.3, y=0.0, z=0.0), angular=geometry_msgs.msg.Vector3(x=0.0, y=0.0, z=0.5))
 칸과 타입: {'linear': 'geometry_msgs/Vector3', 'angular': 'geometry_msgs/Vector3'}
 geometry_msgs.msg.Point(x=2.0, y=1.0, z=0.0)
@@ -879,6 +944,7 @@ AssertionError: The 'x' field must be of type 'float'</pre>
 <li class="lab-item" id="lab-05-b09_name_rule"><div class="lab-row"><span class="lab-sec">5.3</span><span class="lab-name">이름 규칙: ROS 안의 이름은 영어로</span><code class="lab-file"><a href="#code-b09_name_rule.py">b09_name_rule.py</a></code><span class="lab-run lab-skipped">강의실 실행: 실행하지 않음</span></div></li>
 </ul>
 </div>
+<aside class="skb" aria-label="바깥 참고: HB Robotics Knowledge Base" data-kb-from="s20"><p class="skb-h">바깥 참고: HB Robotics Knowledge Base</p><ul class="skb-list"><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/foundations/ros2-topics-and-pub-sub-patterns/" target="_blank" rel="noopener" lang="en">ROS 2 Topics and Pub-Sub Patterns</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">타이머로 발행하기, 노드 시계로 도장 찍기, 구독 핸들 붙잡아 두기, ros2 topic 도구로 점검하기 같은 토픽의 실무 요령을 모았습니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/custom-ros2-interfaces/" target="_blank" rel="noopener" lang="en">Custom ROS 2 Interfaces</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.3에서 본 표준 메시지로 충분한 때와 직접 메시지를 만들 때를 가르는 기준, 인터페이스 패키지를 따로 두는 이유를 줍니다.</span></li></ul><p class="skb-foot">영어로 쓴 바깥 글 모음입니다. 이 페이지의 내용은 수업 자료에서 왔고, 이 글들은 더 읽을 거리입니다. <a class="skb-map" href="../hbkb/index.html#m-ch5" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb/m-ch5" data-site-path="hbkb/index.html#m-ch5">용어 기준과 이 페이지의 읽기 지도<span class="snav-out">새 탭</span></a></p></aside>
 </section>
 <section class="chapter">
 <h2 id="s21" data-short="21차시 QoS, 서비스, 파라미터"><span class="num">21차시</span>QoS, 서비스, 파라미터<a class="snav-anchor" href="#s21" aria-label="21차시 QoS, 서비스, 파라미터 링크" title="이 단원의 링크"></a></h2>
@@ -899,7 +965,7 @@ AssertionError: The 'x' field must be of type 'float'</pre>
 <div class="tbl"><table><thead><tr><th>정책</th><th>선택지</th><th>뜻</th><th>정하는 질문</th><th>예</th></tr></thead><tbody><tr><td>신뢰성(reliability)</td><td><code>RELIABLE</code> / <code>BEST_EFFORT</code></td><td>못 받은 메시지를 다시 보낸다 / 보내기만 한다</td><td>꼭 도착해야 하나?</td><td>모터 멈춤 명령은 RELIABLE, 카메라 30Hz는 BEST_EFFORT</td></tr><tr><td>기록 깊이(history depth)</td><td><code>KEEP_LAST N</code></td><td>처리 못 한 메시지를 최근 N개까지 큐에 보관</td><td>밀리면 몇 개까지 둘까?</td><td>위치처럼 최신 값만 중요하면 작게</td></tr><tr><td>지속성(durability)</td><td><code>VOLATILE</code> / <code>TRANSIENT_LOCAL</code></td><td>보관 안 함(기본) / 최근 메시지를 보관했다가 늦게 온 구독자에게 준다</td><td>늦게 와도 받아야 하나?</td><td>지도는 TRANSIENT_LOCAL</td></tr></tbody></table></div>
 <p>카메라 사진을 BEST_EFFORT로 보내는 이유: 사진은 곧 다음 장이 옵니다. 빠진 한 장을 다시 보내느라 뒤의 사진까지 늦어지는 것이 더 해롭습니다.</p>
 <h3>5.4 신뢰성: 네 조합 (슬라이드 47~49, <code>b11_qos_reliability.py</code>)</h3>
-<p>발행자와 구독자가 각자 신뢰성을 고르고, 네 조합을 모두 해 봅니다. 원고 출력입니다(실행하지 못함).</p>
+<p>발행자와 구독자가 각자 신뢰성을 고르고, 네 조합을 모두 해 봅니다. 원고 출력입니다. 2026-12-02 컨테이너 실행도 같습니다.</p>
 <pre class="plain">발행 RELIABLE    → 구독 RELIABLE   : 연결 1개, 받은 것 [0, 1, 2, 3, 4]
 발행 BEST_EFFORT → 구독 BEST_EFFORT: 연결 1개, 받은 것 [0, 1, 2, 3, 4]
 발행 RELIABLE    → 구독 BEST_EFFORT: 연결 1개, 받은 것 [0, 1, 2, 3, 4]
@@ -1041,6 +1107,7 @@ rclpy.exceptions.InvalidParameterValueException: Invalid parameter value (2.0) f
 </ul>
 </div>
 <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="salso-a site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리 6단계: 큐와 시뮬레이션<span class="snav-out">새 탭</span></a><span class="salso-why">기록 깊이 N의 큐는 deque(maxlen=N)처럼 가장 오래된 것부터 밀려납니다. deque를 손에 익히는 단계입니다.</span></li></ul></aside>
+<aside class="skb" aria-label="바깥 참고: HB Robotics Knowledge Base" data-kb-from="s21"><p class="skb-h">바깥 참고: HB Robotics Knowledge Base</p><ul class="skb-list"><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/foundations/qos-profiles-and-compatibility/" target="_blank" rel="noopener" lang="en">QoS Profiles and Compatibility in ROS 2</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.4의 신뢰성, 지속성, 깊이를 다시 정리하고, 구독 쪽이 더 요구하면 아무것도 받지 못한다는 비대칭과 ros2 topic info --verbose 점검을 강조합니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/ros2-services-without-deadlocks/" target="_blank" rel="noopener" lang="en">ROS 2 Services Without Deadlocks</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.5의 교착과 같은 결론(call_async, 콜백 그룹)을 서비스 설계 요령과 함께 정리합니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/parameter-handling-and-runtime-reconfiguration/" target="_blank" rel="noopener" lang="en">Parameter Handling and Runtime Reconfiguration in ROS 2</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.6처럼 파라미터를 선언하고 값을 검사하는 일을 더 넓혀, YAML 파일과 실행 중 변경을 다룰 때의 주의점을 줍니다.</span></li></ul><p class="skb-foot">영어로 쓴 바깥 글 모음입니다. 이 페이지의 내용은 수업 자료에서 왔고, 이 글들은 더 읽을 거리입니다. <a class="skb-map" href="../hbkb/index.html#m-ch5" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb/m-ch5" data-site-path="hbkb/index.html#m-ch5">용어 기준과 이 페이지의 읽기 지도<span class="snav-out">새 탭</span></a></p></aside>
 </section>
 <section class="chapter">
 <h2 id="s22" data-short="22차시 시간, 패키지, 액션"><span class="num">22차시</span>시간, 패키지, 액션<a class="snav-anchor" href="#s22" aria-label="22차시 시간, 패키지, 액션 링크" title="이 단원의 링크"></a></h2>
@@ -1191,7 +1258,8 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 <li class="lab-item" id="lab-05-move_client"><div class="lab-row"><span class="lab-sec">5.9</span><span class="lab-name">액션 클라이언트: 끝까지, 너무 먼 목표, 도중 취소 (수업 파일 이동클라이언트.py, 수업 판)</span><code class="lab-file"><a href="#code-move_client.py">move_client.py</a></code><span class="lab-run lab-skipped">강의실 실행: 실행하지 않음</span></div></li>
 </ul>
 </div>
-<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch6/index.html#s27" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s27" data-site-path="ch6/index.html#s27">6장 27차시: 시간을 기억하는 tf2 버퍼<span class="snav-out">새 탭</span></a><span class="salso-why">변환을 시각과 함께 쌓아 두어서, stamp에 적힌 시각의 좌표계 관계를 물을 수 있습니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch4/index.html#s17" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s17" data-site-path="ch4/index.html#s17">4장 17차시: timestep과 실제 시간보다 몇 배 빠른 시뮬레이션<span class="snav-out">새 탭</span></a><span class="salso-why">시뮬레이션 시각은 mj_step 한 번에 timestep만큼 흐르고, 벽시계와는 따로 갑니다.</span></li></ul></aside>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch6/index.html#s27" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s27" data-site-path="ch6/index.html#s27">6장 27차시: 시간을 기억하는 tf2 버퍼<span class="snav-out">새 탭</span></a><span class="salso-why">변환을 시각과 함께 쌓아 두어서, stamp에 적힌 시각의 좌표계 관계를 물을 수 있습니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch4/index.html#s17" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s17" data-site-path="ch4/index.html#s17">4장 17차시: timestep과 실제 시간보다 몇 배 빠른 시뮬레이션<span class="snav-out">새 탭</span></a><span class="salso-why">시뮬레이션 시각은 mj_step 한 번에 timestep만큼 흐르고, 벽시계와는 따로 갑니다.</span></li><li class="salso-item"><a class="salso-a" href="../team/index.html#day4" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team/day4" data-site-path="team/index.html#day4">팀프로젝트 4일차: ROS 2 설계<span class="snav-out">새 탭</span></a><span class="salso-why">MoveTo 액션을 본떠 팔의 MoveArm 액션을 설계하고, 한 판의 시간을 /clock으로 재기로 한 곳입니다.</span></li></ul></aside>
+<aside class="skb" aria-label="바깥 참고: HB Robotics Knowledge Base" data-kb-from="s22"><p class="skb-h">바깥 참고: HB Robotics Knowledge Base</p><ul class="skb-list"><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/executors-callback-groups-and-concurrency/" target="_blank" rel="noopener" lang="en">Executors, Callback Groups, and Concurrency in ROS 2</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.7 실험처럼 기본 콜백 그룹이 상호 배타라서 스레드만 늘려서는 달라지지 않는 이유와 그룹을 나누는 요령을 정리합니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/foundations/ros2-time-duration-and-sim-time/" target="_blank" rel="noopener" lang="en">ROS 2 Time, Duration, and Sim Time</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.7의 메시지 시각과 use_sim_time을 ROS 시간, 시스템 시간, 단조 시간의 구분과 첫 /clock 전의 0 시각 문제까지 넓혀 정리합니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/ros2-actions-for-long-running-robot-tasks/" target="_blank" rel="noopener" lang="en">ROS 2 Actions for Long-Running Robot Tasks</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.9의 액션을 설계할 때 목표 검사, 피드백 주기, 취소, 결과의 뜻을 미리 정하라는 요령을 줍니다.</span></li></ul><p class="skb-foot">영어로 쓴 바깥 글 모음입니다. 이 페이지의 내용은 수업 자료에서 왔고, 이 글들은 더 읽을 거리입니다. <a class="skb-map" href="../hbkb/index.html#m-ch5" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb/m-ch5" data-site-path="hbkb/index.html#m-ch5">용어 기준과 이 페이지의 읽기 지도<span class="snav-out">새 탭</span></a></p></aside>
 </section>
 <section class="chapter">
 <h2 id="s23" data-short="23차시 launch, 점 로봇 세 노드, 로그와 녹화"><span class="num">23차시</span>launch, 점 로봇 세 노드, 로그와 녹화<a class="snav-anchor" href="#s23" aria-label="23차시 launch, 점 로봇 세 노드, 로그와 녹화 링크" title="이 단원의 링크"></a></h2>
@@ -1283,7 +1351,7 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 <p><code>b23_practice_plot_host.py</code>는 컨테이너가 <code>/src</code>에 남긴 CSV 세 개를 Windows 쪽 uv 환경에서 읽어 그립니다(컨테이너 이미지에는 matplotlib이 없음). 로봇 쪽 컴퓨터는 기록만 하고 분석은 내 컴퓨터에서 하는 나눔입니다. 수업 판은 글꼴을 운영 체제별로 고릅니다.</p>
 <div class="code" id="code-b22_practice_gains.sh" data-file="05-ros2-basics/b22_practice_gains.sh"></div>
 <div class="code" id="code-b23_practice_plot_host.py" data-file="05-ros2-basics/b23_practice_plot_host.py"></div>
-<figure class="fig"><img src="img/ros_point_robot.png" alt="점 로봇 세 노드의 기록을 호스트에서 그린 그림" loading="lazy"><figcaption><code>ros_point_robot.png</code> 점 로봇 세 노드의 기록을 호스트에서 그린 그림</figcaption></figure>
+<figure class="fig"><img src="img/ros_point_robot.png" alt="점 로봇 세 노드의 기록을 호스트에서 그린 그림" width="1900" height="760" loading="lazy"><figcaption><code>ros_point_robot.png</code> 점 로봇 세 노드의 기록을 호스트에서 그린 그림</figcaption></figure>
 <h3>5.12 로그 수준 (슬라이드 103, 104, <code>로그노드.py</code>, <code>b24_log_levels.sh</code>)</h3>
 <p>로그 수준은 DEBUG &lt; INFO &lt; WARN &lt; ERROR &lt; FATAL이고 기본은 INFO 이상만 보입니다. <code>로그노드.py</code>는 0.2초마다 전압을 재며(12.60V에서 한 번에 0.08V씩 20번) 네 수준으로 찍습니다.</p>
 <ul><li><code>info("배터리 감시 시작", once=True)</code>: 처음 한 번만.</li><li><code>debug(...)</code>: 잴 때마다. 기본 설정에서는 안 보입니다.</li><li><code>warning(..., throttle_duration_sec=0.5)</code>: 11.8V 아래. 0.5초에 한 번까지만.</li><li><code>error(...)</code>: 11.2V 아래.</li></ul>
@@ -1298,7 +1366,7 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 [WARN] [battery_logger]: 11.24V, 충전이 필요하다
 [ERROR] [battery_logger]: 11.16V, 곧 꺼진다. 바로 멈춰야 한다
 [ERROR] [battery_logger]: 11.08V, 곧 꺼진다. 바로 멈춰야 한다</pre>
-<p><code>battery_logger</code>만 DEBUG로 낮추면 DEBUG 20 + INFO 1 + WARN 3 + ERROR 2 = 26줄입니다. 이름 없이 <code>debug</code>를 주면 ROS 2 자신의 로그(rcl 115줄, rmw_fastrtps_cpp 28줄 등)까지 쏟아져 전체 176줄이 됩니다(슬라이드 104의 숫자, 실행하지 못함). 교훈: 노드 하나만 수준을 내려서 봅니다.</p>
+<p><code>battery_logger</code>만 DEBUG로 낮추면 DEBUG 20 + INFO 1 + WARN 3 + ERROR 2 = 26줄입니다. 이름 없이 <code>debug</code>를 주면 ROS 2 자신의 로그(rcl 115줄, rmw_fastrtps_cpp 28줄 등)까지 쏟아져 전체 176줄이 됩니다(슬라이드 104의 숫자. 2026-12-02 컨테이너 실행도 176줄, 26줄, 115줄, 28줄로 같습니다). 교훈: 노드 하나만 수준을 내려서 봅니다.</p>
 <div class="code" id="code-log_node.py" data-file="05-ros2-basics/log_node.py"></div>
 <div class="code" id="code-b24_log_levels.sh" data-file="05-ros2-basics/b24_log_levels.sh"></div>
 <div class="widget" data-widget="throttle"></div>
@@ -1343,7 +1411,8 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 <li class="lab-item" id="lab-05-bag_view"><div class="lab-row"><span class="lab-sec">5.12</span><span class="lab-name">녹화 보기: 로그와 두 녹화의 /cmd_vel 비교 (수업 파일 녹화보기.py)</span><code class="lab-file"><a href="#code-bag_view.py">bag_view.py</a></code><span class="lab-run lab-skipped">강의실 실행: 실행하지 않음</span></div></li>
 </ul>
 </div>
-<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch6/index.html#s26" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s26" data-site-path="ch6/index.html#s26">6장 26차시: launch 파일로 팔 모델 띄우기<span class="snav-out">새 탭</span></a><span class="salso-why">이 차시의 launch 인자와 ParameterValue가 robot_state_publisher를 띄우는 파일에 그대로 나옵니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch4/index.html#s16" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s16" data-site-path="ch4/index.html#s16">4장 16차시: position 액추에이터의 kp<span class="snav-out">새 탭</span></a><span class="salso-why">이득을 바꾸면 굼뜨거나 흔들리는 모습을 MuJoCo의 위치 서보에서 보고, 실험 장면에서 kp를 직접 바꿔 봅니다.</span></li></ul></aside>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch6/index.html#s26" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s26" data-site-path="ch6/index.html#s26">6장 26차시: launch 파일로 팔 모델 띄우기<span class="snav-out">새 탭</span></a><span class="salso-why">이 차시의 launch 인자와 ParameterValue가 robot_state_publisher를 띄우는 파일에 그대로 나옵니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch4/index.html#s16" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#s16" data-site-path="ch4/index.html#s16">4장 16차시: position 액추에이터의 kp<span class="snav-out">새 탭</span></a><span class="salso-why">이득을 바꾸면 굼뜨거나 흔들리는 모습을 MuJoCo의 위치 서보에서 보고, 실험 장면에서 kp를 직접 바꿔 봅니다.</span></li><li class="salso-item"><a class="salso-a" href="../team/index.html#now" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team/now" data-site-path="team/index.html#now">팀프로젝트: 지금 도는 것<span class="snav-out">새 탭</span></a><span class="salso-why">점 로봇의 록스텝을 SO-101 장면의 simulator와 arm 두 노드로 옮겨 수업의 컨테이너에서 돌린 기록입니다.</span></li></ul></aside>
+<aside class="skb" aria-label="바깥 참고: HB Robotics Knowledge Base" data-kb-from="s23"><p class="skb-h">바깥 참고: HB Robotics Knowledge Base</p><ul class="skb-list"><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/launch-files-patterns-and-pitfalls/" target="_blank" rel="noopener" lang="en">ROS 2 Launch Files: Patterns and Pitfalls</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.10과 5.11의 launch 파일과 인자를 쓸 때 흔한 실수(LaunchConfiguration을 if에 쓰기, 설치 안 한 파일 등)를 모았습니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/software/logging-and-diagnostics-in-ros2/" target="_blank" rel="noopener" lang="en">Logging and Diagnostics in ROS 2</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.12의 로그 수준 다음 걸음으로, 로그가 판단과 실패를 설명하게 쓰는 법과 진단 정보를 구조화해 내는 생각을 정리합니다.</span></li><li class="skb-item"><a class="skb-a" href="https://wimblerobotics.github.io/devops/rosbag2-analysis-workflows/" target="_blank" rel="noopener" lang="en">rosbag2 Analysis Workflows</a><span class="skb-out">영어, 새 탭</span><span class="skb-why">5.12처럼 녹화를 다시 틀어 같은 입력으로 고친 코드를 확인하는 쓰임을 더 넓혀, 녹화를 비교와 진단의 재료로 쓰는 습관을 정리합니다.</span></li></ul><p class="skb-foot">영어로 쓴 바깥 글 모음입니다. 이 페이지의 내용은 수업 자료에서 왔고, 이 글들은 더 읽을 거리입니다. <a class="skb-map" href="../hbkb/index.html#m-ch5" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb/m-ch5" data-site-path="hbkb/index.html#m-ch5">용어 기준과 이 페이지의 읽기 지도<span class="snav-out">새 탭</span></a></p></aside>
 </section>
 <section class="chapter">
 <h2 id="next" data-short="5장 다음"><span class="num">다음</span>5장 다음 (슬라이드 110, 원고 5.12)<a class="snav-anchor" href="#next" aria-label="5장 다음 링크" title="이 단원의 링크"></a></h2>
@@ -1403,17 +1472,17 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 </section>
 <section class="chapter">
 <h2 id="files" data-short="예제 파일 목록"><span class="num">파일</span>예제 파일 목록 (차시별 한 줄)<a class="snav-anchor" href="#files" aria-label="예제 파일 목록 링크" title="이 단원의 링크"></a></h2>
-<p>경로는 <code>C:/opt/sesac/robotics/src/05-ros2-basics/</code>. "실행"은 이 노트에서 직접 돌렸는지입니다.</p>
+<p>경로는 <code>C:/opt/sesac/robotics/src/05-ros2-basics/</code>. 괄호 안은 어떻게 돌렸는지입니다. "실행함"은 Windows에서 직접 돌린 것, "컨테이너 실행"은 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다.</p>
 <p><strong>19차시</strong></p>
-<ul><li><code>b01_one_program.py</code>: 카메라 처리와 모터 명령을 한 고리에 넣은 흉내. 명령 간격 0.05초, 0.20초에 전체 정지. (실행함)</li><li><code>b02_docker_run.sh</code> / <code>b02_docker_run_windows.ps1</code>: 이미지 빌드와 컨테이너 실행 명령(bash 판 / PowerShell 판). (Docker 없음)</li><li><code>b03_env_check.sh</code>: 배포판, 파이썬 판, RMW, 패키지 수 확인. (Docker 없음)</li><li><code>첫노드.py</code>: 0.5초 타이머로 세 박자를 세고 끝나는 첫 노드. (ROS 없음)</li><li><code>책환경.sh</code>: 로그 모양, 표준 출력, <code>뒤에서</code> 함수를 정하는 공통 설정. (셸 도우미)</li><li><code>b04_run_first.sh</code>: <code>책환경.sh</code>를 불러오고 <code>첫노드.py</code> 실행. (ROS 없음)</li></ul>
+<ul><li><code>b01_one_program.py</code>: 카메라 처리와 모터 명령을 한 고리에 넣은 흉내. 명령 간격 0.05초, 0.20초에 전체 정지. (실행함)</li><li><code>b02_docker_run.sh</code> / <code>b02_docker_run_windows.ps1</code>: 이미지 빌드와 컨테이너 실행 명령(bash 판 / PowerShell 판). (호스트에서 이미지를 만드는 명령이라 실행하지 않음)</li><li><code>b03_env_check.sh</code>: 배포판, 파이썬 판, RMW, 패키지 수 확인. (컨테이너 실행)</li><li><code>첫노드.py</code>: 0.5초 타이머로 세 박자를 세고 끝나는 첫 노드. (컨테이너 실행)</li><li><code>책환경.sh</code>: 로그 모양, 표준 출력, <code>뒤에서</code> 함수를 정하는 공통 설정. (셸 도우미)</li><li><code>b04_run_first.sh</code>: <code>책환경.sh</code>를 불러오고 <code>첫노드.py</code> 실행. (컨테이너 실행)</li></ul>
 <p><strong>20차시</strong></p>
-<ul><li><code>b05_interface_show.sh</code>: <code>Float32</code>, <code>Twist</code>, <code>PointStamped</code>의 칸과 설치된 메시지 타입 수. (ROS 없음)</li><li><code>b06_msg_python.py</code>: 메시지 만들기, 칸 채우기, 칸 목록. (ROS 메시지 패키지 필요)</li><li><code>정수발행.py</code>, <code>b07_msg_int.sh</code>: 실수 칸에 정수 1을 넣고 발행하면 134로 죽는 실험. (ROS 없음)</li><li><code>배터리발행.py</code>: 0.2초마다 전압을 5번 발행. (ROS 없음)</li><li><code>배터리구독.py</code>: 전압을 구독해 12V 아래면 경고. (ROS 없음)</li><li><code>b08_battery_pubsub.sh</code>: 두 노드를 함께 실행. (ROS 없음)</li><li><code>b09_name_rule.py</code>: 노드·토픽 이름 규칙 시험. (ROS 없음)</li><li><code>b10_topic_cli.sh</code>: <code>ros2 node/topic</code> 명령 모음과 <code>topic pub</code>. (ROS 없음)</li></ul>
+<ul><li><code>b05_interface_show.sh</code>: <code>Float32</code>, <code>Twist</code>, <code>PointStamped</code>의 칸과 설치된 메시지 타입 수. (컨테이너 실행)</li><li><code>b06_msg_python.py</code>: 메시지 만들기, 칸 채우기, 칸 목록. (컨테이너 실행)</li><li><code>정수발행.py</code>, <code>b07_msg_int.sh</code>: 실수 칸에 정수 1을 넣고 발행하면 134로 죽는 실험. (컨테이너 실행)</li><li><code>배터리발행.py</code>: 0.2초마다 전압을 5번 발행. (컨테이너 실행)</li><li><code>배터리구독.py</code>: 전압을 구독해 12V 아래면 경고. (컨테이너 실행)</li><li><code>b08_battery_pubsub.sh</code>: 두 노드를 함께 실행. (컨테이너 실행)</li><li><code>b09_name_rule.py</code>: 노드·토픽 이름 규칙 시험. (컨테이너 실행)</li><li><code>b10_topic_cli.sh</code>: <code>ros2 node/topic</code> 명령 모음과 <code>topic pub</code>. (컨테이너 실행)</li></ul>
 <p><strong>21차시</strong></p>
-<ul><li><code>b11_qos_reliability.py</code>: 신뢰성 네 조합과 기본·센서 프로파일 값. (ROS 없음)</li><li><code>b12_qos_history.py</code>: 기록 깊이 3/10과 지속성 VOLATILE/TRANSIENT_LOCAL. (ROS 없음)</li><li><code>모터서버.py</code>: <code>SetBool</code> 서비스 서버(이미 그 상태면 거절). (ROS 없음)</li><li><code>모터스위치.py</code>: 켜기, 다시 켜기, 끄기를 요청하는 클라이언트. 수업 판은 시간 초과 처리. (ROS 없음)</li><li><code>b13_service.sh</code>: 서버를 띄우고 파이썬·명령줄로 호출. (ROS 없음)</li><li><code>속도제한노드.py</code>: <code>max_speed</code> 파라미터와 검사 함수. (ROS 없음)</li><li><code>b14_param_cli.sh</code>: <code>ros2 param list/get/set/dump</code>와 시작 값 검사. (ROS 없음)</li></ul>
+<ul><li><code>b11_qos_reliability.py</code>: 신뢰성 네 조합과 기본·센서 프로파일 값. (컨테이너 실행)</li><li><code>b12_qos_history.py</code>: 기록 깊이 3/10과 지속성 VOLATILE/TRANSIENT_LOCAL. (컨테이너 실행)</li><li><code>모터서버.py</code>: <code>SetBool</code> 서비스 서버(이미 그 상태면 거절). (컨테이너 실행)</li><li><code>모터스위치.py</code>: 켜기, 다시 켜기, 끄기를 요청하는 클라이언트. 수업 판은 시간 초과 처리. (컨테이너 실행)</li><li><code>b13_service.sh</code>: 서버를 띄우고 파이썬·명령줄로 호출. (컨테이너 실행)</li><li><code>속도제한노드.py</code>: <code>max_speed</code> 파라미터와 검사 함수. (컨테이너 실행)</li><li><code>b14_param_cli.sh</code>: <code>ros2 param list/get/set/dump</code>와 시작 값 검사. (컨테이너 실행)</li></ul>
 <p><strong>22차시</strong></p>
-<ul><li><code>b15_executor.py</code>: 실행기와 콜백 그룹에 따른 모터 콜백 최대 간격. (ROS 없음)</li><li><code>b17_stamp.py</code>: <code>PointStamped</code> 머리말과 "0.3초 전의 세상". (ROS 없음)</li><li><code>b16_sim_time.py</code>: <code>/clock</code>과 <code>use_sim_time</code>. 수업 판은 import를 고침. (ROS 없음)</li><li><code>패키지만들기.sh</code>: ament_python 패키지를 만들어 빌드하는 함수. (셸 도우미)</li><li><code>b18_package.sh</code>: <code>battery_demo</code> 패키지 빌드와 <code>ros2 run</code>. (ROS 없음)</li><li><code>인터페이스패키지.sh</code>: <code>MoveTo.action</code> 인터페이스 패키지 빌드. (셸 도우미)</li><li><code>점로봇.py</code>: 1장의 <code>속도_제한</code>, <code>움직이기</code>, <code>위치_재기</code> 사본(<code>보충/점로봇.py</code>와 같음). (불러오기만 함, 출력 없음)</li><li><code>이동서버.py</code>: 점 로봇을 목표까지 움직이는 액션 서버. 수업 판은 허용 오차와 <code>abort()</code>. (ROS 없음, 계산은 검산 스크립트로 재현)</li><li><code>이동클라이언트.py</code>: 끝까지 가기, 너무 먼 목표, 도중 취소. 수업 판은 서버 확인과 실패 출력. (ROS 없음)</li><li><code>b19_action.sh</code>: 인터페이스 빌드, 서버, <code>ros2 action list</code>, 클라이언트. (ROS 없음)</li></ul>
+<ul><li><code>b15_executor.py</code>: 실행기와 콜백 그룹에 따른 모터 콜백 최대 간격. (컨테이너 실행)</li><li><code>b17_stamp.py</code>: <code>PointStamped</code> 머리말과 "0.3초 전의 세상". (컨테이너 실행)</li><li><code>b16_sim_time.py</code>: <code>/clock</code>과 <code>use_sim_time</code>. 수업 판은 import를 고침. (컨테이너 실행)</li><li><code>패키지만들기.sh</code>: ament_python 패키지를 만들어 빌드하는 함수. (셸 도우미)</li><li><code>b18_package.sh</code>: <code>battery_demo</code> 패키지 빌드와 <code>ros2 run</code>. (컨테이너 실행)</li><li><code>인터페이스패키지.sh</code>: <code>MoveTo.action</code> 인터페이스 패키지 빌드. (셸 도우미)</li><li><code>점로봇.py</code>: 1장의 <code>속도_제한</code>, <code>움직이기</code>, <code>위치_재기</code> 사본(<code>보충/점로봇.py</code>와 같음). (불러오기만 함, 출력 없음)</li><li><code>이동서버.py</code>: 점 로봇을 목표까지 움직이는 액션 서버. 수업 판은 허용 오차와 <code>abort()</code>. (컨테이너 실행)</li><li><code>이동클라이언트.py</code>: 끝까지 가기, 너무 먼 목표, 도중 취소. 수업 판은 서버 확인과 실패 출력. (컨테이너 실행)</li><li><code>b19_action.sh</code>: 인터페이스 빌드, 서버, <code>ros2 action list</code>, 클라이언트. (컨테이너 실행)</li></ul>
 <p><strong>23차시</strong></p>
-<ul><li><code>배터리_launch.py</code>, <code>b20_launch.sh</code>: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄우는 launch. (ROS 없음)</li><li><code>센서노드.py</code>: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (ROS 없음)</li><li><code>판단노드.py</code>: 잰 위치로 비례 제어 명령 발행(판단). (ROS 없음)</li><li><code>시뮬레이터노드.py</code>: 명령을 받아 록스텝으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판은 <code>start_wait</code>. (ROS 없음)</li><li><code>점로봇_launch.py</code>: 세 노드와 launch 인자, <code>실수_인자</code>, <code>on_exit=Shutdown()</code>. (ROS 없음)</li><li><code>b21_practice_check.sh</code>: 잡음 없이 1장과 같은 답인지 확인. (ROS 없음, 숫자는 <code>록스텝_재현.py</code>로 확인)</li><li><code>b22_practice_gains.sh</code>: 이득 0.5, 1.5, 12로 세 번 돌려 CSV를 남김. (ROS 없음, 숫자는 <code>록스텝_재현.py</code>로 확인)</li><li><code>b23_practice_plot_host.py</code>: CSV 세 개로 경로와 남은 거리 그래프, 세 숫자. 수업 판은 글꼴 자동 선택. (CSV 없음)</li><li><code>로그노드.py</code>: 전압을 DEBUG/INFO/WARN/ERROR로 찍는 노드(once, throttle). (ROS 없음, 줄 수는 검산)</li><li><code>b24_log_levels.sh</code>: 기본, 전체 DEBUG, 노드만 DEBUG, 노드만 ERROR. (ROS 없음)</li><li><code>b25_record.sh</code>: 세 노드 한 판을 <code>ros2 bag</code>으로 녹화하고 정보와 로그 보기. (ROS 없음)</li><li><code>b26_replay.sh</code>: 측정만 다시 틀어 판단 노드 하나를 이득 1.5/12로 시험. (ROS 없음)</li><li><code>녹화보기.py</code>: <code>rosbag2_py</code>로 녹화의 로그를 보거나 두 녹화의 <code>/cmd_vel</code> 비교. (ROS 없음)</li></ul>
+<ul><li><code>배터리_launch.py</code>, <code>b20_launch.sh</code>: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄우는 launch. (컨테이너 실행)</li><li><code>센서노드.py</code>: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (컨테이너 실행)</li><li><code>판단노드.py</code>: 잰 위치로 비례 제어 명령 발행(판단). (컨테이너 실행)</li><li><code>시뮬레이터노드.py</code>: 명령을 받아 록스텝으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판은 <code>start_wait</code>. (컨테이너 실행)</li><li><code>점로봇_launch.py</code>: 세 노드와 launch 인자, <code>실수_인자</code>, <code>on_exit=Shutdown()</code>. (컨테이너 실행)</li><li><code>b21_practice_check.sh</code>: 잡음 없이 1장과 같은 답인지 확인. (컨테이너 실행, 숫자는 <code>록스텝_재현.py</code>와도 같음)</li><li><code>b22_practice_gains.sh</code>: 이득 0.5, 1.5, 12로 세 번 돌려 CSV를 남김. (컨테이너 실행, 숫자는 <code>록스텝_재현.py</code>와도 같음)</li><li><code>b23_practice_plot_host.py</code>: CSV 세 개로 경로와 남은 거리 그래프, 세 숫자. 수업 판은 글꼴 자동 선택. (실행함. CSV는 록스텝 재현과 컨테이너의 b22로 만든 두 가지)</li><li><code>로그노드.py</code>: 전압을 DEBUG/INFO/WARN/ERROR로 찍는 노드(once, throttle). (컨테이너 실행)</li><li><code>b24_log_levels.sh</code>: 기본, 전체 DEBUG, 노드만 DEBUG, 노드만 ERROR. (컨테이너 실행)</li><li><code>b25_record.sh</code>: 세 노드 한 판을 <code>ros2 bag</code>으로 녹화하고 정보와 로그 보기. (컨테이너 실행)</li><li><code>b26_replay.sh</code>: 측정만 다시 틀어 판단 노드 하나를 이득 1.5/12로 시험. (컨테이너 실행)</li><li><code>녹화보기.py</code>: <code>rosbag2_py</code>로 녹화의 로그를 보거나 두 녹화의 <code>/cmd_vel</code> 비교. (컨테이너 실행)</li></ul>
 <p><strong>보충 (강사)</strong></p>
 <ul><li><code>보충/록스텝_재현.py</code>: 세 노드의 록스텝 계산을 ROS 없이 한 프로세스에서 재현. b21, b22, b23, 실습 2번의 숫자. (실행함)</li><li><code>보충/보충_계산.py</code>: P 제어 공비, Float32 반올림, 실행기 흉내, QoS 큐와 연결 규칙. (실행함)</li><li><code>보충/점로봇.py</code>: 1장 점 로봇 사본(<code>록스텝_재현.py</code>가 가져다 씀).</li></ul>
 <h3 id="appendix-b">교안 부록 B: 보충 예제 두 개가 확인하는 숫자<a class="snav-anchor" href="#appendix-b" aria-label="교안 부록 B: 보충 예제 두 개가 확인하는 숫자 링크" title="이 단원의 링크"></a></h3>
@@ -1434,7 +1503,7 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 <details class="quiz"><summary>3. 내 노드에서 DDS까지 메시지가 내려가는 층 넷을 순서대로 적고, RMW가 있어서 좋은 점을 말하십시오.</summary><div class="ans">rclpy → rcl → RMW → DDS. RMW가 어댑터라서 DDS 구현(Fast DDS, Cyclone DDS 등)을 코드 수정 없이 바꿔 끼울 수 있습니다.</div></details>
 <details class="quiz"><summary>4. 강의실에서 옆 사람의 노드와 토픽이 내 컨테이너에 보입니다. 막는 방법 두 가지는?</summary><div class="ans"><code>ROS_DOMAIN_ID</code>에 서로 다른 번호를 주거나, <code>docker run</code>에 <code>--network none</code>을 붙입니다.</div></details>
 <details class="quiz"><summary>5. <code>docker run</code>을 두 번 하면 왜 두 번째 터미널에서 <code>ros2 run battery_demo ...</code>이 <code>Package not found</code>가 될 수 있습니까?</summary><div class="ans"><code>docker run</code>을 또 하면 별개의 컨테이너가 생깁니다. 앞 컨테이너의 <code>/tmp/ws</code> 빌드 결과는 거기에 없습니다. 같은 컨테이너에 들어가려면 <code>docker exec -it &lt;이름&gt; bash</code>를 쓰고, 새 셸마다 <code>source /tmp/ws/install/setup.bash</code>를 합니다.</div></details>
-<details class="quiz"><summary>6. <code>첫노드.py</code>에서 <code>rclpy.spin(노드)</code> 줄을 지우면 무엇이 찍힙니까?</summary><div class="ans"><code>__init__</code>의 "노드를 시작했다" 한 줄만 찍히고 끝납니다. 타이머는 등록됐지만 콜백을 불러 줄 spin이 없습니다(코드를 읽고 판단, 실행하지 못함).</div></details>
+<details class="quiz"><summary>6. <code>첫노드.py</code>에서 <code>rclpy.spin(노드)</code> 줄을 지우면 무엇이 찍힙니까?</summary><div class="ans"><code>__init__</code>의 "노드를 시작했다" 한 줄만 찍히고 끝납니다. 타이머는 등록됐지만 콜백을 불러 줄 spin이 없습니다(2026-12-02 컨테이너에서 확인).</div></details>
 <details class="quiz"><summary>7. <code>Twist</code>의 <code>angular.z = 0.5</code>는 어느 방향으로 1초에 몇 도 도는 명령입니까?</summary><div class="ans">위에서 볼 때 반시계(왼쪽)로, \(0.5\ \text{rad/s} \times 57.3 \approx 28.6°\)를 돕니다.</div></details>
 <details class="quiz"><summary>8. <code>속도.linear.x = 1</code>을 넣고 발행하면 프로세스가 끝난 상태 134로 죽습니다. 134는 어떻게 나온 숫자이고, 왜 <code>try</code>로 잡을 수 없습니까? 개발 중에 미리 알아채려면?</summary><div class="ans">셸은 신호로 죽은 프로세스를 \(128 + \text{신호 번호}\)로 알립니다. C 코드의 <code>abort()</code>가 SIGABRT(6)를 내므로 134입니다. C 층이 직렬화하다 프로세스를 끝낸 것이라 <code>try</code>로 잡을 수 없습니다. <code>ROS_PYTHON_CHECK_FIELDS=1</code>을 켜면 값을 넣는 순간 <code>AssertionError</code>가 납니다. 실수 칸에는 <code>1.0</code>, 계산 결과는 <code>float(...)</code>.</div></details>
 <details class="quiz"><summary>9. 12.4를 <code>Float32</code>로 보내면 <code>12.399999618530273</code>이 됩니다. 이 근처에서 float32의 눈금 간격을 식으로 구하십시오. 12.5는 왜 그대로입니까?</summary><div class="ans">\(12.4 = 1.55 \times 2^3\)이라 지수 3. 간격 \(= 2^3 \times 2^{-23} = 2^{-20} \approx 9.54\times10^{-7}\), 최대 반올림 오차는 그 절반 \(\approx 4.77\times10^{-7}\). 실제 오차는 \(-3.81\times10^{-7}\). \(12.5 = 1100.1_2\)는 2진수로 끝나서 정확히 표현됩니다.</div></details>
@@ -1446,7 +1515,7 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 <details class="quiz"><summary>15. (슬라이드 64) 통신 방식을 잘못 고른 것은? 가) 라이다 스캔 30Hz → 토픽, BEST_EFFORT 나) 그리퍼 켜기 → 서비스 다) 방 끝까지 30초 이동 → 서비스 라) 최대 속도 설정 → 파라미터</summary><div class="ans">다. 30초 걸리는 이동은 피드백과 취소가 필요하니 액션입니다. 덧붙일 질문(지도처럼 늦게 들어온 노드도 받아야 하는 토픽의 지속성)의 답은 TRANSIENT_LOCAL입니다.</div></details>
 <details class="quiz"><summary>16. 타이머 콜백 안에서 <code>client.call(...)</code>을 부르면 왜 멈춥니까? 해결책 두 가지는?</summary><div class="ans"><code>call()</code>은 응답을 기다리며 멈추는데, 응답 도착을 처리할 spin(스레드 하나)은 그 콜백이 끝나기를 기다립니다. 서로 기다려 교착입니다. 해결: <code>call_async</code>와 <code>add_done_callback</code>, 또는 콜백 그룹을 나누고 <code>MultiThreadedExecutor</code>.</div></details>
 <details class="quiz"><summary>17. <code>속도제한노드.py</code>에서 검사 함수를 <code>declare_parameter</code> 뒤에 걸면 <code>--ros-args -p max_speed:=2.0</code>으로 띄웠을 때 어떻게 됩니까?</summary><div class="ans">시작 값은 검사를 거치지 않아 2.0m/s로 시작해 버립니다(원고: <code>pointbot의 최대 속도 2.0m/s로 시작</code>). 검사를 먼저 걸면 <code>InvalidParameterValueException</code>으로 노드가 뜨지 않습니다.</div></details>
-<details class="quiz"><summary>18. <code>ros2 param set /speed_limiter max_speed 1</code>은 성공합니까? 오류 메시지의 숫자 뜻은?</summary><div class="ans">실패합니다. 명령줄의 <code>1</code>은 정수라 실수 파라미터의 타입 검사에서 <code>Wrong parameter type, expected '3' got '2'</code>로 거절됩니다(2 = 정수, 3 = 실수, 4 = 문자열). 슬라이드 61의 그림대로 검사 함수에 닿기 전에 걸립니다(실행하지 못함, 슬라이드의 번호 규칙으로 판단).</div></details>
+<details class="quiz"><summary>18. <code>ros2 param set /speed_limiter max_speed 1</code>은 성공합니까? 오류 메시지의 숫자 뜻은?</summary><div class="ans">실패합니다. 명령줄의 <code>1</code>은 정수라 실수 파라미터의 타입 검사에서 <code>Wrong parameter type, expected '3' got '2'</code>로 거절됩니다(2 = 정수, 3 = 실수, 4 = 문자열). 슬라이드 61의 그림대로 검사 함수에 닿기 전에 걸립니다(2026-12-02 컨테이너에서 <code>ros2 param set /speed_limiter max_speed 1</code>로 확인).</div></details>
 <details class="quiz"><summary>19. 한 노드에 0.01초 모터 타이머와 0.2초 걸리는 카메라 타이머가 있습니다. <code>MultiThreadedExecutor(num_threads=2)</code>만 쓰고 그룹을 나누지 않으면 모터의 최대 간격은 얼마입니까? 왜 그렇습니까?</summary><div class="ans">약 0.2초(정확히는 0.21초 근처). 그룹을 주지 않으면 두 타이머가 노드의 기본 그룹(MutuallyExclusive) 하나에 들어가서, 스레드가 둘이어도 하나씩만 돕니다. 슬라이드 71의 실측 0.216/0.214초, <code>보충_계산.py</code>의 흉내 0.21초.</div></details>
 <details class="quiz"><summary>20. 1970년부터 센 초를 float64 하나로 적으면 왜 나노초를 담을 수 없습니까? 눈금 간격을 구하십시오.</summary><div class="ans">\(1.8\times10^9 \approx 2^{30.7}\)이라 지수 30. float64 가수 52비트의 눈금 간격은 \(2^{30-52} = 2^{-22} \approx 2.4\times10^{-7}\)초 = 약 240ns. 그래서 <code>sec</code>, <code>nanosec</code> 정수 둘로 나눠 적습니다.</div></details>
 <details class="quiz"><summary>21. <code>use_sim_time</code>을 켠 노드의 1초 타이머가 한 번도 불리지 않습니다. 가장 먼저 의심할 것은?</summary><div class="ans"><code>/clock</code>을 발행하는 노드가 없는지. 없으면 시계가 0에 멈춰 타이머가 불리지 않습니다.</div></details>
@@ -1463,60 +1532,60 @@ float64 remaining  # 피드백: 지금 남은 거리(m)</pre>
 </section>
 
     <footer>
-      <p>2026-11-24 작성, 2026-11-26 위젯 추가. 2026-11-27에 교안의 차시 목표와 정리, 다시 그린 그림, 교안 숫자 표, 교안의 용어 줄에만 있는 낱말, 강의 코드 실험실 블록을 더했습니다. 수업일은 2026-11-19(목)이고, launch 부분(23차시)은 2026-11-20(금) 오전 기록에도 남은 범위로 적혀 있습니다. 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판(수업 판, 강의 저장소 커밋 5503f20 기준)입니다. 이 컴퓨터에는 ROS 2와 Docker가 없어서 rclpy 예제와 셸 스크립트는 실행하지 못했고, 그 출력은 원고나 슬라이드에서 옮겼습니다. ROS 없이 돌아가는 b01, 보충 계산, 록스텝 재현, b23 그림만 영문판을 이 컴퓨터(Windows 11, Python 3.14)에서 직접 실행했습니다. 위젯은 ROS 2를 돌리지 않고 영문판 코드의 계산을 자바스크립트로 옮긴 것입니다. 교재: 파이썬 완전 백과사전 3권 5장 (github.com/playideas/python-book).</p>
+      <p>2026-11-24 작성, 2026-11-26 위젯 추가. 2026-11-27에 교안의 차시 목표와 정리, 다시 그린 그림, 교안 숫자 표, 교안의 용어 줄에만 있는 낱말, 강의 코드 실험실 블록을 더했습니다. 2026-12-02에 코드 블록의 출력을 수업 컨테이너에서 돌린 출력으로 바꿨습니다. 수업일은 2026-11-19(목)이고, launch 부분(23차시)은 2026-11-20(금) 오전 기록에도 남은 범위로 적혀 있습니다. 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판(수업 판, 강의 저장소 커밋 5503f20 기준)입니다. 이 컴퓨터에서 ROS 2와 Docker는 WSL 안에서 돕니다(Windows 쪽에는 없습니다). 이 페이지를 처음 만들 때(2026-11-24~27)는 Windows 쪽에서 둘을 찾지 못해 rclpy 예제와 셸 스크립트의 출력을 원고나 슬라이드에서 옮겼습니다. 본문의 한국어 출력 블록이 그 출력입니다. 2026-12-02에 영문판 예제 26개를 WSL의 Docker에서 수업 이미지 python-book-ros:lyrical로 하나씩 새 컨테이너에서 돌렸고(--network none), 수업 판도 같은 방법으로 돌려 찍힌 숫자가 같음을 확인했습니다. 코드 블록 아래에 그 출력과, 원고나 슬라이드의 출력과 같은지 적은 한 줄이 있습니다. 호스트에서 그리는 b23은 이 컴퓨터(Windows 11, Python 3.14)에서 돌렸습니다. 위젯은 ROS 2를 돌리지 않고 영문판 코드의 계산을 자바스크립트로 옮긴 것입니다. 교재: 파이썬 완전 백과사전 3권 5장 (github.com/playideas/python-book).</p>
     </footer>
   </main>
 </div>
 <script type="application/json" id="code-data">{
-"05-ros2-basics/b01_one_program.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b01_one_program.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["모터_주기", ["MOTOR_PERIOD"]], ["카메라_처리_시간", ["CAMERA_PROCESS_TIME"]], ["시각 (b01)", ["t"]], ["명령_시각들, 간격들", ["command_times", "gaps"]], ["사진_번호, 오류", ["photo_number", "error"]]]},
-"05-ros2-basics/b02_docker_run.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b02_docker_run.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": []},
-"05-ros2-basics/b02_docker_run_windows.ps1": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": []},
-"05-ros2-basics/b03_env_check.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b03_env_check.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": []},
-"05-ros2-basics/first_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%B2%AB%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["첫노드", ["FirstNode"]], ["박자_세기", ["count_beat"]], ["박자, 타이머", ["beat", "timer"]], ["노드", ["node"]]]},
-"05-ros2-basics/book_env.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%B1%85%ED%99%98%EA%B2%BD.sh", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]]]},
-"05-ros2-basics/b04_run_first.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b04_run_first.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": []},
-"05-ros2-basics/b05_interface_show.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b05_interface_show.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["메시지", ["msg"]]]},
-"05-ros2-basics/b06_msg_python.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b06_msg_python.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["속도", ["velocity"]], ["전압", ["voltage"]]]},
-"05-ros2-basics/int_field_publish.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%A0%95%EC%88%98%EB%B0%9C%ED%96%89.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["노드", ["node"]], ["발행자", ["publisher"]], ["속도", ["velocity"]]]},
-"05-ros2-basics/b07_msg_int.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b07_msg_int.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": []},
-"05-ros2-basics/extra/extra_calcs.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["p제어_오차", ["p_control_error"]], ["p제어_성격", ["p_control_character"]], ["float32_보내기", ["float32_round_trip"]], ["executor_흉내", ["executor_sim"]], ["큐_남은_것", ["queue_leftover"]], ["연결되나", ["connects"]], ["신뢰성_등급", ["RELIABILITY_RANK"]], ["노드", ["node"]], ["발행자", ["publisher"]], ["메시지", ["msg"]], ["걸음_수", ["num_steps"]], ["공비, 처음_오차", ["ratio", "initial_error"]], ["스레드_수, 그룹_나눔, 칸, 단계", ["num_threads", "split_groups", "tick", "tick_index"]], ["다음_모터, 다음_카메라, 카메라_끝", ["next_motor", "next_camera", "camera_end"]], ["카메라_도는_중, 모터_막힘", ["camera_running", "motor_blocked"]], ["큐, 보낸_것들", ["queue", "sent"]]]},
-"05-ros2-basics/battery_publisher.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%B0%B0%ED%84%B0%EB%A6%AC%EB%B0%9C%ED%96%89.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["배터리발행", ["BatteryPublisher"]], ["보내기 (배터리)", ["send"]], ["노드", ["node"]], ["메시지", ["msg"]]]},
-"05-ros2-basics/battery_monitor.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%B0%B0%ED%84%B0%EB%A6%AC%EA%B5%AC%EB%8F%85.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["배터리감시", ["BatteryMonitor"]], ["받기", ["on_voltage"]], ["경고_전압", ["WARN_VOLTAGE"]], ["노드", ["node"]], ["메시지", ["msg"]]]},
-"05-ros2-basics/b08_battery_pubsub.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b08_battery_pubsub.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]], ["발행자", ["publisher"]]]},
-"05-ros2-basics/b09_name_rule.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b09_name_rule.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["노드", ["node"]], ["발행자", ["publisher"]], ["토픽", ["topic"]]]},
-"05-ros2-basics/b10_topic_cli.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b10_topic_cli.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]], ["메시지", ["msg"]]]},
-"05-ros2-basics/b11_qos_reliability.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b11_qos_reliability.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["실험", ["experiment"]], ["믿음, 최선", ["RELIABLE", "BEST_EFFORT"]], ["노드", ["node"]], ["발행자", ["publisher"]], ["토픽", ["topic"]], ["발행_쪽, 구독_쪽", ["pub_side", "sub_side"]], ["받은", ["received"]], ["사건, 정보", ["events", "info"]], ["번호, 프로파일", ["number", "profile"]]]},
-"05-ros2-basics/b12_qos_history.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b12_qos_history.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["기다리기", ["spin_a_while"]], ["노드", ["node"]], ["발행자", ["publisher"]], ["받은", ["received"]], ["깊이", ["depth"]], ["게시판, 판, 지속성", ["bulletin_board", "edition", "durability"]], ["메시지 내용 지도 1판, 지도 2판", ["map v1", "map v2"]]]},
-"05-ros2-basics/motor_server.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%AA%A8%ED%84%B0%EC%84%9C%EB%B2%84.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["모터드라이버", ["MotorDriver"]], ["요청_처리", ["handle_request"]], ["노드", ["node"]], ["요청, 응답", ["request", "response"]]]},
-"05-ros2-basics/motor_switch.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%AA%A8%ED%84%B0%EC%8A%A4%EC%9C%84%EC%B9%98.py", "changed": true, "helper": false, "role": "예제", "saves": "", "glossary": [["노드", ["node"]], ["요청, 응답", ["request", "response"]], ["클라이언트, 켜기, 미래", ["client", "enable", "future"]]]},
-"05-ros2-basics/b13_service.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b13_service.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]]]},
-"05-ros2-basics/speed_limiter.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%86%8D%EB%8F%84%EC%A0%9C%ED%95%9C%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["속도제한", ["SpeedLimiter"]], ["바꾸기_전_검사", ["validate_parameters"]], ["안전_한계", ["SAFETY_LIMIT"]], ["노드", ["node"]], ["바뀔_것들, 최대", ["params", "max_speed"]]]},
-"05-ros2-basics/b14_param_cli.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b14_param_cli.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]]]},
-"05-ros2-basics/b15_executor.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b15_executor.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["한몸로봇", ["OneBodyRobot"]], ["모터, 카메라 (콜백)", ["motor", "camera"]], ["재기 (실행기 측정)", ["measure"]], ["명령_시각들, 간격들", ["command_times", "gaps"]], ["노드", ["node"]], ["무리_나누기, 모터_무리, 카메라_무리", ["split_groups", "motor_group", "camera_group"]], ["모터_시각들, 실행기, 끝", ["motor_times", "executor", "end_time"]]]},
-"05-ros2-basics/b17_stamp.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b17_stamp.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["노드", ["node"]], ["메시지", ["msg"]], ["지금, 늦음", ["now", "delay"]]]},
-"05-ros2-basics/b16_sim_time.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b16_sim_time.py", "changed": true, "helper": false, "role": "예제", "saves": "", "glossary": [["노드", ["node"]], ["시계_노드, 시계_발행자, 제어_노드", ["clock_node", "clock_publisher", "control_node"]], ["걸음", ["step"]]]},
-"05-ros2-basics/make_package.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%ED%8C%A8%ED%82%A4%EC%A7%80%EB%A7%8C%EB%93%A4%EA%B8%B0.sh", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "glossary": [["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]]]},
-"05-ros2-basics/b18_package.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b18_package.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["패키지_만들기 (셸 함수)", ["make_package"]]]},
-"05-ros2-basics/interface_package.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4%ED%8C%A8%ED%82%A4%EC%A7%80.sh", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "glossary": []},
-"05-ros2-basics/move_server.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%9D%B4%EB%8F%99%EC%84%9C%EB%B2%84.py", "changed": true, "helper": false, "role": "예제", "saves": "", "glossary": [["점로봇 (모듈)", ["pointbot", "point_robot.pointbot"]], ["이동서버", ["MoveServer"]], ["목표_검사", ["check_goal"]], ["실행", ["execute"]], ["주기, 이득", ["PERIOD", "GAIN"]], ["최대_거리", ["MAX_DISTANCE"]], ["허용_오차", ["TOLERANCE"]], ["걸음", ["step"]], ["목표_핸들, 핸들", ["goal_handle"]], ["거리, 남은", ["distance", "remaining"]]]},
-"05-ros2-basics/pointbot.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%A0%90%EB%A1%9C%EB%B4%87.py", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "glossary": [["속도_제한", ["limit_speed"]], ["움직이기", ["move"]], ["위치_재기", ["measure_position"]], ["최대_속도", ["MAX_SPEED"]], ["위치, 속도_명령", ["position", "velocity_command"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["크기, 이동", ["magnitude", "step"]], ["덜_감, 옆_비율, 왼쪽", ["travel_ratio", "side_ratio", "left"]]]},
-"05-ros2-basics/b19_action.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b19_action.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]]]},
-"05-ros2-basics/move_client.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%9D%B4%EB%8F%99%ED%81%B4%EB%9D%BC%EC%9D%B4%EC%96%B8%ED%8A%B8.py", "changed": true, "helper": false, "role": "예제", "saves": "", "glossary": [["보내기 (액션 목표)", ["send_goal"]], ["피드백_받기", ["on_feedback"]], ["노드", ["node"]], ["메시지", ["msg"]], ["클라이언트, 켜기, 미래", ["client", "enable", "future"]], ["목표_핸들, 핸들", ["goal_handle"]], ["취소_시점, 피드백_수, 결과_미래, 결과", ["cancel_after", "feedback_count", "result_future", "result"]]]},
-"05-ros2-basics/battery_launch.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%B0%B0%ED%84%B0%EB%A6%AC_launch.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["노드들, 로봇", ["nodes", "robot"]]]},
-"05-ros2-basics/b20_launch.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b20_launch.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]]]},
-"05-ros2-basics/sensor_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%84%BC%EC%84%9C%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["점로봇 (모듈)", ["pointbot", "point_robot.pointbot"]], ["위치센서", ["PositionSensor"]], ["재기 (센서)", ["measure"]], ["노드", ["node"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["씨앗", ["seed"]], ["진짜, 잰_위치, 잰", ["true_msg", "measured_xy", "measured"]]]},
-"05-ros2-basics/simulator_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%ED%84%B0%EB%85%B8%EB%93%9C.py", "changed": true, "helper": false, "role": "예제", "saves": "", "glossary": [["점로봇 (모듈)", ["pointbot", "point_robot.pointbot"]], ["시뮬레이터", ["Simulator"]], ["지금_시각", ["now_ns"]], ["위치_알리기", ["publish_position"]], ["멈췄으면_다시_알리기", ["republish_if_stalled"]], ["명령_받기", ["on_command"]], ["끝내기", ["finish"]], ["노드", ["node"]], ["메시지", ["msg"]], ["속도", ["velocity"]], ["걸음", ["step"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["명령", ["command"]], ["기록_파일, 시작_대기, 만든_시각", ["record_file", "start_wait", "created_at"]], ["경로, 지난_걸음", ["path", "last_step"]], ["로그 \"마지막 위치\"", ["Last position"]]]},
-"05-ros2-basics/extra/lockstep_replay.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["록스텝_돌리기", ["run_lockstep"]], ["세_숫자", ["three_numbers"]], ["노드", ["node"]], ["걸음", ["step"]], ["걸음_수", ["num_steps"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["씨앗", ["seed"]], ["경로, 지난_걸음", ["path", "last_step"]], ["시각_ns, 센서_생성기, 미끄럼_생성기", ["stamp_ns", "sensor_rng", "slip_rng"]], ["초, 끝, 평균, 최대", ["second", "end", "mean", "peak"]]]},
-"05-ros2-basics/judge_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%ED%8C%90%EB%8B%A8%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["판단", ["Judge"]], ["판단하기", ["decide"]], ["노드", ["node"]], ["속도", ["velocity"]], ["명령", ["command"]]]},
-"05-ros2-basics/point_robot_launch.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%A0%90%EB%A1%9C%EB%B4%87_launch.py", "changed": true, "helper": false, "role": "예제", "saves": "", "glossary": [["실수_인자", ["float_arg"]]]},
-"05-ros2-basics/b21_practice_check.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b21_practice_check.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["패키지_만들기 (셸 함수)", ["make_package"]]]},
-"05-ros2-basics/b22_practice_gains.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b22_practice_gains.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]], ["로그 \"마지막 위치\"", ["Last position"]]]},
-"05-ros2-basics/b23_practice_plot_host.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b23_practice_plot_host.py", "changed": true, "helper": false, "role": "예제", "saves": "ros_point_robot.png", "glossary": [["목표 (b23)", ["GOAL"]], ["거리, 남은", ["distance", "remaining"]], ["경로, 지난_걸음", ["path", "last_step"]], ["그림, 왼쪽, 오른쪽, 색, 시간", ["fig", "left", "right", "color", "t"]]]},
-"05-ros2-basics/log_node.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["배터리로그", ["BatteryLogger"]], ["재기 (센서)", ["measure"]], ["경고_전압", ["WARN_VOLTAGE"]], ["시작_전압", ["START_VOLTAGE"]], ["줄어듦", ["DROP_PER_READING"]], ["위험_전압", ["CRITICAL_VOLTAGE"]], ["잴_횟수", ["READINGS"]], ["경고_간격", ["WARN_INTERVAL"]], ["노드", ["node"]], ["전압", ["voltage"]], ["횟수, 로거", ["count", "logger"]]]},
-"05-ros2-basics/b24_log_levels.sh": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": []},
-"05-ros2-basics/b25_record.sh": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]], ["셸 명령 인자 로그, 비교", ["logs", "compare"]]]},
-"05-ros2-basics/b26_replay.sh": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]], ["셸 명령 인자 로그, 비교", ["logs", "compare"]]]},
-"05-ros2-basics/bag_view.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "glossary": [["읽기", ["read_bag"]], ["로그_보기", ["show_logs"]], ["명령들", ["commands"]], ["비교", ["compare"]], ["수준_이름", ["LEVEL_NAMES"]], ["메시지", ["msg"]], ["토픽", ["topic"]], ["폴더, 읽개, 타입, 바이트", ["folder", "reader", "types", "data"]], ["처음, 다시, 짝, 차이", ["first", "again", "pairs", "max_diff"]], ["셸 명령 인자 로그, 비교", ["logs", "compare"]]]}
+"05-ros2-basics/b01_one_program.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b01_one_program.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고와 슬라이드 5의 출력과 같고, 2026-11-24에 Windows의 Python 3.14에서 돌린 출력과 글자까지 같습니다.", "runby": [], "glossary": [["모터_주기", ["MOTOR_PERIOD"]], ["카메라_처리_시간", ["CAMERA_PROCESS_TIME"]], ["시각 (b01)", ["t"]], ["명령_시각들, 간격들", ["command_times", "gaps"]], ["사진_번호, 오류", ["photo_number", "error"]]]},
+"05-ros2-basics/b02_docker_run.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b02_docker_run.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "norun", "label": "호스트에서 이미지를 만들고(docker build) 컨테이너를 여는 명령이라 실행하지 않았습니다. 이 컴퓨터에는 수업 이미지가 이미 있어서, 이미지를 다시 만들지 않고 WSL의 docker run으로 다른 예제를 돌렸습니다.", "note": "", "runby": [], "glossary": []},
+"05-ros2-basics/b02_docker_run_windows.ps1": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "norun", "label": "Windows PowerShell에서 이미지를 만들고 컨테이너를 여는 명령이라 실행하지 않았습니다. 이 컴퓨터의 Docker는 WSL 안에 있어서 같은 docker run 줄(--network none, 폴더를 /src에 연결)을 WSL에서 썼습니다.", "note": "", "runby": [], "glossary": []},
+"05-ros2-basics/b03_env_check.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b03_env_check.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "배포판, 파이썬 판, 통신 미들웨어는 원고와 같습니다. 패키지 수는 199개로 슬라이드 17과 같고 원고의 197개와 다릅니다. 이 수는 이미지에 깔린 패키지에 따라 달라집니다. 2026-12-01에 lyrical-sys 이미지에서 돌린 수업 판은 200개였습니다.", "runby": [], "glossary": []},
+"05-ros2-basics/first_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%B2%AB%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b04_run_first.sh"], "glossary": [["첫노드", ["FirstNode"]], ["박자_세기", ["count_beat"]], ["박자, 타이머", ["beat", "timer"]], ["노드", ["node"]]]},
+"05-ros2-basics/book_env.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%B1%85%ED%99%98%EA%B2%BD.sh", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "kind": "helper", "label": "도우미 파일이라 따로 출력이 없습니다. 이 파일을 쓰는 스크립트의 출력을 보세요.", "note": "", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]]]},
+"05-ros2-basics/b04_run_first.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b04_run_first.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고와 슬라이드 20의 출력과 같습니다(다섯 줄).", "runby": [], "glossary": []},
+"05-ros2-basics/b05_interface_show.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b05_interface_show.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "칸(field) 줄은 원고 출력과 같습니다. 다른 점은 셋입니다. 메시지 타입 수가 188개로 슬라이드 27과 같고 원고의 172개와 다릅니다. 이 이미지의 Twist와 PointStamped 정의에는 원고 블록에 없는 설명 주석이 한 줄씩 있습니다. 제목 줄(##)은 수업 판 스크립트의 문구라 원고 블록보다 깁니다.", "runby": [], "glossary": [["메시지", ["msg"]]]},
+"05-ros2-basics/b06_msg_python.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b06_msg_python.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다.", "runby": [], "glossary": [["속도", ["velocity"]], ["전압", ["voltage"]]]},
+"05-ros2-basics/int_field_publish.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%A0%95%EC%88%98%EB%B0%9C%ED%96%89.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b07_msg_int.sh"], "glossary": [["노드", ["node"]], ["발행자", ["publisher"]], ["속도", ["velocity"]]]},
+"05-ros2-basics/b07_msg_int.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b07_msg_int.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "결과는 원고, 슬라이드와 같습니다. 정수 1을 넣는 것은 되고, 발행할 때 C 코드의 검사(Assertion PyFloat_Check)에 걸려 프로세스가 상태 134로 끝나고, ROS_PYTHON_CHECK_FIELDS=1이면 넣는 순간 AssertionError가 납니다. 글이 다른 곳은 수업 판 스크립트 때문입니다. 원고는 sed로 Assertion 줄 앞의 파일 경로를 잘랐고, 수업 판은 자르지 않습니다. [stderr]의 Aborted 줄은 프로세스가 끝났을 때 bash가 찍은 줄입니다.", "runby": [], "glossary": []},
+"05-ros2-basics/extra/extra_calcs.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "2026-11-24에 Windows의 Python 3.14에서 돌린 출력과 글자까지 같습니다.", "runby": [], "glossary": [["p제어_오차", ["p_control_error"]], ["p제어_성격", ["p_control_character"]], ["float32_보내기", ["float32_round_trip"]], ["executor_흉내", ["executor_sim"]], ["큐_남은_것", ["queue_leftover"]], ["연결되나", ["connects"]], ["신뢰성_등급", ["RELIABILITY_RANK"]], ["노드", ["node"]], ["발행자", ["publisher"]], ["메시지", ["msg"]], ["걸음_수", ["num_steps"]], ["공비, 처음_오차", ["ratio", "initial_error"]], ["스레드_수, 그룹_나눔, 칸, 단계", ["num_threads", "split_groups", "tick", "tick_index"]], ["다음_모터, 다음_카메라, 카메라_끝", ["next_motor", "next_camera", "camera_end"]], ["카메라_도는_중, 모터_막힘", ["camera_running", "motor_blocked"]], ["큐, 보낸_것들", ["queue", "sent"]]]},
+"05-ros2-basics/battery_publisher.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%B0%B0%ED%84%B0%EB%A6%AC%EB%B0%9C%ED%96%89.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b08_battery_pubsub.sh", "b18_package.sh", "b20_launch.sh"], "glossary": [["배터리발행", ["BatteryPublisher"]], ["보내기 (배터리)", ["send"]], ["노드", ["node"]], ["메시지", ["msg"]]]},
+"05-ros2-basics/battery_monitor.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%B0%B0%ED%84%B0%EB%A6%AC%EA%B5%AC%EB%8F%85.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b08_battery_pubsub.sh", "b10_topic_cli.sh", "b18_package.sh", "b20_launch.sh"], "glossary": [["배터리감시", ["BatteryMonitor"]], ["받기", ["on_voltage"]], ["경고_전압", ["WARN_VOLTAGE"]], ["노드", ["node"]], ["메시지", ["msg"]]]},
+"05-ros2-basics/b08_battery_pubsub.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b08_battery_pubsub.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고와 슬라이드 37의 출력과 같습니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]], ["발행자", ["publisher"]]]},
+"05-ros2-basics/b09_name_rule.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b09_name_rule.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. [stderr]의 RuntimeWarning은 이름이 거절된 노드를 만들다 멈출 때 rclpy가 찍는 경고입니다. 원고 블록에는 표준 출력만 있습니다.", "runby": [], "glossary": [["노드", ["node"]], ["발행자", ["publisher"]], ["토픽", ["topic"]]]},
+"05-ros2-basics/b10_topic_cli.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b10_topic_cli.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. 평균 10Hz와 12.399999618530273도 같습니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]], ["메시지", ["msg"]]]},
+"05-ros2-basics/b11_qos_reliability.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b11_qos_reliability.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. [stderr]의 WARN 한 줄은 QoS가 맞지 않는 구독자를 찾았을 때 ROS 2가 찍는 경고입니다. book_env.sh를 불러오지 않고 실행해서 시각(1970년부터 센 초)이 함께 찍혔습니다.", "runby": [], "glossary": [["실험", ["experiment"]], ["믿음, 최선", ["RELIABLE", "BEST_EFFORT"]], ["노드", ["node"]], ["발행자", ["publisher"]], ["토픽", ["topic"]], ["발행_쪽, 구독_쪽", ["pub_side", "sub_side"]], ["받은", ["received"]], ["사건, 정보", ["events", "info"]], ["번호, 프로파일", ["number", "profile"]]]},
+"05-ros2-basics/b12_qos_history.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b12_qos_history.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다.", "runby": [], "glossary": [["기다리기", ["spin_a_while"]], ["노드", ["node"]], ["발행자", ["publisher"]], ["받은", ["received"]], ["깊이", ["depth"]], ["게시판, 판, 지속성", ["bulletin_board", "edition", "durability"]], ["메시지 내용 지도 1판, 지도 2판", ["map v1", "map v2"]]]},
+"05-ros2-basics/motor_server.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%AA%A8%ED%84%B0%EC%84%9C%EB%B2%84.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b13_service.sh"], "glossary": [["모터드라이버", ["MotorDriver"]], ["요청_처리", ["handle_request"]], ["노드", ["node"]], ["요청, 응답", ["request", "response"]]]},
+"05-ros2-basics/motor_switch.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%AA%A8%ED%84%B0%EC%8A%A4%EC%9C%84%EC%B9%98.py", "changed": true, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b13_service.sh"], "glossary": [["노드", ["node"]], ["요청, 응답", ["request", "response"]], ["클라이언트, 켜기, 미래", ["client", "enable", "future"]]]},
+"05-ros2-basics/b13_service.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b13_service.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]]]},
+"05-ros2-basics/speed_limiter.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%86%8D%EB%8F%84%EC%A0%9C%ED%95%9C%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b14_param_cli.sh"], "glossary": [["속도제한", ["SpeedLimiter"]], ["바꾸기_전_검사", ["validate_parameters"]], ["안전_한계", ["SAFETY_LIMIT"]], ["노드", ["node"]], ["바뀔_것들, 최대", ["params", "max_speed"]]]},
+"05-ros2-basics/b14_param_cli.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b14_param_cli.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]]]},
+"05-ros2-basics/b15_executor.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b15_executor.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "슬라이드 69의 출력과 같습니다(0.2초와 0.0초). 가장 긴 간격은 컴퓨터와 실행마다 조금씩 다릅니다.", "runby": [], "glossary": [["한몸로봇", ["OneBodyRobot"]], ["모터, 카메라 (콜백)", ["motor", "camera"]], ["재기 (실행기 측정)", ["measure"]], ["명령_시각들, 간격들", ["command_times", "gaps"]], ["노드", ["node"]], ["무리_나누기, 모터_무리, 카메라_무리", ["split_groups", "motor_group", "camera_group"]], ["모터_시각들, 실행기, 끝", ["motor_times", "executor", "end_time"]]]},
+"05-ros2-basics/b17_stamp.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b17_stamp.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다.", "runby": [], "glossary": [["노드", ["node"]], ["메시지", ["msg"]], ["지금, 늦음", ["now", "delay"]]]},
+"05-ros2-basics/b16_sim_time.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b16_sim_time.py", "changed": true, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다.", "runby": [], "glossary": [["노드", ["node"]], ["시계_노드, 시계_발행자, 제어_노드", ["clock_node", "clock_publisher", "control_node"]], ["걸음", ["step"]]]},
+"05-ros2-basics/make_package.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%ED%8C%A8%ED%82%A4%EC%A7%80%EB%A7%8C%EB%93%A4%EA%B8%B0.sh", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "kind": "helper", "label": "도우미 파일이라 따로 출력이 없습니다. 이 파일을 쓰는 스크립트의 출력을 보세요.", "note": "", "runby": [], "glossary": [["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]]]},
+"05-ros2-basics/b18_package.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b18_package.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. 패키지 폴더의 파일 이름도 영문판의 이름입니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["패키지_만들기 (셸 함수)", ["make_package"]]]},
+"05-ros2-basics/interface_package.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4%ED%8C%A8%ED%82%A4%EC%A7%80.sh", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "kind": "helper", "label": "도우미 파일이라 따로 출력이 없습니다. 이 파일을 쓰는 스크립트의 출력을 보세요.", "note": "", "runby": [], "glossary": []},
+"05-ros2-basics/move_server.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%9D%B4%EB%8F%99%EC%84%9C%EB%B2%84.py", "changed": true, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b19_action.sh"], "glossary": [["점로봇 (모듈)", ["pointbot", "point_robot.pointbot"]], ["이동서버", ["MoveServer"]], ["목표_검사", ["check_goal"]], ["실행", ["execute"]], ["주기, 이득", ["PERIOD", "GAIN"]], ["최대_거리", ["MAX_DISTANCE"]], ["허용_오차", ["TOLERANCE"]], ["걸음", ["step"]], ["목표_핸들, 핸들", ["goal_handle"]], ["거리, 남은", ["distance", "remaining"]]]},
+"05-ros2-basics/pointbot.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%A0%90%EB%A1%9C%EB%B4%87.py", "changed": false, "helper": true, "role": "도우미 모듈", "saves": "", "kind": "helper", "label": "도우미 파일이라 따로 출력이 없습니다. 이 파일을 쓰는 스크립트의 출력을 보세요.", "note": "", "runby": [], "glossary": [["속도_제한", ["limit_speed"]], ["움직이기", ["move"]], ["위치_재기", ["measure_position"]], ["최대_속도", ["MAX_SPEED"]], ["위치, 속도_명령", ["position", "velocity_command"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["크기, 이동", ["magnitude", "step"]], ["덜_감, 옆_비율, 왼쪽", ["travel_ratio", "side_ratio", "left"]]]},
+"05-ros2-basics/b19_action.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b19_action.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. 제목 줄(##) 셋은 수업 판 스크립트의 문구라 원고 블록과 다릅니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]]]},
+"05-ros2-basics/move_client.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%9D%B4%EB%8F%99%ED%81%B4%EB%9D%BC%EC%9D%B4%EC%96%B8%ED%8A%B8.py", "changed": true, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b19_action.sh"], "glossary": [["보내기 (액션 목표)", ["send_goal"]], ["피드백_받기", ["on_feedback"]], ["노드", ["node"]], ["메시지", ["msg"]], ["클라이언트, 켜기, 미래", ["client", "enable", "future"]], ["목표_핸들, 핸들", ["goal_handle"]], ["취소_시점, 피드백_수, 결과_미래, 결과", ["cancel_after", "feedback_count", "result_future", "result"]]]},
+"05-ros2-basics/battery_launch.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EB%B0%B0%ED%84%B0%EB%A6%AC_launch.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b20_launch.sh"], "glossary": [["노드들, 로봇", ["nodes", "robot"]]]},
+"05-ros2-basics/b20_launch.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b20_launch.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. 수업 판 스크립트는 발행 노드의 줄도 함께 모아 찍어서(`grep \"^\\[battery\"`) 원고 블록보다 열 줄이 많고, 마지막 제목 줄의 문구도 다릅니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]]]},
+"05-ros2-basics/sensor_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%84%BC%EC%84%9C%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh"], "glossary": [["점로봇 (모듈)", ["pointbot", "point_robot.pointbot"]], ["위치센서", ["PositionSensor"]], ["재기 (센서)", ["measure"]], ["노드", ["node"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["씨앗", ["seed"]], ["진짜, 잰_위치, 잰", ["true_msg", "measured_xy", "measured"]]]},
+"05-ros2-basics/simulator_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%ED%84%B0%EB%85%B8%EB%93%9C.py", "changed": true, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh"], "glossary": [["점로봇 (모듈)", ["pointbot", "point_robot.pointbot"]], ["시뮬레이터", ["Simulator"]], ["지금_시각", ["now_ns"]], ["위치_알리기", ["publish_position"]], ["멈췄으면_다시_알리기", ["republish_if_stalled"]], ["명령_받기", ["on_command"]], ["끝내기", ["finish"]], ["노드", ["node"]], ["메시지", ["msg"]], ["속도", ["velocity"]], ["걸음", ["step"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["명령", ["command"]], ["기록_파일, 시작_대기, 만든_시각", ["record_file", "start_wait", "created_at"]], ["경로, 지난_걸음", ["path", "last_step"]], ["로그 \"마지막 위치\"", ["Last position"]]]},
+"05-ros2-basics/extra/lockstep_replay.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "2026-11-24에 Windows의 Python 3.14에서 돌린 출력과 글자까지 같습니다.", "runby": [], "glossary": [["록스텝_돌리기", ["run_lockstep"]], ["세_숫자", ["three_numbers"]], ["노드", ["node"]], ["걸음", ["step"]], ["걸음_수", ["num_steps"]], ["생성기, 미끄러짐, 잡음", ["rng", "slip", "noise"]], ["씨앗", ["seed"]], ["경로, 지난_걸음", ["path", "last_step"]], ["시각_ns, 센서_생성기, 미끄럼_생성기", ["stamp_ns", "sensor_rng", "slip_rng"]], ["초, 끝, 평균, 최대", ["second", "end", "mean", "peak"]]]},
+"05-ros2-basics/judge_node.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%ED%8C%90%EB%8B%A8%EB%85%B8%EB%93%9C.py", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh", "b26_replay.sh"], "glossary": [["판단", ["Judge"]], ["판단하기", ["decide"]], ["노드", ["node"]], ["속도", ["velocity"]], ["명령", ["command"]]]},
+"05-ros2-basics/point_robot_launch.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/%EC%A0%90%EB%A1%9C%EB%B4%87_launch.py", "changed": true, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh"], "glossary": [["실수_인자", ["float_arg"]]]},
+"05-ros2-basics/b21_practice_check.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b21_practice_check.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고와 슬라이드 99의 출력과 같습니다.", "runby": [], "glossary": [["패키지_만들기 (셸 함수)", ["make_package"]]]},
+"05-ros2-basics/b22_practice_gains.sh": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b22_practice_gains.sh", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다. 이때 만든 CSV 세 개로 b23_practice_plot_host.py를 다시 돌렸습니다.", "runby": [], "glossary": [["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]], ["로그 \"마지막 위치\"", ["Last position"]]]},
+"05-ros2-basics/b23_practice_plot_host.py": {"upstream": "https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c05/b23_practice_plot_host.py", "changed": true, "helper": false, "role": "예제", "saves": "ros_point_robot.png", "kind": "win", "label": "검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Windows, Python 3.14에서 영문판을 그대로 실행)", "note": "호스트(Windows)에서 돌리는 예제입니다. 2026-11-24에는 입력 CSV를 록스텝 재현으로 만들었습니다. 2026-12-02에 컨테이너의 b22_practice_gains.sh가 만든 CSV로 다시 돌렸더니 출력 글과 그림 ros_point_robot.png가 바이트까지 같았습니다.", "runby": [], "glossary": [["목표 (b23)", ["GOAL"]], ["거리, 남은", ["distance", "remaining"]], ["경로, 지난_걸음", ["path", "last_step"]], ["그림, 왼쪽, 오른쪽, 색, 시간", ["fig", "left", "right", "color", "t"]]]},
+"05-ros2-basics/log_node.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b24_log_levels.sh"], "glossary": [["배터리로그", ["BatteryLogger"]], ["재기 (센서)", ["measure"]], ["경고_전압", ["WARN_VOLTAGE"]], ["시작_전압", ["START_VOLTAGE"]], ["줄어듦", ["DROP_PER_READING"]], ["위험_전압", ["CRITICAL_VOLTAGE"]], ["잴_횟수", ["READINGS"]], ["경고_간격", ["WARN_INTERVAL"]], ["노드", ["node"]], ["전압", ["voltage"]], ["횟수, 로거", ["count", "logger"]]]},
+"05-ros2-basics/b24_log_levels.sh": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "슬라이드 103, 104의 출력, 숫자와 같습니다(전체 176줄, 그 가운데 battery_logger 26줄, rcl 115줄, rmw_fastrtps_cpp 28줄). 내려받은 원고 사본에는 이 절이 없습니다.", "runby": [], "glossary": []},
+"05-ros2-basics/b25_record.sh": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "슬라이드 105의 숫자와 같습니다(mcap, 메시지 262개, 토픽마다 80, 80, 22, 80개). 녹화에 담긴 로그 줄은 슬라이드에 없던 출력입니다. 마지막 위치 [1.996 1.005]는 록스텝 재현(extra/lockstep_replay.py)의 이득 1.5 줄과 같습니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["패키지_만들기 (셸 함수)", ["make_package"]], ["노드", ["node"]], ["셸 명령 인자 로그, 비교", ["logs", "compare"]]]},
+"05-ros2-basics/b26_replay.sh": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "container", "label": "컨테이너 실행 결과 (2026-12-02, WSL의 Docker, 수업 이미지 python-book-ros:lyrical에서 영문판을 그대로 실행)", "note": "슬라이드 106의 숫자와 같습니다. 이득 1.5는 가장 큰 차이 0.000m/s, 이득 12는 20.927m/s이고, 7.9초 명령은 [0.031 -0.009]와 [0.247 -0.072]입니다.", "runby": [], "glossary": [["뒤에서 (셸 함수)", ["run_bg"]], ["노드", ["node"]], ["셸 명령 인자 로그, 비교", ["logs", "compare"]]]},
+"05-ros2-basics/bag_view.py": {"upstream": "", "changed": false, "helper": false, "role": "예제", "saves": "", "kind": "runby", "label": "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다.", "note": "", "runby": ["b25_record.sh", "b26_replay.sh"], "glossary": [["읽기", ["read_bag"]], ["로그_보기", ["show_logs"]], ["명령들", ["commands"]], ["비교", ["compare"]], ["수준_이름", ["LEVEL_NAMES"]], ["메시지", ["msg"]], ["토픽", ["topic"]], ["폴더, 읽개, 타입, 바이트", ["folder", "reader", "types", "data"]], ["처음, 다시, 짝, 차이", ["first", "again", "pairs", "max_diff"]], ["셸 명령 인자 로그, 비교", ["logs", "compare"]]]}
 }</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b01_one_program.py">
 # English rewrite of the class version of src/05-ros2-basics/b01_one_program.py (course repo commit 5503f20)
@@ -1540,6 +1609,7 @@ print("Times motor commands were sent:", command_times)
 print(f"Gaps between commands: {gaps} (the required gap is {MOTOR_PERIOD} s)")
 </script>
 <script type="text/plain" data-code-out="05-ros2-basics/b01_one_program.py">
+$ python3 /src/b01_one_program.py
 0.20 s: photo 4 is corrupted -> the whole program stopped
 Times motor commands were sent: [0.05, 0.1, 0.15]
 Gaps between commands: [0.05, 0.05] (the required gap is 0.01 s)
@@ -1571,6 +1641,13 @@ echo "ROS 2 distribution: $ROS_DISTRO"
 python3 --version
 python3 -c "import rclpy.utilities as u; print('Middleware (RMW):', u.get_rmw_implementation_identifier())"
 ros2 pkg list | wc -l | xargs echo "Installed packages:"
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b03_env_check.sh">
+$ bash /src/b03_env_check.sh
+ROS 2 distribution: lyrical
+Python 3.14.4
+Middleware (RMW): rmw_fastrtps_cpp
+Installed packages: 199
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/first_node.py">
 # English rewrite of the class version of src/05-ros2-basics/첫노드.py (course repo commit 5503f20)
@@ -1627,6 +1704,14 @@ run_bg() {
 source /src/book_env.sh
 python3 /src/first_node.py
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b04_run_first.sh">
+$ bash /src/b04_run_first.sh
+[INFO] [first_node]: Node started
+[INFO] [first_node]: Beat 1
+[INFO] [first_node]: Beat 2
+[INFO] [first_node]: Beat 3
+[INFO] [first_node]: Counted three beats, so stopping
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b05_interface_show.sh">
 # English rewrite of the class version of src/05-ros2-basics/b05_interface_show.sh (course repo commit 5503f20)
 # Section 5.3 (session 20): look at the layout of message types. Run inside the container
@@ -1639,6 +1724,41 @@ echo "## geometry_msgs/msg/PointStamped (a point with a header)"
 ros2 interface show geometry_msgs/msg/PointStamped
 echo "## Number of message types installed in this image"
 ros2 interface list --only-msgs | grep -c "/msg/"
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b05_interface_show.sh">
+$ bash /src/b05_interface_show.sh
+## std_msgs/msg/Float32 (one float)
+# This was originally provided as an example message.
+# It is deprecated as of Foxy
+# It is recommended to create your own semantically meaningful message.
+# However if you would like to continue using this please use the equivalent in example_msgs.
+
+float32 data
+## geometry_msgs/msg/Twist (velocity command: x, y, z for both linear and angular)
+# This expresses velocity in free space broken into its linear and angular parts.
+
+Vector3  linear
+	float64 x
+	float64 y
+	float64 z
+Vector3  angular
+	float64 x
+	float64 y
+	float64 z
+## geometry_msgs/msg/PointStamped (a point with a header)
+# This represents a Point with reference coordinate frame and timestamp
+
+std_msgs/Header header
+	builtin_interfaces/Time stamp
+		int32 sec
+		uint32 nanosec
+	string frame_id
+Point point
+	float64 x
+	float64 y
+	float64 z
+## Number of message types installed in this image
+188
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/b06_msg_python.py">
 # English rewrite of the class version of src/05-ros2-basics/b06_msg_python.py (course repo commit 5503f20)
@@ -1657,6 +1777,13 @@ print(goal)
 
 voltage = Float32(data=12.4)
 print("Inside Python:", voltage.data)  # before sending it is still a Python float (64-bit)
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b06_msg_python.py">
+$ python3 /src/b06_msg_python.py
+geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=0.3, y=0.0, z=0.0), angular=geometry_msgs.msg.Vector3(x=0.0, y=0.0, z=0.5))
+Fields and types: {'linear': 'geometry_msgs/Vector3', 'angular': 'geometry_msgs/Vector3'}
+geometry_msgs.msg.Point(x=2.0, y=1.0, z=0.0)
+Inside Python: 12.4
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/int_field_publish.py">
 # English rewrite of the class version of src/05-ros2-basics/정수발행.py (course repo commit 5503f20)
@@ -1682,6 +1809,17 @@ python3 /src/int_field_publish.py 2>&1
 echo "(process ended, status $?)"
 echo "## Run with ROS_PYTHON_CHECK_FIELDS=1: a Python exception reports it at the moment of assigning"
 ROS_PYTHON_CHECK_FIELDS=1 python3 /src/int_field_publish.py 2>&1 | tail -1
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b07_msg_int.sh">
+$ bash /src/b07_msg_int.sh
+## Plain run: the C code's check catches it at the moment of publishing and the process ends
+Assigning worked: 1
+python3: ./.obj-x86_64-linux-gnu/rosidl_generator_py/geometry_msgs/msg/_vector3_s.c:55: geometry_msgs__msg__vector3__convert_from_py: Assertion `PyFloat_Check(field)' failed.
+(process ended, status 134)
+## Run with ROS_PYTHON_CHECK_FIELDS=1: a Python exception reports it at the moment of assigning
+AssertionError: The 'x' field must be of type 'float'
+[stderr]
+/src/b07_msg_int.sh: line 5:    17 Aborted                    python3 /src/int_field_publish.py 2>&1
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/extra/extra_calcs.py">
 # English rewrite of the class version of src/05-ros2-basics/보충/보충_계산.py (course repo commit 5503f20)
@@ -1816,6 +1954,7 @@ if __name__ == "__main__":
             print(f"## pub {pub:11s} -> sub {sub:11s}: {'connects' if connects(pub, sub) else 'does not connect'}")
 </script>
 <script type="text/plain" data-code-out="05-ros2-basics/extra/extra_calcs.py">
+$ cd /src/extra && python3 extra_calcs.py
 ## P control: gain 1.5, period 0.1 s -> the number the error is multiplied by at each step
    1 - K*T = 0.85 / converges calmly
 ## Sent as Float32, 12.4 becomes 12.399999618530273
@@ -1911,6 +2050,21 @@ kill -INT %1 && wait                                  # send Ctrl+C to the subsc
 echo "--- publisher node ---" && cat /tmp/publisher.txt
 echo "--- subscriber node ---" && cat /tmp/monitor.txt
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b08_battery_pubsub.sh">
+$ bash /src/b08_battery_pubsub.sh
+--- publisher node ---
+[INFO] [battery_publisher]: Sent: 12.5V
+[INFO] [battery_publisher]: Sent: 12.3V
+[INFO] [battery_publisher]: Sent: 12.1V
+[INFO] [battery_publisher]: Sent: 11.9V
+[INFO] [battery_publisher]: Sent: 11.7V
+--- subscriber node ---
+[INFO] [battery_monitor]: Received: 12.5V
+[INFO] [battery_monitor]: Received: 12.3V
+[INFO] [battery_monitor]: Received: 12.1V
+[WARN] [battery_monitor]: Received: 11.9V, needs charging
+[WARN] [battery_monitor]: Received: 11.7V, needs charging
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b09_name_rule.py">
 # English rewrite of the class version of src/05-ros2-basics/b09_name_rule.py (course repo commit 5503f20); the Korean test names are kept on purpose
 import rclpy
@@ -1933,6 +2087,19 @@ with rclpy.init():
         except InvalidTopicNameException:
             print(f"Topic name {topic!r}: rejected")
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b09_name_rule.py">
+$ python3 /src/b09_name_rule.py
+Node name 'battery_monitor': OK
+Node name '배터리감시': rejected
+Node name 'battery-monitor': rejected
+Topic name 'battery_voltage': OK -> full name /battery_voltage
+Topic name 'robot1/battery_voltage': OK -> full name /robot1/battery_voltage
+Topic name '배터리': rejected
+Topic name '2nd_battery': rejected
+[stderr]
+/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/node.py:183: RuntimeWarning: Failed to fini rosout publisher: rcl node implementation is invalid, at ./src/rcl/node.c:395
+  self.__node = _rclpy.Node(
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b10_topic_cli.sh">
 # English rewrite of the class version of src/05-ros2-basics/b10_topic_cli.sh (course repo commit 5503f20)
 source /src/book_env.sh
@@ -1954,6 +2121,28 @@ ros2 topic pub --once /battery_voltage std_msgs/msg/Float32 "{data: 11.5}" > /de
 sleep 0.5
 kill -INT %1 && wait
 echo "## Last two messages the subscriber node received"; tail -2 /tmp/monitor.txt
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b10_topic_cli.sh">
+$ bash /src/b10_topic_cli.sh
+The daemon has been started
+## Nodes running now
+/battery_monitor
+## Topics and types
+/battery_voltage [std_msgs/msg/Float32]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+## One topic in detail
+Type: std_msgs/msg/Float32
+Publisher count: 1
+Subscription count: 1
+## Peek at one message
+data: 12.399999618530273
+---
+## How many per second
+average 10Hz
+## Last two messages the subscriber node received
+[INFO] [battery_monitor]: Received: 12.4V
+[WARN] [battery_monitor]: Received: 11.5V, needs charging
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/b11_qos_reliability.py">
 # English rewrite of the class version of src/05-ros2-basics/b11_qos_reliability.py (course repo commit 5503f20)
@@ -1992,6 +2181,17 @@ with rclpy.init():
 # The two you use most: writing just the number 10, and the profile prepared in advance for sensors
 for name, profile in [("number 10", QoSProfile(depth=10)), ("qos_profile_sensor_data", qos_profile_sensor_data)]:
     print(f"{name}: {profile.reliability.name}, {profile.history.name} {profile.depth}, {profile.durability.name}")
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b11_qos_reliability.py">
+$ python3 /src/b11_qos_reliability.py
+pub RELIABLE    -> sub RELIABLE   : 1 connected, received [0, 1, 2, 3, 4]
+pub BEST_EFFORT -> sub BEST_EFFORT: 1 connected, received [0, 1, 2, 3, 4]
+pub RELIABLE    -> sub BEST_EFFORT: 1 connected, received [0, 1, 2, 3, 4]
+pub BEST_EFFORT -> sub RELIABLE   : 0 connected, received ['incompatible policy: RELIABILITY']
+number 10: RELIABLE, KEEP_LAST 10, VOLATILE
+qos_profile_sensor_data: BEST_EFFORT, KEEP_LAST 5, VOLATILE
+[stderr]
+[WARN] [1796164146.357020594] [qos_test]: New subscription discovered on topic 'qos_demo_3', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/b12_qos_history.py">
 # English rewrite of the class version of src/05-ros2-basics/b12_qos_history.py (course repo commit 5503f20)
@@ -2033,6 +2233,13 @@ with rclpy.init():
                                  QoSProfile(depth=1, durability=durability))
         spin_a_while(node)
         print(f"late subscriber ({name:15s}): received {received}")
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b12_qos_history.py">
+$ python3 /src/b12_qos_history.py
+depth  3: received ['7', '8', '9']
+depth 10: received ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+late subscriber (VOLATILE       ): received []
+late subscriber (TRANSIENT_LOCAL): received ['map v2']
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/motor_server.py">
 # English rewrite of the class version of src/05-ros2-basics/모터서버.py (course repo commit 5503f20)
@@ -2113,6 +2320,33 @@ ros2 service call /enable_motor std_srvs/srv/SetBool "{data: true}" | tail -2   
 kill -INT %1 && wait
 echo "## Server log"; cat /tmp/server.txt
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b13_service.sh">
+$ bash /src/b13_service.sh
+enable=True  -> success True, 'motor turned on'
+enable=True  -> success False, 'already on'
+enable=False -> success True, 'motor turned off'
+## From the command line
+/enable_motor
+/motor_driver/describe_parameters
+/motor_driver/get_parameter_types
+/motor_driver/get_parameters
+/motor_driver/get_type_description
+/motor_driver/list_parameters
+/motor_driver/set_parameters
+/motor_driver/set_parameters_atomically
+std_srvs/srv/SetBool
+bool data # e.g. for hardware enabling / disabling
+---
+bool success   # indicate successful run of triggered service
+string message # informational, e.g. for error messages
+std_srvs.srv.SetBool_Response(success=True, message='motor turned on')
+
+## Server log
+[INFO] [motor_driver]: request True -> motor turned on
+[INFO] [motor_driver]: request True -> already on
+[INFO] [motor_driver]: request False -> motor turned off
+[INFO] [motor_driver]: request True -> motor turned on
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/speed_limiter.py">
 # English rewrite of the class version of src/05-ros2-basics/속도제한노드.py (course repo commit 5503f20)
 """Section 5.6: a node that takes its maximum speed as a parameter and checks the value on every change."""
@@ -2173,6 +2407,37 @@ echo "## Node log"; cat /tmp/node.txt
 echo "## Too large from the start"
 python3 /src/speed_limiter.py --ros-args -p max_speed:=2.0 2>&1 | tail -1
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b14_param_cli.sh">
+$ bash /src/b14_param_cli.sh
+## Parameter list
+  max_speed
+  robot_name
+  start_type_description_service
+  use_sim_time
+## Read
+Double value is: 0.3
+## Change
+Set parameter successful
+## Too large
+Setting parameter failed: must be greater than 0 and at most 1.0
+## Wrong type
+Setting parameter failed: Wrong parameter type, expected '3' got '4'
+## Current values to a file
+/speed_limiter:
+  ros__parameters:
+    max_speed: 0.8
+    robot_name: pointbot
+    start_type_description_service: true
+    use_sim_time: false
+
+## Node log
+[INFO] [speed_limiter]: max_speed = 0.3
+[INFO] [speed_limiter]: robot_name = pointbot
+[INFO] [speed_limiter]: Starting pointbot with a max speed of 0.3m/s
+[INFO] [speed_limiter]: max_speed = 0.8
+## Too large from the start
+rclpy.exceptions.InvalidParameterValueException: Invalid parameter value (2.0) for parameter. Reason: must be greater than 0 and at most 1.0: max_speed
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b15_executor.py">
 # English rewrite of the class version of src/05-ros2-basics/b15_executor.py (course repo commit 5503f20)
 import time
@@ -2217,6 +2482,11 @@ with rclpy.init():
     measure(SingleThreadedExecutor(), split_groups=False)
     measure(MultiThreadedExecutor(num_threads=2), split_groups=True)
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b15_executor.py">
+$ python3 /src/b15_executor.py
+SingleThreadedExecutor: longest gap in the motor loop 0.2 s
+MultiThreadedExecutor : longest gap in the motor loop 0.0 s
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b17_stamp.py">
 # English rewrite of the class version of src/05-ros2-basics/b17_stamp.py (course repo commit 5503f20)
 from geometry_msgs.msg import PointStamped
@@ -2234,6 +2504,11 @@ print(msg.header)
 now = Time(seconds=12, nanoseconds=700_000_000, clock_type=ClockType.ROS_TIME)
 delay = now - Time.from_msg(msg.header.stamp)           # time - time = a time span (Duration)
 print(f"This measurement shows the world as it was {delay.nanoseconds / 1e9:.1f} s ago")
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b17_stamp.py">
+$ python3 /src/b17_stamp.py
+std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=12, nanosec=400000000), frame_id='camera')
+This measurement shows the world as it was 0.3 s ago
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/b16_sim_time.py">
 # English rewrite of the class version of src/05-ros2-basics/b16_sim_time.py (course repo commit 5503f20)
@@ -2266,6 +2541,14 @@ with rclpy.init():
             executor.spin_once(timeout_sec=0.01)
     print("Control node time:", control_node.get_clock().now().nanoseconds / 1e9, "s")
     print("Clock node time:", clock_node.get_clock().now().nanoseconds / 1e9 > 1e9, "(wall clock: seconds since 1970)")
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b16_sim_time.py">
+$ python3 /src/b16_sim_time.py
+timer: simulation time 1.0 s
+timer: simulation time 2.0 s
+timer: simulation time 3.0 s
+Control node time: 3.5 s
+Clock node time: True (wall clock: seconds since 1970)
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/make_package.sh">
 # English rewrite of the class version of src/05-ros2-basics/패키지만들기.sh (course repo commit 5503f20)
@@ -2332,6 +2615,48 @@ run_bg ros2 run battery_demo battery_monitor > /tmp/watch.txt
 ros2 run battery_demo battery_publisher > /dev/null
 sleep 1 && kill -INT %1 && wait
 cat /tmp/watch.txt
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b18_package.sh">
+$ bash /src/b18_package.sh
+## Package folder
+battery_demo/LICENSE
+battery_demo/battery_demo/__init__.py
+battery_demo/battery_demo/battery_monitor.py
+battery_demo/battery_demo/battery_publisher.py
+battery_demo/battery_demo/py.typed
+battery_demo/package.xml
+battery_demo/resource/battery_demo
+battery_demo/setup.cfg
+battery_demo/setup.py
+## Entry points (part of setup.py)
+        'console_scripts': [
+            'battery_publisher = battery_demo.battery_publisher:main',
+            'battery_monitor = battery_demo.battery_monitor:main',
+        ],
+## Dependencies (part of package.xml)
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+## Build log (times removed)
+Starting >>> battery_demo
+Finished <<< battery_demo
+
+Summary: 1 package finished
+## Workspace
+build
+install
+log
+src
+## Executables of this package
+battery_demo battery_monitor
+battery_demo battery_publisher
+## Run with ros2 run
+[INFO] [battery_monitor]: Received: 12.5V
+[INFO] [battery_monitor]: Received: 12.3V
+[INFO] [battery_monitor]: Received: 12.1V
+[WARN] [battery_monitor]: Received: 11.9V, needs charging
+[WARN] [battery_monitor]: Received: 11.7V, needs charging
+[ros2run]: Received signal:  Interrupt
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/interface_package.sh">
 # English rewrite of the class version of src/05-ros2-basics/인터페이스패키지.sh (course repo commit 5503f20)
@@ -2498,6 +2823,36 @@ echo "## Client: (2, 1) all the way -> (9, 9) rejected -> (0, 0) canceled midway
 python3 /src/move_client.py
 kill -INT %1 && wait                   # send Ctrl+C to the server
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b19_action.sh">
+$ bash /src/b19_action.sh
+## Action type
+# Goal: where to go
+float64 x
+float64 y
+---
+# Result: distance left to the goal when finished (m)
+float64 error
+---
+# Feedback along the way: distance left now (m)
+float64 remaining
+## Action list and types
+/move_to [robot_interfaces/action/MoveTo]
+## Client: (2, 1) all the way -> (9, 9) rejected -> (0, 0) canceled midway
+goal (2.0, 1.0) -> accepted
+  feedback: distance left 1.736m
+  feedback: distance left 1.236m
+  feedback: distance left 0.736m
+  feedback: distance left 0.243m
+  feedback: distance left 0.048m
+  feedback: distance left 0.009m
+  succeeded: distance left 0.009m
+goal (9.0, 9.0) -> rejected
+goal (0.0, 0.0) -> accepted
+  feedback: distance left 1.727m
+  feedback: distance left 1.227m
+  requesting cancel
+  canceled: stopped where it was
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/move_client.py">
 # English rewrite of the class version of src/05-ros2-basics/이동클라이언트.py (course repo commit 5503f20)
 """Section 5.9: the move action client. Tries going all the way, a goal that is too far, and canceling midway, in order.
@@ -2581,6 +2936,36 @@ ros2 topic list | grep battery
 kill -INT %1 && wait                    # Ctrl+C to launch: it passes it on to the nodes it started, one by one
 echo "## launch output (the order mixes on every run, so group it by node)"
 grep "^\[battery" /tmp/launch.txt | sort -s -k1,1
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b20_launch.sh">
+$ bash /src/b20_launch.sh
+## Nodes
+/robot1/battery_monitor
+/robot2/battery_monitor
+## Topics
+/robot1/battery_voltage
+/robot2/battery_voltage
+## launch output (the order mixes on every run, so group it by node)
+[battery_monitor-1] [INFO] [robot1.battery_monitor]: Received: 12.5V
+[battery_monitor-1] [INFO] [robot1.battery_monitor]: Received: 12.3V
+[battery_monitor-1] [INFO] [robot1.battery_monitor]: Received: 12.1V
+[battery_monitor-1] [WARN] [robot1.battery_monitor]: Received: 11.9V, needs charging
+[battery_monitor-1] [WARN] [robot1.battery_monitor]: Received: 11.7V, needs charging
+[battery_monitor-3] [INFO] [robot2.battery_monitor]: Received: 12.5V
+[battery_monitor-3] [INFO] [robot2.battery_monitor]: Received: 12.3V
+[battery_monitor-3] [INFO] [robot2.battery_monitor]: Received: 12.1V
+[battery_monitor-3] [WARN] [robot2.battery_monitor]: Received: 11.9V, needs charging
+[battery_monitor-3] [WARN] [robot2.battery_monitor]: Received: 11.7V, needs charging
+[battery_publisher-2] [INFO] [robot1.battery_publisher]: Sent: 12.5V
+[battery_publisher-2] [INFO] [robot1.battery_publisher]: Sent: 12.3V
+[battery_publisher-2] [INFO] [robot1.battery_publisher]: Sent: 12.1V
+[battery_publisher-2] [INFO] [robot1.battery_publisher]: Sent: 11.9V
+[battery_publisher-2] [INFO] [robot1.battery_publisher]: Sent: 11.7V
+[battery_publisher-4] [INFO] [robot2.battery_publisher]: Sent: 12.5V
+[battery_publisher-4] [INFO] [robot2.battery_publisher]: Sent: 12.3V
+[battery_publisher-4] [INFO] [robot2.battery_publisher]: Sent: 12.1V
+[battery_publisher-4] [INFO] [robot2.battery_publisher]: Sent: 11.9V
+[battery_publisher-4] [INFO] [robot2.battery_publisher]: Sent: 11.7V
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/sensor_node.py">
 # English rewrite of the class version of src/05-ros2-basics/센서노드.py (course repo commit 5503f20)
@@ -2775,6 +3160,7 @@ if __name__ == "__main__":
               f"after 8 s {end:.3f}m, last 2 s average {mean:.3f}m, farthest {peak:.3f}m")
 </script>
 <script type="text/plain" data-code-out="05-ros2-basics/extra/lockstep_replay.py">
+$ cd /src/extra && python3 lockstep_replay.py
 ## No noise, no slip (same conditions as b21)
 1.0 s: position [0.447 0.224]
 2.0 s: position [0.894 0.447]
@@ -2869,6 +3255,18 @@ make_package point_robot pointbot.py sensor=sensor_node.py judge=judge_node.py s
 cd /src
 ros2 launch /src/point_robot_launch.py | grep "^\[simulator" | sed 's/^\[simulator-3\] //'
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b21_practice_check.sh">
+$ bash /src/b21_practice_check.sh
+[INFO] [simulator]: 1.0 s: position [0.447 0.224]
+[INFO] [simulator]: 2.0 s: position [0.894 0.447]
+[INFO] [simulator]: 3.0 s: position [1.342 0.671]
+[INFO] [simulator]: 4.0 s: position [1.783 0.891]
+[INFO] [simulator]: 5.0 s: position [1.957 0.979]
+[INFO] [simulator]: 6.0 s: position [1.992 0.996]
+[INFO] [simulator]: 7.0 s: position [1.998 0.999]
+[INFO] [simulator]: 8.0 s: position [2. 1.]
+[INFO] [simulator]: 80 steps done. Last position [2. 1.]
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b22_practice_gains.sh">
 # English rewrite of the class version of src/05-ros2-basics/b22_practice_gains.sh (course repo commit 5503f20)
 # Section 5.11 (session 23): run three times, changing only the judge node's gain to 0.5, 1.5 and 12. Run inside the container
@@ -2882,6 +3280,15 @@ for gain in 0.5 1.5 12.0; do
     ros2 launch /src/point_robot_launch.py gain:=$gain noise:=0.02 slip:=0.2 record:=path_gain_$gain.csv \
         | grep "Last position" | sed 's/^\[simulator-3\] //'
 done
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b22_practice_gains.sh">
+$ bash /src/b22_practice_gains.sh
+## gain 0.5
+[INFO] [simulator]: 80 steps done. Last position [1.908 0.995]
+## gain 1.5
+[INFO] [simulator]: 80 steps done. Last position [1.996 1.005]
+## gain 12.0
+[INFO] [simulator]: 80 steps done. Last position [2.021 1.001]
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/b23_practice_plot_host.py">
 # English rewrite of the class version of src/05-ros2-basics/b23_practice_plot_host.py (course repo commit 5503f20)
@@ -2992,6 +3399,32 @@ echo "  ..."
 echo "## battery_logger at ERROR"
 python3 /src/log_node.py --ros-args --log-level battery_logger:=error
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b24_log_levels.sh">
+$ bash /src/b24_log_levels.sh
+## Default (INFO and above)
+[INFO] [battery_logger]: Battery monitoring started
+[WARN] [battery_logger]: 11.72V, needs charging
+[WARN] [battery_logger]: 11.48V, needs charging
+[WARN] [battery_logger]: 11.24V, needs charging
+[ERROR] [battery_logger]: 11.16V, shutting off soon. Must stop at once
+[ERROR] [battery_logger]: 11.08V, shutting off soon. Must stop at once
+## Every logger at DEBUG
+176 lines in all, 26 of them from battery_logger
+    115 [DEBUG] [rcl]
+     28 [DEBUG] [rmw_fastrtps_cpp]
+     20 [DEBUG] [battery_logger]
+      6 [DEBUG] [rcl_logging_implementation]
+## Only battery_logger at DEBUG
+[INFO] [battery_logger]: Battery monitoring started
+[DEBUG] [battery_logger]: reading 0: 12.60V
+[DEBUG] [battery_logger]: reading 1: 12.52V
+[DEBUG] [battery_logger]: reading 2: 12.44V
+[DEBUG] [battery_logger]: reading 3: 12.36V
+  ...
+## battery_logger at ERROR
+[ERROR] [battery_logger]: 11.16V, shutting off soon. Must stop at once
+[ERROR] [battery_logger]: 11.08V, shutting off soon. Must stop at once
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b25_record.sh">
 # English rewrite of the class version of src/05-ros2-basics/b25_record.sh (course repo commit 5503f20)
 source /src/book_env.sh
@@ -3009,6 +3442,26 @@ ros2 bag info /tmp/bag_run | grep -E "Storage id|Messages|Topic:" | sed 's/ *| *
 echo "## Logs in the recording"
 python3 /src/bag_view.py logs /tmp/bag_run
 </script>
+<script type="text/plain" data-code-out="05-ros2-basics/b25_record.sh">
+$ bash /src/b25_record.sh
+## Recording info
+Storage id:        mcap
+Messages:          262
+Topic information: Topic: /cmd_vel | Type: geometry_msgs/msg/TwistStamped | Count: 80
+                   Topic: /measured_position | Type: geometry_msgs/msg/PointStamped | Count: 80
+                   Topic: /rosout | Type: rcl_interfaces/msg/Log | Count: 22
+                   Topic: /true_position | Type: geometry_msgs/msg/PointStamped | Count: 80
+## Logs in the recording
+[INFO] [simulator] 1.0 s: position [0.39  0.228]
+[INFO] [simulator] 2.0 s: position [0.793 0.443]
+[INFO] [simulator] 3.0 s: position [1.174 0.67 ]
+[INFO] [simulator] 4.0 s: position [1.569 0.884]
+[INFO] [simulator] 5.0 s: position [1.886 0.989]
+[INFO] [simulator] 6.0 s: position [1.967 0.999]
+[INFO] [simulator] 7.0 s: position [1.988 1.003]
+[INFO] [simulator] 8.0 s: position [1.996 1.005]
+[INFO] [simulator] 80 steps done. Last position [1.996 1.005]
+</script>
 <script type="text/plain" data-code-src="05-ros2-basics/b26_replay.sh">
 # English rewrite of the class version of src/05-ros2-basics/b26_replay.sh (course repo commit 5503f20)
 source /src/book_env.sh
@@ -3025,6 +3478,19 @@ for gain in 1.5 12.0; do
     kill -INT $(jobs -p) && wait
     python3 /src/bag_view.py compare /tmp/bag_run /tmp/replay_$gain
 done
+</script>
+<script type="text/plain" data-code-out="05-ros2-basics/b26_replay.sh">
+$ bash /src/b26_replay.sh
+## Only the judge node again, on the recorded measurements: gain 1.5
+commands 80 / 80, same stamp 80 pairs, largest difference 0.000m/s
+  7.7 s  first [ 0.054 -0.033]  again [ 0.054 -0.033]
+  7.8 s  first [-0.037 -0.011]  again [-0.037 -0.011]
+  7.9 s  first [ 0.031 -0.009]  again [ 0.031 -0.009]
+## Only the judge node again, on the recorded measurements: gain 12.0
+commands 80 / 80, same stamp 80 pairs, largest difference 20.927m/s
+  7.7 s  first [ 0.054 -0.033]  again [ 0.428 -0.263]
+  7.8 s  first [-0.037 -0.011]  again [-0.294 -0.09 ]
+  7.9 s  first [ 0.031 -0.009]  again [ 0.247 -0.072]
 </script>
 <script type="text/plain" data-code-src="05-ros2-basics/bag_view.py">
 # English rewrite of the class version of src/05-ros2-basics/녹화보기.py (course repo commit 5503f20)
@@ -3980,9 +4446,18 @@ if __name__ == "__main__":
           <thead><tr><th>슬라이드 (한국어)</th><th>여기 (영어)</th></tr></thead><tbody>${item.glossary.map(([ko, en]) =>
             `<tr><td>${esc(ko)}</td><td>${en.map((n) => `<code>${esc(n)}</code>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
       : '';
-    const output = item.helper
-      ? '출력 없음. 다른 예제가 불러 쓰는 도우미 모듈입니다.'
-      : esc(item.output || '(출력 없음)');
+    // the build gives every file a label (where its output comes from), and a note comparing a container run with the
+    // output quoted in the notes; a node or launch file names the scripts that run it (links to their code blocks).
+    // `text` in a note is code: a <code> element keeps a command like grep "^\[" away from MathJax
+    const note = item.note
+      ? `<div class="out-note">${esc(item.note).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>` : '';
+    const runby = item.runby.length
+      ? `<div class="out-note">${item.runby.map((s) => `<a href="#code-${esc(s)}">${esc(s)}</a>`).join(', ')}</div>`
+      : '';
+    const out = item.output
+      ? `<div class="out-label">${esc(item.label)}</div>${note}
+         <pre class="out">${esc(item.output)}</pre>`
+      : `<div class="out-label">${esc(item.label)}</div>${runby}${note}`;
     // every file is the English rewrite of the class version (course repository commit 5503f20)
     const origin = '<span>수업 판(강의 저장소 커밋 5503f20)의 영문판</span>' +
       (item.upstream ? `<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>` : '<span>교재 저장소에는 없는 수업용 파일</span>') +
@@ -3992,10 +4467,7 @@ if __name__ == "__main__":
        <div class="body">
          <div class="meta">${origin}<span>self-study/robotics/en/${esc(file)}</span>${item.saves ? `<span>그림 저장: ${esc(item.saves)}</span>` : ''}</div>
          <pre class="src"><code>${highlight(item.source)}</code></pre>
-         ${item.output
-           ? `<div class="out-label">검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Python 3.14에서 영문판을 그대로 실행)</div>
-         <pre class="out">${output}</pre>`
-           : `<div class="out-label">${item.helper ? '도우미 파일이라 따로 출력이 없습니다.' : '이 컴퓨터에는 ROS 2가 없어 실행하지 못했습니다. 원고나 슬라이드에서 옮긴 출력은 본문에 있습니다.'}</div>`}
+         ${out}
          ${gloss}
        </div>`;
     el.replaceChildren(details);
@@ -4031,14 +4503,37 @@ if __name__ == "__main__":
     wide.addEventListener('change', sync);
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.code[data-file]').forEach(renderCodeBlock);
     // short Python snippets from the notes get the same colouring as the code blocks
     document.querySelectorAll('.snip pre[data-lang="python"] code').forEach((c) => { c.innerHTML = highlight(c.textContent); });
     buildToc();
+    // the lab blocks link each example's file name to its code block (#code-<file>): open that block
+    const openCode = (id) => {
+      const el = id && document.getElementById(id);
+      const d = el && el.classList.contains('code') && el.querySelector('details');
+      if (d) d.open = true;
+    };
+    const hashId = () => (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '');
+    openCode(hashId());
+    window.addEventListener('hashchange', () => openCode(hashId()));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#code-"]');
+      if (a) openCode(decodeURIComponent(a.getAttribute('href').slice(1)));
+    });
     if (window.initWidgets) window.initWidgets();
-    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again
-    const again = () => { const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again,
+    // unless the reader has moved since the page opened (readerMoved)
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     let tries = 0;                    // give up after about 10 s if the formula library never loads
     // an inline formula wider than its paragraph (phones) gets its own scrolling line
@@ -4068,8 +4563,8 @@ if __name__ == "__main__":
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch1", "ch2", "ch4", "ch5", "ch6", "ch7", "day2", "glossary", "index", "linalg", "materials", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "./ch1/index.html", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "./ch2/index.html", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "./glossary/index.html", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -4146,33 +4641,189 @@ if __name__ == "__main__":
     window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
   });
 
-  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
-  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
-  // started to scroll or click by then.
-  var moved = false;
-  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
-    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
-  });
-  function land() {
-    if (moved || !location.hash) return;
-    var el = null;
-    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
     if (!el) return;
     var de = document.documentElement, behavior = de.style.scrollBehavior;
-    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
-    el.scrollIntoView();
-    de.style.scrollBehavior = behavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
-  function afterTypeset(tries) {
-    var mj = window.MathJax;
-    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
-    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
   }
-  if (location.hash) {
-    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
-    window.addEventListener('load', function () { setTimeout(land, 50); });
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
   }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
 
   if (!IS_MAIN) return;
 
@@ -4226,7 +4877,8 @@ if __name__ == "__main__":
     }
     box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
     var a = document.createElement('a');
-    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = page.title + ' ' + WORDS.deep_open;

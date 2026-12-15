@@ -1,0 +1,896 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>파이썬 기초 8: 라이브러리 1(표준 라이브러리, NumPy, Matplotlib) 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/py8a"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>파이썬 기초 8: 라이브러리 1(표준 라이브러리, NumPy, Matplotlib) 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/py7/index.html" aria-label="이전 · 파이썬 기초 7: 알고리즘(Big-O, BFS와 DFS, A*)" title="이전 · 파이썬 기초 7: 알고리즘(Big-O, BFS와 DFS, A*)"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-py8a" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-py8a" data-site-path="index.html#deck-py8a" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/py8b/index.html" aria-label="다음 · 파이썬 기초 8: 라이브러리 2(Pandas, Pygame, 메일 보내기, 날씨 API)" title="다음 · 파이썬 기초 8: 라이브러리 2(Pandas, Pygame, 메일 보내기, 날씨 API)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>파이썬 기초 8: 라이브러리 1(표준 라이브러리, NumPy, Matplotlib)</h1><p class="dk-lede">교안 파일 8.라이브러리1.pptx.pdf의 45쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>8.라이브러리1.pptx.pdf</code></dd><dt>쪽 수</dt><dd>45쪽</dd><dt>파일 저장</dt><dd>2026-10-01 14:26</dd><dt>수업</dt><dd>수업 기록 없음</dd><dt>세 도구</dt><dd>45쪽 가운데 pdftotext는 45쪽, Ghostscript는 45쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>글이 짧은 쪽</dt><dd>45쪽 가운데 21쪽은 빈칸을 빼고 40자가 안 됩니다.</dd><dt>개인 정보</dt><dd>연락처 3곳은 옮기지 않고 생략 표시를 넣었습니다.</dd></dl><p class="dk-note">2026년 9~10월 파이썬 과정의 교안입니다. 학습자의 exercise 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. 쪽 그림 없이 세 도구(PDFium, pdftotext, Ghostscript)가 찾은 글만 고치지 않고 옮겼습니다. 대부분의 쪽은 코드 화면 같은 그림으로 내용을 보여 주어서, 그 안의 글은 도구가 읽지 못합니다. 라이브러리와 패키지와 모듈, 표준 라이브러리, 라이브러리 설치, NumPy와 Matplotlib을 다룹니다. 이 교안의 한글은 도형(선과 면)으로 그려져 있어서 PDF의 글자 층에 없습니다. 그래서 도구가 찾은 글은 영어와 숫자와 기호뿐입니다. 교안에 적힌 연락처는 옮기지 않았습니다.</p><p class="dk-back"><a href="../../index.html#deck-py8a">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="45" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><p class="dk-plain">아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.</p>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><pre class="dk-page">PROGRAMMING
+From numbers to AI</pre></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><pre class="dk-page">,
+?
+(초대 링크 생략)
+(전자우편 주소 생략) (전자우편 주소 생략)</pre></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><pre class="dk-page">Library
+Matplotlib, Numpy, Pandas</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><pre class="dk-page">Library
+Library &gt; Package &gt; module</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><pre class="dk-page">Library ,
+Library</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><pre class="dk-page">Library?
+:
+?</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><pre class="dk-page">Function, class :
+Module : method(function) + variable + class
+1
+ex. ) file.py
+Package :
+Library :
+Library, Module, Package</pre></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+Python</pre></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><pre class="dk-page">Python : https://docs.python.org/ko/3/library/index.html
+Standard Library
+…</pre></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+1. – os
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access</pre></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+1. – os
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access</pre></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+2. - glob
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access</pre></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+3. – sys, argparse</pre></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+4.</pre></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+5.</pre></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+6.</pre></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+6.</pre></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+7.</pre></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+8.</pre></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+9.</pre></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><pre class="dk-page">Standard Library
+https://docs.python.org/ko/3/tutorial/stdlib.html#internet-access
+10.</pre></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><pre class="dk-page">: Pandas, Numpy, NetworkX
+: Numba, Cython
+: Pytorch, Tensorflow, Keras, Caffe, Theano, ScikitLearn, Scipy, Xgboost
+: Pillow, OpenCV, MoviePy
+: Matplotlib, Plotly, Seaborn, Bokeh, ggplot2
+: Beautifulsoup, Selenium, Scrapy
+, : Django, Requests, Bottle
+: PyGame
+Gui : Tkinter, PyQt, Pyinstaller
+Library</pre></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><pre class="dk-page">How to install library
+1. Visual Studio code</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><pre class="dk-page">How to install library
+1. Visual Studio code
+!
+pip install “library ” (python version 2)
+pip3 install “library ” (python version 3)</pre></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><pre class="dk-page">How to install library
+2. Pycharm
+Python package</pre></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><pre class="dk-page">How to install library
+2. Pycharm</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><pre class="dk-page">How to install library
+3. colab
+! command line interface (CLI)</pre></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><pre class="dk-page">Library
+Numpy</pre></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><pre class="dk-page">Numpy
+https://numpy.org/</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><pre class="dk-page">How to use Numpy</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><pre class="dk-page">How to use Numpy
+Numpy &gt; Document &gt; API reference</pre></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><pre class="dk-page">How to use Numpy
+Numpy.random class : random method !</pre></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><pre class="dk-page">How to use Numpy
+Numpy.random class : random method !</pre></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><p class="dk-short">세 도구가 이 쪽에서 찾은 글이 없습니다. 이 쪽의 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><pre class="dk-page">Example of Numpy
+,
+np.array(list) : list</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><pre class="dk-page">Example of Numpy
+Indexing
+: a[[0, 2], [1, 2]]
+&gt;&gt;&gt; [a[0, 1], a[2, 2]]
+Bool indexing
+: Boolean array True</pre></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><pre class="dk-page">Numpy function
+array 1</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><pre class="dk-page">Numpy function
+array 2 /
+np.add(a, b) = a + b
+np.subtract(a, b) = a - b
+lti l ( b) *b
+np.dot Np.multiply(a, b)
+np.matmul array (matrix product)</pre></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><pre class="dk-page">Numpy function
+array
+np.sum(array, axis)
+: axis=1 : row sum
+axis=0 : column sum
+axis=None : sum of all element (default)</pre></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><p class="dk-short">세 도구가 이 쪽에서 찾은 글이 없습니다.</p></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><pre class="dk-page">Library
+Matplotlib</pre></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><pre class="dk-page">Matplotlib
+https://matplotlib.org/</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><pre class="dk-page">Matplotlib.pyplot</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><pre class="dk-page">Example of Pyplotlib
+Pyplot -
+, , , , / .
+!</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p44">이전 쪽</a></span></div><pre class="dk-page">Example of Pyplotlib</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 8.라이브러리1.pptx.pdf(9,659,279바이트, 2026-10-01 14:26 저장, sha256 3a7c917803f66226…)입니다.</p><p>글은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.</p><p>교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body></html>

@@ -1,0 +1,123 @@
+{
+ "summary": "day4c:adjust 단계를 마쳤습니다. 스크래치 클론 W/repo(HEAD 3dab445)에 있는 네 파일을 4일차와 학습자가 스테이징한 상태(Python 3.15, MuJoCo 4.1.0, mujoco-menagerie 2026.11.4)에 맞췄습니다. 커밋, add, push는 하지 않았고 프로젝트 폴더도 건드리지 않았습니다. scripts/docker.sh와 스테이징된 파일은 바이트까지 그대로입니다. git status에는 네 파일만 나옵니다.\n\n바꾼 것:\n- README.md: 폴더 표에 scripts/ 줄을 되살렸습니다. 학습자가 81edddb에 쓴 줄로, 1b96708에서 빠졌습니다. 네 파일과 docker.sh가 하는 일을 적었습니다.\n- README.md: 일차 표 4일차 줄에 scene_v0_top.png를 더하고 5일차 줄을 뺐습니다.\n- README.md: \"처음 한 번\"에 check_scene.py를 더했습니다. 옛 실행 기록(MuJoCo 4.0.1, CPython 3.14.10)은 이번 실행(CPython 3.15.2, MuJoCo 4.1.0, `5 0.5`와 PASS 31줄)으로 바꿨습니다.\n- README.md: 그림 두 장을 다시 그리는 명령을 담은 짧은 절 \"장면 그림\"을 새로 넣었습니다.\n- 스크립트 세 개: 독스트링만 고쳤습니다. 코드는 그대로입니다.\n- 15:46에 설치한 수정은 그대로 두었습니다.\n\n확인:\n- W/repo에서 uv sync --frozen부터 render까지 모두 다시 돌렸고 전부 통과했습니다. uv lock --check도 통과해서 잠금 파일이 최신입니다.\n- .menagerie 없이 새로 받은 클론(W/day4c-adjust/fresh)에서도 모두 통과했습니다. 모델을 내려받는 경로도 확인했습니다.\n- 빈 접두사 경고는 4.1.0에서도 stderr에 한 줄 나옵니다.\n- 오늘 그린 그림은 커밋된 그림과 같은 장면입니다. 다만 화소 차이가 있습니다(213,894개와 164,643개, 최대 94와 66). 오늘 낮에 4.0.1로 그린 그림과는 바이트까지 같아서, 차이는 MuJoCo 판이 아니라 그리는 환경에서 옵니다.\n\n증거 파일은 C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/team-day4c/day4c-adjust/ 아래에 있습니다. 실행 출력은 baseline/, after/, final/, fresh/out/에 있습니다. final/final_tracked.diff는 3dab445와의 차이이고, final/final_sha256.txt는 네 파일의 해시입니다. 편집 스크립트는 patch_scope.py와 patch_render2.py입니다.",
+ "files": [
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/team-day4c/repo/README.md",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/team-day4c/repo/scripts/check_scene.py",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/team-day4c/repo/scripts/fetch_model.py",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/team-day4c/repo/scripts/render_scene.py"
+ ],
+ "changes": [
+  {
+   "file": "README.md",
+   "change": "폴더 표의 logs/와 .menagerie/ 사이에 `scripts/` 줄을 넣었습니다. 내용은 \"확인 코드와 도구.\"이고, <br />로 나눈 네 줄이 fetch_model.py(SO-101 모델을 .menagerie/에 받기), check_scene.py(4일차 교안 15쪽의 확인 코드를 넓힌 것, 장면을 docs/scene.md 구성표와 견줌), render_scene.py(docs/img/의 장면 그림), docker.sh(WSL2에서 ROS 2 이미지 python-book-ros:lyrical-sys로 컨테이너를 띄우고, 실행한 폴더를 /src에 붙이며, 네트워크는 끊음)를 설명합니다.",
+   "reason": "커밋할 scripts/에 네 파일이 있는데 표에 줄이 없었습니다. 학습자의 첫 커밋 81edddb에는 \"`scripts/` | 확인 코드.\" 줄이 있었고, 1b96708에서 .menagerie/ 줄로 바뀌며 빠졌습니다. docker.sh 설명은 그 한 줄 명령(-it --rm --network none -v \"${PWD}:/src\" -w /src)과 수업 저장소 ros/Dockerfile.sys(FROM python-book-ros:lyrical)를 보고 맞췄습니다."
+  },
+  {
+   "file": "README.md",
+   "change": "\"문서와 일차\" 표의 4일차 줄에 `docs/img/scene_v0_top.png`를 더했습니다.",
+   "reason": "학습자가 4일차 그림(교안 4쪽과 19쪽의 스크린샷)으로 두 장을 스테이징했는데, 표에는 scene_v0.png 하나만 있었습니다."
+  },
+  {
+   "file": "README.md",
+   "change": "\"문서와 일차\" 표의 5일차 줄(\"| 5 | docs/functions.md, docs/concept.md, docs/env.md, docs/register.md | 없습니다 |\")을 지웠습니다.",
+   "reason": "5일차 산출물을 나열하는 5일차의 줄입니다. 이제 표는 3행 \"1일차부터 4일차까지의 산출물\"과 맞습니다. 893018f에 링크가 달린 줄이 있으니 5일차에 되돌리면 됩니다. D04/D05가 \"아직 없는 것\"에 남아 있는 것은 학습자의 글이고 사실이며, 언제 오는지만 말하므로 그대로 두었습니다."
+  },
+  {
+   "file": "README.md",
+   "change": "\"처음 한 번\" 블록에서 fetch_model.py 다음, 뷰어 앞에 `uv run python scripts/check_scene.py`를 넣었습니다.",
+   "reason": "4일차 교안 15쪽과 16쪽에 따르면 장면은 확인 코드 출력으로 확인합니다. 커밋된 docs/scene.md의 완료 기준은 check_scene.py가 '5 0.5'를 찍고 모든 줄이 PASS인 것입니다."
+  },
+  {
+   "file": "README.md",
+   "change": "실행 기록 줄 \"`uv sync`부터 `uv run ruff check .`까지는 Windows 11, MuJoCo 4.0.1에서 돌려 보았습니다. 파이썬은 CPython 3.14.10과 3.15.2 두 가지로 했고 출력이 같았습니다.\"를 \"`uv sync`부터 `uv run python scripts/check_scene.py`까지는 Windows 11, CPython 3.15.2, MuJoCo 4.1.0에서 돌려 보았습니다. `check_scene.py`는 `5 0.5`와 PASS 31줄을 찍었습니다.\"로 바꿨습니다.",
+   "reason": "옛 기록은 새 잠금(mujoco 4.1.0)과 requires-python >=3.15에서는 다시 할 수 없습니다. 학습자가 스테이징한 판 줄(Python 3.15, MuJoCo 4.1.0)과도 어긋났습니다. 새 기록은 이 단계가 W/repo와 새 클론에서 실제로 돌린 명령 그대로입니다(uv sync --frozen, uv run --frozen, uv lock --check 통과)."
+  },
+  {
+   "file": "README.md",
+   "change": "\"처음 한 번\"과 \"아직 없는 것\" 사이에 새 절 \"## 장면 그림\"을 넣었습니다. 내용은 세 가지입니다. docs/img/의 그림 두 장은 scripts/render_scene.py로 그렸다는 것, 다시 그려 덮어쓰는 명령 두 줄(render_scene.py 기본값, --key standby --camera top --width 640 --height 480 --out docs/img/scene_v0_top.png), 그리고 \"다시 그리면 같은 장면이라도 화소 값이 조금 달라집니다.\"입니다.",
+   "reason": "README에 그림을 그리는 법이 없었습니다. 기본 옵션은 커밋된 그림을 덮어쓰므로 \"처음 한 번\"에는 넣지 않았습니다. 다시 그린 그림이 git에서 바뀐 것으로 보이는 까닭을 한 문장으로 적었습니다(실측: 화소의 31%와 54%가 다름)."
+  },
+  {
+   "file": "scripts/render_scene.py",
+   "change": "독스트링의 2026-12-01 기록은 그대로 두었습니다. 그 뒤에 2026-12-07 기록 단락을 더했습니다. 내용은 MuJoCo 4.1.0, Python 3.15.2, Windows 11에서 두 그림을 다른 폴더에 그렸고, 같은 장면이지만 화소가 다르며, 대부분은 1~2단계 차이이고, 1,143개와 654개 화소가 10단계 넘게(최대 94와 66) 다르며, 그 대부분이 팔 가장자리라는 것입니다.",
+   "reason": "12-01 기록은 커밋된 그림에 대해 참입니다. 코드 부분이 12-01 초안(self-study bb72df4)과 해시까지 같습니다. 다만 \"The top picture was the same file in every run\"만 보면 새 잠금에서 다시 그린 그림도 같다고 오해할 수 있습니다. 숫자는 이 단계의 비교에서 왔습니다(final/out_compare_*.txt, out_compare_levels.txt, baseline/mask_*.png)."
+  },
+  {
+   "file": "scripts/check_scene.py",
+   "change": "독스트링 \"The lines after it start with PASS or FAIL. The exit code is 1 when a line fails.\"를 \"... start with PASS or FAIL, and the last line names the MuJoCo version and the scene file. The exit code is 1 when a line fails.\"로 고쳤습니다.",
+   "reason": "실제 출력의 마지막 줄은 \"MuJoCo 4.1.0, scene desk_v0.xml\"이라 PASS나 FAIL로 시작하지 않습니다(코드 239행)."
+  },
+  {
+   "file": "scripts/fetch_model.py",
+   "change": "독스트링 \"download that folder and compare it with the digests in the package's registry\"를 \"download that folder (the package checks the download against the digest in its registry) and then compares the files with the digests recorded at download\"로 고쳤습니다.",
+   "reason": "mujoco_menagerie/_cache.py를 보면 레지스트리 digest(sha256과 크기)는 _publish가 내려받을 때 압축 파일에만 견줍니다. 스크립트가 부르는 cache.verify()는 내려받을 때 .complete에 기록된 파일별 digest와 견줍니다. 출력 줄 \"files match the digests recorded at download\"는 이미 이것과 맞았습니다."
+  },
+  {
+   "file": "scripts/fetch_model.py",
+   "change": "독스트링 \"The printed lines start with PASS or FAIL and the exit code is 1 when one fails.\"를 \"After two lines that name the package version and the model, each check prints one line that starts with PASS or FAIL. The exit code is 1 when one fails.\"로 고쳤습니다.",
+   "reason": "처음 두 줄은 PASS나 FAIL로 시작하지 않습니다(\"mujoco-menagerie 2026.11.4, Menagerie commit ...\"과 \"The Robot Studio SO101: licence ..., oid ...\")."
+  }
+ ],
+ "versions": "Windows 11; uv 0.13.12; CPython 3.15.2(uv가 고름); mujoco 4.1.0과 mujoco-core 4.1.0(4.1.0이 mujoco-studio 4.1.0, mujoco-studio-wasm 4.1.0, websockets 17.4, glfw 2.11.0, pyopengl 3.1.10을 함께 깖); mujoco-menagerie 2026.11.4(Menagerie commit 79a68d43, SO101 oid 8b739c94, Apache-2.0); numpy 2.5.5; pytest 9.2.0; ruff 0.17.6. 이 판은 모두 스테이징된 uv.lock에서 uv sync --frozen으로 깔렸고, uv lock --check도 통과했습니다.",
+ "checks": [
+  {
+   "name": "uv sync --frozen과 uv lock --check (W/repo)",
+   "result": "둘 다 exit 0입니다. 판은 versions에 적었습니다. uv.lock과 pyproject.toml은 cmp로 보아 바뀌지 않았습니다. 잠금이 최신이라 README의 --frozen 없는 명령도 uv.lock을 다시 쓰지 않습니다."
+  },
+  {
+   "name": "uv run --frozen robo-cleaner / pytest -q tests / ruff check .",
+   "result": "\"Hello from robo-cleaner!\", 9 passed, \"All checks passed!\"가 나왔습니다. 고친 뒤에도 같습니다."
+  },
+  {
+   "name": "uv run --frozen python scripts/fetch_model.py",
+   "result": "W/repo에서는 PASS 3줄(found ..., digests all, desk_v0.xml attaches so101.xml)입니다. 새 클론에서는 첫 실행이 \"PASS downloaded .menagerie/models/robotstudio_so101-8b739c94709abfe1\"을 찍고, 두 번째 실행이 \"found\"를 찍습니다."
+  },
+  {
+   "name": "uv run --frozen python scripts/check_scene.py (stdout과 stderr 따로)",
+   "result": "stdout은 \"5 0.5\", PASS 31줄, FAIL 0줄, 마지막 줄 \"MuJoCo 4.1.0, scene desk_v0.xml\"이고 exit 0입니다. stderr에는 4.1.0에서도 \"WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.\" 한 줄이 나옵니다. 같은 줄이 MUJOCO_LOG.TXT(무시되는 파일)에도 들어갑니다."
+  },
+  {
+   "name": "모델 폴더가 없을 때 check_scene.py (새 클론, fetch 전)",
+   "result": "\"FAIL arm model folder robotstudio_so101-8b739c94709abfe1 is missing or incomplete:\"와 \"run  uv run python scripts/fetch_model.py  (needs the network once)\"를 찍고 exit 1로 멈춥니다. 독스트링과 같습니다."
+  },
+  {
+   "name": "docs/scene.md의 인라인 확인 코드",
+   "result": "\"5 0.5\"가 나오고, stderr에 같은 경고 한 줄이 나옵니다."
+  },
+  {
+   "name": "render_scene.py로 두 그림을 그려 docs/img와 화소 비교",
+   "result": "다른 폴더에 그렸습니다. overview는 960x720으로 691,200화소 가운데 213,894개가 다릅니다. 그중 97.2%가 1~2단계, 10단계 넘게 다른 것이 1,143개, 최대 94입니다. top은 640x480으로 307,200화소 가운데 164,643개가 다릅니다. 그중 91.2%가 1~2단계, 10단계 넘게 다른 것이 654개, 최대 66입니다. 차이 마스크를 보면 같은 장면이고, 차이는 주로 팔 가장자리이며 수납장 테두리에도 조금 있습니다. 오늘 day4-write가 4.0.1로 그린 그림과는 바이트까지 같습니다."
+  },
+  {
+   "name": "뷰어 CLI (창은 열지 않음)",
+   "result": "`uv run --frozen python -m mujoco.viewer --help`가 exit 0이고 `--mjcf MJCF`를 보여 줍니다. 4.1.0에서도 README의 명령 형식이 맞습니다."
+  },
+  {
+   "name": "새 클론에서 처음부터 (W/day4c-adjust/fresh: 3dab445 클론에 네 파일을 얹고 .menagerie 없이)",
+   "result": "uv sync --frozen, robo-cleaner, pytest, ruff, fetch_model(내려받음), check_scene(5 0.5, PASS 31), 인라인 코드, render 모두 exit 0입니다. check_scene 출력과 그림이 W/repo와 같습니다. 이 클론의 .venv는 끝난 뒤 지웠습니다."
+  },
+  {
+   "name": "링크와 백틱 경로 (README.md, docs/scene.md, docs/architecture.md를 커밋될 트리와 대조)",
+   "result": "깨진 상대 링크는 0개입니다. 백틱 경로는 모두 있거나 다음 가운데 하나입니다: 폴더 줄 안의 파일 이름(desk_v0.xml, judge.py, fetch_model.py 등), 무시되는 .menagerie/와 그 so101.xml, 컨테이너 안의 /src, architecture.md의 수업 저장소 파일 이름과 ROS 이름. 바깥 https 링크는 다시 확인하지 않았습니다. 출력은 after/out_links.txt에 있습니다."
+  },
+  {
+   "name": "글 규칙 grep (네 파일)",
+   "result": "다음이 없습니다: 학습자, Claude, AI, learner, draft, 초안입니다, 양식은, 대시, 한국어 느낌표, 아니라, 물결표, 집게, 걸음, 한 판, 문턱, 역기구학, 5일차 이후 파일(platform.md, measure_arm, pick_place, ros2/, concept, functions.md, env.md, F-0, mechanism). \"시험 목록\"은 학습자가 커밋한 D04/D05 줄에만 있습니다."
+  },
+  {
+   "name": "줄 끝, 범위, git 상태",
+   "result": "README.md는 CRLF 103줄이고 끝 줄바꿈이 없는 것은 전과 같습니다. 세 스크립트는 LF이고, 줄이 모두 88자 이하입니다. scripts/docker.sh의 sha256 7395011a...는 그대로입니다. git status에는 M README.md, M scripts/render_scene.py, ?? scripts/check_scene.py, ?? scripts/fetch_model.py만 나옵니다. HEAD는 3dab445이고, 스테이징한 것도 커밋한 것도 없습니다."
+  }
+ ],
+ "commit_message": "day 4 - Add system architecture, scene check scripts and pictures\n\n- Add docs/architecture.md (D06 system structure, D08 safety concept)\n- Add scene pictures docs/img/scene_v0.png and scene_v0_top.png\n- Add scripts/fetch_model.py to fetch the SO-101 model into .menagerie/\n- Add scripts/check_scene.py to check scene v0 against docs/scene.md\n- Add scripts/docker.sh to start the ROS 2 container on WSL2\n- Update README.md for day 4: scripts/, scene check and pictures\n- Record a run on MuJoCo 4.1.0 in scripts/render_scene.py\n- Remove mentions of files not in the repository (scene.md, desk_v0.xml)\n- Require MuJoCo 4.1.0 and mujoco-menagerie 2026.11.4 and relock\n- Ignore .menagerie/ in .gitignore",
+ "open_issues": [
+  "scripts/docker.sh는 학습자의 파일이라 바이트 그대로 두었습니다. 알아 둘 점이 셋 있습니다. (a) 인덱스 모드가 100644이고 명령이 ${PWD}를 붙입니다. 그래서 WSL에서 저장소 폴더로 가서 `bash scripts/docker.sh`로 실행해야 합니다. (b) 이 이미지는 수업 저장소 ros/Dockerfile.sys가 만드는 것이라 mujoco==3.17.0이 들어 있고 mujoco-menagerie는 없습니다. pyproject의 mujoco>=4.1.0보다 낮고, --network none이라 컨테이너 안에서는 uv sync나 모델 첫 내려받기를 할 수 없습니다. (c) 파일 끝에 줄바꿈이 없습니다. 해는 없지만, core.autocrlf=true인 Windows 체크아웃에서는 첫 줄(shebang)이 CRLF가 되어 `./scripts/docker.sh`로 직접 실행하면 실패할 수 있습니다. `bash scripts/docker.sh`는 됩니다.",
+  "README 일차 표의 5일차 줄을 뺐습니다. 5일차를 할 때 893018f의 줄(functions.md, concept.md, env.md 링크)로 되돌립니다. 학습자가 \"없습니다\" 줄을 남기기를 원하면 되살리면 됩니다.",
+  "README의 실행 기록은 uv sync --frozen과 uv run --frozen으로 돌린 결과입니다. uv lock --check가 통과하므로 README에 적힌 대로 --frozen 없이 돌려도 같은 환경이 되고 uv.lock은 바뀌지 않습니다. 첫 실행은 W/repo와 학습자의 .menagerie 사본이 아닌 새 클론(W/day4c-adjust/fresh)에서도 해 보았습니다.",
+  "MuJoCo 뷰어 창은 이번에도 열지 않았습니다. --help로 --mjcf가 있는 것만 확인했습니다. 교안 4쪽은 겹쳐 튀는 문제가 눈으로만 보인다고 하므로, 학습자가 `uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml`로 한 번 열어 보아야 합니다.",
+  "render_scene.py와 desk_v0.xml(학습자가 스테이징)의 2026-12-01 기록에는 Python 3.14.10과 MuJoCo 4.0.1이 적혀 있습니다. 지금 프로젝트는 3.15 이상이고 4.1.0 이상입니다. 그래도 커밋된 그림을 그린 날의 기록이라 사실 그대로이므로 남겼습니다. 날짜가 붙은 실행 기록(12-01과 새 12-07)을 남길지는 학습자가 정합니다.",
+  "범위 밖이라 고치지 않은 것입니다(15:50 보고와 같은 것 포함). docs/scene.md에 \"**초안입니다.**\"와 \"양식은 4일차 교안 12쪽의 예시문(로봇 A)을 따랐습니다.\"가 남아 있습니다. 같은 파일의 로봇 모델 칸과 그림 설명은 '집게'를 씁니다(학습자의 낱말은 그리퍼). \"회전축에서 0.13 - 0.225m\"는 4일차 트리 안에 근거가 없습니다(6일차 몫). docs/requirements.md 요구사항 표에는 R-01~R-03만 있습니다. src/judge.py와 tests/test_judge.py 독스트링에 초안 이력이 남아 있습니다.",
+  "W/repo의 origin 원격이 프로젝트 폴더 C:\\opt\\sesac\\robo-cleaner를 가리킵니다. 거기서 push하면 프로젝트가 바뀝니다. 이 단계는 push도 commit도 add도 하지 않았습니다.",
+  "설치할 때 줄 끝은 지금 그대로 옮깁니다(README.md CRLF, 스크립트 LF). 네 파일의 sha256은 C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/team-day4c/day4c-adjust/final/final_sha256.txt에 있습니다. 옮기기 전에 프로젝트 작업 폴더의 README.md, scripts/render_scene.py, check_scene.py, fetch_model.py가 아직 16:11 스냅숏(W/snapshot.json의 worktree_scope sha256)과 같은지 확인하십시오. 다르면 학습자가 그 뒤에 고친 것입니다."
+ ]
+}

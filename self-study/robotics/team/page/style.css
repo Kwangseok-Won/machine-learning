@@ -1,0 +1,180 @@
+/* The team-project page. Same sheet as the chapter pages (R/ch5/page/style.css: tokens, contents rail, sections,
+   tables, questions, snippets) without the widget and code-block parts, plus what this page adds: draft cards (the
+   learner's own documents, set apart from the course notes by a dashed frame and a tag), check lists and the
+   "what runs now" boxes. Phone: the contents rail becomes a sticky top bar. */
+:root{
+  --paper:#EEF2F4; --sheet:#FFFFFF; --ink:#14202A; --ink-2:#4B5A66; --rule:#C9D3D9; --grid:#E3E9EC;
+  --accent:#0F6B8C; --accent-soft:#DCEEF4; --code-bg:#F2F5F7;
+  --sol-a:#2563C9; --sol-b:#C85F12; --ghost:#9AA8B2;
+  --bad:#B3261E; --bad-soft:#FBE3E0; --good:#1D7044; --good-soft:#DDF0E4; --note-soft:#FFF3D6; --note-ink:#6A4B00;
+  --draft:#A8520F; --draft-soft:#FBEEDD; --own:#1D7044; --own-soft:#DDF0E4;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace;
+  --t-xs:12.5px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:26px; --t-hero:clamp(30px,5vw,44px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --grid:#213039;
+    --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
+    --sol-a:#73A8FF; --sol-b:#F49A52; --ghost:#5E6E79;
+    --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826; --note-soft:#3A2F12; --note-ink:#F3D88E;
+    --draft:#F4A867; --draft-soft:#3A2814; --own:#73D39C; --own-soft:#143826;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --grid:#213039;
+  --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
+  --sol-a:#73A8FF; --sol-b:#F49A52; --ghost:#5E6E79;
+  --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826; --note-soft:#3A2F12; --note-ink:#F3D88E;
+  --draft:#F4A867; --draft-soft:#3A2814; --own:#73D39C; --own-soft:#143826;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.75;word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding-block:28px 80px}
+main{min-width:0;max-width:860px}
+
+/* contents rail */
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:var(--t-sm)}
+.toc details>summary{display:none}
+.toc .toc-title{font-family:var(--display);font-size:var(--t-sm);letter-spacing:.08em;color:var(--ink-2);margin:0 0 8px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;line-height:1.4}
+.toc a:hover{background:var(--sheet);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
+  .toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;max-height:none;overflow:visible;
+    background:var(--paper);border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:8px max(16px,env(safe-area-inset-left,0px))}
+  .toc details>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;padding:4px 0}
+  .toc details>summary::-webkit-details-marker{display:none}
+  .toc details>summary .now{font-weight:400;color:var(--ink-2);font-size:var(--t-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:12px}
+  .toc details:not([open]) .toc-body{display:none}
+  .toc .toc-body{max-height:60vh;overflow:auto;padding-block:6px}
+  .toc .toc-title{display:none}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+}
+
+/* header */
+.hero{padding-block:8px 18px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.eyebrow{font-size:var(--t-xs);letter-spacing:.12em;color:var(--ink-2);margin:0}
+h1{font-family:var(--display);font-size:var(--t-hero);line-height:1.2;margin:6px 0 10px;text-wrap:balance;font-weight:700}
+.hero p{max-width:65ch;margin:0 0 8px;color:var(--ink-2)}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:0;list-style:none}
+.hero .chips li{font-size:var(--t-xs);border:1px solid var(--rule);border-radius:999px;padding:2px 10px;background:var(--sheet)}
+.hero .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:var(--t-sm);color:var(--ink-2)}
+.hero .legend li{display:flex;gap:8px;align-items:baseline}
+
+/* sections */
+section.chapter{padding-block:36px 8px;border-bottom:1px solid var(--rule)}
+h2{font-family:var(--body);font-weight:700;font-size:var(--t-xl);line-height:1.3;margin:0 0 6px;text-wrap:balance;scroll-margin-top:70px}
+h2 .num{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:var(--t-lg);margin:30px 0 8px;text-wrap:balance}
+h4{font-size:var(--t-md);margin:20px 0 6px}
+h5{font-size:var(--t-sm);margin:16px 0 4px;color:var(--ink-2)}
+p,li{max-width:68ch}
+.lede{font-size:17px;font-weight:600;margin:4px 0 6px}
+.where{font-size:var(--t-xs);color:var(--ink-2);margin:0 0 10px}
+.date{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:var(--t-sm);margin:0 0 12px;padding:6px 10px;border-radius:6px;background:var(--accent-soft);max-width:68ch}
+.date .date-k{font-size:var(--t-xs);font-weight:700;letter-spacing:.08em;color:var(--accent)}
+code{font-family:var(--mono);font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;font-size:var(--t-sm)}
+.tbl{overflow-x:auto;max-width:100%;margin:10px 0}
+.tbl table{min-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink-2);white-space:nowrap}
+td{min-width:7em}
+main blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--accent);color:var(--ink-2)}
+main blockquote p{margin:4px 0}
+main li>ul,main li>ol{margin:4px 0}
+main li>.snip,main li>pre.plain,main li>blockquote{margin-block:8px}
+footer{font-size:var(--t-xs);color:var(--ink-2);padding-block:24px}
+
+/* snippets, plain text blocks, figures */
+.snip{margin:10px 0;min-width:0}
+.snip-label{display:inline-block;font-size:var(--t-xs);color:var(--ink-2);margin-bottom:3px}
+.snip pre,pre.plain,pre.md-src{margin:0;overflow-x:auto;max-width:100%;background:var(--code-bg);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4}
+.snip pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+pre.plain{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+figure.fig{margin:10px 0 16px;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px;max-width:560px}
+figure.fig img{display:block;width:100%;height:auto;max-width:100%}
+figure.fig.wide{max-width:100%}
+figure.fig .fig-scroll{overflow-x:auto}
+figure.fig.wide img{min-width:760px}
+.draft-tag.code-tag{color:var(--accent);background:var(--accent-soft)}
+.draft .code-body{margin:0 14px 14px}
+.draft .code-body pre{max-height:70vh;overflow:auto}
+figure.fig figcaption{font-size:var(--t-xs);color:#4B5A66;padding-top:6px}
+figure.fig figcaption code{color:#4B5A66;background:none;padding:0}
+.tok-c{color:var(--ink-2);font-style:italic} .tok-s{color:var(--sol-b)} .tok-k{color:var(--accent);font-weight:600} .tok-n{color:var(--sol-a)}
+button.b{font:inherit;font-size:var(--t-xs);padding:4px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+button.b:hover{border-color:var(--accent)}
+
+/* check questions */
+.quiz-lede{font-size:var(--t-sm);color:var(--ink-2);margin:0 0 6px}
+.quiz{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);margin:8px 0}
+/* flow-root: the summary holds its floated label. When a question fills its last line at phone width, the label
+   drops to a line of its own; in a plain block it then hung over the border below the summary. */
+.quiz>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flow-root}
+.quiz>summary::-webkit-details-marker{display:none}
+.quiz>summary::after{content:"답 보기";float:right;margin-left:10px;font-weight:400;font-size:var(--t-xs);color:var(--accent);white-space:nowrap}
+.quiz[open]>summary::after{content:"답 접기"}
+.quiz .ans{padding:10px 14px 12px;border-top:1px dashed var(--rule)}
+
+/* what runs now */
+.box{border-radius:8px;padding:12px 16px;margin:14px 0;font-size:var(--t-sm)}
+.box>strong:first-child{display:block;margin-bottom:4px}
+.box ul{margin:4px 0 0;padding-left:20px}
+.box.proven{background:var(--good-soft)} .box.proven>strong:first-child{color:var(--good)}
+.box.open{background:var(--note-soft)} .box.open>strong:first-child{color:var(--note-ink)}
+.box.sync{background:var(--sheet);border:1px solid var(--rule);border-left:3px solid var(--accent)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 16px}
+.two .box{margin:8px 0}
+
+/* things to hand in, with ticks kept in this browser */
+.checks{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:10px 14px;margin:12px 0;font-size:var(--t-sm);max-width:68ch}
+.checks .checks-h{margin:0 0 4px;font-weight:700}
+.checks ul{list-style:none;margin:0;padding:0}
+.checks label{display:flex;gap:10px;align-items:baseline;padding:3px 0;cursor:pointer}
+.checks input{accent-color:var(--accent);width:16px;height:16px;flex:none;position:relative;top:2px}
+.checks input:checked+span{color:var(--ink-2);text-decoration:line-through}
+.checks .checks-note{margin:6px 0 0;font-size:var(--t-xs);color:var(--ink-2)}
+
+/* drafts: the learner's own documents. A dashed frame and a tag keep them apart from the notes on the slides */
+.draft-lede{font-size:var(--t-sm);margin:0 0 8px;padding:6px 10px;border-radius:6px;background:var(--draft-soft);max-width:68ch}
+.draft{margin:14px 0;border:1.5px dashed var(--draft);border-radius:10px;background:var(--sheet);scroll-margin-top:70px}
+.draft.own{border-color:var(--own)}
+.draft-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:10px 14px 0}
+.draft-tag{font-size:var(--t-xs);font-weight:700;color:var(--draft);background:var(--draft-soft);border-radius:4px;padding:1px 8px;white-space:nowrap}
+.draft.own .draft-tag,.draft-tag.own-tag{color:var(--own);background:var(--own-soft)}
+.draft-file{background:none;padding:0;font-weight:500}
+.draft-title{font-weight:600;font-size:var(--t-sm)}
+.draft-title code{font-size:.92em}
+.draft-note{font-size:var(--t-xs);color:var(--ink-2);margin:2px 14px 10px;max-width:none}
+.draft details{border-top:1px solid var(--rule)}
+.draft summary{cursor:pointer;padding:8px 14px;font-size:var(--t-sm);font-weight:600;color:var(--accent)}
+.draft .draft-size{font-weight:400;color:var(--ink-2);font-size:var(--t-xs);margin-left:6px}
+.draft .md{padding:0 14px 14px;font-size:var(--t-sm);min-width:0}
+.draft .md h4{font-size:var(--t-md);margin:18px 0 6px;padding-top:10px;border-top:1px solid var(--grid)}
+.draft .md h5{font-size:var(--t-sm);margin:14px 0 4px;color:var(--ink)}
+.draft .md p,.draft .md li{max-width:72ch}
+.draft .md-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:0 14px 8px}
+.draft .copy-say{font-size:var(--t-xs);color:var(--ink-2)}
+.draft pre.md-src{margin:0 14px 14px;max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
+a.draft-link{text-decoration:none}
+a.draft-link code{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.repo-file{border-bottom:1px dotted var(--ghost);cursor:help}
+/* a slide reference: plain words in the page source, a link once the site build has put the slide viewer behind it */
+span.lab-deck-ref{white-space:nowrap}
+a.lab-deck-ref{white-space:nowrap;text-underline-offset:2px}
+.quiz.more>summary::after{content:"펴기"}
+.quiz.more[open]>summary::after{content:"접기"}
+.quiz.more .ans{padding-top:6px}

@@ -831,7 +831,7 @@ with mujoco.Renderer(model, 240, 320) as renderer:    # height 240, width 320
 <div class="math">\[z = (1, 0, 0) \times (0, 0.35, 1) = (0, -1, 0.35),\qquad -z = (0, 1, -0.35)\]</div>
 <p>이라서 카메라는 \(+y\)쪽(장면 가운데)을 보면서 살짝 아래를 내려다봅니다. y축 \((0, 0.35, 1)\)은 길이가 1이 아니지만 MuJoCo가 정규화하고 x축과 수직이 되게 고쳐서 씁니다. 2장의 "회전 행렬의 열은 새 축의 방향"과 같은 생각입니다.</p>
 <div class="code" id="code-b11_render.py" data-file="04-mujoco-basics/b11_render.py"></div>
-<figure class="fig"><img src="img/render_cameras.png" alt="같은 장면을 두 카메라로 찍은 사진" loading="lazy"><figcaption><code>render_cameras.png</code> 같은 장면을 두 카메라로 찍은 사진</figcaption></figure>
+<figure class="fig"><img src="img/render_cameras.png" alt="같은 장면을 두 카메라로 찍은 사진" width="1040" height="450" loading="lazy"><figcaption><code>render_cameras.png</code> 같은 장면을 두 카메라로 찍은 사진</figcaption></figure>
 <h3>4.4 여러 장 모으면 동영상 (슬라이드 26, <code>b12_frames.py</code>, <code>그림도구.py</code>)</h3>
 <p>계산은 0.002초마다, 사진은 1/30초마다 한 장 찍습니다. 걸음마다 찍으면 1초에 500장이라 쓸데없이 무겁습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>fps = 30
@@ -846,8 +846,8 @@ with mujoco.Renderer(model, 240, 320) as renderer:
 <p>실행 출력: <code>찍은 프레임 수: 46</code>, <code>저장: bounce_frames.png</code>, <code>저장: bounce.gif</code>.</p>
 <ul><li>조건 <code>len(frames) &lt; data.time * fps</code>는 "지금까지 찍었어야 할 장수보다 적게 찍었으면 한 장 찍는다"는 뜻입니다. 슬라이드 26은 같은 일을 <code>next_time</code> 변수로 썼습니다(<code>if data.time &gt;= next_time: ...; next_time += 1/30</code>).</li><li>46장인 이유: 0초 근처의 첫 장부터 1.5초까지 1/30초마다 한 장이라 \(1.5 \times 30 + 1 = 46\)입니다.</li><li>공은 <code>solref="-10000 -10"</code>으로 잘 튀게 하고 <code>qvel[0] = 0.8</code>로 오른쪽으로 굴려 보냈습니다.</li><li><code>그림도구.py</code>의 <code>프레임격자(프레임들, 제목들, 파일, 열=3)</code>는 여러 장을 행×열로 배치해 PNG로 저장합니다. 행 수는 \(\lceil \text{장수} / \text{열} \rceil\)을 정수 나눗셈 <code>(len + 열 - 1) // 열</code>로 계산합니다.</li><li>GIF는 Pillow의 <code>Image.save(..., save_all=True, append_images=..., duration=1000 // 30, loop=0)</code>로 저장합니다. 한 장에 33ms, 무한 반복입니다.</li></ul>
 <div class="code" id="code-b12_frames.py" data-file="04-mujoco-basics/b12_frames.py"></div>
-<figure class="fig"><img src="img/bounce_frames.png" alt="떨어져 튀는 공을 시간 순서로 찍은 장면들" loading="lazy"><figcaption><code>bounce_frames.png</code> 떨어져 튀는 공을 시간 순서로 찍은 장면들</figcaption></figure>
-<figure class="fig"><img src="img/bounce.gif" alt="같은 장면을 이어 붙인 움직이는 그림" loading="lazy"><figcaption><code>bounce.gif</code> 같은 장면을 이어 붙인 움직이는 그림</figcaption></figure>
+<figure class="fig"><img src="img/bounce_frames.png" alt="떨어져 튀는 공을 시간 순서로 찍은 장면들" width="1560" height="900" loading="lazy"><figcaption><code>bounce_frames.png</code> 떨어져 튀는 공을 시간 순서로 찍은 장면들</figcaption></figure>
+<figure class="fig"><img src="img/bounce.gif" alt="같은 장면을 이어 붙인 움직이는 그림" width="320" height="240" loading="lazy"><figcaption><code>bounce.gif</code> 같은 장면을 이어 붙인 움직이는 그림</figcaption></figure>
 <div class="code" id="code-frame_tools.py" data-file="04-mujoco-basics/frame_tools.py"></div>
 <h3>대화형 뷰어 (원고 4.4 끝, 슬라이드 7)</h3>
 <div class="snip"><span class="snip-label">터미널</span><pre data-lang="bash"><code>python -m mujoco.viewer                  # empty viewer: drag an XML file onto it
@@ -880,7 +880,7 @@ python -m mujoco.viewer --mjcf=arm.xml   # open an XML file directly</code></pre
 <div class="widget" data-widget="slope"></div>
 <h3>4.3 믿을 수 있나: 튀는 공과 부드러운 접촉 (슬라이드 28, <code>b10_bounce.py</code>)</h3>
 <div class="code" id="code-b10_bounce.py" data-file="04-mujoco-basics/b10_bounce.py"></div>
-<figure class="fig"><img src="img/bounce.png" alt="튀는 공의 높이. 기본 solref와 바꾼 solref를 비교합니다." loading="lazy"><figcaption><code>bounce.png</code> 튀는 공의 높이. 기본 solref와 바꾼 solref를 비교합니다.</figcaption></figure>
+<figure class="fig"><img src="img/bounce.png" alt="튀는 공의 높이. 기본 solref와 바꾼 solref를 비교합니다." width="1400" height="640" loading="lazy"><figcaption><code>bounce.png</code> 튀는 공의 높이. 기본 solref와 바꾼 solref를 비교합니다.</figcaption></figure>
 <ul><li>MuJoCo의 접촉은 아주 짧고 단단한 용수철과 완충기(spring-damper)처럼 계산됩니다. 그 성질을 정하는 것이 <code>solref</code>(solver reference)입니다.</li><li>양수 두 개 <code>"시간상수 감쇠비"</code>: 기본값 <code>"0.02 1"</code>은 "파고든 만큼을 0.02초 정도에 되돌리되 감쇠비 1(튀지 않고 가장 빨리 멈춤)로"라는 뜻입니다.</li><li>음수 두 개 <code>"-강성 -감쇠"</code>: 용수철 강성과 감쇠를 직접 줍니다.</li><li>"가장 깊이 파고듦" 2~4cm: 현실의 단단한 공은 이만큼 파고들지 않습니다. 계산을 안정적으로 하려고 접촉을 일부러 말랑하게 만든 결과이고, 4.2kg짜리 무거운 공이라 더 많이 파고들었습니다. 단단하게 하려면 <code>solref</code>, <code>solimp</code>를 바꾸지만 너무 단단하면 17차시의 불안정 문제가 생깁니다. 시뮬레이션의 접촉이 현실과 다르다는 점은 20장 sim2real의 주제입니다.</li></ul>
 <p><strong>수학: 감쇠비와 튀는 높이(원고에 없는 보충).</strong> 질량-용수철-완충기 \(m\ddot x + b\dot x + kx = 0\)의 감쇠비는 \(\zeta = \dfrac{b}{2\sqrt{km}}\)입니다. \(\zeta = 1\)이 임계 감쇠(critical damping)로, 출렁이지 않고 가장 빨리 멈춥니다. 그래서 기본값은 튀지 않습니다. \(\zeta &lt; 1\)이면 한 번 접촉할 때 속도가 반발 계수(coefficient of restitution)</p>
 <div class="math">\[e = \exp\!\left(-\frac{\zeta\pi}{\sqrt{1-\zeta^2}}\right)\]</div>
@@ -927,7 +927,7 @@ while data.time &lt; 2.0 - 1e-9:
     mujoco.mj_step(model, data)                   # 4 advance</code></pre></div>
 <p>실행 출력:</p>
 <div class="code" id="code-v02_control_loop.py" data-file="04-mujoco-basics/v02_control_loop.py"></div>
-<figure class="fig"><img src="img/v02_control_loop.png" alt="motor PD 제어 루프의 각도와 토크" loading="lazy"><figcaption><code>v02_control_loop.png</code> motor PD 제어 루프의 각도와 토크</figcaption></figure>
+<figure class="fig"><img src="img/v02_control_loop.png" alt="motor PD 제어 루프의 각도와 토크" width="1200" height="480" loading="lazy"><figcaption><code>v02_control_loop.png</code> motor PD 제어 루프의 각도와 토크</figcaption></figure>
 <ul><li><code>motor</code>는 ctrl 값이 곧 토크(N·m)입니다. 토크는 "돌리는 힘 = 힘 × 축까지 거리"입니다.</li><li>\(k_p = 40\): 목표와 1rad 틀릴 때마다 40N·m로 밉니다. \(k_d = 4\): 빨리 움직일수록 반대로 잡아 주는 브레이크입니다. 이런 제어를 PD 제어(proportional-derivative control)라고 부르고, 12장 PID에서 제대로 배웁니다.</li><li>0.3초의 토크가 음수인 이유: 막대가 목표 근처까지 빠르게 올라오는 중이라 \(-k_d\dot\theta\)(브레이크)가 \(k_p e\)보다 큽니다.</li></ul>
 <p><strong>수학: 2초 뒤에도 3.9°가 모자라는 이유.</strong> 멈춰 있으면 \(\dot\theta = 0\)이라 명령은 \(k_p(\theta^{*} - \theta)\)뿐이고, 이 토크가 추의 무게가 만드는 토크와 비겨야 합니다. 막대가 수평에서 \(\theta\)만큼 들렸을 때 무게 토크는 \(mg\ell\cos\theta\)입니다(수평일 때 가장 크고, 수직이면 0).</p>
 <div class="math">\[k_p(\theta^{*} - \theta) = mg\ell\cos\theta,\qquad mg\ell = 1 \times 9.81 \times 0.5 = 4.905\,\mathrm{N\,m}\]</div>
@@ -956,7 +956,7 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
 <h3>관절과 액추에이터는 다르다 (슬라이드 35, <code>v04_joint_vs_actuator.py</code>)</h3>
 <p>같은 2관절 팔(세로 평면, 중력 있음: 위팔 0.3m 0.5kg, 아래팔 0.25m 0.3kg, 끝에 0.2kg 공)을 수평으로 들었다 놓습니다.</p>
 <div class="code" id="code-v04_joint_vs_actuator.py" data-file="04-mujoco-basics/v04_joint_vs_actuator.py"></div>
-<figure class="fig"><img src="img/v04_joint_vs_actuator.png" alt="왼쪽부터 0초, 관절만 1초 뒤, 액추에이터 1초 뒤" loading="lazy"><figcaption><code>v04_joint_vs_actuator.png</code> 왼쪽부터 0초, 관절만 1초 뒤, 액추에이터 1초 뒤</figcaption></figure>
+<figure class="fig"><img src="img/v04_joint_vs_actuator.png" alt="왼쪽부터 0초, 관절만 1초 뒤, 액추에이터 1초 뒤" width="1200" height="400" loading="lazy"><figcaption><code>v04_joint_vs_actuator.png</code> 왼쪽부터 0초, 관절만 1초 뒤, 액추에이터 1초 뒤</figcaption></figure>
 <p><code>--그림</code>을 붙이면 <code>v04_joint_vs_actuator.png</code>(0초, 관절만 1초, 액추에이터 1초)도 저장됩니다(이번에 정상 생성).</p>
 <ul><li><code>joint</code>는 "돌 수 있게 허락"만 합니다. 문 경첩처럼 돌 수는 있지만 스스로 버티지 못하고 처집니다.</li><li><code>&lt;position kp="60"/&gt;</code>(어깨), <code>kp="30"</code>(팔꿈치)이 0°를 지키려 힘을 냅니다. 목표와의 차이에 비례해 힘을 내므로, 무게를 버티려면 조금 처져야 합니다.</li><li><code>model.nu</code>는 액추에이터 수이자 <code>ctrl</code> 칸 수입니다.</li></ul>
 <p>손 계산(보충): 수평일 때 어깨가 버텨야 할 무게 토크는 \(9.81 \times (0.5 \times 0.15 + 0.3 \times 0.425 + 0.2 \times 0.55) = 3.07\)N·m이고, \(k_p = 60\)이면 \(3.07/60 = 0.051\)rad \(= 2.9^\circ\)만큼 처져야 비깁니다. 팔꿈치는 \(9.81 \times (0.3 \times 0.125 + 0.2 \times 0.25) = 0.86\)N·m, \(0.86/30 = 0.029\)rad \(= 1.6^\circ\)입니다. 출력과 같습니다.</p>
@@ -976,7 +976,7 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
 <h3>4.6 position 액추에이터의 kp와 dampratio (슬라이드 37, <code>b15_position_kp.py</code>)</h3>
 <p>매달린 진자(y축 경첩, 0.5m 막대 끝에 1kg 추)에 목표 60°를 주고 kp를 바꿉니다. 이번에는 중력이 진자를 아래로 당깁니다.</p>
 <div class="code" id="code-b15_position_kp.py" data-file="04-mujoco-basics/b15_position_kp.py"></div>
-<figure class="fig"><img src="img/position_kp.png" alt="kp를 바꾼 position 액추에이터의 각도 변화" loading="lazy"><figcaption><code>position_kp.png</code> kp를 바꾼 position 액추에이터의 각도 변화</figcaption></figure>
+<figure class="fig"><img src="img/position_kp.png" alt="kp를 바꾼 position 액추에이터의 각도 변화" width="1600" height="640" loading="lazy"><figcaption><code>position_kp.png</code> kp를 바꾼 position 액추에이터의 각도 변화</figcaption></figure>
 <p>슬라이드 37의 표는 이 숫자에 kp 50, 200, 1000이라는 이름을 붙였습니다. 0절 "고쳐 읽을 곳" 1번처럼 kp 5, 20, 100이 맞습니다.</p>
 <ul><li>position 액추에이터는 관절과 목표 사이에 단 용수철입니다. \(k_p\)는 용수철의 단단함입니다.</li><li>감쇠가 없으면 그네처럼 끝없이 흔들립니다(왼쪽 그림).</li><li><code>dampratio="1"</code>을 주면 MuJoCo가 그 관절에 맞는 감쇠 \(k_v\)를 계산해 넣어 흔들림 없이 멈춥니다(오른쪽 그림). 그런데 목표보다 낮은 곳에 멈춥니다.</li></ul>
 <p><strong>수학: 멈추는 자리(처짐) 유도.</strong> 진자가 맨 아래에서 \(\theta\)만큼 들렸을 때 무게 토크는 \(mg\ell_c\sin\theta\)입니다. 여기서 \(mg\ell_c = 9.81 \times (1 \times 0.5 + 0.01 \times 0.25) = 4.93\)N·m(추와 막대). 멈추면 용수철 토크와 비깁니다.</p>
@@ -1050,27 +1050,28 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
     print(name1, c.dist, force[0])             # force[0] = normal force</code></pre></div>
 <p>실행 출력:</p>
 <div class="code" id="code-b18_contacts.py" data-file="04-mujoco-basics/b18_contacts.py"></div>
-<figure class="fig"><img src="img/impact.png" alt="떨어진 상자의 중심 높이(위)와 바닥이 받는 수직 힘의 합(아래). 점선은 상자 무게입니다." loading="lazy"><figcaption><code>impact.png</code> 떨어진 상자의 중심 높이(위)와 바닥이 받는 수직 힘의 합(아래). 점선은 상자 무게입니다.</figcaption></figure>
+<figure class="fig"><img src="img/impact.png" alt="떨어진 상자의 중심 높이(위)와 바닥이 받는 수직 힘의 합(아래). 점선은 상자 무게입니다." width="1400" height="800" loading="lazy"><figcaption><code>impact.png</code> 떨어진 상자의 중심 높이(위)와 바닥이 받는 수직 힘의 합(아래). 점선은 상자 무게입니다.</figcaption></figure>
 <div class="tbl"><table><thead><tr><th>코드</th><th>뜻</th></tr></thead><tbody><tr><td><code>data.ncon</code></td><td>지금 닿아 있는 점의 수</td></tr><tr><td><code>c.geom1</code>, <code>c.geom2</code></td><td>닿은 두 모양의 번호(<code>model.geom(번호).name</code>이나 <code>mj_id2name</code>으로 이름)</td></tr><tr><td><code>c.pos</code></td><td>접촉 위치. 여기서는 바닥면의 네 모서리 (±0.1, ±0.1)</td></tr><tr><td><code>c.dist</code></td><td>두 모양 사이 거리. 음수면 파고든 깊이</td></tr><tr><td><code>c.frame[:3]</code></td><td>접촉 법선. 바닥에서 위로 (0, 0, 1)</td></tr><tr><td><code>mj_contactForce</code></td><td>접촉 좌표계 기준 힘 6개: [수직, 접선 2개, 토크 3개]. <code>force[0]</code>이 바닥이 밀어 올리는 힘</td></tr></tbody></table></div>
 <p><strong>수학: 닿는 시각 손 계산.</strong> 상자 바닥면은 처음에 \(0.3 - 0.05 = 0.25\)m 위에 있습니다. 자유 낙하 \(\tfrac12 g t^2 = 0.25\)에서 \(t = \sqrt{2 \times 0.25 / 9.81} = 0.226\)초입니다. 출력은 0.228초로 한 걸음(0.002초) 늦습니다. 이유는 둘입니다. <code>mj_step</code> 뒤의 접촉 목록은 걸음을 시작할 때 찾은 것인데 <code>data.time</code>은 이미 한 걸음 지난 값이고(14차시), MuJoCo는 걸음 단위로만 접촉을 찾으므로 걸음 사이에 상자가 이미 바닥 속으로 들어간 뒤에 발견됩니다. <code>dist</code>가 −2.7mm인 이유입니다.</p>
 <p><strong>수학: 왜 순간 힘이 무게의 25배인가(보충).</strong> 닿기 직전 속도는 \(v = gt = 9.81 \times 0.226 = 2.21\)m/s, 운동량은 \(mv = 2 \times 2.21 = 4.43\)N·s입니다. 이것을 0으로 만들려면 바닥이 충격량 \(\int F\,dt = mv\)를 줘야 합니다. 짧은 시간에 멈출수록 힘이 커집니다. 그래서 닿는 순간 494N(무게 19.62N의 25배)까지 치솟았다가 0.04초도 안 돼 무게 근처로 내려옵니다. 로봇 발이 땅을 디딜 때, 그리퍼가 물건을 잡을 때도 이런 순간 힘이 생기고 센서나 기구를 망가뜨리기도 합니다. 1초 뒤 네 접촉의 수직력 합은 19.620N으로 \(mg = 2 \times 9.81\)과 정확히 같습니다. 정지해 있으면 힘이 비겨야 하기 때문입니다.</p>
 <h3>4.9 timestep을 키우면 폭발한다 (슬라이드 41, <code>b19_timestep.py</code>)</h3>
 <p>무중력에서 1kg 공을 강성 \(k = 10000\)N/m 용수철(slide 관절의 <code>stiffness</code>)에 달고 10cm 당겼다 놓습니다.</p>
 <div class="code" id="code-b19_timestep.py" data-file="04-mujoco-basics/b19_timestep.py"></div>
-<figure class="fig"><img src="img/timestep.png" alt="timestep에 따른 용수철 공의 위치. 큰 간격에서 폭발합니다." loading="lazy"><figcaption><code>timestep.png</code> timestep에 따른 용수철 공의 위치. 큰 간격에서 폭발합니다.</figcaption></figure>
+<figure class="fig"><img src="img/timestep.png" alt="timestep에 따른 용수철 공의 위치. 큰 간격에서 폭발합니다." width="1800" height="560" loading="lazy"><figcaption><code>timestep.png</code> timestep에 따른 용수철 공의 위치. 큰 간격에서 폭발합니다.</figcaption></figure>
 <p>고유 각진동수는 \(\omega = \sqrt{k/m} = 100\)rad/s, 한 번 떠는 시간은 \(2\pi/\omega = 0.0628\)초입니다. 0.002초는 매끄럽게 떨고, 0.019초는 한 주기에 점이 3개 남짓이라 지그재그가 되며 진폭이 0.32m로 부풀고, 0.021초는 0.5초 만에 78만 m로 폭발합니다.</p>
 <p><strong>수학: 경계가 \(2/\omega\)인 이유(슬라이드가 결론만 적은 부분).</strong> 반암시적 오일러로 \(\ddot x = -\omega^2 x\)를 한 걸음 계산하면</p>
 <div class="math">\[v_{k+1} = v_k - h\omega^2 x_k,\qquad x_{k+1} = x_k + h v_{k+1} = (1 - h^2\omega^2)x_k + h v_k\]</div>
 <p>입니다. 행렬로 쓰면</p>
 <div class="math">\[\begin{bmatrix} x_{k+1} \\ v_{k+1} \end{bmatrix} = A \begin{bmatrix} x_k \\ v_k \end{bmatrix},\qquad A = \begin{bmatrix} 1 - h^2\omega^2 &amp; h \\ -h\omega^2 &amp; 1 \end{bmatrix}\]</div>
-<p>이고 \(\det A = 1\), \(\operatorname{tr} A = 2 - h^2\omega^2\)입니다. 고윳값 \(\lambda\)는 \(\lambda^2 - (2 - h^2\omega^2)\lambda + 1 = 0\)의 해이고, 두 고윳값의 곱이 1입니다. \(\lvert\operatorname{tr} A\rvert \le 2\)이면 두 고윳값이 크기 1인 복소수라 진동이 커지지 않고, \(\lvert\operatorname{tr} A\rvert &gt; 2\)이면 한 고윳값의 크기가 1보다 커서 걸음마다 곱해져 폭발합니다. 조건 \(\lvert 2 - h^2\omega^2\rvert \le 2\)를 풀면</p>
-<div class="math">\[h\omega \le 2 \quad\Longleftrightarrow\quad h \le \frac{2}{\omega} = 0.02\text{초}\]</div>
-<p>입니다. \(h = 0.021\)이면 \(h\omega = 2.1\), 고윳값은 \(-1.877\)과 \(-0.533\)입니다. 음수라서 걸음마다 부호가 바뀌고(지그재그), 크기가 1.877배씩 커집니다. 0.5초는 24걸음이고 \(1.877^{24} \approx 3.7 \times 10^6\)이라 처음 0.1m가 수십만 m까지 커집니다. 이 행렬 \(A\)를 그대로 24번 곱해 보면 가장 먼 거리가 \(7.859 \times 10^5\)m로 MuJoCo 출력과 똑같이 나옵니다(이번에 확인. 0.002초와 0.019초도 0.1005m, 0.3202m로 같음). MuJoCo의 기본 적분기가 정확히 이 계산이라는 뜻입니다.</p>
+<p>이고 \(\det A = 1\), \(\operatorname{tr} A = 2 - h^2\omega^2\)입니다. 고윳값 \(\lambda\)는 \(\lambda^2 - (2 - h^2\omega^2)\lambda + 1 = 0\)의 해이고, 두 고윳값의 곱이 1입니다. \(\lvert\operatorname{tr} A\rvert &lt; 2\)이면 두 고윳값이 크기 1인 서로 다른 복소수라 진동이 커지지 않고, \(\lvert\operatorname{tr} A\rvert &gt; 2\)이면 한 고윳값의 크기가 1보다 커서 걸음마다 곱해져 폭발합니다. 조건 \(\lvert 2 - h^2\omega^2\rvert &lt; 2\)를 풀면</p>
+<div class="math">\[h\omega &lt; 2 \quad\Longleftrightarrow\quad h &lt; \frac{2}{\omega} = 0.02\text{초}\]</div>
+<p>입니다. 등호인 \(h\omega = 2\)(\(h = 0.02\)초)는 들어가지 않습니다. 이때 \(\operatorname{tr} A = -2\)라 고윳값이 \(-1\) 하나로 겹치고, 고유벡터가 하나뿐이라 \(A\)를 대각화할 수 없습니다. \(A = -I + N\)으로 쓰면 \(N^2 = 0\)이라 \(A^n = (-1)^n (I - nN)\)이고, 정지 상태에서 놓은 공의 위치는 \(x_n = (-1)^n x_0 (1 + 2n)\)입니다. 진폭이 걸음마다 \(2x_0\)씩, 걸음 수에 비례해 늘어납니다. 곱해져 커지는 폭발보다 느릴 뿐 버티지 못합니다. 0.5초(25걸음) 뒤에는 0.1m가 5.1m가 됩니다(2026-12-08에 확인. 같은 장면을 MuJoCo 4.0.1에서 timestep 0.02초로 돌려도 5.1m이고, 2초 뒤에는 20.1m입니다).</p>
+<p>\(h = 0.021\)이면 \(h\omega = 2.1\), 고윳값은 \(-1.877\)과 \(-0.533\)입니다. 음수라서 걸음마다 부호가 바뀌고(지그재그), 크기가 1.877배씩 커집니다. 0.5초는 24걸음이고 \(1.877^{24} \approx 3.7 \times 10^6\)이라 처음 0.1m가 수십만 m까지 커집니다. 이 행렬 \(A\)를 그대로 24번 곱해 보면 가장 먼 거리가 \(7.859 \times 10^5\)m로 MuJoCo 출력과 똑같이 나옵니다(이번에 확인. 0.002초와 0.019초도 0.1005m, 0.3202m로 같음). MuJoCo의 기본 적분기가 정확히 이 계산이라는 뜻입니다.</p>
 <p><strong>수학: 0.32m는 어디서 나오나(보충, 이번에 확인).</strong> \(\lvert h\omega\rvert &lt; 2\)이면 이 방법은 정확한 에너지 대신 조금 찌그러진 양</p>
 <div class="math">\[Q = \omega^2 x^2 - h\omega^2 x v + v^2\]</div>
 <p>를 정확히 지킵니다(\(A\)를 곱해도 \(Q\)가 그대로임을 대입해 확인할 수 있습니다). \(v = 0\), \(x = x_0\)에서 출발한 점은 이 타원 위를 돌고, 타원에서 가장 큰 \(x\)는</p>
 <div class="math">\[x_{\max} = \frac{x_0}{\sqrt{1 - (h\omega)^2/4}}\]</div>
-<p>입니다. \(h = 0.002\)이면 \(0.1/\sqrt{0.99} = 0.1005\)m, \(h = 0.019\)이면 \(0.1/\sqrt{1 - 0.9025} = 0.320\)m로 출력과 같습니다. 0.019초는 "폭발은 안 하지만 숫자는 이미 엉터리"인 상태입니다.</p>
+<p>입니다. \(h = 0.002\)이면 \(0.1/\sqrt{0.99} = 0.1005\)m, \(h = 0.019\)이면 \(0.1/\sqrt{1 - 0.9025} = 0.320\)m로 출력과 같습니다. 0.019초는 "폭발은 안 하지만 숫자는 이미 엉터리"인 상태입니다. 경계에 다가갈수록 타원이 길어져서 \(h = 0.0199\)초이면 1.001m입니다. \(h\omega = 2\)에서는 \(Q = (\omega x - v)^2\)이라 닫힌 타원이 두 평행선으로 바뀌고, 점이 그 선을 따라 멀어집니다.</p>
 <p>슬라이드의 "한 칸의 한계 0.020초 = 떠는 시간의 약 1/3"은 \(\dfrac{2/\omega}{2\pi/\omega} = \dfrac{1}{\pi} \approx 0.32\)입니다.</p>
 <p>실제 장면에서는 이 "가장 빠른 떨림"이 어디 숨어 있는지 알기 어렵습니다. 단단한 접촉, 가벼운 부품에 센 액추에이터, 큰 kp가 모두 빠른 떨림을 만듭니다. 원고의 실전 규칙: <strong>기본값 0.002초에서 시작하고, 키울 때는 조금씩 키우며 결과가 그대로인지 확인한다.</strong></p>
 <p><strong>implicitfast로 고쳐질까(학습자 실험).</strong> 슬라이드 41은 고치는 법으로 "timestep을 줄이거나 implicitfast"를 적었습니다. 학습자가 b19에 <code>integrator="implicitfast"</code>를 넣어 돌린 결과는 0.101m, 0.32m, 7.86e+05m로 바뀌지 않았습니다. implicitfast는 속도에 비례하는 힘(감쇠, kv)을 다음 걸음의 속도로 계산해 안정하게 만드는 방법이라, 위치에 비례하는 용수철 힘만 있는 이 장면에서는 기본 Euler와 같은 계산이 됩니다. 이 장면은 timestep을 \(2/\omega\)보다 작게 하는 것이 답입니다.</p>
@@ -1182,7 +1183,7 @@ for shoulder_deg, elbow_deg in targets_deg:
         tip_path.append(data.site("tip").xpos[:2].copy())</code></pre></div>
 <p>실행 출력:</p>
 <div class="code" id="code-b23_arm_points.py" data-file="04-mujoco-basics/b23_arm_points.py"></div>
-<figure class="fig"><img src="img/arm_points.png" alt="목표 자세를 차례로 보낼 때 관절 각도와 손끝 궤적" loading="lazy"><figcaption><code>arm_points.png</code> 목표 자세를 차례로 보낼 때 관절 각도와 손끝 궤적</figcaption></figure>
+<figure class="fig"><img src="img/arm_points.png" alt="목표 자세를 차례로 보낼 때 관절 각도와 손끝 궤적" width="1800" height="720" loading="lazy"><figcaption><code>arm_points.png</code> 목표 자세를 차례로 보낼 때 관절 각도와 손끝 궤적</figcaption></figure>
 <ul><li>네 목표 모두 1초 안에 0.1mm 안으로 도착했습니다. 이 팔은 수평면에서 움직여(z축 경첩) 중력이 관절을 처지게 하지 않으므로 16차시의 처짐이 없습니다.</li><li><code>.copy()</code>가 없으면 리스트의 모든 칸이 마지막 값이 됩니다. <code>data.site("tip").xpos</code>는 MuJoCo 메모리를 가리키는 창(view)이라 값이 계속 바뀌기 때문입니다.</li><li>상자는 그대로입니다(팔이 상자 쪽으로 가지 않음).</li></ul>
 <p><strong>왜 길이 곡선인가(슬라이드 45, 원고 설명을 풀어 쓴 것).</strong> 관절 각도로 목표를 주면 두 관절이 따로따로 목표에 다가가고, 손끝은 그 결과를 3장의 순기구학으로 옮긴 자리라서 직선이 되지 않습니다. 손끝 속도는 3장의 \(v = J(q)\,\dot q\)이고, 출발 자세 \(q = (0, 0)\)에서는</p>
 <div class="math">\[J(0, 0) = \begin{bmatrix} -L_1 s_1 - L_2 s_{12} &amp; -L_2 s_{12} \\ L_1 c_1 + L_2 c_{12} &amp; L_2 c_{12} \end{bmatrix}_{q=0} = \begin{bmatrix} 0 &amp; 0 \\ 0.55 &amp; 0.25 \end{bmatrix}\]</div>
@@ -1208,7 +1209,7 @@ if model.geom("floor").id in touching:
     events.setdefault("floor", data.time)</code></pre></div>
 <p>실행 출력:</p>
 <div class="code" id="code-b24_arm_push.py" data-file="04-mujoco-basics/b24_arm_push.py"></div>
-<figure class="fig"><img src="img/arm_push_frames.png" alt="팔이 상자를 밀어 탁자 밖으로 떨어뜨리는 장면" loading="lazy"><figcaption><code>arm_push_frames.png</code> 팔이 상자를 밀어 탁자 밖으로 떨어뜨리는 장면</figcaption></figure>
+<figure class="fig"><img src="img/arm_push_frames.png" alt="팔이 상자를 밀어 탁자 밖으로 떨어뜨리는 장면" width="1560" height="900" loading="lazy"><figcaption><code>arm_push_frames.png</code> 팔이 상자를 밀어 탁자 밖으로 떨어뜨리는 장면</figcaption></figure>
 <ul><li>마지막 높이 0.03m는 한 변 6cm 상자가 바닥에 놓인 높이, y = 0.461m는 탁자 가장자리 0.35m 바깥입니다.</li><li>프레임 격자(0.0, 0.4, 0.9, 1.2, 1.5, 2.5초)를 보면 팔이 상자를 탁자 가장자리까지 끌고 가고, 상자가 떨어진 뒤에도 팔은 계속 돌아 100°에서 멈춥니다. 이 PC에서 렌더링이 정상으로 나왔습니다(제목의 "초"만 글꼴 문제로 □).</li><li><code>상자와_닿은_것</code>은 접촉 목록에서 상자가 들어간 짝만 골라 상대 번호를 모읍니다. <code>{c.geom1, c.geom2}</code> 집합을 쓰면 상자가 geom1인지 geom2인지 신경 쓸 필요가 없습니다. 슬라이드 46은 같은 일을 <code>other = c.geom2 if c.geom1 == block else c.geom1</code>로 적었습니다.</li><li><code>dict.setdefault</code>는 키가 없을 때만 값을 넣으므로 "처음 닿은 시각"이 한 번만 기록됩니다.</li><li>이런 "누가 누구와 닿았나" 코드는 15장에서 그리퍼가 물건을 제대로 잡았는지 확인할 때 그대로 씁니다.</li><li><code>python v01_viewer_pendulum.py --arm</code>은 같은 제어를 뷰어 창에서 보여 줍니다. 창 없이(<code>--headless</code>) 5초 돌린 상자 위치도 [0.194 0.461 0.03]으로 같습니다.</li></ul>
 <p>슬라이드 46의 비교표(천천히 대 한 번에)를 다시 돌려 확인했습니다.</p>
 <div class="tbl"><table><thead><tr><th></th><th>천천히(2초)</th><th>한 번에(<code>ratio = 1.0</code>)</th></tr></thead><tbody><tr><td>팔이 닿음</td><td>0.304초</td><td>0.022초</td></tr><tr><td>바닥에 닿음</td><td>1.362초</td><td>0.418초</td></tr><tr><td>상자 마지막 위치</td><td>(0.194, 0.461, 0.03)</td><td>(−0.069, 1.571, 0.03)</td></tr></tbody></table></div>
@@ -1297,7 +1298,7 @@ if model.geom("floor").id in touching:
 <details class="quiz"><summary>16. 책상 위에 놓인 IMU의 가속도계는 무엇을 읽나요? 떨어지는 중에는?</summary><div class="ans">위쪽으로 +9.81m/s²(바닥이 떠받치는 힘). 떨어지는 중에는 0.</div></details>
 <details class="quiz"><summary>17. touch 센서를 크기 없는 사이트에 달면 어떻게 되나요?</summary><div class="ans">사이트 부피 안의 접촉만 세므로 늘 0을 읽습니다. 접촉면을 덮는 부피 있는 사이트를 달아야 합니다.</div></details>
 <details class="quiz"><summary>18. 0.45m 높이에서 바닥면이 떨어지기 시작한 상자가 바닥에 닿는 시각을 식으로 구하면? MuJoCo는 왜 한 걸음 늦게 알려 주나요?</summary><div class="ans">\(t = \sqrt{2 \times 0.45 / 9.81} = 0.303\)초. mj_step 뒤의 접촉 목록은 걸음 시작 때 찾은 것인데 시각은 이미 한 걸음 지났고, 걸음 사이에 이미 파고든 뒤에 발견되기 때문입니다.</div></details>
-<details class="quiz"><summary>19. 강성 40000N/m, 질량 1kg 용수철을 기본 Euler로 돌릴 때 폭발하지 않는 가장 큰 timestep은?</summary><div class="ans">\(\omega = \sqrt{40000/1} = 200\)rad/s, \(h \le 2/\omega = 0.01\)초.</div></details>
+<details class="quiz"><summary>19. 강성 40000N/m, 질량 1kg 용수철을 기본 Euler로 돌릴 때 timestep이 얼마보다 작아야 버티나요? 그 값 그대로 돌리면 어떻게 되나요?</summary><div class="ans">\(\omega = \sqrt{40000/1} = 200\)rad/s이므로 \(h &lt; 2/\omega = 0.01\)초여야 합니다. 0.01초 그대로는 \(h\omega = 2\)라 고윳값이 \(-1\) 하나로 겹치고, 진폭이 걸음 수에 비례해 늘어나서 버티지 못합니다. 0.1m 당겼다 놓으면 위치가 0.1, −0.3, 0.5, −0.7m로 걸음마다 0.2m씩 커지고 0.5초 뒤 10.1m입니다(2026-12-08에 MuJoCo 4.0.1로 확인).</div></details>
 <details class="quiz"><summary>20. b19에 <code>integrator="implicitfast"</code>를 넣으면 0.021초의 폭발이 사라지나요? 이유는?</summary><div class="ans">사라지지 않습니다(학습자 실험에서 같은 숫자). implicitfast는 속도에 비례하는 힘만 다음 속도로 계산하는데, 이 장면의 힘은 위치에 비례하는 용수철 힘뿐입니다. timestep을 줄여야 합니다.</div></details>
 <details class="quiz"><summary>21. \(m = 1\), \(k_v = 300\), \(h = 0.01\)에서 Euler가 터지는 이유를 한 줄 식으로 보이세요.</summary><div class="ans">\(v_{k+1} = (1 - hk_v/m)v_k = (1 - 3)v_k = -2v_k\). 걸음마다 크기가 2배.</div></details>
 <details class="quiz"><summary>22. 팔장면의 받침 원기둥에 <code>contype="0" conaffinity="0"</code>을 준 이유는?</summary><div class="ans">받침 원기둥이 위팔 캡슐과 겹치는데, 관절 없는 받침은 세계와 한 덩어리라 부모-자식 충돌 거르기가 적용되지 않습니다. 그대로 두면 시작부터 접촉이 생겨 어깨가 굼떠집니다(0.3초 뒤 59.4° 대신 55.5°).</div></details>
@@ -3478,7 +3479,7 @@ $ python -m pytest test_v01_viewer.py test_v02_control_loop.py test_v03_v05.py
   /* ---------- 17차시: timestep explosion of a stiff spring ---------- */
   function timestep(el) {
     const { box, side } = shell(el, 'timestep 폭발 관찰기', '1 kg 공을 k = 10000 N/m 용수철에 달고 0.1 m 당겼다 놓습니다. 0.5초 동안의 걸음을 점으로 찍습니다.',
-      { note: '한 걸음은 \\(\\begin{bmatrix}x\\\\v\\end{bmatrix}_{n+1} = \\begin{bmatrix}1-h^2\\omega^2 & h\\\\ -h\\omega^2 & 1\\end{bmatrix}\\begin{bmatrix}x\\\\v\\end{bmatrix}_n\\)입니다. \\(h\\omega < 2\\)이면 고윳값의 크기가 1이라 진폭이 \\(x_0/\\sqrt{1-(h\\omega)^2/4}\\) 안에 머물고, 넘으면 크기가 1보다 큰 고윳값 때문에 걸음마다 커집니다. 여기서 \\(\\omega = 100\\)이라 경계는 h = 0.02 s입니다.' });
+      { note: '한 걸음은 \\(\\begin{bmatrix}x\\\\v\\end{bmatrix}_{n+1} = \\begin{bmatrix}1-h^2\\omega^2 & h\\\\ -h\\omega^2 & 1\\end{bmatrix}\\begin{bmatrix}x\\\\v\\end{bmatrix}_n\\)입니다. \\(h\\omega < 2\\)이면 고윳값의 크기가 1이라 진폭이 \\(x_0/\\sqrt{1-(h\\omega)^2/4}\\) 안에 머물고, 넘으면 크기가 1보다 큰 고윳값 때문에 걸음마다 커집니다. \\(h\\omega = 2\\)이면 고윳값이 \\(-1\\) 하나로 겹쳐 진폭이 걸음마다 \\(2x_0\\)씩 늘어납니다. 여기서 \\(\\omega = 100\\)이라 경계는 h = 0.02 s이고, 0.02 s 그대로는 버티지 못합니다.' });
     const { ctx, fit } = canvasIn(box);
     const hIn = slider(side, '걸음 h (s)', 0.001, 0.025, 0.0005, 0.002, (v) => v.toFixed(4));
     const out = readout(side);
@@ -3766,6 +3767,15 @@ $ python -m pytest test_v01_viewer.py test_v02_control_loop.py test_v03_v05.py
     wide.addEventListener('change', sync);
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.code[data-file]').forEach(renderCodeBlock);
     // short Python snippets from the notes get the same colouring as the code blocks
@@ -3785,8 +3795,9 @@ $ python -m pytest test_v01_viewer.py test_v02_control_loop.py test_v03_v05.py
       if (a) openCode(decodeURIComponent(a.getAttribute('href').slice(1)));
     });
     if (window.initWidgets) window.initWidgets();
-    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again
-    const again = () => { const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again,
+    // unless the reader has moved since the page opened (readerMoved)
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     let tries = 0;                    // give up after about 10 s if the formula library never loads
     // an inline formula wider than its paragraph (phones) gets its own scrolling line
@@ -3890,7 +3901,7 @@ $ python -m pytest test_v01_viewer.py test_v02_control_loop.py test_v03_v05.py
       duration: '시뮬레이션 시간',
       row: (dt, hw) => `timestep ${dt}초, hω ${hw}`,
       stable: '흔들림 유지(hω < 2)',
-      unstable: '폭발(hω > 2)',
+      unstable: '흔들림 커짐(hω ≥ 2)',
       theoryLine: (v) => `이론 최대 ${v}m`,
       farthestNote: (v) => `가장 멀리 ${v}m`,
       xLabel: '시간(초)',
@@ -5067,7 +5078,8 @@ $ python -m pytest test_v01_viewer.py test_v02_control_loop.py test_v03_v05.py
 
   /**
    * Semi-implicit Euler on x'' = -w^2 x with step h: stable when h w < 2, and then the swing grows to at most
-   * x0 / sqrt(1 - (h w / 2)^2); above 2 it grows by |lambda| per step.
+   * x0 / sqrt(1 - (h w / 2)^2). At h w = 2 both eigenvalues are -1 and A cannot be diagonalized, so a swing started
+   * from rest grows by 2 x0 per step; above 2 it grows by |lambda| per step.
    */
   function theory(h, w, x0) {
     const hw = h * w, b = 1 - (hw * hw) / 2;

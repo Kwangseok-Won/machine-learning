@@ -1,6 +1,6 @@
 # ch6 상태: 6장 URDF와 시각화 (24~28차시, 수업일 2026-11-20과 2026-11-23 오전)
 
-갱신 2026-11-26. 단계: 노트(notes), 영문 코드(english), 페이지(page) 모두 완료. 페이지는 https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab (판 2, 위젯 8개 포함, 아래 "페이지(page) 단계" 절).
+갱신 2026-12-02. 단계: 노트(notes), 영문 코드(english), 페이지(page) 모두 완료. 2026-12-02의 fix:ch56 단계가 ROS 예제를 모두 WSL의 수업 컨테이너에서 돌려 페이지의 대역 출력을 컨테이너 출력으로 바꿨습니다(맨 아래 절). 페이지는 https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab (판 2, 위젯 8개 포함, 아래 "페이지(page) 단계" 절).
 
 ## 끝난 것
 
@@ -11,16 +11,16 @@
 
 ## 다음 단계가 알아야 할 것
 
-- **실행 환경:** 이 PC에는 Docker, ROS 2, `check_urdf`가 없습니다. `C:/opt/sesac/robotics/.venv`는 리눅스용이라 못 씁니다. 스크래치에 `uv venv --python 3.14` 후 `uv pip install mujoco==4.0.1 numpy==2.5.5 matplotlib==3.11.2 pillow==13.0.0 scipy==1.18.1 urdf-parser-py==0.0.4 xacro==2.1.1`로 만들었습니다(urdf-parser-py와 xacro는 PyPI 판이고 ROS 판과 다르지만 출력은 원고와 같았음). 주의 셋: Git Bash에서 `PATH`에 venv의 `Scripts`를 넣을 때 `C:/...` 대신 `/c/...`로 적어야 `xacro`를 찾습니다. `python -I`로 돌리면 `PYTHONUTF8`이 무시되어 xacro 출력(한글 주석)을 cp949로 읽다 멈추니 `-I -X utf8`을 씁니다. 원본 `b07`, `b08`은 `read_text()`에 인코딩이 없어 UTF-8 모드가 아니면 멈춥니다(이 PC는 사용자 환경 변수 `PYTHONUTF8=1`).
-- **이 PC에서 도는 파일(수업 판 그대로 확인):** `b01`, `b03`, `b06`, `b07`, `b08`, `b09`, `b11`, `b21`, `b24`, `lab25_host.py`, 그리고 `b04`의 urdf_parser_py 부분, `b10`의 xacro 부분. 나머지(`b02`, `b05`, `b12`~`b19`, `b22`, `b25`, `lab24`, `lab26`~`lab28`, `팔보기.launch.py`)는 rclpy, tf2_ros, robot_state_publisher, check_urdf가 필요합니다. 영문판 검증은 도는 파일은 숫자 비교, 나머지는 `py_compile`과 `bash -n`, 그리고 ROS 없는 재현 계산(아래 스크립트)으로 할 수 있습니다.
+- **실행 환경:** 이 PC의 Windows 쪽에는 Docker, ROS 2, `check_urdf`가 없습니다. 셋 다 WSL의 수업 컨테이너에 있고, 2026-12-02에 ROS 예제를 모두 거기서 돌렸습니다(맨 아래 fix:ch56 절). 이 항목의 나머지는 2026-11-26의 Windows 환경 기록입니다. `C:/opt/sesac/robotics/.venv`는 리눅스용이라 못 씁니다. 스크래치에 `uv venv --python 3.14` 후 `uv pip install mujoco==4.0.1 numpy==2.5.5 matplotlib==3.11.2 pillow==13.0.0 scipy==1.18.1 urdf-parser-py==0.0.4 xacro==2.1.1`로 만들었습니다(urdf-parser-py와 xacro는 PyPI 판이고 ROS 판과 다르지만 출력은 원고와 같았음). 주의 셋: Git Bash에서 `PATH`에 venv의 `Scripts`를 넣을 때 `C:/...` 대신 `/c/...`로 적어야 `xacro`를 찾습니다. `python -I`로 돌리면 `PYTHONUTF8`이 무시되어 xacro 출력(한글 주석)을 cp949로 읽다 멈추니 `-I -X utf8`을 씁니다. 원본 `b07`, `b08`은 `read_text()`에 인코딩이 없어 UTF-8 모드가 아니면 멈춥니다(이 PC는 사용자 환경 변수 `PYTHONUTF8=1`).
+- **이 PC에서 도는 파일(수업 판 그대로 확인):** `b01`, `b03`, `b06`, `b07`, `b08`, `b09`, `b11`, `b21`, `b24`, `lab25_host.py`, 그리고 `b04`의 urdf_parser_py 부분, `b10`의 xacro 부분. 나머지(`b02`, `b05`, `b12`~`b19`, `b22`, `b25`, `lab24`, `lab26`~`lab28`, `팔보기.launch.py`)는 rclpy, tf2_ros, robot_state_publisher, check_urdf가 필요합니다. 이 파일들은 2026-12-02에 컨테이너에서 돌렸습니다. 영문판 검증은 도는 파일은 숫자 비교, 나머지는 `py_compile`과 `bash -n`, 그리고 ROS 없는 재현 계산(아래 스크립트)으로 할 수 있습니다.
 - **검산 스크립트(스크래치, 지워질 수 있음):** `C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/ch6/` 아래 `verify_a.py`(24·25차시: 사슬 표, lab24, rpy, MuJoCo euler, 관성, collision 여유, 토크 15가지), `verify_b.py`(26~28차시: xacro, tf2 대신 순기구학, 버퍼 보간, `arm6_tf.npy`와 `trace.csv` 만들기, lab28 세 경우, myCobot 수정 DH와 6자리 오차, 사양 계산, SO-101 파일 검사), `verify_c.py`(MuJoCo `eulerseq`, 팔꿈치 고정, 질량 행렬, lift 범위). 인자는 06-urdf 사본 폴더(그리고 `verify_b.py`는 SO-101 폴더와 출력 폴더). 출력은 같은 곳의 `out/`에 있습니다(`out/vb/tf_tree.png`, `trace.png`는 대체 입력으로 `개정/b20`, `개정/b23`을 돌린 그림, `run/arm6_urdf_mujoco.png`는 `b21` 그림).
 - **SO-101 파일:** 2026-11-26에 `TheRobotStudio/SO-ARM100`(Apache-2.0)에서 `so101_new_calib.urdf`, `so101_old_calib.xml`, `so101_old_calib.urdf`를 스크래치 `so101_dl/`에 받아 표와 토크 숫자를 확인만 했습니다. 저장소에는 복사하지 않았습니다.
 - **28보강 폴더(새로 생김):** 보강 교안이 `06-urdf/개정/28보강/`이라고 적은 강사의 계산·그림 도구가 2026-11-26 18:05에 `src/06-urdf/로봇 기초 5일차 28보강 코드/`로 들어왔습니다(학습자가 넣음, 커밋 안 됨, 이 노트 작업 도중). 스크래치 사본 `b28/`에서 `so101_토크.py`(모델 경로만 바꿈, 실행기는 스크래치 `run_b28_torque.py`), `그림_ik_단계.py`, `그림_dh.py`, `그림_dh_단계.py`를 돌려 숫자가 같음을 확인하고 노트에 반영했습니다. `렌더_28.py`, `그림_만들기_28.py`, `mycobot_메시변환.py`, `so101_계산.py`는 `/tmp/soarm`, `/tmp/myros2` 클론과 메시가 필요해 돌리지 않았습니다. 영문 단계에서 옮길지는 정해야 합니다(수업 예제가 아니고 보강 교안의 그림 도구).
 - **영문 코드:** 노트 0절의 대응표를 따르세요. 위치 제안: `self-study/robotics/en/06-urdf/`, 강사의 `개정/` 파일은 `revised/`. `회전도구.py`와 `팔도구.py`는 3장 파일과 git 해시가 같으니 `en/03-kinematics/`의 `rotation_tools.py`, `arm_tools.py` 내용을 쓰고 첫 줄만 v3c06 주소로 바꾸면 됩니다. `URDF읽기` 별명 대신 `import urdf_parser_py.urdf as urdf_parser`를 제안했습니다. XML 주석, 셸 스크립트 안의 한글 파일 이름과 `echo` 문구도 바꿉니다. 원격 v3c06과 같은 파일은 32개(`b01`~`b23`과 도우미 9개)이고, `마이코봇URDF.py`, `b24`, `b25`, `lab24`~`lab28`, `개정/` 파일은 교재 저장소에 없는 수업용 파일입니다(링크 대신 그 설명을 붙일 것).
 - **페이지에서도 바로잡을 것:** 원고 6.10절 끝의 "반지름 0.15m면 닿지 않는 점이 생긴다"(실제로는 모두 닿고 0.18m부터 못 닿음), 날짜 번호(교안 "5일차", `b00` "4일차", "2일차"는 책 3·4장), 절 번호(슬라이드 6.10 DH, 6.11 실습, 6.12 정리 대 원고 6.10 실습, 6.11 정리), 보강 12의 0.27 kg(계산 0.265), 보강 9의 40.7 cm(수평 거리), 슬라이드 46의 정비례 표현, `read_text()` 인코딩.
-- **ROS 예제의 출력 출처:** 노트는 원고 출력, 슬라이드 출력, 강사가 lab 파일에 적은 기대 출력을 구분해 적었습니다. 페이지에서도 "원고 출력"과 "직접 실행"과 "ROS 없이 재현"을 구분해 주세요.
+- **ROS 예제의 출력 출처:** 노트는 원고 출력, 슬라이드 출력, 강사가 lab 파일에 적은 기대 출력을 구분해 적었습니다. 페이지에서도 "원고 출력"과 "직접 실행"과 "ROS 없이 재현"을 구분해 주세요. 2026-12-02부터 페이지는 대역 출력 대신 컨테이너 출력을 보입니다(fix:ch56 절).
 - **위젯 제안:** 노트의 "위젯 제안" 절에 10개와 검증 값이 있습니다(rpy 비교, 두관절팔 사슬, 원기둥 관성, collision 여유, 토크 표, lookup 순서, 버퍼 시간, myCobot DH, 3관절 팔 원, 서보 계산).
-- **영문 코드에서 페이지 단계가 알 것:** (1) `outputs/ros_standin/`은 ROS가 아닌 대역(stand-in) 위에서 돌린 출력입니다. 숫자는 원고와 같지만 check_urdf 줄(`b04`, `lab24`, "(stand-in)" 표시), `b18`의 경고와 예외 문구, `b17`의 외삽 오류 문구는 대역이 만든 글입니다. 페이지에서는 "원고 출력"을 먼저 보이고, 이것은 "ROS 없이 재현"으로만 표시하세요. `outputs/tf_tree.png`, `trace.png`도 대역 데이터로 그린 그림입니다. (2) 보강 그림은 `outputs/supplement28/fig/`(13장)와 렌더 2장입니다. SO-101 공식 사진 두 장은 스크래치에서만 만들었고 저장소에 없습니다. (3) 개정 교안 그림 F1~F16의 영문판은 `outputs/revised/fig/`에 있습니다. (4) URDF·xacro 파일은 1행이 XML 선언이라 원본 표시("English rewrite of ...")가 2행 주석 맨 앞에 있습니다. 첫 줄만 읽는 빌드 코드는 이 파일들을 따로 다뤄야 합니다. (5) 비교 도구와 ROS 대역, 받은 SO-101·myCobot 파일, 메시 변환용 venv는 스크래치 `C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/ch6en/`(`tools/`, `mock/`, `dl/`, `venv_mesh/`, 마지막 실행 기록 `final_log_kept.txt`)에 있고 지워질 수 있습니다.
+- **영문 코드에서 페이지 단계가 알 것:** (1) `outputs/ros_standin/`은 ROS가 아닌 대역(stand-in) 위에서 돌린 출력입니다. 숫자는 원고와 같지만 check_urdf 줄(`b04`, `lab24`, "(stand-in)" 표시), `b18`의 경고와 예외 문구, `b17`의 외삽 오류 문구는 대역이 만든 글입니다. 페이지에서는 "원고 출력"을 먼저 보이고, 이것은 "ROS 없이 재현"으로만 표시하세요. 2026-12-02부터는 페이지에 싣지 않습니다(컨테이너 출력으로 바꿈). `outputs/tf_tree.png`, `trace.png`도 대역 데이터로 그린 그림입니다. (2) 보강 그림은 `outputs/supplement28/fig/`(13장)와 렌더 2장입니다. SO-101 공식 사진 두 장은 스크래치에서만 만들었고 저장소에 없습니다. (3) 개정 교안 그림 F1~F16의 영문판은 `outputs/revised/fig/`에 있습니다. (4) URDF·xacro 파일은 1행이 XML 선언이라 원본 표시("English rewrite of ...")가 2행 주석 맨 앞에 있습니다. 첫 줄만 읽는 빌드 코드는 이 파일들을 따로 다뤄야 합니다. (5) 비교 도구와 ROS 대역, 받은 SO-101·myCobot 파일, 메시 변환용 venv는 스크래치 `C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/ch6en/`(`tools/`, `mock/`, `dl/`, `venv_mesh/`, 마지막 실행 기록 `final_log_kept.txt`)에 있고 지워질 수 있습니다.
 
 ## 페이지(page) 단계 (2026-11-26)
 
@@ -36,13 +36,13 @@
 
 ## 확인하지 못한 것
 
-- ROS가 필요한 예제의 실제 출력(Docker, ROS 2 없음). `b25`의 check_urdf 출력은 원고와 슬라이드 어디에도 없습니다.
+- 2026-12-02에 해결: ROS가 필요한 예제의 실제 출력을 컨테이너에서 얻었습니다. `b25`의 check_urdf 출력은 원고와 슬라이드에 없고, 이제 `../en/06-urdf/outputs/b25_mycobot_check.txt`에 있습니다.
 - 24차시와 27차시를 다룬 날(수업 진도 정리에 항목이 없음). 28차시를 11-23 오전에 보강 교안으로 다뤘다는 것은 그 정리로 확인했습니다(2026-11-26).
-- "412.67과 281.45가 pymycobot의 손끝 한계값과 같다"(pymycobot 없음), SO-101 URDF를 robot_state_publisher로 띄우면 KDL 경고가 나온다는 원고의 말.
+- SO-101 URDF를 robot_state_publisher로 띄우면 KDL 경고가 나온다는 원고의 말. ("412.67과 281.45가 pymycobot의 손끝 한계값과 같다"는 2026-12-02에 lyrical-sys 이미지의 pymycobot 4.0.7로 확인했습니다.)
 - `개정/그림_만들기.py`, `그림_만들기2.py`는 돌리지 않았습니다(F4, F16 계산만 재현). `그림_만들기.py`는 예제가 `06-urdf/src/`에 있다고 가정해 이 저장소 배치에서는 그대로 돌지 않아 보입니다(코드를 읽고 판단).
 - 슬라이드 그림은 pdftotext로 뽑은 글과 캡션으로 읽었고, 그림 자체는 열어 보지 않았습니다. DH 단계 그림의 축 방향은 직접 계산으로 확인했습니다.
 - RViz 화면(창을 띄울 수 없음).
-- 영문 코드 단계: ROS가 필요한 영문판 파일을 진짜 ROS에서 돌리지 못했습니다(대역으로만 확인). `tf_tools.ArmClient`의 속성 이름(`publisher`, `buffer`, `listener`)이 rclpy `Node`의 속성과 겹치지 않는지는 확인하지 못했습니다. `개정/그림_만들기.py`가 수업 저장소 배치에서 그대로 돌지 않는다는 노트 0절의 판단은 맞았습니다(`src/` 배치를 만들어 돌림). 노트 0절의 그 문장은 고치지 않았습니다.
+- 영문 코드 단계: ROS가 필요한 영문판 파일을 진짜 ROS에서 돌리지 못했습니다(대역으로만 확인). 2026-12-02에 컨테이너에서 모두 돌렸고, `tf_tools.ArmClient`의 속성 이름(`publisher`, `buffer`, `listener`)이 rclpy `Node`와 부딪히는 일은 없었습니다. `개정/그림_만들기.py`가 수업 저장소 배치에서 그대로 돌지 않는다는 노트 0절의 판단은 맞았습니다(`src/` 배치를 만들어 돌림). 노트 0절의 그 문장은 고치지 않았습니다.
 
 ## lab:ch6 (2026-11-27 05:05)
 
@@ -68,3 +68,39 @@ lab:ch6가 한 일을 따로 확인했습니다. 고친 것은 그림 하나이�
 - **게시하지 않은 까닭:** 보낼 HTML(`index.html` 162KB, `ch6/index.html` 519KB)을 끝까지 읽어야 하는데 이 단계에서는 그 여유가 없었습니다. 다음 게시 단계가 `ch6/index.html`과 lab:day2:check의 `day2/index.html`을 함께 보내야 합니다. 게시본과의 차이는 위 그림 하나입니다.
 - **확인한 것 그대로:** 코드 블록은 영어입니다(한국어는 첫 줄의 원본 파일 경로뿐). 출력은 `en/06-urdf/outputs`(ROS 대역 출력 포함)와 같습니다. 강의실 그림(`out/*.png`)은 싣지 않았습니다. 함께 보기 상자 5개의 목적지는 모두 `site/anchors.json`에 있고, 아직 합류하지 않은 5장, 7장 링크는 원래 주소(새 탭)입니다. 내비게이션은 6장을 지금 페이지로 표시합니다.
 - **알려 둘 것:** 사본의 `lessons.json`에는 28보강 폴더 파일 8개가 "사본에 없음"으로 있습니다. 페이지 실험실 블록에는 나오지 않고, 그 파일들의 영문판 코드 블록은 28차시 절에 있습니다.
+
+## fix:ch56 (2026-12-02, 컨테이너 실행)
+
+ROS 2는 이 PC의 WSL 안 Docker에서 돕니다(2026-12-01에 학습자가 알려 줌). 이 단계는 6장의 ROS 예제를 모두 수업 컨테이너에서 돌리고, 페이지가 대역 출력 대신 그 출력을 보이게 고쳤습니다. 사이트에는 아직 넣지 않았습니다(아래 "사이트").
+
+- **돌린 것:** 컨테이너 예제 24개 파일(lab28은 세 경우, 모두 26번)의 영문판과 수업 판(커밋 `cf9b115`, 이 파일들은 HEAD와 같음): `b01`~`b06`, `lab24`, `b09`~`b19`, `lab26`, `lab27`, `b22`, `b24`, `b25`, `lab28`. 이미지 `python-book-ros:lyrical`, 수업의 `개정/b00_docker_run_windows.ps1`과 같은 꼴(`--network none`, 사본을 `/src:ro`, 결과 폴더를 `/out`, `-w /out`)로 예제마다 새 컨테이너, 2026-12-02 07:33~07:38(KST). 모두 종료 코드 0이고 두 판이 찍은 숫자가 같습니다. 저장 파일(`arm6_tf.npy`, `trace.csv`, lab28의 CSV 셋)도 두 판이 바이트까지 같습니다. 이 이미지에는 `check_urdf`가 있습니다. 표준 오류는 없었습니다.
+- **원고와 비교:** 원고 블록이 있는 18개 예제의 모든 줄이 같고, `b13`의 최대 차이 한 숫자만 다릅니다(원고 4.4e-16, 실행 5.6e-16, 수업 판도 5.6e-16). `b22`는 원고와 같은 1.7e-16과 2.2e-16입니다. `b24`는 교안과 같고, `lab24`, `lab26`, `lab27`, `lab28`(세 경우)은 파일 머리의 기대 출력과 같습니다. `b25`의 출력은 새로 얻었습니다(원고, 교안에 없음). `b01`, `b03`, `b06`, `b09`, `b11`, `b24`는 2026-11-26의 Windows 출력과 글자까지 같고, `b10`은 Windows에서 비어 있던 check_urdf 부분이 생겼습니다.
+- **호스트 예제:** `b07`, `b08`, `lab25_host.py`, `b21`을 `python-book-ros:lyrical-sys`(MuJoCo 3.17.0)에서도 돌렸습니다. 앞의 셋은 Windows(MuJoCo 4.0.1)와 글자까지 같고, `b21`은 그 이미지에 Pillow가 없어 첫 import에서 멈춥니다(종료 코드 1, 출력 파일에 남김). 컨테이너의 `b19`, `b22`가 저장한 파일로 `b20`, `b23`을 Windows(공용 수업 환경 RENV)에서 다시 돌리니 출력 글과 `tf_tree.png`, `trace.png`가 대역 입력으로 그린 것과 바이트까지 같았습니다. 그림은 바꾸지 않고 설명만 고쳤습니다.
+- **pymycobot:** lyrical-sys에 깔린 pymycobot 4.0.7의 `robot_info.py`에서 `MyCobot280`(그리고 280의 다른 두 항목)의 `coords_max`가 `[281.45, 281.45, 412.67, 180, 180, 180]`입니다. 노트 0절의 "확인하지 못함"을 고쳤습니다.
+- **바뀐 파일:** `../en/06-urdf/outputs/`(새 txt 19개, `.container.txt` 11개, `container_runs.json`. `ros_standin/`은 그대로 두고 페이지에서 뺌), `../en/06-urdf/README.md`(파일마다의 표시, 대역 절의 첫 문장과 끝, 마지막 두 절), `notes.md`(머리말, 0절의 환경 줄과 "컨테이너 실행" 항목, tf2 차이 줄, 기대 출력 줄, pymycobot 줄, 본문의 출력 출처 문장 9곳, 예제 파일 목록의 표시), `page/build.py`(`RUNS`, `HOST`, `RUN_BY`, `NO_RUN`, `RUN_NOTES`, `output_for`, 그림 설명 둘. 대역용 `OUT_RUNS`와 `OUT_NOTE` 셋을 지움), `page/page.js`(`OUT_LABEL`, `NO_OUT`의 standin, noros 문구를 지우고 빌드가 준 label, note, runby를 그림), `page/page.template.html`(꼬리말), `page/content/00-intro.html`(둘째 문단, 실험실 문장), `page/test_widgets.js`(주석 둘).
+- **페이지:** 컨테이너 출력을 보이는 코드 블록 24개(lab28은 세 실행), 호스트 예제 6개는 Windows 출력과 컨테이너 결과 한 줄, `arm_view.launch.py`는 `b14_launch.sh`로 이어 주고, `revised/b00_docker_run_windows.ps1`은 실행하지 않은 까닭을 적습니다. `urdf.html` 508,501바이트.
+- **검사:** `node test_widgets.js` all widget checks passed. `check_page.js urdf.html <폴더> -1 check_widgets_eval.js`(img/와 widgets.js를 폴더에 복사한 뒤): 1280px와 400px, 밝은·어두운 테마 모두 콘솔 오류 0, 수식 366개 오류 0, 가로 스크롤 없음, 코드 블록 49개, 그림 18장, 위젯 8개 반응(빈 자리 3곳은 전과 같음). `b13`과 `arm_view.launch.py`의 출력 부분을 400px 화면 사진으로 보았습니다. ruff는 E501과 전부터 있던 RUF001 2개뿐입니다.
+- **사이트(합류 단계가 할 일):** 키 `ch6`. `site/build_site.py ch6`로 `out/ch6/index.html`을 다시 만들어 게시합니다. 그림과 `widgets.js`는 바뀌지 않았습니다.
+- **남은 것:** RViz 화면(창을 띄우지 않음). SO-101 URDF를 robot_state_publisher로 띄우면 KDL 경고가 난다는 원고의 말은 돌려 보지 않았습니다.
+- **작업 파일(스크래치, 지워질 수 있음):** `C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/next/fix-ch56/`: 사본 `en6`, `ko6`, 실행 결과 폴더 `run/`, 다시 그린 그림 `host6/`, pymycobot 조회 `res/pym/`, 나머지는 5장과 같음.
+
+## check:A (2026-12-02, 10:00~10:40)
+
+- 다시 돌린 것: 영문판 `b13`, `b25`를 새 스크래치 사본에서 수업 이미지의 새 컨테이너로(`/src` 읽기 전용, `/out`) 돌렸고 출력이 `../en/06-urdf/outputs/`의 것과 바이트까지 같았습니다(`b13` 5.6e-16). `lyrical-sys`의 `b21`은 `No module named 'PIL'`로 멈추는 것이 같았고, pymycobot 4.0.7의 `MyCobot280` `coords_max`도 다시 확인했습니다. 고친 것 셋: `notes.md` 28차시의 "(pymycobot이 없어 확인 못 함)"을 0절과 같게 확인한 사실로 바꿈(페이지에 나오는 문장), `page/build.py`의 `RUN_NOTES["b14_launch.sh"]` "이 예제만 새 컨테이너에서"를 "이번에는 예제마다 새 컨테이너에서"로(모든 예제가 새 컨테이너였음), `../en/06-urdf/README.md`의 "표준 오류는 없었습니다"를 lyrical의 26번으로 한정(`b21`의 실행에는 표준 오류가 있음). 다시 빌드한 `urdf.html`은 508,782바이트이고 `test_widgets.js`와 Edge 검사(수식 366개 오류 0, 남은 TeX 0)를 통과했습니다. 기록: `R/team/STATE.md`의 "check:A" 절.
+
+## toc:apply: 그림에 폭과 높이를 적음 (2026-12-03)
+
+`workflow/toc-fix.js`의 셋째 단계입니다. 진행 기록은 `workflow/progress/toc-apply.md`입니다.
+
+- **까닭:** 목차를 처음 누르면 목적지보다 앞에 멈췄습니다(팀 페이지 8일차는 776x440 틀에서 1,246 px 모자람). 이 페이지의 그림(`img loading="lazy"`)에 폭과 높이가 없어서, 부드러운 스크롤 도중에 지나가는 그림이 불러와지며 0 px에서 커지고 절을 아래로 밀었습니다. 스크롤은 누를 때 정한 자리에서 멈춥니다. 진단과 독립 점검은 스크래치의 `toc-fix/toc-diagnose/report.md`와 `toc-fix/toc-verify/report.md`에 있습니다.
+- **고친 것:** `page/build.py`의 `image_size()`가 그림 파일의 머리(PNG의 IHDR, GIF의 화면 크기)에서 크기를 읽고, 빌드가 `<img>`에 `width`와 `height`를 적습니다. 다른 꼴의 그림 파일을 만나면 빌드가 멈춥니다. CSS의 `width:100%;height:auto`는 그대로라서, 그림이 다 온 뒤의 화면은 전과 같습니다. 새 빌드는 크기 쌍 18개를 빼면 전과 바이트까지 같습니다. 사이트 사본 `SP/site/out/ch6/index.html`도 같습니다. `SP/site/test_site.py`의 새 검사(`check_image_boxes`)가 사이트의 그림마다 폭과 높이를 봅니다.
+- **확인:** `page/test_widgets.js` 통과. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
+- **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
+- **린트:** `ruff check`에서 늘어난 것은 줄 길이(E501) 경고뿐입니다(3줄).
+
+2026-12-10 용어 기준(HB Robotics Knowledge Base, `SP/hbkb/terms.md`)에 맞춰 영어 용어 11곳을 고쳤습니다: 노트의 우리 문장에서 좌표 변환 체계를 뜻하는 tf를 TF로(959, 999, 1064, 1093, 1110행, 1458행 두 곳, 1468, 1489, 1697, 1707행. 1697행과 1707행은 페이지에 나오지 않습니다). 제목 "6.8 tf로 받은 좌표계를 그림으로"(앵커가 걸려 있음), 슬라이드를 옮긴 줄과 상자(1180, 1401, 1545, 1546행, `content/add/s27-summary.html`, `s28-goals.html`, `s28-summary.html`), 토픽 이름 `/tf`, 코드 이름(`tf도구`, `tf_tools`, `tf_tree.png`)과 `page/build.py` 246행의 실습 칸 이름은 그대로입니다. 다시 빌드한 `urdf.html`은 이 아홉 곳과 실습 키트의 글 한 곳(`R/lab/strings.js`, 커밋 `eb45e84`의 "흔들림 커짐(hω ≥ 2)". 커밋된 페이지에는 아직 "폭발(hω > 2)"이 있었습니다)이 바뀌었고 id는 그대로이며, `node test_widgets.js`는 통과했습니다.
+
+## 사이트 판 44: 페이지가 스스로 절로 뛰는 때 (2026-12-10, 메인 세션)
+
+- `page/page.js`의 `again()`은 문서를 읽은 뒤와 MathJax가 수식을 다 그린 뒤 주소의 절로 다시 뜁니다. 이제 읽는 사람이 휠, 터치, 포인터, 마우스, 키를 쓴 뒤나 주소가 다른 곳을 가리키게 된 뒤에는 뛰지 않습니다. 전에는 처음 몇 초 안에 스크롤하면 절로 끌려갔고, 그 사이에 목차를 누르면 수백에서 수천 px 모자라게 섰습니다. 판 44 전의 독립 검토가 찾았습니다(`site/REVIEW.md`의 "판 44").
+- 페이지를 다시 빌드했고, 바뀐 것은 이 스크립트뿐입니다. 사이트 사본은 `site/out`에서 판 44로 게시했습니다.

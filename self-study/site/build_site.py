@@ -5,8 +5,11 @@ python build_site.py [key ...]
 Builds the main page (always) and the named pages (default: every page marked joined in pages.json) from their
 standalone builds, and writes SP/site/out/ and SP/site/publish_files.json:
 
-- out/index.html          the main page (the course index). The Artifact tool adds the publish skeleton to it, so
-                          it stays skeleton-free: its <title> (the site's title) first, then the page.
+- out/index.html          the main page (the course index) inside the publish skeleton (MAIN_SKELETON): a full
+                          document since 2026-12-02. Its <title> (the site's title) is the first thing in the body,
+                          then the page. Until that day the Artifact tool added the skeleton when it published and
+                          the file was written without it; the MCP server that replaced the tool publishes a file
+                          as it is.
 - out/<key>/index.html    every other page as a full document (doctype, charset and viewport metas, the same small
                           reset, theme passing, light and dark tokens), with its own files next to it.
 - out/lab/...             the lab files (recordings, MuJoCo), once for the whole site.
@@ -14,7 +17,8 @@ standalone builds, and writes SP/site/out/ and SP/site/publish_files.json:
 - publish_files.json      {published path: {"from": source, "contentType": type}} for every file in out/ except
                           index.html (the publish file_path), in the map form the Artifact tool's files takes.
 
-Each wrapped page gets the navigation bar (nav.py), its see-also boxes (see_also.py, links.json), links between
+Each wrapped page gets the navigation bar (nav.py), its see-also boxes (see_also.py, links.json), its boxes of links
+to the HB Robotics Knowledge Base after them (kb_refs.py, SP/hbkb/links.json), links between
 pages of the set rewritten to site links, and the lab base path moved to the site root. Stdlib only.
 """
 
@@ -29,6 +33,7 @@ import sys
 from pathlib import Path
 
 import anchors
+import kb_refs
 import nav
 import see_also
 
@@ -45,7 +50,29 @@ FORBIDDEN = {
     "83054d23ccdab37bc6d408522f87a476d88f1b7deecce0ce5663a6616d264b3f",
 }
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+# An artifact address: the form with the slug (the pages published until 2026-12-02), or the short form that the
+# MCP server claude-artifacts reports for an artifact (the page depth, published with it on 2026-12-02).
+ARTIFACT = re.compile(r"^https://claude\.ai/(?:code/artifact/[0-9a-f-]{36}|artifact/[A-Za-z0-9]+)(?:#(.*))?$")
 SKELETON_HEAD = "<!doctype html><html><head><meta charset=utf8>"
+# The document around the main page: byte for byte what the Artifact tool put around out/index.html when it published
+# it (read back from site version 30 on 2026-12-02). The MCP server claude-artifacts, which replaced that tool on
+# 2026-12-02, publishes a file as it is, and a page without doctype, charset and viewport metas would be served that
+# way. So build() writes the main page inside these bytes. check_site.js holds the same string (SKELETON) for a main
+# page that still comes without it; test_site.py compares the two.
+MAIN_SKELETON = (SKELETON_HEAD + '<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+                 "<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);"
+                 "padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}"
+                 "body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;"
+                 "color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>"
+                 "</head><body>")
+MAIN_TAIL = "\n</body></html>"
+# The main page's claude:search description (under 600 characters; it names no person and only what the site shows).
+SEARCH_DESCRIPTION = (
+    "로봇 공학 수업의 장별 자습 페이지, 교안 슬라이드 보기, 수학 기초, 연습 페이지, 시험 대비 예상문제 풀이를 "
+    "한 곳에 묶은 한국어 학습 사이트입니다. 위쪽 막대의 페이지 목록에서 페이지를 골라 읽고, 수업 날짜와 차시별 "
+    "색인에서 교안 쪽으로 가고, 교안 글을 검색합니다. 장마다 코드와 실행 결과, 그림, 수식이 있는 강의 노트 묶음이자 "
+    "문제 풀이집입니다."
+)
 
 CONTENT_TYPES = {
     ".html": "text/html", ".json": "application/json", ".js": "text/javascript", ".css": "text/css",
@@ -73,6 +100,13 @@ def strip_skeleton(text: str) -> str:
     return body
 
 
+def main_document(page: str) -> str:
+    """The main page as the full document that is published; strip_skeleton() gives `page` back."""
+    if page.startswith(SKELETON_HEAD):
+        raise SystemExit("build_site.py: the main page already carries a skeleton")
+    return MAIN_SKELETON + "\n" + page + MAIN_TAIL
+
+
 def outside_raw(html: str):
     """Yield (start, end) spans of `html` outside <script> and <style> elements."""
     pos = 0
@@ -85,14 +119,16 @@ def outside_raw(html: str):
 ATTR = re.compile(r'([^\s=/>]+)(?:\s*=\s*"([^"]*)")?')
 
 
-def _rewrite_tag(tag: str, by_url: dict, joined: set, root: str) -> tuple[str, bool]:
+def _rewrite_tag(tag: str, pages: dict, joined: set, root: str) -> tuple[str, bool]:
     m = re.search(r'\shref="([^"]*)"', tag)
     if not m:
         return tag, False
-    url, _, anchor = m.group(1).partition("#")
-    if url not in by_url:
+    # The address of a page of the set: its own artifact, or the site's deep link for a page that lives only in
+    # the site (nav.page_address writes both forms).
+    hit = nav.split_address(m.group(1), pages) if ARTIFACT.match(m.group(1)) else None
+    if not hit:
         return tag, False
-    page = by_url[url]
+    page, anchor = hit
     new = nav.link_attrs(page, anchor, joined, root)
     kept = []
     for name, value in ATTR.findall(tag[2:-1]):
@@ -106,8 +142,7 @@ def _rewrite_tag(tag: str, by_url: dict, joined: set, root: str) -> tuple[str, b
 
 
 def rewrite_links(html: str, pages: dict, joined: set, root: str) -> tuple[str, int]:
-    """Links to the standalone url of a page of the set become site links (see nav.link_attrs)."""
-    by_url = {page["url"]: page for page in pages["pages"] if page.get("url")}
+    """Links to the address of a page of the set (nav.page_address) become site links (see nav.link_attrs)."""
     parts, count = [], 0
     last = 0
     for start, end in outside_raw(html):
@@ -116,7 +151,7 @@ def rewrite_links(html: str, pages: dict, joined: set, root: str) -> tuple[str, 
 
         def swap(m):
             nonlocal count
-            new, changed = _rewrite_tag(m.group(0), by_url, joined, root)
+            new, changed = _rewrite_tag(m.group(0), pages, joined, root)
             count += changed
             return new
 
@@ -156,7 +191,40 @@ def take_title(html: str) -> tuple[str, str]:
     return html[:m.start()] + html[m.end():], m.group(0).strip()
 
 
-def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dict]:
+DOCUMENT = re.compile(r"\A\s*(?:<!doctype[^>]*>\s*)?<html\b([^>]*)>\s*<head\b[^>]*>(.*?)</head>\s*"
+                      r"<body\b([^>]*)>(.*)</body>\s*</html>\s*\Z", flags=re.DOTALL | re.IGNORECASE)
+OWN_METAS = re.compile(r'<meta\s+charset\b[^>]*>\s*|<meta\s+name="viewport"[^>]*>\s*', flags=re.IGNORECASE)
+
+
+def split_document(text: str) -> dict | None:
+    """A source that is a whole document of its own (doctype, html, head, body), such as a page made outside this
+    kit and kept as it is (the lab copy's loader, key labcopy). Returns its language, title, the rest of its head
+    (the site writes its own charset and viewport metas), the attributes of its body element and the body's
+    content, so that the site copy is one document again. None for a page without a skeleton of its own."""
+    m = DOCUMENT.match(text)
+    if not m:
+        return None
+    head, title = take_title(m.group(2))
+    lang = re.search(r'\slang="([^"]*)"', m.group(1))
+    return {"lang": lang.group(1) if lang else "ko", "title": title, "head": OWN_METAS.sub("", head).strip(),
+            "body_attrs": m.group(3).rstrip(), "body": m.group(4)}
+
+
+def insert_family(html: str, key: str, pages: dict, joined: set, root: str) -> tuple[str, int]:
+    """The family box (nav.family_html) right after the page's first </header>, the end of its title block.
+    Returns (html, 1), or (html, 0) for a page outside every family."""
+    box = nav.family_html(key, pages, joined, root)
+    if not box:
+        return html, 0
+    for start, end in outside_raw(html):
+        found = html.find("</header>", start, end)
+        if found >= 0:
+            cut = found + len("</header>")
+            return html[:cut] + "\n" + box + html[cut:], 1
+    raise SystemExit(f"build_site.py: {key}: a page of a family needs a </header> to put the family box after")
+
+
+def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | None = None) -> tuple[str, dict]:
     """The site copy of page `key` and a report of what changed."""
     known = nav.by_key(pages)
     page = known[key]
@@ -164,11 +232,20 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
     root = "" if main else "../" * page["site_path"].count("/")
     text = strip_skeleton((SP / page["source"]).read_text(encoding="utf-8"))
     report = {"key": key}
+    doc = split_document(text)
+    if doc and main:
+        raise SystemExit(f"build_site.py: {key}: the main page must stay skeleton-free")
+    if doc:
+        text = doc["body"]
+        report["document"] = True
     text, report["links_rewritten"] = rewrite_links(text, pages, joined, root)
     text, report["see_also"] = see_also.insert(text, key, pages, joined, root, links)
+    # After the see-also boxes, so that a section with both shows the see-also box first.
+    text, report["kb_boxes"] = kb_refs.insert(text, key, pages, joined, root, kb_links)
     text, report["lab_rebased"] = rebase_lab(text, page["site_path"].count("/"))
     text, report["slide_links"] = decks_site.link_lab_refs(text, root)
     text, report["strips"] = decks_site.insert_strips(text, key, root)
+    text, report["family"] = insert_family(text, key, pages, joined, root)
     if main and 'id="site-pages"' not in text:
         end = text.find("</header>")
         cut = end + len("</header>") if end >= 0 else first_visible(text)
@@ -176,22 +253,43 @@ def wrap_page(key: str, pages: dict, joined: set, links: list) -> tuple[str, dic
         report["set_list"] = True
     text = anchors.link_units(text)
     bar = nav.nav_html(key, pages, joined, root) + nav.fit_script()
+    if page.get("keeps_nav"):
+        # The page's own script replaces the whole body (the lab copy's loader opens the lab that way): put the bar
+        # back each time, so the way back to the site stays.
+        bar += nav.keep_bar_script()
+        report["keeps_nav"] = True
+    if page.get("site_note"):
+        bar += nav.note_html(page["site_note"])
+        report["site_note"] = True
     script = nav.script(key, pages, joined)
     if "data-code-src" in text or "<pre data-lang=" in text or '<figure class="code">' in text:
         script += f'\n<script defer src="{root}editor.js"></script>'
-    text, title = take_title(text)
+    if doc:
+        title, head, body_attrs, lang = doc["title"], doc["head"], doc["body_attrs"], doc["lang"]
+    else:
+        text, title = take_title(text)
+        head, body_attrs, lang = "", "", "ko"
     cut = first_visible(text)
-    css = nav.CSS + (decks_site.STRIP_CSS if report["strips"] else "")
+    css = nav.CSS + (decks_site.STRIP_CSS if report["strips"] else "") + (kb_refs.CSS if report["kb_boxes"] else "")
+    if page.get("site_css"):
+        # A stylesheet that only the site copy of this page needs (the lab copy: the lab's full-window layout under
+        # the bar). It is written for its page and kept next to its source.
+        css += "\n" + (SP / page["site_css"]).read_text(encoding="utf-8").strip() + "\n"
+        report["site_css"] = True
     if main:
         # The site's title replaces the page's own; the Artifact tool reads it from the first 8 KB.
+        # The publishing server asks every page it serves for a claude:search description right after its <title>
+        # (2026-12-08, guide topic pages): plain sentences on what the page is and what a reader does in it.
         html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n"
-                '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
-                f"<style>{css}</style>\n"
+                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n<style>{css}</style>\n'
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
-        html = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
+        # A whole-document source keeps its head elements (import map, stylesheets, styles) in the head, after the
+        # site's, and its body attributes on the one body element.
+        html = (f'<!doctype html><html lang="{nav.esc(lang)}"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-                f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}<style>{css}</style></head><body>\n"
+                f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}<style>{css}</style>"
+                + (f"\n{head}\n" if head else "") + f"</head><body{body_attrs}>\n"
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n</body></html>\n")
     hits = forbidden_hits(html)
     if hits:
@@ -250,6 +348,10 @@ def build(keys: list) -> list:
     problems = see_also.check(pages, links)
     if problems:
         raise SystemExit("build_site.py: links.json:\n" + "\n".join(problems))
+    kb_links = kb_refs.load_links()
+    problems = kb_refs.check(pages, kb_links)
+    if problems:
+        raise SystemExit("build_site.py: hbkb/links.json:\n" + "\n".join(problems))
     known = nav.by_key(pages)
     main = pages["site"]["main"]
     joined = {p["key"] for p in pages["pages"] if p.get("joined")} | {main}
@@ -265,14 +367,21 @@ def build(keys: list) -> list:
     OUT.mkdir(exist_ok=True)
     for k in keys:
         page = known[k]
-        html, report = wrap_page(k, pages, joined, links)
+        html, report = wrap_page(k, pages, joined, links, kb_links)
+        if k == main:
+            html = main_document(html)
         target = OUT / page["site_path"]
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8", newline="")
         written.append((page["site_path"], target.stat().st_size))
         print(f"{k}: {page['site_path']} {target.stat().st_size} bytes, links rewritten {report['links_rewritten']}, "
-              f"see-also boxes {report['see_also']}, lab rebased {report['lab_rebased']}, "
+              f"see-also boxes {report['see_also']}, KB boxes {report['kb_boxes']}, lab rebased {report['lab_rebased']}, "
               f"slide links {report['slide_links']}, slide strips {report['strips']}"
+              + (", whole document" if report.get("document") else "")
+              + (", bar kept" if report.get("keeps_nav") else "")
+              + (", site note" if report.get("site_note") else "")
+              + (", site stylesheet" if report.get("site_css") else "")
+              + (", family box" if report.get("family") else "")
               + (", page list added" if report.get("set_list") else ""))
         for path, source in page_assets(page).items():
             dest_rel = site_path_of_asset(page, path)

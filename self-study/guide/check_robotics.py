@@ -4,15 +4,18 @@ Asserts:
 - three course chapters (day 1: chapters 1 and 2, day 2: chapter 3 up to 3.10); every folder, practice file and module they name exists in C:/opt/sesac/robotics
 - the practice-file span and counts in "files" match the folder
 - 21 book rows numbered 1..21 whose titles equal the cached manuscript headings (web/vol3), when cached;
-  the rows marked as taught are chapters 1 to 8 with the first class date of robotics/course-index/data.json
+  the rows marked as taught are the chapters with a class date in robotics/course-index/data.json (1 to 11),
+  each with its first class date
 - every lecture folder named exists in C:/opt/sesac/robotics_python, none is listed twice,
   and listed + later folders together are exactly the repository's folders
 - python-file counts per listed folder match the disk
 - when values come from the allowed set; every URL is in user_links.txt or is the book link the page already uses
-- course progress: the lead states the start, the last class day of the course index and chapters 1 to 8, as the
-  class summary in the course repository does; the chapter-3 card follows the day-2 slides and the summary
+- course progress: the lead states the start, the last class day of the course index (2026-12-02), chapters 1 to 11
+  with chapter 11 up to session 12 (page 36 of the deck, the learner's record of that day), and that session 13 and
+  chapter 12 have no class record; the class summary in the course repository covers the days up to 2026-11-26;
+  the chapter-3 card follows the day-2 slides and the summary
 - study pages: every link is the site's main page or its deep link to a page of the site (site/pages.json), never the
-  answer key; the chapter rows carry the course index dates and the lab-block counts of the built site pages
+  answer key; the chapter rows (1 to 12) carry the course index dates and the lab-block counts of the built site pages
 - learner-facing Korean avoids em dashes, exclamation marks, emoji and the "아니라" construction
 """
 import json
@@ -60,15 +63,29 @@ need("6~10차시 · 책 3장 기구학, 4장 MuJoCo 입문" in slides2, "day-2 s
 need("책 범위 3장 들어가며 ~ 3.3 3.4 ~ 3.6 3.7 ~ 3.11 4장 들어가며 ~ 4.4 4.5 ~ 4.11" in slides2, "day-2 timetable changed")
 cidx = json.load(open(os.path.join(HERE, "..", "robotics", "course-index", "data.json"), encoding="utf-8"))
 summary = open(os.path.join(ROB, "docs", cidx["summary_file"]), encoding="utf-8").read()
-taught = {c["number"]: c for c in cidx["chapters"]}
+# indexed: every chapter of the course index. taught: those whose "dates" text starts with a class date.
+indexed = {c["number"]: c for c in cidx["chapters"]}
+CLASS_DATE = r"\d\d?/\d\d?"
+taught = {n: c for n, c in indexed.items() if re.match(CLASS_DATE, c["dates"])}
 last_day = cidx["days"][-1]["date"]
-need(sorted(taught) == list(range(1, 9)) and [taught[n]["course"] for n in range(1, 9)] == ["basics"] * 7 + ["estimation"],
-     "the course index no longer has chapters 1 to 7 in 로봇 기초 and 8 in 로봇 추정과 제어")
-need(last_day == cidx["today"] == "2026-11-26" and "26일(목)까지 확인된 수업 진도입니다." in summary, "the last class day changed")
+need(sorted(indexed) == list(range(1, 13))
+     and [indexed[n]["course"] for n in sorted(indexed)] == ["basics"] * 7 + ["estimation"] * 5,
+     "the course index no longer has chapters 1 to 7 in 로봇 기초 and 8 to 12 in 로봇 추정과 제어")
+need(sorted(taught) == list(range(1, 12)), "the chapters with a class date are no longer 1 to 11")
+need(last_day == cidx["today"] == "2026-12-02" and "26일(목)까지 확인된 수업 진도입니다." in summary, "the last class day changed")
+last_slots = cidx["days"][-1]["slots"]
+last_ref = last_slots[0]["refs"][0] if len(last_slots) == 1 and len(last_slots[0].get("refs", [])) == 1 else {}
+need(last_ref.get("deck") == "slampid" and last_ref.get("until") == 36 and [c["n"] for c in last_ref.get("chips", [])] == [11, 12],
+     "the record of the last class day is no longer sessions 11 and 12 up to page 36")
 lead0 = data["lead"][0]
-need(all(x in lead0 for x in (f"{last_day}(목)까지", "로봇 기초 과정에서 3권 1장부터 7장까지", "로봇 추정과 제어 과정에서 8장")),
+need(all(x in lead0 for x in (f"{last_day}(수)까지", "로봇 기초 과정에서 3권 1장부터 7장까지", "로봇 추정과 제어 과정에서 8장",
+                              "11장 SLAM 입문까지 나갔습니다", "11장은 12차시(교안 36쪽)까지 배웠습니다",
+                              "11장의 13차시와 12장 PID 제어는 수업 기록이 아직 없습니다")),
      "lead does not state the progress up to the last class day")
-need("**팀프로젝트 1일차.**" in summary and "11/23부터 11/26까지 오후에는 팀프로젝트" in lead0, "lead does not state the team-project afternoons")
+team_days = [d["date"] for d in cidx["days"]
+             if any(s["when"] == "오후" and "team" in s.get("courses", []) for s in d["slots"])]
+need("**팀프로젝트 1일차.**" in summary and team_days[:1] == ["2026-11-23"] and team_days[-1:] == ["2026-11-30"] and len(team_days) == 5
+     and "수업 색인에 팀프로젝트가 적힌 오후는 11/23부터 11/30까지 다섯 번입니다" in lead0, "lead does not state the team-project afternoons")
 n_must = 0
 for c in course["chapters"]:
     d = os.path.join(ROB, c["dir"])
@@ -128,12 +145,14 @@ for x in study_links:
     need(page is not None and page.get("joined") and page.get("site_path") and not page.get("separate")
          and not page.get("link_only"), f"study link is not a page of the site: {x['url']}")
     need(page is not None and x["label"] == (page.get("panel") or page["title"]), f"study link label differs: {x['label']}")
-need([site_key(x["url"]) for x in st["pages"]] == ["index", "day2", "ch4", "ch5", "ch6", "ch7", "wiki", "materials", "linalg"],
-     "study pages are not the main page, the five chapter pages and the three reference pages")
+need([site_key(x["url"]) for x in st["pages"]]
+     == ["index", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "depth", "ch11", "ch12",
+         "team", "wiki", "materials", "linalg", "labcopy"],
+     "study pages are not the main page, the chapter pages, the team-project page, the three reference pages and the lab copy")
 need(all(x["what"] == pk[site_key(x["url"])]["summary"] for x in st["pages"]), "study page notes differ from the site's page list")
-need([r["n"] for r in st["rows"]] == list(range(1, 9)), "study rows are not chapters 1 to 8")
+need([r["n"] for r in st["rows"]] == list(range(1, 13)), "study rows are not chapters 1 to 12")
 for r in st["rows"]:
-    c = taught[r["n"]]
+    c = indexed[r["n"]]
     need(r["dates"] == c["dates"], f"chapter {r['n']}: dates differ from the course index")
     need([site_key(x["url"]) for x in r["links"]] == [k for k in c["study"] if k != "guide"],
          f"chapter {r['n']}: study links differ from the course index")
@@ -143,23 +162,29 @@ for r in st["rows"]:
         need((r["blocks"], r["examples"]) == (built.count('<div class="lab-block'), built.count('class="lab-item"'))
              and r["blocks"] > 0, f"chapter {r['n']}: lab counts differ from the site page")
     else:
-        need(r["blocks"] == r["examples"] == 0, f"chapter {r['n']}: has lab counts but no chapter page")
+        need(r["blocks"] == r["examples"] == 0, f"chapter {r['n']}: has lab counts but no chapter page with lab blocks")
+        later = {8: "ch8", 9: "ch9", 10: "ch10", 11: "ch11", 12: "ch12"}.get(r["n"])
+        if later:
+            built = open(os.path.join(HERE, "..", "site", "out", pk[later]["site_path"]), encoding="utf-8").read()
+            need(built.count('<div class="lab-block') == 0, f"chapter {r['n']}: the site page has lab blocks the row does not count")
     need(r["card"] == (r["n"] in (1, 2, 3)), f"chapter {r['n']}: card flag wrong")
 blob_all = json.dumps(data)
 need(gpub.get("solutions", "@@") not in blob_all and "solutions" not in blob_all, "the guide links or names the answer-key page")
 en = os.path.join(HERE, "..", "robotics", "en")
 need(st["en"] == "self-study/robotics/en" and os.path.isfile(os.path.join(en, "03-kinematics", "b22_redundant.py")), "English code folder missing")
 en_dirs = sorted(d for d in os.listdir(en) if re.match(r"\d\d-", d))
-need(en_dirs == ["02-frames-rotations", "03-kinematics", "04-mujoco-basics", "05-ros2-basics", "06-urdf", "07-hardware"]
-     and "3장부터 7장까지 장마다 폴더" in st["en_note"], "English code folders differ from the note")
+need(en_dirs == ["02-frames-rotations", "03-kinematics", "04-mujoco-basics", "05-ros2-basics", "06-urdf", "07-hardware",
+                 "08-kalman", "09-robot-vision", "10-human-pose", "11-slam", "12-pid"]
+     and "3장부터 12장까지는 장마다 폴더" in st["en_note"], "English code folders differ from the note")
+need("8장부터 12장까지의 자습 페이지에는 아직 블록이 없습니다" in st["lab"], "the lab sentence does not say which chapter pages lack blocks")
 need("http" not in st["en_note"], "the English code folder must not get a web link")
 
 # ---- book ----
 rows = data["book"]["rows"]
 need([r["n"] for r in rows] == list(range(1, 22)), "book rows are not numbered 1..21")
 need([(r["n"], r["first_day"]) for r in rows if r["taught"]]
-     == [(n, re.match(r"\d\d?/\d\d", taught[n]["dates"]).group(0)) for n in range(1, 9)],
-     "the rows marked as taught are not chapters 1 to 8 with their first class date")
+     == [(n, re.match(CLASS_DATE, taught[n]["dates"]).group(0)) for n in sorted(taught)],
+     "the rows marked as taught are not the chapters with a class date, each with its first class date")
 need(all(r["first_day"] == "" for r in rows if not r["taught"]), "an untaught row has a class date")
 if os.path.isdir(VOL3):
     t3 = open(os.path.join(VOL3, "03-kinematics.md"), encoding="utf-8").read()

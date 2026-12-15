@@ -68,3 +68,24 @@ lab:ch7의 일을 따로 점검했습니다. 고친 것은 로컬 빌드에만 �
 - **다시 만들고 검사:** `build.py`(399,426바이트), `node test_widgets.js` 68 통과, `node check_page.js hardware.html <스크래치> -1 check_widgets_eval.js`(1280px와 400px, 밝은 테마와 어두운 테마) 콘솔 오류 0, 수식 402개 오류 0, 코드 블록 44, 그림 6, 위젯 15개 모두 반응, 가로 스크롤 없음. `R/lab/embed.py` OK, `anchors.py`, `see_also.py` OK 74, `build_site.py ch7`(`out/ch7/index.html` 423,183바이트, sha256 `6062fd18…`; `out/index.html`은 그대로), `test_site.py` 2108개 ALL CHECKS PASSED, `node check_site.js <스크래치> ch7` ALL CHECKS PASSED, `check_lab_page.js --serve`(CSP 없음과 있음) OK. ruff 깨끗. 차시 상자, 도입 상자, 두 그림, 부록 A3 상자, 머리말, 25차시 실험실 블록의 스크린숏을 1280px와 400px, 밝은 테마와 어두운 테마로 보았습니다.
 - **함께 보기와 링크:** ch7의 함께 보기 넷(ch4#s16, day2#s35, ch4#s17, ch6#s28)과 ch7로 오는 셋의 목적지가 `anchors.json`에 있고 절 내용과 맞습니다. 내비게이션은 7장에 `aria-current`가 있고, 사이트 밖 링크는 `guide`(합류 전, 원래 주소)와 실험실 사본 둘뿐입니다. 코드 블록은 영어이고(한국어는 원본 파일 이름을 적은 첫 줄뿐), 그림 6장은 `../en/07-hardware/outputs`와 바이트까지 같으며 강의실 그림(한국어 이름표)은 없습니다.
 - **게시:** 하지 않았습니다. 게시하려면 보낼 HTML 두 개(`ch7/index.html` 약 42만 바이트, `index.html` 약 16만 바이트)를 끝까지 읽어야 하는데 사용량 한도 때문에 이번 단계에서 하지 않았습니다. 다음 사이트 게시 때 `out/ch7/index.html`을 함께 보내야 합니다(`out/day2/index.html`, `out/ch6/index.html`과 같은 처지).
+
+## 사이트 점검에서 고친 것 (2026-11-27~28, 메인 세션이 2026-11-28에 적음)
+
+- **코드 블록 펴기(site:chapters:check, 사이트 판 19, 2026-11-27 20:39):** 실험실 블록의 파일 이름 링크 30개가 접힌 코드 블록을 펴지 않던 것을 고쳤습니다. `page/page.js`에 4장과 같은 13줄을 넣었습니다. 5장과 같은 결함이고, 앞 단계들의 기록에는 7장이 빠져 있었습니다.
+- **그림 설명(decks:review, 사이트 판 20, 2026-11-28 00:03):** `so101_wave.png`의 설명이 "6.5초 궤적"이었습니다. `trajectory.py`의 궤적은 6초(1.5 + 3 + 1.5)이고, 6.5초는 b20이 고리를 도는 시간(325주기)입니다. `page/build.py`의 설명과 `notes.md`의 그 줄을 두 수가 모두 맞게 고쳤습니다. 게시본과 다른 곳은 그 한 줄입니다.
+- **지금 파일:** 사이트 사본 `ch7/index.html`은 470,738바이트입니다. 옛 단독 artifact에는 두 고침이 없습니다. 기록은 `site/STATE.md`의 "site:chapters:check" 절과 "decks:review" 절에 있습니다.
+
+## toc:apply: 그림에 폭과 높이를 적음 (2026-12-03)
+
+`workflow/toc-fix.js`의 셋째 단계입니다. 진행 기록은 `workflow/progress/toc-apply.md`입니다.
+
+- **까닭:** 목차를 처음 누르면 목적지보다 앞에 멈췄습니다(팀 페이지 8일차는 776x440 틀에서 1,246 px 모자람). 이 페이지의 그림(`img loading="lazy"`)에 폭과 높이가 없어서, 부드러운 스크롤 도중에 지나가는 그림이 불러와지며 0 px에서 커지고 절을 아래로 밀었습니다. 스크롤은 누를 때 정한 자리에서 멈춥니다. 진단과 독립 점검은 스크래치의 `toc-fix/toc-diagnose/report.md`와 `toc-fix/toc-verify/report.md`에 있습니다.
+- **고친 것:** `page/build.py`의 `image_size()`가 그림 파일의 머리(PNG의 IHDR, GIF의 화면 크기)에서 크기를 읽고, 빌드가 `<img>`에 `width`와 `height`를 적습니다. 다른 꼴의 그림 파일을 만나면 빌드가 멈춥니다. CSS의 `width:100%;height:auto`는 그대로라서, 그림이 다 온 뒤의 화면은 전과 같습니다. 새 빌드는 크기 쌍 6개를 빼면 전과 바이트까지 같습니다. 사이트 사본 `SP/site/out/ch7/index.html`도 같습니다. `SP/site/test_site.py`의 새 검사(`check_image_boxes`)가 사이트의 그림마다 폭과 높이를 봅니다.
+- **확인:** `page/test_widgets.js` 통과. `SP/site/test_site.py` 31,536개 통과. `check_site.js`(주 페이지와 바꾼 일곱 페이지, `--strips=sample`) 통과. 사이트 사본에서 목차 항목을 776x440, 400x800, 1280x800에서 새로 열고 처음 누름과 두 번째 누름을 모두 재었고, 모두 0.5 px 안에 섰습니다.
+- **게시:** 2026-12-03 사이트 판 35(`1796235780-37f8`). 자세한 것은 `SP/site/STATE.md`의 "toc:apply" 절에 있습니다.
+- **린트:** `ruff check`에서 늘어난 것은 줄 길이(E501) 경고뿐입니다(3줄).
+
+## 사이트 판 44: 페이지가 스스로 절로 뛰는 때 (2026-12-10, 메인 세션)
+
+- `page/page.js`의 `again()`은 문서를 읽은 뒤와 MathJax가 수식을 다 그린 뒤 주소의 절로 다시 뜁니다. 이제 읽는 사람이 휠, 터치, 포인터, 마우스, 키를 쓴 뒤나 주소가 다른 곳을 가리키게 된 뒤에는 뛰지 않습니다. 전에는 처음 몇 초 안에 스크롤하면 절로 끌려갔고, 그 사이에 목차를 누르면 수백에서 수천 px 모자라게 섰습니다. 판 44 전의 독립 검토가 찾았습니다(`site/REVIEW.md`의 "판 44").
+- 페이지를 다시 빌드했고, 바뀐 것은 이 스크립트뿐입니다. 사이트 사본은 `site/out`에서 판 44로 게시했습니다.

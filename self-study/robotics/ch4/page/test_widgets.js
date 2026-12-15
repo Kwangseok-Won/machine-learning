@@ -37,6 +37,10 @@ near('spring h=0.019 farthest', M.spring(0.019).far, 0.3202, 0.002);
 near('spring h=0.021 farthest (log10)', Math.log10(M.spring(0.021).far), Math.log10(7.859e5), 0.01);
 near('spring h=0.021 eigenvalue', M.spring(0.021).lamSigned, -1.877, 0.001);
 near('spring h=0.002 amplitude bound', M.spring(0.002).bound, 0.1005, 0.0001);
+// on the bound h*omega = 2: the eigenvalues meet at -1 and the swing grows by 2 x0 per step (MuJoCo 4.0.1: 5.1 m in 25 steps)
+near('spring h=0.02 farthest (on the bound)', M.spring(0.02).far, 5.1, 0.001);
+near('spring h=0.02 counts as unstable (hw >= 2)', M.spring(0.02).hw >= 2 ? 1 : 0, 1, 0);
+near('spring h=0.0195 farthest (just below, MuJoCo 4.0.1)', M.spring(0.0195).far, 0.45, 0.001);
 // b09: 20 degree slope, distance after 1 s by the formula (MuJoCo values differ by a few mm, see notes)
 near('slope tan 20', M.slope(20, 0).tan, 0.364, 0.0005);
 for (const [mu, d] of [[0.1, 1.217], [0.2, 0.756], [0.3, 0.295], [0.35, 0.064], [0.37, 0], [0.4, 0], [0.6, 0]]) {

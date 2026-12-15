@@ -51,7 +51,8 @@
 
   /**
    * Semi-implicit Euler on x'' = -w^2 x with step h: stable when h w < 2, and then the swing grows to at most
-   * x0 / sqrt(1 - (h w / 2)^2); above 2 it grows by |lambda| per step.
+   * x0 / sqrt(1 - (h w / 2)^2). At h w = 2 both eigenvalues are -1 and A cannot be diagonalized, so a swing started
+   * from rest grows by 2 x0 per step; above 2 it grows by |lambda| per step.
    */
   function theory(h, w, x0) {
     const hw = h * w, b = 1 - (hw * hw) / 2;

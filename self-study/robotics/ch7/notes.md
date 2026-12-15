@@ -1921,7 +1921,7 @@ Gear train, Mechanical advantage, Teleoperation, Imitation learning, Smoothstep,
 - `가상팔.py`: 모듈. SO-101 팔로워를 흉내 낸 가상 버스, 보정(`보정하기`), 각도 ↔ 눈금, 참 각도.
 - `궤적.py`: 모듈. 쉬는 자세 → 준비 자세 → 손 흔들기 → 쉬는 자세의 목표 각도.
 - `b19_so101_setup.py`: 1~12번 PING 스캔과 6관절 보정, 보정 표. WSL.
-- `b20_so101_move.py`: 50Hz로 6.5초 궤적을 보내고 참 각도로 검산(0.044도), `so101_wave.png`. WSL.
+- `b20_so101_move.py`: 6초 궤적을 50Hz로 6.5초(325주기) 동안 보내고 참 각도로 검산(0.044도), `so101_wave.png`. WSL.
 - `개정/b20_so101_move.py`: 같은 계산, 글꼴과 `sys.path`만 다름. WSL.
 - `b21_so101_faults.py`: 나쁜 선과 선 빠짐(2.0~2.6초)에서 감시견 끔·켬 비교, `so101_watchdog.png`. WSL(17.5초).
 - `개정/b21_so101_faults.py`: 같은 계산, 글꼴과 `sys.path`만 다름. WSL.

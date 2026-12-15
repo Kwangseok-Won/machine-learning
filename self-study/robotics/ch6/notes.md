@@ -1,6 +1,6 @@
 # 6장 복습 노트: URDF와 시각화 (24~28차시)
 
-작성일 2026-11-26. 수업일은 2026-11-20(금)과 2026-11-23(월) 오전입니다. 11-20 오전에는 5장 교안에 남은 launch 부분을 마친 뒤 25차시를, 오후에는 26차시를 다뤘습니다. 28차시는 11-23 오전에 2026-11-22에 늘린 보강 교안으로 다뤘습니다. 24차시와 27차시는 날짜가 따로 기록되어 있지 않습니다(0절). 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제 절반은 Docker 안의 ROS 2(tf2, robot_state_publisher, check_urdf)가 있어야 돕니다. 이 PC에는 Docker도 ROS 2도 없어서 그런 예제의 출력은 원고나 슬라이드에서 옮기고 출처를 붙였습니다. ROS 없이 도는 예제(MuJoCo, urdf_parser_py, xacro)는 직접 돌렸습니다. ROS가 필요한 예제도 같은 계산을 ROS 없이 다시 해서 숫자를 확인했습니다.
+작성일 2026-11-26. 수업일은 2026-11-20(금)과 2026-11-23(월) 오전입니다. 11-20 오전에는 5장 교안에 남은 launch 부분을 마친 뒤 25차시를, 오후에는 26차시를 다뤘습니다. 28차시는 11-23 오전에 2026-11-22에 늘린 보강 교안으로 다뤘습니다. 24차시와 27차시는 날짜가 따로 기록되어 있지 않습니다(0절). 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제 절반은 Docker 안의 ROS 2(tf2, robot_state_publisher, check_urdf)가 있어야 돕니다. 이 노트를 쓸 때(2026-11-26)는 이 PC의 Windows 쪽에서 Docker와 ROS 2를 찾지 못해 그런 예제의 출력을 원고나 슬라이드에서 옮기고 출처를 붙였습니다. ROS 없이 도는 예제(MuJoCo, urdf_parser_py, xacro)는 직접 돌렸습니다. ROS가 필요한 예제도 같은 계산을 ROS 없이 다시 해서 숫자를 확인했습니다. 이 PC의 Docker와 ROS 2는 WSL 안에 있습니다. 2026-12-02에 수업 판과 영문판의 ROS 예제를 모두 WSL의 수업 컨테이너에서 돌렸습니다. 결과는 0절의 "컨테이너 실행" 항목에 있습니다.
 
 ## 0. 이 노트가 근거로 삼은 자료
 
@@ -17,14 +17,15 @@
   - 반만 돌린 것: `b04`(urdf_parser_py 쪽만. check_urdf는 ROS 명령입니다), `b10`(xacro 쪽만).
   - ROS 없이 같은 계산을 다시 한 것(스크래치의 검산 스크립트 `verify_a.py`, `verify_b.py`, `verify_c.py`): `lab24`의 (1)(2), `b05`의 행렬 비교, MuJoCo `euler`의 순서, `b12`의 쿼터니언과 행렬, `b13`(tf2 대신 URDF 순기구학), `b14`, `b15`·`b16`의 행렬 쪽, `b17`·`lab27`(SciPy `Slerp`로 보간), `b19`(tf2 대신 순기구학으로 `arm6_tf.npy`를 만들어 `개정/b20`으로 그림), `b22`(tf2 대신 순기구학으로 `trace.csv`를 만들어 `개정/b23`으로 그림), `lab26`, `lab28`의 세 경우, 슬라이드 30의 collision 여유, 슬라이드 46의 토크 15가지, myCobot 수정 DH와 6자리 반올림 오차, SO-101 파일(2026-11-26에 `TheRobotStudio/SO-ARM100`에서 받은 URDF와 MJCF).
   - 보강 코드: 스크래치 사본에서 `so101_토크.py`(모델 경로만 받은 MJCF로 바꿈), `그림_ik_단계.py`, `그림_dh.py`, `그림_dh_단계.py`를 돌렸고, 찍힌 숫자가 보강 교안·이 노트의 계산과 같았습니다. `렌더_28.py`, `그림_만들기_28.py`, `mycobot_메시변환.py`, `so101_계산.py`는 두 저장소 클론과 메시 파일이 필요해 이 노트 단계에서는 돌리지 않았습니다. 영문 코드 단계(2026-11-26)에서 필요한 파일만 받아(SO-ARM100 커밋 `141aea7`, mycobot_ros2 커밋 `25bec49`) 스크래치에서 경로만 바꿔 네 파일을 모두 돌렸습니다. 렌더를 넣은 F17, F18 그림은 강사의 `fig/` 그림과 글꼴만 다르고, 다시 계산한 화면 좌표는 들어 있는 `pts.npy`와 1.1e-13 화소 안에서 같았습니다. 자세한 결과는 `../en/06-urdf/README.md`에 있습니다.
-  - 돌리지 못한 것: rclpy·tf2_ros·robot_state_publisher·check_urdf가 필요한 파일 전부(`b02`, `b05`, `b12`~`b19`, `b22`, `b25`, `lab24`, `lab26`~`lab28`, `팔보기.launch.py`, `b04`와 `b10`의 check_urdf 부분)와 RViz입니다. 이 PC에는 Docker, `ros2`, `check_urdf`가 모두 없습니다(`which`로 확인). 이 파일들의 출력은 원고(`06-urdf.md`)나 슬라이드에서 옮겼고, 절마다 출처를 적었습니다. `개정/그림_만들기.py`, `그림_만들기2.py`(강사의 슬라이드 그림 도구)는 돌리지 않았고, 그 안의 F4·F16 계산만 따로 다시 했습니다.
+  - 이 노트를 쓸 때 돌리지 못한 것: rclpy·tf2_ros·robot_state_publisher·check_urdf가 필요한 파일 전부(`b02`, `b05`, `b12`~`b19`, `b22`, `b25`, `lab24`, `lab26`~`lab28`, `팔보기.launch.py`, `b04`와 `b10`의 check_urdf 부분)와 RViz입니다. 이 PC의 Windows 쪽에는 Docker, `ros2`, `check_urdf`가 모두 없습니다(`which`로 확인). 그래서 이 파일들의 출력은 원고(`06-urdf.md`)나 슬라이드에서 옮겼고, 절마다 출처를 적었습니다. `개정/그림_만들기.py`, `그림_만들기2.py`(강사의 슬라이드 그림 도구)는 돌리지 않았고, 그 안의 F4·F16 계산만 따로 다시 했습니다.
+  - 컨테이너 실행(2026-12-02, fix:ch56 단계): Docker와 ROS 2는 이 PC의 WSL 안에 있습니다. 위 파일을 모두 수업 이미지 `python-book-ros:lyrical`에서 돌렸습니다. 수업의 `개정/b00_docker_run_windows.ps1`과 같은 꼴로 예제마다 새 컨테이너(`--network none`, 사본 폴더를 `/src`에 읽기 전용, 결과 폴더를 `/out`)를 썼고, 수업 판과 영문판(`../en/06-urdf/`)을 같은 방법으로 돌렸습니다. 24개 파일(lab28은 세 경우) 모두 종료 코드 0이고, 두 판이 찍은 숫자와 저장한 파일(`arm6_tf.npy`, `trace.csv`, lab28의 CSV)이 같습니다. 원고 출력과는 `b13`의 반올림 오차 한 자리(원고 4.4e-16, 실행 5.6e-16)만 다르고, `lab24`~`lab28`은 강사의 기대 출력과 같습니다. 이미지에 `check_urdf`가 있어서 `b02`, `b04`, `b10`, `b25`의 check_urdf 부분도 진짜 출력을 얻었습니다. `b25`의 출력은 원고와 교안에 없던 것입니다. `b07`, `b08`, `lab25_host.py`는 `python-book-ros:lyrical-sys`(MuJoCo 3.17.0)에서도 Windows와 같은 출력을 냈고, `b21`은 그 이미지에 Pillow가 없어 멈춥니다. 컨테이너의 `b19`, `b22`가 저장한 파일로 `b20`, `b23`을 Windows에서 다시 그리니 대역 입력으로 그린 그림과 바이트까지 같았습니다. 영문판 출력은 `../en/06-urdf/outputs/`에 있습니다(목록은 `container_runs.json`). RViz 화면은 창을 띄우지 않아 보지 못했습니다.
 - duck.ai 대화: `docs/duck.ai/`에는 11-16, 11-17 대화만 있고 6장 수업 날의 대화는 없습니다.
 
 ### 실행 결과와 교안 숫자의 차이
 
 - 수업 판 그대로 돌린 10개 파일과 반만 돌린 2개 파일의 출력은 원고·슬라이드와 한 글자도 다르지 않았습니다.
-- 강사가 `lab24.py`~`lab28.py` 맨 위에 적어 둔 "기대 출력"과, 같은 계산을 ROS 없이 한 값이 모두 같았습니다.
-- tf2를 거친 값과 순기구학의 차이: 원고의 `b13`은 4.4e-16, `b22`는 1.7e-16(목표 원과)과 2.2e-16(URDF 순기구학과)입니다. ROS 없이 순기구학으로만 하면 차이가 0이거나 8.3e-17입니다. tf2는 관절마다 변환을 쿼터니언 메시지로 받아 다시 곱하므로 계산 순서가 달라져 반올림 오차가 생깁니다. 관절마다 회전을 쿼터니언으로 바꿨다가 되돌려 곱해 보니 7.8e-16이 나왔습니다. 크기는 같은 자리입니다. 숫자가 똑같지 않은 것은 tf2의 계산을 그대로 흉내 내지는 않았기 때문입니다.
+- 강사가 `lab24.py`~`lab28.py` 맨 위에 적어 둔 "기대 출력"과, 같은 계산을 ROS 없이 한 값이 모두 같았습니다. 2026-12-02에 컨테이너에서 돌린 실습 파일의 출력도 기대 출력과 같습니다.
+- tf2를 거친 값과 순기구학의 차이: 원고의 `b13`은 4.4e-16, `b22`는 1.7e-16(목표 원과)과 2.2e-16(URDF 순기구학과)입니다. ROS 없이 순기구학으로만 하면 차이가 0이거나 8.3e-17입니다. tf2는 관절마다 변환을 쿼터니언 메시지로 받아 다시 곱하므로 계산 순서가 달라져 반올림 오차가 생깁니다. 관절마다 회전을 쿼터니언으로 바꿨다가 되돌려 곱해 보니 7.8e-16이 나왔습니다. 크기는 같은 자리입니다. 숫자가 똑같지 않은 것은 tf2의 계산을 그대로 흉내 내지는 않았기 때문입니다. 2026-12-02에 수업 컨테이너에서 돌리니 `b22`는 원고와 같은 1.7e-16과 2.2e-16, `b13`은 5.6e-16이었습니다. 이 자리의 숫자는 계산 환경에 따라 달라집니다.
 - 보강 12의 "0.27 kg 더 들 수 있다"는 다시 계산하면 0.265 kg입니다(반올림 차이). 보강 9의 "어깨 축 → 손끝 40.7 cm"는 0도 자세의 수평 거리이고, 3차원 거리는 40.8 cm입니다.
 - 슬라이드 46의 "0.25 N·m까지는 정비례 선과 거의 같다": 0.125~0.25 N·m에서는 차이가 2% 안이지만, 0.1 N·m에서는 4%, 0.05 N·m에서는 29.1도(정비례로는 24.4도)라서 19% 차이가 납니다. 작은 토크 쪽도 정비례는 아닙니다.
 - 슬라이드 30의 첫 접촉 각도(12.1도, 12.9도)는 MuJoCo로 0.1도씩 돌려 다시 찾아도 같았습니다. 도형으로 풀면 12.00도와 12.90도입니다(25차시 절).
@@ -36,7 +37,7 @@
 - 절 번호: 슬라이드 2는 28차시 범위를 "6.9 ~ 6.12"라고 적었지만 원고는 6.11(정리)에서 끝납니다. 슬라이드에서 6.10 myCobot DH가 끼어들어 생긴 차이입니다. `세관절팔.urdf.xacro`의 주석 "6.10절 실습"은 원고 번호이고, `개정/세관절팔.urdf.xacro`는 이 주석만 "6.11절"로 고쳤습니다.
 - 보강 교안의 그림·계산 출처 `06-urdf/개정/28보강/...py`는 학습자 저장소에서 `06-urdf/로봇 기초 5일차 28보강 코드/`입니다(11-26 추가, 커밋 안 됨).
 - 슬라이드 34의 `Path(...).read_text()`(인코딩을 적지 않음): 한국어 Windows에서 파이썬의 UTF-8 모드가 꺼져 있으면 cp949로 읽다가 `UnicodeDecodeError`로 멈춥니다. `두관절팔.urdf` 2행의 한글 주석 때문입니다. 이 PC에서 환경 변수 `PYTHONUTF8`을 빼고 `b07`, `b08`을 돌려 확인했습니다. 이 PC는 `PYTHONUTF8=1`이 켜져 있어서 평소에는 그대로 돕니다. 강사의 `lab25_host.py`는 `read_text(encoding="utf-8")`로 고쳐 두었습니다.
-- 보강 6과 22의 "412.67과 281.45는 pymycobot의 손끝 한계값과 같다": pymycobot이 이 PC에 없어 확인하지 못했습니다.
+- 보강 6과 22의 "412.67과 281.45는 pymycobot의 손끝 한계값과 같다": 노트를 쓸 때는 pymycobot이 없어 확인하지 못했습니다. 2026-12-02에 `python-book-ros:lyrical-sys` 이미지에 깔린 pymycobot 4.0.7의 `robot_info.py`를 보니 `MyCobot280`의 `coords_max`가 `[281.45, 281.45, 412.67, 180, 180, 180]`이었습니다(`coords_min`은 `[-281.45, -281.45, -70, ...]`). 보강 교안의 말이 맞습니다.
 
 ### 수업 판과 원고의 차이
 
@@ -269,7 +270,7 @@ $$\mathbf p_{\text{tip}} = \begin{pmatrix} 0.4\cos q_1 + 0.3\cos(q_1+q_2) \\ 0.4
 
 ### 6.1 check_urdf와 urdf_parser_py (슬라이드 13, 14, `b02_check_urdf.sh`, `b03_parse.py`)
 
-`check_urdf`는 ROS의 URDF 검사 명령입니다. 문법, 부모·자식 연결, 뿌리 링크를 확인하고 tree를 들여쓰기로 그려 줍니다. `b02`의 출력입니다(원고 출력, ROS가 없어 직접 돌리지 못함).
+`check_urdf`는 ROS의 URDF 검사 명령입니다. 문법, 부모·자식 연결, 뿌리 링크를 확인하고 tree를 들여쓰기로 그려 줍니다. `b02`의 출력입니다(원고 출력. 2026-12-02 컨테이너 실행도 같습니다).
 
 ```text
 robot name is: two_link_arm
@@ -363,7 +364,7 @@ MuJoCo의 `euler` 속성은 움직이는 축으로 돕니다: $R = R_x R_y R_z$(
 
 슬라이드에 없는 함정 하나를 더 적습니다. 글자 크기의 뜻이 도구마다 반대입니다. SciPy는 소문자가 고정 축, 대문자가 움직이는 축입니다. MuJoCo의 `<compiler eulerseq="...">`는 소문자가 움직이는 축, 대문자가 고정 축입니다. MuJoCo 기본값 `eulerseq="xyz"`는 SciPy `"XYZ"`와 같고, MJCF에 `eulerseq="XYZ"`를 적으면 SciPy `"xyz"`, 곧 URDF의 `rpy`와 같아집니다((10, 20, 30)도로 확인). 슬라이드의 "MuJoCo euler = 대문자 XYZ"는 SciPy 이름으로 말한 것입니다.
 
-`b05`는 이 약속을 ROS로 확인합니다. 고정 관절 하나에 `rpy`(10, 20, 30)도만 적은 URDF를 `robot_state_publisher`로 띄우고, 같은 세 숫자를 `static_transform_publisher`(움직이지 않는 변환 하나를 명령줄로 알리는 ROS 명령, 27차시)에도 준 뒤, tf2에 두 회전을 물어 후보 셋과 비교합니다. 출력입니다(원고, 슬라이드 22. ROS가 없어 직접 돌리지 못함).
+`b05`는 이 약속을 ROS로 확인합니다. 고정 관절 하나에 `rpy`(10, 20, 30)도만 적은 URDF를 `robot_state_publisher`로 띄우고, 같은 세 숫자를 `static_transform_publisher`(움직이지 않는 변환 하나를 명령줄로 알리는 ROS 명령, 27차시)에도 준 뒤, tf2에 두 회전을 물어 후보 셋과 비교합니다. 출력입니다(원고, 슬라이드 22. 2026-12-02 컨테이너 실행도 같습니다).
 
 ```text
 Rz(요) @ Ry(피치) @ Rx(롤)  : URDF True  / static_transform_publisher True
@@ -379,7 +380,7 @@ ROS 없이 확인할 수 있는 부분(후보 셋의 관계)은 직접 계산했
 2. `lab24.py` (1): `두관절팔.urdf`에서 `elbow`의 `<axis>` 줄을 지운다. check_urdf는 통과할까. 어깨 30도, 팔꿈치 45도의 손끝은 어디로 갈까.
 3. `lab24.py` (2): rpy (90, 0, 90)도가 소문자 `xyz`인지, `tip`의 x축이 그림과 같은지 확인한다.
 
-`lab24.py` 맨 위에 강사가 적은 기대 출력입니다. ROS가 없어 파일은 돌리지 못했고, check_urdf를 뺀 계산(URDF 순기구학, 회전 행렬)을 ROS 없이 다시 해서 같은 숫자를 얻었습니다.
+`lab24.py` 맨 위에 강사가 적은 기대 출력입니다. 노트를 쓸 때는 파일을 돌리지 못해 check_urdf를 뺀 계산(URDF 순기구학, 회전 행렬)을 ROS 없이 다시 해서 같은 숫자를 얻었습니다. 2026-12-02 컨테이너 실행도 기대 출력과 같습니다.
 
 ```text
 (1) check_urdf 통과, elbow.axis = None, 손끝 [0.424 0.49 0.05] → [0.606 0.35 0.05]
@@ -807,7 +808,7 @@ URDF는 설계도일 뿐이고 지금 자세는 모릅니다. ROS 2에서는 노
 - `ros2 run joint_state_publisher joint_state_publisher --ros-args -p zeros.shoulder:=0.5236 -p zeros.elbow:=0.7854`: `zeros.관절`은 처음 각도(rad)입니다. 0.5236 rad = 30도, 0.7854 rad = 45도.
 - `sleep 3`(노드들이 뜨고 서로 찾을 시간), `ros2 node list`, `ros2 topic list`, `ros2 topic echo --once /joint_states --field name`(그리고 `position`), `timeout 3 ros2 run tf2_ros tf2_echo base_link tip`, `kill %1 %2`(뒤에서 띄운 두 작업 종료).
 
-출력입니다(원고 출력, 약 9초. ROS가 없어 직접 돌리지 못함).
+출력입니다(원고 출력, 약 9초. 2026-12-02 컨테이너 실행도 같고, 약 11초 걸렸습니다).
 
 ```text
 --- 노드 ---
@@ -889,7 +890,7 @@ base_link → link1 → link2 → link3 → link4 → link5 → link6 → tip(�
 읽는 법:
 
 - 손끝이 3장 (0.478, 0.276, 0.248)과 같고, `link3`의 원점은 3장 3.3절의 팔꿈치 관절 위치 (0.184, 0.106, 0.412)입니다. 우리 손으로 짠 순기구학, MuJoCo(3.9절), ROS의 tf2가 모두 같은 팔을 보고 있습니다.
-- 4.4e-16은 반올림 오차입니다. 변환이 메시지의 쿼터니언을 거쳐 오가며 계산 순서가 달라집니다. ROS 없이 순기구학으로만 비교하면 정확히 0이고, 관절마다 회전을 쿼터니언으로 바꿨다가 되돌려 곱하면 7.8e-16이 나왔습니다(이 PC). 크기가 같은 자리입니다.
+- 4.4e-16은 반올림 오차입니다. 변환이 메시지의 쿼터니언을 거쳐 오가며 계산 순서가 달라집니다. ROS 없이 순기구학으로만 비교하면 정확히 0이고, 관절마다 회전을 쿼터니언으로 바꿨다가 되돌려 곱하면 7.8e-16이 나왔습니다(이 PC). 크기가 같은 자리입니다. 2026-12-02에 수업 컨테이너에서 돌린 `b13`은 5.6e-16을 찍었습니다(수업 판과 영문판 모두).
 - 마지막 줄의 "(정적)"은 `link6 → tip`이 `/tf_static`으로 왔다는 표시입니다. 버퍼의 `all_frames_as_yaml()`은 좌표계마다 부모와 가장 최근 변환의 시각을 알려 주는데, 정적 변환은 시각 0으로 기록되고 어느 시각에 물어도 같은 값으로 쓰입니다.
 
 ### 6.6 launch 파일로 한 번에 (슬라이드 63, `팔보기.launch.py`, `b14_launch.sh`)
@@ -917,7 +918,7 @@ base_link → link1 → link2 → link3 → link4 → link5 → link6 → tip(�
 2. `lab26.py` (1): `tool_length` 0.12로 펼친 팔의 손끝은 자세 (30, 45, 60, 0, 45, 0)도에서 어디일까. 펼친 줄 수는 변할까.
 3. `lab26.py` (2): 두관절팔을 어깨 90도, 팔꿈치 -90도로 보내면 tf2의 손끝은 어디일까(힌트: 위팔은 어느 방향, 아래팔은 90 - 90 = 몇 도 방향).
 
-`lab26.py`의 기대 출력입니다. ROS가 없어 파일은 돌리지 못했고, PyPI xacro로 펼친 URDF에 URDF 순기구학을 써서 같은 숫자를 얻었습니다.
+`lab26.py`의 기대 출력입니다. 노트를 쓸 때는 파일을 돌리지 못해 PyPI xacro로 펼친 URDF에 URDF 순기구학을 써서 같은 숫자를 얻었습니다. 2026-12-02 컨테이너 실행도 기대 출력과 같습니다.
 
 ```text
 (1) tool_length 0.05 → 손끝 [0.478 0.276 0.248], 줄 수 190
@@ -955,7 +956,7 @@ Macro (computer science), Quaternions and spatial rotation, Robot Operating Syst
 
 ### 이 차시가 푸는 문제
 
-tf2를 쓰면 세 곳에서 실수가 잦습니다. 이름 순서(어느 쪽이 기준인가), 고정 부품(손목에 나사로 단 카메라)을 붙이는 법, 시간(언제의 변환인가)입니다. 이 차시는 셋을 실행으로 확인하고, 흔한 tf2 오류를 일부러 일으켜 봅니다. 그다음 화면 도구 RViz를 소개하고, 화면이 없는 환경에서 tf 좌표계와 MuJoCo로 URDF 팔을 그림으로 확인합니다.
+tf2를 쓰면 세 곳에서 실수가 잦습니다. 이름 순서(어느 쪽이 기준인가), 고정 부품(손목에 나사로 단 카메라)을 붙이는 법, 시간(언제의 변환인가)입니다. 이 차시는 셋을 실행으로 확인하고, 흔한 tf2 오류를 일부러 일으켜 봅니다. 그다음 화면 도구 RViz를 소개하고, 화면이 없는 환경에서 TF 좌표계와 MuJoCo로 URDF 팔을 그림으로 확인합니다.
 
 ### 6.7 T_A_B와 (target, source) (슬라이드 68)
 
@@ -995,7 +996,7 @@ $-R^\top\mathbf p$는 "B에서 본 A의 원점"이고, 위치를 B의 축으로 
 
 ### 6.7 정적 변환과 동적 변환 (슬라이드 72, 73, `b16_static_camera.py`)
 
-tf 나무의 가지는 두 종류입니다. 관절처럼 계속 바뀌는 동적 변환(dynamic transform)은 `/tf`로 바뀔 때마다 새 시각을 붙여 보내고, 나사로 고정한 부품처럼 바뀌지 않는 정적 변환(static transform)은 `/tf_static`으로 한 번만 보냅니다. 정적 변환은 URDF의 `fixed` 관절에서도 오고, URDF 밖에서 `static_transform_publisher`로 따로 보탤 수도 있습니다.
+TF 나무의 가지는 두 종류입니다. 관절처럼 계속 바뀌는 동적 변환(dynamic transform)은 `/tf`로 바뀔 때마다 새 시각을 붙여 보내고, 나사로 고정한 부품처럼 바뀌지 않는 정적 변환(static transform)은 `/tf_static`으로 한 번만 보냅니다. 정적 변환은 URDF의 `fixed` 관절에서도 오고, URDF 밖에서 `static_transform_publisher`로 따로 보탤 수도 있습니다.
 
 `b16`은 손목(`link6`)에서 x로 4cm, z(도구 방향)로 2cm 떨어진 곳에 카메라를 나사로 달고 손목 축 둘레로 90도 돌렸다고 합니다. URDF는 고치지 않고 `static_transform_publisher --x 0.04 --z 0.02 --yaw 1.5708 --frame-id link6 --child-frame-id camera` 하나만 보탭니다. 같은 설치를 행렬로 쓰면 $T_{\text{link6,camera}} = \operatorname{Trans}(0.04, 0, 0.02)\,R_z(90°)$입니다. 카메라가 렌즈 앞 0.25m에서 컵을 봤을 때(카메라 기준 (0.02, -0.01, 0.25)), 컵의 바닥 기준 위치를 두 자세에서 tf2와 행렬로 각각 구합니다.
 
@@ -1060,7 +1061,7 @@ $$q(s) = \frac{\sin\big((1-s)\Omega\big)}{\sin\Omega}\,q_1 + \frac{\sin(s\Omega)
         they are not part of the same tree
 ```
 
-- 실수 1: `robot_state_publisher`가 안에서 쓰는 기구학 라이브러리 KDL(Kinematics and Dynamics Library)이 "관성을 가진 뿌리 링크는 지원하지 않는다"고 경고합니다. tf 계산에는 지장이 없고 뿌리의 질량만 무시됩니다. 질량 없는 빈 링크(흔히 `world`)를 뿌리로 하나 더 두고 `base_link`를 고정 관절로 붙이면 사라집니다.
+- 실수 1: `robot_state_publisher`가 안에서 쓰는 기구학 라이브러리 KDL(Kinematics and Dynamics Library)이 "관성을 가진 뿌리 링크는 지원하지 않는다"고 경고합니다. TF 계산에는 지장이 없고 뿌리의 질량만 무시됩니다. 질량 없는 빈 링크(흔히 `world`)를 뿌리로 하나 더 두고 `base_link`를 고정 관절로 붙이면 사라집니다.
 - 실수 2: `robot_state_publisher`는 각도를 모르는 관절의 변환을 지어내지 않습니다. 그래서 나무가 `upper_arm`까지만 이어지고, `tip`은 `/tf_static`으로 `forearm`에만 붙은 떨어진 섬이 됩니다. tf2는 "같은 나무가 아니다"(`ConnectivityException`)라고 답합니다. 관절 이름 하나만 틀려도 생깁니다. 25차시 `URDF_순기구학`이 빠진 관절을 조용히 0도로 계산한 것과 대조됩니다.
 - tf2의 조회 오류는 종류가 여럿(`LookupException`, `ConnectivityException`, `ExtrapolationException` 등)이라 공통 부모 `TransformException`으로 받는 것이 편합니다.
 
@@ -1078,7 +1079,7 @@ $$q(s) = \frac{\sin\big((1-s)\Omega\big)}{\sin\Omega}\,q_1 + \frac{\sin(s\Omega)
 2. 같은 파일에서 1.5초에 순서를 바꿔 `lookup_transform("tip", "base_link")`로 물으면 이동 부분은 무엇일까. 왜 그런지 말해 본다.
 3. `b16`을 복사해 카메라 설치의 `--x 0.04`를 다른 값으로 바꾸고, tf2와 행렬 답이 여전히 같은지 확인한다(힌트: 행렬 쪽 `T_손목_카메라`의 0.04도 함께 바꿔야 한다).
 
-`lab27.py`의 기대 출력입니다. ROS가 없어 파일은 돌리지 못했고, SciPy `Slerp`로 같은 보간을 해서 같은 숫자를 얻었습니다.
+`lab27.py`의 기대 출력입니다. 노트를 쓸 때는 파일을 돌리지 못해 SciPy `Slerp`로 같은 보간을 해서 같은 숫자를 얻었습니다. 2026-12-02 컨테이너 실행도 기대 출력과 같습니다.
 
 ```text
 1.75초의 손끝: (0.191, 0.462), 허리 67.5도
@@ -1089,7 +1090,7 @@ $$q(s) = \frac{\sin\big((1-s)\Omega\big)}{\sin\Omega}\,q_1 + \frac{\sin(s\Omega)
 
 ### 6.8 RViz (슬라이드 78)
 
-RViz(rviz2)는 URDF 모양, tf 좌표계, 카메라 영상, 레이저 점, 계획한 경로를 한 화면에 겹쳐 보는 ROS 표준 도구입니다. 창을 띄우는 프로그램이라 화면이 있는 리눅스(또는 화면을 연결한 컨테이너)에서만 뜹니다. 이 수업의 Docker에는 화면이 없어 명령과 설정만 소개했습니다.
+RViz(rviz2)는 URDF 모양, TF 좌표계, 카메라 영상, 레이저 점, 계획한 경로를 한 화면에 겹쳐 보는 ROS 표준 도구입니다. 창을 띄우는 프로그램이라 화면이 있는 리눅스(또는 화면을 연결한 컨테이너)에서만 뜹니다. 이 수업의 Docker에는 화면이 없어 명령과 설정만 소개했습니다.
 
 ```bash
 ros2 launch ./팔보기.launch.py                     # without rviz:=false, RViz opens too
@@ -1106,7 +1107,7 @@ RViz에서 할 일: ① 왼쪽 위 Fixed Frame을 `base_link`로(모든 것을 �
 화면이 없어도 tf2에 모든 좌표계를 물어 파일로 저장하고 Windows에서 그리면 RViz의 TF 화면을 흉내 낼 수 있습니다.
 
 1. 컨테이너: `b19`가 예제 팔을 (30, 45, 60, 0, 45, 0)도로 보내고 좌표계 8개(`base_link`, `link1`~`link6`, `tip`)의 $T_{\text{base},\text{좌표계}}$를 물어 `arm6_tf.npy`(모양 (8, 4, 4))로 저장합니다. 작업 폴더가 `/out`이라 Windows의 `out` 폴더에 생깁니다.
-2. Windows: `out` 폴더에서 `개정/b20_tf_plot_host.py`가 왼쪽에 tf 나무(부모 → 자식 화살표, `joint1~6 (revolute → /tf)`, `tip_joint (fixed → /tf_static)`), 오른쪽에 좌표계마다 원점과 축(x 빨강, y 초록, z 파랑, 길이 0.06m)을 3차원으로 그려 `tf_tree.png`로 저장합니다.
+2. Windows: `out` 폴더에서 `개정/b20_tf_plot_host.py`가 왼쪽에 TF 나무(부모 → 자식 화살표, `joint1~6 (revolute → /tf)`, `tip_joint (fixed → /tf_static)`), 오른쪽에 좌표계마다 원점과 축(x 빨강, y 초록, z 파랑, 길이 0.06m)을 3차원으로 그려 `tf_tree.png`로 저장합니다.
 
 `b19`의 출력입니다(원고 출력).
 
@@ -1328,7 +1329,7 @@ $$z = 131.22 + 110.4 + 96 + 75.05 = 412.67,\qquad y = -63.4,\qquad x = 45.6\ \ (
 
 $a$가 음수인데 왜 위로 갈까요. $a$는 "그 줄의 x축 방향"으로 가는 거리입니다. 2줄의 오프셋 -90°가 x축을 아래로 돌려 놓았으니 -110.4는 위로 110.4가 됩니다. 손끝의 y = -63.4($d_4$만큼 옆으로 비켜남)를 역기구학에서 빼먹으면 6cm 넘게 어긋납니다(슬라이드 89).
 
-다른 자료와 맞춰 봅니다. 어깨만 -90°이면 손끝이 앞으로 281.45 mm 나가서 작업 반경 280 mm와 거의 같습니다. 슬라이드는 412.67과 281.45가 pymycobot의 손끝 한계값과 같다고 적었습니다(pymycobot이 없어 확인 못 함). 두 자료가 맞으니 표를 읽은 방법이 맞았다는 판단입니다.
+다른 자료와 맞춰 봅니다. 어깨만 -90°이면 손끝이 앞으로 281.45 mm 나가서 작업 반경 280 mm와 거의 같습니다. 슬라이드는 412.67과 281.45가 pymycobot의 손끝 한계값과 같다고 적었습니다. 노트를 쓸 때는 pymycobot이 없어 확인하지 못했고, 2026-12-02에 수업 이미지 `python-book-ros:lyrical-sys`의 pymycobot 4.0.7에서 `MyCobot280`의 `coords_max`가 `[281.45, 281.45, 412.67, 180, 180, 180]`인 것을 확인했습니다(0절). 두 자료가 맞으니 표를 읽은 방법이 맞았다는 판단입니다.
 
 표준 DH와 수정 DH(보강 27): 곱하는 순서가 다른 두 약속이 있습니다.
 
@@ -1389,7 +1390,7 @@ def next_origin(d: float, a: float, alpha: float, offset: float) -> tuple[list[f
 - 1.9e-11은 숫자를 12자리로 줄여 적은 반올림 오차입니다. 슬라이드 93은 "처음 6자리로 적었을 땐 1.4e-5(0.014mm). 12자리로 늘려 없앴다"고 적었습니다. 이 PC에서 origin을 6자리로 줄여 다시 해 보니 정말 1.4e-5였습니다.
 - 모두 0도: 손끝 z축(도구 방향)이 (1, 0, 0), 곧 앞을 봅니다. 어깨만 -90도: 팔이 앞으로 누워 281.45 mm 나가고 도구가 아래(0, 0, -1)를 봅니다. 허리만 90도: 0도 자세를 z축 둘레로 90도 돌린 것이라 (45.6, -63.4)가 (63.4, 45.6)으로 갑니다.
 
-`b25`는 컨테이너에서 `python3 -c "from 마이코봇URDF import URDF; print(URDF())"`로 URDF를 `/tmp/mycobot_280.urdf`에 쓰고 `check_urdf`로 검사합니다. ROS가 없어 돌리지 못했고, 출력은 원고와 슬라이드에 없습니다. 파일 구조로 보면 `base_link → link1 → … → link6 → flange`의 한 줄 사슬입니다. 만든 링크는 모두 비어 있어서(visual, collision, inertial 없음) 메시 없는 뼈대입니다.
+`b25`는 컨테이너에서 `python3 -c "from 마이코봇URDF import URDF; print(URDF())"`로 URDF를 `/tmp/mycobot_280.urdf`에 쓰고 `check_urdf`로 검사합니다. 출력은 원고와 슬라이드에 없습니다. 2026-12-02에 수업 컨테이너에서 돌리니 check_urdf가 통과시키고(`robot name is: mycobot_280`), `base_link → link1 → … → link6 → flange`의 한 줄 사슬을 그렸습니다. 만든 링크는 모두 비어 있어서(visual, collision, inertial 없음) 메시 없는 뼈대입니다.
 
 ### 6.11 실습: 3관절 팔로 손끝 궤적 기록하기 (보강 32~39, 슬라이드 94~99, 원고 6.10, `세관절팔.urdf.xacro`, `b22_trace.py`, `b23_trace_plot_host.py`)
 
@@ -1454,7 +1455,7 @@ def inverse_kinematics(target: np.ndarray) -> np.ndarray:
 
 이 xacro는 막대를 z 방향으로 세워 두므로 다음 관절까지의 거리가 관절 origin의 z입니다(`xyz[2]`). 그래서 xacro 인자로 길이를 바꿔도 역기구학이 따라갑니다. 반면 `어깨_높이` 0.1은 코드에 직접 적었으므로, xacro의 `pan`·`lift` origin z를 바꾸면 여기도 고쳐야 합니다.
 
-기록: 목표마다 역기구학 → `관절_보내기`(발행하고 그 시각을 받음) → 좌표계 다섯(`base_link`, `shoulder_link`, `upper_arm`, `forearm`, `tip`)의 원점을 tf로 받아 한 줄에 적습니다. 한 줄 = 각도 3 + 원점 5×3 = 18칸. 팔 전체 모양을 그리려고 손끝 말고도 원점을 다 기록합니다. 끝에 같은 각도로 URDF 순기구학도 계산해 tf와 비교합니다. `b22`의 출력입니다(원고, 보강 39. ROS가 없어 직접 돌리지 못함).
+기록: 목표마다 역기구학 → `관절_보내기`(발행하고 그 시각을 받음) → 좌표계 다섯(`base_link`, `shoulder_link`, `upper_arm`, `forearm`, `tip`)의 원점을 TF로 받아 한 줄에 적습니다. 한 줄 = 각도 3 + 원점 5×3 = 18칸. 팔 전체 모양을 그리려고 손끝 말고도 원점을 다 기록합니다. 끝에 같은 각도로 URDF 순기구학도 계산해 TF와 비교합니다. `b22`의 출력입니다(원고, 보강 39. 2026-12-02 컨테이너 실행도 같습니다).
 
 ```text
 위팔 0.2m, 아래팔 0.18m / 점 73개를 발행하고 tf로 손끝을 기록
@@ -1464,7 +1465,7 @@ tf 손끝과 URDF 순기구학의 최대 차이: 2.2e-16 m
 저장: trace.csv
 ```
 
-이 PC에서는 tf 대신 URDF 순기구학으로 같은 기록을 만들었습니다(PyPI xacro로 펼친 URDF). 손끝과 목표 원의 최대 차이는 8.3e-17 m, 허리는 -21.3~21.3도(최대는 걸음 22, 최소는 걸음 50), 어깨는 49.5~64.8도(최소는 걸음 31), 팔꿈치는 73.8~134.3도(최대는 걸음 36)였습니다. 역기구학, URDF, `robot_state_publisher`, tf2가 한 줄로 맞물렸다는 뜻입니다.
+이 PC에서는 TF 대신 URDF 순기구학으로 같은 기록을 만들었습니다(PyPI xacro로 펼친 URDF). 손끝과 목표 원의 최대 차이는 8.3e-17 m, 허리는 -21.3~21.3도(최대는 걸음 22, 최소는 걸음 50), 어깨는 49.5~64.8도(최소는 걸음 31), 팔꿈치는 73.8~134.3도(최대는 걸음 36)였습니다. 역기구학, URDF, `robot_state_publisher`, tf2가 한 줄로 맞물렸다는 뜻입니다.
 
 허리 범위 ±21.3도는 계산으로도 나옵니다. 받침에서 원을 볼 때 허리 각도가 가장 큰 곳은 원에 접하는 선의 방향이라 $\sin\varphi_{\max} = r/d = 0.08/0.22$, $\varphi_{\max} = 21.3°$입니다. 링크 길이와 상관없고, 반지름 0.15면 43.0도, 0.18이면 54.9도입니다.
 
@@ -1485,7 +1486,7 @@ tf 손끝과 URDF 순기구학의 최대 차이: 2.2e-16 m
                              어깨 lift 최대 97.5도, 팔꿈치 최대 161.6도
 ```
 
-이 PC에서 같은 계산(tf 대신 URDF 순기구학)을 다시 한 값입니다.
+이 PC에서 같은 계산(TF 대신 URDF 순기구학)을 다시 한 값입니다.
 
 | 경우 | 목표와 최대 차이 | 1mm 넘게 벗어난 점 | 허리 | 어깨 lift 최대 | 팔꿈치 범위 |
 |---|---|---|---|---|---|
@@ -1649,63 +1650,63 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 
 ## 예제 파일 목록 (차시별 한 줄)
 
-"직접"은 이 PC에서 수업 판 그대로 돌린 것, "재현"은 ROS 없이 같은 계산을 다시 한 것, "ROS"는 돌리지 못한 것입니다.
+"직접"은 이 PC(Windows)에서 수업 판 그대로 돌린 것, "재현"은 ROS 없이 같은 계산을 다시 한 것, "컨테이너"는 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다. 노트를 쓸 때 "ROS"(돌리지 못함)로 적었던 파일은 모두 그날 컨테이너에서 돌렸습니다.
 
 24차시
 
 - `개정/b00_docker_run_windows.ps1`: Windows PowerShell에서 `out` 폴더를 만들고 `docker run`으로 예제(`.py`는 `python3`, `.sh`는 `bash`)를 돌리는 명령 모음. 실행 안 함.
-- `b01_first_urdf.py`: 링크 둘·관절 하나짜리 URDF 글을 `urdf_parser_py`로 읽어 3장 목록 한 줄과 비교. 직접.
+- `b01_first_urdf.py`: 링크 둘·관절 하나짜리 URDF 글을 `urdf_parser_py`로 읽어 3장 목록 한 줄과 비교. 직접, 컨테이너.
 - `두관절팔.urdf`: 2링크 팔(위팔 0.4m, 아래팔 0.3m, 어깨 높이 0.05m)과 받침, 손끝 빈 링크. visual·collision·inertial 포함.
-- `b02_check_urdf.sh`: `check_urdf 두관절팔.urdf`. ROS.
-- `b03_parse.py`: 뿌리, 사슬, 링크마다 요소와 질량, 관절마다 종류·위치·축·범위. 직접.
-- `b04_urdf_mistakes.py`: 틀린 URDF 셋을 check_urdf와 urdf_parser_py에 넣어 비교. urdf_parser_py 쪽만 직접.
-- `b05_rpy_check.py`: rpy (10, 20, 30)도를 URDF와 static_transform_publisher로 보내 tf2의 회전을 후보 셋과 비교. ROS(행렬 비교만 재현).
-- `lab24.py`: (1) elbow의 axis를 지운 팔의 손끝, (2) rpy (90, 0, 90)도의 축. ROS(계산 재현).
+- `b02_check_urdf.sh`: `check_urdf 두관절팔.urdf`. 컨테이너.
+- `b03_parse.py`: 뿌리, 사슬, 링크마다 요소와 질량, 관절마다 종류·위치·축·범위. 직접, 컨테이너.
+- `b04_urdf_mistakes.py`: 틀린 URDF 셋을 check_urdf와 urdf_parser_py에 넣어 비교. urdf_parser_py 쪽만 직접, 전체는 컨테이너.
+- `b05_rpy_check.py`: rpy (10, 20, 30)도를 URDF와 static_transform_publisher로 보내 tf2의 회전을 후보 셋과 비교. 컨테이너(노트 단계에서는 행렬 비교만 재현).
+- `lab24.py`: (1) elbow의 axis를 지운 팔의 손끝, (2) rpy (90, 0, 90)도의 축. 컨테이너(노트 단계에서는 계산 재현).
 - `회전도구.py`: `Rx`, `Ry`, `Rz`, `깔끔`. 3장 파일과 같음.
 
 25차시
 
-- `b06_inertia.py`: 원기둥 공식과 URDF의 관성 비교. 직접.
+- `b06_inertia.py`: 원기둥 공식과 URDF의 관성 비교. 직접, 컨테이너.
 - `b07_mujoco_urdf_host.py`: MuJoCo로 URDF 읽기, `fusestatic`·`discardvisual`, inertial을 빼면 0.785kg. 직접.
 - `b08_inertia_matters_host.py`: inertial만 다른 팔 셋에 0.2N·m를 1초. 직접.
 - `lab25_host.py`: 토크 0.4N·m, 아래팔 0.6kg. 직접.
 - `팔도구.py`: 3장 기구학 도구(`변환`, `역변환`, `이동`, `축_회전`, `예제_팔`, `순기구학`). 3장 파일과 같음.
 - `팔URDF.py`: `예제_팔` 목록 → URDF 글(86줄). `b09`, `b11`, `b21`이 씀.
 - `urdf기구학.py`: `원점_변환`, `관절_움직임`, `URDF_순기구학`. robot_state_publisher가 하는 일을 파이썬으로.
-- `b09_arm_urdf.py`: URDF 순기구학과 3장 순기구학, 자세 100개에서 차이 0. 직접.
+- `b09_arm_urdf.py`: URDF 순기구학과 3장 순기구학, 자세 100개에서 차이 0. 직접, 컨테이너.
 
 26차시
 
 - `예제팔.urdf.xacro`: 6자유도 예제 팔의 xacro판(`rod_link`, `segment` 매크로, `tool_length` 인자).
-- `b10_xacro.sh`: 펼치기, 줄 수, `joint3`, check_urdf, `tool_length:=0.12`. xacro 부분만 직접.
-- `b11_xacro_same.py`: xacro판과 파이썬판 비교(관성 차이 3.3e-09). 직접(PyPI xacro).
-- `b12_rsp.sh`: robot_state_publisher와 joint_state_publisher를 뒤에서 띄우고 토픽, `/joint_states`, `tf2_echo`. ROS.
-- `tf도구.py`: `상태_발행기`, `팔연결`(`관절_보내기`, `변환`), `연결`, `행렬로`. ROS.
-- `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개 4.4e-16, 좌표계 나무. ROS(순기구학으로 재현).
+- `b10_xacro.sh`: 펼치기, 줄 수, `joint3`, check_urdf, `tool_length:=0.12`. xacro 부분만 직접, 전체는 컨테이너.
+- `b11_xacro_same.py`: xacro판과 파이썬판 비교(관성 차이 3.3e-09). 직접(PyPI xacro), 컨테이너(ROS xacro).
+- `b12_rsp.sh`: robot_state_publisher와 joint_state_publisher를 뒤에서 띄우고 토픽, `/joint_states`, `tf2_echo`. 컨테이너.
+- `tf도구.py`: `상태_발행기`, `팔연결`(`관절_보내기`, `변환`), `연결`, `행렬로`. 컨테이너(이 파일을 쓰는 예제로).
+- `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개 4.4e-16, 좌표계 나무. 컨테이너(5.6e-16. 노트 단계에서는 순기구학으로 재현).
 - `팔보기.launch.py`: xacro → robot_state_publisher, joint_state_publisher, (RViz)를 한 번에.
-- `b14_launch.sh`: `rviz:=false`로 launch하고 손끝 (0.599, 0, 0.309). ROS(순기구학으로 재현).
-- `lab26.py`: `tool_length` 0.12의 손끝, 두관절팔 (90, -90)도. ROS(재현).
+- `b14_launch.sh`: `rviz:=false`로 launch하고 손끝 (0.599, 0, 0.309). 컨테이너(노트 단계에서는 순기구학으로 재현).
+- `lab26.py`: `tool_length` 0.12의 손끝, 두관절팔 (90, -90)도. 컨테이너(노트 단계에서는 재현).
 
 27차시
 
-- `b15_names.py`: `lookup_transform`의 순서와 역변환, `PointStamped` 옮기기. ROS(행렬로 재현).
-- `b16_static_camera.py`: 손목에 정적 변환으로 단 카메라, 두 자세에서 컵의 바닥 좌표. ROS(행렬 쪽 재현).
-- `b17_tf_time.py`: 노드 없는 버퍼, 보간과 외삽 오류. ROS(SciPy Slerp로 재현).
-- `b18_tf_mistakes.py`: 뿌리 링크의 inertial(KDL 경고), `/joint_states`의 관절 누락(ConnectivityException). ROS.
-- `b19_frames_save.py`: 좌표계 8개의 변환을 `arm6_tf.npy`로. ROS(순기구학으로 대체).
-- `b20_tf_plot_host.py`(원본, 개정): tf 나무와 좌표축 그림 `tf_tree.png`. 개정판 직접(대체 입력으로).
+- `b15_names.py`: `lookup_transform`의 순서와 역변환, `PointStamped` 옮기기. 컨테이너(노트 단계에서는 행렬로 재현).
+- `b16_static_camera.py`: 손목에 정적 변환으로 단 카메라, 두 자세에서 컵의 바닥 좌표. 컨테이너(노트 단계에서는 행렬 쪽 재현).
+- `b17_tf_time.py`: 노드 없는 버퍼, 보간과 외삽 오류. 컨테이너(노트 단계에서는 SciPy Slerp로 재현).
+- `b18_tf_mistakes.py`: 뿌리 링크의 inertial(KDL 경고), `/joint_states`의 관절 누락(ConnectivityException). 컨테이너.
+- `b19_frames_save.py`: 좌표계 8개의 변환을 `arm6_tf.npy`로. 컨테이너(노트 단계에서는 순기구학으로 대체).
+- `b20_tf_plot_host.py`(원본, 개정): TF 나무와 좌표축 그림 `tf_tree.png`. 개정판 직접(대체 입력으로). 영문판은 컨테이너의 `b19`가 저장한 입력으로도 같은 그림.
 - `b21_mujoco_render_host.py`: MjSpec으로 바닥·조명·site·공을 붙여 두 자세를 그림. 직접.
-- `lab27.py`: 1.75초의 손끝, 1.5초에 순서를 바꾼 조회. ROS(재현).
+- `lab27.py`: 1.75초의 손끝, 1.5초에 순서를 바꾼 조회. 컨테이너(노트 단계에서는 재현).
 
 28차시
 
 - `마이코봇URDF.py`: myCobot 280의 DH 표 → URDF(`DH_한_줄`, `DH_순기구학`, `다음_원점`, `URDF`).
-- `b24_mycobot_dh.py`: DH와 URDF의 4×4 차이(자세 1000개 1.9e-11), 세 자세의 손끝. 직접.
-- `b25_mycobot_check.sh`: 만든 URDF를 `/tmp/mycobot_280.urdf`로 쓰고 check_urdf. ROS.
+- `b24_mycobot_dh.py`: DH와 URDF의 4×4 차이(자세 1000개 1.9e-11), 세 자세의 손끝. 직접, 컨테이너.
+- `b25_mycobot_check.sh`: 만든 URDF를 `/tmp/mycobot_280.urdf`로 쓰고 check_urdf. 컨테이너.
 - `세관절팔.urdf.xacro`(와 `개정/` 사본): 3관절 팔(pan, lift, elbow), 인자 `upper`, `fore`.
-- `b22_trace.py`: 원 위 73점의 역기구학 → 발행 → tf 기록 → `trace.csv`. ROS(순기구학으로 대체).
-- `b23_trace_plot_host.py`(원본, 개정): 팔과 손끝 궤적, 위에서 본 손끝, 관절 각도 → `trace.png`. 개정판 직접(대체 입력으로).
-- `lab28.py`: 원의 반지름과 xacro 인자를 바꿔 기록, 벗어난 점과 관절 최대각. ROS(재현).
+- `b22_trace.py`: 원 위 73점의 역기구학 → 발행 → TF 기록 → `trace.csv`. 컨테이너(노트 단계에서는 순기구학으로 대체).
+- `b23_trace_plot_host.py`(원본, 개정): 팔과 손끝 궤적, 위에서 본 손끝, 관절 각도 → `trace.png`. 개정판 직접(대체 입력으로). 영문판은 컨테이너의 `b22`가 기록한 입력으로도 같은 그림.
+- `lab28.py`: 원의 반지름과 xacro 인자를 바꿔 기록, 벗어난 점과 관절 최대각. 컨테이너(세 경우. 노트 단계에서는 재현).
 - `로봇 기초 5일차 28보강 코드/`(학습자가 11-26에 넣음, 커밋 안 됨): 보강 교안의 계산과 그림 도구. `so101_토크.py`(어깨·팔꿈치·손목이 버티는 토크와 더 들 수 있는 무게, 모델 경로만 바꿔 직접), `so101_계산.py`(SO-101 MJCF의 질량·관절·site 위치, 영문 단계에서 받은 메시로 경로만 바꿔 직접), `그림_dh.py`(표준/수정 DH 사슬, 직접), `그림_dh_단계.py`(DH 12단계 그림, 직접), `그림_ik_단계.py`(역기구학 6단계 그림, 직접), `그림_만들기_28.py`·`렌더_28.py`·`mycobot_메시변환.py`(두 로봇 렌더와 사양 그림, 영문 단계에서 받은 저장소 파일로 경로만 바꿔 직접), `pts.npy`, `fig/`.
 
 그 밖

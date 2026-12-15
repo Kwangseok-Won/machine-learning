@@ -16,6 +16,18 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
 7. Every link to a joined page is a plain site link (relative href, no new tab): a full build_site.py run bakes the
    links to pages that joined after a page's last publish, so no page needs site.json to correct them. The slide
    viewers and the slide checks proper are in SP/decks/test_decks.py.
+8. The file-name links of the lab blocks (#code-<file>) land on a code block of their page, and a page with such
+   links carries the script that opens the folded block. check_site.js clicks every one in the browser.
+9. Every page of a family (pages.json "families") carries one family box after its title block, with the family's
+   pages in order and itself marked; no other page carries one. The family texts follow the copy rules (check 4).
+10. A page whose source is a whole document (the lab copy's loader) is one document again, with the source's head
+   elements in the head, its body attributes kept and every script and style unchanged. A page that replaces its
+   own body carries the script that keeps the bar, and a site note shows under the bar where pages.json asks.
+11. The boxes "바깥 참고: HB Robotics Knowledge Base" (kb_refs.py, SP/hbkb/links.json): the links pass kb_refs.check
+   (source anchors, KB pages of SP/hbkb/kb_pages.json, titles, no pair twice, copy rules); every page of the site
+   carries exactly one box per source section of links.json, after its anchor and after a see-also box of the same
+   section, each KB link opening in a new tab with rel noopener; and the page hbkb is in the bar of every page and
+   slide viewer.
 """
 
 from __future__ import annotations
@@ -29,6 +41,7 @@ from urllib.parse import unquote, urlsplit
 
 import anchors
 import build_site
+import kb_refs
 import nav
 import see_also
 from build_site import decks_site
@@ -165,10 +178,25 @@ def check_copy(pages: dict) -> None:
                     ok(False, p)
         for p in see_also.copy_problems(page["summary"], f"pages.json {page['key']}.summary", sentences=True):
             ok(False, p)
+        note = page.get("site_note")
+        if note:
+            for p in see_also.copy_problems(note["title"], f"pages.json {page['key']}.site_note.title"):
+                ok(False, p)
+            for i, line in enumerate(note["lines"]):
+                for p in see_also.copy_problems(line, f"pages.json {page['key']}.site_note.lines[{i}]", sentences=True):
+                    ok(False, p)
         ok(all(not re.search("[\uac00-\ud7a3]", w) for w in page["keywords"]), f"pages.json {page['key']}: keywords in English")
     for group in pages["groups"]:
         for p in see_also.copy_problems(group, "pages.json groups"):
             ok(False, p)
+    for family in pages.get("families", []):
+        for p in see_also.copy_problems(family["title"], "pages.json families title"):
+            ok(False, p)
+        for p in see_also.copy_problems(family["lede"], "pages.json families lede", sentences=True):
+            ok(False, p)
+        for key, note in family.get("notes", {}).items():
+            for p in see_also.copy_problems(note, f"pages.json families note {key}", sentences=True):
+                ok(False, p)
     for i, link in enumerate(see_also.load_links()):
         for p in see_also.copy_problems(link["text"], f"links.json #{i} text"):
             ok(False, p)
@@ -196,9 +224,18 @@ def check_outputs(pages: dict) -> None:
         ok(entry["contentType"] == build_site.content_type(path), f"publish_files.json: {path}: content type")
         if path.endswith(".wasm"):
             ok(entry["contentType"] == "application/wasm", f"{path}: must be application/wasm")
-    main = (OUT / "index.html").read_text(encoding="utf-8")
+    # The main page is written inside the publish skeleton since 2026-12-02 (build_site.MAIN_SKELETON): one full
+    # document, the skeleton exactly once, and inside it the page as before, with the site title first.
+    whole = (OUT / "index.html").read_text(encoding="utf-8")
+    ok(whole.startswith(build_site.MAIN_SKELETON + "\n") and whole.endswith(build_site.MAIN_TAIL),
+       "index.html: the main page is not inside the publish skeleton (a page without doctype must not be published)")
+    ok(whole.lower().count("<!doctype") == 1 and whole.count("</body></html>") == 1, "index.html: not one document")
+    check_js = (HERE / "check_site.js").read_text(encoding="utf-8")
+    ok(f"const SKELETON = '{build_site.MAIN_SKELETON}';" in check_js, "check_site.js: SKELETON differs from MAIN_SKELETON")
+    main = build_site.strip_skeleton(whole)
+    ok(build_site.main_document(main) == whole, "index.html: strip_skeleton does not give the page back")
     ok(main.startswith(f"<title>{pages['site']['title']}</title>"), "index.html: the site title is not first")
-    ok("<!doctype" not in main[:200].lower(), "index.html: the main page must stay skeleton-free")
+    ok("<!doctype" not in main[:200].lower(), "index.html: the page inside the skeleton carries a second doctype")
     ok(main.count('id="site-nav"') == 1 and main.count('id="site-pages"') == 1, "index.html: nav or page list")
     for chapter, units in (("ch1", [1, 2, 3]), ("ch2", [4, 5])):
         ok(f'id="site-page-{chapter}"' in main, f"{chapter}: missing from index")
@@ -212,7 +249,9 @@ def check_outputs(pages: dict) -> None:
         text = f.read_text(encoding="utf-8")
         rel = f.relative_to(OUT).as_posix()
         ok(text.startswith("<!doctype html>"), f"{rel}: not a full document")
-        head = text[: text.find("<body>")]
+        body_tag = re.search(r"<body[\s>]", text)
+        ok(body_tag is not None, f"{rel}: no body element")
+        head = text[: body_tag.start()] if body_tag else ""
         ok('<meta charset="utf-8">' in head and 'name="viewport"' in head, f"{rel}: charset or viewport meta missing")
         ok(nav.THEME_KEY in head, f"{rel}: theme passing missing in the head")
         ok(':root[data-theme="dark"]' in head and "prefers-color-scheme: dark" in head, f"{rel}: dark tokens")
@@ -273,6 +312,137 @@ def check_units(pages: dict) -> None:
         first16 = out.find("<aside", out.find('id="s16"'))
         ok('data-deck="mujoco" data-session="16"' in out[first16:first16 + 200],
            "insert_strips: the page's own deck must come first")
+    plain = next((rid for rid, r in records.items() if r.get("text_only")), None)
+    if plain and "ch4" in joined:
+        # A text-only deck (SP/decks/README.md, "글만 옮긴 교안") keeps no thumbnails: even with a session that points
+        # into a page, it gets no strip there, and the strips of the other decks stay.
+        index = decks_site.load_index()
+        mujoco = next(d for d in index["decks"] if d["id"] == "mujoco")
+        study = next(s for s in mujoco["sessions"] if s["n"] == 13)["study"]
+        fake = json.loads(json.dumps(index))
+        deck = next(d for d in fake["decks"] if d["id"] == plain)
+        deck["sessions"] = [{"n": 13, "page": 1, "topic": "t", "study": study}]
+        strips = decks_site.session_strips("ch4", "../", records, fake)
+        ok(not any(f'data-deck="{plain}"' in s for items in strips.values() for s in items)
+           and any('data-deck="mujoco"' in s for s in strips.get("s13", [])),
+           f"session_strips: the text-only deck {plain} got a strip, or the picture decks lost theirs")
+        viewer = (OUT / "decks" / plain / "index.html").read_text(encoding="utf-8")
+        ok("<img" not in viewer and viewer.count('<li class="dk-slide" id="p') == records[plain]["page_count"],
+           f"decks/{plain}: a text-only viewer shows a picture or lacks a page anchor")
+
+
+def check_families(pages: dict) -> None:
+    """Every page of a family (pages.json "families") carries one family box right after its title block: the
+    family's pages in their order, the page itself marked and not linked, the others linked. No other page has one."""
+    known = nav.by_key(pages)
+    members = {}
+    for family in pages.get("families", []):
+        ok(len(family["pages"]) >= 2 and all(k in known for k in family["pages"]), "families: unknown or lone page")
+        ok(all(known[k]["group"] == family["group"] for k in family["pages"]), "families: a page outside its group")
+        ok(set(family.get("notes", {})) <= set(family["pages"]), "families: a note for a page outside the family")
+        for k in family["pages"]:
+            ok(k not in members, f"families: {k} in two families")
+            members[k] = family
+    sample = '<style>header{}</style><div><header class="top"><h1>T</h1></header><section id="s1"></section></div>'
+    if members:
+        key = next(iter(members))
+        out, n = build_site.insert_family(sample, key, pages, set(members), "../")
+        ok(n == 1 and out.index('<aside class="sfam"') == out.index("</header>") + len("</header>\n"),
+           "insert_family: the box must follow the first </header>")
+        try:
+            build_site.insert_family("<p>no title block</p>", key, pages, set(members), "../")
+            ok(False, "insert_family: a family page without </header> must stop the build")
+        except SystemExit:
+            ok(True, "")
+    ok(build_site.insert_family(sample, pages["site"]["main"], pages, set(), "") == (sample, 0),
+       "insert_family: a page outside every family gets no box")
+    for page in pages["pages"]:
+        if not page.get("joined") or not nav.in_site(page):
+            continue
+        text = (OUT / page["site_path"]).read_text(encoding="utf-8")
+        family = members.get(page["key"])
+        if family is None:
+            ok('class="sfam"' not in text, f"{page['site_path']}: a family box on a page outside every family")
+            continue
+        ok(text.count('<aside class="sfam"') == 1, f"{page['site_path']}: not one family box")
+        box = text[text.find('<aside class="sfam"'):text.find("</aside>", text.find('<aside class="sfam"'))]
+        ok(box.count('class="sfam-item sfam-on"') == 1 and box.count('class="sfam-cur"') == 1,
+           f"{page['site_path']}: current page not marked once")
+        names = [nav.esc(known[k].get("panel") or known[k]["title"]) for k in family["pages"]]
+        at = [box.find(f">{n}<") for n in names]
+        ok(all(i >= 0 for i in at) and at == sorted(at), f"{page['site_path']}: family pages missing or out of order")
+        ok(box.count('data-site-key="') == len(family["pages"]) - 1, f"{page['site_path']}: family links")
+        first_section = text.find("<section", text.find('<div class="wrap"'))
+        ok(text.find('<aside class="sfam"') < first_section or first_section < 0,
+           f"{page['site_path']}: the family box must come before the first section")
+
+
+RAW_BLOCK = re.compile(r"<(script|style)\b[^>]*>.*?</\1\s*>", flags=re.DOTALL | re.IGNORECASE)
+
+
+def check_documents(pages: dict) -> None:
+    """Pages kept as their makers wrote them. A source that is a whole document (build_site.split_document) becomes
+    one document again: one doctype, html, head and body, the source's head elements in the head, its body
+    attributes on the body, and every script and style of the source unchanged and in order. A page whose script
+    replaces the body (pages.json "keeps_nav") carries the script that puts the bar back; a site note
+    ("site_note") shows once under the bar. Other pages carry neither."""
+    sample = ('<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="x">\n'
+              '<title>T</title>\n<script type="importmap">{}</script>\n<style>s</style>\n</head>\n<body class="b">\n'
+              '<main id="m">x</main>\n<script>{ var a = "</p>"; }</script>\n</body>\n</html>\n')
+    d = build_site.split_document(sample)
+    ok(d is not None and d["title"] == "<title>T</title>" and d["body_attrs"] == ' class="b"' and d["lang"] == "ko"
+       and "charset" not in d["head"] and "viewport" not in d["head"]
+       and d["head"].startswith('<script type="importmap">') and d["head"].endswith("<style>s</style>")
+       and d["body"].strip().startswith('<main id="m">') and d["body"].rstrip().endswith("</script>"),
+       "split_document: a whole document is not split right")
+    ok(build_site.split_document("<title>T</title>\n<p>x</p>") is None, "split_document: a page without a skeleton")
+    keep = nav.keep_bar_script()
+    documents = 0
+    for page in pages["pages"]:
+        if not page.get("joined") or not nav.in_site(page) or page["key"] == pages["site"]["main"]:
+            continue
+        where = page["site_path"]
+        text = (OUT / where).read_text(encoding="utf-8")
+        if page.get("keeps_nav"):
+            ok(text.count(keep) == 1 and text.find(keep) > text.find('id="site-nav"') >= 0,
+               f"{where}: the script that keeps the bar is missing or above the bar")
+        else:
+            ok(keep not in text, f"{where}: a bar-keeping script on a page that keeps its body")
+        if page.get("site_note"):
+            note = nav.note_html(page["site_note"])
+            ok(text.count('<aside class="snote"') == 1 and text.find(note) > text.find('id="site-nav"') >= 0,
+               f"{where}: the site note is missing, changed or above the bar")
+        else:
+            ok('class="snote"' not in text, f"{where}: a site note that pages.json does not ask for")
+        if page.get("site_css"):
+            own_css = (SP / page["site_css"]).read_text(encoding="utf-8").strip()
+            ok(bool(own_css) and own_css in text[: text.find("</head>")],
+               f"{where}: its site stylesheet is not in the head")
+        source = build_site.strip_skeleton((SP / page["source"]).read_text(encoding="utf-8"))
+        doc = build_site.split_document(source)
+        if doc is None:
+            continue
+        documents += 1
+        low = RAW_BLOCK.sub("", text).lower()   # tags written inside scripts and styles do not count
+        ok(low.count("<!doctype") == 1 and len(re.findall(r"<html[\s>]", low)) == 1
+           and len(re.findall(r"<head[\s>]", low)) == 1 and len(re.findall(r"<body[\s>]", low)) == 1
+           and low.count("</head>") == 1 and low.count("</body>") == 1, f"{where}: not one document")
+        head = text[: text.lower().find("</head>")]
+        ok(bool(doc["head"]) and doc["head"] in head, f"{where}: the source's head elements are not in the head")
+        ok(f"<body{doc['body_attrs']}>" in text, f"{where}: the body attributes of the source are lost")
+        ok(doc["title"] in head, f"{where}: the source's title is not the page title")
+        own = [m.group(0) for m in RAW_BLOCK.finditer(source)]
+        at, in_order = 0, True
+        for block in own:
+            found = text.find(block, at)
+            if found < 0:
+                in_order = False
+                break
+            at = found + len(block)
+        ok(bool(own) and in_order, f"{where}: a script or style of the source is changed or out of order")
+    lab = nav.by_key(pages).get("labcopy")
+    if lab and lab.get("joined"):
+        ok(documents >= 1, "labcopy is joined, but no whole-document page was checked")
 
 
 def check_plain_links(pages: dict) -> None:
@@ -296,6 +466,159 @@ def check_plain_links(pages: dict) -> None:
     ok(count > 300, f"only {count} links to joined pages checked")
 
 
+CODE_LINK = re.compile(r'<a href="#(code-[^"]+)"')
+CODE_BLOCK = re.compile(r'<div class="code"[^>]*? id="(code-[^"]+)"')
+# The page script that opens a folded code block: it looks up the link's target, takes the <details> inside a
+# .code block and opens it. The chapter page scripts (R/<chapter>/page/page.js) all carry these two lines.
+CODE_OPENER = re.compile(r"classList\.contains\('code'\) && \w+\.querySelector\('details'\);\s*if \(d\) d\.open = true;")
+# The team page shows its code files as folded cards (<article class="draft code">). Its own script
+# (R/team/page/page.js, openDraft) opens a card when a #draft-/#code- link is clicked or is the address hash.
+CODE_CARD = re.compile(r'<article class="draft code" id="(code-[^"]+)"')
+CARD_OPENER = re.compile(r"""closest\('a\[href\^="#draft-"\], a\[href\^="#code-"\]'\)""")
+SCRIPT = re.compile(r"<script\b[^>]*>.*?</script>", re.DOTALL)
+# Chapter 5 and 6 (fix:ch56, 2026-12-02): an output block names the scripts that run a node or launch file
+# ("runby"); the page script turns each name into a #code-<name> link at load time.
+RUNBY = re.compile(r'"runby":\s*\[([^\]]*)\]')
+
+
+def check_code_links(pages: dict) -> None:
+    """The lab blocks link each example's file name to its code block (#code-<file>). The block is built folded,
+    so the link must land on a code block and the page must carry the script that opens it. check_site.js clicks
+    the links in the browser; this is the check that needs no browser. Links that a page script writes at load
+    time (the "runby" names) are checked from the page data; script text itself is not read as links."""
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    links = with_links = 0
+    for page in pages["pages"]:
+        if page["key"] not in joined or not page.get("site_path"):
+            continue
+        text = (OUT / page["site_path"]).read_text(encoding="utf-8")
+        targets = CODE_LINK.findall(SCRIPT.sub("", text))
+        for found in RUNBY.finditer(text):
+            targets += ["code-" + name for name in json.loads("[" + found.group(1) + "]")]
+        if not targets:
+            continue
+        with_links += 1
+        blocks = set(CODE_BLOCK.findall(text))
+        cards = set(CODE_CARD.findall(text))
+        for t in targets:
+            links += 1
+            ok(t in blocks or t in cards, f"{page['site_path']}: the link #{t} does not land on a code block")
+        if any(t in blocks for t in targets):
+            ok(bool(CODE_OPENER.search(text)),
+               f"{page['site_path']}: {len(targets)} links to folded code blocks, but no script opens the block")
+        if any(t in cards for t in targets):
+            ok(bool(CARD_OPENER.search(text)),
+               f"{page['site_path']}: links to folded code cards, but no script opens the card")
+    ok(with_links >= 5 and links >= 150, f"only {links} code-block links on {with_links} pages checked")
+
+
+# Pictures whose box the kit's own CSS sets before they load: the slide strip thumbnails (decks_site.STRIP_CSS,
+# classes tw<cols> ...) and the deck covers of the main page (class cv<n> in a .cover frame).
+CSS_BOXED = re.compile(r'\bclass="(?:tw\d|cv\d)')
+
+
+def check_image_boxes(pages: dict) -> None:
+    """Every other picture carries width and height, so the browser keeps its box before the lazy picture arrives.
+    Without them a click in a page's contents list stopped short of its section (the team page's day 8 by 1,246 px
+    in a 776 px wide frame, 2026-12-02), because pictures on the way loaded during the smooth scroll and pushed the
+    section down."""
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    pictures = 0
+    for page in pages["pages"]:
+        if page["key"] not in joined or not page.get("site_path"):
+            continue
+        text = SCRIPT.sub("", (OUT / page["site_path"]).read_text(encoding="utf-8"))
+        for tag in re.findall(r"<img\b[^>]*>", text):
+            if CSS_BOXED.search(tag):
+                continue
+            pictures += 1
+            ok(re.search(r'\swidth="\d+"', tag) is not None and re.search(r'\sheight="\d+"', tag) is not None,
+               f"{page['site_path']}: a picture without width and height: {tag[:90]}")
+    ok(pictures >= 60, f"only {pictures} pictures checked for width and height")
+
+
+KB_BOX = re.compile(r'<aside class="skb"[^>]*? data-kb-from="([^"]*)">(.*?)</aside>', re.DOTALL)
+KB_LINK = re.compile(r'<a class="skb-a" href="([^"]*)"([^>]*)>')
+
+
+def check_kb_boxes(pages: dict) -> None:
+    """Check 11: the KB boxes against hbkb/links.json, and the page hbkb in every bar."""
+    for p in kb_refs.check(pages):
+        ok(False, p)
+    for k, v in kb_refs.WORDS.items():
+        for p in see_also.copy_problems(v, f"kb_refs.WORDS[{k}]", sentences=k == "foot"):
+            ok(False, p)
+    ok(not re.search("[\uac00-\ud7a3]", Path(kb_refs.__file__).read_text(encoding="utf-8").split("WORDS = {")[0]
+                     .split('"""', 2)[2]),
+       "kb_refs.py: Korean outside the WORDS table (the docstring aside)")
+    kb = kb_refs.kb_pages()
+    links = kb_refs.load_links()
+    want: dict[str, dict] = {}
+    for link in links:
+        fk, fa = see_also.split(link["from"])
+        want.setdefault(fk, {}).setdefault(fa, []).append(link["kb"])
+    also = {see_also.split(link["from"]) for link in see_also.load_links()}
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    total = 0
+    for page in pages["pages"]:
+        if page["key"] not in joined or not nav.in_site(page):
+            ok(page["key"] not in want, f"hbkb/links.json: {page['key']} has links but no site copy")
+            continue
+        f = OUT / page["site_path"]
+        if not f.exists():
+            continue
+        text = f.read_text(encoding="utf-8")
+        boxes = [(m.group(1), m.group(2), m.start()) for m in KB_BOX.finditer(text)]
+        expected = want.get(page["key"], {})
+        where = f"{page['site_path']}: KB boxes"
+        ok(len(boxes) == len(expected), f"{where}: {len(boxes)} boxes, hbkb/links.json has {len(expected)} sections")
+        ok(text.count('<aside class="skb"') == len(boxes), f"{where}: a box without data-kb-from")
+        ok(len({b[0] for b in boxes}) == len(boxes), f"{where}: a section with two boxes")
+        ok((kb_refs.CSS in text) == bool(boxes), f"{where}: the box style is missing or not needed")
+        ids = {a["id"]: a["start"] for a in anchors.scan(text)}
+        for anchor, inner, at in boxes:
+            total += 1
+            bw = f"{where} #{anchor}"
+            ok(anchor in expected, f"{bw}: not a source section of hbkb/links.json")
+            ok(anchor in ids and ids[anchor] < at, f"{bw}: the source anchor is missing or after the box")
+            found = KB_LINK.findall(inner)
+            ok(len(found) == inner.count('class="skb-a"'), f"{bw}: a KB link in another form")
+            ok(all(rest.strip() == 'target="_blank" rel="noopener" lang="en"' for _u, rest in found),
+               f"{bw}: a KB link without target _blank and rel noopener")
+            paths = [u[len(kb_refs.KB_BASE):] if u.startswith(kb_refs.KB_BASE) else None for u, _r in found]
+            ok(all(p in kb for p in paths), f"{bw}: a url that is not a page of hbkb/kb_pages.json")
+            ok(len(set(paths)) == len(paths), f"{bw}: a KB page twice")
+            ok(paths == expected.get(anchor), f"{bw}: links differ from hbkb/links.json")
+            ok('data-site-key="hbkb"' in inner and f"#m-{page['key']}" in inner, f"{bw}: no link to the reading map")
+            if (page["key"], anchor) in also:
+                before = text.rfind('<aside class="salso"', 0, at)
+                ok(before > ids.get(anchor, len(text)), f"{bw}: the see-also box of this section does not come first")
+    ok(total == len({link["from"] for link in links}), f"KB boxes: {total} in out/, {len({link['from'] for link in links})} in hbkb/links.json")
+    # Unit: a section with a see-also box and a KB box shows them in that order, both before the next heading.
+    link = next(x for x in links if x["from"].startswith("ch5#"))
+    anchor = see_also.split(link["from"])[1]
+    html = f'<h2 id="{anchor}">a</h2><p>b</p><h2 id="zz-next">c</h2>'
+    unit_also = [{"from": link["from"], "to": "ch6", "text": "t", "why": "w"}]
+    html, n_also = see_also.insert(html, "ch5", pages, joined, "../", unit_also)
+    html, n_kb = kb_refs.insert(html, "ch5", pages, joined, "../", [link])
+    ok(n_also == 1 and n_kb == 1 and 0 < html.find('class="salso"') < html.find('class="skb"') < html.find('id="zz-next"'),
+       "kb_refs.insert: the KB box does not follow the see-also box inside the section")
+    # The page hbkb is in the bar of every page and slide viewer.
+    bars = 0
+    for f in sorted(OUT.rglob("*.html")):
+        text = f.read_text(encoding="utf-8")
+        start = text.find('<nav class="snav"')
+        if start < 0:
+            continue
+        bars += 1
+        bar = text[start:text.find("</nav>", start)]
+        rel = f.relative_to(OUT).as_posix()
+        here = rel == "hbkb/index.html"
+        ok(('data-site-key="hbkb"' in bar) != here and (not here or 'aria-current="page"' in bar),
+           f"{rel}: the page hbkb is not in the bar")
+    ok(bars > 60, f"only {bars} bars checked for the page hbkb")
+
+
 def main() -> None:
     pages = anchors.load_pages()
     check_units(pages)
@@ -304,8 +627,13 @@ def main() -> None:
     check_forbidden()
     if OUT.exists():
         check_outputs(pages)
+        check_families(pages)
+        check_documents(pages)
         check_links(pages)
         check_plain_links(pages)
+        check_code_links(pages)
+        check_image_boxes(pages)
+        check_kb_boxes(pages)
     else:
         ok(False, "out/ missing; run build_site.py")
     if FAILS:

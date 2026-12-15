@@ -1,0 +1,24 @@
+enable=True  -> success True, 'motor turned on'
+enable=True  -> success False, 'already on'
+enable=False -> success True, 'motor turned off'
+## From the command line
+/enable_motor
+/motor_driver/describe_parameters
+/motor_driver/get_parameter_types
+/motor_driver/get_parameters
+/motor_driver/get_type_description
+/motor_driver/list_parameters
+/motor_driver/set_parameters
+/motor_driver/set_parameters_atomically
+std_srvs/srv/SetBool
+bool data # e.g. for hardware enabling / disabling
+---
+bool success   # indicate successful run of triggered service
+string message # informational, e.g. for error messages
+std_srvs.srv.SetBool_Response(success=True, message='motor turned on')
+
+## Server log
+[INFO] [motor_driver]: request True -> motor turned on
+[INFO] [motor_driver]: request True -> already on
+[INFO] [motor_driver]: request False -> motor turned off
+[INFO] [motor_driver]: request True -> motor turned on
