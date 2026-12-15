@@ -1015,6 +1015,47 @@
 - 가짜 실행(스텁) 세 번으로 확인했습니다: 모두 Opus일 때 호출 15번, Fable이 실패하면 같은 이름으로 Opus 한 번 더, 중간 실패 때는 그 물결 뒤에서 멈춤. 앞 호출의 지시문은 바이트 단위로 같고 빈 값이 없습니다.
 - 기록 위치: 인계 기록 `codex/`(MERGE.md, inventory.json, 검토 기록), 인자 `workflow/codex-1214.args.json`, 상태 `workflow/codex-1214.state.json`, 진행 파일 `workflow/progress/codex-1214/`. 이어 가는 순서는 `workflow/AUTO_RESUME.md`의 "The run codex-1214" 절에 있습니다.
 - 2026-12-14 15:55 시작: 작업 `wxftr47qc`, 실행 `wf_0097730d-71c`, 대기 스크립트 `b3nht1se7`, 크론 작업 `9f91439d`(세 시간마다 37분, 프롬프트가 `[auto-resume: codex-1214]`로 시작, 예약기가 정한 첫 실행 19:07). 열다섯 단계 모두 Opus 5.5입니다.
+- 첫 실행의 끝(2026-12-14 16:27쯤): 물결 1의 네 단계가 모두 주간 한도("You've hit your weekly limit · resets 3am")에 걸려 결과 없이 끝났습니다. 31분 동안 하위 에이전트 토큰 59만 3,511개, 도구 호출 541번을 썼습니다. 진행 파일에 남은 것은 이렇습니다.
+  - `codex:merge`: Codex의 변경을 들여와 충돌을 모두 풀고 사이트를 다시 빌드한 뒤 `check_site.js`를 돌리던 중이었습니다. 어두운 화면에서 Codex의 3D 표시가 붙은 썸네일 여덟 곳이 기준을 넘었습니다.
+  - `en:13`은 19차시까지, `en:14`는 24차시까지 영문판과 실행 비교를 마쳤습니다.
+  - `en:slam12`는 수업의 Dockerfile로 이미지 `c1214/slam12:lyrical`(slam_toolbox 2.10.0, nav2_map_server 1.5.3, 4.52 GB)을 만들고 지도 실행을 시작하려던 참이었습니다.
+- 학습자의 뒤 메시지(2026-12-14, 원문은 `workflow/codex-1214.js`의 `WORDS2`)
+  - "3. 브랜치 전체를 main으로 합치는 PR을 만들 것", "4. Hermes가 일하는 ai-robotics-study의 AGENTS.md에도 같은 규칙을 넣을 것"
+  - `추정과제어-4일차_보완.pdf`(교안 `path`)에서 3차원으로 나타낼 만한 자료는 평면 그림 옆에 인터랙티브 r3f 실습 자료로 나란히 둡니다. 강의 코드 실험실 사본에서 뽑을 수 있는 것은 뽑아 씁니다. 51쪽 "13.4 16차시의 자세 가 → 나를 세 방법으로"와 61쪽 "13.5 스플라인이 장애물을 파고들었다"는 꼭 넣습니다. 3차원이 아니어도 실습 자료를 넣을 만한 곳에는 만들어 넣습니다.
+  - 퍼텐셜 필드(potential field)는 더 자세히 설명합니다. 출처는 Modern Robotics 10.6절의 자료 페이지, Columbia 대학의 강의 노트, McGill 대학의 튜토리얼입니다.
+  - "하이퍼링크 또는 <Image />에 onmouseover 를 하면 적절히 preview하는 기능도 넣을 것"
+  - "2026-09-07 첫 과정으로 시작했던 `C:\opt\sesac\exercise`에서 실습했던 흔적인 .ipynb 실행환경도 넣길 바람"
+- 메인 세션이 한 것
+  - 4번(2026-12-14 16:10쯤): ai-robotics-study의 PR #17(https://github.com/Kwangseok-Won/ai-robotics-study/pull/17)로 `AGENTS.md`에 규칙 한 줄을 더했습니다. 스크래치 클론에서 했고, 학습자의 로컬 폴더와 Hermes의 PR #15는 건드리지 않았습니다.
+  - 2026-12-15 09:58: 주간 재개 작업 `b2e9bd07`(2027-01-12)을 더했습니다. 10:05쯤 보호 커밋 `66b75dc`로 물결 1이 남긴 작업을 올렸습니다(병합 미해결 0, 충돌 표시 0).
+  - 2026-12-15 10:15쯤: 스크립트를 넓혔습니다. 단계 열 개(`path:survey`, `pot:read`, `ch13:fig`, `ch13:widgets`, `ch13:write`, `site:preview`, `ex:notebooks`, `ch13:check`, `preview:check`, `ex:check`)를 더해 물결 여덟, 단계 스물다섯이 되었습니다. 첫 실행에서 끝난 호출이 없으므로 캐시를 잃지 않습니다. 호출이 예외를 내도 잡아서 기록하고, Fable이면 Opus로 한 번 더 부릅니다.
+- 정한 것(2026-12-15)
+  - 강의 코드 실험실 사본: 강의 저장소의 HTML과 zip은 작업 트리 판이 HEAD(`126f04c`)보다 새것입니다. HTML은 47,486바이트 대 44,922바이트, zip은 49,962,670바이트 대 48,952,676바이트입니다. 둘 다 12-02 14:33 파일이고 커밋은 14:35입니다. 강사의 파일이므로 작업 트리 판을 스크래치에 복사해 쓰고, 두 판의 sha256을 기록합니다.
+  - 마우스 오버 미리보기는 사이트 전체에 둡니다. Floating UI를 jsdelivr에서 판을 고정해 불러오되, 첫 마우스 오버나 초점 때에만 불러옵니다. 마우스 오버가 없는 기기에서는 띄우지 않습니다.
+  - 노트북 47개는 학습자가 남긴 그대로 보여 줍니다. "한글 코드를 영어로" 규칙은 수업 코드와 슬라이드 코드에 적용했습니다. 학습자 자신의 코드에도 적용할지는 학습자에게 묻습니다. 실행 환경은 `exercise/env/`의 uv 프로젝트이고, 서버가 허락하면 브라우저의 Pyodide도 씁니다.
+- 단계(모두 max effort, 물결 여덟, 2026-12-15부터)
+  1. Merge: `codex:merge`, `en:13`, `en:14`, `en:slam12`
+  2. Review: `en:01`, `review:pages`, `review:figures`, `kit:slam12`
+  3. Names: `en:check`, `tooling`, `path:survey`, `pot:read`
+  4. English: `examples:en`, `pages:en`, `ch13:fig`, `ch13:widgets`
+  5. Build: `ch11:slam12`, `ch13:write`, `site:preview`, `ex:notebooks`
+  6. Check: `ch13:check`, `preview:check`, `ex:check`
+  7. Join: `site:join`
+  8. Publish: `site:publish`
+- 모델(2026-12-15부터): 스물다섯 단계 모두 Fable 5.2입니다. Fable 호출이 결과 없이 끝나거나 예외를 내면 그 단계는 같은 이름으로 Opus 5.5에서 한 번 더 돕니다.
+- 어림(다시 잼): 앞으로 1,000만~1,400만 토큰, 사용 한도로 기다리는 시간을 빼고 16~26시간입니다. 주간 한도가 또 떨어질 수 있고, 그러면 크론 작업과 매주 화요일 재개가 이어 갑니다.
+- 스텁 네 번(`scratchpad/h1214/stub2.js`): 모두 Fable이면 호출 25번과 `RUN_STATE_COMPLETE`입니다. `en:13`이 Fable에서 빈 결과를 내면 Opus로 한 번 더 불러 26번입니다. `en:13`이 두 모델 모두에서 예외를 내면 물결 Merge 뒤에서 멈춥니다(5번). `ch13:fig`가 실패하면 물결 English 뒤에서 멈춥니다(17번). 지시문에는 `undefined`, 채워지지 않은 자리, "no report"가 없습니다.
+
+## robo-cleaner 클라우드 세션 (2026-12-15)
+
+- 학습자의 말(2026-12-15 09:55쯤): "시스템 전원이 꺼져도 작업을 이어서 할 수 있도록 https://github.com/Kwangseok-Won/robo-cleaner 클라우드 세션 개시"
+- 본 것(스크래치 클론 `scratchpad/rc1215/repo`, 학습자 폴더는 읽기만 함)
+  - 2026-12-14에 Codex가 PR 다섯 개를 냈고, 학습자가 #1(4일차 정합성 보완과 인계 지침), #3, #4, #5(`tutorials/`의 MuJoCo, MJWarp, Gymnasium, 2관절 제어 실습)를 병합했습니다. #2(ROS 2 Lyrical과 MuJoCo의 Docker 배포)는 열려 있습니다. `origin/main`은 `16c3cfd`입니다.
+  - 저장소에 `AGENTS.md`(에이전트 규칙과 PR 인계 양식)와 이를 가리키는 `CLAUDE.md`, `tutorials/HANDOFF.md`가 생겼습니다.
+  - `tutorials/`의 코드 파일 열 개에 한글 주석과 출력 문자열이 있습니다. 2026-12-14의 규칙("Codex 등 외부 AI 에이전트가 작업할 때에도 마찬가지로")에 걸립니다.
+  - PC의 `C:/opt/sesac/robo-cleaner`는 `bc3b604`에 머물러 있습니다. 2026-12-07 18:48에 넣은 R-04~R-07 줄이 아직 커밋되지 않은 채 남아 있고, PR #1이 같은 줄을 다른 글로 넣었습니다. 그래서 학습자가 `git pull`하기 전에 이 로컬 변경을 버려야 합니다. 메인 세션은 이 폴더에 아무것도 쓰지 않았습니다.
+- 한 것: 클라우드 예약 작업 `trig_014qMnzK4RL2XY4DbUHThXhR`(https://claude.ai/code/routines/trig_014qMnzK4RL2XY4DbUHThXhR)을 만들어 2026-12-15 10:03에 한 번 실행되게 했습니다. 환경은 Anthropic 클라우드("Default", PC가 꺼져도 돎), 모델은 Fable 5.2, 저장소는 robo-cleaner입니다. 계정에 연결된 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
+- 그 세션이 할 일: 저장소의 `AGENTS.md`와 `tutorials/HANDOFF.md`를 따름, PR #1~#5의 "남은 문제와 다음에 할 일" 모으기, 병합된 `main`을 Linux CPU에서 검증, `tutorials/`의 한글 코드를 영어로 옮기고 그 규칙을 `AGENTS.md`에 한 줄 더하기(PR), 열린 PR #2는 보고에만 적기. 새 작업은 `claude/` 브랜치와 PR로만 내고, `main`에 push하거나 PR을 병합하지 않습니다. 학습자가 4일차가 끝났다고 말하기 전에는 5일차 이후 내용을 `docs/`에 넣지 않습니다. 학습자는 claude.ai/code에서 그 세션에 이어서 지시할 수 있습니다.
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 

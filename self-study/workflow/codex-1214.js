@@ -1,12 +1,14 @@
 export const meta = {
   name: 'codex-1214',
-  description: 'Take over Codex\'s self-study work (e0f6159, merged in main as 1fee2fc), translate the Korean class code and slide code into conventional English, enter the SLAM supplement class of 2026-12-11, and publish the study site',
+  description: 'Take over Codex\'s self-study work (e0f6159, merged in main as 1fee2fc), translate the Korean class code and slide code into conventional English, enter the SLAM supplement class of 2026-12-11, add 3D views and exercises with a longer potential field text to chapter 13, previews on hover and the practice notebooks, and publish the study site',
   whenToUse: 'Resume with the args of codex-1214.args.json and resumeFromRunId (AUTO_RESUME.md, section "The run codex-1214").',
   phases: [
     { title: 'Merge' },
     { title: 'Review' },
     { title: 'Names' },
     { title: 'English' },
+    { title: 'Build' },
+    { title: 'Check' },
     { title: 'Join' },
     { title: 'Publish' },
   ],
@@ -23,6 +25,11 @@ export const meta = {
 //   and on a resume the failed call is the first live one, so the cache of the calls before it still holds.
 // - Effort max for every stage (the learner: "Max effort + ultracode").
 // - No records that stand in for calls. A stage that was cut off continues from its progress file.
+// Extended 2026-12-15 at about 10:15 by the main session for the learner's later words of 2026-12-14 (WORDS2, LATER):
+// ten more stages (path:survey, pot:read, ch13:fig, ch13:widgets, ch13:write, site:preview, ex:notebooks, ch13:check,
+// preview:check, ex:check) in waves 3 to 6, and JOIN and PUBLISH widened to them. No call of the first launch had
+// finished (all four stages of wave 1 hit the weekly limit at about 16:27), so changing the later waves loses no cache.
+// A call that throws is now caught and logged; on Fable the stage then goes on once more on Opus.
 
 const ROOT = 'C:/opt/sesac/machine-learning-self-study'
 const SP = ROOT + '/self-study'
@@ -111,6 +118,47 @@ WORKING UNDER THE USAGE LIMIT
 - A usage limit can stop you at any moment; your stage then starts again from the top with this same prompt, perhaps on another model. PROG (path in your task) is where you continue from: read it first if it exists. If it says that the stage is complete, return your report at once from what it records. Otherwise create it in your first minutes and append after every step what is done, the results so far and what is next. Take clock times from env -u TZ date. If writing PROG is refused, go on without it.
 - A file that the Write tool refuses under a rule for subagents against report files: do not work around the refusal; put what it would hold into your report.
 - Token thrift: read each source once, save the output of scripts to files and print summaries, do not redo saved work, look at pictures only where text cannot settle a question (several pages to a sheet).
+`
+
+const CH13 = R + '/ch13'
+const LAB = R + '/lab'
+const EXS = SP + '/exercise'
+const EXR = 'C:/opt/sesac/exercise'
+const PATH_PDF = COURSE + '/docs/추정과제어-4일차_보완.pdf'
+const PATH2_PDF = COURSE + '/docs/추정과제어 경로 설계 및 mujoco 보충.pdf'
+const LAB_ZIP = COURSE + '/mujoco_webasm/강의코드실험실-사본-전체-2026-12-02.zip'
+const LAB_HTML = COURSE + '/mujoco_webasm/강의 코드 실험실 (사본).html'
+const LAB_URL = 'https://claude.ai/artifact/G5DGdxk36np2qS89j4eXZd'
+
+const WORDS2 = `THE LEARNER'S LATER WORDS (verbatim, 2026-12-14, in the main session, after this run had started; they add to WORDS)
+A reply to the main session's launch report, which had asked (3) whether to open a pull request that merges this whole branch into main, so that AGENTS.md reaches Codex, and (4) whether to put the same rule into AGENTS.md of ai-robotics-study:
+3. 브랜치 전체를 main으로 합치는 PR을 만들 것
+4. Hermes가 일하는 ai-robotics-study의 AGENTS.md에도 같은 규칙을 넣을 것
+
+* \`C:\\opt\\sesac\\robotics\\docs\\추정과제어-4일차_보완.pdf\` 에서 3차원으로 나타낼만한 자료는
+평면 figure 옆에 인터랙티브 r3f 실습 자료로 나란히 배치
+  * 미련하게 모든 것을 처음부터 생성하려 하는 것보단 [강의 코드 실험실 (사본)](https://claude.ai/artifact/G5DGdxk36np2qS89j4eXZd) 에서 뽑아낼 수 있는 것이 있다면, 토큰과 작업 시간을 절약할 수 있을 듯
+    * \`C:\\opt\\sesac\\robotics\\mujoco_webasm\\강의코드실험실-사본-전체-2026-12-02.zip\`
+    * \`C:\\opt\\sesac\\robotics\\mujoco_webasm\\강의 코드 실험실 (사본).html\`
+  * 페이지 51의 \`13.4 16차시의 자세 가 → 나를 세 방법으로\`
+  * 페이지 61의 \`13.5 스플라인이 장애물을 파고들었다\`
+  * 그 외 3차원이 아니더라도 인터랙티브 실습 자료를 넣을만한 곳이라면 생성하여 삽입
+
+* 퍼텐셜 필드 관련 자료는 더욱 자세히 설명해야 함
+  * https://modernrobotics.northwestern.edu/nu-gm-book-resource/10-6-virtual-potential-fields/
+  * https://www.cs.columbia.edu/~allen/F17/NOTES/potentialfield.pdf
+  * https://www.cs.mcgill.ca/~hsafad/robotics/
+A reply a few minutes later that quotes the word "floating-ui" of the main session's report (which had said that @floating-ui/react would be used where Codex's React code places a floating element): "하이퍼링크 또는 <Image />에 onmouseover 를 하면 적절히 preview하는 기능도 넣을 것"
+A message a little later: "2026-09-07 첫 과정으로 시작했던 \`C:\\opt\\sesac\\exercise\`에서 실습했던 흔적인 .ipynb 실행환경도 넣길 바람"`
+
+const LATER = `
+${WORDS2}
+WHAT THE MAIN SESSION MADE OF THEM
+- Items 3 and 4 are the main session's. Item 4 is pull request 17 of ai-robotics-study (one rule in its AGENTS.md). Item 3: the main session opens it on 2026-12-15 from a branch that merges main with this branch (both changed self-study since 3d5301e); no stage does anything for it.
+- The deck the learner names is the picture deck path (PATH_PDF = ${PATH_PDF}; DECKS/data/path.json, 90 pages; taught on 2026-12-07, sessions 16 to 18, up to page 57). Its page 51 is "13.4 16차시의 자세 가 → 나를 세 방법으로" (PRM, RRT and RRT* in the joint space of the two-link arm, from pose 가 to pose 나 of session 16) and its page 61 is "13.5 스플라인이 장애물을 파고들었다" (the RRT path, the shortcut and the cubic spline; the spline's smallest clearance is negative). The text-only deck path2 (PATH2_PDF = ${PATH2_PDF}; 157 pages; taught on 2026-12-08 from page 83) is its fuller form, and the chapter 13 page CH13 = ${CH13} follows path2 (its notes cite path2's page numbers). CH13 has seven figure pairs (inflate, cspace, bfs, potential, potcut, navfn, arm3): a plane picture that CH13/figures/gen_figures.py makes from the class code, beside a 3D view of FIG (FIG/README.md says how a view is made and placed).
+- The lab copy: LAB_HTML = ${LAB_HTML} and LAB_ZIP = ${LAB_ZIP} are tracked in the course repository, and its working tree holds newer files than HEAD 126f04c (the page 47,486 bytes against 44,922; the zip 49,962,670 bytes against 48,952,676; both dated 2026-12-02 14:33, the commit 14:35). They are the instructor's lab, which the learner did not edit: use the working-tree files, copied into scratch, and record the sha256 of both versions. The live artifact is LAB_URL = ${LAB_URL}. The site's lab kit LAB = ${LAB} is the English port of the zip of 2026-11-25 (LAB/README.md, LAB/STATE.md) and already runs MuJoCo WebAssembly scenes and 3D replays of class runs in chapter pages; the site page labcopy shows the zip of 2026-12-02.
+- Hover previews: the learner's last link was https://floating-ui.com/docs/react, and their reply asks for a preview on mouseover of a link or a picture ("<Image />" is their word for a picture; the site has plain img elements). The stage site:preview builds them for every page of the site and preview:check checks them.
+- The notebooks: EXR = ${EXR} is the learner's exercise repository (read-only; never open, list or search its members folder; never read src/.env; never run src/owm_test.py). Its docs/ holds 47 notebooks named by class day, from docs/2026-09-07.ipynb (the first day of the course) on. The survey of 2026-12-08 (EXS = ${EXS}: README.md, STATE.md, inventory.json, map.json, runs/notebooks/*.txt) ran all 47 from scratch copies and compared every cell with its saved output; the four 시험 대비 pages exercise to exercise3 use four practice notebooks among them. The learner now asks for the notebooks themselves, with an environment to run them. The stage ex:notebooks builds that and ex:check checks it.
 `
 
 // ---------------------------------------------------------------- wave 1: Merge
@@ -238,15 +286,15 @@ Return: summary; counts; tests [{name, result}]; issues; notes_for_main.
 `
 
 const PAGES_EN = () => `
-TASK (stage pages:en): the pages that quote Korean class code show the English code of the rewrites, as the learner asked. PROG = ${prog('pages:en')}. Scratch: ${scr('pages:en')}. Write scope: R/ch13/** (notes.md, page/, STATE.md; figures/ only where its quoted code changes, never its data), DW/** (content/ and STATE.md; gen_data.py only where it quotes code), R/intro/** (code quotes only), CODEX/pages-en.md. Edge: ports 11100 to 11199 (copy DW/check/drive.js and FIG/check/check_fig3d.js into your scratch and change their ports).
+TASK (stage pages:en): the pages that quote Korean class code show the English code of the rewrites, as the learner asked. PROG = ${prog('pages:en')}. Scratch: ${scr('pages:en')}. Write scope: DW/** (content/ and STATE.md; gen_data.py only where it quotes code), R/intro/** and R/glossary/** (code quotes only), DEPTH/content and DEPTH/STATE.md (code quotes only), the notes.md, page/content and STATE.md of another chapter folder R/chNN where step 1 finds Korean class code, CODEX/pages-en.md. Not CH13 (${CH13}): the stage ch13:write switches the chapter 13 page in the next wave, together with the new views and the longer text that the learner asked for after this run had started; list what you find there for it and change nothing there. Not LAB (its blocks are English already; report what you find), not the midterm pages or the exercise pages (their code is the exam's and the learner's own). Edge: ports 11100 to 11199 (copy DW/check/drive.js into your scratch and change its ports).
 What the stages reported (their words, not evidence):
 ${brief('en:check', ['names', 'issues', 'notes_for_main'])}
-${brief('en:13', ['changed', 'notes_for_main'])}
 ${brief('en:14', ['changed', 'notes_for_main'])}
+${brief('en:01', ['changed', 'notes_for_main'])}
 ${brief('review:pages', ['findings', 'notes_for_main'])}
-1. Find every place where a page source of SP shows Korean class code or a Korean file, module, function or variable name of class code: R/*/notes.md and R/*/page/content, DW/content, DEPTH/content, R/intro, R/glossary, the lab blocks (MIDTERM and the exercise pages are left out: their code is the exam's and the learner's own). List them in CODEX/pages-en.md.
-2. Replace the code and the names with the English rewrite's (EN/13-path-planning, EN/14-navigation, EN/01-what-is-a-robot, others where they apply), keeping what the text says about them. Each page says once, near its first code, that the code is the English rewrite and gives the class names the reader meets in class (a short map, for example: 수업의 동적창.py는 여기서 dynamic_window.py입니다), so that the learner can find the class file. The numbers on the pages do not change: data scripts may keep running the class code (the primary source), and the rewrites were checked to print the same.
-3. Rebuild each changed page and run its tests (R/ch13/page: PY build.py, node test_page.js; DW: PY -X utf8 build.py, node test_dwa.js; the intro pages as CODEX/MERGE.md says), and the browser checks of DW (your copy of drive.js with look.js and controls.js) and of the 3D views of ch13 (your copy of check_fig3d.js with --page) on your ports.
+1. Find every place where a page source of SP shows Korean class code or a Korean file, module, function or variable name of class code: R/*/notes.md and R/*/page/content, DW/content, DEPTH/content, R/intro, R/glossary, LAB's blocks. List them in CODEX/pages-en.md, the places of CH13 in a part of their own for ch13:write.
+2. Replace the code and the names with the English rewrite's (EN/14-navigation, EN/01-what-is-a-robot and the other folders of EN where they apply), keeping what the text says about them. Each page says once, near its first code, that the code is the English rewrite and gives the class names the reader meets in class (a short map, for example: 수업의 동적창.py는 여기서 dynamic_window.py입니다), so that the learner can find the class file. The numbers on the pages do not change: data scripts may keep running the class code (the primary source), and the rewrites were checked to print the same.
+3. Rebuild each changed page and run its tests (DW: PY -X utf8 build.py, node test_dwa.js; the intro pages as CODEX/MERGE.md says; a chapter page as its STATE.md says), and the browser checks of DW (your copy of drive.js with look.js and controls.js) on your ports.
 4. Records: the STATE.md of each page (dated) and CODEX/pages-en.md.
 Return: summary; changed; tests [{name, result}]; issues; notes_for_main.
 `
@@ -265,43 +313,215 @@ Inputs: EN/slam12 (README.md, outputs/), the decks' text (DECKS/data/slam12a.jso
 Return: summary; changed; tests [{name, result}]; issues; notes_for_main (see-also pairs and KB boxes for site:join).
 `
 
-// ---------------------------------------------------------------- wave 5: Join
+// ---------------------------------------------------------------- added 2026-12-14 for the learner's later words (LATER)
+
+const PATH_SURVEY = () => `
+TASK (stage path:survey): plan the interactive exercises that the learner asked for in the deck path (LATER below): find every place of the deck where one helps, decide which are 3D and which 2D, and find what can be taken from the lab copy, LAB, FIG or Codex's scenes instead of being made new. Plan only: build nothing. PROG = ${prog('path:survey')}. Scratch: ${scr('path:survey')}. Write scope: CH13/interactive/ (new: PLAN.md and plan.json). Edge (only to look at the lab copy or a page in your scratch): ports 11400 to 11499.
+${LATER}
+What the stages reported (their words, not evidence):
+${brief('en:13', ['changed', 'names', 'notes_for_main'])}
+${brief('codex:merge', ['files', 'issues'])}
+${brief('review:figures', ['findings', 'issues'])}
+Read first: CH13/STATE.md, CH13/notes.md (the part "3차원 그림" and the sessions 16 to 20), FIG/README.md and the views of FIG/fig3d.js (what each shows and how; not every line), LAB/README.md and LAB/STATE.md, CODEX/MERGE.md and CODEX/review-figures.md (Codex's React Three Fiber scenes beside the slides of five decks: DECKS/figures.json and DECKS/interactive).
+1. The deck: read the text of all 90 pages of path (DECKS/data/path.json) and look at the slide pictures where a figure carries the meaning (DECKS/img, four to a sheet). Map every page to the class file and function it shows or runs (EN/13-path-planning and its README; the course repository's src/13-path-planning at HEAD), to the pages of path2 that cover the same (DECKS/data/path2.json and DECKS/fixed/path2.json) and to the section of the chapter 13 page.
+2. Candidates: every page or run of pages whose content a reader understands better by changing something and watching. 3D: what has a third dimension or a surface (a joint space with its wrap-around as a torus, a cost or a potential as a height, an arm in the workspace following a path of the joint space, a MuJoCo scene). 2D: a parameter to move and a result to watch (the order in which BFS, Dijkstra and A* take cells, with a heuristic and a weight; the trapezoid and the triangle of the velocity profile; the rule robot in the ㄷ-shaped wall; the RRT tree growing, with a seed). Pages 51 and 61 are the learner's: they get 3D views beside their plane figures in any case. For each candidate: the deck pages; the plane figure it sits beside (an existing pair of CH13, a figure of the slide, or a new plane picture that gen_figures.py makes from the class code); what the reader changes and watches; the numbers it must show, with the deck's values and the class function that computes them (the English names of en:13); and whether it overlaps an existing view (then extend that view; nothing is made twice).
+3. Reuse: inventory the lab copy for anything about chapter 13 or usable for it (scenes, arm models, pillars, replay players, sliders, code blocks, data): LAB_ZIP and LAB_HTML from the working tree (copy them into your scratch, list the zip's entries, compare with HEAD's versions through git show and say what differs), and the live artifact LAB_URL only so far as to compare it with LAB_HTML (load the claude-artifacts tools with ToolSearch; get_artifact, then read_artifact or read_file into your scratch; size and sha256; read no more of it). Compare with what LAB, FIG and Codex's scenes already have. For each candidate say what can be taken (file, function, what to change) and what must be new; say plainly if the lab copy has nothing for chapter 13.
+4. Where each goes: the chapter 13 page (beside its plane figure, as FIG's pairs are), and, where a slide of path or path2 shows the same figure, the deck viewer as well, through Codex's figures.json or the viewer's own way, if that can show the same view without making it twice (say how; the stage site:join does it).
+5. The split of the build (the next waves of this run; write it into the plan): stage ch13:fig builds the 3D views in FIG/fig3d.js with their data and plane pictures in CH13/figures/gen_figures.py; stage ch13:widgets builds the 2D exercises in a new folder CH13/widgets/ (plain JavaScript with SVG or canvas in the page's style, no build step) and the items taken from the lab copy (through LAB where that is the way); stage ch13:write puts them into the page with their text in the wave after. Give each item to one builder, order the items by value (the learner's two pages first, then the potential field, whose text stage pot:read drafts in this wave, then the rest) and estimate each one's size. Nothing is dropped silently: an item you advise against is listed with the reason.
+6. CH13/interactive/PLAN.md (Korean) and plan.json: {items: [{id, title, deck_pages, path2_pages, section, kind ("3d", "2d" or "lab"), builder, beside, controls, shows, numbers: [{name, value, source}], class_code: [{file, function}], reuse: [{from, what, change}], overlap, viewer, order, size}], lab: {working_tree, head, artifact, findings}, dropped: [{id, why}]}.
+Return: summary; decisions (the items in short); counts; issues; notes_for_main.
+`
+
+const POT_READ = () => `
+TASK (stage pot:read): read the three sources that the learner gave for the potential field to their ends, compare them with the course's material, and write what the chapter 13 page must add, as text for the stage ch13:write. Change no page. PROG = ${prog('pot:read')}. Scratch: ${scr('pot:read')}. Write scope: CH13/sources.md (a new part at its end, in the format of its table), CH13/potential/ (new: DIGEST.md, draft.md, runs/). Edge (only if a source needs a browser to be read): ports 11700 to 11799.
+${LATER}
+Read first: CH13/notes.md (the two parts "13.3 언덕을 굴러 내려가는 공: 퍼텐셜 필드" and "13.3 우묵한 곳이 없는 높이: 거리장", and "3차원 그림"), CH13/sources.md (its format; the nine sources of the learner's earlier request), the deck path pages 39 to 46 and the pages of path2 on 13.3 (DECKS/data/path.json, DECKS/data/path2.json, DECKS/fixed/path2.json), the manuscript BOOK/build-src/vol3/v3c13/template.md, section 13.3, to its end, the class code of 13.3 (EN/13-path-planning and its README: the potential, the navigation function, the run that stops at x = 1.702) and FIG's views potential, potcut and navfn.
+1. Read each source to its end (CLAUDE.md, Rules):
+   - https://modernrobotics.northwestern.edu/nu-gm-book-resource/10-6-virtual-potential-fields/ is the resource page of the section. Read it, and read section 10.6 of the book itself to its end (the free preprint PDF linked from modernrobotics.northwestern.edu or hades.mech.northwestern.edu; the saved copy with pdftotext). Say what the page gives for its video (a transcript or not).
+   - https://www.cs.columbia.edu/~allen/F17/NOTES/potentialfield.pdf: all pages with pdftotext from the saved copy; a picture only where a formula is unreadable.
+   - https://www.cs.mcgill.ca/~hsafad/robotics/: the tutorial has several pages; follow its own links to every page of it and read each to its end; list them.
+   Record each in CH13/sources.md as its table does (URL, title, author, date if given, how it was read, length, what was read, what could not be read).
+2. Compare: the attractive potential (quadratic, conic, the distance where one turns into the other), the repulsive potential with its range of influence, gradients and forces, the step of the descent, local minima and why they appear, the ways out (random moves, navigation functions, the wavefront planner), potentials for an arm in its joint space through control points and the transposed Jacobian, oscillation, narrow passages and a goal near an obstacle; and the course's own formula and code (the "그릇 + 언덕" of the deck, the gains and ranges of the class code, the 60-second run that stops at x = 1.702). Note where a source and the course differ (a sign, a factor 1/2, a squared distance, the direction of a force) and where a source is wrong, with the evidence.
+3. CH13/potential/DIGEST.md (Korean): per source, what it says that the page lacks, with its section, page or slide; a table of notation (the source's symbol, the course's symbol, the meaning).
+4. CH13/potential/draft.md (Korean, the page's style, formulas in TeX for MathJax, each source cited by URL and section at the point of use, our own words and no copied sentence, terms as KB/terms.json writes them): the additions to the two 13.3 parts, as text that ch13:write can put in place. The attractive and the repulsive potential with their gradients written out, and a worked example computed with the class code (RENV, scratch copies of the course repository at HEAD; outputs saved in CH13/potential/runs/); why the class run stops at x = 1.702 (the two forces cancel there: show it with the numbers); how the navigation function and the wavefront planner avoid the trap and what they cost; potentials for an arm (control points in the workspace and the transposed Jacobian, after Modern Robotics 10.6); the practical problems (oscillation, narrow passages, a goal near an obstacle) and what the later sessions of the class use instead. Mark where an exercise belongs with a box "실습 제안" (what the reader changes and watches, the numbers to show); stage path:survey plans the exercises in this wave and the builders read your draft.
+Return: summary; findings [{what, where, source}] (differences and errors of the sources); decisions (what goes where on the page); counts; issues; notes_for_main.
+`
+
+const CH13_FIG = () => `
+TASK (stage ch13:fig): build the 3D views of the plan (CH13/interactive/plan.json: the items for ch13:fig), each with its plane picture, so that ch13:write can put them side by side on the chapter 13 page. PROG = ${prog('ch13:fig')}. Scratch: ${scr('ch13:fig')}. Write scope: FIG/** (fig3d.js, README.md, test_fig3d.js, check/, the demo page), CH13/figures/** (gen_figures.py; data/<key>.json and img/<key>.png of the new pairs; an existing pair changes only where the plan extends it, and its view must keep working), CH13/interactive/BUILD-fig.md. Not CH13/notes.md or CH13/page (ch13:write), not CH13/widgets or LAB (ch13:widgets, in this wave). Edge: ports 11400 to 11499 (copy FIG/check/check_fig3d.js into your scratch and change its ports).
+${LATER}
+What the stages reported (their words, not evidence):
+${brief('path:survey', ['decisions', 'issues', 'notes_for_main'])}
+${brief('pot:read', ['decisions', 'issues', 'notes_for_main'])}
+${brief('en:check', ['names', 'notes_for_main'])}
+Read first: CH13/interactive/PLAN.md and plan.json, CH13/potential/draft.md (its boxes "실습 제안"), FIG/README.md (the rules of the kit: createElement only, the import map with pinned versions, data-fig and data-src, the fallback paragraph, reduced motion, the face-on button of potcut), FIG/fig3d.js, CH13/figures/gen_figures.py and CH13/STATE.md.
+1. Data from the class code, the primary source: extend gen_figures.py so that it runs the class functions from a scratch copy of the course repository's src/13-path-planning at HEAD, as it does now, and writes data/<key>.json and the plane picture img/<key>.png of each new pair. The numbers equal the deck's (read them on its pages: for page 51 the points and edges of PRM, the iterations of RRT and the path lengths in rad; for page 61 the vertices and lengths of the RRT path, the shortcut and the spline and the spline's smallest clearance), or the difference is explained (another run, another seed). Plane pictures in the style of the existing ones (matplotlib, the same size, Korean labels where the others have them).
+2. One view per item in fig3d.js, doing what the plan says the reader changes and watches; labels and controls in Korean with the English term as KB/terms.json writes it; identifiers in English. For pages 51 and 61 at least: the joint space of the two-link arm as a torus (its flat square beside it or on a switch) with the C-obstacle; the paths of the item (PRM, RRT and RRT*; the RRT path, the shortcut and the spline) to switch on and off; a point moving along the chosen path; the arm itself in the workspace at that point, so that the reader sees where the spline cuts into the obstacle; the clearance along the path as a line under the view. Reuse what the plan names (lab copy, LAB, FIG, Codex's scenes): copy and adapt it, and say what came from where.
+3. Tests: FIG/test_fig3d.js covers the new views (their data loaders and the math they do in the browser, checked against the JSON); a script checks gen_figures.py's numbers against the deck; your copy of check_fig3d.js on FIG's demo page with the new views at 1280 and 400 px, light and dark, with SwiftShader: each view draws, responds to its controls and to the keyboard, has its fallback paragraph, respects reduced motion and leaves no console errors. Read the screenshots as sheets.
+4. CH13/interactive/BUILD-fig.md (Korean): per item the files, the data keys, the numbers checked and against what, what was reused from where, the snippet that ch13:write puts into the page (the div with data-fig and data-src and its fallback text) and a caption to propose.
+Return: summary; changed {new, changed}; counts; tests [{name, result}]; issues; notes_for_main.
+`
+
+const CH13_WIDGETS = () => `
+TASK (stage ch13:widgets): build the 2D exercises of the plan and the items that it takes from the lab copy (CH13/interactive/plan.json: the items for ch13:widgets). PROG = ${prog('ch13:widgets')}. Scratch: ${scr('ch13:widgets')}. Write scope: CH13/widgets/** (new: one plain JavaScript module per exercise, drawn with SVG or canvas in the style of the page, no build step; its data; test_widgets.js; README.md), LAB/** only for items that the plan takes into the lab kit (follow LAB/README.md and LAB/STATE.md; LAB's own tests pass afterwards), CH13/interactive/BUILD-widgets.md. Not CH13/notes.md or CH13/page (ch13:write), not FIG or CH13/figures (ch13:fig, in this wave). Edge: ports 11600 to 11699 (copy R/ch4/page/check_page.js into your scratch and change its ports).
+${LATER}
+What the stages reported (their words, not evidence):
+${brief('path:survey', ['decisions', 'issues', 'notes_for_main'])}
+${brief('pot:read', ['decisions', 'issues', 'notes_for_main'])}
+${brief('en:check', ['names', 'notes_for_main'])}
+Read first: CH13/interactive/PLAN.md and plan.json, CH13/potential/draft.md (its boxes "실습 제안"), CH13/page (how the page loads its script and styles: page.js, page.template.html, build.py), the widgets of other chapter pages for their style (R/ch8/page and R/ch12/page: their scripts and test_widgets.js), LAB/README.md.
+1. Data from the class code: a widget that computes in the browser (search on the class map, the times of the trapezoid, the descent on the potential, the rule robot) must give the class code's numbers. Export reference cases from the class code (RENV, scratch copies of the course repository's src/13-path-planning at HEAD) into CH13/widgets/data/ and compare with them in test_widgets.js; numbers that the deck prints are checked too.
+2. Each exercise: numbered steps in Korean that say what to change and what to watch; keyboard operable, every input labelled; no horizontal scroll at 400 px; light and dark; reduced motion; nothing loads before the reader reaches it.
+3. Items taken from the lab copy: take the parts the plan names (copy, adapt, translate Korean code into English by the rules), record what came from which file of LAB_ZIP or LAB_HTML (working tree, with sha256), and check them as the plan says.
+4. Tests: node test_widgets.js (last line ALL CHECKS PASSED); a test page in your scratch that loads every widget, checked with your copy of check_page.js at 1280 and 400 px, light and dark; read the screenshots.
+5. CH13/interactive/BUILD-widgets.md (Korean): per item the files, the numbers checked and against what, what was reused from where, and the snippet and the steps that ch13:write puts into the page.
+Return: summary; changed {new, changed}; counts; tests [{name, result}]; issues; notes_for_main.
+`
+
+const CH13_WRITE = () => `
+TASK (stage ch13:write): put the new views, the exercises and the longer potential field text into the chapter 13 page, and switch the page's quoted Korean class code to the English rewrite. PROG = ${prog('ch13:write')}. Scratch: ${scr('ch13:write')}. Write scope: CH13/notes.md, CH13/page/**, CH13/STATE.md, CH13/sources.md (only to correct it), CODEX/pages-en.md (its chapter 13 part). Not FIG, CH13/figures, CH13/widgets or LAB: a fault you find there goes into your report for ch13:check. Do not run SITE/build_site.py (site:join does). Edge: ports 11800 to 11899.
+${LATER}
+What the stages reported (their words, not evidence):
+${brief('ch13:fig', ['changed', 'tests', 'issues', 'notes_for_main'])}
+${brief('ch13:widgets', ['changed', 'tests', 'issues', 'notes_for_main'])}
+${brief('pot:read', ['findings', 'decisions', 'issues'])}
+${brief('pages:en', ['issues', 'notes_for_main'])}
+${brief('en:check', ['names', 'notes_for_main'])}
+${brief('en:13', ['changed', 'notes_for_main'])}
+1. English code (the learner's rule; pages:en left this page to you and listed its places in CODEX/pages-en.md): every Korean code block and every Korean file, module, function or variable name of class code in CH13/notes.md and CH13/page/content becomes the English rewrite's (EN/13-path-planning with the names of en:check), keeping what the text says; one short map near the first code gives the class names the reader meets in class; the numbers do not change.
+2. Views and exercises: every item of CH13/interactive/BUILD-fig.md and BUILD-widgets.md goes into the section that the plan names, beside its plane picture, with its caption and its numbered steps; the part "3차원 그림" lists the views. The deck links of each item point at path (pages 1 to 90) and path2 (pages 1 to 157) as the plan says.
+3. Potential field: the two 13.3 parts grow by CH13/potential/draft.md. Read again the part of each source that a sentence cites before you keep the sentence (CH13/sources.md and CH13/potential/DIGEST.md say where), check its numbers against CH13/potential/runs/, and put the sources into the page's references.
+4. Build and test: PY build.py (its last line starts with OK), node test_page.js, node CH13/widgets/test_widgets.js, your copy of FIG/check/check_fig3d.js with --page on the built page, your copy of R/ch4/page/check_page.js at 1280 and 400 px, light and dark; read the screenshots, the new parts above all.
+5. Records: CH13/STATE.md (dated: what came in, what was checked), CODEX/pages-en.md (the chapter 13 part).
+Return: summary; changed; tests [{name, result}]; issues; notes_for_main (see-also pairs and KB boxes for the new parts; what site:join must place in the deck viewers).
+`
+
+const SITE_PREVIEW = () => `
+TASK (stage site:preview): previews on hover for links and pictures on every page of the site, placed with Floating UI, as the learner asked (LATER below). PROG = ${prog('site:preview')}. Scratch: ${scr('site:preview')}. Write scope: SITE/nav.py (the common script and style that every page carries) or a new SITE/preview.py that it includes, SITE/build_site.py (the preview data), SITE/test_site.py (a check of the previews), SITE/README.md, SITE/STATE.md (a dated line), DECKS/decks_site.py (the deck viewers carry the same module and their own preview data), DECKS/interactive/** (only where Codex's React code must change so that the previews see its links and pictures; then the package's checks pass), SITE/out (build into it; no other stage of this wave writes it, and site:join rebuilds it all later). Edge: ports 11500 to 11599 (copy SITE/check_site.js into your scratch and change its range; your own short scripts for hovering).
+${LATER}
+What the stages reported (their words, not evidence):
+${brief('tooling', ['decisions', 'issues', 'notes_for_main'])}
+${brief('codex:merge', ['files', 'issues'])}
+${brief('examples:en', ['issues', 'notes_for_main'])}
+Read first: SITE/README.md, SITE/nav.py (the landing code and the follower of versions 41 and 44 must keep working: SITE/REVIEW.md, the parts on versions 41 and 44), SITE/build_site.py, DECKS/decks_site.py, CODEX/tooling.md, and Floating UI's documentation for what you use, each page to its end (https://floating-ui.com/docs/getting-started, computePosition, autoUpdate, the middleware offset, flip, shift and size; https://floating-ui.com/docs/react with useHover and useFocus, for Codex's React code).
+1. What gets a preview (decide the details and say why; keep it small and quiet):
+   - a link to another page or a section of the site: the page's title, the section's heading and its first sentences, and the section's first figure as a small picture where it has one;
+   - a link to a slide (decks/<id>/index.html#p<N>): the slide's thumbnail where the deck has pictures, the deck's title and the page number, and the first lines of the slide's text (the corrected text where the deck has it);
+   - a link to an outside page: the host and the path, and the title and our one-line Korean summary where we have one (the KB links through KB's records; the source tables of the pages);
+   - a picture shown smaller than its natural size: the picture larger, with its caption.
+   Not: the bar, the contents lists, a link whose text is already the target's title, the controls of figures and widgets.
+2. How: one small module in the common script, started on the first pointer or focus that needs it, by event delegation on the document, so that links and pictures that React renders (Codex's figures and editor, FIG's views) are covered too; where Codex's React code itself places a floating element, @floating-ui/react is the tool (the stage tooling recorded whether there is one). Floating UI comes from cdn.jsdelivr.net with a pinned version, the way FIG loads its libraries (the artifact's frame allows that host: FIG's views draw in the viewer). The preview data: small JSON files written by build_site.py and decks_site.py next to the pages they describe, fetched on first need and kept; nothing large inlined into every page.
+3. Behaviour: show after the pointer rests about 300 ms, hide when it leaves or on Escape, show on keyboard focus and hide on blur; nothing on devices without hover (any-hover: none) and nothing on a long press; never over its link (flip, shift, a size limit at 400 px), never taking focus, never blocking a click; readable in light and dark, quiet with reduced motion; formulas in a snippet as the page shows them (MathJax where the page has it, else plain text without TeX marks); no console errors, no layout shift.
+4. Tests: SITE/test_site.py checks that every page carries the module once and that every preview file is valid and names existing anchors; a Node test of the module's pure parts (which kind a link is, how a snippet is cut); your Edge script hovers a sample of each kind of link and picture on ch13, ch5, team, hbkb, the main page (also a result of its slide search) and a deck viewer, at 1280 and 400 px, light and dark, takes screenshots and checks the place (inside the viewport, not over the link) and the content against the target. Read the screenshots.
+5. SITE/README.md: how it works and how to turn it off for an element (a data attribute).
+Return: summary; changed {new: [paths], changed: [paths]}; tests [{name, result}]; issues; notes_for_main (what only the claude.ai viewer can show).
+`
+
+const NOTEBOOKS = () => `
+TASK (stage ex:notebooks): the learner's practice notebooks (EXR/docs/<date>.ipynb, 47 notebooks from 2026-09-07, the first day of the course) on the site, each with an environment to run it, as the learner asked (LATER below). PROG = ${prog('ex:notebooks')}. Scratch: ${scr('ex:notebooks')}. Write scope: EXS/** (page/ with its build and tests, runs/notebooks/ when you run them again, env/ (new: the environment), README.md, STATE.md, map.json only to add what the notebooks need). Not SITE (site:join joins your pages), not DECKS. Edge: ports 11900 to 11999.
+${LATER}
+Read first: EXS/README.md and EXS/STATE.md (what the survey of 2026-12-08 ran and found: why saved and fresh outputs differ, the notebook that never ran, the places with people's names), EXS/inventory.json, EXS/runs/notebooks/*.txt, EXS/page/build.py (how the four 시험 대비 pages read the repository at build time and what they leave out), the artifact server's guide (load mcp__claude-artifacts__guide with ToolSearch; topic "pages": what a page may load and run, from which hosts, and whether WebAssembly may run), and how FIG and Codex's editor load their code (FIG/README.md; DECKS/interactive/editor.js, CODEX/MERGE.md, CODEX/tooling.md).
+Rules: EXR is read-only. Take its file names from EXS/inventory.json, which leaves the members folder out, and never open, list or search that folder; never read src/.env; never run src/owm_test.py; run notebooks only from scratch copies. People's names, e-mail addresses, keys, tokens, invite links and personal paths (a user's folder, the user name) never reach a page: EXS/map.json "names" lists the places found so far; check every cell and every output again. The notebooks are the learner's own trace: show their code and their saved outputs as they left them (the main session's decision of 2026-12-14: the rule "Korean code becomes English code" is applied to class code and slide code; the learner is asked whether their own code should follow it too).
+1. Environment: read each notebook's metadata (kernelspec, language_info, nbformat) and imports, and the repository's own environment files as EXS/inventory.json lists them (pyproject.toml, uv.lock, requirements files, .python-version; read-only). Make EXS/env/ a uv project (pyproject.toml and uv.lock with the versions the notebooks need, Python as their metadata says, ipykernel and jupyterlab) with a Korean README.md: how to run the notebooks on this PC from a copy (uv sync, uv run jupyter lab), what each notebook needs (files it reads, input() cells, the network), and which cells cannot run and why.
+2. Run a notebook again from a scratch copy in that environment only where the environment differs from the survey's (nbclient or jupyter nbconvert --execute, a timeout per cell, input() fed as the survey fed it), and compare each cell with its saved output as the survey did; update EXS/runs/notebooks/*.txt where a run differs, and say why.
+3. In the browser: a page (or one per month; decide by size) that shows every notebook as the learner left it: markdown cells as the site renders text (formulas in MathJax), code cells highlighted, the saved outputs (text, tables, pictures as files beside the page, long outputs folded), the execution counts, and a contents list by date. Then a way to run it: where the artifact server allows it (its guide; FIG's libraries load from cdn.jsdelivr.net in the viewer), load Pyodide from cdn.jsdelivr.net with a pinned version on the reader's click; run the cells in order in one Python state with the packages they import that Pyodide has (numpy, pandas, matplotlib and others); let the reader edit a cell and reset it (Codex's CodeMirror editor if its bundle fits, else a textarea); show printed text, errors and Matplotlib pictures. Cells that cannot run in a browser (local files, input(), the network, packages Pyodide lacks) are marked and explained. If the server does not allow it, say so on the page and point to EXS/env. Nothing loads before the reader asks, and the page works without it.
+4. Tests and checks: a Node test of the cell renderer and the runner's pure parts; a check that none of the names, keys, paths and addresses above reaches the built pages; your Edge script at 1280 and 400 px, light and dark: the page draws, the contents list works, one notebook runs in the browser from start to end (say so if the network keeps Pyodide out of headless Edge), no console errors. Read the screenshots.
+5. Records: EXS/STATE.md (dated: the notebooks, the environment, the runs, what runs in the browser and what does not), EXS/README.md (the new files and commands), and in your report the page keys and titles for site:join (in the group 시험 대비 or a new group: propose).
+Return: summary; changed {new, changed}; counts; tests [{name, result}]; issues; notes_for_main (page keys for site:join; what only the claude.ai viewer can show, whether Pyodide loads there above all).
+`
+
+const CH13_CHECK = () => `
+TASK (stage ch13:check): check adversarially everything this run added to the chapter 13 page, and fix it. PROG = ${prog('ch13:check')}. Scratch: ${scr('ch13:check')}. Write scope: CH13/**, FIG/**, LAB/** (only what ch13:widgets changed). Do not run SITE/build_site.py. Edge: ports 11400 to 11499.
+${LATER}
+What the stages reported (their words, not evidence):
+${brief('path:survey', ['decisions', 'issues'])}
+${brief('pot:read', ['findings', 'issues'])}
+${brief('ch13:fig', ['changed', 'tests', 'issues'])}
+${brief('ch13:widgets', ['changed', 'tests', 'issues'])}
+${brief('ch13:write', ['changed', 'tests', 'issues', 'notes_for_main'])}
+Assume there are mistakes and find them:
+1. Numbers: recompute every number that the new views, exercises and text show, independently of gen_figures.py and the widgets' data: your own short scripts run the class code at HEAD from scratch copies (RENV); compare with the deck pages (path and path2) and the page; a difference is fixed or explained.
+2. Views and exercises: each against its slide and its plane picture (the same quantities, axes, units and signs; the wrap-around of the joint space; which path is which); in Edge with SwiftShader at 1280 and 400 px, light and dark, reduced motion and keyboard only; the fallback without WebGL; no console errors.
+3. The potential field text: every claim against the source it cites (read the cited part again; CH13/sources.md and CH13/potential/DIGEST.md say where), every formula (signs, factors, gradients worked out by hand or with sympy), our own words (no sentence copied from a source), the class code's numbers.
+4. The English code on the page against EN/13-path-planning (the same lines and names) and its map of class names.
+5. Style: the Korean rules, the terms of KB/terms.json, links and anchors, deck page links within 1 to 90 (path) and 1 to 157 (path2).
+6. Fix, rebuild (PY build.py, node test_page.js, node FIG/test_fig3d.js, node CH13/widgets/test_widgets.js), check again. CH13/STATE.md: a part "검사 (ch13:check)" with what was checked, how and what was found.
+Return: summary; findings [{what, where, source, fixed}]; tests [{name, result}]; issues; notes_for_main.
+`
+
+const PREVIEW_CHECK = () => `
+TASK (stage preview:check): check site:preview's hover previews adversarially and fix what is wrong. PROG = ${prog('preview:check')}. Scratch: ${scr('preview:check')}. Write scope: as site:preview's (SITE/nav.py or SITE/preview.py, SITE/build_site.py, SITE/test_site.py, SITE/README.md, SITE/STATE.md, DECKS/decks_site.py, DECKS/interactive/** where site:preview changed it, SITE/out). Edge: ports 11500 to 11599.
+${LATER}
+What site:preview reported (its words, not evidence):
+${brief('site:preview', ['changed', 'tests', 'issues', 'notes_for_main'])}
+Assume there are mistakes and find them:
+1. Data: by script over every page of SITE/out, sort each link and picture as the module does and check its preview: the heading and the first sentences of the target section, the slide's text and thumbnail, the KB summary, the larger picture; links that must not get a preview; anchors that do not exist.
+2. Behaviour in Edge (your ports) at 1280 and 400 px, light and dark, reduced motion: hover, leave, quick moves over many links (no stuck or doubled preview), Tab and Escape, a click while a preview shows, scrolling while it shows, touch emulation (no previews), the landing of versions 41 and 44 (your copies of SITE/measure_toc.js and SITE/measure_land.js on two pages: no change), pages with 3D views, the deck viewers, the main page's slide search.
+3. Cost: the size of the module and of the data, when they load (nothing before the first hover or focus), no console errors.
+4. Fix, rebuild, check again. SITE/STATE.md (dated). Say what only the claude.ai viewer can show.
+Return: summary; findings [{what, where, fixed}]; tests [{name, result}]; issues; notes_for_main.
+`
+
+const EX_CHECK = () => `
+TASK (stage ex:check): check ex:notebooks adversarially and fix what is wrong. PROG = ${prog('ex:check')}. Scratch: ${scr('ex:check')}. Write scope: EXS/**. Edge: ports 11900 to 11999.
+${LATER}
+What ex:notebooks reported (its words, not evidence):
+${brief('ex:notebooks', ['changed', 'counts', 'tests', 'issues', 'notes_for_main'])}
+The rules of ex:notebooks hold for you (EXR is read-only; its members folder is never opened, listed or searched; src/.env is never read; src/owm_test.py is never run). Assume there are mistakes and find them:
+1. Every notebook on the pages against its .ipynb in EXR, cell by cell: the code, the markdown, the saved outputs, the order and the execution counts; nothing left out without a note; long outputs only folded.
+2. Privacy: search the built pages and every file beside them for people's names, e-mail addresses, keys, tokens, addresses with tokens, personal paths, the user name and chat invite links; compare with EXS/map.json "names" and search anew.
+3. The environment: uv sync of a scratch copy of EXS/env from nothing; run three notebooks with it; the README's commands work as written.
+4. The runner in Edge (your ports) at 1280 and 400 px, light and dark: loading, all cells of two notebooks, editing and resetting a cell, a cell that raises, a Matplotlib picture, keyboard use, no console errors; what the reader sees when the CDN cannot be reached.
+5. Fix, rebuild, check again. EXS/STATE.md: a dated part "검사 (ex:check)".
+Return: summary; findings [{what, where, fixed}]; tests [{name, result}]; issues; notes_for_main.
+`
+
+// ---------------------------------------------------------------- wave 7: Join
 
 const JOIN = () => `
-TASK (stage site:join): join everything of this run into the site and check it, locally. Do not publish. PROG = ${prog('site:join')}. Scratch: ${scr('site:join')}. Write scope: SITE (sources, tests, out/, pages.json, anchors.json, links.json, README.md, STATE.md, publish_files.json), CI (the rows and links of chapters 1, 11, 13 and 14 and of the day 2026-12-11; what its build writes), DECKS (decks_site.py and what it writes; interactive/ built with the commands of stage tooling), KB/links.json and the data of the KB boxes, CODEX/MERGE.md (a dated line), and a page folder only to fix a fault you find (say so). You are the only stage of this wave: run the site's checkers with their own ports, one at a time.
+TASK (stage site:join): join everything of this run into the site and check it, locally. Do not publish. PROG = ${prog('site:join')}. Scratch: ${scr('site:join')}. Write scope: SITE (sources, tests, out/, pages.json, anchors.json, links.json, README.md, STATE.md, publish_files.json), CI (the rows and links of chapters 1, 11, 13 and 14, of the day 2026-12-11 and of the notebook pages; what its build writes), DECKS (decks_site.py and what it writes; figures.json only to place chapter 13's views in the viewers of path and path2 as CH13/interactive/plan.json says; interactive/ built with the commands of stage tooling), KB/links.json and the data of the KB boxes, CODEX/MERGE.md (a dated line), what the builds of EXS/page and LAB write (rebuild only), and a page folder only to fix a fault you find (say so). You are the only stage of this wave: run the site's checkers with their own ports, one at a time.
+${LATER}
 WHAT THE STAGES REPORTED (their words, not evidence)
-${brief('codex:merge', ['conflicts', 'tests', 'issues', 'notes_for_main'])}
-${brief('review:pages', ['findings', 'issues', 'notes_for_main'])}
-${brief('review:figures', ['findings', 'issues', 'notes_for_main'])}
+${brief('codex:merge', ['conflicts', 'issues', 'notes_for_main'])}
+${brief('review:pages', ['issues', 'notes_for_main'])}
+${brief('review:figures', ['issues', 'notes_for_main'])}
 ${brief('kit:slam12', ['decks', 'days', 'issues', 'notes_for_main'])}
-${brief('en:check', ['names', 'issues', 'notes_for_main'])}
-${brief('tooling', ['decisions', 'issues', 'notes_for_main'])}
+${brief('en:check', ['issues', 'notes_for_main'])}
+${brief('tooling', ['issues', 'notes_for_main'])}
 ${brief('examples:en', ['counts', 'issues', 'notes_for_main'])}
 ${brief('pages:en', ['changed', 'issues', 'notes_for_main'])}
 ${brief('ch11:slam12', ['changed', 'issues', 'notes_for_main'])}
-1. Read SITE/README.md, SITE/STATE.md, CODEX/MERGE.md and the records the stages name.
-2. The course index: the rows of chapters 1, 13 and 14 show their English code now as the other chapters show theirs; the day 2026-12-11 and chapter 11 link to the new part of the chapter 11 page; the pages ch1, ch2 and glossary stand in the index's lists as Codex meant (CODEX/MERGE.md); the index text that review:pages found wrong is fixed. See-also links (SITE/links.json; read both sections of a pair before you add it): the new part of chapter 11 and the chapter 8 sections of periods 5 and 6; the glossary and the term tables of hbkb; others that help. KB boxes for the new part of chapter 11 and for ch1 and ch2 where hbkb's map has pages for them (SITE/kb_refs.py, KB/links.json, as hbkb's site:join did).
-3. Rebuild everything in order: DECKS/interactive with tooling's commands into SITE/out; CI gen_data.py and build.py; DECKS decks_site.py; R/day2/page (both builds); the pages changed in this run (R/ch11, R/ch13, DW, R/intro, R/glossary, as their records say); SITE anchors.py, see_also.py, build_site.py (all pages). Tests: SITE test_site.py, DECKS test_decks.py, the pages' own tests, FIG node test_fig3d.js. Checks: node SITE/check_site.js <empty scratch folder> ch1 ch2 glossary ch11 ch13 dwa --decks=basics1,urdf,slam12a --strips=sample (alone); FIG/check/check_fig3d.js on ch13 (--page); DW/check/drive.js with look.js and controls.js on the site copy of dwa; SITE/measure_toc.js and measure_land.js on ch11 and glossary. Read the screenshots: the bar, the main page's 12/11 row and chapter rows, ch1, ch2, glossary, the new part of ch11, a deck viewer with a 3D figure and the editor with English code, dwa and ch13 with English code.
-4. Records: SITE/STATE.md (dated: SITE/out is ahead of version 45; what changed; the served paths new and changed), CODEX/MERGE.md (joined).
+${brief('path:survey', ['issues', 'notes_for_main'])}
+${brief('ch13:write', ['changed', 'issues', 'notes_for_main'])}
+${brief('ch13:check', ['findings', 'issues', 'notes_for_main'])}
+${brief('site:preview', ['changed', 'issues', 'notes_for_main'])}
+${brief('preview:check', ['findings', 'issues', 'notes_for_main'])}
+${brief('ex:notebooks', ['changed', 'counts', 'issues', 'notes_for_main'])}
+${brief('ex:check', ['findings', 'issues', 'notes_for_main'])}
+1. Read SITE/README.md, SITE/STATE.md, CODEX/MERGE.md, CH13/STATE.md, CH13/interactive/PLAN.md, EXS/STATE.md and the records the stages name.
+2. The course index: the rows of chapters 1, 13 and 14 show their English code now as the other chapters show theirs; the day 2026-12-11 and chapter 11 link to the new part of the chapter 11 page; chapter 13 lists its new views and exercises; the pages ch1, ch2 and glossary stand in the index's lists as Codex meant (CODEX/MERGE.md); the notebook pages of ex:notebooks stand in the group it proposed, in the bar and in the index; the index text that review:pages found wrong is fixed. See-also links (SITE/links.json; read both sections of a pair before you add it): the new part of chapter 11 and the chapter 8 sections of periods 5 and 6; the glossary and the term tables of hbkb; the new parts of chapter 13 (the potential field, the views of pages 51 and 61, the exercises) and the sections they extend elsewhere (dwa, ch12, the decks); the notebooks and the exercise and midterm pages that use them; others that help. KB boxes for the new part of chapter 11, ch1, ch2 and the new parts of chapter 13 where hbkb's map has pages for them (SITE/kb_refs.py, KB/links.json, as hbkb's site:join did).
+3. The viewers of path and path2: place chapter 13's new views on the slides that CH13/interactive/plan.json names (its field viewer), the way ch13:write's notes say, so that no view is made twice (the viewer loads FIG's module and the data that the chapter 13 page uses).
+4. Rebuild everything in order: DECKS/interactive with tooling's commands into SITE/out; CI gen_data.py and build.py; DECKS decks_site.py; R/day2/page (both builds); the pages changed in this run (R/ch11, CH13, DW, R/intro, R/glossary, EXS/page, LAB if it changed, as their records say); SITE anchors.py, see_also.py, build_site.py (all pages). Tests: SITE test_site.py, DECKS test_decks.py, the pages' own tests (CH13: node test_page.js and node CH13/widgets/test_widgets.js; DW: node test_dwa.js; EXS: as EXS/README.md says; LAB: node test_lab.js if it changed), FIG node test_fig3d.js, the preview module's Node test. Checks, one at a time: node SITE/check_site.js <empty scratch folder> ch1 ch2 glossary ch11 ch13 dwa <the notebook keys> --decks=basics1,urdf,slam12a,path --strips=sample; FIG/check/check_fig3d.js on ch13 (--page); DW/check/drive.js with look.js and controls.js on the site copy of dwa; SITE/measure_toc.js and measure_land.js on ch11, ch13 and glossary; the hover script of preview:check on ch13, a deck viewer and the main page; the notebook runner on one notebook as ex:check ran it. Read the screenshots: the bar, the main page's 12/11 row and chapter rows, ch1, ch2, glossary, the new part of ch11, ch13's new views, exercises and potential field text, the viewer of path with its views, a deck viewer with a 3D figure and the editor with English code, dwa with English code, a notebook page, a preview on hover.
+5. Records: SITE/STATE.md (dated: SITE/out is ahead of version 45; what changed; the served paths new and changed), CODEX/MERGE.md (joined).
 Return: summary; changed {new: [served paths], changed: [served paths], counts}; tests [{name, result}]; issues; notes_for_main (what only the claude.ai viewer can show: what to click and what should happen).
 `
 
-// ---------------------------------------------------------------- wave 6: Publish
+// ---------------------------------------------------------------- wave 8: Publish
 
 const PUBLISH = () => {
   const j = results['site:join']
   return `
 TASK (stage site:publish): read every change and every new file, then publish the site. PROG = ${prog('site:publish')}. Scratch: ${scr('site:publish')}. Write scope: SITE/STATE.md, R/published.json, CODEX/MERGE.md (records only); SITE/out only to rebuild after a fix of a problem you find (then say so).
-The live version is 45 (1796904411-4885); commit 3b463bd recorded it. The diff base is that commit.
-1. Read the change before you publish: git -C ${SP} diff 3b463bd -- site/out (changed files) and git -C ${SP} status --short -- site/out (new files). Read every changed line of every changed text file; for the many pages with the same bar change, read one fully and check the others by script that their diff is that change and nothing else. Read the new pages (ch1, ch2, glossary) in full, the new part of ch11, the changed code of ch13 and dwa, the two new deck viewers (text), the examples in one deck viewer of each deck that has them, and the bundles' entry points (not their minified library code: say which libraries and versions they hold). Nothing may be published that you have not seen, and nothing may differ beyond what site:join reported.
+The live version is 45 (1796904411-4885); commit 3b463bd recorded it. The diff base is that commit. Besides Codex's takeover, the English code and the class of 2026-12-11, this run added what the learner asked for after it had started: 3D views and 2D exercises on the chapter 13 page (and on slides of path and path2), a longer potential field text, previews on hover for links and pictures on every page, and pages with the learner's practice notebooks and a way to run them.
+1. Read the change before you publish: git -C ${SP} diff 3b463bd -- site/out (changed files) and git -C ${SP} status --short -- site/out (new files). Read every changed line of every changed text file; for the many pages with the same change (the bar, the preview module), read one fully and check the others by script that their diff is that change and nothing else. Read in full: the new pages (ch1, ch2, glossary), the new part of ch11, the changed parts of ch13 (the text, the snippets of the views and exercises, a sample of their data files), the widgets' code and the changed parts of FIG's fig3d.js, the preview module and a sample of its data files, the two new deck viewers (text) and the new parts of the viewers of path and path2, the changed code of dwa, and one notebook page; check the other notebook pages by script against their .ipynb as ex:check did, and read in full any that differs in kind. The bundles: their entry points (not their minified library code: say which libraries and versions they hold). Nothing may be published that you have not seen, and nothing may differ beyond what site:join reported. No page may carry a person's name, an e-mail address, a key, a token or a personal path: search the whole change for them.
 2. Publish:
    - Load the schemas with ToolSearch ("select:mcp__claude-artifacts__guide,mcp__claude-artifacts__get_artifact,mcp__claude-artifacts__list_files,mcp__claude-artifacts__publish_files,mcp__claude-artifacts__read_file") and read the server's rules once: guide with topic "pages".
    - get_artifact with the slug ${SITE_SLUG}: the live version must be 1796904411-4885. If it is not, publish nothing and report.
    - list_files gives the served paths: keep every existing path exactly as listed; new files go under the paths the site's links use. SITE/publish_files.json does not list index.html by design (SITE/README.md): add the main page by hand when it changed.
    - publish_files with slug, base_version = the live version id, and one entry {as: <served path>, path: <absolute path under SITE/out>} per new or changed file. At most 256 files and 64 MiB a call: send the rest in further calls, each with the version id the call before returned. A file left out stays (patch). Never call publish_files without slug; never pass title, icon or contract; never use mode "replace", publish_version or edit_version.
-   - Afterwards read_file four of the files you sent (ch1, a deck viewer with examples, the bundle figures.js, the main page) and compare them with SITE/out, and check with list_files that every sha256 equals SITE/out.
-3. Records: R/published.json (the new site version on the pages that changed, the index, the new pages ch1, ch2 and glossary), SITE/STATE.md (version, id, files, calls), CODEX/MERGE.md (published).
-Return: summary; site_version ("<n> (<id>)"); files_published (counts and the paths grouped); tests [{name, result}]; issues; notes_for_main (what only the claude.ai viewer can show: what to click and what should happen, the 3D figures and the editor above all).
+   - Afterwards read_file six of the files you sent (ch1, ch13, a notebook page, a deck viewer with examples, the bundle figures.js, the main page) and compare them with SITE/out, and check with list_files that every sha256 equals SITE/out.
+3. Records: R/published.json (the new site version on the pages that changed, the index, the new pages ch1, ch2 and glossary and the notebook pages), SITE/STATE.md (version, id, files, calls), CODEX/MERGE.md (published).
+Return: summary; site_version ("<n> (<id>)"); files_published (counts and the paths grouped); tests [{name, result}]; issues; notes_for_main (what only the claude.ai viewer can show: what to click and what should happen; the 3D figures and views, the exercises, the previews, the notebook runner and the editor above all).
 WHAT site:join REPORTED (its words, not evidence)
 ${j ? clip(j.summary, 3000) + '\n changed:\n' + clip(JSON.stringify(j.changed || {}, null, 1), 9000) + '\n tests:\n' + clip(JSON.stringify(j.tests || [], null, 1), 3000) + '\n issues:\n' + clip(JSON.stringify(j.issues || [], null, 1), 3000) + '\n notes:\n' + clip(JSON.stringify(j.notes_for_main || [], null, 1), 3000) : 'no report'}
 `
@@ -345,10 +565,11 @@ function makeOpts(key, title, model) {
 async function runStage(s, title) {
   const prompt = COMMON + s.prompt() + '\nWhen you are done, write "complete" as the last line of your progress file, then return.\n'
   const model = typeof models[s.key] === 'string' ? models[s.key] : 'opus'
-  let r = await agent(prompt, makeOpts(s.key, title, model))
+  let r = null
+  try { r = await agent(prompt, makeOpts(s.key, title, model)) } catch (e) { log(s.key + ': ' + String((e && e.message) || e).slice(0, 300)) }
   if (!r && model === 'fable') {
     log(s.key + ': no result on Fable; once more on Opus (it continues from its progress file)')
-    r = await agent(prompt, makeOpts(s.key, title, 'opus'))
+    try { r = await agent(prompt, makeOpts(s.key, title, 'opus')) } catch (e) { log(s.key + ': ' + String((e && e.message) || e).slice(0, 300)) }
   }
   return r
 }
@@ -379,11 +600,25 @@ await wave('Review', [
 await wave('Names', [
   { key: 'en:check', prompt: ENCHECK },
   { key: 'tooling', prompt: TOOLING },
+  { key: 'path:survey', prompt: PATH_SURVEY },
+  { key: 'pot:read', prompt: POT_READ },
 ])
 await wave('English', [
   { key: 'examples:en', prompt: EXAMPLES },
   { key: 'pages:en', prompt: PAGES_EN },
+  { key: 'ch13:fig', prompt: CH13_FIG },
+  { key: 'ch13:widgets', prompt: CH13_WIDGETS },
+])
+await wave('Build', [
   { key: 'ch11:slam12', prompt: CH11 },
+  { key: 'ch13:write', prompt: CH13_WRITE },
+  { key: 'site:preview', prompt: SITE_PREVIEW },
+  { key: 'ex:notebooks', prompt: NOTEBOOKS },
+])
+await wave('Check', [
+  { key: 'ch13:check', prompt: CH13_CHECK },
+  { key: 'preview:check', prompt: PREVIEW_CHECK },
+  { key: 'ex:check', prompt: EX_CHECK },
 ])
 await wave('Join', [{ key: 'site:join', prompt: JOIN }])
 await wave('Publish', [{ key: 'site:publish', prompt: PUBLISH }])
