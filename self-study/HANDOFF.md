@@ -1046,6 +1046,7 @@
 - 어림(다시 잼): 앞으로 1,000만~1,400만 토큰, 사용 한도로 기다리는 시간을 빼고 16~26시간입니다. 주간 한도가 또 떨어질 수 있고, 그러면 크론 작업과 매주 화요일 재개가 이어 갑니다.
 - 스텁 네 번(`scratchpad/h1214/stub2.js`): 모두 Fable이면 호출 25번과 `RUN_STATE_COMPLETE`입니다. `en:13`이 Fable에서 빈 결과를 내면 Opus로 한 번 더 불러 26번입니다. `en:13`이 두 모델 모두에서 예외를 내면 물결 Merge 뒤에서 멈춥니다(5번). `ch13:fig`가 실패하면 물결 English 뒤에서 멈춥니다(17번). 지시문에는 `undefined`, 채워지지 않은 자리, "no report"가 없습니다.
 - 2026-12-15 10:05 다시 시작: 작업 `wmaj7p8rg`, 실행 `wf_0097730d-71c`(이어 가기, 캐시된 호출은 없음), 대기 스크립트 `bw8fwzdw7`, 크론 작업 `9f91439d`(그대로). 스물다섯 단계 모두 Fable 5.2입니다.
+- 3번(2026-12-15 10:20쯤): PR #4(https://github.com/Kwangseok-Won/machine-learning/pull/4)를 열었습니다. 브랜치 `self-study/into-main-2026-12-15`의 병합 커밋 `eda6e95`(부모 `1fee2fc`, `dd7e4ac`)입니다. 스크래치 작업 폴더에서 `origin/main`에 이 브랜치를 병합하고, 충돌 40건(모두 `self-study/` 안)은 `self-study/`를 브랜치 그대로 두어 풀었습니다. `self-study/` 밖에서 `main`과 다른 파일은 `AGENTS.md`, `CLAUDE.md`, `.vscode/settings.json`뿐입니다. 실행이 끝나면 같은 방식으로 이 PR 브랜치를 새 상태로 맞춥니다.
 
 ## robo-cleaner 클라우드 세션 (2026-12-15)
 
