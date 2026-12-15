@@ -1091,6 +1091,12 @@
 - 읽은 뜻: 한국어 글에서 world frame은 월드 좌표계, world coordinates는 월드 좌표로 씁니다. 그 좌표계를 가리키는 세계(세계 기준, 세계 원점, 세계 축)도 월드로 씁니다. 일상의 뜻(현실 세계)은 그대로 둡니다. point cloud는 라틴 문자 그대로 Point Cloud로 씁니다. 영어 글과 코드는 point cloud 그대로입니다. 인용(원고 소제목, 교안 제목, 시험 문제 원문, 교안 보기의 원문)은 출처의 꼴을 지킵니다.
 - 지금 한 것: `CLAUDE.md`(Rules)와 `AGENTS.md`에 적었습니다. codex-1214의 다음 단계들은 시작할 때 `CLAUDE.md`를 읽으므로 새로 쓰는 글부터 이 지침을 따릅니다. 단계는 자기 범위의 파일만 고칩니다.
 - 남은 것(codex-1214가 끝난 뒤 한 번에): 우리 원본 전체를 고칩니다. 2026-12-15에 `.html` 원본을 빼고 센 수는 "세계 좌표" 꼴 11곳(8개 파일), "세계 기준·원점·축" 꼴 13곳(9개 파일), "점구름·점 구름" 91곳(30개 파일, `hbkb` 요약 포함)입니다. 이어서 `hbkb/tools/make_terms.py`에 두 결정을 넣고 `terms.json`, `terms.md`, 페이지 `hbkb`를 다시 만듭니다. 점구름과 점 구름은 학습자가 정하지 않은 한국어 짝 12개 중 하나였고, 이번에 정해졌습니다. world frame 항목은 아직 없으므로 새로 넣습니다. 그다음 사이트를 다시 만들어 게시합니다.
+- 다른 저장소(2026-12-15 오후): 학습자가 물음에 "용어 지침을 다른 저장소에도 넣을 것"이라고 답했습니다. 스크래치 클론에서 PR 두 개를 냈습니다. 학습자의 로컬 폴더(`C:/opt/hermes/study`, `C:/opt/sesac/robo-cleaner`)는 건드리지 않았습니다.
+  - ai-robotics-study PR #18(https://github.com/Kwangseok-Won/ai-robotics-study/pull/18, 브랜치 `claude/term-decisions-2026-12-15`, 커밋 `31b7512`): `AGENTS.md`의 한국어 용어 절에 규칙 한 줄을 더했습니다. `content/lessons/glossary.md`에는 학습자가 정한 표기 두 개와 point cloud 줄(Point Cloud, 집계는 그대로)을 넣었습니다. `content/lessons/sources.md`의 카메라 모델 메모 다섯 곳은 세계 좌표를 월드 좌표로 고쳤습니다.
+  - 그 저장소의 용어집은 집계로 포인트 클라우드를 골라 두었습니다. 이 결정이 포인트 클라우드도 Point Cloud로 바꾼다고 읽었고, PR 본문에 그렇게 적었습니다. `fixed (base) frame` 줄의 베이스 좌표계는 그대로 두었습니다.
+  - 검사: `check_sources.py`, `check_tildes.py`, Prettier 3.10.1이 모두 통과했습니다. PR #17과는 충돌이 없습니다. Hermes의 PR #15와는 용어집의 로봇공학 표에서만 충돌합니다(#15가 표 전체의 칸 너비를 바꿈). 나중에 병합하는 쪽이 상대의 표를 받고 point cloud 한 줄만 다시 씁니다.
+  - robo-cleaner PR #9(https://github.com/Kwangseok-Won/robo-cleaner/pull/9, 브랜치 `claude/term-guideline`, 커밋 `600cb18`, 커밋 메시지에 Claude 줄 없음): `AGENTS.md` 끝에 "문서의 용어" 절을 더했습니다. `tutorials/01-mujoco`의 `api.md`, `reference.md`, `urdf.md` 세 곳은 세계 좌표를 월드 좌표로 고쳤습니다. `step.py`의 한글 주석은 PR #6이 영어로 옮기므로 두었습니다. `docs/`는 이미 월드 좌표계를 씁니다. 열린 PR #2, #6, #7, #8과 충돌이 없습니다.
+  - `machine-learning`의 `main`에는 PR #4를 새로 맞출 때 `AGENTS.md`와 `CLAUDE.md`의 지침이 함께 들어갑니다.
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
