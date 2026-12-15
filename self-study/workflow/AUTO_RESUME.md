@@ -396,6 +396,8 @@ Later that day the learner added (verbatim in `WORDS2` of the script): a pull re
 Log of the launches:
 
 - 2026-12-14 15:55, task `wxftr47qc`, run `wf_0097730d-71c`, waiter `b3nht1se7`, cron job `9f91439d` (every three hours at :37; the scheduler named 19:07 as its first firing). All fifteen stages pinned to `opus` (Fable's limit until 2026-12-15 03:00). Before the launch, three stub runs (`scratchpad/h1214/stub.js`, prompts in `scratchpad/h1214/stubA`, `stubB`, `stubC`): with every stage on opus, 15 calls and `RUN_STATE_COMPLETE`; with `en:14` on fable failing once, 16 calls (the same label once more on opus) and `RUN_STATE_COMPLETE`; with `review:pages` failing, 8 calls and `RUN_STATE_STOPPED` after the wave Review, the first 8 prompts byte for byte as in the first stub. No prompt held "undefined" or an unfilled placeholder.
+- That launch stopped at about 16:27 after the wave Merge: all four stages hit the weekly limit ("resets 3am"), 0.59 million tokens and 541 tool calls; their progress files kept the work (commit `66b75dc`).
+- 2026-12-15 10:05, task `wmaj7p8rg`, run `wf_0097730d-71c` (resumed; no call was cached, so every call runs live), waiter `bw8fwzdw7`, cron job `9f91439d`. Since commit `56249e2` the script has 25 stages in eight waves, all on `fable`. Four stub runs before the launch (`scratchpad/h1214/stub2.js`, prompts in `stubA2` to `stubD2`): all on fable, 25 calls and `RUN_STATE_COMPLETE`; `en:13` returning null on fable, 26 calls; `en:13` throwing on both models, `RUN_STATE_STOPPED` after Merge with 5 calls; `ch13:fig` failing on both, stopped after English with 17 calls. No prompt held "undefined", an unfilled placeholder or "no report".
 
 ## Why the run is built the way it is
 
