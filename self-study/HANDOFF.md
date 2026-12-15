@@ -1058,6 +1058,13 @@
   - PC의 `C:/opt/sesac/robo-cleaner`는 `bc3b604`에 머물러 있습니다. 2026-12-07 18:48에 넣은 R-04~R-07 줄이 아직 커밋되지 않은 채 남아 있고, PR #1이 같은 줄을 다른 글로 넣었습니다. 그래서 학습자가 `git pull`하기 전에 이 로컬 변경을 버려야 합니다. 메인 세션은 이 폴더에 아무것도 쓰지 않았습니다.
 - 한 것: 클라우드 예약 작업 `trig_014qMnzK4RL2XY4DbUHThXhR`(https://claude.ai/code/routines/trig_014qMnzK4RL2XY4DbUHThXhR)을 만들어 2026-12-15 10:03에 한 번 실행되게 했습니다. 환경은 Anthropic 클라우드("Default", PC가 꺼져도 돎), 모델은 Fable 5.2, 저장소는 robo-cleaner입니다. 계정에 연결된 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
 - 그 세션이 할 일: 저장소의 `AGENTS.md`와 `tutorials/HANDOFF.md`를 따름, PR #1~#5의 "남은 문제와 다음에 할 일" 모으기, 병합된 `main`을 Linux CPU에서 검증, `tutorials/`의 한글 코드를 영어로 옮기고 그 규칙을 `AGENTS.md`에 한 줄 더하기(PR), 열린 PR #2는 보고에만 적기. 새 작업은 `claude/` 브랜치와 PR로만 내고, `main`에 push하거나 PR을 병합하지 않습니다. 학습자가 4일차가 끝났다고 말하기 전에는 5일차 이후 내용을 `docs/`에 넣지 않습니다. 학습자는 claude.ai/code에서 그 세션에 이어서 지시할 수 있습니다.
+- 첫 결과(10:03~10:07, 세션 https://claude.ai/code/session_01DEkCU74YHaUaZL6yPApJi6)
+  - `main`(`16c3cfd`) 검증 통과: pytest 9개, ruff, 장면 검사 첫 줄 `5 0.5`와 PASS 31개, `sh tutorials/check.sh`의 CPU 장 모두.
+  - PR #6(https://github.com/Kwangseok-Won/robo-cleaner/pull/6, 브랜치 `claude/translate-tutorial-code`, 커밋 `265d9a0`): `tutorials/` 코드 열 개의 한글 주석, docstring, 도움말, 오류 문장을 영어로 옮기고 `AGENTS.md`에 코드 언어 규칙 한 줄을 더했습니다. 번역 전후의 검사 출력이 같습니다. `replay.html`의 화면 글은 한국어 그대로입니다.
+  - PR #2는 읽기만 했습니다. `main`과 충돌 없이 병합할 수 있고, Copilot 리뷰 한 건(`.ruff_cache/`)은 ruff가 그 폴더에 `.gitignore`를 만들어 문제가 되지 않는다고 확인했습니다.
+  - 못 한 것: `check.sh cuda`(GPU 없음), PR #2의 이미지 빌드(Docker 데몬 없음), `replay.html`의 브라우저 재생.
+  - 학습자에게 물은 것: 4일차가 끝났는지, 다음 순서(제안: PR #6 병합, PR #2 결정, 5일차 개념 설계), PR #2에서 자습서도 Docker로 돌릴지.
+  - 그 세션이 스스로 한 것: 휴대폰 알림 한 번, PR #6 점검 예약 하나(10:58, `trig_01BxgNYc5vb5iyu93DgcBZJm`).
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
