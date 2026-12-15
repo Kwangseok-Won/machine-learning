@@ -9,11 +9,15 @@ R/ch6/notes.md (the study notes; each "## NN차시" section becomes one page sec
 R/en/06-urdf/ (the English code, read at build time) and its outputs/ (verified stdout, figures),
 R/lab (the class code lab kit: one lab block per session with its replays; see R/lab/README.md).
 Adapted from R/ch5/page/build.py. Differences: files in subfolders (revised/, supplement28/), URDF and xacro files,
-outputs from the ROS stand-in (outputs/ros_standin/, shown as "reproduced without ROS"), figures placed either after
-the code block of the script that drew them (FIGS) or at the end of a notes subsection (FIG_AT), the class date line
-of each session, and widgets.js as a separate file (published next to the page as a supporting file, so a later widget
-update does not change urdf.html). This machine has no ROS 2 and no Docker: the real ROS output of those examples is
-the one quoted from the manuscript or slides in notes.md.
+figures placed either after the code block of the script that drew them (FIGS) or at the end of a notes subsection
+(FIG_AT), the class date line of each session, and widgets.js as a separate file (published next to the page as a
+supporting file, so a later widget update does not change urdf.html).
+Outputs: ROS 2 and Docker run inside WSL on this machine (the Windows side has neither). On 2026-12-02 (stage
+fix:ch56) every container example of the English rewrite ran in the course image, one fresh container per example,
+in the class form of revised/b00_docker_run_windows.ps1; outputs/container_runs.json lists the runs. A code block shows
+that output (or, for a _host example, the Windows run) with a note (RUN_NOTES) comparing it with the output quoted
+from the manuscript, the slides or the instructor's lab file. The ROS stand-in outputs of 2026-11-26
+(outputs/ros_standin/) are no longer shown.
 """
 
 import json
@@ -59,9 +63,9 @@ EXTRA_AT = {
 }
 # figures (paths inside outputs/) shown right after the code block of the file that saved them
 FIGS = {
-    "b20_tf_plot_host.py": [("tf_tree.png", "좌표계 나무와 (30, 45, 60, 0, 45, 0)도 자세의 좌표축. 입력 arm6_tf.npy는 ROS 대신 순기구학으로 만든 것입니다(b19 참고). tf2 값과는 1e-16 자리만 다릅니다.")],
+    "b20_tf_plot_host.py": [("tf_tree.png", "좌표계 나무와 (30, 45, 60, 0, 45, 0)도 자세의 좌표축. 입력은 컨테이너에서 b19가 tf2로 받아 저장한 arm6_tf.npy입니다. 2026-11-26에 순기구학 값으로 그린 그림과 바이트까지 같습니다.")],
     "b21_mujoco_render_host.py": [("arm6_urdf_mujoco.png", "MuJoCo가 URDF를 읽어 그린 예제 팔의 두 자세. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다.")],
-    "b23_trace_plot_host.py": [("trace.png", "팔과 손끝 궤적, 위에서 본 손끝, 관절 각도. 입력 trace.csv는 ROS 대신 순기구학으로 만든 것입니다(b22 참고).")],
+    "b23_trace_plot_host.py": [("trace.png", "팔과 손끝 궤적, 위에서 본 손끝, 관절 각도. 입력은 컨테이너에서 b22가 tf2로 기록한 trace.csv입니다. 2026-11-26에 순기구학 값으로 그린 그림과 바이트까지 같습니다.")],
     "supplement28/render_28.py": [
         ("supplement28/so101_render.png", "SO-101을 MuJoCo로 그린 그림(SO-ARM100 저장소의 MJCF와 메시, Apache-2.0)."),
         ("supplement28/mycobot_render.png", "myCobot 280 M5를 MuJoCo로 그린 그림(mycobot_ros2 저장소의 URDF와 메시를 STL로 바꿔 읽음, BSD-2-Clause)."),
@@ -91,11 +95,74 @@ FIG_AT = {
         ("supplement28/fig/f21_timeline.png", "F21. 보강 교안의 사용 사례 쪽 연표(myCobot 280, ALOHA, BridgeData V2, SO-100과 SO-101, LeRobot 해커톤, SmolVLA). make_figures_28.py가 그렸습니다."),
     ],
 }
-# examples whose output comes from several runs: (command, output file inside outputs/)
-OUT_RUNS = {
-    "lab28.py": [("python3 /src/lab28.py 0.15", "ros_standin/lab28_0.15.txt"),
-                 ("python3 /src/lab28.py 0.18", "ros_standin/lab28_0.18.txt"),
-                 ("python3 /src/lab28.py 0.08 upper:=0.25 fore:=0.15", "ros_standin/lab28_0.08_upper0.25_fore0.15.txt")],
+# The container runs of 2026-12-02 (stage fix:ch56): file -> [{output, command, image, exit, ...}]
+RUNS = json.loads((OUTS / "container_runs.json").read_text(encoding="utf-8"))
+# host examples keep their Windows output as the main output (the class runs them on Windows); RUN_NOTES says what
+# their container run or their rerun with container inputs gave
+HOST = {"b07_mujoco_urdf_host.py", "b08_inertia_matters_host.py", "lab25_host.py", "b21_mujoco_render_host.py",
+        "b20_tf_plot_host.py", "b23_trace_plot_host.py"}
+# files that an example script runs: their output is in the script's code block
+RUN_BY = {"arm_view.launch.py": ["b14_launch.sh"]}
+# files that were not run, with the reason shown under the code
+NO_RUN = {
+    "revised/b00_docker_run_windows.ps1": "Windows PowerShell에서 docker run을 부르는 명령 모음이라 그대로 돌리지 않았습니다. "
+                                          "이 페이지의 컨테이너 출력은 이 파일의 docker run 줄과 같은 꼴(--network none, 이 폴더를 "
+                                          "/src에 읽기 전용으로, 결과 폴더를 /out에)로 WSL에서 돌린 것입니다.",
+}
+_WIN_SAME = "2026-11-26에 Windows에서 돌린 출력과도 글자까지 같습니다."
+_SYS_SAME = ("호스트(Windows)에서 돌리는 예제입니다. 2026-12-02에 컨테이너(python-book-ros:lyrical-sys, MuJoCo 3.17.0)에서도 "
+             "돌렸고, 출력이 Windows(MuJoCo 4.0.1)와 글자까지 같았습니다.")
+# what the container run shows next to the output quoted in notes.md (the Korean class version ran the same way and
+# printed the same numbers)
+RUN_NOTES = {
+    "b01_first_urdf.py": "원고 출력과 같습니다. 2026-11-26에 Windows의 PyPI urdf-parser-py로 돌린 출력과도 글자까지 같습니다.",
+    "b02_check_urdf.sh": "원고 출력과 같습니다. 수업 이미지에 check_urdf가 들어 있습니다.",
+    "b03_parse.py": "원고 출력과 같습니다. 2026-11-26에 Windows의 PyPI urdf-parser-py로 돌린 출력과도 글자까지 같습니다.",
+    "b04_urdf_mistakes.py": "원고 출력과 같습니다. check_urdf 줄도 진짜 check_urdf가 찍은 글입니다. 2026-11-26에는 작은 대역이 "
+                            "이 줄을 흉내 냈습니다.",
+    "b05_rpy_check.py": "원고 출력과 같습니다.",
+    "lab24.py": "강사가 파일 머리에 적은 기대 출력과 같습니다. check_urdf 통과, 손끝 [0.424 0.49 0.05]에서 [0.606 0.35 0.05]로, "
+                "소문자 xyz는 True, 대문자 XYZ는 False, tip의 x축 [0. 1. 0.]과 z축 [1. 0. 0.]입니다.",
+    "b06_inertia.py": "원고 출력과 같습니다. " + _WIN_SAME,
+    "b07_mujoco_urdf_host.py": _SYS_SAME,
+    "b08_inertia_matters_host.py": _SYS_SAME,
+    "lab25_host.py": _SYS_SAME,
+    "b09_arm_urdf.py": "원고 출력과 같습니다. " + _WIN_SAME,
+    "b10_xacro.sh": "원고 출력과 같습니다. 2026-11-26의 Windows 실행에는 check_urdf가 없어 '--- check_urdf ---' 아래가 비어 "
+                    "있었고, 이번에는 찍혔습니다. xacro 부분은 Windows의 PyPI xacro로 돌린 출력과 같습니다.",
+    "b11_xacro_same.py": "원고 출력과 같습니다. 컨테이너의 ROS xacro로 돌린 출력이 2026-11-26에 Windows의 PyPI xacro로 돌린 "
+                         "출력과 글자까지 같습니다.",
+    "b12_rsp.sh": "원고 출력과 같습니다.",
+    "b13_tf_vs_fk.py": "원고 출력과 한 숫자만 다릅니다. 자세 20개의 최대 차이가 원고는 4.4e-16, 이 실행은 5.6e-16입니다. 둘 다 "
+                       "부동소수점 반올림 오차(1e-16 자리)라 tf2와 3장 순기구학이 같다는 결론은 같습니다. 이 자리의 숫자는 계산 "
+                       "환경에 따라 달라지고, 수업 판도 이 이미지에서 5.6e-16을 찍었습니다.",
+    "b14_launch.sh": "원고 출력과 같습니다. 이번에는 예제마다 새 컨테이너에서 돌렸습니다. 2026-12-01에 b12 바로 다음에 같은 컨테이너에서 "
+                     "돌렸을 때는 노드 목록에 b12의 tf2_echo가 만든 노드 둘이 더 나왔습니다.",
+    "lab26.py": "강사가 파일 머리에 적은 기대 출력과 같습니다. tool_length 0.05와 0.12의 손끝, 줄 수 190, 두관절팔 (90, -90)도의 "
+                "손끝 [0.3 0.4 0.05]입니다.",
+    "b15_names.py": "원고 출력과 같습니다.",
+    "b16_static_camera.py": "원고 출력과 같습니다. 2026-12-01에 b14 다음에 같은 컨테이너에서 돌렸을 때는 b14의 launch가 띄운 "
+                            "노드가 남아 tf2가 다른 컵 좌표를 냈습니다. 예제마다 새 컨테이너에서 돌리면 이런 일이 없습니다.",
+    "b17_tf_time.py": "원고 출력과 같습니다. 마지막 두 줄의 외삽 오류 문구도 진짜 tf2가 찍은 글입니다.",
+    "b18_tf_mistakes.py": "원고 출력과 같습니다. 경고 문구와 예외 이름도 진짜 robot_state_publisher와 tf2가 찍은 글입니다.",
+    "b19_frames_save.py": "원고 출력과 같습니다. 저장한 arm6_tf.npy는 수업 판이 저장한 것과 바이트까지 같고, "
+                          "b20_tf_plot_host.py가 이 파일을 읽습니다.",
+    "b20_tf_plot_host.py": "호스트(Windows)에서 돌리는 예제입니다. 입력 arm6_tf.npy를 2026-11-26에는 ROS 대역으로 만들었습니다. "
+                           "2026-12-02에 컨테이너의 b19가 저장한 파일로 다시 돌렸더니 출력 글과 tf_tree.png가 바이트까지 같았습니다.",
+    "b21_mujoco_render_host.py": "호스트(Windows)에서 돌리는 예제입니다. 컨테이너(lyrical-sys)에는 Pillow가 없어 첫 import(from PIL "
+                                 "import Image)에서 멈춥니다(ModuleNotFoundError, 2026-12-02).",
+    "lab27.py": "강사가 파일 머리에 적은 기대 출력과 같습니다. 1.75초의 손끝 (0.191, 0.462)과 허리 67.5도, 순서를 바꾼 조회의 "
+                "이동 (-0.500, 0.000, 0.000)입니다.",
+    "b24_mycobot_dh.py": "교안의 출력과 같습니다. " + _WIN_SAME,
+    "b25_mycobot_check.sh": "원고와 교안에는 이 예제의 출력이 없습니다. check_urdf가 만든 myCobot URDF를 통과시키고, base_link에서 "
+                            "flange까지 링크 여덟 개의 사슬을 그립니다.",
+    "b22_trace.py": "원고 출력과 같습니다(tf2 최대 차이 1.7e-16 m와 2.2e-16 m). 2026-11-26의 대역은 이 두 자리가 1.1e-16과 "
+                    "8.3e-17이었습니다. trace.csv는 수업 판이 저장한 것과 바이트까지 같고, b23_trace_plot_host.py가 이 파일을 "
+                    "읽습니다.",
+    "b23_trace_plot_host.py": "호스트(Windows)에서 돌리는 예제입니다. 입력 trace.csv를 2026-11-26에는 ROS 대역으로 만들었습니다. "
+                              "2026-12-02에 컨테이너의 b22가 기록한 파일로 다시 돌렸더니 출력 글과 trace.png가 바이트까지 같았습니다.",
+    "lab28.py": "세 경우 모두 강사가 파일 머리에 적은 기대 출력과 같습니다. 0.08과 0.15에서는 목표 원과의 최대 차이가 1e-16 "
+                "자리이고, 0.18에서는 2.3e-02 m 벗어나 1mm 넘게 벗어난 점이 16개입니다. 허리, 어깨, 팔꿈치 각도도 같습니다.",
 }
 # English files left off the page on purpose, with the reason shown on the page
 NOT_SHOWN = {
@@ -109,9 +176,6 @@ _DOWNLOADED = ("강사의 경로 /tmp/soarm, /tmp/myros2만 2026-11-26에 받은
                "(SO-ARM100 커밋 141aea7, mycobot_ros2 커밋 25bec49). 나머지 코드는 위와 같습니다.")
 # a sentence shown under the output label of these files
 OUT_NOTE = {
-    "b10_xacro.sh": "xacro 부분만 실행했습니다. 이 컴퓨터에는 check_urdf가 없어 '--- check_urdf ---' 아래가 비어 있습니다. 원고 출력은 본문에 있습니다.",
-    "b20_tf_plot_host.py": "입력 arm6_tf.npy는 b19 대신 ROS 대역으로 만든 것입니다(순기구학 값, tf2 값과 1e-16 자리만 다름).",
-    "b23_trace_plot_host.py": "입력 trace.csv는 b22 대신 ROS 대역으로 만든 것입니다(순기구학 값).",
     "supplement28/mycobot_mesh_convert.py": _DOWNLOADED + " 메시 변환에는 trimesh 5.2.2와 pycollada 0.9.3을 썼습니다.",
     "supplement28/so101_torque.py": _DOWNLOADED,
     "supplement28/so101_calc.py": _DOWNLOADED,
@@ -119,9 +183,6 @@ OUT_NOTE = {
     "supplement28/make_figures_28.py": _DOWNLOADED + " 마지막 두 줄의 SO-101 공식 사진은 제조사 제품 사진이라 이 페이지에 싣지 않았습니다.",
 }
 HELPERS = {"rotation_tools.py", "arm_tools.py", "urdf_kinematics.py", "arm_urdf.py", "tf_tools.py", "mycobot_urdf.py"}
-# files that need ROS 2 or Docker and had no stand-in run
-NO_RUN = {"b02_check_urdf.sh", "b12_rsp.sh", "b14_launch.sh", "b25_mycobot_check.sh", "arm_view.launch.py",
-          "revised/b00_docker_run_windows.ps1"}
 # widget placed at the end of the subsection whose heading starts with this text (placeholders; widgets.js fills them)
 WIDGET_AT = {
     "6.1 URDF의 네 규칙과 tree": "tree",
@@ -285,6 +346,16 @@ def render_list(items) -> str:
     return "".join(out)
 
 
+def image_size(path: Path) -> tuple[int, int]:
+    """Width and height of a figure file: the IHDR chunk of a PNG, the logical screen of a GIF."""
+    head = path.read_bytes()[:24]
+    if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if head[:6] in (b"GIF87a", b"GIF89a"):
+        return int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    sys.exit(f"build.py: {path.name} is neither a PNG nor a GIF file")
+
+
 def render_table(rows) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
@@ -294,7 +365,11 @@ def render_table(rows) -> str:
 
 
 def figure(name: str, cap: str) -> str:
-    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" loading="lazy">'
+    # width and height keep the figure's place before the lazy picture arrives; without them a click in the
+    # contents list stops short of its section, because the figures on the way load and push the text down
+    # while the page is still scrolling
+    width, height = image_size(OUTS / name)
+    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" width="{width}" height="{height}" loading="lazy">'
             f'<figcaption><code>{esc(Path(name).name)}</code> {esc(cap)}</figcaption></figure>')
 
 
@@ -647,22 +722,34 @@ def glossary_for(fname: str, source: str, rows):
 
 
 def output_for(f: str):
-    """(kind, text) of the verified output shown under the code."""
+    """(kind, text, label) of the output shown under the code.
+    container: the runs of container_runs.json, each after a "$ command" line; run: the Windows run in outputs/
+    (also for the _host examples, whose container run is told in RUN_NOTES); data, helper, runby (a script runs this
+    file) and norun carry no output."""
     p = Path(f)
     stem = p.name.split(".")[0] if p.suffix in (".urdf", ".xacro") else p.stem
-    if f in OUT_RUNS:
-        return "standin", "\n\n".join(f"$ {cmd}\n" + read(OUTS / name).rstrip("\n") for cmd, name in OUT_RUNS[f])
+    runs = RUNS["runs"].get(f)
+    if runs and f not in HOST:
+        bad = [r["output"] for r in runs if r["exit"] != 0]
+        if bad:
+            sys.exit(f"build.py: container run failed for {f}: {bad} (show it as a failure or rerun it)")
+        images = sorted({r["image"] for r in runs})
+        text = "\n\n".join(f"$ {r['command']}\n" + read(OUTS / r["output"]).rstrip("\n") for r in runs)
+        return "container", text, (f"컨테이너 실행 결과 ({RUNS['date']}, WSL의 Docker, 수업 이미지 {', '.join(images)}에서 "
+                                   "영문판을 그대로 실행)")
     if p.suffix in (".urdf", ".xacro"):
-        return "data", ""
+        return "data", "", "로봇 설명 파일이라 출력이 없습니다. 이 파일을 읽는 예제의 출력을 보세요."
     if f in HELPERS:
-        return "helper", ""
+        return "helper", "", "다른 예제가 불러 쓰는 도우미 모듈이라 따로 출력이 없습니다."
+    if f in RUN_BY:
+        return "runby", "", "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다."
     if f in NO_RUN:
-        return "noros", ""
+        return "norun", "", NO_RUN[f]
     sub = p.parent.as_posix()
-    for kind, path in (("run", OUTS / (sub if sub != "." else "") / f"{stem}.txt"), ("standin", OUTS / "ros_standin" / f"{stem}.txt")):
-        if path.is_file():
-            return kind, read(path).rstrip("\n")
-    sys.exit(f"build.py: no output file for {f}")
+    path = OUTS / (sub if sub != "." else "") / f"{stem}.txt"
+    if path.is_file():
+        return "run", read(path).rstrip("\n"), "검증된 실행 결과 (2026-11-26, 이 컴퓨터의 Windows, Python 3.14에서 영문판을 그대로 실행)"
+    sys.exit(f"build.py: no output, run or reason for {f} (container_runs.json, outputs/, RUN_BY or NO_RUN)")
 
 
 def code_data(files):
@@ -679,7 +766,7 @@ def code_data(files):
         if "English rewrite of" not in head:
             problems.append(f"no 'English rewrite of' line in {f}")
         m = UPSTREAM_RE.search(head)
-        kind, output = output_for(f)
+        out_kind, output, label = output_for(f)
         lang = {".py": "python", ".sh": "sh", ".ps1": "ps1", ".urdf": "xml", ".xacro": "xml"}[p.suffix]
         if f.startswith("supplement28/"):
             origin = "28차시 보강 폴더(강의 저장소에 커밋되지 않은 작업 파일, 2026-11-22)의 영문판"
@@ -693,11 +780,13 @@ def code_data(files):
         code[f"{CH}/{f}"] = {
             "upstream": m.group(1) if m else "",
             "origin": origin,
-            "kind": kind,
+            "kind": out_kind,
+            "label": label,
             "lang": lang,
             "role": role,
             "saves": ", ".join(dict.fromkeys(saves)),
-            "note": OUT_NOTE.get(f, ""),
+            "note": RUN_NOTES.get(f) or OUT_NOTE.get(f, ""),
+            "runby": RUN_BY.get(f, []),
             "glossary": [],
         }
         for pair in glossary_for(f, source, rows):
@@ -709,6 +798,12 @@ def code_data(files):
                 sys.exit(f"build.py: {f} contains </script")
             if text:
                 blocks.append(f'<script type="text/plain" data-code-{k}="{CH}/{f}">\n{text}\n</script>')
+    # every run, note and runner named in the tables belongs to a code block on the page
+    for table, keys in (("RUN_NOTES", RUN_NOTES), ("container_runs.json", RUNS["runs"]), ("RUN_BY", RUN_BY),
+                        ("RUN_BY values", {s for v in RUN_BY.values() for s in v}), ("NO_RUN", NO_RUN)):
+        off = sorted(set(keys) - set(files))
+        if off:
+            problems.append(f"{table} names files without a code block: {off}")
     if problems:
         sys.exit("build.py: " + "; ".join(problems))
     data = ("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in code.items())

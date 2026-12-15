@@ -1,7 +1,13 @@
 """Inject ladder, drills, materials, kakao and robotics data into the page template.
 
-Writes honja.html (the publishable page), preview.html (the same page inside the skeleton
-that the publish step wraps around it) and page_script.js (the page's own script, for smoke.js).
+Writes honja.html (the publishable page: one complete document), preview.html (the same bytes, the file
+look.py renders) and page_script.js (the page's own script, for smoke.js).
+
+Until 2026-11-27 the Artifact tool put a document skeleton around the page when it published it, and honja.html
+was the page without it (it started with <title>). The MCP server claude-artifacts, in use since 2026-12-02,
+publishes a file as it is, so this script now writes the skeleton itself. The skeleton and the tail are the bytes
+of the live page of 2026-11-27 (version 1795734858-849e), so the published document keeps its shape.
+page.template.html still starts with <title> and has no <html>, <head> or <body> tag.
 
 The page stays its own artifact: it keeps the learner's progress through its db and user capabilities.
 It carries the navigation bar of the site "로봇 수업 자습서" (../site/nav.py with ../site/pages.json).
@@ -77,19 +83,23 @@ solutions_id = pub["solutions"].rsplit("/", 1)[1]
 for word in (solutions_id, "edge-solutions", "solutions.py", "crosscheck"):
     assert word not in page, f"the page names the answer key: {word}"
 
-(here / "honja.html").write_text(page, encoding="utf-8")
-
-# The skeleton the Artifact tool puts in front of a published page (seen on the live page on 2026-11-27).
+# The skeleton the Artifact tool put around a published page: the first 531 bytes and the last 15 bytes of the
+# live page of 2026-11-27, compared byte for byte on 2026-12-02.
 skeleton = (
     '<!doctype html><html><head><meta charset=utf8>'
     '<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
-    f"<style>{nav.RESET}</style></head><body>"
+    f"<style>{nav.RESET}</style></head><body>\n"
 )
-(here / "preview.html").write_text(skeleton + page + "</body></html>", encoding="utf-8")
+tail = "\n</body></html>"
+assert len(skeleton.encode("utf-8")) == 531 and len(tail) == 15, "the skeleton no longer has the live page's size"
+document = skeleton + page + tail
+assert document.startswith("<!doctype html>") and document.lower().count("<body") == 1, "the page is not one document"
+(here / "honja.html").write_text(document, encoding="utf-8", newline="")
+(here / "preview.html").write_text(document, encoding="utf-8", newline="")
 
 # The page's own script (the one that holds the data) for smoke.js; the bar's two small scripts are left out.
 scripts = [s for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S) if "const D = " in s]
 assert len(scripts) == 1, "expected one page script with the data"
 script = scripts[0]
 (here / "page_script.js").write_text(script, encoding="utf-8")
-print("page bytes", len(page.encode("utf-8")), "script chars", len(script), "bar links", len(links))
+print("page bytes", len(document.encode("utf-8")), "script chars", len(script), "bar links", len(links))

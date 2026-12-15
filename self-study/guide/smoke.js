@@ -80,23 +80,24 @@ function fakeClaude(getResult, opts = {}) {
     check('robotics: three course chapters (days 1 and 2) with their practices',
       RBJ.course.chapters.length === 3 && RBJ.course.chapters.every(c => map.includes(esc(c.title)) && map.includes(esc(c.check)) && c.must.every(m => map.includes(`<code>${esc(m.file)}</code>`))));
     const taughtRows = RBJ.book.rows.filter(r => r.taught);
-    check('robotics: 21 book rows, chapters 1 to 8 marked with their first class date',
+    check('robotics: 21 book rows, chapters 1 to 11 marked with their first class date',
       RBJ.book.rows.length === 21 && RBJ.book.rows.every(r => map.includes(`<td class="num">${r.n}</td><td>${esc(r.title)}`)) && (map.match(/<\/td><td>[^<]*<\/td><\/tr>/g) || []).length >= 21
-      && taughtRows.map(r => r.n).join() === '1,2,3,4,5,6,7,8'
-      && (map.match(/ <span class="chip now">수업 \d\d?\/\d\d<\/span><\/td>/g) || []).length === 8
+      && taughtRows.map(r => r.n).join() === '1,2,3,4,5,6,7,8,9,10,11'
+      && (map.match(/ <span class="chip now">수업 \d\d?\/\d\d?<\/span><\/td>/g) || []).length === 11
       && taughtRows.every(r => map.includes(`${esc(r.title)} <span class="chip now">수업 ${esc(r.first_day)}</span></td>`)));
     const ST = RBJ.study, site = ST.site.url;
     const studyLinks = ST.rows.flatMap(r => r.links).concat(ST.pages);
     const now = html('robot-now');
     check('robotics: study links go to the site in a new tab and the English folder is named without a link',
-      ST.pages.length === 9 && studyLinks.every(l => (l.url === site || l.url.startsWith(site + '#'))
+      ST.pages.length === 17 && studyLinks.every(l => (l.url === site || l.url.startsWith(site + '#'))
         && map.includes(`href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"`))
       && map.includes(`<code>${esc(ST.en)}</code>`) && map.includes(esc(ST.lab)) && !map.includes('solutions'));
-    check('robot tab: chapters 1 to 8 with class dates, site links and lab blocks, then the site and a button to the map',
-      ST.rows.length === 8 && ST.rows.every(r => now.includes(`<td>${r.n}장 ${esc(r.title)}</td><td>${esc(r.dates)}</td>`)
+    check('robot tab: chapters 1 to 12 with class dates, site links and lab blocks, then the site and a button to the map',
+      ST.rows.length === 12 && ST.rows.every(r => now.includes(`<td>${r.n}장 ${esc(r.title)}</td><td>${esc(r.dates)}</td>`)
         && r.links.every(l => now.includes(`href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`))
         && (!r.blocks || now.includes(`실험실 블록 ${r.blocks}개, 예제 ${r.examples}개`)))
-      && (now.match(/실험실 블록 \d+개/g) || []).length === 5 && now.includes('아직 없습니다') && now.includes('자료 지도 탭의 카드')
+      && (now.match(/실험실 블록 \d+개/g) || []).length === 5 && !now.includes('<span class="quiet">아직 없습니다</span>')
+      && (now.match(/자료 지도 탭의 카드/g) || []).length === 1
       && now.includes(`href="${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(ST.site.title)} 열기</a>`)
       && now.includes(esc(ST.note)) && !now.includes('solutions') && !now.includes('2일차 복습'));
     check('robotics: Modern Robotics rows of the taught chapters 2 and 3 are marked',

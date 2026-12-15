@@ -1,0 +1,42 @@
+[project]
+name = "robo-cleaner"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+authors = [{ name = "Kwangseok-Won", email = "kngskwon@gmail.com" }]
+dependencies = [
+  "mujoco>=4.0.1",
+  "mujoco-menagerie>=2026.11.4",
+  "numpy>=2.5.5",
+]
+
+[project.scripts]
+robo-cleaner = "robo_cleaner:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2.0",
+  "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+# src/judge.py is a single module beside the package, as the day 3 deck asks.
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+# E: Pycodestyle errors
+# F: Pyflakes
+# I: isort (Import sorting)
+# B: Flake8-bugbear (Potential bugs)
+# UP: Pyupgrade (Upgrade syntax to newer Python versions)
+# N: Pep8-naming
+# RUF: ruff specific rules
+# SIM: simplify
+# PERF: performance
+extend-select = ["E", "F", "I", "B", "UP", "N", "RUF", "SIM", "PERF"]

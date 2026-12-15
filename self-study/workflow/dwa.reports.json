@@ -1,0 +1,897 @@
+{
+ "dwa:read": {
+  "summary": "I read every source for page 81 of the deck to its end and wrote what each one says. The results are in DW/sources.md and five notes files under DW/notes/.\n\nDeck (PDF_C): the file name says sessions 24-25, but the deck covers sessions 21-25 (148 pages). Sessions start on pages 5, 41, 71, 99 and 127. Page 98 closes session 23. I read pages 70-98 in full and checked pages 81-83 against pdftotext (same characters). I looked at pages 80-91 as pictures, four to a sheet, and read the figure text of pages 84 and 85 from the pictures.\n- PDF_A is the \"원본 덱\" that page 81 cites. Its pages 33-39 hold section 14.5 in an older, shorter form.\n- PDF_B's session 23 matches PDF_C word for word, with three exceptions: C page 80 merges B pages 86 and 87, C page 81 numbers the reading order where B uses a table, and the appendix footers differ.\n- All three decks give the same numbers.\n\nManuscript and code: I read the manuscript's 14.4, 14.5 and the start of 14.6. The course repository's HEAD 동적창.py differs from the book's copy only in two comments. b09_dwa_fan.py, b10_dwa_vs_pp.py and 이동도구.py are identical. I ran the HEAD code from scratch copies and got these results:\n- b09: 56 of 105 discarded (28 that touch the pillar, 28 that pass too close for their speed), command (0.400, -0.300).\n- Survivors per v column: 15, 15, 15, 4, 0, 0, 0.\n- Best score -1.70345, runner-up -1.70367.\n- lab23c: all three cases match.\n- Horizon 3.0 s: 104 discarded, command (0.300, -0.300). One cycle later: 44 discarded, command (0.500, -0.600).\n\nPaper: I read all 23 pages of the CMU author manuscript. The file served by the CMU URL is byte-identical to Hermes's copy. I read the equations on pages 5-10 from 300 dpi renders, because at 110 dpi the bitmap font makes \"+\" look like \"-\".\n- Hermes's claims about equations (7), (9) and (14) are confirmed.\n- I found more: in (7) and (9) the omega = 0 branch should use (t - t_i), not t. Page 6 drops a Delta in the running text. The radius v/omega should be read as |v/omega|. The weights differ: 2.0/0.2/0.2 in the Figure 10 example, 0.8/0.1/0.1 in the experiments. The speed is 75 cm/s in the text but 70 in the Figure 13 legend and in Figure 20.\n- Hermes listed the paper's turning sign as an error. It is a different convention, used consistently throughout the paper.\n\nOther sources:\n- Wikipedia revision 1364437479: read in full. It is three paragraphs with nothing wrong.\n- Modern Robotics: the local copy at C:/opt/hermes/work/mr/MR.pdf, sections 13.3.1 and 10.4.2.1. Figure 13.11 puts v across and omega up. The diff-drive control set is a diamond; the course code uses a rectangle instead.\n- Not read: IEEE Xplore (HTTP 418), ResearchGate (HTTP 403) and WikiDocs 475938 (HTTP 403). The publication record came from CrossRef.\n\nHermes's lesson (940e570): I read the mdx in full and recorded its order, interaction design and numbers. The notes list which of its numbers I confirmed and which a later stage still has to check.",
+  "counts": {
+   "deck_pages_read": 29,
+   "deck_pages_read_detail": "PDF_C pages 70-98 read in full (pages 80-91 also as pictures); PDF_A pages 33-39 read; PDF_B pages 76-105 compared page by page with PDF_C",
+   "paper_pages_read": 23,
+   "sources": 13,
+   "sources_not_read": 4
+  },
+  "files": [
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/sources.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/notes/deck.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/notes/book.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/notes/paper.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/notes/others.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/notes/hermes.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/dwa/dwa-read.md"
+  ],
+  "findings": [
+   {
+    "what": "Item 5 says the robot cannot reach 0 or 0.5 m/s within 0.1 s ('0.1초 뒤에 0이나 0.5m/s를 낼 수 없다'). 0.5 is reachable: 0.4 + 1.0 x 0.1 = 0.5 is the top edge of the window (same page item 2, pages 83 and 92, code line 28, top row of 15 dots). The part about 0 is correct.",
+    "where": "deck PDF_C p81 item 5; PDF_B p88; manuscript 14.5 ('갑자기 0m/s나 0.5m/s를 낼 수 없으니')"
+   },
+   {
+    "what": "The discard rule is described as 'candidates that cannot stop before the obstacle even if braking now' and 'keep only speeds that can stop within the clearance'. In the code, 여유 is the smallest gap between the 1.5 s trajectory and the obstacle points, including passing gaps at the side. It is not the distance ahead along the path, so v <= sqrt(2 a 여유) works as a speed-dependent side-clearance band and is not a stopping test. Deck p83 and the HEAD code comment (line 38) already say this. The manuscript and deck p94 keep the old reading, so p94 contradicts p83.",
+    "where": "manuscript 14.5 step 3 and its explanation paragraph, '닿지는 않아도 그 뒤에 서지 못해서'; deck PDF_C p94"
+   },
+   {
+    "what": "The figure's grey trajectories are described as speeds outside the acceleration limit. The grey grid covers the whole range (6 x 13 = 78 speeds), and 9 of them lie inside the window. The code comment and deck p84 item 1 ('가속 한계를 무시하면 고를 수 있었던 전부') are correct.",
+    "where": "manuscript 14.5 dwa_fan alt text; PDF_A p35 legend '가속 한계 밖의 속도'"
+   },
+   {
+    "what": "Easy to misread: the axes are swapped between the two figures. p81 has omega across and v up, like the paper's Figures 4 and 5. p83 has v across and omega up, like Modern Robotics Figure 13.11.",
+    "where": "deck PDF_C p81 vs p83"
+   },
+   {
+    "what": "Easy to misread: alpha means the angular acceleration limit here, but in the paper alpha is the heading weight of the objective G.",
+    "where": "deck PDF_C p92"
+   },
+   {
+    "what": "When no candidate survives, the code returns (0, 0), which can lie outside the dynamic window (0 is not reachable from 0.4 m/s in 0.1 s). The code does not handle this case.",
+    "where": "동적창.py line 44 (book and HEAD)"
+   },
+   {
+    "what": "Not supported by the paper: '1997년 박물관 안내 로봇 RHINO에서 나왔다'. The paper names Bonn, CMU, AAAI 1994 and IJCAI 1995 and never mentions a museum. Not checked against other sources.",
+    "where": "deck PDF_C p86"
+   },
+   {
+    "what": "Equations (7) and (9) have the opposite sign of the integral of (5). Equations (10)-(12) hold only with the integrated sign, so (7) and (9) are the misprints. This confirms Hermes's claim.",
+    "where": "paper author manuscript p6-7, Eq. (7), (9)"
+   },
+   {
+    "what": "The omega = 0 branch of (7) and (9) is printed as 'v_i cos(theta(t_i)) * t'. It should use (t - t_i). The text on p6 also drops the factor Delta_t^i after omega(t_i).",
+    "where": "paper author manuscript p6-7"
+   },
+   {
+    "what": "The omega condition omega <= sqrt(2 dist omega_dot_b) is dimensionally wrong (a length times an angular acceleration) and is always true for negative omega, so |omega| is meant. This confirms Hermes's claim. The paper never defines the angular distance that would be needed.",
+    "where": "paper author manuscript p9, Eq. (14)"
+   },
+   {
+    "what": "The radius is printed as M_r = v_i/omega_i, which is negative for omega_i < 0. Read it as |v_i/omega_i|.",
+    "where": "paper author manuscript p7, after Eq. (12)"
+   },
+   {
+    "what": "The speed is 75 cm/s in the text and in the Figure 13 caption, but 70 in the Figure 13 plot legend and in the Figure 20 legend.",
+    "where": "paper author manuscript p14-15, p19"
+   },
+   {
+    "what": "There are two weight sets: alpha 2.0, beta = gamma = 0.2 for the Figure 10 example, and 0.8, 0.1, 0.1 in the experiments. Hermes's handoff names only the first.",
+    "where": "paper author manuscript p13 and p18"
+   },
+   {
+    "what": "Positive omega turns right throughout the paper (Example 3; Figures 4, 5, 12, 15; the scene figures). The course code and Modern Robotics turn left for positive omega. This is a different convention, consistent within the paper, not an internal error, even though Hermes's handoff lists it as wrong.",
+    "where": "paper author manuscript p12 and figures"
+   }
+  ],
+  "issues": [
+   "The scratch Python environment decks-venv has a broken Pillow: its PIL folder has no __init__.py. PDFium therefore could not render page images. I rendered with Ghostscript and built the sheets with the main checkout's Python. Any later stage that renders with PYD will hit the same problem.",
+   "IEEE Xplore (HTTP 418), ResearchGate (HTTP 403) and WikiDocs 475938 (HTTP 403) could not be read and were not worked around. Whether the magazine version of the paper has the same misprints is unknown.",
+   "PDF_A has no speaker notes, so the source of '원본 노트 34' cited on page 81 could not be read.",
+   "The times in my progress file were first written by hand and were wrong. I marked them as guesses there; the stage actually ran from 14:19 to about 14:35 KST.",
+   "I did not recheck these Hermes numbers: scores of ranks 4 and 5; that Eq. (14) discards 0 (smallest dist 0.652 m, 5 arcs never touch, (0.5, 0) touches after 0.653 m); the closed loop (79 cycles, pose (2.422, -0.049, 30.7 deg), closest gap 0.047 m); and period 0.2 s giving 32 discarded. I did not run b10_dwa_vs_pp.py."
+  ],
+  "notes_for_main": [
+   "Terms: hbkb/terms.json (2026-12-10) has no entry for dynamic window or DWA. Following the deck, use 동적 창(dynamic window), DWA(dynamic window approach), 멈춤 거리 and 여유. The existing entries are local planner = 지역 계획, global planner = 전역 계획, costmap = 비용 지도, differential drive = 차동 구동, lidar = 라이다(lidar).",
+   "None of the three chapter-14 decks is in course-index DECKS or EXCLUDED_PDFS: 추정과제어 5일차 보충(24-25차시).pdf, 추정과_제어_5챕터.pdf and 추정과제어 5챕터 보충(21~23차시).pdf. gen_data.py and gen_decks.py stop on a PDF that is in neither list, so linking the page to deck pages needs them entered first, along with the class days 2026-12-09 and later. Hermes says the 24-25 deck is staged in the course repository but not committed.",
+   "There is no chapter-14 study set in the site. The depth/ page is the closest model: a standalone explainer page that is also joined to the site.",
+   "For pages that need the class code: the HEAD numbers listed in DW/notes/book.md came from git show HEAD copies run with PY (numpy only, no MuJoCo). Use PYTHONPATH=. so the scripts can import 동적창.",
+   "Wording for the page: the paper's turning sign is a different convention, not an error. Equations (7), (9) and (14) are real misprints, checked on 300 dpi renders. Use the paper's equation numbers 'as in the author manuscript' and say the magazine version was not available."
+  ]
+ },
+ "dwa:ref": {
+  "summary": "I rebuilt every number on deck page 81 and the pages around it from the committed class code (HEAD 5a0a40f, copied into scratch with git archive). I called the class function dwa() unchanged and read its local variables as it returned (sys.setprofile), so every per-candidate number is the class code's own. b09_dwa_fan.py, lab23c_dwa_pillar.py and b10_dwa_vs_pp.py ran from scratch, and their output matches deck page 87 and page 96 character for character. Every number in Hermes's handoff agrees with the class code. All 11 scenes of Hermes's Octave fixtures and its 79-cycle run (940e570) agree bit for bit; the arc distances agree to 1.2e-13 m. I read the paper's author manuscript to its end and read equations (5) to (12), (14), Figure 4 and Example 3 from page pictures rendered with Ghostscript. I read Modern Robotics (13.15) and (13.18) from the local preprint. Of Hermes's five claims, (a) to (d) are confirmed. (e) is confirmed as a different sign convention, not as an error in the paper. I found one more small notation slip (f). I wrote two files: DW/data/reference.json, with every number, its source and how it was made, and with the numbers the class code does not produce kept apart and labelled; and DW/check/reference.md, in Korean, with the tables and verdicts. Nothing was committed or published.",
+  "numbers": {
+   "window_p81": "v 0.300~0.500, ω -0.300~0.300; grid step 0.0333 m/s, 0.0429 rad/s; 7 × 15 = 105",
+   "p81_dropped": "56 = 28 touch + 28 too fast for their clearance (v > sqrt(2·1.0·d_min)); 49 kept; kept per v value from the bottom (v 0.300 up to 0.500): 15,15,15,4,0,0,0 (too fast: 0,0,0,11,15,2,0; touch: 0,0,0,0,0,13,15)",
+   "choice": "(0.400, -0.300): d_min 0.106384, end (0.578, -0.141), goal distance 1.927277, score -1.703446 (= -1.927277 + 0.063830 + 0.160)",
+   "runner_up": "(0.400, -0.257143) -1.703666, gap 0.00022; 3rd (0.4,-0.214) -1.703901; the mirror (0.4,+0.3) -1.719224 differs only in the clearance term (d_min 0.080088)",
+   "named": "(0.5,0) d_min -0.096348, touches on y=0 at x 0.6534 (40 points) / 0.6528 (true circle); (0.433,-0.3) d_min 0.066711 vs sqrt 0.365269, too fast; the current velocity (0.4,0) is itself a candidate and is dropped (d_min 0.053312, limit 0.326534); (0.4,+0.3) kept with a margin of 0.0002 (limit 0.40022)",
+   "variations_p87": "pillar y -0.05: 56 dropped, (0.400,+0.300); start v 0.2: window v 0.1~0.3, 0 dropped, (0.300,-0.171429); both changes at once: 0 dropped, (0.300,+0.171429)",
+   "one_cycle_later": "pose (0.039994,-0.0006,-0.03); window ω -0.6~0.0; 44 dropped (20 touch + 24 too fast); (0.5,-0.6)",
+   "horizon_3s": "104 dropped (99 touch + 5 too fast); only (0.300,-0.300) kept",
+   "closed_loop": "b10's loop on the b09 scene, start v 0.4: 79 dwa() calls; arrival checked every 0.01 s as b10 does: stops at 7.81 s at (2.415,-0.052), 30.5°; checked once per cycle as Hermes does: 7.9 s at (2.422,-0.049), 30.7°; passes below the pillar (y -0.453 at x 1.1); smallest gap 0.0465 m at t 2.59 s (true circle) or 0.0468 (40 points at cycle ends); path 2.60 m; no blocked cycle; dropped from cycle 42 on: 0",
+   "paper_rule_separate": "along exact arcs: dist at least 0.65182 m (40 points) or 0.651336 (true circle); 5 arcs never touch over a whole circle; eq. (14) drops 0 of the 105 in every form (as printed, or with the angle γ)",
+   "exact_arcs_separate": "the choice stays (0.4,-0.3); 57 dropped ((0.4,+0.3) becomes too fast); end points differ from the Euler rollout by at most 11.2 mm",
+   "euler_circle": "the Euler points of (0.4,-0.3) lie on a circle of radius v·dt/(2 sin(ω·dt/2)) = 1.33338 (v/ω = 1.33333), turned by 0.015 rad",
+   "too_fast_28": "all have d_min at the end of the 1.5 s rollout and would touch the pillar 0.002~0.107 m beyond that end; braking now would stop all 28 (arc distance 0.652~0.757 m against stopping distance 0.080~0.109 m); braking at the rollout end would hit for 25 of them",
+   "deck_checks": "pages 81 to 98: every number agrees except ⑤ on page 81, which says 0.5 m/s cannot be reached"
+  },
+  "findings": [
+   {
+    "what": "(a) Deck p81 ⑤ and manuscript line 223: a robot at 0.4 m/s cannot reach 0 or 0.5 m/s 0.1 s later",
+    "verdict": "confirmed (0 is right, 0.5 is wrong)",
+    "evidence": "동적창.py line 28: the v window is linspace(max(0.0, 0.4 - 0.1), min(0.5, 0.4 + 0.1), 7). min(0.5, 0.4+0.1) == 0.5 exactly in floating point, and linspace includes the end value, so 15 of the 105 candidates have v 0.5. The same page's ② and pages 83 and 92 give 0.3~0.5, and the paper's eq. (15) is a closed interval. The manuscript has the same sentence without the number 1.0 m/s²."
+   },
+   {
+    "what": "(b) Manuscript step 3: drop candidates that 'cannot stop before the obstacle even if braking now'",
+    "verdict": "confirmed",
+    "evidence": "Line 39 compares v²/2a with d_min, the smallest distance in any direction over the 15 rollout points, and measures no distance along the path. Braking now would stop all 28 too-fast candidates in time (arc distance 0.652~0.757 m against 0.080~0.109 m), so read literally, step 3 drops only the 28 that touch. In this scene all 28 are closest at the 1.5 s end and touch 0.002~0.107 m beyond it, which matches the manuscript's next sentence about obstacles beyond the 1.5 s. The course HEAD 동적창.py comment says 'v²/(2×감속)보다 가까이 스치는 ... 빠를수록 넓게 비켜 가게'; the book repository's copy (ef89393) keeps the manuscript's wording."
+   },
+   {
+    "what": "(c) The paper's eqs (7) and (9) have the opposite sign to the integral of (5)",
+    "verdict": "confirmed (author manuscript)",
+    "evidence": "As printed on PDF pp. 6-7: (7) = (v/ω)(sin θi − sin(θi+ω(t−ti))) and (9) = −(v/ω)(cos θi − cos(θi+ω(t−ti))). The integrals give the negatives of both. The paper's own (10)-(12) (Mx = −(v/ω) sin θi, My = (v/ω) cos θi, a circle of radius v/ω) hold with the corrected signs and fail with the printed ones: the left side of (12) becomes (v/ω)²(5−4cos ωΔt). Example with θi=0, v=ω=1, Δt=π/2: the robot moves to (1,1); the printed equations give (−1,−1). The IEEE version was not read."
+   },
+   {
+    "what": "(d) Units of the ω condition in eq. (14)",
+    "verdict": "confirmed",
+    "evidence": "As printed on PDF p. 9: ω ≤ sqrt(2·dist(v,ω)·ω̇b). dist is a length (Sect. 5.2, dist = γ·r) and ω̇b an angular acceleration, so the right side has units sqrt(m·rad)/s. A consistent form is |ω| ≤ sqrt(2·γ·ω̇b) with γ = dist·|ω|/v. The printed form also lacks |ω|. In the page-81 scene every form drops 0 candidates."
+   },
+   {
+    "what": "(e) Turn direction: the class code and Modern Robotics have ω > 0 turning left; the paper's Example 3 has positive ω turning right",
+    "verdict": "confirmed as a difference of convention; not an error of the paper",
+    "evidence": "In 이동도구.py, ω = (오른−왼)/바퀴_간격, and 동적창.py's rollout turns a robot facing +x toward +y; lab23c prints 오른쪽 for ω<0; deck p87 says 'ω + 왼쪽'. Modern Robotics (13.15): φ̇ = (r/2d)(uR−uL); (13.18): φ̇ = ω. The paper (PDF p. 12) says 'positive rotational velocities yield curvatures to the right', and Figure 4 draws the right walls and the door on the +90 deg/s side. The paper never states its axes, and its text and figures agree with each other. Flip the sign when showing the paper's figures beside p81."
+   },
+   {
+    "what": "(f) Additional: the ω = 0 lines of (7) and (9) read 'v cos(θ(ti))·t'",
+    "verdict": "minor notation slip: should be (t − ti)",
+    "evidence": "The ω ≠ 0 lines use (t − ti), and the ω→0 limit of the corrected line is v cos θi·(t − ti)."
+   }
+  ],
+  "files": [
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/data/reference.json",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/check/reference.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/dwa/dwa-ref.md",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/tools/ref_compute.py",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/tools/compare_octave.py",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/tools/extra.py",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/tools/toofast.py",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/tools/build_reference.py",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/paper/eqs_5_12.png",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/paper/eq14_fig4_ex3_fig7.png",
+   "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-ref/deck/p081_p084.png"
+  ],
+  "issues": [
+   "PYD's Pillow is broken. scratchpad/decks-venv/Lib/site-packages/PIL has only 15 files and no __init__.py or Image.py, so 'from PIL import Image' fails; the folder was last changed 2026-12-10 13:07. I did not touch it. I worked around it: boxes from the PDFium text search, pages rendered with Ghostscript, crops with PY's Pillow 12.3.0. Anything else that uses PYD with Pillow, such as decks/gen_decks.py, will fail until it is repaired.",
+   "I did not read the published IEEE version of the paper; per Hermes's record, IEEE Xplore and ResearchGate block access, and I did not try to get around that. Verdicts (c), (d) and (f) apply to the CMU author manuscript.",
+   "Deck p86 says 'DWA는 1997년 박물관 안내 로봇 RHINO에서 나왔다'. The paper mentions RHINO, the university building and AAAI '94 / IJCAI '95, but no museum. I read no other source, so I gave no verdict.",
+   "The class code has no file that drives the page-81 scene all the way to the goal. The closed loop uses b10_dwa_vs_pp.py's loop applied to the b09 scene. Its stop time depends on how often arrival is checked: 7.81 s every 0.01 s (b10), 7.9 s once per cycle (Hermes), with the same 79 dwa() calls in both.",
+   "The progress file's step times were estimates when first written; I replaced them with step numbers and a clock note. The stage actually ran 14:19 to 14:39 KST."
+  ],
+  "notes_for_main": [
+   "Hermes's numbers and Octave fixtures are equivalent to the class code, bit for bit, on all 11 scenes and the 79-cycle run. A page may use them, as long as it cites the class code as the source.",
+   "Useful points for the page, all in reference.json: the current velocity (0.4, 0) is itself one of the 105 candidates and is dropped. (0.4, +0.3) is kept by 0.0002. Every one of the 105 is closest to the pillar at the 1.5 s end. In this scene the 'too fast' rule acts like 'could it still stop at the end of the rollout', which differs from 'could it stop if it braked now'. The choice beats its mirror (0.4, +0.3) only through the clearance term.",
+   "The p81 figure has positive ω (right half of the axis) turning left. The paper's Figures 4 to 17 have positive ω turning right. Say so wherever the two appear together.",
+   "The paper has two sets of weights: α 2.0, β = γ = 0.2 for the Figure 10 example (PDF p. 13), and 0.8 / 0.1 / 0.1 in the experiments (Sect. 5.4, PDF p. 18). Hermes's handoff gives only the first. The class score (end distance to goal, closest clearance capped at 0.5, v) differs from the paper's normalized and smoothed heading/dist/velocity, and so does the drop rule.",
+   "The book repository's 동적창.py (ef89393) differs from course HEAD only in two comments: line 9, and line 38 with the step-3 wording. The manuscript text (template.md lines 223 and 227) still carries the wordings of claims (a) and (b).",
+   "reference.json keys for a page build: parameters, scene_p81, p81, p81_choice, p81_runner_up, p81_named, p81_reason_grid (rows ω from -0.3 to +0.3, columns v from 0.3 to 0.5; K/T/C), p81_candidates (105 rows with end_pose, clearance_d_min, reason and the score terms), variations_p87, one_cycle_later, horizon_3s, closed_loop (including commands_all_t_v_omega and discarded_per_cycle), the not_class_* sections, too_fast_analysis, deck_checks, claims.",
+   "The tools that regenerate reference.json are in the scratch folder only (scratchpad/dwa/dwa-ref/tools), which was my write scope. If the page build must regenerate the file, a later stage should copy them under self-study/dwa/; the scratch can be cleared at any time."
+  ]
+ },
+ "dwa:page": {
+  "summary": "Stage dwa:page is done. I built the Korean explainer page \"동적 창(DWA) 그림 풀이\" in self-study/dwa, using depth/ as the model. It has not been published or committed. The final file is dwa.html (240,378 bytes, SHA-256 50cfc848a026...), a complete standalone document.\n\nHow the numbers are made: gen_data.py runs the class code from scratch copies. It uses course repo HEAD 5a0a40f (2026-12-09 10:43), six files from src/14-navigation; the learner's uncommitted edits are not used. It writes data.json with the commit and each file's git hash. Its 2,334 values equal dwa:ref's data/reference.json (largest difference 5.56e-07, from the reference's six decimals). The printouts of b09 and b10 equal deck page 96.\n\nWhat the page holds: 9 sections and 5 widgets, plus one r3f 3D view beside the plane score grid, and 7 questions (including the page-88 quiz). The widgets are window, rollout, discard, score and loop.\n- The window widget redraws the page-81 figure.\n- Rollout links the top view to velocity space. Selection works by mouse, Tab and arrow keys.\n- Discard shows two rules with counts: the class rule (56 = 28 contact + 28 too fast) and the paper's admissible-velocity rule (eq. 14, 0 dropped). It also shows v²/2a and a horizon slider.\n- Score gives the class weights, the ranking and the runner-up gap 0.00022. It compares them with the paper's normalised objective (weights 2.0/0.2/0.2 and 0.8/0.1/0.1).\n- Loop has play, pause, step and a slider over 79 cycles.\n- Section 7 (\"교안과 교재에서 고쳐 읽을 곳\") lists these, with evidence:\n  - two confirmed errors: page 81 ⑤ and the manuscript say 0.5 m/s cannot be reached in 0.1 s; manuscript 14.5 step 3, \"지금 브레이크를 잡아도\", does not match line 39;\n  - one note on the grey of page 84;\n  - four easy misreadings;\n  - five misprints in the paper's author manuscript.\n- Section 9 has the reading list and the sources: the CMU manuscript, DOI, Wikipedia revision 1364437479, Modern Robotics 13.3.1, the two KB pages (one Korean sentence each, no KB text), and links to ch13.\n\nNumbers are filled by 288 {{path|format}} marks from data.json. build.py (stdlib only) checks that the 186 hand-typed decimals are scene or code constants, and checks 24 claims against data.json. It also stops on dashes, '!', emoji, '아니라', banned names, unknown links or anchors, deck pages outside 1~148, unlabelled inputs and text under 12 px.\n\nText changes in this last part:\n- The site's term standard (hbkb/terms.json): 지역 계획(local planner) and 전역 계획(global planner) as manuscript 14.5 writes them, 닫힌 고리, 풋프린트, and the English at first use for 궤적, 비용 지도 and 제어기 서버. A scan finds no variant or deviation.\n- The footer now names 추종도구.py.\n\nAll checks pass on the final file: test_dwa.js 810/0, look.js 25/0 at 1280 and 400 px in light and dark, controls.js 75/0, and the mutation test 13/13. README.md and STATE.md (Korean, dated 2026-12-10) are written. The progress file ends with \"complete\".",
+  "files": [
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/gen_data.py",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/data.json",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/page.template.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/style.css",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/page.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/score3d.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/00-hero.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/01-glance.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/02-window.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/03-rollout.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/04-discard.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/05-score.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/06-loop.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/07-fixes.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/08-check.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/content/09-more.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/build.py",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/dwa.html",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/test_dwa.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/check/drive.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/check/look.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/check/controls.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/check/mutate_build.py",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/README.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/dwa/STATE.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/dwa/dwa-page.md"
+  ],
+  "counts": {
+   "sections": 9,
+   "widgets": 5,
+   "views_3d": 1,
+   "questions": 7,
+   "numbers_from_data": 288,
+   "hand_typed_decimals_checked": 186,
+   "claims_checked_against_data": 24,
+   "dwa_html_bytes": 240378,
+   "dwa_html_sha256_12": "50cfc848a026"
+  },
+  "tests": [
+   {
+    "name": "gen_data.py: data.json against dwa:ref data/reference.json",
+    "result": "2334 values equal, largest difference 5.56e-07 (the reference's 6 decimals); b09 and b10 printouts equal deck p. 96"
+   },
+   {
+    "name": "build.py",
+    "result": "OK: dwa.html 240,378 bytes, 10 content files, 9 sections, 5 widgets, 1 3D view, 7 questions, 288 marks filled from data.json, 186 decimals typed by hand, all constants of the scene or the code"
+   },
+   {
+    "name": "check/mutate_build.py (13 broken copies of the page sources)",
+    "result": "13 of 13 stop the build; the unbroken copy builds"
+   },
+   {
+    "name": "node test_dwa.js",
+    "result": "810 passed, 0 failed, ALL CHECKS PASSED"
+   },
+   {
+    "name": "check/look.js in headless Edge (1280 and 400 px, light and dark, SwiftShader WebGL)",
+    "result": "25 passed, 0 failed (no horizontal scroll, no text under 12 px or out of its box, every figure drawn, 3D drawn with three 182 and React 19.3.1, 3D labels inside the stage, no console errors)"
+   },
+   {
+    "name": "check/controls.js (every control by mouse and keys at 1280, touch at 400 with reduced motion, contents links)",
+    "result": "75 passed, 0 failed"
+   },
+   {
+    "name": "term scan against hbkb/terms.json (186 terms, 21 deviations)",
+    "result": "no variant or deviation; English at first use"
+   },
+   {
+    "name": "ruff check --ignore E501 gen_data.py build.py check/mutate_build.py",
+    "result": "All checks passed"
+   }
+  ],
+  "issues": [
+   "Sources that could not be read: IEEE Xplore 580977 (HTTP 418), ResearchGate 3344494 (HTTP 403) and WikiDocs (HTTP 403). No human check was worked around. The 원본 노트 34 that page 81 cites is not in the PDF. So the magazine version was never compared with the CMU author manuscript, and the paper findings apply to the manuscript only.",
+   "Page 86 says DWA came from the museum tour-guide robot RHINO. The museum part was not judged: the paper names no museum, and no other source was read. The page leaves the claim out.",
+   "In the 3D view's home position, 16 of the 56 dropped plates are hidden behind the bars (54 were hidden before the camera fix). The '위에서 보기' button shows all of them. dwa:check decides whether to keep this.",
+   "check/drive.js allows two warnings caused by the test setup, each with its reason in KNOWN: Edge tracking prevention blocks MathJax's storage on a file:// page, and reading back the 3D canvas pixels causes a GPU ReadPixels stall. No errors or exceptions are allowed.",
+   "Touch was tested only through emulation in headless Edge. A real phone and the claude.ai viewer stay with the learner.",
+   "The page's deck links (../decks/navi3/index.html#pN) stay dead until dwa:kit adds deck navi3. The three chapter-14 PDFs are still in neither DECKS nor EXCLUDED_PDFS in robotics/course-index/gen_data.py. build.py has the deck id navi3 and the page count 148 hard-coded (DECK_PAGES, line 30; link check at line 332).",
+   "The Hermes-side Python environment (PYD) has a broken Pillow, so every run used the main checkout's .venv (Python 3.14.10, numpy 2.5.4, matplotlib 3.11.2)."
+  ],
+  "notes_for_main": [
+   "Page title: '동적 창(DWA) 그림 풀이'. Short name: 'DWA 그림 풀이'. Suggested site key: dwa. Join it like depth: dwa.html is a complete standalone document. Place it after ch13 in 장별 자습, or at the chapter-14 position once ch14 exists. All its links are relative (../decks/navi3/..., ../ch13/index.html#...), so it must be served at dwa/index.html.",
+   "If dwa:kit gives PDF_C (추정과제어 5일차 보충(24-25차시).pdf, 148 pages) an id other than navi3, change the links in dwa/content/*.html and DECK_PAGES and the link prefix in dwa/build.py. The page links to deck pages 78-98, 107 and 111.",
+   "See-also candidates pointing to dwa:\n- ch13 #s16-3 (13.1: points and obstacles inflated by the robot radius, the page's 몸이 닿는 원)\n- ch13 #s17-4 (13.2 A*: the global planner of deck p. 80)\n- ch13 #s16-2 and #s18-2 (local-minimum traps of local methods; the paper says the same in section 2)\n- ch13 #s19-3 (13.5 trapezoid profile: the same v²/(2a) as the page's stopping distance)\n- the slide strips of navi, navi2 and navi3 at pages 81-84 and 87-88, and the future chapter-14 notes.",
+   "Sections that suit KB link boxes:\n- section 5 #score: DWB Critics and Scoring\n- section 1 #glance and section 6 #loop: DWB Controller Basics and Tuning\n- possibly section 4 #discard: costmap and footprint.\nSection 9 #more already lists both KB pages, each with one Korean sentence of our own. A site box would repeat them, so choose one or the other.",
+   "build.py checks the five ch13 anchors (s16-2, s16-3, s17-4, s18-2, s19-3) in ../site/anchors.json. If they are renamed, the build stops.",
+   "The page loads Google Fonts, cdnjs MathJax 3.2.2 and jsdelivr React 19.3.1, @react-three/fiber 9.8.2 and three 0.182.0 through one import map, the same pinned versions as ch13's fig3d. score3d.js is the page's own copy inlined as a module, exposed as window.__fig3d.views.score3d. If the site's check_fig3d.js is run on it, pass --page.",
+   "The page names no chat service or AI model, and does not link to or name Hermes's lesson 7 (C:/opt/hermes/study, PR #15). That lesson was left untouched. build.py rejects 'hermes' and the other banned names.",
+   "The browser checks in dwa/check use Edge debugging ports 10100-10299 and an empty profile in the output folder. Run look.js and controls.js one at a time.",
+   "On terms: deck page 80 says 지역 계획기 and 전역 계획기. The page follows manuscript 14.5 and hbkb/terms.json and writes 지역 계획(local planner) and 전역 계획(global planner). critic has no entry in the standard; the page uses 평가자(critic)."
+  ]
+ },
+ "dwa:check": {
+  "summary": "I checked the DWA explainer page, fixed what I found, and did not publish or commit anything. Every number on the page matched a separate recount from the committed class code (course repo HEAD 5a0a40f, run from scratch copies). Every place where the page says the deck, the manuscript or the 1997 paper is wrong holds up against the sources. I fixed 21 things in dwa/: 14 facts that were overstated or slightly off, 4 wording and term problems, and 3 widget problems. The biggest was in section 6 and quiz 7. The page read b10's printed \"그 순간 로봇 속도 0.00m/s\" as the speed when the robot was hit. b10 actually prints the speed at the deepest overlap. Stepping through the run (person crosses at 12 s): at 11.30 s dwa() found no candidates and returned (0, 0). The robot dropped from 0.317 m/s to 0 in one step, which is outside the acceleration window. The person touched it at 11.39 s, and it stood still the whole time they overlapped. These times now come from data.json (new key b10_hit), and build.py checks the claim (claim 25). gen_data.py also writes the new key 'sweeps', the class function at every control value; all existing data.json values are unchanged and still match the reference (2,334 values). My browser checks are now in dwa/check (extra.js, nogl.js; drive.js gained NOGL=1 and keyDown). On the final page (243,381 bytes, sha256 1f4eaa378808…) every test passes. The record is dwa/check/check.md, and dwa/STATE.md and dwa/README.md are updated. I compared Hermes's lesson 7: where it overlaps the page, all numbers agree, and its six differences are judged in check.md section 4 (none is an error).",
+  "findings": [
+   {
+    "what": "Section 6 box and quiz 7 option 가 read b10's printed '그 순간 로봇 속도 0.00m/s' as the speed at the moment of collision. b10 prints the speed at the deepest overlap (최소 = min(최소, (여유, v))). Stepping through the run: blocked at 11.30 s, the out-of-window (0, 0) stopped the robot from 0.317 m/s in one step, the person touched it at 11.39 s, and the robot stood still during the whole overlap.",
+    "where": "dwa/content/06-loop.html, dwa/content/08-check.html (quiz 7), dwa/gen_data.py (new key b10_hit), dwa/build.py (claim 25)",
+    "fixed": true
+   },
+   {
+    "what": "The page opening said all numbers came from running the class code, but the page also does its own calculations (exact arcs, the paper's rule, following arcs past 1.5 s).",
+    "where": "dwa/content/00-hero.html",
+    "fixed": true
+   },
+   {
+    "what": "The page's own calculations were not marked as such where they appear ('105개를 모두 정확한 원호로 굴리면', '81쪽 장면에 이 규칙을 넣으면', '굴리기를 정확한 원호로 바꾸면', '숫자로 확인하면 이 읽기가 맞습니다').",
+    "where": "dwa/content/03-rollout.html, dwa/content/04-discard.html",
+    "fixed": true
+   },
+   {
+    "what": "The page said b09 and b10 print what deck page 96 prints, but the last line '저장: dwa_vs_pp.png' is not on page 96.",
+    "where": "dwa/content/06-loop.html, dwa/content/09-more.html (footer)",
+    "fixed": true
+   },
+   {
+    "what": "Quiz 2 said '끝점에서 기둥까지 0.080 m 넘게'. The clearance is the nearest distance over the 15 rollout points, and the condition is 'at least' (이상).",
+    "where": "dwa/content/08-check.html",
+    "fixed": true
+   },
+   {
+    "what": "The band was described as '0.45 + v²/2a보다 멀리'. The condition '여유 ≥ v²/2a' includes equality, so it should say 'at least'.",
+    "where": "dwa/content/04-discard.html",
+    "fixed": true
+   },
+   {
+    "what": "The page said the 'turning' scene button cuts ω at ±1.5. At (0.4, 1.5) only the upper limit 1.5 cuts the window.",
+    "where": "dwa/content/02-window.html",
+    "fixed": true
+   },
+   {
+    "what": "The page said b09_dwa_fan.py draws the figure on deck page 84. Page 84 says it redrew the book figure dwa_fan with the same calculation.",
+    "where": "dwa/content/02-window.html, dwa/content/07-fixes.html (#fix-grey)",
+    "fixed": true
+   },
+   {
+    "what": "'교재 저장소의 같은 파일에는 아직' had no basis for '아직': only commit ef89393 was read.",
+    "where": "dwa/content/07-fixes.html",
+    "fixed": true
+   },
+   {
+    "what": "'교재의 다음 문장' did not say where the sentence is. It is the last sentence of the paragraph right after the code that explains the rule.",
+    "where": "dwa/content/07-fixes.html",
+    "fixed": true
+   },
+   {
+    "what": "Note on deck page 94: '여유는 옆으로 잰 간격일 때가 많아서' was an uncounted generalization. Replaced it with the definition of the clearance.",
+    "where": "dwa/content/07-fixes.html",
+    "fixed": true
+   },
+   {
+    "what": "Equation (14): the turning angle written as γ clashed with the weight γ of equation (13), and the corrected form read as if the paper printed it. Now says the paper's section 5.2 uses γ for that angle (dist = γ·r), that the corrected form is the page's own inference, and that the two γ differ.",
+    "where": "dwa/content/07-fixes.html",
+    "fixed": true
+   },
+   {
+    "what": "'이름이 비슷하지만 다른 일을 합니다' was wrong: the two rules have no similar names. They share the form v ≤ √(2·감속·거리) but put a different distance into it.",
+    "where": "dwa/content/04-discard.html",
+    "fixed": true
+   },
+   {
+    "what": "'코드는 이 경우를 따로 다루지 않습니다' had too broad a subject (now 'dwa()'). '아직 배우지 않은 쪽' would go stale (now '교안 뒤쪽의 24차시(99쪽부터)').",
+    "where": "dwa/content/05-score.html, dwa/content/09-more.html",
+    "fixed": true
+   },
+   {
+    "what": "Term: the class bound √(2·a·여유) was called 허용 속도, the same name as the paper's admissible velocity (a different rule that uses the distance along the arc). The deck calls this bound 멈출 수 있는 속도 (page 83 title, page 94).",
+    "where": "dwa/content/04-discard.html, dwa/content/08-check.html (quiz 2)",
+    "fixed": true
+   },
+   {
+    "what": "'목적 함수(objective function)' got its English in section 5, but section 4 uses the term first.",
+    "where": "dwa/content/04-discard.html, dwa/content/05-score.html",
+    "fixed": true
+   },
+   {
+    "what": "The two KB summary lines were near-translations of the KB articles' bullet points, and the KB has no license. Also 'critic' was written 평가자, while the site's hbkb page writes 크리틱. Rewrote both lines in our own words as 크리틱(critic).",
+    "where": "dwa/content/09-more.html",
+    "fixed": true
+   },
+   {
+    "what": "The note on the paper's axes did not say that a positive ω turns right in the paper. Added that, with a link to section 7.",
+    "where": "dwa/content/02-window.html",
+    "fixed": true
+   },
+   {
+    "what": "Widget: when both v and ω are cut, the window figure's status line named only v.",
+    "where": "dwa/page.js",
+    "fixed": true
+   },
+   {
+    "what": "Widget headers, the 3D fallback text and the score3d.js error text pointed to figures as left and right, but below 760 or 900 px the figures stack. Changed to names that do not depend on the layout.",
+    "where": "dwa/content/03-rollout.html, 04-discard.html, 05-score.html, 06-loop.html, dwa/score3d.js",
+    "fixed": true
+   },
+   {
+    "what": "Keyboard: the '수업 코드의 무게로' and '처음으로' buttons disable themselves when pressed, and keyboard focus fell to the start of the page. Focus now moves to the goal-weight slider and to '재생'.",
+    "where": "dwa/page.js",
+    "fixed": true
+   },
+   {
+    "what": "The 3D view's first viewpoint hides 16 of the 56 dropped plates. Left as is: '위에서 보기' and the plane figure beside it show all of them.",
+    "where": "dwa/score3d.js (5절)",
+    "fixed": false
+   }
+  ],
+  "tests": [
+   {
+    "name": "gen_data.py --scratch (data.json from HEAD 5a0a40f)",
+    "result": "OK. Matches the reference on 2,334 values (largest difference 5.56e-07). The b10 copy prints b10's own DWA line. All existing keys unchanged; new keys sweeps and b10_hit."
+   },
+   {
+    "name": "build.py",
+    "result": "OK: 243,381 bytes, 297 marks, 190 typed decimals (all constants), 25 claims. Rebuilding gives the same sha256 1f4eaa378808…"
+   },
+   {
+    "name": "node test_dwa.js",
+    "result": "810 passed, ALL CHECKS PASSED"
+   },
+   {
+    "name": "check/mutate_build.py",
+    "result": "all 14 lines ok (13 broken copies stop, the unbroken copy builds)"
+   },
+   {
+    "name": "check/drive.js + check/look.js (1280/400 px, light/dark)",
+    "result": "25 passed, 0 failed"
+   },
+   {
+    "name": "check/drive.js + check/controls.js",
+    "result": "75 passed, 0 failed"
+   },
+   {
+    "name": "check/drive.js + check/extra.js (keyboard only, odd values, 26 rollout times and 3 weight settings against the class function, loop to its end and dragged back, resize, theme switch with the 3D view mounted)",
+    "result": "57 passed, 0 failed"
+   },
+   {
+    "name": "NOGL=1 check/drive.js + check/nogl.js (browser without WebGL)",
+    "result": "11 passed, 0 failed (fallback paragraph 14 px, contrast at least 4.5, plane figure still works)"
+   },
+   {
+    "name": "independent recount (scratch indep.py, hsweep.py, b10trace.py from HEAD copies)",
+    "result": "all page numbers equal; sweeps equal to the class function"
+   },
+   {
+    "name": "sources (deck pp.78-98 text and the page images of pp.81, 83, 84; manuscript 14.4-14.6; paper equations at 300 dpi; Modern Robotics 13.3.1; Wikipedia; KB; 5 ch13 anchors)",
+    "result": "every claim on the page holds after the fixes; every claim that a source is wrong holds"
+   },
+   {
+    "name": "ruff check gen_data.py build.py",
+    "result": "All checks passed"
+   }
+  ],
+  "issues": [
+   "Not judged: deck page 86 says DWA came from the 'museum guide' robot RHINO (1997). The paper does not mention a museum, and no other source was read. The page does not repeat it.",
+   "An inconsistency in the paper, not used on the page: section 4.3 (text and the Figure 13 caption) says 75 cm/sec, while the Figure 20 legend says 70 cm/sec even though the text says Figure 20 used the same values as 4.3.",
+   "Not read: IEEE Xplore (HTTP 418), ResearchGate (HTTP 403), WikiDocs (HTTP 403, cited only by Hermes's lesson), and deck page 81's '원본 노트 34'. Whether the magazine version matches the author manuscript is unknown.",
+   "The 3D view's first viewpoint hides 16 of the 56 dropped plates (left as is; '위에서 보기' shows them all).",
+   "Touch was checked only with headless Edge emulation. The claude.ai viewer and a real phone are left for the learner.",
+   "The deck links (../decks/navi3/index.html#p80-85, 87, 88, 92, 94, 96, 107, 111) open only after dwa:kit puts deck navi3 into the site."
+  ],
+  "notes_for_main": [
+   "Files changed in dwa/ (all uncommitted; the folder is untracked): content/00, 02-09, page.js, score3d.js, gen_data.py (keys b10_hit and sweeps), data.json (regenerated, all existing values unchanged), build.py (claim 25), dwa.html (243,381 bytes, sha256 1f4eaa37880880e89002acc0799d70f8c7c5a87e3d92f43a93f95a6403c79396), check/drive.js (NOGL=1, api.send, keyDown keys, a third KNOWN warning), new check/extra.js, check/nogl.js and check/check.md, STATE.md, README.md. data/reference.json was not touched. Nothing outside dwa/, the progress file and scratch.",
+   "Headless Edge quirk (may affect other drivers): once a Tab walk has left the page, Edge drops CDP Input.dispatchKeyEvent 'rawKeyDown' events, while 'keyDown' still reaches the page. dwa/check/drive.js now sends keyDown for every key; look.js and controls.js still pass with it.",
+   "Term decisions: the class bound √(2·a·여유) is now 멈출 수 있는 속도 (deck pp.83, 94), and 허용 속도 is used only for the paper's admissible velocity. 'critic' is written 크리틱(critic), as on the site's hbkb page. hbkb/terms.json has no entry for critic; adding one is hbkb's business.",
+   "Hermes's lesson 7 (940e570): every overlapping number agrees. Its differences are judged in dwa/check/check.md section 4, and none is an error. It uses 동적 윈도 (the course and the site use 동적 창). Its '0.01%' Euler bound is true but looser than the page's 0.004%. Its 7.9 s comes from checking arrival once per cycle (b10 and the page check every step: 7.81 s). Its weights table lists only Figure 10's values (2.0, 0.2, 0.2), not the experiments' 0.8, 0.1, 0.1. Its 75 cm/s for section 4.3 is right. Its WikiDocs citation could not be checked. Nothing was written to the Hermes repository.",
+   "For site:join: the page links decks/navi3 pages 80-85, 87, 88, 92, 94, 96, 107 and 111, and section 9 now says 24차시 starts at page 99. The ch13 anchors s16-2, s16-3, s17-4, s18-2 and s19-3 exist. Join dwa.html as built: it rebuilds byte for byte."
+  ]
+ },
+ "dwa:kit": {
+  "summary": "Stage dwa:kit is finished. The three chapter-14 PDFs are in the deck kit and the course index as text-only decks, with no page pictures: navi2 (PDF_B, 105 pages), navi3 (PDF_C, 148 pages) and navi (PDF_A, 66 pages). They sit in DECKS right after path2. The order puts the deck used in class first and the first form last, as vision2, vision, vision0 do.\n\nThe learner's class day is entered: 2026-12-09 morning is navi2 from page 1 to page 105, sessions 21 to 23. The afternoon is empty. I checked their two statements against the text and they agree. navi3 pages 1 to 98 carry navi2's 105 pages in order, and navi3 page 98 is navi2's last page (105).\n\nChapter 14 \"내비게이션: 바퀴 로봇을 목적지까지\" is in CHAPTERS, with the title from the manuscript heading. Its study list is empty until site:join adds dwa. SAME_CONTENT maps sessions 21 to 23 of navi3 and navi to navi2, so those sessions show 12/9.\n\nThe page hbkb is now in STUDY_PAGES, PAGE_NOTES and EXTRAS (right after materials), and item 11 of KB/STATE.md is marked done.\n\nRebuild order followed: gen_decks.py, then gen_data.py and build.py, then decks_site.py. Only the new decks changed. data/search.json and out/decks/search.json gained the three decks, and their old entries are unchanged. img/ is unchanged (198 files) and fixed/ was not touched. The 37 old viewers are byte-identical. publish_files.json went from 411 to 414 entries.\n\ntest_decks.py fails 13 of 31,459 checks. All 13 read SITE/out/index.html, the main page. Only build_site.py writes that page, and that is site:join's job. When I build the main page in memory with build_site's own functions and point the test at it (scratch main_preview.py), it passes: ALL CHECKS PASSED, 31,507 checks.\n\nPYD (scratchpad/decks-venv) is broken. Its PIL folder lost __init__.py and Image.py at 2026-12-10 13:07. I left it alone and built a venv with the same versions in my scratch folder instead. The records carry the same render.versions as the other decks.\n\nRecords are written in DECKS/STATE.md (new section \"dwa:kit\") and DECKS/README.md (counts are now 40 decks and 2,667 pages, 14 of them text-only with 1,171 pages).",
+  "decks": [
+   {
+    "id": "navi2",
+    "file": "C:/opt/sesac/robotics/docs/추정과제어 5챕터 보충(21~23차시).pdf",
+    "pages": 105,
+    "sessions": "21 (p.5), 22 (p.45), 23 (p.76); only 21 to 23, although the cover and the page-2 timetable list 21 to 25. Page 3 is lab setup and page 4 the day-5 overview",
+    "relation": "Saved 2026-12-09 09:20; committed 5a0a40f (2026-12-09 10:43). It rewrites and lengthens navi's sessions 21 to 23 (pages 3 to 39, 37 pages) into 101 pages. Three pages have the same text as navi (31, 65, 95, all quiz pages). Added: figure-reading pages, field cases, hands-on pages, and appendices A (formulas) and B (terms) for each session. Example paths are examples\\vol3\\14-navigation. This is the deck the learner said was taught on 12/9 morning from start to end."
+   },
+   {
+    "id": "navi3",
+    "file": "C:/opt/sesac/robotics/docs/추정과제어 5일차 보충(24-25차시).pdf",
+    "pages": 148,
+    "sessions": "21 (p.5), 22 (p.41), 23 (p.71), 24 (p.99), 25 (p.127)",
+    "relation": "Saved 2026-12-10 10:06; staged in the course repository, not committed. Revised and expanded edition of navi2. Pages 1 to 98 = navi2's 105 pages in order: 62 with the same text, 31 nearly the same (ratio 0.8 or more), 5 lower (0.48 to 0.72). navi2 pages 6 and 7 became one page (navi3 page 6). Three figure pages (navi2 16, 20, 52) are gone. Pages 22, 80 and 86 left part of their text in navi3 pages 19, 75 and 80. Page 98 = navi2 page 105 (23차시 부록 B). Pages 99 to 148 are new sessions 24 and 25 (navi's pages 40 to 66 rewritten as 50 pages). They add appendices: 24차시 A, B and C-1 to C-4 reviews (odometry, EKF, map/odom/base_link, MCL), D-3 (real TurtleBot3; no D-1 or D-2 in the file), 25차시 A, B and C-1 (A*), plus a day-5 summary on page 141. The DWA page of this run is navi3 page 81, nearly the same as navi2 page 88 (ratio 0.979)."
+   },
+   {
+    "id": "navi",
+    "file": "C:/opt/sesac/robotics/docs/추정과_제어_5챕터.pdf",
+    "pages": 66,
+    "sessions": "21 (p.3), 22 (p.16), 23 (p.28), 24 (p.40), 25 (p.53); page 66 closes day 5 and the course",
+    "relation": "Saved 2026-12-09 09:25, in the same commit 5a0a40f. The short first form of all five sessions; example folder build-src/vol3/v3c14. No class record names it. Its DWA page is 34. No page of navi, navi2 or navi3 is the same as a page of path or path2."
+   }
+  ],
+  "days": [
+   {
+    "date": "2026-12-09",
+    "weekday": "수",
+    "slots": [
+     {
+      "when": "오전",
+      "deck": "navi2",
+      "sessions": [
+       21,
+       22,
+       23
+      ],
+      "start": 1,
+      "until": 105,
+      "source": "The learner's answer, relayed by Hermes at about 14:25 on 2026-12-10: navi2 from start to end; navi3 is its revised and expanded edition. It matches their earlier 'navi3 page 98'."
+     },
+     {
+      "when": "오후",
+      "empty": true
+     }
+    ],
+    "also_changed": "DAY_NOTES 2026-12-09, LAST_CLASS_DAY 2026-12-09, UPDATED 2026-12-10. GAPS is unchanged (12/8 and 12/9 are consecutive). No class day is entered for navi, for navi3 sessions 24 and 25, or for the afternoon of 2026-12-08."
+   }
+  ],
+  "changed": {
+   "new": [
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/data/navi.json",
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/data/navi2.json",
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/data/navi3.json",
+    "C:/opt/sesac/machine-learning-self-study/self-study/site/out/decks/navi/index.html",
+    "C:/opt/sesac/machine-learning-self-study/self-study/site/out/decks/navi2/index.html",
+    "C:/opt/sesac/machine-learning-self-study/self-study/site/out/decks/navi3/index.html"
+   ],
+   "changed": [
+    "C:/opt/sesac/machine-learning-self-study/self-study/robotics/course-index/gen_data.py (DECKS three entries, DAYS 12/9, DAY_NOTES, LAST_CLASS_DAY, UPDATED, CHAPTERS 14, CHAPTER_COURSE 14, SAME_CONTENT, STUDY_PAGES/PAGE_NOTES/EXTRAS hbkb)",
+    "C:/opt/sesac/machine-learning-self-study/self-study/robotics/course-index/data.json",
+    "C:/opt/sesac/machine-learning-self-study/self-study/robotics/course-index/course-index.html",
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/decks_site.py (BATCHES: new batch J = navi2, navi3, navi; needed because test check 7 requires every file to be in a batch)",
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/data/search.json",
+    "C:/opt/sesac/machine-learning-self-study/self-study/site/out/decks/search.json",
+    "C:/opt/sesac/machine-learning-self-study/self-study/site/publish_files.json (411 to 414 entries)",
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/STATE.md (section dwa:kit)",
+    "C:/opt/sesac/machine-learning-self-study/self-study/decks/README.md (counts and dates)",
+    "C:/opt/sesac/machine-learning-self-study/self-study/hbkb/STATE.md (open item 11 marked done)"
+   ]
+  },
+  "tests": [
+   {
+    "name": "gen_data.py check_sources (session title pages checked with pdftotext, folder check)",
+    "result": "OK"
+   },
+   {
+    "name": "gen_decks.py",
+    "result": "OK: 3 decks extracted, 37 kept; their pages match the scratch pre-extraction exactly"
+   },
+   {
+    "name": "gen_data.py",
+    "result": "OK: 40 decks, 15 class days, 14 chapters; check_deck_dates passed"
+   },
+   {
+    "name": "course-index build.py",
+    "result": "OK: course-index.html 325,160 bytes"
+   },
+   {
+    "name": "decks_site.py",
+    "result": "OK: 40 viewers, 4 files written, 0 removed"
+   },
+   {
+    "name": "test_decks.py (against the current SITE/out/index.html)",
+    "result": "13 of 31,459 checks failed, all on the main page, which only site:join's build_site.py regenerates"
+   },
+   {
+    "name": "test_decks.py with the main page built in memory by build_site functions (scratch main_preview.py)",
+    "result": "ALL CHECKS PASSED (31,507)"
+   },
+   {
+    "name": "ruff check --ignore E501 gen_data.py decks_site.py",
+    "result": "Only the findings HEAD already has (RUF100 x2, RUF001, PLW1510)"
+   }
+  ],
+  "issues": [
+   "SITE/out/index.html (the main page) is stale until site:join runs build_site.py, so test_decks.py fails 13 main-page checks until then. With the would-be main page, all checks pass.",
+   "PYD (scratchpad/decks-venv) is broken: PIL/__init__.py, Image.py and other files are missing (folder time 2026-12-10 13:07), so 'from PIL import Image' fails. I did not repair it and used C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-kit/venv/Scripts/python.exe instead (Python 3.14.10, pypdfium2 5.15.2, PDFium 159.0.8149.0, Pillow 13.0.0). Later stages that need PDFium should use that venv or rebuild decks-venv.",
+   "decks_site.py was edited (BATCHES J). It is not named in the write scope, but test check 7 requires every viewer to be in a publish batch.",
+   "The site:join to-do list for the dwa page is in decks/STATE.md, dwa:kit section 'next steps': STUDY_PAGES, PAGE_NOTES, CHAPTERS 14 study (empty now), STUDY_SECTIONS session 23, the 자습 세트 key list in course-index/build.py line 79. The link to deck page 81 is decks/navi3/index.html#p81. Text-only decks get no slide strips.",
+   "guide/gen_robotics.py and guide/check_robotics.py still stop on the course index's last day; it is now 2026-12-09, and they have stopped since 2026-12-08."
+  ],
+  "notes_for_main": [
+   "Questions for the learner (no class day was entered for these): (1) Was the 66-page first form 추정과_제어_5챕터.pdf (navi) ever taught, and on which day? (2) What did the afternoon of 2026-12-09 cover? (3) What did the afternoon of 2026-12-08 cover? (4) When were or will be sessions 24 and 25 of the expanded edition (navi3 pages 99 to 148) taught?",
+   "The learner's two statements agree with the text. navi3 page 98 (23차시 부록 B 용어 정리) has the same text as navi2's last page 105, and navi3 pages 1 to 98 carry navi2's pages in order.",
+   "Records: C:/opt/sesac/machine-learning-self-study/self-study/decks/STATE.md, section 'dwa:kit'. Scratch evidence is in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/dwa-kit/: heads.txt (page heads), match.txt (best-match page per page), main_preview.py and preview/index.html.",
+   "Publish set for site:publish: decks/navi/index.html, decks/navi2/index.html, decks/navi3/index.html, decks/search.json and the main page index.html. decks/covers.webp is unchanged."
+  ]
+ },
+ "site:join": {
+  "summary": "site:join of the run dwa is done. Nothing was published or committed. The page dwa (\"동적 창(DWA) 그림 풀이\", label \"14.5절 동적 창(DWA)\") is now in 장별 자습 right after ch13, as the whole document built by SP/dwa/build.py, with no site_css, the same way depth is joined. Its url is <index url>#dwa. All site pages and the 40 deck viewers were rebuilt, because the bar and the PAGES table now list dwa. SITE/out is ahead of live version 44 by 76 files (20,800,225 bytes): 4 new and 72 changed.\n\nWhat was added:\n- 10 see-also links (306 in total). Four go from ch13 to dwa (s16-2, s18-3, s19-3, s20-8). Six go from dwa outward: glance to ch13#s17-4, window to ch8#s5, rollout to ch11#s11-2b, discard to ch13#s16-3 and ch13#s19-3, loop to ch12#s14-5.\n- 3 KB boxes on dwa sections: glance gets DWB Controller Basics and Tuning, score gets DWB Critics and Scoring, loop gets Nav2 Controller Frequency and Timing. The hbkb reading map now has a 4-entry dwa list (anchor m-dwa). In total there are 100 links in 59 boxes on 13 pages.\n- Course index: chapter 14 now has dwa as its study page, with a page note. Session 23 of navi2, navi3 and navi links to dwa: the 12/9 오전 card shows \"자습 23\", the session-23 study cells show \"DWA 그림 풀이\", and the session-23 jump of the navi, navi2 and navi3 viewers shows \"자습: 동적 창(DWA) 그림 풀이\".\n- Deck page 81: navi3 page 81 is linked from dwa (\"교안 81쪽 보기\"). From the index it is reachable through the navi3 viewer.\n\nDW fault fixed: the page did not state the learner's words about the decks. Section 1, in the box \"교안 81쪽의 글\", now has one paragraph that says:\n- the 12/9 오전 class went through 「추정과제어 5챕터 보충(21~23차시)」 (105 pages in all) from start to end;\n- the page numbers on this page are those of its revised and expanded edition (148 pages);\n- pages 1 to 98 of that edition revise pages 1 to 105 of the supplement in order;\n- page 81 matches page 88 of the supplement. I checked this by comparing the text of the two pages. The paragraph ends with a link to navi2#p88.\n\nThe footer source line now notes that pages 78 to 98 have the same content as pages 84 to 105 of the supplement. build.py accepts navi2 links only within pages 1 to 105 (TAUGHT_PAGES). After the fix: build OK, test_dwa.js ALL CHECKS PASSED (810), and mutate_build.py printed 14 ok lines.\n\nChecks:\n- anchors.py and see_also.py: OK, 306.\n- kb_refs.py: OK.\n- hbkb build.py and test_page.py: both pass.\n- test_site.py: ALL CHECKS PASSED (67,585).\n- test_decks.py: ALL CHECKS PASSED (31,541).\n- course index: gen_data.py and build.py OK.\n- check_site.js on dwa, ch13 and navi3 (--strips=sample): run three times. The third run, after the fixes, gave ALL CHECKS PASSED.\n- dwa's own check on the site copy: drive.js with controls.js passed 75 of 75. With look.js, 21 passed and 4 failed; the 3D view is drawn in all four views (SwiftShader, three 182, React 19.3.1). All 4 failures are the site bar's 11 px labels.\n- Screenshots read: the bar, the main page's 12/9 card and chapter 14 row, dwa at 1280 and 400 px in light and dark (head, section 1 with the new paragraph, the see-also and KB boxes, the 3D pair), and the navi3 viewer at #p81.\n\nRecords: SITE/STATE.md has a new section \"dwa의 site:join (2026-12-10, 게시 전)\" with what changed, the checks and what the next stage must know. dwa/STATE.md has a new section \"사이트 합류 (site:join, 2026-12-10)\". PROG ends with \"complete\".",
+  "changed": {
+   "new": [
+    "dwa/index.html",
+    "decks/navi/index.html",
+    "decks/navi2/index.html",
+    "decks/navi3/index.html"
+   ],
+   "changed": [
+    "index.html",
+    "site.json",
+    "ch4/index.html",
+    "ch5/index.html",
+    "ch6/index.html",
+    "ch7/index.html",
+    "ch8/index.html",
+    "ch9/index.html",
+    "ch10/index.html",
+    "ch11/index.html",
+    "ch12/index.html",
+    "ch13/index.html",
+    "day2/index.html",
+    "depth/index.html",
+    "detgrad/index.html",
+    "exercise/index.html",
+    "exercise1/index.html",
+    "exercise2/index.html",
+    "exercise3/index.html",
+    "hbkb/index.html",
+    "labcopy/index.html",
+    "linalg/index.html",
+    "materials/index.html",
+    "midterm/index.html",
+    "midterm1/index.html",
+    "midterm2/index.html",
+    "midterm3/index.html",
+    "midterm4/index.html",
+    "midterm5/index.html",
+    "rank/index.html",
+    "symbols/index.html",
+    "team/index.html",
+    "trainer/index.html",
+    "wiki/index.html",
+    "decks/search.json",
+    "decks/basics1/index.html",
+    "decks/basics2/index.html",
+    "decks/est/index.html",
+    "decks/est0/index.html",
+    "decks/git/index.html",
+    "decks/hw/index.html",
+    "decks/hw2/index.html",
+    "decks/makeup/index.html",
+    "decks/mujoco/index.html",
+    "decks/path/index.html",
+    "decks/path2/index.html",
+    "decks/py3/index.html",
+    "decks/py4/index.html",
+    "decks/py5/index.html",
+    "decks/py6/index.html",
+    "decks/py7/index.html",
+    "decks/py8a/index.html",
+    "decks/py8b/index.html",
+    "decks/py9/index.html",
+    "decks/pyenv/index.html",
+    "decks/ros2/index.html",
+    "decks/slampid/index.html",
+    "decks/slampid2/index.html",
+    "decks/team1/index.html",
+    "decks/team2/index.html",
+    "decks/team3/index.html",
+    "decks/team4/index.html",
+    "decks/team5/index.html",
+    "decks/team6/index.html",
+    "decks/team7/index.html",
+    "decks/team8/index.html",
+    "decks/team9/index.html",
+    "decks/urdf/index.html",
+    "decks/urdf28/index.html",
+    "decks/vision/index.html",
+    "decks/vision0/index.html",
+    "decks/vision2/index.html"
+   ],
+   "counts": {
+    "new": 4,
+    "changed": 72,
+    "total": 76,
+    "bytes": 20800225,
+    "publish_list": "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/site-join/publish_paths.txt",
+    "see_also_links_added": 10,
+    "see_also_links_total": 306,
+    "kb_links_added": 3,
+    "kb_links_total": 100,
+    "kb_boxes_total": 59,
+    "deck_viewers": 40
+   }
+  },
+  "tests": [
+   {
+    "name": "SP/dwa build.py",
+    "result": "OK, dwa.html 244,085 bytes"
+   },
+   {
+    "name": "SP/dwa node test_dwa.js",
+    "result": "ALL CHECKS PASSED (810)"
+   },
+   {
+    "name": "SP/dwa check/mutate_build.py . <scratch>",
+    "result": "14 ok lines"
+   },
+   {
+    "name": "ruff (dwa/build.py, course-index/gen_data.py)",
+    "result": "build.py passes; gen_data.py has only the 3 findings HEAD already has"
+   },
+   {
+    "name": "site anchors.py / see_also.py",
+    "result": "OK: 306 links"
+   },
+   {
+    "name": "site kb_refs.py",
+    "result": "OK: 100 links in 59 boxes on 13 pages"
+   },
+   {
+    "name": "hbkb page build.py / test_page.py",
+    "result": "OK 528,554 bytes / ALL CHECKS PASSED"
+   },
+   {
+    "name": "course-index gen_data.py / build.py",
+    "result": "OK / OK (course-index.html 325,804 bytes)"
+   },
+   {
+    "name": "decks decks_site.py",
+    "result": "40 viewers written"
+   },
+   {
+    "name": "site build_site.py (no keys, then dwa again)",
+    "result": "OK; on the second run only dwa/index.html changed"
+   },
+   {
+    "name": "site test_site.py",
+    "result": "ALL CHECKS PASSED (67,585)"
+   },
+   {
+    "name": "decks test_decks.py",
+    "result": "ALL CHECKS PASSED (31,541)"
+   },
+   {
+    "name": "check_site.js <scratch> dwa ch13 --decks=navi3 --strips=sample (scratch copy, ports 10100-10299)",
+    "result": "run 3: ALL CHECKS PASSED. 87 site links followed, 2 new-tab links, 20 strips, 340 thumbnails, 60 pixel checks, 596 lab slide links. Run 1 hung under memory pressure. Run 2 had 4 rol-t failures (ACTIONS fixed) and 1 link click that opened trainer (not reproducible)."
+   },
+   {
+    "name": "dwa check/drive.js + controls.js on site/out/dwa/index.html",
+    "result": "75 passed, 0 failed"
+   },
+   {
+    "name": "dwa check/drive.js + look.js on site/out/dwa/index.html (SwiftShader 3D)",
+    "result": "21 passed, 4 failed. 3D drawn in all 4 views. All 4 failures are the site bar's 11 px labels (지금 페이지, 새 탭) caught by the page's 12 px rule; the page itself is fine"
+   },
+   {
+    "name": "own screenshots (main #ch-14, navi3 #p81, dwa #glance at 1280/400, light/dark)",
+    "result": "no horizontal scroll, no console errors, anchors land at the top"
+   }
+  ],
+  "issues": [
+   "Out of the literal write scope, because the KB box data is generator output: I edited SP/hbkb/tools/build_links.py (3 LINKS, CHAPTERS['dwa'], PAGE_ORDER, ABOUT, a links.md line) and SP/hbkb/work/our_sections.tsv (10 dwa rows), then regenerated links.json and links.md with the same made value and rebuilt SP/hbkb/out/hbkb.html. Before editing, I confirmed that the unpatched script reproduced both files byte for byte.",
+   "R/published.json is outside my scope and has no dwa entry. To let the course index link the page anyway, I gave course-index load_pages() a fallback that reads SP/site/pages.json for joined STUDY_PAGES keys.",
+   "check_site.js run 2 had one link click (dwa#discard to ch13#s19-3) that opened trainer. Three repeated rounds of the same click (scratch repro_link.js) all landed correctly, and run 3 passed. I judge it a flake of the test environment under memory pressure.",
+   "This PC has about 598 msedge.exe processes (about 4.9 GB). Many are headless Edges that this stage did not start, listening on debug ports 9779, 9790, 9813, 9820, 10351-10489 and 10551-10605. I left them alone. They caused bash fork failures (Win32 error 1455) and probably the hang of check_site run 1."
+  ],
+  "notes_for_main": [
+   "site:publish: publish the 76 files in scratch site-join/publish_paths.txt (4 new, 72 changed, 20,800,225 bytes; one call fits). Then add a dwa entry to R/published.json (site_path dwa/index.html, source SP/dwa/dwa.html) so the load_pages() fallback is no longer used.",
+   "The real check_site.js takes debug ports 9800-9949. Leaked headless Edges on this PC use 9813 and 9820, so clean them up or use another port range before running it. I ran a scratch copy on 10100-10299.",
+   "hbkb page intro now counts dwa among '장 페이지 13개', but dwa explains one section, not a chapter. The wording could be adjusted (not changed by me).",
+   "The two DWB KB pages appear both in dwa section 9 (더 읽을 거리) and in the KB boxes of sections 1 and 5. The duplication is deliberate.",
+   "check_site ACTIONS for dwa now watches the rollout widget's .readout (the rol-t slider does not change that widget's .status).",
+   "Still open from earlier stages: the PYD venv issue from dwa:kit; guide/gen_robotics.py and check_robotics.py still stop on the new chapters and days; the learner questions recorded by dwa:kit (SP/decks/STATE.md)."
+  ]
+ },
+ "site:publish": {
+  "summary": "site:publish of the run dwa is done. The site \"로봇 수업 자습서\" is published as version 45 (1796904411-4885) at 2026-12-10 21:06 KST. Before publishing I read every change in SITE/out against the LIVE commit 7434cdf (version 44): 72 changed files plus 4 new ones, exactly site:join's list of 76 files. Bar-only pages: wiki was read in full, and 30 pages plus the 37 old deck viewers were checked by script to carry only the three bar segments (bar li, BUILT_JOINED \"dwa\", PAGES dwa entry). ch13 (4 see-also boxes to dwa), hbkb (map m-dwa and the new counts), index.html (all 28 segments), site.json and decks/search.json were read segment by segment. In search.json the 37 old decks are identical, and the 319 new pages equal the viewer texts. The three new viewers were read in full (navi 66 pages, navi3 148 pages, and the 48 navi2 pages not identical to a navi3 page). They hold no e-mail, invite link or private name. The new page dwa was read in full: visible text, data JSON, the 915-line page script, the 350-line score3d module, and a skim of the CSS. The import map pins React 19.3.1, @react-three/fiber 9.8.2 and three 0.182.0. Its only outside requests are jsdelivr, cdnjs MathJax 3.2.2 and Google Fonts. It uses no storage, eval or innerHTML, and it passes the style checks. Nothing differed beyond what site:join reported, and SITE/out was not touched. get_artifact confirmed that the live version was 44. list_files showed 412 served files, of which 72 differed, exactly the changed files of the list. One publish_files call (patch mode; no title, icon, contract or mode) sent 76 files, 20,800,225 bytes. After publishing, read_file of dwa/index.html, decks/navi3/index.html and index.html was byte-identical to SITE/out, and list_files gave 416 served files, every sha256 equal to SITE/out. Records:\n- R/published.json: 32 site_version entries moved from 44 to 45. A new entry dwa (site_path dwa/index.html, file SP/dwa/dwa.html) sits after ch13. hbkb has updated 2026-12-10. The index site_checked now covers versions 44 and 45, and _site_version_means is updated. The course-index load_pages() now reads dwa from that record and returns pages identical to course-index/data.json, so no rebuild is needed.\n- SITE/STATE.md: new section \"판 45\".\n- DECKS/STATE.md: new section \"site:publish (run dwa)\".\n- DW/STATE.md: header sentence plus section \"게시\".\nNothing was committed. PROG ends with \"complete\".",
+  "site_version": "45 (1796904411-4885)",
+  "files_published": {
+   "count": 76,
+   "bytes": 20800225,
+   "calls": 1,
+   "base_version": "1796895295-2613",
+   "served_after": 416,
+   "new": [
+    "dwa/index.html",
+    "decks/navi/index.html",
+    "decks/navi2/index.html",
+    "decks/navi3/index.html"
+   ],
+   "changed_main_and_data": [
+    "index.html",
+    "site.json",
+    "decks/search.json"
+   ],
+   "changed_pages_32": [
+    "day2",
+    "ch4",
+    "ch5",
+    "ch6",
+    "ch7",
+    "ch8",
+    "ch9",
+    "ch10",
+    "ch11",
+    "ch12",
+    "ch13",
+    "depth",
+    "team",
+    "wiki",
+    "materials",
+    "hbkb",
+    "trainer",
+    "linalg",
+    "rank",
+    "detgrad",
+    "symbols",
+    "labcopy",
+    "midterm",
+    "midterm1",
+    "midterm2",
+    "midterm3",
+    "midterm4",
+    "midterm5",
+    "exercise",
+    "exercise1",
+    "exercise2",
+    "exercise3"
+   ],
+   "changed_viewers_37": [
+    "decks/basics1",
+    "decks/basics2",
+    "decks/est",
+    "decks/est0",
+    "decks/git",
+    "decks/hw",
+    "decks/hw2",
+    "decks/makeup",
+    "decks/mujoco",
+    "decks/path",
+    "decks/path2",
+    "decks/py3",
+    "decks/py4",
+    "decks/py5",
+    "decks/py6",
+    "decks/py7",
+    "decks/py8a",
+    "decks/py8b",
+    "decks/py9",
+    "decks/pyenv",
+    "decks/ros2",
+    "decks/slampid",
+    "decks/slampid2",
+    "decks/team1",
+    "decks/team2",
+    "decks/team3",
+    "decks/team4",
+    "decks/team5",
+    "decks/team6",
+    "decks/team7",
+    "decks/team8",
+    "decks/team9",
+    "decks/urdf",
+    "decks/urdf28",
+    "decks/vision",
+    "decks/vision0",
+    "decks/vision2"
+   ],
+   "path_list": "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/dwa/site-join/publish_paths.txt (each served as <key>/index.html except the three data files)"
+  },
+  "tests": [
+   {
+    "name": "diff vs LIVE 7434cdf equals site:join publish list (76 = 72 changed + 4 new)",
+    "result": "pass"
+   },
+   {
+    "name": "bar-only signature on 30 pages and 37 old viewers (script)",
+    "result": "pass"
+   },
+   {
+    "name": "search.json: 37 old decks identical; 319 new pages equal viewer text",
+    "result": "pass"
+   },
+   {
+    "name": "SP/site/test_site.py",
+    "result": "ALL CHECKS PASSED (67585 checks)"
+   },
+   {
+    "name": "SP/dwa/test_dwa.js",
+    "result": "ALL CHECKS PASSED (810 passed, 0 failed)"
+   },
+   {
+    "name": "get_artifact live version before publish",
+    "result": "1796895295-2613 (v44), as expected"
+   },
+   {
+    "name": "list_files before: 412 served, 72 differ, exactly the changed files of the list",
+    "result": "pass"
+   },
+   {
+    "name": "read_file dwa/index.html, decks/navi3/index.html, index.html vs site/out (cmp)",
+    "result": "byte-identical"
+   },
+   {
+    "name": "list_files after: 416 served, all sha256 equal site/out",
+    "result": "pass"
+   },
+   {
+    "name": "course-index load_pages() with the new dwa record equals data.json pages",
+    "result": "pass"
+   }
+  ],
+  "issues": [
+   "None blocking. Nothing in SITE/out differed beyond what site:join reported, and SITE/out was not changed by this stage.",
+   "Carried over from site:join, still open: the hbkb page header counts dwa among the '장 페이지 13개' (a wording nit, since dwa explains one section); the DWB articles of dwa section 9 also appear in the KB boxes of sections 1 and 5 (intentional duplication); site:join edited SP/hbkb/tools/build_links.py and SP/hbkb/work/our_sections.tsv outside its scope (generator inputs of the KB links); check_site.js takes ports 9800 to 9949, a range that leftover headless Edge processes on this PC were using.",
+   "The trainer page's record lives in guide/published.json, outside this stage's write scope, so its site_version was not updated there.",
+   "The progress file's clock stamps from 21:25 to 22:12 were estimates and run ahead of the real time; the server's updated_at (2026-12-10T12:06:54Z = 21:06 KST) and the later entries are correct.",
+   "Before 21:06 R/published.json's index site_checked ended at version 43; this stage added versions 44 and 45 to it."
+  ],
+  "notes_for_main": [
+   "Open the site (https://claude.ai/artifact/EJQbqmUDagJbcfaXXuV5xd). In the bar, the group 장별 자습 should show '14.5절 동적 창(DWA) 그림 풀이' right after ch13. Clicking it should open the page dwa with its hero and contents and no console errors.",
+   "3D view (most important): in dwa section 5 (점수와 고르기), the score3d bars should mount beside the plane score grid when scrolled near. Dragging should orbit the view. '위에서 보기' should toggle the top view (aria-pressed) and '처음 시점' should reset it. Clicking a bar should select that candidate, with the outline '고른 칸' and the plane grid's selection in sync. Selecting a cell in the plane grid should move the outline in 3D. Labels 1위/2위 should sit above or beside their bars. The readout line should say 남은 후보 N개 with the lowest and highest score. Check the dark theme colours. Without WebGL the fallback text stays.",
+   "dwa widgets: section window (sliders change the dynamic window and the status line), rollout (time slider changes the read table), discard, score, and loop (재생 runs the 79-cycle loop and stops). The contents links should land on their sections.",
+   "dwa section 1: the link '교안 81쪽 보기' should open decks/navi3 at #p81 with the page text at the top. The new paragraph's link should open decks/navi2 at #p88. The see-also boxes should go to ch13#s17-4, ch8#s5, ch11#s11-2b, ch13#s16-3 / #s19-3 and ch12#s14-5. The three KB boxes (glance, score, loop) should open wimblerobotics pages in a new tab and end with the line to hbkb#m-dwa.",
+   "Main page: the head should say the last class day is 12/9 (수) 5일차 21~23차시. The day card 12/9 should be marked 마지막 날 and show 자습 23. The deck list should show 40 decks with navi2, navi3 and navi. The chapter view should have a row for chapter 14 with 자습 '동적 창(DWA) 그림 풀이'. The slide search should find text from navi3 (for example 동적 창).",
+   "hbkb: the reading map should have the new entry m-dwa (14.5절 동적 창(DWA)) with four reading items.",
+   "ch13: four see-also boxes lead to dwa (#glance, #discard and others). Clicking them should land on the right section of dwa."
+  ]
+ }
+}

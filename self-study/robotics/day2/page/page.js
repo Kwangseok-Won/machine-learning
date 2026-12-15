@@ -236,14 +236,24 @@
     if (d) d.open = true;
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.code[data-file]').forEach(renderCodeBlock);
     buildToc();
     if (window.initWidgets) window.initWidgets();
     openTarget();
     window.addEventListener('hashchange', openTarget);
-    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again
-    const again = () => { const t = target(); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again,
+    // unless the reader has moved since the page opened (readerMoved)
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = target(); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     let tries = 0;                    // give up after about 10 s if the formula library never loads
     // an inline formula wider than its paragraph (phones) gets its own scrolling line

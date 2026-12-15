@@ -7,7 +7,8 @@ Sources (all read-only; nothing under them is written):
 - web/vol3/*.md                  cached manuscript chapters of "파이썬 완전 백과사전 3권"
 - web/mr/hades.html, site.html   cached Modern Robotics pages: the textbook home page and the video-supplements page
                                  (python gen_robotics.py --fetch downloads all of these again)
-- ../robotics/course-index/data.json   class days and the chapters taught on them (built from the slides and the summary)
+- ../robotics/course-index/data.json   class days and the chapters taught on them (built from the slides, the class summary
+                                 up to 2026-11-26 and, for the days after it, the progress the learner wrote down)
 - ../robotics/published.json, ../site/pages.json, ../site/out/   the site "로봇 수업 자습서" and its built pages
 
 Every count, file name and package list in the output is computed here from those sources.
@@ -17,8 +18,9 @@ so the script stops instead of writing a claim the sources no longer support.
 usage: python gen_robotics.py [--python PATH] [--fetch]
 The package checks run in the course environment. The course repository's own .venv has been a Linux environment
 since 2026-11-19, so on this PC pass --python with the python.exe of an environment built from the course
-repository's uv.lock (for example: uv venv --python 3.14, then uv pip install the locked versions of numpy, scipy,
-matplotlib and mujoco). The script compares those four versions with uv.lock before it uses the interpreter.
+repository's uv.lock (for example: uv venv --python 3.14, then uv pip install the locked versions of the project's
+direct dependencies; torch and torchvision come from the index uv.lock names). The script compares the versions of
+the direct dependencies with uv.lock before it uses the interpreter.
 """
 import ast
 import datetime
@@ -38,7 +40,7 @@ ROB = "C:/opt/sesac/robotics"
 LEC = "C:/opt/sesac/robotics_python"
 VOL3 = os.path.join(HERE, "web", "vol3")
 RAW = "https://raw.githubusercontent.com/playideas/python-book/main/manuscript-vol3/chapters/"
-ASOF = "2026-11-27"          # when the course progress, the site links and the course environment were last checked
+ASOF = "2026-12-02"          # when the course progress, the site links and the course environment were last checked
 CACHE_ASOF = "2026-11-17"    # when web/vol3 and web/mr were downloaded; the sentences about them keep this date
 DAY2 = "2026-11-17"
 START = "2026-11-16"
@@ -231,9 +233,15 @@ LOCK = tomllib.loads(read(os.path.join(ROB, "uv.lock")))
 LOCKED = {p["name"]: p["version"] for p in LOCK["package"]}
 PROJECT_DEPS = sorted(re.match(r"[A-Za-z0-9_.-]+", d).group(0).lower()
                       for d in tomllib.loads(read(os.path.join(ROB, "pyproject.toml")))["project"]["dependencies"])
-must(PROJECT_DEPS == ["matplotlib", "mujoco", "numpy", "scipy"], f"course dependencies changed: {PROJECT_DEPS}")
+# Since the vision chapters (9 and 10) the course also depends on OpenCV, torch and torchvision.
+must(PROJECT_DEPS == ["matplotlib", "mujoco", "numpy", "opencv-contrib-python", "scipy", "torch", "torchvision"],
+     f"course dependencies changed: {PROJECT_DEPS}")
 must(all(n in LOCKED for n in PROJECT_DEPS), "uv.lock lacks a direct dependency")
-must("sympy" not in LOCKED and "control" not in LOCKED, "uv.lock now holds sympy or control; rewrite the setup text")
+# sympy is not a direct dependency: uv.lock holds it because torch depends on it. control is in neither file.
+TORCH_NEEDS = [d["name"] for p in LOCK["package"] if p["name"] == "torch" for d in p.get("dependencies", [])]
+must("sympy" in LOCKED and "sympy" in TORCH_NEEDS and "sympy" not in PROJECT_DEPS,
+     "sympy is no longer in uv.lock as a dependency of torch only; rewrite the setup text")
+must("control" not in LOCKED, "uv.lock now holds control; rewrite the setup text")
 env_versions = run_venv("import importlib.metadata as m\n"
                         f"for n in {PROJECT_DEPS!r}:\n    print(n, m.version(n))").splitlines()
 must(env_versions == [f"{n} {LOCKED[n]}" for n in PROJECT_DEPS],
@@ -354,7 +362,9 @@ course_chapters = [
 ]
 # ---------------------------------------------------------------- course progress (robotics/course-index/data.json)
 # The course index was built from the slides and from the class summary in the course repository; the learner
-# asked for that summary to be the source of the class dates. The sentences below are also checked against it.
+# asked for that summary to be the source of the class dates. The summary ends on 2026-11-26. The class days after
+# it are in the course index as the progress the learner wrote down on those days. The sentences below are checked
+# against both.
 CIDX = json.load(open(os.path.join(HERE, "..", "robotics", "course-index", "data.json"), encoding="utf-8"))
 must(os.path.normcase(os.path.normpath(CIDX["docs"])) == os.path.normcase(os.path.normpath(os.path.join(ROB, "docs"))),
      "the course index reads another docs folder")
@@ -362,7 +372,14 @@ SUMMARY_REL = "docs/" + CIDX["summary_file"]
 summary = read(os.path.join(ROB, SUMMARY_REL))
 DAYS = [d["date"] for d in CIDX["days"]]
 LAST_DAY = DAYS[-1]
-must(DAYS == sorted(DAYS) and DAYS[0] == START and LAST_DAY == CIDX["today"] == "2026-11-26", f"course index days changed: {DAYS}")
+SUMMARY_LAST = "2026-11-26"
+must(DAYS == sorted(DAYS) and DAYS[0] == START and LAST_DAY == CIDX["today"] == "2026-12-02", f"course index days changed: {DAYS}")
+AFTER_SUMMARY = [d for d in CIDX["days"] if d["date"] > SUMMARY_LAST]
+must([d["date"] for d in AFTER_SUMMARY] == ["2026-11-30", "2026-12-01", "2026-12-02"], "the days after the summary changed")
+must(all("수업 정리에 아직 없는 날입니다. 학습자가 " + d["date"] + "에 적은 진도를 옮겼습니다." in d.get("note", "") for d in AFTER_SUMMARY),
+     "a day after the summary is no longer marked as the learner's own record")
+must(not any("수업 정리에 아직 없는" in d.get("note", "") for d in CIDX["days"] if d["date"] <= SUMMARY_LAST),
+     "a day inside the summary is marked as missing from it")
 must("2026년 11월 16일(월)부터 26일(목)까지 확인된 수업 진도입니다." in summary, "the summary no longer covers 11/16 to 11/26")
 must("**2일차 교안 마무리" in summary, "the summary no longer says the day-2 deck was finished on 11/17")
 must("**로봇 추정과 제어 1일차 1~3차시.**" in summary and "**로봇 추정과 제어 1일차 4~5차시.**" in summary,
@@ -373,9 +390,12 @@ must(WEEKDAY[datetime.date.fromisoformat(START).weekday()] == "월", "the start 
 
 
 def short_date(iso):
-    """2026-11-23 -> 11/23, the way the course index writes class dates."""
+    """2026-11-23 -> 11/23 and 2026-12-02 -> 12/2, the way the course index writes class dates."""
     _, month, day = iso.split("-")
-    return f"{int(month)}/{day}"
+    return f"{int(month)}/{int(day)}"
+
+
+must(all(d["label"] == short_date(d["date"]) for d in CIDX["days"]), "the course index writes a class date another way")
 
 
 def afternoon_courses(day):
@@ -383,22 +403,44 @@ def afternoon_courses(day):
 
 
 TEAM_DAYS = [d["date"] for d in CIDX["days"] if "team" in afternoon_courses(d)]
-must(TEAM_DAYS == [d for d in DAYS if d >= "2026-11-23"], f"team-project afternoons changed: {TEAM_DAYS}")
-TAUGHT = {c["number"]: c for c in CIDX["chapters"]}
-must(sorted(TAUGHT) == list(range(1, 9)), f"the course index lists chapters {sorted(TAUGHT)}")
-must([TAUGHT[n]["course"] for n in range(1, 9)] == ["basics"] * 7 + ["estimation"], "the course of a chapter changed")
+# The course index records team-project afternoons from 11/23 to 11/30. 12/1 and 12/2 are one slot each ("이날"),
+# written from the learner's note on the estimation course only.
+must(TEAM_DAYS == ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-30"], f"team-project afternoons changed: {TEAM_DAYS}")
+must(all([s["when"] for s in d["slots"]] == ["이날"] and afternoon_courses(d) == [] for d in CIDX["days"] if d["date"] > "2026-11-30"),
+     "12/1 or 12/2 now has an afternoon slot; rewrite the team-project sentence of the lead")
+must(len(TEAM_DAYS) == 5, "the lead says five team-project afternoons")
+# INDEXED: every chapter the course index lists. TAUGHT: those whose "dates" text starts with a class date.
+INDEXED = {c["number"]: c for c in CIDX["chapters"]}
+must(sorted(INDEXED) == list(range(1, 13)), f"the course index lists chapters {sorted(INDEXED)}")
+must([INDEXED[n]["course"] for n in range(1, 13)] == ["basics"] * 7 + ["estimation"] * 5, "the course of a chapter changed")
 must(CIDX["courses"]["basics"] == "로봇 기초" and CIDX["courses"]["estimation"] == "로봇 추정과 제어", "course names changed")
-for n, c in TAUGHT.items():
+CLASS_DATE = r"\d\d?/\d\d?"
+TAUGHT = {n: c for n, c in INDEXED.items() if re.match(CLASS_DATE, c["dates"])}
+must(sorted(TAUGHT) == list(range(1, 12)), f"the chapters with a class date are {sorted(TAUGHT)}")
+for n, c in INDEXED.items():
     must(c["title"] == chapter(n)["title"], f"the course index title of chapter {n} differs from the manuscript")
-    stamps = re.findall(r"\b(\d\d?)/(\d\d)\b", c["dates"])
-    must(bool(stamps) and re.match(r"\d\d?/\d\d", c["dates"]) is not None, f"chapter {n} dates do not start with a class date")
+for n, c in TAUGHT.items():
+    stamps = re.findall(r"(?<![\d/])(\d\d?)/(\d\d?)(?![\d/])", c["dates"])
+    must(bool(stamps), f"chapter {n} dates do not start with a class date")
     must(min((int(m), int(d)) for m, d in stamps) == tuple(int(x) for x in stamps[0]),
          f"chapter {n}: the first date in {c['dates']!r} is not the earliest")
+# 2026-12-02, in the learner's words of that day: the class got to page 36 of the deck, the end of session 12.
+# So chapter 11 is taught up to session 12; its session 13 and chapter 12 (sessions 14 and 15) have no class day.
+LAST_SLOTS = CIDX["days"][-1]["slots"]
+must(len(LAST_SLOTS) == 1 and len(LAST_SLOTS[0]["refs"]) == 1, "the last class day is no longer one slot with one deck")
+LAST_REF = LAST_SLOTS[0]["refs"][0]
+must(LAST_REF["deck"] == "slampid" and LAST_REF["until"] == 36 and [c["n"] for c in LAST_REF["chips"]] == [11, 12]
+     and all(c["study"]["page"] == "ch11" for c in LAST_REF["chips"]), "the record of 2026-12-02 changed")
+must("12차시 부록 B 용어 정리까지" in LAST_SLOTS[0]["text"] and "13차시부터 15차시까지는 이날 배우지 않았습니다" in LAST_SLOTS[0]["text"],
+     "the text of 2026-12-02 no longer gives the learner's record")
+must(INDEXED[11]["dates"].startswith("12/2(11~12차시)") and "13차시는 수업 기록이 아직 없습니다" in INDEXED[11]["dates"],
+     "chapter 11 is no longer dated 12/2 for sessions 11 and 12 only")
+must(INDEXED[12]["dates"].startswith("수업 기록이 아직 없습니다"), "chapter 12 now has a class record; rewrite the lead")
 
 
 def first_day(n):
     """The first class date the course index gives for chapter n, as MM/DD."""
-    return re.match(r"\d\d?/\d\d", TAUGHT[n]["dates"]).group(0)
+    return re.match(CLASS_DATE, TAUGHT[n]["dates"]).group(0)
 
 
 d3, drills3, mods3 = practice("src/03-kinematics")
@@ -460,14 +502,16 @@ FIT = {
     16: "수학 순서 6번(최적화). 강의 코드 lec13_linear_control, advanced_mpc.",
     17: "강의 코드 rl_simple_pendulum.",
 }
-# A chapter is marked as taught with its first class date from the course index (chapters 1 to 8 by 2026-11-26).
+# A chapter is marked as taught with its first class date from the course index (chapters 1 to 11 by 2026-12-02;
+# chapter 11 up to session 12).
 book_rows = [{"n": b["n"], "title": b["title"], "taught": b["n"] in TAUGHT,
               "first_day": first_day(b["n"]) if b["n"] in TAUGHT else "", "fit": FIT.get(b["n"], "")} for b in book]
 book_note = (
     f"장 제목과 절 제목은 {CACHE_ASOF}에 GitHub의 3권 원고에서 읽었습니다. "
     f"13장 원고에는 BFS가 {count(13, 'BFS')}번, deque가 {count(13, 'deque')}번, heapq가 {count(13, 'heapq')}번 나옵니다. "
     "21개 장 원고 어디에도 '재귀'라는 낱말은 없습니다. "
-    f"수업 날짜는 수업 저장소의 수업 정리 문서({SUMMARY_REL})를 따랐고, 표에는 그 장을 처음 배운 날을 적었습니다."
+    f"수업 날짜는 {short_date(SUMMARY_LAST)}까지 수업 저장소의 수업 정리 문서({SUMMARY_REL})를 따랐고, "
+    f"{short_date(AFTER_SUMMARY[0]['date'])}부터는 수업 색인에 옮겨 둔 내 진도 기록을 따랐습니다. 표에는 그 장을 처음 배운 날을 적었습니다."
 )
 
 # ---------------------------------------------------------------- lecture code repository
@@ -536,8 +580,8 @@ found = run_venv(
     "import importlib.util as u\nnames = " + repr(all_third) + "\n"
     "print(' '.join(n for n in names if u.find_spec(n)))").split()
 have = set(found)
-must({"numpy", "scipy", "matplotlib", "mujoco"} <= have, "robotics venv lost a base package")
-must("sympy" not in have and "control" not in have, "robotics venv now has sympy or control; rewrite the setup text")
+must({"numpy", "scipy", "matplotlib", "mujoco", "torch"} <= have, "robotics venv lost a base package")
+must("sympy" in have and "control" not in have, "the course environment's sympy or control changed; rewrite the setup text")
 BASIC = {"numpy", "scipy", "matplotlib"}
 must(BASIC <= have, "robotics venv lost numpy, scipy or matplotlib")
 basic = [f for f in folders if info[f]["py"] and not info[f]["bad"] and info[f]["third"] and info[f]["third"] <= BASIC]
@@ -617,7 +661,7 @@ groups = [
         item("advanced_mpc", "선형 MPC", "3권 16장",
              "spring_damper_mpc.py의 스프링과 댐퍼 예제부터 봅니다."),
         item("rl_simple_pendulum", "강화 학습: 단진자", "3권 17장",
-             "PyTorch와 강화 학습 라이브러리가 필요합니다. 17장을 배운 뒤에 엽니다."),
+             "PyTorch는 수업 환경에 있고, 강화 학습 라이브러리는 따로 설치해야 합니다. 17장을 배운 뒤에 엽니다."),
     ]},
 ]
 listed = [it["dir"] for g in groups for it in g["items"]]
@@ -627,6 +671,7 @@ n_later_sympy = sum("sympy" in info[f]["third"] for f in later)
 must(n_later_sympy * 2 > len(later), "fewer than half of the later folders use sympy; rewrite the later note")
 must("pytorch" not in have, "unexpected module name")
 must("torch" in info["rl_simple_pendulum"]["third"], "rl_simple_pendulum no longer imports torch")
+must(info["rl_simple_pendulum"]["third"] - have, "rl_simple_pendulum needs no extra package any more; rewrite its tip")
 
 lecture = {
     "repo": LEC,
@@ -641,8 +686,8 @@ lecture = {
     ],
     "setup": [
         "README가 적은 준비물은 3.8.0보다 높은 버전의 Python과 numpy, sympy, scipy, control, matplotlib입니다.",
-        f"수업 저장소가 정한 패키지 목록(pyproject.toml, uv.lock)에는 numpy, scipy, matplotlib, mujoco가 있고 "
-        f"sympy와 control은 없습니다({ASOF} 확인).",
+        f"수업 저장소가 정한 패키지 목록(pyproject.toml)은 {', '.join(PROJECT_DEPS)}입니다. "
+        f"sympy는 그 목록에 없지만 torch가 필요로 해서 uv.lock에 들어 있고, control은 두 파일 어디에도 없습니다({ASOF} 확인).",
         "numpy, scipy, matplotlib만 쓰는 폴더는 " + ", ".join(basic) + "입니다. import 문으로 판단했고 실행해 보지는 않았습니다.",
         "강의 코드를 돌릴 때는 robotics_python 폴더에 가상환경을 따로 만들고 필요한 패키지를 설치합니다. 수업 환경은 그대로 둡니다.",
         f"파이썬 파일 {n_py}개 가운데 {n_show}개가 plt.show를 부릅니다. 그중 {n_block}개는 block=False 없이 부르므로 "
@@ -761,21 +806,28 @@ must(SITE_URL == rpub["index"]["url"] and spages["site"]["title"] == rpub["index
      "site/pages.json and robotics/published.json disagree on the site")
 must(spages["site"]["main"] == "index" and PK["index"]["url"] == SITE_URL, "the course index is no longer the site's main page")
 must(PK["guide"].get("separate") and PK["guide"]["url"] == gpub["guide_url"], "site/pages.json no longer keeps this page separate")
-STUDY_KEYS = ["index", "day2", "ch4", "ch5", "ch6", "ch7", "wiki", "materials", "linalg"]
-CHAPTER_PAGE = {3: "day2", 4: "ch4", 5: "ch5", 6: "ch6", 7: "ch7"}
+# The pages the study card lists: the main page, the chapter pages (with the page that works one example of 10.6),
+# the team-project page, the reference pages and the copy of the class code lab.
+CHAPTER_PAGE = {3: "day2", 4: "ch4", 5: "ch5", 6: "ch6", 7: "ch7", 8: "ch8", 9: "ch9", 10: "ch10", 11: "ch11", 12: "ch12"}
+LAB_CHAPTERS = [3, 4, 5, 6, 7]      # chapter pages that carry class-code-lab blocks
+STUDY_KEYS = (["index"] + [CHAPTER_PAGE[n] for n in range(3, 11)] + ["depth", "ch11", "ch12"]
+              + ["team", "wiki", "materials", "linalg", "labcopy"])
 SITE_HTML = {}
 for key in STUDY_KEYS:
     p = PK[key]
     must(p.get("joined") and p.get("site_path") and not p.get("separate") and not p.get("link_only"),
          f"{key} is not a page of the site")
-    must(p["url"] == rpub[key]["url"] and rpub[key].get("site_path", "index.html") == p["site_path"],
+    # A page that was never an artifact of its own has no url in published.json: its url is the site's deep link.
+    must(p["url"] == rpub[key].get("url", SITE_URL + "#" + key) and rpub[key].get("site_path", "index.html") == p["site_path"],
          f"site/pages.json and robotics/published.json disagree on {key}")
     must(gpub.get("solutions") not in (p["url"], SITE_URL), "a site link points at the answer-key page")
     SITE_HTML[key] = read(os.path.join(SITE, "out", p["site_path"]))
-must([k for k, p in PK.items() if p["group"] == "장별 자습"] == [CHAPTER_PAGE[n] for n in range(3, 8)],
-     "the site's chapter pages are no longer chapters 3 to 7")
+must([k for k, p in PK.items() if p["group"] == "장별 자습"]
+     == [CHAPTER_PAGE[n] for n in range(3, 11)] + ["depth", "ch11", "ch12"],
+     "the site's chapter pages are no longer chapters 3 to 12 with the 10.6 page after chapter 10")
 for n, key in CHAPTER_PAGE.items():
-    must(key in TAUGHT[n]["study"], f"the course index no longer names {key} as the study page of chapter {n}")
+    must(key in INDEXED[n]["study"], f"the course index no longer names {key} as the study page of chapter {n}")
+must("depth" in INDEXED[10]["study"] and "10.6" in PK["depth"]["panel"], "the 10.6 page is no longer a study page of chapter 10")
 
 
 def site_link(key):
@@ -795,14 +847,19 @@ must(len(set(re.findall(r"en\.wikipedia\.org/wiki/([^\"'#<\s]+)", SITE_HTML["wik
 must("여덟 편" in PK["wiki"]["summary"], "the wiki summary changed")
 must("<title>변환 행렬 자료실</title>" in SITE_HTML["materials"] and "docs/materials" in SITE_HTML["materials"], "materials page changed")
 
-# Lab blocks: every example of chapters 3 to 7 has a block item that shows the class run.
+# Lab blocks: every example of chapters 3 to 7 has a block item that shows the class run. The pages of chapters
+# 8 to 12 have no blocks yet (the lab kit was made from the lab copy of 2026-11-25).
 lab_counts = {}
 for n, key in CHAPTER_PAGE.items():
     page = SITE_HTML[key]
     blocks, items = page.count('<div class="lab-block'), page.count('class="lab-item"')
-    must(blocks > 0 and items > 0 and "강의 코드 실험실" in page and "강의실 실행" in page, f"{key} has no lab blocks")
-    must(items == TAUGHT[n]["lab"]["count"], f"{key} has {items} lab examples, the course index {TAUGHT[n]['lab']['count']}")
-    lab_counts[n] = (blocks, items)
+    if n in LAB_CHAPTERS:
+        must(blocks > 0 and items > 0 and "강의 코드 실험실" in page and "강의실 실행" in page, f"{key} has no lab blocks")
+        must(items == INDEXED[n]["lab"]["count"], f"{key} has {items} lab examples, the course index {INDEXED[n]['lab']['count']}")
+        lab_counts[n] = (blocks, items)
+    else:
+        must(blocks == 0 and items == 0, f"{key} now has lab blocks; rewrite the lab sentence of the study card")
+must("zip" in PK["labcopy"]["summary"], "the lab copy page is no longer opened with the zip file; rewrite the lab sentence")
 n_scenes = sum(SITE_HTML[k].count('class="lab-scene"') for k in CHAPTER_PAGE.values())
 n_replay_pages = sum("3D 재생(replay)" in SITE_HTML[k] for k in CHAPTER_PAGE.values())
 must(n_scenes == 3 and SITE_HTML["day2"].count('class="lab-scene"') == 1 and SITE_HTML["ch4"].count('class="lab-scene"') == 2,
@@ -811,8 +868,8 @@ must(n_replay_pages >= 3, "fewer chapter pages show replays")
 
 CARD_CHAPTERS = [c["n"] for c in course_chapters]
 study_rows = []
-for n in range(1, 9):
-    c = TAUGHT[n]
+for n in range(1, 13):
+    c = INDEXED[n]
     keys = [k for k in c["study"] if k in STUDY_KEYS]
     must(all(k in STUDY_KEYS or k == "guide" for k in c["study"]), f"chapter {n} names an unknown study page: {c['study']}")
     blocks, items = lab_counts.get(n, (0, 0))
@@ -821,7 +878,8 @@ for n in range(1, 9):
         "links": [{"label": PK[k].get("panel") or PK[k]["title"], "url": site_link(k)} for k in keys],
         "card": n in CARD_CHAPTERS, "blocks": blocks, "examples": items,
     })
-must([r["n"] for r in study_rows if not r["links"] and not r["card"]] == [8], "only chapter 8 should lack a study page")
+must([r["n"] for r in study_rows if not r["links"] and not r["card"]] == [], "a chapter has neither a study page nor a card")
+must([r["n"] for r in study_rows if not r["links"]] == [1], "only chapter 1 should have a card and no study page")
 
 EN_DIR = "self-study/robotics/en"
 EN_ABS = os.path.join(HERE, "..", "robotics", "en")
@@ -831,8 +889,9 @@ must(os.path.isfile(os.path.join(EN_ABS, "02-frames-rotations", "b20_frames_plot
 n_en3 = len([f for f in os.listdir(os.path.join(EN_ABS, "03-kinematics")) if re.match(r"b\d\d_.+\.py$", f)])
 must(n_en3 == len(drills3), f"English chapter-3 folder has {n_en3} examples, the course folder {len(drills3)}")
 EN_FOLDERS = sorted(d for d in os.listdir(EN_ABS) if re.match(r"\d\d-", d) and os.path.isdir(os.path.join(EN_ABS, d)))
-must(EN_FOLDERS == ["02-frames-rotations", "03-kinematics", "04-mujoco-basics", "05-ros2-basics", "06-urdf", "07-hardware"],
-     f"English code folders changed: {EN_FOLDERS}")
+must(EN_FOLDERS == SLUGS[1:12], f"English code folders changed: {EN_FOLDERS}")
+must([f for f in sorted(os.listdir(os.path.join(EN_ABS, "02-frames-rotations"))) if re.match(r"b\d\d_.+\.py$", f)] == ["b20_frames_plot.py"],
+     "the English chapter-2 folder no longer holds one example; rewrite the note")
 # Each chapter page shows code files from that folder: every English file starts with "# English rewrite of <source>".
 must(all(SITE_HTML[k].count("English rewrite of") >= 20 for k in CHAPTER_PAGE.values()),
      "a chapter page no longer shows the English code files")
@@ -845,11 +904,15 @@ study = {
     "pages": [{"label": PK[k].get("panel") or PK[k]["title"], "url": site_link(k), "what": PK[k]["summary"]} for k in STUDY_KEYS],
     "lab": "3장부터 7장까지의 자습 페이지에는 예제마다 강의 코드 실험실(class code lab) 블록이 있습니다. "
            "블록은 강의실 서버가 그 예제를 실행한 결과를 보여 주고, 3D 기록이 있는 예제는 재생(replay)으로 다시 봅니다. "
-           f"3장과 4장의 예제 {n_scenes}개는 브라우저에서 바로 계산하는 실시간 실험 장면(live scene)입니다.",
-    "note": f"수업 날짜는 수업 색인과 같습니다. 색인은 교안과 수업 저장소의 수업 정리 문서({SUMMARY_REL})로 만들었습니다.",
+           f"3장과 4장의 예제 {n_scenes}개는 브라우저에서 바로 계산하는 실시간 실험 장면(live scene)입니다. "
+           "8장부터 12장까지의 자습 페이지에는 아직 블록이 없습니다. 그 장의 예제는 사이트의 실험실 사본 페이지에 "
+           "실험실 zip 파일을 놓아서 엽니다.",
+    "note": f"수업 날짜는 수업 색인과 같습니다. 색인은 교안과 수업 저장소의 수업 정리 문서({SUMMARY_REL})로 만들었습니다. "
+            f"수업 정리 문서는 {short_date(SUMMARY_LAST)}까지 적혀 있습니다. {short_date(AFTER_SUMMARY[0]['date'])}부터의 "
+            "날짜는 내가 그날 적어 둔 진도를 색인에 옮긴 것입니다.",
     "en": EN_DIR,
     "en_note": f"교재 코드를 영어 이름으로 다시 쓴 파일은 저장소의 {EN_DIR} 폴더에 있습니다. "
-               "2장 한 파일과 3장부터 7장까지 장마다 폴더가 있고, 자습 페이지의 코드 블록이 이 파일을 보여 줍니다. "
+               "2장은 예제 하나, 3장부터 12장까지는 장마다 폴더가 있고, 자습 페이지의 코드 블록이 이 파일을 보여 줍니다. "
                "이름, 주석, 출력 문구를 영어로 바꾸고 계산은 그대로 두었습니다.",
 }
 
@@ -859,8 +922,10 @@ data = {
     "lead": [
         f"과정의 로봇기초 수업이 {START}(월)에 시작됐습니다. 교재는 파이썬 백과 3권입니다. "
         f"{LAST_DAY}({WEEKDAY[datetime.date.fromisoformat(LAST_DAY).weekday()]})까지 로봇 기초 과정에서 3권 1장부터 7장까지, "
-        f"로봇 추정과 제어 과정에서 8장 {chapter(8)['title'].split(':')[0]}를 나갔습니다. "
-        f"{short_date(TEAM_DAYS[0])}부터 {short_date(TEAM_DAYS[-1])}까지 오후에는 팀프로젝트를 했습니다.",
+        f"로봇 추정과 제어 과정에서 8장 {chapter(8)['title'].split(':')[0]}부터 11장 {chapter(11)['title'].split(':')[0]}까지 나갔습니다. "
+        f"11장은 12차시(교안 {LAST_REF['until']}쪽)까지 배웠습니다. "
+        f"11장의 13차시와 12장 {chapter(12)['title'].split(':')[0]}는 수업 기록이 아직 없습니다. "
+        f"수업 색인에 팀프로젝트가 적힌 오후는 {short_date(TEAM_DAYS[0])}부터 {short_date(TEAM_DAYS[-1])}까지 다섯 번입니다.",
         "실습 코드는 내 PC의 robotics 저장소 src 폴더에 있습니다. 여기에는 무엇을 언제 어떻게 볼지만 적었습니다.",
     ],
     "course": {
@@ -881,7 +946,7 @@ data = {
         "3권 13장 13.2절은 격자 위의 길 찾기를 deque(큐)와 heapq(힙)로 구현합니다. 수업이 그 장에 닿기 전에 사다리 7단계(BFS와 DFS)를 마치는 것을 목표로 잡습니다. "
         "다익스트라와 A*에 쓰는 힙은 9단계에서 다룹니다.",
         "수업에서 막힌 수학은 로봇까지 탭의 수학 순서에서 자리를 찾아 메웁니다. 2장의 회전 행렬은 1번과 2번, 3장의 야코비안은 3번, "
-        "8장의 칼만 필터는 5번(확률과 추정)입니다.",
+        "8장의 칼만 필터는 5번(확률과 추정), 12장의 PID는 4번(미분방정식과 제어)입니다.",
         "강의 코드는 수업에서 같은 주제를 배운 뒤에 엽니다. 수업 코드로 먼저 예측하고 실행한 다음, 강의 코드에서 같은 계산을 찾아 비교합니다.",
     ],
     "coverage": (
@@ -891,6 +956,7 @@ data = {
         f"2일차 슬라이드({slides2_rel})는 pdftotext로 뽑은 글에서 표지, 시간표, 예제 머리글과 3.7절부터 3.10절까지의 요약 문장을 확인했습니다. "
         "3장 카드의 확인할 점은 내 PC의 b13_velocity.py를 읽고 적었습니다. "
         f"수업 날짜와 장은 수업 색인의 데이터와 수업 정리 문서({SUMMARY_REL})에서 읽었습니다. "
+        f"{short_date(AFTER_SUMMARY[0]['date'])}부터의 수업 날짜는 수업 정리 문서에 없어서 색인에 옮겨 둔 내 진도 기록을 따랐습니다. "
         "자습 페이지의 설명은 사이트의 페이지 목록과 같은 글이고, 실험실 블록과 예제 수는 사이트용으로 만든 페이지 파일에서 셌습니다. "
         "패키지 목록은 수업 저장소의 pyproject.toml과 uv.lock을 읽고, 그 버전대로 만든 환경에서 import할 수 있는지 확인했습니다. "
         "강의 코드 저장소는 README, 폴더와 파일 이름, import 문, 위에 이름을 적은 파일을 읽었고 실행하지는 않았습니다. "

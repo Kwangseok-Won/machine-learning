@@ -36,9 +36,18 @@
           <thead><tr><th>슬라이드 (한국어)</th><th>여기 (영어)</th></tr></thead><tbody>${item.glossary.map(([ko, en]) =>
             `<tr><td>${esc(ko)}</td><td>${en.map((n) => `<code>${esc(n)}</code>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
       : '';
-    const output = item.helper
-      ? '출력 없음. 다른 예제가 불러 쓰는 도우미 모듈입니다.'
-      : esc(item.output || '(출력 없음)');
+    // the build gives every file a label (where its output comes from), and a note comparing a container run with the
+    // output quoted in the notes; a node or launch file names the scripts that run it (links to their code blocks).
+    // `text` in a note is code: a <code> element keeps a command like grep "^\[" away from MathJax
+    const note = item.note
+      ? `<div class="out-note">${esc(item.note).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>` : '';
+    const runby = item.runby.length
+      ? `<div class="out-note">${item.runby.map((s) => `<a href="#code-${esc(s)}">${esc(s)}</a>`).join(', ')}</div>`
+      : '';
+    const out = item.output
+      ? `<div class="out-label">${esc(item.label)}</div>${note}
+         <pre class="out">${esc(item.output)}</pre>`
+      : `<div class="out-label">${esc(item.label)}</div>${runby}${note}`;
     // every file is the English rewrite of the class version (course repository commit 5503f20)
     const origin = '<span>수업 판(강의 저장소 커밋 5503f20)의 영문판</span>' +
       (item.upstream ? `<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>` : '<span>교재 저장소에는 없는 수업용 파일</span>') +
@@ -48,10 +57,7 @@
        <div class="body">
          <div class="meta">${origin}<span>self-study/robotics/en/${esc(file)}</span>${item.saves ? `<span>그림 저장: ${esc(item.saves)}</span>` : ''}</div>
          <pre class="src"><code>${highlight(item.source)}</code></pre>
-         ${item.output
-           ? `<div class="out-label">검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Python 3.14에서 영문판을 그대로 실행)</div>
-         <pre class="out">${output}</pre>`
-           : `<div class="out-label">${item.helper ? '도우미 파일이라 따로 출력이 없습니다.' : '이 컴퓨터에는 ROS 2가 없어 실행하지 못했습니다. 원고나 슬라이드에서 옮긴 출력은 본문에 있습니다.'}</div>`}
+         ${out}
          ${gloss}
        </div>`;
     el.replaceChildren(details);
@@ -87,14 +93,37 @@
     wide.addEventListener('change', sync);
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.code[data-file]').forEach(renderCodeBlock);
     // short Python snippets from the notes get the same colouring as the code blocks
     document.querySelectorAll('.snip pre[data-lang="python"] code').forEach((c) => { c.innerHTML = highlight(c.textContent); });
     buildToc();
+    // the lab blocks link each example's file name to its code block (#code-<file>): open that block
+    const openCode = (id) => {
+      const el = id && document.getElementById(id);
+      const d = el && el.classList.contains('code') && el.querySelector('details');
+      if (d) d.open = true;
+    };
+    const hashId = () => (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '');
+    openCode(hashId());
+    window.addEventListener('hashchange', () => openCode(hashId()));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#code-"]');
+      if (a) openCode(decodeURIComponent(a.getAttribute('href').slice(1)));
+    });
     if (window.initWidgets) window.initWidgets();
-    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again
-    const again = () => { const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again,
+    // unless the reader has moved since the page opened (readerMoved)
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     let tries = 0;                    // give up after about 10 s if the formula library never loads
     // an inline formula wider than its paragraph (phones) gets its own scrolling line

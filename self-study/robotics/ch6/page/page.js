@@ -52,15 +52,9 @@
   }
   const colour = (lang, src) => (lang === 'xml' ? highlightXml(src) : lang === 'python' ? highlight(src) : highlightShell(src));
 
-  const OUT_LABEL = {
-    run: '검증된 실행 결과 (2026-11-26, 이 컴퓨터의 Python 3.14에서 영문판을 그대로 실행)',
-    standin: 'ROS 없이 재현 (2026-11-26). 이 컴퓨터에는 ROS 2가 없어 rclpy, tf2, robot_state_publisher, check_urdf를 흉내 낸 작은 대역(stand-in) 위에서 영문판을 돌렸습니다. 숫자는 원고나 강사가 적은 기대 출력과 같고, 1e-16 자리의 반올림 오차만 다를 수 있습니다. ROS 실행 결과는 아닙니다. check_urdf 줄과 경고·오류 문구는 대역이 만든 글입니다. 실제 ROS 출력은 본문의 원고 출력을 보세요.',
-  };
-  const NO_OUT = {
-    helper: '다른 예제가 불러 쓰는 도우미 모듈이라 따로 출력이 없습니다.',
-    data: '로봇 설명 파일이라 출력이 없습니다. 이 파일을 읽는 예제의 출력을 보세요.',
-    noros: '이 컴퓨터에는 ROS 2와 Docker가 없어 실행하지 못했습니다. 원고나 슬라이드에서 옮긴 출력은 본문에 있습니다.',
-  };
+  // The build gives every file its output label (item.label: a container run of 2026-12-02, a Windows run, or why
+  // there is no output) and a note (item.note) that compares a run with the output quoted in the notes; a file that
+  // an example script runs names that script (item.runby, links to its code block).
 
   /* The one function that renders a code block. el carries data-file = path relative to R/en. */
   function renderCodeBlock(el) {
@@ -76,10 +70,13 @@
     const origin = `<span>${esc(item.origin)}</span>` +
       (item.upstream ? `<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>` : '<span>교재 저장소에는 없는 수업용 파일</span>');
     const note = item.note ? `<div class="out-note">${esc(item.note)}</div>` : '';
+    const runby = item.runby.length
+      ? `<div class="out-note">${item.runby.map((s) => `<a href="#code-${esc(s)}">${esc(s)}</a>`).join(', ')}</div>`
+      : '';
     const out = item.output
-      ? `<div class="out-label${item.kind === 'standin' ? ' standin' : ''}">${esc(OUT_LABEL[item.kind] || '')}</div>${note}
+      ? `<div class="out-label">${esc(item.label)}</div>${note}
          <pre class="out">${esc(item.output)}</pre>`
-      : `<div class="out-label">${esc(NO_OUT[item.kind] || '(출력 없음)')}</div>`;
+      : `<div class="out-label">${esc(item.label || '(출력 없음)')}</div>${runby}${note}`;
     details.innerHTML =
       `<summary><span class="fname">${esc(name)}</span><span class="hint">${esc(item.role)} · 영문 코드 펼치기</span></summary>
        <div class="body">
@@ -121,6 +118,15 @@
     wide.addEventListener('change', sync);
   }
 
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself. A jump made later (after the formulas are typeset, say) would pull
+  // the reader away from where they went, or cut short the scroll to a section they clicked in the contents.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
   function start() {
     document.querySelectorAll('.code[data-file]').forEach(renderCodeBlock);
     // short snippets from the notes get the same colouring as the code blocks
@@ -142,8 +148,9 @@
     });
     // widgets.js is a separate file published next to the page; without it the widget places stay empty and hidden
     if (window.initWidgets) { try { window.initWidgets(); } catch (e) { console.error(e); } }
-    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again
-    const again = () => { const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    // code blocks, widgets and formulas change the page height after the browser jumped to #hash; jump again,
+    // unless the reader has moved since the page opened (readerMoved)
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = location.hash && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     let tries = 0;                    // give up after about 10 s if the formula library never loads
     // an inline formula wider than its paragraph (phones) gets its own scrolling line

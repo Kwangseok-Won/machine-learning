@@ -1,0 +1,1187 @@
+@ 1
+@@ same path 1
+
+@ 2
+@@ same path 2
+
+@ 3
+@@ same path 3
+
+@ 4
+@@ same path 4
+
+@ 5
+
+@ 6
+@@ same path 6
+
+@ 7
+@@ same path 7
+
+@ 8
+
+@ 9
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+시작, 목표 = np.array([0.0, 1.0]), np.array([3.0, 1.0]) # m
+# 벽은 직사각형 (x최소, x최대, y최소, y최대). 입구가 시작점 쪽으로 열린 ㄷ자
+벽들 = np.array([[1.9, 2.0, 0.3, 1.7], # 안쪽 벽
+[1.0, 2.0, 1.6, 1.7], # 위 팔
+[1.0, 2.0, 0.3, 0.4]]) # 아래 팔
+감지_범위 = 0.4 # m
+주기, 이득 = 0.1, 1.5 # 초, 배수
+def 판단(위치):
+속도 = 속도_제한(이득 * (목표 - 위치)) # 규칙 1 화살표(m/s)
+거리, 바깥 = 벽까지(위치) # m, 벽→로봇 방향
+if 거리 > 감지_범위:
+return 속도
+세기 = 최대_속도 * 2 * (1 - 거리 / 감지_범위) # 규칙 2·3 세기(m/s)
+둘레 = np.array([-바깥[1], 바깥[0]]) # 바깥을 90도 돌림
+if np.dot(둘레, 목표 - 위치) < 0:
+둘레 = -둘레 # 목표 반대쪽이면 뒤집기
+return 속도 + 세기 * 바깥 + 세기 * 둘레
+@@ to
+시작, 목표 = np.array([0.0, 1.0]), np.array([3.0, 1.0]) # m
+# 벽은 직사각형 (x최소, x최대, y최소, y최대). 입구가 시작점 쪽으로 열린 ㄷ자
+벽들 = np.array([[1.9, 2.0, 0.3, 1.7], # 안쪽 벽
+                 [1.0, 2.0, 1.6, 1.7], # 위 팔
+                 [1.0, 2.0, 0.3, 0.4]]) # 아래 팔
+감지_범위 = 0.4 # m
+주기, 이득 = 0.1, 1.5 # 초, 배수
+def 판단(위치):
+    속도 = 속도_제한(이득 * (목표 - 위치)) # 규칙 1 화살표(m/s)
+    거리, 바깥 = 벽까지(위치) # m, 벽→로봇 방향
+    if 거리 > 감지_범위:
+        return 속도
+    세기 = 최대_속도 * 2 * (1 - 거리 / 감지_범위) # 규칙 2·3 세기(m/s)
+    둘레 = np.array([-바깥[1], 바깥[0]]) # 바깥을 90도 돌림
+    if np.dot(둘레, 목표 - 위치) < 0:
+        둘레 = -둘레 # 목표 반대쪽이면 뒤집기
+    return 속도 + 세기 * 바깥 + 세기 * 둘레
+@@ end
+
+@ 10
+@@ same path 9
+
+@ 11
+
+@ 12
+
+@ 13
+@@ same path 10
+
+@ 14
+@@ same path 11
+
+@ 15
+
+@ 16
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+로봇_반지름 = 0.2 # m. 3일차 방 로봇(원기둥 반지름 0.2m)
+def 막힌_칸():
+참_포즈들, _, 스캔들 = 주행_기록() # 3일차 참 위치들, 스캔들
+return 지도_만들기(참_포즈들, 스캔들).확률() >= 0.5
+def 부풀리기(막힘, 반지름):
+벽까지_거리 = ndimage.distance_transform_edt(~막힘) * 해상도 # m
+return 벽까지_거리 > 반지름
+def 칸(점): # 방 좌표(m) → 칸 번호 (i, j)
+# 칸 번호
+i, j = np.floor((np.asarray(점) - 지도_원점) / 해상도).astype(int)
+return int(i), int(j)
+@@ to
+로봇_반지름 = 0.2 # m. 3일차 방 로봇(원기둥 반지름 0.2m)
+def 막힌_칸():
+    참_포즈들, _, 스캔들 = 주행_기록() # 3일차 참 위치들, 스캔들
+    return 지도_만들기(참_포즈들, 스캔들).확률() >= 0.5
+def 부풀리기(막힘, 반지름):
+    벽까지_거리 = ndimage.distance_transform_edt(~막힘) * 해상도 # m
+    return 벽까지_거리 > 반지름
+def 칸(점): # 방 좌표(m) → 칸 번호 (i, j)
+    # 칸 번호
+    i, j = np.floor((np.asarray(점) - 지도_원점) / 해상도).astype(int)
+    return int(i), int(j)
+@@ end
+
+@ 17
+@@ same path 13
+@@ fix formula context 부풀리기 조건의 식
+통과(p) ⇔ d(p) > r
+@@ to
+\[
+\text{통과}(p) \Leftrightarrow d(p) > r
+\]
+@@ end
+
+@ 18
+
+@ 19
+@@ picture
+@@ fix spacing picture 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+링크_반지름 = 0.02 # m. 팔 막대의 두께(반지름)
+장애물들 = np.array([[0.45, 0.30, 0.10], # (x, y, 반지름) m
+[-0.20, 0.45, 0.10],
+[0.10, -0.45, 0.12]])
+def 여유(q):
+팔꿈치, 손끝 = 관절_점들(q) # 순기구학
+바닥 = np.zeros_like(팔꿈치) # 어깨 (0, 0)
+거리 = [] # 장애물별 거리 목록
+for x, y, r in 장애물들:
+중심 = np.array([x, y]) # 장애물 중심
+d = np.minimum(선분_거리(바닥, 팔꿈치, 중심), # m
+선분_거리(팔꿈치, 손끝, 중심))
+거리.append(d - r - 링크_반지름)
+return np.min(거리, axis=0)
+@@ to
+링크_반지름 = 0.02 # m. 팔 막대의 두께(반지름)
+장애물들 = np.array([[0.45, 0.30, 0.10], # (x, y, 반지름) m
+                    [-0.20, 0.45, 0.10],
+                    [0.10, -0.45, 0.12]])
+def 여유(q):
+    팔꿈치, 손끝 = 관절_점들(q) # 순기구학
+    바닥 = np.zeros_like(팔꿈치) # 어깨 (0, 0)
+    거리 = [] # 장애물별 거리 목록
+    for x, y, r in 장애물들:
+        중심 = np.array([x, y]) # 장애물 중심
+        d = np.minimum(선분_거리(바닥, 팔꿈치, 중심), # m
+                       선분_거리(팔꿈치, 손끝, 중심))
+        거리.append(d - r - 링크_반지름)
+    return np.min(거리, axis=0)
+@@ end
+@@ fix formula picture 순기구학 상자의 두 식
+팔꿈치 = L₁(cos q₁, sin q₁)
+손끝 = 팔꿈치 + L₂(cos(q₁+q₂), sin(q₁+q₂))
+@@ to
+\[
+\text{팔꿈치} = L_1(\cos q_1, \sin q_1)
+\]
+\[
+\text{손끝} = \text{팔꿈치} + L_2(\cos(q_1+q_2), \sin(q_1+q_2))
+\]
+@@ end
+
+@ 20
+
+@ 21
+@@ picture
+@@ same path 16
+@@ fix spacing picture 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+ab, ap = b - a, 점 - a # AB, AP 화살표
+t = np.clip(np.sum(ap * ab, axis=-1) # 발의 비율 t(0~1)
+/ np.maximum(np.sum(ab * ab, axis=-1), 1e-12), 0, 1)
+return np.linalg.norm(ap - t[..., None] * ab, axis=-1)
+@@ to
+ab, ap = b - a, 점 - a # AB, AP 화살표
+t = np.clip(np.sum(ap * ab, axis=-1) # 발의 비율 t(0~1)
+            / np.maximum(np.sum(ab * ab, axis=-1), 1e-12), 0, 1)
+return np.linalg.norm(ap - t[..., None] * ab, axis=-1)
+@@ end
+@@ fix formula picture 수식 상자의 두 식
+t = (AP · AB) ÷ |AB|², t를 0~1로 자름
+거리 = |AP − t·AB|
+@@ to
+\(t = (AP \cdot AB) \div |AB|^2\), t를 0~1로 자름
+\[
+\text{거리} = |AP - t \cdot AB|
+\]
+@@ end
+
+@ 22
+@@ same path 17
+
+@ 23
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+def 충돌(q) -> bool:
+return bool(여유(q) < 0)
+def 선분_충돌(q1, q2, 간격=0.02): # rad
+개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1 # 검사할 자세 수
+t = np.linspace(0, 1, 개수)[:, None] # 0~1 사이 비율들
+return bool((여유(q1 + t * (q2 - q1)) < 0).any())
+@@ to
+def 충돌(q) -> bool:
+    return bool(여유(q) < 0)
+def 선분_충돌(q1, q2, 간격=0.02): # rad
+    개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1 # 검사할 자세 수
+    t = np.linspace(0, 1, 개수)[:, None] # 0~1 사이 비율들
+    return bool((여유(q1 + t * (q2 - q1)) < 0).any())
+@@ end
+
+@ 24
+
+@ 25
+@@ same path 19
+
+@ 26
+
+@ 27
+
+@ 28
+@@ same path 22
+
+@ 29
+@@ fix formula context 부풀리기 조건의 식
+통과(p) ⇔ d(p) > r
+@@ to
+\[
+\text{통과}(p) \Leftrightarrow d(p) > r
+\]
+@@ end
+
+@ 30
+@@ fix formula context 두 줄로 나뉜 식을 하나로 이음
+팔꿈치 = L₁(cos q₁, sin q₁)
+손끝 = 팔꿈치 + L₂(cos(q₁+q₂),
+sin(q₁+q₂))
+@@ to
+\[
+\text{팔꿈치} = L_1(\cos q_1, \sin q_1)
+\]
+\[
+\text{손끝} = \text{팔꿈치} + L_2(\cos(q_1+q_2), \sin(q_1+q_2))
+\]
+@@ end
+
+@ 31
+@@ fix formula context 수식 상자의 두 식
+t = (AP · AB) ÷ |AB|², t를 0~1로 자름
+거리 = |AP − t·AB|
+@@ to
+\(t = (AP \cdot AB) \div |AB|^2\), t를 0~1로 자름
+\[
+\text{거리} = |AP - t \cdot AB|
+\]
+@@ end
+
+@ 32
+
+@ 33
+@@ same path 23
+
+@ 34
+@@ same path 24
+
+@ 35
+
+@ 36
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+걸음 = {시작: 0} # 칸 → 시작에서 걸음 수
+줄 = deque([시작]) # 먼저 들어온 칸부터 꺼내는 줄
+while 줄:
+r, c = 줄.popleft() # 꺼낸 칸(행, 열)
+for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]: # 네 방향
+다음 = (r + dr, c + dc) # 이웃 칸
+if 0 <= 다음[0] < 행수 and 0 <= 다음[1] < 열수 \
+and 지도[다음[0]][다음[1]] != "#" and 다음 not in 걸음:
+걸음[다음] = 걸음[(r, c)] + 1
+줄.append(다음)
+@@ to
+걸음 = {시작: 0} # 칸 → 시작에서 걸음 수
+줄 = deque([시작]) # 먼저 들어온 칸부터 꺼내는 줄
+while 줄:
+    r, c = 줄.popleft() # 꺼낸 칸(행, 열)
+    for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]: # 네 방향
+        다음 = (r + dr, c + dc) # 이웃 칸
+        if 0 <= 다음[0] < 행수 and 0 <= 다음[1] < 열수 \
+                and 지도[다음[0]][다음[1]] != "#" and 다음 not in 걸음:
+            걸음[다음] = 걸음[(r, c)] + 1
+            줄.append(다음)
+@@ end
+
+@ 37
+@@ picture
+@@ fix spacing picture 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+# (행 이동, 열 이동, 비용)
+이웃들 = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+(1, 1, 2**0.5), (1, -1, 2**0.5), (-1, 1, 2**0.5), (-1, -1, 2**0.5)]
+def 갈_수_있는_이웃(통과, 칸):
+i, j = 칸 # 지금 칸
+for di, dj, 비용 in 이웃들:
+a, b = i + di, j + dj # 이웃 칸
+if 0 <= a < 통과.shape[0] and 0 <= b < 통과.shape[1] and 통과[a, b] \
+and 통과[i + di, j] and 통과[i, j + dj]:
+yield (a, b), 비용
+@@ to
+# (행 이동, 열 이동, 비용)
+이웃들 = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+        (1, 1, 2**0.5), (1, -1, 2**0.5), (-1, 1, 2**0.5), (-1, -1, 2**0.5)]
+def 갈_수_있는_이웃(통과, 칸):
+    i, j = 칸 # 지금 칸
+    for di, dj, 비용 in 이웃들:
+        a, b = i + di, j + dj # 이웃 칸
+        if 0 <= a < 통과.shape[0] and 0 <= b < 통과.shape[1] and 통과[a, b] \
+                and 통과[i + di, j] and 통과[i, j + dj]:
+            yield (a, b), 비용
+@@ end
+
+@ 38
+@@ same path 27
+
+@ 39
+@@ same path 28
+
+@ 40
+@@ fix formula context 수식 상자의 두 식
+옥타일 = max(Δi, Δj) + (√2 − 1) · min(Δi, Δj)
+맨해튼 = Δi + Δj
+@@ to
+\[
+\text{옥타일} = \max(\Delta i, \Delta j) + (\sqrt{2} - 1) \cdot \min(\Delta i, \Delta j)
+\]
+\[
+\text{맨해튼} = \Delta i + \Delta j
+\]
+@@ end
+
+@ 41
+@@ same path 30
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+비용 = np.full(통과.shape, np.inf) # g: 처음엔 모두 무한대
+비용[시작] = 0.0
+부모, 더미 = {시작: None}, [(0.0, 시작)] # 앞 칸 표, 힙
+while 더미:
+_, 칸 = heapq.heappop(더미) # 꺼낸 칸
+if 펼침[칸]:
+continue # 더 싼 길로 이미 펼친 칸
+펼침[칸] = True
+if 칸 == 목표:
+... 부모를 거슬러 경로를 만들어 돌려준다
+for 다음, 한걸음 in 갈_수_있는_이웃(통과, 칸):
+새_비용 = 비용[칸] + (1.0 if 방법 == "BFS" else 한걸음) # g
+if 새_비용 < 비용[다음]:
+비용[다음], 부모[다음] = 새_비용, 칸
+h = 휴리스틱(다음, 목표) if 방법 == "A*" else 0.0
+heapq.heappush(더미, (새_비용 + 가중치 * h, 다음))
+@@ to
+비용 = np.full(통과.shape, np.inf) # g: 처음엔 모두 무한대
+비용[시작] = 0.0
+부모, 더미 = {시작: None}, [(0.0, 시작)] # 앞 칸 표, 힙
+while 더미:
+    _, 칸 = heapq.heappop(더미) # 꺼낸 칸
+    if 펼침[칸]:
+        continue # 더 싼 길로 이미 펼친 칸
+    펼침[칸] = True
+    if 칸 == 목표:
+        ... 부모를 거슬러 경로를 만들어 돌려준다
+    for 다음, 한걸음 in 갈_수_있는_이웃(통과, 칸):
+        새_비용 = 비용[칸] + (1.0 if 방법 == "BFS" else 한걸음) # g
+        if 새_비용 < 비용[다음]:
+            비용[다음], 부모[다음] = 새_비용, 칸
+            h = 휴리스틱(다음, 목표) if 방법 == "A*" else 0.0
+            heapq.heappush(더미, (새_비용 + 가중치 * h, 다음))
+@@ end
+
+@ 42
+
+@ 43
+@@ same path 31
+
+@ 44
+@@ same path 32
+
+@ 45
+@@ same path 33
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+# 목표에서 출발해 끝까지 펼치면 모든 칸의 '진짜 남은 거리'를 안다
+# 칸마다 진짜 남은 거리
+남은, _ = 탐색(통과, 목표, None, "다익스트라")
+for 이름, 휴리스틱 in [("옥타일", 옥타일), ("맨해튼", 맨해튼)]:
+# 칸마다 어림값
+h = np.array([휴리스틱(tuple(c), 목표) for c in 칸들])
+넘침 = h > 남은[갈수있음] + 1e-9 # 크게 어림한 칸(True)
+@@ to
+# 목표에서 출발해 끝까지 펼치면 모든 칸의 '진짜 남은 거리'를 안다
+# 칸마다 진짜 남은 거리
+남은, _ = 탐색(통과, 목표, None, "다익스트라")
+for 이름, 휴리스틱 in [("옥타일", 옥타일), ("맨해튼", 맨해튼)]:
+    # 칸마다 어림값
+    h = np.array([휴리스틱(tuple(c), 목표) for c in 칸들])
+    넘침 = h > 남은[갈수있음] + 1e-9 # 크게 어림한 칸(True)
+@@ end
+@@ fix formula context 허용성의 식
+h(n) ≤ h*(n) (모든 칸 n)
+@@ to
+\[
+h(n) \le h^*(n) \quad (\text{모든 칸 } n)
+\]
+@@ end
+
+@ 46
+
+@ 47
+@@ fix formula context 가중 A*의 식
+가중 A*: f = g + w · h
+@@ to
+가중 A*: \(f = g + w \cdot h\)
+@@ end
+
+@ 48
+@@ same path 35
+
+@ 49
+
+@ 50
+
+@ 51
+@@ same path 38
+
+@ 52
+@@ fix formula context 길이의 합 g의 식
+g(이웃) = g(칸) + 한 걸음 비용
+@@ to
+\[
+g(\text{이웃}) = g(\text{칸}) + \text{한 걸음 비용}
+\]
+@@ end
+
+@ 53
+@@ fix formula context A*와 가중 A*의 식
+우선순위 f = g + h
+가중 A*: f = g + w · h
+@@ to
+\[
+\text{우선순위 } f = g + h
+\]
+\[
+\text{가중 A*: } f = g + w \cdot h
+\]
+@@ end
+
+@ 54
+@@ fix formula context 두 줄로 나뉜 옥타일 식을 하나로 이음
+옥타일 = max(Δi, Δj) + (√2 − 1) ·
+min(Δi, Δj)
+맨해튼 = Δi + Δj
+허용성: h(n) ≤ h*(n)
+@@ to
+\[
+\text{옥타일} = \max(\Delta i, \Delta j) + (\sqrt{2} - 1) \cdot \min(\Delta i, \Delta j)
+\]
+\[
+\text{맨해튼} = \Delta i + \Delta j
+\]
+\[
+\text{허용성: } h(n) \le h^*(n)
+\]
+@@ end
+
+@ 55
+
+@ 56
+@@ same path 39
+
+@ 57
+@@ same path 40
+
+@ 58
+@@ picture
+@@ fix formula picture 수식 상자의 식
+U(x) = ½·k·|x − x_목표|² + ½·η·(1/d − 1/d₀)²
+@@ to
+\[
+U(x) = \tfrac{1}{2} \cdot k \cdot |x - x_{\text{목표}}|^2 + \tfrac{1}{2} \cdot \eta \cdot (1/d - 1/d_0)^2
+\]
+@@ end
+
+@ 59
+@@ picture
+@@ fix formula picture 수식 상자의 식
+−∇U(x) = k·(x_목표 − x) + η·(1/d − 1/d₀)·(1/d²)·n̂
+@@ to
+\[
+-\nabla U(x) = k \cdot (x_{\text{목표}} - x) + \eta \cdot (1/d - 1/d_0) \cdot (1/d^2) \cdot \hat{n}
+\]
+@@ end
+
+@ 60
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+당김, 밂, 밂_범위 = 1.0, 0.02, 0.4 # k, η, d₀(m)
+def 퍼텐셜(위치):
+U = 0.5 * 당김 * np.sum((위치 - 목표) ** 2) # 그릇
+d, _ = 벽까지(위치) # m
+if d < 밂_범위:
+U += 0.5 * 밂 * (1 / max(d, 1e-3) - 1 / 밂_범위) ** 2
+return U
+def 내리막(위치):
+힘 = 당김 * (목표 - 위치) # 끌기
+d, 바깥 = 벽까지(위치) # d, n̂
+if d < 밂_범위:
+d = max(d, 1e-3) # 0 나누기 막기
+힘 = 힘 + 밂 * (1 / d - 1 / 밂_범위) / d**2 * 바깥 # 밀기
+return 힘
+@@ to
+당김, 밂, 밂_범위 = 1.0, 0.02, 0.4 # k, η, d₀(m)
+def 퍼텐셜(위치):
+    U = 0.5 * 당김 * np.sum((위치 - 목표) ** 2) # 그릇
+    d, _ = 벽까지(위치) # m
+    if d < 밂_범위:
+        U += 0.5 * 밂 * (1 / max(d, 1e-3) - 1 / 밂_범위) ** 2
+    return U
+def 내리막(위치):
+    힘 = 당김 * (목표 - 위치) # 끌기
+    d, 바깥 = 벽까지(위치) # d, n̂
+    if d < 밂_범위:
+        d = max(d, 1e-3) # 0 나누기 막기
+        힘 = 힘 + 밂 * (1 / d - 1 / 밂_범위) / d**2 * 바깥 # 밀기
+    return 힘
+@@ end
+
+@ 61
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+주기 = 0.01 # 벽 근처는 비탈이 가팔라서 잘게 걷는다
+위치 = 시작.copy() # (0, 1)에서 출발
+for _ in range(6000): # 60초 동안 내리막을 따라 굴러간다
+위치 = 위치 + 속도_제한(내리막(위치)) * 주기 # 0.01초 한 걸음
+# 1cm 둘레 여덟 점
+둘레 = [위치 + 0.01 * np.array([np.cos(a), np.sin(a)])
+for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
+@@ to
+주기 = 0.01 # 벽 근처는 비탈이 가팔라서 잘게 걷는다
+위치 = 시작.copy() # (0, 1)에서 출발
+for _ in range(6000): # 60초 동안 내리막을 따라 굴러간다
+    위치 = 위치 + 속도_제한(내리막(위치)) * 주기 # 0.01초 한 걸음
+# 1cm 둘레 여덟 점
+둘레 = [위치 + 0.01 * np.array([np.cos(a), np.sin(a)])
+      for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
+@@ end
+
+@ 62
+
+@ 63
+@@ same path 45
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+남은, _ = 탐색(통과, 칸(목표), None, "다익스트라") # 목표에서 끝까지 펼친 '남은 거리'
+현재, 길 = 칸(시작), [칸(시작)] # 지금 칸, 지나온 칸 목록
+while 남은[현재] > 0:
+# 남은 거리가 가장 작은 이웃
+현재 = min((다음 for 다음, _ in 갈_수_있는_이웃(통과, 현재)), key=lambda c: 남은[c])
+길.append(현재)
+@@ to
+남은, _ = 탐색(통과, 칸(목표), None, "다익스트라") # 목표에서 끝까지 펼친 '남은 거리'
+현재, 길 = 칸(시작), [칸(시작)] # 지금 칸, 지나온 칸 목록
+while 남은[현재] > 0:
+    # 남은 거리가 가장 작은 이웃
+    현재 = min((다음 for 다음, _ in 갈_수_있는_이웃(통과, 현재)), key=lambda c: 남은[c])
+    길.append(현재)
+@@ end
+
+@ 64
+
+@ 65
+@@ same path 46
+
+@ 66
+@@ same path 47
+@@ fix formula context 칸 수의 식
+칸 수 = 180ᵈ
+@@ to
+\[
+\text{칸 수} = 180^d
+\]
+@@ end
+
+@ 67
+@@ same path 48
+
+@ 68
+@@ same path 49
+@@ fix formula context RRT 한 걸음의 식
+새점 = 가까운 + (표본 − 가까운) ÷ |표본 − 가까운| × 걸음
+@@ to
+\[
+\text{새점} = \text{가까운} + (\text{표본} - \text{가까운}) \div |\text{표본} - \text{가까운}| \times \text{걸음}
+\]
+@@ end
+
+@ 69
+
+@ 70
+@@ same path 50
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+for 반복 in range(1, 최대_반복 + 1):
+# 뽑은 자세(rad)
+표본 = 목표 if 생성기.random() < 목표_쪽 else 생성기.uniform(하한, 상한)
+배열 = np.array(점들) # 나무 점들
+거리 = np.linalg.norm(배열 - 표본, axis=1) # 점마다 거리
+i = int(np.argmin(거리)) # 가까운 점 번호
+# 새 점
+새점 = 표본 if 거리[i] <= 걸음 else 배열[i] + (표본 - 배열[i]) / 거리[i] * 걸음
+if not 선분_충돌(배열[i], 새점):
+점들.append(새점)
+부모.append(i)
+if np.linalg.norm(새점 - 목표) <= 걸음 and not 선분_충돌(새점, 목표):
+점들.append(목표)
+부모.append(len(점들) - 2)
+return 거슬러_잇기(점들, 부모, len(점들) - 1), np.array(점들), 부모, 반복
+@@ to
+for 반복 in range(1, 최대_반복 + 1):
+    # 뽑은 자세(rad)
+    표본 = 목표 if 생성기.random() < 목표_쪽 else 생성기.uniform(하한, 상한)
+    배열 = np.array(점들) # 나무 점들
+    거리 = np.linalg.norm(배열 - 표본, axis=1) # 점마다 거리
+    i = int(np.argmin(거리)) # 가까운 점 번호
+    # 새 점
+    새점 = 표본 if 거리[i] <= 걸음 else 배열[i] + (표본 - 배열[i]) / 거리[i] * 걸음
+    if not 선분_충돌(배열[i], 새점):
+        점들.append(새점)
+        부모.append(i)
+        if np.linalg.norm(새점 - 목표) <= 걸음 and not 선분_충돌(새점, 목표):
+            점들.append(목표)
+            부모.append(len(점들) - 2)
+            return 거슬러_잇기(점들, 부모, len(점들) - 1), np.array(점들), 부모, 반복
+@@ end
+
+@ 71
+@@ same path 51
+
+@ 72
+@@ same path 52
+
+@ 73
+
+@ 74
+@@ same path 54
+
+@ 75
+@@ picture
+@@ fix table pdftotext 줄이 섞인 표를 행마다 다시 씀(pdftotext -layout과 그림으로 확인)
+@@ page
+@@ to
+직접 실행 10분
+먼저 예상하고 돌린 뒤 비교한다. 실습판 lab18a, lab18b를 고치지 않고 그대로 돌린다.
+할 일 | 파일 | 명령(PowerShell) | 먼저 예상 | 확인 | 안 될 때
+퍼텐셜 출발점 넷((0.0, 1.0), (0.0, 2.3), (1.5, 2.2), (2.5, 0.0))에서 60초 굴리기 | lab18a_potential_starts.py (b08과 같은 걷기, 출발점만 넷) | uv run python lab18a_potential_starts.py | ㄷ자 밖에서 출발하면 갇힐까? | 줄마다 '목표까지' 거리 | ModuleNotFoundError: 13장 폴더 안에서 실행
+PRM 표본 수를 30, 100, 300으로 | lab18b_prm_rrt.py (PRM 세 줄) | uv run python lab18b_prm_rrt.py | 표본이 적으면 길은 길어질까? 못 찾을까? | PRM 줄의 간선 수·경로 길이 | 숫자가 책과 다르면 아래 줄
+RRT 걸음을 0.1, 0.2, 0.4rad로 | lab18b_prm_rrt.py (RRT 세 줄, 같은 실행) | uv run python lab18b_prm_rrt.py | 걸음이 크면 뽑는 횟수와 나무 점은? | RRT 줄의 횟수·점 수·길이 | 숫자가 책과 다르면 아래 줄
+숫자는 책과 끝자리가 다를 수 있다(무작위 수를 내는 라이브러리 판이 다르면 같은 시드도 다른 수를 낸다). 같은 경향인지 본다.
+18차시 · 직접 실행 · 예제 examples\vol3\13-path-planning · 두 파일 모두 1초 안
+@@ end
+
+@ 76
+@@ same path 56
+
+@ 77
+@@ same path 57
+
+@ 78
+@@ fix formula context 퍼텐셜 높이의 식
+U(x) = ½·k·|x − x_목표|² + ½·η·(1/d − 1/d₀)²
+@@ to
+\[
+U(x) = \tfrac{1}{2} \cdot k \cdot |x - x_{\text{목표}}|^2 + \tfrac{1}{2} \cdot \eta \cdot (1/d - 1/d_0)^2
+\]
+@@ end
+
+@ 79
+@@ fix formula context 두 줄로 나뉜 식을 하나로 이음
+−∇U(x) = k·(x_목표 − x)
++ η·(1/d − 1/d₀)·(1/d²)·n̂
+@@ to
+\[
+-\nabla U(x) = k \cdot (x_{\text{목표}} - x) + \eta \cdot (1/d - 1/d_0) \cdot (1/d^2) \cdot \hat{n}
+\]
+@@ end
+
+@ 80
+@@ fix formula context 칸 수의 식
+칸 수 = 180ᵈ
+@@ to
+\[
+\text{칸 수} = 180^d
+\]
+@@ end
+
+@ 81
+@@ fix formula context RRT 한 걸음의 식
+새점 = 가까운 + (표본 − 가까운) ÷ |표본 − 가까운| × 걸음
+@@ to
+\[
+\text{새점} = \text{가까운} + (\text{표본} - \text{가까운}) \div |\text{표본} - \text{가까운}| \times \text{걸음}
+\]
+@@ end
+
+@ 82
+
+@ 83
+
+@ 84
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+def 지름길(경로, 선분_충돌, 생성기, 시도=200):
+경로 = np.array(경로, dtype=float)
+for _ in range(시도):
+i, j = sorted(생성기.choice(len(경로), size=2, replace=False))
+if j - i >= 2 and not 선분_충돌(경로[i], 경로[j]):
+경로 = np.concatenate([경로[:i + 1], 경로[j:]])
+return 경로
+@@ to
+def 지름길(경로, 선분_충돌, 생성기, 시도=200):
+    경로 = np.array(경로, dtype=float)
+    for _ in range(시도):
+        i, j = sorted(생성기.choice(len(경로), size=2, replace=False))
+        if j - i >= 2 and not 선분_충돌(경로[i], 경로[j]):
+            경로 = np.concatenate([경로[:i + 1], 경로[j:]])
+    return 경로
+@@ end
+
+@ 85
+@@ fix formula context 3차 스플라인의 식
+구간 k: q(s) = aₖ + bₖ·s + cₖ·s² + dₖ·s³
+@@ to
+\[
+\text{구간 } k: \quad q(s) = a_k + b_k \cdot s + c_k \cdot s^2 + d_k \cdot s^3
+\]
+@@ end
+
+@ 86
+
+@ 87
+
+@ 88
+
+@ 89
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+def 사다리꼴(거리, v최대, a최대):
+"""멈춤 → 가속 → 등속 → 감속 → 멈춤."""
+가속_시간 = v최대 / a최대
+if 거리 < v최대 * 가속_시간: # 삼각형
+가속_시간 = np.sqrt(거리 / a최대)
+v최대 = a최대 * 가속_시간
+등속_시간 = (거리 - v최대 * 가속_시간) / v최대
+총시간 = 2 * 가속_시간 + 등속_시간
+...
+@@ to
+def 사다리꼴(거리, v최대, a최대):
+    """멈춤 → 가속 → 등속 → 감속 → 멈춤."""
+    가속_시간 = v최대 / a최대
+    if 거리 < v최대 * 가속_시간: # 삼각형
+        가속_시간 = np.sqrt(거리 / a최대)
+        v최대 = a최대 * 가속_시간
+    등속_시간 = (거리 - v최대 * 가속_시간) / v최대
+    총시간 = 2 * 가속_시간 + 등속_시간
+    ...
+@@ end
+
+@ 90
+@@ picture
+@@ fix formula picture 수식 상자 둘의 식
+d ≥ v²/a: T = d/v + v/a
+@@ to
+\[
+d \ge v^2/a: \quad T = d/v + v/a
+\]
+@@ end
+@@ fix formula picture
+d < v²/a: T = 2√(d/a)
+@@ to
+\[
+d < v^2/a: \quad T = 2\sqrt{d/a}
+\]
+@@ end
+
+@ 91
+
+@ 92
+
+@ 93
+
+@ 94
+@@ picture
+@@ fix spacing picture 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+def 멈추며_가는_궤적(경유점들, v최대, a최대):
+구간들 = [(a, b, *사다리꼴(np.linalg.norm(b - a), v최대, a최대))
+for a, b in zip(경유점들[:-1], 경유점들[1:])]
+시작_시각 = np.concatenate([[0], np.cumsum([구간[2] for 구간 in 구간들])])
+def 자세(t):
+k = min(int(np.searchsorted(시작_시각, t, side="right")) - 1, len(구간들) - 1)
+a, b, _, 간_거리 = 구간들[max(k, 0)]
+비율 = 간_거리(t - 시작_시각[max(k, 0)]) / max(np.linalg.norm(b - a), 1e-12)
+return a + 비율 * (b - a)
+return float(시작_시각[-1]), 자세
+@@ to
+def 멈추며_가는_궤적(경유점들, v최대, a최대):
+    구간들 = [(a, b, *사다리꼴(np.linalg.norm(b - a), v최대, a최대))
+           for a, b in zip(경유점들[:-1], 경유점들[1:])]
+    시작_시각 = np.concatenate([[0], np.cumsum([구간[2] for 구간 in 구간들])])
+    def 자세(t):
+        k = min(int(np.searchsorted(시작_시각, t, side="right")) - 1, len(구간들) - 1)
+        a, b, _, 간_거리 = 구간들[max(k, 0)]
+        비율 = 간_거리(t - 시작_시각[max(k, 0)]) / max(np.linalg.norm(b - a), 1e-12)
+        return a + 비율 * (b - a)
+    return float(시작_시각[-1]), 자세
+@@ end
+
+@ 95
+
+@ 96
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+곡선, _ = 안전한_스플라인(지름길(날것, 선분_충돌, np.random.default_rng(1)),
+lambda 점들: bool((여유(점들) < 0).any()))
+팔꿈치들, 손끝들 = 관절_점들(곡선) # 앞 과정 3장 순기구학
+행렬식 = np.array([np.linalg.det(야코비안2(q)) for q in 곡선]) # 0.4 × 0.3 × sin(팔꿈치)
+@@ to
+곡선, _ = 안전한_스플라인(지름길(날것, 선분_충돌, np.random.default_rng(1)),
+                       lambda 점들: bool((여유(점들) < 0).any()))
+팔꿈치들, 손끝들 = 관절_점들(곡선) # 앞 과정 3장 순기구학
+행렬식 = np.array([np.linalg.det(야코비안2(q)) for q in 곡선]) # 0.4 × 0.3 × sin(팔꿈치)
+@@ end
+@@ fix formula context 행렬식의 식
+det J = L₁·L₂·sin q₂
+@@ to
+\[
+\det J = L_1 \cdot L_2 \cdot \sin q_2
+\]
+@@ end
+
+@ 97
+
+@ 98
+
+@ 99
+
+@ 100
+
+@ 101
+
+@ 102
+
+@ 103
+
+@ 104
+@@ fix formula context 3차 스플라인의 식
+q(s) = aₖ + bₖ·s + cₖ·s² + dₖ·s³
+@@ to
+\[
+q(s) = a_k + b_k \cdot s + c_k \cdot s^2 + d_k \cdot s^3
+\]
+@@ end
+
+@ 105
+@@ fix formula context 양 끝 조건의 두 식
+dq/ds = 0 (양 끝)
+dq/dt = dq/ds × ds/dt
+@@ to
+\[
+dq/ds = 0 \quad (\text{양 끝})
+\]
+\[
+dq/dt = dq/ds \times ds/dt
+\]
+@@ end
+
+@ 106
+@@ fix formula context 점 개수의 식
+점 개수 = (n − 1) · 2ᵏ + 1
+@@ to
+\[
+\text{점 개수} = (n - 1) \cdot 2^k + 1
+\]
+@@ end
+
+@ 107
+@@ fix formula context 사다리꼴 속도의 식
+d ≥ v²/a 일 때
+T = d/v + v/a
+@@ to
+\(d \ge v^2/a\) 일 때
+\[
+T = d/v + v/a
+\]
+@@ end
+
+@ 108
+@@ fix formula context 삼각형 속도의 식
+d < v²/a 일 때
+T = 2√(d/a)
+꼭대기 속도 = √(a·d)
+@@ to
+\(d < v^2/a\) 일 때
+\[
+T = 2\sqrt{d/a}
+\]
+\[
+\text{꼭대기 속도} = \sqrt{a \cdot d}
+\]
+@@ end
+
+@ 109
+@@ fix formula context 휘는 곳의 가속의 두 식
+a = v² · κ
+v ≤ √(a최대 / κ)
+@@ to
+\[
+a = v^2 \cdot \kappa
+\]
+\[
+v \le \sqrt{a_{\text{최대}} / \kappa}
+\]
+@@ end
+
+@ 110
+@@ fix formula context 순기구학의 두 식
+팔꿈치 = L₁(cos q₁, sin q₁)
+손끝 = 팔꿈치 + L₂(cos(q₁+q₂), sin(q₁+q₂))
+@@ to
+\[
+\text{팔꿈치} = L_1(\cos q_1, \sin q_1)
+\]
+\[
+\text{손끝} = \text{팔꿈치} + L_2(\cos(q_1+q_2), \sin(q_1+q_2))
+\]
+@@ end
+
+@ 111
+@@ fix formula context 특이점의 식
+det J = L₁ · L₂ · sin q₂
+@@ to
+\[
+\det J = L_1 \cdot L_2 \cdot \sin q_2
+\]
+@@ end
+
+@ 112
+
+@ 113
+
+@ 114
+@@ fix formula context 야코비안의 근사식
+Δx ≈ J · Δq
+@@ to
+\(\Delta x \approx J \cdot \Delta q\)
+@@ end
+
+@ 115
+@@ fix formula context 순기구학의 두 식
+팔꿈치 = L₁(cos q₁, sin q₁)
+손끝 = 팔꿈치 + L₂(cos(q₁+q₂), sin(q₁+q₂))
+@@ to
+\[
+\text{팔꿈치} = L_1(\cos q_1, \sin q_1)
+\]
+\[
+\text{손끝} = \text{팔꿈치} + L_2(\cos(q_1+q_2), \sin(q_1+q_2))
+\]
+@@ end
+
+@ 116
+@@ picture
+@@ fix formula picture 역기구학 상자의 두 식
+cos q₂ = (x² + y² − L₁² − L₂²) ÷ (2·L₁·L₂)
+q₁ = atan2(y, x) − atan2(L₂ sin q₂, L₁ + L₂ cos q₂)
+@@ to
+\[
+\cos q_2 = (x^2 + y^2 - L_1^2 - L_2^2) \div (2 \cdot L_1 \cdot L_2)
+\]
+\[
+q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(L_2 \sin q_2, L_1 + L_2 \cos q_2)
+\]
+@@ end
+
+@ 117
+@@ picture
+@@ fix formula picture 두 줄로 나뉜 행렬을 하나의 식으로
+J = [ −L₁ sin q₁ − L₂ sin(q₁+q₂) −L₂ sin(q₁+q₂) ]
+[ L₁ cos q₁ + L₂ cos(q₁+q₂) L₂ cos(q₁+q₂) ]
+@@ to
+\[
+J = \begin{bmatrix} -L_1 \sin q_1 - L_2 \sin(q_1+q_2) & -L_2 \sin(q_1+q_2) \\ L_1 \cos q_1 + L_2 \cos(q_1+q_2) & L_2 \cos(q_1+q_2) \end{bmatrix}
+\]
+@@ end
+
+@ 118
+
+@ 119
+
+@ 120
+
+@ 121
+
+@ 122
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+길이들 = (0.30, 0.25, 0.15) # 링크 길이(m)
+팔_높이 = 0.45 # 탁자 윗면 0.4m보다 5cm 위
+기둥들 = [(0.40, 0.12, 0.045), (0.12, 0.40, 0.045), (0.42, -0.24, 0.045)]
+관절_한계 = np.deg2rad([[-170, 170], [-150, 150], [-150, 150]])
+시작_자세 = np.deg2rad([-70.0, 25.0, 35.0])
+목표_자세 = np.deg2rad([100.0, -115.0, 45.0])
+# MJCF 각도는 기본이 도(degree)
+범위 = [" ".join(f"{v:.0f}" for v in np.rad2deg(한계))
+for 한계 in 관절_한계] # <joint name="j1" range="-170 170"/>
+@@ to
+길이들 = (0.30, 0.25, 0.15) # 링크 길이(m)
+팔_높이 = 0.45 # 탁자 윗면 0.4m보다 5cm 위
+기둥들 = [(0.40, 0.12, 0.045), (0.12, 0.40, 0.045), (0.42, -0.24, 0.045)]
+관절_한계 = np.deg2rad([[-170, 170], [-150, 150], [-150, 150]])
+시작_자세 = np.deg2rad([-70.0, 25.0, 35.0])
+목표_자세 = np.deg2rad([100.0, -115.0, 45.0])
+# MJCF 각도는 기본이 도(degree)
+범위 = [" ".join(f"{v:.0f}" for v in np.rad2deg(한계))
+      for 한계 in 관절_한계] # <joint name="j1" range="-170 170"/>
+@@ end
+
+@ 123
+
+@ 124
+@@ fix spacing context 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+class 충돌검사기:
+def __init__(self, 여유=0.03): # 3cm보다 가까우면 부딪힌 것
+...
+self.짝들 = [(a, b) for a in 팔 for b in 기둥] + [(팔[0], 팔[2])]
+def 거리(self, q):
+self.검사_수 += 1
+self.데이터.qpos[:] = q
+mujoco.mj_kinematics(self.모델, self.데이터) # 위치만 계산
+return min(mujoco.mj_geomDistance(self.모델, self.데이터, a, b, 1.0, None)
+for a, b in self.짝들)
+def 충돌(self, q):
+return self.거리(q) < self.여유
+@@ to
+class 충돌검사기:
+    def __init__(self, 여유=0.03): # 3cm보다 가까우면 부딪힌 것
+        ...
+        self.짝들 = [(a, b) for a in 팔 for b in 기둥] + [(팔[0], 팔[2])]
+    def 거리(self, q):
+        self.검사_수 += 1
+        self.데이터.qpos[:] = q
+        mujoco.mj_kinematics(self.모델, self.데이터) # 위치만 계산
+        return min(mujoco.mj_geomDistance(self.모델, self.데이터, a, b, 1.0, None)
+                   for a, b in self.짝들)
+    def 충돌(self, q):
+        return self.거리(q) < self.여유
+@@ end
+
+@ 125
+
+@ 126
+
+@ 127
+
+@ 128
+
+@ 129
+@@ picture
+@@ fix spacing picture 코드의 들여쓰기를 수업 코드와 글자 자리로 되살림
+v최대, a최대 = 1.0, 2.0 # 관절 속도·가속 벡터 크기의 한계(rad/s, rad/s²)
+def 계획하기(씨앗=0, 여유=0.03):
+검사기 = 충돌검사기(여유)
+생성기 = np.random.default_rng(씨앗)
+날것, 나무, _, 반복 = RRT(시작_자세, 목표_자세, 검사기.선분_충돌,
+관절_한계[:, 0], 관절_한계[:, 1], 생성기, 걸음=0.3, 최대_반복=8000)
+짧게 = 지름길(날것, 검사기.선분_충돌, 생성기)
+총시간, 자세 = 멈추며_가는_궤적(짧게, v최대, a최대)
+@@ to
+v최대, a최대 = 1.0, 2.0 # 관절 속도·가속 벡터 크기의 한계(rad/s, rad/s²)
+def 계획하기(씨앗=0, 여유=0.03):
+    검사기 = 충돌검사기(여유)
+    생성기 = np.random.default_rng(씨앗)
+    날것, 나무, _, 반복 = RRT(시작_자세, 목표_자세, 검사기.선분_충돌,
+                        관절_한계[:, 0], 관절_한계[:, 1], 생성기, 걸음=0.3, 최대_반복=8000)
+    짧게 = 지름길(날것, 검사기.선분_충돌, 생성기)
+    총시간, 자세 = 멈추며_가는_궤적(짧게, v최대, a최대)
+@@ end
+
+@ 130
+
+@ 131
+
+@ 132
+
+@ 133
+
+@ 134
+
+@ 135
+
+@ 136
+
+@ 137
+
+@ 138
+
+@ 139
+@@ picture
+@@ fix formula picture 수식 상자의 식
+뒤처짐 = kv × q̇ ÷ kp
+@@ to
+\[
+\text{뒤처짐} = kv \times \dot{q} \div kp
+\]
+@@ end
+
+@ 140
+
+@ 141
+
+@ 142
+
+@ 143
+
+@ 144
+
+@ 145
+
+@ 146
+
+@ 147
+
+@ 148
+@@ fix formula context 도와 라디안의 식
+도 = 라디안 × 180 / π
+@@ to
+\[
+\text{도} = \text{라디안} \times 180 / \pi
+\]
+@@ end
+
+@ 149
+@@ fix formula context 짝 수의 식
+짝 수 = 팔 마디 수 × 기둥 수 + 1
+@@ to
+\[
+\text{짝 수} = \text{팔 마디 수} \times \text{기둥 수} + 1
+\]
+@@ end
+
+@ 150
+@@ fix formula context 부딪힘 판정의 식
+부딪힘 = min(거리) < 여유
+@@ to
+\[
+\text{부딪힘} = \min(\text{거리}) < \text{여유}
+\]
+@@ end
+
+@ 151
+@@ fix formula context 뒤처짐의 두 식
+kp · 뒤처짐 = kv · q̇
+뒤처짐 ≈ kv · q̇ ÷ kp
+@@ to
+\[
+kp \cdot \text{뒤처짐} = kv \cdot \dot{q}
+\]
+\[
+\text{뒤처짐} \approx kv \cdot \dot{q} \div kp
+\]
+@@ end
+
+@ 152
+@@ fix formula context kv를 정하는 식
+kv = 2 · dampratio · √(kp · I)
+@@ to
+\[
+kv = 2 \cdot \mathrm{dampratio} \cdot \sqrt{kp \cdot I}
+\]
+@@ end
+
+@ 153
+@@ fix formula context 비례의 식
+뒤처짐 ∝ kv ÷ kp ∝ 1 ÷ √kp
+@@ to
+\[
+\text{뒤처짐} \propto kv \div kp \propto 1 \div \sqrt{kp}
+\]
+@@ end
+
+@ 154
+
+@ 155
+
+@ 156
+
+@ 157

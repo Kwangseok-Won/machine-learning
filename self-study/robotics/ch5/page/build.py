@@ -9,8 +9,12 @@ R/ch5/notes.md (the study notes; each "## NN차시" section becomes one page sec
 R/en/05-ros2-basics/ (the English code, read at build time) and its outputs/ (verified stdout, figures),
 R/course-index/data.json (the class date of each session), and
 R/lab (the class code lab kit: one lab block per session; see R/lab/README.md).
-Adapted from R/ch4/page/build.py. This machine has no ROS 2 and no Docker, so most examples have no verified
-run here: their output is the one quoted from the manuscript or slides in notes.md (shown as plain text blocks).
+Adapted from R/ch4/page/build.py. ROS 2 and Docker run inside WSL on this machine (since 2026-12-01; the Windows side
+has neither). On 2026-12-02 (stage fix:ch56) every example of the English rewrite ran in the course image, one fresh
+container per example; outputs/container_runs.json lists the runs. A code block shows the container output with a
+note (RUN_NOTES) that compares it with the output quoted from the manuscript or slides in notes.md (the quoted blocks
+stay as plain text blocks). The node and launch files have no run of their own: their block points to the scripts
+that run them (RUN_BY).
 upstream_v3c05.txt lists the files of the textbook folder build-src/vol3/v3c05 (GitHub, fetched 2026-11-26), so the
 build links each English file to its textbook original without going online.
 """
@@ -51,8 +55,83 @@ NOTES_TEXT = {
 TEXT_MAP = {}
 # Korean helper file names used by the slides and notes -> English rewrite
 KO_FILES = {}  # filled from R/en/05-ros2-basics/README.md below
-# examples whose verified output comes from several runs: (command, output file)
-OUT_RUNS = {}
+# The container runs of 2026-12-02 (stage fix:ch56): file -> [{output, command, image, exit, ...}]
+RUNS = json.loads((OUTS / "container_runs.json").read_text(encoding="utf-8"))
+# host examples keep their Windows output as the main output (the class runs them on Windows)
+HOST = {"b23_practice_plot_host.py"}
+# node, launch and helper files that the example scripts run: their output is in the script's code block
+RUN_BY = {
+    "first_node.py": ["b04_run_first.sh"],
+    "int_field_publish.py": ["b07_msg_int.sh"],
+    "battery_publisher.py": ["b08_battery_pubsub.sh", "b18_package.sh", "b20_launch.sh"],
+    "battery_monitor.py": ["b08_battery_pubsub.sh", "b10_topic_cli.sh", "b18_package.sh", "b20_launch.sh"],
+    "motor_server.py": ["b13_service.sh"],
+    "motor_switch.py": ["b13_service.sh"],
+    "speed_limiter.py": ["b14_param_cli.sh"],
+    "move_server.py": ["b19_action.sh"],
+    "move_client.py": ["b19_action.sh"],
+    "battery_launch.py": ["b20_launch.sh"],
+    "sensor_node.py": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh"],
+    "judge_node.py": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh", "b26_replay.sh"],
+    "simulator_node.py": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh"],
+    "point_robot_launch.py": ["b21_practice_check.sh", "b22_practice_gains.sh", "b25_record.sh"],
+    "log_node.py": ["b24_log_levels.sh"],
+    "bag_view.py": ["b25_record.sh", "b26_replay.sh"],
+}
+# files that were not run, with the reason shown under the code
+NO_RUN = {
+    "b02_docker_run.sh": "호스트에서 이미지를 만들고(docker build) 컨테이너를 여는 명령이라 실행하지 않았습니다. 이 컴퓨터에는 "
+                         "수업 이미지가 이미 있어서, 이미지를 다시 만들지 않고 WSL의 docker run으로 다른 예제를 돌렸습니다.",
+    "b02_docker_run_windows.ps1": "Windows PowerShell에서 이미지를 만들고 컨테이너를 여는 명령이라 실행하지 않았습니다. 이 컴퓨터의 "
+                                  "Docker는 WSL 안에 있어서 같은 docker run 줄(--network none, 폴더를 /src에 연결)을 WSL에서 썼습니다.",
+}
+_SAME_MS = "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다."
+# what the container run shows next to the output quoted in notes.md (the Korean class version ran the same way
+# and printed the same numbers)
+RUN_NOTES = {
+    "b01_one_program.py": "원고와 슬라이드 5의 출력과 같고, 2026-11-24에 Windows의 Python 3.14에서 돌린 출력과 글자까지 같습니다.",
+    "b03_env_check.sh": "배포판, 파이썬 판, 통신 미들웨어는 원고와 같습니다. 패키지 수는 199개로 슬라이드 17과 같고 원고의 197개와 "
+                        "다릅니다. 이 수는 이미지에 깔린 패키지에 따라 달라집니다. 2026-12-01에 lyrical-sys 이미지에서 돌린 수업 판은 "
+                        "200개였습니다.",
+    "b04_run_first.sh": "원고와 슬라이드 20의 출력과 같습니다(다섯 줄).",
+    "b05_interface_show.sh": "칸(field) 줄은 원고 출력과 같습니다. 다른 점은 셋입니다. 메시지 타입 수가 188개로 슬라이드 27과 같고 원고의 "
+                             "172개와 다릅니다. 이 이미지의 Twist와 PointStamped 정의에는 원고 블록에 없는 설명 주석이 한 줄씩 있습니다. "
+                             "제목 줄(##)은 수업 판 스크립트의 문구라 원고 블록보다 깁니다.",
+    "b06_msg_python.py": _SAME_MS,
+    "b07_msg_int.sh": "결과는 원고, 슬라이드와 같습니다. 정수 1을 넣는 것은 되고, 발행할 때 C 코드의 검사(Assertion PyFloat_Check)에 "
+                      "걸려 프로세스가 상태 134로 끝나고, ROS_PYTHON_CHECK_FIELDS=1이면 넣는 순간 AssertionError가 납니다. 글이 다른 "
+                      "곳은 수업 판 스크립트 때문입니다. 원고는 sed로 Assertion 줄 앞의 파일 경로를 잘랐고, 수업 판은 자르지 않습니다. "
+                      "[stderr]의 Aborted 줄은 프로세스가 끝났을 때 bash가 찍은 줄입니다.",
+    "b08_battery_pubsub.sh": "원고와 슬라이드 37의 출력과 같습니다.",
+    "b09_name_rule.py": _SAME_MS + " [stderr]의 RuntimeWarning은 이름이 거절된 노드를 만들다 멈출 때 rclpy가 찍는 경고입니다. "
+                        "원고 블록에는 표준 출력만 있습니다.",
+    "b10_topic_cli.sh": _SAME_MS + " 평균 10Hz와 12.399999618530273도 같습니다.",
+    "b11_qos_reliability.py": _SAME_MS + " [stderr]의 WARN 한 줄은 QoS가 맞지 않는 구독자를 찾았을 때 ROS 2가 찍는 경고입니다. "
+                              "book_env.sh를 불러오지 않고 실행해서 시각(1970년부터 센 초)이 함께 찍혔습니다.",
+    "b12_qos_history.py": _SAME_MS,
+    "b13_service.sh": _SAME_MS,
+    "b14_param_cli.sh": _SAME_MS,
+    "b15_executor.py": "슬라이드 69의 출력과 같습니다(0.2초와 0.0초). 가장 긴 간격은 컴퓨터와 실행마다 조금씩 다릅니다.",
+    "b16_sim_time.py": _SAME_MS,
+    "b17_stamp.py": _SAME_MS,
+    "b18_package.sh": _SAME_MS + " 패키지 폴더의 파일 이름도 영문판의 이름입니다.",
+    "b19_action.sh": _SAME_MS + " 제목 줄(##) 셋은 수업 판 스크립트의 문구라 원고 블록과 다릅니다.",
+    "b20_launch.sh": _SAME_MS + " 수업 판 스크립트는 발행 노드의 줄도 함께 모아 찍어서(`grep \"^\\[battery\"`) 원고 블록보다 열 줄이 "
+                     "많고, 마지막 제목 줄의 문구도 다릅니다.",
+    "b21_practice_check.sh": "원고와 슬라이드 99의 출력과 같습니다.",
+    "b22_practice_gains.sh": _SAME_MS + " 이때 만든 CSV 세 개로 b23_practice_plot_host.py를 다시 돌렸습니다.",
+    "b24_log_levels.sh": "슬라이드 103, 104의 출력, 숫자와 같습니다(전체 176줄, 그 가운데 battery_logger 26줄, rcl 115줄, "
+                         "rmw_fastrtps_cpp 28줄). 내려받은 원고 사본에는 이 절이 없습니다.",
+    "b25_record.sh": "슬라이드 105의 숫자와 같습니다(mcap, 메시지 262개, 토픽마다 80, 80, 22, 80개). 녹화에 담긴 로그 줄은 슬라이드에 "
+                     "없던 출력입니다. 마지막 위치 [1.996 1.005]는 록스텝 재현(extra/lockstep_replay.py)의 이득 1.5 줄과 같습니다.",
+    "b26_replay.sh": "슬라이드 106의 숫자와 같습니다. 이득 1.5는 가장 큰 차이 0.000m/s, 이득 12는 20.927m/s이고, 7.9초 명령은 "
+                     "[0.031 -0.009]와 [0.247 -0.072]입니다.",
+    "extra/lockstep_replay.py": "2026-11-24에 Windows의 Python 3.14에서 돌린 출력과 글자까지 같습니다.",
+    "extra/extra_calcs.py": "2026-11-24에 Windows의 Python 3.14에서 돌린 출력과 글자까지 같습니다.",
+    "b23_practice_plot_host.py": "호스트(Windows)에서 돌리는 예제입니다. 2026-11-24에는 입력 CSV를 록스텝 재현으로 만들었습니다. "
+                                 "2026-12-02에 컨테이너의 b22_practice_gains.sh가 만든 CSV로 다시 돌렸더니 출력 글과 그림 "
+                                 "ros_point_robot.png가 바이트까지 같았습니다.",
+}
 # figures saved by the examples (in outputs/) with a Korean caption
 FIGS = {
     "b23_practice_plot_host.py": [("ros_point_robot.png", "점 로봇 세 노드의 기록을 호스트에서 그린 그림")],
@@ -232,6 +311,16 @@ def render_list(items) -> str:
     return "".join(out)
 
 
+def image_size(path: Path) -> tuple[int, int]:
+    """Width and height of a figure file: the IHDR chunk of a PNG, the logical screen of a GIF."""
+    head = path.read_bytes()[:24]
+    if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if head[:6] in (b"GIF87a", b"GIF89a"):
+        return int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    sys.exit(f"build.py: {path.name} is neither a PNG nor a GIF file")
+
+
 def render_table(rows) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], [c for c in cells[2:]]
@@ -332,7 +421,12 @@ class Page:
             # the id is the target of the lab blocks' file links (#code-<file>)
             html.append(f'<div class="code" id="{code_id(f)}" data-file="{CH}/{f}"></div>')
             for name, cap in FIGS.get(f, []):
-                html.append(f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" loading="lazy">'
+                # width and height keep the figure's place before the lazy picture arrives; without them a click in the
+                # contents list stops short of its section, because the figures on the way load and push the text down
+                # while the page is still scrolling
+                width, height = image_size(OUTS / name)
+                html.append(f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" width="{width}" height="{height}" '
+                            f'loading="lazy">'
                             f'<figcaption><code>{esc(name)}</code> {esc(cap)}</figcaption></figure>')
         return "\n".join(html)
 
@@ -608,6 +702,31 @@ def glossary_for(fname: str, source: str, rows):
     return picked
 
 
+def output_for(f: str, stem: str, helper: bool):
+    """(kind, output text, label) shown under the code of English file f.
+    container: the runs of container_runs.json, each after a "$ command" line; win: the Windows run in outputs/;
+    helper, runby (a script runs this file) and norun carry no output."""
+    runs = RUNS["runs"].get(f)
+    if runs and f not in HOST:
+        bad = [r["output"] for r in runs if r["exit"] != 0]
+        if bad:
+            sys.exit(f"build.py: container run failed for {f}: {bad} (show it as a failure or rerun it)")
+        images = sorted({r["image"] for r in runs})
+        text = "\n\n".join(f"$ {r['command']}\n" + read(OUTS / r["output"]).rstrip("\n") for r in runs)
+        return "container", text, (f"컨테이너 실행 결과 ({RUNS['date']}, WSL의 Docker, 수업 이미지 {', '.join(images)}에서 "
+                                   "영문판을 그대로 실행)")
+    if helper:
+        return "helper", "", "도우미 파일이라 따로 출력이 없습니다. 이 파일을 쓰는 스크립트의 출력을 보세요."
+    if f in RUN_BY:
+        return "runby", "", "이 파일은 아래 스크립트가 실행합니다. 컨테이너 실행의 출력은 그 코드 블록에 있습니다."
+    if f in NO_RUN:
+        return "norun", "", NO_RUN[f]
+    op = OUTS / f"{stem}.txt"
+    if op.is_file():
+        return "win", read(op).rstrip("\n"), "검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Windows, Python 3.14에서 영문판을 그대로 실행)"
+    sys.exit(f"build.py: no output, run or reason for {f} (container_runs.json, RUN_BY or NO_RUN)")
+
+
 def code_data(files):
     rows = parse_glossary()
     code, blocks, problems = {}, [], []
@@ -621,17 +740,8 @@ def code_data(files):
         source = read(p).rstrip("\n")
         m = re.match(r"# English rewrite of (\S+)", source)
         stem = p.stem
-        test = stem.startswith("test_")
         helper = stem in ("book_env", "make_package", "interface_package", "pointbot")  # loaded by other examples
-        if f in OUT_RUNS:
-            output = "\n\n".join(f"$ {cmd}\n" + read(OUTS / name).rstrip("\n") for cmd, name in OUT_RUNS[f])
-        elif test:
-            output = "$ python -m pytest test_v01_viewer.py test_v02_control_loop.py test_v03_v05.py\n" + read(OUTS / "pytest.txt").rstrip("\n")
-        elif helper:
-            output = ""
-        else:
-            op = OUTS / f"{stem}.txt"
-            output = read(op).rstrip("\n") if op.is_file() else ""
+        out_kind, output, label = output_for(f, stem, helper)
         saves = re.findall(r'(?:savefig|frame_grid)\([^)]*?"([^"]+\.(?:png|gif))"', source)
         # the first line names the class version in the course repository; the textbook original, when the textbook
         # folder has a file of that name, is linked from upstream_v3c05.txt
@@ -640,8 +750,12 @@ def code_data(files):
             "upstream": UPSTREAM + quote(original) if original in UPSTREAM_NAMES else "",
             "changed": f in CLASS_CHANGED,
             "helper": helper,
-            "role": "도우미 모듈" if helper else ("테스트" if test else "예제"),
+            "role": "도우미 모듈" if helper else "예제",
             "saves": ", ".join(saves),
+            "kind": out_kind,
+            "label": label,
+            "note": RUN_NOTES.get(f, ""),
+            "runby": RUN_BY.get(f, []),
             "glossary": glossary_for(f, source, rows),
         }
         if not m:
@@ -651,6 +765,12 @@ def code_data(files):
                 sys.exit(f"build.py: {f} contains </script")
             if text:
                 blocks.append(f'<script type="text/plain" data-code-{kind}="{CH}/{f}">\n{text}\n</script>')
+    # every run, note and runner named in the tables belongs to a code block on the page
+    for table, keys in (("RUN_NOTES", RUN_NOTES), ("container_runs.json", RUNS["runs"]), ("RUN_BY", RUN_BY),
+                        ("RUN_BY values", {s for v in RUN_BY.values() for s in v})):
+        off = sorted(set(keys) - set(files))
+        if off:
+            problems.append(f"{table} names files without a code block: {off}")
     if problems:
         sys.exit("build.py: " + "; ".join(problems))
     data = "{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in code.items()) + "\n}"
