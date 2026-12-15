@@ -1160,16 +1160,49 @@
 
 ## 클라우드 세션에서 이어 갈 때
 
-저장소가 비공개이므로 먼저 claude.ai/code에서 Claude GitHub App을 이 저장소에 설치하고, 브랜치 `self-study/handoff`를 고릅니다. 클라우드에서는 PC 파일(수업 저장소, `guide/lessons/`)에 접근할 수 없습니다. 그래서 로보틱스 구역 생성과 `verify.py` 검사는 할 수 없습니다.
+2026-12-15 03:41(UTC)에 시작한 클라우드 세션(예약 작업 `trig_01P4SmQGChcsiKSYDZk3RQL6`, Opus 5.5)이 직접 돌려 보고 적었습니다. 그 전의 글(비공개 저장소, 옛 Artifact 도구의 `read_file`)은 맞지 않아 지웠습니다. 저장소는 이제 공개입니다.
 
-정답 풀이 파일은 비공개 페이지 "정답 풀이"에 붙어 있습니다. 주소는 위 표와 `guide/published.json`의 `solutions`에 있습니다.
+시작하는 법
 
-1. Artifact 도구로 받습니다. action은 `read_file`, url은 정답 풀이 주소, paths는 `["files/solutions.py", "files/verify.py", "files/crosscheck.py"]`입니다. 파일은 그 세션 스크래치패드의 `artifact-files/<id>/files/`에 저장됩니다.
-2. 저장소 안에 둔다면 `self-study/guide/`에만 둡니다. 그곳은 .gitignore가 막아 줍니다. 커밋하지 않습니다.
-3. 그 폴더에서 `python -I -B -X utf8 crosscheck.py`를 실행합니다. 끝 줄이 "problems with mismatches: none"이면 통과입니다. 표준 라이브러리만 씁니다.
-4. 풀이를 고쳐 다시 올릴 때는 이 artifact를 먼저 read로 읽고 같은 url로 publish합니다. files의 세 항목에는 contentType "text/plain"을 줍니다.
+- claude.ai/code에서 환경 "Default"(Anthropic 클라우드, PC가 꺼져도 돎)를 고르고, 저장소 둘을 붙입니다. 이 저장소와 수업 저장소 `Kwangseok-Won/robotics`(비공개, 읽기만)입니다. 둘은 `/home/user/machine-learning`과 `/home/user/robotics`에 클론됩니다.
+- 처음에 `git fetch origin self-study/handoff && git checkout -B self-study/handoff origin/self-study/handoff`로 PC 세션의 브랜치를 받습니다.
+- `CLAUDE.md`는 PC용입니다. Windows 경로, `$PY`(`C:/opt/sesac/machine-learning/.venv`), headless Edge, `C:/opt/sesac/robotics`의 `.venv`, `tmp/`를 읽는 스크립트, members 훅은 여기에 없습니다. 파이썬은 `python3`로, 강의 저장소는 `/home/user/robotics`로 바꿔 읽습니다. 그 밖의 규칙(한국어 글, 영어 코드, 용어 지침, 정답 풀이 파일)은 그대로 지킵니다.
 
-`verify.py`는 `lessons/`(프로그래머스 원문, 저작권 때문에 올리지 않음)가 있어야 돌아가므로 로컬 PC에서만 씁니다. `crosscheck.py`는 51문제 중 35문제만 검사합니다.
+브랜치와 PR 규칙
+
+- `self-study/handoff`와 `main`에는 push하지 않습니다. 작업은 `origin/self-study/handoff`에서 만든 `claude/<주제>` 브랜치에 커밋하고, `self-study/handoff`로 가는 PR을 냅니다(`main`으로 내지 않습니다). 병합은 학습자나 PC 세션이 합니다.
+- PR 병합, 사이트 게시, artifact 변경은 하지 않습니다. codex-1214가 끝날 때까지 사이트 도구와 게시된 사이트는 PC 실행의 몫입니다.
+- 수업 저장소에는 push하지 않고, PR이나 이슈도 내지 않습니다. 그 스크립트는 제자리에서 돌리지 않고 스크래치 폴더에 복사해 돌립니다.
+- `.claude/`, `.vscode/`, `tmp/`, zip 파일, 정답 풀이 파일, `lessons/`, `web/` 캐시는 커밋하지 않습니다. members 폴더는 열지 않습니다. 저장소가 공개이므로 비밀 값, 전자우편 주소, 사람 이름을 넣지 않습니다.
+- GitHub은 `gh api`(REST)로만 씁니다. `gh pr` 같은 명령은 막혀 있습니다.
+
+2026-12-15에 확인한 것
+
+- 도구: Python 3.13.18, Node 22.23.5, git 2.43.0, uv 0.11.32, pip 24.0, pdftotext와 pdfinfo(poppler)가 있습니다. Ghostscript는 없습니다. `uv venv`로 가상 환경을 만들고 `uv pip install`로 패키지를 받을 수 있습니다.
+- 페이지 검사(각 폴더에서 실행)
+  - `midterm`: `python3 -X utf8 build.py --check` 통과. 끝 줄 `OK (check only): 300 questions, links book 678, deck 200, q 563, site 200, url 65`.
+  - `fig3d`: `node test_fig3d.js` 통과. 끝 줄 `ALL CHECKS PASSED`(304개).
+  - `dwa`: `python3 -X utf8 build.py`, `node test_dwa.js` 통과. 끝 줄 `ALL CHECKS PASSED`(810개).
+  - `depth`: `python3 -X utf8 build.py`, `node test_depth.js` 통과. 끝 줄 `ALL CHECKS PASSED`(463개).
+  - `site`: `python3 -X utf8 test_site.py` 실패. 끝 줄 `3012 of 84101 checks failed`. 실패는 모두 슬라이드 그림입니다. `decks/img/`와 `site/out/decks/`의 `.webp`(예: `decks/team9/t01.webp`, `decks/covers.webp`)는 git에 없어서 `no such file in out/`와 `publish_files.json: ... source missing`이 납니다. 경로 문제는 아닙니다.
+  - 빌드가 다시 쓴 파일은 커밋하지 않습니다. `git status`가 깨끗하게 남았습니다.
+- 수업 저장소: `/home/user/robotics`(HEAD `84266b6`, "manipulation - 2026-12-15")에 있습니다. `docs/학습과현장-1일차_추가 자료.pdf`(128쪽)도 있습니다. pdftotext와 pypdfium2 5.15.2가 33쪽의 글을 읽었습니다(첫 줄 "15.2 원뿔 안이면 붙어 있다: 그림").
+- MuJoCo: 가상 환경에 `mujoco` 4.1.0이 설치되고 import됩니다. 자유 낙하 공 하나를 100걸음 돌렸습니다. 그래서 4장 이후의 MuJoCo 예제는 여기서 돌릴 수 있습니다.
+- 브라우저: Chromium과 Playwright가 미리 깔려 있습니다(`/opt/pw-browsers`, `NODE_PATH=/opt/node-tools/node_modules`). `playwright install`은 하지 않습니다. 플래그가 없어도 WebGL2가 SwiftShader로 그려집니다(`--use-angle=swiftshader --enable-unsafe-swiftshader`도 같음). `dwa/dwa.html`을 1280 px로 열어 스크린숏을 찍었고 콘솔 오류는 없었습니다. 3차원 보기가 실제로 그려지는지는 보지 않았습니다.
+- artifact: `claude-artifacts`라는 도구는 없습니다. 대신 Artifact 도구가 있고, 그 `read`로 사이트(`6bb4fdba-0d78-4ee1-a976-0da73773178a`)를 읽었습니다. 판 `1796904411-4885`, 파일 416개, 계정 소유입니다. 이 도구에는 게시(publish)도 있으므로 규칙에 따라 읽기만 합니다.
+
+여기서 할 수 있는 일
+
+- `midterm`, `fig3d`, `dwa`, `depth`처럼 표준 라이브러리와 Node만 쓰는 페이지의 빌드와 검사.
+- 수업 저장소의 코드와 교안 PDF 읽기, 한글 코드의 영어 번역과 원본과의 출력 비교(스크래치 복사본에서), MuJoCo 예제 실행.
+- Chromium으로 페이지 스크린숏과 콘솔 오류 확인. PC의 `check_site.js`와 `check_page.js`는 Edge 경로(`C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`)를 박아 두었으므로 그대로는 돌지 않습니다.
+
+PC가 있어야 하는 일
+
+- 사이트 전체 검사와 게시: 슬라이드 그림(`decks/img/`)이 PC에만 있습니다. `gen_decks.py`로 다시 그릴 수는 있겠지만 시험하지 않았고, 그 일과 게시는 codex-1214의 몫입니다.
+- 사다리(guide)의 `make_ladder.py`, `verify.py`, `check_ladder.py`: 정답 풀이 파일과 `lessons/`가 PC에만 있습니다. `check_kakao.py`와 `trainer/gen_traces.py`는 PC의 `tmp/`를 읽습니다.
+- `edge-published/`와 비교하는 일, Windows 전용 환경(`gen_robotics.py --python`)이 필요한 일.
+- ROS 2와 Docker는 여기에도 없습니다. GPU도 없습니다.
 
 ## 파일
 
