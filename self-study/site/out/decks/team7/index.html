@@ -31,6 +31,34 @@
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
 .snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
 .snav details.snav-more{display:block;margin-left:auto}
 .snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
   font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
@@ -197,6 +225,39 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
   border-radius:6px}
 .dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
 .dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
@@ -206,18 +267,18 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-foot p{margin:0 0 4px;max-width:90ch}
 @media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
 .dk-frame{aspect-ratio:1280/720}.dk-frame img.n5{height:500%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/team7"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>팀프로젝트 7일차: 구동·센서·BOM 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/team7"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>팀프로젝트 7일차: 구동·센서·BOM 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/team6/index.html" aria-label="이전 · 팀프로젝트 6일차: 기구 설계" title="이전 · 팀프로젝트 6일차: 기구 설계"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-team7" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-team7" data-site-path="index.html#deck-team7" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/team8/index.html" aria-label="다음 · 팀프로젝트 8일차: 동작 설계와 위험성 평가" title="다음 · 팀프로젝트 8일차: 동작 설계와 위험성 평가">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>팀프로젝트 7일차: 구동·센서·BOM</h1><p class="dk-lede">교안 파일 팀프로젝트 7일차 구동·센서·BOM.pdf의 25쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>팀프로젝트 7일차 구동·센서·BOM.pdf</code></dd><dt>쪽 수</dt><dd>25쪽</dd><dt>파일 저장</dt><dd>2026-12-01 09:36</dd><dt>수업</dt><dd>수업 기록 없음</dd></dl><p class="dk-note">파일 시각이 12/1 09:36인 교안이고, 학습자가 12/2에 알렸습니다. 수업 날짜는 적지 않았습니다. 강사는 팀프로젝트를 날짜에 맞추어 하루하루 의무적으로 진행할 필요는 없다고 말했습니다(학습자가 2026-12-02에 전한 말).</p><p class="dk-back"><a href="../../index.html#deck-team7">수업 색인에서 이 교안 보기</a></p><p class="dk-back">자습: <a href="../../team/index.html#day7" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team/day7" data-site-path="team/index.html#day7">7일차 구동·센서·BOM<span class="snav-out">새 탭</span></a></p></div></header>
 <div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="25" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
 <main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p2">팀프로젝트 진행 스테이지</a><span class="j-r">2~3쪽</span></li><li><a class="j-a" href="#p4">오늘 할 일과 이유</a><span class="j-r">4쪽</span></li><li><a class="j-a" href="#p5">직접 할 것, 맡길 것, 하지 않을 것</a><span class="j-r">5쪽</span></li><li><a class="j-a" href="#p6">구동 설계에서 정하는 것</a><span class="j-r">6쪽</span></li><li><a class="j-a" href="#p7">관절마다 필요한 토크 (로봇 A)</a><span class="j-r">7쪽</span></li><li><a class="j-a" href="#p8">구동·전기 설계서 예시문 (로봇 A)</a><span class="j-r">8쪽</span></li><li><a class="j-a" href="#p9">전기 설계: 전원, 전력 예산, 연결</a><span class="j-r">9쪽</span></li><li><a class="j-a" href="#p10">구동·전기 설계서와 확인서 예시문 (로봇 B, C)</a><span class="j-r">10~11쪽</span></li><li><a class="j-a" href="#p12">센서 설계에서 정하는 것</a><span class="j-r">12쪽</span></li><li><a class="j-a" href="#p13">센서 설계서 예시문과 센서 확인 그림 (로봇 A, B, C)</a><span class="j-r">13~18쪽</span></li><li><a class="j-a" href="#p19">BOM: 부품 목록</a><span class="j-r">19쪽</span></li><li><a class="j-a" href="#p20">BOM 예시문 (로봇 A, B, C)</a><span class="j-r">20~22쪽</span></li><li><a class="j-a" href="#p23">전공자는 이렇게 정한다</a><span class="j-r">23쪽</span></li><li><a class="j-a" href="#p24">에이전트에게 맡기는 법</a><span class="j-r">24쪽</span></li><li><a class="j-a" href="#p25">정리</a><span class="j-r">25쪽</span></li></ol></section>
 <ol class="dk-slides">
-<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 로보틱스 SW 운영 · 팀프로젝트 2주차" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로보틱스 SW 운영 · 팀프로젝트 2주차
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 로보틱스 SW 운영 · 팀프로젝트 2주차" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로보틱스 SW 운영 · 팀프로젝트 2주차
 7일차
 구동·센서·
 BOM
 스테이지 03 Design · 필요한 힘과 모터 · 전원 · 센서 · 부품 목록
 진행 스테이지 → 오늘 할 일과 이유 → 산출물 예시문(로봇 A·B·C) → 정리 · 제출은 다음 날</pre></details></li>
-<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 7일차 팀프로젝트 진행 스테이지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 팀프로젝트 진행 스테이지
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 7일차 팀프로젝트 진행 스테이지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 팀프로젝트 진행 스테이지
 우리 팀프로젝트는 실무와 같은 8개 스테이지를 차례로 거친다. 오늘은 03 Design: 기구를 움직일 힘(모터)과 전원, 볼 눈(센
 서), 실제 부품 목록(BOM)을 정한다.
 01 Discovery
@@ -239,7 +300,7 @@ BOM
 노란 칸 = 오늘 스테이지: 03 Design
 읽는 순서: 위 줄 왼쪽 → 오른쪽, 아래 줄 오른쪽 → 왼쪽. 실무에서는 스테이지가 겹치거나 앞 스테이지로 되돌아가기도 한다
 7일차 · 진행 스테이지 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 1장 2</pre></details></li>
-<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 7일차 7" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 7
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 7일차 7" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 7
 구동·전기, 센서, BOM
 스테이지 03 Design · 설계 ④⑤⑥ · 산출물 구동·전기 설계서, 센서 설계서, BOM
 학습 목표
@@ -247,7 +308,7 @@ BOM
 전원과 전력 예산, 연결을 대략 그린다
 기능에 필요한 감지를 센서로 정하고 시뮬레이션으로 보이는지 확인한다
 설계 숫자에서 부품 목록(BOM)을 만든다</pre></details></li>
-<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 7일차 오늘 할 일과 이유" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 오늘 할 일과 이유
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 7일차 오늘 할 일과 이유" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 오늘 할 일과 이유
 몸(기구)이 정해졌으니 움직일 힘과 볼 눈을 정한다. 이것이 정해져야 8일차에 동작 순서를 짤 수 있다.
 오늘 할 일 왜 하는지 만들어지는 것
 필요한 토크 계산 모터가 약하면 팔이 처지거나 못 든다. 모델 v2 로 자세마다 계산한다 drive.md 토크 표
@@ -258,7 +319,7 @@ BOM 작성 설계 숫자 → 부품 사양 → 시뮬레이션 요소를 한 줄
 장면·모델 갱신 센서와 모터를 모델에 넣는다 models/, scene.md 갱신
 제출은 다음 날 docs/drive.md, docs/sensors.md, docs/bom.md, 확인 그림, 모델·장면 갱신
 7일차 · 오늘 할 일 4</pre></details></li>
-<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 7일차 직접 할 것, 맡길 것, 하지 않을 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 직접 할 것, 맡길 것, 하지 않을 것
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 7일차 직접 할 것, 맡길 것, 하지 않을 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 직접 할 것, 맡길 것, 하지 않을 것
 무엇을 알아야 하는지, 여유를 얼마나 둘지, 어떤 사양으로 할지는 직접 정한다. 계산과 렌더링은 에이전트에게 맡긴다.
 구분 일 검토 방법
 직접 필요한 감지 표, 모터·센서 사양 결정, 여유 배수, BOM 줄 채우기 모든 F 번호의 감지가 표에 있는가, 사양 숫자가 계산 결과에서 왔
@@ -268,7 +329,7 @@ BOM 작성 설계 숫자 → 부품 사양 → 시뮬레이션 요소를 한 줄
 에이전트 부품 후보 조사 초안 사양서 링크를 열어 숫자를 직접 확인
 하지 않음 회로도, 전선 굵기, 모터 열·수명 계산, 견적 강의로만 (전공자는 이렇게)
 7일차 · 작성 가이드 5</pre></details></li>
-<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 7일차 구동 설계에서 정하는 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동 설계에서 정하는 것
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 7일차 구동 설계에서 정하는 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동 설계에서 정하는 것
 자세마다 버텨야 하는 힘을 계산하고, 가장 큰 값에 여유를 곱해 모터 사양을 정한다.
 순서 하는 일 로봇 A 예
 ① 힘이 가장 큰 자세 찾기 작업 자세와 팔을 끝까지 뻗은 자세 작업 9곳 + 수평으로 뻗음
@@ -280,7 +341,7 @@ BOM 작성 설계 숫자 → 부품 사양 → 시뮬레이션 요소를 한 줄
 용어 토크 물체를 돌리는 힘. 힘 × 회전축까지 거리, 단위 N·m 정격 모터가 계속 낼 수 있는 값 감속기 회전을 느리게 하고 토크를 키우는 기어
 엔코더 회전 각도를 재는 센서
 7일차 · 설계 ④ 6</pre></details></li>
-<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 7일차 관절마다 필요한 토크 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 관절마다 필요한 토크 · 로봇 A
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 7일차 관절마다 필요한 토크 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 관절마다 필요한 토크 · 로봇 A
 모델 v2 에 병 0.3 kg 을 쥐여 계산했다. 어깨 J2 가 48.7 N·m 로 가장 크다. 아래팔을 늘린(6일차) 값이 여기 반영됐다.
 MuJoCo 3.17.0 · 멈춘 자세에서 중력을 버티는 관절 힘
 그림에서 볼 곳
@@ -290,7 +351,7 @@ MuJoCo 3.17.0 · 멈춘 자세에서 중력을 버티는 관절 힘
 설계는 이어진다: 6일차 아래팔 +0.05 m → 어깨 토크
 가 커짐 → 더 큰 모터 → 무게·가격 증가.
 7일차 · 예시 결과물 · 로봇 A 7</pre></details></li>
-<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 7일차 구동·전기 설계서 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동·전기 설계서 예시문 · 로봇 A
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 7일차 구동·전기 설계서 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동·전기 설계서 예시문 · 로봇 A
 구동·전기 설계서 전문이다. 필요한 힘 · 모터 사양 · 전원 · 연결.
 robot_A/docs/drive.md
 구동·전기 설계 — 음료 진열 로봇팔
@@ -317,7 +378,7 @@ J4~J6, 집게 소형 서보 2 N·m 이상 내장
 남은 위험
 어깨 모듈이 무겁다 → 실물이라면 받침 강도 확인 필요(강의로만)
 7일차 · 예시문 · 파일 robot_A/docs/drive.md · 숫자는 설명용 가상의 값 8</pre></details></li>
-<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 7일차 전기 설계: 전원, 전력 예산, 연결" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 전기 설계: 전원, 전력 예산, 연결
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 7일차 전기 설계: 전원, 전력 예산, 연결" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 전기 설계: 전원, 전력 예산, 연결
 어디서 전기를 받아 어디로 보내는지 연결도로 그리고, 장치마다 전력을 더해 전원 크기를 정한다. 비상 정지는 모터 전원을 끊
 는다.
 배터리 24 V
@@ -338,7 +399,7 @@ J4~J6, 집게 소형 서보 2 N·m 이상 내장
 로봇 B 전원·연결도 · 칸 = 장치(전력) · 화살표 = 전기가 가는 방향 · 노란 칸 = 안전 장치
 용어 전력 예산 장치마다 쓰는 전력을 더해 전원이 충분한지 보는 표 비상 정지 누르면 위험한 움직임을 즉시 멈추는 버튼
 7일차 · 설계 ④ 전기 9</pre></details></li>
-<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 7일차 구동·전기 설계서 예시문 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동·전기 설계서 예시문 · 로봇 B
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 7일차 구동·전기 설계서 예시문 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동·전기 설계서 예시문 · 로봇 B
 구동·전기 설계서 전문이다. 필요한 힘 · 모터 사양 · 전원 · 연결.
 robot_B/docs/drive.md
 구동·전기 설계 — 창고 순찰 바퀴 로봇
@@ -364,7 +425,7 @@ robot_B/docs/drive.md
 연결도: 배터리 → 비상 정지 → 모터 드라이버 → 바퀴 모터 / 12 V 변환 → 컴퓨터·라
 이다
 7일차 · 예시문 · 파일 robot_B/docs/drive.md · 숫자는 설명용 가상의 값 10</pre></details></li>
-<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 7일차 구동·전기 확인서 예시문 · 로봇 C" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동·전기 확인서 예시문 · 로봇 C
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 7일차 구동·전기 확인서 예시문 · 로봇 C" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 구동·전기 확인서 예시문 · 로봇 C
 완제품이라 모터를 고르지 않고, 우리 일에 충분한지(넘어짐·무게)를 확인했다.
 robot_C/docs/drive.md
 구동·전기 확인 — 바닥 물건 줍는 Stretch
@@ -386,7 +447,7 @@ robot_C/docs/drive.md
 전원
 배터리 내장 · 충전은 범위 밖(Won&#x27;t)
 7일차 · 예시문 · 파일 robot_C/docs/drive.md · 숫자는 설명용 가상의 값 11</pre></details></li>
-<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 7일차 센서 설계에서 정하는 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계에서 정하는 것
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 7일차 센서 설계에서 정하는 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계에서 정하는 것
 센서는 기능이 알아야 할 것에서 나온다. 위치와 사양을 정하고 장면에 넣어 실제로 보이는지 확인한다.
 순서 하는 일 로봇 B 예
 ① 알아야 할 것 기능(F)마다 필요한 정보 F-04 통로 위 낙하물
@@ -396,7 +457,7 @@ robot_C/docs/drive.md
 ⑤ 고치기 위치·사양을 바꾸거나 요구사항 범위를 조정 0.08 m 로 내림, 0.08 m 미만은 범위 밖
 용어 화각 카메라가 한 번에 보는 각도 해상도 영상의 픽셀 수. 픽셀 하나가 실제로 몇 mm 인지가 중요 갱신 주기 센서 값이 새로 나오는 빈도, 예: 초당 10회
 7일차 · 설계 ⑤ 12</pre></details></li>
-<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 7일차 센서 설계서 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계서 예시문 · 로봇 A
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 7일차 센서 설계서 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계서 예시문 · 로봇 A
 센서 설계서 전문이다. 필요한 감지 · 센서 사양 · 시뮬레이션 확인 · 결정.
 robot_A/docs/sensors.md
 센서 설계 — 음료 진열 로봇팔
@@ -421,7 +482,7 @@ F-09 작업 영역 감시 손끝 위치 관절 각도(엔코더)
 남은 위험
 조명이 바뀌면 색 판정이 틀릴 수 있다 → 9일차 시험 목록에 조명 조건 추가
 7일차 · 예시문 · 파일 robot_A/docs/sensors.md · 숫자는 설명용 가상의 값 13</pre></details></li>
-<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 7일차 센서 확인 그림 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 확인 그림 · 로봇 A
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 7일차 센서 확인 그림 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 확인 그림 · 로봇 A
 센서를 장면에 넣어 실제로 보이는지 확인한 결과다. 센서 설계서의 확인 표가 여기서 나왔다.
 박스 위 1.50 m 카메라(box_cam)로 렌더링한 영상 640 × 480
 그림에서 볼 곳
@@ -430,7 +491,7 @@ F-09 작업 영역 감시 손끝 위치 관절 각도(엔코더)
 보이는 넓이 0.60 × 0.45 m, 박스 전체
 색 3가지가 잘 구분되고 병 10개가 모두 보인다 → 카메라 v1 확정.
 7일차 · 예시 결과물 · 로봇 A 14</pre></details></li>
-<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 7일차 센서 설계서 예시문 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계서 예시문 · 로봇 B
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 7일차 센서 설계서 예시문 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계서 예시문 · 로봇 B
 센서 설계서 전문이다. 필요한 감지 · 센서 사양 · 시뮬레이션 확인 · 결정.
 robot_B/docs/sensors.md
 센서 설계 — 창고 순찰 바퀴 로봇
@@ -458,7 +519,7 @@ v2: 0.08 m (앞 범퍼) 안 보임 보임 보임
 남은 위험
 뒤쪽이 안 보인다 → 후진하지 않게 동작 설계(8일차)
 7일차 · 예시문 · 파일 robot_B/docs/sensors.md · 숫자는 설명용 가상의 값 15</pre></details></li>
-<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 7일차 센서 확인 그림 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 확인 그림 · 로봇 B
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 7일차 센서 확인 그림 · 로봇 B" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 확인 그림 · 로봇 B
 센서를 장면에 넣어 실제로 보이는지 확인한 결과다. 센서 설계서의 확인 표가 여기서 나왔다.
 낙하물을 하나씩 두고 라이다 광선 720개로 계산
 그림에서 볼 곳
@@ -472,7 +533,7 @@ v2 높이 0.08 m
 v2 에서도 0.05 m 는 안 보인다 → 요구
 사항 범위 밖에 추가 요청.
 7일차 · 예시 결과물 · 로봇 B 16</pre></details></li>
-<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 7일차 센서 설계서 예시문 · 로봇 C" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계서 예시문 · 로봇 C
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 7일차 센서 설계서 예시문 · 로봇 C" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 설계서 예시문 · 로봇 C
 센서 설계서 전문이다. 필요한 감지 · 센서 사양 · 시뮬레이션 확인 · 결정.
 robot_C/docs/sensors.md
 센서 설계 — 바닥 물건 줍는 Stretch
@@ -500,7 +561,7 @@ F-09 팔 접힘 신축 길이 관절 값
 남은 위험
 바닥과 색이 비슷한 물건은 놓칠 수 있다
 7일차 · 예시문 · 파일 robot_C/docs/sensors.md · 숫자는 설명용 가상의 값 17</pre></details></li>
-<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 7일차 센서 확인 그림 · 로봇 C" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 확인 그림 · 로봇 C
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 7일차 센서 확인 그림 · 로봇 C" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 센서 확인 그림 · 로봇 C
 센서를 장면에 넣어 실제로 보이는지 확인한 결과다. 센서 설계서의 확인 표가 여기서 나왔다.
 Stretch 머리 카메라 camera_rgb 렌더링 (머리를 팔 쪽 바닥으로)
 그림에서 볼 곳
@@ -509,7 +570,7 @@ Stretch 머리 카메라 camera_rgb 렌더링 (머리를 팔 쪽 바닥으로)
 왼쪽 집게와 팔
 위치 오차 3 cm 는 약 13 픽셀 → 깊이 영상과 함께 쓰면 가능하다고 본다.
 7일차 · 예시 결과물 · 로봇 C 18</pre></details></li>
-<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 7일차 BOM: 부품 목록" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM: 부품 목록
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 7일차 BOM: 부품 목록" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM: 부품 목록
 BOM 한 줄은 부품 · 사양 · 수량 · 시뮬레이션에서 무엇인가 · 근거 문서다. 사양 숫자는 반드시 설계서에서 온다.
 칸 쓰는 것 예 (로봇 B)
 부품 사서 쓰거나 만드는 것의 이름 감속 DC 모터 + 엔코더
@@ -521,7 +582,7 @@ BOM 한 줄은 부품 · 사양 · 수량 · 시뮬레이션에서 무엇인가 
 이 된다.
 용어 BOM bill of materials. 제품을 만드는 데 드는 부품 목록
 7일차 · 설계 ⑥ 19</pre></details></li>
-<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 7일차 BOM 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM 예시문 · 로봇 A
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 7일차 BOM 예시문 · 로봇 A" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM 예시문 · 로봇 A
 BOM 전문이다. 줄마다 사양 → 시뮬레이션 요소 → 근거 문서가 이어진다.
 robot_A/docs/bom.md
 BOM 부품 목록 — 음료 진열 로봇팔
@@ -557,7 +618,7 @@ sensors.md
 닿는 거리 0.85~0.9 m 급 협동 로봇 팔은 완제품으로도 판다. 직접 만들지 사서 쓸
 지는 실무에서 가장 먼저 따지는 질문이다
 7일차 · 예시문 · 파일 robot_A/docs/bom.md · 숫자는 설명용 가상의 값 20</pre></details></li>
-<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n5" src="s03.webp" alt="21쪽: 7일차 BOM 예시문 · 로봇 B" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM 예시문 · 로봇 B
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n5" src="s03.webp" alt="21쪽: 7일차 BOM 예시문 · 로봇 B" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM 예시문 · 로봇 B
 BOM 전문이다. 줄마다 사양 → 시뮬레이션 요소 → 근거 문서가 이어진다.
 robot_B/docs/bom.md
 BOM 부품 목록 — 창고 순찰 바퀴 로봇
@@ -599,7 +660,7 @@ sensors.md
 라이다 반사 검은 물체·유리는 빔이 돌아오지 않을 수 있다
 배터리 실제 사용 시간 모터 효율·온도에 따라 달라진다
 7일차 · 예시문 · 파일 robot_B/docs/bom.md · 숫자는 설명용 가상의 값 21</pre></details></li>
-<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n5" src="s03.webp" alt="22쪽: 7일차 BOM 예시문 · 로봇 C" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM 예시문 · 로봇 C
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n5" src="s03.webp" alt="22쪽: 7일차 BOM 예시문 · 로봇 C" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 BOM 예시문 · 로봇 C
 BOM 전문이다. 줄마다 사양 → 시뮬레이션 요소 → 근거 문서가 이어진다.
 robot_C/docs/bom.md
 BOM 부품 목록 — 바닥 물건 줍는 Stretch
@@ -635,7 +696,7 @@ kg
 교체 부품 집게 고무 끝은 닳는다
 지원·수리 고장 나면 누가 고치나
 7일차 · 예시문 · 파일 robot_C/docs/bom.md · 숫자는 설명용 가상의 값 22</pre></details></li>
-<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n5" src="s03.webp" alt="23쪽: 7일차 전공자는 이렇게 정한다" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 전공자는 이렇게 정한다
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n5" src="s03.webp" alt="23쪽: 7일차 전공자는 이렇게 정한다" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 전공자는 이렇게 정한다
 실물에서는 열, 전선, 노이즈, 값과 납기까지 따진다. 우리는 강의로만 본다.
 전공자가 하는 일 무엇으로 왜
 모터 고르기 사양서의 토크-속도 곡선, 관성 비, 열 계산 순간 힘은 되어도 오래 돌리면 뜨거워져 멈춘다
@@ -646,7 +707,7 @@ kg
 탐색하는 법 부품 판매 사이트에서 계산한 사양으로 필터를 건다(예: 정격 토크 0.4 N·m 이상, 24 V). 후보 세 개의 사양서를 받아 표로 비교한다.
 용어 캘리브레이션 센서 값을 실제 값에 맞추는 보정 작업 데이터시트 부품 사양서
 7일차 · 강의·예시 (수강생 산출물 아님) 23</pre></details></li>
-<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n5" src="s03.webp" alt="24쪽: 7일차 에이전트에게 맡기는 법" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 에이전트에게 맡기는 법
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n5" src="s03.webp" alt="24쪽: 7일차 에이전트에게 맡기는 법" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 에이전트에게 맡기는 법
 계산은 맡기되 조건(자세, 무게, 여유)은 직접 적어 준다. 결과는 어림 계산이나 그림으로 확인한다.
 요청 예 1 · 토크 계산
 models/arm_A_v2.xml 손끝에 0.3 kg 병을 붙이고, mechanism.md
@@ -663,7 +724,7 @@ scene.xml 의 박스 위 1.5 m 에 아래를 보는 카메라(세로 화각 45°
 그림 물체가 화면 안에 있는가, 잘리지 않았는가
 출처 부품 조사 초안의 숫자를 사양서에서 확인
 7일차 · 에이전트 가이드 24</pre></details></li>
-<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p24">이전 쪽</a></span></div><div class="dk-frame"><img class="k4 n5" src="s03.webp" alt="25쪽: 7일차 정리" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 정리
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 25</span><span class="dk-pn"><a href="#p24">이전 쪽</a></span></div><div class="dk-frame"><img class="k4 n5" src="s03.webp" alt="25쪽: 7일차 정리" width="1280" height="3600" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7일차 정리
 학습 목표 ① 필요한 힘과 모터 사양 · ② 전원과 연결 · ③ 센서와 시뮬레이션 확인 · ④ BOM
 구동 가장 힘든 자세의 토크 × 여유 → 모터 사양. 앞 설계(기구)가 바뀌면 다시 계산
 전기·센서 전력 예산으로 전원 크기, 기능이 알아야 할 것에서 센서. 장면에 넣어 보이는지 확인
@@ -676,7 +737,7 @@ BOM 부품 · 사양 · 수량 · 시뮬레이션 요소 · 근거. 시뮬레이
 <script>
 (function () {
   'use strict';
-  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
   var root = document.documentElement;
   var bar = document.getElementById('dk-bar');
   function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
@@ -684,6 +745,29 @@ BOM 부품 · 사양 · 수량 · 시뮬레이션 요소 · 근거. 시뮬레이
   if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
   var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
   var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
   var form = document.getElementById('dk-go');
   var num = document.getElementById('dk-n');
   function jump(n) {
@@ -726,7 +810,7 @@ BOM 부품 · 사양 · 수량 · 시뮬레이션 요소 · 근거. 시뮬레이
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('pre');
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -791,8 +875,8 @@ BOM 부품 · 사양 · 수량 · 시뮬레이션 요소 · 근거. 시뮬레이
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch10", "ch11", "ch12", "ch13", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -837,6 +921,37 @@ BOM 부품 · 사양 · 수량 · 시뮬레이션 요소 · 근거. 시뮬레이
     });
     document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
   }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
 
   // Landing on #anchor (a fresh load, or a link from another page). Two things
   // carry the reader past the section or short of it:

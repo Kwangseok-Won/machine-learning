@@ -19,6 +19,12 @@ PAGE = "kinematics.html"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        local = super().translate_path(path)
+        if Path(local) == HERE / "editor.js" and not Path(local).exists():
+            return str(HERE.parents[2] / "site" / "out" / "editor.js")
+        return local
+
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".html": "text/html; charset=utf-8",

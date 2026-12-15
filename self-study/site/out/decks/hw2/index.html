@@ -31,6 +31,34 @@
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
 .snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
 .snav details.snav-more{display:block;margin-left:auto}
 .snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
   font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
@@ -197,6 +225,39 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
   border-radius:6px}
 .dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
 .dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
@@ -206,18 +267,18 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-foot p{margin:0 0 4px;max-width:90ch}
 @media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
 .dk-frame{aspect-ratio:1280/720}.dk-frame img.n4{height:400%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/hw2"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 기초 6일차: 하드웨어 (11/23 판) 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/hw2"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 기초 6일차: 하드웨어 (11/23 판) 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/urdf28/index.html" aria-label="이전 · 28차시 보강: SO-101과 myCobot, 손끝 궤적" title="이전 · 28차시 보강: SO-101과 myCobot, 손끝 궤적"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-hw2" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-hw2" data-site-path="index.html#deck-hw2" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/hw/index.html" aria-label="다음 · 로봇 기초 6일차: 하드웨어 (개선본)" title="다음 · 로봇 기초 6일차: 하드웨어 (개선본)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 기초 6일차: 하드웨어 (11/23 판)</h1><p class="dk-lede">교안 파일 로봇 기초 6일차 하드웨어 (29~33차시)_2.pdf의 84쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>로봇 기초 6일차 하드웨어 (29~33차시)_2.pdf</code></dd><dt>쪽 수</dt><dd>84쪽</dd><dt>파일 저장</dt><dd>2026-11-23 09:30</dd><dt>수업</dt><dd>11/23</dd></dl><p class="dk-note">11/23 오전에 28쪽(음수 표현)까지 썼습니다. 11/24부터는 개선본으로 바뀌었습니다. 차시 번호 29~33이 개선본의 21~25와 같은 내용입니다.</p><p class="dk-back"><a href="../../index.html#deck-hw2">수업 색인에서 이 교안 보기</a></p></div></header>
 <div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="84" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
-<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p8"><b>29차시</b>전기 기초와 모터에게 명령하는 세 가지 방법</a><span class="j-r">8~23쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s21" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s21" data-site-path="ch7/index.html#s21">21차시 ctrl 한 줄 뒤, 전기와 모터<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p24"><b>30차시</b>UART 직렬 통신과 Feetech 패킷</a><span class="j-r">24~37쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s22" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s22" data-site-path="ch7/index.html#s22">22차시 직렬 통신과 Feetech 패킷<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p38"><b>31차시</b>가짜 서보 버스, 눈금과 보정</a><span class="j-r">38~51쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s23" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s23" data-site-path="ch7/index.html#s23">23차시 가짜 서보 버스, 눈금과 보정<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p52"><b>32차시</b>제어 고리, 재시도, 센서 통신, 작은 컴퓨터</a><span class="j-r">52~63쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s24" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s24" data-site-path="ch7/index.html#s24">24차시 제어 고리, 재시도, 센서, 작은 컴퓨터<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p64"><b>33차시</b>SO-101과 myCobot, 가상 팔 실습, 과정 정리</a><span class="j-r">64~84쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s25" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s25" data-site-path="ch7/index.html#s25">25차시 SO-101과 myCobot, 가상 팔 깨우기<span class="snav-out">새 탭</span></a></span></li></ol></section>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p8"><b>29차시</b>전기 기초와 모터에게 명령하는 세 가지 방법</a><span class="j-r">8~23쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s21" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s21" data-site-path="ch7/index.html#s21">21차시 ctrl 한 줄 뒤, 전기와 모터<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p24"><b>30차시</b>UART 직렬 통신과 Feetech 패킷</a><span class="j-r">24~37쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s22" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s22" data-site-path="ch7/index.html#s22">22차시 직렬 통신과 Feetech 패킷<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p38"><b>31차시</b>가짜 서보 버스, 눈금과 보정</a><span class="j-r">38~51쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s23" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s23" data-site-path="ch7/index.html#s23">23차시 가짜 서보 버스, 눈금과 보정<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p52"><b>32차시</b>제어 고리, 재시도, 센서 통신, 작은 컴퓨터</a><span class="j-r">52~63쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s24" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s24" data-site-path="ch7/index.html#s24">24차시 제어 고리, 재시도, 센서, 작은 컴퓨터<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p64"><b>33차시</b>SO-101과 myCobot, 가상 팔 실습, 과정 정리</a><span class="j-r">64~84쪽</span><span class="j-s">자습: <a href="../../ch7/index.html#s25" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s25" data-site-path="ch7/index.html#s25">25차시 SO-101과 myCobot, 가상 팔 깨우기<span class="snav-out">새 탭</span></a></span></li></ol></section><details class="dk-practice"><summary>3D 실습 · 코드 예제 (25)</summary><ul><li><a href="#p6"><b>6쪽</b>코드 예제</a></li><li><a href="#p9"><b>9쪽</b>코드 예제</a></li><li><a href="#p11"><b>11쪽</b>서보와 엔코더</a></li><li><a href="#p13"><b>13쪽</b>코드 예제</a></li><li><a href="#p14"><b>14쪽</b>코드 예제</a></li><li><a href="#p16"><b>16쪽</b>코드 예제</a></li><li><a href="#p27"><b>27쪽</b>코드 예제</a></li><li><a href="#p29"><b>29쪽</b>코드 예제</a></li><li><a href="#p32"><b>32쪽</b>코드 예제</a></li><li><a href="#p34"><b>34쪽</b>코드 예제</a></li><li><a href="#p35"><b>35쪽</b>코드 예제</a></li><li><a href="#p41"><b>41쪽</b>코드 예제</a></li><li><a href="#p42"><b>42쪽</b>코드 예제</a></li><li><a href="#p43"><b>43쪽</b>코드 예제</a></li><li><a href="#p45"><b>45쪽</b>엔코더 분해능 · 코드 예제</a></li><li><a href="#p47"><b>47쪽</b>코드 예제</a></li><li><a href="#p48"><b>48쪽</b>영점 오차와 손끝 위치</a></li><li><a href="#p53"><b>53쪽</b>코드 예제</a></li><li><a href="#p55"><b>55쪽</b>코드 예제</a></li><li><a href="#p59"><b>59쪽</b>가속도계의 기울기 측정 · 코드 예제</a></li><li><a href="#p69"><b>69쪽</b>코드 예제</a></li><li><a href="#p70"><b>70쪽</b>코드 예제</a></li><li><a href="#p71"><b>71쪽</b>코드 예제</a></li><li><a href="#p72"><b>72쪽</b>SO-101의 목표 궤적</a></li><li><a href="#p73"><b>73쪽</b>코드 예제</a></li></ul></details>
 <ol class="dk-slides">
-<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지
 6일차
 서보·센서·
 직렬 통신
 29~33차시 · 책 7장 하드웨어
 한 차시 50분 · 하루 5차시 · 예제 폴더 examples\vol3\07-hardware</pre></details></li>
-<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
 시뮬레이션의 데이터.ctrl 한 줄이 실물에서는 전기 → 바이트 → 서보 움직임이 된다. 그 길을 다섯 차시에 따라간다.
 차시 주제 책 범위 예제
 29 전기 기초와 모터에게 명령하는 세 가지 방법 7장 들어가며 ~ 7.2 b01 ~ b06
@@ -233,7 +294,7 @@ code{font-family:var(--mono);font-size:.9em}
 examples\vol3 에서 uv sync (pyserial 포함) · 내려받기 없음 · Docker 없음
 10초 넘는 예제: b17(약 15초), b21(약 12초)
 도입 · 시간표 2</pre></details></li>
-<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 들어가며 영화 속 로봇과 현실 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 영화 속 로봇과 현실 로봇
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 들어가며 영화 속 로봇과 현실 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 영화 속 로봇과 현실 로봇
 영화 속 로봇이 하는 일을 현실에서 하려면 센서 · 컴퓨터 · 구동기 · 전원이 모두 있어야 한다. 장면 하나를 부품으로 나눠 보
 면 이 과정에서 배울 것이 보인다.
 현실: SO-101 팔(서보 6개) · 사진 TheRobotStudio
@@ -251,7 +312,7 @@ examples\vol3 에서 uv sync (pyserial 포함) · 내려받기 없음 · Docker 
 뷰에서는 아직 서툴다는 평
 용어 구동기(actuator) 전기 신호를 받아 실제로 움직이는 부품. 모터, 서보가 여기에 든다
 도입 · 영화 장면은 강사가 넣는다(저작권법 제28조 인용 범위: 수업 보조 자료, 출처 표기) 3</pre></details></li>
-<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 들어가며 로봇 네 대의 공통 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 로봇 네 대의 공통 구조
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 들어가며 로봇 네 대의 공통 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 로봇 네 대의 공통 구조
 모양은 달라도 로봇은 모두 센서로 느끼고, 컴퓨터로 정하고, 구동기로 움직이며, 전원이 이 셋을 먹인다.
 로봇 청소기 Roomba
 센서 범퍼, 낭떠러지 센서, 바퀴 엔코더
@@ -280,7 +341,7 @@ TheRobotStudio 공식 저장소
 오늘 보는 칸: 컴퓨터가 정한 것을 구동기가 실제로 하게 만드는 사이. 시뮬레이션에서는 데이터.ctrl 한 줄이었다
 용어 라이다(lidar) 레이저를 쏘아 돌아오는 시간으로 거리를 재는 센서. 3D 점 지도를 만든다 엔코더(encoder) 바퀴나 축이 얼마나 돌았는지 세는 센서
 도입 · 사진 iRobot, Holybro, Waymo, TheRobotStudio 공식 자료 · 센서 수: Waymo 블로그(2024-08) · 확인 2026-11-22 4</pre></details></li>
-<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 들어가며 센서, 컴퓨터, 구동기의 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 센서, 컴퓨터, 구동기의 고리
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 들어가며 센서, 컴퓨터, 구동기의 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 센서, 컴퓨터, 구동기의 고리
 로봇은 느끼고 → 정하고 → 움직이는 고리를 계속 돈다. 6일차는 컴퓨터와 구동기 사이를 다룬다.
 센서
 엔코더, IMU,
@@ -312,7 +373,7 @@ DC 모터,
 32 고리를 도는 주기, 실패 처리 대답이 안 오면 어떻게 하나?
 33 실제 팔 하나로 묶기 SO-101 을 처음 켤 때 무엇부터 하나?
 도입 · 6일차 전체 구조(실물 기준) 5</pre></details></li>
-<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 실습 환경 준비" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 환경 준비
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 실습 환경 준비" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실습 환경 준비
 가상 직렬 포트(os.openpty)는 Windows 에 없다. 그래서 31~33차시의 가짜 서보 예제는 WSL(Windows 안의 리눅스)
 에서 돌린다.
 할 일 입력할 명령 확인할 것
@@ -331,8 +392,10 @@ WSL 에서만 되는 예제 (가짜 서보 버스를 쓴다)
 b09, b12, b14, b16, b17, b19, b20, b21
 그래프 한글: sudo apt install fonts-nanum
 용어 WSL Windows Subsystem for Linux. Windows 안에서 리눅스를 돌리는 기능 /mnt/c WSL 에서 본 Windows 의 C: 드라이브
-도입 · 실습 환경 준비 · 그래프 예제의 운영 체제별 글꼴 판: 07-hardware/개정/ 6</pre></details></li>
-<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 6일차 전체 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6일차 전체 구조
+도입 · 실습 환경 준비 · 그래프 예제의 운영 체제별 글꼴 판: 07-hardware/개정/ 6</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>cd /mnt/c/Users/&lt;이름&gt;/…/examples/vol3/07-hardware
+export UV_PROJECT_ENVIRONMENT=$HOME/vol3-venv
+uv run python b12_first_talk.py</code></pre></details></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 6일차 전체 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>6일차 전체 구조
 파이썬의 각도 하나가 눈금 → 패킷 → 전선을 지나 서보를 움직이고, 서보의 대답이 같은 길로 돌아온다. 오늘 다섯 차시가
 이 길의 한 칸씩이다.
 파이썬 코드
@@ -366,7 +429,7 @@ IMU 는 I2C
 31차시 7.6 30차시 7.4 패킷 30차시 7.3 29차시 7.2 · 33차시
 29차시 7.1 32차시 7.7~7.8 · 33차시 7.13 watchdog 32차시 7.9
 도입 · 6일차 전체 구조 7</pre></details></li>
-<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 29차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>29차시
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 29차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>29차시
 29
 전기 기초와 모터 구동
 책 7장 들어가며 ~ 7.2절
@@ -374,7 +437,7 @@ IMU 는 I2C
 시뮬레이션의 명령 한 줄이 전선 위에서 어떤 바이트가 되는지 본다
 전압·전류·전력으로 서보 전원을 고르고, 전원은 나누고 접지는 묶는 이유를 말한다
 PWM 서보, DC 모터 드라이버, 버스 서보가 명령을 받는 방식을 비교한다</pre></details></li>
-<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 들어가며 30도 명령의 실제 모양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 30도 명령의 실제 모양
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 들어가며 30도 명령의 실제 모양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 30도 명령의 실제 모양
 시뮬레이션은 데이터.ctrl 한 줄로 끝난다. 실물 서보에게는 각도를 눈금으로 바꾸고, 정해진 모양의 패킷에 담아 보내야 한다.
 # 시뮬레이션이라면: 데이터.ctrl[0] = np.deg2rad(30) 한 줄
 각도_rad = np.deg2rad(30) 1
@@ -395,8 +458,12 @@ PWM 서보, DC 모터 드라이버, 버스 서보가 명령을 받는 방식을 
 다른 점: 상자 안의 바이트 순서와 체크섬
 까지 규칙이 정해져 있다
 용어 눈금 서보가 위치를 세는 정수 단위. STS3215는 한 바퀴 0~4095 패킷 packet 정해진 모양으로 묶은 바이트 덩어리 바이트 8비트. 0~255 를 담는다
-29차시 · 7장 들어가며 · 예제 07-hardware/b01_one_line.py (print 두 줄 생략) 9</pre></details></li>
-<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 7.11 SO-101 팔의 실제 구성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.11 SO-101 팔의 실제 구성
+29차시 · 7장 들어가며 · 예제 07-hardware/b01_one_line.py (print 두 줄 생략) 9</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code># 시뮬레이션이라면: 데이터.ctrl[0] = np.deg2rad(30) 한 줄
+각도_rad = np.deg2rad(30)
+눈금 = round(2047 + 각도_rad * 4096 / (2 * np.pi))
+몸통 = bytes([1, 5, 0x03, 42]) + 눈금.to_bytes(2, &quot;little&quot;)
+패킷 = b&quot;\xff\xff&quot; + 몸통 + bytes([~sum(몸통) &amp; 0xFF])</code></pre></details></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 7.11 SO-101 팔의 실제 구성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.11 SO-101 팔의 실제 구성
 SO-101 팔 하나 = STS3215 서보 6개. 모두 한 줄로 이어져 USB 로 PC 에 붙고, 관절마다 기어비가 다르다.
 1
 3 2
@@ -418,7 +485,7 @@ N 기어비 · 같은 모터면 1:147 은 1:345 보다 345/147 ≈ 2.3배 빠르
 리더는 손으로 돌리기 쉽게 기어비가 작고, 팔로워는 무게를 들어야 해서 모두 1:345
 용어 리더·팔로워 사람이 손으로 움직이는 팔(리더)과 그 움직임을 따라 하는 팔(팔로워) 기어비 1:N 모터가 N 바퀴 돌 때 출력 축이 1 바퀴 돈다
 29·33차시 · 7.11 SO-101 · 기어비: Hugging Face LeRobot SO-101 문서, Seeed Studio 위키 · 확인 2026-11-21 10</pre></details></li>
-<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 7.2 서보 모터의 속 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 서보 모터의 속 구조
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 7.2 서보 모터의 속 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 서보 모터의 속 구조
 서보 = 모터 + 감속 기어 + 위치 센서 + 제어 회로. 목표 각도를 받으면 현재 각도를 재며 스스로 거기까지 돈다.
 1
 2
@@ -439,8 +506,8 @@ STS3215 서보(SO-101 에 쓰는 바로 그 서보) · 사진 Waveshare 공식. 
 STS3215 는 무엇이 다른가: 위치 센서가 가변저항 대신 12비트 자기 엔코더(4096
 단계, 0.088도)이고, 위치·부하·전압·온도를 대답한다
 용어 감속 기어 톱니바퀴 여러 개로 회전을 느리게 하고 힘을 키우는 장치 가변저항(potentiometer) 돌린 각도에 따라 저항값이 바뀌는 부품. 값싼 서보의 위치 센서
-29차시 · 7.2 서보 · 사진 Waveshare 공식(ST3215 제품 페이지) · STS3215 사양: Feetech 사양서, DFRobot·Waveshare 제품 페이지 · 확인 2026-11-21 11</pre></details></li>
-<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 7.1 전압·전류·전력" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 전압·전류·전력
+29차시 · 7.2 서보 · 사진 Waveshare 공식(ST3215 제품 페이지) · STS3215 사양: Feetech 사양서, DFRobot·Waveshare 제품 페이지 · 확인 2026-11-21 11</pre></details></div><figure><figcaption><h3>서보와 엔코더</h3><p>엔코더로 측정한 축의 각도와 출력축에 연결된 링크 끝의 위치를 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="servo">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 7.1 전압·전류·전력" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 전압·전류·전력
 전압은 공급하는 쪽이 정하고, 전류는 쓰는 쪽이 정한다. 모터가 막혀 버틸 때 전류가 가장 많이 흐른다.
 전압 V (볼트)
 전기를 미는 힘. 어댑터에 적힌 5V, 12V. 공급
@@ -457,7 +524,7 @@ STS3215 는 무엇이 다른가: 위치 센서가 가변저항 대신 12비트 �
 정지 전류 (stall current) 모터가 막혀 돌지 못하고 버틸 때 흐르는 전류. 평소의 열 배를 넘는다. 전원은 이 최악의 경우를 기준으로 고른다
 용어 V · A · W 볼트 · 암페어 · 와트 정지 전류 모터를 꽉 막았을 때의 전류
 29차시 · 7.1 전기 기초: 전압, 전류, 전력 12</pre></details></li>
-<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 7.1 서보 6개의 전원 계산" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 서보 6개의 전원 계산
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 7.1 서보 6개의 전원 계산" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 서보 6개의 전원 계산
 서보 6개가 평소에는 0.9A 를 쓰지만 모두 막히면 12A. 어댑터가 버티는 서보 수 = 어댑터 전류 ÷ 정지 전류(소수점 버림).
 전압 = 5.0 # 서보 전원 어댑터의 전압(V)
 평소_전류 = 0.15 # 서보 하나가 가볍게 움직일 때(A, 예시) 1
@@ -486,8 +553,15 @@ P 전력(W) · V 전압(V) · I 전류(A)
 7.4V판 6V에서 2A, 7.4V에서 2.5A · 12V판 2.7A
 → 6개가 함께 막히면 7.4V판 15A, 12V판 16.2A
 용어 데이터시트 제조사가 낸 부품의 공식 사양서 mAh 밀리암페어시. 1시간 동안 낼 수 있는 전류의 양
-29차시 · 7.1 전기 기초 · 예제 07-hardware/b02_power.py · 실물 값: 부록 A1 13</pre></details></li>
-<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 7.1 전선의 전압 강하" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 전선의 전압 강하
+29차시 · 7.1 전기 기초 · 예제 07-hardware/b02_power.py · 실물 값: 부록 A1 13</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>전압 = 5.0          # 서보 전원 어댑터의 전압(V)
+평소_전류 = 0.15    # 서보 하나가 가볍게 움직일 때(A, 예시)
+정지_전류 = 2.0     # 서보 하나가 꽉 막혀 버틸 때(A, 예시)
+서보_수 = 6
+for 어댑터_전류 in [2.0, 4.0, 10.0]:
+    버티는_서보 = int(어댑터_전류 // 정지_전류)
+용량_mAh, 평균_전류_mA = 2200, 1500
+print(용량_mAh / 평균_전류_mA * 60)   # 분</code></pre></details></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 7.1 전선의 전압 강하" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 전선의 전압 강하
 전선에도 저항이 있어서 전류가 많을수록 끝에 남는 전압이 떨어진다. 서보가 6A 를 끄는 순간 같은 선의 컴퓨터는 재부팅된다.
 어댑터_전압 = 5.0
 전선_저항 = 0.1 # 가늘고 긴 전선 왕복의 저항(Ω, 예시) 1
@@ -512,8 +586,12 @@ V_끝 = V_어댑터 − I × R
 ① 전원은 나눈다: 서보는 서보 전원, 컴퓨터는 USB
 ② 접지(GND)는 묶는다: 신호의 0V 기준을 같게
 용어 저항 R 전기가 흐르기 어려운 정도. 단위 Ω(옴) 접지 GND 전압을 재는 기준점(0V) 전압 강하 전선의 저항 때문에 끝에서 전압이 줄어드는 것
-29차시 · 7.1 전원을 나누고 접지를 묶는다 · 예제 07-hardware/b03_wire_drop.py 14</pre></details></li>
-<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 7.1 버스 서보 배선" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 버스 서보 배선
+29차시 · 7.1 전원을 나누고 접지를 묶는다 · 예제 07-hardware/b03_wire_drop.py 14</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>어댑터_전압 = 5.0
+전선_저항 = 0.1          # 가늘고 긴 전선 왕복의 저항(Ω, 예시)
+컴퓨터_최저_전압 = 4.75   # 이보다 낮으면 재부팅(예시)
+for 전류 in [0.5, 2.0, 6.0, 12.0]:
+    남은_전압 = 어댑터_전압 - 전류 * 전선_저항</code></pre></details></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 7.1 버스 서보 배선" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 버스 서보 배선
 서보 전원은 어댑터 → 제어 보드 → 서보로, 명령은 PC → USB → 제어 보드 → 신호선으로 간다. 두 길은 나뉘고, 접지만
 하나로 이어진다.
 PC
@@ -546,7 +624,7 @@ GND 가 이어진다 → 접지를 묶는다
 다른 점: 바닥이 다르면 키가 조금 틀리는 정도지만, 접지가 안 묶이면 신호를 아예 못 읽거나 엉뚱한 비트가 된다
 용어 제어 보드 PC 의 USB 와 서보의 UART 선을 잇는 작은 보드 3핀 커넥터 접지 · 전원 · 신호 세 가닥
 29차시 · 7.1 전원 나누기와 접지 묶기 · 구성: SO-ARM100 부품표(SO-101 팔로워 한 대), 서보 사양: 부록 A1 15</pre></details></li>
-<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 7.2 PWM 서보" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 PWM 서보
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 7.2 PWM 서보" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 PWM 서보
 20ms 마다 펄스 하나. 켜져 있는 시간(펄스 폭)이 곧 목표 각도다. 1.0ms = 0도, 2.0ms = 180도.
 주기_ms = 20.0 1
 최소_폭_ms, 최대_폭_ms, 각도_범위_도 = 1.0, 2.0, 180.0
@@ -576,8 +654,14 @@ print(f&quot;{각도:3d}도 → 펄스 {폭:.3f}ms, 듀티 {폭 / 주기_ms:.1%}
 제품마다 다르다
 용어 PWM Pulse Width Modulation. 켜진 시간의 폭으로 정보를 전하는 방식 펄스 짧게 켜졌다 꺼지는 신호 하나 듀티 duty 한 주기 중 켜져 있는 시간의 비율
 μs 마이크로초. 100만분의 1초
-29차시 · 7.2 모터에게 명령하는 세 가지 방법 · 예제 07-hardware/b04_pwm_servo.py 16</pre></details></li>
-<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 7.2 PWM 파형과 약점" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 PWM 파형과 약점
+29차시 · 7.2 모터에게 명령하는 세 가지 방법 · 예제 07-hardware/b04_pwm_servo.py 16</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>주기_ms = 20.0
+최소_폭_ms, 최대_폭_ms, 각도_범위_도 = 1.0, 2.0, 180.0
+def 펄스_폭(각도_도: float) -&gt; float:
+    return 최소_폭_ms + (최대_폭_ms - 최소_폭_ms) * 각도_도 / 각도_범위_도
+for 각도 in [0, 45, 90, 180]:
+    폭 = 펄스_폭(각도)
+    print(f&quot;{각도:3d}도 → 펄스 {폭:.3f}ms, 듀티 {폭 / 주기_ms:.1%}&quot;)</code></pre></details></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 7.2 PWM 파형과 약점" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 PWM 파형과 약점
 세 줄 모두 20ms 마다 펄스가 한 번씩 나가고 폭만 다르다. 컴퓨터는 &quot;가라&quot;고만 할 뿐 서보가 정말 갔는지 모른다.
 위에서부터 폭 1.0ms(0도) · 1.5ms(90도) · 2.0ms(180도). 가로 시간(ms), 세로
 신호(켜짐/꺼짐). 펄스 사이 간격은 모두 20ms
@@ -588,7 +672,7 @@ print(f&quot;{각도:3d}도 → 펄스 {폭:.3f}ms, 듀티 {폭 / 주기_ms:.1%}
 두 약점을 버스 서보가 푼다: 한 줄에 여럿을 잇고, 서보가 대답
 한다(두 장 뒤)
 29차시 · 7.2 PWM 서보 · 그림: 책 그림 pwm_servo.png (예제 07-hardware/b05_pwm_plot.py 가 그린다) 17</pre></details></li>
-<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 7.2 DC 모터와 드라이버" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 DC 모터와 드라이버
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 7.2 DC 모터와 드라이버" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 DC 모터와 드라이버
 DC 모터도 PWM: 12V 를 1초에 2만 번 켰다 끄면 모터는 평균 전압만 느낀다. 듀티 50% → 6V.
 가로 시간(초) · 세로 속도(rad/s). 아래부터 듀티 25% · 50% · 75%. 곡선이 매끈한 것
 이 핵심: 전압은 0V ↔ 12V 를 오가는데 속도는 평균만 남는다
@@ -606,7 +690,7 @@ H 브리지: 스위치 넷을 H 모양으로. 어느 쌍을 켜느냐로 도
 다른 점: 드라이버는 1초에 2만 번 켜고 끈다
 용어 모터 드라이버 컴퓨터의 약한 신호로 모터의 큰 전류를 켜고 끄는 회로 H 브리지 스위치 4개로 모터에 거는 전압의 방향을 바꾸는 회로
 rad/s 1초에 도는 각도(라디안) 29차시 · 7.2 DC 모터와 모터 드라이버 · 예제 07-hardware/b06_dc_duty.py 와 같은 설정으로 그린 그림 18</pre></details></li>
-<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 7.2 버스 서보" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 버스 서보
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 7.2 버스 서보" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.2 버스 서보
 SO-101 의 STS3215 는 버스 서보다. 숫자를 담은 패킷으로 명령을 받고, 한 줄에 여럿이 이어지고, 대답한다.
 PWM 서보 버스 서보 (STS3215)
 명령 펄스 폭 숫자를 담은 패킷
@@ -620,7 +704,7 @@ PWM 서보 버스 서보 (STS3215)
 가장 큰 차이는 대답: 컴퓨터가 실제 위치를 읽을 수 있으니 감지 → 판단 → 행동 고리를 서보 바깥에서도 닫는다
 용어 버스 bus 여러 장치가 함께 쓰는 통신선 하나 ID 버스 위에서 장치를 부르는 번호
 29차시 · 7.2 버스 서보: 한 줄에 여럿, 그리고 대답하는 서보 19</pre></details></li>
-<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 현장 현장 사례: 서보와 직렬 통신" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 현장 사례: 서보와 직렬 통신
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 현장 현장 사례: 서보와 직렬 통신" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 현장 사례: 서보와 직렬 통신
 오늘 배우는 버스 서보와 UART 패킷은 연구실의 로봇 팔부터 로봇 회사의 펌웨어까지 그대로 쓰인다. 다른 점은 현실의 고
 장과 규모다.
 1. 어디서 쓰나
@@ -645,7 +729,7 @@ UART·SPI·I2C·CAN·RS485 통신 구현, 오실로스코프·로직 분석
 기로 디버깅, ROS 2 와 명령·상태 인터페이스, Watchdog·안전 로직
 용어 MCU 마이크로컨트롤러. 모터·센서 가까이에서 펌웨어를 돌리는 작은 칩 컴퓨터 펌웨어(firmware) MCU 같은 장치 안에 들어가 직접 하드웨어를 다루는 프로그램
 29차시 · 현장 사례 · 출처: Hugging Face LeRobot 문서, Seeed Studio 위키, cnx-software(2025-05), 원티드·리멤버 채용 공고(2026) · 확인 2026-11-21 20</pre></details></li>
-<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 1. b02_power.py 의 어댑터 목록에 6.0A를 더한다. 동시에 막혀도 버티는 서
 보는 몇 개인가?
 2. b03_wire_drop.py 에서 전선을 굵게 바꿔 전선_저항을 0.05로 줄인다. 6A
@@ -660,20 +744,20 @@ uv run python lab21c_pwm.py
 먼저 손으로 계산하고 실행해 맞춰 본다. 실습 파일
 lab21a~d 는 원본 예제에서 값만 바꾼 판이다
 29차시 · 직접 실행 · 세 파일 모두 1초 안쪽 21</pre></details></li>
-<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 정지 전류 2A 인 서보 6개가 동시에 버텨도 견디려면
 5V 어댑터는 최소 몇 A?
 가 0.9A (평소 전류의 합) 나 2A (서보 하나의 정지 전류)
 다 6A 라 12A
 29차시 · 확인 문제 22</pre></details></li>
-<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 29차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>29차시 정리
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">29차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 29차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>29차시 정리
 학습 목표 ① 명령 한 줄 → 바이트 · ② 전원 고르기와 배선 · ③ 모터 명령 세 가지
 명령 시뮬레이션의 한 줄은 전선 위에서 패킷이 된다: 30도 → 눈금 2388 → 9바이트
 전기 P = V × I. 전원은 정지 전류 기준, 모터와 컴퓨터 전원은 나누고 접지는 묶는다
 모터 PWM 서보는 펄스 폭(한 방향), DC 모터는 드라이버와 듀티, 버스 서보는 ID 로 여럿을 잇고 대답한다
 다음 차시 ▶ 바이트가 한 줄로 지나가는 길: UART 직렬 통신과 Feetech 패킷
 29차시 · 정리 · 복습: 책 7장 들어가며 ~ 7.2절 23</pre></details></li>
-<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 30차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>30차시
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 30차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>30차시
 30
 UART 직렬 통신과 Feetech 패킷
 책 7.3 ~ 7.4절
@@ -681,7 +765,7 @@ UART 직렬 통신과 Feetech 패킷
 보드레이트로 서보 6개 한 주기의 전송 시간을 계산한다
 바이트 순서와 음수 표현(부호-크기, 2의 보수)의 함정을 피한다
 Feetech 패킷을 만들고 풀어 공개 구현과 바이트 하나까지 맞춘다</pre></details></li>
-<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 7.3 UART와 보드레이트" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 UART와 보드레이트
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 7.3 UART와 보드레이트" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 UART와 보드레이트
 직렬 통신은 비트를 한 줄로 세워 하나씩 보낸다. 받는 쪽이 비트를 제대로 자르려면 둘이 속도(보드레이트)를 미리 맞춰야 한다.
 비유 받아쓰기: 불러 주는 사람과 받아 적는
 사람이 빠르기를 미리 맞춘다. 빨리 부
@@ -700,7 +784,7 @@ UART 는 박자 선(클럭)이 없어 약속한
 아. 둘이 동시에 말하면 둘 다 망가진다
 용어 UART 바이트마다 시작·정지 비트를 붙여 한 줄로 보내는 직렬 통신 방식 직렬 serial 비트를 하나씩 차례로 보낸다 반이중 한 선으로 번갈아 보내고 받는다
 30차시 · 7.3 직렬 통신: UART와 보드레이트 · 그림: 07-hardware/개정/그림_만들기.py (비트 규칙으로 계산해 그린 파형) 25</pre></details></li>
-<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 7.3 UART 전송 시간" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 UART 전송 시간
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 7.3 UART 전송 시간" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 UART 전송 시간
 선 위를 지나는 시간 = 바이트 수 × 10비트 ÷ 보드레이트. 서보 6개 한 주기: 따로 186바이트, 묶어 88바이트.
 t = N × 10 ÷ B
 t 시간(초) · N 바이트 수 · 10 = 시작 1 + 데이터 8 + 정지 1 비트 · B 보드
@@ -721,7 +805,7 @@ t 시간(초) · N 바이트 수 · 10 = 시작 1 + 데이터 8 + 정지 1 비�
 용어 bps bits per second. 1초에 보내는 비트 수 Hz 1초에 반복하는 횟수. 50Hz = 0.02초마다 한 번
 SYNC_WRITE · SYNC_READ 패킷 하나로 여러 서보에 쓰기 · 읽기
 30차시 · 7.3 UART와 보드레이트 · 예제 07-hardware/b07_uart_time.py · 그래프: 07-hardware/개정/그림_만들기.py 26</pre></details></li>
-<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 7.3 바이트 순서와 음수 표현" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 바이트 순서와 음수 표현
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 7.3 바이트 순서와 음수 표현" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 바이트 순서와 음수 표현
 어느 자리를 먼저 보내는지, 음수를 어떻게 적는지가 장치마다 다르다. 틀려도 오류 없이 엉뚱한 값이 된다.
 눈금 = 2388
 print(&quot;작은 자리 먼저(little):&quot;, 눈금.to_bytes(2, &quot;little&quot;).hex(&quot; &quot;)) 1
@@ -749,8 +833,13 @@ STS3215: 리틀 엔디언, 위치·영점은 부
 호-크기. 레지스터마다 표로 정리한다
 용어 little-endian 작은 자리 바이트를 먼저 big-endian 큰 자리 바이트를 먼저 부호-크기 맨 위 비트 하나가 부호, 나머지가 크기
 2의 보수 음수를 &#x27;뒤집고 1 더하기&#x27;로 적는 방식
-30차시 · 7.3 바이트 순서와 음수 · 예제 07-hardware/b08_bytes.py (마지막 print 세 줄 생략) 27</pre></details></li>
-<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 7.3 부호-크기와 2의 보수" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 부호-크기와 2의 보수
+30차시 · 7.3 바이트 순서와 음수 · 예제 07-hardware/b08_bytes.py (마지막 print 세 줄 생략) 27</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>눈금 = 2388
+print(&quot;작은 자리 먼저(little):&quot;, 눈금.to_bytes(2, &quot;little&quot;).hex(&quot; &quot;))
+print(&quot;큰 자리 먼저(big)   :&quot;, 눈금.to_bytes(2, &quot;big&quot;).hex(&quot; &quot;))
+print(&quot;거꾸로 읽으면       :&quot;, int.from_bytes(눈금.to_bytes(2, &quot;little&quot;), &quot;big&quot;))
+부호_크기 = 0x8000 | 100        # 맨 위 비트는 부호, 나머지는 크기
+이의_보수 = -100 &amp; 0xFFFF       # 대부분의 칩과 파이썬 struct 가 쓰는 방식</code></pre></details></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 7.3 부호-크기와 2의 보수" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 부호-크기와 2의 보수
 같은 -100 이 0x8064(부호-크기)도 되고 0xFF9C(2의 보수)도 된다. 쓰는 쪽과 읽는 쪽의 약속이 다르면 -100 이 -32668
 로 둔갑한다.
 16비트 부호 나머지 15비트 값
@@ -774,7 +863,7 @@ STS3215: 리틀 엔디언, 위치·영점은 부
 − 딱지를 붙이는 방식. 맨 위 비트 하나가 그 딱지
 용어 2¹⁵ 16비트의 맨 위 비트 자리 값 32768 0x 16진수 표기. 0x10 = 16
 30차시 · 7.3 음수 표현 · 예제 07-hardware/b08_bytes.py 의 계산을 손으로 푼 것 28</pre></details></li>
-<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 7.3 pyserial과 가상 직렬 포트" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 pyserial과 가상 직렬 포트
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 7.3 pyserial과 가상 직렬 포트" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 pyserial과 가상 직렬 포트
 pyserial 은 직렬 포트를 파일처럼 write · read 한다. 보드가 없으니 운영 체제의 pty 한 쌍을 가상의 전선으로 쓴다.
 주, 부 = os.openpty() # 가상 직렬 포트 한 쌍 1
 이름 = os.ttyname(부) 1
@@ -810,8 +899,15 @@ timeout)
 대답을 기
 다릴 때
 용어 pyserial 파이썬에서 직렬 포트를 여는 패키지(import serial) pty 가상 터미널 한 쌍 timeout 읽을 때 기다리는 최대 시간
-30차시 · 7.3 pyserial과 가상 직렬 포트 · 예제 07-hardware/개정/b09_pty.py (WSL 에서) 29</pre></details></li>
-<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 7.4 패킷의 생김새와 명령 다섯" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 패킷의 생김새와 명령 다섯
+30차시 · 7.3 pyserial과 가상 직렬 포트 · 예제 07-hardware/개정/b09_pty.py (WSL 에서) 29</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>주, 부 = os.openpty()   # 가상 직렬 포트 한 쌍
+이름 = os.ttyname(부)
+포트 = serial.Serial(이름, baudrate=115_200, timeout=0.05)
+포트.write(bytes([0xFF, 0xFF, 0x01, 0x02, 0x01, 0xFB]))
+print(&quot;건너편이 받은 것:&quot;, os.read(주, 100).hex(&quot; &quot;))
+os.write(주, bytes([0xFF, 0xFF, 0x01, 0x02, 0x00, 0xFC]))   # 건너편이 답장
+print(&quot;포트에서 읽은 것:&quot;, 포트.read(6).hex(&quot; &quot;))
+print(&quot;기다려도 안 오면:&quot;, 포트.read(6))</code></pre></details></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 7.4 패킷의 생김새와 명령 다섯" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 패킷의 생김새와 명령 다섯
 STS3215 의 패킷은 FF FF | ID | 길이 | 명령 | 매개변수 | 체크섬. 서보의 대답(상태 패킷)도 같은 모양이고, 명령 자리에
 오류 바이트가 온다.
 머리 ID 길이 명령 매개변수 체크섬
@@ -827,7 +923,7 @@ SYNC_WRITE 0x83 주소, 바이트 수, (ID, 값…)… 없음 (여섯이 동시�
 비유 택배 상자: FF FF 는 &quot;여기서부터 상자&quot;, ID 는 받는 사람, 길이는 상자 크기, 명령은 할 일, 매개변수는 내용물, 체크섬은 봉인
 용어 상태 패킷 서보의 대답. 오류 바이트 0이면 정상 방송 ID 0xFE. 버스 위 모든 서보에게
 30차시 · 7.4 Feetech 프로토콜: 패킷의 생김새 30</pre></details></li>
-<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 7.4 서보 안의 번지: 레지스터" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 서보 안의 번지: 레지스터
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 7.4 서보 안의 번지: 레지스터" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 서보 안의 번지: 레지스터
 서보 안에는 번지가 붙은 작은 메모리(레지스터)가 있다. READ·WRITE 는 &quot;몇 번지부터 몇 바이트&quot;를 읽고 쓰는 명령이다.
 이름 주소 바이트 뜻
 모델 번호 3 2 STS3215 는 777
@@ -850,7 +946,7 @@ ID 5 1 버스 위의 번호
 · 영점 31
 용어 레지스터 장치 안의 번지 붙은 작은 메모리 칸 EEPROM 전원이 꺼져도 남는 메모리 RAM 전원이 꺼지면 사라지는 메모리
 30차시 · 7.4 이 장에서 쓰는 STS3215 레지스터 · 모듈 07-hardware/페테크.py 7~16줄 31</pre></details></li>
-<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 7.4 페테크.py: 패킷 만들기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 페테크.py: 패킷 만들기
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 7.4 페테크.py: 패킷 만들기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 페테크.py: 패킷 만들기
 명령을 FF FF | ID | 길이 | 명령 | 매개변수 | 체크섬 바이트로 만드는 함수 셋.
 def 체크섬(몸통: bytes) -&gt; int:
 return ~sum(몸통) &amp; 0xFF 1
@@ -881,8 +977,17 @@ ID 1, 42번지에 2388 쓰기
 합 = 0x90 → 뒤집기 → 0x6F
 ff ff 01 05 03 2a 54 09 6f
 용어 체크섬 checksum 오는 길에 바이트가 상했는지 보는 검사 값 little-endian 작은 자리 바이트를 먼저 보낸다. 2388 = 0x0954 → 54 09
-30차시 · 7.4 Feetech 프로토콜 · 모듈 07-hardware/페테크.py 26~51줄 (docstring 줄 생략) · 출력: b10_packets.py 32</pre></details></li>
-<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 7.4 공개 구현과 맞춰 보기, 9바이트 읽기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 공개 구현과 맞춰 보기, 9바이트 읽기
+30차시 · 7.4 Feetech 프로토콜 · 모듈 07-hardware/페테크.py 26~51줄 (docstring 줄 생략) · 출력: b10_packets.py 32</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 체크섬(몸통: bytes) -&gt; int:
+    return ~sum(몸통) &amp; 0xFF
+def 명령_패킷(서보_id: int, 명령: int, 매개변수: bytes = b&quot;&quot;) -&gt; bytes:
+    몸통 = bytes([서보_id, len(매개변수) + 2, 명령]) + bytes(매개변수)
+    return b&quot;\xff\xff&quot; + 몸통 + bytes([체크섬(몸통)])
+def 값_바이트(레지스터: tuple[int, int], 값: int) -&gt; bytes:
+    비트 = 부호_비트.get(레지스터)
+    if 비트 is not None and 값 &lt; 0:
+        값 = -값 | 2 ** 비트
+    return int(값).to_bytes(레지스터[1], &quot;little&quot;)</code></pre></details></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 7.4 공개 구현과 맞춰 보기, 9바이트 읽기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 공개 구현과 맞춰 보기, 9바이트 읽기
 직접 만든 패킷이 맞는지는 믿을 만한 다른 구현과 비교해 안다. rustypot 시험 코드의 기대 바이트 세 개와 한 바이트도 다
 르지 않다.
 출력: b10_packets.py
@@ -898,7 +1003,7 @@ FF FF 01 05 03 2A 54 09 6F
 = 2128
 용어 rustypot LeRobot 이 쓰는 서보 통신 라이브러리(Rust) 시험 코드 결과가 맞는지 자동으로 확인하는 코드
 30차시 · 7.4 공개된 값과 맞춰 보기 · 예제 07-hardware/b10_packets.py (출력) 33</pre></details></li>
-<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 7.4 체크섬이 잡는 오류와 놓치는 오류" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 체크섬이 잡는 오류와 놓치는 오류
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 7.4 체크섬이 잡는 오류와 놓치는 오류" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.4 체크섬이 잡는 오류와 놓치는 오류
 체크섬은 합을 본다. 비트 하나가 바뀌면 합이 반드시 달라져 모두 잡지만, 합이 그대로인 오류는 통과한다.
 응답 = bytes.fromhex(&quot;FF FF 01 04 00 50 08 A2&quot;)
 # 1) 머리 뒤의 모든 비트를 하나씩 뒤집어 본다 (6바이트 × 8비트) 1
@@ -920,8 +1025,11 @@ FF FF 01 05 03 2A 54 09 6F
 받은 값이 말이 되는지 본다: 위치는 0~4095 안인
 가, 한 주기에 너무 많이 변하지 않았나
 용어 거름망 오류를 걸러 내는 검사 단계
-30차시 · 7.4 체크섬이 잡는 것과 놓치는 것 · 예제 07-hardware/b11_checksum.py (코드는 주석으로 요약) 34</pre></details></li>
-<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+30차시 · 7.4 체크섬이 잡는 것과 놓치는 것 · 예제 07-hardware/b11_checksum.py (코드는 주석으로 요약) 34</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>응답 = bytes.fromhex(&quot;FF FF 01 04 00 50 08 A2&quot;)
+# 1) 머리 뒤의 모든 비트를 하나씩 뒤집어 본다 (6바이트 × 8비트)
+# 2) 바이트 두 개의 자리를 바꾼다: 50 08 → 08 50
+# 3) 한 바이트는 +1, 다른 바이트는 -1</code></pre></details></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 07-hardware 폴더에 새 파일을 만들고 import 페테크 as ft 로 시작한다. 먼
 저 손으로 예상하고 실행해 맞춘다
 1. ID 3 서보에게 목표 위치 1000을 쓰는 패킷
@@ -933,21 +1041,23 @@ ft.명령_패킷(3, ft.WRITE,
 bytes([42]) + ft.값_바이트(ft.목표_위치, 1000)
 ).hex(&quot; &quot;)
 체크섬은 손으로 합 → 아래 8비트 → 뒤집기
-30차시 · 직접 실행 · lab22_packets.py 1초 안쪽 (PowerShell 에서 된다) 35</pre></details></li>
-<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+30차시 · 직접 실행 · lab22_packets.py 1초 안쪽 (PowerShell 에서 된다) 35</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>ft.명령_패킷(3, ft.WRITE,
+    bytes([42]) + ft.값_바이트(ft.목표_위치, 1000)
+).hex(&quot; &quot;)</code></pre></details></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 체크섬을 통과해 버리는 오류는 무엇일까요?
 가 위치 바이트의 비트 하나가 뒤집혔다 나 위치 두 바이트의 자리가 바뀌었다
 다 ID 바이트의 비트 하나가 뒤집혔다 라 체크섬 바이트가 깨졌다
 덧붙일 질문 20488 을 받았을 때 프로그램이 알아챌 방법은?
 30차시 · 확인 문제 36</pre></details></li>
-<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 30차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>30차시 정리
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">30차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 30차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>30차시 정리
 학습 목표 ① 전송 시간 계산 · ② 바이트 순서와 음수 표현 · ③ 패킷 만들고 풀기
 UART 바이트당 10비트, t = N × 10 ÷ B. 반이중으로 번갈아 말한다. 묶어 보내면(SYNC) 186 → 88바이트
 함정 레지스터마다 리틀 엔디언과 부호-크기를 확인한다. pyserial 의 timeout 으로 침묵을 알아챈다
 패킷 FF FF | ID | 길이 | 명령 | 매개변수 | 체크섬. 체크섬은 첫 번째 거름망일 뿐이다
 다음 차시 ▶ 가상 포트 건너편에 가짜 서보를 앉히고 말을 건다 · 눈금과 보정
 30차시 · 정리 · 복습: 책 7.3 ~ 7.4절 37</pre></details></li>
-<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 31차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>31차시
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 31차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>31차시
 31
 가짜 서보 버스와 눈금 보정
 책 7.5 ~ 7.6절
@@ -955,7 +1065,7 @@ UART 바이트당 10비트, t = N × 10 ÷ B. 반이중으로 번갈아 말한�
 가상 포트 건너편의 가짜 서보와 핑, 읽기, 쓰기로 대화한다
 토크를 켜기 전에 목표를 현재 위치로 맞추는 이유를 말한다
 눈금과 각도를 오가고, 영점과 범위를 맞추는 보정을 따라 한다</pre></details></li>
-<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 7.5 가짜 서보가 할 일" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 가짜 서보가 할 일
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 7.5 가짜 서보가 할 일" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 가짜 서보가 할 일
 가상 포트 건너편에 진짜처럼 대답하는 서보를 앉힌다. 할 일은 셋이고, 시간은 가상 시계가 정한다.
 1. 대답한다
 레지스터 메모리를 갖고 READ 와 WRITE 에 진짜처
@@ -975,7 +1085,7 @@ PING 부터
 로 시험하고 진짜로 돌릴 수 있다
 용어 가상 시계 프로그램이 부를 때만 흐르는 시계 1ms 0.001초
 31차시 · 7.5 가짜 서보 버스 만들기 · 모듈 07-hardware/가짜서보.py (가상시계, 가짜서보, 가짜버스) 39</pre></details></li>
-<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 7.5 가짜 서보 버스의 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 가짜 서보 버스의 구조
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 7.5 가짜 서보 버스의 구조" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 가짜 서보 버스의 구조
 pty 한 쌍이 전선을, 가짜버스가 서보를 대신한다. 제어 코드는 차이를 모르고, 실물로 갈 때 바뀌는 것은 포트 이름뿐이다.
 이 강의
 컴퓨터 안에서 모두
@@ -1016,7 +1126,7 @@ ID 1~6
 용어 pty 운영 체제가 만드는 가상 터미널 한 쌍. 한쪽에 쓴 바이트가 다른 쪽에서 읽힌다 스레드 한 프로그램 안에서 따로 도는 실행 흐름
 데이지 체인 장치를 앞에서 뒤로 선 하나로 줄줄이 잇는 연결
 31차시 · 7.5 가짜 서보 버스 만들기 · 모듈 07-hardware/가짜서보.py(가상시계, 가짜서보, 가짜버스), 서보통신.py(서보버스) 40</pre></details></li>
-<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 7.5 가짜서보: 위치 두 가지와 움직임" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 가짜서보: 위치 두 가지와 움직임
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 7.5 가짜서보: 위치 두 가지와 움직임" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 가짜서보: 위치 두 가지와 움직임
 실제_위치는 축이 정말 놓인 곳, 현재 위치 레지스터는 거기서 영점 보정을 뺀 값이다. 움직임은 목표를 한계 안으로 자르고,
 속도를 최대 속도로 자르는 두 줄이 전부다.
 def 현재_갱신(self) -&gt; None:
@@ -1040,8 +1150,16 @@ self.현재_갱신()
 대입: 남은 1000눈금 → 1000 ÷ 0.05 = 20000 &gt; 3000 → 3000눈금/초로 잘
 림 (0.1초에 300눈금). 남은 거리가 150눈금 아래로 줄면 1차 지연
 용어 시간 상수 τ 남은 거리를 얼마나 빨리 줄이는지 정하는 시간 np.clip(x, a, b) x 를 a~b 안으로 자른다
-31차시 · 7.5 가짜서보 클래스 · 모듈 07-hardware/가짜서보.py 50~60줄 41</pre></details></li>
-<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 7.5 컴퓨터 쪽: 서보버스" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 컴퓨터 쪽: 서보버스
+31차시 · 7.5 가짜서보 클래스 · 모듈 07-hardware/가짜서보.py 50~60줄 41</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 현재_갱신(self) -&gt; None:
+    self.쓰기(ft.현재_위치, round(self.실제_위치 - self.읽기(ft.영점_보정)) % 4096)
+def 움직이기(self, 간격: float) -&gt; None:
+    if self.읽기(ft.토크_켜기):
+        목표 = np.clip(self.읽기(ft.목표_위치), self.읽기(ft.최소_위치), self.읽기(ft.최대_위치))
+        남은 = 목표 + self.읽기(ft.영점_보정) - self.실제_위치
+        속도 = np.clip(남은 / self.시간_상수, -self.최대_속도, self.최대_속도)
+        self.실제_위치 += 속도 * 간격
+    self.현재_갱신()</code></pre></details></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 7.5 컴퓨터 쪽: 서보버스" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 컴퓨터 쪽: 서보버스
 서보버스는 pyserial 로 버스와 이야기하는 작은 클라이언트다. 핵심은 보내고, 서보마다 응답을 받고, 틀리면 통째로 다시
 보내는 _주고받기 하나다.
 def _주고받기(self, 서보_ids: list[int], 패킷: bytes) -&gt; list[bytes]:
@@ -1063,8 +1181,16 @@ raise 통신실패(f&quot;ID {서보_ids}: {self.재시도 + 1}번 보냈지만 
 핑(id) · 읽기(id, 레지스터) · 쓰기(id, 레지스터, 값) PING · READ · WRITE 서보 하나와
 함께_쓰기(레지스터, {id: 값}) · 함께_읽기(레지스터, ids) SYNC_WRITE(대답 없음) · SYNC_READ 여러 서보와 한 번에
 용어 예외 exception 오류를 알리며 함수를 빠져나가는 것 reset_input_buffer 받아 둔 바이트를 버린다
-31차시 · 7.5 컴퓨터 쪽: 서보버스 · 모듈 07-hardware/서보통신.py 32~41줄 42</pre></details></li>
-<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 7.5 첫 대화" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 첫 대화
+31차시 · 7.5 컴퓨터 쪽: 서보버스 · 모듈 07-hardware/서보통신.py 32~41줄 42</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def _주고받기(self, 서보_ids: list[int], 패킷: bytes) -&gt; list[bytes]:
+    for _ in range(self.재시도 + 1):
+        self.포트.reset_input_buffer()   # 지난번에 남은 찌꺼기를 버린다
+        self.포트.write(패킷)
+        try:
+            return [self._받기(i) for i in 서보_ids]
+        except (통신실패, ft.패킷오류):
+            continue
+    raise 통신실패(f&quot;ID {서보_ids}: {self.재시도 + 1}번 보냈지만 응답이 없다&quot;)</code></pre></details></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 7.5 첫 대화" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 첫 대화
 서보 하나를 버스에 올려 말을 건다. 토크가 꺼진 서보는 명령을 받아 적기만 한다. 토크를 켜기 전에 목표를 현재 위치로 맞춘다.
 시계 = 가상시계()
 가짜 = 가짜버스([가짜서보(1, 실제_위치=1500)], 시계) # 실물: USB 에 꽂은 서보 1
@@ -1092,8 +1218,16 @@ ID 1 핑: True / ID 2 핑: False
 2 토크가 꺼져 있어 1500 그대로
 3 이 줄이 없으면 켜는 순간 옛 목표로 튄다
 용어 토크 켜기 모터가 힘을 내도록 하는 레지스터(40번) 모델 번호 777 STS3215 를 뜻하는 번호
-31차시 · 7.5 첫 대화 · 예제 07-hardware/b12_first_talk.py (핵심 부분, 출력 줄을 줄여 씀) 43</pre></details></li>
-<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 7.5 토크를 켜면 서서히 따라간다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 토크를 켜면 서서히 따라간다
+31차시 · 7.5 첫 대화 · 예제 07-hardware/b12_first_talk.py (핵심 부분, 출력 줄을 줄여 씀) 43</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>시계 = 가상시계()
+가짜 = 가짜버스([가짜서보(1, 실제_위치=1500)], 시계)   # 실물: USB 에 꽂은 서보
+버스 = 서보버스(가짜.포트_이름, 속도=115_200)         # 실물: &#x27;/dev/ttyACM0&#x27;
+print(&quot;ID 1 핑:&quot;, 버스.핑(1), &quot;/ ID 2 핑:&quot;, 버스.핑(2))
+버스.쓰기(1, ft.목표_위치, 2500)
+시계.진행(0.2)
+버스.쓰기(1, ft.목표_위치, 버스.읽기(1, ft.현재_위치))  # 켜기 전에 목표 = 지금
+버스.쓰기(1, ft.토크_켜기, 1)
+버스.쓰기(1, ft.목표_위치, 2500)</code></pre></details></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 7.5 토크를 켜면 서서히 따라간다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.5 토크를 켜면 서서히 따라간다
 토크를 켜자 처음 0.3초는 최대 속도로 곧게, 목표에 가까워지면 1차 지연으로 휘며 다가간다.
 그림 읽기
 가로 시간(초) · 세로 현재 위치(눈금)
@@ -1109,7 +1243,7 @@ ID 1 핑: True / ID 2 핑: False
 다른 점: 엘리베이터는 출발도 부드럽지만, 가짜
 서보는 처음부터 최대 속도로 잘린다
 31차시 · 7.5 첫 대화 · 그림: b12_first_talk.py 와 같은 설정을 0.01초마다 읽어 그린 그림 44</pre></details></li>
-<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 7.6 눈금과 라디안" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 눈금과 라디안
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 7.6 눈금과 라디안" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 눈금과 라디안
 STS3215 는 한 바퀴를 4096눈금(12비트 엔코더)으로 센다. 로봇 코드는 라디안으로 생각하니 둘 사이를 오가는 함수가
 필요하다.
 한바퀴 = 4096 # 12비트 엔코더
@@ -1137,8 +1271,13 @@ n 눈금 · θ 라디안 · s 방향(+1 또는 −1)
 반올림 오차는 눈금 반 개를 넘지 않는다: 0.0879
 ÷ 2 = 0.0439도 (해상도)
 용어 엔코더 축이 돈 각도를 숫자로 재는 센서 12비트 2¹² = 4096 단계 해상도 구별할 수 있는 가장 작은 차이
-31차시 · 7.6 눈금과 각도 · 예제 07-hardware/b13_units.py (출력 부분 생략) · 실물 해상도: 부록 A1 45</pre></details></li>
-<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 7.6 보정: 영점과 범위" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 보정: 영점과 범위
+31차시 · 7.6 눈금과 각도 · 예제 07-hardware/b13_units.py (출력 부분 생략) · 실물 해상도: 부록 A1 45</pre></details></div><figure><figcaption><h3>엔코더 분해능</h3><p>한 바퀴는 4,096카운트입니다. 한 카운트가 약 0.088°의 회전에 해당하는 것을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="servo">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>한바퀴 = 4096         # 12비트 엔코더
+가운데 = 2047         # 보정 뒤 관절 한가운데가 될 눈금
+def 라디안_눈금(각도_rad: float, 방향: int = 1) -&gt; int:
+    return round(가운데 + 방향 * 각도_rad * 한바퀴 / (2 * np.pi))
+def 눈금_라디안(눈금: int, 방향: int = 1) -&gt; float:
+    return 방향 * (눈금 - 가운데) * 2 * np.pi / 한바퀴</code></pre></details></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 7.6 보정: 영점과 범위" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 보정: 영점과 범위
 조립한 서보 축이 2047 에 놓일 리 없다. 눈금이 관절의 몇 도인지 모르면 팔은 정확하게 틀린 곳에 간다. 늘 같은 쪽으로 틀
 리는 치우침은 닫힌 고리도 고치지 못한다.
 1단계: 영점
@@ -1156,7 +1295,7 @@ n 눈금 · θ 라디안 · s 방향(+1 또는 −1)
 다르다
 용어 보정 calibration 센서 숫자와 실제 각도의 관계를 맞추는 일 영점 0도로 삼는 기준 위치 치우침 bias 늘 같은 쪽으로 틀리는 오차
 31차시 · 7.6 보정: 영점과 범위 맞추기 · LeRobot SO-101 보정 절차 46</pre></details></li>
-<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 7.6 서보 하나로 보정해 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 서보 하나로 보정해 보기
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 7.6 서보 하나로 보정해 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 서보 하나로 보정해 보기
 한가운데가 3100 에 놓이도록 조립된 관절을 보정한다. 영점 1053 을 쓰면 같은 자리가 2047 로 읽히고, 위치 한계가 서
 보 안의 울타리가 된다.
 관절_가운데_실제 = 3100 # 한가운데에서 축이 3100 에 놓이게 조립됐다
@@ -1179,8 +1318,15 @@ n 눈금 · θ 라디안 · s 방향(+1 또는 −1)
 음수 영점 −300: 300 = 0x012C 에 11번
 비트(0x0800) → 0x092C → 2c 09
 용어 위치 한계 서보가 스스로 넘지 않는 최소·최대 눈금(9, 11번지)
-31차시 · 7.6 보정 · 예제 07-hardware/b14_calibrate.py (핵심 부분, 2·3단계는 주석으로) 47</pre></details></li>
-<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 7.6 보정 오차와 손끝 오차" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 보정 오차와 손끝 오차
+31차시 · 7.6 보정 · 예제 07-hardware/b14_calibrate.py (핵심 부분, 2·3단계는 주석으로) 47</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>관절_가운데_실제 = 3100   # 한가운데에서 축이 3100 에 놓이게 조립됐다
+버스.쓰기(1, ft.토크_켜기, 0)
+서보.손으로_돌리기(관절_가운데_실제)
+읽은 = 버스.읽기(1, ft.현재_위치)
+영점 = 읽은 - 2047
+버스.쓰기(1, ft.영점_보정, 영점)
+# 양 끝까지 돌리며 최소·최대를 기록해 서보에 쓴다
+# 한계 밖의 목표 4000 을 보내면?</code></pre></details></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 7.6 보정 오차와 손끝 오차" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>7.6 보정 오차와 손끝 오차
 영점이 몇 눈금 어긋나면 손끝은 팔 길이 × 각도 오차만큼 빗나간다. 50눈금이면 0.25m 팔 끝이 약 2cm 빗나간다.
 s ≈ L × Δθ
 s 손끝이 빗나가는 거리(m) · L 팔 길이(m) · Δθ 각도 오차(rad)
@@ -1200,8 +1346,8 @@ s 손끝이 빗나가는 거리(m) · L 팔 길이(m) · Δθ 각도 오차(rad)
 더 쌓인다. 리더·팔로워 팔을 같은 방식으로 보정해야 시연
 한 자세가 그대로 옮겨진다
 용어 호의 길이 원 위를 따라 잰 거리 = 반지름 × 각도(rad)
-31차시 · 7.6 보정이 어긋나면 · 예제 07-hardware/b15_bias_effect.py (출력을 표로) 48</pre></details></li>
-<li class="dk-slide" id="p49"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+31차시 · 7.6 보정이 어긋나면 · 예제 07-hardware/b15_bias_effect.py (출력을 표로) 48</pre></details></div><figure><figcaption><h3>영점 오차와 손끝 위치</h3><p>길이 0.25 m인 팔에서 영점이 50카운트 어긋나면 손끝은 약 19.2 mm 벗어납니다.</p></figcaption><div class="fig-interactive" data-scene="servo">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 1. b12_first_talk.py 에서 가짜서보(1, 실제_위치=1500, 시간_상수=0.1)
 로 바꾼다. 0.1~0.5초의 다섯 값 중 무엇이 달라지나?
 2. b12 에서 &quot;켜기 전에 목표를 지금 위치로&quot; 줄을 지우고 실행하면 무엇이 위
@@ -1214,14 +1360,14 @@ uv run python lab23b_bias.py
 1번: 앞의 두 값은 왜 그대로일까? 최대 속도로 잘린
 구간을 떠올린다
 31차시 · 직접 실행 · lab23a~c 1초 안쪽 49</pre></details></li>
-<li class="dk-slide" id="p50"><div class="dk-head"><span class="dk-no">50쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 관절 한가운데에서 읽은 값이 900 이었다. 영점 보정
 에 무엇을 쓸까요?
 가 900 나 1147
 다 −1147 라 2047
 덧붙일 질문 −1147 은 어떤 두 바이트로 쓰일까? (영점 보정은 11번 비트가 부호)
 31차시 · 확인 문제 50</pre></details></li>
-<li class="dk-slide" id="p51"><div class="dk-head"><span class="dk-no">51쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 31차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>31차시 정리
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">31차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 31차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>31차시 정리
 학습 목표 ① 가짜 서보와 대화 · ② 토크 켜기 전 목표 맞추기 · ③ 눈금 변환과 보정
 가짜 버스 pty 건너편의 가짜버스가 서보처럼 대답한다. 가상 시계로 시간을 한곳에 모아 같은 코드를 가짜로 시험하고 진짜로
 돌린다
@@ -1229,7 +1375,7 @@ uv run python lab23b_bias.py
 보정 한 바퀴 4096눈금. 한가운데를 2047로 맞추는 영점, 끝에서 끝까지의 범위, 방향을 약속한다. 50눈금 어긋나면 손끝 약 2cm
 다음 차시 ▶ 50Hz 제어 고리, 통신이 틀릴 때의 재시도, 센서 통신과 작은 컴퓨터
 31차시 · 정리 · 복습: 책 7.5 ~ 7.6절 51</pre></details></li>
-<li class="dk-slide" id="p52"><div class="dk-head"><span class="dk-no">52쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 32차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>32차시
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 32차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>32차시
 32
 제어 고리, 재시도, 센서 통신, 작은 컴퓨터
 책 7.7 ~ 7.10절
@@ -1237,7 +1383,7 @@ uv run python lab23b_bias.py
 읽고, 보내고, 기다리는 50Hz 고리를 서보 버스 위에서 돌린다
 재시도가 실패를 얼마나 줄이고 무엇을 대가로 치르는지 숫자로 말한다
 I2C 센서의 레지스터를 읽고, 일을 어느 컴퓨터에 맡길지 정한다</pre></details></li>
-<li class="dk-slide" id="p53"><div class="dk-head"><span class="dk-no">53쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: 7.7 50Hz 제어 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.7 50Hz 제어 고리
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: 7.7 50Hz 제어 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.7 50Hz 제어 고리
 한 주기에 하는 일은 셋: 읽고, 보내고, 다음 박자까지 기다린다. 서보 셋에 같은 일을 다른 명령으로 해 본다.
 주기 = 0.02 # 50Hz 1
 한계_눈금 = round(5 * 도_눈금) # 현재에서 5도까지만 앞서게 2
@@ -1262,8 +1408,17 @@ max_relative_target 설정과 같은
 안전장치
 용어 제어 주기 같은 일을 다시 하는 간격. 0.02초 = 50Hz 계단 명령 목표가 한순간에 바뀌는 명령
 max_relative_target 현재 위치에서 한 번에 갈 수 있는 최대 거리
-32차시 · 7.7 제어 고리 · 예제 07-hardware/b16_loop.py (핵심 부분, 기록 줄 생략) 53</pre></details></li>
-<li class="dk-slide" id="p54"><div class="dk-head"><span class="dk-no">54쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 7.7 한 번에 보내면 휘두르고, 따라가면 늦는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.7 한 번에 보내면 휘두르고, 따라가면 늦는다
+32차시 · 7.7 제어 고리 · 예제 07-hardware/b16_loop.py (핵심 부분, 기록 줄 생략) 53</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>주기 = 0.02                         # 50Hz
+한계_눈금 = round(5 * 도_눈금)       # 현재에서 5도까지만 앞서게
+for k in range(100):              # 2초
+    t = k * 주기
+    현재 = 버스.함께_읽기(ft.현재_위치, [1, 2, 3])    # 1) 읽고
+    원하는_1_2 = 2047 + round(90 * 도_눈금) * (t &gt;= 0.1)
+    제한된 = 현재[2] + np.clip(원하는_1_2 - 현재[2], -한계_눈금, 한계_눈금)
+    원하는_3 = 2047 + round(30 * 도_눈금 * np.sin(2 * np.pi * 1.0 * t))
+    버스.함께_쓰기(ft.목표_위치, {1: 원하는_1_2, 2: int(제한된), 3: 원하는_3})   # 2)
+    시계.진행(주기)                    # 3) 다음 박자까지</code></pre></details></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 7.7 한 번에 보내면 휘두르고, 따라가면 늦는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.7 한 번에 보내면 휘두르고, 따라가면 늦는다
 한 번에 보내면 서보는 낼 수 있는 가장 빠른 속도로 간다. 잘라서 보내면 느리지만 갑작스럽지 않다. 사인 궤적은 목표보다
 조금 늦고 조금 작게 따라간다.
 89도 도착 가장 빠를 때 읽는 법
@@ -1271,7 +1426,7 @@ max_relative_target 현재 위치에서 한 번에 갈 수 있는 최대 거리
 2번 5도씩 제한 (주황) 1.10초 뒤 초당 83도 느린 대신 갑작스럽지 않다
 3번 1Hz 사인 (오른쪽) 크기 28.7도 목표보다 59ms 늦다 늦음의 대부분은 시간 상수 0.05초
 32차시 · 7.7 제어 고리 · 그림: 책 그림 servo_loop.png (가로 시간(초), 세로 각도(도)) · 숫자: b16_loop.py 출력 54</pre></details></li>
-<li class="dk-slide" id="p55"><div class="dk-head"><span class="dk-no">55쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 7.8 나쁜 선에서 1000번 읽기: 재시도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.8 나쁜 선에서 1000번 읽기: 재시도
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 7.8 나쁜 선에서 1000번 읽기: 재시도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.8 나쁜 선에서 1000번 읽기: 재시도
 응답의 10%가 사라지고 5%가 깨지는 선에서 위치를 1000번 읽는다. 재시도 2번이면 실패가 143번에서 4번으로 준다.
 for 재시도 in [0, 1, 2]:
 가짜 = 가짜버스([가짜서보(1)], 가상시계(),
@@ -1295,8 +1450,14 @@ except 통신실패: 실패 += 1 3
 사라진 응답마다 기다림 50ms 를 다 채워서 실행
 이 약 15초 걸린다. 이것이 다음 장의 대가다
 용어 손실률 응답이 사라지는 비율 깨짐률 응답의 비트 하나가 뒤집히는 비율 seed 난수의 시작값. 같으면 같은 결과
-32차시 · 7.8 통신이 틀릴 때: 재시도 · 예제 07-hardware/b17_retry.py (핵심 부분, 줄 나눔은 화면용) 55</pre></details></li>
-<li class="dk-slide" id="p56"><div class="dk-head"><span class="dk-no">56쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 7.8 재시도와 실패 확률" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.8 재시도와 실패 확률
+32차시 · 7.8 통신이 틀릴 때: 재시도 · 예제 07-hardware/b17_retry.py (핵심 부분, 줄 나눔은 화면용) 55</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>for 재시도 in [0, 1, 2]:
+    가짜 = 가짜버스([가짜서보(1)], 가상시계(),
+        손실률=0.10, 깨짐률=0.05, 씨앗=1)
+    버스 = 서보버스(가짜.포트_이름, 속도=115_200, 재시도=재시도)
+    for _ in range(1000):
+        try: 버스.읽기(1, ft.현재_위치)
+        except 통신실패: 실패 += 1</code></pre></details></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 7.8 재시도와 실패 확률" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.8 재시도와 실패 확률
 재시도 k번까지 모두 실패할 확률은 pk+1. 계산과 실행이 거의 같다.
 P(실패) = pk+1
 p 한 번 실패할 확률 · k 재시도 횟수
@@ -1314,7 +1475,7 @@ k = 2 → 0.143 × 0.143 × 0.143 = 0.0029 → 1000번 중 약 3번
 수의 흔들림
 용어 확률 p 0~1 사이 수. 0.143 = 1000번에 143번 독립 한 번의 결과가 다음 번에 영향을 주지 않는다
 32차시 · 7.8 재시도의 효과 · 그래프: 07-hardware/개정/그림_만들기.py (b17 출력 + 계산) 56</pre></details></li>
-<li class="dk-slide" id="p57"><div class="dk-head"><span class="dk-no">57쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 7.8 재시도의 대가" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.8 재시도의 대가
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 7.8 재시도의 대가" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.8 재시도의 대가
 사라진 응답은 기다림 50ms 가 다 지나야 알 수 있다. 50Hz 한 주기는 20ms 라 시간 초과 한 번이면 박자를 두 번 넘게 놓친다.
 50Hz 박자 주기 1
 0~20ms
@@ -1348,7 +1509,7 @@ k = 2 → 0.143 × 0.143 × 0.143 = 0.0029 → 1000번 중 약 3번
 용어 절대값 명령 몇 번 보내도 결과가 같은 명령(목표 위치) 상대값 명령 결과가 쌓이는 명령(지금에서 얼마 더)
 watchdog 새 소식이 오래 없으면 멈추게 하는 감시 장치
 32차시 · 7.8 통신이 틀릴 때: 재시도 57</pre></details></li>
-<li class="dk-slide" id="p58"><div class="dk-head"><span class="dk-no">58쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 7.9 센서들이 쓰는 통신" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.9 센서들이 쓰는 통신
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 7.9 센서들이 쓰는 통신" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.9 센서들이 쓰는 통신
 IMU, 거리·온도 센서 같은 작은 칩은 UART 보다 I2C 나 SPI 를 많이 쓴다. 센서 칩도 서보처럼 레지스터를 갖는다.
 방식 선 여러 장치를 다는 법 빠르기 주로 쓰는 곳
 UART 보내기·받기 (버스 서보는 한 가닥으로 번
@@ -1364,7 +1525,7 @@ CAN 2가닥(차동) ID 로 중간 자동차, 큰 로봇의 모터
 &quot;칩 주소 몇 번의 레지스터 몇 번지부터 몇 바이트&quot; 를 읽는다: 30차시 서보와 같은 일. 다만 바이트 순서와 음수 표현이 칩마다 다르다
 용어 I2C 선 두 가닥에 주소로 여러 칩을 다는 통신 SPI 칩 선택선으로 장치를 고르는 빠른 통신 클럭 비트를 읽을 박자를 알려 주는 신호
 CAN 32차시 · 7.9 센서 연결하기: I2C와 SPI 자동차에서 쓰는 두 가닥 차동 버스 58</pre></details></li>
-<li class="dk-slide" id="p59"><div class="dk-head"><span class="dk-no">59쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 7.9 가짜 IMU에서 기울기 읽기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.9 가짜 IMU에서 기울기 읽기
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 7.9 가짜 IMU에서 기울기 읽기" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>7.9 가짜 IMU에서 기울기 읽기
 가만히 있는 가속도계는 중력만 잰다. 세 축의 비율로 기운 각도를 안다. 이 칩은 빅 엔디언 · 2의 보수.
 _감도 = 16384 # ±2g 를 16비트에: 1g = 32768 / 2 1
 원본 = 레지스터_읽기(0x3B, 6) # 가속도 x, y, z 가 2바이트씩
@@ -1390,8 +1551,13 @@ a 가속도(g 단위) · 가만히 있을 때만 맞다
 2 signed=True: 2의 보수로 읽는다
 3 atan2: 사분면까지 맞는 각도
 용어 IMU 가속도계와 자이로를 묶은 센서 g 중력 가속도 9.81m/s² 감도 1g 가 몇 숫자인지(16384) atan2(y, x) y/x 의 각도를 사분면까지 구분해 준다
-32차시 · 7.9 센서 연결하기 · 예제 07-hardware/b18_imu.py (핵심 부분) 59</pre></details></li>
-<li class="dk-slide" id="p60"><div class="dk-head"><span class="dk-no">60쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 7.10 세 종류의 두뇌" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.10 세 종류의 두뇌
+32차시 · 7.9 센서 연결하기 · 예제 07-hardware/b18_imu.py (핵심 부분) 59</pre></details></div><figure><figcaption><h3>가속도계의 기울기 측정</h3><p>정지한 IMU의 피치를 바꾸면서 센서의 x축과 z축이 기울어지는 방향을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="tilt">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>_감도 = 16384                  # ±2g 를 16비트에: 1g = 32768 / 2
+원본 = 레지스터_읽기(0x3B, 6)   # 가속도 x, y, z 가 2바이트씩
+가속도 = np.array([int.from_bytes(원본[i:i + 2], &quot;big&quot;, signed=True)
+                  for i in (0, 2, 4)]) / _감도
+롤 = np.arctan2(가속도[1], 가속도[2])
+피치 = np.arctan2(-가속도[0], np.hypot(가속도[1], 가속도[2]))</code></pre></details></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><a class="dk-no" href="#p60">60쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 7.10 세 종류의 두뇌" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.10 세 종류의 두뇌
 안쪽 고리일수록 빠르고, 바깥쪽 고리일수록 느리지만 똑똑한 일을 한다. 로봇의 컴퓨터도 이 층을 따라 나뉜다.
 마이크로컨트롤러 라즈베리파이 류 Jetson 류 GPU 보드
 운영 체제 없음 리눅스 리눅스
@@ -1407,7 +1573,7 @@ SO-101: 서보 6개가 각자 안쪽 고리, 노트북이 USB 로 50Hz 안
 팎의 목표를 보낸다(32차시 7.7 이 그 바깥 고리)
 용어 마이크로컨트롤러 운영 체제 없이 한 가지 일을 하는 작은 컴퓨터 칩 실시간성 정해진 시간 안에 반드시 끝나는 성질 GPU 계산을 한꺼번에 많이 하는 처리 장치
 32차시 · 7.10 작은 컴퓨터: 무엇을 어디서 돌릴까 60</pre></details></li>
-<li class="dk-slide" id="p61"><div class="dk-head"><span class="dk-no">61쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 1. b16_loop.py 의 한계를 5도에서 10도로 늘린다. 2번 서보의 도착 시간과
 가장 빠른 속도는?
 2. b18_imu.py 에서 칩을 롤 −30도, 피치 15도로 기울인다. 받은 바이트와
@@ -1421,20 +1587,20 @@ uv run python lab24b_retry.py
 1번: 10도 ÷ 0.02초 = 초당 500도인데 왜 그만큼 빨
 라지지 않을까? 시간 상수를 떠올린다
 32차시 · 직접 실행 · lab24a, lab24c 1초 안쪽 · lab24b 약 35초 61</pre></details></li>
-<li class="dk-slide" id="p62"><div class="dk-head"><span class="dk-no">62쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s07.webp" alt="62쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+<li class="dk-slide" id="p62"><div class="dk-head"><a class="dk-no" href="#p62">62쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s07.webp" alt="62쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 응답이 안 와서 다시 보내도 안전한 명령은?
 가 지금 위치에서 100눈금 더 나 목표 위치를 2500으로
 다 그리퍼를 지금보다 10% 더 닫기 라 손목을 지금에서 5도 더 돌리기
 덧붙일 질문 그럼 선이 아예 빠지면?
 32차시 · 확인 문제 62</pre></details></li>
-<li class="dk-slide" id="p63"><div class="dk-head"><span class="dk-no">63쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 32차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>32차시 정리
+<li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">32차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 32차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>32차시 정리
 학습 목표 ① 50Hz 고리 · ② 재시도의 효과와 대가 · ③ 센서 통신과 컴퓨터 나누기
 고리 읽고, 보내고, 다음 박자까지. 서보는 목표를 늦게 따라가고(59ms), 큰 변화는 잘라서 보낸다
 재시도 실패 확률 pk+1: 143 → 4. 하지만 기다림만큼 박자를 먹는다. 명령은 절대값으로
 센서·두뇌 센서도 레지스터를 읽는다(I2C·SPI). 안쪽 고리는 마이크로컨트롤러, 바깥쪽은 리눅스, 신경망은 GPU
 다음 차시 ▶ SO-101 가상 팔: 찾고, 보정하고, 움직이고, 멈추기
 32차시 · 정리 · 복습: 책 7.7 ~ 7.10절 63</pre></details></li>
-<li class="dk-slide" id="p64"><div class="dk-head"><span class="dk-no">64쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s07.webp" alt="64쪽: 33차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>33차시
+<li class="dk-slide" id="p64"><div class="dk-head"><a class="dk-no" href="#p64">64쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s07.webp" alt="64쪽: 33차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>33차시
 33
 SO-101과 가상 팔 실습
 책 7.11 ~ 7.14절
@@ -1443,7 +1609,7 @@ SO-101 의 리더·팔로워 구성과 준비에서 원격 조작까지의 순�
 myCobot 280 의 프레임을 SO-101 과 비교하고, 처음 켤 때의 순서를 익힌다
 가상 팔의 서보 6개를 찾고, 보정하고, 궤적대로 움직이고, 검산한다
 선이 빠질 때 watchdog 이 팔을 안전하게 멈추는 방법을 설명한다</pre></details></li>
-<li class="dk-slide" id="p65"><div class="dk-head"><span class="dk-no">65쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s07.webp" alt="65쪽: 7.11 SO-101: 리더 팔과 팔로워 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.11 SO-101: 리더 팔과 팔로워 팔
+<li class="dk-slide" id="p65"><div class="dk-head"><a class="dk-no" href="#p65">65쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s07.webp" alt="65쪽: 7.11 SO-101: 리더 팔과 팔로워 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.11 SO-101: 리더 팔과 팔로워 팔
 SO-101 은 컴퓨터가 서보 하나하나를 직접 다루는 오픈 소스 팔이다. 팔로워가 일하고, 사람이 잡고 움직이는 리더의 각도
 를 팔로워가 따라 한다.
 관절 (LeRobot 이름) ID 팔로워 기어 리더 기어
@@ -1465,7 +1631,7 @@ gripper 6 1/345 1/147
 · 소프트웨어: Hugging Face LeRobot
 용어 리더·팔로워 사람이 움직이는 팔과 그것을 따라 하는 팔 원격 조작 멀리 있는 로봇을 사람이 직접 조종하는 것 기어비 1/345 모터가 345바퀴 돌 때 축이 1바퀴
 33차시 · 7.11 SO-101 · 기어비: LeRobot 문서 · 부품과 사양: 부록 A1, A3 65</pre></details></li>
-<li class="dk-slide" id="p66"><div class="dk-head"><span class="dk-no">66쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s07.webp" alt="66쪽: 7.11 준비부터 원격 조작까지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.11 준비부터 원격 조작까지
+<li class="dk-slide" id="p66"><div class="dk-head"><a class="dk-no" href="#p66">66쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s07.webp" alt="66쪽: 7.11 준비부터 원격 조작까지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.11 준비부터 원격 조작까지
 실제 키트에서는 LeRobot 명령 다섯 단계로 팔을 준비한다. 이 강의에서는 같은 순서를 가상 팔로 따라 한다(7.13).
 단계 LeRobot 명령 하는 일
 1 포트 찾기 lerobot-find-port 케이블을 뽑으면 어느 포트였는지 알려 준다
@@ -1477,7 +1643,7 @@ lerobot-calibrate --robot.type=so101_follower --robot.port=/dev/ttyACM0 --robot.
 명령과 이름은 LeRobot 판마다 바뀔 수 있다. 따라 할 때는 LeRobot 문서를 함께 펼쳐 둔다
 용어 LeRobot Hugging Face 의 로봇 학습 오픈 소스 소프트웨어
 33차시 · 7.11 준비부터 원격 조작까지의 흐름 · LeRobot 문서의 SO-101 안내 순서 (키트가 있을 때, 출력 없음) 66</pre></details></li>
-<li class="dk-slide" id="p67"><div class="dk-head"><span class="dk-no">67쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s07.webp" alt="67쪽: 7.12 myCobot 280과 SO-101 비교" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.12 myCobot 280과 SO-101 비교
+<li class="dk-slide" id="p67"><div class="dk-head"><a class="dk-no" href="#p67">67쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s07.webp" alt="67쪽: 7.12 myCobot 280과 SO-101 비교" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.12 myCobot 280과 SO-101 비교
 myCobot 280 은 서보를 팔 속의 보드가 맡는다. 컴퓨터는 서보가 아니라 팔에게 말한다. 그리고 그 프레임에는 체크섬이 없다.
 SO-101 (Feetech) myCobot 280
 말하는 상대 서보 하나하나 팔 속의 보드
@@ -1494,7 +1660,7 @@ Feetech 응답에서는: 체크섬이 틀렸다
 너무 큰 변화를 의심하는 습관이 더 중요하다
 용어 프레임 패킷과 같은 뜻. 정해진 모양의 바이트 묶음 pymycobot myCobot 제조사의 파이썬 라이브러리
 33차시 · 7.12 myCobot 280 · 예제 07-hardware/마이코봇프로토콜.py, b22_mycobot_frames.py (PowerShell 에서 된다) 67</pre></details></li>
-<li class="dk-slide" id="p68"><div class="dk-head"><span class="dk-no">68쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s07.webp" alt="68쪽: 7.12 처음 켜고 관절 하나 움직이기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.12 처음 켜고 관절 하나 움직이기
+<li class="dk-slide" id="p68"><div class="dk-head"><a class="dk-no" href="#p68">68쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s07.webp" alt="68쪽: 7.12 처음 켜고 관절 하나 움직이기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.12 처음 켜고 관절 하나 움직이기
 처음 연결에서 할 일은 넷뿐이다: 읽기만 → 관절 하나 몇 도 → 제자리로 → 서보 풀기. 실물이 없으면 가짜 팔로 순서부터
 익힌다.
 안전 먼저
@@ -1517,7 +1683,7 @@ Feetech 응답에서는: 체크섬이 틀렸다
 한 번뿐. 처음 켤 때는 이 정도로 작게
 용어 release 서보의 힘을 풀어 손으로 움직일 수 있게 하는 것
 33차시 · 7.12 처음 켜고 관절 하나 움직이기 · 예제 07-hardware/첫연결.py (팔이 있을 때), b23_mycobot_first_dry.py (가짜 팔) 68</pre></details></li>
-<li class="dk-slide" id="p69"><div class="dk-head"><span class="dk-no">69쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 7.13 실습: 가상 SO-101 깨우기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 실습: 가상 SO-101 깨우기
+<li class="dk-slide" id="p69"><div class="dk-head"><a class="dk-no" href="#p69">69쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 7.13 실습: 가상 SO-101 깨우기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 실습: 가상 SO-101 깨우기
 진짜 팔을 처음 받은 날처럼 찾기 → 보정 → 움직이기 → 멈추기. SO-101 팔로워와 같은 구성(ID 1~6, STS3215 6개)의
 가상 팔로 한다.
 1 찾기
@@ -1540,8 +1706,11 @@ _조립_가운데 = [1980, 2210, 1830, 2105, 2048, 2390] # 실물에서는 모�
 2 한가운데일 때 축의 실제 눈금. 보
 정으로 알아낸다
 용어 궤적 시간에 따라 있어야 할 자세의 목록
-33차시 · 7.13 실습 · 모듈 07-hardware/가상팔.py (설정 부분), 궤적.py 69</pre></details></li>
-<li class="dk-slide" id="p70"><div class="dk-head"><span class="dk-no">70쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 7.13 서보 찾고 보정하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 서보 찾고 보정하기
+33차시 · 7.13 실습 · 모듈 07-hardware/가상팔.py (설정 부분), 궤적.py 69</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>아이디들 = [1, 2, 3, 4, 5, 6]          # LeRobot 의 SO-101 과 같은 번호
+방향들 = [1, -1, 1, 1, 1, 1]          # 연습용으로 2번 서보를 반대로 달았다고 치자
+쉬는_자세 = [0, -95, 90, 70, 0, 0]    # 전원을 켰을 때 팔의 자세(도)
+_조립_가운데 = [1980, 2210, 1830, 2105, 2048, 2390]   # 실물에서는 모르는 값</code></pre></details></li>
+<li class="dk-slide" id="p70"><div class="dk-head"><a class="dk-no" href="#p70">70쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 7.13 서보 찾고 보정하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 서보 찾고 보정하기
 1~12번에 핑을 보내 1~6번이 대답했다. 보정 뒤 다시 읽으면 영점이 관절마다 다르고, 거꾸로 단 2번도 바른 부호로 읽힌다.
 시계, 가짜, 버스 = 가상팔.만들기()
 찾은 = [i for i in range(1, 13) if 버스.핑(i)] 1
@@ -1563,8 +1732,10 @@ gripper 6 343 1478 2616 0.0
 1980 − 2047 = −67
 wrist_roll 은 한 바퀴 전체(0~4095). 지금(도)
 열 = 쉬는 자세 [0, −95, 90, 70, 0, 0] 그대로
-33차시 · 7.13 서보 찾고 보정하기 · 예제 07-hardware/b19_so101_setup.py (핵심 부분) · 약 1초 70</pre></details></li>
-<li class="dk-slide" id="p71"><div class="dk-head"><span class="dk-no">71쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s08.webp" alt="71쪽: 7.13 궤적대로 움직이고 검산하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 궤적대로 움직이고 검산하기
+33차시 · 7.13 서보 찾고 보정하기 · 예제 07-hardware/b19_so101_setup.py (핵심 부분) · 약 1초 70</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>시계, 가짜, 버스 = 가상팔.만들기()
+찾은 = [i for i in range(1, 13) if 버스.핑(i)]
+가상팔.보정하기(버스, 가짜)</code></pre></details></li>
+<li class="dk-slide" id="p71"><div class="dk-head"><a class="dk-no" href="#p71">71쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s08.webp" alt="71쪽: 7.13 궤적대로 움직이고 검산하기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 궤적대로 움직이고 검산하기
 토크를 켜고 50Hz 로 6.5초 동안 궤적을 보낸다. 읽은 각도와 참 각도의 차이가 아무리 커도 0.044도 = 눈금 반 개. 보정·
 변환·방향이 모두 맞았다.
 버스.함께_쓰기(ft.목표_위치, 버스.함께_읽기(ft.현재_위치, 아이디들)) # 켜기 전 목표 = 지금 1
@@ -1584,8 +1755,14 @@ for k in range(round(6.5 / 주기)):
 그래프만 보고 안심하지 않는다. 검
 산할 수 있는 숫자를 만들어 둔다
 용어 참 각도 시뮬레이션만 아는 정답 값. 검산에 쓴다
-33차시 · 7.13 궤적대로 움직이기 · 예제 07-hardware/b20_so101_move.py (핵심 부분, 출력 일부) 71</pre></details></li>
-<li class="dk-slide" id="p72"><div class="dk-head"><span class="dk-no">72쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s08.webp" alt="72쪽: 7.13 여섯 관절이 궤적을 따라간 모습" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 여섯 관절이 궤적을 따라간 모습
+33차시 · 7.13 궤적대로 움직이기 · 예제 07-hardware/b20_so101_move.py (핵심 부분, 출력 일부) 71</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>버스.함께_쓰기(ft.목표_위치, 버스.함께_읽기(ft.현재_위치, 아이디들))   # 켜기 전 목표 = 지금
+for i in 아이디들: 버스.쓰기(i, ft.토크_켜기, 1)
+for k in range(round(6.5 / 주기)):
+    읽은 = 가상팔.눈금_각도(버스.함께_읽기(ft.현재_위치, 아이디들))
+    버스.함께_쓰기(ft.목표_위치, 가상팔.각도_눈금(목표_자세(k * 주기)))
+    참들.append(가상팔.참_각도(가짜))
+    시계.진행(주기)</code></pre></details></li>
+<li class="dk-slide" id="p72"><div class="dk-head"><a class="dk-no" href="#p72">72쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k1 n10" src="s08.webp" alt="72쪽: 7.13 여섯 관절이 궤적을 따라간 모습" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 여섯 관절이 궤적을 따라간 모습
 읽은 각도가 목표를 조금 늦게 바짝 따라간다. 가장 빠르게 움직이는 손목 회전의 차이가 가장 크다.
 2행 3열: 위 1~3번, 아래 4~6번. 가로 시간(초) · 세로 각도(도). 회색 점선 목표, 파랑 읽은 각도. 손
 목 회전(5번)만 1.5~4.5초에 ±45도로 손을 흔든다
@@ -1598,8 +1775,8 @@ wrist_roll 5.6도
 gripper 1.7도
 왜 한 주기 전 목표와 비교하나: 이번에 읽은 값은 지난
 주기에 보낸 목표를 향해 0.02초 움직인 결과이기 때문
-33차시 · 7.13 · 그림: 책 그림 so101_wave.png (b20_so101_move.py 가 그린다) · 표: b20 출력 72</pre></details></li>
-<li class="dk-slide" id="p73"><div class="dk-head"><span class="dk-no">73쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s08.webp" alt="73쪽: 7.13 선이 나빠지고 빠질 때: watchdog" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 선이 나빠지고 빠질 때: watchdog
+33차시 · 7.13 · 그림: 책 그림 so101_wave.png (b20_so101_move.py 가 그린다) · 표: b20 출력 72</pre></details></div><figure><figcaption><h3>SO-101의 목표 궤적</h3><p>교안 코드의 목표 각도를 단순화한 링크에 적용했습니다. 준비 자세에서 손목만 주기적으로 회전하는 구간을 찾습니다.</p></figcaption><div class="fig-interactive" data-scene="wave">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+<li class="dk-slide" id="p73"><div class="dk-head"><a class="dk-no" href="#p73">73쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s08.webp" alt="73쪽: 7.13 선이 나빠지고 빠질 때: watchdog" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 선이 나빠지고 빠질 때: watchdog
 보정 뒤 응답 3%가 사라지고 2%가 깨지며, 2.0~2.6초에는 선이 빠진다. 규칙: 새 측정 없이 0.1초가 지나면 새 목표를 그
 만 보낸다.
 가짜.손실률, 가짜.깨짐률, 가짜.끊김 = 0.03, 0.02, (2.0, 2.6) 1
@@ -1627,8 +1804,13 @@ watchdog
 초당 264도 초당 0도
 마지막 wrist_roll 0.0도 44.9도
 용어 감시 한계 새 측정 없이 기다려 줄 최대 시간
-33차시 · 7.13 선이 나빠지고, 빠지면 · 예제 07-hardware/b21_so101_faults.py (핵심 부분, 출력을 표로) · 약 12초 73</pre></details></li>
-<li class="dk-slide" id="p74"><div class="dk-head"><span class="dk-no">74쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 7.13 휘두르는 팔과 버티는 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 휘두르는 팔과 버티는 팔
+33차시 · 7.13 선이 나빠지고, 빠지면 · 예제 07-hardware/b21_so101_faults.py (핵심 부분, 출력을 표로) · 약 12초 73</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>if 감시견 and 멈춘_시각 is None and t - 마지막_성공 &gt;= 감시_한계:
+    멈춘_시각 = t        # 측정이 너무 오래됐다
+if 멈춘_시각 is None:
+    버스.함께_쓰기(ft.목표_위치, 가상팔.각도_눈금(목표_자세(t)))
+elif 읽음 is not None:
+    버스.함께_쓰기(ft.목표_위치, 읽음)   # 돌아오면 지금 자리에서 버틴다</code></pre></details></li>
+<li class="dk-slide" id="p74"><div class="dk-head"><a class="dk-no" href="#p74">74쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 7.13 휘두르는 팔과 버티는 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 휘두르는 팔과 버티는 팔
 watchdog 이 없으면 선이 돌아오는 순간 쌓인 0.6초어치를 한꺼번에 받아 정상의 두 배 넘게 휘두른다. 켜면 멈추고 버틴다.
 그림 읽기 빨간 띠 = 선이 빠진 2.0~2.6초 · 왼쪽 세로 wrist_roll 각도(도) · 오
 른쪽 세로 가장 빠른 관절 속도(도/초) · 파랑 끔, 주황 켬
@@ -1636,7 +1818,7 @@ watchdog 이 없으면 선이 돌아오는 순간 쌓인 0.6초어치를 한꺼�
 무게로 떨어진다). 스스로 다시 출발하지 않는다. 마지
 막 안전망은 전원 차단
 33차시 · 7.13 · 그림: 책 그림 so101_watchdog.png (b21_so101_faults.py 가 그린다) 74</pre></details></li>
-<li class="dk-slide" id="p75"><div class="dk-head"><span class="dk-no">75쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s08.webp" alt="75쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p75"><div class="dk-head"><a class="dk-no" href="#p75">75쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s08.webp" alt="75쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 1. b19_so101_setup.py 와 b20_so101_move.py 를 실행하고, 영점 보정
 표와 0.044도를 직접 확인한다
 2. b21_so101_faults.py 의 감시_한계를 0.1 에서 0.3으로 늘린다. 멈춘 시
@@ -1649,13 +1831,13 @@ uv run python 개정/b20_so101_move.py
 uv run python lab25a_limit.py
 2번은 약 12초. 먼저 걸어 두고 1번 결과를 본다
 33차시 · 직접 실행 · lab25a, lab25b 75</pre></details></li>
-<li class="dk-slide" id="p76"><div class="dk-head"><span class="dk-no">76쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+<li class="dk-slide" id="p76"><div class="dk-head"><a class="dk-no" href="#p76">76쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 통신이 끊긴 로봇 팔에게 가장 안전한 멈춤은?
 가 모든 서보의 토크를 끈다 나 지금 자리를 목표로 다시 써서 버틴다
 다 남은 궤적을 끝까지 계속 보낸다 라 연결이 돌아오면 바로 궤적을 다시 시작한다
 덧붙일 질문 선이 아예 빠지면 소프트웨어 명령은 하나도 닿지 않는다. 그럼 마지막 안전망은?
 33차시 · 확인 문제 76</pre></details></li>
-<li class="dk-slide" id="p77"><div class="dk-head"><span class="dk-no">77쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s08.webp" alt="77쪽: 33차시 정리: 7장 한 장으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>33차시 정리: 7장 한 장으로
+<li class="dk-slide" id="p77"><div class="dk-head"><a class="dk-no" href="#p77">77쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s08.webp" alt="77쪽: 33차시 정리: 7장 한 장으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>33차시 정리: 7장 한 장으로
 주제 기억할 것
 전기 전원은 정지 전류 기준, 모터·컴퓨터 전원은 나누고 접지는 묶는다
 모터 구동 PWM 서보는 펄스 폭, DC 는 드라이버와 듀티, 버스 서보는 ID 와 대답
@@ -1666,7 +1848,7 @@ uv run python lab25a_limit.py
 재시도·watchdog 실패 확률 pk+1 이지만 박자를 먹는다. 오래 끊기면 멈추고 버틴다
 실물 SO-101 은 서보를 직접, myCobot 은 팔 보드에게. 처음 켤 때는 읽기 → 하나만 조금 → 풀기
 33차시 · 정리 · 복습: 책 7장 전체 (7.14절이 이 표의 원본) 77</pre></details></li>
-<li class="dk-slide" id="p78"><div class="dk-head"><span class="dk-no">78쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s08.webp" alt="78쪽: 로봇 기초 과정에서 배운 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇 기초 과정에서 배운 것
+<li class="dk-slide" id="p78"><div class="dk-head"><a class="dk-no" href="#p78">78쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s08.webp" alt="78쪽: 로봇 기초 과정에서 배운 것" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇 기초 과정에서 배운 것
 화면 속 좌표에서 시작해 시뮬레이션 · ROS 2 · 로봇 파일 · 실물 하드웨어까지, 감지 → 판단 → 행동 고리를 한 칸씩 채웠다.
 범위 배운 것
 책 1~3장 로봇이란 무엇인가, 좌표와 회전, 순기구학·역기구학
@@ -1676,7 +1858,7 @@ uv run python lab25a_limit.py
 책 7장 서보·센서·직렬 통신, 보정, 제어 고리와 watchdog
 다음 과정 ▶ 로봇 추정과 제어: 흔들리는 센서 숫자에서 진짜 값 찾기(책 8장 칼만 필터)부터
 로봇 기초 과정 마무리 78</pre></details></li>
-<li class="dk-slide" id="p79"><div class="dk-head"><span class="dk-no">79쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 부록 A1 STS3215 사양 (데이터시트·판매처 자료)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 A1 STS3215 사양 (데이터시트·판매처 자료)
+<li class="dk-slide" id="p79"><div class="dk-head"><a class="dk-no" href="#p79">79쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 부록 A1 STS3215 사양 (데이터시트·판매처 자료)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 A1 STS3215 사양 (데이터시트·판매처 자료)
 책의 계산 예시 값과 실물 값을 나란히 본다. 실물 값은 판(7.4V / 12V)과 전압에 따라 다르다.
 항목 책 7장의 예시 값 7.4V판 (C001 등) 12V판 (C047 등)
 동작 전압 5V 어댑터 가정 4 ~ 7.4V 6 ~ 12.6V
@@ -1691,7 +1873,7 @@ SO-ARM100 저장소: 7.4V판은 5V 어댑터로 쓴다(힘이 조금 준다) · 
 부록 A1 · 출처: DFRobot ST3215 제품 페이지, Waveshare ST3215 제품 페이지, Feetech STS3215 데이터시트(번역판), SO-ARM100 GitHub 부품표 (2026-
 11 확인)
 79</pre></details></li>
-<li class="dk-slide" id="p80"><div class="dk-head"><span class="dk-no">80쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s08.webp" alt="80쪽: 부록 A2 9바이트 패킷이 전선 위에서 보이는 모양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 A2 9바이트 패킷이 전선 위에서 보이는 모양
+<li class="dk-slide" id="p80"><div class="dk-head"><a class="dk-no" href="#p80">80쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s08.webp" alt="80쪽: 부록 A2 9바이트 패킷이 전선 위에서 보이는 모양" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 A2 9바이트 패킷이 전선 위에서 보이는 모양
 29차시 들어가며의 9바이트(ff ff 01 05 03 2a 54 09 6f)를 1,000,000bps UART 로 보내면 90μs 동안 이런 신호가
 지나간다.
 그림 읽기 바이트마다 시작 비트(0) 하나 + 데이터 8비트(작은 비
@@ -1700,7 +1882,7 @@ SO-ARM100 저장소: 7.4V판은 5V 어댑터로 쓴다(힘이 조금 준다) · 
 이 그림은 측정이 아니라 비트 규칙으로 계산해 그렸다
 용어 로직 분석기 디지털 신호의 0·1 을 시간 순서로 기록하는 측정기
 부록 A2 · 그림: 07-hardware/개정/그림_만들기.py · 본문 30차시 &#x27;UART와 보드레이트&#x27; 80</pre></details></li>
-<li class="dk-slide" id="p81"><div class="dk-head"><span class="dk-no">81쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n4" src="s09.webp" alt="81쪽: 부록 A3 실물 자료 찾아보기" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 A3 실물 자료 찾아보기
+<li class="dk-slide" id="p81"><div class="dk-head"><a class="dk-no" href="#p81">81쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n4" src="s09.webp" alt="81쪽: 부록 A3 실물 자료 찾아보기" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 A3 실물 자료 찾아보기
 실물 키트를 쓰게 되면 아래 공식 자료를 먼저 본다. 판과 날짜에 따라 내용이 바뀌니 받을 때마다 다시 확인한다.
 자료 어디에 무엇을 볼까
 SO-ARM100 저장소 (Apache
@@ -1713,7 +1895,7 @@ STS3215 제품 페이지 dfrobot.com · waveshare.com 의 ST3215 전압·토크�
 myCobot 280 문서 제조사 Elephant Robotics 문서 전원 어댑터, 통신 모드(Transponder),
 pymycobot
 부록 A3 · 2026-11 확인 81</pre></details></li>
-<li class="dk-slide" id="p82"><div class="dk-head"><span class="dk-no">82쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n4" src="s09.webp" alt="82쪽: 용어 사전 1: 전기와 모터" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>용어 사전 1: 전기와 모터
+<li class="dk-slide" id="p82"><div class="dk-head"><a class="dk-no" href="#p82">82쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n4" src="s09.webp" alt="82쪽: 용어 사전 1: 전기와 모터" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>용어 사전 1: 전기와 모터
 용어 뜻 처음 나온 장
 전압 V · 전류 A · 전력 W 미는 힘 · 흐르는 양 · 1초에 하는 일(V × A) 29 · 전압·전류·전력
 정지 전류 모터를 꽉 막았을 때의 전류. 전원 선택의 기준 29 · 전압·전류·전력
@@ -1724,7 +1906,7 @@ PWM · 펄스 · 듀티 켜진 시간으로 정보 전달 · 짧은 켜짐 하�
 버스 서보 · 데이지 체인 · ID 패킷으로 말하는 서보 · 줄줄이 연결 · 부르는 번호 29 · 버스 서보
 데이터시트 제조사의 공식 사양서 29 · 서보 6개의 전원 계산
 용어 사전 82</pre></details></li>
-<li class="dk-slide" id="p83"><div class="dk-head"><span class="dk-no">83쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n4" src="s09.webp" alt="83쪽: 용어 사전 2: 통신과 패킷" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>용어 사전 2: 통신과 패킷
+<li class="dk-slide" id="p83"><div class="dk-head"><a class="dk-no" href="#p83">83쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n4" src="s09.webp" alt="83쪽: 용어 사전 2: 통신과 패킷" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>용어 사전 2: 통신과 패킷
 용어 뜻 처음 나온 장
 UART · 직렬 · 반이중 시작·정지 비트를 붙여 한 줄로 · 하나씩 차례로 · 번갈아 보내고 받기 30 · UART와 보드레이트
 보드레이트 bps 1초에 보내는 비트 수 30 · UART와 보드레이트
@@ -1736,7 +1918,7 @@ pyserial · pty · timeout 직렬 포트 패키지 · 가상 터미널 한 쌍 �
 레지스터 · EEPROM · RAM 번지 붙은 메모리 칸 · 꺼져도 남는 · 꺼지면 사라지는 30 · 서보 안의 번지
 I2C · SPI · CAN 주소로 여러 칩 · 칩 선택선 · 자동차 차동 버스 32 · 센서들이 쓰는 통신
 용어 사전 83</pre></details></li>
-<li class="dk-slide" id="p84"><div class="dk-head"><span class="dk-no">84쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a></span></div><div class="dk-frame"><img class="k3 n4" src="s09.webp" alt="84쪽: 용어 사전 3: 제어와 실물 팔" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>용어 사전 3: 제어와 실물 팔
+<li class="dk-slide" id="p84"><div class="dk-head"><a class="dk-no" href="#p84">84쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">33차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a></span></div><div class="dk-frame"><img class="k3 n4" src="s09.webp" alt="84쪽: 용어 사전 3: 제어와 실물 팔" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>용어 사전 3: 제어와 실물 팔
 용어 뜻 처음 나온 장
 눈금 · 엔코더 · 해상도 서보의 위치 단위 · 각도를 재는 센서 · 구별되는 가장 작은 차이 31 · 눈금과 라디안
 보정 · 영점 · 치우침 숫자와 실제의 관계 맞추기 · 0도 기준 · 늘 같은 쪽 오차 31 · 보정: 영점과 범위
@@ -1754,7 +1936,7 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
 <script>
 (function () {
   'use strict';
-  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
   var root = document.documentElement;
   var bar = document.getElementById('dk-bar');
   function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
@@ -1762,6 +1944,29 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
   if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
   var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
   var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
   var form = document.getElementById('dk-go');
   var num = document.getElementById('dk-n');
   function jump(n) {
@@ -1804,7 +2009,7 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('pre');
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -1861,7 +2066,7 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
     }
   });
 })();
-</script>
+</script><script defer src="../figures.js"></script><script defer src="../../editor.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1869,8 +2074,8 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch10", "ch11", "ch12", "ch13", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -1915,6 +2120,37 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
     });
     document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
   }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
 
   // Landing on #anchor (a fresh load, or a link from another page). Two things
   // carry the reader past the section or short of it:

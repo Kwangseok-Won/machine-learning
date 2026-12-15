@@ -251,6 +251,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         cut = end + len("</header>") if end >= 0 else first_visible(text)
         text = text[:cut] + "\n" + nav.set_list_html(key, pages, joined, root) + "\n" + text[cut:]
         report["set_list"] = True
+    text = anchors.link_units(text)
     bar = nav.nav_html(key, pages, joined, root) + nav.fit_script()
     if page.get("keeps_nav"):
         # The page's own script replaces the whole body (the lab copy's loader opens the lab that way): put the bar
@@ -261,6 +262,8 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         bar += nav.note_html(page["site_note"])
         report["site_note"] = True
     script = nav.script(key, pages, joined)
+    if "data-code-src" in text or "<pre data-lang=" in text or '<figure class="code">' in text:
+        script += f'\n<script defer src="{root}editor.js"></script>'
     if doc:
         title, head, body_attrs, lang = doc["title"], doc["head"], doc["body_attrs"], doc["lang"]
     else:
@@ -298,12 +301,16 @@ def page_assets(page: dict) -> dict:
     """{published path next to the standalone page: source path} from the page's publish_files.json."""
     if not page.get("assets"):
         return {}
-    data = json.loads((SP / page["assets"]).read_text(encoding="utf-8"))
+    manifest = SP / page["assets"]
+    data = json.loads(manifest.read_text(encoding="utf-8"))
     out = {}
     for path, value in data.items():
         if path.startswith("_"):
             continue
-        out[path] = value["from"] if isinstance(value, dict) else value
+        source = value["from"] if isinstance(value, dict) else value
+        # Earlier builds recorded absolute paths to the original Windows checkout.
+        _, marker, relative = source.replace("\\", "/").rpartition("/self-study/")
+        out[path] = SP / relative if marker else manifest.parent / source
     return out
 
 
@@ -330,7 +337,7 @@ def write_publish_map() -> dict:
         rel = f.relative_to(OUT).as_posix()
         if rel == "index.html":
             continue
-        files[rel] = {"from": f.as_posix(), "contentType": content_type(rel)}
+        files[rel] = {"from": f.relative_to(HERE).as_posix(), "contentType": content_type(rel)}
     (HERE / "publish_files.json").write_text(json.dumps(files, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return files
 

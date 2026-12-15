@@ -8,7 +8,7 @@
 - Deck file names, page counts and the first page of every session or part come from the PDFs in that folder.
   Every run checks them against the PDFs with pdftotext and stops when a deck has changed, or when the folder holds
   a PDF that is neither in DECKS nor in EXCLUDED_PDFS (the PDFs left out on purpose).
-- Links to the self-study pages come from ../published.json and ../../guide/published.json. A link to a section is
+- Links to the self-study pages come from ../../site/pages.json or the standalone publication records. A section link is
   kept only when the built page has that section id; a page that is not published yet gets no link.
 - The lecture code lab ("강의 코드 실험실 (사본)") is read from the zip in the course repository without extracting it:
   its lesson list gives every example file and the #path that opens it in the lab.
@@ -25,6 +25,7 @@
   data their text must not carry is defined here (REDACTED, private_data, redact) and applied by gen_decks.py.
 
 Run from this folder:  python gen_data.py      (needs pdftotext)
+Refresh study destinations in the existing export without the course PDFs: python gen_data.py --study-links
 """
 
 import hashlib
@@ -49,7 +50,7 @@ ROOTS = {"robotics": DOCS, "exercise": Path("C:/opt/sesac/exercise/docs")}
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-12-10"
+UPDATED = "2026-12-14"  # 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge)
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
 # 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, and 2026-12-09 from their message of 2026-12-10 (see DAYS
@@ -882,9 +883,9 @@ WEEKEND = ("2026-11-21", "2026-11-22")  # kept in data.json under its old key; t
 # Book chapters (titles from the manuscript headings).
 CHAPTERS = [
     (1, "로봇이란: 감지하고 판단하고 움직이는 기계", "01-what-is-a-robot",
-     "11/16 오전·오후, 11/17 오후(3차시 재수업)", [("basics1", [1, 2, 3])], ["guide"]),
+     "11/16 오전·오후, 11/17 오후(3차시 재수업)", [("basics1", [1, 2, 3])], ["ch1", "guide"]),
     (2, "좌표계와 회전: 로봇은 세상을 어떻게 재나", "02-frames-rotations",
-     "11/16 오후, 11/17 오후(재수업)", [("basics1", [4, 5])], ["materials", "wiki"]),
+     "11/16 오후, 11/17 오후(재수업)", [("basics1", [4, 5])], ["ch2", "materials", "wiki"]),
     (3, "기구학: 관절을 돌리면 손끝은 어디로 갈까", "03-kinematics",
      "11/17", [("basics2", [6, 7, 8])], ["day2", "wiki", "materials"]),
     (4, "MuJoCo 입문: 컴퓨터 속 로봇 실험실", "04-mujoco-basics",
@@ -928,8 +929,10 @@ CHAPTERS = [
 CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation", 11: "estimation", 12: "estimation",
                   13: "estimation", 14: "estimation"}
 
-# Self-study pages: key -> (published.json, key or field, short label)
+# Self-study pages: key -> (source, key or field, short label)
 STUDY_PAGES = {
+    "ch1": ("site", "ch1", "1장 자습"),
+    "ch2": ("site", "ch2", "2장 자습"),
     "day2": ("robotics", "day2", "3장 자습"),
     "ch4": ("robotics", "ch4", "4장 자습"),
     "ch5": ("robotics", "ch5", "5장 자습"),
@@ -1011,6 +1014,8 @@ PENDING = {"ch6": "6장 자습 세트는 만드는 중입니다.", "ch7": "7장 
 
 # Where each session is explained in a self-study page: (deck, session) -> (page key, section id)
 STUDY_SECTIONS = {
+    **{("basics1", n): ("ch1", f"s{n}") for n in range(1, 4)},
+    **{("basics1", n): ("ch2", f"s{n}") for n in range(4, 6)},
     ("basics2", 6): ("day2", "s31"), ("basics2", 7): ("day2", "s34"), ("basics2", 8): ("day2", "s37"),
     ("basics2", 9): ("ch4", "s13"), ("basics2", 10): ("ch4", "s16"),
     **{("mujoco", n): ("ch4", f"s{n}") for n in range(13, 19)},
@@ -1172,6 +1177,7 @@ def page_title(path: Path) -> str | None:
 
 
 def load_pages() -> dict:
+    site = {p["key"]: p for p in load_site()["pages"]}
     robotics = json.loads((ROBOTICS / "published.json").read_text(encoding="utf-8"))
     guide = json.loads((SELF_STUDY / "guide" / "published.json").read_text(encoding="utf-8"))
     # A page joined to the site whose record R/published.json does not have yet (it is written when the site is
@@ -1184,14 +1190,20 @@ def load_pages() -> dict:
     files = {"guide": SELF_STUDY / "guide" / "honja.html", "trainer": SELF_STUDY / "trainer" / "kkeonaeneun.html"}
     pages = {}
     for key, (source, field, short) in STUDY_PAGES.items():
-        if source == "robotics":
+        if source == "site":
+            url = site[field]["url"] if site[field]["joined"] else None
+            path = SELF_STUDY / site[field]["source"]
+        elif source == "robotics":
             entry = robotics.get(field)
             url = entry.get("url") if isinstance(entry, dict) else None
             if isinstance(entry, dict) and not url and entry.get("site_path"):
                 # A page that lives only in the site has no artifact of its own. Its address is the site's deep
                 # link, <site url>#<key>, as SP/site/pages.json writes it (SP/site/nav.py, page_address).
                 url = robotics["index"]["url"] + "#" + field
-            path = Path(entry["file"]) if isinstance(entry, dict) and entry.get("file") else None
+            # The build file that SP/site/pages.json names, relative to SP (2026-12-13, Codex: no absolute
+            # paths); a page that the site does not list falls back to the record's file.
+            path = (SELF_STUDY / site[key]["source"] if site.get(key, {}).get("source")
+                    else Path(entry["file"]) if isinstance(entry, dict) and entry.get("file") else None)
         else:
             url = guide.get(field)
             path = files[key]
@@ -1204,7 +1216,7 @@ def load_pages() -> dict:
             sections[found.group(1)] = found.group(2)
         pages[key] = {
             "published": True, "url": url, "short": short, "title": page_title(path) if html else short,
-            "note": PAGE_NOTES.get(key, ""), "sections": sections,
+            "note": PAGE_NOTES.get(key, site[key]["summary"]), "sections": sections,
         }
     return pages
 
@@ -1510,7 +1522,31 @@ def build_chapters(decks: dict, lab: dict) -> list:
     return chapters
 
 
+def refresh_study_links() -> None:
+    """Rebuild only destinations shared by the timetable, deck sessions and chapter cards."""
+    path = HERE / "data.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    pages = load_pages()
+    data["updated"] = UPDATED
+    data["pages"] = pages
+    studies = {number: study for number, *_, study in CHAPTERS}
+    for chapter in data["chapters"]:
+        chapter["study"] = studies[chapter["number"]]
+    for deck in data["decks"]:
+        for session in deck["sessions"]:
+            session["study"] = study_link(pages, deck["id"], session["n"])
+    for day in data["days"]:
+        for slot in day["slots"]:
+            for ref in slot.get("refs", []):
+                for chip in ref["chips"]:
+                    chip["study"] = study_link(pages, ref["deck"], chip["n"])
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main() -> None:
+    if sys.argv[1:] == ["--study-links"]:
+        refresh_study_links()
+        return
     check_sources()
     pages = load_pages()
     lab = load_lab(load_site())

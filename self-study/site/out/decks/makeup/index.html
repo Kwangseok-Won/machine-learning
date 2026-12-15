@@ -31,6 +31,34 @@
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
 .snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
 .snav details.snav-more{display:block;margin-left:auto}
 .snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
   font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
@@ -197,6 +225,39 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
   border-radius:6px}
 .dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
 .dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
@@ -206,12 +267,12 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-foot p{margin:0 0 4px;max-width:90ch}
 @media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
 .dk-frame{aspect-ratio:1280/720}.dk-frame img.n9{height:900%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/makeup"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>특별 단원: 로봇 구성 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/makeup"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>특별 단원: 로봇 구성 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/team9/index.html" aria-label="이전 · 팀프로젝트 9일차: 구조 설계와 개발 기준" title="이전 · 팀프로젝트 9일차: 구조 설계와 개발 기준"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-makeup" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-makeup" data-site-path="index.html#deck-makeup" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/pyenv/index.html" aria-label="다음 · 파이썬 기초 1차: 개발 환경 세팅(파이썬, Colab, VS Code, PyCharm, uv)" title="다음 · 파이썬 기초 1차: 개발 환경 세팅(파이썬, Colab, VS Code, PyCharm, uv)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>특별 단원: 로봇 구성</h1><p class="dk-lede">교안 파일 로봇 구성.pdf의 59쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>로봇 구성.pdf</code></dd><dt>쪽 수</dt><dd>59쪽</dd><dt>파일 저장</dt><dd>2026-11-23 11:44</dd><dt>수업</dt><dd>수업 기록 없음</dd></dl><p class="dk-note">11/23에 저장된 특별 단원입니다. 수업 정리에는 이 자료를 쓴 날이 적혀 있지 않습니다.</p><p class="dk-back"><a href="../../index.html#deck-makeup">수업 색인에서 이 교안 보기</a></p></div></header>
 <div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="59" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
-<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p2">이 단원의 지도</a><span class="j-r">2쪽</span></li><li><a class="j-a" href="#p3">역사: 로봇의 시작부터 휴머노이드까지</a><span class="j-r">3~6쪽</span></li><li><a class="j-a" href="#p7">업계: 숫자로 본 로봇 업계, 한국 로봇 업계</a><span class="j-r">7~10쪽</span></li><li><a class="j-a" href="#p11">몸: 재료, 구동기, 모터, 감속기, 센서, 전원, 통신, 안전</a><span class="j-r">11~27쪽</span></li><li><a class="j-a" href="#p28">소프트웨어: 층, ROS 2, 시뮬레이터와 학습 도구</a><span class="j-r">28~31쪽</span></li><li><a class="j-a" href="#p32">사례 25대: SO-101부터 휴머노이드까지</a><span class="j-r">32~59쪽</span></li></ol></section>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p2">이 단원의 지도</a><span class="j-r">2쪽</span></li><li><a class="j-a" href="#p3">역사: 로봇의 시작부터 휴머노이드까지</a><span class="j-r">3~6쪽</span></li><li><a class="j-a" href="#p7">업계: 숫자로 본 로봇 업계, 한국 로봇 업계</a><span class="j-r">7~10쪽</span></li><li><a class="j-a" href="#p11">몸: 재료, 구동기, 모터, 감속기, 센서, 전원, 통신, 안전</a><span class="j-r">11~27쪽</span></li><li><a class="j-a" href="#p28">소프트웨어: 층, ROS 2, 시뮬레이터와 학습 도구</a><span class="j-r">28~31쪽</span></li><li><a class="j-a" href="#p32">사례 25대: SO-101부터 휴머노이드까지</a><span class="j-r">32~59쪽</span></li></ol></section><details class="dk-practice"><summary>3D 실습 (3)</summary><ul><li><a href="#p20"><b>20쪽</b>엔코더의 한 카운트</a></li><li><a href="#p23"><b>23쪽</b>IMU와 기울기</a></li><li><a href="#p33"><b>33쪽</b>SO-101의 5축과 그리퍼</a></li></ul></details>
 <ol class="dk-slides">
-<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 특별 단원" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>특별 단원
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 특별 단원" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>특별 단원
 재원
 로봇 재원
 역사 · 업계 · 부품과 재료 · 소프트웨어 · 사례 25 · 미래와 일하는 사람들
@@ -222,7 +283,7 @@ code{font-family:var(--mono);font-size:.9em}
 할 수 있다
 로봇 소프트웨어의 층을 구분하고 대표 도구를 고를 수 있다
 실제 로봇 25대의 사양이 왜 그 값인지 읽고, 이 업계의 직무를 안다</pre></details></li>
-<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 재원 이 단원의 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>재원 이 단원의 지도
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 재원 이 단원의 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>재원 이 단원의 지도
 로봇 한 대를 이해하려면 왜 만들었나(문제) → 무엇으로 만들었나(부품) → 어떻게 움직이나(소프트웨어) → 어디서 쓰이나
 (현장)를 차례로 본다.
 ① 역사
@@ -245,7 +306,7 @@ code{font-family:var(--mono);font-size:.9em}
 숫자로 확인
 용어 재원(諸元) 기계의 크기·무게·성능 등을 숫자로 적은 것. 영어로 spec(사양) 사양서(spec sheet, datasheet) 제조사가 낸 재원 문서. 이 단원 숫자의 1차 출처
 로봇 재원 · 단원 구성 2</pre></details></li>
-<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 역사 로봇의 시작 (1920~1980)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 로봇의 시작 (1920~1980)
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 역사 로봇의 시작 (1920~1980)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 로봇의 시작 (1920~1980)
 공장의 뜨겁고 위험한 반복 작업을 대신하려고 산업용 팔이 생겼고, 연구실에서는 스스로 판단하는 로봇을 처음 시도했다.
 Unimate · The Henry Ford 소장 · IEEE Spectrum Shakey(1966~72) · SRI International 공식 Scheinman 과 초기 팔(1968) · Robohub WABOT-2(1984, WABOT-1 의 후
 속) · 와세다대 · IEEE Robots Guide
@@ -272,7 +333,7 @@ WABOT-1 (와세다대)
 용어 다이캐스팅(die casting) 녹인 금속을 틀에 부어 부품을 찍어 내는 공정. 꺼낸 부품이 뜨겁다
 유압(hydraulic) 기름의 압력으로 힘을 내는 방식. 힘이 크지만 새고 무겁다
 로봇 재원 · 역사 · 출처: IEEE Spectrum, Computer History Museum, The Henry Ford, 와세다대(2026-05) · 확인 2026-11-22 3</pre></details></li>
-<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 역사 로봇이 공장 밖으로 (1990~2010)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 로봇이 공장 밖으로 (1990~2010)
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 역사 로봇이 공장 밖으로 (1990~2010)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 로봇이 공장 밖으로 (1990~2010)
 로봇이 집·병원·사막으로 나왔다. 성공한 로봇은 모두 좁은 일 하나를 충분히 잘했다.
 ASIMO(2000) · Honda Roomba(사진은 i7) · iRobot · IEEE Robots Guide PR2(2010) · Willow Garage · IEEE Robots Guide da Vinci 5 · Intuitive
 1996 · 2000
@@ -303,7 +364,7 @@ UR5: 울타리 없이 사람 옆에서
 일하는 첫 협동 로봇
 용어 협동 로봇(cobot) 힘·속도를 제한해 안전 울타리 없이 사람 옆에서 일하는 로봇 팔 최소 침습 수술 배를 크게 열지 않고 1~2 cm 구멍 몇 개로 하는 수술
 로봇 재원 · 역사 · 출처: Honda, FDA(2000-07), Intuitive, iRobot, DARPA, Stanford, Universal Robots · 확인 2026-11-22 4</pre></details></li>
-<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 역사 물류·학습·휴머노이드 (2012~2026)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 물류·학습·휴머노이드 (2012~2026)
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 역사 물류·학습·휴머노이드 (2012~2026)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 물류·학습·휴머노이드 (2012~2026)
 아마존이 창고를 로봇으로 바꾸고, 2020년대에는 AI 로 배우는 로봇과 휴머노이드 양산이 시작됐다.
 Kiva 로봇(2012) · IEEE Spectrum Figure 03(2025-10 공개) · Figure AI 공식 영상 전기식 Atlas · Boston Dynamics
 연도 일 무엇을 바꿨나
@@ -315,7 +376,7 @@ Kiva 로봇(2012) · IEEE Spectrum Figure 03(2025-10 공개) · Figure AI 공식
 2026-10 Tesla Optimus 초기 양산 시작 목표 연 100만 대. 실제 생산량은 공개 안 됨
 용어 양산(mass production) 같은 제품을 공장에서 대량으로 만드는 것. 연구용 시제품과 대비된다
 로봇 재원 · 역사 · 출처: SEC 8-K(2012-03), Amazon, Boston Dynamics, Figure AI(2025-11), UPI(2025-12), Tesla 3분기 실적(2026-10) · 확인 2026-11-22 5</pre></details></li>
-<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 역사 로봇은 어떤 문제를 풀었나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 로봇은 어떤 문제를 풀었나
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 역사 로봇은 어떤 문제를 풀었나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>역사 로봇은 어떤 문제를 풀었나
 성공한 로봇은 사람이 하기 위험하거나, 지루하거나, 정밀해야 하거나, 사람이 모자란 일을 맡았다. 실패의 원인은 대개 값
 과 신뢰성이었다.
 로봇 풀려던 문제 해결 방법(하드웨어) 결과 남긴 교훈
@@ -331,7 +392,7 @@ UR5 (2008) 작은 공장은 울타리·전문가가
 Ingenuity (2021) 화성에서 날 수 있나 1.8 kg, 2,400 rpm 이상 회전 날개 72번 비행 센서가 못 보는 환경에서 끝났다
 iRobot (2025) — — 파산 보호 선두도 원가에서 지면 진다
 로봇 재원 · 역사 정리 · 숫자 출처는 앞 장과 사례 장 6</pre></details></li>
-<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 업계 숫자로 본 로봇 업계: 산업용" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 숫자로 본 로봇 업계: 산업용
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 업계 숫자로 본 로봇 업계: 산업용" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 숫자로 본 로봇 업계: 산업용
 2025년 공장에 새로 들어간 로봇은 60만 3천 대, 일하고 있는 로봇은 약 500만 대. 그중 59%가 중국에 설치됐다.
 세계 연간 설치 대수(천 대) · IFR World Robotics 2026
 중국 354,000대 59%
@@ -346,7 +407,7 @@ iRobot (2025) — — 파산 보호 선두도 원가에서 지면 진다
 용어 설치 대수(installations) 그해 새로 공장에 들어간 로봇 수 운용 대수(operational stock) 지금 일하고 있는 로봇의 총수
 로봇 밀도 제조업 직원 1만 명당 산업용 로봇 수. 나라 크기를 빼고 자동화 정도를 비교한다
 로봇 재원 · 업계 · 출처: IFR World Robotics 2026 Industrial Robots(2026-09-24), IFR 로봇 밀도 발표(2026), IFR 2025 보고서(한국 2024) · 확인 2026-11-22 7</pre></details></li>
-<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 업계 숫자로 본 로봇 업계: 서비스·휴머노이드·투자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 숫자로 본 로봇 업계: 서비스·휴머노이드·투자
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 업계 숫자로 본 로봇 업계: 서비스·휴머노이드·투자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 숫자로 본 로봇 업계: 서비스·휴머노이드·투자
 공장 밖 로봇은 물류가 절반이다. 휴머노이드는 2025년 약 7천 대 팔렸지만, 2026년 투자금은 전년의 두 배 이상이다.
 2025년 판매 (IFR)
 전문 서비스 로봇 250,000대 +24%
@@ -363,7 +424,7 @@ iRobot (2025) — — 파산 보호 선두도 원가에서 지면 진다
 은 물류·청소 로봇이다. 투자액 ≠ 판매량
 용어 전문 서비스 로봇 공장 밖에서 일하는 업무용 로봇. 물류·청소·의료·안내 등 VC(벤처 캐피털) 새 회사에 돈을 넣고 지분을 받는 투자
 로봇 재원 · 업계 · 출처: IFR World Robotics 2026 Service Robots(2026-09-30), ABI Research(2026), Dealroom(2026-07) · 확인 2026-11-22 8</pre></details></li>
-<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 업계 누가 로봇을 만드나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 누가 로봇을 만드나
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 업계 누가 로봇을 만드나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 누가 로봇을 만드나
 로봇 한 대에는 완성품·부품·칩·소프트웨어·설치(SI) 회사가 함께 들어간다. 핵심 부품은 소수 회사가 쥐고 있다.
 층 하는 일 대표 회사 (나라) 특징
 완성품: 산업용 팔 용접·조립·도장 로봇 FANUC·Yaskawa(일), ABB(스위스), KUKA(독일, 중국 Midea
@@ -388,7 +449,7 @@ AI 모델이 새 경쟁 축
 SI·운영 현장에 설치·운영 시스템 통합 회사, 로봇 운영 서비스(RaaS) 가장 많은 일자리가 있는 곳
 용어 SI(시스템 통합) 로봇·컨베이어·카메라·PLC 를 엮어 실제 공정에 설치해 주는 일 RaaS(Robot as a Service) 로봇을 사지 않고 빌려 쓰며 월 요금을 내는 방식
 로봇 재원 · 업계 · 출처: IFR(중국 시장 점유율), 각 회사 누리집, 시장 조사 자료(감속기 점유율 추정치) · 확인 2026-11-22 9</pre></details></li>
-<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 업계 한국 로봇 업계" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 한국 로봇 업계
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 업계 한국 로봇 업계" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>업계 한국 로봇 업계
 한국은 공장에 로봇이 가장 촘촘한 나라지만, 로봇 회사 대부분은 작은 회사이고 핵심 부품은 수입에 기댄다.
 항목 값 뜻
 국내 로봇 산업 매출 (2024) 6조 1,695억 원
@@ -411,7 +472,7 @@ LG전자: 서비스 로봇
 로봇 재원 · 업계 · 출처: 한국로봇산업진흥원 로봇산업 실태조사(2024년 기준, 2025 말 발표), IFR, 산업일보(2025-10·2026-04), 딜사이트(2026-02·09) · 확
 인 2026-11-22
 10</pre></details></li>
-<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 몸 로봇 몸의 부품 관계도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 로봇 몸의 부품 관계도
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 몸 로봇 몸의 부품 관계도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 로봇 몸의 부품 관계도
 로봇 몸은 사람 몸과 같은 짜임이다: 뇌·신경·근육·힘줄·뼈·감각에 해당하는 부품이 하나씩 있다.
 배터리
 전기를 담는 통
@@ -458,7 +519,7 @@ UART·RS-485
 다른 점: 사람 근육은 스스로 힘을 조절하지만, 로봇은 이 고리를 1초에 수백~수천 번 계산으로 돌린다
 용어 드라이버(motor driver) 컴퓨터의 명령을 받아 모터에 실제 전류를 흘려 주는 회로 링크(link) 관절과 관절 사이의 뼈대 부품
 로봇 재원 · 몸 · 이후 장들의 지도 11</pre></details></li>
-<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 몸 재료와 구조: 무엇으로 뼈대를 만드나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 재료와 구조: 무엇으로 뼈대를 만드나
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 몸 재료와 구조: 무엇으로 뼈대를 만드나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 재료와 구조: 무엇으로 뼈대를 만드나
 뼈대 재료는 덜 휘기, 가볍기, 값 사이에서 고른다. 무겁게 만들면 덜 휘지만, 그 무게를 드느라 모터가 커진다.
 재료 같은 부피의
 무게
@@ -491,7 +552,7 @@ E 탄성계수(덜 휘는 정도, 단위 GPa) · ρ 밀도(무게)
 용어 강성(stiffness) 힘을 받았을 때 덜 휘는 정도. 강도(부서지지 않는 정도)와 다르다 주조(casting) 녹인 금속을 틀에 부어 모양을 만드는 방법. 많이 만들 때 싸다
 탄성계수(Young&#x27;s modulus) 재료를 늘이거나 누를 때 버티는 정도. 단위 GPa
 로봇 재원 · 몸 · 재료 값은 대표값(재료 등급·적층에 따라 다르다) · E/ρ 는 계산값 · 확인 2026-11-22 12</pre></details></li>
-<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 몸 구동기(관절 모듈)의 해부" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 구동기(관절 모듈)의 해부
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 몸 구동기(관절 모듈)의 해부" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 구동기(관절 모듈)의 해부
 관절 모듈 = 모터 + 감속기 + 엔코더 + 드라이버. 휴머노이드 원가의 40~60%가 여기에 있다.
 MIT Cheetah 다리 구동기(모터 안에 유성 기어) · MIT Biomimetic Robotics Lab
 부품 하는 일 주요 사양 (뜻)
@@ -506,7 +567,7 @@ MIT Cheetah 다리 구동기(모터 안에 유성 기어) · MIT Biomimetic Robo
 모터를 작게 하고 감속비를 크게(강하고 정밀) 할까?
 용어 토크(torque) 회전시키는 힘. 단위 N·m 백래시(backlash) 기어 이 사이 틈으로 생기는 헐거움. arcmin = 1도의 1/60
 로봇 재원 · 몸 · 그림 MIT Biomimetic Robotics Lab · 원가 비중: McKinsey(2026), Morgan Stanley 추정(humanoid.guide 인용) · 확인 2026-11-22 13</pre></details></li>
-<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 몸 모터의 종류와 쓰는 곳" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 모터의 종류와 쓰는 곳
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 몸 모터의 종류와 쓰는 곳" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 모터의 종류와 쓰는 곳
 로봇 관절은 대부분 브러시 없는 모터(BLDC)다. 닳는 부품이 없고 힘이 세고 전기를 덜 먹는다.
 종류 원리 한 줄 장점 단점 쓰는 곳
 브러시 DC 모터 솔(브러시)이 문질러 전기 방향을
@@ -535,7 +596,7 @@ Go2·G1
 비유 자전거 페달은 알맞은 때에 밀어야 잘 돈다. 브러시 없는 모터는 칩(드라이버)이 코일마다 그 &quot;미는 때&quot;를 맞춘다
 용어 BLDC 브러시 없는 모터 PMSM BLDC 의 사촌. 더 부드럽게 돈다 FOC 칩이 자석 위치를 보며 전기를 알맞게 넣는 방법
 로봇 재원 · 몸 · 모터 종류(일반 공학 지식) · 사례: Unitree G1(PMSM), Atlas(2024 유압→전기) 14</pre></details></li>
-<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 몸 수식: 감속비가 바꾸는 세 가지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 수식: 감속비가 바꾸는 세 가지
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 몸 수식: 감속비가 바꾸는 세 가지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 수식: 감속비가 바꾸는 세 가지
 감속비 N: 토크 N 배, 속도 1/N, 바깥에서 느끼는 모터 관성 N² 배. 마지막 것이 안전을 정한다.
 τ_out = τ_m × N × η
 ω_out = ω_m ÷ N
@@ -560,7 +621,7 @@ QDD (N = 6) 의 반영 관성 = 6² = 36 배
 용어 역구동(backdrive) 출력 쪽에서 힘을 주어 모터를 거꾸로 돌리는 것. 쉬울수록 사람과 부딪혀도 안전하다
 관성(inertia) 돌고 있는 것을 멈추거나 돌리기 어려운 정도 QDD Quasi-Direct Drive. 큰 모터 + 작은 감속비(10 이하)
 로봇 재원 · 몸 · 계산: python 으로 확인(24 N·m, 30 rpm, 10,000 배, 36 배) · QDD: MIT Biomimetic Robotics Lab, arXiv 2005.11134 15</pre></details></li>
-<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 몸 감속기 세 가지: 하모닉 · RV · 유성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 감속기 세 가지: 하모닉 · RV · 유성
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 몸 감속기 세 가지: 하모닉 · RV · 유성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 감속기 세 가지: 하모닉 · RV · 유성
 손목·작은 관절은 하모닉, 어깨·허리 같은 큰 관절은 RV, 다리·값싼 관절은 유성. 같은 팔 안에서도 관절마다 다르다.
 하모닉 감속기 CSG 형 · Harmonic Drive SE
 비유 자전거 변속처럼 톱니 크기
@@ -590,7 +651,7 @@ Nabtesco(일), Sumitomo 다수
 로봇 재원 · 몸 · 사진: Harmonic Drive LLC·SE 누리집 · 감속비: Harmonic Drive SE(30~160, 특수 400), Wikipedia(30~320) · 쓰는 곳: Nabtesco·업계 자료
 · 확인 2026-11-22
 16</pre></details></li>
-<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 몸 수식: 하모닉 드라이브는 왜 한 단에 100:1 인가" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 수식: 하모닉 드라이브는 왜 한 단에 100:1 인가
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 몸 수식: 하모닉 드라이브는 왜 한 단에 100:1 인가" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 수식: 하모닉 드라이브는 왜 한 단에 100:1 인가
 이 개수가 조금만 다른 두 기어를 맞물리면, 입력이 한 바퀴 돌 때 출력은 이 차이만큼만 밀린다. 그래서 작은 부품 하나로 큰
 감속비가 나온다.
 N = Z_f ÷ (Z_c − Z_f)
@@ -612,7 +673,7 @@ Z_f 플렉스플라인 이 수 · Z_c 서큘러 스플라인 이 수(보통 Z_f 
 짝 비틀린다(wind-up). 그래서 큰 충격이 오는 다리에는 덜 쓴다
 용어 이 수(teeth) 기어 둘레의 톱니 개수 피로(fatigue) 작은 힘이라도 수없이 반복되면 금속이 결국 갈라지는 현상
 로봇 재원 · 몸 · 식: Design World Motion System Handbook, Harmonic Drive LLC · 계산 200/(202−200) = 100 17</pre></details></li>
-<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 몸 직선 운동: 볼 스크루와 롤러 스크루" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 직선 운동: 볼 스크루와 롤러 스크루
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 몸 직선 운동: 볼 스크루와 롤러 스크루" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 직선 운동: 볼 스크루와 롤러 스크루
 나사를 돌리면 작은 힘으로 큰 힘을 밀어낸다(자동차 정비용 잭). 휴머노이드는 무릎·발목에 이 방식을 쓰기도 한다.
 F = 2π × η × τ ÷ l
 F 직선 힘(N) · τ 나사를 돌리는 토크(N·m) · l 리드: 한 바퀴에 나가는 거리(m) · η 효율
@@ -643,7 +704,7 @@ Tesla Optimus 는 한 대에 롤러 스크루 14~16
 초에 수십 바퀴 돌린다
 용어 리드(lead) 나사가 한 바퀴 돌 때 너트가 나아가는 거리 롤러 스크루 구슬 대신 나사산이 있는 작은 롤러가 구르는 나사. 접촉 면이 넓어 큰 힘을 견딘다
 로봇 재원 · 몸 · 식: 나사의 일(일 = 힘 × 거리) · 계산 1,131 N · Optimus 스크루 수·부품비: humanoid.guide(2026, 분석 추정) · 확인 2026-11-22 18</pre></details></li>
-<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 몸 휴머노이드 한 대의 원가는 어디에 쓰이나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 휴머노이드 한 대의 원가는 어디에 쓰이나
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 몸 휴머노이드 한 대의 원가는 어디에 쓰이나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 휴머노이드 한 대의 원가는 어디에 쓰이나
 휴머노이드 원가의 절반 이상이 관절(감속기·모터·나사)이다. 그래서 값을 내리는 싸움은 AI 가 아니라 관절 부품에서 벌어진다.
 중국 휴머노이드 부품비 구성 (X.PIN 2026 분석)
 감속기 21%
@@ -668,7 +729,7 @@ Unitree G1 판매가 16,000 달러부터
 로봇 재원 · 몸 · 출처: McKinsey(2026), humanoid.guide(Morgan Stanley·X.PIN 인용), 이데일리(2026-07-29, 중유증권) · 모두 분석 회사 추정치 · 확인
 2026-11-22
 19</pre></details></li>
-<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 몸 엔코더: 관절 각도를 재는 센서" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 엔코더: 관절 각도를 재는 센서
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 몸 엔코더: 관절 각도를 재는 센서" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 엔코더: 관절 각도를 재는 센서
 엔코더의 비트 수가 각도 눈금의 촘촘함을 정한다. 12비트는 한 바퀴를 4,096 칸으로, 17비트는 131,072 칸으로 나눈다.
 한 칸의 각도 = 360° ÷ 2ⁿ
 팔 끝 오차 ≈ 길이 × 각도(rad)
@@ -694,8 +755,8 @@ Stanford Arm(1969): 가변저항(potentiometer)
 다른 점: 각도기는 칸 사이를 눈으로 어림하지만, 엔코더
 는 한 칸 안이면 모두 같은 값이다
 용어 비트(bit) 2진수 한 자리. n 비트로 2ⁿ 가지 값을 나타낸다 각초(″) 1도의 1/3600
-로봇 재원 · 몸 · 계산: 360/4096 = 0.0879°, 0.5×radians(0.0879°) = 0.77 mm · 출처: Feetech·Waveshare(STS3215), Unitree(G1), Robohub(Stanford Arm) 20</pre></details></li>
-<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 몸 힘·토크·촉각 센서" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 힘·토크·촉각 센서
+로봇 재원 · 몸 · 계산: 360/4096 = 0.0879°, 0.5×radians(0.0879°) = 0.77 mm · 출처: Feetech·Waveshare(STS3215), Unitree(G1), Robohub(Stanford Arm) 20</pre></details></div><figure><figcaption><h3>엔코더의 한 카운트</h3><p>12비트 절대형 엔코더를 예로 들어 축의 각도와 손끝 변위 사이의 관계를 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="servo">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 몸 힘·토크·촉각 센서" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 힘·토크·촉각 센서
 얼마나 세게 누르는지 알아야 끼우고 닦고 멈춘다. 원리는 살짝 휘는 금속에 붙인 휨 감지 스티커(스트레인 게이지)다.
 ATI 6축 힘/토크 센서 제품군 · ATI Industrial Automation
 ΔR / R = GF × ε
@@ -728,7 +789,7 @@ UR, 4족 로봇 다리
 용어 스트레인 게이지 늘어나거나 줄면 전기 저항이 바뀌는 얇은 금속 박. 휨을 전기로 바꾼다
 휘트스톤 브리지 저항 4개를 다리 모양으로 이어 아주 작은 저항 변화를 전압으로 키워 재는 회로
 로봇 재원 · 몸 · 사진 ATI · 원리: Robotiq 블로그, engineering.com · 사례: Franka, Universal Robots, Boston Dynamics, Intuitive(2025) · 확인 2026-11-22 21</pre></details></li>
-<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 몸 보는 센서: 카메라 · 깊이 카메라 · 라이다 · 레이더" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 보는 센서: 카메라 · 깊이 카메라 · 라이다 · 레이더
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 몸 보는 센서: 카메라 · 깊이 카메라 · 라이다 · 레이더" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 보는 센서: 카메라 · 깊이 카메라 · 라이다 · 레이더
 로봇의 눈은 무엇인지(카메라)와 얼마나 먼지(깊이·라이다·레이더)를 나눠 맡는다. 여러 개를 겹쳐 서로의 약점을 덮는다.
 Livox MID-360 · Livox Ouster OS 라이다 · Ouster
 거리 d = c × t ÷ 2
@@ -770,7 +831,7 @@ G1(MID-360)
 용어 ToF(Time of Flight) 빛이 갔다 돌아오는 시간으로 거리를 재는 방식 시차(disparity) 두 카메라에서 같은 점이 보이는 위치 차이. 가까울수록 크다
 센서 융합 여러 센서의 값을 합쳐 하나의 더 나은 추정을 만드는 것
 로봇 재원 · 몸 · 사진 Livox, Ouster · 계산 2×10/3e8 = 66.7 ns · 사례 사양: 사례 장 참조 22</pre></details></li>
-<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 몸 몸의 균형 감각: IMU 와 위치 센서" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 몸의 균형 감각: IMU 와 위치 센서
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 몸 몸의 균형 감각: IMU 와 위치 센서" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 몸의 균형 감각: IMU 와 위치 센서
 IMU 는 빠르지만 오차가 쌓인다(드리프트). 그래서 카메라·GPS·다리 접촉으로 계속 고쳐 준다(칼만 필터).
 센서 재는 것 장점 약점
 자이로(각속도
@@ -802,8 +863,8 @@ SLAM(사례 13)
 어긋난다. 가끔 눈을 떠 고친다
 용어 IMU Inertial Measurement Unit. 자이로 + 가속도계(+지자기계)를 묶은 센서 드리프트(drift) 작은 오차가 시간에 따라 쌓여 값이 점점 벗어나는 현상
 오도메트리(odometry) 바퀴·다리가 움직인 양을 더해 위치를 추정하는 것
-로봇 재원 · 몸 · 계산: 0.01°/s × 3600 s = 36° · 사례: Holybro, NASA/JPL, Clearpath · 추정과 제어 1일차와 연결 23</pre></details></li>
-<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 몸 전원: 배터리 읽는 법" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 전원: 배터리 읽는 법
+로봇 재원 · 몸 · 계산: 0.01°/s × 3600 s = 36° · 사례: Holybro, NASA/JPL, Clearpath · 추정과 제어 1일차와 연결 23</pre></details></div><figure><figcaption><h3>IMU와 기울기</h3><p>센서가 장착된 판을 기울이면 센서 좌표계의 축도 함께 기웁니다.</p></figcaption><div class="fig-interactive" data-scene="tilt">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 몸 전원: 배터리 읽는 법" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 전원: 배터리 읽는 법
 배터리는 셀을 직렬(S)로 이어 전압을, 병렬(P)로 이어 용량을 키운다. 운용 시간은 에너지(Wh) ÷ 평균 전력(W)이다.
 전압 = 셀 전압 × S
 에너지 E(Wh) = 전압(V) × 용량(Ah)
@@ -831,7 +892,7 @@ W
 용어 Wh(와트시) 1 W 로 1시간 쓸 수 있는 에너지 Ah(암페어시) 1 A 로 1시간 흘릴 수 있는 전하량. mAh 는 그 1/1000
 S·P 셀을 직렬(Series) S 개, 병렬(Parallel) P 개로 묶었다는 뜻. 예 13S2P
 로봇 재원 · 몸 · 계산: 13×3.7=48.1 V, ×9 Ah=433 Wh, 564/1.5=376 W · 배터리 값: 각 제조사 사양서(사례 장) · 확인 2026-11-22 24</pre></details></li>
-<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 몸 로봇의 컴퓨터는 층으로 나뉜다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 로봇의 컴퓨터는 층으로 나뉜다
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 몸 로봇의 컴퓨터는 층으로 나뉜다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 로봇의 컴퓨터는 층으로 나뉜다
 빠른 일은 관절 가까이의 작은 칩이, 느리고 무거운 일은 큰 컴퓨터가 맡는다. 층마다 도는 주기가 다르다.
 층 하는 일 도는 주기(대표) 하드웨어 예
 모터 옆 작은 칩
@@ -858,7 +919,7 @@ AI 계산 1초에 최대 약 2천조 번 (가장 유리한
 이전 판과 비교 계산 7.5배, 같은 전기로 3.5배
 용어 MCU 칩 하나에 다 든 작은 컴퓨터 실시간 정해진 시간 안에 꼭 끝내기. 늦으면 틀린 것 TFLOPS 1초에 1조 번 계산. 2,070 TFLOPS = 약 2천조 번
 로봇 재원 · 몸 · 주기는 대표값(로봇마다 다름) · Jetson Thor: NVIDIA 누리집·개발자 블로그(2025-08) · 확인 2026-11-22 25</pre></details></li>
-<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 몸 부품을 잇는 통신" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 부품을 잇는 통신
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 몸 부품을 잇는 통신" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 부품을 잇는 통신
 관절 수십 개를 1 ms 안에 읽고 쓰려면 빠르고 시각이 맞는 통신이 필요하다. 큰 로봇은 EtherCAT, 작은 로봇은 CAN·UART.
 통신 속도(대표) 선 · 구조 특징 쓰는 곳
 UART(TTL) ~1 Mbps 선 2~3, 1:1 또는 반
@@ -896,7 +957,7 @@ EtherCAT on the fly 처리 · EtherCAT Technology Group
 제 우편을 꺼내고 넣는다
 용어 반이중 한 선으로 주고받되 한 번에 한쪽만 말하는 방식 분산 시계 EtherCAT 장치들의 시계를 하나로 맞추는 기능
 로봇 재원 · 몸 · EtherCAT: Wikipedia(IEC 61158), Beckhoff 인터뷰(2023-08), ETG 그림 · 속도는 대표값 · 확인 2026-11-22 26</pre></details></li>
-<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 몸 안전 부품과 규격" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 안전 부품과 규격
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 몸 안전 부품과 규격" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>몸 안전 부품과 규격
 로봇은 고장 나도 사람을 다치게 하지 않도록 따로 설계한다. 소프트웨어만 믿지 않고 하드웨어로 끊는 길을 둔다.
 장치·기능 하는 일 왜 하드웨어로
 비상 정지 버튼(빨간 버섯) 누르면 동력을 끊는다 프로그램이 멈춰도 동작해야
@@ -926,7 +987,7 @@ IEC 61508 · ISO
 보장하는 것이 안전 규격이다
 용어 PLC 공장 기계를 제어하는 산업용 컴퓨터 라이트 커튼 여러 줄의 빛을 쏘아 사람이 지나가면 끊김을 감지하는 장치
 로봇 재원 · 몸 · 규격 이름: ISO·ANSI 목록 · UR5e 안전 기능: Universal Robots · Proteus R15.08: 사례 14 · 확인 2026-11-22 27</pre></details></li>
-<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 소프트웨어 로봇 소프트웨어의 층" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 로봇 소프트웨어의 층
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 소프트웨어 로봇 소프트웨어의 층" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 로봇 소프트웨어의 층
 로봇 소프트웨어는 칩 안의 펌웨어부터 AI 모델까지 층으로 쌓인다. 이 과정에서 배운 것도 모두 이 층 어딘가에 있다.
 ⑦ 운영: 로봇 여러 대 관제, 원격 지원, 업데이트
 ⑥ 학습: LeRobot · Isaac Lab · VLA 모델(π0, GR00T, OpenVLA)
@@ -945,7 +1006,7 @@ ROS 2 실습(학습과 현장)
 비유 스마트폰과 같다: 칩 속 프로그램 위에 운영 체제, 그 위에 앱. 로봇은 그 사이에 &quot;앱끼리 대화하는 규칙&quot;(ROS 2)이 하나 더 있다
 용어 미들웨어 프로그램들 사이에서 메시지를 주고받게 해 주는 중간 층 VLA Vision-Language-Action 모델. 영상과 말을 받아 로봇 동작을 내는 AI 모델
 로봇 재원 · 소프트웨어 · 층 구분은 일반적인 구조(회사마다 다르다) 28</pre></details></li>
-<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 소프트웨어 ROS 2: 로봇 소프트웨어의 공통 틀" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 ROS 2: 로봇 소프트웨어의 공통 틀
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 소프트웨어 ROS 2: 로봇 소프트웨어의 공통 틀" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 ROS 2: 로봇 소프트웨어의 공통 틀
 ROS 2 는 운영체제가 아니라 프로그램(노드)끼리 메시지를 주고받는 약속과 도구 모음이다. 카메라 노드, 인식 노드, 제어
 노드가 토픽으로 이어진다.
 카메라 노드
@@ -977,7 +1038,7 @@ Humble Hawksbill
 다른 점: 서비스는 방송이 아니라 전화: 묻고 한 번 답을 받는다
 용어 LTS Long Term Support. 5년쯤 오래 고쳐 주는 판 DDS Data Distribution Service. ROS 2 가 메시지를 실어 나르는 데 쓰는 산업용 통신 표준
 로봇 재원 · 소프트웨어 · 출처: docs.ros.org Releases(2026), Open Robotics 발표(2026-05-22), IEEE Spectrum(ROS 역사) · 확인 2026-11-22 29</pre></details></li>
-<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 소프트웨어 기능 패키지와 산업 현장의 소프트웨어" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 기능 패키지와 산업 현장의 소프트웨어
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 소프트웨어 기능 패키지와 산업 현장의 소프트웨어" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 기능 패키지와 산업 현장의 소프트웨어
 팔은 MoveIt 2, 이동 로봇은 Nav2, 드론은 PX4·ArduPilot. 공장의 산업용 팔은 대개 제조사 전용 언어와 티치 펜던트로
 프로그래밍한다.
 연구·스타트업 (공개 소프트웨어)
@@ -1005,7 +1066,7 @@ PLC 컨베이어·센서·로봇을 묶는 공장용 컴퓨
 래서 SI 엔지니어는 제조사 언어 + PLC 를 배운다
 용어 티치 펜던트(teach pendant) 산업용 로봇에 딸린 손잡이형 조작판 오프라인 프로그래밍 로봇을 멈추지 않고 컴퓨터 시뮬레이션에서 프로그램을 만드는 것
 로봇 재원 · 소프트웨어 · 각 프로젝트 공식 문서(moveit.ai, nav2.org, px4.io, autoware.org) · 제조사 언어 이름: KUKA·ABB·FANUC 30</pre></details></li>
-<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 소프트웨어 시뮬레이터와 로봇 학습 도구" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 시뮬레이터와 로봇 학습 도구
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 소프트웨어 시뮬레이터와 로봇 학습 도구" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>소프트웨어 시뮬레이터와 로봇 학습 도구
 실물로 수천 번 넘어지면 로봇이 부서진다. 그래서 시뮬레이터에서 먼저 배우고, 실물로 옮긴다(sim2real). 요즘은 시연 데
 이터로 배우는 모델이 빠르게 늘고 있다.
 시뮬레이터 강점 주로 쓰는 곳
@@ -1034,7 +1095,7 @@ DROID 같은 공개 데이터셋 13개 기관, 7만 6천 시연(사례 4)
 Unitree G1 대회 팀들도 이 순서로 보행을 학습했다(사례 20)
 용어 sim2real 시뮬레이션에서 배운 것을 실물 로봇으로 옮기는 일. 차이(reality gap)를 줄이는 것이 핵심 합성 데이터 시뮬레이터로 만든 학습용 데이터
 로봇 재원 · 소프트웨어 · 출처: 각 프로젝트 공식 문서, DROID(arXiv 2403.12945), Hugging Face LeRobot · 모델 이름은 2026-11 기준 31</pre></details></li>
-<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 사례 사례 25대 읽는 법" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 사례 25대 읽는 법
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 사례 사례 25대 읽는 법" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 사례 25대 읽는 법
 모든 사례 장은 목적 → 문제 → 해결 → 부품 사양 → 왜 그 값인가 → 현장 결과 순서다. 21~25 는 현장 사례 장 하나에 모았다.
 # 로봇 종류 # 로봇 종류
 1 SO-101 교육용 팔 11 NASA Ingenuity 화성 헬기
@@ -1061,7 +1122,7 @@ PX4 개발 드론 20 Unitree G1 보급형 휴머노이드
 · 학습·휴머노이드: 4, 19, 20
 · 현장: 14, 16, 17
 로봇 재원 · 사례 · 전체 문서: 프로젝트 &#x27;claude/로봇사례집_20대.md&#x27; (출처·계산 포함) 32</pre></details></li>
-<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 사례 1 SO-101 — 교육·연구용 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 1 SO-101 — 교육·연구용 팔
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 사례 1 SO-101 — 교육·연구용 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 1 SO-101 — 교육·연구용 팔
 버스 서보 6개로 만든 약 230달러짜리 팔. 사람이 리더 팔로 시연하면 팔로워가 따라 하며 학습 데이터를 모은다.
 TheRobotStudio/SO-ARM100, Apache-2.0
 목적 누구나 모방 학습 데이터를 모은다
@@ -1082,8 +1143,8 @@ kg·cm(≈1.91 N·m), 12 V판 30 kg·cm
 분
 현장: 2025-06 LeRobot 세계 해커톤: 여러 도시에서 2,500명 이상이 SO-101 로 시연을
 모으고 학습시켰다
-로봇 재원 · 사례 1 · Hugging Face LeRobot, Seeed 위키, Waveshare·DFRobot, 릴 대학(해커톤) · 확인 2026-11-22 33</pre></details></li>
-<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 사례 2 Universal Robots UR5e — 협동 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 2 Universal Robots UR5e — 협동 로봇
+로봇 재원 · 사례 1 · Hugging Face LeRobot, Seeed 위키, Waveshare·DFRobot, 릴 대학(해커톤) · 확인 2026-11-22 33</pre></details></div><figure><figcaption><h3>SO-101의 5축과 그리퍼</h3><p>교안의 로봇을 링크로 단순화한 모형입니다. 손목을 회전할 때 그리퍼가 어떻게 움직이는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="wave">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 사례 2 Universal Robots UR5e — 협동 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 2 Universal Robots UR5e — 협동 로봇
 사람 옆에서 일하도록 가볍고, 손목으로 힘을 느끼고, 부딪히면 멈추는 6축 팔.
 UR e-Series(UR3e·UR5e·UR10e) · Universal Robots 공식
 목적 중소 공장의 가벼운 작업 자동화
@@ -1101,7 +1162,7 @@ UR e-Series(UR3e·UR5e·UR10e) · Universal Robots 공식
 현장: Toolcraft(미국): 56분 가공 주기 중 로봇 일은 6분 → 남는 시간에 세척 공정 추가, 야
 간 3교대 해결
 로봇 재원 · 사례 2 · UR5e 데이터시트, UR 고객 사례(Toolcraft, AIM Processing), The Robot Report · 확인 2026-11-22 34</pre></details></li>
-<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 사례 3 KUKA KR 6 R900 (KR AGILUS) — 산업용 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 3 KUKA KR 6 R900 (KR AGILUS) — 산업용 팔
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 사례 3 KUKA KR 6 R900 (KR AGILUS) — 산업용 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 3 KUKA KR 6 R900 (KR AGILUS) — 산업용 팔
 울타리 안에서 빠르고 정확하게 같은 일을 수없이 반복한다. 가반은 UR5e 와 비슷한데 몸무게는 2.5배다.
 KR AGILUS 제품군 · KUKA
 목적 작은 부품 조립·포장·검사
@@ -1120,7 +1181,7 @@ KR AGILUS 제품군 · KUKA
 현장: Possehl Electronics(독일): KR AGILUS 4대가 금형에서 커넥터·핀을 꺼내 0.1 mm
 이내로 사출기에 넣는다
 로봇 재원 · 사례 3 · KUKA 데이터시트·고객 사례(2017, 2023) · 확인 2026-11-22 35</pre></details></li>
-<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 사례 4 Franka Research 3 — 연구용 7축 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 4 Franka Research 3 — 연구용 7축 팔
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 사례 4 Franka Research 3 — 연구용 7축 팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 4 Franka Research 3 — 연구용 7축 팔
 모든 관절에 토크 센서를 달고, 연구자가 1 kHz 로 토크를 직접 제어하게 열어 둔 팔.
 Franka Research 3 · Franka Robotics
 목적 힘 제어·학습 연구
@@ -1135,7 +1196,7 @@ Franka Research 3 · Franka Robotics
 현장: DROID 데이터셋(2024): 13개 기관이 같은 Franka 팔 + Robotiq 집게로 7만 6천
 개 시연을 모았다
 로봇 재원 · 사례 4 · Franka 데이터시트, DROID(arXiv 2403.12945) · 확인 2026-11-22 36</pre></details></li>
-<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 사례 5 Robotiq 2F-85 — 적응형 그리퍼" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 5 Robotiq 2F-85 — 적응형 그리퍼
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 사례 5 Robotiq 2F-85 — 적응형 그리퍼" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 5 Robotiq 2F-85 — 적응형 그리퍼
 모터 하나로 두 손가락을 움직여 평행으로 집거나 감싸 쥔다. 물체마다 손가락을 새로 만들 필요가 없다.
 2F-85 · 2F-140 · Robotiq
 목적 협동 로봇 손목에서 여러 모양 집기
@@ -1155,7 +1216,7 @@ mm
 현장: DROID 의 13개 기관 모두 이 집게를 썼다. 협동 로봇(UR) 표준 집게로 공장에서도 쓴다
 용어 마찰계수 μ 미끄러지지 않게 버티는 정도. 쥐는 힘 × μ 가 버틸 수 있는 무게
 로봇 재원 · 사례 5 · Robotiq 제품 시트·사용 설명서(가반 식) · 확인 2026-11-22 37</pre></details></li>
-<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 사례 6 da Vinci 5 — 수술 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 6 da Vinci 5 — 수술 로봇
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 사례 6 da Vinci 5 — 수술 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 6 da Vinci 5 — 수술 로봇
 의사의 손 움직임을 작게 줄이고 떨림을 걸러 몸속의 손목 달린 기구로 옮긴다. 5세대는 힘 되먹임을 더했다.
 da Vinci 5: 의사 콘솔 · 비전 카트 · 환자 카트 · Intuitive
 목적 작은 구멍 수술을 더 정밀하게
@@ -1173,7 +1234,7 @@ da Vinci 5: 의사 콘솔 · 비전 카트 · 환자 카트 · Intuitive
 에 시스템 1만 2천 대 이상
 용어 원격 조작(teleoperation) 사람이 떨어진 곳에서 로봇을 직접 조종하는 것
 로봇 재원 · 사례 6 · Intuitive(FDA 510(k) 2024-03, 2025 실적·Impact Report), PubMed 40744857 · 확인 2026-11-22 38</pre></details></li>
-<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 사례 7 Rainbow Robotics RB-Y1 — 바퀴 달린 양팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 7 Rainbow Robotics RB-Y1 — 바퀴 달린 양팔
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 사례 7 Rainbow Robotics RB-Y1 — 바퀴 달린 양팔" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 7 Rainbow Robotics RB-Y1 — 바퀴 달린 양팔
 로봇(한국)
 빠른 바퀴 위에 7축 팔 두 개와 6축 몸통을 얹은 반휴머노이드. 넘어지지 않고 사람 작업대 높이에서 일한다.
 RB-Y1 · Rainbow Robotics
@@ -1190,7 +1251,7 @@ kg)
 전원 50 V × 25 Ah = 1,270 Wh 약 3~4시간(자료 추정)
 현장: 삼성·Toyota 공장 시험, 쿠팡 물류센터 시험 보도(2026-06, 회사 미확인). 산업용 RB-Y2 준비 중
 로봇 재원 · 사례 7 · rainbowrobotics.github.io, The Robot Report, Tech Times(2026-06), Korea Herald · 확인 2026-11-22 39</pre></details></li>
-<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 사례 8 DJI Mini 4 Pro — 촬영 드론" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 8 DJI Mini 4 Pro — 촬영 드론
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 사례 8 DJI Mini 4 Pro — 촬영 드론" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 8 DJI Mini 4 Pro — 촬영 드론
 규제 기준선 250 g 아래에 전방위 장애물 감지와 영상 전송을 넣었다. 무게 한 줄이 모든 설계를 정했다.
 DJI Mini 4 Pro · DJI 공식
 목적 누구나 쉽게 촬영
@@ -1207,7 +1268,7 @@ DJI Mini 4 Pro · DJI 공식
 통신 O4 최대 20 km(FCC)·10 km(CE·한국) 전파 출력 규제가 거리를 정한다
 현장: DJI 집계: 드론이 도운 구조 618건 이상, 1,054명 이상(DJI 드론 전체, Mini 만이 아님)
 로봇 재원 · 사례 8 · DJI 사양·FAQ, FAA·EASA·국토부, DJI Drone Rescue Map(2023) · 확인 2026-11-22 40</pre></details></li>
-<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 사례 9 Skydio X10 — 자율 점검 드론" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 9 Skydio X10 — 자율 점검 드론
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 사례 9 Skydio X10 — 자율 점검 드론" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 9 Skydio X10 — 자율 점검 드론
 카메라 6개로 360° 를 보고 기체 안 GPU로 스스로 길을 찾는다. GPS 가 흔들리는 철골 옆에서도 난다.
 Skydio X10 · Skydio
 목적 교량·송전탑 점검, 경찰·소방
@@ -1226,7 +1287,7 @@ Skydio X10 · Skydio
 현장: 경찰 &#x27;드론 선발대&#x27;: 페어팩스 카운티 첫 100회 출동 평균 83초 도착, 71번은 순찰차
 보다 먼저
 로봇 재원 · 사례 9 · Skydio 사양서, DroneXL(2026-01·05), Skydio DFR 보고서 · 확인 2026-11-22 41</pre></details></li>
-<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 사례 10 Holybro X500 V2 + Pixhawk 6X — PX4 개발 드론" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 10 Holybro X500 V2 + Pixhawk 6X — PX4 개발 드론
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 사례 10 Holybro X500 V2 + Pixhawk 6X — PX4 개발 드론" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 10 Holybro X500 V2 + Pixhawk 6X — PX4 개발 드론
 비행 제어기 코드까지 바꿀 수 있는 오픈소스 드론 연구의 표준 기체. 센서를 셋씩 겹쳐 하나가 고장 나도 난다.
 X500 V2 · Holybro
 목적 드론 제어·자율 비행 연구
@@ -1245,7 +1306,7 @@ X500 V2 · Holybro
 현장: 체코공대 MRS 팀은 X500 기반 기체(더 큰 모터·6S 배터리로 개조)로 MBZIRC 2020
 의 모든 과제를 풀었다
 로봇 재원 · 사례 10 · PX4 문서, Holybro, 체코공대 MRS · 확인 2026-11-22 42</pre></details></li>
-<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 사례 11 NASA Ingenuity — 화성 헬기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 11 NASA Ingenuity — 화성 헬기
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 사례 11 NASA Ingenuity — 화성 헬기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 11 NASA Ingenuity — 화성 헬기
 공기 밀도가 지구의 1% 인 화성에서 처음으로 난 1.8 kg 헬기. 5번 계획에 72번 날았다.
 Ingenuity · NASA/JPL-Caltech
 목적 다른 행성에서 날 수 있나
@@ -1268,7 +1329,7 @@ W
 현장: 2024-01-18 무늬 없는 모래 위에서 카메라가 특징점을 못 찾아 추정이 흔들림 → 거
 친 착륙, 날개 손상으로 은퇴
 로봇 재원 · 사례 11 · NASA/JPL 보도 자료, IEEE Spectrum, NASASpaceflight(2024-01) · 확인 2026-11-22 43</pre></details></li>
-<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 사례 12 Roborock Saros Z70 — 팔 달린 로봇 청소기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 12 Roborock Saros Z70 — 팔 달린 로봇 청소기
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 사례 12 Roborock Saros Z70 — 팔 달린 로봇 청소기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 12 Roborock Saros Z70 — 팔 달린 로봇 청소기
 바닥의 양말·휴지를 접이식 5축 팔로 치운 뒤 청소하는 첫 양산형 청소기. 아직은 느리고 서툴다는 평이다.
 Saros Z70 OmniGrip · Roborock
 목적 청소 전 바닥 정리까지
@@ -1286,7 +1347,7 @@ Saros Z70 OmniGrip · Roborock
 첫 제품
 현장: Roborock 은 2025년 청소 로봇 580만 대 출하로 세계 1위(점유율 17.7%, IDC)
 로봇 재원 · 사례 12 · Roborock 보도 자료(CES 2025), 리뷰(CNET, BGR), IDC(2026-03) · 확인 2026-11-22 44</pre></details></li>
-<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 사례 13 TurtleBot 4 — ROS 2 교육용 바퀴 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 13 TurtleBot 4 — ROS 2 교육용 바퀴 로봇
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 사례 13 TurtleBot 4 — ROS 2 교육용 바퀴 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 13 TurtleBot 4 — ROS 2 교육용 바퀴 로봇
 ROS 2·SLAM·내비게이션을 처음 배우는 사람들의 표준 바퀴 로봇. 청소 로봇 베이스 위에 라이다와 컴퓨터를 얹었다.
 TurtleBot 4 / 4 Lite · Clearpath Robotics
 목적 대학에서 ROS 2·자율 주행 실습
@@ -1305,7 +1366,7 @@ Pi 완성품
 현장: 워털루 대학(캐나다): 큰 수업 인원에 여러 대를 돌리는 &#x27;첫 실물 이동 로봇&#x27;으로
 채택(2026-07)
 로봇 재원 · 사례 13 · TurtleBot 4 사용 설명서, Clearpath(2026-07) · 확인 2026-11-22 45</pre></details></li>
-<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 사례 14 Amazon Proteus — 창고 자율 이동 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 14 Amazon Proteus — 창고 자율 이동 로봇
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 사례 14 Amazon Proteus — 창고 자율 이동 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 14 Amazon Proteus — 창고 자율 이동 로봇
 사람 사이를 다니며 소포 카트(최대 약 363 kg)를 들어 옮기는 아마존의 첫 완전 자율 이동 로봇.
 Proteus · Amazon
 목적 출고 구역 카트 옮기기
@@ -1326,7 +1387,7 @@ Proteus · Amazon
 현장: 아마존 로봇 100만 대(2025-07, 300곳 이상). 로봇 이동을 조율하는 AI 모델 DeepFleet
 로 이동 효율 10% ↑
 로봇 재원 · 사례 14 · aboutamazon.com, The Robot Report, Robotics 24/7, GeekWire(2025-07) · 확인 2026-11-22 46</pre></details></li>
-<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 사례 15 Starship — 보도 배달 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 15 Starship — 보도 배달 로봇
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 사례 15 Starship — 보도 배달 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 15 Starship — 보도 배달 로봇
 사람 걸음 속도로 보도를 달리는 6바퀴 배달 로봇. 안 될 때는 원격 사람이 돕는다.
 Starship 배달 로봇 · Starship Technologies
 목적 동네 몇 km 배달을 싸게
@@ -1343,7 +1404,7 @@ W
 현장: 2026-04 배달 1,000만 건, 누적 2,200만 km, 8개국. 2026-06 식료품 배달 집중,
 보행자 단체의 우려도 있다
 로봇 재원 · 사례 15 · starship.xyz, Wevolver, IEEE Spectrum, Robotics 24/7(2026-05) · 확인 2026-11-22 47</pre></details></li>
-<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 사례 16 Waymo 6세대 — 로보택시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 16 Waymo 6세대 — 로보택시
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 사례 16 Waymo 6세대 — 로보택시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 16 Waymo 6세대 — 로보택시
 운전자 없이 도시를 달리려고 센서·컴퓨터·제동·조향·전원을 모두 겹쳐 둔 자율 주행 시스템.
 6세대 Waymo Driver 차량 · Waymo
 목적 운전석에 사람 없는 택시
@@ -1360,7 +1421,7 @@ W
 현장: 주당 유료 탑승 50만 건(2026-03), 차량 4,000대 이상·14개 도시(2026-09). 급제
 동해도 아이와 부딪힌 사고도 있었다
 로봇 재원 · 사례 16 · Waymo 블로그(2024-08, 2026-02), TechCrunch(2026-03), TT News · 확인 2026-11-22 48</pre></details></li>
-<li class="dk-slide" id="p49"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 사례 17 Boston Dynamics Spot — 4족 점검 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 17 Boston Dynamics Spot — 4족 점검 로봇
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 사례 17 Boston Dynamics Spot — 4족 점검 로봇" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 17 Boston Dynamics Spot — 4족 점검 로봇
 바퀴가 못 가는 계단·자갈길을 걸어서 순찰한다. 한 번 걸은 경로를 기록해 스스로 반복한다.
 Spot · Boston Dynamics
 목적 발전소·공장 정기 점검
@@ -1377,7 +1438,7 @@ Spot · Boston Dynamics
 현장: 도미니언 에너지 원전 방사선 측정(2022), 후쿠시마 해체 작업 데이터·시료 수집, 셀
 라필드 고위험 구역 3D 스캔
 로봇 재원 · 사례 17 · Boston Dynamics 사양서·사례 연구, gov.uk(셀라필드) · 확인 2026-11-22 49</pre></details></li>
-<li class="dk-slide" id="p50"><div class="dk-head"><span class="dk-no">50쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 사례 18 Unitree Go2 — 보급형 4족" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 18 Unitree Go2 — 보급형 4족
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 사례 18 Unitree Go2 — 보급형 4족" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 18 Unitree Go2 — 보급형 4족
 Spot 의 약 1/47 가격으로 4족 보행을 연구실과 집에 내려보냈다. 자체 관절 모듈과 라이다를 대량 생산한다.
 Go2 · Unitree Robotics
 목적 4족 알고리즘 실험, 소비자용
@@ -1396,7 +1457,7 @@ m)
 현장: 주로 연구·교육용(강화 학습 보행). 점검용은 Go2 Ent. 중국 소방대의 Unitree 로봇
 은 더 큰 B2 다
 로봇 재원 · 사례 18 · Unitree, IEEE Spectrum, Wevolver, Futurism · 확인 2026-11-22 50</pre></details></li>
-<li class="dk-slide" id="p51"><div class="dk-head"><span class="dk-no">51쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n9" src="s06.webp" alt="51쪽: 사례 19 Boston Dynamics Atlas (2026 제품판) — 공장 휴" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 19 Boston Dynamics Atlas (2026 제품판) — 공장 휴
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n9" src="s06.webp" alt="51쪽: 사례 19 Boston Dynamics Atlas (2026 제품판) — 공장 휴" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 19 Boston Dynamics Atlas (2026 제품판) — 공장 휴
 머노이드
 스스로 배터리를 갈며 자동차 공장에서 하루 종일 일하도록 양산 설계했다. 관절 56개가 완전히 돈다.
 전기식 Atlas · Boston Dynamics
@@ -1413,7 +1474,7 @@ m)
 현장: 현대차 조지아 공장에 훈련 센터(2026-09). 2028년 메타플랜트 투입, 처음엔 부품
 순서 맞추기
 로봇 재원 · 사례 19 · Boston Dynamics 사양서(2026-01), The Robot Report(2026-09), AJC, eWeek · 확인 2026-11-22 51</pre></details></li>
-<li class="dk-slide" id="p52"><div class="dk-head"><span class="dk-no">52쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n9" src="s06.webp" alt="52쪽: 사례 20 Unitree G1 — 보급형 휴머노이드" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 20 Unitree G1 — 보급형 휴머노이드
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n9" src="s06.webp" alt="52쪽: 사례 20 Unitree G1 — 보급형 휴머노이드" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 20 Unitree G1 — 보급형 휴머노이드
 키 1.3 m, 35 kg, 16,000달러. 작고 가벼워 넘어져도 덜 위험하고 덜 부서진다.
 G1 구성 · Unitree Robotics
 목적 연구실 휴머노이드 연구
@@ -1431,7 +1492,7 @@ G1 구성 · Unitree Robotics
 현장: 2025-08 베이징 세계 휴머노이드 대회: 280팀·500대 이상, G1 이 100 m 허들 33.71
 초 금메달
 로봇 재원 · 사례 20 · Unitree, The Robot Report, heise, Robotics &amp; Automation News(2025-08) · 확인 2026-11-22 52</pre></details></li>
-<li class="dk-slide" id="p53"><div class="dk-head"><span class="dk-no">53쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n9" src="s06.webp" alt="53쪽: 사례 20대를 나란히 놓고 보면" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 20대를 나란히 놓고 보면
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n9" src="s06.webp" alt="53쪽: 사례 20대를 나란히 놓고 보면" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 20대를 나란히 놓고 보면
 무게/가반은 안전과 속도의 타협을, 평균 전력은 움직이는 방식을 보여 준다. 걷고 나는 로봇은 같은 배터리로 짧게 간다.
 팔: 몸무게 ÷ 가반
 로봇 몸무게 가반 비율 쓰는 곳
@@ -1455,7 +1516,7 @@ RB-Y1
 로봇 재원 · 사례 비교 · 계산은 사례집과 같다(TurtleBot 26/2.5, Starship 1260/12, G1 433/2, X10 156/0.667, Go2 237/1, Spot 564/1.5, RB-Y1 1270/3)
 · 확인 2026-11-22
 53</pre></details></li>
-<li class="dk-slide" id="p54"><div class="dk-head"><span class="dk-no">54쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n9" src="s06.webp" alt="54쪽: 사례 현장 사례 21~25: 지금 실제로 일하는 로봇" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 현장 사례 21~25: 지금 실제로 일하는 로봇
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n9" src="s06.webp" alt="54쪽: 사례 현장 사례 21~25: 지금 실제로 일하는 로봇" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사례 현장 사례 21~25: 지금 실제로 일하는 로봇
 2025~2026년에는 로봇이 시연이 아니라 근무 시간과 처리량으로 평가받기 시작했다.
 BMW 에서 11개월 일한 Figure 02 의 닳은 손
 · Figure AI 공식
@@ -1493,7 +1554,7 @@ Luton 센터 로봇 500대 이상, 주 약 5만 5천
 로봇 재원 · 현장 · 출처: figure.ai, BMW PressClub, agilityrobotics.com, The Robot Report(2026-10), TechCrunch·DroneLife(Zipline), deere.com(2025-
 11), Ocado, Logistics Business · 확인 2026-11-22
 54</pre></details></li>
-<li class="dk-slide" id="p55"><div class="dk-head"><span class="dk-no">55쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n9" src="s06.webp" alt="55쪽: 미래 로봇 업계는 어디로 가나" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>미래 로봇 업계는 어디로 가나
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n9" src="s06.webp" alt="55쪽: 미래 로봇 업계는 어디로 가나" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>미래 로봇 업계는 어디로 가나
 공식 전망은 산업용 로봇이 해마다 약 7% 늘고, 휴머노이드는 2026~2028년에 공장에서 신뢰성을 증명해야 하는 단계다.
 낙관 전망과 현실 사이의 차이를 함께 본다.
 IFR 이 꼽은 2026 다섯 흐름
@@ -1525,7 +1586,7 @@ Atlas 공장 투입 2028 현대 메타플랜트 회사 계획
 로봇 재원 · 미래 · 출처: IFR Top 5 Trends 2026(2026-01), IFR WR2026, Tesla 3분기 실적(2026-10), The Robot Report(2026-09), Berg Insight(시장 전
 망) · 확인 2026-11-22
 55</pre></details></li>
-<li class="dk-slide" id="p56"><div class="dk-head"><span class="dk-no">56쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n9" src="s06.webp" alt="56쪽: 사람 로봇 업계에서 일하는 사람들" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사람 로봇 업계에서 일하는 사람들
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n9" src="s06.webp" alt="56쪽: 사람 로봇 업계에서 일하는 사람들" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사람 로봇 업계에서 일하는 사람들
 로봇 한 대에는 기구·전장·펌웨어·제어·인식·소프트웨어·AI·통합·운영 사람이 모두 붙는다. 이 과정에서 배운 것이 각 직무
 와 어떻게 이어지는지 본다.
 직무 하는 일 주로 쓰는 도구·기술 이 과정에서 배운 곳
@@ -1539,7 +1600,7 @@ Atlas 공장 투입 2028 현대 메타플랜트 회사 계획
 시스템 통합(SI)·현장 공장에 설치, PLC 연결, 안전 평가 제조사 언어, PLC, 안전 규격 이 단원 안전·소프트웨어
 시험·운영 시험, 원격 운영, 고장 대응 로그 분석, 관제 도구 33차시 watchdog, 현장으로
 로봇 재원 · 사람 · 직무 구분은 채용 공고(원티드·리멤버·Careers in Robotics 2026)와 업계 자료를 묶은 것 · 확인 2026-11-22 56</pre></details></li>
-<li class="dk-slide" id="p57"><div class="dk-head"><span class="dk-no">57쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n9" src="s06.webp" alt="57쪽: 사람 파이썬·AI 를 배운 사람이 들어갈 길" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사람 파이썬·AI 를 배운 사람이 들어갈 길
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n9" src="s06.webp" alt="57쪽: 사람 파이썬·AI 를 배운 사람이 들어갈 길" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>사람 파이썬·AI 를 배운 사람이 들어갈 길
 이 과정 수강생(파이썬·AI 배경)이 가장 빨리 들어갈 수 있는 곳은 로봇 소프트웨어, 로봇 학습·데이터, 시뮬레이션, 시험·운
 영이다. 하드웨어를 아는 것이 차별점이 된다.
 길 지금 할 수 있는 것 더 채울 것
@@ -1561,13 +1622,13 @@ URDF·MJCF
 Hz 고리, watchdog)이 그 감각의 시작이다.
 다음 걸음: 사례 25대 중 하나를 골라 사양표를 다시 읽고, &#x27;내가 이 로봇 회사에서 일한다면 어느 줄을 맡을까&#x27;를 한 문장으로 써 본다
 로봇 재원 · 사람 · 이 과정 구성과 직무 표를 연결한 것 57</pre></details></li>
-<li class="dk-slide" id="p58"><div class="dk-head"><span class="dk-no">58쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n9" src="s06.webp" alt="58쪽: Q" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n9" src="s06.webp" alt="58쪽: Q" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 휴머노이드 원가에서 가장 큰 몫을 차지하는 것은?
 ① AI 칩과 컴퓨터 ② 카메라·라이다 같은 센서
 ③ 관절의 구동기(모터·감속기·나사) ④ 배터리
 덧붙일 질문 감속비 N = 100 인 관절에서 모터 관성은 바깥에서 몇 배로 느껴지나? (답: N² = 10,000 배)
 로봇 재원 · 확인 문제 58</pre></details></li>
-<li class="dk-slide" id="p59"><div class="dk-head"><span class="dk-no">59쪽</span><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p58">이전 쪽</a></span></div><div class="dk-frame"><img class="k8 n9" src="s06.webp" alt="59쪽: 로봇 재원 정리" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇 재원 정리
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p58">이전 쪽</a></span></div><div class="dk-frame"><img class="k8 n9" src="s06.webp" alt="59쪽: 로봇 재원 정리" width="1280" height="6480" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇 재원 정리
 학습 목표 로봇의 역사·업계·부품·소프트웨어·현장을 숫자와 함께 설명할 수 있다
 역사 위험한 반복(Unimate) → 판단(Shakey) → 집·병원·사막 → 창고·학습·휴머노이드. 성공한 로봇은 좁은 일 하나를 충분히
 잘했다
@@ -1582,7 +1643,7 @@ Hz 고리, watchdog)이 그 감각의 시작이다.
 <script>
 (function () {
   'use strict';
-  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
   var root = document.documentElement;
   var bar = document.getElementById('dk-bar');
   function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
@@ -1590,6 +1651,29 @@ Hz 고리, watchdog)이 그 감각의 시작이다.
   if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
   var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
   var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
   var form = document.getElementById('dk-go');
   var num = document.getElementById('dk-n');
   function jump(n) {
@@ -1632,7 +1716,7 @@ Hz 고리, watchdog)이 그 감각의 시작이다.
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('pre');
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -1689,7 +1773,7 @@ Hz 고리, watchdog)이 그 감각의 시작이다.
     }
   });
 })();
-</script>
+</script><script defer src="../figures.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1697,8 +1781,8 @@ Hz 고리, watchdog)이 그 감각의 시작이다.
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch10", "ch11", "ch12", "ch13", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -1743,6 +1827,37 @@ Hz 고리, watchdog)이 그 감각의 시작이다.
     });
     document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
   }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
 
   // Landing on #anchor (a fresh load, or a link from another page). Two things
   // carry the reader past the section or short of it:

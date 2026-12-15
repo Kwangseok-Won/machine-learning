@@ -2,6 +2,15 @@
 
 "로봇 수업 자습서"는 수업 색인과 자습 페이지를 artifact 하나에 묶은 사이트입니다. 주소는 색인 artifact의 주소(`R/published.json`의 `index`)이고, 주 페이지가 색인입니다. 다른 페이지는 같은 artifact의 보조 HTML 파일(`<key>/index.html`)이고, 페이지끼리 상대 링크로 오갑니다. 각 페이지의 빌드는 지금처럼 따로 서는 HTML을 만들고, 이 키트가 그것을 사이트 파일로 바꿉니다. 상태와 근거는 `STATE.md`에 있습니다.
 
+## 1·2장, 용어집, 3D 실습과 코드 편집기
+
+`self-study/site`에서 `python3 -m http.server 3000 --directory out`으로 빌드본을 볼 수 있습니다. 수업 자료가 있는 환경에서는 `decks/img/`의 WebP가 교안에 표시됩니다. 그림 파일이 없을 때는 교안에서 추출한 텍스트와 3D 실습, 편집용 코드를 볼 수 있습니다.
+
+- 1·2장과 용어집의 원본은 `robotics/intro/`, `robotics/glossary/`에 있습니다. 첫날 수업 연결을 바꾸면 `robotics/course-index/`에서 `python3 gen_data.py --study-links`와 `python3 build.py`를 실행합니다.
+- 교안별 3D 모델과 코드 예제는 `decks/figures.json`과 `decks/examples.json`에 교안 ID와 쪽 번호로 등록합니다. 모델의 파라미터와 초기값은 `decks/interactive/Scenes.jsx`와 `MoreScenes.jsx`에 있습니다.
+- `decks/interactive/`에서 `npm ci`, `npm run build`를 실행하면 `site/out/decks/figures.js`와 `site/out/editor.js`가 생성됩니다. 실습 코드는 브라우저 탭에서 편집합니다. 새로고침하기 전에 수정본을 복사해 두세요. 기존 3장 로컬 실행판은 `robotics/day2/page/`에서 Pyodide 파일을 준비하고 `python3 serve.py --no-browser --port 3000`으로 실행합니다.
+- 전체 빌드에는 `decks/README.md`의 교안 이미지와 `robotics/lab/README.md`의 MuJoCo 파일이 필요합니다. `decks/`에서 `python3 decks_site.py`를 실행한 다음 아래 사이트 빌드를 실행합니다. `decks/test_decks.py`는 `ROBOTICS_DOCS` 환경 변수로 교안 PDF 폴더를 지정할 수 있습니다. `site/publish_files.json`의 `from` 경로는 `site/` 기준입니다.
+
 ## 파일
 
 | 파일 | 하는 일 |

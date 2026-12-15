@@ -14,6 +14,7 @@ Stdlib only.
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -35,8 +36,9 @@ RAW = {"script", "style", "template", "textarea"}
 
 
 class _Scanner(HTMLParser):
-    def __init__(self, text: str):
+    def __init__(self, text: str, containers=CONTAINERS):
         super().__init__(convert_charrefs=True)
+        self.containers = containers
         self.text = text
         self.line_starts = [0]
         for m in re.finditer("\n", text):
@@ -70,7 +72,7 @@ class _Scanner(HTMLParser):
                 node["end"] = start
                 self.nodes.append(node)
             return
-        if tag in CONTAINERS or tag in HEADINGS or tag == "strong":
+        if tag in self.containers or tag in HEADINGS or tag == "strong":
             if parent is not None:
                 parent["children"].append(node)
             self.open_nodes.append(node)
@@ -97,7 +99,7 @@ class _Scanner(HTMLParser):
             return
         for sink in self.text_sinks:
             sink["text"].append(" ")
-        if not (tag in CONTAINERS or tag in HEADINGS or tag == "strong"):
+        if not (tag in self.containers or tag in HEADINGS or tag == "strong"):
             return
         names = [self.open_nodes[i]["tag"] for i in self.stack]
         if tag not in names:
@@ -130,6 +132,35 @@ def _first(node: dict, tags) -> dict | None:
         if found:
             return found
     return None
+
+
+def link_units(text: str) -> str:
+    """Link each unit heading to its canonical id, on the heading itself or its enclosing unit.
+
+    The index also uses list items for its chapters. Keep the '#' in CSS so a dynamically
+    generated table of contents can still use the original heading text.
+    """
+    scanner = _Scanner(text, containers=CONTAINERS | {"li"})
+    scanner.feed(text)
+    scanner.close()
+    pieces = []
+    start = 0
+    for heading in scanner.nodes:
+        if heading["level"] < 2 or heading["end"] is None:
+            continue
+        target = heading
+        while target and not target["id"]:
+            target = target["parent"]
+        if not target or (target is not heading and _first(target, HEADINGS) is not heading):
+            continue
+        end = heading["end"]
+        anchor = html.escape(target["id"], quote=True)
+        name = html.escape(heading["short"] or _clean(heading["text"]), quote=True)
+        pieces.append(text[start:end])
+        pieces.append(f'<a class="snav-anchor" href="#{anchor}" aria-label="{name} 링크" title="이 단원의 링크"></a>')
+        start = end
+    pieces.append(text[start:])
+    return "".join(pieces)
 
 
 def scan(html: str) -> list[dict]:

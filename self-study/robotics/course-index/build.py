@@ -76,7 +76,7 @@ class Page:
         last = next(d for d in self.data["days"] if d["last"])
         slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
         sets = []
-        for key in ("day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
+        for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
             page = self.pages[key]
             sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
         # The six midterm pages (STUDY_PAGES since midterm:page, shown here since site:join of 2026-12-08) and the four

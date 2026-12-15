@@ -45,7 +45,7 @@
     let codeArea, runArea = '';
     if (item.helper) {
       codeArea = `<pre class="src"><code>${highlight(item.source)}</code></pre>
-         <p class="run-note">이 모듈은 고칠 수 없습니다. 예제를 실행하면 위의 원본 그대로 불러 씁니다.</p>`;
+         <p class="run-note">예제를 실행할 때는 이 모듈의 원본을 불러옵니다. 편집한 사본은 복사해서 사용할 수 있습니다.</p>`;
     } else if (item.blocker) {
       codeArea = `<pre class="src"><code>${highlight(item.source)}</code></pre>
          <p class="run-note">${esc(item.blocker)}</p>`;

@@ -31,6 +31,34 @@
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
 .snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
 .snav details.snav-more{display:block;margin-left:auto}
 .snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
   font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
@@ -197,6 +225,39 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
   border-radius:6px}
 .dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
 .dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
@@ -206,18 +267,18 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-foot p{margin:0 0 4px;max-width:90ch}
 @media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
 .dk-frame{aspect-ratio:1280/720}.dk-frame img.n4{height:400%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/slampid"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 추정과 제어 3일차: 지도를 그리며 길을 찾고 목표를 따라간다 슬라이드</b></span><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/slampid"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 추정과 제어 3일차: 지도를 그리며 길을 찾고 목표를 따라간다 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/vision0/index.html" aria-label="이전 · 로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (첫 판)" title="이전 · 로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기 (첫 판)"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-slampid" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-slampid" data-site-path="index.html#deck-slampid" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/slampid2/index.html" aria-label="다음 · 로봇 추정과 제어 3일차: SLAM과 PID 제어 (개정판, 13~15차시 보충)" title="다음 · 로봇 추정과 제어 3일차: SLAM과 PID 제어 (개정판, 13~15차시 보충)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 추정과 제어 3일차: 지도를 그리며 길을 찾고 목표를 따라간다</h1><p class="dk-lede">교안 파일 추정과제어_SLAM_PID.pdf의 84쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>추정과제어_SLAM_PID.pdf</code></dd><dt>쪽 수</dt><dd>84쪽</dd><dt>파일 저장</dt><dd>2026-12-02 09:08</dd><dt>수업</dt><dd>12/2</dd></dl><p class="dk-note">12/2 아침에 저장된 교안입니다. 교안 2쪽의 시간표는 오전 세 차시(11~13차시)를 책 11장 SLAM 입문에, 오후 두 차시(14, 15차시)를 책 12장 PID 제어에 둡니다. 12/2 수업은 12차시의 끝인 36쪽까지 나갔습니다(학습자가 그날 적은 진도). 13차시부터 15차시까지는 수업 기록이 아직 없습니다. 차시마다 정리, 부록 A 수식 풀이, 부록 B 용어 정리 쪽으로 끝납니다. 84쪽은 3일차 전체의 정리입니다.</p><p class="dk-back"><a href="../../index.html#deck-slampid">수업 색인에서 이 교안 보기</a></p></div></header>
 <div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="84" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
 <main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p4"><b>11차시</b>SLAM의 닭과 달걀, 라이다 흉내, 오도메트리 지도</a><span class="j-r">4~20쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#s11" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11/s11" data-site-path="ch11/index.html#s11">11차시 SLAM의 닭과 달걀, 라이다 흉내, 오도메트리 지도<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p21"><b>12차시</b>스캔 정합 ICP와 점유 격자 지도</a><span class="j-r">21~36쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#s12" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11/s12" data-site-path="ch11/index.html#s12">12차시 스캔 정합 ICP와 점유 격자 지도<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p37"><b>13차시</b>파티클 필터, 루프 닫기, 방 한 바퀴 SLAM</a><span class="j-r">37~51쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#s13" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11/s13" data-site-path="ch11/index.html#s13">13차시 파티클 필터, 루프 닫기, 방 한 바퀴 SLAM<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p52"><b>14차시</b>PID를 한 항씩: P, D, I, 주기, 와인드업</a><span class="j-r">52~68쪽</span><span class="j-s">자습: <a href="../../ch12/index.html#s14" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12/s14" data-site-path="ch12/index.html#s14">14차시 PID를 한 항씩, P와 D와 I, 주기와 와인드업<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p69"><b>15차시</b>미분 킥, 튜닝, 앞먹임, 2관절 팔 실습</a><span class="j-r">69~84쪽</span><span class="j-s">자습: <a href="../../ch12/index.html#s15" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12/s15" data-site-path="ch12/index.html#s15">15차시 실전 PID, 미분 킥과 잡음, 튜닝, 앞먹임, 여러 관절<span class="snav-out">새 탭</span></a></span></li></ol></section>
 <ol class="dk-slides">
-<li class="dk-slide" id="p1"><div class="dk-head"><span class="dk-no">1쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안
 3일차
 지도를 그리며 길을 찾고
 목표를 따라간다
 11~15차시 · 책 11장 SLAM 입문, 12장 PID 제어
 한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c11, v3c12 (환경은 examples/vol3)</pre></details></li>
-<li class="dk-slide" id="p2"><div class="dk-head"><span class="dk-no">2쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s01.webp" alt="2쪽: 오늘의 시간표" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘의 시간표
 차시 주제 책 범위
 11 SLAM의 닭과 달걀, 라이다 흉내, 오도메트리 지도 11 장 들어가며 ~ 11.2
 12 스캔 정합 ICP와 점유 격자 지도 11.3 ~ 11.4
@@ -228,7 +289,7 @@ code{font-family:var(--mono);font-size:.9em}
 준비: examples/vol3 에서 uv sync 한 번 · 내려받을 데이터·가중치 없음 · Docker는 오늘 쓰지 않는다
 오전 세 차시는 지도와 내 위치를 함께 알아내는 SLAM, 오후 두 차시는 목표대로 몸을 움직이는 PID 제어다.
 용어 SLAM 지도 그리기와 내 위치 찾기를 동시에 하는 일 PID 목표와의 차이로 모터 힘을 정하는 제어기 ICP 두 스캔이 겹치도록 밀고 돌리는 계산(12차시)</pre></details></li>
-<li class="dk-slide" id="p3"><div class="dk-head"><span class="dk-no">3쪽</span><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 3일차 들어가며 처음 가 본 곳에서 집에 돌아오기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 들어가며 처음 가 본 곳에서 집에 돌아오기
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 84</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s01.webp" alt="3쪽: 3일차 들어가며 처음 가 본 곳에서 집에 돌아오기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차 들어가며 처음 가 본 곳에서 집에 돌아오기
 3일차 도입 · 사진: NASA/JPL-Caltech (PIA24542) · 기록: NASA 발표 2026-10-20 · 확인 2026-11-29
 영화 속 로봇이 당연하게 하는 &#x27;집에 돌아오기&#x27;에는 주변 재기, 지도 그리기, 내 위치 찾기, 몸 움직이기가 모두 필요하다.
 영화 속 장면
@@ -266,7 +327,7 @@ AutoNav는 앞쪽 지형을 3차원 지도로 만들고, 위험한
 PID 제어
 14·15차시
 용어 자율 주행 사람이 하나하나 조종하지 않아도 스스로 길을 골라 가는 것 AutoNav 퍼서비어런스의 자율 주행 프로그램</pre></details></li>
-<li class="dk-slide" id="p4"><div class="dk-head"><span class="dk-no">4쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 11차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s01.webp" alt="4쪽: 11차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시
 11
 SLAM: 지도와 위치, 무엇이 먼저인가
 책 11장 들어가며 ~ 11.2절
@@ -277,7 +338,7 @@ SLAM: 지도와 위치, 무엇이 먼저인가
 있다
 • 바퀴 오도메트리만으로 그린 지도가 번지는 까닭을 치우침과 방향 오차로
 말할 수 있다</pre></details></li>
-<li class="dk-slide" id="p5"><div class="dk-head"><span class="dk-no">5쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 들어가며 위치가 틀리면 지도가 틀린다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 위치가 틀리면 지도가 틀린다
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 들어가며 위치가 틀리면 지도가 틀린다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 위치가 틀리면 지도가 틀린다
 맞는 포즈 : 벽을 [3. 1.]에 그린다
 방향이 5도 틀림: 벽을 [2.992 1.174]에 그린다
 위치가 0.3m 틀림: 벽을 [3.3 1. ]에 그린다
@@ -288,7 +349,7 @@ SLAM: 지도와 위치, 무엇이 먼저인가
 위치를 알아야 지도를, 지도가 있어야 위치를 안다. 방향이 5도만 틀려도 2m 앞 벽이 17cm 옮겨 그려진다.
 용어 포즈 평면 위 로봇의 위치 x, y와 바라보는 방향 θ를 묶은 것 지도 벽·장애물이 어디 있는지 적어 둔 기록 닭과 달걀 문제 둘 다 모르는데 서로가 서로를 필요로
 하는 상황</pre></details></li>
-<li class="dk-slide" id="p6"><div class="dk-head"><span class="dk-no">6쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 11장 지도 한 조각씩 풀어 간다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11장 지도 한 조각씩 풀어 간다
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 11장 지도 한 조각씩 풀어 간다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11장 지도 한 조각씩 풀어 간다
 조각 하는 일 책 차시
 라이다 흉내 로봇이 보는 세상을 점으로 얻는다 11.1 11
 오도메트리 바퀴로 잰 움직임만 믿고 지도를 그려 본다 11.2 11
@@ -302,7 +363,7 @@ SLAM: 지도와 위치, 무엇이 먼저인가
 11장은 재기 → 지도 그리기 → 위치 찾기 → 오차 고치기를 한 조각씩 만들고, 13차시 실습에서 모두 잇는다.
 용어 라이다 빙글 돌며 레이저로 둘레의 거리를 재는 센서 오도메트리 바퀴가 굴러간 양으로 위치를 쌓아 가는 방법 점유 격자 바닥을 칸으로 나눠 칸마다 &#x27;막혔나&#x27;를
 적은 지도 파티클 필터 위치 후보 여럿을 동시에 들고 다니는 추정법</pre></details></li>
-<li class="dk-slide" id="p7"><div class="dk-head"><span class="dk-no">7쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 11.1 라이다 실물: 빙글 도는 레이저 줄자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 라이다 실물: 빙글 도는 레이저 줄자
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 11.1 라이다 실물: 빙글 도는 레이저 줄자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 라이다 실물: 빙글 도는 레이저 줄자
 11차시 · 11.1 실물 · 사진: Cacunnin, CC BY-SA 4.0 (Wikimedia Commons) · 사양: Slamtec RPLIDAR A1 자료(Waveshare, Farnell) · 확인 2026-11-29
 라이다는 빙글 도는 레이저 줄자다. 로봇 청소기 윗면의 동그란 뚜껑과 작은 로봇 위 검은 원통이 바로 이것이다.
 작은 바퀴 로봇 맨 위의 검은 원통이 2D
@@ -319,7 +380,7 @@ ToF ( 책 11.1) 빛이 갔다 오는 시간: d = c· t Δ ÷ 2 책의 설명과 
 삼각측량 돌아온 빛이 센서의 어느 자리에 맺히나 RPLIDAR A1, 로봇 청소기 LDS
 용어 2D 라이다 한 평면(바닥과 나란한 높이)만 도는 라이다 삼각측량 쏜 점·받은 점·물체가 이루는 삼각형으로 거리를 구하는 방법 Hz 1초에 몇 번. 5.5Hz = 1초에
 5.5바퀴</pre></details></li>
-<li class="dk-slide" id="p8"><div class="dk-head"><span class="dk-no">8쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 11.1 빛으로 재는 줄자, 라이다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 빛으로 재는 줄자, 라이다
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 11.1 빛으로 재는 줄자, 라이다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 빛으로 재는 줄자, 라이다
 • 레이저를 쏘고 돌아오는 시간으로 거리를 잰다
 • 한 평면 위로 빙글 돌며 잰 거리 묶음 = 스캔
 • MuJoCo mj_multiRay: 한 점에서 레이 여러 개를 한 번에,
@@ -335,7 +396,7 @@ MuJoCo의 mj_multiRay로 레이를 한꺼번에 쏴 라이다를 흉내 낸다. 
 c 빛의 속도 3×10⁸ m/s · t Δ 갔다 온 시간 · 7.25m → t Δ = 48.3ns
 용어 레이 캐스팅 쏜 선이 처음 닿는 물체와 거리를 찾는 계산 mocap 몸체 물리 없이 원하는 자리로 옮기는 MuJoCo 몸체 ToF 빛이 갔다 오는 시간으로 거리를 재는
 방식</pre></details></li>
-<li class="dk-slide" id="p9"><div class="dk-head"><span class="dk-no">9쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 11.1 한 바퀴 재 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 한 바퀴 재 보기
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 11.1 한 바퀴 재 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 한 바퀴 재 보기
 포즈 = (2.75, 1.5, 0.0) # 섬 아래쪽, +x를 보고 선 로봇
 잡음섞인 = 라이다_스캔(모델, 데이터, 포즈, 생성기, 잡음=0.02)
 구석 = 라이다_스캔(모델, 데이터, (0.5, 7.5, 0.0))
@@ -352,7 +413,7 @@ c 빛의 속도 3×10⁸ m/s · t Δ 갔다 온 시간 · 7.25m → t Δ = 48.3n
 11차시 · 11.1 방 장면과 라이다 함수 · 예제 v3c11/b03_one_scan.py (핵심 부분)
 2도 간격 레이 180개로 한 바퀴를 잰다. 잡음 2cm가 섞이고, 8m 넘는 방향은 값이 없다(nan).
 용어 nan &#x27;숫자가 아님&#x27;. 잴 수 없었던 칸을 표시하는 값 최대 거리 라이다가 잴 수 있는 가장 먼 거리. 넘으면 값이 없다</pre></details></li>
-<li class="dk-slide" id="p10"><div class="dk-head"><span class="dk-no">10쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 11.1 평면 포즈는 3×3 행렬 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 평면 포즈는 3×3 행렬 하나
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s01.webp" alt="10쪽: 11.1 평면 포즈는 3×3 행렬 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 평면 포즈는 3×3 행렬 하나
 def 포즈_행렬(포즈) -&gt; np.ndarray:
 x, y, 각 = 포즈
 c, s = np.cos(각), np.sin(각)
@@ -374,13 +435,13 @@ return (np.asarray(각) + np.pi) % (2 * np.pi) - np.pi
 로봇 (1, 1, 5°), 2m 앞 벽 [2, 0]
 → (1 + 2cos5°, 1 + 2sin5°) = (2.992, 1.174)
 용어 포즈 행렬 T 포즈를 담은 3×3 행렬. 왼쪽 위 2×2가 회전, 오른쪽 열이 이동 T_방_로봇 로봇 기준 값을 방 기준으로 바꾸는 행렬. 안쪽 글자가 맞물려야 곱한다</pre></details></li>
-<li class="dk-slide" id="p11"><div class="dk-head"><span class="dk-no">11쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 11.1 로봇 기준 점을 방 기준으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 로봇 기준 점을 방 기준으로
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 11.1 로봇 기준 점을 방 기준으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.1 로봇 기준 점을 방 기준으로
 로봇 기준 첫 점: [4.003 0. ] → 방 기준: [4.134 8.001]
 섬 너머는 점이 없다 · 먼 곳은 듬성듬성
 11차시 · 11.1 스캔을 방 좌표로 옮기기 · 예제 v3c11/b04_scan_plot.py
 로봇 기준 점에 T_방_로봇을 곱하면 방 기준 점. 섬에 가린 곳은 비고, 먼 곳은 점이 듬성하다.
 용어 로봇 기준 로봇 가운데가 원점, 앞이 +x인 좌표 방 기준 방 구석을 원점으로 고정한 좌표. 지도는 이 기준으로 그린다</pre></details></li>
-<li class="dk-slide" id="p12"><div class="dk-head"><span class="dk-no">12쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 11.2 바퀴로 잰 움직임, 오도메트리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.2 바퀴로 잰 움직임, 오도메트리
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 11.2 바퀴로 잰 움직임, 오도메트리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.2 바퀴로 잰 움직임, 오도메트리
 주행데이터.py 값
 곧은 길 한 걸음 0.25m
 모퉁이 반지름 1m 호, 15도씩
@@ -397,7 +458,7 @@ x&#x27; = x + dx·cos − dy·sin , y&#x27; = y + dx·sin + dy·cos , &#x27; = +
 증분 (dx, dy, d ) θ 는 로봇 기준 · 대입: θ = 90°, 증분 (0.25, 0, 0) → x&#x27; = x, y&#x27; = y + 0.25
 용어 엔코더 바퀴 축이 몇 바퀴 돌았는지 세는 센서 추측 항법 출발점에 움직인 양을 더해 가며 위치를 짐작하는 방법 치우침 늘 같은 쪽으로 생기는 오차. 평균해도
 사라지지 않는다</pre></details></li>
-<li class="dk-slide" id="p13"><div class="dk-head"><span class="dk-no">13쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 11.2 번지는 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.2 번지는 지도
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 11.2 번지는 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.2 번지는 지도
 왼쪽: 참 포즈로 쌓은 점 지도 · 오른쪽: 바퀴 오도메트리로 쌓은 점 지도
 걸음 위치 오차 방향 오차
 21 0.242m 5.8 도
@@ -412,7 +473,7 @@ x&#x27; = x + dx·cos − dy·sin , y&#x27; = y + dx·sin + dy·cos , &#x27; = +
 5m × 0.1rad = 0.5m · 0.004rad × 84걸음 = 0.336rad ≈
 19.3°
 용어 드리프트 작은 오차가 시간이 갈수록 쌓여 커지는 현상 rad(라디안) 각도 단위. 1rad 57.3 ≈ 도, 1도 ≈ 0.0175rad</pre></details></li>
-<li class="dk-slide" id="p14"><div class="dk-head"><span class="dk-no">14쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 11차시 · 직접 실행 · 두 예제 모두 0.5초 안쪽 · 실험이 끝나면 바퀴_치우침을 0.004로 되돌린다
 구석 자리와 바퀴 치우침을 바꿔 &#x27;돌아오지 않는 레이&#x27;와 &#x27;번지는 지도&#x27;를 숫자로 확인한다.
 단계 내용
@@ -430,7 +491,7 @@ uv run --project ..\..\..\examples\vol3 python b05_odom_map.py
 ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
 그림 창이 안 뜬다 → 같은 폴더에 odom_map.png 가 새로 저장됐는지 본다
 용어 바퀴_치우침 주행데이터.py가 걸음마다 방향에 더하는 치우침(rad). 실험 뒤 0.004로 되돌린다</pre></details></li>
-<li class="dk-slide" id="p15"><div class="dk-head"><span class="dk-no">15쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 로봇이 방향을" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇이 방향을
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s02.webp" alt="15쪽: 로봇이 방향을" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>로봇이 방향을
 5m 앞의 벽은 지도에서 얼마나 어긋날까요
 0.1rad(약 6도) 틀리게 알고 있습니다
 ?
@@ -438,7 +499,7 @@ ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 �
 가 약 0.05m 나 약 0.1m
 다 약 0.5m 라 약 5m
 11차시 · 확인 문제</pre></details></li>
-<li class="dk-slide" id="p16"><div class="dk-head"><span class="dk-no">16쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 현장 사례 로봇 청소기는 어떻게 집 지도를 그리나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 로봇 청소기는 어떻게 집 지도를 그리나
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s02.webp" alt="16쪽: 현장 사례 로봇 청소기는 어떻게 집 지도를 그리나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 로봇 청소기는 어떻게 집 지도를 그리나
 11차시 · 현장 사례 · 사진: Smart Home Perfected, CC BY 2.0 · 특허 US 12167827, 12201250 · ITWorld · 확인 2026-11-29
 라이다를 단 로봇 청소기는 방을 재고 바퀴 오도메트리와 합쳐 지도와 내 위치를 함께 만든 뒤, 그 지도로 청소 길을 짠다.
 어디서: 라이다 내비게이션 로봇 청소기. 윗면 가운데 뚜껑 속에서
@@ -463,7 +524,7 @@ SLAM
 용어 LDS Laser Distance Sensor. 로봇 청소기에 쓰는 회전 레이저 거리 센서 구성도 부품과 그 사이에 오가는 정보를 칸과 화살표로 그린 그림
 현장에서는: 값싼 삼각측량 LDS는 원리상 멀리도 재지만 실제로는 6m를 넘으면 재기 어렵다. 온도 변화와 진동으로 구조가 미세하게 휘면 값이 바뀌어, 오래 쓰면
 보정이 필요하다 (특허 US 12201250).</pre></details></li>
-<li class="dk-slide" id="p17"><div class="dk-head"><span class="dk-no">17쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 현장 사례 우리 시뮬레이션과 실제 라이다, 그리고 현업" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 우리 시뮬레이션과 실제 라이다, 그리고 현업
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 현장 사례 우리 시뮬레이션과 실제 라이다, 그리고 현업" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 우리 시뮬레이션과 실제 라이다, 그리고 현업
 11차시 · 현장 사례 · 사양: RPLIDAR A1(Waveshare, Farnell) · 채용: 원티드 374890·351914, 리멤버 319220 · 확인 2026-11-29
 실제 라이다는 점이 8배 촘촘하지만, 거리 오차가 거리에 비례하고, 한 바퀴 도는 0.18초 동안 로봇도 움직인다.
 항목 우리 시뮬레이션 (11.1) 실제 RPLIDAR A1 무엇이 달라지나
@@ -478,7 +539,7 @@ SLAM
 쓰는 도구 ROS2 · C++ · Python · 2D·3D LiDAR · IMU
 용어 휠 오도메트리 바퀴 엔코더로 하는 오도메트리 센서 융합 여러 센서의 값을 합쳐 하나보다 나은 추정을 내는 일 (1일차 칼만 필터) ROS2 로봇 부품 프로그램끼리
 데이터를 주고받게 하는 표준 틀</pre></details></li>
-<li class="dk-slide" id="p18"><div class="dk-head"><span class="dk-no">18쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 11차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시 정리
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 11차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시 정리
 할 수 있나요?
 1. 닭과 달걀 문제를 설명할 수 있나요?
 위치를 알아야 지도를 그리고, 지도가 있어야 위치를 안다. 처음엔 둘 다 모른다. 방향 5도만 틀려도 벽이 [2.992 1.174]로 옮겨
@@ -490,7 +551,7 @@ SLAM
 다음 차시: 바퀴 대신 라이다로 움직임을 잰다 · ICP와 점유 격자
 11차시 · 정리 · 복습: 책 11장 들어가며 ~ 11.2절
 11차시 목표 다시 보기: 닭과 달걀 설명 · 스캔을 방 기준으로 · 지도가 번지는 까닭</pre></details></li>
-<li class="dk-slide" id="p19"><div class="dk-head"><span class="dk-no">19쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 11차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시 부록 A 수식 풀이
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 11차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시 부록 A 수식 풀이
 11차시 · 부록 · 본문 11.1, 11.2의 식
 라이다 거리 (ToF)
 d = c · t ÷ 2 Δ
@@ -519,7 +580,7 @@ d·Δθ
 0.4998m)
 · 0.004rad × 84 = 0.336rad 19.3 ≈ °. 표의
 21.0°와의 차이는 잡음</pre></details></li>
-<li class="dk-slide" id="p20"><div class="dk-head"><span class="dk-no">20쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 11차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시 부록 B 용어 정리
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">11차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 11차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11차시 부록 B 용어 정리
 11차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
 용어 뜻 예
 SLAM 지도 그리기와 내 위치 찾기를 동시에 처음 온 집을 돌며 지도를 만드는 청소기
@@ -530,7 +591,7 @@ SLAM 지도 그리기와 내 위치 찾기를 동시에 처음 온 집을 돌며
 포즈 행렬 T 포즈를 담은 3×3 행렬 T_ 방 _ 로봇 @ T_ 로봇 _ 다음
 오도메트리 바퀴로 잰 증분을 이어 붙여 위치를 쌓기 84 걸음 뒤 위치 오차 1.112m
 드리프트 작은 치우침이 쌓여 커지는 오차 걸음당 0.23° → 84 걸음 뒤 21°</pre></details></li>
-<li class="dk-slide" id="p21"><div class="dk-head"><span class="dk-no">21쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 12차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 12차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시
 12
 스캔 정합과 점유 격자 지도
 책 11.3 ~ 11.4절
@@ -538,7 +599,7 @@ SLAM 지도 그리기와 내 위치 찾기를 동시에 처음 온 집을 돌며
 • ICP의 네 단계를 그림으로 설명하고 처음 추측이 왜 중요한지 말할 수 있다
 • 스캔 정합 오도메트리를 바퀴 오도메트리와 끝 오차로 비교할 수 있다
 • 로그 오즈를 더해 점유 격자를 갱신하고 빈칸·찬칸·모름을 가를 수 있다</pre></details></li>
-<li class="dk-slide" id="p22"><div class="dk-head"><span class="dk-no">22쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 11.3 두 장의 투명 필름 맞추기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 두 장의 투명 필름 맞추기
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: 11.3 두 장의 투명 필름 맞추기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 두 장의 투명 필름 맞추기
 두 스캔을 투명 필름에 그려 겹치고, 벽이 딱 맞을 때까지 한 장을 밀고 돌린다. 그만큼이 로봇이 움직인 양이다: 스캔 정합
 1 짝 짓기: 지금 점마다 가장 가까운 이전 점
 2 버리기: 너무 멀리 떨어진 짝은 버린다
@@ -549,7 +610,7 @@ ICP: Iterative Closest Point, 반복 최근접점. 이름에 방법이 다 들�
 두 스캔을 겹치게 밀고 돌린 양이 곧 로봇이 움직인 양이다. 이것을 찾는 반복 계산이 ICP.
 용어 스캔 정합 두 스캔을 겹쳐 그 사이 움직임을 알아내는 일 짝 두 스캔에서 같은 곳이라고 보는 점 한 쌍 ICP Iterative Closest Point. 가장 가까운 점끼리 짝짓고
 맞추기를 되풀이</pre></details></li>
-<li class="dk-slide" id="p23"><div class="dk-head"><span class="dk-no">23쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 11.3 SVD 한 번, 그리고 반복" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 SVD 한 번, 그리고 반복
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s03.webp" alt="23쪽: 11.3 SVD 한 번, 그리고 반복" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 SVD 한 번, 그리고 반복
 def 최적_변환(원본, 기준):
 원본_중심, 기준_중심 = 원본.mean(axis=0), 기준.mean(axis=0)
 H = (원본 - 원본_중심).T @ (기준 - 기준_중심) # 2×2 공분산
@@ -570,7 +631,7 @@ break
 짝을 알면 회전·이동은 SVD 한 번에 풀린다. ICP는 짝 찾기와 이 풀기를 변화가 없을 때까지 되풀이한다.
 용어 SVD 행렬을 회전·늘림·회전 셋으로 나누는 계산 (특잇값 분해) H 두 점 묶음이 함께 퍼진 방향을 담은 2×2 행렬 KDTree 가장 가까운 점을 빨리 찾게 점을 나눠
 둔 자료 구조</pre></details></li>
-<li class="dk-slide" id="p24"><div class="dk-head"><span class="dk-no">24쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 11.3 어려운 건 계산이 아니라 짝 찾기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 어려운 건 계산이 아니라 짝 찾기
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 11.3 어려운 건 계산이 아니라 짝 찾기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 어려운 건 계산이 아니라 짝 찾기
 T_기준_원본 = 포즈_행렬([0.4, -0.2,
 np.deg2rad(25)]) # 참 변환
 T = 최적_변환(원본, 기준) # 짝(같은 번호)을 알 때
@@ -586,7 +647,7 @@ R = V · D · Uᵀ, t = − R · q̄ p̄
 U, V: H = U·S·Vᵀ 로 나눈 회전 · , : p̄ q̄ 두 묶음의 중심
 D = diag(1, det(V·Uᵀ)): 거울 답(det = −1)을 막는다
 용어 최적 변환 짝들을 가장 잘 겹치게 하는 회전과 이동 det(행렬식) 부호가 −이면 거울에 비친 변환이라는 뜻</pre></details></li>
-<li class="dk-slide" id="p25"><div class="dk-head"><span class="dk-no">25쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 11.3 0.75m 떨어진 두 스캔 맞추기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 0.75m 떨어진 두 스캔 맞추기
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s03.webp" alt="25쪽: 11.3 0.75m 떨어진 두 스캔 맞추기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 0.75m 떨어진 두 스캔 맞추기
 정답 상대 포즈: [0.75 0. 0. ]
 ICP가 찾은 것: x 0.738m, y 0.007m, 각 -0.52도
 처음 10번은 거의 안 준다: 긴 벽을 따라 미끄러지는 방향으로는 짝이
@@ -594,7 +655,7 @@ ICP가 찾은 것: x 0.738m, y 0.007m, 각 -0.52도
 12차시 · 11.3 두 스캔 맞추기 · 예제 v3c11/b08_icp_two.py · 파랑 이전 스캔, 빨강 지금 스캔
 0.75m 떨어진 두 스캔을 1.2cm 안으로 맞췄다. 긴 벽을 따라 미끄러지는 방향은 처음 몇 번 거의 줄지 않는다.
 용어 미끄러지는 방향 벽을 따라 움직여도 스캔이 거의 같아 보이는 방향. 짝이 힘을 못 쓴다</pre></details></li>
-<li class="dk-slide" id="p26"><div class="dk-head"><span class="dk-no">26쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 11.3 처음 추측이 중요하다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 처음 추측이 중요하다
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s03.webp" alt="26쪽: 11.3 처음 추측이 중요하다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 처음 추측이 중요하다
 &#x27;안 움직였다&#x27;고 추측할 때
 거리 위치 오차 각 오차
 0.25m 0.008m 0.16도
@@ -614,7 +675,7 @@ ICP가 찾은 것: x 0.738m, y 0.007m, 각 -0.52도
 12차시 · 11.3 처음 추측이 중요하다 · 예제 v3c11/b10_icp_init.py (출력을 표로)
 처음 추측이 1.5m·60도 넘게 틀리면 가짜 골짜기에 멈춘다. 그래서 처음 추측은 바퀴 오도메트리로 준다.
 용어 처음 추측 ICP를 시작할 때 주는 대략의 변환 가짜 골짜기 정답이 아닌데 더 줄일 수 없는 자리 (국소 최소)</pre></details></li>
-<li class="dk-slide" id="p27"><div class="dk-head"><span class="dk-no">27쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 11.3 스캔 정합 오도메트리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 스캔 정합 오도메트리
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s03.webp" alt="27쪽: 11.3 스캔 정합 오도메트리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.3 스캔 정합 오도메트리
 검정 참 궤적 · 주황 점선 바퀴 · 파랑 스캔 정합
 T_이전_지금, _ = icp(스캔들[k + 1], 스캔들[k],
 포즈_행렬(증분)) # 바퀴 추측
@@ -627,7 +688,7 @@ T_이전_지금, _ = icp(스캔들[k + 1], 스캔들[k],
 12차시 · 11.3 스캔 정합 오도메트리 · 예제 v3c11/b11_icp_odometry.py (핵심 부분)
 바퀴 추측으로 시작한 ICP를 이웃 스캔마다 이으면 끝 오차가 1.112m → 0.072m, 15분의 1로 준다.
 용어 스캔 정합 오도메트리 이웃 스캔끼리 ICP로 증분을 재서 잇는 방법. 그래도 조금씩 쌓인다</pre></details></li>
-<li class="dk-slide" id="p28"><div class="dk-head"><span class="dk-no">28쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 11.4 모눈종이에 칠하는 지도, 점유 격자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.4 모눈종이에 칠하는 지도, 점유 격자
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s03.webp" alt="28쪽: 11.4 모눈종이에 칠하는 지도, 점유 격자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.4 모눈종이에 칠하는 지도, 점유 격자
 점 지도에는 &#x27;여기 지나갈 수 있나?&#x27;의 답이 없다. 바닥을 5cm 칸으로 나누고 칸마다 차 있을 확률을 적는다
 찬칸 쪽: 레이가 끝난 칸, 무언가 있다
 +0.85 (확률 0.7만큼의 증거)
@@ -641,7 +702,7 @@ T_이전_지금, _ = icp(스캔들[k + 1], 스캔들[k],
 l = log( p ÷ (1 − p) ), p = 1 ÷ (1 + e ) ⁻ˡ
 p: 칸이 차 있을 확률 · p = 0.7 → l = 0.85 · p = 0.4 → l = −0.41 · p = 0.5(모름) → l = 0
 용어 로그 오즈 log(p ÷ (1−p)). 확률을 덧셈하기 좋게 바꾼 값 해상도 칸 한 변 길이. 여기서는 0.05m, 방 전체 220 × 180칸</pre></details></li>
-<li class="dk-slide" id="p29"><div class="dk-head"><span class="dk-no">29쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 11.4 곱셈 대신 덧셈 한 번" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.4 곱셈 대신 덧셈 한 번
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 11.4 곱셈 대신 덧셈 한 번" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.4 곱셈 대신 덧셈 한 번
 값 = 0.0
 for 관측 in 관측들: # 예: &quot;빈빈찬찬빈빈빈&quot;
 값 += 찬칸_증거 if 관측 == &quot;찬&quot; \
@@ -659,7 +720,7 @@ else 빈칸_증거 # 곱셈 대신 덧셈
 l ← l + (찬칸이면 +0.85, 빈칸이면 −0.4)
 벽 칸 두 번: l = 0.85 + 0.85 = 1.70 → p = 1 ÷ (1 + e⁻¹·⁷⁰) = 0.85 · 세 번: 2.55 → 0.93
 용어 증거 관측 한 번이 로그 오즈에 더하는 값 ±5에서 자르기 확신이 너무 굳어 새 관측을 무시하지 않게 한계를 둔다</pre></details></li>
-<li class="dk-slide" id="p30"><div class="dk-head"><span class="dk-no">30쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 11.4 위치를 알 때 지도 만들기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.4 위치를 알 때 지도 만들기
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 11.4 위치를 알 때 지도 만들기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.4 위치를 알 때 지도 만들기
 스캔 1개
 모름 30175칸 / 39600칸
 참 포즈로 85개 (매핑)
@@ -669,7 +730,7 @@ l ← l + (찬칸이면 +0.85, 빈칸이면 −0.4)
 12차시 · 11.4 위치를 알 때 지도 만들기 · 예제 v3c11/b13_grid_maps.py · 검정 찬칸, 흰 빈칸, 회색 모름
 참 포즈로 쌓으면 깨끗한 지도, 바퀴 오도메트리로 쌓으면 벽이 번져 두꺼워진다 (찬칸 1917 → 2142).
 용어 매핑 위치를 안다고 보고 지도만 그리는 일 모름 칸 레이가 한 번도 닿지 않아 확률 0.5로 남은 칸</pre></details></li>
-<li class="dk-slide" id="p31"><div class="dk-head"><span class="dk-no">31쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 12차시 · 직접 실행 · b10, b12 모두 0.2초 안쪽 · 실험이 끝나면 빈칸_증거를 -0.4로 되돌린다
 처음 추측과 빈칸 증거를 바꿔 &#x27;처음 추측의 힘&#x27;과 &#x27;증거 크기의 대가&#x27;를 숫자로 본다.
 단계 내용
@@ -688,12 +749,12 @@ uv run --project ..\..\..\examples\vol3 python b12_logodds.py
 ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
 실험 뒤 빈칸_증거를 −0.4로 되돌린다
 용어 빈칸_증거 레이가 지나간 칸에 더하는 값. 세면 얇은 물체가 지워지기 쉽다</pre></details></li>
-<li class="dk-slide" id="p32"><div class="dk-head"><span class="dk-no">32쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 특징 없는 긴 복도에서 ICP가 특히 힘든 까닭은? Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>특징 없는 긴 복도에서 ICP가 특히 힘든 까닭은? Q
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s04.webp" alt="32쪽: 특징 없는 긴 복도에서 ICP가 특히 힘든 까닭은? Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>특징 없는 긴 복도에서 ICP가 특히 힘든 까닭은? Q
 가 점이 너무 많아 KDTree가 느려진다 나 벽을 따라 미끄러지는 방향으로는 가장 가까운 점
 짝이 힘을 못 쓴다
 다 복도에서는 SVD가 거울에 비친 답만 낸다 라 라이다는 평평한 벽을 잴 수 없다
 12차시 · 확인 문제</pre></details></li>
-<li class="dk-slide" id="p33"><div class="dk-head"><span class="dk-no">33쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 현장 사례 로봇 청소기 지도가 어긋날 때" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 로봇 청소기 지도가 어긋날 때
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 현장 사례 로봇 청소기 지도가 어긋날 때" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 로봇 청소기 지도가 어긋날 때
 12차시 · 현장 사례 · 사진: Smart Home Perfected, CC BY 2.0 · TP-Link Tapo FAQ, Dreame 블로그, Hess 외 ICRA 2016 · 확인 2026-11-29
 제조사가 말하는 &#x27;지도가 틀어지는 경우&#x27;는 대부분 ICP 짝이 헷갈리는 장면이다. 원인을 알면 대처가 보인다.
 긴 복도 깔개 위의 라이다 청소기. 벽이 길고 단조로운
@@ -714,7 +775,7 @@ ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 �
 시뮬과 현실 우리 격자는 칸 0.05m. 구글 Cartographer 의 배낭형 지도 장비도 2D 격자를 5cm 로 만들며 , 수만 m² 층을 실시간으로 그렸다
 현업 키워드 대규모 실내 Mapping·Localization 성능 최적화 · 실환경 데이터로 원인 분석 ( 채용 공고 , 원티드 379365)
 용어 Cartographer 구글이 공개한 실시간 2D·3D SLAM 프로그램 (11.7)</pre></details></li>
-<li class="dk-slide" id="p34"><div class="dk-head"><span class="dk-no">34쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 12차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시 정리
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 12차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시 정리
 할 수 있나요?
 1. ICP와 처음 추측의 역할을 설명할 수 있나요?
 가장 가까운 점을 짝짓고 SVD로 가장 잘 겹치는 변환을 구하기를 반복한다. 처음 추측이 너무 틀리면 엉뚱한 답에 멈춘다
@@ -725,7 +786,7 @@ ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 �
 다음 차시: 지도를 알 때 위치 찾기(파티클 필터)와 루프 닫기 · 방 한 바퀴 SLAM
 12차시 · 정리 · 복습: 책 11.3 ~ 11.4절
 12차시 목표 다시 보기: ICP 네 단계와 처음 추측 · 스캔 정합 오도메트리 비교 · 로그 오즈로 격자 갱신</pre></details></li>
-<li class="dk-slide" id="p35"><div class="dk-head"><span class="dk-no">35쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 12차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시 부록 A 수식 풀이
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 12차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시 부록 A 수식 풀이
 12차시 · 부록 · 본문 11.3, 11.4의 식
 짝을 알 때의 최적 변환
 H = (p − )( Σ ᵢ p̄ qᵢ − ) q̄ ᵀ
@@ -752,7 +813,7 @@ l ← l + 증거
 · 지나간 사람 (빈빈찬찬빈빈빈): l = −0.4, −0.8,
 0.05, 0.9, 0.5, 0.1, −0.3 → 마지막 p 0.43
 · 빈칸 −0.85면 마지막 p 0.07</pre></details></li>
-<li class="dk-slide" id="p36"><div class="dk-head"><span class="dk-no">36쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 12차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시 부록 B 용어 정리
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">12차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s04.webp" alt="36쪽: 12차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12차시 부록 B 용어 정리
 12차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
 용어 뜻 예
 스캔 정합 두 스캔을 겹쳐 사이 움직임을 알아내기 0.75m 떨어진 두 스캔 → 0.738m
@@ -763,7 +824,7 @@ SVD 행렬을 회전·늘림·회전으로 나누기 R = V·D·Uᵀ
 점유 격자 칸마다 차 있을 확률을 적은 지도 0.05m 칸 , 220 × 180 칸
 로그 오즈 log(p ÷ (1 − p)) p 0.7 → 0.85
 매핑 위치를 알 때 지도만 그리기 참 포즈 85개 → 찬칸 1917</pre></details></li>
-<li class="dk-slide" id="p37"><div class="dk-head"><span class="dk-no">37쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 13차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 13차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시
 13
 파티클 필터와 루프 닫기, 방 한 바퀴 SLAM
 책 11.5 ~ 11.9절
@@ -773,7 +834,7 @@ SVD 행렬을 회전·늘림·회전으로 나누기 R = V·D·Uᵀ
 • 포즈 그래프의 루프 간선이 쌓인 오차를 전체에 나눠 고치는 원리를 설명할 수
 있다
 • 방 한 바퀴 SLAM을 돌리고 거짓 루프가 왜 위험한지 숫자로 보일 수 있다</pre></details></li>
-<li class="dk-slide" id="p38"><div class="dk-head"><span class="dk-no">38쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 11.5 수많은 추측을 동시에, 파티클 필터" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.5 수많은 추측을 동시에, 파티클 필터
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 11.5 수많은 추측을 동시에, 파티클 필터" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.5 수많은 추측을 동시에, 파티클 필터
 캄캄한 집: &#x27;거실일 수도, 안방일 수도&#x27; 후보를 여럿 떠올리고, 문틀을 만지면 맞지 않는 후보를 지운다. 추측 하나 = 입자
 1 예측: 바퀴가 &#x27;앞으로 0.25m&#x27;라고 하면 모든 입자를 자기 방향 기준으로
 옮기고 조금씩 흩뿌린다
@@ -786,7 +847,7 @@ SVD 행렬을 회전·늘림·회전으로 나누기 R = V·D·Uᵀ
 위치 후보를 여럿(입자) 들고 다니며 예측 → 갱신 → 다시 뽑기를 되풀이하면 맞는 후보만 남는다.
 입자 무게 w ∝ exp( −½ (d ÷ ) Σ σ ² ), 유효 입자 수 = 1 ÷ wΣ ²
 용어 입자 위치 후보 하나 (x, y, ) θ 다시 뽑기 무게에 비례해 입자를 새로 뽑기 (재표본) 거리표 칸마다 가장 가까운 벽까지 거리를 미리 적은 표 (우도장)</pre></details></li>
-<li class="dk-slide" id="p39"><div class="dk-head"><span class="dk-no">39쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 11.5 퍼졌다가 모이는 입자들" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.5 퍼졌다가 모이는 입자들
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 11.5 퍼졌다가 모이는 입자들" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.5 퍼졌다가 모이는 입자들
 걸음 0 1 3 12 24
 추정 오차 1.475m 0.485m 0.376m 0.056m 0.030m
 입자 퍼짐 2.437m 0.576m 0.110m 0.086m 0.087m
@@ -794,7 +855,7 @@ SVD 행렬을 회전·늘림·회전으로 나누기 R = V·D·Uᵀ
 13차시 · 11.5 퍼졌다가 모이는 입자들 · 예제 v3c11/b15_mcl_global.py · 왼쪽부터 0, 1, 3, 12걸음 · 주황 입자, 파란 별 참 위치
 처음엔 방 전체에 퍼졌던 입자가 12걸음 만에 5.6cm 안으로 모인다. 유효 입자 수가 그 변화를 보여 준다.
 용어 전역 위치 추정 처음 위치를 전혀 모를 때 찾기 유효 입자 수 무게가 실제로 나뉜 입자 수. 1 ÷ Σw², 모두 같으면 입자 수와 같다</pre></details></li>
-<li class="dk-slide" id="p40"><div class="dk-head"><span class="dk-no">40쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 11.5 입자가 모자라거나, 로봇이 납치되면" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.5 입자가 모자라거나, 로봇이 납치되면
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s04.webp" alt="40쪽: 11.5 입자가 모자라거나, 로봇이 납치되면" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.5 입자가 모자라거나, 로봇이 납치되면
 전역 위치 추정, 씨앗 0~9 (24걸음 뒤 오차 m)
 입자 2000개, 10번 시도: 0.03 0.03 7.11 0.03 7.10
 0.03 0.03 0.05 0.03 0.03
@@ -809,7 +870,7 @@ SVD 행렬을 회전·늘림·회전으로 나누기 R = V·D·Uᵀ
 13차시 · 11.5 입자가 부족하면, 납치된 로봇 · 예제 v3c11/b16_particle_count.py, b17_kidnap.py
 입자가 모자라면 대칭인 반대편(7.1m)에 모이고, 납치되면 새 입자를 뿌려야 되찾는다.
 용어 납치된 로봇 켜진 채로 다른 곳에 옮겨진 로봇 대칭 180도 돌려도 거의 같아 보이는 방 모양. 후보를 헷갈리게 한다</pre></details></li>
-<li class="dk-slide" id="p41"><div class="dk-head"><span class="dk-no">41쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 11.6 포즈는 꼭짓점, 측정은 고무줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.6 포즈는 꼭짓점, 측정은 고무줄
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 11.6 포즈는 꼭짓점, 측정은 고무줄" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.6 포즈는 꼭짓점, 측정은 고무줄
 공원 둘레를 돌아 출발했던 벤치에 다시 왔다. &#x27;여기가 처음 그 자리&#x27;라는 사실로 머릿속 길을 전체에 조금씩 고친다: 루프 닫기
 꼭짓점: 스캔을 찍은 포즈
 이웃 간선: 오도메트리가 잰 상대 포즈
@@ -829,7 +890,7 @@ x : ᵢ 포즈들, zᵢⱼ: 잰 상대 포즈 (이웃 간선, 루프 간선)
 0번 포즈는 고정: 그래야 답이 하나로 정해진다
 용어 포즈 그래프 포즈는 꼭짓점, 상대 측정은 간선인 그래프 루프 닫기 다시 온 자리를 알아채 쌓인 오차를 전체에 나눠 고치기 최소 제곱 차의 제곱 합이 가장 작은
 답을 찾는 방법</pre></details></li>
-<li class="dk-slide" id="p42"><div class="dk-head"><span class="dk-no">42쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 11.6 네모 한 바퀴, 루프 간선 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.6 네모 한 바퀴, 루프 간선 하나
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s05.webp" alt="42쪽: 11.6 네모 한 바퀴, 루프 간선 하나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.6 네모 한 바퀴, 루프 간선 하나
 한 변 2m 네모를 1m씩 8걸음. 바퀴가 걸음마다 3도씩 더 돌았다고 잰다
 간선들 = [(i, i + 1, 잰_증분들[i]) for i in range(8)]
 간선들.append((0, 8, np.zeros(3))) # 8번은 0번과 같은 자리
@@ -841,7 +902,7 @@ x : ᵢ 포즈들, zᵢⱼ: 잰 상대 포즈 (이웃 간선, 루프 간선)
 13차시 · 11.6 네모 한 바퀴 · 예제 v3c11/b18_tiny_graph.py · 검정 참, 파랑 점선 오도메트리, 주황 편 뒤, 빨강 점선 루프
 걸음마다 3도씩 쌓인 오차(8걸음 24도)를 루프 간선 하나가 지나온 길 전체에 나눠 고친다: 끝 오차 0.559m → 0.058m.
 용어 간선 두 포즈 사이 상대 측정 하나 루프 간선 멀리 돌아 다시 만난 두 포즈를 잇는 간선</pre></details></li>
-<li class="dk-slide" id="p43"><div class="dk-head"><span class="dk-no">43쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 11.7 실제 SLAM 도구와 이어 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.7 실제 SLAM 도구와 이어 보기
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: 11.7 실제 SLAM 도구와 이어 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.7 실제 SLAM 도구와 이어 보기
 도구 하는 일 이 장
 slam_toolbox 스캔 정합으로 오도메트리를 다듬으며 포즈 그래프를 만들고 최적화(기본 Ceres) 11.3, 11.6
 Cartographer 구글이 공개한 실시간 2차원·3차원 SLAM. 쓰기 전에 유지 상태 확인 11.3, 11.6
@@ -856,7 +917,7 @@ map → odom → base_link. SLAM은 map → odom을 발행해
 13차시 · 11.7 실제 SLAM 도구들 · 버전과 설치는 각 프로젝트 문서를 확인
 오늘 만든 부품은 ROS 2의 slam_toolbox · AMCL · map_server와 하나씩 짝이 맞는다.
 용어 AMCL 지도 위에서 쓰는 적응형 파티클 필터 위치 추정 (Nav2) map → odom → base_link 지도 · 오도메트리 · 로봇 몸 좌표계의 이음 (REP 105)</pre></details></li>
-<li class="dk-slide" id="p44"><div class="dk-head"><span class="dk-no">44쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 11.8 실습: 값싼 라이다로 방 한 바퀴 SLAM" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.8 실습: 값싼 라이다로 방 한 바퀴 SLAM
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 11.8 실습: 값싼 라이다로 방 한 바퀴 SLAM" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.8 실습: 값싼 라이다로 방 한 바퀴 SLAM
 레이 90개(4도 간격)로 점이 듬성하다
 • 이웃 스캔을 ICP로: 이웃 간선 84개
 • 추정 위치가 1m 안, 20걸음 넘게 떨어진 스캔은 ICP로 확인: 평균
@@ -875,7 +936,7 @@ map → odom → base_link. SLAM은 map → odom을 발행해
 13차시 · 11.8 실습: 방 한 바퀴 SLAM · 예제 v3c11/슬램실습.py, b19_optimize.py
 루프 닫기로 오차 평균 0.338m → 0.108m. 그러나 거짓 루프 하나면 3.205m로 지도 전체가 비틀린다.
 용어 거짓 루프 같은 곳이 아닌데 같은 곳이라고 넣은 루프 간선 루프 후보 확인 가까워 보이는 스캔을 ICP로 맞춰 평균 거리 0.12m 미만일 때만 받기</pre></details></li>
-<li class="dk-slide" id="p45"><div class="dk-head"><span class="dk-no">45쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 11.8 루프 닫기 전과 후의 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.8 루프 닫기 전과 후의 지도
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s05.webp" alt="45쪽: 11.8 루프 닫기 전과 후의 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>11.8 루프 닫기 전과 후의 지도
 바퀴 오도메트리
 벽 칸의 51.1%가 10cm 안
 스캔 정합 (루프 닫기 전 )
@@ -885,7 +946,7 @@ map → odom → base_link. SLAM은 map → odom을 발행해
 13차시 · 11.8 루프 닫기 전과 후의 지도 · 예제 v3c11/b20_slam_maps.py · 초록 참 궤적, 빨강 추정 궤적
 루프 닫기 뒤 벽 칸의 82.3%가 참 벽 10cm 안. 바퀴만은 51.1%, 정합만은 55.8%(벽이 두 겹).
 용어 궤적 로봇이 지나간 포즈들을 이은 줄</pre></details></li>
-<li class="dk-slide" id="p46"><div class="dk-head"><span class="dk-no">46쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 13차시 · 직접 실행 · b16 0.8초, b19 0.5초 · 실험이 끝나면 루프_반경을 1.0으로 되돌린다
 입자 수와 루프 반경을 바꿔 &#x27;모자란 입자&#x27;와 &#x27;거짓 루프&#x27;의 대가를 숫자로 본다.
 단계 내용
@@ -903,11 +964,11 @@ uv run --project ..\..\..\examples\vol3 python b19_optimize.py
 ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
 실험 뒤 루프_반경을 1.0으로 되돌린다
 용어 루프_반경 루프 후보로 볼 거리(m). 추정 위치가 이 안이면 ICP로 확인한다</pre></details></li>
-<li class="dk-slide" id="p47"><div class="dk-head"><span class="dk-no">47쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 포즈 그래프에 대해 옳은 것은? Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>포즈 그래프에 대해 옳은 것은? Q
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s05.webp" alt="47쪽: 포즈 그래프에 대해 옳은 것은? Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>포즈 그래프에 대해 옳은 것은? Q
 가 루프 간선 하나는 마지막 포즈만 고친다 나 틀린 루프 간선 하나가 지도 전체를 비틀 수 있다
 다 루프 간선은 많이 넣을수록 무조건 좋다 라 0번 포즈도 함께 움직여야 답이 나온다
 13차시 · 확인 문제</pre></details></li>
-<li class="dk-slide" id="p48"><div class="dk-head"><span class="dk-no">48쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 현장 사례 들어서 옮긴 청소기, 배낭에 멘 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 들어서 옮긴 청소기, 배낭에 멘 지도
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 현장 사례 들어서 옮긴 청소기, 배낭에 멘 지도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 들어서 옮긴 청소기, 배낭에 멘 지도
 13차시 · 현장 사례 · 사진: Clearpath Robotics(TurtleBot 4 공식) · Ecovacs FAQ · Hess 외 ICRA 2016 · TurtleBot 4 매뉴얼 · 확인 2026-11-29
 현장의 &#x27;납치&#x27;는 사람이 청소기를 들어 옮기는 일이고, 루프 닫기는 큰 건물 지도를 실시간으로 반듯하게 만드는 핵심 기술이다.
 TurtleBot 4: 로봇 청소기 받침(Create 3) 위에 RPLIDAR A1,
@@ -923,7 +984,7 @@ TurtleBot 4: 로봇 청소기 받침(Create 3) 위에 RPLIDAR A1,
 시뮬과 현실 우리 방 10m × 8m, 84 걸음 , 레이 90 개 · 실제 : 박물관 같은 큰 층 , 사람이 걷는 속도 , 수만 m²
 현업 키워드 Loop Closure · Graph-based Localization · 위치 추정 오류 예외 처리 , 자율 복귀 ( 원티드 351914, 383621, 396398)
 용어 TurtleBot 4 ROS 2를 배우는 데 많이 쓰는 바퀴 로봇</pre></details></li>
-<li class="dk-slide" id="p49"><div class="dk-head"><span class="dk-no">49쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 13차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시 정리
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 13차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시 정리
 할 수 있나요?
 1. 파티클 필터의 실패를 말할 수 있나요?
 예측·갱신·다시 뽑기. 입자가 적거나 방이 대칭이면 엉뚱한 곳에 모인다. 납치에는 새 입자를 뿌린다
@@ -934,7 +995,7 @@ TurtleBot 4: 로봇 청소기 받침(Create 3) 위에 RPLIDAR A1,
 다음 차시: 12장 PID 제어 · 잰 위치를 원하는 곳으로 가져가기
 13차시 · 11장 정리 · 복습: 책 11.5 ~ 11.9절 (11.7 비주얼 SLAM 문단은 책에서 더 읽기)
 13차시 목표 다시 보기: 예측·갱신·다시 뽑기와 실패 · 루프 간선이 오차를 나누는 원리 · 거짓 루프의 위험</pre></details></li>
-<li class="dk-slide" id="p50"><div class="dk-head"><span class="dk-no">50쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 13차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시 부록 A 수식 풀이
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 13차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시 부록 A 수식 풀이
 13차시 · 부록 · 본문 11.5, 11.6의 식
 입자의 무게
 log 점수 = −½ ( d ÷ ) Σⱼ ⱼ σ ²
@@ -959,7 +1020,7 @@ N_eff = 1 ÷ wΣ ᵢ²
 · 대입: 걸음마다 3°씩 8걸음 = 24° 쌓임 → 루프
 하나로 끝 0.559m → 0.058m
 · 0번 포즈는 고정한다</pre></details></li>
-<li class="dk-slide" id="p51"><div class="dk-head"><span class="dk-no">51쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 13차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시 부록 B 용어 정리
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 13차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>13차시 부록 B 용어 정리
 13차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
 용어 뜻 예
 파티클 필터 위치 후보 여럿으로 하는 추정 예측 → 갱신 → 다시 뽑기
@@ -970,7 +1031,7 @@ N_eff = 1 ÷ wΣ ᵢ²
 루프 닫기 다시 온 자리로 쌓인 오차 고치기 0.559m → 0.058m
 거짓 루프 다른 곳을 같은 곳이라 넣은 간선 0.108m → 3.205m
 AMCL 지도 위 적응형 파티클 필터 (Nav2) 11.5 절과 같은 일</pre></details></li>
-<li class="dk-slide" id="p52"><div class="dk-head"><span class="dk-no">52쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 14차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 14차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시
 14
 PID를 한 항씩: P, D, I
 책 12장 들어가며 ~ 12.6절
@@ -980,7 +1041,7 @@ PID를 한 항씩: P, D, I
 • 계단 응답 지표 넷으로 D와 I가 각각 무엇을 고치는지 읽을 수 있다
 • 제어 주기와 이득의 단위를 따지고 출력 포화에서 적분 와인드업을 막을 수
 있다</pre></details></li>
-<li class="dk-slide" id="p53"><div class="dk-head"><span class="dk-no">53쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: 들어가며 빨랫줄은 처진 만큼만 버틴다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 빨랫줄은 처진 만큼만 버틴다
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s06.webp" alt="53쪽: 들어가며 빨랫줄은 처진 만큼만 버틴다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 빨랫줄은 처진 만큼만 버틴다
 모터 힘 = kp × (목표 - 각도). 중력을 버티려면 그만큼의 차이가 남아 있어야 한다
 # 용수철이 미는 힘과 중력 토크가 비기는 각도
 멈춘_각도 = brentq(lambda 각도: kp * (목표 - 각도)
@@ -995,7 +1056,7 @@ P만 쓰면 힘 = kp × 차이라서, 중력을 버티려면 그만큼의 차이
 kp × (목표 − θ) = 중력 토크( ) θ
 대입: kp 5, 멈춘 각 30.9° → 5 × 29.1° = 5 × 0.508rad = 2.54N·m (표와 같다)
 용어 P 제어 차이(오차)에 비례해 힘을 내는 제어 kp 비례 이득. 단위 N·m/rad 처짐 다 멈춘 뒤에도 남는 차이 (정상 상태 오차)</pre></details></li>
-<li class="dk-slide" id="p54"><div class="dk-head"><span class="dk-no">54쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 12장 실물 SO-101 관절 서보 속의 PID" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12장 실물 SO-101 관절 서보 속의 PID
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s06.webp" alt="54쪽: 12장 실물 SO-101 관절 서보 속의 PID" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12장 실물 SO-101 관절 서보 속의 PID
 14차시 · 12장 실물 · 사진: Hugging Face LeRobot 문서(SO-101 공식) · Waveshare ST 서보 메모리 표 · LeRobot SO-101 문서 · 확인 2026-11-29
 SO-101 팔의 관절 서보 하나하나가 모터 + 엔코더 + PID 제어기를 품은 작은 제어 시스템이다. 오늘 짜는 열 줄이 그 안에 들어 있다.
 SO-101 팔로워 팔. 검은 상자 6개가 STS3215 서보
@@ -1019,7 +1080,7 @@ PID 계산
 왜 P를 낮췄나: 떨림을 막으려고. 12.2절 &#x27;kp가 크면 흔들림이 커진다&#x27;가 실물에서 그대로 일어난다.
 엔코더 한 칸 = 360° ÷ 4096 = 0.088°. 시뮬레이션과 달리 각도를 이 칸 단위로만 잰다.
 용어 서보 모터·엔코더·제어 칩을 한 상자에 넣어 목표 위치로 스스로 가는 구동기 엔코더 축이 돈 각도를 재는 센서 메모리 표 서보 안의 설정값 목록. 주소로 읽고 쓴다</pre></details></li>
-<li class="dk-slide" id="p55"><div class="dk-head"><span class="dk-no">55쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 12.1 오차 하나, 질문 셋" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.1 오차 하나, 질문 셋
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s06.webp" alt="55쪽: 12.1 오차 하나, 질문 셋" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.1 오차 하나, 질문 셋
 옆바람 부는 길에서 차선 한가운데 지키기. 가운데에서 벗어난 거리가 오차
 P 비례 · 지금 얼마나 벗어났나? 많이 벗어났으면 핸들을 많이 꺾는다
 I 적분 · 그동안 계속 한쪽으로 밀려 왔나? 과거. 옆바람이 늘
@@ -1030,7 +1091,7 @@ D 미분 · 얼마나 빠르게 벗어나나? 앞으로. 빠르게 돌아오는 
 14차시 · 12.1 오차 하나, 질문 셋
 오차 하나에 질문 셋: 지금(P) 얼마나 벗어났나, 과거(I) 계속 밀려 왔나, 앞으로(D) 얼마나 빨리 벗어나나.
 용어 적분 오차를 시간에 걸쳐 쌓은 값 미분 오차가 변하는 빠르기 PID 비례·적분·미분 세 항을 더해 출력을 정하는 제어기</pre></details></li>
-<li class="dk-slide" id="p56"><div class="dk-head"><span class="dk-no">56쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 12.1 실험대: 모터 진자와 열 줄 PID" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.1 실험대: 모터 진자와 열 줄 PID
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s06.webp" alt="56쪽: 12.1 실험대: 모터 진자와 열 줄 PID" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.1 실험대: 모터 진자와 열 줄 PID
 class PID:
 def __init__(self, kp, ki, kd, 주기):
 self.kp, self.ki, self.kd, self.주기 = kp, ki, kd, 주기
@@ -1051,7 +1112,7 @@ PID는 열 줄. 주기마다 오차를 재고, 적분은 쌓고, 미분은 직�
 u = kp·e + ki· (e· t) + kd·(e − e_ Σ Δ 이전) ÷ t Δ
 대입: 0도 → 60도(e = 1.047rad), kp 30, ki 30, kd 5.7, t 0.01 → Δ 첫 출력 31.42 + 0.31 + 0 = 31.7N·m (첫 걸음은 이전 오차가 없어 D = 0)
 용어 제어 주기 Δt 제어기를 한 번 부르는 시간 간격. 0.01초 = 100Hz motor 액추에이터 받은 토크를 그대로 내는 MuJoCo 구동기</pre></details></li>
-<li class="dk-slide" id="p57"><div class="dk-head"><span class="dk-no">57쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 12.1 계단 응답을 숫자 넷으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.1 계단 응답을 숫자 넷으로
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 12.1 계단 응답을 숫자 넷으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.1 계단 응답을 숫자 넷으로
 상승 0.14초 오버슈트 11.6% 정착 0.87초 정상 오차 0.47도
 지표 뜻
 상승 시간 변화량의 10% → 90%
@@ -1064,7 +1125,7 @@ kp=30, ki=30, kd=3으로 60도에: 들어가며의 처짐이 사라졌다
 오버슈트 = (최고 − 목표) ÷ 변화량 × 100%
 0 → 60도, 11.6% → 가장 높이 약 67.0도
 용어 계단 응답 목표를 한 번에 바꿨을 때의 반응 ±2% 띠 목표 변화량의 2% 안. 정착 시간을 재는 기준</pre></details></li>
-<li class="dk-slide" id="p58"><div class="dk-head"><span class="dk-no">58쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 12.2 P: 지금 틀린 만큼 밀기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.2 P: 지금 틀린 만큼 밀기
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 12.2 P: 지금 틀린 만큼 밀기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.2 P: 지금 틀린 만큼 밀기
 position 액추에이터(kp=20)와 우리 P를 걸음마다 부르면
 3초 동안 두 진자 각도의 가장 큰 차이: 3.8e-14도
 반올림 오차뿐: position 액추에이터는 MuJoCo 안의 P 제어기
@@ -1077,7 +1138,7 @@ kp=5, 15, 30 · 점선 목표 60도 · 4초
 14차시 · 12.2 P: 지금 틀린 만큼 밀기 · 예제 v3c12/b03_p_equals_position.py, b04_p_only.py
 MuJoCo의 position 액추에이터는 안에 든 P 제어기다. kp가 크면 빨라지지만 100Hz의 늦음이 흔들림을 키운다.
 용어 position 액추에이터 목표 각도를 주면 MuJoCo 안에서 P 제어를 해 주는 구동기</pre></details></li>
-<li class="dk-slide" id="p59"><div class="dk-head"><span class="dk-no">59쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 12.3 D: 변하는 빠르기를 보고 미리 브레이크" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.3 D: 변하는 빠르기를 보고 미리 브레이크
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 12.3 D: 변하는 빠르기를 보고 미리 브레이크" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.3 D: 변하는 빠르기를 보고 미리 브레이크
 kp=30 · kd = 0, 1, 3, 5.7, 12 · 점선 목표 60도
 J = 0.2515 kg·m², 흔들림이 딱 사라지는 kd ≈ 5.71
 kd 가장 높이 끝 ±1도 안에
@@ -1092,7 +1153,7 @@ D는 브레이크. 임계 감쇠 kd 5.7 ≈ 에서 가장 빨리 서지만, 모�
 kd_임계 = 2 √( J × 단단함 )
 J = 0.2515kg·m² · kd 5.71이면 단단함 = (5.71 ÷ 2)² ÷ 0.2515 32.4 ≈ = kp 30 + 중력이 더한 몫 약 2.4
 용어 감쇠 흔들림을 줄이는 브레이크 효과 임계 감쇠 넘어가지 않으면서 가장 빨리 서는 감쇠 관성 모멘트 J 돌리기 어려운 정도 (kg·m²)</pre></details></li>
-<li class="dk-slide" id="p60"><div class="dk-head"><span class="dk-no">60쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 12.4 I: 쌓인 오차로 끈질기게" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.4 I: 쌓인 오차로 끈질기게
+<li class="dk-slide" id="p60"><div class="dk-head"><a class="dk-no" href="#p60">60쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 12.4 I: 쌓인 오차로 끈질기게" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.4 I: 쌓인 오차로 끈질기게
 kp=30, kd=5.7 · ki = 0, 10, 30, 100
 ki 상승 오버슈트 정착 정상 오차
 0 - 0.0% - 7.47 도
@@ -1106,7 +1167,7 @@ D 오차의 변화 빠르기 흔들림과 넘어감이 준다 잡음에 민감�
 14차시 · 12.4 I: 쌓인 오차로 끈질기게 · 예제 v3c12/b06_add_i.py (출력을 표로)
 I는 쌓인 오차로 끈질기게 민다. ki 30에서 처짐 7.47도 → −0.08도. 너무 크면(100) 22.1% 넘어간다.
 용어 출렁임 목표를 넘었다 돌아오기를 되풀이하는 움직임</pre></details></li>
-<li class="dk-slide" id="p61"><div class="dk-head"><span class="dk-no">61쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 12.5 이산 시간: 주기라는 박자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.5 이산 시간: 주기라는 박자
+<li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 12.5 이산 시간: 주기라는 박자" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.5 이산 시간: 주기라는 박자
 주기 kd× 주
 기/J
 상승 오버슈트 정착 정상 오차
@@ -1130,7 +1191,7 @@ kd×주기/J가 1을 넘으면
 제어는 박자마다만 잰다. kd × 주기 ÷ J가 1을 넘으면 한 주기 브레이크가 너무 세서 출렁인다.
 kd × t ÷ Δ J &lt; 1 · 5.7 × 0.04 ÷ 0.2515 = 0.91 (괜찮다), × 0.06 → 1.36 (출렁인다)
 용어 이산 시간 정해진 박자마다만 재고 명령하는 방식 박자 이득 주기를 곱하거나 나누지 않은 이득. 주기를 바꾸면 뜻이 달라진다</pre></details></li>
-<li class="dk-slide" id="p62"><div class="dk-head"><span class="dk-no">62쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s07.webp" alt="62쪽: 12.6 출력 포화와 적분 와인드업" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.6 출력 포화와 적분 와인드업
+<li class="dk-slide" id="p62"><div class="dk-head"><a class="dk-no" href="#p62">62쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s07.webp" alt="62쪽: 12.6 출력 포화와 적분 와인드업" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.6 출력 포화와 적분 와인드업
 위 각도(점선 150도, 점 180도) · 아래 적분항
 모터 한계 6N·m, 목표 150도. 모터는 이미 최대인데 적분만 하염없이 쌓인다:
 태엽을 너무 감았다
@@ -1143,7 +1204,7 @@ kd × t ÷ Δ J &lt; 1 · 5.7 × 0.04 ÷ 0.2515 = 0.91 (괜찮다), × 0.06 → 
 14차시 · 12.6 출력 포화와 적분 와인드업 · 예제 v3c12/실전PID.py, b09_windup.py · kp=30, ki=30, kd=5.7
 모터가 이미 최대인데 적분만 쌓이는 와인드업은 196.4도까지 넘어간다. 역계산이면 151.9도.
 용어 포화 명령이 모터 한계를 넘어 잘리는 것 와인드업 포화 중에도 적분이 계속 쌓이는 것 클램핑 · 역계산 포화 쪽이면 쌓지 않기 · 잘린 몫만큼 적분을 되돌리기</pre></details></li>
-<li class="dk-slide" id="p63"><div class="dk-head"><span class="dk-no">63쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 14차시 · 직접 실행 · b06, b09 모두 0.5초 안쪽 · 진자 시뮬레이션 b06은 4초, b09는 5초
 kd와 모터 한계를 바꿔 &#x27;브레이크의 알맞은 세기&#x27;와 &#x27;와인드업이 생기는 조건&#x27;을 숫자로 본다.
 단계 내용
@@ -1161,14 +1222,14 @@ uv run --project ..\..\..\examples\vol3 python b09_windup.py
 ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
 진자 시뮬레이션이 b06은 4초, b09는 5초 분량이다. 끝까지 기다린다
 용어 한계 b09_windup.py의 모터 토크 한계(N·m). 작을수록 포화가 오래 간다</pre></details></li>
-<li class="dk-slide" id="p64" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">64쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s07.webp" alt="64쪽: kp=30, kd=5.7인 PD 진자가 60도 목표에서 52.5 도에 멈춰 있습니다. 처짐을 지우려면?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>kp=30, kd=5.7인 PD 진자가 60도 목표에서 52.5 도에 멈춰 있습니다. 처짐을 지우려면?
+<li class="dk-slide" id="p64" data-text-source="pdftotext"><div class="dk-head"><a class="dk-no" href="#p64">64쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s07.webp" alt="64쪽: kp=30, kd=5.7인 PD 진자가 60도 목표에서 52.5 도에 멈춰 있습니다. 처짐을 지우려면?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>kp=30, kd=5.7인 PD 진자가 60도 목표에서 52.5 도에 멈춰 있습니다. 처짐을 지우려면?
 가 kd를 더 키운다
 나 ki를 더한다
 다 제어 주기를 느리게 한다
 라 모터 토크 한계를 낮춘다
 Q
 14차시 · 확인 문제</pre></details></li>
-<li class="dk-slide" id="p65"><div class="dk-head"><span class="dk-no">65쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s07.webp" alt="65쪽: 현장 사례 손목이 떨리는 SO-100, P를 낮췄더니" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 손목이 떨리는 SO-100, P를 낮췄더니
+<li class="dk-slide" id="p65"><div class="dk-head"><a class="dk-no" href="#p65">65쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s07.webp" alt="65쪽: 현장 사례 손목이 떨리는 SO-100, P를 낮췄더니" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 손목이 떨리는 SO-100, P를 낮췄더니
 14차시 · 현장 사례 · LeRobot GitHub 이슈 #1333 · ROBOTIS &#x27;PID Tuning for DYNAMIXEL&#x27; · ROBOTIS e-Manual · 확인 2026-11-29
 실제 팔에서 PID 튜닝은 &#x27;떨리면 P를 낮추고, 넘치면 D를 올리고, 남으면 I를 조금&#x27;. 12장 그대로다.
 무슨 일이 SO-100 팔로워의 손목 돌림(wrist_roll) 관절이 기본 설정에서 심하게 떨렸다
@@ -1182,7 +1243,7 @@ Q
 3 D로 감쇠: 넘침을 줄이고 정착을 개선 kd 로 흔들림을 잡는다
 4 I 는 필요할 때만, 짐을 들 때 남는 오차를 지울 만큼 ki 를 작게 시작해 정상 오차가 사라질 때까지
 용어 튜닝 이득을 조금씩 바꿔 가며 원하는 반응을 찾는 일 다이나믹셀 ROBOTIS의 로봇용 서보. 위치 P·I·D 이득을 메모리 표로 바꿀 수 있다</pre></details></li>
-<li class="dk-slide" id="p66"><div class="dk-head"><span class="dk-no">66쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s07.webp" alt="66쪽: 14차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시 정리
+<li class="dk-slide" id="p66"><div class="dk-head"><a class="dk-no" href="#p66">66쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s07.webp" alt="66쪽: 14차시 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시 정리
 할 수 있나요?
 1. P만의 처짐과 흔들림을 설명할 수 있나요?
 P는 지금만 본다. 빨랫줄처럼 처진 만큼만 버티고(kp=5에서 29.1도 처짐), 늦음이 흔들림을 키운다
@@ -1193,7 +1254,7 @@ D는 브레이크: 임계 감쇠에서 가장 빠르지만 처짐은 못 고친�
 다음 차시: 미분 킥과 잡음, 튜닝, 앞먹임, 계단식, 2관절 팔 실습
 14차시 · 정리 · 복습: 책 12장 들어가며 ~ 12.6절
 14차시 목표 다시 보기: P만의 처짐과 흔들림 · D와 I가 고치는 것 · 주기·단위·와인드업</pre></details></li>
-<li class="dk-slide" id="p67"><div class="dk-head"><span class="dk-no">67쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s07.webp" alt="67쪽: 14차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시 부록 A 수식 풀이
+<li class="dk-slide" id="p67"><div class="dk-head"><a class="dk-no" href="#p67">67쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s07.webp" alt="67쪽: 14차시 부록 A 수식 풀이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시 부록 A 수식 풀이
 14차시 · 부록 · 본문 12장 들어가며 ~ 12.6의 식
 이산 PID
 u = kp·e + ki· (e· t) + kd·(e − e_ Σ Δ 이전)
@@ -1219,7 +1280,7 @@ kd × t ÷ Δ J &lt; 1
 · 왜: 한 주기 브레이크가 속도를 0 너머로
 뒤집는다
 · 0 → 60도, 11.6% → 최고 약 67.0도</pre></details></li>
-<li class="dk-slide" id="p68"><div class="dk-head"><span class="dk-no">68쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s07.webp" alt="68쪽: 14차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시 부록 B 용어 정리
+<li class="dk-slide" id="p68"><div class="dk-head"><a class="dk-no" href="#p68">68쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s07.webp" alt="68쪽: 14차시 부록 B 용어 정리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시 부록 B 용어 정리
 14차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
 용어 뜻 예
 PID 비례·적분·미분 세 항으로 출력 정하기 kp 30, ki 30, kd 5.7
@@ -1230,7 +1291,7 @@ PID 비례·적분·미분 세 항으로 출력 정하기 kp 30, ki 30, kd 5.7
 제어 주기 제어기를 부르는 간격 0.01 초 = 100Hz
 와인드업 포화 중에도 적분이 쌓이는 것 196.4° 까지 넘어감
 서보 모터·엔코더·PID 칩을 한 상자에 SO-101 의 STS3215</pre></details></li>
-<li class="dk-slide" id="p69"><div class="dk-head"><span class="dk-no">69쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 15차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시
+<li class="dk-slide" id="p69"><div class="dk-head"><a class="dk-no" href="#p69">69쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 15차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시
 15
 실전 PID: 킥, 튜닝, 앞먹임, 여러 관절
 책 12.7 ~ 12.13절
@@ -1239,7 +1300,7 @@ PID 비례·적분·미분 세 항으로 출력 정하기 kp 30, ki 30, kd 5.7
 있다
 • 손 튜닝 순서와 지글러-니콜스로 이득의 출발점을 고를 수 있다
 • 중력 앞먹임·적분 분리·계단식 제어를 붙이고 2관절 팔의 간섭을 읽을 수 있다</pre></details></li>
-<li class="dk-slide" id="p70"><div class="dk-head"><span class="dk-no">70쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 12.7 목표가 바뀌는 순간의 발길질" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.7 목표가 바뀌는 순간의 발길질
+<li class="dk-slide" id="p70"><div class="dk-head"><a class="dk-no" href="#p70">70쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 12.7 목표가 바뀌는 순간의 발길질" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.7 목표가 바뀌는 순간의 발길질
 위 각도 · 아래 요청 토크 · 1.5초에 30도 → 60도
 한 주기에 오차가 0.52rad 뛰면 미분 = 0.52 ÷ 0.01 = 52rad/s
 오차를 미분: 목표가 바뀐 순간 요청 토크 316.6N·m,
@@ -1254,7 +1315,7 @@ d(오차)/dt = d(목표)/dt − d(측정)/dt
 목표가 0.52rad 뛰면 미분 52rad/s → kd 5.7 × 52.4 = 298.5N·m
 P 15.7 + D 298.5 + 나머지(I) 316.6N·m ≈
 용어 미분 킥 목표가 바뀌는 순간 미분항이 튀어 생기는 큰 순간 힘 측정값 미분 오차 대신 측정만 미분. 목표가 그대로면 둘은 부호만 다르다</pre></details></li>
-<li class="dk-slide" id="p71"><div class="dk-head"><span class="dk-no">71쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s08.webp" alt="71쪽: 12.7 잡음을 키우는 미분, 거르면 늦는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.7 잡음을 키우는 미분, 거르면 늦는다
+<li class="dk-slide" id="p71"><div class="dk-head"><a class="dk-no" href="#p71">71쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s08.webp" alt="71쪽: 12.7 잡음을 키우는 미분, 거르면 늦는다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.7 잡음을 키우는 미분, 거르면 늦는다
 각도 센서 잡음 표준편차 0.5도. 미분 전에 측정값을 1차 저역통과로 거른다(새 값 쪽으로 알파만큼만)
 알파 시간 상수 토크 떨림 각도 떨림 오버슈트 정착
 1.00 0ms 8.15N·m 0.232 도 3.4% 1.64 초
@@ -1268,7 +1329,7 @@ P 15.7 + D 298.5 + 나머지(I) 316.6N·m ≈
 y ← y + (x − y), t(1 − ) ÷ α τ ≈ Δ α α
 α Δ τ 0.2, t 0.01 → = 0.01 × 0.8 ÷ 0.2 = 40ms (표와 같다)
 용어 저역통과 필터 빠른 떨림은 줄이고 느린 변화만 통과시키는 거르기 시간 상수 τ 필터가 새 값을 따라오는 데 걸리는 시간의 눈금</pre></details></li>
-<li class="dk-slide" id="p72"><div class="dk-head"><span class="dk-no">72쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s08.webp" alt="72쪽: 12.8 이득은 어떻게 고르나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.8 이득은 어떻게 고르나
+<li class="dk-slide" id="p72"><div class="dk-head"><a class="dk-no" href="#p72">72쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s08.webp" alt="72쪽: 12.8 이득은 어떻게 고르나" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.8 이득은 어떻게 고르나
 손 튜닝 순서
 단계 할 일
 1 ki, kd = 0. kp 를 작게 시작해 흔들리기 시작할 때까지
@@ -1286,7 +1347,7 @@ PID: kp= 8.54 ki=38.81 kd=0.47 → 가장 멀리 1.737m, 끝 1.000m, ±2cm 정�
 15차시 · 12.8 튜닝: 손으로 맞추는 순서, 지글러-니콜스 맛보기 · 예제 v3c12/b12_ziegler_nichols.py
 손 튜닝은 P → D → I 순서. 지글러-니콜스는 흔들림 한계(Ku, Tu)에서 공격적인 출발점을 준다.
 용어 한계 이득 Ku P만으로 같은 폭으로 계속 흔들리게 되는 이득 주기 Tu 그때 흔들림 한 번에 걸리는 시간 지글러-니콜스 Ku, Tu로 이득을 정하는 1942년의 표</pre></details></li>
-<li class="dk-slide" id="p73"><div class="dk-head"><span class="dk-no">73쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s08.webp" alt="73쪽: 12.8 시뮬레이션으로 이득 표 훑기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.8 시뮬레이션으로 이득 표 훑기
+<li class="dk-slide" id="p73"><div class="dk-head"><a class="dk-no" href="#p73">73쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s08.webp" alt="73쪽: 12.8 시뮬레이션으로 이득 표 훑기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.8 시뮬레이션으로 이득 표 훑기
 세로 kp (ki = kp) · 가로 kd · 색은 정착 시간, 글자는 정착 초와 오버슈트 · X 정착 못 함
 가장 빨리 정착: kp=45, kd=4
 → 정착 0.41초, 오버슈트 10.1%
@@ -1299,7 +1360,7 @@ kp=30, kd=4
 15차시 · 12.8 시뮬레이션으로 이득 표 훑기 · 예제 v3c12/b13_gain_grid.py (출력은 줄을 나눠 보임)
 이득 42쌍을 모두 돌려 보면 좋은 조합은 띠로 모인다. 가장 빠른 칸보다 여유 있는 칸(kp 30, kd 4)을 고른다.
 용어 격자 탐색 후보 값을 모눈처럼 늘어놓고 모두 시험하는 방법</pre></details></li>
-<li class="dk-slide" id="p74"><div class="dk-head"><span class="dk-no">74쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 12.9 피드포워드: 아는 힘은 미리 주기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.9 피드포워드: 아는 힘은 미리 주기
+<li class="dk-slide" id="p74"><div class="dk-head"><a class="dk-no" href="#p74">74쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 12.9 피드포워드: 아는 힘은 미리 주기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.9 피드포워드: 아는 힘은 미리 주기
 60도: qfrc_bias 4.269N·m, 식 4.269N·m
 2초 동안 qfrc_bias만 줬을 때 각도: 60.0000도
 qfrc_bias = 지금 자세에서 관절이 버텨야 할 힘(mj_forward로
@@ -1317,7 +1378,7 @@ PID + 적분 분리 + 앞먹임 (80%) 0.32 초 0.0% 0.75 초 0.02 도
 아는 힘(중력)은 앞먹임으로 미리 주고, 모델이 틀린 몫만 적분 분리로 메운다. 둘은 짝이다.
 용어 앞먹임(피드포워드) 모델로 아는 힘을 오차를 보기 전에 미리 주는 것 qfrc_bias MuJoCo가 계산한 &#x27;지금 자세에서 관절이 버텨야 할 힘&#x27; 적분 분리 목표 근처(
 여기서 5도 안)에서만 적분하기</pre></details></li>
-<li class="dk-slide" id="p75"><div class="dk-head"><span class="dk-no">75쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s08.webp" alt="75쪽: 12.10 계단식 제어: 고리 안의 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.10 계단식 제어: 고리 안의 고리
+<li class="dk-slide" id="p75"><div class="dk-head"><a class="dk-no" href="#p75">75쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s08.webp" alt="75쪽: 12.10 계단식 제어: 고리 안의 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.10 계단식 제어: 고리 안의 고리
 위 각도(목표 120도) · 아래 각속도, 회색 점선은 바깥 고리가 준 목표 속도
 바깥 50Hz
 위치 P → 목표 속도, ±2rad/s로
@@ -1331,7 +1392,7 @@ PID 하나 8.80rad/s 129.43 도 120.46 도
 15차시 · 12.10 계단식 제어 · 예제 v3c12/b16_cascade.py · 안쪽 고리는 MuJoCo의 qvel(각속도)을 쓴다
 바깥 고리(위치, 50Hz)가 안쪽 고리(속도, 500Hz)의 목표를 정한다. 최대 속도가 저절로 지켜진다(8.80 → 2.41rad/s).
 용어 계단식 제어 바깥 고리의 출력이 안쪽 고리의 목표가 되는 구조 (cascade) 각속도 얼마나 빠르게 도는지 (rad/s)</pre></details></li>
-<li class="dk-slide" id="p76"><div class="dk-head"><span class="dk-no">76쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: 12.11 여러 관절: 관절마다 PID, 그리고 간섭" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.11 여러 관절: 관절마다 PID, 그리고 간섭
+<li class="dk-slide" id="p76"><div class="dk-head"><a class="dk-no" href="#p76">76쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: 12.11 여러 관절: 관절마다 PID, 그리고 간섭" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.11 여러 관절: 관절마다 PID, 그리고 간섭
 관절: [&#x27;shoulder&#x27;, &#x27;elbow&#x27;] / 토크 한계: [20. 8.]
 (0도, 45도) 멈춤: qfrc_bias = [5.628 1.214] N·m
 (0도, 45도) 어깨가 3rad/s로 도는 중: qfrc_bias = [5.628 1.548] N·m
@@ -1341,7 +1402,7 @@ PID 하나 8.80rad/s 129.43 도 120.46 도
 15차시 · 12.11 여러 관절 · 예제 v3c12/세로팔.py, b17_arm_scene.py, b18_coupling.py · 그림 왼쪽부터 (-90, 0), (-30, 60), (20, 40), (45, -45)
 어깨만 움직여도 팔꿈치가 −13.88도까지 휘청인다. 관절마다 따로 PID를 걸어도 서로 힘을 주고받기 때문이다.
 용어 간섭(결합) 한 관절의 움직임이 다른 관절에 힘을 주는 것 중력 보상 관절마다 중력 토크를 앞먹임으로 더하기</pre></details></li>
-<li class="dk-slide" id="p77"><div class="dk-head"><span class="dk-no">77쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s08.webp" alt="77쪽: 12.12 실습: 2관절 팔로 목표 자세 따라가기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.12 실습: 2관절 팔로 목표 자세 따라가기
+<li class="dk-slide" id="p77"><div class="dk-head"><a class="dk-no" href="#p77">77쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s08.webp" alt="77쪽: 12.12 실습: 2관절 팔로 목표 자세 따라가기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>12.12 실습: 2관절 팔로 목표 자세 따라가기
 위 어깨 · 아래 팔꿈치 · 검정 점선 목표 · 짐 없음 · 자세 넷을 2초씩
 제어기 짐 평균 도착 못 감 끝 오차 (어깨, 팔꿈치)
 P만 0 - 4/4 8.80, 7.22 도
@@ -1356,7 +1417,7 @@ PID 0.5 1.54 초 0/4 0.76, 1.09 도
 15차시 · 12.12 실습: 2관절 팔 · 예제 v3c12/b19_practice.py · 도착 = 두 관절 모두 ±2도 안에 머문 시각, 짐 단위 kg
 앞먹임 + 적분 분리로 평균 도착 1.33초 → 0.45초. 모르는 0.5kg 짐도 적분이 찾아낸다.
 용어 도착 두 관절 모두 ±2도 안에 머문 시각 분업 앞먹임은 아는 몫, 피드백은 모르는 몫</pre></details></li>
-<li class="dk-slide" id="p78"><div class="dk-head"><span class="dk-no">78쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s08.webp" alt="78쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
+<li class="dk-slide" id="p78"><div class="dk-head"><a class="dk-no" href="#p78">78쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s08.webp" alt="78쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 15차시 · 직접 실행 · b18 0.1초, b19 0.6초 · 경사 목표: np.clip((t - 0.5) / 0.5, 0, 1)로 -90 + 90 × 비율
 목표 바꾸는 방식과 주기를 바꿔 &#x27;간섭 줄이기&#x27;와 &#x27;박자의 한계&#x27;를 숫자로 본다.
 단계 내용
@@ -1375,14 +1436,14 @@ uv run --project ..\..\..\examples\vol3 python b19_practice.py
 ModuleNotFoundError → --project 경로가 examples\vol3 를 가리키는지 본다
 b18 은 0.1 초 , b19 는 0.6 초 안팎에 끝난다 . 더 오래 걸리면 주기를 잘못 바꾼 것
 용어 경사 목표 목표를 한 번에 바꾸지 않고 일정 시간 동안 서서히 바꾸는 것</pre></details></li>
-<li class="dk-slide" id="p79" data-text-source="pdftotext"><div class="dk-head"><span class="dk-no">79쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 앞먹임(질량 80%)에 PID를 더하자 오버슈트가 3.1%에서 9.8%로. 알맞은 처방은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>앞먹임(질량 80%)에 PID를 더하자 오버슈트가 3.1%에서 9.8%로. 알맞은 처방은?
+<li class="dk-slide" id="p79" data-text-source="pdftotext"><div class="dk-head"><a class="dk-no" href="#p79">79쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 앞먹임(질량 80%)에 PID를 더하자 오버슈트가 3.1%에서 9.8%로. 알맞은 처방은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>앞먹임(질량 80%)에 PID를 더하자 오버슈트가 3.1%에서 9.8%로. 알맞은 처방은?
 Q
 가 kd를 0으로 둔다
 나 적분 분리로 목표 근처에서만 적분한다
 다 앞먹임을 뺀다
 라 제어 주기를 늦춘다
 15차시 · 확인 문제</pre></details></li>
-<li class="dk-slide" id="p80"><div class="dk-head"><span class="dk-no">80쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s08.webp" alt="80쪽: 현장 사례 드론 비행 제어기는 고리 안의 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 드론 비행 제어기는 고리 안의 고리
+<li class="dk-slide" id="p80"><div class="dk-head"><a class="dk-no" href="#p80">80쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s08.webp" alt="80쪽: 현장 사례 드론 비행 제어기는 고리 안의 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>현장 사례 드론 비행 제어기는 고리 안의 고리
 15차시 · 현장 사례 · 사진: Holybro(X500 V2 공식) · PX4 문서 &#x27;Controller Diagrams&#x27; · PX4 X500 V2 개발 키트 문서 · 확인 2026-11-29
 오픈소스 비행 제어 소프트웨어 PX4는 P와 PID를 계단식으로 쌓은 구조다. 12장에서 배운 장치가 거의 다 들어 있다.
 Holybro X500 V2: PX4 공식 개발 키트.
@@ -1411,7 +1472,7 @@ PID
 현업 연결 기체(프레임)를 고르면 기본 이득이 들어가고, 자동 튜닝(Auto-tune)으로 기체에 맞게 다듬는다 ·
 12.10 절처럼 안쪽 고리가 먼저 잘 돌아야 바깥이 산다
 용어 PX4 드론·로버용 오픈소스 자율 비행 소프트웨어 EKF2 PX4의 확장 칼만 필터 추정기 노치 필터 특정 진동수(예: 프로펠러 떨림)만 골라 깎는 필터</pre></details></li>
-<li class="dk-slide" id="p81"><div class="dk-head"><span class="dk-no">81쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n4" src="s09.webp" alt="81쪽: 15차시 정리" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시 정리
+<li class="dk-slide" id="p81"><div class="dk-head"><a class="dk-no" href="#p81">81쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n4" src="s09.webp" alt="81쪽: 15차시 정리" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시 정리
 할 수 있나요?
 1. 미분 킥과 잡음을 줄일 수 있나요?
 측정값을 미분해 킥을 없애고 저역통과로 잡음을 거른다. 너무 거르면 늦어져 불안정하다
@@ -1422,7 +1483,7 @@ PID
 다음: 4일차 13장 경로 계획 · 장애물을 피하는 길과 부드러운 궤적
 15차시 · 12장 정리 · 복습: 책 12.7 ~ 12.13절 (12.12의 &#x27;더 해 볼 만한 것들&#x27;은 책에서 더 읽기)
 15차시 목표 다시 보기: 미분 킥과 잡음 거르기 · 이득의 출발점 고르기 · 앞먹임·계단식·2관절 간섭</pre></details></li>
-<li class="dk-slide" id="p82"><div class="dk-head"><span class="dk-no">82쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n4" src="s09.webp" alt="82쪽: 15차시 부록 A 수식 풀이" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시 부록 A 수식 풀이
+<li class="dk-slide" id="p82"><div class="dk-head"><a class="dk-no" href="#p82">82쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n4" src="s09.webp" alt="82쪽: 15차시 부록 A 수식 풀이" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시 부록 A 수식 풀이
 15차시 · 부록 · 본문 12.7 ~ 12.9의 식
 미분 킥과 저역통과
 d(오차)/dt = d(목표)/dt − d(측정)/dt
@@ -1449,7 +1510,7 @@ u = qfrc_bias( ) + PID(e) θ
 · 질량 80%로 틀리면 남는 1.50도를 적분이
 메운다
 · 적분 분리: |e| &lt; 5도일 때만 적분</pre></details></li>
-<li class="dk-slide" id="p83"><div class="dk-head"><span class="dk-no">83쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n4" src="s09.webp" alt="83쪽: 15차시 부록 B 용어 정리" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시 부록 B 용어 정리
+<li class="dk-slide" id="p83"><div class="dk-head"><a class="dk-no" href="#p83">83쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n4" src="s09.webp" alt="83쪽: 15차시 부록 B 용어 정리" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>15차시 부록 B 용어 정리
 15차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
 용어 뜻 예
 미분 킥 목표가 바뀔 때 미분항이 튀는 것 316.6N·m 요청
@@ -1460,7 +1521,7 @@ u = qfrc_bias( ) + PID(e) θ
 적분 분리 목표 근처에서만 적분 오차 5도 안
 계단식 제어 바깥 고리가 안쪽 목표를 정함 위치 50Hz → 속도 500Hz
 간섭 관절끼리 힘을 주고받음 팔꿈치 −13.88°</pre></details></li>
-<li class="dk-slide" id="p84"><div class="dk-head"><span class="dk-no">84쪽</span><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a></span></div><div class="dk-frame"><img class="k3 n4" src="s09.webp" alt="84쪽: 3일차에 배운 것" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차에 배운 것
+<li class="dk-slide" id="p84"><div class="dk-head"><a class="dk-no" href="#p84">84쪽</a><span class="dk-of">/ 84</span><span class="dk-tag">15차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a></span></div><div class="dk-frame"><img class="k3 n4" src="s09.webp" alt="84쪽: 3일차에 배운 것" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>3일차에 배운 것
 1. 위치를 알아야 지도를, 지도가 있어야 위치를: SLAM의 닭과 달걀
 2. ICP로 스캔을 맞추고 점유 격자에 로그 오즈를 더한다
 3. 파티클 필터로 위치를 찾고 루프 간선 하나로 오차를 나눠 고친다
@@ -1479,7 +1540,7 @@ u = qfrc_bias( ) + PID(e) θ
 <script>
 (function () {
   'use strict';
-  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽"};
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
   var root = document.documentElement;
   var bar = document.getElementById('dk-bar');
   function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
@@ -1487,6 +1548,29 @@ u = qfrc_bias( ) + PID(e) θ
   if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
   var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
   var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
   var form = document.getElementById('dk-go');
   var num = document.getElementById('dk-n');
   function jump(n) {
@@ -1529,7 +1613,7 @@ u = qfrc_bias( ) + PID(e) θ
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('pre');
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -1594,8 +1678,8 @@ u = qfrc_bias( ) + PID(e) θ
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch10", "ch11", "ch12", "ch13", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -1640,6 +1724,37 @@ u = qfrc_bias( ) + PID(e) θ
     });
     document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
   }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
 
   // Landing on #anchor (a fresh load, or a link from another page). Two things
   // carry the reader past the section or short of it:

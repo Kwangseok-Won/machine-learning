@@ -1,0 +1,97 @@
+<title>1장 로봇과 피드백 제어</title>
+<link rel="stylesheet" href="study.css">
+<main class="lesson">
+  <header>
+    <h1>1장 로봇과 피드백 제어</h1>
+    <p>청소기의 바퀴가 미끄러졌습니다. 목표까지 얼마나 남았는지, 언제 속도를 줄여야 할지 어떤 정보로 판단할까요?</p>
+    <nav aria-label="1장 차시">
+      <a href="#s1">1차시 피드백</a>
+      <a href="#s2">2차시 제어 주기</a>
+      <a href="#s3">3차시 시뮬레이션</a>
+    </nav>
+  </header>
+  <section>
+    <h2 id="s1" data-short="1차시 피드백 제어">1차시 · 센서로 오차를 줄이는 방법</h2>
+    <p class="where">교재 1.1절 · 1일차 수정본 3~15쪽</p>
+    <p>로봇을 점 하나로 두고 (0, 0)에서 (2, 1) m까지 움직입니다. 최대 속도는 0.5 m/s, 명령을 보내는 간격은 0.1초입니다. 한 번에 최대 5 cm를 갑니다.</p>
+    <h3 id="open-loop">개루프 제어(open-loop control)</h3>
+    <p>출발할 때 목표까지의 거리 √5 m를 0.05 m로 나누고 반올림하면 명령이 45회 필요합니다. 매번 같은 속도로 움직이면 2.25 m를 가서 약 1.4 cm 지나칩니다. 도중에 바퀴가 헛돌아도 명령 횟수는 그대로입니다.</p>
+    <h3 id="closed-loop">폐루프 제어(closed-loop control)</h3>
+    <p>매 주기마다 <strong>목표 위치 − 측정 위치</strong>로 위치 오차를 구합니다. 여기에 비례 이득 1.5 s⁻¹을 곱해 속도 명령을 정하고, 속력은 0.5 m/s로 제한합니다. 남은 거리가 약 33 cm보다 짧아지면 속력이 줄어듭니다.</p>
+    <p>교안의 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="10">20회 주행 결과(10쪽)</span>에서 미끄러짐과 센서 잡음을 넣었을 때 평균 위치 오차는 개루프 31 cm, 폐루프 0.5 cm였습니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="11">주행 경로(11쪽)</span>에서 측정 위치와 실제 경로를 비교해 보세요.</p>
+    <details>
+      <summary>측정값이 목표보다 10 cm 모자라면 한 주기에 얼마나 이동할까요?</summary>
+      <p>속도 명령은 1.5 × 0.10 = 0.15 m/s입니다. 미끄러짐과 지연이 없으면 0.1초에 0.015 m, 즉 1.5 cm를 이동합니다.</p>
+    </details>
+  </section>
+  <section>
+    <h2 id="s2" data-short="2차시 자유도와 제어 주기">2차시 · 자유도와 제어 주기</h2>
+    <p class="where">교재 1.2~1.4절 · 1일차 수정본 16~28쪽</p>
+    <p><a href="../glossary/index.html#dof">자유도(DOF)</a>는 로봇의 구성을 정하는 독립 변수의 수입니다. 평면 위의 강체는 위치 두 성분과 회전각 하나로 표현합니다. 공간에서는 위치와 방향에 각각 세 자유도가 필요합니다.</p>
+    <h3 id="sensor">센서와 액추에이터</h3>
+    <p>엔코더는 바퀴의 회전을 측정하고, 모터는 명령을 받아 바퀴를 돌립니다. 반지름이 35 mm인 바퀴가 한 바퀴에 1,024카운트를 내면 거리 분해능은 약 0.215 mm입니다. 바퀴가 미끄러지면 회전량에서 계산한 거리와 실제 이동 거리가 달라집니다.</p>
+    <p>평균이 0인 독립적인 측정 잡음은 16회 평균을 내면 표준편차가 ¼로 줄어듭니다. 매번 5 cm 크게 측정하는 바이어스(bias)는 평균을 내도 남습니다. 이때는 기준 위치에서 오차를 측정해 보정합니다.</p>
+    <h3 id="period">제어 주기를 늘리면 어떻게 될까요?</h3>
+    <p>교안 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="24">24쪽의 1차원 모델</span>에서 목표는 1 m, 시작점은 0 m입니다. 속도 제한과 지연을 제외하면 매 주기 오차는 이전 오차의 <code>1 − K × Δt</code>배가 됩니다. K는 비례 이득, Δt는 제어 주기입니다.</p>
+    <div class="experiment">
+      <label for="period-ms">제어 주기
+        <input id="period-ms" type="range" min="20" max="600" step="10" value="300">
+        <output id="period-value" for="period-ms">300 ms</output>
+      </label>
+      <label for="gain">비례 이득
+        <input id="gain" type="range" min="1" max="5" step="1" value="4">
+        <output id="gain-value" for="gain">4 s⁻¹</output>
+      </label>
+      <output id="response" for="period-ms gain"></output>
+    </div>
+    <details>
+      <summary>Python으로 주기마다 남은 오차 계산하기</summary>
+      <pre data-lang="python"><code>dt = 0.3  # s
+gain = 4  # 1/s
+position = 0.0
+for step in range(1, 11):
+    position += gain * (1.0 - position) * dt
+    print(step, round(1.0 - position, 6))</code></pre>
+    </details>
+    <details>
+      <summary>이득이 4 s⁻¹일 때 주기 300 ms와 600 ms의 차이는 무엇일까요?</summary>
+      <p>300 ms에서는 매번 오차의 부호가 바뀌고 크기는 0.2배로 줄어듭니다. 600 ms에서는 부호가 바뀌면서 크기가 1.4배씩 커집니다. 이 모델에서 진폭이 일정한 경계는 500 ms입니다.</p>
+    </details>
+  </section>
+  <section>
+    <h2 id="s3" data-short="3차시 시뮬레이션과 장애물 회피">3차시 · 시뮬레이션과 장애물 회피</h2>
+    <p class="where">교재 1.5~1.9절 · 1일차 수정본 29~41쪽</p>
+    <p>MuJoCo의 장면 파일(MJCF)에서 상자의 <code>size="0.1 0.1 0.1"</code>은 각 방향의 절반 길이입니다. 상자를 똑바로 떨어뜨리면 바닥에 닿을 때 중심 높이는 0.1 m입니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="33">낙하 장면(33쪽)</span>에서 중심과 바닥 사이를 살펴보세요.</p>
+    <h3 id="friction">마찰과 정지 거리</h3>
+    <p>수평면에서 상자가 미끄러질 때 운동 마찰 계수 μ가 일정하면 정지 거리는 <code>v² / (2μg)</code>입니다. 초기 속도 1 m/s에서 μ를 1.0에서 0.2로 줄이면 거리는 약 5 cm에서 25 cm로 늘어납니다. 시뮬레이터에 넣은 마찰 계수가 실제 바닥과 맞는지 확인해야 합니다.</p>
+    <h3 id="avoidance">장애물 앞에서 멈춘 이유</h3>
+    <p><span class="lab-deck-ref" data-deck="basics1" data-deck-page="38">세 가지 경로(38쪽)</span>를 따라가 보세요. 목표를 향하는 속도에 장애물의 바깥쪽을 향하는 속도를 더하면, 두 벡터가 정확히 상쇄되는 곳에서 로봇이 멈출 수 있습니다. 이 예제에서는 접선 방향 성분을 더해 장애물을 우회합니다.</p>
+    <details>
+      <summary>위치 센서가 끊겼을 때 마지막 속도 명령을 계속 써도 될까요?</summary>
+      <p>마지막 측정 이후 얼마나 이동했는지 확신하기 어렵습니다. 교안 36쪽의 시뮬레이션에서는 워치독(watchdog)이 0.3초 동안 새 측정값을 받지 못하면 정지 명령을 보냅니다.</p>
+    </details>
+  </section>
+</main>
+<script>
+(() => {
+  const period = document.getElementById('period-ms');
+  const gain = document.getElementById('gain');
+  function update() {
+    const product = gain.valueAsNumber * period.valueAsNumber;
+    const ratio = 1 - product / 1000;
+    const positions = [1, 2, 3].map(step => (1 - ratio ** step).toFixed(3));
+    let behavior = '목표에 가까워집니다.';
+    if (product === 1000) behavior = '한 주기에 목표에 도달합니다.';
+    else if (product > 2000) behavior = '진폭이 커집니다.';
+    else if (product === 2000) behavior = '진폭이 일정합니다.';
+    else if (product > 1000) behavior = '진동하며 목표에 수렴합니다.';
+    document.getElementById('period-value').value = period.value + ' ms';
+    document.getElementById('gain-value').value = gain.value + ' s⁻¹';
+    document.getElementById('response').value =
+      '첫 세 번의 위치(m)  ' + positions.join(' → ') + ' · ' + behavior;
+  }
+  period.addEventListener('input', update);
+  gain.addEventListener('input', update);
+  update();
+})();
+</script>
