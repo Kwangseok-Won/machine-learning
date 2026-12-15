@@ -1047,6 +1047,7 @@
 - 스텁 네 번(`scratchpad/h1214/stub2.js`): 모두 Fable이면 호출 25번과 `RUN_STATE_COMPLETE`입니다. `en:13`이 Fable에서 빈 결과를 내면 Opus로 한 번 더 불러 26번입니다. `en:13`이 두 모델 모두에서 예외를 내면 물결 Merge 뒤에서 멈춥니다(5번). `ch13:fig`가 실패하면 물결 English 뒤에서 멈춥니다(17번). 지시문에는 `undefined`, 채워지지 않은 자리, "no report"가 없습니다.
 - 2026-12-15 10:05 다시 시작: 작업 `wmaj7p8rg`, 실행 `wf_0097730d-71c`(이어 가기, 캐시된 호출은 없음), 대기 스크립트 `bw8fwzdw7`, 크론 작업 `9f91439d`(그대로). 스물다섯 단계 모두 Fable 5.2입니다.
 - 3번(2026-12-15 10:20쯤): PR #4(https://github.com/Kwangseok-Won/machine-learning/pull/4)를 열었습니다. 브랜치 `self-study/into-main-2026-12-15`의 병합 커밋 `eda6e95`(부모 `1fee2fc`, `dd7e4ac`)입니다. 스크래치 작업 폴더에서 `origin/main`에 이 브랜치를 병합하고, 충돌 40건(모두 `self-study/` 안)은 `self-study/`를 브랜치 그대로 두어 풀었습니다. `self-study/` 밖에서 `main`과 다른 파일은 `AGENTS.md`, `CLAUDE.md`, `.vscode/settings.json`뿐입니다. 실행이 끝나면 같은 방식으로 이 PR 브랜치를 새 상태로 맞춥니다.
+- 2026-12-15 12:04쯤 Fable 5.2의 주간 한도가 찼습니다. 다시 풀리는 때는 2026-12-22 03:00입니다. 물결 Review의 네 단계가 Fable에서 끊겼고, `runStage`의 대체 경로대로 같은 단계가 12:04부터 Opus 5.5로 이어졌습니다. `kit:slam12`와 `en:01`은 Opus로 끝났습니다. 남은 단계도 Fable 호출이 곧바로 거절되면 Opus로 돕니다. 그래서 2026-12-22 전까지 이 실행은 사실상 Opus 5.5로 돕니다. 다시 시작할 때는 AUTO_RESUME의 절차대로 남은 단계를 `opus`로 둡니다.
 
 ## robo-cleaner 클라우드 세션 (2026-12-15)
 
@@ -1072,6 +1073,8 @@
 - 한 것: 클라우드 예약 작업 `trig_01P4SmQGChcsiKSYDZk3RQL6`(https://claude.ai/code/routines/trig_01P4SmQGChcsiKSYDZk3RQL6)을 만들어 2026-12-15 12:36에 한 번 실행되게 했습니다. 환경은 Anthropic 클라우드("Default", PC가 꺼져도 돎), 모델은 Fable 5.2입니다. 저장소는 이 저장소와 수업 저장소 `Kwangseok-Won/robotics`(비공개, 읽기만) 둘입니다. 계정에 연결된 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
 - 그 세션이 지킬 것: `self-study/handoff`에서 시작하지만 그 브랜치와 `main`에는 push하지 않습니다. 작업은 `claude/<주제>` 브랜치와 `self-study/handoff`로 가는 PR로만 냅니다. PR 병합, 사이트 게시, artifact 변경은 하지 않습니다. codex-1214가 끝날 때까지 사이트와 그 도구는 PC 실행의 몫이기 때문입니다. 2026-12-15의 용어 지침(아래)도 따릅니다.
 - 첫 일: 클라우드에서 되는 일과 PC가 있어야 하는 일을 가려서, 이 파일의 "클라우드 세션에서 이어 갈 때" 절을 새로 쓰고 PR을 냅니다. 확인 항목은 패키지 설치, 페이지 검사 다섯 개, 수업 저장소와 새 교안 PDF, MuJoCo, WebGL을 그리는 headless Chromium, artifact 도구(읽기만)입니다. 그다음 학습자에게 보고하고 지시를 기다립니다.
+- 첫 실행(12:36, https://claude.ai/code/session_01DEkCU3CnX6fJFiNe3bpyNi)은 Fable 주간 한도에 걸려 아무 일도 하지 못했습니다(`USAGE_LIMIT_REACHED`). 같은 예약 작업의 모델을 Opus 5.5로 바꿔 12:41에 다시 실행했습니다. 이 둘째 세션(https://claude.ai/code/session_01DEkCU3iAr21FrsLbJXHPA4)이 학습자가 이어 쓸 세션입니다.
+- 둘째 세션이 처음 몇 분에 본 것: 두 저장소가 모두 받아졌습니다(수업 저장소는 `84266b6`). 검사 다섯 개 중 `midterm`, `fig3d`, `dwa`, `depth`는 통과했습니다. `site`의 검사는 git에 올리지 않는 교안 그림(`decks/img/`)이 없어서 실패합니다. `HANDOFF.md`는 저장소 안에서 LF입니다(Windows 작업 사본만 CRLF). 그 세션의 PR은 병합 전에 줄 끝이 바뀌지 않았는지 봅니다. 그 세션은 ListAgents 목록에 나오지 않아 메시지를 보낼 수 없습니다.
 
 ## 마찰 원뿔 질문 (2026-12-15)
 
