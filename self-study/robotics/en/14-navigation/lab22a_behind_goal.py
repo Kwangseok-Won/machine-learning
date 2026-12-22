@@ -13,9 +13,9 @@ V_MAX, OMEGA_MAX = 0.5, 1.5
 
 def go_to_point(pose, goal, method: str, k_dist=1.0, k_heading=2.0):
     dx, dy = goal - pose[:2]
-    dist = np.hypot(dx, dy)
+    distance = np.hypot(dx, dy)
     heading_err = wrap_angle(np.arctan2(dy, dx) - pose[2])
-    v = k_dist * dist
+    v = k_dist * distance
     if method == "slow by heading":
         v *= max(0.0, np.cos(heading_err))
     elif method == "turn first":

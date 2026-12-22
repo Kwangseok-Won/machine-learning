@@ -1,8 +1,8 @@
 # English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/주행기록_만들기.py (course repository, untracked; not in the textbook repository)
-"""SLAM in 12 periods, period 12: make the drive log (ros/out/drive_log.npz) that replays chapter 11's lap of the room in ROS 2.
+"""SLAM in 12 periods, period 12: make the drive log (ros/out/drive_log.npz) for replaying chapter 11's lap of the room in ROS 2.
 
 Run on the host from the v3c11 folder: uv run --project ../../../examples/vol3 python ros/make_drive_log.py
-- Each step of chapter 11's drive_data.py (0.25 m or a 15-degree arc) is split into five slices (0.1 s each, 10 Hz).
+- Each step of chapter 11's drive_data.py (0.25 m or a 15-degree arc) is split into five substeps (0.1 s each, 10 Hz).
   This feeds slam_toolbox the way a real robot does, with the lidar and the wheels arriving at 10 Hz.
 - After one lap (84 steps) the robot drives 24 more steps (the first straight and the first corner), so that it sees the places it passed first once more (loop candidates).
 - The wheel noise is divided by √5 and the bias by 5, so that over a whole step they have the same size as in drive_data.py.
@@ -17,7 +17,7 @@ from drive_data import SCAN_NOISE, START_POSE, WHEEL_BIAS, WHEEL_NOISE, true_inc
 from pose_tools import compose_pose, matrix_pose, pose_matrix, relative_pose   # noqa: E402
 from room_scene import N_RAYS, lidar_scan, make_room          # noqa: E402
 
-SUBSTEPS = 5             # each step as five slices of 0.1 s
+SUBSTEPS = 5             # each step as five substeps of 0.1 s
 DT = 0.1                 # s
 EXTRA_STEPS = 24         # steps driven after one lap
 START_TIME = 1.0         # s. The simulated clock starts at a nonzero value
@@ -51,10 +51,10 @@ def make_log(seed: int = 0) -> dict:
 
 if __name__ == "__main__":
     log = make_log()
-    out_dir = Path(__file__).resolve().parent / "out"
-    out_dir.mkdir(exist_ok=True)
+    OUT_DIR = Path(__file__).resolve().parent / "out"
+    OUT_DIR.mkdir(exist_ok=True)
     # Saved with short English keys, which the Python in the container reads as they are
-    np.savez(out_dir / "drive_log.npz", t=log["times"], ranges=log["ranges"], odom=log["wheel_poses"],
+    np.savez(OUT_DIR / "drive_log.npz", t=log["times"], ranges=log["ranges"], odom=log["wheel_poses"],
              truth=log["true_poses"], start=log["start_pose"], ideal_map_odom=log["ideal_map_odom"])
     wheel_end_err = np.linalg.norm(relative_pose(log["start_pose"], log["true_poses"][-1])[:2] - log["wheel_poses"][-1, :2])
     print(f"{len(log['times'])} scans, {log['times'][-1] - START_TIME:.1f} s of driving, {N_RAYS} rays")

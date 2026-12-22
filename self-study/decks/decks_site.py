@@ -17,8 +17,10 @@ its sprite) under an anchor #p<N>, its page number, previous and next links and 
 a page-number jump and a search over this deck's text.
 
 Also copies the deck's sprites next to its viewer, data/search.json to out/decks/search.json (the main page's slide
-search) and img/covers.webp to out/decks/covers.webp, removes files under out/decks that are no longer produced, and
-rewrites SP/site/publish_files.json.
+search) and img/covers.webp to out/decks/covers.webp, writes the data of the hover previews of slide links
+(SP/site/preview.py: out/decks/preview.json for every deck, out/decks/preview-<B>.json with the first lines of every
+slide of publish batch B), removes files under out/decks that are no longer produced, and rewrites
+SP/site/publish_files.json.
 
 SP/site/build_site.py imports this module for the chapter pages: insert_strips() puts a strip of thumbnails of each
 session's slides under that session's heading, and link_lab_refs() turns the slide references of the lab blocks
@@ -68,6 +70,7 @@ EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(SITE))
 import anchors  # noqa: E402
 import nav  # noqa: E402
+import preview  # noqa: E402
 
 WORDS = {
     "eyebrow": "교안 슬라이드 · 학습자 공부용 사본",
@@ -85,9 +88,9 @@ WORDS = {
     "find": "이 교안에서 찾기",
     "found": "{n}쪽 찾음",
     "none": "맞는 쪽이 없습니다.",
-    "sessions": "차시별로 가기",
+    "sessions": "{unit}별로 가기",  # unit: the deck's word for one class period (UNIT)
     "parts": "부분별로 가기",
-    "session": "{n}차시",
+    "session": "{n}{unit}",
     "study": "자습",
     "range": "{a}~{b}쪽",
     "page": "{n}쪽",
@@ -97,6 +100,12 @@ WORDS = {
     "text": "텍스트 보기",
     "interactive": "3D 실습",
     "example": "코드 예제",
+    # The line above a code example (example_note()): the code is the English version of the slide's code, and the
+    # class original (mostly with Korean names) is in the slide picture and the course repository. {files} is HTML.
+    "example_note": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림과 수업 저장소의 {files}에 있습니다.",
+    "example_note_slide": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림에 있습니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.",
+    "example_note_same": "이 코드는 위 {n}쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 {files}입니다.",
+    "example_note_same_slide": "이 코드는 위 {n}쪽 슬라이드의 코드입니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.",
     "expand": "교안 확대",
     "collapse": "나란히 보기",
     "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다.",
@@ -146,10 +155,16 @@ KIND_WORDS = {"order": "순서", "spacing": "띄어쓰기", "typo": "오타", "n
 HOW_WORDS = {"picture": "슬라이드 그림", "pdftotext": "pdftotext의 글", "ghostscript": "Ghostscript의 글",
              "context": "앞뒤 글", "manuscript": "원고", "run": "예제 실행"}
 WHOLE = "all"  # a strip of a whole deck carries data-session="all" (a deck used as a whole has no session)
+# A deck's word for one class period: the course index data carries it as "unit" on every deck (gen_data.UNIT: 교시
+# in the two SLAM decks of 2026-12-11, 차시 in the others and in data written before that key). The viewer's jump list
+# and page tags use it. The slide strips keep 차시 (WORDS["strip_head"]; SP/site/check_site.js builds the same title):
+# only picture decks have strips, and every picture deck counts 차시.
+UNIT = "차시"
 SENTENCES = {"lede", "none", "no_text", "source", "render", "rights", "fixed_n", "fixed_n_text", "fixed_part", "fixed_none",
              "lede_text",
              "raw_line", "fixed_line", "tools_n", "short_n", "short_none", "private_n", "private_c", "private_m", "short_pic",
-             "empty_pic", "empty", "render_text", "rights_text"}
+             "empty_pic", "empty", "render_text", "rights_text",
+             "example_note", "example_note_slide", "example_note_same", "example_note_same_slide"}
 # The markers that gen_data.redact() puts where it leaves personal data out of a text-only deck (SP/decks/test_decks.py
 # checks that they are gen_data.REDACTED): e-mail addresses and chat invitations are contacts, the rest are names.
 REDACTED_MARKS = {"email": "(전자우편 주소 생략)", "invite": "(초대 링크 생략)", "name": "(이름 생략)"}
@@ -265,6 +280,8 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
 .dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
 .dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
 @media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
@@ -488,9 +505,16 @@ STRIP_CSS = """
 .sslide .sslide-caption{padding:8px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .sslide .sslide-f img{position:absolute;display:block;max-width:none;margin:0;padding:0;border:0;left:0;top:0}
 .sslide .sslide-n{display:block;margin:2px 0 0;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-.sslide .sslide-f[data-figure]::after{content:"3D";position:absolute;right:4px;bottom:4px;padding:1px 6px;
-  border-radius:4px;background:#0b5673;color:white;font-weight:600;font-size:12px}
+.sslide .sslide-f[data-figure]+.sslide-n{position:relative}
+.sslide .sslide-f[data-figure]+.sslide-n::after{content:"3D";position:absolute;right:0;top:1px;padding:0 6px;
+  border-radius:4px;background:var(--snav-accent);color:var(--snav-bg);font-weight:600;font-size:11px;line-height:16px}
 """
+# The 3D mark of a slide with a model (Codex, 2026-12-13) sits under the picture, at the right end of the number's
+# row. Codex drew it over the picture's lower right corner; there it hid a part of the slide and added about 8 to
+# the score of the pixel check of SP/site/check_site.js, which compares every thumbnail with its sprite cell and
+# allows 10 (2026-12-15, stage codex:merge, chapter 4: mujoco page 17 scored 9.94 in the light theme and 11.25 in
+# the dark one; without a mark the largest score on record is 6.3). The row keeps its height: the mark is
+# positioned, so it takes no part in the line.
 THUMB_COLS, THUMB_ROWS = 8, 15  # the thumbnail sprites' largest grid (gen_decks.THUMB_COLS, THUMB_PAGES // THUMB_COLS)
 
 # Publish batches (SP/decks/STATE.md): each must fit one publish (at most 255 files and 64 MB), and the whole site one
@@ -509,8 +533,10 @@ BATCHES = {
     "I": ["path2", "pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
     # the three text-only day-5 decks of chapter 14 (stage dwa:kit of the run dwa, 2026-12-10); one file each
     "J": ["navi2", "navi3", "navi"],
+    # the two text-only SLAM decks of 2026-12-11 (stage kit:slam12 of the run codex-1214, 2026-12-15); one file each
+    "K": ["slam12a", "slam12b"],
 }
-BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "editor.js", "index.html"]}
+BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
           "version_bytes": 256 * 1024 * 1024, "text_bytes": 16 * 1024 * 1024, "binary_bytes": 15 * 1024 * 1024}
 STRIP_CSS += "".join(
@@ -608,15 +634,16 @@ def jumps_html(deck: dict, record: dict, pages: dict, joined: set, root: str) ->
     n_pages = record["page_count"]
     if deck["sessions"]:
         items = []
+        unit = deck.get("unit", UNIT)
         spans = ranges([s["page"] for s in deck["sessions"]], n_pages)
         for s, (a, b) in zip(deck["sessions"], spans, strict=True):
             study = study_attrs(s.get("study"), pages, joined, root)
             study_html = (f'<span class="j-s">{esc(WORDS["study"])}: <a {study[0]}>{esc(study[1])}'
                           f'<span class="snav-out">{esc(nav.WORDS["out"])}</span></a></span>') if study else ""
-            items.append(f'<li><a class="j-a" href="#p{a}"><b>{esc(WORDS["session"].format(n=s["n"]))}</b>'
+            items.append(f'<li><a class="j-a" href="#p{a}"><b>{esc(WORDS["session"].format(n=s["n"], unit=unit))}</b>'
                          f'{esc(s["topic"])}</a><span class="j-r">{esc(page_range(a, b))}</span>'
                          f"{study_html}</li>")
-        head = WORDS["sessions"]
+        head = WORDS["sessions"].format(unit=unit)
     elif deck["parts"]:
         spans = ranges([p["page"] for p in deck["parts"]], n_pages)
         items = [f'<li><a class="j-a" href="#p{a}">{esc(p["label"])}</a>'
@@ -717,7 +744,21 @@ def practice_links(deck_id: str) -> str:
     return f'<details class="dk-practice"><summary>{title} ({len(links)})</summary><ul>{"".join(links)}</ul></details>'
 
 
-def slide_html(record: dict, page: dict, session: int | None) -> str:
+def example_note(example: dict, n: int) -> str:
+    """The line above the code example of page n. Since 2026-12-15 (stage examples:en of the run codex-1214; the
+    learner: "한글 소스코드를 업계 관례에 맞는 영문자로 번역") the examples are the English versions of the slides'
+    code, and source.course_files names the course files the slide shows (none: the code is the slide's own). The
+    editor's button 원본 보기 shows this English code before the reader's edits, so the line says where the class
+    original (mostly with Korean names) is. An example without source stops the build: the line would guess."""
+    source = example.get("source")
+    if source is None:
+        raise SystemExit(f"examples.json: the example of page {n} has no source field (SP/codex/examples.md, section 3)")
+    files = ", ".join(f"<code>{esc(f)}</code>" for f in source["course_files"])
+    key = "example_note" + ("" if source["translated"] else "_same") + ("" if files else "_slide")
+    return f'<p class="dk-code-note">{esc(WORDS[key]).format(n=n, files=files)}</p>'
+
+
+def slide_html(record: dict, page: dict, session: int | None, unit: str = UNIT) -> str:
     n, total = page["n"], record["page_count"]
     img = page["image"]
     sprite = next(s for s in record["sprites"] if s["file"] == img["sprite"])
@@ -730,7 +771,7 @@ def slide_html(record: dict, page: dict, session: int | None) -> str:
         pn.append(f'<a href="#p{n - 1}">{esc(WORDS["prev"])}</a>')
     if n < total:
         pn.append(f'<a href="#p{n + 1}">{esc(WORDS["next"])}</a>')
-    tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session))}</span>' if session else ""
+    tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session, unit=unit))}</span>' if session else ""
     fixed_page, errors = corrected(record, n)
     if fixed_page:
         text = fixed_fold(page, fixed_page, errors)
@@ -751,14 +792,14 @@ def slide_html(record: dict, page: dict, session: int | None) -> str:
     example = EXAMPLES.get(record["id"], {}).get(str(n))
     if example:
         language = esc(example["language"])
-        content += (f'<details class="dk-code"><summary>{WORDS["example"]} · {language}</summary>'
+        content += (f'<details class="dk-code"><summary>{WORDS["example"]} · {language}</summary>{example_note(example, n)}'
                     f'<pre data-lang="{language}"><code>{esc(example["code"])}</code></pre></details>')
     return (f'<li class="dk-slide" id="p{n}"{source}><div class="dk-head"><a class="dk-no" href="#p{n}">'
             f'{esc(WORDS["page"].format(n=n))}</a><span class="dk-of">{esc(WORDS["of"].format(n=total))}</span>{tag}'
             f'<span class="dk-pn">{"".join(pn)}</span></div>{content}</li>')
 
 
-def text_slide_html(record: dict, page: dict, session: int | None) -> str:
+def text_slide_html(record: dict, page: dict, session: int | None, unit: str = UNIT) -> str:
     """A page of a text-only deck: the head of a slide and the page's text in the open (no image, no fold)."""
     n, total = page["n"], record["page_count"]
     pn = []
@@ -766,7 +807,7 @@ def text_slide_html(record: dict, page: dict, session: int | None) -> str:
         pn.append(f'<a href="#p{n - 1}">{esc(WORDS["prev"])}</a>')
     if n < total:
         pn.append(f'<a href="#p{n + 1}">{esc(WORDS["next"])}</a>')
-    tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session))}</span>' if session else ""
+    tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session, unit=unit))}</span>' if session else ""
     fixed_page, errors = corrected(record, n)
     if fixed_page:
         body = fixed_inner(page, fixed_page, errors)
@@ -814,6 +855,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     root = "../../"
     title = WORDS["title"].format(name=deck["name"])
     sessions = session_of_pages(deck, record["page_count"])
+    unit = deck.get("unit", UNIT)
     when = record["time"][:16].replace("T", " ")
     classes = ", ".join(deck["dates"]) if deck["dates"] else WORDS["no_class"]
     fixed = record.get("fixed")
@@ -844,12 +886,12 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     v = record["render"]["versions"]
     source_line = f'<p>{esc(WORDS["source"].format(file=record["file"], size=f"{record["size"]:,}", time=when, sha=record["sha256"][:16] + "…"))}</p>'
     if text_only:
-        slides = "\n".join(text_slide_html(record, p, sessions.get(p["n"])) for p in record["pages"])
+        slides = "\n".join(text_slide_html(record, p, sessions.get(p["n"]), unit) for p in record["pages"])
         foot = (f'<footer class="dk-foot wrap">{source_line}'
                 f'<p>{esc(WORDS["render_text"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"]))}</p>'
                 f'<p>{esc(WORDS["rights_text"])}</p></footer>')
     else:
-        slides = "\n".join(slide_html(record, p, sessions.get(p["n"])) for p in record["pages"])
+        slides = "\n".join(slide_html(record, p, sessions.get(p["n"]), unit) for p in record["pages"])
         foot = (f'<footer class="dk-foot wrap">{source_line}'
                 f'<p>{esc(WORDS["render"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"], width=record["render"]["width"]))}</p>'
                 f'<p>{esc(WORDS["rights"])}</p></footer>')
@@ -1024,6 +1066,7 @@ def batch_files(name: str, records: dict | None = None) -> dict:
         record = records[deck_id]
         paths.append(f"decks/{deck_id}/index.html")
         paths += [f"decks/{deck_id}/{item['file']}" for item in record["sprites"] + record["thumbs"]]
+    paths.append(f"decks/preview-{name}.json")  # the slide lines of the hover previews (preview.py)
     paths += BATCH_EXTRAS.get(name, [])
     return {p: (OUT / p).stat().st_size for p in paths}
 
@@ -1105,6 +1148,9 @@ def main(out: Path = OUT, only: list | None = None) -> None:
         written.append("decks/search.json")
     if copy_if_changed(IMG / "covers.webp", out / "decks" / "covers.webp"):
         written.append("decks/covers.webp")
+    names, done = preview.write_decks(out / "decks", records, index, BATCHES)
+    wanted.update(names)
+    written += [f"decks/{name}" for name in done]
     removed = []
     for f in sorted((out / "decks").rglob("*")):
         rel = f.relative_to(out / "decks").as_posix()

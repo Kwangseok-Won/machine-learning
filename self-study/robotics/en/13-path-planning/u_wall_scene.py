@@ -9,7 +9,7 @@ START, GOAL = np.array([0.0, 1.0]), np.array([3.0, 1.0])
 WALLS = np.array([[1.9, 2.0, 0.3, 1.7],      # inner wall (blocks the goal)
                   [1.0, 2.0, 1.6, 1.7],      # top arm of the U
                   [1.0, 2.0, 0.3, 0.4]])     # bottom arm of the U
-SENSE_RANGE = 0.4
+SENSING_RANGE = 0.4
 PERIOD, GAIN = 0.1, 1.5
 
 
@@ -27,9 +27,9 @@ def decide(position: np.ndarray) -> np.ndarray:
     """Rules 1 to 3 of chapter 1, section 1.8: toward the goal, pushed away from a wall, sideways along the wall."""
     velocity = limit_speed(GAIN * (GOAL - position))
     distance, outward = distance_to_wall(position)
-    if distance > SENSE_RANGE:
+    if distance > SENSING_RANGE:
         return velocity
-    strength = MAX_SPEED * 2 * (1 - distance / SENSE_RANGE)
+    strength = MAX_SPEED * 2 * (1 - distance / SENSING_RANGE)
     tangent = np.array([-outward[1], outward[0]])
     if np.dot(tangent, GOAL - position) < 0:
         tangent = -tangent

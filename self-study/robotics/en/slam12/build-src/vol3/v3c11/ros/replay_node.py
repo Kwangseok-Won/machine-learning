@@ -3,8 +3,8 @@
 
 It gives slam_toolbox data of the same shape as a real robot does.
 - /scan (sensor_msgs/LaserScan, frame laser): 180 rays, counterclockwise from 0 degrees at 2-degree spacing. A ray that did not return is inf (REP 117)
-- /odom (nav_msgs/Odometry) and the TF odom -> base_link: the pose piled up from the wheels (it drifts more and more because of the bias)
-- the static TF base_link -> laser: the lidar is mounted at the center of the robot
+- /odom (nav_msgs/Odometry) and the transform odom -> base_link: the pose accumulated from the wheels (it drifts more and more because of the bias)
+- the static transform base_link -> laser: the lidar is mounted at the center of the robot
 At the end it reads the map -> odom that slam_toolbox published and prints it together with the ideal value.
 """
 import math
@@ -41,9 +41,9 @@ class ReplayNode(Node):
         self.odom_pub = self.create_publisher(Odometry, "/odom", 10)
         self.tf = TransformBroadcaster(self)
         self.static_tf = StaticTransformBroadcaster(self)
-        self.tf_buffer = Buffer()
-        self.tf_listener = TransformListener(self.tf_buffer, self)
-        self.k = -20                      # for the first 2 s only the clock and the static TF go out, which gives slam_toolbox time to start
+        self.buffer = Buffer()
+        self.listener = TransformListener(self.buffer, self)
+        self.k = -20                      # for the first 2 s only the clock and the static transform go out, which gives slam_toolbox time to start
         self.done = False
         self.create_timer(0.1, self.tick)   # one row of the log every 0.1 s of wall-clock time (real speed)
 
@@ -101,7 +101,7 @@ class ReplayNode(Node):
 
     def report(self) -> None:
         try:
-            transform = self.tf_buffer.lookup_transform("map", "odom", Time(), Duration(seconds=1.0))
+            transform = self.buffer.lookup_transform("map", "odom", Time(), Duration(seconds=1.0))
         except Exception as error:      # we land here when the loop did not close or slam_toolbox died
             print(f"Could not read map -> odom: {error}", flush=True)
             return

@@ -9,9 +9,12 @@ Inputs
                       "mm.1f", "cm.1f", "pct.1f" (times 1000, 100, 100), "short" (a commit id), "date" (YYYY-MM-DD).
                       Other marks: {{cand:<index or path>}} and {{pair:<path>}} ("(v, ω)" as page.js writes it),
                       {{len:<path>}}, {{min:<path>|f}}, {{max:<path>|f}}, {{seq:<path>:a:b}}, {{code:<file>:a-b}}
-                      (dwa = 동적창.py, step = 이동도구.py, b10 = b10_dwa_vs_pp.py), {{printed:<script>}}, {{grid:p81}},
-                      {{rows:p81}}, {{rank:p81}}.
-- data.json           written by gen_data.py from runs of the committed class code.
+                      (dwa = dynamic_window.py, step = motion_tools.py, b10 = b10_dwa_vs_pp.py: the English rewrite
+                      in robotics/en/14-navigation, line numbers of those files), {{printed:<script>}} (what the
+                      English rewrite prints), {{grid:p81}}, {{rows:p81}}, {{rank:p81}}. Code and printed lines may
+                      not hold Hangul: the page shows English code only.
+- data.json           written by gen_data.py from runs of the committed class code (every number) and of its English
+                      rewrite (the quoted code and printed lines).
 - style.css, page.js (the page script), score3d.js (the 3D view, an ES module), page.template.html.
 The build stops on a mark it cannot fill, on a decimal typed by hand that is not a constant of the scene or the
 code, on a claim of the text that data.json does not support (CLAIMS), on a broken copy rule, on a duplicate id,
@@ -30,7 +33,9 @@ ANCHORS = HERE.parent / "site" / "anchors.json"     # the site's anchor list, re
 DECK_PAGES = 148                                     # pages of the deck navi3 (추정과제어 5일차 보충(24-25차시).pdf)
 TAUGHT_PAGES = 105                                   # pages of the deck navi2 (추정과제어 5챕터 보충(21~23차시).pdf), taught on 2026-12-09
 
-CODE_FILES = {"dwa": "동적창.py", "step": "이동도구.py", "b10": "b10_dwa_vs_pp.py"}
+CODE_FILES = {"dwa": "dynamic_window.py", "step": "motion_tools.py", "b10": "b10_dwa_vs_pp.py"}   # English rewrite
+HANGUL = re.compile("[가-힣]")
+NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?")
 EXTERNAL = {
     "https://doi.org/10.1109/100.580977",
     "https://publications.ri.cmu.edu/storage/publications/pub_files/pub1/fox_dieter_1997_1/fox_dieter_1997_1.pdf",
@@ -169,9 +174,11 @@ def fill(text: str, data: dict) -> str:
             a, b = (int(x) for x in span.split("-"))
             lines = data["code"][name]
             assert 1 <= a <= b <= len(lines), body
+            assert not any(HANGUL.search(lines[i - 1]) for i in range(a, b + 1)), f"{body}: Korean code on the page"
             # numbered line by line; the docstrings shown stay inside one line, so each line is highlighted on its own
             return "\n".join(f'<span class="ln">{i}</span>{highlight(lines[i - 1])}' for i in range(a, b + 1))
         if rest and kind == "printed":
+            assert not any(HANGUL.search(line) for line in data["printed"][rest]), f"{body}: Korean output on the page"
             return html.escape("\n".join(data["printed"][rest]), quote=False)
         if rest and kind in ("grid", "rows", "rank"):
             assert rest == "p81", body
@@ -194,8 +201,12 @@ def fill(text: str, data: dict) -> str:
 def claims(d: dict) -> list[tuple[bool, str]]:
     p, c, tf, lp = d["p81"], d["p81"]["cand"], d["too_fast"], d["loop"]
     return [
-        (d["printed"]["b09"][:2] == d["deck_p96"]["b09"] and d["printed"]["b10"][:2] == d["deck_p96"]["b10"],
-         "footer: b09 and b10 print what deck page 96 prints"),
+        (d["printed_class"]["b09"][:2] == d["deck_p96"]["b09"] and d["printed_class"]["b10"][:2] == d["deck_p96"]["b10"],
+         "footer: the class b09 and b10 print what deck page 96 prints"),
+        (all(len(d["printed"][k]) == len(d["printed_class"][k])
+             and all(NUMBER.findall(e) == NUMBER.findall(c) for e, c in zip(d["printed"][k], d["printed_class"][k], strict=True))
+             for k in d["printed_class"]),
+         "5, 6 and footer: the English rewrite prints the class code's numbers, line by line"),
         (d["reference_check"]["compared"] > 2000 and d["reference_check"]["max_diff"] < 1e-6,
          "data.json equals the independent reference data/reference.json"),
         (p["window_v"][1] == 0.5 and d["stop"]["top_is_exactly_0.5"], "7: the top of the window is exactly 0.5"),

@@ -14,6 +14,8 @@ standalone builds, and writes SP/site/out/ and SP/site/publish_files.json:
                           reset, theme passing, light and dark tokens), with its own files next to it.
 - out/lab/...             the lab files (recordings, MuJoCo), once for the whole site.
 - out/site.json           the joined pages, read by the script on every page.
+- out/preview.js, out/outside.json, out/<key>/preview.json (out/preview.json for the main page)
+                          the hover previews of links and pictures (preview.py)
 - publish_files.json      {published path: {"from": source, "contentType": type}} for every file in out/ except
                           index.html (the publish file_path), in the map form the Artifact tool's files takes.
 
@@ -35,6 +37,7 @@ from pathlib import Path
 import anchors
 import kb_refs
 import nav
+import preview
 import see_also
 
 HERE = Path(__file__).resolve().parent
@@ -398,6 +401,9 @@ def build(keys: list) -> list:
     if old is None or json.loads(old)["joined"] != site["joined"]:
         (OUT / "site.json").write_text(text, encoding="utf-8")
         written.append(("site.json", (OUT / "site.json").stat().st_size))
+    # The hover previews (preview.py): the module, the outside addresses and the data of every joined page, from the
+    # pages in out/ (also those not rebuilt now, since a rebuilt page may link to new anchors of another).
+    written.extend((path, (OUT / path).stat().st_size) for path in preview.write_site(pages, joined, OUT))
     files = write_publish_map()
     print(f"publish_files.json: {len(files)} supporting files; written in this run: "
           + ", ".join(f"{p} ({n})" for p, n in written))

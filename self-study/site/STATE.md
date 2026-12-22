@@ -1660,3 +1660,40 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - (풀림, 2026-12-10 21:10~21:19 메인 세션) `list_files`의 sha256 416개를 `out/`과 다시 견주어 모두 같은 것을 보았습니다. 실제 보기 창에서 막대의 새 항목, `dwa`의 위젯과 3D 그림, 주 페이지의 12/9와 14장, 보기 `navi3`의 `#p81`, `dwa`에서 13장으로 가는 함께 보기와 뒤로 가기를 확인했습니다(`REVIEW.md`의 "판 45"). `navi2`의 `#p88`과 `hbkb#m-dwa`는 보지 않았습니다.
 - site:join 절의 남은 일(`hbkb` 머리글의 "장 페이지 13개", 9절과 상자의 DWB 글 겹침, `check_site.js`의 포트 범위와 남은 headless Edge)은 그대로입니다.
 - `trainer`의 기록은 `guide/published.json`에 있어 고치지 않았습니다.
+
+## codex-1214의 codex:merge (2026-12-14~15, 게시 전): Codex의 1장과 2장, 용어집, 3D 실습, 코드 편집기, 막대의 이전과 위로와 다음
+
+실행 `codex-1214`(`workflow/codex-1214.js`)의 단계 codex:merge가 Codex의 커밋 `e0f6159`(origin/main의 `1fee2fc`)를 이 브랜치와 합치고 사이트를 다시 만들었습니다. **`out/`은 이제 게시된 판 45보다 앞서 있습니다.** 게시는 이 실행의 뒤 단계가 합니다. 충돌과 해결, 시험의 자세한 기록은 `SP/codex/MERGE.md`에 있습니다.
+
+### 바뀐 것
+
+- `pages.json`: 페이지 셋이 들어왔습니다. `ch1`(1장 로봇과 피드백 제어)과 `ch2`(2장 좌표계와 회전)는 묶음 장별 자습의 맨 앞, `glossary`(로봇공학 용어집)는 묶음 참고 자료의 맨 앞입니다. 원본은 `R/intro/ch1.html`, `ch2.html`(보조 파일 `study.css`)과 `R/glossary/glossary.html`이고, 따로 서는 artifact가 없어 `url`은 `<색인 주소>#<key>`입니다. `linalg`의 한 줄 설명은 Codex의 문장으로 바뀌었습니다.
+- `pages.json`의 순서가 이제 읽는 순서입니다. 막대의 이전과 다음 단추가 이 순서를 따르므로 같은 묶음의 페이지는 붙여 둡니다. 2026-12-14의 병합 결과에서는 `glossary`가 `ch7`과 `ch8` 사이에 끼어 있었고, 2026-12-15에 옮겼습니다.
+- `nav.py`: 막대에 이전, 위로, 다음 단추(`_page_controls()`)와 맨 위로 단추(`.snav-top`)가 생겼습니다. 페이지의 위로는 주 페이지의 `#site-pages`, 슬라이드 보기의 위로는 주 페이지의 `#deck-<id>`이고, 보기의 이전과 다음은 수업 색인의 교안 순서입니다. 400 px에서는 막대가 세 줄이 됩니다(사이트 이름과 목록 단추, 지금 페이지, 세 단추). 축소판 그림이 없을 때 그 자리에 쪽 제목을 두는 처리와 단원 링크(`a.snav-anchor`)의 스타일도 들어왔습니다. 착지 코드(판 41, 판 44)는 그대로입니다.
+- `anchors.py`, `build_site.py`: id가 있는 단원의 제목 뒤에 그 단원으로 가는 `#` 링크가 붙습니다(`link_units()`, 모든 페이지). 코드 블록이 있는 페이지 16개(`ch1`, `ch2`, `day2`, `ch4`~`ch13`, `team`, `materials`, `wiki`)에 `editor.js`가 걸립니다. `publish_files.json`의 `from`은 `site/`에서 본 상대 경로(`out/...`)가 되었습니다.
+- `SP/decks/decks_site.py`: 교안 12개의 118쪽에 3D 실습(`decks/figures.js`), 교안 13개의 239쪽에 코드 예제와 편집기(`editor.js`), 쪽마다 제 쪽으로 가는 링크, 보기 머리의 실습 목록이 들어왔습니다. 슬라이드 줄의 축소판 가운데 3D 실습이 있는 쪽에는 3D 표지가 붙습니다. 표지는 그림 아래, 쪽 번호 줄의 오른쪽 끝에 있습니다. Codex는 그림 위에 겹쳐 그렸는데, 그러면 `check_site.js`의 화소 비교가 실패해서(4장 mujoco 17쪽이 어두운 화면에서 11.25, 한계 10) 2026-12-15에 옮겼습니다.
+- `test_site.py`: Codex의 검사(세 단추, 맨 위로 단추, `publish_files.json`의 원본, 주 페이지의 1장과 2장 링크, 단원 링크)에 둘을 더했습니다. `pages.json`에서 묶음이 흩어지지 않았는지, 모든 막대의 이전과 다음이 목록의 이웃이고 위로가 주 페이지인지 봅니다. 84,244개입니다.
+- `README.md`: Codex가 쓴 절 아래에 병합 뒤의 규칙 다섯, 파일 표의 `nav.py`와 `anchors.py`, 페이지 목록(`ch1`, `ch2`, `glossary`), 게시하는 법의 `from`을 적었습니다.
+- `out/`: 묶음 파일 둘은 `SP/decks/interactive`에서 `npm ci`, `npm run build`로 만들었습니다(`decks/figures.js` 1,224,705바이트, `editor.js` 699,461바이트, 돌릴 때마다 같은 바이트). 그 뒤 수업 색인, `decks_site.py`, 3장 빌드 둘, `anchors.py`, `see_also.py`, `build_site.py`(모든 페이지)를 돌렸습니다.
+
+### 게시할 파일 (판 45와 견줌, 2026-12-15 11:23의 `out/`)
+
+82개, 21,881,455바이트입니다. 새 파일 7개(`ch1/index.html`, `ch1/study.css`, `ch2/index.html`, `ch2/study.css`, `glossary/index.html`, `decks/figures.js`, `editor.js`)와 바뀐 파일 75개(주 페이지 `index.html`, 페이지 33개, `site.json`, 슬라이드 보기 40개)입니다. `decks/search.json`과 그림 파일은 그대로입니다. 게시하면 파일은 423개가 됩니다. 이 실행의 뒤 단계가 `out/`을 더 바꾸면 이 목록도 바뀝니다.
+
+### 검사
+
+- `test_site.py` 84,244개 ALL CHECKS PASSED. `SP/decks/test_decks.py`는 새 PDF가 없는 교안 폴더 사본을 `ROBOTICS_DOCS`로 주면 37,294개 ALL CHECKS PASSED이고, 그대로 돌리면 한 개 실패입니다(아래).
+- `check_site.js <임시 폴더> ch1 ch2 glossary day2 ch4 ch13 --decks=basics1,urdf,ros2 --strips=sample`(2026-12-15 10:21~10:45): ALL CHECKS PASSED. 사이트 안 링크 276개, 새 탭 링크 6개, 슬라이드 줄 84개, 축소판 1,052개, 화소 비교 252번, 실험실 파일 링크 268개. 가장 나쁜 축소판은 5.66입니다. 마지막 빌드는 주 페이지와 `glossary`, 보기 `ros2`로 한 번 더 돌렸습니다(11:23~11:27, ALL CHECKS PASSED).
+- `measure_toc.js`: 4장과 13장의 목차 링크 40번, Codex의 세 페이지의 차시 줄과 단원 `#` 링크 48번(`--sel='nav:not(.snav) a[href^="#"], a.snav-anchor'`), 어긋남 없음. `measure_land.js`: 일곱 링크(주 페이지에서 `ch1#s2`, `glossary`에서 `ch2#s5`, `ch1`에서 `glossary#dof`, `ch5`에서 `hbkb#m-ch5`, `ch1`의 위로 단추, 보기 `basics1`의 위로 단추, `ch13#s18` 바로 열기) 28번, 어긋남 없음.
+- 이 단계가 쓴 검사 둘(`SP/codex/check/fig_editor_check.js`, `merge_extra_check.js`, SwiftShader, 포트 11000~11099): 보기의 3D 실습과 편집기 54개 통과, 두 쪽이 만나는 자리 83개 통과. 뒤의 것은 8장, 13장, 팀프로젝트 페이지의 편집기와, 맨 위로 단추가 착지 코드와 따라가기를 이기는지(절에 선 뒤, 그리고 목차를 누른 직후)를 봅니다.
+
+### 다음 단계가 알아야 할 것
+
+- `out/`은 판 45보다 앞서 있습니다. 게시 전에 새 페이지 셋을 끝까지 읽어야 합니다. 묶음 파일 둘은 npm 패키지를 묶어 줄인 JavaScript입니다. 원본은 `SP/decks/interactive`의 여덟 파일(1,417줄)과 `package.json`, 잠금 파일입니다.
+- 교안 폴더에 표에 없는 PDF가 12개 있어 `gen_data.py`와 `gen_decks.py`가 멈추고 `test_decks.py`가 한 개 실패합니다. SLAM 둘은 이 실행의 kit:slam12가 넣습니다. 2026-12-15 10:01과 10:51에 들어온 열 개(`학습과현장-1일차.pdf`, `학습과현장-1일차_추가 자료.pdf`, `학습과현장-2일차.pdf`~`5일차.pdf`, `현장으로-1일차.pdf`~`4일차.pdf`)는 어느 단계도 넣지 않습니다. 이 단계는 임시 도구가 메모리에서만 폴더 검사에서 빼고 수업 색인을 만들었습니다.
+- `R/course-index/data.json`의 장별 영문 코드 칸은 `R/en`에 그 폴더가 있는지를 봅니다. 이 실행의 다른 단계가 13장과 14장의 영문 코드를 쓰므로, 그 단계들이 끝난 뒤에 수업 색인을 다시 만들어야 합니다.
+- 슬라이드 줄의 축소판 그림 위에는 아무것도 겹치지 마십시오. `check_site.js`의 화소 비교가 그 그림을 봅니다.
+- 편집기는 Codex가 본 적 없는 8~13장과 팀프로젝트의 조각 코드에도 붙습니다. 출력 블록(`.snip [data-lang=text]`)은 건너뜁니다.
+- 그림이 있는 보기는 콘솔에 경고 한 줄(`THREE.Clock`은 곧 없어진다는 말, three 0.187.0)을 냅니다. 오류는 아닙니다. 이 실행의 그림 검토 단계가 정합니다.
+- 실제 보기 창에서 볼 것이 남았습니다. 세 단추와 맨 위로 단추, 3D 실습(WebGL), 편집기의 복사(틀이 클립보드를 막으면 편집기가 직접 복사하라고 말합니다), 단원 `#` 링크입니다. 보기 창은 주소의 `#이름`만 페이지에 넘기므로, 단원 링크를 복사한 주소가 남에게 쓸모 있는지는 거기서 확인해야 합니다.
+- `SP/guide/check_robotics.py`는 12줄로 실패합니다(1장과 2장의 자습 링크, 자습 페이지 메모, 영문 코드 폴더가 새로 더해짐). 사다리를 다시 낼 때 `gen_robotics.py`와 함께 고칩니다.

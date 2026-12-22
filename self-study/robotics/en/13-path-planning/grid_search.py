@@ -47,12 +47,12 @@ def search(passable: np.ndarray, start, goal, method: str = "A*", heuristic=octi
             while parent[path[-1]] is not None:
                 path.append(parent[path[-1]])
             return path[::-1], expanded
-        for next_cell, step_cost in passable_neighbors(passable, cell):
+        for neighbor, step_cost in passable_neighbors(passable, cell):
             new_cost = cost[cell] + (1.0 if method == "BFS" else step_cost)
-            if new_cost < cost[next_cell]:
-                cost[next_cell], parent[next_cell] = new_cost, cell
-                h = heuristic(next_cell, goal) if method == "A*" else 0.0
-                heapq.heappush(heap, (new_cost + weight * h, next_cell))
+            if new_cost < cost[neighbor]:
+                cost[neighbor], parent[neighbor] = new_cost, cell
+                h = heuristic(neighbor, goal) if method == "A*" else 0.0
+                heapq.heappush(heap, (new_cost + weight * h, neighbor))
     return (cost, expanded) if goal is None else ([], expanded)
 
 

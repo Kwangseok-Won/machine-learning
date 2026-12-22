@@ -16,10 +16,10 @@ queue = deque([start])                         # a queue that takes out first th
 while queue:
     r, c = queue.popleft()
     for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:      # four directions: up, down, left, right
-        next_cell = (r + dr, c + dc)
-        if 0 <= next_cell[0] < n_rows and 0 <= next_cell[1] < n_cols and grid[next_cell[0]][next_cell[1]] != "#" and next_cell not in steps:
-            steps[next_cell] = steps[(r, c)] + 1                  # the step count at the moment it is first reached is the fewest
-            queue.append(next_cell)
+        neighbor = (r + dr, c + dc)
+        if 0 <= neighbor[0] < n_rows and 0 <= neighbor[1] < n_cols and grid[neighbor[0]][neighbor[1]] != "#" and neighbor not in steps:
+            steps[neighbor] = steps[(r, c)] + 1                  # the step count at the moment it is first reached is the fewest
+            queue.append(neighbor)
 
 for r in range(n_rows):
     print(" ".join(" #" if grid[r][c] == "#" else f"{steps[(r, c)]:2d}" for c in range(n_cols)))

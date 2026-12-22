@@ -120,7 +120,9 @@ def parse_script_run(path: Path) -> dict:
 
 
 def parse_notebook_run(path: Path) -> dict:
-    """runs/notebooks/<stem>.txt: per code cell its status, the saved output and this run's output."""
+    """runs/notebooks/<stem>.txt: per code cell its status, the saved output and this run's output. A cell may also
+    have a part '### kernel compare=<...> why=<...>' (the kernel run of env/run_notebooks.py, 2026-12-15): its
+    comparison and reason go to "kernel", its text to "kernel_now"."""
     cells: dict = {}
     cur, part = None, None
     for line in read_text(path).split("\n"):
@@ -133,11 +135,18 @@ def parse_notebook_run(path: Path) -> dict:
         if cur is not None and line in ("### saved", "### now"):
             part = line[4:]
             continue
+        k = re.fullmatch(r"### kernel compare=(.*) why=(\w+)", line)
+        if cur is not None and k:
+            cur["kernel"] = {"compare": k.group(1), "why": k.group(2)}
+            cur["kernel_now"] = []
+            part = "kernel_now"
+            continue
         if cur is not None and part:
             cur[part].append(line)
     for c in cells.values():
-        c["saved"] = shorten("\n".join(c["saved"]).strip("\n"))
-        c["now"] = shorten("\n".join(c["now"]).strip("\n"))
+        for key in ("saved", "now", "kernel_now"):
+            if key in c:
+                c[key] = shorten("\n".join(c[key]).strip("\n"))
     return cells
 
 

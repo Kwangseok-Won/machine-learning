@@ -8,7 +8,7 @@
 - 교안 2(28차시 보강): `C:/opt/sesac/robotics/docs/로봇 기초 5일차 28차시 SO-101과 myCobot, 손끝 궤적 실습.pdf` (48쪽). 이 노트에서 "보강 n"은 이 교안의 n쪽입니다. 교안 1의 28차시(85~104쪽)를 늘린 판입니다. 사양표 읽기, STS3215 서보 숫자, DH 한 단계씩 그림 4장, 표준 DH와 수정 DH, 역기구학 한 단계씩 그림 2장이 더해졌습니다. 출처 칸에 "확인 2026-11-22"가 여러 번 나오고 PDF 저장 시각은 11-23 09:03입니다. 11-20 수업 뒤에 만든 판입니다. 수업 진도 정리에 따르면 28차시는 11-23 오전에 이 보강 교안으로 다뤘습니다. 28차시 절은 두 교안을 함께 근거로 삼고 쪽수를 둘 다 적습니다.
 - 원고: `self-study/guide/web/vol3/06-urdf.md` (1665행). 2026-11-26에 원격 `manuscript-vol3/chapters/06-urdf.md`를 다시 받아 비교했더니 한 글자도 같았습니다. 원고의 절은 6.9 SO-101, 6.10 실습, 6.11 정리입니다. 슬라이드는 그 사이에 6.10 myCobot DH를 끼워 넣어서 실습이 6.11, 정리가 6.12로 밀렸습니다. myCobot과 DH 부분은 원고에 없어서 슬라이드와 예제 파일만 근거로 했습니다.
 - 코드: `C:/opt/sesac/robotics/src/06-urdf/` (커밋 판 = 수업 판). 학습자가 커밋하지 않고 고친 파일은 없습니다(`git diff` 비어 있음). 커밋하지 않은 추가는 아래 28보강 폴더 하나입니다. 2026-11-26에 GitHub contents API로 원격 `build-src/vol3/v3c06` 목록을 받아 파일마다 git 해시를 비교했습니다.
-  - 교재 예제 32개는 원격과 같습니다. `b01`~`b23`과 도우미 9개(`회전도구.py`, `팔도구.py`, `urdf기구학.py`, `팔URDF.py`, `tf도구.py`, `두관절팔.urdf`, `예제팔.urdf.xacro`, `세관절팔.urdf.xacro`, `팔보기.launch.py`)입니다. `회전도구.py`와 `팔도구.py`는 3장 폴더의 파일과도 해시가 같습니다.
+  - 교재 예제 32개는 원격과 같습니다. `b01`~`b23`과 도우미 9개(`rotation_tools.py`, `arm_tools.py`, `urdf_kinematics.py`, `arm_urdf.py`, `tf_tools.py`, `two_link_arm.urdf`, `example_arm.urdf.xacro`, `three_joint_arm.urdf.xacro`, `arm_view.launch.py`)입니다. `rotation_tools.py`와 `arm_tools.py`는 3장 폴더의 파일과도 해시가 같습니다.
   - 원격에 없는 수업용 파일: `마이코봇URDF.py`, `b24_mycobot_dh.py`, `b25_mycobot_check.sh`(파일 시각 11-09, DH 부분), `lab24.py`~`lab28.py`(강사가 "원본 교안이 쓰는 실습 파일이 강의 폴더에 없어서 발표자 노트의 설명대로 새로 만들었다"고 적은 직접 실행 파일), `개정/` 폴더(아래 "수업 판과 원고의 차이"), `주제 선정 가이드라인.md`(팀 프로젝트 안내, 이 장 밖이라 다루지 않습니다).
   - 보강 교안이 출처로 적은 `06-urdf/개정/28보강/`의 파일들은 학습자가 2026-11-26 18:05에 `src/06-urdf/로봇 기초 5일차 28보강 코드/`라는 폴더로 넣었습니다. 이 노트를 쓰는 도중에 생겼고 커밋되지 않았습니다(파일 시각은 11-22). 강사의 계산·그림 도구입니다: `so101_계산.py`, `so101_토크.py`, `그림_만들기_28.py`, `그림_dh.py`, `그림_dh_단계.py`, `그림_ik_단계.py`, `렌더_28.py`, `mycobot_메시변환.py`, `pts.npy`, `fig/`(그림 15장). 이 파일들은 `/tmp/soarm`(SO-ARM100 저장소)과 `/tmp/myros2`(mycobot_ros2) 클론을 가정합니다.
 - 수업 환경: Windows + Docker Desktop, 5장과 같은 이미지 `python-book-ros:lyrical`. `C:/opt/sesac/robotics/ros/Dockerfile`을 보면 `ros:lyrical-ros-base` 위에 `robot-state-publisher`, `joint-state-publisher`, `tf2-ros-py`, `xacro`, `urdfdom-py`(파이썬 `urdf_parser_py`), NumPy, SciPy를 얹었습니다. `_host`로 끝나는 파일은 Windows의 `uv` 환경에서 돌립니다.
@@ -17,7 +17,7 @@
   - 반만 돌린 것: `b04`(urdf_parser_py 쪽만. check_urdf는 ROS 명령입니다), `b10`(xacro 쪽만).
   - ROS 없이 같은 계산을 다시 한 것(스크래치의 검산 스크립트 `verify_a.py`, `verify_b.py`, `verify_c.py`): `lab24`의 (1)(2), `b05`의 행렬 비교, MuJoCo `euler`의 순서, `b12`의 쿼터니언과 행렬, `b13`(tf2 대신 URDF 순기구학), `b14`, `b15`·`b16`의 행렬 쪽, `b17`·`lab27`(SciPy `Slerp`로 보간), `b19`(tf2 대신 순기구학으로 `arm6_tf.npy`를 만들어 `개정/b20`으로 그림), `b22`(tf2 대신 순기구학으로 `trace.csv`를 만들어 `개정/b23`으로 그림), `lab26`, `lab28`의 세 경우, 슬라이드 30의 collision 여유, 슬라이드 46의 토크 15가지, myCobot 수정 DH와 6자리 반올림 오차, SO-101 파일(2026-11-26에 `TheRobotStudio/SO-ARM100`에서 받은 URDF와 MJCF).
   - 보강 코드: 스크래치 사본에서 `so101_토크.py`(모델 경로만 받은 MJCF로 바꿈), `그림_ik_단계.py`, `그림_dh.py`, `그림_dh_단계.py`를 돌렸고, 찍힌 숫자가 보강 교안·이 노트의 계산과 같았습니다. `렌더_28.py`, `그림_만들기_28.py`, `mycobot_메시변환.py`, `so101_계산.py`는 두 저장소 클론과 메시 파일이 필요해 이 노트 단계에서는 돌리지 않았습니다. 영문 코드 단계(2026-11-26)에서 필요한 파일만 받아(SO-ARM100 커밋 `141aea7`, mycobot_ros2 커밋 `25bec49`) 스크래치에서 경로만 바꿔 네 파일을 모두 돌렸습니다. 렌더를 넣은 F17, F18 그림은 강사의 `fig/` 그림과 글꼴만 다르고, 다시 계산한 화면 좌표는 들어 있는 `pts.npy`와 1.1e-13 화소 안에서 같았습니다. 자세한 결과는 `../en/06-urdf/README.md`에 있습니다.
-  - 이 노트를 쓸 때 돌리지 못한 것: rclpy·tf2_ros·robot_state_publisher·check_urdf가 필요한 파일 전부(`b02`, `b05`, `b12`~`b19`, `b22`, `b25`, `lab24`, `lab26`~`lab28`, `팔보기.launch.py`, `b04`와 `b10`의 check_urdf 부분)와 RViz입니다. 이 PC의 Windows 쪽에는 Docker, `ros2`, `check_urdf`가 모두 없습니다(`which`로 확인). 그래서 이 파일들의 출력은 원고(`06-urdf.md`)나 슬라이드에서 옮겼고, 절마다 출처를 적었습니다. `개정/그림_만들기.py`, `그림_만들기2.py`(강사의 슬라이드 그림 도구)는 돌리지 않았고, 그 안의 F4·F16 계산만 따로 다시 했습니다.
+  - 이 노트를 쓸 때 돌리지 못한 것: rclpy·tf2_ros·robot_state_publisher·check_urdf가 필요한 파일 전부(`b02`, `b05`, `b12`~`b19`, `b22`, `b25`, `lab24`, `lab26`~`lab28`, `arm_view.launch.py`, `b04`와 `b10`의 check_urdf 부분)와 RViz입니다. 이 PC의 Windows 쪽에는 Docker, `ros2`, `check_urdf`가 모두 없습니다(`which`로 확인). 그래서 이 파일들의 출력은 원고(`06-urdf.md`)나 슬라이드에서 옮겼고, 절마다 출처를 적었습니다. `개정/그림_만들기.py`, `그림_만들기2.py`(강사의 슬라이드 그림 도구)는 돌리지 않았고, 그 안의 F4·F16 계산만 따로 다시 했습니다.
   - 컨테이너 실행(2026-12-02, fix:ch56 단계): Docker와 ROS 2는 이 PC의 WSL 안에 있습니다. 위 파일을 모두 수업 이미지 `python-book-ros:lyrical`에서 돌렸습니다. 수업의 `개정/b00_docker_run_windows.ps1`과 같은 꼴로 예제마다 새 컨테이너(`--network none`, 사본 폴더를 `/src`에 읽기 전용, 결과 폴더를 `/out`)를 썼고, 수업 판과 영문판(`../en/06-urdf/`)을 같은 방법으로 돌렸습니다. 24개 파일(lab28은 세 경우) 모두 종료 코드 0이고, 두 판이 찍은 숫자와 저장한 파일(`arm6_tf.npy`, `trace.csv`, lab28의 CSV)이 같습니다. 원고 출력과는 `b13`의 반올림 오차 한 자리(원고 4.4e-16, 실행 5.6e-16)만 다르고, `lab24`~`lab28`은 강사의 기대 출력과 같습니다. 이미지에 `check_urdf`가 있어서 `b02`, `b04`, `b10`, `b25`의 check_urdf 부분도 진짜 출력을 얻었습니다. `b25`의 출력은 원고와 교안에 없던 것입니다. `b07`, `b08`, `lab25_host.py`는 `python-book-ros:lyrical-sys`(MuJoCo 3.17.0)에서도 Windows와 같은 출력을 냈고, `b21`은 그 이미지에 Pillow가 없어 멈춥니다. 컨테이너의 `b19`, `b22`가 저장한 파일로 `b20`, `b23`을 Windows에서 다시 그리니 대역 입력으로 그린 그림과 바이트까지 같았습니다. 영문판 출력은 `../en/06-urdf/outputs/`에 있습니다(목록은 `container_runs.json`). RViz 화면은 창을 띄우지 않아 보지 못했습니다.
 - duck.ai 대화: `docs/duck.ai/`에는 11-16, 11-17 대화만 있고 6장 수업 날의 대화는 없습니다.
 
@@ -34,7 +34,7 @@
 
 - 원고 6.10절 끝(1650행)의 "원의 반지름을 0.15m로 키워 팔이 닿지 않는 점을 만들어 보는 것도 좋아요": 반지름 0.15m 원의 가장 먼 점은 받침에서 0.37m이고, 손끝이 닿는 가로 거리는 0.377m까지라서 모두 닿습니다. 슬라이드 101과 보강 41이 이것을 바로잡았습니다. 닿지 않는 점은 0.18m부터 생깁니다(73점 중 16점, 최대 2.3cm).
 - 날짜 번호: 교안 표지는 "5일차", `개정/b00_docker_run_windows.ps1`의 첫 줄은 "4일차(6장)"이고, 5장 교안은 6장을 "4일차"라고 불렀습니다. 이 장의 슬라이드가 말하는 "2일차 순기구학", "2일차 팔도구.py"는 책 3장(수업일 11-17), "2일차 MuJoCo 장면"은 책 4장(11-18), "3일차"는 책 5장 ROS 2(11-19), "내일 6일차"는 책 7장 하드웨어입니다. 이 노트는 책의 장 번호와 날짜로 적습니다.
-- 절 번호: 슬라이드 2는 28차시 범위를 "6.9 ~ 6.12"라고 적었지만 원고는 6.11(정리)에서 끝납니다. 슬라이드에서 6.10 myCobot DH가 끼어들어 생긴 차이입니다. `세관절팔.urdf.xacro`의 주석 "6.10절 실습"은 원고 번호이고, `개정/세관절팔.urdf.xacro`는 이 주석만 "6.11절"로 고쳤습니다.
+- 절 번호: 슬라이드 2는 28차시 범위를 "6.9 ~ 6.12"라고 적었지만 원고는 6.11(정리)에서 끝납니다. 슬라이드에서 6.10 myCobot DH가 끼어들어 생긴 차이입니다. `three_joint_arm.urdf.xacro`의 주석 "6.10절 실습"은 원고 번호이고, `revised/three_joint_arm.urdf.xacro`는 이 주석만 "6.11절"로 고쳤습니다.
 - 보강 교안의 그림·계산 출처 `06-urdf/개정/28보강/...py`는 학습자 저장소에서 `06-urdf/로봇 기초 5일차 28보강 코드/`입니다(11-26 추가, 커밋 안 됨).
 - 슬라이드 34의 `Path(...).read_text()`(인코딩을 적지 않음): 한국어 Windows에서 파이썬의 UTF-8 모드가 꺼져 있으면 cp949로 읽다가 `UnicodeDecodeError`로 멈춥니다. `두관절팔.urdf` 2행의 한글 주석 때문입니다. 이 PC에서 환경 변수 `PYTHONUTF8`을 빼고 `b07`, `b08`을 돌려 확인했습니다. 이 PC는 `PYTHONUTF8=1`이 켜져 있어서 평소에는 그대로 돕니다. 강사의 `lab25_host.py`는 `read_text(encoding="utf-8")`로 고쳐 두었습니다.
 - 보강 6과 22의 "412.67과 281.45는 pymycobot의 손끝 한계값과 같다": 노트를 쓸 때는 pymycobot이 없어 확인하지 못했습니다. 2026-12-02에 `python-book-ros:lyrical-sys` 이미지에 깔린 pymycobot 4.0.7의 `robot_info.py`를 보니 `MyCobot280`의 `coords_max`가 `[281.45, 281.45, 412.67, 180, 180, 180]`이었습니다(`coords_min`은 `[-281.45, -281.45, -70, ...]`). 보강 교안의 말이 맞습니다.
@@ -110,7 +110,7 @@
 |---|---|---|
 | $T_{A\,B}$ | A에서 본 B의 포즈. B 기준 값을 A 기준으로 바꾸는 4×4 동차 변환. tf2의 `lookup_transform("A", "B")` | 없음 |
 | $R$, $\mathbf p$ | $T$의 왼쪽 위 3×3 회전과 오른쪽 열의 이동 | 없음, m |
-| $\operatorname{Trans}(\mathbf v)$ | $\mathbf v$만큼 옮기는 변환(3장의 `이동`) | m |
+| $\operatorname{Trans}(\mathbf v)$ | $\mathbf v$만큼 옮기는 변환(3장의 `translation`) | m |
 | $R_x, R_y, R_z$ | x, y, z축 둘레 기본 회전 | rad |
 | $(r, p, y)$ | 롤, 피치, 요. URDF `origin`의 `rpy` | rad |
 | $q$ | 관절 값. 회전 관절은 각도, 직선 관절은 거리 | rad, m |
@@ -125,12 +125,12 @@
 
 | 차시 | 슬라이드 | 원고(행) | 주요 예제 |
 |---|---|---|---|
-| 도입 | 1~5 | 없음 | `개정/b00_docker_run_windows.ps1` |
-| 24 | 6~25 | 들어가며, 6.1, 6.2 (14~322) | `b01`, `두관절팔.urdf`, `b02`, `b03`, `b04`, `b05`, `lab24` |
-| 25 | 26~48 | 6.3, 6.4 (323~607) | `b06`, `b07`, `b08`, `lab25_host`, `팔URDF.py`, `urdf기구학.py`, `b09` |
-| 26 | 49~66 | 6.5, 6.6 (608~1044) | `예제팔.urdf.xacro`, `b10`, `b11`, `b12`, `tf도구.py`, `b13`, `팔보기.launch.py`, `b14`, `lab26` |
+| 도입 | 1~5 | 없음 | `revised/b00_docker_run_windows.ps1` |
+| 24 | 6~25 | 들어가며, 6.1, 6.2 (14~322) | `b01`, `two_link_arm.urdf`, `b02`, `b03`, `b04`, `b05`, `lab24` |
+| 25 | 26~48 | 6.3, 6.4 (323~607) | `b06`, `b07`, `b08`, `lab25_host`, `arm_urdf.py`, `urdf_kinematics.py`, `b09` |
+| 26 | 49~66 | 6.5, 6.6 (608~1044) | `example_arm.urdf.xacro`, `b10`, `b11`, `b12`, `tf_tools.py`, `b13`, `arm_view.launch.py`, `b14`, `lab26` |
 | 27 | 67~84 | 6.7, 6.8 (1045~1427) | `b15`, `b16`, `b17`, `b18`, `b19`, `b20`, `b21`, `lab27` |
-| 28 | 85~104, 보강 1~44 | 6.9 (1428~1450), 6.10 실습 (1452~1650). DH는 원고에 없음 | `마이코봇URDF.py`, `b24`, `b25`, `세관절팔.urdf.xacro`, `b22`, `b23`, `lab28` |
+| 28 | 85~104, 보강 1~44 | 6.9 (1428~1450), 6.10 실습 (1452~1650). DH는 원고에 없음 | `mycobot_urdf.py`, `b24`, `b25`, `three_joint_arm.urdf.xacro`, `b22`, `b23`, `lab28` |
 | 정리·부록 | 105~113, 보강 45~48 | 6.11 (1652~1665) | 관성 부록(슬라이드 106, 107), 용어 사전 |
 
 ---
@@ -143,7 +143,7 @@
 
 3장에서 예제 6자유도 팔을 파이썬 목록(`예제_팔`)으로 적었고, 3.9절과 4장에서는 같은 팔을 MuJoCo의 장면 파일(MJCF)로 다시 적었습니다. 목록은 우리 코드만, MJCF는 MuJoCo만 읽습니다. ROS 2에서는 팔 제어 노드, 카메라 노드, 화면 도구(RViz), 경로 계획 노드, 시뮬레이터, tf2가 모두 "이 로봇은 어떻게 생겼나"를 알아야 합니다. 각자 다른 형식으로 적으면 숫자 하나를 고칠 때마다 서로 어긋납니다. 그래서 모두가 함께 읽는 한 장의 설계도가 필요하고, ROS에서는 그것이 URDF(Unified Robot Description Format)입니다(슬라이드 7). 이 차시는 URDF의 문법과 규칙, 두 검사기, 그리고 `rpy` 세 숫자가 어떤 회전인지를 다룹니다.
 
-### 실습 환경: 컨테이너와 Windows가 파일을 주고받는 길 (슬라이드 3, 4, `개정/b00_docker_run_windows.ps1`)
+### 실습 환경: 컨테이너와 Windows가 파일을 주고받는 길 (슬라이드 3, 4, `revised/b00_docker_run_windows.ps1`)
 
 이 장의 예제는 두 곳에서 돕니다. ROS 2가 필요한 예제는 5장에서 만든 Docker 이미지 안에서, 그림을 그리거나 MuJoCo를 쓰는 `_host` 예제는 Windows의 `uv` 환경에서 돌립니다. PowerShell에서 `06-urdf` 폴더로 가서 이렇게 실행합니다.
 
@@ -170,7 +170,7 @@ uv run python b07_mujoco_urdf_host.py                   # _host examples run on 
 
 | 형식 | 같은 허리 관절을 적은 모양 | 만든 곳 | 읽는 쪽 |
 |---|---|---|---|
-| 파이썬 목록 | `("허리", [0, 0, 0.10], [0, 0, 1])` | 3장 `팔도구.py` | 우리 코드만 |
+| 파이썬 목록 | `("허리", [0, 0, 0.10], [0, 0, 1])` | 3장 `arm_tools.py` | 우리 코드만 |
 | MJCF | `<body>` 안의 `<joint>` | 3.9절, 4장 | MuJoCo만 |
 | URDF | `<link>`와 `<joint>` | 이 장 | ROS 노드 모두(MuJoCo도 읽음) |
 
@@ -212,7 +212,7 @@ uv run python b07_mujoco_urdf_host.py                   # _host examples run on 
 3장의 같은 관절: ('허리', [0, 0, 0.10], [0, 0, 1])
 ```
 
-볼 곳은 넷째 줄입니다. 글의 `"0 0 0.1"`이 실수 목록 `[0.0, 0.0, 0.1]`이 되었고, 3장 목록과 숫자가 같습니다. `관절.parent`와 `관절.child`에는 링크 이름(문자열)이 들어 있습니다. 링크 객체가 필요하면 `로봇.link_map[이름]`으로 찾습니다.
+볼 곳은 넷째 줄입니다. 글의 `"0 0 0.1"`이 실수 목록 `[0.0, 0.0, 0.1]`이 되었고, 3장 목록과 숫자가 같습니다. `joint.parent`와 `joint.child`에는 링크 이름(문자열)이 들어 있습니다. 링크 객체가 필요하면 `robot.link_map[name]`으로 찾습니다.
 
 ### 6.1 URDF의 네 규칙과 tree (슬라이드 10)
 
@@ -221,7 +221,7 @@ uv run python b07_mujoco_urdf_host.py                   # _host examples run on 
 3. 링크마다 부모는 많아야 하나다. 부모가 없는 링크(뿌리, root link)는 딱 하나다. 보통 `base_link`다.
 4. 자식 링크의 좌표계는 부모 좌표계에서 `origin`만큼 옮기고 돌린 곳에 있다. 관절이 움직이면 그 위에서 `axis`를 따라 더 움직인다.
 
-슬라이드가 건너뛴 이유를 적습니다. 뿌리를 뺀 링크마다 부모가 정확히 하나 있고, 그 부모를 정해 주는 것이 관절 하나입니다. 그래서 관절 수는 늘 링크 수보다 하나 적습니다(`두관절팔.urdf`는 링크 4, 관절 3). 이런 연결에는 고리가 생길 수 없고, 그래프 이론에서는 이것을 나무(tree)라고 부릅니다. 몸통 아래에 왼팔과 오른팔이 함께 달리는 가지는 괜찮습니다. 두 손으로 상자 하나를 잡으면 상자의 부모가 둘이 되어 고리(closed loop)가 생기므로 URDF로는 적을 수 없습니다. 그런 구조는 시뮬레이터의 구속 조건처럼 URDF 밖에서 따로 다룹니다.
+슬라이드가 건너뛴 이유를 적습니다. 뿌리를 뺀 링크마다 부모가 정확히 하나 있고, 그 부모를 정해 주는 것이 관절 하나입니다. 그래서 관절 수는 늘 링크 수보다 하나 적습니다(`two_link_arm.urdf`는 링크 4, 관절 3). 이런 연결에는 고리가 생길 수 없고, 그래프 이론에서는 이것을 나무(tree)라고 부릅니다. 몸통 아래에 왼팔과 오른팔이 함께 달리는 가지는 괜찮습니다. 두 손으로 상자 하나를 잡으면 상자의 부모가 둘이 되어 고리(closed loop)가 생기므로 URDF로는 적을 수 없습니다. 그런 구조는 시뮬레이터의 구속 조건처럼 URDF 밖에서 따로 다룹니다.
 
 ### 6.1 규칙 4는 순기구학 한 걸음 (슬라이드 11)
 
@@ -229,9 +229,9 @@ uv run python b07_mujoco_urdf_host.py                   # _host examples run on 
 
 $$T_{\text{root},\,\text{자식}} = T_{\text{root},\,\text{부모}}\;\operatorname{Trans}(xyz)\;R(rpy)\;\operatorname{Rot}(axis, q)$$
 
-3장 `팔도구.py`의 `T = T @ 이동(위치) @ 축_회전(축, 각)`에 `R(rpy)` 칸이 없던 것은 3장 예제 팔의 `rpy`가 모두 0이라서입니다. `rpy`가 0이면 $R(rpy) = I$입니다.
+3장 `arm_tools.py`의 `T = T @ translation(position) @ axis_rotation(axis, angle)`에 `R(rpy)` 칸이 없던 것은 3장 예제 팔의 `rpy`가 모두 0이라서입니다. `rpy`가 0이면 $R(rpy) = I$입니다.
 
-`두관절팔.urdf`(위팔 0.4m, 아래팔 0.3m, 어깨 높이 0.05m, 두 관절 모두 z축)는 뿌리에서 손끝까지 세 번 곱합니다.
+`two_link_arm.urdf`(위팔 0.4m, 아래팔 0.3m, 어깨 높이 0.05m, 두 관절 모두 z축)는 뿌리에서 손끝까지 세 번 곱합니다.
 
 $$T_{\text{base},\,\text{tip}} = \underbrace{\operatorname{Trans}(0, 0, 0.05)\,R_z(q_1)}_{\text{shoulder}}\;\underbrace{\operatorname{Trans}(0.4, 0, 0)\,R_z(q_2)}_{\text{elbow}}\;\underbrace{\operatorname{Trans}(0.3, 0, 0)}_{\text{tip\_joint (fixed)}}$$
 
@@ -243,7 +243,7 @@ $$T_{\text{base},\,\text{tip}} = \operatorname{Trans}\big(\mathbf a + R_z(q_1)\,
 
 $$\mathbf p_{\text{tip}} = \begin{pmatrix} 0.4\cos q_1 + 0.3\cos(q_1+q_2) \\ 0.4\sin q_1 + 0.3\sin(q_1+q_2) \\ 0.05 \end{pmatrix}$$
 
-입니다. 3장 3.2절 2링크 순기구학에 높이 0.05가 붙었을 뿐입니다. 슬라이드 11의 표를 `urdf기구학.py`로 직접 계산한 값과 비교했습니다.
+입니다. 3장 3.2절 2링크 순기구학에 높이 0.05가 붙었을 뿐입니다. 슬라이드 11의 표를 `urdf_kinematics.py`로 직접 계산한 값과 비교했습니다.
 
 | $(q_1, q_2)$ | 손끝 (m) |
 |---|---|
@@ -252,7 +252,7 @@ $$\mathbf p_{\text{tip}} = \begin{pmatrix} 0.4\cos q_1 + 0.3\cos(q_1+q_2) \\ 0.4
 | (90°, 90°) | (-0.3, 0.4, 0.05) |
 | (30°, 45°) | (0.424, 0.490, 0.05) |
 
-### 6.1 `두관절팔.urdf` 읽기 (슬라이드 12)
+### 6.1 `two_link_arm.urdf` 읽기 (슬라이드 12)
 
 | 부분 | 적힌 것 | 뜻 |
 |---|---|---|
@@ -377,7 +377,7 @@ ROS 없이 확인할 수 있는 부분(후보 셋의 관계)은 직접 계산했
 ### 직접 실행 (슬라이드 23, `lab24.py`)
 
 1. `b01`, `b03`, `b04`를 컨테이너에서 돌려 화면의 출력과 맞춰 본다.
-2. `lab24.py` (1): `두관절팔.urdf`에서 `elbow`의 `<axis>` 줄을 지운다. check_urdf는 통과할까. 어깨 30도, 팔꿈치 45도의 손끝은 어디로 갈까.
+2. `lab24.py` (1): `two_link_arm.urdf`에서 `elbow`의 `<axis>` 줄을 지운다. check_urdf는 통과할까. 어깨 30도, 팔꿈치 45도의 손끝은 어디로 갈까.
 3. `lab24.py` (2): rpy (90, 0, 90)도가 소문자 `xyz`인지, `tip`의 x축이 그림과 같은지 확인한다.
 
 `lab24.py` 맨 위에 강사가 적은 기대 출력입니다. 노트를 쓸 때는 파일을 돌리지 못해 check_urdf를 뺀 계산(URDF 순기구학, 회전 행렬)을 ROS 없이 다시 해서 같은 숫자를 얻었습니다. 2026-12-02 컨테이너 실행도 기대 출력과 같습니다.
@@ -428,7 +428,7 @@ URDF는 링크 하나에 모양을 두 번(visual, collision), 질량을 한 번
 | `collision` | 부딪힘을 계산하는 모양 | 시뮬레이터, 충돌 검사, 경로 계획 | 원기둥·상자·공 같은 단순한 모양, 조금 크게 |
 | `inertial` | 질량, 무게중심, 관성 | 시뮬레이터, 동역학 계산 | 숫자 |
 
-충돌 계산은 1초에 수백 번 하므로 모양이 단순할수록 빠릅니다. 그리고 실제로 닿기 전에 "닿았다"고 판단하도록 실물보다 조금 크게 잡습니다. `두관절팔.urdf`의 위팔은 visual 반지름 0.02m, collision 반지름 0.025m이고 자리와 길이는 같습니다.
+충돌 계산은 1초에 수백 번 하므로 모양이 단순할수록 빠릅니다. 그리고 실제로 닿기 전에 "닿았다"고 판단하도록 실물보다 조금 크게 잡습니다. `two_link_arm.urdf`의 위팔은 visual 반지름 0.02m, collision 반지름 0.025m이고 자리와 길이는 같습니다.
 
 같은 URDF를 읽어도 프로그램마다 쓰는 요소가 다릅니다(슬라이드 29).
 
@@ -442,7 +442,7 @@ URDF는 링크 하나에 모양을 두 번(visual, collision), 질량을 한 번
 
 ### 6.3 collision의 안전 여유 (슬라이드 30)
 
-강사는 `두관절팔.urdf`에 기둥(반지름 0.03m, 중심 (0.3, 0.12))을 MjSpec으로 더하고, 어깨를 0도부터 0.1도씩 돌리며 MuJoCo가 접촉을 처음 찾는 각도를 쟀습니다(`개정/그림_만들기2.py`의 F16). collision(0.025)은 12.1도에 닿고, collision을 visual 크기(0.02)로 줄이면 12.9도에 닿습니다. 반지름 5mm의 여유가 0.8도 먼저 닿게 만듭니다. 이 PC에서 같은 계산을 다시 해서 같은 두 각도를 얻었습니다.
+강사는 `two_link_arm.urdf`에 기둥(반지름 0.03m, 중심 (0.3, 0.12))을 MjSpec으로 더하고, 어깨를 0도부터 0.1도씩 돌리며 MuJoCo가 접촉을 처음 찾는 각도를 쟀습니다(`revised/make_figures2.py`의 F16). collision(0.025)은 12.1도에 닿고, collision을 visual 크기(0.02)로 줄이면 12.9도에 닿습니다. 반지름 5mm의 여유가 0.8도 먼저 닿게 만듭니다. 이 PC에서 같은 계산을 다시 해서 같은 두 각도를 얻었습니다.
 
 슬라이드가 건너뛴 도형 계산입니다. 위에서 보면 위팔은 어깨(원점)에서 각도 $\theta$ 방향으로 뻗은 막대이고, 표면은 중심선에서 $r$만큼 떨어져 있습니다. 기둥 중심 $\mathbf c = (0.3, 0.12)$에서 중심선까지의 거리는 $|\mathbf c|\sin(\varphi - \theta)$입니다($|\mathbf c| = 0.3231$m, $\varphi = \operatorname{atan2}(0.12, 0.3) = 21.80°$). 이 거리가 기둥 반지름 $\rho = 0.03$과 막대 반지름 $r$의 합이 될 때 처음 닿으므로
 
@@ -454,9 +454,9 @@ $$\theta_{\text{접촉}} = \varphi - \arcsin\frac{\rho + r}{|\mathbf c|}$$
 
 | 파일 | visual 반지름 | collision 반지름 | 관성 계산에 넣은 r |
 |---|---|---|---|
-| `두관절팔.urdf` | 0.02 | 0.025 | 0.02 |
-| `팔URDF.py`, `예제팔.urdf.xacro` | 0.02 | 0.02(같은 변수) | 0.02 |
-| `세관절팔.urdf.xacro` | 0.015 | 0.015(같은 변수) | 0.015 |
+| `two_link_arm.urdf` | 0.02 | 0.025 | 0.02 |
+| `arm_urdf.py`, `example_arm.urdf.xacro` | 0.02 | 0.02(같은 변수) | 0.02 |
+| `three_joint_arm.urdf.xacro` | 0.015 | 0.015(같은 변수) | 0.015 |
 
 실물 SO-101(28차시)은 visual과 collision에 같은 STL 메시를 씁니다. 정확하지만 계산이 무겁습니다.
 
@@ -501,7 +501,7 @@ forearm: 질량 0.3kg, 무게중심 [0.15, 0.0, 0.0]
 
 볼 곳:
 
-- 위팔은 링크 좌표계의 x축 방향으로 누운 막대라서 `ixx`가 작은 길이 방향 값입니다. 28차시처럼 z축 방향으로 세운 막대(`팔URDF.py`, xacro 파일들)에서는 `izz`가 작은 값입니다.
+- 위팔은 링크 좌표계의 x축 방향으로 누운 막대라서 `ixx`가 작은 길이 방향 값입니다. 28차시처럼 z축 방향으로 세운 막대(`arm_urdf.py`, xacro 파일들)에서는 `izz`가 작은 값입니다.
 - 관성은 무게중심 기준이라 `inertial`의 `origin`에 무게중심(막대 한가운데 0.2m)을 함께 적었습니다.
 - `b06`은 collision에서 길이를 읽지만 반지름은 0.02를 직접 넣습니다. 관성은 실제 막대(visual) 크기로 계산했다는 뜻입니다(위 표의 "관성 계산에 넣은 r").
 
@@ -530,13 +530,13 @@ MuJoCo는 URDF를 바로 읽습니다. `mujoco.MjModel.from_xml_string`에 MJCF 
 
 $$m = \rho V = 1000 \times \pi \times 0.025^2 \times 0.4 = 1000 \times 7.854\times10^{-4} = 0.785\ \text{kg}$$
 
-관성도 같은 원기둥 공식으로 맞습니다: $0.785 \times (3\times0.025^2 + 0.4^2)/12 = 0.01059$, $0.785 \times 0.025^2/2 = 0.00025$. MuJoCo는 관성을 원기둥 자기 축(주축) 기준으로 적어서 길이 방향 값 0.00025가 셋째 칸에 옵니다. 4장에서 본 "질량을 안 적으면 물의 밀도"가 여기서도 조용히 적용되었습니다. 오류가 나지 않으니 `모델.body_mass`를 URDF 숫자와 비교해야 찾을 수 있습니다.
+관성도 같은 원기둥 공식으로 맞습니다: $0.785 \times (3\times0.025^2 + 0.4^2)/12 = 0.01059$, $0.785 \times 0.025^2/2 = 0.00025$. MuJoCo는 관성을 원기둥 자기 축(주축) 기준으로 적어서 길이 방향 값 0.00025가 셋째 칸에 옵니다. 4장에서 본 "질량을 안 적으면 물의 밀도"가 여기서도 조용히 적용되었습니다. 오류가 나지 않으니 `model.body_mass`를 URDF 숫자와 비교해야 찾을 수 있습니다.
 
 Windows 주의: `b07`과 `b08`은 `read_text()`에 인코딩을 적지 않았습니다. 한국어 Windows에서 파이썬 UTF-8 모드가 꺼져 있으면 `두관절팔.urdf`의 한글 주석에서 `UnicodeDecodeError: 'cp949' codec can't decode ...`로 멈춥니다(이 PC에서 확인). `read_text(encoding="utf-8")`로 고치거나 `PYTHONUTF8=1`을 켭니다.
 
 ### 6.3 질량이 틀리면 움직임이 틀린다 (슬라이드 37, `b08_inertia_matters_host.py`)
 
-보이는 모양은 똑같고 inertial만 다른 팔 셋에 어깨 토크 0.2N·m를 1초 동안 줍니다(`데이터.qfrc_applied[0] = 0.2`). 팔꿈치에는 힘을 주지 않아 자유롭게 휘둘립니다. URDF에서 읽은 모델은 timestep 0.002초, 관절 감쇠 0이라 500걸음입니다(이 PC에서 확인). 직접 실행 출력입니다(원고, 슬라이드 37과 같음).
+보이는 모양은 똑같고 inertial만 다른 팔 셋에 어깨 토크 0.2N·m를 1초 동안 줍니다(`data.qfrc_applied[0] = 0.2`). 팔꿈치에는 힘을 주지 않아 자유롭게 휘둘립니다. URDF에서 읽은 모델은 timestep 0.002초, 관절 감쇠 0이라 500걸음입니다(이 PC에서 확인). 직접 실행 출력입니다(원고, 슬라이드 37과 같음).
 
 ```text
 올바른 URDF      : 1초 뒤 어깨    97.7도, 팔꿈치 -131.3도
@@ -578,7 +578,7 @@ $$M = \begin{bmatrix} 0.11975 & 0.02703 \\ 0.02703 & 0.00903 \end{bmatrix}$$
 아래팔 0.6kg, 0.2N·m: 어깨   66.4도, 팔꿈치 -135.1도
 ```
 
-토크를 두 배로 해도 각도는 두 배가 아닙니다. 팔이 움직이는 식은 $M(q)\ddot q + C(q, \dot q)\dot q = \tau$라서, 팔꿈치 각도에 따라 질량 행렬 $M$이 바뀌고($\cos q_2$ 항), 빨리 돌수록 원심력·코리올리 힘($C$ 항)이 커집니다. 토크를 15가지로 바꿔 같은 계산을 다시 했습니다(슬라이드 46 그래프, `그림_만들기.py`의 F4와 같은 계산).
+토크를 두 배로 해도 각도는 두 배가 아닙니다. 팔이 움직이는 식은 $M(q)\ddot q + C(q, \dot q)\dot q = \tau$라서, 팔꿈치 각도에 따라 질량 행렬 $M$이 바뀌고($\cos q_2$ 항), 빨리 돌수록 원심력·코리올리 힘($C$ 항)이 커집니다. 토크를 15가지로 바꿔 같은 계산을 다시 했습니다(슬라이드 46 그래프, `make_figures.py`의 F4와 같은 계산).
 
 | 어깨 토크 (N·m) | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.35 | 0.40 |
 |---|---|---|---|---|---|---|---|---|
@@ -588,9 +588,9 @@ $$M = \begin{bmatrix} 0.11975 & 0.02703 \\ 0.02703 & 0.00903 \end{bmatrix}$$
 
 0.125~0.25N·m에서는 정비례 선과 2% 안으로 가깝고, 그 위로는 어깨가 덜 돕니다. 0.1N·m에서는 4%, 0.05N·m에서는 19% 차이가 나서 작은 토크 쪽도 정비례는 아닙니다(표에 없는 0.125N·m는 61.7도, 정비례 61.1도). 아래팔이 무거우면 어깨에서 본 관성이 커져 같은 힘에 덜 돕니다(66.4도).
 
-### 6.4 목록에서 URDF 글로 (슬라이드 38, `팔URDF.py`)
+### 6.4 목록에서 URDF 글로 (슬라이드 38, `arm_urdf.py`)
 
-3장 3.9절에서 `예제_팔` 목록을 MJCF 글로 바꾼 `팔모델.py`처럼, `팔URDF.py`는 같은 목록을 URDF 글로 바꿉니다. 관절 하나마다 "관절 + 그 뒤 링크"를 만듭니다.
+3장 3.9절에서 `예제_팔` 목록을 MJCF 글로 바꾼 `arm_model.py`처럼, `arm_urdf.py`는 같은 목록을 URDF 글로 바꿉니다. 관절 하나마다 "관절 + 그 뒤 링크"를 만듭니다.
 
 - 관절 i: `joint{i}`, 부모 `link{i-1}`(첫 관절은 `base_link`), `origin xyz` = 목록의 위치, `rpy="0 0 0"`, `axis` = 목록의 축, `limit` ±3.14159 rad, effort 10, velocity 2.
 - 링크 i: 자기 z축 방향으로 다음 관절까지 뻗은 막대(원기둥). 길이 = 다음 관절의 z 거리, 마지막 `link6`의 길이는 손끝 거리 0.05. 질량 = 선밀도(1m당 2kg, 예제용으로 정한 값) × 길이. 관성은 위의 원기둥 공식(r 0.02).
@@ -612,7 +612,7 @@ def cylinder_inertia(mass: float, length: float) -> tuple[float, float, float]:
 
 이 팔은 관절마다 `axis`로 축을 정하고 `rpy`는 모두 0입니다. 28차시의 실물 팔 URDF는 반대로 `axis`를 모두 z로 두고 `rpy`로 관절 좌표계를 돌려 놓습니다. 둘 다 같은 팔을 적는 올바른 방법입니다.
 
-### 6.4 URDF로 순기구학 (슬라이드 39~42, `urdf기구학.py`)
+### 6.4 URDF로 순기구학 (슬라이드 39~42, `urdf_kinematics.py`)
 
 24차시 식의 두 조각을 함수로 만듭니다.
 
@@ -652,7 +652,7 @@ $$\underbrace{\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0.05\\0&0&0&1\end{bmatrix}}
 
 높이 0.05로 옮긴 뒤 z축으로 30도 돈 좌표계입니다. "원점_변환 @ 관절_움직임"의 뜻은 "부모 좌표계에서 관절이 달린 자리로 옮기고(URDF에 적힌 고정 값), 그 자리에서 관절 각도만큼 돈다(실행할 때 바뀌는 값)"이고, 결과는 부모에서 본 자식 좌표계입니다.
 
-`URDF_순기구학(로봇, 관절값, 끝, 시작=None)`은 뿌리(또는 `시작`)에서 `끝` 링크까지 `get_chain(..., links=False)`로 지나가는 관절 이름을 얻고, 관절마다 이 한 쌍을 오른쪽에 곱합니다. 값을 주지 않은 관절은 `관절값.get(이름, 0.0)`으로 0도가 됩니다. 27차시의 tf2는 각도를 모르는 관절에서 나무가 끊기는데, 이 함수는 조용히 0도로 계산한다는 점이 다릅니다.
+`URDF_순기구학(로봇, 관절값, 끝, 시작=None)`은 뿌리(또는 `start`)에서 `end` 링크까지 `get_chain(..., links=False)`로 지나가는 관절 이름을 얻고, 관절마다 이 한 쌍을 오른쪽에 곱합니다. 값을 주지 않은 관절은 `joint_values.get(name, 0.0)`으로 0도가 됩니다. 27차시의 tf2는 각도를 모르는 관절에서 나무가 끊기는데, 이 함수는 조용히 0도로 계산한다는 점이 다릅니다.
 
 두관절팔을 어깨 30도, 팔꿈치 45도로 따라가면 이렇습니다(슬라이드 42, 직접 계산으로 확인).
 
@@ -667,7 +667,7 @@ $$\underbrace{\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0.05\\0&0&0&1\end{bmatrix}}
 
 ### 6.4 순기구학 검산 (슬라이드 43, 44, `b09_arm_urdf.py`)
 
-`b09`는 `팔URDF.py`로 만든 URDF를 읽어 3장 3.3절 자세 (30, 45, 60, 0, 45, 0)도의 손끝을 계산하고, 무작위 자세 100개에서 3장 `순기구학`과 4×4 행렬을 비교합니다. 직접 실행 출력입니다(원고, 슬라이드 43과 같음).
+`b09`는 `arm_urdf.py`로 만든 URDF를 읽어 3장 3.3절 자세 (30, 45, 60, 0, 45, 0)도의 손끝을 계산하고, 무작위 자세 100개에서 3장 `forward_kinematics`와 4×4 행렬을 비교합니다. 직접 실행 출력입니다(원고, 슬라이드 43과 같음).
 
 ```text
 만든 URDF: 86 줄
@@ -689,7 +689,7 @@ URDF로 계산한 손끝: [0.478 0.276 0.248]
 
 ### 확인 문제 (슬라이드 47)
 
-"위팔의 `<inertial>`을 통째로 빠뜨리고 MuJoCo로 읽었습니다. 무엇이 일어날까요?" 답은 "다: collision 모양에 물의 밀도를 채운 질량이 생긴다"입니다(0.785kg). 덧붙인 질문 "이런 실수를 어떻게 찾을까?"의 답은 `모델.body_mass`(필요하면 `body_inertia`)를 URDF에 적은 숫자와 비교하는 것입니다. 화면은 visual만 그리니 눈으로는 찾을 수 없습니다.
+"위팔의 `<inertial>`을 통째로 빠뜨리고 MuJoCo로 읽었습니다. 무엇이 일어날까요?" 답은 "다: collision 모양에 물의 밀도를 채운 질량이 생긴다"입니다(0.785kg). 덧붙인 질문 "이런 실수를 어떻게 찾을까?"의 답은 `model.body_mass`(필요하면 `body_inertia`)를 URDF에 적은 숫자와 비교하는 것입니다. 화면은 visual만 그리니 눈으로는 찾을 수 없습니다.
 
 ### 자주 하는 실수 (25차시)
 
@@ -714,7 +714,7 @@ Moment of inertia, List of moments of inertia, Parallel axis theorem, Rodrigues'
 
 ### 이 차시가 푸는 문제
 
-문제가 둘입니다. 첫째, URDF는 반복이 많습니다. 6자유도 팔이면 [관절 + 링크] 덩어리가 일곱 번 나오고, 막대 반지름 하나를 바꾸려면 visual과 collision의 열네 곳을 고치고 관성까지 다시 계산해야 합니다. 25차시는 파이썬(`팔URDF.py`)으로 피했는데, ROS에는 같은 일을 URDF 파일 안에서 하는 표준 도구 xacro가 있습니다. 공개 로봇 패키지 대부분이 `.urdf.xacro`로 배포됩니다. 둘째, URDF에는 링크 길이와 관절 축만 있고 지금 관절 각도는 없습니다. "지금 손끝이 어디냐"는 질문에는 각도를 보내는 노드, 변환을 계산하는 노드, 그것을 모으는 tf2가 함께 답합니다.
+문제가 둘입니다. 첫째, URDF는 반복이 많습니다. 6자유도 팔이면 [관절 + 링크] 덩어리가 일곱 번 나오고, 막대 반지름 하나를 바꾸려면 visual과 collision의 열네 곳을 고치고 관성까지 다시 계산해야 합니다. 25차시는 파이썬(`arm_urdf.py`)으로 피했는데, ROS에는 같은 일을 URDF 파일 안에서 하는 표준 도구 xacro가 있습니다. 공개 로봇 패키지 대부분이 `.urdf.xacro`로 배포됩니다. 둘째, URDF에는 링크 길이와 관절 축만 있고 지금 관절 각도는 없습니다. "지금 손끝이 어디냐"는 질문에는 각도를 보내는 노드, 변환을 계산하는 노드, 그것을 모으는 tf2가 함께 답합니다.
 
 ### 6.5 xacro의 세 요소 (슬라이드 50)
 
@@ -729,12 +729,12 @@ xacro(XML macro)는 URDF를 짧게 쓰게 해 주는 ROS의 매크로 도구입�
 
 xacro는 파이썬으로 만들어져 있어서 `${...}` 안에 `**`(거듭제곱)이나 `pi` 같은 파이썬 식을 그대로 씁니다. `${...}`는 property와 매개변수로 식을 계산하고, `$(arg 이름)`은 명령줄 인자 값을 글자 그대로 끼워 넣습니다. 둘을 섞어 쓰지 않도록 주의합니다.
 
-### 6.5 `예제팔.urdf.xacro` (슬라이드 51~53)
+### 6.5 `example_arm.urdf.xacro` (슬라이드 51~53)
 
 55줄짜리 파일의 구조입니다.
 
 - 맨 위: `tool_length` 인자(기본 0.05m), 반지름 `radius` 0.02, 선밀도 `density` 2.0(1m당 kg).
-- `rod_link` 매크로(params `name length`): 25차시 `팔URDF.py`의 `링크` 함수와 같습니다. 매크로 안에서 `m = ${density * length}`를 만들고, 막대 가운데(`0 0 ${length / 2}`)에 visual, collision, inertial을 둡니다. 관성은 원기둥 공식을 식으로 적었습니다: `ixx = iyy = ${m * (3 * radius**2 + length**2) / 12}`, `izz = ${m * radius**2 / 2}`. 반지름을 바꾸면 모양과 관성이 함께 따라 바뀝니다.
+- `rod_link` 매크로(params `name length`): 25차시 `arm_urdf.py`의 `link` 함수와 같습니다. 매크로 안에서 `m = ${density * length}`를 만들고, 막대 가운데(`0 0 ${length / 2}`)에 visual, collision, inertial을 둡니다. 관성은 원기둥 공식을 식으로 적었습니다: `ixx = iyy = ${m * (3 * radius**2 + length**2) / 12}`, `izz = ${m * radius**2 / 2}`. 반지름을 바꾸면 모양과 관성이 함께 따라 바뀝니다.
 - `segment` 매크로(params `i parent offset axis length`): 마디 하나 = 회전 관절 `joint${i}` + 그 뒤 링크 `link${i}`. 관절의 origin은 `0 0 ${offset}`, 축은 `${axis}`(예: `"0 1 0"`이 글자 그대로 들어감), 범위는 `${-pi}`~`${pi}`. 매크로 안에서 `rod_link` 매크로를 부릅니다.
 - 맨 아래 일곱 줄: `base_link`(0.10)와 `segment` 여섯 번. 3장 `예제_팔` 목록과 한 줄씩 맞습니다. 마지막 링크 길이와 `tip_joint`의 z는 `$(arg tool_length)`라서 도구를 바꿔 끼울 때 명령줄에서 고칠 수 있습니다.
 
@@ -777,9 +777,9 @@ root Link: base_link has 1 child(ren)
 
 - 55줄이 190줄이 되었습니다. 25차시 파이썬판(86줄)보다 긴 것은 xacro가 요소마다 줄을 바꿔 적기 때문이고 내용은 같습니다. 속성도 이름순으로 다시 적어서 `origin`이 `rpy`, `xyz` 순서가 되었습니다.
 - `${-pi}`가 `-3.141592653589793`으로 계산되어 들어갔고, `$(arg tool_length)`가 0.12로 바뀌었습니다.
-- 펼친 파일 맨 위에는 `|` 글자로 테두리를 그린 주석 "This document was autogenerated by xacro from ... EDITING THIS FILE BY HAND IS NOT RECOMMENDED"가 붙습니다. 고칠 때는 늘 `.xacro`를 고치고 다시 펼칩니다. 이 주석의 `|` 글자는 아래 `tf도구.py`에서 다시 문제가 됩니다.
+- 펼친 파일 맨 위에는 `|` 글자로 테두리를 그린 주석 "This document was autogenerated by xacro from ... EDITING THIS FILE BY HAND IS NOT RECOMMENDED"가 붙습니다. 고칠 때는 늘 `.xacro`를 고치고 다시 펼칩니다. 이 주석의 `|` 글자는 아래 `tf_tools.py`에서 다시 문제가 됩니다.
 
-`b11`은 xacro판과 파이썬판(`팔URDF.py`)이 같은 팔인지 비교합니다. 직접 실행 출력입니다(PyPI xacro, 원고·슬라이드 54와 같음).
+`b11`은 xacro판과 파이썬판(`arm_urdf.py`)이 같은 팔인지 비교합니다. 직접 실행 출력입니다(PyPI xacro, 원고·슬라이드 54와 같음).
 
 ```text
 링크 이름이 같은가? True
@@ -804,7 +804,7 @@ URDF는 설계도일 뿐이고 지금 자세는 모릅니다. ROS 2에서는 노
 
 `b12`는 두관절팔로 두 노드를 뒤에서(`&`) 띄우고 들여다봅니다.
 
-- `ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="$(cat 두관절팔.urdf)"`: 파일 내용을 파라미터로 넘깁니다. 출력은 버리고(`> /dev/null 2>&1`) 뒤에서 돌립니다.
+- `ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="$(cat two_link_arm.urdf)"`: 파일 내용을 파라미터로 넘깁니다. 출력은 버리고(`> /dev/null 2>&1`) 뒤에서 돌립니다.
 - `ros2 run joint_state_publisher joint_state_publisher --ros-args -p zeros.shoulder:=0.5236 -p zeros.elbow:=0.7854`: `zeros.관절`은 처음 각도(rad)입니다. 0.5236 rad = 30도, 0.7854 rad = 45도.
 - `sleep 3`(노드들이 뜨고 서로 찾을 시간), `ros2 node list`, `ros2 topic list`, `ros2 topic echo --once /joint_states --field name`(그리고 `position`), `timeout 3 ros2 run tf2_ros tf2_echo base_link tip`, `kill %1 %2`(뒤에서 띄운 두 작업 종료).
 
@@ -846,12 +846,12 @@ array('d', [0.5236, 0.7854])
 - `(xyzw)` 표시를 보세요. ROS의 쿼터니언은 x, y, z, w 순서입니다(2장 2.6절. MuJoCo는 w가 맨 앞).
 - 위에서 보면(슬라이드 58) 좌표계의 x축 방향이 `base_link` 0도, `upper_arm` 30도, `forearm` 75도, `tip` 75도입니다. `tip`은 아래팔 끝에 같은 방향으로 붙어 있습니다.
 
-### 6.6 파이썬에서 tf2에 묻기 (슬라이드 59, 60, `tf도구.py`)
+### 6.6 파이썬에서 tf2에 묻기 (슬라이드 59, 60, `tf_tools.py`)
 
-`tf도구.py`는 6장 내내 쓰는 도구 셋입니다.
+`tf_tools.py`는 6장 내내 쓰는 도구 셋입니다.
 
 - `상태_발행기(urdf_글)`: `robot_state_publisher`를 띄웠다가 `with` 블록이 끝나면 내리는 컨텍스트 관리자(1권 15장의 `@contextmanager`)입니다. URDF 글은 파라미터 파일(YAML. JSON도 YAML로 읽히므로 `json.dump`로 씀)로 넘기고 `--ros-args --params-file <파일>`로 띄웁니다.
-- `팔연결`(노드 이름 `arm_client`): `/joint_states` 발행자, tf2의 `Buffer`(받은 변환을 시각과 함께 쌓아 두는 곳, 기본 10초), `TransformListener`(`/tf`, `/tf_static`을 받아 버퍼에 넣는 일꾼)를 함께 들고 있습니다. `spin_thread=True`라서 받는 일은 따로 도는 스레드가 맡고, 우리 코드는 순서대로 짜도 됩니다. 만들 때 받는 쪽(`robot_state_publisher`)이 붙을 때까지 최대 10초 기다립니다.
+- `ArmClient`(노드 이름 `arm_client`): `/joint_states` 발행자, tf2의 `Buffer`(받은 변환을 시각과 함께 쌓아 두는 곳, 기본 10초), `TransformListener`(`/tf`, `/tf_static`을 받아 버퍼에 넣는 일꾼)를 함께 들고 있습니다. `spin_thread=True`라서 받는 일은 따로 도는 스레드가 맡고, 우리 코드는 순서대로 짜도 됩니다. 만들 때 받는 쪽(`robot_state_publisher`)이 붙을 때까지 최대 10초 기다립니다.
 - `관절_보내기(이름들, 각들)`와 `변환(기준, 대상, 시각)`: 각도를 보내고, 그 시각의 변환을 묻습니다.
 
 ```python
@@ -873,11 +873,11 @@ def lookup(self, target: str, source: str, stamp: Time | None = None) -> np.ndar
 
 순서는 ① 노드를 띄우고 ② 각도를 보내고 ③ `robot_state_publisher`가 변환을 계산해 `/tf`로 보내고 ④ 듣는 스레드가 버퍼에 쌓으면 ⑤ `can_transform`이 참이 될 때까지 기다렸다가(아니면 ②로) ⑥ 묻습니다. 다시 보내는 이유: 노드들이 막 서로를 찾은 순간에는 첫 메시지가 상대에게 닿지 않을 수 있습니다. 확인한 그 시각을 돌려받아 그 시각으로 물으면 "바로 그 각도일 때의 변환"을 꺼냅니다. 버퍼에는 앞서 보낸 각도의 변환도 남아 있기 때문입니다.
 
-파라미터 파일로 넘기는 이유(슬라이드 60의 "주의"): xacro가 펼친 URDF는 머리 주석에 `|` 같은 글자가 있어서, 명령줄 `-p`로 넘기면 `Couldn't parse parameter override rule` 오류와 함께 노드가 죽습니다(원고). 손으로 쓴 `두관절팔.urdf`는 `b12`처럼 `-p`로도 넘어갑니다.
+파라미터 파일로 넘기는 이유(슬라이드 60의 "주의"): xacro가 펼친 URDF는 머리 주석에 `|` 같은 글자가 있어서, 명령줄 `-p`로 넘기면 `Couldn't parse parameter override rule` 오류와 함께 노드가 죽습니다(원고). 손으로 쓴 `two_link_arm.urdf`는 `b12`처럼 `-p`로도 넘어갑니다.
 
 ### 6.6 tf2 검산 (슬라이드 61, 62, `b13_tf_vs_fk.py`)
 
-`b13`은 `예제팔.urdf.xacro`를 파이썬에서 `xacro` 명령으로 펼쳐 띄우고, 3장 3.3절 자세를 보내 손끝과 `link3` 원점을 묻고, 무작위 자세 20개에서 tf2와 3장 순기구학을 비교하고, 버퍼가 아는 좌표계 나무를 손끝부터 부모를 따라 올라가며 찍습니다. 출력입니다(원고 출력, 약 6초).
+`b13`은 `example_arm.urdf.xacro`를 파이썬에서 `xacro` 명령으로 펼쳐 띄우고, 3장 3.3절 자세를 보내 손끝과 `link3` 원점을 묻고, 무작위 자세 20개에서 tf2와 3장 순기구학을 비교하고, 버퍼가 아는 좌표계 나무를 손끝부터 부모를 따라 올라가며 찍습니다. 출력입니다(원고 출력, 약 6초).
 
 ```text
 tf2가 알려 준 손끝: [0.478 0.276 0.248]
@@ -893,7 +893,7 @@ base_link → link1 → link2 → link3 → link4 → link5 → link6 → tip(�
 - 4.4e-16은 반올림 오차입니다. 변환이 메시지의 쿼터니언을 거쳐 오가며 계산 순서가 달라집니다. ROS 없이 순기구학으로만 비교하면 정확히 0이고, 관절마다 회전을 쿼터니언으로 바꿨다가 되돌려 곱하면 7.8e-16이 나왔습니다(이 PC). 크기가 같은 자리입니다. 2026-12-02에 수업 컨테이너에서 돌린 `b13`은 5.6e-16을 찍었습니다(수업 판과 영문판 모두).
 - 마지막 줄의 "(정적)"은 `link6 → tip`이 `/tf_static`으로 왔다는 표시입니다. 버퍼의 `all_frames_as_yaml()`은 좌표계마다 부모와 가장 최근 변환의 시각을 알려 주는데, 정적 변환은 시각 0으로 기록되고 어느 시각에 물어도 같은 값으로 쓰입니다.
 
-### 6.6 launch 파일로 한 번에 (슬라이드 63, `팔보기.launch.py`, `b14_launch.sh`)
+### 6.6 launch 파일로 한 번에 (슬라이드 63, `arm_view.launch.py`, `b14_launch.sh`)
 
 노드를 매번 따로 띄우는 대신 5장의 launch 파일로 묶습니다.
 
@@ -902,7 +902,7 @@ base_link → link1 → link2 → link3 → link4 → link5 → link6 → tip(�
 - `DeclareLaunchArgument("rviz", default_value="true")`와 `IfCondition(LaunchConfiguration("rviz"))`: `rviz:=false`면 RViz를 띄우지 않습니다. 이 수업의 Docker에는 화면이 없어서 끕니다.
 - `joint_state_publisher`의 `zeros.joint2 = 0.7854`(45도), `zeros.joint3 = 1.0472`(60도).
 
-`b14`는 `ros2 launch ./팔보기.launch.py rviz:=false`로 띄우고 4초 뒤 노드 목록과 손끝을 봅니다. 출력입니다(원고, 슬라이드 63. 약 7초).
+`b14`는 `ros2 launch ./arm_view.launch.py rviz:=false`로 띄우고 4초 뒤 노드 목록과 손끝을 봅니다. 출력입니다(원고, 슬라이드 63. 약 7초).
 
 ```text
 /joint_state_publisher
@@ -942,7 +942,7 @@ base_link → link1 → link2 → link3 → link4 → link5 → link6 → tip(�
 - `zeros.관절`에 도를 넣음: 값은 rad입니다(30도 = 0.5236).
 - `/joint_states`에 고정 관절이 없다고 놀람: 고정 관절은 각도가 없고 `/tf_static`으로 갑니다.
 - 변환이 버퍼에 들어오기 전에 물음: `can_transform`으로 확인하거나 `timeout`을 주고, 각도를 보낸 그 시각으로 묻습니다.
-- `TransformListener`를 만들기만 하고 돌리지 않음: 노드가 spin하지 않으면 버퍼가 비어 있습니다. `tf도구.py`는 `spin_thread=True`로 따로 돌립니다.
+- `TransformListener`를 만들기만 하고 돌리지 않음: 노드가 spin하지 않으면 버퍼가 비어 있습니다. `tf_tools.py`는 `spin_thread=True`로 따로 돌립니다.
 
 ### 맞는 위키백과 문서
 
@@ -960,7 +960,7 @@ tf2를 쓰면 세 곳에서 실수가 잦습니다. 이름 순서(어느 쪽이 
 
 ### 6.7 T_A_B와 (target, source) (슬라이드 68)
 
-2장부터 변환에 `T_바닥_손끝`처럼 이름을 붙였습니다. "손끝 기준 값을 바닥 기준 값으로 바꾸는 변환", 다른 말로 "바닥에서 본 손끝의 포즈"입니다. tf2에서는 이것을 `lookup_transform("base_link", "tip", 시각)`으로 묻습니다. 이 함수의 첫째 매개변수 이름은 `target_frame`, 둘째는 `source_frame`이고, "source(손끝) 좌표계의 데이터를 target(바닥) 좌표계로 옮기는 변환"이라는 뜻입니다. 이 책의 이름과 순서가 같습니다. 같은 변환이 곳곳에서 다른 모양으로 나타납니다.
+2장부터 변환에 `T_base_tip`처럼 이름을 붙였습니다. "손끝 기준 값을 바닥 기준 값으로 바꾸는 변환", 다른 말로 "바닥에서 본 손끝의 포즈"입니다. tf2에서는 이것을 `lookup_transform("base_link", "tip", stamp)`으로 묻습니다. 이 함수의 첫째 매개변수 이름은 `target_frame`, 둘째는 `source_frame`이고, "source(손끝) 좌표계의 데이터를 target(바닥) 좌표계로 옮기는 변환"이라는 뜻입니다. 이 책의 이름과 순서가 같습니다. 같은 변환이 곳곳에서 다른 모양으로 나타납니다.
 
 | 어디서 | "A에서 본 B"를 적는 법 |
 |---|---|
@@ -975,7 +975,7 @@ tf2를 쓰면 세 곳에서 실수가 잦습니다. 이름 순서(어느 쪽이 
 
 ### 6.7 lookup_transform과 역변환, 점 옮기기 (슬라이드 69~71, `b15_names.py`)
 
-`b15`는 두관절팔에 어깨 30도, 팔꿈치 45도를 보내고, `lookup_transform("base_link", "tip")`과 순서를 바꾼 `lookup_transform("tip", "base_link")`를 묻고, 손끝 좌표계의 점 하나(손끝 앞 0.1m)를 `버퍼.transform`으로 바닥 좌표계로 옮깁니다. 출력입니다(원고 출력, 1.4초).
+`b15`는 두관절팔에 어깨 30도, 팔꿈치 45도를 보내고, `lookup_transform("base_link", "tip")`과 순서를 바꾼 `lookup_transform("tip", "base_link")`를 묻고, 손끝 좌표계의 점 하나(손끝 앞 0.1m)를 `buffer.transform`으로 바닥 좌표계로 옮깁니다. 출력입니다(원고 출력, 1.4초).
 
 ```text
 lookup_transform('base_link', 'tip')
@@ -1093,10 +1093,10 @@ $$q(s) = \frac{\sin\big((1-s)\Omega\big)}{\sin\Omega}\,q_1 + \frac{\sin(s\Omega)
 RViz(rviz2)는 URDF 모양, TF 좌표계, 카메라 영상, 레이저 점, 계획한 경로를 한 화면에 겹쳐 보는 ROS 표준 도구입니다. 창을 띄우는 프로그램이라 화면이 있는 리눅스(또는 화면을 연결한 컨테이너)에서만 뜹니다. 이 수업의 Docker에는 화면이 없어 명령과 설정만 소개했습니다.
 
 ```bash
-ros2 launch ./팔보기.launch.py                     # without rviz:=false, RViz opens too
+ros2 launch ./arm_view.launch.py                   # without rviz:=false, RViz opens too
 sudo apt install ros-lyrical-joint-state-publisher-gui
 ros2 run joint_state_publisher_gui joint_state_publisher_gui    # joint sliders
-ros2 run rviz2 rviz2 -d 팔보기.rviz                # open a saved display config
+ros2 run rviz2 rviz2 -d arm_view.rviz              # open a saved display config
 ros2 run tf2_tools view_frames                     # TF tree as a PDF (needs graphviz)
 ```
 
@@ -1107,7 +1107,7 @@ RViz에서 할 일: ① 왼쪽 위 Fixed Frame을 `base_link`로(모든 것을 �
 화면이 없어도 tf2에 모든 좌표계를 물어 파일로 저장하고 Windows에서 그리면 RViz의 TF 화면을 흉내 낼 수 있습니다.
 
 1. 컨테이너: `b19`가 예제 팔을 (30, 45, 60, 0, 45, 0)도로 보내고 좌표계 8개(`base_link`, `link1`~`link6`, `tip`)의 $T_{\text{base},\text{좌표계}}$를 물어 `arm6_tf.npy`(모양 (8, 4, 4))로 저장합니다. 작업 폴더가 `/out`이라 Windows의 `out` 폴더에 생깁니다.
-2. Windows: `out` 폴더에서 `개정/b20_tf_plot_host.py`가 왼쪽에 TF 나무(부모 → 자식 화살표, `joint1~6 (revolute → /tf)`, `tip_joint (fixed → /tf_static)`), 오른쪽에 좌표계마다 원점과 축(x 빨강, y 초록, z 파랑, 길이 0.06m)을 3차원으로 그려 `tf_tree.png`로 저장합니다.
+2. Windows: `out` 폴더에서 `revised/b20_tf_plot_host.py`가 왼쪽에 TF 나무(부모 → 자식 화살표, `joint1~6 (revolute → /tf)`, `tip_joint (fixed → /tf_static)`), 오른쪽에 좌표계마다 원점과 축(x 빨강, y 초록, z 파랑, 길이 0.06m)을 3차원으로 그려 `tf_tree.png`로 저장합니다.
 
 `b19`의 출력입니다(원고 출력).
 
@@ -1130,7 +1130,7 @@ URDF에는 바닥도 조명도 없습니다. 로봇만 적는 파일이니까요
 
 | 코드 | 하는 일 |
 |---|---|
-| `mujoco.MjSpec.from_string(URDF())` | `팔URDF.py`의 URDF를 고칠 수 있는 spec으로 읽기 |
+| `mujoco.MjSpec.from_string(URDF())` | `arm_urdf.py`의 URDF를 고칠 수 있는 spec으로 읽기 |
 | `spec.worldbody.add_light(...)`, `add_geom(type=mjGEOM_PLANE, ...)` | URDF에 없는 조명과 바닥 |
 | `for geom in spec.geoms: ...` | 원기둥만 주황으로 칠하기 |
 | `spec.body("link6").add_site(name="tip", pos=[0, 0, 0.05], ...)` | 손끝 위치를 읽을 site |
@@ -1157,7 +1157,7 @@ URDF에는 바닥도 조명도 없습니다. 로봇만 적는 파일이니까요
 
 - `lookup_transform`의 순서를 바꿈: 역변환이 와서 그럴듯하지만 틀린 위치가 나옵니다.
 - `tf2_echo` 도움말의 source/target 이름을 파이썬 순서로 오해함: 위치는 같습니다. "앞이 기준, 뒤가 대상".
-- `import tf2_geometry_msgs`를 빼먹음: `PointStamped`의 변환이 등록되지 않아 `버퍼.transform`이 동작하지 않습니다.
+- `import tf2_geometry_msgs`를 빼먹음: `PointStamped`의 변환이 등록되지 않아 `buffer.transform`이 동작하지 않습니다.
 - 같은 정적 설치를 두 곳(명령과 행렬)에 적어 놓고 한 곳만 고침(`lab27` 3번).
 - 최신 데이터보다 늦은 시각으로 물음: `ExtrapolationException`. `Time()`은 "가장 최근 것"입니다.
 - 뿌리 링크에 `inertial`: KDL 경고. 빈 뿌리 링크를 하나 더 둡니다.
@@ -1205,7 +1205,7 @@ Slerp, Interpolation, Extrapolation, Transformation matrix(동차 좌표와 역�
 
 - 책상 위 6축 팔: 무게 800 g, 가반 250 g, 작업 반경 280 mm, 반복 정밀도 ±0.5 mm, 금속 껍데기와 강철 기어, 12비트 자기 엔코더, DC 12 V 5 A, M5Stack Basic과 Atom(ESP32 둘), 500시간, -5~45 ℃.
 - 작업 반경 280 mm는 아래 DH 계산과 맞습니다. 어깨만 -90도로 두면 플랜지(flange, 6번 관절 끝의 부착면)가 앞으로 281.45 mm 나갑니다(`b24` 출력).
-- 관절 범위는 자료마다 다릅니다(보강 7). 최신 문서(Atom 펌웨어 7.3 이상)는 J1 ±168, J2 ±140, J3 ±150, J4 ±150, J5 -155~+160, J6 ±180도이고, `mycobot_ros2`의 URDF도 같습니다. pymycobot API 문서는 J2 ±135, J4 ±145이고, 2023 판 사양 페이지는 J1~J5 ±165, J6 ±179입니다. 펌웨어가 바뀌며 안전 한계를 다시 정했고 문서마다 고친 때가 다르기 때문입니다. 그래서 팔에게 직접 묻습니다(`mc.get_joint_min_angle(2)`, `mc.get_joint_max_angle(2)`). URDF의 `limit`은 정보일 뿐이고 실제로 막는 것은 펌웨어입니다. `마이코봇URDF.py`는 pymycobot 4.0.7의 값을 썼습니다.
+- 관절 범위는 자료마다 다릅니다(보강 7). 최신 문서(Atom 펌웨어 7.3 이상)는 J1 ±168, J2 ±140, J3 ±150, J4 ±150, J5 -155~+160, J6 ±180도이고, `mycobot_ros2`의 URDF도 같습니다. pymycobot API 문서는 J2 ±135, J4 ±145이고, 2023 판 사양 페이지는 J1~J5 ±165, J6 ±179입니다. 펌웨어가 바뀌며 안전 한계를 다시 정했고 문서마다 고친 때가 다르기 때문입니다. 그래서 팔에게 직접 묻습니다(`mc.get_joint_min_angle(2)`, `mc.get_joint_max_angle(2)`). URDF의 `limit`은 정보일 뿐이고 실제로 막는 것은 펌웨어입니다. `mycobot_urdf.py`는 pymycobot 4.0.7의 값을 썼습니다.
 - 구성(보강 8): PC(파이썬 pymycobot, ROS 1·2, myBlockly) → USB 직렬 → 받침의 Basic(Transponder 펌웨어, PC 명령을 그대로 전달) → 내부 직렬 → 손끝 쪽 Atom(AtomMain 펌웨어, 서보를 직접 움직임) → 서보 버스 J1~J6(엔코더로 각도를 되읽음). 기능은 자유 이동(토크를 풀고 손으로 움직임), 드래그 티칭(손으로 움직인 길을 저장해 재생), 관절 운동(각도로 명령), 직교 좌표 운동(손끝 x, y, z, 방향으로 명령, 역기구학은 팔이 계산), 무선 제어입니다.
 
 ### SO-101과 STS3215 서보 (보강 9~13)
@@ -1297,9 +1297,9 @@ $$R_z(\theta)T_z(d) = \begin{bmatrix} c_\theta & -s_\theta & 0 & 0 \\ s_\theta &
 
 $$A = \begin{bmatrix} c_\theta & -s_\theta c_\alpha & s_\theta s_\alpha & a\,c_\theta \\ s_\theta & c_\theta c_\alpha & -c_\theta s_\alpha & a\,s_\theta \\ 0 & s_\alpha & c_\alpha & d \\ 0&0&0&1 \end{bmatrix}$$
 
-입니다. `마이코봇URDF.py`의 `DH_한_줄`이 이 행렬입니다. 순기구학은 줄마다 곱합니다: $T_{\text{base,flange}} = A_1A_2\cdots A_6$. 움직이는 부분은 $\theta$뿐이고 $d, a, \alpha$, 오프셋은 고정된 부분입니다. 이것이 아래에서 URDF의 다음 관절 `origin`이 됩니다.
+입니다. `mycobot_urdf.py`의 `dh_row`가 이 행렬입니다. 순기구학은 줄마다 곱합니다: $T_{\text{base,flange}} = A_1A_2\cdots A_6$. 움직이는 부분은 $\theta$뿐이고 $d, a, \alpha$, 오프셋은 고정된 부분입니다. 이것이 아래에서 URDF의 다음 관절 `origin`이 됩니다.
 
-제조사(Elephant Robotics 문서 "myCobot 280 algorithm"의 1.1 DH Parameters)가 준 표를 표준 DH, mm로 읽습니다(`마이코봇URDF.py` 11~18행).
+제조사(Elephant Robotics 문서 "myCobot 280 algorithm"의 1.1 DH Parameters)가 준 표를 표준 DH, mm로 읽습니다(`mycobot_urdf.py` 11~18행).
 
 | 줄 | d (mm) | a (mm) | α | 오프셋 |
 |---|---|---|---|---|
@@ -1340,7 +1340,7 @@ $a$가 음수인데 왜 위로 갈까요. $a$는 "그 줄의 x축 방향"으로 
 
 수정 DH 쪽 손끝도 같은 표를 순서만 바꿔 곱해 직접 계산했고 보강 27과 같았습니다. 강사의 `그림_dh.py`(28보강 폴더)가 찍는 수정 DH 사슬은 (0, -131.22, 0) → (-110.4, -131.22, 0) → (-110.4, -131.22, 96) → (-173.8, -131.22, 96) → (-173.8, -131.22, 20.95) → (-173.8, -131.22, -24.65)로, 첫 줄부터 옆으로 눕고 손끝이 바닥 아래로 갑니다. 수정 DH는 원래 $i$번째 줄에 $\alpha_{i-1}, a_{i-1}$(앞 링크의 값)을 적는 약속이라 첫 줄의 a, α가 0이 됩니다. myCobot 표는 마지막 줄의 a, α가 0이고 첫 줄의 α가 90°라서 표준 DH 모양입니다. 표를 받으면 ① 표 모양으로 약속을 짐작하고 ② 두 방식으로 손끝을 계산하고 ③ 다른 자료(작업 반경, 라이브러리 한계)와 맞는 쪽을 고릅니다. 3장 예제 폴더에도 DH 예제(`b09_dh.py`)가 있었습니다.
 
-### 6.10 DH 표에서 URDF로 (보강 28~31, 슬라이드 90~93, `마이코봇URDF.py`, `b24_mycobot_dh.py`, `b25_mycobot_check.sh`)
+### 6.10 DH 표에서 URDF로 (보강 28~31, 슬라이드 90~93, `mycobot_urdf.py`, `b24_mycobot_dh.py`, `b25_mycobot_check.sh`)
 
 URDF 관절은 자기 축(`axis`)으로만 돌고, 그 앞에 고정된 `origin`이 붙습니다(24차시 규칙 4). DH 한 줄은 [관절 회전 · 고정 부분] 순서입니다. 같은 z축 둘레의 회전은 각을 더한 것과 같으므로 $R_z(\theta_i + o_i) = R_z(\theta_i)R_z(o_i)$이고, 고정 부분을 $F_i = R_z(o_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i)$라 하면 $A_i = R_z(\theta_i)F_i$입니다. 그러면
 
@@ -1392,7 +1392,7 @@ def next_origin(d: float, a: float, alpha: float, offset: float) -> tuple[list[f
 
 `b25`는 컨테이너에서 `python3 -c "from 마이코봇URDF import URDF; print(URDF())"`로 URDF를 `/tmp/mycobot_280.urdf`에 쓰고 `check_urdf`로 검사합니다. 출력은 원고와 슬라이드에 없습니다. 2026-12-02에 수업 컨테이너에서 돌리니 check_urdf가 통과시키고(`robot name is: mycobot_280`), `base_link → link1 → … → link6 → flange`의 한 줄 사슬을 그렸습니다. 만든 링크는 모두 비어 있어서(visual, collision, inertial 없음) 메시 없는 뼈대입니다.
 
-### 6.11 실습: 3관절 팔로 손끝 궤적 기록하기 (보강 32~39, 슬라이드 94~99, 원고 6.10, `세관절팔.urdf.xacro`, `b22_trace.py`, `b23_trace_plot_host.py`)
+### 6.11 실습: 3관절 팔로 손끝 궤적 기록하기 (보강 32~39, 슬라이드 94~99, 원고 6.10, `three_joint_arm.urdf.xacro`, `b22_trace.py`, `b23_trace_plot_host.py`)
 
 오늘 배운 것을 모아 작은 팔 하나를 처음부터 다룹니다.
 
@@ -1401,7 +1401,7 @@ def next_origin(d: float, a: float, alpha: float, offset: float) -> tuple[list[f
 3. 각도를 `/joint_states`로 발행하고(26차시) tf에서 좌표계 원점을 기록한다(27차시). 점 73개마다 2 → 3을 되풀이한다(약 18초).
 4. 기록을 `trace.csv`(out 폴더)로 저장하고, Windows에서 `b23`으로 그린다.
 
-팔(`세관절팔.urdf.xacro`)은 SO-101의 앞쪽 세 관절처럼 생겼습니다. 허리 `pan`(z축)이 방향을 돌리고, 어깨 `lift`와 팔꿈치 `elbow`(둘 다 y축)가 세로 평면에서 팔을 굽힙니다. 26차시의 `rod_link` 매크로가 질량을 인자로 받게 고쳐졌고, 관절도 `hinge` 매크로(범위까지 인자)로 만들었습니다.
+팔(`three_joint_arm.urdf.xacro`)은 SO-101의 앞쪽 세 관절처럼 생겼습니다. 허리 `pan`(z축)이 방향을 돌리고, 어깨 `lift`와 팔꿈치 `elbow`(둘 다 y축)가 세로 평면에서 팔을 굽힙니다. 26차시의 `rod_link` 매크로가 질량을 인자로 받게 고쳐졌고, 관절도 `hinge` 매크로(범위까지 인자)로 만들었습니다.
 
 | 부분 | 값 |
 |---|---|
@@ -1453,7 +1453,7 @@ def inverse_kinematics(target: np.ndarray) -> np.ndarray:
     return np.array([pan, lift, elbow])
 ```
 
-이 xacro는 막대를 z 방향으로 세워 두므로 다음 관절까지의 거리가 관절 origin의 z입니다(`xyz[2]`). 그래서 xacro 인자로 길이를 바꿔도 역기구학이 따라갑니다. 반면 `어깨_높이` 0.1은 코드에 직접 적었으므로, xacro의 `pan`·`lift` origin z를 바꾸면 여기도 고쳐야 합니다.
+이 xacro는 막대를 z 방향으로 세워 두므로 다음 관절까지의 거리가 관절 origin의 z입니다(`xyz[2]`). 그래서 xacro 인자로 길이를 바꿔도 역기구학이 따라갑니다. 반면 `SHOULDER_HEIGHT` 0.1은 코드에 직접 적었으므로, xacro의 `pan`·`lift` origin z를 바꾸면 여기도 고쳐야 합니다.
 
 기록: 목표마다 역기구학 → `관절_보내기`(발행하고 그 시각을 받음) → 좌표계 다섯(`base_link`, `shoulder_link`, `upper_arm`, `forearm`, `tip`)의 원점을 TF로 받아 한 줄에 적습니다. 한 줄 = 각도 3 + 원점 5×3 = 18칸. 팔 전체 모양을 그리려고 손끝 말고도 원점을 다 기록합니다. 끝에 같은 각도로 URDF 순기구학도 계산해 TF와 비교합니다. `b22`의 출력입니다(원고, 보강 39. 2026-12-02 컨테이너 실행도 같습니다).
 
@@ -1469,7 +1469,7 @@ tf 손끝과 URDF 순기구학의 최대 차이: 2.2e-16 m
 
 허리 범위 ±21.3도는 계산으로도 나옵니다. 받침에서 원을 볼 때 허리 각도가 가장 큰 곳은 원에 접하는 선의 방향이라 $\sin\varphi_{\max} = r/d = 0.08/0.22$, $\varphi_{\max} = 21.3°$입니다. 링크 길이와 상관없고, 반지름 0.15면 43.0도, 0.18이면 54.9도입니다.
 
-`개정/b23_trace_plot_host.py`는 `trace.csv`를 읽어 세 칸을 그립니다(보강 39 그림. 이 PC에서 만든 `trace.csv`로 그려 확인). 왼쪽은 12걸음마다의 팔 모양(회색)과 손끝 궤적(빨강)을 3차원으로, 가운데는 위에서 본 손끝(중심 (0.22, 0), 반지름 0.08m의 원, 검은 네모가 받침), 오른쪽은 걸음마다 발행한 `pan`, `lift`, `elbow` 각도입니다. 손끝이 받침에서 가장 가까운 점(0.14m, 걸음 36)을 지날 때 팔꿈치가 가장 크게 굽고(134.3도), 가장 먼 점(0.30m, 걸음 0)에서 가장 펴집니다(73.8도). 허리는 원의 위쪽 절반에서 +, 아래쪽 절반에서 -로 돕니다. 손끝으로는(작업 공간, task space) 단순한 원인데 관절 공간(joint space)에서는 복잡한 곡선입니다. 3장 3.1절의 두 공간을 다시 눈으로 본 것입니다.
+`revised/b23_trace_plot_host.py`는 `trace.csv`를 읽어 세 칸을 그립니다(보강 39 그림. 이 PC에서 만든 `trace.csv`로 그려 확인). 왼쪽은 12걸음마다의 팔 모양(회색)과 손끝 궤적(빨강)을 3차원으로, 가운데는 위에서 본 손끝(중심 (0.22, 0), 반지름 0.08m의 원, 검은 네모가 받침), 오른쪽은 걸음마다 발행한 `pan`, `lift`, `elbow` 각도입니다. 손끝이 받침에서 가장 가까운 점(0.14m, 걸음 36)을 지날 때 팔꿈치가 가장 크게 굽고(134.3도), 가장 먼 점(0.30m, 걸음 0)에서 가장 펴집니다(73.8도). 허리는 원의 위쪽 절반에서 +, 아래쪽 절반에서 -로 돕니다. 손끝으로는(작업 공간, task space) 단순한 원인데 관절 공간(joint space)에서는 복잡한 곡선입니다. 3장 3.1절의 두 공간을 다시 눈으로 본 것입니다.
 
 ### 직접 실행 (보강 40, 슬라이드 100, `lab28.py`)
 
@@ -1515,7 +1515,7 @@ $$\rho_{\max} = \sqrt{0.38^2 - 0.05^2} = 0.377\ \text{m}$$
 
 ### 확인 문제 (보강 43, 슬라이드 103)
 
-"xacro 인자로 위팔 길이를 0.25m로 바꿨습니다. 역기구학 코드가 저절로 따라온 이유는?" 답은 "나: 역기구학이 링크 길이를 펼친(expand) URDF에서 읽어서"입니다. 설계 교훈: 로봇의 치수는 URDF 한 곳에만 적고 나머지는 거기서 읽습니다. 이 실습에서 이 교훈을 어긴 곳이 하나 있는데, 손으로 적은 `어깨_높이 = 0.1`입니다.
+"xacro 인자로 위팔 길이를 0.25m로 바꿨습니다. 역기구학 코드가 저절로 따라온 이유는?" 답은 "나: 역기구학이 링크 길이를 펼친(expand) URDF에서 읽어서"입니다. 설계 교훈: 로봇의 치수는 URDF 한 곳에만 적고 나머지는 거기서 읽습니다. 이 실습에서 이 교훈을 어긴 곳이 하나 있는데, 손으로 적은 `SHOULDER_HEIGHT = 0.1`입니다.
 
 ### 자주 하는 실수 (28차시)
 
@@ -1526,7 +1526,7 @@ $$\rho_{\max} = \sqrt{0.38^2 - 0.05^2} = 0.377\ \text{m}$$
 - 사양 숫자를 조건 없이 읽음: 가반하중은 가장 멀리 뻗은 자세 기준, 반복 정밀도는 정확도와 다릅니다. 정지 토크는 오래 낼 수 없습니다.
 - URDF의 limit이 지켜질 거라고 믿음: 아무도 대신 막아 주지 않습니다.
 - `arccos`가 한쪽 해만 준다는 것을 잊음, 그리고 `clip`이 닿지 않는 목표를 조용히 바꾼다는 것을 잊음: 벗어난 거리를 따로 검사해야 합니다(`lab28`의 1mm 검사).
-- 치수를 코드에 다시 적음: `어깨_높이`처럼 xacro를 바꿀 때 함께 고쳐야 합니다.
+- 치수를 코드에 다시 적음: `SHOULDER_HEIGHT`처럼 xacro를 바꿀 때 함께 고쳐야 합니다.
 - 0도의 뜻을 확인하지 않음: SO-101은 보정 파일마다 0도 자세가 다릅니다.
 
 ### 맞는 위키백과 문서
@@ -1654,15 +1654,15 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 
 24차시
 
-- `개정/b00_docker_run_windows.ps1`: Windows PowerShell에서 `out` 폴더를 만들고 `docker run`으로 예제(`.py`는 `python3`, `.sh`는 `bash`)를 돌리는 명령 모음. 실행 안 함.
+- `revised/b00_docker_run_windows.ps1`: Windows PowerShell에서 `out` 폴더를 만들고 `docker run`으로 예제(`.py`는 `python3`, `.sh`는 `bash`)를 돌리는 명령 모음. 실행 안 함.
 - `b01_first_urdf.py`: 링크 둘·관절 하나짜리 URDF 글을 `urdf_parser_py`로 읽어 3장 목록 한 줄과 비교. 직접, 컨테이너.
-- `두관절팔.urdf`: 2링크 팔(위팔 0.4m, 아래팔 0.3m, 어깨 높이 0.05m)과 받침, 손끝 빈 링크. visual·collision·inertial 포함.
-- `b02_check_urdf.sh`: `check_urdf 두관절팔.urdf`. 컨테이너.
+- `two_link_arm.urdf`: 2링크 팔(위팔 0.4m, 아래팔 0.3m, 어깨 높이 0.05m)과 받침, 손끝 빈 링크. visual·collision·inertial 포함.
+- `b02_check_urdf.sh`: `check_urdf two_link_arm.urdf`. 컨테이너.
 - `b03_parse.py`: 뿌리, 사슬, 링크마다 요소와 질량, 관절마다 종류·위치·축·범위. 직접, 컨테이너.
 - `b04_urdf_mistakes.py`: 틀린 URDF 셋을 check_urdf와 urdf_parser_py에 넣어 비교. urdf_parser_py 쪽만 직접, 전체는 컨테이너.
 - `b05_rpy_check.py`: rpy (10, 20, 30)도를 URDF와 static_transform_publisher로 보내 tf2의 회전을 후보 셋과 비교. 컨테이너(노트 단계에서는 행렬 비교만 재현).
 - `lab24.py`: (1) elbow의 axis를 지운 팔의 손끝, (2) rpy (90, 0, 90)도의 축. 컨테이너(노트 단계에서는 계산 재현).
-- `회전도구.py`: `Rx`, `Ry`, `Rz`, `깔끔`. 3장 파일과 같음.
+- `rotation_tools.py`: `Rx`, `Ry`, `Rz`, `clean`. 3장 파일과 같음.
 
 25차시
 
@@ -1670,20 +1670,20 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 - `b07_mujoco_urdf_host.py`: MuJoCo로 URDF 읽기, `fusestatic`·`discardvisual`, inertial을 빼면 0.785kg. 직접.
 - `b08_inertia_matters_host.py`: inertial만 다른 팔 셋에 0.2N·m를 1초. 직접.
 - `lab25_host.py`: 토크 0.4N·m, 아래팔 0.6kg. 직접.
-- `팔도구.py`: 3장 기구학 도구(`변환`, `역변환`, `이동`, `축_회전`, `예제_팔`, `순기구학`). 3장 파일과 같음.
-- `팔URDF.py`: `예제_팔` 목록 → URDF 글(86줄). `b09`, `b11`, `b21`이 씀.
-- `urdf기구학.py`: `원점_변환`, `관절_움직임`, `URDF_순기구학`. robot_state_publisher가 하는 일을 파이썬으로.
+- `arm_tools.py`: 3장 기구학 도구(`transform`, `inverse_transform`, `translation`, `axis_rotation`, `EXAMPLE_ARM`, `forward_kinematics`). 3장 파일과 같음.
+- `arm_urdf.py`: `EXAMPLE_ARM` 목록 → URDF 글(86줄). `b09`, `b11`, `b21`이 씀.
+- `urdf_kinematics.py`: `origin_transform`, `joint_motion`, `urdf_forward_kinematics`. robot_state_publisher가 하는 일을 파이썬으로.
 - `b09_arm_urdf.py`: URDF 순기구학과 3장 순기구학, 자세 100개에서 차이 0. 직접, 컨테이너.
 
 26차시
 
-- `예제팔.urdf.xacro`: 6자유도 예제 팔의 xacro판(`rod_link`, `segment` 매크로, `tool_length` 인자).
+- `example_arm.urdf.xacro`: 6자유도 예제 팔의 xacro판(`rod_link`, `segment` 매크로, `tool_length` 인자).
 - `b10_xacro.sh`: 펼치기, 줄 수, `joint3`, check_urdf, `tool_length:=0.12`. xacro 부분만 직접, 전체는 컨테이너.
 - `b11_xacro_same.py`: xacro판과 파이썬판 비교(관성 차이 3.3e-09). 직접(PyPI xacro), 컨테이너(ROS xacro).
 - `b12_rsp.sh`: robot_state_publisher와 joint_state_publisher를 뒤에서 띄우고 토픽, `/joint_states`, `tf2_echo`. 컨테이너.
-- `tf도구.py`: `상태_발행기`, `팔연결`(`관절_보내기`, `변환`), `연결`, `행렬로`. 컨테이너(이 파일을 쓰는 예제로).
+- `tf_tools.py`: `state_publisher`, `ArmClient`(`send_joints`, `lookup`), `connect`, `to_matrix`. 컨테이너(이 파일을 쓰는 예제로).
 - `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개 4.4e-16, 좌표계 나무. 컨테이너(5.6e-16. 노트 단계에서는 순기구학으로 재현).
-- `팔보기.launch.py`: xacro → robot_state_publisher, joint_state_publisher, (RViz)를 한 번에.
+- `arm_view.launch.py`: xacro → robot_state_publisher, joint_state_publisher, (RViz)를 한 번에.
 - `b14_launch.sh`: `rviz:=false`로 launch하고 손끝 (0.599, 0, 0.309). 컨테이너(노트 단계에서는 순기구학으로 재현).
 - `lab26.py`: `tool_length` 0.12의 손끝, 두관절팔 (90, -90)도. 컨테이너(노트 단계에서는 재현).
 
@@ -1700,10 +1700,10 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 
 28차시
 
-- `마이코봇URDF.py`: myCobot 280의 DH 표 → URDF(`DH_한_줄`, `DH_순기구학`, `다음_원점`, `URDF`).
+- `mycobot_urdf.py`: myCobot 280의 DH 표 → URDF(`dh_row`, `dh_forward_kinematics`, `next_origin`, `URDF`).
 - `b24_mycobot_dh.py`: DH와 URDF의 4×4 차이(자세 1000개 1.9e-11), 세 자세의 손끝. 직접, 컨테이너.
 - `b25_mycobot_check.sh`: 만든 URDF를 `/tmp/mycobot_280.urdf`로 쓰고 check_urdf. 컨테이너.
-- `세관절팔.urdf.xacro`(와 `개정/` 사본): 3관절 팔(pan, lift, elbow), 인자 `upper`, `fore`.
+- `three_joint_arm.urdf.xacro`(와 `revised/` 사본): 3관절 팔(pan, lift, elbow), 인자 `upper`, `fore`.
 - `b22_trace.py`: 원 위 73점의 역기구학 → 발행 → TF 기록 → `trace.csv`. 컨테이너(노트 단계에서는 순기구학으로 대체).
 - `b23_trace_plot_host.py`(원본, 개정): 팔과 손끝 궤적, 위에서 본 손끝, 관절 각도 → `trace.png`. 개정판 직접(대체 입력으로). 영문판은 컨테이너의 `b22`가 기록한 입력으로도 같은 그림.
 - `lab28.py`: 원의 반지름과 xacro 인자를 바꿔 기록, 벗어난 점과 관절 최대각. 컨테이너(세 경우. 노트 단계에서는 재현).
@@ -1711,7 +1711,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 
 그 밖
 
-- `개정/그림_만들기.py`, `개정/그림_만들기2.py`, `개정/fig/f16_collision_먼저.png`: 강사의 슬라이드 그림 도구(F1~F16). 실행 안 함(F4, F16 계산만 재현).
+- `revised/make_figures.py`, `revised/make_figures2.py`, `개정/fig/f16_collision_먼저.png`: 강사의 슬라이드 그림 도구(F1~F16). 실행 안 함(F4, F16 계산만 재현).
 - `주제 선정 가이드라인.md`: 팀 프로젝트 주제 선정 안내. 이 장 밖.
 
 ## 스스로 점검 문제
@@ -1743,8 +1743,8 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 17. robot_state_publisher가 `/tf`와 `/tf_static`에 각각 보내는 것은? `/joint_states`에 `tip_joint`가 없는 이유는?
 18. `tf2_echo`가 찍은 쿼터니언 (0, 0, 0.609, 0.793)이 z축 75도 회전인 이유를 식으로 보이세요.
 19. xacro 결과를 명령줄 `-p robot_description:=...`로 넘기면 왜 실패하나요? 대신 무엇을 쓰나요?
-20. `관절_보내기`가 같은 각도를 되풀이해 보내는 이유와, 돌려받은 시각으로 묻는 이유는?
-21. `팔보기.launch.py`의 처음 각도(joint2 45도, joint3 60도)에서 손끝 (0.599, 0, 0.309)를 손으로 구하세요.
+20. `send_joints`가 같은 각도를 되풀이해 보내는 이유와, 돌려받은 시각으로 묻는 이유는?
+21. `arm_view.launch.py`의 처음 각도(joint2 45도, joint3 60도)에서 손끝 (0.599, 0, 0.309)를 손으로 구하세요.
 
 27차시
 
@@ -1784,7 +1784,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 13. 두 함수가 같은 곱셈을 같은 순서로 하고(`이동 @ 축_회전`), `rpy`가 0이라 곱해지는 회전이 정확한 단위 행렬이며, 같은 로드리게스 함수를 쓰기 때문입니다. 부동소수점 결과까지 같습니다.
 14. property는 이름 붙인 상수, macro는 매개변수를 받는 XML 덩어리, arg는 명령줄에서 바꾸는 값입니다. `${radius}`는 펼칠 때 property와 매개변수로 식을 계산하고, `$(arg tool_length)`는 명령줄 인자(없으면 기본값)를 글자 그대로 끼웁니다.
 15. 줄 수는 190으로 그대로입니다. 손끝은 (0.478, 0.276, 0.248)에서 (0.508, 0.293, 0.187)로, 도구 방향(손끝 z축)을 따라 0.07m 나갑니다(차이 (0.030, 0.017, -0.061), 길이 0.070m).
-16. 파이썬판(`팔URDF.py`)이 관성을 유효 숫자 여섯 자리(`:.6g`)로 적었기 때문입니다. `link3`의 `iyy`가 0.00265417 대 0.002654166666…으로 3.3e-09 차이입니다.
+16. 파이썬판(`arm_urdf.py`)이 관성을 유효 숫자 여섯 자리(`:.6g`)로 적었기 때문입니다. `link3`의 `iyy`가 0.00265417 대 0.002654166666…으로 3.3e-09 차이입니다.
 17. `/tf`에는 움직이는 관절의 "부모 기준 자식" 변환을 각도가 올 때마다, `/tf_static`에는 고정 관절의 변환을 한 번 보냅니다. `tip_joint`는 고정 관절이라 각도가 없습니다.
 18. 단위 축 $\mathbf u$ 둘레 $\theta$ 회전의 쿼터니언은 $(\mathbf u\sin\frac{\theta}{2}, \cos\frac{\theta}{2})$입니다. $\mathbf u = z$, $\theta = 75°$면 $(0, 0, \sin37.5°, \cos37.5°) = (0, 0, 0.609, 0.793)$이고, ROS는 x, y, z, w 순서로 찍습니다.
 19. xacro가 붙인 머리 주석에 `|` 같은 글자가 있어서 명령줄 파라미터 해석이 "Couldn't parse parameter override rule"로 실패하고 노드가 죽습니다. 파라미터 파일(`--params-file`)이나 launch의 `ParameterValue(Command([...]), value_type=str)`를 씁니다.
@@ -1794,7 +1794,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 23. 역행렬을 $\begin{bmatrix} R' & \mathbf p' \\ \mathbf 0^\top & 1\end{bmatrix}$로 놓고 곱하면 $R'R = I$, $R'\mathbf p + \mathbf p' = \mathbf 0$이라 $R' = R^\top$, $\mathbf p' = -R^\top\mathbf p$입니다. (30, 45)도에서 $R = R_z(75°)$, $\mathbf p = (0.424, 0.490, 0.05)$라 이동 부분은 $(-0.583, 0.283, -0.05)$입니다.
 24. tf2는 물을 때마다 그 시각의 변환들을 나무를 따라 곱합니다. 동적 사슬(그 시각의 `link6` 포즈)에 정적 변환(어느 시각에나 같은 값)을 곱하므로 카메라가 손목을 따라갑니다.
 25. $s = 0.6$이라 54도, 손끝 $0.5(\cos54°, \sin54°) = (0.294, 0.405)$입니다. 2.2초는 기록보다 늦어서 미래 외삽 오류(`ExtrapolationException`)가 납니다.
-26. robot_state_publisher가 그 관절의 변환을 보내지 않으므로 tf2는 그 아래 좌표계를 이을 수 없어 `ConnectivityException`(같은 나무가 아님)을 냅니다. `URDF_순기구학`은 `관절값.get(이름, 0.0)`이라 조용히 0도로 계산합니다.
+26. robot_state_publisher가 그 관절의 변환을 보내지 않으므로 tf2는 그 아래 좌표계를 이을 수 없어 `ConnectivityException`(같은 나무가 아님)을 냅니다. `URDF_순기구학`은 `joint_values.get(name, 0.0)`이라 조용히 0도로 계산합니다.
 27. robot_state_publisher가 KDL 경고("The root link ... has an inertia specified in the URDF, but KDL does not support a root link with an inertia")를 남기고 뿌리의 질량을 무시합니다. 질량 없는 빈 링크(`world`)를 뿌리로 하나 더 두고 `base_link`를 고정 관절로 붙입니다.
 28. 같은 무게라도 관절 토크 $\tau = mgr$가 거리에 비례해 커지므로 가장 불리한(가장 멀리 뻗은) 자세로 정합니다. $0.25\times9.81\times0.28 = 0.69$ N·m입니다.
 29. $360°/4096 = 0.088° = 0.00153$ rad, $0.407\times0.00153 = 0.62$ mm입니다.

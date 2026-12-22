@@ -1,6 +1,6 @@
 # depth 상태: 10.6절 깊이 모호성 그림 풀이 (수업 예제 b11_depth_ambiguity.py)
 
-갱신 2026-12-02. 단계 `depth:build`와 `depth:check` 완료. 검사 단계가 따로 다시 계산하고 고친 뒤, 새 비공개 아티팩트로 게시했습니다(아래 "depth:check" 절과 그 안의 "게시"). 주소는 https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ 이고 `published.json`에도 있습니다. 사이트(`SP/site`)와 `robotics/published.json`은 건드리지 않았습니다.
+갱신 2026-12-15: 단계 `pages:en`이 코드 이름이 영문판의 것임을 2절과 6절에 적었습니다(아래 절 "영문판 이름"). 그 전 갱신 2026-12-02. 단계 `depth:build`와 `depth:check` 완료. 검사 단계가 따로 다시 계산하고 고친 뒤, 새 비공개 아티팩트로 게시했습니다(아래 "depth:check" 절과 그 안의 "게시"). 주소는 https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ 이고 `published.json`에도 있습니다. 사이트(`SP/site`)와 `robotics/published.json`은 건드리지 않았습니다.
 
 ## 만든 것
 
@@ -182,6 +182,16 @@
 ### 사이트에 합류 (2026-12-02, site:joinC)
 
 - 사이트 "로봇 수업 자습서"의 판 32(`1796209718-333f`)에 `depth/index.html`로 들어갔습니다. "장별 자습"의 10장 뒤에 있고, 10장 10.6절의 함께 보기 상자가 이 페이지로 옵니다. `depth.html`과 그 원본은 고치지 않았고, 이 페이지의 artifact에도 게시하지 않았습니다. 사이트 사본에 더해진 것은 사이트의 막대, 함께 보기 상자 셋, 사이트 스크립트뿐입니다. 사이트 사본에 `check/drive.js`와 `check/controls.js`를 돌린 결과는 `FAILURES: []`, `console messages: []`였습니다. 기록은 `SP/site/STATE.md`의 "site:joinC"에 있습니다.
+
+## 영문판 이름 (`pages:en`, 2026-12-15)
+
+학습자의 말(2026-12-14): "한글 소스코드를 업계 관례에 맞는 영문자로 번역". 이 페이지의 코드(6절)는 처음부터 영문판(`robotics/en/10-human-pose/b11_depth_ambiguity.py`)이었습니다. 이 단계는 글만 고쳤고, 숫자와 표시(`{{...}}`), `data.json`, `gen_data.py`, `build.py`, `page.js`, 검사 스크립트는 그대로입니다(본문의 표시 목록이 바뀌기 전과 같음을 확인했습니다).
+
+- `content/02-ray.html`: 페이지의 첫 코드 이름 `ray` 옆에 "이 페이지의 코드와 함수 이름은 영문판(English rewrite)의 것입니다. 영문판은 교재 코드의 한국어 이름을 영어로 바꾼 판이고, 찍는 숫자는 수업 판과 같습니다. 수업 판에서 이 함수의 이름은 "광선"입니다."를 더했습니다.
+- `content/06-code.html`: 수업 판 이름 둘(광선, 길이로_찾기)을 `<code>`에서 따옴표로 옮겼습니다. `<code>`에는 영문판 이름만 남습니다.
+- `content/05-class.html`: 출력 상자는 수업 판의 한국어 출력 다섯 줄 그대로입니다. 교안 80쪽, 원고 10.6절의 출력과 같다는 설명 뒤에 "6절의 영문판은 같은 숫자를 영어로 찍습니다."를 더했습니다. 영문판의 출력으로 바꾸지 않은 까닭: 그 출력은 `data.json`의 `output.english`에 이미 있지만, `build.py`는 `{{output:class}}`만 채웁니다. 일반 경로 `{{output.english}}`로 채우면 `check/compare.py`가 대응 없는 표시 하나를 세어 FAILED로 끝납니다. 두 파일은 이 단계의 쓰기 범위 밖입니다. 바꾸려면 `build.py`의 그 분기를 `if body.startswith("output:"): return html.escape(data["output"][body[7:]].rstrip("\n"), quote=False)`로 넓히고 `05-class.html`에서 `{{output:english}}`를 쓰면 됩니다(`compare.py`는 `output:` 표시를 건너뜁니다). 영문판의 셋째와 넷째 줄은 수업 판보다 길어서 1280 px에서도 상자 안에서 옆으로 넘깁니다(이 단계가 헤드리스 Edge로 시험해 본 것, 다섯 줄이 그려지고 빈 줄은 생기지 않았습니다). 넘기는 상자는 `page.js`가 키보드로 닿게 합니다.
+- 검사: `build.py` OK(`depth.html` 137,221바이트), `node test_depth.js` 463개 통과(ALL CHECKS PASSED), `node check/all_pairs.js` OK.
+- 남은 것: 사이트 사본(`site/out/depth/index.html`)은 다시 만들지 않았습니다. 사이트를 맡은 단계가 `build_site.py depth`로 다시 만들고 게시합니다. 이 페이지의 artifact(2026-12-02)는 그대로입니다.
 
 ## 알려 둔 한계
 

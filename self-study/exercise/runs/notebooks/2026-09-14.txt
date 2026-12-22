@@ -1,5 +1,6 @@
 # docs/2026-09-14.ipynb
 # run: every code cell in order in one process (scratch copy; cwd = docs/, ../src on sys.path, network blocked); sample input: [['화씨온도: ', '77'], ['원반의 갯수를 입력하세요!(종료 : 0): ', '3']]
+# kernel run 2026-12-15: EXS/env (Python 3.14.10, IPython 9.17.1, ipykernel 7.4.0, numpy 2.5.3, pandas 3.0.6, matplotlib 3.11.2) through nbclient 0.11.0, one kernel per notebook, same copy, input and network rules; same as saved: 31 of 40 code cells (the run above: 28). A cell whose kernel output differs from the run above in more than digits, or compares differently with the saved output, has a '### kernel' part.
 
 ## cell 0 [ok] compare=differs
 ### saved
@@ -142,6 +143,10 @@ okay to put different types of variables in it
 okay to put different types of variables in it
 {'input_': <class 'str'>, 'return': <class 'str'>}
 
+### kernel compare=same why=ipython_display
+okay to put different types of variables in it
+{'input_': str, 'return': str}
+
 ## cell 9 [ok] compare=same
 ### saved
 밥: 현미밥
@@ -270,6 +275,11 @@ All Rights Reserved., 'credits': Thanks to CWI, CNRI, BeOpen, Zope Corporation, 
 Foundation, and a cast of thousands for supporting Python
 development.  See www.python.org for more information., 'license': Type license() to see the full license text, 'help': Type help() for interactive help, or help(object) for help about object.}, 'my_add_with_default': <function my_add_with_default at 0x00000250F356A820>, 'x': 7, 'y': -5, 'fahrenheit_2_celsius': <function fahrenheit_2_celsius at 0x00000250F356A980>, 'fahrenheit': 77, 'my_add': <function my_add at 0x00000250F356AA30>, 'dollar_to_won': <function dollar_to_won at 0x00000250F356A770>, 'is_break': True, 'a': 1, 'b': 2, 'test_return': <function test_return at 0x00000250F356AAE0>, 'i': 9, 'out_str': '0 1 2 3 4 5 6 7 8 9 ', 'str_spacer': <function str_spacer at 0x00000250F36B2FB0>, 'spaced_out': '0 1 2 3 4 5 6 7 8 9', 'c': 3, 'type_hint': <function type_hint at 0x00000250F36B3E20>, 'for_real': 'okay to put different types of variables in it', 'menu_teller': <function menu_teller at 0x00000250F36C4250>, 'keyword_packing': <function keyword_packing at 0x00000250F36C40F0>, 'outer': <function outer at 0x00000250F36C4BF0>, 'f': <function outer.<locals>.inner at 0x00000250F36C4040>, 'make_counter': <function make_counter at 0x00000250F36B3ED0>, 'c1': <function make_counter.<locals>.counter at 0x00000250F36C43B0>, 'calculator': <function calculator at 0x00000250F36C4510>, 'power_base': <function power_base at 0x00000250F36C4300>, 'square': <function power_base.<locals>.raise_to_power at 0x00000250F36C45C0>, 'cube': <function power_base.<locals>.raise_to_power at 0x00000250F36C4720>, 'make_coupon': <function make_coupon at 0x00000250F36C47D0>, 'coupon10': <function make_coupon.<locals>.apply_discount at 0x00000250F36C4880>, 'coupon25': <function make_coupon.<locals>.apply_discount at 0x00000250F36C4930>, 'func': <function func at 0x00000250F36C49E0>}
 
+### kernel compare=differs why=ipython_namespace
+{'__name__': '__main__', '__doc__': 'Automatically created module for IPython interactive environment', '__package__': None, '__loader__': None, '__spec__': None, '__builtin__': <module 'builtins' (built-in)>, '__builtins__': <module 'builtins' (built-in)>, '_ih': ['', 'def my_add_with_default(a, b, c = 3): # 기본 전달 인자는 뒤로\n    print(f"a: {a}, b: {b}, c: {c}")\n    return a + b + c, a - b - c\n\nprint(my_add_with_default(1, 2, 4))\nx, y = my_add_with_default(1, 2, 4)\nprint("*" * 40)\nprint(my_add_with_default(c=4, a=1, b=2))\n\ndef fahrenheit_2_celsius(f):\n    return (f - 32) * 5 / 9\nfahrenheit = int(input("화씨온도: "))\nprint(f"섭씨온도: {fahrenheit_2_celsius(fahrenheit)}")\n\ndef my_add(a: int, b: int) -> int:\n    return a + b\nprint(my_add(a=3, b=7))', 'def dollar_to_won(dollar, dwrate = 1200, bank_ggulgguk = 0.5): # 기본 전달 인자가 있는 것들은 뒤로\n    my_won = dollar * dwrate * (1 - bank_ggulgguk / 100)\n    return f"${dollar} = {my_won:.2f}원"\n\ndollar_to_won(100)', '# 함수를 쓰지 않았을 때 중첩문을 한 방에 빠져나가기\nis_break = False\na = 0\nwhile 1:\n    print(f"a = {a}")\n    a += 1\n    b = 0\n    while 1:\n        print(f"b = {b}")\n        b += 1\n        if b > 3:\n            is_break = True\n            break\n    if is_break:\n        break', '# 함수 return으로 중첩문 바로 종료시키기\ndef test_return():\n    a = 0\n    while 1:\n        print(f"a = {a}")\n        a += 1\n        b = 0\n        while 1:\n            print(f"b = {b}")\n            b += 1\n            if b > 3:\n                return\ntest_return()', 'help(print)', 'for i in range(10):\n    print(i, i, i, sep="---")', 'out_str = ""\nfor i in range(10):\n    out_str += str(i) + " "\nprint(out_str)\nprint(len(out_str))\n\nprint("*" * 40)\n\ndef str_spacer(input_str: str) -> str:\n    try:\n        out_str = ""\n        for single_char in input_str:\n            out_str += single_char + " "\n        return out_str[:-1] # 마지막 공백 소거\n    except:\n        print("input must be string")\n        return None\n    else:\n        print("else")\n    finally:\n        print("finally")\n\nspaced_out = str_spacer("0123456789")\nprint(spaced_out)\nprint(len(spaced_out))', 'try:\n    print("try")\n    a, b, c = 0, 2, 3\n    print(a, b, c)\n    d = b + c / a\nexcept ZeroDivisionError:\n    print("예외 발생하면")\nelse:\n    print("예외가 없으면")\nfinally:\n    print("finally")', 'def type_hint(input_: str) -> str:\n    return "okay to put different types of variables in it"\n\nfor_real = type_hint(123)\nprint(for_real)\n\ntype_hint.__annotations__ # {\'input_\': str, \'return\': str}', 'def menu_teller(rice: str, main_dish: str, *side_dishes): # 기본 전달 인자와 같이 *로 packing하는 파라미터도 뒷쪽으로 몰아넣어야 함\n    print(f"밥: {rice}")\n    print(f"메인: {main_dish}")\n\n    if side_dishes:\n        print("---반찬---")\n        for side in side_dishes:\n            print(side)\n\nmenu_teller("현미밥", "참치밥전")\nmenu_teller("현미밥", "참치밥전", "김치", "마늘장아찌")\n\nprint("*" * 40)\n\ndef keyword_packing(**kwargs):\n    print(kwargs)\n    print(type(kwargs))\n\nkeyword_packing(dictionary_key = "dictionary_value", hello = "world")', 'def menu_teller(rice: str, main_dish: str, *sides: tuple, **desserts: dict) -> None:\n    print(type(sides))\n    print(type(desserts))\n\n    print(rice)\n    print(main_dish)\n    print("----")\n    for side in sides:\n        print(side)\n\n    for part, dessert in desserts.items():\n        print(part, dessert)\n\nmenu_teller("김밥", "단무지", "김치", 마실것="아아", 씹을것="사탕")', 'def outer(): # 외부 함수는 내부 함수에 접근할 수 없습니다.\n    x = 10\n\n    def inner(): #내부 함수는 외부함수의 메모리를 복사하여 가짐.\n        print(f"x는 {x}입니다.") # 외부 함수의 변수나 매개변수에 접근해서 사용이 가능\n        # LEGB 규칙 중 E인 enclosed에 해당\n    return inner\n\nf = outer()\nprint(f())\n\nprint(dir(outer())) # __closure__', 'def make_counter():\n    count = 0\n\n    def counter():\n        nonlocal count #중첩함수 내부에서 바깥(Enclosing) 함수의 변수를 수정할 때 사용 # nonlocal 없이는 바깥 변수는 읽기만 가능하고, 쓰면 새로운 지역변수가 생김 # nonlocal은 LEGB의 E(Enclosing) 범위의 바인딩을 명시적으로 수정함\n        count += 1\n        return count\n\n    return counter\n\nc1 = make_counter()\nprint(c1())\nprint(c1())', 'def calculator(x: int):\n    def operate(y, op="+"):\n        if op == "+":\n            return x + y\n        elif op == "-":\n            return x - y\n        elif op == "*":\n            return x * y\n        elif op == "/":\n            return x / y\n        else:\n            return "지원하지 않는 연산입니다"\n    return operate\n\nf = calculator(10)\nprint(f(5))\nprint(f(3, "*"))\nprint(f(2, "-"))\nprint(f(4, "/"))', 'def power_base(base):\n    def raise_to_power(exp):\n        return base ** exp\n    return raise_to_power\n\nf = power_base(3)\nprint(f(2))\nprint(f(4))\n\nsquare = power_base(2)\ncube = power_base(3)\n\nprint(square(5))\nprint(cube(2))', 'def make_coupon(discount_rate):\n    def apply_discount(price):\n        return price * (1 - discount_rate)\n    return apply_discount\n\ncoupon10 = make_coupon(0.1)\ncoupon25 = make_coupon(0.25)\n\nprint(coupon10(10000))\nprint(coupon25(10000))', 'def func():\n    global a # 스코프 바깥 객체와 연결\n    a += 10\n    print(a)\n\na = 10\nfunc()\nprint(a)', 'def outer():\n    count = 0\n\n    def inner():\n        nonlocal count # 중첩함수 내부에서 바깥(Enclosing) 함수의 변수를 수정할 때 사용 # nonlocal 없이는 바깥 변수는 읽기만 가능하고, 쓰면 새로운 지역변수가 생김 # nonlocal은 LEGB의 E(Enclosing)\n        count += 1\n        return count\n\n    return inner\n\nf = outer()\nprint(f())\nprint(f())', "a = 1\nprint(globals()) # 끝 부분에 '_i33': 'a = 1\\nprint(globals())'"], '_oh': {2: '$100 = 119400.00원', 9: {'input_': <class 'str'>, 'return': <class 'str'>}}, '_dh': [WindowsPath('<사본>/docs')], 'In': ['', 'def my_add_with_default(a, b, c = 3): # 기본 전달 인자는 뒤로\n    print(f"a: {a}, b: {b}, c: {c}")\n    return a + b + c, a - b - c\n\nprint(my_add_with_default(1, 2, 4))\nx, y = my_add_with_default(1, 2, 4)\nprint("*" * 40)\nprint(my_add_with_default(c=4, a=1, b=2))\n\ndef fahrenheit_2_celsius(f):\n    return (f
+[... 6996 characters left out in this file ...]
+_to_won': <function dollar_to_won at 0x0000022F2175CA90>, '_2': '$100 = 119400.00원', '_i3': '# 함수를 쓰지 않았을 때 중첩문을 한 방에 빠져나가기\nis_break = False\na = 0\nwhile 1:\n    print(f"a = {a}")\n    a += 1\n    b = 0\n    while 1:\n        print(f"b = {b}")\n        b += 1\n        if b > 3:\n            is_break = True\n            break\n    if is_break:\n        break', 'is_break': True, 'a': 1, 'b': 2, '_i4': '# 함수 return으로 중첩문 바로 종료시키기\ndef test_return():\n    a = 0\n    while 1:\n        print(f"a = {a}")\n        a += 1\n        b = 0\n        while 1:\n            print(f"b = {b}")\n            b += 1\n            if b > 3:\n                return\ntest_return()', 'test_return': <function test_return at 0x0000022F2175C1A0>, '_i5': 'help(print)', '_i6': 'for i in range(10):\n    print(i, i, i, sep="---")', 'i': 9, '_i7': 'out_str = ""\nfor i in range(10):\n    out_str += str(i) + " "\nprint(out_str)\nprint(len(out_str))\n\nprint("*" * 40)\n\ndef str_spacer(input_str: str) -> str:\n    try:\n        out_str = ""\n        for single_char in input_str:\n            out_str += single_char + " "\n        return out_str[:-1] # 마지막 공백 소거\n    except:\n        print("input must be string")\n        return None\n    else:\n        print("else")\n    finally:\n        print("finally")\n\nspaced_out = str_spacer("0123456789")\nprint(spaced_out)\nprint(len(spaced_out))', 'out_str': '0 1 2 3 4 5 6 7 8 9 ', 'str_spacer': <function str_spacer at 0x0000022F2175D900>, 'spaced_out': '0 1 2 3 4 5 6 7 8 9', '_i8': 'try:\n    print("try")\n    a, b, c = 0, 2, 3\n    print(a, b, c)\n    d = b + c / a\nexcept ZeroDivisionError:\n    print("예외 발생하면")\nelse:\n    print("예외가 없으면")\nfinally:\n    print("finally")', 'c': 3, '_i9': 'def type_hint(input_: str) -> str:\n    return "okay to put different types of variables in it"\n\nfor_real = type_hint(123)\nprint(for_real)\n\ntype_hint.__annotations__ # {\'input_\': str, \'return\': str}', 'type_hint': <function type_hint at 0x0000022F2175DDD0>, 'for_real': 'okay to put different types of variables in it', '_9': {'input_': <class 'str'>, 'return': <class 'str'>}, '_i10': 'def menu_teller(rice: str, main_dish: str, *side_dishes): # 기본 전달 인자와 같이 *로 packing하는 파라미터도 뒷쪽으로 몰아넣어야 함\n    print(f"밥: {rice}")\n    print(f"메인: {main_dish}")\n\n    if side_dishes:\n        print("---반찬---")\n        for side in side_dishes:\n            print(side)\n\nmenu_teller("현미밥", "참치밥전")\nmenu_teller("현미밥", "참치밥전", "김치", "마늘장아찌")\n\nprint("*" * 40)\n\ndef keyword_packing(**kwargs):\n    print(kwargs)\n    print(type(kwargs))\n\nkeyword_packing(dictionary_key = "dictionary_value", hello = "world")', 'menu_teller': <function menu_teller at 0x0000022F2175EFB0>, 'keyword_packing': <function keyword_packing at 0x0000022F2175EF00>, '_i11': 'def menu_teller(rice: str, main_dish: str, *sides: tuple, **desserts: dict) -> None:\n    print(type(sides))\n    print(type(desserts))\n\n    print(rice)\n    print(main_dish)\n    print("----")\n    for side in sides:\n        print(side)\n\n    for part, dessert in desserts.items():\n        print(part, dessert)\n\nmenu_teller("김밥", "단무지", "김치", 마실것="아아", 씹을것="사탕")', '_i12': 'def outer(): # 외부 함수는 내부 함수에 접근할 수 없습니다.\n    x = 10\n\n    def inner(): #내부 함수는 외부함수의 메모리를 복사하여 가짐.\n        print(f"x는 {x}입니다.") # 외부 함수의 변수나 매개변수에 접근해서 사용이 가능\n        # LEGB 규칙 중 E인 enclosed에 해당\n    return inner\n\nf = outer()\nprint(f())\n\nprint(dir(outer())) # __closure__', 'outer': <function outer at 0x0000022F2175FB60>, 'f': <function outer.<locals>.inner at 0x0000022F2175C7D0>, '_i13': 'def make_counter():\n    count = 0\n\n    def counter():\n        nonlocal count #중첩함수 내부에서 바깥(Enclosing) 함수의 변수를 수정할 때 사용 # nonlocal 없이는 바깥 변수는 읽기만 가능하고, 쓰면 새로운 지역변수가 생김 # nonlocal은 LEGB의 E(Enclosing) 범위의 바인딩을 명시적으로 수정함\n        count += 1\n        return count\n\n    return counter\n\nc1 = make_counter()\nprint(c1())\nprint(c1())', 'make_counter': <function make_counter at 0x0000022F2175F060>, 'c1': <function make_counter.<locals>.counter at 0x0000022F2175F110>, '_i14': 'def calculator(x: int):\n    def operate(y, op="+"):\n        if op == "+":\n            return x + y\n        elif op == "-":\n            return x - y\n        elif op == "*":\n            return x * y\n        elif op == "/":\n            return x / y\n        else:\n            return "지원하지 않는 연산입니다"\n    return operate\n\nf = calculator(10)\nprint(f(5))\nprint(f(3, "*"))\nprint(f(2, "-"))\nprint(f(4, "/"))', 'calculator': <function calculator at 0x0000022F2175F270>, '_i15': 'def power_base(base):\n    def raise_to_power(exp):\n        return base ** exp\n    return raise_to_power\n\nf = power_base(3)\nprint(f(2))\nprint(f(4))\n\nsquare = power_base(2)\ncube = power_base(3)\n\nprint(square(5))\nprint(cube(2))', 'power_base': <function power_base at 0x0000022F2175DD20>, 'square': <function power_base.<locals>.raise_to_power at 0x0000022F2175F480>, 'cube': <function power_base.<locals>.raise_to_power at 0x0000022F2175F530>, '_i16': 'def make_coupon(discount_rate):\n    def apply_discount(price):\n        return price * (1 - discount_rate)\n    return apply_discount\n\ncoupon10 = make_coupon(0.1)\ncoupon25 = make_coupon(0.25)\n\nprint(coupon10(10000))\nprint(coupon25(10000))', 'make_coupon': <function make_coupon at 0x0000022F2175CB40>, 'coupon10': <function make_coupon.<locals>.apply_discount at 0x0000022F2175F5E0>, 'coupon25': <function make_coupon.<locals>.apply_discount at 0x0000022F2175F690>, '_i17': 'def func():\n    global a # 스코프 바깥 객체와 연결\n    a += 10\n    print(a)\n\na = 10\nfunc()\nprint(a)', 'func': <function func at 0x0000022F2175F8A0>, '_i18': 'def outer():\n    count = 0\n\n    def inner():\n        nonlocal count # 중첩함수 내부에서 바깥(Enclosing) 함수의 변수를 수정할 때 사용 # nonlocal 없이는 바깥 변수는 읽기만 가능하고, 쓰면 새로운 지역변수가 생김 # nonlocal은 LEGB의 E(Enclosing)\n        count += 1\n        return count\n\n    return inner\n\nf = outer()\nprint(f())\nprint(f())', '_i19': "a = 1\nprint(globals()) # 끝 부분에 '_i33': 'a = 1\\nprint(globals())'"}
+
 ## cell 19 [ok] compare=not run before
 ### saved
 
@@ -299,6 +309,10 @@ Done
 ### now
 Done
 실행 시간: 1.0004초
+
+### kernel compare=same why=hash_or_clock
+Done
+실행 시간: 1.0010초
 
 ## cell 25 [ok] compare=numbers differ
 ### saved
@@ -424,6 +438,87 @@ cba
               LOAD_GLOBAL              2 (inspect)
               LOAD_ATTR                4 (stack)
               PUSH_NULL
+              CALL                     0
+              CALL                     1
+              LOAD_SMALL_INT           1
+              BINARY_OP               10 (-)
+              STORE_FAST               1 (depth)
+
+  8           LOAD_GLOBAL              7 (print + NULL)
+              LOAD_CONST               1 ('  ')
+              LOAD_FAST_BORROW         1 (depth)
+              BINARY_OP                5 (*)
+              LOAD_CONST               2 ('ENTER ')
+              LOAD_GLOBAL              9 (repr + NULL)
+              LOAD_FAST_BORROW         0 (s)
+              CALL                     1
+              FORMAT_SIMPLE
+              BUILD_STRING             2
+              BINARY_OP                0 (+)
+              CALL                     1
+              POP_TOP
+
+ 12           LOAD_FAST_BORROW         0 (s)
+              LOAD_CONST               3 ('')
+              COMPARE_OP              88 (bool(==))
+              POP_JUMP_IF_FALSE       28 (to L1)
+              NOT_TAKEN
+
+ 13           LOAD_GLOBAL              7 (print + NULL)
+              LOAD_CONST               1 ('  ')
+              LOAD_FAST_BORROW         1 (depth)
+              BINARY_OP                5 (*)
+              LOAD_CONST               4 ("RETURN ''")
+              BINARY_OP                0 (+)
+              CALL                     1
+              POP_TOP
+
+ 14           LOAD_CONST               3 ('')
+              RETURN_VALUE
+
+ 16   L1:     LOAD_GLOBAL             11 (reverse + NULL)
+              LOAD_FAST_BORROW         0 (s)
+              LOAD_CONST               5 (slice(1, None, None))
+              BINARY_OP               26 ([])
+              CALL                     1
+              LOAD_FAST_BORROW         0 (s)
+              LOAD_SMALL_INT           0
+              BINARY_OP               26 ([])
+              BINARY_OP                0 (+)
+              STORE_FAST               2 (result)
+
+ 18           LOAD_GLOBAL              7 (print + NULL)
+              LOAD_CONST               1 ('  ')
+              LOAD_FAST_BORROW         1 (depth)
+              BINARY_OP                5 (*)
+              LOAD_CONST               6 ('RETURN ')
+              LOAD_GLOBAL              9 (repr + NULL)
+              LOAD_FAST_BORROW         2 (result)
+              CALL                     1
+              FORMAT_SIMPLE
+              BUILD_STRING             2
+              BINARY_OP                0 (+)
+              CALL                     1
+              POP_TOP
+
+ 20           LOAD_FAST_BORROW         2 (result)
+              RETURN_VALUE
+
+### kernel compare=same why=kernel_stack
+                                            ENTER 'abc'
+                                              ENTER 'bc'
+                                                ENTER 'c'
+                                                  ENTER ''
+                                                  RETURN ''
+                                                RETURN 'c'
+                                              RETURN 'cb'
+                                            RETURN 'cba'
+cba
+  6           RESUME                   0
+
+  7           LOAD_GLOBAL              1 (len + NULL)
+              LOAD_GLOBAL              2 (inspect)
+              LOAD_ATTR                5 (stack + NULL|self)
               CALL                     0
               CALL                     1
               LOAD_SMALL_INT           1

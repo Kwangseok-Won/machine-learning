@@ -178,8 +178,9 @@ a:not(.site-out) > .snav-out{display:none}
 .sslide .sslide-caption{padding:8px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .sslide .sslide-f img{position:absolute;display:block;max-width:none;margin:0;padding:0;border:0;left:0;top:0}
 .sslide .sslide-n{display:block;margin:2px 0 0;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-.sslide .sslide-f[data-figure]::after{content:"3D";position:absolute;right:4px;bottom:4px;padding:1px 6px;
-  border-radius:4px;background:#0b5673;color:white;font-weight:600;font-size:12px}
+.sslide .sslide-f[data-figure]+.sslide-n{position:relative}
+.sslide .sslide-f[data-figure]+.sslide-n::after{content:"3D";position:absolute;right:0;top:1px;padding:0 6px;
+  border-radius:4px;background:var(--snav-accent);color:var(--snav-bg);font-weight:600;font-size:11px;line-height:16px}
 .sslide img.tw1{width:100%}.sslide img.tw2{width:200%}.sslide img.tw3{width:300%}.sslide img.tw4{width:400%}.sslide img.tw5{width:500%}.sslide img.tw6{width:600%}.sslide img.tw7{width:700%}.sslide img.tw8{width:800%}.sslide img.th1{height:100%}.sslide img.th2{height:200%}.sslide img.th3{height:300%}.sslide img.th4{height:400%}.sslide img.th5{height:500%}.sslide img.th6{height:600%}.sslide img.th7{height:700%}.sslide img.th8{height:800%}.sslide img.th9{height:900%}.sslide img.th10{height:1000%}.sslide img.th11{height:1100%}.sslide img.th12{height:1200%}.sslide img.th13{height:1300%}.sslide img.th14{height:1400%}.sslide img.th15{height:1500%}.sslide img.tc0{left:-0%}.sslide img.tc1{left:-100%}.sslide img.tc2{left:-200%}.sslide img.tc3{left:-300%}.sslide img.tc4{left:-400%}.sslide img.tc5{left:-500%}.sslide img.tc6{left:-600%}.sslide img.tc7{left:-700%}.sslide img.tr0{top:-0%}.sslide img.tr1{top:-100%}.sslide img.tr2{top:-200%}.sslide img.tr3{top:-300%}.sslide img.tr4{top:-400%}.sslide img.tr5{top:-500%}.sslide img.tr6{top:-600%}.sslide img.tr7{top:-700%}.sslide img.tr8{top:-800%}.sslide img.tr9{top:-900%}.sslide img.tr10{top:-1000%}.sslide img.tr11{top:-1100%}.sslide img.tr12{top:-1200%}.sslide img.tr13{top:-1300%}.sslide img.tr14{top:-1400%}
 
 /* KB boxes (SP/site/kb_refs.py): links to the HB Robotics Knowledge Base at the end of a section. Scoped to .skb and
@@ -506,6 +507,7 @@ window.MathJax = {
       <p>2장에서 머리 카메라는 컵이 "카메라 기준 (0.5, -0.017, 1.029)m"에 있다고 알려 줬습니다. 그런데 카메라가 실제로 내놓는 것은 사진, 곧 숫자 격자입니다. 이 장은 그 격자에서 m 단위의 위치를 되찾는 길을 따라갑니다. 6차시는 핀홀 카메라 모델(pinhole camera model), 내부 행렬(intrinsic matrix) K, 렌즈 왜곡(lens distortion)과 카메라 보정(camera calibration)입니다. 7차시는 깊이 영상(depth image), 점구름(point cloud), 스테레오(stereo), 깊이의 잡음과 구멍, HSV 색으로 물체 찾기, 그리고 픽셀에서 로봇 기준 위치까지입니다. 8차시는 ArUco 표식과 PnP, 손눈 보정(hand-eye calibration) AX = XB, 신경망 검출기(object detector), 두 카메라 실습이고, 보충판 교안이 더한 myCobot 손목 카메라 실물 보정으로 끝납니다.</p>
       <p>예제는 모두 MuJoCo로 찍은 탁자 장면에서 출발합니다. 정답을 아는 사진이라 계산이 몇 픽셀, 몇 cm 틀렸는지 매번 잴 수 있습니다. 각 차시는 이 차시가 푸는 문제, 핵심 내용과 유도, 예제와 출력, 직접 실행, 확인 문제, 현장 사례, 정리, 자주 하는 실수 순서입니다.</p>
       <p>예제 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판이고, 이 페이지에서는 실행할 수 없습니다. 본문에 나오는 출력과 그림은 이 컴퓨터에서 영문판을 직접 돌린 결과이고, 숫자는 수업 판(한국어 이름)의 출력과 같습니다. 파일 이름을 누르면 영문 코드와 이름 대응표가 펼쳐집니다. 한국어로 적힌 출력은 원고나 교안에서 옮긴 출력, 또는 직접 실행 과제대로 수업 판을 고쳐 돌린 출력입니다. 본문의 "교안 n쪽"은 12-01에 쓴 보충판 교안(95쪽)의 쪽 번호이고, "개정판 n쪽"은 11-30에 쓴 개정판(86쪽)의 쪽 번호입니다.</p>
+      <p>본문도 코드의 이름을 영문판의 이름으로 적습니다. 수업 판의 파일 이름은 이렇게 바뀝니다. 표식.py는 <code>aruco_marker.py</code>, 체커보드.py는 <code>checkerboard.py</code>, 색찾기.py는 <code>color_finder.py</code>, 가짜보정기록.py는 <code>fake_calib_record.py</code>, 손눈.py는 <code>hand_eye.py</code>, 마이코봇URDF.py는 <code>mycobot_urdf.py</code>, 위치추정.py는 <code>object_locator.py</code>, 실물보정.py는 <code>real_calibration.py</code>, 회전도구.py는 <code>rotation_tools.py</code>, 비전장면.py는 <code>vision_scene.py</code>입니다. 수업 판에 대한 설명, 수업 판이 찍은 출력, 교안 과제의 문장에서는 수업 판의 이름을 그대로 씁니다.</p>
       <dl class="days">
         <dt>6차시</dt><dd>2026-11-30(월) 오전. 그날은 개정판 교안의 4~18쪽으로 수업했습니다.</dd>
         <dt>7차시</dt><dd>2026-11-30(월) 오전. 개정판으로는 19~35쪽입니다.</dd>
@@ -517,9 +519,9 @@ window.MathJax = {
       </ul>
       <div class="box run-local"><strong>내 컴퓨터에서 돌려 보려면</strong>
         <ol>
-          <li>수업 판은 강의 저장소의 <code>src/09-robot-vision/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>비전장면.py</code> 등)을 불러오므로 그 폴더 안에서 <code>uv run python b01_first_look.py</code>처럼 실행합니다. 교안의 명령(<code>examples\vol3\09-robot-vision</code>)은 교재 저장소의 배치입니다.</li>
+          <li>수업 판은 강의 저장소의 <code>src/09-robot-vision/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>vision_scene.py</code> 등)을 불러오므로 그 폴더 안에서 <code>uv run python b01_first_look.py</code>처럼 실행합니다. 교안의 명령(<code>examples\vol3\09-robot-vision</code>)은 교재 저장소의 배치입니다.</li>
           <li><code>b18_detector.py</code>는 처음 실행할 때 Faster R-CNN 가중치 약 74MB를 내려받습니다.</li>
-          <li><code>b20_real_calib_dry.py</code>와 <code>실물보정.py</code>는 PyYAML이 있어야 하는데, 강의 저장소의 의존성에는 PyYAML이 없습니다. <code>uv run --with pyyaml python b20_real_calib_dry.py</code>처럼 더하면 될 것으로 봅니다. 이 명령은 해 보지 않았습니다.</li>
+          <li><code>b20_real_calib_dry.py</code>와 <code>real_calibration.py</code>는 PyYAML이 있어야 하는데, 강의 저장소의 의존성에는 PyYAML이 없습니다. <code>uv run --with pyyaml python b20_real_calib_dry.py</code>처럼 더하면 될 것으로 봅니다. 이 명령은 해 보지 않았습니다.</li>
           <li>Windows에서는 수업 판 <code>b20</code>이 한글 이름의 임시 폴더(<code>기록_0</code> 등)에 OpenCV가 사진을 쓰지 못해 "꼭짓점을 찾은 사진이 0장뿐"으로 멈춥니다. 그 폴더 이름(23행)을 영어로 바꾸면 끝까지 돕니다. 실물로 모을 때도 기록 폴더 이름은 영어로 짓습니다.</li>
           <li>그림을 저장하는 다섯 예제(<code>b06</code>, <code>b08</code>, <code>b09</code>, <code>b12</code>, <code>b19</code>)는 맥 글꼴 <code>AppleGothic</code>을 적어서, Windows에서는 그림의 한글이 네모로 나옵니다. 숫자 출력에는 영향이 없습니다.</li>
           <li>실물 보정의 확인과 모으기 단계는 myCobot 280, USB 카메라, pymycobot 4.0.7이 있어야 합니다.</li>
@@ -534,7 +536,7 @@ window.MathJax = {
 <ul>
 <li>공용 환경(이 노트에서는 RENV): 학습자 저장소의 <code>uv.lock</code>으로 만든 Windows 환경입니다. Python 3.14.10, NumPy 2.5.5, SciPy 1.18.1, matplotlib 3.11.2, Pillow 13.0.0, opencv-contrib-python 5.1.0.95(<code>cv2.aruco</code> 있음), MuJoCo 4.0.1, torch 2.15.0+cu134, torchvision 0.29.2+cu134. 원고의 확인 환경(OpenCV 5.0, MuJoCo 3.17)과 판이 다릅니다.</li>
 <li>모든 예제는 <code>09-robot-vision</code> 수업 판을 스크래치 폴더에 복사해서 그 안에서 돌렸습니다. MuJoCo의 화면 밖 렌더링(offscreen rendering)은 이 PC의 Windows에서 그대로 됐습니다.</li>
-<li>PyYAML: <code>실물보정.py</code>가 <code>import yaml</code>을 하는데, 학습자 저장소의 의존성(<code>pyproject.toml</code>, <code>uv.lock</code>)에는 PyYAML이 없습니다. 그래서 RENV에서 <code>b20</code>은 <code>ModuleNotFoundError: No module named 'yaml'</code>로 멈춥니다. 이 노트는 <code>uv pip install --target &lt;스크래치&gt;/yaml_site pyyaml</code>(6.0.4)로 따로 받아 <code>PYTHONPATH</code>로 붙여 돌렸습니다. RENV에는 아무것도 설치하지 않았습니다.</li>
+<li>PyYAML: <code>real_calibration.py</code>가 <code>import yaml</code>을 하는데, 학습자 저장소의 의존성(<code>pyproject.toml</code>, <code>uv.lock</code>)에는 PyYAML이 없습니다. 그래서 RENV에서 <code>b20</code>은 <code>ModuleNotFoundError: No module named 'yaml'</code>로 멈춥니다. 이 노트는 <code>uv pip install --target &lt;스크래치&gt;/yaml_site pyyaml</code>(6.0.4)로 따로 받아 <code>PYTHONPATH</code>로 붙여 돌렸습니다. RENV에는 아무것도 설치하지 않았습니다.</li>
 <li>가중치: <code>b18</code>의 Faster R-CNN 가중치(<code>fasterrcnn_mobilenet_v3_large_fpn-fb6a3cc7.pth</code>, 77,844,807바이트 = 74.2MiB)는 <code>TORCH_HOME</code>을 스크래치 폴더로 돌려 내려받았습니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p2" data-deck="vision2" data-deck-page="2">교안 2쪽</a>의 "가중치 약 226MB, 74MB"에서 74MB가 이것입니다(226MB는 10장의 Keypoint R-CNN).</li>
 <li>실행 시간(이 PC, 수업 판): <code>b01</code> 1.1초, <code>b02</code> 0.3초, <code>b03</code> 0.8초, <code>b06</code> 6.7초, <code>b07</code> 3.3초, <code>b08</code> 1.8초, <code>b09</code> 2.0초, <code>b10</code> 0.9초, <code>b11</code> 2.5초, <code>b12</code> 1.9초, <code>b13</code> 1.1초, <code>b14</code> 1.0초, <code>b15</code> 1.4초, <code>b16</code> 1.8초, <code>b17</code> 2.8초, <code>b18</code> 12.8초(가중치 내려받기 포함)와 22.4초(다시 실행), <code>b19</code> 3.6초, <code>b20</code>(사본) 약 20초. 교안이 적은 시간(<code>b02</code> 0.1초, <code>b07</code> 1.1초, <code>b11</code> 1.0초, <code>b16</code> 0.5초, <code>b19</code> 0.7초)보다 깁니다. 파이썬과 라이브러리를 불러오는 시간이 함께 들어간 값입니다.</li></ul>
 <h3>실행 결과와 원고 숫자의 차이</h3>
@@ -558,12 +560,12 @@ window.MathJax = {
 <p>그림을 저장하는 예제 다섯(<code>b06</code>, <code>b08</code>, <code>b09</code>, <code>b12</code>, <code>b19</code>)은 그래프 글꼴로 <code>AppleGothic</code>(맥 글꼴)을 적어서, Windows에서는 <code>findfont: Font family 'AppleGothic' not found.</code> 경고와 <code>Glyph ... missing from font(s) DejaVu Sans</code> 경고를 함께 냅니다(<code>b06</code> 203줄, <code>b08</code> 175줄, <code>b09</code> 116줄, <code>b12</code> 184줄, <code>b19</code> 310줄). 그림의 한글 제목은 네모로 나오고, 숫자 출력은 그대로입니다. 학습자는 <code>b19</code>의 글꼴을 <code>Sarasa Fixed K</code>로 바꿔 이 문제를 피했습니다.</p>
 <h3>고쳐 읽을 곳</h3>
 <ul>
-<li>실행 명령: 교안의 직접 실행 쪽(14, 31, 51쪽)과 2쪽은 교재 저장소의 배치(<code>cd examples\vol3\09-robot-vision</code>, "examples/vol3에서 uv sync")를 적었습니다. 학습자 저장소에서는 <code>src/09-robot-vision</code> 폴더에서 <code>uv run python b02_pinhole.py</code>처럼 돌립니다. 같은 폴더의 도우미 모듈(<code>비전장면.py</code> 등)을 불러오므로 꼭 그 폴더 안에서 실행합니다.</li>
-<li><code>cv2.calibrateHandEye</code>: 원고 9.7절과 <a class="lab-deck-ref" href="../decks/vision2/index.html#p43" data-deck="vision2" data-deck-page="43">교안 43쪽</a>은 "교과서 환경(OpenCV 5)에는 손눈 보정 함수가 없어 직접 짠다"고 적었습니다. 학습자 저장소의 판(opencv-contrib-python 5.1.0.95)에는 이 함수가 있습니다. <code>b17</code>과 같은 12자세로 불러 보니 PARK, HORAUD, DANIILIDIS 방법이 <code>손눈.py</code>와 거의 같은 답(위치 0.33~0.34cm, 자세 0.31~0.35도)을 냈습니다(8차시 절). 원고의 말은 OpenCV 5.0에 대한 것이라 이 노트에서 확인하지 못했습니다. 직접 짜 보는 공부의 가치는 그대로입니다.</li>
-<li>PyYAML: <code>실물보정.py</code>는 <code>import yaml</code>을 하는데 학습자 저장소의 의존성에 PyYAML이 없습니다. <code>b20_real_calib_dry.py</code>와 <code>실물보정.py 풀기</code>는 그대로 돌리면 <code>ModuleNotFoundError: No module named 'yaml'</code>로 멈춥니다. <code>uv run --with pyyaml python b20_real_calib_dry.py</code>처럼 PyYAML을 더해야 합니다.</li>
+<li>실행 명령: 교안의 직접 실행 쪽(14, 31, 51쪽)과 2쪽은 교재 저장소의 배치(<code>cd examples\vol3\09-robot-vision</code>, "examples/vol3에서 uv sync")를 적었습니다. 학습자 저장소에서는 <code>src/09-robot-vision</code> 폴더에서 <code>uv run python b02_pinhole.py</code>처럼 돌립니다. 같은 폴더의 도우미 모듈(<code>vision_scene.py</code> 등)을 불러오므로 꼭 그 폴더 안에서 실행합니다.</li>
+<li><code>cv2.calibrateHandEye</code>: 원고 9.7절과 <a class="lab-deck-ref" href="../decks/vision2/index.html#p43" data-deck="vision2" data-deck-page="43">교안 43쪽</a>은 "교과서 환경(OpenCV 5)에는 손눈 보정 함수가 없어 직접 짠다"고 적었습니다. 학습자 저장소의 판(opencv-contrib-python 5.1.0.95)에는 이 함수가 있습니다. <code>b17</code>과 같은 12자세로 불러 보니 PARK, HORAUD, DANIILIDIS 방법이 <code>hand_eye.py</code>와 거의 같은 답(위치 0.33~0.34cm, 자세 0.31~0.35도)을 냈습니다(8차시 절). 원고의 말은 OpenCV 5.0에 대한 것이라 이 노트에서 확인하지 못했습니다. 직접 짜 보는 공부의 가치는 그대로입니다.</li>
+<li>PyYAML: <code>real_calibration.py</code>는 <code>import yaml</code>을 하는데 학습자 저장소의 의존성에 PyYAML이 없습니다. <code>b20_real_calib_dry.py</code>와 <code>real_calibration.py solve</code>는 그대로 돌리면 <code>ModuleNotFoundError: No module named 'yaml'</code>로 멈춥니다. <code>uv run --with pyyaml python b20_real_calib_dry.py</code>처럼 PyYAML을 더해야 합니다.</li>
 <li>한글 폴더 이름과 OpenCV: <code>b20</code>은 임시 폴더 안에 <code>기록_0</code>~<code>기록_5</code> 폴더를 만들고, <code>가짜보정기록.py</code>가 그 안에 <code>cv2.imwrite</code>로 사진을 씁니다. 이 PC의 Windows(ANSI 코드 페이지 cp949)에서 OpenCV의 <code>imwrite</code>와 <code>imread</code>는 한글이 든 경로를 열지 못합니다. <code>imwrite</code>는 오류 없이 <code>False</code>만 돌려주고 파일을 만들지 않아서, 풀기 단계가 사진 20장을 모두 "읽지 못해 건너뜀"으로 넘기고 "꼭짓점을 찾은 사진이 0장뿐. 12장 넘게 모으세요"로 멈춥니다. 폴더 이름을 <code>record_0</code>처럼 영어로 바꾸면 끝까지 돕니다. 실물로 모을 때도 Windows라면 기록 폴더 이름을 영어로 짓습니다. 리눅스에서는 경로를 UTF-8 바이트로 넘기므로 보통 문제가 없지만, 이 노트에서 돌려 보지는 않았습니다.</li>
-<li>절 번호: <code>실물보정.py</code>, <code>가짜보정기록.py</code>, <code>b20</code>, <code>마이코봇URDF.py</code>의 docstring과 주석은 myCobot 실물 보정을 "9.10절"이라고 부릅니다. 개정판의 번호입니다. 보충판은 같은 쪽을 "보충"이라 부르고, 원고의 9.10절은 장 정리입니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p54" data-deck="vision2" data-deck-page="54">교안 54쪽</a>의 "9장 정리는 9.11절"도 교안의 번호입니다.</li>
-<li>"24장 드라이버 설정(config/tidy.yaml)": <code>실물보정.py</code>와 <code>가짜보정기록.py</code>의 주석이 joint_sign, joint_zero를 적을 곳으로 "24장 드라이버"를 가리킵니다. 3권 원고는 21장(책상 정리 로봇)에서 끝나서 이 장이 없습니다. 아직 없는 장을 가리키는 것으로 보입니다. 이 노트는 그 파일의 모양을 <code>실물보정.py</code>의 <code>관절_설정</code> 함수에서 읽었습니다(<code>mycobot_driver: ros__parameters: joint_sign, joint_zero</code>).</li>
+<li>절 번호: <code>real_calibration.py</code>, <code>fake_calib_record.py</code>, <code>b20</code>, <code>mycobot_urdf.py</code>의 docstring과 주석은 myCobot 실물 보정을 "9.10절"이라고 부릅니다. 개정판의 번호입니다. 보충판은 같은 쪽을 "보충"이라 부르고, 원고의 9.10절은 장 정리입니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p54" data-deck="vision2" data-deck-page="54">교안 54쪽</a>의 "9장 정리는 9.11절"도 교안의 번호입니다.</li>
+<li>"24장 드라이버 설정(config/tidy.yaml)": <code>real_calibration.py</code>와 <code>fake_calib_record.py</code>의 주석이 joint_sign, joint_zero를 적을 곳으로 "24장 드라이버"를 가리킵니다. 3권 원고는 21장(책상 정리 로봇)에서 끝나서 이 장이 없습니다. 아직 없는 장을 가리키는 것으로 보입니다. 이 노트는 그 파일의 모양을 <code>real_calibration.py</code>의 <code>joint_settings</code> 함수에서 읽었습니다(<code>mycobot_driver: ros__parameters: joint_sign, joint_zero</code>).</li>
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p31" data-deck="vision2" data-deck-page="31">교안 31쪽</a> 직접 실행 1번의 확인 "4m 오차 0.349 → 0.167m (절반 남짓)": \(0.167 / 0.349 = 0.48\)이라 절반보다 조금 작습니다. 35쪽은 "약 절반"이라고 적었습니다. 7차시 절에 까닭을 식으로 적었습니다.</li>
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p39" data-deck="vision2" data-deck-page="39">교안 39쪽</a>과 원고 9.6절의 "0.67m에서 8cm 표식은 50픽셀 정도": \(f L / Z = 415.7 \times 0.08 / 0.671 = 49.6\)px는 표식이 카메라를 마주 볼 때의 크기입니다. <code>b15</code>의 표식은 탁자에 누워 있어서 비스듬히 찍히고, 네 변의 평균은 43.75px입니다(이 노트의 확인, 8차시 절). "꼭짓점이 0.5픽셀씩 안쪽으로 잡히면 크기가 2% 작게, 거리가 2% 멀게" 잡힌다는 설명은 맞았습니다. 검출한 꼭짓점이 0.3~0.9픽셀 안쪽이었고, 변은 2.1% 짧게, 거리는 2.2% 길게 나왔습니다.</li>
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p42" data-deck="vision2" data-deck-page="42">교안 42쪽</a> "자세 2개(짝 1개)면 위치 15.2cm, 자세 118.5° 틀린다": 짝이 하나뿐이면 문제가 풀리지 않는 상태라 답이 실행마다 크게 다릅니다. 이 PC에서는 12.04cm, 82.03도였습니다. 자세 3개(짝 3개)부터 0.73cm, 0.51도로 좋아집니다.</li>
@@ -611,9 +613,9 @@ window.MathJax = {
 <h3>쪽수와 원고 위치 한눈에 보기</h3>
 <div class="tbl"><table><thead><tr><th>차시</th><th>보충판</th><th>개정판</th><th>첫 판</th><th>원고(행)</th><th>주요 예제</th><th>수업일</th></tr></thead><tbody>
 <tr><td>2일차 도입</td><td>1~3</td><td>1~3</td><td>1~2</td><td>없음</td><td>없음</td><td>11-30</td></tr>
-<tr><td>6</td><td>4~19</td><td>4~18</td><td>3~14</td><td>들어가며, 9.1~9.3 (14~488)</td><td><code>비전장면.py</code>, <code>b01</code>~<code>b03</code>, <code>체커보드.py</code>, <code>b06</code>, <code>b07</code></td><td>11-30 오전</td></tr>
-<tr><td>7</td><td>20~36</td><td>19~35</td><td>15~27</td><td>9.4, 9.5 (490~915)</td><td><code>b08</code>~<code>b11</code>, <code>색찾기.py</code>, <code>b12</code>~<code>b14</code></td><td>11-30 오전</td></tr>
-<tr><td>8</td><td>37~57</td><td>36~53</td><td>28~42</td><td>9.6~9.10 (917~1341). myCobot 실물 보정은 원고에 없음</td><td><code>표식.py</code>, <code>b15</code>, <code>b16</code>, <code>손눈.py</code>, <code>b17</code>, <code>b18</code>, <code>위치추정.py</code>, <code>b19</code>, <code>마이코봇URDF.py</code>, <code>실물보정.py</code>, <code>가짜보정기록.py</code>, <code>b20</code></td><td>12-01로 보임</td></tr>
+<tr><td>6</td><td>4~19</td><td>4~18</td><td>3~14</td><td>들어가며, 9.1~9.3 (14~488)</td><td><code>vision_scene.py</code>, <code>b01</code>~<code>b03</code>, <code>checkerboard.py</code>, <code>b06</code>, <code>b07</code></td><td>11-30 오전</td></tr>
+<tr><td>7</td><td>20~36</td><td>19~35</td><td>15~27</td><td>9.4, 9.5 (490~915)</td><td><code>b08</code>~<code>b11</code>, <code>color_finder.py</code>, <code>b12</code>~<code>b14</code></td><td>11-30 오전</td></tr>
+<tr><td>8</td><td>37~57</td><td>36~53</td><td>28~42</td><td>9.6~9.10 (917~1341). myCobot 실물 보정은 원고에 없음</td><td><code>aruco_marker.py</code>, <code>b15</code>, <code>b16</code>, <code>hand_eye.py</code>, <code>b17</code>, <code>b18</code>, <code>object_locator.py</code>, <code>b19</code>, <code>mycobot_urdf.py</code>, <code>real_calibration.py</code>, <code>fake_calib_record.py</code>, <code>b20</code></td><td>12-01로 보임</td></tr>
 <tr><td>2일차 정리</td><td>95</td><td>86</td><td>69</td><td>9.10</td><td>없음</td><td>12-01</td></tr>
 </tbody></table></div>
 </section>
@@ -644,8 +646,8 @@ window.MathJax = {
 <li>사진 속에서 컵은 어디인가 (물체 찾기, 9.5)</li>
 <li>카메라 기준 위치를 로봇 기준 위치로 어떻게 바꾸나 (2장 변환 사슬, 9.5)</li></ol>
 <p>6차시는 1번과 2번입니다. 시뮬레이터 사진을 쓰는 까닭은 정답을 알기 때문입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p5" data-deck="vision2" data-deck-page="5">교안 5쪽</a>). 초점 거리도 물체 위치도 알아서 우리 계산이 몇 cm 틀렸는지 매번 잴 수 있습니다. 진짜 카메라에서는 정답이 없으니, 이 장의 "정답 없이 확인하는 법"(보정의 재투영 오차, 손눈 보정의 흩어짐)도 함께 눈여겨보세요.</p>
-<h3>9.1 이 장의 장면과 두 카메라 좌표 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p6" data-deck="vision2" data-deck-page="6">교안 6쪽</a>, <code>비전장면.py</code>)</h3>
-<p>장면은 이렇습니다(원고 9.1, <code>비전장면.py</code>의 <code>장면_xml</code>).</p>
+<h3>9.1 이 장의 장면과 두 카메라 좌표 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p6" data-deck="vision2" data-deck-page="6">교안 6쪽</a>, <code>vision_scene.py</code>)</h3>
+<p>장면은 이렇습니다(원고 9.1, <code>vision_scene.py</code>의 <code>scene_xml</code>).</p>
 <ul>
 <li>탁자: 윗면 높이 0.75m, 가운데 (0.55, 0), 크기 0.7m × 1.0m.</li>
 <li>로봇: 바닥판이 세계 (0, 0, 0.75)에 회전 없이 놓임. 그래서 로봇 기준 좌표는 세계 좌표에서 \(z\)만 0.75 뺀 값입니다.</li>
@@ -664,7 +666,7 @@ window.MathJax = {
 </tbody></table></div>
 <p>\(x\)는 같고 \(y\)와 \(z\)만 뒤집혔으니, 한쪽 좌표의 \(y, z\) 부호를 바꾸면 다른 쪽이 됩니다.</p>
 <div class="math">\[p_{\text{optical}} = D\,p_{\text{MuJoCo}}, \qquad D = \operatorname{diag}(1, -1, -1)\]</div>
-<p>예를 들어 MuJoCo 카메라 기준 \([0.1, 0.2, -1.0]\)은 광학 기준 \([0.1, -0.2, 1.0]\), 곧 "앞 1m, 0.2m 위"입니다. \(D\)는 두 번 곱하면 단위 행렬(\(D^2 = I\))이라 거꾸로 갈 때도 같은 \(D\)를 씁니다. 회전 행렬로 쓰면 \(R_{\text{world}\,\text{optical}} = R_{\text{world}\,\text{mj}}\,D\)입니다. 열 하나하나가 카메라 축 하나를 세계에서 본 방향이므로, 오른쪽에서 \(D\)를 곱하면 둘째와 셋째 열(y, z축)의 부호만 바뀝니다. 이 장의 계산은 모두 광학 좌표로 하고, MuJoCo와 오갈 때만 \(D\)를 씁니다. 그 두 길목이 <code>비전장면.py</code>의 두 함수입니다.</p>
+<p>예를 들어 MuJoCo 카메라 기준 \([0.1, 0.2, -1.0]\)은 광학 기준 \([0.1, -0.2, 1.0]\), 곧 "앞 1m, 0.2m 위"입니다. \(D\)는 두 번 곱하면 단위 행렬(\(D^2 = I\))이라 거꾸로 갈 때도 같은 \(D\)를 씁니다. 회전 행렬로 쓰면 \(R_{\text{world}\,\text{optical}} = R_{\text{world}\,\text{mj}}\,D\)입니다. 열 하나하나가 카메라 축 하나를 세계에서 본 방향이므로, 오른쪽에서 \(D\)를 곱하면 둘째와 셋째 열(y, z축)의 부호만 바뀝니다. 이 장의 계산은 모두 광학 좌표로 하고, MuJoCo와 오갈 때만 \(D\)를 씁니다. 그 두 길목이 <code>vision_scene.py</code>의 두 함수입니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def T_world_camera(data: mujoco.MjData, name: str) -&gt; np.ndarray:
     """Return the pose of a MuJoCo camera as an optical frame (x right, y down, z forward)."""
     camera = data.camera(name)
@@ -676,7 +678,7 @@ def xyaxes_text(R_optical: np.ndarray) -&gt; str:
     R_mj = R_optical @ R_OPTICAL_MJ
     return " ".join(f"{v:.6f}" for v in np.concatenate([R_mj[:, 0], R_mj[:, 1]]))</code></pre></div>
 <p>머리 카메라의 자세 <code>R_ROBOT_HEAD = Ry(40) @ R_BODY_OPTICAL</code>도 풀어 봅시다. <code>R_BODY_OPTICAL = [[0, 0, 1], [-1, 0, 0], [0, -1, 0]]</code>의 세 열은 광학 축을 로봇 몸 기준으로 적은 것입니다. 첫 열 \((0, -1, 0)\)은 광학 \(x\)(사진 오른쪽)가 몸의 \(-y\)(로봇의 오른쪽), 둘째 열 \((0, 0, -1)\)은 광학 \(y\)(사진 아래)가 몸의 \(-z\)(아래), 셋째 열 \((1, 0, 0)\)은 광학 \(z\)(앞)가 몸의 \(+x\)(앞)라는 뜻입니다(2장 2.3절의 축 바꾸기). 여기에 몸의 \(y\)축으로 40도 돌린 \(R_y(40°)\)를 왼쪽에서 곱하면, 앞을 보던 축 \((1, 0, 0)\)이 \((\cos 40°, 0, -\sin 40°)\)가 되어 40도 아래를 봅니다.</p>
-<p><code>바라보기(위치, 목표)</code>는 카메라를 한 점에 겨누는 함수입니다(8차시의 <code>b16</code>, <code>b17</code>이 씀). 보는 방향 \(z\)를 목표 쪽 단위 벡터로 잡고, \(x = z \times (0, 0, 1)\)을 단위 길이로 만들고, \(y = z \times x\)로 셋째 축을 채웁니다. \(z\)가 수평이면 \(x\)는 수평이고 \(y\)는 세계의 아래를 향하므로, 사진의 아래쪽이 세계의 아래쪽이 됩니다. 이 함수는 카메라가 바로 아래나 바로 위를 볼 때 \(z \times (0,0,1) = 0\)이 되어 0으로 나누게 됩니다. 이 장의 예제에서는 카메라가 늘 조금이라도 비스듬히 보므로 이 경우를 만나지 않습니다.</p>
+<p><code>look_at(position, target)</code>은 카메라를 한 점에 겨누는 함수입니다(8차시의 <code>b16</code>, <code>b17</code>이 씀). 보는 방향 \(z\)를 목표 쪽 단위 벡터로 잡고, \(x = z \times (0, 0, 1)\)을 단위 길이로 만들고, \(y = z \times x\)로 셋째 축을 채웁니다. \(z\)가 수평이면 \(x\)는 수평이고 \(y\)는 세계의 아래를 향하므로, 사진의 아래쪽이 세계의 아래쪽이 됩니다. 이 함수는 카메라가 바로 아래나 바로 위를 볼 때 \(z \times (0,0,1) = 0\)이 되어 0으로 나누게 됩니다. 이 장의 예제에서는 카메라가 늘 조금이라도 비스듬히 보므로 이 경우를 만나지 않습니다.</p>
 <div class="code" id="code-vision_scene.py" data-file="09-robot-vision/vision_scene.py"></div>
 <div class="code" id="code-rotation_tools.py" data-file="09-robot-vision/rotation_tools.py"></div>
 <h3>9.1 사진은 숫자 배열 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p7" data-deck="vision2" data-deck-page="7">교안 7쪽</a>, <code>b01_first_look.py</code>)</h3>
@@ -720,7 +722,7 @@ def project(point_camera: np.ndarray) -&gt; np.ndarray:
 <p>같은 식을 행렬로 쓰면 9.2절 뒤의 모든 계산이 짧아집니다. 양변에 \(Z\)를 곱하면</p>
 <div class="math">\[Z \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f &amp; 0 &amp; c_x \\ 0 &amp; f &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = K \begin{bmatrix} X \\ Y \\ Z \end{bmatrix}\]</div>
 <p>입니다. 셋째 줄이 \(Z = Z\)라서, 행렬을 곱한 뒤 셋째 값으로 나누면 \((u, v)\)가 나옵니다.</p>
-<h3>9.2 내부 행렬 K: 구슬 다섯 개로 검산 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p9" data-deck="vision2" data-deck-page="9">교안 9쪽</a>, <code>비전장면.py</code>의 <code>K_만들기</code>, <code>b03_K_check.py</code>)</h3>
+<h3>9.2 내부 행렬 K: 구슬 다섯 개로 검산 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p9" data-deck="vision2" data-deck-page="9">교안 9쪽</a>, <code>vision_scene.py</code>의 <code>make_K</code>, <code>b03_K_check.py</code>)</h3>
 <p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 외부 매개변수(extrinsic parameters)라고 부릅니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
 <p>MuJoCo 카메라에는 \(K\) 대신 세로 시야각(field of view) <code>fovy</code>를 적습니다. 유도: 사진의 가운데에서 위쪽 끝까지는 \(H/2\) 픽셀이고, 그 끝으로 들어오는 빛은 렌즈 축과 \(\text{fovy}/2\)의 각을 이룹니다. 핀홀 식에서 \(\tan(\text{fovy}/2) = (H/2)/f\)이므로</p>
 <div class="math">\[f = \frac{H/2}{\tan(\text{fovy}/2)}\]</div>
@@ -735,14 +737,14 @@ def project(point_camera: np.ndarray) -&gt; np.ndarray:
 <p>직접 실행 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p9" data-deck="vision2" data-deck-page="9">교안 9쪽</a>과 같음).</p>
 <div class="code" id="code-b03_K_check.py" data-file="09-robot-vision/b03_K_check.py"></div>
 <p>0.55~0.9m 거리의 다섯 점이 사진 곳곳에서 0.2픽셀 안으로 맞았습니다. \(K\)와 변환 사슬이 모두 옳다는 뜻입니다. 0.2픽셀이 남는 까닭은 구슬이 진짜 공이라서입니다. 공의 중심을 투영한 점과 사진에 보이는 원판의 가운데는 조금 다릅니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p9" data-deck="vision2" data-deck-page="9">교안 9쪽</a>).</p>
-<p>볼 곳: 계산 열은 \(K\)가 정하고, 사진 속 열은 장면의 카메라(<code>머리_fovy</code> = 60)가 정합니다. 그래서 <code>K_만들기</code>의 시야각만 바꾸면 둘이 어긋납니다. 학습자가 고친 판처럼 <code>K_만들기(90)</code>만 쓰면 계산 열이 가운데로 몰립니다(이 노트에서 돌려 본 값: 구슬0 계산 (232.4, 288.3), 사진 속 (168.5, 324.0) 그대로). 시야각을 바꿔 비교하려면 장면의 <code>머리_fovy</code>를 함께 바꿔야 합니다.</p>
+<p>볼 곳: 계산 열은 \(K\)가 정하고, 사진 속 열은 장면의 카메라(<code>HEAD_FOVY</code> = 60)가 정합니다. 그래서 <code>make_K</code>의 시야각만 바꾸면 둘이 어긋납니다. 학습자가 고친 판처럼 <code>K_만들기(90)</code>만 쓰면 계산 열이 가운데로 몰립니다(이 노트에서 돌려 본 값: 구슬0 계산 (232.4, 288.3), 사진 속 (168.5, 324.0) 그대로). 시야각을 바꿔 비교하려면 장면의 <code>HEAD_FOVY</code>를 함께 바꿔야 합니다.</p>
 <h3>9.2 주점과 역투영 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p10" data-deck="vision2" data-deck-page="10">교안 10쪽</a>)</h3>
 <p>주점이 (319.5, 239.5)인 까닭: 너비 640인 사진의 픽셀 번호는 0~639이고, OpenCV는 픽셀의 가운데를 정수 좌표로 봅니다. 그러면 0번 픽셀의 왼쪽 끝이 -0.5, 639번 픽셀의 오른쪽 끝이 639.5라서 사진의 정가운데는 \((640 - 1)/2 = 319.5\)입니다. MuJoCo는 렌즈 축이 사진의 정가운데를 지나게 렌더링하므로 주점은 \(((W-1)/2, (H-1)/2)\)입니다. 이것을 \(W/2\)로 잡으면 모든 계산이 0.5픽셀씩 같은 쪽으로 어긋납니다. 1장 1.3절의 치우침(bias)이라서 평균을 내도 줄지 않습니다. 원고는 저자가 처음에 <code>너비/2</code>로 계산했다가 사진과 정확히 0.5픽셀씩 어긋나서 이 약속을 찾았다고 적었습니다.</p>
 <p>역투영(back-projection)은 투영식을 거꾸로 푸는 것입니다.</p>
 <div class="math">\[X = \frac{(u - c_x)\,Z}{f}, \qquad Y = \frac{(v - c_y)\,Z}{f}, \qquad \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = Z\,K^{-1} \begin{bmatrix} u \\ v \\ 1 \end{bmatrix}\]</div>
 <p>\(Z\)를 알아야 합니다. \(Z\)가 없으면 픽셀에서 얻는 것은 방향 \(K^{-1}[u, v, 1]^\mathsf{T}\), 곧 광선뿐입니다. 예: 픽셀 (361.1, 239.5)에서 \(Z = 2\)m를 알면 \(X = 41.6 \times 2 / 415.7 = 0.2\)m입니다. \(Z\)를 모르면 "\(X/Z = 0.1\)인 방향"까지만 압니다. \(Z\)는 7차시의 깊이 영상이 줍니다.</p>
 <div class="widget" data-widget="proj"></div>
-<h3>9.3 렌즈 왜곡 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p11" data-deck="vision2" data-deck-page="11">교안 11쪽</a>, <code>체커보드.py</code>, <code>b06_distortion_look.py</code>)</h3>
+<h3>9.3 렌즈 왜곡 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p11" data-deck="vision2" data-deck-page="11">교안 11쪽</a>, <code>checkerboard.py</code>, <code>b06_distortion_look.py</code>)</h3>
 <p>값싼 웹캠이나 넓게 찍는 카메라로 문틀을 찍으면 곧은 문틀이 사진 가장자리에서 휘어 보입니다. 렌즈가 가장자리로 갈수록 빛을 다르게 꺾기 때문이고, 이것이 렌즈 왜곡(lens distortion)입니다. 핀홀 모델에는 렌즈가 없어서 이 효과가 빠져 있습니다.</p>
 <p>OpenCV의 왜곡 모형은 정규화 좌표 \(x = X/Z\), \(y = Y/Z\), \(r^2 = x^2 + y^2\)에서 출발합니다. 교안은 방사 항만 적었고, 접선 항까지 다 쓰면 이렇습니다.</p>
 <p>\[\begin{aligned} x_d &amp;= x\,(1 + k_1 r^2 + k_2 r^4 + k_3 r^6) + 2p_1 x y + p_2 (r^2 + 2x^2) \\ y_d &amp;= y\,(1 + k_1 r^2 + k_2 r^4 + k_3 r^6) + p_1 (r^2 + 2y^2) + 2p_2 x y \\ u &amp;= f_x\,x_d + c_x, \qquad v = f_y\,y_d + c_y \end{aligned}\]</p>
@@ -750,7 +752,7 @@ def project(point_camera: np.ndarray) -&gt; np.ndarray:
 <li>방사 왜곡(radial distortion) \(k_1, k_2, k_3\): 가운데서 멀수록 점을 안쪽(또는 바깥쪽)으로 당깁니다. \(k_1 &lt; 0\)이면 가장자리가 안쪽으로 오므라드는 술통 왜곡(barrel distortion)입니다. 사진 속 곧은 선은 바깥으로 볼록하게 휩니다. \(k_1 &gt; 0\)이면 반대인 실패형 왜곡(pincushion distortion)입니다.</li>
 <li>접선 왜곡(tangential distortion) \(p_1, p_2\): 렌즈와 센서가 살짝 비뚤게 붙어서 생깁니다.</li>
 <li>OpenCV가 계수를 담는 순서는 \((k_1, k_2, p_1, p_2, k_3)\)입니다. 셋째 칸은 \(p_1\)이고, \(k_3\)은 다섯째 칸입니다. 그래서 <code>b07</code>은 \(k_3\)을 <code>dist.ravel()[4]</code>로 꺼냅니다.</li></ul>
-<p>MuJoCo 사진에는 왜곡이 없습니다. 그래서 <code>체커보드.py</code>는 정답을 아는 시험 문제를 만듭니다. 이 카메라는 머리 카메라와 다른 카메라입니다. 진짜 \(K\)는 세로 시야각 50도(\(f = 240 / \tan 25° = 514.7\)px), 진짜 왜곡은 \(k_1 = -0.28\), \(k_2 = 0.08\)(나머지 0)입니다. <code>왜곡_입히기</code>는 거꾸로 생각합니다. 왜곡된 사진의 픽셀마다 "이 픽셀에는 원래 어느 방향의 빛이 들어왔나"를 <code>cv2.undistortPoints</code>로 구하고, 왜곡 없는 넓은 사진에서 그 방향의 색을 <code>cv2.remap</code>으로 가져옵니다. 술통 왜곡은 바깥 풍경을 안으로 당겨 오므로, 초점 거리는 그대로 두고 1.4배 넓게 찍어 둡니다(<code>여유 = 1.4</code>).</p>
+<p>MuJoCo 사진에는 왜곡이 없습니다. 그래서 <code>checkerboard.py</code>는 정답을 아는 시험 문제를 만듭니다. 이 카메라는 머리 카메라와 다른 카메라입니다. 진짜 \(K\)는 세로 시야각 50도(\(f = 240 / \tan 25° = 514.7\)px), 진짜 왜곡은 \(k_1 = -0.28\), \(k_2 = 0.08\)(나머지 0)입니다. <code>apply_distortion</code>은 거꾸로 생각합니다. 왜곡된 사진의 픽셀마다 "이 픽셀에는 원래 어느 방향의 빛이 들어왔나"를 <code>cv2.undistortPoints</code>로 구하고, 왜곡 없는 넓은 사진에서 그 방향의 색을 <code>cv2.remap</code>으로 가져옵니다. 술통 왜곡은 바깥 풍경을 안으로 당겨 오므로, 초점 거리는 그대로 두고 1.4배 넓게 찍어 둡니다(<code>MARGIN = 1.4</code>).</p>
 <p><code>b06</code>은 같은 보드를 이상적인 카메라, 왜곡 있는 렌즈, <code>cv2.undistort</code>로 되돌린 사진으로 나란히 그리고(<code>distortion.png</code>), 픽셀이 얼마나 밀리는지 잽니다. 사진을 20픽셀 간격 격자로 훑어, 각 격자점 방향의 빛이 진짜 렌즈로는 어디에 찍히는지(<code>cv2.projectPoints</code>) 계산해 원래 자리와의 거리를 봅니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>v, u = np.mgrid[0:480:20, 0:640:20]
 rays = np.stack([(u.ravel() - K_TRUE[0, 2]) / K_TRUE[0, 0], (v.ravel() - K_TRUE[1, 2]) / K_TRUE[1, 1],
@@ -804,7 +806,7 @@ shift = np.linalg.norm(real.reshape(-1, 2) - np.stack([u.ravel(), v.ravel()], ax
 <li><code>b07_calibrate.py</code>의 "가운데만" 퍼짐 0.2를 0.5로 바꿔 15장으로 다시 보정합니다. 교안의 확인: 모두 풀면 104.57px, \(k_3 = 0\)이면 4.31px(다시 실행 105.94px, 4.33px). 이 PC: 105.59px, 4.45px. 보드를 조금만 더 넓게 옮겨도 구석 오차가 1346px에서 105px로 줄지만, 구석까지 찍은 1.1px에는 못 미칩니다.</li></ol>
 <pre class="plain">가운데만 15장 모두  514.7  514.8  318.7  239.5 | -0.298  0.241 -0.437 | 0.081px | 105.59px
 가운데만 15장 k3=0  514.7  514.8  318.6  239.5 | -0.284  0.094  0.000 | 0.082px |   4.45px</pre>
-<p>안 될 때(<a class="lab-deck-ref" href="../decks/vision2/index.html#p14" data-deck="vision2" data-deck-page="14">교안 14쪽</a>): "<code>uv</code>를 찾을 수 없다"면 저장소 뿌리에서 <code>uv sync</code>를 먼저 합니다. <code>ModuleNotFoundError</code>(<code>비전장면</code> 등)가 나면 예제 폴더 밖에서 실행한 것입니다.</p>
+<p>안 될 때(<a class="lab-deck-ref" href="../decks/vision2/index.html#p14" data-deck="vision2" data-deck-page="14">교안 14쪽</a>): "<code>uv</code>를 찾을 수 없다"면 저장소 뿌리에서 <code>uv sync</code>를 먼저 합니다. <code>ModuleNotFoundError</code>(<code>vision_scene</code> 등)가 나면 예제 폴더 밖에서 실행한 것입니다.</p>
 <h3>확인 문제 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p15" data-deck="vision2" data-deck-page="15">교안 15쪽</a>)</h3>
 <p>"카메라 앞 1m에서 옆으로 0.1m 비켜난 점이 픽셀 (361.1, 239.5)에 찍혔다. 같은 픽셀에 찍히는 점은?" 답은 나(0.5m 앞, 옆으로 0.05m)입니다. 같은 픽셀은 같은 \(X/Z\)입니다. 나는 \(0.05 / 0.5 = 0.1\)로 같고, 가는 \(0.1 / 2 = 0.05\), 다는 \(0.2 / 1 = 0.2\)입니다.</p>
 <h3>현장 사례: 자율주행 택시의 카메라 13대 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p16" data-deck="vision2" data-deck-page="16">교안 16쪽</a>)</h3>
@@ -929,7 +931,7 @@ disparity = col_mean["left_eye"] - col_mean["right_eye"]</code></pre></div>
 <li>컵 픽셀 중앙값: 0인 값 5%가 맨 아래에 쌓여서, 전체의 중앙값은 0이 아닌 값들 가운데 \((0.5 - p_h)/(1 - p_h) = 47.4\)% 자리로 조금 내려갑니다. 그래서 치우침이 -1mm로 작게 남습니다.</li>
 <li>0을 뺀 중앙값: 0을 먼저 걸러 내면 그 몫도 사라져 치우침 0.25~0.28mm, 흔들림 0.2mm입니다. 이 장의 위치 추정은 모두 "물체 픽셀들의 깊이에서 0을 빼고 중앙값"을 씁니다.</li></ul>
 <div class="widget" data-widget="holes"></div>
-<h3>9.5 HSV 색으로 물체 찾기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p27" data-deck="vision2" data-deck-page="27">교안 27쪽</a>, <code>색찾기.py</code>, <code>b12_hsv.py</code>)</h3>
+<h3>9.5 HSV 색으로 물체 찾기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p27" data-deck="vision2" data-deck-page="27">교안 27쪽</a>, <code>color_finder.py</code>, <code>b12_hsv.py</code>)</h3>
 <p>9.4절처럼 "빨강이 크고 나머지가 작은 픽셀"로도 찾을 수 있지만, RGB 세 값은 밝기에 따라 한꺼번에 변해서 기준을 정하기 어렵습니다. 그늘진 빨간 면은 (143, 17, 17), 밝은 윗면은 (255, 33, 33)입니다. 그래서 HSV로 바꿉니다.</p>
 <ul>
 <li>색상(hue) \(H\): 색상환에서 어느 색인가.</li>
@@ -944,7 +946,7 @@ disparity = col_mean["left_eye"] - col_mean["right_eye"]</code></pre></div>
 <p>검산: 윗면 \(S = (255 - 33)/255 \times 255 = 222\), 옆면 \(S = (143 - 17)/143 \times 255 = 224.7 \to 225\)입니다. 두 면은 RGB로는 크게 달라도 \(H = 0\), \(S\) 222~225로 같고 \(V\)만 255와 143으로 다릅니다. 그림자 \((138, 138, 133)\)은 \(S = 5/138 \times 255 = 9\)라서 거의 회색입니다. \(H = 60 \times 5/5 / 2 = 30\)은 노란 쪽이지만, 채도 기준 120에서 걸러지니 \(H\)가 무엇이든 상관없습니다.</p>
 <p>함정 둘(<a class="lab-deck-ref" href="../decks/vision2/index.html#p27" data-deck="vision2" data-deck-page="27">교안 27쪽</a>): OpenCV의 \(H\)는 0~179입니다(각도 0~360의 절반). 그리고 빨강은 색상환의 0도에 걸쳐 있어서 0 근처와 179 근처 두 범위를 합쳐야 합니다.</p>
 <div class="code" id="code-color_finder.py" data-file="09-robot-vision/color_finder.py"></div>
-<h3>9.5 색 범위 마스크 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p28" data-deck="vision2" data-deck-page="28">교안 28쪽</a>, <code>색찾기.py</code>)</h3>
+<h3>9.5 색 범위 마스크 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p28" data-deck="vision2" data-deck-page="28">교안 28쪽</a>, <code>color_finder.py</code>)</h3>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>COLOR_RANGES = {
     "red": [((0, 120, 40), (8, 255, 255)), ((172, 120, 40), (179, 255, 255))],   # red straddles 0 degrees
     "green": [((45, 120, 40), (85, 255, 255))],
@@ -967,9 +969,9 @@ def color_mask(color_rgb: np.ndarray, name: str) -&gt; np.ndarray:
 <p><code>hsv_masks.png</code>(<a class="lab-deck-ref" href="../decks/vision2/index.html#p28" data-deck="vision2" data-deck-page="28">교안 28쪽</a> 그림): 네 마스크 모두 물체 하나씩만 깨끗하게 남았습니다. 그림자와 탁자는 채도에서 걸러졌습니다. 이 노트에서 센 마스크 픽셀 수는 빨강 3724, 초록 1880, 파랑 2123, 노랑 2010입니다.</p>
 <div class="widget" data-widget="hsv"></div>
 <h3>9.5 윤곽과 중심, 그리고 흔한 실수 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p29" data-deck="vision2" data-deck-page="29">교안 29쪽</a>, <code>b13_contours.py</code>)</h3>
-<p>마스크에서 흰 덩어리의 테두리가 윤곽(contour)입니다. <code>물체_찾기</code>는 색마다 <code>cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</code>로 바깥 윤곽을 얻고, 그중 넓이가 가장 큰 것을 물체로 고릅니다. 넓이와 중심은 모멘트(image moment)로 계산합니다.</p>
+<p>마스크에서 흰 덩어리의 테두리가 윤곽(contour)입니다. <code>find_objects</code>는 색마다 <code>cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</code>로 바깥 윤곽을 얻고, 그중 넓이가 가장 큰 것을 물체로 고릅니다. 넓이와 중심은 모멘트(image moment)로 계산합니다.</p>
 <div class="math">\[m_{pq} = \sum_{(u,v)\,\in\,\text{덩어리}} u^p\,v^q, \qquad \text{넓이} = m_{00}, \qquad (\bar u, \bar v) = \left(\frac{m_{10}}{m_{00}}, \frac{m_{01}}{m_{00}}\right)\]</div>
-<p>\(m_{10}\)은 덩어리 픽셀들의 \(u\)를 다 더한 값이라 \(m_{10}/m_{00}\)이 \(u\)의 평균, 곧 무게 중심(centroid)입니다. <code>cv2.moments</code>에 윤곽을 넘기면 윤곽선이 둘러싼 다각형으로 계산합니다. 윤곽선이 가장자리 픽셀들의 가운데를 지나므로 넓이는 마스크의 픽셀 수보다 둘레의 절반쯤 작습니다(이 노트의 확인: 빨강 윤곽 넓이 3614, 마스크 픽셀 3724, 둘레 242px). 결과에는 윤곽, 넓이, 중심과 함께 윤곽 안을 채운 덩어리 마스크(<code>덩어리</code>)도 담아서 깊이를 읽을 때 씁니다.</p>
+<p>\(m_{10}\)은 덩어리 픽셀들의 \(u\)를 다 더한 값이라 \(m_{10}/m_{00}\)이 \(u\)의 평균, 곧 무게 중심(centroid)입니다. <code>cv2.moments</code>에 윤곽을 넘기면 윤곽선이 둘러싼 다각형으로 계산합니다. 윤곽선이 가장자리 픽셀들의 가운데를 지나므로 넓이는 마스크의 픽셀 수보다 둘레의 절반쯤 작습니다(이 노트의 확인: 빨강 윤곽 넓이 3614, 마스크 픽셀 3724, 둘레 242px). 결과에는 윤곽, 넓이, 중심과 함께 윤곽 안을 채운 덩어리 마스크(<code>blob</code>)도 담아서 깊이를 읽을 때 씁니다.</p>
 <p>직접 실행 출력입니다(원고와 같음, 끝자리만 다름. 원고는 빨강 3615px, \(u\) 236.0, 노랑 1918px, 1547, 3726).</p>
 <div class="code" id="code-b13_contours.py" data-file="09-robot-vision/b13_contours.py"></div>
 <figure class="fig"><img src="img/contours.png" alt="찾은 윤곽(자홍색 선)과 중심(+)입니다." width="640" height="480" loading="lazy"><figcaption><code>contours.png</code> 찾은 윤곽(자홍색 선)과 중심(+)입니다.</figcaption></figure>
@@ -1057,10 +1059,10 @@ Z = 4.0m: 시차  12.5px, 시차를 0.5px 틀리면 거리 오차  0.167m</pre>
 <p>교안: 보충판 <code>추정과제어_2일차_20261201_보충 자료 추가.pdf</code>의 37~57쪽("교안 n쪽"). 수업일: 2026-12-01(화)로 보입니다(0절). 개정판으로는 36~53쪽이고, 보충판은 손눈 보정을 다섯 쪽(41~44, 57쪽)으로 늘리고 myCobot 실물 보정 두 쪽을 두 카메라 실습 뒤(49, 50쪽, "보충")로 옮겼습니다.</p>
 <h3>이 차시가 푸는 문제</h3>
 <p>7차시까지 색으로 찾은 것은 물체의 위치뿐입니다. 문을 열거나 상자를 집으려면 물체가 어느 쪽을 향하는지(자세)도 알아야 합니다. 위치와 자세를 합친 것이 포즈(pose)입니다(2장). 8차시는 세 가지를 합니다. 첫째, 물체에 붙인 ArUco 표식의 네 꼭짓점으로 포즈 전체를 잽니다(9.6). 둘째, 손목에 단 카메라가 손끝에서 정확히 어디에 있는지 모르는 문제를 손눈 보정으로 풉니다(9.7). 셋째, 신경망 검출기의 한계를 보고(9.8), 머리와 손목 두 카메라로 물체 위치를 재는 작은 파이프라인을 완성합니다(9.9). 보충판은 여기에 myCobot 280 손목 카메라를 실물로 보정하는 순서를 더했습니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>, <a class="lab-deck-ref" href="../decks/vision2/index.html#p50" data-deck="vision2" data-deck-page="50">50쪽</a>).</p>
-<h3>9.6 ArUco 표식: 네 꼭짓점으로 포즈 재기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p38" data-deck="vision2" data-deck-page="38">교안 38쪽</a>, <code>표식.py</code>)</h3>
-<p>ArUco 표식(ArUco marker)은 굵은 검은 테두리 안에 흰 칸과 검은 칸으로 번호를 적은 정사각형입니다. QR 코드의 단순한 사촌쯤 되는 기준 표식(fiducial marker)입니다. <code>표식.py</code>는 4 × 4칸 사전(<code>DICT_4X4_50</code>)의 7번 표식을 한 변 8cm(검은 테두리 바깥 변)로 씁니다.</p>
+<h3>9.6 ArUco 표식: 네 꼭짓점으로 포즈 재기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p38" data-deck="vision2" data-deck-page="38">교안 38쪽</a>, <code>aruco_marker.py</code>)</h3>
+<p>ArUco 표식(ArUco marker)은 굵은 검은 테두리 안에 흰 칸과 검은 칸으로 번호를 적은 정사각형입니다. QR 코드의 단순한 사촌쯤 되는 기준 표식(fiducial marker)입니다. <code>aruco_marker.py</code>는 4 × 4칸 사전(<code>DICT_4X4_50</code>)의 7번 표식을 한 변 8cm(검은 테두리 바깥 변)로 씁니다.</p>
 <ul>
-<li>표식 만들기(<code>표식_조각</code>): <code>cv2.aruco.generateImageMarker</code>로 240픽셀 표식 그림을 만들고 사방에 30픽셀 흰 여백을 둘러 300픽셀 그림으로 만듭니다. 두께 2mm, 한 변 10cm(= 8cm × 5/4)인 얇은 판의 텍스처로 붙이므로, 표식 부분이 정확히 8cm가 됩니다. 판의 몸체는 <code>mocap="true"</code>라서 코드로 옮길 수 있습니다.</li>
+<li>표식 만들기(<code>marker_parts</code>): <code>cv2.aruco.generateImageMarker</code>로 240픽셀 표식 그림을 만들고 사방에 30픽셀 흰 여백을 둘러 300픽셀 그림으로 만듭니다. 두께 2mm, 한 변 10cm(= 8cm × 5/4)인 얇은 판의 텍스처로 붙이므로, 표식 부분이 정확히 8cm가 됩니다. 판의 몸체는 <code>mocap="true"</code>라서 코드로 옮길 수 있습니다.</li>
 <li>찾기: 검출기 객체 <code>cv2.aruco.ArucoDetector</code>에 <code>cornerRefinementMethod = CORNER_REFINE_SUBPIX</code>를 켜서 꼭짓점을 소수점 픽셀까지 다듬습니다. 검출은 흑백 사진(<code>COLOR_RGB2GRAY</code>)에서 합니다. 모듈에 바로 달린 함수 <code>cv2.aruco.detectMarkers</code>, <code>cv2.aruco.estimatePoseSingleMarkers</code>, <code>cv2.aruco.drawMarker</code>는 이 PC의 OpenCV 5.1에 없습니다(이 노트의 확인). 다른 자료의 코드가 이 이름을 쓰면 검출은 검출기 객체의 <code>detectMarkers</code>로, 포즈는 <code>cv2.solvePnP</code>로, 표식 그림은 <code>generateImageMarker</code>로 바꿔 씁니다.</li>
 <li>표식 좌표계(OpenCV 약속): 가운데가 원점, 표식 그림의 오른쪽이 \(x\), 위쪽이 \(y\), 표식 면에서 튀어나오는 쪽이 \(z\)입니다. 네 꼭짓점은 왼쪽 위부터 시계 방향입니다.</li></ul>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code># The four corners in the marker frame: top left, top right, bottom right, bottom left (z=0, origin at the center)
@@ -1149,10 +1151,10 @@ T_truth = np.linalg.inv(T_world_camera(data, "head")) @ T_world_marker</code></p
 <div class="math">\[H = \sum_k \beta_k\,\alpha_k^\mathsf{T} = U S V^\mathsf{T}\]</div>
 <p>입니다(영문판 코드의 <code>beta.T @ alpha</code>, 수업 판의 <code>β.T @ α</code>). 그러면 \(\operatorname{tr}(R\,U S V^\mathsf{T}) = \operatorname{tr}(V^\mathsf{T} R U\,S)\)이고, \(M = V^\mathsf{T} R U\)는 직교 행렬(orthogonal matrix, 열들이 길이 1이고 서로 수직인 행렬)이라 대각 성분이 1을 넘지 못하니 \(M = I\), 곧 \(R = V U^\mathsf{T}\)일 때 가장 큽니다. 이 행렬의 행렬식이 -1이면 거울상이라 진짜 회전이 아닙니다(2장 2.2절, 행렬식 +1이 회전). 그때는 가장 작은 특잇값 쪽의 부호만 뒤집은</p>
 <div class="math">\[R_X = V\,\operatorname{diag}\bigl(1, 1, \det(V U^\mathsf{T})\bigr)\,U^\mathsf{T}\]</div>
-<p>가 답입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p42" data-deck="vision2" data-deck-page="42">교안 42쪽</a> ②, 코드의 <code>부호</code>). 잡음 때문에 66짝을 다 맞추는 \(R_X\)는 없으니 가장 잘 겹치는 회전 하나를 고릅니다.</p>
+<p>가 답입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p42" data-deck="vision2" data-deck-page="42">교안 42쪽</a> ②, 코드의 <code>sign</code>). 잡음 때문에 66짝을 다 맞추는 \(R_X\)는 없으니 가장 잘 겹치는 회전 하나를 고릅니다.</p>
 <p>③ 이동: 식 옮기기. \(R_X\)를 알았으니 \((R_A - I)\,t_X = R_X\,t_B - t_A\)입니다. 짝 하나가 식 3개를 주니 12자세 → 66짝 × 3줄 = 198개 식, 미지수 3개를 최소제곱(least squares, <code>np.linalg.lstsq</code>)으로 풉니다.</p>
 <p>④ 왜 여러 축으로 돌리나. 회전 축 방향의 벡터 \(n\)은 돌려도 그대로라 \((R_A - I)\,n = 0\)입니다. 그 방향의 \(t_X\) 성분은 식에서 사라져 구할 수 없습니다. 축이 다른 움직임을 섞어야 세 방향이 다 잡힙니다. 회전도 마찬가지로, 짝이 하나뿐이면 \(\alpha\) 한 개를 \(\beta\) 한 개에 맞추는 회전은 그 축을 중심으로 얼마나 더 돌렸는지 정하지 못합니다. 그래서 자세 2개(짝 1개)로는 풀리지 않습니다(아래 실행).</p>
-<h3>9.7 <code>손눈.py</code>: 회전 먼저, 이동은 최소제곱 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p43" data-deck="vision2" data-deck-page="43">교안 43쪽</a>)</h3>
+<h3>9.7 <code>hand_eye.py</code>: 회전 먼저, 이동은 최소제곱 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p43" data-deck="vision2" data-deck-page="43">교안 43쪽</a>)</h3>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def hand_eye_calibrate(hand_poses: list[np.ndarray], marker_poses: list[np.ndarray]) -&gt; np.ndarray:
     """hand_poses are T_world_hand, marker_poses are T_camera_marker. Entries taken at the same moment form a pair."""
     As, Bs = [], []
@@ -1215,7 +1217,7 @@ T_truth = np.linalg.inv(T_world_camera(data, "head")) @ T_world_marker</code></p
 <tr><td><code>CALIB_HAND_EYE_ANDREFF</code></td><td>0.74cm</td><td>0.35도</td></tr>
 <tr><td><code>CALIB_HAND_EYE_DANIILIDIS</code></td><td>0.34cm</td><td>0.34도</td></tr>
 </tbody></table></div>
-<p>PARK 방법은 <code>손눈.py</code>와 위치가 소수 넷째 자리까지 같았습니다(0.0514, 0.0006, -0.023). 학습자 환경(opencv-contrib-python 5.1.0.95)에서는 이 함수를 그대로 써도 됩니다.</p>
+<p>PARK 방법은 <code>hand_eye.py</code>와 위치가 소수 넷째 자리까지 같았습니다(0.0514, 0.0006, -0.023). 학습자 환경(opencv-contrib-python 5.1.0.95)에서는 이 함수를 그대로 써도 됩니다.</p>
 <h3>9.8 신경망 검출기는 이 장면을 알아볼까 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p45" data-deck="vision2" data-deck-page="45">교안 45쪽</a>, <code>b18_detector.py</code>)</h3>
 <p>색으로 찾기는 빠르고 정확하지만 "빨간 것"만 압니다. 실제 집안의 컵은 색도 모양도 제각각이라, 실제 로봇은 사진에서 물체의 종류와 상자를 함께 찾는 신경망 검출기(object detector)를 많이 씁니다. <code>b18</code>은 torchvision의 Faster R-CNN(2015, 상자와 이름을 함께 찾는 검출기, 몸통은 MobileNetV3-Large와 FPN)을 COCO 데이터셋(사진 수십만 장에 80범주를 표시한 공개 데이터셋)으로 미리 학습한 가중치로 씁니다. 처음 실행하면 가중치 약 74MB를 내려받습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>weights = detection.FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1   # trained on the 80 categories of the COCO dataset
@@ -1240,7 +1242,7 @@ traffic light 점수 0.05, 상자 x 205~266, y 209~296</pre>
 <div class="code" id="code-b18_detector.py" data-file="09-robot-vision/b18_detector.py"></div>
 <p>상자를 <code>b13</code>의 윤곽 상자와 맞춰 보면 첫째는 초록 상자(x 362~403, y 196~246), 둘째는 빨간 원기둥(207~264, 210~293), 셋째는 파란 공(339~391, 269~321)입니다. 원고의 넷째도 빨간 원기둥 자리입니다. 노란 원기둥은 아예 찾지 못했습니다. 빨간 원기둥은 0.14점으로 컵(cup)이라 했으니 반쯤 맞혔고, 가장 자신 있는 답(0.35점)은 초록 상자를 신호등(traffic light)으로 본 것입니다. 자리는 맞는데 이름을 못 맞혔습니다.</p>
 <p>검출기 탓만은 아닙니다. COCO 사진에는 무늬 없는 매끈한 도형이 거의 없고, 진짜 컵에는 손잡이와 그림자, 반사가 있습니다. 사전학습 모델(pretrained model)은 학습한 사진과 비슷한 사진에서 잘 동작합니다(2권 10장). 이 장면을 알아보게 하려면 이런 장면의 사진으로 미세조정(fine-tuning)해야 하고, 시뮬레이터 사진으로 학습한 모델을 실제 사진에 쓸 때의 문제는 20장 sim2real의 주제입니다. 색이 정해진 부품을 고르는 공장처럼 환경을 통제할 수 있으면 이 장의 고전 기법이 여전히 빠르고 믿을 만합니다(원고 9.8).</p>
-<h3>9.9 실습: 두 카메라로 탁자 위 물체 위치 재기 (교안 46~48쪽, <code>위치추정.py</code>, <code>b19_practice.py</code>)</h3>
+<h3>9.9 실습: 두 카메라로 탁자 위 물체 위치 재기 (교안 46~48쪽, <code>object_locator.py</code>, <code>b19_practice.py</code>)</h3>
 <p>이 장의 부품을 모두 이어 작은 파이프라인(pipeline)을 만듭니다. 두 카메라가 각각 색 → 0을 뺀 깊이 중앙값 → 역투영과 변환 → 반지름 보정을 돌고, 로봇 기준에서 만납니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p46" data-deck="vision2" data-deck-page="46">교안 46쪽</a>).</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>RADII = {"red": 0.035, "green": 0.03, "blue": 0.035, "yellow": 0.025}    # sizes written in the object list (m)
 
@@ -1277,21 +1279,21 @@ def estimate_object_positions(color: np.ndarray, depth: np.ndarray, K: np.ndarra
 <ul>
 <li>둘의 평균: 그냥 평균하면 노랑은 1.84cm로 머리 카메라 하나(0.34cm)보다 나쁩니다. 여러 센서를 섞을 때는 어느 센서가 어느 방향으로 얼마나 믿을 만한지 따져 무게를 달리 줘야 합니다(센서 섞기, sensor fusion). 8장 칼만 필터가 자이로와 가속도계를 섞을 때 한 일이 바로 그것입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p48" data-deck="vision2" data-deck-page="48">교안 48쪽</a>, 원고 9.9).</li></ul>
 <div class="code" id="code-object_locator.py" data-file="09-robot-vision/object_locator.py"></div>
-<h3>보충: myCobot 손목 카메라 실물 보정 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>, <code>실물보정.py</code>, <code>마이코봇URDF.py</code>)</h3>
-<p>원고에 없는 수업용 내용입니다(<a class="lab-deck-ref" href="../decks/vision/index.html#p42" data-deck="vision" data-deck-page="42">개정판 42쪽</a> "9.10"). 실물 팔과 USB 카메라로 카메라 보정(9.3)과 손눈 보정(9.7)을 한 번에 합니다. 순서는 셋입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>, <code>실물보정.py</code> docstring).</p>
+<h3>보충: myCobot 손목 카메라 실물 보정 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>, <code>real_calibration.py</code>, <code>mycobot_urdf.py</code>)</h3>
+<p>원고에 없는 수업용 내용입니다(<a class="lab-deck-ref" href="../decks/vision/index.html#p42" data-deck="vision" data-deck-page="42">개정판 42쪽</a> "9.10"). 실물 팔과 USB 카메라로 카메라 보정(9.3)과 손눈 보정(9.7)을 한 번에 합니다. 순서는 셋입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>, <code>real_calibration.py</code> docstring).</p>
 <ol>
-<li>확인(<code>python 실물보정.py 확인 [포트]</code>): 서보를 풀고 팔을 곧게 위로 편 0도 자세(6.10절 그림)로 맞춘 뒤 <code>get_angles()</code>를 읽습니다. 여섯 관절이 0 근처인지 보고, 3도(<code>영점_한계</code>)를 넘으면 그 값을 joint_zero 후보로 적습니다. 그다음 관절을 하나씩 6.10절 DH의 + 방향(z축 오른손 법칙)으로 20도쯤 돌려, 읽은 값이 줄면 joint_sign = -1입니다.</li>
-<li>모으기(<code>python 실물보정.py 모으기 기록폴더 [포트] [카메라번호]</code>): 책상에 고정한 체커보드(안쪽 꼭짓점 9 × 6, 칸 10 × 7, 칸 2cm를 자로 재서 <code>칸_크기</code>에 적음)를 팔을 손으로 옮기며 20장 넘게 찍습니다. 찍는 순간에만 서보를 잠가(<code>focus_all_servos</code>) 사진과 각도가 같은 자세가 되게 하고, 0.5초 기다린 뒤 카메라 버퍼의 옛 사진 5장을 버리고 찍습니다. 찍기 전후 각도가 0.5도(<code>흔들림_한계</code>) 넘게 다르면 그 장은 버립니다. 화면 없는 OpenCV라 꼭짓점을 그린 <code>미리보기.png</code>로 확인합니다. 한 사람은 팔을 받쳐 옮기고 한 사람은 Enter를 누릅니다.</li>
-<li>풀기(<code>python 실물보정.py 풀기 기록폴더 [tidy.yaml]</code>): 사진만으로 \(K\)와 왜곡을 구하고(<code>calibrateCamera</code>, \(k_3\) 고정, 12장 미만이면 멈춤), 그 결과로 장마다 보드 자세 \(T_{\text{camera}\,\text{board}}\)를 얻습니다. 관절 각도는 \(\text{부호} \times (\text{읽은 각도} - \text{영점})\)으로 고쳐서 DH 순기구학(<code>마이코봇URDF.DH_순기구학</code>)에 넣어 \(T_{\text{base}\,\text{flange}}\)를 얻고, <code>손눈_보정</code>으로 \(X = T_{\text{flange}\,\text{camera}}\)를 풉니다. 결과는 <code>손눈.json</code>(K, 왜곡, X, 보드 흩어짐, joint_sign, joint_zero)과 <code>카메라정보.yaml</code>(ROS 2 <code>camera_info_manager</code>가 읽는 모양, <code>distortion_model: plumb_bob</code>)로 남깁니다.</li></ol>
+<li>확인(<code>python real_calibration.py check [port]</code>): 서보를 풀고 팔을 곧게 위로 편 0도 자세(6.10절 그림)로 맞춘 뒤 <code>get_angles()</code>를 읽습니다. 여섯 관절이 0 근처인지 보고, 3도(<code>ZERO_LIMIT_DEG</code>)를 넘으면 그 값을 joint_zero 후보로 적습니다. 그다음 관절을 하나씩 6.10절 DH의 + 방향(z축 오른손 법칙)으로 20도쯤 돌려, 읽은 값이 줄면 joint_sign = -1입니다.</li>
+<li>모으기(<code>python real_calibration.py collect record_folder [port] [camera_number]</code>): 책상에 고정한 체커보드(안쪽 꼭짓점 9 × 6, 칸 10 × 7, 칸 2cm를 자로 재서 <code>SQUARE_SIZE</code>에 적음)를 팔을 손으로 옮기며 20장 넘게 찍습니다. 찍는 순간에만 서보를 잠가(<code>focus_all_servos</code>) 사진과 각도가 같은 자세가 되게 하고, 0.5초 기다린 뒤 카메라 버퍼의 옛 사진 5장을 버리고 찍습니다. 찍기 전후 각도가 0.5도(<code>SHAKE_LIMIT_DEG</code>) 넘게 다르면 그 장은 버립니다. 화면 없는 OpenCV라 꼭짓점을 그린 <code>preview.png</code>로 확인합니다. 한 사람은 팔을 받쳐 옮기고 한 사람은 Enter를 누릅니다.</li>
+<li>풀기(<code>python real_calibration.py solve record_folder [tidy.yaml]</code>): 사진만으로 \(K\)와 왜곡을 구하고(<code>calibrateCamera</code>, \(k_3\) 고정, 12장 미만이면 멈춤), 그 결과로 장마다 보드 자세 \(T_{\text{camera}\,\text{board}}\)를 얻습니다. 관절 각도는 \(\text{부호} \times (\text{읽은 각도} - \text{영점})\)으로 고쳐서 DH 순기구학(<code>mycobot_urdf.dh_forward_kinematics</code>)에 넣어 \(T_{\text{base}\,\text{flange}}\)를 얻고, <code>hand_eye_calibrate</code>로 \(X = T_{\text{flange}\,\text{camera}}\)를 풉니다. 결과는 <code>hand_eye.json</code>(K, 왜곡, X, 보드 흩어짐, joint_sign, joint_zero)과 <code>camera_info.yaml</code>(ROS 2 <code>camera_info_manager</code>가 읽는 모양, <code>distortion_model: plumb_bob</code>)로 남깁니다.</li></ol>
 <ul>
 <li>9 × 6 보드인 까닭(<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>): 안쪽 꼭짓점의 한쪽이 홀수면 보드를 180도 돌려도 꼭짓점 순서가 헷갈리지 않습니다.</li>
 <li>안전(<a class="lab-deck-ref" href="../decks/vision2/index.html#p49" data-deck="vision2" data-deck-page="49">교안 49쪽</a>): 서보를 풀면 팔이 제 무게로 처집니다. 풀기 전에 손으로 받칩니다. <code>release_all_servos()</code>가 집게 서보까지 풀 수 있으니 집게도 봅니다.</li>
-<li><code>마이코봇URDF.py</code>: 6장 6.10절의 DH 표(Elephant Robotics 문서 "myCobot 280 algorithm"), 표준 DH 한 줄 \(R_z(\theta + \text{오프셋})\,T_z(d)\,T_x(a)\,R_x(\alpha)\), 관절 한계(pymycobot 4.0.7)를 그대로 씁니다. 6장 노트가 자세히 다룹니다.</li>
-<li>확인과 모으기는 팔이 꽂힌 컴퓨터에서 <code>uv run --with pymycobot==4.0.7 python 실물보정.py 확인</code>처럼 pymycobot을 더해 실행합니다(docstring). 이 PC에는 팔과 pymycobot이 없어서 <code>확인</code>은 <code>ModuleNotFoundError: No module named 'pymycobot'</code>에서 멈췄습니다.</li></ul>
+<li><code>mycobot_urdf.py</code>: 6장 6.10절의 DH 표(Elephant Robotics 문서 "myCobot 280 algorithm"), 표준 DH 한 줄 \(R_z(\theta + \text{오프셋})\,T_z(d)\,T_x(a)\,R_x(\alpha)\), 관절 한계(pymycobot 4.0.7)를 그대로 씁니다. 6장 노트가 자세히 다룹니다.</li>
+<li>확인과 모으기는 팔이 꽂힌 컴퓨터에서 <code>uv run --with pymycobot==4.0.7 python real_calibration.py check</code>처럼 pymycobot을 더해 실행합니다(docstring). 이 PC에는 팔과 pymycobot이 없어서 <code>check</code>는 <code>ModuleNotFoundError: No module named 'pymycobot'</code>에서 멈췄습니다.</li></ul>
 <div class="code" id="code-real_calibration.py" data-file="09-robot-vision/real_calibration.py"></div>
 <div class="code" id="code-mycobot_urdf.py" data-file="09-robot-vision/mycobot_urdf.py"></div>
-<h3>보충: 흩어짐이 보여 주는 것, 숨기는 것 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p50" data-deck="vision2" data-deck-page="50">교안 50쪽</a>, <code>가짜보정기록.py</code>, <code>b20_real_calib_dry.py</code>)</h3>
-<p>장비 없이 먼저 돌려 보는 판입니다. <code>가짜보정기록.py</code>가 정답을 아는 가짜 "모으기" 기록 폴더를 만듭니다.</p>
+<h3>보충: 흩어짐이 보여 주는 것, 숨기는 것 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p50" data-deck="vision2" data-deck-page="50">교안 50쪽</a>, <code>fake_calib_record.py</code>, <code>b20_real_calib_dry.py</code>)</h3>
+<p>장비 없이 먼저 돌려 보는 판입니다. <code>fake_calib_record.py</code>가 정답을 아는 가짜 "모으기" 기록 폴더를 만듭니다.</p>
 <ul>
 <li>가짜 설치 값 \(X_{\text{true}}\) = <code>transform(Rz(90) @ Rx(-8), [0.035, 0.0, -0.01])</code>(플랜지에서 본 카메라). 계산에는 쓰지 않고 비교에만 씁니다.</li>
 <li>보드는 받침 기준 (0.17, 0, 0)에 눕혀 둡니다. 관절 각도를 한계 안에서 무작위로 뽑아, 카메라에 보드가 다 보이는 자세만 고릅니다(네 귀퉁이가 가장자리에서 30픽셀 안쪽, 거리 0.15~0.45m, 보드 면이 카메라 쪽으로 40도 안).</li>
@@ -1306,7 +1308,7 @@ def estimate_object_positions(color: np.ndarray, depth: np.ndarray, K: np.ndarra
 <li>관절 2의 영점 5도 어긋남은 흩어짐 6~9mm에 숨습니다. 1도 잡음과 구별이 안 되는데 카메라 자세는 8도 틀립니다. 영점 어긋남은 모든 자세에 비슷하게 작용해서, 그 대부분이 \(X\) 안으로 흡수되고(그래서 \(X\)가 크게 틀림) 남는 부분만 흩어짐으로 보이기 때문으로 읽힙니다. 그래서 확인 단계에서 영점을 따로 잽니다. 영점을 joint_zero로 알려 주면 다시 0.1mm, 0.03도로 돌아옵니다.</li>
 <li>관절 2의 방향이 반대면 흩어짐이 150mm 넘게 드러납니다. 흩어짐이 수 cm 이상이면 관절 부호(+ 방향)부터 의심합니다.</li>
 <li>마지막 줄의 명령이 가짜 설치 값 (0.035, 0, -0.01)을 그대로 되찾았습니다. frame-id는 <code>flange</code>(6번 관절 끝의 부착면)입니다.</li></ul>
-<p><code>실물보정.py 풀기</code>도 명령줄로 직접 돌려 보았습니다(이 노트의 확인, 영어 폴더 이름의 가짜 기록). 잡음 없는 기록에서는 흩어짐 [0. 0. 0.1]mm와 위 마지막 줄과 같은 명령이 나왔습니다. 관절 2 영점 5도 기록을 그대로 풀면 흩어짐 [8.6 6.4 6.9]mm와 틀린 회전(--qz 0.7534 --qw 0.6539)이 나오고, <code>joint_zero: [0, 5, 0, 0, 0, 0]</code>을 적은 tidy.yaml을 함께 주면 잡음 없는 기록과 같은 답으로 돌아왔습니다. 남는 <code>카메라정보.yaml</code>은 이런 모양입니다(앞부분).</p>
+<p><code>실물보정.py 풀기</code>도 명령줄로 직접 돌려 보았습니다(이 노트의 확인, 영어 폴더 이름의 가짜 기록). 잡음 없는 기록에서는 흩어짐 [0. 0. 0.1]mm와 위 마지막 줄과 같은 명령이 나왔습니다. 관절 2 영점 5도 기록을 그대로 풀면 흩어짐 [8.6 6.4 6.9]mm와 틀린 회전(--qz 0.7534 --qw 0.6539)이 나오고, <code>joint_zero: [0, 5, 0, 0, 0, 0]</code>을 적은 tidy.yaml을 함께 주면 잡음 없는 기록과 같은 답으로 돌아왔습니다. 남는 <code>camera_info.yaml</code>은 이런 모양입니다(앞부분).</p>
 <div class="snip"><span class="snip-label">출력</span><pre data-lang="text"><code>image_width: 640
 image_height: 480
 camera_name: wrist_camera
@@ -1324,7 +1326,7 @@ distortion_coefficients:
 <h3>직접 실행 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p51" data-deck="vision2" data-deck-page="51">교안 51쪽</a>)</h3>
 <p>이 노트에서도 돌렸습니다(수업 판의 사본을 고쳐서 돌림, 수업 파일 아님).</p>
 <ol>
-<li><code>표식.py</code>의 <code>변_길이</code>를 0.08에서 0.16으로 키우고 <code>b16_aruco_distance.py</code>를 실행합니다. 1.5m의 위치 오차는? 교안의 확인: 표식 22.2 → 44.3px, 위치 오차 6.16 → 2.66cm(절반 아래). 이 PC: 44.3px, 2.86cm. 실습 뒤에는 <code>변_길이</code>를 0.08로 되돌립니다(다른 예제가 같은 모듈을 씀).</li></ol>
+<li><code>aruco_marker.py</code>의 <code>SIDE_LENGTH</code>를 0.08에서 0.16으로 키우고 <code>b16_aruco_distance.py</code>를 실행합니다. 1.5m의 위치 오차는? 교안의 확인: 표식 22.2 → 44.3px, 위치 오차 6.16 → 2.66cm(절반 아래). 이 PC: 44.3px, 2.86cm. 실습 뒤에는 <code>SIDE_LENGTH</code>를 0.08로 되돌립니다(다른 예제가 같은 모듈을 씀).</li></ol>
 <pre class="plain"> 거리 | 표식 크기 | 위치 오차 | 자세 오차
  0.3m |  221.7px |   0.05cm |   0.02도
  0.6m |  110.9px |   0.28cm |   0.39도
@@ -1333,7 +1335,7 @@ distortion_coefficients:
  1.5m |   44.3px |   2.86cm |   0.04도</pre>
 <p>\(\Delta Z \approx Z^2 \delta / (fL)\)에서 \(L\)이 두 배면 오차가 절반입니다. 1.5m에서 6.38 → 2.86cm(0.45배)입니다.</p>
 <ol start="2">
-<li><code>b19_practice.py</code>에서 손목 카메라의 원기둥(빨강 반높이 0.05, 노랑 0.06)은 반지름 보정을 되돌리고 윗면에서 반높이만큼 내립니다. 이 노트는 <code>물체_위치_추정</code>이 돌려준 손목 추정에서 시선 방향으로 반지름만큼 되돌리고 \(z\)에서 반높이를 뺐습니다.</li>
+<li><code>b19_practice.py</code>에서 손목 카메라의 원기둥(빨강 반높이 0.05, 노랑 0.06)은 반지름 보정을 되돌리고 윗면에서 반높이만큼 내립니다. 이 노트는 <code>estimate_object_positions</code>가 돌려준 손목 추정에서 시선 방향으로 반지름만큼 되돌리고 \(z\)에서 반높이를 뺐습니다.</li>
 <li>2번의 결과로 "두 카메라 평균"이 머리 카메라 하나보다 나아졌는지 물체마다 따집니다. 아래 표가 2번과 3번의 출력입니다.</li></ol>
 <pre class="plain">물체 |        정답(로봇 기준, m) | 머리 오차 | 손목 오차 | 둘의 평균 오차
 빨강 | [0.45 0.12 0.05] |   0.65cm |   0.01cm |   0.32cm
@@ -1354,7 +1356,7 @@ distortion_coefficients:
 <h3>자주 하는 실수 (8차시)</h3>
 <ul>
 <li><code>SOLVEPNP_IPPE_SQUARE</code>에 꼭짓점 순서를 다르게 넘김: 왼쪽 위부터 시계 방향(검출기가 주는 순서)과 표식 좌표의 순서가 같아야 합니다.</li>
-<li><code>변_길이</code>를 검은 테두리 안쪽이나 흰 여백까지 포함해 적음: 거리가 그 비율만큼 통째로 틀립니다. 검은 테두리 바깥 변을 잽니다.</li>
+<li><code>SIDE_LENGTH</code>를 검은 테두리 안쪽이나 흰 여백까지 포함해 적음: 거리가 그 비율만큼 통째로 틀립니다. 검은 테두리 바깥 변을 잽니다.</li>
 <li>멀리서 작은 표식 하나로 거리를 믿음: 1.5m의 8cm 표식은 6cm 틀립니다.</li>
 <li>손눈 보정에서 손을 한 축으로만 돌림: 그 축 방향의 이동을 구할 수 없습니다. 여러 축으로 돌립니다.</li>
 <li>자세 두 개로 손눈 보정: 짝 하나로는 풀리지 않습니다.</li>
@@ -1364,7 +1366,7 @@ distortion_coefficients:
 <li>흩어짐이 작다고 영점까지 맞다고 믿음: 영점 5도 어긋남은 흩어짐 9mm 안에 숨고 카메라 자세는 8도 틀립니다.</li>
 <li>두 센서를 그냥 평균함: 한쪽이 특정 방향으로 치우쳤다면 평균이 더 나빠집니다.</li>
 <li>Windows에서 기록 폴더 이름을 한글로 지음: OpenCV가 사진을 쓰지도 읽지도 못합니다.</li>
-<li>PyYAML 없이 <code>실물보정.py</code>를 실행함: 첫 줄의 <code>import yaml</code>에서 멈춥니다.</li></ul>
+<li>PyYAML 없이 <code>real_calibration.py</code>를 실행함: 첫 줄의 <code>import yaml</code>에서 멈춥니다.</li></ul>
 <h3>맞는 위키백과 문서</h3>
 <p>Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye calibration problem, Wahba's problem, Kabsch algorithm, Singular value decomposition, Least squares, Quaternion, Object detection, Region Based Convolutional Neural Networks, Transfer learning, Sensor fusion.</p>
 <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch8/index.html#s2" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8/s2" data-site-path="ch8/index.html#s2">8장 2차시: 상보 필터와 1차원 칼만 필터<span class="snav-out">새 탭</span></a><span class="salso-why">9.9절이 두 카메라의 평균을 견주는 센서 섞기가 여기서 나옵니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch6/index.html#s27" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s27" data-site-path="ch6/index.html#s27">6장 27차시: tf2의 정적 변환<span class="snav-out">새 탭</span></a><span class="salso-why">손눈 보정 결과를 static_transform_publisher로 등록하는 방법이 처음 나온 곳입니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch6/index.html#s28" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab#s28" data-site-path="ch6/index.html#s28">6장 28차시: myCobot의 DH 표<span class="snav-out">새 탭</span></a><span class="salso-why">실물 보정이 손 포즈를 계산할 때 쓰는 mycobot_urdf.py의 DH 순기구학이 나온 곳입니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch7/index.html#s25" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#s25" data-site-path="ch7/index.html#s25">7장 25차시: myCobot 280과 pymycobot<span class="snav-out">새 탭</span></a><span class="salso-why">실물 보정에서 관절 각도를 읽고 팔을 움직이는 pymycobot을 처음 다룬 곳입니다.</span></li><li class="salso-item"><a class="salso-a" href="../materials/index.html#a-rod" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354#a-rod" data-site-path="materials/index.html#a-rod">변환 행렬 자료실: 회전 벡터와 로드리게스 공식<span class="snav-out">새 탭</span></a><span class="salso-why">ArUco 포즈와 손눈 보정이 돌려주는 회전 벡터를 회전 행렬로 바꾸는 식입니다.</span></li><li class="salso-item"><a class="salso-a" href="../linalg/index.html#s10" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d#s10" data-site-path="linalg/index.html#s10">노름과 랭크 10절: 특잇값 분해(SVD)<span class="snav-out">새 탭</span></a><span class="salso-why">손눈 보정의 회전을 Kabsch 방법으로 풀 때 쓰는 SVD를 그림으로 봅니다.</span></li><li class="salso-item"><a class="salso-a" href="../team/index.html#day4" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team/day4" data-site-path="team/index.html#day4">팀프로젝트 4일차: perception 노드<span class="snav-out">새 탭</span></a><span class="salso-why">이 차시의 두 카메라 파이프라인이 내 프로젝트에서 사진을 받아 물건 목록을 보내는 인식 노드가 됩니다.</span></li></ul></aside>
@@ -3911,7 +3913,7 @@ TRUTH = {"K": K_TRUE, "dist": DIST_TRUE, "X": X_TRUE}
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
   var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -4245,6 +4247,59 @@ TRUTH = {"K": K_TRUE, "dist": DIST_TRUE, "X": X_TRUE}
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module on the first pointer over a link or a picture, or the first
+  // keyboard focus on a link. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"ch9","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":"ch9","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointerover') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  function gone(e) {
+    if (!pending) return;
+    if (e.type === 'pointerdown' || !pending.target.contains(e.relatedTarget)) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointerover', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointerover', note, true);
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
 })();
 </script>
 <script defer src="../editor.js"></script>

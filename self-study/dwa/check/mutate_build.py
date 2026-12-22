@@ -1,8 +1,8 @@
 """Mutation test of build.py: each case copies the inputs into a new folder, breaks one thing and expects the build to
-stop; the unbroken copy must build. Thirteen cases: a typed number and a typed pair that data.json does not give, an em
+stop; the unbroken copy must build. Fifteen cases: a typed number and a typed pair that data.json does not give, an em
 dash, the construction A가 아니라 B, an exclamation mark, a mark without data, a link to a missing id, an unlisted
-external link, a deck page out of range, two claims that data.json no longer supports, a banned name and an
-unbalanced tag.
+external link, a deck page out of range, three claims that data.json no longer supports (the third: the English
+rewrite prints other numbers than the class code), Korean code in a quoted line, a banned name and an unbalanced tag.
 
     python -X utf8 check/mutate_build.py . <scratch folder>      (from the dwa folder; every line must start with ok)
 """
@@ -44,7 +44,9 @@ CASES = {
     "external link": lambda f: edit(f, "content/09-more.html", "https://doi.org/10.1109/100.580977", "https://doi.org/10.1109/100.58097"),
     "deck page": lambda f: edit(f, "content/09-more.html", "index.html#p111", "index.html#p211"),
     "claim": lambda f: data_edit(f, lambda d: d["too_fast"].__setitem__("brake_now_hits", 1)),
-    "page96": lambda f: data_edit(f, lambda d: d["printed"]["b09"].__setitem__(0, "창 안의 후보 105개 중 버린 것 57개")),
+    "page96": lambda f: data_edit(f, lambda d: d["printed_class"]["b09"].__setitem__(0, "창 안의 후보 105개 중 버린 것 57개")),
+    "english numbers": lambda f: data_edit(f, lambda d: d["printed"]["b09"].__setitem__(0, "Of the 105 candidates in the window, 57 were discarded")),
+    "korean code": lambda f: data_edit(f, lambda d: d["code"]["dwa"].__setitem__(4, "최고_v, 최저_v = 0.5, 0.0")),
     "banned name": lambda f: edit(f, "content/09-more.html", "2026-12-10 작성.", "2026-12-10 작성(Hermes)."),
     "unbalanced": lambda f: edit(f, "content/08-check.html", "</details>\n</section>", "\n</section>"),
 }

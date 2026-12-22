@@ -25,6 +25,10 @@ SOLUTIONS = "b7ede8d2"  # the private answer-key page; never linked from a study
 # The Python course's decks (gen_data.COURSES, root "exercise") form their own group after the robotics courses in the
 # deck list and the page finder (since 2026-12-08, kit:text of the run site-1208b).
 OWN_GROUP = "python"
+# A deck's word for one class period: data.json carries it as "unit" on every deck and on every deck reference of a
+# day and of a chapter (gen_data.UNIT; 교시 in the two SLAM decks of 2026-12-11). Data written before that key has
+# no word and means 차시.
+UNIT = "차시"
 
 
 def esc(text: object) -> str:
@@ -128,7 +132,8 @@ class Page:
 
     def ref(self, ref: dict) -> str:
         deck = ref["deck"]
-        chips = [self.slide(deck, c["page"], f'{c["n"]}차시 p.{c["page"]}', "chip") for c in ref["chips"]]
+        unit = ref.get("unit", UNIT)
+        chips = [self.slide(deck, c["page"], f'{c["n"]}{unit} p.{c["page"]}', "chip") for c in ref["chips"]]
         if ref["start"]:
             chips.insert(0, self.slide(deck, ref["start"], f'p.{ref["start"]}부터', "chip"))
         if ref["until"]:
@@ -172,7 +177,7 @@ class Page:
         other = f' {esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 그 기록이 어디서 왔는지는 날짜 아래에 적었습니다.' if noted else ""
         return f"""
 <section id="days" data-box><div class="wrap">
-  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시의 자습 절과 실험실 예제로 갑니다.</p></div>
+  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p></div>
   <ol class="days">{"".join(rows)}</ol>
 </div></section>"""
 
@@ -203,7 +208,7 @@ class Page:
         note = f'<p class="note" data-head>{esc(deck["note"])}</p>' if deck["note"] else ""
         if deck["sessions"]:
             rows = "".join(self.session_row(s, deck["id"]) for s in deck["sessions"])
-            table = ('<div class="table-wrap"><table class="sessions"><thead><tr><th>차시</th><th>주제</th><th>시작 쪽</th>'
+            table = (f'<div class="table-wrap"><table class="sessions"><thead><tr><th>{esc(deck.get("unit", UNIT))}</th><th>주제</th><th>시작 쪽</th>'
                      f"<th>책</th><th>수업</th><th>자습</th><th>실험실</th></tr></thead><tbody>{rows}</tbody></table></div>")
         elif deck["parts"]:
             rows = "".join(f'<tr data-leaf><td class="pg">{self.slide(deck["id"], p["page"], "p." + str(p["page"]))}</td><td>{esc(p["label"])}</td></tr>' for p in deck["parts"])
@@ -232,7 +237,7 @@ class Page:
                      f'<div class="decks">{"".join(self.deck(d) for d in own)}</div></div>')
         return f"""
 <section id="decks" data-box><div class="wrap">
-  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>{esc(self.data["docs"])} 폴더의 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. 시작 쪽은 차시 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다. 내 컴퓨터의 PDF로 보려면 경로를 복사해 열고 쪽 번호 칸에 숫자를 넣습니다.</p></div>
+  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>{esc(self.data["docs"])} 폴더의 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다. 내 컴퓨터의 PDF로 보려면 경로를 복사해 열고 쪽 번호 칸에 숫자를 넣습니다.</p></div>
   <div class="decks">{cards}</div>{group}
 </div></section>"""
 
@@ -283,7 +288,8 @@ class Page:
     def chapter(self, ch: dict) -> str:
         decks = []
         for ref in ch["refs"]:
-            span = f'{ref["first"]}~{ref["last"]}차시' if ref["first"] != ref["last"] else f'{ref["first"]}차시'
+            unit = esc(ref.get("unit", UNIT))
+            span = f'{ref["first"]}~{ref["last"]}{unit}' if ref["first"] != ref["last"] else f'{ref["first"]}{unit}'
             start = self.slide(ref["deck"], ref["page"], f'p.{ref["page"]}부터')
             decks.append(f'<a href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a> {span} ({start})')
         study = " · ".join(self.page_link(k) for k in ch["study"]) or '<span class="muted">아직 없습니다.</span>'
@@ -417,7 +423,7 @@ class Page:
   <h2>출처와 메모</h2>
   <ul>
     <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
-    <li>쪽 번호는 PDF에서 차시 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
+    <li>쪽 번호는 PDF에서 차시나 교시의 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
     <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 그대로 뽑아 옮긴 것입니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>{text_only_note}
     <li>수업 정리와 이 폴더의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>
     <li>실험실 예제는 실험실 사본 zip의 수업 목록에서 읽었습니다. 실험실은 5장을 11~15차시, 6장을 16~20차시로 매깁니다. 이 색인은 책의 절 범위로 교안 차시와 짝을 지었습니다.</li>

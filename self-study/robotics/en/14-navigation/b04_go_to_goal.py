@@ -11,9 +11,9 @@ V_MAX, OMEGA_MAX = 0.5, 1.5          # m/s, rad/s
 def go_to_point(pose, goal, method: str, k_dist=1.0, k_heading=2.0) -> tuple[float, float]:
     """Choose (v, ω) from the distance error and the heading error alone. It amounts to using only the P of chapter 12's PID."""
     dx, dy = goal - pose[:2]
-    dist = np.hypot(dx, dy)
+    distance = np.hypot(dx, dy)
     heading_err = wrap_angle(np.arctan2(dy, dx) - pose[2])
-    v = k_dist * dist
+    v = k_dist * distance
     if method == "slow by heading":
         v *= max(0.0, np.cos(heading_err))          # slow down when the goal is to the side or behind
     elif method == "turn first":

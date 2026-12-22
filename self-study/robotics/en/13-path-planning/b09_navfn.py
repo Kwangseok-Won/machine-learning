@@ -23,7 +23,7 @@ def point_to_cell(point) -> tuple[int, int]:
 remaining, _ = search(passable, point_to_cell(GOAL), None, "Dijkstra")       # the 'remaining distance', expanded from the goal until no cell is left, is the new height
 current, path = point_to_cell(START), [point_to_cell(START)]
 while remaining[current] > 0:                                  # step down to the neighbor with the smallest remaining distance
-    current = min((next_cell for next_cell, _ in passable_neighbors(passable, current)), key=lambda c: remaining[c])
+    current = min((neighbor for neighbor, _ in passable_neighbors(passable, current)), key=lambda c: remaining[c])
     path.append(current)
 path_points = ORIGIN + (np.array(path) + 0.5) * RESOLUTION
 print(f"Following the distance field down: reached the goal cell in {len(path) - 1} steps, "

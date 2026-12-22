@@ -14,9 +14,9 @@ path_prm, points_prm, edges_prm = PRM(start, goal, in_collision, segment_in_coll
 print(f"PRM : {len(points_prm)} points, {sum(map(len, edges_prm.values())) // 2} edges, path {path_length(path_prm):.3f} rad")
 path_rrt, points_rrt, parent_rrt, iteration = RRT(start, goal, segment_in_collision, Q_MIN, Q_MAX, np.random.default_rng(0))
 print(f"RRT : {iteration} samples drawn, {len(points_rrt)} tree points, path {path_length(path_rrt):.3f} rad")
-path_star, points_star, parent_star, record = RRT(start, goal, segment_in_collision, Q_MIN, Q_MAX, np.random.default_rng(0),
-                                                  max_iter=3000, star=True)
-print("RRT*: best path " + ", ".join(f"iteration {n}: {record[n - 1]:.3f}" for n in [500, 1000, 2000, 3000]) + " rad")
+path_star, points_star, parent_star, history = RRT(start, goal, segment_in_collision, Q_MIN, Q_MAX, np.random.default_rng(0),
+                                                   max_iter=3000, star=True)
+print("RRT*: best path " + ", ".join(f"iteration {n}: {history[n - 1]:.3f}" for n in [500, 1000, 2000, 3000]) + " rad")
 
 blocked = joint_space_map()
 fig, axes = plt.subplots(1, 3, figsize=(13, 4.4))

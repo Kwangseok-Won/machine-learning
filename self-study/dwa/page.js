@@ -1,7 +1,8 @@
-/* Page "동적 창(DWA) 그림 풀이": deck page 81 (session 23, book section 14.5) and the class code 동적창.py.
+/* Page "동적 창(DWA) 그림 풀이": deck page 81 (session 23, book section 14.5) and the class code (shown in its English rewrite,
+   dynamic_window.py).
 
-   Part 1 is the computation: a port of the class function dwa() and its rollout 후보_굴리기 (동적창.py), and of
-   유니사이클_걸음 (이동도구.py), written so that every floating-point operation happens in the same order as in
+   Part 1 is the computation: a port of the class function dwa() and its rollout rollout_candidates (dynamic_window.py, the English
+   rewrite of the class module), and of unicycle_step (motion_tools.py), written so that every floating-point operation happens in the same order as in
    numpy. test_dwa.js runs Part 1 in Node and compares it with data.json, which gen_data.py made by running the
    class code itself. Part 2 draws the figures in the browser; every number it shows comes from Part 1 or from the
    data embedded in the page. */
@@ -36,10 +37,10 @@
     if (m !== 0) { if ((b < 0) !== (m < 0)) m += b; } else m = 0;
     return m;
   };
-  /* 이동도구.각도_감싸기 */
+  /* motion_tools.wrap_angle */
   G.wrap = (a) => G.pyMod(a + Math.PI, 2 * Math.PI) - Math.PI;
 
-  /* 이동도구.유니사이클_걸음: the pose after holding (v, w) for dt seconds, along the exact arc */
+  /* motion_tools.unicycle_step: the pose after holding (v, w) for dt seconds, along the exact arc */
   G.unicycle = (pose, v, w, dt) => {
     const x = pose[0], y = pose[1], th = pose[2];
     if (Math.abs(w) < 1e-9) return [x + v * dt * Math.cos(th), y + v * dt * Math.sin(th), th];
@@ -50,14 +51,14 @@
   /* the points of a round pillar, as b09_dwa_fan.py writes them (np.linspace(0, 2 pi, n, endpoint=False)) */
   G.pillar = (cx, cy, r, n) => G.linspace(0, 2 * Math.PI, n, false).map((a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)]);
 
-  /* the dynamic window: lines 28 and 29 of 동적창.py, before the grid */
+  /* the dynamic window: lines 29 and 30 of dynamic_window.py, before the grid */
   G.window = (vNow, wNow, P) => {
     const dv = P.acc_v * P.cycle, dw = P.acc_w * P.cycle;
     const raw = { v: [vNow - dv, vNow + dv], w: [wNow - dw, wNow + dw] };
     return { raw, v: [Math.max(P.v_min, raw.v[0]), Math.min(P.v_max, raw.v[1])], w: [Math.max(-P.w_max, raw.w[0]), Math.min(P.w_max, raw.w[1])] };
   };
 
-  /* 후보_굴리기 for one candidate: theta turns first, then x and y move (Euler steps); the start pose is not kept */
+  /* rollout_candidates for one candidate: theta turns first, then x and y move (Euler steps); the start pose is not kept */
   G.rollout = (pose, v, w, horizon, step) => {
     const n = G.pyRound(horizon / step), out = new Array(n);
     let x = pose[0], y = pose[1], th = pose[2];
@@ -71,8 +72,9 @@
   };
 
   /* the class function dwa(): every candidate of the window with the numbers the function computes.
-     P: the constants of 동적창.py (params of data.json); opts.horizon overrides 내다볼_초; opts.weights overrides 무게.
-     cand.reason: 'kept' (가능), 'contact' (여유 <= 0) or 'too_fast' (여유 > 0 but v > sqrt(2 a 여유)). */
+     P: the constants of dynamic_window.py (params of data.json); opts.horizon overrides HORIZON; opts.weights overrides
+     WEIGHTS. cand.reason: 'kept' (feasible), 'contact' (clearance <= 0) or 'too_fast' (clearance > 0 but
+     v > sqrt(2 a clearance)). */
   G.dwa = (pose, vNow, wNow, goal, points, P, opts) => {
     const o = opts || {};
     const horizon = o.horizon === undefined ? P.horizon : o.horizon;
@@ -135,7 +137,7 @@
   };
 
   /* b10_dwa_vs_pp.py's loop on the page-81 scene: dwa() every 0.1 s with the last command as the current velocity,
-     the pose moved by 유니사이클_걸음 in 0.01 s steps, stop within 0.1 m of the goal (checked every 0.01 s) */
+     the pose moved by unicycle_step in 0.01 s steps, stop within 0.1 m of the goal (checked every 0.01 s) */
   G.runLoop = (P, scene, points) => {
     let pose = [0, 0, 0], v = scene.v, w = scene.w;
     const goal = scene.goal, cycles = [], path = [[0, 0]];
@@ -669,7 +671,7 @@
         rows = [
           ['후보', `${pairOf(c.v, c.w)}, ${where(c)}`],
           ['여유', `${fx(c.d, 3)} m (${c.dStep}번째 점, ${fx(c.dStep * P.step, 1)}초에서 가장 가까움)`],
-          ['39줄', verdict],
+          ['40줄', verdict],
           ['멈춤 거리', `v²/(2a) = ${fx(c.v, 3)}² / (2 × ${fx(a, 1)}) = ${fx(c.stop, 3)} m`],
           ['띠', `기둥 중심에서 ${fx(S.inflated_r, 2)} + ${fx(c.stop, 3)} = ${fx(S.inflated_r + c.stop, 3)} m 안으로 스치면 버림(둘레를 원으로 볼 때)`],
         ];
@@ -769,9 +771,9 @@
           ['여유 항', `${fx(st.w.clear, 1)} × min(${fx(c.d, 3)}, 0.5) = ${sg(c.tClear, 3)}`],
           ['속도 항', `${fx(st.w.speed, 1)} × ${fx(c.v, 3)} = ${sg(c.tSpeed, 3)}`],
           ['점수', fx(c.raw, 5)]);
-      } else rows.push(['점수', '버린 후보는 −∞로 둡니다(42줄)']);
+      } else rows.push(['점수', '버린 후보는 −∞로 둡니다(43줄)']);
       readout(dl, rows);
-      status.textContent = res.blocked ? '남은 후보가 없습니다. 함수는 (0, 0)과 막힘을 돌려줍니다.'
+      status.textContent = res.blocked ? '남은 후보가 없습니다. 함수는 (0, 0)을 돌려주고 막혔다고 알립니다.'
         : `고른 명령은 ${pairOf(res.cmd[0], res.cmd[1])}입니다. ${res.cmd[1] < 0 ? '오른쪽으로 비킵니다' : res.cmd[1] > 0 ? '왼쪽으로 비킵니다' : '곧게 갑니다'}. ` +
           (res.runner !== null ? `1위와 2위 ${pairOf(res.cands[res.runner].v, res.cands[res.runner].w)}의 점수 차이는 ${fx(res.gap, 5)}입니다.` : '');
       snap = { key: st.key, weights: Object.assign({}, st.w), gv: res.gv, gw: res.gw, best: res.best, runner: res.runner, sel: st.sel, blocked: res.blocked,

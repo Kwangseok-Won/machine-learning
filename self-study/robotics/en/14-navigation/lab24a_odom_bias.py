@@ -16,14 +16,14 @@ FOUR_LANDMARKS = np.array([[1.5, 3.0], [4.5, 3.5], [3.5, -1.0], [8.0, 1.0]])
 def make_localizer(source, rng, bias=0.001, landmarks=FOUR_LANDMARKS):
     log = {"estimate": np.zeros(3), "P": np.eye(3) * 1e-4, "prev_true": np.zeros(3), "count": 0}
 
-    def localize(true_pose):
-        distance = np.linalg.norm(true_pose[:2] - log["prev_true"][:2]) * (1 + rng.normal(0, 0.03))
-        turn = wrap_angle(true_pose[2] - log["prev_true"][2]) + bias + rng.normal(0, 0.002)
-        log["prev_true"] = true_pose.copy()
+    def localize(true_state):
+        distance = np.linalg.norm(true_state[:2] - log["prev_true"][:2]) * (1 + rng.normal(0, 0.03))
+        turn = wrap_angle(true_state[2] - log["prev_true"][2]) + bias + rng.normal(0, 0.002)
+        log["prev_true"] = true_state.copy()
         estimate, P = ekf_predict(log["estimate"], log["P"], distance, turn)
         if source == "EKF" and log["count"] % 5 == 0:  # every 0.5 s
             for landmark in landmarks:
-                z = observe_landmark(true_pose, landmark) + rng.normal(0, np.sqrt(np.diag(LANDMARK_R)))
+                z = observe_landmark(true_state, landmark) + rng.normal(0, np.sqrt(np.diag(LANDMARK_R)))
                 if z[0] < 4.0 and abs(z[1]) < np.deg2rad(60):
                     estimate, P, _, _ = ekf_update(estimate, P, z, landmark, LANDMARK_R)
         log["estimate"], log["P"] = estimate, P
