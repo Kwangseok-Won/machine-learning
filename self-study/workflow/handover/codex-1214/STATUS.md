@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T03:35Z
-- now: independent review of the new part of chapter 11: one agent decides on the findings and fixes; next site:preview
+- last update (UTC): 2026-12-22T04:26Z
+- now: independent review of the new part of chapter 11: both readers done (32 and 13 findings), one agent decides, fixes and tests; next site:preview
 - question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
