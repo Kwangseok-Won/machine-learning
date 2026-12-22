@@ -299,6 +299,9 @@ def check_outputs(pages: dict) -> None:
     ok(main.startswith(f"<title>{pages['site']['title']}</title>"), "index.html: the site title is not first")
     ok("<!doctype" not in main[:200].lower(), "index.html: the page inside the skeleton carries a second doctype")
     ok(main.count('id="site-nav"') == 1 and main.count('id="site-pages"') == 1, "index.html: nav or page list")
+    # The one served file that a reader reaches by a link and not by the page list (2026-12-22: version 46 went out
+    # without this link, because the index had not been built again; rebuild_all.py finds such a page).
+    ok('href="licenses.txt"' in main, "index.html: no link to licenses.txt (build robotics/course-index again)")
     for chapter, units in (("ch1", [1, 2, 3]), ("ch2", [4, 5])):
         ok(f'id="site-page-{chapter}"' in main, f"{chapter}: missing from index")
         lesson = (OUT / known[chapter]["site_path"]).read_text(encoding="utf-8")

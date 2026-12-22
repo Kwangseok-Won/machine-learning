@@ -29,6 +29,7 @@
 | `anchors.py` | 모든 페이지의 절 앵커(id, 제목, 수준)를 `anchors.json`에 적습니다. 다른 스크립트가 쓰는 HTML 훑기 도우미도 여기 있습니다. `link_units()`(2026-12-15부터)는 id가 있는 단원의 제목 뒤에 그 단원으로 가는 링크(`#`)를 답니다. `build_site.py`가 다른 것을 다 끼운 뒤에 부릅니다. |
 | `links.json`, `see_also.py` | 서로 다른 페이지의 절 사이를 잇는 "다른 페이지에서 함께 보기" 목록과 그 점검, 끼워 넣기. |
 | `kb_refs.py` | 우리 절 끝의 「바깥 참고: HB Robotics Knowledge Base」 상자. 데이터는 `SP/hbkb/links.json`이고, 점검과 끼워 넣기와 상자의 스타일(`CSS`)과 학습자가 읽는 낱말(`WORDS`)이 여기 있습니다. 아래 "바깥 참고 상자" 절을 봅니다. |
+| `rebuild_all.py` | 사이트에 들어오는 모든 페이지의 빌드를 나란히 다시 돌리고, 원본이 바뀌었는데 다시 만들지 않은 파일의 이름을 알려 줍니다(2026-12-22부터, 12초쯤). 판 46의 첫 화면에 `licenses.txt`로 가는 줄이 빠진 까닭이 이것이었습니다. 실습 페이지(`exercise/page/build.py`)와 사다리의 데이터는 PC에서만 만들 수 있어서 빼 두었습니다. |
 | `build_site.py` | 주 페이지(늘)와 이름 준 페이지를 `out/`에 만들고, `out/site.json`과 `publish_files.json`을 씁니다. 2026-12-15부터 미리 보기 파일(`out/preview.js`, `out/outside.json`, 페이지의 데이터 `out/preview.json`과 `out/preview-<이름>.json`)도 씁니다. |
 | `preview.py`, `preview.js` | 링크와 그림의 미리 보기(2026-12-15부터). `preview.py`는 공통 스크립트에 붙는 시작 코드, 학습자가 읽는 낱말(`WORDS`), 페이지와 바깥 주소와 교안의 미리 보기 데이터를 만듭니다. `preview.js`는 브라우저에서 도는 모듈이고, 낱말을 넣어 `out/preview.js`로 나갑니다. 아래 "미리 보기" 절을 봅니다. |
 | `moved.py` | 우리 원본이 쓰인 뒤에 옮겨 간 바깥 주소의 표(2026-12-22부터). 원본에는 읽을 때의 주소를 그대로 두고, `build_site.py`, `decks_site.py`, `preview.py`가 페이지를 쓸 때 지금 열리는 주소로 바꿉니다. 교재 저장소 `playideas/python-book`은 `Kwangseok-Won/python-book`이 됩니다. |
@@ -47,6 +48,7 @@
 `SP/site`에서 실행합니다. `PY=C:/opt/sesac/machine-learning/.venv/Scripts/python.exe`이고, `PYTHONDONTWRITEBYTECODE=1`을 붙입니다.
 
 ```bash
+$PY -X utf8 rebuild_all.py             # 게시 전에 먼저: 모든 페이지를 다시 만듦. 마지막 줄이 OK면 낡은 파일이 없음
 $PY -X utf8 anchors.py                 # anchors.json (--outline이면 목차도 출력)
 $PY -X utf8 see_also.py                # links.json 점검, 마지막 줄이 OK
 $PY -X utf8 build_site.py [key ...]    # 주 페이지와 이름 준 페이지(없으면 합류한 페이지 모두)
@@ -191,6 +193,13 @@ HB Robotics Knowledge Base(https://wimblerobotics.github.io/, 영어로 쓴 ROS 
 3. `publish_files`에 `slug`, `base_version`(지금 판 id)과 `files`를 줍니다. `files`에는 `index.html`과 이번에 더하거나 바뀐 파일만 `{as: <게시 경로>, path: <out 아래의 절대 경로>}`로 넣습니다. `publish_files.json`의 `from`은 2026-12-15부터 `site/`에서 본 상대 경로(`out/...`)이므로, 절대 경로는 `site/` 폴더에 `from`을 붙여 만듭니다. 넣지 않은 파일은 그대로 남습니다. `title`, `icon`, `contract`는 넘기지 않고 `mode`도 주지 않습니다. `slug` 없이 부르면 artifact가 하나 더 생기므로 그렇게 부르지 않습니다.
 4. **`out/index.html`은 문서 한 벌이어야 합니다.** 이 서버는 파일을 그대로 올립니다. 예전 Artifact 도구는 주 페이지 앞뒤에 doctype, charset과 viewport meta, 작은 기본 스타일을 붙여 주었고, 그래서 `out/index.html`은 `<title>`로 시작하는 조각이었습니다. 2026-12-02부터 `build_site.py`가 그 뼈대(`MAIN_SKELETON`, 판 30의 게시본에서 읽은 바이트 그대로)를 직접 붙여 씁니다. `test_site.py`가 주 페이지가 뼈대 안에 있는지 봅니다. 그 전에 만든 `out/index.html`(`<title>`로 시작)을 게시하면 charset과 viewport가 없는 페이지가 올라가므로, 게시 전에 `build_site.py index`를 한 번 돌립니다.
 5. 게시한 뒤 보낸 파일 몇 개를 `read_file`로 받아 `out/`과 바이트가 같은지 보고, 판 id를 `R/published.json`과 `STATE.md`에 적습니다.
+
+클라우드 세션에서는(판 46부터) 위 서버가 없고 Artifact 도구로 게시합니다. 순서는 이렇습니다.
+
+1. `list`에 `url`과 `scope: "files"`를 주어 올라가 있는 파일의 sha256을 받고, 완성된 `out/`과 견주어 새 파일과 바뀐 파일만 고릅니다.
+2. `publish`에 `url`(사이트 주소), `file_path`(`out/index.html`의 절대 경로), `root`(`out`의 절대 경로), `files`(`[{"path": ...}]`, 고른 파일만)를 줍니다. `title`, `icon`, `contract`, `capabilities`는 넘기지 않습니다. 슬라이드 그림과 MuJoCo 파일은 보내지 않습니다.
+3. 처음에는 "공개된 판을 보지 않았다"며 거절하고, 공개된 첫 화면을 파일로 저장해 줍니다. 그 파일의 sha256이 git의 지난 판과 같은지 보고(다른 사람이 고치지 않았다는 뜻), 그 파일을 Read로 읽은 뒤 같은 명령을 다시 보냅니다.
+4. 게시한 뒤 1을 다시 해서 모든 파일의 sha256이 `out/`과 같은지 봅니다.
 
 예전 순서(Artifact 도구, 판 30까지):
 
