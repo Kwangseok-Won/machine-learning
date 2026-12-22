@@ -769,7 +769,7 @@ def code_data(files):
         out_kind, output, label = output_for(f)
         lang = {".py": "python", ".sh": "sh", ".ps1": "ps1", ".urdf": "xml", ".xacro": "xml"}[p.suffix]
         if f.startswith("supplement28/"):
-            origin = "28차시 보강 폴더(강의 저장소에 커밋되지 않은 작업 파일, 2026-11-22)의 영문판"
+            origin = "28차시 보강 폴더(2026-11-22에 저장된 파일)의 영문판"
         else:
             origin = "수업 판(강의 저장소 커밋 cf9b115)의 영문판"
         saves = re.findall(r'(?:savefig|save|savetxt)\(\s*(?:OUT_DIR\s*/\s*)?["\']([^"\'{}]+\.(?:png|npy|csv))', source)

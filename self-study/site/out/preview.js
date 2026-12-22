@@ -277,6 +277,12 @@ var SitePreview = (function () {
     return false;
   }
 
+  // The file with the data of a site page. preview.py (data_path) has the same rule: pages whose folders differ only in
+  // their last digit share a file.
+  function dataFile(folder) {
+    return folder ? 'preview-' + folder.replace(/[0-9]$/, '') + '.json' : 'preview.json';
+  }
+
   // A preview file, fetched once and kept; null when the site has none. A fetch that fails (no network) is not kept:
   // the next rest on a link tries again.
   function load(path) {
@@ -488,7 +494,7 @@ var SitePreview = (function () {
         return load('decks/preview-' + deck.b + '.json').then(function (lines) { return kit(slideNodes(ref, c, d, lines)); });
       });
     }
-    return load(c.folder ? c.folder + '/preview.json' : 'preview.json').then(function (d) { return wrap(siteNodes(ref, c, d)); });
+    return load(dataFile(c.folder)).then(function (d) { return wrap(siteNodes(ref, c, d && d.pages && d.pages[c.folder])); });
   }
 
   function ensureBox() {
@@ -825,6 +831,6 @@ var SitePreview = (function () {
   }
 
   return {classify: classify, cut: cut, norm: norm, outKey: outKey, sessionOf: sessionOf, thumbOf: thumbOf,
-          fitBox: fitBox, pictureBox: pictureBox, plainOf: plainOf, boot: boot, words: WORDS};
+          fitBox: fitBox, pictureBox: pictureBox, plainOf: plainOf, dataFile: dataFile, boot: boot, words: WORDS};
 })();
 if (typeof module === 'object' && module && module.exports) module.exports = SitePreview;

@@ -86,6 +86,13 @@ class Page:
         for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
             page = self.pages[key]
             sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        # The practice pages (since site:join of the run codex-1214, 2026-12-22): the retrieval trainer and the learner's
+        # notebooks. The site's page list, right below the head, has the rest of the group 연습.
+        practice = [ext(self.pages[key]["url"], self.pages[key]["title"] if key == "trainer" else self.pages[key]["short"],
+                        self.pages[key]["title"])
+                    for key in ("trainer", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5")
+                    if self.pages[key]["published"]]
+        practice_row = f'\n    <dt>연습</dt><dd>{" · ".join(practice)}</dd>' if practice else ""
         # The six midterm pages (STUDY_PAGES since midterm:page, shown here since site:join of 2026-12-08) and the four
         # exercise pages (since site:join of the run site-1208b, 2026-12-08).
         exam = [ext(self.pages[key]["url"], self.pages[key]["short"], self.pages[key]["title"])
@@ -101,7 +108,7 @@ class Page:
   <p class="lede">수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
   <dl class="now">
     <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
-    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{exam_row}
+    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{practice_row}{exam_row}
   </dl>
 </div></header>"""
 
@@ -113,8 +120,10 @@ class Page:
 </div></div>"""
 
     # ---------------------------------------------------------------- days
-    def go_line(self, chips: list) -> str:
-        study, lab, pending = [], [], set()
+    def go_line(self, chips: list, whole: str = "") -> str:
+        """The line under a deck of a day: the study sections and the lab examples of its sessions. `whole` is a link
+        to the study section of the whole deck, which goes in front of the sessions' own."""
+        study, lab, pending = [whole] if whole else [], [], set()
         for chip in chips:
             link = chip["study"]
             if link and link.get("pending"):
@@ -143,11 +152,10 @@ class Page:
             chips.append(self.slide(deck, ref["until"], f'p.{ref["until"]}까지', "chip"))
         if ref["whole"]:
             chips.append(self.slide(deck, None, f'전체 {ref["pages"]}쪽', "chip"))
-        go = self.go_line(ref["chips"] or ref.get("whole_study", []))
         study = ref.get("study")
-        if study and study.get("url"):
-            # a deck used as a whole: the study section that follows the deck (gen_data.DECK_SECTIONS)
-            go = f'<div class="go"><span>자습</span>{ext(study["url"], study["label"], self.pages[study["page"]]["title"])}</div>'
+        # a deck used as a whole: the study section that follows the deck (gen_data.DECK_SECTIONS)
+        whole = ext(study["url"], study["label"], self.pages[study["page"]]["title"]) if study and study.get("url") else ""
+        go = self.go_line(ref["chips"] or ref.get("whole_study", []), whole)
         return (f'<li><a class="ref-deck" href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a>'
                 f'<div class="chips">{"".join(chips)}</div>{go}</li>')
 
@@ -295,7 +303,17 @@ class Page:
             start = self.slide(ref["deck"], ref["page"], f'p.{ref["page"]}부터')
             decks.append(f'<a href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a> {span} ({start})')
         study = " · ".join(self.page_link(k) for k in ch["study"]) or '<span class="muted">아직 없습니다.</span>'
-        en = f'<code>{esc(ch["en"])}</code>' if ch["en"] else '<span class="muted">아직 없습니다.</span>'
+        # Parts of a page (gen_data.CHAPTER_PARTS): on the chapter's own page by their label, on another with its name.
+        study += "".join(f' · {ext(p["url"], p["label"] if p["page"] in ch["study"] else self.pages[p["page"]]["short"] + ": " + p["label"])}'
+                         for p in ch["parts"])
+        # What the reader can move on the page (gen_data.CHAPTER_VIEWS).
+        moves = "<br>".join(f'{esc(g["kind"])} {len(g["items"])}개: ' + " · ".join(ext(x["url"], x["label"]) for x in g["items"])
+                            for g in ch["views"])
+        moves = f"<dt>움직여 보기</dt><dd>{moves}</dd>" if moves else ""
+        src = " · ".join(f"<code>{esc(path)}</code>" for path in [ch["src"], *ch["src_more"]])
+        en = (" · ".join(f'<a href="{esc(OWN_REPOSITORY)}/tree/main/{esc(path)}" target="_blank"><code>{esc(path)}</code></a>'
+                         for path in [ch["en"], *ch["en_more"]]) if ch["en"]
+              else '<span class="muted">아직 없습니다.</span>')
         lab = (f'<a href="#{esc(ch["lab"]["anchor"])}">예제 {ch["lab"]["count"]}개</a>' if ch["lab"]["count"]
                else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>')
         book = ext(ch["manuscript"], f'원고 {ch["number"]}장') + " · " + ext(ch["code"], f'교재 코드 v3c{ch["number"]:02d}')
@@ -304,9 +322,9 @@ class Page:
                 f'<div class="ch-no{course}">{ch["number"]}장</div><div><h3>{esc(ch["title"])}</h3><dl class="kv">'
                 f'<dt>수업</dt><dd>{esc(ch["dates"])}</dd>'
                 f'<dt>교안</dt><dd>{"<br>".join(decks)}</dd>'
-                f'<dt>수업 코드</dt><dd><code>{esc(ch["src"])}</code></dd>'
+                f"<dt>수업 코드</dt><dd>{src}</dd>"
                 f"<dt>영문 코드</dt><dd>{en}</dd>"
-                f"<dt>자습</dt><dd>{study}</dd>"
+                f"<dt>자습</dt><dd>{study}</dd>{moves}"
                 f"<dt>실험실</dt><dd>{lab}</dd>"
                 f"<dt>교재</dt><dd>{book}</dd></dl></div></li>")
 

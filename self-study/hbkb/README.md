@@ -15,7 +15,7 @@
 | `digest/nav-a.json`, `nav-b.json`, `hw.json`, `sw.json` | 네 읽기 단계의 기록: 쪽마다 한국어 요약(`summary_ko`), 요점(`points_ko`), 용어, 의문(`doubts`), 원 출처, 그리고 읽은 범위의 표(`read`) | 단계 read:nav-a, read:nav-b, read:hw, read:sw |
 | `work/our_sections.tsv`, `work/our_terms.tsv` | 우리 페이지의 절 목록과 "한국어(English)" 쌍의 목록 | `tools/our_sections.py`, `tools/term_pairs.py` |
 | `terms.json`, `terms.md` | 용어 기준: 규칙 7개, 묶음 12개, 용어 186개, 우리 원본에서 기준과 다르게 쓴 곳 21곳 | 단계 kb:terms, check:ours, `tools/make_terms.py` |
-| `links.json`, `links.md` | 장 페이지의 「바깥 참고」 링크 97개(절 56곳)와 장별 읽기 지도 | 단계 kb:map, check:ours, `tools/build_links.py` |
+| `links.json`, `links.md` | 장 페이지의 「바깥 참고」 링크 113개(절 67곳, 페이지 15개, 2026-12-22)와 장별 읽기 지도 | 단계 kb:map, check:ours, 두 번의 site:join, `tools/build_links.py` |
 | `tools/build_links.py` | `links.json`과 `links.md`를 쓰는 스크립트. 단계 check:ours가 임시 폴더에서 쓰던 것에 단계 site:join의 고침(ch4#s17의 까닭)을 넣어 2026-12-10에 옮겼습니다. 같은 `made` 값을 주면 두 파일이 바이트까지 같게 나옵니다 | 주 세션 |
 | `sources.md` | 출처 기록: KB가 무엇이고 누가 꾸리는지, 저장소와 라이선스, 받고 읽은 방법, 읽지 못한 것 | 단계 kb:page |
 | `page/build.py` | 페이지 빌드(표준 라이브러리만). `midterm/build.py`의 머리, 스타일, 스크립트를 가져다 씁니다 | 단계 kb:page |

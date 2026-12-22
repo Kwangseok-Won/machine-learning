@@ -40,6 +40,14 @@ const inside = (code) => {
   if (s.split(end).length !== 2) throw new Error('preview.js: its last lines changed; bring inside() in line')
   return s.replace(end, 'boot: boot, words: WORDS, _t: {candidate: candidate, build: build, linkText: linkText, state: function () { return {armed: armed, shown: shown, blocked: blocked}; }}};')
 }
+// The preview data of a site page (the folder '' is the main page), out of the file the module takes them from.
+const packs = {}
+const pageData = (folder) => {
+  const f = require('../preview.js').dataFile(folder)
+  packs[f] = packs[f] || JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')).pages
+  return packs[f][folder]
+}
+const dataFolders = () => fs.readdirSync(OUT).filter((f) => /^preview(-[a-z0-9]+)?\.json$/.test(f)).flatMap((f) => Object.keys(JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')).pages))
 // Every page and slide viewer of out/, as a path from its root.
 const pagesOf = () => {
   const has = (d) => fs.existsSync(path.join(OUT, d, 'index.html')), names = (d) => fs.readdirSync(path.join(OUT, d)).sort()
@@ -56,4 +64,4 @@ const cdn = async (page) => {
     return r.fulfill({ status: 200, headers: { 'content-type': fs.readFileSync(f + '.type', 'utf8'), 'access-control-allow-origin': '*' }, body: fs.readFileSync(f) })
   })
 }
-module.exports = { serve, launch, inside, pagesOf, cdn, ENGINE, OUT }
+module.exports = { serve, launch, inside, pagesOf, pageData, dataFolders, cdn, ENGINE, OUT }

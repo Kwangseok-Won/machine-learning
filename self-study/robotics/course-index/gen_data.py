@@ -29,6 +29,7 @@ Refresh study destinations in the existing export without the course PDFs: pytho
 """
 
 import hashlib
+import html
 import io
 import json
 import os
@@ -70,9 +71,11 @@ ROOTS = {"robotics": DOCS, "exercise": EXERCISE_DIR / "docs"}
 COURSE_SRC = ROBOTICS_DIR / "src"
 EN_DIR = ROBOTICS / "en"
 BOOK = "https://github.com/playideas/python-book"
+# 2026-12-22: the supplement part of the chapter 11 page, the views and exercises of chapter 13, the glossary and the six
+# notebook pages (stage site:join of the run codex-1214).
 # 2026-12-15: the two SLAM decks of 2026-12-11 and that class day (stage kit:slam12 of the run codex-1214).
 # 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge).
-UPDATED = "2026-12-15"
+UPDATED = "2026-12-22"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
 # 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, 2026-12-09 from their message of 2026-12-10, and
@@ -975,7 +978,7 @@ DAYS = [
     # the second day was or will be, what 2026-12-10 covered).
     ("2026-12-11", "금", [
         ("이날", "estimation", "SLAM 보충 수업",
-         "책 11장 SLAM을 8장의 일부와 함께 다시 배우는 보충 수업입니다. 학습자가 2026-12-14에 이날 보충 수업을 들었다고 적었습니다. 학습자가 알려 준 것은 수업 코드 폴더 src/SLAM12_수업자료뿐이고, 교안 이름, 교시, 쪽은 적지 않았습니다. 교안 폴더에는 이 수업 이름의 교안 '로봇 SLAM 12교시' 두 권(1일차 1~6교시, 2일차 7~12교시)이 이날 오전에 저장되어 있습니다. 제목이 1일차인 교안을 이 날짜에 두었습니다. 이날 몇 교시까지 나갔는지는 기록이 없습니다. 수업 코드 폴더와 두 교안은 수업 저장소에 아직 커밋되지 않았습니다.",
+         "책 11장 SLAM을 8장의 일부와 함께 다시 배우는 보충 수업입니다. 학습자가 2026-12-14에 이날 보충 수업을 들었다고 적었습니다. 학습자가 알려 준 것은 수업 코드 폴더 src/SLAM12_수업자료뿐이고, 교안 이름, 교시, 쪽은 적지 않았습니다. 교안 폴더에는 이 수업 이름의 교안 '로봇 SLAM 12교시' 두 권(1일차 1~6교시, 2일차 7~12교시)이 이날 오전에 저장되어 있습니다. 제목이 1일차인 교안을 이 날짜에 두었습니다. 이날 몇 교시까지 나갔는지는 기록이 없습니다. 열두 교시의 내용과 직접 실행 코드는 11장 자습 페이지의 보충 부분에 교시마다 정리했습니다.",
          [{"deck": "slam12a", "sessions": None}]),
     ]),
 ]
@@ -1037,18 +1040,40 @@ CHAPTERS = [
     # (SP/guide/web/vol3/13-path-planning.md, "# Chapter 13. 경로 계획: 부딪히지 않는 길 찾기", cached 2026-11-17).
     # The dates are the learner's records of 2026-12-07 and 2026-12-08 (see DAYS; the 12/8 record and the deck path2
     # since stage kit:text of the run site-1208b). The study page ch13 (stage ch13:page of the run site-1208b, joined in
-    # its site:join on 2026-12-08), no English code (en/13-path-planning does not exist), and the lab copy has no
-    # chapter 13.
+    # its site:join on 2026-12-08), and the lab copy has no chapter 13. The English code is en/13-path-planning since
+    # 2026-12-15 (stage en:13 of the run codex-1214).
     (13, "경로 계획: 부딪히지 않는 길 찾기", "13-path-planning",
      "12/7 오전(16~18차시), 12/8 오전(19~20차시). 학습자가 적은 진도는 12/7에 4일차 교안 57쪽의 18차시 정리까지, 12/8에 보충판 교안의 83쪽부터 끝까지입니다.", [("path", [16, 17, 18, 19, 20]), ("path2", [16, 17, 18, 19, 20])], ["ch13"]),
     # Chapter 14 (stage dwa:kit of the run dwa, 2026-12-10): title from the manuscript heading
     # (C:/opt/sesac/python-book/manuscript-vol3/chapters/14-navigation.md and build-src/vol3/v3c14/template.md,
-    # "# Chapter 14. 내비게이션: 바퀴 로봇을 목적지까지"). The date is the learner's record of 2026-12-09 (see DAYS). No English
-    # code, no lab copy. Its study page is the explainer dwa (section 14.5, deck navi3 page 81), joined to the site in stage
+    # "# Chapter 14. 내비게이션: 바퀴 로봇을 목적지까지"). The date is the learner's record of 2026-12-09 (see DAYS). No lab
+    # copy; the English code is en/14-navigation since 2026-12-15 (stage en:14 of the run codex-1214). Its study page is the explainer dwa (section 14.5, deck navi3 page 81), joined to the site in stage
     # site:join of the run dwa on 2026-12-10; there is no chapter set for chapter 14.
     (14, "내비게이션: 바퀴 로봇을 목적지까지", "14-navigation",
      "12/9 오전(21~23차시). 학습자가 적은 진도는 5일차 보충판 교안의 처음부터 끝까지입니다. 그 내용은 개정증보판의 1~98쪽입니다. 24~25차시는 수업 기록이 아직 없습니다.", [("navi2", [21, 22, 23]), ("navi3", [21, 22, 23, 24, 25]), ("navi", [21, 22, 23, 24, 25])], ["dwa"]),
 ]
+# Code folders of a chapter besides its own: chapter 11 has the class folder of the supplement of 2026-12-11 and its
+# English version (stage en:slam12 of the run codex-1214). The class folder is not in every copy of the course
+# repository, so only the English one is looked for.
+CHAPTER_CODE = {11: {"src": ["SLAM12_수업자료"], "en": ["slam12"]}}
+# Sections of a study page that a chapter's row names besides the pages themselves: (page key, section id).
+CHAPTER_PARTS = {8: [("ch11", "slam12-5"), ("ch11", "slam12-6")], 11: [("ch11", "slam12")]}
+# What the reader can move on a chapter page: chapter -> (page key, [(kind, [(section id, label), ...]), ...]), in the
+# order of the page (chapter 13, stages ch13:fig, ch13:widgets and ch13:write of the run codex-1214). The labels of the
+# exercises are their titles on the page; load_views() stops on an id or a title that the page does not have.
+CHAPTER_VIEWS = {13: ("ch13", [
+    ("3차원 그림", [
+        ("fig-inflate", "장애물 부풀리기"), ("fig-cspace", "팔의 관절 공간"), ("fig-bfs", "BFS 물결"),
+        ("fig-potcut", "퍼텐셜 단면"), ("fig-potential", "퍼텐셜 필드"), ("fig-armpot", "팔의 퍼텐셜"),
+        ("fig-navfn", "거리장"), ("fig-sampling", "PRM, RRT, RRT*"), ("fig-smooth", "지름길과 스플라인"),
+        ("fig-fkpath", "손끝 길과 특이점"), ("fig-cspace3", "3관절 팔의 관절 공간"), ("fig-arm3", "기둥 사이로 팔 뻗기"),
+    ]),
+    ("실습 화면", [
+        ("w-rule", "규칙 세 줄로 ㄷ자 벽 지나기"), ("w-search", "세 방법이 칸을 꺼내는 순서"),
+        ("w-forces", "끌기와 밀기가 비기는 자리"), ("w-trapezoid", "사다리꼴이냐 삼각형이냐"),
+        ("w-timing", "꼭짓점마다 멈추면 얼마나 걸리나"),
+    ]),
+])}
 CHAPTER_COURSE = {8: "estimation", 9: "estimation", 10: "estimation", 11: "estimation", 12: "estimation",
                   13: "estimation", 14: "estimation"}
 
@@ -1071,6 +1096,9 @@ STUDY_PAGES = {
     # 2026-12-10 (site:join of the run dwa): the explainer of deck navi3 page 81 (section 14.5). It lives only in the
     # site; until R/published.json has an entry for it, load_pages() takes its address from SP/site/pages.json.
     "dwa": ("robotics", "dwa", "DWA 그림 풀이"),
+    # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
+    # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
+    "glossary": ("site", "glossary", "용어집"),
     "wiki": ("robotics", "wiki", "위키"),
     "materials": ("robotics", "materials", "자료실"),
     # 2026-12-10 (stage dwa:kit of the run dwa; open item 11 of SP/hbkb/STATE.md): the HB Robotics Knowledge Base page,
@@ -1083,6 +1111,13 @@ STUDY_PAGES = {
     "team": ("robotics", "team", "팀프로젝트 자습"),
     "guide": ("guide", "guide_url", "사다리"),
     "trainer": ("guide", "trainer_url", "꺼내는 순서"),
+    # 2026-12-22 (site:join of the run codex-1214): the learner's 47 practice notebooks, which run in the browser.
+    "notebooks": ("site", "notebooks", "실습 노트북 안내"),
+    "notebooks1": ("site", "notebooks1", "노트북 9월 7~17일"),
+    "notebooks2": ("site", "notebooks2", "노트북 9월 18일~10월 8일"),
+    "notebooks3": ("site", "notebooks3", "노트북 10월 12일~11월 12일"),
+    "notebooks4": ("site", "notebooks4", "노트북 자료형과 제어문"),
+    "notebooks5": ("site", "notebooks5", "노트북 함수"),
     # 2026-12-08 (stage midterm:page of workflow midterm.js): the expanded solutions of the midterm practice set.
     "midterm": ("robotics", "midterm", "예상문제 풀이 안내"),
     "midterm1": ("robotics", "midterm1", "예상문제 Ⅰ"),
@@ -1106,9 +1141,9 @@ PAGE_NOTES = {
     "ch9": "9장 자습 세트입니다. 절은 추정과 제어 2일차의 6~8차시를 따르고, 교안 쪽 번호는 보충판 기준입니다.",
     "ch10": "10장 자습 세트입니다. 절은 추정과 제어 2일차의 9~10차시를 따릅니다.",
     "depth": "10장 10.6절의 수업 예제 b11_depth_ambiguity.py를 움직이는 그림으로 푸는 페이지입니다. 픽셀 하나는 광선 하나이고, 뼈 길이는 공이며, 둘이 만나는 점이 팔꿈치 후보입니다.",
-    "ch11": "11장 자습 세트입니다. 절은 추정과 제어 3일차의 11~13차시를 따릅니다. 12/2 수업은 12차시까지 나갔습니다.",
+    "ch11": "11장 자습 세트입니다. 절은 추정과 제어 3일차의 11~13차시를 따릅니다. 12/2 수업은 12차시까지 나갔습니다. 12/11 SLAM 보충 수업의 열두 교시도 한 부분으로 있습니다.",
     "ch12": "12장 자습 세트입니다. 절은 추정과 제어 3일차의 14~15차시를 따릅니다. 12/2 수업은 이 장에 닿지 않았습니다.",
-    "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판(덱 path2) 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 일곱 개는 3차원 보기를 옆에 둡니다.",
+    "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판(덱 path2) 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 열두 개는 3차원 보기를 옆에 두고, 손으로 움직이는 실습 화면이 다섯 개 있습니다.",
     "dwa": "14장 14.5절, 교안 81쪽(23차시)의 동적 창(dynamic window) 그림을 수업 예제 동적창.py로 한 단계씩 움직여 보는 페이지입니다. 12/9 수업에 쓴 보충판 교안에서는 88쪽이 같은 그림입니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
@@ -1168,21 +1203,21 @@ STUDY_SECTIONS = {
     # 14.4 to 14.5) of all three day-5 decks leads to the explainer dwa. Its anchor is None: the link goes to the page
     # itself and carries the page's title (study_link). The text-only decks get no strips.
     **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
-    # The SLAM supplement decks of 2026-12-11 (stage kit:slam12 of the run codex-1214, 2026-12-15) have no study
-    # section of their own, so each period leads to the section of chapter 11 or 8 in which its book sections begin:
-    # periods 1 to 4 (chapter 11's opening to 11.2) to s11, 7 to 9 (11.3 and 11.4) to s12, 10 to 12 (11.5 to 11.8) to
-    # s13, period 5 (8.1 and 8.3) to s1 of chapter 8 and period 6 (8.5 to 8.7) to its s4. Text-only decks get no
-    # strips. When chapter 11 gets a section for the supplement, point the periods there.
-    **{("slam12a", n): ("ch11", "s11") for n in range(1, 5)},
-    ("slam12a", 5): ("ch8", "s1"), ("slam12a", 6): ("ch8", "s4"),
-    **{("slam12b", n): ("ch11", "s12") for n in range(7, 10)},
-    **{("slam12b", n): ("ch11", "s13") for n in range(10, 13)},
+    # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
+    # ch11:slam12 of the run codex-1214; periods 5 and 6 too, whose book sections are in chapter 8). The parts are h3
+    # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.
+    **{("slam12a", n): ("ch11", f"slam12-{n}") for n in range(1, 7)},
+    **{("slam12b", n): ("ch11", f"slam12-{n}") for n in range(7, 13)},
 }
 
 # A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
 # The deck's entry in data.json then carries "study" (as a session does), the slide viewer links to that section,
 # and the section gets one strip of all the deck's slides (SP/decks/decks_site.py).
-DECK_SECTIONS = {f"team{n}": ("team", f"day{n}") for n in range(1, 10)}
+# A text-only deck with periods of its own can name one too: the part of a page that goes through the whole deck (the
+# two SLAM supplement decks, 2026-12-22). It gets no strip, and a day that used it as a whole links the part and,
+# after it, the periods.
+DECK_SECTIONS = {**{f"team{n}": ("team", f"day{n}") for n in range(1, 10)},
+                 **{deck: ("ch11", "slam12") for deck in ("slam12a", "slam12b")}}
 
 # Sessions taught from another version of the same deck: (deck, session) -> (deck, session) with the same content.
 SAME_CONTENT = {
@@ -1212,6 +1247,7 @@ EXTRAS = [
     ("file", "수업1일차.md", "1일차 실습 안내입니다. 수업 전 환경 준비와 핵심 실습 순서가 있습니다."),
     ("file", "1일차-실습코드.zip", "11/16에 받은 1일차 실습 코드 묶음입니다."),
     ("file", SUMMARY_FILE, "이 색인이 날짜와 진도의 근거로 삼은 수업 정리입니다."),
+    ("page", "glossary", None),  # 2026-12-22 (site:join of the run codex-1214)
     ("page", "wiki", None),
     ("page", "materials", None),
     ("page", "hbkb", None),  # 2026-12-10 (stage dwa:kit of the run dwa)
@@ -1221,6 +1257,8 @@ EXTRAS = [
     ("page", "rank", None),
     ("page", "guide", None),
     ("page", "trainer", None),
+    # 2026-12-22 (site:join of the run codex-1214): the learner's practice notebooks.
+    *[("page", key, None) for key in ("notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5")],
     # 2026-12-08 (site:join of the run site-1208): the six midterm pages, whose STUDY_PAGES and PAGE_NOTES entries
     # (stage midterm:page) take effect here; PAGE_NOTES shows only through this list.
     *[("page", key, None) for key in ("midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5")],
@@ -1357,6 +1395,28 @@ def page_title(path: Path) -> str | None:
     return found.group(1) if found else None
 
 
+def part_label(html_text: str, anchor: str) -> str | None:
+    """A part inside a section (an h3 without data-short) as a short label: its heading without the numbering tail in
+    parentheses, "1교시 닭과 달걀, 위치가 틀리면 지도가 틀린다" for "1교시: 닭과 달걀, ... (1일차 교안 3쪽~8쪽, 책 11장 들어가며)"."""
+    found = re.search(rf'<h3[^>]*\bid="{re.escape(anchor)}"[^>]*>(.*?)</h3>', html_text, re.DOTALL)
+    if not found:
+        return None
+    text = html.unescape(re.sub(r"<[^>]+>", "", found.group(1))).strip()
+    return re.sub(r"\s*\([^()]*\)$", "", text).replace("교시: ", "교시 ", 1)
+
+
+def load_views(key: str, kinds: list, html_text: str) -> list:
+    """CHAPTER_VIEWS of a page with the anchors checked: an exercise carries its title on the page as its label."""
+    for _kind, items in kinds:
+        for anchor, label in items:
+            at = html_text.find(f'id="{anchor}"')
+            if at < 0:
+                fail(f"CHAPTER_VIEWS: {key} has no place {anchor}")
+            if anchor.startswith("w-") and label not in html_text[at:at + 600]:
+                fail(f"CHAPTER_VIEWS: the exercise {anchor} of {key} is not titled {label!r}")
+    return [{"kind": kind, "items": [{"id": anchor, "label": label} for anchor, label in items]} for kind, items in kinds]
+
+
 def load_pages() -> dict:
     site = {p["key"]: p for p in load_site()["pages"]}
     robotics = json.loads((ROBOTICS / "published.json").read_text(encoding="utf-8"))
@@ -1369,6 +1429,10 @@ def load_pages() -> dict:
             robotics[page["key"]] = {"url": page["url"], "file": str(SELF_STUDY / page["source"]),
                                      "site_path": page["site_path"]}
     files = {"guide": SELF_STUDY / "guide" / "honja.html", "trainer": SELF_STUDY / "trainer" / "kkeonaeneun.html"}
+    wanted: dict[str, list[str]] = {}  # the parts that a period, a deck or a chapter leads to
+    for page_key, anchor in [*STUDY_SECTIONS.values(), *DECK_SECTIONS.values(), *(x for v in CHAPTER_PARTS.values() for x in v)]:
+        if anchor:
+            wanted.setdefault(page_key, []).append(anchor)
     pages = {}
     for key, (source, field, short) in STUDY_PAGES.items():
         if source == "site":
@@ -1391,15 +1455,29 @@ def load_pages() -> dict:
         if not url:
             pages[key] = {"published": False, "short": short, "note": PENDING.get(key, "")}
             continue
-        html = path.read_text(encoding="utf-8") if path and path.exists() else ""
+        text = path.read_text(encoding="utf-8") if path and path.exists() else ""
         sections = {}
-        for found in re.finditer(r'<h2[^>]*\bid="([^"]+)"[^>]*\bdata-short="([^"]*)"', html):
+        for found in re.finditer(r'<h2[^>]*\bid="([^"]+)"[^>]*\bdata-short="([^"]*)"', text):
             sections[found.group(1)] = found.group(2)
+        for anchor in wanted.get(key, []):
+            if text and anchor not in sections:
+                label = part_label(text, anchor)
+                if label is None:
+                    fail(f"page {key} has no section or part {anchor}")
+                sections[anchor] = label
         pages[key] = {
-            "published": True, "url": url, "short": short, "title": page_title(path) if html else short,
+            "published": True, "url": url, "short": short, "title": page_title(path) if text else short,
             "note": PAGE_NOTES.get(key, site[key]["summary"]), "sections": sections,
         }
+        views = [kinds for page_key, kinds in CHAPTER_VIEWS.values() if page_key == key]
+        if views and text:
+            pages[key]["views"] = load_views(key, views[0], text)
     return pages
+
+
+def section_url(page: dict, anchor: str) -> str:
+    """A section's address: the anchor follows "#", or "/" in the deep link of a page that lives only in the site."""
+    return page["url"] + ("/" if "#" in page["url"] else "#") + anchor
 
 
 def study_link(pages: dict, deck_id: str, session: int | None) -> dict | None:
@@ -1414,8 +1492,7 @@ def study_link(pages: dict, deck_id: str, session: int | None) -> dict | None:
     label = page["sections"].get(anchor)
     if label is None:
         return {"page": key, "url": page["url"], "label": page["title"]}
-    # The anchor follows "#"; in the deep link of a page that lives only in the site it follows "/".
-    return {"page": key, "url": page["url"] + ("/" if "#" in page["url"] else "#") + anchor, "label": label}
+    return {"page": key, "url": section_url(page, anchor), "label": label}
 
 
 def readme_field(readme: str, name: str) -> str:
@@ -1663,8 +1740,8 @@ def build_decks(pages: dict, labs: dict, used: dict) -> list:
             item["sessions"].append({"n": n, "topic": topic, "page": page, "book": book, "dates": dates, "via": via,
                                      "study": study_link(pages, deck["id"], n), "lab": labs.get((deck["id"], n))})
         item["parts"] = [{"label": label, "page": page} for label, page, _key in deck.get("parts", [])]
-        if deck["id"] in DECK_SECTIONS and deck.get("sessions"):
-            fail(f"deck {deck['id']} has sessions; DECK_SECTIONS is for a deck used as a whole")
+        if deck["id"] in DECK_SECTIONS and deck.get("sessions") and not deck.get("text_only"):
+            fail(f"deck {deck['id']} has sessions and page pictures; DECK_SECTIONS would give it a second strip")
         item["study"] = study_link(pages, deck["id"], None)
         item["slides"] = slide_viewer(deck)
         out.append(item)
@@ -1690,7 +1767,20 @@ def slide_viewer(deck: dict) -> dict | None:
     return {"path": f"decks/{deck['id']}/index.html", "pages": record["page_count"], "cover": cover}
 
 
-def build_chapters(decks: dict, lab: dict) -> list:
+def chapter_links(number: int, pages: dict) -> dict:
+    """The links of a chapter's row besides its study pages: parts of a page, and what moves on it (CHAPTER_PARTS,
+    CHAPTER_VIEWS)."""
+    parts = [{"page": key, "url": section_url(pages[key], anchor), "label": pages[key]["sections"][anchor]}
+             for key, anchor in CHAPTER_PARTS.get(number, []) if pages[key]["published"]]
+    views = []
+    if number in CHAPTER_VIEWS:
+        page = pages[CHAPTER_VIEWS[number][0]]
+        views = [{"kind": group["kind"], "items": [{"label": x["label"], "url": section_url(page, x["id"])} for x in group["items"]]}
+                 for group in page.get("views", [])]
+    return {"parts": parts, "views": views}
+
+
+def build_chapters(decks: dict, lab: dict, pages: dict) -> list:
     chapters = []
     for number, title, folder, dates, refs, study in CHAPTERS:
         # A chapter that the lab copy does not have (9 and 10 on 2026-11-30) gets count 0: the page then says
@@ -1706,7 +1796,10 @@ def build_chapters(decks: dict, lab: dict) -> list:
                      for d, s in refs],
             "src": f"src/{folder}",
             "en": f"self-study/robotics/en/{folder}" if (EN_DIR / folder).exists() else None,
-            "study": study,
+            "src_more": [f"src/{name}" for name in CHAPTER_CODE.get(number, {}).get("src", [])],
+            "en_more": [f"self-study/robotics/en/{name}" for name in CHAPTER_CODE.get(number, {}).get("en", [])
+                        if (EN_DIR / name).exists()],
+            "study": study, **chapter_links(number, pages),
             "lab": ({"anchor": lab_chapter["anchor"], "count": lab_chapter["present"]} if lab_chapter
                     else {"anchor": None, "count": 0}),
             "manuscript": f"{BOOK}/blob/main/manuscript-vol3/chapters/{folder}.md",
@@ -1725,14 +1818,18 @@ def refresh_study_links() -> None:
     studies = {number: study for number, *_, study in CHAPTERS}
     for chapter in data["chapters"]:
         chapter["study"] = studies[chapter["number"]]
+        chapter.update(chapter_links(chapter["number"], pages))
     for deck in data["decks"]:
+        deck["study"] = study_link(pages, deck["id"], None)
         for session in deck["sessions"]:
             session["study"] = study_link(pages, deck["id"], session["n"])
     for day in data["days"]:
         for slot in day["slots"]:
             for ref in slot.get("refs", []):
-                for chip in ref["chips"]:
+                for chip in ref["chips"] + ref["whole_study"]:
                     chip["study"] = study_link(pages, ref["deck"], chip["n"])
+                if ref["whole"]:
+                    ref["study"] = study_link(pages, ref["deck"], None)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -1749,7 +1846,7 @@ def main() -> None:
     days = build_days(decks, pages, labs, used)
     out_decks = build_decks(pages, labs, used)
     check_deck_dates(out_decks)
-    chapters = build_chapters(decks, lab)
+    chapters = build_chapters(decks, lab, pages)
 
     extras = []
     for kind, key, text in EXTRAS:

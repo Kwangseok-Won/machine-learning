@@ -14,6 +14,7 @@
 | `demo.html` | 그림 열둘을 평면 그림과 나란히 보여 주는 견본 페이지입니다. 13장 페이지가 이 틀을 따릅니다. |
 | `test_fig3d.js` | 데이터 시험입니다(Node). 마지막 줄이 `ALL CHECKS PASSED`입니다. |
 | `check/check_fig3d.js` | headless Edge 검사입니다. 마지막 줄이 `ALL CHECKS PASSED`입니다. |
+| `check/check_contexts.js` | 휴대폰처럼 WebGL 자리가 여덟 개뿐일 때, 자리를 빼앗긴 그림이 다시 그려지는지 보는 검사입니다(Playwright, 2026-12-22). 마지막 줄이 `OK: <수>`입니다. |
 | `../robotics/ch13/figures/data/<key>.json` | 그림마다의 데이터입니다. 모두 300KB 아래입니다(가장 큰 `arm3.json`이 249KB, 다음이 `sampling.json` 221KB). `fkpath`는 따로 데이터가 없고 `smooth.json`을 읽습니다. |
 | `../robotics/ch13/figures/img/<key>.png` | 옆에 두는 평면 그림입니다. `arm3.png`는 수업 코드 `b20_execute.py`가 그린 그림 그대로이고, 나머지 열하나는 `gen_figures.py`가 그렸습니다. 대부분 수업 그림의 모양으로, `potcut.png`는 교안 57쪽 그림의 모양으로, `cspace3.png`의 아래 칸은 path2 128쪽 그림의 오른쪽 모양으로 그렸습니다. 교안 쪽을 잘라 쓴 그림은 없습니다. |
 
@@ -89,7 +90,7 @@
 
 - 아래 다섯 줄은 주소를 주소로 바꾸는 줄입니다. jsdelivr의 `+esm` 묶음은 의존 꾸러미를 각자 다른 판의 React 주소로 불러옵니다. its-fine 2.1.1은 `react@19.3.0`, react-use-measure 2.1.7은 `react@19.0.0`, zustand 5.0.15는 `react@19.2.8`, use-sync-external-store 1.6.0은 `react@19.2.0`을 부릅니다. 이대로 두면 React가 여러 벌 올라와 훅(hook)이 깨집니다. 그래서 넷을 모두 19.3.1 하나로 모읍니다. 실제로 받는 React 주소는 `react@19.3.1/+esm`, `react@19.3.1/jsx-runtime/+esm`, `react-dom@19.3.1/+esm`, `react-dom@19.3.1/client/+esm` 넷뿐이고, 검사가 이것을 확인합니다.
 - r3f 9.8.2의 `+esm` 묶음은 `three@0.186.1/+esm`을 부릅니다. three는 r183부터 `THREE.Clock`을 쓰면 콘솔에 "THREE.Clock: This module has been deprecated" 경고를 냅니다. r3f 9.8.2가 `THREE.Clock`을 쓰므로 0.186.1에서는 그림마다 경고가 납니다. 그래서 three를 0.182.0으로 고정하고 r3f가 부르는 0.186.1 주소도 0.182.0으로 돌렸습니다. r3f가 쓰는 three의 이름 22개가 0.182.0에 모두 있고, 경고 없이 그립니다.
-- 라이브러리는 첫 그림이 화면 가까이(250px) 올 때 동적 `import()`로 받습니다. 그림이 없는 페이지나 그림까지 내려가지 않은 방문에서는 아무것도 받지 않습니다.
+- 라이브러리는 첫 그림이 화면 가까이(250px) 와서 0.15초 머물 때 동적 `import()`로 받습니다. 그림이 없는 페이지나 그림까지 내려가지 않은 방문에서는 아무것도 받지 않습니다.
 - 강의 코드 실험실(`../robotics/lab/`)은 three 0.187.0을 씁니다. 한 페이지에 실험실 블록과 이 그림이 함께 있으면 three가 두 벌 올라옵니다. 둘은 서로 다른 장면을 그리므로 동작에는 문제가 없지만 내려받는 양이 늘어납니다. 13장에는 아직 실험실 블록이 없습니다.
 
 ## 사이트의 규칙(CSP)과 맞추기
@@ -105,6 +106,8 @@
 - 그림을 고른 뒤 화살표 키로 돌리고 +, - 키로 크기를 바꿉니다. 막대와 단추는 모두 이름표가 있는 보통의 HTML 입력이라 Tab으로 옮겨 다닙니다.
 - 기기에서 움직임 줄이기(`prefers-reduced-motion`)를 켜면 접기와 시점의 부드러운 움직임을 끄고 바로 바꿉니다.
 - 화면 밖의 그림은 그리지 않습니다(r3f `frameloop`이 `never`). 화면 안에서도 바뀐 것이 있을 때만 다시 그립니다(`demand`).
+- 브라우저는 한 페이지에 WebGL 자리(context)를 정해진 수까지만 줍니다. 크로미움(Chromium)은 데스크톱에서 16개, Android에서 8개이고(원본 `webgraphicscontext3d_provider_impl.cc`), 넘으면 쉬던 그림의 자리를 거두어 갑니다. 그림이 열둘인 13장과 열넷인 교안 `path`의 보기를 휴대폰에서 끝까지 내려가면 앞의 그림 넷, 여섯이 비어 있었습니다. 2026-12-22부터 그런 그림은 화면 가까이 돌아올 때 캔버스를 새로 만듭니다(`Stage`의 `renew`). 막대와 단추의 값은 그대로이고, 시점은 처음으로 돌아갑니다.
+- 그림은 화면 가까이에서 0.15초를 머물러야 만들기 시작합니다(2026-12-22부터). 빠르게 넘기거나 먼 곳의 링크를 누를 때 지나치는 그림은 만들지 않습니다. 지나치는 길의 그림이 커지며 페이지를 밀어 내리는 일도 줄어듭니다.
 - WebGL이 없으면 라이브러리를 받지 않고 `fig3d-fallback` 문장을 그대로 둡니다. 데이터나 라이브러리를 받지 못하면 "3차원 그림을 불러오지 못했습니다. 옆의 평면 그림이 같은 내용을 보여 줍니다."를 보이고 콘솔에 오류를 남깁니다.
 
 ## 면 자르기와 커튼(`potcut`)
@@ -155,6 +158,8 @@ node check/check_fig3d.js C:/opt/sesac/machine-learning-self-study/self-study fi
 node ../../../fig3d/check/check_fig3d.js . ch13.html <빈 스크래치 폴더> --page
 # 그림 몇 개만: --views=potcut,cspace  (WebGL이 없을 때의 대체 문장 검사는 언제나 모두)
 # 움직임 줄이기를 켜고: --reduced    너비와 테마만: --widths=400 --themes=dark
+# 그림이 여덟 개보다 많은 페이지를 휴대폰의 한계로(NODE_PATH에 Playwright, BROWSER_EXE에 Chromium)
+node check/check_contexts.js ../site/out ch13/index.html
 ```
 
 - `test_fig3d.js`는 데이터를 따로 풀어 다시 계산합니다. 관절 공간 130321칸을 `팔공간.여유`와 같은 식으로, BFS를, 퍼텐셜 높이와 잘린 칸을, 거리장을 다익스트라(8이웃, 모서리 자르지 않기)로, 부풀리기 거리를 표본 칸의 전수 계산으로, 팔의 손끝과 기둥 사이 거리를 순운동학으로 다시 구해 데이터와 견줍니다. 수업 코드가 찍은 줄(`printed`)의 숫자와도 견줍니다. 값 하나를 바꾼 데이터 아홉 가지로 시험이 모두 실패하는 것을 확인했습니다.

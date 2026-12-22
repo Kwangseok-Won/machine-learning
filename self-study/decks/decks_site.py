@@ -43,6 +43,13 @@ note: where PDFium finds a picture on it, that the rest of its content is in pic
 say how the three tools compare and how many places of personal data were left out. Such a deck gets no strip on the
 chapter pages and no cover; its sprites and thumbs are empty lists, so out/decks/<id>/ holds only its index.html.
 
+Figures and examples beside a slide (figures.json, examples.json; README.md, "움직이는 그림과 코드 예제"). An entry of
+figures.json has one of three keys: "scene" is a model of decks/interactive (figures.js); "fig3d" is a view of the 3D
+kit that the chapter 13 page uses (since 2026-12-22, deck path: the viewer loads the page's own ch13/fig3d.js and
+ch13/data/*.json, so no view and no data exists twice, and takes the import map and the fallback sentence from the
+page's build.py); "link" is one line that leads to a view or an exercise of a study page, named as the course index
+names it (gen_data.CHAPTER_VIEWS). A text-only deck takes only links.
+
 The learner-facing Korean words are in WORDS, KIND_WORDS and HOW_WORDS. The slide text is quoted course material.
 """
 
@@ -50,6 +57,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import importlib.util
 import json
 import re
 import shutil
@@ -70,6 +78,8 @@ HAVE_PICTURES = IMG.exists()
 INDEX_DATA = SP / "robotics" / "course-index" / "data.json"
 FIGURES = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
 EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
+FIG3D_PAGE = "ch13"  # the study page whose views stand beside slides (figures.json, "fig3d")
+FIG3D_BUILD = SP / "robotics" / FIG3D_PAGE / "page" / "build.py"
 sys.path.insert(0, str(SITE))
 import anchors  # noqa: E402
 import moved  # noqa: E402
@@ -114,6 +124,10 @@ WORDS = {
     "collapse": "나란히 보기",
     "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다.",
     "loading": "3D 실습을 불러오는 중입니다.",
+    "in_page": "{page} 페이지의 그림과 단계 설명",  # after the note of a view that stands beside a slide
+    "move": "움직여 보기",
+    "move_link": "{page} 페이지의 {kind}: {label}",
+    "links": "장 페이지의 그림과 실습",  # in the head of the practice list, where some entries lead to a study page
     "no_text": "이 쪽에는 글자 층이 없습니다.",
     "source": "원본은 {file}({size}바이트, {time} 저장, sha256 {sha})입니다.",
     "render": "그림은 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 {width}px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.",
@@ -281,12 +295,17 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-practice a{text-decoration:none}
 .dk-practice a:hover{text-decoration:underline}
 .dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-compare .fig3d-title,.dk-compare .fig3d-caption{display:none}
+.dk-move{margin:10px 0 0;font-size:14px}
+.dk-move b{font-weight:600;margin-right:6px}
 .dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
 .dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
 .dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
 .dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
 @media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+/* A view of the 3D kit is taller than the slide beside it: the slide stays in sight while the reader works on it. */
+@media(min-width:821px){.dk-compare:not(.is-expanded):has(.fig3d) .dk-original{position:sticky;top:calc(var(--dk-bar-h,58px) + 10px)}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
 .dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
@@ -315,7 +334,7 @@ VIEWER_JS = r"""
       button.setAttribute('aria-expanded', String(expanded));
     });
   }
-  // The private course images are optional in a checkout of the public study site.
+  // The slide pictures are optional: a copy of the site without them shows the text of each page in their place.
   for (const image of document.querySelectorAll('.dk-frame img')) {
     function showTranscript() {
       const slide = image.closest('.dk-slide');
@@ -730,21 +749,110 @@ def corrected(record: dict, n: int) -> tuple[dict | None, list]:
     return (page, errors) if page["fixes"] or errors else (None, [])
 
 
-def practice_links(deck_id: str) -> str:
-    """One jump per slide that adds a model or an editable code sample."""
-    figures = FIGURES.get(deck_id, {})
+_fig3d_build = None
+
+
+def fig3d_build():
+    """The build of the study page with the 3D views (R/ch13/page/build.py), read for its import map, the fallback
+    sentence of every view (FIG_PAIRS) and the data file a view reads (data_key): one source for the page and the
+    viewers. Importing it builds nothing."""
+    global _fig3d_build
+    if _fig3d_build is None:
+        spec = importlib.util.spec_from_file_location("fig3d_page_build", FIG3D_BUILD)
+        _fig3d_build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_fig3d_build)
+    return _fig3d_build
+
+
+def chapter_views(index: dict, pages: dict) -> dict:
+    """{"<page key>#<anchor>": (kind, label, page, anchor)} of every view and exercise that the course index names in a
+    chapter's row (gen_data.CHAPTER_VIEWS)."""
+    out = {}
+    for chapter in index["chapters"]:
+        for group in chapter.get("views", []):
+            for item in group["items"]:
+                page, anchor = nav.split_address(item["url"], pages)
+                out[f"{page['key']}#{anchor}"] = (group["kind"], item["label"], page, anchor)
+    return out
+
+
+def page_name(page: dict) -> str:
+    """How a line of a viewer names a study page: "13장" for the pages of a chapter, else its short name."""
+    m = re.match(r"\d+장", page["label"])
+    return m.group(0) if m else page["label"]
+
+
+class Figures:
+    """The entries of figures.json for one deck, with what their links need."""
+
+    def __init__(self, record: dict, index: dict, pages: dict, joined: set, root: str) -> None:
+        self.entries = FIGURES.get(record["id"], {})
+        self.root, self.joined, self.pages = root, joined, pages
+        self.views = chapter_views(index, pages)
+        for n, entry in self.entries.items():
+            kinds = [k for k in ("scene", "fig3d", "link") if k in entry]
+            if len(kinds) != 1 or (record.get("text_only") and kinds != ["link"]):
+                raise SystemExit(f"figures.json: {record['id']} p{n}: an entry has one of scene, fig3d and link (a text-only deck: link)")
+            if self.target(entry) not in self.views and kinds != ["scene"]:
+                raise SystemExit(f"figures.json: {record['id']} p{n}: the course index names no view {self.target(entry)}")
+
+    @staticmethod
+    def target(entry: dict) -> str:
+        return entry.get("link") or f"{FIG3D_PAGE}#fig-{entry.get('fig3d')}"
+
+    def has(self, kind: str) -> bool:
+        return any(kind in entry for entry in self.entries.values())
+
+    def label(self, n: str) -> str:
+        entry = self.entries[n]
+        return entry["title"] if "title" in entry else self.views[self.target(entry)][1]
+
+    def link(self, entry: dict, text: str) -> str:
+        _kind, _label, page, anchor = self.views[self.target(entry)]
+        return f"<a {nav.link_attrs(page, anchor, self.joined, self.root)}>{esc(text)}</a>"
+
+    def line(self, n: int) -> str:
+        """The line under a page that leads to the view or exercise of its entry ("" when the entry is no link)."""
+        entry = self.entries.get(str(n), {})
+        if "link" not in entry:
+            return ""
+        kind, label, page, _anchor = self.views[self.target(entry)]
+        text = WORDS["move_link"].format(page=page_name(page), kind=kind, label=label)
+        return f'<p class="dk-move"><b>{esc(WORDS["move"])}</b>{self.link(entry, text)}</p>'
+
+    def beside(self, n: int) -> str:
+        """The figure beside a slide: its caption and the place that figures.js or fig3d.js fills ("" without one)."""
+        entry = self.entries.get(str(n), {})
+        if "scene" in entry:
+            return (f'<figure><figcaption><h3>{esc(entry["title"])}</h3><p>{esc(entry["note"])}</p></figcaption>'
+                    f'<div class="fig-interactive" data-scene="{esc(entry["scene"])}">{WORDS["loading"]}</div></figure>')
+        if "fig3d" not in entry:
+            return ""
+        build, key = fig3d_build(), entry["fig3d"]
+        _kind, _label, page, _anchor = self.views[self.target(entry)]
+        mode = f' data-mode="{esc(entry["mode"])}"' if entry.get("mode") else ""
+        more = self.link(entry, WORDS["in_page"].format(page=page_name(page)))
+        return (f'<figure><figcaption><h3>{esc(entry["title"])}</h3><p>{esc(entry["note"])} {more}</p></figcaption>'
+                f'<div class="fig3d" data-fig="{esc(key)}" data-src="{self.root}{FIG3D_PAGE}/data/{build.data_key(key)}.json"{mode}>'
+                f'<p class="fig3d-fallback">{esc(build.FALLBACK_HEAD + build.FIG_PAIRS[key][2])}</p></div></figure>')
+
+
+def practice_links(deck_id: str, figs: Figures) -> str:
+    """One jump per slide that adds a model, a link to one, or an editable code sample."""
+    figures = figs.entries
     examples = EXAMPLES.get(deck_id, {})
     links = []
     for number in sorted(figures.keys() | examples.keys(), key=int):
         labels = []
         if number in figures:
-            labels.append(esc(figures[number]["title"]))
+            labels.append(esc(figs.label(number)))
         if number in examples:
             labels.append(WORDS["example"])
         links.append(f'<li><a href="#p{number}"><b>{number}쪽</b>{" · ".join(labels)}</a></li>')
     if not links:
         return ""
-    title = " · ".join(name for name, entries in ((WORDS["interactive"], figures), (WORDS["example"], examples)) if entries)
+    title = " · ".join(name for name, there in (
+        (WORDS["interactive"], figs.has("scene") or figs.has("fig3d")), (WORDS["links"], figs.has("link")), (WORDS["example"], examples)) if there)
     return f'<details class="dk-practice"><summary>{title} ({len(links)})</summary><ul>{"".join(links)}</ul></details>'
 
 
@@ -762,7 +870,7 @@ def example_note(example: dict, n: int) -> str:
     return f'<p class="dk-code-note">{esc(WORDS[key]).format(n=n, files=files)}</p>'
 
 
-def slide_html(record: dict, page: dict, session: int | None, unit: str = UNIT) -> str:
+def slide_html(record: dict, page: dict, session: int | None, figs: Figures, unit: str = UNIT) -> str:
     n, total = page["n"], record["page_count"]
     img = page["image"]
     sprite = next(s for s in record["sprites"] if s["file"] == img["sprite"])
@@ -785,14 +893,12 @@ def slide_html(record: dict, page: dict, session: int | None, unit: str = UNIT) 
     source = f' data-text-source="{esc(page["source"])}"' if page.get("source") else ""
     frame = (f'<div class="dk-frame"><img class="k{k} n{count}" src="{esc(img["sprite"])}" alt="{esc(alt)}" '
              f'width="{sprite["w"]}" height="{sprite["h"]}" loading="lazy" decoding="async"></div>')
-    content = frame + text
-    figure = FIGURES.get(record["id"], {}).get(str(n))
+    content = frame + text + figs.line(n)
+    figure = figs.beside(n)
     if figure:
         content = (f'<div class="dk-compare"><div class="dk-original">{frame}'
                    f'<button class="dk-zoom" type="button" aria-expanded="false">{WORDS["expand"]}</button>{text}</div>'
-                   f'<figure><figcaption><h3>{esc(figure["title"])}</h3><p>{esc(figure["note"])}</p></figcaption>'
-                   f'<div class="fig-interactive" data-scene="{esc(figure["scene"])}">{WORDS["loading"]}</div>'
-                   f'</figure></div>')
+                   f"{figure}</div>")
     example = EXAMPLES.get(record["id"], {}).get(str(n))
     if example:
         language = esc(example["language"])
@@ -803,7 +909,7 @@ def slide_html(record: dict, page: dict, session: int | None, unit: str = UNIT) 
             f'<span class="dk-pn">{"".join(pn)}</span></div>{content}</li>')
 
 
-def text_slide_html(record: dict, page: dict, session: int | None, unit: str = UNIT) -> str:
+def text_slide_html(record: dict, page: dict, session: int | None, figs: Figures, unit: str = UNIT) -> str:
     """A page of a text-only deck: the head of a slide and the page's text in the open (no image, no fold)."""
     n, total = page["n"], record["page_count"]
     pn = []
@@ -827,7 +933,7 @@ def text_slide_html(record: dict, page: dict, session: int | None, unit: str = U
     source = f' data-text-source="{esc(page["source"])}"' if page.get("source") else ""
     return (f'<li class="dk-slide" id="p{n}"{source}><div class="dk-head"><a class="dk-no" href="#p{n}">'
             f'{esc(WORDS["page"].format(n=n))}</a><span class="dk-of">{esc(WORDS["of"].format(n=total))}</span>{tag}'
-            f'<span class="dk-pn">{"".join(pn)}</span></div>{body}{note_html}</li>')
+            f'<span class="dk-pn">{"".join(pn)}</span></div>{body}{note_html}{figs.line(n)}</li>')
 
 
 def text_facts(record: dict) -> str:
@@ -864,6 +970,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     classes = ", ".join(deck["dates"]) if deck["dates"] else WORDS["no_class"]
     fixed = record.get("fixed")
     text_only = bool(record.get("text_only"))
+    figs = Figures(record, index, pages, joined, root)
     facts = (f'<dl class="dk-facts"><dt>{esc(WORDS["file"])}</dt><dd><code>{esc(record["file"])}</code></dd>'
              f'<dt>{esc(WORDS["pages"])}</dt><dd>{esc(WORDS["pages_n"].format(n=record["page_count"]))}</dd>'
              f'<dt>{esc(WORDS["time"])}</dt><dd>{esc(when)}</dd>'
@@ -890,12 +997,12 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     v = record["render"]["versions"]
     source_line = f'<p>{esc(WORDS["source"].format(file=record["file"], size=f"{record["size"]:,}", time=when, sha=record["sha256"][:16] + "…"))}</p>'
     if text_only:
-        slides = "\n".join(text_slide_html(record, p, sessions.get(p["n"]), unit) for p in record["pages"])
+        slides = "\n".join(text_slide_html(record, p, sessions.get(p["n"]), figs, unit) for p in record["pages"])
         foot = (f'<footer class="dk-foot wrap">{source_line}'
                 f'<p>{esc(WORDS["render_text"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"]))}</p>'
                 f'<p>{esc(WORDS["rights_text"])}</p></footer>')
     else:
-        slides = "\n".join(slide_html(record, p, sessions.get(p["n"]), unit) for p in record["pages"])
+        slides = "\n".join(slide_html(record, p, sessions.get(p["n"]), figs, unit) for p in record["pages"])
         foot = (f'<footer class="dk-foot wrap">{source_line}'
                 f'<p>{esc(WORDS["render"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"], width=record["render"]["width"]))}</p>'
                 f'<p>{esc(WORDS["rights"])}</p></footer>')
@@ -915,8 +1022,12 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     if plain:
         js = js.replace("__PLAIN__", json.dumps(plain, ensure_ascii=False))
     script = "<script>" + js.replace("</", "<\\/") + "</script>"
-    if deck["id"] in FIGURES:
+    if figs.has("scene"):
         script += '<script defer src="../figures.js"></script>'
+    if figs.has("fig3d"):
+        # The import map stands in the head: a browser takes it only in front of the first module.
+        head_scripts += fig3d_build().IMPORT_MAP
+        script += f'<script type="module" src="{root}{FIG3D_PAGE}/fig3d.js"></script>'
     if deck["id"] in EXAMPLES:
         script += '<script defer src="../../editor.js"></script>'
     lede = WORDS["lede_text" if text_only else "lede"].format(file=record["file"], n=n)
@@ -926,7 +1037,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
             + f'\n<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">{esc(WORDS["eyebrow"])}</p>'
             f'<h1>{esc(deck["name"])}</h1><p class="dk-lede">{esc(lede)}</p>'
             f"{facts}{note}{back}</div></header>\n{bar}\n"
-            f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{plain_line}{practice_links(deck["id"])}\n'
+            f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{plain_line}{practice_links(deck["id"], figs)}\n'
             f'<ol class="dk-slides">\n{slides}\n</ol></main>\n'
             f"{foot}\n{script}\n{nav.script(key, pages, joined)}\n")
     styles = VIEWER_CSS + (TEXT_CSS + (TEXT_FIXED_CSS if fixed else "") if text_only else sprite_classes(record)) + extra_css
@@ -996,7 +1107,7 @@ def strip_html(deck: dict, record: dict, session: int | None, a: int, b: int, ro
         tip = label + (": " + first_line(shown) if shown else "")
         href = root + viewer_path(deck["id"], page["n"])
         src = root + f"decks/{deck['id']}/{t['sprite']}"
-        badge = " data-figure" if str(page["n"]) in FIGURES.get(deck["id"], {}) else ""
+        badge = " data-figure" if "link" not in FIGURES.get(deck["id"], {}).get(str(page["n"]), {"link": ""}) else ""
         items.append(f'<li><a class="sslide-a" href="{esc(href)}" title="{esc(tip)}"><span class="sslide-f"{badge}>'
                      f'<img class="tw{cols} th{rows} tc{c} tr{r}" src="{esc(src)}" alt="{esc(label)}" loading="lazy" '
                      f'decoding="async"></span><span class="sslide-n">{page["n"]}</span></a></li>')

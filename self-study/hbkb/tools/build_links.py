@@ -37,11 +37,42 @@ ABOUT = (
     "corrected 27 texts: the Korean terms follow the term standard (terms.json), and claims that said more "
     "than the KB page were narrowed. Stage site:join of the run dwa added on 2026-12-10 three links and a "
     "reading list of four KB pages for the page dwa (section 14.5 in pictures), after reading its sections "
-    "glance, score and loop and the four KB pages in full."
+    "glance, score and loop and the four KB pages in full. Stage site:join of the run codex-1214 added on 2026-12-22 "
+    "thirteen links: nine for the pages of chapters 1 and 2, with a reading list each, two for section 13.3 and "
+    "two for period 12 of the 2026-12-11 part of chapter 11 (those two chosen by stage ch11:slam12). The sections "
+    "and the KB pages, fetched again that day, were read in full."
 )
 
 # (from, kb path, why, note)
 LINKS = [
+    # ch1, ch2 (site:join of the run codex-1214, 2026-12-22)
+    ("ch1#sensor", "hardware/calibration-workflows-for-mobile-robots/",
+     "이 절의 치우침처럼 평균으로 없어지지 않는 오차를 로봇에서 어떤 차례로 보정하는지 보여 줍니다. 장착, 센서 하나하나, 센서 사이를 차례로 맞춘 뒤에 필터와 제어기를 조정하라고 권합니다.",
+     "글은 카메라, 바퀴, IMU를 단 이동 로봇을 다룹니다."),
+    ("ch1#period", "navigation/nav2-controller-frequency-and-timing/",
+     "제어 주기를 실제 로봇에서 고르는 요령입니다. 설정한 값을 믿기보다 실제로 도는 주기와 지연을 재고, 부하가 걸려도 지킬 수 있는 주기를 쓰라고 권합니다.",
+     "글은 이동 로봇의 Nav2 제어기를 다룹니다."),
+    ("ch1#avoidance", "hardware/hardware-watchdogs-and-heartbeats/",
+     "확인 문제의 감시견(watchdog)을 실제 하드웨어에 둘 때의 요령입니다. 시간 제한을 설계로 분명히 정하고, 프로세스를 끄고 통신을 끊어 보며 시험하라고 권합니다.",
+     ""),
+    ("ch1#avoidance", "navigation/collision-monitor-and-safety-polygons/",
+     "길을 찾는 일과 따로, 나쁜 속도 명령이 바퀴에 닿기 전에 막는 마지막 소프트웨어 층을 소개합니다. 로봇의 모양과 멈춤 거리로 멈출 구역과 늦출 구역을 정합니다.",
+     "글은 Nav2의 Collision Monitor를 다룹니다."),
+    ("ch2#cup", "foundations/urdf-as-a-frame-translation-system/",
+     "같은 컵을 방과 로봇의 좌표계로 적는 이 절처럼, 센서마다 제 좌표계로 잰 값을 한 좌표계에서 읽게 하는 것이 URDF의 더 큰 쓸모라고 설명합니다.",
+     "글의 예는 바퀴 두 개인 이동 로봇입니다."),
+    ("ch2#transform", "foundations/tf2-transforms-and-lookups/",
+     "손으로 곱하던 변환을 ROS 2에서 보내고 찾아 쓸 때의 규칙입니다. 고정된 장착은 정적 변환으로 보내고, 변환 하나는 노드 하나만 내고, 이상하면 도구로 좌표계 나무부터 살피라고 권합니다.",
+     ""),
+    ("ch2#transform", "navigation/sensor-frame-mounting-and-extrinsics/",
+     "T_robot_camera처럼 센서를 단 자리와 각도가 조금만 틀려도 지도와 장애물의 위치가 함께 어긋난다는 점과, 실제로 잰 장착을 적고 화면으로 확인하는 요령을 줍니다.",
+     ""),
+    ("ch2#gyro", "navigation/imu-integration-for-mobile-robots/",
+     "이 절의 드리프트처럼 IMU는 홀로 믿을 값이 못 되므로, 바퀴 오도메트리 같은 다른 센서와 섞어 쓰라고 권합니다. 어느 출력을 믿을지 먼저 정하는 요령도 있습니다.",
+     ""),
+    ("ch2#gyro", "navigation/imu-driver-configuration/",
+     "멈춘 IMU의 원래 값부터 보며 축과 부호를 확인하라고 권합니다. 잘못 설정된 IMU는 뚜렷한 고장보다 눈에 잘 띄지 않는 드리프트로 나타난다고 짚습니다.",
+     ""),
     # day2
     ("day2#s38", "hardware/joint-types-and-limits-in-urdf/",
      "3.8에서 clip으로 지킨 관절 한계를 로봇 설명 파일(URDF)에 실제 기구에 맞게 적어야 하는 이유와 확인 요령을 짧게 정리합니다.",
@@ -270,6 +301,13 @@ LINKS = [
     ("ch11#s13-8b", "navigation/loop-closure-what-it-fixes/",
      "11.8의 루프 닫기 전과 후 지도처럼, 루프 닫기가 쌓인 드리프트를 고치는 원리와 잘못 닫힌 루프가 지도를 망가뜨리는 경우를 정리합니다.",
      ""),
+    # ch11, the part of 2026-12-11 (chosen by stage ch11:slam12)
+    ("ch11#slam12-12", "devops/sim-time-management/",
+     "12교시에서 재생 노드가 /clock을 내고 slam_toolbox와 지도 저장기가 use_sim_time으로 그 시계를 따르는 것처럼, 그래프 전체가 한 시계를 쓰게 하고 그 설정을 launch 파일에 드러내 두라는 요령을 줍니다.",
+     "글은 시뮬레이션과 bag 재생을 함께 다룹니다. 수업은 bag 대신 주행 기록을 트는 노드를 씁니다."),
+    ("ch11#slam12-12", "navigation/localization-state-estimation-and-frame-discipline/",
+     "12교시가 숫자로 읽은 map → odom처럼, 전역 위치 추정이 map에서 odom으로의 변환을, 오도메트리가 odom에서 base_link로의 변환을 맡는다는 책임 나누기를 정리하고, 바퀴 오도메트리를 지역 움직임의 추정으로 다루라고 말합니다.",
+     "글은 8장에서 본 robot_localization으로 센서를 섞는 일도 함께 다룹니다."),
     # ch12
     ("ch12#s14-1d", "navigation/path-tracking-metrics-that-actually-matter/",
      "12.1처럼 제어기를 몇 개의 숫자로 견주되, 추종 오차 하나로는 부족하니 일에 맞는 지표를 고르고 같은 장면에서 되풀이해 재라는 요령을 줍니다.",
@@ -298,6 +336,12 @@ LINKS = [
      ""),
     ("ch13#s17-7", "navigation/nav2-planner-selection-guide/",
      "로봇의 움직임 모양에 따라 NavFn, SMAC 2D, Theta*, Hybrid-A*를 고르는 기준과, 길이 거칠면 계획기를 바꾸기 전에 다듬기를 먼저 넣으라는 조언을 줍니다.",
+     ""),
+    ("ch13#s18-3", "navigation/nav2-servers-and-data-flow/",
+     "이 절 끝의 전역 계획과 지역 계획을 Nav2에서 어느 서버가 맡고, 목표가 속도 명령이 되기까지 어디를 지나는지 보여 줍니다. 계획기와 제어기가 서로 다른 비용 지도를 쓴다고 짚습니다.",
+     ""),
+    ("ch13#s18-3", "navigation/nav2-local-costmap-configuration/",
+     "지역 계획이 보는 로봇 둘레의 비용 지도를 정하는 요령입니다. 창은 멈춤 거리와 돌 자리를 덮을 만큼만 잡고, 정해진 지도 대신 지금의 센서 값으로 채우라고 권합니다.",
      ""),
     ("ch13#s19-2", "navigation/theta-star-planner/",
      "13.5의 지름길처럼 격자 길의 꺾임을 줄이는 일을 계획 단계에서 하는 Theta* 계획기가 언제 쓸모 있는지 정리합니다.",
@@ -359,6 +403,30 @@ LINKS = [
 
 # reading lists: page key -> [(kb path, why)]
 CHAPTERS = {
+    "ch1": [
+        ("hardware/calibration-workflows-for-mobile-robots/",
+         "2차시의 치우침과 보정을 로봇 전체의 작업 차례로 넓혀 줍니다."),
+        ("navigation/nav2-controller-frequency-and-timing/",
+         "글은 Nav2의 제어기를 다루지만, 2차시의 제어 주기를 실제로 재고 고르는 요령은 같습니다."),
+        ("hardware/hardware-watchdogs-and-heartbeats/",
+         "3차시 확인 문제의 감시견을 신호 주기와 시간 제한의 설계로 정리하고, 실제로 끊어 보며 시험하라고 권합니다."),
+        ("navigation/collision-monitor-and-safety-polygons/",
+         "3차시의 장애물 회피 다음으로, 부딪히기 전에 멈추는 일을 따로 맡는 층을 보여 줍니다."),
+    ],
+    "ch2": [
+        ("foundations/urdf-as-a-frame-translation-system/",
+         "글의 예는 바퀴 두 개인 이동 로봇이지만, 4차시처럼 같은 물체를 여러 좌표계로 적는 일에서 URDF의 쓸모를 찾습니다."),
+        ("foundations/tf2-transforms-and-lookups/",
+         "5차시에 손으로 곱한 변환을 ROS 2에서 보내고 찾아 쓰는 규칙을 정리합니다."),
+        ("foundations/coordinate-frames-rep-105-and-navigation/",
+         "5차시의 변환 사슬을 로봇 전체로 넓혀, map, odom, base_link의 약속과 변환 하나에 발행자 하나라는 규칙을 정리합니다."),
+        ("navigation/sensor-frame-mounting-and-extrinsics/",
+         "5차시의 카메라처럼 로봇 몸에 단 센서의 자리와 각도가 조금 틀리면 무엇이 어긋나는지 짚습니다."),
+        ("navigation/imu-driver-configuration/",
+         "5차시의 자이로를 실제로 붙일 때 멈춘 값부터 보며 축과 부호를 확인하라고 권합니다."),
+        ("navigation/imu-integration-for-mobile-robots/",
+         "5차시의 드리프트 때문에 IMU를 다른 센서와 섞어 쓰는 까닭과 요령으로 이어집니다."),
+    ],
     "day2": [],
     "ch4": [
         ("hardware/motor-controller-interfaces/",
@@ -552,7 +620,7 @@ CHAPTERS_EMPTY = {
     "day2": "KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다루는 글이 없어서 읽을 차례를 두지 않았고, 3.8의 관절 한계에 맞는 글 하나만 절 끝에 걸었습니다.",
 }
 
-PAGE_ORDER = ["day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "dwa", "team"]
+PAGE_ORDER = ["ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "dwa", "team"]
 
 
 def main():
@@ -611,6 +679,7 @@ def main():
     md.append("- KB에는 팔의 기구학, PID 제어, 사람 자세 추정, 팔의 경로 계획을 다루는 글이 없습니다. 그래서 3장(day2)은 읽을 차례가 비어 있고, 10장, 12장, 13장의 읽을 차례는 이웃한 실무 글을 모았습니다.")
     md.append("- 깊이 모호성 그림 풀이(depth)에는 걸 글이 없습니다. 사진 한 장의 깊이 모호성을 다루는 KB 글이 없습니다.")
     md.append("- 동적 창(DWA) 그림 풀이(dwa)의 링크 셋과 읽을 차례는 실행 dwa의 site:join 단계가 2026-12-10에 더했습니다. 그 쪽의 1절, 5절, 6절과 KB 글 넷을 끝까지 읽고 골랐습니다.")
+    md.append("- 1장과 2장 페이지(ch1, ch2)의 링크 아홉과 읽을 차례, 13.3절의 링크 둘, 11장 12/11 보충 12교시의 링크 둘은 실행 codex-1214의 site:join 단계가 2026-12-22에 더했습니다. 그 절들과 KB 글을 끝까지 읽고 골랐습니다.")
     md.append("- 이유와 주의는 우리 말로 쓴 요약입니다. KB의 문장을 옮기지 않았습니다.")
     md.append("")
     md.append("## 한눈에")

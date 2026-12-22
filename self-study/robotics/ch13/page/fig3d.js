@@ -786,9 +786,13 @@ function start() {
   injectCss();
   const els = [...document.querySelectorAll('.fig3d[data-fig][data-src]')];
   if (!els.length || !hasWebGL()) return;  // the page's fallback text stays
+  // A view is built once it has been near the screen for 150 ms. A reader who jumps or flicks past twelve views does not
+  // wait for twelve canvases, and what is passed does not grow and push the page under a scroll that is still going on.
+  const waiting = new Map();
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      if (e.isIntersecting) { io.unobserve(e.target); mount(e.target); }
+      clearTimeout(waiting.get(e.target));
+      if (e.isIntersecting) waiting.set(e.target, setTimeout(() => { io.unobserve(e.target); mount(e.target); }, 150));
     }
   }, { rootMargin: '250px 0px' });
   els.forEach((el) => io.observe(el));
@@ -1024,6 +1028,35 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const innerCtl = useRef(null);
     const ctlRef = outerCtl || innerCtl;
     const [focused, setFocused] = useState(false);
+    // A browser keeps a limited number of WebGL contexts (16 on a desktop, 8 on Android). When a page asks for more, it
+    // takes one away from a view that has rested: on a phone, a page with twelve views loses the first ones on the way
+    // down. Such a view gets a new canvas, and with it a new context, as soon as it is near the screen again.
+    const [canvasNo, setCanvasNo] = useState(0);
+    const lost = useRef(false);
+    const near = useRef(visible);
+    near.current = visible;
+    const renew = () => {
+      if (!lost.current || !near.current) return;
+      lost.current = false;
+      entry.canvas = null;  // the old canvas reports a loss once more when it is taken down
+      setCanvasNo((n) => n + 1);
+    };
+    useEffect(renew, [visible]);
+    const onCreated = (st) => {
+      const canvas = st.gl.domElement;
+      entry.canvas = canvas;
+      entry.invalidate = () => st.invalidate();
+      canvas.addEventListener('webglcontextlost', () => {
+        if (entry.canvas !== canvas) return;
+        lost.current = true;
+        setTimeout(() => { if (entry.canvas === canvas) renew(); }, 1000);  // on screen: the browser may restore it first
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        if (entry.canvas !== canvas) return;
+        lost.current = false;
+        st.invalidate();
+      });
+    };
     const onKeyDown = (e) => {
       const ctl = ctlRef.current;
       if (!ctl || e.target !== e.currentTarget) return;
@@ -1054,10 +1087,10 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
         onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); },
       },
       h(Canvas, {
-        flat: true, dpr: [1, 2], frameloop: visible ? frameloop : 'never',
+        key: canvasNo, flat: true, dpr: [1, 2], frameloop: visible ? frameloop : 'never',
         camera: { position: camera, fov: 40, near: 0.02, far: 400 },
         gl: { antialias: true, preserveDrawingBuffer: TEST },
-        onCreated: (st) => { entry.canvas = st.gl.domElement; entry.invalidate = () => st.invalidate(); },
+        onCreated,
       },
       h('color', { attach: 'background', args: [pal.bg] }),
       h('hemisphereLight', { args: [pal.sky, pal.ground, 1.5] }),

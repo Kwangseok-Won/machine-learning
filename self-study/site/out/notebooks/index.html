@@ -1,0 +1,922 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>파이썬 실습 노트북: 안내와 날짜별 목록</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style>
+<meta name="claude:search" content="학습자의 파이썬 실습 노트북 47개의 날짜별 목록과 실행 안내입니다. 노트북 페이지에서 셀과 저장된 출력을 보고 브라우저 안의 Pyodide로 다시 돌려 봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap">
+<style>
+:root{
+  --paper:#EEF2F4; --sheet:#FFFFFF; --ink:#14202A; --ink-2:#4B5A66; --rule:#C9D3D9; --accent:#0F6B8C;
+  --accent-soft:#DCEEF4; --code-bg:#F2F5F7; --bad:#B3261E; --bad-soft:#FBE3E0; --good:#1D7044; --good-soft:#DDF0E4;
+  --note-soft:#FFF3D6; --note-ink:#6A4B00;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace;
+  --t-xs:12.5px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:26px; --t-hero:clamp(28px,4.6vw,40px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --accent:#5CC2E0;
+    --accent-soft:#113745; --code-bg:#111A20; --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826;
+    --note-soft:#3A2F12; --note-ink:#F3D88E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D; --accent:#5CC2E0;
+  --accent-soft:#113745; --code-bg:#111A20; --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826;
+  --note-soft:#3A2F12; --note-ink:#F3D88E;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.75;
+  word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding-block:28px 80px}
+main{min-width:0;max-width:860px}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:var(--t-sm)}
+.toc details>summary{display:none}
+.toc .toc-title{font-family:var(--display);font-size:var(--t-sm);letter-spacing:.08em;color:var(--ink-2);margin:0 0 8px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;line-height:1.4}
+.toc a .rng{display:block;font-size:var(--t-xs);opacity:.85}
+.toc a:hover{background:var(--sheet);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
+  .toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;max-height:none;overflow:visible;background:var(--paper);
+    border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:8px max(16px,env(safe-area-inset-left,0px))}
+  .toc details>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;padding:4px 0}
+  .toc details>summary::-webkit-details-marker{display:none}
+  .toc details>summary .now{font-weight:400;color:var(--ink-2);font-size:var(--t-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:12px}
+  .toc details:not([open]) .toc-body{display:none}
+  .toc .toc-body{max-height:60vh;overflow:auto;padding-block:6px}
+  .toc .toc-title{display:none}
+}
+.hero{padding-block:8px 18px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.eyebrow{font-size:var(--t-xs);letter-spacing:.12em;color:var(--ink-2);margin:0}
+h1{font-family:var(--display);font-size:var(--t-hero);line-height:1.2;margin:6px 0 10px;text-wrap:balance;font-weight:700}
+.hero p{max-width:68ch;margin:0 0 8px;color:var(--ink-2)}
+h1 .sub{font-size:.6em;color:var(--ink-2);margin-left:8px;white-space:nowrap}
+nav.set{margin:14px 0 4px}
+nav.set ul{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:0;padding:0}
+nav.set li{margin:0}
+nav.set a,nav.set span.here{display:inline-block;font-size:var(--t-xs);border:1px solid var(--rule);border-radius:999px;padding:3px 11px;
+  background:var(--sheet);text-decoration:none;color:var(--ink)}
+nav.set span.here{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 0;font-size:var(--t-sm);color:var(--ink-2)}
+.tools button{font:inherit;font-size:var(--t-sm);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:5px 12px;cursor:pointer}
+.tools button:hover{border-color:var(--accent)}
+section.chapter,section.block{padding-block:30px 8px;border-bottom:1px solid var(--rule)}
+h2{font-weight:700;font-size:var(--t-xl);line-height:1.3;margin:0 0 6px;text-wrap:balance;scroll-margin-top:70px}
+h2 .num{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+.where{font-size:var(--t-sm);color:var(--ink-2);margin:0 0 14px}
+p,li{max-width:70ch}
+code{font-family:var(--mono);font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{margin:8px 0;overflow-x:auto;background:var(--code-bg);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4}
+pre code{background:none;padding:0;font-size:inherit}
+pre.out{border-left:3px solid var(--accent)}
+table{border-collapse:collapse;font-size:var(--t-sm)}
+.tbl{overflow-x:auto;max-width:100%;margin:10px 0}
+th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink-2)}
+.math{overflow-x:auto;overflow-y:hidden;max-width:100%;padding-block:2px}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container.mjx-wide{display:block!important;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:4px}
+article.q{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px 18px 12px;margin:16px 0;scroll-margin-top:70px}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.qh h3{margin:0;font-size:var(--t-lg);font-variant-numeric:tabular-nums}
+.qh .tag{font-size:var(--t-xs);color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:1px 9px}
+.stem{margin:8px 0;white-space:pre-line;font-weight:600;max-width:none}
+.qcode pre{margin:8px 0 10px}
+ol.opts{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:none}
+ol.opts li{max-width:none}
+button.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;
+  border:1px solid var(--rule);border-radius:8px;padding:6px 12px;cursor:pointer;line-height:1.6}
+button.opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+button.opt .on{font-weight:600;flex:none}
+button.opt .ot{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+button.opt .ot.mono{font-family:var(--mono);font-size:14px}
+button.opt.right{border-color:var(--good);background:var(--good-soft)}
+button.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+button.opt.key{border-color:var(--good);border-style:dashed}
+.pick{margin:6px 0 0;font-size:var(--t-sm);font-weight:600}
+.pick.right{color:var(--good)} .pick.wrong{color:var(--bad)}
+details.sol{margin:10px 0 2px;border-top:1px dashed var(--rule)}
+details.sol>summary{cursor:pointer;padding:8px 0 4px;font-weight:600;color:var(--accent);width:max-content;max-width:100%}
+.sol-body{padding:2px 0 4px}
+.ans{margin:6px 0 10px;font-size:var(--t-md)}
+.ans .am{font-size:var(--t-lg)}
+.ans .was{font-size:var(--t-sm);color:var(--bad)}
+.badge{display:inline-block;font-size:var(--t-xs);font-weight:600;border-radius:999px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+.v-ok{color:var(--good);background:var(--good-soft)}
+.v-fix{color:var(--note-ink);background:var(--note-soft)}
+.v-key,.v-bad{color:var(--bad);background:var(--bad-soft)}
+.orig{border-left:3px solid var(--rule);background:var(--paper);border-radius:0 6px 6px 0;padding:6px 12px;margin:8px 0;font-size:var(--t-sm)}
+.orig p{margin:2px 0;white-space:pre-line;max-width:none}
+.lab{font-weight:600;color:var(--ink-2);font-size:var(--t-xs);letter-spacing:.04em}
+.lab span{font-weight:400;margin-left:6px}
+.chk{font-size:var(--t-sm);color:var(--ink-2);margin:8px 0}
+.chk .lab{margin-right:6px}
+.part{margin:14px 0 0}
+.part h4{font-size:var(--t-md);margin:0 0 4px;color:var(--ink)}
+.part p{margin:4px 0 8px}
+.part ol,.part ul{margin:4px 0 8px;padding-left:22px}
+.part li{margin:2px 0}
+.part.fixnote{background:var(--note-soft);border-radius:8px;padding:10px 14px}
+.part.fixnote h4{color:var(--note-ink)}
+ul.see{list-style:none;padding-left:0;font-size:var(--t-sm)}
+ul.see li{margin:4px 0;max-width:none}
+.lk{display:inline-block;min-width:3.6em;text-align:center;font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:0 4px;margin-right:4px}
+.akey-part{margin:12px 0 18px}
+.akey-part h3{font-size:var(--t-md);margin:0 0 6px}
+ol.akey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:none}
+ol.akey li{max-width:none}
+ol.akey a{display:flex;justify-content:space-between;gap:2px;border:1px solid var(--rule);border-radius:5px;padding:2px 6px;background:var(--sheet);
+  text-decoration:none;color:var(--ink);font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+ol.akey a .n{color:var(--ink-2);font-size:var(--t-xs)}
+ol.akey a.fix{border-color:var(--note-ink);background:var(--note-soft)}
+ol.akey a.key,ol.akey a.bad{border-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:640px){ol.akey{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.legend{font-size:var(--t-sm);color:var(--ink-2)}
+.legend .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px;border:1px solid var(--rule)}
+.legend .sw.fix{background:var(--note-soft);border-color:var(--note-ink)}
+.legend .sw.key{background:var(--bad-soft);border-color:var(--bad)}
+ul.fixes li{margin:6px 0}
+ul.fixes .why{color:var(--ink-2);font-size:var(--t-sm)}
+.counts td.n,.counts th.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:36px;font-size:var(--t-sm);color:var(--ink-2)}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .toc,.tools,nav.set,.pick,.snav,.salso,.spages{display:none!important}
+  .layout{display:block;padding:0}
+  main{max-width:none}
+  details.sol::details-content{content-visibility:visible;display:block}
+  details.sol>summary{display:none}
+  article.q{break-inside:avoid-page;border-color:#999}
+  pre{white-space:pre-wrap;overflow:visible}
+  a{color:inherit}
+  h2{break-after:avoid-page}
+}
+/* The notebook pages: added to the midterm pages' style (SP/midterm/build.py CSS). */
+[hidden]{display:none!important}
+.small{font-size:var(--t-xs);color:var(--ink-2)}
+.note{color:var(--ink-2);font-size:var(--t-sm)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.wide td,table.wide th{padding:4px 8px}
+section.nb{--gut:88px;--in:98px;padding-block:28px 12px;border-bottom:1px solid var(--rule)}
+section.nb h2,.cell.code{scroll-margin-top:70px}
+.nbmeta{font-size:var(--t-sm);color:var(--ink-2);margin:0 0 6px;max-width:none}
+.tag{display:inline-block;font-size:var(--t-xs);line-height:1.5;border:1px solid var(--rule);border-radius:999px;padding:0 8px;margin:0 4px 3px 0;color:var(--ink-2);background:var(--sheet)}
+.tag.warn{border-color:var(--note-ink);color:var(--note-ink);background:var(--note-soft)}
+.nbrun{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0 14px;font-size:var(--t-sm)}
+.nbrun button,.ctools button{font:inherit;font-size:var(--t-sm);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:4px 11px;cursor:pointer}
+.nbrun button:hover:not(:disabled),.ctools button:hover:not(:disabled){border-color:var(--accent)}
+.nbrun button:disabled,.ctools button:disabled{opacity:.55;cursor:default}
+.nbrun .st{color:var(--ink-2);flex:1 1 16em;min-width:0}
+.cell{margin:8px 0;min-width:0}
+.cell.md .mdb{padding:2px 0 2px var(--in)}
+.mdb p,.mdb li{max-width:72ch}
+.mdb p{margin:6px 0}
+.mdb ul,.mdb ol{margin:6px 0;padding-left:24px}
+.mdb li{margin:2px 0}
+.mdb .mdh{font-weight:700;margin:14px 0 4px;line-height:1.4;max-width:none}
+.mdb .mdh1{font-size:1.4em}.mdb .mdh2{font-size:1.25em}.mdb .mdh3{font-size:1.12em}.mdb .mdh4,.mdb .mdh5,.mdb .mdh6{font-size:1em}
+.mdb blockquote{margin:6px 0;padding:2px 12px;border-left:3px solid var(--rule);color:var(--ink-2)}
+.mdb hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
+.mdb details{margin:6px 0}
+.mdb details>summary{cursor:pointer;color:var(--accent)}
+.mdb pre{margin:6px 0}
+.cin,.orow{display:grid;grid-template-columns:var(--gut) minmax(0,1fr);gap:0 10px;align-items:start}
+.pr{font-family:var(--mono);font-size:12.5px;color:var(--accent);text-align:right;white-space:nowrap;padding-top:9px;line-height:1.4}
+.pr.po{color:var(--bad)}
+pre.nbcode{margin:0;border-left:3px solid var(--accent)}
+.cin textarea.src-edit{width:100%;min-height:5em;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4;background:var(--code-bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;resize:vertical}
+.cin>:not(.pr){grid-column:2}
+.cin>.pr{grid-row:1}
+.ctools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 var(--in);font-size:var(--t-sm)}
+.ctools label{display:flex;flex-direction:column;gap:2px;font-size:var(--t-xs);color:var(--ink-2);flex-basis:100%}
+.cin .cm-hint{max-width:none}
+.ask{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0;font-size:var(--t-sm)}
+.ask label{display:flex;gap:8px;align-items:center}
+.ask input{font-family:var(--mono);font-size:13px;width:min(60vw,24em);background:var(--sheet);color:var(--ink);border:1px solid var(--accent);border-radius:6px;padding:4px 8px}
+.ask button{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:4px 11px;cursor:pointer}
+.ctools textarea.answers{font-family:var(--mono);font-size:13px;width:min(100%,30em);background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 8px}
+.couts,.live{margin:2px 0 0}
+.ob{min-width:0}
+.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl{margin-left:var(--in)}
+.cell[data-run] .couts::before{content:"저장된 출력";display:block;margin:4px 0 0 var(--in);font-size:var(--t-xs);font-weight:600;color:var(--ink-2)}
+pre.o{margin:4px 0;padding:4px 10px;background:transparent;border-left:3px solid var(--rule);border-radius:0}
+pre.o.stderr{background:var(--bad-soft)}
+pre.o.err{background:var(--bad-soft);border-left-color:var(--bad)}
+details.fold>summary{cursor:pointer;font-size:var(--t-xs);color:var(--accent);margin:2px 0 4px}
+.figs img,.live img.fig{display:block;max-width:100%;height:auto;margin:6px 0;background:#fff;border-radius:4px}
+.tbl.df table{font-size:13px}
+.tbl.df th,.tbl.df td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.live{border:1px dashed var(--accent);border-radius:8px;padding:4px 10px 6px;margin:6px 0 4px var(--in)}
+.live-h{margin:2px 0;font-size:var(--t-xs);color:var(--accent);font-weight:600;max-width:none}
+.live .orow{grid-template-columns:auto minmax(0,1fr)}
+.ktag{font-size:var(--t-xs);color:var(--ink-2);margin:2px 0 0 var(--in);max-width:none}
+.ktag.diff{color:var(--note-ink)}
+.hl-k{color:#7B30B6}.hl-s{color:#1A7F37}.hl-n{color:#0550AE}.hl-c{color:#6E7781;font-style:italic}.hl-b{color:#953800}.hl-f{color:#0F6B8C;font-weight:600}
+.a-b{font-weight:700}.a-0{color:var(--ink)}.a-1{color:#B3261E}.a-2{color:#1D7044}.a-3{color:#8A6100}.a-4{color:#0550AE}.a-5{color:#8250DF}.a-6{color:#0F6B8C}.a-7{color:var(--ink-2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hl-k{color:#D2A8FF}:root:not([data-theme="light"]) .hl-s{color:#7EE787}:root:not([data-theme="light"]) .hl-n{color:#79C0FF}:root:not([data-theme="light"]) .hl-c{color:#8B949E}:root:not([data-theme="light"]) .hl-b{color:#FFA657}:root:not([data-theme="light"]) .hl-f{color:#5CC2E0}:root:not([data-theme="light"]) .a-1{color:#FF8A80}:root:not([data-theme="light"]) .a-2{color:#73D39C}:root:not([data-theme="light"]) .a-3{color:#F3D88E}:root:not([data-theme="light"]) .a-4{color:#79C0FF}:root:not([data-theme="light"]) .a-5{color:#D2A8FF}:root:not([data-theme="light"]) .a-6{color:#5CC2E0}}
+:root[data-theme="dark"] .hl-k{color:#D2A8FF}:root[data-theme="dark"] .hl-s{color:#7EE787}:root[data-theme="dark"] .hl-n{color:#79C0FF}:root[data-theme="dark"] .hl-c{color:#8B949E}:root[data-theme="dark"] .hl-b{color:#FFA657}:root[data-theme="dark"] .hl-f{color:#5CC2E0}:root[data-theme="dark"] .a-1{color:#FF8A80}:root[data-theme="dark"] .a-2{color:#73D39C}:root[data-theme="dark"] .a-3{color:#F3D88E}:root[data-theme="dark"] .a-4{color:#79C0FF}:root[data-theme="dark"] .a-5{color:#D2A8FF}:root[data-theme="dark"] .a-6{color:#5CC2E0}
+@media (max-width:640px){
+  .cin,.orow,.live .orow{grid-template-columns:minmax(0,1fr)}
+  .cin>:not(.pr){grid-column:1}
+  .pr{text-align:left;padding-top:0}
+  .cell.md .mdb{padding-left:0}
+  .ctools,.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl,.cell[data-run] .couts::before,.live,.ktag{margin-left:0}
+  .couts>pre.o,.fold>pre.o,.live pre.o{padding-left:8px}
+}
+/* iOS zooms the page into a focused box whose letters are smaller than 16px. */
+@media (hover:none) and (pointer:coarse){.cin textarea.src-edit,.ask input,.ctools textarea.answers{font-size:16px}.nbrun button,.ctools button,.ask button{padding-block:7px}}
+@media print{.nbrun,.ctools,.live{display:none!important}details.fold::details-content{content-visibility:visible;display:block}}
+</style>
+</head><body>
+
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="notebooks"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>파이썬 실습 노트북: 안내와 날짜별 목록</b></span><div class="snav-steps"><a data-step="prev" href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html" aria-label="이전 · 꺼내는 순서" title="이전 · 꺼내는 순서"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html" aria-label="다음 · 실습 노트북 9월 7~17일" title="다음 · 실습 노트북 9월 7~17일">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">파이썬 실습 노트북: 안내와 날짜별 목록</a><span class="snav-cur">지금 페이지</span></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks4/index.html" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../solutions/index.html" data-site-key="solutions" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 혼자 푸는 사다리의 원래 페이지는 학습자만 열 수 있습니다. <a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/guide/index.html" target="_blank" rel="noopener">누구나 쓰는 판 (공개 사이트)</a></p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<div class="layout">
+<nav class="toc" aria-label="목차"><p class="toc-title">목차</p><details id="toc-details" open><summary><span>목차</span><span class="now" id="toc-now"></span></summary><div class="toc-body"><ol id="toc-list"><li><a href="#pages" data-short="페이지">페이지</a></li><li><a href="#list" data-short="목록">날짜별 목록</a></li><li><a href="#browser" data-short="브라우저">브라우저에서 돌리기</a></li><li><a href="#local" data-short="내 컴퓨터">내 컴퓨터에서 돌리기</a></li><li><a href="#rerun" data-short="다시 돌린 결과">다시 돌린 결과</a></li><li><a href="#privacy" data-short="가린 것">가린 것</a></li></ol></div></details></nav>
+<main>
+<header class="hero"><p class="eyebrow">파이썬 실습 노트북 · 안내</p>
+<h1>파이썬 실습 노트북</h1>
+<p>2026-09-07 첫 수업부터 실습 저장소(exercise)에 남은 Jupyter 노트북 47개를 모았습니다. 학습자가 남긴 셀과 저장된 출력을 그대로 보여 주고, 노트북마다 브라우저에서 다시 돌려 볼 수 있습니다.</p>
+<p>노트북은 크기에 맞춰 다섯 페이지에 나눠 실었습니다. 날짜가 있는 노트북은 날짜순으로 세 페이지에, 날짜가 없는 가변 객체 실습과 실습 문제 노트북은 주제에 따라 두 페이지에 있습니다. 아래 목록에서 노트북 이름을 누르면 그 노트북으로 갑니다.</p>
+<nav class="set" aria-label="실습 노트북 페이지"><ul><li><span class="here" aria-current="page">노트북 안내</span></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html">9월 7~17일</a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" data-site-path="notebooks2/index.html">9월 18일~10월 8일</a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3" data-site-path="notebooks3/index.html">10월 12일~11월 12일</a></li><li><a href="../notebooks4/index.html" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" data-site-path="notebooks4/index.html">실습 문제: 자료형과 제어문</a></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" data-site-path="notebooks5/index.html">실습 문제: 함수</a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소 안내</a></li></ul></nav>
+</header>
+<section class="block"><h2 id="pages">페이지<a class="snav-anchor" href="#pages" aria-label="페이지 링크" title="이 단원의 링크"></a></h2>
+<div class="tbl"><table><thead><tr><th>페이지</th><th class="n">노트북</th></tr></thead><tbody><tr><td><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html">9월 7~17일</a></td><td class="n">9</td></tr><tr><td><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" data-site-path="notebooks2/index.html">9월 18일~10월 8일</a></td><td class="n">10</td></tr><tr><td><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3" data-site-path="notebooks3/index.html">10월 12일~11월 12일</a></td><td class="n">23</td></tr><tr><td><a href="../notebooks4/index.html" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" data-site-path="notebooks4/index.html">실습 문제: 자료형과 제어문</a></td><td class="n">3</td></tr><tr><td><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" data-site-path="notebooks5/index.html">실습 문제: 함수</a></td><td class="n">2</td></tr></tbody></table></div></section>
+<section class="block"><h2 id="list">날짜별 목록<a class="snav-anchor" href="#list" aria-label="날짜별 목록 링크" title="이 단원의 링크"></a></h2>
+<p>「커널」과 「브라우저」는 다시 돌렸을 때 저장된 출력과 같게 나온 코드 셀의 수입니다. 커널은 학습자의 환경과 같은 판의 Jupyter이고, 브라우저는 이 페이지들의 실행 단추입니다. 출력이 없는 셀은 다시 돌려도 출력이 없으면 같은 것으로 셉니다. 「필요한 것」은 그 노트북을 돌릴 때 챙길 것입니다: input()에 줄 답, 읽거나 쓰는 파일, 네트워크, 저장된 그림.</p>
+<div class="tbl"><table class="wide"><thead><tr><th>노트북</th><th>주제</th><th class="n">마크다운</th><th class="n">코드</th><th class="n">커널</th><th class="n">브라우저</th><th>필요한 것</th></tr></thead><tbody><tr><td><a href="../notebooks1/index.html#nb-2026-09-07" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-07" data-site-path="notebooks1/index.html#nb-2026-09-07">9월 7일 (월)</a></td><td>첫 셀 hello world</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-08" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08" data-site-path="notebooks1/index.html#nb-2026-09-08">9월 8일 (화)</a></td><td>불변 객체: type, dir, id, 숫자, 정밀도, bool, 형 변환, 문자열, 튜플</td><td class="n">10</td><td class="n">56</td><td class="n">45</td><td class="n">41</td><td>입력 1</td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-09" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09" data-site-path="notebooks1/index.html#nb-2026-09-09">9월 9일 (수)</a></td><td>가변 객체: list, copy와 deepcopy, dict, setdefault, set, hash</td><td class="n">8</td><td class="n">35</td><td class="n">26</td><td class="n">24</td><td></td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-10" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-10" data-site-path="notebooks1/index.html#nb-2026-09-10">9월 10일 (목)</a></td><td>복습: 작명, 정밀도, 튜플, list, dict, set, 보조 제어문</td><td class="n">6</td><td class="n">45</td><td class="n">43</td><td class="n">42</td><td>입력 1</td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-11" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-11" data-site-path="notebooks1/index.html#nb-2026-09-11">9월 11일 (금)</a></td><td>2차원 리스트 한 셀</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-14" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-14" data-site-path="notebooks1/index.html#nb-2026-09-14">9월 14일 (월)</a></td><td>함수: 기본값, 가변 인자, 타입 힌트, 네임스페이스, 클로저, 데코레이터, 하노이 탑</td><td class="n">4</td><td class="n">40</td><td class="n">31</td><td class="n">29</td><td>입력 2</td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-15" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-15" data-site-path="notebooks1/index.html#nb-2026-09-15">9월 15일 (화)</a></td><td>내장 함수, 제너레이터, 람다</td><td class="n">2</td><td class="n">18</td><td class="n">14</td><td class="n">14</td><td></td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-16" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-16" data-site-path="notebooks1/index.html#nb-2026-09-16">9월 16일 (수)</a></td><td>프로그래머스 풀이</td><td class="n">0</td><td class="n">10</td><td class="n">8</td><td class="n">8</td><td>입력 1</td></tr><tr><td><a href="../notebooks1/index.html#nb-2026-09-17" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-17" data-site-path="notebooks1/index.html#nb-2026-09-17">9월 17일 (목)</a></td><td>for와 zip, while, 클로저, round, 클래스</td><td class="n">5</td><td class="n">18</td><td class="n">17</td><td class="n">16</td><td>입력 1</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-09-18" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-18" data-site-path="notebooks2/index.html#nb-2026-09-18">9월 18일 (금)</a></td><td>프로그래머스 풀이</td><td class="n">0</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td></td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-09-21" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-21" data-site-path="notebooks2/index.html#nb-2026-09-21">9월 21일 (월)</a></td><td>슬라이싱, 타이머 데코레이터, 에라토스테네스의 체, 7.알고리즘 교안 문제, 일정 관리 CRUD</td><td class="n">1</td><td class="n">17</td><td class="n">9</td><td class="n">9</td><td>입력 6</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-09-22" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-22" data-site-path="notebooks2/index.html#nb-2026-09-22">9월 22일 (화)</a></td><td>시간 복잡도 측정, 이진 탐색, 정렬 알고리즘</td><td class="n">1</td><td class="n">9</td><td class="n">6</td><td class="n">6</td><td>파일, 오래 걸림</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-09-23" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23" data-site-path="notebooks2/index.html#nb-2026-09-23">9월 23일 (수)</a></td><td>스택, 표준 라이브러리, NumPy</td><td class="n">1</td><td class="n">28</td><td class="n">19</td><td class="n">15</td><td>입력 1, 파일, 네트워크, 그림 4</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-09-29" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-29" data-site-path="notebooks2/index.html#nb-2026-09-29">9월 29일 (화)</a></td><td>문제 풀이, 재귀, dataclass, classmethod, staticmethod, 합성, property, 추상 클래스</td><td class="n">3</td><td class="n">23</td><td class="n">5</td><td class="n">5</td><td>입력 4, 파일</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-09-30" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-30" data-site-path="notebooks2/index.html#nb-2026-09-30">9월 30일 (수)</a></td><td>pandas DataFrame, concat</td><td class="n">0</td><td class="n">9</td><td class="n">7</td><td class="n">6</td><td>파일</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-10-01" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-01" data-site-path="notebooks2/index.html#nb-2026-10-01">10월 1일 (목)</a></td><td>pandas merge, stack, unstack, 클래스 연습</td><td class="n">0</td><td class="n">8</td><td class="n">5</td><td class="n">5</td><td></td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-10-06" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-06" data-site-path="notebooks2/index.html#nb-2026-10-06">10월 6일 (화)</a></td><td>파일 입출력, deque, 벡터 연산 (리스트와 NumPy)</td><td class="n">2</td><td class="n">22</td><td class="n">17</td><td class="n">16</td><td>파일, 그림 2</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-10-07" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-07" data-site-path="notebooks2/index.html#nb-2026-10-07">10월 7일 (수)</a></td><td>연립방정식, 전치, 원소별 곱과 행렬 곱</td><td class="n">0</td><td class="n">10</td><td class="n">10</td><td class="n">10</td><td>그림 1</td></tr><tr><td><a href="../notebooks2/index.html#nb-2026-10-08" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08" data-site-path="notebooks2/index.html#nb-2026-10-08">10월 8일 (목)</a></td><td>자료형과 제어문 복습</td><td class="n">6</td><td class="n">69</td><td class="n">60</td><td class="n">58</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-12" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-12" data-site-path="notebooks3/index.html#nb-2026-10-12">10월 12일 (월)</a></td><td>프로그래머스 풀이 5문제</td><td class="n">0</td><td class="n">8</td><td class="n">7</td><td class="n">7</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-13" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-13" data-site-path="notebooks3/index.html#nb-2026-10-13">10월 13일 (화)</a></td><td>프로그래머스 풀이 10문제</td><td class="n">0</td><td class="n">11</td><td class="n">9</td><td class="n">9</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-14" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-14" data-site-path="notebooks3/index.html#nb-2026-10-14">10월 14일 (수)</a></td><td>프로그래머스 풀이 3문제</td><td class="n">0</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-15" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-15" data-site-path="notebooks3/index.html#nb-2026-10-15">10월 15일 (목)</a></td><td>프로그래머스 풀이 2문제</td><td class="n">0</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-16" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-16" data-site-path="notebooks3/index.html#nb-2026-10-16">10월 16일 (금)</a></td><td>프로그래머스 풀이 7문제</td><td class="n">0</td><td class="n">7</td><td class="n">6</td><td class="n">6</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-19" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-19" data-site-path="notebooks3/index.html#nb-2026-10-19">10월 19일 (월)</a></td><td>프로그래머스 풀이 7문제</td><td class="n">0</td><td class="n">7</td><td class="n">6</td><td class="n">6</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-20" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-20" data-site-path="notebooks3/index.html#nb-2026-10-20">10월 20일 (화)</a></td><td>프로그래머스 풀이와 퍼셉트론, 시그모이드 학습</td><td class="n">1</td><td class="n">10</td><td class="n">9</td><td class="n">9</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-21" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-21" data-site-path="notebooks3/index.html#nb-2026-10-21">10월 21일 (수)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">3</td><td class="n">2</td><td class="n">2</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-21-ml" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-21-ml" data-site-path="notebooks3/index.html#nb-2026-10-21-ml">10월 21일 (수) 신경망</a></td><td>은닉 노드 둘인 작은 신경망을 시그모이드와 역전파로 손으로 학습 (저장된 출력 없음)</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-22" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-22" data-site-path="notebooks3/index.html#nb-2026-10-22">10월 22일 (목)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-26" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-26" data-site-path="notebooks3/index.html#nb-2026-10-26">10월 26일 (월)</a></td><td>프로그래머스 풀이 6문제</td><td class="n">1</td><td class="n">6</td><td class="n">6</td><td class="n">6</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-27" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-27" data-site-path="notebooks3/index.html#nb-2026-10-27">10월 27일 (화)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-28" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-28" data-site-path="notebooks3/index.html#nb-2026-10-28">10월 28일 (수)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-29" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-29" data-site-path="notebooks3/index.html#nb-2026-10-29">10월 29일 (목)</a></td><td>프로그래머스 풀이 2문제</td><td class="n">0</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-10-30" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-10-30" data-site-path="notebooks3/index.html#nb-2026-10-30">10월 30일 (금)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-02" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-02" data-site-path="notebooks3/index.html#nb-2026-11-02">11월 2일 (월)</a></td><td>프로그래머스 풀이 3문제</td><td class="n">0</td><td class="n">6</td><td class="n">6</td><td class="n">6</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-03" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-03" data-site-path="notebooks3/index.html#nb-2026-11-03">11월 3일 (화)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-04" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-04" data-site-path="notebooks3/index.html#nb-2026-11-04">11월 4일 (수)</a></td><td>프로그래머스 풀이 10문제</td><td class="n">0</td><td class="n">14</td><td class="n">8</td><td class="n">8</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-05" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-05" data-site-path="notebooks3/index.html#nb-2026-11-05">11월 5일 (목)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-06" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-06" data-site-path="notebooks3/index.html#nb-2026-11-06">11월 6일 (금)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-09" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-09" data-site-path="notebooks3/index.html#nb-2026-11-09">11월 9일 (월)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-10" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-10" data-site-path="notebooks3/index.html#nb-2026-11-10">11월 10일 (화)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td></td></tr><tr><td><a href="../notebooks3/index.html#nb-2026-11-12" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3/nb-2026-11-12" data-site-path="notebooks3/index.html#nb-2026-11-12">11월 12일 (목)</a></td><td>프로그래머스 풀이 1문제</td><td class="n">1</td><td class="n">2</td><td class="n">0</td><td class="n">0</td><td></td></tr><tr><td><a href="../notebooks4/index.html#nb-4-mutables" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-4-mutables" data-site-path="notebooks4/index.html#nb-4-mutables">가변 객체 실습</a></td><td>list와 tuple, 빈칸 채우기</td><td class="n">3</td><td class="n">23</td><td class="n">18</td><td class="n">18</td><td></td></tr><tr><td><a href="../notebooks4/index.html#nb-py-practice-01-datatypes-control" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-py-practice-01-datatypes-control" data-site-path="notebooks4/index.html#nb-py-practice-01-datatypes-control">실습 문제 01</a></td><td>자료형과 제어문 1</td><td class="n">79</td><td class="n">70</td><td class="n">64</td><td class="n">64</td><td></td></tr><tr><td><a href="../notebooks4/index.html#nb-py-practice-02-datatypes-control" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-py-practice-02-datatypes-control" data-site-path="notebooks4/index.html#nb-py-practice-02-datatypes-control">실습 문제 02</a></td><td>자료형과 제어문 2</td><td class="n">79</td><td class="n">70</td><td class="n">33</td><td class="n">33</td><td></td></tr><tr><td><a href="../notebooks5/index.html#nb-py-practice-03-function" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5/nb-py-practice-03-function" data-site-path="notebooks5/index.html#nb-py-practice-03-function">실습 문제 03</a></td><td>함수 1</td><td class="n">79</td><td class="n">70</td><td class="n">59</td><td class="n">59</td><td></td></tr><tr><td><a href="../notebooks5/index.html#nb-py-practice-04-function" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5/nb-py-practice-04-function" data-site-path="notebooks5/index.html#nb-py-practice-04-function">실습 문제 04</a></td><td>함수 2</td><td class="n">79</td><td class="n">70</td><td class="n">66</td><td class="n">66</td><td></td></tr></tbody></table></div><aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../exercise/index.html#map" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise/map" data-site-path="exercise/index.html#map">실습 저장소로 시험 대비: 장별 지도<span class="snav-out">새 탭</span></a><span class="salso-why">노트북의 주제를 1권의 장과 예상문제에 이어 놓은 표입니다. 장을 먼저 정하고 노트북을 찾을 때 씁니다.</span></li></ul></aside>
+</section>
+<section class="block"><h2 id="browser">브라우저에서 돌리기<a class="snav-anchor" href="#browser" aria-label="브라우저에서 돌리기 링크" title="이 단원의 링크"></a></h2>
+<p>노트북 제목 아래의 「처음부터 모두 실행」이나 「실행 준비」를 누르면 Pyodide 314.0.8을 jsDelivr에서 받아 브라우저 안에서 파이썬 3.14.2를 돌립니다. Pyodide는 웹어셈블리(WebAssembly)로 옮긴 CPython입니다. 누르기 전에는 아무것도 받지 않습니다. 처음 누를 때 약 9MB를 받고, NumPy나 pandas, Matplotlib을 쓰는 노트북은 3~18MB를 더 받습니다. 그다음부터는 브라우저가 저장해 둔 것을 씁니다.</p>
+<ul><li>셀은 Jupyter처럼 IPython으로 돌립니다. 마지막 식의 값은 <code>Out [n]:</code>으로, 오류는 traceback으로, Matplotlib 그림은 셀 아래에 그림으로 나옵니다.</li><li>한 번에 한 노트북만 파이썬 상태를 가집니다. 「실행 준비」와 「처음부터 모두 실행」은 늘 Python을 새로 시작합니다. 앞에서 만든 변수, 불러온 모듈, 그림의 모양 설정은 남지 않습니다. 새로 시작하는 데 몇 초 걸립니다.</li><li>「처음부터 모두 실행」은 오류가 난 셀이 있어도 끝까지 돌립니다.</li><li>input()을 쓰는 셀에는 답을 적는 칸이 있습니다. 한 줄에 답 하나를 적습니다. 칸에는 2026-12-15에 다시 돌릴 때 준 답이 미리 들어 있습니다. 답이 모자라면 셀이 돌다가 셀 아래에서 묻습니다. 도는 셀을 세워 두는 기능(JavaScript Promise Integration)이 없는 브라우저에서는 그 자리에서 <code>EOFError</code>가 나고 답을 적는 칸이 생깁니다.</li><li>「고치기」를 누르면 셀의 코드를 고칠 수 있습니다. 고치는 칸에서 Shift+Enter나 Ctrl+Enter를 누르면 그 셀이 돕니다. 「처음부터 모두 실행」도 고친 코드로 돕니다. 「원래대로」를 누르면 학습자의 코드로 돌아갑니다. 고친 코드는 새로고침하면 사라집니다.</li><li>오래 도는 셀은 「멈추기」로 멈춥니다. 멈추면 파이썬 상태도 지워지므로 「실행 준비」부터 다시 합니다.</li><li>한 셀의 출력은 20만 자까지 보입니다.</li><li>노트북이 읽는 파일(docs 폴더의 예제 파일과 src 폴더의 account.py, for_dict.py)은 브라우저 안의 사본에 넣어 둡니다. 셀이 쓴 파일은 그 사본에만 남습니다.</li><li>브라우저의 파이썬에서 되지 않는 것이 있습니다: 셸 명령(<code>ls</code> 같은 것)과 <code>%pip</code>, 다른 프로그램 띄우기(subprocess), 스레드(threading), 네트워크(urlopen), <code>sys.stdin</code>. 셀을 고쳐서 이런 것을 쓰면 오류가 납니다.</li></ul>
+<div class="tbl"><table><thead><tr><th>패키지</th><th>브라우저(Pyodide)</th><th>학습자 환경(uv.lock)</th></tr></thead><tbody><tr><td>Python</td><td>3.14.2</td><td>3.14.10</td></tr><tr><td>NumPy</td><td>2.4.6</td><td>2.5.3</td></tr><tr><td>pandas</td><td>3.0.2</td><td>3.0.6</td></tr><tr><td>Matplotlib</td><td>3.10.8</td><td>3.11.2</td></tr><tr><td>IPython</td><td>9.12.0</td><td>9.17.1</td></tr></tbody></table></div>
+<p>2026-12-22에 노트북 47개를 모두 브라우저(Chromium 159)에서 처음부터 끝까지 돌려 보았습니다. 코드 셀 823개 가운데 629개의 출력이 저장된 출력과 같습니다. 브라우저에서 그대로 돌릴 수 없거나, 내 컴퓨터의 Jupyter와 다르게 나오는 셀은 다음과 같습니다. 셀 번호는 노트북의 맨 위 셀을 0으로 놓고 마크다운 셀까지 센 차례입니다. 페이지의 <code>In [n]</code>에 있는 수는 학습자가 실행한 차례라서 이 번호와 다릅니다. 번호를 누르면 그 셀로 갑니다.</p>
+<ul><li>네트워크를 쓰는 셀은 브라우저에서 건너뜁니다. 저장된 출력은 그대로 볼 수 있습니다: <a href="../notebooks2/index.html#nb-2026-09-23-c16" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c16" data-site-path="notebooks2/index.html#nb-2026-09-23-c16">9월 23일 (수) 셀 16</a></li><li>브라우저의 Python은 32비트(WebAssembly)라서 id(), hash(), sys.getsizeof()의 값과 정수 배열의 dtype 표시가 다릅니다. <a href="../notebooks1/index.html#nb-2026-09-08-c9" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c9" data-site-path="notebooks1/index.html#nb-2026-09-08-c9">9월 8일 (화) 셀 9</a>, <a href="../notebooks1/index.html#nb-2026-09-08-c23" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c23" data-site-path="notebooks1/index.html#nb-2026-09-08-c23">23</a>, <a href="../notebooks1/index.html#nb-2026-09-08-c24" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c24" data-site-path="notebooks1/index.html#nb-2026-09-08-c24">24</a>, <a href="../notebooks1/index.html#nb-2026-09-08-c30" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c30" data-site-path="notebooks1/index.html#nb-2026-09-08-c30">30</a> · <a href="../notebooks1/index.html#nb-2026-09-09-c8" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c8" data-site-path="notebooks1/index.html#nb-2026-09-09-c8">9월 9일 (수) 셀 8</a>, <a href="../notebooks1/index.html#nb-2026-09-09-c10" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c10" data-site-path="notebooks1/index.html#nb-2026-09-09-c10">10</a>, <a href="../notebooks1/index.html#nb-2026-09-09-c27" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c27" data-site-path="notebooks1/index.html#nb-2026-09-09-c27">27</a>, <a href="../notebooks1/index.html#nb-2026-09-09-c28" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c28" data-site-path="notebooks1/index.html#nb-2026-09-09-c28">28</a> · <a href="../notebooks1/index.html#nb-2026-09-10-c28" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-10-c28" data-site-path="notebooks1/index.html#nb-2026-09-10-c28">9월 10일 (목) 셀 28</a> · <a href="../notebooks1/index.html#nb-2026-09-15-c8" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-15-c8" data-site-path="notebooks1/index.html#nb-2026-09-15-c8">9월 15일 (화) 셀 8</a>, <a href="../notebooks1/index.html#nb-2026-09-15-c9" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-15-c9" data-site-path="notebooks1/index.html#nb-2026-09-15-c9">9</a> · <a href="../notebooks2/index.html#nb-2026-09-29-c16" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-29-c16" data-site-path="notebooks2/index.html#nb-2026-09-29-c16">9월 29일 (화) 셀 16</a> · <a href="../notebooks2/index.html#nb-2026-09-30-c0" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-30-c0" data-site-path="notebooks2/index.html#nb-2026-09-30-c0">9월 30일 (수) 셀 0</a> · <a href="../notebooks2/index.html#nb-2026-10-08-c25" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c25" data-site-path="notebooks2/index.html#nb-2026-10-08-c25">10월 8일 (목) 셀 25</a>, <a href="../notebooks2/index.html#nb-2026-10-08-c33" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c33" data-site-path="notebooks2/index.html#nb-2026-10-08-c33">33</a>, <a href="../notebooks2/index.html#nb-2026-10-08-c34" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c34" data-site-path="notebooks2/index.html#nb-2026-10-08-c34">34</a>, <a href="../notebooks2/index.html#nb-2026-10-08-c47" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c47" data-site-path="notebooks2/index.html#nb-2026-10-08-c47">47</a>, <a href="../notebooks2/index.html#nb-2026-10-08-c73" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c73" data-site-path="notebooks2/index.html#nb-2026-10-08-c73">73</a> · <a href="../notebooks4/index.html#nb-4-mutables-c19" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-4-mutables-c19" data-site-path="notebooks4/index.html#nb-4-mutables-c19">가변 객체 실습 셀 19</a>, <a href="../notebooks4/index.html#nb-4-mutables-c21" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-4-mutables-c21" data-site-path="notebooks4/index.html#nb-4-mutables-c21">21</a>, <a href="../notebooks4/index.html#nb-4-mutables-c25" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-4-mutables-c25" data-site-path="notebooks4/index.html#nb-4-mutables-c25">25</a></li><li>help()가 찍는 글은 Python의 판과 설치된 자리에 따라 다릅니다. 브라우저는 Python 3.14.2입니다. <a href="../notebooks1/index.html#nb-2026-09-08-c22" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c22" data-site-path="notebooks1/index.html#nb-2026-09-08-c22">9월 8일 (화) 셀 22</a>, <a href="../notebooks1/index.html#nb-2026-09-08-c43" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c43" data-site-path="notebooks1/index.html#nb-2026-09-08-c43">43</a>, <a href="../notebooks1/index.html#nb-2026-09-08-c46" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c46" data-site-path="notebooks1/index.html#nb-2026-09-08-c46">46</a>, <a href="../notebooks1/index.html#nb-2026-09-08-c47" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-08-c47" data-site-path="notebooks1/index.html#nb-2026-09-08-c47">47</a> · <a href="../notebooks1/index.html#nb-2026-09-09-c4" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c4" data-site-path="notebooks1/index.html#nb-2026-09-09-c4">9월 9일 (수) 셀 4</a>, <a href="../notebooks1/index.html#nb-2026-09-09-c5" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c5" data-site-path="notebooks1/index.html#nb-2026-09-09-c5">5</a> · <a href="../notebooks2/index.html#nb-2026-09-23-c7" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c7" data-site-path="notebooks2/index.html#nb-2026-09-23-c7">9월 23일 (수) 셀 7</a>, <a href="../notebooks2/index.html#nb-2026-09-23-c8" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c8" data-site-path="notebooks2/index.html#nb-2026-09-23-c8">8</a>, <a href="../notebooks2/index.html#nb-2026-09-23-c13" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c13" data-site-path="notebooks2/index.html#nb-2026-09-23-c13">13</a> · <a href="../notebooks2/index.html#nb-2026-09-29-c12" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-29-c12" data-site-path="notebooks2/index.html#nb-2026-09-29-c12">9월 29일 (화) 셀 12</a> · <a href="../notebooks2/index.html#nb-2026-10-06-c9" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-06-c9" data-site-path="notebooks2/index.html#nb-2026-10-06-c9">10월 6일 (화) 셀 9</a> · <a href="../notebooks2/index.html#nb-2026-10-08-c56" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c56" data-site-path="notebooks2/index.html#nb-2026-10-08-c56">10월 8일 (목) 셀 56</a></li><li>호출의 깊이(inspect.stack())가 Jupyter 커널과 달라서 들여쓰기가 다릅니다. <a href="../notebooks1/index.html#nb-2026-09-14-c28" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-14-c28" data-site-path="notebooks1/index.html#nb-2026-09-14-c28">9월 14일 (월) 셀 28</a></li><li>압축 라이브러리(zlib)의 판이 달라서 압축된 바이트가 다릅니다. <a href="../notebooks2/index.html#nb-2026-09-23-c18" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c18" data-site-path="notebooks2/index.html#nb-2026-09-23-c18">9월 23일 (수) 셀 18</a></li><li>실행 인자(sys.argv)가 Jupyter 커널의 것과 다릅니다. <a href="../notebooks2/index.html#nb-2026-09-23-c10" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c10" data-site-path="notebooks2/index.html#nb-2026-09-23-c10">9월 23일 (수) 셀 10</a>, <a href="../notebooks2/index.html#nb-2026-09-23-c11" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c11" data-site-path="notebooks2/index.html#nb-2026-09-23-c11">11</a></li><li>작업 폴더가 브라우저 안의 사본이라서 경로가 다르고, 파일 목록에는 노트북이 쓰는 파일만 나옵니다. <a href="../notebooks2/index.html#nb-2026-09-23-c6" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c6" data-site-path="notebooks2/index.html#nb-2026-09-23-c6">9월 23일 (수) 셀 6</a>, <a href="../notebooks2/index.html#nb-2026-09-23-c9" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c9" data-site-path="notebooks2/index.html#nb-2026-09-23-c9">9</a></li><li>브라우저의 커널이 만든 이름과 함수(input)가 보입니다. <a href="../notebooks1/index.html#nb-2026-09-14-c18" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-14-c18" data-site-path="notebooks1/index.html#nb-2026-09-14-c18">9월 14일 (월) 셀 18</a> · <a href="../notebooks2/index.html#nb-2026-10-08-c2" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-10-08-c2" data-site-path="notebooks2/index.html#nb-2026-10-08-c2">10월 8일 (목) 셀 2</a></li><li>실행할 때마다 바뀌는 값(시각, 걸린 시간, 난수, 문자열의 hash, 집합의 순서)입니다. <a href="../notebooks1/index.html#nb-2026-09-09-c36" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-09-c36" data-site-path="notebooks1/index.html#nb-2026-09-09-c36">9월 9일 (수) 셀 36</a> · <a href="../notebooks1/index.html#nb-2026-09-10-c27" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-10-c27" data-site-path="notebooks1/index.html#nb-2026-09-10-c27">9월 10일 (목) 셀 27</a> · <a href="../notebooks1/index.html#nb-2026-09-14-c24" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-14-c24" data-site-path="notebooks1/index.html#nb-2026-09-14-c24">9월 14일 (월) 셀 24</a> · <a href="../notebooks1/index.html#nb-2026-09-17-c15" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1/nb-2026-09-17-c15" data-site-path="notebooks1/index.html#nb-2026-09-17-c15">9월 17일 (목) 셀 15</a> · <a href="../notebooks2/index.html#nb-2026-09-22-c4" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-22-c4" data-site-path="notebooks2/index.html#nb-2026-09-22-c4">9월 22일 (화) 셀 4</a> · <a href="../notebooks2/index.html#nb-2026-09-23-c14" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-23-c14" data-site-path="notebooks2/index.html#nb-2026-09-23-c14">9월 23일 (수) 셀 14</a> · <a href="../notebooks2/index.html#nb-2026-09-30-c4" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-30-c4" data-site-path="notebooks2/index.html#nb-2026-09-30-c4">9월 30일 (수) 셀 4</a> · <a href="../notebooks4/index.html#nb-4-mutables-c1" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-4-mutables-c1" data-site-path="notebooks4/index.html#nb-4-mutables-c1">가변 객체 실습 셀 1</a> · <a href="../notebooks4/index.html#nb-py-practice-01-datatypes-control-c69" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4/nb-py-practice-01-datatypes-control-c69" data-site-path="notebooks4/index.html#nb-py-practice-01-datatypes-control-c69">실습 문제 01 셀 69</a></li><li><a href="../notebooks2/index.html#nb-2026-09-22" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-22" data-site-path="notebooks2/index.html#nb-2026-09-22">9월 22일 (화)</a>의 노트북은 오래 걸립니다(커널에서 156초, 브라우저에서 약 5분). 소수를 10만까지 두 가지 방법으로 찾는 두 셀(<a href="../notebooks2/index.html#nb-2026-09-22-c1" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-22-c1" data-site-path="notebooks2/index.html#nb-2026-09-22-c1">9월 22일 (화) 셀 1</a>, <a href="../notebooks2/index.html#nb-2026-09-22-c2" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2/nb-2026-09-22-c2" data-site-path="notebooks2/index.html#nb-2026-09-22-c2">2</a>)이 시간의 대부분을 씁니다. 「실행 준비」를 누른 뒤 보고 싶은 셀만 돌려도 됩니다.</li></ul>
+<p>Firefox 155와 WebKit 26.6(Safari가 쓰는 엔진의 리눅스판)에서도 2026-12-22에 오래 걸리는 9월 22일의 노트북을 뺀 46개를 끝까지 돌려 보았습니다. 실행할 때마다 바뀌는 값 말고는 셀마다 Chromium에서와 같은 결과가 나왔습니다. 휴대전화의 브라우저에서는 돌려 보지 못했습니다.</p></section>
+<section class="block"><h2 id="local">내 컴퓨터에서 돌리기<a class="snav-anchor" href="#local" aria-label="내 컴퓨터에서 돌리기 링크" title="이 단원의 링크"></a></h2>
+<p>자습 저장소의 <code>self-study/exercise/env</code> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 <code>uv.lock</code>과 같은 판을 고정한 uv 프로젝트이고, Jupyter와 커널(ipykernel)이 들어 있습니다. 그 폴더의 README.md에 순서가 있습니다. 줄이면 이렇습니다.</p>
+<ol><li>실습 저장소의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 셀이 쓴 파일이 저장소에 남습니다.</li><li><code>uv sync</code>로 환경을 만들고, <code>uv run jupyter lab</code>으로 복사한 폴더의 노트북을 엽니다. JupyterLab의 모두 실행(Run All Cells)은 오류가 난 셀에서 멈춥니다. 그다음 셀을 고르고 Run 메뉴의 Run Selected Cell and All Below를 누르면 이어서 돕니다.</li><li>모든 셀을 차례로 돌려 저장된 출력과 견주려면 <code>uv run python run_notebooks.py</code>를 씁니다. 이 스크립트가 2026-12-15의 다시 돌리기를 했습니다.</li></ol></section>
+<section class="block"><h2 id="rerun">다시 돌린 결과<a class="snav-anchor" href="#rerun" aria-label="다시 돌린 결과 링크" title="이 단원의 링크"></a></h2>
+<p>2026-12-15에 노트북 47개의 코드 셀 823개를 학습자의 환경과 같은 판(Python 3.14.10, IPython 9.17.1, ipykernel 7.4.0, NumPy 2.5.3, pandas 3.0.6, Matplotlib 3.11.2)의 Jupyter 커널로 사본에서 다시 돌렸습니다. 저장된 출력과 같은 셀은 647개입니다. 2026-12-08의 조사는 Jupyter 커널 없이 돌려서 621개였습니다. 브라우저에서는 2026-12-22에 돌려서 629개입니다.</p>
+<div class="tbl"><table><thead><tr><th>결과</th><th class="n">커널</th><th class="n">브라우저</th></tr></thead><tbody><tr><td>다시 돌려도 같음</td><td class="n">647</td><td class="n">629</td></tr><tr><td>다시 돌리면 숫자만 다름</td><td class="n">21</td><td class="n">8</td></tr><tr><td>다시 돌리면 출력이 다름</td><td class="n">63</td><td class="n">94</td></tr><tr><td>저장된 출력 없음</td><td class="n">91</td><td class="n">91</td></tr><tr><td>네트워크를 써서 다시 돌리지 않음</td><td class="n">1</td><td class="n">1</td></tr></tbody></table></div>
+<p>2026-12-08의 조사와 커널의 결과가 달라진 셀의 까닭은 다음과 같습니다. 셀마다의 기록은 자습 저장소의 <code>self-study/exercise/runs/notebooks</code> 폴더에 있습니다.</p>
+<div class="tbl"><table><thead><tr><th>까닭</th><th class="n">셀</th></tr></thead><tbody><tr><td>오류를 적는 방식의 차이(앞선 조사는 traceback 끝 줄을, 커널 기록은 오류 이름과 메시지를 남김)</td><td class="n">47</td></tr><tr><td>실행할 때마다 바뀌는 값(문자열의 hash, 집합의 순서, 시각, 난수)</td><td class="n">10</td></tr><tr><td>마지막 식의 값을 IPython의 예쁜 출력(pretty printer)으로 보임(학습자의 출력과 같음)</td><td class="n">5</td></tr><tr><td>커널은 학습자처럼 그림을 셀 아래에 그림(앞선 조사는 경고만 남김)</td><td class="n">4</td></tr><tr><td>작업 폴더가 사본의 경로임</td><td class="n">2</td></tr><tr><td>sys.argv가 Jupyter 커널의 실행 인자임(학습자의 실행과 같은 종류)</td><td class="n">2</td></tr><tr><td>IPython은 셀의 문장을 하나씩 컴파일해서 같은 상수가 다른 객체가 됨(id와 is가 학습자의 출력과 같음)</td><td class="n">1</td></tr><tr><td>globals()에 IPython이 만든 이름(In, Out, _ih 등)이 들어 있음</td><td class="n">1</td></tr><tr><td>inspect.stack()의 깊이가 커널에서 더 깊어 들여쓰기가 다름(학습자의 출력과 같음)</td><td class="n">1</td></tr><tr><td>pandas 3.0.6이 넓은 표를 학습자의 출력처럼 줄을 나눠 보임(앞선 조사는 pandas 2.3.3)</td><td class="n">1</td></tr><tr><td>IPython이 open을 자기 함수로 바꿔서 help(open)의 첫 줄이 다름(학습자의 출력과 같음)</td><td class="n">1</td></tr><tr><td>IPython 명령(%timeit)을 커널이 실제로 돌림</td><td class="n">1</td></tr></tbody></table></div></section>
+<section class="block"><h2 id="privacy">가린 것<a class="snav-anchor" href="#privacy" aria-label="가린 것 링크" title="이 단원의 링크"></a></h2>
+<p>노트북의 셀과 출력에서 개인 정보를 가렸습니다: 저장소 경로 9곳, 사용자 폴더 3곳, 사람 이름 11곳. 노트북을 쓴 사람의 이름, 예제 문장에 있던 실제 사람의 이름, 학습자의 컴퓨터 경로가 여기에 들어갑니다. 예제로 쓴 전자우편 주소(example.com 따위)와 예제 속 이름(철수, 영희 따위)은 그대로 두었습니다. 셀의 메타데이터는 싣지 않았습니다.</p>
+<p>학습자가 함수의 설명 글(docstring)에 옮겨 적은 프로그래머스 문제 글도 가렸습니다(14곳). 문제는 셀에 있는 주소에서 볼 수 있습니다.</p></section>
+<footer><p>2026-12-15 작성, 2026-12-22 고침. 노트북은 학습자의 실습 저장소(exercise)의 작업 트리에서 그대로 옮겼습니다. 코드와 저장된 출력은 학습자가 남긴 그대로이고, 개인 정보와 프로그래머스 문제 글만 가렸습니다: 저장소 경로는 <code>&lt;저장소&gt;</code>, 사용자 폴더는 <code>&lt;사용자 폴더&gt;</code>, 사람 이름은 (이름 생략), 문제 글은 (문제 글 생략)으로 바꿨습니다. 셀의 메타데이터는 싣지 않았습니다. 실습 문제 노트북의 문제 글과 채점 셀은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</p></footer>
+</main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var MARK = ['없음', '①', '②', '③', '④'];
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.opt');
+    if (b) {
+      var art = b.closest('article.q');
+      var answer = +art.getAttribute('data-answer');
+      var n = +b.getAttribute('data-n');
+      art.querySelectorAll('button.opt').forEach(function (o) {
+        o.classList.remove('right', 'wrong', 'key');
+        if (+o.getAttribute('data-n') === answer && o !== b) o.classList.add('key');
+      });
+      var right = n === answer;
+      b.classList.add(right ? 'right' : 'wrong');
+      var p = art.querySelector('.pick');
+      p.hidden = false;
+      p.className = 'pick ' + (right ? 'right' : 'wrong');
+      p.textContent = '고른 답 ' + MARK[n] + ': ' + (right ? '정답입니다.' : (answer ? '정답이 아닙니다. 정답은 ' + MARK[answer] + '입니다.' : '이 문항에는 맞는 보기가 없습니다.'));
+      var d = art.querySelector('details.sol');
+      if (d) d.open = true;
+      return;
+    }
+    var f = e.target.closest && e.target.closest('button[data-fold]');
+    if (f) {
+      var open = f.getAttribute('data-fold') === 'open';
+      document.querySelectorAll('details.sol').forEach(function (d) { d.open = open; });
+      return;
+    }
+    var t = e.target.closest && e.target.closest('.toc a');
+    if (t && window.matchMedia('(max-width:980px)').matches) {
+      var td = document.getElementById('toc-details');
+      if (td) td.open = false;
+    }
+  });
+  // An inline formula wider than its line becomes a block of its own that scrolls sideways (class mjx-wide). A formula
+  // in a closed fold has no width yet, so the check runs again when a fold opens and when the window changes size.
+  window.fitMath = function (root) {
+    root.querySelectorAll('mjx-container:not([display="true"])').forEach(function (c) {
+      c.classList.remove('mjx-wide');
+      var box = c.parentElement;
+      if (box && c.getBoundingClientRect().width > box.clientWidth + 1) c.classList.add('mjx-wide');
+    });
+  };
+  document.addEventListener('toggle', function (e) {
+    if (e.target.open && e.target.querySelector) window.fitMath(e.target);
+  }, true);
+  var resizing = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizing);
+    resizing = setTimeout(function () { window.fitMath(document); }, 200);
+  });
+  var saved = null;
+  window.addEventListener('beforeprint', function () {
+    saved = [];
+    document.querySelectorAll('details.sol').forEach(function (d) { saved.push(d.open); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    if (!saved) return;
+    document.querySelectorAll('details.sol').forEach(function (d, i) { d.open = saved[i]; });
+    saved = null;
+  });
+  var td = document.getElementById('toc-details');
+  if (td && window.matchMedia('(max-width:980px)').matches) td.open = false;
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var now = document.getElementById('toc-now');
+  function mark() {
+    var cur = -1;
+    for (var i = 0; i < heads.length; i++) { if (heads[i] && heads[i].getBoundingClientRect().top < 120) cur = i; }
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+    if (now) now.textContent = cur >= 0 ? links[cur].getAttribute('data-short') || '' : '';
+  }
+  var queued = false;
+  window.addEventListener('scroll', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; mark(); });
+  }, { passive: true });
+  mark();
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"notebooks","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":"notebooks","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

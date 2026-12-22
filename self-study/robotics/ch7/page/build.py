@@ -647,11 +647,11 @@ def output_for(f: str):
 
 def origin_of(head: str) -> str:
     if "instructor lab file" in head:
-        return "강사 실습 파일(2026-11-23, 강의 저장소에 커밋되지 않음)의 영문판"
+        return "강사 실습 파일(2026-11-23)의 영문판"
     if "instructor revision" in head:
         return "강사 개정 파일(개정/, 2026-11-23)의 영문판"
     if "class file" in head:
-        return "수업용 파일(강의 저장소에 커밋되지 않음)의 영문판"
+        return "수업용 파일의 영문판"
     if "class version" in head:
         return "수업 판의 영문판(독스트링의 절 번호만 교재 파일과 다름)"
     return "수업 판의 영문판(교재 저장소의 파일과 같음)"

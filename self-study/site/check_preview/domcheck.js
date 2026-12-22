@@ -1,13 +1,13 @@
-// Every anchor of every preview.json against the target page as the browser parses it (not preview.py's own parser):
+// Every anchor of the page data (preview*.json) against the target page as the browser parses it (not preview.py's own parser):
 // the anchor exists, the heading and every piece of the snippet stand at or after the anchor, the figure is there and is the first content picture.
-const fs = require('fs'), path = require('path'); const { serve, launch, OUT } = require('./lib.js')
+const fs = require('fs'), path = require('path'); const { serve, launch, pageData, dataFolders, OUT } = require('./lib.js')
 const P = require('../preview.js')
 ;(async () => {
   const s = await serve(11505), b = await launch(), page = await b.newPage(); await page.goto(s.url + 'site.json')
-  const files = fs.readdirSync(OUT, { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(OUT, d.name, 'preview.json')) && d.name !== 'decks').map((d) => d.name).concat([''])
+  const files = dataFolders()
   let n = 0, pieces = 0; const bad = []
   for (const f of files) {
-    const data = JSON.parse(fs.readFileSync(path.join(OUT, f, 'preview.json'), 'utf8'))
+    const data = pageData(f)
     const got = await page.evaluate(async ({ url, anchors }) => {
       const d = new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html'); const out = {}
       d.querySelectorAll('script,style').forEach((x) => x.remove())

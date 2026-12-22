@@ -2,7 +2,7 @@
 // node hover.js <out dir> [--pages=ch13,ch5,...] [--w=1280,400] [--themes=light,dark] [--per=3] [--port=11510] [--jobs=4]
 'use strict'
 const fs = require('fs'), path = require('path')
-const { serve, launch, OUT } = require('./lib.js')
+const { serve, launch, pageData, OUT } = require('./lib.js')
 const P = require('../preview.js')
 const DATA = process.env.DATA || path.join(__dirname, '../../decks/data')
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.split('=').slice(1).join('=') : d }
@@ -58,6 +58,10 @@ async function sample(page, root, item, kind, c, name, probs) {
     const e = document.querySelector(sel); if (!e) return null
     e.scrollIntoView({ block: 'center', behavior: 'instant' })
     for (let k = 0; k < 20; k++) { await new Promise((r) => setTimeout(r, 60)); const r = e.getBoundingClientRect(); if (Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < innerHeight / 2 - 10) { if (k > 3) break } else e.scrollIntoView({ block: 'center', behavior: 'instant' }) }
+    // a 3D view near the link builds itself once it has rested near the screen (fig3d.js) and makes the page longer: wait until that is over
+    const building = () => [...document.querySelectorAll('.fig3d[data-fig]')].some((f) => { const r = f.getBoundingClientRect(); return r.top < innerHeight + 250 && r.bottom > -250 && !f.querySelector('canvas') })
+    for (let k = 0, h = 0, still = 0; still < 5 && k < 100; k++) { const n = document.documentElement.scrollHeight; still = n === h && !building() ? still + 1 : 0; h = n; await new Promise((r) => setTimeout(r, 100)) }
+    e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 150))
     if (e.tagName === 'IMG' && !e.complete) await new Promise((r) => { e.onload = e.onerror = r; setTimeout(r, 3000) })
     const rs = [...e.getClientRects()].filter((r) => r.width > 1 && r.height > 1).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height }))
     return { rs, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, title: e.getAttribute('title') }
@@ -162,9 +166,9 @@ async function job(b, url, key, w, theme) {
   const cfg = JSON.parse(/var cfg = (\{[^\n]*\});/.exec(await page.content())[1])
   const kinds = { code: [], section: [], sectionFig: [], sectionHere: [], page: [], slide: [], slideHere: [], hit: [], strip: [], deck: [], out: [], outRec: [], picture: [], none: [] }
   const outRec = JSON.parse(fs.readFileSync(path.join(OUT, 'outside.json'), 'utf8')).links
-  const pv = {}, decks = JSON.parse(fs.readFileSync(path.join(OUT, 'decks/preview.json'), 'utf8')).decks
+  const decks = JSON.parse(fs.readFileSync(path.join(OUT, 'decks/preview.json'), 'utf8')).decks
   const named = (t, l) => l.some((x) => x && norm(P.plainOf(x)) === norm(t))
-  const pdata = (f) => (pv[f] = pv[f] || JSON.parse(fs.readFileSync(path.join(OUT, f, 'preview.json'), 'utf8')))
+  const pdata = pageData
   for (const it of items) {
     if (it.tag === 'IMG') {
       if (it.inA || it.frame || it.off) { if (it.frame) kinds.none.push(it); continue }

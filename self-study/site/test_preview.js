@@ -114,6 +114,13 @@ same(P.pictureBox(1920, 1485, 152, 86, 1280, 800, 0), null, 'pictureBox: a sprit
 same(P.pictureBox(1600, 900, 370, 208, 400, 800, 66), null, 'pictureBox: nothing at 400 px');
 same(P.pictureBox(0, 0, 10, 10, 1280, 800, 0), null, 'pictureBox: a picture not loaded');
 
+// ---------------------------------------------------------------- the data file of a page
+// test_site.py expects the same names from preview.data_path: the two sides must agree.
+for (const [folder, file] of [['', 'preview.json'], ['ch9', 'preview-ch.json'], ['ch13', 'preview-ch1.json'], ['day2', 'preview-day.json'],
+  ['midterm', 'preview-midterm.json'], ['midterm5', 'preview-midterm.json'], ['wiki', 'preview-wiki.json']]) {
+  same(P.dataFile(folder), file, `dataFile ${folder || '(the main page)'}`);
+}
+
 // ---------------------------------------------------------------- the file itself
 const src = fs.readFileSync(path.join(__dirname, 'preview.js'), 'utf8');
 ok((src.match(/\/\*WORDS\*\/\{\}/g) || []).length === 1, 'preview.js: one WORDS slot for preview.py');

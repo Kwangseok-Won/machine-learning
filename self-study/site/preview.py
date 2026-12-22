@@ -8,10 +8,11 @@ How it works
   that moves over a link or a picture (mouse or pen), or the first keyboard focus on a link, the starter loads the
   module preview.js from the site root. The module loads Floating UI (pinned UMD files from cdn.jsdelivr.net) and the
   preview data when it first needs them and keeps them.
-- The preview data are small JSON files next to the pages they describe:
-    <folder>/preview.json   one per site page (the main page: preview.json): the page's title, names and summary,
-                            and for every anchor of the page that a link with a preview points to: its heading, its
-                            first sentences, its first figure, or the first lines of its code
+- The preview data are small JSON files:
+    preview-<name>.json     the site pages by folder, {"pages": {"ch1": ...}} (the main page: preview.json). Pages whose
+                            folders differ only in their last digit share a file (data_path()). Of every page: its
+                            title, names and summary, and for every anchor that a link with a preview points to: its
+                            heading, its first sentences, its first figure, or the first lines of its code
     outside.json            outside addresses the pages link to, with a title and our one-line Korean summary where we
                             have one (the KB list of the page hbkb, the facts files sources.md, the source tables of
                             the pages, the pages that live outside the site)
@@ -107,7 +108,7 @@ QUESTIONS = re.compile(r"\d+(?:~\d+)?번")   # how the line under a chapter of t
 # ------------------------------------------------------------------------------------------------ the starter
 def starter(here: str, folders: list, folder: str | None = None, deck: str | None = None) -> str:
     """The code every page carries (inside its common script). here: the page's key ("decks/<id>" for a viewer);
-    folders: the folders of the site pages that have a preview.json ("" for the main page); folder: this page's
+    folders: the folders of the site pages that have preview data ("" for the main page); folder: this page's
     folder (None for a deck viewer); deck: the viewer's deck id."""
     config = json.dumps({"here": here, "folders": sorted(folders), "folder": folder, "deck": deck, "v": VERSION},
                         ensure_ascii=False, separators=(",", ":"))
@@ -183,8 +184,12 @@ def folder_of(site_path: str) -> str:
 
 
 def data_path(site_path: str) -> str:
+    """The file, from the site root, that holds the data of a site page; preview.js has the same rule (dataFile()).
+    Pages whose folders differ only in their last digit share one: preview-ch.json holds ch1 to ch9, preview-ch1.json
+    ch10 to ch13, preview-midterm.json midterm and midterm1 to midterm5. One version of the site may hold 511 files;
+    with a file of its own for each of its 45 pages the site had 517 (2026-12-22)."""
     folder = folder_of(site_path)
-    return f"{folder}/preview.json" if folder else "preview.json"
+    return f"preview-{re.sub('[0-9]$', '', folder)}.json" if folder else "preview.json"
 
 
 def deck_tools():
@@ -834,7 +839,7 @@ def link_targets(links: dict) -> dict:
 
 
 def page_data(page: dict, tree: Tree, targets: dict, out_dir: Path) -> dict:
-    """The preview.json of a page. targets: its anchors with the words of the links to them (link_targets()). An anchor
+    """The data of a page. targets: its anchors with the words of the links to them (link_targets()). An anchor
     whose links all carry its name already gets none: preview.js shows nothing for them."""
     folder = folder_of(page["site_path"])
     names = []
@@ -1059,7 +1064,7 @@ def outside_data(pages: dict, trees: dict, shown: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------------ the site
 def write_site(pages: dict, joined: set, out_dir: Path = OUT) -> list:
-    """preview.js, outside.json and the preview.json of every joined page, from the pages in out_dir. Returns the
+    """preview.js, outside.json and the data of every joined page (data_path()), from the pages in out_dir. Returns the
     paths it wrote (from the site root)."""
     import nav
 
@@ -1079,12 +1084,15 @@ def write_site(pages: dict, joined: set, out_dir: Path = OUT) -> list:
     if write_json(out_dir / "outside.json", outside_data(pages, trees, shown)):
         written.append("outside.json")
     targets = link_targets(shown)
+    files: dict[str, dict] = {}
     for page in pages["pages"]:
         if page["key"] not in joined or not nav.in_site(page) or page["site_path"] not in trees:
             continue
         data = page_data(page, trees[page["site_path"]], targets.get(page["site_path"], {}), out_dir)
-        if write_json(out_dir / data_path(page["site_path"]), data):
-            written.append(data_path(page["site_path"]))
+        files.setdefault(data_path(page["site_path"]), {})[folder_of(page["site_path"])] = data
+    for rel, found in files.items():
+        if write_json(out_dir / rel, {"v": VERSION, "pages": found}):
+            written.append(rel)
     return written
 
 

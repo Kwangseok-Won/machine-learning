@@ -43,6 +43,9 @@ const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewp
 const pages = JSON.parse(fs.readFileSync(path.join(HERE, 'pages.json'), 'utf8'));
 const byKey = Object.fromEntries(pages.pages.map((p) => [p.key, p]));
 const site = JSON.parse(fs.readFileSync(path.join(OUT, 'site.json'), 'utf8'));
+// Where a link that leaves the site may lead: a page that is an artifact of its own, or the copy of a page that anybody
+// can open (pages.json, "public_copy": the guide on GitHub Pages).
+const PUBLIC_COPIES = new Set(pages.pages.flatMap((p) => (p.public_copy ? [p.public_copy.url] : [])));
 const args = process.argv.slice(3);
 const keyArgs = args.filter((a) => !a.startsWith('--'));
 const keys = keyArgs.length ? keyArgs : site.joined.filter((k) => k !== pages.site.main);
@@ -451,9 +454,12 @@ function getJson(u) {
     return { found: true, imgs: el.querySelectorAll('img').length, h: r ? Math.round(r.height) : 0,
       visible: !!r && r.top < innerHeight && r.bottom > 0, len: t ? t.textContent.length : 0 }; })()`;
   // After a link into a viewer: the slide is under the bar, its image draws (a text-only deck: its text is on
-  // screen), and nothing failed on the way.
+  // screen), and nothing failed on the way. A 3D view that builds itself above the slide (deck path) moves the slide
+  // for a moment, and the page's landing code (nav.py) brings it back: judge where it comes to rest within 5 s.
   const checkLanding = async (tag, what, expectHash, minSd) => {
-    const r = await ev(landing((expectHash || '').slice(1)));
+    const place = landing((expectHash || '').slice(1));
+    let r = await ev(place);
+    for (let i = 0; i < 25 && !landed(r); i++) { await sleep(200); r = await ev(place); }
     const slide = slideFrom(r.p, r.hash);
     ok(r.hash === expectHash && slide, `${tag} ${what}: landed at ${r.p}${r.hash}, wanted ${expectHash}`);
     ok(landed(r), `${tag} ${what}: slide ${expectHash} not under the bar (${JSON.stringify(r)})`);
@@ -849,7 +855,8 @@ function getJson(u) {
       if (l.href === '#') continue;  // the current page in the nav
       if (l.out || !l.key) {
         linkCount.outside++;
-        ok(l.target === '_blank' && /^https:\/\/claude\.ai\/(code\/artifact\/[0-9a-f-]{36}|artifact\/[A-Za-z0-9]+)(#|$)/.test(l.href),
+        const standalone = /^https:\/\/claude\.ai\/(code\/artifact\/[0-9a-f-]{36}|artifact\/[A-Za-z0-9]+)(#|$)/.test(l.href);
+        ok(l.target === '_blank' && (standalone || PUBLIC_COPIES.has(l.href)),
           `${key}: ${l.where} link ${l.href} must open a standalone page in a new tab`);
         continue;
       }

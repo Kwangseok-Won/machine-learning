@@ -35,7 +35,7 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
    and every slide in the batch the deck is published in, with thumbnails on its sprites. The Node test
    test_preview.js checks the module's pure parts.
 13. Every page suits any reader (leaks.py): no folder of the learner's PC, no class server, no sentence that asks not
-   to share, no contact data, secret or name of a person.
+   to share, no contact data, secret or name of a person. No file names an address that moved (moved.py).
 """
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ import anchors
 import build_site
 import kb_refs
 import leaks
+import moved
 import nav
 import preview
 import see_also
@@ -714,18 +715,26 @@ def check_previews(pages: dict) -> None:
     # The same sentence rule as the module's cut: an initial or an abbreviation ends no sentence.
     ok(preview.first_sentences("Kevin M. Lynch and Frank C. Park wrote the book. It has videos for every section of it.", 60)
        == "Kevin M. Lynch and Frank C. Park wrote the book.", "preview.first_sentences: an initial ended a sentence")
+    # The same names as test_preview.js: the module's dataFile and preview.data_path must agree.
+    for path, name in (("index.html", "preview.json"), ("ch9/index.html", "preview-ch.json"), ("ch13/index.html", "preview-ch1.json"),
+                       ("day2/index.html", "preview-day.json"), ("midterm/index.html", "preview-midterm.json"),
+                       ("midterm5/index.html", "preview-midterm.json"), ("wiki/index.html", "preview-wiki.json")):
+        ok(preview.data_path(path) == name, f"preview.data_path({path}) is {preview.data_path(path)}, wanted {name}")
     expected = {preview.data_path(known[k]["site_path"]) for k in joined}
     expected |= {"decks/preview.json"} | {f"decks/preview-{b}.json" for b in decks_site.BATCHES}
     found = {f.relative_to(OUT).as_posix() for f in OUT.rglob("preview*.json")}
     ok(found == expected, f"previews: data files {sorted(found ^ expected)[:5]} differ from the joined pages and batches")
     entries = figures = codes = 0
+    packs = {name: json.loads((OUT / name).read_text(encoding="utf-8")) for name in expected & found if not name.startswith("decks/")}
+    held = sorted(folder for pack in packs.values() for folder in pack.get("pages", {}))
+    ok(held == folders and all(pack.get("v") == preview.VERSION for pack in packs.values()), f"previews: the data files hold {held}")
     for key in sorted(joined):
         page = known[key]
-        path = OUT / preview.data_path(page["site_path"])
-        if not path.exists():
-            continue
-        data = json.loads(path.read_text(encoding="utf-8"))
         where = preview.data_path(page["site_path"])
+        data = packs.get(where, {}).get("pages", {}).get(preview.folder_of(page["site_path"]))
+        if data is None:
+            continue
+        where += f" ({key})"
         ok(data.get("v") == preview.VERSION and data.get("key") == key and data.get("title") == page["title"]
            and page["title"] in data.get("names", []), f"{where}: not the data of {key}")
         ids = anchors.all_ids((OUT / page["site_path"]).read_text(encoding="utf-8"))
@@ -811,8 +820,10 @@ def check_leaks() -> None:
     sample = leaks.find("x.html", "C:/opt/x http://localhost:8000/ 다른 사람과 공유하지 마십시오. someone@mail.example.com")
     ok(len(sample) == 4, f"leaks.find misses a sample: {sample}")
     for path in sorted(p for p in OUT.rglob("*") if p.is_file() and p.suffix in leaks.SUFFIXES):
-        found = leaks.find(path.relative_to(OUT).as_posix(), path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        found = leaks.find(path.relative_to(OUT).as_posix(), text)
         ok(not found, "; ".join(found))
+        ok(moved.current(text) == text, f"{path.relative_to(OUT).as_posix()}: an address of moved.MOVED is left")
 
 
 def check_kb_boxes(pages: dict) -> None:

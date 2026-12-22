@@ -15,7 +15,10 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
 3. Text: every page has text, or is listed as image-only; the text is normalised (no CR, tab, U+FFFE, no-break or
    zero-width space, no double space, no blank line); pages taken from pdftotext are the ones listed.
 4. Viewers: out/decks/<id>/index.html has one slide #p1..#pN in order, each with its own sprite and offset classes,
-   alt text, page number and text; every link into a viewer anywhere in out/ points to an existing slide.
+   alt text, page number and text; every link into a viewer anywhere in out/ points to an existing slide. The figures
+   beside slides are the entries of figures.json (README.md, section "움직이는 그림과 코드 예제"): a model of figures.js,
+   a view of the chapter 13 page's 3D kit with the page's own data file, module and import map (no second copy), or a
+   line that leads to a view or an exercise which its page has.
 5. search.json covers every page of every deck with the record's text; out/decks has the same copy, except that the
    pages of a deck with corrected text carry its plain form there (and nothing else differs).
 6. Chapter pages: one strip per deck session whose study link points into the page, with every page of the
@@ -254,11 +257,9 @@ def check_viewers(index: dict, records: dict) -> None:
         figures = decks_site.FIGURES.get(rid, {})
         examples = decks_site.EXAMPLES.get(rid, {})
         ok((figures.keys() | examples.keys()) <= set(ids), f"{rid}: practice item outside the deck")
-        ok(('src="../figures.js"' in html) == bool(figures), f"{rid}: 3D script")
         ok(('src="../../editor.js"' in html) == bool(examples), f"{rid}: editor script")
+        check_moving(rid, figures, html)
         for number, slide in zip(ids, html.split('<li class="dk-slide"')[1:], strict=True):
-            model = re.findall(r'data-scene="([^"]+)"', slide)
-            ok(model == ([figures[number]["scene"]] if number in figures else []), f"{rid} p{number}: 3D model")
             snippet = re.findall(r'<pre data-lang="([^"]+)"><code>(.*?)</code></pre>', slide, re.DOTALL)
             sample = examples.get(number)
             expected = [(sample["language"], decks_site.esc(sample["code"]))] if sample else []
@@ -317,6 +318,44 @@ def check_viewers(index: dict, records: dict) -> None:
     for key in SOURCES:
         ok(links.get(f"{key}/index.html", 0) > 0, f"{key}: no links into the viewers")
     print(f"slide links checked: {sum(links.values())} in {len(links)} pages")
+
+
+def check_moving(rid: str, figures: dict, html: str) -> None:
+    """4. The models, the 3D views and the links to a study page that figures.json puts on the slides of one deck."""
+    page_key = decks_site.FIG3D_PAGE
+    study = (OUT / page_key / "index.html").read_text(encoding="utf-8")
+    slides = html.split('<li class="dk-slide"')[1:]
+    for number, slide in enumerate(slides, 1):
+        entry = figures.get(str(number), {})
+        where = f"{rid} p{number}"
+        slide = slide.split("</ol></main>")[0]
+        ok(re.findall(r'data-scene="([^"]+)"', slide) == ([entry["scene"]] if "scene" in entry else []), f"{where}: 3D model")
+        views = [a for t, a in tags_of(slide) if t == "div" and a.get("class") == "fig3d"]
+        want = [(entry["fig3d"], entry.get("mode"))] if "fig3d" in entry else []
+        ok([(a.get("data-fig"), a.get("data-mode")) for a in views] == want, f"{where}: 3D view")
+        for a in views:
+            ok((OUT / "decks" / rid / a["data-src"]).resolve().is_relative_to((OUT / page_key / "data").resolve())
+               and (OUT / "decks" / rid / a["data-src"]).exists(), f"{where}: the view reads {a['data-src']}")
+            twin = [b for t, b in tags_of(study) if t == "div" and b.get("class") == "fig3d" and b.get("data-fig") == a["data-fig"]]
+            ok(bool(twin) and twin[0]["data-src"].split("/")[-1] == a["data-src"].split("/")[-1],
+               f"{where}: the page {page_key} has no view {a['data-fig']} with this data")
+            ok('<p class="fig3d-fallback">' in slide, f"{where}: a view without its fallback sentence")
+        moves = re.findall(r'<p class="dk-move">.*?<a ([^>]*)>', slide)
+        ok(len(moves) == ("link" in entry), f"{where}: {len(moves)} lines that lead to a study page")
+        for attrs in moves:
+            href = unescape(re.search(r'href="([^"]*)"', attrs).group(1))
+            file, _, anchor = href.partition("#")
+            target = (OUT / "decks" / rid / file).resolve()
+            ok(target.exists() and anchor == entry["link"].partition("#")[2]
+               and re.search(rf'\bid="{re.escape(anchor)}"', target.read_text(encoding="utf-8")) is not None,
+               f"{where}: the line leads to {href}, which is not there")
+    has = {kind: any(kind in e for e in figures.values()) for kind in ("scene", "fig3d", "link")}
+    ok(html.count('src="../figures.js"') == has["scene"], f"{rid}: script of the models")
+    module = f'<script type="module" src="../../{page_key}/fig3d.js"></script>'
+    maps = re.findall(r'<script type="importmap">.*?</script>', html, re.DOTALL)
+    ok(html.count(module) == has["fig3d"] and maps == (re.findall(r'<script type="importmap">.*?</script>', study, re.DOTALL) if has["fig3d"] else []),
+       f"{rid}: the module of the 3D views and its import map, which is the page's")
+    ok(not has["fig3d"] or html.index(maps[0]) < html.index('type="module"'), f"{rid}: the import map stands behind the module")
 
 
 def check_text_viewer(where: str, record: dict, html: str) -> None:
@@ -403,7 +442,9 @@ def check_text_only(index: dict, records: dict) -> None:
         data = json.loads(path.read_text(encoding="utf-8"))
         texts[name] = "\n".join(x for d in data["decks"] for x in d["pages"])
     for f in [OUT / "index.html", *sorted((OUT / "decks").glob("*/index.html"))]:
-        texts[f.relative_to(OUT).as_posix()] = unescape(re.sub(r"<[^>]+>", "\n", f.read_text(encoding="utf-8")))
+        # An import map names packages as "<name>@<version>", which reads like an address.
+        text = re.sub(r'<script type="importmap">.*?</script>', "", f.read_text(encoding="utf-8"), flags=re.DOTALL)
+        texts[f.relative_to(OUT).as_posix()] = unescape(re.sub(r"<[^>]+>", "\n", text))
     for where, text in texts.items():
         found = gen_data.private_data(text)
         ok(not found, f"{where}: personal data ({len(found)} places)")

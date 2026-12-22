@@ -869,7 +869,7 @@ def slam12_code_data(files, code, blocks, gloss_rows, problems) -> None:
             "note": SLAM12_NOTE.get(f, ""),
             "glossary": [],
             "name": f,
-            "origin": f"수업 판 {m.group(1)}(강의 저장소에 커밋되지 않은 폴더)의 영문판",
+            "origin": f"수업 판 {m.group(1)}(보충 수업 폴더)의 영문판",
             "outLabel": SLAM12_OUT_LABEL_DOCKER if f == "ros/run_mapping.sh" else SLAM12_OUT_LABEL,
             "noOut": SLAM12_NO_OUT.get(f, ""),
         }

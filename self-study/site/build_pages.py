@@ -383,7 +383,7 @@ def guide_page(plan: Plan) -> str:
 
 def is_preview(rel: str) -> bool:
     """A file of the hover previews that preview.write_site() makes from the pages of the copy."""
-    return rel in ("preview.js", "outside.json", "preview.json") or (rel.endswith("/preview.json") and not rel.startswith("decks/"))
+    return rel in ("preview.js", "outside.json") or re.fullmatch(r"preview(?:-[a-z0-9]+)?\.json", rel) is not None
 
 
 def rewrite_json(rel: str, data: dict, plan: Plan) -> dict:

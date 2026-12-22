@@ -20,7 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
         if (T.candidate(e) !== e) { row.why = T.candidate(e) ? 'a picture inside a link' : 'a place without previews'; continue }
         let got = null; try { got = await T.build(e) } catch (x) { row.why = 'ERROR ' + x; continue }
         if (got && got.nodes.length) { row.shows = got.nodes.map((k) => k.textContent || (k.querySelector('img') || k).src.replace(root, '')).join(' | '); continue }
-        if (c && c.kind === 'section') { const f = (c.folder ? c.folder + '/' : '') + 'preview.json'; data[f] = data[f] || await (await fetch(root + f)).json(); row.why = data[f].sec[c.anchor] ? 'its words are the title' : /^(code-|toc|site-)/.test(c.anchor) ? 'a code block or the kit\'s own anchor' : 'no entry' } else row.why = 'nothing to add'
+        if (c && c.kind === 'section') { const f = SitePreview.dataFile(c.folder); data[f] = data[f] || (await (await fetch(root + f)).json()).pages; row.why = data[f][c.folder].sec[c.anchor] ? 'its words are the title' : /^(code-|toc|site-)/.test(c.anchor) ? 'a code block or the kit\'s own anchor' : 'no entry' } else row.why = 'nothing to add'
       }
       return rows
     }, { cfg, rel })); await p.context().close()
