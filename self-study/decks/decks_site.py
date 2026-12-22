@@ -1062,7 +1062,8 @@ def link_lab_refs(text: str, root: str, records: dict | None = None) -> tuple[st
 
 # ------------------------------------------------------------------------------------------------ files
 def batch_files(name: str, records: dict | None = None) -> dict:
-    """{published path: bytes} of one publish batch, from the files in out/ (index.html is the main page)."""
+    """{published path: bytes} of one publish batch, from the files in out/ (index.html is the main page). A machine
+    without the pictures (HAVE_PICTURES) sends none, so the ones it lacks are not in its batch."""
     records = load_records() if records is None else records
     paths = []
     for deck_id in BATCHES[name]:
@@ -1071,6 +1072,8 @@ def batch_files(name: str, records: dict | None = None) -> dict:
         paths += [f"decks/{deck_id}/{item['file']}" for item in record["sprites"] + record["thumbs"]]
     paths.append(f"decks/preview-{name}.json")  # the slide lines of the hover previews (preview.py)
     paths += BATCH_EXTRAS.get(name, [])
+    if not HAVE_PICTURES:
+        paths = [p for p in paths if not p.endswith(".webp") or (OUT / p).exists()]
     return {p: (OUT / p).stat().st_size for p in paths}
 
 

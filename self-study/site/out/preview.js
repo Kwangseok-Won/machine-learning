@@ -2,8 +2,8 @@
    run codex-1214, 2026-12-15). preview.py describes the data files, README.md (its section on the hover previews) the
    behaviour.
 
-   The starter in every page's common script (preview.py starter()) loads this file on the first pointer over a link
-   or a picture, or the first keyboard focus on a link, and calls SitePreview.boot(config, pending). From then on the
+   The starter in every page's common script (preview.py starter()) loads this file when a pointer first moves over a
+   link or a picture, or a link first gets the keyboard focus, and calls SitePreview.boot(config, pending). From then on the
    module listens on the document (event delegation), so links and pictures that React or other page scripts add
    later are covered too. It places a preview with Floating UI (the UMD files pinned below, loaded on first need)
    and fetches the preview data of a page, of the decks or of the outside addresses once, when first needed.
@@ -31,6 +31,7 @@ var SitePreview = (function () {
   var PAD = 8;       // px between a preview and its link or the viewport's edge
   var MIN_H = 56;    // px: a preview cut lower than this is not shown
   var FIG_H = 120;   // px: the most a section's figure takes in a preview
+  var ONLY_H = 220;  // px: the same when the link leads to the figure itself
 
   // ------------------------------------------------------------------------------------------------ pure parts
   function norm(text) {
@@ -194,25 +195,32 @@ var SitePreview = (function () {
     '.spv .spv-thumb{display:block;position:relative;overflow:hidden;margin:0 0 7px;border-radius:6px;',
     'border:1px solid var(--snav-rule,#C9D3D9);background:var(--snav-soft,#EEF2F4)}',
     '.spv .spv-thumb img{position:absolute;max-width:none;display:block}',
+    '.spv.spv-low .spv-fig,.spv.spv-low .spv-thumb{display:none}',
     '.spv.spv-pic{padding:6px;max-width:none}',
     '.spv .spv-big{display:block;max-width:none;border-radius:4px}',
     '.spv .spv-cap{margin:6px 4px 1px;font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;',
     '-webkit-box-orient:vertical;overflow:hidden}',
     '.spv .spv-cap *{font-size:inherit}',
-    '.spv mjx-container{margin:0!important;display:inline-block!important}'
+    // A formula wider than the preview shrinks to its width.
+    '.spv mjx-container{margin:0!important;display:inline-block!important;max-width:100%}',
+    '.spv mjx-container>svg{max-width:100%;height:auto}'
   ].join('\n');
-  var LINK_OFF = 'nav, .snav, .spages, .sfam, .snav-anchor, .dk-head, .dk-jumps, .dk-hits, .dk-practice, .sdeck, ' +
-    '.lab-file, button, [role="button"], [role="tab"], [role="menuitem"], [role="slider"], [role="switch"]';
+  // Links without a preview: the bar and the lists of contents (of the site, a page, a deck; .shelf in wiki and
+  // materials, ol.map in linalg), unit links and controls.
+  var LINK_OFF = 'nav, .snav, .spages, .sfam, .shelf, ol.map, .snav-anchor, .dk-head, .dk-jumps .j-a, .dk-practice, ' +
+    '.sdeck, .lab-file, button, [role="button"], [role="tab"], [role="menuitem"], [role="slider"], [role="switch"]';
   var IMG_OFF = 'a[href], button, .dk-frame, .dk-compare, .sslide, .sdeck, .snav';
   var OFF = '[data-no-preview], .spv';
 
   var cfg = null, rootHref = '', folders = [], hereFolder = null, hereDeck = null;
   var box = null, inner = null, style = null;
-  var armed = null;     // {ref, how: 'pointer' | 'focus', x, y, timer}
-  var shown = null;     // {ref, how, stop}
+  // {ref, how: 'pointer' | 'focus', x, y, at, timer, sent}: from the first rest until the preview shows or is called
+  // off. at: where the link stood in the window; sent: the rest is over and the data or Floating UI is on its way.
+  var armed = null;
+  var shown = null;     // {ref, how, at, stop}
   var blocked = null;   // a link clicked or dismissed with Escape: nothing more until the pointer or focus leaves it
   var none = typeof WeakSet === 'function' ? new WeakSet() : null;   // links found to have nothing to show
-  var last = {x: NaN, y: NaN};
+  var last = {x: NaN, y: NaN};   // where the pointer last moved to (NaN before it has moved)
   var seq = 0;
   var cache = {};
   var ready = null;
@@ -249,8 +257,9 @@ var SitePreview = (function () {
     return out.trim();
   }
 
+  // The text a link stands in: its table row, else its list item or paragraph.
   function nearText(a) {
-    var block = a.closest('li, tr, p, dd, dt, td, figcaption') || a.parentElement;
+    var block = a.closest('tr') || a.closest('li, p, dd, dt, figcaption') || a.parentElement;
     return block ? block.textContent : '';
   }
 
@@ -261,11 +270,13 @@ var SitePreview = (function () {
     return false;
   }
 
+  // A preview file, fetched once and kept; null when the site has none. A fetch that fails (no network) is not kept:
+  // the next rest on a link tries again.
   function load(path) {
     if (!cache[path]) {
       cache[path] = fetch(rootHref + path, {credentials: 'same-origin'})
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
+        .then(function (r) { return r.ok ? r.json() : null; });
+      cache[path].catch(function () { delete cache[path]; });
     }
     return cache[path];
   }
@@ -311,8 +322,8 @@ var SitePreview = (function () {
     return p;
   }
 
-  function figure(f) {
-    var size = fitBox(f.w, f.h, WIDE - 26, FIG_H);
+  function figure(f, high) {
+    var size = fitBox(f.w, f.h, WIDE - 26, high);
     var img = el('img', 'spv-fig');
     img.src = rootHref + f.s;
     img.alt = '';
@@ -352,7 +363,7 @@ var SitePreview = (function () {
     if (!s || named(label, [s.h, s.s])) return null;
     if (c.folder !== hereFolder) out.push(el('p', 'spv-where', d.title));
     if (s.h) out.push(para('spv-h', cut(s.h, 120)));
-    if (s.f) out.push(figure(s.f));
+    if (s.f) out.push(figure(s.f, s.h ? FIG_H : ONLY_H));   // without a heading the figure is what the link leads to
     if (s.t) out.push(para('spv-t', cut(s.t, TEXT)));
     return out.length ? out : null;
   }
@@ -390,15 +401,14 @@ var SitePreview = (function () {
 
   function outNodes(ref, c, d) {
     var rec = d && d.links && d.links[c.key];
-    var label = linkText(ref);
-    var title = rec && rec.t && !named(label, [rec.t]) ? rec.t : '';
     var near = norm(nearText(ref));
-    var sum = rec && rec.s && near.indexOf(norm(rec.s)) < 0 ? rec.s : '';
-    var path = c.path === '/' ? '' : c.path;
-    // All we hold is already on the page: the record's title is the link's text and its line is beside it, or the
-    // link's text is the address itself.
+    function news(text) { return text && near.indexOf(norm(text)) < 0 ? text : ''; }
+    var title = news(rec && rec.t), sum = news(rec && rec.s);
+    var path = c.path === '/' || /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}/.test(c.path) ? '' : c.path;   // an id says nothing
+    // All we hold is already on the page: the record's title and line stand in or beside the link, or the link's text
+    // is the address itself.
     if (rec && !title && !sum) return null;
-    if (!title && !sum && norm(label).indexOf(norm(c.host + path)) >= 0) return null;
+    if (!title && !sum && norm(linkText(ref)).indexOf(norm(c.host + path)) >= 0) return null;
     var out = [el('p', 'spv-host', c.host)];
     if (path) out.push(el('p', 'spv-path', middle(path, 90)));
     if (title) out.push(el('p', 'spv-h', title));
@@ -444,19 +454,21 @@ var SitePreview = (function () {
     return {nodes: out, width: b.w + 14};
   }
 
-  // What the preview of a reference holds: {nodes, width?} or null for nothing.
+  // What the preview of a reference holds: {nodes, width?, said?} or null for nothing. said: the link's own title says
+  // no more than the preview (the kit writes the titles of slide links: the deck, the page, the first line).
   function build(ref) {
     if (ref.tagName === 'IMG') return Promise.resolve(pictureNodes(ref));
     var c = classify(ref.href, rootHref, folders);
     if (!c || (c.kind === 'page' && c.folder === hereFolder)) return Promise.resolve(null);
     var wrap = function (nodes) { return nodes && nodes.length ? {nodes: nodes} : null; };
     if (c.kind === 'out') return load('outside.json').then(function (d) { return wrap(outNodes(ref, c, d)); });
-    if (c.kind === 'deck') return load('decks/preview.json').then(function (d) { return wrap(deckNodes(ref, c, d)); });
+    var kit = function (nodes) { return nodes && nodes.length ? {nodes: nodes, said: true} : null; };
+    if (c.kind === 'deck') return load('decks/preview.json').then(function (d) { return kit(deckNodes(ref, c, d)); });
     if (c.kind === 'slide') {
       return load('decks/preview.json').then(function (d) {
         var deck = d && d.decks && d.decks[c.deck];
         if (!deck) return null;
-        return load('decks/preview-' + deck.b + '.json').then(function (lines) { return wrap(slideNodes(ref, c, d, lines)); });
+        return load('decks/preview-' + deck.b + '.json').then(function (lines) { return kit(slideNodes(ref, c, d, lines)); });
       });
     }
     return load(c.folder ? c.folder + '/preview.json' : 'preview.json').then(function (d) { return wrap(siteNodes(ref, c, d)); });
@@ -481,7 +493,7 @@ var SitePreview = (function () {
 
   function clear() {
     if (!box) return;
-    box.classList.remove('spv-on', 'spv-pic');
+    box.classList.remove('spv-on', 'spv-pic', 'spv-low');
     box.hidden = true;
     box.style.width = '';
     box.style.maxWidth = '';
@@ -517,14 +529,20 @@ var SitePreview = (function () {
       mw = [F.offset(function (s) { return -(s.rects.reference.height + s.rects.floating.height) / 2; }),
             F.shift({crossAxis: true, padding: PAD})];
     } else {
-      mw = [F.offset(PAD), F.flip({padding: PAD, fallbackAxisSideDirection: 'end'}),
+      // Below the link, above it where there is no room, beside it where neither fits; sideways it slides into the
+      // window. size comes after shift, so that the preview may take the window's width instead of what is left
+      // from the link's edge.
+      mw = [F.offset(PAD), F.flip({padding: PAD, crossAxis: false, fallbackAxisSideDirection: 'end'}),
+            F.shift({padding: PAD}),
             F.size({padding: PAD, apply: function (s) {
               box.style.maxWidth = Math.max(0, Math.min(WIDE, Math.floor(s.availableWidth))) + 'px';
               box.style.maxHeight = Math.max(0, Math.floor(s.availableHeight)) + 'px';
-            }}),
-            F.shift({padding: PAD})];
+            }})];
     }
-    return F.computePosition(ref, box, {strategy: 'fixed', placement: picture ? 'bottom' : 'bottom-start', middleware: mw})
+    // A row of a list (a find result) is wider than its preview: at its right end the next rows keep their names.
+    var row = ref.getClientRects().length === 1 && ref.offsetWidth > 2 * WIDE;
+    var side = picture ? 'bottom' : row ? 'bottom-end' : 'bottom-start';
+    return F.computePosition(ref, box, {strategy: 'fixed', placement: side, middleware: mw})
       .then(function (p) {
         box.style.left = p.x + 'px';
         box.style.top = p.y + 'px';
@@ -543,19 +561,21 @@ var SitePreview = (function () {
 
   function show(a, content, mine) {
     return floating().then(function (F) {
-      if (mine !== seq || !a.ref.isConnected) return;
+      if (mine !== seq) return;
+      armed = null;
+      hide();   // another link's preview can still be up: a focused link's, while the pointer rests on this one
+      if (!a.ref.isConnected) return;
       ensureBox();
-      clear();
       var title = stashTitle(a.ref);
       content.nodes.forEach(function (n) { inner.appendChild(n); });
-      if (title && adds(title, inner.textContent)) inner.appendChild(el('p', 'spv-note', title));
+      if (title && !content.said && adds(title, inner.textContent)) inner.appendChild(el('p', 'spv-note', title));
       var picture = !!content.width;
       if (picture) {
         box.classList.add('spv-pic');
         box.style.width = content.width + 'px';
       }
       box.hidden = false;
-      var state = {ref: a.ref, how: a.how, stop: null};
+      var state = {ref: a.ref, how: a.how, at: a.at, stop: null};
       shown = state;
       var typeset = inner.querySelector('[data-spv-tex]') && canTypeset() ? (function () {
         var mj = window.MathJax;
@@ -565,21 +585,21 @@ var SitePreview = (function () {
       })() : Promise.resolve();
       return typeset.catch(function () {}).then(function () {
         if (shown !== state) return;
-        var first = true;
-        state.stop = F.autoUpdate(a.ref, box, function () {
-          place(F, a.ref, picture).then(function () {
+        function put() {
+          return place(F, a.ref, picture).then(function () {
             if (shown !== state) return;
-            if (!picture && box.clientHeight < MIN_H && box.scrollHeight > box.clientHeight + 1) {
-              box.classList.remove('spv-on');
-              return;
+            var cutOff = !picture && box.scrollHeight > box.clientHeight + 1;
+            // A low window: the words go before the picture (a preview that is only a picture keeps it).
+            if (cutOff && !box.classList.contains('spv-low') && inner.querySelector('.spv-fig, .spv-thumb') &&
+                inner.querySelector('.spv-h, .spv-where')) {
+              box.classList.add('spv-low');
+              return put();
             }
-            if (first) {
-              first = false;
-              box.classList.add('spv-on');
-            }
+            box.classList.toggle('spv-on', !(cutOff && box.clientHeight < MIN_H));
           });
-        }, {ancestorScroll: a.how === 'focus', ancestorResize: true, elementResize: true, layoutShift: true,
-            animationFrame: false});
+        }
+        state.stop = F.autoUpdate(a.ref, box, put, {ancestorScroll: a.how === 'focus', ancestorResize: true,
+          elementResize: true, layoutShift: true, animationFrame: false});
       });
     });
   }
@@ -602,52 +622,58 @@ var SitePreview = (function () {
     }
   }
 
+  function spot(ref) {
+    var r = ref.getBoundingClientRect();
+    return {x: r.left, y: r.top};
+  }
+
   function arm(ref, how, x, y, wait) {
     disarm();
     if (none && none.has(ref)) return;
-    armed = {ref: ref, how: how, x: x, y: y, timer: setTimeout(fire, wait == null ? REST : wait)};
+    armed = {ref: ref, how: how, x: x, y: y, at: spot(ref), timer: setTimeout(fire, wait == null ? REST : wait)};
   }
 
   function fire() {
     var a = armed;
-    armed = null;
-    if (!a || !a.ref.isConnected) return;
+    if (!a || !a.ref.isConnected) { armed = null; return; }
+    a.sent = true;   // a pointer that leaves now still finds the reference armed and calls the preview off
     var mine = ++seq;
     build(a.ref).then(function (content) {
       if (mine !== seq) return;
       if (!content) {
+        armed = null;
         if (none && a.ref.tagName !== 'IMG') none.add(a.ref);
         return;
       }
       return show(a, content, mine);
-    }).catch(function () {});
+    }).catch(function () { if (mine === seq) armed = null; });
   }
 
   function pointerLike(e) {
     return e.pointerType === 'mouse' || e.pointerType === 'pen';
   }
 
+  // Another element came under the pointer: the preview it rested for ends. The preview of a focused link ends only
+  // when the pointer moved there: a Tab to a link further down scrolls the page under a still pointer.
   function onOver(e) {
     if (!pointerLike(e)) return;
     var ref = candidate(e.target);
-    var moved = e.clientX !== last.x || e.clientY !== last.y;
-    last.x = e.clientX;
-    last.y = e.clientY;
+    var moved = last.x === last.x && (e.clientX !== last.x || e.clientY !== last.y);
     if (blocked && ref !== blocked) blocked = null;
-    if (shown && shown.ref !== ref) hide();
-    if (armed && armed.ref !== ref) disarm();
-    if (!ref || ref === blocked || (armed && armed.ref === ref) || (shown && shown.ref === ref)) return;
-    // A pointer that did not move saw the page move under it (a scroll): wait for it to move.
-    if (moved) arm(ref, 'pointer', e.clientX, e.clientY);
+    if (shown && shown.ref !== ref && (moved || shown.how === 'pointer')) hide();
+    if (armed && armed.ref !== ref && (moved || armed.how === 'pointer')) disarm();
   }
 
+  // Only a pointer that moves asks for a preview (a move into an element comes right after its pointerover); one that
+  // a scroll or a new page put over a link asks for none.
   function onMove(e) {
     if (!pointerLike(e) || (e.clientX === last.x && e.clientY === last.y)) return;
     last.x = e.clientX;
     last.y = e.clientY;
     var ref = candidate(e.target);
     if (!ref || ref === blocked || (shown && shown.ref === ref)) return;
-    if (armed && armed.ref === ref && Math.abs(e.clientX - armed.x) <= STILL && Math.abs(e.clientY - armed.y) <= STILL) return;
+    if (armed && armed.ref === ref && armed.how === 'pointer' &&
+        (armed.sent || (Math.abs(e.clientX - armed.x) <= STILL && Math.abs(e.clientY - armed.y) <= STILL))) return;
     arm(ref, 'pointer', e.clientX, e.clientY);
   }
 
@@ -658,6 +684,7 @@ var SitePreview = (function () {
     blocked = null;
   }
 
+  // A press, or the click that Enter makes: the reader follows the link. Nothing more until they leave it.
   function onDown() {
     var ref = (shown && shown.ref) || (armed && armed.ref);
     if (ref) blocked = ref;
@@ -689,9 +716,15 @@ var SitePreview = (function () {
     hide();
   }
 
+  // A scroll that moves the link away from the pointer ends the preview. Others leave the link where it is: a box
+  // beside it that scrolls, and the page keeping its place while something above grows (scroll anchoring).
   function onScroll() {
-    if (armed && armed.how === 'pointer') disarm();
-    if (shown && shown.how === 'pointer') hide();
+    var s = armed && armed.how === 'pointer' ? armed : shown && shown.how === 'pointer' ? shown : null;
+    if (!s) return;
+    var now = spot(s.ref);
+    if (Math.abs(now.x - s.at.x) <= STILL && Math.abs(now.y - s.at.y) <= STILL) return;
+    disarm();
+    hide();
   }
 
   function boot(config, pending) {
@@ -706,11 +739,14 @@ var SitePreview = (function () {
     on(document, 'pointermove', onMove);
     on(document, 'pointerout', onOut);
     on(document, 'pointerdown', onDown);
+    on(document, 'click', onDown);
     on(document, 'focusin', onFocus);
     on(document, 'focusout', onBlur);
     on(document, 'keydown', onKey);
     on(window, 'scroll', onScroll);
-    window.addEventListener('blur', function () { disarm(); hide(); });
+    ['blur', 'pagehide'].forEach(function (type) {
+      window.addEventListener(type, function () { disarm(); hide(); });
+    });
     if (!pending || !pending.target || !pending.target.isConnected) return;
     if (pending.type === 'focusin') {
       if (document.activeElement === pending.target) onFocus({target: pending.target});

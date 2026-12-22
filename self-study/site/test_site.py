@@ -567,16 +567,55 @@ def check_code_links(pages: dict) -> None:
 def preview_parts_ok(value, limit: int) -> bool:
     """A heading or snippet of the preview data: a string, or a list of strings and {m: TeX, p: plain} formulas."""
     if isinstance(value, str):
-        return 0 < len(value) <= limit
+        return 0 < len(value) <= limit and TEX_MARK.search(value) is None
     if not isinstance(value, list) or not value:
         return False
     for x in value:
         if isinstance(x, dict):
             if set(x) != {"m", "p"} or not x["m"].strip() or not x["p"].strip() or "\\(" in x["m"]:
                 return False
-        elif not isinstance(x, str):
+        elif not isinstance(x, str) or TEX_MARK.search(x):
             return False
     return 0 < len(preview.plain_of(value)) <= limit + 200 and any(isinstance(x, dict) for x in value)
+
+
+TEX_MARK = re.compile(r"\\[()\[\]]")   # a formula cut in two leaves one of its delimiters in the text
+
+
+def check_preview_rules() -> None:
+    """The rules of preview.py on small samples: what a snippet keeps, a slide's lines, the source tables."""
+    def entry(html: str, anchor: str = "a") -> dict | None:
+        return preview.entry(preview.parse(html).ids[anchor], "", OUT)
+
+    for html, wanted in (
+        # blocks that end no sentence stay apart; sub- and superscripts stay, a footnote's mark and a label go
+        (('<section id="a"><h2>제목<a class="snav-anchor" href="#a"></a></h2><p>첫 문장입니다.</p><ul><li>하나</li><li>둘</li></ul>'
+          '<p>e<sup>z</sup>와 x<sub>1</sub><sup><a href="#n1">1</a></sup></p><p class="snip-label">Python 조각</p></section>'),
+         {"h": "제목", "t": "첫 문장입니다. 하나 · 둘 · eᶻ와 x₁"}),
+        # a section's number badge, a formula, code and folded text
+        ('<section id="a"><p class="n">8</p><h2>식</h2><p>합은 \\(a+b\\)입니다.</p><pre>x = 1</pre><details><summary>답</summary>둘</details></section>',
+         {"h": "식", "t": ["합은 ", {"m": "a+b", "p": "a+b"}, "입니다."]}),
+        # a row of a term table: empty cells say nothing
+        ('<table><tr id="a"><td><b>node</b><span class="nb">아직 안 씀</span></td><td><span class="none">없음</span></td><td>프로그램의 단위입니다.</td></tr></table>',
+         {"h": "node", "t": "프로그램의 단위입니다."}),
+        # a fold is named by its summary; a box that waits for its script has nothing to show
+        ('<details id="a"><summary>src/a.py</summary><p>출력을 봅니다.</p></details>', {"h": "src/a.py", "t": "출력을 봅니다."}),
+        ('<figure class="demo" id="a"><p>데모를 불러오는 중입니다.</p></figure>', None),
+    ):
+        found = entry(html)
+        ok(found == wanted, f"preview.entry: {found}, wanted {wanted}")
+    lines = preview.slide_lines("23차시\n23\n제목\n식은 이렇습니다\n\\[\nx = \\frac{1}{2}\n\\]\n끝입니다", ("23차시", "제목"))
+    ok(lines == ["식은 이렇습니다\n", {"m": "x = \\frac{1}{2}", "p": "x = 1/2"}, "\n끝입니다"], f"preview.slide_lines: {lines}")
+    table = preview.table_sources(preview.parse(
+        '<table><tr><th>자료</th><th>무엇에 좋은가</th></tr>'
+        '<tr><td><a href="https://a.example/2">책 이름 2장</a></td><td>정의</td></tr>'
+        '<tr><td>같은 책 <a href="https://a.example/4">4장</a>, <a href="https://a.example/6">6장</a></td><td>계산</td></tr>'
+        '<tr><td><a href="https://b.example/a">Wiki: Norm</a>, <a href="https://b.example/b">Matrix norm</a></td><td>뜻</td></tr></table>'
+        '<table><tr><th>장</th><th>원고</th></tr><tr><td>2권 1장</td><td><a href="https://c.example/1">머신러닝이란</a></td></tr></table>'))
+    ok(table == {"https://a.example/2": {"t": "책 이름 2장", "s": "정의"}, "https://a.example/4": {"t": "책 이름 4장", "s": "계산"},
+                 "https://a.example/6": {"t": "책 이름 6장", "s": "계산"}, "https://b.example/a": {"t": "Wiki: Norm", "s": "뜻"},
+                 "https://b.example/b": {"t": "Wiki: Matrix norm", "s": "뜻"}, "https://c.example/1": {"t": "2권 1장 머신러닝이란"}},
+       f"preview.table_sources: {table}")
 
 
 def check_previews(pages: dict) -> None:
@@ -646,7 +685,8 @@ def check_previews(pages: dict) -> None:
             entries += 1
             ok(anchor in ids, f"{where}: #{anchor} is not an anchor of {page['site_path']}")
             ok(bool(item) and set(item) <= {"h", "t", "f", "s"}, f"{where}: #{anchor}: fields {sorted(item)}")
-            ok(not preview.NO_TARGET.match(anchor), f"{where}: #{anchor} is a code block or a kit anchor")
+            ok(not preview.NO_TARGET.match(anchor) and not (key == pages["site"]["main"] and preview.DECK_CARD.match(anchor)),
+               f"{where}: #{anchor} is a code block, a kit anchor or a deck's card")
             if "h" in item:
                 ok(preview_parts_ok(item["h"], preview.HEADING), f"{where}: #{anchor}: heading")
             if "t" in item:
@@ -658,7 +698,7 @@ def check_previews(pages: dict) -> None:
                    and not fig["s"].startswith("decks/"), f"{where}: #{anchor}: figure {fig}")
     ok(entries > 1500 and figures > 50, f"previews: only {entries} anchors and {figures} figures in the page data")
     outside = json.loads((OUT / "outside.json").read_text(encoding="utf-8"))
-    ok(outside.get("v") == preview.VERSION and len(outside.get("links", {})) > 200, "outside.json: version or size")
+    ok(outside.get("v") == preview.VERSION and len(outside.get("links", {})) > 350, "outside.json: version or size")
     for url, rec in outside.get("links", {}).items():
         ok(url.startswith(("http://", "https://")) and preview.out_key(url) == url and rec.get("t"),
            f"outside.json: {url}")
@@ -804,6 +844,7 @@ def main() -> None:
         check_code_links(pages)
         check_image_boxes(pages)
         check_kb_boxes(pages)
+        check_preview_rules()
         check_previews(pages)
     else:
         ok(False, "out/ missing; run build_site.py")

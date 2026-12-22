@@ -1034,8 +1034,8 @@ table.parts{max-width:640px}
 /*site-preview*/
 (function(){
   'use strict';
-  // Hover previews (site/preview.py): load the module on the first pointer over a link or a picture, or the first
-  // keyboard focus on a link. Nothing on a device without hover, nothing for touch, nothing from a file.
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
   try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
   catch (e) { return; }
   var nav = document.getElementById('site-nav');
@@ -1047,7 +1047,7 @@ table.parts{max-width:640px}
     return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
   }
   function note(e) {
-    if (e.type === 'pointerover') {
+    if (e.type === 'pointermove') {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     } else {
       try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
@@ -1066,18 +1066,20 @@ table.parts{max-width:640px}
     s.onerror = off;
     document.head.appendChild(s);
   }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
   function gone(e) {
     if (!pending) return;
-    if (e.type === 'pointerdown' || !pending.target.contains(e.relatedTarget)) pending = null;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
   }
   function off() {
-    document.removeEventListener('pointerover', note, true);
+    document.removeEventListener('pointermove', note, true);
     document.removeEventListener('focusin', note, true);
     document.removeEventListener('pointerout', gone, true);
     document.removeEventListener('focusout', gone, true);
     document.removeEventListener('pointerdown', gone, true);
   }
-  document.addEventListener('pointerover', note, true);
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
   document.addEventListener('focusin', note, true);
   document.addEventListener('pointerout', gone, true);
   document.addEventListener('focusout', gone, true);

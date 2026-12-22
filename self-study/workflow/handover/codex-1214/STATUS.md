@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T06:08Z
-- now: site:preview runs as a workflow agent (README, STATE, last tests, hover screenshots); next ex:notebooks
+- last update (UTC): 2026-12-22T06:25Z
+- now: ex:notebooks starts
 - question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -18,7 +18,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 |---|---|---|
 | ch11:slam12 | done, reviewed | 2026-12-22T04:42Z: page 510,490 bytes; the independent review (reports/ch11-review.json) decided 45 findings, all fixed; the reason why numbers differ from the slides was wrong before and is now shown by runs (arm64 builds give the slides' numbers, Windows' sin and cos the PC's) |
 | ch13:write | done | 2026-12-22T02:03Z: page byte-identical to the build of 2026-12-15, tests 233 and 8365, check_fig3d and check_page pass, STATE.md written; Korean class names in the figure data go to ch13:check |
-| site:preview | open | cut on 2026-12-15 17:43 KST: README, STATE, last tests left |
+| site:preview | done | 2026-12-22T06:25Z: previews on every page and viewer (Floating UI 1.8.0), faults of timing, place and text fixed; test_site 94,187, test_preview 66; browser checks kept in site/check_preview/ |
 | ex:notebooks | open | cut on 2026-12-15 18:10 KST: last runner checks and records left |
 | ch13:check | open | |
 | preview:check | open | |
@@ -52,3 +52,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The zip is only in this container (/home/user/scratch/served/labcopy) until the branch gh-pages exists. If it is lost, ask the learner to attach it again.
 - 2026-12-22T04:42Z, cloud main session: the review of ch11:slam12 is done (workflow of three agents, 1.95 million tokens, two hours). 45 findings, all stood, all fixed; the largest: the page blamed NumPy's CPU path for the numbers that differ from the slides, and the runs show another cause. The main session then corrected the ICP widget's sentence for a run that hits the iteration limit. For site:join: build_site.py ch11 again.
 - 2026-12-22T04:55Z, cloud main session: the learner's words, passed on by Hermes on the PC, verbatim: "codex-1214 작업을 클라우드 세션에게 줄 것". The run stays with this session and the PC does not continue it; the PC's worktree was checked at 13:54 KST and holds no unpushed commits and no changed tracked files. No new task: the stages go on in the order of HANDOVER.md.
+- 2026-12-22T06:25Z, cloud main session: site:preview done (report saved; 0.70 million tokens). The committed publish_files.json stays the PC's; build_site.py writes this machine's before test_site.py.

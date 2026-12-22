@@ -365,7 +365,8 @@
       const pose = M.matrixPose(S.T), [pos, ang] = M.poseError(S.T, truth), off = pos > 0.1 || ang > 5;
       const state = !S.done ? esc('아직 더 움직일 수 있습니다')
         : esc(S.reason === 'tol' ? `더 움직일 것이 없어 ${S.iter}번 만에 멈췄습니다. ` : '60번을 다 썼습니다(멈춤 조건에는 닿지 못함). ') +
-          (off ? span('bad', '정답이 아닌 자리입니다(가짜 골짜기)') : span('ok', '정답 가까이에 닿았습니다'));
+          (!off ? span('ok', '정답 가까이에 닿았습니다')
+            : span('bad', S.reason === 'tol' ? '정답이 아닌 자리입니다(가짜 골짜기)' : '정답에 닿기 전에 반복이 끝났습니다'));
       ro.innerHTML = esc(`처음 추측 (0.5m, 0m, ${f(wrong.get(), 0)}도) · 반복 ${S.iter}번\n`) +
         esc(`짝 ${P.moved.length}개 가운데 ${P.kept}개를 쓰고 ${P.moved.length - P.kept}개를 버림\n짝 사이 평균 거리 `) + span('hl', `${f(P.mean, 4)}m`) +
         esc(`\n지금까지 찾은 이동 (${f(pose[0], 3)}m, ${f(pose[1], 3)}m), 회전 ${f(pose[2] * RAD, 2)}도\n정답과의 차이: 위치 `) +
