@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T10:51Z
+- last update (UTC): 2026-12-22T11:04Z
 - now: preview:check runs as a workflow agent; next site:join
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
@@ -71,3 +71,10 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - Measured on the PC: the sixteen decks have 1,283 pages, each one picture that fills the page, so no figure can be cut out of the PDF. 12 of 60 random pages hold a figure: about 260 in all (150 to 410). 269 pages name an example file in the bottom line; 145 files of those names are in the course repository's src/ at c2a74f9, so a graph's values can come from a run (not compared yet whether the files are the deck's).
   - Whether the sixteen text decks that are already in the site (1,264 pages) get figures too is being asked; until then it holds for the new decks only. Record: HANDOFF.md, "글로 옮길 수 없는 부분" (302d4c9).
   - Say what it will cost before it starts: it is by far the largest item of the queue.
+- 2026-12-22T11:04Z, cloud main session: the learner's words of 2026-12-22 19:56 KST, passed on by Hermes on the PC, verbatim: "모든 자료를 모든 사이트에 모두 공개". The order of the stages does not change. What it means (Hermes's reading, recorded in HANDOFF.md, f662c9e):
+  - The figures are drawn again for the sixteen text decks that are already in the site (1,264 pages) as well as for the sixteen new ones.
+  - The new decks, the drawn figures and the guide "혼자 푸는 사다리" go into the public copy on GitHub Pages too. Outside claude.ai the guide keeps the progress in the reader's browser only.
+  - The learner will make the site on claude.ai public themselves, after site:publish. No session changes a sharing setting. So what site:publish sends must be right for strangers: no folders of the PC, no address of the class server or of a local server, no sentence that tells the reader not to share. Tell the learner when site:publish is done.
+  - GitHub Pages can be switched on from the PC (its gh is an administrator of the repository). Push gh-pages, write it here, tell the learner.
+  - Stays private: the answer key and its page (the learner is being asked), guide/lessons/, folders named members, .env files, the repositories robotics and hermes-session-sync, the two agent decks of 2026-11-27; names and contact data of people stay out.
+  - Cloud main session's own note: the guide's artifact must not be made public, because its database holds the learner's progress and every visitor would see it. The site's links to it need a word that only the learner can open it, until the public copy of the guide exists.
