@@ -30,6 +30,9 @@ from urllib.parse import unquote
 import nav
 import preview
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "robotics" / "course-index"))
+import gen_data
+
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
 OUT = HERE / "out"
@@ -446,6 +449,14 @@ LEAKS = {
 }
 
 
+def private_names(text: str) -> list[str]:
+    """Where a name of gen_data.PRIVATE_NAMES_SHA256 stands (its neighbourhood, never the name itself)."""
+    size = gen_data.PRIVATE_NAME_LENGTH
+    windows = {run[i:i + size] for run in re.findall(r"[가-힣]{3,}", text) for i in range(len(run) - size + 1)}
+    found = {w for w in windows if hashlib.sha256(w.encode("utf-8")).hexdigest() in gen_data.PRIVATE_NAMES_SHA256}
+    return [text[max(0, m.start() - 40):m.start()] + "(name)" for w in found for m in re.finditer(w, text)]
+
+
 def strings(value: object) -> list[str]:
     """Every string of a JSON value, keys included, as a reader or a script sees it."""
     if isinstance(value, str):
@@ -471,6 +482,7 @@ def check(target: Path, missing: list[str]) -> list[str]:
         for name, pattern in LEAKS.items():
             hits = list(pattern.finditer(text))[:3]
             problems += [f"{rel}: {name}: {text[max(0, m.start() - 40):m.end() + 40]!r}" for m in hits]
+        problems += [f"{rel}: private name: {place!r}" for place in private_names(text)[:3]]
         if path.suffix == ".html":
             ids[rel] = {html.unescape(i) for i in re.findall(r'\s(?:id|name)="([^"]+)"', text)}
             body = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", text, flags=re.DOTALL)
