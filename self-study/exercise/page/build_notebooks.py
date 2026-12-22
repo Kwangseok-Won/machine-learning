@@ -1245,7 +1245,7 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
     web_note = (f" 브라우저에서는 {web['made']}에 돌려서 {web_totals['same']}개입니다." if web["notebooks"] else "")
     sections = [
         (f'<header class="hero"><p class="eyebrow">파이썬 실습 노트북 · 안내</p>\n<h1>파이썬 실습 노트북</h1>\n'
-         f"<p>2026-09-07 첫 수업부터 실습 저장소(exercise)에 남은 Jupyter 노트북 {len(d.notebooks)}개를 모았습니다. "
+         f"<p>2026-09-07 첫 수업부터 <a href=\"https://github.com/Kwangseok-Won/sesac\" target=\"_blank\" rel=\"noopener\">실습 저장소(GitHub)</a>에 남은 Jupyter 노트북 {len(d.notebooks)}개를 모았습니다. 10월 29일과 30일, 11월 3일, 6일, 9일, 10일의 노트북 여섯 개는 공개된 저장소에 아직 없고 이 페이지에만 있습니다. "
          "학습자가 남긴 셀과 저장된 출력을 그대로 보여 주고, 노트북마다 브라우저에서 다시 돌려 볼 수 있습니다.</p>\n"
          "<p>노트북은 크기에 맞춰 다섯 페이지에 나눠 실었습니다. 날짜가 있는 노트북은 날짜순으로 세 페이지에, 날짜가 없는 가변 객체 "
          "실습과 실습 문제 노트북은 주제에 따라 두 페이지에 있습니다. 아래 목록에서 노트북 이름을 누르면 그 노트북으로 갑니다.</p>\n"
@@ -1287,7 +1287,7 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          f"</thead><tbody>{versions}</tbody></table></div>\n"
          + web_run + "<ul>" + "".join(limits) + f"</ul>\n<p>{esc(OTHER_ENGINES)}</p></section>"),
         ('<section class="block"><h2 id="local">내 컴퓨터에서 돌리기</h2>\n'
-         "<p>자습 저장소의 <code>self-study/exercise/env</code> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
+         "<p>이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/self-study/handoff/self-study/exercise/env\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/env</code></a> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
          "<code>uv.lock</code>과 같은 판을 고정한 uv 프로젝트이고, Jupyter와 커널(ipykernel)이 들어 있습니다. 그 폴더의 "
          "README.md에 순서가 있습니다. 줄이면 이렇습니다.</p>\n"
          "<ol><li>실습 저장소의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "
@@ -1305,8 +1305,8 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          f"{web_note}</p>\n"
          f'<div class="tbl"><table><thead><tr><th>결과</th><th class="n">커널</th><th class="n">브라우저</th></tr></thead>'
          f"<tbody>{results}</tbody></table></div>\n"
-         "<p>2026-12-08의 조사와 커널의 결과가 달라진 셀의 까닭은 다음과 같습니다. 셀마다의 기록은 자습 저장소의 "
-         "<code>self-study/exercise/runs/notebooks</code> 폴더에 있습니다.</p>\n"
+         "<p>2026-12-08의 조사와 커널의 결과가 달라진 셀의 까닭은 다음과 같습니다. 셀마다의 기록은 "
+         "이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/main/self-study/exercise/runs/notebooks\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/runs/notebooks</code></a> 폴더에 있습니다.</p>\n"
          f'<div class="tbl"><table><thead><tr><th>까닭</th><th class="n">셀</th></tr></thead><tbody>{why_rows}'
          "</tbody></table></div></section>"),
         ('<section class="block"><h2 id="privacy">가린 것</h2>\n'
