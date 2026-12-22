@@ -17,7 +17,7 @@
 | 손끝과 관절 사이 (2일차 기구학) | https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2 | `robotics/day2/page/` |
 | 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 40개 2,667쪽의 슬라이드 보기와 찾기(26개는 그림과 글, 14개는 글만), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-10 21:06에 판 45) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
 | 깊이 모호성 그림 풀이 (단독 artifact, 2026-12-02. 사이트에도 `depth`로 들어 있음) | https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ | `depth/` |
-| 정답 풀이 (비공개, 사다리에서는 링크하지 않음) | https://claude.ai/code/artifact/b7ede8d2-76a5-4bd5-a5d2-02d4ba908afa | `guide/edge-solutions/` (git 제외) |
+| 정답 풀이 (2026-12-22에 공개하기로 함, 사다리에서는 링크하지 않음) | https://claude.ai/code/artifact/b7ede8d2-76a5-4bd5-a5d2-02d4ba908afa | `guide/edge-solutions/` |
 
 - "혼자 푸는 사다리"는 2026-11-17 11:16에 처음 게시했고, 같은 날 16:17에 검증과 검수를 반영한 2판으로 바꿨습니다. 진행 상황은 계정에 저장됩니다(capabilities `db`, `user`). 2026-12-02 20:25에 수업 진도 12/2에 맞춰 다시 게시했습니다(판 `1796210715-cb8d`, `guide/published.json`의 `guide_version`). 이때부터 `guide/build.py`가 `honja.html`을 문서 한 벌로 씁니다.
 - "꺼내는 순서"는 2026-11-17에 표 제목을 "네 가지 코드의 같은 틀"로 고쳐 3판으로 바꿨습니다.
@@ -1122,8 +1122,11 @@
     - 사다리(`guide/`)도 GitHub Pages에 넣습니다. 지금은 `site/build_pages.py`의 `PRIVATE_KEYS`가 뺍니다. 사다리의 소스는 이 공개 저장소에 이미 있습니다. 진도는 사용자마다 따로 저장되고, claude.ai 밖에서는 읽는 사람의 브라우저(localStorage)에만 저장됩니다(`guide/page_script.js`의 `initCloud`). 그래서 학습자의 진도는 따라가지 않습니다.
     - claude.ai의 사이트도 공개로 바꿉니다. 바꾸는 일은 주인인 학습자가 브라우저에서 페이지의 Share로 합니다(공식 문서 `artifacts.md`). 에이전트는 바꾸지 않습니다.
   - claude.ai 판의 상태: `site/out`에 공개판 빌드의 검사를 돌려 보니 비밀 값, 전자우편 주소, 등록된 사람 이름은 없습니다. PC 폴더 경로 136곳, 강의실 서버와 내 컴퓨터의 서버 주소 189곳, 공유하지 말라는 문장 9곳, 사다리 주소 302곳이 있습니다. 그래서 `site:publish`가 이런 곳을 고친 판을 올린 뒤에 학습자가 공개하는 순서가 좋습니다. 공개한 뒤에는 Claude가 그 페이지를 고치기 전에 대화마다 적어도 한 번 학습자에게 묻습니다(같은 문서).
-  - GitHub Pages 켜기: PC의 `gh`는 이 저장소의 관리자 권한으로 로그인되어 있습니다. `gh-pages` 브랜치가 올라오면 PC에서 켤 수 있습니다. 2026-12-22 20시에는 브랜치도 사이트도 없었습니다(HTTP 404).
-  - 그대로 비공개인 것: 정답 풀이(`guide/edge-solutions/`와 정답 파일. 커밋하지 않는 규칙이 있고 사다리의 답이라서 학습자에게 따로 묻습니다), `guide/lessons/`(프로그래머스 페이지를 저장한 것), `members` 폴더, `.env`, 비공개 저장소 `robotics`와 `hermes-session-sync`. 2026-11-27에 학습자가 뺀 에이전트 특강 두 개도 넣지 않습니다. 사람의 이름과 연락처를 빼는 규칙도 그대로입니다.
+  - 정답 풀이(학습자의 말, 2026-12-22 20:06): "사다리 정답 풀이도 모두 공개할 것". `guide/solutions.py`, `verify.py`, `crosscheck.py`, `edge-solutions/`를 저장소에 넣었습니다. 올리지 않던 까닭은 학습자가 답을 바로 보지 않게 하려는 것이었습니다.
+    - 올리기 전에 PC에서 확인했습니다. 51문제가 저장해 둔 예제 118줄을 모두 통과하고, 35문제는 무작위 입력 300개씩 다른 풀이와 결과가 같습니다. 저장해 둔 문제 페이지와 18글자 넘게 겹치는 곳은 인자 이름과 숫자 나열 네 곳뿐이고 문제 글은 없습니다. 개인 정보, 비밀 값, PC 경로도 없습니다.
+    - 남은 일: 풀이 페이지(`edge-solutions/solutions.html`)를 사이트의 한 페이지로 넣고 GitHub Pages에도 넣습니다. 그 페이지의 "`files/solutions.py` … 함께 올라가 있습니다" 문장은 claude.ai의 단독 페이지에만 맞으므로 고칩니다. 사다리의 문제 옆에는 답으로 가는 링크를 두지 않습니다(`guide/build.py`의 검사 그대로).
+  - GitHub Pages 켜기(학습자의 말, 2026-12-22 20:06): "클라우드 세션이 준비됐다고 알리면 GitHub Pages 켜기". PC의 예약 작업 `machine-learning-pages`(`enable_pages.py`)가 10분마다 `STATUS.md`를 봅니다. `- pages: READY <gh-pages의 커밋>` 한 줄이 있고 그 커밋이 `gh-pages`에 있으면 켭니다. 사이트가 열리면 학습자에게 주소를 알리고 스스로 멈춥니다. PC가 켜져 있을 때만 돕니다. 2026-12-22 20시에는 브랜치도 사이트도 없었습니다(HTTP 404).
+  - 그대로 비공개인 것: `guide/lessons/`(프로그래머스 페이지를 저장한 것), claude.ai의 사다리 페이지(학습자의 진도가 그 페이지의 데이터베이스에 있습니다. 공개판은 GitHub Pages에 따로 둡니다), `members` 폴더, `.env`, 비공개 저장소 `robotics`와 `hermes-session-sync`. 2026-11-27에 학습자가 뺀 에이전트 특강 두 개도 넣지 않습니다. 사람의 이름과 연락처를 빼는 규칙도 그대로입니다.
 
 ## 수업 기록 (2026-12-15부터)
 
@@ -1192,7 +1195,7 @@
   - 긴 대화는 응답 한 번마다 전체 내용을 다시 읽어 사용량이 큽니다. 이어 갈 때는 새 대화에서 이 파일부터 읽습니다.
   - 학습자에게 보이는 결과물을 먼저 내고, 검수와 보완은 그 뒤에 합니다.
 - 사실은 1차 자료(원문, 소스 코드, 실행 결과)로 확인합니다.
-- 정답 풀이 파일(`guide/solutions.py`, `verify.py`, `crosscheck.py`, `lessons/`)은 저장소에 올리지 않습니다.
+- `guide/lessons/`(프로그래머스 페이지를 저장한 것)는 저장소에 올리지 않습니다. 정답 풀이 파일은 2026-12-22부터 학습자의 결정으로 공개입니다.
 - `C:/opt/sesac2026/members`는 다른 수강생 파일이므로 절대 열지 않습니다.
   - 2026-11-24에 이 규칙을 강제하는 장치 둘을 `.claude/settings.json`에 넣었습니다.
   - 훅(hook): PreToolUse 훅 `.claude/hooks/block-members.js`가 이 경로가 적힌 도구 호출을 실행 전에 막습니다. 파일 도구는 경로 칸만, 셸 도구는 명령 전체를 봅니다. 문서 본문에 경로 글자만 적는 Write와 Edit는 막지 않습니다. 경로의 `.`과 `..` 구간(dot segment)은 풀어서 검사합니다.
@@ -1215,14 +1218,14 @@
 
 - claude.ai/code에서 환경 "Default"(Anthropic 클라우드, PC가 꺼져도 돎)를 고르고, 저장소 둘을 붙입니다. 이 저장소와 수업 저장소 `Kwangseok-Won/robotics`(비공개, 읽기만)입니다. 둘은 `/home/user/machine-learning`과 `/home/user/robotics`에 클론됩니다.
 - 처음에 `git fetch origin self-study/handoff && git checkout -B self-study/handoff origin/self-study/handoff`로 작업의 기준 브랜치를 받습니다.
-- `CLAUDE.md`는 PC용입니다. Windows 경로, `$PY`(`C:/opt/sesac/machine-learning/.venv`), headless Edge, `C:/opt/sesac/robotics`의 `.venv`, `tmp/`를 읽는 스크립트, members 훅은 여기에 없습니다. 파이썬은 `python3`로, 강의 저장소는 `/home/user/robotics`로 바꿔 읽습니다. 그 밖의 규칙(한국어 글, 영어 코드, 용어 지침, 정답 풀이 파일)은 그대로 지킵니다.
+- `CLAUDE.md`는 PC용입니다. Windows 경로, `$PY`(`C:/opt/sesac/machine-learning/.venv`), headless Edge, `C:/opt/sesac/robotics`의 `.venv`, `tmp/`를 읽는 스크립트, members 훅은 여기에 없습니다. 파이썬은 `python3`로, 강의 저장소는 `/home/user/robotics`로 바꿔 읽습니다. 그 밖의 규칙(한국어 글, 영어 코드, 용어 지침)은 그대로 지킵니다.
 
 브랜치와 PR 규칙
 
 - 2026-12-22부터 codex-1214를 이어받은 클라우드 세션(소유자는 `workflow/handover/codex-1214/STATUS.md`에 있음)은 `self-study/handoff`에 직접 커밋합니다. 그 밖의 클라우드 세션은 `self-study/handoff`와 `main`에 push하지 않습니다. 작업은 `origin/self-study/handoff`에서 만든 `claude/<주제>` 브랜치에 커밋하고, `self-study/handoff`로 가는 PR을 냅니다(`main`으로 내지 않습니다). 병합은 학습자나 PC 세션이 합니다.
 - PR 병합, 사이트 게시, artifact 변경은 하지 않습니다. 사이트 도구와 게시된 사이트는 codex-1214를 이어받은 세션의 몫입니다(2026-12-22부터).
 - 수업 저장소에는 push하지 않고, PR이나 이슈도 내지 않습니다. 그 스크립트는 제자리에서 돌리지 않고 스크래치 폴더에 복사해 돌립니다.
-- `.claude/`, `.vscode/`, `tmp/`, zip 파일, 정답 풀이 파일, `lessons/`, `web/` 캐시는 커밋하지 않습니다. members 폴더는 열지 않습니다. 저장소가 공개이므로 비밀 값, 전자우편 주소, 사람 이름을 넣지 않습니다.
+- `.claude/`, `.vscode/`, `tmp/`, zip 파일, `lessons/`, `web/` 캐시는 커밋하지 않습니다. members 폴더는 열지 않습니다. 저장소가 공개이므로 비밀 값, 전자우편 주소, 사람 이름을 넣지 않습니다.
 - GitHub은 `gh api`(REST)로만 씁니다. `gh pr` 같은 명령은 막혀 있습니다.
 
 2026-12-15에 확인한 것
@@ -1254,7 +1257,7 @@
 PC가 있어야 하는 일
 
 - 슬라이드 그림 다시 그리기: `gen_decks.py`는 교안 PDF가 모두 있어야 돕니다. 2026-12-22에 여기서 돌리니 수업 저장소에 없는 PDF 여덟 개의 이름을 출력하고 바로 멈췄습니다. Ghostscript도 PC의 경로(`C:/Program Files/gs`)에서만 찾습니다. 그림 폴더 `decks/img/`도 PC에만 있습니다. 같은 그림 198개는 게시된 사이트에 올라가 있습니다.
-- 사다리(guide)의 `make_ladder.py`, `verify.py`, `check_ladder.py`: 정답 풀이 파일과 `lessons/`가 PC에만 있습니다. `check_kakao.py`와 `trainer/gen_traces.py`는 PC의 `tmp/`를 읽습니다.
+- 사다리(guide)의 `make_ladder.py`, `verify.py`, `check_ladder.py`: `lessons/`가 PC에만 있습니다. `check_kakao.py`와 `trainer/gen_traces.py`는 PC의 `tmp/`를 읽습니다.
 - `edge-published/`와 비교하는 일, Windows 전용 환경(`gen_robotics.py --python`)이 필요한 일.
 - ROS 2와 GPU는 여기에도 없습니다. Docker는 명령만 깔려 있고 서버(daemon)가 돌고 있지 않습니다. 서버를 켤 수 있는지는 시험하지 않았습니다.
 

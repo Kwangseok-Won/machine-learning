@@ -24,5 +24,5 @@ Korean terms follow `self-study/hbkb/terms.json`, except where the learner decid
 - Facts on a page come from primary sources: the slides, the manuscript, the class code or a run of it. Read a source to its end before writing down what it says.
 - Built pages and generated JSON are outputs. Change the generator, the template or the content file and rebuild; never edit `self-study/site/out/` or a built page by hand. Each page under `self-study/` has its own build and tests (`CLAUDE.md`, section "self-study/: how the pages are built"); run them.
 - The course repositories (`C:/opt/sesac/robotics`, `C:/opt/sesac/robotics_python`, the exercise repository) are read-only: copy what you need to a scratch folder and run it there.
-- Never open a `members` folder (other students' files), `tmp/` (the learner's personal folder) or `.env` files. Never commit the answer key of the guide (`self-study/.gitignore` lists it), `.claude/` or `.vscode/`.
+- Never open a `members` folder (other students' files), `tmp/` (the learner's personal folder) or `.env` files. Never commit the saved Programmers pages of the guide (`self-study/guide/lessons/`), `.claude/` or `.vscode/`. The guide's answer key is public since 2026-12-22, by the learner's decision ("사다리 정답 풀이도 모두 공개할 것").
 - Work on a branch and propose the change as a pull request into `main`; never force-push.

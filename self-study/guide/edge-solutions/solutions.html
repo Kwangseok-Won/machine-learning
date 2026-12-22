@@ -1,0 +1,688 @@
+<title>정답 풀이</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Orbit&display=swap">
+<style>
+/* Layout: one reading column; each ladder step is a band, each problem a row whose code stays folded until asked. Tokens follow the guide "혼자 푸는 사다리". */
+:root{
+  --ground:#EEF2F3; --cell:#FFFFFF; --ink:#162026; --ink-2:#47545D; --line:#C4CDD2;
+  --accent:#00706B; --accent-soft:#CFE9E6; --key:#A81F5B; --code-bg:#212B31; --code-ink:#E8EDEF;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"Malgun Gothic",monospace;
+  --t-xs:12px; --t-sm:13.5px; --t-md:15.5px; --t-lg:19px; --t-xl:clamp(28px,4.4vw,38px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#11171B; --cell:#1B2329; --ink:#E8EDEF; --ink-2:#A9B6BD; --line:#3A464E;
+    --accent:#55CFC5; --accent-soft:#123A38; --key:#F480AE; --code-bg:#0B1013; --code-ink:#DDE5E8;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#11171B; --cell:#1B2329; --ink:#E8EDEF; --ink-2:#A9B6BD; --line:#3A464E;
+  --accent:#55CFC5; --accent-soft:#123A38; --key:#F480AE; --code-bg:#0B1013; --code-ink:#DDE5E8;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--display);font-weight:400;font-size:var(--t-xl);margin:0;text-wrap:balance;letter-spacing:.01em}
+.lead{margin:6px 0 0;color:var(--ink-2);max-width:62ch}
+.note{background:var(--cell);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:var(--t-sm)}
+.note b{color:var(--key)}
+.note code{font-family:var(--mono);font-size:.95em}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ground);padding-block:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ground)}
+#q{flex:1 1 220px;min-width:0;font:inherit;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+#q:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools button{font:inherit;font-size:var(--t-sm);color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+#hits{font-size:var(--t-sm);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column;gap:32px;width:100%}
+.stage{display:flex;flex-direction:column;gap:10px}
+.stage-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.step{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.stage-head h2{margin:0;font-size:var(--t-lg);font-weight:600;text-wrap:balance}
+.count{margin-left:auto;font-size:var(--t-xs);color:var(--ink-2)}
+.probs{display:flex;flex-direction:column}
+.prob{padding-block:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.row h3{margin:0;font-size:var(--t-md);font-weight:600}
+.lv{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2);min-width:3.2em}
+.tool{font-size:var(--t-xs);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 9px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--t-sm);color:var(--ink-2)}
+.fn{font-family:var(--mono)}
+.meta a{color:var(--accent)}
+.reveal{font:inherit;font-size:var(--t-sm);font-weight:600;color:var(--key);background:transparent;border:1px solid var(--key);border-radius:6px;padding:5px 12px;cursor:pointer}
+.reveal[aria-expanded="true"]{color:var(--ink-2);border-color:var(--line)}
+.code{margin:4px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:6px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4}
+.missing{color:var(--ink-2);font-size:var(--t-sm);margin:0}
+.empty{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<div class="wrap">
+  <header>
+    <h1>정답 풀이</h1>
+    <p class="lead">혼자 푸는 사다리의 51문제 풀이입니다. 11개 단계를 사다리 순서대로 놓았습니다. 먼저 직접 풀어 보고, 막히면 사다리 페이지의 힌트를 본 뒤에 마지막으로 여기를 엽니다.</p>
+  </header>
+  <div class="note">
+    <div><b>문제 본문은 없습니다.</b> 문제는 각 항목의 '문제 열기' 링크로 프로그래머스에서 봅니다.</div>
+    <div>코드는 <code>solutions.py</code>의 함수를 그대로 옮겼습니다. 함수 이름은 <code>s</code>와 문제 번호를 붙인 것입니다. 함수가 쓰는 import 줄과 보조 함수는 코드 위에 함께 붙였습니다.</div>
+    <div>이 페이지에는 <code>files/solutions.py</code>, <code>files/verify.py</code>, <code>files/crosscheck.py</code>가 함께 올라가 있습니다. Claude Code 클라우드 세션은 이 페이지 주소로 세 파일을 받아 <code>crosscheck.py</code>를 돌릴 수 있습니다.</div>
+  </div>
+  <div class="tools">
+    <label for="q" hidden>문제 찾기</label>
+    <input id="q" type="search" placeholder="제목, 번호, 도구로 찾기 (예: 스택, 42586)" autocomplete="off">
+    <button type="button" id="fold">모두 접기</button>
+    <span id="hits" aria-live="polite"></span>
+  </div>
+  <main class="list">
+<section class="stage" data-stage="0"><header class="stage-head"><span class="step">0단계</span><h2>기초 체력 (Lv.0)</h2><span class="count">4문제</span></header><div class="probs"><article class="prob" data-search="120812 최빈값 구하기 딕셔너리 기초 체력 (lv.0) lv.0"><div class="row"><span class="lv">Lv.0</span><h3>최빈값 구하기</h3><span class="tool">딕셔너리</span></div><div class="meta"><span class="fn">s120812</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120812" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-120812" aria-expanded="false" aria-controls="code-120812">풀이 보기</button></div><pre class="code" id="code-120812" hidden><code>def s120812(array):
+    &quot;&quot;&quot;최빈값 구하기&quot;&quot;&quot;
+    counts = {}
+    for x in array:
+        counts[x] = counts.get(x, 0) + 1
+    best = max(counts.values())
+    winners = [x for x, c in counts.items() if c == best]
+    return winners[0] if len(winners) == 1 else -1</code></pre></article><article class="prob" data-search="120853 컨트롤 제트 리스트 기초 체력 (lv.0) lv.0"><div class="row"><span class="lv">Lv.0</span><h3>컨트롤 제트</h3><span class="tool">리스트</span></div><div class="meta"><span class="fn">s120853</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120853" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-120853" aria-expanded="false" aria-controls="code-120853">풀이 보기</button></div><pre class="code" id="code-120853" hidden><code>def s120853(s):
+    &quot;&quot;&quot;컨트롤 제트&quot;&quot;&quot;
+    added = []  # numbers added so far; &quot;Z&quot; takes back the last one
+    for token in s.split():
+        if token == &quot;Z&quot;:
+            added.pop()
+        else:
+            added.append(int(token))
+    return sum(added)</code></pre></article><article class="prob" data-search="120861 캐릭터의 좌표 구현 기초 체력 (lv.0) lv.0"><div class="row"><span class="lv">Lv.0</span><h3>캐릭터의 좌표</h3><span class="tool">구현</span></div><div class="meta"><span class="fn">s120861</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120861" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-120861" aria-expanded="false" aria-controls="code-120861">풀이 보기</button></div><pre class="code" id="code-120861" hidden><code>def s120861(keyinput, board):
+    &quot;&quot;&quot;캐릭터의 좌표&quot;&quot;&quot;
+    moves = {&quot;left&quot;: (-1, 0), &quot;right&quot;: (1, 0), &quot;up&quot;: (0, 1), &quot;down&quot;: (0, -1)}
+    max_x, max_y = board[0] // 2, board[1] // 2
+    x = y = 0
+    for key in keyinput:
+        dx, dy = moves[key]
+        nx, ny = x + dx, y + dy
+        if -max_x &lt;= nx &lt;= max_x and -max_y &lt;= ny &lt;= max_y:
+            x, y = nx, ny
+    return [x, y]</code></pre></article><article class="prob" data-search="120866 안전지대 2차원 리스트 기초 체력 (lv.0) lv.0"><div class="row"><span class="lv">Lv.0</span><h3>안전지대</h3><span class="tool">2차원 리스트</span></div><div class="meta"><span class="fn">s120866</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/120866" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-120866" aria-expanded="false" aria-controls="code-120866">풀이 보기</button></div><pre class="code" id="code-120866" hidden><code>def s120866(board):
+    &quot;&quot;&quot;안전지대&quot;&quot;&quot;
+    n = len(board)
+    danger = set()
+    for r in range(n):
+        for c in range(n):
+            if board[r][c] == 1:
+                for dr in (-1, 0, 1):
+                    for dc in (-1, 0, 1):
+                        nr, nc = r + dr, c + dc
+                        if 0 &lt;= nr &lt; n and 0 &lt;= nc &lt; n:
+                            danger.add((nr, nc))
+    return n * n - len(danger)</code></pre></article></div></section>
+<section class="stage" data-stage="1"><header class="stage-head"><span class="step">1단계</span><h2>Kit의 Lv.1 일곱 문제</h2><span class="count">7문제</span></header><div class="probs"><article class="prob" data-search="12906 같은 숫자는 싫어 스택 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>같은 숫자는 싫어</h3><span class="tool">스택</span></div><div class="meta"><span class="fn">s12906</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12906" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12906" aria-expanded="false" aria-controls="code-12906">풀이 보기</button></div><pre class="code" id="code-12906" hidden><code>def s12906(arr):
+    &quot;&quot;&quot;같은 숫자는 싫어&quot;&quot;&quot;
+    out = []
+    for x in arr:
+        if not out or out[-1] != x:
+            out.append(x)
+    return out</code></pre></article><article class="prob" data-search="1845 폰켓몬 집합 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>폰켓몬</h3><span class="tool">집합</span></div><div class="meta"><span class="fn">s1845</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/1845" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-1845" aria-expanded="false" aria-controls="code-1845">풀이 보기</button></div><pre class="code" id="code-1845" hidden><code>def s1845(nums):
+    &quot;&quot;&quot;폰켓몬&quot;&quot;&quot;
+    return min(len(set(nums)), len(nums) // 2)</code></pre></article><article class="prob" data-search="42576 완주하지 못한 선수 딕셔너리 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>완주하지 못한 선수</h3><span class="tool">딕셔너리</span></div><div class="meta"><span class="fn">s42576</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42576" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42576" aria-expanded="false" aria-controls="code-42576">풀이 보기</button></div><pre class="code" id="code-42576" hidden><code>def s42576(participant, completion):
+    &quot;&quot;&quot;완주하지 못한 선수&quot;&quot;&quot;
+    counts = {}
+    for name in participant:
+        counts[name] = counts.get(name, 0) + 1
+    for name in completion:
+        counts[name] -= 1
+    for name, c in counts.items():
+        if c &gt; 0:
+            return name
+    return None</code></pre></article><article class="prob" data-search="42748 k번째수 정렬 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>K번째수</h3><span class="tool">정렬</span></div><div class="meta"><span class="fn">s42748</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42748" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42748" aria-expanded="false" aria-controls="code-42748">풀이 보기</button></div><pre class="code" id="code-42748" hidden><code>def s42748(array, commands):
+    &quot;&quot;&quot;K번째수&quot;&quot;&quot;
+    return [sorted(array[i - 1:j])[k - 1] for i, j, k in commands]</code></pre></article><article class="prob" data-search="86491 최소직사각형 구현 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>최소직사각형</h3><span class="tool">구현</span></div><div class="meta"><span class="fn">s86491</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/86491" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-86491" aria-expanded="false" aria-controls="code-86491">풀이 보기</button></div><pre class="code" id="code-86491" hidden><code>def s86491(sizes):
+    &quot;&quot;&quot;최소직사각형&quot;&quot;&quot;
+    long_side = max(max(w, h) for w, h in sizes)
+    short_side = max(min(w, h) for w, h in sizes)
+    return long_side * short_side</code></pre></article><article class="prob" data-search="42840 모의고사 완전탐색 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>모의고사</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s42840</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42840" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42840" aria-expanded="false" aria-controls="code-42840">풀이 보기</button></div><pre class="code" id="code-42840" hidden><code>def s42840(answers):
+    &quot;&quot;&quot;모의고사&quot;&quot;&quot;
+    patterns = [[1, 2, 3, 4, 5], [2, 1, 2, 3, 2, 4, 2, 5], [3, 3, 1, 1, 2, 2, 4, 4, 5, 5]]
+    scores = [0, 0, 0]
+    for i, a in enumerate(answers):
+        for p, pattern in enumerate(patterns):
+            if pattern[i % len(pattern)] == a:
+                scores[p] += 1
+    top = max(scores)
+    return [p + 1 for p in range(3) if scores[p] == top]</code></pre></article><article class="prob" data-search="42862 체육복 탐욕법 kit의 lv.1 일곱 문제 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>체육복</h3><span class="tool">탐욕법</span></div><div class="meta"><span class="fn">s42862</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42862" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42862" aria-expanded="false" aria-controls="code-42862">풀이 보기</button></div><pre class="code" id="code-42862" hidden><code>def s42862(n, lost, reserve):
+    &quot;&quot;&quot;체육복&quot;&quot;&quot;
+    need = set(lost) - set(reserve)
+    spare = set(reserve) - set(lost)
+    for r in sorted(spare):
+        if r - 1 in need:
+            need.remove(r - 1)
+        elif r + 1 in need:
+            need.remove(r + 1)
+    return n - len(need)</code></pre></article></div></section>
+<section class="stage" data-stage="2"><header class="stage-head"><span class="step">2단계</span><h2>첫 Lv.2 여섯 문제</h2><span class="count">6문제</span></header><div class="probs"><article class="prob" data-search="12939 최댓값과 최솟값 문자열 첫 lv.2 여섯 문제 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>최댓값과 최솟값</h3><span class="tool">문자열</span></div><div class="meta"><span class="fn">s12939</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12939" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12939" aria-expanded="false" aria-controls="code-12939">풀이 보기</button></div><pre class="code" id="code-12939" hidden><code>def s12939(s):
+    &quot;&quot;&quot;최댓값과 최솟값&quot;&quot;&quot;
+    nums = [int(tok) for tok in s.split()]
+    return &quot;%d %d&quot; % (min(nums), max(nums))</code></pre></article><article class="prob" data-search="12951 jadencase 문자열 만들기 문자열 첫 lv.2 여섯 문제 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>JadenCase 문자열 만들기</h3><span class="tool">문자열</span></div><div class="meta"><span class="fn">s12951</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12951" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12951" aria-expanded="false" aria-controls="code-12951">풀이 보기</button></div><pre class="code" id="code-12951" hidden><code>def s12951(s):
+    &quot;&quot;&quot;JadenCase 문자열 만들기&quot;&quot;&quot;
+    out = []
+    word_start = True
+    for ch in s:
+        if ch == &quot; &quot;:
+            out.append(ch)
+            word_start = True
+        elif word_start:
+            out.append(ch.upper())
+            word_start = False
+        else:
+            out.append(ch.lower())
+    return &quot;&quot;.join(out)</code></pre></article><article class="prob" data-search="70129 이진 변환 반복하기 문자열 첫 lv.2 여섯 문제 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>이진 변환 반복하기</h3><span class="tool">문자열</span></div><div class="meta"><span class="fn">s70129</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/70129" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-70129" aria-expanded="false" aria-controls="code-70129">풀이 보기</button></div><pre class="code" id="code-70129" hidden><code>def s70129(s):
+    &quot;&quot;&quot;이진 변환 반복하기&quot;&quot;&quot;
+    rounds = zeros = 0
+    while s != &quot;1&quot;:
+        ones = s.count(&quot;1&quot;)
+        zeros += len(s) - ones
+        s = bin(ones)[2:]
+        rounds += 1
+    return [rounds, zeros]</code></pre></article><article class="prob" data-search="12924 숫자의 표현 완전탐색 첫 lv.2 여섯 문제 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>숫자의 표현</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s12924</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12924" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12924" aria-expanded="false" aria-controls="code-12924">풀이 보기</button></div><pre class="code" id="code-12924" hidden><code>def s12924(n):
+    &quot;&quot;&quot;숫자의 표현&quot;&quot;&quot;
+    count = 0
+    for start in range(1, n + 1):
+        total = 0
+        k = start
+        while total &lt; n:
+            total += k
+            k += 1
+        if total == n:
+            count += 1
+    return count</code></pre></article><article class="prob" data-search="12911 다음 큰 숫자 완전탐색 첫 lv.2 여섯 문제 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>다음 큰 숫자</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s12911</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12911" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12911" aria-expanded="false" aria-controls="code-12911">풀이 보기</button></div><pre class="code" id="code-12911" hidden><code>def s12911(n):
+    &quot;&quot;&quot;다음 큰 숫자&quot;&quot;&quot;
+    ones = bin(n).count(&quot;1&quot;)
+    m = n + 1
+    while bin(m).count(&quot;1&quot;) != ones:
+        m += 1
+    return m</code></pre></article><article class="prob" data-search="12941 최솟값 만들기 정렬 첫 lv.2 여섯 문제 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>최솟값 만들기</h3><span class="tool">정렬</span></div><div class="meta"><span class="fn">s12941</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12941" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12941" aria-expanded="false" aria-controls="code-12941">풀이 보기</button></div><pre class="code" id="code-12941" hidden><code>def s12941(A, B):
+    &quot;&quot;&quot;최솟값 만들기&quot;&quot;&quot;
+    return sum(a * b for a, b in zip(sorted(A), sorted(B, reverse=True)))</code></pre></article></div></section>
+<section class="stage" data-stage="3"><header class="stage-head"><span class="step">3단계</span><h2>딕셔너리와 집합</h2><span class="count">3문제</span></header><div class="probs"><article class="prob" data-search="138476 귤 고르기 딕셔너리 딕셔너리와 집합 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>귤 고르기</h3><span class="tool">딕셔너리</span></div><div class="meta"><span class="fn">s138476</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/138476" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-138476" aria-expanded="false" aria-controls="code-138476">풀이 보기</button></div><pre class="code" id="code-138476" hidden><code>def s138476(k, tangerine):
+    &quot;&quot;&quot;귤 고르기&quot;&quot;&quot;
+    counts = {}
+    for size in tangerine:
+        counts[size] = counts.get(size, 0) + 1
+    kinds = 0
+    for c in sorted(counts.values(), reverse=True):
+        k -= c
+        kinds += 1
+        if k &lt;= 0:
+            break
+    return kinds</code></pre></article><article class="prob" data-search="42577 전화번호 목록 집합 딕셔너리와 집합 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>전화번호 목록</h3><span class="tool">집합</span></div><div class="meta"><span class="fn">s42577</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42577" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42577" aria-expanded="false" aria-controls="code-42577">풀이 보기</button></div><pre class="code" id="code-42577" hidden><code>def s42577(phone_book):
+    &quot;&quot;&quot;전화번호 목록&quot;&quot;&quot;
+    numbers = set(phone_book)
+    for number in phone_book:
+        for i in range(1, len(number)):
+            if number[:i] in numbers:
+                return False
+    return True</code></pre></article><article class="prob" data-search="42578 의상 딕셔너리 딕셔너리와 집합 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>의상</h3><span class="tool">딕셔너리</span></div><div class="meta"><span class="fn">s42578</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42578" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42578" aria-expanded="false" aria-controls="code-42578">풀이 보기</button></div><pre class="code" id="code-42578" hidden><code>def s42578(clothes):
+    &quot;&quot;&quot;의상&quot;&quot;&quot;
+    counts = {}
+    for _name, kind in clothes:
+        counts[kind] = counts.get(kind, 0) + 1
+    answer = 1
+    for c in counts.values():
+        answer *= c + 1
+    return answer - 1</code></pre></article></div></section>
+<section class="stage" data-stage="4"><header class="stage-head"><span class="step">4단계</span><h2>정렬</h2><span class="count">3문제</span></header><div class="probs"><article class="prob" data-search="12915 문자열 내 마음대로 정렬하기 정렬 정렬 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>문자열 내 마음대로 정렬하기</h3><span class="tool">정렬</span></div><div class="meta"><span class="fn">s12915</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12915" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12915" aria-expanded="false" aria-controls="code-12915">풀이 보기</button></div><pre class="code" id="code-12915" hidden><code>def s12915(strings, n):
+    &quot;&quot;&quot;문자열 내 마음대로 정렬하기&quot;&quot;&quot;
+    return sorted(strings, key=lambda s: (s[n], s))</code></pre></article><article class="prob" data-search="42746 가장 큰 수 정렬 정렬 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>가장 큰 수</h3><span class="tool">정렬</span></div><div class="meta"><span class="fn">s42746</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42746" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42746" aria-expanded="false" aria-controls="code-42746">풀이 보기</button></div><pre class="code" id="code-42746" hidden><code>from functools import cmp_to_key
+
+
+def s42746(numbers):
+    &quot;&quot;&quot;가장 큰 수&quot;&quot;&quot;
+    def compare(a, b):
+        if a + b &gt; b + a:
+            return -1
+        if a + b &lt; b + a:
+            return 1
+        return 0
+
+    texts = sorted((str(v) for v in numbers), key=cmp_to_key(compare))
+    if texts[0] == &quot;0&quot;:
+        return &quot;0&quot;
+    return &quot;&quot;.join(texts)</code></pre></article><article class="prob" data-search="42747 h-index 정렬 정렬 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>H-Index</h3><span class="tool">정렬</span></div><div class="meta"><span class="fn">s42747</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42747" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42747" aria-expanded="false" aria-controls="code-42747">풀이 보기</button></div><pre class="code" id="code-42747" hidden><code>def s42747(citations):
+    &quot;&quot;&quot;H-Index&quot;&quot;&quot;
+    h = 0
+    for i, c in enumerate(sorted(citations, reverse=True), 1):
+        if c &gt;= i:
+            h = i
+        else:
+            break
+    return h</code></pre></article></div></section>
+<section class="stage" data-stage="5"><header class="stage-head"><span class="step">5단계</span><h2>스택</h2><span class="count">5문제</span></header><div class="probs"><article class="prob" data-search="12909 올바른 괄호 스택 스택 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>올바른 괄호</h3><span class="tool">스택</span></div><div class="meta"><span class="fn">s12909</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12909" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12909" aria-expanded="false" aria-controls="code-12909">풀이 보기</button></div><pre class="code" id="code-12909" hidden><code>def s12909(s):
+    &quot;&quot;&quot;올바른 괄호&quot;&quot;&quot;
+    open_count = 0
+    for ch in s:
+        if ch == &quot;(&quot;:
+            open_count += 1
+        else:
+            if open_count == 0:
+                return False
+            open_count -= 1
+    return open_count == 0</code></pre></article><article class="prob" data-search="12973 짝지어 제거하기 스택 스택 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>짝지어 제거하기</h3><span class="tool">스택</span></div><div class="meta"><span class="fn">s12973</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12973" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12973" aria-expanded="false" aria-controls="code-12973">풀이 보기</button></div><pre class="code" id="code-12973" hidden><code>def s12973(s):
+    &quot;&quot;&quot;짝지어 제거하기&quot;&quot;&quot;
+    stack = []
+    for ch in s:
+        if stack and stack[-1] == ch:
+            stack.pop()
+        else:
+            stack.append(ch)
+    return 0 if stack else 1</code></pre></article><article class="prob" data-search="76502 괄호 회전하기 스택 스택 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>괄호 회전하기</h3><span class="tool">스택</span></div><div class="meta"><span class="fn">s76502</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/76502" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-76502" aria-expanded="false" aria-controls="code-76502">풀이 보기</button></div><pre class="code" id="code-76502" hidden><code>def s76502(s):
+    &quot;&quot;&quot;괄호 회전하기&quot;&quot;&quot;
+    opener = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
+
+    def ok(text):
+        stack = []
+        for ch in text:
+            if ch in opener:
+                if not stack or stack[-1] != opener[ch]:
+                    return False
+                stack.pop()
+            else:
+                stack.append(ch)
+        return not stack
+
+    return sum(1 for i in range(len(s)) if ok(s[i:] + s[:i]))</code></pre></article><article class="prob" data-search="154539 뒤에 있는 큰 수 찾기 스택 스택 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>뒤에 있는 큰 수 찾기</h3><span class="tool">스택</span></div><div class="meta"><span class="fn">s154539</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/154539" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-154539" aria-expanded="false" aria-controls="code-154539">풀이 보기</button></div><pre class="code" id="code-154539" hidden><code>def s154539(numbers):
+    &quot;&quot;&quot;뒤에 있는 큰 수 찾기&quot;&quot;&quot;
+    answer = [-1] * len(numbers)
+    stack = []  # indexes still waiting for a bigger number
+    for i, v in enumerate(numbers):
+        while stack and numbers[stack[-1]] &lt; v:
+            answer[stack.pop()] = v
+        stack.append(i)
+    return answer</code></pre></article><article class="prob" data-search="42584 주식가격 스택 스택 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>주식가격</h3><span class="tool">스택</span></div><div class="meta"><span class="fn">s42584</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42584" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42584" aria-expanded="false" aria-controls="code-42584">풀이 보기</button></div><pre class="code" id="code-42584" hidden><code>def s42584(prices):
+    &quot;&quot;&quot;주식가격&quot;&quot;&quot;
+    n = len(prices)
+    answer = [0] * n
+    stack = []  # indexes whose price has not dropped yet
+    for i, p in enumerate(prices):
+        while stack and prices[stack[-1]] &gt; p:
+            j = stack.pop()
+            answer[j] = i - j
+        stack.append(i)
+    for j in stack:
+        answer[j] = n - 1 - j
+    return answer</code></pre></article></div></section>
+<section class="stage" data-stage="6"><header class="stage-head"><span class="step">6단계</span><h2>큐와 시뮬레이션</h2><span class="count">4문제</span></header><div class="probs"><article class="prob" data-search="159994 카드 뭉치 큐 큐와 시뮬레이션 lv.1"><div class="row"><span class="lv">Lv.1</span><h3>카드 뭉치</h3><span class="tool">큐</span></div><div class="meta"><span class="fn">s159994</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/159994" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-159994" aria-expanded="false" aria-controls="code-159994">풀이 보기</button></div><pre class="code" id="code-159994" hidden><code>def s159994(cards1, cards2, goal):
+    &quot;&quot;&quot;카드 뭉치&quot;&quot;&quot;
+    i = j = 0
+    for word in goal:
+        if i &lt; len(cards1) and cards1[i] == word:
+            i += 1
+        elif j &lt; len(cards2) and cards2[j] == word:
+            j += 1
+        else:
+            return &quot;No&quot;
+    return &quot;Yes&quot;</code></pre></article><article class="prob" data-search="42586 기능개발 큐 큐와 시뮬레이션 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>기능개발</h3><span class="tool">큐</span></div><div class="meta"><span class="fn">s42586</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42586" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42586" aria-expanded="false" aria-controls="code-42586">풀이 보기</button></div><pre class="code" id="code-42586" hidden><code>def s42586(progresses, speeds):
+    &quot;&quot;&quot;기능개발&quot;&quot;&quot;
+    answer = []
+    release_day = 0
+    for p, sp in zip(progresses, speeds):
+        day = -((p - 100) // sp)  # ceil((100 - p) / sp)
+        if day &gt; release_day:
+            answer.append(1)
+            release_day = day
+        else:
+            answer[-1] += 1
+    return answer</code></pre></article><article class="prob" data-search="42587 프로세스 큐 큐와 시뮬레이션 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>프로세스</h3><span class="tool">큐</span></div><div class="meta"><span class="fn">s42587</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42587" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42587" aria-expanded="false" aria-controls="code-42587">풀이 보기</button></div><pre class="code" id="code-42587" hidden><code>from collections import deque
+
+
+def s42587(priorities, location):
+    &quot;&quot;&quot;프로세스&quot;&quot;&quot;
+    queue = deque((p, i) for i, p in enumerate(priorities))
+    order = 0
+    while queue:
+        p, i = queue.popleft()
+        if any(p &lt; q for q, _ in queue):
+            queue.append((p, i))
+        else:
+            order += 1
+            if i == location:
+                return order
+    return None</code></pre></article><article class="prob" data-search="42583 다리를 지나는 트럭 큐 큐와 시뮬레이션 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>다리를 지나는 트럭</h3><span class="tool">큐</span></div><div class="meta"><span class="fn">s42583</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42583" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42583" aria-expanded="false" aria-controls="code-42583">풀이 보기</button></div><pre class="code" id="code-42583" hidden><code>from collections import deque
+
+
+def s42583(bridge_length, weight, truck_weights):
+    &quot;&quot;&quot;다리를 지나는 트럭&quot;&quot;&quot;
+    bridge = deque([0] * bridge_length)  # one slot per unit of bridge
+    waiting = deque(truck_weights)
+    on_bridge = 0
+    time = 0
+    while waiting:
+        time += 1
+        on_bridge -= bridge.popleft()
+        if on_bridge + waiting[0] &lt;= weight:
+            truck = waiting.popleft()
+            bridge.append(truck)
+            on_bridge += truck
+        else:
+            bridge.append(0)
+    return time + bridge_length</code></pre></article></div></section>
+<section class="stage" data-stage="7"><header class="stage-head"><span class="step">7단계</span><h2>BFS와 DFS</h2><span class="count">6문제</span></header><div class="probs"><article class="prob" data-search="1844 게임 맵 최단거리 bfs bfs와 dfs lv.2"><div class="row"><span class="lv">Lv.2</span><h3>게임 맵 최단거리</h3><span class="tool">BFS</span></div><div class="meta"><span class="fn">s1844</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/1844" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-1844" aria-expanded="false" aria-controls="code-1844">풀이 보기</button></div><pre class="code" id="code-1844" hidden><code>from collections import deque
+
+
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def s1844(maps):
+    &quot;&quot;&quot;게임 맵 최단거리&quot;&quot;&quot;
+    n, m = len(maps), len(maps[0])
+    dist = [[0] * m for _ in range(n)]
+    dist[0][0] = 1
+    queue = deque([(0, 0)])
+    while queue:
+        r, c = queue.popleft()
+        if (r, c) == (n - 1, m - 1):
+            return dist[r][c]
+        for dr, dc in DIRS:
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; n and 0 &lt;= nc &lt; m and maps[nr][nc] == 1 and dist[nr][nc] == 0:
+                dist[nr][nc] = dist[r][c] + 1
+                queue.append((nr, nc))
+    return -1</code></pre></article><article class="prob" data-search="154540 무인도 여행 bfs bfs와 dfs lv.2"><div class="row"><span class="lv">Lv.2</span><h3>무인도 여행</h3><span class="tool">BFS</span></div><div class="meta"><span class="fn">s154540</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/154540" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-154540" aria-expanded="false" aria-controls="code-154540">풀이 보기</button></div><pre class="code" id="code-154540" hidden><code>from collections import deque
+
+
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def s154540(maps):
+    &quot;&quot;&quot;무인도 여행&quot;&quot;&quot;
+    n, m = len(maps), len(maps[0])
+    seen = [[False] * m for _ in range(n)]
+    totals = []
+    for sr in range(n):
+        for sc in range(m):
+            if maps[sr][sc] == &quot;X&quot; or seen[sr][sc]:
+                continue
+            seen[sr][sc] = True
+            queue = deque([(sr, sc)])
+            total = 0
+            while queue:
+                r, c = queue.popleft()
+                total += int(maps[r][c])
+                for dr, dc in DIRS:
+                    nr, nc = r + dr, c + dc
+                    if 0 &lt;= nr &lt; n and 0 &lt;= nc &lt; m and maps[nr][nc] != &quot;X&quot; and not seen[nr][nc]:
+                        seen[nr][nc] = True
+                        queue.append((nr, nc))
+            totals.append(total)
+    return sorted(totals) if totals else [-1]</code></pre></article><article class="prob" data-search="159993 미로 탈출 bfs bfs와 dfs lv.2"><div class="row"><span class="lv">Lv.2</span><h3>미로 탈출</h3><span class="tool">BFS</span></div><div class="meta"><span class="fn">s159993</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/159993" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-159993" aria-expanded="false" aria-controls="code-159993">풀이 보기</button></div><pre class="code" id="code-159993" hidden><code>from collections import deque
+
+
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def _steps(maps, start, goal):
+    &quot;&quot;&quot;Fewest moves between two cells of a grid of strings where &quot;X&quot; is a wall.&quot;&quot;&quot;
+    n, m = len(maps), len(maps[0])
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        r, c = queue.popleft()
+        if (r, c) == goal:
+            return dist[(r, c)]
+        for dr, dc in DIRS:
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; n and 0 &lt;= nc &lt; m and maps[nr][nc] != &quot;X&quot; and (nr, nc) not in dist:
+                dist[(nr, nc)] = dist[(r, c)] + 1
+                queue.append((nr, nc))
+    return -1
+
+
+def s159993(maps):
+    &quot;&quot;&quot;미로 탈출&quot;&quot;&quot;
+    where = {}
+    for r, row in enumerate(maps):
+        for c, ch in enumerate(row):
+            if ch in &quot;SLE&quot;:
+                where[ch] = (r, c)
+    to_lever = _steps(maps, where[&quot;S&quot;], where[&quot;L&quot;])
+    if to_lever == -1:
+        return -1
+    to_exit = _steps(maps, where[&quot;L&quot;], where[&quot;E&quot;])
+    if to_exit == -1:
+        return -1
+    return to_lever + to_exit</code></pre></article><article class="prob" data-search="154538 숫자 변환하기 bfs bfs와 dfs lv.2"><div class="row"><span class="lv">Lv.2</span><h3>숫자 변환하기</h3><span class="tool">BFS</span></div><div class="meta"><span class="fn">s154538</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/154538" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-154538" aria-expanded="false" aria-controls="code-154538">풀이 보기</button></div><pre class="code" id="code-154538" hidden><code>from collections import deque
+
+
+def s154538(x, y, n):
+    &quot;&quot;&quot;숫자 변환하기&quot;&quot;&quot;
+    dist = {x: 0}
+    queue = deque([x])
+    while queue:
+        v = queue.popleft()
+        if v == y:
+            return dist[v]
+        for nv in (v + n, v * 2, v * 3):
+            if nv &lt;= y and nv not in dist:
+                dist[nv] = dist[v] + 1
+                queue.append(nv)
+    return -1</code></pre></article><article class="prob" data-search="169199 리코쳇 로봇 bfs bfs와 dfs lv.2"><div class="row"><span class="lv">Lv.2</span><h3>리코쳇 로봇</h3><span class="tool">BFS</span></div><div class="meta"><span class="fn">s169199</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/169199" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-169199" aria-expanded="false" aria-controls="code-169199">풀이 보기</button></div><pre class="code" id="code-169199" hidden><code>from collections import deque
+
+
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def s169199(board):
+    &quot;&quot;&quot;리코쳇 로봇&quot;&quot;&quot;
+    n, m = len(board), len(board[0])
+    start = goal = None
+    for r in range(n):
+        for c in range(m):
+            if board[r][c] == &quot;R&quot;:
+                start = (r, c)
+            elif board[r][c] == &quot;G&quot;:
+                goal = (r, c)
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        r, c = queue.popleft()
+        if (r, c) == goal:
+            return dist[(r, c)]
+        for dr, dc in DIRS:
+            nr, nc = r, c
+            while 0 &lt;= nr + dr &lt; n and 0 &lt;= nc + dc &lt; m and board[nr + dr][nc + dc] != &quot;D&quot;:
+                nr += dr
+                nc += dc
+            if (nr, nc) not in dist:
+                dist[(nr, nc)] = dist[(r, c)] + 1
+                queue.append((nr, nc))
+    return -1</code></pre></article><article class="prob" data-search="43165 타겟 넘버 dfs bfs와 dfs lv.2"><div class="row"><span class="lv">Lv.2</span><h3>타겟 넘버</h3><span class="tool">DFS</span></div><div class="meta"><span class="fn">s43165</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/43165" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-43165" aria-expanded="false" aria-controls="code-43165">풀이 보기</button></div><pre class="code" id="code-43165" hidden><code>def s43165(numbers, target):
+    &quot;&quot;&quot;타겟 넘버&quot;&quot;&quot;
+    def dfs(i, total):
+        if i == len(numbers):
+            return 1 if total == target else 0
+        return dfs(i + 1, total + numbers[i]) + dfs(i + 1, total - numbers[i])
+
+    return dfs(0, 0)</code></pre></article></div></section>
+<section class="stage" data-stage="8"><header class="stage-head"><span class="step">8단계</span><h2>완전탐색</h2><span class="count">5문제</span></header><div class="probs"><article class="prob" data-search="42842 카펫 완전탐색 완전탐색 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>카펫</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s42842</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42842" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42842" aria-expanded="false" aria-controls="code-42842">풀이 보기</button></div><pre class="code" id="code-42842" hidden><code>def s42842(brown, yellow):
+    &quot;&quot;&quot;카펫&quot;&quot;&quot;
+    total = brown + yellow
+    for h in range(3, int(total ** 0.5) + 1):
+        if total % h == 0:
+            w = total // h
+            if (w - 2) * (h - 2) == yellow:
+                return [w, h]
+    return None</code></pre></article><article class="prob" data-search="42839 소수 찾기 완전탐색 완전탐색 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>소수 찾기</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s42839</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42839" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42839" aria-expanded="false" aria-controls="code-42839">풀이 보기</button></div><pre class="code" id="code-42839" hidden><code>from itertools import permutations, product
+
+
+def _is_prime(v):
+    if v &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= v:
+        if v % d == 0:
+            return False
+        d += 1
+    return True
+
+
+def s42839(numbers):
+    &quot;&quot;&quot;소수 찾기&quot;&quot;&quot;
+    made = set()
+    for length in range(1, len(numbers) + 1):
+        for p in permutations(numbers, length):
+            made.add(int(&quot;&quot;.join(p)))
+    return sum(1 for v in made if _is_prime(v))</code></pre></article><article class="prob" data-search="87946 피로도 완전탐색 완전탐색 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>피로도</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s87946</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/87946" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-87946" aria-expanded="false" aria-controls="code-87946">풀이 보기</button></div><pre class="code" id="code-87946" hidden><code>from itertools import permutations, product
+
+
+def s87946(k, dungeons):
+    &quot;&quot;&quot;피로도&quot;&quot;&quot;
+    best = 0
+    for order in permutations(dungeons):
+        left = k
+        count = 0
+        for need, cost in order:
+            if left &gt;= need:
+                left -= cost
+                count += 1
+        best = max(best, count)
+    return best</code></pre></article><article class="prob" data-search="84512 모음사전 완전탐색 완전탐색 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>모음사전</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s84512</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/84512" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-84512" aria-expanded="false" aria-controls="code-84512">풀이 보기</button></div><pre class="code" id="code-84512" hidden><code>from itertools import permutations, product
+
+
+def s84512(word):
+    &quot;&quot;&quot;모음사전&quot;&quot;&quot;
+    words = []
+    for length in range(1, 6):
+        for p in product(&quot;AEIOU&quot;, repeat=length):
+            words.append(&quot;&quot;.join(p))
+    words.sort()
+    return words.index(word) + 1</code></pre></article><article class="prob" data-search="86971 전력망을 둘로 나누기 완전탐색 완전탐색 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>전력망을 둘로 나누기</h3><span class="tool">완전탐색</span></div><div class="meta"><span class="fn">s86971</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/86971" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-86971" aria-expanded="false" aria-controls="code-86971">풀이 보기</button></div><pre class="code" id="code-86971" hidden><code>from collections import deque
+
+
+def s86971(n, wires):
+    &quot;&quot;&quot;전력망을 둘로 나누기&quot;&quot;&quot;
+    best = n
+    for skip in range(len(wires)):
+        graph = {v: [] for v in range(1, n + 1)}
+        for idx, (a, b) in enumerate(wires):
+            if idx != skip:
+                graph[a].append(b)
+                graph[b].append(a)
+        seen = {1}
+        queue = deque([1])
+        while queue:
+            v = queue.popleft()
+            for w in graph[v]:
+                if w not in seen:
+                    seen.add(w)
+                    queue.append(w)
+        best = min(best, abs(n - 2 * len(seen)))
+    return best</code></pre></article></div></section>
+<section class="stage" data-stage="9"><header class="stage-head"><span class="step">9단계</span><h2>힙과 탐욕법</h2><span class="count">4문제</span></header><div class="probs"><article class="prob" data-search="42626 더 맵게 힙 힙과 탐욕법 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>더 맵게</h3><span class="tool">힙</span></div><div class="meta"><span class="fn">s42626</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42626" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42626" aria-expanded="false" aria-controls="code-42626">풀이 보기</button></div><pre class="code" id="code-42626" hidden><code>import heapq
+
+
+def s42626(scoville, K):
+    &quot;&quot;&quot;더 맵게&quot;&quot;&quot;
+    heap = list(scoville)
+    heapq.heapify(heap)
+    count = 0
+    while heap[0] &lt; K:
+        if len(heap) &lt; 2:
+            return -1
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        heapq.heappush(heap, a + 2 * b)
+        count += 1
+    return count</code></pre></article><article class="prob" data-search="42885 구명보트 탐욕법 힙과 탐욕법 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>구명보트</h3><span class="tool">탐욕법</span></div><div class="meta"><span class="fn">s42885</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42885" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42885" aria-expanded="false" aria-controls="code-42885">풀이 보기</button></div><pre class="code" id="code-42885" hidden><code>def s42885(people, limit):
+    &quot;&quot;&quot;구명보트&quot;&quot;&quot;
+    people = sorted(people)
+    i, j = 0, len(people) - 1
+    boats = 0
+    while i &lt;= j:
+        if people[i] + people[j] &lt;= limit:
+            i += 1
+        j -= 1
+        boats += 1
+    return boats</code></pre></article><article class="prob" data-search="42883 큰 수 만들기 탐욕법 힙과 탐욕법 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>큰 수 만들기</h3><span class="tool">탐욕법</span></div><div class="meta"><span class="fn">s42883</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42883" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42883" aria-expanded="false" aria-controls="code-42883">풀이 보기</button></div><pre class="code" id="code-42883" hidden><code>def s42883(number, k):
+    &quot;&quot;&quot;큰 수 만들기&quot;&quot;&quot;
+    stack = []
+    for digit in number:
+        while k &gt; 0 and stack and stack[-1] &lt; digit:
+            stack.pop()
+            k -= 1
+        stack.append(digit)
+    if k &gt; 0:
+        stack = stack[:-k]
+    return &quot;&quot;.join(stack)</code></pre></article><article class="prob" data-search="42860 조이스틱 탐욕법 힙과 탐욕법 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>조이스틱</h3><span class="tool">탐욕법</span></div><div class="meta"><span class="fn">s42860</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42860" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-42860" aria-expanded="false" aria-controls="code-42860">풀이 보기</button></div><pre class="code" id="code-42860" hidden><code>def s42860(name):
+    &quot;&quot;&quot;조이스틱&quot;&quot;&quot;
+    n = len(name)
+    updown = sum(min(ord(ch) - ord(&quot;A&quot;), ord(&quot;Z&quot;) - ord(ch) + 1) for ch in name)
+    move = n - 1
+    for i in range(n):
+        j = i + 1
+        while j &lt; n and name[j] == &quot;A&quot;:
+            j += 1
+        # go right to i then back left to j, or go left to j first then right to i
+        move = min(move, 2 * i + (n - j), i + 2 * (n - j))
+    return updown + move</code></pre></article></div></section>
+<section class="stage" data-stage="10"><header class="stage-head"><span class="step">10단계</span><h2>DP 입문</h2><span class="count">4문제</span></header><div class="probs"><article class="prob" data-search="12945 피보나치 수 dp dp 입문 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>피보나치 수</h3><span class="tool">DP</span></div><div class="meta"><span class="fn">s12945</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12945" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12945" aria-expanded="false" aria-controls="code-12945">풀이 보기</button></div><pre class="code" id="code-12945" hidden><code>def s12945(n):
+    &quot;&quot;&quot;피보나치 수&quot;&quot;&quot;
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, (a + b) % 1234567
+    return a</code></pre></article><article class="prob" data-search="12914 멀리 뛰기 dp dp 입문 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>멀리 뛰기</h3><span class="tool">DP</span></div><div class="meta"><span class="fn">s12914</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12914" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12914" aria-expanded="false" aria-controls="code-12914">풀이 보기</button></div><pre class="code" id="code-12914" hidden><code>def s12914(n):
+    &quot;&quot;&quot;멀리 뛰기&quot;&quot;&quot;
+    if n == 1:
+        return 1
+    a, b = 1, 2  # ways to reach step 1 and step 2
+    for _ in range(n - 2):
+        a, b = b, (a + b) % 1234567
+    return b</code></pre></article><article class="prob" data-search="12900 2 x n 타일링 dp dp 입문 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>2 x n 타일링</h3><span class="tool">DP</span></div><div class="meta"><span class="fn">s12900</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12900" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12900" aria-expanded="false" aria-controls="code-12900">풀이 보기</button></div><pre class="code" id="code-12900" hidden><code>def s12900(n):
+    &quot;&quot;&quot;2 x n 타일링&quot;&quot;&quot;
+    if n == 1:
+        return 1
+    a, b = 1, 2  # ways to fill width 1 and width 2
+    for _ in range(n - 2):
+        a, b = b, (a + b) % 1000000007
+    return b</code></pre></article><article class="prob" data-search="12913 땅따먹기 dp dp 입문 lv.2"><div class="row"><span class="lv">Lv.2</span><h3>땅따먹기</h3><span class="tool">DP</span></div><div class="meta"><span class="fn">s12913</span><a href="https://school.programmers.co.kr/learn/courses/30/lessons/12913" target="_blank" rel="noopener">문제 열기 (프로그래머스)</a></div><div class="actions"><button type="button" class="reveal" id="btn-12913" aria-expanded="false" aria-controls="code-12913">풀이 보기</button></div><pre class="code" id="code-12913" hidden><code>def s12913(land):
+    &quot;&quot;&quot;땅따먹기&quot;&quot;&quot;
+    prev = list(land[0])
+    for row in land[1:]:
+        cur = []
+        for c in range(4):
+            cur.append(row[c] + max(prev[j] for j in range(4) if j != c))
+        prev = cur
+    return max(prev)</code></pre></article></div></section>
+    <p class="empty" id="none" hidden>찾는 문제가 없습니다. 다른 낱말로 찾아 보세요.</p>
+  </main>
+</div>
+<script>
+(function(){
+  var probs=[].slice.call(document.querySelectorAll('.prob'));
+  var stages=[].slice.call(document.querySelectorAll('.stage'));
+  var q=document.getElementById('q'), hits=document.getElementById('hits'), none=document.getElementById('none');
+  function setOpen(btn,open){
+    var pre=document.getElementById(btn.getAttribute('aria-controls'));
+    pre.hidden=!open; btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.textContent=open?'풀이 접기':'풀이 보기';
+  }
+  document.addEventListener('click',function(ev){
+    var btn=ev.target.closest('.reveal'); if(!btn) return;
+    setOpen(btn,btn.getAttribute('aria-expanded')!=='true');
+  });
+  document.getElementById('fold').addEventListener('click',function(){
+    [].forEach.call(document.querySelectorAll('.reveal'),function(b){setOpen(b,false);});
+  });
+  function filter(){
+    var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown=0;
+    probs.forEach(function(p){
+      var s=p.getAttribute('data-search'), ok=words.every(function(w){return s.indexOf(w)>=0;});
+      p.hidden=!ok; if(ok) shown++;
+    });
+    stages.forEach(function(st){ st.hidden=!st.querySelector('.prob:not([hidden])'); });
+    hits.textContent=words.length? shown+'문제' : probs.length+'문제';
+    none.hidden=shown>0;
+  }
+  q.addEventListener('input',filter); filter();
+})();
+</script>
