@@ -8,6 +8,8 @@ A study repository of a student in the SeSAC bootcamp "로봇을 움직이는 AI
 
 - This checkout is a git worktree on branch `self-study/handoff`. The main checkout is `C:/opt/sesac/machine-learning` (branch `main`). Since the two branches split, this one has changed only `self-study/` and `main` has moved on, so the course files here can be older than in the main checkout.
 - Course material: `docs/` (slides, notebooks, textbook example code), `src/` (practice scripts), `mujoco/` (tutorial notebooks).
+- Since 2026-12-22 a cloud session carries on the main work, so that it goes on while the learner's PC is off: the run codex-1214 and the queue after it (`self-study/workflow/handover/codex-1214/HANDOVER.md`; the state and the owner are in `STATUS.md` beside it). While `STATUS.md` on `origin/self-study/handoff` says RUNNING, that session owns the branch `self-study/handoff`: a session on the PC writes only records into `HANDOFF.md`, after `git pull --rebase`, unless the learner asks for more.
+- The GitHub repository `Kwangseok-Won/machine-learning` is public (seen 2026-12-15 and 2026-12-22): nothing private goes into a commit, and what is committed is readable by anyone, the text of the lecture decks included.
 - `self-study/` builds interactive Korean study pages and publishes them as private claude.ai artifacts.
 - `self-study/HANDOFF.md` (Korean) is the state document: published pages, what is done, what is left, run history and working rules. Read it before continuing self-study work, and record state changes there with absolute dates.
 
