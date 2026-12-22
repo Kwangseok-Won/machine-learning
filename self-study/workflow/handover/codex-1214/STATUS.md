@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T20:39Z
-- now: queue 3: all 21 decks with a text layer are drawn again once (checking and fixing now); SLAM day 4 and the class edition of day 2 are read, the third deck without letters is being read
+- last update (UTC): 2026-12-22T21:38Z
+- now: queue 3 (new decks): the reading kit is done for SLAM day 4 and the field-work day 2 edition; the redraw kit now handles low-resolution pages; next the reference edition of field-work day 1, then a full redraw, tests and publishing
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
