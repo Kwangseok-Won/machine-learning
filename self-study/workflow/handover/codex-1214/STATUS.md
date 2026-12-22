@@ -4,9 +4,9 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T06:27Z
+- last update (UTC): 2026-12-22T06:28Z
 - now: ex:notebooks runs as a workflow agent (last runner checks in the browser, records); next ch13:check with ex:check
-- question for the learner: asked 2026-12-22T06:27Z for queue 3 (state stays RUNNING, no stage depends on it): (1) enter the six decks used in class (1일차_추가 자료, 1일차_261216_4차시이후, 2일차_261217_1, 2일차 (6~10차시), 3일차_Simple, 팀프로젝트 10일차) and leave out the other ten for now? (2) which pages were taught on 2026-12-15, 12-16 and 12-17?
+- question for the learner: one left for queue 3 (no stage depends on it): which pages were taught on 2026-12-15, 12-16 and 12-17? The decks were answered 2026-12-22T06:28Z, see the log
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -54,3 +54,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22T04:55Z, cloud main session: the learner's words, passed on by Hermes on the PC, verbatim: "codex-1214 작업을 클라우드 세션에게 줄 것". The run stays with this session and the PC does not continue it; the PC's worktree was checked at 13:54 KST and holds no unpushed commits and no changed tracked files. No new task: the stages go on in the order of HANDOVER.md.
 - 2026-12-22T06:25Z, cloud main session: site:preview done (report saved; 0.70 million tokens). The committed publish_files.json stays the PC's; build_site.py writes this machine's before test_site.py.
 - 2026-12-22T06:27Z, cloud main session: ex:notebooks runs. The course repository now holds all sixteen waiting PDFs (origin at c2a74f9; the clone here still stands at 65a3016), so queue 3 can be done in the cloud. The PC reports that at least 3일차_Simple and 2일차_261217_1 have no text layer: their text has to come from reading the pages. Question to the learner recorded above.
+- 2026-12-22T06:28Z, cloud main session: the learner's answer for queue 3, written on 2026-12-22 at about 15:20 KST and passed on by Hermes on the PC, verbatim: "새 PDF 모두 자습서 사이트에 넣을 것". It means all sixteen PDFs that wait in EXCLUDED_PDFS with the dates 2026-12-15 and 2026-12-22; the two agent decks of 2026-11-27 stay out. They enter as text-only decks (the rule of 2026-12-08).
+  - Two have no text layer: `학습과현장-2일차_261217_1.pdf` (39 pages) and `학습과 현장 1일차_참고용(일부 오류 있음).pdf` (146 pages). The learner chose for them: "글자를 인식(OCR)해서 글만 넣기". The other fourteen give text on every page (this corrects my line above about 3일차_Simple).
+  - All sixteen are in the course repository at c2a74f9: fetch and move /home/user/robotics there before the work, after ch13:check has run (it reads the class code at HEAD).
+  - The learner did not say when. The order of HANDOVER.md stands: the nine stages, GitHub Pages, terms, then this.
