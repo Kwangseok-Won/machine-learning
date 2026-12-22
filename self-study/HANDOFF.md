@@ -1183,12 +1183,12 @@
 
 ## 클라우드 세션에서 이어 갈 때
 
-2026-12-15 03:41(UTC)에 시작한 클라우드 세션(예약 작업 `trig_01P4SmQGChcsiKSYDZk3RQL6`, Opus 5.5)이 직접 돌려 보고 적었습니다. 그 전의 글(비공개 저장소, 옛 Artifact 도구의 `read_file`)은 맞지 않아 지웠습니다. 저장소는 이제 공개입니다.
+2026-12-15 03:41(UTC)에 시작한 클라우드 세션(예약 작업 `trig_01P4SmQGChcsiKSYDZk3RQL6`, Opus 5.5)이 직접 돌려 보고 적었습니다. 그 전의 글(비공개 저장소, 옛 Artifact 도구의 `read_file`)은 맞지 않아 지웠습니다. 저장소는 이제 공개입니다. 2026-12-22에 같은 세션이 다시 확인하고 고쳤습니다.
 
 시작하는 법
 
 - claude.ai/code에서 환경 "Default"(Anthropic 클라우드, PC가 꺼져도 돎)를 고르고, 저장소 둘을 붙입니다. 이 저장소와 수업 저장소 `Kwangseok-Won/robotics`(비공개, 읽기만)입니다. 둘은 `/home/user/machine-learning`과 `/home/user/robotics`에 클론됩니다.
-- 처음에 `git fetch origin self-study/handoff && git checkout -B self-study/handoff origin/self-study/handoff`로 PC 세션의 브랜치를 받습니다.
+- 처음에 `git fetch origin self-study/handoff && git checkout -B self-study/handoff origin/self-study/handoff`로 작업의 기준 브랜치를 받습니다.
 - `CLAUDE.md`는 PC용입니다. Windows 경로, `$PY`(`C:/opt/sesac/machine-learning/.venv`), headless Edge, `C:/opt/sesac/robotics`의 `.venv`, `tmp/`를 읽는 스크립트, members 훅은 여기에 없습니다. 파이썬은 `python3`로, 강의 저장소는 `/home/user/robotics`로 바꿔 읽습니다. 그 밖의 규칙(한국어 글, 영어 코드, 용어 지침, 정답 풀이 파일)은 그대로 지킵니다.
 
 브랜치와 PR 규칙
@@ -1207,8 +1207,11 @@
   - `fig3d`: `node test_fig3d.js` 통과. 끝 줄 `ALL CHECKS PASSED`(304개).
   - `dwa`: `python3 -X utf8 build.py`, `node test_dwa.js` 통과. 끝 줄 `ALL CHECKS PASSED`(810개).
   - `depth`: `python3 -X utf8 build.py`, `node test_depth.js` 통과. 끝 줄 `ALL CHECKS PASSED`(463개).
-  - `site`: `python3 -X utf8 test_site.py` 실패. 끝 줄 `3012 of 84101 checks failed`. 실패는 모두 슬라이드 그림입니다. `decks/img/`와 `site/out/decks/`의 `.webp`(예: `decks/team9/t01.webp`, `decks/covers.webp`)는 git에 없어서 `no such file in out/`와 `publish_files.json: ... source missing`이 납니다. 경로 문제는 아닙니다.
-  - 빌드가 다시 쓴 파일은 커밋하지 않습니다. `git status`가 깨끗하게 남았습니다.
+  - `site`: `python3 -X utf8 test_site.py` 실패. 끝 줄 `3012 of 84101 checks failed`. 원인은 git에 올리지 않는 파일입니다. PC 경로 때문에 난 실패는 없습니다.
+    - 슬라이드 그림(`.webp`) 2,981건: 원본은 `decks/img/`(예: `decks/img/team9/t01.webp`, `decks/img/covers.webp`)에, 사이트에 들어가는 사본은 `site/out/decks/`(예: `site/out/decks/team9/t01.webp`, `site/out/decks/covers.webp`)에 생깁니다.
+    - 실험실 파일 30건: `site/out/lab/`의 녹화 JSON 28개와 `mujoco.js`, `mujoco.wasm`입니다. 나머지 1건은 `publish_files.json`의 목록이 `site/out/`의 파일과 다르다는 지적입니다.
+    - 2026-12-22에 커밋 `9358c3e`에서 다시 돌렸습니다. 새로 받은 클론에서는 229건이 실패합니다. `python3 -X utf8 build_site.py`를 먼저 돌리면 94,208개가 모두 통과합니다. 이 빌드는 `publish_files.json`에서 이 기계에 없는 파일 200개(그림 198개와 `mujoco.js`, `mujoco.wasm`)를 뺍니다.
+  - 빌드가 다시 쓴 파일은 커밋하지 않습니다. 2026-12-15의 검사 뒤에는 `git status`가 깨끗했습니다. `build_site.py`를 돌린 뒤에는 `site/publish_files.json`이 바뀌어 있습니다. 검사가 끝나면 저장소 맨 위에서 `git checkout -- self-study/site/publish_files.json`으로 되돌립니다.
 - 수업 저장소: `/home/user/robotics`(HEAD `84266b6`, "manipulation - 2026-12-15")에 있습니다. `docs/학습과현장-1일차_추가 자료.pdf`(128쪽)도 있습니다. pdftotext와 pypdfium2 5.15.2가 33쪽의 글을 읽었습니다(첫 줄 "15.2 원뿔 안이면 붙어 있다: 그림").
 - MuJoCo: 가상 환경에 `mujoco` 4.1.0이 설치되고 import됩니다. 자유 낙하 공 하나를 100걸음 돌렸습니다. 그래서 4장 이후의 MuJoCo 예제는 여기서 돌릴 수 있습니다.
 - 브라우저: Chromium과 Playwright가 미리 깔려 있습니다(`/opt/pw-browsers`, `NODE_PATH=/opt/node-tools/node_modules`). `playwright install`은 하지 않습니다. 플래그가 없어도 WebGL2가 SwiftShader로 그려집니다(`--use-angle=swiftshader --enable-unsafe-swiftshader`도 같음). `dwa/dwa.html`을 1280 px로 열어 스크린숏을 찍었고 콘솔 오류는 없었습니다. 3차원 보기가 실제로 그려지는지는 보지 않았습니다.
@@ -1216,16 +1219,18 @@
 
 여기서 할 수 있는 일
 
-- `midterm`, `fig3d`, `dwa`, `depth`처럼 표준 라이브러리와 Node만 쓰는 페이지의 빌드와 검사.
+- `midterm`, `fig3d`, `dwa`, `depth`처럼 표준 라이브러리와 Node만 쓰는 페이지의 빌드와 검사. 2026-12-22부터는 사이트 전체의 빌드와 검사(`build_site.py`, `test_site.py`)도 됩니다.
 - 수업 저장소의 코드와 교안 PDF 읽기, 한글 코드의 영어 번역과 원본과의 출력 비교(스크래치 복사본에서), MuJoCo 예제 실행.
-- Chromium으로 페이지 스크린숏과 콘솔 오류 확인. PC의 `check_site.js`와 `check_page.js`는 Edge 경로(`C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`)를 박아 두었으므로 그대로는 돌지 않습니다.
+- Chromium으로 페이지 스크린숏과 콘솔 오류 확인. `check_page.js`와 `check_site.js`는 2026-12-22부터 환경 변수 `BROWSER_EXE`로 브라우저를 고릅니다. 값이 없으면 PC의 Edge 경로를 씁니다. 여기서는 root로 돌기 때문에 Chromium에 `--no-sandbox`가 필요합니다. 그 플래그를 붙여 Chromium을 부르는 셸 스크립트를 `BROWSER_EXE`로 줍니다. 같은 날 이 방법으로 두 도구를 돌렸습니다.
+  - `check_page.js`: `depth/depth.html`의 네 화면 모두 오류가 없었습니다.
+  - `check_site.js`: 슬라이드 그림이 없는 클론에서는 통과하지 못합니다. `rank`와 교안 `est`를 보게 하니 실패가 89건이었고, 그 가운데 74건이 없는 그림 때문이었습니다. `ch12`를 보게 하면 썸네일을 확인하는 곳에서 오류로 멈춥니다.
 
 PC가 있어야 하는 일
 
-- 사이트 전체 검사와 게시: 슬라이드 그림(`decks/img/`)이 PC에만 있습니다. `gen_decks.py`로 다시 그릴 수는 있겠지만 시험하지 않았고, 그 일과 게시는 codex-1214의 몫입니다.
+- 슬라이드 그림 다시 그리기: `gen_decks.py`는 교안 PDF가 모두 있어야 돕니다. 2026-12-22에 여기서 돌리니 수업 저장소에 없는 PDF 여덟 개의 이름을 출력하고 바로 멈췄습니다. Ghostscript도 PC의 경로(`C:/Program Files/gs`)에서만 찾습니다. 그림 폴더 `decks/img/`도 PC에만 있습니다. 같은 그림 198개는 게시된 사이트에 올라가 있습니다.
 - 사다리(guide)의 `make_ladder.py`, `verify.py`, `check_ladder.py`: 정답 풀이 파일과 `lessons/`가 PC에만 있습니다. `check_kakao.py`와 `trainer/gen_traces.py`는 PC의 `tmp/`를 읽습니다.
 - `edge-published/`와 비교하는 일, Windows 전용 환경(`gen_robotics.py --python`)이 필요한 일.
-- ROS 2와 Docker는 여기에도 없습니다. GPU도 없습니다.
+- ROS 2와 GPU는 여기에도 없습니다. Docker는 명령만 깔려 있고 서버(daemon)가 돌고 있지 않습니다. 서버를 켤 수 있는지는 시험하지 않았습니다.
 
 ## 파일
 
