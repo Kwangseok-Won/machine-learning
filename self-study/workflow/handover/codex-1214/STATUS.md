@@ -2,10 +2,10 @@
 
 The first block is read by machines (the watcher and the PC session): keep its five lines, one value each.
 
-- state: WAITING_FOR_START
-- owner: none yet (the cloud session writes its claude.ai/code address here)
-- last update (UTC): 2026-12-22T01:45Z
-- now: the PC session hands over; the cloud session starts within minutes
+- state: RUNNING
+- owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session, Fable 5.2)
+- last update (UTC): 2026-12-22T01:53Z
+- now: setup done; stages ch11:slam12 and ch13:write start
 - question for the learner: none
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -30,3 +30,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 
 - 2026-12-22 10:42 KST, PC session: cloud session scheduled for 10:52 (trig_01Xt5uNsCBEv6cCvXfEmLS62), watcher created (trig_01DutcjsZeqFXEhkZYW8YdDy, first run 12:17).
 - 2026-12-22 10:45 KST, PC session: hand-over written; the PC's cron job for this run deleted; the run's state file says HOLD.
+- 2026-12-22T01:53Z, cloud main session (session_01DEkCU4UXqrHYNqSL66W1WN): took over as owner; starts ch11:slam12 and ch13:write.
