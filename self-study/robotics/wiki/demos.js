@@ -56,6 +56,32 @@
     const end = () => { key = null; };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   }
+  // The same handles from the keyboard: an arrow key moves the focused handle by 5 px, with Shift by 20 px. items() lists the
+  // handles that the figure shows now, each as [key, name, [x, y], its position in words]; the returned function puts the
+  // focus rings on them and is called after every drawing (the rings stay while the drawing is cleared, so the focus stays).
+  function keyHandles(svg, items, move) {
+    svg.setAttribute('role', 'group');
+    const rings = {};
+    const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    return () => {
+      const shown = items();
+      for (const k in rings) rings[k].style.display = shown.some((it) => it[0] === k) ? '' : 'none';
+      shown.forEach(([k, name, at, words]) => {
+        let ring = rings[k];
+        if (!ring) {
+          ring = rings[k] = s('circle', { r: 15, class: 'keyring', tabindex: 0, role: 'slider', 'aria-label': name + ', 화살표 키로 옮깁니다' }, svg);
+          ring.addEventListener('keydown', (ev) => {
+            const d = STEP[ev.key], px = ev.shiftKey ? 20 : 5;
+            if (!d || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+            ev.preventDefault();
+            move(k, +ring.getAttribute('cx') + d[0] * px, +ring.getAttribute('cy') + d[1] * px);
+          });
+        }
+        ring.setAttribute('cx', at[0]); ring.setAttribute('cy', at[1]);
+        ring.setAttribute('aria-valuenow', Math.round(at[0])); ring.setAttribute('aria-valuetext', words);
+      });
+    };
+  }
   function slider(parent, id, label, min, max, step, value, unit, oninput) {
     const row = h('div', { class: 'ctl' }, parent);
     h('label', { for: id }, row, label);
@@ -187,7 +213,7 @@
 
   // ---------- 1. law of cosines ----------
   function demoCos(fig) {
-    const body = frame(fig, '코사인 법칙: 삼각형을 끌어 보기', '꼭짓점이나 목표점을 끌어 보십시오');
+    const body = frame(fig, '코사인 법칙: 삼각형을 끌어 보기', '꼭짓점이나 목표점을 끌거나, Tab으로 고른 뒤 화살표 키로 옮겨 보십시오');
     const W = 520, H = 360;
     const left = h('div', null, body);
     const svg = stage(left, W, H, '코사인 법칙 삼각형');
@@ -207,11 +233,14 @@
       let best = null, bd = 30;
       for (const k in P) { const d = Math.hypot(P[k][0] - x, P[k][1] - y); if (d < bd) { bd = d; best = k; } }
       return best;
-    }, (k, x, y) => {
+    }, moveTo);
+    function moveTo(k, x, y) {
       x = Math.max(10, Math.min(W - 10, x)); y = Math.max(10, Math.min(H - 10, y));
       if (k === 'T') target = [(x - O[0]) / SC, (O[1] - y) / SC]; else P[k] = [x, y];
       draw();
-    });
+    }
+    const rings = keyHandles(svg, () => (mode === 'arm' ? [['T', '목표점', toPx(target), `x ${f(target[0], 2)} m, y ${f(target[1], 2)} m`]]
+      : Object.keys(P).map((k) => [k, '꼭짓점 ' + k, P[k], `x ${Math.round(P[k][0])}, y ${Math.round(P[k][1])}`])), moveTo);
     function drawTri() {
       const { A, B, C } = P;
       const a = len(sub(B, C)) / 100, b = len(sub(A, C)) / 100, c = len(sub(A, B)) / 100;
@@ -271,13 +300,13 @@
       status.className = 'status ' + cls; status.textContent = msg;
       note.textContent = 'L1 = 0.4 m, L2 = 0.3 m (교재의 팔). 팔꿈치 관절각 θ₂는 위팔 연장선에서 꺾인 각이라 γ = 180° − θ₂입니다. 목표 (0.5, 0.3)에서 cos θ₂ = 0.375, θ₂ = ±67.98°입니다.';
     }
-    function draw() { clear(g); if (mode === 'tri') drawTri(); else drawArm(); }
+    function draw() { clear(g); if (mode === 'tri') drawTri(); else drawArm(); rings(); }
     draw();
   }
 
   // ---------- 2. law of sines ----------
   function demoSines(fig) {
-    const body = frame(fig, '사인 법칙과 외접원', '꼭짓점을 끌어 보십시오');
+    const body = frame(fig, '사인 법칙과 외접원', '꼭짓점을 끌거나, Tab으로 고른 뒤 화살표 키로 옮겨 보십시오');
     const W = 520, H = 400;
     const left = h('div', null, body);
     const svg = stage(left, W, H, '사인 법칙 삼각형과 외접원');
@@ -293,15 +322,17 @@
       let best = null, bd = 30;
       for (const k in P) { const d = Math.hypot(P[k][0] - x, P[k][1] - y); if (d < bd) { bd = d; best = k; } }
       return best;
-    }, (k, x, y) => { P[k] = [Math.max(10, Math.min(W - 10, x)), Math.max(10, Math.min(H - 10, y))]; draw(); });
+    }, moveTo);
+    function moveTo(k, x, y) { P[k] = [Math.max(10, Math.min(W - 10, x)), Math.max(10, Math.min(H - 10, y))]; draw(); }
+    const rings = keyHandles(svg, () => Object.keys(P).map((k) => [k, '꼭짓점 ' + k, P[k], `x ${Math.round(P[k][0])}, y ${Math.round(P[k][1])}`]), moveTo);
     function circumcenter(A, B, C) {
       const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
       if (Math.abs(d) < 1e-6) return null;
       const a2 = A[0] * A[0] + A[1] * A[1], b2 = B[0] * B[0] + B[1] * B[1], c2 = C[0] * C[0] + C[1] * C[1];
       return [(a2 * (B[1] - C[1]) + b2 * (C[1] - A[1]) + c2 * (A[1] - B[1])) / d, (a2 * (C[0] - B[0]) + b2 * (A[0] - C[0]) + c2 * (B[0] - A[0])) / d];
     }
-    function draw() {
-      clear(g);
+    function draw() { clear(g); drawAll(); rings(); }
+    function drawAll() {
       const { A, B, C } = P;
       const O = circumcenter(A, B, C);
       if (!O) { out.textContent = '세 점이 한 직선 위에 있습니다.'; for (const k in P) circ(g, P[k], 9, 'handle'); return; }
@@ -352,7 +383,7 @@
 
   // ---------- 3. atan vs atan2 ----------
   function demoAtan2(fig) {
-    const body = frame(fig, 'arctan(y/x)와 atan2(y, x)', '점 P를 끌어 보십시오');
+    const body = frame(fig, 'arctan(y/x)와 atan2(y, x)', '점 P를 끌거나, Tab으로 고른 뒤 화살표 키로 옮겨 보십시오');
     const W = 360, H = 360, C = [180, 180], RU = 120;
     const left = h('div', null, body);
     const svg = stage(left, W, H, '단위원 위의 arctan과 atan2');
@@ -365,7 +396,12 @@
     const g = s('g', null, svg);
     const toPx = (p) => [C[0] + p[0] * RU / 0.5, C[1] - p[1] * RU / 0.5];
     function set(x, y) { P = [x, y]; draw(); }
-    draggable(svg, () => 'P', (k, x, y) => { P = [(x - C[0]) * 0.5 / RU, (C[1] - y) * 0.5 / RU]; draw(); });
+    const moveTo = (k, x, y) => {
+      P = [(Math.max(4, Math.min(W - 4, x)) - C[0]) * 0.5 / RU, (C[1] - Math.max(4, Math.min(H - 4, y))) * 0.5 / RU];
+      draw();
+    };
+    draggable(svg, () => 'P', moveTo);
+    const rings = keyHandles(svg, () => [['P', '점 P', toPx(P), `x ${f(P[0], 2)}, y ${f(P[1], 2)}`]], moveTo);
     function draw() {
       clear(g);
       line(g, [10, C[1]], [W - 10, C[1]], 's-ghost', { 'stroke-width': 1 });
@@ -392,6 +428,7 @@
       if (t1 == null) { status.className = 'status warn'; status.textContent = 'x = 0이면 y/x를 계산할 수 없습니다. atan2는 ±90°를 돌려줍니다.'; }
       else if (Math.abs(wrap(t1 - t2)) > 1e-9) { status.className = 'status warn'; status.textContent = `x < 0이라 arctan은 반대쪽 방향을 가리킵니다. 두 값의 차이는 ${deg(Math.abs(t2 - t1), 0)}입니다.`; }
       else { status.className = 'status ok'; status.textContent = 'x > 0이면 두 함수의 답이 같습니다.'; }
+      rings();
     }
     draw();
   }
@@ -450,7 +487,8 @@
       if (step >= 4) { // new joint axis z_i
         const zA = m4.pt(Ts[4], [0, 0, -0.15]), zB = m4.pt(Ts[4], [0, 0, 0.3]);
         line(g, view.proj(zA), view.proj(zB), 's-z dashed', { 'stroke-width': 1, 'stroke-opacity': 0.6 });
-        text(g, view.proj(zB), '관절 축 i', 't-sm');
+        const low = view.proj(zA);  // the lower end: the label of z₁ is at the upper one
+        text(g, [low[0] + 8, low[1] + 14], '관절 축 i', 't-sm');
         const pts = []; const n = 24;
         for (let i = 0; i <= n; i++) { const t = sAl.v * D2R * i / n; pts.push(view.proj(m4.pt(Ts[3], [0, -0.07 * Math.sin(t), 0.07 * Math.cos(t)]))); }
         poly(g, pts, 's-b', { 'stroke-width': 2 });
@@ -556,7 +594,7 @@
     const c1 = h('div', null, twin), c2 = h('div', null, twin);
     const S = 260;
     const svgIn = stage(c1, S, S, '입력 공간');
-    h('p', { class: 'cap' }, c1, '입력: 점 p와 한 변이 h인 정사각형');
+    h('p', { class: 'cap' }, c1, '입력: 점 p와 한 변이 h인 정사각형. p는 끌거나, Tab으로 고른 뒤 화살표 키로 옮깁니다');
     const svgOut = stage(c2, S, S, '출력 공간 확대');
     const capOut = h('p', { class: 'cap' }, c2, '');
     const out = h('pre', { class: 'readout' }, body);
@@ -565,11 +603,13 @@
     const pad = 22;
     const inPx = (u) => [pad + (u[0] - M.xr[0]) / (M.xr[1] - M.xr[0]) * (S - 2 * pad), S - pad - (u[1] - M.yr[0]) / (M.yr[1] - M.yr[0]) * (S - 2 * pad)];
     const inVal = (x, y) => [M.xr[0] + (x - pad) / (S - 2 * pad) * (M.xr[1] - M.xr[0]), M.yr[0] + (S - pad - y) / (S - 2 * pad) * (M.yr[1] - M.yr[0])];
-    draggable(svgIn, () => 'p', (k, x, y) => {
+    const moveTo = (k, x, y) => {
       const u = inVal(x, y);
       p = [Math.max(M.xr[0], Math.min(M.xr[1], u[0])), Math.max(M.yr[0], Math.min(M.yr[1], u[1]))];
       draw();
-    });
+    };
+    draggable(svgIn, () => 'p', moveTo);
+    const rings = keyHandles(svgIn, () => [['p', '점 p', inPx(p), `${M.xl} ${f(p[0], 2)}, ${M.yl} ${f(p[1], 2)}`]], moveTo);
     const area = (pts) => { let A = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; A += a[0] * b[1] - b[0] * a[1]; } return A / 2; };
     function draw() {
       clear(gi); clear(go);
@@ -579,7 +619,8 @@
       text(gi, [S - pad - 30, S - 6], M.xl, 't-sm'); text(gi, [4, pad - 8], M.yl, 't-sm');
       const sq = [[0, 0], [hh, 0], [hh, hh], [0, hh]].map((d) => [p[0] + d[0], p[1] + d[1]]);
       poly(gi, sq.map(inPx), 'f-bsoft', { 'stroke-width': 1.5 }, true);
-      circ(gi, inPx(p), 6, "handle");
+      circ(gi, inPx(p), 6, 'handle');
+      rings();
       // output: curved image of the square boundary vs linear approximation
       const N = 24, curved = [];
       const edges = [[[0, 0], [1, 0]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[0, 1], [0, 0]]];
