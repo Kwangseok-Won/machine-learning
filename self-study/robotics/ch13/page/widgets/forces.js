@@ -138,7 +138,8 @@ export function mount(el) {
       );
     }
     out.replaceChildren(...lines);
-    const named = stops.map((x) => (Math.abs(x - GOAL[0]) < 1e-9 && Math.abs(st.c - GOAL[1]) < 1e-9 ? `${fmt(x, 3)} (목표)` : fmt(x, 3)));
+    const atGoal = Math.abs(st.c - GOAL[1]) < 1e-9 ? '목표' : '목표의 x';
+    const named = stops.map((x) => (Math.abs(x - GOAL[0]) < 1e-9 ? `${fmt(x, 3)} (${atGoal})` : fmt(x, 3)));
     lineOut.textContent = `줄 y = ${fmt(st.c, 2)}에서 합의 x 성분이 +에서 0 이하로 바뀌는 곳: x = ${named.join(', ') || '없음'}`;
     if (st.roll) {
       const e = st.roll[st.roll.length - 1];
