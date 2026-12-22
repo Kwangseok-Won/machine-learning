@@ -1042,7 +1042,7 @@ kd= 8.0: 상승  0.41초  오버슈트   6.3%  정착  2.34초  정상 오차  -
 <li><code>PID</code>와 <code>PracticalPID</code>의 숫자를 섞어 견주기. 적분을 더하는 순서가 달라 같은 이득에서 2.9%와 3.1%가 나옵니다.</li>
 <li>이득을 가져올 때 단위를 보지 않기. 박자 이득은 주기가 바뀌면 뜻이 바뀝니다(200Hz에서 오버슈트 24.1%).</li>
 <li>모터 한계를 모르는 채 I를 키우기. 포화가 길면 적분이 빚으로 쌓여 크게 넘어갑니다. 한계가 있는 모터에는 클램핑이나 역계산을 기본으로 둡니다.</li>
-<li><code>PracticalPID</code>에 <code>output_limit</code>을 준 채 기록의 <code>request</code>를 원래 요청으로 읽기. <code>PracticalPID</code>는 자른 값을 돌려주므로, 이때 <code>request</code>와 <code>torque</code>는 같은 값입니다. 자르기 전의 요청을 보려면 <code>b10</code>처럼 <code>output_limit</code>를 주지 않고 모터의 <code>ctrlrange</code>에 자르기를 맡깁니다.</li>
+<li><code>PracticalPID</code>에 <code>output_limit</code>을 준 채 기록의 <code>request</code>를 원래 요청으로 읽기. <code>PracticalPID</code>는 자른 값을 돌려주므로, 이때 <code>request</code>와 <code>torque</code>는 같은 값입니다. 자르기 전의 요청을 보려면 <code>b10</code>처럼 <code>output_limit</code>을 주지 않고 모터의 <code>ctrlrange</code>에 자르기를 맡깁니다.</li>
 <li><code>brentq</code>에 부호가 바뀌지 않는 구간을 주기. 양 끝의 값이 같은 부호면 오류가 납니다.</li></ul>
 </section>
 <section class="chapter">
@@ -1300,7 +1300,7 @@ def scene(payload: float = 0.0) -&gt; str:
 <li>관절 축 <code>0 -1 0</code>: 각도가 커지면 팔이 위로 들립니다. 0도가 수평, -90도가 늘어뜨린 자세입니다. 3장의 평면 2링크 식과 같은 방향입니다.</li>
 <li>관절 마찰 <code>damping="0.5"</code>: 진짜 감속기처럼 진자(0.02)보다 크게 잡았습니다. 적분기는 4장 17차시에서 본 선택지 <code>implicitfast</code>입니다. 감쇠처럼 속도에 비례하는 힘을 암시적으로 계산해서 큰 감쇠에서도 안정합니다.</li>
 <li>모터 한계: 어깨 ±20N·m, 팔꿈치 ±8N·m(<code>ctrlrange</code>).</li>
-<li>받침 원통의 <code>contype="0" conaffinity="0"</code>은 충돌을 끄는 설정입니다. 원고 1184행: 처음에 이것을 빼먹었더니 원통과 위팔이 맞닿아 팔이 이유 없이 떨렸습니다. MuJoCo는 부모와 자식 몸체 사이의 충돌을 기본으로 거르는데, 받침처럼 관절 없이 세계에 붙은 몸체는 세계 몸체로 취급돼 이 거르기가 적용되지 않았습니다. 팔이 이상하게 떨리면 <code>data.ncon</code>으로 뜻밖의 접촉부터 확인합니다.</li></ul>
+<li>받침 원통의 <code>contype="0" conaffinity="0"</code>은 충돌을 끄는 설정입니다. 원고 1184행: 처음에 이것을 빼먹었더니 원통과 위팔이 맞닿아 팔이 이유 없이 떨렸습니다. MuJoCo는 부모와 자식 몸체 사이의 충돌을 기본으로 거르는데, 받침처럼 관절 없이 월드에 붙은 몸체는 월드 몸체로 취급돼 이 거르기가 적용되지 않았습니다. 팔이 이상하게 떨리면 <code>data.ncon</code>으로 뜻밖의 접촉부터 확인합니다.</li></ul>
 <p><code>run</code>은 진자 때와 같은 고리인데 두 가지가 더 있습니다. 관절마다 제어기를 하나씩 두는 것(관절별 PID, <code>controller(target, measured, feedforward)</code>), 그리고 <code>gravity_comp</code>가 켜지면 12.9절처럼 <code>qfrc_bias</code>를 앞먹임으로 더하는 것(중력 보상, gravity compensation)입니다. 이때 <code>qfrc_bias</code>는 짐을 모르는 팔 모델(<code>known_model</code>)로 계산합니다. 진짜 로봇도 손에 무엇을 들었는지 모를 때가 많으니까요(원고 1182행). 지금 자세와 속도를 그 모델에 복사해 계산하므로, 앞먹임에는 중력과 함께 원심력, 코리올리 힘도 들어갑니다. 진자의 <code>b15</code>가 목표 자세에서 계산한 것과 달리, 이쪽은 지금 자세에서 계산합니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>for name, joint_velocity in [("still", [0.0, 0.0]), ("shoulder turning at 3 rad/s", [3.0, 0.0])]:
     data.qpos[:] = np.deg2rad([0, 45])

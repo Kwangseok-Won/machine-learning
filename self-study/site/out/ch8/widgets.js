@@ -410,7 +410,7 @@
     root.append(h('div', { class: 'w-grid' }, box,
       h('div', { class: 'w-side' }, sg.el,
         legend([['var(--ghost)', '점 1500개(실제 분포)'], ['var(--sol-a)', 'EKF 2σ'], ['var(--sol-b)', '시그마 점과 2σ']]), ro)),
-      note('b15_banana.py와 같은 장면입니다. 로봇은 원점에서 동쪽을 보고, 위치 표준편차 0.02m에 방향 표준편차 σ를 가진 채 1m 갑니다. 점 구름은 이 위젯이 고정한 씨앗으로 뽑은 점이라 b15의 5000개와 같은 점은 아닙니다. 읽은 값의 "실제 분포" 줄은 공식(평균 x = e^(-σ²/2))으로 계산했습니다. EKF와 시그마 점 6개의 줄은 b15의 계산 그대로입니다.'));
+      note('b15_banana.py와 같은 장면입니다. 로봇은 원점에서 동쪽을 보고, 위치 표준편차 0.02m에 방향 표준편차 σ를 가진 채 1m 갑니다. 점들은 이 위젯이 고정한 씨앗으로 뽑은 것이라 b15의 5000개와 같은 점은 아닙니다. 읽은 값의 "실제 분포" 줄은 공식(평균 x = e^(-σ²/2))으로 계산했습니다. EKF와 시그마 점 6개의 줄은 b15의 계산 그대로입니다.'));
     const C = chart(box, { l: 36, r: 10, t: 10, b: 24 });
     // fixed-seed normal numbers (mulberry32 + Box-Muller): the cloud looks the same on every visit
     const cloud = (() => {
