@@ -93,7 +93,7 @@ In this order, each finished before the next, with `STATUS.md` kept up to date:
 2. **Terms** (the learner, 2026-12-15): `HANDOFF.md`, section "용어 지침 (2026-12-15)": the sweep of our sources, `hbkb/tools/make_terms.py` with the two decisions, `terms.json`, the page `hbkb`, then the site again.
 3. **Class records and new decks**: the learner's class of 2026-12-21 in the morning is the deck "학습과 현장 2일차 (6~10차시).pdf" (165 pages, book chapter 16, model predictive control; page 45 is session 7) to its end; the course repository's commit ac01e7b (2026-12-17) says "MPC/LQR - project-day10". Ask the learner which of the sixteen new PDFs become decks (rule of 2026-12-08: text-only), and what 2026-12-15, 12-16 and 12-22 covered. They stand in `EXCLUDED_PDFS` of `gen_data.py` until then.
 4. **Friction cone** (the learner, 2026-12-15): when the cloud session "ai-robotics-study" has put its reading of the three sources into its repository, build the explainer as `HANDOFF.md`, section "마찰 원뿔 질문 (2026-12-15)", says.
-5. **Pull request 4** into `main`: bring its branch `self-study/into-main-2026-12-15` up to date (the procedure is in `../../AUTO_RESUME.md`, section "The run codex-1214", step 5.5). The learner merges it.
+5. **The results into `main`** (was: pull request 4). The learner had pull request 4 merged on 2026-12-22 at 16:07 KST (merge commit `ed0399c`, the state of `506010e`), and its branch `self-study/into-main-2026-12-15` is gone. What this run makes afterwards goes into `main` with a new pull request from `self-study/handoff`, opened when the queue above is done. `.vscode/settings.json` stays out of `main`. The learner merges it.
 
 Start nothing beyond this list without the learner.
 
