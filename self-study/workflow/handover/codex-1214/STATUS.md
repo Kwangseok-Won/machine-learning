@@ -4,9 +4,9 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T07:43Z
-- now: ch13:check and ex:check start together
-- question for the learner: one left for queue 3 (no stage depends on it): which pages were taught on 2026-12-15, 12-16 and 12-17? The decks were answered 2026-12-22T06:28Z, see the log
+- last update (UTC): 2026-12-22T07:44Z
+- now: ch13:check and ex:check run together as workflow agents; next preview:check
+- question for the learner: two, no stage depends on them (asked 2026-12-22T07:44Z): (1) can they open https://github.com/playideas/python-book? It answers 404 to the public, and about 1,440 links of the site lead there; default for the public copy: plain text instead of a dead link. (2) which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -60,3 +60,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The learner did not say when. The order of HANDOVER.md stands: the nine stages, GitHub Pages, terms, then this.
 - 2026-12-22T07:34Z, cloud main session: Hermes on the PC reports the learner's words of 2026-12-22, verbatim: "모두 commit하고 push - PR - merge - 모든 issue close?d 상태이면 필요 없는 branch 삭제". Pull request 4 is merged into main (ed0399c, checked here: self-study/ in main equals 506010e), and three merged branches are gone. Queue 5 in HANDOVER.md now says: a new pull request from self-study/handoff when the queue is done.
 - 2026-12-22T07:43Z, cloud main session: ex:notebooks done (report saved; 0.25 million tokens). For the learner: the masked name and the statement lines are still in older commits of this public repository and in the learner's own public exercise repository; whether they go there is the learner's decision.
+- 2026-12-22T07:44Z, cloud main session: ch13:check and ex:check run together (workflow of two agents). The textbook repository playideas/python-book cannot be cloned here and answers 404 to the public, the account page too, so HANDOVER.md's step 6 does not work for it any more.
