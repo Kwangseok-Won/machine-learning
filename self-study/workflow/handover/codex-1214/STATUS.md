@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T18:06Z
-- now: queue 3: the 18 new decks get their viewers (15 with a text layer first), then the tables and figures are drawn again; site version 47 and GitHub Pages are live and in step
+- last update (UTC): 2026-12-22T19:12Z
+- now: queue 3: 15 new decks are in the index and pass the tests; a kit (decks/redraw) now draws every page of the text-only decks again (tables, cards, code, terms as HTML, figures as SVG) from the PDF's text layer and page picture, without a model; 21 decks (1,650 pages) are being drawn, then checks and publishing; then the 3 decks that need OCR
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
