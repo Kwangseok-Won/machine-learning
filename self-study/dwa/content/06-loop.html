@@ -1,0 +1,95 @@
+<section class="chapter">
+<h2 id="loop" data-short="6. 한 주기씩"><span class="num">6</span>한 주기씩 돌려 보기: 창이 로봇을 따라갑니다</h2>
+<p class="lede"><code>dwa()</code>는 한 번 부를 때 명령 하나를 냅니다. 로봇은 그 명령을 한 주기 동안 내고, 다음 주기에 다시 부릅니다. 명령이 바뀌면 지금 속도가 바뀌고, 창도 새 지금 속도 둘레로 옮겨 갑니다. 80쪽의 "자주 (1초에 10~20번)"가 이 닫힌 고리(closed loop)입니다.</p>
+<p>수업 코드에는 81쪽 장면을 목표까지 달리는 파일이 없습니다. 그래서 이 페이지는 <code>b10_dwa_vs_pp.py</code>가 DWA를 부르는 방식을 81쪽 장면에 그대로 썼습니다(25~41줄).</p>
+<ul>
+  <li>0.01초마다 자세를 <code>unicycle_step</code>으로 옮깁니다. 이 함수는 원호를 따라 정확히 옮깁니다(<code>motion_tools.py</code> 25~34줄).</li>
+  <li>0.1초마다, 곧 10걸음마다 <code>dwa()</code>를 부릅니다. 지금 속도로는 직전에 낸 명령을 넘깁니다. 바퀴가 명령대로 곧바로 따라간다고 보는 셈입니다.</li>
+  <li>걸음마다 목표까지 거리를 재고, 0.1 m 안에 들어오면 멈춥니다.</li>
+  <li>처음 속도는 81쪽처럼 (0.4, 0.0)입니다. <code>b10</code>은 목표점으로 1 m 앞의 경로 점을 넘기지만, 여기서는 81쪽의 목표점 ({{scene.goal.0|.1f}}, {{scene.goal.1|.0f}})을 그대로 넘깁니다.</li>
+</ul>
+
+<details class="code">
+  <summary>코드 보기: b10_dwa_vs_pp.py 22~42줄, motion_tools.py 25~34줄</summary>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">b10_dwa_vs_pp.py</span><span>22~42줄: 0.01초 걸음과 0.1초 주기</span></span>
+    <pre><code>{{code:b10:22-42}}</code></pre>
+  </div>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">motion_tools.py</span><span>25~34줄: 정확한 원호로 한 걸음</span></span>
+    <pre><code>{{code:step:25-34}}</code></pre>
+  </div>
+</details>
+
+<figure class="widget" data-fig="loop">
+  <div class="w-head"><b>주기마다 옮겨 가는 창</b><span>그 주기의 속도 공간과 위에서 본 길을 함께 보여 줍니다. 재생하거나 한 주기씩 넘겨 봅니다.</span></div>
+  <div class="w-body">
+    <div class="two">
+      <div>
+        <p class="sub-title">그 주기의 창과 명령</p>
+        <div class="fig" data-role="vel" data-label="그 주기의 속도 공간. 노란 창은 지금 속도 둘레에 있고, 점선은 앞 주기까지 낸 명령을 이은 자취입니다."></div>
+      </div>
+      <div>
+        <p class="sub-title">위에서 본 길</p>
+        <div class="fig" data-role="top" data-label="위에서 본 길. 지나온 길, 그 주기의 후보 105개, 고른 후보와 앞으로 갈 길."></div>
+      </div>
+    </div>
+    <ul class="legend">
+      <li><i class="win"></i>그 주기의 동적 창</li>
+      <li><i class="now"></i>지금 속도</li>
+      <li><i class="kept"></i>남음</li>
+      <li><i class="fast"></i>가까움</li>
+      <li><i class="hit"></i>닿음</li>
+      <li><i class="pick"></i>고른 명령</li>
+      <li><i class="second"></i>낸 명령의 자취</li>
+      <li><i class="path"></i>지나온 길</li>
+      <li><i class="ahead"></i>끝까지 간 길(미리 그림)</li>
+    </ul>
+    <p class="status" aria-live="polite"></p>
+    <div class="w-controls">
+      <div class="row">
+        <button type="button" class="b" data-step="first">처음으로</button>
+        <button type="button" class="b" data-step="prev">한 주기 앞</button>
+        <button type="button" class="b" data-step="play" aria-pressed="false">재생</button>
+        <button type="button" class="b" data-step="next">한 주기 뒤</button>
+      </div>
+      <div class="ctl"><label for="loop-k">주기</label><input type="range" id="loop-k" min="1" max="{{loop.n_calls}}" step="1" value="1"><output id="loop-k-out" for="loop-k"></output></div>
+    </div>
+    <dl class="readout"></dl>
+    <figcaption>재생은 한 주기를 0.45초에 보여 줍니다. 실제보다 4.5배 느립니다. 주기 막대에서는 화살표 키로 한 주기씩 움직입니다. 후보와 판정은 이 페이지가 그 주기의 자세와 지금 속도로 <code>dwa()</code>를 다시 계산한 것이고, 수업 코드로 돌린 결과와 {{loop.n_calls}}주기 모두 같습니다.</figcaption>
+  </div>
+</figure>
+
+<h3>두 번째 주기: 창이 옮겨 갑니다</h3>
+<p>첫 주기에 고른 명령은 81쪽과 같은 {{pair:loop.cycles.0.cmd}}입니다. 0.1초 뒤 두 번째 주기에서는 지금 속도가 그 명령이므로, 창이 v {{cycle1.window_v.0|.1f}}~{{cycle1.window_v.1|.1f}}, ω {{cycle1.window_w.0|.1f}}~{{cycle1.window_w.1|.1f}} 구간으로 옮겨 갑니다. ω는 −1.5 아래로 잘리지 않으므로 창의 크기는 같습니다. 이 창에서는 {{cycle1.n_dropped}}개를 버리고(닿음 {{cycle1.n_contact}}, 가까움 {{cycle1.n_too_fast}}), 고른 명령은 {{pair:cycle1.cmd}}입니다. 한 주기 만에 최고 속도로 오르고 더 세게 오른쪽으로 돕니다. 81쪽의 창 하나만 보면 이 움직임을 알 수 없습니다.</p>
+
+<h3>{{loop.n_calls}}주기 동안 일어나는 일</h3>
+<ul>
+  <li>두 번째 주기({{loop.first_v_top_t|.1f}}초)에 v가 최고 속도 {{params.v_max|.1f}}에 닿고, ω도 {{loop.w_cmd_range.0|.1f}}까지 내려 오른쪽으로 크게 비킵니다.</li>
+  <li>기둥 아래로 지나갑니다. x {{scene.pillar_c.0|.1f}}에서 y는 {{loop/y_at_x_1.1|.3f}}입니다. 몸과 기둥 사이 간격은 {{loop.gap_t|.2f}}초, 자세 ({{loop.gap_pose.0|.3f}}, {{loop.gap_pose.1|.3f}})에서 가장 작고 {{loop.gap_min|.3f}} m입니다.</li>
+  <li>기둥 옆에서는 v를 {{loop.phases.v_low|.3f}} m/s까지 줄입니다({{loop.phases.v_low_from_t|.1f}}~{{loop.phases.v_low_to_t|.1f}}초). {{loop.phases.left_from_t|.1f}}초({{loop.phases.left_from_cycle}}번째 주기)부터는 ω가 양수라서 왼쪽으로 돌아 목표 쪽을 봅니다. ω 명령은 {{loop.w_cmd_range.0|.3f}}~{{loop.w_cmd_range.1|+.3f}} rad/s 사이입니다.</li>
+  <li>주기마다 버린 후보는 {{seq:loop.drops:0:10}}개처럼 바뀌고, {{loop.zero_from_cycle}}번째 주기({{loop.phases.zero_from_t|.1f}}초, x {{loop.phases.zero_from_x|.3f}})부터는 0개입니다. 기둥을 지나고 나면 어느 원호도 기둥에 가까이 가지 않습니다. 막힌 주기는 없습니다.</li>
+  <li>{{loop.phases.top_again_cycle}}번째 주기({{loop.phases.top_again_t|.1f}}초)에 다시 최고 속도가 되고, {{loop.phases.slow_from_cycle}}번째 주기({{loop.phases.slow_from_t|.1f}}초)부터 속도를 줄입니다. 목표 앞 마지막 다섯 주기의 v는 {{min:loop.last_v|.2f}}~{{max:loop.last_v|.2f}} m/s입니다.</li>
+  <li>{{loop.stop_t|.2f}}초에 목표에서 0.1 m 안에 들어와 멈춥니다. 남은 거리 {{loop.final_goal_dist|.3f}} m, 방향 {{loop.final_heading_deg|.1f}}°이고, 달린 길이는 {{loop.path_len|.2f}} m입니다.</li>
+</ul>
+
+<h3>목표 앞에서 느려지는 까닭</h3>
+<p>장애물이 없는데도 끝에서 느려지는 것은 목표 항 때문입니다. 목표 항은 1.5초 끝점에서 목표까지를 잽니다. 목표가 v × 1.5보다 가까우면 빠른 후보의 끝점은 목표를 지나쳐 다시 멀어집니다. 그래서 끝점이 목표에 가장 가까운 속도, 곧 v × 1.5가 남은 거리쯤 되는 속도를 고릅니다. v가 0.1 m/s 늘면 속도 항은 0.4 × 0.1 = 0.04만 늘지만, 끝점은 0.15 m 옮겨 가므로 목표 항은 많게는 0.15까지 바뀝니다. 그래서 속도 항이 이것을 뒤집지 못합니다.</p>
+<div class="tbl"><table>
+  <thead><tr><th class="n">주기</th><th class="n">시각(초)</th><th class="n">목표까지(m)</th><th class="n">고른 v(m/s)</th><th class="n">v × 1.5(m)</th></tr></thead>
+  <tbody>
+    <tr><td class="n">{{loop.phases.near_goal.0.cycle}}</td><td class="n">{{loop.phases.near_goal.0.t|.1f}}</td><td class="n">{{loop.phases.near_goal.0.dist|.3f}}</td><td class="n">{{loop.phases.near_goal.0.v|.3f}}</td><td class="n">{{loop.phases.near_goal.0.reach|.3f}}</td></tr>
+    <tr><td class="n">{{loop.phases.near_goal.5.cycle}}</td><td class="n">{{loop.phases.near_goal.5.t|.1f}}</td><td class="n">{{loop.phases.near_goal.5.dist|.3f}}</td><td class="n">{{loop.phases.near_goal.5.v|.3f}}</td><td class="n">{{loop.phases.near_goal.5.reach|.3f}}</td></tr>
+    <tr><td class="n">{{loop.phases.near_goal.10.cycle}}</td><td class="n">{{loop.phases.near_goal.10.t|.1f}}</td><td class="n">{{loop.phases.near_goal.10.dist|.3f}}</td><td class="n">{{loop.phases.near_goal.10.v|.3f}}</td><td class="n">{{loop.phases.near_goal.10.reach|.3f}}</td></tr>
+    <tr><td class="n">{{loop.phases.near_goal.13.cycle}}</td><td class="n">{{loop.phases.near_goal.13.t|.1f}}</td><td class="n">{{loop.phases.near_goal.13.dist|.3f}}</td><td class="n">{{loop.phases.near_goal.13.v|.3f}}</td><td class="n">{{loop.phases.near_goal.13.reach|.3f}}</td></tr>
+  </tbody>
+</table></div>
+<p>v는 창의 격자 위에서만 고를 수 있으므로 v × 1.5가 남은 거리와 꼭 같지는 않습니다. 도착을 걸음마다 재지 않고 주기마다 재면 {{loop.per_cycle_check.stop_t|.1f}}초에 멈춥니다.</p>
+
+<div class="box note">
+  <strong>움직이는 장애물: 85쪽과 96쪽</strong>
+  <p>이 고리의 기둥은 멈춰 있습니다. 85쪽의 <code>b10_dwa_vs_pp.py</code>는 길 위의 상자와, x 5 m에서 길을 가로질러 오가는 사람이 있는 길을 순수 추종(pure pursuit)과 DWA로 11번씩 달립니다. 이 페이지가 영문판으로 다시 돌린 출력입니다. 96쪽은 수업 코드가 한국어로 찍은 줄을 싣고, 결과 두 줄의 수는 96쪽과 같습니다. 마지막 줄은 그림 파일을 저장했다는 줄입니다.</p>
+  <pre class="out"><code>{{printed:b10}}</code></pre>
+  <p>DWA가 부딪힌 1번은 로봇이 사람 앞에서 선 판입니다. 출력의 속도는 가장 깊이 겹친 순간의 속도입니다. 사람이 길 한가운데를 {{b10_hit.t_pass|.0f}}초에 지나는 이 판을 따로 따라가 보면, {{b10_hit.blocked_first_t|.2f}}초에 남은 후보가 없어진 <code>dwa()</code>가 (0, 0)을 돌려주어 로봇이 x {{b10_hit.stop_pose.0|.2f}} m에서 섰습니다. <code>b10</code>은 <code>dwa()</code>가 돌려준 명령을 바로 속도로 쓰므로, 로봇은 {{b10_hit.v_at_block|.3f}} m/s에서 한 번에 0이 되었습니다. 가속 한계로는 0.1초 안에 {{b10_hit.window_low_at_block|.3f}} m/s까지만 줄일 수 있으니, <a href="#score">5절</a>에서 본 창 밖의 (0, 0)입니다. 그 뒤 {{b10_hit.first_contact_t|.2f}}초에 다가온 사람이 몸에 닿았고, 가장 깊이 겹친 때는 {{b10_hit.deepest_t|.2f}}초입니다. 겹쳐 있는 동안 로봇은 줄곧 서 있었습니다. <code>dwa()</code>는 1.5초를 굴리는 동안 장애물 점이 그 자리에 있다고 봅니다. 85쪽은 이것을 정적 가정이라고 부릅니다. 사람이 다가오는 쪽으로 미리 비키지 못하고, 이 코드에는 후진 후보도 없습니다(원고 14.5절).</p>
+</div>
+</section>

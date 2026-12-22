@@ -1,0 +1,773 @@
+{
+ "id": "slam12b",
+ "title": "로봇 SLAM 12교시 2일차: 맞추고, 칠하고, 찾고, 닫는다 (7~12교시)",
+ "short": "SLAM 12교시 2일차",
+ "file": "SLAM 12교시 2일차 (7~12교시).pdf",
+ "size": 12720965,
+ "time": "2026-12-11T10:11:52+09:00",
+ "sha256": "2ca44dbedba9252d0a93ed8812bd80991dcb06f75875ebc28c7b6a37385be39a",
+ "folder": "C:/opt/sesac/robotics/docs",
+ "page_count": 48,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 2 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.15.2",
+   "pdfium": "159.0.8149.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.10"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 15,
+   "same": 33
+  },
+  "ghostscript": {
+   "order": 17,
+   "same": 31
+  },
+  "both_same": 21
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "로봇 SLAM 12교시 · 책 3권 11장 교안\n2일차\n맞추고, 칠하고,\n찾고, 닫는다\n7~12교시 · ICP, 점유 격자, 파티클 필터, 루프 닫기, ROS 2 slam_toolbox\n한 교시 50분 · 하루 6교시 · 실습판: build-src/vol3/v3c11/slab07~11.py, ros/ (12교시는 Docker)",
+   "chars": 183,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     147,
+     147,
+     147
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "2일차 시간표\n교시 주제 책 직접 실행\n7 짝 맞추기와 ICP 11.3 앞 slab07.py\n8 처음 추측, 스캔 정합 오도메트리 11.3 뒤 slab08.py\n9 점유 격자 지도 11.4 slab09.py\n10 파티클 필터로 위치 찾기 11.5 slab10.py\n11 루프 닫기, 방 한 바퀴 SLAM 11.6, 11.8 slab11.py\n12 ROS 2로 지도 그리기 11.7 ros/ (Docker)\n한 교시 50분: 도입 5분 · 설명과 시연 25분 · 직접 실행 15분 · 확인 문제와 정리 5분\n준비: examples/vol3 uv sync · 12교시: Docker와 python-book-ros:lyrical-slam 이미지",
+   "chars": 357,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     277,
+     277,
+     277
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 3,
+   "text": "7교시 7\n두 스캔 맞추기: 짝과 ICP\n책 11.3절 앞부분\n학습 목표 · 이 교시가 끝나면\nICP의 네 단계(짝 짓기, 버리기, 한 번에 풀기, 반복)를 그림으로 설명할\n수 있다\n짝이 맞으면 한 번에 풀리고 짝이 틀리면 답이 무너진다는 것을 숫자로 보일\n수 있다\n두 스캔이 멀수록 ICP가 더 많이 반복해야 하는 까닭을 말할 수 있다",
+   "chars": 188,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     134,
+     134,
+     134
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "11.3 두 장의 투명 필름 맞추기\n두 스캔을 투명 필름에 그려 겹치고, 벽이 딱 맞을 때까지 한 장을 밀고 돌린다. 그만큼이 로봇이 움직인 양이다: 스캔 정합\n1 짝 짓기: 지금 점마다 가장 가까운 이전 점\n2 버리기: 너무 멀리 떨어진 짝은 버린다\n3 한 번에 풀기: 가장 잘 겹치는 회전·이동을 SVD로\n4 반복: 옮기고 1로. 더 움직일 게 없으면 멈춘다\nICP: Iterative Closest Point, 반복 최근접점. 이름에 방법이 다 들어 있다\n7교시 · 11.3 스캔 정합: ICP · 정합도구.py의 icp 함수가 이 네 단계",
+   "chars": 305,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     222,
+     222,
+     222
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 5,
+   "text": "11.3 어려운 건 계산이 아니라 짝 찾기\nT_기준_원본 = 포즈_행렬([0.4, -0.2,\nnp.deg2rad(25)]) # 참 변환\nT = 최적_변환(원본, 기준) # 짝(같은 번호)을 알 때\n최적_변환(원본, 기준[섞인_번호]) # 짝을 섞으면?\n찾은 변환: x 0.403m, y -0.198m, 각 25.09도\n겹친 뒤 평균 거리: 0.0245 m\n짝이 틀리면 : x 0.797m, y 0.237m, 각 79.92도\n짝이 맞으면 잡음 2cm에도 반복 없이 한 번에 정답. 짝이 틀리면\n같은 공식이 80도라는 엉뚱한 답\n7교시 · 11.3 짝을 알 때와 모를 때 · 예제 v3c11/b07_best_fit.py (핵심 부분)",
+   "chars": 352,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     272,
+     272,
+     272
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 6,
+   "text": "11.3 SVD 한 번, 그리고 반복\ndef 최적_변환(원본, 기준):\n원본_중심, 기준_중심 = 원본.mean(axis=0), 기준.mean(axis=0)\nH = (원본 - 원본_중심).T @ (기준 - 기준_중심) # 2×2 공분산\nU, _, Vt = np.linalg.svd(H)\nD = np.diag([1.0, np.sign(np.linalg.det(Vt.T @ U.T))]) # 거울에 비친 답을 막는다\nR = Vt.T @ D @ U.T # ... T[:2, 2] = 기준_중심 - R @ 원본_중심\ndef icp(원본, 기준, 초기_T=None, 반복=60, 짝_한계=0.5, 멈춤=1e-6):\n트리 = KDTree(기준)\nfor _ in range(반복):\n옮긴 = 점_옮기기(T, 원본)\n거리, 번호 = 트리.query(옮긴) # 1) 가장 가까운 점을 짝으로\n좋은 = 거리 < 짝_한계 # 2) 너무 먼 짝은 버린다\n변화 = 최적_변환(옮긴[좋은], 기준[번호[좋은]]) # 3) 짝을 가장 잘 겹치는 변환\nT = 변화 @ T # 4) 쌓고 다시 1)로\nif np.abs(변화 - np.eye(3)).max() < 멈춤:\nbreak\n7교시 · 11.3 스캔 정합: ICP · 예제 v3c11/정합도구.py (핵심 부분)",
+   "chars": 635,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     499,
+     499,
+     499
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 7,
+   "text": "11.3 0.75m 떨어진 두 스캔 맞추기\n정답 상대 포즈: [0.75 0. 0. ]\nICP가 찾은 것: x 0.738m, y 0.007m, 각 -0.52도\n처음 10번은 거의 안 준다: 긴 벽을 따라 미끄러지는 방향으로는 짝이\n힘을 못 쓴다\n7교시 · 11.3 두 스캔 맞추기 · 예제 v3c11/b08_icp_two.py · 파랑 이전 스캔, 빨강 지금 스캔",
+   "chars": 202,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     151,
+     151,
+     151
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 8,
+   "text": "직접 실행 15분\n예상부터: 점 50개 중 짝 5개만 틀려도 답이 무너질까? 15개면?\nslab07.py 1번 표로 확인한다. 50개가 다 섞인 줄은 왜 오히려 그럴듯해 보일까?\n2번 표: 두 스캔이 0.25m에서 1m로 멀어지면 ICP 반복 횟수는 어떻게 늘까?\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python slab07.py\n7교시 · 직접 실행 · 0.4초",
+   "chars": 250,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     199,
+     199,
+     199
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 9,
+   "text": "특징 없는 긴 복도에서 ICP가 특히 힘든 까닭은? Q\n가 점이 너무 많아 KDTree가 느려진다 나 벽을 따라 미끄러지는 방향으로는 가장 가까운 점\n짝이 힘을 못 쓴다\n다 복도에서는 SVD가 거울에 비친 답만 낸다 라 라이다는 평평한 벽을 잴 수 없다\n7교시 · 확인 문제",
+   "chars": 153,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     109,
+     109,
+     109
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 10,
+   "text": "7교시 정리\n할 수 있나요?\n1. ICP의 네 단계를 그림으로 설명할 수 있나요?\n가장 가까운 점과 짝 → 먼 짝 버리기 → SVD로 한 번에 → 옮기고 반복\n2. 짝이 답을 좌우한다는 것을 보일 수 있나요?\n짝이 맞으면 25.09도(정답 25도), 짝 15개만 틀려도 20.25도\n3. 멀수록 더 오래 걸리는 까닭을 말할 수 있나요?\n0.25m 12번, 1m 49번 반복. 겹치는 벽이 줄고 긴 벽을 따라 미끄러진다\n다음 교시: 더 멀어지면 ICP는 틀린다. 처음 추측을 바퀴로 주면?\n7교시 · 정리 · 복습: 책 11.3절 앞부분",
+   "chars": 299,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     217,
+     217,
+     217
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 11,
+   "text": "8교시 8\n처음 추측과 스캔 정합 오도메트리\n책 11.3절 뒷부분\n학습 목표 · 이 교시가 끝나면\nICP가 처음 추측이 나쁘면 엉뚱한 답에 멈추는 까닭을 말할 수 있다\n바퀴 증분을 처음 추측으로 준 스캔 정합 오도메트리를 바퀴와 비교할\n수 있다\n라이다가 값싸지면(레이가 적으면) 스캔 정합이 어떻게 나빠지는지 보일\n수 있다",
+   "chars": 180,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     132,
+     132,
+     132
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 12,
+   "text": "11.3 처음 추측이 중요하다\n'안 움직였다'고 추측할 때\n거리 위치 오차 각 오차\n0.25m 0.008m 0.16도\n0.50m 0.005m 0.07도\n1.00m 0.011m 0.06도\n1.50m 0.051m 1.23도\n2.00m 1.119m 1.93도\n0.5m 떨어진 두 스캔, 방향만 틀린 추측\n틀린 방향 위치 오차 각 오차\n0도 0.005m 0.07도\n45도 0.012m 0.30도\n60도 0.418m 12.29도\n90도 0.223m 92.89도\n엉뚱한 짝이 그럴듯한 가짜 골짜기를 만든다. 그래서 ICP의 처음 추측은 바퀴 오도메트리로 준다\n8교시 · 11.3 처음 추측이 중요하다 · 예제 v3c11/b10_icp_init.py (출력을 표로, 15·30도 줄은 줄임)",
+   "chars": 379,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     300,
+     300,
+     300
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 13,
+   "text": "11.3 스캔 정합 오도메트리\n검정 참 궤적 · 주황 점선 바퀴 · 파랑 스캔 정합\nT_이전_지금, _ = icp(스캔들[k + 1], 스캔들[k],\n포즈_행렬(증분)) # 바퀴 추측\n정합_포즈들.append(포즈_잇기(정합_포즈들[-1],\n행렬_포즈(T_이전_지금)))\n끝 위치 오차 가장 클 때\n바퀴 1.112m 1.255m (63걸음)\n스캔 정합 0.072m 0.213m (35걸음)\n끝 오차 15분의 1. 그래도 증분을 잇는 방법이라 조금씩 쌓인다\n8교시 · 11.3 스캔 정합 오도메트리 · 예제 v3c11/b11_icp_odometry.py (핵심 부분)",
+   "chars": 316,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     253,
+     253,
+     253
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 14,
+   "text": "직접 실행 15분\n예상부터: 2m 떨어진 스캔(1.119m 틀림)에 바퀴로 처음 추측을 주면 얼마나 좋아질까?\nslab08.py 1번: 6번·8번 스캔을 0번에 맞출 때 '안 움직였다'와 '바퀴 추측'을 비교한다\n2번: 레이를 180 → 90 → 45개로 줄이면 스캔 정합 오도메트리의 끝 오차는?\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python slab08.py\n8교시 · 직접 실행 · 0.3초",
+   "chars": 269,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     216,
+     216,
+     216
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 15,
+   "text": "ICP의 처음 추측으로 바퀴 오도메트리를 쓰는 가장\n큰 까닭은? Q\n가 바퀴가 라이다보다 정확해서 나 한 걸음 사이 움직임은 바퀴가 꽤 정확해서, ICP가\n가까운 정답에서 출발할 수 있으니까\n다 ICP 반복을 없애려고 라 바퀴 오차가 쌓이지 않게 하려고\n8교시 · 확인 문제",
+   "chars": 153,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     112,
+     112,
+     112
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 16,
+   "text": "8교시 정리\n할 수 있나요?\n1. 처음 추측이 왜 중요한지 말할 수 있나요?\n멀거나(2m) 방향이 많이 틀리면(60도+) 가짜 골짜기에 멈춘다\n2. 스캔 정합 오도메트리를 바퀴와 비교할 수 있나요?\n바퀴 추측 + 이웃 스캔 ICP. 끝 오차 1.112m → 0.072m, 그래도 쌓인다\n3. 값싼 라이다의 약점을 보일 수 있나요?\n레이 180 → 90 → 45개면 끝 오차 0.072 → 0.460 → 3.251m\n다음 교시: 위치를 알 때 지도를 모눈종이에 칠한다\n8교시 · 정리 · 복습: 책 11.3절",
+   "chars": 283,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     208,
+     208,
+     208
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 17,
+   "text": "9교시 9\n점유 격자: 위치를 알 때 지도 그리기\n책 11.4절\n학습 목표 · 이 교시가 끝나면\n점유 격자의 빈칸·찬칸·모름을 레이 한 줄로 설명할 수 있다\n로그 오즈를 더해 칸을 갱신하고, 지나간 사람이 지워지는 과정을 따라갈\n수 있다\n어떤 포즈로 그렸느냐가 지도의 질을 정한다는 것을 숫자로 보일 수 있다",
+   "chars": 172,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     124,
+     124,
+     124
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 18,
+   "text": "11.4 모눈종이에 칠하는 지도, 점유 격자\n점 지도에는 '여기 지나갈 수 있나?'의 답이 없다. 바닥을 5cm 칸으로 나누고 칸마다 차 있을 확률을 적는다\n찬칸 쪽: 레이가 끝난 칸, 무언가 있다\n+0.85 (확률 0.7만큼의 증거)\n빈칸 쪽: 레이가 지나간 칸, 빛이 통과했다\n-0.4 (확률 0.4만큼의 증거)\n모름: 레이가 한 번도 안 간 칸\n0 (확률 0.5)\n확률 p 대신 로그 오즈 log(p / (1 - p))로 적으면 증거를 더하기만 하면 된다 · ±5에서 자른다\n9교시 · 11.4 점유 격자 지도 · 예제 v3c11/격자도구.py (해상도 0.05m, 220 × 180칸)",
+   "chars": 331,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     245,
+     245,
+     245
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 19,
+   "text": "11.4 곱셈 대신 덧셈 한 번\n값 = 0.0\nfor 관측 in 관측들: # 예: \"빈빈찬찬빈빈빈\"\n값 += 찬칸_증거 if 관측 == \"찬\" \\\nelse 빈칸_증거 # 곱셈 대신 덧셈\n경과.append(f\"{확률로(값):.2f}\")\n확률 0.7의 로그 오즈: 0.847 / 0.4의 로그 오즈: -0.405\n확률 0.5(모름)의 로그 오즈: 0.0\n벽 칸 : 0.70 → 0.85 → 0.93 → 0.97 → 0.99\n빈 바닥 : 0.40 → 0.31 → 0.23 → 0.17 → 0.12\n지나간 사람: 0.40 → 0.31 → 0.51 → 0.71\n→ 0.62 → 0.52 → 0.43\n사람이 지나가면 잠깐 찬칸이 되었다가, 떠나면 다시 빈칸 쪽으로 돌아온다\n9교시 · 11.4 로그 오즈: 곱셈을 덧셈으로 · 예제 v3c11/b12_logodds.py (핵심 부분)",
+   "chars": 431,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     325,
+     325,
+     325
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 20,
+   "text": "11.4 위치를 알 때 지도 만들기\n스캔 1개\n모름 30175칸 / 39600칸\n참 포즈로 85개 (매핑)\n찬 1917 · 빈 26929 · 모름 10754\n바퀴 오도메트리로 85개\n찬 2142: 벽이 번져 두꺼워졌다\n9교시 · 11.4 위치를 알 때 지도 만들기 · 예제 v3c11/b13_grid_maps.py · 검정 찬칸, 흰 빈칸, 회색 모름",
+   "chars": 196,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     147,
+     147,
+     147
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "직접 실행 15분\n예상부터: 빈칸 증거를 -0.2(약하게)와 -0.85(세게)로 바꾸면 지나간 사람 칸은 어떻게 끝날까?\nslab09.py 1번 표로 확인하고, 빈칸 증거가 세면 얇은 기둥에 무슨 일이 생길지 짝과 이야기한다\n2번: 참 포즈, 바퀴, 스캔 정합(8교시) 포즈로 그린 지도가 참 벽을 몇 %나 제자리에 그렸나?\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python slab09.py\n9교시 · 직접 실행 · 0.9초 · 격자도구.py 파일은 고치지 않는다",
+   "chars": 306,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     244,
+     244,
+     244
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 22,
+   "text": "점유 격자에서 로그 오즈를 쓰는 가장 큰 까닭은? Q\n가 칸이 차 있는지를 0과 1로만 적으려고 나 여러 번 본 증거를 곱하고 나누는 대신\n더하기만 하려고\n다 모르는 칸을 없애려고 라 지도 파일 크기를 줄이려고\n9교시 · 확인 문제",
+   "chars": 129,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     91,
+     91,
+     91
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 23,
+   "text": "9교시 정리\n할 수 있나요?\n1. 빈칸·찬칸·모름을 레이 한 줄로 설명할 수 있나요?\n지나간 칸은 빈칸 쪽, 끝난 칸은 찬칸 쪽, 안 간 칸은 모름\n2. 로그 오즈로 칸을 갱신할 수 있나요?\n찬 +0.85, 빈 -0.4를 더한다. 지나간 사람 칸 0.71 → 0.43으로 돌아온다\n3. 포즈가 지도의 질을 정한다는 것을 보일 수 있나요?\n참 벽을 10cm 안에: 참 포즈 100%, 바퀴 51.1%, 스캔 정합 90.3%\n다음 교시: 반대 방향, 지도를 알 때 위치 찾기(파티클 필터)\n9교시 · 정리 · 복습: 책 11.4절",
+   "chars": 294,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     213,
+     213,
+     213
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 24,
+   "text": "10교시\n10\n파티클 필터: 지도를 알 때 위치 찾기\n책 11.5절\n학습 목표 · 이 교시가 끝나면\n예측·갱신·다시 뽑기의 세 단계로 입자가 모이는 과정을 설명할 수 있다\n입자 수가 모자라거나 방이 대칭이면 엉뚱한 곳에 모인다는 것을 숫자로 보일\n수 있다\n납치된 로봇 문제와 새 입자 뿌리기의 효과를 말할 수 있다",
+   "chars": 175,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     126,
+     126,
+     126
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 25,
+   "text": "11.5 수많은 추측을 동시에, 파티클 필터\n캄캄한 집: '거실일 수도, 안방일 수도' 후보를 여럿 떠올리고, 문틀을 만지면 맞지 않는 후보를 지운다. 추측 하나 = 입자\n1 예측: 바퀴가 '앞으로 0.25m'라고 하면 모든 입자를 자기 방향 기준으로\n옮기고 조금씩 흩뿌린다\n2 갱신: 입자마다 '여기 있다면 지금 스캔이 지도의 벽과 얼마나\n맞나'로 점수\n3 다시 뽑기: 점수 높은 입자는 늘리고 낮은 입자는 없앤다\n거리표 = distance_transform_edt(점유확률 < 0.65) * 해상도 # 칸마다 가장 가까운 벽까지(m)\n로그_점수 = -0.5 * (np.minimum(d, 0.5) / 측정_시그마) ** 2 # 스캔 점이 벽에 붙을수록 높다\n10교시 · 11.5 파티클 필터로 위치 찾기 · 예제 v3c11/입자도구.py (핵심 부분)",
+   "chars": 422,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     322,
+     322,
+     322
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 26,
+   "text": "11.5 퍼졌다가 모이는 입자들\n걸음 0 1 3 12 24\n추정 오차 1.475m 0.485m 0.376m 0.056m 0.030m\n입자 퍼짐 2.437m 0.576m 0.110m 0.086m 0.087m\n유효 입자 수 1.8 988.1 784.1 1633.7 1774.1\n10교시 · 11.5 퍼졌다가 모이는 입자들 · 예제 v3c11/b15_mcl_global.py · 왼쪽부터 0, 1, 3, 12걸음 · 주황 입자, 파란 별 참 위치",
+   "chars": 246,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     193,
+     193,
+     193
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 27,
+   "text": "11.5 입자가 모자라거나, 로봇이 납치되면\n전역 위치 추정, 씨앗 0~9 (24걸음 뒤 오차 m)\n입자 2000개, 10번 시도: 0.03 0.03 7.11 0.03 7.10\n0.03 0.03 0.05 0.03 0.03\n입자 5000개, 10번 시도: 0.03 0.03 0.03 0.03 0.03\n0.03 0.03 0.03 0.03 0.03\n7.1m = 방 가운데 너머 맞은편 자리. 180도 돌려도 거의 같은 방\n30걸음째에 60번 자리로 번쩍 (10번 시도)\n새로 뿌리는 입자 납치 직전 오차 되찾음(0.3m 안) 5m 넘게 틀림\n0% 0.02m 0번 0번\n2% 0.02m 4번 5번\n5% 0.02m 3번 5번\n10교시 · 11.5 입자가 부족하면, 납치된 로봇 · 예제 v3c11/b16_particle_count.py, b17_kidnap.py",
+   "chars": 421,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     328,
+     328,
+     328
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 28,
+   "text": "직접 실행 15분\n예상부터: 입자를 500개로 줄이면 10번 중 몇 번이 엉뚱한 곳(1m 넘게 틀림)으로 갈까?\nslab10.py 1번 표: 500·1000·2000·5000개를 비교한다. 틀린 값이 왜 늘 5~7m일까?\n2번: 측정_시그마를 0.1·0.3·1.0m로 바꾸면 '맞은 것'의 정확도와 실패 수는?\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python slab10.py\n10교시 · 직접 실행 · 1.4초 · 입자도구.py 파일은 고치지 않는다",
+   "chars": 299,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     245,
+     245,
+     245
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 29,
+   "text": "입자 2000개로 전역 위치 추정을 했더니 10번 중 2번이\n7m 떨어진 곳에 모였습니다. 가장 그럴듯한 까닭은? Q\n가 라이다 잡음이 너무 커서 나 방이 거의 대칭이라 반대편도 스캔이 잘 맞고, 처음에\n정답 근처 입자가 없었다\n다 지도가 틀려서 라 각도 감싸기를 빼먹어서\n10교시 · 확인 문제",
+   "chars": 165,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     120,
+     120,
+     120
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 30,
+   "text": "10교시 정리\n할 수 있나요?\n1. 입자가 모이는 과정을 설명할 수 있나요?\n예측(옮기고 흩뿌리기) → 갱신(스캔이 벽에 붙는 정도로 점수) → 다시 뽑기\n2. 실패를 숫자로 보일 수 있나요?\n입자 500개 4번, 1000·2000개 2번, 5000개 0번 엉뚱한 곳. 대칭인 방의 맞은편\n3. 납치된 로봇을 말할 수 있나요?\n새 위치 근처에 입자가 없다. 일부를 새로 뿌리면 10번 중 3~4번 되찾는다\n다음 교시: 한 바퀴 돌아 제자리에 왔다는 사실 하나로 쌓인 오차를 고친다\n10교시 · 정리 · 복습: 책 11.5절",
+   "chars": 292,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     215,
+     215,
+     215
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 31,
+   "text": "11교시\n11\n루프 닫기와 방 한 바퀴 SLAM\n책 11.6절, 11.8절\n학습 목표 · 이 교시가 끝나면\n포즈 그래프(꼭짓점과 고무줄)로 루프 간선 하나가 오차를 전체에 나누는\n원리를 설명할 수 있다\n값싼 라이다로 방 한 바퀴 SLAM을 돌리고 루프 닫기 전후를 숫자로 비교할\n수 있다\n거짓 루프 하나가 왜 지도를 망치는지 보일 수 있다",
+   "chars": 189,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     137,
+     137,
+     137
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 32,
+   "text": "11.6 포즈는 꼭짓점, 측정은 고무줄\n공원 둘레를 돌아 출발했던 벤치에 다시 왔다. '여기가 처음 그 자리'라는 사실로 머릿속 길을 전체에 조금씩 고친다: 루프 닫기\n꼭짓점: 스캔을 찍은 포즈\n이웃 간선: 오도메트리가 잰 상대 포즈\n루프 간선: 멀리 돌아 다시 만난 두 포즈\n가장 덜 팽팽한 모양 = 비선형 최소 제곱\ndef 잔차(변수):\n포즈들 = np.vstack([처음_포즈들[:1],\n변수.reshape(-1, 3)])\n차 = 상대_포즈들(포즈들, 가, 나) - 잰_값\n차[:, 2] = 각도_정리(차[:, 2])\nreturn (차 * 무게).ravel()\n결과 = least_squares(잔차, 처음_포즈들[1:].ravel())\n11교시 · 11.6 루프 닫기와 포즈 그래프 · 예제 v3c11/포즈그래프.py (핵심 부분)",
+   "chars": 413,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     325,
+     325,
+     325
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 33,
+   "text": "11.6 네모 한 바퀴, 루프 간선 하나\n한 변 2m 네모를 1m씩 8걸음. 바퀴가 걸음마다 3도씩 더 돌았다고 잰다\n간선들 = [(i, i + 1, 잰_증분들[i]) for i in range(8)]\n간선들.append((0, 8, np.zeros(3))) # 8번은 0번과 같은 자리\n8번 포즈 오차 평균 가장 큰\n오도메트리만 (0.461, -0.317) 0.240m 0.559m\n그래프 편 뒤 (0.005, -0.004) 0.029m 0.058m\n포즈마다 옮겨진 거리: [0. 0.01 0.04 0.08 0.22 0.26 0.44 0.4 0.55]\n뒤쪽 포즈일수록 많이 고친다\n11교시 · 11.6 네모 한 바퀴 · 예제 v3c11/b18_tiny_graph.py · 검정 참, 파랑 점선 오도메트리, 주황 편 뒤, 빨강 점선 루프",
+   "chars": 412,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     320,
+     320,
+     320
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 34,
+   "text": "11.8 실습: 값싼 라이다로 방 한 바퀴 SLAM\n레이 90개(4도 간격)로 점이 듬성하다\n이웃 스캔을 ICP로: 이웃 간선 84개\n추정 위치가 1m 안, 20걸음 넘게 떨어진 스캔은 ICP로 확인: 평균\n거리 0.12m 미만이면 루프 간선\n그래프를 펴고 점유 격자로\n80번 → 0번: ICP [-0.85 0.48], 정답 [-0.87 0.5 ]\n84번 → 2번: ICP [-0.49 -0.01], 정답 [-0.5 0. ]\n포즈 오차 평균 가장 큰 방향 최대\n정합 오도메트리 0.338m 0.568m 11.06도\n루프 닫기 후 0.108m 0.277m 5.27도\n거짓 루프 섞임 3.205m 7.192m 171.82도\n루프 간선 5개: 80~83번 → 0번, 84번 → 2번\n섬 건너편 42번을 0번이라 우기는 거짓 루프 하나가 지도\n전체를 비튼다\n루프를 놓치면 조금 덜 정확할 뿐이지만, 틀린 루프를 받아들이면 지도가 망가진다\n11교시 · 11.8 실습: 방 한 바퀴 SLAM · 예제 v3c11/슬램실습.py, b19_optimize.py",
+   "chars": 528,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     403,
+     403,
+     403
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 35,
+   "text": "11.8 루프 닫기 전과 후의 지도\n바퀴 오도메트리\n벽 칸의 51.1%가 10cm 안\n스캔 정합 (루프 닫기 전)\n55.8%: 벽이 두 겹\n루프 닫기 후\n82.3%: 궤적이 닫혔다\n11교시 · 11.8 루프 닫기 전과 후의 지도 · 예제 v3c11/b20_slam_maps.py · 초록 참 궤적, 빨강 추정 궤적",
+   "chars": 175,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     130,
+     130,
+     130
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 36,
+   "text": "직접 실행 15분\n예상부터: 루프_반경을 0.5m로 좁히면 루프 간선은 줄까? 1.5m로 넓히면 늘까?\nslab11.py 1번 표로 확인한다. 1.5m에서 루프가 안 늘어난 까닭은?\n2번: '0번 자리'라고 우기는 거짓 루프를 10·21·42·63번에 걸면 지도는 얼마나 망가지나?\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python slab11.py\n11교시 · 직접 실행 · 1.0초 · 슬램실습.py 파일은 고치지 않는다",
+   "chars": 283,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     231,
+     231,
+     231
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 37,
+   "text": "포즈 그래프에 대해 옳은 것은? Q\n가 루프 간선 하나는 마지막 포즈만 고친다 나 틀린 루프 간선 하나가 지도 전체를 비틀 수 있다\n다 루프 간선은 많이 넣을수록 무조건 좋다 라 0번 포즈도 함께 움직여야 답이 나온다\n11교시 · 확인 문제",
+   "chars": 134,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     94,
+     94,
+     94
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 38,
+   "text": "11교시 정리\n할 수 있나요?\n1. 루프 닫기의 원리를 설명할 수 있나요?\n포즈는 꼭짓점, 측정은 고무줄. 루프 간선 하나가 오차를 지나온 길 전체에 나눈다\n2. 방 한 바퀴 SLAM을 숫자로 비교할 수 있나요?\n값싼 라이다: 평균 0.338 → 0.108m, 벽 10cm 안 55.8 → 82.3%\n3. 거짓 루프의 위험을 보일 수 있나요?\n섬 건너편 42번을 0번이라 우기면 평균 3.205m. 루프는 확실한 것만\n다음 교시: 같은 방, 같은 한 바퀴를 ROS 2 slam_toolbox에 넣는다\n11교시 · 정리 · 복습: 책 11.6절, 11.8절",
+   "chars": 310,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     230,
+     230,
+     230
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 39,
+   "text": "12교시\n12\nROS 2로 지도 그리기: slam_toolbox\n책 11.7절 + 새 실습 v3c11/ros\n학습 목표 · 이 교시가 끝나면\nslam_toolbox가 받는 것(/scan, /odom, tf)과 내는 것(/map, map →\nodom)을 말할 수 있다\n같은 방 한 바퀴를 ROS 2로 틀어 지도 파일(.pgm, .yaml)을 직접 만들\n수 있다\nmap → odom 변환이 바퀴 오도메트리의 드리프트를 메운다는 것을 숫자로\n보일 수 있다",
+   "chars": 251,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     193,
+     193,
+     193
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 40,
+   "text": "11.7 실제 SLAM 도구와 이어 보기\n도구 하는 일 이 과정\nslam_toolbox 스캔 정합으로 오도메트리를 다듬으며 포즈 그래프를 만들고 최적화(기본 Ceres) 7, 8, 11교시\nCartographer 구글이 공개한 실시간 2차원·3차원 SLAM. 쓰기 전에 유지 상태 확인 7, 8, 11교시\nAMCL (Nav2) 미리 만든 지도 위 적응형 몬테카를로 위치 추정. 측정 모델 기본값이 우도장 10교시\nmap_server / map_saver 점유 격자 지도를 YAML과 이미지로 불러오고 저장한다 9교시\n지도 메시지\nnav_msgs/msg/OccupancyGrid: 칸마다 int8 하나.\nmap_server는 빈칸 0, 찬칸 100, 모름 -1\n좌표계 (REP 105)\nmap → odom → base_link. SLAM은 map → odom을 발행해\n오도메트리 드리프트를 메운다\n12교시 · 11.7 실제 SLAM 도구들 · 이 실습: ROS 2 Lyrical, slam_toolbox 2.10, nav2 map_server 1.5",
+   "chars": 530,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     421,
+     421,
+     421
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 41,
+   "text": "실습 구성 같은 방 한 바퀴를 ROS 2 메시지로\n1 호스트 (uv)\n주행기록_만들기.py\nMuJoCo 방에서 10Hz 스캔 540장, 54초\n주행 → 주행기록.npz\n2 컨테이너 (ROS 2 Lyrical)\n재생노드.py → /clock, /scan,\n/odom, tf odom → base_link\nslam_toolbox → /map, tf map\n→ odom\nmap_saver_cli →\n방지도.pgm, 방지도.yaml\n3 호스트 (uv)\n지도비교.py\n참 벽과 맞춰 보고 지도비교.png\n토픽 / 변환 무엇 이 과정에서는\n/scan LaserScan, 레이 180개, 0도부터 2도씩 2교시 라이다_스캔 (nan → inf)\n/odom, odom → base_link 바퀴로 쌓은 포즈(치우침 포함) 4교시 포즈_쌓기\nmap → odom slam_toolbox가 고친 차이 11교시 루프 닫기의 결과\n12교시 · 새 실습 · 파일: build-src/vol3/v3c11/ros/ (Dockerfile.slam, 주행기록_만들기.py, 재생노드.py, 슬램설정.yaml, 지도그리기.sh)",
+   "chars": 556,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     452,
+     452,
+     452
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 42,
+   "text": "실행 세 줄로 지도 한 장\n# 0) 처음 한 번: 이미지 만들기 (v3c11/ros 폴더에서)\ndocker build -f Dockerfile.slam -t python-book-ros:lyrical-slam .\n# 1) 주행 기록 만들기 (v3c11 폴더에서)\nuv run --project ../../../examples/vol3 python ros/주행기록_만들기.py\n# 2) 컨테이너에서 slam_toolbox + 재생 + 지도 저장 (v3c11/ros 폴더에서, 약 1분)\ndocker run --rm --name slam -v \"$PWD\":/src -w /src python-book-ros:lyrical-slam bash /src/지도그리기.sh\n# 3) 참 지도와 비교 (v3c11 폴더에서)\nuv run --project ../../../examples/vol3 python ros/지도비교.py\n스캔 540장, 54.0초 주행, 레이 180개\n바퀴 오도메트리 끝 위치 오차: 1.156m\n이상적인 map → odom (x, y, 각도): [-0.554 1.173] -22.4도\n12교시 · 실행 순서 · 2)는 실제 속도로 54초를 틀고 앞뒤 5초를 더 기다린다",
+   "chars": 605,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     497,
+     497,
+     497
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 43,
+   "text": "결과 바퀴만으로 vs slam_toolbox\n지도 참 벽 덮음 찬칸 정확\n바퀴만 46.2% 43.5%\nslam_toolbox 99.6% 99.5%\n203 × 163칸, 찬 2097 · 빈 26651 · 모름 4341\n덮음: 참 벽 칸 중 10cm 안에 그려진 비율(9·11교시와 같은 잣대) · 정확: 그린 찬칸 중 참 벽 10cm 안\n12교시 · 실행 결과 · ros/지도비교.py · 그림 ros/out/지도비교.png",
+   "chars": 236,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     181,
+     181,
+     181
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 44,
+   "text": "map → odom 드리프트를 메우는 변환 하나\nslam_toolbox의 map → odom: x -0.551m, y 1.192m, 각 -22.3도\n이상적인 map → odom : x -0.554m, y 1.173m, 각 -22.4도\nodom → base_link\n바퀴가 쌓은 포즈. 매끄럽지만 한 바퀴\n반에 22도 틀어졌다(4교시)\nmap → odom\nslam_toolbox가 '바퀴가 이만큼 틀렸\n다'고 고쳐 내는 값. 정답과 2cm, 0.1도\nmap → base_link\n둘을 곱한 것 = 지도 위 로봇의 진짜\n자리(3교시 포즈 잇기)\nSLAM은 로봇의 위치를 직접 덮어쓰지 않고, 바퀴가 틀린 만큼을 따로 낸다\n12교시 · map → odom 읽기 · ros/out/보정.txt (재생노드.py가 끝에 찍는다)",
+   "chars": 401,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     312,
+     312,
+     312
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 45,
+   "text": "직접 해 보기 10분\n슬램설정.yaml을 복사해 do_loop_closing을 false로 바꾼 파일을 만든다(원본은 그대로)\n그 파일 경로를 지도그리기.sh의 첫 인자로 주고 다시 돌린다. map → odom은 정답과 얼마나 벌어지나?\n지도비교.py로 두 지도의 덮음·정확 비율을 비교하고, 왜 차이가 작은지 짝과 이야기한다\nsed 's/do_loop_closing: true /do_loop_closing: false/' 슬램설정.yaml > 루프끔.yaml\ndocker run --rm --name slam -v \"$PWD\":/src -w /src python-book-ros:lyrical-slam bash /src/지도그리기.sh\n/src/루프끔.yaml\n12교시 · 직접 해 보기 · 한 번에 약 1분 · out/의 지도는 덮어쓰니 먼저 것을 옮겨 둔다",
+   "chars": 427,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     351,
+     351,
+     351
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 46,
+   "text": "slam_toolbox가 로봇 위치를 map → base_link로\n직접 내지 않고 map → odom을 내는 까닭은? Q\n가 계산이 더 빨라서 나 매끄러운 odom은 그대로 두고, 바퀴가 틀린 만큼만\n따로 고쳐 주려고\n다 odom이 map보다 정확해서 라 base_link가 없어서\n12교시 · 확인 문제",
+   "chars": 171,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     131,
+     131,
+     131
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 47,
+   "text": "12교시 정리\n할 수 있나요?\n1. slam_toolbox의 입출력을 말할 수 있나요?\n받는 것 /scan, /odom, tf odom → base_link · 내는 것 /map, tf map → odom\n2. ROS 2로 지도 파일을 만들 수 있나요?\n주행 기록 → 컨테이너에서 재생 + slam_toolbox + map_saver → 방지도.pgm, .yaml\n3. map → odom을 숫자로 읽을 수 있나요?\n-0.551, 1.192, -22.3도 vs 정답 -0.554, 1.173, -22.4도. 바퀴 드리프트를 메운다\n다음: 과정 마무리 · 12교시 지도 한 장으로 돌아보기\n12교시 · 정리 · 복습: 책 11.7절, 6장 tf2",
+   "chars": 360,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     277,
+     277,
+     277
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 48,
+   "text": "12교시 돌아보기: 닭과 달걀을 이렇게 풀었다\n물음 조각 숫자 하나\n무엇이 틀어지나 오도메트리 드리프트(4) 84걸음 21도, 1.112m\n틀림을 어떻게 적나 정규분포, 타원, 바나나(5, 6) 13.84 ± 2.40도\n위치를 고친다 ICP, 스캔 정합 오도메트리(7, 8) 1.112 → 0.072m\n지도를 그린다 점유 격자(9) 벽 10cm 안 51 → 90%\n지도로 위치를 찾는다 파티클 필터(10) 입자 5000개 10번 다 맞음\n쌓인 오차를 고친다 루프 닫기(11) 0.338 → 0.108m\n실제 도구로 slam_toolbox(12) 벽 99.6%, 0.1도\n위치를 알아야 지도를 그리고, 지도가 있어야 위치를 안다. 그래서 둘을 조금씩 번갈아 고친다\n과정 끝 · 더 읽기: 책 11장 전체, 14장 내비게이션(Nav2), 24장 ROS 2 시스템",
+   "chars": 424,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     327,
+     327,
+     327
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  }
+ ]
+}

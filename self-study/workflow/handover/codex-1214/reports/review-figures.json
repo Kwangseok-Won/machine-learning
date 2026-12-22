@@ -1,0 +1,190 @@
+{
+ "summary": "I checked and fixed the review:figures stage: Codex's 3D figures (12 decks, 118 deck pages) and its code editor. I compared each model with its slide text and the class code, run from scratch copies. The number of scene models went from 38 to 52: 16 correct, 22 fixed, 14 new. The 14 new models replace Codex's models on 21 pages where the model did not match the page. Physics and rounding-sensitive scenes now replay recorded class runs: fall, ball, bounce, sag, feedback and reach (new decks/interactive/recorded.json and tools/record_scenes.py). figures.json has 98 title and note fields corrected on 56 entries and uses the term standard. Other fixes: the dark theme follows the site live; arrow keys rotate the view 10 degrees; labels are larger and keep 4.5:1 contrast; small models are scaled up; WebGL 2 is checked once, so a browser without it shows a readable sentence and logs no console errors. The editor has a hint, linked by aria-describedby, that edits are lost on reload and how Tab and indenting work. three is pinned to 0.182.0, because 0.187.0 logs the THREE.Clock deprecation warning. Final checks on the scratch bundle built with the official build flags (out-final2): Node 185 checks OK; all 118 figures in headless Edge (SwiftShader) passed (324 + 160 ok); interaction on 6 figures at 1280 and 400 px, light and dark, with reduced motion, passed; no-WebGL passed with 0 errors; the editor passed on 2 deck viewers and 4 chapter pages. The Korean report is at C:/opt/sesac/machine-learning-self-study/self-study/codex/review-figures.md. Nothing was committed or published, and site/out was not touched.",
+ "findings": [
+  {
+   "what": "feedback: Codex drew a path where only the average slips and used the words 개루프/폐루프; now replays b05_paths_plot.py (seed 1) at slip 0 to 0.4, ends (1.716, 1.084) open loop and (2.0, 0.997) closed loop as on the slide; terms 열린 고리/닫힌 고리",
+   "where": "decks/interactive/MoreScenes.jsx feedback; figures.json basics1 p11",
+   "source": "basics1 p11; b05_paths_plot.py run",
+   "fixed": true
+  },
+  {
+   "what": "dof: Codex used the URDF joint model on MuJoCo degree-of-freedom pages; new model with door (hinge), drawer (slide), eyeball (ball), die (free) and a shelf without a joint; quaternion (0.966, 0, 0, 0.259) at 30 deg, nq 13, nv 11",
+   "where": "Scenes.jsx/MoreScenes.jsx dof; figures.json basics1 p18, p34, mujoco p22",
+   "source": "b04_joint_types.py",
+   "fixed": true
+  },
+  {
+   "what": "fall/ball used a formula instead of the MuJoCo run (soft contact: touches at 0.43 s, sinks to 0.074 m, back to 0.100 m at 0.6 s)",
+   "where": "Mechanics.jsx fall, ball",
+   "source": "basics1 p31, p33; mujoco p12, p20; box_scene.py, b16_falling_box.py, b02_first_scene.py",
+   "fixed": true
+  },
+  {
+   "what": "avoid: 120 control steps instead of the class's 150, and not all three attempts shown",
+   "where": "MoreScenes.jsx avoid",
+   "source": "basics1 p38; class code",
+   "fixed": true
+  },
+  {
+   "what": "orderFirst, quat, jointTypes, sag, armUrdf, dhSteps3/6/9/12, dhConvention, imu, encoder, drift: Codex reused a model that did not match the page; new models built from the slides and the class code",
+   "where": "MoreScenes.jsx, Kinematics.jsx, Mechanics.jsx, Rotations.jsx; figures.json (21 pages)",
+   "source": "basics1 p47, p56; basics2 p5; mujoco p35; urdf p12, 35, 42, 58; urdf28 p23 to 27; hw p47, hw2 p59; makeup p20, p23",
+   "fixed": true
+  },
+  {
+   "what": "reach: Codex clipped outside the reachable range; now replays the b26 tracking with pseudo-inverse and DLS (202.7 and 1.3 rad/s, 76.1 and 13.4 mm as in the slide table). Computing it live in Edge gave 314.1 rad/s because the pseudo-inverse near the singularity is rounding-sensitive",
+   "where": "MoreScenes.jsx reach; recorded.json; tools/record_scenes.py",
+   "source": "basics2 p38; b26_draw_line.py",
+   "fixed": true
+  },
+  {
+   "what": "axis gained the rotation vector, slerp shows the angle per step (euler blend 22.1 to 28.5 deg, sum 256.6; slerp 13.4 deg, sum 133.6), ellipse drawn as 0.25 J with singular values and condition number, path readout 'distance to target' was always 0",
+   "where": "Rotations.jsx axis, slerp; Kinematics.jsx ellipse, path",
+   "source": "basics1 p51, p59; basics2 p30, p32, p37; b17",
+   "fixed": true
+  },
+  {
+   "what": "arm6 frames per joint plus elbow and tool z; table arm raised to the desk height 0.45 m; armUrdf shoulder at z 0.05 m, joint limits +-180/+-150 deg",
+   "where": "Kinematics.jsx",
+   "source": "basics2 p10, 11, 63, 64; urdf p12 etc.; two_link_arm.urdf",
+   "fixed": true
+  },
+  {
+   "what": "pendulum hinge axis y drawn blue; now green (x red, y green, z blue)",
+   "where": "Mechanics.jsx pendulum",
+   "source": "axis colour convention of the figures",
+   "fixed": true
+  },
+  {
+   "what": "shapes names, order labels (URDF rpy, MuJoCo euler), inertia axis names x/y/z, tf extrapolation error outside 1 to 2 s, dh '행' to the slide's '줄', trace joint limits and 73 points (16 unreachable at 0.18 m, max 23.1 mm), servo 눈금/영점 어긋남, wheel 표지, warehouse '옆면에 닿는'",
+   "where": "MoreScenes.jsx, Kinematics.jsx, Mechanics.jsx; figures.json",
+   "source": "basics2 p47; urdf p18 to 20, 31 to 33, 75, 76, 89, 96 to 102; urdf28; hw p34, 37; est p64; team4 p17",
+   "fixed": true
+  },
+  {
+   "what": "bounce: Codex had a parabola with a restitution slider; now replays the 46 frames (1.5 s) of b12_frames.py with the six book frames",
+   "where": "MoreScenes.jsx bounce",
+   "source": "mujoco p26; b12_frames.py",
+   "fixed": true
+  },
+  {
+   "what": "Slide error: mujoco p26 says 2.5 s for 46 frames at 1/30 s; class and book code run 1.5 s. Recorded in the report and the figure note",
+   "where": "decks/figures.json mujoco p26; codex/review-figures.md section 6",
+   "source": "b12_frames.py (while time < 1.5)",
+   "fixed": true
+  },
+  {
+   "what": "Dark theme: viewer CSS fixed the stage light; now follows data-theme (else system setting) live without reload",
+   "where": "viewer.jsx, Geometry.jsx",
+   "source": "Edge check, data-theme switch",
+   "fixed": true
+  },
+  {
+   "what": "Small labels (effective height 0.2 or less) and low-contrast amber text; models drawn small",
+   "where": "Geometry.jsx readable(); scene scales in MoreScenes.jsx, Mechanics.jsx, Kinematics.jsx (twist 1.55 to 2.5, feedback/avoid 1.65 to 2.4, sag arms side by side)",
+   "source": "contact sheets of all 118 figures",
+   "fixed": true
+  },
+  {
+   "what": "Without WebGL Codex's error boundary did show its text, but every figure logged 4 console errors; the Canvas fallback text sits inside the canvas element and never shows. Now a one-time WebGL 2 probe shows a sentence, no canvas, 0 errors",
+   "where": "viewer.jsx canDraw(), Notice",
+   "source": "Edge with --disable-gpu --disable-3d-apis on site/out viewers with Codex's bundle and on the new bundle",
+   "fixed": true
+  },
+  {
+   "what": "Arrow keys: three 0.182 OrbitControls has no public rotate; rotation computed directly, 10 deg per key, page does not scroll",
+   "where": "viewer.jsx",
+   "source": "Edge interaction check",
+   "fixed": true
+  },
+  {
+   "what": "Editor did not tell readers that edits are lost on reload, or how to leave and indent",
+   "where": "decks/interactive/editor.js (hint under the open editor, aria-describedby)",
+   "source": "Edge editor check",
+   "fixed": true
+  },
+  {
+   "what": "three 0.187.0 logs 'THREE.Clock: This module has been deprecated' when a figure opens; pinned 0.182.0 like fig3d",
+   "where": "decks/interactive/package.json, package-lock.json",
+   "source": "Edge console with the 0.187 and 0.182 builds",
+   "fixed": true
+  },
+  {
+   "what": "figures.js (1,252,210 B, gzip 352,319) loads at page load on all 12 figure-deck viewers even with no figure in view (+150 ms script on a cold load)",
+   "where": "decks/decks_site.py (outside this stage's write scope)",
+   "source": "Edge cost measurement",
+   "fixed": false
+  },
+  {
+   "what": "est p66 and est0 p58: the wheel model shows landmarks and the field of view, but not the slide's EKF estimated path (b20 run)",
+   "where": "Mechanics.jsx wheel",
+   "source": "est p66, est0 p58",
+   "fixed": false
+  },
+  {
+   "what": "urdf p30 '0.8 deg earlier' is the MuJoCo 0.1-deg grid (12.1 and 12.9); geometry gives 12.0 and 12.9. Both written in the note",
+   "where": "figures.json urdf p30",
+   "source": "F16 in make_figures2.py; MuJoCo run",
+   "fixed": true
+  }
+ ],
+ "tests": [
+  {
+   "name": "Node model check eval1/check.cjs (52 scenes, slide and class numbers)",
+   "result": "OK: 185 checks"
+  },
+  {
+   "name": "Edge sweep, all 118 figures at 1280 px light on out-final2 (final bundle)",
+   "result": "ALL CHECKS PASSED (324 ok + 160 ok); readouts equal Node; at most 3 canvases alive; no console errors"
+  },
+  {
+   "name": "Edge interaction, basics1 11, mujoco 35, urdf28 23, hw 47, basics2 38 at 1280/400 px, light/dark (reduced motion in dark), on out-final",
+   "result": "ALL CHECKS PASSED (263 ok): still without input, slider, arrow keys, drag, reset, no horizontal scroll, live theme switch"
+  },
+  {
+   "name": "Edge interaction, ros2 28 (twist after resize) on out-final2",
+   "result": "ALL CHECKS PASSED (55 ok)"
+  },
+  {
+   "name": "Edge without WebGL (--disable-gpu --disable-3d-apis) on out-final2",
+   "result": "ALL CHECKS PASSED (6 ok), 0 console errors"
+  },
+  {
+   "name": "Same no-WebGL check on site/out viewers with Codex's bundle (comparison)",
+   "result": "Text shown, 4 console errors per figure"
+  },
+  {
+   "name": "Edge console-only sweep without pixel reads",
+   "result": "Only MathJax 'Tracking Prevention' warnings on est; 'GPU stall due to ReadPixels' comes from the checker"
+  },
+  {
+   "name": "Editor on decks ros2, urdf and pages ch4, ch5, ch6, materials",
+   "result": "ALL CHECKS PASSED: python/xml/bash/powershell/mathematica modes, edit, copy, reset, Tab/Shift+Tab and Escape then Tab leave, Ctrl+] and Ctrl+[ indent, hint contrast 7.1 light and 7.5 dark, fits 400 px"
+  },
+  {
+   "name": "THREE.Clock warning, three 0.187.0 vs 0.182.0 builds",
+   "result": "0.187 warns, 0.182 clean; pinned 0.182.0"
+  },
+  {
+   "name": "Cost: basics1 viewer with figures.js vs empty file",
+   "result": "Cold load script 197 ms vs 45 ms; warm load a few ms and about +4 MB heap; ch4 editor.js within noise"
+  },
+  {
+   "name": "tools/record_scenes.py --check and ruff",
+   "result": "--check OK; ruff All checks passed"
+  }
+ ],
+ "issues": [
+  "figures.js loads at page load on the 12 figure-deck viewers even with no figure in view. Lazy-loading needs a change in decks/decks_site.py, which is outside this stage's write scope",
+  "est p66 and est0 p58 still lack the slide's EKF estimated path",
+  "WebGL lines are 1 px wide, so the feedback, avoid and reach paths look thin",
+  "Checks in the real claude.ai viewer and touch on a real phone are still to do after the publish"
+ ],
+ "notes_for_main": [
+  "site/out still has Codex's bundles and viewers. Before publishing: in decks/interactive run npm run build (npm ci with three 0.182.0 is already done; npm 11 skips esbuild's postinstall without approval, and the build still works), then decks_site.py, then site/build_site.py. The result should equal scratchpad/c1214/review-figures/out-final2.",
+  "Files changed in scope: decks/figures.json (CRLF kept; 21 pages with new scene keys, 98 fields on 56 entries); decks/interactive/{viewer.jsx, Geometry.jsx, Scenes.jsx, MoreScenes.jsx, Kinematics.jsx, Mechanics.jsx, Rotations.jsx, editor.js, package.json, package-lock.json}. New, untracked: decks/interactive/recorded.json, decks/interactive/tools/record_scenes.py, codex/review-figures.md. The .jsx files are LF, matching the committed blobs (core.autocrlf=true).",
+  "decks_site.py CSS hard-codes .fig-stage colours; viewer.jsx now overrides them inline. A later change to decks_site.py could drop that rule and lazy-load figures.js with an IntersectionObserver.",
+  "decks/examples.json was not touched (wave 4 translates it).",
+  "Report (Korean): C:/opt/sesac/machine-learning-self-study/self-study/codex/review-figures.md. Progress file ends with 'complete'."
+ ]
+}

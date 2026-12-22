@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13장 경로 계획: 평면 그림과 3차원 그림</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{"imports": {
+  "react": "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm",
+  "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/+esm",
+  "https://cdn.jsdelivr.net/npm/three@0.186.1/+esm": "https://cdn.jsdelivr.net/npm/three@0.182.0/+esm",
+  "three/examples/jsm/controls/OrbitControls.js": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/controls/OrbitControls.js",
+  "@react-three/fiber": "https://cdn.jsdelivr.net/npm/@react-three/fiber@9.8.2/+esm",
+  "https://cdn.jsdelivr.net/npm/react@19.0.0/+esm": "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm",
+  "https://cdn.jsdelivr.net/npm/react@19.2.0/+esm": "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm",
+  "https://cdn.jsdelivr.net/npm/react@19.2.8/+esm": "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm",
+  "https://cdn.jsdelivr.net/npm/react@19.3.0/+esm": "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm"
+}}
+</script>
+<style>
+  :root { color-scheme: light; --bg: #ffffff; --ink: #14202a; --muted: #4b5a66; --rule: #c9d3d9; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0e151a; --ink: #e5ecf0; --muted: #a2b1bb; --rule: #33424d; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #0e151a; --ink: #e5ecf0; --muted: #a2b1bb; --rule: #33424d; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.65 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; line-height: 1.4; margin: 8px 0 12px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  section { margin: 0 0 44px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .meta { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .fig-2d figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+  .fig-2d img { background: #fff; border-radius: 6px; }
+  .theme { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>13장 경로 계획: 평면 그림 옆의 3차원 그림</h1>
+<p>수업 코드(src/13-path-planning)를 돌린 결과로 그린 평면 그림과, 같은 내용을 3차원으로 세운 그림을 나란히 둡니다. 3차원 그림은 끌어서 돌리고, 아래 막대와 단추로 바꿔 봅니다. 숫자는 모두 수업 코드를 실행한 값입니다.</p>
+<p class="theme"><label>색 테마 <select id="theme"><option value="">기기 설정 따르기</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label></p>
+
+<section id="cspace">
+  <h2>16차시: 관절 공간은 고리입니다</h2>
+  <p class="meta">교안 path2 19~24쪽, 71쪽 · 수업 코드 팔공간.py, b03_cspace_arm.py, 표본계획.py, b11_prm_rrt.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/cspace.png" width="840" height="750" alt="어깨 각도와 팔꿈치 각도의 정사각형 관절 공간. 회색은 부딪히는 자세이고 곧은 선 가에서 나까지의 검사 점과 PRM 경로가 겹쳐 있습니다.">
+      <figcaption>평면 그림: 관절 공간 정사각형(회색은 부딪힘), 곧은 선 가 → 나의 검사 점 94개, PRM 경로.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="cspace" data-src="../robotics/ch13/figures/data/cspace.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 관절 공간 정사각형의 왼쪽과 오른쪽 끝, 아래와 위 끝은 같은 자세라서 이어 붙이면 고리(토러스) 모양이 됩니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="potential">
+  <h2>18차시: 퍼텐셜 필드를 높이로</h2>
+  <p class="meta">교안 path2 57~62쪽 · 수업 코드 퍼텐셜.py, 디귿장면.py, b08_potential.py, b09_navfn.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/potential.png" width="840" height="645" alt="ㄷ자 벽 장면의 퍼텐셜 등고선. 공이 시작에서 굴러 안쪽 벽 앞의 국소 최소점에서 멈춥니다.">
+      <figcaption>평면 그림: 퍼텐셜 등고선, 공의 내리막 길(빨강 점선), 1장 규칙의 길(주황), 멈춘 곳.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="potential" data-src="../robotics/ch13/figures/data/potential.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 퍼텐셜을 높이로 세우면 공이 멈춘 곳이 우묵한 곳(국소 최소점)으로 보입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="potcut">
+  <h2>18차시: 곧은 줄을 따라 자른 퍼텐셜 면</h2>
+  <p class="meta">교안 path2 57쪽(그림), 61~62쪽 · 수업 코드 퍼텐셜.py, 디귿장면.py, 점로봇.py, b08_potential.py, b09_navfn.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/potcut.png" width="840" height="510" alt="시작 (0, 1)에서 목표 (3, 1)까지 곧은 줄 y = 1 위의 높이 곡선. 안쪽 벽 앞 x = 1.702에 높이 0.907의 우묵한 곳(국소 최소점)이 있고, 벽 띠 x 1.9~2.0에서 곡선이 솟으며, 목표의 높이는 0입니다.">
+      <figcaption>평면 그림: 교안 57쪽 그림을 수업 함수 퍼텐셜()로 다시 그렸습니다. 곧은 줄 y = 1 위의 높이, 안쪽 벽(회색 띠), 국소 최소점(빨강), 목표(별). 시작 (0, 1)의 높이 4.5는 그림 위 끝 4보다 높습니다. 그래서 교안에 없는 삼각형 표시를 위 가장자리에 더했습니다.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="potcut" data-src="../robotics/ch13/figures/data/potcut.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 퍼텐셜 면을 곧은 줄 y = 1을 따라 세운 커튼으로 자르면, 커튼과 면이 만나는 선이 평면 그림의 곡선입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="navfn">
+  <h2>18차시: 거리장에는 우묵한 곳이 없습니다</h2>
+  <p class="meta">교안 path2 63~65쪽 · 수업 코드 b09_navfn.py, 격자탐색.py, 디귿장면.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/navfn.png" width="840" height="645" alt="목표에서 잰 남은 거리를 색으로 칠한 격자와, 시작에서 목표까지 내려가는 흰 길.">
+      <figcaption>평면 그림: 목표에서 잰 남은 거리(거리장)와 내리막 길.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="navfn" data-src="../robotics/ch13/figures/data/navfn.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 거리장을 높이로 세우면 목표가 가장 낮고, 어디서든 내려가면 목표에 닿습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sampling">
+  <h2>18차시: 자세 가 → 나를 세 방법으로 (PRM, RRT, RRT*)</h2>
+  <p class="meta">교안 path 48~52쪽, 55쪽 · path2 67~72쪽, 75쪽 · 수업 코드 팔공간.py, 표본계획.py, b11_prm_rrt.py, b12_rrt_seeds.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/sampling.png" width="840" height="900" alt="관절 공간 정사각형 세 칸에 PRM 길 지도, RRT 나무, RRT* 나무와 각 방법의 빨간 경로를 그리고, 넷째 칸에 씨앗 스무 개의 경로 길이를 점으로 찍은 그림.">
+      <figcaption>평면 그림: 책 그림 13.5(교안 path 51쪽)의 세 칸과 교안 52쪽의 씨앗 스무 개. 회색은 부딪히는 자세, 청록은 길 지도와 나무, 빨강은 경로입니다.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="sampling" data-src="../robotics/ch13/figures/data/sampling.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 곧게 이으면 부딪히는 자세 가 (−20°, 40°) → 나 (85°, 30°)를 PRM은 3.684rad, RRT는 6.623rad, RRT*는 3000번 뒤 3.528rad 길로 풉니다(교안 51쪽).</p>
+    </div>
+  </div>
+</section>
+
+<section id="smooth">
+  <h2>19차시: 스플라인이 장애물을 파고들었다</h2>
+  <p class="meta">교안 path 59~61쪽 · path2 84~88쪽 · 수업 코드 표본계획.py(지름길), 시간매기기.py(스플라인, 안전한_스플라인), b13_smooth.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/smooth.png" width="840" height="690" alt="어깨 -60~120도, 팔꿈치 -20~180도 창 안의 관절 공간. RRT 경로, 지름길 꺾은선, 장애물을 파고드는 점선 스플라인, 빨간 안전 스플라인과 가장 깊이 파고든 곳.">
+      <figcaption>평면 그림: 책 그림 13.6(교안 path 61쪽). RRT 그대로(청록), 지름길 뒤(주황), 스플라인(보라 점선), 안전 스플라인(빨강).</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="smooth" data-src="../robotics/ch13/figures/data/smooth.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 지름길 꺾은선(꼭짓점 4개)을 3차 스플라인으로 이으면 장애물을 36.6mm 파고들고, 가운데 점을 세 번 넣으면(경유점 25개) 여유 4.7mm로 안전해집니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fkpath">
+  <h2>19차시: 관절 공간의 길을 손끝으로 보면</h2>
+  <p class="meta">교안 path 67~69쪽 · path2 96~99쪽 · 수업 코드 b16_fk_path.py, 두링크.py(야코비안2), 팔공간.py(관절_점들)</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/fkpath.png" width="810" height="750" alt="작업 공간의 둥근 장애물 세 개와, 안전 스플라인을 따라 움직이는 팔의 아홉 자세, 손끝이 지나간 빨간 길.">
+      <figcaption>평면 그림: 책 그림 13.8(교안 path 68쪽). 아홉 자세와 손끝 경로 1.348m.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="fkpath" data-src="../robotics/ch13/figures/data/smooth.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 안전 스플라인을 따라 손끝은 1.348m를 지나가고(곧은 거리 1.029m), 야코비안 행렬식은 팔꿈치 30.0°에서 가장 작은 0.0600입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="armpot">
+  <h2>18차시 더 보기: 팔의 퍼텐셜(수업 코드에 없는 예)</h2>
+  <p class="meta">교안 path 40~44쪽, 51쪽 · 모형 robotics/ch13/potential/runs/arm_potential.py · 수업 부품 두링크.py, 팔공간.py, 퍼텐셜.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/armpot.png" width="840" height="780" alt="어깨와 팔꿈치 각도의 관절 공간에 팔의 퍼텐셜 등고선과 부딪히는 자세(회색)를 그리고, 자세 가에서 굴린 길이 국소 최소점에서 멈춘 그림.">
+      <figcaption>평면 그림: 관절 공간의 등고선. 가에서 굴린 길은 나까지 1.564rad 남기고 섭니다.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="armpot" data-src="../robotics/ch13/figures/data/armpot.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 두 마디 팔의 퍼텐셜을 관절 공간에 높이로 세우면, 자세 가에서 굴린 공은 (−2.47°, 10.6°)의 우묵한 곳에서 서고 나까지 1.564rad 남습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cspace3">
+  <h2>20차시: 3관절 팔의 관절 공간</h2>
+  <p class="meta">교안 path 18, 47, 75~78쪽, path2 127~128쪽 · 수업 코드 실습장면.py(충돌검사기), 실습계획.py, 표본계획.py, b18_scene.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/cspace3.png" width="840" height="900" alt="손목 각을 시작과 목표의 값에 고정한 어깨와 팔꿈치 단면 두 칸에 기둥에 가까운 자세를 칠하고, 아래에 시작과 목표를 곧게 이은 선의 팔과 기둥 사이 거리를 진행에 따라 그린 그림.">
+      <figcaption>평면 그림: 손목 35°와 45°의 단면, 그리고 곧게 이은 선의 거리. 가장 깊이 −62.7mm(진행 66.5%)입니다.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="cspace3" data-src="../robotics/ch13/figures/data/cspace3.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 어깨, 팔꿈치, 손목 각도의 상자에서 팔이 기둥에 여유 30mm보다 가까운 자세는 256,749자세 가운데 65,071곳(25.3%)의 덩어리를 이룹니다. 시작과 목표는 그 밖에 있지만 곧은 선은 덩어리를 지나고, 지름길 경로(5점, 7.127rad)는 돌아갑니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bfs">
+  <h2>17차시: BFS 물결</h2>
+  <p class="meta">교안 path2 34~36쪽 · 수업 코드 b04_bfs_wave.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/bfs.png" width="840" height="570" alt="6행 10열 격자의 칸마다 BFS 걸음 수를 적은 그림. 시작 S는 0, 목표 G는 10입니다.">
+      <figcaption>평면 그림: BFS가 적은 걸음 수. 시작은 주황 테두리, 목표는 빨강 테두리입니다.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="bfs" data-src="../robotics/ch13/figures/data/bfs.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 걸음 수를 기둥 높이로 세우면 물결이 한 겹씩 퍼지는 모습이 보입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="inflate">
+  <h2>16차시: 벽까지 거리와 부풀리기</h2>
+  <p class="meta">교안 path2 16~18쪽 · 수업 코드 지도준비.py, 격자도구.py, b02_inflate.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/inflate.png" width="840" height="690" alt="방 지도의 칸마다 가장 가까운 막힌 칸까지의 거리를 색으로 칠하고, 로봇 반지름 0.2m 경계를 흰 선으로 그린 그림.">
+      <figcaption>평면 그림: 벽까지 거리 d(p)와 r = 0.2m 경계(흰 선), 틈(빨강)과 통로(파랑).</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="inflate" data-src="../robotics/ch13/figures/data/inflate.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 벽까지 거리를 높이로 세우고 로봇 반지름 높이의 판을 겹치면, 판 위로 솟은 칸만 로봇 중심을 둘 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="arm3">
+  <h2>20차시: 기둥 사이로 팔 뻗기</h2>
+  <p class="meta">교안 path2 121~134쪽 · 수업 코드 실습장면.py, 실습계획.py, 실행도구.py, b20_execute.py</p>
+  <div class="fig-pair">
+    <figure class="fig-2d">
+      <img src="../robotics/ch13/figures/img/arm3.png" width="2000" height="840" alt="위에서 본 손끝 경로와 시간에 따른 팔과 기둥 사이 거리. 한 번에 목표를 준 팔은 거리가 음수로 내려가 기둥을 파고듭니다.">
+      <figcaption>평면 그림(수업 코드 b20_execute.py가 그린 그림): 손끝 경로와 팔과 기둥 사이 거리.</figcaption>
+    </figure>
+    <div class="fig3d" data-fig="arm3" data-src="../robotics/ch13/figures/data/arm3.json">
+      <p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. MuJoCo 실행 기록으로 팔이 기둥 사이를 지나가는 모습을 다시 움직입니다.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+document.getElementById('theme').addEventListener('change', function (e) {
+  var v = e.target.value;
+  if (v) document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme');
+});
+</script>
+<script type="module" src="fig3d.js"></script>
+</body>
+</html>

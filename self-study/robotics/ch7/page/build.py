@@ -57,7 +57,7 @@ FIGS = {
     "b05_pwm_plot.py": [("pwm_servo.png", "폭 1.0, 1.5, 2.0ms의 PWM 파형(주기 20ms). 펄스 폭이 0도, 90도, 180도를 뜻합니다. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다.")],
     "b16_loop.py": [("servo_loop.png", "50Hz 고리로 돌린 가짜 서보 셋: 한 번에 보낸 계단, 한 주기 5도 제한, 1Hz 사인. WSL에서 영문판을 실행해 얻은 그림입니다.")],
     "lab24a_limit.py": [("lab_servo_loop.png", "한 주기 제한을 10도로 늘린 실습판. 2번 서보가 5도일 때보다 빨리 도착합니다.")],
-    "b20_so101_move.py": [("so101_wave.png", "가상 SO-101에 50Hz로 보낸 6.5초 궤적(쉬는 자세, 준비 자세, 손 흔들기)과 서보가 따라간 각도. WSL에서 영문판을 실행해 얻은 그림입니다.")],
+    "b20_so101_move.py": [("so101_wave.png", "가상 SO-101에 50Hz로 보낸 6초 궤적(쉬는 자세, 준비 자세, 손 흔들기, 다시 쉬는 자세)과 서보가 따라간 각도. 고리는 6.5초(325주기) 동안 돌고, 마지막 0.5초의 목표는 쉬는 자세입니다. WSL에서 영문판을 실행해 얻은 그림입니다.")],
     "lab25b_20hz.py": [("lab_wave.png", "제어 주기를 0.05초(20Hz)로 바꾼 실습판. 같은 궤적을 더 성긴 계단으로 보냅니다.")],
     "b21_so101_faults.py": [("so101_watchdog.png", "나쁜 선과 선 빠짐에서 감시견을 끈 경우와 켠 경우. 왼쪽은 손목 돌림(wrist_roll) 각도, 오른쪽은 가장 빠른 관절의 속도이고, 붉은 띠가 선이 빠진 2.0~2.6초입니다. WSL에서 영문판을 실행해 얻은 그림입니다.")],
 }
@@ -245,6 +245,16 @@ def render_list(items) -> str:
     return "".join(out)
 
 
+def image_size(path: Path) -> tuple[int, int]:
+    """Width and height of a figure file: the IHDR chunk of a PNG, the logical screen of a GIF."""
+    head = path.read_bytes()[:24]
+    if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if head[:6] in (b"GIF87a", b"GIF89a"):
+        return int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    sys.exit(f"build.py: {path.name} is neither a PNG nor a GIF file")
+
+
 def render_table(rows) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
@@ -254,7 +264,11 @@ def render_table(rows) -> str:
 
 
 def figure(name: str, cap: str) -> str:
-    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" loading="lazy">'
+    # width and height keep the figure's place before the lazy picture arrives; without them a click in the
+    # contents list stops short of its section, because the figures on the way load and push the text down
+    # while the page is still scrolling
+    width, height = image_size(OUTS / name)
+    return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(cap)}" width="{width}" height="{height}" loading="lazy">'
             f'<figcaption><code>{esc(Path(name).name)}</code> {esc(cap)}</figcaption></figure>')
 
 

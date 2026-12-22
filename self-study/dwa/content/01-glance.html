@@ -1,0 +1,58 @@
+<section class="chapter">
+<h2 id="glance" data-short="1. 한눈에"><span class="num">1</span>한눈에</h2>
+<p class="lede">DWA는 지역 계획(local planner) 방법입니다. 전역 경로가 정한 길을 보면서 지금 낼 속도 (v, ω)를 1초에 여러 번 정합니다(80쪽). 한 번 고를 때 하는 일은 다섯 단계입니다(82쪽).</p>
+<ol>
+  <li><a href="#window">창 만들기</a>: 가속 한계 안의 후보를 격자로 뽑습니다. v 7개 × ω 15개입니다.</li>
+  <li><a href="#rollout">굴려 보기</a>: 후보마다 1.5초 동안 그 속도를 그대로 낸다고 치고 궤적(trajectory)을 구합니다.</li>
+  <li><a href="#discard">버리기</a>: 장애물에 닿거나, 빠르기에 비해 장애물에 너무 가까이 스치는 후보를 버립니다.</li>
+  <li><a href="#score">점수 매기기</a>: 남은 후보에 목표점에 얼마나 가까워지는지, 장애물과 얼마나 떨어지는지, 얼마나 빠른지로 점수를 줍니다.</li>
+  <li><a href="#score">고르기</a>: 점수가 가장 높은 (v, ω)를 바퀴에 보냅니다. 0.1초 뒤에는 <a href="#loop">처음부터 다시</a> 합니다.</li>
+</ol>
+
+<div class="box slide">
+  <strong>교안 81쪽의 글</strong>
+  <p>14.5 그림 읽기: 할 수 있는 움직임만 놓고 고르기: DWA. "노란 창 안의 후보 105개만 굴려 본다."</p>
+  <ol class="quote">
+    <li><b>① 큰 청록 칸</b> 로봇이 낼 수 있는 전체: v 0~0.5m/s, ω ±1.5rad/s</li>
+    <li><b>② 노란 창</b> 0.1초 안에 낼 수 있는 곳: v 0.3~0.5, ω −0.3~0.3</li>
+    <li><b>③ 점 7 × 15</b> 후보 105개</li>
+    <li><b>④ 빨간 점</b> 지금 속도 (v 0.4, ω 0.0)</li>
+    <li><b>⑤ 왜 창인가</b> 0.4m/s로 달리는 로봇은 가속 한계 1.0m/s² 때문에 0.1초 뒤에 0이나 0.5m/s를 낼 수 없다(원본 노트 34)</li>
+    <li><b>⑥ 비유</b> 운전자가 핸들·페달 조합 몇 개를 1.5초 앞까지 머릿속으로 굴려 보고 고른다. 다른 점: 로봇은 105개를 모두 굴린다</li>
+  </ol>
+  <p>①~④와 ⑥은 수업 코드와 맞습니다. ⑤의 "0.5m/s를 낼 수 없다"는 고쳐 읽어야 합니다(<a href="#fix-half">7절</a>). <a href="../decks/navi3/index.html#p81">교안 81쪽 보기</a></p>
+  <p>12/9 오전 수업은 「추정과제어 5챕터 보충(21~23차시)」(모두 105쪽)을 처음부터 끝까지 다루었습니다. 이 페이지의 쪽 번호는 그 개정증보판인 「추정과제어 5일차 보충(24-25차시)」(모두 148쪽)의 쪽입니다. 개정증보판의 1~98쪽은 보충판의 1~105쪽을 차례대로 다듬은 것입니다. 81쪽은 보충판의 88쪽과 글이 거의 같습니다. 보충판은 "읽는 순서" 대신 "볼 곳 읽기"라고 쓰고 ①~⑥의 번호를 달지 않습니다. <a href="../decks/navi2/index.html#p88">보충판 88쪽 보기</a></p>
+</div>
+
+<div class="box plain">
+  <strong>이 페이지의 장면</strong>
+  <ul>
+    <li>84쪽 그림, <code>b09_dwa_fan.py</code>와 같은 장면입니다. 로봇은 (0, 0)에서 +x 방향을 보고 v {{scene.v|.1f}} m/s, ω {{scene.w|.1f}} rad/s로 달리고 있습니다.</li>
+    <li>{{scene.pillar_c.0|.1f}} m 앞에 반지름 {{scene.pillar_r|.2f}} m인 기둥이 있습니다. 기둥 중심은 y {{scene.pillar_c.1|.2f}}로 길보다 조금 위입니다. 코드는 기둥을 둘레 위의 점 {{scene.pillar_n}}개로 받습니다. 라이다(lidar)가 본 점과 같은 꼴입니다.</li>
+    <li>목표점은 ({{scene.goal.0|.1f}}, {{scene.goal.1|.0f}})입니다. 로봇의 몸은 반지름 {{params.body_r|.1f}} m인 원으로 봅니다(<code>dynamic_window.py</code> 10줄).</li>
+    <li>ω가 양수이면 로봇은 왼쪽(반시계 방향)으로, 음수이면 오른쪽(시계 방향)으로 돕니다. 87쪽의 "ω + 왼쪽, − 오른쪽"과 같습니다.</li>
+  </ul>
+</div>
+
+<div class="box plain" id="name-map">
+  <strong>이 페이지의 코드: 영문판과 수업 이름</strong>
+  <p>코드 블록과 출력은 수업 코드의 영문판(English rewrite)입니다. 수업 코드의 한국어 이름을 업계 관례에 맞는 영어 이름으로 바꾸었고, 동작과 찍는 수는 수업 코드와 같습니다. 수업 시간에 만나는 이름은 이렇게 바뀝니다.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>수업 코드</th><th>영문판</th></tr></thead>
+    <tbody>
+      <tr><td>동적창.py, 이동도구.py, 추종도구.py</td><td><code>dynamic_window.py</code>, <code>motion_tools.py</code>, <code>tracking_tools.py</code></td></tr>
+      <tr><td>후보_굴리기, 유니사이클_걸음, 각도_감싸기</td><td><code>rollout_candidates</code>, <code>unicycle_step</code>, <code>wrap_angle</code></td></tr>
+      <tr><td>최고_v, 최저_v, 최고_ω, 가속_v, 가속_ω, 주기</td><td><code>V_MAX</code>, <code>V_MIN</code>, <code>OMEGA_MAX</code>, <code>V_ACCEL</code>, <code>OMEGA_ACCEL</code>, <code>PERIOD</code></td></tr>
+      <tr><td>내다볼_초, 굴림_간격, 몸_반지름</td><td><code>HORIZON</code>, <code>ROLLOUT_DT</code>, <code>BODY_RADIUS</code></td></tr>
+      <tr><td>무게와 그 키 "목표", "여유", "속도"</td><td><code>WEIGHTS</code>와 그 키 <code>"goal"</code>, <code>"clearance"</code>, <code>"speed"</code></td></tr>
+      <tr><td>포즈, 지금_v, 지금_ω, 목표점, 장애물점</td><td><code>pose</code>, <code>current_v</code>, <code>current_omega</code>, <code>goal_point</code>, <code>obstacle_points</code></td></tr>
+      <tr><td>v들, ω들, 궤적</td><td><code>vs</code>, <code>omegas</code>, <code>trajectories</code></td></tr>
+      <tr><td>가까운, 사이, 여유, 가능</td><td><code>nearby</code>, <code>gaps</code>, <code>clearance</code>, <code>feasible</code></td></tr>
+      <tr><td>끝_거리, 점수, 최선</td><td><code>end_dist</code>, <code>scores</code>, <code>best</code></td></tr>
+      <tr><td>돌려주는 키 "ω", "막힘"</td><td><code>"omega"</code>, <code>"blocked"</code></td></tr>
+      <tr><td>b10의 달리기, 장애물들, 순수_추종, 가까운_번호</td><td><code>run</code>, <code>obstacles_at</code>, <code>pure_pursuit</code>, <code>nearest_index</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>예제 <code>b09_dwa_fan.py</code>, <code>lab23c_dwa_pillar.py</code>, <code>b10_dwa_vs_pp.py</code>는 이름이 같습니다. 줄 번호는 영문판 파일의 줄입니다. 영문판은 첫 줄에 원본 주소를 적으므로 <code>dynamic_window.py</code>와 <code>motion_tools.py</code>는 수업 판보다 한 줄씩 뒤입니다. 예를 들어 수업 판 동적창.py의 39줄은 <code>dynamic_window.py</code>의 40줄입니다. <code>b09</code>와 <code>b10</code>은 맥 글꼴 줄을 빼서 줄 번호가 수업 판과 같습니다.</p>
+</div>
+</section>

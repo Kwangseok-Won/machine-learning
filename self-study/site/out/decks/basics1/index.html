@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 기초 1일차 (수정본) 슬라이드</title><style>
-/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
-   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
 :root{
   --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
   --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
@@ -15,7 +16,7 @@
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -118,6 +119,44 @@ a:not(.site-out) > .snav-out{display:none}
 .spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
 .spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
   border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
 :root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
   --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -218,6 +257,8 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
 .dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
 .dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
 @media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
@@ -228,10 +269,10 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-foot p{margin:0 0 4px;max-width:90ch}
 @media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
 .dk-frame{aspect-ratio:1280/720}.dk-frame img.n8{height:800%}.dk-frame img.n10{height:1000%}.dk-frame img.k1{top:-100%}.dk-frame img.k2{top:-200%}.dk-frame img.k3{top:-300%}.dk-frame img.k4{top:-400%}.dk-frame img.k5{top:-500%}.dk-frame img.k6{top:-600%}.dk-frame img.k7{top:-700%}.dk-frame img.k8{top:-800%}.dk-frame img.k9{top:-900%}</style></head><body>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/basics1"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 기초 1일차 (수정본) 슬라이드</b></span><div class="snav-steps"><button type="button" data-step="prev" disabled><span aria-hidden="true">←</span>이전</button><a data-step="up" href="../../index.html#deck-basics1" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-basics1" data-site-path="index.html#deck-basics1" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/basics2/index.html" aria-label="다음 · 로봇 기초 2일차" title="다음 · 로봇 기초 2일차">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="./ch1/index.html" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="./ch2/index.html" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="./glossary/index.html" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/basics1"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 기초 1일차 (수정본) 슬라이드</b></span><div class="snav-steps"><button type="button" data-step="prev" disabled><span aria-hidden="true">←</span>이전</button><a data-step="up" href="../../index.html#deck-basics1" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-basics1" data-site-path="index.html#deck-basics1" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/basics2/index.html" aria-label="다음 · 로봇 기초 2일차" title="다음 · 로봇 기초 2일차">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 기초 1일차 (수정본)</h1><p class="dk-lede">교안 파일 로봇기초-1일차_수정본.pdf의 68쪽을 모두 그림과 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>로봇기초-1일차_수정본.pdf</code></dd><dt>쪽 수</dt><dd>68쪽</dd><dt>파일 저장</dt><dd>2026-11-17 14:03</dd><dt>수업</dt><dd>11/16, 11/17</dd></dl><p class="dk-note">11/16 수업과 11/17 오후 재수업의 교안입니다. 수업 정리에는 11/16 교안이 &#x27;로봇기초-1일차-수정.pdf&#x27;로 적혀 있고, 이 폴더에는 수정본만 있습니다.</p><p class="dk-back"><a href="../../index.html#deck-basics1">수업 색인에서 이 교안 보기</a></p></div></header>
 <div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="68" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
-<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p3"><b>1차시</b>로봇이란: 감지·판단·행동 고리</a><span class="j-r">3~15쪽</span><span class="j-s">자습: <a href="../../ch1/index.html#s1" data-site-key="ch1" data-site-url="./ch1/index.html#s1" data-site-path="ch1/index.html#s1">1차시 피드백 제어<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p16"><b>2차시</b>로봇의 몸: 자유도, 부품, 제어 주기</a><span class="j-r">16~28쪽</span><span class="j-s">자습: <a href="../../ch1/index.html#s2" data-site-key="ch1" data-site-url="./ch1/index.html#s2" data-site-path="ch1/index.html#s2">2차시 자유도와 제어 주기<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p29"><b>3차시</b>시뮬레이션부터, 안전, 장애물 피하기 실습</a><span class="j-r">29~41쪽</span><span class="j-s">자습: <a href="../../ch1/index.html#s3" data-site-key="ch1" data-site-url="./ch1/index.html#s3" data-site-path="ch1/index.html#s3">3차시 시뮬레이션과 장애물 회피<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p42"><b>4차시</b>좌표계와 회전: 행렬, 오일러 각, 회전 벡터</a><span class="j-r">42~54쪽</span><span class="j-s">자습: <a href="../../ch2/index.html#s4" data-site-key="ch2" data-site-url="./ch2/index.html#s4" data-site-path="ch2/index.html#s4">4차시 좌표계와 회전 행렬<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p55"><b>5차시</b>쿼터니언(quaternion), 동차 변환, 자이로 실습</a><span class="j-r">55~68쪽</span><span class="j-s">자습: <a href="../../ch2/index.html#s5" data-site-key="ch2" data-site-url="./ch2/index.html#s5" data-site-path="ch2/index.html#s5">5차시 쿼터니언과 동차 변환<span class="snav-out">새 탭</span></a></span></li></ol></section><details class="dk-practice"><summary>3D 실습 · 코드 예제 (32)</summary><ul><li><a href="#p4"><b>4쪽</b>코드 예제</a></li><li><a href="#p6"><b>6쪽</b>코드 예제</a></li><li><a href="#p7"><b>7쪽</b>코드 예제</a></li><li><a href="#p8"><b>8쪽</b>코드 예제</a></li><li><a href="#p10"><b>10쪽</b>코드 예제</a></li><li><a href="#p11"><b>11쪽</b>개루프와 폐루프 제어</a></li><li><a href="#p12"><b>12쪽</b>코드 예제</a></li><li><a href="#p18"><b>18쪽</b>관절의 자유도 · 코드 예제</a></li><li><a href="#p20"><b>20쪽</b>코드 예제</a></li><li><a href="#p23"><b>23쪽</b>코드 예제</a></li><li><a href="#p31"><b>31쪽</b>상자의 중심과 바닥 · 코드 예제</a></li><li><a href="#p32"><b>32쪽</b>코드 예제</a></li><li><a href="#p33"><b>33쪽</b>자유 낙하 · 코드 예제</a></li><li><a href="#p34"><b>34쪽</b>회전과 직선 운동 · 코드 예제</a></li><li><a href="#p37"><b>37쪽</b>코드 예제</a></li><li><a href="#p38"><b>38쪽</b>장애물 회피</a></li><li><a href="#p43"><b>43쪽</b>월드 좌표계와 로봇 좌표계 · 코드 예제</a></li><li><a href="#p45"><b>45쪽</b>단위벡터의 회전 · 코드 예제</a></li><li><a href="#p46"><b>46쪽</b>회전 행렬이 보존하는 길이</a></li><li><a href="#p47"><b>47쪽</b>회전 순서와 방향 · 코드 예제</a></li><li><a href="#p48"><b>48쪽</b>코드 예제</a></li><li><a href="#p49"><b>49쪽</b>롤·피치·요 · 코드 예제</a></li><li><a href="#p50"><b>50쪽</b>짐벌 락 · 코드 예제</a></li><li><a href="#p51"><b>51쪽</b>회전 벡터와 축각 표현 · 코드 예제</a></li><li><a href="#p56"><b>56쪽</b>단위 쿼터니언 · 코드 예제</a></li><li><a href="#p57"><b>57쪽</b>코드 예제</a></li><li><a href="#p58"><b>58쪽</b>코드 예제</a></li><li><a href="#p59"><b>59쪽</b>쿼터니언 구면 선형 보간 · 코드 예제</a></li><li><a href="#p60"><b>60쪽</b>코드 예제</a></li><li><a href="#p61"><b>61쪽</b>좌표 변환의 합성 · 코드 예제</a></li><li><a href="#p62"><b>62쪽</b>코드 예제</a></li><li><a href="#p63"><b>63쪽</b>코드 예제</a></li></ul></details>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p3"><b>1차시</b>로봇이란: 감지·판단·행동 고리</a><span class="j-r">3~15쪽</span><span class="j-s">자습: <a href="../../ch1/index.html#s1" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1/s1" data-site-path="ch1/index.html#s1">1차시 피드백 제어<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p16"><b>2차시</b>로봇의 몸: 자유도, 부품, 제어 주기</a><span class="j-r">16~28쪽</span><span class="j-s">자습: <a href="../../ch1/index.html#s2" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1/s2" data-site-path="ch1/index.html#s2">2차시 자유도와 제어 주기<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p29"><b>3차시</b>시뮬레이션부터, 안전, 장애물 피하기 실습</a><span class="j-r">29~41쪽</span><span class="j-s">자습: <a href="../../ch1/index.html#s3" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1/s3" data-site-path="ch1/index.html#s3">3차시 시뮬레이션과 장애물 회피<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p42"><b>4차시</b>좌표계와 회전: 행렬, 오일러 각, 회전 벡터</a><span class="j-r">42~54쪽</span><span class="j-s">자습: <a href="../../ch2/index.html#s4" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2/s4" data-site-path="ch2/index.html#s4">4차시 좌표계와 회전 행렬<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p55"><b>5차시</b>쿼터니언(quaternion), 동차 변환, 자이로 실습</a><span class="j-r">55~68쪽</span><span class="j-s">자습: <a href="../../ch2/index.html#s5" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2/s5" data-site-path="ch2/index.html#s5">5차시 쿼터니언과 동차 변환<span class="snav-out">새 탭</span></a></span></li></ol></section><details class="dk-practice"><summary>3D 실습 · 코드 예제 (32)</summary><ul><li><a href="#p4"><b>4쪽</b>코드 예제</a></li><li><a href="#p6"><b>6쪽</b>코드 예제</a></li><li><a href="#p7"><b>7쪽</b>코드 예제</a></li><li><a href="#p8"><b>8쪽</b>코드 예제</a></li><li><a href="#p10"><b>10쪽</b>코드 예제</a></li><li><a href="#p11"><b>11쪽</b>열린 고리와 닫힌 고리</a></li><li><a href="#p12"><b>12쪽</b>코드 예제</a></li><li><a href="#p18"><b>18쪽</b>관절의 자유도 · 코드 예제</a></li><li><a href="#p20"><b>20쪽</b>코드 예제</a></li><li><a href="#p23"><b>23쪽</b>코드 예제</a></li><li><a href="#p31"><b>31쪽</b>상자의 중심과 바닥 · 코드 예제</a></li><li><a href="#p32"><b>32쪽</b>코드 예제</a></li><li><a href="#p33"><b>33쪽</b>자유 낙하 · 코드 예제</a></li><li><a href="#p34"><b>34쪽</b>MuJoCo로 자유도 다시 보기 · 코드 예제</a></li><li><a href="#p37"><b>37쪽</b>코드 예제</a></li><li><a href="#p38"><b>38쪽</b>장애물 회피</a></li><li><a href="#p43"><b>43쪽</b>월드 좌표계와 로봇 좌표계 · 코드 예제</a></li><li><a href="#p45"><b>45쪽</b>단위벡터의 회전 · 코드 예제</a></li><li><a href="#p46"><b>46쪽</b>회전 행렬이 보존하는 길이</a></li><li><a href="#p47"><b>47쪽</b>회전 순서와 방향 · 코드 예제</a></li><li><a href="#p48"><b>48쪽</b>코드 예제</a></li><li><a href="#p49"><b>49쪽</b>롤·피치·요 · 코드 예제</a></li><li><a href="#p50"><b>50쪽</b>짐벌 락 · 코드 예제</a></li><li><a href="#p51"><b>51쪽</b>회전 벡터와 축각 표현 · 코드 예제</a></li><li><a href="#p56"><b>56쪽</b>단위 쿼터니언 · 코드 예제</a></li><li><a href="#p57"><b>57쪽</b>코드 예제</a></li><li><a href="#p58"><b>58쪽</b>코드 예제</a></li><li><a href="#p59"><b>59쪽</b>쿼터니언 구면 선형 보간(slerp) · 코드 예제</a></li><li><a href="#p60"><b>60쪽</b>코드 예제</a></li><li><a href="#p61"><b>61쪽</b>좌표 변환의 합성 · 코드 예제</a></li><li><a href="#p62"><b>62쪽</b>코드 예제</a></li><li><a href="#p63"><b>63쪽</b>코드 예제</a></li></ul></details>
 <ol class="dk-slides">
 <li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 68</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s01.webp" alt="1쪽: 파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>파이썬 완전 백과사전 3권 · 로봇 기초: 좌표에서 ROS까지
 1일차
@@ -280,18 +321,18 @@ print(f&quot;[청소기] 앞 {거리:.2f}m → {행동}&quot;)
 [청소기] 앞 0.90m → 앞으로 간다
 [청소기] 앞 0.60m → 앞으로 간다
 세탁기 코드에는 바깥에서 들어오는 값이 없다. 청소기는 잰 값이 바뀌면 행동도 바뀐다
-1차시 · 1장 들어가며 · 예제 v3c01/b01_washer_vs_robot.py (줄을 나누고 주석을 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code># 세탁기: 빨래 상태는 보지 않는다
-세탁기_순서 = [(&quot;물 받기&quot;, 3), (&quot;세탁&quot;, 20),
-              (&quot;헹굼&quot;, 10), (&quot;탈수&quot;, 7)]
-for 단계, 분 in 세탁기_순서:
-    print(f&quot;[세탁기] {단계} {분}분&quot;)
-# 로봇 청소기: 재고, 고르고, 움직인다
-안전_거리 = 0.2  # m
-앞_거리_측정값 = [1.2, 0.8, 0.45, 0.15, 0.9, 0.6]
-for 거리 in 앞_거리_측정값:
-    행동 = &quot;앞으로 간다&quot; if 거리 &gt; 안전_거리 \
-           else &quot;제자리에서 돈다&quot;
-    print(f&quot;[청소기] 앞 {거리:.2f}m → {행동}&quot;)</code></pre></details></li>
+1차시 · 1장 들어가며 · 예제 v3c01/b01_washer_vs_robot.py (줄을 나누고 주석을 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 4쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b01_washer_vs_robot.py</code>에 있습니다.</p><pre data-lang="python"><code># Washing machine: it never looks at the laundry
+WASHER_SEQUENCE = [(&quot;fill&quot;, 3), (&quot;wash&quot;, 20),
+                   (&quot;rinse&quot;, 10), (&quot;spin&quot;, 7)]
+for stage, minutes in WASHER_SEQUENCE:
+    print(f&quot;[washer] {stage} {minutes} min&quot;)
+# Robot vacuum: measure, choose, move
+SAFE_DISTANCE = 0.2  # m
+FRONT_DISTANCE_READINGS = [1.2, 0.8, 0.45, 0.15, 0.9, 0.6]
+for distance in FRONT_DISTANCE_READINGS:
+    action = &quot;go forward&quot; if distance &gt; SAFE_DISTANCE \
+             else &quot;turn in place&quot;
+    print(f&quot;[vacuum] front {distance:.2f} m -&gt; {action}&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 1.1 감지·판단·행동 고리" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.1 감지·판단·행동 고리
 감지 sense
 지금 세상이 어떤지 잰다
@@ -322,16 +363,16 @@ def 위치_재기(위치, 생성기=None, 잡음=0.0):
 ...
 return 위치 + 생성기.normal(0, 잡음, size=2)
 위치: 로봇이 진짜로 있는 곳. 로봇 자신은 모른다 잰_위치: 센서가 알려 준 값. 판단에는 이것만 쓴다
-1차시 · 1.1 점 로봇 만들기 · 모듈 v3c01/점로봇.py (핵심 부분, 타입 힌트 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>최대_속도 = 0.5        # m/s. 모터가 낼 수 있는 가장 빠른 속도
-def 움직이기(위치, 속도_명령, 주기, 생성기=None, 미끄러짐=0.0):
-    &quot;&quot;&quot;속도 명령을 한 주기 동안 따른 뒤의 &#x27;진짜&#x27; 위치(행동).&quot;&quot;&quot;
-    이동 = 속도_제한(속도_명령) * 주기
-    ...  # 미끄러짐이 있으면 명령의 80~100%만 가고 왼쪽으로 샌다
-    return 위치 + 이동
-def 위치_재기(위치, 생성기=None, 잡음=0.0):
-    &quot;&quot;&quot;센서로 잰 위치(감지). 잡음이 있으면 잴 때마다 조금씩 틀린 값.&quot;&quot;&quot;
+1차시 · 1.1 점 로봇 만들기 · 모듈 v3c01/점로봇.py (핵심 부분, 타입 힌트 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 6쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/point_robot.py</code>에 있습니다.</p><pre data-lang="python"><code>MAX_SPEED = 0.5        # m/s. The fastest speed the motor can give
+def move(position, velocity_command, period, rng=None, slip=0.0):
+    &quot;&quot;&quot;The &#x27;true&#x27; position after following the velocity command for one period (act).&quot;&quot;&quot;
+    step = limit_speed(velocity_command) * period
+    ...  # with slip it goes only 80-100% of the command and drifts to the left
+    return position + step
+def measure_position(position, rng=None, noise=0.0):
+    &quot;&quot;&quot;The position measured by a sensor (sense). With noise, every measurement is a little off.&quot;&quot;&quot;
     ...
-    return 위치 + 생성기.normal(0, 잡음, size=2)</code></pre></details></li>
+    return position + rng.normal(0, noise, size=2)</code></pre></details></li>
 <li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s01.webp" alt="7쪽: 1.1 열린 고리: 계획대로만 가기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.1 열린 고리: 계획대로만 가기
 시작, 목표 = np.array([0.0, 0.0]), np.array([2.0, 1.0])
 주기 = 0.1 # 0.1초마다 명령을 보낸다
@@ -345,15 +386,15 @@ for _ in range(명령_횟수): # 감지 없이 정해 둔 명령만 보낸다
 거리 2.236m, 최대 속도로 45번 보내면 된다
 도착한 곳: [2.012 1.006] / 목표까지 남은 거리: 0.014 m
 44.7번이 필요한데 반 번은 못 보내니 45번: 0.014m 지나쳤다. 완벽한 세상에서는 열린 고리도 꽤 잘 간다
-1차시 · 1.1 열린 고리 · 예제 v3c01/b02_open_loop.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>시작, 목표 = np.array([0.0, 0.0]), np.array([2.0, 1.0])
-주기 = 0.1                               # 0.1초마다 명령을 보낸다
-# 출발 전에 한 번만 계산한다: 어느 방향으로, 몇 번 명령을 보낼까
-거리 = np.linalg.norm(목표 - 시작)
-방향 = (목표 - 시작) / 거리
-명령_횟수 = round(거리 / (최대_속도 * 주기))
-위치 = 시작.copy()
-for _ in range(명령_횟수):                # 감지 없이 정해 둔 명령만 보낸다
-    위치 = 움직이기(위치, 방향 * 최대_속도, 주기)</code></pre></details></li>
+1차시 · 1.1 열린 고리 · 예제 v3c01/b02_open_loop.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 7쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b02_open_loop.py</code>에 있습니다.</p><pre data-lang="python"><code>START, GOAL = np.array([0.0, 0.0]), np.array([2.0, 1.0])
+PERIOD = 0.1                               # send a command every 0.1 s
+# Computed only once before leaving: which direction, and how many commands to send
+distance = np.linalg.norm(GOAL - START)
+direction = (GOAL - START) / distance
+command_count = round(distance / (MAX_SPEED * PERIOD))
+position = START.copy()
+for _ in range(command_count):  # send only the planned commands, without sensing
+    position = move(position, direction * MAX_SPEED, PERIOD)</code></pre></details></li>
 <li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s01.webp" alt="8쪽: 1.1 닫힌 고리: 매번 재고 고치기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.1 닫힌 고리: 매번 재고 고치기
 주차하듯이: 멀면 빠르게, 가까우면 살살. 속도 = 이득 × 남은 거리, 이것이 비례 제어
 목표 = np.array([2.0, 1.0])
@@ -375,14 +416,14 @@ for 걸음 in range(80): # 8초 동안
 6.0초: 위치 [1.992 0.996], 남은 거리 0.009m
 7.0초: 위치 [1.998 0.999], 남은 거리 0.002m
 8.0초: 위치 [2. 1.], 남은 거리 0.000m
-1차시 · 1.1 닫힌 고리 · 예제 v3c01/b03_closed_loop.py (핵심 부분, 주석을 줄 아래로 옮김)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>목표 = np.array([2.0, 1.0])
-주기 = 0.1
-이득 = 1.5  # 남은 1m당 1.5m/s
-위치 = np.array([0.0, 0.0])
-for 걸음 in range(80):  # 8초 동안
-    잰_위치 = 위치_재기(위치)  # 1) 감지: 지금 어디인가
-    속도_명령 = 이득 * (목표 - 잰_위치)  # 2) 판단: 남은 만큼에 비례해
-    위치 = 움직이기(위치, 속도_명령, 주기)  # 3) 행동: 한 주기 움직인다</code></pre></details></li>
+1차시 · 1.1 닫힌 고리 · 예제 v3c01/b03_closed_loop.py (핵심 부분, 주석을 줄 아래로 옮김)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b03_closed_loop.py</code>에 있습니다.</p><pre data-lang="python"><code>GOAL = np.array([2.0, 1.0])
+PERIOD = 0.1
+GAIN = 1.5  # 1.5 m/s for every 1 m left
+position = np.array([0.0, 0.0])
+for step in range(80):  # for 8 s
+    measured_xy = measure_position(position)                 # 1) sense: where am I now
+    velocity_command = GAIN * (GOAL - measured_xy)           # 2) decide: go in proportion to what is left
+    position = move(position, velocity_command, PERIOD)            # 3) act: move for one period</code></pre></details></li>
 <li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s01.webp" alt="9쪽: 1.1 처음엔 일정하게, 가까워지면 살금살금" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.1 처음엔 일정하게, 가까워지면 살금살금
 ● 남은 거리(m) · 가로는 시간(초) · 노란 띠: 속도가 최대로 잘린 구간
 0~3초: 1.5 × 남은 거리가 0.5m/s를 넘는
@@ -402,8 +443,8 @@ for 걸음 in range(80):  # 8초 동안
 0.005m
 평균으로 빗나감, 가장 클 때 0.010m
 덜 갔으면 &quot;아직 멀었네&quot;, 옆으로 샜으면 되돌아온다. 센서 잡음 2cm보다 최종 오차가 작다
-1차시 · 1.1 세상이 완벽하지 않을 때 · 예제 v3c01/b04_slip_noise.py (핵심 부분, 출력을 큰 숫자로)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>미끄러짐, 센서_잡음 = 0.2, 0.02   # 바퀴 미끄러짐 비율, 위치 센서 잡음(m)
-생성기 = np.random.default_rng(0)</code></pre></details></li>
+1차시 · 1.1 세상이 완벽하지 않을 때 · 예제 v3c01/b04_slip_noise.py (핵심 부분, 출력을 큰 숫자로)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 10쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b04_slip_noise.py</code>에 있습니다.</p><pre data-lang="python"><code>SLIP, SENSOR_NOISE = 0.2, 0.02   # wheel slip ratio, position sensor noise (m)
+rng = np.random.default_rng(0)</code></pre></details></li>
 <li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k0 n10" src="s02.webp" alt="11쪽: 1.1 경로로 보면" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>1.1 경로로 보면
 열린 고리 끝:
 [1.716 1.084]
@@ -413,7 +454,7 @@ for 걸음 in range(80):  # 8초 동안
 서 멈췄다
 파랑은 흩어진 잰 위치(하늘색)만 보고
 도 목표에 닿았다
-1차시 · 1.1 세상이 완벽하지 않을 때 · 예제 v3c01/b05_paths_plot.py (책 그림 open_closed.png)</pre></details></div><figure><figcaption><h3>개루프와 폐루프 제어</h3><p>미끄러짐을 키워 봅니다. 매 주기마다 목표 방향을 다시 계산하는 로봇이 어떻게 경로를 수정하는지 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="feedback">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+1차시 · 1.1 세상이 완벽하지 않을 때 · 예제 v3c01/b05_paths_plot.py (책 그림 open_closed.png)</pre></details></div><figure><figcaption><h3>열린 고리와 닫힌 고리</h3><p>미끄러짐 0.2에서 교안 그림과 같은 두 경로입니다. 미끄러짐을 바꾸며 같은 명령을 45번만 보내는 열린 고리(빨강)와 잰 위치(하늘색)를 보고 매번 고치는 닫힌 고리(파랑)를 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="feedback">3D 실습을 불러오는 중입니다.</div></figure></div></li>
 <li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s02.webp" alt="12쪽: 1.1 고리를 코드의 뼈대로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.1 고리를 코드의 뼈대로
 class 고리로봇:
 def 감지(self) -&gt; np.ndarray:
@@ -432,20 +473,20 @@ while 로봇.한_박자() &gt; 0.05: # 잰 값으로 5cm 안에 들어올 때까
 pass
 55박자(5.5초) 만에 멈춤
 진짜 위치 [1.962 0.995], 진짜 남은 거리 0.039m &quot;도착&quot;은 잰 값 기준. 진짜와는 잡음만큼 차이 난다
-1차시 · 1.1 고리를 코드의 뼈대로 · 예제 v3c01/b06_loop_class.py (핵심 부분, __init__ 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 고리로봇:
-    def 감지(self) -&gt; np.ndarray:
-        return 위치_재기(self.위치, self.생성기, 잡음=0.02)
-    def 판단(self, 잰_위치: np.ndarray) -&gt; np.ndarray:
-        return 1.5 * (self.목표 - 잰_위치)
-    def 행동(self, 속도_명령: np.ndarray) -&gt; None:
-        self.위치 = 움직이기(self.위치, 속도_명령, self.주기, self.생성기, 미끄러짐=0.2)
-    def 한_박자(self) -&gt; float:
-        잰_위치 = self.감지()
-        self.행동(self.판단(잰_위치))
-        self.박자 += 1
-        return float(np.linalg.norm(self.목표 - 잰_위치))  # 로봇이 &#x27;생각하는&#x27; 남은 거리
-로봇 = 고리로봇(np.array([2.0, 1.0]), np.random.default_rng(0))
-while 로봇.한_박자() &gt; 0.05:    # 잰 값으로 5cm 안에 들어올 때까지
+1차시 · 1.1 고리를 코드의 뼈대로 · 예제 v3c01/b06_loop_class.py (핵심 부분, __init__ 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 12쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b06_loop_class.py</code>에 있습니다.</p><pre data-lang="python"><code>class LoopRobot:
+    def sense(self) -&gt; np.ndarray:
+        return measure_position(self.position, self.rng, noise=0.02)
+    def decide(self, measured_xy: np.ndarray) -&gt; np.ndarray:
+        return 1.5 * (self.goal - measured_xy)
+    def act(self, velocity_command: np.ndarray) -&gt; None:
+        self.position = move(self.position, velocity_command, self.period, self.rng, slip=0.2)
+    def tick(self) -&gt; float:
+        measured_xy = self.sense()
+        self.act(self.decide(measured_xy))
+        self.ticks += 1
+        return float(np.linalg.norm(self.goal - measured_xy))   # the distance left that the robot &#x27;thinks&#x27; it has
+robot = LoopRobot(np.array([2.0, 1.0]), np.random.default_rng(0))
+while robot.tick() &gt; 0.05:          # until the measured value is within 5 cm
     pass</code></pre></details></li>
 <li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s02.webp" alt="13쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 01-what-is-a-robot 폴더에서 b03_closed_loop.py와 b04_slip_noise.py를 실행하고, 출력이 화면과 같은지 확인
@@ -496,16 +537,16 @@ print(f&quot;{이름}: 관절 {len(관절들)}개, 자유도 {합}&quot;)
 6축 산업용 팔: 관절 6개, 자유도 6
 사람 팔(어깨~손목): 관절 5개, 자유도 7
 공간 속 물체: 6 / 바닥 위 물체(앞뒤·좌우·제자리 돌기): 3
-2차시 · 1.2 자유도 · 예제 v3c01/b07_dof.py (핵심 부분, 마지막 print 줄 생략)</pre></details></div><figure><figcaption><h3>관절의 자유도</h3><p>회전 관절과 직동 관절을 움직여 봅니다. 두 관절 모두 하나의 값으로 위치가 정해집니다.</p></figcaption><div class="fig-interactive" data-scene="joint">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>관절_자유도 = {&quot;회전&quot;: 1, &quot;직선&quot;: 1, &quot;공&quot;: 3}
-로봇_팔들 = {
-    &quot;평면 2관절 팔&quot;: [&quot;회전&quot;, &quot;회전&quot;],
-    &quot;스카라 팔(조립용)&quot;: [&quot;회전&quot;, &quot;회전&quot;, &quot;직선&quot;, &quot;회전&quot;],
-    &quot;6축 산업용 팔&quot;: [&quot;회전&quot;] * 6,
-    &quot;사람 팔(어깨~손목)&quot;: [&quot;공&quot;, &quot;회전&quot;, &quot;회전&quot;, &quot;회전&quot;, &quot;회전&quot;],
+2차시 · 1.2 자유도 · 예제 v3c01/b07_dof.py (핵심 부분, 마지막 print 줄 생략)</pre></details></div><figure><figcaption><h3>관절의 자유도</h3><p>회전(hinge)과 직선(slide) 관절은 자유도가 1, 공(ball) 관절은 3, 공간에서 떠 있는 물체(free)는 6입니다. 회전각과 이동을 바꾸며 각 물체가 움직이는 방향을 봅니다.</p></figcaption><div class="fig-interactive" data-scene="dof">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 18쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b07_dof.py</code>에 있습니다.</p><pre data-lang="python"><code>JOINT_DOF = {&quot;revolute&quot;: 1, &quot;prismatic&quot;: 1, &quot;ball&quot;: 3}
+ROBOT_ARMS = {
+    &quot;planar 2-joint arm&quot;: [&quot;revolute&quot;, &quot;revolute&quot;],
+    &quot;SCARA arm (assembly)&quot;: [&quot;revolute&quot;, &quot;revolute&quot;, &quot;prismatic&quot;, &quot;revolute&quot;],
+    &quot;6-axis industrial arm&quot;: [&quot;revolute&quot;] * 6,
+    &quot;human arm (shoulder to wrist)&quot;: [&quot;ball&quot;, &quot;revolute&quot;, &quot;revolute&quot;, &quot;revolute&quot;, &quot;revolute&quot;],
 }
-for 이름, 관절들 in 로봇_팔들.items():
-    합 = sum(관절_자유도[관절] for 관절 in 관절들)
-    print(f&quot;{이름}: 관절 {len(관절들)}개, 자유도 {합}&quot;)</code></pre></details></li>
+for name, joints in ROBOT_ARMS.items():
+    total = sum(JOINT_DOF[joint] for joint in joints)
+    print(f&quot;{name}: {len(joints)} joints, {total} degrees of freedom&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">2차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 1.3 고리를 몸으로 옮기면" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.3 고리를 몸으로 옮기면
 감지 → 센서
 엔코더: 바퀴·관절이 돈 각도
@@ -533,11 +574,11 @@ DC 모터: 전압을 주면 돈다
 한 바퀴 = 200걸음, 90도 = 50걸음
 한 걸음을 16조각으로 나누면(마이크로스텝) 한 바퀴 = 3200조각
 눈금 하나보다 작은 차이는 알 수 없다: 센서의 해상도
-2차시 · 1.3 액추에이터 · 예제 v3c01/b08_parts_numbers.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>바퀴_반지름 = 0.035      # m
-한바퀴_눈금 = 1024       # 한 바퀴에 나오는 눈금 수
-눈금당_거리 = 2 * np.pi * 바퀴_반지름 / 한바퀴_눈금
-센_눈금 = int(실제_이동 / 눈금당_거리)  # 엔코더는 다 채운 눈금만 센다
-걸음_각도_도 = 1.8        # 스테핑 모터 한 걸음</code></pre></details></li>
+2차시 · 1.3 액추에이터 · 예제 v3c01/b08_parts_numbers.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 20쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b08_parts_numbers.py</code>에 있습니다.</p><pre data-lang="python"><code>WHEEL_RADIUS = 0.035      # m
+TICKS_PER_TURN = 1024                # number of ticks in one turn
+distance_per_tick = 2 * np.pi * WHEEL_RADIUS / TICKS_PER_TURN
+counted_ticks = int(ACTUAL_DISTANCE / distance_per_tick)   # the encoder counts only completed ticks
+STEP_ANGLE_DEG = 1.8        # one step of a stepper motor</code></pre></details></li>
 <li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">2차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 1.3 모터는 명령을 늦게 따라간다" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.3 모터는 명령을 늦게 따라간다
 왼쪽 DC 모터 속도(rad/s) · 오른쪽 서보 각도(도) · 가로는 시간(초) · 점선: 명령 · 노랑: 63%, 95%에 닿은 때
 DC 모터: 시간 상수 0.05초, 95%까지 0.149초 서보: 0.5초 91.06도, 목표 90도를 지나친다
@@ -570,15 +611,16 @@ print(f&quot;{박자}번째 박자를 놓쳤다&quot;)
 제어 주기 0.02초 = 제어 주파수 50Hz
 sleep(주기)가 아니라 다음 박자의 시각
 까지 쉰다: 박자가 밀리지 않는다
-2차시 · 1.4 시간과 제어 주기 · 예제 v3c01/b12_fixed_rate.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>주기 = 0.02         # 50Hz: 1초에 50번
-다음_박자 = time.perf_counter()
-for 박자 in range(10):
-    # 여기에 감지 → 판단 → 행동
-    남은_시간 = 다음_박자 - time.perf_counter()
-    if 남은_시간 &gt; 0:
-        time.sleep(남은_시간)  # 그때까지만 쉰다
+2차시 · 1.4 시간과 제어 주기 · 예제 v3c01/b12_fixed_rate.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 23쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b12_fixed_rate.py</code>에 있습니다.</p><pre data-lang="python"><code>PERIOD = 0.02         # 50 Hz: 50 times a second
+next_tick = time.perf_counter()
+for tick in range(10):
+    # sense -&gt; decide -&gt; act goes here
+    next_tick += PERIOD
+    remaining_time = next_tick - time.perf_counter()
+    if remaining_time &gt; 0:
+        time.sleep(remaining_time)  # rest only until then
     else:
-        print(f&quot;{박자}번째 박자를 놓쳤다&quot;)</code></pre></details></li>
+        print(f&quot;Missed tick {tick}&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">2차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s03.webp" alt="24쪽: 1.4 같은 판단, 박자만 바꿨을 뿐인데" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.4 같은 판단, 박자만 바꿨을 뿐인데
 주기 고치는 비율 최대 지나침
 0.02초 0.08 0.000m
@@ -666,10 +708,10 @@ body: 움직이는 몸체
 freejoint: 아무 방향으로나 움직인다
 size는 크기의 절반: 한 변 0.2m
 timestep: 물리를 0.002초씩 끊어 계산
-3차시 · 1.5 떨어지는 상자 · 모듈 v3c01/상자장면.py (asset 부분 줄임, 긴 줄을 나눔)</pre></details></div><figure><figcaption><h3>상자의 중심과 바닥</h3><p>한 변이 0.2 m인 상자입니다. 바닥에 닿을 때 중심의 높이를 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="fall">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>상자_xml = &quot;&quot;&quot;
+3차시 · 1.5 떨어지는 상자 · 모듈 v3c01/상자장면.py (asset 부분 줄임, 긴 줄을 나눔)</pre></details></div><figure><figcaption><h3>상자의 중심과 바닥</h3><p>한 변이 0.2 m인 상자를 1 m에서 떨어뜨린 MuJoCo 실행을 기록해 되짚습니다. 바닥에 닿은 뒤 중심 높이가 0.1 m로 돌아오는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="fall">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 31쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/box_scene.py</code>에 있습니다.</p><pre data-lang="python"><code>BOX_XML = &quot;&quot;&quot;
 &lt;mujoco&gt;
   &lt;option timestep=&quot;0.002&quot;/&gt;
-  &lt;asset&gt; ... 하늘과 체크무늬 바닥 ... &lt;/asset&gt;
+  &lt;asset&gt; ... sky and checkered floor ... &lt;/asset&gt;
   &lt;worldbody&gt;
     &lt;light pos=&quot;0 -1 3&quot; dir=&quot;0 0.3 -1&quot;/&gt;
     &lt;geom name=&quot;floor&quot; type=&quot;plane&quot; size=&quot;5 5 0.1&quot;
@@ -699,13 +741,13 @@ mujoco.mj_step(모델, 데이터) # 물리를 한 걸음(0.002초) 진행
 1.0초: 상자 중심 높이 0.100m (공식 0.100m)
 2mm 차이: 시간을 0.002초씩 끊어 계산한 오차
 0.1m에서 멈춘다: 바닥을 뚫지 않게 막는 접촉 계산
-3차시 · 1.5 떨어지는 상자 · 예제 v3c01/b16_falling_box.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>모델 = mujoco.MjModel.from_xml_string(상자_xml)
-데이터 = mujoco.MjData(모델)
-for 목표_시각 in [0.0, 0.2, 0.4, 0.6, 1.0]:
-    while 데이터.time &lt; 목표_시각 - 1e-9:
-        mujoco.mj_step(모델, 데이터)    # 물리를 한 걸음(0.002초) 진행
-    높이 = 데이터.qpos[2]            # 상자 중심의 높이(z)
-    공식 = max(1 - 0.5 * 중력 * 목표_시각 ** 2, 0.1)</code></pre></details></li>
+3차시 · 1.5 떨어지는 상자 · 예제 v3c01/b16_falling_box.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 32쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b16_falling_box.py</code>에 있습니다.</p><pre data-lang="python"><code>model = mujoco.MjModel.from_xml_string(BOX_XML)
+data = mujoco.MjData(model)
+for t_end in [0.0, 0.2, 0.4, 0.6, 1.0]:
+    while data.time &lt; t_end - 1e-9:
+        mujoco.mj_step(model, data)              # advance the physics by one step (0.002 s)
+    height = data.qpos[2]                          # height (z) of the box center
+    formula = max(1 - 0.5 * GRAVITY * t_end ** 2, 0.1)</code></pre></details></li>
 <li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">3차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k2 n10" src="s04.webp" alt="33쪽: 1.5 화면 창 없이 사진 찍기" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>1.5 화면 창 없이 사진 찍기
 왼쪽부터 0초 · 0.3초 · 0.6초 · 각 320×240 픽셀
 with mujoco.Renderer(모델, 240, 320) as 렌더러:
@@ -714,10 +756,10 @@ with mujoco.Renderer(모델, 240, 320) as 렌더러:
 사진들.append(렌더러.render())
 사진 한 장의 모양:
 (240, 320, 3) uint8
-3차시 · 1.5 떨어지는 상자 · 예제 v3c01/b17_render.py (핵심 부분, 책 그림 falling_box.png)</pre></details></div><figure><figcaption><h3>자유 낙하</h3><p>0초, 0.3초, 0.6초로 시간을 옮겨 교안의 세 프레임과 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="fall">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>with mujoco.Renderer(모델, 240, 320) as 렌더러:
+3차시 · 1.5 떨어지는 상자 · 예제 v3c01/b17_render.py (핵심 부분, 책 그림 falling_box.png)</pre></details></div><figure><figcaption><h3>자유 낙하</h3><p>시간을 0초, 0.3초, 0.6초로 옮겨 교안의 세 프레임과 비교합니다. 높이는 MuJoCo로 실행해 기록한 값이고, 자유 낙하 공식의 값을 함께 보여 줍니다.</p></figcaption><div class="fig-interactive" data-scene="fall">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 33쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b17_render.py</code>에 있습니다.</p><pre data-lang="python"><code>with mujoco.Renderer(model, 240, 320) as renderer:
     ...
-    렌더러.update_scene(데이터, camera=&quot;side&quot;)
-    사진들.append(렌더러.render())</code></pre></details></li>
+    renderer.update_scene(data, camera=&quot;side&quot;)
+    images.append(renderer.render())</code></pre></details></li>
 <li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">3차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 1.5 MuJoCo로 자유도 다시 보기" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>1.5 MuJoCo로 자유도 다시 보기
 for 이름, 관절 in 관절_종류.items(): # hinge, slide, ball, free 하나씩
 xml = f&quot;&quot;&quot;&lt;mujoco&gt;&lt;worldbody&gt;&lt;body&gt;{관절}
@@ -730,11 +772,11 @@ ball(공): 숫자 nq=4, 자유도 nv=3
 free(자유): 숫자 nq=7, 자유도 nv=6
 nv: 움직일 수 있는 방향 수(자유도) · nq: 상태를 적는 숫자 수
 ball과 free는 자세를 숫자 4개로 적는다: 쿼터니언, 5차시에서 배울 것
-3차시 · 1.5 자유도 다시 보기 · 예제 v3c01/b18_joint_dof.py (핵심 부분)</pre></details></div><figure><figcaption><h3>회전과 직선 운동</h3><p>힌지는 각도, 슬라이드는 변위로 상태를 나타냅니다. 각 관절에서 움직이는 방향을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="joint">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>for 이름, 관절 in 관절_종류.items():    # hinge, slide, ball, free 하나씩
-    xml = f&quot;&quot;&quot;&lt;mujoco&gt;&lt;worldbody&gt;&lt;body&gt;{관절}
+3차시 · 1.5 자유도 다시 보기 · 예제 v3c01/b18_joint_dof.py (핵심 부분)</pre></details></div><figure><figcaption><h3>MuJoCo로 자유도 다시 보기</h3><p>hinge와 slide는 숫자 하나, ball은 쿼터니언 넷, free는 위치 셋과 쿼터니언 넷으로 상태를 적습니다. 회전각과 이동을 바꾸며 qpos의 숫자를 읽습니다.</p></figcaption><div class="fig-interactive" data-scene="dof">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 34쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/b18_joint_dof.py</code>에 있습니다.</p><pre data-lang="python"><code>for name, joint in JOINT_TYPES.items():    # hinge, slide, ball, free, one at a time
+    xml = f&quot;&quot;&quot;&lt;mujoco&gt;&lt;worldbody&gt;&lt;body&gt;{joint}
               &lt;geom type=&quot;sphere&quot; size=&quot;0.1&quot;/&gt;&lt;/body&gt;&lt;/worldbody&gt;&lt;/mujoco&gt;&quot;&quot;&quot;
-    모델 = mujoco.MjModel.from_xml_string(xml)
-    print(f&quot;{이름}: 숫자 nq={모델.nq}, 자유도 nv={모델.nv}&quot;)</code></pre></details></li>
+    model = mujoco.MjModel.from_xml_string(xml)
+    print(f&quot;{name}: numbers nq={model.nq}, degrees of freedom nv={model.nv}&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">3차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 1.5 몇 번이고 다시, 그리고 넣은 숫자만큼만" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>1.5 몇 번이고 다시, 그리고 넣은 숫자만큼만
 옆으로 밀며 떨어뜨리기
 두 번 돌려도 끝자리까지 같다
@@ -784,20 +826,20 @@ return 속도
 규칙 1 목표 쪽으로(비례 제어)
 규칙 2 장애물에서 멀어지게, 가까울수록 세게
 규칙 3 둘레를 따라 옆으로, 목표에 가까워지는 쪽
-3차시 · 1.8 실습 · 모듈 v3c01/피하기도구.py의 판단 함수 (타입 힌트·docstring 생략, 주석 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 판단(잰_위치, 감지, 밀어내기, 옆으로):
-    속도 = 속도_제한(이득 * (목표 - 잰_위치))    # 규칙 1
-    if 감지 is None:
-        return 속도
-    거리, 바깥 = 감지
-    세기 = 최대_속도 * 2 * (1 - 거리 / 감지_범위)
-    if 밀어내기:
-        속도 = 속도 + 세기 * 바깥                # 규칙 2
-    if 옆으로:
-        둘레 = np.array([-바깥[1], 바깥[0]])
-        if np.dot(둘레, 목표 - 잰_위치) &lt; 0:
-            둘레 = -둘레
-        속도 = 속도 + 세기 * 둘레                # 규칙 3
-    return 속도</code></pre></details></li>
+3차시 · 1.8 실습 · 모듈 v3c01/피하기도구.py의 판단 함수 (타입 힌트·docstring 생략, 주석 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 37쪽 슬라이드 그림과 수업 저장소의 <code>src/01-what-is-a-robot/avoidance_tools.py</code>에 있습니다.</p><pre data-lang="python"><code>def decide(measured_xy, detection, repel, sidestep):
+    velocity = limit_speed(GAIN * (GOAL - measured_xy))    # rule 1
+    if detection is None:
+        return velocity
+    distance, outward = detection
+    strength = MAX_SPEED * 2 * (1 - distance / SENSING_RANGE)
+    if repel:
+        velocity = velocity + strength * outward                # rule 2
+    if sidestep:
+        tangent = np.array([-outward[1], outward[0]])
+        if np.dot(tangent, GOAL - measured_xy) &lt; 0:
+            tangent = -tangent
+        velocity = velocity + strength * tangent                # rule 3
+    return velocity</code></pre></details></li>
 <li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">3차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 1.8 규칙을 하나씩 더하며 세 번 시도" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>1.8 규칙을 하나씩 더하며 세 번 시도
 시도 결과 표면과 목표까지
 1 목표만 충돌 -0.232m 0.000m
@@ -805,7 +847,7 @@ return 속도
 3 옆으로 도착 +0.229m 0.000m
 2번은 끄는 힘과 미는 힘이 정반대로 맞서 줄다리기처럼 멈췄다
 감지 범위(점선)에 들어서는 순간 세 경로가 갈라진다
-3차시 · 1.8 세 번 시도하기 · 예제 v3c01/b23_three_tries.py (출력을 표로), b24_avoid_plot.py (책 그림 avoid.png)</pre></details></div><figure><figcaption><h3>장애물 회피</h3><p>기둥을 정면으로 만나면 반발력과 목표 방향이 나란해집니다. 접선 방향 속도를 더한 궤적을 따라가 봅니다.</p></figcaption><div class="fig-interactive" data-scene="avoid">3D 실습을 불러오는 중입니다.</div></figure></div></li>
+3차시 · 1.8 세 번 시도하기 · 예제 v3c01/b23_three_tries.py (출력을 표로), b24_avoid_plot.py (책 그림 avoid.png)</pre></details></div><figure><figcaption><h3>장애물 회피</h3><p>제어 주기 150번을 끝까지 보면 교안 표의 세 결과와 같습니다. 감지 범위(점선 원)에 들어서는 순간 세 경로가 갈라집니다.</p></figcaption><div class="fig-interactive" data-scene="avoid">3D 실습을 불러오는 중입니다.</div></figure></div></li>
 <li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">3차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 직접 실행 15분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 15분
 b23_three_tries.py와 b25_avoid_noisy.py를 실행해 표의 숫자를 확인한다
 피하기도구.py의 장애물 중심을 (1.0, 0.5)에서 (1.0, 0.6)으로 옮기고 b23을 다시 돌린다. 2번 규칙은 이제 어떻게 되
@@ -844,11 +886,11 @@ MuJoCo: 장면은 MJCF로 적고, mj_step으로 시간을 흘리고, Renderer로
 그런데 반쪽짜리 답이다. 로봇이 어느 쪽을 보고 서 있는지를 빼먹었다
 방의 x 쪽을 보면: 앞 0.5m, 왼쪽 1m 왼쪽으로 90도 돌아 있으면: 앞 1m, 오른쪽 0.5m
 포즈 = 어디에 있는가(위치) + 어느 쪽을 향하는가(자세)
-4차시 · 2장 들어가며 · 예제 v3c02/b01_two_frames.py (print 줄 생략)</pre></details></div><figure><figcaption><h3>월드 좌표계와 로봇 좌표계</h3><p>컵은 같은 자리에 있습니다. 로봇의 방향을 바꿔 로봇 기준으로 컵이 어디에 있는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="frames">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code># 방 한쪽 구석을 원점으로 잡은 &#x27;방 좌표&#x27;(m)
-컵_방 = np.array([2.0, 1.0])
-로봇_방 = np.array([1.5, 0.0])
-# 원점을 로봇이 선 자리로 옮겨서 다시 재기
-컵_로봇 = 컵_방 - 로봇_방</code></pre></details></li>
+4차시 · 2장 들어가며 · 예제 v3c02/b01_two_frames.py (print 줄 생략)</pre></details></div><figure><figcaption><h3>월드 좌표계와 로봇 좌표계</h3><p>컵은 같은 자리에 있습니다. 로봇의 방향을 바꿔 로봇 기준으로 컵이 어디에 있는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="frames">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 43쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b01_two_frames.py</code>에 있습니다.</p><pre data-lang="python"><code># &#x27;Room coordinates&#x27; with one corner of the room as the origin (m)
+cup_room = np.array([2.0, 1.0])
+robot_room = np.array([1.5, 0.0])
+# Move the origin to where the robot stands and measure again
+cup_robot = cup_room - robot_room</code></pre></details></li>
 <li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s05.webp" alt="44쪽: 2.1 좌표계: 원점, 세 축, 단위의 약속" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.1 좌표계: 원점, 세 축, 단위의 약속
 오른손 좌표계: x에서 y로 감아쥔 엄지가 z. 외적으로 확인
 한다
@@ -877,14 +919,14 @@ for 각도 in [30, 90, 180]:
 90도 돌리면 → [0. 1.]
 180도 돌리면 → [-1. 0.]
 ● 처음 점 (1, 0) · ● 30, 90, 180도
-4차시 · 2.2 평면에서 돌리기 · 예제 v3c02/b03_rot2d.py (print 줄 생략, 그림은 같은 계산을 점으로)</pre></details></div><figure><figcaption><h3>단위벡터의 회전</h3><p>각도를 30°, 90°, 180°로 바꾸며 화살표 끝의 좌표를 읽습니다.</p></figcaption><div class="fig-interactive" data-scene="planar">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 회전2d(각도_도: float) -&gt; np.ndarray:
-    라디안 = np.deg2rad(각도_도)
-    c, s = np.cos(라디안), np.sin(라디안)
+4차시 · 2.2 평면에서 돌리기 · 예제 v3c02/b03_rot2d.py (print 줄 생략, 그림은 같은 계산을 점으로)</pre></details></div><figure><figcaption><h3>단위벡터의 회전</h3><p>각도를 30°, 90°, 180°로 바꾸며 화살표 끝의 좌표를 읽습니다.</p></figcaption><div class="fig-interactive" data-scene="planar">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 45쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b03_rot2d.py</code>에 있습니다.</p><pre data-lang="python"><code>def rot2d(angle_deg: float) -&gt; np.ndarray:
+    rad = np.deg2rad(angle_deg)
+    c, s = np.cos(rad), np.sin(rad)
     return np.array([[c, -s],
                      [s,  c]])
-점 = np.array([1.0, 0.0])
-for 각도 in [30, 90, 180]:
-    돌린_점 = 회전2d(각도) @ 점</code></pre></details></li>
+point = np.array([1.0, 0.0])
+for angle in [30, 90, 180]:
+    rotated_point = rot2d(angle) @ point</code></pre></details></li>
 <li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k5 n10" src="s05.webp" alt="46쪽: 2.2 회전 행렬의 성질 (R = 30도)" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>2.2 회전 행렬의 성질 (R = 30도)
 R의 전치 @ R =
 [[1. 0.]
@@ -914,9 +956,9 @@ x 먼저, z 나중: [0. 1. 0.]
 z 먼저, x 나중: [0. 0. 1.]
 두 행렬이 같은가? False
 같은 두 회전, 순서만 바꿨는데 앞이 왼쪽과 위로 갈렸다
-4차시 · 2.3 3차원에서 돌리기 · 예제 v3c02/b07_rot3d_axes.py, b08_order.py (회전도구.py의 Rx, Ry, Rz 사용)</pre></details></div><figure><figcaption><h3>회전 순서와 방향</h3><p>롤과 요를 각각 90°로 놓습니다. 회전 순서에 따라 빨간 x축의 방향이 어떻게 달라지는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="order">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code># 행렬 곱은 오른쪽부터 적용된다: Rz(90) @ Rx(90) @ v 는 &#x27;x축으로 먼저, 그다음 z축으로&#x27;
-가 = Rz(90) @ Rx(90) @ 앞
-나 = Rx(90) @ Rz(90) @ 앞</code></pre></details></li>
+4차시 · 2.3 3차원에서 돌리기 · 예제 v3c02/b07_rot3d_axes.py, b08_order.py (회전도구.py의 Rx, Ry, Rz 사용)</pre></details></div><figure><figcaption><h3>회전 순서와 방향</h3><p>x축 90°와 z축 90°를 순서만 바꿔 적용합니다. 앞 방향 [1, 0, 0]이 x 먼저면 (0, 1, 0)으로, z 먼저면 (0, 0, 1)로 갑니다.</p></figcaption><div class="fig-interactive" data-scene="orderFirst">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 47쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b08_order.py</code>에 있습니다.</p><pre data-lang="python"><code># Matrix products apply from the right: Rz(90) @ Rx(90) @ v means &#x27;about x first, then about z&#x27;
+a = Rz(90) @ Rx(90) @ forward
+b = Rx(90) @ Rz(90) @ forward</code></pre></details></li>
 <li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 2.3 행렬의 열은 새 축이다: 카메라에서 몸으로" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.3 행렬의 열은 새 축이다: 카메라에서 몸으로
 # 각 열은 카메라의 x, y, z축이 몸 좌표에서 어느 방향인지를 적은 것이다
 R_몸_카메라 = np.array([[ 0, 0, 1],
@@ -930,13 +972,13 @@ print(&quot;몸 기준 컵 위치:&quot;, 깔끔(R_몸_카메라 @ 컵_카메라
 몸 기준 컵 위치: [ 0.8 -0.1 0.05]
 R_몸_카메라: 카메라 기준 값을 받아 몸 기준 값으로. 이름 끝(카메
 라)과 벡터 끝(카메라)이 맞닿아야 맞다
-4차시 · 2.3 행렬의 열은 새 축이다 · 예제 v3c02/b09_cam_to_body.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code># 각 열은 카메라의 x, y, z축이 몸 좌표에서 어느 방향인지를 적은 것이다
-R_몸_카메라 = np.array([[ 0,  0, 1],
+4차시 · 2.3 행렬의 열은 새 축이다 · 예제 v3c02/b09_cam_to_body.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 48쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b09_cam_to_body.py</code>에 있습니다.</p><pre data-lang="python"><code># Each column says which way the camera&#x27;s x, y and z axes point in body coordinates
+R_body_camera = np.array([[ 0,  0, 1],
                      [-1,  0, 0],
                      [ 0, -1, 0]])
-# 카메라가 본 컵: 화면 가운데에서 오른쪽 0.1m, 위쪽 0.05m, 앞으로 0.8m
-컵_카메라 = np.array([0.1, -0.05, 0.8])
-print(&quot;몸 기준 컵 위치:&quot;, 깔끔(R_몸_카메라 @ 컵_카메라))</code></pre></details></li>
+# The cup the camera sees: 0.1 m right of the image center, 0.05 m up, 0.8 m ahead
+cup_camera = np.array([0.1, -0.05, 0.8])
+print(&quot;cup position in body coordinates:&quot;, clean(R_body_camera @ cup_camera))</code></pre></details></li>
 <li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k8 n10" src="s05.webp" alt="49쪽: 2.4 오일러 각: 롤·피치·요, 그런데 어떤 순서로?" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>2.4 오일러 각: 롤·피치·요, 그런데 어떤 순서로?
 롤: 앞쪽 축(x), 날개 기울기 피치: 옆쪽 축(y), 코 들기 요: 위쪽 축(z), 코 좌우로
 롤, 피치, 요 = 10, 20, 30
@@ -947,10 +989,10 @@ print(&quot;몸 기준 컵 위치:&quot;, 깔끔(R_몸_카메라 @ 컵_카메라
 대문자 &#x27;ZYX&#x27;(움직이는 축) == Rz@Ry@Rx ? True
 대문자 &#x27;XYZ&#x27;(움직이는 축) == Rz@Ry@Rx ? False
 SciPy: 소문자 = 고정 축, 대문자 = 움직이는 축. 로봇의 rpy(ROS, URDF)는 Rz(요) @ Ry(피치) @ Rx(롤)
-4차시 · 2.4 오일러 각 · 예제 v3c02/b10_euler_scipy.py (핵심 부분, 출력 앞 세 줄)</pre></details></div><figure><figcaption><h3>롤·피치·요</h3><p>롤 10°, 피치 20°, 요 30°로 맞춥니다. 고정 좌표계에서 x, y, z축 순서로 돌린 자세입니다.</p></figcaption><div class="fig-interactive" data-scene="euler">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>롤, 피치, 요 = 10, 20, 30
-직접 = Rz(요) @ Ry(피치) @ Rx(롤)     # 롤 → 피치 → 요, 고정 축
-외재_xyz = Rotation.from_euler(&quot;xyz&quot;, [롤, 피치, 요], degrees=True).as_matrix()
-내재_ZYX = Rotation.from_euler(&quot;ZYX&quot;, [요, 피치, 롤], degrees=True).as_matrix()</code></pre></details></li>
+4차시 · 2.4 오일러 각 · 예제 v3c02/b10_euler_scipy.py (핵심 부분, 출력 앞 세 줄)</pre></details></div><figure><figcaption><h3>롤·피치·요</h3><p>롤 10°, 피치 20°, 요 30°로 맞춥니다. 고정 좌표계에서 x, y, z축 순서로 돌린 자세입니다.</p></figcaption><div class="fig-interactive" data-scene="euler">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 49쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b10_euler_scipy.py</code>에 있습니다.</p><pre data-lang="python"><code>roll, pitch, yaw = 10, 20, 30
+by_hand = Rz(yaw) @ Ry(pitch) @ Rx(roll)     # roll -&gt; pitch -&gt; yaw, about fixed axes
+extrinsic_xyz = Rotation.from_euler(&quot;xyz&quot;, [roll, pitch, yaw], degrees=True).as_matrix()
+intrinsic_ZYX = Rotation.from_euler(&quot;ZYX&quot;, [yaw, pitch, roll], degrees=True).as_matrix()</code></pre></details></li>
 <li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 2.4 짐벌 락: 자유도 하나가 사라지는 순간" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>2.4 짐벌 락: 자유도 하나가 사라지는 순간
 하늘을 정면으로 보면(피치 90도) 고개 돌리기(요)와 갸웃하기(롤)가 같은 동작이 된다
 def 자세(요, 피치, 롤): return Rz(요) @ Ry(피치) @ Rx(롤)
@@ -962,8 +1004,8 @@ def 자세(요, 피치, 롤): return Rz(요) @ Ry(피치) @ Rx(롤)
 경고: Gimbal lock detected. Setting third angle to zero since it is not possible to
 uniquely determine all angles.
 세 숫자로 3차원 자세를 빈틈없이 적을 수 없다. 오일러 각은 사람에게 보여 줄 때만, 계산은 행렬이나 쿼터니언으로
-4차시 · 2.4 짐벌 락 · 예제 v3c02/b11_gimbal.py (핵심 부분을 줄여 적음, 경고 문장은 화면 폭에 맞춰 나눔)</pre></details></div><figure><figcaption><h3>짐벌 락</h3><p>피치 90°에서 롤과 요를 같은 각도만큼 더해 봅니다. 피치를 89°로 바꾼 뒤 같은 동작을 반복합니다.</p></figcaption><div class="fig-interactive" data-scene="euler">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 자세(요, 피치, 롤): return Rz(요) @ Ry(피치) @ Rx(롤)
-가, 나, 다 = 자세(0, 90, 30), 자세(-30, 90, 0), 자세(20, 90, 50)</code></pre></details></li>
+4차시 · 2.4 짐벌 락 · 예제 v3c02/b11_gimbal.py (핵심 부분을 줄여 적음, 경고 문장은 화면 폭에 맞춰 나눔)</pre></details></div><figure><figcaption><h3>짐벌 락</h3><p>피치 90°에서 롤과 요를 같은 각도만큼 더해 봅니다. 피치를 89°로 바꾼 뒤 같은 동작을 반복합니다.</p></figcaption><div class="fig-interactive" data-scene="euler">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 50쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b11_gimbal.py</code>에 있습니다.</p><pre data-lang="python"><code>def orientation(yaw, pitch, roll): return Rz(yaw) @ Ry(pitch) @ Rx(roll)
+a, b, c = orientation(0, 90, 30), orientation(-30, 90, 0), orientation(20, 90, 50)</code></pre></details></li>
 <li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 2.5 회전 벡터: 어떤 회전이든 축 하나로" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>2.5 회전 벡터: 어떤 회전이든 축 하나로
 문은 경첩 축 하나로 돈다. 어떤 자세 변화든 축 하나를 중심으로 한 번. 방향 = 축, 길이 = 각도(rad)
 def 축각_행렬(축, 각도_도):
@@ -982,13 +1024,13 @@ scipy와 같은가? True
 행렬에서 읽은 회전 벡터: [1.209 1.209 1.209] / 길이: 120.0 도
 x → y → z → x 자리 바꾸기. 자이로의 각속도 × 시간이 바로
 회전 벡터(5차시 실습)
-4차시 · 2.5 축과 각도: 회전 벡터 · 예제 v3c02/b12_rodrigues.py (핵심 부분, K를 한 줄로)</pre></details></div><figure><figcaption><h3>회전 벡터와 축각 표현</h3><p>정육면체의 대각선 방향인 (1, 1, 1)을 축으로 120° 돌리면 x축이 y축으로 이동합니다.</p></figcaption><div class="fig-interactive" data-scene="axis">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 축각_행렬(축, 각도_도):
-    &quot;&quot;&quot;로드리게스 공식: 단위 축 k를 중심으로 각도만큼 돌리는 회전 행렬.&quot;&quot;&quot;
-    k = 축 / np.linalg.norm(축)
-    라디안 = np.deg2rad(각도_도)
+4차시 · 2.5 축과 각도: 회전 벡터 · 예제 v3c02/b12_rodrigues.py (핵심 부분, K를 한 줄로)</pre></details></div><figure><figcaption><h3>회전 벡터와 축각 표현</h3><p>정육면체의 대각선 방향인 (1, 1, 1)을 축으로 120° 돌리면 x축이 y축으로 갑니다. 회전 벡터의 길이가 회전각(rad)입니다.</p></figcaption><div class="fig-interactive" data-scene="axis">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 51쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b12_rodrigues.py</code>에 있습니다.</p><pre data-lang="python"><code>def axis_angle_matrix(axis, angle_deg):
+    &quot;&quot;&quot;Rodrigues&#x27; formula: the rotation matrix that turns by the angle about the unit axis k.&quot;&quot;&quot;
+    k = axis / np.linalg.norm(axis)
+    rad = np.deg2rad(angle_deg)
     K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])  # K @ v == np.cross(k, v)
-    return np.eye(3) + np.sin(라디안) * K + (1 - np.cos(라디안)) * (K @ K)
-R = 축각_행렬(np.array([1.0, 1.0, 1.0]), 120)    # 정육면체의 대각선 방향으로 120도</code></pre></details></li>
+    return np.eye(3) + np.sin(rad) * K + (1 - np.cos(rad)) * (K @ K)
+R = axis_angle_matrix(np.array([1.0, 1.0, 1.0]), 120)    # 120 degrees about the cube&#x27;s diagonal</code></pre></details></li>
 <li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">4차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s06.webp" alt="52쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 b08_order.py에서 Rx를 Ry로 바꾼다(import도). y 먼저 z 나중, z 먼저 y 나중의 앞 방향을 먼저 손으로 예상하고
 확인한다
@@ -1031,7 +1073,7 @@ SciPy scalar_first w, x, y, z
 MuJoCo quat, xquat w, x, y, z
 ROS 메시지 이름 붙은 칸
 짐벌 락이 없고, 합치기가 싸고, 오차를 고치기 쉽다. 대신 순서가 라이브러리마다 다르다
-5차시 · 2.6 쿼터니언 · 예제 v3c02/b13_quat_basic.py (핵심 두 줄 + 출력), 모듈 쿼터니언도구.py</pre></details></div><figure><figcaption><h3>단위 쿼터니언</h3><p>z축을 중심으로 90° 돌려 봅니다. 회전각의 절반인 45°가 쿼터니언의 성분을 결정합니다.</p></figcaption><div class="fig-interactive" data-scene="axis">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>q = 축각_쿼터니언([0, 0, 1], 90)   # z축으로 90도
+5차시 · 2.6 쿼터니언 · 예제 v3c02/b13_quat_basic.py (핵심 두 줄 + 출력), 모듈 쿼터니언도구.py</pre></details></div><figure><figcaption><h3>단위 쿼터니언</h3><p>z축(a = 0)을 중심으로 90° 돌리면 q = (0.7071, 0, 0, 0.7071)입니다. 회전각의 절반인 45°의 cos와 sin이 성분이 됩니다.</p></figcaption><div class="fig-interactive" data-scene="quat">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 56쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b13_quat_basic.py</code>에 있습니다.</p><pre data-lang="python"><code>q = axis_angle_quaternion([0, 0, 1], 90)   # 90 degrees about the z axis
 r = Rotation.from_rotvec([0, 0, np.pi / 2])</code></pre></details></li>
 <li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 2.6 합치기는 곱하기, 그리고 q와 -q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.6 합치기는 곱하기, 그리고 q와 -q
 q_z = 축각_쿼터니언([0, 0, 1], 90)
@@ -1050,9 +1092,9 @@ q로 돌린 앞 : [0. 1. 0.]
 10도 : [0.9962 0. 0. 0.0872]
 370도: [-0.9962 0. 0. -0.0872]
 같은 자세에 쿼터니언이 둘. allclose 대신 사이각으로 비교
-5차시 · 2.6 합치기는 곱하기, q와 -q · 예제 v3c02/b14_quat_compose.py (핵심 부분), b15_quat_double.py (출력)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>q_z = 축각_쿼터니언([0, 0, 1], 90)
-q_x = 축각_쿼터니언([1, 0, 0], 90)
-합성 = 곱(q_z, q_x)  # x축 먼저, 그다음 z축</code></pre></details></li>
+5차시 · 2.6 합치기는 곱하기, q와 -q · 예제 v3c02/b14_quat_compose.py (핵심 부분), b15_quat_double.py (출력)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 57쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b14_quat_compose.py</code>에 있습니다.</p><pre data-lang="python"><code>q_z = axis_angle_quaternion([0, 0, 1], 90)
+q_x = axis_angle_quaternion([1, 0, 0], 90)
+composed = quat_multiply(q_z, q_x)  # about x first, then about z</code></pre></details></li>
 <li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 2.6 오차가 쌓일 때: 고치기 쉬운 쪽은?" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.6 오차가 쌓일 때: 고치기 쉬운 쪽은?
 # 아주 작은 회전(0.01도)을 10만 번 이어 붙인다. 32비트 실수로 계산해 오차를 키워 본다
 작은_q = 축각_쿼터니언([1, 2, 3], 0.01).astype(np.float32)
@@ -1063,11 +1105,11 @@ R = R @ 작은_R
 회전 행렬 직교성 오차: 0.002233 (0이어야 함)
 정규화한 뒤 길이 : 1.000000
 쿼터니언: 길이로 나누기만 하면 다시 올바른 회전 회전 행렬: 아홉 숫자를 다시 직각·길이 1로 맞추는 직교화
-5차시 · 2.6 오차가 쌓일 때 · 예제 v3c02/b16_quat_drift.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code># 아주 작은 회전(0.01도)을 10만 번 이어 붙인다. 32비트 실수로 계산해 오차를 키워 본다
-작은_q = 축각_쿼터니언([1, 2, 3], 0.01).astype(np.float32)
+5차시 · 2.6 오차가 쌓일 때 · 예제 v3c02/b16_quat_drift.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 58쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b16_quat_drift.py</code>에 있습니다.</p><pre data-lang="python"><code># Chain a very small rotation (0.01 degrees) 100,000 times, in 32-bit floats so that the error grows
+q_step = axis_angle_quaternion([1, 2, 3], 0.01).astype(np.float32)
 for _ in range(100_000):
-    q = 곱(q, 작은_q).astype(np.float32)
-    R = R @ 작은_R</code></pre></details></li>
+    q = quat_multiply(q, q_step).astype(np.float32)
+    R = R @ R_step</code></pre></details></li>
 <li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k8 n10" src="s06.webp" alt="59쪽: 2.7 자세 사이를 부드럽게: slerp" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>2.7 자세 사이를 부드럽게: slerp
 ■ 오일러 숫자 섞기 · ■ slerp · 걸음마다 도는 각도(도), 가로는 걸음 1~10
 오일러 섞기: 걸음마다 22.1~28.5도, 모두 256.6도
@@ -1075,8 +1117,8 @@ slerp: 걸음마다 13.4도, 모두 133.6도 = 최단 회전
 지구본 위 최단 길(대원)처럼, 쿼터니언의 공 표면을 따라간다
 오일러_경로 = Rotation.from_euler(&quot;ZYX&quot;, np.outer(비율, [170, 60, -120]), degrees=True)
 slerp_경로 = Slerp([0, 1], Rotation.concatenate([시작, 끝]))(비율)
-5차시 · 2.7 slerp · 예제 v3c02/b17_slerp.py (핵심 두 줄), 그림은 같은 설정으로 걸음마다 각도를 막대로</pre></details></div><figure><figcaption><h3>쿼터니언 구면 선형 보간</h3><p>같은 시간 간격으로 자세를 바꿔 봅니다. SLERP는 두 자세 사이를 일정한 각속도로 잇습니다.</p></figcaption><div class="fig-interactive" data-scene="slerp">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>오일러_경로 = Rotation.from_euler(&quot;ZYX&quot;, np.outer(비율, [170, 60, -120]), degrees=True)
-slerp_경로 = Slerp([0, 1], Rotation.concatenate([시작, 끝]))(비율)</code></pre></details></li>
+5차시 · 2.7 slerp · 예제 v3c02/b17_slerp.py (핵심 두 줄), 그림은 같은 설정으로 걸음마다 각도를 막대로</pre></details></div><figure><figcaption><h3>쿼터니언 구면 선형 보간(slerp)</h3><p>자세 변화를 10걸음으로 나눕니다. 오일러 숫자를 섞으면 걸음마다 22.1°~28.5°씩 모두 256.6°를 돌고, slerp는 걸음마다 13.4°씩 모두 133.6°를 돕니다.</p></figcaption><div class="fig-interactive" data-scene="slerp">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 59쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b17_slerp.py</code>에 있습니다.</p><pre data-lang="python"><code>euler_path = Rotation.from_euler(&quot;ZYX&quot;, np.outer(fractions, [170, 60, -120]), degrees=True)
+slerp_path = Slerp([0, 1], Rotation.concatenate([start, end]))(fractions)</code></pre></details></li>
 <li class="dk-slide" id="p60"><div class="dk-head"><a class="dk-no" href="#p60">60쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s06.webp" alt="60쪽: 2.8 동차 변환: 위치와 자세를 4×4 하나에" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.8 동차 변환: 위치와 자세를 4×4 하나에
 def 변환(R: np.ndarray, p) -&gt; np.ndarray:
 T = np.eye(4)
@@ -1101,19 +1143,19 @@ T_방_로봇 =
 np.linalg.inv와 같은가? True
 컵은 로봇의 앞 1m, 오른쪽 0.5m. 4차시 첫
 질문의 답
-5차시 · 2.8 동차 변환 · 예제 v3c02/b18_homogeneous.py (핵심 부분, 주석 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 변환(R: np.ndarray, p) -&gt; np.ndarray:
+5차시 · 2.8 동차 변환 · 예제 v3c02/b18_homogeneous.py (핵심 부분, 주석 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 60쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b18_homogeneous.py</code>에 있습니다.</p><pre data-lang="python"><code>def transform(R: np.ndarray, p) -&gt; np.ndarray:
     T = np.eye(4)
     T[:3, :3] = R
     T[:3, 3] = p
     return T
-def 역변환(T: np.ndarray) -&gt; np.ndarray:
-    &quot;&quot;&quot;회전은 전치, 이동은 -Rᵀp.&quot;&quot;&quot;
+def inverse_transform(T: np.ndarray) -&gt; np.ndarray:
+    &quot;&quot;&quot;Rotation: transpose. Translation: -R^T p.&quot;&quot;&quot;
     R, p = T[:3, :3], T[:3, 3]
-    return 변환(R.T, -R.T @ p)
-# 로봇은 방의 (1.5, 0)에 서서 왼쪽으로 90도
-T_방_로봇 = 변환(Rz(90), [1.5, 0.0, 0.0])
-컵_방 = np.array([2.0, 1.0, 0.0, 1.0])  # 끝에 1
-컵_로봇 = 역변환(T_방_로봇) @ 컵_방</code></pre></details></li>
+    return transform(R.T, -R.T @ p)
+# The robot stands at (1.5, 0) in the room, turned 90 degrees to the left
+T_room_robot = transform(Rz(90), [1.5, 0.0, 0.0])
+cup_room = np.array([2.0, 1.0, 0.0, 1.0])  # 1 at the end
+cup_robot = inverse_transform(T_room_robot) @ cup_room</code></pre></details></li>
 <li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k0 n8" src="s07.webp" alt="61쪽: 2.8 변환의 사슬: 카메라가 본 컵은 방의 어디인가" width="1280" height="5760" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>2.8 변환의 사슬: 카메라가 본 컵은 방의 어디인가
 R_몸_카메라 = np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]])
 T_방_로봇 = 변환(Rz(90), [1.5, 0.0, 0.0])
@@ -1126,11 +1168,11 @@ T_방_카메라 = T_방_로봇 @ T_로봇_카메라 # 안쪽 글자가 맞물린
 로봇 기준 컵 위치 : [ 1. -0.5 0. ]
 카메라: 몸 앞 0.1m, 높이 0.5m, 30도 숙임. 기차 칸 잇듯 곱한다
 축 색: x 빨강 · y 초록 · z 파랑
-5차시 · 2.8 변환의 사슬 · 예제 v3c02/b19_chain.py (핵심 부분), b20_frames_plot.py (책 그림 frames.png)</pre></details></div><figure><figcaption><h3>좌표 변환의 합성</h3><p>로봇을 90° 회전시킵니다. 월드 좌표 (2, 1, 0) m에 있는 컵의 로봇 좌표는 (1, −0.5, 0) m입니다.</p></figcaption><div class="fig-interactive" data-scene="frames">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>R_몸_카메라 = np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]])
-T_방_로봇 = 변환(Rz(90), [1.5, 0.0, 0.0])
-T_로봇_카메라 = 변환(Ry(30) @ R_몸_카메라, [0.1, 0.0, 0.5])
-컵_카메라 = np.array([0.5, -0.017, 1.029, 1.0])
-T_방_카메라 = T_방_로봇 @ T_로봇_카메라  # 안쪽 글자가 맞물린다</code></pre></details></li>
+5차시 · 2.8 변환의 사슬 · 예제 v3c02/b19_chain.py (핵심 부분), b20_frames_plot.py (책 그림 frames.png)</pre></details></div><figure><figcaption><h3>좌표 변환의 합성</h3><p>로봇을 90° 회전시킵니다. 월드 좌표 (2, 1, 0) m에 있는 컵의 로봇 좌표는 (1, −0.5, 0) m입니다.</p></figcaption><div class="fig-interactive" data-scene="frames">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 61쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b19_chain.py</code>에 있습니다.</p><pre data-lang="python"><code>R_body_camera = np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]])
+T_room_robot = transform(Rz(90), [1.5, 0.0, 0.0])
+T_robot_camera = transform(Ry(30) @ R_body_camera, [0.1, 0.0, 0.5])
+cup_camera = np.array([0.5, -0.017, 1.029, 1.0])
+T_room_camera = T_room_robot @ T_robot_camera  # the inner frame names (robot) meet</code></pre></details></li>
 <li class="dk-slide" id="p62"><div class="dk-head"><a class="dk-no" href="#p62">62쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n8" src="s07.webp" alt="62쪽: 2.9 MuJoCo로 검산하기" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.9 MuJoCo로 검산하기
 q_카메라 = Rotation.from_matrix(Ry(30) @ R_몸_카메라).as_quat(scalar_first=True) # MuJoCo는 w x y z
 &lt;body name=&quot;robot&quot; pos=&quot;1.5 0 0&quot; euler=&quot;0 0 90&quot;&gt;
@@ -1145,8 +1187,8 @@ MuJoCo가 계산한 컵 위치: [2. 1. 0.]
 MuJoCo euler=&#x27;10 20 30&#x27; == scipy &#x27;xyz&#x27; ? False
 MuJoCo euler=&#x27;10 20 30&#x27; == scipy &#x27;XYZ&#x27; ? True
 MuJoCo도 컵은 (2, 1, 0). xquat은 w 먼저 MuJoCo euler는 움직이는 축(SciPy 대문자)
-5차시 · 2.9 MuJoCo로 검산하기 · 예제 v3c02/b21_mujoco_check.py (XML과 핵심 줄만)</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><pre data-lang="xml"><code>&lt;body name=&quot;robot&quot; pos=&quot;1.5 0 0&quot; euler=&quot;0 0 90&quot;&gt;
-  &lt;body name=&quot;camera&quot; pos=&quot;0.1 0 0.5&quot; quat=&quot;{q_카메라}&quot;&gt;       # 부모 기준으로 놓인다
+5차시 · 2.9 MuJoCo로 검산하기 · 예제 v3c02/b21_mujoco_check.py (XML과 핵심 줄만)</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 62쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b21_mujoco_check.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;robot&quot; pos=&quot;1.5 0 0&quot; euler=&quot;0 0 90&quot;&gt;
+  &lt;body name=&quot;camera&quot; pos=&quot;0.1 0 0.5&quot; quat=&quot;{q_camera}&quot;&gt;       # placed relative to its parent
     &lt;site name=&quot;cup&quot; pos=&quot;0.5 -0.017 1.029&quot;/&gt;
   &lt;/body&gt;
 &lt;/body&gt;</code></pre></details></li>
@@ -1163,12 +1205,12 @@ q_가운데 = 곱(q_가운데, 증분_쿼터니언(각속도(t + 주기 / 2), �
 (다) 쿼터니언 증분 곱 : 10초 뒤 0.340도, 가장 클 때 0.567도
 (라) 가운데 값으로 증분 곱: 10초 뒤 0.001도, 가장 클 때 0.001도
 오일러 각은 더하는 수가 아니다. 남은 0.34도는 센서가 주기 시작 값만 알려 준 탓
-5차시 · 2.11 실습 · 예제 v3c02/b23_gyro_integrate.py (고리 부분), 모듈 자이로데이터.py</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>for k, t in enumerate(시간):
-    w = 각속도(t)                             # 센서가 이번에 알려 준 각속도
-    롤피치요 = 롤피치요 + w * 주기            # (가) 오일러 각에 더하기
-    q_근사 = 정규화(q_근사 + 0.5 * 곱(q_근사, np.concatenate([[0.0], w])) * 주기)  # (나)
-    q_증분 = 곱(q_증분, 증분_쿼터니언(w, 주기))  # (다) 한 주기 동안 돈 회전을 곱한다
-    q_가운데 = 곱(q_가운데, 증분_쿼터니언(각속도(t + 주기 / 2), 주기))       # (라)</code></pre></details></li>
+5차시 · 2.11 실습 · 예제 v3c02/b23_gyro_integrate.py (고리 부분), 모듈 자이로데이터.py</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 63쪽 슬라이드 그림과 수업 저장소의 <code>src/02-frames-rotations/b23_gyro_integrate.py</code>에 있습니다.</p><pre data-lang="python"><code>for k, t in enumerate(TIMES):
+    w = angular_velocity(t)                   # the angular velocity the sensor reported this time
+    rpy = rpy + w * PERIOD                    # (a) add to the Euler angles
+    q_approx = normalize(q_approx + 0.5 * quat_multiply(q_approx, np.concatenate([[0.0], w])) * PERIOD)  # (b)
+    q_increment = quat_multiply(q_increment, incremental_quaternion(w, PERIOD))  # (c) multiply by the rotation of one period
+    q_midpoint = quat_multiply(q_midpoint, incremental_quaternion(angular_velocity(t + PERIOD / 2), PERIOD))       # (d)</code></pre></details></li>
 <li class="dk-slide" id="p64"><div class="dk-head"><a class="dk-no" href="#p64">64쪽</a><span class="dk-of">/ 68</span><span class="dk-tag">5차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n8" src="s07.webp" alt="64쪽: 2.11 진짜 센서는 완벽하지 않다: 드리프트" width="1280" height="5760" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>2.11 진짜 센서는 완벽하지 않다: 드리프트
 잡음 0.02rad/s: 오르내리며 상쇄된다
 치우침 0.01rad/s: 늘 같은 쪽, 쌓인다
@@ -1287,7 +1329,7 @@ MuJoCo는 같은 조건이면 같은 결과, 넣은 숫자만큼만 맞다. 모�
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('.dk-text pre');
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
         var text = pre ? pre.textContent : '';
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
@@ -1352,8 +1394,8 @@ MuJoCo는 같은 조건이면 같은 결과, 넣은 숫자만큼만 맞다. 모�
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch1", "ch2", "ch4", "ch5", "ch6", "ch7", "day2", "glossary", "index", "linalg", "materials", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "./ch1/index.html", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "./ch2/index.html", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "./glossary/index.html", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -1430,33 +1472,189 @@ MuJoCo는 같은 조건이면 같은 결과, 넣은 숫자만큼만 맞다. 모�
     window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
   });
 
-  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
-  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
-  // started to scroll or click by then.
-  var moved = false;
-  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
-    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
-  });
-  function land() {
-    if (moved || !location.hash) return;
-    var el = null;
-    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
     if (!el) return;
     var de = document.documentElement, behavior = de.style.scrollBehavior;
-    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
-    el.scrollIntoView();
-    de.style.scrollBehavior = behavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
-  function afterTypeset(tries) {
-    var mj = window.MathJax;
-    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
-    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
   }
-  if (location.hash) {
-    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
-    window.addEventListener('load', function () { setTimeout(land, 50); });
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
   }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
 
   if (!IS_MAIN) return;
 
@@ -1510,7 +1708,8 @@ MuJoCo는 같은 조건이면 같은 결과, 넣은 숫자만큼만 맞다. 모�
     }
     box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
     var a = document.createElement('a');
-    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = page.title + ' ' + WORDS.deep_open;
@@ -1530,6 +1729,61 @@ MuJoCo는 같은 조건이면 같은 결과, 넣은 숫자만큼만 맞다. 모�
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/basics1","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":null,"deck":"basics1","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
 })();
 </script>
 </body></html>

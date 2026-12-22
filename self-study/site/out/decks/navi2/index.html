@@ -1,0 +1,2158 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (21~23차시 보충판) 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/navi2"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (21~23차시 보충판) 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/path2/index.html" aria-label="이전 · 로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기 (경로 설계와 MuJoCo 보충판)" title="이전 · 로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기 (경로 설계와 MuJoCo 보충판)"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-navi2" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-navi2" data-site-path="index.html#deck-navi2" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/navi3/index.html" aria-label="다음 · 로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (개정증보판, 24~25차시 보충)" title="다음 · 로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (개정증보판, 24~25차시 보충)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (21~23차시 보충판)</h1><p class="dk-lede">교안 파일 추정과제어 5챕터 보충(21~23차시).pdf의 105쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>추정과제어 5챕터 보충(21~23차시).pdf</code></dd><dt>쪽 수</dt><dd>105쪽</dd><dt>파일 저장</dt><dd>2026-12-09 09:20</dd><dt>수업</dt><dd>12/9</dd><dt>세 도구</dt><dd>105쪽 가운데 pdftotext는 104쪽, Ghostscript는 105쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>글이 짧은 쪽</dt><dd>빈칸을 빼고 40자가 안 되는 쪽은 없습니다.</dd></dl><p class="dk-note">12/9 아침에 저장된 보충판입니다. 파일 이름은 &#x27;5챕터 보충(21~23차시)&#x27;입니다. 표지와 2쪽 시간표는 5일차 교안(66쪽)과 같이 21~25차시를 책 14장 내비게이션에 두지만, 이 파일에는 21~23차시(5~105쪽)만 있습니다. 3쪽은 실습 환경 준비, 4쪽은 5일차 전체 구조입니다. 21~23차시는 5일차 교안의 3~39쪽(37쪽)을 101쪽으로 다시 쓰고 늘렸습니다. 그림 읽기 쪽, 현장 사례, 차시마다의 부록 A 수식 풀이와 부록 B 용어 정리가 더해졌습니다. 예제 경로는 examples\vol3\14-navigation입니다. 학습자가 12/9 오전에 이 교안을 처음부터 끝까지 배웠다고 적었습니다. 12/10에 저장된 개정증보판(148쪽)의 1~98쪽이 이 교안의 내용입니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.</p><p class="dk-back"><a href="../../index.html#deck-navi2">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="105" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p5"><b>21차시</b>차동 구동(differential drive), 옆으로 못 가는 로봇</a><span class="j-r">5~44쪽</span></li><li><a class="j-a" href="#p45"><b>22차시</b>점으로 가기, 순수 추종(pure pursuit)과 스탠리</a><span class="j-r">45~75쪽</span></li><li><a class="j-a" href="#p76"><b>23차시</b>비용 지도(costmap)와 동적 창 방식(DWA, dynamic window approach)</a><span class="j-r">76~105쪽</span><span class="j-s">자습: <a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></span></li></ol></section><p class="dk-plain">아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.</p>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 105</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><pre class="dk-page">파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안
+5일차
+바퀴 로봇을
+목적지까지
+21~25차시 · 책 14장 내비게이션
+한 차시 50분 · 하루 5차시 · 예제 examples\vol3\14-navigation
+식당 서빙 로봇 BellaBot · 사진: MIKI Yoshihito, CC BY 2.0, Wikimedia Commons
+오늘의 장면 식당 서빙 로봇이 주방에서 3번 테이블까지 간다. 4일차에는
+앱처럼 길을 그렸다. 오늘은 그 길을 달리는 운전자를 만든다.</pre></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 105</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><pre class="dk-page">오늘의 시간표
+차시 주제 책 범위
+21 차동 구동, 옆으로 못 가는 로봇 14장 들어가며 ~ 14.1
+22 점으로 가기, 순수 추종과 스탠리 14.2 ~ 14.3
+23 비용 지도와 동적 창 방식(DWA) 14.4 ~ 14.5
+24 위치 추정과 합치기, 막혔을 때, Nav2 14.6 ~ 14.8
+25 실습: 방 안의 네 목적지 돌기, 14장 정리 14.9 ~ 14.10
+한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분
+5일차 · 책 14장 내비게이션 · 준비는 다음 장
+5일차 목표: 서빙 로봇이 지도 위 길을 따라, 지도에 없던 상자와 사람을 피하며 3번 테이블까지 간다.</pre></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 105</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><pre class="dk-page">실습 환경 준비
+5일차 · 준비 · 내려받을 데이터·가중치 없음, Docker는 오늘 쓰지 않는다
+예제는 examples\vol3\14-navigation 폴더 안에서, 교재와 같은 판의 라이브러리로 돌린다.
+단계 할 일 명령(PowerShell) 확인
+1 vol3 폴더에서 라이브러리를 교재 판으로 맞춘다(수업 전 한 번) cd examples\vol3
+uv sync
+.venv 폴더가 있다
+2 14장 폴더로 들어간다. 예제가 같은 폴더의 모듈(이동도구.py 등)을
+불러오므로 이 폴더 안에서 실행한다
+cd 14-navigation dir에 b01_wheel_speeds.py가
+보인다
+3 첫 예제를 돌려 본다 uv run python b01_wheel_speeds.py 첫 줄 &#x27;왼 6, 오른 6 → v 0.30m/s&#x27;
+안 될 때 ModuleNotFoundError → 14장 폴더 밖에서 실행한 것. findfont:
+AppleGothic 경고는 맥 글꼴 이름 때문이라 숫자 결과에는 영향이
+없다
+실행 시간 대부분 1초 안. b14_navigate.py는 약 4초, b15_blocked.py는 약 2초.
+숫자 끝자리가 화면과 조금 다를 수 있다(b14의 시간·거리). 운영 체제·라이브러리 계산 순서 차이다. 경향이 같은지 본다.</pre></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 105</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><pre class="dk-page">5일차 전체 구조
+5일차 · 전체 구조
+서빙 로봇이 0.1초마다 재고 → 지도 → 길 그리기(전역 계획) → 핸들·페달 정하기(지역 계획) → 바퀴를 돈다. 차시마다 한 부품씩.
+차시 질문
+21 바퀴 두 개를 얼마나 돌려야 하나?
+22 꺾인 길을 어떻게 따라가나?
+23 벽에서 떨어져, 지도에 없는 것을
+피하며?
+24 위치가 틀리면? 막히면?
+Nav2에서는?
+25 모두 이으면 네 목적지를 돌까?</pre></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><pre class="dk-page">21차시
+21
+차동 구동, 옆으로 못 가는 로봇
+differential drive · 책 14장 들어가며 ~ 14.1절
+학습 목표
+• 두 바퀴의 각속도로 몸의 v·ω를 계산하고, 거꾸로 바퀴 명령을 구할 수 있다
+• MuJoCo 로봇에 명령을 넣어 식을 검산하고 옆 속도가 0임을 보일 수 있다
+• 옆으로 바로 못 가는 로봇(비홀로노믹)을 옆으로 옮기는 명령을 짤 수 있다
+이 차시는 바퀴 두 개의 빠르기로 몸의 움직임을 식으로 세우고, MuJoCo로 확인한다
+여는 질문 서빙 로봇과 로봇 청소기에는 핸들이 없다. 그런데 어떻게 방향을 바꿀까? 4일차에 그린 길은 지도
+위의 선일 뿐 → 오늘부터 바퀴 로봇이 그 선을 달린다</pre></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><pre class="dk-page">들어가며 앱은 길을 찾고, 사람은 그 길을 달린다: 내비게이션
+4일차 앱은 길을 그렸다 → 그 길을 실제로 달리려면 질문 다섯에 답해야 한다(그림 속 ①~⑤).
+21차시 · 들어가며 · 원본 그림(원본 덱 4장)
+볼 곳 읽기
+점선 4일차 계획기가 준 길. 지도 위의 선일 뿐이다
+상자 ①~⑤ 그 길을 실제로 달리려면 답할 질문과 그 차시(21~24)
+빨간 상자 · 회색 원 지도에 없는 상자와 사람. 23차시에 다룬다</pre></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><pre class="dk-page">들어가며 길을 달리려면 답할 질문 다섯
+질문 차시
+바퀴 두 개를 각각 얼마나 빨리 돌려야 하나? 이 로봇은 옆으로는 못 간다 21
+꺾인 길을 어떻게 매끄럽게 따라가나? 22
+지도를 만든 뒤에 놓인 상자, 지나가는 사람은? 23
+내 위치를 정확히 모를 때 달리면? 24
+꽉 막혀서 더 갈 수 없으면? 24
+25차시 실습: 부품을 모두 이어 MuJoCo 방의 목적지 네 곳을 돈다
+21차시 · 14장 들어가며
+앞 장 그림의 질문 다섯을 차시에 짝지으면: 오늘(21) 바퀴, 22 따라가기, 23 피하기, 24 위치와 막힘.
+용어 내비게이션 지금 자리에서 목적지까지 부딪히지 않고 가는 일 전체 비유 앱은 길을 찾고, 사람은 그 길을 달린다
+1장 점 로봇과 무엇이 다른가 점 로봇은 어느 쪽으로든 바로 움직이고 규칙 몇 줄로 눈앞의 장애물 하나를 비켜 갔다. 이 로봇은 바퀴가 둘이라 돌아야만
+옆으로 가고, 방 전체 지도로 먼 길을 계획한 뒤 따라가며 눈앞의 장애물도 피해야 한다 → 멀리 보는 계획과 가까이 보는 반응을 나눠 맡긴다(14장의 핵심)</pre></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><pre class="dk-page">14.1 핸들 없이 바퀴 둘: 로봇 청소기를 뒤집어 보면
+실물부터: 로봇 청소기 밑에는 핸들 대신 같은 축 위의 큰 바퀴 둘과 작은 보조 바퀴가 있다.
+용어 차동 구동 로봇 differential drive robot. 좌우 바퀴 빠르기 차이로 방향을 바꾸는 로봇. 줄여 diff-drive 캐스터 구동하지 않고 몸을 받치는 보조 바퀴
+21차시 · 14.1 · 사진: Roomba e6 밑면(Piperpet, CC BY-SA 4.0), TurtleBot3 Burger(Kuscu0, CC BY-SA 4.0), Wikimedia Commons
+쉽게 말하면 핸들이 없으니 두 바퀴를 서로 다르게 돌려서 방향을 바꾼다. 휠체어를 양손으로 다르게 밀면 도는 것과 같다(비유). 다른 점: 로봇은 사람 손 대신
+바퀴마다 달린 모터가 돌린다</pre></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><pre class="dk-page">14.1 바퀴 둘 로봇의 몸: 큰 바퀴 둘, 보조 바퀴, 엔코더
+앞 장 사진의 부품을 그림으로: 구동 바퀴 둘(같은 축), 바퀴마다 모터와 엔코더, 보조 바퀴.
+용어 엔코더 바퀴가 몇 도 돌았는지 세는 센서 캐스터 구동하지 않고 몸을 받치는 보조 바퀴
+21차시 · 14.1 차동 구동 · 그림: 교재 14.1 주행장면.py·이동도구.py 치수로 그린 구성도(사진 아님)
+그림 읽는 순서
+① 왼쪽: 밑에서 본 몸. 검정 = 구동 바퀴 둘(같은 축), 주황 = 바퀴마다 모터와 엔코더, 회색 = 보조 바퀴
+② 빨간 점 = 몸 한가운데. 앞으로 나올 v, ω는 이 점이 가는 빠르기와 도는 빠르기
+③ 오른쪽: 보조 바퀴는 4mm 높게 단다. 낮으면 몸이 얹혀 바퀴가 헛돈다(엔코더는 돈 만큼만 센다)</pre></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><pre class="dk-page">14.1 두 바퀴의 속도 차이가 방향을 만든다
+쉽게 말하면: 두 바퀴가 같으면 곧게, 다르면 느린 쪽으로 휜다. 오른바퀴가 빠르면 왼쪽으로.
+21차시 · 14.1 · 원본 그림(원본 덱 5장)
+볼 곳 읽기
+왼 0.20 · 오른 0.40m/s 바퀴 각속도 4, 8rad/s × 반지름 0.05m = 바퀴 둘레 속도
+금색 화살표 v = 두 둘레 속도의 평균 0.30m/s
+ω 차이 0.20 ÷ 간격 L 0.26 = 0.769rad/s
+빨간 점 회전 중심. 반지름 v/ω = 0.390m
+왜 차이가 몸을 돌리나 같은 시간에 바깥 바퀴는 큰 원, 안쪽
+바퀴는 작은 원을 간다. 바깥 바퀴가 더 빨라야 하니, 거꾸로
+&#x27;한쪽이 빠르면 느린 쪽으로 휜다&#x27;
+세 경우 두 바퀴가 같으면 곧게, 반대면 제자리에서 돌고,
+한쪽이 서면 그 바퀴를 중심으로 돈다
+비유 탱크와 휠체어도 같은 방법으로 돈다.
+다른 점: 탱크는 바퀴 대신 무한궤도</pre></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><pre class="dk-page">14.1 평균만큼 가고, 차이만큼 돈다: 차동 구동의 식
+21차시 · 14.1 차동 구동 · 예제 examples\vol3\14-navigation\이동도구.py
+쉽게 말하면: 앞으로 가는 빠르기 v는 두 바퀴의 평균, 도는 빠르기 ω는 두 바퀴의 차이 ÷ 간격.
+용어 차동 구동(differential drive) 좌우 바퀴의 빠르기 차이로 방향을 바꾸는 방식(로봇 청소기, 탱크) 각속도 1초에 몇 rad 도는지(rad/s) v, ω 몸이 앞으로 가는
+빠르기(m/s), 도는 빠르기(rad/s)
+v = r · (ω_왼 + ω_오른) / 2
+ω = r · (ω_오른 − ω_왼) / L
+r 바퀴 반지름 0.05m, L 바퀴 간격 0.26m
+조각 뜻
+r · ω_바퀴 바퀴 둘레가 바닥 위를 1초에 가는 거리(m/s)
+÷ 2 두 바퀴의 평균 = 몸 한가운데의 빠르기
+÷ L 간격이 넓을수록 같은 차이로 천천히 돈다
+대입 왼 4, 오른 8rad/s → v = 0.05 × 12 ÷ 2 = 0.30m/s, ω = 0.05 × 4 ÷ 0.26 = 0.769rad/s. 회전 반지름 v/ω = 0.39m
+거꾸로 프로그램은 원하는 v, ω를 먼저 정하고, 식을 거꾸로 풀어 바퀴 명령을 만든다: 왼바퀴 = (v − ω·L/2) / r, 오른바퀴 = (v + ω·L/2) / r (1일차 8자 주행의 데이터.ctrl도 이 식,
+책 8장 8.8절). 한 단계씩 푼 계산: 부록 A</pre></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><pre class="dk-page">14.1 차동 구동 코드
+21차시 · 14.1 차동 구동 · 예제 examples\vol3\14-navigation\이동도구.py (핵심 부분)
+바퀴 각속도 둘을 받아 몸의 (v, ω)를 내고, 거꾸로 (v, ω)를 받아 바퀴 명령을 낸다.
+용어 tuple 여러 값을 묶어 한 번에 돌려주는 꼴. (v, ω)처럼
+바퀴_반지름 = 0.05 # m
+바퀴_간격 = 0.26 # m. 두 바퀴 사이 거리(8장 로봇과 같은 치수)
+def 바퀴에서_속도(왼_각속도: float, 오른_각속도: float) -&gt; tuple[float, float]:
+왼, 오른 = 왼_각속도 * 바퀴_반지름, 오른_각속도 * 바퀴_반지름 # 바퀴 둘레의 속도(m/s)
+return (왼 + 오른) / 2, (오른 - 왼) / 바퀴_간격
+def 속도에서_바퀴(v: float, ω: float) -&gt; tuple[float, float]:
+return (v - ω * 바퀴_간격 / 2) / 바퀴_반지름, (v + ω * 바퀴_간격 / 2) / 바퀴_반지름
+①
+②
+③
+하는 일
+① 바퀴 반지름 0.05m, 간격 0.26m
+② 바퀴 둘레 속도로 바꾼 뒤 평균 → v, 차이 ÷
+간격 → ω
+③ 원하는 v, ω → 왼·오른 바퀴 각속도(rad/s)
+함수 하는 일 · 쓰는 때
+바퀴에서_속도(왼,
+오른)
+바퀴 → 몸 (v, ω)
+속도에서_바퀴(v,
+ω)
+몸 → 바퀴 명령. MuJoCo
+ctrl에 넣는다
+바퀴에서_속도(4, 8) → (0.300, 0.769)
+속도에서_바퀴(0.3, 0.769) → (4.0, 8.0) # 거꾸로 하면 처음 바퀴로 돌아온다
+위 두 줄은 이 함수를 직접 불러 확인한 값이다(앞 장 대입과 같다).</pre></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><pre class="dk-page">14.1 외바퀴 자전거로 보기: 유니사이클 모델
+바퀴 둘을 잊고 몸 한가운데만 보면, 앞으로 v, 돌기 ω 두 개로 움직인다. 22~24차시 시뮬레이션이 이 모델로 로봇을 움직인다.
+용어 cos θ · sin θ 길이 1 화살표의 x 몫과 y 몫(2일차 회전 행렬과 같은 생각) 포즈 (x, y, θ) 위치와 보는 방향
+21차시 · 14.1 유니사이클 모델 · 앞 장 식·코드를 그림으로 · v 0.3m/s, ω 0.5rad/s(본문 값), θ 35°는 설명용 · 원 위 점은 예제 유니사이클_걸음의 원호 식
+읽는 법 왼쪽: θ 35°면 1초에 x로 0.246m, y로 0.172m. 오른쪽: 0.5초마다 0.25rad씩 돌아 0.6m 원을 그린다(한 바퀴 12.6초)</pre></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><pre class="dk-page">14.1 유니사이클 모델: 식과 코드
+21차시 · 14.1 유니사이클 모델 · 예제 examples\vol3\14-navigation\이동도구.py (핵심 부분)
+포즈 (x, y, θ)와 v, ω, dt를 받아 dt초 뒤의 포즈를 낸다. 도는 동안은 원호를 따라 옮긴다.
+용어 dx/dt 1초에 x가 바뀌는 양(m/s) 포즈 (x, y, θ): 위치와 보는 방향
+def 유니사이클_걸음(포즈, v: float, ω: float, dt: float) -&gt; np.ndarray:
+&quot;&quot;&quot;v, ω를 dt초 동안 유지했을 때의 다음 포즈. 도는 동안에는 원호를 따라 정확히 옮긴다.&quot;&quot;&quot;
+x, y, θ = 포즈
+if abs(ω) &lt; 1e-9:
+return np.array([x + v * dt * np.cos(θ), y + v * dt * np.sin(θ), θ])
+반지름 = v / ω # m
+새_θ = θ + ω * dt # rad
+return np.array([x + 반지름 * (np.sin(새_θ) - np.sin(θ)),
+y - 반지름 * (np.cos(새_θ) - np.cos(θ)),
+float(각도_감싸기(새_θ))])
+①
+②
+③
+하는 일
+① 거의 안 돌면 곧게 v·dt만큼
+② 원의 반지름 v/ω와 dt초 뒤 방향
+③ 원의 중심을 기준으로 각도만큼 옮긴 새
+위치
+함수 하는 일 · 쓰는 때
+유니사이클 모델 바퀴 둘을 잊고 몸 한가운데에 바퀴 하나(외바퀴 자전거)만 있다고 본다. 이 바퀴는 v와 ω 각도_감싸기(각) 각도를 −π~π로 접는다
+두 개로만 움직인다. 차동 구동 로봇의 몸 한가운데는 정확히 이렇게 움직인다. 22~24차시 시뮬레이션
+대부분은 MuJoCo 대신 이 함수로 로봇을 움직인다.
+크게 · 작게 빨리 가며 조금 돌면 큰 원, 천천히 가며 많이 돌면 작은 원.
+dx/dt = v·cos θ, dy/dt = v·sin θ, dθ/dt = ω
+θ: 보는 방향(rad). 대입: v 0.3m/s, ω 0.5rad/s → 1초에 0.5rad(약 29도) 돌며 반지름 0.3 ÷ 0.5 = 0.6m 원
+위를 간다</pre></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><pre class="dk-page">14.1 몸 한가운데는 유니사이클처럼 움직인다
+원호를 따라 옮겨야 정확하다. 한 번에 곧게 옮기면 틀린다.
+21차시 · 14.1 · 원본 그림(원본 덱 6장)
+볼 곳 읽기
+청록 곡선 유니사이클_걸음: 원호를 따라 2초 뒤 (0.390, 0.377)
+금색 점선 x += v cos θ dt를 한 걸음에: (0.600, 0.000)으로 곧게
+빨간 점선 원의 반지름 v/ω = 0.39m
+읽기 dt가 크면 곧은 근사가 크게 틀린다. 그래서 원호로 옮긴다
+dt가 크면 2초를 한 번에 곧게 옮기면 (0.600, 0.000), 원호로 옮기면 (0.390, 0.377). 둘 사이
+가 0.4m 넘게 벌어진다
+그래서 유니사이클_걸음은 dt가 커도 원호를 따라 정확히 옮긴다(원호 위 자리 계산: 부록 A)</pre></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><pre class="dk-page">14.1 바퀴 다섯 쌍을 몸의 속도로: 그림
+바퀴 숫자만 보고 갈 쪽을 먼저 맞혀 본다.
+21차시 · 14.1 · 원본 그림(원본 덱 7장)
+볼 곳 읽기
+숫자 바퀴 각속도 rad/s (왼, 오른). 위가 앞
+금색 길 2초 동안 몸 한가운데가 가는 길
+6·6 · 4·8 · 8·4 직진 · 왼쪽 원 · 오른쪽 원(반지름 ±0.390m)
+−4·4 · 0·6 제자리 돌기 · 멈춘 왼바퀴를 중심으로(반지름 0.130m)</pre></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><pre class="dk-page">14.1 바퀴 다섯 쌍을 몸의 속도로: 코드와 출력
+왼 6, 오른 6 → v 0.30m/s, ω 0.000rad/s, 회전 반지름 직진
+왼 4, 오른 8 → v 0.30m/s, ω 0.769rad/s, 회전 반지름 0.390m
+왼 8, 오른 4 → v 0.30m/s, ω -0.769rad/s, 회전 반지름 -0.390m
+왼 -4, 오른 4 → v 0.00m/s, ω 1.538rad/s, 회전 반지름 0.000m
+왼 0, 오른 6 → v 0.15m/s, ω 1.154rad/s, 회전 반지름 0.130m
+되돌리기: v 0.3, ω 0.5 → 왼 4.70, 오른 7.30rad/s
+21차시 · 14.1 차동 구동 · 예제 examples\vol3\14-navigation\b01_wheel_speeds.py (핵심 부분)
+평균이 0이면 제자리 돌기, 한 바퀴가 서면 그 바퀴를 중심으로 돈다.
+용어 회전 반지름 v ÷ ω. 음수면 오른쪽(시계 방향)으로 도는 원
+for 왼, 오른 in [(6, 6), (4, 8), (8, 4), (-4, 4), (0, 6)]:
+v, ω = 바퀴에서_속도(왼, 오른)
+반지름 = &quot;직진&quot; if ω == 0 else f&quot;{v / ω:.3f}m&quot;
+print(f&quot;왼 {왼:3d}, 오른 {오른:3d} → v {v:.2f}m/s, ω {ω:6.3f}rad/s, 회전 반지름 {반지름}&quot;)
+①
+부호 ω가 양수면 왼쪽(반시계)으로 돈다. 2장의 약속. 그래서 (8, 4)는 −0.769, 반지름도 음수(오른쪽 원)
+0.130m 한 바퀴가 서면 그 바퀴가 중심. 몸 한가운데에서 멈춘 바퀴까지 = 바퀴 간격 0.26m의 절반</pre></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><pre class="dk-page">14.1 다섯 쌍을 2초씩 유지하면
+검은 점 출발(오른쪽을 봄) · 가로·세로 m
+왼, 오른 2초 뒤
+1 6, 6 (0.600, 0.000), 0도
+2 4, 8 (0.390, 0.377), 88.1도
+3 8, 4 (0.390, -0.377), -88.1도
+4 -4, 4 (0.000, 0.000), 176.3도
+5 0, 6 (0.096, 0.217), 132.2도
+• 4: 자리는 그대로, 방향만 바뀐다
+• 5: 멈춘 왼바퀴를 중심으로 돈다
+21차시 · 14.1 차동 구동 · 예제 examples\vol3\14-navigation\이동도구.py 유니사이클_걸음 · 검은 점 출발(오른쪽을 봄), 가로·세로 m
+곧게, 원, 제자리 돌기는 되지만 옆으로는 못 간다.
+그림 읽는 순서
+① 검은 점 = 출발. 오른쪽(+x)을 보고 있다
+② 선 끝 숫자 = 표의 줄 번호(2초 뒤 자리)
+③ 1 곧게, 2 왼쪽 원, 3 오른쪽 원
+④ 4는 제자리에서 돈다(보라 고리), 5는 멈춘 왼바퀴를 중심으로 작은 원
+⑤ 어느 선도 출발점에서 바로 위·아래(옆)로 나가지 않는다</pre></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><pre class="dk-page">14.1 이 장 내내 쓸 MuJoCo 방
+• 방 10m × 8m, 가운데 섬과 기둥, 왼쪽 칸막이에 폭 0.8m 문 (3일차·책 11장 방
+과 같은 크기)
+• 로봇: 몸통 반지름 0.18m, 구동 바퀴 둘 + 보조 바퀴 둘
+• 라이다: 높이 0.3m에서 120줄, 6m까지 (mj_multiRay로 흉내 낸 2차원 스캔)
+• 빨간 상자 · 파란 사람: 지도에 없다, 라이다로만 안다
+• 빨간 상자, 파란 사람은 group=&quot;1&quot;: 지도를 만든 뒤에 생겨 지도에 없다
+보조 바퀴를 바퀴와 같은 높이(-0.03)로 달았더니 바퀴는 0.3m/s어치 도는데 몸
+은 0.1m/s. -0.026(4mm 위)으로 고쳤다
+바퀴 엔코더로는 알 수 없는 미끄러짐이다. 실물 로봇도 보조 바퀴가 너무 낮으면
+같은 일이 생긴다
+21차시 · 14.1 MuJoCo로 검산 · 예제 examples\vol3\14-navigation\주행장면.py, b13_scene_render.py · 그림: 책 그림 nav_scene
+식으로 낸 v, ω가 진짜 몸에서도 나올까? 물리 시뮬레이터(MuJoCo) 방에 로봇을 넣어 확인한다.
+용어 라이다 레이저로 둘레 거리를 재는 센서. 여기서는 120줄로 한 바퀴 group=&quot;1&quot; 지도 그리기에서 빼는 물체 표시 보조 바퀴 구동하지 않고 몸을 받치는 작은 바퀴</pre></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><pre class="dk-page">14.1 명령한 v, ω가 몸에서 그대로 나오나: 그림
+쉽게 말하면: 옆 속도 = 게걸음 빠르기. 바퀴 로봇은 게걸음을 못 하니 빨간 막대가 거의 0이다.
+21차시 · 14.1 · 원본 그림(원본 덱 10장) · 옆 속도의 식과 가상 미끄럼 그림: 부록 A
+볼 곳 읽기
+청록 막대 몸 앞 속도 v: 0.303, 0.304, 0.000m/s
+금색 막대 몸 각속도 ω: 0.000, 0.491, 0.984rad/s
+빨간 막대 옆 속도 최대: 0.0000, 0.0099, 0.0061m/s
+읽기 명령과 2% 안. 옆 속도는 늘 거의 0(비홀로노믹 제약)</pre></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><pre class="dk-page">14.1 명령한 v, ω가 몸에서 나오나: 코드와 출력
+명령 v 0.3, ω 0.0 → 몸 v 0.303, ω 0.000 (바퀴로 계산 v 0.300, ω 0.000), 옆 속도 최대 0.0000m/s
+명령 v 0.3, ω 0.5 → 몸 v 0.304, ω 0.491 (바퀴로 계산 v 0.300, ω 0.495), 옆 속도 최대 0.0099m/s
+명령 v 0.0, ω 1.0 → 몸 v 0.000, ω 0.984 (바퀴로 계산 v 0.000, ω 0.994), 옆 속도 최대 0.0061m/s
+21차시 · 14.1 MuJoCo로 검산 · 예제 examples\vol3\14-navigation\b02_mujoco_check.py (핵심 부분)
+명령한 v, ω가 2% 안으로 나오고, 옆 속도는 거의 0이다.
+용어 qvel MuJoCo 데이터의 속도 배열. 0~1번은 방 기준 vx, vy, 5번은 도는 빠르기 비홀로노믹 제약 옆으로 미끄러지지 않는다는 조건
+for v_명령, ω_명령 in [(0.3, 0.0), (0.3, 0.5), (0.0, 1.0)]:
+모델, 데이터 = 장면_만들기((2.0, 2.0, 0.0))
+데이터.ctrl[:] = 속도에서_바퀴(v_명령, ω_명령)
+옆_속도들 = [] # 옆 속도(m/s)를 모을 목록
+while 데이터.time &lt; 2.0:
+mujoco.mj_step(모델, 데이터)
+θ = 로봇_포즈(데이터)[2]
+vx, vy = 데이터.qvel[0:2] # freejoint의 선속도는 방 기준
+옆_속도들.append(-np.sin(θ) * vx + np.cos(θ) * vy) # 몸의 왼쪽 방향 성분
+①
+②
+③
+④
+하는 일
+① 명령 세 가지
+② 방 (2, 2)에 로봇을 놓는다
+③ v, ω → 바퀴 명령
+④ 2초 동안 한 걸음씩, 몸의 왼쪽 방향 빠르기를
+모은다
+−ẋ · sin θ + ẏ · cos θ = 0
+ẋ, ẏ: 방 기준 빠르기 · θ: 보는 방향 → 왼쪽 방향 성분이 늘 0
+바퀴는 굴러가는 방향으로만 가고 옆으로는 미끄러지지 않는다. 2%
+차이는 바퀴와 바닥 사이 작은 미끄러짐이다.
+ω가 명령보다 작은 두 까닭 ① 바퀴로 계산한 ω 0.994 &lt; 1.0: velocity 액추에이터는 짐을 지면 명령보다 조금 처진다(4장) ② 몸의 ω 0.984 &lt; 0.994: 바퀴가 바닥에서 살짝 미
+끄러진 만큼 · 로봇_포즈(데이터) = MuJoCo가 저장한 몸의 회전(쿼터니언)에서 보는 방향 θ를 뽑는 함수</pre></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><pre class="dk-page">14.1 바로 왼쪽 0.5m로 옮겨 가기: 왜 옆으로 못 가나
+바퀴 둘 로봇은 순간에 앞뒤와 돌기 둘만 바꾼다.
+21차시 · 14.1 · 원본 그림(원본 덱 11장)
+볼 곳 읽기
+왼쪽 그림 바퀴 둘 로봇: 앞뒤 v와 제자리 돌기 ω. 옆으로는 못 간다
+오른쪽 그림 점 로봇 · 메카넘 바퀴: 아무 방향으로나 간다
+읽기 그래서 옆 0.5m는 돌고·가고·돌기나 평행 주차로 간다</pre></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><pre class="dk-page">14.1 바로 왼쪽 0.5m로 옮겨 가기: 코드와 출력
+돌고·가고·돌기: 끝 포즈 x 0.000, y 0.500, θ 0.0도
+평행 주차(뒤로 S자, 앞으로): 끝 포즈 x 0.000, y 0.500, θ 0.0도
+21차시 · 14.1 옆으로 못 가는 로봇 · 예제 examples\vol3\14-navigation\b03_sideways.py (핵심 부분)
+옆으로 0.5m 가려면 돌고·가고·돌거나 평행 주차한다.
+용어 평행 주차 뒤로 S자를 그리며 물러난 뒤 앞으로 나오는 방법
+def 달리기(포즈, 명령들, dt=0.05):
+&quot;&quot;&quot;(v, ω, 초) 명령을 차례로 따라 달린 포즈들.&quot;&quot;&quot;
+포즈들 = [np.array(포즈, dtype=float)]
+for v, ω, 초 in 명령들:
+for _ in range(round(초 / dt)):
+포즈들.append(유니사이클_걸음(포즈들[-1], v, ω, dt))
+return np.array(포즈들)
+사분_ω = np.pi / 4 # 2초에 90도 도는 각속도
+방법들 = {&quot;돌고·가고·돌기&quot;: [(0, 사분_ω, 2), (0.25, 0, 2), (0, -사분_ω, 2)],
+&quot;평행 주차(뒤로 S자, 앞으로)&quot;: [(-0.25 * 사분_ω, -사분_ω, 2), (-0.25 * 사분_ω, 사분_ω, 2), (0.25, 0, 2)]}
+①
+②
+③
+하는 일
+① (v, ω, 초) 명령을 차례로 유니사이클로 굴린다
+② 2초에 90도 도는 각속도 π/4
+③ 명령 묶음 두 가지 두 방법 모두 6초 돌고·가고·돌기: 제자리에서 90도 → 곧게 0.5m → 다시 −90
+도. 평행 주차: 뒤로 S자 → 앞으로
+공통점 출발 순간 옆(y)으로는 한 걸음도 못 간다 → 다음 장 그림
+그림 이 코드가 그리는 sideways.png(파랑·주황 두 길)는
+바로 다음 장. 출력 두 줄과 함께 본다</pre></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><pre class="dk-page">14.1 옆으로 가려면 먼저 돌거나 앞뒤로 움직여야: 비홀로노믹
+두 방법 모두 6초. 출발하는 순간에는 옆(y)으로 한 걸음도 못 간다
+상태 순간에 바꿀 수 있는 것
+이 로봇 x, y, θ (3개) v, ω (2개)
+점 로봇, 메카넘 바퀴 x, y, θ 아무 방향으로나
+비홀로노믹: 세 상태 어디든 결국 갈 수는 있지만, 가는 길이 제한된다
+4일차 계획기의 꺾인 길을 그대로 돌 수 없다 → 길을 따라가는 방법이 따로 필요하다(22차시)
+21차시 · 14.1 옆으로 못 가는 로봇 · 예제 examples\vol3\14-navigation\b03_sideways.py · 그림: 책 그림 sideways (가로 x m, 세로 y m)
+상태는 셋(x, y, θ)인데 손잡이는 둘(v, ω). 자동차 평행 주차가 어려운 것과 같은 이유다.
+용어 비홀로노믹(nonholonomic) 상태 수보다 순간에 바꿀 수 있는 움직임이 적은 로봇 메카넘 바퀴 비스듬한 롤러를 둘러 단 바퀴. 아무 방향으로나 간다
+홀로노믹 사방으로 바로 움직일 수 있는 로봇(1장 점 로봇, 메카넘 바퀴)
+그림 읽는 순서
+① 가로 x, 세로 y(m). 출발 (0, 0), 목표 (0, 0.5)
+② 파랑 = 돌고·가고·돌기: 제자리에서 돈 뒤 곧게 위로 0.5m
+③ 주황 = 평행 주차: 뒤로 S자를 그리며 (−0.5, 0.5)까지 물러난 뒤 앞으로
+④ 둘 다 &#x27;옆으로 곧장&#x27;은 없다 → 길이 제한된다 = 비홀로노믹</pre></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><pre class="dk-page">현장 사례 차동 구동 로봇
+21차시 · 현장 사례 · TurtleBot 4 사용자 설명서(Features), iRobot Create 3 문서 · 확인 2026-11-22
+로봇 청소기와 TurtleBot도 이 식으로 바퀴를 돌린다.
+용어 엔코더 바퀴가 몇 도 돌았는지 세는 센서. 오도메트리의 재료 TurtleBot ROS 수업·연구에 널리 쓰는 작은 차동 구동 로봇
+내용
+어디서 쓰나 로봇 청소기, 배달·서빙 로봇, 교육용 TurtleBot 4(바탕은 iRobot Create 3)
+맡는 자리 상위 프로그램이 v, ω를 보내면 로봇 안의 펌웨어가 오늘 식으로 바퀴 명령을 만들고, 엔코더로
+실제 바퀴 회전을 잰다
+시뮬레이션과 현실 Create 3: 바퀴 지름 72mm, 최고 0.31m/s. 오늘 로봇: 반지름 0.05m, 0.5m/s까지. 현실은
+바퀴 미끄러짐·지름 차이가 있어 오도메트리가 조금씩 틀어진다(24차시)
+현업 연결 직무: 모바일 로봇 SW·제어 엔지니어 · 키워드: differential drive, kinematics, odometry,
+cmd_vel · 도구: ROS 2, Nav2
+최신 동향 창고·공장 로봇은 차동 구동 외에 메카넘·전방향 바퀴로 옆 이동을 하기도 한다(대신 구조가
+복잡하고 바닥 조건을 탄다)
+상위 프로그램
+v, ω (cmd_vel)
+펌웨어
+속도에서_바퀴
+바퀴 모터
+왼·오른 rad/s
+엔코더
+실제로 돈 각도
+오도메트리
+바퀴에서_속도로 위치
+추정(24차시)
+서빙 로봇(BellaBot) · 사진 MIKI Yoshihito,
+CC BY 2.0</pre></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><pre class="dk-page">직접 실행: 한눈에
+10분
+21차시 · 직접 실행 · 예제 examples\vol3\14-navigation · 세 파일 모두 1초 안
+실습판을 돌리기 전에 결과를 먼저 예상한다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+b01, b02, b03을 돌려
+화면과 견준다
+고치지 않음 uv run python
+b01_wheel_speeds.py
+(b02, b03도)
+— 같은 경향인지 ModuleNotFoundError:
+14장 폴더 안에서
+바퀴 쌍 (5, 7), (−6, −6),
+(6, 0) 더하기
+b01의 목록 [(6, 6), …]에 세 쌍을
+더한다
+uv run python
+b01_wheel_speeds.py
+식으로 v, ω, 반지름
+먼저
+(6, 0)의 반지름과
+0.130m 견주기
+괄호·쉼표를 빠뜨리면
+SyntaxError
+MuJoCo 명령 (0.2, −0.8) b02의 [(0.3, 0.0), …] 목록에
+(0.2, -0.8)
+uv run python
+b02_mujoco_check.py
+몸 ω는 명령보다
+클까 작을까?
+몸 v, ω와 옆 속도 음수 부호 확인
+마지막 돌기를 빼면? 오른쪽
+0.5m는?
+b03 &#x27;돌고·가고·돌기&#x27; 목록의
+마지막 (0, -사분_ω, 2) 지우기 /
+부호 바꾸기
+uv run python
+b03_sideways.py
+끝 포즈 (x, y, θ) 출력 첫 줄 두 줄 모두 바꾸면 비교가
+안 된다</pre></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><pre class="dk-page">직접 실행 ① 세 예제를 돌려 화면과 견주기
+b01, b02, b03을 돌려 출력이 앞 장들과 같은 경향인지 본다(고칠 곳 없음).
+21차시 · 직접 실행 · 예제 examples\vol3\14-navigation
+cd examples\vol3\14-navigation
+uv run python b01_wheel_speeds.py
+uv run python b02_mujoco_check.py
+uv run python b03_sideways.py
+채워 보기(먼저 예상 → 돌린 뒤 결과)
+예제 확인한 숫자
+b01
+b02
+b03
+1. 돌린다 오른쪽 명령 세 줄. 모두 1초 안
+2. 확인 b01 반지름 0.390m, b02 옆 속도 최대 0.0099m/s
+이하, b03 끝 포즈 (0.000, 0.500, 0.0도)
+안 될 때 ModuleNotFoundError: 14장 폴더(14-navigation)
+안에서 돌린다</pre></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><pre class="dk-page">직접 실행 ② 바퀴 쌍 세 개 더하기
+b01의 목록에 (5, 7), (−6, −6), (6, 0)을 더한다.
+21차시 · 직접 실행 · 예제 examples\vol3\14-navigation
+cd examples\vol3\14-navigation
+uv run python b01_wheel_speeds.py
+채워 보기(먼저 예상 → 돌린 뒤 결과)
+(왼,
+오른)
+v 예상 ω 예상 반지름
+예상
+결과
+(5, 7)
+(−6, −6)
+(6, 0)
+1. 고칠 곳 b01_wheel_speeds.py의 목록 [(6, 6), (4, 8), …]
+에 세 쌍을 더한다
+2. 먼저 예상 &#x27;식 풀기&#x27; 장의 식으로 v, ω, 회전 반지름을 먼저
+계산해 적는다
+3. 돌린다 오른쪽 명령
+4. 확인 (6, 0)의 반지름을 (0, 6)의 0.130m와 견준다(부호만
+반대일까?)
+안 될 때 괄호·쉼표를 빠뜨리면 SyntaxError</pre></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><pre class="dk-page">직접 실행 ③ MuJoCo에 (0.2, −0.8) 명령하기
+b02의 명령 목록에 (0.2, −0.8)을 더해 몸에서 나오는 v, ω, 옆 속도를 본다.
+21차시 · 직접 실행 · 예제 examples\vol3\14-navigation
+cd examples\vol3\14-navigation
+uv run python b02_mujoco_check.py
+채워 보기(먼저 예상 → 돌린 뒤 결과)
+명령 예상 결과
+v (m/s) 0.2
+ω (rad/s) −0.8
+옆 속도
+최대
+0
+1. 고칠 곳 b02_mujoco_check.py의 [(0.3, 0.0), …] 목록에
+(0.2, -0.8)
+2. 먼저 예상 몸 ω는 명령보다 클까 작을까? 옆 속도는?
+3. 돌린다 오른쪽 명령
+4. 확인 몸 v, ω와 옆 속도 최대
+안 될 때 음수 부호(−0.8)를 확인한다</pre></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><pre class="dk-page">직접 실행 ④ 마지막 돌기를 빼면, 오른쪽 0.5m는
+b03의 &#x27;돌고·가고·돌기&#x27; 목록을 고쳐 끝 포즈가 어떻게 바뀌는지 본다.
+21차시 · 직접 실행 · 예제 examples\vol3\14-navigation
+cd examples\vol3\14-navigation
+uv run python b03_sideways.py
+채워 보기(먼저 예상 → 돌린 뒤 결과)
+x y θ
+A 예상
+A 결과
+B 예상
+B 결과
+1. 고칠 곳 A 마지막 (0, -사분_ω, 2)를 지운다
+2. 고칠 곳 B A를 되돌리고, 오른쪽 0.5m가 되도록 부호를 바
+꾼다
+3. 먼저 예상 끝 포즈 (x, y, θ)
+4. 확인 출력 첫 줄
+안 될 때 두 줄을 한꺼번에 바꾸면 비교가 안 된다. 하나씩</pre></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><pre class="dk-page">왼바퀴 8rad/s, 오른바퀴 -8rad/s로 돌리면 로봇은? Q
+가 시계 방향으로 제자리에서 돈다 나 반시계 방향으로 제자리에서 돈다
+다 오른쪽으로 원을 그리며 간다 라 옆으로 미끄러진다
+21차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><pre class="dk-page">21차시 정리
+1. 바퀴 속도와 몸의 v·ω를 오갈 수 있나요?
+v = r(ω_왼 + ω_오른)/2, ω = r(ω_오른 − ω_왼)/L. 몸 한가운데는 유니사이클 모델
+2. MuJoCo로 식을 검산할 수 있나요?
+명령한 v, ω가 거의 그대로 나오고 옆 속도는 0(가장 클 때 0.01m/s)
+3. 옆으로 옮기는 명령을 짤 수 있나요?
+비홀로노믹: 상태는 셋, 바꿀 수 있는 건 둘. 돌거나 앞뒤로 움직여야 한다(6초)
+다음 차시 질문: 옆으로 못 가는 로봇을 점 하나로, 그리고 꺾인 길을 따라 어떻게 보내나? → 점으로 가기, 순수 추종, 스탠리
+21차시 · 정리 · 복습: 책 14장 들어가며 ~ 14.1절
+서빙 로봇으로 돌아가면: 이제 핸들 없이 바퀴 둘로 어떻게 움직이는지 안다. 다음은 그 바퀴로 길을 따라가기.</pre></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 수식 풀이
+21차시 · 부록 · 본문 10쪽의 식
+몸의 앞 빠르기 v
+v = r · (ω왼 + ω오른) / 2
+기호 r: 바퀴 반지름 0.05m, ω왼, ω오른: 바퀴 각속도(rad/s)
+왜 이 모양 바퀴 둘레가 1초에 가는 거리는 r · ω. 몸 한가운데는 두 바퀴의
+평균만큼 간다
+대입 왼 4, 오른 8 → 0.05 × 12 ÷ 2 = 0.30m/s
+참고: 본문 &#x27;차동 구동의 식&#x27; 장의 그림</pre></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 수식 풀이
+21차시 · 부록 · 본문 10쪽의 식
+도는 빠르기 ω
+ω = r · (ω오른 − ω왼) / L
+기호 L: 바퀴 간격 0.26m
+왜 이 모양 두 바퀴가 가는 거리의 차이가 몸을 돌린다. 간격이 넓으면 같은 차이로
+천천히 돈다
+대입 0.05 × 4 ÷ 0.26 = 0.769rad/s, 회전 반지름 0.30 ÷ 0.769 = 0.39m
+참고: 본문 &#x27;차동 구동의 식&#x27; 장의 그림</pre></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 수식 풀이
+21차시 · 부록 · 본문 10쪽의 식
+바퀴 명령 거꾸로 풀기
+ω왼 = (v − ω · L/2) / r
+ω오른 = (v + ω · L/2) / r
+기호 L/2: 몸 한가운데에서 바퀴까지 0.13m
+왜 이 모양 위 두 식을 거꾸로 푼 것. 프로그램은 v, ω를 정한 뒤 이 식으로 바퀴
+명령을 만든다
+대입 v 0.30, ω 0.769 → 왼 (0.30 − 0.10) ÷ 0.05 = 4, 오른 (0.30 + 0.10) ÷
+0.05 = 8
+참고: 본문 &#x27;차동 구동의 식&#x27; 장의 그림</pre></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 수식 풀이
+21차시 · 부록 · 본문 15, 23쪽의 식
+유니사이클 모델
+dx/dt = v · cos θ
+dy/dt = v · sin θ
+dθ/dt = ω
+기호 θ: 보는 방향(rad), dx/dt: 1초에 x가 바뀌는 양
+왜 이 모양 앞으로 가는 빠르기 v를 보는 방향으로 나눠 x, y에 준다. 방향은 ω만큼 바뀐다
+대입 v 0.3, ω 0.5 → 1초에 0.5rad(약 29도) 돌며 반지름 0.3 ÷ 0.5 = 0.6m 원 위</pre></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 수식 풀이
+21차시 · 부록 · 본문 15, 23쪽의 식
+회전 반지름
+회전 반지름 R = v / ω
+기호 R &lt; 0: 오른쪽(시계 방향)으로 도는 원
+왜 이 모양 원 둘레를 1초에 v만큼 가면서 각도는 ω만큼 돌면 R · ω = v
+대입 왼 0, 오른 6 → v 0.15, ω 1.154 → R = 0.13m(바퀴 간격의 반)</pre></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 수식 풀이
+21차시 · 부록 · 본문 15, 23쪽의 식
+옆으로 못 가는 제약
+−ẋ · sin θ + ẏ · cos θ = 0
+기호 ẋ, ẏ: 방 기준 빠르기
+왜 이 모양 몸의 왼쪽 방향 빠르기를 계산한 식. 바퀴는 옆으로 미끄러지지 않으니 늘 0이다(비홀로노믹 제약)
+대입 MuJoCo 검산: 가장 클 때도 0.0099m/s</pre></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 그림으로 보기: 두 바퀴 속도가 몸을 돌린다
+바퀴 둘레 속도 0.20, 0.40m/s의 평균이 몸의 v, 차이 ÷ 간격이 ω. 두 화살표 끝을 이은 선이 회전 중심을 가리킨다.
+용어 바퀴 둘레 속도 바퀴 각속도 × 반지름 = 바퀴가 바닥을 1초에 가는 거리 회전 중심 몸이 그 둘레를 도는 점. 몸에서 v ÷ ω만큼 떨어져 있다
+21차시 · 14.1 차동 구동 · 앞 두 장의 식과 코드를 그림으로 · 바퀴 반지름 0.05m, 간격 0.26m, 왼 4·오른 8rad/s(본문 값)
+읽는 법 왼쪽: 0.20과 0.40의 평균 0.30m/s로 가고 0.769rad/s로 돈다 → 왼쪽 0.39m 점을 중심으로 원. 오른쪽: 같으면 곧게, 반대면 제자리, 한쪽이 서면 그 바퀴 둘레
+(0.13m)를 돈다</pre></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 식 풀기: 바퀴 속도에서 v, ω로
+한가운데 = 두 바퀴의 평균, 도는 빠르기 = 두 바퀴의 차이 ÷ 간격. 거꾸로 풀면 바퀴 명령이 나온다.
+용어 r 바퀴 반지름 0.05m L 두 바퀴 사이 간격 0.26m 둘레 속도 r × 바퀴 각속도 = 바퀴가 바닥 위를 1초에 가는 거리
+21차시 · 14.1 차동 구동 · 예제 examples\vol3\14-navigation\이동도구.py(바퀴에서_속도, 속도에서_바퀴) · 대입 값은 직접 돌려 확인
+단계 식 대입(왼 4, 오른 8rad/s) 말로 하면
+① 둘레 속도 r × ω_바퀴 0.05 × 4 = 0.20, 0.05 × 8 =
+0.40m/s
+바퀴가 바닥 위를 1초에 가는 거리
+② 한가운데 v = (왼 + 오른) / 2 (0.20 + 0.40) / 2 = 0.30m/s 몸 한가운데는 두 바퀴 한가운데
+③ 도는 빠르기 ω = (오른 − 왼) / L (0.40 − 0.20) / 0.26 = 0.769rad/s 오른쪽이 1초에 0.20m 더 간다 → 간격
+0.26m인 막대가 0.20 ÷ 0.26rad 돈다
+④ 거꾸로(둘레) 오른 = v + ω·L/2, 왼 = v −
+ω·L/2
+0.3 ± 0.769 × 0.13 = 0.40, 0.20 평균에서 차이의 절반을 더하고 뺀다
+⑤ 거꾸로(각속도) ÷ r 0.40 / 0.05 = 8, 0.20 / 0.05 =
+4rad/s
+처음 바퀴 명령으로 돌아온다
+③이 왜 ÷ L인가 막대 양 끝이 1초에 0.20m 차이 나게 움직이면, 막대는 &#x27;호의 길이 = 반지름 × 각도&#x27;에서 0.20 = 0.26 × 각도 → 각
+도 0.769rad만큼 돈다</pre></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 식 풀기: 원호 위의 다음 자리
+v, ω를 dt초 유지하면 몸은 반지름 v/ω인 원 위를 ω·dt만큼 돈다. 코드 ②③은 그 자리를 계산한다.
+용어 회전 중심 몸이 그 둘레를 도는 점. 지금 자리에서 몸의 왼쪽으로 v/ω ω·dt dt초 동안 돈 각도(rad)
+21차시 · 14.1 유니사이클 모델 · 예제 examples\vol3\14-navigation\이동도구.py 유니사이클_걸음 · 그림: 그림_21.py(v 0.3, ω 0.769, dt 1초)
+① 중심 지금 (0, 0), 오른쪽을 봄. 몸의 왼쪽으로 R = v/ω =
+0.3 ÷ 0.769 = 0.390m → 중심 (0, 0.390)
+② 돈 각도 ω·dt = 0.769rad = 44.1°. 새 방향 θ&#x27; = θ +
+ω·dt (코드 ②)
+③ 새 자리 x&#x27; = x + R(sin θ&#x27; − sin θ), y&#x27; = y − R(cos θ&#x27; −
+cos θ) (코드 ③) → (0.271, 0.110)
+④ 곧게 한 번에 옮기면 (0.30, 0)으로 원에서 벗어난다. 그래
+서 원호로 옮긴다
+⑤ ω가 거의 0이면 R이 끝없이 커진다 → 코드 ①처럼 곧게
+v·dt만 간다</pre></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 A 그림으로 보기: 옆 속도와 가상 미끄럼
+21차시 · 부록 · 본문 &#x27;MuJoCo 결과&#x27; 장에서 옮김 · 오른쪽 그림은 가상(실제 옆 속도는 0.0099m/s 이하)
+옆 속도란 방 기준 속도(ẋ, ẏ)를 몸의 앞 방향과 왼쪽 방향으로
+나눈 것 중 왼쪽 성분
+식 옆 성분 = −ẋ·sin θ + ẏ·cos θ. 바퀴 로봇은 늘 0(왼쪽 그림)
+오른쪽 그림 만약 0.12m/s로 옆으로 미끄러지면 이렇게 된다.
+실제 막대(빨강)는 0.0099m/s 이하</pre></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 B 용어 정리
+21차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
+용어 뜻 예
+내비게이션 지금 자리에서 목적지까지 부딪히지 않고 가는 일 전체 앱은 길을 찾고 사람은 달린다
+차동 구동 좌우 바퀴의 빠르기 차이로 방향을 바꾸는 방식 로봇 청소기, 탱크
+각속도 1초에 몇 rad 도는지(rad/s) 바퀴 8rad/s
+v · ω 몸이 앞으로 가는 빠르기(m/s) · 도는 빠르기(rad/s) 0.30m/s, 0.769rad/s
+tuple 여러 값을 묶어 한 번에 돌려주는 꼴 (v, ω)
+유니사이클 모델(unicycle model) ẋ = v cos θ, ẏ = v sin θ, θ̇ = ω. 앞으로 가며 도는 로봇의 식 v 0.3, ω 0.5 → 반지름 0.6m 원
+포즈 (x, y, θ): 위치와 보는 방향 (2.0, 2.0, 0.0)
+회전 반지름 v ÷ ω. 음수면 오른쪽으로 도는 원 0.39m</pre></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><pre class="dk-page">21차시 부록 B 용어 정리
+21차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
+용어 뜻 예
+라이다 레이저로 둘레 거리를 재는 센서 120줄, 6m까지
+group=&quot;1&quot; 지도 그리기에서 빼는 물체 표시 빨간 상자, 파란 사람
+qvel MuJoCo 데이터의 속도 배열 0~1번 vx, vy
+비홀로노믹 상태 수보다 순간에 바꿀 수 있는 움직임이 적은 로봇 상태 3개, 움직임 2개
+평행 주차 뒤로 S자를 그리며 물러난 뒤 앞으로 나오는 방법 옆 0.5m를 6초에
+메카넘 바퀴 비스듬한 롤러를 단 바퀴. 아무 방향으로나 간다 창고 로봇
+엔코더 바퀴가 몇 도 돌았는지 세는 센서 오도메트리의 재료
+오도메트리(odometry) 바퀴가 돈 양을 쌓아 위치를 세는 일 24차시: 끝에서 1.039m 빗나감</pre></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><pre class="dk-page">22차시
+22
+점으로 가기, 순수 추종과 스탠리
+책 14.2 ~ 14.3절
+학습 목표
+• 거리 오차와 방향 오차로 목표점에 가는 제어기를 짜고, 뒤쪽 목표를 다루는 방법을
+고를 수 있다
+• 순수 추종이 앞을 보는 점을 지나는 원호(곡률 2 sin α / d)를 고르는 과정을
+그림으로 설명할 수 있다
+• 앞을 보는 거리와 스탠리의 결과를 옆 오차 숫자로 비교할 수 있다
+이 차시는 옆으로 못 가는 로봇을, 먼저 점 하나로, 그다음 꺾인 길을 따라 보낸다</pre></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><pre class="dk-page">보는 곳에 따라 달리는 모양이 달라진다: 자전거와 서빙 로봇
+자전거를 처음 배울 때 발밑만 보면 휘청이고, 너무 멀리만 보면 모퉁이를 가로지른다. 로봇도 같다.
+22차시 · 현상 · 그림: 예제 추종도구.py(순수_추종, 따라_달리기)·시험길.py로 계산, v 0.4m/s, 바퀴 지연 0.15초. 자세한 실험은 방법 2에서
+비유 자전거를 탈 때 눈은 몇 걸음 앞의 길을 본다. 다른 점: 로봇은 &#x27;어디를 볼지&#x27;를 규칙과 숫자로 정해 받는다. 그림의 주황 점선 = 그 순간 로봇이 보는 점
+그래서 서빙 로봇이 꺾인 복도를 따라가려면 &#x27;어디를 보고 핸들(ω)을 얼마나 꺾을지&#x27;를 정해야 한다 → 이 차시의 문제</pre></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><pre class="dk-page">풀 문제: 길에서 벗어나지 않고 따라가기 = 경로 추종
+4일차가 그린 길을 받아, 0.1초마다 v와 ω를 정해 옆 오차를 작게, 제때 도착한다.
+용어 경로 추종 path tracking. 그려진 길(점의 줄)을 따라가도록 v, ω를 정하는 일 옆 오차 cross-track error. 로봇에서 길까지 가장 가까운 거리(m)
+22차시 · 문제 정의 · 설명용 그림(계산 아님)
+쉽게 말하면 내비 화면의 파란 선을 따라 운전하는 일. 파란 선은 4일차 A*가 그렸고, 핸들과 페달은 오늘 만드는 규칙이 밟는다</pre></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><pre class="dk-page">어디를 보고 핸들을 꺾나: 경로 추종의 세 가지 방법
+① 목표점만 본다(점으로 가기) ② 앞의 길을 본다(순수 추종) ③ 발밑의 길을 본다(스탠리).
+용어 순수 추종 pure pursuit. 길에서 d만큼 앞의 점을 보고 꺾는 방법 스탠리 Stanley method. 발밑 가장 가까운 길과 어긋난 만큼 꺾는 방법
+22차시 · 해결 방법 개념 · 설명용 그림(계산 아님). 잘하는 곳·약한 곳은 22차시 정리에서 완성
+방법 핸들(ω)을 정하는 법 한 줄
+① 점으로 가기 목표점이 틀어진 만큼 돈다. 멀면 빨리 간다
+② 순수 추종 d만큼 앞의 길 위 점을 지나는 원을 따라 돈다
+③ 스탠리 길과 나란하게 맞추고, 옆으로 벗어난 만큼 길 쪽으로 돈다</pre></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><pre class="dk-page">14.2 목표 쪽으로 몸을 돌리고, 멀면 빨리
+방법 1 · 목표점만 본다: 멀면 빨리(거리 → v), 틀어진 만큼 돈다(방향 → ω).
+22차시 · 14.2 · 원본 그림(원본 덱 17장)
+볼 곳 읽기
+청록 선 목표까지 거리 → v. 멀면 빨리
+금색 각 로봇이 보는 방향과 목표 방향의 차이 → ω. 목표 쪽으로 돈다
+읽기 3일차 비례 제어(P) 두 개. 사람이 목표로 걸어가는 방법과 같다
+식 한 줄의 뜻 v = k거리 × 거리, ω = k방향 × 방향 오차. 오차에 정해 둔 수를 곱한다(풀이: 부록 A)
+용어 거리 오차 지금 위치에서 목표까지 곧은 거리(m) 방향 오차 목표가 보이는 방향 − 내가 보는 방향(rad) 비례 제어(P) proportional control. 오차 × 이득을 명령으로</pre></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><pre class="dk-page">14.2 점으로 가기: 코드
+22차시 · 14.2 점 하나로 가기 · 예제 examples\vol3\14-navigation\b04_go_to_goal.py (핵심 부분)
+포즈와 목표를 받아 (v, ω)를 낸다. 세 변형은 v에 곱하는 수만 다르다.
+용어 거리 오차 지금 위치에서 목표까지 곧은 거리(m) 방향 오차 목표가 보이는 방향 − 내가 보는 방향(rad) 비례 제어(P) 오차 × 정해 둔 수(이득)를 명령으로 쓰는 제어
+def 점으로_가기(포즈, 목표, 방법: str, k_거리=1.0, k_방향=2.0) -&gt; tuple[float, float]:
+&quot;&quot;&quot;거리 오차와 방향 오차만 보고 (v, ω)를 정한다. 12장 PID의 P만 쓴 셈이다.&quot;&quot;&quot;
+dx, dy = 목표 - 포즈[:2] # m
+거리 = np.hypot(dx, dy) # 거리 오차(m)
+방향_오차 = 각도_감싸기(np.arctan2(dy, dx) - 포즈[2]) # rad
+v = k_거리 * 거리 # m/s
+if 방법 == &quot;방향만큼 줄이기&quot;:
+v *= max(0.0, np.cos(방향_오차)) # 목표가 옆이나 뒤에 있으면 속도를 줄인다
+elif 방법 == &quot;먼저 돌고 가기&quot;:
+v *= abs(방향_오차) &lt; 0.2 # 약 11도 안으로 들어오기 전에는 서 있는다
+return min(v, 최고_v), float(np.clip(k_방향 * 방향_오차, -최고_ω, 최고_ω))
+①
+②
+③
+④
+하는 일
+① 목표까지 거리와 방향 오차(−π~π로
+접음)
+② 멀수록 빨리: v = 1 × 거리
+③ 뒤쪽 목표 처리 두 가지: cos만큼
+줄이기 / 11도 안으로 들기 전엔 서기
+④ v ≤ 0.5m/s, ω = 2 × 방향 오차를
+±1.5로 자름
+함수 하는 일 · 쓰는 때
+np.hypot(dx, dy) √(dx² + dy²), 곧은 거리
+np.arctan2(dy, dx) (dx, dy)가 보이는 방향(rad)
+np.clip(x, 낮, 높) x를 범위 안으로 자른다</pre></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><pre class="dk-page">14.2 짧은 길과 빠른 도착이 늘 같지는 않다
+22차시 · 14.2 점 하나로 가기 · 예제 examples\vol3\14-navigation\b04_go_to_goal.py · 그림: 책 그림 go_to_goal (칸 왼쪽부터 세 방법, 가로·세로 m, 별 = 목표)
+등 뒤 목표: 서서 돌면 길은 짧아도 늦다.
+읽기 등 뒤 목표 (−1.0, 1.0)에서 &#x27;먼저 돌고 가기&#x27;는 1.37m로 가장 짧게 가지만 5.9초로 가장 늦다. 서서 도는 동안 앞으로 못 가기 때문이다. &#x27;방향만큼 줄이기&#x27;는 돌면
+서 천천히 나아가 5.2초로 가장 빠르다. 세 방법 × 목표 셋의 출력 전체: 부록 A</pre></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><pre class="dk-page">14.2 그림 읽기: 이 제어기의 빈틈 셋
+세 장면마다 무엇이 잘못됐는지 먼저 말해 본다.
+22차시 · 14.2 · 원본 그림(원본 덱 19장)
+볼 곳 읽기
+왼쪽 도착 방향: 충전기 앞에 닿았지만 아무 쪽이나 본다
+가운데 코앞의 출렁임: 1cm 옆 목표도 방향으로는 90도라 빙글빙글
+오른쪽 벽으로 돌진: 목표만 보고 곧게 간다</pre></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><pre class="dk-page">14.2 이 제어기의 빈틈 셋: 표
+22차시 · 14.2 점 하나로 가기
+목표점만 보면: 도착 방향, 코앞 출렁임, 벽 돌진을 못 다룬다.
+용어 허용 오차 &#x27;이만하면 도착&#x27;으로 치는 거리. 이 코드는 0.05m, Nav2는 0.25m(24차시)
+빈틈 무엇이 왜 해결
+도착 방향 목표에 닿는 순간 아무 쪽이나 본다 위치 오차만 보고 방향은 안 본다 방향 항을 더하거나 도착 뒤
+제자리에서 돈다(충전기)
+코앞의 출렁임 목표 앞에서 빙글빙글 0.01m 옆의 목표도 방향 오차는 90도 허용 오차 안이면 도착으로 친다
+벽 돌진 사이에 벽이 있어도 곧게 간다 목표만 보고 지도를 안 본다 계획기가 만든 경로를 따라간다(다음
+장)
+한계 → 방법 2 점 하나만 보면 사이에 벽이 있어도 곧게 간다. 그래서 4일차 계획기가 그린 길(경로)을 따라가야 한다 → 길을 어디서 볼까?</pre></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><pre class="dk-page">14.3 앞을 보고 걷기: 순수 추종
+방법 2 · 앞의 길을 본다: d만큼 앞의 점을 지나는 원으로 꺾는다.
+22차시 · 14.3 · 원본 그림(원본 덱 20장)
+볼 곳 읽기
+① 경로에서 로봇과 가장 가까운 점
+② 거기서 앞을 보는 거리 d만큼 앞의 점(그림은 0.9m 예)
+③ 그 점을 지나는 원호(곡률 2 sin α / d)대로 돈다
+빨간 각 α 로봇 앞에서 잰 그 점의 방향
+비유 자전거는 발밑이 아니라 몇 m 앞의 길을 보고 핸들을 꺾는다. 다른 점: 로봇은 &#x27;얼마나 앞&#x27;을 숫자 d(미터)로 정해 받는다
+식 한 줄의 뜻 앞의 점이 옆으로 벌어질수록(α), 가까울수록(d) 많이 꺾는다 → κ = 2 sin α / d, ω = v · κ. 왜 원이 하나인지: 부록 A
+용어 곡률 κ curvature. 원이 얼마나 급하게 휘나, 1/R 앞을 보는 거리 d lookahead distance. 길에서 고를 점까지의 거리</pre></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><pre class="dk-page">14.3 순수 추종: 코드
+22차시 · 14.3 경로 따라가기: 순수 추종 · 예제 examples\vol3\14-navigation\추종도구.py (핵심 부분)
+포즈·경로·번호·앞 거리·v를 받아 (v, ω)를 낸다: 앞 거리를 처음 넘는 점 → α → κ.
+용어 곡률 κ 원이 얼마나 급하게 휘는지. 반지름의 역수 1/R 앞을 보는 거리 lookahead. 경로에서 고를 점까지의 거리
+def 순수_추종(포즈, 경로, 번호, 앞_거리, v):
+&quot;&quot;&quot;앞_거리만큼 앞의 경로 점을 지나는 원호를 골라 (v, ω)를 낸다.&quot;&quot;&quot;
+거리들 = np.linalg.norm(경로[번호:] - 포즈[:2], axis=1) # m
+넘은 = np.nonzero(거리들 &gt;= 앞_거리)[0] # 앞 거리를 넘은 점 번호들
+목표 = 경로[번호 + 넘은[0]] if len(넘은) else 경로[-1]
+dx, dy = 목표 - 포즈[:2]
+알파 = 각도_감싸기(np.arctan2(dy, dx) - 포즈[2]) # rad
+곡률 = 2 * np.sin(알파) / max(np.hypot(dx, dy), 1e-6) # 1/m
+return v, v * 곡률
+①
+②
+③
+④
+하는 일
+① 지금 번호부터 경로 점까지 거리
+② 처음으로 앞 거리를 넘는 점(없으면
+끝점)
+③ 그 점이 로봇 앞에서 몇 도 옆인지 α
+④ 곡률 2 sin α / d, ω = v × 곡률
+함수 하는 일 · 쓰는 때
+np.nonzero(조건) 조건이 참인 자리
+번호들</pre></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><pre class="dk-page">14.3 그림 읽기: 현실을 조금 넣은 달리기와 시험길
+얼마나 앞을 봐야 할까? 곧은길·직각·물결에서, 바퀴가 0.15초 늦게 따라오게 해 시험한다.
+22차시 · 14.3 · 원본 그림(원본 덱 21장)
+볼 곳 읽기
+왼쪽 시험길: 0.05m 간격 점 206개. 곧은길 3m → 직각 모퉁이 → 물결 4m(진폭 0.4m)
+오른쪽 명령(금색)을 한 번 바꿨을 때 실제 바퀴(청록)가 따라가는 모양
+점선 0.15초 이때 차이의 약 63%를 따라잡는다(1차 지연)</pre></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><pre class="dk-page">14.3 현실을 조금 넣은 달리기와 시험길: 코드
+22차시 · 14.3 경로 따라가기 · 예제 examples\vol3\14-navigation\추종도구.py, 시험길.py (핵심 부분)
+실제 바퀴는 명령을 바로 못 따른다(늦게 밟히는 페달) → 0.15초 늦게 따라오는 바퀴로 시험한다.
+용어 제어 주기 명령을 다시 정하는 간격 0.1초 1차 지연 명령과의 차이를 매 순간 일정 비율로 따라잡는 늦음. 0.15초 뒤 약 63%
+def 따라_달리기(경로, 제어기, 시작_포즈, 지연=0.15, 주기=0.1, 초=60.0, ω_한계=2.5, 위치_알기=None):
+...
+for k in range(round(초 / dt)):
+if k % round(주기 / dt) == 0: # 0.1초마다 한 번 명령
+아는_포즈 = 위치_알기(포즈) if 위치_알기 else 포즈
+번호 = 가까운_번호(경로, 아는_포즈[:2], 번호) # 경로에서 가장 가까운 점
+v, ω = 제어기(아는_포즈, 경로, 번호) # m/s, rad/s
+명령 = np.array(속도에서_바퀴(v, float(np.clip(ω, -ω_한계, ω_한계))))
+바퀴 += (명령 - 바퀴) * dt / 지연 # 1차 지연: 바퀴는 명령을 천천히 따라간다
+포즈 = 유니사이클_걸음(포즈, *바퀴에서_속도(*바퀴), dt)
+①
+②
+③
+④
+하는 일 하는 일
+① 0.1초마다: 아는 포즈로 가까운 점, 제어기, 바퀴 명령 ③ 바퀴 += (명령 − 바퀴) × dt / 0.15: 차이를 조금씩 따라잡는다
+② ω는 ±2.5로 자르고 바퀴 명령으로 바꾼다 ④ 실제 바퀴 빠르기로 유니사이클 한 걸음(0.01초)
+시험길 곧은길 3m → 직각 모퉁이 → 위로 2m → 물결 4m. 0.05m 간격 점으로 다시 찍었다.</pre></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><pre class="dk-page">14.3 앞을 보는 거리 0.15m에서 1.2m까지
+22차시 · 14.3 앞을 보는 거리 · 예제 examples\vol3\14-navigation\b05_pure_pursuit.py · 그림: 책 그림 pure_pursuit (가로·세로 m, 검은 점선 경로)
+결과: 0.3m가 길에 가장 잘 붙고, 1.2m는 모퉁이를 깎는다.
+용어 옆 오차 궤적의 한 점에서 경로까지 가장 가까운 거리(m)
+읽기 0.3m가 길에 가장 잘 붙는다(최대 0.061m). 1.2m는 모퉁이를 깎아 0.5m 벗어나지만 길을 질러 가장 빨리 도착한다. 현상 장(자전거 그림)의 세 모양이 이 숫
+자다. 네 줄 출력 전체: 부록 A</pre></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><pre class="dk-page">14.3 발밑만 보면 흔들리고, 너무 멀리 보면 깎는다
+짧으면 흔들리고 길면 깎는다. 빨리 달릴수록 더 멀리 본다.
+22차시 · 14.3 · 원본 그림(원본 덱 23장)
+앞 거리 무엇이 왜
+짧다 0.15m 모퉁이 뒤에서 좌우로 흔들린다 바퀴가 늦게 따라오는 사이 지나쳤다
+반대로 꺾기
+알맞다 0.3m 경로에 가장 잘 붙는다 미리 꺾되 깎지 않는다
+길다 0.6, 1.2m 모퉁이를 깎고 물결을 편다 먼 점을 향해 질러간다
+언제 쓰나 빨리 달릴수록 앞을 더 멀리: 앞을 보는 거리를 속도에 비례하게, 급한 곳에서는 속도를 줄인다 → Nav2의 Regulated Pure Pursuit (24차시)
+한계 → 방법 3 알맞은 d는 속도와 길 모양마다 다르다. 앞을 보지 않고, 지금 길에서 벗어난 만큼만 고치면 안 될까?
+용어 Regulated Pure Pursuit Nav2의 순수 추종 제어기. 앞 거리를 속도에 비례하게, 급한 곳에선 속도를 줄인다</pre></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><a class="dk-no" href="#p60">60쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><pre class="dk-page">14.3 발밑 차선만 본다: 스탠리의 두 항
+방법 3 · 발밑의 길을 본다: 길과 나란하게 + 옆으로 벗어난 만큼, 느릴수록 세게.
+용어 방향 항 경로 방향 − 내가 보는 방향 옆 오차 항 atan(−k·e / v). e가 크거나 v가 작으면 커진다
+22차시 · 14.3 스탠리 방법 · 앞 장 식·코드 ③을 그림으로 · k 2, e 0.1m, v 0.4m/s(본문 값), θ 10°는 설명용
+읽는 법 왼쪽: −10° + (−26.6°) = −36.6°로 경로 쪽 비스듬히. 오른쪽: 같은 e에서도 v 0.2면 더 세게, 0.8이면 약하게. 가까운 점만 보니 모퉁이를 지나고 나서 꺾는다
+비유 차선만 보는 운전자: 앞을 멀리 보지 않고, 발밑 차선에서 어긋난 만큼 핸들을 돌린다. 다른 점: 실제 운전자는 앞도 본다</pre></li>
+<li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><pre class="dk-page">14.3 스탠리 방법: 코드와 출력
+앞을 보는 거리 0.30m: 걸린 시간 25.3초, 옆 오차 평균 0.016m, 최대 0.061m
+스탠리(k=2) : 걸린 시간 27.3초, 옆 오차 평균 0.037m, 최대 0.199m
+22차시 · 14.3 스탠리 방법과 비교 · 예제 examples\vol3\14-navigation\추종도구.py, b05_pure_pursuit.py (핵심 부분)
+포즈·경로·번호·v를 받아 (v, ω)를 낸다. 앞을 보는 거리 없이 가장 가까운 점 하나만 쓴다.
+용어 스탠리 2005 DARPA 사막 대회 우승차 Stanley의 조향 방법 옆 오차 e 경로에서 옆으로 떨어진 거리. 경로 왼쪽이면 +
+def 스탠리(포즈, 경로, 번호, v, k=2.0):
+i = min(번호, len(경로) - 2) # 가까운 점 번호
+접선 = 경로[i + 1] - 경로[i] # 경로 방향 화살표
+경로_방향 = np.arctan2(접선[1], 접선[0]) # rad
+dx, dy = 포즈[:2] - 경로[i]
+옆_오차 = np.cos(경로_방향) * dy - np.sin(경로_방향) * dx # 경로 왼쪽이면 +
+조향 = 각도_감싸기(경로_방향 - 포즈[2]) + np.arctan2(-k * 옆_오차, v)
+return v, 2.5 * 조향
+①
+②
+③
+④
+조향 = (경로 방향 − θ) + atan(−k·e / v)
+멀리 떨어질수록, 느릴수록 세게 꺾는다
+하는 일
+① 가까운 점의 경로 방향
+② 옆 오차 e
+③ 방향 오차 + 옆 오차 항
+최대 오차는 둘 다 직각 모퉁이에서. 순수 추종은 모퉁이가 오기 전에, 스탠리는 지나고 나서 꺾는다 ④ 자동차 조향각 식이라 2.5를 곱해 ω로
+(0.199m 대 0.061m).</pre></li>
+<li class="dk-slide" id="p62"><div class="dk-head"><a class="dk-no" href="#p62">62쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><pre class="dk-page">14.3 스탠리: 앞을 보지 않고 가장 가까운 점에서
+앞을 안 보는 대가: 모퉁이를 지나서야 꺾는다(최대 0.199m, 순수 추종 0.061m).
+22차시 · 14.3 · 원본 그림(원본 덱 24장)
+볼 곳 읽기
+검은 점선 경로(직각 모퉁이를 확대)
+청록 순수 추종(앞 0.3m): 모퉁이가 오기 전에 꺾는다
+금색 스탠리(k=2): 모퉁이를 지나서야 꺾어 바깥으로 부푼다
+결론 최대 오차는 직각 모퉁이에서. 스탠리는 모퉁이가 오고 나서야, 순수 추종은 모퉁이가 오기 전에 꺾는다
+언제 쓰나 순수 추종 계열: 모퉁이 많은 실내 이동 로봇(Nav2 RPP). 스탠리: 차선을 따라 달리는 자동차에서
+나왔다(2005 DARPA)</pre></li>
+<li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><pre class="dk-page">현장 사례 경로 추종 제어기
+22차시 · 현장 사례 · Thrun 외 &#x27;Stanley&#x27; (J. Field Robotics 2006), Coulter CMU-RI-TR-92-01, docs.nav2.org RPP · 확인 2026-11-22
+실제 로봇은 방법 2를 다듬어 쓴다(Nav2 RPP). 방법 3은 자율주행차에서 나왔다(Stanley).
+용어 DARPA Grand Challenge 미국 국방고등연구계획국이 연 무인차 사막 경주(2005)
+내용
+어디서 쓰나 2005 DARPA 대회 우승차 Stanley(스탠퍼드): 스탠리 조향. 순수 추종은 1992 CMU 보고서(Coulter)로 정리. 창고·서비스 로봇의 경로
+추종
+맡는 자리 Nav2 제어기 서버의 플러그인: 계획기가 준 경로 → 순수 추종 → cmd_vel(v, ω) 1초에 20번
+시뮬레이션과 현실 오늘: 앞 거리 고정. RPP: 앞 거리를 속도 × 시간(기본 1.5초)으로, 최소 0.3m·최대 0.9m. 급한 곡선과 장애물 근처에서 속도를 줄인다
+현업 연결 직무: 자율주행·모바일 로봇 제어 엔지니어 · 키워드: path tracking, pure pursuit, Stanley, lookahead · 도구: Nav2 RPP, Autoware
+최신 동향 모델 예측 제어(MPC)·MPPI가 여러 궤적을 미리 굴려 최적을 고른다(Nav2 MPPI). 다음 과정에서 MPC를 배운다
+Stanley(스탠퍼드) 2005년 DARPA Grand Challenge 우승차. 사람 없이 사막 길 212km를 달렸다. 이 차가 쓴 조향 방법이 방법 3 스탠리다. 사진: DARPA</pre></li>
+<li class="dk-slide" id="p64"><div class="dk-head"><a class="dk-no" href="#p64">64쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><pre class="dk-page">직접 실행
+10분
+22차시 · 직접 실행 · 예제 examples\vol3\14-navigation · 두 파일 모두 1초 안
+실습판을 돌리기 전에 결과를 먼저 예상한다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+거의 등 뒤 목표 하나로 세
+방법
+b04 목표들 = np.array([[2.0,
+0.5], …]) → [[-1.0, -0.2]]
+uv run python
+b04_go_to_goal.py
+어느 방법이 가장
+빠를까?
+세 줄의 초/m 대괄호 두 겹 유지
+두 배 빠르게 v = 0.8 b05 순수_추종(…, v=0.4) →
+v=0.8, 앞 거리 목록 [0.3, 0.6,
+1.2]
+uv run python
+b05_pure_pursuit.py
+0.3m가 여전히 가장
+좋을까?
+옆 오차 최대 스탠리 줄의 v는 그대로
+스탠리 k를 0.5, 5로 b05 스탠리(…, k=2.0) → 0.5,
+5.0
+uv run python
+b05_pure_pursuit.py
+k가 너무 작으면? 스탠리 줄의 시간·최대
+오차
+60초가 찍히면 끝까지 못
+간 것</pre></li>
+<li class="dk-slide" id="p65"><div class="dk-head"><a class="dk-no" href="#p65">65쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><pre class="dk-page">순수 추종으로 달리던 로봇이 모퉁이를 크게 깎는다.
+가장 먼저 바꿀 것은? Q
+가 앞을 보는 거리를 줄인다 나 앞을 보는 거리를 늘린다
+다 제어 주기를 1초로 늘린다 라 스탠리의 k를 줄인다
+22차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p66"><div class="dk-head"><a class="dk-no" href="#p66">66쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><pre class="dk-page">22차시 정리
+1. 목표점에 가는 제어기를 짤 수 있나요?
+거리 오차로 v, 방향 오차로 ω. 뒤쪽 목표는 속도를 줄이거나 먼저 돌고 간다
+2. 순수 추종의 원호를 설명할 수 있나요?
+앞을 보는 거리만큼 앞의 점을 지나는 원호(곡률 2 sin α / d). 짧으면 흔들리고 길면 깎는다
+3. 옆 오차로 비교할 수 있나요?
+스탠리는 가까운 점만 봐서 모퉁이에서 늦다: 최대 0.199m 대 순수 추종 0.061m
+다음 차시 질문: 길 위에 지도에 없던 상자가 있으면? 벽에 붙지 않고 가려면? → 비용 지도와 DWA
+22차시 · 정리 · 복습: 책 14.2 ~ 14.3절
+서빙 로봇으로 돌아가면: 이제 꺾인 길을 앞을 보며 따라간다. 남은 문제: 벽에 붙은 길, 길 위의 상자.
+방법 보는 곳 잘하는 곳 약한 곳 언제 쓰나
+① 점으로 가기 목표점 단순하다. 가까운 목표점 도착 방향·코앞 출렁임·벽 돌진 짧은 이동, 사이에 막힌 것 없을 때
+② 순수 추종 d만큼 앞의 길 모퉁이 전에 미리 꺾어 길에 붙는다 d 고르기(짧으면 흔들, 길면 깎음) 실내 이동 로봇(Nav2 RPP)
+③ 스탠리 발밑 가장 가까운 길 앞 거리를 고를 필요가 없다 모퉁이에서 늦다 차선을 따라 달리는 자동차</pre></li>
+<li class="dk-slide" id="p67"><div class="dk-head"><a class="dk-no" href="#p67">67쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 수식 풀이
+22차시 · 부록 · 본문 49, 54쪽의 식
+점으로 가기(P 제어)
+v = k거리 · 거리
+ω = k방향 · 방향 오차
+k거리 = 1.0, k방향 = 2.0, 방향 오차: −π~π로 접은 각
+왜 이 모양 오차에 정해 둔 수를 곱해 명령으로 쓰는 비례(P) 제어. 멀수록 빨리, 많이 틀어졌을수록 세게 돈다
+대입 v ≤ 0.5m/s로 자르고, ω는 ±1.5rad/s로 자른다</pre></li>
+<li class="dk-slide" id="p68"><div class="dk-head"><a class="dk-no" href="#p68">68쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 수식 풀이
+22차시 · 부록 · 본문 49, 54쪽의 식
+순수 추종의 곡률
+d = 2R · sin α
+κ = 1/R = 2 sin α / d
+기호 d: 앞을 보는 거리(현), α: 그 점이 로봇 앞에서 옆으로 벌어진 각, R: 원의 반지름
+왜 이 모양 로봇은 지금 방향을 접선으로 하는 원만 그릴 수 있다. 접선과 현이 이루는 각이 α면 현의 길이는 2R sin α
+대입 d 0.6m, α 35도: 2 × 0.574 ÷ 0.6 = 1.912, R = 0.523m</pre></li>
+<li class="dk-slide" id="p69"><div class="dk-head"><a class="dk-no" href="#p69">69쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 수식 풀이
+22차시 · 부록 · 본문 49, 54쪽의 식
+곡률에서 ω로
+ω = v · κ
+기호 κ: 곡률(1/m)
+왜 이 모양 원을 따라 v로 가면 1초에 v/R rad 돈다
+대입 v 0.4 → 0.4 × 1.912 = 0.765rad/s. α = 0이면 κ = 0, 곧게</pre></li>
+<li class="dk-slide" id="p70"><div class="dk-head"><a class="dk-no" href="#p70">70쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 수식 풀이
+22차시 · 부록 · 본문 57, 60쪽의 식
+늦게 따라오는 바퀴
+바퀴 += (명령 − 바퀴) × dt / τ
+기호 τ: 1차 지연 0.15초, dt: 0.01초
+왜 이 모양 매 순간 남은 차이의 일정 비율을 따라잡는다. τ초 뒤 1 − e⁻¹ ≈ 63%를 따라잡는다
+대입 0.15초 뒤 63%, 0.45초 뒤 95%</pre></li>
+<li class="dk-slide" id="p71"><div class="dk-head"><a class="dk-no" href="#p71">71쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 수식 풀이
+22차시 · 부록 · 본문 57, 60쪽의 식
+스탠리 조향
+조향 = (경로 방향 − θ) + atan(−k · e / v)
+기호 e: 옆 오차(경로 왼쪽 +), k: 옆 오차 무게 2.0
+왜 이 모양 앞 항은 방향을 맞추고, 뒤 항은 옆으로 벗어난 만큼 되돌린다. 멀리 떨어질수록, 느릴수록 세게 꺾는다
+대입 e = 0.1m, v = 0.4 → atan(−2 × 0.1 ÷ 0.4) = atan(−0.5) = −0.464rad</pre></li>
+<li class="dk-slide" id="p72"><div class="dk-head"><a class="dk-no" href="#p72">72쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 순수 추종의 곡률 식: 그림으로 보기
+22차시 · 14.3 경로 따라가기: 순수 추종 · 예제 examples\vol3\14-navigation\추종도구.py 순수_추종
+앞을 보는 점을 지나는 원은 하나: κ = 2 sin α / d.
+용어 현 원 위 두 점을 잇는 선분 접선 원에 한 점에서만 닿는 직선. 로봇이 보는 방향
+d = 2R · sin α → κ = 1/R = 2 sin α / d
+ω = v · κ
+단계 풀이
+① 접선-현 접선과 현이 이루는 각 α → 현의 길이 = 2R sin α
+② 거꾸로 R = d / (2 sin α), 곡률은 그 역수
+대입 d 0.6m, α 35도: sin 35° = 0.574 → κ = 1.912, R =
+0.523m. v 0.4m/s → ω = 0.765rad/s
+α = 0 sin 0 = 0 → 곧게. 점이 옆일수록, 가까울수록 급하게 돈다</pre></li>
+<li class="dk-slide" id="p73"><div class="dk-head"><a class="dk-no" href="#p73">73쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 A 출력 전체
+22차시 · 부록 · 예제 examples\vol3\14-navigation\b04_go_to_goal.py, b05_pure_pursuit.py
+점으로 가기 세 방법 목표 순서 (2.0, 0.5), (−1.0, 1.0), (0.3, −1.2). 시간/거리
+그냥 가기 : 5.4초/2.02m, 5.5초/2.07m, 4.1초/1.36m
+방향만큼 줄이기 : 5.4초/2.02m, 5.2초/1.55m, 4.1초/1.34m
+먼저 돌고 가기 : 5.5초/2.01m, 5.9초/1.37m, 4.8초/1.19m
+앞을 보는 거리 시험길, v 0.4m/s, 바퀴 지연 0.15초
+앞을 보는 거리 0.15m: 걸린 시간 25.7초, 옆 오차 평균 0.015m, 최대 0.081m
+앞을 보는 거리 0.30m: 걸린 시간 25.3초, 옆 오차 평균 0.016m, 최대 0.061m
+앞을 보는 거리 0.60m: 걸린 시간 23.6초, 옆 오차 평균 0.052m, 최대 0.155m
+앞을 보는 거리 1.20m: 걸린 시간 20.2초, 옆 오차 평균 0.137m, 최대 0.500m</pre></li>
+<li class="dk-slide" id="p74"><div class="dk-head"><a class="dk-no" href="#p74">74쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 B 용어 정리
+22차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
+용어 뜻 예
+거리 오차 지금 위치에서 목표까지 곧은 거리(m) np.hypot(dx, dy)
+방향 오차 목표가 보이는 방향 − 내가 보는 방향(rad) −π~π로 접는다
+비례 제어(P control) · 이득(gain) 오차 × 정해 둔 수를 명령으로 쓰는 제어 · 그 정해 둔 수 k방향 = 2.0
+허용 오차 &#x27;이만하면 도착&#x27;으로 치는 거리 0.05m, Nav2 0.25m
+곡률 κ 원이 얼마나 급하게 휘는지. 반지름의 역수 R 0.523m → 1.912
+순수 추종(pure pursuit) 앞을 보는 점을 지나는 원호대로 도는 경로 추종 κ = 2 sin α / d
+앞을 보는 거리 경로에서 고를 점까지의 거리(lookahead) 0.3m
+현 · 접선 원 위 두 점을 잇는 선분 · 원에 한 점에서만 닿는 직선 접선 = 로봇이 보는 방향</pre></li>
+<li class="dk-slide" id="p75"><div class="dk-head"><a class="dk-no" href="#p75">75쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><pre class="dk-page">22차시 부록 B 용어 정리
+22차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
+용어 뜻 예
+제어 주기 명령을 다시 정하는 간격 0.1초
+1차 지연 차이를 매 순간 일정 비율로 따라잡는 늦음 0.15초 뒤 약 63%
+옆 오차 궤적의 한 점에서 경로까지 가장 가까운 거리 평균 0.016m
+Regulated Pure Pursuit Nav2의 순수 추종 제어기. 앞 거리를 속도에 비례하게 0.3~0.9m
+스탠리 가까운 점의 방향·옆 오차로 꺾는 조향 방법 2005 DARPA 우승차
+DARPA Grand Challenge 미국 국방고등연구계획국의 무인차 사막 경주 2005년</pre></li>
+<li class="dk-slide" id="p76"><div class="dk-head"><a class="dk-no" href="#p76">76쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><pre class="dk-page">23차시
+23
+비용 지도와 동적 창 방식(DWA)
+책 14.4 ~ 14.5절
+학습 목표
+• 장애물 지도로 치명·내접·부풀림 비용 지도를 만들 수 있다
+• 비용을 따지는 A*가 벽에서 떨어진 길을 고르는 것을 여유 숫자로 확인할 수 있다
+• 전역·지역 계획을 나누고, DWA가 낼 수 있는 (v, ω)만 굴려 고르는 과정을 설명할
+수 있다
+이 차시는 벽에 붙어 가는 길을 비용으로 밀어내고, 다가오는 장애물은 할 수 있는 움직임만 놓고 피한다</pre></li>
+<li class="dk-slide" id="p77"><div class="dk-head"><a class="dk-no" href="#p77">77쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><pre class="dk-page">사람은 복도 가운데로 걷는다: 벽에 붙는 길과 길 위의 상자
+가장 짧은 길은 부풀린 벽에 딱 붙어 간다. 몇 cm만 틀려도 부딪히고, 지도에 없던 상자는 그대로 들이받는다.
+23차시 · 현상 · 계산으로 그림: 예제 지도도구.a_star(무게 0)·추종도구.순수_추종 · 사진: 식당 Gusto의 서빙 로봇(Syced, CC0, Wikimedia Commons)
+볼 곳 읽기
+① 왼쪽 4일차식 가장 짧은 길이 장애물에서 0.18m까지 다가간다. 로봇 반지름 0.2m보다 가까우니 사실상 스친다(원본 29장)
+② 오른쪽 22차시 순수 추종은 길만 보고 상자는 안 본다. 0.4m/s 그대로 들이받는다
+사람이라면(비유) 좁은 복도에서는 벽에 어깨를 대지 않고 가운데로 걷고, 바닥의 상자는 보고 비킨다. 다른 점: 로봇은 이 마음을 숫자와 규칙으로 정해 받는다
+사진 식당 통로를 지나는 서빙 로봇. 벽과 손님 사이로, 놓인 물건을 피해 가야 한다</pre></li>
+<li class="dk-slide" id="p78"><div class="dk-head"><a class="dk-no" href="#p78">78쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><pre class="dk-page">풀 문제 둘: 벽에서 여유 두기, 지도에 없는 것 피하기
+① 지도에 있는 벽: 여유를 둔 길을 그린다 ② 지도에 없는 상자·사람: 센서로 보고 그 자리에서 비킨다.
+용어 여유 clearance. 경로 위 점에서 가장 가까운 장애물까지 거리(m)
+23차시 · 문제 정의
+① 벽에 붙는 길 ② 지도에 없는 것
+무엇이 가장 짧은 길이 벽을 0.18m로 스친다 길 위의 상자, 지나가는 사람
+왜 생기나 4일차 지도는 칸이 막힘/통과 둘뿐이라 벽 옆도 똑같이 &#x27;통과&#x27;다 길은 지도를 만들 때의 방을 기준으로 한다. 그 뒤에 누가
+상자를 놓고 가거나 사람이 지나가면 지도는 모른다
+무엇을 보고 풀어야 하나 지도: 벽 옆 칸을 &#x27;가기 싫은&#x27; 칸으로 적고 길을 그린다 센서(라이다): 지금 둘레를 보고 핸들·페달을 고른다
+쉽게 말하면 길을 그릴 때 벽에서 떨어진다 달릴 때 눈앞의 것을 피한다</pre></li>
+<li class="dk-slide" id="p79"><div class="dk-head"><a class="dk-no" href="#p79">79쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><pre class="dk-page">미리 방 전체로, 그때그때 둘레만: 비용 지도와 DWA
+방법 1 비용 지도: 미리, 방 전체, 가끔(앱) · 방법 2 DWA: 그때그때, 둘레 몇 m, 1초에 10번(운전자).
+용어 비용 지도 costmap. 칸마다 &#x27;가기 싫은 정도&#x27;를 적은 지도 DWA Dynamic Window Approach. 낼 수 있는 속도만 굴려 보고 고르는 방법 라이다 LiDAR. 레이저로
+둘레 거리를 재는 센서
+23차시 · 해결 방법 개념 · 설명용 그림 · 사진: 로봇 청소기의 LDS02RR 라이다(Bunyk, CC BY 4.0, Wikimedia Commons)
+방법 2의 눈: 라이다(로봇 청소기용)
+방법 언제 어디를 보나 얼마나 자주 비유
+1 비용 지도 + 비용 A* 미리 방 전체 지도 가끔(1초 1번, 막혔을 때) 길을 그려 주는 앱
+2 DWA 그때그때 로봇 둘레 몇 m(라이다) 자주(1초 10~20번) 핸들·페달을 밟는 운전자</pre></li>
+<li class="dk-slide" id="p80"><div class="dk-head"><a class="dk-no" href="#p80">80쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><pre class="dk-page">14.4 그림 읽기: 갈 수 있다/없다 대신 &#x27;얼마나 가기 싫은지&#x27;
+방법 1 · 지도에 &#x27;가기 싫은 정도&#x27;를 적는다: 벽에서 멀수록 싸다.
+23차시 · 14.4 · 원본 그림(원본 덱 29장) · 계산: 예제 지도도구.비용_지도
+볼 곳 읽기
+가로 · 세로 벽에서 떨어진 거리(m) · 칸의 비용(0~254)
+분홍 띠 0~0.2m 내접 253: 로봇 중심이 오면 몸이 벽에 닿는다
+노란 띠 0.2~0.55m 부풀림: 0.3m 92 → 0.4m 34 → 0.5m 12로 준다
+0.6m부터 빈칸 0. 사람이 복도 가운데로 걷는 마음을 숫자로 그렸다
+비유 좁은 복도에서 벽에 어깨를 대지 않고 가운데로 걷는 마음(원본
+노트 29). 다른 점: 숫자로 정해 둔다</pre></li>
+<li class="dk-slide" id="p81"><div class="dk-head"><a class="dk-no" href="#p81">81쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><pre class="dk-page">14.4 갈 수 있다/없다 대신 &#x27;얼마나 가기 싫은지&#x27;
+비용 이름 뜻
+254 치명(lethal) 장애물이 있는 칸
+253 내접(inscribed) 로봇 중심이 오면 몸이 장애물에 닿는다
+1~252 부풀림 장애물에서 멀수록 지수로 줄어든다
+0 빈칸(free) 마음껏 가도 되는 칸
+255 모름(no information) 본 적 없는 칸
+식 한 줄의 뜻: 몸 밖으로 0.1m 나갈 때마다 0.37배로 준다 → 부풀림 = 252 × exp(−감쇠 × (장애물까지 거리 − 로봇 반지름)) · Nav2 기본
+inflation_radius 0.55m, cost_scaling_factor 10.0 · 자세한 대입: 부록 A
+23차시 · 14.4 벽 옆을 스치는 길 · 출처: Nav2 cost_values.hpp(LETHAL_OBSTACLE 등 상수 이름), Nav2 설정 문서
+칸마다 &#x27;얼마나 가기 싫은지&#x27;를 0~254로 적는다.
+용어 costmap 비용 지도의 영어 이름. Nav2 설정에도 이 이름으로 나온다 내접 로봇 몸을 감싸는 원이 장애물에 닿는다는 뜻(inscribed)
+내용
+비용 지도 칸마다 &#x27;로봇 중심이 여기 오는 것이 얼마나 싫은지&#x27;를 0~254로 적은 지도. 4일차 지도는 칸이 막힘/통과 둘뿐이었다
+예 벽 칸 254, 벽 바로 옆(중심이 오면 몸이 닿음) 253, 벽에서 0.4m 34, 넓은 곳 0
+쓰는 곳 계획기가 이 값을 길이에 섞어, 조금 돌더라도 벽에서 떨어진 길을 고른다(비용을 따지는 A*)
+4일차와 다른 점 4일차 C-space 부풀림 = 로봇 반지름까지 막기(여기서 253). 비용 지도 = 그 바깥에 &#x27;가까울수록 싫다&#x27; 띠(1~252)</pre></li>
+<li class="dk-slide" id="p82"><div class="dk-head"><a class="dk-no" href="#p82">82쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><pre class="dk-page">14.4 그림 읽기: 거리 변환 한 번에 비용 지도
+찬칸 → 거리 변환 → 비용, 세 단계.
+23차시 · 14.4 · 원본 그림(원본 덱 30장)
+볼 곳 읽기
+① 찬칸: 상자 하나(26 × 18칸 장난감 지도, 칸 0.05m)
+② 거리 변환: 칸마다 가장 가까운 찬칸까지 거리(m)
+③ 비용 0~254: 비용 식에 넣은 결과. 상자에 가까울수록 진하다
+비유 거리 변환 = 벽에서 물결이 한 칸씩 번지며 &#x27;몇 걸음 떨어졌나&#x27;를 적는 것. 다른 점: 실제 계산은 한 번에 끝난다
+정답 지도 이 장의 지도는 라이다가 아니라 장면 모양을 칸에 칠한 지도. 빨간 상자·사람(group 1)은 지도에 없다(원본 노트 30)</pre></li>
+<li class="dk-slide" id="p83"><div class="dk-head"><a class="dk-no" href="#p83">83쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><pre class="dk-page">14.4 거리 변환 한 번에 비용 지도: 코드
+23차시 · 14.4 지도 그리기와 비용 지도 · 예제 examples\vol3\14-navigation\지도도구.py (핵심 부분)
+찬칸 지도를 받아 비용 지도(0~254)를 낸다: 거리 변환 한 번으로.
+용어 거리 변환 칸마다 가장 가까운 &#x27;찬 칸&#x27;까지의 거리를 적은 표를 한 번에 만드는 계산 정답 지도 라이다로 그리지 않고 장면의 상자·기둥을 칸에 칠한 지도
+해상도 = 0.05 # m. 칸 하나의 한 변
+치명 = 254 # 장애물이 있는 칸
+내접 = 253 # 로봇 중심이 오면 몸이 장애물에 닿는 칸
+# 찬칸: True/False 칸 표
+def 비용_지도(찬칸, 로봇_반지름=0.2, 부풀림_반지름=0.55, 감쇠=10.0):
+&quot;&quot;&quot;Nav2 부풀림 층과 같은 식: 장애물에서 멀어질수록 비용이 지수로 줄어든다(0~254).&quot;&quot;&quot;
+거리 = distance_transform_edt(~찬칸) * 해상도 # 칸마다 가장 가까운 찬칸까지(m)
+비용 = (내접 - 1) * np.exp(-감쇠 * (거리 - 로봇_반지름))
+비용[거리 &gt; 부풀림_반지름] = 0
+비용[거리 &lt;= 로봇_반지름] = 내접
+비용[찬칸] = 치명
+return 비용.astype(np.uint8)
+①
+②
+③
+④
+하는 일
+① 칸 크기 0.05m, 두 특별한 비용
+② 가장 가까운 찬 칸까지 거리(m)
+③ 부풀림 식, 252에서 지수로 줄어든다
+④ 0.55m 밖은 0, 0.2m 안은 내접, 찬 칸은
+치명
+함수 하는 일 · 쓰는 때
+distance_transform_edt(~
+찬칸)
+빈 칸마다 찬 칸
+까지 칸 수 → ×
+0.05 = m
+배열[조건] = 값 조건이 참인 칸만
+한 번에 바꾼다
+.astype(np.uint8) 0~255 정수로</pre></li>
+<li class="dk-slide" id="p84"><div class="dk-head"><a class="dk-no" href="#p84">84쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a><a href="#p85">다음 쪽</a></span></div><pre class="dk-page">14.4 벽에서 0.6m 떨어지면 비용 0
+책 그림 costmap.png (로봇 반지름 0.2m, 부풀림 0.55m)
+벽에서(y 2.5m 줄) 비용
+0.0m 254
+0.1, 0.2m 253
+0.3m 92
+0.4m 34
+0.5m 12
+0.6m 0
+폭 0.8m 문: 내접 띠를 빼면 중심이 지날 폭 0.4m
+23차시 · 14.4 지도 그리기와 비용 지도 · 예제 examples\vol3\14-navigation\b07_costmap.py · 그림: 책 그림 costmap (색 = 비용, 가로·세로 m) · 칸 수 출력: 부록 A
+벽에서 0.6m 떨어지면 비용이 0이 된다.</pre></li>
+<li class="dk-slide" id="p85"><div class="dk-head"><a class="dk-no" href="#p85">85쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p84">이전 쪽</a><a href="#p86">다음 쪽</a></span></div><pre class="dk-page">14.4 비용을 따지는 A*
+23차시 · 14.4 비용을 따지는 A* · 예제 examples\vol3\14-navigation\지도도구.py, b08_astar_cost.py · 그림: 책 그림 astar_cost를 같은 계산으로 다시 그림 · 출력: 부록 A
+2% 더 돌고 여유를 두 배로 둔다. 한계: 지도에 없는 것은 모른다 → 방법 2.
+용어 비용 무게 비용을 길이에 얼마나 섞을지. 0이면 4일차 A*와 같다 여유 경로 위 점에서 가장 가까운 장애물까지 거리(m)
+4일차 A*와 다른 것 둘: 한 칸 옮기는
+값 = 거리 × (1 + 무게 × 비용 / 252)
+비용 253 이상 칸은 아예 들어가지 않는다</pre></li>
+<li class="dk-slide" id="p86"><div class="dk-head"><a class="dk-no" href="#p86">86쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p85">이전 쪽</a><a href="#p87">다음 쪽</a></span></div><pre class="dk-page">14.5 그림 읽기: 전역 계획과 지역 계획의 역할 분담
+방법 2 · 둘레만 그때그때 본다: 전역은 가끔 길을, 지역은 자주 (v, ω)를.
+23차시 · 14.5 · 원본 그림(원본 덱 33장)
+볼 곳 읽기
+금색 점선 전역 계획: 방 전체 지도 → 경로(가끔)
+청록 네모 지역 계획: 로봇 둘레 몇 m → 지금 v, ω(자주)
+빨간 상자 지도에 없던 상자. 지역 계획이 둘레에서 보고 피한다</pre></li>
+<li class="dk-slide" id="p87"><div class="dk-head"><a class="dk-no" href="#p87">87쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p86">이전 쪽</a><a href="#p88">다음 쪽</a></span></div><pre class="dk-page">14.5 전역 계획과 지역 계획의 역할 분담: 표
+전역 계획 (global planner) 지역 계획 (local planner, 제어기)
+보는 범위 방 전체 지도 로봇 둘레 몇 m
+답 목적지까지의 경로(점들) 지금 낼 v, ω
+빈도 가끔 (1초에 한 번, 또는 길이 막혔을 때) 자주 (1초에 10~20번)
+아는 것 지도, 쌓아 둔 장애물 방금 센서로 본 것, 로봇의 속도 한계
+예 4일차 A*, 다익스트라, RRT 순수 추종, DWA, MPC (다음 과정)
+길과 장애물 길만 본다(22차시 순수 추종도 여기서는 지역 쪽) 길과 장애물을 함께 본다(DWA). 순수 추종은 길만 본다
+택시로 치면: 전역 = 내비게이션 앱이 그린 경로 · 지역 = 운전자가 지금 핸들을 얼마나 꺾고 페달을 얼마나 밟을지
+23차시 · 14.5 전역 계획과 지역 계획의 역할 분담
+전역은 가끔 경로를, 지역은 자주 v, ω를 낸다.
+용어 전역 계획기 global planner. 지도 전체에서 경로(점들)를 만든다 지역 계획기 local planner. 지금 낼 속도를 정한다(Nav2에서는 제어기)</pre></li>
+<li class="dk-slide" id="p88"><div class="dk-head"><a class="dk-no" href="#p88">88쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p87">이전 쪽</a><a href="#p89">다음 쪽</a></span></div><pre class="dk-page">14.5 그림 읽기: 할 수 있는 움직임만 놓고 고르기: DWA
+노란 창 안의 후보 105개만 굴려 본다.
+23차시 · 14.5 · 원본 그림(원본 덱 34장)
+볼 곳 읽기
+큰 청록 칸 로봇이 낼 수 있는 전체: v 0~0.5m/s, ω ±1.5rad/s
+노란 창 0.1초 안에 낼 수 있는 곳: v 0.3~0.5, ω −0.3~0.3
+점 7 × 15 후보 105개
+빨간 점 지금 속도 (v 0.4, ω 0.0)
+왜 창인가 0.4m/s로 달리는 로봇은 가속 한계 1.0m/s² 때문에 0.1초 뒤에 0
+이나 0.5m/s를 낼 수 없다(원본 노트 34)
+비유 운전자가 핸들·페달 조합 몇 개를 1.5초 앞까지 머릿속으로 굴려 보
+고 고른다. 다른 점: 로봇은 105개를 모두 굴린다</pre></li>
+<li class="dk-slide" id="p89"><div class="dk-head"><a class="dk-no" href="#p89">89쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p88">이전 쪽</a><a href="#p90">다음 쪽</a></span></div><pre class="dk-page">14.5 할 수 있는 움직임만 놓고 고르기(DWA): 단계와 코드
+23차시 · 14.5 할 수 있는 움직임만 놓고 고르기 · 예제 examples\vol3\14-navigation\동적창.py (핵심 부분)
+지금 속도와 장애물 점들을 받아 (v, ω) 하나를 낸다: 굴려 보고 점수로.
+용어 동적 창 지금 속도에서 다음 제어 주기 안에 낼 수 있는 (v, ω) 범위 DWA Dynamic Window Approach. 1997년 Fox 등
+단계 단계 단계
+1 가속 한계 안의 후보를 격자로 (v 7 × ω
+15)
+3 닿거나, 장애물을 v²/2a보다 가까이 스치는
+후보는 버린다
+5 가장 높은 (v, ω)를 낸다
+2 후보마다 1.5초 굴려 본다(유니사이클) 4 점수: 목표점에 가까워지나, 여유, 빠르기
+가속_v, 가속_ω = 1.0, 3.0 # m/s², rad/s²
+내다볼_초, 굴림_간격 = 1.5, 0.1 # s
+무게 = {&quot;목표&quot;: 1.0, &quot;여유&quot;: 0.6, &quot;속도&quot;: 0.4}
+# 지금 속도와 라이다 점들을 받는다
+def dwa(포즈, 지금_v: float, 지금_ω: float, 목표점, 장애물점: np.ndarray) -&gt; dict:
+...
+# 후보마다 참/거짓
+가능 = (여유 &gt; 0) &amp; (v들 &lt;= np.sqrt(2 * 가속_v * np.maximum(여유, 0)))
+# 후보마다 점수
+점수 = -무게[&quot;목표&quot;] * 끝_거리 + 무게[&quot;여유&quot;] * np.minimum(여유, 0.5) + 무게[&quot;속도&quot;] * v들
+①
+②
+③
+v ≤ √(2 · a · 여유)
+빠를수록 장애물에서 넓게 떨어져 지나가게
+하는 일
+① 가속 한계, 1.5초를 0.1초씩 굴림
+② 닿지 않고, 빠를수록 넓게 지나가나
+③ 목표 −1, 여유 +0.6, 빠르기 +0.4
+점들 라이다가 본 점 중 로봇에서 3m 안만 쓴다</pre></li>
+<li class="dk-slide" id="p90"><div class="dk-head"><a class="dk-no" href="#p90">90쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p89">이전 쪽</a><a href="#p91">다음 쪽</a></span></div><pre class="dk-page">14.5 동적 창과 멈출 수 있는 속도
+23차시 · 14.5 동적 창 · 예제 examples\vol3\14-navigation\동적창.py
+0.1초 안에 낼 수 있는 속도만, 빠를수록 장애물에서 넓게 떨어져 지나가게.
+용어 멈춤 거리 속도 v에서 가속 a로 줄이면 v²/2a 만큼 더 간다
+조각 계산
+v 창 0.4 ± 1.0 × 0.1 = 0.3~0.5m/s (0 아래, 최고 속도 위는 자
+른다)
+ω 창 지금 ω ± 3.0 × 0.1 = ±0.3rad/s
+멈춤 거리 v 0.5 → 0.25/2 = 0.125m · v 0.3 → 0.045m
+거꾸로 여유 0.1m면 √(2 × 1 × 0.1) = 0.447m/s까지만
+이 식은 무엇을 막나 멈춤 거리는 많아야 0.125m인데 1.5초 궤적은 0.75m까지
+간다 → &#x27;설 수 있나&#x27;보다 &#x27;빠를수록 넓게 비켜라&#x27;는 여유 띠로
+일한다(교재 14.5)
+후보 하나 = 원호 하나. 1.5초 동안 같은 (v, ω)로 굴리면 반지름 v/ω인 원 위를
+간다(ω = 0이면 곧은 선).</pre></li>
+<li class="dk-slide" id="p91"><div class="dk-head"><a class="dk-no" href="#p91">91쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p90">이전 쪽</a><a href="#p92">다음 쪽</a></span></div><pre class="dk-page">14.5 창이 생각보다 좁다
+23차시 · 14.5 할 수 있는 움직임만 놓고 고르기 · 예제 examples\vol3\14-navigation\b09_dwa_fan.py · 그림: 책 그림 dwa_fan을 같은 계산으로 다시 그림 · 출력: 부록 A
+105개 후보 중 56개를 버리고 오른쪽으로 비켰다.</pre></li>
+<li class="dk-slide" id="p92"><div class="dk-head"><a class="dk-no" href="#p92">92쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p91">이전 쪽</a><a href="#p93">다음 쪽</a></span></div><pre class="dk-page">14.5 상자와 사람이 있는 길, 11번씩
+23차시 · 14.5 상자와 사람이 있는 길 · 예제 examples\vol3\14-navigation\b10_dwa_vs_pp.py · 그림: 책 그림을 같은 계산으로 다시 그림 · 출력: 부록 A
+순수 추종은 11번 모두, DWA는 1번 부딪혔다. 한계: 장애물이 멈춰 있다고 본다(정적 가정).
+용어 정적 가정 굴려 보는 1.5초 동안 장애물이 그 자리에 있다고 보는 것</pre></li>
+<li class="dk-slide" id="p93"><div class="dk-head"><a class="dk-no" href="#p93">93쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p92">이전 쪽</a><a href="#p94">다음 쪽</a></span></div><pre class="dk-page">현장 사례 비용 지도와 지역 계획기
+23차시 · 현장 사례 · Fox·Burgard·Thrun 1997(IEEE RAM), docs.nav2.org costmap·DWB·MPPI·Collision Monitor · 확인 11-22·12-09
+실제 로봇은 비용 지도 층을 쌓고, 지역 계획기 하나에 안전을 맡기지 않는다.
+용어 MPPI Model Predictive Path Integral. 궤적 수천 개를 무작위로 굴려 가중 평균
+내용
+어디서 쓰나 DWA는 1997년 박물관 안내 로봇 RHINO에서 나왔다. 지금은 창고 AMR, 서빙·배송 로봇의 Nav2 설정에 그대로 쓰인다
+맡는 자리 전역 비용 지도(방 전체) + 계획기 / 지역 비용 지도(둘레 몇 m, 로봇과 함께 움직임) + 제어기
+시뮬레이션과 현실 오늘: 정답 지도. 현실: 정적 층(SLAM 지도) + 장애물 층(라이다·뎁스) + 부풀림 층. Nav2 기본 inflation_radius 0.55m,
+cost_scaling_factor 10
+현업 연결 직무: 내비게이션 튜닝 엔지니어 · 키워드: costmap, inflation, DWB critics, MPPI · 도구: Nav2, rviz2
+최신 동향 Nav2는 DWB 말고도 MPPI 제어기(궤적 수천 개를 무작위로 굴려 가중 평균)를 제공한다. 사람의 움직임을 예측하는 social navigation
+층도 나온다
+안전 장치 Nav2 충돌 감시(Collision Monitor): 비용 지도·계획기를 거치지 않고 센서 점을 바로 보다가, 구역 안에 들어오면 멈추거나(Stop) 속도를
+줄인다(Slowdown·Limit·Approach). 제어기가 낸 cmd_vel 뒤에 걸린다
+창고 AMR 선반 사이를 사람·지게차와 함께 다니는 자율 이동 로봇. 같은 일(벽에서 떨어져 가기, 갑자기 나타난 것 피하기)을 한다. 사진:
+Jungheinrich arculee M(Auledas, CC BY 4.0, Wikimedia Commons)</pre></li>
+<li class="dk-slide" id="p94"><div class="dk-head"><a class="dk-no" href="#p94">94쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p93">이전 쪽</a><a href="#p95">다음 쪽</a></span></div><pre class="dk-page">직접 실행
+10분
+23차시 · 직접 실행 · 예제 examples\vol3\14-navigation · 세 파일 모두 1초 안
+실습판을 돌리기 전에 결과를 먼저 예상한다.
+할 일 고칠 곳 명령(PowerShell) 먼저 예상 확인 안 될 때
+감쇠 5, 20으로 거리별 비용 b07 비용_지도(찬칸) → 비용_지
+도(찬칸, 감쇠=5.0), 20.0
+uv run python
+b07_costmap.py
+0.4m의 비용은 커질
+까 작아질까?
+거리별 비용 표 감쇠는 이름 붙여 넘긴다
+목표 (8.0, 6.5)의 비용 무게
+1, 10
+b08 비용_무게=3.0 → 1.0, 10.0 uv run python
+b08_astar_cost.py
+문을 지나나, 아래
+복도로 도나?
+길이와 최소 여유 목표 좌표 두 군데 다 확인
+기둥을 y −0.05로, 지금 속
+도 0.2
+b09 기둥 y 0.05 → -0.05, 지금
+_v 0.4 → 0.2
+uv run python
+b09_dwa_fan.py
+어느 쪽으로 비키나? 고른 ω의 부호 ω + 왼쪽, − 오른쪽</pre></li>
+<li class="dk-slide" id="p95"><div class="dk-head"><a class="dk-no" href="#p95">95쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p94">이전 쪽</a><a href="#p96">다음 쪽</a></span></div><pre class="dk-page">DWA가 다가오는 사람과 부딪힌 까닭은? Q
+가 가속 한계 때문에 설 수 없었다 나 장애물이 그 자리에 멈춰 있다고 보고 굴렸다
+다 라이다가 사람을 보지 못했다 라 비용 지도의 부풀림이 너무 작았다
+23차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p96"><div class="dk-head"><a class="dk-no" href="#p96">96쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p95">이전 쪽</a><a href="#p97">다음 쪽</a></span></div><pre class="dk-page">23차시 정리
+1. 비용 지도를 만들 수 있나요?
+치명 254, 내접 253, 그 바깥은 지수로 줄어드는 부풀림. 벽에서 0.6m면 0
+2. 벽에서 떨어진 길을 숫자로 확인할 수 있나요?
+비용을 따지는 A*: 2% 더 길게 가고 최소 여유를 0.18m에서 0.38m로
+3. DWA가 고르는 과정을 설명할 수 있나요?
+가속 한계 안의 (v, ω)를 1.5초 굴려, 닿거나 너무 가까이 스치는 후보를 버리고 점수로
+다음 차시 질문: 지금까지는 로봇의 참 위치를 알았다. 추정이 0.3m 틀리면 어떻게 될까? 막히면? 이 부품들이 Nav2의 어디에 들어
+가나?
+23차시 · 정리 · 복습: 책 14.4 ~ 14.5절
+서빙 로봇으로 돌아가면: 벽에서 떨어져 가고, 길 위의 상자는 비켜 간다. 남은 문제: 내 위치가 틀리면?
+방법 언제·어디를 보나 잘하는 곳 약한 곳 언제 쓰나
+1 비용 지도 + 비용 A* 미리, 방 전체 지도 벽에서 떨어진 길(여유 두 배) 지도에 없는 것은 모른다 전역 계획(길 그리기)
+2 DWA 그때그때, 둘레 몇 m 낼 수 있는 속도로 상자를 비킨다 움직이는 사람(정적 가정), 후진 없음 지역 계획(핸들·페달)</pre></li>
+<li class="dk-slide" id="p97"><div class="dk-head"><a class="dk-no" href="#p97">97쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p96">이전 쪽</a><a href="#p98">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 수식 풀이
+23차시 · 부록 · 본문 81, 85쪽의 식
+부풀림 비용
+비용 = 252 · e^(−감쇠 · (d − r))
+기호 d: 장애물까지 거리(m), r: 로봇 반지름 0.2m, 감쇠: 10(1/m)
+왜 이 모양 몸 밖으로 0.1m 나갈 때마다 e⁻¹ ≈ 0.37배가 된다. d ≤ 0.55m에서만 쓰고 밖은 0
+대입 d 0.3 → 252 × 0.368 = 92, 0.4 → 34, 0.5 → 12</pre></li>
+<li class="dk-slide" id="p98"><div class="dk-head"><a class="dk-no" href="#p98">98쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p97">이전 쪽</a><a href="#p99">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 수식 풀이
+23차시 · 부록 · 본문 81, 85쪽의 식
+비용 A*의 한 칸 값
+한 칸 값 = 거리 × (1 + 무게 · 비용 / 252)
+무게 비용을 길이에 섞는 정도(0이면 4일차 A*)
+왜 이 모양 벽 옆 칸이 비싸져 조금 돌더라도 넓은 곳을 지난다. 253 이상 칸은 들어가지 않는다
+대입 비용 150, 무게 3 → 1 + 3 × 150 ÷ 252 = 2.79배</pre></li>
+<li class="dk-slide" id="p99"><div class="dk-head"><a class="dk-no" href="#p99">99쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p98">이전 쪽</a><a href="#p100">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 수식 풀이
+23차시 · 부록 · 본문 90쪽의 식
+동적 창
+v 창 = 지금 v ± a · Δt
+ω 창 = 지금 ω ± α · Δt
+a = 1.0m/s², α = 3.0rad/s², Δt: 제어 주기 0.1초
+왜 이 모양 다음 주기 안에 가속 한계로 바꿀 수 있는 만큼만 후보로 둔다
+대입 0.4 ± 0.1 = 0.3~0.5m/s, ω ±0.3rad/s
+참고: 본문 &#x27;동적 창과 멈출 수 있는 속도&#x27; 장의 그림</pre></li>
+<li class="dk-slide" id="p100"><div class="dk-head"><a class="dk-no" href="#p100">100쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p99">이전 쪽</a><a href="#p101">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 수식 풀이
+23차시 · 부록 · 본문 90쪽의 식
+멈춤 거리
+멈춤 거리 = v² / (2a)
+기호 v: 지금 속도, a: 줄이는 가속
+왜 이 모양 속도가 고르게 줄면 평균 v/2로 v/a초 동안 간다: (v/2) × (v/a)
+대입 v 0.5 → 0.25 ÷ 2 = 0.125m, v 0.3 → 0.045m
+참고: 본문 &#x27;동적 창과 멈출 수 있는 속도&#x27; 장의 그림</pre></li>
+<li class="dk-slide" id="p101"><div class="dk-head"><a class="dk-no" href="#p101">101쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p100">이전 쪽</a><a href="#p102">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 수식 풀이
+23차시 · 부록 · 본문 90쪽의 식
+멈출 수 있는 속도
+v ≤ √(2 · a · 여유)
+여유 그 후보 궤적의 장애물까지 거리
+왜 이 모양 멈춤 거리 ≤ 여유를 v에 대해 푼 식. 여유 안에 설 수 있는 속도만 남긴다
+대입 여유 0.1m → √(2 × 1 × 0.1) = 0.447m/s까지만
+참고: 본문 &#x27;동적 창과 멈출 수 있는 속도&#x27; 장의 그림</pre></li>
+<li class="dk-slide" id="p102"><div class="dk-head"><a class="dk-no" href="#p102">102쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p101">이전 쪽</a><a href="#p103">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 부풀림 비용의 식: 대입과 감쇠
+23차시 · 14.4 지도 그리기와 비용 지도 · Nav2 inflation_layer 문서
+몸 밖으로 멀어질수록 비용이 지수로 줄어든다.
+용어 지수 함수 e^(−x) x가 1 늘 때마다 값이 약 0.37배가 되는 함수 감쇠 cost_scaling_factor. 클수록 비용이 빨리 줄어든다(1/m)
+비용 = 252 · e^(−감쇠 · (d − r))
+d 장애물까지 거리(m), r 로봇 반지름 0.2m, d ≤ 0.55m에서만
+d(m) 계산 (감쇠 10)
+0.3 252 × e^(−1) = 252 × 0.368 = 92.7 → 92
+0.4 252 × e^(−2) = 252 × 0.135 = 34.1 → 34
+0.5 252 × e^(−3) = 252 × 0.050 = 12.5 → 12
+0.6 부풀림 반지름 0.55m 밖 → 0
+감쇠를 바꾸면 5: 0.4m에서 92로 넓게 퍼진다 · 20: 0.3m에서 이미 34로 벽 바로 옆만 비싸다</pre></li>
+<li class="dk-slide" id="p103"><div class="dk-head"><a class="dk-no" href="#p103">103쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p102">이전 쪽</a><a href="#p104">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 A 출력 전체
+23차시 · 부록 · 예제 examples\vol3\14-navigation\b07_costmap.py, b08_astar_cost.py, b09_dwa_fan.py, b10_dwa_vs_pp.py
+비용 지도(b07)
+지도 크기: (212, 172) 칸 / 0.05 m 간격
+치명(254) 7116칸, 내접(253) 6532칸,
+부풀림(1~252) 7925칸, 빈칸(0) 14891칸
+비용을 따지는 A*(b08)
+목표 (1.2, 6.5), 비용 무게 0: 길이 5.87m,
+장애물까지 최소 0.18m, 평균 0.96m
+목표 (1.2, 6.5), 비용 무게 3: 길이 5.99m,
+장애물까지 최소 0.38m, 평균 1.00m
+목표 (8.0, 6.5), 비용 무게 0: 길이 9.89m,
+장애물까지 최소 0.18m, 평균 0.94m
+목표 (8.0, 6.5), 비용 무게 3: 길이 10.45m,
+장애물까지 최소 0.51m, 평균 0.79m
+DWA 부채(b09)
+창 안의 후보 105개 중 버린 것 56개
+고른 명령: v 0.400m/s, ω -0.300rad/s
+11번씩(b10)
+순수 추종만: 11번 중 부딪힘 11번, 걸린 시간 17.1~17.1초, 가장 깊이 겹친 여유 -0.400m, 그 순간 로봇 속도 0.40m/s
+DWA : 11번 중 부딪힘 1번, 걸린 시간 16.9~18.7초, 가장 깊이 겹친 여유 -0.161m, 그 순간 로봇 속도 0.00m/s
+숫자 예 비용 150인 칸을 지나는 값: 무게 0 → 거리 × 1, 무게 3 → 거리 × 2.79. 벽 옆 칸이 세 배 가까이 비싸져 돌아간다. / 왜 DWA는 사람이 움직인다는 것을 모른다. 다가오는 쪽으로 미리 비키지 못한다 → 움직이
+는 장애물의 속도를 예측하는 방법(다음 과정)</pre></li>
+<li class="dk-slide" id="p104"><div class="dk-head"><a class="dk-no" href="#p104">104쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p103">이전 쪽</a><a href="#p105">다음 쪽</a></span></div><pre class="dk-page">23차시 부록 B 용어 정리
+23차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
+용어 뜻 예
+비용 지도(costmap) 칸마다 &#x27;로봇 중심이 여기 오는 것이 얼마나 싫은지&#x27;를 0~254로 적은 지도 벽 254, 0.4m 34
+치명 · 내접 장애물 칸(254) · 중심이 오면 몸이 닿는 칸(253) 로봇 반지름 0.2m 안
+부풀림 · 감쇠 지수로 줄어드는 띠 · 줄어드는 빠르기(cost_scaling_factor) 0.55m, 10
+지수 함수 e^(−x) x가 1 늘 때마다 약 0.37배가 되는 함수 e⁻² = 0.135
+거리 변환 칸마다 가장 가까운 찬 칸까지 거리를 한 번에 구하는 계산 distance_transform_edt
+비용 무게 · 여유 비용을 길이에 섞는 정도 · 경로에서 장애물까지 거리 무게 3, 0.38m</pre></li>
+<li class="dk-slide" id="p105"><div class="dk-head"><a class="dk-no" href="#p105">105쪽</a><span class="dk-of">/ 105</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p104">이전 쪽</a></span></div><pre class="dk-page">23차시 부록 B 용어 정리
+23차시 · 부록 · 용어는 처음 나온 쪽 아래에도 있다
+용어 뜻 예
+전역 계획기 · 지역 계획기 지도 전체에서 경로를 만든다 · 지금 낼 속도를 정한다 A* · DWA
+동적 창 · DWA 다음 주기 안에 낼 수 있는 (v, ω) 범위 · 그 안에서 굴려 보고 고르는 방법 1997 Fox 등
+멈춤 거리 속도 v에서 가속 a로 줄일 때 더 가는 거리 v²/2a 0.125m
+정적 가정 굴려 보는 동안 장애물이 그 자리에 있다고 보는 것 다가오는 사람에 부딪힘
+MPPI 궤적 수천 개를 무작위로 굴려 가중 평균하는 제어기 Nav2 MPPI</pre></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 추정과제어 5챕터 보충(21~23차시).pdf(34,450,426바이트, 2026-12-09 09:20 저장, sha256 44b40198237b2ce3…)입니다.</p><p>글은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.</p><p>교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The private course images are optional in a checkout of the public study site.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/navi2","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":null,"deck":"navi2","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

@@ -240,7 +240,7 @@
   /* ---------- 17차시: timestep explosion of a stiff spring ---------- */
   function timestep(el) {
     const { box, side } = shell(el, 'timestep 폭발 관찰기', '1 kg 공을 k = 10000 N/m 용수철에 달고 0.1 m 당겼다 놓습니다. 0.5초 동안의 걸음을 점으로 찍습니다.',
-      { note: '한 걸음은 \\(\\begin{bmatrix}x\\\\v\\end{bmatrix}_{n+1} = \\begin{bmatrix}1-h^2\\omega^2 & h\\\\ -h\\omega^2 & 1\\end{bmatrix}\\begin{bmatrix}x\\\\v\\end{bmatrix}_n\\)입니다. \\(h\\omega < 2\\)이면 고윳값의 크기가 1이라 진폭이 \\(x_0/\\sqrt{1-(h\\omega)^2/4}\\) 안에 머물고, 넘으면 크기가 1보다 큰 고윳값 때문에 걸음마다 커집니다. 여기서 \\(\\omega = 100\\)이라 경계는 h = 0.02 s입니다.' });
+      { note: '한 걸음은 \\(\\begin{bmatrix}x\\\\v\\end{bmatrix}_{n+1} = \\begin{bmatrix}1-h^2\\omega^2 & h\\\\ -h\\omega^2 & 1\\end{bmatrix}\\begin{bmatrix}x\\\\v\\end{bmatrix}_n\\)입니다. \\(h\\omega < 2\\)이면 고윳값의 크기가 1이라 진폭이 \\(x_0/\\sqrt{1-(h\\omega)^2/4}\\) 안에 머물고, 넘으면 크기가 1보다 큰 고윳값 때문에 걸음마다 커집니다. \\(h\\omega = 2\\)이면 고윳값이 \\(-1\\) 하나로 겹쳐 진폭이 걸음마다 \\(2x_0\\)씩 늘어납니다. 여기서 \\(\\omega = 100\\)이라 경계는 h = 0.02 s이고, 0.02 s 그대로는 버티지 못합니다.' });
     const { ctx, fit } = canvasIn(box);
     const hIn = slider(side, '걸음 h (s)', 0.001, 0.025, 0.0005, 0.002, (v) => v.toFixed(4));
     const out = readout(side);

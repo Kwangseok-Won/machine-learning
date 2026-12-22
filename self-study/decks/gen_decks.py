@@ -21,13 +21,33 @@ Text: PDFium's text of the page, with line ends and spaces normalised (clean_tex
 that PDFium's U+FFFE marks (hyphens it took for soft hyphens) are written back as "-". On a page where xpdf pdftotext
 finds characters that PDFium dropped (repeated characters such as "//" or "--", see lost_characters), the page takes
 pdftotext's text instead; such pages are listed in text_from_pdftotext.
+On a page where PDFium's order interleaves lines (it leaves a line and continues it later, INTERLEAVE_LIMIT times
+or more; see interleaved), the page takes pdftotext's text when that has exactly PDFium's characters, and otherwise
+Ghostscript's (txtwrite) under the same condition. Such pages carry "interleaved" and are listed in
+text_from_pdftotext or text_from_ghostscript; a page that no tool repairs is listed in text_order_broken.
+Last, a blank goes where Ghostscript's text of the page writes the characters around it together (join_blanks):
+three decks draw a gap between a digit, a Latin letter or a bracket and Hangul, which PDFium reads as a blank
+("1 차시"). Such a page carries "blanks_joined" (the count) and the record text_blanks_joined (their sum). So every
+run that extracts text needs Ghostscript (gswin64c.exe under C:/Program Files/gs).
+When only the text rule changed, the text is extracted again and the pictures are kept.
 --sheets DIR writes contact sheets (every page as a numbered thumbnail) for reviewing; they are never published.
 --compare runs xpdf pdftotext on the named decks and writes how its text differs from PDFium's (DIR/compare.json).
+
+Text-only decks (gen_data.DECKS entries with "text_only": True; since 2026-12-08, README.md "글만 옮긴 교안"): the text
+of every page by the same rule, and no picture at all: no slide sprite, no thumbnail, no cover, nothing under img/<id>/
+("sprites" and "thumbs" stay empty lists). Their record also says, page by page, how the three tools compare
+(text_tools: the characters each tool finds once blanks are left out, and whether pdftotext and Ghostscript find the
+chosen text's characters in the same order, in another order or other characters), how many picture objects PDFium
+finds on the page ("pictures"), which pages have fewer than SHORT_PAGE characters besides blanks (short_pages), and
+where personal data was taken out of the text (gen_data.redact: e-mail addresses, chat invitations, names of private
+people; "redacted"). A deck can live outside the course repository's docs folder: its "root" names the folder
+(gen_data.ROOTS), and the record carries that folder. The check for PDFs in neither list covers the docs folder only.
 """
 
 from __future__ import annotations
 
 import argparse
+import ctypes
 import datetime
 import difflib
 import hashlib
@@ -35,12 +55,14 @@ import io
 import json
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from collections import Counter
 from pathlib import Path
 
 import PIL
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
@@ -49,6 +71,7 @@ sys.path.insert(0, str(SP / "robotics" / "course-index"))
 import gen_data  # noqa: E402  (the deck table of the course index)
 
 DOCS = gen_data.DOCS
+deck_pdf = gen_data.deck_pdf  # a deck's PDF in the folder of its root (gen_data.ROOTS)
 # PDFs in DOCS that the kit leaves out on purpose: no images, no text, no search entry. It is the course index's
 # list, so that the index and the slides cannot disagree; gen_data.py gives the reason and the date for every file.
 # Since 2026-11-27 it holds the two agent special-lecture decks (에이전트특강_1부_슬라이드.pdf and
@@ -109,8 +132,20 @@ def file_facts(pdf: Path) -> dict:
     return {"file": pdf.name, "size": st.st_size, "time": when.isoformat(timespec="seconds"), "sha256": sha256_of(pdf)}
 
 
+SHORT_PAGE = 40  # a text-only deck's page with fewer characters (blanks left out) is a short page (see text_only_record)
+REDACTION_RULE = ("e-mail addresses (except " + ", ".join(sorted(gen_data.EXAMPLE_EMAILS)) + "), chat invitation links and "
+                  f"the names of {len(gen_data.PRIVATE_NAMES_SHA256)} private people (SHA-256 list) are replaced by "
+                  + ", ".join(gen_data.REDACTED.values()))
 TEXT_RULE = ("PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that "
-             "pdftotext lacks) takes the pdftotext text")
+             "pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more "
+             "after text of another line takes the pdftotext text if it has the same characters, else the "
+             "Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page "
+             "writes the same 2 characters before it and the same 2 after it without a blank and never with one, "
+             "unless the blank follows one of .,:;?!")
+INTERLEAVE_LIMIT = 3              # see interleaved(); the rule text above names this number
+NOT_INK = {0xA0, 0xFFFE, 0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x3000}
+JOIN_CONTEXT = 2                  # see join_blanks(); the rule text above names this number
+KEEP_BLANK_AFTER = ".,:;?!"       # see join_blanks(); the rule text above names these characters
 
 
 def settings_of(deck_id: str) -> dict:
@@ -130,6 +165,136 @@ def lost_characters(pdfium_text: str, xpdf_text: str) -> str:
     return "".join(sorted((theirs - ours).elements()))
 
 
+def interleaved(textpage) -> int:
+    """How often PDFium's order leaves a line and later continues it: the largest count over the lines of the page.
+
+    A character continues a line when it sits on a baseline that was written before, the character before it sat on
+    another line, and it starts where that earlier text ended (a gap of at most two character heights). Text read
+    column by column does not count, because a new column starts far from the end of the line. In the revised
+    vision deck the two-line question of a quiz page comes out in pieces that alternate between its two lines
+    (count 3 to 8 on four pages); every other page of the 19 decks counts 0 to 2 (measured 2026-12-01)."""
+    tp = textpage.raw
+    x, y = ctypes.c_double(), ctypes.c_double()
+    left, right, bottom, top = ctypes.c_double(), ctypes.c_double(), ctypes.c_double(), ctypes.c_double()
+    lines = []  # [baseline y, right end of the text so far, character height, times continued]
+    current = None
+    for i in range(pdfium_c.FPDFText_CountChars(tp)):
+        code = pdfium_c.FPDFText_GetUnicode(tp, i)
+        if code <= 0x20 or code in NOT_INK or pdfium_c.FPDFText_IsGenerated(tp, i) == 1:
+            continue
+        if not (pdfium_c.FPDFText_GetCharOrigin(tp, i, x, y)
+                and pdfium_c.FPDFText_GetCharBox(tp, i, left, right, bottom, top)):
+            continue
+        height = max(top.value - bottom.value, right.value - left.value, 1e-6)
+        found = None
+        for k, line in enumerate(lines):
+            if abs(line[0] - y.value) <= 0.3 * max(line[2], height):
+                found = k
+                break
+        if found is None:
+            lines.append([y.value, right.value, height, 0])
+            current = len(lines) - 1
+            continue
+        line = lines[found]
+        if found != current and -0.5 * line[2] <= x.value - line[1] <= 2.0 * line[2]:
+            line[3] += 1
+        line[1] = max(line[1], right.value)
+        line[2] = max(line[2], height)
+        current = found
+    return max((line[3] for line in lines), default=0)
+
+
+def find_ghostscript() -> str | None:
+    found = sorted(Path("C:/Program Files/gs").glob("gs*/bin/gswin64c.exe"))
+    return found[-1].as_posix() if found else None
+
+
+def ghostscript_pages(pdf: Path) -> list[str]:
+    """The text of every page as Ghostscript's txtwrite device gives it (layout kept with spaces), normalised."""
+    exe = find_ghostscript()
+    if not exe:
+        raise SystemExit(f"gen_decks.py: the text rule needs Ghostscript's text of {pdf.name} (join_blanks and the "
+                         "repair of an interleaved page), and no gswin64c.exe was found under C:/Program Files/gs")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([exe, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=txtwrite", "-dTextFormat=3",
+                        f"-sOutputFile={Path(tmp).as_posix()}/p%04d.txt", pdf.as_posix()],
+                       capture_output=True, check=True)
+        return [clean_text(p.read_text(encoding="utf-8", errors="replace")) for p in sorted(Path(tmp).glob("p*.txt"))]
+
+
+def places(line: str):
+    """Every place between two inked characters of a line: (the JOIN_CONTEXT inked characters before it and after
+    it, whether a blank stands there, the index of that blank or None)."""
+    inked = [(i, ch) for i, ch in enumerate(line) if ch != " "]
+    for k in range(1, len(inked)):
+        before = "".join(ch for _i, ch in inked[max(0, k - JOIN_CONTEXT):k])
+        after = "".join(ch for _i, ch in inked[k:k + JOIN_CONTEXT])
+        blank = inked[k][0] - inked[k - 1][0] > 1
+        yield (before, after), blank, inked[k - 1][0] + 1 if blank else None
+
+
+def join_blanks(text: str, gs_text: str) -> tuple[str, int]:
+    """Take out the blanks that the PDF draws as a gap and does not mean as a blank. Returns the text and the count.
+
+    Three decks draw their letters as text (est, vision, vision2). Their typesetting leaves a gap as wide as a blank
+    wherever the script changes, between a digit, a Latin letter or a bracket and Hangul, so PDFium and pdftotext
+    both read "1 차시", "8 장" and "잡음 ( 표준편차 ) 과" (measured on page 3 of est, 2026-12-01: that gap is 0.24 to
+    0.25 of the letter height and the gap between two words 0.23, so the width cannot tell them apart).
+    Ghostscript's txtwrite reads "1차시" and "잡음(표준편차)과" there. So Ghostscript says which blanks are meant: a blank of our text goes
+    when Ghostscript's text of the same page has the same characters around that place and no blank there, in every
+    line where it has them. Ghostscript is wrong in one case, the number of a list item ("2.깊이와" for "2. 깊이와"),
+    so a blank after sentence punctuation (KEEP_BLANK_AFTER) always stays. On the 17 decks whose pages are pictures
+    with a hidden text layer the rule takes out nothing (counted on every page, 2026-12-01)."""
+    seen: dict[tuple, set] = {}
+    for line in gs_text.split("\n"):
+        for signature, blank, _at in places(line):
+            seen.setdefault(signature, set()).add(blank)
+    out, count = [], 0
+    for line in text.split("\n"):
+        cut = [at for signature, blank, at in places(line)
+               if blank and seen.get(signature) == {False} and line[at - 1] not in KEEP_BLANK_AFTER]
+        for at in reversed(cut):
+            line = line[:at] + line[at + 1:]
+        count += len(cut)
+        out.append(line)
+    return "\n".join(out), count
+
+
+def choose_texts(pages: list, pdf_path: Path, other_tools: dict | None = None) -> dict:
+    """Replace PDFium's text where the rules say so (TEXT_RULE). pages holds n, text, chars and, where PDFium's order
+    is interleaved, interleaved. Returns the page lists and the count of the record. other_tools is for tests: it
+    gives the pdftotext and Ghostscript texts instead of running the tools."""
+    other_tools = other_tools or {}
+    xpdf = other_tools.get("pdftotext") or xpdf_pages(pdf_path)
+    gs = other_tools.get("ghostscript") or ghostscript_pages(pdf_path)
+    if len(gs) != len(pages):
+        raise SystemExit(f"gen_decks.py: Ghostscript gave {len(gs)} pages of {pdf_path.name}, PDFium {len(pages)}")
+    from_xpdf, from_gs, broken = [], [], []
+    for page, xpdf_text, gs_text in zip(pages, xpdf, gs, strict=True):
+        lost = lost_characters(page["text"], xpdf_text)
+        if lost:
+            page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext", pdfium_lost=lost)
+            from_xpdf.append(page["n"])
+        elif page.get("interleaved", 0) >= INTERLEAVE_LIMIT:
+            ours = Counter(compact(page["text"]))
+            if Counter(compact(xpdf_text)) == ours:
+                page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext")
+                from_xpdf.append(page["n"])
+            elif Counter(compact(gs_text)) == ours:
+                page.update(text=gs_text, chars=len(gs_text), source="ghostscript")
+                from_gs.append(page["n"])
+            else:
+                broken.append(page["n"])
+    joined = 0
+    for page, gs_text in zip(pages, gs, strict=True):
+        text, count = join_blanks(page["text"], gs_text)
+        if count:
+            page.update(text=text, chars=len(text), blanks_joined=count)
+            joined += count
+    return {"text_from_pdftotext": from_xpdf, "text_from_ghostscript": from_gs, "text_order_broken": broken,
+            "text_blanks_joined": joined}
+
+
 def webp_bytes(image: Image.Image, quality: int) -> bytes:
     buf = io.BytesIO()
     image.save(buf, "WEBP", quality=quality, method=METHOD)
@@ -143,18 +308,140 @@ def write_file(path: Path, data: bytes) -> dict:
     return {"file": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def without_text_rule(settings: dict) -> dict:
+    return {key: value for key, value in settings.items() if key != "text"}
+
+
 def up_to_date(deck_id: str, facts: dict) -> bool:
+    """Are the pictures of the deck current? The text rule is left out: text_current() answers for the text."""
     path = DATA / f"{deck_id}.json"
     if not path.exists():
         return False
     old = json.loads(path.read_text(encoding="utf-8"))
-    if old.get("sha256") != facts["sha256"] or old.get("render") != settings_of(deck_id):
+    if (old.get("sha256") != facts["sha256"]
+            or without_text_rule(old.get("render", {})) != without_text_rule(settings_of(deck_id))):
         return False
     for item in old["sprites"] + old["thumbs"]:
         f = IMG / deck_id / item["file"]
         if not f.exists() or f.stat().st_size != item["bytes"]:
             return False
     return True
+
+
+def text_current(record: dict) -> bool:
+    return record.get("render", {}).get("text") == TEXT_RULE
+
+
+def refresh_text(deck: dict, record: dict) -> dict:
+    """Extract the text of every page again under the current rule and keep the pictures as they are."""
+    pdf_path = DOCS / deck["file"]
+    pdf = pdfium.PdfDocument(str(pdf_path))
+    if len(pdf) != len(record["pages"]):
+        raise SystemExit(f"gen_decks.py: {deck['file']} has {len(pdf)} pages and the record {len(record['pages'])}")
+    pages = []
+    for i, old in enumerate(record["pages"]):
+        textpage = pdf[i].get_textpage()
+        text = clean_text(textpage.get_text_range())
+        broken = interleaved(textpage)
+        textpage.close()
+        page = {"n": old["n"], "text": text, "chars": len(text), "image": old["image"], "thumb": old["thumb"]}
+        if broken >= INTERLEAVE_LIMIT:
+            page["interleaved"] = broken
+        pages.append(page)
+    pdf.close()
+    lists = choose_texts(pages, pdf_path)
+    fresh = {}
+    for key, value in record.items():
+        if key in ("text_from_ghostscript", "text_order_broken", "text_blanks_joined"):
+            continue
+        if key == "render":
+            value = settings_of(deck["id"])
+        elif key == "image_only":
+            value = [p["n"] for p in pages if not p["text"]]
+        elif key == "pages":
+            value = pages
+        if key == "text_from_pdftotext":
+            fresh.update(lists)
+        else:
+            fresh[key] = value
+    return fresh
+
+
+def text_only_settings() -> dict:
+    return {"text_only": True, "text": TEXT_RULE, "short_page": SHORT_PAGE, "redaction": REDACTION_RULE,
+            "versions": VERSIONS}
+
+
+def agreement(chosen: str, other: str) -> str:
+    """How another tool's text compares with the chosen text, blanks left out: "same" (the same characters in the
+    same order), "order" (the same characters in another order) or "other" (other characters)."""
+    a, b = compact(chosen), compact(other)
+    if a == b:
+        return "same"
+    return "order" if Counter(a) == Counter(b) else "other"
+
+
+def text_only_current(deck: dict, facts: dict) -> bool:
+    path = DATA / f"{deck['id']}.json"
+    if not path.exists():
+        return False
+    old = json.loads(path.read_text(encoding="utf-8"))
+    return old.get("sha256") == facts["sha256"] and old.get("render") == text_only_settings()
+
+
+def text_only_record(deck: dict) -> dict:
+    """The record of a text-only deck: the text of every page by TEXT_RULE, then without personal data
+    (gen_data.redact), how the three tools compare on each page, and no picture (README.md, "글만 옮긴 교안")."""
+    deck_id = deck["id"]
+    pdf_path = deck_pdf(deck)
+    facts = file_facts(pdf_path)
+    pdf = pdfium.PdfDocument(str(pdf_path))
+    count = len(pdf)
+    if count != deck["pages"]:
+        raise SystemExit(f"gen_decks.py: {deck['file']} has {count} pages; gen_data.py says {deck['pages']}")
+    pw, ph = pdf[0].get_size()
+    pages = []
+    for i in range(count):
+        page = pdf[i]
+        textpage = page.get_textpage()
+        text = clean_text(textpage.get_text_range())
+        broken = interleaved(textpage)
+        textpage.close()
+        pictures = sum(1 for _ in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE]))
+        page.close()
+        pages.append({"n": i + 1, "text": text, "chars": len(text), "pictures": pictures})
+        if broken >= INTERLEAVE_LIMIT:
+            pages[-1]["interleaved"] = broken
+    pdf.close()
+    pdfium_texts = [p["text"] for p in pages]
+    xpdf, gs = xpdf_pages(pdf_path), ghostscript_pages(pdf_path)
+    if len(xpdf) != count:
+        raise SystemExit(f"gen_decks.py: pdftotext gave {len(xpdf)} pages of {pdf_path.name}, PDFium {count}")
+    lists = choose_texts(pages, pdf_path, {"pdftotext": xpdf, "ghostscript": gs})
+    tally = {"pdftotext": Counter(), "ghostscript": Counter()}
+    redacted, removed = [], 0
+    for page, pdfium_text, xpdf_text, gs_text in zip(pages, pdfium_texts, xpdf, gs, strict=True):
+        tools = {"chars": [len(compact(pdfium_text)), len(compact(xpdf_text)), len(compact(gs_text))],
+                 "pdftotext": agreement(page["text"], xpdf_text), "ghostscript": agreement(page["text"], gs_text)}
+        page["tools"] = tools
+        tally["pdftotext"][tools["pdftotext"]] += 1
+        tally["ghostscript"][tools["ghostscript"]] += 1
+        text, n = gen_data.redact(page["text"])
+        if n:
+            page.update(text=text, chars=len(text), redacted=n)
+            redacted.append(page["n"])
+            removed += n
+    both = sum(1 for p in pages if p["tools"]["pdftotext"] == p["tools"]["ghostscript"] == "same")
+    record = {"id": deck_id, "title": deck["name"], "short": deck["short"], **facts,
+              "folder": pdf_path.parent.as_posix(), "page_count": count, "page_size_pt": [round(pw, 2), round(ph, 2)],
+              "render": text_only_settings(), "text_only": True, "sprites": [], "thumbs": [],
+              "image_only": [p["n"] for p in pages if not p["text"]], **lists,
+              "text_tools": {"pdftotext": dict(sorted(tally["pdftotext"].items())),
+                             "ghostscript": dict(sorted(tally["ghostscript"].items())), "both_same": both},
+              "short_pages": [p["n"] for p in pages if len(compact(p["text"])) < SHORT_PAGE],
+              "redacted": {"pages": redacted, "count": removed},
+              "pages": pages}
+    return record
 
 
 def render_deck(deck: dict, sheets: Path | None) -> dict:
@@ -205,6 +492,7 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
             raise SystemExit(f"gen_decks.py: {deck['file']} page {i + 1} has another shape ({w}x{h})")
         textpage = page.get_textpage()
         text = clean_text(textpage.get_text_range())
+        broken = interleaved(textpage)
         textpage.close()
         image = page.render(scale=width / w, draw_annots=True).to_pil().convert("RGB")
         if image.size != (width, height):
@@ -219,6 +507,8 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
             "thumb": {"sprite": f"t{len(thumbs) + 1:02d}.webp", "x": THUMB_W * (tk % THUMB_COLS),
                       "y": thumb_h * (tk // THUMB_COLS), "w": THUMB_W, "h": thumb_h},
         })
+        if broken >= INTERLEAVE_LIMIT:
+            pages[-1]["interleaved"] = broken
         group.append(image)
         thumb_group.append(image.resize((THUMB_W, thumb_h), Image.Resampling.LANCZOS))
         if sheets:
@@ -232,12 +522,7 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
     if thumb_group:
         flush_thumbs()
     pdf.close()
-    from_xpdf = []
-    for page, xpdf_text in zip(pages, xpdf_pages(pdf_path), strict=True):
-        lost = lost_characters(page["text"], xpdf_text)
-        if lost:
-            page.update(text=xpdf_text, chars=len(xpdf_text), source="pdftotext", pdfium_lost=lost)
-            from_xpdf.append(page["n"])
+    lists = choose_texts(pages, pdf_path)
     keep = {s["file"] for s in sprites + thumbs}
     for old in (IMG / deck_id).glob("*.webp"):
         if old.name not in keep:
@@ -245,7 +530,7 @@ def render_deck(deck: dict, sheets: Path | None) -> dict:
     record = {"id": deck_id, "title": deck["name"], "short": deck["short"], **facts, "page_count": count,
               "page_size_pt": [round(pw, 2), round(ph, 2)], "render": settings, "per_sprite": per_sprite,
               "sprites": sprites, "thumbs": thumbs, "image_only": [p["n"] for p in pages if not p["text"]],
-              "text_from_pdftotext": from_xpdf,
+              **lists,
               "pages": pages}
     if sheets:
         write_sheets(deck_id, deck["name"], sheet_cells, sheets)
@@ -299,7 +584,7 @@ def compare(deck_id: str) -> dict:
     """How xpdf pdftotext's text of each page differs from PDFium's, after the same normalisation."""
     record = json.loads((DATA / f"{deck_id}.json").read_text(encoding="utf-8"))
     ours = [p["text"] for p in record["pages"]]
-    theirs = xpdf_pages(DOCS / record["file"])
+    theirs = xpdf_pages(Path(record.get("folder") or DOCS) / record["file"])
     result = {"id": deck_id, "pages": len(ours), "xpdf_pages": len(theirs), "same": 0, "same_without_spaces": 0,
               "same_characters_other_order": 0, "differ": [], "taken_from_pdftotext": record["text_from_pdftotext"]}
     for n, (a, b) in enumerate(zip(ours, theirs, strict=False), start=1):
@@ -324,7 +609,9 @@ def compare(deck_id: str) -> dict:
 
 
 def write_covers(records: list) -> dict:
-    """img/covers.webp: the first page of every deck in one row, for the deck list on the site's main page."""
+    """img/covers.webp: the first page of every deck in one row, for the deck list on the site's main page. A text-only
+    deck has no cover (its card on the main page is text), so the covers of the other decks keep their places."""
+    records = [r for r in records if not r.get("text_only")]
     cells = []
     for r in records:
         first = r["pages"][0]["thumb"]
@@ -363,7 +650,7 @@ def main() -> None:
     if unknown:
         raise SystemExit(f"gen_decks.py: unknown deck ids {unknown}")
     on_disk = sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS)
-    listed = sorted(d["file"] for d in decks)
+    listed = sorted(d["file"] for d in decks if d.get("root", "robotics") == "robotics")
     if on_disk != listed:
         raise SystemExit("gen_decks.py: the PDFs in docs and gen_data.DECKS differ (EXCLUDED_PDFS left out): "
                          f"{sorted(set(on_disk) ^ set(listed))}")
@@ -372,11 +659,35 @@ def main() -> None:
     for deck in decks:
         path = DATA / f"{deck['id']}.json"
         chosen = not args.ids or deck["id"] in args.ids
-        facts = file_facts(DOCS / deck["file"])
+        facts = file_facts(deck_pdf(deck))
+        if deck.get("text_only"):
+            if chosen and (args.force or not text_only_current(deck, facts)):
+                record = text_only_record(deck)
+                path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                done = "text extracted"
+            elif path.exists():
+                record = json.loads(path.read_text(encoding="utf-8"))
+                done = "kept" if record["sha256"] == facts["sha256"] else "STALE (PDF changed; extract it)"
+            else:
+                missing.append(deck["id"])
+                continue
+            records.append(record)
+            tools = record["text_tools"]
+            print(f"{deck['id']}: {record['page_count']} pages, text only (no pictures), "
+                  f"{sum(len(compact(p['text'])) for p in record['pages']):,} characters; pdftotext {tools['pdftotext']}, "
+                  f"Ghostscript {tools['ghostscript']}; short pages {len(record['short_pages'])}, "
+                  f"redacted {record['redacted']['count']}: {done}")
+            continue
         if chosen and (args.force or args.sheets or not up_to_date(deck["id"], facts)):
             record = render_deck(deck, args.sheets)
             path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             done = "rendered"
+        elif chosen and not text_current(json.loads(path.read_text(encoding="utf-8"))):
+            record = refresh_text(deck, json.loads(path.read_text(encoding="utf-8")))
+            path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            moved = record["text_from_pdftotext"] + record["text_from_ghostscript"]
+            done = (f"text extracted again, pictures kept (pages from another tool: {moved or 'none'}, "
+                    f"blanks joined: {record['text_blanks_joined']})")
         elif path.exists():
             record = json.loads(path.read_text(encoding="utf-8"))
             done = "kept" if record["sha256"] == facts["sha256"] else "STALE (PDF changed; render it)"
@@ -394,7 +705,7 @@ def main() -> None:
         (DATA / "search.json").write_text(text, encoding="utf-8")
         print(f"search.json: {len(text.encode('utf-8')):,} bytes, {sum(r['page_count'] for r in records)} pages")
         covers = write_covers(records)
-        print(f"covers.webp: {covers['count']} covers, {covers['bytes']:,} bytes")
+        print(f"covers.webp: {covers['count']} covers (text-only decks have none), {covers['bytes']:,} bytes")
     if args.compare:
         report = [compare(i) for i in args.compare.split(",")]
         folder = args.report or args.sheets or HERE

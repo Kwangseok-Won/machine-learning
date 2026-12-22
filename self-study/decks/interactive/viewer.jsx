@@ -1,106 +1,236 @@
-import React, { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { scenes } from "./Scenes.jsx";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { createRoot } from "react-dom/client"
+import { Canvas, useThree } from "@react-three/fiber"
+import { OrbitControls } from "three/addons/controls/OrbitControls.js"
+import { applyTheme, ground, ink, paper } from "./Geometry.jsx"
+import { scenes } from "./Scenes.jsx"
 
-const home = { position: [3.7, -6.2, 4.4], up: [0, 0, 1], fov: 38 };
+const home = { position: [3.7, -6.2, 4.4], up: [0, 0, 1], fov: 38 }
+
+// The site's own choice (data-theme on the root element) wins; without one the system setting decides.
+const darkQuery = matchMedia("(prefers-color-scheme: dark)")
+function readTheme() {
+  const chosen = document.documentElement.getAttribute("data-theme")
+  if (chosen === "dark" || chosen === "light") return chosen
+  return darkQuery.matches ? "dark" : "light"
+}
+let theme = readTheme()
+applyTheme(theme)
+const listeners = new Set()
+function updateTheme() {
+  const next = readTheme()
+  if (next === theme) return
+  theme = next
+  applyTheme(theme)
+  listeners.forEach((listener) => listener())
+}
+new MutationObserver(updateTheme).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["data-theme"],
+})
+darkQuery.addEventListener("change", updateTheme)
+function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+const currentTheme = () => theme
 
 function Orbit({ orbit }) {
-  const { camera, gl, invalidate } = useThree();
+  const { camera, gl, invalidate } = useThree()
   useEffect(() => {
-    const controller = new OrbitControls(camera, gl.domElement);
-    controller.enablePan = false;
+    const controller = new OrbitControls(camera, gl.domElement)
+    controller.enablePan = false
     // Leave the wheel to the document when scrolling through a lecture.
-    controller.enableZoom = false;
-    controller.addEventListener("change", invalidate);
-    orbit.current = controller;
+    controller.enableZoom = false
+    controller.addEventListener("change", invalidate)
+    orbit.current = controller
     return () => {
-      controller.removeEventListener("change", invalidate);
-      controller.dispose();
-      orbit.current = null;
-    };
-  }, [camera, gl, invalidate, orbit]);
-  return null;
+      controller.removeEventListener("change", invalidate)
+      controller.dispose()
+      orbit.current = null
+    }
+  }, [camera, gl, invalidate, orbit])
+  return null
+}
+
+function Notice({ children }) {
+  return (
+    <p role="status" style={{ margin: "0 16px", textAlign: "center" }}>
+      {children}
+    </p>
+  )
+}
+const noWebGL =
+  "이 브라우저는 WebGL 2를 쓸 수 없어 3D 그림을 그리지 못합니다. 아래의 값과 설명은 그대로 읽을 수 있습니다."
+
+// three.js needs WebGL 2. Without it every canvas would fail and log errors, so probe once, when
+// the first figure comes into view, and show a sentence instead.
+let drawable
+function canDraw() {
+  if (drawable === undefined) {
+    try {
+      const context = document.createElement("canvas").getContext("webgl2")
+      drawable = !!context
+      context?.getExtension("WEBGL_lose_context")?.loseContext()
+    } catch {
+      drawable = false
+    }
+  }
+  return drawable
 }
 
 class GraphicsBoundary extends React.Component {
-  state = { failed: false };
+  state = { failed: false }
   static getDerivedStateFromError() {
-    return { failed: true };
+    return { failed: true }
   }
   render() {
-    if (this.state.failed) return <p role="status">3D 화면을 열 수 없습니다. WebGL 2 지원 여부를 확인하세요.</p>;
-    return this.props.children;
+    if (this.state.failed)
+      return (
+        <Notice>
+          3D 화면을 열 수 없습니다. 아래의 값과 설명은 그대로 읽을 수 있습니다.
+        </Notice>
+      )
+    return this.props.children
   }
+}
+
+function shown(control, value) {
+  return control.options ? control.options[value] : value + (control.unit ?? "")
 }
 
 function Figure({ scene, title }) {
-  const { controls: fields, evaluate } = scenes[scene];
-  const defaults = () => Object.fromEntries(fields.map(field => [field.key, field.initial]));
-  const [values, setValues] = useState(defaults);
-  const { text, model } = evaluate(values);
-  const [visible, setVisible] = useState(false);
-  const orbit = useRef(null);
-  const viewport = useRef(null);
+  const { controls: fields, evaluate } = scenes[scene]
+  const defaults = () =>
+    Object.fromEntries(fields.map((control) => [control.key, control.initial]))
+  const [values, setValues] = useState(defaults)
+  const themeName = useSyncExternalStore(subscribe, currentTheme)
+  const { text, model } = evaluate(values)
+  const [visible, setVisible] = useState(false)
+  const orbit = useRef(null)
+  const viewport = useRef(null)
 
   // Keep the values but release the WebGL context when a slide leaves view.
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      rootMargin: "100px 0px",
-    });
-    observer.observe(viewport.current);
-    return () => observer.disconnect();
-  }, []);
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      {
+        rootMargin: "100px 0px",
+      }
+    )
+    observer.observe(viewport.current)
+    return () => observer.disconnect()
+  }, [])
 
+  // Turn the camera about the target like a drag does: left and right about the vertical
+  // z axis, up and down towards the poles. three 0.182 keeps rotateLeft() private.
   function rotate(event) {
-    const step = Math.PI / 18;
-    const turn = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
-    if (!orbit.current || !turn[event.key]) return;
-    event.preventDefault();
-    const [left, up] = turn[event.key];
-    orbit.current.rotateLeft(left);
-    orbit.current.rotateUp(up);
-    orbit.current.update();
+    const step = Math.PI / 18
+    const turn = {
+      ArrowLeft: [step, 0],
+      ArrowRight: [-step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const controller = orbit.current
+    if (!controller || !turn[event.key]) return
+    event.preventDefault()
+    const [azimuth, polar] = turn[event.key]
+    const { object: camera, target } = controller
+    const offset = camera.position.clone().sub(target)
+    const radius = offset.length()
+    const theta = Math.atan2(offset.y, offset.x) + azimuth
+    const phi = Math.min(
+      Math.PI - 0.05,
+      Math.max(0.05, Math.acos(offset.z / radius) + polar)
+    )
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.cos(theta),
+      target.y + radius * Math.sin(phi) * Math.sin(theta),
+      target.z + radius * Math.cos(phi)
+    )
+    controller.update()
   }
 
-  return <>
-    <div className="fig-stage" ref={viewport} tabIndex={0} role="group"
-      aria-label={title + ". 드래그하거나 방향키를 눌러 회전합니다."} onKeyDown={rotate}>
-      <GraphicsBoundary>
-        {visible && <Canvas camera={home} dpr={[1.5, 2]} frameloop="demand"
-          fallback={<p>3D 실습에는 WebGL 2가 필요합니다.</p>}>
-          <color attach="background" args={["#f1f6fa"]} />
-          <hemisphereLight intensity={1.65} color="#fff" groundColor="#b4c6d8" />
-          <directionalLight position={[4, -3, 7]} intensity={2.1} />
-          <directionalLight position={[-3, 1, 2]} intensity={0.85} />
-          <Orbit orbit={orbit} />
-          {model}
-        </Canvas>}
-      </GraphicsBoundary>
-    </div>
-    <div className="fig-actions">
-      <span>드래그 · 방향키로 회전</span>
-      <button type="button" onClick={() => {
-        setValues(defaults());
-        orbit.current?.reset();
-      }}>초기화</button>
-    </div>
-    {fields.map(({ key, label, min, max, step, unit }) =>
-      <label key={key} className="fig-field">
-        <span>{label}</span>
-        <input type="range" min={min} max={max} step={step} value={values[key]}
-          aria-label={label} aria-valuetext={values[key] + (unit ?? "")}
-          onChange={event => setValues({ ...values, [key]: event.target.valueAsNumber })} />
-        <output>{values[key]}{unit}</output>
-      </label>
-    )}
-    <p className="fig-readout">{text}</p>
-  </>;
+  return (
+    <>
+      <div
+        className="fig-stage"
+        ref={viewport}
+        tabIndex={0}
+        role="group"
+        style={{ background: paper, color: ink }}
+        aria-label={title + ". 드래그하거나 방향키를 눌러 회전합니다."}
+        onKeyDown={rotate}
+      >
+        <GraphicsBoundary>
+          {visible && !canDraw() && <Notice>{noWebGL}</Notice>}
+          {visible && canDraw() && (
+            <Canvas
+              camera={home}
+              dpr={[1.5, 2]}
+              frameloop="demand"
+              fallback={<Notice>{noWebGL}</Notice>}
+            >
+              <color key={themeName} attach="background" args={[paper]} />
+              <hemisphereLight
+                intensity={1.65}
+                color="#fff"
+                groundColor={ground}
+              />
+              <directionalLight position={[4, -3, 7]} intensity={2.1} />
+              <directionalLight position={[-3, 1, 2]} intensity={0.85} />
+              <Orbit orbit={orbit} />
+              {model}
+            </Canvas>
+          )}
+        </GraphicsBoundary>
+      </div>
+      <div className="fig-actions">
+        <span>드래그 · 방향키로 회전</span>
+        <button
+          type="button"
+          onClick={() => {
+            setValues(defaults())
+            orbit.current?.reset()
+          }}
+        >
+          초기화
+        </button>
+      </div>
+      {fields.map((control) => (
+        <label key={control.key} className="fig-field">
+          <span>{control.label}</span>
+          <input
+            type="range"
+            min={control.min}
+            max={control.max}
+            step={control.step}
+            value={values[control.key]}
+            aria-label={control.label}
+            aria-valuetext={shown(control, values[control.key])}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                [control.key]: event.target.valueAsNumber,
+              })
+            }
+          />
+          <output>{shown(control, values[control.key])}</output>
+        </label>
+      ))}
+      <p className="fig-readout">{text}</p>
+    </>
+  )
 }
 
 for (const container of document.querySelectorAll(".fig-interactive")) {
-  const { scene } = container.dataset;
-  const title = container.closest("figure").querySelector("h3").textContent;
-  createRoot(container).render(<Figure scene={scene} title={title} />);
+  const { scene } = container.dataset
+  const title =
+    container.closest("figure")?.querySelector("h3")?.textContent ?? "3D 그림"
+  if (!scenes[scene]) {
+    container.textContent = "이 3D 그림을 찾을 수 없습니다."
+    continue
+  }
+  createRoot(container).render(<Figure scene={scene} title={title} />)
 }

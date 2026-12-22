@@ -1,0 +1,43 @@
+Period 12: the map run in the container, original against English rewrite
+Image: c1214/slam12:lyrical, built from the class's Dockerfile.slam on 2026-12-14
+  (Ubuntu 26.04.1, Python 3.14.4, slam_toolbox 2.10.0, nav2_map_server 1.5.3, launch 3.9.8)
+Command (the deck's, with scratch copies): docker run --rm --name <name> -v <scratch copy of ros/>:/src -w /src c1214/slam12:lyrical bash /src/<script>
+Every run starts from the same drive log: the npz of the original and of the English script are byte for byte the same
+  (sha256 c6e863a3d5cb1db3838dbab17d494ab098a484206a8e103beaa55d50694ca1d3).
+
+run  script                            date        map -> odom (x m, y m, yaw deg)  map size   origin            occupied  free   unknown  pgm sha256 (first 12)
+o1   지도그리기.sh (original)           2026-12-14  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+o2   지도그리기.sh (original)           2026-12-15  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+o3   지도그리기.sh (original)           2026-12-15  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+x1   지도그리기.sh + `set -m`           2026-12-15  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+e1   run_mapping.sh (English)          2026-12-15  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+e2   run_mapping.sh (English)          2026-12-15  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+e3   run_mapping.sh (English, final)   2026-12-15  -0.551  1.192  -22.3            203 x 163  [-2.822, -1.560]  2097      26651  4341     8631d8da2a9c
+
+Ideal map -> odom printed by every run: -0.554  1.173  -22.4
+Map comparison on the host (지도비교.py for o1, o2, o3, x1; compare_maps.py for e1, e2, e3), the same in all seven runs:
+  wheel odometry: 46.2% of the true walls drawn within 10 cm, 43.5% of the drawn occupied cells within 10 cm of a true wall
+  slam_toolbox  : 99.6% and 99.5%
+Spread between the original runs: none. The saved pgm is byte for byte the same in o1, o2, o3 and x1
+  (sha256 8631d8da2a9c549aeb9585968140384f3be727ebeee0282301a09ea557714a1d).
+English against original: the same pgm bytes; the yaml differs only in the line `image:` (room_map.pgm for 방지도.pgm).
+The figure map_comparison.png has the size of 지도비교.png (2000 x 840); 0.45% of the pixels differ, all in the title of the left panel.
+These are also the numbers on the deck of day 2 (period 12): -0.551, 1.192, -22.3; 203 x 163; 2097, 26651, 4341; 46.2% and 99.6%, 43.5% and 99.5%.
+
+Which English files ran
+  e1  replay_node.py with the attributes tf_buffer and tf_listener (renamed afterwards to buffer and listener, the names of chapter 6)
+  e2  the renamed replay_node.py; three comments of it were reworded afterwards
+  e3  the final files of this folder, all six byte for byte
+  The files room_map.pgm, room_map.yaml, slam_log.txt, map_saver_log.txt, run_mapping.txt, compare_maps.txt and map_comparison.png
+  in this folder are those of e3.
+
+How the runs ended
+  o1                    did not return: the docker client was cut off 2 h 40 min after the start; the map had been saved in the first minute
+  o2, o3, e1, e2, e3    did not return: stopped by the watchdog 30 s after the map saver had finished (docker stop of the container the run had started)
+  x1                    returned by itself after 64 s with exit code 0 and printed the two saved file names
+Why: the script starts `ros2 launch ... &` from a non-interactive bash, so the launch process starts with SIGINT ignored
+  (/proc/<pid>/status of the launch process in o2, o3, e1, e2 and e3: SigIgn 0000000001001006, SigCgt 0000000100000000).
+  `kill -INT $SLAM_PID` then does nothing and `wait $SLAM_PID` never ends. The launch log of o1, o2, o3, e1, e2 and e3 has no SIGINT line.
+  With `set -m` after `set -e` (x1) the launch log ends with "user interrupted with ctrl-c (SIGINT)" and "process has finished cleanly".
+The English run_mapping.sh keeps the class script's lines, so it ends the same way as the original; run_mapping.txt therefore has
+the two lines of the replay node and not the two file names that the last line of the script would list.

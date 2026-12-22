@@ -1,5 +1,5 @@
 // Check the chapter-6 widget models against the verified numbers: R/ch6/notes.md (widget section, 24-28차시 tables)
-// and the English runs in R/en/06-urdf/outputs (b03, b09, b17 stand-in, b22 and lab28 stand-in, supplement28/so101_torque,
+// and the English runs in R/en/06-urdf/outputs (b03, b09, the container runs of b17, b22 and lab28 (same numbers as the stand-in runs before), supplement28/so101_torque,
 // fig_dh, fig_dh_steps, b24). usage: node test_widgets.js
 const fs = require('fs');
 const vm = require('vm');
@@ -93,7 +93,7 @@ for (let n = 0; n < 50; n++) {
 }
 same('steps product = row product (50 poses, both conventions)', maxDiff < 1e-9, true);
 
-// 3-joint arm circle: b22 (stand-in) and lab28 outputs, the 28차시 table and step values
+// 3-joint arm circle: b22 and lab28 container outputs, the 28차시 table and step values
 let c = M.circle(0.08, 0.2, 0.18);
 same('step 0 (pan, lift, elbow)', c.rows[0].q.map((v) => fx(v / DEG, 2)), ['0.00', '64.83', '73.79']);
 same('step 36 elbow', fx(c.rows[36].q[2] / DEG, 1), '134.3');

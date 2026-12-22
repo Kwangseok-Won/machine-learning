@@ -1,6 +1,6 @@
 # 5장 복습 노트: ROS 2 기초 (19~23차시)
 
-작성일 2026-11-24. 수업일은 2026-11-19입니다. 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제는 대부분 Docker 안의 ROS 2에서만 돌아갑니다. 이 PC에는 Docker가 없어서 ROS 2 예제는 직접 돌리지 못했습니다. 그런 출력은 원고나 슬라이드에서 옮겼고, 출처를 붙였습니다. ROS 없이 도는 파일과 보충 계산은 직접 돌려서 확인했습니다.
+작성일 2026-11-24. 수업일은 2026-11-19입니다. 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제는 대부분 Docker 안의 ROS 2에서만 돌아갑니다. 이 노트를 쓸 때(2026-11-24)는 이 PC의 Windows 쪽에서 Docker를 찾지 못해 ROS 2 예제의 출력을 원고나 슬라이드에서 옮겼고, 출처를 붙였습니다. ROS 없이 도는 파일과 보충 계산은 직접 돌려서 확인했습니다. 이 PC의 Docker와 ROS 2는 WSL 안에 있습니다. 2026-12-02에 수업 판과 영문판의 예제를 모두 WSL의 수업 컨테이너에서 돌렸습니다. 결과는 0절의 "컨테이너 실행" 항목에 있습니다.
 
 ## 0. 이 노트가 근거로 삼은 자료
 
@@ -11,17 +11,18 @@
   - 실행 스크립트 b01~b26: 원고의 실행 블록을 파일로 옮긴 것. 파이썬 블록은 `.py`, 셸 블록은 `.sh`
   - 강사 보충: `보충/록스텝_재현.py`, `보충/보충_계산.py`, `보충/점로봇.py` (ROS 없이 도는 계산. 슬라이드 32, 71, 86, 95, 97, 101의 숫자를 만든 코드)
   - 수업 판에서 고친 파일 6개(슬라이드 부록 A, 111쪽): `b02_docker_run_windows.ps1`, `b23_practice_plot_host.py`, `b16_sim_time.py`, `모터스위치.py`, `이동서버.py`, `이동클라이언트.py`. 고친 내용은 아래 "수업 판과 원고의 차이"에 적었습니다.
-- 수업 환경: Windows + Docker Desktop, 이미지 `python-book-ros:lyrical` (우분투 26.04, ROS 2 Lyrical Luth, 파이썬 3.14). 이 PC에는 `docker` 명령이 없고(`which docker` 실패), ROS 2도 없습니다.
+- 수업 환경: Windows + Docker Desktop, 이미지 `python-book-ros:lyrical` (우분투 26.04, ROS 2 Lyrical Luth, 파이썬 3.14). 이 PC의 Windows 쪽에는 `docker` 명령도 ROS 2도 없습니다(2026-11-24에 `which docker` 실패). 둘 다 WSL(Ubuntu 26.04.1, Docker 29.10.1) 안에 있고, 수업 이미지 `python-book-ros:lyrical`도 거기 있습니다(2026-12-01에 확인).
 - 이 노트의 실행 환경: 작업 지시에 적힌 `C:/opt/sesac/robotics/.venv/Scripts/python.exe`는 없습니다. 이 가상 환경은 11-19에 리눅스용으로 다시 만들어졌습니다(`.venv/bin/`만 있음, 4장 노트와 같은 상황). 그래서 ROS 없이 도는 파일은 `C:/opt/sesac/machine-learning/.venv/Scripts/python.exe`(Python 3.14.10, NumPy 2.5.4, matplotlib 3.11.2)로 임시 폴더의 사본에서 돌렸습니다.
-  - 직접 돌린 것: `b01_one_program.py`, `점로봇.py`(정의만 있어 출력 없음), `보충/록스텝_재현.py`, `보충/보충_계산.py`, 그리고 이 노트를 위해 만든 검산 스크립트(Float32 반올림, 액션 피드백 숫자, 실습 답, 로그 줄 수. 스크래치 `ch5/verify.py`). 숫자는 모두 슬라이드·원고와 같았습니다.
-  - 돌리지 못한 것: rclpy를 쓰는 파일 전부(`첫노드.py`, 배터리 노드, QoS, 서비스, 파라미터, 실행기, 시각, 시뮬레이션 시간, 액션, launch, 점 로봇 세 노드, 로그 노드, 녹화)와 셸 스크립트 전부. 이유: Docker와 ROS 2가 없음. `b06_msg_python.py`도 `geometry_msgs`가 필요해서 못 돌렸습니다. `b23_practice_plot_host.py`는 ROS가 필요 없지만, 읽을 CSV(`path_gain_*.csv`)를 컨테이너 실행이 만들어야 해서 못 돌렸습니다. 같은 세 숫자는 `록스텝_재현.py`가 냅니다.
-  - 문법 검사: 돌리지 못한 파일도 읽기와 문법 검사는 했습니다. 파이썬 파일 29개(보충 포함)는 모두 컴파일되고, 셸 스크립트 20개는 모두 `bash -n` 검사를 통과했습니다.
+  - 직접 돌린 것: `b01_one_program.py`, `pointbot.py`(정의만 있어 출력 없음), `extra/lockstep_replay.py`, `extra/extra_calcs.py`, 그리고 이 노트를 위해 만든 검산 스크립트(Float32 반올림, 액션 피드백 숫자, 실습 답, 로그 줄 수. 스크래치 `ch5/verify.py`). 숫자는 모두 슬라이드·원고와 같았습니다.
+  - 이 노트를 쓸 때 돌리지 못한 것: rclpy를 쓰는 파일 전부(`first_node.py`, 배터리 노드, QoS, 서비스, 파라미터, 실행기, 시각, 시뮬레이션 시간, 액션, launch, 점 로봇 세 노드, 로그 노드, 녹화)와 셸 스크립트 전부. 이유: Windows 쪽에서 Docker와 ROS 2를 찾지 못했습니다. `b06_msg_python.py`도 `geometry_msgs`가 필요해서 그때는 못 돌렸습니다. `b23_practice_plot_host.py`는 ROS가 필요 없지만, 읽을 CSV(`path_gain_*.csv`)를 컨테이너 실행이 만들어야 해서 그때는 못 돌렸습니다. 같은 세 숫자는 `lockstep_replay.py`가 냅니다.
+  - 컨테이너 실행(2026-12-02, fix:ch56 단계): 위 파일을 모두 WSL의 수업 이미지 `python-book-ros:lyrical`에서 돌렸습니다. 예제마다 새 컨테이너(`--network none`, 사본 폴더를 `/src`에 연결)를 썼고, 수업 판과 영문판(`../en/05-ros2-basics/`)을 같은 방법으로 돌렸습니다. 26개 모두 종료 코드 0이고, 두 판이 찍은 숫자가 같습니다. 원고와 숫자가 다른 곳은 패키지 수(199, 원고 197)와 메시지 타입 수(188, 원고 172) 둘이고, 둘 다 슬라이드 17, 27과 같습니다. 나머지는 원고나 슬라이드의 출력과 같습니다. 글이 다른 곳은 수업 판 스크립트가 바꾼 제목 줄, `b07`의 Assertion 줄(원고는 sed로 경로를 자름), 발행 노드 줄도 모으는 `b20`, 그리고 이 이미지의 메시지 정의에 있는 주석 두 줄(`b05`)입니다. 영문판 출력은 `../en/05-ros2-basics/outputs/`에 있습니다(목록은 `container_runs.json`). 컨테이너의 `b22`가 만든 CSV로 `b23`을 Windows에서 다시 돌리니 출력과 그림이 바이트까지 같았습니다. 아래 "직접 실행 답" 가운데 코드를 읽고 판단한 것도 같은 날 컨테이너에서 확인했습니다.
+  - 문법 검사: 그때 돌리지 못한 파일도 읽기와 문법 검사는 했습니다. 파이썬 파일 29개(보충 포함)는 모두 컴파일되고, 셸 스크립트 20개는 모두 `bash -n` 검사를 통과했습니다.
 - duck.ai 대화: `docs/duck.ai/`에는 11-16, 11-17 대화만 있고 5장 수업 날(11-19)의 대화는 없습니다.
 
 ### 실행 결과와 교안 숫자의 차이
 
-- 직접 돌린 `b01_one_program.py`, `록스텝_재현.py`, `보충_계산.py`의 출력은 슬라이드 5, 32, 71, 86, 95, 97, 99, 101의 숫자와 한 글자도 다르지 않았습니다.
-- 환경 확인(b03): 설치된 패키지 수가 원고는 197, 슬라이드 17은 199입니다. 메시지 타입 수(b05)는 원고 172, 슬라이드 27은 188입니다. 이미지를 만든 날에 따라 apt가 받아 오는 패키지가 달라서 생기는 차이로 보입니다. 이 PC에서는 확인할 수 없었습니다.
+- 직접 돌린 `b01_one_program.py`, `lockstep_replay.py`, `extra_calcs.py`의 출력은 슬라이드 5, 32, 71, 86, 95, 97, 99, 101의 숫자와 한 글자도 다르지 않았습니다.
+- 환경 확인(b03): 설치된 패키지 수가 원고는 197, 슬라이드 17은 199입니다. 메시지 타입 수(b05)는 원고 172, 슬라이드 27은 188입니다. 이미지를 만든 날과 깔린 패키지에 따라 달라지는 수입니다. 2026-12-02에 수업 이미지 `python-book-ros:lyrical`에서 돌리니 199개와 188개로 슬라이드와 같았습니다. MuJoCo 등을 더 얹은 `lyrical-sys` 이미지에서는 200개와 227개였습니다(2026-12-01).
 - 실행기 실험(b15)의 "가장 긴 간격"은 컴퓨터와 실행마다 조금씩 다릅니다. 슬라이드 70은 실측 0.017초(`.1f`로 찍으면 0.0초), 슬라이드 71은 실습 실측 0.202/0.204, 0.216/0.214, 0.012초를 보입니다.
 
 ### 슬라이드에서 고쳐 읽을 곳
@@ -94,11 +95,11 @@ ROS 안의 이름(노드, 토픽, 서비스, 파라미터, 패키지)은 원래 
 
 | 차시 | 슬라이드 | 원고 | 주요 예제 |
 |---|---|---|---|
-| 19 | 4~23 | 들어가며, 5.1, 5.2 | b01, b02, b03, 첫노드.py, 책환경.sh, b04 |
-| 20 | 24~44 | 5.3 | b05, b06, 정수발행.py(b07), 배터리발행·구독(b08), b09, b10 |
-| 21 | 45~65 | 5.4, 5.5, 5.6 | b11, b12, 모터서버·모터스위치(b13), 속도제한노드(b14) |
-| 22 | 66~90 | 5.7, 5.8, 5.9 | b15, b17, b16, 패키지만들기(b18), 인터페이스패키지·이동서버·이동클라이언트(b19) |
-| 23 | 91~109 | 5.10, 5.11 (+ 슬라이드에만 있는 로그·녹화) | 배터리_launch(b20), 센서·판단·시뮬레이터 노드, 점로봇_launch(b21, b22), b23, 로그노드(b24), b25, b26 |
+| 19 | 4~23 | 들어가며, 5.1, 5.2 | b01, b02, b03, first_node.py, book_env.sh, b04 |
+| 20 | 24~44 | 5.3 | b05, b06, int_field_publish.py(b07), battery_publisher·battery_monitor(b08), b09, b10 |
+| 21 | 45~65 | 5.4, 5.5, 5.6 | b11, b12, motor_server·motor_switch(b13), speed_limiter(b14) |
+| 22 | 66~90 | 5.7, 5.8, 5.9 | b15, b17, b16, make_package(b18), interface_package·move_server·move_client(b19) |
+| 23 | 91~109 | 5.10, 5.11 (+ 슬라이드에만 있는 로그·녹화) | battery_launch(b20), sensor_node·judge_node·simulator_node, point_robot_launch(b21, b22), b23, log_node(b24), b25, b26 |
 | 정리 | 110~114 | 5.12 | 부록 A(달라진 곳), B(보충 예제), C(용어 사전) |
 
 ---
@@ -111,7 +112,7 @@ ROS 안의 이름(노드, 토픽, 서비스, 파라미터, 패키지)은 원래 
 
 ### 들어가며: 한 고리에 다 넣으면 (슬라이드 5~7, `b01_one_program.py`)
 
-프로그램은 진짜로 기다리지 않습니다. 사진 한 장 처리에 걸리는 시간(0.05초)만큼 `시각` 변수를 앞으로 돌려 흉내를 냅니다. 4번째 사진에서는 일부러 `ValueError`를 냅니다.
+프로그램은 진짜로 기다리지 않습니다. 사진 한 장 처리에 걸리는 시간(0.05초)만큼 `t` 변수를 앞으로 돌려 흉내를 냅니다. 4번째 사진에서는 일부러 `ValueError`를 냅니다.
 
 직접 돌린 출력입니다(슬라이드 5, 원고와 같음).
 
@@ -123,7 +124,7 @@ ROS 안의 이름(노드, 토픽, 서비스, 파라미터, 패키지)은 원래 
 
 슬라이드가 건너뛴 계산을 적으면 이렇습니다.
 
-- 한 바퀴의 길이는 가장 느린 일의 길이입니다. 모터 명령은 사진 처리가 끝나야 나가므로 명령 간격 = 사진 처리 시간입니다.
+- 한 바퀴의 길이는 고리 안의 일을 모두 더한 시간입니다. 모터 명령은 한 바퀴에 한 번, 사진 처리가 끝난 뒤에 나가므로 명령 간격이 곧 한 바퀴의 길이입니다(슬라이드 6 "한 바퀴 시간이 곧 명령 간격"). 이 흉내에서 시간을 쓰는 일은 사진 처리뿐이라 명령 간격 = 사진 처리 시간입니다.
   $$T_{\text{명령}} = T_{\text{카메라}} = 0.05\ \text{s} \quad\Rightarrow\quad f_{\text{명령}} = \frac{1}{0.05} = 20\ \text{Hz}$$
   모터가 필요로 하는 것은 $f = 1/0.01 = 100\ \text{Hz}$입니다. 다섯 배 느립니다. 이렇게 가장 느린 단계가 전체 속도를 묶는 곳을 병목(bottleneck)이라고 합니다.
 - 멈춘 시각: $k$번째 사진 처리가 끝나는 시각은 $t_k = k \cdot T_{\text{카메라}}$입니다. 4번째 사진에서 오류가 나므로 $t_4 = 4 \times 0.05 = 0.20$초에 멈춥니다. 그 전에 명령은 $t_1, t_2, t_3$ 세 번만 나갔습니다.
@@ -138,7 +139,7 @@ ROS 안의 이름(노드, 토픽, 서비스, 파라미터, 패키지)은 원래 
 
 비유는 라디오 방송입니다. 방송국(발행자)은 누가 듣는지 모르고 정해진 주파수(토픽 이름)로 내보내고, 라디오(구독자)는 주파수만 맞추면 듣습니다. 다른 점이 하나 있습니다. 토픽은 이름에 더해 **메시지 타입**까지 같아야 이어집니다.
 
-> 직접 실행 2번(슬라이드 21): `카메라_처리_시간`을 0.02로 바꾸면? 검산 결과 0.08초에 멈추고, 명령은 [0.02, 0.04, 0.06]에 나가며 간격은 0.02초입니다. 여전히 0.01초를 못 지킵니다. 사진 처리가 0.01초보다 빨라지지 않는 한 한 고리 구조로는 풀리지 않습니다.
+> 직접 실행 2번(슬라이드 21): `CAMERA_PROCESS_TIME`을 0.02로 바꾸면? 검산 결과 0.08초에 멈추고, 명령은 [0.02, 0.04, 0.06]에 나가며 간격은 0.02초입니다. 여전히 0.01초를 못 지킵니다. 사진 처리가 0.01초 이하로 줄지 않는 한 한 고리 구조로는 풀리지 않습니다. 0.01로 바꾸면 명령이 [0.01, 0.02, 0.03]에 나가고 간격이 0.01초로 필요한 간격과 같아집니다(2026-12-08 영문판 사본으로 확인). 고리 안에 시간을 쓰는 일이 더 있으면 그 시간까지 모두 더한 한 바퀴가 0.01초 이하여야 합니다.
 
 ### 5.1 ROS 2는 무엇인가 (슬라이드 9~11)
 
@@ -166,7 +167,7 @@ ROS(Robot Operating System)는 이름과 달리 윈도우나 리눅스 같은 �
 메시지는 층을 따라 내려가며 전송됩니다(슬라이드 10).
 
 ```text
-내 노드 (첫노드.py, 배터리발행.py ...)
+내 노드 (first_node.py, battery_publisher.py ...)
   rclpy (파이썬) / rclcpp (C++)      ← 얇은 언어별 껍질
   rcl   (공통 C 라이브러리: 이름 검사, 파라미터, 시간)
   RMW   (ROS MiddleWare, 어댑터: rmw_fastrtps_cpp)
@@ -225,7 +226,7 @@ Windows에서의 순서(슬라이드 15)입니다.
 
 터미널을 하나 더 쓰려면 `docker ps`로 컨테이너 이름을 보고 `docker exec -it <이름> bash`로 **같은** 컨테이너에 들어갑니다. `docker run`을 또 하면 별개의 컨테이너가 생겨서 앞 컨테이너의 `/tmp/ws` 빌드 결과가 안 보입니다. `--rm`이라 컨테이너를 닫으면 `/src` 밖(`/tmp/ws` 등)에 만든 것은 사라지고 `/src` 안 파일만 Windows에 남습니다.
 
-환경 확인(b03) 출력입니다(원고에서 옮김. 슬라이드 17은 패키지 수 199).
+환경 확인(b03) 출력입니다(원고에서 옮김. 슬라이드 17은 패키지 수 199). 2026-12-02에 수업 컨테이너에서 돌린 영문판도 패키지 수가 199개입니다.
 
 ```text
 ROS 2 배포판: lyrical
@@ -236,55 +237,55 @@ Python 3.14.4
 
 컨테이너 안의 파이썬(3.14.4)과 NumPy(우분투가 준 2.3)는 Windows uv 환경과 **다른 파이썬**입니다. 1~4장 환경에서 깐 패키지는 컨테이너에 없습니다.
 
-### 5.2 노드와 콜백 (슬라이드 18, 19, `첫노드.py`)
+### 5.2 노드와 콜백 (슬라이드 18, 19, `first_node.py`)
 
 노드는 한 가지 일을 맡은 일꾼입니다. 일꾼이 하는 일은 대개 둘입니다. 정해진 박자마다 무언가를 하거나(센서 읽기, 모터 명령), 소식이 오면 반응합니다(메시지 처리). 두 경우 모두 "이때가 되면 이 함수를 불러 줘"라고 맡겨 두는데, 맡겨 둔 함수를 콜백(callback)이라고 합니다. 비유는 식당 진동벨입니다. 주문해 두고(콜백 등록) 자리에서 기다리면(spin) 음식이 나왔을 때 벨이 울립니다(콜백 호출). spin을 하지 않으면 벨을 두고 나간 셈이라 콜백이 불리지 않습니다.
 
-`첫노드.py`의 뼈대입니다.
+`first_node.py`의 뼈대입니다.
 
 ```python
-class 첫노드(Node):
+class FirstNode(Node):
     def __init__(self):
-        super().__init__("first_node")                      # ROS 안에서 부르는 이름
-        self.박자 = 0
-        self.타이머 = self.create_timer(0.5, self.박자_세기)  # 0.5초마다 박자_세기를 부른다
-        self.get_logger().info("노드를 시작했다")
+        super().__init__("first_node")                      # the name used inside ROS
+        self.beat = 0
+        self.timer = self.create_timer(0.5, self.count_beat)  # call count_beat every 0.5 s
+        self.get_logger().info("Node started")
 
-    def 박자_세기(self) -> None:
-        self.박자 += 1
-        self.get_logger().info(f"{self.박자}번째 박자")
-        if self.박자 == 3:
-            self.get_logger().info("세 박자를 셌으니 끝낸다")
+    def count_beat(self) -> None:
+        self.beat += 1
+        self.get_logger().info(f"Beat {self.beat}")
+        if self.beat == 3:                                   # the book counts only three beats, then stops
+            self.get_logger().info("Counted three beats, so stopping")
             rclpy.shutdown()
 
 
 def main() -> None:
     try:
-        with rclpy.init():            # 통신 준비, 블록을 나갈 때 정리
-            노드 = 첫노드()
-            rclpy.spin(노드)          # 콜백을 부르며 기다린다
+        with rclpy.init():            # set up ROS 2 communication; clean up when leaving the block
+            node = FirstNode()
+            rclpy.spin(node)          # wait, calling a callback whenever a timer fires or a message arrives
     except (KeyboardInterrupt, ExternalShutdownException):
-        pass                          # Ctrl+C나 바깥의 종료 요청은 정상 종료
+        pass                          # treat Ctrl+C or a shutdown request from outside as a normal exit
 ```
 
 실행 흐름을 시간 순서로 적으면 이렇습니다(슬라이드 19).
 
 1. `rclpy.init()`: 통신을 준비합니다. `with`를 나가면 정리합니다.
-2. `첫노드()`: `__init__`이 돌며 노드 이름을 붙이고 타이머를 등록하고 "노드를 시작했다"를 찍습니다(0.0초).
-3. `rclpy.spin(노드)`: 기다리다가 0.5초, 1.0초, 1.5초에 `박자_세기`를 부릅니다.
+2. `FirstNode()`: `__init__`이 돌며 노드 이름을 붙이고 타이머를 등록하고 "노드를 시작했다"를 찍습니다(0.0초).
+3. `rclpy.spin(node)`: 기다리다가 0.5초, 1.0초, 1.5초에 `count_beat`를 부릅니다.
 4. 1.5초의 세 번째 박자에서 `rclpy.shutdown()`이 불리면 spin이 끝나고 `ExternalShutdownException`이 나는데, `except`가 정상 종료로 받습니다.
 
 `main` 함수를 따로 둔 이유는 22차시 패키지에서 나옵니다. `setup.py`의 `entry_points`가 "모듈:main"을 실행 파일로 등록합니다.
 
 > 원고의 Q: `while True:`로 직접 고리를 돌리면 안 되나요? 타이머 하나뿐이면 됩니다. 노드는 보통 타이머 여러 개와 메시지 여러 종류를 동시에 기다리고, spin은 할 일이 생긴 콜백만 골라 불러 줍니다. 이 일을 직접 짜기는 어렵습니다.
 
-### 5.2 실행과 로그 (슬라이드 20, `책환경.sh`, `b04_run_first.sh`)
+### 5.2 실행과 로그 (슬라이드 20, `book_env.sh`, `b04_run_first.sh`)
 
-`책환경.sh`는 책의 출력이 매번 같도록 하는 설정입니다.
+`book_env.sh`는 책의 출력이 매번 같도록 하는 설정입니다.
 
 - `RCUTILS_CONSOLE_OUTPUT_FORMAT="[{severity}] [{name}]: {message}"`: 원래 로그는 `[INFO] [1792723499.124885630] [first_node]: ...`처럼 1970년부터 센 초를 찍어 실행마다 달라집니다. 이 시각을 뺍니다.
 - `RCUTILS_LOGGING_USE_STDOUT=1`, `PYTHONUNBUFFERED=1`: 로그를 print와 같은 표준 출력으로 보내고 바로 내보내서 순서가 섞이지 않게 합니다.
-- `뒤에서` 함수: 명령을 백그라운드로 띄웁니다. 스크립트 속 백그라운드 작업은 Ctrl+C 신호(SIGINT)를 무시하도록 되어 있어서, 그 설정을 풀고 띄워야 나중에 `kill -INT %1`로 Ctrl+C를 누른 것처럼 끝낼 수 있습니다. 이 파일에 정의된 함수라서 `source`한 셸에서만 씁니다(리눅스 기본 명령에는 없음).
+- `run_bg` 함수: 명령을 백그라운드로 띄웁니다. 스크립트 속 백그라운드 작업은 Ctrl+C 신호(SIGINT)를 무시하도록 되어 있어서, 그 설정을 풀고 띄워야 나중에 `kill -INT %1`로 Ctrl+C를 누른 것처럼 끝낼 수 있습니다. 이 파일에 정의된 함수라서 `source`한 셸에서만 씁니다(리눅스 기본 명령에는 없음).
 
 출력(원고와 슬라이드 20, 0.5초 간격):
 
@@ -298,7 +299,7 @@ def main() -> None:
 
 로그 한 줄은 `[수준] [노드 이름]: 내용`입니다. 로그 수준은 DEBUG < INFO < WARN < ERROR < FATAL이고 기본은 INFO 이상만 보입니다(23차시에서 다시 봄).
 
-> 직접 실행 3번(슬라이드 21): 0.2초마다, 다섯 번 세고 끝나게 고치면 로그는 몇 줄? `create_timer(0.2, ...)`, `if self.박자 == 5:`로 고치면 시작 1줄 + 박자 5줄 + 끝 1줄 = 7줄입니다(코드를 읽고 센 값. 실행하지 못함). 일찍 끝낸 사람 과제처럼 `warning`으로 바꾸면 그 줄들이 `[WARN]`으로 찍힙니다.
+> 직접 실행 3번(슬라이드 21): 0.2초마다, 다섯 번 세고 끝나게 고치면 로그는 몇 줄? `create_timer(0.2, ...)`, `if self.beat == 5:`로 고치면 시작 1줄 + 박자 5줄 + 끝 1줄 = 7줄입니다(코드를 읽고 센 값. 2026-12-02 컨테이너에서 돌려도 7줄). 일찍 끝낸 사람 과제처럼 `warning`으로 바꾸면 그 줄들이 `[WARN]`으로 찍힙니다.
 
 ### 확인 문제 (슬라이드 22)
 
@@ -308,7 +309,7 @@ def main() -> None:
 
 - Windows PowerShell에서 원고의 `"$PWD":/src`를 그대로 씀 → 경로 오류. `"${PWD}:/src"`를 씁니다.
 - `docker run`을 두 번 해서 컨테이너가 둘이 됨 → 두 번째 터미널은 `docker exec`로 엽니다.
-- Windows 파이썬으로 `python 첫노드.py` 실행 → `ModuleNotFoundError: rclpy`. rclpy는 컨테이너에만 있습니다.
+- Windows 파이썬으로 `python first_node.py` 실행 → `ModuleNotFoundError: rclpy`. rclpy는 컨테이너에만 있습니다.
 - `rclpy.spin`을 빼먹음 → 타이머를 만들어도 콜백이 한 번도 불리지 않습니다.
 - `/src` 밖에 만든 파일을 찾음 → `--rm` 컨테이너를 닫으면 사라집니다.
 
@@ -372,7 +373,7 @@ Twist의 방향 약속(REP 103, 슬라이드 28)은 2장 몸 좌표와 같습니
 
 ### 5.3 파이썬에서 메시지 다루기 (슬라이드 29, `b06_msg_python.py`)
 
-빈 메시지는 모든 칸이 0으로 시작하고, 점(`.`)으로 안쪽 칸까지 찾아 넣습니다. 만들면서 `Point(x=2.0, y=1.0)`처럼 채울 수도 있습니다. 원고 출력입니다(ROS가 없어 실행하지 못함).
+빈 메시지는 모든 칸이 0으로 시작하고, 점(`.`)으로 안쪽 칸까지 찾아 넣습니다. 만들면서 `Point(x=2.0, y=1.0)`처럼 채울 수도 있습니다. 원고 출력입니다. 2026-12-02 컨테이너 실행도 같습니다.
 
 ```text
 geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=0.3, y=0.0, z=0.0), angular=geometry_msgs.msg.Vector3(x=0.0, y=0.0, z=0.5))
@@ -383,9 +384,9 @@ geometry_msgs.msg.Point(x=2.0, y=1.0, z=0.0)
 
 마지막 줄이 중요합니다. `Float32(data=12.4)`인데 파이썬 안에서는 12.4 그대로입니다. 32비트로 바뀌는 것은 **보낼 때**입니다.
 
-### 5.3 실수 칸에 정수 1 (슬라이드 30, 31, `정수발행.py`, `b07_msg_int.sh`)
+### 5.3 실수 칸에 정수 1 (슬라이드 30, 31, `int_field_publish.py`, `b07_msg_int.sh`)
 
-`속도.linear.x = 1`(정수)을 넣고 발행합니다. 원고와 슬라이드의 출력입니다.
+`velocity.linear.x = 1`(정수)을 넣고 발행합니다. 원고와 슬라이드의 출력입니다.
 
 ```text
 ## 그냥 실행
@@ -407,7 +408,7 @@ AssertionError: The 'x' field must be of type 'float'
 
 해결: 실수 칸에는 늘 `1.0`처럼 소수점을 찍고, 계산 결과는 `float(...)`로 감쌉니다(23차시 판단 노드가 NumPy 값을 `float()`로 감싸는 이유). 개발할 때는 `ROS_PYTHON_CHECK_FIELDS=1`을 켜 두면 1단계에서 바로 파이썬 예외(`AssertionError`)로 알려 줍니다.
 
-### 5.3 Float32 반올림 (슬라이드 32, `보충_계산.py`)
+### 5.3 Float32 반올림 (슬라이드 32, `extra/extra_calcs.py`)
 
 `ros2 topic echo`로 12.4를 엿보면 `12.399999618530273`이 찍힙니다. 슬라이드가 건너뛴 단계를 채웁니다.
 
@@ -427,11 +428,11 @@ AssertionError: The 'x' field must be of type 'float'
 
 12.0과 12.5는 2진수로 끝나서($12.5 = 1100.1_2$) 오차가 없습니다. 유효숫자로 말하면 float32는 약 7자리($2^{-23} \approx 1.2\times10^{-7}$), float64는 약 16자리($2^{-52} \approx 2.2\times10^{-16}$)입니다. 소수 7자리까지 안 쓰면 Float32로 충분하고, 정밀도가 중요하면 `Float64`를 씁니다.
 
-### 5.3 발행자와 구독자 (슬라이드 33~37, `배터리발행.py`, `배터리구독.py`, `b08_battery_pubsub.sh`)
+### 5.3 발행자와 구독자 (슬라이드 33~37, `battery_publisher.py`, `battery_monitor.py`, `b08_battery_pubsub.sh`)
 
 발행 노드는 `create_publisher(Float32, "battery_voltage", 10)`로 발행자를 만들고(타입, 토픽 이름, 큐 깊이), 0.2초 타이머 콜백에서 `publish`합니다. 전압은 $12.5 - 0.2 \times \text{보낸 수}$로 12.5, 12.3, 12.1, 11.9, 11.7V를 냅니다. `get_subscription_count() == 0`이면 기다리는 줄은 책 전용 장치입니다. 듣는 이가 없을 때 보낸 메시지는 그냥 사라지므로, 책의 결과가 매번 같도록 구독자가 생길 때까지 기다립니다. 진짜 센서 노드는 그냥 보냅니다.
 
-구독 노드는 `create_subscription(Float32, "battery_voltage", self.받기, 10)`으로 같은 타입, 같은 토픽에 콜백을 맡깁니다. 구독 콜백은 받은 메시지 객체 하나를 인자로 받습니다. 12.0V보다 낮으면 `warning`으로 남깁니다.
+구독 노드는 `create_subscription(Float32, "battery_voltage", self.on_voltage, 10)`으로 같은 타입, 같은 토픽에 콜백을 맡깁니다. 구독 콜백은 받은 메시지 객체 하나를 인자로 받습니다. 12.0V보다 낮으면 `warning`으로 남깁니다.
 
 메시지 하나가 가는 길(슬라이드 36)입니다.
 
@@ -440,7 +441,7 @@ AssertionError: The 'x' field must be of type 'float'
 3. 직렬화: 객체 → 바이트, 타입 검사. 정수 1이 여기서 걸립니다.
 4. DDS 전송: 이름, 타입, QoS가 맞는 구독자에게만 갑니다. 하나라도 다르면 연결 0개입니다.
 5. 구독 쪽 대기열(큐, 깊이 10)에 쌓입니다.
-6. 구독 노드의 spin이 콜백 `받기`를 불러야 처리됩니다. spin이 다른 긴 콜백에 묶여 있으면 대기열에서 기다리며 늦어집니다(22차시 Executor).
+6. 구독 노드의 spin이 콜백 `on_voltage`를 불러야 처리됩니다. spin이 다른 긴 콜백에 묶여 있으면 대기열에서 기다리며 늦어집니다(22차시 Executor).
 
 함께 실행한 출력(원고):
 
@@ -461,7 +462,7 @@ AssertionError: The 'x' field must be of type 'float'
 
 볼 것: 다섯 개를 모두 받았고 12.0V 아래인 11.9V부터 `[WARN]`입니다. 두 노드는 코드 어디에서도 서로를 언급하지 않습니다. 스피커 경고를 더하고 싶으면 구독 노드를 하나 더 만들면 되고 발행 노드는 그대로입니다.
 
-b08 스크립트 읽는 법: `뒤에서 python3 /src/배터리구독.py > /tmp/구독.txt`로 구독 노드를 백그라운드에 띄우고, 발행 노드는 다섯 번 보내면 스스로 끝나고, `sleep 1`로 마지막 메시지가 도착할 시간을 준 뒤 `kill -INT %1 && wait`로 첫 백그라운드 작업에 Ctrl+C를 보냅니다. 직접 할 때는 터미널 둘에서 하나씩 띄우면 됩니다.
+b08 스크립트 읽는 법: `run_bg python3 /src/battery_monitor.py > /tmp/monitor.txt`로 구독 노드를 백그라운드에 띄우고, 발행 노드는 다섯 번 보내면 스스로 끝나고, `sleep 1`로 마지막 메시지가 도착할 시간을 준 뒤 `kill -INT %1 && wait`로 첫 백그라운드 작업에 Ctrl+C를 보냅니다. 직접 할 때는 터미널 둘에서 하나씩 띄우면 됩니다.
 
 ### 5.3 이름 규칙과 네임스페이스 (슬라이드 38, 39, `b09_name_rule.py`)
 
@@ -549,7 +550,7 @@ QoS는 토픽마다 정하는 전달 방식입니다. 이 장은 셋을 다룹�
 
 ### 5.4 신뢰성: 네 조합 (슬라이드 47~49, `b11_qos_reliability.py`)
 
-발행자와 구독자가 각자 신뢰성을 고르고, 네 조합을 모두 해 봅니다. 원고 출력입니다(실행하지 못함).
+발행자와 구독자가 각자 신뢰성을 고르고, 네 조합을 모두 해 봅니다. 원고 출력입니다. 2026-12-02 컨테이너 실행도 같습니다.
 
 ```text
 발행 RELIABLE    → 구독 RELIABLE   : 연결 1개, 받은 것 [0, 1, 2, 3, 4]
@@ -571,7 +572,7 @@ $$\text{연결} \iff \text{발행의 약속} \ge \text{구독의 요구} \quad (
 
 실전 함정(슬라이드 49): `create_subscription(..., 10)`처럼 숫자만 쓰면 RELIABLE입니다. 많은 카메라·라이다 드라이버는 BEST_EFFORT로 보내므로 조용히 연결이 안 됩니다. 센서 토픽은 `qos_profile_sensor_data`(BEST_EFFORT, 깊이 5)로 구독하면 어느 발행자와도 연결됩니다.
 
-`보충_계산.py`의 연결 규칙 표(직접 실행):
+`extra_calcs.py`의 연결 규칙 표(직접 실행):
 
 ```text
 ## 발행 BEST_EFFORT → 구독 BEST_EFFORT: 연결
@@ -589,7 +590,7 @@ $$\text{연결} \iff \text{발행의 약속} \ge \text{구독의 요구} \quad (
 깊이 10: 받은 것 ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 ```
 
-큐는 `KEEP_LAST N`이라 꽉 차면 가장 오래된 것부터 버립니다. $n$개를 몰아 넣으면 남는 것은 마지막 $\min(N, n)$개, 번호로는 $n - \min(N,n), \dots, n-1$입니다. 슬라이드 50은 파이썬 `deque(maxlen=3)`로 같은 일을 보입니다. 직접 실행한 `보충_계산.py`도 `['7', '8', '9']`를 냈습니다. 비유는 우편함입니다. depth는 칸 수입니다.
+큐는 `KEEP_LAST N`이라 꽉 차면 가장 오래된 것부터 버립니다. $n$개를 몰아 넣으면 남는 것은 마지막 $\min(N, n)$개, 번호로는 $n - \min(N,n), \dots, n-1$입니다. 슬라이드 50은 파이썬 `deque(maxlen=3)`로 같은 일을 보입니다. 직접 실행한 `extra_calcs.py`도 `['7', '8', '9']`를 냈습니다. 비유는 우편함입니다. depth는 칸 수입니다.
 
 언제 작게 둘까요. 위치나 센서 값처럼 최신 값만 중요한 토픽입니다. 오래된 위치로 판단하면 1장 1.4절의 "늦게 도착하는 측정" 문제가 생깁니다. 하나도 놓치면 안 되는 토픽은 크게 둡니다.
 
@@ -626,7 +627,7 @@ $$\text{연결} \iff \text{발행의 약속} \ge \text{구독의 요구} \quad (
 
 몇 초씩 걸리는 일을 서비스로 만들면 그동안 부르는 쪽이 아무 소식 없이 기다려야 합니다. 그래서 오래 걸리는 일은 액션으로 만듭니다(22차시).
 
-### 5.5 서비스 서버 (슬라이드 55, 56, `모터서버.py`)
+### 5.5 서비스 서버 (슬라이드 55, 56, `motor_server.py`)
 
 타입은 `std_srvs/srv/SetBool`입니다. `---` 한 줄 위가 요청, 아래가 응답입니다. 서비스 타입은 메시지 두 개를 묶은 것입니다.
 
@@ -637,22 +638,22 @@ bool success    # 응답
 string message
 ```
 
-서버는 `create_service(SetBool, "enable_motor", self.요청_처리)`로 서비스를 엽니다(타입, 이름, 콜백). 콜백은 요청과 **빈 응답**을 받아, 응답을 채워 돌려줍니다. 이미 그 상태면 `success=False`로 거절하고, 아니면 상태를 바꾸고 `success=True`입니다. `return 응답`을 빠뜨리면 응답이 가지 않습니다.
+서버는 `create_service(SetBool, "enable_motor", self.handle_request)`로 서비스를 엽니다(타입, 이름, 콜백). 콜백은 요청과 **빈 응답**을 받아, 응답을 채워 돌려줍니다. 이미 그 상태면 `success=False`로 거절하고, 아니면 상태를 바꾸고 `success=True`입니다. `return response`를 빠뜨리면 응답이 가지 않습니다.
 
-### 5.5 서비스 클라이언트와 future (슬라이드 57, `모터스위치.py` 수업 판)
+### 5.5 서비스 클라이언트와 future (슬라이드 57, `motor_switch.py` 수업 판)
 
 ```python
-클라이언트 = 노드.create_client(SetBool, "enable_motor")
-if not 클라이언트.wait_for_service(timeout_sec=5.0):            # 서버가 뜰 때까지
-    raise RuntimeError("enable_motor 서비스가 없다")
-for 켜기 in [True, True, False]:
-    미래 = 클라이언트.call_async(SetBool.Request(data=켜기))     # 보내고 바로 돌아온다
-    rclpy.spin_until_future_complete(노드, 미래, timeout_sec=5.0)
-    if not 미래.done():                                        # 수업 판에서 더한 부분
-        클라이언트.remove_pending_request(미래)
-        print(f"켜기={켜기!s:5s} → 5초 안에 응답이 없다")
+client = node.create_client(SetBool, "enable_motor")
+if not client.wait_for_service(timeout_sec=5.0):             # wait until the server is up
+    raise RuntimeError("no enable_motor service")
+for enable in [True, True, False]:
+    future = client.call_async(SetBool.Request(data=enable))  # send the request and return at once
+    rclpy.spin_until_future_complete(node, future, timeout_sec=5.0)
+    if not future.done():                                     # no answer within 5 s
+        client.remove_pending_request(future)                 # clean up the request we were waiting on
+        print(f"enable={enable!s:5s} -> no response within 5 s (the server is busy or dead)")
         continue
-    응답 = 미래.result()
+    response = future.result()
 ```
 
 `call_async`는 응답을 기다리지 않고 미래(future)를 바로 돌려줍니다. future는 "나중에 결과가 채워지는 상자"이고, 주문하고 받는 번호표와 같습니다. `spin_until_future_complete`가 그 상자가 채워질 때까지 노드를 돌립니다. 응답을 받아 오는 일도 spin이 하기 때문입니다. 원고 판은 시간 초과 때 `미래.result()`가 `None`이라 `None.success`에서 `AttributeError`가 났고, 수업 판은 `done()`을 확인해서 다음 요청으로 넘어갑니다.
@@ -691,13 +692,13 @@ std_srvs.srv.SetBool_Response(success=True, message='모터를 켰다')
 
 원고에 따르면 타이머 콜백 안에서 `call(..., timeout_sec=3.0)`을 부르면 서버가 멀쩡한데도 3초 뒤 `TimeoutError`가 납니다. 해결은 둘입니다. 콜백 안에서는 `call_async`를 쓰고 결과는 `future.add_done_callback(...)`으로 받거나, 22차시의 콜백 그룹과 다중 스레드 실행기를 씁니다. `call()`은 콜백 밖에서, spin이 다른 스레드에서 돌고 있을 때만 씁니다. 비유는 직원이 한 명뿐인 가게입니다. 그 직원이 계산대에서 음식이 나오기만 기다리면 음식을 만들 사람이 없습니다.
 
-### 5.6 파라미터 (슬라이드 60~62, `속도제한노드.py`, `b14_param_cli.sh`)
+### 5.6 파라미터 (슬라이드 60~62, `speed_limiter.py`, `b14_param_cli.sh`)
 
 1장의 이득 1.5, 최대 속도 0.5m/s 같은 숫자를 코드에서 꺼내 노드 밖 손잡이로 만듭니다.
 
 - `declare_parameter("max_speed", 0.5)`: 이름과 기본값을 선언합니다. **기본값의 타입이 곧 파라미터의 타입**입니다. 0.5를 줬으니 실수(double)입니다.
 - `get_parameter("max_speed").value`: 지금 값을 읽습니다.
-- `add_on_set_parameters_callback(검사)`: 값이 바뀌기 **직전**에 불릴 검사 함수입니다. `SetParametersResult(successful=False, reason=...)`를 돌려주면 바뀌지 않고 이유가 명령줄까지 전해집니다. 이 노드는 $0 < \text{max\_speed} \le 1.0$만 받습니다.
+- `add_on_set_parameters_callback(self.validate_parameters)`: 값이 바뀌기 **직전**에 불릴 검사 함수입니다. `SetParametersResult(successful=False, reason=...)`를 돌려주면 바뀌지 않고 이유가 명령줄까지 전해집니다. 이 노드는 $0 < \text{max\_speed} \le 1.0$만 받습니다.
 
 `ros2 param set`을 하면 일어나는 일(슬라이드 61):
 
@@ -737,7 +738,7 @@ rclpy.exceptions.InvalidParameterValueException: Invalid parameter value (2.0) f
 
 - `--ros-args -p max_speed:=0.3`으로 띄우며 값을 줬고, 로그의 첫 줄을 보면 시작 값도 검사 함수를 거쳤습니다.
 - `param list`에는 선언한 둘 말고 `use_sim_time`(22차시)과 `start_type_description_service`가 있습니다. 모든 노드의 기본 파라미터입니다.
-- `param dump`는 지금 값을 YAML로 꺼냅니다. 저장해 두고 `--ros-args --params-file 설정.yaml`로 같은 설정으로 띄웁니다.
+- `param dump`는 지금 값을 YAML로 꺼냅니다. 저장해 두고 `--ros-args --params-file params.yaml`로 같은 설정으로 띄웁니다.
 - 마지막 줄: 시작할 때 2.0을 주자 노드가 아예 뜨지 않았습니다. 검사 함수를 `declare_parameter`보다 **먼저** 걸었기 때문입니다. 순서를 바꾸면 시작 값은 검사를 거치지 않아 2.0m/s로 시작해 버립니다(원고가 실제로 바꿔 확인했다고 적음). 안전에 관계된 값은 검사부터 걸고 선언합니다.
 
 ### 직접 실행과 확인 문제 (슬라이드 63, 64)
@@ -748,7 +749,7 @@ rclpy.exceptions.InvalidParameterValueException: Invalid parameter value (2.0) f
 
 - 센서 토픽을 숫자 10(RELIABLE)으로 구독 → 오류 없이 메시지가 안 옴. `qos_profile_sensor_data`를 씁니다.
 - 늦게 띄운 노드가 지도를 못 받음 → 발행과 구독 **둘 다** TRANSIENT_LOCAL이어야 합니다.
-- 서비스 콜백에서 `return 응답`을 빠뜨림 → 클라이언트가 응답을 못 받습니다.
+- 서비스 콜백에서 `return response`를 빠뜨림 → 클라이언트가 응답을 못 받습니다.
 - 콜백 안에서 `client.call()` → 교착. `call_async`를 씁니다.
 - 시간 초과 뒤 `future.result()`를 그냥 씀 → `None`. `done()`부터 확인합니다.
 - 실수 파라미터에 명령줄로 `1`을 줌 → 정수라 타입 검사에서 거절됩니다. `1.0`으로 씁니다.
@@ -768,7 +769,7 @@ Quality of service, Remote procedure call, Futures and promises, Deadlock (compu
 
 ### 5.7 Executor: 콜백을 부르는 객체 (슬라이드 67~69, `b15_executor.py`)
 
-`rclpy.spin(노드)`는 속으로 `SingleThreadedExecutor`를 만들어 씁니다. 실행기는 준비된 콜백을 골라 스레드(thread, 한 프로그램 안에서 동시에 도는 일의 줄기)에서 실행합니다. 기본은 스레드 하나라서 콜백을 하나씩 차례로 부릅니다. 비유: 콜백은 할 일, 스레드는 직원, 실행기는 일을 나눠 주는 관리자입니다.
+`rclpy.spin(node)`는 속으로 `SingleThreadedExecutor`를 만들어 씁니다. 실행기는 준비된 콜백을 골라 스레드(thread, 한 프로그램 안에서 동시에 도는 일의 줄기)에서 실행합니다. 기본은 스레드 하나라서 콜백을 하나씩 차례로 부릅니다. 비유: 콜백은 할 일, 스레드는 직원, 실행기는 일을 나눠 주는 관리자입니다.
 
 실험: 한 노드에 0.01초마다 도는 모터 타이머와, 0.5초마다 돌며 한 번에 0.2초 걸리는(`time.sleep(0.2)`) 카메라 타이머를 넣고, 2초 동안 모터 콜백 사이의 가장 긴 간격을 잽니다. 원고 출력:
 
@@ -783,7 +784,7 @@ MultiThreadedExecutor : 모터 고리의 가장 긴 간격 0.0초
 - 놓친 모터 호출 수: 2초 동안 이상적으로는 $2 / 0.01 = 200$번입니다. 카메라가 0.5, 1.0, 1.5초에 세 번 돌며 매번 약 $0.2 / 0.01 = 20$번을 막으니 $200 - 3 \times 20 = 140$번쯤입니다. 슬라이드 70의 실측은 143번입니다.
 - 스레드 둘 + 서로 다른 콜백 그룹: 카메라는 다른 스레드가 맡아 모터가 끊기지 않습니다. 실측 198번, 가장 긴 간격 0.017초(`.1f`로 찍어 0.0초)입니다.
 
-`보충_계산.py`의 실행기 흉내(1ms 칸마다 누가 스레드를 잡고 있나만 따라가는 단순 모델, 직접 실행):
+`extra_calcs.py`의 실행기 흉내(1ms 칸마다 누가 스레드를 잡고 있나만 따라가는 단순 모델, 직접 실행):
 
 ```text
 ## Executor 스레드 1개, 그룹 안 나눔: 모터 가장 긴 간격 0.21초
@@ -847,7 +848,7 @@ $$2^{30} \times 2^{-52} = 2^{-22} \approx 2.4 \times 10^{-7}\ \text{s} \approx 2
 
 `/clock`에 0.1초씩 늘어나는 시각을 35번 보냈더니 1초 타이머가 시뮬레이션 시각 1.0, 2.0, 3.0초에 정확히 불렸습니다. 진짜로 흐른 시간과는 상관없습니다. `use_sim_time`을 켜지 않은 시계 노드는 벽시계를 씁니다. 주의: `/clock`을 보내는 노드가 없으면 시계가 0에 멈춰 타이머가 영영 안 불립니다. 진짜 로봇으로 옮길 때는 `use_sim_time`만 끕니다. 수업 판은 `from rclpy.executors import SingleThreadedExecutor`를 명시적으로 가져오게 고쳤습니다.
 
-### 5.8 패키지 (슬라이드 77~79, `패키지만들기.sh`, `b18_package.sh`)
+### 5.8 패키지 (슬라이드 77~79, `make_package.sh`, `b18_package.sh`)
 
 노드가 늘고 남과 나누려면 "어디 있고, 무엇에 기대고, 어떻게 실행하는가"를 정한 묶음이 필요합니다. 그것이 패키지(package)입니다. 여러 패키지를 모은 폴더가 작업 공간(workspace), 빌드 도구가 colcon, 파이썬 노드 패키지의 빌드 방식이 ament_python입니다.
 
@@ -859,17 +860,17 @@ $$2^{30} \times 2^{-52} = 2^{-22} \approx 2.4 \times 10^{-7}\ \text{s} \approx 2
 │     ├─ setup.py            파이썬 쪽 설치 방법(entry_points)
 │     ├─ setup.cfg
 │     ├─ resource/battery_demo   "여기 이런 패키지가 있다"는 빈 표시 파일
-│     └─ battery_demo/       파이썬 폴더: __init__.py, 배터리발행.py, 배터리구독.py
+│     └─ battery_demo/       파이썬 폴더: __init__.py, battery_publisher.py, battery_monitor.py
 ├─ build/                    빌드 중간물
 ├─ install/                  설치된 결과
 └─ log/                      빌드 기록
 ```
 
-`패키지_만들기` 함수가 하는 네 단계입니다.
+`make_package` 함수가 하는 네 단계입니다.
 
 1. `ros2 pkg create <이름> --build-type ament_python --dependencies rclpy std_msgs geometry_msgs`로 뼈대를 만듭니다.
 2. 노드 파일을 패키지 이름과 같은 안쪽 폴더에 복사합니다.
-3. `setup.py`를 새로 씁니다. 핵심은 `entry_points`의 `console_scripts` 한 줄입니다. `'battery_publisher = battery_demo.배터리발행:main'`은 "`battery_publisher`를 부르면 `battery_demo` 패키지의 `배터리발행` 모듈에 있는 `main`을 실행하라"는 뜻입니다. 노드 파일마다 `main`을 둔 이유입니다.
+3. `setup.py`를 새로 씁니다. 핵심은 `entry_points`의 `console_scripts` 한 줄입니다. `'battery_publisher = battery_demo.battery_publisher:main'`은 "`battery_publisher`를 부르면 `battery_demo` 패키지의 `battery_publisher` 모듈에 있는 `main`을 실행하라"는 뜻입니다. 노드 파일마다 `main`을 둔 이유입니다.
 4. 작업 공간 맨 위에서 `colcon build --packages-select <이름>`, 그다음 `source /tmp/ws/install/setup.bash`로 새 패키지를 이 셸에 알립니다.
 
 빌드 뒤에는 어느 폴더에서든 `ros2 run battery_demo battery_monitor`로 띄웁니다. 원고 출력의 마지막 줄 `[ros2run]: Received signal: Interrupt`는 `ros2 run`이 Ctrl+C를 받아 노드에 전했다는 알림입니다.
@@ -899,33 +900,36 @@ $$2^{30} \times 2^{-52} = 2^{-22} \approx 2.4 \times 10^{-7}\ \text{s} \approx 2
 
 그래서 `send_goal_async`의 future는 "받았나", `get_result_async`의 future는 "최종 결과"입니다. 피드백과 상태는 토픽이라 여러 번 옵니다.
 
-### 5.9 액션 타입 만들기 (슬라이드 82, `인터페이스패키지.sh`)
+### 5.9 액션 타입 만들기 (슬라이드 82, `interface_package.sh`)
 
-```text
+```action
 # action/MoveTo.action
-float64 x          # 목표: 어디로 갈까
+# Goal: where to go
+float64 x
 float64 y
 ---
-float64 error      # 결과: 끝났을 때 목표까지 남은 거리(m)
+# Result: distance left to the goal when finished (m)
+float64 error
 ---
-float64 remaining  # 피드백: 지금 남은 거리(m)
+# Feedback along the way: distance left now (m)
+float64 remaining
 ```
 
 순서 주의: 파일 안의 순서는 목표 → 결과 → 피드백입니다. 일이 일어나는 순서(목표 → 피드백 → 결과)와 다릅니다. 메시지·서비스·액션 타입은 이 정의에서 파이썬과 C++ 코드를 만들어 내야 해서 ament_cmake 방식의 인터페이스 패키지로 빌드합니다. `CMakeLists.txt`의 `rosidl_generate_interfaces`가 코드를 만들고, `package.xml`의 `member_of_group rosidl_interface_packages`가 인터페이스 패키지라고 알립니다. 빌드 뒤 `from robot_interfaces.action import MoveTo`로 씁니다.
 
-### 5.9 액션 서버 (슬라이드 83, 84, 87, `이동서버.py` 수업 판)
+### 5.9 액션 서버 (슬라이드 83, 84, 87, `move_server.py` 수업 판)
 
-1장의 `점로봇.py`를 복사해 `움직이기`를 가져다 씁니다. 주기 0.1초, 이득 1.5, 최대 거리 5.0m, 시간은 10배 빠르게(`time.sleep(주기 / 10)`) 흘립니다.
+1장의 `pointbot.py`를 복사해 `move`를 가져다 씁니다. 주기 0.1초, 이득 1.5, 최대 거리 5.0m, 시간은 10배 빠르게(`time.sleep(PERIOD / 10)`) 흘립니다.
 
-- `goal_callback = 목표_검사`: 지금 위치에서 목표까지 거리가 5m 이하면 ACCEPT, 아니면 REJECT.
-- `execute_callback = 실행`: 최대 100걸음(10초) 동안, 걸음마다 `is_cancel_requested`를 확인해 취소면 `canceled()`, 아니면 한 걸음 움직이고, 10걸음(1초)마다 `publish_feedback`, 남은 거리가 허용 오차 0.01m 아래면 멈춥니다.
+- `goal_callback=self.check_goal`: 지금 위치에서 목표까지 거리가 5m 이하면 ACCEPT, 아니면 REJECT.
+- `execute_callback=self.execute`: 최대 100걸음(10초) 동안, 걸음마다 `is_cancel_requested`를 확인해 취소면 `canceled()`, 아니면 한 걸음 움직이고, 10걸음(1초)마다 `publish_feedback`, 남은 거리가 허용 오차 0.01m 아래면 멈춥니다.
 - `cancel_callback`: 취소 요청을 늘 받습니다.
 - 수업 판의 끝부분: 허용 오차 안에 들어왔을 때만 `succeed()`, 100걸음을 다 쓰고도 못 닿으면 `abort()`. 원고 판은 무조건 `succeed()`였습니다.
-- `rclpy.spin(이동서버(), executor=MultiThreadedExecutor())`: 실행 콜백이 도는 동안 취소 요청을 받는 것도 콜백입니다. 스레드가 하나면 실행 콜백이 끝날 때까지 취소를 처리하지 못합니다. 그래서 액션 서버는 늘 다중 스레드로 돌립니다.
+- `rclpy.spin(MoveServer(), executor=MultiThreadedExecutor())`: 실행 콜백이 도는 동안 취소 요청을 받는 것도 콜백입니다. 스레드가 하나면 실행 콜백이 끝날 때까지 취소를 처리하지 못합니다. 그래서 액션 서버는 늘 다중 스레드로 돌립니다.
 
-### 5.9 실행 결과 (슬라이드 85, `b19_action.sh`, `이동클라이언트.py`)
+### 5.9 실행 결과 (슬라이드 85, `b19_action.sh`, `move_client.py`)
 
-원고 출력입니다. 같은 계산을 ROS 없이 다시 해서(검산 스크립트, 1장 `움직이기` 사용) 숫자가 모두 같음을 확인했습니다.
+원고 출력입니다. 같은 계산을 ROS 없이 다시 해서(검산 스크립트, 1장 `move` 사용) 숫자가 모두 같음을 확인했습니다.
 
 ```text
 목표 (2.0, 1.0) → 받아들여짐
@@ -948,7 +952,7 @@ float64 remaining  # 피드백: 지금 남은 거리(m)
 
 ### 5.9 피드백 숫자는 어디서 나오나 (슬라이드 86)
 
-판단은 $v = K e$이지만 `움직이기`가 속도 크기를 $v_{\max} = 0.5$ m/s로 자릅니다(포화, clip). 방향은 그대로이니 로봇은 목표를 향해 곧게 갑니다. 한 걸음의 이동은 $\min(K e_k, v_{\max})\,T$이므로 두 구간이 생깁니다.
+판단은 $v = K e$이지만 `move`가 속도 크기를 $v_{\max} = 0.5$ m/s로 자릅니다(포화, clip). 방향은 그대로이니 로봇은 목표를 향해 곧게 갑니다. 한 걸음의 이동은 $\min(K e_k, v_{\max})\,T$이므로 두 구간이 생깁니다.
 
 - 멀 때: $K e_k > v_{\max}$, 즉 $e_k > v_{\max}/K = 0.5/1.5 = 0.333$m면 한 걸음에 $v_{\max} T = 0.05$m씩 줄어듭니다.
   $$e_{k+1} = e_k - 0.05$$
@@ -996,15 +1000,15 @@ Thread (computing), Event loop, Unix time, Double-precision floating-point forma
 
 노드가 셋만 돼도 터미널 셋을 열고 각각 `source`하고 파라미터를 붙여 띄우기가 번거롭습니다. launch 파일로 한 번에 띄웁니다. 그리고 이 장의 목표인 실습을 합니다. 1장의 점 로봇을 감지·판단·행동 세 노드로 나눠도 같은 답이 나오는지 확인하고, 판단 노드의 이득 하나만 바꿔 로봇의 성격을 비교합니다. 마지막으로 로그 수준과 녹화(`ros2 bag`)로 지난 일을 다시 보는 법을 익힙니다.
 
-### 5.10 launch 파일 (슬라이드 92, 93, `배터리_launch.py`, `b20_launch.sh`)
+### 5.10 launch 파일 (슬라이드 92, 93, `battery_launch.py`, `b20_launch.sh`)
 
 ```python
 def generate_launch_description() -> LaunchDescription:
-    노드들 = []
-    for 로봇 in ["robot1", "robot2"]:                 # 같은 노드를 이름공간만 바꿔 두 벌
-        노드들.append(Node(package="battery_demo", executable="battery_monitor", namespace=로봇, output="screen"))
-        노드들.append(Node(package="battery_demo", executable="battery_publisher", namespace=로봇, output="screen"))
-    return LaunchDescription(노드들)
+    nodes = []
+    for robot in ["robot1", "robot2"]:               # start two copies of the same nodes, changing only the namespace
+        nodes.append(Node(package="battery_demo", executable="battery_monitor", namespace=robot, output="screen"))
+        nodes.append(Node(package="battery_demo", executable="battery_publisher", namespace=robot, output="screen"))
+    return LaunchDescription(nodes)
 ```
 
 - launch 파일은 파이썬 파일이고 `generate_launch_description` 함수가 있어야 합니다. 이 함수가 띄울 것들의 목록(`LaunchDescription`)을 돌려주면 `ros2 launch`가 모두 띄우고 함께 끝냅니다.
@@ -1033,11 +1037,11 @@ def generate_launch_description() -> LaunchDescription:
 
 | 노드 | 맡은 일 | 받는 토픽 | 보내는 토픽 | 1장의 무엇 |
 |---|---|---|---|---|
-| `position_sensor` | 감지 | `true_position` | `measured_position` | `위치_재기` (잡음 `noise`) |
-| `judge` | 판단 | `measured_position` | `cmd_vel` | `이득 * (목표 - 잰_위치)` |
-| `simulator` | 행동과 진짜 세상 | `cmd_vel` | `true_position` | `움직이기` (미끄러짐 `slip`) |
+| `position_sensor` | 감지 | `true_position` | `measured_position` | `measure_position` (잡음 `noise`) |
+| `judge` | 판단 | `measured_position` | `cmd_vel` | `gain * (goal - measured)` |
+| `simulator` | 행동과 진짜 세상 | `cmd_vel` | `true_position` | `move` (미끄러짐 `slip`) |
 
-토픽 타입은 셋 다 머리말이 있는 것(`PointStamped`, `TwistStamped`)입니다. 판단 노드가 진짜 위치를 볼 방법이 아예 없다는 점이 1장보다 분명해졌습니다. 진짜 로봇에서는 시뮬레이터 자리에 모터 드라이버와 센서 드라이버 노드를 끼웁니다. 속도 제한(0.5 m/s)은 시뮬레이터의 `움직이기` 안에 있습니다. 판단 노드에는 없습니다. 모터가 낼 수 있는 속도의 한계는 몸의 성질이기 때문입니다.
+토픽 타입은 셋 다 머리말이 있는 것(`PointStamped`, `TwistStamped`)입니다. 판단 노드가 진짜 위치를 볼 방법이 아예 없다는 점이 1장보다 분명해졌습니다. 진짜 로봇에서는 시뮬레이터 자리에 모터 드라이버와 센서 드라이버 노드를 끼웁니다. 속도 제한(0.5 m/s)은 시뮬레이터의 `move` 안에 있습니다. 판단 노드에는 없습니다. 모터가 낼 수 있는 속도의 한계는 몸의 성질이기 때문입니다.
 
 ### 5.11 록스텝: 결과가 매번 같도록 (슬라이드 95)
 
@@ -1045,23 +1049,24 @@ def generate_launch_description() -> LaunchDescription:
 
 1. 시뮬레이터가 지금 위치를 `true_position`으로 알립니다. `stamp`에 시뮬레이션 시각 $t_k = k \cdot T$(나노초 정수)를 적습니다.
 2. 센서 노드가 잡음을 섞어 `measured_position`으로 보냅니다. 머리말은 그대로 복사하니 `stamp`도 $t_k$입니다.
-3. 판단 노드가 `cmd_vel`을 보냅니다. `명령.header.stamp = 잰.header.stamp`로 "어느 측정을 보고 낸 명령인지"를 표시합니다.
+3. 판단 노드가 `cmd_vel`을 보냅니다. `command.header.stamp = measured.header.stamp`로 "어느 측정을 보고 낸 명령인지"를 표시합니다.
 4. 시뮬레이터는 `stamp`가 지금 시각 $t_k$와 같은 명령만 받아 한 걸음 가고 $k \to k+1$. 다른 것은 지난 걸음에 대한 명령이라 버립니다.
 5. 80걸음을 채우면 CSV를 쓰고 `rclpy.shutdown()`. launch의 `on_exit=Shutdown()`이 나머지 노드도 끝냅니다.
 
-난수도 고정합니다. 잡음은 `np.random.default_rng([씨앗, stamp 나노초])`, 미끄러짐은 `np.random.default_rng([7, 걸음])`이라 같은 걸음은 늘 같은 값입니다. `멈췄으면_다시_알리기` 타이머(0.5초)는 막 연결될 때 첫 메시지가 사라지면 지금 위치를 다시 알리는 장치입니다. 같은 걸음을 두 번 알려도 그 시각의 명령은 한 번만 받고 잡음도 같으니 결과는 그대로입니다. 수업 판은 여기에 `start_wait`(첫 걸음 전에 더 기다릴 초)를 더했습니다. 녹화기가 토픽에 다 붙기 전에 80걸음이 순식간에 끝나 버리는 것을 막으려는 것입니다.
+난수도 고정합니다. 잡음은 `np.random.default_rng([self.seed, Time.from_msg(true_msg.header.stamp).nanoseconds])`, 미끄러짐은 `np.random.default_rng([7, step])`이라 같은 걸음은 늘 같은 값입니다. `republish_if_stalled` 타이머(0.5초)는 막 연결될 때 첫 메시지가 사라지면 지금 위치를 다시 알리는 장치입니다. 같은 걸음을 두 번 알려도 그 시각의 명령은 한 번만 받고 잡음도 같으니 결과는 그대로입니다. 수업 판은 여기에 `start_wait`(첫 걸음 전에 더 기다릴 초)를 더했습니다. 녹화기가 토픽에 다 붙기 전에 80걸음이 순식간에 끝나 버리는 것을 막으려는 것입니다.
 
-강사 보충 `록스텝_재현.py`는 이 계산을 같은 순서, 같은 씨앗으로 한 프로세스에서 합니다. ROS 없이 돌고, 책의 숫자와 한 자리도 다르지 않습니다(직접 실행해 확인).
+강사 보충 `lockstep_replay.py`는 이 계산을 같은 순서, 같은 씨앗으로 한 프로세스에서 합니다. ROS 없이 돌고, 책의 숫자와 한 자리도 다르지 않습니다(직접 실행해 확인).
 
-### 5.11 판단 노드와 launch 인자 (슬라이드 96, 98, `판단노드.py`, `점로봇_launch.py`)
+### 5.11 판단 노드와 launch 인자 (슬라이드 96, 98, `judge_node.py`, `point_robot_launch.py`)
 
 판단 노드는 콜백마다 `gain`과 `goal` 파라미터를 새로 읽습니다. 그래서 도는 중에 `ros2 param set /judge gain 4.0`으로 바꾸면 다음 판단부터 반영됩니다. NumPy 계산 결과는 `float(...)`로 감싸 넣습니다(20차시의 실수 칸 함정).
 
-launch 파일은 인자 넷(`gain`, `noise`, `slip`, `record`, 수업 판은 `start_wait`까지 다섯)을 `DeclareLaunchArgument`로 선언하고, `ros2 launch /src/점로봇_launch.py gain:=4.0`처럼 바꿉니다. `--show-args`를 붙이면 받을 수 있는 인자 목록이 나옵니다. 함정이 하나 있습니다. launch 인자는 글자로 들어오는데, `gain:=2`처럼 소수점 없이 적으면 정수 2가 되어 실수 파라미터 `gain`과 타입이 맞지 않습니다. 그대로 넘기면 판단 노드가 `declare_parameter`에서 오류를 내고 죽습니다(원고). 그래서 `실수_인자`로 감싸 늘 실수로 넘깁니다.
+launch 파일은 인자 넷(`gain`, `noise`, `slip`, `record`, 수업 판은 `start_wait`까지 다섯)을 `DeclareLaunchArgument`로 선언하고, `ros2 launch /src/point_robot_launch.py gain:=4.0`처럼 바꿉니다. `--show-args`를 붙이면 받을 수 있는 인자 목록이 나옵니다. 함정이 하나 있습니다. launch 인자는 글자로 들어오는데, `gain:=2`처럼 소수점 없이 적으면 정수 2가 되어 실수 파라미터 `gain`과 타입이 맞지 않습니다. 그대로 넘기면 판단 노드가 `declare_parameter`에서 오류를 내고 죽습니다(원고). 그래서 `float_arg`로 감싸 늘 실수로 넘깁니다.
 
 ```python
-def 실수_인자(이름: str) -> ParameterValue:
-    return ParameterValue(LaunchConfiguration(이름), value_type=float)
+def float_arg(name: str) -> ParameterValue:
+    """Pass text from the command line on as a float parameter (written as an integer, like gain:=2, it still becomes 2.0)."""
+    return ParameterValue(LaunchConfiguration(name), value_type=float)
 ```
 
 `on_exit=Shutdown()`은 시뮬레이터가 끝나면 모두 끝내라는 뜻입니다.
@@ -1085,7 +1090,7 @@ def 실수_인자(이름: str) -> ParameterValue:
 $$\Delta x = 0.5 \times \frac{2}{\sqrt 5} = 0.447, \qquad \Delta y = 0.5 \times \frac{1}{\sqrt 5} = 0.224$$
 씩 갑니다. 1, 2, 3초의 숫자가 정확히 그 배수입니다. 4초째에 0.333m 안으로 들어와 0.85배씩 줄어드는 곡선 구간으로 넘어갑니다. 감지·판단·행동을 세 프로세스로 쪼개고 한 걸음에 메시지가 세 번씩 오갔지만, 계산은 똑같이 이어졌습니다.
 
-### 5.11 이득과 응답: 이산 비례 제어 (슬라이드 97, `보충_계산.py`)
+### 5.11 이득과 응답: 이산 비례 제어 (슬라이드 97, `extra/extra_calcs.py`)
 
 속도 제한이 걸리지 않는 구간에서 식을 세웁니다. 위치 $p$, 목표 $g$, 오차 $e = g - p$라 하면
 
@@ -1103,11 +1108,11 @@ $$\Delta x = 0.5 \times \frac{2}{\sqrt 5} = 0.447, \qquad \Delta y = 0.5 \times 
 | 1 ~ 2 | $-1 < r < 0$ | 넘치며(부호가 바뀌며) 수렴 | $K = 12 \to r = -0.2$ |
 | 2 초과 | $r < -1$ | 발산 | $K = 21 \to r = -1.1$ |
 
-`보충_계산.py`의 첫 줄(직접 실행): `1 - K·T = 0.85 / 차분히 수렴`. 실제 로봇은 최대 속도 0.5 m/s가 한 걸음을 0.05m로 묶어서 $K = 21$이라도 끝없이 멀어지지는 않습니다(슬라이드 97).
+`extra_calcs.py`의 첫 줄(직접 실행): `1 - K·T = 0.85 / 차분히 수렴`. 실제 로봇은 최대 속도 0.5 m/s가 한 걸음을 0.05m로 묶어서 $K = 21$이라도 끝없이 멀어지지는 않습니다(슬라이드 97).
 
 ### 5.11 이득 바꿔 보기 (슬라이드 100~102, `b22_practice_gains.sh`, `b23_practice_plot_host.py`)
 
-잡음 0.02m, 미끄러짐 0.2에서 판단 노드의 이득만 0.5, 1.5, 12로 바꿉니다. 다른 노드는 손대지 않고 launch 인자 하나만 바꿉니다. 원고 출력(b22의 마지막 위치, b23의 세 숫자)과 `록스텝_재현.py` 직접 실행 결과가 같습니다.
+잡음 0.02m, 미끄러짐 0.2에서 판단 노드의 이득만 0.5, 1.5, 12로 바꿉니다. 다른 노드는 손대지 않고 launch 인자 하나만 바꿉니다. 원고 출력(b22의 마지막 위치, b23의 세 숫자)과 `lockstep_replay.py` 직접 실행 결과가 같습니다.
 
 ```text
 이득  0.5: 마지막 위치 [1.908 0.995], 8초 뒤 0.092m, 마지막 2초 평균 0.146m, 가장 멀 때 0.217m
@@ -1115,7 +1120,7 @@ $$\Delta x = 0.5 \times \frac{2}{\sqrt 5} = 0.447, \qquad \Delta y = 0.5 \times 
 이득 12.0: 마지막 위치 [2.021 1.001], 8초 뒤 0.021m, 마지막 2초 평균 0.023m, 가장 멀 때 0.043m
 ```
 
-(위 세 줄은 `록스텝_재현.py`의 출력 모양입니다. 원고에서는 b22와 b23이 따로 찍습니다.)
+(위 세 줄은 `lockstep_replay.py`의 출력 모양입니다. 원고에서는 b22와 b23이 따로 찍습니다.)
 
 - 이득 0.5: 굼뜹니다. $r = 0.95$라 한 걸음에 5%만 줄어서 8초가 지나도 0.092m가 남았습니다.
 - 이득 1.5: 1장에서 쓴 값. 5초 남짓에 목표 근처에 와서 마지막 2초 평균 0.013m 안에 머뭅니다.
@@ -1125,7 +1130,7 @@ $$\Delta x = 0.5 \times \frac{2}{\sqrt 5} = 0.447, \qquad \Delta y = 0.5 \times 
 $$e_{k+1} = (1 - KT)\,e_k + KT\,n_k = r\,e_k + KT\,n_k$$
 입니다. 충분히 오래 지나 $e$의 분산이 일정해지면 양변의 분산이 같아야 하므로 $\mathrm{Var}(e) = r^2\,\mathrm{Var}(e) + (KT)^2 \sigma^2$, 정리하면
 $$\sigma_e = \frac{KT\,\sigma}{\sqrt{1 - r^2}}$$
-입니다(축마다, 미끄러짐과 속도 제한은 무시). $K = 1.5$면 $0.15 \times 0.02 / \sqrt{1 - 0.85^2} = 0.0057$m, $K = 12$면 $1.2 \times 0.02 / \sqrt{1 - 0.04} = 0.0245$m로 네 배 넘게 커집니다. 검산(이 노트용, `록스텝_재현.py`를 미끄러짐 0으로 씨앗 200개 돌려 마지막 1초의 표준 편차): $K = 1.5$는 0.0058/0.0056m, $K = 6$은 0.0130/0.0134m(식 0.0131)로 식과 맞았습니다. $K = 12$는 0.020m로 식보다 작았는데, $K\,|e - n|$이 0.5 m/s를 넘는 걸음에서 속도 제한이 걸리기 때문입니다.
+입니다(축마다, 미끄러짐과 속도 제한은 무시). $K = 1.5$면 $0.15 \times 0.02 / \sqrt{1 - 0.85^2} = 0.0057$m, $K = 12$면 $1.2 \times 0.02 / \sqrt{1 - 0.04} = 0.0245$m로 네 배 넘게 커집니다. 검산(이 노트용, `lockstep_replay.py`를 미끄러짐 0으로 씨앗 200개 돌려 마지막 1초의 표준 편차): $K = 1.5$는 0.0058/0.0056m, $K = 6$은 0.0130/0.0134m(식 0.0131)로 식과 맞았습니다. $K = 12$는 0.020m로 식보다 작았는데, $K\,|e - n|$이 0.5 m/s를 넘는 걸음에서 속도 제한이 걸리기 때문입니다.
 
 이득을 더 촘촘히 바꿔 본 결과(슬라이드 101의 주장 "이 설정에서는 이득 2~3 근처가 가장 좋았다"를 같은 방법으로 다시 계산, 직접 실행):
 
@@ -1137,11 +1142,11 @@ $$\sigma_e = \frac{KT\,\sigma}{\sqrt{1 - r^2}}$$
 
 `b23_practice_plot_host.py`는 컨테이너가 `/src`에 남긴 CSV 세 개를 Windows 쪽 uv 환경에서 읽어 그립니다(컨테이너 이미지에는 matplotlib이 없음). 로봇 쪽 컴퓨터는 기록만 하고 분석은 내 컴퓨터에서 하는 나눔입니다. 수업 판은 글꼴을 운영 체제별로 고릅니다.
 
-### 5.12 로그 수준 (슬라이드 103, 104, `로그노드.py`, `b24_log_levels.sh`)
+### 5.12 로그 수준 (슬라이드 103, 104, `log_node.py`, `b24_log_levels.sh`)
 
-로그 수준은 DEBUG < INFO < WARN < ERROR < FATAL이고 기본은 INFO 이상만 보입니다. `로그노드.py`는 0.2초마다 전압을 재며(12.60V에서 한 번에 0.08V씩 20번) 네 수준으로 찍습니다.
+로그 수준은 DEBUG < INFO < WARN < ERROR < FATAL이고 기본은 INFO 이상만 보입니다. `log_node.py`는 0.2초마다 전압을 재며(12.60V에서 한 번에 0.08V씩 20번) 네 수준으로 찍습니다.
 
-- `info("배터리 감시 시작", once=True)`: 처음 한 번만.
+- `info("Battery monitoring started", once=True)`: 처음 한 번만.
 - `debug(...)`: 잴 때마다. 기본 설정에서는 안 보입니다.
 - `warning(..., throttle_duration_sec=0.5)`: 11.8V 아래. 0.5초에 한 번까지만.
 - `error(...)`: 11.2V 아래.
@@ -1168,30 +1173,30 @@ $k = 10$은 정확히 11.80V라 `< 11.8`이 아닙니다. 경고 분기는 7번 
 [ERROR] [battery_logger]: 11.08V, 곧 꺼진다. 바로 멈춰야 한다
 ```
 
-`battery_logger`만 DEBUG로 낮추면 DEBUG 20 + INFO 1 + WARN 3 + ERROR 2 = 26줄입니다. 이름 없이 `debug`를 주면 ROS 2 자신의 로그(rcl 115줄, rmw_fastrtps_cpp 28줄 등)까지 쏟아져 전체 176줄이 됩니다(슬라이드 104의 숫자, 실행하지 못함). 교훈: 노드 하나만 수준을 내려서 봅니다.
+`battery_logger`만 DEBUG로 낮추면 DEBUG 20 + INFO 1 + WARN 3 + ERROR 2 = 26줄입니다. 이름 없이 `debug`를 주면 ROS 2 자신의 로그(rcl 115줄, rmw_fastrtps_cpp 28줄 등)까지 쏟아져 전체 176줄이 됩니다(슬라이드 104의 숫자. 2026-12-02 컨테이너 실행도 176줄, 26줄, 115줄, 28줄로 같습니다). 교훈: 노드 하나만 수준을 내려서 봅니다.
 
 ### 5.12 `ros2 bag` 녹화 (슬라이드 105, `b25_record.sh`)
 
 `ros2 bag record`는 노드 사이에 오간 메시지를 통째로 폴더(bag)에 기록합니다. 비유는 자동차 블랙박스입니다. 순서는 이렇습니다.
 
-1. `rm -rf /tmp/녹화`: 같은 폴더가 있으면 녹화기가 뜨지 않습니다.
-2. `뒤에서 ros2 bag record -o /tmp/녹화 --topics /true_position /measured_position /cmd_vel /rosout`: 고른 토픽만 녹화합니다(전부는 `-a`).
+1. `rm -rf /tmp/bag_run`: 같은 폴더가 있으면 녹화기가 뜨지 않습니다.
+2. `run_bg ros2 bag record -o /tmp/bag_run --topics /true_position /measured_position /cmd_vel /rosout`: 고른 토픽만 녹화합니다(전부는 `-a`).
 3. `until ros2 node list | grep -q rosbag2_recorder; do sleep 0.5; done`: 녹화기가 뜬 것을 확인합니다.
-4. `ros2 launch /src/점로봇_launch.py noise:=0.02 slip:=0.2 start_wait:=2.0`: 2초 더 기다렸다 출발합니다.
+4. `ros2 launch /src/point_robot_launch.py noise:=0.02 slip:=0.2 start_wait:=2.0`: 2초 더 기다렸다 출발합니다.
 5. `kill -INT %1 && wait`: Ctrl+C로 끝내야 파일이 제대로 닫힙니다.
 
 슬라이드 출력: `Storage id: mcap`, `Messages: 262`, 토픽별 `/cmd_vel 80`, `/measured_position 80`, `/true_position 80`, `/rosout 22`. 녹화는 개수부터 셉니다. 80걸음에 측정, 명령, 진짜 위치가 80개씩이니 빠진 것이 없습니다. $80 \times 3 + 22 = 262$입니다. mcap은 여러 도구가 함께 읽는 녹화 형식입니다.
 
-### 5.12 재생: 판단 노드 하나만 같은 입력으로 (슬라이드 106, `b26_replay.sh`, `녹화보기.py`)
+### 5.12 재생: 판단 노드 하나만 같은 입력으로 (슬라이드 106, `b26_replay.sh`, `bag_view.py`)
 
-녹화의 `/measured_position`만 `ros2 bag play`로 다시 틀고, 시뮬레이터와 센서 없이 판단 노드 하나만 띄워 새 `/cmd_vel`을 녹화합니다. `녹화보기.py 비교`가 두 녹화의 `/cmd_vel`을 같은 `stamp`끼리 짝지어 비교합니다. 슬라이드 출력의 뜻입니다.
+녹화의 `/measured_position`만 `ros2 bag play`로 다시 틀고, 시뮬레이터와 센서 없이 판단 노드 하나만 띄워 새 `/cmd_vel`을 녹화합니다. `bag_view.py compare`가 두 녹화의 `/cmd_vel`을 같은 `stamp`끼리 짝지어 비교합니다. 슬라이드 출력의 뜻입니다.
 
 - 이득 1.5(녹화 때와 같은 이득): 같은 도장 80쌍, 가장 큰 차이 0.000 m/s. 같은 입력 → 같은 답입니다.
 - 이득 12: 같은 도장 80쌍, 가장 큰 차이 20.927 m/s. 7.9초 명령이 처음 [0.031 −0.009], 다시 [0.247 −0.072]입니다.
 
 20.927이 나오는 이유(슬라이드가 건너뛴 계산): 판단 노드의 명령은 자르지 않은 $K(g - \hat p)$입니다(자르는 것은 시뮬레이터). 첫 걸음의 잰 위치는 원점 근처라 $g - \hat p \approx (2, 1)$이고, 차이는 $(12 - 1.5) \times 2 \approx 21$ m/s입니다. 7.9초의 두 명령은 $12 / 1.5 = 8$배 관계입니다($0.031 \times 8 = 0.248$). 주의: 재생은 고리가 끊긴 시험입니다(open loop). 이득 1.5로 달린 로봇이 본 측정에 이득 12의 판단을 붙여 본 것일 뿐, 이득 12로 달린 로봇의 기록은 없습니다. 코드를 고친 뒤 같은 입력으로 예전 동작이 그대로인지 확인하는 회귀 시험(regression test)에 씁니다.
 
-`녹화보기.py`는 `rosbag2_py.SequentialReader`로 녹화를 열고, 토픽 타입을 `get_message`로 찾아 `deserialize_message`로 바이트를 메시지로 되돌립니다. 로그 레벨 숫자는 10 = DEBUG, 20 = INFO, 30 = WARN, 40 = ERROR, 50 = FATAL입니다.
+`bag_view.py`는 `rosbag2_py.SequentialReader`로 녹화를 열고, 토픽 타입을 `get_message`로 찾아 `deserialize_message`로 바이트를 메시지로 되돌립니다. 로그 레벨 숫자는 10 = DEBUG, 20 = INFO, 30 = WARN, 40 = ERROR, 50 = FATAL입니다.
 
 ### 직접 실행과 확인 문제 (슬라이드 107, 108)
 
@@ -1236,7 +1241,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 2. Float32 반올림(20차시): 숫자 입력 → 32비트 값과 오차, 2진 전개 (12.4 → 12.399999618530273, −3.81e−7; 12.1 → 12.100000381469727; 12.5 → 그대로). `Math.fround`로 계산합니다.
 3. QoS 짝짓기 표(21차시): 발행·구독의 신뢰성과 지속성을 골라 연결 여부 (BEST_EFFORT 발행 + RELIABLE 구독만 연결 안 됨).
 4. 우편함(21차시): 깊이 N과 몰아 보낸 수 n → 남는 번호 (N = 3, n = 10 → 7, 8, 9; N = 5 → 5~9).
-5. 실행기 타임라인(22차시): 스레드 1/2, 그룹 나눔 여부 → 모터 콜백 막대와 최대 간격 (0.21, 0.21, 0.01초. 1ms 칸 모델은 `보충_계산.py`의 `executor_흉내`와 같게).
+5. 실행기 타임라인(22차시): 스레드 1/2, 그룹 나눔 여부 → 모터 콜백 막대와 최대 간격 (0.21, 0.21, 0.01초. 1ms 칸 모델은 `extra_calcs.py`의 `executor_sim`과 같게).
 6. 액션 피드백 계산기(22차시): 목표 (x, y), 허용 오차 → 1초마다 남은 거리와 결과 상태 ((2, 1) → 1.736, 1.236, 0.736, 0.243, 0.048, 0.009, 성공; (4, 3) → …, 0.5, 0.113, 실패; (4, 3.1) → 거절).
 7. 공비 탐색기(23차시): 이득 슬라이더 → $r = 1 - KT$, 오차 수열 그래프, 성격 (0.5 → 0.95, 12 → −0.2, 21 → −1.1 발산).
 8. 록스텝 한 걸음(23차시): true → measured → cmd → step 메시지 순서를 넘겨 보기, stamp가 다르면 버리는 장면.
@@ -1312,72 +1317,72 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 
 ## 예제 파일 목록 (차시별 한 줄)
 
-경로는 `C:/opt/sesac/robotics/src/05-ros2-basics/`. "실행"은 이 노트에서 직접 돌렸는지입니다.
+경로는 `C:/opt/sesac/robotics/src/05-ros2-basics/`. 괄호 안은 어떻게 돌렸는지입니다. "실행함"은 Windows에서 직접 돌린 것, "컨테이너 실행"은 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다.
 
 **19차시**
 
 - `b01_one_program.py`: 카메라 처리와 모터 명령을 한 고리에 넣은 흉내. 명령 간격 0.05초, 0.20초에 전체 정지. (실행함)
-- `b02_docker_run.sh` / `b02_docker_run_windows.ps1`: 이미지 빌드와 컨테이너 실행 명령(bash 판 / PowerShell 판). (Docker 없음)
-- `b03_env_check.sh`: 배포판, 파이썬 판, RMW, 패키지 수 확인. (Docker 없음)
-- `첫노드.py`: 0.5초 타이머로 세 박자를 세고 끝나는 첫 노드. (ROS 없음)
-- `책환경.sh`: 로그 모양, 표준 출력, `뒤에서` 함수를 정하는 공통 설정. (셸 도우미)
-- `b04_run_first.sh`: `책환경.sh`를 불러오고 `첫노드.py` 실행. (ROS 없음)
+- `b02_docker_run.sh` / `b02_docker_run_windows.ps1`: 이미지 빌드와 컨테이너 실행 명령(bash 판 / PowerShell 판). (호스트에서 이미지를 만드는 명령이라 실행하지 않음)
+- `b03_env_check.sh`: 배포판, 파이썬 판, RMW, 패키지 수 확인. (컨테이너 실행)
+- `first_node.py`: 0.5초 타이머로 세 박자를 세고 끝나는 첫 노드. (컨테이너 실행)
+- `book_env.sh`: 로그 모양, 표준 출력, `run_bg` 함수를 정하는 공통 설정. (셸 도우미)
+- `b04_run_first.sh`: `book_env.sh`를 불러오고 `first_node.py` 실행. (컨테이너 실행)
 
 **20차시**
 
-- `b05_interface_show.sh`: `Float32`, `Twist`, `PointStamped`의 칸과 설치된 메시지 타입 수. (ROS 없음)
-- `b06_msg_python.py`: 메시지 만들기, 칸 채우기, 칸 목록. (ROS 메시지 패키지 필요)
-- `정수발행.py`, `b07_msg_int.sh`: 실수 칸에 정수 1을 넣고 발행하면 134로 죽는 실험. (ROS 없음)
-- `배터리발행.py`: 0.2초마다 전압을 5번 발행. (ROS 없음)
-- `배터리구독.py`: 전압을 구독해 12V 아래면 경고. (ROS 없음)
-- `b08_battery_pubsub.sh`: 두 노드를 함께 실행. (ROS 없음)
-- `b09_name_rule.py`: 노드·토픽 이름 규칙 시험. (ROS 없음)
-- `b10_topic_cli.sh`: `ros2 node/topic` 명령 모음과 `topic pub`. (ROS 없음)
+- `b05_interface_show.sh`: `Float32`, `Twist`, `PointStamped`의 칸과 설치된 메시지 타입 수. (컨테이너 실행)
+- `b06_msg_python.py`: 메시지 만들기, 칸 채우기, 칸 목록. (컨테이너 실행)
+- `int_field_publish.py`, `b07_msg_int.sh`: 실수 칸에 정수 1을 넣고 발행하면 134로 죽는 실험. (컨테이너 실행)
+- `battery_publisher.py`: 0.2초마다 전압을 5번 발행. (컨테이너 실행)
+- `battery_monitor.py`: 전압을 구독해 12V 아래면 경고. (컨테이너 실행)
+- `b08_battery_pubsub.sh`: 두 노드를 함께 실행. (컨테이너 실행)
+- `b09_name_rule.py`: 노드·토픽 이름 규칙 시험. (컨테이너 실행)
+- `b10_topic_cli.sh`: `ros2 node/topic` 명령 모음과 `topic pub`. (컨테이너 실행)
 
 **21차시**
 
-- `b11_qos_reliability.py`: 신뢰성 네 조합과 기본·센서 프로파일 값. (ROS 없음)
-- `b12_qos_history.py`: 기록 깊이 3/10과 지속성 VOLATILE/TRANSIENT_LOCAL. (ROS 없음)
-- `모터서버.py`: `SetBool` 서비스 서버(이미 그 상태면 거절). (ROS 없음)
-- `모터스위치.py`: 켜기, 다시 켜기, 끄기를 요청하는 클라이언트. 수업 판은 시간 초과 처리. (ROS 없음)
-- `b13_service.sh`: 서버를 띄우고 파이썬·명령줄로 호출. (ROS 없음)
-- `속도제한노드.py`: `max_speed` 파라미터와 검사 함수. (ROS 없음)
-- `b14_param_cli.sh`: `ros2 param list/get/set/dump`와 시작 값 검사. (ROS 없음)
+- `b11_qos_reliability.py`: 신뢰성 네 조합과 기본·센서 프로파일 값. (컨테이너 실행)
+- `b12_qos_history.py`: 기록 깊이 3/10과 지속성 VOLATILE/TRANSIENT_LOCAL. (컨테이너 실행)
+- `motor_server.py`: `SetBool` 서비스 서버(이미 그 상태면 거절). (컨테이너 실행)
+- `motor_switch.py`: 켜기, 다시 켜기, 끄기를 요청하는 클라이언트. 수업 판은 시간 초과 처리. (컨테이너 실행)
+- `b13_service.sh`: 서버를 띄우고 파이썬·명령줄로 호출. (컨테이너 실행)
+- `speed_limiter.py`: `max_speed` 파라미터와 검사 함수. (컨테이너 실행)
+- `b14_param_cli.sh`: `ros2 param list/get/set/dump`와 시작 값 검사. (컨테이너 실행)
 
 **22차시**
 
-- `b15_executor.py`: 실행기와 콜백 그룹에 따른 모터 콜백 최대 간격. (ROS 없음)
-- `b17_stamp.py`: `PointStamped` 머리말과 "0.3초 전의 세상". (ROS 없음)
-- `b16_sim_time.py`: `/clock`과 `use_sim_time`. 수업 판은 import를 고침. (ROS 없음)
-- `패키지만들기.sh`: ament_python 패키지를 만들어 빌드하는 함수. (셸 도우미)
-- `b18_package.sh`: `battery_demo` 패키지 빌드와 `ros2 run`. (ROS 없음)
-- `인터페이스패키지.sh`: `MoveTo.action` 인터페이스 패키지 빌드. (셸 도우미)
-- `점로봇.py`: 1장의 `속도_제한`, `움직이기`, `위치_재기` 사본(`보충/점로봇.py`와 같음). (불러오기만 함, 출력 없음)
-- `이동서버.py`: 점 로봇을 목표까지 움직이는 액션 서버. 수업 판은 허용 오차와 `abort()`. (ROS 없음, 계산은 검산 스크립트로 재현)
-- `이동클라이언트.py`: 끝까지 가기, 너무 먼 목표, 도중 취소. 수업 판은 서버 확인과 실패 출력. (ROS 없음)
-- `b19_action.sh`: 인터페이스 빌드, 서버, `ros2 action list`, 클라이언트. (ROS 없음)
+- `b15_executor.py`: 실행기와 콜백 그룹에 따른 모터 콜백 최대 간격. (컨테이너 실행)
+- `b17_stamp.py`: `PointStamped` 머리말과 "0.3초 전의 세상". (컨테이너 실행)
+- `b16_sim_time.py`: `/clock`과 `use_sim_time`. 수업 판은 import를 고침. (컨테이너 실행)
+- `make_package.sh`: ament_python 패키지를 만들어 빌드하는 함수. (셸 도우미)
+- `b18_package.sh`: `battery_demo` 패키지 빌드와 `ros2 run`. (컨테이너 실행)
+- `interface_package.sh`: `MoveTo.action` 인터페이스 패키지 빌드. (셸 도우미)
+- `pointbot.py`: 1장의 `limit_speed`, `move`, `measure_position` 사본(`extra/pointbot.py`와 같음). (불러오기만 함, 출력 없음)
+- `move_server.py`: 점 로봇을 목표까지 움직이는 액션 서버. 수업 판은 허용 오차와 `abort()`. (컨테이너 실행)
+- `move_client.py`: 끝까지 가기, 너무 먼 목표, 도중 취소. 수업 판은 서버 확인과 실패 출력. (컨테이너 실행)
+- `b19_action.sh`: 인터페이스 빌드, 서버, `ros2 action list`, 클라이언트. (컨테이너 실행)
 
 **23차시**
 
-- `배터리_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄우는 launch. (ROS 없음)
-- `센서노드.py`: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (ROS 없음)
-- `판단노드.py`: 잰 위치로 비례 제어 명령 발행(판단). (ROS 없음)
-- `시뮬레이터노드.py`: 명령을 받아 록스텝으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판은 `start_wait`. (ROS 없음)
-- `점로봇_launch.py`: 세 노드와 launch 인자, `실수_인자`, `on_exit=Shutdown()`. (ROS 없음)
-- `b21_practice_check.sh`: 잡음 없이 1장과 같은 답인지 확인. (ROS 없음, 숫자는 `록스텝_재현.py`로 확인)
-- `b22_practice_gains.sh`: 이득 0.5, 1.5, 12로 세 번 돌려 CSV를 남김. (ROS 없음, 숫자는 `록스텝_재현.py`로 확인)
-- `b23_practice_plot_host.py`: CSV 세 개로 경로와 남은 거리 그래프, 세 숫자. 수업 판은 글꼴 자동 선택. (CSV 없음)
-- `로그노드.py`: 전압을 DEBUG/INFO/WARN/ERROR로 찍는 노드(once, throttle). (ROS 없음, 줄 수는 검산)
-- `b24_log_levels.sh`: 기본, 전체 DEBUG, 노드만 DEBUG, 노드만 ERROR. (ROS 없음)
-- `b25_record.sh`: 세 노드 한 판을 `ros2 bag`으로 녹화하고 정보와 로그 보기. (ROS 없음)
-- `b26_replay.sh`: 측정만 다시 틀어 판단 노드 하나를 이득 1.5/12로 시험. (ROS 없음)
-- `녹화보기.py`: `rosbag2_py`로 녹화의 로그를 보거나 두 녹화의 `/cmd_vel` 비교. (ROS 없음)
+- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄우는 launch. (컨테이너 실행)
+- `sensor_node.py`: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (컨테이너 실행)
+- `judge_node.py`: 잰 위치로 비례 제어 명령 발행(판단). (컨테이너 실행)
+- `simulator_node.py`: 명령을 받아 록스텝으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판은 `start_wait`. (컨테이너 실행)
+- `point_robot_launch.py`: 세 노드와 launch 인자, `float_arg`, `on_exit=Shutdown()`. (컨테이너 실행)
+- `b21_practice_check.sh`: 잡음 없이 1장과 같은 답인지 확인. (컨테이너 실행, 숫자는 `lockstep_replay.py`와도 같음)
+- `b22_practice_gains.sh`: 이득 0.5, 1.5, 12로 세 번 돌려 CSV를 남김. (컨테이너 실행, 숫자는 `lockstep_replay.py`와도 같음)
+- `b23_practice_plot_host.py`: CSV 세 개로 경로와 남은 거리 그래프, 세 숫자. 수업 판은 글꼴 자동 선택. (실행함. CSV는 록스텝 재현과 컨테이너의 b22로 만든 두 가지)
+- `log_node.py`: 전압을 DEBUG/INFO/WARN/ERROR로 찍는 노드(once, throttle). (컨테이너 실행)
+- `b24_log_levels.sh`: 기본, 전체 DEBUG, 노드만 DEBUG, 노드만 ERROR. (컨테이너 실행)
+- `b25_record.sh`: 세 노드 한 판을 `ros2 bag`으로 녹화하고 정보와 로그 보기. (컨테이너 실행)
+- `b26_replay.sh`: 측정만 다시 틀어 판단 노드 하나를 이득 1.5/12로 시험. (컨테이너 실행)
+- `bag_view.py`: `rosbag2_py`로 녹화의 로그를 보거나 두 녹화의 `/cmd_vel` 비교. (컨테이너 실행)
 
 **보충 (강사)**
 
-- `보충/록스텝_재현.py`: 세 노드의 록스텝 계산을 ROS 없이 한 프로세스에서 재현. b21, b22, b23, 실습 2번의 숫자. (실행함)
-- `보충/보충_계산.py`: P 제어 공비, Float32 반올림, 실행기 흉내, QoS 큐와 연결 규칙. (실행함)
-- `보충/점로봇.py`: 1장 점 로봇 사본(`록스텝_재현.py`가 가져다 씀).
+- `extra/lockstep_replay.py`: 세 노드의 록스텝 계산을 ROS 없이 한 프로세스에서 재현. b21, b22, b23, 실습 2번의 숫자. (실행함)
+- `extra/extra_calcs.py`: P 제어 공비, Float32 반올림, 실행기 흉내, QoS 큐와 연결 규칙. (실행함)
+- `extra/pointbot.py`: 1장 점 로봇 사본(`lockstep_replay.py`가 가져다 씀).
 
 ---
 
@@ -1388,9 +1393,9 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 3. 내 노드에서 DDS까지 메시지가 내려가는 층 넷을 순서대로 적고, RMW가 있어서 좋은 점을 말하십시오.
 4. 강의실에서 옆 사람의 노드와 토픽이 내 컨테이너에 보입니다. 막는 방법 두 가지는?
 5. `docker run`을 두 번 하면 왜 두 번째 터미널에서 `ros2 run battery_demo ...`이 `Package not found`가 될 수 있습니까?
-6. `첫노드.py`에서 `rclpy.spin(노드)` 줄을 지우면 무엇이 찍힙니까?
+6. `first_node.py`에서 `rclpy.spin(node)` 줄을 지우면 무엇이 찍힙니까?
 7. `Twist`의 `angular.z = 0.5`는 어느 방향으로 1초에 몇 도 도는 명령입니까?
-8. `속도.linear.x = 1`을 넣고 발행하면 프로세스가 끝난 상태 134로 죽습니다. 134는 어떻게 나온 숫자이고, 왜 `try`로 잡을 수 없습니까? 개발 중에 미리 알아채려면?
+8. `velocity.linear.x = 1`을 넣고 발행하면 프로세스가 끝난 상태 134로 죽습니다. 134는 어떻게 나온 숫자이고, 왜 `try`로 잡을 수 없습니까? 개발 중에 미리 알아채려면?
 9. 12.4를 `Float32`로 보내면 `12.399999618530273`이 됩니다. 이 근처에서 float32의 눈금 간격을 식으로 구하십시오. 12.5는 왜 그대로입니까?
 10. (슬라이드 43) 구독 노드에 메시지가 하나도 안 옵니다. 가장 먼저 무엇을 확인합니까? 그 숫자가 1, 1인데도 안 오면?
 11. 네임스페이스가 `/robot2`인 노드에서 `battery_voltage`, `/battery_voltage`, `~/status`의 전체 이름은?
@@ -1399,12 +1404,12 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 14. 지도 토픽을 늦게 띄운 노드도 받게 하려면 발행자와 구독자의 QoS를 어떻게 둡니까?
 15. (슬라이드 64) 통신 방식을 잘못 고른 것은? 가) 라이다 스캔 30Hz → 토픽, BEST_EFFORT 나) 그리퍼 켜기 → 서비스 다) 방 끝까지 30초 이동 → 서비스 라) 최대 속도 설정 → 파라미터
 16. 타이머 콜백 안에서 `client.call(...)`을 부르면 왜 멈춥니까? 해결책 두 가지는?
-17. `속도제한노드.py`에서 검사 함수를 `declare_parameter` 뒤에 걸면 `--ros-args -p max_speed:=2.0`으로 띄웠을 때 어떻게 됩니까?
+17. `speed_limiter.py`에서 검사 함수를 `declare_parameter` 뒤에 걸면 `--ros-args -p max_speed:=2.0`으로 띄웠을 때 어떻게 됩니까?
 18. `ros2 param set /speed_limiter max_speed 1`은 성공합니까? 오류 메시지의 숫자 뜻은?
 19. 한 노드에 0.01초 모터 타이머와 0.2초 걸리는 카메라 타이머가 있습니다. `MultiThreadedExecutor(num_threads=2)`만 쓰고 그룹을 나누지 않으면 모터의 최대 간격은 얼마입니까? 왜 그렇습니까?
 20. 1970년부터 센 초를 float64 하나로 적으면 왜 나노초를 담을 수 없습니까? 눈금 간격을 구하십시오.
 21. `use_sim_time`을 켠 노드의 1초 타이머가 한 번도 불리지 않습니다. 가장 먼저 의심할 것은?
-22. `'battery_publisher = battery_demo.배터리발행:main'` 한 줄의 세 부분은 각각 무엇입니까?
+22. `'battery_publisher = battery_demo.battery_publisher:main'` 한 줄의 세 부분은 각각 무엇입니까?
 23. `.action` 파일의 세 부분의 순서는? 액션은 속으로 어떤 통로들로 이루어져 있습니까?
 24. (슬라이드 89) 액션 서버가 기본 Executor(스레드 하나)로 돌면? 가) 목표를 아예 받지 못한다 나) 실행 중에 온 취소 요청을 실행이 끝날 때까지 처리 못 한다 다) 피드백이 결과보다 늦게 도착한다 라) 아무 차이가 없다
 25. 목표 (2, 1)의 피드백 1.736, 1.236, 0.736, 0.243, 0.048, 0.009를 식으로 설명하십시오. 4초 칸이 0.243인 이유는?
@@ -1412,7 +1417,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 27. 이산 비례 제어에서 $e_{k+1} = (1 - KT)e_k$를 유도하고, $T = 0.1$일 때 넘침이 시작되는 이득과 발산하는 이득을 구하십시오.
 28. 잡음 0.02m에서 이득 12가 이득 1.5보다 떨리는 이유를 식으로 설명하십시오.
 29. (슬라이드 108) 시뮬레이터를 MuJoCo로 바꾸면 고쳐야 할 노드는? 가) 판단 노드 나) 센서 노드 다) 시뮬레이터 노드만 라) 세 노드 모두. 진짜 로봇이면 무엇을 더 확인합니까?
-30. `로그노드.py`의 경고 분기는 몇 번 불리고 몇 줄 찍힙니까? `battery_logger`를 WARN 수준으로 띄우면 몇 줄입니까?
+30. `log_node.py`의 경고 분기는 몇 번 불리고 몇 줄 찍힙니까? `battery_logger`를 WARN 수준으로 띄우면 몇 줄입니까?
 31. 녹화 정보의 `Messages: 262`는 어떻게 나온 수입니까? 이득 12로 재생했을 때 가장 큰 차이 20.927 m/s는 왜 나옵니까?
 
 ---
@@ -1424,7 +1429,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 3. rclpy → rcl → RMW → DDS. RMW가 어댑터라서 DDS 구현(Fast DDS, Cyclone DDS 등)을 코드 수정 없이 바꿔 끼울 수 있습니다.
 4. `ROS_DOMAIN_ID`에 서로 다른 번호를 주거나, `docker run`에 `--network none`을 붙입니다.
 5. `docker run`을 또 하면 별개의 컨테이너가 생깁니다. 앞 컨테이너의 `/tmp/ws` 빌드 결과는 거기에 없습니다. 같은 컨테이너에 들어가려면 `docker exec -it <이름> bash`를 쓰고, 새 셸마다 `source /tmp/ws/install/setup.bash`를 합니다.
-6. `__init__`의 "노드를 시작했다" 한 줄만 찍히고 끝납니다. 타이머는 등록됐지만 콜백을 불러 줄 spin이 없습니다(코드를 읽고 판단, 실행하지 못함).
+6. `__init__`의 "노드를 시작했다" 한 줄만 찍히고 끝납니다. 타이머는 등록됐지만 콜백을 불러 줄 spin이 없습니다(2026-12-02 컨테이너에서 확인).
 7. 위에서 볼 때 반시계(왼쪽)로, $0.5\ \text{rad/s} \times 57.3 \approx 28.6°$를 돕니다.
 8. 셸은 신호로 죽은 프로세스를 $128 + \text{신호 번호}$로 알립니다. C 코드의 `abort()`가 SIGABRT(6)를 내므로 134입니다. C 층이 직렬화하다 프로세스를 끝낸 것이라 `try`로 잡을 수 없습니다. `ROS_PYTHON_CHECK_FIELDS=1`을 켜면 값을 넣는 순간 `AssertionError`가 납니다. 실수 칸에는 `1.0`, 계산 결과는 `float(...)`.
 9. $12.4 = 1.55 \times 2^3$이라 지수 3. 간격 $= 2^3 \times 2^{-23} = 2^{-20} \approx 9.54\times10^{-7}$, 최대 반올림 오차는 그 절반 $\approx 4.77\times10^{-7}$. 실제 오차는 $-3.81\times10^{-7}$. $12.5 = 1100.1_2$는 2진수로 끝나서 정확히 표현됩니다.
@@ -1436,11 +1441,11 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 15. 다. 30초 걸리는 이동은 피드백과 취소가 필요하니 액션입니다. 덧붙일 질문(지도처럼 늦게 들어온 노드도 받아야 하는 토픽의 지속성)의 답은 TRANSIENT_LOCAL입니다.
 16. `call()`은 응답을 기다리며 멈추는데, 응답 도착을 처리할 spin(스레드 하나)은 그 콜백이 끝나기를 기다립니다. 서로 기다려 교착입니다. 해결: `call_async`와 `add_done_callback`, 또는 콜백 그룹을 나누고 `MultiThreadedExecutor`.
 17. 시작 값은 검사를 거치지 않아 2.0m/s로 시작해 버립니다(원고: `pointbot의 최대 속도 2.0m/s로 시작`). 검사를 먼저 걸면 `InvalidParameterValueException`으로 노드가 뜨지 않습니다.
-18. 실패합니다. 명령줄의 `1`은 정수라 실수 파라미터의 타입 검사에서 `Wrong parameter type, expected '3' got '2'`로 거절됩니다(2 = 정수, 3 = 실수, 4 = 문자열). 슬라이드 61의 그림대로 검사 함수에 닿기 전에 걸립니다(실행하지 못함, 슬라이드의 번호 규칙으로 판단).
-19. 약 0.2초(정확히는 0.21초 근처). 그룹을 주지 않으면 두 타이머가 노드의 기본 그룹(MutuallyExclusive) 하나에 들어가서, 스레드가 둘이어도 하나씩만 돕니다. 슬라이드 71의 실측 0.216/0.214초, `보충_계산.py`의 흉내 0.21초.
+18. 실패합니다. 명령줄의 `1`은 정수라 실수 파라미터의 타입 검사에서 `Wrong parameter type, expected '3' got '2'`로 거절됩니다(2 = 정수, 3 = 실수, 4 = 문자열). 슬라이드 61의 그림대로 검사 함수에 닿기 전에 걸립니다(2026-12-02 컨테이너에서 `ros2 param set /speed_limiter max_speed 1`로 확인).
+19. 약 0.2초(정확히는 0.21초 근처). 그룹을 주지 않으면 두 타이머가 노드의 기본 그룹(MutuallyExclusive) 하나에 들어가서, 스레드가 둘이어도 하나씩만 돕니다. 슬라이드 71의 실측 0.216/0.214초, `extra_calcs.py`의 흉내 0.21초.
 20. $1.8\times10^9 \approx 2^{30.7}$이라 지수 30. float64 가수 52비트의 눈금 간격은 $2^{30-52} = 2^{-22} \approx 2.4\times10^{-7}$초 = 약 240ns. 그래서 `sec`, `nanosec` 정수 둘로 나눠 적습니다.
 21. `/clock`을 발행하는 노드가 없는지. 없으면 시계가 0에 멈춰 타이머가 불리지 않습니다.
-22. `battery_publisher` = 실행 이름(`ros2 run`에 쓰는 이름), `battery_demo.배터리발행` = 패키지.모듈, `main` = 실행할 함수.
+22. `battery_publisher` = 실행 이름(`ros2 run`에 쓰는 이름), `battery_demo.battery_publisher` = 패키지.모듈, `main` = 실행할 함수.
 23. 목표 → 결과 → 피드백(파일 안 순서). 서비스 3개(`send_goal`, `get_result`, `cancel_goal`)와 토픽 2개(`feedback`, `status`).
 24. 나. 취소 요청을 받는 것도 콜백이라 실행 콜백이 끝날 때까지 차례가 오지 않습니다. 덧붙일 질문의 답은 `use_sim_time`.
 25. 속도는 $\min(1.5e, 0.5)$. $e > 0.333$이면 한 걸음에 0.05m씩(1초에 0.5m): 2.236 → 1.736 → 1.236 → 0.736. $e \le 0.333$이면 한 걸음에 0.85배. 3초 뒤 0.736에서 9걸음은 0.05씩 가서 0.286, 마지막 한 걸음은 0.85배라 0.243. 그 뒤 1초마다 $0.85^{10} = 0.197$배: 0.048, 0.009(0.01 아래라 멈춤).
@@ -1453,8 +1458,8 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 
 ### 직접 실행 답 (슬라이드 21, 42, 63, 88, 107)
 
-- 19차시 1번: `lyrical`, `Python 3.14.4`(원고). 2번: 0.08초에 멈춤, 명령 [0.02, 0.04, 0.06], 간격 0.02초(직접 계산). 3번: 7줄(코드를 읽고 셈).
-- 20차시 1번: 경고 전압 12.2면 12.1, 11.9, 11.7V가 `[WARN]`이라 3줄(코드를 읽고 셈). 2번: `Float32`로 12.0은 `12.0`, 12.1은 `12.100000381469727`(직접 계산한 32비트 값). `Float64`로 12.1을 보내면 `12.1`. 3번: `Robot_1`은 됨(영문자로 시작, 대문자 허용), `1robot`은 숫자로 시작해서 안 됨. 네임스페이스 robot2의 노드에서 `/battery_voltage`는 절대 이름이라 그대로 `/battery_voltage`(슬라이드 38, 39의 규칙으로 판단, 실행하지 못함).
-- 21차시 1번: BEST_EFFORT 발행자 + `qos_profile_sensor_data`(BEST_EFFORT) 구독자는 연결됩니다. 깊이 5에 10개를 몰아 보내면 `['5', '6', '7', '8', '9']`(큐 모델로 직접 계산). 2번: `[False, True, False]`의 첫 응답은 "이미 꺼져 있다"(`success False`), 그다음 "모터를 켰다", "모터를 껐다"(코드를 읽고 판단). 3번: 1.0은 통과($0 < 1.0 \le 1.0$), 0.0은 검사 함수가 거절, 정수 1은 타입 검사에서 거절(`expected '3' got '2'`).
-- 22차시 1번: 스레드 2개 + 그룹 안 나눔은 약 0.2초(슬라이드 71 실측 0.216/0.214). 2번(수업 판 서버, 검산 스크립트로 재현): (4.0, 3.1)은 거리 5.061m라 거절. (4.0, 3.0)은 거리가 정확히 5.000m라 받아들여지고, 피드백 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.113으로 1초에 0.5m씩 줄다가 100걸음(10초)을 다 써서 **실패: 남은 거리 0.113m**($94$걸음 동안 $-0.05$로 0.3m, 그다음 $0.3 \times 0.85^6 = 0.113$). 원고 판 서버라면 "성공: 0.113m"로 나왔을 것입니다. 셋째 (4.0, 3.1)은 서버의 지금 위치 (3.909, 2.932)에서 0.191m라 받아들여지고, 피드백 0.038 뒤 19걸음 만에 성공 0.009m. 도전(허용 오차 0.2): 둘째 목표가 97걸음에 0.184m가 되어 성공 0.184m, 셋째는 0.257m에서 2걸음 만에 성공 0.186m.
-- 23차시 1번: `--show-args`는 `gain`, `noise`, `slip`, `record`, `start_wait`(수업 판)를 보입니다(코드를 읽고 판단). 2번: 이득 3.0은 8초 뒤 0.003m, 마지막 2초 평균 0.010m, 가장 멀 때 0.018m. 이득 6.0은 0.004, 0.013, 0.026m(`록스텝_재현.py` 직접 실행). 평균으로 보면 3.0이 1.5(0.013)보다 낫고 6.0은 1.5와 비슷합니다. 3번: 수업 판 launch는 `실수_인자`로 감싸므로 `gain:=2`도 2.0으로 넘어가 판단 노드가 살아남습니다. `ParameterValue` 없이 넘기면 죽습니다(원고). 4번: `battery_logger`를 WARN으로 띄우면 5줄(WARN 3 + ERROR 2). 녹화를 `--topics` 없이 통째로 틀면 녹화 안의 `/cmd_vel` 80개도 함께 재생되므로, 새로 녹화한 `/cmd_vel`에는 판단 노드의 80개와 재생된 80개가 섞여 160개쯤이 됩니다(슬라이드 힌트 "녹화에는 /cmd_vel 도 들어 있다"에서 추론, 실행하지 못함).
+- 19차시 1번: `lyrical`, `Python 3.14.4`(원고). 2번: 0.08초에 멈춤, 명령 [0.02, 0.04, 0.06], 간격 0.02초(직접 계산). 3번: 7줄(2026-12-02 컨테이너에서 확인).
+- 20차시 1번: 경고 전압 12.2면 12.1, 11.9, 11.7V가 `[WARN]`이라 3줄(컨테이너에서 확인). 2번: `Float32`로 12.0은 `12.0`, 12.1은 `12.100000381469727`(직접 계산한 32비트 값. 컨테이너에서 메시지를 직렬화해 확인). `Float64`로 12.1을 보내면 `12.1`. 3번: `Robot_1`은 됨(영문자로 시작, 대문자 허용), `1robot`은 숫자로 시작해서 안 됨. 네임스페이스 robot2의 노드에서 `/battery_voltage`는 절대 이름이라 그대로 `/battery_voltage`(슬라이드 38, 39의 규칙. 컨테이너에서 확인).
+- 21차시 1번: BEST_EFFORT 발행자 + `qos_profile_sensor_data`(BEST_EFFORT) 구독자는 연결됩니다. 깊이 5에 10개를 몰아 보내면 `['5', '6', '7', '8', '9']`(큐 모델로 직접 계산. 컨테이너에서 `b12`의 깊이를 5로 바꿔 확인). 2번: `[False, True, False]`의 첫 응답은 "이미 꺼져 있다"(`success False`), 그다음 "모터를 켰다", "모터를 껐다"(컨테이너에서 확인). 3번: 1.0은 통과($0 < 1.0 \le 1.0$), 0.0은 검사 함수가 거절, 정수 1은 타입 검사에서 거절(`expected '3' got '2'`, 컨테이너에서 확인).
+- 22차시 1번: 스레드 2개 + 그룹 안 나눔은 약 0.2초(슬라이드 71 실측 0.216/0.214, 컨테이너에서도 0.2초). 2번(수업 판 서버, 검산 스크립트로 재현하고 2026-12-02 컨테이너에서 같은 숫자를 확인): (4.0, 3.1)은 거리 5.061m라 거절. (4.0, 3.0)은 거리가 정확히 5.000m라 받아들여지고, 피드백 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.113으로 1초에 0.5m씩 줄다가 100걸음(10초)을 다 써서 **실패: 남은 거리 0.113m**($94$걸음 동안 $-0.05$로 0.3m, 그다음 $0.3 \times 0.85^6 = 0.113$). 원고 판 서버라면 "성공: 0.113m"로 나왔을 것입니다. 셋째 (4.0, 3.1)은 서버의 지금 위치 (3.909, 2.932)에서 0.191m라 받아들여지고, 피드백 0.038 뒤 19걸음 만에 성공 0.009m. 도전(허용 오차 0.2): 둘째 목표가 97걸음에 0.184m가 되어 성공 0.184m, 셋째는 0.257m에서 2걸음 만에 성공 0.186m.
+- 23차시 1번: `--show-args`는 `gain`, `noise`, `slip`, `record`, `start_wait`(수업 판)를 보입니다(컨테이너에서 확인). 2번: 이득 3.0은 8초 뒤 0.003m, 마지막 2초 평균 0.010m, 가장 멀 때 0.018m. 이득 6.0은 0.004, 0.013, 0.026m(`lockstep_replay.py` 직접 실행). 평균으로 보면 3.0이 1.5(0.013)보다 낫고 6.0은 1.5와 비슷합니다. 3번: 수업 판 launch는 `실수_인자`로 감싸므로 `gain:=2`도 2.0으로 넘어가 판단 노드가 살아남습니다. `ParameterValue` 없이 넘기면 죽습니다(원고). 4번: `battery_logger`를 WARN으로 띄우면 5줄(WARN 3 + ERROR 2). 녹화를 `--topics` 없이 통째로 틀면 녹화 안의 `/cmd_vel` 80개도 함께 재생되므로, 새로 녹화한 `/cmd_vel`에는 판단 노드의 80개와 재생된 80개가 섞여 160개쯤이 됩니다(슬라이드 힌트 "녹화에는 /cmd_vel 도 들어 있다"에서 추론. 2026-12-02 컨테이너에서 녹화 전체를 틀었더니 새 녹화의 `/cmd_vel`이 160개였습니다).

@@ -1,0 +1,89 @@
+<section class="chapter">
+<h2 id="discard" data-short="4. 버리기"><span class="num">4</span>버리기: 닿는 후보와 너무 가까이 스치는 후보</h2>
+<p class="lede">105개 가운데 {{p81.n_dropped}}개가 버려집니다. 기둥에 닿는 후보 {{p81.n_contact}}개와, 닿지는 않지만 빠르기에 비해 기둥에 너무 가까이 스치는 후보 {{p81.n_too_fast}}개입니다. 남는 것은 {{p81.n_kept}}개입니다.</p>
+<p>먼저 후보마다 여유(clearance)를 잽니다(33~38줄). 궤적의 점 15개와, 로봇에서 {{params.sense_r|.1f}} m 안에 있는 장애물 점 사이의 거리 가운데 가장 짧은 것에서 몸 반지름 {{params.body_r|.1f}} m를 뺀 값입니다. 이 장면에서는 기둥 점 {{scene.pillar_n}}개가 모두 3 m 안에 있습니다. 그다음 40줄이 후보를 셋으로 나눕니다.</p>
+<ul>
+  <li><span class="tag hit">× 닿음</span> 여유가 0 이하입니다. 1.5초 안에 몸이 장애물 점에 닿습니다.</li>
+  <li><span class="tag fast">▲ 가까움</span> 여유는 0보다 크지만 \( v > \sqrt{2\,a\cdot \text{여유}} \)입니다. 같은 말로, 여유가 멈춤 거리(stopping distance) \( v^2/2a \)보다 짧습니다.</li>
+  <li><span class="tag kept">● 남음</span> 나머지입니다. 이 후보들만 점수를 받습니다.</li>
+</ul>
+
+<details class="code">
+  <summary>코드 보기: dynamic_window.py 32~40줄</summary>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">dynamic_window.py</span><span>32~40줄: 여유와 버리는 규칙</span></span>
+    <pre><code>{{code:dwa:32-40}}</code></pre>
+  </div>
+</details>
+
+<p>멈춤 거리는 속도가 고르게 줄어들 때 서기까지 가는 거리입니다(93쪽). 평균 속도 v/2로 v/a초 동안 가므로 v²/2a입니다. a = 1.0이면 v {{p81.window_v.1|.1f}}에서 {{stop/need/0.500|.3f}} m, v {{p81.window_v.0|.1f}}에서 {{stop/need/0.300|.3f}} m입니다. 거꾸로 여유가 0.1 m이면 √(2 × 1 × 0.1) = {{stop/v_for_0.1|.3f}} m/s까지만 남습니다. 교안은 이 상한 √(2·a·여유)를 멈출 수 있는 속도라고 부릅니다(83쪽, 94쪽).</p>
+
+<figure class="widget" data-fig="discard">
+  <div class="w-head"><b>버리는 두 규칙</b><span>후보마다 ● 남음, ▲ 가까움, × 닿음으로 표시합니다. 위에서 본 그림은 84쪽 그림과 같은 부채입니다.</span></div>
+  <div class="w-body">
+    <div class="two">
+      <div>
+        <p class="sub-title">창 안의 후보와 판정</p>
+        <div class="fig" data-role="grid" tabindex="0" data-label="창 안의 후보 105개의 판정. 동그라미는 남음, 세모는 가까움, 가위표는 닿음입니다." aria-label="판정 격자. 누르거나 화살표 키로 후보를 고르면 위에서 본 그림에 그 후보의 여유가 나옵니다."></div>
+        <div class="tbl"><table class="grid">
+          <caption>v 줄마다 센 수</caption>
+          <thead><tr><th>v (m/s)</th><th class="n">● 남음</th><th class="n">▲ 가까움</th><th class="n">× 닿음</th></tr></thead>
+          <tbody data-role="rows">{{rows:p81}}</tbody>
+        </table></div>
+      </div>
+      <div>
+        <p class="sub-title">위에서 본 궤적 105개</p>
+        <div class="fig" data-role="top" data-label="위에서 본 궤적 105개. 초록은 남음, 황토색은 가까움, 분홍은 닿음. 고른 후보와 그 여유, 멈춤 거리의 띠."></div>
+      </div>
+    </div>
+    <ul class="legend">
+      <li><i class="kept"></i>남음</li>
+      <li><i class="fast"></i>가까움</li>
+      <li><i class="hit"></i>닿음</li>
+      <li><i class="sel"></i>고른 후보</li>
+      <li><i class="inflated"></i>몸이 닿는 원 ({{scene.inflated_r|.2f}} m)</li>
+      <li><i class="band"></i>띠: {{scene.inflated_r|.2f}} m + 멈춤 거리</li>
+    </ul>
+    <p class="status" aria-live="polite"></p>
+    <div class="w-controls">
+      <fieldset class="row"><legend class="sr">버리는 규칙</legend><span class="row-label" aria-hidden="true">규칙</span>
+        <button type="button" class="b" data-rule="class">수업 코드 40줄</button>
+        <button type="button" class="b" data-rule="paper">논문 식 (14)</button>
+      </fieldset>
+      <div class="ctl"><label for="dis-h">굴리는 시간</label><input type="range" id="dis-h" min="0.5" max="3" step="0.1" value="1.5"><output id="dis-h-out" for="dis-h"></output></div>
+      <fieldset class="row"><legend class="sr">이름 있는 후보</legend><span class="row-label" aria-hidden="true">후보</span>
+        <button type="button" class="b" data-cand="v433">{{cand:named.v433}}</button>
+        <button type="button" class="b" data-cand="current">지금 속도 그대로 {{cand:named.current}}</button>
+        <button type="button" class="b" data-cand="straight">곧게 가장 빠르게 {{cand:named.straight}}</button>
+        <button type="button" class="b" data-cand="mirror">거울 쪽 {{cand:named.mirror}}</button>
+      </fieldset>
+    </div>
+    <dl class="readout"></dl>
+    <figcaption>수업 코드 규칙에서는 고른 후보가 기둥에 가장 가까워지는 자리에 점선 원(그때의 로봇)과, 몸에서 기둥 점까지의 여유를 그립니다. 굵은 점선 원이 띠입니다. 궤적이 띠 안으로 들어오면 가까움입니다. 논문 규칙에서는 후보마다 정확한 원호를 기둥에 닿을 때까지 그리고, 고른 후보의 멈춤 거리와 닿는 곳을 표시합니다.</figcaption>
+  </div>
+</figure>
+
+<h3>이 규칙은 무엇을 막는가</h3>
+<p>83쪽은 이렇게 정리합니다. "멈춤 거리는 많아야 0.125m인데 1.5초 궤적은 0.75m까지 간다 → '설 수 있나'보다 '빠를수록 넓게 비켜라'는 여유 띠로 일한다." 원호를 1.5초 너머로 따라가 보거나 멈춰 보는 계산은 수업 코드에 없어서 이 페이지가 따로 했습니다. 그 결과로 보면 이 읽기가 맞습니다.</p>
+<ul>
+  <li>가까움 {{too_fast.n}}개는 모두 굴리기의 끝(1.5초)에서 기둥에 가장 가깝습니다. 원호를 그 너머로 계속 따라가면 {{too_fast.beyond.0|.3f}}~{{too_fast.beyond.1|.3f}} m 더 가서 기둥에 닿습니다.</li>
+  <li>지금 바로 멈추면 {{too_fast.n}}개 모두 기둥 앞에서 섭니다. 원호를 따라 닿기까지 {{too_fast.arc.0|.3f}}~{{too_fast.arc.1|.3f}} m이고, 멈춤 거리는 {{too_fast.stop.0|.3f}}~{{too_fast.stop.1|.3f}} m이기 때문입니다.</li>
+  <li>1.5초를 다 간 뒤에 멈추기 시작하면 {{too_fast.n}}개 중 {{too_fast.brake_at_end_hits}}개가 기둥에 닿습니다. 이 장면에서 40줄은 "1.5초를 간 뒤에도 설 수 있나"에 가깝게 일합니다. 다만 길을 따라 잰 거리 대신 가장 가까운 거리를 쓰므로 그보다 조금 엄합니다.</li>
+</ul>
+<p>위젯의 띠가 이 규칙을 그림으로 보여 줍니다. 기둥 둘레를 원으로 보면 "여유 ≥ v²/2a"는 "궤적이 기둥 중심에서 늘 {{scene.inflated_r|.2f}} + v²/2a 이상 떨어져 지나간다"와 같습니다. {{scene.inflated_r|.2f}}는 기둥 반지름 {{scene.pillar_r|.2f}}와 몸 반지름 {{params.body_r|.1f}}의 합입니다. 빠른 후보일수록 띠가 넓어서 더 멀리 비켜야 남습니다. 예를 들어 후보 {{cand:named.v433}}의 여유는 {{p81.cand.4.d|.3f}} m라서 멈출 수 있는 속도가 {{p81.cand.4.v_allow|.3f}} m/s이고, v가 그보다 빨라 가까움으로 버려집니다. 지금 속도 그대로인 {{cand:named.current}}도 여유 {{p81.cand.52.d|.3f}} m, 멈출 수 있는 속도 {{p81.cand.52.v_allow|.3f}} m/s라서 버려집니다.</p>
+
+<h3>논문의 규칙: 허용 속도</h3>
+<p>Fox, Burgard, Thrun(1997)의 논문은 다른 양을 봅니다. 허용 속도(admissible velocity)는 그 원호를 따라 가장 가까운 장애물에 닿기 전에 설 수 있는 (v, ω)입니다(식 14). \( \dot v_b, \dot\omega_b \)는 제동 감속도입니다.</p>
+\[ V_a = \Big\{ (v, \omega) \ \Big|\ v \le \sqrt{2\cdot \mathrm{dist}(v,\omega)\cdot \dot v_b} \ \wedge\ \omega \le \sqrt{2\cdot \mathrm{dist}(v,\omega)\cdot \dot\omega_b} \Big\} \]
+<p>dist는 원호를 따라 장애물까지 가는 거리입니다. 이 페이지가 81쪽 장면에 이 규칙을 넣어 보면 105개 중 {{paper.n_dropped_v}}개를 버립니다. dist가 가장 짧은 후보도 {{paper.min_arc40|.3f}} m라서 √(2 × {{paper.min_arc40|.3f}} × 1.0) = {{paper.v_allow_at_min|.2f}} m/s까지 허용하고, 이것은 창에서 가장 빠른 0.5 m/s보다 큽니다. 논문의 예처럼 감속을 {{paper.decel_paper|.1f}} m/s²로 낮춰도 {{paper.v_allow_at_min_paper_decel|.2f}} m/s라서 버리는 후보가 없습니다. 원을 한 바퀴 돌아도 기둥에 닿지 않는 후보는 {{len:paper/never}}개입니다.</p>
+<p>논문은 1.5초 안에 닿는 원호 {{paper.n_touch_in_horizon}}개도 남깁니다. 닿기 전에 설 수 있기 때문입니다. 그런 후보에는 목적 함수(objective function)의 dist 항이 낮은 점수를 줍니다(<a href="#score">5절</a>). 위젯에서 "논문 식 (14)"를 누르면 이 규칙으로 바뀝니다. 식 (14)의 ω 조건은 단위가 맞지 않게 인쇄되어 있습니다(<a href="#paper-fixes">7절</a>). 어떻게 고쳐 읽어도 이 장면에서 버리는 후보는 0개입니다. 두 규칙은 v ≤ √(2·감속·거리)라는 꼴이 같습니다. 다만 거리 자리에 수업 코드는 여유(어느 쪽으로든 잰 가장 가까운 거리)를 넣고, 논문은 원호를 따라 닿기까지 가는 거리를 넣습니다. 그래서 같은 장면에서 버리는 후보가 다릅니다.</p>
+
+<h3>굴리는 시간과 굴리는 방법을 바꾸면</h3>
+<p>위젯의 "굴리는 시간"을 3초로 늘리면 {{var.horizon3.n_dropped}}개를 버립니다(닿음 {{var.horizon3.n_contact}}, 가까움 {{var.horizon3.n_too_fast}}). 남는 것은 {{pair:var.horizon3.cmd}} 하나입니다. 멀리 내다볼수록 기둥에 닿는 원호가 많아집니다.</p>
+<p>이 페이지가 굴리기를 정확한 원호로 바꿔 보면 버림이 {{exact.n_dropped}}개(닿음 {{exact.n_contact}}, 가까움 {{exact.n_too_fast}})로 하나 늘어납니다. 늘어난 것은 {{cand:exact.changed.0.0}}입니다. 오일러 방법으로는 멈출 수 있는 속도가 {{p81.cand.101.v_allow|.5f}} m/s로 v 0.4보다 조금 커서 남았던 후보입니다. 고른 명령은 그대로 {{pair:exact.cmd}}입니다.</p>
+
+<details class="code">
+  <summary>105개 판정 표 보기(81쪽 장면, 굴리는 시간 1.5초)</summary>
+  {{grid:p81}}
+</details>
+</section>

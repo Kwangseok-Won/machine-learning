@@ -1,8 +1,11 @@
-"""The site's shared parts: navigation bar, theme passing, joining script, deep links and the page list.
+"""The site's shared parts: navigation bar, theme passing, joining script, deep links, the page list, family boxes,
+site notes and the script that keeps the bar on a page that replaces its own body.
 
 Every page of the site carries the same bar: the site's name (a link to the main page), the current page, and a
 "page list" toggle that opens the other pages grouped as in pages.json. Pages that have not joined the site yet
-are marked and open at their standalone url in a new tab. Nothing here loads an external script.
+are marked and open at their standalone url in a new tab. Nothing here loads an external script; the common script
+of a page in the site also carries the starter of the hover previews (preview.py), which loads preview.js and,
+through it, Floating UI from cdn.jsdelivr.net on first need.
 
 Used by build_site.py. python nav.py <key> prints the bar of one page (for a quick look).
 Korean words the learner reads are in WORDS; everything else is English.
@@ -13,6 +16,8 @@ from __future__ import annotations
 import html
 import json
 import sys
+
+import preview
 
 THEME_KEY = "robot-site-theme"   # localStorage key the main page writes and sub-pages read
 WORDS = {
@@ -42,8 +47,9 @@ RESET = (":root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-ar
          "img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}")
 
 CSS = """
-/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
-   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
 :root{
   --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
   --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
@@ -58,7 +64,7 @@ CSS = """
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -161,6 +167,44 @@ a:not(.site-out) > .snav-out{display:none}
 .spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
 .spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
   border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
 """
 
 
@@ -177,14 +221,36 @@ def in_site(page: dict) -> bool:
     return bool(page.get("site_path")) and not page.get("separate") and not page.get("link_only")
 
 
+def page_address(page: dict, anchor: str = "") -> str:
+    """The address of a page outside the site, with an anchor in it.
+
+    A page that has an artifact of its own carries that artifact's url, and an anchor follows "#". A page that
+    lives only in the site (key team) carries the site's deep link as its url (<site url>#<key>), and an anchor
+    follows "/" (<site url>#<key>/<anchor>, the form the main page's script opens)."""
+    if not anchor:
+        return page["url"]
+    return page["url"] + ("/" if "#" in page["url"] else "#") + anchor
+
+
+def split_address(url: str, pages: dict) -> tuple[dict, str] | None:
+    """(page, anchor) for an address that page_address() writes; None for any other address."""
+    for page in sorted(pages["pages"], key=lambda p: -len(p["url"])):
+        base = page["url"]
+        if url == base:
+            return page, ""
+        if url.startswith(base + ("/" if "#" in base else "#")):
+            return page, url[len(base) + 1:]
+    return None
+
+
 def link_attrs(page: dict, anchor: str, joined: set, root: str) -> str:
     """Attributes for a link to a page of the set (and an anchor in it), as the joining script expects.
 
     data-site-key names the page, data-site-path is its site path from the site root (with the anchor),
-    data-site-url its standalone url (with the anchor). href follows the build-time joined state; the script
-    in every page corrects it from site.json at view time."""
+    data-site-url its address outside the site (with the anchor, see page_address). href follows the build-time
+    joined state; the script in every page corrects it from site.json at view time."""
     frag = ("#" + anchor) if anchor else ""
-    url = page["url"] + frag
+    url = page_address(page, anchor)
     parts = [f'data-site-key="{esc(page["key"])}"', f'data-site-url="{esc(url)}"']
     if in_site(page):
         path = page["site_path"] + frag
@@ -204,7 +270,7 @@ def external_attrs(page: dict, anchor: str, joined: set, pages: dict) -> str:
         else:
             href = site["url"] + "#" + page["key"] + (("/" + anchor) if anchor else "")
     else:
-        href = page["url"] + (("#" + anchor) if anchor else "")
+        href = page_address(page, anchor)
     return f'href="{esc(href)}" target="_blank" rel="noopener"'
 
 
@@ -337,12 +403,69 @@ def see_also_html(items: list) -> str:
             f'<ul class="salso-list">{"".join(lis)}</ul></aside>')
 
 
+def family_of(key: str, pages: dict) -> dict | None:
+    """The family (pages.json "families") that page `key` belongs to, or None."""
+    for family in pages.get("families", []):
+        if key in family["pages"]:
+            return family
+    return None
+
+
+def family_html(key: str, pages: dict, joined: set, root: str) -> str:
+    """The family box of page `key`: the family's pages in their order, each with its one-line summary, the
+    current page marked, and the family's note for this page. Empty for a page outside every family."""
+    family = family_of(key, pages)
+    if family is None:
+        return ""
+    known = by_key(pages)
+    items = []
+    for k in family["pages"]:
+        page = known[k]
+        name = esc(page.get("panel") or page["title"])
+        one = f'<span class="sfam-one">{esc(page["summary"])}</span>'
+        if k == key:
+            items.append(f'<li class="sfam-item sfam-on"><span class="sfam-cur">{name}</span>'
+                         f'<span class="sfam-here">{esc(WORDS["this_page"])}</span>{one}</li>')
+            continue
+        attrs = _merge_class(link_attrs(page, "", joined, root), "sfam-a")
+        items.append(f'<li class="sfam-item"><a {attrs}>{name}<span class="snav-out">{esc(WORDS["out"])}</span></a>'
+                     f'{one}</li>')
+    note = family.get("notes", {}).get(key)
+    note_html = f'<p class="sfam-note">{esc(note)}</p>' if note else ""
+    return (f'<aside class="sfam" aria-labelledby="sfam-h"><p class="sfam-h" id="sfam-h">{esc(family["title"])}</p>'
+            f'<p class="sfam-lede">{esc(family["lede"])}</p>'
+            f'<ol class="sfam-list" style="--sfam-n:{len(items)}">{"".join(items)}</ol>'
+            f"{note_html}</aside>")
+
+
 def fit_script() -> str:
     """Goes right after the bar. Some pages pad their body (the wiki and the materials pages by 16 px on each
     side), which would inset the bar; stretch it over that padding so it spans the window on every page."""
     return ("<script>(function(){var n=document.getElementById('site-nav');if(!n)return;"
             "var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;"
             "n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>")
+
+
+def keep_bar_script() -> str:
+    """Goes after the bar of a page whose own script replaces the whole body (pages.json "keeps_nav"; the lab
+    copy's loader writes the lab's page into document.body). Whenever the bar has left the document, the same
+    element goes back to the top of the body, with its listeners and the joined links it already carries. The
+    bar's height is kept in the CSS variable --site-bar-h on <html>, for a page stylesheet (pages.json "site_css")
+    that fits a full-window layout under the bar."""
+    return ("<script>(function(){var n=document.getElementById('site-nav');if(!n||!window.MutationObserver)return;"
+            "var d=document.documentElement;function fit(){d.style.setProperty('--site-bar-h',n.offsetHeight+'px');}"
+            "new MutationObserver(function(){var b=document.body;if(b&&!n.isConnected){b.insertBefore(n,b.firstChild);"
+            "fit();}}).observe(document.body,{childList:true});window.addEventListener('resize',fit);fit();})();"
+            "</script>")
+
+
+def note_html(note: dict) -> str:
+    """The site note of a page (pages.json "site_note": {"title": ..., "lines": [...]}), shown under the bar.
+    A page whose script replaces the body loses it then; it is meant for the page's first screen."""
+    items = "".join(f"<li>{esc(line)}</li>" for line in note["lines"])
+    return (f'<aside class="snote" aria-labelledby="snote-h"><div class="snote-in">'
+            f'<p class="snote-h" id="snote-h">{esc(note["title"])}</p>'
+            f'<ul class="snote-list">{items}</ul></div></aside>')
 
 
 def theme_init_script() -> str:
@@ -438,33 +561,189 @@ _SCRIPT = r"""
     window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
   });
 
-  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
-  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
-  // started to scroll or click by then.
-  var moved = false;
-  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
-    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
-  });
-  function land() {
-    if (moved || !location.hash) return;
-    var el = null;
-    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
     if (!el) return;
     var de = document.documentElement, behavior = de.style.scrollBehavior;
-    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
-    el.scrollIntoView();
-    de.style.scrollBehavior = behavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
-  function afterTypeset(tries) {
-    var mj = window.MathJax;
-    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
-    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
   }
-  if (location.hash) {
-    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
-    window.addEventListener('load', function () { setTimeout(land, 50); });
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
   }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
 
   if (!IS_MAIN) return;
 
@@ -518,7 +797,8 @@ _SCRIPT = r"""
     }
     box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
     var a = document.createElement('a');
-    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = page.title + ' ' + WORDS.deep_open;
@@ -543,7 +823,9 @@ _SCRIPT = r"""
 
 
 def script(key: str, pages: dict, joined: set) -> str:
-    """The inline script for every page (joining, page list); on the main page also theme saving and deep links."""
+    """The inline script for every page (joining, page list); on the main page also theme saving and deep links.
+    A page in the site (and a deck viewer, key "decks/<id>") also gets the starter of the hover previews; a page
+    outside the site (the guide) does not."""
     main = pages["site"]["main"]
     table = {}
     for page in pages["pages"]:
@@ -556,6 +838,12 @@ def script(key: str, pages: dict, joined: set) -> str:
             .replace("__WORDS__", json.dumps(words, ensure_ascii=False))
             .replace("__THEME_KEY__", json.dumps(THEME_KEY))
             .replace("__MAIN_KEY__", json.dumps(main)))
+    known = by_key(pages)
+    deck = key[len("decks/"):] if key.startswith("decks/") else None
+    if deck or (key in known and in_site(known[key])):
+        folders = [preview.folder_of(p["site_path"]) for p in pages["pages"] if in_site(p) and p["key"] in joined]
+        folder = None if deck else preview.folder_of(known[key]["site_path"])
+        code += "\n" + preview.starter(key, folders, folder, deck)
     return "<script>" + code.replace("</", "<\\/") + "</script>"
 
 

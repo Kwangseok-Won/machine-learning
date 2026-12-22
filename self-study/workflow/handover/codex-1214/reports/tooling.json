@@ -1,0 +1,164 @@
+{
+ "summary": "Stage tooling is done. self-study (SP) is now a pnpm 12 workspace with decks/interactive as its one package. The shared SP/pnpm-lock.yaml was imported from package-lock.json and has the same 71 packages with the same versions and sha512 integrity. package-lock.json is removed. allowBuilds lets esbuild's build script run, and shellEmulator lets the \"VAR=1 cmd\" scripts run on Windows. Turborepo 2.11.14 runs build and test. It needs cacheDir .turbo/cache because without it turbo writes its cache into the main checkout. agentGuidance is false, and telemetry is off both through the root scripts and in this PC's machine setting. Prettier 3.10.3 uses the options of the learner's ai-robotics-study minus the Tailwind plugin, with endOfLine auto. An .editorconfig mirrors those options, and a whitelist .prettierignore limits Prettier to decks/interactive and the root config files. All 8 sources were formatted, and the bundles built from them are byte-identical to the npm build. On the MathJax links, a new Formula.jsx typesets the formulas in the readouts of six scenes (fall, ball, inertia, dhConvention, order, orderFirst). It uses the page's MathJax when there is one. Otherwise it loads the site's MathJax 3.2.2 from cdnjs when a formula comes near the screen, and it shows the plain text before that and if the load fails. Floating UI was not added, because Codex's React code positions no floating element. Next.js telemetry, both styled-jsx links, shadcn/ui, the Tailwind Prettier plugin and the two Tailwind posts do not apply: the site has no Next.js and no Tailwind, and esbuild has no styled-jsx transform. A new package test (test/scenes.test.js) ports review:figures' 185 checks and adds 7 formula checks; it passes with 192. A headless Edge check on viewer previews built into scratch passed all 158 checks with no console errors or warnings. CODEX/tooling.md records all 14 links. The task text says fifteen, but the list has fourteen addresses. Nothing was committed or published, and nothing was written to SITE/out.",
+ "changed": {
+  "new": [
+   "C:/opt/sesac/machine-learning-self-study/self-study/package.json",
+   "C:/opt/sesac/machine-learning-self-study/self-study/pnpm-workspace.yaml",
+   "C:/opt/sesac/machine-learning-self-study/self-study/pnpm-lock.yaml",
+   "C:/opt/sesac/machine-learning-self-study/self-study/turbo.json",
+   "C:/opt/sesac/machine-learning-self-study/self-study/.prettierrc",
+   "C:/opt/sesac/machine-learning-self-study/self-study/.prettierignore",
+   "C:/opt/sesac/machine-learning-self-study/self-study/.editorconfig",
+   "C:/opt/sesac/machine-learning-self-study/self-study/decks/interactive/Formula.jsx",
+   "C:/opt/sesac/machine-learning-self-study/self-study/decks/interactive/test/scenes.test.js",
+   "C:/opt/sesac/machine-learning-self-study/self-study/decks/interactive/README.md",
+   "C:/opt/sesac/machine-learning-self-study/self-study/codex/tooling.md"
+  ],
+  "modified": [
+   "C:/opt/sesac/machine-learning-self-study/self-study/.gitignore (node_modules/, .turbo/)",
+   "C:/opt/sesac/machine-learning-self-study/self-study/decks/interactive/package.json (script test)",
+   "decks/interactive: viewer.jsx, editor.js, Geometry.jsx, Scenes.jsx, Kinematics.jsx, Mechanics.jsx, MoreScenes.jsx, Rotations.jsx reformatted by Prettier",
+   "decks/interactive: Mechanics.jsx (fall/ball readout), MoreScenes.jsx (inertia readout; order/orderFirst names gain tex and lose the unused long field), Kinematics.jsx (dhConvention readout) use Formula"
+  ],
+  "removed": [
+   "C:/opt/sesac/machine-learning-self-study/self-study/decks/interactive/package-lock.json (copy in scratch W/package-lock.removed.json)",
+   "npm's decks/interactive/node_modules (replaced by pnpm's links; SP/node_modules)"
+  ],
+  "unchanged_on_purpose": [
+   "DECKS/.gitignore (its interactive/node_modules/ line is now redundant, harmless)",
+   "SITE/out (bundles still codex:merge's: figures.js 1,224,705 B sha 15d3b423, editor.js 699,461 B sha 17609d40)"
+  ],
+  "outside_repo": [
+   "%APPDATA%/turborepo/telemetry.json: telemetry_enabled true (first alert 2026-12-04) -> false via TURBO_TELEMETRY_DISABLED=1 pnpm exec turbo telemetry disable; one `turbo telemetry status` call ran without the variable at about 13:37 before that"
+  ],
+  "progress": "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/tooling.md (last line complete)",
+  "scratch": "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/tooling (out-new = current bundles; edge/check.js, edge/run2 = Edge check report and screenshots)"
+ },
+ "decisions": [
+  {
+   "link": "https://nextjs.org/telemetry#how-do-i-opt-out",
+   "applied": false,
+   "why": "No Next.js in the site. The same intent was applied to Turborepo: TURBO_TELEMETRY_DISABLED=1 in the root scripts, and this PC's turbo telemetry setting turned off."
+  },
+  {
+   "link": "https://nextjs.org/docs/app/guides/css-in-js#styled-jsx",
+   "applied": false,
+   "why": "styled-jsx needs Next.js's compiler or its Babel transform, and esbuild has neither. Figure CSS lives in decks_site.py, where it also styles the slot and its loading text before React mounts. editor.js is plain DOM code that injects its own styles."
+  },
+  {
+   "link": "https://nextjs.org/blog/styling-next-with-styled-jsx",
+   "applied": false,
+   "why": "Same as the previous link: <style jsx> needs the transform."
+  },
+  {
+   "link": "https://prettier.io/docs/configuration#editorconfig",
+   "applied": true,
+   "why": "SP/.editorconfig mirrors .prettierrc (spaces, indent 2, width 80, utf-8, final newline) for the files Prettier formats. end_of_line is unset because of core.autocrlf, and Prettier uses endOfLine auto. trim_trailing_whitespace is unset because Prettier keeps template strings untouched and editor.js has CSS in one; the Prettier docs comment that line out for the same reason."
+  },
+  {
+   "link": "https://ui.shadcn.com/",
+   "applied": false,
+   "why": "Its components are styled with Tailwind CSS, which must be installed first. The site has no Tailwind, the figures use only buttons and range inputs, and the colours come from the site's CSS variables."
+  },
+  {
+   "link": "https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins",
+   "applied": false,
+   "why": "The plugin sorts Tailwind classes and needs a Tailwind v3 config or v4 stylesheet; there are no Tailwind classes here. The other options of ai-robotics-study's .prettierrc were taken."
+  },
+  {
+   "link": "https://tailwindcss.com/blog/2024-05-30-prettier-plugin-collapse-whitespace",
+   "applied": false,
+   "why": "Same plugin; no Tailwind."
+  },
+  {
+   "link": "https://tailwindcss.com/blog/automatic-class-sorting-with-prettier",
+   "applied": false,
+   "why": "Same plugin; no Tailwind."
+  },
+  {
+   "link": "https://turborepo.dev/",
+   "applied": true,
+   "why": "turbo 2.11.14 runs the build and test tasks. Settings: cacheDir .turbo/cache, because this folder is a linked worktree and turbo would otherwise cache in the main checkout. agentGuidance false, because it would write into the root AGENTS.md. Telemetry off. Declared outputs count as inputs, so the cache settles on the third identical build."
+  },
+  {
+   "link": "https://pnpm.io/workspaces",
+   "applied": true,
+   "why": "SP is a pnpm workspace with decks/interactive as its package. There is one root lockfile, imported from package-lock.json with the same versions and integrity. pnpm --filter builds into scratch."
+  },
+  {
+   "link": "https://en.wikipedia.org/wiki/MathJax",
+   "applied": true,
+   "why": "Formula.jsx typesets the readout formulas of six scenes with the page's MathJax, or with the site's 3.2.2 loaded on demand. The version stays 3.2.2, the site's, although the latest is 4.1.3. Upgrading is a site-wide decision."
+  },
+  {
+   "link": "https://www.mathjax.org/",
+   "applied": true,
+   "why": "Same as the Wikipedia link. The v4 jsDelivr setup was not adopted, to stay in step with the site's 3.2.2 config in decks_site.py."
+  },
+  {
+   "link": "https://github.com/mathjax/MathJax",
+   "applied": true,
+   "why": "Same as the Wikipedia link."
+  },
+  {
+   "link": "https://floating-ui.com/docs/react",
+   "applied": false,
+   "why": "Codex's React code positions no floating element: no tooltip, popover or menu, and the 3D labels are drawn in the canvas. The later stage site:preview builds hover previews with Floating UI."
+  }
+ ],
+ "tests": [
+  {
+   "name": "pnpm import vs package-lock.json (cmp_locks.py)",
+   "result": "71 packages, same versions and sha512 integrity; added only prettier, turbo and turbo's platform packages"
+  },
+  {
+   "name": "pnpm install --frozen-lockfile (SP)",
+   "result": "passes, lockfile unchanged (sha 90140e21...), esbuild built via allowBuilds"
+  },
+  {
+   "name": "pnpm format:check",
+   "result": "All matched files use Prettier code style!"
+  },
+  {
+   "name": "pnpm test (turbo run test -> node test/scenes.test.js)",
+   "result": "scenes: 52, OK: 192 checks (185 ported from review:figures + 7 formula TeX checks); second run cached"
+  },
+  {
+   "name": "bundle identity: npm ci+build vs pnpm build vs Prettier-formatted sources",
+   "result": "byte-identical: figures.js 1,252,210 B sha 8f55ff76, editor.js 700,273 B sha c81c9ef7"
+  },
+  {
+   "name": "bundle after the Formula change (scratch out-new)",
+   "result": "figures.js 1,254,606 B sha 366c7986 (+2,396), editor.js unchanged c81c9ef7; SITE/out (codex:merge) was 1,224,705 / 699,461"
+  },
+  {
+   "name": "turbo build in a scratch git mirror",
+   "result": "miss, miss, hit; outputs byte-identical each time; deleted output -> rebuilt"
+  },
+  {
+   "name": "turbo run build --dry=json in SP",
+   "result": "esbuild command, two outputs, scm git 4b043f2 on self-study/handoff; no .turbo in the main checkout"
+  },
+  {
+   "name": "headless Edge (port 11363, SwiftShader, own profile) on scratch viewer previews + scratch bundles + basics1 with est's MathJax",
+   "result": "158 checks ALL CHECKS PASSED, no console errors or warnings. Covered: codex:merge's figure checks at 1280/400; formulas of fall, ball, orderFirst, order, inertia and dhConvention typeset as SVG with no raw TeX, one MathJax script, no Tab stops, the readout's colour in light and dark, and staying inside the readout at 400 px; dhConvention re-typesets on change and on reset; the page's own MathJax setup is kept; editor on ros2 p5 and urdf p8. The first run on copies of SITE/out viewers was not valid, because those viewers predate review:figures' figures.json and site.json was missing."
+  }
+ ],
+ "issues": [
+  "SITE/out viewers and bundles (codex:merge, about 10:20) predate review:figures' figures.json and sources. For example, urdf28 p27 is still scene 'dh' there. site:join must rebuild the bundles and the viewers.",
+  "site/README.md lines 11 and 19 still say npm ci / npm run build / package-lock.json. Line 19 also says three 0.187.0, but it is 0.182.0 now. CODEX/MERGE.md section 5 item 1 and CLAUDE.md also name npm. All are outside my write scope.",
+  "The task text says fifteen links; the list has fourteen addresses (the pnpm link carries the word 'monorepo'). All fourteen are recorded.",
+  "Turborepo counts the declared $TURBO_ROOT$ outputs as inputs, and negated inputs did not help. After a source change the first two builds run esbuild and the third is cached. Output is always correct.",
+  "Formula.jsx repeats decks_site.py's MathJax URL and config; the two must be kept in step. On basics1, mujoco, urdf and urdf28 it loads the 2,076,078 B (about 516 KB compressed) MathJax file from cdnjs when a formula figure nears the screen.",
+  "Prettier (semi false, width 80) roughly doubled the line counts of the sources, for example MoreScenes.jsx 652 -> 1,369 lines. This makes a large diff against Codex's commit, but the bundles are unchanged.",
+  "One `turbo telemetry status` call ran without TURBO_TELEMETRY_DISABLED at about 13:37, while this PC's setting was still enabled (enabled since 2026-12-04)."
+ ],
+ "notes_for_main": [
+  "site:join builds the bundles into SITE/out from SP with: `pnpm install --frozen-lockfile`, then `pnpm build`. That is turbo run build, which runs esbuild in decks/interactive and writes SITE/out/decks/figures.js and SITE/out/editor.js; `pnpm --filter robotics-slide-figures run build` is equivalent without turbo. Then `pnpm test` (last line OK: 192 checks) and `pnpm format:check`, then decks/decks_site.py and site/build_site.py as before. `npm ci` no longer works because package-lock.json is gone.",
+  "Scratch builds: `pnpm --filter robotics-slide-figures run build --outdir=<scratch dir>` (esbuild takes the last --outdir).",
+  "Later stages that edit decks/interactive (examples:en editor.js label, site:preview): run `pnpm format` and keep `pnpm format:check` and `pnpm test` passing. Edit only the sources; Prettier uses no semicolons, double quotes and width 80.",
+  "For the main session: update CLAUDE.md, site/README.md lines 11 and 19, and CODEX/MERGE.md section 5 from npm to pnpm. Optionally set env TURBO_TELEMETRY_DISABLED=1 in .claude/settings.json (not changed here). DECKS/.gitignore's interactive/node_modules/ line is now redundant. Deciding whether to move the site to MathJax 4 (latest 4.1.3) is for the main session and the learner; if so, change decks_site.py MATHJAX, the chapter pages and Formula.jsx together. Optionally decks_site.py could load MathJax itself on basics1, mujoco, urdf and urdf28, and Formula.jsx would then reuse it.",
+  "SP/.turbo (cache, about 0.6 MB per build) and decks/interactive/.turbo (task logs) are git-ignored; delete SP/.turbo to clear the cache. Nothing is written to the main checkout C:/opt/sesac/machine-learning.",
+  "Record of this stage: C:/opt/sesac/machine-learning-self-study/self-study/codex/tooling.md; package README: C:/opt/sesac/machine-learning-self-study/self-study/decks/interactive/README.md. The Edge check script and report are in scratch: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/tooling/edge/check.js and edge/run2/report.json."
+ ]
+}

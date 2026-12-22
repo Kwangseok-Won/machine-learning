@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>1장 로봇과 피드백 제어</title><style>
-/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
-   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
 :root{
   --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
   --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
@@ -15,7 +16,7 @@
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -119,6 +120,44 @@ a:not(.site-out) > .snav-out{display:none}
 .spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
   border-radius:8px;background:var(--snav-bg);font-size:13.5px}
 
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+
 /* Slide strips (SP/decks/decks_site.py, inserted by build_site.py): thumbnails of a session's slides under its
    heading, each a link into the slide viewer. Scoped to .sslide and reset like the see-also boxes. */
 .sslide,.sslide *{all:revert;box-sizing:border-box}
@@ -139,16 +178,26 @@ a:not(.site-out) > .snav-out{display:none}
 .sslide .sslide-caption{padding:8px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .sslide .sslide-f img{position:absolute;display:block;max-width:none;margin:0;padding:0;border:0;left:0;top:0}
 .sslide .sslide-n{display:block;margin:2px 0 0;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-.sslide .sslide-f[data-figure]::after{content:"3D";position:absolute;right:4px;bottom:4px;padding:1px 6px;
-  border-radius:4px;background:#0b5673;color:white;font-weight:600;font-size:12px}
+.sslide .sslide-f[data-figure]+.sslide-n{position:relative}
+.sslide .sslide-f[data-figure]+.sslide-n::after{content:"3D";position:absolute;right:0;top:1px;padding:0 6px;
+  border-radius:4px;background:var(--snav-accent);color:var(--snav-bg);font-weight:600;font-size:11px;line-height:16px}
 .sslide img.tw1{width:100%}.sslide img.tw2{width:200%}.sslide img.tw3{width:300%}.sslide img.tw4{width:400%}.sslide img.tw5{width:500%}.sslide img.tw6{width:600%}.sslide img.tw7{width:700%}.sslide img.tw8{width:800%}.sslide img.th1{height:100%}.sslide img.th2{height:200%}.sslide img.th3{height:300%}.sslide img.th4{height:400%}.sslide img.th5{height:500%}.sslide img.th6{height:600%}.sslide img.th7{height:700%}.sslide img.th8{height:800%}.sslide img.th9{height:900%}.sslide img.th10{height:1000%}.sslide img.th11{height:1100%}.sslide img.th12{height:1200%}.sslide img.th13{height:1300%}.sslide img.th14{height:1400%}.sslide img.th15{height:1500%}.sslide img.tc0{left:-0%}.sslide img.tc1{left:-100%}.sslide img.tc2{left:-200%}.sslide img.tc3{left:-300%}.sslide img.tc4{left:-400%}.sslide img.tc5{left:-500%}.sslide img.tc6{left:-600%}.sslide img.tc7{left:-700%}.sslide img.tr0{top:-0%}.sslide img.tr1{top:-100%}.sslide img.tr2{top:-200%}.sslide img.tr3{top:-300%}.sslide img.tr4{top:-400%}.sslide img.tr5{top:-500%}.sslide img.tr6{top:-600%}.sslide img.tr7{top:-700%}.sslide img.tr8{top:-800%}.sslide img.tr9{top:-900%}.sslide img.tr10{top:-1000%}.sslide img.tr11{top:-1100%}.sslide img.tr12{top:-1200%}.sslide img.tr13{top:-1300%}.sslide img.tr14{top:-1400%}
 </style></head><body>
 <link rel="stylesheet" href="study.css">
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="ch1"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>1장 로봇과 피드백 제어</b></span><div class="snav-steps"><a data-step="prev" href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html" aria-label="이전 · 수업 색인" title="이전 · 수업 색인"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../ch2/index.html" data-site-key="ch2" data-site-url="./ch2/index.html" data-site-path="ch2/index.html" aria-label="다음 · 2장 좌표계와 회전" title="다음 · 2장 좌표계와 회전">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="#" aria-current="page">1장 로봇과 피드백 제어</a><span class="snav-cur">지금 페이지</span></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="./ch2/index.html" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-url="./glossary/index.html" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="ch1"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>1장 로봇과 피드백 제어</b></span><div class="snav-steps"><a data-step="prev" href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html" aria-label="이전 · 수업 색인" title="이전 · 수업 색인"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html" aria-label="다음 · 2장 좌표계와 회전" title="다음 · 2장 좌표계와 회전">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="#" aria-current="page">1장 로봇과 피드백 제어</a><span class="snav-cur">지금 페이지</span></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <main class="lesson">
   <header>
     <h1>1장 로봇과 피드백 제어</h1>
-    <p>청소기의 바퀴가 미끄러졌습니다. 목표까지 얼마나 남았는지, 언제 속도를 줄여야 할지 어떤 정보로 판단할까요?</p>
+    <p>로봇 청소기의 바퀴가 미끄러졌습니다. 목표까지 얼마나 남았는지, 언제 속도를 줄여야 하는지는 무엇을 보고 판단합니까?</p>
+    <p class="where">교재 1장 「로봇이란: 감지하고 판단하고 움직이는 기계」와 교안 「로봇 기초 1일차 (수정본)」의 1~3차시를 따라갑니다. 숫자는 교안, 그리고 강의 저장소의 수업 코드 <code>src/01-what-is-a-robot</code>을 이 컴퓨터에서 돌린 출력에서 왔습니다.</p>
     <nav aria-label="1장 차시">
       <a href="#s1">1차시 피드백</a>
       <a href="#s2">2차시 제어 주기</a>
@@ -157,29 +206,31 @@ a:not(.site-out) > .snav-out{display:none}
   </header>
   <section>
     <h2 id="s1" data-short="1차시 피드백 제어">1차시 · 센서로 오차를 줄이는 방법<a class="snav-anchor" href="#s1" aria-label="1차시 피드백 제어 링크" title="이 단원의 링크"></a></h2>
-    <p class="where">교재 1.1절 · 1일차 수정본 3~15쪽</p>
+    <p class="where">교재 1장 들어가며~1.1절 · 1일차 수정본 3~15쪽</p>
 <aside class="sslide" aria-label="교안 슬라이드" data-deck="basics1" data-session="1" data-pages="3-15"><p class="sslide-h"><a href="../decks/basics1/index.html#p3">교안 슬라이드: 1일차 수정본 3~15쪽(1차시)</a></p><ol class="sslide-list"><li><a class="sslide-a" href="../decks/basics1/index.html#p3" title="3쪽: 1차시"><span class="sslide-f"><img class="tw8 th9 tc2 tr0" src="../decks/basics1/t01.webp" alt="3쪽" loading="lazy" decoding="async"></span><span class="sslide-n">3</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p4" title="4쪽: 로봇 청소기는 세탁기와 무엇이 다를까"><span class="sslide-f"><img class="tw8 th9 tc3 tr0" src="../decks/basics1/t01.webp" alt="4쪽" loading="lazy" decoding="async"></span><span class="sslide-n">4</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p5" title="5쪽: 1.1 감지·판단·행동 고리"><span class="sslide-f"><img class="tw8 th9 tc4 tr0" src="../decks/basics1/t01.webp" alt="5쪽" loading="lazy" decoding="async"></span><span class="sslide-n">5</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p6" title="6쪽: 1.1 점 로봇: 평면 위의 점 하나"><span class="sslide-f"><img class="tw8 th9 tc5 tr0" src="../decks/basics1/t01.webp" alt="6쪽" loading="lazy" decoding="async"></span><span class="sslide-n">6</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p7" title="7쪽: 1.1 열린 고리: 계획대로만 가기"><span class="sslide-f"><img class="tw8 th9 tc6 tr0" src="../decks/basics1/t01.webp" alt="7쪽" loading="lazy" decoding="async"></span><span class="sslide-n">7</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p8" title="8쪽: 1.1 닫힌 고리: 매번 재고 고치기"><span class="sslide-f"><img class="tw8 th9 tc7 tr0" src="../decks/basics1/t01.webp" alt="8쪽" loading="lazy" decoding="async"></span><span class="sslide-n">8</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p9" title="9쪽: 1.1 처음엔 일정하게, 가까워지면 살금살금"><span class="sslide-f"><img class="tw8 th9 tc0 tr1" src="../decks/basics1/t01.webp" alt="9쪽" loading="lazy" decoding="async"></span><span class="sslide-n">9</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p10" title="10쪽: 1.1 세상이 완벽하지 않을 때"><span class="sslide-f"><img class="tw8 th9 tc1 tr1" src="../decks/basics1/t01.webp" alt="10쪽" loading="lazy" decoding="async"></span><span class="sslide-n">10</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p11" title="11쪽: 1.1 경로로 보면"><span class="sslide-f" data-figure><img class="tw8 th9 tc2 tr1" src="../decks/basics1/t01.webp" alt="11쪽" loading="lazy" decoding="async"></span><span class="sslide-n">11</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p12" title="12쪽: 1.1 고리를 코드의 뼈대로"><span class="sslide-f"><img class="tw8 th9 tc3 tr1" src="../decks/basics1/t01.webp" alt="12쪽" loading="lazy" decoding="async"></span><span class="sslide-n">12</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p13" title="13쪽: 직접 실행 10분"><span class="sslide-f"><img class="tw8 th9 tc4 tr1" src="../decks/basics1/t01.webp" alt="13쪽" loading="lazy" decoding="async"></span><span class="sslide-n">13</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p14" title="14쪽: 미끄러짐 속에서 닫힌 고리가 목표에 닿은 까닭은? Q"><span class="sslide-f"><img class="tw8 th9 tc5 tr1" src="../decks/basics1/t01.webp" alt="14쪽" loading="lazy" decoding="async"></span><span class="sslide-n">14</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p15" title="15쪽: 1차시 정리"><span class="sslide-f"><img class="tw8 th9 tc6 tr1" src="../decks/basics1/t01.webp" alt="15쪽" loading="lazy" decoding="async"></span><span class="sslide-n">15</span></a></li></ol></aside>
-    <p>로봇을 점 하나로 두고 (0, 0)에서 (2, 1) m까지 움직입니다. 최대 속도는 0.5 m/s, 명령을 보내는 간격은 0.1초입니다. 한 번에 최대 5 cm를 갑니다.</p>
-    <h3 id="open-loop">개루프 제어(open-loop control)<a class="snav-anchor" href="#open-loop" aria-label="개루프 제어(open-loop control) 링크" title="이 단원의 링크"></a></h3>
-    <p>출발할 때 목표까지의 거리 √5 m를 0.05 m로 나누고 반올림하면 명령이 45회 필요합니다. 매번 같은 속도로 움직이면 2.25 m를 가서 약 1.4 cm 지나칩니다. 도중에 바퀴가 헛돌아도 명령 횟수는 그대로입니다.</p>
-    <h3 id="closed-loop">폐루프 제어(closed-loop control)<a class="snav-anchor" href="#closed-loop" aria-label="폐루프 제어(closed-loop control) 링크" title="이 단원의 링크"></a></h3>
-    <p>매 주기마다 <strong>목표 위치 − 측정 위치</strong>로 위치 오차를 구합니다. 여기에 비례 이득 1.5 s⁻¹을 곱해 속도 명령을 정하고, 속력은 0.5 m/s로 제한합니다. 남은 거리가 약 33 cm보다 짧아지면 속력이 줄어듭니다.</p>
-    <p>교안의 <a class="lab-deck-ref" href="../decks/basics1/index.html#p10" data-deck="basics1" data-deck-page="10">20회 주행 결과(10쪽)</a>에서 미끄러짐과 센서 잡음을 넣었을 때 평균 위치 오차는 개루프 31 cm, 폐루프 0.5 cm였습니다. <a class="lab-deck-ref" href="../decks/basics1/index.html#p11" data-deck="basics1" data-deck-page="11">주행 경로(11쪽)</a>에서 측정 위치와 실제 경로를 비교해 보세요.</p>
+    <p>로봇을 점 하나로 보고 (0, 0)에서 (2, 1) m까지 움직입니다. 최대 속도는 0.5 m/s이고 0.1초마다 명령을 하나 보내므로, 명령 하나로 최대 5 cm를 갑니다.</p>
+    <h3 id="open-loop">열린 고리(open loop)<a class="snav-anchor" href="#open-loop" aria-label="열린 고리(open loop) 링크" title="이 단원의 링크"></a></h3>
+    <p>열린 고리는 처음에 계획한 명령을 결과를 재지 않고 그대로 보냅니다. 목표까지의 거리 \(\sqrt{5} \approx 2.236\) m를 5 cm로 나누면 44.7번입니다. 반 번은 보낼 수 없으니 명령은 45번이고, 미끄러짐이 없으면 2.25 m를 가서 목표를 0.014 m 지나칩니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p7" data-deck="basics1" data-deck-page="7">7쪽</a>). 도중에 바퀴가 헛돌아도 명령 횟수는 그대로입니다.</p>
+    <h3 id="closed-loop">닫힌 고리(closed loop)<a class="snav-anchor" href="#closed-loop" aria-label="닫힌 고리(closed loop) 링크" title="이 단원의 링크"></a></h3>
+    <p>닫힌 고리는 매 주기 위치를 다시 재고, 목표 위치에서 측정 위치를 뺀 위치 오차로 다음 명령을 고칩니다. 결과를 재서 다음 명령에 반영하는 이 일을 피드백(feedback)이라고 합니다. 속도 명령은 위치 오차에 비례 이득(proportional gain) 1.5(1/s)를 곱한 값이고, 속력은 0.5 m/s에서 자릅니다. 그래서 처음 3초 동안은 최대 속력으로 가다가, 남은 거리가 \(0.5 / 1.5 \approx 0.33\) m보다 짧아지면 거리에 비례해 느려집니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p9" data-deck="basics1" data-deck-page="9">9쪽</a>).</p>
+    <p>교안 <a class="lab-deck-ref" href="../decks/basics1/index.html#p10" data-deck="basics1" data-deck-page="10">10쪽</a>은 미끄러짐과 센서 잡음(noise)을 넣고 두 방식을 20번씩 돌린 결과입니다. 목표까지 남은 거리의 평균은 열린 고리가 0.310 m(가장 클 때 0.352 m), 닫힌 고리가 0.005 m(가장 클 때 0.010 m)입니다. <a class="lab-deck-ref" href="../decks/basics1/index.html#p11" data-deck="basics1" data-deck-page="11">11쪽</a>의 경로 그림에서 열린 고리(빨강)는 명령 45번을 다 쓰고 목표 앞에서 멈춥니다. 닫힌 고리(파랑)는 흩어진 측정 위치(하늘색)만 보고도 목표에 닿습니다.</p>
     <details>
-      <summary>측정값이 목표보다 10 cm 모자라면 한 주기에 얼마나 이동할까요?</summary>
-      <p>속도 명령은 1.5 × 0.10 = 0.15 m/s입니다. 미끄러짐과 지연이 없으면 0.1초에 0.015 m, 즉 1.5 cm를 이동합니다.</p>
+      <summary>측정 위치가 목표보다 10 cm 모자라면 다음 주기에 얼마나 갑니까?</summary>
+      <p>속도 명령은 \(1.5 \times 0.10 = 0.15\) m/s입니다. 미끄러짐과 지연이 없으면 0.1초 동안 \(0.15 \times 0.1 = 0.015\) m, 곧 1.5 cm를 갑니다.</p>
     </details>
   </section>
   <section>
     <h2 id="s2" data-short="2차시 자유도와 제어 주기">2차시 · 자유도와 제어 주기<a class="snav-anchor" href="#s2" aria-label="2차시 자유도와 제어 주기 링크" title="이 단원의 링크"></a></h2>
     <p class="where">교재 1.2~1.4절 · 1일차 수정본 16~28쪽</p>
 <aside class="sslide" aria-label="교안 슬라이드" data-deck="basics1" data-session="2" data-pages="16-28"><p class="sslide-h"><a href="../decks/basics1/index.html#p16">교안 슬라이드: 1일차 수정본 16~28쪽(2차시)</a></p><ol class="sslide-list"><li><a class="sslide-a" href="../decks/basics1/index.html#p16" title="16쪽: 2차시"><span class="sslide-f"><img class="tw8 th9 tc7 tr1" src="../decks/basics1/t01.webp" alt="16쪽" loading="lazy" decoding="async"></span><span class="sslide-n">16</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p17" title="17쪽: 1.2 네 가지 몸"><span class="sslide-f"><img class="tw8 th9 tc0 tr2" src="../decks/basics1/t01.webp" alt="17쪽" loading="lazy" decoding="async"></span><span class="sslide-n">17</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p18" title="18쪽: 1.2 자유도: 움직일 수 있는 독립 방향의 수"><span class="sslide-f" data-figure><img class="tw8 th9 tc1 tr2" src="../decks/basics1/t01.webp" alt="18쪽" loading="lazy" decoding="async"></span><span class="sslide-n">18</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p19" title="19쪽: 1.3 고리를 몸으로 옮기면"><span class="sslide-f"><img class="tw8 th9 tc2 tr2" src="../decks/basics1/t01.webp" alt="19쪽" loading="lazy" decoding="async"></span><span class="sslide-n">19</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p20" title="20쪽: 1.3 부품의 숫자 감각: 엔코더와 스테핑 모터"><span class="sslide-f"><img class="tw8 th9 tc3 tr2" src="../decks/basics1/t01.webp" alt="20쪽" loading="lazy" decoding="async"></span><span class="sslide-n">20</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p21" title="21쪽: 1.3 모터는 명령을 늦게 따라간다"><span class="sslide-f"><img class="tw8 th9 tc4 tr2" src="../decks/basics1/t01.webp" alt="21쪽" loading="lazy" decoding="async"></span><span class="sslide-n">21</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p22" title="22쪽: 1.3 센서의 두 가지 오차: 잡음과 치우침"><span class="sslide-f"><img class="tw8 th9 tc5 tr2" src="../decks/basics1/t01.webp" alt="22쪽" loading="lazy" decoding="async"></span><span class="sslide-n">22</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p23" title="23쪽: 1.4 로봇 프로그램은 박자에 맞춰 돈다"><span class="sslide-f"><img class="tw8 th9 tc6 tr2" src="../decks/basics1/t01.webp" alt="23쪽" loading="lazy" decoding="async"></span><span class="sslide-n">23</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p24" title="24쪽: 1.4 같은 판단, 박자만 바꿨을 뿐인데"><span class="sslide-f"><img class="tw8 th9 tc7 tr2" src="../decks/basics1/t01.webp" alt="24쪽" loading="lazy" decoding="async"></span><span class="sslide-n">24</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p25" title="25쪽: 1.4 늦게 도착하는 측정"><span class="sslide-f"><img class="tw8 th9 tc0 tr3" src="../decks/basics1/t01.webp" alt="25쪽" loading="lazy" decoding="async"></span><span class="sslide-n">25</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p26" title="26쪽: 직접 실행 10분"><span class="sslide-f"><img class="tw8 th9 tc1 tr3" src="../decks/basics1/t01.webp" alt="26쪽" loading="lazy" decoding="async"></span><span class="sslide-n">26</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p27" title="27쪽: 이득 4, 주기 0.3초면 로봇은 어떻게 움직일까요? Q"><span class="sslide-f"><img class="tw8 th9 tc2 tr3" src="../decks/basics1/t01.webp" alt="27쪽" loading="lazy" decoding="async"></span><span class="sslide-n">27</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p28" title="28쪽: 2차시 정리"><span class="sslide-f"><img class="tw8 th9 tc3 tr3" src="../decks/basics1/t01.webp" alt="28쪽" loading="lazy" decoding="async"></span><span class="sslide-n">28</span></a></li></ol></aside>
-    <p><a href="../glossary/index.html#dof">자유도(DOF)</a>는 로봇의 구성을 정하는 독립 변수의 수입니다. 평면 위의 강체는 위치 두 성분과 회전각 하나로 표현합니다. 공간에서는 위치와 방향에 각각 세 자유도가 필요합니다.</p>
+    <p><a href="../glossary/index.html#dof">자유도(DoF, degrees of freedom)</a>는 몸이 움직일 수 있는 독립된 방향의 수입니다. 공간 속 물체는 위치 3개와 자세 3개로 6자유도이고, 바닥 위 물체는 앞뒤, 좌우, 제자리 돌기로 3자유도입니다. 로봇 청소기는 바닥에서 3자유도를 가질 수 있지만, 바퀴가 두 개라서 직접 조종하는 것은 둘뿐입니다.</p>
     <h3 id="sensor">센서와 액추에이터<a class="snav-anchor" href="#sensor" aria-label="센서와 액추에이터 링크" title="이 단원의 링크"></a></h3>
-    <p>엔코더는 바퀴의 회전을 측정하고, 모터는 명령을 받아 바퀴를 돌립니다. 반지름이 35 mm인 바퀴가 한 바퀴에 1,024카운트를 내면 거리 분해능은 약 0.215 mm입니다. 바퀴가 미끄러지면 회전량에서 계산한 거리와 실제 이동 거리가 달라집니다.</p>
-    <p>평균이 0인 독립적인 측정 잡음은 16회 평균을 내면 표준편차가 ¼로 줄어듭니다. 매번 5 cm 크게 측정하는 바이어스(bias)는 평균을 내도 남습니다. 이때는 기준 위치에서 오차를 측정해 보정합니다.</p>
-    <h3 id="period">제어 주기를 늘리면 어떻게 될까요?<a class="snav-anchor" href="#period" aria-label="제어 주기를 늘리면 어떻게 될까요? 링크" title="이 단원의 링크"></a></h3>
-    <p>교안 <a class="lab-deck-ref" href="../decks/basics1/index.html#p24" data-deck="basics1" data-deck-page="24">24쪽의 1차원 모델</a>에서 목표는 1 m, 시작점은 0 m입니다. 속도 제한과 지연을 제외하면 매 주기 오차는 이전 오차의 <code>1 − K × Δt</code>배가 됩니다. K는 비례 이득, Δt는 제어 주기입니다.</p>
+    <p>모터 같은 액추에이터(actuator)는 명령을 받아 바퀴를 돌립니다. 엔코더(encoder)는 바퀴나 모터 축이 돈 만큼 눈금(펄스)을 세는 센서입니다. 반지름 3.5 cm 바퀴에 한 바퀴 1,024눈금짜리 엔코더를 달면 눈금 하나가 약 0.215 mm이고, 눈금 하나보다 작은 차이는 알 수 없습니다. 이것이 센서의 해상도(resolution)입니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p20" data-deck="basics1" data-deck-page="20">20쪽</a>). 바퀴가 미끄러지면 엔코더로 계산한 거리와 실제로 간 거리가 달라집니다.</p>
+    <p>센서의 오차는 두 가지입니다. 잡음은 잴 때마다 흔들리는 값이라서 여러 번 재어 평균하면 줄어듭니다. 서로 독립인 잡음을 16번 평균하면 흔들림(표준편차)이 0.0195 m에서 0.0049 m로 약 1/4이 됩니다. 치우침(bias)은 늘 같은 쪽으로 틀리는 값이라서 평균으로도, 닫힌 고리로도 고쳐지지 않습니다. 센서가 x를 늘 5 cm 크게 재면 로봇은 x 방향으로 목표보다 0.048 m 덜 가서 멈춥니다. 치우침은 미리 재서 빼 주는 보정(calibration)으로 없앱니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p22" data-deck="basics1" data-deck-page="22">22쪽</a>).</p>
+    <h3 id="period">제어 주기를 늘리면 어떻게 됩니까?<a class="snav-anchor" href="#period" aria-label="제어 주기를 늘리면 어떻게 됩니까? 링크" title="이 단원의 링크"></a></h3>
+    <p>교안 <a class="lab-deck-ref" href="../decks/basics1/index.html#p24" data-deck="basics1" data-deck-page="24">24쪽</a>의 1차원 모델은 지연과 속도 제한이 없는 비례 제어입니다. 출발점은 0 m, 목표는 1 m, 비례 이득은 4(1/s)입니다. 제어 주기(control period)를 \(\Delta t\), 비례 이득을 \(K\)라고 하면, \(k\)번째 판단 때의 오차 \(e_k\)는 한 주기 뒤에 다음과 같이 됩니다.</p>
+    <p class="formula">\[ e_{k+1} = (1 - K\,\Delta t)\,e_k \]</p>
+    <p>교안은 \(K\,\Delta t\)를 한 번에 고치는 비율이라고 부릅니다. 이 비율이 1을 넘으면 목표를 지나치고, 2를 넘으면 불안정해집니다. 주기를 0.02, 0.2, 0.4, 0.6초로 바꾸면 비율은 0.08, 0.8, 1.6, 2.4이고, 최대 지나침은 0, 0, 0.600, 10.541 m입니다.</p>
     <div class="experiment">
       <label for="period-ms">제어 주기
         <input id="period-ms" type="range" min="20" max="600" step="10" value="300">
@@ -187,9 +238,9 @@ a:not(.site-out) > .snav-out{display:none}
       </label>
       <label for="gain">비례 이득
         <input id="gain" type="range" min="1" max="5" step="1" value="4">
-        <output id="gain-value" for="gain">4 s⁻¹</output>
+        <output id="gain-value" for="gain">4(1/s)</output>
       </label>
-      <output id="response" for="period-ms gain"></output>
+      <output id="response" for="period-ms gain" aria-live="polite"></output>
     </div>
     <details>
       <summary>Python으로 주기마다 남은 오차 계산하기</summary>
@@ -201,22 +252,22 @@ for step in range(1, 11):
     print(step, round(1.0 - position, 6))</code></pre>
     </details>
     <details>
-      <summary>이득이 4 s⁻¹일 때 주기 300 ms와 600 ms의 차이는 무엇일까요?</summary>
-      <p>300 ms에서는 매번 오차의 부호가 바뀌고 크기는 0.2배로 줄어듭니다. 600 ms에서는 부호가 바뀌면서 크기가 1.4배씩 커집니다. 이 모델에서 진폭이 일정한 경계는 500 ms입니다.</p>
+      <summary>비례 이득이 4(1/s)일 때 주기 300 ms와 600 ms는 어떻게 다릅니까?</summary>
+      <p>300 ms에서는 \(1 - 4 \times 0.3 = -0.2\)이므로 오차의 부호가 매번 바뀌고 크기는 0.2배로 줄어듭니다. 600 ms에서는 \(1 - 4 \times 0.6 = -1.4\)이므로 부호가 바뀌면서 크기가 1.4배씩 커집니다. 흔들림의 크기가 그대로인 경계는 \(K\,\Delta t = 2\), 곧 500 ms입니다.</p>
     </details>
   </section>
   <section>
     <h2 id="s3" data-short="3차시 시뮬레이션과 장애물 회피">3차시 · 시뮬레이션과 장애물 회피<a class="snav-anchor" href="#s3" aria-label="3차시 시뮬레이션과 장애물 회피 링크" title="이 단원의 링크"></a></h2>
     <p class="where">교재 1.5~1.9절 · 1일차 수정본 29~41쪽</p>
 <aside class="sslide" aria-label="교안 슬라이드" data-deck="basics1" data-session="3" data-pages="29-41"><p class="sslide-h"><a href="../decks/basics1/index.html#p29">교안 슬라이드: 1일차 수정본 29~41쪽(3차시)</a></p><ol class="sslide-list"><li><a class="sslide-a" href="../decks/basics1/index.html#p29" title="29쪽: 3차시"><span class="sslide-f"><img class="tw8 th9 tc4 tr3" src="../decks/basics1/t01.webp" alt="29쪽" loading="lazy" decoding="async"></span><span class="sslide-n">29</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p30" title="30쪽: 1.5 왜 시뮬레이션부터인가"><span class="sslide-f"><img class="tw8 th9 tc5 tr3" src="../decks/basics1/t01.webp" alt="30쪽" loading="lazy" decoding="async"></span><span class="sslide-n">30</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p31" title="31쪽: 1.5 장면을 MJCF(XML)로 적는다"><span class="sslide-f" data-figure><img class="tw8 th9 tc6 tr3" src="../decks/basics1/t01.webp" alt="31쪽" loading="lazy" decoding="async"></span><span class="sslide-n">31</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p32" title="32쪽: 1.5 1초 동안 떨어뜨리고 공식과 비교"><span class="sslide-f"><img class="tw8 th9 tc7 tr3" src="../decks/basics1/t01.webp" alt="32쪽" loading="lazy" decoding="async"></span><span class="sslide-n">32</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p33" title="33쪽: 1.5 화면 창 없이 사진 찍기"><span class="sslide-f" data-figure><img class="tw8 th9 tc0 tr4" src="../decks/basics1/t01.webp" alt="33쪽" loading="lazy" decoding="async"></span><span class="sslide-n">33</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p34" title="34쪽: 1.5 MuJoCo로 자유도 다시 보기"><span class="sslide-f" data-figure><img class="tw8 th9 tc1 tr4" src="../decks/basics1/t01.webp" alt="34쪽" loading="lazy" decoding="async"></span><span class="sslide-n">34</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p35" title="35쪽: 1.5 몇 번이고 다시, 그리고 넣은 숫자만큼만"><span class="sslide-f"><img class="tw8 th9 tc2 tr4" src="../decks/basics1/t01.webp" alt="35쪽" loading="lazy" decoding="async"></span><span class="sslide-n">35</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p36" title="36쪽: 1.7 안전 먼저: 모르면 선다"><span class="sslide-f"><img class="tw8 th9 tc3 tr4" src="../decks/basics1/t01.webp" alt="36쪽" loading="lazy" decoding="async"></span><span class="sslide-n">36</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p37" title="37쪽: 1.8 실습: 장애물을 비켜 가는 점 로봇"><span class="sslide-f"><img class="tw8 th9 tc4 tr4" src="../decks/basics1/t01.webp" alt="37쪽" loading="lazy" decoding="async"></span><span class="sslide-n">37</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p38" title="38쪽: 1.8 규칙을 하나씩 더하며 세 번 시도"><span class="sslide-f" data-figure><img class="tw8 th9 tc5 tr4" src="../decks/basics1/t01.webp" alt="38쪽" loading="lazy" decoding="async"></span><span class="sslide-n">38</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p39" title="39쪽: 직접 실행 15분"><span class="sslide-f"><img class="tw8 th9 tc6 tr4" src="../decks/basics1/t01.webp" alt="39쪽" loading="lazy" decoding="async"></span><span class="sslide-n">39</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p40" title="40쪽: 마찰 1.0 기본값으로 연습한 로봇을 마찰 0.2인 타일"><span class="sslide-f"><img class="tw8 th9 tc7 tr4" src="../decks/basics1/t01.webp" alt="40쪽" loading="lazy" decoding="async"></span><span class="sslide-n">40</span></a></li><li><a class="sslide-a" href="../decks/basics1/index.html#p41" title="41쪽: 3차시 정리"><span class="sslide-f"><img class="tw8 th9 tc0 tr5" src="../decks/basics1/t01.webp" alt="41쪽" loading="lazy" decoding="async"></span><span class="sslide-n">41</span></a></li></ol></aside>
-    <p>MuJoCo의 장면 파일(MJCF)에서 상자의 <code>size="0.1 0.1 0.1"</code>은 각 방향의 절반 길이입니다. 상자를 똑바로 떨어뜨리면 바닥에 닿을 때 중심 높이는 0.1 m입니다. <a class="lab-deck-ref" href="../decks/basics1/index.html#p33" data-deck="basics1" data-deck-page="33">낙하 장면(33쪽)</a>에서 중심과 바닥 사이를 살펴보세요.</p>
+    <p>MuJoCo는 장면을 MJCF(XML)로 적습니다. 상자의 <code>size="0.1 0.1 0.1"</code>은 각 방향의 절반 길이이므로 상자의 한 변은 0.2 m입니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p31" data-deck="basics1" data-deck-page="31">31쪽</a>). 높이 1 m에서 떨어뜨린 상자의 중심 높이는 0.4초에 0.211 m, 0.6초와 1.0초에 0.100 m입니다. 바닥을 뚫지 않게 막는 접촉 계산 때문에 0.1 m에서 멈춥니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p32" data-deck="basics1" data-deck-page="32">32쪽</a>). <a class="lab-deck-ref" href="../decks/basics1/index.html#p33" data-deck="basics1" data-deck-page="33">33쪽</a>은 같은 낙하를 0초, 0.3초, 0.6초에 찍은 사진입니다.</p>
     <h3 id="friction">마찰과 정지 거리<a class="snav-anchor" href="#friction" aria-label="마찰과 정지 거리 링크" title="이 단원의 링크"></a></h3>
-    <p>수평면에서 상자가 미끄러질 때 운동 마찰 계수 μ가 일정하면 정지 거리는 <code>v² / (2μg)</code>입니다. 초기 속도 1 m/s에서 μ를 1.0에서 0.2로 줄이면 거리는 약 5 cm에서 25 cm로 늘어납니다. 시뮬레이터에 넣은 마찰 계수가 실제 바닥과 맞는지 확인해야 합니다.</p>
+    <p>바닥에서 상자를 1 m/s로 밀어 보내면, 마찰 계수(friction coefficient) \(\mu\)가 일정할 때 미끄러지는 거리는 \(d = v^2 / (2 \mu g)\)입니다. 마찰 계수를 1.0, 0.5, 0.2로 바꾸면 MuJoCo의 거리는 0.048, 0.101, 0.254 m이고 공식은 0.051, 0.102, 0.255 m입니다(<a class="lab-deck-ref" href="../decks/basics1/index.html#p35" data-deck="basics1" data-deck-page="35">35쪽</a>). 마찰 하나를 틀리게 넣으면 결과가 다섯 배까지 달라집니다. 시뮬레이터는 넣은 숫자만큼만 맞습니다.</p>
     <h3 id="avoidance">장애물 앞에서 멈춘 이유<a class="snav-anchor" href="#avoidance" aria-label="장애물 앞에서 멈춘 이유 링크" title="이 단원의 링크"></a></h3>
-    <p><a class="lab-deck-ref" href="../decks/basics1/index.html#p38" data-deck="basics1" data-deck-page="38">세 가지 경로(38쪽)</a>를 따라가 보세요. 목표를 향하는 속도에 장애물의 바깥쪽을 향하는 속도를 더하면, 두 벡터가 정확히 상쇄되는 곳에서 로봇이 멈출 수 있습니다. 이 예제에서는 접선 방향 성분을 더해 장애물을 우회합니다.</p>
+    <p>교안 <a class="lab-deck-ref" href="../decks/basics1/index.html#p38" data-deck="basics1" data-deck-page="38">38쪽</a>은 규칙을 하나씩 더하며 세 번 시도합니다. 목표만 보고 가면 장애물에 부딪힙니다. 장애물 표면까지의 거리가 가장 작을 때 \(-0.232\) m로, 표면 안쪽까지 들어갑니다. 장애물에서 밀려나는 속도를 더하면 부딪히지는 않지만 목표를 1.568 m 남기고 멈춥니다. 목표로 끄는 속도와 장애물에서 미는 속도가 정반대로 맞서 줄다리기처럼 상쇄되기 때문입니다. 밀려나면서 옆으로 도는(접선 방향) 속도까지 더하면 장애물을 돌아 목표에 도착합니다.</p>
     <details>
-      <summary>위치 센서가 끊겼을 때 마지막 속도 명령을 계속 써도 될까요?</summary>
-      <p>마지막 측정 이후 얼마나 이동했는지 확신하기 어렵습니다. 교안 36쪽의 시뮬레이션에서는 워치독(watchdog)이 0.3초 동안 새 측정값을 받지 못하면 정지 명령을 보냅니다.</p>
+      <summary>위치 센서 값이 끊겼을 때 마지막 측정값으로 계속 명령을 내도 됩니까?</summary>
+      <p>마지막 측정 뒤에 로봇이 얼마나 움직였는지 알 수 없으므로 위험합니다. 교안 <a class="lab-deck-ref" href="../decks/basics1/index.html#p36" data-deck="basics1" data-deck-page="36">36쪽</a>의 예제는 1 m 앞 목표로 가는 중 1초부터 2.5초까지 위치 센서 값이 오지 않게 합니다. 감시견(watchdog)을 끄면 로봇은 마지막 측정값으로 계속 명령을 내어 x 1.250 m까지 가서 목표를 0.25 m 지나칩니다. 감시견을 켜면 새 측정값 없이 0.3초가 지난 주기마다 속도 명령을 0으로 내고(13주기), 가장 멀리 간 곳은 x 0.993 m입니다.</p>
     </details>
   </section>
 </main>
@@ -230,11 +281,11 @@ for step in range(1, 11):
     const positions = [1, 2, 3].map(step => (1 - ratio ** step).toFixed(3));
     let behavior = '목표에 가까워집니다.';
     if (product === 1000) behavior = '한 주기에 목표에 도달합니다.';
-    else if (product > 2000) behavior = '진폭이 커집니다.';
-    else if (product === 2000) behavior = '진폭이 일정합니다.';
-    else if (product > 1000) behavior = '진동하며 목표에 수렴합니다.';
+    else if (product > 2000) behavior = '흔들림이 커집니다.';
+    else if (product === 2000) behavior = '흔들림의 크기가 그대로입니다.';
+    else if (product > 1000) behavior = '목표를 지나쳤다 돌아오며 수렴합니다.';
     document.getElementById('period-value').value = period.value + ' ms';
-    document.getElementById('gain-value').value = gain.value + ' s⁻¹';
+    document.getElementById('gain-value').value = gain.value + '(1/s)';
     document.getElementById('response').value =
       '첫 세 번의 위치(m)  ' + positions.join(' → ') + ' · ' + behavior;
   }
@@ -250,8 +301,8 @@ for step in range(1, 11):
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch1", "ch2", "ch4", "ch5", "ch6", "ch7", "day2", "glossary", "index", "linalg", "materials", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "./ch1/index.html", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "./ch2/index.html", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "./glossary/index.html", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -328,33 +379,189 @@ for step in range(1, 11):
     window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
   });
 
-  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
-  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
-  // started to scroll or click by then.
-  var moved = false;
-  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
-    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
-  });
-  function land() {
-    if (moved || !location.hash) return;
-    var el = null;
-    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
     if (!el) return;
     var de = document.documentElement, behavior = de.style.scrollBehavior;
-    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
-    el.scrollIntoView();
-    de.style.scrollBehavior = behavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
-  function afterTypeset(tries) {
-    var mj = window.MathJax;
-    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
-    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
   }
-  if (location.hash) {
-    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
-    window.addEventListener('load', function () { setTimeout(land, 50); });
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
   }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
 
   if (!IS_MAIN) return;
 
@@ -408,7 +615,8 @@ for step in range(1, 11):
     }
     box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
     var a = document.createElement('a');
-    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = page.title + ' ' + WORDS.deep_open;
@@ -428,6 +636,61 @@ for step in range(1, 11):
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"ch1","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":"ch1","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
 })();
 </script>
 <script defer src="../editor.js"></script>

@@ -17,7 +17,7 @@ fs.writeFileSync(file, '<!doctype html><html lang="ko"><head><meta charset="utf-
 const ys = (process.argv[4] || '0').split(',').map(Number);
 const evalExtra = process.argv[5] ? fs.readFileSync(process.argv[5], 'utf8') : '';
 fs.mkdirSync(outDir, { recursive: true });
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 9300 + Math.floor(Math.random() * 500);
 const prof = path.join(outDir, 'profile' + port);
 const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`,

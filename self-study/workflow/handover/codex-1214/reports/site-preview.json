@@ -1,0 +1,104 @@
+{
+ "summary": "Stage site:preview is complete; nothing was committed or published. Every page of the site and every slide viewer now shows a hover preview for links and pictures, placed with Floating UI 1.8.0 (loaded from jsDelivr, pinned, with SRI hashes).\n\nThe module and its data were written on 2026-12-15. This session read the code against real browser runs, fixed what was wrong, rebuilt SITE/out, finished the tests and wrote the README and STATE sections.\n\n**Behaviour faults fixed:**\n- A preview could appear late for a link the pointer had already left.\n- A Tab that scrolled the page cancelled the focus preview (3 of 6 tries).\n- A 3D view growing above a link made its preview vanish.\n- At 400 px, previews of links on the right were narrow and tall. They now use the window's width.\n- In low windows the text now wins over the picture.\n\n**Data faults fixed:**\n- 24 slides showed only a bare `\\[`, because a formula written over several lines was cut.\n- Superscripts were dropped, so some formulas on `symbols` and `detgrad` read wrong.\n- List items ran together, and empty cells and code labels got into the text.\n- The 12 figure targets of chapter 13 had no caption.\n- The pages' own source tables were not used. Outside addresses with a title rose from 254 to 387.\n\n**What differs from a plain reading of the task:**\n- Find results in the slide viewers and on the main page have previews.\n- Contents lists have none, including `.shelf` on `wiki` and `materials` and `ol.map` on `linalg`.\n- `DECKS/interactive` was not changed: Codex's React code and fig3d.js contain no links, no `img` and no floating elements. A link added later by a script does get a preview (tested).",
+ "changed": {
+  "new": [
+   "(created by this stage on 2026-12-15, already in commit 5e557fe; new since site version 45)",
+   "/home/user/machine-learning/self-study/site/preview.py",
+   "/home/user/machine-learning/self-study/site/preview.js",
+   "/home/user/machine-learning/self-study/site/test_preview.js",
+   "/home/user/machine-learning/self-study/site/out/preview.js",
+   "/home/user/machine-learning/self-study/site/out/outside.json",
+   "/home/user/machine-learning/self-study/site/out/preview.json and out/<page>/preview.json (37 files)",
+   "/home/user/machine-learning/self-study/site/out/decks/preview.json and out/decks/preview-A.json to preview-K.json (12 files)"
+  ],
+  "changed": [
+   "(this session, 132 files, uncommitted)",
+   "/home/user/machine-learning/self-study/site/preview.py",
+   "/home/user/machine-learning/self-study/site/preview.js",
+   "/home/user/machine-learning/self-study/site/test_site.py (check_preview_rules, cut formulas, deck cards)",
+   "/home/user/machine-learning/self-study/site/README.md (section on the previews rewritten)",
+   "/home/user/machine-learning/self-study/site/STATE.md (new dated section at the end)",
+   "/home/user/machine-learning/self-study/decks/decks_site.py (batch_files() works on a machine without decks/img)",
+   "/home/user/machine-learning/self-study/site/out (every page and viewer: only the inline starter changed; ch11 rebuilt from today's page; the preview data)",
+   "/home/user/machine-learning/self-study/workflow/handover/codex-1214/progress/site-preview.md (last line: complete)",
+   "(site/nav.py and site/build_site.py were wired on 2026-12-15 and did not change now)"
+  ]
+ },
+ "tests": [
+  {
+   "name": "SITE/test_site.py",
+   "result": "94,187 checks, ALL CHECKS PASSED on this machine with the publish map that build_site.py writes here; 97,375 passed in the scratch mirror that holds the served pictures"
+  },
+  {
+   "name": "DECKS/test_decks.py (scratch mirror)",
+   "result": "42,695 checks, ALL CHECKS PASSED; in the repository itself it cannot run here because it lists decks/img"
+  },
+  {
+   "name": "node SITE/test_preview.js",
+   "result": "66 checks, ALL CHECKS PASSED"
+  },
+  {
+   "name": "domcheck.js: all page data against the browser's own DOM",
+   "result": "1,871 anchors, 12,345 pieces of text; 4 flagged, all from the comparison itself, none wrong"
+  },
+  {
+   "name": "hover.js: index, ch13, ch5, team, hbkb, viewers basics2 and path2; 1280 and 400 px, light and dark",
+   "result": "728 samples: all inside the window, off the link, content matches the target, no layout shift, no console errors. 4 flagged lines were the check expecting an id path that is left out on purpose; rerun clean after correcting it"
+  },
+  {
+   "name": "hover.js: 20 other pages and 4 viewers, both widths, light",
+   "result": "700 samples, no real problem. 8 flagged lines compared TeX with the plain form on pages without MathJax; rerun clean"
+  },
+  {
+   "name": "edges.js: links at the top, middle and end of six window sizes",
+   "result": "576 previews, none outside the window, none over its link; 295 more on the final build, same result"
+  },
+  {
+   "name": "behave.js: timing, leaving, Escape, wheel, Tab and Enter, click, Back, long press on a phone and on a touch laptop, reduced motion, dark theme, CDN blocked, frame of another origin, late links, changing find results",
+   "result": "OK: 46 checks"
+  },
+  {
+   "name": "stress.js: random quick moves on five pages",
+   "result": "135 rests, 116 previews, never two at once, none left behind"
+  },
+  {
+   "name": "realmouse.js: real mouse events (Xvfb, xdotool) in a frame with a process of its own",
+   "result": "The preview shows and hides when the pointer leaves the frame"
+  },
+  {
+   "name": "copies of measure_land.js and measure_toc.js",
+   "result": "16 landings and 20 contents clicks, no miss"
+  },
+  {
+   "name": "copies of check_site.js on the mirror",
+   "result": "ALL CHECKS PASSED for the main page, ch5, ch11 and the viewers basics1, urdf, path2, est, with figures.js and editor.js rebuilt from the sources. With the old figures.js the only failure is the known page error"
+  },
+  {
+   "name": "build_pages.py into scratch with --served",
+   "result": "OK: 508 files, 177.1 MB, nothing missing; hover.js on four pages of that copy: 84 samples, 0 problems"
+  },
+  {
+   "name": "screenshots",
+   "result": "11 contact sheets, one picture of find results at full window size and one inside a frame, all read"
+  }
+ ],
+ "issues": [
+  "SITE/out/decks/figures.js is still the old bundle (known). Built from the sources in scratch it gives the hash that stage tooling recorded (366c7986), and the page error is gone.",
+  "With the committed publish_files.json, test_site.py fails 201 checks on this machine, because the map lists the pictures and the MuJoCo build that git does not hold. It passes with the map build_site.py writes here. I put the committed bytes back; the list of files is the same.",
+  "test_decks.py still stops on this machine when it lists decks/img (check_left_out); that file is outside my scope. I fixed the earlier crash in decks_site.batch_files().",
+  "Links to boxes that a script fills have no preview, because the page holds no text for them: ch11 #w-drift, #w-icp, #w-cell and #w-comb, and the demos of wiki and materials.",
+  "Where one row of a source table lists several links, the summary line describes the whole row.",
+  "The previews quote our pages and slides as they are, so the term decisions (월드 좌표계, Point Cloud) reach them only when the pages are changed and rebuilt.",
+  "The previews are hidden from screen readers (aria-hidden, inert). They only repeat what stands behind the link."
+ ],
+ "notes_for_main": [
+  "To publish: every page and viewer must be sent again, because the inline starter changed. 51 served files are new since version 45: preview.js, outside.json, 37 page preview.json files, decks/preview.json and decks/preview-A.json to preview-K.json.",
+  "Rebuild order: decks_site.py, then build_site.py. build_site.py compares and rewrites the preview data of all pages even when only one page is named.",
+  "build_pages.py: the calls of preview.write_site() and nav._page_controls() did not change, and page markup is the same apart from the inline starter.",
+  "For site:join and preview:check: /home/user/scratch/c1214/site-preview/mirror.sh makes a scratch copy of self-study with the served pictures, the MuJoCo build and the rebuilt bundles, and builds it. All kit tests run there as on the PC.",
+  "The browser scripts are only in /home/user/scratch/c1214/site-preview/hover/ (lib.js, hover.js, behave.js, edges.js, stress.js, domcheck.js, realmouse.js, sheet.py). My write scope did not cover adding them to the repository. The PC's copy was lost with its scratch folder, so copy them in if they should be kept.",
+  "realmouse.js needs xdotool, which I installed on this machine with apt.",
+  "README.md lines 11 and 19 still name npm (reported by stage tooling); I left them for site:join.",
+  "Only the claude.ai viewer can show: whether its frame accepts preview.js and the two scripts from cdn.jsdelivr.net (the 3D figures load from the same host, so it should); what the learner's NoScript does; a long press on a real phone. A short check there: open chapter 5, rest the pointer on a link of the box 다른 페이지에서 함께 보기, on a slide thumbnail and on a figure, then move the pointer out of the frame."
+ ]
+}

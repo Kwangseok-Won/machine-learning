@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇공학 용어집</title><style>
-/* Site kit (SP/site/nav.py): navigation bar, see-also boxes and the page list. Every rule is scoped to .snav,
-   .salso or .spages, and each scope starts from the browser defaults so the page's own styles do not leak in. */
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
 :root{
   --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
   --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
@@ -15,7 +16,7 @@
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *{all:revert;box-sizing:border-box}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -118,6 +119,44 @@ a:not(.site-out) > .snav-out{display:none}
 .spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
 .spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
   border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
 </style></head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Orbit&amp;display=swap">
 <style>
@@ -175,9 +214,18 @@ body {
   .glossary article > a {justify-self: start}
 }
 </style>
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="glossary"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇공학 용어집</b></span><div class="snav-steps"><a data-step="prev" href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html" aria-label="이전 · 7장 하드웨어" title="이전 · 7장 하드웨어"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html" aria-label="다음 · 기구학 위키" title="다음 · 기구학 위키">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="./ch1/index.html" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="./ch2/index.html" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="#" aria-current="page">로봇공학 용어집</a><span class="snav-cur">지금 페이지</span></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener" class="site-out" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="glossary"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇공학 용어집</b></span><div class="snav-steps"><a data-step="prev" href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html" aria-label="이전 · 팀프로젝트" title="이전 · 팀프로젝트"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html" aria-label="다음 · 기구학 위키" title="다음 · 기구학 위키">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="#" aria-current="page">로봇공학 용어집</a><span class="snav-cur">지금 페이지</span></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.</p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <main class="glossary">
   <h1>로봇공학 용어집</h1>
+  <p>한국어 용어는 교재 원고와 교안이 쓰는 말을 따릅니다. 영어 용어는 HB Robotics Knowledge Base가 본문에 쓰는 꼴을 따르고, 거기에 없는 말은 교재 원고의 꼴을 따릅니다. 설명의 숫자와 예는 이 사이트의 장별 페이지와 교재 원고에서 왔습니다.</p>
   <div role="search" hidden>
     <input id="term-query" type="search" aria-label="한국어, 영어, 약어로 용어 찾기" placeholder="한국어, 영어, 약어로 검색 · 역기구학, pose, IMU">
     <output for="term-query" aria-live="polite"></output>
@@ -195,37 +243,37 @@ body {
     <h2 id="control">제어와 센서<a class="snav-anchor" href="#control" aria-label="제어와 센서 링크" title="이 단원의 링크"></a></h2>
     <article>
       <div><h3 id="feedback">피드백<a class="snav-anchor" href="#feedback" aria-label="피드백 링크" title="이 단원의 링크"></a></h3><span lang="en">Feedback</span></div>
-      <p>출력을 측정해 다음 제어 입력을 정하는 데 사용합니다. 관절의 실제 각도를 읽어 목표 각도와 비교하는 과정이 한 예입니다.</p>
-      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+      <p>결과를 다시 재서 다음 명령에 반영하는 것입니다. 관절의 실제 각도를 읽어 목표 각도와 비교하고 명령을 고치는 것이 한 예입니다.</p>
+      <a href="../ch1/index.html#closed-loop">1장 닫힌 고리</a>
     </article>
     <article>
-      <div><h3 id="open-loop">개루프 제어<a class="snav-anchor" href="#open-loop" aria-label="개루프 제어 링크" title="이 단원의 링크"></a></h3><span lang="en">Open-loop control</span></div>
-      <p>출력의 피드백 없이 명령을 보냅니다. 이동 거리를 시간으로만 정하면 바퀴가 미끄러져도 같은 시간 동안 구동합니다.</p>
-      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+      <div><h3 id="open-loop">열린 고리<a class="snav-anchor" href="#open-loop" aria-label="열린 고리 링크" title="이 단원의 링크"></a></h3><span lang="en">Open loop</span></div>
+      <p>처음에 계획한 명령을 결과를 재지 않고 그대로 보내는 방식입니다. 1장의 점 로봇은 미끄러짐과 센서 잡음이 있으면 목표를 평균 0.310 m 빗나갑니다.</p>
+      <a href="../ch1/index.html#open-loop">1장 열린 고리</a>
     </article>
     <article>
-      <div><h3 id="closed-loop">폐루프 제어<a class="snav-anchor" href="#closed-loop" aria-label="폐루프 제어 링크" title="이 단원의 링크"></a></h3><span lang="en">Closed-loop control</span></div>
-      <p>측정한 출력을 제어기에 피드백합니다. 위치 제어에서는 매 주기마다 목표 위치와 현재 위치의 차이를 계산해 명령을 갱신합니다.</p>
-      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+      <div><h3 id="closed-loop">닫힌 고리<a class="snav-anchor" href="#closed-loop" aria-label="닫힌 고리 링크" title="이 단원의 링크"></a></h3><span lang="en">Closed loop</span></div>
+      <p>매번 결과를 재서 다음 명령을 고치는 방식입니다. 1장의 점 로봇은 같은 조건에서 목표를 평균 0.005 m만 빗나갑니다.</p>
+      <a href="../ch1/index.html#closed-loop">1장 닫힌 고리</a>
     </article>
     <article>
       <div><h3 id="gain">비례 이득<a class="snav-anchor" href="#gain" aria-label="비례 이득 링크" title="이 단원의 링크"></a></h3><span lang="en">Proportional gain · Kp</span></div>
-      <p>비례 제어에서 오차에 곱하는 계수입니다. 위치 오차가 0.1 m이고 이득이 2 s⁻¹이면 속도 명령은 0.2 m/s입니다.</p>
-      <a href="../ch1/index.html#s1">1장 제어 방식</a>
+      <p>비례 제어에서 오차에 곱하는 계수입니다. 위치 오차가 0.1 m이고 이득이 2(1/s)이면 속도 명령은 \(2 \times 0.1 = 0.2\) m/s입니다.</p>
+      <a href="../ch1/index.html#closed-loop">1장 비례 이득</a>
     </article>
     <article>
       <div><h3 id="period">제어 주기<a class="snav-anchor" href="#period" aria-label="제어 주기 링크" title="이 단원의 링크"></a></h3><span lang="en">Control period</span></div>
-      <p>제어기가 명령을 갱신하는 시간 간격입니다. 20 ms마다 한 번 갱신하면 제어 주파수는 50 Hz입니다.</p>
-      <a href="../ch1/index.html#s2">1장 제어 주기</a>
+      <p>제어기가 명령을 새로 정하는 시간 간격입니다. 20 ms마다 한 번 정하면 제어 주파수는 50 Hz입니다. 비례 제어에서 이득과 주기의 곱이 1을 넘으면 목표를 지나치고, 2를 넘으면 불안정해집니다.</p>
+      <a href="../ch1/index.html#period">1장 제어 주기</a>
     </article>
     <article>
-      <div><h3 id="bias">바이어스<a class="snav-anchor" href="#bias" aria-label="바이어스 링크" title="이 단원의 링크"></a></h3><span lang="en">Bias</span></div>
-      <p>측정값의 평균이 참값에서 벗어난 양입니다. 정지한 자이로가 평균 0.01 rad/s를 읽으면 그대로 적분했을 때 10초 뒤 각도 오차가 0.1 rad 쌓입니다.</p>
-      <a href="../ch2/index.html#s5">2장 자이로</a>
+      <div><h3 id="bias">치우침<a class="snav-anchor" href="#bias" aria-label="치우침 링크" title="이 단원의 링크"></a></h3><span lang="en">Bias</span></div>
+      <p>측정값이 늘 같은 쪽으로 틀리는 양입니다. 평균으로도, 닫힌 고리로도 고쳐지지 않아 미리 재서 빼 주는 보정으로 없앱니다. 정지한 자이로가 늘 0.01 rad/s를 더 읽으면 그대로 쌓았을 때 10초 뒤 각도 오차가 0.1 rad가 됩니다.</p>
+      <a href="../ch2/index.html#gyro">2장 자이로</a>
     </article>
     <article>
-      <div><h3 id="imu">관성 측정 장치<a class="snav-anchor" href="#imu" aria-label="관성 측정 장치 링크" title="이 단원의 링크"></a></h3><span lang="en">Inertial measurement unit · IMU</span></div>
-      <p>가속도계와 자이로스코프를 함께 쓰는 센서 모듈입니다. 각속도를 적분해 자세를 추정할 때는 바이어스 때문에 오차가 누적되는 드리프트를 고려합니다.</p>
+      <div><h3 id="imu">IMU<a class="snav-anchor" href="#imu" aria-label="IMU 링크" title="이 단원의 링크"></a></h3><span lang="en">Inertial measurement unit</span></div>
+      <p>관성 측정 장치입니다. 가속도계와 자이로스코프(자이로)를 함께 담은 센서 모듈입니다. 자이로가 잰 각속도를 쌓아 자세를 추적하면 치우침 때문에 오차가 쌓이는 드리프트가 생깁니다.</p>
       <a href="../ch7/index.html#s24">7장 센서</a>
     </article>
   </section>
@@ -233,97 +281,97 @@ body {
   <section>
     <h2 id="geometry">좌표계와 회전<a class="snav-anchor" href="#geometry" aria-label="좌표계와 회전 링크" title="이 단원의 링크"></a></h2>
     <article>
-      <div><h3 id="frame">좌표계<a class="snav-anchor" href="#frame" aria-label="좌표계 링크" title="이 단원의 링크"></a></h3><span lang="en">Coordinate frame</span></div>
-      <p>위치와 방향을 표현하는 기준입니다. ROS의 로봇 본체 좌표계에서는 보통 x축이 전방, y축이 왼쪽, z축이 위쪽을 향합니다.</p>
+      <div><h3 id="frame">좌표계<a class="snav-anchor" href="#frame" aria-label="좌표계 링크" title="이 단원의 링크"></a></h3><span lang="en">Frame · coordinate frame</span></div>
+      <p>원점과 세 축으로 위치와 방향을 재는 기준입니다. 로봇의 몸 좌표계는 보통 x축이 앞, y축이 왼쪽, z축이 위를 향합니다.</p>
       <a href="../ch2/index.html#s4">2장 좌표계</a>
     </article>
     <article>
       <div><h3 id="pose">포즈<a class="snav-anchor" href="#pose" aria-label="포즈 링크" title="이 단원의 링크"></a></h3><span lang="en">Pose</span></div>
-      <p>기준 좌표계에서 본 위치(position)와 자세(orientation)를 함께 나타냅니다. 그리퍼가 같은 곳에서 회전하면 위치는 같고 포즈는 달라집니다.</p>
+      <p>기준 좌표계에서 본 위치(position)와 자세(orientation)를 함께 이르는 말입니다. 그리퍼가 같은 자리에서 돌기만 하면 위치는 같고 포즈는 달라집니다.</p>
       <a href="../ch2/index.html#s4">2장 좌표계</a>
     </article>
     <article>
       <div><h3 id="rotation-matrix">회전 행렬<a class="snav-anchor" href="#rotation-matrix" aria-label="회전 행렬 링크" title="이 단원의 링크"></a></h3><span lang="en">Rotation matrix</span></div>
-      <p>3차원에서 회전을 표현하는 3×3 직교 행렬입니다. 행렬식은 1이고 역행렬은 전치 행렬과 같습니다.</p>
-      <a href="../ch2/index.html#s4">2장 회전</a>
+      <p>3차원 회전을 나타내는 \(3 \times 3\) 직교 행렬입니다. 열은 회전한 뒤의 세 축 방향이고, 행렬식은 1이며, 역행렬은 전치 행렬과 같습니다(\(R^{-1} = R^\mathsf{T}\)).</p>
+      <a href="../ch2/index.html#rotation-order">2장 회전 순서</a>
     </article>
     <article>
       <div><h3 id="rpy">롤·피치·요<a class="snav-anchor" href="#rpy" aria-label="롤·피치·요 링크" title="이 단원의 링크"></a></h3><span lang="en">Roll, pitch, yaw · RPY</span></div>
-      <p>URDF의 <code>rpy</code>는 고정된 x, y, z축을 기준으로 차례로 회전하는 각도입니다. 열벡터에 적용하는 회전 행렬은 Rz(yaw) Ry(pitch) Rx(roll) 순으로 곱합니다.</p>
+      <p>롤(roll)은 앞쪽 x축, 피치(pitch)는 옆쪽 y축, 요(yaw)는 위쪽 z축 둘레의 회전각입니다. URDF의 <code>rpy</code>는 고정된 x, y, z축 둘레로 차례로 도는 각도이고, 열벡터에 곱하는 회전 행렬은 \(R_z(\text{yaw})\,R_y(\text{pitch})\,R_x(\text{roll})\)입니다.</p>
       <a href="../ch6/index.html#s24">6장 URDF</a>
     </article>
     <article>
       <div><h3 id="gimbal-lock">짐벌 락<a class="snav-anchor" href="#gimbal-lock" aria-label="짐벌 락 링크" title="이 단원의 링크"></a></h3><span lang="en">Gimbal lock</span></div>
-      <p>오일러 각으로 자세를 표현할 때 두 회전축이 나란해지는 특이점입니다. RPY에서 피치가 ±90°이면 롤과 요를 유일하게 정할 수 없습니다.</p>
+      <p>오일러 각으로 자세를 나타낼 때 두 회전축이 나란해져 자유도 하나가 사라지는 순간입니다. 롤·피치·요에서 피치가 \(\pm 90\)도이면 롤과 요를 하나로 정할 수 없습니다.</p>
       <a href="../wiki/index.html#demo-gimbal">짐벌 락 실습</a>
     </article>
     <article>
       <div><h3 id="quaternion">쿼터니언<a class="snav-anchor" href="#quaternion" aria-label="쿼터니언 링크" title="이 단원의 링크"></a></h3><span lang="en">Quaternion</span></div>
-      <p>회전을 표현할 때 쓰는 단위 쿼터니언은 성분이 네 개입니다. q와 −q는 같은 회전을 나타냅니다. ROS 메시지는 (x, y, z, w), MuJoCo는 (w, x, y, z) 순서를 씁니다.</p>
-      <a href="../ch2/index.html#s5">2장 쿼터니언</a>
+      <p>숫자 네 개로 회전을 나타내며, 사원수라고도 합니다. 회전에는 길이가 1인 단위 쿼터니언을 쓰고, \(q\)와 \(-q\)는 같은 회전입니다. MuJoCo는 (w, x, y, z) 순서이고, SciPy의 <code>as_quat()</code> 기본값과 ROS 메시지는 (x, y, z, w) 순서입니다.</p>
+      <a href="../ch2/index.html#quaternion">2장 쿼터니언</a>
     </article>
     <article>
-      <div><h3 id="slerp">구면 선형 보간<a class="snav-anchor" href="#slerp" aria-label="구면 선형 보간 링크" title="이 단원의 링크"></a></h3><span lang="en">Spherical linear interpolation · SLERP</span></div>
-      <p>두 단위 쿼터니언 사이를 구면 위의 호를 따라 보간합니다. 보간 비율을 시간에 비례해 바꾸면 일정한 각속도로 회전합니다.</p>
-      <a href="../ch2/index.html#s5">2장 자세 보간</a>
+      <div><h3 id="slerp">구면 선형 보간<a class="snav-anchor" href="#slerp" aria-label="구면 선형 보간 링크" title="이 단원의 링크"></a></h3><span lang="en">Spherical linear interpolation · slerp</span></div>
+      <p>두 단위 쿼터니언 사이를 구면 위의 호를 따라 잇는 보간입니다. 보간 비율을 시간에 비례해 바꾸면 일정한 각속도로 최단 회전을 따라 돕니다. SciPy의 <code>Slerp</code>는 \(q\)와 \(-q\) 가운데 가까운 쪽을 알아서 고릅니다.</p>
+      <a href="../ch2/index.html#quaternion">2장 slerp</a>
     </article>
     <article>
       <div><h3 id="homogeneous-transform">동차 변환 행렬<a class="snav-anchor" href="#homogeneous-transform" aria-label="동차 변환 행렬 링크" title="이 단원의 링크"></a></h3><span lang="en">Homogeneous transformation matrix</span></div>
-      <p>3차원 강체의 회전과 평행이동을 4×4 행렬로 표현합니다. 카메라에서 로봇으로, 로봇에서 월드로 가는 변환을 곱해 물체의 월드 좌표를 구할 수 있습니다.</p>
-      <a href="../materials/index.html#a-mih">동차 변환 자료</a>
+      <p>회전과 평행 이동을 \(4 \times 4\) 행렬 하나로 나타냅니다. 카메라 좌표를 로봇 좌표로, 로봇 좌표를 방 좌표로 바꾸는 두 변환을 곱하면 카메라가 본 물체의 방 좌표가 나옵니다.</p>
+      <a href="../ch2/index.html#transform">2장 동차 변환</a>
     </article>
   </section>
 
   <section>
     <h2 id="kinematics">기구학<a class="snav-anchor" href="#kinematics" aria-label="기구학 링크" title="이 단원의 링크"></a></h2>
     <article>
-      <div><h3 id="dof">자유도<a class="snav-anchor" href="#dof" aria-label="자유도 링크" title="이 단원의 링크"></a></h3><span lang="en">Degrees of freedom · DOF</span></div>
-      <p>시스템의 구성을 정하는 데 필요한 독립 변수의 수입니다. 공간에서 자유롭게 움직이는 강체는 병진 3개와 회전 3개로 총 6자유도입니다.</p>
+      <div><h3 id="dof">자유도<a class="snav-anchor" href="#dof" aria-label="자유도 링크" title="이 단원의 링크"></a></h3><span lang="en">Degrees of freedom · DoF</span></div>
+      <p>몸이 움직일 수 있는 독립된 방향의 수입니다. 공간 속 물체는 위치 3개와 자세 3개로 6자유도이고, 바닥 위 물체는 앞뒤, 좌우, 제자리 돌기로 3자유도입니다.</p>
       <a href="../ch1/index.html#s2">1장 자유도</a>
     </article>
     <article>
       <div><h3 id="link">링크<a class="snav-anchor" href="#link" aria-label="링크 링크" title="이 단원의 링크"></a></h3><span lang="en">Link</span></div>
-      <p>기구를 구성하는 강체입니다. 2링크 로봇 팔에서 위팔과 아래팔을 각각 하나의 링크로 모델링합니다.</p>
+      <p>기구를 이루는 단단한 막대입니다. 2링크 팔에서는 위팔과 아래팔이 각각 링크입니다.</p>
       <a href="../day2/index.html#s31">3장 관절과 링크</a>
     </article>
     <article>
       <div><h3 id="joint">관절<a class="snav-anchor" href="#joint" aria-label="관절 링크" title="이 단원의 링크"></a></h3><span lang="en">Joint</span></div>
-      <p>두 링크의 상대 운동을 제한하는 연결부입니다. 회전 관절(revolute joint)은 한 축 주위로 돌고, 직동 관절(prismatic joint)은 한 축을 따라 움직입니다.</p>
+      <p>링크와 링크를 잇는 마디입니다. 회전 관절(revolute joint)은 축 하나를 중심으로 돌고, 직선 관절(prismatic joint)은 축 하나를 따라 미끄러집니다.</p>
       <a href="../day2/index.html#s31">3장 관절과 링크</a>
     </article>
     <article>
-      <div><h3 id="end-effector">엔드 이펙터<a class="snav-anchor" href="#end-effector" aria-label="엔드 이펙터 링크" title="이 단원의 링크"></a></h3><span lang="en">End effector</span></div>
-      <p>로봇 팔 끝에 장착해 작업을 수행하는 장치입니다. 그리퍼, 흡착 패드, 용접 토치가 대표적입니다.</p>
-      <a href="../day2/index.html#s33">3장 로봇 팔</a>
+      <div><h3 id="end-effector">말단 장치<a class="snav-anchor" href="#end-effector" aria-label="말단 장치 링크" title="이 단원의 링크"></a></h3><span lang="en">End effector</span></div>
+      <p>로봇 팔 끝에 다는 손으로, 그리퍼(gripper)라고도 부릅니다. 교재 15장은 평행 집게, 흡착 컵, 여러 손가락 손 세 가지를 소개합니다.</p>
+      <a href="../ch7/index.html#s25">7장 SO-101 그리퍼</a>
     </article>
     <article>
-      <div><h3 id="tcp">툴 센터 포인트<a class="snav-anchor" href="#tcp" aria-label="툴 센터 포인트 링크" title="이 단원의 링크"></a></h3><span lang="en">Tool center point · TCP</span></div>
-      <p>로봇의 경로를 지정할 때 공구에 설정하는 기준점입니다. 집게라면 두 손가락 사이의 중심을 TCP로 정할 수 있습니다.</p>
-      <a href="../ch6/index.html#s28">6장 궤적 실습</a>
+      <div><h3 id="tcp">도구 중심점<a class="snav-anchor" href="#tcp" aria-label="도구 중심점 링크" title="이 단원의 링크"></a></h3><span lang="en">Tool center point · TCP</span></div>
+      <p>집게가 물건을 쥐는 점입니다. 교재는 3장에서 손끝이라고 부른 자리를 15장부터 TCP라고 부릅니다.</p>
+      <a href="../day2/index.html#s32">3장 손끝 위치</a>
     </article>
     <article>
       <div><h3 id="fk">순기구학<a class="snav-anchor" href="#fk" aria-label="순기구학 링크" title="이 단원의 링크"></a></h3><span lang="en">Forward kinematics · FK</span></div>
-      <p>관절값과 링크 사이의 기하학적 관계로 엔드 이펙터의 포즈를 계산합니다. 수업 코드의 <code>forward_kinematics</code>가 이 계산을 수행합니다.</p>
+      <p>관절 각도로 손끝의 위치와 자세(포즈)를 구하는 계산입니다. 3장 페이지의 영문 코드에서는 <code>arm_tools.py</code>의 <code>forward_kinematics</code>가 이 계산을 합니다.</p>
       <a href="../day2/index.html#s32">3장 순기구학</a>
     </article>
     <article>
       <div><h3 id="ik">역기구학<a class="snav-anchor" href="#ik" aria-label="역기구학 링크" title="이 단원의 링크"></a></h3><span lang="en">Inverse kinematics · IK</span></div>
-      <p>목표 포즈를 만족하는 관절값을 구합니다. 목표와 관절 한계에 따라 해가 여러 개이거나 없을 수 있습니다.</p>
+      <p>손끝을 목표 포즈에 두는 관절 각도를 구하는 계산입니다. 목표와 관절 한계에 따라 해가 여러 개이거나 없을 수 있습니다.</p>
       <a href="../day2/index.html#s34">3장 역기구학</a>
     </article>
     <article>
-      <div><h3 id="dh">DH 파라미터<a class="snav-anchor" href="#dh" aria-label="DH 파라미터 링크" title="이 단원의 링크"></a></h3><span lang="en">Denavit–Hartenberg parameters</span></div>
-      <p>인접한 링크 좌표계 사이의 변환을 네 변수로 표현합니다. 표준 DH와 수정 DH는 좌표계를 부착하는 규칙과 변환 순서가 다릅니다.</p>
+      <div><h3 id="dh">DH 파라미터<a class="snav-anchor" href="#dh" aria-label="DH 파라미터 링크" title="이 단원의 링크"></a></h3><span lang="en">Denavit-Hartenberg parameters</span></div>
+      <p>관절마다 숫자 네 개(\(\theta, d, a, \alpha\))로 이웃한 두 링크 좌표계 사이의 변환을 적는 표입니다. 교재는 표준 DH를 쓰고, 수정 DH는 좌표계를 붙이는 규칙과 변환을 곱하는 순서가 다릅니다.</p>
       <a href="../materials/index.html#demo-dhcompare">DH 비교 실습</a>
     </article>
     <article>
       <div><h3 id="jacobian">야코비안<a class="snav-anchor" href="#jacobian" aria-label="야코비안 링크" title="이 단원의 링크"></a></h3><span lang="en">Jacobian</span></div>
-      <p>현재 관절값에서 관절 속도를 작업 공간의 속도로 변환하는 행렬입니다. 각 열은 해당 관절만 단위 속도로 움직일 때의 기여도를 나타냅니다.</p>
+      <p>관절 속도를 손끝 속도로 바꾸는 행렬입니다. 열 하나는 그 관절만 단위 속도로 움직일 때의 손끝 속도이고, 관절 각도에 따라 값이 달라집니다.</p>
       <a href="../day2/index.html#s35">3장 야코비안</a>
     </article>
     <article>
       <div><h3 id="singularity">특이점<a class="snav-anchor" href="#singularity" aria-label="특이점 링크" title="이 단원의 링크"></a></h3><span lang="en">Singularity</span></div>
-      <p>야코비안의 랭크가 최대값보다 작아지는 관절 구성입니다. 평면 2링크 팔을 곧게 펴면 그 순간 팔의 길이 방향으로 손끝 속도를 낼 수 없습니다.</p>
+      <p>야코비안의 계수(rank)가 최대보다 작아지는 자세입니다. 평면 2링크 팔을 쭉 펴면 팔 방향으로는 손끝을 움직일 수 없습니다.</p>
       <a href="../day2/index.html#s37">3장 특이점</a>
     </article>
   </section>
@@ -332,22 +380,22 @@ body {
     <h2 id="simulation">시뮬레이션<a class="snav-anchor" href="#simulation" aria-label="시뮬레이션 링크" title="이 단원의 링크"></a></h2>
     <article>
       <div><h3 id="mujoco">MuJoCo<a class="snav-anchor" href="#mujoco" aria-label="MuJoCo 링크" title="이 단원의 링크"></a></h3><span lang="en">Multi-Joint dynamics with Contact</span></div>
-      <p>관절로 연결된 물체의 운동과 접촉을 계산하는 물리 엔진입니다. 모델은 <code>MjModel</code>에, 시뮬레이션 중 바뀌는 상태는 <code>MjData</code>에 담습니다.</p>
+      <p>관절로 이어진 물체의 운동과 접촉을 계산하는 물리 엔진입니다. 설계도는 <code>MjModel</code>에, 시뮬레이션 중 바뀌는 상태는 <code>MjData</code>에 담습니다.</p>
       <a href="../ch4/index.html#s14">4장 모델과 상태</a>
     </article>
     <article>
-      <div><h3 id="mjcf">MJCF<a class="snav-anchor" href="#mjcf" aria-label="MJCF 링크" title="이 단원의 링크"></a></h3><span lang="en">MuJoCo Modeling Format</span></div>
-      <p>MuJoCo에서 사용하는 XML 기반 모델 형식입니다. 물체와 관절, 액추에이터, 센서 등을 한 장면 안에 정의합니다.</p>
+      <div><h3 id="mjcf">MJCF<a class="snav-anchor" href="#mjcf" aria-label="MJCF 링크" title="이 단원의 링크"></a></h3><span lang="en">MuJoCo XML format</span></div>
+      <p>MuJoCo가 장면을 적는 XML 형식입니다. 바닥, 몸체, 관절, 모양, 액추에이터, 센서를 한 파일에 적습니다. 상자의 <code>size</code>는 각 방향의 절반 길이로 적습니다.</p>
       <a href="../ch4/index.html#s13">4장 장면 구성</a>
     </article>
     <article>
-      <div><h3 id="timestep">시간 간격<a class="snav-anchor" href="#timestep" aria-label="시간 간격 링크" title="이 단원의 링크"></a></h3><span lang="en">Time step</span></div>
-      <p>수치 적분 한 번에 진행하는 시뮬레이션 시간입니다. <code>timestep</code>이 0.002초이고 제어 주기가 0.01초이면 제어 주기마다 적분을 다섯 번 수행합니다.</p>
-      <a href="../ch4/index.html#s17">4장 시간 간격</a>
+      <div><h3 id="timestep">시간 간격<a class="snav-anchor" href="#timestep" aria-label="시간 간격 링크" title="이 단원의 링크"></a></h3><span lang="en">Time step · timestep</span></div>
+      <p>물리를 한 걸음 계산할 때 진행하는 시뮬레이션 시간입니다. <code>timestep</code>이 0.002초이고 제어 주기가 0.01초이면 제어 주기마다 다섯 걸음을 계산합니다.</p>
+      <a href="../ch4/index.html#s17">4장 timestep</a>
     </article>
     <article>
       <div><h3 id="actuator">액추에이터<a class="snav-anchor" href="#actuator" aria-label="액추에이터 링크" title="이 단원의 링크"></a></h3><span lang="en">Actuator</span></div>
-      <p>제어 입력에 따라 힘이나 토크를 발생시키는 구동기입니다. MuJoCo에서 <code>ctrl</code>의 의미는 모터, 위치 제어 등 액추에이터 설정에 따라 달라집니다.</p>
+      <p>제어 입력을 받아 힘이나 토크를 내는 장치입니다. MuJoCo에서 <code>ctrl</code>의 뜻은 액추에이터 설정에 따라 달라서, 모터는 토크를, 위치 액추에이터는 목표 위치를 받습니다.</p>
       <a href="../ch4/index.html#s16">4장 모터 제어</a>
     </article>
   </section>
@@ -356,37 +404,37 @@ body {
     <h2 id="software">ROS 2와 모델링<a class="snav-anchor" href="#software" aria-label="ROS 2와 모델링 링크" title="이 단원의 링크"></a></h2>
     <article>
       <div><h3 id="ros2">ROS 2<a class="snav-anchor" href="#ros2" aria-label="ROS 2 링크" title="이 단원의 링크"></a></h3><span lang="en">Robot Operating System 2</span></div>
-      <p>로봇 소프트웨어를 개발하는 데 쓰는 라이브러리와 도구 모음입니다. 센서 처리나 모터 제어 같은 기능을 노드 단위로 나누어 연결합니다.</p>
+      <p>로봇 소프트웨어를 만드는 데 쓰는 라이브러리와 도구 모음입니다. 센서 처리나 모터 제어 같은 기능을 노드 단위로 나누어 연결합니다.</p>
       <a href="../ch5/index.html#s19">5장 노드</a>
     </article>
     <article>
       <div><h3 id="topic">토픽<a class="snav-anchor" href="#topic" aria-label="토픽 링크" title="이 단원의 링크"></a></h3><span lang="en">Topic</span></div>
-      <p>메시지를 발행하고 구독하는 이름이 있는 통신 채널입니다. 여러 노드가 같은 카메라 토픽을 구독해 영상 스트림을 받을 수 있습니다.</p>
+      <p>메시지를 발행하고 구독하는 이름 붙은 통신 통로입니다. 여러 노드가 같은 카메라 토픽을 구독해 영상을 함께 받을 수 있습니다.</p>
       <a href="../ch5/index.html#s20">5장 토픽</a>
     </article>
     <article>
       <div><h3 id="qos">QoS<a class="snav-anchor" href="#qos" aria-label="QoS 링크" title="이 단원의 링크"></a></h3><span lang="en">Quality of Service</span></div>
-      <p>신뢰성, 메시지 보관 방식 등 통신 동작을 정하는 정책입니다. 발행자와 구독자의 QoS가 호환되어야 메시지가 전달됩니다.</p>
+      <p>신뢰성, 메시지 보관 방식처럼 통신 동작을 정하는 정책입니다. 발행자와 구독자의 QoS가 맞아야 메시지가 전달됩니다.</p>
       <a href="../ch5/index.html#s21">5장 QoS</a>
     </article>
     <article>
       <div><h3 id="service">서비스<a class="snav-anchor" href="#service" aria-label="서비스 링크" title="이 단원의 링크"></a></h3><span lang="en">Service</span></div>
-      <p>클라이언트가 요청을 보내고 서버가 응답을 돌려주는 통신 방식입니다. 설정값 조회처럼 빨리 끝나는 작업에 사용합니다.</p>
+      <p>클라이언트가 요청을 보내고 서버가 응답을 돌려주는 통신 방식입니다. 설정값 조회처럼 빨리 끝나는 일에 씁니다.</p>
       <a href="../ch5/index.html#s21">5장 서비스</a>
     </article>
     <article>
       <div><h3 id="action">액션<a class="snav-anchor" href="#action" aria-label="액션 링크" title="이 단원의 링크"></a></h3><span lang="en">Action</span></div>
-      <p>목표와 결과 외에 진행 상황과 취소 요청을 주고받는 통신 방식입니다. 로봇이 목적지까지 이동하는 동안 남은 거리를 전달할 수 있습니다.</p>
+      <p>목표와 결과 외에 진행 상황과 취소 요청을 주고받는 통신 방식입니다. 로봇이 목적지로 가는 동안 남은 거리를 알려 줄 수 있습니다.</p>
       <a href="../ch5/index.html#s22">5장 액션</a>
     </article>
     <article>
       <div><h3 id="urdf">URDF<a class="snav-anchor" href="#urdf" aria-label="URDF 링크" title="이 단원의 링크"></a></h3><span lang="en">Unified Robot Description Format</span></div>
-      <p>로봇의 링크와 관절을 트리 구조로 기술하는 XML 형식입니다. 각 링크의 시각화 형상, 충돌 형상, 관성 특성을 따로 지정할 수 있습니다.</p>
+      <p>로봇의 링크와 관절을 나무(tree) 모양으로 적는 XML 형식입니다. 링크마다 보이는 모양(visual), 충돌 모양(collision), 관성(inertial)을 따로 적습니다.</p>
       <a href="../ch6/index.html#s25">6장 링크 모델링</a>
     </article>
     <article>
       <div><h3 id="tf2">tf2<a class="snav-anchor" href="#tf2" aria-label="tf2 링크" title="이 단원의 링크"></a></h3><span lang="en">ROS 2 transform library</span></div>
-      <p>시간에 따라 달라지는 좌표계 간 변환을 관리합니다. 카메라가 물체를 관측한 시각을 지정해 물체의 좌표를 로봇 기준으로 변환할 수 있습니다.</p>
+      <p>시간에 따라 바뀌는 좌표계 사이의 변환을 관리합니다. 카메라가 물체를 본 시각을 지정해 물체의 좌표를 로봇 기준으로 바꿀 수 있습니다.</p>
       <a href="../ch6/index.html#s27">6장 tf2</a>
     </article>
   </section>
@@ -395,22 +443,22 @@ body {
     <h2 id="hardware">하드웨어와 통신<a class="snav-anchor" href="#hardware" aria-label="하드웨어와 통신 링크" title="이 단원의 링크"></a></h2>
     <article>
       <div><h3 id="encoder">엔코더<a class="snav-anchor" href="#encoder" aria-label="엔코더 링크" title="이 단원의 링크"></a></h3><span lang="en">Encoder</span></div>
-      <p>회전각이나 직선 변위를 신호로 바꾸는 센서입니다. 관절각을 구하려면 기준 위치와 회전 방향, 한 바퀴당 카운트 수를 확인합니다.</p>
-      <a href="../ch7/index.html#s23">7장 영점 보정</a>
+      <p>축이 돈 만큼 눈금(펄스)을 세는 센서입니다. 관절 각도를 구하려면 기준 위치, 회전 방향, 한 바퀴의 눈금 수를 알아야 합니다. 눈금 하나보다 작은 차이는 알 수 없고, 이것을 해상도라고 합니다.</p>
+      <a href="../ch7/index.html#s23">7장 눈금과 보정</a>
     </article>
     <article>
       <div><h3 id="servo">서보<a class="snav-anchor" href="#servo" aria-label="서보 링크" title="이 단원의 링크"></a></h3><span lang="en">Servo</span></div>
-      <p>피드백으로 위치나 속도 등을 목표값에 맞추는 구동 시스템입니다. 위치 제어 서보는 목표 각도와 실제 각도의 차이에 따라 모터를 구동합니다.</p>
+      <p>피드백으로 위치나 속도를 목표값에 맞추는 구동 장치입니다. 위치 제어 서보는 목표 각도와 실제 각도의 차이에 따라 모터를 돌립니다.</p>
       <a href="../ch7/index.html#s21">7장 모터</a>
     </article>
     <article>
       <div><h3 id="pwm">펄스 폭 변조<a class="snav-anchor" href="#pwm" aria-label="펄스 폭 변조 링크" title="이 단원의 링크"></a></h3><span lang="en">Pulse width modulation · PWM</span></div>
-      <p>펄스 폭을 바꿔 신호를 전달하거나 평균 전력을 조절합니다. 한 주기에서 신호가 켜져 있는 시간의 비율을 듀티 사이클이라고 합니다.</p>
+      <p>켜져 있는 시간(펄스 폭)으로 정보를 전하거나 평균 전력을 조절하는 방식입니다. 한 주기 가운데 켜져 있는 시간의 비율을 듀티(duty)라고 합니다.</p>
       <a href="../ch7/index.html#s21">7장 모터</a>
     </article>
     <article>
       <div><h3 id="uart">UART<a class="snav-anchor" href="#uart" aria-label="UART 링크" title="이 단원의 링크"></a></h3><span lang="en">Universal asynchronous receiver/transmitter</span></div>
-      <p>비동기 직렬 통신을 담당하는 하드웨어입니다. 송신 측과 수신 측이 전송 속도와 데이터 비트, 패리티, 정지 비트 설정을 맞춰야 합니다.</p>
+      <p>비동기 직렬 통신을 맡는 하드웨어입니다. 보내는 쪽과 받는 쪽이 같은 보드레이트(baud rate)를 약속해야 합니다. 1,000,000 bps면 1초에 100만 비트를 보내고, 7장의 STS3215 서보는 공장 설정이 1,000,000 bps입니다.</p>
       <a href="../ch7/index.html#s22">7장 직렬 통신</a>
     </article>
   </section>
@@ -470,8 +518,8 @@ body {
   if (!nav) return;
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
-  var BUILT_JOINED = ["ch1", "ch2", "ch4", "ch5", "ch6", "ch7", "day2", "glossary", "index", "linalg", "materials", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "./ch1/index.html", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "./ch2/index.html", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "./glossary/index.html", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": null}};
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -548,33 +596,189 @@ body {
     window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
   });
 
-  // Landing on #anchor: the browser jumps to the section before late layout changes (formulas typeset by MathJax,
-  // web fonts) move it, sometimes by thousands of pixels. Jump again after each of them, unless the reader has
-  // started to scroll or click by then.
-  var moved = false;
-  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
-    window.addEventListener(t, function () { moved = true; }, {passive: true, once: true});
-  });
-  function land() {
-    if (moved || !location.hash) return;
-    var el = null;
-    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
     if (!el) return;
     var de = document.documentElement, behavior = de.style.scrollBehavior;
-    de.style.scrollBehavior = 'auto';  // no smooth scroll for the correction
-    el.scrollIntoView();
-    de.style.scrollBehavior = behavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
-  function afterTypeset(tries) {
-    var mj = window.MathJax;
-    if (mj && mj.startup && mj.startup.promise) { mj.startup.promise.then(function () { setTimeout(land, 50); }); return; }
-    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1); }, 200);
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
   }
-  if (location.hash) {
-    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(land, 50); });
-    window.addEventListener('load', function () { setTimeout(land, 50); });
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
   }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
 
   if (!IS_MAIN) return;
 
@@ -628,7 +832,8 @@ body {
     }
     box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
     var a = document.createElement('a');
-    a.href = page.url + (target.anchor ? '#' + encodeURIComponent(target.anchor) : '');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = page.title + ' ' + WORDS.deep_open;
@@ -648,6 +853,61 @@ body {
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"glossary","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":"glossary","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
 })();
 </script>
 </body></html>

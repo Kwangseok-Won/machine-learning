@@ -1,0 +1,104 @@
+<section class="chapter">
+<h2 id="score" data-short="5. 점수와 고르기"><span class="num">5</span>점수 매기고 고르기</h2>
+<p class="lede">남은 {{p81.n_kept}}개에 점수를 매겨 가장 높은 것을 고릅니다. 고른 명령은 {{cand:named.choice}}입니다. 속도는 그대로 두고 오른쪽(그림의 아래쪽)으로 비킵니다.</p>
+<p>점수는 세 항의 합입니다(41~42줄). 버린 후보는 −∞를 받고(43줄), <code>np.argmax</code>가 점수가 가장 높은 첫 후보를 고릅니다(44줄).</p>
+\[ \text{점수} = -1.0 \times (\text{끝점에서 목표까지}) + 0.6 \times \min(\text{여유},\ 0.5) + 0.4 \times v \]
+<ul>
+  <li>목표 항: 1.5초 끝점에서 목표점까지의 거리입니다. 목표에 가까이 갈수록 덜 깎입니다.</li>
+  <li>여유 항: 장애물에서 멀리 지나갈수록 더합니다. 0.5 m를 넘는 여유는 더 쳐주지 않습니다.</li>
+  <li>속도 항: 빠를수록 더합니다.</li>
+</ul>
+<p>남은 후보가 하나도 없으면 함수는 (0, 0)과 막혔다는 표시 <code>"blocked": True</code>를 돌려줍니다(45~46줄). 이 (0, 0)은 창 밖일 수 있습니다. 0.4 m/s로 달리던 로봇은 0.1초 안에 0을 낼 수 없습니다. <code>dwa()</code>는 이 경우를 따로 다루지 않습니다.</p>
+
+<details class="code">
+  <summary>코드 보기: dynamic_window.py 41~46줄</summary>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">dynamic_window.py</span><span>41~46줄: 점수와 고르기</span></span>
+    <pre><code>{{code:dwa:41-46}}</code></pre>
+  </div>
+</details>
+
+<figure class="widget" data-fig="score">
+  <div class="w-head"><b>점수와 고른 명령</b><span>평면 그림은 점수를 색으로, 3차원 그림은 같은 점수를 막대 높이로 보여 줍니다.</span></div>
+  <div class="w-body">
+    <div class="fig-pair">
+      <div>
+        <p class="sub-title">평면: 후보마다 점수의 색</p>
+        <div class="fig" data-role="grid" tabindex="0" data-label="창 안의 후보 105개의 점수. 남은 후보는 칸의 색이 진할수록 점수가 높습니다. 버린 후보는 세모와 가위표입니다. 1위는 실선 테두리, 2위는 점선 테두리입니다." aria-label="점수 격자. 누르거나 화살표 키로 후보를 고르면 아래에 그 후보의 세 항이 나옵니다. Home 키는 1위로 갑니다."></div>
+      </div>
+      <div class="fig3d" data-fig="score3d">
+        <p class="fig3d-fallback">3차원 그림은 WebGL이 되는 브라우저에서 나타납니다. 평면 그림이 같은 점수를 색으로 보여 주고, 아래 표가 1위부터 5위까지의 수를 보여 줍니다.</p>
+      </div>
+    </div>
+    <p class="sub-title">위에서 본 길</p>
+    <div class="fig" data-role="top" data-label="위에서 본 장면. 남은 후보의 궤적, 1위와 2위의 궤적, 고른 칸의 끝점에서 목표점까지의 거리."></div>
+    <ul class="legend">
+      <li><i class="heat" data-role="swatch"></i><span data-role="swatch-text">점수</span></li>
+      <li><i class="fast"></i>가까움</li>
+      <li><i class="hit"></i>닿음</li>
+      <li><i class="pick"></i>1위(고른 명령)</li>
+      <li><i class="second"></i>2위</li>
+      <li><i class="sel"></i>고른 칸</li>
+    </ul>
+    <p class="status" aria-live="polite"></p>
+    <div class="w-controls">
+      <fieldset class="row"><legend class="sr">장면</legend><span class="row-label" aria-hidden="true">장면</span>
+        <button type="button" class="b" data-var="p81">81쪽</button>
+        <button type="button" class="b" data-var="pillar_dn">기둥 y −0.05</button>
+        <button type="button" class="b" data-var="start_v02">지금 v 0.2</button>
+        <button type="button" class="b" data-var="both">둘 다</button>
+      </fieldset>
+      <div class="ctl"><label for="sco-wg">목표 무게</label><input type="range" id="sco-wg" min="0" max="2" step="0.1" value="1"><output id="sco-wg-out" for="sco-wg"></output></div>
+      <div class="ctl"><label for="sco-wc">여유 무게</label><input type="range" id="sco-wc" min="0" max="2" step="0.1" value="0.6"><output id="sco-wc-out" for="sco-wc"></output></div>
+      <div class="ctl"><label for="sco-ws">속도 무게</label><input type="range" id="sco-ws" min="0" max="2" step="0.1" value="0.4"><output id="sco-ws-out" for="sco-ws"></output></div>
+      <div class="row"><button type="button" class="b" data-reset="weights">수업 코드의 무게로 (1.0, 0.6, 0.4)</button></div>
+    </div>
+    <div class="tbl"><table class="rank">
+      <caption>점수 순위(1위부터 5위, 고른 칸이 그 밖이면 마지막 줄)</caption>
+      <thead><tr><th class="n">순위</th><th class="c">(v, ω)</th><th class="n">목표 항</th><th class="n">여유 항</th><th class="n">속도 항</th><th class="n">점수</th><th class="n">1위와 차이</th></tr></thead>
+      <tbody data-role="rank">{{rank:p81}}</tbody>
+    </table></div>
+    <dl class="readout"></dl>
+    <figcaption>무게 막대는 이 페이지에서만 점수를 다시 셉니다. 버리는 규칙은 무게와 상관이 없으므로 남는 후보는 그대로입니다. 3차원 그림의 막대 높이는 남은 후보 가운데 가장 낮은 점수에서 가장 높은 점수까지를 늘려 그린 것이라 작은 차이도 보입니다. "위에서 보기"를 누르면 평면 그림과 같은 방향이 됩니다.</figcaption>
+  </div>
+</figure>
+
+<h3>1위와 2위</h3>
+<div class="tbl"><table>
+  <thead><tr><th class="c">후보 (v, ω)</th><th class="c">1.5초 끝점</th><th class="n">여유</th><th class="n">목표까지</th><th class="n">목표 항</th><th class="n">여유 항</th><th class="n">속도 항</th><th class="n">점수</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1위 {{cand:named.choice}}</td><td class="c">({{p81.cand.3.end.0|.3f}}, {{p81.cand.3.end.1|.3f}})</td><td class="n">{{p81.cand.3.d|.3f}}</td><td class="n">{{p81.cand.3.end_dist|.3f}}</td><td class="n">{{p81.cand.3.t_goal|+.3f}}</td><td class="n">{{p81.cand.3.t_clear|+.3f}}</td><td class="n">{{p81.cand.3.t_speed|+.3f}}</td><td class="n">{{p81.cand.3.raw|.5f}}</td></tr>
+    <tr><td class="c">2위 {{cand:named.runner}}</td><td class="c">({{p81.cand.10.end.0|.3f}}, {{p81.cand.10.end.1|.3f}})</td><td class="n">{{p81.cand.10.d|.3f}}</td><td class="n">{{p81.cand.10.end_dist|.3f}}</td><td class="n">{{p81.cand.10.t_goal|+.3f}}</td><td class="n">{{p81.cand.10.t_clear|+.3f}}</td><td class="n">{{p81.cand.10.t_speed|+.3f}}</td><td class="n">{{p81.cand.10.raw|.5f}}</td></tr>
+    <tr><td class="c">4위 {{cand:named.mirror}}</td><td class="c">({{p81.cand.101.end.0|.3f}}, {{p81.cand.101.end.1|.3f}})</td><td class="n">{{p81.cand.101.d|.3f}}</td><td class="n">{{p81.cand.101.end_dist|.3f}}</td><td class="n">{{p81.cand.101.t_goal|+.3f}}</td><td class="n">{{p81.cand.101.t_clear|+.3f}}</td><td class="n">{{p81.cand.101.t_speed|+.3f}}</td><td class="n">{{p81.cand.101.raw|.5f}}</td></tr>
+  </tbody>
+</table></div>
+<p>1위와 2위의 차이는 {{p81.gap|.5f}}뿐입니다. 둘 다 v 0.4이고 ω만 한 칸 다릅니다. 1위와 거울 쪽 후보 {{cand:named.mirror}}의 끝점은 x축에 대해 대칭입니다. 그래서 목표 항과 속도 항이 같고, 여유 항만 {{p81.cand.3.t_clear|+.3f}}와 {{p81.cand.101.t_clear|+.3f}}로 다릅니다. 84쪽의 "왜 아래로? 기둥 중심이 y 0.05로 길보다 조금 위라 아래쪽 여유가 더 크다"가 바로 이 차이입니다.</p>
+
+<h3>87쪽 직접 실행: 기둥과 지금 속도를 바꾸면</h3>
+<p>87쪽은 기둥을 y −0.05로, 지금 속도를 0.2로 바꾸고 "어느 쪽으로 비키나?"를 먼저 예상해 보라고 합니다. 정답 파일 <code>lab23c_dwa_pillar.py</code>는 둘을 따로 바꿔 돌립니다. 이 페이지가 영문판으로 다시 돌린 출력입니다. 수업 코드가 찍는 수도 같습니다.</p>
+<pre class="out"><code>{{printed:lab23c}}</code></pre>
+<ul>
+  <li>기둥 y −0.05: 81쪽 장면을 x축에 대해 뒤집은 장면입니다. 버리는 수는 {{var.pillar_dn.n_dropped}}개로 같고, 고른 명령은 {{pair:var.pillar_dn.cmd}}입니다. 왼쪽으로 비킵니다.</li>
+  <li>지금 v 0.2: 창이 v {{var.start_v02.window_v.0|.1f}}~{{var.start_v02.window_v.1|.1f}} 구간으로 내려갑니다. 느린 후보는 모두 띠 밖으로 지나가므로 버리는 후보가 {{var.start_v02.n_dropped}}개이고, 고른 명령은 {{pair:var.start_v02.cmd}}입니다.</li>
+  <li>둘을 함께 바꾸면(정답 파일에는 없는 판): 버림 {{var.both.n_dropped}}개, 고른 명령 {{pair:var.both.cmd}}입니다.</li>
+</ul>
+<p>위젯의 장면 단추로 넷을 모두 볼 수 있습니다.</p>
+
+<h3>논문의 목적 함수와 견주기</h3>
+<p>논문은 남은 속도 가운데 목적 함수가 가장 큰 것을 고릅니다(식 13).</p>
+\[ G(v,\omega) = \sigma\big(\alpha\cdot\mathrm{heading}(v,\omega) + \beta\cdot\mathrm{dist}(v,\omega) + \gamma\cdot\mathrm{vel}(v,\omega)\big) \]
+<div class="tbl"><table>
+  <thead><tr><th>항목</th><th>수업 코드(<code>dynamic_window.py</code>)</th><th>논문(저자 원고)</th></tr></thead>
+  <tbody>
+    <tr><td>목표 쪽</td><td>1.5초 끝점에서 목표점까지의 거리(빼는 항)</td><td>heading: 예상 위치에서 로봇의 방향과 목표 방향 사이의 각 θ로 180 − θ. 예상 위치는 다음 구간을 그 속도로 간 뒤 최대로 감속해 멈춘 곳</td></tr>
+    <tr><td>장애물 쪽</td><td>15개 점에서 잰 가장 짧은 여유, 0.5 m에서 자름</td><td>dist: 원호를 따라 가장 가까운 장애물까지의 거리. 원호 위에 장애물이 없으면 큰 상수</td></tr>
+    <tr><td>속도</td><td>v</td><td>vel: v를 그대로 씀</td></tr>
+    <tr><td>크기 맞추기</td><td>없음. 세 항을 그대로 더함</td><td>세 항을 [0, 1]로 정규화(normalization)하고, 더한 값을 σ로 평활(smoothing). 평활하면 장애물 옆 여유가 커진다고 씀</td></tr>
+    <tr><td>무게</td><td>{{params.weights.goal|.1f}}, {{params.weights.clear|.1f}}, {{params.weights.speed|.1f}}</td><td>그림 10의 예: α {{paper_facts.weights_example.value.0|.1f}}, β {{paper_facts.weights_example.value.1|.1f}}, γ {{paper_facts.weights_example.value.2|.1f}}(PDF {{paper_facts.weights_example.pdf_page}}쪽). 실험: α {{paper_facts.weights_runs.value.0|.1f}}, β {{paper_facts.weights_runs.value.1|.1f}}, γ {{paper_facts.weights_runs.value.2|.1f}}(PDF {{paper_facts.weights_runs.pdf_page}}쪽)</td></tr>
+    <tr><td>버리기</td><td>40줄: 닿음, 빠르기에 비해 가까움</td><td>허용 속도(식 14): 원호를 따라 닿기 전에 설 수 있는가</td></tr>
+    <tr><td>제어 주기</td><td>{{params.cycle|.1f}}초</td><td>{{paper_facts.cycle_s.value|.2f}}초(PDF {{paper_facts.cycle_s.pdf_page}}쪽)</td></tr>
+    <tr><td>후보</td><td>창을 7 × 15 격자로 나눔</td><td>창 안을 나누어(discretization) 가장 큰 값을 찾음</td></tr>
+  </tbody>
+</table></div>
+<p>논문은 세 항이 모두 필요하다고 씁니다. 여유와 속도만 보면 목표로 갈 까닭이 없고, 목표 방향만 보면 첫 장애물 앞에서 멈춥니다. 위젯의 무게 막대로 수업 코드에서도 같은 일을 볼 수 있습니다. 목표 무게를 0으로 내리면 고른 명령이 목표 쪽을 보지 않게 됩니다.</p>
+</section>
