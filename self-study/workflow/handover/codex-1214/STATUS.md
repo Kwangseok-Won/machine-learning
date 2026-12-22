@@ -6,7 +6,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
 - last update (UTC): 2026-12-22T06:27Z
 - now: ex:notebooks runs as a workflow agent (last runner checks in the browser, records); next ch13:check with ex:check
-- question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
+- question for the learner: asked 2026-12-22T06:27Z for queue 3 (state stays RUNNING, no stage depends on it): (1) enter the six decks used in class (1일차_추가 자료, 1일차_261216_4차시이후, 2일차_261217_1, 2일차 (6~10차시), 3일차_Simple, 팀프로젝트 10일차) and leave out the other ten for now? (2) which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -53,3 +53,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22T04:42Z, cloud main session: the review of ch11:slam12 is done (workflow of three agents, 1.95 million tokens, two hours). 45 findings, all stood, all fixed; the largest: the page blamed NumPy's CPU path for the numbers that differ from the slides, and the runs show another cause. The main session then corrected the ICP widget's sentence for a run that hits the iteration limit. For site:join: build_site.py ch11 again.
 - 2026-12-22T04:55Z, cloud main session: the learner's words, passed on by Hermes on the PC, verbatim: "codex-1214 작업을 클라우드 세션에게 줄 것". The run stays with this session and the PC does not continue it; the PC's worktree was checked at 13:54 KST and holds no unpushed commits and no changed tracked files. No new task: the stages go on in the order of HANDOVER.md.
 - 2026-12-22T06:25Z, cloud main session: site:preview done (report saved; 0.70 million tokens). The committed publish_files.json stays the PC's; build_site.py writes this machine's before test_site.py.
+- 2026-12-22T06:27Z, cloud main session: ex:notebooks runs. The course repository now holds all sixteen waiting PDFs (origin at c2a74f9; the clone here still stands at 65a3016), so queue 3 can be done in the cloud. The PC reports that at least 3일차_Simple and 2일차_261217_1 have no text layer: their text has to come from reading the pages. Question to the learner recorded above.
