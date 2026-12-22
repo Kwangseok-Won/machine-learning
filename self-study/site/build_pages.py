@@ -7,8 +7,10 @@ The private site (out/, written by build_site.py) is only read. The copy differs
 - Links to the learner's private artifacts go, with their addresses in the page scripts. The guide has no public copy.
 - Links to the class server and to a server on the reader's own computer go, and so do folders of the learner's PC.
 - Sentences that are true only on the private site get another wording (public.json, "texts"; every one is counted).
-- Files that git does not hold (the deck pictures, the MuJoCo build of the lab) come from out/ or from --served, a
-  folder that holds them under their published paths. They are checked against decks/data and lab/data/lessons.json.
+- The page labcopy gets a button that opens the zip of the class code lab (made by public_zip.py) from the site itself.
+- Files that git does not hold (the deck pictures, the MuJoCo build of the lab, that zip) come from out/ or from --served,
+  a folder that holds them under their published paths. They are checked against the records in decks/data,
+  robotics/lab/data/lessons.json and public.json.
 
 The script stops when a page or deck is missing in public.json, when a sentence is not found as often as expected,
 when a file is missing or differs from its record, and when check() finds a leak or a broken link in the result.
@@ -74,6 +76,7 @@ class Plan:
         config = load(HERE / "public.json")
         self.base_url = config["base_url"]
         self.texts = config["texts"]
+        self.lab_zip = config["lab_zip"] if config["lab_zip"]["on"] and config["pages"]["labcopy"] else None
         joined = set(load(OUT / "site.json")["joined"])
         decks = {p.parent.name for p in (OUT / "decks").glob("*/index.html")}
         for name, listed, found in (("pages", set(config["pages"]), joined), ("decks", set(config["decks"]), decks)):
@@ -190,9 +193,7 @@ def rewrite_script(text: str, plan: Plan) -> str:
 
 
 def drop_servers(text: str) -> str:
-    """The class server and a server on the reader's computer: their links and the instructions that need them."""
-    text = re.sub(r'<div class="how"><h3>내 컴퓨터에서 열기</h3>(?:(?!</div>\s*<div class="how">).)*</div>\s*(?=<div class="how">)', "",
-                  text, flags=re.DOTALL)
+    """Links to the class server and to a lab server on the learner's own computer."""
     text = re.sub(r'<a href="http://localhost:8000/[^"]*"[^>]*>내 컴퓨터</a>', "", text)
     text = re.sub(r'\s*<p>강의실 원본: <a href="http://192\.168\.[^<]*</a>[^<]*</p>', "", text)
     return text
@@ -208,39 +209,112 @@ def drop_folders(text: str) -> str:
     return text
 
 
-def lab_box(text: str) -> str:
-    """The main page's box on the lab copy: the zip came from the class and is not on the public site."""
-    new = ('<p><a href="labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)</a> '
-           "페이지에서 엽니다. 실험실의 zip 파일은 수업에서 받은 파일이라 이 사이트에는 없습니다. zip 파일을 가진 사람은 그 페이지의 첫 화면에서 "
-           "파일을 고릅니다. 그러면 강의실 실행 결과와 3D 장면을 볼 수 있습니다. 코드를 다시 실행할 수는 없습니다.</p>")
+def drop_local_box(text: str) -> str:
+    """The main page's box on running the lab on the learner's own computer names a folder of that computer."""
+    return re.sub(r'<div class="how"><h3>내 컴퓨터에서 열기</h3>(?:(?!</div>\s*<div class="how">).)*</div>\s*(?=<div class="how">)', "",
+                  text, flags=re.DOTALL)
+
+
+def lab_box(text: str, plan: Plan) -> str:
+    """The main page's box on the lab copy: how a reader opens it here."""
+    link = '<a href="labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)</a>'
+    if plan.lab_zip:
+        new = (f'<p>{link} 페이지의 단추를 누르면 실험실 파일({size_words(plan.lab_zip)})을 받아 이 브라우저에서 엽니다. 강의실 실행 결과와 3D 장면을 '
+               "봅니다. 코드를 고쳐 다시 실행하려면 그 페이지에서 zip 파일을 내려받아 자기 컴퓨터에서 엽니다. 아래 예제 목록과 자습 페이지의 실험실 "
+               "블록은 2026-11-25 사본에서 만든 것이고, zip 파일은 2026-12-02 사본입니다.</p>")
+    else:
+        new = (f"<p>{link} 페이지에서 엽니다. 실험실의 zip 파일은 수업에서 받은 파일이라 이 사이트에는 없습니다. zip 파일을 가진 사람은 그 페이지의 "
+               "첫 화면에서 파일을 고릅니다. 그러면 강의실 실행 결과와 3D 장면을 볼 수 있습니다. 코드를 다시 실행할 수는 없습니다.</p>")
     text, n = re.subn(r'(<div class="how"><h3>이 사이트에서 열기</h3>)<p>(?:(?!</p>).)*</p>', lambda m: m.group(1) + new, text, flags=re.DOTALL)
     if n != 1:
         raise Stop(f"the main page has {n} boxes on the lab copy, expected one")
     return text
 
 
-def lab_note(text: str) -> str:
+def size_words(entry: dict) -> str:
+    return f"약 {round(entry['bytes'] / 1e6)}MB"
+
+
+# Fetches the zip that lies beside the page and hands it to the page's own loader (window.__cgStart), as if the reader
+# had chosen the file. The loader then keeps it in this browser.
+OPEN_ZIP = """<script>
+(function () {
+  'use strict';
+  var button = document.getElementById('zip-open');
+  var state = document.getElementById('zip-state');
+  if (!button || !state || !window.fetch) return;
+  button.addEventListener('click', async function () {
+    button.disabled = true;
+    try {
+      var answer = await fetch(__URL__);
+      if (!answer.ok) throw new Error('HTTP ' + answer.status);
+      var reader = answer.body.getReader(), parts = [], got = 0;
+      for (;;) {
+        var piece = await reader.read();
+        if (piece.done) break;
+        parts.push(piece.value);
+        got += piece.value.length;
+        state.textContent = '받는 중입니다. ' + Math.min(100, Math.round(got / __BYTES__ * 100)) + '%';
+      }
+      if (got !== __BYTES__) throw new Error(got + ' bytes');
+      state.textContent = '여는 중입니다.';
+      window.__cgStart([new File(parts, __NAME__, {type: 'application/zip'})]);
+    } catch (error) {
+      state.textContent = '파일을 받지 못했습니다. 다시 누르거나, zip 파일을 내려받아 아래 칸에 놓습니다.';
+      button.disabled = false;
+    }
+  });
+})();
+</script>"""
+ZIP_CSS = ("<style>.zip-row{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:.8rem 0 0}.zip-row button{font:inherit;"
+           "font-weight:600;padding:.55rem 1rem;border:0;border-radius:.5rem;background:#0f5f8f;color:#fff;cursor:pointer}"
+           ".zip-row button:disabled{opacity:.6;cursor:default}.zip-row button:focus-visible{outline:3px solid #7cc4f0;outline-offset:2px}</style>")
+
+
+def lab_note(text: str, plan: Plan) -> str:
     """The note at the top of the lab copy speaks of the learner's artifact; the public page needs its own lines."""
-    lines = (
-        "수업에서 쓴 강의 코드 실험실의 사본을 여는 페이지입니다. 2026-12-02에 받은 사본에 맞춰 만들었습니다.",
-        "zip 파일은 수업에서 받은 파일이라 이 사이트에는 없습니다. 가지고 있으면 아래 칸에 놓습니다. 파일은 이 브라우저 안에서만 열립니다.",
-        "한 번 고르면 이 브라우저에 보관되어 다음부터는 바로 실험실이 뜹니다. 아래 '브라우저 보관' 표시가 '쓸 수 없음'이면 열 때마다 고릅니다.",
-        "실험실이 열린 뒤에도 맨 위 막대로 사이트의 다른 페이지에 갑니다.",
-    )
+    entry = plan.lab_zip
+    first = "수업에서 쓴 강의 코드 실험실의 사본을 여는 페이지입니다. 2026-12-02에 받은 사본에 맞춰 만들었습니다."
+    last = "실험실이 열린 뒤에도 맨 위 막대로 사이트의 다른 페이지에 갑니다."
+    if entry:
+        lines = (
+            first,
+            f"아래 단추를 누르면 실험실 파일({size_words(entry)})을 받아 이 브라우저에서 엽니다. 한 번 열면 보관되어 다음부터는 바로 뜹니다.",
+            "여기서는 강의실 실행 결과와 3D 장면을 봅니다. 코드를 고쳐 다시 실행하려면 zip 파일을 내려받아 풀고, 그 폴더에서 python serve.py를 실행합니다.",
+            "zip 파일의 serve.py는 다른 웹 페이지가 보낸 실행 요청을 거절하도록 이 사이트에서 고친 판입니다. 나머지는 README.txt의 안내 한 줄만 빼고 받은 그대로입니다.",
+            "실험실 안에는 three.js(MIT), MuJoCo(Apache 2.0), IBM Plex 글꼴(SIL OFL 1.1)이 들어 있습니다.",
+            last,
+        )
+        zip_name = entry["path"].rsplit("/", 1)[-1]
+        extra = (f'<p class="zip-row"><button type="button" id="zip-open">실험실 열기 ({size_words(entry)})</button>'
+                 f'<a href="{html.escape(zip_name)}" download="{html.escape(entry["name"])}">zip 파일 내려받기</a>'
+                 '<span id="zip-state" role="status"></span></p>')
+        script = OPEN_ZIP.replace("__URL__", json.dumps(zip_name)).replace("__BYTES__", str(entry["bytes"]))
+        script = script.replace("__NAME__", json.dumps(entry["name"], ensure_ascii=False))
+    else:
+        lines = (
+            first,
+            "zip 파일은 수업에서 받은 파일이라 이 사이트에는 없습니다. 가지고 있으면 아래 칸에 놓습니다. 파일은 이 브라우저 안에서만 열립니다.",
+            "한 번 고르면 이 브라우저에 보관되어 다음부터는 바로 실험실이 뜹니다. 아래 '브라우저 보관' 표시가 '쓸 수 없음'이면 열 때마다 고릅니다.",
+            last,
+        )
+        extra = script = ""
     items = "".join(f"<li>{html.escape(line)}</li>" for line in lines)
-    text, n = re.subn(r'(<ul class="snote-list">)(?:(?!</ul>).)*(</ul>)', lambda m: m.group(1) + items + m.group(2), text, flags=re.DOTALL)
+    text, n = re.subn(r'(<ul class="snote-list">)(?:(?!</ul>).)*(</ul>)(</div></aside>)',
+                      lambda m: m.group(1) + items + m.group(2) + extra + m.group(3) + (ZIP_CSS + script if entry else ""),
+                      text, flags=re.DOTALL)
     if n != 1:
         raise Stop(f"labcopy has {n} site notes, expected one")
     return text
 
 
-def main_page(text: str) -> str:
+def main_page(text: str, plan: Plan) -> str:
     """The main page: its own description for search engines, the box on the lab, and who owns what."""
     m = re.search(r'<meta name="claude:search" content="([^"]*)">\n?', text)
     if not m:
         raise Stop("the main page has no description to take over")
     text = text.replace(m.group(0), f'<meta name="description" content="{m.group(1)}">\n{NOTICE_CSS}\n')
-    text = lab_box(text)
+    text = lab_box(drop_local_box(text), plan)
     cut = text.rfind("<script>", 0, text.rfind("var PAGES = "))
     if cut < 0:
         raise Stop("the main page has no common script")
@@ -282,7 +356,7 @@ def blank_covers(path: Path, plan: Plan) -> None:
     image.save(path, "WEBP", quality=70, method=6)
 
 
-def records() -> dict:
+def records(plan: Plan) -> dict:
     """{published path: (bytes, sha256)} of the files that git does not hold."""
     out = {}
     for path in sorted((SP / "decks" / "data").glob("*.json")):
@@ -294,6 +368,8 @@ def records() -> dict:
     for name, entry in load(SP / "robotics" / "lab" / "data" / "lessons.json")["vendor"].items():
         if name in ("mujoco.js", "mujoco.wasm"):
             out["lab/" + name] = (entry["bytes"], entry["sha256"])
+    if plan.lab_zip:
+        out[plan.lab_zip["path"]] = (plan.lab_zip["bytes"], plan.lab_zip["sha256"])
     return out
 
 
@@ -307,9 +383,9 @@ def convert(rel: str, text: str, plan: Plan, counts: dict) -> str:
             text = text.replace(rule["old"], rule["new"])
     text = rewrite_steps(drop_items(text, plan), rel, plan)
     if rel == "index.html":
-        text = main_page(text)
+        text = main_page(text, plan)
     if rel == "labcopy/index.html":
-        text = lab_note(text)
+        text = lab_note(text, plan)
     text = drop_folders(drop_servers(text))
     return rewrite_script(rewrite_links(text, rel, plan), plan)
 
@@ -319,7 +395,7 @@ def build(target: Path, served: Path | None, allow_missing: bool) -> dict:
     if target.exists() and any(target.iterdir()):
         raise Stop(f"{target} is not empty")
     files = {p.relative_to(OUT).as_posix(): p for p in OUT.rglob("*") if p.is_file()}
-    known = records()
+    known = records(plan)
     for rec in (SP / "robotics" / "lab" / "data" / "rec").rglob("*.json"):
         files.setdefault("lab/rec/" + rec.relative_to(SP / "robotics" / "lab" / "data" / "rec").as_posix(), rec)
     wanted = {rel for rel in {*load(HERE / "publish_files.json"), *files, *known} if plan.holds(rel)}
