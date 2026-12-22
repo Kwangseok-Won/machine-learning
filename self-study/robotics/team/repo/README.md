@@ -96,7 +96,7 @@ uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml
 
 ## 컨테이너에서(ROS 2)
 
-수업의 ROS 2 컨테이너에서 하는 일입니다. 이 PC의 Docker는 WSL 안에 있으므로 WSL의 셸에서 칩니다. 첫 줄은 저장소 맨 위에서, 나머지는 컨테이너 안에서 칩니다. 이미지 `python-book-ros:lyrical-sys`를 만드는 법과 `--network none`의 뜻은 [docs/env.md](docs/env.md)에 있습니다.
+수업의 ROS 2 컨테이너에서 하는 일입니다. 개발 PC의 Docker는 WSL 안에 있으므로 WSL의 셸에서 칩니다. 첫 줄은 저장소 맨 위에서, 나머지는 컨테이너 안에서 칩니다. 이미지 `python-book-ros:lyrical-sys`를 만드는 법과 `--network none`의 뜻은 [docs/env.md](docs/env.md)에 있습니다.
 
 ```bash
 docker run -it --rm --network none -v "${PWD}:/src" -w /src python-book-ros:lyrical-sys

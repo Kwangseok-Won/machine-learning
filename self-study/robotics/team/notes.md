@@ -169,7 +169,7 @@
 
 - `repo/docs/charter.md`: 목표 한 줄과 범위는 학습자가 2026-11-30에 고친 것입니다. 목표는 SO101 팔이 닿는 영역에 흩어진 물건을 종류별로 정리하는 것이고, 범위는 0부터 5까지의 묶음입니다. 범위 밖은 모양이 변하는 물건과 실물 로봇입니다. 플랫폼은 MuJoCo Menagerie의 SO-101이고 ROS 2를 씁니다(2026-12-01의 결정). 근거와 위험을 함께 적었습니다. 이 팔을 읽은 차시는 6장 28차시와 7장 25차시입니다.
 - `repo/docs/register.md`: 6일차까지의 문서와 플랫폼 기록을 넣었습니다. 파일 링크와 관련 요구사항 열을 더했습니다. 작성과 검토 칸은 학습자가 이름 없이 역할만 적었습니다.
-- `repo/`의 뼈대: 교안의 다섯 폴더에 `scripts/`를 더했습니다. 2026-12-01 오후에 ROS 2 쪽의 `ros2/`가 더해졌습니다. `src/`에는 학습자의 패키지 `robo_cleaner`와 3일차 교안이 내라는 `judge.py`가 나란히 있습니다. `pyproject.toml`과 `uv.lock`은 학습자의 저장소의 것에서 파이썬 판만 3.14로 낮춘 제안입니다. 스크래치 사본에서 `uv sync`, `uv run python scripts/fetch_model.py`, `uv run robo-cleaner`, `uv run pytest -q tests`, `uv run python scripts/check_scene.py`, `uv run ruff check .`를 돌려 확인했습니다(2026-12-01, CPython 3.14.10, MuJoCo 4.0.1).
+- `repo/`의 뼈대: 교안의 다섯 폴더에 `scripts/`를 더했습니다. 2026-12-01 오후에 ROS 2 쪽의 `ros2/`가 더해졌습니다. `src/`에는 학습자의 패키지 `robo_cleaner`와 3일차 교안이 내라는 `judge.py`가 나란히 있습니다. `pyproject.toml`과 `uv.lock`은 학습자의 저장소의 것에서 파이썬 판만 3.14로 낮춘 제안입니다. 임시 사본에서 `uv sync`, `uv run python scripts/fetch_model.py`, `uv run robo-cleaner`, `uv run pytest -q tests`, `uv run python scripts/check_scene.py`, `uv run ruff check .`를 돌려 확인했습니다(2026-12-01, CPython 3.14.10, MuJoCo 4.0.1).
 - 남은 것은 의견이 갈릴 때의 규칙과 리뷰 방식입니다. ROS 2는 5일차 교안 22쪽의 예시 환경과 다른 선택이고, 강사가 동의했습니다. 차터의 "고를 수 있는 것" 절은 제출 전에 지웁니다.
 
 ### 스스로 확인
