@@ -1,12 +1,13 @@
 # codex-1214 in the cloud: status
 
-The first block is read by machines (the watcher and the PC session): keep its five lines, one value each.
+The first block is read by machines (the watcher and the PC session): keep its lines, one value each. The line `pages` is read by the PC job that switches GitHub Pages on (since 2026-12-22).
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
 - last update (UTC): 2026-12-22T17:23Z
 - now: the last reading is done and its findings are fixed and pushed; the browser checks of the finished build run, then site:publish
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
+- pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -24,7 +25,8 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 | preview:check | done | 2026-12-22T12:21Z: 17 faults fixed (content, timing, small windows); 11,220 links and pictures with a preview (10,189 before); test_site 91,247, browser checks in Chromium, Firefox and WebKit |
 | ex:check | done | 2026-12-22T09:37Z: 16 findings fixed in the runner; tried in Chromium, Firefox and WebKit; all 47 notebooks run; cells unchanged; 6,077 checks |
 | site:join | done | 2026-12-22T14:53Z: 494 files (a version holds 511); test_site 104,149, test_decks 48,235, test_preview 73, public copy OK (45 pages, 42 decks, 508 files); against version 45: 78 new and 85 changed files, 31.3 MB, none removed |
-| site:publish | next | 2026-12-22T17:30Z: the last reading by four independent readers is done (87 findings, nearly all fixed; site/STATE.md, section "게시 전 마지막 읽기와 고친 것"); test_site 104,418, test_decks 48,255, test_preview 74, public copy OK (500 files); 165 files, 31.4 MB go to version 45, none is removed |
+| site:publish | done | 2026-12-22T17:40Z: site version 46 (`1797961206-0dab`), 165 files sent, 495 served, every served file has the sha256 of `site/out`; before it the last reading by four readers (87 findings, nearly all fixed; site/STATE.md, section "게시 전 마지막 읽기와 고친 것"), check_site in four groups and check_fig3d ALL CHECKS PASSED |
+| queue 1: GitHub Pages | pushed | 2026-12-22T17:42Z: branch `gh-pages` holds the public copy (45 pages, 42 decks, 500 files, 175 MB, built by `site/build_pages.py` from `5b72c33`); the PC switches Pages on when it reads the line `pages` above |
 
 ## Log
 

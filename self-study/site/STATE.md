@@ -1908,3 +1908,10 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - `test_site.py` 104,418개, `test_decks.py` 48,255개, `test_preview.js` 74개, 모두 ALL CHECKS PASSED. `build_pages.py` OK(45쪽, 교안 42개, 500개 파일, 빠진 것 0).
 - 고친 페이지의 시험(3장부터 13장까지, `dwa`, `depth`, `hbkb`, 예상문제, 실습, 노트북, 사다리, 실험실, 3차원 그림 키트, 묶음 파일)을 모두 다시 돌렸습니다. 노트북의 셀은 `same_cells.py`로 한 글자도 바뀌지 않았음을 보았습니다.
 - 바뀐 문장은 옛 판과 견주어 모두 읽었습니다.
+
+### 게시 (2026-12-22T17:40Z, 클라우드 메인 세션)
+
+- claude.ai의 사이트: 판 46(`1797961206-0dab`)입니다. 파일 165개를 보냈고, 게시된 495개 파일의 sha256이 모두 `out/`과 같습니다. 열 개는 내려받아 한 바이트씩 견주었습니다.
+- 게시 전 브라우저 검사: `check_site.js` 네 묶음(3장, 4장, 7장, 11장, 13장, `dwa`, `wiki`, `team`, `hbkb`, `notebooks`, `notebooks2`, `solutions`, `linalg`와 보기 `basics2`, `path`, `slam12a`, `est`) ALL CHECKS PASSED. 13장의 3차원 그림 12개는 `check_fig3d.js --page`로 네 화면에서 ALL CHECKS PASSED.
+- GitHub Pages의 공개 사본: 브랜치 `gh-pages`의 `19cfeb6`입니다(45쪽, 교안 42개, 500개 파일, 175MB). `build_pages.py`로 만들었습니다. 켜는 일은 PC가 합니다.
+- 게시 도구는 공개된 첫 화면을 먼저 읽어야 새 판을 받습니다. 거절되면 저장해 주는 공개판을 읽고, 그것이 우리가 만든 판과 같은지 sha256으로 확인한 뒤 같은 명령을 다시 보내면 됩니다.
