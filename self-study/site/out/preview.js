@@ -1,6 +1,5 @@
-/* Hover previews for links and pictures on every page of the site (SP/site/preview.js; stage site:preview of the
-   run codex-1214, 2026-12-15). preview.py describes the data files, README.md (its section on the hover previews) the
-   behaviour.
+/* Hover previews for links and pictures on every page of the site. preview.py describes the data files, README.md (its
+   section on the hover previews) the behaviour.
 
    The starter in every page's common script (preview.py starter()) loads this file when a pointer first moves over a
    link or a picture, or a link first gets the keyboard focus, and calls SitePreview.boot(config, pending). From then on the
@@ -110,7 +109,9 @@ var SitePreview = (function () {
     }
     var end = -1, re = /[.?!\u3002]["'\u201d\u2019)\]]*(?=\s|$)/g, m;
     while ((m = re.exec(plain)) && m.index + m[0].length <= limit) {
-      if (!inFormula(m.index) && !(m[0].charAt(0) === '.' && ABBREV.test(plain.slice(0, m.index)))) end = m.index + m[0].length;
+      // the end of a sentence, but not inside a formula, after an abbreviation or in an open bracket
+      if (!inFormula(m.index) && !(m[0].charAt(0) === '.' && ABBREV.test(plain.slice(0, m.index)))
+          && plain.slice(0, m.index + m[0].length).split('(').length <= plain.slice(0, m.index + m[0].length).split(')').length) end = m.index + m[0].length;
     }
     var more = false;
     if (end < limit * 0.4) {

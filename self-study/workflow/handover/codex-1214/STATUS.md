@@ -24,7 +24,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 | preview:check | done | 2026-12-22T12:21Z: 17 faults fixed (content, timing, small windows); 11,220 links and pictures with a preview (10,189 before); test_site 91,247, browser checks in Chromium, Firefox and WebKit |
 | ex:check | done | 2026-12-22T09:37Z: 16 findings fixed in the runner; tried in Chromium, Firefox and WebKit; all 47 notebooks run; cells unchanged; 6,077 checks |
 | site:join | done | 2026-12-22T14:53Z: 494 files (a version holds 511); test_site 104,149, test_decks 48,235, test_preview 73, public copy OK (45 pages, 42 decks, 508 files); against version 45: 78 new and 85 changed files, 31.3 MB, none removed |
-| site:publish | reading | the last reading of the whole change by four independent readers, two at a time, then fixes, then the publish |
+| site:publish | next | 2026-12-22T17:30Z: the last reading by four independent readers is done (87 findings, nearly all fixed; site/STATE.md, section "게시 전 마지막 읽기와 고친 것"); test_site 104,418, test_decks 48,255, test_preview 74, public copy OK (500 files); 165 files, 31.4 MB go to version 45, none is removed |
 
 ## Log
 

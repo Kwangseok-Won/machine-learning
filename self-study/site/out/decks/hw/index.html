@@ -217,6 +217,7 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
 .dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
 .dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
 .dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
 .dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
 .dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -315,7 +316,7 @@ PWM 서보, DC 모터 드라이버, 버스 서보가 명령을 받는 방식을 
 패킷 = b&quot;\xff\xff&quot; + 몸통 + bytes([~sum(몸통) &amp; 0xFF])
 눈금: 2388
 전선으로 나가는 바이트: ff ff 01 05 03 2a 54 09 6f (9바이트)
-21차시 · 7장 들어가며 · 예제 v3c07/b01_one_line.py (print 두 줄 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 4쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b01_one_line.py</code>에 있습니다.</p><pre data-lang="python"><code>ticks = round(2047 + angle_rad * 4096 / (2 * np.pi))
+21차시 · 7장 들어가며 · 예제 v3c07/b01_one_line.py (print 두 줄 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b01_one_line.py" target="_blank" rel="noopener"><code>b01_one_line.py</code></a>에 있습니다. 수업 원본은 위 4쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b01_one_line.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>ticks = round(2047 + angle_rad * 4096 / (2 * np.pi))
 body = bytes([1, 5, 0x03, 42]) + ticks.to_bytes(2, &quot;little&quot;)
 packet = b&quot;\xff\xff&quot; + body + bytes([~sum(body) &amp; 0xFF])</code></pre></details></li>
 <li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 67</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 7.1 물길로 생각하기: 숫자 세 개" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.1 물길로 생각하기: 숫자 세 개
@@ -339,7 +340,7 @@ packet = b&quot;\xff\xff&quot; + body + bytes([~sum(body) &amp; 0xFF])</code></p
 정지_전류 = 2.0 # 서보 하나가 꽉 막혀 버틸 때(stall, A)
 for 어댑터_전류 in [2.0, 4.0, 10.0]:
 버티는_서보 = int(어댑터_전류 // 정지_전류)
-21차시 · 7.1 전기 기초 · 예제 v3c07/b02_power.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 6쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b02_power.py</code>에 있습니다.</p><pre data-lang="python"><code># The currents below are examples for practice. Check the real values in the servo&#x27;s datasheet
+21차시 · 7.1 전기 기초 · 예제 v3c07/b02_power.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b02_power.py" target="_blank" rel="noopener"><code>b02_power.py</code></a>에 있습니다. 수업 원본은 위 6쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b02_power.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code># The currents below are examples for practice. Check the real values in the servo&#x27;s datasheet
 idle_current = 0.15                # one servo moving lightly (A)
 stall_current = 2.0                # one servo blocked and holding hard (stall, A)
 for adapter_current in [2.0, 4.0, 10.0]:
@@ -359,7 +360,7 @@ for 전류 in [0.5, 2.0, 6.0, 12.0]:
 전류 2.0A → 끝에 남는 전압 4.80V [O]
 전류 6.0A → 끝에 남는 전압 4.40V [X] 컴퓨터 재부팅
 전류 12.0A → 끝에 남는 전압 3.80V [X] 컴퓨터 재부팅
-21차시 · 7.1 전원을 나누고 접지를 묶는다 · 예제 v3c07/b03_wire_drop.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 7쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b03_wire_drop.py</code>에 있습니다.</p><pre data-lang="python"><code>wire_resistance = 0.1              # resistance of a thin, long wire, there and back (ohm, example)
+21차시 · 7.1 전원을 나누고 접지를 묶는다 · 예제 v3c07/b03_wire_drop.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b03_wire_drop.py" target="_blank" rel="noopener"><code>b03_wire_drop.py</code></a>에 있습니다. 수업 원본은 위 7쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b03_wire_drop.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>wire_resistance = 0.1              # resistance of a thin, long wire, there and back (ohm, example)
 computer_min_voltage = 4.75
 for current in [0.5, 2.0, 6.0, 12.0]:
     end_voltage = adapter_voltage - current * wire_resistance</code></pre></details></li>
@@ -376,7 +377,7 @@ for current in [0.5, 2.0, 6.0, 12.0]:
 최소_폭_ms, 최대_폭_ms, 각도_범위_도 = 1.0, 2.0, 180.0
 def 펄스_폭(각도_도: float) -&gt; float:
 return 최소_폭_ms + (최대_폭_ms - 최소_폭_ms) * 각도_도 / 각도_범위_도
-21차시 · 7.2 모터에게 명령하는 세 가지 방법 · 예제 v3c07/b04_pwm_servo.py (반복문 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b04_pwm_servo.py</code>에 있습니다.</p><pre data-lang="python"><code>PERIOD_MS = 20.0
+21차시 · 7.2 모터에게 명령하는 세 가지 방법 · 예제 v3c07/b04_pwm_servo.py (반복문 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b04_pwm_servo.py" target="_blank" rel="noopener"><code>b04_pwm_servo.py</code></a>에 있습니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b04_pwm_servo.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>PERIOD_MS = 20.0
 MIN_WIDTH_MS, MAX_WIDTH_MS, ANGLE_RANGE_DEG = 1.0, 2.0, 180.0
 def pulse_width(angle_deg: float) -&gt; float:
     return MIN_WIDTH_MS + (MAX_WIDTH_MS - MIN_WIDTH_MS) * angle_deg / ANGLE_RANGE_DEG</code></pre></details></li>
@@ -467,7 +468,7 @@ STS3215는 리틀 엔디언
 print(&quot;작은 자리 먼저(little):&quot;, 눈금.to_bytes(2, &quot;little&quot;).hex(&quot; &quot;))
 부호_크기 = 0x8000 | 100 # 맨 위 비트는 부호, 나머지는 크기(Feetech 위치)
 이의_보수 = -100 &amp; 0xFFFF # 대부분의 칩과 파이썬 struct가 쓰는 방식
-22차시 · 7.3 바이트 순서와 음수 · 예제 v3c07/b08_bytes.py (마지막 print 세 줄 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 18쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b08_bytes.py</code>에 있습니다.</p><pre data-lang="python"><code>print(&quot;Low byte first (little):&quot;, ticks.to_bytes(2, &quot;little&quot;).hex(&quot; &quot;))
+22차시 · 7.3 바이트 순서와 음수 · 예제 v3c07/b08_bytes.py (마지막 print 세 줄 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b08_bytes.py" target="_blank" rel="noopener"><code>b08_bytes.py</code></a>에 있습니다. 수업 원본은 위 18쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b08_bytes.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>print(&quot;Low byte first (little):&quot;, ticks.to_bytes(2, &quot;little&quot;).hex(&quot; &quot;))
 sign_magnitude = 0x8000 | 100                     # the top bit is the sign, the rest is the size (Feetech position)
 twos_complement = -100 &amp; 0xFFFF                   # what most chips and Python&#x27;s struct use</code></pre></details></li>
 <li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 67</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 7.3 pyserial과 가상 직렬 포트" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.3 pyserial과 가상 직렬 포트
@@ -481,7 +482,7 @@ twos_complement = -100 &amp; 0xFFFF                   # what most chips and Pyth
 포트 = serial.Serial(이름, baudrate=115_200, timeout=0.05) # 실물이면 &#x27;/dev/ttyACM0&#x27;
 포트.write(bytes([0xFF, 0xFF, 0x01, 0x02, 0x01, 0xFB]))
 os.write(주, bytes([0xFF, 0xFF, 0x01, 0x02, 0x00, 0xFC])) # 건너편이 답장을 쓴다
-22차시 · 7.3 pyserial과 가상 직렬 포트 · 예제 v3c07/b09_pty.py (import와 첫 print 생략, 주석 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 19쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b09_pty.py</code>에 있습니다.</p><pre data-lang="python"><code>master_fd, slave_fd = os.openpty()        # a pair of virtual serial ports: what is written at one end is read at the other
+22차시 · 7.3 pyserial과 가상 직렬 포트 · 예제 v3c07/b09_pty.py (import와 첫 print 생략, 주석 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b09_pty.py" target="_blank" rel="noopener"><code>b09_pty.py</code></a>에 있습니다. 수업 원본은 위 19쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b09_pty.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>master_fd, slave_fd = os.openpty()        # a pair of virtual serial ports: what is written at one end is read at the other
 port = serial.Serial(name, baudrate=115_200, timeout=0.05)   # on real hardware &#x27;/dev/ttyACM0&#x27;
 port.write(bytes([0xFF, 0xFF, 0x01, 0x02, 0x01, 0xFB]))
 os.write(master_fd, bytes([0xFF, 0xFF, 0x01, 0x02, 0x00, 0xFC]))   # the other end writes a reply</code></pre></details></li>
@@ -513,7 +514,7 @@ def 명령_패킷(서보_id: int, 명령: int, 매개변수: bytes = b&quot;&quo
 return b&quot;\xff\xff&quot; + 몸통 + bytes([체크섬(몸통)])
 응답_풀기: 머리·체크섬이 틀리면 패킷오류, 맞으면 (ID, 오류, 매개변수)
 바이트_값: 값_바이트의 반대. 7.3절의 두 함정을 한곳에서
-22차시 · 7.4 Feetech 프로토콜 · 모듈 v3c07/페테크.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 22쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/페테크.py</code>에 있습니다.</p><pre data-lang="python"><code>GOAL_POSITION = (42, 2)
+22차시 · 7.4 Feetech 프로토콜 · 모듈 v3c07/페테크.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/feetech.py" target="_blank" rel="noopener"><code>feetech.py</code></a>에 있습니다. 수업 원본은 위 22쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/페테크.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>GOAL_POSITION = (42, 2)
 SIGN_BITS = {HOMING_OFFSET: 11, GOAL_POSITION: 15, PRESENT_POSITION: 15}
 def checksum(body: bytes) -&gt; int:
     return ~sum(body) &amp; 0xFF
@@ -553,7 +554,7 @@ rustypot 시험 코드의 기대 바이트와 세 개 모두 한 바이트도 �
 # 1) 머리 뒤의 모든 비트를 하나씩 뒤집어 본다
 # 2) 바이트 두 개의 자리를 바꾼다: 위치 0x0850(2128)이 0x5008이 된다
 # 3) 한 바이트는 +1, 다른 바이트는 -1
-22차시 · 7.4 체크섬이 잡는 것과 놓치는 것 · 예제 v3c07/b11_checksum.py (코드는 주석으로 요약)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 24쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b11_checksum.py</code>에 있습니다.</p><pre data-lang="python"><code>reply = bytes.fromhex(&quot;FF FF 01 04 00 50 08 A2&quot;)
+22차시 · 7.4 체크섬이 잡는 것과 놓치는 것 · 예제 v3c07/b11_checksum.py (코드는 주석으로 요약)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b11_checksum.py" target="_blank" rel="noopener"><code>b11_checksum.py</code></a>에 있습니다. 수업 원본은 위 24쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b11_checksum.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>reply = bytes.fromhex(&quot;FF FF 01 04 00 50 08 A2&quot;)
 # 1) Flip every bit after the header, one at a time
 # 2) Two bytes swapped: position 0x0850 (2128) becomes 0x5008
 # 3) One byte +1 and the other byte -1</code></pre></details></li>
@@ -608,7 +609,7 @@ if self.읽기(ft.토크_켜기):
 속도 = np.clip(남은 / self.시간_상수, -self.최대_속도, self.최대_속도)
 self.실제_위치 += 속도 * 간격
 self.현재_갱신()
-23차시 · 7.5 가짜 서보 버스 만들기 · 모듈 v3c07/가짜서보.py 의 가짜서보 클래스 (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 30쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/가짜서보.py</code>에 있습니다.</p><pre data-lang="python"><code>def step(self, dt: float) -&gt; None:
+23차시 · 7.5 가짜 서보 버스 만들기 · 모듈 v3c07/가짜서보.py 의 가짜서보 클래스 (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/fake_servo.py" target="_blank" rel="noopener"><code>fake_servo.py</code></a>에 있습니다. 수업 원본은 위 30쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/가짜서보.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def step(self, dt: float) -&gt; None:
     if self.read(ft.TORQUE_ENABLE):
         goal = np.clip(self.read(ft.GOAL_POSITION), self.read(ft.MIN_POSITION_LIMIT), self.read(ft.MAX_POSITION_LIMIT))
         remaining = goal + self.read(ft.HOMING_OFFSET) - self.actual_position
@@ -629,7 +630,7 @@ return [self._받기(i) for i in 서보_ids]
 except (통신실패, ft.패킷오류):
 continue
 raise 통신실패(f&quot;ID {서보_ids}: {self.재시도 + 1}번 보냈지만 응답이 없다&quot;)
-23차시 · 7.5 컴퓨터 쪽: 서보버스 · 모듈 v3c07/서보통신.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 31쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/서보통신.py</code>에 있습니다.</p><pre data-lang="python"><code>for _ in range(self.retries + 1):
+23차시 · 7.5 컴퓨터 쪽: 서보버스 · 모듈 v3c07/서보통신.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/servo_bus.py" target="_blank" rel="noopener"><code>servo_bus.py</code></a>에 있습니다. 수업 원본은 위 31쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/서보통신.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>for _ in range(self.retries + 1):
     self.port.reset_input_buffer()               # throw away leftovers from last time
     self.port.write(packet)
     try:
@@ -654,7 +655,7 @@ ID 1 핑: True / ID 2 핑: False
 토크를 켜고 0.1초: 1800 … 0.5초: 2498
 없는 2번은 침묵: False
 토크가 꺼지면 받아 적기만 한다
-23차시 · 7.5 첫 대화 · 예제 v3c07/b12_first_talk.py (핵심 부분, 출력 다섯 줄을 한 줄로)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 32쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b12_first_talk.py</code>에 있습니다.</p><pre data-lang="python"><code>clock = VirtualClock()
+23차시 · 7.5 첫 대화 · 예제 v3c07/b12_first_talk.py (핵심 부분, 출력 다섯 줄을 한 줄로)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b12_first_talk.py" target="_blank" rel="noopener"><code>b12_first_talk.py</code></a>에 있습니다. 수업 원본은 위 32쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b12_first_talk.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>clock = VirtualClock()
 fake = FakeBus([FakeServo(1, actual_position=1500)], clock)    # on real hardware: one servo plugged into USB
 bus = ServoBus(fake.port_name, baudrate=115_200)              # on real hardware: a name like &#x27;/dev/ttyACM0&#x27;
 print(&quot;ID 1 ping:&quot;, bus.ping(1), &quot;/ ID 2 ping:&quot;, bus.ping(2))
@@ -685,7 +686,7 @@ bus.write(1, ft.GOAL_POSITION, 2500)</code></pre></details></li>
 가운데 = 2047 # 보정 뒤 관절 한가운데가 될 눈금
 def 라디안_눈금(각도_rad: float, 방향: int = 1) -&gt; int:
 return round(가운데 + 방향 * 각도_rad * 한바퀴 / (2 * np.pi))
-23차시 · 7.6 눈금과 각도 · 예제 v3c07/b13_units.py (출력 부분 생략)</pre></details></div><figure><figcaption><h3>엔코더 분해능</h3><p>한 바퀴는 4,096눈금입니다. 눈금 하나가 약 0.088°이고, 30°는 눈금 2388(29.971°)로 반올림됩니다.</p></figcaption><div class="fig-interactive" data-scene="servo">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 34쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b13_units.py</code>에 있습니다.</p><pre data-lang="python"><code>TICKS_PER_TURN = 4096         # ticks in one turn of the STS3215 (12-bit encoder)
+23차시 · 7.6 눈금과 각도 · 예제 v3c07/b13_units.py (출력 부분 생략)</pre></details></div><figure><figcaption><h3>엔코더 분해능</h3><p>한 바퀴는 4,096눈금입니다. 눈금 하나가 약 0.088°이고, 30°는 눈금 2388(29.971°)로 반올림됩니다.</p></figcaption><div class="fig-interactive" data-scene="servo">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b13_units.py" target="_blank" rel="noopener"><code>b13_units.py</code></a>에 있습니다. 수업 원본은 위 34쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b13_units.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>TICKS_PER_TURN = 4096         # ticks in one turn of the STS3215 (12-bit encoder)
 CENTER = 2047                 # the tick that becomes the middle of the joint after calibration
 def rad_to_ticks(angle_rad: float, direction: int = 1) -&gt; int:
     return round(CENTER + direction * angle_rad * TICKS_PER_TURN / (2 * np.pi))</code></pre></details></li>
@@ -713,7 +714,7 @@ def rad_to_ticks(angle_rad: float, direction: int = 1) -&gt; int:
 읽은 = 버스.읽기(1, ft.현재_위치)
 영점 = 읽은 - 2047 # 이만큼 빼면 한가운데가 2047이 된다
 버스.쓰기(1, ft.영점_보정, 영점)
-23차시 · 7.6 보정 · 예제 v3c07/b14_calibrate.py (핵심 부분, 2·3단계는 주석으로)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 36쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b14_calibrate.py</code>에 있습니다.</p><pre data-lang="python"><code>JOINT_CENTER_ACTUAL = 3100   # assembled so that the servo shaft happens to sit at 3100 with the joint in the middle
+23차시 · 7.6 보정 · 예제 v3c07/b14_calibrate.py (핵심 부분, 2·3단계는 주석으로)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b14_calibrate.py" target="_blank" rel="noopener"><code>b14_calibrate.py</code></a>에 있습니다. 수업 원본은 위 36쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b14_calibrate.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>JOINT_CENTER_ACTUAL = 3100   # assembled so that the servo shaft happens to sit at 3100 with the joint in the middle
 bus.write(1, ft.TORQUE_ENABLE, 0)
 servo.turn_by_hand(JOINT_CENTER_ACTUAL)
 reading = bus.read(1, ft.PRESENT_POSITION)
@@ -770,7 +771,7 @@ t = k * 주기
 원하는_3 = 2047 + round(30 * 도_눈금 * np.sin(2 * np.pi * 1.0 * t)) # 1Hz로 ±30도
 버스.함께_쓰기(ft.목표_위치, {1: 원하는_1_2, 2: int(제한된), 3: 원하는_3}) # 2) 보내고
 시계.진행(주기) # 3) 다음 박자까지
-24차시 · 7.7 제어 고리 · 예제 v3c07/b16_loop.py (핵심 부분, 기록 줄 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 42쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b16_loop.py</code>에 있습니다.</p><pre data-lang="python"><code>for k in range(100):                              # 2 seconds
+24차시 · 7.7 제어 고리 · 예제 v3c07/b16_loop.py (핵심 부분, 기록 줄 생략)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b16_loop.py" target="_blank" rel="noopener"><code>b16_loop.py</code></a>에 있습니다. 수업 원본은 위 42쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b16_loop.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>for k in range(100):                              # 2 seconds
     t = k * PERIOD
     present = bus.sync_read(ft.PRESENT_POSITION, [1, 2, 3])  # 1) read
     desired_12 = 2047 + round(90 * TICKS_PER_DEG) * (t &gt;= 0.1)          # to 90 degrees in one jump at 0.1 s
@@ -795,7 +796,7 @@ for 재시도 in [0, 1, 2]:
 재시도 1번: 실패 20번
 재시도 2번: 실패 4번
 가로 재시도 횟수 · 세로 1000번 중 실패
-24차시 · 7.8 통신이 틀릴 때: 재시도 · 예제 v3c07/b17_retry.py (핵심 부분, 줄 나눔은 화면용) · 약 16초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 44쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b17_retry.py</code>에 있습니다.</p><pre data-lang="python"><code># A bad cable: 10% of the replies vanish and 5% have one bit broken
+24차시 · 7.8 통신이 틀릴 때: 재시도 · 예제 v3c07/b17_retry.py (핵심 부분, 줄 나눔은 화면용) · 약 16초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b17_retry.py" target="_blank" rel="noopener"><code>b17_retry.py</code></a>에 있습니다. 수업 원본은 위 44쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b17_retry.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code># A bad cable: 10% of the replies vanish and 5% have one bit broken
 for retries in [0, 1, 2]:
     fake = FakeBus([FakeServo(1)], VirtualClock(),
         loss_rate=0.10, corrupt_rate=0.05, seed=1)
@@ -836,7 +837,7 @@ CAN 2가닥(차동) ID로 중간 자동차, 큰 로봇의 모터
 가속도 = np.array([int.from_bytes(원본[i:i + 2], &quot;big&quot;, signed=True) for i in (0, 2, 4)]) / _감도
 롤 = np.arctan2(가속도[1], 가속도[2])
 피치 = np.arctan2(-가속도[0], np.hypot(가속도[1], 가속도[2]))
-24차시 · 7.9 센서 연결하기 · 예제 v3c07/b18_imu.py (핵심 부분)</pre></details></div><figure><figcaption><h3>가짜 IMU에서 기울기 읽기</h3><p>칩을 롤 20°, 피치 −10°로 기울이면 받은 바이트가 0b 1d 15 8f 3b 3a입니다. 가만히 있을 때만 가속도로 기울기를 읽을 수 있습니다.</p></figcaption><div class="fig-interactive" data-scene="imu">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 47쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b18_imu.py</code>에 있습니다.</p><pre data-lang="python"><code># A fake IMU: from register 0x3B on, the accelerations x, y, z sit in 2 bytes each, high byte first, as 2&#x27;s complement.
+24차시 · 7.9 센서 연결하기 · 예제 v3c07/b18_imu.py (핵심 부분)</pre></details></div><figure><figcaption><h3>가짜 IMU에서 기울기 읽기</h3><p>칩을 롤 20°, 피치 −10°로 기울이면 받은 바이트가 0b 1d 15 8f 3b 3a입니다. 가만히 있을 때만 가속도로 기울기를 읽을 수 있습니다.</p></figcaption><div class="fig-interactive" data-scene="imu">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b18_imu.py" target="_blank" rel="noopener"><code>b18_imu.py</code></a>에 있습니다. 수업 원본은 위 47쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b18_imu.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code># A fake IMU: from register 0x3B on, the accelerations x, y, z sit in 2 bytes each, high byte first, as 2&#x27;s complement.
 raw = read_registers(0x3B, 6)
 accel = np.array([int.from_bytes(raw[i:i + 2], &quot;big&quot;, signed=True) for i in (0, 2, 4)]) / _SENSITIVITY
 roll = np.arctan2(accel[1], accel[2])
@@ -968,7 +969,7 @@ PING 스캔
 # 실물에서는 모르는 값: 관절이 한가운데일 때 서보 축의 실제 눈금, 관절이 움직이는 범위(도)
 _조립_가운데 = [1980, 2210, 1830, 2105, 2048, 2390]
 가상팔.py: 만들기, 보정하기, 각도_눈금, 눈금_각도, 참_각도(검산용) · 궤적.py: 목표_자세(t)
-25차시 · 7.13 실습: 가상 SO-101 깨우기 · 모듈 v3c07/가상팔.py (설정 부분), 궤적.py</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 58쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/가상팔.py</code>에 있습니다.</p><pre data-lang="python"><code>IDS = [1, 2, 3, 4, 5, 6]                    # the same numbers as LeRobot&#x27;s SO-101
+25차시 · 7.13 실습: 가상 SO-101 깨우기 · 모듈 v3c07/가상팔.py (설정 부분), 궤적.py</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/virtual_arm.py" target="_blank" rel="noopener"><code>virtual_arm.py</code></a>에 있습니다. 수업 원본은 위 58쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/가상팔.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>IDS = [1, 2, 3, 4, 5, 6]                    # the same numbers as LeRobot&#x27;s SO-101
 DIRECTIONS = [1, -1, 1, 1, 1, 1]            # for practice, say servo 2 was mounted the other way round
 REST_POSE = [0, -95, 90, 70, 0, 0]          # the pose the arm lies in when the power comes on (degrees)
 # Values unknown on a real arm: the servo shaft&#x27;s actual tick with each joint in the middle, and how far each joint moves (degrees)
@@ -990,7 +991,7 @@ gripper 6 343 1478 2616 0.0
 찾은 = [i for i in range(1, 13) if 버스.핑(i)]
 # 2) 보정하고, 서보에 적힌 값을 다시 읽어 확인한다
 가상팔.보정하기(버스, 가짜)
-25차시 · 7.13 서보 찾고 보정하기 · 예제 v3c07/b19_so101_setup.py (핵심 부분) · 약 1초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 59쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b19_so101_setup.py</code>에 있습니다.</p><pre data-lang="python"><code>clock, fake, bus = virtual_arm.make()
+25차시 · 7.13 서보 찾고 보정하기 · 예제 v3c07/b19_so101_setup.py (핵심 부분) · 약 1초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b19_so101_setup.py" target="_blank" rel="noopener"><code>b19_so101_setup.py</code></a>에 있습니다. 수업 원본은 위 59쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b19_so101_setup.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>clock, fake, bus = virtual_arm.make()
 # 1) Find the IDs: ping IDs 1 to 12 and see which servos answer
 found = [i for i in range(1, 13) if bus.ping(i)]
 # 2) Calibrate, then read back the values written in the servos to check them
@@ -1010,7 +1011,7 @@ t = k * 주기
 읽은 각도와 참 각도의 최대 차이: 0.044도
 마지막 자세(도): [ 0. -95. 90. 70. 0. 0.]
 가장 중요한 숫자: 0.044도 = 눈금 반 개. 보정, 단위 변환, 방향이 모두 맞았다
-25차시 · 7.13 궤적대로 움직이기 · 예제 v3c07/b20_so101_move.py (핵심 부분, 출력 일부) · 약 1초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 60쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b20_so101_move.py</code>에 있습니다.</p><pre data-lang="python"><code>bus.sync_write(ft.GOAL_POSITION, bus.sync_read(ft.PRESENT_POSITION, IDS))   # before the torque goes on, goal = present position
+25차시 · 7.13 궤적대로 움직이기 · 예제 v3c07/b20_so101_move.py (핵심 부분, 출력 일부) · 약 1초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b20_so101_move.py" target="_blank" rel="noopener"><code>b20_so101_move.py</code></a>에 있습니다. 수업 원본은 위 60쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b20_so101_move.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>bus.sync_write(ft.GOAL_POSITION, bus.sync_read(ft.PRESENT_POSITION, IDS))   # before the torque goes on, goal = present position
 for i in IDS:
     bus.write(i, ft.TORQUE_ENABLE, 1)
 for k in range(round(6.5 / PERIOD)):
@@ -1048,7 +1049,7 @@ if 감시견 and 멈춘_시각 is None and t - 마지막_성공 &gt;= 감시_한
 ...
 elif 읽음 is not None:
 버스.함께_쓰기(ft.목표_위치, 읽음) # 멈춘 뒤 연결이 돌아오면 지금 자리에서 버틴다
-25차시 · 7.13 선이 나빠지고, 빠지면 · 예제 v3c07/b21_so101_faults.py (핵심 부분, 출력은 줄여서) · 약 11초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 62쪽 슬라이드 그림과 수업 저장소의 <code>src/07-hardware/b21_so101_faults.py</code>에 있습니다.</p><pre data-lang="python"><code>if watchdog and stopped_at is None and t - last_ok &gt;= WATCHDOG_LIMIT:
+25차시 · 7.13 선이 나빠지고, 빠지면 · 예제 v3c07/b21_so101_faults.py (핵심 부분, 출력은 줄여서) · 약 11초</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/07-hardware/b21_so101_faults.py" target="_blank" rel="noopener"><code>b21_so101_faults.py</code></a>에 있습니다. 수업 원본은 위 62쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/07-hardware/b21_so101_faults.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>if watchdog and stopped_at is None and t - last_ok &gt;= WATCHDOG_LIMIT:
     stopped_at = t     # the measurement is too old: stop sending new targets
 ...</code></pre></details></li>
 <li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 67</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n7" src="s07.webp" alt="63쪽: 7.13 휘두르는 팔과 버티는 팔" width="1280" height="5040" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>7.13 휘두르는 팔과 버티는 팔

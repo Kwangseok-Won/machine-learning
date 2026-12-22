@@ -65,7 +65,7 @@ export async function mount(el) {
     legend: '실행',
     options: [
       ['patched', '교안과 같은 실행'],
-      ['class', '이 컴퓨터 그대로'],
+      ['class', '수업 코드 그대로'],
     ],
     value: st.run,
     onChange: (v) => set({ run: v }),
@@ -194,7 +194,7 @@ export async function mount(el) {
     let last = performance.now();
     const tick = (ms) => {
       if (!timer) return;
-      st.frac = Math.min(1, st.frac + ((ms - last) / 1000) * (3 / total));
+      st.frac = Math.min(1, st.frac + (Math.max(ms - last, 0) / 1000) * (3 / total));  // the first frame can carry an earlier time
       last = ms;
       t.set(Math.round(st.frac * 1000));
       draw();

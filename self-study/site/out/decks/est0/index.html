@@ -217,6 +217,7 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
 .dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
 .dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
 .dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
 .dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
 .dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -315,7 +316,7 @@ code{font-family:var(--mono);font-size:.9em}
 자이로: 30초에 45.4도, 참값보다 34도 가까이 위로
 가속도계: 큰 줄기는 맞지만 떠는 13초에 -2.0도
 한 사람은 이야기가 점점 부풀고, 다른 사람은 큰 줄기는 맞는데 세부가 흔들린다. 둘을 어떻게 합칠까?
-1차시 · 8장 들어가며 · 예제 v3c08/b01_two_sensors.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 4쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b01_two_sensors.py</code>에 있습니다.</p><pre data-lang="python"><code>gyro_pitch = np.cumsum(gyro) * DT   # chapter 2 way: pile up
+1차시 · 8장 들어가며 · 예제 v3c08/b01_two_sensors.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b01_two_sensors.py" target="_blank" rel="noopener"><code>b01_two_sensors.py</code></a>에 있습니다. 수업 원본은 위 4쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b01_two_sensors.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>gyro_pitch = np.cumsum(gyro) * DT   # chapter 2 way: pile up
 accel_pitch_values = accel_pitch(accel)       # chapter 7 way: read it from gravity</code></pre></details></li>
 <li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 64</span><span class="dk-tag">1차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s01.webp" alt="5쪽: 오늘 만들 세 가지 섞기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>오늘 만들 세 가지 섞기
 상보 필터
@@ -344,7 +345,7 @@ MJCF의 noise 0.01 → MuJoCo 자이로 10000번의 표준편차 0.000000
 더한 뒤: 평균 0.0201, 표준편차 0.0100
 MuJoCo는 noise를 적어 두기만 한다
 그래서 잡음은 늘 우리 손으로
-1차시 · 8.1 잡음과 치우침, 그리고 정규분포 · 예제 v3c08/b02_still_imu.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 6쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b02_still_imu.py</code>에 있습니다.</p><pre data-lang="python"><code>for _ in range(10000):          # a box lying still on the floor
+1차시 · 8.1 잡음과 치우침, 그리고 정규분포 · 예제 v3c08/b02_still_imu.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b02_still_imu.py" target="_blank" rel="noopener"><code>b02_still_imu.py</code></a>에 있습니다. 수업 원본은 위 6쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b02_still_imu.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>for _ in range(10000):          # a box lying still on the floor
     mujoco.mj_step(model, data)
     readings.append(data.sensor(&quot;gyro&quot;).data[1])
 measured = readings + 0.02 + rng.normal(0, 0.01, len(readings))</code></pre></details></li>
@@ -370,7 +371,7 @@ h(20도) = [-3.355 9.218]
 z: 읽은 값 · x: 상태 · h: 측정 모델
 잡음(m/s²)을 상태의 단위(rad)로: 0.5 ÷ 9.81 ≈ 0.051rad → 3차시의 R
 = (0.5/9.81)²
-1차시 · 8.1 측정 모델 · 예제 v3c08/b04_accel_model.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b04_accel_model.py</code>에 있습니다.</p><pre data-lang="python"><code>def h(pitch: float) -&gt; np.ndarray:
+1차시 · 8.1 측정 모델 · 예제 v3c08/b04_accel_model.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b04_accel_model.py" target="_blank" rel="noopener"><code>b04_accel_model.py</code></a>에 있습니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b04_accel_model.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def h(pitch: float) -&gt; np.ndarray:
     &quot;&quot;&quot;The [x, z] (m/s²) that an accelerometer reads while it is still.&quot;&quot;&quot;
     return np.array([-g * np.sin(pitch), g * np.cos(pitch)])
 true_pitch, accel_noise = np.deg2rad(20.0), 0.5     # m/s²
@@ -387,7 +388,7 @@ read_pitch = np.arctan2(-measured[:, 0], measured[:, 1])</code></pre></details><
 수치: 평균 13.84도, 표준편차 2.40도
 둘 다 맞을 가능성 = 칸마다 곱하기
 공식과 수치가 같다 → 곱해도 정규분포
-1차시 · 8.1 정규분포를 곱하면 더 좁아진다 · 예제 v3c08/b05_gauss_product.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 9쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b05_gauss_product.py</code>에 있습니다.</p><pre data-lang="python"><code>mean1, std1 = 10.0, 4.0   # guessed by piling up the gyro
+1차시 · 8.1 정규분포를 곱하면 더 좁아진다 · 예제 v3c08/b05_gauss_product.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b05_gauss_product.py" target="_blank" rel="noopener"><code>b05_gauss_product.py</code></a>에 있습니다. 수업 원본은 위 9쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b05_gauss_product.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>mean1, std1 = 10.0, 4.0   # guessed by piling up the gyro
 mean2, std2 = 16.0, 3.0   # pitch read from the accelerometer
 variance = 1 / (1 / std1**2 + 1 / std2**2)
 mean = variance * (mean1 / std1**2 + mean2 / std2**2)
@@ -443,7 +444,7 @@ Q를 바꾸면 추정이 빨라지거나 매끄러워지는 까닭을 칼만 이
 걸음 뒤 mj_forward로 센서를 다시 계산
 주기 0.01초(100Hz)
 센서_더하기 기본값: 자이로 잡음 0.01rad/s, 치우침 0.02rad/s, 가속도 잡음 0.5m/s² (값싼 MEMS IMU 크기)
-2차시 · 8.2 흔들판 장면 · 예제 v3c08/흔들판.py (핵심 부분)</pre></details></div><figure><figcaption><h3>흔들판과 IMU</h3><p>y축을 중심으로 판을 기울입니다. 센서가 회전축에서 떨어져 있어 판의 회전에 따라 센서 위치도 바뀝니다.</p></figcaption><div class="fig-interactive" data-scene="tilt">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 15쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/흔들판.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;plate&quot; pos=&quot;0 0 0.5&quot;&gt;
+2차시 · 8.2 흔들판 장면 · 예제 v3c08/흔들판.py (핵심 부분)</pre></details></div><figure><figcaption><h3>흔들판과 IMU</h3><p>y축을 중심으로 판을 기울입니다. 센서가 회전축에서 떨어져 있어 판의 회전에 따라 센서 위치도 바뀝니다.</p></figcaption><div class="fig-interactive" data-scene="tilt">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/tilt_plate.py" target="_blank" rel="noopener"><code>tilt_plate.py</code></a>에 있습니다. 수업 원본은 위 15쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/흔들판.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;plate&quot; pos=&quot;0 0 0.5&quot;&gt;
   &lt;joint name=&quot;pitch&quot; type=&quot;hinge&quot; axis=&quot;0 1 0&quot;/&gt;
   &lt;site name=&quot;imu&quot; pos=&quot;0 0 0.3&quot;/&gt;
 &lt;/body&gt;
@@ -471,7 +472,7 @@ for w, a in zip(자이로, 가속도_피치값):
 피치 = 알파 * (피치 + w * 주기) + (1 - 알파) * a
 결과.append(피치)
 return np.array(결과)
-2차시 · 8.2 높은 소리는 자이로, 낮은 소리는 가속도계 · 예제 v3c08/b06_complementary.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 17쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b06_complementary.py</code>에 있습니다.</p><pre data-lang="python"><code>def complementary_filter(gyro: np.ndarray, accel_pitch_values: np.ndarray, alpha: float) -&gt; np.ndarray:
+2차시 · 8.2 높은 소리는 자이로, 낮은 소리는 가속도계 · 예제 v3c08/b06_complementary.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b06_complementary.py" target="_blank" rel="noopener"><code>b06_complementary.py</code></a>에 있습니다. 수업 원본은 위 17쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b06_complementary.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def complementary_filter(gyro: np.ndarray, accel_pitch_values: np.ndarray, alpha: float) -&gt; np.ndarray:
     &quot;&quot;&quot;Predict one step with the gyro, then pull (1 - alpha) of the way toward the accelerometer.&quot;&quot;&quot;
     pitch = accel_pitch_values[0]                       # take the first value from the accelerometer
     result = []
@@ -521,7 +522,7 @@ z = 참_거리 + 생성기.normal(0, 0.02) # 측정
 K = P / (P + R) # 갱신
 x = x + K * (z - x)
 P = (1 - K) * P
-2차시 · 8.3 벽까지의 거리를 재는 로봇 · 예제 v3c08/b08_constant.py (핵심 부분, 출력은 6줄 중 4줄)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 21쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b08_constant.py</code>에 있습니다.</p><pre data-lang="python"><code>true_distance, R = 1.0, 0.02**2
+2차시 · 8.3 벽까지의 거리를 재는 로봇 · 예제 v3c08/b08_constant.py (핵심 부분, 출력은 6줄 중 4줄)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b08_constant.py" target="_blank" rel="noopener"><code>b08_constant.py</code></a>에 있습니다. 수업 원본은 위 21쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b08_constant.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>true_distance, R = 1.0, 0.02**2
 Q = 0.0                       # neither the wall nor the robot moves
 x, P = 0.0, 100.0             # we know nothing: any value + a large variance
 for n in range(1, 101):
@@ -597,7 +598,7 @@ x = x + K @ 혁신
 P = (np.eye(len(x)) - K @ H) @ P
 return x, P, 혁신, S
 1차원의 K = P / (P + R)이 K = P Hᵀ S⁻¹로, P + Q가 F P Fᵀ + Q로
-3차시 · 8.4 상태가 여럿일 때 · 예제 v3c08/칼만도구.py (타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 29쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/칼만도구.py</code>에 있습니다.</p><pre data-lang="python"><code>def predict(x, P, F, Q, B=None, u=None):
+3차시 · 8.4 상태가 여럿일 때 · 예제 v3c08/칼만도구.py (타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/kalman_tools.py" target="_blank" rel="noopener"><code>kalman_tools.py</code></a>에 있습니다. 수업 원본은 위 29쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/칼만도구.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def predict(x, P, F, Q, B=None, u=None):
     &quot;&quot;&quot;Look one step ahead with the motion model. The uncertainty P is carried by F and grows by Q.&quot;&quot;&quot;
     x = F @ x if B is None else F @ x + B @ u
     P = F @ P @ F.T + Q
@@ -623,7 +624,7 @@ return F, Q
 x = [위치, 속도]
 다음 위치 = 위치 + 속도 × Δt → F = [[1, Δt], [0, 1]]
 위치만 잰다 → H = [1, 0] · 10Hz, 잡음 0.1m
-3차시 · 8.4 위치만 재서 속도 알아내기 · 예제 v3c08/등속데이터.py (반환 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 30쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/등속데이터.py</code>에 있습니다.</p><pre data-lang="python"><code>DT = 0.1
+3차시 · 8.4 위치만 재서 속도 알아내기 · 예제 v3c08/등속데이터.py (반환 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/cv_data.py" target="_blank" rel="noopener"><code>cv_data.py</code></a>에 있습니다. 수업 원본은 위 30쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/등속데이터.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>DT = 0.1
 TRUE_VELOCITY = 0.5 + 0.3 * np.sin(0.5 * TIMES)          # m/s
 TRUE_POSITION = (0.5 * TIMES - 0.6 * np.cos(0.5 * TIMES) + 0.6)
 MEASUREMENTS = TRUE_POSITION + rng.normal(0, 0.1, len(TIMES))
@@ -646,7 +647,7 @@ x, P = np.array([측정[0], 0.0]), np.diag([0.1**2, 1.0])
 for z in 측정:
 x, P = 예측(x, P, F, Q)
 x, P, _, _ = 갱신(x, P, np.array([z]), H, R)
-3차시 · 8.4 위치만 재서 속도 알아내기 · 예제 v3c08/b10_cv_track.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 31쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b10_cv_track.py</code>에 있습니다.</p><pre data-lang="python"><code>F, Q = constant_velocity_model(q=0.1)
+3차시 · 8.4 위치만 재서 속도 알아내기 · 예제 v3c08/b10_cv_track.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b10_cv_track.py" target="_blank" rel="noopener"><code>b10_cv_track.py</code></a>에 있습니다. 수업 원본은 위 31쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b10_cv_track.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>F, Q = constant_velocity_model(q=0.1)
 H = np.array([[1.0, 0.0]])                       # measure the position only
 R = np.array([[0.1**2]])
 x, P = np.array([MEASUREMENTS[0], 0.0]), np.diag([0.1**2, 1.0])
@@ -668,7 +669,7 @@ R = np.array([[(0.5 / 9.81) ** 2]]) # 1차시: 0.5m/s² ≈ 피치 0.05rad
 for w, a in zip(자이로, 가속도_피치값):
 x, P = 예측(x, P, F, Q, B, np.array([w]))
 x, P, _, _ = 갱신(x, P, np.array([a]), H, R)
-3차시 · 8.4 자이로 치우침까지 추정하기 · 예제 v3c08/b12_gyro_bias.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 33쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b12_gyro_bias.py</code>에 있습니다.</p><pre data-lang="python"><code># State x = [pitch, gyro bias]. Input u = the gyro value
+3차시 · 8.4 자이로 치우침까지 추정하기 · 예제 v3c08/b12_gyro_bias.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b12_gyro_bias.py" target="_blank" rel="noopener"><code>b12_gyro_bias.py</code></a>에 있습니다. 수업 원본은 위 33쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b12_gyro_bias.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code># State x = [pitch, gyro bias]. Input u = the gyro value
 F = np.array([[1.0, -DT], [0.0, 1.0]])
 B = np.array([[DT], [0.0]])
 Q = np.diag([(0.01 * DT) ** 2, (0.0002) ** 2])    # how much the gyro noise piles up, how slowly the bias changes
@@ -760,7 +761,7 @@ _, V = 움직임_야코비안(상태, 이동, 회전) # V = ∂f/∂[이동, 회
 return V @ M @ V.T
 가운데 방향: 0.1초 사이에도 방향이 바뀐다. 시작 방향으로 직진했다고 보는 것보다 정확하다
 V M Vᵀ: 미끄러짐은 이동·회전이 틀리는 것. 그 틀림 M을 상태 x, y, θ로 옮긴다
-4차시 · 8.5 바퀴 로봇의 부품 · 예제 v3c08/바퀴로봇.py (핵심 부분, 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 42쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/바퀴로봇.py</code>에 있습니다.</p><pre data-lang="python"><code>def move(state, distance, turn):
+4차시 · 8.5 바퀴 로봇의 부품 · 예제 v3c08/바퀴로봇.py (핵심 부분, 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/wheel_robot.py" target="_blank" rel="noopener"><code>wheel_robot.py</code></a>에 있습니다. 수업 원본은 위 42쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/바퀴로봇.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def move(state, distance, turn):
     x, y, theta = state
     mid_heading = theta + turn / 2          # the heading halfway through the turn
     return np.array([x + distance * np.cos(mid_heading),
@@ -785,7 +786,7 @@ x[2] = 각도_감싸기(x[2])
 P = (np.eye(3) - K @ H) @ P
 return x, P, 혁신, S
 표지_R = np.diag([0.05**2, np.deg2rad(2.0) ** 2]) # 거리 0.05m, 방향 2도
-4차시 · 8.5 바퀴 로봇의 부품 · 예제 v3c08/바퀴로봇.py (핵심 부분, 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 43쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/바퀴로봇.py</code>에 있습니다.</p><pre data-lang="python"><code>def observe_landmark(state, landmark):
+4차시 · 8.5 바퀴 로봇의 부품 · 예제 v3c08/바퀴로봇.py (핵심 부분, 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/wheel_robot.py" target="_blank" rel="noopener"><code>wheel_robot.py</code></a>에 있습니다. 수업 원본은 위 43쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/바퀴로봇.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def observe_landmark(state, landmark):
     dx, dy = landmark[0] - state[0], landmark[1] - state[1]
     return np.array([np.hypot(dx, dy), wrap_angle(np.arctan2(dy, dx) - state[2])])
 def ekf_update(x, P, z, landmark, R):
@@ -822,7 +823,7 @@ H 공식:
 [-0.2 -0.4 -1. ]]
 H 공식과 수치의 가장 큰 차이: 2.1e-10
 차이 10⁻¹⁰ 수준 → 맞게 적었다. F의 -0.1147, 0.1638: 방향이 조금 틀리면 위치가 옆으로 틀린다
-4차시 · 8.5 야코비안 검산 · 예제 v3c08/b13_jacobian_check.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 44쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b13_jacobian_check.py</code>에 있습니다.</p><pre data-lang="python"><code>def numerical_jacobian(func, state, h=1e-6):
+4차시 · 8.5 야코비안 검산 · 예제 v3c08/b13_jacobian_check.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b13_jacobian_check.py" target="_blank" rel="noopener"><code>b13_jacobian_check.py</code></a>에 있습니다. 수업 원본은 위 44쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b13_jacobian_check.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def numerical_jacobian(func, state, h=1e-6):
     &quot;&quot;&quot;Move one entry at a time by ±h, as in chapter 3, section 3.5
     (central difference).&quot;&quot;&quot;
     columns = []
@@ -862,7 +863,7 @@ EKF | 1.000m | 0.020m | 0.524m
 시그마 점 | 0.872m | 0.182m | 0.455m
 EKF: 평균도 퍼짐도 틀리고 자신만만
 시그마 점 6개로 실제와 거의 같다
-4차시 · 8.6 EKF의 직선 근사가 무너질 때 · 예제 v3c08/b15_banana.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 46쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b15_banana.py</code>에 있습니다.</p><pre data-lang="python"><code># A robot that knows its heading poorly (std 30 degrees) moves 1 m forward
+4차시 · 8.6 EKF의 직선 근사가 무너질 때 · 예제 v3c08/b15_banana.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b15_banana.py" target="_blank" rel="noopener"><code>b15_banana.py</code></a>에 있습니다. 수업 원본은 위 46쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b15_banana.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code># A robot that knows its heading poorly (std 30 degrees) moves 1 m forward
 P = np.diag([0.02**2, 0.02**2, np.deg2rad(30) ** 2])
 # (1) Draw 5000 points and move each one (the particle filter way)
 moved_points = np.array([move(p, 1.0, 0.0) for p in rng.multivariate_normal(mean, P, 5000)])
@@ -950,7 +951,7 @@ for 감싸기 in [False, True]:
 if 감싸기:
 혁신[1] = 각도_감싸기(혁신[1])
 새_x = x + K @ 혁신
-5차시 · 8.7 각도 감싸기를 잊으면 · 예제 v3c08/b17_angle_wrap.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 54쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/b17_angle_wrap.py</code>에 있습니다.</p><pre data-lang="python"><code>landmark = np.array([-2.0, 0.03])        # the robot at (0, 0) faces east, the landmark is almost right behind it
+5차시 · 8.7 각도 감싸기를 잊으면 · 예제 v3c08/b17_angle_wrap.py (핵심 부분)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b17_angle_wrap.py" target="_blank" rel="noopener"><code>b17_angle_wrap.py</code></a>에 있습니다. 수업 원본은 위 54쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/b17_angle_wrap.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>landmark = np.array([-2.0, 0.03])        # the robot at (0, 0) faces east, the landmark is almost right behind it
 z = np.array([2.0, np.deg2rad(-179.5)])              # the sensor reports bearings from -180 to 180 degrees
 for wrap in [False, True]:
     innovation = z - expected
@@ -992,7 +993,7 @@ for 이동, 회전 in 기록[&quot;오도&quot;]: # 추측 항법(dead reckoning
 상태 = 움직이기(상태, 이동, 회전)
 ekf_경로, _ = ekf_돌리기(기록)
 오르는 계단 = 예측, 떨어지는 곳 = 표지 갱신
-5차시 · 8.8 오도메트리만 쓰면 vs EKF · 예제 v3c08/실습도구.py, b20_ekf_run.py (핵심 부분, 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 57쪽 슬라이드 그림과 수업 저장소의 <code>src/08-kalman/실습도구.py</code>, <code>src/08-kalman/b20_ekf_run.py</code>에 있습니다.</p><pre data-lang="python"><code>def run_ekf(log, use_landmarks=(0, 1, 2, 3), q_scale=1.0, r_scale=1.0):
+5차시 · 8.8 오도메트리만 쓰면 vs EKF · 예제 v3c08/실습도구.py, b20_ekf_run.py (핵심 부분, 타입 힌트를 줄임)</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/ekf_tools.py" target="_blank" rel="noopener"><code>ekf_tools.py</code></a>, <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/08-kalman/b20_ekf_run.py" target="_blank" rel="noopener"><code>b20_ekf_run.py</code></a>에 있습니다. 수업 원본은 위 57쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/08-kalman/실습도구.py</code>, <code>src/08-kalman/b20_ekf_run.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>def run_ekf(log, use_landmarks=(0, 1, 2, 3), q_scale=1.0, r_scale=1.0):
     x, P = np.zeros(3), np.diag([0.01**2, 0.01**2, np.deg2rad(1.0) ** 2])
     for (distance, turn), seen in zip(log[&quot;odometry&quot;], log[&quot;landmarks&quot;]):
         x, P = ekf_predict(x, P, distance, turn, q_scale)

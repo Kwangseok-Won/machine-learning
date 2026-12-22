@@ -217,6 +217,7 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
 .dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
 .dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
 .dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
 .dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
 .dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -357,7 +358,7 @@ mujoco.__version__ 설치된 버
 전 보기
 설치
 확인
-13차시 · 시작 MuJoCo 설치와 실행 확인 5</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 5쪽 슬라이드 그림에 있습니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.</p><pre data-lang="shell"><code># Way A: the textbook&#x27;s way (in the examples/vol3 folder)
+13차시 · 시작 MuJoCo 설치와 실행 확인 5</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 5쪽 슬라이드 그림에 있고, 파일로 따로 있지는 않습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="shell"><code># Way A: the textbook&#x27;s way (in the examples/vol3 folder)
 uv sync
 # Way B: a virtual environment + pip
 python -m venv .venv
@@ -409,7 +410,7 @@ open(&quot;팔장면.xml&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;).write
 → python -m mujoco.viewer 창에 끌어다 놓기
 macOS
 launch_passive는 python 대신 mjpython으로 실행
-13차시 · 들어가며 뷰어로 첫 만남: 진자 하나 · 예제 v01_viewer_pendulum.py 7</pre></details></div><figure><figcaption><h3>진자의 회전축</h3><p>시점을 바꿔 진자가 움직이는 평면을 찾습니다. 이 평면에 수직인 축이 힌지의 회전축입니다.</p></figcaption><div class="fig-interactive" data-scene="pendulum">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 7쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/v01_viewer_pendulum.py</code>에 있습니다.</p><pre data-lang="python"><code>import mujoco.viewer
+13차시 · 들어가며 뷰어로 첫 만남: 진자 하나 · 예제 v01_viewer_pendulum.py 7</pre></details></div><figure><figcaption><h3>진자의 회전축</h3><p>시점을 바꿔 진자가 움직이는 평면을 찾습니다. 이 평면에 수직인 축이 힌지의 회전축입니다.</p></figcaption><div class="fig-interactive" data-scene="pendulum">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/v01_viewer_pendulum.py" target="_blank" rel="noopener"><code>v01_viewer_pendulum.py</code></a>에 있습니다. 수업 원본은 위 7쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/v01_viewer_pendulum.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>import mujoco.viewer
 with mujoco.viewer.launch_passive(m, d) as viewer:
     while viewer.is_running():
         mujoco.mj_step(m, d)  # 0.002 s
@@ -434,7 +435,7 @@ mujoco.mj_step(모델, 데이터) # ⑤
 ① 빨간 점: 회전 중심 (0, 0, 1) ② 파란 막대: 도는 축 y
 ③ 주황 공: 중심에서 0.5m ④ 노란 선: 처음 각도 90°
 ⑤ 하늘색 원: 0.2초 뒤 67.5° ⓪ 회색 원: 0°일 때 자리
-13차시 · 들어가며 진자 코드: 줄마다 그림의 어디인가 · 예제 b01_hello.py 8</pre></details></div><figure><figcaption><h3>MJCF의 힌지 관절</h3><p>진자 각도를 바꿔 회전 중심과 추의 상대 위치를 확인합니다. 회전축은 y축입니다.</p></figcaption><div class="fig-interactive" data-scene="pendulum">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b01_hello.py</code>에 있습니다.</p><pre data-lang="python"><code>xml = &quot;&quot;&quot;&lt;mujoco&gt;&lt;worldbody&gt;
+13차시 · 들어가며 진자 코드: 줄마다 그림의 어디인가 · 예제 b01_hello.py 8</pre></details></div><figure><figcaption><h3>MJCF의 힌지 관절</h3><p>진자 각도를 바꿔 회전 중심과 추의 상대 위치를 확인합니다. 회전축은 y축입니다.</p></figcaption><div class="fig-interactive" data-scene="pendulum">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b01_hello.py" target="_blank" rel="noopener"><code>b01_hello.py</code></a>에 있습니다. 수업 원본은 위 8쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b01_hello.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>xml = &quot;&quot;&quot;&lt;mujoco&gt;&lt;worldbody&gt;
   &lt;body pos=&quot;0 0 1&quot;&gt;  &lt;!-- (1) --&gt;
     &lt;joint type=&quot;hinge&quot; axis=&quot;0 1 0&quot;/&gt;  &lt;!-- (2) --&gt;
     &lt;geom type=&quot;sphere&quot; pos=&quot;0 0 -0.5&quot; size=&quot;0.05&quot;/&gt;  &lt;!-- (3) --&gt;
@@ -512,7 +513,7 @@ geom sphere
 닫는 태그 빠짐 · 따옴표 빠짐(size=0.1)
 · 대소문자 다름(&lt;Body&gt;) → 실행하면
 XML Error와 줄 번호가 나온다
-13차시 · 기초 XML 문법 기초 11</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 11쪽 슬라이드 그림에 있습니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;ball&quot; pos=&quot;0 0 1&quot;&gt;  &lt;!-- opening tag + attributes --&gt;
+13차시 · 기초 XML 문법 기초 11</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 11쪽 슬라이드 그림에 있고, 파일로 따로 있지는 않습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;ball&quot; pos=&quot;0 0 1&quot;&gt;  &lt;!-- opening tag + attributes --&gt;
   &lt;freejoint/&gt;  &lt;!-- self-closing tag --&gt;
   &lt;geom type=&quot;sphere&quot; size=&quot;0.1&quot;/&gt;
 &lt;/body&gt;  &lt;!-- closing tag --&gt;</code></pre></details></li>
@@ -538,7 +539,7 @@ body와 geom은 따로 적지만 합쳐야 링크
 생긴다. ④ + ⑤ = 공 링크 하나. ③ 바
 닥은 body가 없어 세계(worldbody)에 고
 정된다
-13차시 · 4.1 첫 장면 파일: 바닥 위 1m에 공 하나 · 예제 b02_first_scene.py 12</pre></details></div><figure><figcaption><h3>바닥 위의 구</h3><p>반지름 0.1 m인 공을 1 m에서 떨어뜨린 MuJoCo 실행을 기록해 되짚습니다. 시간을 옮기며 공의 중심 높이와 속도를 읽습니다.</p></figcaption><div class="fig-interactive" data-scene="ball">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 12쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b02_first_scene.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;mujoco model=&quot;first scene&quot;&gt;
+13차시 · 4.1 첫 장면 파일: 바닥 위 1m에 공 하나 · 예제 b02_first_scene.py 12</pre></details></div><figure><figcaption><h3>바닥 위의 구</h3><p>반지름 0.1 m인 공을 1 m에서 떨어뜨린 MuJoCo 실행을 기록해 되짚습니다. 시간을 옮기며 공의 중심 높이와 속도를 읽습니다.</p></figcaption><div class="fig-interactive" data-scene="ball">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b02_first_scene.py" target="_blank" rel="noopener"><code>b02_first_scene.py</code></a>에 있습니다. 수업 원본은 위 12쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b02_first_scene.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;mujoco model=&quot;first scene&quot;&gt;
   &lt;option timestep=&quot;0.002&quot; gravity=&quot;0 0 -9.81&quot;/&gt;  &lt;!-- (1) --&gt;
   &lt;worldbody&gt;
     &lt;light pos=&quot;0 0 3&quot; dir=&quot;0 0 -1&quot;/&gt;  &lt;!-- (2) --&gt;
@@ -577,7 +578,7 @@ implicitfast = 모터가 단
 않는 방법
 default 두 관절·두 모터에 똑같이
 쓸 값을 한 번만 적는 곳
-13차시 · 기초 MJCF 구조: 팔장면.py를 뜯어 보기 · 예제 팔장면.py 13</pre></details></div><figure><figcaption><h3>MJCF의 부모·자식 관계</h3><p>어깨 각도만 바꿉니다. 위팔에 연결된 팔꿈치와 아래팔이 함께 움직입니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 13쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;joint name=&quot;elbow&quot;/&gt;  &lt;!-- (4) --&gt;
+13차시 · 기초 MJCF 구조: 팔장면.py를 뜯어 보기 · 예제 팔장면.py 13</pre></details></div><figure><figcaption><h3>MJCF의 부모·자식 관계</h3><p>어깨 각도만 바꿉니다. 위팔에 연결된 팔꿈치와 아래팔이 함께 움직입니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/arm_scene.py" target="_blank" rel="noopener"><code>arm_scene.py</code></a>에 있습니다. 수업 원본은 위 13쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;joint name=&quot;elbow&quot;/&gt;  &lt;!-- (4) --&gt;
 &lt;geom type=&quot;capsule&quot; fromto=&quot;0 0 0 0.25 0 0&quot;/&gt;
 &lt;site name=&quot;tip&quot; pos=&quot;0.25 0 0&quot;/&gt;  &lt;!-- (5) --&gt;</code></pre></details></li>
 <li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k3 n10" src="s02.webp" alt="14쪽: 기초 바디 안의 바디: 원점과 pos" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>기초 바디 안의 바디: 원점과 pos
@@ -599,7 +600,7 @@ fromto = &quot;시작점 x y z 끝점 x y z&quot;
 위팔(파란 막대). 굵기는 size(반지름)
 ① base·upper 원점 ② lower 원점(upper x축
 0.30m) ③ tip(lower x축 0.25m)
-13차시 · 기초 바디 안의 바디: 원점과 pos · 예제 팔장면.py 14</pre></details></div><figure><figcaption><h3>부모 좌표계에서 본 관절 위치</h3><p>어깨를 돌려도 위팔의 원점에서 팔꿈치까지는 항상 0.30 m입니다. 아래팔의 원점이 움직이는 궤적을 살펴봅니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 14쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;base&quot; pos=&quot;0 0 0.45&quot;&gt;  &lt;!-- relative to the world --&gt;
+13차시 · 기초 바디 안의 바디: 원점과 pos · 예제 팔장면.py 14</pre></details></div><figure><figcaption><h3>부모 좌표계에서 본 관절 위치</h3><p>어깨를 돌려도 위팔의 원점에서 팔꿈치까지는 항상 0.30 m입니다. 아래팔의 원점이 움직이는 궤적을 살펴봅니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/arm_scene.py" target="_blank" rel="noopener"><code>arm_scene.py</code></a>에 있습니다. 수업 원본은 위 14쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;body name=&quot;base&quot; pos=&quot;0 0 0.45&quot;&gt;  &lt;!-- relative to the world --&gt;
   &lt;body name=&quot;upper&quot;&gt;  &lt;!-- = the base origin --&gt;
     &lt;joint name=&quot;shoulder&quot;/&gt;  &lt;!-- turns here --&gt;
     &lt;geom fromto=&quot;0 0 0 0.30 0 0&quot;/&gt;  &lt;!-- upper-arm rod --&gt;
@@ -656,7 +657,7 @@ qpos란
 데이터.qpos = 관절 값(각도·거리)을 담은 배
 열. 진자는 칸 하나에 각도 1개. 자세한 칸 구
 조는 14차시
-13차시 · 기초 좌표와 단위 약속 16</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 위 16쪽 슬라이드의 코드입니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.</p><pre data-lang="python"><code>np.deg2rad(90)
+13차시 · 기초 좌표와 단위 약속 16</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 위 16쪽 슬라이드의 코드이고, 파일로 따로 있지는 않습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>np.deg2rad(90)
 np.rad2deg(q)</code></pre></details></li>
 <li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 49</span><span class="dk-tag">13차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="dk-compare"><div class="dk-original"><div class="dk-frame"><img class="k6 n10" src="s02.webp" alt="17쪽: 4.2 모양의 크기와 질량" width="1280" height="7200" loading="lazy" decoding="async"></div><button class="dk-zoom" type="button" aria-expanded="false">교안 확대</button><details class="dk-text"><summary>텍스트 보기</summary><pre>4.2 모양의 크기와 질량
 size는 반 길이(반지름). 질량을 안 적으면 부피 × 1000kg/m³(물의 밀도). density나 mass로 바꿀 수 있다
@@ -683,7 +684,7 @@ size=&quot;0.02&quot;/&gt;
 ⑤ ②와 같은 공 + mass=&quot;30&quot; 30kg (쇠공, 직접 지정)
 함수 · 태그 하는 일 언제 쓰나
 모델.body(&quot;공&quot;).mass 계산된 질량 읽기 검산할 때
-13차시 · 4.2 모양의 크기와 질량 · 예제 b05_geom_mass.py 17</pre></details></div><figure><figcaption><h3>기본 형상 다섯 개의 질량</h3><p>교안 순서대로 형상을 선택합니다. 질량을 직접 지정한 공과 밀도로 질량을 계산한 공을 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="shapes">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 위 17쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 <code>src/04-mujoco-basics/b05_geom_mass.py</code>입니다.</p><pre data-lang="xml"><code>&lt;geom type=&quot;box&quot; size=&quot;0.1 0.1 0.1&quot;/&gt;
+13차시 · 4.2 모양의 크기와 질량 · 예제 b05_geom_mass.py 17</pre></details></div><figure><figcaption><h3>기본 형상 다섯 개의 질량</h3><p>교안 순서대로 형상을 선택합니다. 질량을 직접 지정한 공과 밀도로 질량을 계산한 공을 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="shapes">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 위 17쪽 슬라이드의 코드입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b05_geom_mass.py" target="_blank" rel="noopener"><code>b05_geom_mass.py</code></a>에 있습니다. 수업 파일은 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b05_geom_mass.py</code>입니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;geom type=&quot;box&quot; size=&quot;0.1 0.1 0.1&quot;/&gt;
 &lt;geom type=&quot;sphere&quot; size=&quot;0.1&quot;/&gt;
 &lt;geom type=&quot;capsule&quot; fromto=&quot;0 0 0 0 0 0.5&quot; size=&quot;0.02&quot;/&gt;</code></pre></details></li>
 <li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 14차시" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>14차시
@@ -727,7 +728,7 @@ print(모델.opt.timestep) # 0.002 ← &lt;option timestep=&quot;0.002&quot;&gt;
 모델.opt란
 XML &lt;option&gt; 태그의 값이 들어 있는 곳.
 읽을 수도, 바꿀 수도 있다
-14차시 · 4.1 MjModel과 MjData · 예제 b02_first_scene.py, b03_model_data.py 20</pre></details></div><figure><figcaption><h3>시간에 따라 달라지는 상태</h3><p>시간을 바꾸면 공의 높이(qpos)와 속도(qvel)는 달라지고, 반지름과 중력 같은 MjModel의 값은 그대로입니다. 모델의 속성과 현재 상태를 구분합니다.</p></figcaption><div class="fig-interactive" data-scene="ball">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 20쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b03_model_data.py</code>, <code>src/04-mujoco-basics/b02_first_scene.py</code>에 있습니다.</p><pre data-lang="python"><code>print(model.opt.timestep)  # 0.002  &lt;- &lt;option timestep=&quot;0.002&quot;&gt;
+14차시 · 4.1 MjModel과 MjData · 예제 b02_first_scene.py, b03_model_data.py 20</pre></details></div><figure><figcaption><h3>시간에 따라 달라지는 상태</h3><p>시간을 바꾸면 공의 높이(qpos)와 속도(qvel)는 달라지고, 반지름과 중력 같은 MjModel의 값은 그대로입니다. 모델의 속성과 현재 상태를 구분합니다.</p></figcaption><div class="fig-interactive" data-scene="ball">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b03_model_data.py" target="_blank" rel="noopener"><code>b03_model_data.py</code></a>, <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b02_first_scene.py" target="_blank" rel="noopener"><code>b02_first_scene.py</code></a>에 있습니다. 수업 원본은 위 20쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b03_model_data.py</code>, <code>src/04-mujoco-basics/b02_first_scene.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>print(model.opt.timestep)  # 0.002  &lt;- &lt;option timestep=&quot;0.002&quot;&gt;
 model.opt.gravity[2] = -1.62  # change the gravity to the Moon&#x27;s</code></pre></details></li>
 <li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 49</span><span class="dk-tag">14차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 실제로 돌아가는 최소 코드. 설계도·상태는 한 번, 명령 넣기·mj_step은 매 걸음. 출력: 관절 [30, 60]°, 손끝 (0.26, 0.40, 0.45)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>실제로 돌아가는 최소 코드. 설계도·상태는 한 번, 명령 넣기·mj_step은 매 걸음. 출력: 관절 [30, 60]°, 손끝 (0.26, 0.40, 0.45)
 import mujoco, numpy as np # ① 불러오기
@@ -751,7 +752,7 @@ print(np.rad2deg(데이터.qpos[:2]), 데이터.site(&quot;tip&quot;).xpos) # �
 손끝 위치(xpos)를 지금 각도로 다시 계산
 한다. 왜 필요한지는 23번에서
 14차시 · 기초 기본 뼈대 코드: 팔을 30°, 60°로 · 예제 팔장면.py 21
-기본 뼈대 코드: 팔 30°, 60°</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 21쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/v03_skeleton.py</code>, <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다.</p><pre data-lang="python"><code>import mujoco, numpy as np  # (1) import
+기본 뼈대 코드: 팔 30°, 60°</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/v03_skeleton.py" target="_blank" rel="noopener"><code>v03_skeleton.py</code></a>, <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/arm_scene.py" target="_blank" rel="noopener"><code>arm_scene.py</code></a>에 있습니다. 수업 원본은 위 21쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/v03_skeleton.py</code>, <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>import mujoco, numpy as np  # (1) import
 from arm_scene import XML  #     the XML text inside arm_scene.py
 model = mujoco.MjModel.from_xml_string(XML)  # (2) blueprint
 data = mujoco.MjData(model)  # (3) state (all joints start at 0 deg)
@@ -835,7 +836,7 @@ elevation
 각 (오른쪽 아래 그림)
 왼쪽 ① front 카메라 · 오른쪽 ② 자유 카메라 (azimuth
 45°, elevation −35°)
-15차시 · 4.4 사진 찍기: Renderer · 예제 b11_render.py 25</pre></details></div><figure><figcaption><h3>자유 카메라의 시선</h3><p>교안의 방위각 45°, 고도각 −35°에서 시작합니다. 카메라가 같은 점을 바라보는 동안 위치가 어떻게 달라지는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="camera">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 25쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b11_render.py</code>에 있습니다.</p><pre data-lang="python"><code>mujoco.mj_forward(model, data)  # compute the positions before taking the picture
+15차시 · 4.4 사진 찍기: Renderer · 예제 b11_render.py 25</pre></details></div><figure><figcaption><h3>자유 카메라의 시선</h3><p>교안의 방위각 45°, 고도각 −35°에서 시작합니다. 카메라가 같은 점을 바라보는 동안 위치가 어떻게 달라지는지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="camera">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b11_render.py" target="_blank" rel="noopener"><code>b11_render.py</code></a>에 있습니다. 수업 원본은 위 25쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b11_render.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>mujoco.mj_forward(model, data)  # compute the positions before taking the picture
 with mujoco.Renderer(model, 240, 320) as renderer:  # height 240, width 320
     renderer.update_scene(data, camera=&quot;front&quot;)  # (1) the camera in the XML
     front = renderer.render()  # an array of shape (240, 320, 3)
@@ -863,7 +864,7 @@ mujoco.mj_forward(모델, 데이터)
 목들, 파일)
 그림도구.py의 함수. 여러 장을 행×열
 로 배치해 PNG로 저장
-15차시 · 4.4 여러 장 모으면 동영상 · 예제 b12_frames.py 26</pre></details></div><figure><figcaption><h3>프레임을 따라가는 공</h3><p>MuJoCo로 1.5초 동안 1/30초마다 찍은 46장을 따라갑니다. 흐린 공 여섯 개가 교안 그림의 여섯 장입니다. 교안 본문의 2.5초는 예제(1.5초)와 다릅니다.</p></figcaption><div class="fig-interactive" data-scene="bounce">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 26쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b12_frames.py</code>에 있습니다.</p><pre data-lang="python"><code>next_frame_time = 0.0
+15차시 · 4.4 여러 장 모으면 동영상 · 예제 b12_frames.py 26</pre></details></div><figure><figcaption><h3>프레임을 따라가는 공</h3><p>MuJoCo로 1.5초 동안 1/30초마다 찍은 46장을 따라갑니다. 흐린 공 여섯 개가 교안 그림의 여섯 장입니다. 교안 본문의 2.5초는 예제(1.5초)와 다릅니다.</p></figcaption><div class="fig-interactive" data-scene="bounce">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b12_frames.py" target="_blank" rel="noopener"><code>b12_frames.py</code></a>에 있습니다. 수업 원본은 위 26쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b12_frames.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>next_frame_time = 0.0
 while data.time &lt; 2.5:
     mujoco.mj_step(model, data)
     if data.time &gt;= next_frame_time:  # time to take a picture
@@ -991,7 +992,7 @@ ctrl 값이 곧 토크(N·m)인 모터
 position 액추에이터는
 ①~③을 MuJoCo가 안에서 한다. 우리는 목
 표 각도만 ctrl에 넣는다(팔장면 방식)
-16차시 · 기초 제어 루프 설계 · 예제 보충 (진자 + motor) 33</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 33쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/v02_control_loop.py</code>에 있습니다.</p><pre data-lang="python"><code>target = np.deg2rad(60); kp, kd = 40, 4
+16차시 · 기초 제어 루프 설계 · 예제 보충 (진자 + motor) 33</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/v02_control_loop.py" target="_blank" rel="noopener"><code>v02_control_loop.py</code></a>에 있습니다. 수업 원본은 위 33쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/v02_control_loop.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>target = np.deg2rad(60); kp, kd = 40, 4
 while data.time &lt; 2.0:
     angle = data.joint(&quot;shoulder&quot;).qpos[0]  # (1) sense
     angular_velocity = data.joint(&quot;shoulder&quot;).qvel[0]
@@ -1013,7 +1014,7 @@ xquat 자세를 쿼터니언 [w, x, y, z]로. z축 θ 회전 = [cos θ/2, 0, 0, 
 xmat 자세를 3×3 회전 행렬로. 9칸 한 줄이라 reshape(3, 3)으로 펼친다
 손잡이 계산 xpos + xmat @ (0.7, −0.05, 1) = (1.631, 0.307, 1). 2장의 T_방_
 문 @ p
-16차시 · 4.5 위치와 자세 읽기 · 예제 b13_pose_read.py 34</pre></details></div><figure><figcaption><h3>경첩과 손잡이의 월드 좌표</h3><p>문을 30° 열면 손잡이의 좌표는 (1.631, 0.307, 1) m입니다. 문을 열고 닫으며 궤적을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="door">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 34쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b13_pose_read.py</code>에 있습니다.</p><pre data-lang="python"><code>data.joint(&quot;hinge&quot;).qpos[0] = np.deg2rad(30)
+16차시 · 4.5 위치와 자세 읽기 · 예제 b13_pose_read.py 34</pre></details></div><figure><figcaption><h3>경첩과 손잡이의 월드 좌표</h3><p>문을 30° 열면 손잡이의 좌표는 (1.631, 0.307, 1) m입니다. 문을 열고 닫으며 궤적을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="door">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b13_pose_read.py" target="_blank" rel="noopener"><code>b13_pose_read.py</code></a>에 있습니다. 수업 원본은 위 34쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b13_pose_read.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>data.joint(&quot;hinge&quot;).qpos[0] = np.deg2rad(30)
 mujoco.mj_forward(model, data)
 door = data.body(&quot;door&quot;)
 door.xpos  # (1) [1. 0. 0.]
@@ -1050,7 +1051,7 @@ ctrl의 뜻이 다르다. motor는 토크, position은 목표 각도, velocity�
 음 장
 &lt;velocity joint=&quot;j&quot; kv=&quot;0.5&quot;/&gt; ctrl = 목표 각속도(rad/s). 힘 = kv × (ctrl − 각속도) ctrl 1.0 → 1rad/s 유지(오른쪽)
 kp · kv kp: 각도 1rad 차이당 힘, kv: 각속도 1rad/s 차이당 힘 클수록 세게 따라간다
-16차시 · 4.6 액추에이터 세 종류: motor · position · velocity · 예제 b14_actuators.py 36</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 위 36쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 <code>src/04-mujoco-basics/b14_actuators.py</code>입니다.</p><pre data-lang="xml"><code>&lt;motor joint=&quot;j&quot;/&gt;
+16차시 · 4.6 액추에이터 세 종류: motor · position · velocity · 예제 b14_actuators.py 36</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 위 36쪽 슬라이드의 코드입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b14_actuators.py" target="_blank" rel="noopener"><code>b14_actuators.py</code></a>에 있습니다. 수업 파일은 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b14_actuators.py</code>입니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;motor joint=&quot;j&quot;/&gt;
 &lt;position joint=&quot;j&quot; kp=&quot;2&quot;/&gt;
 &lt;velocity joint=&quot;j&quot; kv=&quot;0.5&quot;/&gt;</code></pre></details></li>
 <li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 49</span><span class="dk-tag">16차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s04.webp" alt="37쪽: 4.6 position 액추에이터의 kp와 dampratio" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>4.6 position 액추에이터의 kp와 dampratio
@@ -1105,7 +1106,7 @@ timestep이 너무 크면 왜 폭발하는지 설명하고 고친다
 모든 센서 값 한
 줄 (b16: 12칸)
 기록할 때
-17차시 · 4.7 센서: 로봇이 느끼는 것 · 예제 b16_sensors.py 39</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 39쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b16_sensors.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;site name=&quot;imu&quot; pos=&quot;0 0 0&quot;/&gt;  &lt;!-- a marker point at the center of the box --&gt;
+17차시 · 4.7 센서: 로봇이 느끼는 것 · 예제 b16_sensors.py 39</pre></details><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b16_sensors.py" target="_blank" rel="noopener"><code>b16_sensors.py</code></a>에 있습니다. 수업 원본은 위 39쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b16_sensors.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;site name=&quot;imu&quot; pos=&quot;0 0 0&quot;/&gt;  &lt;!-- a marker point at the center of the box --&gt;
 &lt;sensor&gt;
   &lt;accelerometer name=&quot;accel&quot; site=&quot;imu&quot;/&gt;
   &lt;gyro name=&quot;gyro&quot; site=&quot;imu&quot;/&gt;
@@ -1129,7 +1130,7 @@ mj_contactForce → 힘[0] 바닥이 밀어 올리는 힘(N). 나머지 칸은 �
 0.228초에 네 모서리 접촉 4개(2.7mm 파고듦).
 가장 큰 수직력 494N = 무게 19.62N의 25배. 1
 초 뒤 합 19.620N = 무게
-17차시 · 4.8 접촉: 닿는 순간 들여다보기 · 예제 b18_contacts.py 40</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 40쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b18_contacts.py</code>에 있습니다.</p><pre data-lang="python"><code>for i, c in enumerate(data.contact[:data.ncon]):
+17차시 · 4.8 접촉: 닿는 순간 들여다보기 · 예제 b18_contacts.py 40</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b18_contacts.py" target="_blank" rel="noopener"><code>b18_contacts.py</code></a>에 있습니다. 수업 원본은 위 40쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b18_contacts.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>for i, c in enumerate(data.contact[:data.ncon]):
     name1 = model.geom(c.geom1).name  # number -&gt; name
     force = np.zeros(6)
     mujoco.mj_contactForce(model, data, i, force)
@@ -1198,7 +1199,7 @@ dampratio=&quot;1&quot; 흔들림 없이 멈추게 브레이크 세기를 MuJoCo
 0.45). 3장 순기구학 0.30·cos30° +
 0.25·cos90° = 0.26, 0.30·sin30° +
 0.25·sin90° = 0.40
-18차시 · 4.10 조립 ①: 탁자 위 2관절 팔 · 예제 팔장면.py, b22_arm_check.py 44</pre></details></div><figure><figcaption><h3>탁자 위 2관절 팔</h3><p>어깨 30°, 팔꿈치 60°에서 손끝 위치가 (0.26, 0.40, 0.45) m인지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 44쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다.</p><pre data-lang="xml"><code>&lt;option timestep=&quot;0.002&quot; integrator=&quot;implicitfast&quot;/&gt;
+18차시 · 4.10 조립 ①: 탁자 위 2관절 팔 · 예제 팔장면.py, b22_arm_check.py 44</pre></details></div><figure><figcaption><h3>탁자 위 2관절 팔</h3><p>어깨 30°, 팔꿈치 60°에서 손끝 위치가 (0.26, 0.40, 0.45) m인지 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · xml</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/arm_scene.py" target="_blank" rel="noopener"><code>arm_scene.py</code></a>에 있습니다. 수업 원본은 위 44쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/팔장면.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="xml"><code>&lt;option timestep=&quot;0.002&quot; integrator=&quot;implicitfast&quot;/&gt;
 &lt;default&gt;  &lt;!-- shared values --&gt;
   &lt;joint type=&quot;hinge&quot; axis=&quot;0 0 1&quot; damping=&quot;0.05&quot;/&gt;
   &lt;position kp=&quot;50&quot; dampratio=&quot;1&quot;/&gt;
@@ -1222,7 +1223,7 @@ mujoco.mj_forward(모델, 데이터)
 관절 각도가 각각 직선으로 바뀌어도 손끝은
 cos·sin을 거쳐 움직인다(3장 순기구학). 손끝을 직
 선으로 움직이는 법은 뒤 장(경로 계획)에서 배운다
-18차시 · 4.10 조립 ②: 목표 자세를 차례로 보내기 · 예제 b23_arm_points.py 45</pre></details></div><figure><figcaption><h3>관절각과 손끝 좌표</h3><p>교안에 나온 관절각 쌍을 차례로 맞춰 봅니다. 각 자세의 손끝을 평면에 표시한 점과 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 45쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b23_arm_points.py</code>에 있습니다.</p><pre data-lang="python"><code>targets_deg = [(-45, 45), (-60, 90), (-20, 30), (0, 0)]
+18차시 · 4.10 조립 ②: 목표 자세를 차례로 보내기 · 예제 b23_arm_points.py 45</pre></details></div><figure><figcaption><h3>관절각과 손끝 좌표</h3><p>교안에 나온 관절각 쌍을 차례로 맞춰 봅니다. 각 자세의 손끝을 평면에 표시한 점과 비교합니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b23_arm_points.py" target="_blank" rel="noopener"><code>b23_arm_points.py</code></a>에 있습니다. 수업 원본은 위 45쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b23_arm_points.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>targets_deg = [(-45, 45), (-60, 90), (-20, 30), (0, 0)]
 for shoulder_deg, elbow_deg in targets_deg:
     data.ctrl[:] = np.deg2rad([shoulder_deg, elbow_deg])
     t_end = data.time + 1.0  # hold this target for 1 s
@@ -1249,7 +1250,7 @@ if 상대 not in (바닥, 탁자) and &quot;팔&quot; not in 사건:
 다
 상대 상자와 닿은 다른 모양의 번호
 바닥, 탁자 빼기 남은 상대 = 팔. 그때 시각을 한 번만 기록
-18차시 · 4.10 조립 ③: 상자를 밀어 떨어뜨리기 · 예제 b24_arm_push.py 46</pre></details></div><figure><figcaption><h3>팔과 상자의 접촉 위치</h3><p>위에서 보며 어깨 각도를 늘립니다. 상자는 시작 위치에 고정되어 있어 팔이 처음 닿는 지점을 찾을 수 있습니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 46쪽 슬라이드 그림과 수업 저장소의 <code>src/04-mujoco-basics/b24_arm_push.py</code>에 있습니다.</p><pre data-lang="python"><code>ratio = min(data.time / 2.0, 1.0)  # 0 -&gt; 1 (over 2 s)
+18차시 · 4.10 조립 ③: 상자를 밀어 떨어뜨리기 · 예제 b24_arm_push.py 46</pre></details></div><figure><figcaption><h3>팔과 상자의 접촉 위치</h3><p>위에서 보며 어깨 각도를 늘립니다. 상자는 시작 위치에 고정되어 있어 팔이 처음 닿는 지점을 찾을 수 있습니다.</p></figcaption><div class="fig-interactive" data-scene="table">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 파일 전체는 이 사이트의 저장소(GitHub)의 <a href="https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/robotics/en/04-mujoco-basics/b24_arm_push.py" target="_blank" rel="noopener"><code>b24_arm_push.py</code></a>에 있습니다. 수업 원본은 위 46쪽 슬라이드 그림과 수업 저장소(비공개)의 <code>src/04-mujoco-basics/b24_arm_push.py</code>에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.</p><pre data-lang="python"><code>ratio = min(data.time / 2.0, 1.0)  # 0 -&gt; 1 (over 2 s)
 data.ctrl[:] = [np.deg2rad(100*ratio), 0]
 for c in data.contact[:data.ncon]:  # every pair touching now
     if block_id in (c.geom1, c.geom2):  # a pair with the box in it
