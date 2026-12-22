@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도비교.py (course repository; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도비교.py (course repository; in the textbook repository since 2026-12-18)
 """SLAM in 12 periods, period 12: compare room_map.pgm saved by slam_toolbox with the true map and the wheel-odometry map.
 
 From the v3c11 folder: uv run --project ../../../examples/vol3 python ros/compare_maps.py

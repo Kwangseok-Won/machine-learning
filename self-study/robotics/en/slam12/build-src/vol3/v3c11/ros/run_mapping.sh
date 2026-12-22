@@ -1,5 +1,5 @@
 #!/bin/bash
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도그리기.sh (course repository; not in the textbook repository; the shebang stays on line 1)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도그리기.sh (course repository; in the textbook repository since 2026-12-18; the shebang stays on line 1)
 # SLAM in 12 periods, period 12: start slam_toolbox and the replay node in the container, and save the map when the run is over
 # (/src is the host's v3c11/ros folder)
 set -e
