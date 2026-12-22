@@ -37,6 +37,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+import moved
+
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
 OUT = HERE / "out"
@@ -705,7 +707,7 @@ def write_json(path: Path, data: dict) -> bool:
 # ------------------------------------------------------------------------------------------------ outside addresses
 def out_key(url: str) -> str:
     """The form both sides compare an outside address in: scheme://host/path (decoded, no trailing slash) plus query."""
-    p = urlsplit(url)
+    p = urlsplit(moved.current(url))
     path = unquote(p.path)
     if len(path) > 1 and path.endswith("/"):
         path = path[:-1]

@@ -37,6 +37,7 @@ from pathlib import Path
 
 import anchors
 import kb_refs
+import moved
 import nav
 import preview
 import see_also
@@ -307,7 +308,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     hits = forbidden_hits(html)
     if hits:
         raise SystemExit(f"build_site.py: {key}: the page links a forbidden artifact")
-    return html, report
+    return moved.current(html), report
 
 
 def page_assets(page: dict) -> dict:

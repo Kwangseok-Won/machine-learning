@@ -5,7 +5,8 @@ usage: python build_pages.py <new or empty output folder> [--served <folder>] [-
 The private site (out/, written by build_site.py) is only read. The copy differs from it in these ways:
 - Pages and slide decks that public.json switches off are left out, and every link to them becomes plain text.
 - Links to the learner's private artifacts go, with their addresses in the page scripts. The guide has no public copy.
-- Links to the textbook's repository become plain text while the public cannot open it (public.json, "textbook_links").
+- Links to the textbook's repository can be turned into plain text, should the public lose access to it (public.json,
+  "textbook_links").
 - Links to the class server and to a server on the reader's own computer go, and so do folders of the learner's PC.
 - Sentences that are true only on the private site get another wording (public.json, "texts"; every one is counted).
 - The page labcopy gets a button that opens the zip of the class code lab (made by public_zip.py) from the site itself.
@@ -28,6 +29,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+import moved
 import nav
 import preview
 
@@ -38,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 SP = HERE.parent
 OUT = HERE / "out"
 PRIVATE_KEYS = {"guide"}                       # pages of pages.json that never have a public copy
-TEXTBOOK = "https://github.com/playideas/python-book"
+TEXTBOOK = moved.MOVED["https://github.com/playideas/python-book"]
 UPSTREAM_LINK = '<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>'   # in every page.js
 UPSTREAM_TEXT = "<span>교재 원본: ${esc(decodeURIComponent(item.upstream.split('/main/').pop()))}</span>"
 PC_FOLDERS = ("C:\\opt\\sesac\\machine-learning-self-study\\", "C:\\opt\\sesac\\robotics\\", "C:\\opt\\sesac\\")

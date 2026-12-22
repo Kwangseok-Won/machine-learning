@@ -72,6 +72,7 @@ FIGURES = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
 EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(SITE))
 import anchors  # noqa: E402
+import moved  # noqa: E402
 import nav  # noqa: E402
 import preview  # noqa: E402
 
@@ -934,7 +935,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
             f"<style>{nav.RESET}</style>{nav.theme_init_script()}<title>{esc(title)}</title>"
             f"<style>{nav.CSS}</style>{FONTS}<style>{styles}</style>"
             f"{head_scripts}</head><body>\n")
-    return head + body + "</body></html>\n"
+    return moved.current(head + body + "</body></html>\n")
 
 
 def fixed_fact(counts: dict, text_only: bool = False) -> str:

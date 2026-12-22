@@ -6,7 +6,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
 - last update (UTC): 2026-12-22T07:44Z
 - now: ch13:check and ex:check run together as workflow agents; next preview:check
-- question for the learner: two, no stage depends on them (asked 2026-12-22T07:44Z): (1) can they open https://github.com/playideas/python-book? It answers 404 to the public, and about 1,440 links of the site lead there; default for the public copy: plain text instead of a dead link. (2) which pages were taught on 2026-12-15, 12-16 and 12-17?
+- question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -61,3 +61,6 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22T07:34Z, cloud main session: Hermes on the PC reports the learner's words of 2026-12-22, verbatim: "모두 commit하고 push - PR - merge - 모든 issue close?d 상태이면 필요 없는 branch 삭제". Pull request 4 is merged into main (ed0399c, checked here: self-study/ in main equals 506010e), and three merged branches are gone. Queue 5 in HANDOVER.md now says: a new pull request from self-study/handoff when the queue is done.
 - 2026-12-22T07:43Z, cloud main session: ex:notebooks done (report saved; 0.25 million tokens). For the learner: the masked name and the statement lines are still in older commits of this public repository and in the learner's own public exercise repository; whether they go there is the learner's decision.
 - 2026-12-22T07:44Z, cloud main session: ch13:check and ex:check run together (workflow of two agents). The textbook repository playideas/python-book cannot be cloned here and answers 404 to the public, the account page too, so HANDOVER.md's step 6 does not work for it any more.
+- 2026-12-22T07:49Z, cloud main session: the learner answered the question about the textbook's repository with its new address: https://github.com/Kwangseok-Won/python-book (public; text CC BY-NC-SA 4.0, code MIT). All 362 addresses that our pages link to exist there, and the headings too. `site/moved.py` maps the old address when the pages are written, so the sources stay as they are; build_site.py, decks_site.py, preview.py and build_pages.py use it. Tried in a scratch copy: test_site 97,380, test_decks 42,645, test_preview 66 pass. `site/out` in git still has the old links until site:join rebuilds it.
+  - For site:join: `midterm/build.py` (about line 1105) shows the old address as the text of a link that now leads to the new one; give it the new address and keep the fact that commit ef89393f was read at the old one.
+  - A clone is at /home/user/scratch/python-book (BOOK in the stage prompts), at b2a28ce of 2026-12-18.
