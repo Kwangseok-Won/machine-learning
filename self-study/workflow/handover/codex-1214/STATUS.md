@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T10:23Z
+- last update (UTC): 2026-12-22T10:51Z
 - now: preview:check runs as a workflow agent; next site:join
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
@@ -66,3 +66,8 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - A clone is at /home/user/scratch/python-book (BOOK in the stage prompts), at b2a28ce of 2026-12-18.
 - 2026-12-22T09:37Z, cloud main session: ch13:check and ex:check done (reports saved; 1.31 million tokens together). The main session brought en/13-path-planning/README.md in line and added one sentence to the chapter 11 notes (NumPy's uniform() in one rounding, as its Apple silicon build computes it, gives every random number of the chapter 13 deck).
   - For site:join: five wording errors of the decks to record in decks/fixed (path2 pages 23, 35, 47, 108, 134; path page 64), see reports/ch13-check.json; editor.js is older than its source like figures.js; CLAUDE.md is out of date on chapter 13 (records at the end of the run).
+- 2026-12-22T10:51Z, cloud main session: for queue 3 (the sixteen new decks), the learner's words of 2026-12-22 19:42 KST, passed on by Hermes on the PC, verbatim: "직접 발췌 및 인용이 안 되는 부분은 SVG, r3f, Babylon.js / PDFium, pdftotext, [Ghostscript](C:\Program Files\gs\gs10.08.0\bin), [PDF.js](https://mozilla.github.io/pdf.js/) / 등으로 재구성". The order of the work does not change.
+  - Reading (Hermes): still no page screenshots; what text cannot carry is drawn again, plane figures as SVG, three-dimensional ones with r3f or Babylon.js, product photos too; the PDF tools are for reading the original exactly; the two decks without a text layer get OCR text and figures drawn the same way.
+  - Measured on the PC: the sixteen decks have 1,283 pages, each one picture that fills the page, so no figure can be cut out of the PDF. 12 of 60 random pages hold a figure: about 260 in all (150 to 410). 269 pages name an example file in the bottom line; 145 files of those names are in the course repository's src/ at c2a74f9, so a graph's values can come from a run (not compared yet whether the files are the deck's).
+  - Whether the sixteen text decks that are already in the site (1,264 pages) get figures too is being asked; until then it holds for the new decks only. Record: HANDOFF.md, "글로 옮길 수 없는 부분" (302d4c9).
+  - Say what it will cost before it starts: it is by far the largest item of the queue.
