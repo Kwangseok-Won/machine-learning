@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T04:26Z
-- now: independent review of the new part of chapter 11: both readers done (32 and 13 findings), one agent decides, fixes and tests; next site:preview
+- last update (UTC): 2026-12-22T04:42Z
+- now: site:preview starts
 - question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -16,7 +16,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 
 | stage | state | note |
 |---|---|---|
-| ch11:slam12 | done | 2026-12-22T02:39Z: page 499,290 bytes (rebuild byte-identical), test_widgets 83, check_page 4 runs clean, sources.md 11 and 12, STATE.md; new: the numbers that differ from the slides depend on NumPy's CPU path (runs/2026-12-22-linux). It has no check stage, so an independent review follows |
+| ch11:slam12 | done, reviewed | 2026-12-22T04:42Z: page 510,490 bytes; the independent review (reports/ch11-review.json) decided 45 findings, all fixed; the reason why numbers differ from the slides was wrong before and is now shown by runs (arm64 builds give the slides' numbers, Windows' sin and cos the PC's) |
 | ch13:write | done | 2026-12-22T02:03Z: page byte-identical to the build of 2026-12-15, tests 233 and 8365, check_fig3d and check_page pass, STATE.md written; Korean class names in the figure data go to ch13:check |
 | site:preview | open | cut on 2026-12-15 17:43 KST: README, STATE, last tests left |
 | ex:notebooks | open | cut on 2026-12-15 18:10 KST: last runner checks and records left |
@@ -50,3 +50,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - `site/public_zip.py <that zip> <served folder>` makes the public version: every file as it is, except serve.py and one line of README.txt. The lab's serve.py ran code for any web page open in the browser (tried with harmless code from another origin: it ran); the public version refuses requests that do not come from its own page. The learner's own copy still has this hole: tell them.
   - `labcopy` in the public copy has a button that fetches the zip from the site and opens the lab. Tried in Chromium at 1280 and 400 px: the lab opens, MuJoCo runs, no errors, and a second visit opens it from the browser's storage. The public copy is now 508 files, 177 MB.
   - The zip is only in this container (/home/user/scratch/served/labcopy) until the branch gh-pages exists. If it is lost, ask the learner to attach it again.
+- 2026-12-22T04:42Z, cloud main session: the review of ch11:slam12 is done (workflow of three agents, 1.95 million tokens, two hours). 45 findings, all stood, all fixed; the largest: the page blamed NumPy's CPU path for the numbers that differ from the slides, and the runs show another cause. The main session then corrected the ICP widget's sentence for a run that hits the iteration limit. For site:join: build_site.py ch11 again.

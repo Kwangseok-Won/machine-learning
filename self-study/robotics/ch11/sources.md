@@ -208,13 +208,14 @@
 
 ## 12. Occupancy Grid Mapping (PDF, 학습자의 컴퓨터에 있는 자료)
 
-- 파일: `docs/materials/lec9_mapping.pdf`, 29쪽. 주소는 모릅니다. PDF 파일의 정보에는 만든 프로그램 Keynote와 날짜 2020-01-26이 들어 있습니다.
+- 파일: `docs/materials/lec9_mapping.pdf`, 29쪽. PDF 파일의 정보에는 만든 프로그램 Keynote와 날짜 2020-01-26이 들어 있습니다.
+- 공개본: 파일 이름, 쪽수, 만든 프로그램과 날짜가 같은 PDF가 워싱턴 대학 CSE 478(2020년 겨울) 강의 페이지에 있습니다. https://courses.cs.washington.edu/courses/cse478/20wi/site/resources/lec9_mapping.pdf (2026-12-22에 받음, 6,604,494바이트, sha256 `c20f1d4d1078b33e13e647b34c0cf8b0ce4d1e98f3e92f971013bf3093425379`). 아래에 적은 11, 12, 23, 25, 28, 29쪽의 내용은 이 공개본에서도 같았습니다. 학습자의 파일과 바이트까지 같은지는 학습자의 컴퓨터에서 sha256으로 견주어야 압니다.
 - 강의 슬라이드이고 Mavrogiannis의 이름이 적혀 있습니다. 슬라이드는 Choudhury, Westman, Stachniss의 것을 가져왔다고 밝힙니다.
 - 다루는 것: 위치를 안다고 놓고 지도를 만드는 일을 베이즈 필터(Bayes filter)로 유도합니다. 칸끼리 독립이라는 가정, 역 센서 모델(inverse sensor model), 로그 우도비를 더하는 갱신과 그 의사 코드, 움직이는 장애물을 다룹니다.
 - 수업과 방향이 거꾸로인 약속: 이 자료는 칸의 값 $P$를 빈칸일 확률로 적습니다. 11쪽은 0.5를 "빈칸일 확률"이라 하고 레이가 닿은 칸의 값을 내립니다. 12쪽은 0이 찬칸, 1이 빈칸입니다. 25쪽은 레이가 지나간 칸에 $+\delta$, 멈춘 칸에 $-\delta$를 줍니다. 28쪽은 빈칸을 $P = 1$로 적습니다. 수업의 코드(`grid_tools.py`)는 찬칸일 확률을 로그 오즈로 들고, 레이가 끝난 칸에 +0.85(`OCCUPIED_EVIDENCE`), 지나간 칸에 -0.4(`FREE_EVIDENCE`)를 더합니다. 빈칸일 확률의 로그 오즈는 찬칸일 확률의 로그 오즈에서 부호만 바꾼 값이므로, 두 약속은 부호가 반대인 같은 셈입니다. 다만 이 자료의 25쪽은 두 증거의 크기가 같고, 수업의 코드는 크기가 다릅니다.
 - 원문이 틀린 곳(두 곳).
   1. 23쪽의 로그를 취한 줄에 조건이 $z_{1:t}, z_{1:t}$로 두 번 적혀 있습니다. 위치를 알 때의 지도 만들기는 측정 $z_{1:t}$와 포즈 $x_{1:t}$를 조건으로 두므로, 둘째는 $x_{1:t}$의 오타로 읽었습니다.
-  2. 29쪽의 참고문헌은 Meyer-Delius 외의 글을 2003년으로 적습니다. CrossRef 기록(doi:10.1609/aaai.v26i1.8377)은 D. Meyer-Delius, M. Beinhofer, W. Burgard, "Occupancy Grid Models for Robot Mapping in Changing Environments", Proceedings of the AAAI Conference on Artificial Intelligence 26(1):2024-2030입니다. 이 기록의 날짜는 온라인에 올린 2021-09-20뿐이라 학회가 열린 해는 이 기록으로 확인하지 못했습니다. AAAI의 페이지는 사람 확인 화면이 막아서 열지 않았습니다. 같은 쪽의 Hähnel, Triebel, Burgard, Thrun, "Map building with mobile robots in dynamic environments", ICRA 2003, 1557-1563쪽(doi:10.1109/ROBOT.2003.1241816)은 CrossRef 기록과 맞습니다.
+  2. 29쪽의 참고문헌은 Meyer-Delius 외의 글을 2003년으로 적습니다. CrossRef 기록(doi:10.1609/aaai.v26i1.8377)은 D. Meyer-Delius, M. Beinhofer, W. Burgard, "Occupancy Grid Models for Robot Mapping in Changing Environments", Proceedings of the AAAI Conference on Artificial Intelligence 26(1):2024-2030입니다. 이 기록의 날짜는 온라인에 올린 2021-09-20뿐입니다. 논문이 나온 해는 2012년입니다(OpenAlex 기록 W2196524641의 발행일 2012-07-26, Semantic Scholar 기록의 해 2012와 dblp 열쇠 conf/aaai/Meyer-DeliusBB12, 2026-12-22 확인). 그러니 29쪽의 2003은 2012의 잘못입니다. AAAI의 페이지는 사람 확인 화면이 막아서 열지 않았습니다. 같은 쪽의 Hähnel, Triebel, Burgard, Thrun, "Map building with mobile robots in dynamic environments", ICRA 2003, 1557-1563쪽(doi:10.1109/ROBOT.2003.1241816)은 CrossRef 기록과 맞습니다.
 - 11장과 이어지는 점: 12차시 11.4절(점유 격자, 로그 오즈, 위치를 알 때 지도 만들기)과 보충 수업 9교시입니다. 칸마다 관측 하나가 로그 오즈에 얼마를 더할지 정하는 것이 이 자료의 역 센서 모델이고, 수업의 코드에서는 증거 두 값(+0.85, -0.4)이 그 자리에 있습니다.
 
 ## 수업 자료와 이어지는 곳
