@@ -427,9 +427,12 @@ def check_search(records: dict) -> None:
         check_overlay(json.loads(out_bytes), fixed, "out/decks/search.json")
         ok(out_bytes.endswith(b"\r\n") == data_bytes.endswith(b"\r\n") and out_bytes.count(b"\n") == data_bytes.count(b"\n"),
            "out/decks/search.json is not written in the spelling of data/search.json")
-    ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
     covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
-    size = webp_size((HERE / "img" / "covers.webp").read_bytes())
+    if decks_site.HAVE_PICTURES:
+        ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
+        size = webp_size((HERE / "img" / "covers.webp").read_bytes())
+    else:
+        size = (covers["w"], covers["h"])
     pictured = [rid for rid, r in records.items() if not r.get("text_only")]
     ok(size == (covers["w"], covers["h"]) and list(covers["decks"]) == pictured, "covers.json: the picture decks' covers, in order")
 

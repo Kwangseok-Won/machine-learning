@@ -1472,7 +1472,7 @@ def load_lab(site: dict) -> dict:
     if shown:
         fail("lab examples shown on a page but missing from the zip's lesson list: " + ", ".join(v["url"] for v in shown.values()))
     return {
-        "zip": str(zip_shown).replace("/", "\\"), "zip_note": zip_note, "local": LAB_LOCAL,
+        "zip": "C:\\opt\\sesac\\robotics\\mujoco_webasm\\" + zip_shown.name, "zip_note": zip_note, "local": LAB_LOCAL,
         # The lab section links the page by its standalone url; ../../site/build_site.py makes that a site link while
         # the page is joined. A link-only page is linked through the site's page list (id site-page-<key>).
         "artifact": {"key": artifact["key"], "title": artifact["title"], "url": artifact["url"],
