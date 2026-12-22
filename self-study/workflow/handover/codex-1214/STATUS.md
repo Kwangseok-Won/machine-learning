@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T11:22Z
-- now: stage preview:check is in its last runs; the main session has the site's texts for any reader and the guide for the public copy ready in a side worktree (not committed yet)
+- last update (UTC): 2026-12-22T11:27Z
+- now: stage preview:check reads its own work a last time; next site:join (the site's texts for any reader and the answers page are ready in a side worktree and go in with it)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -76,5 +76,8 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The new decks, the drawn figures and the guide "혼자 푸는 사다리" go into the public copy on GitHub Pages too. Outside claude.ai the guide keeps the progress in the reader's browser only.
   - The learner will make the site on claude.ai public themselves, after site:publish. No session changes a sharing setting. So what site:publish sends must be right for strangers: no folders of the PC, no address of the class server or of a local server, no sentence that tells the reader not to share. Tell the learner when site:publish is done.
   - GitHub Pages can be switched on from the PC (its gh is an administrator of the repository). Push gh-pages, write it here, tell the learner.
-  - Stays private: the answer key and its page (the learner is being asked), guide/lessons/, folders named members, .env files, the repositories robotics and hermes-session-sync, the two agent decks of 2026-11-27; names and contact data of people stay out.
+  - Stays private: guide/lessons/, the guide's page on claude.ai (it holds the learner's progress; everybody uses the copy on GitHub Pages), folders named members, .env files, the repositories robotics and hermes-session-sync, the two agent decks of 2026-11-27; names and contact data of people stay out. (The answer key was in this list until the learner's message of 20:06 KST, next entry.)
   - Cloud main session's own note, corrected at 11:10Z: the guide saves one document per user (`data/users/<user id>/ladder`, `initCloud` in guide/page.template.html), and outside claude.ai only in the reader's browser, so the learner's progress does not go into the public copy. (An earlier wording here said that every visitor of the guide's artifact would see the learner's progress. That was wrong: the runtime's own documentation says that `data/users/<id>/` is private even from the owner, so the progress stays private also when the guide's artifact is made public.) The site's links to the guide's artifact open only for the learner, so the pages should say so or lead to the public copy of the guide.
+- 2026-12-22T11:27Z, cloud main session: the learner's words of 2026-12-22 20:06 KST, passed on by Hermes on the PC, verbatim: "* 클라우드 세션이 준비됐다고 알리면 GitHub Pages 켜기 * 사다리 정답 풀이도 모두 공개할 것". The order of the stages does not change.
+  - The answer key of the guide is public (commit 31ac3f5: guide/solutions.py, verify.py, crosscheck.py, edge-solutions/). Its page becomes a page of the site (key `solutions`, group 연습) and of the public copy. The guide never links or names it: the page list hides it from the guide (`hide_from` in site/pages.json), and the check in guide/build.py stays as it is.
+  - GitHub Pages is switched on from the PC: its job reads this file every ten minutes and waits for a line `- pages: READY <commit of gh-pages>` in the head. The line is written only when gh-pages is pushed and complete.
