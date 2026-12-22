@@ -168,12 +168,13 @@ footer{margin-top:36px;font-size:var(--t-sm);color:var(--ink-2)}
   h2{break-after:avoid-page}
 }
 /* The notebook pages: added to the midterm pages' style (SP/midterm/build.py CSS). */
+[hidden]{display:none!important}
 .small{font-size:var(--t-xs);color:var(--ink-2)}
 .note{color:var(--ink-2);font-size:var(--t-sm)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 table.wide td,table.wide th{padding:4px 8px}
-section.nb{padding-block:28px 12px;border-bottom:1px solid var(--rule)}
-section.nb h2{scroll-margin-top:70px}
+section.nb{--gut:88px;--in:98px;padding-block:28px 12px;border-bottom:1px solid var(--rule)}
+section.nb h2,.cell.code{scroll-margin-top:70px}
 .nbmeta{font-size:var(--t-sm);color:var(--ink-2);margin:0 0 6px;max-width:none}
 .tag{display:inline-block;font-size:var(--t-xs);line-height:1.5;border:1px solid var(--rule);border-radius:999px;padding:0 8px;margin:0 4px 3px 0;color:var(--ink-2);background:var(--sheet)}
 .tag.warn{border-color:var(--note-ink);color:var(--note-ink);background:var(--note-soft)}
@@ -183,7 +184,7 @@ section.nb h2{scroll-margin-top:70px}
 .nbrun button:disabled,.ctools button:disabled{opacity:.55;cursor:default}
 .nbrun .st{color:var(--ink-2);flex:1 1 16em;min-width:0}
 .cell{margin:8px 0;min-width:0}
-.cell.md .mdb{padding:2px 0 2px calc(5.4em + 10px)}
+.cell.md .mdb{padding:2px 0 2px var(--in)}
 .mdb p,.mdb li{max-width:72ch}
 .mdb p{margin:6px 0}
 .mdb ul,.mdb ol{margin:6px 0;padding-left:24px}
@@ -195,19 +196,25 @@ section.nb h2{scroll-margin-top:70px}
 .mdb details{margin:6px 0}
 .mdb details>summary{cursor:pointer;color:var(--accent)}
 .mdb pre{margin:6px 0}
-.cin,.orow{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:0 10px;align-items:start}
+.cin,.orow{display:grid;grid-template-columns:var(--gut) minmax(0,1fr);gap:0 10px;align-items:start}
 .pr{font-family:var(--mono);font-size:12.5px;color:var(--accent);text-align:right;white-space:nowrap;padding-top:9px;line-height:1.4}
 .pr.po{color:var(--bad)}
 pre.nbcode{margin:0;border-left:3px solid var(--accent)}
 .cin textarea.src-edit{width:100%;min-height:5em;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:4;background:var(--code-bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;resize:vertical}
 .cin>:not(.pr){grid-column:2}
 .cin>.pr{grid-row:1}
-.ctools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 calc(5.4em + 10px);font-size:var(--t-sm)}
+.ctools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 var(--in);font-size:var(--t-sm)}
 .ctools label{display:flex;flex-direction:column;gap:2px;font-size:var(--t-xs);color:var(--ink-2);flex-basis:100%}
+.cin .cm-hint{max-width:none}
+.ask{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0;font-size:var(--t-sm)}
+.ask label{display:flex;gap:8px;align-items:center}
+.ask input{font-family:var(--mono);font-size:13px;width:min(60vw,24em);background:var(--sheet);color:var(--ink);border:1px solid var(--accent);border-radius:6px;padding:4px 8px}
+.ask button{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:4px 11px;cursor:pointer}
 .ctools textarea.answers{font-family:var(--mono);font-size:13px;width:min(100%,30em);background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 8px}
 .couts,.live{margin:2px 0 0}
 .ob{min-width:0}
-.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl,.live-body{margin-left:calc(5.4em + 10px)}
+.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl{margin-left:var(--in)}
+.cell[data-run] .couts::before{content:"저장된 출력";display:block;margin:4px 0 0 var(--in);font-size:var(--t-xs);font-weight:600;color:var(--ink-2)}
 pre.o{margin:4px 0;padding:4px 10px;background:transparent;border-left:3px solid var(--rule);border-radius:0}
 pre.o.stderr{background:var(--bad-soft)}
 pre.o.err{background:var(--bad-soft);border-left-color:var(--bad)}
@@ -215,11 +222,10 @@ details.fold>summary{cursor:pointer;font-size:var(--t-xs);color:var(--accent);ma
 .figs img,.live img.fig{display:block;max-width:100%;height:auto;margin:6px 0;background:#fff;border-radius:4px}
 .tbl.df table{font-size:13px}
 .tbl.df th,.tbl.df td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
-.live{border:1px dashed var(--accent);border-radius:8px;padding:4px 10px 6px;margin:6px 0 4px calc(5.4em + 10px)}
-.live .live-body{margin-left:0}
+.live{border:1px dashed var(--accent);border-radius:8px;padding:4px 10px 6px;margin:6px 0 4px var(--in)}
 .live-h{margin:2px 0;font-size:var(--t-xs);color:var(--accent);font-weight:600;max-width:none}
-.live .orow{grid-template-columns:5.4em minmax(0,1fr)}
-.ktag{font-size:var(--t-xs);color:var(--ink-2);margin:2px 0 0 calc(5.4em + 10px);max-width:none}
+.live .orow{grid-template-columns:auto minmax(0,1fr)}
+.ktag{font-size:var(--t-xs);color:var(--ink-2);margin:2px 0 0 var(--in);max-width:none}
 .ktag.diff{color:var(--note-ink)}
 .hl-k{color:#7B30B6}.hl-s{color:#1A7F37}.hl-n{color:#0550AE}.hl-c{color:#6E7781;font-style:italic}.hl-b{color:#953800}.hl-f{color:#0F6B8C;font-weight:600}
 .a-b{font-weight:700}.a-0{color:var(--ink)}.a-1{color:#B3261E}.a-2{color:#1D7044}.a-3{color:#8A6100}.a-4{color:#0550AE}.a-5{color:#8250DF}.a-6{color:#0F6B8C}.a-7{color:var(--ink-2)}
@@ -229,23 +235,25 @@ details.fold>summary{cursor:pointer;font-size:var(--t-xs);color:var(--accent);ma
   .cin,.orow,.live .orow{grid-template-columns:minmax(0,1fr)}
   .cin>:not(.pr){grid-column:1}
   .pr{text-align:left;padding-top:0}
-  .cell.md .mdb,.ctools,.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl,.live,.ktag{margin-left:0;padding-left:0}
+  .cell.md .mdb{padding-left:0}
+  .ctools,.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl,.cell[data-run] .couts::before,.live,.ktag{margin-left:0}
+  .couts>pre.o,.fold>pre.o,.live pre.o{padding-left:8px}
 }
 @media print{.nbrun,.ctools,.live{display:none!important}details.fold::details-content{content-visibility:visible;display:block}}
 </style>
 </head>
 <body>
 <div class="layout">
-<nav class="toc" aria-label="목차"><p class="toc-title">목차</p><details id="toc-details" open><summary><span>목차</span><span class="now" id="toc-now"></span></summary><div class="toc-body"><ol id="toc-list"><li><a href="#nb-2026-10-12" data-short="10월 12일 (월)">10월 12일 (월)<span class="rng">프로그래머스 풀이 5문제</span></a></li><li><a href="#nb-2026-10-13" data-short="10월 13일 (화)">10월 13일 (화)<span class="rng">프로그래머스 풀이 10문제</span></a></li><li><a href="#nb-2026-10-14" data-short="10월 14일 (수)">10월 14일 (수)<span class="rng">프로그래머스 풀이 3문제</span></a></li><li><a href="#nb-2026-10-15" data-short="10월 15일 (목)">10월 15일 (목)<span class="rng">프로그래머스 풀이 2문제</span></a></li><li><a href="#nb-2026-10-16" data-short="10월 16일 (금)">10월 16일 (금)<span class="rng">프로그래머스 풀이 7문제</span></a></li><li><a href="#nb-2026-10-19" data-short="10월 19일 (월)">10월 19일 (월)<span class="rng">프로그래머스 풀이 7문제</span></a></li><li><a href="#nb-2026-10-20" data-short="10월 20일 (화)">10월 20일 (화)<span class="rng">프로그래머스 풀이와 퍼셉트론, 시그모이드 학습</span></a></li><li><a href="#nb-2026-10-21" data-short="10월 21일 (수)">10월 21일 (수)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-21-ml" data-short="10월 21일 (수) 신경망">10월 21일 (수) 신경망<span class="rng">은닉 노드 둘인 작은 신경망을 시그모이드와 역전파로 손으로 학</span></a></li><li><a href="#nb-2026-10-22" data-short="10월 22일 (목)">10월 22일 (목)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-26" data-short="10월 26일 (월)">10월 26일 (월)<span class="rng">프로그래머스 풀이 6문제</span></a></li><li><a href="#nb-2026-10-27" data-short="10월 27일 (화)">10월 27일 (화)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-28" data-short="10월 28일 (수)">10월 28일 (수)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-29" data-short="10월 29일 (목)">10월 29일 (목)<span class="rng">프로그래머스 풀이 2문제</span></a></li><li><a href="#nb-2026-10-30" data-short="10월 30일 (금)">10월 30일 (금)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-02" data-short="11월 2일 (월)">11월 2일 (월)<span class="rng">프로그래머스 풀이 3문제</span></a></li><li><a href="#nb-2026-11-03" data-short="11월 3일 (화)">11월 3일 (화)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-04" data-short="11월 4일 (수)">11월 4일 (수)<span class="rng">프로그래머스 풀이 10문제</span></a></li><li><a href="#nb-2026-11-05" data-short="11월 5일 (목)">11월 5일 (목)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-06" data-short="11월 6일 (금)">11월 6일 (금)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-09" data-short="11월 9일 (월)">11월 9일 (월)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-10" data-short="11월 10일 (화)">11월 10일 (화)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-12" data-short="11월 12일 (목)">11월 12일 (목)<span class="rng">프로그래머스 풀이 1문제</span></a></li></ol></div></details></nav>
+<nav class="toc" aria-label="목차"><p class="toc-title">목차</p><details id="toc-details" open><summary><span>목차</span><span class="now" id="toc-now"></span></summary><div class="toc-body"><ol id="toc-list"><li><a href="#nb-2026-10-12" data-short="10월 12일 (월)">10월 12일 (월)<span class="rng">프로그래머스 풀이 5문제</span></a></li><li><a href="#nb-2026-10-13" data-short="10월 13일 (화)">10월 13일 (화)<span class="rng">프로그래머스 풀이 10문제</span></a></li><li><a href="#nb-2026-10-14" data-short="10월 14일 (수)">10월 14일 (수)<span class="rng">프로그래머스 풀이 3문제</span></a></li><li><a href="#nb-2026-10-15" data-short="10월 15일 (목)">10월 15일 (목)<span class="rng">프로그래머스 풀이 2문제</span></a></li><li><a href="#nb-2026-10-16" data-short="10월 16일 (금)">10월 16일 (금)<span class="rng">프로그래머스 풀이 7문제</span></a></li><li><a href="#nb-2026-10-19" data-short="10월 19일 (월)">10월 19일 (월)<span class="rng">프로그래머스 풀이 7문제</span></a></li><li><a href="#nb-2026-10-20" data-short="10월 20일 (화)">10월 20일 (화)<span class="rng">프로그래머스 풀이와 퍼셉트론, 시그모이드 학습</span></a></li><li><a href="#nb-2026-10-21" data-short="10월 21일 (수)">10월 21일 (수)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-21-ml" data-short="10월 21일 (수) 신경망">10월 21일 (수) 신경망<span class="rng">은닉 노드 둘인 작은 신경망을 시그모이드와 역전파로 손으로 학 등</span></a></li><li><a href="#nb-2026-10-22" data-short="10월 22일 (목)">10월 22일 (목)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-26" data-short="10월 26일 (월)">10월 26일 (월)<span class="rng">프로그래머스 풀이 6문제</span></a></li><li><a href="#nb-2026-10-27" data-short="10월 27일 (화)">10월 27일 (화)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-28" data-short="10월 28일 (수)">10월 28일 (수)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-10-29" data-short="10월 29일 (목)">10월 29일 (목)<span class="rng">프로그래머스 풀이 2문제</span></a></li><li><a href="#nb-2026-10-30" data-short="10월 30일 (금)">10월 30일 (금)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-02" data-short="11월 2일 (월)">11월 2일 (월)<span class="rng">프로그래머스 풀이 3문제</span></a></li><li><a href="#nb-2026-11-03" data-short="11월 3일 (화)">11월 3일 (화)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-04" data-short="11월 4일 (수)">11월 4일 (수)<span class="rng">프로그래머스 풀이 10문제</span></a></li><li><a href="#nb-2026-11-05" data-short="11월 5일 (목)">11월 5일 (목)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-06" data-short="11월 6일 (금)">11월 6일 (금)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-09" data-short="11월 9일 (월)">11월 9일 (월)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-10" data-short="11월 10일 (화)">11월 10일 (화)<span class="rng">프로그래머스 풀이 1문제</span></a></li><li><a href="#nb-2026-11-12" data-short="11월 12일 (목)">11월 12일 (목)<span class="rng">프로그래머스 풀이 1문제</span></a></li></ol></div></details></nav>
 <main>
 <header class="hero"><p class="eyebrow">파이썬 실습 노트북 · 10월 12일~11월 12일</p>
 <h1>2026년 10월 12일~11월 12일</h1>
-<p>10월 12일 (월)부터 11월 12일 (목)까지 노트북 23개입니다. 학습자가 Jupyter 노트북(notebook)에 남긴 셀을 순서대로 싣습니다. 마크다운 셀은 글로, 코드 셀은 <code>In [n]:</code> 실행 번호와 함께 보이고, 그 아래에 학습자가 저장한 출력이 있습니다. 긴 출력은 접어 두었습니다.</p>
-<p>노트북마다 「처음부터 모두 실행」을 누르면 이 브라우저 안에서 파이썬(Pyodide)이 셀을 차례로 돌립니다. 누르기 전에는 아무것도 받지 않고, 처음 누를 때 수십 MB를 받습니다. 셀을 고쳐서 다시 돌릴 수도 있습니다. 자세한 것은 안내 페이지에 있습니다.</p>
+<p>10월 12일 (월)부터 11월 12일 (목)까지의 노트북 23개입니다. 학습자가 Jupyter 노트북(notebook)에 남긴 셀을 순서대로 싣습니다. 마크다운 셀은 글로, 코드 셀은 <code>In [n]:</code> 실행 번호와 함께 보이고, 그 아래에 학습자가 저장한 출력이 있습니다. 긴 출력은 접어 두었습니다.</p>
+<p>노트북마다 「처음부터 모두 실행」을 누르면 이 브라우저 안에서 파이썬(Pyodide)이 셀을 차례로 돌립니다. 누르기 전에는 아무것도 받지 않고, 처음 누를 때 약 9MB를 받습니다. 셀을 고쳐서 다시 돌릴 수도 있습니다. 자세한 것은 <a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks/browser" target="_blank" rel="noopener">안내 페이지의 「브라우저에서 돌리기」</a>에 있습니다.</p>
 <p>코드 셀 아래의 작은 글은 2026-12-15에 학습자의 환경과 같은 판으로 다시 돌린 결과가 저장된 출력과 다를 때만 붙였습니다.</p>
 <nav class="set" aria-label="실습 노트북 페이지"><ul><li><a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks" target="_blank" rel="noopener">노트북 안내</a></li><li><a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" target="_blank" rel="noopener">9월 7~17일</a></li><li><a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" target="_blank" rel="noopener">9월 18일~10월 8일</a></li><li><span class="here" aria-current="page">10월 12일~11월 12일</span></li><li><a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" target="_blank" rel="noopener">실습 문제: 자료형과 제어문</a></li><li><a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" target="_blank" rel="noopener">실습 문제: 함수</a></li><li><a href="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" target="_blank" rel="noopener">실습 저장소 안내</a></li></ul></nav>
 </header>
-<section class="nb" data-nb="2026-10-12"><h2 id="nb-2026-10-12"><span class="num">10월 12일 (월)</span>프로그래머스 풀이 5문제</h2><p class="nbmeta"><code>docs/2026-10-12.ipynb</code> · 셀 8개 (마크다운 0, 코드 8) · 다시 돌린 결과 저장된 출력과 같은 셀 7개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 5개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/155652" target="_blank" rel="noopener">문제 155652</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181909" target="_blank" rel="noopener">문제 181909</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181910" target="_blank" rel="noopener">문제 181910</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181911" target="_blank" rel="noopener">문제 181911</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181912" target="_blank" rel="noopener">문제 181912</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-12"><h2 id="nb-2026-10-12"><span class="num">10월 12일 (월)</span>프로그래머스 풀이 5문제</h2><p class="nbmeta"><code>docs/2026-10-12.ipynb</code> · 셀 8개 (마크다운 0, 코드 8) · 다시 돌려도 저장된 출력과 같은 코드 셀 7개(브라우저에서는 7개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 5개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/155652" target="_blank" rel="noopener">문제 155652</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181909" target="_blank" rel="noopener">문제 181909</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181910" target="_blank" rel="noopener">문제 181910</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181911" target="_blank" rel="noopener">문제 181911</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181912" target="_blank" rel="noopener">문제 181912</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-12-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/155652?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(s: <span class="hl-b">str</span>, skip: <span class="hl-b">str</span>, index: <span class="hl-b">int</span>) -&gt; <span class="hl-b">str</span>:
@@ -381,7 +389,7 @@ W0r1d</pre></div></div>
     solution(<span class="hl-s">"programmers"</span>)
 )  <span class="hl-c"># ["ammers", "ers", "grammers", "mers", "mmers", "ogrammers", "programmers", "rammers", "rogrammers", "rs", "s"]</span></pre></div><p class="ktag">저장된 출력 없음</p></div>
 </section>
-<section class="nb" data-nb="2026-10-13"><h2 id="nb-2026-10-13"><span class="num">10월 13일 (화)</span>프로그래머스 풀이 10문제</h2><p class="nbmeta"><code>docs/2026-10-13.ipynb</code> · 셀 11개 (마크다운 0, 코드 11) · 다시 돌린 결과 저장된 출력과 같은 셀 9개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 10개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12943" target="_blank" rel="noopener">문제 12943</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/81301" target="_blank" rel="noopener">문제 81301</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181895" target="_blank" rel="noopener">문제 181895</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181896" target="_blank" rel="noopener">문제 181896</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181897" target="_blank" rel="noopener">문제 181897</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181898" target="_blank" rel="noopener">문제 181898</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181899" target="_blank" rel="noopener">문제 181899</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181900" target="_blank" rel="noopener">문제 181900</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181901" target="_blank" rel="noopener">문제 181901</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181908" target="_blank" rel="noopener">문제 181908</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-13"><h2 id="nb-2026-10-13"><span class="num">10월 13일 (화)</span>프로그래머스 풀이 10문제</h2><p class="nbmeta"><code>docs/2026-10-13.ipynb</code> · 셀 11개 (마크다운 0, 코드 11) · 다시 돌려도 저장된 출력과 같은 코드 셀 9개(브라우저에서는 9개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 10개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12943" target="_blank" rel="noopener">문제 12943</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/81301" target="_blank" rel="noopener">문제 81301</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181895" target="_blank" rel="noopener">문제 181895</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181896" target="_blank" rel="noopener">문제 181896</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181897" target="_blank" rel="noopener">문제 181897</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181898" target="_blank" rel="noopener">문제 181898</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181899" target="_blank" rel="noopener">문제 181899</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181900" target="_blank" rel="noopener">문제 181900</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181901" target="_blank" rel="noopener">문제 181901</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181908" target="_blank" rel="noopener">문제 181908</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-13-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/81301?language=python3</span>
 
 
@@ -659,7 +667,7 @@ W0r1d</pre></div></div>
 <span class="hl-b">print</span>(solution([<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>, <span class="hl-n">4</span>, <span class="hl-n">5</span>], [[<span class="hl-n">1</span>, <span class="hl-n">3</span>], [<span class="hl-n">0</span>, <span class="hl-n">4</span>]]))  <span class="hl-c"># [2, 3, 4, 1, 2, 3, 4, 5]</span>
 </pre></div><div class="couts"><pre class="o">[2, 3, 4, 1, 2, 3, 4, 5]</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-14"><h2 id="nb-2026-10-14"><span class="num">10월 14일 (수)</span>프로그래머스 풀이 3문제</h2><p class="nbmeta"><code>docs/2026-10-14.ipynb</code> · 셀 3개 (마크다운 0, 코드 3) · 다시 돌린 결과 저장된 출력과 같은 셀 3개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 3개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/86491" target="_blank" rel="noopener">최소직사각형</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/131705" target="_blank" rel="noopener">문제 131705</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181894" target="_blank" rel="noopener">문제 181894</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-14"><h2 id="nb-2026-10-14"><span class="num">10월 14일 (수)</span>프로그래머스 풀이 3문제</h2><p class="nbmeta"><code>docs/2026-10-14.ipynb</code> · 셀 3개 (마크다운 0, 코드 3) · 다시 돌려도 저장된 출력과 같은 코드 셀 3개(브라우저에서는 3개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 3개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/86491" target="_blank" rel="noopener">최소직사각형</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/131705" target="_blank" rel="noopener">문제 131705</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181894" target="_blank" rel="noopener">문제 181894</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-14-c0"><div class="cin"><span class="pr">In [6]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/131705?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(number: <span class="hl-b">list</span>[<span class="hl-b">int</span>]) -&gt; <span class="hl-b">int</span>:
@@ -732,7 +740,7 @@ W0r1d</pre></div></div>
 [-1]
 [2, 1, 2, 1, 10, 2]</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-15"><h2 id="nb-2026-10-15"><span class="num">10월 15일 (목)</span>프로그래머스 풀이 2문제</h2><p class="nbmeta"><code>docs/2026-10-15.ipynb</code> · 셀 2개 (마크다운 0, 코드 2) · 다시 돌린 결과 저장된 출력과 같은 셀 2개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 2개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12951" target="_blank" rel="noopener">JadenCase 문자열 만들기</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/138476" target="_blank" rel="noopener">귤 고르기</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-15"><h2 id="nb-2026-10-15"><span class="num">10월 15일 (목)</span>프로그래머스 풀이 2문제</h2><p class="nbmeta"><code>docs/2026-10-15.ipynb</code> · 셀 2개 (마크다운 0, 코드 2) · 다시 돌려도 저장된 출력과 같은 코드 셀 2개(브라우저에서는 2개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 2개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12951" target="_blank" rel="noopener">JadenCase 문자열 만들기</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/138476" target="_blank" rel="noopener">귤 고르기</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-15-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/138476?language=python3</span>
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(k: <span class="hl-b">int</span>, tangerine: <span class="hl-b">list</span>[<span class="hl-b">int</span>]) -&gt; <span class="hl-b">int</span>:
     answer = <span class="hl-n">0</span>
@@ -815,7 +823,7 @@ W0r1d</pre></div></div>
 </pre></div><div class="couts"><pre class="o">3people Unfollowed Me
 For The Last Week</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-16"><h2 id="nb-2026-10-16"><span class="num">10월 16일 (금)</span>프로그래머스 풀이 7문제</h2><p class="nbmeta"><code>docs/2026-10-16.ipynb</code> · 셀 7개 (마크다운 0, 코드 7) · 다시 돌린 결과 저장된 출력과 같은 셀 6개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 7개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181887" target="_blank" rel="noopener">문제 181887</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181888" target="_blank" rel="noopener">문제 181888</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181889" target="_blank" rel="noopener">문제 181889</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181890" target="_blank" rel="noopener">문제 181890</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181891" target="_blank" rel="noopener">문제 181891</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181892" target="_blank" rel="noopener">문제 181892</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181893" target="_blank" rel="noopener">문제 181893</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-16"><h2 id="nb-2026-10-16"><span class="num">10월 16일 (금)</span>프로그래머스 풀이 7문제</h2><p class="nbmeta"><code>docs/2026-10-16.ipynb</code> · 셀 7개 (마크다운 0, 코드 7) · 다시 돌려도 저장된 출력과 같은 코드 셀 6개(브라우저에서는 6개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 7개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181887" target="_blank" rel="noopener">문제 181887</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181888" target="_blank" rel="noopener">문제 181888</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181889" target="_blank" rel="noopener">문제 181889</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181890" target="_blank" rel="noopener">문제 181890</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181891" target="_blank" rel="noopener">문제 181891</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181892" target="_blank" rel="noopener">문제 181892</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181893" target="_blank" rel="noopener">문제 181893</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-16-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/181893?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(arr: <span class="hl-b">list</span>[<span class="hl-b">int</span>], query: <span class="hl-b">list</span>[<span class="hl-b">int</span>]) -&gt; <span class="hl-b">list</span>[<span class="hl-b">int</span>]:
@@ -952,7 +960,7 @@ For The Last Week</pre></div></div>
 </pre></div><div class="couts"><pre class="o">17
 8</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-19"><h2 id="nb-2026-10-19"><span class="num">10월 19일 (월)</span>프로그래머스 풀이 7문제</h2><p class="nbmeta"><code>docs/2026-10-19.ipynb</code> · 셀 7개 (마크다운 0, 코드 7) · 다시 돌린 결과 저장된 출력과 같은 셀 6개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 7개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12914" target="_blank" rel="noopener">멀리 뛰기</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42842" target="_blank" rel="noopener">카펫</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181882" target="_blank" rel="noopener">문제 181882</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181883" target="_blank" rel="noopener">문제 181883</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181884" target="_blank" rel="noopener">문제 181884</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181885" target="_blank" rel="noopener">문제 181885</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181886" target="_blank" rel="noopener">문제 181886</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-19"><h2 id="nb-2026-10-19"><span class="num">10월 19일 (월)</span>프로그래머스 풀이 7문제</h2><p class="nbmeta"><code>docs/2026-10-19.ipynb</code> · 셀 7개 (마크다운 0, 코드 7) · 다시 돌려도 저장된 출력과 같은 코드 셀 6개(브라우저에서는 6개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 7개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12914" target="_blank" rel="noopener">멀리 뛰기</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42842" target="_blank" rel="noopener">카펫</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181882" target="_blank" rel="noopener">문제 181882</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181883" target="_blank" rel="noopener">문제 181883</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181884" target="_blank" rel="noopener">문제 181884</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181885" target="_blank" rel="noopener">문제 181885</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181886" target="_blank" rel="noopener">문제 181886</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-19-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/42842?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(brown: <span class="hl-b">int</span>, yellow: <span class="hl-b">int</span>) -&gt; <span class="hl-b">list</span>[<span class="hl-b">float</span>]:
@@ -1087,7 +1095,7 @@ For The Last Week</pre></div></div>
 
 <span class="hl-b">print</span>(solution([<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>, <span class="hl-n">100</span>, <span class="hl-n">99</span>, <span class="hl-n">98</span>]))  <span class="hl-c"># [2, 2, 6, 50, 99, 49]</span></pre></div><p class="ktag">저장된 출력 없음</p></div>
 </section>
-<section class="nb" data-nb="2026-10-20"><h2 id="nb-2026-10-20"><span class="num">10월 20일 (화)</span>프로그래머스 풀이와 퍼셉트론, 시그모이드 학습</h2><p class="nbmeta"><code>docs/2026-10-20.ipynb</code> · 셀 11개 (마크다운 1, 코드 10) · 다시 돌린 결과 저장된 출력과 같은 셀 9개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 7개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12953" target="_blank" rel="noopener">문제 12953</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42885" target="_blank" rel="noopener">구명보트</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181878" target="_blank" rel="noopener">문제 181878</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181879" target="_blank" rel="noopener">문제 181879</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181880" target="_blank" rel="noopener">문제 181880</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181881" target="_blank" rel="noopener">문제 181881</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181882" target="_blank" rel="noopener">문제 181882</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-20"><h2 id="nb-2026-10-20"><span class="num">10월 20일 (화)</span>프로그래머스 풀이와 퍼셉트론, 시그모이드 학습</h2><p class="nbmeta"><code>docs/2026-10-20.ipynb</code> · 셀 11개 (마크다운 1, 코드 10) · 다시 돌려도 저장된 출력과 같은 코드 셀 9개(브라우저에서는 9개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 7개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12953" target="_blank" rel="noopener">문제 12953</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42885" target="_blank" rel="noopener">구명보트</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181878" target="_blank" rel="noopener">문제 181878</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181879" target="_blank" rel="noopener">문제 181879</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181880" target="_blank" rel="noopener">문제 181880</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181881" target="_blank" rel="noopener">문제 181881</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181882" target="_blank" rel="noopener">문제 181882</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-20-c0"><div class="cin"><span class="pr">In [5]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/12953?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(arr: <span class="hl-b">list</span>[<span class="hl-b">int</span>]):
@@ -1486,7 +1494,7 @@ epoch 30: w_1: 0.358869, w_2: 0.267163, bias: -0.503046, error: 0.075421</pre></
 </pre></div><div class="couts"><pre class="o">1
 0</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-21"><h2 id="nb-2026-10-21"><span class="num">10월 21일 (수)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-21.ipynb</code> · 셀 4개 (마크다운 1, 코드 3) · 다시 돌린 결과 저장된 출력과 같은 셀 2개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/131127" target="_blank" rel="noopener">문제 131127</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-21"><h2 id="nb-2026-10-21"><span class="num">10월 21일 (수)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-21.ipynb</code> · 셀 4개 (마크다운 1, 코드 3) · 다시 돌려도 저장된 출력과 같은 코드 셀 2개(브라우저에서는 2개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/131127" target="_blank" rel="noopener">문제 131127</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell md"><div class="mdb"><p class="mdh mdh4" role="heading" aria-level="6"><a href="https://school.programmers.co.kr/learn/courses/30/lessons/131127?language=python3" target="_blank" rel="noopener">https://school.programmers.co.kr/learn/courses/30/lessons/131127?language=python3</a></p></div></div>
 <div class="cell code" id="nb-2026-10-21-c1"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-k">def</span> <span class="hl-f">solution2</span>(want: <span class="hl-b">list</span>[<span class="hl-b">str</span>], number: <span class="hl-b">list</span>[<span class="hl-b">int</span>], discount: <span class="hl-b">list</span>[<span class="hl-b">str</span>]) -&gt; <span class="hl-b">int</span>:
     answer = <span class="hl-n">0</span>
@@ -1648,7 +1656,7 @@ lst:  ['apple', 'apple', 'apple', 'apple', 'apple', 'apple', 'apple', 'apple', '
 dc:  ['banana', 'banana', 'banana', 'banana', 'banana', 'banana', 'banana', 'banana', 'banana', 'banana']
 0</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-21-ml"><h2 id="nb-2026-10-21-ml"><span class="num">10월 21일 (수) 신경망</span>은닉 노드 둘인 작은 신경망을 시그모이드와 역전파로 손으로 학습 (저장된 출력 없음)</h2><p class="nbmeta"><code>docs/2026-10-21-ml.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 0개</p><p class="nbmeta"></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-21-ml"><h2 id="nb-2026-10-21-ml"><span class="num">10월 21일 (수) 신경망</span>은닉 노드 둘인 작은 신경망을 시그모이드와 역전파로 손으로 학습 (저장된 출력 없음)</h2><p class="nbmeta"><code>docs/2026-10-21-ml.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 0개(브라우저에서는 0개)</p><p class="nbmeta"></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-21-ml-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-k">import</span> math
 
 <span class="hl-c"># 1. 데이터셋</span>
@@ -1695,7 +1703,7 @@ epoch = <span class="hl-n">3000</span>
 
         <span class="hl-b">print</span>(<span class="hl-s">f"h_1: {h_1}, h_2: {h_2}, o: {o}, d_1: {d_1}, d_2: {d_2}, d_3: {d_3}"</span>)</pre></div><p class="ktag">저장된 출력 없음</p></div>
 </section>
-<section class="nb" data-nb="2026-10-22"><h2 id="nb-2026-10-22"><span class="num">10월 22일 (목)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-22.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42577" target="_blank" rel="noopener">전화번호 목록</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-22"><h2 id="nb-2026-10-22"><span class="num">10월 22일 (목)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-22.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42577" target="_blank" rel="noopener">전화번호 목록</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-22-c0"><div class="cin"><span class="pr">In [6]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/42577?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(phone_book: <span class="hl-b">list</span>[<span class="hl-b">str</span>]) -&gt; <span class="hl-b">bool</span>:
@@ -1717,7 +1725,7 @@ epoch = <span class="hl-n">3000</span>
 True
 False</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-26"><h2 id="nb-2026-10-26"><span class="num">10월 26일 (월)</span>프로그래머스 풀이 6문제</h2><p class="nbmeta"><code>docs/2026-10-26.ipynb</code> · 셀 7개 (마크다운 1, 코드 6) · 다시 돌린 결과 저장된 출력과 같은 셀 6개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 6개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42898" target="_blank" rel="noopener">등굣길</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181873" target="_blank" rel="noopener">문제 181873</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181874" target="_blank" rel="noopener">문제 181874</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181875" target="_blank" rel="noopener">문제 181875</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181876" target="_blank" rel="noopener">문제 181876</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181877" target="_blank" rel="noopener">문제 181877</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-26"><h2 id="nb-2026-10-26"><span class="num">10월 26일 (월)</span>프로그래머스 풀이 6문제</h2><p class="nbmeta"><code>docs/2026-10-26.ipynb</code> · 셀 7개 (마크다운 1, 코드 6) · 다시 돌려도 저장된 출력과 같은 코드 셀 6개(브라우저에서는 6개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 6개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42898" target="_blank" rel="noopener">등굣길</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181873" target="_blank" rel="noopener">문제 181873</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181874" target="_blank" rel="noopener">문제 181874</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181875" target="_blank" rel="noopener">문제 181875</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181876" target="_blank" rel="noopener">문제 181876</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181877" target="_blank" rel="noopener">문제 181877</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell md"><div class="mdb"><ul>
 <li><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42898?language=python3" target="_blank" rel="noopener">https://school.programmers.co.kr/learn/courses/30/lessons/42898?language=python3</a>
 <ul>
@@ -1836,7 +1844,7 @@ progrAmmers</pre></div></div>
 </pre></div><div class="couts"><pre class="o">Programmers
 lowercase</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-27"><h2 id="nb-2026-10-27"><span class="num">10월 27일 (화)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-27.ipynb</code> · 셀 2개 (마크다운 1, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/43105" target="_blank" rel="noopener">정수 삼각형</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-27"><h2 id="nb-2026-10-27"><span class="num">10월 27일 (화)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-27.ipynb</code> · 셀 2개 (마크다운 1, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/43105" target="_blank" rel="noopener">정수 삼각형</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell md"><div class="mdb"><p><a href="https://school.programmers.co.kr/learn/courses/30/lessons/43105?language=python3" target="_blank" rel="noopener">https://school.programmers.co.kr/learn/courses/30/lessons/43105?language=python3</a></p></div></div>
 <div class="cell code" id="nb-2026-10-27-c1"><div class="cin"><span class="pr">In [43]:</span><pre class="nbcode"><span class="hl-k">def</span> <span class="hl-f">solution</span>(triangle: <span class="hl-b">list</span>[<span class="hl-b">list</span>[<span class="hl-b">int</span>]]) -&gt; <span class="hl-b">int</span>:
     dp = [row[:] <span class="hl-k">for</span> row <span class="hl-k">in</span> triangle]  <span class="hl-c"># 값 복사해서 시작</span>
@@ -1870,7 +1878,7 @@ lowercase</pre></div></div>
 <span class="hl-b">print</span>(solution2([[<span class="hl-n">7</span>], [<span class="hl-n">3</span>, <span class="hl-n">8</span>], [<span class="hl-n">8</span>, <span class="hl-n">1</span>, <span class="hl-n">0</span>], [<span class="hl-n">2</span>, <span class="hl-n">7</span>, <span class="hl-n">4</span>, <span class="hl-n">4</span>], [<span class="hl-n">4</span>, <span class="hl-n">5</span>, <span class="hl-n">2</span>, <span class="hl-n">6</span>, <span class="hl-n">5</span>]]))  <span class="hl-c"># 30</span></pre></div><div class="couts"><pre class="o">30
 None</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-28"><h2 id="nb-2026-10-28"><span class="num">10월 28일 (수)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-28.ipynb</code> · 셀 4개 (마크다운 1, 코드 3) · 다시 돌린 결과 저장된 출력과 같은 셀 3개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42895" target="_blank" rel="noopener">N으로 표현</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-28"><h2 id="nb-2026-10-28"><span class="num">10월 28일 (수)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-28.ipynb</code> · 셀 4개 (마크다운 1, 코드 3) · 다시 돌려도 저장된 출력과 같은 코드 셀 3개(브라우저에서는 3개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42895" target="_blank" rel="noopener">N으로 표현</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell md"><div class="mdb"><ul>
 <li><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42895?language=python3" target="_blank" rel="noopener">https://school.programmers.co.kr/learn/courses/30/lessons/42895?language=python3</a>
 <ul>
@@ -2014,7 +2022,7 @@ None</pre></div></div>
     <span class="hl-k">return</span> answer
 </pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-29"><h2 id="nb-2026-10-29"><span class="num">10월 29일 (목)</span>프로그래머스 풀이 2문제</h2><p class="nbmeta"><code>docs/2026-10-29.ipynb</code> · 셀 5개 (마크다운 0, 코드 5) · 다시 돌린 결과 저장된 출력과 같은 셀 5개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 2개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12909" target="_blank" rel="noopener">올바른 괄호</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42587" target="_blank" rel="noopener">프로세스</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-29"><h2 id="nb-2026-10-29"><span class="num">10월 29일 (목)</span>프로그래머스 풀이 2문제</h2><p class="nbmeta"><code>docs/2026-10-29.ipynb</code> · 셀 5개 (마크다운 0, 코드 5) · 다시 돌려도 저장된 출력과 같은 코드 셀 5개(브라우저에서는 5개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 2개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12909" target="_blank" rel="noopener">올바른 괄호</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42587" target="_blank" rel="noopener">프로세스</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-29-c0"><div class="cin"><span class="pr">In [1]:</span><pre class="nbcode">stack = []
 
 stack.append(<span class="hl-n">1</span>)
@@ -2130,7 +2138,7 @@ deque([4, 5])</pre></div></div>
 </pre></div><div class="couts"><pre class="o">1
 5</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-10-30"><h2 id="nb-2026-10-30"><span class="num">10월 30일 (금)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-30.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42583" target="_blank" rel="noopener">다리를 지나는 트럭</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-10-30"><h2 id="nb-2026-10-30"><span class="num">10월 30일 (금)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-10-30.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42583" target="_blank" rel="noopener">다리를 지나는 트럭</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-10-30-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/42583?language=python3</span>
 
 <span class="hl-k">from</span> collections <span class="hl-k">import</span> deque
@@ -2170,7 +2178,7 @@ deque([4, 5])</pre></div></div>
 101
 110</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-02"><h2 id="nb-2026-11-02"><span class="num">11월 2일 (월)</span>프로그래머스 풀이 3문제</h2><p class="nbmeta"><code>docs/2026-11-02.ipynb</code> · 셀 6개 (마크다운 0, 코드 6) · 다시 돌린 결과 저장된 출력과 같은 셀 6개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 3개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42584" target="_blank" rel="noopener">주식가격</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42839" target="_blank" rel="noopener">소수 찾기</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42840" target="_blank" rel="noopener">모의고사</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-02"><h2 id="nb-2026-11-02"><span class="num">11월 2일 (월)</span>프로그래머스 풀이 3문제</h2><p class="nbmeta"><code>docs/2026-11-02.ipynb</code> · 셀 6개 (마크다운 0, 코드 6) · 다시 돌려도 저장된 출력과 같은 코드 셀 6개(브라우저에서는 6개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 3개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42584" target="_blank" rel="noopener">주식가격</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42839" target="_blank" rel="noopener">소수 찾기</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42840" target="_blank" rel="noopener">모의고사</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-02-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/42584?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(prices: <span class="hl-b">list</span>[<span class="hl-b">int</span>]) -&gt; <span class="hl-b">list</span>[<span class="hl-b">int</span>]:
@@ -2378,7 +2386,7 @@ None</pre></div></div>
     <span class="hl-k">return</span> <span class="hl-b">len</span>(made_num_set)
 </pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-03"><h2 id="nb-2026-11-03"><span class="num">11월 3일 (화)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-03.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/87946" target="_blank" rel="noopener">피로도</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-03"><h2 id="nb-2026-11-03"><span class="num">11월 3일 (화)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-03.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/87946" target="_blank" rel="noopener">피로도</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-03-c0"><div class="cin"><span class="pr">In [10]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/87946?language=python3</span>
 <span class="hl-k">from</span> itertools <span class="hl-k">import</span> permutations
 
@@ -2407,7 +2415,7 @@ None</pre></div></div>
 <span class="hl-b">print</span>(solution(<span class="hl-n">80</span>, [[<span class="hl-n">80</span>, <span class="hl-n">20</span>], [<span class="hl-n">50</span>, <span class="hl-n">40</span>], [<span class="hl-n">30</span>, <span class="hl-n">10</span>]]))  <span class="hl-c"># 3</span>
 </pre></div><div class="couts"><pre class="o">3</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-04"><h2 id="nb-2026-11-04"><span class="num">11월 4일 (수)</span>프로그래머스 풀이 10문제</h2><p class="nbmeta"><code>docs/2026-11-04.ipynb</code> · 셀 14개 (마크다운 0, 코드 14) · 다시 돌린 결과 저장된 출력과 같은 셀 8개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 10개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12903" target="_blank" rel="noopener">문제 12903</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12910" target="_blank" rel="noopener">문제 12910</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12912" target="_blank" rel="noopener">문제 12912</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12916" target="_blank" rel="noopener">문제 12916</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/43165" target="_blank" rel="noopener">타겟 넘버</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181869" target="_blank" rel="noopener">문제 181869</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181870" target="_blank" rel="noopener">문제 181870</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181871" target="_blank" rel="noopener">문제 181871</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181872" target="_blank" rel="noopener">문제 181872</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/468371" target="_blank" rel="noopener">문제 468371</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-04"><h2 id="nb-2026-11-04"><span class="num">11월 4일 (수)</span>프로그래머스 풀이 10문제</h2><p class="nbmeta"><code>docs/2026-11-04.ipynb</code> · 셀 14개 (마크다운 0, 코드 14) · 다시 돌려도 저장된 출력과 같은 코드 셀 8개(브라우저에서는 8개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 10개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12903" target="_blank" rel="noopener">문제 12903</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12910" target="_blank" rel="noopener">문제 12910</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12912" target="_blank" rel="noopener">문제 12912</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/12916" target="_blank" rel="noopener">문제 12916</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/43165" target="_blank" rel="noopener">타겟 넘버</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181869" target="_blank" rel="noopener">문제 181869</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181870" target="_blank" rel="noopener">문제 181870</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181871" target="_blank" rel="noopener">문제 181871</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/181872" target="_blank" rel="noopener">문제 181872</a>, <a href="https://school.programmers.co.kr/learn/courses/30/lessons/468371" target="_blank" rel="noopener">문제 468371</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-04-c0"><div class="cin"><span class="pr">In [3]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/43165?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(numbers: <span class="hl-b">list</span>[<span class="hl-b">int</span>], target: <span class="hl-b">int</span>) -&gt; <span class="hl-b">int</span>:
@@ -3005,7 +3013,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 
     <span class="hl-k">return</span> -<span class="hl-n">1</span></pre></div><p class="ktag">저장된 출력 없음</p></div>
 </section>
-<section class="nb" data-nb="2026-11-05"><h2 id="nb-2026-11-05"><span class="num">11월 5일 (목)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-05.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 0개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/1844" target="_blank" rel="noopener">게임 맵 최단거리</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-05"><h2 id="nb-2026-11-05"><span class="num">11월 5일 (목)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-05.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 0개(브라우저에서는 0개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/1844" target="_blank" rel="noopener">게임 맵 최단거리</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-05-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/1844?language=python3</span>
 
 <span class="hl-k">from</span> collections <span class="hl-k">import</span> deque
@@ -3074,7 +3082,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 )  <span class="hl-c"># -1</span></pre></div><p class="ktag diff">다시 돌리면 출력이 다름</p><div class="couts"><pre class="o">-1
 -1</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-06"><h2 id="nb-2026-11-06"><span class="num">11월 6일 (금)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-06.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/43162" target="_blank" rel="noopener">네트워크</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-06"><h2 id="nb-2026-11-06"><span class="num">11월 6일 (금)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-06.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/43162" target="_blank" rel="noopener">네트워크</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-06-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/43162?language=python3</span>
 
 <span class="hl-k">def</span> <span class="hl-f">solution</span>(n: <span class="hl-b">int</span>, computers: <span class="hl-b">list</span>[<span class="hl-b">list</span>[<span class="hl-b">int</span>]]) -&gt; <span class="hl-b">int</span>:
@@ -3096,7 +3104,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
 0</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-09"><h2 id="nb-2026-11-09"><span class="num">11월 9일 (월)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-09.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/154540" target="_blank" rel="noopener">무인도 여행</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-09"><h2 id="nb-2026-11-09"><span class="num">11월 9일 (월)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-09.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/154540" target="_blank" rel="noopener">무인도 여행</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-09-c0"><div class="cin"><span class="pr">In [1]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/154540?language=python3</span>
 
 <span class="hl-k">from</span> collections <span class="hl-k">import</span> deque
@@ -3181,7 +3189,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 </pre></div><div class="couts"><pre class="o">[1, 1, 27]
 [-1]</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-10"><h2 id="nb-2026-11-10"><span class="num">11월 10일 (화)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-10.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌린 결과 저장된 출력과 같은 셀 1개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/1845" target="_blank" rel="noopener">폰켓몬</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-10"><h2 id="nb-2026-11-10"><span class="num">11월 10일 (화)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-10.ipynb</code> · 셀 1개 (마크다운 0, 코드 1) · 다시 돌려도 저장된 출력과 같은 코드 셀 1개(브라우저에서는 1개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/1845" target="_blank" rel="noopener">폰켓몬</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell code" id="nb-2026-11-10-c0"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/1845?language=python3</span>
 <span class="hl-k">from</span> itertools <span class="hl-k">import</span> permutations
 
@@ -3212,7 +3220,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 {3: 3, 2: 3}
 2</pre></div></div>
 </section>
-<section class="nb" data-nb="2026-11-12"><h2 id="nb-2026-11-12"><span class="num">11월 12일 (목)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-12.ipynb</code> · 셀 3개 (마크다운 1, 코드 2) · 다시 돌린 결과 저장된 출력과 같은 셀 0개</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42884" target="_blank" rel="noopener">단속카메라</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
+<section class="nb" data-nb="2026-11-12"><h2 id="nb-2026-11-12"><span class="num">11월 12일 (목)</span>프로그래머스 풀이 1문제</h2><p class="nbmeta"><code>docs/2026-11-12.ipynb</code> · 셀 3개 (마크다운 1, 코드 2) · 다시 돌려도 저장된 출력과 같은 코드 셀 0개(브라우저에서는 0개)</p><p class="nbmeta"></p><p class="nbmeta">프로그래머스 문제 1개 (문제 글은 옮기지 않고 링크만 둡니다): <a href="https://school.programmers.co.kr/learn/courses/30/lessons/42884" target="_blank" rel="noopener">단속카메라</a></p><div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button><button type="button" data-act="prepare">실행 준비</button><button type="button" data-act="stop" disabled>멈추기</button><span class="st" role="status" aria-live="polite">누르면 브라우저에서 이 노트북을 돌립니다. 누르기 전에는 아무것도 받지 않습니다.</span></div>
 <div class="cell md"><div class="mdb"><p><a href="https://school.programmers.co.kr/learn/courses/30/lessons/42884?language=python3" target="_blank" rel="noopener">https://school.programmers.co.kr/learn/courses/30/lessons/42884?language=python3</a></p></div></div>
 <div class="cell code" id="nb-2026-11-12-c1"><div class="cin"><span class="pr">In [ ]:</span><pre class="nbcode"><span class="hl-c"># https://school.programmers.co.kr/learn/courses/30/lessons/42884?language=python3</span>
 
@@ -3257,7 +3265,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 <span class="hl-b">print</span>(solution([[-<span class="hl-n">20</span>, -<span class="hl-n">15</span>], [-<span class="hl-n">14</span>, -<span class="hl-n">5</span>], [-<span class="hl-n">18</span>, -<span class="hl-n">13</span>], [-<span class="hl-n">5</span>, -<span class="hl-n">3</span>]]))  <span class="hl-c"># 2</span>
 </pre></div><p class="ktag">저장된 출력 없음</p></div>
 </section>
-<footer><p>2026-12-15 작성. 노트북은 학습자의 실습 저장소(exercise)의 작업 트리에서 그대로 옮겼습니다. 코드와 저장된 출력은 학습자가 남긴 그대로이고, 개인 정보만 가렸습니다: 저장소 경로는 <code>&lt;저장소&gt;</code>, 사용자 폴더는 <code>&lt;사용자 폴더&gt;</code>, 사람 이름은 (이름 생략)으로 바꿨습니다. 셀의 메타데이터는 싣지 않았습니다. 실습 문제 노트북의 문제 글과 채점 셀은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</p></footer>
+<footer><p>2026-12-15 작성, 2026-12-22 고침. 노트북은 학습자의 실습 저장소(exercise)의 작업 트리에서 그대로 옮겼습니다. 코드와 저장된 출력은 학습자가 남긴 그대로이고, 개인 정보와 프로그래머스 문제 글만 가렸습니다: 저장소 경로는 <code>&lt;저장소&gt;</code>, 사용자 폴더는 <code>&lt;사용자 폴더&gt;</code>, 사람 이름은 (이름 생략), 문제 글은 (문제 글 생략)으로 바꿨습니다. 셀의 메타데이터는 싣지 않았습니다. 실습 문제 노트북의 문제 글과 채점 셀은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</p></footer>
 </main>
 </div>
 <script>
@@ -3343,30 +3351,117 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
   mark();
 })();
 </script>
-<script type="application/json" id="nb-config">{"pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "editor": "../editor.js", "files": {"docs/dataset-no-column.csv": "MTk5NyxGb3JkLEUzNTAsImFjLCBhYnMsIG1vb24iLDMwMDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uIiIiLCIiLDQ5MDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uLCBWZXJ5IExhcmdlIiIiLCw1MDAwLjAwDQoxOTk2LEplZXAsR3JhbmQgQ2hlcm9rZWUsIk1VU1QgU0VMTCEgYWlyLCBtb29uIHJvb2YsIGxvYWRlZCIsNDc5OS4wMCI=", "docs/fileio/a-mode.txt": "YWIxMjM0NTZhYmNCbG9ja01hc2sNCmJsb2cNCnB5dGhvbg0Kb3Blbg0KZnVuYw==", "docs/fileio/t1.txt": "YmxvY2sgbWFzayBibG9nDQpweXRob24gb3BlbiBmdW5j", "docs/new-file.txt": "Mbn4wrAgwdkgwNS0z7TZLg0KMrn4wrAgwdkgwNS0z7TZLg0KM7n4wrAgwdkgwNS0z7TZLg0KNLn4wrAgwdkgwNS0z7TZLg0KNbn4wrAgwdkgwNS0z7TZLg0KNrn4wrAgwdkgwNS0z7TZLg0KN7n4wrAgwdkgwNS0z7TZLg0KOLn4wrAgwdkgwNS0z7TZLg0KObn4wrAgwdkgwNS0z7TZLg0KMTC5+MKwIMHZIMDUtM+02S4NCg==", "docs/open-test.txt": "aGkNCg==", "docs/os-mkdir/open-test.txt": "aGkNCg==", "docs/result.csv": "LEEsQixDLEQNCjAsLTAuMTIyNjczLC0xLjE3NTIyNCwtMC4zNzA4MjYsMS45NzIyNTUNCjEsLTAuODQzNzE0LC0wLjYxNDA2OSwtMS44MDMyMzgsLTEuMTE2NTI4DQoyLDAuMTU4NDYyLDAuNzg3MzAxLDAuNzU1ODIzLDAuMjcyMjk0DQozLDAuNjc5MjQ3LDEuMDQ1ODIyLDAuMDM2NDUzLC0wLjQwNDk4Ng0KNCwtMC44MDgzODUsLTEuNzM2MjAxLC0wLjE1NzY4MywtMS44MTE3NDMNCjUsMC42NDQyMjgsMC45NDIzNTMsLTIuMDI4Njg4LC0wLjg3NTA1Mw0KNiwtMC42MTIzMjMsLTAuODYyMDgzLC0wLjYwNjAwNywwLjQ1MzI2NA0KNywxLjYxMDk0NiwtMC45ODE2NDAsMC4xMjkxMzIsMS4wODg1NDINCjgsMC41MjA5MTUsLTEuMDA5NzA1LDAuNDMzOTgwLDAuMDc4NTA3DQo5LC0xLjQ5OTE3OCwwLjg4NjIzNCwtMi4xNjgyNjcsLTIuMjE5NjAzDQo=", "docs/result2.csv": "LEEsQixDLEQNCjAsLTEuNDE2MzgwMjA3NDE0NTk5MiwwLjA4MDY3OTUxNjgxMDc2NTU3LC0wLjE1OTA5ODY3NDY1MDE3NzI0LDAuMDMwNTc1MjIwMDYxNzg5MzU1DQoxLDIuMjM4NjA1NDA0ODM3MjYzLDAuNzExNDUwMjU3NzM4OTE2LDAuMjQzODI1MzE0MTM0MTg0MSwwLjE0MjMzOTY3NTIzNzYzMzYNCjIsLTEuMjg3OTYzNDc1MjMxNjAyMywwLjIwNzQ5ODc2NzY2NjMwOTQ1LC0xLjc1MjA4MTEwNTUwMjI1MjMsLTIuMDI1OTAyODk2NjEzMDY5DQozLC0wLjQ4NDgzMzQ5MTQ0MTQ4NzMsLTAuNjY1OTg1MjA5NjM3MDU0NywtMi40MjcyMTQ3NjA4ODY4NDMsLTAuMDM2OTg4MDU0NTkzNjczMDA2DQo0LC0wLjc4NzI5ODcxNTE1NzI0NTQsLTAuMTc2NTQyMTcxMTc0NjU5MDMsLTAuMDUxMjEzODQwNjAwMzU5MTksLTAuMzQ2ODk3ODQ4MTE5ODM4OA0KNSwtMC42ODgyNDg5NTc3NjYzNTkyLDAuNTk0MDk4NDUyMzgwOTk3MSwtMC45MTYyMDkwMjIxODk5OTEsLTEuMDY4MDg0MDMyMDMzMzIzNg0KNiwxLjY0NzY1MjM2MjczMTAyNSwwLjAxMTg5MDkxNDU4MDkyMjIsMC4yNDk5MTUzMDUzNjQ1OTg3NCwwLjc5Nzg5NTI5MTk4MDY2OTINCjcsLTAuNjc3OTgxOTI5NTE2NzkyOCwwLjc4ODgyNjIzODg2NTk3MTgsLTEuMDg2NDA1OTMzNDY0NDUxLDEuMTU2NjY4NTE0NjU0OTk0Mg0KOCwtMS4wNTU4NjE5MDE2NjE3OSwxLjU3MDQyODE1OTUxOTg4NzIsMC40ODcwODg5NjYyNTY4MzcsMS4xNzAyNDExOTQwMDcwMjI4DQo5LC0wLjkwNDA2NDEzNzEzMDI2NTUsMC4zNDExNjUzNjMyMTgyMzUyNiwtMC43NzA0NTQyMzg4MDIwMTQ4LC0wLjAwNTU5OTU4Mzk5MTg2Nzk3NA0K", "docs/utf-8.txt": "MeuyiOynuCDspITsnoXri4jri6QuDQoy67KI7Ke4IOykhOyeheuLiOuLpC4NCjPrsojsp7gg7KSE7J6F64uI64ukLg0KNOuyiOynuCDspITsnoXri4jri6QuDQo167KI7Ke4IOykhOyeheuLiOuLpC4NCjbrsojsp7gg7KSE7J6F64uI64ukLg0KN+uyiOynuCDspITsnoXri4jri6QuDQo467KI7Ke4IOykhOyeheuLiOuLpC4NCjnrsojsp7gg7KSE7J6F64uI64ukLg0KMTDrsojsp7gg7KSE7J6F64uI64ukLg0K", "src/account.py": "Y2xhc3MgQWNjb3VudDoNCiAgICBkZWYgX19pbml0X18oc2VsZiwgb3duZXIsIGJhbGFuY2UgPSAwKToNCiAgICAgICAgc2VsZi5vd25lciA9IG93bmVyDQogICAgICAgIHNlbGYuYmFsYW5jZSA9IGJhbGFuY2UNCg0KICAgIGRlZiBkZXBvc2l0KHNlbGYsIGFtb3VudCk6DQogICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSArIGFtb3VudA0KICAgICAgICBwcmludChmInthbW91bnR97JuQIOyeheq4iCDihpIg7J6U7JWhIHtzZWxmLmJhbGFuY2V97JuQIikNCiAgICAgICAgDQogICAgZGVmIHdpdGhkcmF3KHNlbGYsIGFtb3VudCk6DQogICAgICAgIGlmIGFtb3VudCA+IHNlbGYuYmFsYW5jZToNCiAgICAgICAgICAgIHByaW50KCLsi6Ttlokg6rGw67aALlxu7IKs7JygOiDslaHsiJgg7LSI6rO8IikNCiAgICAgICAgZWxzZToNCiAgICAgICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSAtIGFtb3VudA0KICAgICAgICAgICAgcHJpbnQoZiJ7YW1vdW50feybkCDsnbjstpwg4oaSIOyelOyVoSB7c2VsZi5iYWxhbmNlfeybkCIpDQoNCg0KY2hlb2xzb28gPSBBY2NvdW50KCLssqDsiJgiLCAxMDAwKQ0KeWVvbmdodWkgPSBBY2NvdW50KCLsmIHtnawiLCAyMDAwKQ0KDQpjaGVvbHNvby5kZXBvc2l0KDUwMCkNCmNoZW9sc29vLndpdGhkcmF3KDIwMDApDQpjaGVvbHNvby53aXRoZHJhdygzMDApDQoNCnByaW50KCItIiAqIDQwKQ0KDQp5ZW9uZ2h1aS5kZXBvc2l0KDUwMCkNCnllb25naHVpLndpdGhkcmF3KDIwMDApDQp5ZW9uZ2h1aS53aXRoZHJhdygzMDApDQo=", "src/copy.py": "IyDsi6ztmZQg4oCUIOyZnCBiID0gYeuKlCDrs7XsgqzqsIAg7JWE64uQ6rmMPw0KIw0KIyAwMuyepeyXkOyEnCAi67OA7IiY64qUIOqwkuydhCDri7TripQg7IOB7J6Q6rCAIOyVhOuLiOudvCwg6rCS7JeQIOu2meydtOuKlCDsnbTrpoTtkZwi65286rOgIO2WiOyjoC4NCiMgYiA9IGHripQg6rCS7J2EIOuzteyCrO2VmOuKlCDqsowg7JWE64uI6528LCBh6rCAIOqwgOumrO2CpOuNmCDqt7gg66as7Iqk7Yq47JeQIGLrnbzripQg7J2066aE7ZGc66W8IO2VmOuCmCDrjZQg67aZ7J2064qUIOqyg+u/kOyeheuLiOuLpC4NCiMg6re4656Y7IScIOydtOumhOydgCDrkZjsnbTsp4Drp4wg7Iuk7KCcIOumrOyKpO2KuOuKlCDtlZjrgpjsmIjsmpQuDQojIGIuYXBwZW5kKDQp66GcIOq3uCDtlZjrgpjrv5Dsnbgg66as7Iqk7Yq466W8IOqzoOy5mOuptCwg6rCZ7J2AIOqyg+ydhCDrs7Tqs6Ag7J6I642YIGHroZwg7J297Ja064+EIOuLueyXsO2eiCDrsJTrgJAg6rCS7J20IOuCmOyYteuLiOuLpC4NCiMNCiMg7Iir7J6QwrfrrLjsnpDsl7Tsl5DshJwg7J20IO2VqOygleydtCDsl4bripQg7J207Jyg64+EIOqwmeyKteuLiOuLpC4NCiMgeCA9IDM7IHkgPSB4OyB5ID0geSArIDHsnYAgM+ydhCA066GcIOqzoOy5mOuKlCDqsowg7JWE64uI6528IHnqsIANCiMg7IOIIOqwkiA066GcIOydtOumhO2RnOulvCDsmK7quLDripQg6rKD7J206528IHjripQg6re464yA66GcIDPsnbTsl5DsmpQg4oCUIOu2iOuzgOqwneyytOuKlCDslaDstIjsl5Ag6rOg7LmgIOyImOqwgCDsl4bsnLzri4jquYzsmpQuDQojIOq3uOuemOyEnCDsm5Drs7jsnYQg7KeA7YKk66Ck66m0IO2VreyDgSAuY29weSgp66GcIOuzhOqwnOydmCDrpqzsiqTtirjrpbwg66i87KCAIOunjOuTnOuKlCDsirXqtIDsnYQg65Ok7J207IS47JqULg0KDQphID0gWzEsIDIsIDNdDQpiID0gYS5jb3B5KCkgICAgICMg7KeE7KecIOuzteyCrCAo67OE6rCc7J2YIOumrOyKpO2KuCkNCg0KYi5hcHBlbmQoNCkNCnByaW50KGEpICAgICAgICAgICMgWzEsMiwzXSDigJQgYeuKlCDslYjsoIQhDQpwcmludChiKSAgICAgICAgICAjIFsxLDIsMyw0XQ0K", "src/for_dict.py": "c2NvcmVzID0geyLssqDsiJgiOiA5MCwgIuyYge2drCI6IDg1LCAi66+87IiYIjogNzB9DQoNCmZvciBuYW1lLCBzY29yZSBpbiBzY29yZXMuaXRlbXMoKToNCiAgICBwcmludChmIntuYW1lfToge3Njb3JlfeygkCIpDQoNCg0KZm9yIGlkeCwgdmFsdWUgaW4gZW51bWVyYXRlKHNjb3Jlcyk6DQogICAgcHJpbnQoaWR4LCB2YWx1ZSkNCg0KDQpwcmludCgiLSIgKiA0MCkNCg0KZm9yIG5hbWUsIHNjb3JlIGluIHppcChzY29yZXMua2V5cygpLCBzY29yZXMudmFsdWVzKCkpOg0KICAgIHByaW50KGYie25hbWV9OiB7c2NvcmV97KCQIikNCg==", "src/test.txt": "YWJjDQoxMjMNCjQ1Ng0KcXdlDQphc2QNCmVuZA0K"}}</script>
+<script type="application/json" id="nb-config">{"pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "editor": "../editor.js", "files": {"docs/dataset-no-column.csv": "MTk5NyxGb3JkLEUzNTAsImFjLCBhYnMsIG1vb24iLDMwMDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uIiIiLCIiLDQ5MDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uLCBWZXJ5IExhcmdlIiIiLCw1MDAwLjAwDQoxOTk2LEplZXAsR3JhbmQgQ2hlcm9rZWUsIk1VU1QgU0VMTCEgYWlyLCBtb29uIHJvb2YsIGxvYWRlZCIsNDc5OS4wMCI=", "docs/fileio/a-mode.txt": "YWIxMjM0NTZhYmNCbG9ja01hc2sNCmJsb2cNCnB5dGhvbg0Kb3Blbg0KZnVuYw==", "docs/fileio/t1.txt": "YmxvY2sgbWFzayBibG9nDQpweXRob24gb3BlbiBmdW5j", "docs/new-file.txt": "Mbn4wrAgwdkgwNS0z7TZLg0KMrn4wrAgwdkgwNS0z7TZLg0KM7n4wrAgwdkgwNS0z7TZLg0KNLn4wrAgwdkgwNS0z7TZLg0KNbn4wrAgwdkgwNS0z7TZLg0KNrn4wrAgwdkgwNS0z7TZLg0KN7n4wrAgwdkgwNS0z7TZLg0KOLn4wrAgwdkgwNS0z7TZLg0KObn4wrAgwdkgwNS0z7TZLg0KMTC5+MKwIMHZIMDUtM+02S4NCg==", "docs/open-test.txt": "aGkNCg==", "docs/os-mkdir/open-test.txt": "aGkNCg==", "docs/result.csv": "LEEsQixDLEQNCjAsLTAuMTIyNjczLC0xLjE3NTIyNCwtMC4zNzA4MjYsMS45NzIyNTUNCjEsLTAuODQzNzE0LC0wLjYxNDA2OSwtMS44MDMyMzgsLTEuMTE2NTI4DQoyLDAuMTU4NDYyLDAuNzg3MzAxLDAuNzU1ODIzLDAuMjcyMjk0DQozLDAuNjc5MjQ3LDEuMDQ1ODIyLDAuMDM2NDUzLC0wLjQwNDk4Ng0KNCwtMC44MDgzODUsLTEuNzM2MjAxLC0wLjE1NzY4MywtMS44MTE3NDMNCjUsMC42NDQyMjgsMC45NDIzNTMsLTIuMDI4Njg4LC0wLjg3NTA1Mw0KNiwtMC42MTIzMjMsLTAuODYyMDgzLC0wLjYwNjAwNywwLjQ1MzI2NA0KNywxLjYxMDk0NiwtMC45ODE2NDAsMC4xMjkxMzIsMS4wODg1NDINCjgsMC41MjA5MTUsLTEuMDA5NzA1LDAuNDMzOTgwLDAuMDc4NTA3DQo5LC0xLjQ5OTE3OCwwLjg4NjIzNCwtMi4xNjgyNjcsLTIuMjE5NjAzDQo=", "docs/result2.csv": "LEEsQixDLEQNCjAsLTEuNDE2MzgwMjA3NDE0NTk5MiwwLjA4MDY3OTUxNjgxMDc2NTU3LC0wLjE1OTA5ODY3NDY1MDE3NzI0LDAuMDMwNTc1MjIwMDYxNzg5MzU1DQoxLDIuMjM4NjA1NDA0ODM3MjYzLDAuNzExNDUwMjU3NzM4OTE2LDAuMjQzODI1MzE0MTM0MTg0MSwwLjE0MjMzOTY3NTIzNzYzMzYNCjIsLTEuMjg3OTYzNDc1MjMxNjAyMywwLjIwNzQ5ODc2NzY2NjMwOTQ1LC0xLjc1MjA4MTEwNTUwMjI1MjMsLTIuMDI1OTAyODk2NjEzMDY5DQozLC0wLjQ4NDgzMzQ5MTQ0MTQ4NzMsLTAuNjY1OTg1MjA5NjM3MDU0NywtMi40MjcyMTQ3NjA4ODY4NDMsLTAuMDM2OTg4MDU0NTkzNjczMDA2DQo0LC0wLjc4NzI5ODcxNTE1NzI0NTQsLTAuMTc2NTQyMTcxMTc0NjU5MDMsLTAuMDUxMjEzODQwNjAwMzU5MTksLTAuMzQ2ODk3ODQ4MTE5ODM4OA0KNSwtMC42ODgyNDg5NTc3NjYzNTkyLDAuNTk0MDk4NDUyMzgwOTk3MSwtMC45MTYyMDkwMjIxODk5OTEsLTEuMDY4MDg0MDMyMDMzMzIzNg0KNiwxLjY0NzY1MjM2MjczMTAyNSwwLjAxMTg5MDkxNDU4MDkyMjIsMC4yNDk5MTUzMDUzNjQ1OTg3NCwwLjc5Nzg5NTI5MTk4MDY2OTINCjcsLTAuNjc3OTgxOTI5NTE2NzkyOCwwLjc4ODgyNjIzODg2NTk3MTgsLTEuMDg2NDA1OTMzNDY0NDUxLDEuMTU2NjY4NTE0NjU0OTk0Mg0KOCwtMS4wNTU4NjE5MDE2NjE3OSwxLjU3MDQyODE1OTUxOTg4NzIsMC40ODcwODg5NjYyNTY4MzcsMS4xNzAyNDExOTQwMDcwMjI4DQo5LC0wLjkwNDA2NDEzNzEzMDI2NTUsMC4zNDExNjUzNjMyMTgyMzUyNiwtMC43NzA0NTQyMzg4MDIwMTQ4LC0wLjAwNTU5OTU4Mzk5MTg2Nzk3NA0K", "docs/utf-8.txt": "MeuyiOynuCDspITsnoXri4jri6QuDQoy67KI7Ke4IOykhOyeheuLiOuLpC4NCjPrsojsp7gg7KSE7J6F64uI64ukLg0KNOuyiOynuCDspITsnoXri4jri6QuDQo167KI7Ke4IOykhOyeheuLiOuLpC4NCjbrsojsp7gg7KSE7J6F64uI64ukLg0KN+uyiOynuCDspITsnoXri4jri6QuDQo467KI7Ke4IOykhOyeheuLiOuLpC4NCjnrsojsp7gg7KSE7J6F64uI64ukLg0KMTDrsojsp7gg7KSE7J6F64uI64ukLg0K", "src/account.py": "Y2xhc3MgQWNjb3VudDoNCiAgICBkZWYgX19pbml0X18oc2VsZiwgb3duZXIsIGJhbGFuY2UgPSAwKToNCiAgICAgICAgc2VsZi5vd25lciA9IG93bmVyDQogICAgICAgIHNlbGYuYmFsYW5jZSA9IGJhbGFuY2UNCg0KICAgIGRlZiBkZXBvc2l0KHNlbGYsIGFtb3VudCk6DQogICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSArIGFtb3VudA0KICAgICAgICBwcmludChmInthbW91bnR97JuQIOyeheq4iCDihpIg7J6U7JWhIHtzZWxmLmJhbGFuY2V97JuQIikNCiAgICAgICAgDQogICAgZGVmIHdpdGhkcmF3KHNlbGYsIGFtb3VudCk6DQogICAgICAgIGlmIGFtb3VudCA+IHNlbGYuYmFsYW5jZToNCiAgICAgICAgICAgIHByaW50KCLsi6Ttlokg6rGw67aALlxu7IKs7JygOiDslaHsiJgg7LSI6rO8IikNCiAgICAgICAgZWxzZToNCiAgICAgICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSAtIGFtb3VudA0KICAgICAgICAgICAgcHJpbnQoZiJ7YW1vdW50feybkCDsnbjstpwg4oaSIOyelOyVoSB7c2VsZi5iYWxhbmNlfeybkCIpDQoNCg0KY2hlb2xzb28gPSBBY2NvdW50KCLssqDsiJgiLCAxMDAwKQ0KeWVvbmdodWkgPSBBY2NvdW50KCLsmIHtnawiLCAyMDAwKQ0KDQpjaGVvbHNvby5kZXBvc2l0KDUwMCkNCmNoZW9sc29vLndpdGhkcmF3KDIwMDApDQpjaGVvbHNvby53aXRoZHJhdygzMDApDQoNCnByaW50KCItIiAqIDQwKQ0KDQp5ZW9uZ2h1aS5kZXBvc2l0KDUwMCkNCnllb25naHVpLndpdGhkcmF3KDIwMDApDQp5ZW9uZ2h1aS53aXRoZHJhdygzMDApDQo=", "src/for_dict.py": "c2NvcmVzID0geyLssqDsiJgiOiA5MCwgIuyYge2drCI6IDg1LCAi66+87IiYIjogNzB9DQoNCmZvciBuYW1lLCBzY29yZSBpbiBzY29yZXMuaXRlbXMoKToNCiAgICBwcmludChmIntuYW1lfToge3Njb3JlfeygkCIpDQoNCg0KZm9yIGlkeCwgdmFsdWUgaW4gZW51bWVyYXRlKHNjb3Jlcyk6DQogICAgcHJpbnQoaWR4LCB2YWx1ZSkNCg0KDQpwcmludCgiLSIgKiA0MCkNCg0KZm9yIG5hbWUsIHNjb3JlIGluIHppcChzY29yZXMua2V5cygpLCBzY29yZXMudmFsdWVzKCkpOg0KICAgIHByaW50KGYie25hbWV9OiB7c2NvcmV97KCQIikNCg==", "src/test.txt": "YWJjDQoxMjMNCjQ1Ng0KcXdlDQphc2QNCmVuZA0K"}, "why": {"bits32": "브라우저의 Python은 32비트(WebAssembly)라서 id(), hash(), sys.getsizeof()의 값과 정수 배열의 dtype 표시가 다릅니다.", "docs": "help()가 찍는 글은 Python의 판과 설치된 자리에 따라 다릅니다. 브라우저는 Python 3.14.2입니다.", "stack": "호출의 깊이(inspect.stack())가 Jupyter 커널과 달라서 들여쓰기가 다릅니다.", "zlib": "압축 라이브러리(zlib)의 판이 달라서 압축된 바이트가 다릅니다.", "argv": "실행 인자(sys.argv)가 Jupyter 커널의 것과 다릅니다.", "path": "작업 폴더가 브라우저 안의 사본입니다.", "names": "브라우저의 커널이 만든 이름과 함수(input)가 보입니다.", "each_run": "실행할 때마다 바뀌는 값(시각, 걸린 시간, 난수, 문자열의 hash, 집합의 순서)입니다."}}</script>
 <script type="text/plain" id="nb-worker">// The notebook pages' Web Worker: Pyodide with the page kernel (nb/kernel.py). The page makes it from this text as a
 // blob module worker only when the reader asks for a run, so nothing loads before that. A module worker, because
 // Pyodide 314 loads only as an ES module (its pyodide.js stops in a classic worker: "Classic web workers are not
-// supported", seen in headless Edge on 2026-12-15).
+// supported", seen in headless Edge on 2026-12-15). One worker serves one notebook state; the page ends it and makes
+// a new one for the next.
 //
 // In:  {type:'init', url, kernel}            load Pyodide from url, then IPython, then run the kernel source
-//      {type:'start', serial, files}         a fresh notebook state in /home/pyodide/nb<serial>/{docs,src};
+//      {type:'start', files}                 the notebook's folders /home/pyodide/nb/{docs,src};
 //                                            files: {path: base64 of the file's bytes}
 //      {type:'run', id, code, lines}         run one cell; lines answer input()
-// Out: {type:'status', text}  {type:'ready', version, python}  {type:'started', serial}
+//      {type:'answer', text}                 the reader's answer to an 'ask'
+// Out: {type:'status', names} (packages being loaded)  {type:'ready', version, python}  {type:'started'}
 //      {type:'stream', id, name, text}  {type:'result'|'display'|'clear'|'error', id, payload (JSON text)}
-//      {type:'done', id, payload}  {type:'fail', id, text}
+//      {type:'cut', id}  {type:'ask', id} (input() waits for an answer)  {type:'done', id, payload}
+//      {type:'fail', id, text}
+
+// What a running cell sends to the page. Python runs in one go, so a cell that prints without end would bury the page
+// in messages and freeze it: print(i) 100,000 times stopped it for 11 seconds (2026-12-22), and an endless loop for
+// good. So printed text is sent at once only up to BURST messages in a WINDOW, then joined until the next one; a cell
+// sends at most TEXT characters and PICTURES pictures (then one 'cut'); and more than RICH outputs in a second wait.
+const TEXT = 200000;
+const PICTURES = 50;
+const BURST = 100;
+const WINDOW = 50; // ms
+const RICH = 100;
+
+function makeOutbox(post, now) {
+  let id = null;
+  let room = 0;
+  let pictures = 0;
+  let cut = false;
+  let held = null;
+  let opened = 0;
+  let sent = 0;
+  let second = 0;
+  let rich = 0;
+
+  function flush() {
+    if (!held) return;
+    const h = held;
+    held = null;
+    post({ type: 'stream', id, name: h.name, text: h.text });
+  }
+  function full() {
+    if (cut) return;
+    cut = true;
+    flush();
+    post({ type: 'cut', id });
+  }
+  function refill() {
+    room = TEXT;
+    pictures = PICTURES;
+    cut = false;
+  }
+  function pace() {
+    if (now() - second > 1000) { second = now(); rich = 0; }
+    rich += 1;
+    if (rich <= RICH) return;
+    while (now() - second <= 1000) { /* let the page catch up */ }
+    second = now();
+    rich = 1;
+  }
+  return {
+    open(cell) { id = cell; held = null; refill(); },
+    close() { flush(); id = null; },
+    ask() { flush(); post({ type: 'ask', id }); },
+    stream(name, text) {
+      if (id === null || cut || !text) return;
+      const over = text.length > room;
+      const part = over ? text.slice(0, room) : text;
+      room -= part.length;
+      if (held && held.name !== name) flush();
+      if (held) held.text += part;
+      else held = { name, text: part };
+      if (now() - opened > WINDOW) { opened = now(); sent = 0; }
+      if (sent < BURST) { sent += 1; flush(); }
+      if (over) full();
+    },
+    rich(type, payload) {
+      if (id === null) return;
+      flush();
+      if (type === 'clear') { refill(); pace(); post({ type, id, payload }); return; }
+      if (type !== 'error') {
+        if (cut) return;
+        const picture = payload.includes('"image/png"');
+        if (picture ? pictures < 1 : payload.length > room) { full(); return; }
+        if (picture) pictures -= 1;
+        else room -= payload.length;
+        pace();
+      }
+      post({ type, id, payload });
+    }
+  };
+}
+
+const outbox = makeOutbox((m) => self.postMessage(m), () => performance.now());
+// Where the browser can hold a running WebAssembly function (JS Promise Integration), a cell may wait: input() asks the
+// reader, asyncio.run() and a top-level await work. Elsewhere a cell runs in one go.
+const CAN_WAIT = typeof WebAssembly === 'object' && ('Suspending' in WebAssembly || 'Suspender' in WebAssembly);
 let py = null;
 let ns = null;
-let current = null;
+let loaded = false;
+let answered = null; // gives input() the reader's answer
 const decoders = {};
 
 function sink(name) {
   decoders[name] = new TextDecoder();
   return {
     write(buf) {
-      const text = decoders[name].decode(buf, { stream: true });
-      if (text) self.postMessage({ type: 'stream', id: current, name, text });
+      outbox.stream(name, decoders[name].decode(buf, { stream: true }));
       return buf.length;
     },
     isatty: false
@@ -3375,26 +3470,39 @@ function sink(name) {
 
 function loading(m) {
   const names = String(m).match(/Loading ([^\s,]+(?:, [^\s,]+)*)/);
-  if (names) self.postMessage({ type: 'status', text: 'packages', names: names[1] });
+  if (names) self.postMessage({ type: 'status', names: names[1] });
 }
 
+// A package that cannot be fetched would only show as a ModuleNotFoundError of the cell: keep what Pyodide says of it.
+let troubles = [];
+const LOAD = { messageCallback: loading, errorCallback: (m) => troubles.push(String(m)) };
+
 async function init(m) {
-  self.postMessage({ type: 'status', text: 'pyodide' });
+  // A viewer may forbid WebAssembly or keep the worker from the server. loadPyodide() says neither: it waits for ever
+  // (seen on 2026-12-22 under two content security policies). So try both first; what still goes wrong while loading
+  // reaches the page through 'unhandledrejection' below.
+  new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+  const lock = await fetch(m.url + 'pyodide-lock.json');
+  if (!lock.ok) throw new Error(m.url + ': ' + lock.status);
   const mod = await import(m.url + 'pyodide.mjs');
   py = await mod.loadPyodide({ indexURL: m.url });
   py.setStdout(sink('stdout'));
   py.setStderr(sink('stderr'));
-  self.postMessage({ type: 'status', text: 'packages', names: 'ipython' });
-  await py.loadPackage(['ipython'], { messageCallback: loading });
+  py.setStdin({ error: true });
+  self.postMessage({ type: 'status', names: 'ipython' });
+  await py.loadPackage(['ipython'], LOAD);
+  if (troubles.length) throw new Error(troubles[0]);
   ns = py.globals.get('dict')();
-  ns.set('emit', (kind, json) => { self.postMessage({ type: kind, id: current, payload: json }); });
+  ns.set('emit', (kind, json) => outbox.rich(kind, json));
+  ns.set('ask_page', () => new Promise((resolve) => { answered = resolve; outbox.ask(); }));
   py.runPython(m.kernel, { globals: ns });
   const python = py.runPython('import sys; sys.version.split()[0]');
+  loaded = true;
   self.postMessage({ type: 'ready', version: py.version, python });
 }
 
 function start(m) {
-  const root = '/home/pyodide/nb' + m.serial;
+  const root = '/home/pyodide/nb';
   py.FS.mkdirTree(root + '/docs');
   py.FS.mkdirTree(root + '/src');
   for (const path of Object.keys(m.files)) {
@@ -3408,73 +3516,85 @@ function start(m) {
   const startFn = ns.get('start');
   startFn(root + '/docs', root + '/src');
   startFn.destroy();
-  self.postMessage({ type: 'started', serial: m.serial });
+  self.postMessage({ type: 'started' });
 }
 
 async function run(m) {
-  current = m.id;
   const sourceOf = ns.get('source_of');
   const source = sourceOf(m.code);
   sourceOf.destroy();
-  await py.loadPackagesFromImports(source, { messageCallback: loading });
-  if (/\bzoneinfo\b/.test(m.code)) await py.loadPackage(['tzdata'], { messageCallback: loading });
+  troubles = [];
+  await py.loadPackagesFromImports(source, LOAD);
+  if (/\bzoneinfo\b/.test(m.code)) await py.loadPackage(['tzdata'], LOAD);
+  outbox.open(m.id);
+  if (troubles.length) outbox.stream('stderr', troubles.join('\n') + '\n');
   const lines = py.toPy(m.lines);
   const runFn = ns.get('run');
-  const result = runFn(m.code, lines);
+  const result = CAN_WAIT ? await runFn.callPromising(m.code, lines) : runFn(m.code, lines);
   runFn.destroy();
   lines.destroy();
-  for (const name of ['stdout', 'stderr']) {
-    const rest = decoders[name].decode();
-    if (rest) self.postMessage({ type: 'stream', id: m.id, name, text: rest });
-  }
-  current = null;
+  for (const name of ['stdout', 'stderr']) outbox.stream(name, decoders[name].decode());
+  outbox.close();
   self.postMessage({ type: 'done', id: m.id, payload: result });
 }
 
+function failed(err, id) {
+  outbox.close();
+  self.postMessage({ type: 'fail', id: id === undefined ? null : id, text: String((err && err.message) || err) });
+}
+
+self.addEventListener('unhandledrejection', (e) => {
+  if (loaded) return;
+  e.preventDefault();
+  failed(e.reason);
+});
+
 self.onmessage = (e) => {
   const m = e.data;
+  if (m.type === 'answer') {
+    if (answered) { const give = answered; answered = null; give(m.text); }
+    return;
+  }
   let job;
   if (m.type === 'init') job = init(m);
   else if (m.type === 'start') job = Promise.resolve().then(() => start(m));
   else job = run(m);
-  job.catch((err) => {
-    current = null;
-    self.postMessage({ type: 'fail', id: m.id === undefined ? null : m.id, text: String((err && err.message) || err) });
-  });
+  job.catch((err) => failed(err, m.id));
 };
 </script>
 <script type="text/plain" id="nb-kernel">"""The notebook pages' browser kernel: IPython inside Pyodide, run by nb/worker.js in a Web Worker.
 
 Every output goes to the page through emit(kind, json), a function the worker puts into this namespace before it
 runs this file: "result" (Out[n] of the last expression), "display" (display() and Matplotlib figures), "clear",
-"error" (the traceback). Printed text reaches the page through Pyodide's stdout and stderr handlers. input() is
-answered from the lines the reader typed for the cell. A notebook starts in a fresh state (start()): an empty
-namespace, In [1] next, its own copy of the data files as the working folder, ../src on sys.path, as the learner's
-kernel had it in the exercise repository.
+"error" (the traceback). Printed text reaches the page through Pyodide's stdout and stderr handlers. input() takes
+the lines the reader typed for the cell and then asks on the page (ask_page(), the worker's too). The page starts a
+new interpreter for every fresh state, so one process serves one notebook, as in Jupyter: In [1] first, a copy of the
+data files as the working folder and ../src on sys.path (start()), as the learner's kernel had it in the exercise
+repository.
 """
 
 import base64
 import builtins
+import contextlib
 import json
 import os
 import sys
 
 os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
 
-from IPython.core.displayhook import DisplayHook  # noqa: E402
-from IPython.core.displaypub import DisplayPublisher  # noqa: E402
-from IPython.core.interactiveshell import InteractiveShell  # noqa: E402
-from traitlets.config import Config  # noqa: E402
+from IPython.core.displayhook import DisplayHook
+from IPython.core.displaypub import DisplayPublisher
+from IPython.core.interactiveshell import InteractiveShell
+from pyodide.ffi import can_run_sync, run_sync
+from traitlets.config import Config
 
 KEEP = ("text/plain", "text/html", "image/png")
 
 
 def _flush():
     for stream in (sys.stdout, sys.stderr):
-        try:
+        with contextlib.suppress(AttributeError, OSError, ValueError):
             stream.flush()
-        except (AttributeError, OSError, ValueError):
-            pass
 
 
 def _bundle(data):
@@ -3521,22 +3641,32 @@ class PageShell(InteractiveShell):
         _send("error", {"ename": getattr(etype, "__name__", str(etype)), "evalue": str(evalue),
                         "traceback": list(stb)})
 
+    def ask_exit(self):
+        """exit() and quit(), which end a Jupyter kernel."""
+        print("exit() and quit() do nothing here: the page has its own stop button")
+
 
 config = Config()
 config.HistoryManager.hist_file = ":memory:"
 shell = PageShell.instance(config=config, displayhook_class=PageDisplayHook, display_pub_class=PageDisplayPublisher)
 answers = []
-folders = []
+asked = {"short": False}
 
 
 def page_input(prompt=""):
-    """input() answered from the lines the reader typed for this cell, echoed as a notebook shows it."""
+    """input(): the next line the reader typed for this cell, then the reader's answer while the cell waits (in a
+    browser that can hold a running cell, WebAssembly stack switching), echoed as a notebook shows it."""
     prompt = str(prompt)
     print(prompt, end="")
-    if not answers:
+    if answers:
+        answer = answers.pop(0)
+    elif can_run_sync():
+        _flush()
+        answer = str(run_sync(ask_page()))  # noqa: F821 - put into the namespace by the worker
+    else:
         print()
+        asked["short"] = True
         raise EOFError("no input left: add a line to the input box of this cell")
-    answer = answers.pop(0)
     print(answer)
     return answer
 
@@ -3545,22 +3675,9 @@ builtins.input = page_input
 
 
 def start(docs, src):
-    """A fresh state for one notebook: an empty namespace, In [1] next, the copy's docs/ as the working folder."""
-    shell.reset(new_session=True)
-    shell.execution_count = 1
-    for folder in folders:  # the modules of an earlier copy (src/account.py and the like)
-        for name, module in list(sys.modules.items()):
-            if str(getattr(module, "__file__", "") or "").startswith(folder):
-                del sys.modules[name]
-        if folder in sys.path:
-            sys.path.remove(folder)
-    folders[:] = [src, docs]
-    plt = sys.modules.get("matplotlib.pyplot")
-    if plt is not None:
-        plt.close("all")
+    """The notebook's folders: the copy's docs/ is the working folder, its src/ the last entry of sys.path."""
     os.chdir(docs)
     sys.path.append(src)
-    return shell.execution_count
 
 
 def source_of(code):
@@ -3571,21 +3688,20 @@ def source_of(code):
 def run(code, lines):
     """Run one cell like Jupyter does; the answers for input() are the given lines."""
     answers[:] = [str(x) for x in lines]
+    asked["short"] = False
     count = shell.execution_count
     result = shell.run_cell(code, store_history=True)
     _flush()
-    return json.dumps({"count": count, "ok": bool(result.success), "left": len(answers)})
+    return json.dumps({"count": count, "ok": bool(result.success), "short": asked["short"]})
 </script>
 <script>// Pure helpers of the notebook pages' runner: turning the kernel's messages into HTML, the answers for input(), the
-// packages a cell needs. No DOM: test_notebooks.js loads this file in Node. The page inlines it before runner.js.
+// cells to skip. No DOM: test_notebooks.js loads this file in Node. The page inlines it before runner.js.
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.NBPure = api;
 })(this, function () {
   'use strict';
-
-  var MAX_LIVE = 200000; // characters of live output kept per cell
 
   // Text content: &, < and > escaped, as the build's esc() does (SP/midterm/build.py), so the two give the same HTML.
   function esc(s) {
@@ -3755,19 +3871,6 @@ def run(code, lines):
     return s.split('\n');
   }
 
-  // Packages that Pyodide's import scan does not find: zoneinfo needs the time zone data.
-  function extraPackages(code) {
-    return /\bzoneinfo\b/.test(code) ? ['tzdata'] : [];
-  }
-
-  // Keep at most MAX_LIVE characters of a cell's live text; returns the text to add and whether it was cut.
-  function capText(used, text, limit) {
-    var max = limit === undefined ? MAX_LIVE : limit;
-    if (used >= max) return { text: '', cut: true };
-    if (used + text.length <= max) return { text: text, cut: false };
-    return { text: text.slice(0, max - used), cut: true };
-  }
-
   // A cell that the browser cannot run as the learner ran it: the reason shown instead of running it.
   function skipReason(code) {
     if (/\burlopen\(|\brequests\.get\(/.test(code)) return 'network';
@@ -3775,20 +3878,20 @@ def run(code, lines):
   }
 
   return {
-    MAX_LIVE: MAX_LIVE, esc: esc, escAttr: escAttr, decodeEntities: decodeEntities, stripAnsi: stripAnsi,
+    esc: esc, escAttr: escAttr, decodeEntities: decodeEntities, stripAnsi: stripAnsi,
     ansiToHtml: ansiToHtml, applyCR: applyCR, sanitizeTable: sanitizeTable, pickMime: pickMime,
-    renderOutput: renderOutput, inputLines: inputLines, extraPackages: extraPackages, capText: capText,
-    skipReason: skipReason
+    renderOutput: renderOutput, inputLines: inputLines, skipReason: skipReason
   };
 });
 
 // The notebook pages' runner. Nothing loads until the reader presses 「실행 준비」 or 「처음부터 모두 실행」 on a
 // notebook: then a module Web Worker made from the text of #nb-worker loads Pyodide from jsDelivr (version pinned in
-// #nb-config) and runs the kernel of #nb-kernel. One notebook holds the Python state at a time; preparing another
-// notebook starts it afresh. The cell tools (실행, 고치기, 원래대로, the answers for input()) and the live output area
-// are made here when a notebook is prepared, so the page itself carries none of them. 「고치기」 turns a cell into a
-// text box; the site's code editor (../editor.js) is loaded on the first 「고치기」 and attaches to that box, and
-// without it the plain box stays. Uses NBPure (nb/pure.js).
+// #nb-config) and runs the kernel of #nb-kernel. One notebook holds the Python state at a time, and every new state is
+// a new interpreter (a new worker), as in Jupyter: modules, plot styles and settings of the last run are gone. The cell
+// tools (실행, 고치기, 원래대로, the answers for input()) and the live output area are made here when a notebook is
+// prepared, so the page itself carries none of them. 「고치기」 turns a cell into a text box; the site's code editor
+// (../editor.js) is loaded on the first 「고치기」 and attaches to that box, and without it the plain box stays.
+// Uses NBPure (nb/pure.js).
 (function () {
   'use strict';
   var P = window.NBPure;
@@ -3797,37 +3900,68 @@ def run(code, lines):
   var cfg = JSON.parse(cfgEl.textContent);
   var workerText = document.getElementById('nb-worker').textContent;
   var kernelText = document.getElementById('nb-kernel').textContent;
+  var DRAW = 40; // ms between two drawings of a cell's printed text
+  var LONG = 700; // ms after which a running cell's button becomes 멈추기 (a double click on 실행 must not stop it)
   var MSG = {
-    pyodide: 'Pyodide를 불러옵니다. 처음에는 수십 MB를 받아서 시간이 걸립니다.',
+    pyodide: 'Pyodide를 불러옵니다. 처음에는 약 9MB를 받습니다.',
+    restart: 'Python을 새로 시작합니다. 몇 초 걸립니다.',
     packages: '패키지를 불러옵니다: ',
     started: '이 노트북을 새 상태로 준비했습니다. ',
     stopped: '멈췄습니다. Python 상태는 지웠습니다. 다시 돌리려면 「실행 준비」를 누릅니다.',
     other: '다른 노트북을 준비해서 이 노트북의 Python 상태는 지웠습니다.',
-    fail: '브라우저 실행을 준비하지 못했습니다: ',
-    failHint: '이 브라우저나 보기 창이 Pyodide를 받지 못하게 막았을 수 있습니다. 노트북 안내 페이지의 「내 컴퓨터에서 돌리기」대로 '
-      + '돌릴 수도 있습니다.',
+    fail: '브라우저 실행을 준비하지 못했습니다. 인터넷이 끊겼거나, 이 브라우저나 보기 창이 Pyodide를 막았을 수 있습니다. 노트북 안내 '
+      + '페이지의 「내 컴퓨터에서 돌리기」대로 돌릴 수도 있습니다. 까닭: ',
     broke: '브라우저의 Python이 멈췄습니다: ',
     running: '실행 중입니다. ',
-    network: '네트워크를 쓰는 셀이라 브라우저에서는 돌리지 않습니다. 저장된 출력은 학습자가 돌린 결과입니다.'
+    cut: '출력이 길어서 여기까지만 보입니다.',
+    stoppedCell: '이 셀을 돌리다 멈췄습니다.',
+    asks: '셀이 input()의 답을 기다립니다. 셀 아래 칸에 적습니다.',
+    answers: 'input()에 줄 답 (한 줄에 하나, 위에서부터 차례로 씁니다',
+    answersAsk: '. 모자라면 셀이 돌다가 묻습니다',
+    network: '네트워크를 쓰는 셀이라 브라우저에서는 돌리지 않습니다. 저장된 출력은 학습자가 돌린 결과입니다.',
+    why: '저장된 출력과 다른 까닭: '
   };
 
+  // The same test as in nb/worker.js: a running cell can wait for the reader.
+  var canWait = typeof WebAssembly === 'object' && ('Suspending' in WebAssembly || 'Suspender' in WebAssembly);
   var worker = null;
+  var workerUrl = '';
   var version = '';
   var phase = 'off'; // off, loading, ready, failed
-  var active = null; // the notebook section whose state the kernel holds
+  var used = false; // the interpreter has held a notebook: the next state needs a new one
+  var active = null; // the notebook section whose state the interpreter holds
   var busy = null; // the section that is preparing or running
-  var serial = 0;
   var nextId = 1;
-  var waiting = null; // {id, cell, resolve} of the running cell
+  var waiting = null; // {id, cell, resolve, long, timer} of the running cell
   var readyWaiters = [];
   var startWaiter = null;
   var stopFlag = false;
   var editorState = 'none';
 
   function sections() { return [].slice.call(document.querySelectorAll('section.nb')); }
+  function cellsOf(sec) { return [].slice.call(sec.querySelectorAll('.cell.code')); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  // ---- buttons and status
   function status(section, text) {
     var s = section && section.querySelector('.nbrun .st');
     if (s) s.textContent = text;
+  }
+
+  // A cell's button: 실행, or 멈추기 once the cell has run for a while.
+  function setRun(cell) {
+    var b = cell.querySelector('.ctools .run');
+    if (!b) return;
+    var running = !!waiting && waiting.cell === cell;
+    var stoppable = running && waiting.long;
+    b.setAttribute('data-act', stoppable ? 'stop' : 'run');
+    b.textContent = stoppable ? '멈추기' : '실행';
+    b.disabled = stoppable ? false : !!busy || cell.hasAttribute('data-skip');
   }
   function setButtons() {
     sections().forEach(function (sec) {
@@ -3836,24 +3970,20 @@ def run(code, lines):
       bar.querySelector('[data-act="prepare"]').disabled = !!busy;
       bar.querySelector('[data-act="all"]').disabled = !!busy;
       bar.querySelector('[data-act="stop"]').disabled = busy !== sec && active !== sec;
-      var on = active === sec;
-      sec.querySelectorAll('.ctools').forEach(function (t) {
-        t.hidden = !on;
-        var run = t.querySelector('[data-act="run"]');
-        if (run) run.disabled = !!busy || t.closest('.cell').hasAttribute('data-skip');
+      cellsOf(sec).forEach(function (cell) {
+        var tools = cell.querySelector('.ctools');
+        if (!tools) return;
+        tools.hidden = active !== sec && busy !== sec;
+        setRun(cell);
       });
     });
   }
 
-  sections().forEach(function (sec) {
-    var bar = sec.querySelector('.nbrun');
-    if (bar) bar.hidden = false;
-  });
-
+  // ---- the worker
   function onMessage(e) {
     var m = e.data;
     if (m.type === 'status') {
-      status(busy, m.text === 'packages' ? MSG.packages + (m.names || '') : MSG.pyodide);
+      status(busy, MSG.packages + m.names);
       return;
     }
     if (m.type === 'ready') {
@@ -3872,40 +4002,56 @@ def run(code, lines):
     }
     if (!waiting || m.id !== waiting.id) return;
     var cell = waiting.cell;
-    if (m.type === 'done' || m.type === 'fail') {
-      var w = waiting;
-      waiting = null;
-      var res = m.type === 'done' ? JSON.parse(m.payload) : { ok: false, failed: m.text };
-      if (m.type === 'fail') appendHtml(cell, '<pre class="o err">' + P.esc(m.text) + '</pre>');
-      w.resolve(res);
-      return;
-    }
-    if (m.type === 'stream') { appendStream(cell, m.name, m.text); return; }
-    var payload = JSON.parse(m.payload);
-    if (m.type === 'clear') { liveBody(cell).innerHTML = ''; cell._stream = null; return; }
-    appendHtml(cell, P.renderOutput(m.type, payload));
+    if (m.type === 'done') finish(JSON.parse(m.payload));
+    else if (m.type === 'fail') {
+      appendHtml(cell, '<pre class="o err">' + P.esc(m.text) + '</pre>');
+      finish({ ok: false });
+    } else if (m.type === 'ask') askReader(cell);
+    else if (m.type === 'stream') appendStream(cell, m.name, m.text);
+    else if (m.type === 'cut') appendHtml(cell, '<p class="note">' + MSG.cut + '</p>');
+    else if (m.type === 'clear') clearLater(cell, JSON.parse(m.payload).wait);
+    else appendHtml(cell, P.renderOutput(m.type, JSON.parse(m.payload)));
+  }
+
+  function finish(result) {
+    var w = waiting;
+    waiting = null;
+    clearTimeout(w.timer);
+    draw(w.cell);
+    var form = w.cell.querySelector('.ask');
+    if (form) form.remove();
+    w.resolve(result);
+  }
+
+  function dropWorker() {
+    if (worker) worker.terminate();
+    worker = null;
+    phase = 'off';
+    used = false;
+  }
+
+  function rejectWaiters(text) {
+    readyWaiters.splice(0).forEach(function (w) { w.reject(new Error(text)); });
+    if (startWaiter) { var s = startWaiter; startWaiter = null; s.reject(new Error(text)); }
   }
 
   // The worker could not load or died: every waiter learns why, and the notebook that held the state shows it.
   function fail(text) {
+    dropWorker();
     phase = 'failed';
-    if (worker) worker.terminate();
-    worker = null;
-    readyWaiters.splice(0).forEach(function (w) { w.reject(new Error(text)); });
-    if (startWaiter) { var s = startWaiter; startWaiter = null; s.reject(new Error(text)); }
-    if (waiting) {
-      var w = waiting;
-      waiting = null;
-      appendHtml(w.cell, '<pre class="o err">' + P.esc(text) + '</pre>');
-      w.resolve({ ok: false, failed: text });
-    }
-    if (active) {
-      active.setAttribute('data-state', 'failed');
-      status(active, MSG.broke + text);
-      active = null;
-    }
     stopFlag = true;
+    var sec = active;
+    active = null;
     busy = null;
+    rejectWaiters(text);
+    if (waiting) {
+      appendHtml(waiting.cell, '<pre class="o err">' + P.esc(text) + '</pre>');
+      finish({ ok: false });
+    }
+    if (sec) {
+      sec.setAttribute('data-state', 'failed');
+      status(sec, MSG.broke + text);
+    }
     setButtons();
   }
 
@@ -3915,33 +4061,43 @@ def run(code, lines):
       readyWaiters.push({ resolve: resolve, reject: reject });
       if (phase === 'loading') return;
       phase = 'loading';
-      var url = URL.createObjectURL(new Blob([workerText], { type: 'text/javascript' }));
       try {
-        worker = new Worker(url, { type: 'module' });
+        if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([workerText], { type: 'text/javascript' }));
+        worker = new Worker(workerUrl, { type: 'module' });
       } catch (err) {
         fail(String(err && err.message || err));
         return;
       }
-      worker.onmessage = onMessage;
-      worker.onerror = function (ev) { ev.preventDefault(); fail(ev.message || 'worker error'); };
+      var mine = worker;
+      worker.onmessage = function (e) { if (worker === mine) onMessage(e); };
+      worker.onerror = function (ev) {
+        ev.preventDefault();
+        if (worker === mine) fail(ev.message || 'worker error');
+      };
       worker.postMessage({ type: 'init', url: cfg.pyodide, kernel: kernelText });
     });
   }
 
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text) e.textContent = text;
-    return e;
+  // ---- a cell's tools and its live output
+  function answersBox(cell, answers) {
+    if (cell.querySelector('textarea.answers')) return;
+    var label = el('label', '', MSG.answers + (canWait ? MSG.answersAsk : '') + ')');
+    var box = el('textarea', 'answers');
+    box.rows = Math.max(2, Math.min(8, answers.length + 1));
+    box.setAttribute('spellcheck', 'false');
+    box.value = answers.join('\n');
+    box.defaultValue = box.value;
+    label.appendChild(box);
+    cell.querySelector('.ctools').appendChild(label);
   }
 
-  // The tools and the live area of one code cell, made once. The reset button gets its own listener here, before
-  // the editor can attach to the cell (the editor reads the box after a click on .reset-btn, in a microtask).
+  // Made once. The reset button gets its own listener here, before the editor can attach to the cell (the editor
+  // reads the box after a click on .reset-btn, in a microtask).
   function equip(cell) {
     if (cell.querySelector('.ctools')) return;
     var tools = el('div', 'ctools');
     tools.hidden = true;
-    var run = el('button', '', '실행');
+    var run = el('button', 'run', '실행');
     run.type = 'button';
     run.setAttribute('data-act', 'run');
     var editB = el('button', '', '고치기');
@@ -3954,54 +4110,115 @@ def run(code, lines):
     tools.appendChild(editB);
     tools.appendChild(resetB);
     if (cell.hasAttribute('data-skip')) tools.appendChild(el('span', 'note', MSG.network));
-    if (cell.hasAttribute('data-answers')) {
-      var answers = [];
-      try { answers = JSON.parse(cell.getAttribute('data-answers')); } catch (err) { answers = []; }
-      var label = el('label', '', 'input()에 줄 답 (한 줄에 하나, 위에서부터 차례로 씁니다)');
-      var box = el('textarea', 'answers');
-      box.rows = Math.max(2, Math.min(8, answers.length + 1));
-      box.setAttribute('spellcheck', 'false');
-      box.value = answers.join('\n');
-      box.defaultValue = box.value;
-      label.appendChild(box);
-      tools.appendChild(label);
-    }
     var live = el('div', 'live');
     live.hidden = true;
     var head = el('p', 'live-h', '브라우저에서 돌린 결과 ');
     head.appendChild(el('span', 'lc'));
     live.appendChild(head);
     live.appendChild(el('div', 'live-body'));
-    var cin = cell.querySelector('.cin');
-    cin.after(tools, live);
+    cell.querySelector('.cin').after(tools, live);
+    if (cell.hasAttribute('data-answers')) {
+      var answers = [];
+      try { answers = JSON.parse(cell.getAttribute('data-answers')); } catch (err) { answers = []; }
+      answersBox(cell, answers);
+    }
   }
 
+  function liveBody(cell) { return cell.querySelector('.live .live-body'); }
+  function clearLive(cell) {
+    if (cell._stream) clearTimeout(cell._stream.timer);
+    cell._stream = null;
+    cell._clear = false;
+    liveBody(cell).innerHTML = '';
+  }
+  // clear_output(wait=True) keeps the old output until the next one arrives.
+  function clearLater(cell, wait) {
+    if (wait) cell._clear = true;
+    else clearLive(cell);
+  }
+  // Printed text arrives in many small pieces: it is put on the page once in DRAW ms, and before anything else is.
+  function draw(cell) {
+    var s = cell._stream;
+    if (!s || !s.timer) return;
+    clearTimeout(s.timer);
+    s.timer = 0;
+    s.pre.innerHTML = P.ansiToHtml(P.applyCR(s.text));
+  }
+  function appendHtml(cell, html) {
+    if (!html) return;
+    if (cell._clear) clearLive(cell);
+    draw(cell);
+    cell._stream = null;
+    liveBody(cell).insertAdjacentHTML('beforeend', html);
+  }
+  function appendStream(cell, name, text) {
+    if (cell._clear) clearLive(cell);
+    var s = cell._stream;
+    if (!s || s.name !== name) {
+      draw(cell);
+      s = cell._stream = { name: name, text: '', pre: el('pre', name === 'stderr' ? 'o stderr' : 'o'), timer: 0 };
+      liveBody(cell).appendChild(s.pre);
+    }
+    s.text += text;
+    if (!s.timer) s.timer = setTimeout(function () { if (cell._stream === s) draw(cell); }, DRAW);
+  }
+
+  // input() without an answer left: a line to type in under the cell, while Python waits.
+  function askReader(cell) {
+    draw(cell);
+    var sec = cell.closest('section.nb');
+    var form = el('form', 'ask');
+    var label = el('label', '', '답 ');
+    var box = el('input');
+    box.type = 'text';
+    box.setAttribute('autocomplete', 'off');
+    box.setAttribute('spellcheck', 'false');
+    var send = el('button', '', '보내기');
+    send.type = 'submit';
+    label.appendChild(box);
+    form.appendChild(label);
+    form.appendChild(send);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      form.remove();
+      if (!waiting || waiting.cell !== cell || !worker) return;
+      status(sec, MSG.running);
+      worker.postMessage({ type: 'answer', text: box.value });
+    });
+    liveBody(cell).appendChild(form);
+    status(sec, MSG.asks);
+    if (waiting.alone) box.focus({ preventScroll: true });
+  }
+
+  // ---- preparing, running, stopping
   function prepare(sec) {
+    var again = used;
     busy = sec;
     stopFlag = false;
+    if (used) dropWorker();
+    if (active && active !== sec) {
+      status(active, MSG.other);
+      active.removeAttribute('data-state');
+    }
+    active = null;
     sec.setAttribute('data-state', 'loading');
     setButtons();
-    status(sec, phase === 'ready' ? MSG.running : MSG.pyodide);
+    status(sec, again ? MSG.restart : MSG.pyodide);
     return ensureWorker().then(function () {
       return new Promise(function (resolve, reject) {
         startWaiter = { resolve: resolve, reject: reject };
-        serial += 1;
-        worker.postMessage({ type: 'start', serial: serial, files: cfg.files });
+        used = true;
+        worker.postMessage({ type: 'start', files: cfg.files });
       });
     }).then(function () {
-      if (active && active !== sec) {
-        status(active, MSG.other);
-        active.removeAttribute('data-state');
-      }
       active = sec;
-      sec.querySelectorAll('.cell.code').forEach(function (cell) {
+      busy = null;
+      cellsOf(sec).forEach(function (cell) {
         equip(cell);
-        var live = cell.querySelector('.live');
-        live.hidden = true;
-        liveBody(cell).innerHTML = '';
+        cell.querySelector('.live').hidden = true;
+        clearLive(cell);
         cell.removeAttribute('data-run');
       });
-      busy = null;
       sec.setAttribute('data-state', 'ready');
       status(sec, MSG.started + version);
       setButtons();
@@ -4012,56 +4229,25 @@ def run(code, lines):
         status(sec, MSG.stopped);
       } else {
         sec.setAttribute('data-state', 'failed');
-        status(sec, MSG.fail + err.message + ' ' + MSG.failHint);
+        status(sec, MSG.fail + err.message);
       }
       setButtons();
       throw err;
     });
   }
 
-  function liveBody(cell) { return cell.querySelector('.live .live-body'); }
-  function appendHtml(cell, html) {
-    var body = liveBody(cell);
-    if (!html || !body) return;
-    if ((cell._used || 0) > P.MAX_LIVE) return;
-    cell._stream = null;
-    body.insertAdjacentHTML('beforeend', html);
-    cell._used = (cell._used || 0) + html.length;
-  }
-  function appendStream(cell, name, text) {
-    var cap = P.capText(cell._used || 0, text);
-    cell._used = (cell._used || 0) + cap.text.length;
-    if (cap.text) {
-      var s = cell._stream;
-      if (!s || s.name !== name) {
-        var pre = document.createElement('pre');
-        pre.className = name === 'stderr' ? 'o stderr' : 'o';
-        liveBody(cell).appendChild(pre);
-        s = cell._stream = { name: name, text: '', pre: pre };
-      }
-      s.text += cap.text;
-      s.pre.innerHTML = P.ansiToHtml(P.applyCR(s.text));
-    }
-    if (cap.cut && !cell._cutShown) {
-      cell._cutShown = true;
-      liveBody(cell).insertAdjacentHTML('beforeend', '<p class="note">출력이 길어서 앞의 ' + P.MAX_LIVE
-        + '자만 보입니다.</p>');
-    }
-  }
-
+  function editBox(cell) { return cell.querySelector('textarea.src-edit'); }
   function codeOf(cell) {
-    var box = cell.querySelector('textarea.src-edit');
+    var box = editBox(cell);
     return box ? box.value : cell.querySelector('pre.nbcode').textContent;
   }
 
-  function runCell(cell) {
+  // alone: the reader ran this one cell, so its input() may take the focus.
+  function runCell(cell, alone) {
     var live = cell.querySelector('.live');
-    live.hidden = false;
-    liveBody(cell).innerHTML = '';
-    cell._stream = null;
-    cell._used = 0;
-    cell._cutShown = false;
     var count = live.querySelector('.lc');
+    clearLive(cell);
+    live.hidden = false;
     if (cell.hasAttribute('data-skip')) {
       count.textContent = '';
       liveBody(cell).innerHTML = '<p class="note">' + MSG.network + '</p>';
@@ -4075,26 +4261,42 @@ def run(code, lines):
     count.textContent = '[*]';
     cell.setAttribute('data-run', 'running');
     var answers = cell.querySelector('textarea.answers');
+    var code = codeOf(cell);
+    var asWritten = code === cell.querySelector('pre.nbcode').textContent;
     var id = nextId++;
     return new Promise(function (resolve) {
-      waiting = { id: id, cell: cell, resolve: resolve };
-      worker.postMessage({ type: 'run', id: id, code: codeOf(cell), lines: P.inputLines(answers ? answers.value : '') });
+      waiting = { id: id, cell: cell, resolve: resolve, alone: !!alone, long: false, timer: 0 };
+      waiting.timer = setTimeout(function () {
+        if (waiting && waiting.id === id) { waiting.long = true; setRun(cell); }
+      }, LONG);
+      setRun(cell);
+      worker.postMessage({ type: 'run', id: id, code: code, lines: P.inputLines(answers ? answers.value : '') });
     }).then(function (res) {
       count.textContent = res.count ? '[' + res.count + ']' : '';
       cell.setAttribute('data-run', res.stopped ? 'stopped' : res.ok ? 'ok' : 'error');
+      if (res.short) answersBox(cell, []);
+      var why = asWritten && !res.stopped && cfg.why && cfg.why[cell.getAttribute('data-why')];
+      if (why) appendHtml(cell, '<p class="note">' + MSG.why + P.esc(why) + '</p>');
+      setRun(cell);
       return res;
     });
   }
 
   function runOne(cell) {
     var sec = cell.closest('section.nb');
+    var button = cell.querySelector('.ctools .run');
+    var focused = document.activeElement === button;
     busy = sec;
     setButtons();
     status(sec, MSG.running);
-    return runCell(cell).then(function () {
+    return runCell(cell, true).then(function () {
       if (busy === sec) busy = null;
       if (active === sec) status(sec, MSG.started + version);
       setButtons();
+      // A disabled button loses the focus: give it back to a reader who works with the keys.
+      if (focused && (!document.activeElement || document.activeElement === document.body)) {
+        button.focus({ preventScroll: true });
+      }
     });
   }
 
@@ -4104,7 +4306,7 @@ def run(code, lines):
       busy = sec;
       sec.setAttribute('data-state', 'running');
       setButtons();
-      var cells = [].slice.call(sec.querySelectorAll('.cell.code'));
+      var cells = cellsOf(sec);
       var errors = 0;
       var done = 0;
       var step = function (i) {
@@ -4129,29 +4331,20 @@ def run(code, lines):
 
   function stop(sec) {
     stopFlag = true;
-    if (worker) worker.terminate();
-    worker = null;
-    phase = 'off';
-    readyWaiters.splice(0).forEach(function (w) { w.reject(new Error('stopped')); });
-    if (startWaiter) { var s = startWaiter; startWaiter = null; s.reject(new Error('stopped')); }
-    if (waiting) {
-      var w = waiting;
-      waiting = null;
-      appendHtml(w.cell, '<p class="note">이 셀을 돌리다 멈췄습니다.</p>');
-      w.resolve({ ok: false, stopped: true });
-    }
-    sections().forEach(function (other) {
-      if (other.hasAttribute('data-state')) {
-        other.setAttribute('data-state', 'stopped');
-        status(other, MSG.stopped);
-      }
-    });
-    status(sec, MSG.stopped);
+    dropWorker();
     active = null;
     busy = null;
+    rejectWaiters('stopped');
+    if (waiting) {
+      appendHtml(waiting.cell, '<p class="note">' + MSG.stoppedCell + '</p>');
+      finish({ ok: false, stopped: true });
+    }
+    sec.setAttribute('data-state', 'stopped');
+    status(sec, MSG.stopped);
     setButtons();
   }
 
+  // ---- changing a cell
   function loadEditor() {
     if (editorState !== 'none' || !cfg.editor) return;
     editorState = 'loading';
@@ -4163,7 +4356,7 @@ def run(code, lines):
   }
 
   function edit(cell) {
-    var box = cell.querySelector('textarea.src-edit');
+    var box = editBox(cell);
     if (!box) {
       var pre = cell.querySelector('pre.nbcode');
       box = document.createElement('textarea');
@@ -4177,19 +4370,34 @@ def run(code, lines):
       pre.after(box);
       pre.hidden = true;
     }
-    box.focus();
+    if (!box.hidden) box.focus();
     loadEditor();
   }
 
+  // Back to the cell as the learner left it: the coloured code again, the first answers, no live output. The box goes
+  // after the editor's own work on this click (see equip()).
   function reset(cell) {
-    var box = cell.querySelector('textarea.src-edit');
-    if (box) box.value = box.defaultValue;
+    var box = editBox(cell);
+    if (box) {
+      box.value = box.defaultValue;
+      setTimeout(function () {
+        cell.querySelectorAll('.cin .cm-tools, .cin .cm-pane').forEach(function (e) { e.remove(); });
+        box.remove();
+        cell.querySelector('pre.nbcode').hidden = false;
+      }, 0);
+    }
     var answers = cell.querySelector('textarea.answers');
     if (answers) answers.value = answers.defaultValue;
-    var live = cell.querySelector('.live');
-    if (live) { live.hidden = true; liveBody(cell).innerHTML = ''; }
+    if (waiting && waiting.cell === cell) return; // its output goes on
+    cell.querySelector('.live').hidden = true;
+    clearLive(cell);
     cell.removeAttribute('data-run');
   }
+
+  sections().forEach(function (sec) {
+    var bar = sec.querySelector('.nbrun');
+    if (bar) bar.hidden = false;
+  });
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-act]');
@@ -4197,12 +4405,27 @@ def run(code, lines):
     var act = b.getAttribute('data-act');
     var sec = b.closest('section.nb');
     var cell = b.closest('.cell');
+    if (!sec) return;
     if (act === 'prepare') prepare(sec).catch(function () {});
     else if (act === 'all') runAll(sec);
     else if (act === 'stop') stop(sec);
     else if (act === 'run' && cell && active === sec && !busy) runOne(cell);
     else if (act === 'edit' && cell) edit(cell);
   });
+
+  // Shift+Enter and Ctrl+Enter (Cmd+Enter on a Mac) in a cell's box, its editor or its answers run the cell, as in
+  // Jupyter. In the capture phase, before the editor's own keys.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !(e.shiftKey || e.ctrlKey || e.metaKey) || e.isComposing) return;
+    var cell = e.target.closest && e.target.closest('.cell.code');
+    if (!cell || !e.target.closest('textarea, .cm-pane')) return;
+    var sec = cell.closest('section.nb');
+    if (active !== sec) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!busy && !cell.hasAttribute('data-skip')) runOne(cell);
+  }, true);
+
   setButtons();
 })();
 </script>

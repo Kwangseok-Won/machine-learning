@@ -1,0 +1,114 @@
+{
+ "summary": "Stage ex:notebooks is finished; the progress file ends with \"complete\". The learner's 47 notebooks stand on six pages (an overview and five notebook pages), each with a button that runs it in the browser through Pyodide 314.0.8. EXS/env is the uv project for running them on a PC.\n\nAll 47 notebooks ran from start to end in Chromium 159 with no console message. 630 of 823 code cells print what is saved (the Jupyter kernel run of 2026-12-15: 647). Errors come in exactly the 48 cells where the kernel has them. 48 cells differ only in the browser, and each has a recorded reason.\n\nNot known: whether claude.ai's viewer lets Pyodide load. Only that viewer can show it.\n\nFaults found and fixed in this session:\n- Endless or very long printing froze the tab, so the stop button could not be used. A 100,000-line print now pauses the page for about 0.05 s, and stop works in about 0.01 s.\n- A \"fresh\" state was not fresh: a second notebook inherited the first one's modules. Every new state now starts a new interpreter (5 to 6 s here).\n- Where WebAssembly or fetch is blocked, the status line waited for ever. It now says why within about 0.1 s.\n- page/out was older than its source: 14 of the 17 input() cells had missing or wrong answers, and the overview gave a wrong page count.\n- The privacy scan of 2026-12-15 had missed two things: the given name (Latin letters) of the Python decks' author in two cells, and lines of Programmers statements in six docstring cells. Both are now masked, and the source holds only SHA-256 digests.\n\nWhat was done to the built pages: I changed the sources (page/nb/*, page/build_notebooks.py) and rebuilt with a new mode, --from-pages. It takes every cell and output from the pages already in page/out and renews only frame, style, scripts, reasons and the overview. Nothing was built from the old GitHub clone. page/same_cells.py, which has its own parser, compared the result with the PC's pages: 1,197 cells and 7 pictures are byte for byte the same, except the 8 masked cells. The exercise pages were not rebuilt.\n\nNothing was committed or published. SITE and DECKS are untouched.",
+ "changed": {
+  "new": [
+   "/home/user/machine-learning/self-study/exercise/env/README.md",
+   "/home/user/machine-learning/self-study/exercise/page/same_cells.py",
+   "/home/user/machine-learning/self-study/exercise/page/record_browser.py",
+   "/home/user/machine-learning/self-study/exercise/page/notebooks-join.json",
+   "/home/user/machine-learning/self-study/exercise/runs/notebooks/browser.json"
+  ],
+  "changed": [
+   "/home/user/machine-learning/self-study/exercise/README.md",
+   "/home/user/machine-learning/self-study/exercise/STATE.md (new dated section at the end)",
+   "/home/user/machine-learning/self-study/exercise/map.json (names.places: 2026-09-08 cells 34 and 47)",
+   "/home/user/machine-learning/self-study/exercise/env/run_notebooks.py (names missing files; --write masks names)",
+   "/home/user/machine-learning/self-study/exercise/page/build_notebooks.py (masks, --from-pages, reasons, overview)",
+   "/home/user/machine-learning/self-study/exercise/page/check_notebooks.js (rewritten; --all runs all 47)",
+   "/home/user/machine-learning/self-study/exercise/page/test_notebooks.js",
+   "/home/user/machine-learning/self-study/exercise/page/test_notebooks.py",
+   "/home/user/machine-learning/self-study/exercise/page/nb/kernel.py",
+   "/home/user/machine-learning/self-study/exercise/page/nb/worker.js",
+   "/home/user/machine-learning/self-study/exercise/page/nb/runner.js",
+   "/home/user/machine-learning/self-study/exercise/page/nb/pure.js",
+   "/home/user/machine-learning/self-study/exercise/page/nb/nb.css",
+   "/home/user/machine-learning/self-study/exercise/page/out/notebooks.html and notebooks1.html to notebooks5.html (rebuilt with --from-pages; nb-img/ and *.files.json unchanged)",
+   "/home/user/machine-learning/self-study/exercise/runs/notebooks/2026-09-08.txt (one person's name masked in 8 places, nothing else)",
+   "/home/user/machine-learning/self-study/exercise/tools/build_map.py",
+   "/home/user/machine-learning/self-study/exercise/tools/run_all.py (masks names in the records it writes)",
+   "/home/user/machine-learning/self-study/workflow/handover/codex-1214/progress/ex-notebooks.md"
+  ]
+ },
+ "tests": [
+  {
+   "name": "check_notebooks.js in full on the final build (24 page loads at 1280 and 400 px, light and dark; contents list; runs of 2026-09-08 and 2026-10-07; edit, keys, reset; fresh state; asking input(); endless print; stop; two security policies)",
+   "result": "ALL CHECKS PASSED, 95 s; screenshots read"
+  },
+  {
+   "name": "check_notebooks.js --all, all 47 notebooks from start to end, done twice (the second time on the final runner code)",
+   "result": "ALL CHECKS PASSED in every part, no console message; 2026-09-22 takes about 7 minutes in the browser (kernel 156 s), the others 4 to 20 s"
+  },
+  {
+   "name": "record_browser.py (each cell against the saved output and the kernel's output)",
+   "result": "OK: same 630, numbers differ 8, differs 93, no saved output 91, skipped 1; every browser-only difference has a reason and was read against its diff"
+  },
+  {
+   "name": "test_notebooks.py --from-pages",
+   "result": "6,072 checks, ALL CHECKS PASSED. Metadata values, the runner files' bytes against the repository, and pure.js against the builder are skipped in this mode"
+  },
+  {
+   "name": "test_notebooks.js",
+   "result": "17 checks, ALL CHECKS PASSED"
+  },
+  {
+   "name": "same_cells.py against the pages as the PC left them (equal to page/out in HEAD)",
+   "result": "ALL CELLS THE SAME, except the 8 masked ones: 2026-09-08 cells 34, 47; 2026-09-16 cells 4, 6, 7, 8; 2026-09-18 cell 2; 2026-10-06 cell 19"
+  },
+  {
+   "name": "scratch proof against workflow/handover/codex-1214/pc_notebooks.json",
+   "result": "815 of 823 code cells equal the PC's hashes; the other 8 are the masked ones"
+  },
+  {
+   "name": "scratch: normal build against --from-pages, for the 38 notebooks that the GitHub clone has unchanged",
+   "result": "byte for byte equal; the checks that --from-pages skips ran on these 38 without a difference"
+  },
+  {
+   "name": "security policies (six variants)",
+   "result": "runs with scripts and requests from https://cdn.jsdelivr.net/pyodide/, 'wasm-unsafe-eval' and worker-src blob: ('unsafe-eval' is not needed); with any one missing the status line names the reason"
+  },
+  {
+   "name": "offline, broken download, no WebAssembly, no stack switching (JSPI)",
+   "result": "each gives a clear message on the page; without JSPI input() gives EOFError and an answer box"
+  },
+  {
+   "name": "EXS/env on this machine: uv sync --locked, run_notebooks.py on 8 notebooks",
+   "result": "the recorded counts, except 2026-10-07 cell 0 (this machine's Matplotlib resolution setting)"
+  },
+  {
+   "name": "scratch mirror of the site with the six pages and the seven see-also links",
+   "result": "build OK; test_site.py 102,887 checks passed. A copy of check_site.js on the main page and the six pages passed before the last small style changes and before the see-also links were added. Runner, editor and links to cells work inside the site frame at 1280 and 400 px"
+  },
+  {
+   "name": "private names (by hash) in every text file of EXS",
+   "result": "none in 243 files"
+  },
+  {
+   "name": "ruff on the Python files I wrote or changed in page/ and env/",
+   "result": "clean"
+  }
+ ],
+ "issues": [
+  "Whether claude.ai's viewer allows the four permissions of the runner is unknown. The PC session's guide named cdn.jsdelivr.net/pyodide/ as an allowed script host; this session's Artifact tool text names only cdn.jsdelivr.net/npm/. If it is blocked, the pages still show every cell and saved output, the status line gives the reason, and the text points to EXS/env.",
+  "Only Chromium was tested. Firefox and Safari were not available here.",
+  "The masked name and the Programmers statement lines remain in earlier commits of this public repository and, as far as this session can tell, in the learner's own public exercise repository. Removing them there is the learner's decision.",
+  "runs/notebooks/2026-09-23.txt still holds local paths printed by the survey of 2026-12-08 (user folder named \"user\", scratch folder). It has been public since then; the built pages mask such paths. I left the record as it was.",
+  "Some cells contain short texts and code the learner copied from blogs and course material, with their addresses. They are shown as the learner left them.",
+  "notebooks2.html is 427,217 bytes, close to the builder's limit of 430,080. A notebook dated after 2026-11-30 needs a new range in PAGES of build_notebooks.py.",
+  "test_notebooks.py without --from-pages needs the learner's working tree, so it should run once on the PC.",
+  "The new name mask in tools/run_all.py was tried only as a function, not in a full run of that script.",
+  "One cell stays unrunnable in the browser and is marked: 2026-09-23 cell 16 (urlopen). Shell commands, %pip, threads and sys.stdin do not work in Pyodide either; the page says so."
+ ],
+ "notes_for_main": [
+  "site:join: EXS/page/notebooks-join.json holds the six pages.json entries, tried in a scratch mirror. Keys and titles: notebooks (파이썬 실습 노트북: 안내와 날짜별 목록), notebooks1 (2026년 9월 7일~17일), notebooks2 (9월 18일~10월 8일), notebooks3 (10월 12일~11월 12일), notebooks4 (가변 객체, 자료형과 제어문 실습 문제), notebooks5 (함수 실습 문제). Proposed group: 연습, right after trainer. Assets are listed in exercise/page/out/notebooks1.files.json to notebooks5.files.json; only notebooks2 has pictures (7).",
+  "The same file proposes seven see-also links (exercise, exercise2, exercise3, notebooks2, notebooks3, midterm3); both sides of each were read.",
+  "SITE/public.json is yours: the six keys must be added there for GitHub Pages. That host sets no such policy, so the runner should work there, but it was not tried.",
+  "The pages load ../editor.js on the first 고치기 only; without that file a plain text box is used.",
+  "Hover previews work for links to notebooks and outside links, but not for links to a single cell, because SITE/preview.py leaves code out. Suggestion for its owner: add pr and ktag to SKIP_CLASSES and show the first lines of pre.nbcode for a target .cell.code.",
+  "Viewer check after publishing: open notebooks1, press 「처음부터 모두 실행」 at 9월 7일. Expected status: \"모두 실행했습니다. 코드 셀 1개, 오류가 난 셀 0개입니다.\" Otherwise the status line ends with the reason (까닭). Then try one input() cell (2026-09-08 cell 57) and one figure (2026-10-07).",
+  "ex:check: the pages as the PC left them are in /home/user/scratch/c1214/ex-notebooks/before/self-study/exercise/page/out (the same as page/out in HEAD). Run same_cells.py on that folder. The other proofs are proof_pc.py, raw_checks.py and csp.js in /home/user/scratch/c1214/ex-notebooks/tools. Set BROWSER_EXE=/home/user/scratch/tools/chromium.sh.",
+  "Never run build_notebooks.py without --from-pages on this machine: the clone is older than the PC's working tree. EXS/README.md has both ways to rebuild.",
+  "For the learner: (1) should their own notebook code be translated to English, or stay as they wrote it (it stays for now); (2) tell them about the name and the Programmers statement lines in their public exercise repository.",
+  "For HANDOFF.md: the section \"노트북 페이지와 실행 환경\" at the end of EXS/STATE.md has the numbers, the faults and what the next stages must know."
+ ],
+ "counts": "{\"notebooks\": 47, \"pages\": 6, \"cells\": 1197, \"code_cells\": 823, \"text_cells\": 374, \"pictures\": 7, \"page_bytes\": {\"notebooks\": 59366, \"notebooks1\": 376206, \"notebooks2\": 427217, \"notebooks3\": 300147, \"notebooks4\": 295726, \"notebooks5\": 355971}, \"browser_run\": {\"same\": 630, \"numbers_differ\": 8, \"differs\": 93, \"no_saved_output\": 91, \"skipped\": 1, \"error_cells\": 48}, \"kernel_run\": {\"same\": 647, \"numbers_differ\": 21, \"differs\": 63, \"no_saved_output\": 91, \"skipped\": 1, \"error_cells\": 48}, \"browser_only_differences\": {\"bits32\": 21, \"docs\": 12, \"each_run\": 7, \"path\": 2, \"argv\": 2, \"names\": 2, \"stack\": 1, \"zlib\": 1}, \"input_cells\": 17, \"masked\": {\"repository_path\": 9, \"user_folder\": 3, \"person_name\": 11, \"programmers_statement\": 14}, \"cells_changed_by_masks_in_this_session\": 8}"
+}

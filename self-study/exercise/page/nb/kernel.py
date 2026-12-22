@@ -2,34 +2,35 @@
 
 Every output goes to the page through emit(kind, json), a function the worker puts into this namespace before it
 runs this file: "result" (Out[n] of the last expression), "display" (display() and Matplotlib figures), "clear",
-"error" (the traceback). Printed text reaches the page through Pyodide's stdout and stderr handlers. input() is
-answered from the lines the reader typed for the cell. A notebook starts in a fresh state (start()): an empty
-namespace, In [1] next, its own copy of the data files as the working folder, ../src on sys.path, as the learner's
-kernel had it in the exercise repository.
+"error" (the traceback). Printed text reaches the page through Pyodide's stdout and stderr handlers. input() takes
+the lines the reader typed for the cell and then asks on the page (ask_page(), the worker's too). The page starts a
+new interpreter for every fresh state, so one process serves one notebook, as in Jupyter: In [1] first, a copy of the
+data files as the working folder and ../src on sys.path (start()), as the learner's kernel had it in the exercise
+repository.
 """
 
 import base64
 import builtins
+import contextlib
 import json
 import os
 import sys
 
 os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
 
-from IPython.core.displayhook import DisplayHook  # noqa: E402
-from IPython.core.displaypub import DisplayPublisher  # noqa: E402
-from IPython.core.interactiveshell import InteractiveShell  # noqa: E402
-from traitlets.config import Config  # noqa: E402
+from IPython.core.displayhook import DisplayHook
+from IPython.core.displaypub import DisplayPublisher
+from IPython.core.interactiveshell import InteractiveShell
+from pyodide.ffi import can_run_sync, run_sync
+from traitlets.config import Config
 
 KEEP = ("text/plain", "text/html", "image/png")
 
 
 def _flush():
     for stream in (sys.stdout, sys.stderr):
-        try:
+        with contextlib.suppress(AttributeError, OSError, ValueError):
             stream.flush()
-        except (AttributeError, OSError, ValueError):
-            pass
 
 
 def _bundle(data):
@@ -76,22 +77,32 @@ class PageShell(InteractiveShell):
         _send("error", {"ename": getattr(etype, "__name__", str(etype)), "evalue": str(evalue),
                         "traceback": list(stb)})
 
+    def ask_exit(self):
+        """exit() and quit(), which end a Jupyter kernel."""
+        print("exit() and quit() do nothing here: the page has its own stop button")
+
 
 config = Config()
 config.HistoryManager.hist_file = ":memory:"
 shell = PageShell.instance(config=config, displayhook_class=PageDisplayHook, display_pub_class=PageDisplayPublisher)
 answers = []
-folders = []
+asked = {"short": False}
 
 
 def page_input(prompt=""):
-    """input() answered from the lines the reader typed for this cell, echoed as a notebook shows it."""
+    """input(): the next line the reader typed for this cell, then the reader's answer while the cell waits (in a
+    browser that can hold a running cell, WebAssembly stack switching), echoed as a notebook shows it."""
     prompt = str(prompt)
     print(prompt, end="")
-    if not answers:
+    if answers:
+        answer = answers.pop(0)
+    elif can_run_sync():
+        _flush()
+        answer = str(run_sync(ask_page()))  # noqa: F821 - put into the namespace by the worker
+    else:
         print()
+        asked["short"] = True
         raise EOFError("no input left: add a line to the input box of this cell")
-    answer = answers.pop(0)
     print(answer)
     return answer
 
@@ -100,22 +111,9 @@ builtins.input = page_input
 
 
 def start(docs, src):
-    """A fresh state for one notebook: an empty namespace, In [1] next, the copy's docs/ as the working folder."""
-    shell.reset(new_session=True)
-    shell.execution_count = 1
-    for folder in folders:  # the modules of an earlier copy (src/account.py and the like)
-        for name, module in list(sys.modules.items()):
-            if str(getattr(module, "__file__", "") or "").startswith(folder):
-                del sys.modules[name]
-        if folder in sys.path:
-            sys.path.remove(folder)
-    folders[:] = [src, docs]
-    plt = sys.modules.get("matplotlib.pyplot")
-    if plt is not None:
-        plt.close("all")
+    """The notebook's folders: the copy's docs/ is the working folder, its src/ the last entry of sys.path."""
     os.chdir(docs)
     sys.path.append(src)
-    return shell.execution_count
 
 
 def source_of(code):
@@ -126,7 +124,8 @@ def source_of(code):
 def run(code, lines):
     """Run one cell like Jupyter does; the answers for input() are the given lines."""
     answers[:] = [str(x) for x in lines]
+    asked["short"] = False
     count = shell.execution_count
     result = shell.run_cell(code, store_history=True)
     _flush()
-    return json.dumps({"count": count, "ok": bool(result.success), "left": len(answers)})
+    return json.dumps({"count": count, "ok": bool(result.success), "short": asked["short"]})

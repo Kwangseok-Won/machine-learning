@@ -40,6 +40,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 TIMEOUT = 300
+MISSING: set = set()  # files of the inventory that this copy of the repository does not have (named at the end)
 SETUP = r'''
 def _nb_setup(inputs):
     import socket
@@ -196,6 +197,9 @@ def copy_inputs(ex: Path, inv: dict, work: Path, rel: str) -> Path:
         data = p.startswith("docs/") and f["kind"] == "data"
         if not (module or data) or Path(p).name in (".env", "owm_test.py"):
             continue
+        if not (ex / p).exists():
+            MISSING.add(p)
+            continue
         dest = work / p
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ex / p, dest)
@@ -311,9 +315,15 @@ def reason_of(source: str, kernel: str, survey: str) -> str:
 
 
 def write_records(w: Path, exs: Path) -> None:
-    """Add the kernel run to EXS/runs/notebooks/<stem>.txt and write EXS/runs/notebooks/kernel.json."""
+    """Add the kernel run to EXS/runs/notebooks/<stem>.txt and write EXS/runs/notebooks/kernel.json. The records are
+    public: names of persons are masked as on the pages (mask_names() of EXS/page/build_notebooks.py)."""
+    import importlib.util
+
     import nbformat
 
+    spec = importlib.util.spec_from_file_location("build_notebooks", exs / "page" / "build_notebooks.py")
+    pages = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pages)
     inv = json.loads((exs / "inventory.json").read_text(encoding="utf-8"))
     env = json.loads((w / "kernel" / "env.json").read_text(encoding="utf-8"))
     out = {"made": datetime.now(timezone(timedelta(hours=9))).date().isoformat(), "env": env, "reasons": REASONS, "notebooks": {}}
@@ -334,13 +344,14 @@ def write_records(w: Path, exs: Path) -> None:
         for c in res["cells"]:
             s = survey.get(c["cell"], {"compare": None, "now": ""})
             kernel_cmp = compare(c["saved"], c["now"], c["exec_count"], c["status"])
-            now_k = norm(clip(c["now"].rstrip()))
+            now = pages.mask_names(c["now"].rstrip())
+            now_k = norm(clip(now))
             now_s = norm(s["now"])
             digits_only = re.sub(r"\d", "#", now_k) == re.sub(r"\d", "#", now_s)
             why = None
             if kernel_cmp != s["compare"] or not digits_only:
                 why = reason_of(sources.get(c["cell"], ""), c["now"], s["now"])
-                added[c["cell"]] = (kernel_cmp, why, mask_paths(clip(c["now"].rstrip()), w / "run" / stem))
+                added[c["cell"]] = (kernel_cmp, why, mask_paths(clip(now), w / "run" / stem))
             cells[str(c["cell"])] = {"compare": kernel_cmp, "survey": s["compare"], "status": c["status"],
                                      "why": why}
         counts = {k: sum(1 for c in cells.values() if c["compare"] == k)
@@ -433,11 +444,16 @@ def main(argv: list) -> int:
         rel = f["path"]
         if not rel.endswith(".ipynb") or (only and Path(rel).stem not in only):
             continue
+        if not (ex / rel).exists():
+            MISSING.add(rel)
+            continue
         res = run_one(ex, inv, exs, w, rel)
         (w / "kernel" / f"{Path(rel).stem}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1),
                                                             encoding="utf-8")
         same = sum(1 for c in res["cells"] if compare(c["saved"], c["now"], c["exec_count"], c["status"]) == "same")
         print(Path(rel).stem, f"same {same} of {len(res['cells'])}", f"{res['seconds']} s", flush=True)
+    if MISSING:
+        print("not in this copy of the repository (left out):", ", ".join(sorted(MISSING)))
     return 0
 
 

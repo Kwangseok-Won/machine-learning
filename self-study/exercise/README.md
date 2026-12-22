@@ -1,8 +1,8 @@
-# exercise: 실습 저장소를 시험 대비 자료로 묶기
+# exercise: 실습 저장소의 시험 대비 자료와 노트북
 
 이 폴더는 학습자의 실습 저장소 `C:/opt/sesac/exercise`(이하 EX)를 조사해서, 중간고사 예상문제(`self-study/midterm`)와 이어 놓은 기록입니다. 2026-12-08 단계 `ex:map`(워크플로 `site-1208b`)이 만들었습니다. EX는 읽기만 했고, 스크립트와 노트북은 모두 임시 폴더의 사본에서 실행했습니다.
 
-사이트 페이지는 아직 없습니다. 이 폴더의 JSON을 읽어 페이지를 만드는 일은 다음 단계의 몫입니다.
+이 기록으로 만든 사이트 페이지는 두 묶음입니다. 시험 대비 페이지 넷(`exercise`, `exercise1`~`exercise3`, 2026-12-08)과 노트북 페이지 여섯(`notebooks`, `notebooks1`~`notebooks5`, 2026-12-15에 만들고 2026-12-22에 고침)입니다. 내 컴퓨터에서 노트북을 돌리는 환경은 `env/`에 있습니다. 무엇을 확인했는지는 `STATE.md`에 있습니다.
 
 ## 파일
 
@@ -13,9 +13,13 @@
 | `runs/status.json` | 항목마다 실행 상태(ok, error, skipped), 종료 코드, 오류 한 줄. 노트북은 셀 수, 저장된 출력과 같은 셀 수, 다른 셀 목록. |
 | `runs/scripts/*.txt` | `src/*.py` 실행 출력(표준 입력과 종료 코드 포함). |
 | `runs/tests/*.txt` | `tests/*.py` 실행 결과. |
-| `runs/notebooks/*.txt` | 노트북 셀마다 저장된 출력과 이번 실행의 출력. 아주 긴 출력은 앞뒤만 남겼습니다. |
+| `runs/notebooks/*.txt` | 노트북 셀마다 저장된 출력과 2026-12-08 실행의 출력. 2026-12-15에 Jupyter 커널로 돌린 출력이 이와 다르면 `### kernel`에 있습니다. 아주 긴 출력은 앞뒤만 남겼습니다. |
+| `runs/notebooks/kernel.json` | 커널 실행(2026-12-15, `env/run_notebooks.py`)의 셀별 결과: 저장된 출력과의 비교, 까닭, `input()`에 준 답. |
+| `runs/notebooks/browser.json` | 브라우저 실행(2026-12-22, `page/record_browser.py`)의 셀별 결과: 저장된 출력과의 비교, 커널과 다른 까닭. |
 | `runs/practice.json` | 실습 노트북 네 개를 문제 단위로 나눈 결과(셀 번호, 채점 셀 통과 여부). 문제 글은 옮기지 않았습니다. |
 | `tools/` | 다시 만드는 데 쓰는 스크립트와 표본 입력. |
+| `env/` | 노트북을 돌리는 uv 프로젝트와 그 안내(`env/README.md`). |
+| `page/` | 페이지의 빌드와 검사. `out/`이 결과입니다. 아래 두 절에 있습니다. |
 
 ### 키 읽는 법
 
@@ -42,3 +46,40 @@ $PY -X utf8 tools/build_map.py $EX $SP $W/decks $SP/exercise
 - 실행 규칙: 스크립트마다 `src/` 사본을 가진 임시 폴더에서 20초 제한으로 돌립니다. `input()`을 부르는 스크립트에는 `tools/py_inputs/<이름>.txt`를 표준 입력으로 줍니다. 노트북은 한 노트북을 한 프로세스에서 셀 순서대로 실행하고, 작업 폴더는 사본의 `docs/`, `../src`를 import 경로에 더합니다. 네트워크는 막고, 네트워크를 쓰는 셀(`urlopen`)은 건너뜁니다. 노트북의 `input()`은 `tools/inputs/<노트북>.txt`(프롬프트 일부와 답을 탭으로 구분)에서 답합니다.
 - `src/owm_test.py`는 실행하지 않습니다(웹 API와 키). `src/.env`는 열지 않습니다.
 - PY에는 pytest가 없습니다. `tools/plain_tests.py`가 `test_*` 함수를 직접 부르고, `pytest.raises`만 대신 만들어 줍니다. 픽스처는 `tmp_path`만 줍니다.
+
+## 시험 대비 페이지
+
+`page/build.py`가 `map.json`과 `runs/`, EX의 코드로 `out/exercise.html`과 `exercise1.html`~`exercise3.html`을 만듭니다. 검사는 `page/test_page.py`입니다. 자세한 것은 `STATE.md`의 "page" 절에 있습니다.
+
+```bash
+# self-study/exercise/page 안에서
+$PY -X utf8 build.py && $PY -X utf8 test_page.py        # 마지막 줄 OK, ALL CHECKS PASSED
+```
+
+## 노트북 페이지
+
+EX의 `docs`에 있는 노트북 47개를 셀과 저장된 출력 그대로 보여 주고, 단추를 누르면 브라우저 안의 Pyodide로 돌립니다.
+
+| 파일(`page/`) | 내용 |
+|---|---|
+| `build_notebooks.py` | 페이지 여섯, 그림(`out/nb-img/`), 페이지별 그림 목록(`out/<키>.files.json`)을 만듭니다. 사람 이름과 경로, 프로그래머스 문제 글을 가립니다. |
+| `nb/runner.js`, `nb/worker.js`, `nb/kernel.py` | 실행기. `runner.js`는 페이지의 단추와 출력, `worker.js`는 Pyodide를 담은 웹 워커(web worker), `kernel.py`는 그 안의 IPython 커널입니다. |
+| `nb/pure.js`, `nb/nb.css` | 출력을 HTML로 바꾸는 함수, 페이지의 모양. |
+| `test_notebooks.py`, `test_notebooks.js` | 만든 페이지와 실행기 함수의 검사. |
+| `check_notebooks.js` | 브라우저 검사. `--all`은 노트북 47개를 모두 돌려 셀마다 출력을 남깁니다. |
+| `record_browser.py` | `--all`의 결과를 저장된 출력, 커널의 출력과 견주어 `runs/notebooks/browser.json`에 적습니다. 까닭을 모르는 셀이 있으면 멈춥니다. |
+| `same_cells.py` | 두 폴더의 페이지를 셀마다 바이트 단위로 견줍니다. |
+| `notebooks-join.json` | 사이트에 넣을 때 쓸 `site/pages.json`의 항목 여섯. |
+
+```bash
+# self-study/exercise/page 안에서, 학습자의 PC (EX의 작업 트리를 읽습니다)
+$PY -X utf8 build_notebooks.py                    # 마지막 줄 OK
+$PY -X utf8 test_notebooks.py && node test_notebooks.js     # 마지막 줄 ALL CHECKS PASSED
+node check_notebooks.js <빈 임시 폴더>              # 배치, 목차, 실행기. 2분쯤
+# 노트북이 바뀌었을 때: 모두 돌려서 기록하고 다시 만듭니다
+node check_notebooks.js <빈 임시 폴더> --all        # 15분쯤. --keys=notebooks1,notebooks3 으로 나눠 함께 돌릴 수 있습니다
+$PY -X utf8 record_browser.py <그 임시 폴더> [<다른 임시 폴더> ...]
+$PY -X utf8 build_notebooks.py
+```
+
+EX의 작업 트리가 없는 컴퓨터(클라우드 세션)에서는 `build_notebooks.py`와 `test_notebooks.py`에 `--from-pages`를 붙입니다. GitHub의 사본은 오래되어 노트북 여섯 개가 없고 셋이 다르므로 그것으로 만들지 않습니다. `--from-pages`는 `out/`에 있는 페이지에서 셀과 출력을 그대로 가져오고, 머리글, 모양, 스크립트, 안내 페이지만 새로 만듭니다. 만들기 전에 `out/`을 복사해 두고, 만든 뒤 `same_cells.py <복사한 폴더>`로 셀이 그대로인지 확인합니다. 다른 브라우저를 쓰려면 `BROWSER_EXE`에 그 경로를 줍니다.

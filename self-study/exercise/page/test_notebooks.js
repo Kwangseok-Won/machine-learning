@@ -1,7 +1,11 @@
-// Tests of the notebook pages' pure helpers (nb/pure.js): node test_notebooks.js. Last line: ALL CHECKS PASSED.
-// test_notebooks.py also compares these helpers with the build's Python versions on every saved output.
+// Tests of the notebook pages' pure helpers (nb/pure.js) and of what the worker lets through to the page (makeOutbox()
+// of nb/worker.js): node test_notebooks.js. Last line: ALL CHECKS PASSED.
+// test_notebooks.py also compares the helpers with the build's Python versions on every saved output.
 'use strict';
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const P = require('./nb/pure.js');
 
 let count = 0;
@@ -107,27 +111,95 @@ check('inputLines', () => {
   eq(P.inputLines('x\n\n'), ['x', '']);
 });
 
-check('extraPackages', () => {
-  eq(P.extraPackages('from zoneinfo import ZoneInfo'), ['tzdata']);
-  eq(P.extraPackages('import datetime'), []);
-});
-
-check('capText', () => {
-  eq(P.capText(0, 'abc', 5), { text: 'abc', cut: false });
-  eq(P.capText(4, 'abc', 5), { text: 'a', cut: true });
-  eq(P.capText(5, 'abc', 5), { text: '', cut: true });
-  eq(P.capText(0, 'x').cut, false);
-});
-
 check('skipReason', () => {
   eq(P.skipReason('from urllib.request import urlopen\nurlopen("http://x")'), 'network');
   eq(P.skipReason('r = requests.get(url)'), 'network');
   eq(P.skipReason('print("urlopen")'), '');
 });
 
+// The worker's outbox, with a clock that the test sets.
+const outboxOf = (() => {
+  const context = { self: { postMessage() {}, addEventListener() {} }, performance, TextDecoder, WebAssembly };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'nb', 'worker.js'), 'utf8') + '\nself.makeOutbox = makeOutbox;', context);
+  return context.self.makeOutbox;
+})();
+function box() {
+  const b = { sent: [], time: 0 };
+  b.out = outboxOf((m) => b.sent.push({ ...m }), () => b.time);
+  b.text = () => b.sent.filter((m) => m.type === 'stream').map((m) => m.text).join('');
+  b.kinds = () => b.sent.map((m) => m.type).join(' ');
+  return b;
+}
+
+check('outbox: a few prints go out at once and in order', () => {
+  const b = box();
+  b.out.open(1);
+  b.out.stream('stdout', 'a\n');
+  b.out.stream('stderr', 'e\n');
+  b.out.rich('result', '{"data":{"text/plain":"1"}}');
+  b.out.stream('stdout', 'b\n');
+  b.out.close();
+  eq(b.sent.map((m) => [m.id, m.type, m.name || '', m.text || '']), [[1, 'stream', 'stdout', 'a\n'], [1, 'stream', 'stderr', 'e\n'],
+    [1, 'result', '', ''], [1, 'stream', 'stdout', 'b\n']]);
+});
+
+check('outbox: a flood is joined, cut at 200,000 characters and told once', () => {
+  const b = box();
+  b.out.open(1);
+  for (let i = 0; i < 100000; i++) { b.out.stream('stdout', 'line ' + i + '\n'); b.time += 0.01; }
+  b.out.close();
+  eq(b.text().length, 200000);
+  assert.ok(b.text().startsWith('line 0\nline 1\n'));
+  assert.ok(b.sent.length < 1000, b.sent.length + ' messages');
+  eq(b.sent.filter((m) => m.type === 'cut').length, 1);
+  eq(b.sent[b.sent.length - 1].type, 'cut');
+  b.out.open(2);
+  b.out.stream('stdout', 'again');
+  b.out.close();
+  eq(b.sent[b.sent.length - 1], { type: 'stream', id: 2, name: 'stdout', text: 'again' });
+});
+
+check('outbox: held text goes out before a picture, an error and the end', () => {
+  const b = box();
+  b.out.open(1);
+  for (let i = 0; i < 150; i++) b.out.stream('stdout', 'x');
+  b.out.rich('error', '{}');
+  eq(b.text().length, 150);
+  eq(b.sent[b.sent.length - 1].type, 'error');
+  for (let i = 0; i < 50; i++) b.out.stream('stdout', 'y');
+  b.out.close();
+  eq(b.text().length, 200);
+});
+
+check('outbox: at most 50 pictures; clear makes room again', () => {
+  const b = box();
+  b.out.open(1);
+  for (let i = 0; i < 60; i++) { b.out.rich('display', '{"data":{"image/png":"AAAA"}}'); b.time += 100; }
+  eq(b.sent.filter((m) => m.type === 'display').length, 50);
+  eq(b.sent.filter((m) => m.type === 'cut').length, 1);
+  b.out.rich('clear', '{"wait":false}');
+  b.out.rich('display', '{"data":{"image/png":"AAAA"}}');
+  eq(b.kinds().endsWith('cut clear display'), true);
+});
+
+check('outbox: a long value counts as text, an error always arrives', () => {
+  const b = box();
+  b.out.open(1);
+  b.out.rich('result', '"' + 'x'.repeat(250000) + '"');
+  b.out.rich('error', '{"ename":"E"}');
+  eq(b.kinds(), 'cut error');
+});
+
+check('outbox: nothing is sent outside a run', () => {
+  const b = box();
+  b.out.stream('stdout', 'x');
+  b.out.rich('display', '{}');
+  eq(b.sent.length, 0);
+});
+
 if (process.argv[2] === '--compare') {
   // Called by test_notebooks.py: read {kind: [inputs]} as JSON on the given file, print the JS results as JSON.
-  const fs = require('fs');
   const cases = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
   const out = {
     ansi: cases.ansi.map((t) => P.ansiToHtml(t)),

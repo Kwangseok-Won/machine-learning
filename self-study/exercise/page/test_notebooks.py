@@ -1,16 +1,24 @@
-"""Tests of the notebook pages: python -X utf8 test_notebooks.py. Last line: ALL CHECKS PASSED.
+"""Tests of the notebook pages: python -X utf8 test_notebooks.py [--from-pages]. Last line: ALL CHECKS PASSED.
 
 Builds the pages in memory with build_notebooks.py and checks
+0. the pages in out/ are what the source builds now (a change of the source without a build shows here);
 1. every notebook is on its page with all its cells, in order, with the learner's execution counts;
 2. ids are unique, every link inside a page lands, links between the notebook pages land on an id there;
 3. every picture has width and height that match the PNG, and the per-page manifests list exactly the pictures;
-4. privacy: no private name, no e-mail address but the made-up examples, no invitation, no user folder, course
-   folder, members folder or session folder, no value of any cell or notebook metadata;
+4. privacy: on the pages, in the runner's files (base64 on the page) and in the records of runs/notebooks/ no private
+   name, no e-mail address but the made-up examples and no invitation; on the pages and in the runner's files no user
+   folder, course folder, members folder or session folder; on the pages no line of a Programmers statement and no
+   value of any cell or notebook metadata; our own sentences keep the writing rules;
 5. the Markdown renderer and the highlighter on unit cases, and every code cell highlighted without loss;
 6. the runner: its config (Pyodide pinned, the files as the exercise repository has them), the inlined sources equal
    the files in nb/, the answers for input() equal the kernel run's, nothing that makes the site attach its editor
    at load, no MathJax, the claude:search line after the title;
-7. with node: nb/pure.js gives the same HTML as the build's Python helpers on every saved output.
+7. the records of the two runs (kernel.json, browser.json) cover every code cell, and the page says of a cell what
+   they say;
+8. with node: nb/pure.js gives the same HTML as the build's Python helpers on every saved output.
+
+--from-pages reads the notebooks from out/ (see build_notebooks.py) and leaves out what needs the repository: the
+metadata values of 4, the bytes of the runner's files in 6, and 8.
 """
 
 from __future__ import annotations
@@ -49,11 +57,17 @@ def section_of(page: str, stem: str) -> str:
     return m.group(1) if m else ""
 
 
-R = B.build()
+FROM_PAGES = "--from-pages" in sys.argv[1:]
+R = B.build(FROM_PAGES)
 D, PAGES, PICS = R["data"], R["pages"], R["pictures"]
 FILE_OF = {key: fname for key, fname, *_ in B.PAGES}
 check(not B.PROBLEMS.items, f"build problems: {B.PROBLEMS.items}")
 check(len(D.notebooks) == 47, f"{len(D.notebooks)} notebooks")
+
+# 0. out/ and the source
+for fname, page in PAGES.items():
+    built = B.OUT / fname
+    check(built.exists() and built.read_bytes().decode("utf-8") == page, f"out/{fname} is not what the source builds: build again")
 
 # 1. notebooks and cells
 for n in D.notebooks:
@@ -80,7 +94,7 @@ for n in D.notebooks:
             got = json.loads(B.html.unescape(m.group(1)))
             fed = [a for _p, a in n["kernel"]["fed"].get(str(i), [])]
             check(got == fed and bool(fed), f"{n['stem']} cell {i}: answers {got} != fed {fed}")
-for key, fname, which, *_ in B.PAGES[1:]:
+for key, fname, *_ in B.PAGES[1:]:
     on_page = re.findall(r'<section class="nb" data-nb="([^"]+)">', PAGES[fname])
     check(on_page == [n["stem"] for n in D.notebooks if n["page"] == key], f"{fname}: notebooks or their order")
 
@@ -141,20 +155,47 @@ for n in D.notebooks:
     for v in list(strings(n["nb"].get("metadata", {}))) + [s for c in n["nb"]["cells"] for s in strings(c.get("metadata", {}))]:
         if (len(v) >= 8 and v not in shown_text and not re.fullmatch(r"[\w .:/()-]+", v)) or (len(v) >= 12 and v not in shown_text):
             meta_values.add(v)
+
+def leaks(text: str, paths: bool = True) -> list[str]:
+    """What must not reach a reader: private names, addresses, invitations and personal paths in this text."""
+    found = [name for name, pattern in B.PATH_LEAKS.items() if paths and re.search(pattern, text, re.IGNORECASE)]
+    if B.G.private_names(text) or B.mask_names(text) != text:
+        found.append("a private name")
+    found += [f"e-mail address {m.group(0)}" for m in B.G.EMAIL.finditer(text) if m.group(0) not in B.ALLOWED_EMAILS]
+    if B.G.INVITE.search(text):
+        found.append("an invitation link")
+    return found
+
+
 for fname, page in PAGES.items():
-    check(not B.G.private_names(page), f"{fname}: a private name")
-    bad_mail = [m.group(0) for m in B.G.EMAIL.finditer(page) if m.group(0) not in B.ALLOWED_EMAILS]
-    check(not bad_mail, f"{fname}: e-mail addresses {bad_mail[:3]}")
-    check(not B.G.INVITE.search(page), f"{fname}: an invitation link")
-    for name, pattern in B.PATH_LEAKS.items():
-        check(not re.search(pattern, page, re.IGNORECASE), f"{fname}: {name}")
+    check(not leaks(page), f"{fname}: {leaks(page)[:4]}")
     for m in re.finditer("appdata", page, re.IGNORECASE):
         check(bool(re.search(r"&lt;사용자 폴더&gt;(\\\\|\\|/)$", page[max(0, m.start() - 40):m.start()])),
               f"{fname}: AppData outside a masked user folder")
     leaked = [v for v in meta_values if v in page or B.esc(v) in page]
     check(not leaked, f"{fname}: {len(leaked)} metadata values")
     check("members" not in re.sub(r"\bmembers\b(?! *[\\/])", "", page), f"{fname}: a members path")
-check(len(meta_values) > 0, "metadata values found to test against")
+check(FROM_PAGES or len(meta_values) > 0, "metadata values found to test against")
+for f in sorted((B.EXD / "runs" / "notebooks").iterdir()):
+    found = leaks(f.read_text(encoding="utf-8"), paths=False)  # the survey of 2026-12-08 kept the paths it printed
+    check(not found, f"runs/notebooks/{f.name}: {found[:4]}")
+for n in D.notebooks:
+    for i, c in enumerate(n["nb"]["cells"]):
+        if c["cell_type"] != "code":
+            continue
+        shown = re.search(r'id="' + re.escape(f"{n['anchor']}-c{i}") + r'"[^>]*>.*?<pre class="nbcode">(.*?)</pre>',
+                          PAGES[FILE_OF[n["page"]]], re.DOTALL)
+        lines = B._plain(shown.group(1)).split("\n")
+        check(B.cut_statements("\n".join(lines)) == "\n".join(lines), f"{n['stem']} cell {i}: a line of a statement")
+# Our own sentences: everything outside the cells, the scripts and the style.
+for fname, page in PAGES.items():
+    own = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.DOTALL)
+    own = re.sub(r'<div class="cell .*?(?=\n<div class="cell |\n</section>)', " ", own, flags=re.DOTALL)
+    own = B.html.unescape(re.sub(r"<[^>]+>", " ", own))
+    for pattern, what in ((r"[\u2013\u2014]", "dash"), (r"!", "exclamation mark"), (r"[이가] 아니라", "'A가 아니라 B'"),
+                          (r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "emoji")):
+        m = re.search(pattern, own)
+        check(not m, f"{fname}: {what} in our text: {own[max(0, m.start() - 30):m.end() + 30]!r}" if m else "")
 
 # 5. renderers
 MD = [
@@ -169,19 +210,19 @@ MD = [
     ("- a\n  - b\n- c", "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul></li>\n<li>c</li>\n</ul>"),
     ("- a\nlazy", "<ul>\n<li>a\nlazy</li>\n</ul>"),
     ("| a | b |\n|:--|--:|\n| 1 | 2 |",
-     '<div class="tbl"><table><thead><tr><th>a</th><th class="r">b</th></tr></thead><tbody><tr><td>1</td>'
-     '<td class="r">2</td></tr></tbody></table></div>'),
+     ('<div class="tbl"><table><thead><tr><th>a</th><th class="r">b</th></tr></thead><tbody><tr><td>1</td>'
+      '<td class="r">2</td></tr></tbody></table></div>')),
     ("<details>\n<summary>힌트</summary>\n\n`x`\n\n</details>",
      "<details>\n<summary>힌트</summary>\n<p><code>x</code></p>\n</details>"),
-    ("**b** *i* _i_ __b__ ***bi***", "<p><strong>b</strong> <em>i</em> <em>i</em> <strong>b</strong> "
-     "<strong><em>bi</em></strong></p>"),
+    ("**b** *i* _i_ __b__ ***bi***",
+     "<p><strong>b</strong> <em>i</em> <em>i</em> <strong>b</strong> <strong><em>bi</em></strong></p>"),
     ("snake_case_name and 2_000", "<p>snake_case_name and 2_000</p>"),
     ("`` a`b ``", "<p><code>a`b</code></p>"),
     ("<p>raw</p> <br>", "<p>&lt;p&gt;raw&lt;/p&gt; &lt;br&gt;</p>"),
-    ("see https://example.com/a_(b).", '<p>see <a href="https://example.com/a_(b)" target="_blank" rel="noopener">'
-     "https://example.com/a_(b)</a>.</p>"),
-    ("[doc](https://docs.python.org/3/)", '<p><a href="https://docs.python.org/3/" target="_blank" rel="noopener">'
-     "doc</a></p>"),
+    ("see https://example.com/a_(b).",
+     '<p>see <a href="https://example.com/a_(b)" target="_blank" rel="noopener">https://example.com/a_(b)</a>.</p>'),
+    ("[doc](https://docs.python.org/3/)",
+     '<p><a href="https://docs.python.org/3/" target="_blank" rel="noopener">doc</a></p>'),
     ("```python\nx = 1 < 2\n```", "<pre><code>x = 1 &lt; 2</code></pre>"),
     ("> q\n> r", "<blockquote><p>q\nr</p></blockquote>"),
     ("a \\*b\\*", "<p>a *b*</p>"),
@@ -225,13 +266,43 @@ for key, fname, *_ in B.PAGES:
     check(all(re.fullmatch(r"(docs|src)/[\w./-]+", p) and ".env" not in p and "owm_test" not in p for p in cfg["files"]),
           f"{fname}: runner file paths")
     for p, b64 in cfg["files"].items():
-        check(base64.b64decode(b64) == (B.EX / p).read_bytes(), f"{fname}: {p} differs from the repository")
+        raw = base64.b64decode(b64)
+        check(FROM_PAGES or raw == (B.EX / p).read_bytes(), f"{fname}: {p} differs from the repository")
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("cp949")
+        check(not leaks(text), f"{fname}: {p}: {leaks(text)[:4]}")  # base64 hides it from the check of the page
+    check(cfg["why"] == B.WHY_KO, f"{fname}: the reasons in the runner's config")
     check(page.count('<div class="nbrun" hidden>') == page.count('<section class="nb"'), f"{fname}: run bars")
     check("ctools" not in page.split("<script")[0].split("<style")[0], f"{fname}: cell tools in the static page")
 
-# 7. nb/pure.js against the build's Python helpers on every saved output
+# 7. the two runs
+check(set(D.browser["notebooks"]) == {n["stem"] for n in D.notebooks}, "browser.json: notebooks")
+for n in D.notebooks:
+    sec = section_of(PAGES[FILE_OF[n["page"]]], n["stem"])
+    code = {str(i) for i, c in enumerate(n["nb"]["cells"]) if c["cell_type"] == "code"}
+    for name in ("kernel", "browser"):
+        run = n[name]
+        check(set(run["cells"]) == code, f"{n['stem']}: {name}.json covers other cells")
+        counts = {k: sum(1 for c in run["cells"].values() if c["compare"] == k) for k in run["compare"]}
+        check(counts == run["compare"] and sum(counts.values()) == len(code), f"{n['stem']}: {name}.json counts")
+    for i, c in n["browser"]["cells"].items():
+        m = re.search(r'id="' + re.escape(f"{n['anchor']}-c{i}") + r'"([^>]*)>', sec)
+        why = re.search(r'data-why="([^"]*)"', m.group(1))
+        check((why.group(1) if why else None) == c["why"], f"{n['stem']} cell {i}: the reason")
+        check(c["why"] is None or c["why"] in B.WHY_KO, f"{n['stem']} cell {i}: unknown reason {c['why']}")
+        check(c["why"] is None or c["compare"] not in ("same", "skipped"), f"{n['stem']} cell {i}: a reason for no difference")
+        check((c["status"] == "error") == (n["kernel"]["cells"][i]["status"] == "error"),
+              f"{n['stem']} cell {i}: an error in one run only")
+    check(f"{n['kernel']['compare']['same']}개(브라우저에서는 {n['browser']['compare']['same']}개)" in sec,
+          f"{n['stem']}: the counts in the heading")
+
+# 8. nb/pure.js against the build's Python helpers on every saved output
 node = shutil.which("node")
-if node:
+if FROM_PAGES:
+    print("from the pages: the metadata values, the runner's files and the comparison with nb/pure.js were skipped")
+elif node:
     cases = {"ansi": [], "cr": [], "table": [], "skip": []}
     for n in D.notebooks:
         for c in n["nb"]["cells"]:
@@ -249,7 +320,8 @@ if node:
         src, dst = Path(tmp) / "in.json", Path(tmp) / "out.json"
         src.write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")
         run = subprocess.run([node, str(HERE / "test_notebooks.js"), "--compare", str(src), str(dst)],
-                             capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=120)
+                             capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=120,
+                             check=False)
         check(run.returncode == 0 and dst.exists(), f"node --compare failed: {run.stdout[-300:]} {run.stderr[-300:]}")
         if dst.exists():
             js = json.loads(dst.read_text(encoding="utf-8"))

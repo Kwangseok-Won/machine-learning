@@ -106,6 +106,17 @@ if "tests" in parts:
         (RUNS / "tests" / (t.stem + ".txt")).write_text("\n".join(txt), encoding="utf-8")
 
 
+def mask_names(text: str) -> str:
+    """The records are public: names of persons are masked as on the pages (page/build_notebooks.py)."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "page" / "build_notebooks.py"
+    spec = importlib.util.spec_from_file_location("build_notebooks", path)
+    pages = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pages)
+    return pages.mask_names(text)
+
+
 def norm(s: str) -> str:
     s = re.sub(r"0x[0-9A-Fa-f]{6,}", "0xADDR", s)
     return "\n".join(ln.rstrip() for ln in s.strip().splitlines())
@@ -172,7 +183,7 @@ if "notebooks" in parts:
         status[rel] = {"status": "ok" if n_err == 0 else "error", "code_cells": len(cells),
                        "cells_with_error": n_err, "same_as_saved": same, "other": differ,
                        "diff_cells": diff_cells, "seconds": secs, "inputs_fed": res["inputs_fed"]}
-        (RUNS / "notebooks" / (nb.stem + ".txt")).write_text("\n".join(lines), encoding="utf-8")
+        (RUNS / "notebooks" / (nb.stem + ".txt")).write_text(mask_names("\n".join(lines)), encoding="utf-8")
         (W / "results").mkdir(exist_ok=True)
         (W / "results" / (nb.stem + ".json")).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
