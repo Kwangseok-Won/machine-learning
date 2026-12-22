@@ -3,10 +3,10 @@
 The first block is read by machines (the watcher and the PC session): keep its five lines, one value each.
 
 - state: RUNNING
-- owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session, Fable 5.2)
-- last update (UTC): 2026-12-22T01:53Z
-- now: ch11:slam12 and ch13:write run as subagents
-- question for the learner: asked 2026-12-22T01:53Z (state stays RUNNING, the stages do not depend on it): does the public GitHub Pages site include the deck viewers, the lab copy, the midterm set and the KB notes? Default of the preparation without an answer: none of the four; no deploy before the answer
+- owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
+- last update (UTC): 2026-12-22T01:58Z
+- now: ch11:slam12 and ch13:write run as subagents; the main session scouts the GitHub Pages build (queue 1)
+- question for the learner: none open (the scope of GitHub Pages was answered 2026-12-22T01:58Z, see the log)
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -31,3 +31,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22 10:42 KST, PC session: cloud session scheduled for 10:52 (trig_01Xt5uNsCBEv6cCvXfEmLS62), watcher created (trig_01DutcjsZeqFXEhkZYW8YdDy, first run 12:17).
 - 2026-12-22 10:45 KST, PC session: hand-over written; the PC's cron job for this run deleted; the run's state file says HOLD.
 - 2026-12-22T01:53Z, cloud main session (session_01DEkCU4UXqrHYNqSL66W1WN): took over as owner; starts ch11:slam12 and ch13:write.
+- 2026-12-22T01:58Z, cloud main session: the learner answered the question about the public GitHub Pages site in this session, verbatim: "모두 공개". The four parts asked about (deck viewers, lab copy, midterm set, KB notes) go into the public build; enabling Pages and deploying are allowed once the build passes its checks. The rules for public pages in HANDOVER.md still hold (no secrets, e-mail addresses, names of people, personal paths). The Pages, environments and Actions-permissions paths of the GitHub API answer 403 here ("not permitted through this proxy"), so the learner has to choose the Pages source in the repository settings.
