@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T06:28Z
+- last update (UTC): 2026-12-22T06:59Z
 - now: ex:notebooks runs as a workflow agent (last runner checks in the browser, records); next ch13:check with ex:check
 - question for the learner: one left for queue 3 (no stage depends on it): which pages were taught on 2026-12-15, 12-16 and 12-17? The decks were answered 2026-12-22T06:28Z, see the log
 
