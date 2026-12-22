@@ -1107,6 +1107,10 @@
 - 옮긴 것: codex-1214의 남은 9단계와 그다음 차례(GitHub Pages 준비, 용어 정리, 새 교안과 수업 기록, 마찰 원뿔 풀이, `main`으로 가는 PR #4). 순서와 조건은 `HANDOVER.md`에 있습니다.
 - PC에서 준비한 것(커밋 `5e557fe`~): 실행이 남긴 작업을 올렸습니다. 사이트 묶음이 PC에만 있는 파일 없이도 돌게 했습니다(`gen_data.py`, `decks_site.py`, `build_site.py`, `test_decks.py`, `test_site.py`, 브라우저 검사 도구의 `BROWSER_EXE`). WSL에서 같은 상태의 Linux 클론으로 확인했고 `test_site.py` 94,208개가 모두 통과했습니다. PC의 `site/out`도 다시 만들었고 97,395개가 통과합니다.
 - 브랜치: `STATUS.md`의 상태가 RUNNING인 동안 `self-study/handoff`는 클라우드 세션의 것입니다. PC 세션은 `git pull --rebase` 뒤에 `HANDOFF.md` 기록만 씁니다.
+- `main` 병합(2026-12-22 16:07, PC의 Hermes). 학습자의 말: "모두 commit하고 push - PR - merge - 모든 issue close?d 상태이면 필요 없는 branch 삭제". 처음에는 강의 저장소의 일로 읽었고, 학습자가 이 저장소를 뜻한 말이라고 바로잡았습니다.
+  - PR #4를 `506010e`까지 맞추어 합쳤습니다(병합 커밋 `ed0399c`). `self-study/`는 그때의 `self-study/handoff`와 같습니다. `.vscode/settings.json`은 PR의 리뷰와 `AGENTS.md`의 규칙에 따라 `main`에 넣지 않았습니다.
+  - 이슈는 하나도 없습니다. 내용이 모두 `main`에 들어간 브랜치 셋을 지웠습니다: `self-study/into-main-2026-12-15`, `claude/cloud-session-2026-12-15`, `feature/robotics-study-navigation-3d`. `self-study/handoff`는 클라우드 세션이 쓰고 있어 남겼습니다.
+  - `HANDOVER.md` 대기열 5번(PR #4)은 이것으로 끝났습니다. 그 뒤의 결과는 `self-study/handoff`에서 `main`으로 새 PR을 냅니다.
 - 감시 작업: 4시간마다 도는 클라우드 예약 작업이 `STATUS.md`를 봅니다. 본 세션이 사용 한도로 멈추고 150분이 지나면 Opus로 이어받습니다. 번호는 `trig_01DutcjsZeqFXEhkZYW8YdDy`(https://claude.ai/code/routines/trig_01DutcjsZeqFXEhkZYW8YdDy)입니다. 본 세션은 예약 작업 `trig_01Xt5uNsCBEv6cCvXfEmLS62`(https://claude.ai/code/routines/trig_01Xt5uNsCBEv6cCvXfEmLS62)가 2026-12-22 10:52에 한 번 엽니다. 둘 다 계정의 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
 - PC에만 남는 일: 게시한 사이트의 뷰어 확인(브라우저 확장), 사다리(guide)의 정답 풀이 검사, 그림 교안의 그림, ROS 2 컨테이너. PC의 매주 화요일 작업이 `STATUS.md`가 DONE이면 이 일을 합니다.
 - 저장소 `machine-learning`은 지금 공개입니다. 강사 교안 42개의 글(`decks/data/`)과 시험 대비 문제(`midterm/data/`)도 누구나 볼 수 있습니다. 학습자에게 알렸고, 비공개로 돌릴지는 학습자가 정합니다. 비공개로 돌리면 GitHub Pages는 무료 요금제에서 쓸 수 없습니다.
