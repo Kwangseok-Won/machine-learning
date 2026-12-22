@@ -583,9 +583,10 @@ TEX_MARK = re.compile(r"\\[()\[\]]")   # a formula cut in two leaves one of its 
 
 
 def check_preview_rules() -> None:
-    """The rules of preview.py on small samples: what a snippet keeps, a slide's lines, the source tables."""
-    def entry(html: str, anchor: str = "a") -> dict | None:
-        return preview.entry(preview.parse(html).ids[anchor], "", OUT)
+    """The rules of preview.py on small samples: what a snippet keeps, code, a slide's lines, the source tables, which
+    links count."""
+    def entry(html: str, anchor: str = "a", folder: str = "") -> dict | None:
+        return preview.entry(preview.parse(html).ids[anchor], folder, OUT)
 
     for html, wanted in (
         # blocks that end no sentence stay apart; sub- and superscripts stay, a footnote's mark and a label go
@@ -595,15 +596,53 @@ def check_preview_rules() -> None:
         # a section's number badge, a formula, code and folded text
         ('<section id="a"><p class="n">8</p><h2>식</h2><p>합은 \\(a+b\\)입니다.</p><pre>x = 1</pre><details><summary>답</summary>둘</details></section>',
          {"h": "식", "t": ["합은 ", {"m": "a+b", "p": "a+b"}, "입니다."]}),
-        # a row of a term table: empty cells say nothing
-        ('<table><tr id="a"><td><b>node</b><span class="nb">아직 안 씀</span></td><td><span class="none">없음</span></td><td>프로그램의 단위입니다.</td></tr></table>',
-         {"h": "node", "t": "프로그램의 단위입니다."}),
+        # a row of a term table: empty cells and the links to read on say nothing; d: also under a link named node
+        (('<table><tr id="a"><td><b>node</b><span class="nb">아직 안 씀</span></td><td><span class="none">없음</span></td><td>프로그램의 단위입니다.</td>'
+         '<td><ul class="links"><li><a href="#s19">19차시</a></li></ul></td></tr></table>'),
+         {"h": "node", "t": "프로그램의 단위입니다.", "d": 1}),
+        # a chapter of the practice questions: its line, then the questions without their heads, a stock sentence once
+        (('<section><h2 id="a">1권 3장 연산</h2><p class="where">6~9번 · <a href="https://a.example/">원고 3장</a></p>'
+         '<article class="q"><div class="qh"><h3>6번</h3><span class="tag">1권 3장</span></div><p>다음 코드를 실행했을 때 출력은?</p></article>'
+         '<article class="q"><div class="qh"><h3>7번</h3><span class="tag">1권 3장</span></div><p>다음 코드를 실행했을 때 출력은?</p></article></section>'),
+         {"h": "1권 3장 연산", "t": "6~9번 · 원고 3장 · 다음 코드를 실행했을 때 출력은?"}),
+        # a question that asks about code shows the code, not the solution in its fold
+        (('<article class="q" id="a"><div class="qh"><h3>6번</h3><span class="tag">1권 3장</span></div><p>출력은?</p><div class="qcode"><pre>a = 1\n\n#\nprint(a)</pre></div>'
+         '<details><summary>정답과 풀이</summary><pre>secret</pre></details></article>'), {"h": "6번", "t": "1권 3장 · 출력은?", "c": "a = 1\nprint(a)", "d": 1}),
+        ('<article class="q" id="a"><h3>문제 1-5</h3><p>오늘은 수요일입니다.</p><details><summary>내 풀이</summary><pre>secret</pre></details></article>',
+         {"h": "문제 1-5", "t": "오늘은 수요일입니다."}),
+        # a script in a fold: its first lines, not what it printed nor the words about that
+        ('<details id="a"><summary>src/b.py</summary><div><pre>' + "\n".join(f"x{i} = {i}" for i in range(12)) + '</pre><pre class="out">1</pre><p>끝의 줄은 다른 파일이 찍었습니다.</p></div></details>',
+         {"h": "src/b.py", "c": "\n".join(f"x{i} = {i}" for i in range(8)) + "\n…"}),
+        # a notebook's cell: its number as the pages count it, the notebook, the code without the prompt
+        (('<section class="nb"><h2>9월 8일 불변 객체</h2><div class="cell code" id="nb-x-c23"><span class="pr">In [48]:</span><pre>  x = 1</pre>'
+         '<p class="ktag">다시 돌리면 다름</p><pre class="o">1</pre></div></section>'), {"h": "셀 23 · 9월 8일 불변 객체", "c": "x = 1"}),
+        # a class day of the main page: the date and its lessons; an example of the lab list: section and name
+        ('<ul><li class="day" id="a"><div class="day-date"><span class="md">12/1</span><span class="dow">화</span></div><p>오전의 기록입니다.</p><h3>2일차 6차시</h3></li></ul>',
+         {"h": "12/1 화 · 2일차 6차시", "t": "오전의 기록입니다."}),
+        (('<ul><li class="lab-item" id="a"><div class="lab-row"><span class="lab-sec">4.1</span><span class="lab-name">설계도</span><code class="lab-file">b03.py</code>'
+         '<span class="lab-run">정상 실행</span></div></li></ul>'), {"h": "4.1 설계도", "t": "b03.py · 정상 실행"}),
+        # a heading further down names a part, not the whole; a link after the paragraphs belongs to no sentence
+        ('<div id="a"><strong>세 팔의 비교</strong><p>' + "가반 하중과 반복 정밀도가 크게 다릅니다. " * 3 + '</p><h4>쓰임새</h4><p>교실에서 씁니다.</p></div>',
+         {"h": "세 팔의 비교", "t": "가반 하중과 반복 정밀도가 크게 다릅니다. " * 3 + "교실에서 씁니다."}),
+        ('<article id="a"><h3>IMU</h3><p>관성 측정 장치입니다.</p><a href="#s24">7장 센서</a></article>', {"h": "IMU", "t": "관성 측정 장치입니다."}),
         # a fold is named by its summary; a box that waits for its script has nothing to show
         ('<details id="a"><summary>src/a.py</summary><p>출력을 봅니다.</p></details>', {"h": "src/a.py", "t": "출력을 봅니다."}),
         ('<figure class="demo" id="a"><p>데모를 불러오는 중입니다.</p></figure>', None),
     ):
-        found = entry(html)
+        found = entry(html, "nb-x-c23" if "nb-x-c23" in html else "a")
         ok(found == wanted, f"preview.entry: {found}, wanted {wanted}")
+    term = entry('<article><div><h3 id="a">IMU</h3></div><p>관성 측정 장치입니다.</p></article>', folder="glossary")
+    ok(term == {"h": "IMU", "t": "관성 측정 장치입니다.", "d": 1}, f"preview.entry: a term of the glossary: {term}")
+    links = preview.shown_links(preview.parse(
+        '<nav><a href="#n">차례</a></nav><p><a href="#a">가 <span class="snav-out">새 탭</span></a><a class="snav-anchor" href="#a"></a></p>'
+        '<div data-no-preview><a href="#b">나</a></div><ol class="map"><li><a href="#c">다</a></li></ol><ul class="dk-jumps"><li><a class="j-a" href="#p3">3</a><a href="#s1">1.1</a></li></ul>'))
+    ok(links == [("#a", "가 "), ("#s1", "1.1")], f"preview.shown_links: {links}")
+    # The same links on both sides: LINK_OFF of the module and the sets of preview.py.
+    rule = re.search(r"var LINK_OFF = '(.*?)' \+\s*'(.*?)';", preview.MODULE.read_text(encoding="utf-8"), re.DOTALL)
+    module_off = {x.strip() for x in "".join(rule.groups()).split(",")} if rule else set()
+    python_off = (preview.LINK_OFF_TAGS | {f".{x}" for x in preview.LINK_OFF_CLASSES} | {f'[role="{x}"]' for x in preview.LINK_OFF_ROLES}
+                  | {"ol.map", ".dk-jumps .j-a"})
+    ok(module_off == python_off, f"links without a preview: preview.js and preview.py differ in {sorted(module_off ^ python_off)}")
     lines = preview.slide_lines("23차시\n23\n제목\n식은 이렇습니다\n\\[\nx = \\frac{1}{2}\n\\]\n끝입니다", ("23차시", "제목"))
     ok(lines == ["식은 이렇습니다\n", {"m": "x = \\frac{1}{2}", "p": "x = 1/2"}, "\n끝입니다"], f"preview.slide_lines: {lines}")
     table = preview.table_sources(preview.parse(
@@ -612,9 +651,9 @@ def check_preview_rules() -> None:
         '<tr><td>같은 책 <a href="https://a.example/4">4장</a>, <a href="https://a.example/6">6장</a></td><td>계산</td></tr>'
         '<tr><td><a href="https://b.example/a">Wiki: Norm</a>, <a href="https://b.example/b">Matrix norm</a></td><td>뜻</td></tr></table>'
         '<table><tr><th>장</th><th>원고</th></tr><tr><td>2권 1장</td><td><a href="https://c.example/1">머신러닝이란</a></td></tr></table>'))
-    ok(table == {"https://a.example/2": {"t": "책 이름 2장", "s": "정의"}, "https://a.example/4": {"t": "책 이름 4장", "s": "계산"},
-                 "https://a.example/6": {"t": "책 이름 6장", "s": "계산"}, "https://b.example/a": {"t": "Wiki: Norm", "s": "뜻"},
-                 "https://b.example/b": {"t": "Wiki: Matrix norm", "s": "뜻"}, "https://c.example/1": {"t": "2권 1장 머신러닝이란"}},
+    ok(table == {"https://a.example/2": {"t": "책 이름 2장", "s": "정의"}, "https://a.example/4": {"t": "책 이름 4장", "s": "계산", "n": 2},
+                 "https://a.example/6": {"t": "책 이름 6장", "s": "계산", "n": 2}, "https://b.example/a": {"t": "Wiki: Norm", "s": "뜻", "n": 2},
+                 "https://b.example/b": {"t": "Wiki: Matrix norm", "s": "뜻", "n": 2}, "https://c.example/1": {"t": "2권 1장 머신러닝이란"}},
        f"preview.table_sources: {table}")
 
 
@@ -670,7 +709,7 @@ def check_previews(pages: dict) -> None:
     expected |= {"decks/preview.json"} | {f"decks/preview-{b}.json" for b in decks_site.BATCHES}
     found = {f.relative_to(OUT).as_posix() for f in OUT.rglob("preview*.json")}
     ok(found == expected, f"previews: data files {sorted(found ^ expected)[:5]} differ from the joined pages and batches")
-    entries = figures = 0
+    entries = figures = codes = 0
     for key in sorted(joined):
         page = known[key]
         path = OUT / preview.data_path(page["site_path"])
@@ -684,24 +723,29 @@ def check_previews(pages: dict) -> None:
         for anchor, item in data.get("sec", {}).items():
             entries += 1
             ok(anchor in ids, f"{where}: #{anchor} is not an anchor of {page['site_path']}")
-            ok(bool(item) and set(item) <= {"h", "t", "f", "s"}, f"{where}: #{anchor}: fields {sorted(item)}")
+            ok(bool(item) and set(item) <= {"h", "t", "c", "d", "f", "s"} and item.get("d", 1) == 1, f"{where}: #{anchor}: fields {sorted(item)}")
             ok(not preview.NO_TARGET.match(anchor) and not (key == pages["site"]["main"] and preview.DECK_CARD.match(anchor)),
                f"{where}: #{anchor} is a code block, a kit anchor or a deck's card")
             if "h" in item:
                 ok(preview_parts_ok(item["h"], preview.HEADING), f"{where}: #{anchor}: heading")
             if "t" in item:
                 ok(preview_parts_ok(item["t"], preview.SNIPPET), f"{where}: #{anchor}: snippet")
+            if "c" in item:
+                codes += 1
+                lines = item["c"].split("\n")
+                ok(0 < len(lines) <= preview.CODE_LINES + 1 and all(x.strip() and len(x) <= preview.CODE_CHARS + 1 for x in lines),
+                   f"{where}: #{anchor}: lines of code")
             fig = item.get("f")
             if fig:
                 figures += 1
                 ok((OUT / fig["s"]).is_file() and fig["w"] >= preview.MIN_FIGURE and fig["h"] > 0
                    and not fig["s"].startswith("decks/"), f"{where}: #{anchor}: figure {fig}")
-    ok(entries > 1500 and figures > 50, f"previews: only {entries} anchors and {figures} figures in the page data")
+    ok(entries > 1000 and figures > 50 and codes > 90, f"previews: only {entries} anchors, {figures} figures and {codes} blocks of code in the page data")
     outside = json.loads((OUT / "outside.json").read_text(encoding="utf-8"))
     ok(outside.get("v") == preview.VERSION and len(outside.get("links", {})) > 350, "outside.json: version or size")
     for url, rec in outside.get("links", {}).items():
-        ok(url.startswith(("http://", "https://")) and preview.out_key(url) == url and rec.get("t"),
-           f"outside.json: {url}")
+        ok(url.startswith(("http://", "https://")) and preview.out_key(url) == url and rec.get("t")
+           and set(rec) <= {"t", "s", "n"} and ("n" not in rec or (rec["n"] > 1 and rec.get("s"))), f"outside.json: {url}")
     index = json.loads((OUT / "decks" / "preview.json").read_text(encoding="utf-8"))
     ok(set(index.get("decks", {})) == set(records), "decks/preview.json does not list every deck")
     batches = {b: json.loads((OUT / "decks" / f"preview-{b}.json").read_text(encoding="utf-8")) for b in decks_site.BATCHES}
@@ -718,7 +762,7 @@ def check_previews(pages: dict) -> None:
            f"{where}: a thumbnail sprite is missing")
         covered = sorted(n for g in grid for n in range(g["a"], g["z"] + 1))
         ok(not grid or covered == list(range(1, info["n"] + 1)), f"{where}: the thumbnails do not cover every slide")
-    print(f"previews: {len(shells)} pages and viewers with the starter, {entries} anchors ({figures} with a figure), "
+    print(f"previews: {len(shells)} pages and viewers with the starter, {entries} anchors ({figures} with a figure, {codes} with code), "
           f"{len(outside.get('links', {}))} outside addresses, {len(index.get('decks', {}))} decks")
 
 

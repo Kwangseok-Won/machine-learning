@@ -32,6 +32,7 @@ var SitePreview = (function () {
   var MIN_H = 56;    // px: a preview cut lower than this is not shown
   var FIG_H = 120;   // px: the most a section's figure takes in a preview
   var ONLY_H = 220;  // px: the same when the link leads to the figure itself
+  var LOW_H = 96;    // px: what is left of such a figure where there is little room
 
   // ------------------------------------------------------------------------------------------------ pure parts
   function norm(text) {
@@ -195,6 +196,10 @@ var SitePreview = (function () {
     '.spv .spv-thumb{display:block;position:relative;overflow:hidden;margin:0 0 7px;border-radius:6px;',
     'border:1px solid var(--snav-rule,#C9D3D9);background:var(--snav-soft,#EEF2F4)}',
     '.spv .spv-thumb img{position:absolute;max-width:none;display:block}',
+    '.spv .spv-code{margin:6px 0 1px;padding:6px 9px;border-radius:6px;background:var(--snav-soft,#EEF2F4);color:inherit;',
+    'font:12px/1.5 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;white-space:normal}',
+    '.spv .spv-code span{display:block;white-space:pre;overflow:hidden;text-overflow:ellipsis}',
+    '.spv .spv-code[hidden],.spv .spv-code span[hidden],.spv p[hidden]{display:none}',
     '.spv.spv-low .spv-fig,.spv.spv-low .spv-thumb{display:none}',
     '.spv.spv-pic{padding:6px;max-width:none}',
     '.spv .spv-big{display:block;max-width:none;border-radius:4px}',
@@ -203,10 +208,12 @@ var SitePreview = (function () {
     '.spv .spv-cap *{font-size:inherit}',
     // A formula wider than the preview shrinks to its width.
     '.spv mjx-container{margin:0!important;display:inline-block!important;max-width:100%}',
-    '.spv mjx-container>svg{max-width:100%;height:auto}'
+    '.spv mjx-container>svg{max-width:100%;height:auto}',
+    '@media print{.spv{display:none!important}}'
   ].join('\n');
   // Links without a preview: the bar and the lists of contents (of the site, a page, a deck; .shelf in wiki and
-  // materials, ol.map in linalg), unit links and controls.
+  // materials, ol.map in linalg), unit links and controls. preview.py keeps the same list (LINK_OFF_*); test_site.py
+  // compares the two.
   var LINK_OFF = 'nav, .snav, .spages, .sfam, .shelf, ol.map, .snav-anchor, .dk-head, .dk-jumps .j-a, .dk-practice, ' +
     '.sdeck, .lab-file, button, [role="button"], [role="tab"], [role="menuitem"], [role="slider"], [role="switch"]';
   var IMG_OFF = 'a[href], button, .dk-frame, .dk-compare, .sslide, .sdeck, .snav';
@@ -219,7 +226,7 @@ var SitePreview = (function () {
   var armed = null;
   var shown = null;     // {ref, how, at, stop}
   var blocked = null;   // a link clicked or dismissed with Escape: nothing more until the pointer or focus leaves it
-  var none = typeof WeakSet === 'function' ? new WeakSet() : null;   // links found to have nothing to show
+  var none = typeof WeakMap === 'function' ? new WeakMap() : null;   // link -> the address found to have nothing to show
   var last = {x: NaN, y: NaN};   // where the pointer last moved to (NaN before it has moved)
   var seq = 0;
   var cache = {};
@@ -301,7 +308,7 @@ var SitePreview = (function () {
           document.head.appendChild(s);
         });
       });
-      ready.catch(function () {});
+      ready.catch(function () { ready = null; });   // no network: the next rest on a link tries again
     }
     return ready;
   }
@@ -327,12 +334,19 @@ var SitePreview = (function () {
     var img = el('img', 'spv-fig');
     img.src = rootHref + f.s;
     img.alt = '';
-    img.width = size.w;
-    img.height = size.h;
+    img.width = img.width_ = size.w;
+    img.height = img.height_ = size.h;
     img.style.width = size.w + 'px';
     img.style.height = size.h + 'px';
     img.decoding = 'async';
     return img;
+  }
+
+  // The first lines of a block of code, each on one line of the preview: a longer one ends in '\u2026'.
+  function code(text) {
+    var pre = el('pre', 'spv-code');
+    text.split('\n').forEach(function (line) { pre.appendChild(el('span', '', line)); });
+    return pre;
   }
 
   function thumb(deckId, t) {
@@ -360,11 +374,13 @@ var SitePreview = (function () {
       return out;
     }
     var s = d.sec && d.sec[c.anchor];
-    if (!s || named(label, [s.h, s.s])) return null;
+    // A link that carries its target's title says it all; one that carries a term or a question's number does not (d).
+    if (!s || (!s.d && named(label, [s.h, s.s]))) return null;
     if (c.folder !== hereFolder) out.push(el('p', 'spv-where', d.title));
     if (s.h) out.push(para('spv-h', cut(s.h, 120)));
     if (s.f) out.push(figure(s.f, s.h ? FIG_H : ONLY_H));   // without a heading the figure is what the link leads to
     if (s.t) out.push(para('spv-t', cut(s.t, TEXT)));
+    if (s.c) out.push(code(s.c));
     return out.length ? out : null;
   }
 
@@ -412,7 +428,8 @@ var SitePreview = (function () {
     var out = [el('p', 'spv-host', c.host)];
     if (path) out.push(el('p', 'spv-path', middle(path, 90)));
     if (title) out.push(el('p', 'spv-h', title));
-    if (sum) out.push(para('spv-t', cut(sum, TEXT)));
+    // A line that stands for several sources of one row says so: it is no summary of this one alone.
+    if (sum) out.push(para('spv-t', cut((rec.n ? fmt(WORDS.several, {n: rec.n}) : '') + sum, TEXT)));
     return out;
   }
 
@@ -550,6 +567,38 @@ var SitePreview = (function () {
       });
   }
 
+  // How much higher the preview is than its room.
+  function over() {
+    return Math.max(0, box.scrollHeight - box.clientHeight);
+  }
+
+  // What trim() took away comes back: the room may have grown.
+  function untrim() {
+    Array.prototype.forEach.call(inner.querySelectorAll('.spv-fig, .spv-t, .spv-code, .spv-code span'), function (n) {
+      n.hidden = false;
+      if (n.tagName === 'IMG') { n.style.width = n.width_ + 'px'; n.style.height = n.height_ + 'px'; }
+      if (n.tagName === 'P') n.style.cssText = '';
+    });
+  }
+
+  // A preview higher than its room ends with a whole line, never with half of one. The picture a link leads to gets
+  // smaller first, then lines of code and of the text go (the text gets an ellipsis), at last the code or the text.
+  function trim() {
+    var fig = inner.querySelector('.spv-fig'), text = inner.querySelector('.spv-t'), pre = inner.querySelector('.spv-code');
+    var h = fig ? fig.offsetHeight : 0, to = Math.max(LOW_H, h - over()), k = pre ? pre.children.length : 0;
+    if (to < h) {
+      fig.style.width = Math.round(fig.width_ * to / fig.height_) + 'px';
+      fig.style.height = to + 'px';
+    }
+    while (over() > 1 && k > 2) pre.children[--k].hidden = true;
+    var keep = text && over() > 1 ? Math.floor((text.offsetHeight - over()) / parseFloat(getComputedStyle(text).lineHeight)) : 0;
+    if (keep > 0) {
+      text.style.cssText = 'display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:' + keep;
+    }
+    if (pre && over() > 1) pre.hidden = true;
+    if (text && over() > 1) text.hidden = true;
+  }
+
   // Whether a link's own title says something the preview does not: one of its words is not in the preview's text.
   function adds(title, text) {
     var have = norm(text);
@@ -585,21 +634,29 @@ var SitePreview = (function () {
       })() : Promise.resolve();
       return typeset.catch(function () {}).then(function () {
         if (shown !== state) return;
+        function reveal(cutOff) {
+          box.classList.toggle('spv-on', inWindow(a.ref) && !(cutOff && box.clientHeight < MIN_H));
+        }
         function put() {
+          if (!a.ref.isConnected) { hide(); return Promise.resolve(); }   // a script took the link away
+          untrim();
           return place(F, a.ref, picture).then(function () {
             if (shown !== state) return;
-            var cutOff = !picture && box.scrollHeight > box.clientHeight + 1;
+            var cutOff = !picture && over() > 1;
             // A low window: the words go before the picture (a preview that is only a picture keeps it).
             if (cutOff && !box.classList.contains('spv-low') && inner.querySelector('.spv-fig, .spv-thumb') &&
                 inner.querySelector('.spv-h, .spv-where')) {
               box.classList.add('spv-low');
               return put();
             }
-            box.classList.toggle('spv-on', !(cutOff && box.clientHeight < MIN_H));
+            if (!cutOff) { reveal(false); return; }
+            trim();
+            return place(F, a.ref, picture).then(function () { if (shown === state) reveal(over() > 1); });   // it is lower now
           });
         }
         state.stop = F.autoUpdate(a.ref, box, put, {ancestorScroll: a.how === 'focus', ancestorResize: true,
           elementResize: true, layoutShift: true, animationFrame: false});
+        if (shown !== state) state.stop();   // the link was gone when the preview came
       });
     });
   }
@@ -622,6 +679,12 @@ var SitePreview = (function () {
     }
   }
 
+  // Whether a part of the reference stands in the window: a focused link can be scrolled out of it.
+  function inWindow(ref) {
+    var r = ref.getBoundingClientRect();
+    return r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
+  }
+
   function spot(ref) {
     var r = ref.getBoundingClientRect();
     return {x: r.left, y: r.top};
@@ -629,7 +692,7 @@ var SitePreview = (function () {
 
   function arm(ref, how, x, y, wait) {
     disarm();
-    if (none && none.has(ref)) return;
+    if (none && none.has(ref) && none.get(ref) === ref.href) return;
     armed = {ref: ref, how: how, x: x, y: y, at: spot(ref), timer: setTimeout(fire, wait == null ? REST : wait)};
   }
 
@@ -642,7 +705,7 @@ var SitePreview = (function () {
       if (mine !== seq) return;
       if (!content) {
         armed = null;
-        if (none && a.ref.tagName !== 'IMG') none.add(a.ref);
+        if (none && a.ref.tagName !== 'IMG') none.set(a.ref, a.ref.href);
         return;
       }
       return show(a, content, mine);
@@ -665,11 +728,12 @@ var SitePreview = (function () {
   }
 
   // Only a pointer that moves asks for a preview (a move into an element comes right after its pointerover); one that
-  // a scroll or a new page put over a link asks for none.
+  // a scroll or a new page put over a link asks for none, and neither does one with a button down.
   function onMove(e) {
     if (!pointerLike(e) || (e.clientX === last.x && e.clientY === last.y)) return;
     last.x = e.clientX;
     last.y = e.clientY;
+    if (e.buttons) { disarm(); return; }   // selecting text or pulling something across a link
     var ref = candidate(e.target);
     if (!ref || ref === blocked || (shown && shown.ref === ref)) return;
     if (armed && armed.ref === ref && armed.how === 'pointer' &&

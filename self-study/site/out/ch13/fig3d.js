@@ -1398,7 +1398,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
         data.poses.map((p) => h('button', { key: p.name, type: 'button',
           'aria-pressed': probe[0] === p.q[0] && probe[1] === p.q[1], onClick: () => setProbe(p.q[0], p.q[1]) },
         `${p.name} (${fmtDeg(p.q[0])}, ${fmtDeg(p.q[1])})`))),
-      data.probe_poses ? buttonSet('deckposes', `교안 ${data.probe_poses.deck_page}쪽 자세`,
+      data.probe_poses ? buttonSet('deckposes', `교안 path ${data.probe_poses.deck_page}쪽 자세`,
         data.probe_poses.poses.map((p) => [p.q.join(','), `(${fmtDeg(p.q[0])}, ${fmtDeg(p.q[1])})`,
           probe[0] === p.q[0] && probe[1] === p.q[1], () => setProbe(p.q[0], p.q[1])])) : null,
       h('label', { key: 'road', className: 'fig3d-check' },
@@ -1521,14 +1521,14 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       } }, playing ? '멈춤' : '물결 퍼뜨리기'),
       data.hole ? h('label', { key: 'hole', className: 'fig3d-check' },
         h('input', { type: 'checkbox', checked: hole, onChange: (e) => setHole(e.target.checked) }),
-        `벽에 구멍 내기 (교안 ${data.hole.deck_page}쪽)`) : null,
+        `벽에 구멍 내기 (교안 path ${data.hole.deck_page}쪽)`) : null,
     ];
     const below = h('div', { className: 'fig3d-readout' },
       h('p', null, `${wave}걸음 안에 닿는 칸 ${reached}칸. 목표 G는 ${goalSteps}걸음, 가장 먼 칸은 ${top}걸음입니다.`),
       data.hole ? h('p', null, hole
         ? `지도 셋째 줄을 "${data.hole.from}"에서 "${data.hole.to}"로 바꿔 벽에 구멍을 냈습니다. `
           + `걸음 수는 이 페이지에서 수업 코드와 같은 BFS로 다시 셉니다. 목표 G까지 ${data.goal_steps}걸음이 ${goalSteps}걸음으로 줄어듭니다.`
-        : `구멍 내기를 켜면 교안 ${data.hole.deck_page}쪽 직접 실행처럼 지도 셋째 줄의 벽 한 칸을 지우고 걸음 수를 다시 셉니다.`) : null);
+        : `구멍 내기를 켜면 교안 path ${data.hole.deck_page}쪽 직접 실행처럼 지도 셋째 줄의 벽 한 칸을 지우고 걸음 수를 다시 셉니다.`) : null);
     return h(Stage, { entry, data, theme, reduced, visible, camera: [0, 9.6, 11.2], target: [0, 0.6, 0.4], dist: [4, 40],
       labels, controls, below }, scene);
   }
@@ -2094,8 +2094,8 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     let summary;
     if (run === 'planned' || run === 'direct') {
       summary = `${L[run]}: 가장 좁은 거리 ${fmtFix(R.min_dist_mm, 1)}mm(${R.min_dist_t}초), 기둥에 닿은 시간 ${R.contact_s}초, `
-        + `가장 빠른 관절 ${R.max_joint_speed}rad/s. 계획: RRT 꼭짓점 ${data.plan['RRT 꼭짓점']}개, 지름길 꼭짓점 `
-        + `${data.plan['지름길 꼭짓점']}개, 걸리는 시간 ${data.plan.total_s}초.`
+        + `가장 빠른 관절 ${R.max_joint_speed}rad/s. 계획: RRT 꼭짓점 ${data.plan['RRT vertices']}개, 지름길 꼭짓점 `
+        + `${data.plan['shortcut vertices']}개, 걸리는 시간 ${data.plan.total_s}초.`
         + (run === 'planned' && R.lag_max_deg ? ` 여유 ${P ? P.margin_mm : 30}mm, kp 50. 목표와 실제의 차이는 가장 클 때 `
           + `${deg3(R.lag_max_deg)}입니다.` : '');
     } else if (kind === 'tree') {
@@ -3042,7 +3042,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       } else {
         const rec = recordAt(T.record_steps, k);
         found = rec === null ? '아직 목표에 닿은 가지가 없습니다(가장 좋은 길이 inf).'
-          : `지금까지 가장 좋은 경로 ${fmtFix(rec, 3)}rad. 교안 51쪽의 눈금: ${T.marks.map((m) => `${m.iteration}번째 ${m.best === null ? 'inf' : fmtFix(m.best, 3)}`).join(', ')}.`;
+          : `지금까지 가장 좋은 경로 ${fmtFix(rec, 3)}rad. 교안 path 51쪽의 눈금: ${T.marks.map((m) => `${m.iteration}번째 ${m.best === null ? 'inf' : fmtFix(m.best, 3)}`).join(', ')}.`;
       }
       status = head + found;
     }
@@ -3241,7 +3241,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       h('fieldset', { key: 'shown', className: 'fig3d-radios' }, h('legend', null, '곡선'),
         CURVES.map((key) => h('label', { key, className: 'fig3d-check' },
           h('input', { type: 'checkbox', checked: shown[key], onChange: (e) => setShown({ ...shown, [key]: e.target.checked }) }),
-          h('span', { style: { color: theme === 'dark' ? undefined : CURVE_COLOR[key] } }, '● '), curveName[key]))),
+          h('span', { style: { color: CURVE_COLOR[key] } }, '● '), curveName[key]))),
       h(Range, { key: 'round', label: '가운데 점 넣기', min: 0, max: last, step: 1, value: round,
         text: `${round}번(경유점 ${rd.n_waypoints}개)`, valueText: `${round}번, 경유점 ${rd.n_waypoints}개`,
         onChange: (v) => setRound(v) }),
@@ -3412,6 +3412,8 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       ...(kind === 'stuck' || kind === 'moving' ? [{ id: 'stop', text: `${L.stop} (${fmtFix(qEnd[0], 1)}°, ${fmtFix(qEnd[1], 1)}°)`,
         pos: place(qEnd[0], qEnd[1], 0.14), normal: F.fm.normal(qEnd[0], qEnd[1]), cls: 'is-strong', anchor: 'below',
         color: theme === 'dark' ? undefined : TAB.red }] : []),
+      ...(kind === 'rest' ? [{ id: 'rest', text: L.rest, pos: place(rest[0], rest[1], 0.14), normal: F.fm.normal(rest[0], rest[1]),
+        cls: 'is-strong', anchor: 'below', color: theme === 'dark' ? undefined : TAB.green }] : []),
     ];
     const scene = [
       h('mesh', { key: 'surf', geometry: geom, onClick: (e) => { if (!(e.delta > 6) && e.face) pick(e.face.a); } },
@@ -3479,13 +3481,13 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
             + `${fmtFix(armPotentialU(M, qNow[0] * DEG, qNow[1] * DEG, goalR), 3)}, 나까지 `
             + `${fmtFix(Math.hypot((qNow[0] - data.goal[0]) * DEG, (qNow[1] - data.goal[1]) * DEG), 3)}rad.`),
           h('p', null, `60초 뒤: ${kindText} 가는 동안 가장 좁은 여유(clearance)는 ${fmtFix(roll.lowest * 1000, 1)}mm입니다.`),
-          h('p', null, `k ${num(gains.k)}, η ${num(gains.eta)}, d₀ ${num(gains.d0)}m${isClass ? '(수업 퍼텐셜.py의 값)' : ''}. `
+          h('p', null, `k ${num(gains.k)}, η ${num(gains.eta)}, d₀ ${num(gains.d0)}m${isClass ? '(수업 potential_field.py의 값)' : ''}. `
             + '수업 코드에 없는 예입니다. 제어점 넷(위팔 가운데, 팔꿈치, 아래팔 가운데, 손끝)과 장애물 셋 사이에 언덕을 더하고, '
             + `관절 속도를 ${C.speed_limit}rad/s에서 잘라 ${C.period}초씩 60초 굴립니다. 면을 누르면 그 자세에서 굴립니다.`),
           basin && B ? h('p', null, `10도 간격 출발점 ${B.count}곳 가운데 ${B.rest}곳(초록)이 나 둘레의 쉼 자리에 닿고, 나머지는 국소 최소점 `
             + `${B.clusters.length}곳에 섭니다. 가장 많은 곳은 (${fmtFix(B.clusters[0].end[0], 1)}°, ${fmtFix(B.clusters[0].end[1], 1)}°)의 `
             + `${B.clusters[0].count}곳(빨강)입니다.`) : null)));
-    return h(Stage, { entry, data, theme, reduced, visible, camera: [0, 6.2, 6.8], target: [0, 0.3, 0.2], dist: [3, 30],
+    return h(Stage, { entry, data, theme, reduced, visible, camera: [0, 6.7, 7.4], target: [0, 0.3, 0.2], dist: [3, 30],
       labels, controls, below }, scene);
   }
 
@@ -3682,6 +3684,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       h('fieldset', { key: 'show', className: 'fig3d-radios' }, h('legend', null, '보일 경로'),
         ['line', 'raw', 'short'].map((k) => h('label', { key: k, className: 'fig3d-check' },
           h('input', { type: 'checkbox', checked: show[k], onChange: (e) => setShow({ ...show, [k]: e.target.checked }) }),
+          h('span', { style: { color: pathColor[k] } }, '● '),
           `${L[k]}${k === 'raw' ? ` (${data.plan.raw_n}점)` : k === 'short' ? ` (${data.plan.short_n}점)` : ''}`))),
       radios(`${name}-path`, '점이 따라갈 경로', path, [['line', L.line], ['raw', L.raw], ['short', L.short]],
         (v) => { setPath(v); setMode('path'); if (!show[v]) setShow({ ...show, [v]: true }); }),
@@ -3696,22 +3699,28 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       ...[0, 1, 2].map((j) => h(Range, { key: `q${j}`, label: `탐침 ${[L.q1, L.q2, L.q3][j]}`, min: A.limits_deg[j][0],
         max: A.limits_deg[j][1], step: 1, value: Math.round(qDeg[j]), text: fmtDeg(Math.round(qDeg[j])), onChange: (v) => setDeg(j, v) })),
     ];
-    const whoNear = near.pillar < 0 ? '위팔과 손목 마디' : `${C3_LINKS[near.link]} 기둥 (${data.pillars[near.pillar].xy.join(', ')})`;
+    // the checker also measures one pair of the arm itself, the upper arm and the wrist link (near.pillar is -1 then)
+    const ownPair = near.pillar < 0;
+    const mmNear = `${fmtFix(near.d * 1000, 1)}mm`;
+    const nearText = ownPair ? `가장 가까운 짝은 팔 자신의 위팔과 손목 마디이고 둘 사이는 ${mmNear}입니다. `
+      : `팔과 기둥 사이 ${mmNear}, 가장 가까운 짝은 ${C3_LINKS[near.link]} 기둥 (${data.pillars[near.pillar].xy.join(', ')})입니다. `;
     const perUs = G.per_check_us;
     const deck = data.deck_p47;
     const below = h('div', null,
       h('div', { className: 'fig3d-work' },
         h('figure', null, h(Arm3Top, { arm: A, pillars: data.pillars, q: qRad, margin: G.margin_m, near, pal,
-          label: `위에서 본 팔: 팔과 기둥 사이 ${fmtFix(near.d * 1000, 1)}mm` }),
+          label: `위에서 본 팔: ${ownPair ? '위팔과 손목 마디' : '팔과 기둥'} 사이 ${mmNear}` }),
         h('figcaption', null, '위에서 본 팔(점선 고리는 기둥 둘레 30mm)')),
         h('div', { className: 'fig3d-readout' },
           h('p', null, `${mode === 'probe' ? '탐침 자세' : `${L[path]} ${fmtFix(P.s * 100, 1)}%`} (${qDeg.map((v) => fmtDeg(Math.round(v * 10) / 10)).join(', ')}): `
-            + `팔과 기둥 사이 ${fmtFix(near.d * 1000, 1)}mm, 가장 가까운 짝은 ${whoNear}입니다. `
-            + (near.d < 0 ? '파고들었습니다.' : near.d < G.margin_m ? '여유 30mm 안이라 계획에서는 부딪힌 것으로 칩니다.' : '여유 30mm 밖입니다.')),
+            + nearText
+            + (near.d < 0 ? (ownPair ? '서로 겹쳤습니다.' : '파고들었습니다.') : near.d < G.margin_m ? '여유 30mm 안이라 계획에서는 부딪힌 것으로 칩니다.' : '여유 30mm 밖입니다.')),
           h('p', null, `${step}° 간격 ${n1} × ${n2} × ${n3} = ${fmtInt(G.count)}자세 가운데 여유 30mm보다 가까운 자세는 `
             + `${fmtInt(G.blocked)}곳(${fmtFix((G.blocked / G.count) * 100, 1)}%), 닿는 자세는 ${fmtInt(G.touch)}곳`
-            + `(${fmtFix((G.touch / G.count) * 100, 1)}%)입니다. 이 PC에서 MuJoCo 거리로 자세 하나에 ${fmtFix(perUs, 1)}마이크로초, `
-            + `모두 ${fmtFix(G.seconds, 1)}초 걸렸습니다. 교안 47쪽의 2도 칸 ${fmtInt(deck.cells)}개라면 같은 빠르기로 `
+            + `(${fmtFix((G.touch / G.count) * 100, 1)}%)입니다. 이 가운데 ${fmtInt(G.own_pair_only.blocked)}곳과 `
+            + `${fmtInt(G.own_pair_only.touch)}곳은 기둥과 상관없이 위팔과 손목 마디가 서로 가까운 자세이고, 처음 시점에서 앞쪽 아래와 `
+            + `뒤쪽 위에 길게 뻗은 두 벽입니다. 이 컴퓨터에서 MuJoCo 거리로 자세 하나에 ${fmtFix(perUs, 1)}마이크로초, `
+            + `모두 ${fmtFix(G.seconds, 1)}초 걸렸습니다. 교안 path 47쪽의 2도 칸 ${fmtInt(deck.cells)}개라면 같은 빠르기로 `
             + `약 ${fmtFix((deck.cells * perUs) / 1e6, 0)}초입니다(교안은 1마이크로초로 쳐서 ${deck.seconds}초).`),
           h('p', null, `${L.line}: ${data.line.points}곳 가운데 가장 깊이 ${fmtFix(data.line.min_dist_mm, 1)}mm`
             + `(진행 ${fmtFix(data.line.min_dist_t * 100, 1)}%). ${L.raw} ${data.plan.raw_n}점 ${fmtFix(data.plan.raw_rad, 3)}rad, `
@@ -3721,7 +3730,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       h(Strip, { values: track.mm, lo: -80, hi: 200, at: mode === 'path' ? Math.round(P.s * 200) : null, mark: track.min,
         band: [0, 30], label: `${C3_ALONG[path]} 따라 잰 거리`, unit: 'mm', fmt: (v) => fmtFix(v, 0),
         onPick: (f) => { setMode('path'); P.setPlaying(false); P.setS(f); } }));
-    return h(Stage, { entry, data, theme, reduced, visible, camera: [6.6, 4.4, 8.6], target: [0, -0.5, 0], dist: [3, 30],
+    return h(Stage, { entry, data, theme, reduced, visible, camera: [7.0, 4.7, 9.3], target: [-0.2, -0.4, 0], dist: [3, 30],
       labels, controls, below }, scene);
   }
 

@@ -16,7 +16,7 @@ const { serve, launch } = require('./lib.js')
       let on = false; for (let q = 0; q < 60 && !on; q++) { await p.waitForTimeout(30); on = await p.evaluate(() => !!document.querySelector('.spv.spv-on')) } if (!on) { stat.none = (stat.none || 0) + 1; continue }
       await p.waitForTimeout(60)
       const m = await p.evaluate((i) => { const q = document.querySelector('.spv'), r = q.getBoundingClientRect(), a = document.querySelector(`[data-e="${i}"]`); const rs = [...a.getClientRects()].filter((x) => x.width > 1); return { x: r.x, y: r.y, w: r.width, h: r.height, vw: document.documentElement.clientWidth, vh: innerHeight, cut: q.scrollHeight - q.clientHeight, over: rs.some((k) => Math.min(k.right, r.right) - Math.max(k.left, r.left) > 0.5 && Math.min(k.bottom, r.bottom) - Math.max(k.top, r.top) > 0.5), side: r.top >= Math.max(...rs.map((k) => k.bottom)) - 1 ? 'below' : r.bottom <= Math.min(...rs.map((k) => k.top)) + 1 ? 'above' : 'beside', text: a.textContent.slice(0, 30) } }, i)
-      n++; stat[m.side] = (stat[m.side] || 0) + 1; if (m.cut > 1) stat.cut = (stat.cut || 0) + 1; if (m.w < 200) stat.narrow = (stat.narrow || 0) + 1
+      n++; stat[m.side] = (stat[m.side] || 0) + 1; if (m.cut > 1) bad.push([w, h, rel, at, 'cut in the middle of a line', m]); if (m.w < 200) stat.narrow = (stat.narrow || 0) + 1
       if (m.x < 7 || m.y < 7 || m.x + m.w > m.vw - 7 || m.y + m.h > m.vh - 7) bad.push([w, h, rel, at, 'outside', m]); if (m.over) bad.push([w, h, rel, at, 'over the link', m])
     }
     await c.close()

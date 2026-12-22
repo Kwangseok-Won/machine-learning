@@ -2417,7 +2417,8 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
 (function(){
   'use strict';
   // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
-  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
   try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
   catch (e) { return; }
   var nav = document.getElementById('site-nav');
@@ -2426,11 +2427,11 @@ IMU · g · atan2 가속도계+자이로 · 중력 가속도 · 사분면까지 
   cfg.root = nav.getAttribute('data-site-root') || '';
   var pending = null, loading = false;
   function wanted(t) {
-    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
   }
   function note(e) {
     if (e.type === 'pointermove') {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
     } else {
       try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
     }

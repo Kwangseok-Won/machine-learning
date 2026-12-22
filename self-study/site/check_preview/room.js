@@ -1,0 +1,20 @@
+// Previews with little room (node room.js; SHOT=<folder> keeps pictures): links to a figure, a question with code or a long text at several heights of small windows. No half lines, near the link.
+const { serve, launch } = require('./lib.js'), sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+;(async () => {
+  const s = await serve(+(process.env.PORT || 11569)), b = await launch(), bad = [], stat = { n: 0, clamp: 0, code: 0, low: 0, none: 0 }, jobs = []
+  for (const [w, h] of [[400, 800], [400, 480], [1000, 380], [700, 300], [320, 568]]) for (const [rel, sel] of [['ch13/index.html', 'a[href^="#fig-"]'], ['midterm/index.html', 'a[href*="midterm1/index.html#q"]'], ['team/index.html', 'aside.salso a'], ['exercise/index.html', 'a[href*="#s-"]'], ['decks/est/index.html', 'HITS']]) jobs.push([w, h, rel, sel])
+  await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) {
+    const [w, h, rel, sel0] = jobs.shift(), p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(); await p.goto(s.url + rel, { waitUntil: 'load' }); await sleep(1500); let sel = sel0
+    if (sel === 'HITS') { await p.fill('#dk-q', '칼만'); await sleep(700); sel = 'main a[href^="#p"], .dk-hits a, [id*="hits"] a' }
+    const n = Math.min(6, await p.evaluate((q) => { const l = [...document.querySelectorAll(q)].filter((a) => a.getClientRects().length && !a.closest('nav,.dk-head,.dk-jumps,.dk-practice')); const st = Math.max(1, Math.floor(l.length / 6)); l.filter((a, i) => i % st === 0).slice(0, 6).forEach((a, i) => a.setAttribute('data-c', i)); return Math.ceil(l.length / st) }, sel))
+    for (let i = 0; i < n; i++) for (const at of [0.15, 0.45, 0.7, 0.9]) {
+      await p.mouse.move(1, 1); const r = await p.evaluate(async ([i, at]) => { const a = document.querySelector(`[data-c="${i}"]`); if (!a) return null; for (let k = 0; k < 6; k++) { const q = a.getClientRects()[0]; scrollBy({ top: q.top - innerHeight * at, behavior: 'instant' }); await new Promise((z) => setTimeout(z, 60)) } const q = a.getClientRects()[0], x = q.x + Math.min(15, q.width / 2), y = q.y + q.height / 2, t = document.elementFromPoint(x, y); return t && (t === a || a.contains(t)) ? { x, y } : null }, [i, at]); if (!r) continue
+      await p.mouse.move(r.x - 2, r.y); await p.mouse.move(r.x, r.y); let on = false; for (let k = 0; k < 120 && !on; k++) { await sleep(30); on = await p.evaluate(() => !!document.querySelector('.spv.spv-on')) } if (!on) { stat.none++; console.log('no preview', w, h, rel, i, at); continue } await sleep(120)
+      const m = await p.evaluate((i) => { const q = document.querySelector('.spv'), g = q.getBoundingClientRect(), a = document.querySelector(`[data-c="${i}"]`), rs = [...a.getClientRects()].filter((x) => x.width > 1), t = q.querySelector('.spv-t'), bot = Math.max(...rs.map((k) => k.bottom)), top = Math.min(...rs.map((k) => k.top)); return { over: q.scrollHeight - q.clientHeight, x: g.x, y: g.y, w: g.width, h: g.height, clamp: t && t.style.cssText.includes('clamp'), code: !!q.querySelector('.spv-code span[hidden]'), low: q.classList.contains('spv-low'), gap: Math.min(Math.abs(g.top - bot), Math.abs(top - g.bottom), Math.abs(g.left - Math.max(...rs.map((k) => k.right))), Math.abs(Math.min(...rs.map((k) => k.left)) - g.right)), text: q.textContent.slice(0, 40) } }, i)
+      stat.n++; if (m.clamp) stat.clamp++; if (m.code) stat.code++; if (m.low) stat.low++
+      if (m.over > 1) bad.push([w, h, rel, at, 'half a line', m]); if (Math.abs(m.gap - 8) > 1.5) bad.push([w, h, rel, at, 'away from its link', m]); if (m.x < 6 || m.y < 6 || m.x + m.w > w - 6 || m.y + m.h > h - 6) bad.push([w, h, rel, at, 'outside', m])
+      if (process.env.SHOT && stat.n % 9 === 0) await p.screenshot({ path: `${process.env.SHOT}/${rel.split('/')[0]}-${w}x${h}-${i}-${at}.png` })
+    }
+    await p.context().close()
+  } })); await b.close(); s.server.close(); console.log(JSON.stringify(stat), bad.length, 'problems'); bad.slice(0, 14).forEach((x) => console.log(JSON.stringify(x)))
+})()

@@ -797,7 +797,7 @@ window.MathJax = {
 <p class="lede">광선 위의 점에서 어깨까지의 거리가 뼈 길이와 같다는 조건은 \(s\)에 대한 이차방정식입니다.</p>
 <p>수업 코드에서 이 일을 하는 함수는 둘입니다. 아래는 교재 코드의 한국어 이름을 영어로 바꾼 영문판이고, 줄 번호는 그 파일의 것입니다. 수업 판에서는 <code>ray</code>가 "광선", <code>find_by_length</code>가 "길이로_찾기"입니다. 두 판이 출력하는 숫자는 같습니다.</p>
 <div class="snip">
-  <span class="snip-label"><span class="fname">b11_depth_ambiguity.py</span><span>영문판 14~27행</span><a href="https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c10/b11_depth_ambiguity.py" target="_blank" rel="noopener">교재 원본 (GitHub)</a></span>
+  <span class="snip-label"><span class="fname">b11_depth_ambiguity.py</span><span>영문판 14~27행</span><a href="https://github.com/Kwangseok-Won/python-book/blob/main/build-src/vol3/v3c10/b11_depth_ambiguity.py" target="_blank" rel="noopener">교재 원본 (GitHub)</a></span>
   <pre><code><span class="ln">14</span><span class="tok-k">def</span> ray(P: np.ndarray, pixel) -&gt; tuple[np.ndarray, np.ndarray]:  <span class="tok-c"># noqa: N803</span>
 <span class="ln">15</span>    <span class="tok-s">"""The 3D half-line that one pixel points along: camera center and unit direction. Found from P = [M | p]."""</span>
 <span class="ln">16</span>    M, p = P[:, :<span class="tok-n">3</span>], P[:, <span class="tok-n">3</span>]  <span class="tok-c"># noqa: N806</span>
@@ -2177,7 +2177,8 @@ window.MathJax = {
 (function(){
   'use strict';
   // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
-  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
   try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
   catch (e) { return; }
   var nav = document.getElementById('site-nav');
@@ -2186,11 +2187,11 @@ window.MathJax = {
   cfg.root = nav.getAttribute('data-site-root') || '';
   var pending = null, loading = false;
   function wanted(t) {
-    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
   }
   function note(e) {
     if (e.type === 'pointermove') {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
     } else {
       try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
     }
