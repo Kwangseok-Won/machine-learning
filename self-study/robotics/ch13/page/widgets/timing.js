@@ -194,7 +194,7 @@ export async function mount(el) {
     let last = performance.now();
     const tick = (ms) => {
       if (!timer) return;
-      st.frac = Math.min(1, st.frac + ((ms - last) / 1000) * (3 / total));
+      st.frac = Math.min(1, st.frac + (Math.max(ms - last, 0) / 1000) * (3 / total));  // the first frame can carry an earlier time
       last = ms;
       t.set(Math.round(st.frac * 1000));
       draw();

@@ -820,7 +820,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       let id = 0;
       let last = performance.now();
       const step = (now) => {
-        const dt = Math.min((now - last) / 1000, 0.1);
+        const dt = Math.min(Math.max(now - last, 0) / 1000, 0.1);  // the first frame can carry a time before this effect
         last = now;
         if (ref.current(dt) !== false) id = requestAnimationFrame(step);
       };
