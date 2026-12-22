@@ -1,0 +1,166 @@
+{
+ "summary": "Stage ex:check is finished; the progress file ends with \"complete\". The notebook pages show the learner's 47 notebooks correctly. Most of what was wrong was in the runner and in what the pages say about it.\n\nI compared every cell with the clone or the PC's hashes, using a page reader I wrote separately from the builder. Order, execution counts, code, saved outputs and text cells are right, and only the known masks differ. The privacy search found nothing personal on the pages.\n\nI found 16 faults: 15 are fixed, and one is fixed in the builder only. The worst was in the runner. If Pyodide's WebAssembly file was missing or broke off while downloading, the page waited for ever; it now says why within a second. After the fixes all 47 notebooks run from start to end in Chromium, with errors in the same 48 cells as the kernel. 46 of them also ran in Firefox 155 and WebKit 26.6, which had not been tried before.\n\nAfter the rebuild every cell and output is byte for byte the committed one (same_cells.py: ALL CELLS THE SAME). Nothing was committed or published, and SITE and DECKS are untouched.\n\nStill unknown: whether claude.ai's viewer lets Pyodide load, and how the runner behaves on a real phone.",
+ "changed": {
+  "changed": [
+   "/home/user/machine-learning/self-study/exercise/page/nb/worker.js",
+   "/home/user/machine-learning/self-study/exercise/page/nb/runner.js",
+   "/home/user/machine-learning/self-study/exercise/page/nb/kernel.py",
+   "/home/user/machine-learning/self-study/exercise/page/nb/nb.css",
+   "/home/user/machine-learning/self-study/exercise/page/build_notebooks.py (overview text, link inside a link, page budget 420 to 440 KB)",
+   "/home/user/machine-learning/self-study/exercise/page/check_notebooks.js (new cases; closes its browser when a check throws)",
+   "/home/user/machine-learning/self-study/exercise/page/record_browser.py",
+   "/home/user/machine-learning/self-study/exercise/page/test_notebooks.py",
+   "/home/user/machine-learning/self-study/exercise/page/test_notebooks.js",
+   "/home/user/machine-learning/self-study/exercise/page/out/notebooks.html and notebooks1.html to notebooks5.html (rebuilt with --from-pages; no cell changed)",
+   "/home/user/machine-learning/self-study/exercise/runs/notebooks/browser.json (new browser run)",
+   "/home/user/machine-learning/self-study/exercise/env/README.md",
+   "/home/user/machine-learning/self-study/exercise/README.md",
+   "/home/user/machine-learning/self-study/exercise/STATE.md (new part \"검사 (ex:check, 2026-12-22)\"; numbers of the part before it brought up to date)"
+  ],
+  "new": [
+   "/home/user/machine-learning/self-study/workflow/handover/codex-1214/progress/ex-check.md"
+  ]
+ },
+ "findings": [
+  {
+   "what": "When pyodide.asm.wasm was answered with an HTTP error or the connection broke in the middle of it, the status line stayed on \"Pyodide를 불러옵니다\" for ever. Pyodide only warns on the console and never rejects.",
+   "where": "page/nb/worker.js",
+   "fixed": true
+  },
+  {
+   "what": "After a cell ended the interpreter (os._exit, os.abort) the page still said that the notebook was ready, and every later cell only gave an English error. It now says that the state is lost and to press 「실행 준비」.",
+   "where": "page/nb/worker.js, runner.js",
+   "fixed": true
+  },
+  {
+   "what": "Once Python used more than 2 GB of memory, values and tracebacks reached the page garbled, and the cell showed nothing at all. The page now says so in that place.",
+   "where": "page/nb/runner.js",
+   "fixed": true
+  },
+  {
+   "what": "%matplotlib inline raised NotImplementedError. No saved notebook has the line, but a reader is likely to type it.",
+   "where": "page/nb/kernel.py, worker.js",
+   "fixed": true
+  },
+  {
+   "what": "After a single cell had run, the status line still said \"새 상태로 준비했습니다\". While a cell ran on after loading a package, it still said \"패키지를 불러옵니다\".",
+   "where": "page/nb/runner.js",
+   "fixed": true
+  },
+  {
+   "what": "The note \"저장된 출력과 다른 까닭\" also appeared under a cell with no saved output (2026-09-29 cell 12). It would also have appeared where the output happened to match.",
+   "where": "page/nb/runner.js",
+   "fixed": true
+  },
+  {
+   "what": "A changed cell lost 「원래대로」 as soon as another notebook was prepared.",
+   "where": "page/nb/runner.js",
+   "fixed": true
+  },
+  {
+   "what": "The total after 「처음부터 모두 실행」 counted the skipped network cell as run.",
+   "where": "page/nb/runner.js",
+   "fixed": true
+  },
+  {
+   "what": "A package that did not arrive was explained only in English. A slow start showed the same sentence for 21 s at 4 Mbit/s. Both now have a Korean sentence.",
+   "where": "page/nb/worker.js, runner.js",
+   "fixed": true
+  },
+  {
+   "what": "On touch screens the input boxes had 13 px letters, which makes iOS zoom in on focus, and the buttons were low. They are now 16 px and taller.",
+   "where": "page/nb/nb.css",
+   "fixed": true
+  },
+  {
+   "what": "The report of ex:notebooks says the page tells the reader that shell commands, %pip, threads and sys.stdin do not work. It did not; it does now.",
+   "where": "page/build_notebooks.py (overview)",
+   "fixed": true
+  },
+  {
+   "what": "The overview named cells by number (\"셀 1과 2\") without saying how they are counted. It also did not say that a cell without output counts as \"same\"; 17 of the cells counted so were never run by the learner.",
+   "where": "page/build_notebooks.py (overview)",
+   "fixed": true
+  },
+  {
+   "what": "The reason for the two folder cells left out that the file list is shorter in the browser.",
+   "where": "page/build_notebooks.py (WHY_KO)",
+   "fixed": true
+  },
+  {
+   "what": "Whether a cell was recorded as changing in every run depended on chance in the recorded run.",
+   "where": "page/record_browser.py",
+   "fixed": true
+  },
+  {
+   "what": "env/README.md said that the cells after an error still run. JupyterLab's Run All stops at the first error (seen with 2026-09-09). The README now says so and how to go on; it also explains the cell numbers and where practice notebooks 03 and 04 are.",
+   "where": "env/README.md",
+   "fixed": true
+  },
+  {
+   "what": "Text cell 0 of 2026-10-06 is a link inside a link, which leaves an empty link in the keyboard order. The builder is fixed; the page keeps the cell because cells must stay as they are.",
+   "where": "page/build_notebooks.py md_inline(); page/out/notebooks2.html",
+   "fixed": "in the builder only; it goes with the next build on the PC"
+  }
+ ],
+ "tests": [
+  {
+   "name": "Pages against the notebooks (own reader)",
+   "result": "47 notebooks, 1,197 cells and 823 execution counts right. Code: 815 of 823 cells equal the PC's hashes, the other 8 are the masked ones. Outputs of the 38 notebooks in the clone: 728 of 738 equal, the other 10 differ only by path and name masks. The nine other notebooks: 55 of 56 code cells reproduce the PC's output hash; the 56th is a coloured traceback that ends in the recorded error line"
+  },
+  {
+   "name": "Text cells against markdown-it-py",
+   "result": "371 of 374 compared: 369 the same; one has the masked name, one only nests bold and italic the other way round. The other 3 are not in the clone in the PC's version"
+  },
+  {
+   "name": "Privacy",
+   "result": "Comments, docstrings, Korean strings and text cells of the dated notebooks read. Addresses, phone patterns, paths, name-like words, picture metadata and the runner's files searched. Nothing personal and no Programmers statement line on the pages; no name of the hash lists in 244 files"
+  },
+  {
+   "name": "uv sync of a copy of EXS/env from an empty cache",
+   "result": "Works in 3 s, lock unchanged. run_notebooks.py on 5 notebooks gives the recorded counts, except 2026-10-07 cell 0 (known). The README's steps were followed in JupyterLab"
+  },
+  {
+   "name": "check_notebooks.js in full on the final build",
+   "result": "ALL CHECKS PASSED (1280 and 400 px, light and dark). The same checker fails on the old pages in six places. The first run on this busy machine failed the endless-print limit (1.10 s against 1 s); that limit is now 2.5 s"
+  },
+  {
+   "name": "check_notebooks.js --all and record_browser.py",
+   "result": "All 47 notebooks ran to the end with no console error. Same as saved 629, numbers differ 8, differs 94, no saved output 91, skipped 1. Errors in the same 48 cells as the kernel"
+  },
+  {
+   "name": "Firefox 155 and WebKit 26.6 (Playwright builds)",
+   "result": "46 notebooks (all but the long 2026-09-22) ran to the end in both, before the last small kernel fix. Every cell ended as in Chromium; outputs differ only in ids, hashes, clocks, random numbers and set order. The runner faults fixed above were tried again in all three engines: ALL OK"
+  },
+  {
+   "name": "test_notebooks.py --from-pages, test_notebooks.js, test_page.py",
+   "result": "6,077 checks, 18 checks, and ALL CHECKS PASSED"
+  },
+  {
+   "name": "same_cells.py against the committed pages",
+   "result": "ALL CELLS THE SAME (1,197 cells, 7 pictures)"
+  },
+  {
+   "name": "Scratch mirror of the site with the six pages",
+   "result": "test_site.py: 102,913 checks, ALL CHECKS PASSED. Runner, editor, links to cells and hover previews work inside the site frame"
+  }
+ ],
+ "issues": [
+  "Whether claude.ai's viewer lets Pyodide load is still unknown; only that viewer can show it. If it is blocked, the pages still show every cell and the status line gives the reason.",
+  "No real phone was available. WebKit and Firefox were tried only as Linux builds.",
+  "The link inside a link in text cell 0 of 2026-10-06 stays until the pages are built on the PC.",
+  "The run records of 2026-12-08 (runs/scripts, runs/tests, runs/notebooks/2026-09-23.txt) still hold paths of the PC's temp folder; the user folder is named \"user\". They are not on the pages.",
+  "Open from ex:notebooks: the masked name and the Programmers statement lines remain in older commits of this public repository and in the learner's own exercise repository. test_notebooks.py without --from-pages still needs the PC.",
+  "In the browser getpass() and pandas .style give an error. No notebook uses them.",
+  "My scratch folder /home/user/scratch/c1214/ex-check (2.4 GB) is not cleaned: a safety check blocked the removal, and I left it."
+ ],
+ "notes_for_main": [
+  "Commit: everything listed under changed, plus progress/ex-check.md. STATUS.md and HANDOFF.md are yours; the numbers for them are in the part \"검사 (ex:check, 2026-12-22)\" of EXS/STATE.md.",
+  "site:join: notebooks-join.json is unchanged and was tried again in a scratch mirror. notebooks2.html is now 431,951 bytes.",
+  "build_pages.py: nothing changes in how nav._page_controls() or preview.write_site() are called. On the notebook pages only the inlined scripts and style, some cells' data-why attributes, the \"same\" counts in the headings and the overview's text changed.",
+  "preview:check: the preview of a link to a single cell shows only \"In [48]: Out [48]:\", because SITE/preview.py leaves the code out. The suggestion of ex:notebooks (skip pr and ktag, show the first lines of pre.nbcode) would solve it.",
+  "preview:check can use Firefox and WebKit. The builds are in /home/user/scratch/c1214/ex-check/pw, WebKit's libraries in ex-check/wk, and tools/lab.js shows how to start both (PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1).",
+  "SITE/out/editor.js seems older than its source: the hint line in the editor (Tab key, nothing is saved) is missing. Rebuilding the bundle in site:join should bring it.",
+  "Viewer check after publishing: on notebooks1 press 「처음부터 모두 실행」 at 9월 7일. Expected: \"모두 실행했습니다. 코드 셀 1개, 오류가 난 셀 0개입니다.\" After a single cell the line reads \"셀을 실행했습니다. Python 3.14.2 (Pyodide 314.0.8)\"."
+ ]
+}

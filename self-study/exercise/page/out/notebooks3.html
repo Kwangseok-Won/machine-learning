@@ -239,6 +239,8 @@ details.fold>summary{cursor:pointer;font-size:var(--t-xs);color:var(--accent);ma
   .ctools,.couts>pre.o,.couts>.fold,.couts>.figs,.couts>.tbl,.cell[data-run] .couts::before,.live,.ktag{margin-left:0}
   .couts>pre.o,.fold>pre.o,.live pre.o{padding-left:8px}
 }
+/* iOS zooms the page into a focused box whose letters are smaller than 16px. */
+@media (hover:none) and (pointer:coarse){.cin textarea.src-edit,.ask input,.ctools textarea.answers{font-size:16px}.nbrun button,.ctools button,.ask button{padding-block:7px}}
 @media print{.nbrun,.ctools,.live{display:none!important}details.fold::details-content{content-visibility:visible;display:block}}
 </style>
 </head>
@@ -3351,7 +3353,7 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
   mark();
 })();
 </script>
-<script type="application/json" id="nb-config">{"pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "editor": "../editor.js", "files": {"docs/dataset-no-column.csv": "MTk5NyxGb3JkLEUzNTAsImFjLCBhYnMsIG1vb24iLDMwMDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uIiIiLCIiLDQ5MDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uLCBWZXJ5IExhcmdlIiIiLCw1MDAwLjAwDQoxOTk2LEplZXAsR3JhbmQgQ2hlcm9rZWUsIk1VU1QgU0VMTCEgYWlyLCBtb29uIHJvb2YsIGxvYWRlZCIsNDc5OS4wMCI=", "docs/fileio/a-mode.txt": "YWIxMjM0NTZhYmNCbG9ja01hc2sNCmJsb2cNCnB5dGhvbg0Kb3Blbg0KZnVuYw==", "docs/fileio/t1.txt": "YmxvY2sgbWFzayBibG9nDQpweXRob24gb3BlbiBmdW5j", "docs/new-file.txt": "Mbn4wrAgwdkgwNS0z7TZLg0KMrn4wrAgwdkgwNS0z7TZLg0KM7n4wrAgwdkgwNS0z7TZLg0KNLn4wrAgwdkgwNS0z7TZLg0KNbn4wrAgwdkgwNS0z7TZLg0KNrn4wrAgwdkgwNS0z7TZLg0KN7n4wrAgwdkgwNS0z7TZLg0KOLn4wrAgwdkgwNS0z7TZLg0KObn4wrAgwdkgwNS0z7TZLg0KMTC5+MKwIMHZIMDUtM+02S4NCg==", "docs/open-test.txt": "aGkNCg==", "docs/os-mkdir/open-test.txt": "aGkNCg==", "docs/result.csv": "LEEsQixDLEQNCjAsLTAuMTIyNjczLC0xLjE3NTIyNCwtMC4zNzA4MjYsMS45NzIyNTUNCjEsLTAuODQzNzE0LC0wLjYxNDA2OSwtMS44MDMyMzgsLTEuMTE2NTI4DQoyLDAuMTU4NDYyLDAuNzg3MzAxLDAuNzU1ODIzLDAuMjcyMjk0DQozLDAuNjc5MjQ3LDEuMDQ1ODIyLDAuMDM2NDUzLC0wLjQwNDk4Ng0KNCwtMC44MDgzODUsLTEuNzM2MjAxLC0wLjE1NzY4MywtMS44MTE3NDMNCjUsMC42NDQyMjgsMC45NDIzNTMsLTIuMDI4Njg4LC0wLjg3NTA1Mw0KNiwtMC42MTIzMjMsLTAuODYyMDgzLC0wLjYwNjAwNywwLjQ1MzI2NA0KNywxLjYxMDk0NiwtMC45ODE2NDAsMC4xMjkxMzIsMS4wODg1NDINCjgsMC41MjA5MTUsLTEuMDA5NzA1LDAuNDMzOTgwLDAuMDc4NTA3DQo5LC0xLjQ5OTE3OCwwLjg4NjIzNCwtMi4xNjgyNjcsLTIuMjE5NjAzDQo=", "docs/result2.csv": "LEEsQixDLEQNCjAsLTEuNDE2MzgwMjA3NDE0NTk5MiwwLjA4MDY3OTUxNjgxMDc2NTU3LC0wLjE1OTA5ODY3NDY1MDE3NzI0LDAuMDMwNTc1MjIwMDYxNzg5MzU1DQoxLDIuMjM4NjA1NDA0ODM3MjYzLDAuNzExNDUwMjU3NzM4OTE2LDAuMjQzODI1MzE0MTM0MTg0MSwwLjE0MjMzOTY3NTIzNzYzMzYNCjIsLTEuMjg3OTYzNDc1MjMxNjAyMywwLjIwNzQ5ODc2NzY2NjMwOTQ1LC0xLjc1MjA4MTEwNTUwMjI1MjMsLTIuMDI1OTAyODk2NjEzMDY5DQozLC0wLjQ4NDgzMzQ5MTQ0MTQ4NzMsLTAuNjY1OTg1MjA5NjM3MDU0NywtMi40MjcyMTQ3NjA4ODY4NDMsLTAuMDM2OTg4MDU0NTkzNjczMDA2DQo0LC0wLjc4NzI5ODcxNTE1NzI0NTQsLTAuMTc2NTQyMTcxMTc0NjU5MDMsLTAuMDUxMjEzODQwNjAwMzU5MTksLTAuMzQ2ODk3ODQ4MTE5ODM4OA0KNSwtMC42ODgyNDg5NTc3NjYzNTkyLDAuNTk0MDk4NDUyMzgwOTk3MSwtMC45MTYyMDkwMjIxODk5OTEsLTEuMDY4MDg0MDMyMDMzMzIzNg0KNiwxLjY0NzY1MjM2MjczMTAyNSwwLjAxMTg5MDkxNDU4MDkyMjIsMC4yNDk5MTUzMDUzNjQ1OTg3NCwwLjc5Nzg5NTI5MTk4MDY2OTINCjcsLTAuNjc3OTgxOTI5NTE2NzkyOCwwLjc4ODgyNjIzODg2NTk3MTgsLTEuMDg2NDA1OTMzNDY0NDUxLDEuMTU2NjY4NTE0NjU0OTk0Mg0KOCwtMS4wNTU4NjE5MDE2NjE3OSwxLjU3MDQyODE1OTUxOTg4NzIsMC40ODcwODg5NjYyNTY4MzcsMS4xNzAyNDExOTQwMDcwMjI4DQo5LC0wLjkwNDA2NDEzNzEzMDI2NTUsMC4zNDExNjUzNjMyMTgyMzUyNiwtMC43NzA0NTQyMzg4MDIwMTQ4LC0wLjAwNTU5OTU4Mzk5MTg2Nzk3NA0K", "docs/utf-8.txt": "MeuyiOynuCDspITsnoXri4jri6QuDQoy67KI7Ke4IOykhOyeheuLiOuLpC4NCjPrsojsp7gg7KSE7J6F64uI64ukLg0KNOuyiOynuCDspITsnoXri4jri6QuDQo167KI7Ke4IOykhOyeheuLiOuLpC4NCjbrsojsp7gg7KSE7J6F64uI64ukLg0KN+uyiOynuCDspITsnoXri4jri6QuDQo467KI7Ke4IOykhOyeheuLiOuLpC4NCjnrsojsp7gg7KSE7J6F64uI64ukLg0KMTDrsojsp7gg7KSE7J6F64uI64ukLg0K", "src/account.py": "Y2xhc3MgQWNjb3VudDoNCiAgICBkZWYgX19pbml0X18oc2VsZiwgb3duZXIsIGJhbGFuY2UgPSAwKToNCiAgICAgICAgc2VsZi5vd25lciA9IG93bmVyDQogICAgICAgIHNlbGYuYmFsYW5jZSA9IGJhbGFuY2UNCg0KICAgIGRlZiBkZXBvc2l0KHNlbGYsIGFtb3VudCk6DQogICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSArIGFtb3VudA0KICAgICAgICBwcmludChmInthbW91bnR97JuQIOyeheq4iCDihpIg7J6U7JWhIHtzZWxmLmJhbGFuY2V97JuQIikNCiAgICAgICAgDQogICAgZGVmIHdpdGhkcmF3KHNlbGYsIGFtb3VudCk6DQogICAgICAgIGlmIGFtb3VudCA+IHNlbGYuYmFsYW5jZToNCiAgICAgICAgICAgIHByaW50KCLsi6Ttlokg6rGw67aALlxu7IKs7JygOiDslaHsiJgg7LSI6rO8IikNCiAgICAgICAgZWxzZToNCiAgICAgICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSAtIGFtb3VudA0KICAgICAgICAgICAgcHJpbnQoZiJ7YW1vdW50feybkCDsnbjstpwg4oaSIOyelOyVoSB7c2VsZi5iYWxhbmNlfeybkCIpDQoNCg0KY2hlb2xzb28gPSBBY2NvdW50KCLssqDsiJgiLCAxMDAwKQ0KeWVvbmdodWkgPSBBY2NvdW50KCLsmIHtnawiLCAyMDAwKQ0KDQpjaGVvbHNvby5kZXBvc2l0KDUwMCkNCmNoZW9sc29vLndpdGhkcmF3KDIwMDApDQpjaGVvbHNvby53aXRoZHJhdygzMDApDQoNCnByaW50KCItIiAqIDQwKQ0KDQp5ZW9uZ2h1aS5kZXBvc2l0KDUwMCkNCnllb25naHVpLndpdGhkcmF3KDIwMDApDQp5ZW9uZ2h1aS53aXRoZHJhdygzMDApDQo=", "src/for_dict.py": "c2NvcmVzID0geyLssqDsiJgiOiA5MCwgIuyYge2drCI6IDg1LCAi66+87IiYIjogNzB9DQoNCmZvciBuYW1lLCBzY29yZSBpbiBzY29yZXMuaXRlbXMoKToNCiAgICBwcmludChmIntuYW1lfToge3Njb3JlfeygkCIpDQoNCg0KZm9yIGlkeCwgdmFsdWUgaW4gZW51bWVyYXRlKHNjb3Jlcyk6DQogICAgcHJpbnQoaWR4LCB2YWx1ZSkNCg0KDQpwcmludCgiLSIgKiA0MCkNCg0KZm9yIG5hbWUsIHNjb3JlIGluIHppcChzY29yZXMua2V5cygpLCBzY29yZXMudmFsdWVzKCkpOg0KICAgIHByaW50KGYie25hbWV9OiB7c2NvcmV97KCQIikNCg==", "src/test.txt": "YWJjDQoxMjMNCjQ1Ng0KcXdlDQphc2QNCmVuZA0K"}, "why": {"bits32": "브라우저의 Python은 32비트(WebAssembly)라서 id(), hash(), sys.getsizeof()의 값과 정수 배열의 dtype 표시가 다릅니다.", "docs": "help()가 찍는 글은 Python의 판과 설치된 자리에 따라 다릅니다. 브라우저는 Python 3.14.2입니다.", "stack": "호출의 깊이(inspect.stack())가 Jupyter 커널과 달라서 들여쓰기가 다릅니다.", "zlib": "압축 라이브러리(zlib)의 판이 달라서 압축된 바이트가 다릅니다.", "argv": "실행 인자(sys.argv)가 Jupyter 커널의 것과 다릅니다.", "path": "작업 폴더가 브라우저 안의 사본입니다.", "names": "브라우저의 커널이 만든 이름과 함수(input)가 보입니다.", "each_run": "실행할 때마다 바뀌는 값(시각, 걸린 시간, 난수, 문자열의 hash, 집합의 순서)입니다."}}</script>
+<script type="application/json" id="nb-config">{"pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "editor": "../editor.js", "files": {"docs/dataset-no-column.csv": "MTk5NyxGb3JkLEUzNTAsImFjLCBhYnMsIG1vb24iLDMwMDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uIiIiLCIiLDQ5MDAuMDANCjE5OTksQ2hldnksIlZlbnR1cmUgIiJFeHRlbmRlZCBFZGl0aW9uLCBWZXJ5IExhcmdlIiIiLCw1MDAwLjAwDQoxOTk2LEplZXAsR3JhbmQgQ2hlcm9rZWUsIk1VU1QgU0VMTCEgYWlyLCBtb29uIHJvb2YsIGxvYWRlZCIsNDc5OS4wMCI=", "docs/fileio/a-mode.txt": "YWIxMjM0NTZhYmNCbG9ja01hc2sNCmJsb2cNCnB5dGhvbg0Kb3Blbg0KZnVuYw==", "docs/fileio/t1.txt": "YmxvY2sgbWFzayBibG9nDQpweXRob24gb3BlbiBmdW5j", "docs/new-file.txt": "Mbn4wrAgwdkgwNS0z7TZLg0KMrn4wrAgwdkgwNS0z7TZLg0KM7n4wrAgwdkgwNS0z7TZLg0KNLn4wrAgwdkgwNS0z7TZLg0KNbn4wrAgwdkgwNS0z7TZLg0KNrn4wrAgwdkgwNS0z7TZLg0KN7n4wrAgwdkgwNS0z7TZLg0KOLn4wrAgwdkgwNS0z7TZLg0KObn4wrAgwdkgwNS0z7TZLg0KMTC5+MKwIMHZIMDUtM+02S4NCg==", "docs/open-test.txt": "aGkNCg==", "docs/os-mkdir/open-test.txt": "aGkNCg==", "docs/result.csv": "LEEsQixDLEQNCjAsLTAuMTIyNjczLC0xLjE3NTIyNCwtMC4zNzA4MjYsMS45NzIyNTUNCjEsLTAuODQzNzE0LC0wLjYxNDA2OSwtMS44MDMyMzgsLTEuMTE2NTI4DQoyLDAuMTU4NDYyLDAuNzg3MzAxLDAuNzU1ODIzLDAuMjcyMjk0DQozLDAuNjc5MjQ3LDEuMDQ1ODIyLDAuMDM2NDUzLC0wLjQwNDk4Ng0KNCwtMC44MDgzODUsLTEuNzM2MjAxLC0wLjE1NzY4MywtMS44MTE3NDMNCjUsMC42NDQyMjgsMC45NDIzNTMsLTIuMDI4Njg4LC0wLjg3NTA1Mw0KNiwtMC42MTIzMjMsLTAuODYyMDgzLC0wLjYwNjAwNywwLjQ1MzI2NA0KNywxLjYxMDk0NiwtMC45ODE2NDAsMC4xMjkxMzIsMS4wODg1NDINCjgsMC41MjA5MTUsLTEuMDA5NzA1LDAuNDMzOTgwLDAuMDc4NTA3DQo5LC0xLjQ5OTE3OCwwLjg4NjIzNCwtMi4xNjgyNjcsLTIuMjE5NjAzDQo=", "docs/result2.csv": "LEEsQixDLEQNCjAsLTEuNDE2MzgwMjA3NDE0NTk5MiwwLjA4MDY3OTUxNjgxMDc2NTU3LC0wLjE1OTA5ODY3NDY1MDE3NzI0LDAuMDMwNTc1MjIwMDYxNzg5MzU1DQoxLDIuMjM4NjA1NDA0ODM3MjYzLDAuNzExNDUwMjU3NzM4OTE2LDAuMjQzODI1MzE0MTM0MTg0MSwwLjE0MjMzOTY3NTIzNzYzMzYNCjIsLTEuMjg3OTYzNDc1MjMxNjAyMywwLjIwNzQ5ODc2NzY2NjMwOTQ1LC0xLjc1MjA4MTEwNTUwMjI1MjMsLTIuMDI1OTAyODk2NjEzMDY5DQozLC0wLjQ4NDgzMzQ5MTQ0MTQ4NzMsLTAuNjY1OTg1MjA5NjM3MDU0NywtMi40MjcyMTQ3NjA4ODY4NDMsLTAuMDM2OTg4MDU0NTkzNjczMDA2DQo0LC0wLjc4NzI5ODcxNTE1NzI0NTQsLTAuMTc2NTQyMTcxMTc0NjU5MDMsLTAuMDUxMjEzODQwNjAwMzU5MTksLTAuMzQ2ODk3ODQ4MTE5ODM4OA0KNSwtMC42ODgyNDg5NTc3NjYzNTkyLDAuNTk0MDk4NDUyMzgwOTk3MSwtMC45MTYyMDkwMjIxODk5OTEsLTEuMDY4MDg0MDMyMDMzMzIzNg0KNiwxLjY0NzY1MjM2MjczMTAyNSwwLjAxMTg5MDkxNDU4MDkyMjIsMC4yNDk5MTUzMDUzNjQ1OTg3NCwwLjc5Nzg5NTI5MTk4MDY2OTINCjcsLTAuNjc3OTgxOTI5NTE2NzkyOCwwLjc4ODgyNjIzODg2NTk3MTgsLTEuMDg2NDA1OTMzNDY0NDUxLDEuMTU2NjY4NTE0NjU0OTk0Mg0KOCwtMS4wNTU4NjE5MDE2NjE3OSwxLjU3MDQyODE1OTUxOTg4NzIsMC40ODcwODg5NjYyNTY4MzcsMS4xNzAyNDExOTQwMDcwMjI4DQo5LC0wLjkwNDA2NDEzNzEzMDI2NTUsMC4zNDExNjUzNjMyMTgyMzUyNiwtMC43NzA0NTQyMzg4MDIwMTQ4LC0wLjAwNTU5OTU4Mzk5MTg2Nzk3NA0K", "docs/utf-8.txt": "MeuyiOynuCDspITsnoXri4jri6QuDQoy67KI7Ke4IOykhOyeheuLiOuLpC4NCjPrsojsp7gg7KSE7J6F64uI64ukLg0KNOuyiOynuCDspITsnoXri4jri6QuDQo167KI7Ke4IOykhOyeheuLiOuLpC4NCjbrsojsp7gg7KSE7J6F64uI64ukLg0KN+uyiOynuCDspITsnoXri4jri6QuDQo467KI7Ke4IOykhOyeheuLiOuLpC4NCjnrsojsp7gg7KSE7J6F64uI64ukLg0KMTDrsojsp7gg7KSE7J6F64uI64ukLg0K", "src/account.py": "Y2xhc3MgQWNjb3VudDoNCiAgICBkZWYgX19pbml0X18oc2VsZiwgb3duZXIsIGJhbGFuY2UgPSAwKToNCiAgICAgICAgc2VsZi5vd25lciA9IG93bmVyDQogICAgICAgIHNlbGYuYmFsYW5jZSA9IGJhbGFuY2UNCg0KICAgIGRlZiBkZXBvc2l0KHNlbGYsIGFtb3VudCk6DQogICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSArIGFtb3VudA0KICAgICAgICBwcmludChmInthbW91bnR97JuQIOyeheq4iCDihpIg7J6U7JWhIHtzZWxmLmJhbGFuY2V97JuQIikNCiAgICAgICAgDQogICAgZGVmIHdpdGhkcmF3KHNlbGYsIGFtb3VudCk6DQogICAgICAgIGlmIGFtb3VudCA+IHNlbGYuYmFsYW5jZToNCiAgICAgICAgICAgIHByaW50KCLsi6Ttlokg6rGw67aALlxu7IKs7JygOiDslaHsiJgg7LSI6rO8IikNCiAgICAgICAgZWxzZToNCiAgICAgICAgICAgIHNlbGYuYmFsYW5jZSA9IHNlbGYuYmFsYW5jZSAtIGFtb3VudA0KICAgICAgICAgICAgcHJpbnQoZiJ7YW1vdW50feybkCDsnbjstpwg4oaSIOyelOyVoSB7c2VsZi5iYWxhbmNlfeybkCIpDQoNCg0KY2hlb2xzb28gPSBBY2NvdW50KCLssqDsiJgiLCAxMDAwKQ0KeWVvbmdodWkgPSBBY2NvdW50KCLsmIHtnawiLCAyMDAwKQ0KDQpjaGVvbHNvby5kZXBvc2l0KDUwMCkNCmNoZW9sc29vLndpdGhkcmF3KDIwMDApDQpjaGVvbHNvby53aXRoZHJhdygzMDApDQoNCnByaW50KCItIiAqIDQwKQ0KDQp5ZW9uZ2h1aS5kZXBvc2l0KDUwMCkNCnllb25naHVpLndpdGhkcmF3KDIwMDApDQp5ZW9uZ2h1aS53aXRoZHJhdygzMDApDQo=", "src/for_dict.py": "c2NvcmVzID0geyLssqDsiJgiOiA5MCwgIuyYge2drCI6IDg1LCAi66+87IiYIjogNzB9DQoNCmZvciBuYW1lLCBzY29yZSBpbiBzY29yZXMuaXRlbXMoKToNCiAgICBwcmludChmIntuYW1lfToge3Njb3JlfeygkCIpDQoNCg0KZm9yIGlkeCwgdmFsdWUgaW4gZW51bWVyYXRlKHNjb3Jlcyk6DQogICAgcHJpbnQoaWR4LCB2YWx1ZSkNCg0KDQpwcmludCgiLSIgKiA0MCkNCg0KZm9yIG5hbWUsIHNjb3JlIGluIHppcChzY29yZXMua2V5cygpLCBzY29yZXMudmFsdWVzKCkpOg0KICAgIHByaW50KGYie25hbWV9OiB7c2NvcmV97KCQIikNCg==", "src/test.txt": "YWJjDQoxMjMNCjQ1Ng0KcXdlDQphc2QNCmVuZA0K"}, "why": {"bits32": "브라우저의 Python은 32비트(WebAssembly)라서 id(), hash(), sys.getsizeof()의 값과 정수 배열의 dtype 표시가 다릅니다.", "docs": "help()가 찍는 글은 Python의 판과 설치된 자리에 따라 다릅니다. 브라우저는 Python 3.14.2입니다.", "stack": "호출의 깊이(inspect.stack())가 Jupyter 커널과 달라서 들여쓰기가 다릅니다.", "zlib": "압축 라이브러리(zlib)의 판이 달라서 압축된 바이트가 다릅니다.", "argv": "실행 인자(sys.argv)가 Jupyter 커널의 것과 다릅니다.", "path": "작업 폴더가 브라우저 안의 사본이라서 경로가 다르고, 파일 목록에는 노트북이 쓰는 파일만 나옵니다.", "names": "브라우저의 커널이 만든 이름과 함수(input)가 보입니다.", "each_run": "실행할 때마다 바뀌는 값(시각, 걸린 시간, 난수, 문자열의 hash, 집합의 순서)입니다."}}</script>
 <script type="text/plain" id="nb-worker">// The notebook pages' Web Worker: Pyodide with the page kernel (nb/kernel.py). The page makes it from this text as a
 // blob module worker only when the reader asks for a run, so nothing loads before that. A module worker, because
 // Pyodide 314 loads only as an ES module (its pyodide.js stops in a classic worker: "Classic web workers are not
@@ -3363,10 +3365,10 @@ dirs = [(<span class="hl-n">1</span>, <span class="hl-n">0</span>), (-<span clas
 //                                            files: {path: base64 of the file's bytes}
 //      {type:'run', id, code, lines}         run one cell; lines answer input()
 //      {type:'answer', text}                 the reader's answer to an 'ask'
-// Out: {type:'status', names} (packages being loaded)  {type:'ready', version, python}  {type:'started'}
+// Out: {type:'status', names} (packages being loaded; '' when they are)  {type:'ready', version, python}  {type:'started'}
 //      {type:'stream', id, name, text}  {type:'result'|'display'|'clear'|'error', id, payload (JSON text)}
-//      {type:'cut', id}  {type:'ask', id} (input() waits for an answer)  {type:'done', id, payload}
-//      {type:'fail', id, text}
+//      {type:'missing', id} (a package did not arrive)  {type:'cut', id}  {type:'ask', id} (input() waits for an answer)
+//      {type:'done', id, payload}  {type:'fail', id, text, dead} (dead: this interpreter runs nothing more)
 
 // What a running cell sends to the page. Python runs in one go, so a cell that prints without end would bury the page
 // in messages and freeze it: print(i) 100,000 times stopped it for 11 seconds (2026-12-22), and an endless loop for
@@ -3418,6 +3420,7 @@ function makeOutbox(post, now) {
     open(cell) { id = cell; held = null; refill(); },
     close() { flush(); id = null; },
     ask() { flush(); post({ type: 'ask', id }); },
+    missing() { flush(); post({ type: 'missing', id }); },
     stream(name, text) {
       if (id === null || cut || !text) return;
       const over = text.length > room;
@@ -3477,15 +3480,31 @@ function loading(m) {
 let troubles = [];
 const LOAD = { messageCallback: loading, errorCallback: (m) => troubles.push(String(m)) };
 
+// When its WebAssembly file is answered with an HTTP error, breaks off in the middle or cannot be compiled, loadPyodide()
+// only warns on the console, first with these words and then with the error, and waits for ever (seen on 2026-12-22).
+const WASM_WARNING = /wasm instantiation failed/;
+function loadPyodideOrFail(mod, url) {
+  const warn = console.warn;
+  let told = false;
+  return new Promise((resolve, reject) => {
+    console.warn = (...args) => {
+      warn.apply(console, args);
+      if (told) reject(args[0]);
+      told = WASM_WARNING.test(String(args[0]));
+    };
+    mod.loadPyodide({ indexURL: url }).then(resolve, reject);
+  }).finally(() => { console.warn = warn; });
+}
+
 async function init(m) {
   // A viewer may forbid WebAssembly or keep the worker from the server. loadPyodide() says neither: it waits for ever
   // (seen on 2026-12-22 under two content security policies). So try both first; what still goes wrong while loading
-  // reaches the page through 'unhandledrejection' below.
+  // reaches the page through loadPyodideOrFail() or 'unhandledrejection' below.
   new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
   const lock = await fetch(m.url + 'pyodide-lock.json');
   if (!lock.ok) throw new Error(m.url + ': ' + lock.status);
   const mod = await import(m.url + 'pyodide.mjs');
-  py = await mod.loadPyodide({ indexURL: m.url });
+  py = await loadPyodideOrFail(mod, m.url);
   py.setStdout(sink('stdout'));
   py.setStderr(sink('stderr'));
   py.setStdin({ error: true });
@@ -3526,8 +3545,13 @@ async function run(m) {
   troubles = [];
   await py.loadPackagesFromImports(source, LOAD);
   if (/\bzoneinfo\b/.test(m.code)) await py.loadPackage(['tzdata'], LOAD);
+  if (/^\s*%matplotlib\b/m.test(m.code)) await py.loadPackage(['matplotlib'], LOAD); // no import names it
+  self.postMessage({ type: 'status', names: '' });
   outbox.open(m.id);
-  if (troubles.length) outbox.stream('stderr', troubles.join('\n') + '\n');
+  if (troubles.length) {
+    outbox.stream('stderr', troubles.join('\n') + '\n');
+    outbox.missing();
+  }
   const lines = py.toPy(m.lines);
   const runFn = ns.get('run');
   const result = CAN_WAIT ? await runFn.callPromising(m.code, lines) : runFn(m.code, lines);
@@ -3538,9 +3562,15 @@ async function run(m) {
   self.postMessage({ type: 'done', id: m.id, payload: result });
 }
 
+// A cell can end the interpreter itself: os._exit(), os.abort(), a crash inside WebAssembly.
+function dead() {
+  try { return py.runPython('1') !== 1; } catch (err) { return true; }
+}
+
 function failed(err, id) {
   outbox.close();
-  self.postMessage({ type: 'fail', id: id === undefined ? null : id, text: String((err && err.message) || err) });
+  const cell = id !== undefined;
+  self.postMessage({ type: 'fail', id: cell ? id : null, text: String((err && err.message) || err), dead: cell && dead() });
 }
 
 self.addEventListener('unhandledrejection', (e) => {
@@ -3640,6 +3670,9 @@ class PageShell(InteractiveShell):
     def _showtraceback(self, etype, evalue, stb):
         _send("error", {"ename": getattr(etype, "__name__", str(etype)), "evalue": str(evalue),
                         "traceback": list(stb)})
+
+    def enable_gui(self, gui=None):
+        """%matplotlib inline, the first line of many notebooks, calls this; there is no window system to start."""
 
     def ask_exit(self):
         """exit() and quit(), which end a Jupyter kernel."""
@@ -3901,19 +3934,28 @@ def run(code, lines):
   var workerText = document.getElementById('nb-worker').textContent;
   var kernelText = document.getElementById('nb-kernel').textContent;
   var DRAW = 40; // ms between two drawings of a cell's printed text
+  var DRAW_LONG = 250; // the same for a text of more than MUCH characters, whose layout takes 0.1 s and more each time
+  var MUCH = 20000;
   var LONG = 700; // ms after which a running cell's button becomes 멈추기 (a double click on 실행 must not stop it)
+  var SLOW = 15000; // ms of loading Pyodide after which the status line says that it goes on
   var MSG = {
     pyodide: 'Pyodide를 불러옵니다. 처음에는 약 9MB를 받습니다.',
+    slow: '아직 준비하고 있습니다. 연결이나 기기가 느리면 몇 분 걸립니다. 그만두려면 「멈추기」를 누릅니다.',
     restart: 'Python을 새로 시작합니다. 몇 초 걸립니다.',
     packages: '패키지를 불러옵니다: ',
     started: '이 노트북을 새 상태로 준비했습니다. ',
+    ran: '셀을 실행했습니다. ',
+    ranError: '셀을 실행했고 오류가 났습니다. ',
     stopped: '멈췄습니다. Python 상태는 지웠습니다. 다시 돌리려면 「실행 준비」를 누릅니다.',
     other: '다른 노트북을 준비해서 이 노트북의 Python 상태는 지웠습니다.',
     fail: '브라우저 실행을 준비하지 못했습니다. 인터넷이 끊겼거나, 이 브라우저나 보기 창이 Pyodide를 막았을 수 있습니다. 노트북 안내 '
       + '페이지의 「내 컴퓨터에서 돌리기」대로 돌릴 수도 있습니다. 까닭: ',
-    broke: '브라우저의 Python이 멈췄습니다: ',
+    broke: '브라우저의 Python이 끝나서 이 노트북의 상태를 잃었습니다. 다시 돌리려면 「실행 준비」를 누릅니다. 까닭: ',
     running: '실행 중입니다. ',
     cut: '출력이 길어서 여기까지만 보입니다.',
+    missing: '이 셀이 쓰는 패키지를 받지 못했습니다. 인터넷 연결을 확인하고 이 셀을 다시 돌립니다.',
+    lost: '이 자리의 출력을 읽지 못했습니다. 파이썬이 쓰는 메모리가 2GB를 넘으면 이런 일이 생깁니다. 큰 변수를 del로 지우거나 '
+      + '「실행 준비」로 새로 시작한 뒤 다시 돌립니다.',
     stoppedCell: '이 셀을 돌리다 멈췄습니다.',
     asks: '셀이 input()의 답을 기다립니다. 셀 아래 칸에 적습니다.',
     answers: 'input()에 줄 답 (한 줄에 하나, 위에서부터 차례로 씁니다',
@@ -3931,6 +3973,7 @@ def run(code, lines):
   var used = false; // the interpreter has held a notebook: the next state needs a new one
   var active = null; // the notebook section whose state the interpreter holds
   var busy = null; // the section that is preparing or running
+  var working = ''; // the status line of the run that goes on, for after a package has been loaded
   var nextId = 1;
   var waiting = null; // {id, cell, resolve, long, timer} of the running cell
   var readyWaiters = [];
@@ -3961,8 +4004,9 @@ def run(code, lines):
     var stoppable = running && waiting.long;
     b.setAttribute('data-act', stoppable ? 'stop' : 'run');
     b.textContent = stoppable ? '멈추기' : '실행';
-    b.disabled = stoppable ? false : !!busy || cell.hasAttribute('data-skip');
+    b.disabled = stoppable ? false : !!busy || !active || !active.contains(cell) || cell.hasAttribute('data-skip');
   }
+  // The tools are shown on the notebook that holds the state, and on a changed cell anywhere: 「원래대로」 must stay in reach.
   function setButtons() {
     sections().forEach(function (sec) {
       var bar = sec.querySelector('.nbrun');
@@ -3973,17 +4017,23 @@ def run(code, lines):
       cellsOf(sec).forEach(function (cell) {
         var tools = cell.querySelector('.ctools');
         if (!tools) return;
-        tools.hidden = active !== sec && busy !== sec;
+        tools.hidden = active !== sec && busy !== sec && !editBox(cell);
         setRun(cell);
       });
     });
   }
 
   // ---- the worker
+  // The payloads are JSON written by the kernel. Pyodide garbles a text that lies above 2 GB of its memory (seen on
+  // 2026-12-22 in a cell that kept 2.3 GB): then it does not parse, and the reader learns that something is missing.
+  function parse(text) {
+    try { return JSON.parse(text); } catch (err) { return null; }
+  }
+
   function onMessage(e) {
     var m = e.data;
     if (m.type === 'status') {
-      status(busy, MSG.packages + m.names);
+      status(busy, m.names ? MSG.packages + m.names : working);
       return;
     }
     if (m.type === 'ready') {
@@ -3996,21 +4046,26 @@ def run(code, lines):
       if (startWaiter) { var s = startWaiter; startWaiter = null; s.resolve(); }
       return;
     }
-    if (m.type === 'fail' && (m.id === null || !waiting)) {
+    if (m.type === 'fail' && (m.id === null || m.dead || !waiting)) {
       fail(m.text);
       return;
     }
     if (!waiting || m.id !== waiting.id) return;
     var cell = waiting.cell;
-    if (m.type === 'done') finish(JSON.parse(m.payload));
-    else if (m.type === 'fail') {
+    if (m.type === 'fail') {
       appendHtml(cell, '<pre class="o err">' + P.esc(m.text) + '</pre>');
       finish({ ok: false });
     } else if (m.type === 'ask') askReader(cell);
     else if (m.type === 'stream') appendStream(cell, m.name, m.text);
-    else if (m.type === 'cut') appendHtml(cell, '<p class="note">' + MSG.cut + '</p>');
-    else if (m.type === 'clear') clearLater(cell, JSON.parse(m.payload).wait);
-    else appendHtml(cell, P.renderOutput(m.type, JSON.parse(m.payload)));
+    else if (m.type === 'cut') appendNote(cell, MSG.cut);
+    else if (m.type === 'missing') appendNote(cell, MSG.missing);
+    else {
+      var data = parse(m.payload);
+      if (!data) appendNote(cell, MSG.lost);
+      if (m.type === 'done') finish(data || { ok: false });
+      else if (data && m.type === 'clear') clearLater(cell, data.wait);
+      else if (data) appendHtml(cell, P.renderOutput(m.type, data));
+    }
   }
 
   function finish(result) {
@@ -4136,7 +4191,8 @@ def run(code, lines):
     if (wait) cell._clear = true;
     else clearLive(cell);
   }
-  // Printed text arrives in many small pieces: it is put on the page once in DRAW ms, and before anything else is.
+  // Printed text arrives in many small pieces: it is put on the page once in DRAW (or DRAW_LONG) ms, and before anything
+  // else is.
   function draw(cell) {
     var s = cell._stream;
     if (!s || !s.timer) return;
@@ -4151,6 +4207,7 @@ def run(code, lines):
     cell._stream = null;
     liveBody(cell).insertAdjacentHTML('beforeend', html);
   }
+  function appendNote(cell, text) { appendHtml(cell, '<p class="note">' + P.esc(text) + '</p>'); }
   function appendStream(cell, name, text) {
     if (cell._clear) clearLive(cell);
     var s = cell._stream;
@@ -4160,7 +4217,11 @@ def run(code, lines):
       liveBody(cell).appendChild(s.pre);
     }
     s.text += text;
-    if (!s.timer) s.timer = setTimeout(function () { if (cell._stream === s) draw(cell); }, DRAW);
+    if (!s.timer) s.timer = setTimeout(function () { if (cell._stream === s) draw(cell); }, s.text.length > MUCH ? DRAW_LONG : DRAW);
+  }
+  // What a cell printed, as text: the saved outputs or the live ones, a folded text joined to its head.
+  function textOf(outputs) {
+    return [].map.call(outputs.querySelectorAll('pre, .tbl'), function (e) { return e.textContent.replace(/\s+$/, ''); }).join('\n');
   }
 
   // input() without an answer left: a line to type in under the cell, while Python waits.
@@ -4182,7 +4243,7 @@ def run(code, lines):
       e.preventDefault();
       form.remove();
       if (!waiting || waiting.cell !== cell || !worker) return;
-      status(sec, MSG.running);
+      status(sec, working);
       worker.postMessage({ type: 'answer', text: box.value });
     });
     liveBody(cell).appendChild(form);
@@ -4204,7 +4265,9 @@ def run(code, lines):
     sec.setAttribute('data-state', 'loading');
     setButtons();
     status(sec, again ? MSG.restart : MSG.pyodide);
+    var slow = setTimeout(function () { if (busy === sec && phase === 'loading') status(sec, MSG.slow); }, SLOW);
     return ensureWorker().then(function () {
+      clearTimeout(slow);
       return new Promise(function (resolve, reject) {
         startWaiter = { resolve: resolve, reject: reject };
         used = true;
@@ -4223,6 +4286,7 @@ def run(code, lines):
       status(sec, MSG.started + version);
       setButtons();
     }, function (err) {
+      clearTimeout(slow);
       busy = null;
       if (err.message === 'stopped') {
         sec.setAttribute('data-state', 'stopped');
@@ -4275,8 +4339,13 @@ def run(code, lines):
       count.textContent = res.count ? '[' + res.count + ']' : '';
       cell.setAttribute('data-run', res.stopped ? 'stopped' : res.ok ? 'ok' : 'error');
       if (res.short) answersBox(cell, []);
-      var why = asWritten && !res.stopped && cfg.why && cfg.why[cell.getAttribute('data-why')];
-      if (why) appendHtml(cell, '<p class="note">' + MSG.why + P.esc(why) + '</p>');
+      // The recorded reason explains other values. It says nothing where no output was saved, where this run gave the
+      // saved one, or where only one of the two ended in an error (a cell run without the cells before it).
+      var saved = cell.querySelector('.couts');
+      var why = asWritten && !res.stopped && saved && cfg.why && cfg.why[cell.getAttribute('data-why')];
+      if (why && !!saved.querySelector('pre.err') !== !!res.ok && textOf(saved) !== textOf(liveBody(cell))) {
+        appendNote(cell, MSG.why + why);
+      }
       setRun(cell);
       return res;
     });
@@ -4287,11 +4356,12 @@ def run(code, lines):
     var button = cell.querySelector('.ctools .run');
     var focused = document.activeElement === button;
     busy = sec;
+    working = MSG.running;
     setButtons();
-    status(sec, MSG.running);
-    return runCell(cell, true).then(function () {
+    status(sec, working);
+    return runCell(cell, true).then(function (res) {
       if (busy === sec) busy = null;
-      if (active === sec) status(sec, MSG.started + version);
+      if (active === sec) status(sec, (res.ok ? MSG.ran : MSG.ranError) + version);
       setButtons();
       // A disabled button loses the focus: give it back to a reader who works with the keys.
       if (focused && (!document.activeElement || document.activeElement === document.body)) {
@@ -4309,12 +4379,15 @@ def run(code, lines):
       var cells = cellsOf(sec);
       var errors = 0;
       var done = 0;
+      var skipped = 0;
       var step = function (i) {
         if (stopFlag || i >= cells.length || active !== sec) return Promise.resolve();
-        status(sec, MSG.running + (i + 1) + ' / ' + cells.length);
+        working = MSG.running + (i + 1) + ' / ' + cells.length;
+        status(sec, working);
         return runCell(cells[i]).then(function (res) {
           if (res.stopped) return;
-          done += 1;
+          if (res.skipped) skipped += 1;
+          else done += 1;
           if (!res.ok) errors += 1;
           return step(i + 1);
         });
@@ -4323,7 +4396,8 @@ def run(code, lines):
         if (stopFlag || active !== sec) return;
         busy = null;
         sec.setAttribute('data-state', 'done');
-        status(sec, '모두 실행했습니다. 코드 셀 ' + done + '개, 오류가 난 셀 ' + errors + '개입니다.');
+        status(sec, '모두 실행했습니다. 코드 셀 ' + done + '개, 오류가 난 셀 ' + errors + '개'
+          + (skipped ? ', 네트워크를 써서 건너뛴 셀 ' + skipped + '개' : '') + '입니다.');
         setButtons();
       });
     }).catch(function () { /* the status line already says why */ });
@@ -4336,7 +4410,7 @@ def run(code, lines):
     busy = null;
     rejectWaiters('stopped');
     if (waiting) {
-      appendHtml(waiting.cell, '<p class="note">' + MSG.stoppedCell + '</p>');
+      appendNote(waiting.cell, MSG.stoppedCell);
       finish({ ok: false, stopped: true });
     }
     sec.setAttribute('data-state', 'stopped');
@@ -4384,6 +4458,7 @@ def run(code, lines):
         cell.querySelectorAll('.cin .cm-tools, .cin .cm-pane').forEach(function (e) { e.remove(); });
         box.remove();
         cell.querySelector('pre.nbcode').hidden = false;
+        setButtons();
       }, 0);
     }
     var answers = cell.querySelector('textarea.answers');

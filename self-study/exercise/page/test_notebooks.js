@@ -191,6 +191,15 @@ check('outbox: a long value counts as text, an error always arrives', () => {
   eq(b.kinds(), 'cut error');
 });
 
+check('outbox: a package that did not arrive is told after what Pyodide wrote', () => {
+  const b = box();
+  b.out.open(1);
+  for (let i = 0; i < 120; i++) b.out.stream('stderr', 'x');
+  b.out.missing();
+  eq(b.text().length, 120);
+  eq(b.sent[b.sent.length - 1], { type: 'missing', id: 1 });
+});
+
 check('outbox: nothing is sent outside a run', () => {
   const b = box();
   b.out.stream('stdout', 'x');

@@ -53,7 +53,7 @@ node fig3d/check/check_fig3d.js . fig3d/demo.html <빈 스크래치 폴더>     
 
 ### 교안과 같은 실행과 수업 그대로의 실행
 
-교안 path 51, 52, 61, 67쪽의 숫자는 `팔공간.선분_충돌`의 개수 줄 하나(`/ 간격` → `/ 간격 - 1e-9`)를 고친 사본의 실행이 냅니다. 이 PC에서 고치지 않은 수업 그대로의 실행은 RRT가 617번, 나무 점 204개, 7.601rad이고, `b13_smooth.py`와 `b16_fk_path.py`는 "안전한 스플라인을 찾지 못했다"는 RuntimeError로 멈춥니다(`robotics/en/13-path-planning/README.md`). `sampling.json`은 두 실행을 모두 담고(`runs.patched`, `runs.class`), `smooth.json`은 멈춘 기록을 `class_run`에 담습니다. 세 관절 팔의 실행(`arm3`, `cspace3`)은 고친 줄을 쓰지 않습니다.
+교안 path 51, 52, 61, 67쪽의 숫자는 `팔공간.선분_충돌`의 개수 줄 하나(`/ 간격` → `/ 간격 - 1e-9`)를 고친 사본의 실행이 냅니다. 이 PC에서 고치지 않은 수업 그대로의 실행은 RRT가 617번, 나무 점 204개, 7.601rad이고, `b13_smooth.py`와 `b16_fk_path.py`는 "안전한 스플라인을 찾지 못했다"는 RuntimeError로 멈춥니다(`robotics/en/13-path-planning/README.md`). 두 실행이 갈리는 까닭은 `../STATE.md`의 "검사 (ch13:check)"에 있습니다(장애물을 0.005mm 파고드는 가지 하나). `sampling.json`은 두 실행을 모두 담고(`runs.patched`, `runs.class`), `smooth.json`은 멈춘 기록을 `class_run`에 담습니다. 세 관절 팔의 실행(`arm3`, `cspace3`)은 고친 줄을 쓰지 않습니다.
 
 ### 용어
 
@@ -157,12 +157,12 @@ node fig3d/check/check_fig3d.js . fig3d/demo.html <빈 스크래치 폴더>     
 
 ### 8. cspace3: 3관절 팔의 관절 공간 (새 쌍)
 
-- 파일: `data/cspace3.json`, `img/cspace3.png`, `Cspace3View`와 부품 `CellBoxes`, `Arm3Top`, `make_cspace3`과 `arm3_planar_distance`.
+- 파일: `data/cspace3.json`, `img/cspace3.png`, `Cspace3View`와 부품 `CellBoxes`, `Arm3Top`, `make_cspace3`과 `arm3_planar_distances`(2026-12-22에 바꾼 이름. 기둥까지 거리와 팔 자신의 짝을 따로 돌려줍니다).
 - 데이터 키: `arm`(`lengths`, `radii`, `base_z`, `limits_deg`, `start_deg`, `goal_deg`), `pillars`, `pillar_z`, `grid`(`step_deg` 5, `axes_deg`, `shape` [69, 61, 61], `count`, `margin_m`, `blocked_bits`, `touch_bits`, `blocked`, `touch`, `seconds`, `per_check_us`, `planar_vs_mujoco`), `samples`(무작위 400자세의 MuJoCo 거리), `plan`, `paths`(`raw_deg`, `short_deg`), `line`, `deck_p47`, `printed`(`b18_scene.py`), `labels`, `title`, `caption`, `alt`.
 - 확인한 숫자:
   - 격자: 69 × 61 × 61 = 256,749자세. 여유 30mm보다 가까움 65,071곳(25.3%), 닿음 41,857곳. 거리는 수업 `실습장면.충돌검사기`의 `거리`(MuJoCo)로 쟀습니다.
   - 교안 path 77쪽: 관절 한계, 시작 179mm, 목표 83mm, 곧게 이으면 부딪힘(True). `b18_scene.py`를 따로 돌린 네 줄과 같습니다. 데이터는 0.1mm까지 적어(178.8, 82.5) 반올림 전의 값으로 견주었습니다.
-  - 교안 path 79쪽: RRT 반복 1083, 나무 점 596, RRT 꼭짓점 32, 지름길 꼭짓점 5, 경로 7.127rad. 충돌 검사 수는 교안 12219, 이 PC 12231입니다. `b20_execute.py`의 차이와 같고 원인은 찾지 못했습니다(`robotics/ch13/STATE.md`의 차이 표).
+  - 교안 path 79쪽: RRT 반복 1083, 나무 점 596, RRT 꼭짓점 32, 지름길 꼭짓점 5, 경로 7.127rad. 충돌 검사 수는 교안 12219, 이 PC 12231입니다. `b20_execute.py`의 차이와 같습니다. 원인은 2026-12-22에 찾았습니다(검사점 수의 올림, `../STATE.md`의 "검사 (ch13:check)").
   - path2 128쪽: 곧은 선 201곳, 가장 깊이 −62.7mm. 진행 66.5%와 30mm 아래 구간 17~81.5%를 교안은 66%, 17~82%로 적었습니다. 파이썬의 반올림(가까운 짝수로)과 같습니다.
   - 교안 path 47쪽: 3관절 2도 칸 583만 개, 5.8초. 교안은 칸 하나에 1마이크로초로 쳤습니다(쪽에 "걸린다고 친 값"이라고 적혀 있습니다). 이 PC의 수업 검사기는 자세 하나에 14~18마이크로초가 걸려, 그림 아래 글이 같은 빠르기의 583만 칸 시간을 함께 적습니다.
   - 브라우저의 평면 거리 식(`arm3Distance`): MuJoCo 거리와 −50mm 위에서 0.001mm 안으로 같고, 그보다 깊이 파고든 16자세에서만 0.46mm까지 다릅니다. 30mm와 0mm의 어느 쪽인지는 256,749자세 모두에서 같습니다(`test_fig3d.js`의 `cspace3` 절이 모든 자세를 두 비트 격자에 견줍니다).
@@ -228,9 +228,9 @@ node fig3d/check/check_fig3d.js . fig3d/demo.html <빈 스크래치 폴더>     
 ### 15. cspace-probe: 자세 넷의 여유 재기 (기존 쌍 `cspace`)
 
 - 파일: `cspace.json`에 `probe_poses`(교안 path 20쪽)를 더했습니다.
-- 확인한 숫자: 수업 `팔공간.여유`로 잰 여유는 (0°, 90°) −70.0mm, (45°, 45°) 47.2mm, (−90°, 0°) −40.0mm, (85°, 100°) −48.2mm입니다. 교안 20쪽은 자세만 적고 값은 적지 않았습니다. `test_fig3d.js`의 `cspace probe poses` 절이 같은 식으로 다시 잽니다.
+- 확인한 숫자: 수업 `팔공간.여유`로 잰 여유는 (0°, 90°) −70.0mm, (45°, 45°) 47.2mm, (−90°, 0°) −40.0mm, (85°, 100°) −48.2mm입니다. 교안 path 20쪽은 자세만 적고 값은 적지 않았습니다. `test_fig3d.js`의 `cspace probe poses` 절이 같은 식으로 다시 잽니다.
 - 페이지 조각: 이미 있습니다(`data-fig="cspace"`).
-- 제안 캡션(더할 문장): 3차원 그림의 '교안 20쪽 자세' 단추 넷으로 그 자세의 여유를 바로 읽습니다. 넷 가운데 (45°, 45°)만 장애물에서 47.2mm 떨어져 있고, 나머지 셋은 장애물과 겹칩니다.
+- 제안 캡션(더할 문장): 3차원 그림의 '교안 path 20쪽 자세' 단추 넷으로 그 자세의 여유를 바로 읽습니다. 넷 가운데 (45°, 45°)만 장애물에서 47.2mm 떨어져 있고, 나머지 셋은 장애물과 겹칩니다.
 
 ## ch13:write와 site:join에 남기는 말
 

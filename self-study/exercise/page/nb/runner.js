@@ -15,19 +15,28 @@
   var workerText = document.getElementById('nb-worker').textContent;
   var kernelText = document.getElementById('nb-kernel').textContent;
   var DRAW = 40; // ms between two drawings of a cell's printed text
+  var DRAW_LONG = 250; // the same for a text of more than MUCH characters, whose layout takes 0.1 s and more each time
+  var MUCH = 20000;
   var LONG = 700; // ms after which a running cell's button becomes 멈추기 (a double click on 실행 must not stop it)
+  var SLOW = 15000; // ms of loading Pyodide after which the status line says that it goes on
   var MSG = {
     pyodide: 'Pyodide를 불러옵니다. 처음에는 약 9MB를 받습니다.',
+    slow: '아직 준비하고 있습니다. 연결이나 기기가 느리면 몇 분 걸립니다. 그만두려면 「멈추기」를 누릅니다.',
     restart: 'Python을 새로 시작합니다. 몇 초 걸립니다.',
     packages: '패키지를 불러옵니다: ',
     started: '이 노트북을 새 상태로 준비했습니다. ',
+    ran: '셀을 실행했습니다. ',
+    ranError: '셀을 실행했고 오류가 났습니다. ',
     stopped: '멈췄습니다. Python 상태는 지웠습니다. 다시 돌리려면 「실행 준비」를 누릅니다.',
     other: '다른 노트북을 준비해서 이 노트북의 Python 상태는 지웠습니다.',
     fail: '브라우저 실행을 준비하지 못했습니다. 인터넷이 끊겼거나, 이 브라우저나 보기 창이 Pyodide를 막았을 수 있습니다. 노트북 안내 '
       + '페이지의 「내 컴퓨터에서 돌리기」대로 돌릴 수도 있습니다. 까닭: ',
-    broke: '브라우저의 Python이 멈췄습니다: ',
+    broke: '브라우저의 Python이 끝나서 이 노트북의 상태를 잃었습니다. 다시 돌리려면 「실행 준비」를 누릅니다. 까닭: ',
     running: '실행 중입니다. ',
     cut: '출력이 길어서 여기까지만 보입니다.',
+    missing: '이 셀이 쓰는 패키지를 받지 못했습니다. 인터넷 연결을 확인하고 이 셀을 다시 돌립니다.',
+    lost: '이 자리의 출력을 읽지 못했습니다. 파이썬이 쓰는 메모리가 2GB를 넘으면 이런 일이 생깁니다. 큰 변수를 del로 지우거나 '
+      + '「실행 준비」로 새로 시작한 뒤 다시 돌립니다.',
     stoppedCell: '이 셀을 돌리다 멈췄습니다.',
     asks: '셀이 input()의 답을 기다립니다. 셀 아래 칸에 적습니다.',
     answers: 'input()에 줄 답 (한 줄에 하나, 위에서부터 차례로 씁니다',
@@ -45,6 +54,7 @@
   var used = false; // the interpreter has held a notebook: the next state needs a new one
   var active = null; // the notebook section whose state the interpreter holds
   var busy = null; // the section that is preparing or running
+  var working = ''; // the status line of the run that goes on, for after a package has been loaded
   var nextId = 1;
   var waiting = null; // {id, cell, resolve, long, timer} of the running cell
   var readyWaiters = [];
@@ -75,8 +85,9 @@
     var stoppable = running && waiting.long;
     b.setAttribute('data-act', stoppable ? 'stop' : 'run');
     b.textContent = stoppable ? '멈추기' : '실행';
-    b.disabled = stoppable ? false : !!busy || cell.hasAttribute('data-skip');
+    b.disabled = stoppable ? false : !!busy || !active || !active.contains(cell) || cell.hasAttribute('data-skip');
   }
+  // The tools are shown on the notebook that holds the state, and on a changed cell anywhere: 「원래대로」 must stay in reach.
   function setButtons() {
     sections().forEach(function (sec) {
       var bar = sec.querySelector('.nbrun');
@@ -87,17 +98,23 @@
       cellsOf(sec).forEach(function (cell) {
         var tools = cell.querySelector('.ctools');
         if (!tools) return;
-        tools.hidden = active !== sec && busy !== sec;
+        tools.hidden = active !== sec && busy !== sec && !editBox(cell);
         setRun(cell);
       });
     });
   }
 
   // ---- the worker
+  // The payloads are JSON written by the kernel. Pyodide garbles a text that lies above 2 GB of its memory (seen on
+  // 2026-12-22 in a cell that kept 2.3 GB): then it does not parse, and the reader learns that something is missing.
+  function parse(text) {
+    try { return JSON.parse(text); } catch (err) { return null; }
+  }
+
   function onMessage(e) {
     var m = e.data;
     if (m.type === 'status') {
-      status(busy, MSG.packages + m.names);
+      status(busy, m.names ? MSG.packages + m.names : working);
       return;
     }
     if (m.type === 'ready') {
@@ -110,21 +127,26 @@
       if (startWaiter) { var s = startWaiter; startWaiter = null; s.resolve(); }
       return;
     }
-    if (m.type === 'fail' && (m.id === null || !waiting)) {
+    if (m.type === 'fail' && (m.id === null || m.dead || !waiting)) {
       fail(m.text);
       return;
     }
     if (!waiting || m.id !== waiting.id) return;
     var cell = waiting.cell;
-    if (m.type === 'done') finish(JSON.parse(m.payload));
-    else if (m.type === 'fail') {
+    if (m.type === 'fail') {
       appendHtml(cell, '<pre class="o err">' + P.esc(m.text) + '</pre>');
       finish({ ok: false });
     } else if (m.type === 'ask') askReader(cell);
     else if (m.type === 'stream') appendStream(cell, m.name, m.text);
-    else if (m.type === 'cut') appendHtml(cell, '<p class="note">' + MSG.cut + '</p>');
-    else if (m.type === 'clear') clearLater(cell, JSON.parse(m.payload).wait);
-    else appendHtml(cell, P.renderOutput(m.type, JSON.parse(m.payload)));
+    else if (m.type === 'cut') appendNote(cell, MSG.cut);
+    else if (m.type === 'missing') appendNote(cell, MSG.missing);
+    else {
+      var data = parse(m.payload);
+      if (!data) appendNote(cell, MSG.lost);
+      if (m.type === 'done') finish(data || { ok: false });
+      else if (data && m.type === 'clear') clearLater(cell, data.wait);
+      else if (data) appendHtml(cell, P.renderOutput(m.type, data));
+    }
   }
 
   function finish(result) {
@@ -250,7 +272,8 @@
     if (wait) cell._clear = true;
     else clearLive(cell);
   }
-  // Printed text arrives in many small pieces: it is put on the page once in DRAW ms, and before anything else is.
+  // Printed text arrives in many small pieces: it is put on the page once in DRAW (or DRAW_LONG) ms, and before anything
+  // else is.
   function draw(cell) {
     var s = cell._stream;
     if (!s || !s.timer) return;
@@ -265,6 +288,7 @@
     cell._stream = null;
     liveBody(cell).insertAdjacentHTML('beforeend', html);
   }
+  function appendNote(cell, text) { appendHtml(cell, '<p class="note">' + P.esc(text) + '</p>'); }
   function appendStream(cell, name, text) {
     if (cell._clear) clearLive(cell);
     var s = cell._stream;
@@ -274,7 +298,11 @@
       liveBody(cell).appendChild(s.pre);
     }
     s.text += text;
-    if (!s.timer) s.timer = setTimeout(function () { if (cell._stream === s) draw(cell); }, DRAW);
+    if (!s.timer) s.timer = setTimeout(function () { if (cell._stream === s) draw(cell); }, s.text.length > MUCH ? DRAW_LONG : DRAW);
+  }
+  // What a cell printed, as text: the saved outputs or the live ones, a folded text joined to its head.
+  function textOf(outputs) {
+    return [].map.call(outputs.querySelectorAll('pre, .tbl'), function (e) { return e.textContent.replace(/\s+$/, ''); }).join('\n');
   }
 
   // input() without an answer left: a line to type in under the cell, while Python waits.
@@ -296,7 +324,7 @@
       e.preventDefault();
       form.remove();
       if (!waiting || waiting.cell !== cell || !worker) return;
-      status(sec, MSG.running);
+      status(sec, working);
       worker.postMessage({ type: 'answer', text: box.value });
     });
     liveBody(cell).appendChild(form);
@@ -318,7 +346,9 @@
     sec.setAttribute('data-state', 'loading');
     setButtons();
     status(sec, again ? MSG.restart : MSG.pyodide);
+    var slow = setTimeout(function () { if (busy === sec && phase === 'loading') status(sec, MSG.slow); }, SLOW);
     return ensureWorker().then(function () {
+      clearTimeout(slow);
       return new Promise(function (resolve, reject) {
         startWaiter = { resolve: resolve, reject: reject };
         used = true;
@@ -337,6 +367,7 @@
       status(sec, MSG.started + version);
       setButtons();
     }, function (err) {
+      clearTimeout(slow);
       busy = null;
       if (err.message === 'stopped') {
         sec.setAttribute('data-state', 'stopped');
@@ -389,8 +420,13 @@
       count.textContent = res.count ? '[' + res.count + ']' : '';
       cell.setAttribute('data-run', res.stopped ? 'stopped' : res.ok ? 'ok' : 'error');
       if (res.short) answersBox(cell, []);
-      var why = asWritten && !res.stopped && cfg.why && cfg.why[cell.getAttribute('data-why')];
-      if (why) appendHtml(cell, '<p class="note">' + MSG.why + P.esc(why) + '</p>');
+      // The recorded reason explains other values. It says nothing where no output was saved, where this run gave the
+      // saved one, or where only one of the two ended in an error (a cell run without the cells before it).
+      var saved = cell.querySelector('.couts');
+      var why = asWritten && !res.stopped && saved && cfg.why && cfg.why[cell.getAttribute('data-why')];
+      if (why && !!saved.querySelector('pre.err') !== !!res.ok && textOf(saved) !== textOf(liveBody(cell))) {
+        appendNote(cell, MSG.why + why);
+      }
       setRun(cell);
       return res;
     });
@@ -401,11 +437,12 @@
     var button = cell.querySelector('.ctools .run');
     var focused = document.activeElement === button;
     busy = sec;
+    working = MSG.running;
     setButtons();
-    status(sec, MSG.running);
-    return runCell(cell, true).then(function () {
+    status(sec, working);
+    return runCell(cell, true).then(function (res) {
       if (busy === sec) busy = null;
-      if (active === sec) status(sec, MSG.started + version);
+      if (active === sec) status(sec, (res.ok ? MSG.ran : MSG.ranError) + version);
       setButtons();
       // A disabled button loses the focus: give it back to a reader who works with the keys.
       if (focused && (!document.activeElement || document.activeElement === document.body)) {
@@ -423,12 +460,15 @@
       var cells = cellsOf(sec);
       var errors = 0;
       var done = 0;
+      var skipped = 0;
       var step = function (i) {
         if (stopFlag || i >= cells.length || active !== sec) return Promise.resolve();
-        status(sec, MSG.running + (i + 1) + ' / ' + cells.length);
+        working = MSG.running + (i + 1) + ' / ' + cells.length;
+        status(sec, working);
         return runCell(cells[i]).then(function (res) {
           if (res.stopped) return;
-          done += 1;
+          if (res.skipped) skipped += 1;
+          else done += 1;
           if (!res.ok) errors += 1;
           return step(i + 1);
         });
@@ -437,7 +477,8 @@
         if (stopFlag || active !== sec) return;
         busy = null;
         sec.setAttribute('data-state', 'done');
-        status(sec, '모두 실행했습니다. 코드 셀 ' + done + '개, 오류가 난 셀 ' + errors + '개입니다.');
+        status(sec, '모두 실행했습니다. 코드 셀 ' + done + '개, 오류가 난 셀 ' + errors + '개'
+          + (skipped ? ', 네트워크를 써서 건너뛴 셀 ' + skipped + '개' : '') + '입니다.');
         setButtons();
       });
     }).catch(function () { /* the status line already says why */ });
@@ -450,7 +491,7 @@
     busy = null;
     rejectWaiters('stopped');
     if (waiting) {
-      appendHtml(waiting.cell, '<p class="note">' + MSG.stoppedCell + '</p>');
+      appendNote(waiting.cell, MSG.stoppedCell);
       finish({ ok: false, stopped: true });
     }
     sec.setAttribute('data-state', 'stopped');
@@ -498,6 +539,7 @@
         cell.querySelectorAll('.cin .cm-tools, .cin .cm-pane').forEach(function (e) { e.remove(); });
         box.remove();
         cell.querySelector('pre.nbcode').hidden = false;
+        setButtons();
       }, 0);
     }
     var answers = cell.querySelector('textarea.answers');

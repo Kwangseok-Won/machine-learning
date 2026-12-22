@@ -21,7 +21,7 @@ import {
 import { arrow, button, chart, check, fmt, frame2d, gridLines, h, mountBody, onResize, pointTool, polyline, s, slider, uWallScene, widthOf } from './ui.js';
 
 const X = [-0.4, 3.4];
-const Y = [-0.2, 2.2];
+const Y = [-0.3, 2.5];
 const ARROW_PER_FORCE = 0.3; // arrow length for a force of 1, in metres of the scene
 const MAX_ARROW = 3; // longer arrows are cut at 3 and drawn dashed
 const G_X = [-0.3, 3.3];
@@ -60,13 +60,13 @@ export function mount(el) {
   const d0 = slider({ label: 'd₀ (범위)', min: 0.1, max: 0.8, step: 0.05, value: st.d0, format: (v) => `${fmt(v, 2)}m`, onInput: (v) => set({ d0: v }) });
   const c = slider({ label: '줄 높이 c', min: 0, max: 2, step: 0.05, value: st.c, format: (v) => fmt(v, 2), onInput: (v) => set({ c: v }) });
   const px = slider({ label: 'P의 x', min: -0.3, max: 3.3, step: 0.01, value: st.p[0], format: (v) => fmt(v, 2), onInput: (v) => set({ p: [v, st.p[1]] }) });
-  const py = slider({ label: 'P의 y', min: -0.1, max: 2.1, step: 0.01, value: st.p[1], format: (v) => fmt(v, 2), onInput: (v) => set({ p: [st.p[0], v] }) });
+  const py = slider({ label: 'P의 y', min: -0.2, max: 2.4, step: 0.01, value: st.p[1], format: (v) => fmt(v, 2), onInput: (v) => set({ p: [st.p[0], v] }) });
   const rules = check({ label: '규칙 로봇과 견주기', checked: false, onChange: (v) => set({ rules: v }) });
 
   function set(change) {
     if ('p' in change || 'k' in change || 'eta' in change || 'd0' in change) st.roll = null;
     Object.assign(st, change);
-    st.p = [clip(st.p[0], -0.3, 3.3), clip(st.p[1], -0.1, 2.1)];
+    st.p = [clip(st.p[0], -0.3, 3.3), clip(st.p[1], -0.2, 2.4)];
     px.set(st.p[0]);
     py.set(st.p[1]);
     k.set(st.k);

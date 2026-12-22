@@ -223,6 +223,8 @@ MD = [
      '<p>see <a href="https://example.com/a_(b)" target="_blank" rel="noopener">https://example.com/a_(b)</a>.</p>'),
     ("[doc](https://docs.python.org/3/)",
      '<p><a href="https://docs.python.org/3/" target="_blank" rel="noopener">doc</a></p>'),
+    ("[https://a.example/b](https://a.example/b)",  # one link, not a link inside a link
+     '<p><a href="https://a.example/b" target="_blank" rel="noopener">https://a.example/b</a></p>'),
     ("```python\nx = 1 < 2\n```", "<pre><code>x = 1 &lt; 2</code></pre>"),
     ("> q\n> r", "<blockquote><p>q\nr</p></blockquote>"),
     ("a \\*b\\*", "<p>a *b*</p>"),
@@ -292,7 +294,8 @@ for n in D.notebooks:
         why = re.search(r'data-why="([^"]*)"', m.group(1))
         check((why.group(1) if why else None) == c["why"], f"{n['stem']} cell {i}: the reason")
         check(c["why"] is None or c["why"] in B.WHY_KO, f"{n['stem']} cell {i}: unknown reason {c['why']}")
-        check(c["why"] is None or c["compare"] not in ("same", "skipped"), f"{n['stem']} cell {i}: a reason for no difference")
+        # each_run stands also under a cell that matched by chance; the runner shows it only where the outputs differ
+        check(c["why"] in (None, "each_run") or c["compare"] not in ("same", "skipped"), f"{n['stem']} cell {i}: a reason for no difference")
         check((c["status"] == "error") == (n["kernel"]["cells"][i]["status"] == "error"),
               f"{n['stem']} cell {i}: an error in one run only")
     check(f"{n['kernel']['compare']['same']}개(브라우저에서는 {n['browser']['compare']['same']}개)" in sec,

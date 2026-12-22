@@ -79,6 +79,9 @@ SHORTCUT_ATTEMPTS = "시도"
 PATCH_FILE = "팔공간.py"
 PATCH_OLD = "개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1"
 PATCH_NEW = "개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격 - 1e-9)) + 1"
+# the same change in the names of the English rewrite, for the files that the page serves
+PATCH_NOTE = ("arm_cspace.py: 'count = int(np.ceil(np.linalg.norm(q2 - q1) / resolution)) + 1' -> "
+              "'count = int(np.ceil(np.linalg.norm(q2 - q1) / resolution - 1e-9)) + 1'")
 
 # lab copy entries the widgets take (path inside the zip -> what for)
 LAB_PARAMS = {
@@ -552,7 +555,7 @@ def main() -> None:
     run_class, run_patched = results["class"], results["patched"]
     DATA.mkdir(exist_ok=True)
     made = {"code": "src/13-path-planning of the course repository at HEAD (scratch copy)",
-            "patched": f"{PATCH_FILE}: '{PATCH_OLD}' -> '{PATCH_NEW}'", "by": "gen_data.py"}
+            "patched": PATCH_NOTE, "by": "gen_data.py"}
     search = run_class["search"]
     write("search_map.json", {"made": made, **search["map"], "scenes": {k: {kk: vv for kk, vv in v.items() if kk != "remaining"}
                                                                    for k, v in search["scenes"].items()},

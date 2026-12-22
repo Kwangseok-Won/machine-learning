@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T09:32Z
-- now: ch13:check and ex:check run together as workflow agents; next preview:check
+- last update (UTC): 2026-12-22T09:37Z
+- now: preview:check starts
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -20,9 +20,9 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 | ch13:write | done | 2026-12-22T02:03Z: page byte-identical to the build of 2026-12-15, tests 233 and 8365, check_fig3d and check_page pass, STATE.md written; Korean class names in the figure data go to ch13:check |
 | site:preview | done | 2026-12-22T06:25Z: previews on every page and viewer (Floating UI 1.8.0), faults of timing, place and text fixed; test_site 94,187, test_preview 66; browser checks kept in site/check_preview/ |
 | ex:notebooks | done | 2026-12-22T07:43Z: 47 notebooks on six pages, all run to the end in Chromium; faults of the runner fixed; 8 cells masked (one name, lines of Programmers statements), every other cell byte for byte the PC's; check_notebooks, test_notebooks 6,072 pass |
-| ch13:check | open | |
+| ch13:check | done | 2026-12-22T09:37Z: 21 findings fixed; the numbers held, but the page gave wrong or no reasons for the differences from the deck; now each has a run behind it (ch13/runs/2026-12-22-linux); page test 238, exercises 8365, kit 1389 |
 | preview:check | open | |
-| ex:check | open | |
+| ex:check | done | 2026-12-22T09:37Z: 16 findings fixed in the runner; tried in Chromium, Firefox and WebKit; all 47 notebooks run; cells unchanged; 6,077 checks |
 | site:join | open | |
 | site:publish | open | |
 
@@ -64,3 +64,5 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22T07:49Z, cloud main session: the learner answered the question about the textbook's repository with its new address: https://github.com/Kwangseok-Won/python-book (public; text CC BY-NC-SA 4.0, code MIT). All 362 addresses that our pages link to exist there, and the headings too. `site/moved.py` maps the old address when the pages are written, so the sources stay as they are; build_site.py, decks_site.py, preview.py and build_pages.py use it. Tried in a scratch copy: test_site 97,380, test_decks 42,645, test_preview 66 pass. `site/out` in git still has the old links until site:join rebuilds it.
   - For site:join: `midterm/build.py` (about line 1105) shows the old address as the text of a link that now leads to the new one; give it the new address and keep the fact that commit ef89393f was read at the old one.
   - A clone is at /home/user/scratch/python-book (BOOK in the stage prompts), at b2a28ce of 2026-12-18.
+- 2026-12-22T09:37Z, cloud main session: ch13:check and ex:check done (reports saved; 1.31 million tokens together). The main session brought en/13-path-planning/README.md in line and added one sentence to the chapter 11 notes (NumPy's uniform() in one rounding, as its Apple silicon build computes it, gives every random number of the chapter 13 deck).
+  - For site:join: five wording errors of the decks to record in decks/fixed (path2 pages 23, 35, 47, 108, 134; path page 64), see reports/ch13-check.json; editor.js is older than its source like figures.js; CLAUDE.md is out of date on chapter 13 (records at the end of the run).

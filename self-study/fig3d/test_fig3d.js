@@ -40,7 +40,7 @@ function printed(d, file, re) {
   return line ? line.match(re) : [];
 }
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-function segDist(ax, ay, bx, by, px, py) {  // 팔공간.선분_거리 for one point
+function segDist(ax, ay, bx, by, px, py) {  // arm_cspace.segment_distance for one point
   const abx = bx - ax;
   const aby = by - ay;
   const apx = px - ax;
@@ -65,6 +65,9 @@ for (const v of VIEWS) {
     ok(d[key] !== undefined && d[key] !== '', `${v}: field ${key}`);
   }
   ok(!/[—–!]/.test(d.caption + d.title + d.alt), `${v}: caption has no dash or exclamation mark`);
+  ok(d.class_files.every((f) => /^[a-z0-9_]+\.py$/.test(f)), `${v}: class files by their English names ${d.class_files.join(' ')}`);
+  // '교안 N쪽' means the deck path2 on the page, so a view of the deck path has to write '교안 path N쪽'
+  if (d.deck === 'path') ok(!/교안 \d/.test(d.caption + ((d.fkpath || {}).caption || '')), `${v}: the caption names the deck path at its pages`);
   const png = fs.readFileSync(path.join(IMG, `${v}.png`));
   ok(png.readUInt32BE(0) === 0x89504e47 && png.length < 300 * 1024, `${v}.png is a PNG under 300 KB`);
   console.log(`${v}: json ${(size / 1024).toFixed(1)} KB, png ${(png.length / 1024).toFixed(1)} KB ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
@@ -89,7 +92,7 @@ section('cspace');
   ok(seam === 0 && d.grid.seam_q1_equal && d.grid.seam_q2_equal, `seams differ in ${seam} cells`);
 
   const { L1, L2, link_radius: lr, obstacles } = d.arm;
-  const clearance = (q1, q2) => {  // 팔공간.여유, rewritten
+  const clearance = (q1, q2) => {  // arm_cspace.clearance, rewritten
     const ex = L1 * Math.cos(q1);
     const ey = L1 * Math.sin(q1);
     const tx = ex + L2 * Math.cos(q1 + q2);
@@ -195,7 +198,7 @@ const wallDist = (walls, x, y) => Math.min(...walls.map(([x0, x1, y0, y1]) => Ma
   const inside = bits(G.inside_wall_bits, N);
   const { k_attract: k, eta_repel: eta, d0 } = d.constants;
   const [gx, gy] = d.goal;
-  const U = (x, y) => {  // 퍼텐셜.퍼텐셜, rewritten
+  const U = (x, y) => {  // potential_field.potential, rewritten
     let u = 0.5 * k * ((x - gx) ** 2 + (y - gy) ** 2);
     const w = wallDist(d.walls, x, y);
     if (w < d0) u += 0.5 * eta * (1 / Math.max(w, 1e-3) - 1 / d0) ** 2;
@@ -256,7 +259,7 @@ section('potcut');
     && String(d.start) === String(P.start) && String(d.goal) === String(P.goal), 'same scene as the potential view');
   const { k_attract: k, eta_repel: eta, d0 } = d.constants;
   const [gx, gy] = d.goal;
-  // 디귿장면.벽까지 and 퍼텐셜.퍼텐셜 with the same operations in the same order (np.linalg.norm is sqrt(a² + b²))
+  // u_wall_scene.distance_to_wall and potential_field.potential with the same operations in the same order (np.linalg.norm is sqrt(a² + b²))
   const nearest = (x, y) => {
     let best = Infinity;
     let ux = 0;
@@ -454,7 +457,7 @@ section('navfn');
   for (let i = 0; i < G.nx; i++) {
     for (let j = 0; j < G.ny; j++) pass[i * G.ny + j] = wallDist(d.walls, G.x0 + (i + 0.5) * G.cell, G.y0 + (j + 0.5) * G.cell) > d.margin_m;
   }
-  const nbrs = (i, j) => {  // 격자탐색.갈_수_있는_이웃, in its order
+  const nbrs = (i, j) => {  // grid_search.passable_neighbors, in its order
     const out = [];
     for (const [di, dj, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]]) {
       const a = i + di;
@@ -565,8 +568,8 @@ section('arm3');
   const A = d.arm;
   const pl = printed(d, 'b20_execute.py', /계획: RRT 반복 (\d+), 나무 점 (\d+), RRT 꼭짓점 (\d+), 지름길 꼭짓점 (\d+), 경로 길이\(rad\) ([\d.]+), 충돌 검사 (\d+) \/ 걸리는 시간 ([\d.]+)초/);
   const plan = d.plan;
-  ok([plan['RRT 반복'], plan['나무 점'], plan['RRT 꼭짓점'], plan['지름길 꼭짓점'], plan['경로 길이(rad)'], plan['충돌 검사'], plan.total_s]
-    .every((v, i) => v === Number(pl[i + 1])), 'plan vs printed');
+  ok([plan['RRT iterations'], plan['tree points'], plan['RRT vertices'], plan['shortcut vertices'], plan['path length (rad)'],
+    plan['collision checks'], plan.total_s].every((v, i) => v === Number(pl[i + 1])), 'plan vs printed');
   const joints = (q) => {
     const pts = [[0, 0]];
     let a = 0;
@@ -1004,8 +1007,8 @@ section('arm3 labs');
     'margin 0: run numbers vs lab20a_margin.py');
   const m30 = la[1].match(runLine) || [];
   const P = d.runs.planned;
-  ok(la[1].startsWith('여유 30mm') && P.plan.iterations === Number(m30[1]) && P.plan.iterations === d.plan['RRT 반복']
-    && P.plan.path_rad === Number(m30[2]) && P.plan.path_rad === d.plan['경로 길이(rad)'] && P.min_dist_mm === Number(m30[4])
+  ok(la[1].startsWith('여유 30mm') && P.plan.iterations === Number(m30[1]) && P.plan.iterations === d.plan['RRT iterations']
+    && P.plan.path_rad === Number(m30[2]) && P.plan.path_rad === d.plan['path length (rad)'] && P.min_dist_mm === Number(m30[4])
     && P.plan.touch_steps === 0, 'margin 30: the planned run of b20 (lab20a line 2)');
   const m60 = la[2].match(/(\d+)번 안에 길을 못 찾음 \(나무 점 (\d+)개\)/) || [];
   ok(la[2].startsWith('여유 60mm') && d.runs.margin60.iterations === Number(m60[1]) && d.runs.margin60.tree_n === Number(m60[2]),
@@ -1100,12 +1103,22 @@ section('cspace3');
   let nt = 0;
   let flips = 0;
   let worst = 0;
+  const own = { blocked: 0, touch: 0, q2: 180, q3: 180, sameSide: true, shoulders: new Set() };  // poses that count without any pillar near
   for (let i = 0; i < n1; i++) {
     for (let j = 0; j < n2; j++) {
       for (let k = 0; k < n3; k++) {
         const id = (i * n2 + j) * n3 + k;
         const q = [-170 + 5 * i, -150 + 5 * j, -150 + 5 * k].map((v) => v * DEG);
         const dd = M.arm3Distance(A, d.pillars, q).d;
+        const selfOnly = blocked[id] && M.arm3Distance(A, d.pillars, q).pillar < 0 && d.pillars.every((pl) => M.arm3Distance(A, [pl], q).pillar < 0);
+        if (selfOnly) {
+          own.blocked++;
+          own.touch += touch[id];
+          own.q2 = Math.min(own.q2, Math.abs(-150 + 5 * j));
+          own.q3 = Math.min(own.q3, Math.abs(-150 + 5 * k));
+          own.sameSide = own.sameSide && (-150 + 5 * j) * (-150 + 5 * k) > 0;
+          own.shoulders.add(i);
+        }
         nb += blocked[id];
         nt += touch[id];
         if ((dd < 0.03 ? 1 : 0) !== blocked[id] || (dd < 0 ? 1 : 0) !== touch[id]) flips++;
@@ -1116,6 +1129,12 @@ section('cspace3');
   ok(nb === G.blocked && nt === G.touch, `cspace3: bit counts ${nb} ${nt} vs ${G.blocked} ${G.touch}`);
   ok(flips === 0, `cspace3: the browser's planar distance puts every grid pose on the same side of 30 mm and 0 mm (${flips} differ)`);
   ok(worst === 0, 'cspace3: every touching pose is also inside the 30 mm margin');
+  ok(own.blocked === G.own_pair_only.blocked && own.touch === G.own_pair_only.touch && own.blocked > 0,
+    `cspace3: poses near only the arm itself ${own.blocked} ${own.touch} vs ${JSON.stringify(G.own_pair_only)}`);
+  ok(own.sameSide && own.q2 === 125 && own.q3 === 65 && own.shoulders.size === n1,
+    `cspace3: they fold the elbow (from ${own.q2}) and the wrist (from ${own.q3}) to the same side, at ${own.shoulders.size} shoulder angles`);
+  ok(d.caption.includes(`${(G.blocked - G.own_pair_only.blocked).toLocaleString('en-US')}곳은 팔이 기둥에`)
+    && d.caption.includes(`${G.own_pair_only.blocked.toLocaleString('en-US')}곳은 팔꿈치와`), 'cspace3: the caption gives both counts');
   let sampleErr = 0;
   let deepErr = 0;
   d.samples.index.forEach((id, s) => {
@@ -1131,8 +1150,9 @@ section('cspace3');
   ok(G.planar_vs_mujoco.flips === 0 && G.planar_vs_mujoco.max_above_minus50_mm <= 0.001, 'cspace3: generator found no flips');
   // the plan of b20 (deck page 79: RRT 1083, tree 596, 32 vertices, shortcut 5, 7.127 rad) and its paths
   const arm3 = all.arm3;
-  ok(d.plan.iterations === arm3.plan['RRT 반복'] && d.plan.tree_n === arm3.plan['나무 점'] && d.plan.raw_n === arm3.plan['RRT 꼭짓점']
-    && d.plan.short_n === arm3.plan['지름길 꼭짓점'] && d.plan.path_rad === arm3.plan['경로 길이(rad)'] && d.plan.checks === arm3.plan['충돌 검사'],
+  ok(d.plan.iterations === arm3.plan['RRT iterations'] && d.plan.tree_n === arm3.plan['tree points'] && d.plan.raw_n === arm3.plan['RRT vertices']
+    && d.plan.short_n === arm3.plan['shortcut vertices'] && d.plan.path_rad === arm3.plan['path length (rad)']
+    && d.plan.checks === arm3.plan['collision checks'],
     'cspace3: the plan equals b20_execute.py (deck page 79)');
   const rad = (deg) => deg.map((p) => p.map((v) => v * DEG));
   const raw = rad(d.paths.raw_deg);

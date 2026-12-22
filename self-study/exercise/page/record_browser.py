@@ -5,7 +5,8 @@ python -X utf8 record_browser.py <scratch dir of check_notebooks.js --all> [<ano
 Reads all-<key>.json (every cell's saved and live output as the page shows them), compares each code cell with its
 saved output by the rule of env/run_notebooks.py, and with what the Jupyter kernel printed (runs/notebooks/<stem>.txt),
 and writes runs/notebooks/browser.json: per notebook the seconds, the counts and every cell's comparison, status and
-the reason why the browser gives another output than the kernel (reason()). The reasons are the keys of WHY_KO in
+the reason why the browser gives another output than the kernel (reason(); each_run also for a cell whose value is new
+in every run and matched this time). The reasons are the keys of WHY_KO in
 build_notebooks.py, which puts them on the pages. A cell without a reason stops the script with both outputs; --show
 prints every cell with a reason: read them after a change of the notebooks.
 """
@@ -158,6 +159,11 @@ def main(argv: list) -> int:
                     print(f"--- {stem} cell {c['cell']}: {compare}, {why}\n{c['code'][:300]}\n  browser: {a[:500]!r}"
                           f"\n  kernel:  {b[:500]!r}")
                 unexplained += why is None
+            # A value that is new in every run may match by chance (the order of a small set), so its reason does not
+            # depend on this run. The page shows a reason only where the reader's output differs from the saved one.
+            always_new = kernel[stem]["cells"][str(c["cell"])]["why"] == "hash_or_clock" or "%timeit" in c["code"]
+            if why is None and always_new and compare != "skipped":
+                why = "each_run"
             cells[str(c["cell"])] = {"compare": compare, "status": status, "why": why}
         out["notebooks"][stem] = {
             "seconds": round(r["seconds"], 1), "code_cells": len(cells),

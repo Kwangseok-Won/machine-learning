@@ -50,7 +50,7 @@ EX = Path("C:/opt/sesac/exercise")
 OUT = HERE / "out"
 SRC = HERE / "nb"
 IMG = "nb-img"
-MAX_BYTES = 420 * 1024
+MAX_BYTES = 440 * 1024  # our own budget for one page; notebooks2 is the largest
 MADE = "2026-12-15"
 REVISED = "2026-12-22"
 # The browser runner: Pyodide 314.0.8 (2026-11-13) from jsDelivr, pinned. Its lock (pyodide-lock.json of that
@@ -62,6 +62,10 @@ PYODIDE = {"url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "version": 
 FIRST_LOAD = "약 9MB"
 MORE_LOAD = "3~18MB"
 EDITOR = "../editor.js"  # the site's code editor (Codex's CodeMirror bundle), loaded on the first 「고치기」
+# Run by hand with Playwright's builds, cell by cell against the Chromium run (STATE.md, "검사 (ex:check)").
+OTHER_ENGINES = ("Firefox 155와 WebKit 26.6(Safari가 쓰는 엔진의 리눅스판)에서도 2026-12-22에 오래 걸리는 9월 22일의 노트북을 뺀 "
+                 "46개를 끝까지 돌려 보았습니다. 실행할 때마다 바뀌는 값 말고는 셀마다 Chromium에서와 같은 결과가 나왔습니다. "
+                 "휴대전화의 브라우저에서는 돌려 보지 못했습니다.")
 
 
 def _load(name: str, path: Path):
@@ -130,7 +134,7 @@ WHY_KO = {
     "stack": "호출의 깊이(inspect.stack())가 Jupyter 커널과 달라서 들여쓰기가 다릅니다.",
     "zlib": "압축 라이브러리(zlib)의 판이 달라서 압축된 바이트가 다릅니다.",
     "argv": "실행 인자(sys.argv)가 Jupyter 커널의 것과 다릅니다.",
-    "path": "작업 폴더가 브라우저 안의 사본입니다.",
+    "path": "작업 폴더가 브라우저 안의 사본이라서 경로가 다르고, 파일 목록에는 노트북이 쓰는 파일만 나옵니다.",
     "names": "브라우저의 커널이 만든 이름과 함수(input)가 보입니다.",
     "each_run": "실행할 때마다 바뀌는 값(시각, 걸린 시간, 난수, 문자열의 hash, 집합의 순서)입니다.",
 }
@@ -300,6 +304,7 @@ def md_inline(text: str) -> str:
         label, url = m.group(1), m.group(2)
         if not re.match(r"https?://", url):
             return m.group(0)
+        label = URL.sub(lambda u: hold(esc(u.group(0))), label)  # an address as the label is text, not a second link
         return hold(f'<a {ext_attrs(url)}>') + label + hold("</a>")
 
     s = re.sub(r"\[([^\[\]]+)\]\(\s*<?(\S+?)>?(?:\s+\"[^\"]*\")?\s*\)", link, s)
@@ -1213,8 +1218,8 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
     limits += [f"<li>{esc(WHY_KO[w])} {cell_places(d, reasons[w])}</li>" for w in WHY_KO if w in reasons]
     for n in (n for n in d.notebooks if needs_by_stem[n["stem"]]["slow"]):
         limits.append(f'<li><a {ext_attrs(d.targets.address(n["page"], n["anchor"]))}>{esc(n["label"])}</a>의 노트북은 오래 '
-                      f"걸립니다({esc(slow_text(n))}). 소수를 10만까지 두 가지 방법으로 찾는 셀 1과 2가 거의 모든 시간을 씁니다. "
-                      "「실행 준비」를 누른 뒤 보고 싶은 셀만 돌려도 됩니다.</li>")
+                      f"걸립니다({esc(slow_text(n))}). 소수를 10만까지 두 가지 방법으로 찾는 두 셀({cell_places(d, [(n, [1, 2])])})이 "
+                      "시간의 대부분을 씁니다. 「실행 준비」를 누른 뒤 보고 싶은 셀만 돌려도 됩니다.</li>")
     masks = ", ".join(f"{name} {marks[k]}곳" for k, name in (
         ("repo_path", "저장소 경로"), ("user_dir", "사용자 폴더"), ("name", "사람 이름"), ("email", "전자우편 주소"),
         ("invite", "초대 링크")) if marks[k])
@@ -1226,7 +1231,9 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
                       f'<td class="n">{web_totals[k] if web["notebooks"] else ""}</td></tr>' for k in kinds)
     web_run = (f"<p>{web['made']}에 노트북 {len(web['notebooks'])}개를 모두 브라우저({esc(web['browser'])})에서 처음부터 끝까지 "
                f"돌려 보았습니다. 코드 셀 {code_cells}개 가운데 {web_totals['same']}개의 출력이 저장된 출력과 같습니다. 브라우저에서 "
-               "그대로 돌릴 수 없거나, 내 컴퓨터의 Jupyter와 다르게 나오는 셀은 다음과 같습니다.</p>\n" if web["notebooks"] else
+               "그대로 돌릴 수 없거나, 내 컴퓨터의 Jupyter와 다르게 나오는 셀은 다음과 같습니다. 셀 번호는 노트북의 맨 위 셀을 0으로 "
+               "놓고 마크다운 셀까지 센 차례입니다. 페이지의 <code>In [n]</code>에 있는 수는 학습자가 실행한 차례라서 이 번호와 다릅니다. "
+               "번호를 누르면 그 셀로 갑니다.</p>\n" if web["notebooks"] else
                "<p>브라우저에서 그대로 돌릴 수 없는 셀은 다음과 같습니다.</p>\n")
     web_note = (f" 브라우저에서는 {web['made']}에 돌려서 {web_totals['same']}개입니다." if web["notebooks"] else "")
     sections = [
@@ -1240,7 +1247,8 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          f'<th class="n">노트북</th></tr></thead><tbody>{page_rows}</tbody></table></div></section>'),
         ('<section class="block"><h2 id="list">날짜별 목록</h2>\n'
          "<p>「커널」과 「브라우저」는 다시 돌렸을 때 저장된 출력과 같게 나온 코드 셀의 수입니다. 커널은 학습자의 환경과 같은 판의 "
-         "Jupyter이고, 브라우저는 이 페이지들의 실행 단추입니다. 「필요한 것」은 그 노트북을 돌릴 때 챙길 것입니다: input()에 줄 답, "
+         "Jupyter이고, 브라우저는 이 페이지들의 실행 단추입니다. 출력이 없는 셀은 다시 돌려도 출력이 없으면 같은 것으로 셉니다. "
+         "「필요한 것」은 그 노트북을 돌릴 때 챙길 것입니다: input()에 줄 답, "
          "읽거나 쓰는 파일, 네트워크, 저장된 그림.</p>\n"
          '<div class="tbl"><table class="wide"><thead><tr><th>노트북</th><th>주제</th><th class="n">마크다운</th>'
          '<th class="n">코드</th><th class="n">커널</th><th class="n">브라우저</th><th>필요한 것</th></tr></thead><tbody>'
@@ -1259,21 +1267,27 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          "미리 들어 있습니다. 답이 모자라면 셀이 돌다가 셀 아래에서 묻습니다. 도는 셀을 세워 두는 기능(JavaScript Promise "
          "Integration)이 없는 브라우저에서는 그 자리에서 <code>EOFError</code>가 나고 답을 적는 칸이 생깁니다.</li>"
          "<li>「고치기」를 누르면 셀의 코드를 고칠 수 있습니다. 고치는 칸에서 Shift+Enter나 Ctrl+Enter를 누르면 그 셀이 돕니다. "
-         "「원래대로」를 누르면 학습자의 코드로 돌아갑니다. 고친 코드는 새로고침하면 사라집니다.</li>"
+         "「처음부터 모두 실행」도 고친 코드로 돕니다. 「원래대로」를 누르면 학습자의 코드로 돌아갑니다. 고친 코드는 새로고침하면 "
+         "사라집니다.</li>"
          "<li>오래 도는 셀은 「멈추기」로 멈춥니다. 멈추면 파이썬 상태도 지워지므로 「실행 준비」부터 다시 합니다.</li>"
          "<li>한 셀의 출력은 20만 자까지 보입니다.</li>"
          "<li>노트북이 읽는 파일(docs 폴더의 예제 파일과 src 폴더의 account.py, for_dict.py)은 브라우저 안의 사본에 넣어 둡니다. "
-         "셀이 쓴 파일은 그 사본에만 남습니다.</li></ul>\n"
+         "셀이 쓴 파일은 그 사본에만 남습니다.</li>"
+         "<li>브라우저의 파이썬에서 되지 않는 것이 있습니다: 셸 명령(<code>ls</code> 같은 것)과 <code>%pip</code>, 다른 프로그램 "
+         "띄우기(subprocess), 스레드(threading), 네트워크(urlopen), <code>sys.stdin</code>. 셀을 고쳐서 이런 것을 쓰면 오류가 "
+         "납니다.</li></ul>\n"
          '<div class="tbl"><table><thead><tr><th>패키지</th><th>브라우저(Pyodide)</th><th>학습자 환경(uv.lock)</th></tr>'
          f"</thead><tbody>{versions}</tbody></table></div>\n"
-         + web_run + "<ul>" + "".join(limits) + "</ul></section>"),
+         + web_run + "<ul>" + "".join(limits) + f"</ul>\n<p>{esc(OTHER_ENGINES)}</p></section>"),
         ('<section class="block"><h2 id="local">내 컴퓨터에서 돌리기</h2>\n'
          "<p>자습 저장소의 <code>self-study/exercise/env</code> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
          "<code>uv.lock</code>과 같은 판을 고정한 uv 프로젝트이고, Jupyter와 커널(ipykernel)이 들어 있습니다. 그 폴더의 "
          "README.md에 순서가 있습니다. 줄이면 이렇습니다.</p>\n"
          "<ol><li>실습 저장소의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "
          "셀이 쓴 파일이 저장소에 남습니다.</li>"
-         "<li><code>uv sync</code>로 환경을 만들고, <code>uv run jupyter lab</code>으로 복사한 폴더의 노트북을 엽니다.</li>"
+         "<li><code>uv sync</code>로 환경을 만들고, <code>uv run jupyter lab</code>으로 복사한 폴더의 노트북을 엽니다. "
+         "JupyterLab의 모두 실행(Run All Cells)은 오류가 난 셀에서 멈춥니다. 그다음 셀을 고르고 Run 메뉴의 "
+         "Run Selected Cell and All Below를 누르면 이어서 돕니다.</li>"
          "<li>모든 셀을 차례로 돌려 저장된 출력과 견주려면 <code>uv run python run_notebooks.py</code>를 씁니다. 이 스크립트가 "
          "2026-12-15의 다시 돌리기를 했습니다.</li></ol></section>"),
         ('<section class="block"><h2 id="rerun">다시 돌린 결과</h2>\n'

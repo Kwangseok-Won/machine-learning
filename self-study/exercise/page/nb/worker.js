@@ -9,10 +9,10 @@
 //                                            files: {path: base64 of the file's bytes}
 //      {type:'run', id, code, lines}         run one cell; lines answer input()
 //      {type:'answer', text}                 the reader's answer to an 'ask'
-// Out: {type:'status', names} (packages being loaded)  {type:'ready', version, python}  {type:'started'}
+// Out: {type:'status', names} (packages being loaded; '' when they are)  {type:'ready', version, python}  {type:'started'}
 //      {type:'stream', id, name, text}  {type:'result'|'display'|'clear'|'error', id, payload (JSON text)}
-//      {type:'cut', id}  {type:'ask', id} (input() waits for an answer)  {type:'done', id, payload}
-//      {type:'fail', id, text}
+//      {type:'missing', id} (a package did not arrive)  {type:'cut', id}  {type:'ask', id} (input() waits for an answer)
+//      {type:'done', id, payload}  {type:'fail', id, text, dead} (dead: this interpreter runs nothing more)
 
 // What a running cell sends to the page. Python runs in one go, so a cell that prints without end would bury the page
 // in messages and freeze it: print(i) 100,000 times stopped it for 11 seconds (2026-12-22), and an endless loop for
@@ -64,6 +64,7 @@ function makeOutbox(post, now) {
     open(cell) { id = cell; held = null; refill(); },
     close() { flush(); id = null; },
     ask() { flush(); post({ type: 'ask', id }); },
+    missing() { flush(); post({ type: 'missing', id }); },
     stream(name, text) {
       if (id === null || cut || !text) return;
       const over = text.length > room;
@@ -123,15 +124,31 @@ function loading(m) {
 let troubles = [];
 const LOAD = { messageCallback: loading, errorCallback: (m) => troubles.push(String(m)) };
 
+// When its WebAssembly file is answered with an HTTP error, breaks off in the middle or cannot be compiled, loadPyodide()
+// only warns on the console, first with these words and then with the error, and waits for ever (seen on 2026-12-22).
+const WASM_WARNING = /wasm instantiation failed/;
+function loadPyodideOrFail(mod, url) {
+  const warn = console.warn;
+  let told = false;
+  return new Promise((resolve, reject) => {
+    console.warn = (...args) => {
+      warn.apply(console, args);
+      if (told) reject(args[0]);
+      told = WASM_WARNING.test(String(args[0]));
+    };
+    mod.loadPyodide({ indexURL: url }).then(resolve, reject);
+  }).finally(() => { console.warn = warn; });
+}
+
 async function init(m) {
   // A viewer may forbid WebAssembly or keep the worker from the server. loadPyodide() says neither: it waits for ever
   // (seen on 2026-12-22 under two content security policies). So try both first; what still goes wrong while loading
-  // reaches the page through 'unhandledrejection' below.
+  // reaches the page through loadPyodideOrFail() or 'unhandledrejection' below.
   new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
   const lock = await fetch(m.url + 'pyodide-lock.json');
   if (!lock.ok) throw new Error(m.url + ': ' + lock.status);
   const mod = await import(m.url + 'pyodide.mjs');
-  py = await mod.loadPyodide({ indexURL: m.url });
+  py = await loadPyodideOrFail(mod, m.url);
   py.setStdout(sink('stdout'));
   py.setStderr(sink('stderr'));
   py.setStdin({ error: true });
@@ -172,8 +189,13 @@ async function run(m) {
   troubles = [];
   await py.loadPackagesFromImports(source, LOAD);
   if (/\bzoneinfo\b/.test(m.code)) await py.loadPackage(['tzdata'], LOAD);
+  if (/^\s*%matplotlib\b/m.test(m.code)) await py.loadPackage(['matplotlib'], LOAD); // no import names it
+  self.postMessage({ type: 'status', names: '' });
   outbox.open(m.id);
-  if (troubles.length) outbox.stream('stderr', troubles.join('\n') + '\n');
+  if (troubles.length) {
+    outbox.stream('stderr', troubles.join('\n') + '\n');
+    outbox.missing();
+  }
   const lines = py.toPy(m.lines);
   const runFn = ns.get('run');
   const result = CAN_WAIT ? await runFn.callPromising(m.code, lines) : runFn(m.code, lines);
@@ -184,9 +206,15 @@ async function run(m) {
   self.postMessage({ type: 'done', id: m.id, payload: result });
 }
 
+// A cell can end the interpreter itself: os._exit(), os.abort(), a crash inside WebAssembly.
+function dead() {
+  try { return py.runPython('1') !== 1; } catch (err) { return true; }
+}
+
 function failed(err, id) {
   outbox.close();
-  self.postMessage({ type: 'fail', id: id === undefined ? null : id, text: String((err && err.message) || err) });
+  const cell = id !== undefined;
+  self.postMessage({ type: 'fail', id: cell ? id : null, text: String((err && err.message) || err), dead: cell && dead() });
 }
 
 self.addEventListener('unhandledrejection', (e) => {

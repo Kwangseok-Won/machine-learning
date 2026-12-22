@@ -2,7 +2,7 @@
 
 이 폴더는 학습자의 실습 저장소 `C:/opt/sesac/exercise`(이하 EX)를 조사해서, 중간고사 예상문제(`self-study/midterm`)와 이어 놓은 기록입니다. 2026-12-08 단계 `ex:map`(워크플로 `site-1208b`)이 만들었습니다. EX는 읽기만 했고, 스크립트와 노트북은 모두 임시 폴더의 사본에서 실행했습니다.
 
-이 기록으로 만든 사이트 페이지는 두 묶음입니다. 시험 대비 페이지 넷(`exercise`, `exercise1`~`exercise3`, 2026-12-08)과 노트북 페이지 여섯(`notebooks`, `notebooks1`~`notebooks5`, 2026-12-15에 만들고 2026-12-22에 고침)입니다. 내 컴퓨터에서 노트북을 돌리는 환경은 `env/`에 있습니다. 무엇을 확인했는지는 `STATE.md`에 있습니다.
+이 기록으로 만든 사이트 페이지는 두 묶음입니다. 시험 대비 페이지 넷(`exercise`, `exercise1`~`exercise3`, 2026-12-08)과 노트북 페이지 여섯(`notebooks`, `notebooks1`~`notebooks5`, 2026-12-15에 만들고 2026-12-22에 고치고 검사함)입니다. 내 컴퓨터에서 노트북을 돌리는 환경은 `env/`에 있습니다. 무엇을 확인했는지는 `STATE.md`에 있습니다.
 
 ## 파일
 
@@ -82,4 +82,4 @@ $PY -X utf8 record_browser.py <그 임시 폴더> [<다른 임시 폴더> ...]
 $PY -X utf8 build_notebooks.py
 ```
 
-EX의 작업 트리가 없는 컴퓨터(클라우드 세션)에서는 `build_notebooks.py`와 `test_notebooks.py`에 `--from-pages`를 붙입니다. GitHub의 사본은 오래되어 노트북 여섯 개가 없고 셋이 다르므로 그것으로 만들지 않습니다. `--from-pages`는 `out/`에 있는 페이지에서 셀과 출력을 그대로 가져오고, 머리글, 모양, 스크립트, 안내 페이지만 새로 만듭니다. 만들기 전에 `out/`을 복사해 두고, 만든 뒤 `same_cells.py <복사한 폴더>`로 셀이 그대로인지 확인합니다. 다른 브라우저를 쓰려면 `BROWSER_EXE`에 그 경로를 줍니다.
+EX의 작업 트리가 없는 컴퓨터(클라우드 세션)에서는 `build_notebooks.py`와 `test_notebooks.py`에 `--from-pages`를 붙입니다. GitHub의 사본은 오래되어 노트북 여섯 개가 없고 셋이 다르므로 그것으로 만들지 않습니다. `--from-pages`는 `out/`에 있는 페이지에서 셀과 출력을 그대로 가져오고, 머리글, 모양, 스크립트, 안내 페이지만 새로 만듭니다. 만들기 전에 `out/`을 복사해 두고, 만든 뒤 `same_cells.py <복사한 폴더>`로 셀이 그대로인지 확인합니다. 다른 브라우저를 쓰려면 `BROWSER_EXE`에 그 경로를 줍니다. DevTools 규약으로 움직이므로 Chromium 계열만 됩니다. Firefox와 WebKit은 2026-12-22에 Playwright로 따로 돌려 보았습니다(`STATE.md`의 "검사 (ex:check)").

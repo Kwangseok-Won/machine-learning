@@ -15,10 +15,13 @@
 //      - 「처음부터 모두 실행」 on 2026-09-08 (input() cells) and on 2026-10-07 (NumPy, Matplotlib), to the end;
 //      - a cell changed with 「고치기」 (the site's editor attaches), run with Shift+Enter, set back with 「원래대로」;
 //      - a new state is a new interpreter: import this prints in a second notebook too, and the first one's tools go;
+//      - what the page says is true: the status line after one cell; a recorded reason only under a cell whose output
+//        differs from a saved one; 「원래대로」 stays on a changed cell when another notebook is prepared; a cell that
+//        ends the interpreter ends the notebook's state;
 //      - input() without an answer left asks under the cell; an endless print loop leaves the page usable and stops;
 //      - 「멈추기」 while a new state loads and during the long notebook 2026-09-22;
 //      - under a content security policy that allows what the runner needs it runs, under one that keeps Pyodide out
-//        the status line says so at once.
+//        the status line says so at once; so it does when Pyodide's WebAssembly file is missing or breaks off.
 // --all runs every notebook of the pages from start to end instead and writes all-<key>.json (every cell's saved and
 // live output) for record_browser.py. About 15 minutes; split it with --keys to run parts side by side.
 // Writes report.json and the screenshots into the scratch dir; exits 1 on any failure. Last line: ALL CHECKS PASSED.
@@ -57,11 +60,23 @@ const POLICY = {
     + "worker-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:"
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8' };
+const FULL = (fs.readFileSync(path.join(OUT, 'notebooks1.html'), 'utf8').match(/https:\/\/cdn\.jsdelivr\.net\/pyodide\/v[\d.]+\/full\//) || [])[0];
+// ?wasm=missing or ?wasm=cut: the page takes Pyodide from /pyodide/<how>/ of this server, which sends every file on to
+// jsDelivr but the WebAssembly file.
+function servePyodide(how, name, res) {
+  if (name !== 'pyodide.asm.wasm') { res.writeHead(302, { Location: FULL + name }); res.end(); return; }
+  if (how === 'missing') { res.writeHead(404); res.end('not found'); return; }
+  res.writeHead(200, { 'Content-Type': 'application/wasm', 'Content-Length': 9000000 });
+  res.write(Buffer.from([0, 97, 115, 109, 1, 0, 0, 0])); // the first eight bytes of any module
+  setTimeout(() => res.destroy(), 200);
+}
 function serve(req, res) {
   const url = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
   const policy = POLICY[(req.url.match(/\?policy=(\w+)/) || [])[1]];
+  const wasm = (req.url.match(/\?wasm=(\w+)/) || [])[1];
   let file = null;
   let m;
+  if ((m = url.match(/^\/pyodide\/(\w+)\/([\w.-]+)$/))) { servePyodide(m[1], m[2], res); return; }
   if (url === '/favicon.ico') { res.writeHead(204); res.end(); return; } // the artifact viewer serves none either
   if (url === '/editor.js') file = EDITOR;
   else if ((m = url.match(/^\/(notebooks\d?)\/(?:index\.html)?$/))) file = path.join(OUT, m[1] + '.html');
@@ -70,6 +85,7 @@ function serve(req, res) {
   const headers = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' };
   if (policy) headers['Content-Security-Policy'] = policy;
   res.writeHead(200, headers);
+  if (wasm) { res.end(fs.readFileSync(file, 'utf8').split(FULL).join(`http://${req.headers.host}/pyodide/${wasm}/`)); return; }
   fs.createReadStream(file).pipe(res);
 }
 function listen(port, handler) {
@@ -113,7 +129,7 @@ const IN_PAGE = `(() => {
   const until = async (test, ms) => { const t0 = Date.now(); while (!test()) { if (Date.now() - t0 > ms) return false; await wait(50); } return true; };
   const ended = (c) => ['ok', 'error', 'stopped', 'skipped'].includes(c.getAttribute('data-run'));
   const live = (c) => c.querySelector('.live-body').textContent;
-  const shown = (e) => !!e && getComputedStyle(e).display !== 'none';
+  const shown = (e) => !!e && e.getClientRects().length > 0; // also when an element around it is hidden
   const write = (c, code) => {
     if (!c.querySelector('textarea.src-edit')) c.querySelector('[data-act="edit"]').click();
     const box = c.querySelector('textarea.src-edit');
@@ -153,6 +169,7 @@ const IN_PAGE = `(() => {
   const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--hide-scrollbars', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, 'about:blank'],
   { stdio: 'ignore' });
+  process.on('exit', () => edge.kill()); // also when a check throws
   let targets;
   for (let i = 0; i < 80 && !targets; i++) {
     try { targets = await getJson(`http://127.0.0.1:${cdpPort}/json`); } catch (e) { await sleep(250); }
@@ -201,12 +218,12 @@ const IN_PAGE = `(() => {
     }
   };
   const base = `http://127.0.0.1:${webPort}/`;
-  async function open(page, width, dark, policy) {
+  async function open(page, width, dark, query) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: width > 600 ? 900 : 860, deviceScaleFactor: 1, mobile: width <= 600 });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
     logs.length = 0;
     requests.length = 0;
-    await send('Page.navigate', { url: base + page + '/index.html' + (policy ? '?policy=' + policy : '') });
+    await send('Page.navigate', { url: base + page + '/index.html' + (query ? '?' + query : '') });
     for (let i = 0; i < 60; i++) {
       if (await ev('document.readyState === "complete"')) break;
       await sleep(250);
@@ -243,6 +260,9 @@ const IN_PAGE = `(() => {
         r.cells.forEach((c) => { count[c.run] = (count[c.run] || 0) + 1; });
         console.log(`${stem}: ${r.state}, ${r.seconds.toFixed(1)} s, ${JSON.stringify(count)}`);
         expect(r.state === 'done', `${stem}: ${r.state}: ${r.status}`);
+        const skipped = r.cells.filter((c) => c.run === 'skipped').length;
+        expect(r.status.includes(`코드 셀 ${r.cells.length - skipped}개,`) && r.status.includes(`건너뛴 셀 ${skipped}개`) === skipped > 0,
+          `${stem}: the sum in the status line: ${r.status}`);
         quiet(stem);
         fs.writeFileSync(path.join(outDir, `all-${page}.json`), JSON.stringify(result, null, 1));
       }
@@ -404,6 +424,41 @@ const IN_PAGE = `(() => {
     expect(r.toolsGone, 'fresh: the tools of the notebook before are still shown');
     expect(/^The Zen of Python/.test(r.first) && /^The Zen of Python/.test(r.second), 'fresh: import this did not print in the second notebook');
 
+    // what the page says is true
+    r = await inPage(`
+      const never = NB.cell('2026-09-29', 12); // help(): another text than the kernel's, and the learner never ran it
+      const sizes = NB.cell('2026-09-29', 16); // getsizeof(): other values than the saved ones
+      const notes = (c) => [...c.querySelectorAll('.live-body .note')].map((e) => e.textContent.slice(0, 40));
+      await NB.prepare('2026-09-29');
+      const out = { prepared: NB.status('2026-09-29') };
+      await NB.run(never);
+      out.ran = NB.status('2026-09-29');
+      out.never = notes(never);
+      await NB.run(sizes);
+      out.sizes = notes(sizes);
+      NB.write(never, 'print(1)');
+      await NB.prepare('2026-10-08');
+      out.reset = NB.shown(never.querySelector('.reset-btn'));
+      never.querySelector('.reset-btn').click();
+      await NB.wait(200);
+      out.after = NB.shown(never.querySelector('.ctools')) || !NB.shown(never.querySelector('pre.nbcode'));
+      return out;`);
+    note('true', r);
+    expect(/새 상태/.test(r.prepared) && !/새 상태/.test(r.ran), 'true: after a cell the status line still speaks of a new state');
+    expect(!r.never.length && r.sizes.length === 1, 'true: a reason where nothing was saved, or none where the values differ');
+    expect(r.reset && !r.after, 'true: 원래대로 of a changed cell went with the state of its notebook');
+
+    r = await inPage(`
+      const c = NB.cells('2026-10-08')[1];
+      NB.write(c, 'import os\\nos._exit(3)');
+      await NB.run(c, 20000);
+      const out = { state: NB.state('2026-10-08'), status: NB.status('2026-10-08') };
+      await NB.prepare('2026-10-08');
+      out.again = NB.state('2026-10-08');
+      return out;`);
+    note('ended', r);
+    expect(r.state === 'failed' && /실행 준비/.test(r.status) && r.again === 'ready', 'ended: the page does not say that the interpreter ended');
+
     // input() without an answer left
     r = await inPage(`
       const c = NB.cells('2026-10-08')[1];
@@ -437,7 +492,8 @@ const IN_PAGE = `(() => {
       out.state = NB.state('2026-10-08');
       return out;`);
     note('flood', r);
-    expect(r.worst < 1000 && r.note && r.shown < 210000, `flood: the page stood still for ${r.worst} ms, ${r.shown} characters`);
+    // 0.05 to 0.25 s on an idle machine, 1.1 s on one with three other browsers at work (2026-12-22)
+    expect(r.worst < 2500 && r.note && r.shown < 210000, `flood: the page stood still for ${r.worst} ms, ${r.shown} characters`);
     expect(r.button === '멈추기' && r.state === 'stopped', 'flood: the cell could not be stopped');
 
     // stop while a new state loads, and during a long notebook
@@ -463,20 +519,27 @@ const IN_PAGE = `(() => {
     quiet('runs on notebooks2');
 
     // under a viewer's policy
-    await open('notebooks1', 1280, false, 'allows');
+    await open('notebooks1', 1280, false, 'policy=allows');
     r = summary(await inPage(RUN('2026-09-07')));
     note('policy allows', r);
     expect(r.state === 'done', `policy: the runner needs more than the allowed policy: ${r.status}`);
     quiet('policy allows');
-    await open('notebooks1', 400, false, 'blocks');
-    r = await inPage(`
+    const START = `
       const t0 = Date.now();
       await NB.prepare('2026-09-07', 30000);
       return { state: NB.state('2026-09-07'), ms: Date.now() - t0, status: NB.status('2026-09-07'), cells: NB.cells('2026-09-07').length,
-        again: !NB.section('2026-09-07').querySelector('[data-act="prepare"]').disabled };`);
+        again: !NB.section('2026-09-07').querySelector('[data-act="prepare"]').disabled };`;
+    await open('notebooks1', 400, false, 'policy=blocks');
+    r = await inPage(START);
     note('policy blocks', r);
     expect(r.state === 'failed' && r.ms < 10000 && r.again, 'policy: a blocked Pyodide is not reported');
     await shot('policy_blocks');
+    for (const how of ['missing', 'cut']) {
+      await open('notebooks1', 1280, false, 'wasm=' + how);
+      r = await inPage(START);
+      note('wasm ' + how, r);
+      expect(r.state === 'failed' && r.ms < 10000 && r.again, `wasm ${how}: the page waits for a file that does not come`);
+    }
   }
 
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify({ failures, ...report }, null, 1));

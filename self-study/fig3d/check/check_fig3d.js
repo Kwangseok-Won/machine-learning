@@ -648,11 +648,11 @@ window.__chk = {
               v.labs = { line: X.line.state.dist_mm, tree: X.tree.state.tree_n, m0: X.m0.state.dist_mm, lag: [X.p5.state.lag_deg[0], X.k5.state.lag_deg[0]] };
             }
             if (name === 'cspace') {
-              if (!await setBtn('교안 20쪽 자세', '(0°, 90°)')) fail(`${tag} cspace: no button for (0°, 90°)`);
+              if (!await setBtn('교안 path 20쪽 자세', '(0°, 90°)')) fail(`${tag} cspace: no button for (0°, 90°)`);
               await settle();
               X.p0 = await look('deck0');
               if (JSON.stringify(X.p0.state.probe) !== '[0,90]' || !/여유\(clearance\) −0\.070m/.test(X.p0.text) || !/부딪힘/.test(X.p0.text)) fail(`${tag} cspace: deck pose (0, 90) ${JSON.stringify(X.p0.state)} ${X.p0.text}`);
-              await setBtn('교안 20쪽 자세', '(45°, 45°)');
+              await setBtn('교안 path 20쪽 자세', '(45°, 45°)');
               await settle();
               X.p1 = await look(null);
               if (!/여유\(clearance\) 0\.047m/.test(X.p1.text) || !/안전/.test(X.p1.text) || X.p1.s.hash === X.p0.s.hash) fail(`${tag} cspace: deck pose (45, 45) ${X.p1.text}`);

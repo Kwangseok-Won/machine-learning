@@ -77,6 +77,9 @@ class PageShell(InteractiveShell):
         _send("error", {"ename": getattr(etype, "__name__", str(etype)), "evalue": str(evalue),
                         "traceback": list(stb)})
 
+    def enable_gui(self, gui=None):
+        """%matplotlib inline, the first line of many notebooks, calls this; there is no window system to start."""
+
     def ask_exit(self):
         """exit() and quit(), which end a Jupyter kernel."""
         print("exit() and quit() do nothing here: the page has its own stop button")

@@ -159,7 +159,7 @@ def make_cspace(ctx: Context, out: Path) -> tuple[dict, str]:
 
     data = {
         "view": "cspace", "session": 16, "deck": "path2", "deck_pages": [19, 20, 22, 24, 71],
-        "class_files": ["팔공간.py", "두링크.py", "b03_cspace_arm.py", "표본계획.py", "b11_prm_rrt.py"],
+        "class_files": ["arm_cspace.py", "two_link.py", "b03_cspace_arm.py", "sampling_planners.py", "b11_prm_rrt.py"],
         "grid": {"n": 361, "start_deg": -180, "step_deg": 1, "order": "shoulder-major", "bits": bits_b64(blocked),
                  "blocked_percent": round(float(blocked.mean() * 100), 1),
                  "seam_q1_equal": seam_q1, "seam_q2_equal": seam_q2},
@@ -232,8 +232,8 @@ def make_bfs(ctx: Context, out: Path) -> tuple[dict, str]:
         "labels": {"start": "S 시작 (0)", "goal": "G 목표 (10)", "wall": "벽"},
         "title": "BFS 걸음 수를 높이로",
         "caption": ("BFS가 칸마다 적은 걸음 수를 기둥 높이로 세웠습니다. 시작 S(0)에서 한 겹마다 1씩 높아지고, "
-                    "물결은 벽 위아래로 갈라졌다가 목표 G에서 10걸음으로 만납니다. G에서 1씩 낮아지는 기둥을 "
-                    "따라 내려가면 가장 짧은 길입니다."),
+                    "물결은 벽 위아래로 갈라집니다. 위로 돈 물결이 10걸음에 목표 G에 닿고, 아래로 돈 물결과는 G의 오른쪽 "
+                    "아래에서 12걸음에 만납니다. G에서 1씩 낮아지는 기둥을 따라 내려가면 가장 짧은 길입니다."),
         "alt": "6행 10열 격자의 BFS 걸음 수를 기둥 높이로 나타낸 3차원 그림",
     }
     data["map"] = list(grid_map)
@@ -349,7 +349,7 @@ def make_potential(ctx: Context, out: Path) -> tuple[dict, str]:
     stop = ball[-1]
     data = {
         "view": "potential", "session": 18, "deck": "path2", "deck_pages": [57, 58, 61, 62, 65],
-        "class_files": ["퍼텐셜.py", "디귿장면.py", "b08_potential.py", "b09_navfn.py"],
+        "class_files": ["potential_field.py", "u_wall_scene.py", "b08_potential.py", "b09_navfn.py"],
         "grid": {"nx": len(xs), "ny": len(ys), "x0": -0.5, "y0": -0.5, "dx": 0.025, "dy": 0.025,
                  "order": "x-major", "height_max": round(top, 6), "heights_u16": u16_b64(q),
                  "clipped_bits": bits_b64(clipped), "inside_wall_bits": bits_b64(inside)},
@@ -518,15 +518,18 @@ def make_potcut(ctx: Context, out: Path) -> tuple[dict, str]:
 
     data = {
         "view": "potcut", "session": 18, "deck": "path2", "deck_pages": [57, 61, 62],
-        "class_files": ["퍼텐셜.py", "디귿장면.py", "점로봇.py", "b08_potential.py", "b09_navfn.py"],
+        "class_files": ["potential_field.py", "u_wall_scene.py", "pointbot.py", "b08_potential.py", "b09_navfn.py"],
         "sources": {
-            "line": "퍼텐셜.퍼텐셜((x, 1.0)) for x = -0.5 + 0.001 k, k = 0..4000 (class function, committed code)",
-            "bands": "points where 디귿장면.벽까지(p)[0] == 0, named by the rectangle of 디귿장면.벽들 that covers them",
-            "stop": "b08_potential.py: 위치 after its 6000 steps; ring: its 둘레 (eight points 1 cm around), heights by 퍼텐셜()",
-            "roll": "b09_navfn.py: 퍼텐셜_길, the same loop as b08_potential.py, positions 0.01 s apart (first 6 s kept)",
-            "cross": "퍼텐셜.퍼텐셜((x_stop, y)) for y = -0.5 + 0.001 k, k = 0..3000",
-            "lines": "퍼텐셜.퍼텐셜((x, c)) for c = -0.5 + 0.05 j and x = -0.5 + 0.0125 k; bands and dips from a 1 mm scan",
-            "surface": "퍼텐셜.퍼텐셜((x, y)) on the 0.025 m grid of the potential view, shown as min(U, 4)",
+            "line": "potential_field.potential((x, 1.0)) for x = -0.5 + 0.001 k, k = 0..4000 (class function, committed code)",
+            "bands": "points where u_wall_scene.distance_to_wall(p)[0] == 0, named by the rectangle of u_wall_scene.WALLS that "
+                     "covers them",
+            "stop": "b08_potential.py: position after its 6000 steps; ring: its ring (eight points 1 cm around), heights by "
+                    "potential()",
+            "roll": "b09_navfn.py: potential_path, the same loop as b08_potential.py, positions 0.01 s apart (first 6 s kept)",
+            "cross": "potential_field.potential((x_stop, y)) for y = -0.5 + 0.001 k, k = 0..3000",
+            "lines": "potential_field.potential((x, c)) for c = -0.5 + 0.05 j and x = -0.5 + 0.0125 k; bands and dips from a 1 mm "
+                     "scan",
+            "surface": "potential_field.potential((x, y)) on the 0.025 m grid of the potential view, shown as min(U, 4)",
             "slide": "deck path2 page 57: title, axis labels and marks quoted; axes measured on a 150 dpi render",
         },
         "constants": {"k_attract": pot.당김, "eta_repel": pot.밂, "d0": pot.밂_범위},
@@ -621,7 +624,7 @@ def make_navfn(ctx: Context, out: Path) -> tuple[dict, str]:
     start_cell = g["칸"](scene.시작)
     data = {
         "view": "navfn", "session": 18, "deck": "path2", "deck_pages": [63, 64, 65],
-        "class_files": ["b09_navfn.py", "격자탐색.py", "디귿장면.py"],
+        "class_files": ["b09_navfn.py", "grid_search.py", "u_wall_scene.py"],
         "grid": {"nx": remaining.shape[0], "ny": remaining.shape[1], "x0": float(origin[0]), "y0": float(origin[1]),
                  "cell": res, "order": "x-major", "centers": True, "mm_u16": u16_b64(mm), "blocked": 65535},
         "walls": rounded(scene.벽들, 3), "margin_m": 0.15, "start": rounded(scene.시작, 3),
@@ -637,8 +640,9 @@ def make_navfn(ctx: Context, out: Path) -> tuple[dict, str]:
         "title": "거리장을 높이로",
         "caption": ("목표에서 물결을 퍼뜨려 잰 남은 거리(거리장)를 높이로 세운 그림입니다. 목표가 가장 낮고, "
                     "목표가 아닌 칸에는 늘 더 낮은 이웃이 있어 우묵한 곳이 없습니다. 흰 선은 시작 (0, 1)에서 "
-                    "이웃 중 가장 낮은 칸으로 한 칸씩 내려간 길로, 60걸음 3.704m입니다. 길은 목표에서 잠시 "
-                    "멀어져 ㄷ자 밖으로 돌아갑니다. 벽에서 0.15m 안쪽 칸은 막은 칸이라 비워 두었습니다."),
+                    "이웃 중 가장 낮은 칸으로 한 칸씩 내려간 길로, 60걸음 3.704m입니다. 길은 처음부터 ㄷ자를 "
+                    "비켜 돌아갑니다. ㄷ자 안쪽에서 출발하면 목표에서 잠시 멀어지는 쪽으로 나왔다가 돌아갑니다. "
+                    "벽에서 0.15m 안쪽 칸은 막은 칸이라 비워 두었습니다."),
         "alt": "ㄷ자 벽 장면의 거리장을 높이 면으로 나타내고 내리막 길을 그린 3차원 그림",
     }
     gs = class_module(ctx, "grid_search")
@@ -696,7 +700,7 @@ def make_inflate(ctx: Context, out: Path) -> tuple[dict, str]:
                        "free": bool(not blocked[i, j]), "pass": bool(passable[i, j])})
     data = {
         "view": "inflate", "session": 16, "deck": "path2", "deck_pages": [16, 17, 18],
-        "class_files": ["지도준비.py", "격자도구.py", "주행데이터.py", "방장면.py", "b02_inflate.py"],
+        "class_files": ["map_prep.py", "grid_tools.py", "drive_data.py", "room_scene.py", "b02_inflate.py"],
         "grid": {"nx": blocked.shape[0], "ny": blocked.shape[1], "x0": grid.지도_원점[0], "y0": grid.지도_원점[1],
                  "cell": grid.해상도, "order": "x-major", "centers": True,
                  "d2_cells_u16": u16_b64(cells2), "blocked_bits": bits_b64(blocked)},
@@ -900,14 +904,14 @@ def make_arm3(ctx: Context, out: Path) -> tuple[dict, str]:
     pillar = model.geom("pillar0")
     data = {
         "view": "arm3", "session": 20, "deck": "path2", "deck_pages": [121, 122, 127, 130, 133, 134],
-        "class_files": ["실습장면.py", "실습계획.py", "실행도구.py", "b20_execute.py"],
+        "class_files": ["lab_scene.py", "lab_planner.py", "execution_tools.py", "b20_execute.py"],
         "arm": {"lengths": list(scene.길이들), "radii": rounded(radii, 4), "base_z": scene.팔_높이,
                 "limits_deg": rounded(np.rad2deg(scene.관절_한계), 1),
                 "start_deg": rounded(np.rad2deg(scene.시작_자세), 1), "goal_deg": rounded(np.rad2deg(scene.목표_자세), 1)},
         "table": {"pos": rounded(table.pos, 4), "half": rounded(table.size, 4)},
         "pillars": [{"xy": [x, y], "r": r} for x, y, r in scene.기둥들],
         "pillar_z": [round(float(pillar.pos[2] - pillar.size[1]), 4), round(float(pillar.pos[2] + pillar.size[1]), 4)],
-        "plan": dict(g["정보"]) | {"total_s": round(float(g["총시간"]), 3)},
+        "plan": {PLAN_KEYS[k]: v for k, v in g["정보"].items()} | {"total_s": round(float(g["총시간"]), 3)},
         "runs": {"planned": lab_frames(g["계획대로"], scene.시작_자세) | {"kind": "run", "kp": 50},
                  "direct": lab_frames(g["한번에"], scene.시작_자세) | {"kind": "run", "kp": 50}},
         "printed": {"b20_execute.py": printed},
@@ -979,11 +983,16 @@ CLASS_KEYWORDS = {"n_samples": "표본_수", "n_neighbors": "이웃_수", "step"
 # lab_scene.CollisionChecker: its attributes and methods (robotics/en/glossary.md, section 13장)
 LAB_CHECKER = {"model": "모델", "data": "데이터", "pairs": "짝들", "margin": "여유", "n_checks": "검사_수",
                "distance": "거리", "in_collision": "충돌", "segment_in_collision": "선분_충돌"}
+# lab_planner.plan: the keys of its info, as the English rewrite prints them
+PLAN_KEYS = {"RRT 반복": "RRT iterations", "나무 점": "tree points", "RRT 꼭짓점": "RRT vertices",
+             "지름길 꼭짓점": "shortcut vertices", "경로 길이(rad)": "path length (rad)", "충돌 검사": "collision checks"}
 # execution_tools.execute: the keys of its log
 LOG_KEYS = {"time": "시각", "q": "관절", "target": "목표", "tip": "손끝", "contacts": "접촉", "distance": "거리"}
-# The one line that the "patched" runs change (robotics/en/13-path-planning/README.md, "이 PC에서 멈추는 두 예제"):
-# the number of check points of arm_cspace.segment_in_collision. On this PC 0.2 / 0.02 can come out a little
-# above 10, which adds a check point and changes every random draw after it.
+# The one line that the "patched" runs change: the number of check points of arm_cspace.segment_in_collision. A full
+# step of 0.2 rad over 0.02 rad comes out a little above 10 for about four steps in ten, on every machine, and then
+# has 12 check points, not 11. With seed 0 one branch cuts 0.005 mm into an obstacle: 12 points see it and 11 miss
+# it. The run of the deck and the patched copy keep that branch; the class code as it is refuses it here. The random
+# draws are the same in both runs (robotics/ch13/STATE.md, section "검사 (ch13:check)").
 PATCH_OLD = "개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1"
 PATCH_NEW = "개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격 - 1e-9)) + 1"
 
@@ -1241,7 +1250,7 @@ def make_sampling(ctx: Context, out: Path) -> tuple[dict, str]:
     data = {
         "view": "sampling", "session": 18, "deck": "path", "deck_pages": [48, 49, 50, 51, 52, 55],
         "path2_pages": [67, 68, 69, 70, 71, 72, 75, 81],
-        "class_files": ["팔공간.py", "표본계획.py", "두링크.py", "b11_prm_rrt.py", "b12_rrt_seeds.py"],
+        "class_files": ["arm_cspace.py", "sampling_planners.py", "two_link.py", "b11_prm_rrt.py", "b12_rrt_seeds.py"],
         "grid": {"n": 361, "start_deg": -180, "step_deg": 1, "order": "shoulder-major", "bits": bits_b64(blocked)},
         "arm": arm_block(arm, link), "start": list(POSE_START_DEG), "goal": list(POSE_GOAL_DEG),
         "straight": {"collides": bool(arm.segment_in_collision(start, goal)),
@@ -1264,14 +1273,15 @@ def make_sampling(ctx: Context, out: Path) -> tuple[dict, str]:
     }
     p, c = runs["patched"], runs["class"]
     data["caption"] = (
-        "16차시에 곧게 이으면 부딪혔던 자세 가 (−20°, 40°) → 나 (85°, 30°)를 세 방법으로 풉니다(교안 51쪽, 책 그림 13.5). "  # noqa: RUF001
+        "16차시에 곧게 이으면 부딪혔던 자세 가 (−20°, 40°) → 나 (85°, 30°)를 세 방법으로 풉니다(교안 path 51쪽, 책 그림 13.5). "  # noqa: RUF001
         f"PRM은 점 {p['prm']['300']['n_points']}개를 미리 엮은 길 지도에서 {p['prm']['300']['length_rad']:.3f}rad 길을, "
         f"RRT는 {p['rrt']['0.2']['iterations']}번 뽑아 나무 하나를 빨리 뻗어 {p['rrt']['0.2']['length_rad']:.3f}rad 길을, "
         f"RRT*는 3000번을 다 돌며 길을 {p['star']['marks'][-1]['best']:.3f}rad까지 줄입니다. "
-        "자라기 막대로 나무가 한 걸음(0.2rad)씩 뻗는 것을 반복마다 보고, 경로 위 점을 움직이면 그 자세의 팔과 아래 여유 그래프가 "
+        "'반복' 막대로 나무가 한 걸음(0.2rad)씩 뻗는 것을 반복마다 보고, 경로 위 점을 움직이면 그 자세의 팔과 아래 여유 그래프가 "
         "함께 바뀝니다. 기본은 교안과 같은 숫자가 나오는 실행입니다. 수업 코드 그대로 이 컴퓨터에서 돌리면 RRT는 "
-        f"{c['rrt']['0.2']['iterations']}번, {c['rrt']['0.2']['length_rad']:.3f}rad로 달라집니다. 곧은 선을 자르는 검사점 수의 "
-        "반올림 하나가 그 뒤의 난수 흐름을 바꾸기 때문이고, '실행' 단추로 둘을 견줍니다.")
+        f"{c['rrt']['0.2']['iterations']}번, {c['rrt']['0.2']['length_rad']:.3f}rad로 달라집니다. 뽑은 자세는 두 실행이 같습니다. "
+        "장애물을 0.005mm 파고드는 가지 하나를 교안의 실행은 남기고 이 컴퓨터는 버려서, 그 뒤로 나무가 다르게 자랍니다(0절). "
+        "'실행' 단추로 둘을 견줍니다.")
 
     # the plane picture: book figure 13.5 (three panels) and the seed chart of deck page 52, from the patched run
     fig, axes = plt.subplots(2, 2, figsize=(5.6, 6.0))
@@ -1363,7 +1373,8 @@ def make_smooth(ctx: Context, out: Path) -> tuple[dict, str]:
     data = {
         "view": "smooth", "session": 19, "deck": "path", "deck_pages": [59, 60, 61, 67, 68, 69],
         "path2_pages": [84, 85, 86, 87, 88, 96, 97, 98, 99, 104, 105, 106],
-        "class_files": ["팔공간.py", "표본계획.py", "시간매기기.py", "두링크.py", "b13_smooth.py", "b16_fk_path.py"],
+        "class_files": ["arm_cspace.py", "sampling_planners.py", "time_parameterization.py", "two_link.py", "b13_smooth.py",
+                        "b16_fk_path.py"],
         "grid": {"n": 361, "start_deg": -180, "step_deg": 1, "order": "shoulder-major", "bits": bits_b64(blocked)},
         "arm": arm_block(arm, link), "start": list(POSE_START_DEG), "goal": list(POSE_GOAL_DEG),
         "rrt": {"path": deg4(raw), "vertices": len(raw), "length_rad": round(sp.path_length(raw), 6), "seed": 0},
@@ -1387,25 +1398,25 @@ def make_smooth(ctx: Context, out: Path) -> tuple[dict, str]:
     }
     lv0, lvn = levels[0], levels[-1]
     data["caption"] = (
-        f"교안 51쪽의 RRT 경로(꼭짓점 {len(raw)}개, {sp.path_length(raw):.3f}rad)를 지름길로 다듬으면 꼭짓점 {len(short)}개, "
-        f"{sp.path_length(short):.3f}rad가 됩니다(교안 59~61쪽, 책 그림 13.6). 그 꺾은선을 3차 스플라인으로 이으면 꼭짓점 사이에서 "
+        f"교안 path 51쪽의 RRT 경로(꼭짓점 {len(raw)}개, {sp.path_length(raw):.3f}rad)를 지름길로 다듬으면 꼭짓점 {len(short)}개, "
+        f"{sp.path_length(short):.3f}rad가 됩니다(교안 path 59~61쪽, 책 그림 13.6). 그 꺾은선을 3차 스플라인으로 이으면 꼭짓점 사이에서 "
         f"곡선이 부풀어 가장 좁은 여유가 {signed(lv0['min_clearance_mm'], 1)}mm, 곧 장애물을 {-lv0['min_clearance_mm']:.1f}mm 파고듭니다. "
         f"경유점 사이마다 가운데 점을 {rounds}번 넣으면(경유점 {lv0['n_waypoints']}개 → {lvn['n_waypoints']}개) 곡선이 꺾은선에 붙어 "
         f"여유 {signed(lvn['min_clearance_mm'], 1)}mm로 안전해집니다. 경로 위 점을 움직이면 아래 그림에서 그 자세의 팔이 어디서 장애물 안으로 "
-        "들어가는지 빨갛게 보이고, 아래 띠는 곡선을 따라 잰 여유입니다. '손끝 모드'는 같은 곡선을 작업 공간의 손끝 자취와 "
-        "야코비안 행렬식(Jacobian determinant)으로 봅니다(교안 67~69쪽, 책 그림 13.8). 이 숫자는 교안과 같은 실행에서 나옵니다. "
+        "들어가는지 빨갛게 보이고, 아래 띠는 곡선을 따라 잰 여유입니다. 보기를 '손끝과 det J'로 바꾸면 같은 곡선을 작업 공간의 손끝 자취와 "
+        "야코비안 행렬식(Jacobian determinant)으로 봅니다(교안 path 67~69쪽, 책 그림 13.8). 이 숫자는 교안과 같은 실행에서 나옵니다. "
         "수업 코드 그대로 이 컴퓨터에서 돌리면 b13_smooth.py가 안전한 스플라인을 찾지 못하고 멈춥니다.")
 
     data["fkpath"] = {  # the same view opened in its tip mode (data-fig="fkpath"), beside img/fkpath.png
         "title": "관절 공간의 길을 손끝으로 보면: 손끝 자취와 det J",
         "caption": (
-            "교안 67~69쪽(책 그림 13.8)의 내용입니다. 안전 스플라인을 따라 움직이는 팔의 손끝은 "
+            "교안 path 67~69쪽(책 그림 13.8)의 내용입니다. 안전 스플라인을 따라 움직이는 팔의 손끝은 "
             f"{tip['length_m']:.3f}m를 지나갑니다. 시작과 끝 손끝 사이 곧은 거리 {tip['straight_m']:.3f}m의 "
             f"{tip['length_m'] / tip['straight_m']:.2f}배이고, 손끝이 받침에서 가장 가까울 때는 {tip['closest_m']:.3f}m입니다. "
             "관절 공간에서 짧게 다듬은 길이 작업 공간에서도 짧은 것은 아닙니다. 아래 띠는 곡선을 따라 잰 야코비안 행렬식"
             f"(Jacobian determinant) det J = L₁L₂ sin q₂이고, 가장 작을 때 {tip['detj_min']:.4f}(팔꿈치 "
             f"{tip['detj_elbow_deg']:.1f}°)입니다. '특이점 띠'를 켜면 팔꿈치 0°와 ±180° 둘레 ±{SINGULAR_BAND_DEG}°를 관절 공간 면에 칠합니다"
-            "(교안 69쪽의 예). 이 숫자는 교안과 같은 실행에서 나옵니다. 수업 코드 그대로 이 컴퓨터에서 돌리면 "
+            "(교안 path 69쪽의 예). 이 숫자는 교안과 같은 실행에서 나옵니다. 수업 코드 그대로 이 컴퓨터에서 돌리면 "
             "b16_fk_path.py가 안전한 스플라인을 찾지 못하고 멈춥니다."),
         "alt": "두 링크 팔이 안전 스플라인을 따라 움직일 때 손끝이 지나가는 길과 야코비안 행렬식을 관절 공간과 작업 공간에서 "
                "함께 보이는 3차원 그림",
@@ -1612,7 +1623,7 @@ def make_armpot(ctx: Context, out: Path) -> tuple[dict, str]:
     big = bas["clusters"][:2]
     data = {
         "view": "armpot", "session": 18, "deck": "path", "deck_pages": [40, 41, 42, 43, 44, 51],
-        "path2_pages": [57, 61, 65, 71], "class_files": ["두링크.py", "팔공간.py", "퍼텐셜.py"],
+        "path2_pages": [57, 61, 65, 71], "class_files": ["two_link.py", "arm_cspace.py", "potential_field.py"],
         "not_in_class_code": True, "model_script": "robotics/ch13/potential/runs/arm_potential.py",
         "grid": {"n": 361, "start_deg": -180, "step_deg": 1, "order": "shoulder-major", "bits": bits_b64(blocked)},
         "arm": arm_block(arm, link),
@@ -1638,7 +1649,7 @@ def make_armpot(ctx: Context, out: Path) -> tuple[dict, str]:
             f"{len(bas['clusters'])}곳에 섭니다. 가장 큰 두 곳 ({signed(big[0]['end'][0], 1)}°, {signed(big[0]['end'][1], 1)}°)과 "
             f"({signed(big[1]['end'][0], 1)}°, {signed(big[1]['end'][1], 1)}°)에 {big[0]['count']}곳과 {big[1]['count']}곳이 모입니다. "
             f"d₀를 {ARMPOT_RANGES[1]}m로 줄여도 가 → 나는 ({rs['ga_na']['end'][0]:.1f}°, {rs['ga_na']['end'][1]:.1f}°)에서 섭니다. "
-            "같은 가 → 나를 18차시의 PRM은 3.684rad 경로로 풉니다(교안 51쪽)."),
+            "같은 가 → 나를 18차시의 PRM은 3.684rad 경로로 풉니다(교안 path 51쪽)."),
         "alt": "두 링크 팔의 관절 공간에 팔의 퍼텐셜을 높이로 세우고, 자세 가에서 굴린 공이 국소 최소점에서 서는 길을 그린 3차원 그림",
     }
     # the plane picture: contour lines of min(U, 8) with the blocked poses, as arm_potential.py --png draws it
@@ -1677,10 +1688,11 @@ CSPACE3_SAMPLES = 400  # grid poses whose MuJoCo distance is kept for the browse
 CSPACE3_DECK_P47 = {"cells": 5_832_000, "seconds": 5.8, "per_check_us": 1.0}  # deck path page 47: 3 joints, 2 degree cells
 
 
-def arm3_planar_distance(lengths, radii, pillars, q) -> np.ndarray:
-    """lab_scene.CollisionChecker.distance in the plane: the arm moves in a horizontal plane at the height of the
-    pillars, so a capsule-cylinder distance is a segment-point distance minus both radii, and the upper arm-wrist
-    pair a segment-segment distance minus both radii. q has shape (..., 3) in radians."""
+def arm3_planar_distances(lengths, radii, pillars, q) -> tuple[np.ndarray, np.ndarray]:
+    """The two parts of lab_scene.CollisionChecker.distance in the plane: from the arm to the nearest pillar, and
+    between the arm's own upper arm and wrist link (the checker takes the smaller one). The arm moves in a horizontal
+    plane at the height of the pillars, so a capsule-cylinder distance is a segment-point distance minus both radii,
+    and the upper arm-wrist pair a segment-segment distance minus both radii. q has shape (..., 3) in radians."""
     q = np.asarray(q, dtype=float)
     pts = [np.zeros((*q.shape[:-1], 2))]
     angle = np.zeros(q.shape[:-1])
@@ -1709,7 +1721,7 @@ def arm3_planar_distance(lengths, radii, pillars, q) -> np.ndarray:
         p = np.array([x, y], dtype=float)
         for s in range(3):
             best = np.minimum(best, seg_point(pts[s], pts[s + 1], p) - radii[s] - r)
-    return np.minimum(best, seg_seg(pts[0], pts[1], pts[2], pts[3]) - radii[0] - radii[2])
+    return best, seg_seg(pts[0], pts[1], pts[2], pts[3]) - radii[0] - radii[2]
 
 
 def make_cspace3(ctx: Context, out: Path) -> tuple[dict, str]:
@@ -1736,12 +1748,16 @@ def make_cspace3(ctx: Context, out: Path) -> tuple[dict, str]:
     # the formula of the browser: equal to MuJoCo's distance except where an arm link is deep inside a pillar
     # (below -50 mm MuJoCo's convex solver estimates the depth, up to about 0.5 mm off); no pose changes side of
     # the 30 mm or the 0 mm line
-    planar = arm3_planar_distance(lab.LINK_LENGTHS, radii, lab.PILLARS, np.deg2rad(poses))
+    to_pillar, own_pair = arm3_planar_distances(lab.LINK_LENGTHS, radii, lab.PILLARS, np.deg2rad(poses))
+    planar = np.minimum(to_pillar, own_pair)
     err = np.abs(planar - dist)
     shallow = dist > -0.05
     planar_err = {"max_mm": round(float(err.max()) * 1000, 4), "max_above_minus50_mm": round(float(err[shallow].max()) * 1000, 4),
                   "flips": int(((planar < 0.03) != blocked).sum() + ((planar < 0) != touch).sum())}
     assert err[shallow].max() < 1e-5 and planar_err["flips"] == 0, planar_err
+    # poses that count only because the upper arm and the wrist link are close to each other, with every pillar farther
+    # away than the limit: the elbow and the wrist are folded far to the same side, whatever the shoulder angle is
+    own_only = {"blocked": int((blocked & (to_pillar >= 0.03)).sum()), "touch": int((touch & (to_pillar >= 0)).sum())}
     rng = np.random.default_rng(13)
     pick = np.sort(rng.choice(len(poses), CSPACE3_SAMPLES, replace=False))
 
@@ -1829,7 +1845,7 @@ def make_cspace3(ctx: Context, out: Path) -> tuple[dict, str]:
     data = {
         "view": "cspace3", "session": 20, "deck": "path", "deck_pages": [18, 47, 75, 76, 77, 78],
         "path2_pages": [23, 24, 66, 121, 124, 125, 126, 127, 128, 129, 130],
-        "class_files": ["실습장면.py", "실습계획.py", "표본계획.py", "b18_scene.py"],
+        "class_files": ["lab_scene.py", "lab_planner.py", "sampling_planners.py", "b18_scene.py"],
         "arm": {"lengths": list(lab.LINK_LENGTHS), "radii": rounded(radii, 4), "base_z": lab.ARM_HEIGHT,
                 "limits_deg": rounded(limits, 1), "start_deg": rounded(np.rad2deg(start), 1),
                 "goal_deg": rounded(np.rad2deg(goal), 1)},
@@ -1838,7 +1854,7 @@ def make_cspace3(ctx: Context, out: Path) -> tuple[dict, str]:
         "grid": {"step_deg": CSPACE3_STEP_DEG, "axes_deg": [[float(a[0]), float(a[-1])] for a in axes],
                  "shape": list(shape), "count": len(poses), "margin_m": 0.03,
                  "blocked_bits": bits_b64(blocked.reshape(shape)), "touch_bits": bits_b64(touch.reshape(shape)),
-                 "blocked": int(blocked.sum()), "touch": int(touch.sum()),
+                 "blocked": int(blocked.sum()), "touch": int(touch.sum()), "own_pair_only": own_only,
                  "seconds": round(seconds, 1), "per_check_us": round(seconds / len(poses) * 1e6, 1),
                  "planar_vs_mujoco": planar_err},
         "samples": {"index": pick.tolist(), "dist_mm": rounded(dist[pick] * 1000, 4)},
@@ -1856,15 +1872,18 @@ def make_cspace3(ctx: Context, out: Path) -> tuple[dict, str]:
         "labels": {"q1": "어깨 q₁", "q2": "팔꿈치 q₂", "q3": "손목 q₃", "start": "시작", "goal": "목표",
                    "line": "곧은 선", "raw": "RRT 경로", "short": "지름길 경로", "blocked": "여유 30mm보다 가까움",
                    "touch": "닿음(0mm)", "slice": "자르는 면"},
-        "title": "3관절 팔의 관절 공간: 기둥이 만드는 덩어리",
+        "title": "3관절 팔의 관절 공간: 부딪히는 자세의 덩어리",
         "caption": (f"20차시 실습 장면의 관절 공간(어깨 ±170°, 팔꿈치와 손목 ±150°)을 {CSPACE3_STEP_DEG}° 간격 "
-                    f"{shape[0]} × {shape[1]} × {shape[2]} = {len(poses):,}자세로 나누어 수업 충돌 검사기(실습장면.py)의 "  # noqa: RUF001
-                    f"거리로 잰 그림입니다. 덩어리는 팔이 기둥에 여유 30mm보다 가까운 자세 {int(blocked.sum()):,}곳"
-                    f"({blocked.mean() * 100:.1f}%)입니다. 시작과 목표는 덩어리 밖에 있지만 곧은 선은 덩어리를 지나고, "
+                    f"{shape[0]} × {shape[1]} × {shape[2]} = {len(poses):,}자세로 나누어 수업 충돌 검사기(lab_scene.py의 "  # noqa: RUF001
+                    f"CollisionChecker)의 거리로 잰 그림입니다. 덩어리는 여유 30mm보다 가까운 자세 {int(blocked.sum()):,}곳"
+                    f"({blocked.mean() * 100:.1f}%)입니다. {int(blocked.sum()) - own_only['blocked']:,}곳은 팔이 기둥에 가까운 자세이고, "
+                    f"{own_only['blocked']:,}곳은 팔꿈치와 손목이 같은 쪽으로 크게 접혀 위팔과 손목 마디가 서로 가까운 자세입니다. "
+                    "뒤의 것은 어깨각과 상관없으므로, 상자의 앞쪽 아래와 뒤쪽 위에 어깨 축을 따라 길게 뻗은 두 벽으로 보입니다. "
+                    "시작과 목표는 덩어리 밖에 있지만 곧은 선은 덩어리를 지나고, "
                     f"RRT 경로({len(raw)}점)와 지름길 경로({len(short)}점, {plan['path_rad']}rad)는 돌아갑니다. "
-                    f"이 PC에서 자세 하나를 재는 데 약 {seconds / len(poses) * 1e6:.0f}마이크로초, 모두 {seconds:.1f}초 걸렸습니다"
+                    f"이 컴퓨터에서 자세 하나를 재는 데 약 {seconds / len(poses) * 1e6:.0f}마이크로초, 모두 {seconds:.1f}초 걸렸습니다"
                     "(잰 시간은 돌릴 때마다 조금 다릅니다)."),
-        "alt": "어깨, 팔꿈치, 손목 각도의 상자 안에 팔이 기둥에 닿는 자세의 덩어리와 세 경로를 그린 3차원 그림",
+        "alt": "어깨, 팔꿈치, 손목 각도의 상자 안에 여유 30mm보다 가까운 자세의 덩어리와 세 경로를 그린 3차원 그림",
     }
     summary = (f"cspace3: {len(poses)} poses in {seconds:.1f} s ({seconds / len(poses) * 1e6:.1f} us each), blocked "
                f"{int(blocked.sum())} ({blocked.mean() * 100:.1f}%), touch {int(touch.sum())}, planar vs MuJoCo "
