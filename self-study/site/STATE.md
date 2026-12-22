@@ -1787,7 +1787,7 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - `check_preview/hover.js`: 일곱 페이지를 두 너비와 두 테마에서 562번, 다른 페이지 24개와 보기 네 개를 두 너비에서 940번. 모두 창 안에 서고, 링크를 가리지 않고, 내용이 대상과 맞았습니다.
 - `check_preview/engines.js`(새로 씀): 37개. 세 엔진에서 모두 통과하고, 고치기 전의 모듈로는 여덟 개가 실패합니다.
 - `check_preview/walk.js`(새로 씀): 느린 네트워크에서 마구 움직이는 독자. 3,720번 보아 둘이 함께 뜨거나, 다른 링크의 것이거나, 남은 적이 없습니다.
-- `behave.js` 46개, `edges.js` 613개, `room.js`(새로 씀, 작은 창) 482개, `stress.js` 두 번, `realmouse.js`(다른 출처의 틀 안에서 진짜 마우스) 통과.
+- `behave.js` 46개, `edges.js` 613개, `room.js`(새로 씀, 작은 창) 480개, `stress.js` 두 번, `realmouse.js`(다른 출처의 틀 안에서 진짜 마우스) 통과.
 - 착지: `measure_land.js`의 사본 16번, `measure_toc.js`의 사본 16번, 어긋남 없음. `check_site.js`의 사본: `ch5`, `ch13`, `hbkb`, `exercise1`, 보기 `est`, `path2`, `ros2` ALL CHECKS PASSED.
 - 공개 사본: `build_pages.py` OK(508개 파일). 주소가 `/machine-learning/`로 시작해도 같고, 강의 코드 실험실을 연 화면에도 끼어들지 않습니다.
 - 처음 뜰 때 받는 양: 절 194KB(그 절의 그림 123KB 포함), 용어 113KB, 슬라이드 427KB(교안의 축소판 묶음 288KB 포함, 교안마다 한 번), 바깥 주소 142KB, 그림 60KB. 압축하기 전의 크기입니다. 포인터나 초점이 링크에 오기 전에는 받지 않습니다.

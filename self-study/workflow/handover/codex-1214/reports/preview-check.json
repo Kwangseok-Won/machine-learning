@@ -1,0 +1,188 @@
+{
+ "summary": "preview:check is complete, and the previews are ready for site:join. I committed and published nothing. The cloud session took most of my changes into its commit 45b8b43; `SITE/STATE.md` and `SITE/check_preview/room.js` still have small uncommitted edits.\n\nI ran all 28,977 links and pictures of every page and viewer through the module. I also compared 1,871 anchors, 2,760 slides, 494 formulas and 223 KB records with the live pages or the deck records. Text positions, slide lines, formulas, KB lines and manuscript numbers were right. I found and fixed 17 faults.\n\n**Content**\n- Links reading \"115번\" or a term such as \"URDF\" showed nothing (1,031 links).\n- Previews of code questions, scripts and notebook cells left out the code.\n- Exam chapters repeated one stock sentence, and a few headings were wrong.\n- 43 percent of the page data could never be shown.\n\n**Behaviour**\n- A preview popped up while the reader was selecting text.\n- Floating UI was never loaded again after one failure.\n- Open previews were printed.\n- In small windows, 65 of 442 previews ended in half a line.\n\n11,220 links and pictures now have a preview (10,189 before), and none that had one lost it. The notebook gap is closed: in a mirror with the six pages joined, cells show their number, the notebook and the first lines of code.\n\nAfter my last build of SITE/out, commit 98aa1ab changed page sources, so SITE/out is older than its sources again. I tried those sources in my mirror and everything passes.",
+ "changed": {
+  "new": [
+   "/home/user/machine-learning/self-study/site/check_preview/engines.js",
+   "/home/user/machine-learning/self-study/site/check_preview/links.js",
+   "/home/user/machine-learning/self-study/site/check_preview/room.js (last small edit uncommitted)",
+   "/home/user/machine-learning/self-study/site/check_preview/walk.js",
+   "/home/user/machine-learning/self-study/workflow/handover/codex-1214/progress/preview-check.md (last line: complete)"
+  ],
+  "changed": [
+   "/home/user/machine-learning/self-study/site/preview.py",
+   "/home/user/machine-learning/self-study/site/preview.js",
+   "/home/user/machine-learning/self-study/site/test_site.py (check 12)",
+   "/home/user/machine-learning/self-study/site/README.md (section on the previews, file table)",
+   "/home/user/machine-learning/self-study/site/STATE.md (new dated section preview:check; one number uncommitted)",
+   "/home/user/machine-learning/self-study/site/check_preview/lib.js, hover.js, domcheck.js, edges.js",
+   "/home/user/machine-learning/self-study/site/out (rebuilt before commit 98aa1ab; publish_files.json is back to the committed bytes)"
+  ],
+  "not_changed": [
+   "SITE/nav.py",
+   "SITE/build_site.py",
+   "DECKS/decks_site.py",
+   "DECKS/interactive"
+  ]
+ },
+ "findings": [
+  {
+   "what": "Links whose text is a question's number (115번) or a term (URDF, IMU) showed nothing, because the number or term counted as the target's title. 1,031 links.",
+   "where": "preview.js siteNodes(); exercise, midterm, hbkb, ch2",
+   "fixed": "yes: the data mark such targets (d: 1) and the preview shows the question or the definition"
+  },
+  {
+   "what": "Targets that are about code showed no code: 60 exam questions all read '다음 코드를 실행했을 때 출력은?', and 44 scripts and tests showed only their name.",
+   "where": "preview.py entry()",
+   "fixed": "yes: the first eight lines of code, never the folded solution or the output"
+  },
+  {
+   "what": "Notebook cells showed only 'In [48]: Out [48]:' (the known gap).",
+   "where": "preview.py; tried in a mirror with the six pages joined",
+   "fixed": "yes: '셀 23 · <notebook>' and the first lines of code, 53 cells"
+  },
+  {
+   "what": "Exam chapter headings repeated the chapter label and the stock sentence up to five times.",
+   "where": "midterm1 to midterm5",
+   "fixed": "yes"
+  },
+  {
+   "what": "The class day 12/11 carried the lesson's name without the date; ch6#arms-compare carried a heading from further down in the box.",
+   "where": "main page, ch6",
+   "fixed": "yes"
+  },
+  {
+   "what": "Lab examples ran section number, title, file and run result together (159 links).",
+   "where": "main page to day2, ch4 to ch7",
+   "fixed": "yes: heading and text apart"
+  },
+  {
+   "what": "Glossary definitions ended with the words of the next link ('7장 센서'); term rows ran on into reading lists.",
+   "where": "glossary, hbkb",
+   "fixed": "yes"
+  },
+  {
+   "what": "A line that describes several sources of one table row was shown as the summary of each one (PyTorch SGD: '로짓을 받는 손실'). 46 addresses.",
+   "where": "outside.json from detgrad and symbols",
+   "fixed": "yes: it now begins '자료 4개를 묶은 설명:'"
+  },
+  {
+   "what": "854 of 1,871 data entries (388 KB) could never be shown by any link.",
+   "where": "the preview.json files",
+   "fixed": "yes: 1,204 entries; all preview files together 1.16 MB instead of 1.53 MB"
+  },
+  {
+   "what": "A preview popped up while text was being selected, or a slider pulled, across a link.",
+   "where": "preview.js onMove(), starter",
+   "fixed": "yes"
+  },
+  {
+   "what": "Floating UI was never asked for again after one failed load.",
+   "where": "preview.js floating()",
+   "fixed": "yes"
+  },
+  {
+   "what": "A link once found to have nothing to show stayed silent after a script changed its address.",
+   "where": "preview.js",
+   "fixed": "yes"
+  },
+  {
+   "what": "A focused link that a script removed could leave its box behind; one scrolled out of the window kept its box switched on.",
+   "where": "preview.js show()",
+   "fixed": "yes"
+  },
+  {
+   "what": "An open preview was printed.",
+   "where": "preview.js CSS",
+   "fixed": "yes"
+  },
+  {
+   "what": "In small windows 65 of 442 previews ended with half a line.",
+   "where": "preview.js",
+   "fixed": "yes: the picture shrinks, then whole lines go"
+  },
+  {
+   "what": "Moving the pointer over the bar loaded the module and Floating UI.",
+   "where": "starter in preview.py",
+   "fixed": "yes: links in nav load nothing"
+  },
+  {
+   "what": "The lists of links without a preview could drift apart between preview.js and preview.py.",
+   "where": "LINK_OFF",
+   "fixed": "yes: test_site.py compares them"
+  }
+ ],
+ "tests": [
+  {
+   "name": "SITE/test_site.py",
+   "result": "ALL CHECKS PASSED: 91,247 checks in the repository with the publish map build_site.py writes here; 94,431 in the mirror with the served pictures; also passes with the six notebook pages joined; 96,713 in the mirror with the sources of commit 98aa1ab"
+  },
+  {
+   "name": "node SITE/test_preview.js; DECKS/test_decks.py (mirror)",
+   "result": "66 and 42,657 checks, ALL CHECKS PASSED"
+  },
+  {
+   "name": "domcheck.js: heading, text and code of every entry against the browser's own DOM",
+   "result": "1,204 anchors, 7,699 pieces, 0 problems; notebook mirror 1,306 anchors, 0 problems"
+  },
+  {
+   "name": "links.js: every link and picture through the module's own functions",
+   "result": "28,977 links and pictures, about 11,220 with a preview, 0 errors"
+  },
+  {
+   "name": "hover.js: index, ch13, ch5, team, hbkb, viewers basics2 and path2; 1280 and 400 px, light and dark",
+   "result": "562 samples, 0 problems"
+  },
+  {
+   "name": "hover.js: 24 other pages and 4 viewers, both widths, light; notebook mirror; public copy",
+   "result": "940, 296 and 165 samples, 0 problems"
+  },
+  {
+   "name": "engines.js: selection, slider, focus, slow and broken net, zoom, print, contrast, clicks inside a page",
+   "result": "OK, 37 checks each in Chromium 159, Firefox 155 and WebKit 26.6. On the module before the fixes 8 of them fail in Chromium. One check failed once on a busy machine because it measured during a scroll; I corrected the check and it passes since"
+  },
+  {
+   "name": "behave.js, edges.js, room.js",
+   "result": "46 checks OK; 613 previews at window edges and 480 in small windows, 0 problems"
+  },
+  {
+   "name": "walk.js (random reader, slow net, 7 seeds) and stress.js (2 seeds)",
+   "result": "3,720 looks and 66 rests, 0 problems. walk.js notices a deliberately broken module"
+  },
+  {
+   "name": "realmouse.js: real mouse events in a frame of another origin with its own process",
+   "result": "shows on rest, hides on leaving the frame and on the wheel"
+  },
+  {
+   "name": "Copies of measure_land.js and measure_toc.js",
+   "result": "last build: 12 landings and 12 contents clicks, no miss (16 and 16 on the build before)"
+  },
+  {
+   "name": "Copies of check_site.js on the mirror (ch5, hbkb, ch13, exercise1, viewers est, path2, ros2; before the last change to preview.js)",
+   "result": "ALL CHECKS PASSED"
+  },
+  {
+   "name": "build_pages.py into scratch with --served",
+   "result": "OK, 508 files, nothing missing. My checks also pass under /machine-learning/, and the opened lab copy is not disturbed"
+  },
+  {
+   "name": "Cost of a first preview, uncompressed",
+   "result": "section 194 KB (123 KB of it that section's figure), term 113 KB, slide 427 KB (288 KB of it the deck's thumbnails, once per deck), outside address 142 KB, picture 60 KB. Nothing loads before a pointer or focus reaches a link"
+  }
+ ],
+ "issues": [
+  "SITE/out is older than its sources again: commit 98aa1ab changed page sources, nav.py and test_site.py after my last build. The bundles decks/figures.js and editor.js in SITE/out are also still the old ones.",
+  "Links to boxes that a script fills stay without a preview, because the page holds no text for them: ch11 #w-drift, #w-icp, #w-cell, #w-comb, ch12 #w-step, and the demos of wiki and materials.",
+  "About 200 links whose text is exactly the title of a section stay quiet, as the task says.",
+  "The first slide preview of a deck loads the lines of its whole publish batch (up to 109 KB) and the deck's thumbnail sprite. One file per deck would be smaller, but build_pages.py expects the batch names.",
+  "With the committed publish_files.json, test_site.py still fails on this machine, because that map lists the pictures and the MuJoCo build that git does not hold. It passes with the map build_site.py writes here."
+ ],
+ "notes_for_main": [
+  "Commit the two small edits left: SITE/STATE.md (one number) and SITE/check_preview/room.js (tells a link that moved away from a missing preview).",
+  "For site:join: rebuild in the usual order, decks_site.py and then build_site.py. The notebook pages need nothing special for the previews; write_site() makes their data.",
+  "For site:publish: every page and viewer must be sent again, because the starter changed a little. The set of preview files is the same as site:preview reported; the notebook pages add one preview.json each.",
+  "The calls of preview.write_site() and nav._page_controls() are unchanged, and page markup is the same apart from the starter. Inside preview.py, link_targets(), page_data() and outside_data() have new signatures; only write_site() calls them.",
+  "I read the rule 'no preview when the link's text is the target's title' as not covering bare numbers and terms. To undo that, stop setting out['d'] = 1 in entry() of preview.py.",
+  "check_preview/engines.js runs in other engines with ENGINE=firefox or ENGINE=webkit; lib.js names the variables for the programs. WebKit here has no TLS, so lib.js serves it the CDN files by interception.",
+  "Only the claude.ai viewer can show three things: whether its frame accepts preview.js and the two scripts from cdn.jsdelivr.net, whether the learner's NoScript blocks that frame, and whether a long press on a real phone stays quiet. To check: rest the pointer on a link of the box 다른 페이지에서 함께 보기 in chapter 5, on a slide thumbnail and on a question number of the midterm overview, then move out of the frame."
+ ]
+}
