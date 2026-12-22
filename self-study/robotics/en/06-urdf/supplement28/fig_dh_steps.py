@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_dh_단계.py (instructor figure tool for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_dh_단계.py (instructor figure tool for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Figures that follow the myCobot 280 DH table one step at a time in the standard DH order (Rz.Tz.Tx.Rx) (only the nonzero steps, 12 panels).
 In each panel: the path so far (gray), this step (a thick line or a turning arrow), and the x (orange) and z (teal) arrows of the current frame.
 Output: fig/f23_dh_step_1.png (rows 1-3), fig/f23_dh_step_2.png (rows 4-6)"""

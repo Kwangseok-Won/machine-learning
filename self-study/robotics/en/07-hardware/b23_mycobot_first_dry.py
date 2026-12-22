@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/b23_mycobot_first_dry.py (class file, untracked in the course repository, file time 2026-11-18; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/b23_mycobot_first_dry.py (class file, file of 2026-11-18; not in the textbook repository)
 from first_connection import first_connection
 
 

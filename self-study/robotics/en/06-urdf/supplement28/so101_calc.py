@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/so101_계산.py (instructor calculation for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/so101_계산.py (instructor calculation for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Compute lengths, masses and torques from the SO-101 MJCF (old calib: 0 degrees = arm stretched out level)."""
 import mujoco, numpy as np
 P = '/tmp/soarm/Simulation/SO101/'

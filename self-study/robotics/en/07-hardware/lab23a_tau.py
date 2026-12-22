@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab23a_tau.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab23a_tau.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 23 hands-on run 1: change time_constant from 0.05 s to 0.1 s."""
 import feetech as ft
 from fake_servo import FakeBus, FakeServo, VirtualClock

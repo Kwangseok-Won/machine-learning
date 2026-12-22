@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab23b_bias.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab23b_bias.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 23 hands-on run 3: add 25 ticks to the list."""
 import numpy as np
 

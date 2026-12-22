@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/개정/b09_pty.py (instructor revision, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/개정/b09_pty.py (instructor revision, file of 2026-11-23; not in the textbook repository)
 import os
 
 import serial

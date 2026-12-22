@@ -551,7 +551,7 @@ def wrap_angle(angle):                    # to [-pi, pi)
 <li>행렬에서 포즈 꺼내기: \(T_{00} = \cos\theta\), \(T_{10} = \sin\theta\)이므로 \(\theta = \operatorname{atan2}(T_{10}, T_{00})\)입니다. \(\operatorname{atan2}\)는 두 값의 부호를 보고 \(-\pi\)~\(\pi\)의 각을 돌려줍니다.</li>
 <li>상대 포즈: "가에서 본 나"는 \(T_{\text{가},\text{나}} = T_{\text{방},\text{가}}^{-1}\,T_{\text{방},\text{나}}\)입니다. 2장의 역변환을 평면으로 줄이면 다음과 같습니다.</li></ol>
 <div class="cont"><div class="math">\[T^{-1} = \begin{bmatrix} R^\top &amp; -R^\top\mathbf{t} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix}\]</div>
-<p>회전 행렬의 역은 전치입니다(\(R^\top R = I\)). 코드는 <code>np.linalg.inv</code>로 계산했지만 결과는 이 식과 같습니다. 13차시의 <code>상대_포즈들</code>은 이 식을 풀어 쓴 것입니다.</p></div>
+<p>회전 행렬의 역은 전치입니다(\(R^\top R = I\)). 코드는 <code>np.linalg.inv</code>로 계산했지만 결과는 이 식과 같습니다. 13차시의 <code>relative_poses</code>는 이 식을 풀어 쓴 것입니다.</p></div>
 <ol start="5">
 <li>각도 정리: 359도와 -1도는 같은 방향인데 그냥 빼면 360도 차이가 납니다(원고 287행). \((\theta + \pi) \bmod 2\pi - \pi\)는 어떤 각이든 \([-\pi, \pi)\)로 옮깁니다. 예를 들어 359도(6.266rad)는 \((6.266 + 3.1416) \bmod 6.2832 - 3.1416 = -0.0175\)rad, 곧 -1도입니다. 8장 5차시의 각도 감싸기와 같은 일입니다.</li></ol>
 <p><code>chain_poses</code>는 시작 포즈에 증분들을 차례로 잇습니다. 출발점에 움직인 양을 더해 가며 위치를 짐작하는 추측 항법(dead reckoning)입니다.</p>
@@ -628,7 +628,7 @@ scans = [scan_points(lidar_scan(model, data, pose, rng, SCAN_NOISE, n_rays)) for
 <tr><td>Olson 근사식(호의 길이를 처음 방향으로)</td><td>(0.2618, 0)</td><td>34mm</td></tr>
 <tr><td>수업 코드(현의 길이를 가운데 방향으로)</td><td>(0.2588, 0.0341)</td><td>0</td></tr>
 </tbody></table></div>
-<p>처음 방향으로 곧게 가는 근사는 한 걸음에 약 \(d_c\varphi/2 = 0.2618 \times 0.2618 / 2 = 0.034\)m 옆으로 빗나갑니다. 그래서 회전이 큰 걸음에서는 가운데 방향을 쓰거나 원호 식을 씁니다. 8장의 <code>wheel_robot.py</code>도 가운데 방향(<code>가운데</code>)으로 움직였습니다. 곧은 걸음(\(\varphi \approx 0\))에서는 세 방법이 거의 같습니다.</p>
+<p>처음 방향으로 곧게 가는 근사는 한 걸음에 약 \(d_c\varphi/2 = 0.2618 \times 0.2618 / 2 = 0.034\)m 옆으로 빗나갑니다. 그래서 회전이 큰 걸음에서는 가운데 방향을 쓰거나 원호 식을 씁니다. 8장의 <code>wheel_robot.py</code>도 가운데 방향(<code>mid_heading</code>)으로 움직였습니다. 곧은 걸음(\(\varphi \approx 0\))에서는 세 방법이 거의 같습니다.</p>
 <p>트위스트와 행렬 지수로(참고 자료 8, Lynch와 Park, Modern Robotics 13.4절 동영상 페이지): 과정은 다섯 단계입니다. (1) 지난 걸음 뒤의 바퀴 회전 \(\Delta\theta_L\), \(\Delta\theta_R\)을 엔코더로 잽니다. (2) 그 사이 바퀴 속도가 일정했다고 보고 \(\Delta t = 1\)로 둡니다. (3) 몸체 트위스트(twist) \(V_b = F\,\Delta\boldsymbol{\theta}\)를 구합니다. (4) 6차원 트위스트로 바꾸어 행렬 지수로 \(k\)번째에서 \(k+1\)번째 몸체 좌표계로 가는 변환을 얻습니다. (5) \(T_{sb_k}\)에 곱해 \(T_{sb_{k+1}}\)을 얻습니다. 차동 구동이면 바퀴 반지름 \(r\), 가운데에서 바퀴까지 거리 \(d\)로 다음과 같습니다(자료의 말을 행렬로 적음, 행은 각속도, \(x_b\) 속도, \(y_b\) 속도).</p>
 <div class="math">\[V_b = \begin{bmatrix}\omega_{bz}\\ v_{bx}\\ v_{by}\end{bmatrix} = \begin{bmatrix} -\dfrac{r}{2d} &amp; \dfrac{r}{2d} \\ \dfrac{r}{2} &amp; \dfrac{r}{2} \\ 0 &amp; 0 \end{bmatrix}\begin{bmatrix}\Delta\theta_L \\ \Delta\theta_R\end{bmatrix}\]</div>
 <p>\(r\Delta\theta_L = d_L\), \(r\Delta\theta_R = d_R\), \(2d = d_B\)로 두면 \(\omega_{bz} = (d_R - d_L)/d_B = \varphi\), \(v_{bx} = (d_L + d_R)/2 = d_c\)입니다. Olson의 식과 같습니다. 대본에는 \(d\)의 정의가 없어서 Olson의 식과 견주어 \(2d = d_B\)로 읽었습니다. 일정한 트위스트 \((\omega, v_x, 0)\)를 1초 동안 따라가는 운동은 회전 중심 \((0, v_x/\omega)\) 둘레의 회전이라서, 도착점은 위의 원호와 같은 \((v_x\sin\omega/\omega,\ v_x(1 - \cos\omega)/\omega)\)입니다. 행렬 지수는 이 적분을 한 번에 계산하는 도구입니다. 2장, 3장의 동차 변환과 이어집니다. 옴니휠 셋이면 \(F\)는 3×3, 메카넘 휠 넷이면 의사역행렬로 3×4라고 자료는 덧붙입니다.</p>
@@ -692,9 +692,9 @@ point_map = np.vstack([transform_points(pose_matrix(p), s) for p, s in zip(poses
 <ul>
 <li>예제를 다른 폴더에서 돌리기: <code>b03</code>은 <code>from 방장면 import ...</code>로 같은 폴더의 파일을 불러 씁니다. <code>src/11-slam</code> 폴더 안에서 돌려야 합니다. 다른 폴더에서 돌리면 <code>ModuleNotFoundError</code>가 납니다.</li>
 <li><code>mj_multiRay</code>의 <code>flg_static</code>을 False로 두기: 벽, 섬, 기둥은 모두 세계 몸체에 붙은 고정 모양이라 하나도 맞지 않고 모든 레이가 -1이 됩니다.</li>
-<li><code>nan</code>을 그냥 계산에 넣기: <code>np.min(거리)</code>는 <code>nan</code>이 하나만 있어도 <code>nan</code>입니다. <code>np.nanmin</code>을 쓰거나 <code>scan_points</code>처럼 먼저 뺍니다.</li>
+<li><code>nan</code>을 그냥 계산에 넣기: <code>np.min(ranges)</code>는 <code>nan</code>이 하나만 있어도 <code>nan</code>입니다. <code>np.nanmin</code>을 쓰거나 <code>scan_points</code>처럼 먼저 뺍니다.</li>
 <li>로봇 기준 점을 그대로 지도에 찍기: 스캔 점은 로봇 기준입니다. 그때의 포즈로 만든 \(T_{\text{방},\text{로봇}}\)을 곱해야 방 기준이 됩니다. 곱하는 차례도 중요합니다. 증분은 \(T_{\text{방},\text{로봇}}\,T_{\text{로봇},\text{다음}}\)처럼 오른쪽에 곱합니다. 왼쪽에 곱하면 증분이 방 기준으로 읽혀 엉뚱한 길이 됩니다.</li>
-<li>각도 차를 그냥 빼기: 359도와 1도의 차는 2도입니다. <code>각도_정리</code>를 거치지 않으면 358도가 됩니다.</li>
+<li>각도 차를 그냥 빼기: 359도와 1도의 차는 2도입니다. <code>wrap_angle</code>을 거치지 않으면 358도가 됩니다.</li>
 <li><code>WHEEL_BIAS</code>를 바꾼 채 두기: 교안의 과제 뒤에 0.004로 되돌리지 않으면 12, 13차시의 숫자가 교안과 달라집니다.</li>
 <li>그래프의 한글이 □로 나옴: 예제가 맥 글꼴 <code>AppleGothic</code>을 적었기 때문입니다(<a href="#before">0절</a>). Windows에서는 <code>"Malgun Gothic"</code>으로 바꿉니다.</li></ul>
 <h3 id="s11-reading">더 읽을거리 (11차시)</h3>
@@ -811,7 +811,7 @@ for wrong_deg in [0, 15, 30, 45, 60, 90]:
 <li>경계를 더 재 보았습니다(이 페이지를 쓰며). 1.5m는 0.051m 오차인데, 반복 횟수를 세어 보니 60번을 다 쓰고도 멈춤 조건에 닿지 않았습니다. 미끄러지는 방향으로 아직 기어가던 중에 끝난 것입니다. 1.75m(7번 스캔)는 0.581m 틀렸습니다. 방향은 50도가 0.016m, 55도가 0.029m로 맞혔고 60도에서 무너졌습니다. 그러니 교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="26">26쪽</span>의 "1.5m·60도 넘게 틀리면"은 수업 코드의 반복 한도 60번에서 "1.5~1.75m 사이, 55~60도 사이부터"로 읽습니다. 2026-12-22에 한도를 1,000번으로 늘려 다시 재니 1.75m는 78번 만에 0.023m, 60도는 80번 만에 0.012m로 맞았습니다. 이 둘은 정답으로 가던 중에 반복이 끝난 경우입니다. 한도를 늘려도 엉뚱한 답에 멈춘 것은 2m(50번 만에 1.119m)와 61도부터입니다.</li>
 <li>가짜 골짜기(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="26">26쪽</span> 용어): 짝 사이 거리를 땅의 높이로 보면, 정답은 가장 깊은 골짜기입니다. 처음 추측이 그 골짜기 둘레에 있으면 ICP가 내려가 정답에 닿지만, 다른 골짜기 둘레에서 출발하면 그 골짜기 바닥에 멈춥니다. 그 자리에서는 더 줄일 수 없지만 정답은 아닌 자리, 국소 최소(local minimum)입니다. 3장의 수치 역기구학이 시작 자세에 따라 다른 답을 냈던 것과 같은 성질입니다(원고 655행). 이 방의 경우 엉뚱한 짝이 그럴듯해 보이는 까닭은 벽이 길고 방이 비슷한 모양의 벽들로 둘러싸여 있기 때문입니다.</li>
 <li>그래서 실전에서는 ICP에 좋은 처음 추측을 줍니다. 가장 흔한 것이 바퀴 오도메트리입니다. 바퀴는 오래 쌓으면 틀어지지만 한 걸음 사이의 움직임은 꽤 정확하니까요. 두 센서가 서로의 약점을 메우는 셈입니다(원고 657행).</li></ul>
-<p>직접 해 본 것(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="31">31쪽</span> 과제 1): 6번, 8번 스캔(1.5m, 2m)을 0번에 맞출 때 처음 추측으로 바퀴 증분을 이은 포즈 <code>포즈_쌓기(np.zeros(3), 바퀴_증분들[:k])[-1]</code>를 주었습니다.</p>
+<p>직접 해 본 것(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="31">31쪽</span> 과제 1): 6번, 8번 스캔(1.5m, 2m)을 0번에 맞출 때 처음 추측으로 바퀴 증분을 이은 포즈 <code>chain_poses(np.zeros(3), wheel_increments[:k])[-1]</code>를 주었습니다.</p>
 <div class="snip"><span class="snip-label">출력</span><pre data-lang="text"><code>  1.50m: guess error 0.020m 1.39deg -&gt; ICP error 0.012m,  0.03deg
   2.00m: guess error 0.047m 1.63deg -&gt; ICP error 0.029m,  0.45deg</code></pre></div>
 <p>바퀴 추측은 이미 2~5cm, 1.4~1.6도 안쪽이었고, ICP가 그것을 1.2~2.9cm로 다듬었습니다. 2m의 오차가 1.119m에서 0.029m로 줄었습니다. 교안의 확인 "바퀴 추측으로 2m 오차가 크게 줄어야 한다"와 맞습니다.</p>
@@ -973,7 +973,7 @@ def to_probability(l):           # R: plogis; 1 - 1/(1 + e^l) = e^l/(1 + e^l)
 <tr><td>-0.4(원래)</td><td>1918</td><td>24, 26, 37, 20</td></tr>
 <tr><td>-0.85</td><td>1404</td><td>19, 21, 28, 18</td></tr>
 </tbody></table></div>
-<p>찬칸이 27% 줄었고 기둥 자리의 찬칸도 2~9칸씩 줄었습니다. 기둥 가장자리를 스치고 지나간 레이가 빈칸 증거를 세게 더해서, 끝점으로 찬칸이 된 칸을 다시 지운 것입니다. 벽도 가장자리 칸이 지워져 얇아집니다. 기둥이 아예 사라지지는 않았지만, 더 얇은 물체(의자 다리)나 레이가 덜 닿는 물체는 지워질 수 있습니다. 경로 계획은 찬칸을 피해 가니 지워진 물체에 부딪힐 수 있습니다. 실험 뒤에는 <code>빈칸_증거</code>를 -0.4로 되돌립니다(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="31">31쪽</span>).</p>
+<p>찬칸이 27% 줄었고 기둥 자리의 찬칸도 2~9칸씩 줄었습니다. 기둥 가장자리를 스치고 지나간 레이가 빈칸 증거를 세게 더해서, 끝점으로 찬칸이 된 칸을 다시 지운 것입니다. 벽도 가장자리 칸이 지워져 얇아집니다. 기둥이 아예 사라지지는 않았지만, 더 얇은 물체(의자 다리)나 레이가 덜 닿는 물체는 지워질 수 있습니다. 경로 계획은 찬칸을 피해 가니 지워진 물체에 부딪힐 수 있습니다. 실험 뒤에는 <code>FREE_EVIDENCE</code>를 -0.4로 되돌립니다(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="31">31쪽</span>).</p>
 <div class="widget" id="w-cell" data-widget="cell"></div>
 <h3 id="s12-4d">11.4 위치를 알 때 지도 만들기 (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="30">30쪽</span>, <code>b13_grid_maps.py</code>)</h3>
 <p>SLAM의 절반인 매핑(mapping)부터 합니다. 위치를 정확히 안다는 가정은 참 포즈를 쓰는 것입니다. 바퀴 오도메트리 포즈로 만든 지도도 나란히 그립니다.</p>
@@ -1011,7 +1011,7 @@ def to_probability(l):           # R: plogis; 1 - 1/(1 + e^l) = e^l/(1 + e^l)
 <p>부록 A(35쪽)의 식은 짝을 알 때의 최적 변환(\(H = \sum_i (\mathbf{p}_i - \bar{\mathbf{p}})(\mathbf{q}_i - \bar{\mathbf{q}})^\top\), \(H = USV^\top\), \(R = VDU^\top\), \(\mathbf{t} = \bar{\mathbf{q}} - R\bar{\mathbf{p}}\)), 확률과 로그 오즈, 증거 더하기이고, 위 절들에서 모두 유도했습니다. 글로 뽑은 35쪽의 수식 줄은 기호 순서가 섞여 있어서 이 페이지의 식으로 읽으세요. 부록 B(36쪽)의 용어는 끝의 용어집에 있습니다.</p>
 <h3 id="s12-mistakes">자주 하는 실수 (12차시)</h3>
 <ul>
-<li><code>icp</code>의 인자 순서: <code>icp(지금, 이전)</code>이 \(T_{\text{이전},\text{지금}}\)을 줍니다. 순서를 바꾸면 역변환이 나와서 이어 붙인 궤적이 엉뚱한 쪽으로 갑니다.</li>
+<li><code>icp</code>의 인자 순서: <code>icp(current, previous)</code>가 \(T_{\text{이전},\text{지금}}\)을 줍니다. 순서를 바꾸면 역변환이 나와서 이어 붙인 궤적이 엉뚱한 쪽으로 갑니다.</li>
 <li>변환을 쌓는 쪽: 반복의 <code>delta</code>는 왼쪽에 곱합니다(<code>delta @ T</code>). 오른쪽에 곱하면 이미 옮긴 점에 대한 변환을 원래 점에 대한 것처럼 써서 틀립니다.</li>
 <li><code>D</code>를 빼먹기: 짝이 이상한 반복에서 거울 답이 섞이면 스캔이 뒤집힙니다.</li>
 <li>처음 추측 없이 먼 스캔을 맞추기: 1.5m 넘게 떨어지면 가짜 골짜기에 멈출 수 있습니다. 바퀴 증분을 처음 추측으로 줍니다.</li>
@@ -1351,7 +1351,7 @@ for poses, title in [(wheel_poses, "wheel odometry"), (icp_poses, "scan matching
 <p>다음 12장부터 책은 4부 "판단과 제어"로 넘어갑니다. 지금까지 세상을 재는 법을 배웠다면, 이제는 잰 값을 보고 움직이는 법입니다. 첫걸음이 PID 제어입니다. 1장의 점 로봇이 "목표까지 남은 거리에 비례해 속도를 내는" 닫힌 고리로 목표에 다가갔던 비례(P)에, "지금까지 쌓인 오차"(I)와 "오차가 변하는 빠르기"(D)를 더한 방법입니다(원고 1445행). 교안의 시간표로는 같은 날 오후의 14, 15차시(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="52">52쪽</span>~84쪽)가 12장입니다. 2026-12-02 수업은 거기까지 가지 않았습니다.</p>
 <h3 id="s13-mistakes">자주 하는 실수 (13차시)</h3>
 <ul>
-<li>예측에서 입자를 방 기준으로 옮기기: 바퀴 증분은 로봇 기준입니다. 입자마다 자기 방향으로 돌려서 더해야 합니다(<code>move_particles</code>의 <code>c * 앞 - s * 옆</code>).</li>
+<li>예측에서 입자를 방 기준으로 옮기기: 바퀴 증분은 로봇 기준입니다. 입자마다 자기 방향으로 돌려서 더해야 합니다(<code>move_particles</code>의 <code>c * forward - s * left</code>).</li>
 <li>무게를 확률로 바로 계산하기: 점수가 큰 음수라 <code>np.exp</code>가 0이 되어 무게 합이 0이 되고 나누기가 터집니다. 가장 큰 점수를 빼고 계산합니다.</li>
 <li>측정 거리를 자르지 않기: 지도에 없는 물체에 맞은 점 하나가 맞는 입자의 점수를 바닥냅니다.</li>
 <li>입자 수를 줄여서 실행 시간만 보기: 전역 위치 추정은 입자 수에 민감합니다. 실패율은 10번으로는 잘 보이지 않으니 여러 씨앗으로 셉니다.</li>
@@ -1548,7 +1548,7 @@ docker run --rm --name slam -v "$PWD":/src -w /src python-book-ros:lyrical-slam 
 <li>스스로 끝나지 않은 스크립트: 수업 판 세 번과 영문판 세 번, 여섯 번 모두 지도를 저장한 뒤에도 <code>docker run</code>이 돌아오지 않았습니다. 첫 실행은 2시간 40분 뒤 Docker 클라이언트가 끊길 때까지 그대로였고, 나머지 다섯 번은 지도 저장이 끝나고 30초 뒤에 <code>docker stop</code>으로 멈췄습니다. 스크립트는 <code>ros2 launch ... &amp;</code>로 slam_toolbox를 뒤에 띄우고 끝에서 <code>kill -INT</code>를 보낸 뒤 <code>wait</code>로 기다립니다. 그런데 뒤에 띄운 그 프로세스가 SIGINT를 무시하는 상태로 시작해서, <code>kill -INT</code>가 듣지 않고 <code>wait</code>가 끝나지 않았습니다. 멈추기 직전에 컨테이너 안에서 그 프로세스의 상태를 읽어 다섯 번 모두 확인했습니다. 작업 제어(job control)가 꺼진 bash가 <code>&amp;</code>로 띄운 명령에서 생기는 일로 보입니다. 스크립트의 <code>set -e</code> 다음 줄에 <code>set -m</code>(작업 제어 켜기)을 넣은 사본은 64초 만에 스스로 끝났습니다(수업 판으로 한 번 확인). 강의실에서도 끝나지 않았는지는 알 수 없습니다. 끝나지 않으면 지도 두 파일이 생긴 것을 보고 다른 터미널에서 <code>docker stop slam</code>으로 멈추면 됩니다. 지도는 그 전에 저장되어 있습니다.</li>
 <li><code>run_mapping.sh</code>는 줄 끝이 LF여야 합니다. 줄 끝을 CRLF로 바꾼 사본을 WSL의 bash에 주니 <code>set -e</code>가 <code>invalid option</code>으로 실패했습니다. Windows에서 받은 사본의 줄 끝이 CRLF이면 <code>sed -i 's/\r$//' run_mapping.sh</code>로 고칩니다.</li>
 <li>다른 컴퓨터에서 다시 돌린 것(2026-12-22에 더함): 호스트에서 도는 영문판 33개(책 예제 20개, <code>c01</code>~<code>c11</code>, <code>make_drive_log.py</code>, <code>compare_maps.py</code>)를 클라우드의 Linux 가상 머신(virtual machine)에서도 돌렸습니다(Ubuntu 24.04, x86-64 CPU인 Intel Xeon, 파이썬 3.14.6, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1). 26개는 화면 출력이 학습자 PC의 것과 글자까지 같았습니다. <code>b02_room_render.py</code>는 그 컴퓨터에 OpenGL 라이브러리가 없어 첫 줄만 찍고 사진을 저장하지 못했습니다. 나머지 6개(<code>b13</code>, <code>b15_mcl_global</code>, <code>b17</code>, <code>b20</code>, <code>c09</code>, <code>c10</code>)는 숫자 몇 개가 달랐습니다. <code>compare_maps.py</code>에는 학습자 PC의 컨테이너가 저장한 지도를 읽혔습니다. 12교시의 컨테이너는 그 컴퓨터에서 돌리지 않았습니다. 달라진 숫자와 까닭은 <a href="#slam12-diff">교안과 다른 곳</a>에 있습니다. 실행 스크립트와 출력은 저장소의 <code>self-study/robotics/ch11/runs/2026-12-22-linux</code>에 있습니다.</li>
-<li>돌리지 못한 것: 수업의 방법(<code>uv run --project ../../../examples/vol3</code>)과 수업의 환경(파이썬 3.12, MuJoCo 3.17.0)으로는 돌리지 않았습니다. 2일차 교안 <span class="lab-deck-ref" data-deck="slam12b" data-deck-page="45">45쪽</span>의 직접 해 보기(루프 닫기 끄기)는 컨테이너에서 돌리지 않았습니다. 이미지는 수업의 이름 <code>python-book-ros:lyrical-slam</code>과 다른 이름으로 만들었습니다. 끝나지 않는 실행을 Ctrl-C로 멈추는 것도 해 보지 못했습니다. 이 작업의 셸에는 터미널이 없습니다.</li>
+<li>돌리지 못한 것: 수업의 방법(<code>uv run --project ../../../examples/vol3</code>)과 수업의 환경(파이썬 3.12, MuJoCo 3.17.0)으로는 돌리지 않았습니다. 2일차 교안 <span class="lab-deck-ref" data-deck="slam12b" data-deck-page="45">45쪽</span>의 직접 해 보기(루프 닫기 끄기)는 컨테이너에서 돌리지 않았습니다. 이미지는 수업의 이름 <code>python-book-ros:lyrical-slam</code>과 다른 이름으로 만들었습니다. 끝나지 않는 실행을 Ctrl-C로 멈추는 것도 해 보지 않았습니다.</li>
 <li>이 보충 수업의 파일 가운데 카메라, 실물 라이다, 화면 창이 필요한 것은 없습니다.</li></ul>
 <h3 id="slam12-diff">교안과 다른 곳</h3>
 <p>두 교안의 글을 끝까지 읽고, 적힌 출력을 학습자 PC의 출력과 견주었습니다. 1일차 교안의 숫자와 2일차 교안 12교시의 숫자는 모두 같습니다. 1일차 교안 <span class="lab-deck-ref" data-deck="slam12a" data-deck-page="38">38쪽</span>, <span class="lab-deck-ref" data-deck="slam12a" data-deck-page="41">41쪽</span>의 두 예제는 이 폴더에 없어서 8장 페이지의 출력과 견주었고, 같았습니다. 숫자가 다른 곳은 아래 아홉 줄이고 모두 2일차 교안입니다. 학습자 PC에서는 수업 판과 영문판이 같은 숫자를 내니 옮기면서 생긴 차이는 없습니다. 표의 책 예제 여섯(<code>b11</code>, <code>b13</code>, <code>b15</code>, <code>b16</code>, <code>b17</code>, <code>b20</code>)은 11~13차시 교안과 원고의 숫자와도 다른 그 여섯입니다. 까닭은 아래 표 다음에 적었습니다.</p>
@@ -3227,7 +3227,7 @@ After loop closure                 : 82.3% of the true map's wall cells were dra
 Saved: slam_maps.png
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c01_wall_offset.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c01_wall_offset.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c01_wall_offset.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 1, run it yourself: if the heading or the position is wrong, how far off is the wall, and how much does a position found backwards from the map shake with measurement noise?
 import numpy as np
 
@@ -3267,7 +3267,7 @@ print(f"  Mean of 10: {estimated_x.mean():.3f} m, jitter (std) {estimated_x.std(
   Mean of 10: 0.998 m, jitter (std) 0.015 m
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c02_missing_rays.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c02_missing_rays.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c02_missing_rays.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 2, run it yourself: how many rays fail to return at other positions, and how sparse do the points on a far wall get with fewer rays?
 import numpy as np
 
@@ -3299,7 +3299,7 @@ for count in [90, 180, 360]:                                            # 180 is
   360 rays (1 deg apart): 360 rays returned, point spacing at 1 m: 1.7 cm, at 7 m: 12.2 cm
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c03_square_loop.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c03_square_loop.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c03_square_loop.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 3, run it yourself: move robot-frame points into the room frame, then compose and subtract poses
 import numpy as np
 
@@ -3344,7 +3344,7 @@ print("  ", np.round(relative_pose([1, 1, 0], [2, 2, np.deg2rad(90)]), 3))
    [1.    1.    1.571]
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c04_wheel_bias.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c04_wheel_bias.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c04_wheel_bias.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 4, run it yourself: which spoils the map more, wheel bias or wheel noise?
 import numpy as np
 
@@ -3379,7 +3379,7 @@ drive_data.WHEEL_NOISE = saved_noise
    0.0 |          4x |              0.304 m |   7.0 deg |       0.846 m
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c05_kalman_q.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c05_kalman_q.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c05_kalman_q.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 5, run it yourself: where does the product distribution go when the trust in two witnesses changes, and how fast does a Kalman filter follow when Q changes?
 import numpy as np
 
@@ -3436,7 +3436,7 @@ print(f"  steady K {K:.3f}: a larger R trusts the measurements less")
   steady K 0.221: a larger R trusts the measurements less
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c06_banana_wrap.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c06_banana_wrap.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c06_banana_wrap.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 6, run it yourself: how wrong is the EKF's straight ellipse as the heading gets less certain, and what happens when angles are simply subtracted?
 import numpy as np
 
@@ -3480,7 +3480,7 @@ print(f"  350 deg and -10 deg: plain {350 - (-10)} deg, wrapped {np.rad2deg(wrap
   350 deg and -10 deg: plain 360 deg, wrapped 0.0 deg
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c07_wrong_pairs.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c07_wrong_pairs.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c07_wrong_pairs.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 7, run it yourself: does the answer collapse when only a few pairs are wrong? How many iterations does ICP need as two scans get farther apart?
 import numpy as np
 
@@ -3522,7 +3522,7 @@ for k in [1, 2, 3, 4]:
   1.00 m apart: 49 iterations, position error 0.011 m, angle error 0.06 deg, final mean distance 0.065 m
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c08_scan_odometry.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c08_scan_odometry.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c08_scan_odometry.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 8, run it yourself: with the wheels as the first guess, do far scans match too? What happens to scan-matching odometry with a cheaper lidar?
 import numpy as np
 
@@ -3566,7 +3566,7 @@ for n_rays in [180, 90, 45]:                                            # 180 is
    45 rays: final position error 3.251 m, largest 3.695 m (step 65)
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c09_grid_evidence.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c09_grid_evidence.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c09_grid_evidence.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 9, run it yourself: what happens to the cell of a passing person as the free evidence changes? Which poses draw a map with the walls in place?
 import numpy as np
 from scipy.ndimage import distance_transform_edt
@@ -3610,7 +3610,7 @@ for name, poses in [("true poses", true_poses), ("wheel odometry", chain_poses(t
   scan matching :  90.4%, 2201 occupied cells
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c10_particle_count.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c10_particle_count.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c10_particle_count.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 10, run it yourself: how often does global localization end up in the wrong place as the particle count and the trust in measurements change?
 import numpy as np
 
@@ -3664,7 +3664,7 @@ particle_tools.MEAS_SIGMA = 0.3                                         # restor
   sigma 1.0 m: wrong place 3 times, mean error of the right ones 0.141 m
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/c11_loop_radius.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c11_loop_radius.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c11_loop_radius.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 11, run it yourself: what happens to the loop edges and the error when LOOP_RADIUS changes? Where does a false loop do the most harm?
 import numpy as np
 
@@ -3709,7 +3709,7 @@ for idx in [10, 21, 42, 63]:                                             # 42 is
   pose 63 (from pose 0 really 4.76 m away): mean position error 2.733 m, largest 5.395 m
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/ros/Dockerfile.slam">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/Dockerfile.slam (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/Dockerfile.slam (course repository; not in the textbook repository)
 # For the SLAM lab of volume 3, chapter 11: slam_toolbox and the map saver (nav2 map_server) on top of ROS 2 Lyrical
 # Built apart from the chapter 5 image (in the ros folder): docker build -f Dockerfile.slam -t python-book-ros:lyrical-slam .
 FROM ros:lyrical-ros-base
@@ -3727,7 +3727,7 @@ ENTRYPOINT ["/ros_entrypoint.sh"]
 CMD ["bash"]
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/ros/make_drive_log.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/주행기록_만들기.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/주행기록_만들기.py (course repository; not in the textbook repository)
 """SLAM in 12 periods, period 12: make the drive log (ros/out/drive_log.npz) for replaying chapter 11's lap of the room in ROS 2.
 
 Run on the host from the v3c11 folder: uv run --project ../../../examples/vol3 python ros/make_drive_log.py
@@ -3798,7 +3798,7 @@ Ideal map -> odom (x, y, yaw): [-0.554  1.173] -22.4 deg
 Saved: ros/out/drive_log.npz
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/ros/replay_node.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/재생노드.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/재생노드.py (course repository; not in the textbook repository)
 """SLAM in 12 periods, period 12: a node that plays drive_log.npz back at 10 Hz and publishes /clock, /scan, /odom and TF (runs in the container).
 
 It gives slam_toolbox data of the same shape as a real robot does.
@@ -3925,7 +3925,7 @@ if __name__ == "__main__":
     main()
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/ros/slam_params.yaml">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/슬램설정.yaml (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/슬램설정.yaml (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 12: slam_toolbox parameters (online_async). Parameters not set here keep the slam_toolbox defaults
 slam_toolbox:
   ros__parameters:
@@ -3948,7 +3948,7 @@ slam_toolbox:
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/ros/run_mapping.sh">
 #!/bin/bash
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도그리기.sh (course repository, untracked; not in the textbook repository; the shebang stays on line 1)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도그리기.sh (course repository; not in the textbook repository; the shebang stays on line 1)
 # SLAM in 12 periods, period 12: start slam_toolbox and the replay node in the container, and save the map when the run is over
 # (/src is the host's v3c11/ros folder)
 set -e
@@ -3971,7 +3971,7 @@ slam_toolbox map -> odom: x -0.551 m, y 1.192 m, yaw -22.3 deg
 Ideal map -> odom       : x -0.554 m, y 1.173 m, yaw -22.4 deg
 </script>
 <script type="text/plain" data-code-src="slam12/build-src/vol3/v3c11/ros/compare_maps.py">
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도비교.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/지도비교.py (course repository; not in the textbook repository)
 """SLAM in 12 periods, period 12: compare room_map.pgm saved by slam_toolbox with the true map and the wheel-odometry map.
 
 From the v3c11 folder: uv run --project ../../../examples/vol3 python ros/compare_maps.py

@@ -63,6 +63,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import fix_tools
 
@@ -78,6 +79,7 @@ HAVE_PICTURES = IMG.exists()
 INDEX_DATA = SP / "robotics" / "course-index" / "data.json"
 FIGURES = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
 EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
+REPOSITORY_FILE = "https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/"  # the English files of the examples
 FIG3D_PAGE = "ch13"  # the study page whose views stand beside slides (figures.json, "fig3d")
 FIG3D_BUILD = SP / "robotics" / FIG3D_PAGE / "page" / "build.py"
 sys.path.insert(0, str(SITE))
@@ -116,10 +118,11 @@ WORDS = {
     "example": "코드 예제",
     # The line above a code example (example_note()): the code is the English version of the slide's code, and the
     # class original (mostly with Korean names) is in the slide picture and the course repository. {files} is HTML.
-    "example_note": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림과 수업 저장소의 {files}에 있습니다.",
-    "example_note_slide": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림에 있습니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.",
-    "example_note_same": "이 코드는 위 {n}쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 {files}입니다.",
-    "example_note_same_slide": "이 코드는 위 {n}쪽 슬라이드의 코드입니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.",
+    "example_note": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다.{whole} 수업 원본은 위 {n}쪽 슬라이드 그림과 수업 저장소(비공개)의 {files}에 있습니다.",
+    "example_note_slide": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림에 있고, 파일로 따로 있지는 않습니다.",
+    "example_note_same": "이 코드는 위 {n}쪽 슬라이드의 코드입니다.{whole} 수업 파일은 수업 저장소(비공개)의 {files}입니다.",
+    "example_note_same_slide": "이 코드는 위 {n}쪽 슬라이드의 코드이고, 파일로 따로 있지는 않습니다.",
+    "example_whole": " 파일 전체는 이 사이트의 저장소(GitHub)의 {files}에 있습니다.",
     "expand": "교안 확대",
     "collapse": "나란히 보기",
     "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다.",
@@ -868,7 +871,11 @@ def example_note(example: dict, n: int) -> str:
         raise SystemExit(f"examples.json: the example of page {n} has no source field (SP/codex/examples.md, section 3)")
     files = ", ".join(f"<code>{esc(f)}</code>" for f in source["course_files"])
     key = "example_note" + ("" if source["translated"] else "_same") + ("" if files else "_slide")
-    return f'<p class="dk-code-note">{esc(WORDS[key]).format(n=n, files=files)}</p>'
+    # the English file of the whole example is public (this repository); a slide shows only a part of it
+    links = ", ".join(f'<a href="{REPOSITORY_FILE}{quote(f)}" target="_blank" rel="noopener"><code>{esc(f.rsplit("/", 1)[1])}</code></a>'
+                      for f in source.get("rewrites") or [] if f)
+    whole = esc(WORDS["example_whole"]).format(files=links) if links else ""
+    return f'<p class="dk-code-note">{esc(WORDS[key]).format(n=n, files=files, whole=whole)}</p>'
 
 
 def slide_html(record: dict, page: dict, session: int | None, figs: Figures, unit: str = UNIT) -> str:

@@ -95,7 +95,7 @@ slam12/
 ## 첫 줄의 원본 표시
 
 - 가져온 30개: `# English rewrite of https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c11/<원래 파일 이름>`입니다(8장 파일은 `v3c08`). `../11-slam/`, `../08-kalman/`의 파일 그대로이고, 한글 파일 이름은 퍼센트 인코딩되어 있습니다.
-- 새로 옮긴 18개: `# English rewrite of src/SLAM12_수업자료/<경로> (course repository, untracked; not in the textbook repository)`입니다. 교재 저장소의 `main`에 없는 파일이라 규칙대로 가져온 자리의 경로를 적었습니다.
+- 새로 옮긴 18개: `# English rewrite of src/SLAM12_수업자료/<경로> (course repository; not in the textbook repository)`입니다. 교재 저장소의 `main`에 없는 파일이라 규칙대로 가져온 자리의 경로를 적었습니다.
 - `ros/run_mapping.sh`는 셔뱅(shebang) 줄이 첫 줄에 있어야 해서 원본 표시가 둘째 줄입니다.
 - `examples/vol3/pyproject.toml`은 교재 저장소에 같은 파일이 있어서 그 주소를 적었습니다. `uv.lock`은 uv가 만드는 파일이라 원본 표시 없이 바이트 그대로 두었습니다.
 

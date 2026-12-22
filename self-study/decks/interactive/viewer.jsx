@@ -1,3 +1,4 @@
+/*! Open-source packages in this file (React, React Three Fiber, three.js and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { createRoot } from "react-dom/client"
 import { Canvas, useThree } from "@react-three/fiber"

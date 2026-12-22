@@ -64,7 +64,7 @@ SLAM12_SRC = SLAM12 / "build-src" / "vol3" / "v3c11"
 SLAM12_V3C08 = SLAM12 / "build-src" / "vol3" / "v3c08"
 SLAM12_OUTS = SLAM12 / "outputs"
 SLAM12_NAMES = HERE / "slam12_names.json"
-SLAM12_UPSTREAM = re.compile(r"English rewrite of (src/SLAM12_수업자료/\S+) \(course repository, untracked")
+SLAM12_UPSTREAM = re.compile(r"English rewrite of (src/SLAM12_수업자료/\S+) \(course repository;")
 SLAM12_ROLE = {
     "ros/make_drive_log.py": "12교시 · 호스트에서 주행 기록 만들기",
     "ros/replay_node.py": "12교시 · 컨테이너 안의 ROS 2 노드",

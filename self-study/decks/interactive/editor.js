@@ -1,3 +1,4 @@
+/*! Open-source packages in this file (CodeMirror 6, Lezer and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
 import { basicSetup, EditorView } from "codemirror"
 import { Compartment } from "@codemirror/state"
 import { StreamLanguage, indentUnit } from "@codemirror/language"

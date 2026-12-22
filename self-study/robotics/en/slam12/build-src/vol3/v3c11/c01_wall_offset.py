@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c01_wall_offset.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c01_wall_offset.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 1, run it yourself: if the heading or the position is wrong, how far off is the wall, and how much does a position found backwards from the map shake with measurement noise?
 import numpy as np
 

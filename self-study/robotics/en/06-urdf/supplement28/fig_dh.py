@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_dh.py (instructor figure tool for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_dh.py (instructor figure tool for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Session-28 DH supplement figures
 f9b: the myCobot at 0 degrees read with standard DH (front and side), with row numbers and the direction of each move
 f22: the chain of joint origins (3D) when the same table is read with standard DH and with modified DH

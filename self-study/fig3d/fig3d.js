@@ -2598,7 +2598,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
           `가로 단면 보기(x = ${fmtFix(xc, 3)})`),
         h('button', { type: 'button', 'aria-pressed': playing, onClick: play }, playing ? '멈춤' : '공 굴리기')),
       h(Range, { key: 'c', label: '줄 y =', min: Ls.c0, max: Ls.c0 + (Ls.nc - 1) * Ls.dc, step: Ls.dc, value: cv,
-        list: listId, text: `${cText}m`, valueText: `y = ${cText}m${onLine ? ', 교안 57쪽의 줄' : ''}`, onChange: changeC }),
+        list: listId, text: `${cText}m`, valueText: `y = ${cText}m${onLine ? ', 4일차 보충판 57쪽의 줄' : ''}`, onChange: changeC }),
       h('datalist', { key: 'dl', id: listId }, h('option', { value: yLine, label: '교안의 줄' })),
       h(Range, { key: 'time', label: '시간', min: 0, max: tEnd, step: R.dt, value: t, text: `${t.toFixed(2)}초`,
         valueText: `${t.toFixed(2)}초`, onChange: (v) => { setPlaying(false); setTime(v); } }),
@@ -2609,7 +2609,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const f3 = (v) => fmtFix(v, 3);
     const f5 = (v) => fmtFix(v, 5);
     const ringMin = Math.min(...stop.ring_U);
-    const lineParts = [`줄 y = ${cText}m${onLine ? '(교안 57쪽의 줄)' : ''}: `,
+    const lineParts = [`줄 y = ${cText}m${onLine ? '(4일차 보충판 57쪽의 줄)' : ''}: `,
       info.bands.length ? `벽을 지나는 구간 ${info.bands.map(([a, b, n]) => `x ${f3(a)}~${f3(b)}m(${n})`).join(', ')}. `
         : '벽을 지나지 않습니다. ',
       `가장 낮은 곳 x = ${f3(info.lowest[0])}m, U = ${f3(info.lowest[1])}. `];
@@ -2632,7 +2632,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       + `사이에서 가장 낮은 곳은 y = ${f3(gm.y)}m, U = ${f3(gm.U)}입니다. `
       + Object.entries(data.cross.samples).map(([y, u]) => `y = ${y}m에서는 U = ${f3(u)}`).join(', ')
       + '입니다. 줄을 따라 보아도 가로질러 보아도 둘레보다 낮고, b08_potential.py가 잰 둘레 1cm 여덟 곳도 모두 더 높아서 '
-      + '공은 여기서 멈춥니다(교안 61~62쪽). '];
+      + '공은 여기서 멈춥니다(4일차 보충판 61~62쪽). '];
     if (cBand && !onLine) {
       crossParts.push(`줄 y = ${cText}m는 이 단면에서 ${cBand[2]}(y ${f3(cBand[0])}~${f3(cBand[1])}m) 안을 지납니다.`);
     } else if (!onLine) {

@@ -420,6 +420,10 @@ def build(keys: list) -> list:
     if old is None or json.loads(old)["joined"] != site["joined"]:
         (OUT / "site.json").write_text(text, encoding="utf-8")
         written.append(("site.json", (OUT / "site.json").stat().st_size))
+    # The license texts of the software in editor.js, decks/figures.js and lab/ (decks/interactive/tools/licenses.mjs).
+    if not (OUT / "licenses.txt").exists() or (OUT / "licenses.txt").read_bytes() != (HERE / "licenses.txt").read_bytes():
+        shutil.copyfile(HERE / "licenses.txt", OUT / "licenses.txt")
+        written.append(("licenses.txt", (OUT / "licenses.txt").stat().st_size))
     # The hover previews (preview.py): the module, the outside addresses and the data of every joined page, from the
     # pages in out/ (also those not rebuilt now, since a rebuilt page may link to new anchors of another).
     written.extend((path, (OUT / path).stat().st_size) for path in preview.write_site(pages, joined, OUT))

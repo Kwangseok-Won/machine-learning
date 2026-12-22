@@ -27,8 +27,9 @@ LEAKS = {
                                        r"|/mnt/[a-z]/(?:Users|opt|home)/(?!&lt;|<)"
                                        r"|(?<![\w.])/(?:home|Users)/(?!pyodide\b|web_user\b|&lt;|<|\.\.\.|…)[A-Za-z][\w.-]*/", re.I),
     "sentence about not sharing": re.compile(r"공유하지 (?:않|마)|공유하면 (?:안|그)|퍼뜨리지|본인만 보는"),
-    # made-up addresses of lessons: example.*, mail.com and hong.gildong
-    "e-mail address": re.compile(r"(?i)(?<![\w.%+\\-])[A-Za-z][\w.%+-]*@(?!example\.|mail\.com\b)(?<!hong\.gildong@)"
+    # not a leak: made-up addresses of lessons (example.*, mail.com, hong.gildong) and the author's own address in the
+    # copyright lines of CodeMirror and Lezer (licenses.txt)
+    "e-mail address": re.compile(r"(?i)(?<![\w.%+\\-])[A-Za-z][\w.%+-]*@(?!example\.|mail\.com\b|haverbeke\.berlin\b)(?<!hong\.gildong@)"
                                  r"(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b(?!\()"),
     "telephone number": re.compile(r"(?<![\d.-])(?![01 .-]+(?![\d]))(?:\+82[- ]?1[016789]|01[016789])[- .]?(?!1234)\d{3,4}[- .]?\d{4}"
                                    r"(?![\d.-])"),

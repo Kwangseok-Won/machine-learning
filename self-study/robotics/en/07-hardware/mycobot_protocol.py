@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/마이코봇프로토콜.py (class file, untracked in the course repository, file time 2026-11-18; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/마이코봇프로토콜.py (class file, file of 2026-11-18; not in the textbook repository)
 """Section 7.12: build and parse the serial frames of the myCobot 280 (Atom firmware). The same shape as the 280 frames of pymycobot (MIT)."""
 
 HEADER, FOOTER = 0xFE, 0xFA

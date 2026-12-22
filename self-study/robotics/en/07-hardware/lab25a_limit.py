@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab25a_limit.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab25a_limit.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 25 hands-on run 2: raise WATCHDOG_LIMIT from 0.1 s to 0.3 s."""
 import matplotlib.pyplot as plt
 import numpy as np

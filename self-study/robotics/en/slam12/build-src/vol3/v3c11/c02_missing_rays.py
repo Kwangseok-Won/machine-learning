@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c02_missing_rays.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c02_missing_rays.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 2, run it yourself: how many rays fail to return at other positions, and how sparse do the points on a far wall get with fewer rays?
 import numpy as np
 

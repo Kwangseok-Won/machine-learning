@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c11_loop_radius.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c11_loop_radius.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 11, run it yourself: what happens to the loop edges and the error when LOOP_RADIUS changes? Where does a false loop do the most harm?
 import numpy as np
 

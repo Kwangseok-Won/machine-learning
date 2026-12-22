@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/개정/b05_pwm_plot.py (instructor revision, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/개정/b05_pwm_plot.py (instructor revision, file of 2026-11-23; not in the textbook repository)
 # The revision only picks the Korean font by operating system. This figure has no Korean text, so the font lines are dropped and the code is the same as ../b05_pwm_plot.py.
 import matplotlib.pyplot as plt
 import numpy as np

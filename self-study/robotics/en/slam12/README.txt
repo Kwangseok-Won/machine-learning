@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/README.txt (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/README.txt (course repository; not in the textbook repository)
 SLAM in 12 periods, class material (book volume 3, chapter 11 + part of chapter 8)
 
 Setup: run uv sync once in examples/vol3

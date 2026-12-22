@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab22_packets.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab22_packets.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 22 hands-on run: build and parse packets with feetech.py. Predict by hand first, then run it and check."""
 import feetech as ft
 

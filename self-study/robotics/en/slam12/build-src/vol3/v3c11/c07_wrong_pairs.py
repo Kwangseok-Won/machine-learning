@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c07_wrong_pairs.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c07_wrong_pairs.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 7, run it yourself: does the answer collapse when only a few pairs are wrong? How many iterations does ICP need as two scans get farther apart?
 import numpy as np
 

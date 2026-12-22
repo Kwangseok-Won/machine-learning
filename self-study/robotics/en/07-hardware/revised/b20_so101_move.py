@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/개정/b20_so101_move.py (instructor revision, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/개정/b20_so101_move.py (instructor revision, file of 2026-11-23; not in the textbook repository)
 # The revision picks the Korean font by operating system and adds the folder above to sys.path. This figure has no Korean text, so the font lines are dropped; the rest is the same as ../b20_so101_move.py.
 import sys
 from pathlib import Path

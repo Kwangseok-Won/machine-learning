@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab21a_power.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab21a_power.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 21 hands-on run 1: add 6.0A to the adapter list of b02_power.py."""
 # Power (W) = voltage (V) x current (A)
 voltage = 5.0                      # voltage of the servo power adapter (V)

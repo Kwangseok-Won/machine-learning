@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/첫연결.py (class file, untracked in the course repository, file time 2026-11-18; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/첫연결.py (class file, file of 2026-11-18; not in the textbook repository)
 """Section 7.12: turn on the group's myCobot 280 for the first time, only read it, then move one joint by a few degrees and release the servos.
 
 Usage (on the computer the arm is plugged into, in the folder of this file):

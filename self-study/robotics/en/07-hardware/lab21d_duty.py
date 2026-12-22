@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab21d_duty.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab21d_duty.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 21, more to try: add 0.9 to the duty list."""
 import numpy as np
 
