@@ -1,0 +1,920 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇공학 용어집</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&amp;family=Orbit&amp;display=swap">
+<style>
+body {
+  margin: 0;
+  font: 16px/1.65 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--snav-ink, #14202a);
+  background: var(--snav-soft, #eef2f4);
+}
+.glossary {
+  --accent: var(--snav-accent, #0f6b8c);
+  --paper: var(--snav-bg, white);
+  --muted: var(--snav-muted, #4b5a66);
+  --line: var(--snav-rule, #c9d3d9);
+  max-width: 1080px;
+  padding: 32px 18px 80px;
+  margin: auto;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.glossary h1, .glossary h2 {font-family: Orbit, "IBM Plex Sans KR", sans-serif; font-weight: 600; line-height: 1.35}
+.glossary h1 {margin: 0 0 22px; font-size: clamp(28px, 4vw, 38px)}
+.glossary h2 {margin: 32px 0 12px; font-size: 22px}
+.glossary h3 {font-size: 17px; margin: 0}
+.glossary :is(h2, h3) {scroll-margin-top: 6rem}
+.glossary a {color: var(--accent); text-underline-offset: 3px}
+.glossary :focus-visible {outline: 2px solid var(--accent); outline-offset: 3px}
+.glossary [hidden] {display: none}
+.glossary nav {display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 15px}
+.glossary [role="search"] {display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center}
+.glossary input {
+  flex: 0 1 36rem;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.glossary output, .glossary footer {font-size: 14px; color: var(--muted)}
+.glossary article {display: grid; grid-template-columns: 26% 1fr 8em; align-items: baseline; gap: 18px;
+  padding: 16px 20px; background: var(--paper); border-bottom: 1px solid var(--line)}
+.glossary article:first-of-type {border-radius: 10px 10px 0 0}
+.glossary article:last-of-type {border-radius: 0 0 10px 10px}
+.glossary article:has(:target) {box-shadow: inset 4px 0 var(--accent); background: var(--snav-accent-soft, #dceef4)}
+.glossary article span[lang="en"] {display: block; color: var(--muted); font-size: 14px; word-break: normal}
+.glossary article p {margin: 0}
+.glossary article > a {justify-self: end; font-size: 14px}
+.glossary footer {display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 36px}
+@media (max-width: 740px) {
+  .glossary {padding-top: 20px}
+  .glossary article {grid-template-columns: 1fr; gap: 8px; padding: 16px}
+  .glossary article > a {justify-self: start}
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="glossary"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇공학 용어집</b></span><div class="snav-steps"><a data-step="prev" href="../team/index.html" data-site-key="team" data-site-path="team/index.html" aria-label="이전 · 팀프로젝트" title="이전 · 팀프로젝트"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html" aria-label="다음 · 기구학 위키" title="다음 · 기구학 위키">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="#" aria-current="page">로봇공학 용어집</a><span class="snav-cur">지금 페이지</span></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks4/index.html" data-site-key="notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<main class="glossary">
+  <h1>로봇공학 용어집</h1>
+  <p>한국어 용어는 교재 원고와 교안이 쓰는 말을 따릅니다. 영어 용어는 HB Robotics Knowledge Base가 본문에 쓰는 꼴을 따르고, 거기에 없는 말은 교재 원고의 꼴을 따릅니다. 설명의 숫자와 예는 이 사이트의 장별 페이지와 교재 원고에서 왔습니다.</p>
+  <div role="search" hidden>
+    <input id="term-query" type="search" aria-label="한국어, 영어, 약어로 용어 찾기" placeholder="한국어, 영어, 약어로 검색 · 역기구학, pose, IMU">
+    <output for="term-query" aria-live="polite"></output>
+  </div>
+  <nav aria-label="주제별 용어">
+    <a href="#control">제어와 센서</a>
+    <a href="#geometry">좌표계와 회전</a>
+    <a href="#kinematics">기구학</a>
+    <a href="#simulation">시뮬레이션</a>
+    <a href="#software">ROS 2와 모델링</a>
+    <a href="#hardware">하드웨어와 통신</a>
+  </nav>
+
+  <section>
+    <h2 id="control">제어와 센서<a class="snav-anchor" href="#control" aria-label="제어와 센서 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="feedback">피드백<a class="snav-anchor" href="#feedback" aria-label="피드백 링크" title="이 단원의 링크"></a></h3><span lang="en">Feedback</span></div>
+      <p>결과를 다시 재서 다음 명령에 반영하는 것입니다. 관절의 실제 각도를 읽어 목표 각도와 비교하고 명령을 고치는 것이 한 예입니다.</p>
+      <a href="../ch1/index.html#closed-loop">1장 닫힌 고리</a>
+    </article>
+    <article>
+      <div><h3 id="open-loop">열린 고리<a class="snav-anchor" href="#open-loop" aria-label="열린 고리 링크" title="이 단원의 링크"></a></h3><span lang="en">Open loop</span></div>
+      <p>처음에 계획한 명령을 결과를 재지 않고 그대로 보내는 방식입니다. 1장의 점 로봇은 미끄러짐과 센서 잡음이 있으면 목표를 평균 0.310 m 빗나갑니다.</p>
+      <a href="../ch1/index.html#open-loop">1장 열린 고리</a>
+    </article>
+    <article>
+      <div><h3 id="closed-loop">닫힌 고리<a class="snav-anchor" href="#closed-loop" aria-label="닫힌 고리 링크" title="이 단원의 링크"></a></h3><span lang="en">Closed loop</span></div>
+      <p>매번 결과를 재서 다음 명령을 고치는 방식입니다. 1장의 점 로봇은 같은 조건에서 목표를 평균 0.005 m만 빗나갑니다.</p>
+      <a href="../ch1/index.html#closed-loop">1장 닫힌 고리</a>
+    </article>
+    <article>
+      <div><h3 id="gain">비례 이득<a class="snav-anchor" href="#gain" aria-label="비례 이득 링크" title="이 단원의 링크"></a></h3><span lang="en">Proportional gain · Kp</span></div>
+      <p>비례 제어에서 오차에 곱하는 계수입니다. 위치 오차가 0.1 m이고 이득이 2(1/s)이면 속도 명령은 \(2 \times 0.1 = 0.2\) m/s입니다.</p>
+      <a href="../ch1/index.html#closed-loop">1장 비례 이득</a>
+    </article>
+    <article>
+      <div><h3 id="period">제어 주기<a class="snav-anchor" href="#period" aria-label="제어 주기 링크" title="이 단원의 링크"></a></h3><span lang="en">Control period</span></div>
+      <p>제어기가 명령을 새로 정하는 시간 간격입니다. 20 ms마다 한 번 정하면 제어 주파수는 50 Hz입니다. 비례 제어에서 이득과 주기의 곱이 1을 넘으면 목표를 지나치고, 2를 넘으면 불안정해집니다.</p>
+      <a href="../ch1/index.html#period">1장 제어 주기</a>
+    </article>
+    <article>
+      <div><h3 id="bias">치우침<a class="snav-anchor" href="#bias" aria-label="치우침 링크" title="이 단원의 링크"></a></h3><span lang="en">Bias</span></div>
+      <p>측정값이 늘 같은 쪽으로 틀리는 양입니다. 평균으로도, 닫힌 고리로도 고쳐지지 않아 미리 재서 빼 주는 보정으로 없앱니다. 정지한 자이로가 늘 0.01 rad/s를 더 읽으면 그대로 쌓았을 때 10초 뒤 각도 오차가 0.1 rad가 됩니다.</p>
+      <a href="../ch2/index.html#gyro">2장 자이로</a>
+    </article>
+    <article>
+      <div><h3 id="imu">IMU<a class="snav-anchor" href="#imu" aria-label="IMU 링크" title="이 단원의 링크"></a></h3><span lang="en">Inertial measurement unit</span></div>
+      <p>관성 측정 장치입니다. 가속도계와 자이로스코프(자이로)를 함께 담은 센서 모듈입니다. 자이로가 잰 각속도를 쌓아 자세를 추적하면 치우침 때문에 오차가 쌓이는 드리프트가 생깁니다.</p>
+      <a href="../ch7/index.html#s24">7장 센서</a>
+    </article>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../hbkb/index.html#t-control" data-site-key="hbkb" data-site-path="hbkb/index.html#t-control">HB 지식 베이스 용어: 제어와 PID<span class="snav-out">새 탭</span></a><span class="salso-why">추종 오차, 포화, 오버슈트처럼 이 용어집에 없는 제어 용어의 영어 표기와 한 문장 뜻이 있습니다.</span></li></ul></aside>
+</section>
+
+  <section>
+    <h2 id="geometry">좌표계와 회전<a class="snav-anchor" href="#geometry" aria-label="좌표계와 회전 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="frame">좌표계<a class="snav-anchor" href="#frame" aria-label="좌표계 링크" title="이 단원의 링크"></a></h3><span lang="en">Frame · coordinate frame</span></div>
+      <p>원점과 세 축으로 위치와 방향을 재는 기준입니다. 로봇의 몸 좌표계는 보통 x축이 앞, y축이 왼쪽, z축이 위를 향합니다.</p>
+      <a href="../ch2/index.html#s4">2장 좌표계</a>
+    </article>
+    <article>
+      <div><h3 id="pose">포즈<a class="snav-anchor" href="#pose" aria-label="포즈 링크" title="이 단원의 링크"></a></h3><span lang="en">Pose</span></div>
+      <p>기준 좌표계에서 본 위치(position)와 자세(orientation)를 함께 이르는 말입니다. 그리퍼가 같은 자리에서 돌기만 하면 위치는 같고 포즈는 달라집니다.</p>
+      <a href="../ch2/index.html#s4">2장 좌표계</a>
+    </article>
+    <article>
+      <div><h3 id="rotation-matrix">회전 행렬<a class="snav-anchor" href="#rotation-matrix" aria-label="회전 행렬 링크" title="이 단원의 링크"></a></h3><span lang="en">Rotation matrix</span></div>
+      <p>3차원 회전을 나타내는 \(3 \times 3\) 직교 행렬입니다. 열은 회전한 뒤의 세 축 방향이고, 행렬식은 1이며, 역행렬은 전치 행렬과 같습니다(\(R^{-1} = R^\mathsf{T}\)).</p>
+      <a href="../ch2/index.html#rotation-order">2장 회전 순서</a>
+    </article>
+    <article>
+      <div><h3 id="rpy">롤·피치·요<a class="snav-anchor" href="#rpy" aria-label="롤·피치·요 링크" title="이 단원의 링크"></a></h3><span lang="en">Roll, pitch, yaw · RPY</span></div>
+      <p>롤(roll)은 앞쪽 x축, 피치(pitch)는 옆쪽 y축, 요(yaw)는 위쪽 z축 둘레의 회전각입니다. URDF의 <code>rpy</code>는 고정된 x, y, z축 둘레로 차례로 도는 각도이고, 열벡터에 곱하는 회전 행렬은 \(R_z(\text{yaw})\,R_y(\text{pitch})\,R_x(\text{roll})\)입니다.</p>
+      <a href="../ch6/index.html#s24">6장 URDF</a>
+    </article>
+    <article>
+      <div><h3 id="gimbal-lock">짐벌 락<a class="snav-anchor" href="#gimbal-lock" aria-label="짐벌 락 링크" title="이 단원의 링크"></a></h3><span lang="en">Gimbal lock</span></div>
+      <p>오일러 각으로 자세를 나타낼 때 두 회전축이 나란해져 자유도 하나가 사라지는 순간입니다. 롤·피치·요에서 피치가 \(\pm 90\)도이면 롤과 요를 하나로 정할 수 없습니다.</p>
+      <a href="../wiki/index.html#demo-gimbal">짐벌 락 실습</a>
+    </article>
+    <article>
+      <div><h3 id="quaternion">쿼터니언<a class="snav-anchor" href="#quaternion" aria-label="쿼터니언 링크" title="이 단원의 링크"></a></h3><span lang="en">Quaternion</span></div>
+      <p>숫자 네 개로 회전을 나타내며, 사원수라고도 합니다. 회전에는 길이가 1인 단위 쿼터니언을 쓰고, \(q\)와 \(-q\)는 같은 회전입니다. MuJoCo는 (w, x, y, z) 순서이고, SciPy의 <code>as_quat()</code> 기본값과 ROS 메시지는 (x, y, z, w) 순서입니다.</p>
+      <a href="../ch2/index.html#quaternion">2장 쿼터니언</a>
+    </article>
+    <article>
+      <div><h3 id="slerp">구면 선형 보간<a class="snav-anchor" href="#slerp" aria-label="구면 선형 보간 링크" title="이 단원의 링크"></a></h3><span lang="en">Spherical linear interpolation · slerp</span></div>
+      <p>두 단위 쿼터니언 사이를 구면 위의 호를 따라 잇는 보간입니다. 보간 비율을 시간에 비례해 바꾸면 일정한 각속도로 최단 회전을 따라 돕니다. SciPy의 <code>Slerp</code>는 \(q\)와 \(-q\) 가운데 가까운 쪽을 알아서 고릅니다.</p>
+      <a href="../ch2/index.html#quaternion">2장 slerp</a>
+    </article>
+    <article>
+      <div><h3 id="homogeneous-transform">동차 변환 행렬<a class="snav-anchor" href="#homogeneous-transform" aria-label="동차 변환 행렬 링크" title="이 단원의 링크"></a></h3><span lang="en">Homogeneous transformation matrix</span></div>
+      <p>회전과 평행 이동을 \(4 \times 4\) 행렬 하나로 나타냅니다. 카메라 좌표를 로봇 좌표로, 로봇 좌표를 방 좌표로 바꾸는 두 변환을 곱하면 카메라가 본 물체의 방 좌표가 나옵니다.</p>
+      <a href="../ch2/index.html#transform">2장 동차 변환</a>
+    </article>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../hbkb/index.html#t-areas-urdf-tf" data-site-key="hbkb" data-site-path="hbkb/index.html#t-areas-urdf-tf">HB 지식 베이스 용어: URDF, TF, RViz<span class="snav-out">새 탭</span></a><span class="salso-why">좌표계를 나무로 잇는 TF와 tf2, 그것을 화면으로 보는 RViz의 영어 표기와 뜻이 있습니다.</span></li></ul></aside>
+</section>
+
+  <section>
+    <h2 id="kinematics">기구학<a class="snav-anchor" href="#kinematics" aria-label="기구학 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="dof">자유도<a class="snav-anchor" href="#dof" aria-label="자유도 링크" title="이 단원의 링크"></a></h3><span lang="en">Degrees of freedom · DoF</span></div>
+      <p>몸이 움직일 수 있는 독립된 방향의 수입니다. 공간 속 물체는 위치 3개와 자세 3개로 6자유도이고, 바닥 위 물체는 앞뒤, 좌우, 제자리 돌기로 3자유도입니다.</p>
+      <a href="../ch1/index.html#s2">1장 자유도</a>
+    </article>
+    <article>
+      <div><h3 id="link">링크<a class="snav-anchor" href="#link" aria-label="링크 링크" title="이 단원의 링크"></a></h3><span lang="en">Link</span></div>
+      <p>기구를 이루는 단단한 막대입니다. 2링크 팔에서는 위팔과 아래팔이 각각 링크입니다.</p>
+      <a href="../day2/index.html#s31">3장 관절과 링크</a>
+    </article>
+    <article>
+      <div><h3 id="joint">관절<a class="snav-anchor" href="#joint" aria-label="관절 링크" title="이 단원의 링크"></a></h3><span lang="en">Joint</span></div>
+      <p>링크와 링크를 잇는 마디입니다. 회전 관절(revolute joint)은 축 하나를 중심으로 돌고, 직선 관절(prismatic joint)은 축 하나를 따라 미끄러집니다.</p>
+      <a href="../day2/index.html#s31">3장 관절과 링크</a>
+    </article>
+    <article>
+      <div><h3 id="end-effector">말단 장치<a class="snav-anchor" href="#end-effector" aria-label="말단 장치 링크" title="이 단원의 링크"></a></h3><span lang="en">End effector</span></div>
+      <p>로봇 팔 끝에 다는 손으로, 그리퍼(gripper)라고도 부릅니다. 교재 15장은 평행 집게, 흡착 컵, 여러 손가락 손 세 가지를 소개합니다.</p>
+      <a href="../ch7/index.html#s25">7장 SO-101 그리퍼</a>
+    </article>
+    <article>
+      <div><h3 id="tcp">도구 중심점<a class="snav-anchor" href="#tcp" aria-label="도구 중심점 링크" title="이 단원의 링크"></a></h3><span lang="en">Tool center point · TCP</span></div>
+      <p>집게가 물건을 쥐는 점입니다. 교재는 3장에서 손끝이라고 부른 자리를 15장부터 TCP라고 부릅니다.</p>
+      <a href="../day2/index.html#s32">3장 손끝 위치</a>
+    </article>
+    <article>
+      <div><h3 id="fk">순기구학<a class="snav-anchor" href="#fk" aria-label="순기구학 링크" title="이 단원의 링크"></a></h3><span lang="en">Forward kinematics · FK</span></div>
+      <p>관절 각도로 손끝의 위치와 자세(포즈)를 구하는 계산입니다. 3장 페이지의 영문 코드에서는 <code>arm_tools.py</code>의 <code>forward_kinematics</code>가 이 계산을 합니다.</p>
+      <a href="../day2/index.html#s32">3장 순기구학</a>
+    </article>
+    <article>
+      <div><h3 id="ik">역기구학<a class="snav-anchor" href="#ik" aria-label="역기구학 링크" title="이 단원의 링크"></a></h3><span lang="en">Inverse kinematics · IK</span></div>
+      <p>손끝을 목표 포즈에 두는 관절 각도를 구하는 계산입니다. 목표와 관절 한계에 따라 해가 여러 개이거나 없을 수 있습니다.</p>
+      <a href="../day2/index.html#s34">3장 역기구학</a>
+    </article>
+    <article>
+      <div><h3 id="dh">DH 파라미터<a class="snav-anchor" href="#dh" aria-label="DH 파라미터 링크" title="이 단원의 링크"></a></h3><span lang="en">Denavit-Hartenberg parameters</span></div>
+      <p>관절마다 숫자 네 개(\(\theta, d, a, \alpha\))로 이웃한 두 링크 좌표계 사이의 변환을 적는 표입니다. 교재는 표준 DH를 쓰고, 수정 DH는 좌표계를 붙이는 규칙과 변환을 곱하는 순서가 다릅니다.</p>
+      <a href="../materials/index.html#demo-dhcompare">DH 비교 실습</a>
+    </article>
+    <article>
+      <div><h3 id="jacobian">야코비안<a class="snav-anchor" href="#jacobian" aria-label="야코비안 링크" title="이 단원의 링크"></a></h3><span lang="en">Jacobian</span></div>
+      <p>관절 속도를 손끝 속도로 바꾸는 행렬입니다. 열 하나는 그 관절만 단위 속도로 움직일 때의 손끝 속도이고, 관절 각도에 따라 값이 달라집니다.</p>
+      <a href="../day2/index.html#s35">3장 야코비안</a>
+    </article>
+    <article>
+      <div><h3 id="singularity">특이점<a class="snav-anchor" href="#singularity" aria-label="특이점 링크" title="이 단원의 링크"></a></h3><span lang="en">Singularity</span></div>
+      <p>야코비안의 계수(rank)가 최대보다 작아지는 자세입니다. 평면 2링크 팔을 쭉 펴면 팔 방향으로는 손끝을 움직일 수 없습니다.</p>
+      <a href="../day2/index.html#s37">3장 특이점</a>
+    </article>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../hbkb/index.html#t-modeling" data-site-key="hbkb" data-site-path="hbkb/index.html#t-modeling">HB 지식 베이스 용어: 로봇 모델과 상태 추정<span class="snav-out">새 탭</span></a><span class="salso-why">링크와 관절에 이어 관절 한계, 관절 종류, 무게중심의 영어 표기와 뜻이 있습니다.</span></li></ul></aside>
+</section>
+
+  <section>
+    <h2 id="simulation">시뮬레이션<a class="snav-anchor" href="#simulation" aria-label="시뮬레이션 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="mujoco">MuJoCo<a class="snav-anchor" href="#mujoco" aria-label="MuJoCo 링크" title="이 단원의 링크"></a></h3><span lang="en">Multi-Joint dynamics with Contact</span></div>
+      <p>관절로 이어진 물체의 운동과 접촉을 계산하는 물리 엔진입니다. 설계도는 <code>MjModel</code>에, 시뮬레이션 중 바뀌는 상태는 <code>MjData</code>에 담습니다.</p>
+      <a href="../ch4/index.html#s14">4장 모델과 상태</a>
+    </article>
+    <article>
+      <div><h3 id="mjcf">MJCF<a class="snav-anchor" href="#mjcf" aria-label="MJCF 링크" title="이 단원의 링크"></a></h3><span lang="en">MuJoCo XML format</span></div>
+      <p>MuJoCo가 장면을 적는 XML 형식입니다. 바닥, 몸체, 관절, 모양, 액추에이터, 센서를 한 파일에 적습니다. 상자의 <code>size</code>는 각 방향의 절반 길이로 적습니다.</p>
+      <a href="../ch4/index.html#s13">4장 장면 구성</a>
+    </article>
+    <article>
+      <div><h3 id="timestep">시간 간격<a class="snav-anchor" href="#timestep" aria-label="시간 간격 링크" title="이 단원의 링크"></a></h3><span lang="en">Time step · timestep</span></div>
+      <p>물리를 한 걸음 계산할 때 진행하는 시뮬레이션 시간입니다. <code>timestep</code>이 0.002초이고 제어 주기가 0.01초이면 제어 주기마다 다섯 걸음을 계산합니다.</p>
+      <a href="../ch4/index.html#s17">4장 timestep</a>
+    </article>
+    <article>
+      <div><h3 id="actuator">액추에이터<a class="snav-anchor" href="#actuator" aria-label="액추에이터 링크" title="이 단원의 링크"></a></h3><span lang="en">Actuator</span></div>
+      <p>제어 입력을 받아 힘이나 토크를 내는 장치입니다. MuJoCo에서 <code>ctrl</code>의 뜻은 액추에이터 설정에 따라 달라서, 모터는 토크를, 위치 액추에이터는 목표 위치를 받습니다.</p>
+      <a href="../ch4/index.html#s16">4장 모터 제어</a>
+    </article>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../hbkb/index.html#t-simulation" data-site-key="hbkb" data-site-path="hbkb/index.html#t-simulation">HB 지식 베이스 용어: 시뮬레이션<span class="snav-out">새 탭</span></a><span class="salso-why">시뮬레이션 시간, 접촉, 마찰의 영어 표기와 뜻이 있습니다.</span></li></ul></aside>
+</section>
+
+  <section>
+    <h2 id="software">ROS 2와 모델링<a class="snav-anchor" href="#software" aria-label="ROS 2와 모델링 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="ros2">ROS 2<a class="snav-anchor" href="#ros2" aria-label="ROS 2 링크" title="이 단원의 링크"></a></h3><span lang="en">Robot Operating System 2</span></div>
+      <p>로봇 소프트웨어를 만드는 데 쓰는 라이브러리와 도구 모음입니다. 센서 처리나 모터 제어 같은 기능을 노드 단위로 나누어 연결합니다.</p>
+      <a href="../ch5/index.html#s19">5장 노드</a>
+    </article>
+    <article>
+      <div><h3 id="topic">토픽<a class="snav-anchor" href="#topic" aria-label="토픽 링크" title="이 단원의 링크"></a></h3><span lang="en">Topic</span></div>
+      <p>메시지를 발행하고 구독하는 이름 붙은 통신 통로입니다. 여러 노드가 같은 카메라 토픽을 구독해 영상을 함께 받을 수 있습니다.</p>
+      <a href="../ch5/index.html#s20">5장 토픽</a>
+    </article>
+    <article>
+      <div><h3 id="qos">QoS<a class="snav-anchor" href="#qos" aria-label="QoS 링크" title="이 단원의 링크"></a></h3><span lang="en">Quality of Service</span></div>
+      <p>신뢰성, 메시지 보관 방식처럼 통신 동작을 정하는 정책입니다. 발행자와 구독자의 QoS가 맞아야 메시지가 전달됩니다.</p>
+      <a href="../ch5/index.html#s21">5장 QoS</a>
+    </article>
+    <article>
+      <div><h3 id="service">서비스<a class="snav-anchor" href="#service" aria-label="서비스 링크" title="이 단원의 링크"></a></h3><span lang="en">Service</span></div>
+      <p>클라이언트가 요청을 보내고 서버가 응답을 돌려주는 통신 방식입니다. 설정값 조회처럼 빨리 끝나는 일에 씁니다.</p>
+      <a href="../ch5/index.html#s21">5장 서비스</a>
+    </article>
+    <article>
+      <div><h3 id="action">액션<a class="snav-anchor" href="#action" aria-label="액션 링크" title="이 단원의 링크"></a></h3><span lang="en">Action</span></div>
+      <p>목표와 결과 외에 진행 상황과 취소 요청을 주고받는 통신 방식입니다. 로봇이 목적지로 가는 동안 남은 거리를 알려 줄 수 있습니다.</p>
+      <a href="../ch5/index.html#s22">5장 액션</a>
+    </article>
+    <article>
+      <div><h3 id="urdf">URDF<a class="snav-anchor" href="#urdf" aria-label="URDF 링크" title="이 단원의 링크"></a></h3><span lang="en">Unified Robot Description Format</span></div>
+      <p>로봇의 링크와 관절을 나무(tree) 모양으로 적는 XML 형식입니다. 링크마다 보이는 모양(visual), 충돌 모양(collision), 관성(inertial)을 따로 적습니다.</p>
+      <a href="../ch6/index.html#s25">6장 링크 모델링</a>
+    </article>
+    <article>
+      <div><h3 id="tf2">tf2<a class="snav-anchor" href="#tf2" aria-label="tf2 링크" title="이 단원의 링크"></a></h3><span lang="en">ROS 2 transform library</span></div>
+      <p>시간에 따라 바뀌는 좌표계 사이의 변환을 관리합니다. 카메라가 물체를 본 시각을 지정해 물체의 좌표를 로봇 기준으로 바꿀 수 있습니다.</p>
+      <a href="../ch6/index.html#s27">6장 tf2</a>
+    </article>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../hbkb/index.html#t-areas-software" data-site-key="hbkb" data-site-path="hbkb/index.html#t-areas-software">HB 지식 베이스 용어: 소프트웨어와 ROS 2 통신<span class="snav-out">새 탭</span></a><span class="salso-why">노드, 콜백, 실행기, launch 파일처럼 이 용어집에 없는 통신 용어까지 26개가 있습니다.</span></li></ul></aside>
+</section>
+
+  <section>
+    <h2 id="hardware">하드웨어와 통신<a class="snav-anchor" href="#hardware" aria-label="하드웨어와 통신 링크" title="이 단원의 링크"></a></h2>
+    <article>
+      <div><h3 id="encoder">엔코더<a class="snav-anchor" href="#encoder" aria-label="엔코더 링크" title="이 단원의 링크"></a></h3><span lang="en">Encoder</span></div>
+      <p>축이 돈 만큼 눈금(펄스)을 세는 센서입니다. 관절 각도를 구하려면 기준 위치, 회전 방향, 한 바퀴의 눈금 수를 알아야 합니다. 눈금 하나보다 작은 차이는 알 수 없고, 이것을 해상도라고 합니다.</p>
+      <a href="../ch7/index.html#s23">7장 눈금과 보정</a>
+    </article>
+    <article>
+      <div><h3 id="servo">서보<a class="snav-anchor" href="#servo" aria-label="서보 링크" title="이 단원의 링크"></a></h3><span lang="en">Servo</span></div>
+      <p>피드백으로 위치나 속도를 목표값에 맞추는 구동 장치입니다. 위치 제어 서보는 목표 각도와 실제 각도의 차이에 따라 모터를 돌립니다.</p>
+      <a href="../ch7/index.html#s21">7장 모터</a>
+    </article>
+    <article>
+      <div><h3 id="pwm">펄스 폭 변조<a class="snav-anchor" href="#pwm" aria-label="펄스 폭 변조 링크" title="이 단원의 링크"></a></h3><span lang="en">Pulse width modulation · PWM</span></div>
+      <p>켜져 있는 시간(펄스 폭)으로 정보를 전하거나 평균 전력을 조절하는 방식입니다. 한 주기 가운데 켜져 있는 시간의 비율을 듀티(duty)라고 합니다.</p>
+      <a href="../ch7/index.html#s21">7장 모터</a>
+    </article>
+    <article>
+      <div><h3 id="uart">UART<a class="snav-anchor" href="#uart" aria-label="UART 링크" title="이 단원의 링크"></a></h3><span lang="en">Universal asynchronous receiver/transmitter</span></div>
+      <p>비동기 직렬 통신을 맡는 하드웨어입니다. 보내는 쪽과 받는 쪽이 같은 보드레이트(baud rate)를 약속해야 합니다. 1,000,000 bps면 1초에 100만 비트를 보내고, 7장의 STS3215 서보는 공장 설정이 1,000,000 bps입니다.</p>
+      <a href="../ch7/index.html#s22">7장 직렬 통신</a>
+    </article>
+  <aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../hbkb/index.html#t-areas-hardware" data-site-key="hbkb" data-site-path="hbkb/index.html#t-areas-hardware">HB 지식 베이스 용어: 하드웨어<span class="snav-out">새 탭</span></a><span class="salso-why">감시견, 체크섬, 펌웨어처럼 7장에서 쓰는 하드웨어 용어까지 23개가 있습니다.</span></li></ul></aside>
+</section>
+
+  <footer>
+    <strong>표기와 규약</strong>
+    <a href="https://www.ros.org/reps/rep-0103.html">ROS REP 103 · 단위와 좌표계</a>
+    <a href="https://docs.ros.org/en/rolling/Concepts/Basic.html">ROS 2 · 통신 개념</a>
+    <a href="https://mujoco.readthedocs.io/en/stable/XMLreference.html">MuJoCo · XML 규격</a>
+    <a href="../materials/index.html#a-mr">Modern Robotics · 기구학</a>
+  </footer>
+</main>
+<script>
+(() => {
+  const glossary = document.querySelector('.glossary');
+  const query = glossary.querySelector('input');
+  const count = glossary.querySelector('output');
+  const groups = [...glossary.querySelectorAll('section')];
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s_.·–-]/g, '');
+  const entries = [...glossary.querySelectorAll('article')].map(article => ({
+    article,
+    terms: normalize(article.querySelector('div').textContent + ' ' + article.querySelector('p').textContent)
+  }));
+
+  function filter() {
+    const match = normalize(query.value);
+    let total = 0;
+    for (const {article, terms} of entries) {
+      article.hidden = !terms.includes(match);
+      if (!article.hidden) total++;
+    }
+    for (const group of groups) {
+      group.hidden = !group.querySelector('article:not([hidden])');
+      const id = group.querySelector('h2').id;
+      glossary.querySelector('nav a[href="#' + id + '"]').hidden = group.hidden;
+    }
+    count.textContent = total ? '용어 ' + total + '개' : '일치하는 용어가 없습니다.';
+  }
+
+  query.addEventListener('input', filter);
+  window.addEventListener('hashchange', () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.closest('[hidden]')) {
+      query.value = '';
+      filter();
+      target.scrollIntoView();
+    }
+  });
+  filter();
+  glossary.querySelector('[role="search"]').hidden = false;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"glossary","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":"glossary","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

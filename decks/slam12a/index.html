@@ -1,0 +1,1218 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시) 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-compare .fig3d-title,.dk-compare .fig3d-caption{display:none}
+.dk-move{margin:10px 0 0;font-size:14px}
+.dk-move b{font-weight:600;margin-right:6px}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+/* A view of the 3D kit is taller than the slide beside it: the slide stays in sight while the reader works on it. */
+@media(min-width:821px){.dk-compare:not(.is-expanded):has(.fig3d) .dk-original{position:sticky;top:calc(var(--dk-bar-h,58px) + 10px)}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/slam12a"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시) 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/navi/index.html" aria-label="이전 · 로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지" title="이전 · 로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-slam12a" data-site-key="index" data-site-path="index.html#deck-slam12a" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/slam12b/index.html" aria-label="다음 · 로봇 SLAM 12교시 2일차: 맞추고, 칠하고, 찾고, 닫는다 (7~12교시)" title="다음 · 로봇 SLAM 12교시 2일차: 맞추고, 칠하고, 찾고, 닫는다 (7~12교시)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks4/index.html" data-site-key="notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시)</h1><p class="dk-lede">교안 파일 SLAM 12교시 1일차 (1~6교시).pdf의 45쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>SLAM 12교시 1일차 (1~6교시).pdf</code></dd><dt>쪽 수</dt><dd>45쪽</dd><dt>파일 저장</dt><dd>2026-12-11 10:11</dd><dt>수업</dt><dd>12/11</dd><dt>세 도구</dt><dd>45쪽 가운데 pdftotext는 45쪽, Ghostscript는 45쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>글이 짧은 쪽</dt><dd>빈칸을 빼고 40자가 안 되는 쪽은 없습니다.</dd></dl><p class="dk-note">12/11 오전에 저장된 교안입니다. 표지는 &#x27;로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안&#x27;이고, 1일차의 제목은 &#x27;왜 어렵고, 무엇이 틀어지나&#x27;입니다. 다른 교안은 차시로 세지만 이 교안은 교시로 셉니다. 한 교시는 50분이고 하루가 여섯 교시입니다. 2쪽은 1일차 시간표입니다. 1~4교시는 책 11장 들어가며부터 11.2절까지를, 5~6교시는 8.1절, 8.3절, 8.5~8.7절에서 SLAM에 필요한 만큼을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 45쪽은 1일차 마무리입니다. 추정과 제어 3일차 교안(11차시)과 추정과 제어 1일차 교안이 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 45쪽 가운데 18쪽은 그 교안들의 쪽과 글이 많이 겹칩니다(추정과 제어 3일차와 9쪽, 추정과 제어 1일차와 9쪽). 교안은 직접 실행 파일을 slab01.py~slab06.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c01_wall_offset.py부터 c06_banana_wrap.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12/11 보충 수업의 기록에는 교시와 쪽이 없어서 교시별 수업 날짜는 비어 있습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.</p><p class="dk-back"><a href="../../index.html#deck-slam12a">수업 색인에서 이 교안 보기</a></p><p class="dk-back">자습: <a href="../../ch11/index.html#slam12" data-site-key="ch11" data-site-path="ch11/index.html#slam12">12/11 보충 SLAM 12교시<span class="snav-out">새 탭</span></a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="45" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">교시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p3"><b>1교시</b>닭과 달걀: 지도와 위치, 무엇이 먼저인가</a><span class="j-r">3~8쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#slam12-1" data-site-key="ch11" data-site-path="ch11/index.html#slam12-1">1교시 닭과 달걀, 위치가 틀리면 지도가 틀린다<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p9"><b>2교시</b>라이다(lidar) 흉내 내기: 로봇이 보는 세상</a><span class="j-r">9~14쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#slam12-2" data-site-key="ch11" data-site-path="ch11/index.html#slam12-2">2교시 라이다 흉내 내기, 로봇이 보는 세상<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p15"><b>3교시</b>스캔을 방으로 옮기고, 포즈를 잇는다</a><span class="j-r">15~21쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#slam12-3" data-site-key="ch11" data-site-path="ch11/index.html#slam12-3">3교시 스캔을 방으로 옮기고 포즈를 잇는다<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p22"><b>4교시</b>바퀴만 믿으면: 오도메트리(odometry)와 번지는 지도</a><span class="j-r">22~27쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#slam12-4" data-site-key="ch11" data-site-path="ch11/index.html#slam12-4">4교시 바퀴만 믿으면, 오도메트리와 번지는 지도<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p28"><b>5교시</b>틀림을 숫자로: 정규분포의 곱과 칼만 필터(Kalman filter)</a><span class="j-r">28~36쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#slam12-5" data-site-key="ch11" data-site-path="ch11/index.html#slam12-5">5교시 틀림을 숫자로, 정규분포의 곱과 칼만 필터<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p37"><b>6교시</b>불확실성의 모양: 타원, 바나나, 각도</a><span class="j-r">37~45쪽</span><span class="j-s">자습: <a href="../../ch11/index.html#slam12-6" data-site-key="ch11" data-site-path="ch11/index.html#slam12-6">6교시 불확실성의 모양, 타원과 바나나와 각도<span class="snav-out">새 탭</span></a></span></li></ol></section><p class="dk-plain">아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.</p>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><pre class="dk-page">로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안
+1일차
+왜 어렵고,
+무엇이 틀어지나
+1~6교시 · 닭과 달걀, 라이다, 포즈, 오도메트리, 불확실성
+한 교시 50분 · 하루 6교시 · 실습판: build-src/vol3/v3c11/slab01~06.py (환경은 examples/vol3)</pre></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 45</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><pre class="dk-page">1일차 시간표
+교시 주제 책 직접 실행
+1 닭과 달걀 11장 들어가며 slab01.py
+2 라이다 흉내 내기 11.1 앞 slab02.py
+3 스캔을 방으로, 포즈 잇기 11.1 뒤 slab03.py
+4 바퀴만 믿으면 11.2 slab04.py
+5 정규분포 곱과 칼만 필터 8.1, 8.3 slab05.py
+6 타원, 바나나, 각도 8.5 ~ 8.7 slab06.py
+한 교시 50분: 도입 5분 · 설명과 시연 25분 · 직접 실행 15분 · 확인 문제와 정리 5분
+준비: examples/vol3 에서 uv sync 한 번 · 1일차는 Docker를 쓰지 않는다 · 실습판은 모두 2초 안에 끝난다</pre></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">1교시</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><pre class="dk-page">1교시 1
+닭과 달걀: 지도와 위치, 무엇이 먼저인가
+책 11장 들어가며
+학습 목표 · 이 교시가 끝나면
+SLAM이 무엇의 줄임말이고 왜 &#x27;동시에&#x27;여야 하는지 말할 수 있다
+방향이 몇 도 틀리면 벽이 몇 m 어긋나는지 계산할 수 있다
+12교시에 걸쳐 풀 조각 여섯을 순서대로 말할 수 있다</pre></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">1교시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><pre class="dk-page">들어가며 위치가 틀리면 지도가 틀린다
+맞는 포즈 : 벽을 [3. 1.]에 그린다
+방향이 5도 틀림: 벽을 [2.992 1.174]에 그린다
+위치가 0.3m 틀림: 벽을 [3.3 1. ]에 그린다
+지도로 거꾸로 찾은 로봇의 x: 1.0
+위치를 알아야 지도를 그리고, 지도가 있어야 위치를 안다.
+처음 온 로봇은 둘 다 모른다
+1교시 · 11장 들어가며 · 예제 v3c11/b01_chicken_egg.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">1교시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><pre class="dk-page">12교시 지도 한 조각씩 풀어 간다
+조각 하는 일 책 교시
+라이다와 포즈 로봇이 보는 세상을 점으로 얻고 방에 옮긴다 11.1 2, 3
+오도메트리 바퀴로 잰 움직임만 믿고 지도를 그려 본다 11.2 4
+불확실성 틀림을 정규분포로 적고 합친다 8장 일부 5, 6
+스캔 정합(ICP) 스캔끼리 맞춰 움직임을 더 정확히 잰다 11.3 7, 8
+점유 격자 위치를 알 때 지도를 그린다 11.4 9
+파티클 필터 지도를 알 때 위치를 찾는다 11.5 10
+루프 닫기 제자리에 왔다는 사실로 쌓인 오차를 고친다 11.6, 11.8 11
+ROS 2 도구 slam_toolbox로 같은 방의 지도를 직접 그린다 11.7 12
+1일차(청록 줄)는 무엇이 틀어지나, 2일차는 어떻게 고치나
+1교시 · 11장 들어가며 · 이 과정의 순서</pre></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">1교시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><pre class="dk-page">직접 실행 15분
+slab01.py를 돌리기 전에 표를 예상해 적는다: 방향이 5도 틀리면 5m 앞 벽은 몇 m 어긋날까?
+돌려서 1도·5도·10도와 2m·5m·8m의 표를 본다. 거리가 두 배면 어긋남도 두 배인가?
+3번 줄: 지도로 거꾸로 찾은 x가 측정 잡음 0.02m에 따라 얼마나 흔들리는지 본다
+cd build-src/vol3/v3c11 &amp;&amp; uv run --project ../../../examples/vol3 python slab01.py
+1교시 · 직접 실행 · 0.1초 · 판서: 반지름이 길수록 같은 각도의 호가 길다</pre></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">1교시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><pre class="dk-page">로봇이 방향을 0.1rad(약 6도) 틀리게 알고 있습니다.
+5m 앞의 벽은 지도에서 얼마나 어긋날까요? Q
+가 약 0.05m 나 약 0.1m
+다 약 0.5m 라 약 5m
+1교시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">1교시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><pre class="dk-page">1교시 정리
+할 수 있나요?
+1. SLAM이 왜 &#x27;동시에&#x27;인지 말할 수 있나요?
+위치를 알아야 지도를 그리고, 지도가 있어야 위치를 안다. 처음엔 둘 다 모른다
+2. 방향 오차가 벽을 얼마나 옮기는지 계산할 수 있나요?
+어긋남 ≈ 거리 × 각도(rad). 5도 틀리면 5m 앞 벽이 0.436m 옮겨 그려진다
+3. 12교시의 조각을 말할 수 있나요?
+라이다·포즈 → 오도메트리 → 불확실성 → ICP → 점유 격자 → 파티클 필터 → 루프 닫기 → ROS 2
+다음 교시: 로봇의 눈, 라이다를 MuJoCo로 흉내 낸다
+1교시 · 정리 · 복습: 책 11장 들어가며</pre></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">2교시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><pre class="dk-page">2교시 2
+라이다 흉내 내기: 로봇이 보는 세상
+책 11.1절 앞부분
+학습 목표 · 이 교시가 끝나면
+라이다 스캔이 무엇인지(각도마다 거리 하나) 설명할 수 있다
+MuJoCo 레이 캐스팅으로 한 자리에서 스캔을 얻고 손계산과 맞춰 볼 수 있다
+레이 수와 최대 거리가 지도에 주는 영향을 말할 수 있다</pre></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">2교시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><pre class="dk-page">11.1 빛으로 재는 줄자, 라이다
+레이저를 쏘고 돌아오는 시간으로 거리를 잰다
+한 평면 위로 빙글 돌며 잰 거리 묶음 = 스캔
+MuJoCo mj_multiRay: 한 점에서 레이 여러 개를 한 번에,
+닿은 것이 없으면 -1
+로봇은 mocap 몸체: 물리 없이 원하는 포즈로 순간 이동
+10m × 8m 방 · 가운데 섬 · 기둥 넷, 상자 셋 · 초록 원기둥이 로봇
+mujoco.mj_multiRay(모델, 데이터, np.array([x, y, 라이다_높이]), 방향들.ravel(), None, True,
+모델.body(&quot;robot&quot;).id, 기하_번호, 거리, None, 개수, 최대_거리)
+거리[(거리 &lt; 0) | (거리 &gt; 최대_거리)] = np.nan # 닿은 곳이 없으면 -1이 돌아온다
+2교시 · 11.1 2차원 라이다 흉내 내기 · 예제 v3c11/방장면.py (핵심 부분), b02_room_render.py</pre></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">2교시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><pre class="dk-page">11.1 한 바퀴 재 보기
+포즈 = (2.75, 1.5, 0.0) # 섬 아래쪽, +x를 보고 선 로봇
+잡음섞인 = 라이다_스캔(모델, 데이터, 포즈, 생성기, 잡음=0.02)
+구석 = 라이다_스캔(모델, 데이터, (0.5, 7.5, 0.0))
+레이 수: 180 / 간격: 2.0 도
+0도 방향: 참 거리 7.250m, 잰 거리 7.253m
+90도 방향: 참 거리 5.800m, 잰 거리 5.794m
+180도 방향: 참 거리 2.750m, 잰 거리 2.744m
+270도 방향: 참 거리 1.500m, 잰 거리 1.521m
+가장 가까운 것: 1.5 m / 가장 먼 것: 7.623 m
+잡음의 표준편차: 0.0193 m
+구석에서 돌아오지 않은 레이: 11 개
+앞 7.25m = 10 - 2.75 · 뒤 2.75m · 오른쪽 1.5m. 구석에서는 대각선이 8m를 넘어 nan
+2교시 · 11.1 방 장면과 라이다 함수 · 예제 v3c11/b03_one_scan.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">2교시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><pre class="dk-page">직접 실행 15분
+돌리기 전에 예상: 방 구석 (9.5, 0.5)와 방 위쪽 가운데 (5.0, 7.0)에서는 레이가 몇 개 안 돌아올까?
+slab02.py를 돌려 1번 표를 확인한다. 왜 (5.0, 7.0)은 하나도 안 빠질까?
+2번 표: 레이를 90·180·360개로 바꾸면 7m 앞 벽에서 점 사이가 몇 cm 벌어지나?
+cd build-src/vol3/v3c11 &amp;&amp; uv run --project ../../../examples/vol3 python slab02.py
+2교시 · 직접 실행 · 0.2초 · 모듈 파일(방장면.py)은 고치지 않는다</pre></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">2교시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><pre class="dk-page">레이 180개(2도 간격) 라이다가 7m 앞 벽을 봅니다. 벽
+위 이웃한 두 점 사이는 대략 얼마일까요? Q
+가 약 3.5cm 나 약 24cm
+다 약 2m 라 거리와 상관없이 늘 같다
+2교시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">2교시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><pre class="dk-page">2교시 정리
+할 수 있나요?
+1. 스캔이 무엇인지 설명할 수 있나요?
+각도마다 거리 하나. 180개 레이를 2도 간격으로, 8m보다 멀면 nan
+2. 스캔을 손계산과 맞춰 볼 수 있나요?
+(2.75, 1.5)에서 앞 7.25m, 뒤 2.75m, 오른쪽 1.5m. 잡음은 약 2cm
+3. 레이 수가 지도에 주는 영향을 말할 수 있나요?
+점 간격 = 거리 × 각 간격. 7m 앞에서 레이 90개면 49cm, 360개면 12cm
+다음 교시: 로봇 기준 점을 방 기준으로 옮기는 3×3 행렬
+2교시 · 정리 · 복습: 책 11.1절 앞부분</pre></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><pre class="dk-page">3교시 3
+스캔을 방으로 옮기고, 포즈를 잇는다
+책 11.1절 뒷부분 (2장 동차 변환을 평면으로)
+학습 목표 · 이 교시가 끝나면
+평면 포즈 (x, y, θ)를 3×3 행렬로 적고 점을 옮길 수 있다
+로봇 기준 스캔을 방 기준 점 지도로 바꿀 수 있다
+증분을 이어 붙이는 포즈_쌓기(추측 항법)를 손으로 따라갈 수 있다</pre></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><pre class="dk-page">11.1 평면 포즈는 3×3 행렬 하나
+def 포즈_행렬(포즈) -&gt; np.ndarray:
+x, y, 각 = 포즈
+c, s = np.cos(각), np.sin(각)
+return np.array([[c, -s, x],
+[s, c, y],
+[0, 0, 1.0]])
+def 점_옮기기(T, 점들):
+return 점들 @ T[:2, :2].T + T[:2, 2]
+def 포즈_잇기(포즈, 증분):
+return 행렬_포즈(포즈_행렬(포즈) @ 포즈_행렬(증분))
+def 각도_정리(각):
+return (np.asarray(각) + np.pi) % (2 * np.pi) - np.pi
+왼쪽 위 2×2: 회전 (cos, sin) 오른쪽 열: 이동 (x, y)
+T_방_로봇 @ T_로봇_다음: 안쪽 글자가 맞물린다
+3교시 · 11.1 스캔을 방 좌표로 옮기기 · 예제 v3c11/포즈도구.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><pre class="dk-page">11.1 로봇 기준 점을 방 기준으로
+로봇 기준 첫 점: [4.003 0. ] → 방 기준: [4.134 8.001] 섬 너머는 점이 없다 · 먼 곳은 듬성듬성
+3교시 · 11.1 스캔을 방 좌표로 옮기기 · 예제 v3c11/b04_scan_plot.py</pre></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><pre class="dk-page">11.1 포즈를 이어 붙이면 길이 된다
+1m 가고 왼쪽 90도 돌기를 네 번: 네모 한 바퀴
+증분 = [1.0, 0.0, np.deg2rad(90)]
+포즈들 = 포즈_쌓기([0.0, 0.0, 0.0], [증분] * 4)
+번호 x y 방향
+0 0.000 0.000 0도
+1 1.000 0.000 90도
+2 1.000 1.000 180도
+3 0.000 1.000 -90도
+4 0.000 0.000 0도
+회전을 걸음마다 1도씩 더 잡으면 (91도)
+4번 포즈: x 0.035, y -0.034, 방향 4.0도
+상대 포즈: (1, 1, 0도)에서 본 (2, 2, 90도)
+= [1. 1. 1.571] → 앞 1m, 왼쪽 1m, 90도
+작은 틀림이 쌓여서 제자리로 못 돌아온다. 4교시
+오도메트리의 예고
+3교시 · 11.1 포즈_잇기와 상대_포즈 · 실습판 v3c11/slab03.py 출력</pre></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><pre class="dk-page">직접 실행 15분
+판서 예제를 손으로: (1, 1)에서 90도를 보는 로봇의 앞 2m 점은 방의 어디일까?
+slab03.py 1번: (7.6, 6.0, 150도)의 앞 4m 점이 방향 1도·5도 틀리면 어디로 가나?
+2·3번: 네모 한 바퀴를 90도와 91도로 돌아 끝 포즈를 비교한다
+cd build-src/vol3/v3c11 &amp;&amp; uv run --project ../../../examples/vol3 python slab03.py
+3교시 · 직접 실행 · 0.1초</pre></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><pre class="dk-page">로봇이 (1, 1)에서 90도(방의 위쪽)를 보고 섰습니다.
+로봇 앞으로 2m인 점은 방의 어디일까요? Q
+가 (3, 1) 나 (1, 3)
+다 (2, 0) 라 (-1, 1)
+3교시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">3교시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><pre class="dk-page">3교시 정리
+할 수 있나요?
+1. 포즈를 3×3 행렬로 적을 수 있나요?
+왼쪽 위 2×2는 회전(cos, sin), 오른쪽 열은 이동(x, y). T_방_로봇
+2. 스캔을 방 기준 지도로 바꿀 수 있나요?
+점_옮기기(T_방_로봇, 스캔). 가려진 곳은 비고 먼 곳은 듬성하다
+3. 포즈를 이어 붙일 수 있나요?
+포즈_쌓기는 증분을 차례로 곱한다. 걸음마다 1도 틀리면 네 걸음에 4도
+다음 교시: 바퀴로 잰 증분만 믿고 방 한 바퀴를 돌면?
+3교시 · 정리 · 복습: 책 11.1절, 2장 2.8절(동차 변환)</pre></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">4교시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><pre class="dk-page">4교시 4
+바퀴만 믿으면: 오도메트리와 번지는 지도
+책 11.2절
+학습 목표 · 이 교시가 끝나면
+바퀴 오도메트리가 무엇이고 어떤 두 오차(잡음, 치우침)가 있는지 말할
+수 있다
+오도메트리로 쌓은 점 지도가 왜 번지고 돌아가는지 설명할 수 있다
+치우침과 잡음 중 무엇이 더 큰 문제인지 숫자로 보일 수 있다</pre></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">4교시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><pre class="dk-page">11.2 바퀴로 잰 움직임, 오도메트리
+주행데이터.py 값
+곧은 길 한 걸음 0.25m
+모퉁이 반지름 1m 호, 15도씩
+바퀴 잡음 거리 1cm, 방향 0.004rad
+바퀴 치우침 걸음마다 왼쪽 0.004rad
+걸음 / 스캔 84걸음, 참 포즈마다 스캔
+바퀴 엔코더로 이번에 얼마나 가고 돌았는지 재서 위치를 쌓는다. 잡음: 미끄러짐, 울퉁불퉁한 바닥 · 치우침: 두 바퀴 지름이 조금만 달라도
+늘 한쪽으로
+참_포즈들, 바퀴_증분들, 스캔들 = 주행_기록() # 참 포즈는 채점할 때만 쓴다
+바퀴_포즈들 = 포즈_쌓기(참_포즈들[0], 바퀴_증분들) # 잰 증분을 차례로 이어 붙인다(추측 항법)
+4교시 · 11.2 오도메트리만으로 지도 그리기 · 예제 v3c11/주행데이터.py, b05_odom_map.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">4교시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><pre class="dk-page">11.2 번지는 지도
+왼쪽: 참 포즈로 쌓은 점 지도 · 오른쪽: 바퀴 오도메트리로 쌓은 점 지도
+걸음 위치 오차 방향 오차
+21 0.242m 5.8도
+42 0.792m 10.8도
+63 1.255m 16.4도
+84 1.112m 21.0도
+걸음마다 0.23도 치우침이 쌓여 21도: 드리프트
+방향이 0.1rad 틀리면 5m 앞의 벽은 0.5m 어긋난다. 방향 오차가 지도를 더 크게 망가뜨린다
+4교시 · 11.2 번지는 지도 · 예제 v3c11/b05_odom_map.py</pre></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">4교시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><pre class="dk-page">직접 실행 15분
+예상부터: 치우침을 0으로 하면 84걸음 위치 오차는 얼마나 줄까? 두 배(0.008)면?
+slab04.py를 돌려 다섯 줄을 본다. 치우침 0.004와 &#x27;치우침 0, 잡음 4배&#x27; 중 무엇이 더 나쁜가?
+짝과 이야기: 잡음은 왜 천천히 쌓이고 치우침은 왜 빨리 쌓일까?
+cd build-src/vol3/v3c11 &amp;&amp; uv run --project ../../../examples/vol3 python slab04.py
+4교시 · 직접 실행 · 0.3초 · 모듈 파일은 고치지 않고 값만 바꿔 끼운 뒤 되돌린다</pre></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">4교시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><pre class="dk-page">84걸음 뒤 위치 오차가 더 큰 쪽은? (가) 치우침 0, 바퀴
+잡음 4배 (나) 치우침 0.004rad, 잡음은 그대로 Q
+가 잡음 4배 쪽 나 치우침 0.004 쪽
+다 둘이 거의 같다 라 둘 다 0에 가깝다
+4교시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">4교시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><pre class="dk-page">4교시 정리
+할 수 있나요?
+1. 오도메트리의 두 오차를 말할 수 있나요?
+잡음(잴 때마다 흔들림)과 치우침(늘 한쪽으로). 증분을 이어 붙이니 둘 다 쌓인다
+2. 지도가 번지는 까닭을 설명할 수 있나요?
+걸음마다 0.23도 치우침이 84걸음 뒤 21도. 같은 벽이 여러 겹으로, 방이 돌아간다
+3. 무엇이 더 큰 문제인지 숫자로 보일 수 있나요?
+잡음 4배 0.304m &lt; 치우침 0.004 하나 1.112m
+다음 교시: 틀림을 숫자로 다루는 도구, 정규분포와 칼만 필터
+4교시 · 정리 · 복습: 책 11.2절</pre></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><pre class="dk-page">5교시 5
+틀림을 숫자로: 정규분포의 곱과 칼만 필터
+책 8.1절, 8.3절에서 SLAM에 필요한 만큼
+학습 목표 · 이 교시가 끝나면
+두 측정을 정규분포로 적고 곱해서 합치면 더 좁아진다는 것을 보일 수 있다
+칼만 필터의 예측과 갱신, 칼만 이득 K를 말로 설명할 수 있다
+Q와 R이 필터를 빠르게 또는 매끄럽게 만드는 까닭을 말할 수 있다</pre></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><pre class="dk-page">8.1 두 증언을 곱하면
+평균1, 표준편차1 = 10.0, 4.0 # 자이로를 쌓아 짐작
+평균2, 표준편차2 = 16.0, 3.0 # 가속도계로 읽은 피치
+분산 = 1 / (1 / 표준편차1**2 + 1 / 표준편차2**2)
+평균 = 분산 * (평균1 / 표준편차1**2 + 평균2 / 표준편차2**2)
+공식: 평균 13.84도, 표준편차 2.40도
+수치: 평균 13.84도, 표준편차 2.40도
+둘 다 맞을 가능성 = 칸마다 곱하기
+공식과 수치가 같다 → 곱해도 정규분포
+5교시 · 8.1 정규분포를 곱하면 더 좁아진다 · 예제 v3c08/b05_gauss_product.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><pre class="dk-page">8.1 곱한 분포는 더 믿을 만한 쪽으로, 더 좁게
+파랑 자이로 짐작 10±4도 · 주황 가속도계 16±3도 · 검정 곱 13.8±2.4도
+첫째
+가운데 13.84도: 더 믿을 만한 가속도계
+(±3도)에 더 가깝다
+둘째
+표준편차 2.40도: 둘 다보다 좁다
+칼만 필터는 이 그림을 매 순간 되풀이한다: 짐작(예측) × 측정 → 더 좁은 분포 → 다음 순간으로
+5교시 · 8.1 정규분포를 곱하면 더 좁아진다 · 예제 v3c08/b05_gauss_product.py · 그림 gauss_product.png</pre></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><pre class="dk-page">8.3 칼만 필터: 예측하고, 고치고
+1. 예측: 움직임에 대해 아는 것으로 다음 값을 짐작한다. 불확실성 P가
+Q만큼 커진다
+2. 갱신: 측정(분산 R)과 짐작을 앞 장처럼 곱해서 합친다. P가 줄어든다
+K = P / (P + R)
+x = x + K × (z - x)
+P = (1 - K) × P
+칼만 이득 K: 0이면 측정을 무시, 1이면 측정을 그대로. 짐작이 불확실할수록(P 큼)
+측정 쪽으로 많이 옮긴다
+5교시 · 8.3 벽까지의 거리를 재는 로봇</pre></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><pre class="dk-page">8.3 Q: 세상이 변한다고 믿는 정도
+100번째 측정부터 벽이 0.2m 가까워진다면? (로봇이 미끄러져 다가갔다)
+Q | 1cm 안으로 들어오기 | 마지막 40번의 흔들림 | 안정된 K
+0e+00 | 못 들어옴 | - | 0.005
+1e-06 | 56번 만에 | 2.4mm | 0.049
+1e-05 | 24번 만에 | 4.6mm | 0.146
+1e-04 | 6번 만에 | 8.9mm | 0.390
+1e-03 | 3번 만에 | 14.5mm | 0.766
+Q를 작게 Q를 크게
+필터의 믿음 내 예측이 정확하다 세상이 예측과 다르게 변할 수 있다
+칼만 이득 작다(측정을 조금만) 크다(측정을 많이)
+장점 / 단점 매끄럽다 / 변화에 늦다 빨리 따라간다 / 잡음까지 흔들린다
+5교시 · 8.3 Q: 세상이 변한다고 믿는 정도 · 예제 v3c08/b09_q_effect.py (출력)</pre></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><pre class="dk-page">8.3 Q = 0은 고집, Q가 크면 재빠르지만 흔들린다
+● 측정 · 검정 참값 · 노랑 Q = 0 (K 0.005) · 옅은 청록 Q = 10⁻⁶ (56번 만에) · 진한 청록 Q = 10⁻⁴ (6번 만에)
+Q와 R은 센서와 움직임의 성질에서 정하는 물리량이다. 칼만 필터가 보는 것은 둘의 비율
+5교시 · 8.3 Q: 세상이 변한다고 믿는 정도 · b09_q_effect.py와 같은 측정·설정으로 그린 그림</pre></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><pre class="dk-page">직접 실행 15분
+예상부터: 가속도계를 ±1도로 믿으면 곱한 평균은 어디로? ±12도로 못 믿으면?
+slab05.py 1번 표로 확인한다. 표준편차가 같으면(±4도) 평균은 딱 가운데일까?
+2·3번: Q 세 가지로 따라잡는 속도를 보고, R을 4배로 믿으면 K가 어떻게 되는지 본다
+cd build-src/vol3/v3c11 &amp;&amp; uv run --project ../../../examples/vol3 python slab05.py
+5교시 · 직접 실행 · 0.1초</pre></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><pre class="dk-page">자이로 짐작 10도(±4도)와 가속도계 16도(±12도)를
+곱해 합치면, 평균은 대략 어디일까요? Q
+가 약 10.6도 나 13도(딱 가운데)
+다 약 15.4도 라 16도보다 크다
+5교시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">5교시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><pre class="dk-page">5교시 정리
+할 수 있나요?
+1. 두 측정을 곱해 합칠 수 있나요?
+분산의 역수가 믿음. 10±4와 16±3을 합치면 13.84±2.40, 둘보다 좁다
+2. 예측과 갱신을 말로 설명할 수 있나요?
+예측하면 P가 Q만큼 부풀고, 측정과 곱하면 줄어든다. K는 0~1의 믿음 비율
+3. Q와 R의 손잡이를 말할 수 있나요?
+Q 크게: 빠르지만 흔들림. Q = 0: 고집. 필터가 보는 것은 Q와 R의 비율
+다음 교시: 2차원 로봇에서 불확실성은 타원이 되고, 회전 때문에 휜다
+5교시 · 정리 · 복습: 책 8.1절, 8.3절</pre></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><pre class="dk-page">6교시 6
+불확실성의 모양: 타원, 바나나, 각도
+책 8.5 ~ 8.7절에서 SLAM에 필요한 만큼
+학습 목표 · 이 교시가 끝나면
+평면 로봇의 불확실성이 예측에서 부풀고 측정에서 줄어드는 타원임을 말할
+수 있다
+방향을 많이 모르면 분포가 바나나처럼 휘고, 그때 곧은 타원(EKF)이
+틀린다는 것을 보일 수 있다
+각도를 뺄 때 왜 감싸야 하는지 설명할 수 있다</pre></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><pre class="dk-page">8.5 예측하면 부풀고, 표지를 보면 줄어든다
+파랑 예측만(2σ, 1초마다) · 빨강 표지 본 뒤(2σ)
+5초 예측 뒤: 위치 표준편차 축
+[0.024 0.068]m, 방향 표준편차 1.77도,
+실제 오차 0.056m
+혁신: 거리 -0.004m, 방향 -2.11도
+갱신 뒤: 위치 표준편차 축
+[0.021 0.031]m, 방향 표준편차 0.89도,
+실제 오차 0.031m
+타원이 진행 방향의 옆으로 길쭉해진다
+표지 한 번에 긴 축 0.068 → 0.031m
+6교시 · 8.5 예측하면 부풀고, 표지를 보면 줄어든다 · 예제 v3c08/b14_ekf_ellipse.py (출력 줄을 접음)</pre></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><pre class="dk-page">8.6 직선 근사가 무너질 때: 세 가지로 옮겨 보기
+# 방향을 잘 모르는(표준편차 30도) 로봇이 앞으로 1m 간다
+P = np.diag([0.02**2, 0.02**2, np.deg2rad(30) ** 2])
+# (1) 점 5000개를 뽑아 하나하나 옮긴다(파티클 필터의 방식)
+옮긴_점 = np.array([움직이기(p, 1.0, 0.0) for p in 생성기.multivariate_normal(평균, P, 5000)])
+# (2) EKF: 평균은 그대로 옮기고, 공분산은 야코비안으로 옮긴다
+F, _ = 움직임_야코비안(평균, 1.0, 0.0)
+# (3) UKF의 방식: 대표 점(시그마 점)만 옮긴 뒤 평균과 공분산을 다시 잰다
+| 평균 x | x 표준편차 | y 표준편차
+점 5000개 | 0.870m | 0.175m | 0.463m
+EKF | 1.000m | 0.020m | 0.524m
+시그마 점 | 0.872m | 0.182m | 0.455m
+EKF: 평균도 퍼짐도 틀리고 자신만만
+시그마 점 6개로 실제와 거의 같다
+6교시 · 8.6 EKF의 직선 근사가 무너질 때 · 예제 v3c08/b15_banana.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><pre class="dk-page">8.6 휜 바나나에 곧은 타원을 대면
+회색 점 5000개(실제 분포) · 파랑 EKF 2σ · 빨강 시그마 점 2σ
+모두 반지름 1m 원 위
+방향만 달라서 점들이 휜 바나나가 된다
+EKF
+x = 1에 세로로 가는 타원. 바나나를 벗어난다
+점 여러 개
+모양 그대로 들고 다닌다: 파티클 필터(10교시)
+6교시 · 8.6 EKF의 직선 근사가 무너질 때 · 예제 v3c08/b15_banana.py · 그림 banana.png</pre></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><pre class="dk-page">8.7 각도 감싸기를 잊으면
+예상한 방향 +179.1도, 잰 방향 -179.5도
+감싸기 X: 방향 혁신 -358.6도 → 고친 방향 -145.5도, 위치 (-0.03, -1.71)m
+감싸기 O: 방향 혁신 +1.4도 → 고친 방향 -0.8도, 위치 (-0.00, +0.01)m
+실제 차이 1.4도 때문에 로봇이 1.7m 순간 이동. 표지가 뒤쪽 ±180도 근처일 때만
+나타난다
+def 각도_정리(각): # 포즈도구.py: -180도 ~ 180도로 접는다
+return (np.asarray(각) + np.pi) % (2 * np.pi) - np.pi
+혁신[1] = 각도_정리(z[1] - 예상[1]) # 각도를 빼는 곳마다 습관처럼 감싼다
+6교시 · 8.7 각도 감싸기를 잊으면 · 예제 v3c08/b17_angle_wrap.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><pre class="dk-page">직접 실행 15분
+예상부터: 방향 표준편차가 5도면 EKF는 맞을까? 60도면 점들의 평균 x는 어디까지 줄어들까?
+slab06.py 1번 표: 5·15·30·60도에서 점들과 EKF의 평균 x, x 표준편차를 비교한다
+2번: 179.1도와 -179.5도, 350도와 -10도를 그냥 빼기와 각도_정리로 비교한다
+cd build-src/vol3/v3c11 &amp;&amp; uv run --project ../../../examples/vol3 python slab06.py
+6교시 · 직접 실행 · 0.3초</pre></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><pre class="dk-page">방향을 표준편차 60도나 모르는 로봇이 앞으로 1m
+갑니다. 실제로 있을 곳들의 평균 x는 대략? Q
+가 1.0m (EKF가 말하는 값) 나 약 0.87m
+다 약 0.58m 라 0m
+6교시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><pre class="dk-page">6교시 정리
+할 수 있나요?
+1. 타원이 부풀고 줄어드는 까닭을 말할 수 있나요?
+예측만 하면 옆으로 길쭉하게 부풀고, 표지 한 번에 긴 축 0.068 → 0.031m
+2. 바나나와 EKF의 한계를 보일 수 있나요?
+방향 30도를 모르면 실제 평균 x 0.870m, EKF는 1.000m에 자신만만
+3. 각도를 감싸서 뺄 수 있나요?
+179.1도와 -179.5도의 차는 -358.6도가 아니라 1.4도. 각도_정리
+2일차: 이 틀림들을 라이다로 고친다 · ICP부터
+6교시 · 정리 · 복습: 책 8.5 ~ 8.7절</pre></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 45</span><span class="dk-tag">6교시</span><span class="dk-pn"><a href="#p44">이전 쪽</a></span></div><pre class="dk-page">1일차 마무리: 무엇이 틀어지나
+교시 본 것 기억할 숫자
+1 위치가 틀리면 지도가 틀린다 5도 틀림 → 5m 앞 벽 0.44m
+2 라이다 스캔은 각도마다 거리 하나 180개, 2도, 8m 넘으면 nan
+3 포즈는 3×3 행렬, 증분을 잇는다 걸음마다 1도 → 네 걸음 4도
+4 바퀴만 믿으면 지도가 번진다 84걸음 21도, 1.112m
+5 믿을 만한 쪽에 끌리고, 좁아진다 13.84 ± 2.40도
+6 회전 때문에 휘고, 각도는 감싼다 EKF 1.000 vs 실제 0.870m
+2일차 준비: 12교시에 Docker로 ROS 2 이미지(python-book-ros:lyrical-slam)를 쓴다. 오늘 집에서 이미지를 미리 만들어 오면 내일
+기다리지 않는다
+1일차 끝 · 다음: 2일차 7~12교시, 어떻게 고치나</pre></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 SLAM 12교시 1일차 (1~6교시).pdf(10,910,436바이트, 2026-12-11 10:11 저장, sha256 3f517dba75ac3880…)입니다.</p><p>글은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.</p><p>교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The slide pictures are optional: a copy of the site without them shows the text of each page in their place.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/slam12a","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":null,"deck":"slam12a","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

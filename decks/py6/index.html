@@ -1,0 +1,1350 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>파이썬 기초 6: 함수 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-compare .fig3d-title,.dk-compare .fig3d-caption{display:none}
+.dk-move{margin:10px 0 0;font-size:14px}
+.dk-move b{font-weight:600;margin-right:6px}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+/* A view of the 3D kit is taller than the slide beside it: the slide stays in sight while the reader works on it. */
+@media(min-width:821px){.dk-compare:not(.is-expanded):has(.fig3d) .dk-original{position:sticky;top:calc(var(--dk-bar-h,58px) + 10px)}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/py6"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>파이썬 기초 6: 함수 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/py5/index.html" aria-label="이전 · 파이썬 기초 5: 제어문(조건문과 반복문)" title="이전 · 파이썬 기초 5: 제어문(조건문과 반복문)"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-py6" data-site-key="index" data-site-path="index.html#deck-py6" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/py7/index.html" aria-label="다음 · 파이썬 기초 7: 알고리즘(Big-O, BFS와 DFS, A*)" title="다음 · 파이썬 기초 7: 알고리즘(Big-O, BFS와 DFS, A*)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks4/index.html" data-site-key="notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>파이썬 기초 6: 함수</h1><p class="dk-lede">교안 파일 6.함수.pptx.pdf의 96쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>6.함수.pptx.pdf</code></dd><dt>쪽 수</dt><dd>96쪽</dd><dt>파일 저장</dt><dd>2026-10-01 14:26</dd><dt>수업</dt><dd>수업 기록 없음</dd><dt>세 도구</dt><dd>96쪽 가운데 pdftotext는 95쪽, Ghostscript는 96쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>글이 짧은 쪽</dt><dd>96쪽 가운데 29쪽은 빈칸을 빼고 40자가 안 됩니다.</dd><dt>개인 정보</dt><dd>연락처 3곳은 옮기지 않고 생략 표시를 넣었습니다.</dd></dl><p class="dk-note">2026년 9~10월 파이썬 과정의 교안입니다. 학습자의 실습 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. 쪽 그림 없이 세 도구(PDFium, pdftotext, Ghostscript)가 찾은 글만 고치지 않고 옮겼습니다. 대부분의 쪽은 코드 화면 같은 그림으로 내용을 보여 주어서, 그 안의 글은 도구가 읽지 못합니다. 함수 만들기와 인자, 중첩 함수와 클로저(closure), 전역 변수와 이름공간, 데코레이터, 재귀, 내장 함수, 제너레이터, 람다를 다룹니다. 교안에 적힌 연락처는 옮기지 않았습니다.</p><p class="dk-back"><a href="../../index.html#deck-py6">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="96" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><p class="dk-plain">아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.</p>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><pre class="dk-page">PROGRAMMING
+파이썬
+From numbers to AI</pre></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><pre class="dk-page">모르는건 당연한거지만, 모르는채로 있는건 선택이지요 질문하는 과정에서 깨닫기도 합니다
+질문있나요?
+(초대 링크 생략)
+(전자우편 주소 생략) 또는 (전자우편 주소 생략)</pre></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><pre class="dk-page">Function
+파이썬 기초
+함수</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><pre class="dk-page">함수</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><pre class="dk-page">함수로 원하는 기능을 구현
+내장 함수와 외장 함수를 활용하고, 원하는 걸 찾
+아 쓸 수 있게</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><pre class="dk-page">what_is_function
+코드를 재사용하고, 가독성을 높임</pre></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><pre class="dk-page">입력을 받아 정해진 동작(기능)을 수행해 결과를 출력
+Ex) 화씨 온도를 섭씨 온도로 바꾸는 코드
+입력: 화씨 온도/ 동작: 화씨 섭씨 변환/ 출력: 섭씨 온도
+→ 이 때 동작을 정의 하고 이름붙이는 것
+Function of Python
+함수란?</pre></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><pre class="dk-page">“매번 온도 변환할 때마다 식을 써줄 것이냐,
+만들어 둔 함수에 값만 넣을 것이냐”
+Function of Python
+왜 함수를 쓰는가?
+⋯
+가독성 떨어짐, 생산성 떨어짐!
+여러 번 사용할 기능을 패키징</pre></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+함수란?</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+함수 만들기
+def → 예약어 함수 정의가 시작될 것임을 나타낸다.
+func → 함수 이름
+() → 괄호 사이에 입력변수(매개변수)들을 넣을 수 있다. 아무것도 넣지 않아도 상관없다.
+: →함수명 정의가 끝났음
+return →함수가 반환할것을 정하고 종료.
+(snake_case: 함수명으로 영어(소문자 권장), 숫자, _(underscore)의 조합으로 작성한다)
+return X
+--- code ---
+def func():</pre></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><pre class="dk-page">키워드 인자: 각 매개변수의 값을 직접 지정
+인자의 값을 정의하는 두 가지 방법
+위치 인자 : 각 인자를 순서대로 매개 변수와 연결
+Function of Python
+함수 만들기
+(단, 두 가지 방법을 같이 쓸 수 없다)</pre></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><pre class="dk-page">이름은 보기만 해도 어떤 함수 혹은 변수인지를
+알 수 있게 짓는 게 좋다
+변수에 직접 값을 넣어줄 수도 있다
+Function of Python
+함수 만들기</pre></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><pre class="dk-page">매개변수의 기본 값을 정할 수 있다
+함수를 정의할 때 매개변수의 기본 값을 정의
+(가장 뒤에 위치한 매개변수부터 차례대로 정의)
+인자로 해당 매개변수의 값을 주지 않으면 기본 값을 사용
+Function of Python
+함수 만들기
+(1+2+3, 1-2-3)
+(1+2+4, 1-2-4)</pre></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+매개변수와 인자
+함수는 인자를 받아 매개변수에 전달을 해주고, 함수 안에서 매개변수를 사용합니다.
+인자
+매개변수</pre></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+return
+함수가 끝나면 결과값을 반환할 수 있다.
+return 예약어로 끝나지 않더라도, 자동적으로 None을 반환함
+반환값을 받아서 변수에 담지 않아도 괜찮다.
+Return가 없어도 함수는 에러 없이 돌아가고, None을 반환했다
++ =
+return
+인자
+인자
+반환값</pre></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><pre class="dk-page">return을 하면 함수가 즉각 종료된다.
+예시: for문이 처음 한 번만 돌고 끝나버렸다
+이러한 성질을 활용해 반복문을 탈출하는
+용도로 return을 사용할 수도 있다.
+Function of Python
+return</pre></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+return</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><pre class="dk-page">함수를 만들면 들여쓰기 후 코드를 작성하면 됩니다.
+함수명() 로 함수를 호출 할 수 있습니다.
+Function of Python
+함수 호출
+함수는 정의 전에 호출 할 수 없습니다.</pre></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+함수 만들기
+익숙한 구구단을 함수로
+구구단 n단이 필요할 때마다 gugudan(n) 한 줄 칠 것인가 반복문을 일일이 써줄 것인가
+구구단을 2번 정도 입력할 것이라면 그냥 반복문을 쳐라, 하지만 끝도 없이 써야 한다면?</pre></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><pre class="dk-page">print 결과를 한 칸 띄우고 출력하고 싶다면?
+Function of Python
+함수 만들기</pre></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+함수 만들기
+print 결과를 한 칸 띄우고 출력하고 싶다면?
+원래는?
+print도 함수! 여러 매개 변수가 있고 매개 변수 end는 ‘\n’가 default값으로 설정</pre></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+함수 만들기
+타입 힌트: 뭘 넣어야 하고 뭐가 나오는지
+예시: 입력도 출력도 str
+강제성은 없다
+타입 힌트 확인 가능</pre></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><pre class="dk-page">함수는 여러 개의 값을 반환 할 수 있다?
+실제로는 하나의 tuple 로 return
+Function of Python
+함수 만들기</pre></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+함수 만들기
+*를 이용해 여러 개 받을 인자를 선택할 수도 있다
+위치 인자가 *를 만나면 그 이후의 위치 인자
+들은 모두 하나의 tuple로 관리
+키워드 인자의 경우 *가 아닌 **을 통해 packing</pre></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><pre class="dk-page">하나의 매개변수에 대응하는 인자를 여러 개 쓸 수 있음 (packing)
+tuple, set, list, dict 를 unpacking 하여 넣을 수도 있음
+매개 변수 앞에 * 또는 **를 붙여서 지시
+*을 쓰면 tuple 로 packing 되고 **을 쓰면 dict 로 packing 된다
+Function of Python
+함수 만들기</pre></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><pre class="dk-page">Unpacking
+list, set, tuple, dict 타입의 객체를 해체하여 모든 원소를 꺼냄
+(해당 타입의 인자 앞에 *을 붙임)
+dict 객체의 경우 unpacking 하여
+*가 붙은 매개변수에 인자로 넣으면 key만 packing 되고
+**가 붙은 매개변수에 인자로 넣으면 다시 dict 로 packing 된다
+Function of Python
+함수 만들기</pre></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><pre class="dk-page">일반 매개변수, * 가 붙은 인자, **가 붙은 인자를 같이 쓸 때는 순서대로 써야한다.
+Function of Python
+함수 만들기</pre></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><pre class="dk-page">중첩함수와 클로져
+first-class citizen</pre></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><pre class="dk-page">nested function
+중첩함수
+outer function
+inner function
+내부 함수는 외부함수의 메모리를 복사하여 가짐.
+외부 함수의 변수나 매개변수에 접근해서 사용이 가능
+LEGB 규칙 중 E인 enclosed에 해당
+외부 함수는 내부 함수에 접근할 수 없습니다.</pre></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><pre class="dk-page">함수 내부에 정의된 함수
+바깥 함수의 변수에 접근 가능
+바깥 함수의 지역 변수 사용 가능
+보통 클로저 생성의 기반이 됨
+정의:
+특징:
+nested function
+중첩함수
+inner() 함수는 outer()의 지역 변수 x에 접근할 수 있음</pre></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><pre class="dk-page">closure
+클로저
+바깥 함수의 변수를 참조하는 내부 함수
+바깥 함수가 종료된 이후에도 변수에 접근 가능
+중첩 함수일 것
+바깥 함수의 변수를 참조할 것
+바깥 함수가 종료되어도 내부 함수가 반환되어 존재할 것
+정의:
+조건:
+outer()는 종료되었지만 x = 10은 inner() 안에서 살아있음
+inner()는 x에 대한 참조를 유지</pre></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><pre class="dk-page">closure
+클로저
+make_counter() 실행 후 count는 계속 유지됨
+함수가 상태를 기억하는 상태 유지 함수(stateful function)로 활용됨
+상태 유지 가능
+캡슐화 효과
+콜백 함수, 데코레이터 구현에 자주 사용
+너무 많은 상태 유지 시 복잡도 증가
+메모리 누수 위험 (참조 순환)
+장점:
+주의점:</pre></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><p class="dk-short">세 도구가 이 쪽에서 찾은 글이 없습니다. 이 쪽의 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><pre class="dk-page">f.__code__.co_freevars → 클로저에서 외부 스코프에서 가져온 변수들
+f.__closure__ → 그 변수들의 실제 값
+f.__code__.co_varnames → 함수 내부 변수 목록</pre></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><pre class="dk-page">global 변수를 사용하고 싶지 않을 때
+global변수를 사용하지 않고, nonlocal 변수를 사용하여 유사한 동작을 구현할 수 있습니다. 또한 nonlocal 변수
+를 사용하게 되면 데이터를 숨길 수 있기 때문에 일부 정보를 은닉할 수 있게 됩니다.
+클래스를 사용하지 않기 위해
+경우에 따라 모든 로직에 대해 클래스화 하여 멤버 함수를 만들어서 사용하는 것이 비효율적일 수 있습니다. 다루는
+변수와 함수가 많지 않은 경우, 클로저로 구현하는 것이 효율적일 수 있습니다.
+데코레이터(Decorator)를 사용하기 위해
+클로저 왜 쓰는가!!!</pre></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><pre class="dk-page">binding
+LEGB 규칙</pre></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+전역변수
+어디서든 호출이 가능한 변수
+메인코드에 작성하면 전역 변수
+함수안에서도 호출 가능</pre></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+지역변수
+특정 범위에서만 호출이 가능한 변수
+함수 안에서 정의하고 호출하는 변수
+함수 밖에서 호출하려고 하면 오류 발생
+함수 안에서 정의한 변수는 함수 안에서만 사용이 가능하고, 밖으로 나오면 변수가 사라진다.</pre></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+특징
+함수 안에서 변수를 호출 할 때 변수명이 같다면 지역 변수를 우선적으로 호출함
+함수 밖으로 나오면 지역변수 a는 사라졌으므로 전역변수 a를 호출
+함수 안에서 똑같은 변수명을 호출하면 지역변수를 우선적으로 선택
+(매개변수도 지역변수!)</pre></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+전역 변수 vs 지역 변수
+코드의 모든 곳(전역)에서
+접근 할 수 있다.
+전역 변수
+코드의 일부분(지역)에서
+접근 할 수 있다.
+지역을 벗어나면 사라진다.
+지역 변수
+변수의 생존 범위를 알지 못하면, 오류 발생</pre></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+Global 키워드
+전역 변수를 함수 안에서 변경하려고 하면
+오류 발생
+함수 안에서 사용하는 변수가 지역변수가 아닌 전역 변수라는 것을 알려주어야 한다.
+지역변수 ‘a’ 가 정의전에 사용되었습니다.</pre></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+Global 키워드
+함수 안에서 a는 전역변수 a를 사용한다는 선언
+전역 변수를 사용했기 때문에 함수안에서 변경된 값이 반영된다.
+20
+20
+출력</pre></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+스코프
+변수의 접근 범위
+함수의 안에서 정의된 변수는 어디까지 쓸 수 있을까?
+전역 변수와 지역 변수 - 네임스페이스</pre></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><pre class="dk-page">밖에서 안을 볼 수 없다
+안에서는 밖을 볼 수 있다</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><pre class="dk-page">출력결과 출력결과
+먼저 Local(inner) 범위에서 찾고,
+없으면 Enclosing(outer) 범위에서 찾고,
+그래도 없으면 Global, 마지막으로 Built-in까지 찾아감</pre></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><pre class="dk-page">현재 함수 안에서 전역(global) 변수에 접근 또는 수정할 때 사용
+기본적으로 함수 내부에서 변수에 값을 할당하면 Local로 간주되므로,
+전역 변수로 수정하려면 global을 명시해야 함
+global</pre></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><pre class="dk-page">nonlocal
+중첩함수 내부에서 바깥(Enclosing) 함수의 변수를 수정할 때 사용
+nonlocal 없이는 바깥 변수는 읽기만 가능하고, 쓰면 새로운 지역변수가 생김
+nonlocal은 LEGB의 E(Enclosing) 범위의 바인딩을 명시적으로 수정함
+nonlocal이 빠지면, 에러남
+읽기는 되지만 쓸수 없어!
+쓰려면 새 변수로 지정하고 써야지</pre></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><p class="dk-short">세 도구가 이 쪽에서 찾은 글이 없습니다. 이 쪽의 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><p class="dk-short">세 도구가 이 쪽에서 찾은 글이 없습니다. 이 쪽의 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><pre class="dk-page">namespace
+globals(), locals()</pre></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+네임스페이스와 변수의 범위
+변수와 그 값은 dict 의 key와 value의 형태로 네임스페이스에 저장
+전역 변수는 ‘global’ 라는 이름의 네임스페이스에 등록
+‘global’ 네임스페이스에 있는 모든 변수의 ‘이름: 값’을 반환하는 함수 ‘globals’
+전역 변수 a=1 을 선언한 뒤의 globals 함수의 출력 결과
+{‘__name__’: ‘__main__’,
+#이외 현재 시스템에 관한 전역 변수들
+&#x27;a&#x27;: 1}
+a에 1이라는 값이 저장되어 있는 걸 확인할 수 있다.</pre></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+네임스페이스와 변수의 범위
+함수는 전역과는 다른 별도의 네임스페이스를 가지고 있다
+함수를 선언하고 그 함수 안에 변수들을 선언한 뒤 globals 함수를 사용해 봐도 함수 내용 전체가
+namespace에 들어가 있을 뿐
+실행 후 추가된 걸 확인해 보면…
+＂def local_check():\n a = 1\n b = ＇CM＇\n\nprint(globals())＂
+a와 b가 추가되지 않았다. 함수 전체가 한 덩어리로 들어가 있을 뿐</pre></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+네임스페이스와 변수의 범위
+locals 함수를 함수 내부에서 실행해 보자
+a라는 변수에 값 1이, b라는 변수에 값 ‘CM’이 잘 저장되어 있는 걸 볼 수 있다.</pre></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><pre class="dk-page">decorator
+고수처럼 보이는 가장 쉬운 방법</pre></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><pre class="dk-page">decorator
+데코레이터
+데코레이터는 기존 함수를 수정하지 않고, 기능을 추가할 수 있는 함수
+함수를 인자로 받아, 새로운 함수로 반환함
+@decorator_name 문법을 사용해 간결하게 적용 가능
+@decorator는 사실
+decorator(func)을 적용해주는 문법
+정의:
+특징:
+1급시민: func을 전달.
+@로 함수를 감싸는 것
+@없이도 동작함</pre></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><pre class="dk-page">decorator
+데코레이터
+여러 데코레이터를 겹쳐서 사용 가능
+실행 순서는 아래 → 위로 적용됨</pre></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><pre class="dk-page">recursive functions
+의논할 의</pre></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+재귀
+함수안에서 다시 재귀하여 함수 실행
+return
+return
+return
+return
+func
+func
+func
+func
+재귀에는 한도가 있다.</pre></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+재귀
+피보나치 수열
+안 쓰고 만들 수 있다면 그렇게 하자</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><a class="dk-no" href="#p60">60쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><pre class="dk-page">Function of Python</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><pre class="dk-page">Function of Python</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p62"><div class="dk-head"><a class="dk-no" href="#p62">62쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><pre class="dk-page">불변객체-가변객체
+call by reference in function</pre></li>
+<li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><pre class="dk-page">가변 객체(mutable)는 함수의 인자로 입력되었을 때 함수
+내부에서 이루어진 변형이 외부에도 적용
+불변 객체(immutable)은 해당x – “불변”!
+가변 객체를 수정하지 않고 재할당 할 경우에는 외부에 영향x
+인자가 함수 내부에서 다른 주소의 값을 할당 받았기 때문
+따라서 변수 주소의 데이터는 변경되지 않는다.
+deepcopy에 대해 떠올려 보자
+Function of Python
+가변객체와 불변객체가 여기서 또?!
+출력 1 [1, 1]</pre></li>
+<li class="dk-slide" id="p64"><div class="dk-head"><a class="dk-no" href="#p64">64쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+값에 의한 호출 vs 참조에 의한 호출
+변수를 복제하여 함수 안에서 사용
+복제된 값이기 때문에 인자는 변화가 없음
+변수가 차지하는 메모리 공간이 작은 경우 사
+용됨
+값에 의한 호출
+변수가 함수로 전달되어 사용
+전달된 값이기 때문에 함수 안에서
+매개변수의 값이 변하면 인자도 변화함
+변수가 차지하는 메모리 공간이 큰 경우
+사용됨
+참조에 의한 호출</pre></li>
+<li class="dk-slide" id="p65"><div class="dk-head"><a class="dk-no" href="#p65">65쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+변수 안에 있는 값을 복사하여 사용하기 때문에 변수의 id가 다르다.
+함수가 끝나도 인자의 값은 바뀌지 않는다.
+값에 의한 호출
+출력</pre></li>
+<li class="dk-slide" id="p66"><div class="dk-head"><a class="dk-no" href="#p66">66쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p65">이전 쪽</a><a href="#p67">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+참조에 의한 호출
+출력
+인자를 그대로 함수 안에서 사용하기 때문에 변수의 id가 같다.
+함수가 끝나도 인자의 값이 변경된 상태 그대로</pre></li>
+<li class="dk-slide" id="p67"><div class="dk-head"><a class="dk-no" href="#p67">67쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p66">이전 쪽</a><a href="#p68">다음 쪽</a></span></div><pre class="dk-page">변수를 복제 한다는 것은 메모리를 사용한다는 것
+정수를 담고 있는 길이가 100인 리스트를 상상해본다면, 이 리스트 하나를 인자로 넘겨주는 것은 정수형 인자를
+100개 넘기는 것과 비슷하다. 또한 리스트는 늘어나기도, 줄어들기도 한다.
+메모리 관리 차원이나 실행속도에서 크기가 큰 자료형을 복제한다는 것은 비효율적.
+→ 참조라는 개념이 필요
+Function of Python
+참조에 의한 호출 사용 이유</pre></li>
+<li class="dk-slide" id="p68"><div class="dk-head"><a class="dk-no" href="#p68">68쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p67">이전 쪽</a><a href="#p69">다음 쪽</a></span></div><pre class="dk-page">메모리는 주소와 값으로 이루어져 있다.
+우리가 변수를 쓰는 것은 주소 x번지에서 값을 불러오는
+것이다.
+값에 의한 호출은 인자의 값을 받아서 매개변수에 복사
+해서 넣어주는 것
+복사하는 값이 크다면, 비효율적
+주소를 전달해주는 개념이 필요
+Function of Python
+참조에 의한 호출 사용 이유
+1
+2
+3
+4
+5
+6
+13123
+“text”
+[1, 2, 3, 4, 5]
+object
+1.42
+[“asdf”, “text”, 123]
+주소 값
+메모리에 할당되는 크기
+이해를 돕기 위한 그림
+똑같은 방식으로 동작하지는 않는다.</pre></li>
+<li class="dk-slide" id="p69"><div class="dk-head"><a class="dk-no" href="#p69">69쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><pre class="dk-page">크기가 큰 자료형은 주소를 넘기고, 함수에서
+그 주소를 이용해 호출
+인자 자체를 쓰는 것과 동일하기 때문에
+함수 밖으로 나왔을 때도 인자는 변경되어 있다.
+Function of Python
+참조에 의한 호출 사용 이유
+6 [“asdf”, “text”, 123]
+주소 값</pre></li>
+<li class="dk-slide" id="p70"><div class="dk-head"><a class="dk-no" href="#p70">70쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><pre class="dk-page">built-in functions
+기본 함수들</pre></li>
+<li class="dk-slide" id="p71"><div class="dk-head"><a class="dk-no" href="#p71">71쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p70">이전 쪽</a><a href="#p72">다음 쪽</a></span></div><pre class="dk-page">eval, exec, hash, map, filter, reversed, slice, sorted,
+len, iter, next , enumerate, range, zip
+divmod, abs, sum, max, min, pow, round, all, any,
+ascii, bin, bool, bytes, bytearray, chr, dict,
+frozenset, float, hex, int, list, object, oct, ord,
+set, typle, str,
+memoryview, breakpoint,
+aiter, anext,
+print, input, id, type,
+property, repr,
+setattr, getattr,
+isinstacne, issubclass, callable,
+globals, locals, vars, super, staticmethod
+Built-in functions
+Built-in Functions</pre></li>
+<li class="dk-slide" id="p72"><div class="dk-head"><a class="dk-no" href="#p72">72쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p71">이전 쪽</a><a href="#p73">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+import 없이 쓸 수 있는
+함수들이다
+print, bool, help, len,
+locals, globals 등
+모두 built-in function들
+내장함수</pre></li>
+<li class="dk-slide" id="p73"><div class="dk-head"><a class="dk-no" href="#p73">73쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p72">이전 쪽</a><a href="#p74">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+divmod, abs, sum, max, min, pow, round
+내장함수</pre></li>
+<li class="dk-slide" id="p74"><div class="dk-head"><a class="dk-no" href="#p74">74쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+bin, hex, oct, bytes, bytearray,
+ascii, chr, ord
+bool, float, int, str,
+list, dict, set,
+tuple, frozenset,
+내장함수</pre></li>
+<li class="dk-slide" id="p75"><div class="dk-head"><a class="dk-no" href="#p75">75쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p74">이전 쪽</a><a href="#p76">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+object: 파이썬 내장 함수 중 하나로, 최초의 빈 객체를 생성
+내장함수
+이 객체는 아무 속성도, 메서드도 직접 정의되어 있지 않음.
+하지만 ==, !=, __str__, __repr__, __hash__ 등의 기본 동작을 가지고 있음
+원래는 object를 상속하여 만들어졌으나,
+Python 3부터는 적지 않음</pre></li>
+<li class="dk-slide" id="p76"><div class="dk-head"><a class="dk-no" href="#p76">76쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+all, any
+내장함수</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p77"><div class="dk-head"><a class="dk-no" href="#p77">77쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p76">이전 쪽</a><a href="#p78">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+eval, exec
+내장함수</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p78"><div class="dk-head"><a class="dk-no" href="#p78">78쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p77">이전 쪽</a><a href="#p79">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+property, repr,setattr, getattr, isinstacne, issubclass, callable,
+staticmethod
+내장함수
+globals, locals, vars, super</pre></li>
+<li class="dk-slide" id="p79"><div class="dk-head"><a class="dk-no" href="#p79">79쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+vars, super
+내장함수</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p80"><div class="dk-head"><a class="dk-no" href="#p80">80쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p79">이전 쪽</a><a href="#p81">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+globals, locals
+내장함수
+전역 네임스페이스 딕셔너리 반환
+현재 모듈 수준(전역)의 변수들을 딕셔너리로 반환
+globals()[&#x27;변수명&#x27;] 형태로 접근하거나 수정 가능
+현재 지역 네임스페이스 딕셔너리 반환
+함수 내에서 호출하면 해당 지역 변수들의 딕셔너리 반환
+전역에서 호출하면 globals()와 동일</pre></li>
+<li class="dk-slide" id="p81"><div class="dk-head"><a class="dk-no" href="#p81">81쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p80">이전 쪽</a><a href="#p82">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+hash,
+내장함수
+길이가 다른 불변객체를
+int값으로 변환해줌.
+index처럼</pre></li>
+<li class="dk-slide" id="p82"><div class="dk-head"><a class="dk-no" href="#p82">82쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p81">이전 쪽</a><a href="#p83">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+print, input, id, type,
+내장함수</pre></li>
+<li class="dk-slide" id="p83"><div class="dk-head"><a class="dk-no" href="#p83">83쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p82">이전 쪽</a><a href="#p84">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+iter, next, len, enumerate, range, zip
+내장함수</pre></li>
+<li class="dk-slide" id="p84"><div class="dk-head"><a class="dk-no" href="#p84">84쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p83">이전 쪽</a><a href="#p85">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+map, filter, reversed, slice, sorted,
+내장함수</pre></li>
+<li class="dk-slide" id="p85"><div class="dk-head"><a class="dk-no" href="#p85">85쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p84">이전 쪽</a><a href="#p86">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+enumerate – dict와 반복문과 함께
+내장함수</pre></li>
+<li class="dk-slide" id="p86"><div class="dk-head"><a class="dk-no" href="#p86">86쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p85">이전 쪽</a><a href="#p87">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+zip – 두 input의 길이가 같을 때 한 번에 for로 search
+내장함수</pre></li>
+<li class="dk-slide" id="p87"><div class="dk-head"><a class="dk-no" href="#p87">87쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p86">이전 쪽</a><a href="#p88">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+sorted
+– list, tuple 등 iterable한 변수와 함께 사용
+입력을 정렬(sort) 해줌
+결과 값(return)은 list
+기본적으로 오름차순 정렬
+Key를 통해 정렬 방식 커스텀 가능
+내장함수</pre></li>
+<li class="dk-slide" id="p88"><div class="dk-head"><a class="dk-no" href="#p88">88쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p87">이전 쪽</a><a href="#p89">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+Reversed
+– list, tuple 등 iterable한 변수와 함께 사용
+입력을 내림차순 정렬(sort) 해줌
+Reverse iterator를 return한다.
+이렇게 reverse 된 객체는 변수로 사용하려면
+리스트나 튜플로 전환해줘야 함
+내장함수</pre></li>
+<li class="dk-slide" id="p89"><div class="dk-head"><a class="dk-no" href="#p89">89쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p88">이전 쪽</a><a href="#p90">다음 쪽</a></span></div><p class="dk-short">세 도구가 이 쪽에서 찾은 글이 없습니다. 이 쪽의 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p90"><div class="dk-head"><a class="dk-no" href="#p90">90쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p89">이전 쪽</a><a href="#p91">다음 쪽</a></span></div><pre class="dk-page">Function of Python
+예시
+파이썬 공식 문서 print 함수(https://docs.python.org/3/library/functions.html#print)
+Print(*Objects, sep=‘ ‘, end=‘\n’, file=sys.stdout, flush=False)</pre></li>
+<li class="dk-slide" id="p91"><div class="dk-head"><a class="dk-no" href="#p91">91쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p90">이전 쪽</a><a href="#p92">다음 쪽</a></span></div><pre class="dk-page">generator
+lazy~메모리 효율적인 반복 처리 방식</pre></li>
+<li class="dk-slide" id="p92"><div class="dk-head"><a class="dk-no" href="#p92">92쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p91">이전 쪽</a><a href="#p93">다음 쪽</a></span></div><pre class="dk-page">generator
+lazy return
+값을 하나씩 순차적으로 생성하는 반복자(iterator)의 일종
+yield 키워드를 사용하여 값을 반환함
+전체 값을 한 번에 메모리에 올리지 않고, 필요할 때마다 한 개씩 생성함
+→ 메모리 효율성 극대화
+return과 비슷하지만, 값을 반환한 후 함수 상태를 저장하고 중단
+다음 next() 호출 시 이전 상태부터 이어서 실행
+메모리 절약: 큰 데이터를 한 번에 다루지 않고 필요한 순간에 하나씩 처리
+무한 시퀀스도 구현 가능: count(), fibonacci()
+for 루프에서 자동으로 next() 호출
+정의:
+특징:</pre></li>
+<li class="dk-slide" id="p93"><div class="dk-head"><a class="dk-no" href="#p93">93쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p92">이전 쪽</a><a href="#p94">다음 쪽</a></span></div><pre class="dk-page">generator expression Range를 만들어보자
+map-filter를 lazy하게~</pre></li>
+<li class="dk-slide" id="p94"><div class="dk-head"><a class="dk-no" href="#p94">94쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p93">이전 쪽</a><a href="#p95">다음 쪽</a></span></div><pre class="dk-page">lambda
+익명함수</pre></li>
+<li class="dk-slide" id="p95"><div class="dk-head"><a class="dk-no" href="#p95">95쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p94">이전 쪽</a><a href="#p96">다음 쪽</a></span></div><pre class="dk-page">lambda function
+익명함수
+간단한 수식
+정상적인 함수 선언
+조건문을 포함</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+<li class="dk-slide" id="p96"><div class="dk-head"><a class="dk-no" href="#p96">96쪽</a><span class="dk-of">/ 96</span><span class="dk-pn"><a href="#p95">이전 쪽</a></span></div><pre class="dk-page">함수에 전달
+map,filter예제에 많음..
+일반 함수명으로 넣어도됨..</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 6.함수.pptx.pdf(11,613,405바이트, 2026-10-01 14:26 저장, sha256 ded61db7d7070133…)입니다.</p><p>글은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.</p><p>교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The slide pictures are optional: a copy of the site without them shows the text of each page in their place.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/py6","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":null,"deck":"py6","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

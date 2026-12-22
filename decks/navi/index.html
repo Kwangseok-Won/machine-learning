@@ -1,0 +1,1495 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-compare .fig3d-title,.dk-compare .fig3d-caption{display:none}
+.dk-move{margin:10px 0 0;font-size:14px}
+.dk-move b{font-weight:600;margin-right:6px}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+/* A view of the 3D kit is taller than the slide beside it: the slide stays in sight while the reader works on it. */
+@media(min-width:821px){.dk-compare:not(.is-expanded):has(.fig3d) .dk-original{position:sticky;top:calc(var(--dk-bar-h,58px) + 10px)}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/navi"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/navi3/index.html" aria-label="이전 · 로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (개정증보판, 24~25차시 보충)" title="이전 · 로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (개정증보판, 24~25차시 보충)"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-navi" data-site-key="index" data-site-path="index.html#deck-navi" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/slam12a/index.html" aria-label="다음 · 로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시)" title="다음 · 로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks4/index.html" data-site-key="notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지</h1><p class="dk-lede">교안 파일 추정과_제어_5챕터.pdf의 66쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>추정과_제어_5챕터.pdf</code></dd><dt>쪽 수</dt><dd>66쪽</dd><dt>파일 저장</dt><dd>2026-12-09 09:25</dd><dt>수업</dt><dd>수업 기록 없음</dd><dt>세 도구</dt><dd>66쪽 가운데 pdftotext는 66쪽, Ghostscript는 66쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>글이 짧은 쪽</dt><dd>빈칸을 빼고 40자가 안 되는 쪽은 없습니다.</dd></dl><p class="dk-note">12/9 아침에 저장된 교안입니다. 파일 이름은 &#x27;추정과_제어_5챕터&#x27;입니다. 교안 2쪽의 시간표는 21~25차시를 책 14장 내비게이션에 둡니다. 차시마다 직접 실행, 확인 문제, 정리 쪽으로 끝나고, 66쪽은 5일차와 과정 마무리입니다. 예제 폴더는 build-src/vol3/v3c14로 적혀 있습니다. 같은 차시를 더 길게 담은 판이 둘 있습니다. 21~23차시는 같은 날 저장된 보충판(105쪽)이, 21~25차시는 12/10에 저장된 개정증보판(148쪽)이 담습니다. 수업 기록에 이 파일은 아직 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.</p><p class="dk-back"><a href="../../index.html#deck-navi">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="66" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">차시별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p3"><b>21차시</b>차동 구동(differential drive), 옆으로 못 가는 로봇</a><span class="j-r">3~15쪽</span></li><li><a class="j-a" href="#p16"><b>22차시</b>점으로 가기, 순수 추종(pure pursuit)과 스탠리</a><span class="j-r">16~27쪽</span></li><li><a class="j-a" href="#p28"><b>23차시</b>비용 지도(costmap)와 동적 창 방식(DWA, dynamic window approach)</a><span class="j-r">28~39쪽</span><span class="j-s">자습: <a href="../../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></span></li><li><a class="j-a" href="#p40"><b>24차시</b>위치 추정과 합치기, 막혔을 때, Nav2</a><span class="j-r">40~52쪽</span></li><li><a class="j-a" href="#p53"><b>25차시</b>실습: 방 안의 네 목적지 돌기, 정리</a><span class="j-r">53~66쪽</span></li></ol></section><p class="dk-plain">아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.</p>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 66</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><pre class="dk-page">파이썬 완전 백과사전 3권 · 로봇 추정과 제어 교안
+5일차
+바퀴 로봇을
+목적지까지
+21~25차시 · 책 14장 내비게이션
+한 차시 50분 · 하루 5차시 · 예제 폴더: build-src/vol3/v3c14</pre></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 66</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><pre class="dk-page">오늘의 시간표
+차시 주제 책 범위
+21 차동 구동, 옆으로 못 가는 로봇 14장 들어가며 ~ 14.1
+22 점으로 가기, 순수 추종과 스탠리 14.2 ~ 14.3
+23 비용 지도와 동적 창 방식(DWA) 14.4 ~ 14.5
+24 위치 추정과 합치기, 막혔을 때, Nav2 14.6 ~ 14.8
+25 실습: 방 안의 네 목적지 돌기, 정리 14.9 ~ 14.10
+한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분
+준비: examples/vol3 에서 uv sync 한 번 · 내려받을 데이터·가중치 없음 · Docker는 오늘 쓰지 않는다</pre></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><pre class="dk-page">21차시
+21
+차동 구동, 옆으로 못 가는 로봇
+책 14장 들어가며 ~ 14.1절
+학습 목표 · 이 차시가 끝나면
+두 바퀴의 각속도로 몸의 v·ω를 계산하고, 거꾸로 바퀴 명령을 구할 수 있다
+MuJoCo 로봇에 명령을 넣어 식을 검산하고 옆 속도가 0임을 보일 수 있다
+옆으로 바로 못 가는 로봇(비홀로노믹)을 옆으로 옮기는 명령을 짤 수 있다</pre></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><pre class="dk-page">앱은 길을 찾고, 사람은 그 길을 달린다
+4일차(책 13장)에 찾은 길은 선일 뿐이다. 바퀴 둘 달린 로봇이 그 선을 따라가려
+면 질문 다섯에 더 답해야 한다
+질문 차시
+바퀴 두 개를 각각 얼마나 빨리 돌려야 하나? 이 로봇은 옆으로는 못
+간다
+21
+꺾인 길을 어떻게 매끄럽게 따라가나? 22
+지도를 만든 뒤에 놓인 상자, 지나가는 사람은? 23
+내 위치를 정확히 모를 때 달리면? 24
+꽉 막혀서 더 갈 수 없으면? 24
+25차시 실습: 부품을 모두 이어 MuJoCo 방의 목적지 네 곳을 돈다
+21차시 · 14장 들어가며 · 지도에 길이 있다고 그 길을 갈 수 있을까요?</pre></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><pre class="dk-page">14.1 두 바퀴의 속도 차이가 방향을 만든다
+v = r × (ω_왼 + ω_오른) / 2
+두 바퀴의 평균만큼 앞으로
+ω = r × (ω_오른 − ω_왼) / L
+두 바퀴의 차이 ÷ 바퀴 간격만큼 돈다
+바퀴 = (v ∓ ω × L/2) / r
+1일차 8자 주행의 데이터.ctrl
+바퀴_반지름 = 0.05 # m
+바퀴_간격 = 0.26 # m. 두 바퀴 사이 거리(8장 로봇과 같은 치수)
+def 바퀴에서_속도(왼_각속도: float, 오른_각속도: float) -&gt; tuple[float, float]:
+왼, 오른 = 왼_각속도 * 바퀴_반지름, 오른_각속도 * 바퀴_반지름 # 바퀴 둘레의 속도(m/s)
+return (왼 + 오른) / 2, (오른 - 왼) / 바퀴_간격
+def 속도에서_바퀴(v: float, ω: float) -&gt; tuple[float, float]:
+return (v - ω * 바퀴_간격 / 2) / 바퀴_반지름, (v + ω * 바퀴_간격 / 2) / 바퀴_반지름
+21차시 · 14.1 두 바퀴의 속도 차이가 방향을 만든다 · 예제 v3c14/이동도구.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><pre class="dk-page">14.1 몸 한가운데는 유니사이클처럼 움직인다
+def 유니사이클_걸음(포즈, v: float, ω: float, dt: float) -&gt; np.ndarray:
+x, y, θ = 포즈
+if abs(ω) &lt; 1e-9:
+return np.array([x + v * dt * np.cos(θ), y + v * dt * np.sin(θ), θ])
+반지름 = v / ω
+새_θ = θ + ω * dt
+return np.array([x + 반지름 * (np.sin(새_θ) - np.sin(θ)),
+y - 반지름 * (np.cos(새_θ) - np.cos(θ)),
+float(각도_감싸기(새_θ))])
+유니사이클(외바퀴 자전거) 모델: 앞으로 가는 v와 도는 ω 두 개로 움직이는 물체
+ω가 일정하면 반지름 v/ω인 원호 위를 간다
+21차시 · 14.1 두 바퀴의 속도 차이가 방향을 만든다 · 예제 v3c14/이동도구.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><pre class="dk-page">14.1 바퀴 다섯 쌍을 몸의 속도로
+for 왼, 오른 in [(6, 6), (4, 8), (8, 4), (-4, 4), (0, 6)]:
+v, ω = 바퀴에서_속도(왼, 오른)
+왼 6, 오른 6 → v 0.30m/s, ω 0.000rad/s, 회전 반지름 직진
+왼 4, 오른 8 → v 0.30m/s, ω 0.769rad/s, 회전 반지름 0.390m
+왼 8, 오른 4 → v 0.30m/s, ω -0.769rad/s, 회전 반지름 -0.390m
+왼 -4, 오른 4 → v 0.00m/s, ω 1.538rad/s, 회전 반지름 0.000m
+왼 0, 오른 6 → v 0.15m/s, ω 1.154rad/s, 회전 반지름 0.130m
+되돌리기: v 0.3, ω 0.5 → 왼 4.70, 오른 7.30rad/s
+21차시 · 14.1 두 바퀴의 속도 차이가 방향을 만든다 · 예제 v3c14/b01_wheel_speeds.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><pre class="dk-page">14.1 다섯 쌍을 2초씩 유지하면
+검은 점 출발(오른쪽을 봄) · 가로·세로 m
+왼, 오른 2초 뒤
+1 6, 6 (0.600, 0.000), 0도
+2 4, 8 (0.390, 0.377), 88.1도
+3 8, 4 (0.390, -0.377), -88.1도
+4 -4, 4 (0.000, 0.000), 176.3도
+5 0, 6 (0.096, 0.217), 132.2도
+4: 자리는 그대로, 방향만 바뀐다
+5: 멈춘 왼바퀴를 중심으로 돈다
+21차시 · 14.1 두 바퀴의 속도 차이가 방향을 만든다 · b01과 같은 다섯 쌍을 유니사이클_걸음으로 2초 굴려 새로 그린 그림</pre></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><pre class="dk-page">14.1 이 장 내내 쓸 MuJoCo 방
+책 그림 nav_scene.png (b13_scene_render.py)
+3일차(책 11장) 방과 같은 10m × 8m, 가운데 섬과 기둥
+왼쪽 칸막이에 폭 0.8m 문
+로봇: 몸통 반지름 0.18m, 바퀴 둘 + 보조 바퀴 둘
+라이다: mj_multiRay로 흉내 낸 2차원 스캔 120줄
+빨간 상자, 파란 사람은 group=&quot;1&quot;: 지도를 만든 뒤에 생겨 지도에 없다
+보조 바퀴를 바퀴와 같은 높이(-0.03)로 달았더니 바퀴는 0.3m/s어치 도는
+데 몸은 0.1m/s. -0.026(4mm 위)으로 고쳤다
+21차시 · 14.1 MuJoCo 로봇으로 검산 · 예제 v3c14/주행장면.py, b13_scene_render.py</pre></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><pre class="dk-page">14.1 명령한 v, ω가 몸에서 그대로 나오나
+for v_명령, ω_명령 in [(0.3, 0.0), (0.3, 0.5), (0.0, 1.0)]:
+데이터.ctrl[:] = 속도에서_바퀴(v_명령, ω_명령)
+while 데이터.time &lt; 2.0:
+mujoco.mj_step(모델, 데이터)
+θ = 로봇_포즈(데이터)[2]
+vx, vy = 데이터.qvel[0:2] # freejoint의 선속도는 방 기준
+옆_속도들.append(-np.sin(θ) * vx + np.cos(θ) * vy) # 몸의 왼쪽 방향 성분
+명령 v 0.3, ω 0.0 → 몸 v 0.303, ω 0.000 (바퀴로 계산 v 0.300, ω 0.000), 옆 속도 최대 0.0000m/s
+명령 v 0.3, ω 0.5 → 몸 v 0.304, ω 0.491 (바퀴로 계산 v 0.300, ω 0.495), 옆 속도 최대 0.0099m/s
+명령 v 0.0, ω 1.0 → 몸 v 0.000, ω 0.984 (바퀴로 계산 v 0.000, ω 0.994), 옆 속도 최대 0.0061m/s
+옆 속도가 가장 클 때도 0.01m/s: -ẋ sin θ + ẏ cos θ = 0 이라는 조건이 늘 붙어 있다
+21차시 · 14.1 MuJoCo 로봇으로 검산 · 예제 v3c14/b02_mujoco_check.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><pre class="dk-page">14.1 바로 왼쪽 0.5m로 옮겨 가기
+돌고·가고·돌기: 끝 포즈 x 0.000, y 0.500, θ 0.0도
+평행 주차(뒤로 S자, 앞으로): 끝 포즈 x 0.000, y 0.500, θ 0.0도
+두 방법 모두 끝 포즈가 정확히 (0, 0.5, 0도). 그런데 바로 옆으로 가는 명령
+은 없다
+돌고·가고·돌기, 또는 평행 주차처럼 앞뒤로 S자를 그려야 한다
+사분_ω = np.pi / 4 # 2초에 90도 도는 각속도
+방법들 = {&quot;돌고·가고·돌기&quot;: [(0, 사분_ω, 2), (0.25, 0, 2), (0, -사분_ω, 2)],
+&quot;평행 주차(뒤로 S자, 앞으로)&quot;: [(-0.25 * 사분_ω, -사분_ω, 2), (-0.25 * 사분_ω, 사분_ω, 2), (0.25, 0, 2)]}
+21차시 · 14.1 옆으로 못 가는 로봇 · 예제 v3c14/b03_sideways.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><pre class="dk-page">14.1 옆으로 가려면 먼저 돌거나 앞뒤로 움직여야
+책 그림 sideways.png
+두 방법 모두 6초. 출발하는 순간에는 옆(y)으로 한 걸음도 못 간다
+상태 순간에 바꿀 수 있는 것
+이 로봇 x, y, θ (3개) v, ω (2개)
+점 로봇, 메카넘 바퀴 x, y, θ 아무 방향으로나
+비홀로노믹: 세 상태 어디든 결국 갈 수는 있지만, 가는 길이 제한된다
+4일차 계획기의 꺾인 길을 그대로 돌 수 없다 → 따라가는 법이 따로 필요 (22차시)
+21차시 · 14.1 옆으로 못 가는 로봇 · 예제 v3c14/b03_sideways.py · 그림 sideways.png</pre></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><pre class="dk-page">직접 실행 10분
+v3c14 폴더(build-src/vol3/v3c14)에서 b01, b02, b03을 실행해 출력이 화면과 같은지 본다
+b01에 바퀴 쌍 (5, 7), (-6, -6), (6, 0)을 더한다. 반지름은? 0.130m와 비교하면?
+b02의 명령을 (0.2, -0.8)로 바꾼다. 몸의 v와 ω는 명령보다 크게, 작게?
+b03에서 마지막 돌기를 빼면 끝 포즈는? 오른쪽 0.5m로 가려면 명령을 어떻게?
+cd build-src/vol3/v3c14 &amp;&amp; uv run --project ../../../examples/vol3 python b02_mujoco_check.py
+21차시 · 직접 실행 · 세 파일 모두 1초 안에 끝난다</pre></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><pre class="dk-page">왼바퀴 8rad/s, 오른바퀴 -8rad/s로 돌리면 로봇은? Q
+가 시계 방향으로 제자리에서 돈다 나 반시계 방향으로 제자리에서 돈다
+다 오른쪽으로 원을 그리며 간다 라 옆으로 미끄러진다
+21차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><pre class="dk-page">21차시 정리
+할 수 있나요?
+1. 바퀴 속도와 몸의 v·ω를 오갈 수 있나요?
+v = r(ω_왼 + ω_오른)/2, ω = r(ω_오른 − ω_왼)/L. 몸 한가운데는 유니사이클 모델
+2. MuJoCo로 식을 검산할 수 있나요?
+명령한 v, ω가 거의 그대로 나오고 옆 속도는 0(가장 클 때 0.01m/s)
+3. 옆으로 옮기는 명령을 짤 수 있나요?
+비홀로노믹: 상태는 셋, 바꿀 수 있는 건 둘. 돌거나 앞뒤로 움직여야 한다(6초)
+다음 차시: 점 하나로 가는 제어기, 경로를 앞을 보며 따라가는 순수 추종
+21차시 · 정리 · 복습: 책 14장 들어가며 ~ 14.1절</pre></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><pre class="dk-page">22차시
+22
+점으로 가기, 순수 추종과 스탠리
+책 14.2 ~ 14.3절
+학습 목표 · 이 차시가 끝나면
+거리 오차와 방향 오차로 목표점에 가는 제어기를 짜고, 뒤쪽 목표를 다루는
+방법을 고를 수 있다
+순수 추종이 앞을 보는 점을 지나는 원호(곡률 2 sin α / d)를 고르는 과정을
+그림으로 설명할 수 있다
+앞을 보는 거리와 스탠리의 결과를 옆 오차 숫자로 비교할 수 있다</pre></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><pre class="dk-page">14.2 목표 쪽으로 몸을 돌리고, 멀면 빨리
+거리 오차 → 선속도 v
+방향 오차 → 각속도 ω
+3일차(책 12장)의 비례 제어(P) 두 개
+def 점으로_가기(포즈, 목표, 방법: str, k_거리=1.0, k_방향=2.0) -&gt; tuple[float, float]:
+거리 = np.hypot(dx, dy)
+방향_오차 = 각도_감싸기(np.arctan2(dy, dx) - 포즈[2])
+v = k_거리 * 거리
+if 방법 == &quot;방향만큼 줄이기&quot;:
+v *= max(0.0, np.cos(방향_오차)) # 목표가 옆이나 뒤에 있으면 속도를 줄인다
+elif 방법 == &quot;먼저 돌고 가기&quot;:
+v *= abs(방향_오차) &lt; 0.2 # 약 11도 안으로 들어오기 전에는 서 있는다
+return min(v, 최고_v), float(np.clip(k_방향 * 방향_오차, -최고_ω, 최고_ω))
+22차시 · 14.2 거리 오차와 방향 오차 · 예제 v3c14/b04_go_to_goal.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><pre class="dk-page">14.2 짧은 길과 빠른 도착이 늘 같지는 않다
+그냥 가기 : 5.4초/2.02m, 5.5초/2.07m, 4.1초/1.36m
+방향만큼 줄이기 : 5.4초/2.02m, 5.2초/1.55m, 4.1초/1.34m
+먼저 돌고 가기 : 5.5초/2.01m, 5.9초/1.37m, 4.8초/1.19m
+책 그림 그대로. 칸 왼쪽부터 세 방법, 별 = 목표
+목표 순서: (2.0, 0.5), (-1.0, 1.0), (0.3, -1.2)
+22차시 · 14.2 거리 오차와 방향 오차 · 예제 v3c14/b04_go_to_goal.py · 그림 go_to_goal.png</pre></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><pre class="dk-page">14.2 이 제어기의 빈틈 셋
+도착 방향: 목표에 닿는 순간 아무 쪽이나 본다.
+방향 항을 더하거나 도착 뒤 제자리에서 돈다
+코앞의 출렁임: 0.01m 옆의 목표는 90도 옆일
+수 있다. 허용 오차(위 코드는 0.05m, 24차시)
+벽으로 돌진: 목표까지 곧게만 간다. 계
+획기가 만든 경로를 따라간다(다음 장)
+22차시 · 14.2 이 제어기의 빈틈</pre></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><pre class="dk-page">14.3 앞을 보고 걷기: 순수 추종
+def 순수_추종(포즈, 경로, 번호, 앞_거리, v):
+거리들 = np.linalg.norm(경로[번호:] - 포즈[:2], axis=1)
+넘은 = np.nonzero(거리들 &gt;= 앞_거리)[0]
+목표 = 경로[번호 + 넘은[0]] if len(넘은) else 경로[-1]
+dx, dy = 목표 - 포즈[:2]
+알파 = 각도_감싸기(np.arctan2(dy, dx) - 포즈[2])
+곡률 = 2 * np.sin(알파) / max(np.hypot(dx, dy), 1e-6)
+return v, v * 곡률
+경로 위에서 로봇과 가장 가까운 점을 찾는다
+거기서 경로를 따라 앞을 보는 거리만큼 떨어진 점을 고른다
+그 점을 지나는 원호의 곡률대로 돈다
+곡률 = 2 sin α / d
+α: 로봇 앞에서 잰 그 점의 방향 · d: 그 점까지의 거리 · ω = v × 곡률
+22차시 · 14.3 앞을 보고 걷기 · 예제 v3c14/추종도구.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><pre class="dk-page">14.3 현실을 조금 넣은 달리기와 시험길
+for k in range(round(초 / dt)):
+if k % round(주기 / dt) == 0: # 0.1초마다 한 번 명령
+아는_포즈 = 위치_알기(포즈) if 위치_알기 else 포즈
+v, ω = 제어기(아는_포즈, 경로, 번호)
+바퀴 += (명령 - 바퀴) * dt / 지연 # 1차 지연: 바퀴는 명령을 천천히 따라간다
+포즈 = 유니사이클_걸음(포즈, *바퀴에서_속도(*바퀴), dt)
+22차시 · 14.3 앞을 보고 걷기 · 예제 v3c14/추종도구.py, 시험길.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><pre class="dk-page">14.3 앞을 보는 거리를 0.15m에서 1.2m까지
+앞을 보는 거리 0.15m: 걸린 시간 25.7초, 옆 오차 평균 0.015m, 최대 0.081m
+앞을 보는 거리 0.30m: 걸린 시간 25.3초, 옆 오차 평균 0.016m, 최대 0.061m
+앞을 보는 거리 0.60m: 걸린 시간 23.6초, 옆 오차 평균 0.052m, 최대 0.155m
+앞을 보는 거리 1.20m: 걸린 시간 20.2초, 옆 오차 평균 0.137m, 최대 0.500m
+22차시 · 14.3 앞을 보는 거리를 바꿔 보기 · 예제 v3c14/b05_pure_pursuit.py (0.4m/s) · 그림 pure_pursuit.png</pre></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><pre class="dk-page">14.3 발밑만 보면 흔들리고, 너무 멀리 보면 깎는다
+짧으면 0.15m: 모퉁이 뒤에서 좌우로 흔들린다. 발밑만 보는 자전거, 바퀴가 늦게 따
+라오는 사이 지나쳤다 반대로 꺾기. 최대 0.081m
+알맞으면 0.3m: 경로에 가장 잘 붙는다. 평균 0.016m, 최대 0.061m
+길면 0.6, 1.2m: 모퉁이를 깎고 물결을 편다. 1.2m는 최대 0.5m, 대신 길을 질러가
+20.2초로 가장 빠르다
+빨리 달릴수록 앞을 더 멀리: 앞을 보는 거리를 속도에 비례하게, 급한 곳에서는 속도를 줄인다 → Nav2의 Regulated Pure Pursuit (24차시)
+22차시 · 14.3 앞을 보는 거리를 바꿔 보기 · 예제 v3c14/b05_pure_pursuit.py</pre></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><pre class="dk-page">14.3 스탠리: 앞을 보지 않고 가장 가까운 점에서
+def 스탠리(포즈, 경로, 번호, v, k=2.0):
+접선 = 경로[i + 1] - 경로[i]
+경로_방향 = np.arctan2(접선[1], 접선[0])
+옆_오차 = np.cos(경로_방향) * dy - np.sin(경로_방향) * dx # 경로 왼쪽이면 +
+조향 = 각도_감싸기(경로_방향 - 포즈[2]) + np.arctan2(-k * 옆_오차, v)
+return v, 2.5 * 조향
+앞을 보는 거리 0.30m: 걸린 시간 25.3초, 옆 오차 평균 0.016m, 최대 0.061m
+스탠리(k=2) : 걸린 시간 27.3초, 옆 오차 평균 0.037m, 최대 0.199m
+최대 오차는 직각 모퉁이에서. 스탠리는 모퉁이가 오고 나서야, 순수 추종은 모퉁이가 오기 전에 꺾
+는다
+22차시 · 14.3 스탠리 방법과 비교 · 예제 v3c14/추종도구.py, b05_pure_pursuit.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><pre class="dk-page">직접 실행 10분
+b04의 목표를 거의 등 뒤인 (-1.0, -0.2) 하나로 바꿔 세 방법의 시간·거리를 잰다
+b05를 두 배 빠르게(v=0.8) 달린다. 앞을 보는 거리 0.3, 0.6, 1.2m 중 어느 것이 가장 잘 붙나?
+스탠리의 k를 0.5, 5로 바꿔 본다. 너무 작으면 무슨 일이?
+cd build-src/vol3/v3c14 &amp;&amp; uv run --project ../../../examples/vol3 python b05_pure_pursuit.py
+22차시 · 직접 실행 · 두 파일 모두 1초 안에 끝난다</pre></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><pre class="dk-page">순수 추종으로 달리던 로봇이 모퉁이를 크게 깎는다.
+가장 먼저 바꿀 것은? Q
+가 앞을 보는 거리를 줄인다 나 앞을 보는 거리를 늘린다
+다 제어 주기를 1초로 늘린다 라 스탠리의 k를 줄인다
+22차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><pre class="dk-page">22차시 정리
+할 수 있나요?
+1. 목표점에 가는 제어기를 짤 수 있나요?
+거리 오차로 v, 방향 오차로 ω. 뒤쪽 목표는 속도를 줄이거나 먼저 돌고 간다
+2. 순수 추종의 원호를 설명할 수 있나요?
+앞을 보는 거리만큼 앞의 점을 지나는 원호(곡률 2 sin α / d). 짧으면 흔들리고 길면 깎는다
+3. 옆 오차로 비교할 수 있나요?
+스탠리는 가까운 점의 방향·옆 오차를 봐서 모퉁이에서 늦다(최대 0.199m vs 0.061m)
+다음 차시: 벽에서 떨어져 가게 하는 비용 지도, 지도에 없던 장애물을 피하는 DWA
+22차시 · 정리 · 복습: 책 14.2 ~ 14.3절</pre></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><pre class="dk-page">23차시
+23
+비용 지도와 동적 창 방식(DWA)
+책 14.4 ~ 14.5절
+학습 목표 · 이 차시가 끝나면
+장애물 지도로 치명·내접·부풀림 비용 지도를 만들 수 있다
+비용을 따지는 A*가 벽에서 떨어진 길을 고르는 것을 여유 숫자로 확인할 수
+있다
+전역·지역 계획을 나누고, DWA가 낼 수 있는 (v, ω)만 굴려 고르는 과정을
+설명할 수 있다</pre></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><pre class="dk-page">14.4 갈 수 있다/없다 대신 &#x27;얼마나 가기 싫은지&#x27;
+가장 짧은 길은 부풀린 벽에 딱 붙어 간다. 위치가 몇 cm 틀리거나 모퉁이에서 조금만 바
+깥으로 나가도 부딪힌다
+비용 이름 뜻
+254 치명 (LETHAL_OBSTACLE) 장애물이 있는 칸
+253 내접
+(INSCRIBED_INFLATED_OBSTACLE
+)
+로봇 중심이 오면 몸이 장애물에 닿는다
+1~252 부풀림 장애물에서 멀수록 지수로 줄어든다
+0 빈칸 (FREE_SPACE) 마음껏 가도 되는 칸
+255 모름 (NO_INFORMATION) 본 적 없는 칸
+부풀림 = 252 × exp(−감쇠 × (장애물까지 거리 − 로봇 반지름)) · Nav2 기본값 inflation_radius 0.55m, cost_scaling_factor 10.0
+23차시 · 14.4 벽 옆을 스치는 길 · 출처: Nav2 cost_values.hpp, Nav2 설정 문서</pre></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><pre class="dk-page">14.4 거리 변환 한 번에 비용 지도
+def 비용_지도(찬칸, 로봇_반지름=0.2, 부풀림_반지름=0.55, 감쇠=10.0):
+거리 = distance_transform_edt(~찬칸) * 해상도 # 칸마다 가장 가까운 찬칸까지(m)
+비용 = (내접 - 1) * np.exp(-감쇠 * (거리 - 로봇_반지름))
+비용[거리 &gt; 부풀림_반지름] = 0
+비용[거리 &lt;= 로봇_반지름] = 내접
+비용[찬칸] = 치명
+23차시 · 14.4 지도 그리기와 비용 지도 · 예제 v3c14/지도도구.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><pre class="dk-page">14.4 벽에서 0.6m 떨어지면 비용 0
+책 그림 costmap.png (로봇 반지름 0.2m, 부풀림 0.55m)
+지도 크기: (212, 172) 칸 / 0.05 m 간격
+치명(254) 7116칸, 내접(253) 6532칸,
+부풀림(1~252) 7925칸, 빈칸(0) 14891칸
+벽에서 비용
+0.0m 254
+0.1, 0.2m 253
+0.3m 92
+0.4m 34
+0.5m 12
+0.6m 0
+폭 0.8m 문: 내접 띠를 빼면 중심이 지날 폭 0.4m
+23차시 · 14.4 지도 그리기와 비용 지도 · 예제 v3c14/b07_costmap.py · 그림 costmap.png</pre></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><pre class="dk-page">14.4 비용을 따지는 A*
+책 그림 astar_cost.png · 빨강 무게 0 · 파랑 무게 3
+4일차 A*와 다른 것 둘: 비용 253 이상 칸은 들어가지 않고, 한 칸 옮기는 값 = 거리 ×
+(1 + 무게 × 비용 / 252)
+목표 (1.2, 6.5), 비용 무게 0: 길이 5.87m,
+장애물까지 최소 0.18m, 평균 0.96m
+목표 (1.2, 6.5), 비용 무게 3: 길이 5.99m,
+장애물까지 최소 0.38m, 평균 1.00m
+목표 (8.0, 6.5), 비용 무게 0: 길이 9.89m,
+장애물까지 최소 0.18m, 평균 0.94m
+목표 (8.0, 6.5), 비용 무게 3: 길이 10.45m,
+장애물까지 최소 0.51m, 평균 0.79m
+23차시 · 14.4 비용을 따지는 A* · 예제 v3c14/지도도구.py, b08_astar_cost.py (핵심 부분) · 그림 astar_cost.png</pre></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><pre class="dk-page">14.5 전역 계획과 지역 계획의 역할 분담
+전역 계획 (global planner) 지역 계획 (local planner, 제어기)
+보는 범위 방 전체 지도 로봇 둘레 몇 m
+답 목적지까지의 경로(점들) 지금 낼 v, ω
+빈도 가끔 (1초에 한 번, 또는 길이 막혔을 때) 자주 (1초에 10~20번)
+아는 것 지도, 쌓아 둔 장애물 방금 센서로 본 것, 로봇의 속도 한계
+예 4일차 A*, 다익스트라, RRT 순수 추종, DWA, MPC (다음 과정)
+택시로 치면: 전역 = 내비게이션 앱이 그린 경로 · 지역 = 운전자가 지금 핸들과 페달을 얼마나
+23차시 · 14.5 전역 계획과 지역 계획의 역할 분담</pre></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><pre class="dk-page">14.5 할 수 있는 움직임만 놓고 고르기: DWA
+동적 창: 지금 속도에서 다음 제어 주기(0.1초) 안에 낼 수 있는 속도의 범위
+가속 한계 안의 후보를 격자로 (v 7 × ω 15)
+후보마다 1.5초 굴려 본다 (유니사이클)
+닿거나, 장애물을 v²/2a보다 가까이 스치는 후보는 버린다
+점수: 목표점에 가까워지나, 여유, 빠르기
+가장 높은 (v, ω)를 낸다
+가속_v, 가속_ω = 1.0, 3.0 # m/s², rad/s²
+내다볼_초, 굴림_간격 = 1.5, 0.1 # s
+무게 = {&quot;목표&quot;: 1.0, &quot;여유&quot;: 0.6, &quot;속도&quot;: 0.4}
+가능 = (여유 &gt; 0) &amp; (v들 &lt;= np.sqrt(2 * 가속_v * np.maximum(여유, 0)))
+점수 = -무게[&quot;목표&quot;] * 끝_거리 + 무게[&quot;여유&quot;] * np.minimum(여유, 0.5) + 무게[&quot;속도&quot;] * v들
+23차시 · 14.5 할 수 있는 움직임만 놓고 고르기 · 예제 v3c14/동적창.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><pre class="dk-page">14.5 창이 생각보다 좁다
+창 안의 후보 105개 중 버린 것 56개
+고른 명령: v 0.400m/s, ω -0.300rad/s
+로봇: 원점, +x 방향, 0.4m/s
+기둥: 1.1m 앞, 반지름 0.25m, y 0.05 · 목표점 2.5m 앞
+23차시 · 14.5 할 수 있는 움직임만 놓고 고르기 · 예제 v3c14/b09_dwa_fan.py · 그림 dwa_fan.png</pre></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><pre class="dk-page">14.5 상자와 사람이 있는 길, 11번씩
+책 그림 dwa_vs_pp.png · 사람이 10초에 지나간 판
+상자: (2.5, 0.1), 반지름 0.3m, 지도에 없다
+사람: x 5m에서 길을 가로질러 오간다
+사람이 길 한가운데를 지나는 시각을 8~18초로 바꿔 11번
+부딪힌 1번: 로봇 속도 0. 로봇은 섰는데 사람이 걸어와 닿았다
+순수 추종만: 11번 중 부딪힘 11번, 걸린 시간 17.1~17.1초, 가장 깊이 겹친 여유 -0.400m, 그 순간 로봇 속도 0.40m/s
+DWA : 11번 중 부딪힘 1번, 걸린 시간 16.9~18.7초, 가장 깊이 겹친 여유 -0.161m, 그 순간 로봇 속도 0.00m/s
+23차시 · 14.5 상자와 사람이 있는 길 · 예제 v3c14/b10_dwa_vs_pp.py · 그림 dwa_vs_pp.png</pre></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><pre class="dk-page">직접 실행 10분
+b07의 감쇠를 5, 20으로 바꿔 벽에서 떨어진 거리별 비용을 읽는다
+b08에서 목표 (8.0, 6.5)의 비용 무게를 1, 10으로. 문을 지나나, 아래 복도로 도나?
+b09의 기둥을 y -0.05로 옮긴다. 어느 쪽으로 비키나? 지금 속도를 0.2로 낮추면?
+cd build-src/vol3/v3c14 &amp;&amp; uv run --project ../../../examples/vol3 python b09_dwa_fan.py
+23차시 · 직접 실행 · 세 파일 모두 1초 안에 끝난다</pre></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><pre class="dk-page">DWA가 다가오는 사람과 부딪힌 까닭은? Q
+가 가속 한계 때문에 설 수 없었다 나 장애물이 그 자리에 멈춰 있다고 보고 굴렸다
+다 라이다가 사람을 보지 못했다 라 비용 지도의 부풀림이 너무 작았다
+23차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><pre class="dk-page">23차시 정리
+할 수 있나요?
+1. 비용 지도를 만들 수 있나요?
+치명 254, 내접 253, 그 바깥은 지수로 줄어드는 부풀림. 벽에서 0.6m면 0
+2. 벽에서 떨어진 길을 숫자로 확인할 수 있나요?
+비용을 따지는 A*: 2% 더 길게 가고 최소 여유를 0.18m에서 0.38m로
+3. DWA가 고르는 과정을 설명할 수 있나요?
+가속 한계 안의 (v, ω)를 1.5초 굴려, 닿거나 너무 가까이 스치는 후보를 버리고 점수로
+다음 차시: 추정한 위치로 달리면? 막히면? 그리고 이 부품들이 Nav2의 어디에 들어가나
+23차시 · 정리 · 복습: 책 14.4 ~ 14.5절</pre></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><pre class="dk-page">24차시
+24
+위치 추정과 합치기, 막혔을 때, Nav2
+책 14.6 ~ 14.8절
+학습 목표 · 이 차시가 끝나면
+추정한 위치로 달려 추정 오차가 그대로 주행 오차가 됨을 숫자로 보일 수
+있다
+도착 판정, 진척 감시, 복구 행동을 코드로 만들 수 있다
+Nav2의 서버와 행동 트리를 이 장의 부품과 짝지을 수 있다</pre></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><pre class="dk-page">14.6 로봇은 추정한 위치를 따라간다
+추정이 왼쪽으로 0.3m 틀리면 로봇은 경로 오른쪽 0.3m를 달리면서 &#x27;잘 가고 있다&#x27;고
+믿는다. 경로 추종기가 아무리 정확해도 이 오차는 못 고친다
+위치 출처 만드는 법
+참 포즈 시뮬레이터가 아는 정답
+오도메트리만 0.1초마다 이동 거리 3% 잡음 + 늘 왼쪽으로 0.001rad 더 돌았다고 세는 치우침
+EKF 1일차(책 8장 8.5절) EKF가 표지 네 개로 고친다: 0.5초마다, 4m 안 앞쪽 ±60도, 거리 0.05m·방향 2도 잡음
+시험길(22차시)을 순수 추종 0.4m 앞, 0.4m/s로 세 번 달린다
+24차시 · 14.6 로봇은 추정한 위치를 따라간다 · 예제 v3c14/b11_follow_estimate.py, 바퀴로봇.py</pre></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><pre class="dk-page">14.6 0.1초마다 제어기에 줄 포즈를 만든다
+def 알기(참: np.ndarray) -&gt; np.ndarray:
+# 오도메트리: 실제 움직임에 잡음과, 늘 왼쪽으로 더 돌았다고 세는 치우침(0.001rad)이 섞인다
+이동 = np.linalg.norm(참[:2] - 기록[&quot;이전_참&quot;][:2]) * (1 + 생성기.normal(0, 0.03))
+회전 = 각도_감싸기(참[2] - 기록[&quot;이전_참&quot;][2]) + 0.001 + 생성기.normal(0, 0.002)
+기록[&quot;이전_참&quot;] = 참.copy()
+추정, P = ekf_예측(기록[&quot;추정&quot;], 기록[&quot;P&quot;], 이동, 회전)
+if 출처 == &quot;EKF&quot; and len(기록[&quot;참들&quot;]) % 5 == 0: # 0.5초마다 표지 측정
+...
+for 표지 in 표지들:
+z = 표지_보기(참, 표지) + 생성기.normal(0, np.sqrt(np.diag(표지_R)))
+if z[0] &lt; 4.0 and abs(z[1]) &lt; np.deg2rad(60):
+추정, P, _, _ = ekf_갱신(추정, P, z, 표지, 표지_R)
+...
+return 참 if 출처 == &quot;참 포즈&quot; else 추정
+오도메트리만 쓰면 ekf_예측만 되풀이: 1일차의 예측 단계가 곧 추측 항법
+24차시 · 14.6 로봇은 추정한 위치를 따라간다 · 예제 v3c14/b11_follow_estimate.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><pre class="dk-page">14.6 경로 추종은 잘했다, 엉뚱한 자리에서
+책 그림 follow_estimate.png
+참 포즈 : 실제 옆 오차 평균 0.023m,
+최대 0.087m, 끝점에서 0.050m 빗나감
+오도메트리만: 실제 옆 오차 평균 0.237m,
+최대 0.855m, 끝점에서 1.039m 빗나감
+추정 오차 평균 0.352m, 끝에서 0.986m
+EKF : 실제 옆 오차 평균 0.033m,
+최대 0.082m, 끝점에서 0.074m 빗나감
+추정 오차 평균 0.022m, 끝에서 0.034m,
+측정 한 번에 추정이 뛴 거리 최대 0.021m
+오도메트리 로봇이 믿는 위치는 줄곧 경로 위. 추정 오차(끝 0.986m)만큼 실제 궤적이 통째로 처졌다
+24차시 · 14.6 로봇은 추정한 위치를 따라간다 · 예제 v3c14/b11_follow_estimate.py · 그림 follow_estimate.png</pre></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><pre class="dk-page">14.6 추정이 툭 뛸 때
+EKF는 표지를 볼 때마다 위치를 고친다. 이번엔 가장 크게 뛴 것이 0.021m
+3일차 MCL처럼 수십 cm씩 뛰면 제어기가 갑자기 크게 꺾고, &#x27;가장 가까운 점&#x27;을 엉뚱
+한 곳에서 찾는다
+odom은 몇 초 앞을 보는 지역 일(DWA는 1.5초만 굴린다), map은 방 전체를 보는 전
+역 일(경로 계획)
+Nav2 행동 서버의 기본값: local_frame = odom, global_frame = map (3일차, 책 11.7절의 REP 105)
+24차시 · 14.6 추정이 툭 뛸 때 · Nav2 behavior_server 설정 문서</pre></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><pre class="dk-page">14.7 언제 &#x27;도착&#x27;이고, 언제 &#x27;막혔다&#x27;인가
+SimpleGoalChecker 기본값
+위치 0.25m, 방향 0.25rad(약 14도)
+SimpleProgressChecker 기본값
+10초 안에 0.5m
+def 도착했나(포즈, 목표, 거리_허용: float = 0.25) -&gt; bool:
+return bool(np.hypot(목표[0] - 포즈[0], 목표[1] - 포즈[1]) &lt;= 거리_허용)
+class 진척_감시:
+...
+def 막혔나(self, 위치, 시각: float) -&gt; bool:
+if self.기준_위치 is None or np.linalg.norm(np.asarray(위치[:2]) - self.기준_위치) &gt; self.반지름:
+self.다시(위치, 시각) # 충분히 움직였으면 기준을 지금으로 옮긴다
+return False
+return 시각 - self.기준_시각 &gt; self.허용_초
+24차시 · 14.7 언제 도착인가, 진척이 없으면 막힌 것 · 예제 v3c14/감시도구.py (핵심 부분) · Nav2 설정 문서</pre></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><pre class="dk-page">14.7 속도가 아니라 기준점에서 벗어났는가
+검은 선 위치 x(m) · 청록 점선 기준점 + 0.5m · 노란 선 &#x27;막혔다&#x27; · 가로 시각(초)
+10.1초에 &#x27;막혔다&#x27;
+(위치 x 0.37m,
+기준점 x 0.00m,
+기준 시각 0.0초)
+처음 3초에 0.3m 갔지만 0.5m 원을 못 나갔다
+제자리에서 앞뒤로 흔들리는 로봇도 잡는다
+목표 (1, 0)에서 0.2m 떨어진 곳: True
+목표 (1, 0)에서 0.3m 떨어진 곳: False
+24차시 · 14.7 진척이 없으면 막힌 것 · 예제 v3c14/b12_progress.py · b12와 같은 로봇을 새로 그린 그림</pre></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><pre class="dk-page">14.7 막혔으면: 복구 행동
+복구 행동 언제 쓰나
+뒤로 물러서기 벽에 너무 붙어(중심이 내접 칸에) 계획기가 길을 못 찾을 때 빈 곳으로 나온다
+제자리에서 돌기 라이다로 주위를 다시 둘러봐 비용 지도를 새로 채운다
+비용 지도 지우기 센서 잡음이나 이미 지나간 사람이 남긴 가짜 장애물을 지운다
+기다리기 사람이 비켜 주기를 기다린다
+포기하고 알리기 여러 번 해도 안 되면 실패를 알리고 사람의 도움을 청한다
+Nav2 기본 트리: 지우기 → 돌기 1.57rad → 5초 기다리기 → 뒤로 0.30m (0.15m/s) 실습 코드: 뒤로 0.3m → 90도 돌기, 3번까지 하고 포기
+24차시 · 14.7 복구 행동 · Nav2 기본 행동 트리</pre></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><pre class="dk-page">14.8 Nav2의 구조와 이 장의 부품
+Nav2 서버 하는 일 이 장의 부품
+계획기 서버 planner_server 경로 계산, 전역 비용 지도. 기본 NavFn (다익스트라, use_astar로 A*) a_star (23차시)
+제어기 서버 controller_server 속도 명령 (기본 20Hz), 지역 비용 지도. 기본 DWB, 그 밖에
+Regulated Pure Pursuit, MPPI
+순수_추종, dwa
+도착 판정·진척 감시 제어기 서버 안의 플러그인 도착했나, 진척_감시
+행동 서버 behavior_server 복구: Spin, BackUp, DriveOnHeading, Wait 몰기로 물러서기·돌기
+경로 다듬기 smoother_server 경로를 매끄럽게, 장애물에서 멀게 4일차 경로 다듬기
+BT 내비게이터 bt_navigator 행동 트리로 서버들을 언제, 어떤 순서로 목적지_하나의 while
+비용 지도 costmap_2d 층: 정적 층, 장애물 층, 부풀림 층 지도_그리기, 장애물_층, 비용_지도
+계획기 서버 = 전역 계획, 제어기 서버 = 지역 계획 (23차시 표). 알고리즘은 플러그인: 설정 한 줄로 NavFn → Smac, DWB
+→ MPPI
+24차시 · 14.8 Nav2의 구조 · 출처: docs.nav2.org (배포판마다 기본값이 바뀔 수 있다)</pre></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><pre class="dk-page">14.8 행동 트리가 서버들을 부른다
+&#x27;이걸 하고, 실패하면 저걸&#x27;을 나무 모양으로. 상태가 수십 개인 상태 기계보다 읽고 고치기
+쉽다 (BehaviorTree.CPP, XML 파일)
+목적지_하나 = 이 트리를 while 고리 하나로. 다만 막혔을 때만 다시 계획하고, 지우기
+복구는 없다
+1초에 한 번 경로를 다시 계산한다 ComputePathToPose (실패하면 전역 비용 지도를 지우고 한 번 더)
+그 경로를 따라간다 FollowPath (실패하면 지역 비용 지도를 지우고 한 번 더)
+그래도 안 되면 복구를 돌아가며 RoundRobin: 지우기 → Spin 1.57 → Wait 5.0 → BackUp 0.30
+1~3을 감싼 RecoveryNode가 최대 6번 다시 시도, 그래도 안 되면 실패를 돌려준다
+24차시 · 14.8 행동 트리 · 기본 트리 navigate_to_pose_w_replanning_and_recovery.xml (Nav2 문서 해설)</pre></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><pre class="dk-page">직접 실행 10분
+b11의 치우침 0.001을 0.003으로 바꾼다. 오도메트리만과 EKF는 각각 끝점에서 얼마나 빗나가나?
+EKF의 표지를 앞의 두 개 (1.5, 3.0), (4.5, 3.5)만 남긴다. 끝점에서 얼마나 빗나가나?
+b12의 진척 감시 반지름을 0.3m, 0.2m로. 몇 초에 &#x27;막혔다&#x27;? 0.5m보다 빠를까?
+cd build-src/vol3/v3c14 &amp;&amp; uv run --project ../../../examples/vol3 python b11_follow_estimate.py
+24차시 · 직접 실행 · 두 파일 모두 1초 안에 끝난다</pre></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><pre class="dk-page">오도메트리만으로 달린 로봇이 끝에서 1.039m 빗나
+갔다. 그때 로봇이 믿는 자기 위치는? Q
+가 경로 끝점 근처 나 경로에서 1m 아래
+다 출발점 라 알 수 없다고 판단해 멈춘다
+24차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">24차시</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><pre class="dk-page">24차시 정리
+할 수 있나요?
+1. 추정 오차가 주행 오차가 됨을 보일 수 있나요?
+오도메트리만 1.039m 빗나감, EKF는 0.074m. 지역 일은 odom, 전역 일은 map
+2. 도착·진척·복구를 만들 수 있나요?
+도착은 0.25m 안, 막힘은 10초 안에 0.5m 원을 못 나감. 복구: 물러서기, 돌기, 지우기, 기다리기, 포기
+3. Nav2와 짝지을 수 있나요?
+계획기·제어기·행동 서버를 행동 트리가 부르고, 알고리즘은 플러그인으로 갈아 끼운다
+다음 차시: 부품을 모두 이어 MuJoCo 방의 목적지 네 곳 돌기
+24차시 · 정리 · 복습: 책 14.6 ~ 14.8절</pre></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><pre class="dk-page">25차시
+25
+실습: 방 안의 네 목적지 돌기
+책 14.9 ~ 14.10절
+학습 목표 · 이 차시가 끝나면
+21~24차시 부품을 0.1초 주행 고리 하나로 이을 수 있다
+라이다로 본 것을 칠하고 지우는 장애물 층을 만들 수 있다
+네 목적지 주행과 길이 막힌 주행의 기록을 읽고 복구·포기 과정을 설명할 수
+있다</pre></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><pre class="dk-page">14.9 무엇을 만드나
+책 그림 nav_scene.png
+(1.5, 1.5) 출발 → 가 → 나 → 다 → 라(출발점)
+목적지 좌표
+가 (8.5, 1.8)
+나 (8.5, 6.8)
+다 (1.2, 6.5)
+라 (1.5, 1.5)
+빨간 상자: 섬 오른쪽 복도를 막았다. 지도만 보면 가→나의 지름길
+파란 사람: 아래 복도 x 5.6m에서 위아래로 서성인다(가장 빠를
+때 0.24m/s)
+25차시 · 14.9 무엇을 만드나 · 예제 v3c14/b13_scene_render.py, 내비실습.py</pre></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><pre class="dk-page">14.9 0.1초마다 도는 내비게이션 고리
+단계 하는 일 부품
+1 재기 MuJoCo에서 포즈와 라이다 스캔 로봇_포즈, 라이다
+2 지도 갱신 레이가 끝난 칸은 칠하고, 지나간 칸은 지운다 장애물_층
+3 도착 판정 0.25m 안이면 이 목적지는 끝 도착했나 (24차시)
+4 다시 계획 경로가 없거나 남은 경로가 비용 253 이상 칸을 지나면 A* a_star (23차시)
+5 복구 길이 없거나 진척이 없으면 물러서고 돈다, 세 번 넘으면 포기 진척_감시, 몰기
+6 명령 1m 앞 경로 점이 90도 넘게 뒤면 제자리에서 돌고, 아니면
+DWA
+dwa (23차시)
+DWA의 지금 속도는 바퀴 엔코더(관절 속도)로 잰다 · 충돌은 MuJoCo 접촉 목록으로 따로 센다
+25차시 · 14.9 내비게이션 고리 · 예제 v3c14/내비실습.py</pre></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><pre class="dk-page">14.9 라이다로 본 것을 지도에 기억한다
+class 장애물_층:
+def 넣기(self, 로봇_xy: np.ndarray, 점들: np.ndarray) -&gt; None:
+지나감 = 비율[None, :] * 길이[:, None] &lt; 길이[:, None] - 0.1
+self.본[칸_번호들(표본[지나감])] = False
+self.본[칸_번호들(점들)] = True
+def 비용(self) -&gt; np.ndarray:
+return 비용_지도(self.정적 | self.본)
+지나간 사람의 흔적은 다음 레이가 지우고, 계속 보이는 상자는 남는다: Nav2 장애물 층의 표시(marking)와 지우기(clearing)
+25차시 · 14.9 내비게이션 고리 · 예제 v3c14/내비실습.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><pre class="dk-page">14.9 목적지 하나까지 (1): 재고, 칠하고, 다시 계획
+def 경로_막혔나(경로: np.ndarray, 번호: int, 비용: np.ndarray) -&gt; bool:
+return bool(np.any(비용[칸_번호들(경로[번호:])] &gt;= 내접))
+while 데이터.time - 시작_시각 &lt; 최대_초:
+포즈 = 로봇_포즈(데이터)
+점들 = 라이다(모델, 데이터)
+층.넣기(포즈[:2], 점들)
+...
+if 도착했나(포즈, 목표):
+break
+비용 = 층.비용()
+if 경로 is None or 경로_막혔나(경로, 번호, 비용):
+찾은 = a_star(비용, 포즈[:2], 목표)
+경로, 번호 = (다시_찍기(찾은) if 찾은 is not None else None), 0
+남은 경로가 내접(253) 이상 칸을 하나라도 지나면 지금 자리에서 A*를 다시 돌린다. Nav2처럼 1초마다가 아니라 막혔을 때만
+25차시 · 14.9 내비게이션 고리 · 예제 v3c14/내비실습.py 경로_막혔나, 목적지_하나 (핵심 부분, 기록 줄 생략)</pre></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><pre class="dk-page">14.9 목적지 하나까지 (2): 복구하거나, 몬다
+if 경로 is None or 감시.막혔나(포즈, 데이터.time):
+if 기록[&quot;복구&quot;] == 최대_복구:
+break
+몰기(모델, 데이터, -0.15, 0.0, 2.0) # 복구 1: 0.3m 뒤로
+몰기(모델, 데이터, 0.0, 1.0, np.pi / 2) # 복구 2: 제자리에서 90도
+경로 = None
+감시.다시(로봇_포즈(데이터), 데이터.time)
+continue
+번호 = 가까운_번호(경로, 포즈[:2], 번호)
+목표점 = 경로[min(번호 + 20, len(경로) - 1)] # 1m 앞의 경로 점
+방향_차 = 각도_감싸기(np.arctan2(*(목표점 - 포즈[:2])[::-1]) - 포즈[2])
+if abs(방향_차) &gt; np.pi / 2: # 길이 뒤쪽이면 제자리에서 먼저 돈다
+몰기(모델, 데이터, 0.0, np.sign(방향_차) * 1.0, 제어_주기)
+continue
+지금_v, 지금_ω = 바퀴에서_속도(데이터.qvel[6], 데이터.qvel[7]) # 바퀴 엔코더로 잰 속도
+결과 = dwa(포즈, 지금_v, 지금_ω, 목표점, 점들)
+몰기(모델, 데이터, 결과[&quot;v&quot;], 결과[&quot;ω&quot;], 제어_주기)
+25차시 · 14.9 내비게이션 고리 · 예제 v3c14/내비실습.py 목적지_하나 (핵심 부분, 기록 줄 생략)</pre></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p58">이전 쪽</a><a href="#p60">다음 쪽</a></span></div><pre class="dk-page">14.9 네 목적지에 모두 도착, 충돌 0번
+책 그림 nav_run.png · 실선 실제 궤적 · 점선 처음 계획
+목적지 | 도착 | 걸린 시간 | 달린 거리 | 최소 여유 | 다시 계획 | 복구 | 부딪힘
+가 (8.5, 1.8) | 예 | 15.0초 | 7.07m | 0.40m | 2번 | 0번 | 0번
+나 (8.5, 6.8) | 예 | 31.5초 | 14.42m | 0.12m | 2번 | 0번 | 0번
+다 (1.2, 6.5) | 예 | 16.4초 | 7.05m | 0.29m | 1번 | 0번 | 0번
+라 (1.5, 1.5) | 예 | 12.6초 | 5.62m | 0.14m | 1번 | 0번 | 0번
+합계: 75.5초
+꺾인 A* 경로(점선)를 DWA가 바퀴 로봇이 낼 수 있는 원호들로 이어 매끄럽게 달렸다
+25차시 · 14.9 달려 보기 · 예제 v3c14/b14_navigate.py · 그림 nav_run.png</pre></li>
+<li class="dk-slide" id="p60"><div class="dk-head"><a class="dk-no" href="#p60">60쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p59">이전 쪽</a><a href="#p61">다음 쪽</a></span></div><pre class="dk-page">14.9 구간마다 볼 점
+가 · 15.0초: 첫 경로는 아래 복도 한가운데. 0.1초 만에 라이다가 경로 위의 사람을 칠했다 → 위쪽으로
+다시 계획. 다시 계획 2번 = 처음 + 1, 최소 여유 0.40m
+나 · 31.5초: 지름길 복도의 상자를 가에서 이미 봤다. 첫 경로부터 섬을 왼쪽으로 크게 돌아 왼쪽 문으
+로, 사람 옆에서 한 번 더 고침. 문에서 최소 여유 0.12m
+다, 라: 지도대로 갈 수 있는 구간. 한 번 계획한 경로를 끝까지. 라는 다시 문을 지나 0.14m
+폭 0.8m 문을 지름 0.36m 로봇이 가운데로 지나도 양쪽 0.22m. 로봇은 문 가운데(x 2.6m)보다 칸막이 끝 쪽으로 0.1m 치우쳐(x 2.5m) 지났다
+25차시 · 14.9 달려 보기 · 예제 v3c14/b14_navigate.py</pre></li>
+<li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><pre class="dk-page">14.9 길이 모두 막히면
+0.0초 경로 계획
+0.1초 경로 계획
+10.5초 경로 계획
+10.9초 경로 계획
+11.1초 경로 계획 실패
+11.1초 길 없음 → 복구
+14.7초 경로 계획 실패
+14.7초 길 없음 → 복구
+18.2초 경로 계획 실패
+18.2초 길 없음 → 복구
+21.8초 경로 계획 실패
+21.8초 포기
+문_막이 = &#x27;&lt;geom type=&quot;box&quot; pos=&quot;2.6 4 0.3&quot; size=&quot;0.45 0.1 0.3&quot; group=&quot;1&quot; rgba=&quot;0.85 0.2 0.2 1&quot;/&gt;&#x27;
+모델, 데이터 = 장면_만들기((1.5, 1.5, 0.0), 문_막이)
+층 = 장애물_층(지도_그리기(모델))
+기록 = 목적지_하나(모델, 데이터, 층, (8.5, 6.8))
+도착: 아니요, 멈춘 곳 (6.83, 2.14), 부딪힘 0번 로봇은 처음에 길이 하나도 없다는 것을 모른다
+25차시 · 14.9 길이 모두 막히면 · 예제 v3c14/b15_blocked.py (핵심 부분)</pre></li>
+<li class="dk-slide" id="p62"><div class="dk-head"><a class="dk-no" href="#p62">62쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p61">이전 쪽</a><a href="#p63">다음 쪽</a></span></div><pre class="dk-page">14.9 포기는 실패가 아니라 정직한 보고
+노란 점선 첫 경로 · 회색·청록 점선 고친 경로 · 검은 선 실제 궤적 · X
+포기한 곳 · 분홍 라이다가 칠한 칸
+0.0초: 문을 막은 상자는 이미 보였다 → 섬 아래, 오른쪽 복도로
+0.1초: 서성이는 사람 때문에 고침
+10.5, 10.9초: 상자 한쪽만 보여 칠해지지 않은 틈으로 길을 냈다
+11.1초: 복도를 가로질러 다 칠해지자 길 없음
+물러서고 돌기 세 번, 21.8초에 포기
+25차시 · 14.9 길이 모두 막히면 · b15와 같은 장면을 다시 돌려 새로 그린 그림</pre></li>
+<li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><pre class="dk-page">직접 실행 10분
+b14_navigate.py를 실행해 표와 nav_run.png가 화면과 같은지 본다 (약 4초)
+동적창.py의 여유 무게를 0.6에서 1.5로 키워 다시 돈다. 문에서의 최소 여유가 늘어날까?
+b15에서 최대_복구를 1로 바꾼다. 몇 초에 포기하나?
+과제: 로봇_포즈(데이터) 대신 24차시의 EKF 추정값으로 달려 본다
+cd build-src/vol3/v3c14 &amp;&amp; uv run --project ../../../examples/vol3 python b14_navigate.py
+25차시 · 직접 실행 · b14 약 4초, b15 약 2초</pre></li>
+<li class="dk-slide" id="p64"><div class="dk-head"><a class="dk-no" href="#p64">64쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p63">이전 쪽</a><a href="#p65">다음 쪽</a></span></div><pre class="dk-page">실습에서 로봇이 가→나 지름길(섬 오른쪽 복도)로 가
+지 않은 까닭은? Q
+가 지도에 그 복도가 없어서 나 가에 도착할 때 라이다가 이미 상자를 칠해 두
+어서
+다 진척 감시가 막혔다고 해서 라 DWA가 그쪽 후보를 모두 버려서
+25차시 · 확인 문제</pre></li>
+<li class="dk-slide" id="p65"><div class="dk-head"><a class="dk-no" href="#p65">65쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p64">이전 쪽</a><a href="#p66">다음 쪽</a></span></div><pre class="dk-page">25차시 정리
+할 수 있나요?
+1. 부품을 한 고리로 이을 수 있나요?
+0.1초마다 재기 → 지도 갱신 → 도착 판정 → 다시 계획 → 복구 → 명령, 6단계
+2. 장애물 층을 만들 수 있나요?
+레이가 지나간 칸은 지우고 끝난 칸은 칠한다. 지나간 사람의 흔적은 지워지고 상자는 남는다
+3. 막혔을 때의 기록을 읽을 수 있나요?
+네 목적지 75.5초, 충돌 0번. 길이 모두 막히면 복구 세 번 뒤 정직하게 포기(21.8초)
+14장 끝. 고리 하나에 6단계, 네 목적지 75.5초, 충돌 0번
+25차시 · 정리 · 복습: 책 14.9 ~ 14.10절</pre></li>
+<li class="dk-slide" id="p66"><div class="dk-head"><a class="dk-no" href="#p66">66쪽</a><span class="dk-of">/ 66</span><span class="dk-tag">25차시</span><span class="dk-pn"><a href="#p65">이전 쪽</a></span></div><pre class="dk-page">5일차와 과정 마무리
+이 과정에서 한 일
+추정(8장) → 보기(9~10장) →
+지도와 PID(11~12장) →
+길 찾기(13장) →
+바퀴 로봇 내비게이션(14장)
+다음 과정 예고 (책 15장)
+로봇 학습과 현장 1일차
+바퀴에서 팔로 돌아가
+매니퓰레이션: 물건 잡기
+충돌을 피하던 일이
+물건과 일부러 닿는 일로
+숙제: 25차시 실습 4번, 로봇_포즈를 EKF 추정값으로 바꿔 네 목적지를 돌고 표의 최소 여유를 한 줄로 적어 온다
+5일차 끝 · 복습: 책 14장 전체 · 예제 build-src/vol3/v3c14</pre></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 추정과_제어_5챕터.pdf(18,585,910바이트, 2026-12-09 09:25 저장, sha256 cdb0b46e173127a8…)입니다.</p><p>글은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.</p><p>교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The slide pictures are optional: a copy of the site without them shows the text of each page in their place.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
+        var text = pre ? pre.textContent : '';
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/navi","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":null,"deck":"navi","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

@@ -1,0 +1,1310 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>강의 코드 실험실 (사본)</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+
+/* Site-only layout for the lab copy page (pages.json "site_css"; SP/site/build_site.py puts it in the page's head).
+   The loader and the lab stay as they are; these rules apply only once the lab is open (the loader then puts the
+   class cg-app on the root element). */
+
+/* Above 1100px the lab fixes its two columns at the window height minus its own 44px header (style.css in the zip:
+   .layout{height:calc(100vh - 44px)}). The site's bar sits above the lab, so the columns get shorter by the bar's
+   height, which the bar-keeping script writes into --site-bar-h. Without this the page is one bar taller than the
+   window, and the lab's own scrolling of its table of contents pushes the bar out of sight. (The lab's header is
+   45px high on this PC, so the page stays 1px taller than the window, as it is in the learner's own artifact.) */
+@media (min-width: 1101px) {
+  html.cg-app .layout { height: calc(100vh - 44px - var(--site-bar-h, 0px)); }
+}
+
+/* Up to 1100px the lab's header row does not wrap. With the first screen's rule that lets every element shrink
+   (min-width:0), its breadcrumb then shrinks to one letter per line on a phone (about 590px tall at 400px, in the
+   learner's own artifact too). Letting the row wrap keeps the header a few lines tall. */
+@media (max-width: 1100px) {
+  html.cg-app .top { flex-wrap: wrap; row-gap: 4px; }
+  html.cg-app .top .crumb { flex: 1 1 100%; order: 3; }
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<style>
+/* VOICE  강의실 교안 화면의 연장. 조용하고 정확하게.
+   IDEA   강의실에서 들고 나온 실험 상자를 여는 첫 화면. zip 이 열쇠다.
+   PICTURE 가운데 큰 놓기 칸과 열린 상자 그림. 아래에 엔진 점검 칩.
+   COLOUR and TYPE 교안 바탕 #F2F5F4, 잉크 #1C2629, 청록 #0E6B70, 금색 #B07800, 노랑 #FFE066 / IBM Plex Sans KR, Mono
+   LAYOUT 한 단 세로 흐름, 최대 760px. 좁은 화면에서도 같은 순서로 쌓인다. */
+:root{color-scheme:light dark;--cg-bg:light-dark(#F2F5F4,#0F1A1C);--cg-card:light-dark(#FFFFFF,#16252A);--cg-ink:light-dark(#1C2629,#E6EEEC);--cg-sub:light-dark(#56656A,#9FB3B6);--cg-line:light-dark(#C1C4C3,#2E4146);--cg-teal:light-dark(#0E6B70,#56B9BF);--cg-deep:light-dark(#0A4F53,#2F8A90);--cg-soft:light-dark(#EAF3F2,#1A3034);--cg-gold:light-dark(#B07800,#E3AE45);--cg-bad:light-dark(#B23A48,#F28B97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.cg-app,html.cg-app[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body.cg-on{margin:0;background:var(--cg-bg);color:var(--cg-ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.cg-gate{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,72px) max(5vw,16px) 56px}
+.cg-kicker{margin:0 0 6px;color:var(--cg-teal);font-weight:700;font-size:14px}
+.cg-gate h1{margin:0 0 12px;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+.cg-lede{margin:0 0 28px;color:var(--cg-sub);max-width:62ch}
+.cg-drop{display:grid;place-items:center;align-content:center;gap:10px;min-height:280px;padding:28px 20px;text-align:center;background:var(--cg-card);border:2px dashed var(--cg-teal);border-radius:20px;cursor:pointer;transition:background-color .2s,border-color .2s,transform .2s}
+.cg-drop:hover,.cg-drop.over{background:var(--cg-soft)}
+.cg-drop.over{transform:scale(1.01);border-color:var(--cg-gold)}
+.cg-drop:focus-visible{outline:3px solid var(--cg-gold);outline-offset:4px}
+.cg-drop svg{width:132px;height:104px}
+.cg-drop b{font-size:20px;line-height:1.3}
+.cg-drop small{color:var(--cg-sub);font-size:14px;overflow-wrap:anywhere}
+.cg-sh{fill:var(--cg-ink);opacity:.12}.cg-flap{fill:var(--cg-teal);opacity:.5}.cg-in{fill:var(--cg-ink);opacity:.8}
+.cg-paper{fill:#FFE066;stroke:var(--cg-gold);stroke-width:1.5}.cg-zip{fill:none;stroke:var(--cg-gold);stroke-width:3;stroke-dasharray:3 3}
+.cg-l{fill:var(--cg-teal)}.cg-r{fill:var(--cg-deep)}.cg-edge{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1.5;stroke-linejoin:round}
+.cg-msg{min-height:1.6em;margin:16px 2px 6px;font-weight:700}
+.cg-msg[data-kind=bad]{color:var(--cg-bad)}
+.cg-bar{height:6px;border-radius:3px;background:var(--cg-line);overflow:hidden}
+.cg-bar>i{display:block;height:100%;width:0;background:var(--cg-teal);transition:width .3s}
+.cg-steps{display:grid;gap:12px;margin:28px 0 0;padding:0;list-style:none}
+.cg-steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.cg-steps li>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--cg-teal);color:#fff;font-weight:700;font-size:14px}
+.cg-checks{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;padding:0;list-style:none}
+.cg-checks li{padding:5px 11px;border:1px solid var(--cg-line);border-radius:999px;background:var(--cg-card);color:var(--cg-sub);font-size:13px}
+.cg-checks li::before{content:"\25CF  ";color:var(--cg-line)}
+.cg-checks li[data-s=ok]::before{color:var(--cg-teal)}
+.cg-checks li[data-s=warn]::before{color:var(--cg-gold)}
+.cg-checks li[data-s=bad]::before{color:var(--cg-bad)}
+.cg-foot{margin:28px 0 0;color:var(--cg-sub);font-size:14px;max-width:66ch}
+.cg-foot code{font:13px "IBM Plex Mono",monospace}
+/* 실험실 화면이 켜진 뒤 붙는 것: 사본 표시, 정보, 저장 창, 알림 (원본 교안 색) */
+.cg-pill{flex:none;padding:5px 11px;border:0;border-radius:999px;background:#FFE066;color:#1C2629;font:700 12px/1 "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.cg-pill:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cg-pop{position:fixed;z-index:1000;width:min(360px,calc(100vw - 16px));padding:16px 18px;background:#fff;color:#1C2629;border:1px solid #C1C4C3;border-radius:14px;box-shadow:0 12px 32px rgba(28,38,41,.22);font:14px/1.55 "IBM Plex Sans KR",sans-serif}
+.cg-pop h3{margin:0 0 8px;font-size:16px}
+.cg-pop dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px}
+.cg-pop dt{color:#56656A}.cg-pop dd{margin:0;overflow-wrap:anywhere}
+.cg-note{margin:0 0 12px;color:#56656A;font-size:13px}
+.cg-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cg-acts button{min-height:36px;padding:6px 12px;border:1px solid #C1C4C3;border-radius:8px;background:#fff;color:#1C2629;font:inherit;cursor:pointer}
+.cg-acts button:hover{background:#EAF3F2}
+.cg-acts .cg-primary{background:#0E6B70;border-color:#0E6B70;color:#fff}
+.cg-acts .cg-primary:hover{background:#0A4F53}
+.cg-modal{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:16px;background:rgba(28,38,41,.45)}
+.cg-sheet{width:min(720px,100%);max-height:calc(100vh - 32px);display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr);gap:10px;padding:20px;background:#fff;color:#1C2629;border-radius:16px;font:15px/1.55 "IBM Plex Sans KR",sans-serif}
+.cg-sheet h2{margin:0;font-size:20px}
+.cg-fname{margin:0;font:13px/1.4 "IBM Plex Mono",monospace;color:#0E6B70;overflow-wrap:anywhere}
+.cg-sheet textarea{width:100%;min-height:200px;resize:vertical;padding:10px;border:1px solid #C1C4C3;border-radius:8px;font:13px/1.5 "IBM Plex Mono",monospace;color:#1C2629;background:#F2F5F4}
+.cg-toast{position:fixed;left:50%;bottom:24px;z-index:1002;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:#1C2629;color:#fff;font:14px/1.5 "IBM Plex Sans KR",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cg-fatal{position:fixed;right:16px;bottom:16px;z-index:1003;max-width:min(440px,calc(100vw - 32px));padding:16px 18px;background:#fff;color:#1C2629;border:2px solid #B23A48;border-radius:14px;font:14px/1.55 "IBM Plex Sans KR",sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.cg-fatal p{margin:6px 0 12px;overflow-wrap:anywhere}
+.cg-fatal button{min-height:36px;padding:6px 12px;border:1px solid #B23A48;border-radius:8px;background:#fff;color:#B23A48;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body class="cg-on">
+
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="labcopy"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>강의 코드 실험실 (사본)</b></span><div class="snav-steps"><a data-step="prev" href="../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html" aria-label="이전 · 실습 1권 10~20장과 그 밖" title="이전 · 실습 1권 10~20장과 그 밖"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><button type="button" data-step="next" disabled>다음<span aria-hidden="true">→</span></button></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks4/index.html" data-site-key="notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="#" aria-current="page">강의 코드 실험실 (사본)</a><span class="snav-cur">지금 페이지</span></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script><script>(function(){var n=document.getElementById('site-nav');if(!n||!window.MutationObserver)return;var d=document.documentElement;function fit(){d.style.setProperty('--site-bar-h',n.offsetHeight+'px');}new MutationObserver(function(){var b=document.body;if(b&&!n.isConnected){b.insertBefore(n,b.firstChild);fit();}}).observe(document.body,{childList:true});window.addEventListener('resize',fit);fit();})();</script><aside class="snote" aria-labelledby="snote-h"><div class="snote-in"><p class="snote-h" id="snote-h">이 사이트에서 열 때</p><ul class="snote-list"><li>수업에서 쓴 강의 코드 실험실의 사본을 여는 페이지입니다. 2026-12-02에 받은 사본에 맞춰 만들었습니다.</li><li>아래 단추를 누르면 실험실 파일(약 50MB)을 받아 이 브라우저에서 엽니다. 한 번 열면 보관되어 다음부터는 바로 뜹니다.</li><li>여기서는 강의실 실행 결과와 3D 장면을 봅니다. 코드를 고쳐 다시 실행하려면 zip 파일을 내려받아 풀고, 그 폴더에서 python serve.py를 실행합니다.</li><li>zip 파일의 serve.py는 다른 웹 페이지가 보낸 실행 요청을 거절하도록 이 사이트에서 고친 판입니다. 나머지는 README.txt의 안내 몇 줄과 실행 기록에 찍힌 폴더 이름만 빼고 받은 그대로입니다.</li><li>실험실 목록의 1장과 2장은 이름만 있고 코드가 들어 있지 않습니다.</li><li>실험실 안에는 three.js(MIT), MuJoCo(Apache 2.0), IBM Plex 글꼴(SIL OFL 1.1)이 들어 있습니다.</li><li>실험실이 열린 뒤에도 맨 위 막대로 사이트의 다른 페이지에 갑니다.</li></ul><p class="zip-row"><button type="button" id="zip-open">실험실 열기 (약 50MB)</button><a href="class-code-lab-2026-12-02.zip" download="강의코드실험실-사본-전체-2026-12-02.zip">zip 파일 내려받기</a><span id="zip-state" role="status"></span></p></div></aside><style>.zip-row{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:.8rem 0 0}.zip-row button{font:inherit;font-weight:600;padding:.55rem 1rem;border:0;border-radius:.5rem;background:#0f5f8f;color:#fff;cursor:pointer}.zip-row button:disabled{opacity:.6;cursor:default}.zip-row button:focus-visible{outline:3px solid #7cc4f0;outline-offset:2px}</style><script>
+(function () {
+  'use strict';
+  var button = document.getElementById('zip-open');
+  var state = document.getElementById('zip-state');
+  if (!button || !state || !window.fetch) return;
+  button.addEventListener('click', async function () {
+    button.disabled = true;
+    try {
+      var answer = await fetch("class-code-lab-2026-12-02.zip");
+      if (!answer.ok) throw new Error('HTTP ' + answer.status);
+      var reader = answer.body.getReader(), parts = [], got = 0;
+      for (;;) {
+        var piece = await reader.read();
+        if (piece.done) break;
+        parts.push(piece.value);
+        got += piece.value.length;
+        state.textContent = '받는 중입니다. ' + Math.min(100, Math.round(got / 49864350 * 100)) + '%';
+      }
+      if (got !== 49864350) throw new Error(got + ' bytes');
+      state.textContent = '여는 중입니다.';
+      window.__cgStart([new File(parts, "강의코드실험실-사본-전체-2026-12-02.zip", {type: 'application/zip'})]);
+    } catch (error) {
+      state.textContent = '파일을 받지 못했습니다. 다시 누르거나, zip 파일을 내려받아 아래 칸에 놓습니다.';
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+<main class="cg-gate" id="cg-gate">
+<p class="cg-kicker">사본 · 강의실 서버</p>
+<h1>강의 코드 실험실</h1>
+<p class="cg-lede">위의 단추를 누르거나 내려받은 zip 을 넣으면 강의실 화면이 그대로 열린다. 예제 코드와 3D 실험, 자동 실행 예제의 강의실 실행 결과까지 들어 있다.</p>
+<div class="cg-drop" id="cg-drop" role="button" tabindex="0" aria-describedby="cg-msg">
+<svg viewBox="0 0 120 96" aria-hidden="true">
+<ellipse class="cg-sh" cx="60" cy="89" rx="48" ry="6"/>
+<path class="cg-flap" d="M14 36 8 16 54 2 60 22z"/>
+<path class="cg-flap" d="M60 22 66 2 112 16 106 36z"/>
+<path class="cg-in" d="M14 36 60 22 106 36 60 50z"/>
+<path class="cg-paper" d="M40 44 47 9 80 15 73 50z"/>
+<path class="cg-zip" d="M63 13 57 46"/>
+<path class="cg-l" d="M14 36 60 50v38L14 74z"/>
+<path class="cg-r" d="M60 50 106 36v38L60 88z"/>
+<path class="cg-edge" d="M14 36 60 50 106 36"/>
+</svg>
+<b>zip 파일을 여기로 끌어 놓거나 눌러서 고르기</b>
+<small>강의코드실험실-사본-전체-(받은 날짜).zip · 풀지 않은 그대로 · 가장 최근 것</small>
+<input type="file" id="cg-file" accept=".zip,application/zip" multiple hidden>
+</div>
+<p class="cg-msg" id="cg-msg" role="status" aria-live="polite"></p>
+<div class="cg-bar" id="cg-bar" hidden><i></i></div>
+<ol class="cg-steps">
+<li><span>1</span><div>위의 단추를 누르거나, 내려받은 zip 을 고른다. 압축을 풀 필요 없음.</div></li>
+<li><span>2</span><div>이 브라우저에 보관된다. 다음부터는 이 페이지만 열면 바로 실험실 화면이 뜬다.</div></li>
+<li><span>3</span><div>다른 기기나 브라우저에서는 zip 을 한 번 더 고르면 된다.</div></li>
+</ol>
+<ul class="cg-checks" id="cg-checks" aria-label="이 화면에서 쓸 수 있는 기능"></ul>
+<p class="cg-foot">노란 '실험' 표시 예제는 이 브라우저가 MuJoCo WebAssembly 로 직접 계산한다. 나머지 예제는 강사 PC 파이썬으로 실행해 받아 둔 원본 값 결과를 보여 준다. 숫자를 고쳐 다시 실행하려면 zip 을 풀고 <code>python serve.py</code> 로 내 PC 에서 연다.</p>
+</main>
+<script>
+{
+  /* ---------------------------------------------------------------- 상수 */
+  var VHOST = 'https://lab-copy.invalid/';
+  var CDN = {
+    acorn: 'https://cdn.jsdelivr.net/npm/acorn@8.19.0/dist/acorn.mjs',
+    three: 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
+    core: 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
+    orbit: 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js'
+  };
+  /* 강의실 vendor 의 three.js 는 npm three@0.187.0 과 바이트까지 같다 → CDN 에서 그대로 쓴다 */
+  var VENDOR = { 'three': CDN.three, 'vendor/three/three.module.js': CDN.three, 'vendor/three/three.core.js': CDN.core, 'vendor/three/OrbitControls.js': CDN.orbit };
+  var NEED = ['index.html', 'style.css', 'app.js', 'engine.js', 'api/lessons.json', 'vendor/mujoco/mujoco.js', 'vendor/mujoco/mujoco.wasm'];
+  var JSON_T = 'application/json; charset=utf-8';
+  var TYPES = { js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', html: 'text/html', json: JSON_T, wasm: 'application/wasm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', py: 'text/plain; charset=utf-8', txt: 'text/plain; charset=utf-8' };
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  var $id = function (id) { return document.getElementById(id); };
+  var parseJSON = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
+  var typeOf = function (p) { return TYPES[String(p).split('.').pop().toLowerCase()] || 'application/octet-stream'; };
+  var norm = function (p) {
+    var out = [];
+    String(p).replace(/\\/g, '/').split('/').forEach(function (s) { if (!s || s === '.') return; if (s === '..') out.pop(); else out.push(s); });
+    return out.join('/');
+  };
+
+  /* ---------------------------------------------------------------- 안내 화면 */
+  var say = function (t, kind) { var m = $id('cg-msg'); if (m) { m.textContent = t; m.dataset.kind = kind || ''; } };
+  var bar = function (p) { var b = $id('cg-bar'); if (!b) return; b.hidden = p == null; if (p != null) b.firstElementChild.style.width = Math.round(p * 100) + '%'; };
+  var chip = function (key, label, state, note) {
+    var ul = $id('cg-checks'); if (!ul) return;
+    var li = ul.querySelector('[data-k="' + key + '"]');
+    if (!li) { li = document.createElement('li'); li.dataset.k = key; ul.appendChild(li); }
+    li.dataset.s = state; li.textContent = note ? label + ' · ' + note : label;
+  };
+  var pendingToast = '';
+  function toast(t) {
+    if ($id('cg-gate')) { pendingToast = t; return; }
+    var el = $id('cg-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'cg-toast'; el.className = 'cg-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = t; el.hidden = false;
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { el.hidden = true; }, 4200);
+  }
+
+  /* ---------------------------------------------------------------- 실행 방식 점검
+     artifact 화면의 보안 정책에 따라 inline 스크립트 / blob 스크립트 / eval 중 되는 것을 고른다. */
+  var ENV = { exec: null, name: '', sync: false, evalOK: false, idb: null };
+  var lastError = '';
+  window.addEventListener('error', function (e) { lastError = e && e.message ? e.message : ''; });
+  function runInline(code) { var s = document.createElement('script'); s.textContent = code; document.head.appendChild(s); s.remove(); }
+  function runBlob(code) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      var s = document.createElement('script');
+      var done = function (ok) { s.remove(); URL.revokeObjectURL(u); if (ok) res(); else rej(new Error('blob 스크립트 막힘')); };
+      s.onload = function () { done(true); }; s.onerror = function () { done(false); };
+      s.src = u; document.head.appendChild(s);
+    });
+  }
+  async function probeExec() {
+    try { ENV.evalOK = Function('return 7')() === 7; } catch (e) { ENV.evalOK = false; }
+    window.__cgProbe = 0;
+    try { runInline('window.__cgProbe = 1'); } catch (e) { /* 막힘 */ }
+    if (window.__cgProbe === 1) { ENV.exec = function (c) { runInline(c); return Promise.resolve(); }; ENV.name = 'inline'; ENV.sync = true; return; }
+    try { await runBlob('window.__cgProbe = 2'); } catch (e) { /* 막힘 */ }
+    if (window.__cgProbe === 2) { ENV.exec = runBlob; ENV.name = 'blob'; return; }
+    if (ENV.evalOK) { ENV.exec = function (c) { (0, eval)(c); return Promise.resolve(); }; ENV.name = 'eval'; ENV.sync = true; }
+  }
+  /* MuJoCo(embind)가 쓰는 new Function 을 eval 이 막힌 화면에서도 되게: inline 스크립트로 같은 함수를 만든다 */
+  var fnSeq = 0;
+  window.__cgFunction = function () {
+    var a = Array.prototype.slice.call(arguments);
+    if (ENV.evalOK) return Function.apply(null, a);
+    if (!ENV.sync) throw new Error('이 화면에서는 동적 함수를 만들 수 없음');
+    var body = a.length ? String(a.pop()) : '';
+    var key = '__cgFn' + (++fnSeq);
+    runInline('window.' + key + ' = function anonymous(' + a.join(',') + '\n) {\n' + body + '\n};');
+    var f = window[key]; delete window[key];
+    if (typeof f !== 'function') throw new Error('동적 함수 만들기 실패: ' + lastError);
+    return f;
+  };
+
+  /* ---------------------------------------------------------------- 브라우저 보관(IndexedDB) */
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      var q;
+      try { q = indexedDB.open('lab-copy', 1); } catch (e) { rej(e); return; }
+      q.onupgradeneeded = function () { q.result.createObjectStore('zips'); };
+      q.onsuccess = function () { res(q.result); };
+      q.onerror = function () { rej(q.error || new Error('indexedDB')); };
+      q.onblocked = function () { rej(new Error('indexedDB blocked')); };
+    });
+  }
+  async function idbSave(blobs) {
+    var db = await idbOpen();
+    try {
+      await new Promise(function (res, rej) {
+        var tx = db.transaction('zips', 'readwrite'), st = tx.objectStore('zips');
+        st.clear();
+        st.put({ saved: Date.now(), files: blobs.map(function (b, i) { return { name: b.name || ('zip' + i + '.zip'), blob: b }; }) }, 'bundle');
+        tx.oncomplete = res; tx.onerror = tx.onabort = function () { rej(tx.error || new Error('저장 실패')); };
+      });
+    } finally { db.close(); }
+  }
+  async function idbLoad() {
+    var db = await idbOpen();
+    try {
+      return await new Promise(function (res, rej) {
+        var q = db.transaction('zips', 'readonly').objectStore('zips').get('bundle');
+        q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { rej(q.error); };
+      });
+    } finally { db.close(); }
+  }
+  async function idbClear() {
+    var db = await idbOpen();
+    try {
+      await new Promise(function (res, rej) { var tx = db.transaction('zips', 'readwrite'); tx.objectStore('zips').clear(); tx.oncomplete = res; tx.onerror = function () { rej(tx.error); }; });
+    } finally { db.close(); }
+  }
+
+  /* ---------------------------------------------------------------- zip 읽기 */
+  function zipName(bytes, utf8) {
+    if (utf8) return dec.decode(bytes);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { /* 다음 */ }
+    try { return new TextDecoder('euc-kr').decode(bytes); } catch (e) { return dec.decode(bytes); }
+  }
+  function readZip(buf) {
+    var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), eo = -1, i;
+    for (i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+    if (eo < 0) throw new Error('zip 파일이 아님');
+    var cnt = dv.getUint16(eo + 10, true), off = dv.getUint32(eo + 16, true);
+    if (cnt === 0xffff || off === 0xffffffff) throw new Error('ZIP64 형식은 지원하지 않음');
+    var out = new Map();
+    for (i = 0; i < cnt; i++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) throw new Error('zip 목록이 손상됨');
+      var flag = dv.getUint16(off + 8, true), method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
+      var nl = dv.getUint16(off + 28, true), xl = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true), lo = dv.getUint32(off + 42, true);
+      var name = zipName(buf.subarray(off + 46, off + 46 + nl), flag & 0x800).replace(/\\/g, '/');
+      off += 46 + nl + xl + cl;
+      if (name.endsWith('/')) continue;
+      var start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+      out.set(name, { method: method, data: buf.subarray(start, start + csize) });
+    }
+    return out;
+  }
+  async function inflate(e) {
+    if (e.method === 0) return e.data;
+    if (e.method !== 8) throw new Error('지원하지 않는 압축 방식: ' + e.method);
+    return new Uint8Array(await new Response(new Blob([e.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+
+  /* ---------------------------------------------------------------- 사본 파일 모음 */
+  var FS = { files: new Map(), cache: new Map(), manifest: {} };
+  function mount(maps) {
+    FS.files.clear(); FS.cache.clear();
+    maps.forEach(function (m) {
+      var names = Array.from(m.keys());
+      var anchors = names.filter(function (n) { return /(^|\/)(index\.html|app\.js|manifest\.json|serve\.py)$/.test(n); })
+        .sort(function (a, b) { return a.split('/').length - b.split('/').length; });
+      var root = anchors.length ? anchors[0].slice(0, anchors[0].lastIndexOf('/') + 1) : '';
+      if (!anchors.length && names.length) {
+        var top = names[0].indexOf('/') > 0 ? names[0].slice(0, names[0].indexOf('/') + 1) : '';
+        if (top && names.every(function (n) { return n.startsWith(top); })) root = top;
+      }
+      m.forEach(function (e, n) { if (n.startsWith(root)) FS.files.set(norm(n.slice(root.length)), e); });
+    });
+  }
+  var fsHas = function (p) { return FS.files.has(norm(p)); };
+  function fsBytes(p) {
+    p = norm(p);
+    if (!FS.cache.has(p)) { var e = FS.files.get(p); FS.cache.set(p, e ? inflate(e) : Promise.resolve(null)); }
+    return FS.cache.get(p);
+  }
+  async function fsText(p) { var b = await fsBytes(p); return b == null ? null : dec.decode(b); }
+
+  /* ---------------------------------------------------------------- 원본 서버 흉내 (/api/*) */
+  function res(body, type, status) { return new Response(body, { status: status || 200, headers: { 'Content-Type': type } }); }
+  function jres(obj, status) { return res(JSON.stringify(obj), JSON_T, status); }
+  function vpath(url) {
+    var u = String(url);
+    if (u.startsWith(VHOST)) u = u.slice(VHOST.length);
+    else if (/^(blob|data|about|javascript):/i.test(u)) return null;
+    else if (/^[a-z][\w+.-]*:|^\/\//i.test(u)) {
+      var base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+      if (!u.startsWith(base)) return null;
+      u = u.slice(base.length);
+    }
+    var h = u.indexOf('#'); if (h >= 0) u = u.slice(0, h);
+    var q = u.indexOf('?'), p = q >= 0 ? u.slice(0, q) : u;
+    try { p = decodeURIComponent(p); } catch (e) { /* 그대로 */ }
+    return { path: norm(p), query: new URLSearchParams(q >= 0 ? u.slice(q + 1) : '') };
+  }
+  async function api(path, q, body) {
+    if (path === 'api/lessons' || path === 'api/status') {
+      var b = await fsBytes(path + '.json');
+      return b ? res(b, JSON_T) : jres({ '오류': '사본에 없음' }, 404);
+    }
+    if (path === 'api/code') {
+      var cp = q.get('path') || '', code = await fsText('code/' + cp);
+      return code != null ? jres({ '경로': cp, '코드': code }) : jres({ '오류': '파일을 찾을 수 없습니다: ' + cp }, 404);
+    }
+    if (path === 'api/rng') {
+      var seed = Number(q.get('seed') || 0), n = Number(q.get('n') || 1), arr = parseJSON(await fsText('api/rng/' + seed + '.json') || 'null');
+      return Array.isArray(arr) && n <= arr.length ? jres(arr.slice(0, n)) : jres({ '오류': '사본에 저장된 난수 범위(seed 0~100, n 1000 이하) 밖: seed=' + seed + ', n=' + n }, 404);
+    }
+    if (path === 'api/params') {
+      var pr = parseJSON(body) || {}, pt = await fsText('api/params/' + pr['경로'] + '.json');
+      return pt ? res(pt, JSON_T) : jres({ '숫자': [], '모듈': {} });
+    }
+    if (path === 'api/run') return runSaved(parseJSON(body) || {});
+    var raw = await fsBytes(path);
+    return raw ? res(raw, typeOf(path)) : res('사본에 없는 파일: ' + path, 'text/plain; charset=utf-8', 404);
+  }
+  /* 자동 실행 예제: 앱이 기본값으로 보내는 요청(코드·인자·도구 모듈)과 같으면 강의실에서 받아 둔 결과.
+     run-defaults.json 에는 코드 원문과 다른 기본 요청(기본 인자 등)만 들어 있다. */
+  var runDefaults = null;
+  var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+  async function runSaved(r) {
+    var p = String(r['경로'] || '');
+    if (runDefaults == null) runDefaults = parseJSON((await fsText('api/run-defaults.json')) || 'null') || {};
+    var orig = await fsText('code/' + p), saved = await fsText('api/run/' + p + '.json');
+    var base = runDefaults[p] || {};
+    var want = base['코드'] != null ? base['코드'] : orig;
+    var asSaved = saved && want != null && r['코드'] === want && r['제한_초'] == null
+      && same(r['인자'] || [], base['인자'] || []) && same(r['파일들'] || {}, base['파일들'] || {});
+    if (asSaved) return res(saved, JSON_T);
+    var local = ' zip 을 풀어 python serve.py 로 열면 내 PC 파이썬으로 실행됨.';
+    var why = !saved ? '이 예제의 강의실 실행 결과가 사본에 없음.' + local
+      : r['제한_초'] != null ? '사본에서는 더 오래 기다려 다시 실행할 수 없음(강의실 기본 제한 시간 결과만 있음).' + local
+      : '사본에서는 고친 코드나 인자로 다시 실행할 수 없음. [원본 값으로]를 누르면 강의실에서 받아 둔 결과가 다시 보임.' + local;
+    return jres({ '작업': 'copy', '출력': '', '오류': why, '종료코드': 1, '걸린시간': 0, '그림': [], '기록': { '장면': [], '모델': {}, '생략': 0 } });
+  }
+  var realFetch = window.fetch.bind(window);
+  async function shimFetch(input, init) {
+    var isReq = typeof Request === 'function' && input instanceof Request;
+    var v = vpath(isReq ? input.url : input);
+    if (!v) return realFetch(input, init);
+    var method = String((init && init.method) || (isReq ? input.method : 'GET')).toUpperCase();
+    var body = init ? init.body : null;
+    if (body == null && isReq && method !== 'GET' && method !== 'HEAD') body = await input.clone().text();
+    if (body instanceof Blob) body = await body.text();
+    else if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) body = dec.decode(body);
+    return api(v.path, v.query, body == null ? '' : String(body));
+  }
+
+  /* ---------------------------------------------------------------- 그림·안내 글 맞추기 */
+  var imgURL = new Map();
+  /* given: innerHTML 로 들어온 그림의 원래 src (아래 watchDom 참고). 사본에 없는 파일이면 원래 src 로 되돌린다. */
+  async function fixImg(img, given) {
+    var src = given || img.getAttribute('src');
+    if (!src || /^(blob:|data:|https?:|\/\/)/i.test(src)) return;
+    var v = vpath(src);
+    if (!v || !fsHas(v.path)) { if (given) img.setAttribute('src', given); return; }
+    var u = imgURL.get(v.path);
+    if (!u) { var b = await fsBytes(v.path); u = URL.createObjectURL(new Blob([b], { type: typeOf(v.path) })); imgURL.set(v.path, u); }
+    if (given || img.getAttribute('src') === src) img.setAttribute('src', u);
+  }
+  function fixTexts() {
+    var st = $id('status');
+    if (st) {
+      var t = st.textContent, n = t;
+      if (/^실행 중… \(강사 PC 파이썬\)$/.test(t)) n = '저장된 결과 불러오는 중…';
+      else if (/^실행 [\d.]+초 · 강사 PC 파이썬$/.test(t)) {
+        var rr = window.__app && window.__app.result && window.__app.result.run;   // 사본이 거절한 실행이면 작업이 'copy'
+        n = rr && rr['작업'] === 'copy' ? '사본에서는 실행하지 않음 · 출력 칸 안내 참고' : '저장된 실행 결과 · 강사 PC 에서 받아 둔 것';
+      }
+      if (n !== t) st.textContent = n;
+    }
+    /* 앱은 #summary 에 안내 글(글 노드)을 넣고 바로 뒤에 고친 판 링크(.revnote)를 붙인다. 링크가 지워지지 않게 글 노드만 바꾼다. */
+    var sm = $id('summary'), tn = sm && sm.firstChild;
+    if (tn && tn.nodeType === 3 && tn.data.indexOf('고친 코드로 다시 돌립니다') >= 0) tn.data = '원본 코드를 강사 PC 에서 실행해 받아 둔 결과다. 사본에서는 숫자를 고쳐 다시 돌릴 수 없다. 고친 코드는 [내려받기] 해서 터미널에서 돌린다.';
+  }
+  function watchDom() {
+    /* 앱이 innerHTML 로 <img src="api/out/…"> 를 넣으면 MutationObserver 가 바꾸기 전에 브라우저가 그 주소를 먼저 요청해 404 가 난다.
+       innerHTML 에 들어오는 상대 경로 src 를 data-cg-src 로 돌려 두었다가 blob 주소로 바로 넣는다. */
+    var ihD = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (ihD && ihD.set) Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ihD.enumerable, get: ihD.get, set: function (h) {
+      var hit = typeof h === 'string' && /<img\b/i.test(h);
+      ihD.set.call(this, hit ? h.replace(/(<img\b[^>]*?\s)src=(?=["'](?![a-z][\w+.-]*:|\/\/))/gi, '$1data-cg-src=') : h);
+      if (hit) this.querySelectorAll('img[data-cg-src]').forEach(function (img) { var s = img.getAttribute('data-cg-src'); img.removeAttribute('data-cg-src'); fixImg(img, s); });
+    } });
+    var mo = new MutationObserver(function (recs) {
+      recs.forEach(function (r) {
+        if (r.type === 'attributes') { if (r.target.tagName === 'IMG') fixImg(r.target); return; }
+        r.addedNodes.forEach(function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'IMG') fixImg(n); else n.querySelectorAll('img[src]').forEach(fixImg);
+        });
+      });
+      fixTexts();
+    });
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src'] });
+    document.querySelectorAll('img[src]').forEach(fixImg);
+    fixTexts();
+  }
+
+  /* ---------------------------------------------------------------- 내려받기: artifact 안에서는 파일을 바로 못 받으므로 복사·저장 창으로 */
+  var dlCap = null;
+  try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(function (d) { dlCap = d; }, function () {}); } catch (e) { /* 없음 */ }
+  var blobsByURL = new Map();
+  function patchDownloads() {
+    var create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = function (o) { var u = create(o); if (o instanceof Blob) blobsByURL.set(u, o); return u; };
+    var click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.hasAttribute('download') && blobsByURL.has(this.href)) { saveDialog(this.getAttribute('download') || 'code.py', blobsByURL.get(this.href)); return; }
+      return click.call(this);
+    };
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+      if (a && blobsByURL.has(a.href)) { e.preventDefault(); saveDialog(a.getAttribute('download') || 'download', blobsByURL.get(a.href)); }
+    }, true);
+  }
+  function closeModal() { var m = $id('cg-modal'); if (m) m.remove(); }
+  async function saveDialog(name, blob) {
+    var text = await blob.text();
+    closeModal();
+    var m = document.createElement('div');
+    m.className = 'cg-modal'; m.id = 'cg-modal';
+    m.innerHTML = '<div class="cg-sheet" role="dialog" aria-modal="true" aria-labelledby="cg-mt"><h2 id="cg-mt">코드 저장</h2><p class="cg-fname"></p>'
+      + '<p class="cg-note">코드를 복사해서 쓴다.</p>'
+      + '<div class="cg-acts"><button type="button" data-a="copy" class="cg-primary">클립보드에 복사</button><button type="button" data-a="save" hidden>.py.txt 파일로 저장</button><button type="button" data-a="close">닫기</button></div>'
+      + '<textarea readonly spellcheck="false" aria-label="저장할 코드"></textarea></div>';
+    m.querySelector('.cg-fname').textContent = name;
+    m.querySelector('textarea').value = text;
+    m.querySelector('[data-a=save]').hidden = !dlCap;
+    m.addEventListener('click', async function (e) {
+      if (e.target === m) { closeModal(); return; }
+      var btn = e.target.closest('button'); if (!btn) return;
+      var act = btn.dataset.a;
+      if (act === 'close') closeModal();
+      if (act === 'copy') {
+        try { await navigator.clipboard.writeText(text); toast('클립보드에 복사했음. 편집기에 붙여 넣어 .py 로 저장.'); }
+        catch (err) { var ta = m.querySelector('textarea'); ta.focus(); ta.select(); toast('자동 복사가 막힘. 선택된 글을 Ctrl+C 로 복사.'); }
+      }
+      if (act === 'save' && dlCap) {
+        try { await dlCap.save({ filename: name + '.txt', data: new Blob([text], { type: 'text/plain' }) }); toast('저장했음. 파일 이름 끝의 .txt 를 지우면 .py 파일.'); }
+        catch (err) { toast(err && err.code === 'declined' ? '저장을 취소했음.' : '이 화면에서는 저장할 수 없음. 복사를 쓸 것.'); }
+      }
+    });
+    document.body.appendChild(m);
+    m.querySelector('[data-a=copy]').focus();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $id('cg-modal')) { e.stopImmediatePropagation(); closeModal(); } }, true);
+
+  /* ---------------------------------------------------------------- ES 모듈 → inline 스크립트 (acorn 으로 import/export 만 바꾼다) */
+  var ACORN = null;
+  var MODS = new Map(), FACT = new Map();
+  window.__lab = Object.freeze({ def: function (path, f) { FACT.set(path, f); } });
+  function walk(root, fn) {
+    var stack = [root];
+    while (stack.length) {
+      var n = stack.pop();
+      if (!n || typeof n.type !== 'string') continue;
+      fn(n);
+      for (var key in n) {
+        if (key === 'type' || key === 'start' || key === 'end' || key === 'loc' || key === 'range') continue;
+        var v = n[key];
+        if (Array.isArray(v)) { for (var i = v.length - 1; i >= 0; i--) if (v[i] && typeof v[i].type === 'string') stack.push(v[i]); }
+        else if (v && typeof v.type === 'string') stack.push(v);
+      }
+    }
+  }
+  function transform(src, path) {
+    var ast = ACORN.parse(src, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true });
+    var J = JSON.stringify, edits = [], head = [], exps = [], stars = [], k = 0;
+    var nameOf = function (n) { return n.type === 'Identifier' ? n.name : String(n.value); };
+    var bindings = function (p, out) {
+      if (!p) return out;
+      if (p.type === 'Identifier') out.push(p.name);
+      else if (p.type === 'ObjectPattern') p.properties.forEach(function (q) { bindings(q.type === 'RestElement' ? q.argument : q.value, out); });
+      else if (p.type === 'ArrayPattern') p.elements.forEach(function (q) { bindings(q, out); });
+      else if (p.type === 'RestElement') bindings(p.argument, out);
+      else if (p.type === 'AssignmentPattern') bindings(p.left, out);
+      return out;
+    };
+    var dep = function (spec) { var v = '__cgI' + (k++); head.push('const ' + v + ' = await __cgImp(' + J(spec) + ');'); return v; };
+    ast.body.forEach(function (n) {
+      if (n.type === 'ImportDeclaration') {
+        var v = dep(n.source.value);
+        n.specifiers.forEach(function (s) {
+          if (s.type === 'ImportDefaultSpecifier') head.push('const ' + s.local.name + ' = ' + v + '.default;');
+          else if (s.type === 'ImportNamespaceSpecifier') head.push('const ' + s.local.name + ' = ' + v + ';');
+          else head.push('const ' + s.local.name + ' = ' + v + '[' + J(nameOf(s.imported)) + '];');
+        });
+        edits.push([n.start, n.end, '']);
+      } else if (n.type === 'ExportNamedDeclaration') {
+        if (n.declaration) {
+          var d = n.declaration;
+          edits.push([n.start, d.start, '']);
+          if (d.type === 'VariableDeclaration') d.declarations.forEach(function (x) { bindings(x.id, []).forEach(function (b) { exps.push([b, b]); }); });
+          else exps.push([d.id.name, d.id.name]);
+        } else {
+          var src2 = n.source ? dep(n.source.value) : null;
+          n.specifiers.forEach(function (s) { exps.push([nameOf(s.exported), src2 ? src2 + '[' + J(nameOf(s.local)) + ']' : nameOf(s.local)]); });
+          edits.push([n.start, n.end, '']);
+        }
+      } else if (n.type === 'ExportDefaultDeclaration') {
+        var dd = n.declaration;
+        if ((dd.type === 'FunctionDeclaration' || dd.type === 'ClassDeclaration') && dd.id) { edits.push([n.start, dd.start, '']); exps.push(['default', dd.id.name]); }
+        else { edits.push([n.start, dd.start, 'const __cgDefault = (']); edits.push([dd.end, n.end, ');']); exps.push(['default', '__cgDefault']); }
+      } else if (n.type === 'ExportAllDeclaration') {
+        var va = dep(n.source.value);
+        if (n.exported) exps.push([nameOf(n.exported), va]); else stars.push(va);
+        edits.push([n.start, n.end, '']);
+      }
+    });
+    if (/\bimport\s*[(.]|\bFunction\s*\(/.test(src)) walk(ast, function (x) {
+      if (x.type === 'ImportExpression') edits.push([x.start, x.source.start, '__cgDyn(']);
+      else if (x.type === 'MetaProperty' && x.meta.name === 'import') edits.push([x.start, x.end, '__cgMeta']);
+      else if ((x.type === 'NewExpression' || x.type === 'CallExpression') && x.callee.type === 'Identifier' && x.callee.name === 'Function') edits.push([x.start, x.callee.end, 'window.__cgFunction']);
+    });
+    edits.sort(function (a, b) { return b[0] - a[0]; });
+    var out = src;
+    edits.forEach(function (e) { out = out.slice(0, e[0]) + e[2] + out.slice(e[1]); });
+    var ex = exps.map(function (e) { return 'Object.defineProperty(__cgNs, ' + J(e[0]) + ', { enumerable: true, get: () => ' + e[1] + ' });'; });
+    var st = stars.map(function (v) { return 'for (const __cgK of Object.keys(' + v + ')) if (__cgK !== "default" && !(__cgK in __cgNs)) Object.defineProperty(__cgNs, __cgK, { enumerable: true, get: () => ' + v + '[__cgK] });'; });
+    return 'window.__lab.def(' + J(path) + ', async function (__cgNs, __cgImp, __cgDyn, __cgMeta) {\n"use strict";\n'
+      + head.join('\n') + '\n' + ex.join('\n') + '\n' + st.join('\n') + '\n' + out
+      + '\n});\n//# sourceURL=' + VHOST + encodeURI(path) + '\n';
+  }
+  function resolveSpec(from, spec) {
+    spec = String(spec);
+    if (/^[a-z][\w+.-]*:/i.test(spec)) return { url: spec };
+    if (spec.startsWith('/') || spec.startsWith('./') || spec.startsWith('../')) {
+      var p = norm(spec.startsWith('/') ? spec : from.replace(/[^/]*$/, '') + spec);
+      return VENDOR[p] ? { url: VENDOR[p] } : { path: p };
+    }
+    return VENDOR[spec] ? { url: VENDOR[spec] } : { path: norm(spec) };
+  }
+  function importFrom(from) {
+    return function (spec) { var r = resolveSpec(from, spec); return r.url ? import(r.url) : loadMod(r.path); };
+  }
+  function loadMod(path) {
+    if (!MODS.has(path)) MODS.set(path, (async function () {
+      var src = await fsText(path);
+      if (src == null) throw new Error('사본에 없는 모듈: ' + path);
+      lastError = '';
+      await ENV.exec(transform(src, path));
+      var f = FACT.get(path); FACT.delete(path);
+      if (typeof f !== 'function') throw new Error('모듈을 실행하지 못함: ' + path + (lastError ? ' (' + lastError + ')' : ''));
+      var ns = Object.create(null);
+      Object.defineProperty(ns, Symbol.toStringTag, { value: 'Module' });
+      var imp = importFrom(path);
+      await f(ns, imp, imp, { url: VHOST + path });
+      return path === 'vendor/mujoco/mujoco.js' ? wrapMujoco(ns) : ns;
+    })());
+    return MODS.get(path);
+  }
+  /* MuJoCo WASM 바이너리는 zip 에서 꺼내 직접 건넨다 (네트워크로 받지 않음) */
+  async function wrapMujoco(ns) {
+    var wasm = await fsBytes('vendor/mujoco/mujoco.wasm');
+    var load = ns.default;
+    var w = Object.create(null);
+    Object.defineProperty(w, Symbol.toStringTag, { value: 'Module' });
+    w.default = function (opts) {
+      opts = opts || {};
+      return load(Object.assign({}, opts, {
+        wasmBinary: opts.wasmBinary || wasm,
+        locateFile: opts.locateFile || function (f) { return VHOST + 'vendor/mujoco/' + f; }
+      }));
+    };
+    return w;
+  }
+
+  /* ---------------------------------------------------------------- 실험실 화면 올리기 */
+  function addPill() {
+    var host = document.querySelector('.top .brand');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cg-pill'; b.id = 'cg-pill';
+    var when = String(FS.manifest['가져온_시각'] || '').slice(0, 10);
+    b.textContent = when ? '사본 · ' + when : '사본';
+    b.title = '강의실 서버의 사본. 눌러서 정보 보기';
+    b.addEventListener('click', function (e) { e.stopPropagation(); togglePop(b); });
+    if (host) host.after(b); else document.body.prepend(b);
+  }
+  function togglePop(anchor) {
+    var old = $id('cg-pop'); if (old) { old.remove(); return; }
+    var mf = FS.manifest, rr = mf['실행결과'] || {}, ex = mf['예제'] || {};
+    var pop = document.createElement('div');
+    pop.id = 'cg-pop'; pop.className = 'cg-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '사본 정보');
+    pop.innerHTML = '<h3>강의 코드 실험실 사본</h3><dl><dt>원본</dt><dd data-f="src"></dd><dt>받은 시각</dt><dd data-f="when"></dd><dt>내용</dt><dd data-f="what"></dd></dl>'
+      + '<p class="cg-note">노란 \'실험\' 표시 예제는 이 브라우저가 MuJoCo 로 직접 계산해서 숫자를 바꾸면 바로 다시 계산한다. 나머지 예제는 강의실 서버에서 원본 값으로 실행해 받아 둔 결과(출력, 그림, 3D 기록)다.</p>'
+      + '<div class="cg-acts"><button type="button" data-a="re">다른 zip 불러오기</button><button type="button" data-a="rm">보관된 사본 지우기</button></div>'
+      + '<input type="file" accept=".zip,application/zip" multiple hidden>';
+    pop.querySelector('[data-f=src]').textContent = mf['원본'] || '알 수 없음';
+    pop.querySelector('[data-f=when]').textContent = mf['가져온_시각'] || '알 수 없음';
+    pop.querySelector('[data-f=what]').textContent = '예제 코드 ' + (ex['있음'] != null ? ex['있음'] : '?') + '개, 강의실 실행 결과 ' + (rr['예제'] || 0) + '개 (정상 ' + (rr['정상'] != null ? rr['정상'] : '?') + ', 실패 ' + (rr['실패'] != null ? rr['실패'] : '?') + ', 건너뜀 ' + (rr['건너뜀'] != null ? rr['건너뜀'] : '?') + ')';
+    var input = pop.querySelector('input');
+    pop.addEventListener('click', async function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('button'); if (!btn) return;
+      if (btn.dataset.a === 're') input.click();
+      if (btn.dataset.a === 'rm') { try { await idbClear(); } catch (err) { /* 없음 */ } location.reload(); }
+    });
+    input.addEventListener('change', async function () {
+      var files = Array.from(input.files); if (!files.length) return;
+      try { await idbSave(files); location.reload(); } catch (err) { toast('이 브라우저에 보관할 수 없음. 새로고침 후 첫 화면에서 다시 고를 것.'); }
+    });
+    document.body.appendChild(pop);
+    var r = anchor.getBoundingClientRect();
+    pop.style.top = Math.round(r.bottom + 8) + 'px';
+    pop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))) + 'px';
+    setTimeout(function () {
+      document.addEventListener('click', function off(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener('click', off); } });
+    }, 0);
+  }
+  async function mountApp() {
+    var doc = new DOMParser().parseFromString(await fsText('index.html'), 'text/html');
+    doc.querySelectorAll('script, link[rel~="stylesheet"]').forEach(function (n) { n.remove(); });
+    var css = document.createElement('style');
+    css.id = 'cg-app-css'; css.textContent = (await fsText('style.css')) || '';
+    document.head.appendChild(css);
+    document.documentElement.lang = doc.documentElement.getAttribute('lang') || 'ko';
+    document.documentElement.classList.add('cg-app');
+    document.body.className = doc.body.className || '';
+    document.body.innerHTML = doc.body.innerHTML;
+    addPill();
+    watchDom();
+    if (pendingToast) { var t = pendingToast; pendingToast = ''; toast(t); }
+  }
+  function fatal(err) {
+    console.error(err);
+    var msg = String(err && err.message ? err.message : err);
+    busy = false;
+    if ($id('cg-gate')) { bar(null); say('열지 못함: ' + msg, 'bad'); return; }
+    var d = document.createElement('div');
+    d.className = 'cg-fatal'; d.setAttribute('role', 'alert');
+    d.innerHTML = '<b>사본을 열지 못함</b><p></p><button type="button">보관된 사본 지우고 처음 화면으로</button>';
+    d.querySelector('p').textContent = msg;
+    d.querySelector('button').addEventListener('click', async function () { try { await idbClear(); } catch (e) { /* 없음 */ } location.reload(); });
+    document.body.appendChild(d);
+  }
+
+  /* ---------------------------------------------------------------- 시작 */
+  var acornP = import(CDN.acorn).then(function (m) { chip('acorn', '코드 변환기', 'ok', 'acorn 8.19'); return m; }, function (e) { chip('acorn', '코드 변환기', 'bad', '불러오기 실패'); throw e; });
+  var threeP = import(CDN.three).then(function (m) { chip('three', '3D', 'ok', 'three.js r' + m.REVISION); return m; }, function (e) { chip('three', '3D', 'bad', '불러오기 실패'); throw e; });
+  acornP.catch(function () {}); threeP.catch(function () {});
+  var busy = false;
+  async function start(blobs, fromStore) {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!ENV.exec) await probeExec();
+      bar(0.05); say('zip 읽는 중…');
+      var maps = [];
+      for (var i = 0; i < blobs.length; i++) maps.push(readZip(new Uint8Array(await blobs[i].arrayBuffer())));
+      mount(maps);
+      var miss = NEED.filter(function (p) { return !fsHas(p); });
+      if (miss.length) throw new Error('zip 에 필요한 파일이 없음: ' + miss.join(', ') + '. 강의실에서 받은 사본 zip 인지 확인.');
+      FS.manifest = parseJSON((await fsText('manifest.json')) || 'null') || {};
+      fsBytes('vendor/mujoco/mujoco.wasm');
+      if (!fromStore && ENV.idb !== false) {
+        bar(0.2); say('이 브라우저에 보관하는 중…');
+        try { await idbSave(blobs); } catch (e) { console.warn(e); toast('이 브라우저에 보관하지 못함. 다음에도 zip 을 다시 골라야 함.'); }
+      }
+      if (!ENV.exec) throw new Error('이 화면에서는 스크립트를 실행할 수 없음(보안 정책).');
+      bar(0.45); say('코드 변환기와 3D 라이브러리 불러오는 중…');
+      ACORN = (await Promise.all([acornP, threeP]))[0];
+      bar(0.75); say('실험실 화면 여는 중…');
+      window.fetch = shimFetch;
+      patchDownloads();
+      await mountApp();
+      await loadMod('app.js');
+      /* 강의실에서 돌지 않은 예제에 self-study 참고 결과를 붙이는 칸 (zip 에 있을 때만) */
+      if (fsHas('ref/self-study-panel.js')) await ENV.exec((await fsText('ref/self-study-panel.js')) + '\n//# sourceURL=' + VHOST + 'ref/self-study-panel.js');
+    } catch (e) { fatal(e); }
+  }
+  window.__cgStart = function (blobs) { return start(Array.from(blobs), false); };
+
+  var drop = $id('cg-drop'), file = $id('cg-file');
+  drop.addEventListener('click', function () { file.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+  file.addEventListener('change', function () { var fs = Array.from(file.files); file.value = ''; if (fs.length) start(fs, false); });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault(); drop.classList.remove('over');
+    var zips = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(function (f) { return /\.zip$/i.test(f.name); });
+    if (zips.length) start(zips, false); else say('zip 파일만 받음', 'bad');
+  });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  (async function () {
+    await probeExec();
+    chip('exec', '스크립트', ENV.exec ? 'ok' : 'bad', ENV.exec ? ENV.name + (ENV.evalOK ? ' + eval' : '') : '막힘');
+    try { await WebAssembly.instantiate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])); chip('wasm', 'WebAssembly', 'ok'); } catch (e) { chip('wasm', 'WebAssembly', 'bad', '막힘'); }
+    chip('zip', 'zip 풀기', typeof DecompressionStream === 'function' ? 'ok' : 'bad');
+    var stored = null;
+    try { stored = await idbLoad(); ENV.idb = true; chip('idb', '브라우저 보관', 'ok'); }
+    catch (e) { ENV.idb = false; chip('idb', '브라우저 보관', 'warn', '쓸 수 없음, 매번 zip 선택'); }
+    if (busy) return;
+    if (stored && stored.files && stored.files.length) { say('보관된 사본 여는 중…'); start(stored.files.map(function (f) { return f.blob; }), true); }
+    else say('zip 을 고르면 바로 열림');
+  })();
+}
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"labcopy","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":"labcopy","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>
