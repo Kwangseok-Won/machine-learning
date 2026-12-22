@@ -146,3 +146,13 @@ Edge 검사는 지금의 `DECKS/figures.json`으로 스크래치에 만든 슬�
 | https://www.ag-grid.com/react-data-grid/skills/ | 하지 않음 | AG Grid, AG Charts, AG Studio를 쓰는 코드를 돕는 스킬 두 개입니다(이 쪽의 판은 37.0.0). `ag-dev`는 깔린 판에 맞는 문서를 찾아 코드를 쓰게 하고, `ag-update`는 큰 판을 올릴 때 바뀐 점과 고칠 곳을 문서로 뽑습니다. 이 저장소에는 AG Grid가 없습니다. 쓰는 프로젝트에서는 `pnpm dlx skills add ag-grid/skills`로 깔고 `pnpm dlx skills update ag-grid/skills`로 올립니다. 저절로 켜지지 않을 때가 있으니 부탁할 때 스킬 이름을 적으라고 합니다. |
 | https://docs.opensearch.org/latest/ai-agent-integrations/ | 하지 않음 | OpenSearch는 서버에서 도는 검색 엔진입니다. 에이전트를 잇는 길을 둘로 나눕니다. 밖의 에이전트가 OpenSearch를 자료로 쓰는 길(MCP 서버, 에이전트 스킬)과 OpenSearch 안에서 에이전트를 돌리는 길입니다. 이 사이트는 서버가 없고, 교안 찾기는 브라우저가 `search.json`(4,151쪽)을 읽어 스스로 합니다. 공개 사이트(GitHub Pages)도 파일만 내보내므로 검색 서버를 붙일 자리가 없습니다. |
 | https://docs.opensearch.org/latest/ai-agent-integrations/agent-skills/ | 하지 않음 | 위의 까닭과 같습니다. 스킬은 검색 앱 만들기(`opensearch-launchpad`), 로그 분석(`log-analytics`), 추적 분석(`trace-analytics`), AWS에 올리기(`aws-setup`)입니다. 서버가 있는 프로젝트에서 뜻으로 찾는 검색(semantic search)이 필요해지면 `pnpm dlx skills add opensearch-project/opensearch-agent-skills@opensearch-launchpad --full-depth`로 깝니다. Python 3.11 이상, uv, Docker가 있어야 합니다. 문서의 MCP 설정 예시는 아이디와 비밀번호가 `admin`이고 인증서 확인을 끕니다. 자기 컴퓨터에서 시험할 때만 그대로 씁니다. |
+
+같은 날 23:56(UTC)쯤 링크 세 개가 더 왔습니다. 셋 다 한 라이브러리(`@react-three/rapier`)의 설명서, 저장소, 패키지 쪽입니다. 앞의 링크들과 달리 이 사이트가 이미 쓰는 도구(React Three Fiber, `SP/fig3d`)에 바로 붙습니다. 다음 차례인 마찰 원뿔 풀이에 쓸 후보로 삼습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://pmndrs.github.io/react-three-rapier/ | 후보(마찰 원뿔) | React Three Fiber 장면에 물리 엔진 Rapier를 붙이는 라이브러리입니다. `<Physics>`로 감싸고 `<RigidBody>` 안에 물체를 넣으면 충돌 모양(collider)이 저절로 생깁니다. `onContactForce`가 닿은 두 물체 사이의 힘을 알려 주므로, 쥐는 힘을 바꿔 가며 상자가 미끄러지는지 버티는지 보이는 그림에 맞습니다. 시간 간격은 기본이 1/60초로 고정이고, `"vary"`로 두면 결과가 매번 같지 않습니다. 멈춘 장면을 다시 그리지 않으려면 `<Canvas frameloop="demand">`와 `<Physics updateLoop="independent">`를 함께 씁니다. |
+| https://github.com/pmndrs/react-three-rapier | 위와 같음 | GitHub 화면은 이 기계에서 열리지 않아(403) 같은 저장소의 README(1,037줄)와 LICENSE를 raw 주소로 끝까지 읽었습니다. MIT 라이선스입니다. |
+| https://www.npmjs.com/package/@react-three/rapier | 위와 같음 | npm 화면도 403이라 registry의 기록을 읽었습니다. 최신판은 2.2.0(2025-11-03)입니다. React 19, `@react-three/fiber` 9.0.4 이상, three 0.159 이상을 바라므로 `SP/fig3d`의 판(React 19.3.1, fiber 9.8.2, three 0.182.0)과 맞습니다. 물리 엔진은 `@dimforge/rapier3d-compat` 0.19.2(Apache-2.0)이고 WebAssembly가 JS 안에 들어 있습니다. |
+
+쓸 때 지킬 것이 둘 있습니다. 첫째, CDN에서 부를 때 React, three, fiber가 두 벌이 되지 않게 `SP/fig3d`의 import map에 같은 판으로 묶습니다. 둘째, 수업 예제의 사실은 MuJoCo와 교안에서 옵니다. Rapier 장면은 원리를 보여 주는 그림이고, 그 결과를 식(미끄러지기 시작하는 각도의 탄젠트가 마찰 계수)과 맞춰 본 뒤에 싣습니다.
