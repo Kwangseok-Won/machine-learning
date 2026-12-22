@@ -4,9 +4,9 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T01:58Z
-- now: ch11:slam12 and ch13:write run as subagents; the main session scouts the GitHub Pages build (queue 1)
-- question for the learner: none open (the scope of GitHub Pages was answered 2026-12-22T01:58Z, see the log)
+- last update (UTC): 2026-12-22T02:01Z
+- now: ch11:slam12 and ch13:write run as subagents (both past their builds and tests, records left); GitHub Pages scouted, built after site:publish
+- question for the learner: open since 2026-12-22T02:01Z (state stays RUNNING, no stage depends on it): does the page materials go into the public Pages site? It translates a Springer chapter and lecture notes without a licence and says itself that it is not shared. Default until the answer: left out
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -32,3 +32,9 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22 10:45 KST, PC session: hand-over written; the PC's cron job for this run deleted; the run's state file says HOLD.
 - 2026-12-22T01:53Z, cloud main session (session_01DEkCU4UXqrHYNqSL66W1WN): took over as owner; starts ch11:slam12 and ch13:write.
 - 2026-12-22T01:58Z, cloud main session: the learner answered the question about the public GitHub Pages site in this session, verbatim: "모두 공개". The four parts asked about (deck viewers, lab copy, midterm set, KB notes) go into the public build; enabling Pages and deploying are allowed once the build passes its checks. The rules for public pages in HANDOVER.md still hold (no secrets, e-mail addresses, names of people, personal paths). The Pages, environments and Actions-permissions paths of the GitHub API answer 403 here ("not permitted through this proxy"), so the learner has to choose the Pages source in the repository settings.
+- 2026-12-22T02:01Z, cloud main session, scouting for GitHub Pages (queue 1; nothing built or deployed yet):
+  - Size: 41 MB of `site/out` in git, 66 MB of deck pictures, 11 MB of MuJoCo build. The limit of a Pages site is 1 GB.
+  - Not on this machine, but served by the private site (version 1796904411-4885): 198 deck pictures, `lab/mujoco.js`, `lab/mujoco.wasm`. Fetch them with the Artifact tool (`read` with `paths`) and check the pictures against the sha256 in `decks/data/<id>.json`. The 28 recordings are in `robotics/lab/data/rec`.
+  - To rewrite for a public build: `data-site-url` and the page list in every page's script (links to the private artifacts), the links to the guide (it stays private), `window.claude` in `labcopy`, the classroom server's address in the main page and `labcopy`, and every sentence that calls a page private.
+  - The page `materials` says "다른 사람과 공유하지 않습니다" for the sources without a licence and "공유하면 안 됩니다" for the Springer chapter; only its MIT part (CC BY-NC-SA 4.0) may be passed on. It was not among the four parts the learner was asked about, so it stays out until the learner answers.
+  - Deploy from a branch (`gh-pages`, root), because the pictures are not in this branch and a workflow here would need a changed rule of the environment github-pages. The branch must exist before it can be chosen in Settings, Pages; that choice is the learner's step.
