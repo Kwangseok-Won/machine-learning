@@ -116,3 +116,22 @@ Edge 검사는 지금의 `DECKS/figures.json`으로 스크래치에 만든 슬�
 - `.claude/settings.json`의 환경 변수로 모든 세션에 `TURBO_TELEMETRY_DISABLED=1`을 줄지는 메인 세션이 정합니다. 바꾸지 않았습니다.
 - MathJax 4로 올릴지는 메인 세션과 학습자가 정합니다. 올리면 `decks_site.py`, 장별 자습 페이지의 설정, `Formula.jsx`를 함께 바꿉니다.
 - 슬라이드 보기 가운데 수식 그림이 있는 넷(`basics1`, `mujoco`, `urdf`, `urdf28`)은 `decks_site.py`가 MathJax를 직접 불러도 됩니다. 그러면 `Formula.jsx`는 그것을 씁니다.
+
+## 10. 2026-12-22에 받은 링크
+
+학습자가 2026-12-22 17:57(UTC)에 클라우드 세션으로 설명 없이 링크 열두 개를 보냈습니다. 2026-12-14의 목록과 같은 뜻으로 읽었습니다. 이 저장소에 맞는 것만 적용하고, 맞지 않는 것은 까닭을 적습니다. 원문은 그날 모두 내려받아 해당하는 부분을 끝까지 읽었습니다. ai-robotics-study처럼 웹 서버와 화면이 따로 있는 프로젝트에는 아래의 "하지 않음"이 달라집니다. 그 칸에 그때 할 일도 적었습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://alembic.sqlalchemy.org/en/latest/ | 하지 않음 | Alembic은 SQLAlchemy로 쓰는 데이터베이스의 구조를 판마다 옮기는 도구입니다. 이 사이트는 파일만 내보내고 데이터베이스가 없습니다. |
+| https://fastapi.tiangolo.com/ai-development/ | 하지 않음 | FastAPI 패키지에 든 에이전트 스킬(skill)을 까는 안내입니다. 이 저장소에는 FastAPI 앱이 없습니다. FastAPI를 쓰는 프로젝트에서는 `uvx library-skills install --skill fastapi --yes`가 `.agents/skills`에, `--claude`를 붙이면 `.claude/skills`에도 깝니다. |
+| https://ui.shadcn.com/docs/skills | 하지 않음 | 이 스킬은 프로젝트의 `components.json`을 찾아서 켜집니다. 이 저장소에는 shadcn/ui도 그 파일도 없습니다(1절). 쓰는 프로젝트에서는 `pnpm dlx skills add shadcn/ui`입니다. |
+| https://turborepo.dev/docs/reference/telemetry#disable | 이미 함 | 루트 스크립트가 `TURBO_TELEMETRY_DISABLED=1`을 줍니다(4절). 이번에 클라우드 기계의 설정도 `turbo telemetry disable`로 껐습니다. |
+| https://pnpm.io/workspaces | 이미 함 | 2절과 같습니다. |
+| https://docs.astral.sh/ty/ | 시험만 함 | ty는 Ruff를 만든 곳의 타입 검사기(type checker)입니다. 사이트를 만드는 스크립트에 돌려 보니(`uvx ty check --python <환경>`) 205개를 알렸습니다. 이름을 못 찾았다는 것, 돌려주는 값의 꼴, 속성과 첨자에 대한 것을 읽었고 진짜 잘못은 없었습니다. 대부분 꼴을 적지 않은 사전(dict)과 `re.match`가 `None`일 수 있다는 것, 다른 폴더에서 불러오는 모듈입니다. 그래서 검사 단계로 넣지 않았습니다. 타입을 적어 가며 새로 쓰는 코드에는 쓸 만합니다. |
+| https://docs.astral.sh/ruff/contributing/#local-skills-for-codex-or-claude | 하지 않음 | Ruff 저장소에 기여하는 사람을 위한 안내입니다. 그 저장소는 스킬을 `.agents/skills`에 두고, Codex는 저절로 찾고, Claude Code는 `/plugin marketplace add ./.agents`로 깝니다. 한 벌의 스킬을 두 도구가 함께 쓰는 좋은 본보기입니다. 이 저장소의 공통 규칙은 `AGENTS.md`와 `CLAUDE.md`에 있고, `.claude/`는 커밋하지 않기로 되어 있어 만들지 않았습니다. |
+| https://prettier.io/docs/configuration.html#editorconfig | 이미 함 | 3절과 같습니다. |
+| https://tailwindcss.com/blog/automatic-class-sorting-with-prettier | 하지 않음 | Tailwind CSS가 없습니다(1절). |
+| https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins | 하지 않음 | 위와 같습니다. 쓰는 프로젝트에서는 이 플러그인이 `plugins` 목록의 맨 끝에 와야 합니다. |
+| https://github.com/browserslist/update-db#why-you-need-to-call-it-regularly | 하지 않음 | 잠금 파일의 `caniuse-lite`를 새 판으로 올리는 도구입니다. 이 작업 공간의 잠금 파일에는 `caniuse-lite`와 `browserslist`가 없습니다(esbuild는 이것을 읽지 않습니다). Tailwind나 Autoprefixer를 쓰는 프로젝트에서는 `pnpm dlx update-browserslist-db latest`를 정기적으로 돌립니다. |
+| https://www.npmjs.com/package/npm-check-updates#config-file | 함 | `SP/.ncurc.json`을 만들었습니다. `pnpm dlx npm-check-updates`가 이 설정으로 두 `package.json`을 봅니다. 나온 지 14일이 안 된 판은 건너뛰고(cooldown), `three`, `react`, `react-dom`, `@react-three/fiber`는 묻지 않습니다. 이 넷은 `SP/fig3d/fig3d.js`가 CDN에서 부르는 판과 함께 올려야 하고, three는 r183부터 `THREE.Clock` 경고를 내기 때문입니다. 2026-12-22의 결과: 올릴 것은 pnpm 자신뿐입니다(12.26.0에서 12.28.0). PC의 pnpm과 맞추려고 그대로 두었습니다. |
