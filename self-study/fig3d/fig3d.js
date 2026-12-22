@@ -1978,7 +1978,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
           ghost ? null : h(Ball, { pos: [arm.lengths[2], 0, 0], r: 0.012, color: '#ff3333' }))));
   }
 
-  // The runs of arm3.json: the two of b20_execute.py and, since 2026-12-15 (plan item arm3-labs), the two lab
+  // The runs of arm3.json: the two of b20_execute.py and, since 2026-12-15, the two lab
   // answers of session 20 (lab20a_margin.py: margins 0 and 60 mm; lab20b_kp.py: kp 200) and the straight line of
   // path2 page 128 (201 poses, kinematics only). A run of kind 'tree' found no path: only its RRT tree is drawn.
   const ARM3_RUNS = ['planned', 'direct', 'straight', 'margin0', 'margin60', 'kp200'];

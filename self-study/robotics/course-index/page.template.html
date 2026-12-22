@@ -122,8 +122,6 @@ a.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
 .deck-head .see{font-size:var(--t-sm);font-weight:600}
 .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
 .path code{background:var(--code-bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere;font-size:12.5px}
-button.copy{font:inherit;font-size:var(--t-xs);padding:1px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
-button.copy:hover{border-color:var(--accent)}
 .note{font-size:var(--t-sm);color:var(--note-ink);background:var(--note-soft);border-radius:6px;padding:6px 10px;margin:8px 0 0;max-width:80ch}
 .table-wrap{overflow-x:auto;margin-top:10px}
 table{border-collapse:collapse;width:100%;font-size:var(--t-sm)}
@@ -295,31 +293,6 @@ table.parts{max-width:640px}
     var typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
     if (event.key === "/" && !typing) { event.preventDefault(); q.focus(); }
     if (event.key === "Escape" && el === q) { q.value = ""; apply(); }
-  });
-  document.addEventListener("click", function (event) {
-    var button = event.target.closest("button.copy");
-    if (!button) return;
-    var label = button.getAttribute("data-label") || button.textContent;
-    button.setAttribute("data-label", label);
-    function say(message) {
-      button.textContent = message;
-      setTimeout(function () { button.textContent = label; }, 1800);
-    }
-    function select() {
-      var code = button.parentElement.querySelector("code");
-      var range = document.createRange();
-      range.selectNodeContents(code);
-      var selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      say("선택했습니다. Ctrl+C로 복사하세요");
-    }
-    var text = button.getAttribute("data-copy");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { say("복사했습니다"); }, select);
-    } else {
-      select();
-    }
   });
   apply();
 })();

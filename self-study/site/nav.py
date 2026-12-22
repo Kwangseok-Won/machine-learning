@@ -480,8 +480,14 @@ def keep_bar_script() -> str:
 
 def note_html(note: dict) -> str:
     """The site note of a page (pages.json "site_note": {"title": ..., "lines": [...]}), shown under the bar.
-    A page whose script replaces the body loses it then; it is meant for the page's first screen."""
-    items = "".join(f"<li>{esc(line)}</li>" for line in note["lines"])
+    A page whose script replaces the body loses it then; it is meant for the page's first screen. "link" ({"after":
+    line number, "text": ..., "url": ...}) puts a link to the public copy behind one of the lines."""
+    items = ""
+    for i, line in enumerate(note["lines"]):
+        link = note.get("link")
+        more = (f' <a class="public-copy" href="{esc(link["url"])}" target="_blank" rel="noopener">{esc(link["text"])}</a>'
+                if link and link["after"] == i else "")
+        items += f"<li>{esc(line)}{more}</li>"
     return (f'<aside class="snote" aria-labelledby="snote-h"><div class="snote-in">'
             f'<p class="snote-h" id="snote-h">{esc(note["title"])}</p>'
             f'<ul class="snote-list">{items}</ul></div></aside>')

@@ -47,6 +47,7 @@ GUIDE_LEAD = '<p class="thesis">지금 위치를 재고, 하루 한 문제씩, �
 GUIDE_NOTE = ('<p class="small">한 학습자에게 맞춰 만든 연습장입니다. 문제에 붙은 "풀이를 본 적 있음" 표시와 글에 나오는 "내 PC"는 그 학습자의 것입니다. '
               "여기서 표시한 진도는 이 브라우저에만 저장됩니다.</p>")
 PUBLIC_COPY = re.compile(r' ?<a class="public-copy"[^>]*>[^<]*</a>')      # nav.public_copy_html(): the guide's page here
+PUBLIC_GUIDE = re.compile(r'<a class="public-guide"[^>]*>')                # on the answers page: the same page, inside the copy
 OUT_NOTE = re.compile(r'<p class="snav-note">.*?</p>', re.DOTALL)        # the bar's note on pages outside the site
 VIEWER_META = re.compile(r'<meta name="claude:[^>]*>\n?')               # words to the viewer of claude.ai
 ARTIFACT = {"address of an artifact": re.compile(r"claude\.ai|claudeusercontent|claude:")}   # no such thing in the copy
@@ -57,9 +58,13 @@ MAX_FILE = 100 * 1000 * 1000                   # GitHub refuses a file of 100 MB
 MAX_SITE = 1000 * 1000 * 1000                  # the limit of a GitHub Pages site
 
 SITE_OFF_CSS = "<style>.site-off{color:inherit}</style>"
+# A small robot arm, so that no browser asks for a /favicon.ico that is not there.
+ICON = ("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' "
+        "rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' "
+        "stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E\">")
 NOT_FOUND = """<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>없는 페이지</title>
+<title>없는 페이지</title>__ICON__
 <style>:root{color-scheme:light dark}body{margin:0;padding:3rem 1rem;font:16px/1.7 system-ui,sans-serif;text-align:center}
 </style></head>
 <body><h1>없는 페이지입니다</h1><p>주소가 바뀌었거나 내린 페이지입니다.</p><p><a href="__BASE__">첫 페이지로 가기</a></p></body></html>
@@ -107,6 +112,11 @@ class Plan:
             self.pages.add("guide")
         else:
             self.off_pages.add("guide")
+        for rule in config["summaries"]:        # the hover previews take a page's one-line description from here
+            page = nav.by_key(self.site)[rule["key"]]
+            if page["summary"].count(rule["old"]) != 1:
+                raise Stop(f'public.json, summaries: {rule["key"]}: not found once: {rule["old"][:60]}')
+            page["summary"] = page["summary"].replace(rule["old"], rule["new"])
         index = load(SP / "robotics" / "course-index" / "data.json")
         self.deck_order = [d for d in index["decks"] if d["id"] in self.decks]
 
@@ -294,7 +304,8 @@ def lab_note(text: str, plan: Plan) -> str:
             first,
             f"아래 단추를 누르면 실험실 파일({size_words(entry)})을 받아 이 브라우저에서 엽니다. 한 번 열면 보관되어 다음부터는 바로 뜹니다.",
             "여기서는 강의실 실행 결과와 3D 장면을 봅니다. 코드를 고쳐 다시 실행하려면 zip 파일을 내려받아 풀고, 그 폴더에서 python serve.py를 실행합니다.",
-            "zip 파일의 serve.py는 다른 웹 페이지가 보낸 실행 요청을 거절하도록 이 사이트에서 고친 판입니다. 나머지는 README.txt의 안내 한 줄만 빼고 받은 그대로입니다.",
+            "zip 파일의 serve.py는 다른 웹 페이지가 보낸 실행 요청을 거절하도록 이 사이트에서 고친 판입니다. 나머지는 README.txt의 안내 몇 줄과 실행 기록에 찍힌 폴더 이름만 빼고 받은 그대로입니다.",
+            "실험실 목록의 1장과 2장은 이름만 있고 코드가 들어 있지 않습니다.",
             "실험실 안에는 three.js(MIT), MuJoCo(Apache 2.0), IBM Plex 글꼴(SIL OFL 1.1)이 들어 있습니다.",
             last,
         )
@@ -322,11 +333,14 @@ def lab_note(text: str, plan: Plan) -> str:
 
 
 def main_page(text: str, plan: Plan) -> str:
-    """The main page: its own description for search engines, and the box on the lab."""
-    m = re.search(r'<meta name="claude:search" content="([^"]*)">\n?', text)
-    if not m:
-        raise Stop("the main page has no description to take over")
-    return lab_box(text.replace(m.group(0), f'<meta name="description" content="{m.group(1)}">\n{SITE_OFF_CSS}\n'), plan)
+    """The main page: a head of its own (language, title, description), which on claude.ai the publishing tool writes, and
+    the box on the lab."""
+    m = re.search(r'</head><body>\n(<title>[^<]*</title>)\n<meta name="claude:search" content="([^"]*)">\n?', text)
+    if not m or text.count("<!doctype html><html><head>") != 1:
+        raise Stop("the main page's head does not look as expected")
+    head = f'{m.group(1)}<meta name="description" content="{m.group(2)}">{SITE_OFF_CSS}</head><body>\n'
+    text = text.replace(m.group(0), head).replace("<!doctype html><html><head>", '<!doctype html><html lang="ko"><head>')
+    return lab_box(text, plan)
 
 
 # ---------------------------------------------------------------- the guide
@@ -353,6 +367,12 @@ def guide_page(plan: Plan) -> str:
     data = {name: load(GUIDE / f"{name}.json") for name in GUIDE_DATA}
     for part in ("course", "lecture"):
         del data["robotics"][part]["repo"]      # a folder of the learner's PC, for the checker only: the page does not show it
+    # The page joins the pictures of a group by their file names, which a messenger gave them; numbers do as well.
+    numbers = {item["file"]: f"k{i}" for i, item in enumerate(data["kakao"]["items"], start=1)}
+    for item in data["kakao"]["items"]:
+        item["file"] = numbers[item["file"]]
+    for group in data["kakao"]["groups"]:
+        group["files"] = [numbers[name] for name in group["files"]]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     if "</script" in blob.lower() or "<!--" in blob:
         raise Stop("the guide's data would break its script tag")
@@ -446,8 +466,12 @@ def convert(rel: str, text: str, plan: Plan, counts: dict) -> str:
     text = VIEWER_META.sub("", text)
     if "guide" in plan.pages:
         text = PUBLIC_COPY.sub("", OUT_NOTE.sub("", text))
+        text = PUBLIC_GUIDE.sub('<a href="../guide/index.html" data-site-key="guide" data-site-path="guide/index.html">', text)
     if not plan.textbook_links:
         text = text.replace(UPSTREAM_LINK, UPSTREAM_TEXT)
+    if text.count("</head>") != 1:
+        raise Stop(f"{rel}: {text.count('</head>')} heads, expected one")
+    text = text.replace("</head>", ICON + "</head>")
     return rewrite_script(rewrite_links(text, rel, plan), plan)
 
 
@@ -457,8 +481,6 @@ def build(target: Path, served: Path | None, allow_missing: bool) -> dict:
         raise Stop(f"{target} is not empty")
     files = {p.relative_to(OUT).as_posix(): p for p in OUT.rglob("*") if p.is_file()}
     known = records(plan)
-    for rec in (SP / "robotics" / "lab" / "data" / "rec").rglob("*.json"):
-        files.setdefault("lab/rec/" + rec.relative_to(SP / "robotics" / "lab" / "data" / "rec").as_posix(), rec)
     wanted = {rel for rel in {*load(HERE / "publish_files.json"), *files, *known} if plan.holds(rel)}
     missing, counts = [], {}
     for rel in sorted(r for r in wanted if not is_preview(r)):
@@ -493,7 +515,7 @@ def build(target: Path, served: Path | None, allow_missing: bool) -> dict:
     blank_covers(target / "decks" / "covers.webp", plan)
     preview.write_site(plan.site, plan.pages, target)
     (target / ".nojekyll").write_text("", encoding="utf-8")
-    (target / "404.html").write_text(NOT_FOUND.replace("__BASE__", html.escape(plan.base_url)), encoding="utf-8", newline="\n")
+    (target / "404.html").write_text(NOT_FOUND.replace("__BASE__", html.escape(plan.base_url)).replace("__ICON__", ICON), encoding="utf-8", newline="\n")
     sizes = [p.stat().st_size for p in target.rglob("*") if p.is_file()]
     return {"plan": plan, "missing": missing, "files": len(sizes), "bytes": sum(sizes)}
 
@@ -509,6 +531,9 @@ def check(target: Path, missing: list[str], textbook_links: bool) -> list[str]:
         rel = path.relative_to(target).as_posix()
         if path.stat().st_size >= MAX_FILE:
             problems.append(f"{rel}: {path.stat().st_size} bytes, too large for GitHub")
+        if path.suffix == ".zip":
+            problems += leaks.find_in_zip(rel, path, ARTIFACT, allowed=(("/serve.py", "localhost:"), ("/serve.py", "127.0.0.1:"),
+                                                                        ("/README.txt", "localhost:")))
         if path.suffix not in leaks.SUFFIXES:
             continue
         text = path.read_text(encoding="utf-8")

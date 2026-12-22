@@ -37,7 +37,7 @@ STAGES = [
               ("코딩 기초 트레이닝 (Lv.0)", "https://school.programmers.co.kr/learn/challenges/training"),
               ("과정 교재 파이썬 입문 7장 반복문", "https://pilab-textbook.fly.dev/#/python/ch07_loop"),
               ("과정 교재 파이썬 입문 5장 가변객체", "https://pilab-textbook.fly.dev/#/python/ch05_mutable")]},
-    {"n": 1, "title": "Kit의 Lv.1 일곱 문제", "ids": [12906, 1845, 42576, 42748, 86491, 42840, 42862],
+    {"n": 1, "title": "고득점 Kit의 Lv.1 일곱 문제", "ids": [12906, 1845, 42576, 42748, 86491, 42840, 42862],
      "goal": "고득점 Kit 문제를 처음으로 혼자 풉니다.",
      "exit": "일곱 문제 중 다섯 문제 이상을 힌트 1단계 이내로 풉니다.",
      "prep": [("프로그래머스 Lv.1 목록 (정답률순)",

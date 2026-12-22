@@ -46,8 +46,16 @@ def names_in(node):
            {n.value.id for n in ast.walk(node) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)}
 
 
+def without_docstring(node):
+    """The function as written in solutions.py without its docstring: that is the problem's title, which the page shows above it."""
+    first = node.body[0]
+    if len(node.body) > 1 and isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+        return "\n".join(LINES[node.lineno - 1:first.lineno - 1] + LINES[first.end_lineno:node.end_lineno])
+    return segment(node)
+
+
 def snippet(node):
-    """The function as written in solutions.py, preceded by the imports and helpers it uses."""
+    """The function (without_docstring()), preceded by the imports and helpers it uses."""
     used = names_in(node)
     need = set()
     todo = [h for h in used if h in helpers]
@@ -68,7 +76,7 @@ def snippet(node):
         parts.append("\n".join(imp))
     for h in sorted(need, key=lambda k: helpers[k][0]):
         parts.append(helpers[h][1])
-    parts.append(segment(node))
+    parts.append(without_docstring(node))
     return "\n\n\n".join(parts) if len(parts) > 1 else parts[0]
 
 

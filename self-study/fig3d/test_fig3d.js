@@ -973,7 +973,7 @@ section('armpot');
   console.log(`armpot: ga -> na stops at ${R4.ga_na.end} (${R4.ga_na.to_goal} rad), basin ${R4.basin.rest}/${R4.basin.count}`);
 }
 
-// ---------------------------------------------------------------- arm3 labs (plan item arm3-labs, 2026-12-15)
+// ---------------------------------------------------------------- arm3 labs (since 2026-12-15, 2026-12-15)
 // The runs of the two lab answers of session 20 and the straight line of path2 page 128, added to arm3.json.
 section('arm3 labs');
 {

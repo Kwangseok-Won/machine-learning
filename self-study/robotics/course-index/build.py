@@ -29,6 +29,9 @@ OWN_GROUP = "python"
 # day and of a chapter (gen_data.UNIT; 교시 in the two SLAM decks of 2026-12-11). Data written before that key has
 # no word and means 차시.
 UNIT = "차시"
+# The lab copy that the page labcopy opens (2026-12-02) has code from this chapter on; the example list below was made
+# from the copy of 2026-11-25, which has it for chapters 3 to 8.
+LAB_COPY_FROM = 3
 # Where the sources of this site and the English code (chapters, "영문 코드") are public.
 OWN_REPOSITORY = "https://github.com/Kwangseok-Won/machine-learning"
 
@@ -43,9 +46,9 @@ def ext(url: str, label: str, title: str = "") -> str:
 
 
 def copy_path(path: str, head: bool = False) -> str:
-    """Where a file lies in the class repository, with a button that copies it."""
+    """Where a file lies in the class repository."""
     mark = " data-head" if head else ""
-    return f'<div class="path"{mark}><code>{esc(path)}</code><button class="copy" type="button" data-copy="{esc(path)}">경로 복사</button></div>'
+    return f'<div class="path"{mark}><code>{esc(path)}</code></div>'
 
 
 class Page:
@@ -85,7 +88,8 @@ class Page:
         sets = []
         for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
             page = self.pages[key]
-            sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+            title = "3장 " + page["title"] if key == "day2" else page["title"]    # the only chapter whose title has no number
+            sets.append(ext(page["url"], title) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
         # The practice pages (since site:join of the run codex-1214, 2026-12-22): the retrieval trainer and the learner's
         # notebooks. The site's page list, right below the head, has the rest of the group 연습.
         practice = [ext(self.pages[key]["url"], self.pages[key]["title"] if key == "trainer" else self.pages[key]["short"],
@@ -105,7 +109,7 @@ class Page:
 <header class="top"><div class="wrap">
   <div class="eyebrow">로봇을 움직이는 AI 개발자 · 2026년 11월 16일부터 {int(last["date"][5:7])}월 {int(last["date"][8:10])}일까지</div>
   <h1>로봇 수업 색인</h1>
-  <p class="lede">수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
+  <p class="lede">한 학습자가 공부하며 만든 비공식 사이트입니다(<a href="#sources">출처와 메모</a>). 수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 「혼자 푸는 사다리」를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
   <dl class="now">
     <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
     <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{practice_row}{exam_row}
@@ -175,7 +179,7 @@ class Page:
             if day["date"] in gaps:
                 rows.append(f'<li class="weekend" data-leaf>{esc(gaps[day["date"]])}</li>')
             last = " last" if day["last"] else ""
-            mark = '<span class="last-mark">마지막 날</span>' if day["last"] else ""
+            mark = '<span class="last-mark">색인의 마지막 날</span>' if day["last"] else ""
             anchor = "d-" + day["label"].replace("/", "-")
             # A day that is not in the class summary says under its date where its record comes from.
             note = f'<p class="day-note" data-head>{esc(day["note"])}</p>' if day["note"] else ""
@@ -188,7 +192,7 @@ class Page:
         other = f' {esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 그 기록이 어디서 왔는지는 날짜 아래에 적었습니다.' if noted else ""
         return f"""
 <section id="days" data-box><div class="wrap">
-  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p></div>
+  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리(11/16부터 11/26까지의 진도를 적은 파일)에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p></div>
   <ol class="days">{"".join(rows)}</ol>
 </div></section>"""
 
@@ -205,7 +209,7 @@ class Page:
         if lab and lab["count"]:
             lab_cell = f'<a href="#{esc(lab["anchor"])}" title="{esc(lab["name"])}">예제 {lab["count"]}개</a>'
         else:
-            lab_cell = '<span class="muted">사본에 없음</span>'
+            lab_cell = '<span class="muted">11/25 사본에 없음</span>'
         dates = esc(", ".join(s["dates"]) or "기록 없음")
         if s.get("via"):
             dates += f'<br><span class="meta">({esc(s["via"])} 교안)</span>'
@@ -247,7 +251,7 @@ class Page:
                      f'<div class="decks">{"".join(self.deck(d) for d in own)}</div></div>')
         return f"""
 <section id="decks" data-box><div class="wrap">
-  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p></div>
+  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. docs/로 시작하는 경로는 수업 저장소 안의 자리이고, PDF 파일은 이 사이트에 없습니다. 내용은 슬라이드 보기에 옮겼습니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p></div>
   <div class="decks">{cards}</div>{group}
 </div></section>"""
 
@@ -315,7 +319,9 @@ class Page:
                          for path in [ch["en"], *ch["en_more"]]) if ch["en"]
               else '<span class="muted">아직 없습니다.</span>')
         lab = (f'<a href="#{esc(ch["lab"]["anchor"])}">예제 {ch["lab"]["count"]}개</a>' if ch["lab"]["count"]
-               else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>')
+               else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>' if ch["number"] < LAB_COPY_FROM
+               else f'<span class="muted">예제 목록을 만든 2026-11-25 사본에는 없습니다. {ext(self.data["lab"]["artifact"]["url"], "실험실 사본 페이지")}에서 '
+                    "여는 2026-12-02 사본에는 있습니다.</span>")
         book = ext(ch["manuscript"], f'원고 {ch["number"]}장') + " · " + ext(ch["code"], f'교재 코드 v3c{ch["number"]:02d}')
         course = " estimation" if ch["course"] == "estimation" else ""
         return (f'<li class="chapter" id="ch-{ch["number"]}" data-leaf>'
@@ -415,7 +421,7 @@ class Page:
                 items.append(f'<li class="extra" data-leaf><h3>{ext(page["url"], page["title"])}</h3><p>{esc(page["note"])}</p></li>')
         return f"""
 <section id="more" data-box><div class="wrap">
-  <div class="block-head"><h2>그 밖의 자료</h2><p>docs 폴더의 다른 파일과, 수업 진도에 딸린 다른 자습 페이지입니다.</p></div>
+  <div class="block-head"><h2>그 밖의 자료</h2><p>수업 진도에 딸린 다른 자습 페이지입니다.</p></div>
   <ul class="extras">{"".join(items)}</ul>
 </div></section>"""
 
@@ -432,14 +438,15 @@ class Page:
         text_only_note = (f"\n    <li>글만 옮긴 교안 {len(plain)}개는 쪽 그림 없이 PDFium, pdftotext, Ghostscript가 찾은 글을 옮겼습니다. "
                           "그 글에서 사람의 이름과 연락처는 뺐습니다.</li>" if plain else "")
         return f"""
-<footer class="sources"><div class="wrap">
+<footer class="sources" id="sources"><div class="wrap">
   <h2>출처와 메모</h2>
   <ul>
     <li>한 학습자가 공부하며 만든 사이트입니다. 강사나 학교가 배포한 공식 페이지가 아닙니다. 교안의 저작권은 강사에게, 교재와 번역한 글과 사진의 저작권은 각 저작권자에게 있습니다.</li>
-    <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
+    <li>교재 원고의 링크는 같은 글이 있는 저장소로 갑니다. 원래 주소(playideas/python-book)는 2026-12-22에 열리지 않았습니다.</li>
+    <li>날짜와 진도는 수업 저장소 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
     <li>쪽 번호는 PDF에서 차시나 교시의 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
-    <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 그대로 뽑아 옮긴 것입니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>{text_only_note}
-    <li>수업 정리와 이 폴더의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>
+    <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 뽑아 옮긴 것입니다. 추정과 제어 1일차 보강판과 4일차 보충판은 글자가 섞인 곳과 식을 고쳐 실었습니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>{text_only_note}
+    <li>수업 정리와 수업 저장소의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>
     <li>실험실 예제는 실험실 사본 zip의 수업 목록에서 읽었습니다. 실험실은 5장을 11~15차시, 6장을 16~20차시로 매깁니다. 이 색인은 책의 절 범위로 교안 차시와 짝을 지었습니다.</li>
     <li>예제의 자습 페이지 링크는 각 페이지에 든 실험실 블록을 예제 이름으로 찾아 걸었습니다.</li>{pending_note}
     <li>마지막 갱신: {esc(data["updated"])}</li>

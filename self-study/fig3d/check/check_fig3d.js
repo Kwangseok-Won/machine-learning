@@ -609,7 +609,7 @@ window.__chk = {
               v.c3 = { first: s0.dist_mm, line: X.line.state.dist_mm, cells: [s0.cells, X.touch.state.cells, X.cut.state.cells], probe: X.probe.state.q };
             }
             if (name === 'arm3') {
-              // plan item arm3-labs: the six runs chosen by their radio buttons, the time by keys and the play button
+              // the six runs chosen by their radio buttons, the time by keys and the play button
               const J = await ev(`(async () => (await (await fetch(${sel}.el.dataset.src)).json()).runs.margin0.min_dist_t)()`);
               await settle();
               X.planned = await look();

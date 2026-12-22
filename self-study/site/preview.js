@@ -1,6 +1,5 @@
-/* Hover previews for links and pictures on every page of the site (SP/site/preview.js; stage site:preview of the
-   run codex-1214, 2026-12-15). preview.py describes the data files, README.md (its section on the hover previews) the
-   behaviour.
+/* Hover previews for links and pictures on every page of the site. preview.py describes the data files, README.md (its
+   section on the hover previews) the behaviour.
 
    The starter in every page's common script (preview.py starter()) loads this file when a pointer first moves over a
    link or a picture, or a link first gets the keyboard focus, and calls SitePreview.boot(config, pending). From then on the
