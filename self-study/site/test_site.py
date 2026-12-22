@@ -34,6 +34,8 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
    are files of out/; outside.json holds outside addresses in their compared form; the deck files cover every deck
    and every slide in the batch the deck is published in, with thumbnails on its sprites. The Node test
    test_preview.js checks the module's pure parts.
+13. Every page suits any reader (leaks.py): no folder of the learner's PC, no class server, no sentence that asks not
+   to share, no contact data, secret or name of a person.
 """
 
 from __future__ import annotations
@@ -48,6 +50,7 @@ from urllib.parse import unquote, urlsplit
 import anchors
 import build_site
 import kb_refs
+import leaks
 import nav
 import preview
 import see_also
@@ -185,12 +188,13 @@ def check_nav(pages: dict) -> None:
         root = "" if page["key"] == pages["site"]["main"] or external else "../"
         bar = nav.nav_html(page["key"], pages, joined, root, external=external)
         where = f"nav of {page['key']}"
+        seen = nav.seen_from(page["key"], pages)["pages"]
         ok(bar.count("<nav ") == 1 and bar.endswith("</nav>"), f"{where}: not one nav element")
         ok(re.findall(r'data-step="(\w+)"', bar) == ["prev", "up", "next"], f"{where}: page controls")
         if not external:
             # Previous and next are the neighbours among the joined pages; at an end of the order the control is off.
             steps = {m.group(1): m.group(0) for m in re.finditer(r'<(?:a|button)\b[^>]*?data-step="(\w+)"[^>]*>', bar)}
-            reading = [p["key"] for p in pages["pages"] if p["key"] in joined or p["key"] == page["key"]]
+            reading = [p["key"] for p in seen if p["key"] in joined or p["key"] == page["key"]]
             at = reading.index(page["key"])
             for name, other in (("prev", at - 1), ("next", at + 1)):
                 tag = steps.get(name, "")
@@ -210,7 +214,12 @@ def check_nav(pages: dict) -> None:
             if other["key"] == page["key"]:
                 continue
             label = nav.esc(other.get("panel") or other["title"])
-            ok(bar.count(f">{label}<") == 1, f"{where}: {other['key']} not listed once")
+            ok(bar.count(f">{label}<") == (1 if other in seen else 0),
+               f"{where}: {other['key']} is not listed once, or is listed although it hides from this page")
+        whole = bar + nav.script(page["key"], pages, joined)
+        for other in pages["pages"]:
+            ok(other in seen or not (nav.esc(other["title"]) in whole or f'"{other["key"]}"' in whole),
+               f"{where}: {other['key']} hides from this page, but the bar or its script names it")
         hrefs = re.findall(r'href="([^"]*)"', bar)
         if external:
             ok(all(h.startswith("https://") for h in hrefs if h != "#"), f"{where}: external nav has a relative link")
@@ -795,6 +804,17 @@ KB_BOX = re.compile(r'<aside class="skb"[^>]*? data-kb-from="([^"]*)">(.*?)</asi
 KB_LINK = re.compile(r'<a class="skb-a" href="([^"]*)"([^>]*)>')
 
 
+def check_leaks() -> None:
+    """The site is written for any reader since 2026-12-22, when the learner made every material public: no folder of
+    the learner's PC, no class server, no sentence that asks not to share, no contact data, secret or name of a person
+    (leaks.py)."""
+    sample = leaks.find("x.html", "C:/opt/x http://localhost:8000/ 다른 사람과 공유하지 마십시오. someone@mail.example.com")
+    ok(len(sample) == 4, f"leaks.find misses a sample: {sample}")
+    for path in sorted(p for p in OUT.rglob("*") if p.is_file() and p.suffix in leaks.SUFFIXES):
+        found = leaks.find(path.relative_to(OUT).as_posix(), path.read_text(encoding="utf-8"))
+        ok(not found, "; ".join(found))
+
+
 def check_kb_boxes(pages: dict) -> None:
     """Check 11: the KB boxes against hbkb/links.json, and the page hbkb in every bar."""
     for p in kb_refs.check(pages):
@@ -887,6 +907,7 @@ def main() -> None:
         check_plain_links(pages)
         check_code_links(pages)
         check_image_boxes(pages)
+        check_leaks()
         check_kb_boxes(pages)
         check_preview_rules()
         check_previews(pages)

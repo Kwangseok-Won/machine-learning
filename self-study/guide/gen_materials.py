@@ -9,7 +9,8 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXTRA = "C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/오현수 physical AI 강의 261030.pdf"
+# In the learner's tmp folder. The file's own name begins with the name of a person, which stays out of the page.
+EXTRA = "physical AI 강의 261030.pdf"
 
 coverage = (
     "알고리즘 자료 네 개(58쪽)와 '체인룰과 오차역전파'(24쪽), 'CNN'(32쪽)은 pdftotext로 뽑은 글자를 모든 쪽 읽었습니다. "
@@ -17,7 +18,7 @@ coverage = (
     "'자동미분'은 61쪽 중 43쪽, 'RNN_LSTM'은 76쪽 중 18쪽, 'RNN 복습'은 44쪽 중 11쪽, '전이학습'은 64쪽 중 16쪽, "
     "'텐서'는 63쪽 중 확인 문제 정답 6쪽만 읽었고, 나머지 쪽은 쪽 제목만 보았습니다. "
     "그림과 도표 속 내용은 글자로 뽑힌 만큼만 보았습니다. "
-    "오현수 physical AI 강의(10쪽)는 대부분 그림이라 메모 여섯 줄만 읽었습니다. "
+    "physical AI 강의(10쪽)는 대부분 그림이라 메모 여섯 줄만 읽었습니다. "
     "슬라이드의 숫자 65곳을 코드로 다시 계산했고 2곳이 달랐습니다. "
     "README.md, test.md, 1015/today.txt, AI 파일은 연습용 빈 파일이라 목록에서 뺐습니다."
 )
@@ -156,7 +157,7 @@ course = [
             "문제 2 (3)의 헤드별 가중치 모양 (16, 8, 20, 20)을 코드로 확인하려면 mha(x, x, x, average_attn_weights=False)로 부릅니다. "
             "12쪽처럼 기본값으로 부르면 헤드 평균인 (16, 20, 20)이 나옵니다.",
      "errors": []},
-    {"file": EXTRA, "title": "오현수 physical AI 강의 (2026-10-30)",
+    {"file": EXTRA, "title": "physical AI 강의 (2026-10-30)",
      "topic": "피지컬 AI 특강. 글자로 남은 메모는 '정밀함', '3D 인식. 물체 충돌 여부', 'yolo? replicator', 'VR로 시연 데이터 수집' 네 가지입니다.",
      "pages": 10,
      "need": ["물체 인식(YOLO)의 개념", "시뮬레이션과 합성 데이터", "로봇 학습용 시연 데이터"],

@@ -30,7 +30,7 @@ WORDS = {
     "next": "다음",
     "top": "맨 위로",
     "out": "새 탭",
-    "note": "새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 아직 이 사이트에 들어오지 않았거나 따로 두는 페이지입니다.",
+    "note": "새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 혼자 푸는 사다리의 원래 페이지는 학습자만 열 수 있습니다.",
     "list_title": "이 사이트의 페이지",
     "list_lede": "로봇 수업 자습서에 묶인 페이지입니다. 맨 위의 페이지 목록에서도 언제든 옮겨 갈 수 있습니다.",
     "this_page": "지금 보는 페이지",
@@ -216,6 +216,22 @@ def by_key(pages: dict) -> dict:
     return {p["key"]: p for p in pages["pages"]}
 
 
+def seen_from(key: str, pages: dict) -> dict:
+    """The page list as page `key` shows it. A page with "hide_from" (pages.json) stays out of the bar, the previous and
+    next buttons and the script of the pages it names: the guide never leads to its answers (key solutions)."""
+    return {**pages, "pages": [p for p in pages["pages"] if key not in p.get("hide_from", [])]}
+
+
+def public_copy_html(page: dict) -> str:
+    """The link to the copy of a page that anybody can open (pages.json "public_copy"), or nothing. The guide's own page
+    holds the learner's progress and stays theirs; its copy on GitHub Pages is for everybody. The public copy of the
+    site drops these links (build_pages.py), because the guide is a page of it."""
+    copy = page.get("public_copy")
+    if not copy:
+        return ""
+    return f' <a class="public-copy" href="{esc(copy["url"])}" target="_blank" rel="noopener">{esc(copy["label"])}</a>'
+
+
 def in_site(page: dict) -> bool:
     """A page that has (or will have) a site copy: not a separate artifact and not a link-only page."""
     return bool(page.get("site_path")) and not page.get("separate") and not page.get("link_only")
@@ -283,6 +299,7 @@ def _merge_class(attrs: str, extra: str) -> str:
 
 def _page_controls(key: str, pages: dict, joined: set, root: str, external: bool, deck_order: list | None) -> str:
     """Follow the reading order of the site or the order of the slide decks in the course index."""
+    pages = seen_from(key, pages)
     home = by_key(pages)[pages["site"]["main"]]
     parent_anchor = "site-pages"
     if deck_order is not None:
@@ -325,6 +342,7 @@ def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = Fal
     external=True is for a page that stays its own artifact (the guide): every link opens in a new tab, and
     pages of the site open through the main page's deep links. A page that is not in pages.json (a slide viewer,
     key "decks/<id>") passes its title; the page list then marks no page as current."""
+    pages = seen_from(key, pages)
     pk = by_key(pages)
     here = pk.get(key, {"title": title})
     if not here["title"]:
@@ -353,7 +371,8 @@ def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = Fal
         note = ""
     else:
         home = f'<a class="snav-home" href="{esc(root)}index.html">'
-        note = f'<p class="snav-note">{esc(WORDS["note"])}</p>'
+        copies = "".join(public_copy_html(p) for p in pages["pages"])
+        note = f'<p class="snav-note">{esc(WORDS["note"])}{copies}</p>'
     return (
         f'<nav class="snav" id="site-nav" aria-label="{esc(WORDS["nav_label"])}" data-site-root="{esc(root)}" '
         f'data-site-here="{esc(key)}"{" data-site-external" if external else ""}><div class="snav-bar">'
@@ -383,7 +402,7 @@ def set_list_html(key: str, pages: dict, joined: set, root: str) -> str:
                 continue
             attrs = link_attrs(page, "", joined, root)
             items.append(f'<li id="site-page-{esc(page["key"])}"><a {attrs}>{title}'
-                         f'<span class="snav-out">{esc(WORDS["out"])}</span></a>{one}</li>')
+                         f'<span class="snav-out">{esc(WORDS["out"])}</span></a>{one}{public_copy_html(page)}</li>')
         if items:
             groups.append(f'<div class="spages-g"><p class="spages-gh">{esc(group)}</p><ul>{"".join(items)}</ul></div>')
     return (f'<section class="spages" id="site-pages" aria-labelledby="site-pages-h"><div class="spages-in">'
@@ -826,6 +845,8 @@ def script(key: str, pages: dict, joined: set) -> str:
     """The inline script for every page (joining, page list); on the main page also theme saving and deep links.
     A page in the site (and a deck viewer, key "decks/<id>") also gets the starter of the hover previews; a page
     outside the site (the guide) does not."""
+    pages = seen_from(key, pages)
+    joined = joined & set(by_key(pages))
     main = pages["site"]["main"]
     table = {}
     for page in pages["pages"]:

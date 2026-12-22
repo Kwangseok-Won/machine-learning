@@ -63,7 +63,7 @@ for a in links:
     assert 'target="_blank"' in a and 'rel="noopener"' in a, f"bar link must open in a new tab: {a}"
     assert href.startswith("https://claude.ai/code/artifact/"), f"bar link outside the set: {href}"
 site_url = pages["site"]["url"]
-in_site = [p for p in pages["pages"] if p.get("joined") and p["key"] != pages["site"]["main"]]
+in_site = [p for p in nav.seen_from("guide", pages)["pages"] if p.get("joined") and p["key"] != pages["site"]["main"]]
 assert all(f'href="{site_url}#{p["key"]}"' in bar for p in in_site), "a page of the site is not reached by a deep link"
 assert f'href="{site_url}"' in bar, "the bar does not link the site's main page"
 

@@ -29,6 +29,8 @@ OWN_GROUP = "python"
 # day and of a chapter (gen_data.UNIT; 교시 in the two SLAM decks of 2026-12-11). Data written before that key has
 # no word and means 차시.
 UNIT = "차시"
+# Where the sources of this site and the English code (chapters, "영문 코드") are public.
+OWN_REPOSITORY = "https://github.com/Kwangseok-Won/machine-learning"
 
 
 def esc(text: object) -> str:
@@ -41,6 +43,7 @@ def ext(url: str, label: str, title: str = "") -> str:
 
 
 def copy_path(path: str, head: bool = False) -> str:
+    """Where a file lies in the class repository, with a button that copies it."""
     mark = " data-head" if head else ""
     return f'<div class="path"{mark}><code>{esc(path)}</code><button class="copy" type="button" data-copy="{esc(path)}">경로 복사</button></div>'
 
@@ -232,12 +235,11 @@ class Page:
         if own:
             # The Python course's decks live in another folder (gen_data.ROOTS) and have no class days in this index.
             group = (f'\n  <div class="dgroup" data-box><h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
-                     f'<p class="sgroup-p">{esc(self.data["roots"]["exercise"])} 폴더의 PDF 가운데 교안 {len(own)}개입니다. '
-                     "2026년 9~10월 파이썬 과정의 교안이라 이 색인에 수업 날짜는 없습니다.</p>"
+                     f'<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안 PDF {len(own)}개입니다. 이 색인에 수업 날짜는 없습니다.</p>'
                      f'<div class="decks">{"".join(self.deck(d) for d in own)}</div></div>')
         return f"""
 <section id="decks" data-box><div class="wrap">
-  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>{esc(self.data["docs"])} 폴더의 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다. 내 컴퓨터의 PDF로 보려면 경로를 복사해 열고 쪽 번호 칸에 숫자를 넣습니다.</p></div>
+  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p></div>
   <div class="decks">{cards}</div>{group}
 </div></section>"""
 
@@ -277,7 +279,7 @@ class Page:
         return f"""
 <section id="slides"><div class="wrap">
   <style>{"".join(rules)}</style>
-  <div class="block-head"><h2>교안 슬라이드</h2><p>{how} 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있어서, 이 사이트를 공유하면 그것도 함께 공유됩니다.</p></div>
+  <div class="block-head"><h2>교안 슬라이드</h2><p>{how} 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 교안의 저작권은 강사에게 있습니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있고, 그 권리는 각 저작권자에게 있습니다.</p></div>
   <div class="ssearch"><label for="sq">슬라이드 글에서 찾기</label><input id="sq" type="search" placeholder="예: 칼만 이득, QoS, robot_state_publisher" autocomplete="off" spellcheck="false"><span id="scount" class="count" aria-live="polite"></span></div>
   <ol id="shits" class="shits" hidden></ol>
   <p id="smore" class="smore" hidden></p>
@@ -312,7 +314,7 @@ class Page:
         items = "".join(self.chapter(c) for c in self.data["chapters"])
         return f"""
 <section id="chapters" data-box><div class="wrap">
-  <div class="block-head"><h2>책 장별 자료</h2><p>교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다.</p></div>
+  <div class="block-head"><h2>책 장별 자료</h2><p>교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다. 수업 코드는 수업 저장소 안의 폴더이고, 영문 코드는 {ext(OWN_REPOSITORY, "이 사이트의 저장소(GitHub)")} 안의 폴더입니다.</p></div>
   <ol class="chapters">{items}</ol>
 </div></section>"""
 
@@ -331,7 +333,6 @@ class Page:
                     # No study page shows this example in a lab block (chapter 8 on 2026-12-02): the lab copy page.
                     art = self.data["lab"]["artifact"]
                     links.append(ext(art["url"], "실험실 사본", art["title"]))
-                links.append(ext(e["url"], "내 컴퓨터", "내 컴퓨터에서 켠 실험실 사본"))
                 items.append(f'<li data-leaf><code class="f">{esc(e["file"])}</code>{title}<span class="lk">{"".join(links)}</span></li>')
         serves = f'<div class="serves" data-head>교안: {esc(", ".join(group["decks"]))}</div>' if group["decks"] else ""
         book = f' <span class="meta">{esc(group["book"])}</span>' if group["book"] else ""
@@ -359,33 +360,27 @@ class Page:
     def lab_artifact(self) -> str:
         """The box on opening the lab copy in the browser: a page of the site (linked by its standalone url, which
         the site build turns into a site link) or, before it joined, a link-only page of the site's page list."""
-        art = self.data["lab"]["artifact"]
+        lab = self.data["lab"]
+        art = lab["artifact"]
         if art.get("in_site"):
             return (f'<div class="how"><h3>이 사이트에서 열기</h3>'
-                    f'<p><a href="{esc(art["url"])}">{esc(art["title"])}</a> 페이지가 이 실험실의 artifact 판입니다. '
-                    "이 사이트 안에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관되어, 다음부터는 바로 "
-                    "실험실 화면이 뜹니다. 보관은 artifact마다 따로라서, 원래 artifact에 넣어 둔 zip도 이 사이트에서는 한 번 "
-                    "더 골라야 합니다. 이 방법으로는 고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다. "
-                    "이 사이트에서는 코드를 파일로 저장하지 못하고 복사만 합니다.</p>")
+                    f'<p><a href="{esc(art["url"])}">{esc(art["title"])}</a> 페이지에서 엽니다. zip 파일은 이 사이트에 없습니다. '
+                    f'수업에서 받은 zip 파일(<code>{esc(lab["zip"])}</code>)이 있으면 그 페이지의 첫 화면에서 고릅니다. '
+                    "파일은 그 브라우저에 보관되어, 다음부터는 바로 실험실 화면이 뜹니다. 강의실 실행 결과와 3D 장면을 보고, "
+                    f'고친 코드를 다시 돌리지는 못합니다. 코드는 파일로 저장하지 못하고 복사만 합니다. {esc(lab["zip_note"])}</p></div>')
         return (f'<div class="how"><h3>Claude artifact로 열기</h3>'
                 f'<p>맨 위 페이지 목록의 <a href="#site-page-{esc(art["key"])}">{esc(art["title"])}</a>이 이 실험실의 '
-                "artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 "
-                "고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p>")
+                "artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 수업에서 받은 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 "
+                "고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p></div>")
 
     def lab_section(self) -> str:
         lab = self.data["lab"]
         chapters = "".join(self.lab_chapter(c) for c in lab["chapters"])
         return f"""
 <section id="lab" data-box><div class="wrap">
-  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 첫 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 첫 링크가 이 사이트의 실험실 사본 페이지로 갑니다. 둘째 링크 "내 컴퓨터"는 내 컴퓨터에서 실험실 서버를 켜 두었을 때 열립니다.</p></div>
+  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 링크가 이 사이트의 실험실 사본 페이지로 갑니다.</p></div>
   <div class="lab-how">
-    <div class="how"><h3>내 컴퓨터에서 열기</h3><ol>
-      <li>zip 파일을 풉니다.{copy_path(lab["zip"])}</li>
-      <li>풀린 폴더에서 <code>python serve.py</code>를 실행합니다.</li>
-      <li>{ext(lab["local"], "http://localhost:8000")}을 엽니다.</li></ol>
-      {f'<p>{esc(lab["zip_note"])}</p>' if lab.get("zip_note") else ""}<p>고친 코드를 다시 돌리려면 numpy, mujoco, matplotlib, scipy가 필요합니다.</p></div>
     {self.lab_artifact()}
-      <p>강의실 원본: {ext(lab["origin"], lab["origin"])} (강의실 네트워크에서만 열립니다)</p></div>
   </div>
   <p class="lab-facts">사본 내용: {esc(lab["contents"])}. 강의실 실행 결과: {esc(lab["results"])}.</p>
   {chapters}
@@ -422,6 +417,7 @@ class Page:
 <footer class="sources"><div class="wrap">
   <h2>출처와 메모</h2>
   <ul>
+    <li>한 학습자가 공부하며 만든 사이트입니다. 강사나 학교가 배포한 공식 페이지가 아닙니다. 교안의 저작권은 강사에게, 교재와 번역한 글과 사진의 저작권은 각 저작권자에게 있습니다.</li>
     <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
     <li>쪽 번호는 PDF에서 차시나 교시의 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
     <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 그대로 뽑아 옮긴 것입니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>{text_only_note}

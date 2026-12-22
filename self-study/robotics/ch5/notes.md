@@ -1317,7 +1317,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 
 ## 예제 파일 목록 (차시별 한 줄)
 
-경로는 `C:/opt/sesac/robotics/src/05-ros2-basics/`. 괄호 안은 어떻게 돌렸는지입니다. "실행함"은 Windows에서 직접 돌린 것, "컨테이너 실행"은 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다.
+경로는 수업 저장소의 `src/05-ros2-basics/`입니다. 괄호 안은 어떻게 돌렸는지입니다. "실행함"은 Windows에서 직접 돌린 것, "컨테이너 실행"은 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다.
 
 **19차시**
 

@@ -11,6 +11,7 @@ Asserts:
 - section sizes and per-document limits from the spec
 - learner-facing Korean avoids em dashes, exclamation marks and emoji
 """
+import glob
 import json
 import os
 import re
@@ -72,6 +73,8 @@ for e in pr:
 # ---- course ----
 for c in data["course"]:
     path = c["file"] if os.path.isabs(c["file"]) or re.match(r"^[A-Za-z]:", c["file"]) else os.path.join(ROOT, c["file"])
+    if c["file"] == "physical AI 강의 261030.pdf":  # in the learner's tmp folder, under a longer name (gen_materials.EXTRA)
+        path = next(iter(glob.glob("C:/opt/sesac/machine-learning/tmp/KakaoTalk Downloads/*" + c["file"])), "")
     need("members" not in c["file"].lower(), f"course path mentions members: {c['file']}")
     need(os.path.isfile(path), f"course file missing: {path}")
     need(c["when"] in WHENS, f"course {c['file']}: bad when {c['when']}")

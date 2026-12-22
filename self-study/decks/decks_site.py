@@ -117,7 +117,7 @@ WORDS = {
     "no_text": "이 쪽에는 글자 층이 없습니다.",
     "source": "원본은 {file}({size}바이트, {time} 저장, sha256 {sha})입니다.",
     "render": "그림은 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 {width}px 너비로 그려 WebP로 저장했고, 글은 PDF의 글자 층에서 뽑았습니다.",
-    "rights": "슬라이드의 사진과 로고는 각 저작권자의 것입니다. 이 사이트를 다른 사람과 공유하면 그 그림도 함께 공유됩니다.",
+    "rights": "슬라이드의 사진과 로고는 각 저작권자의 것입니다.",
     "strip": "교안 슬라이드",
     "strip_head": "교안 슬라이드: {short} {pages}({n}차시)",
     "strip_head_deck": "교안 슬라이드: {short} {pages}(교안 전체)",

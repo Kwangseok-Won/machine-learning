@@ -44,7 +44,9 @@ ROBOTICS = HERE.parent
 SELF_STUDY = ROBOTICS.parent
 # This machine's copies of the two repositories (read only). A machine other than the learner's PC (a cloud session)
 # names its own with ROBOTICS_DIR and EXERCISE_DIR, or has them beside this repository (/home/user/robotics). What the
-# index shows keeps the PC's paths (PC_ROOTS), because the learner reads it there.
+# index shows is the place inside the repository (since 2026-12-22, when the learner made every material public: a
+# folder of one PC says nothing to a stranger). data["docs"] and data["roots"] keep the PC's folders for the guide's
+# generator, which runs there; no page shows them.
 def _repo_dir(env: str, pc: str, names: tuple[str, ...]) -> Path:
     if os.environ.get(env):
         return Path(os.environ[env])
@@ -65,8 +67,8 @@ DOCS = ROBOTICS_DIR / "docs"
 # Python course PDFs of the learner's exercise repository are decks too (root "exercise"); that folder holds other
 # files as well (notebooks, third-party chapters), so only the PDFs that DECKS names are read there.
 ROOTS = {"robotics": DOCS, "exercise": EXERCISE_DIR / "docs"}
-COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
-EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
+COURSE_SRC = ROBOTICS_DIR / "src"
+EN_DIR = ROBOTICS / "en"
 BOOK = "https://github.com/playideas/python-book"
 # 2026-12-15: the two SLAM decks of 2026-12-11 and that class day (stage kit:slam12 of the run codex-1214).
 # 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge).
@@ -83,12 +85,11 @@ LAB_ZIP = ROBOTICS_DIR / "mujoco_webasm" / "강의코드실험실-사본-전체-
 # replaced it with a new copy of the classroom lab, taken on 2026-12-02 (LAB_ZIP_NEW). The lab blocks of the study
 # pages (R/lab) and the lab section of this index are still made from the 2026-11-25 copy, so lab_zip_bytes() reads
 # that copy from the commit that R/lab/gen_lab.py pins (ZIP_COMMIT there) when the file is gone. The page then gives
-# the path of the zip that is in the folder and says in one line (lab["zip_note"]) that the list is the older copy.
+# the name of the zip that is in the folder and says in one line (lab["zip_note"]) that the list is the older copy.
 # When R/lab is made again from the new zip, point LAB_ZIP at it and drop LAB_ZIP_NEW and the note.
 LAB_ZIP_COMMIT = "5042734beb0eb956680feb8c0ee1c28e7e3793e5"
 LAB_ZIP_NEW = ROBOTICS_DIR / "mujoco_webasm" / "강의코드실험실-사본-전체-2026-12-02.zip"
-LAB_ZIP_NOTE = ("2026-12-02부터 이 폴더에는 그날 다시 받은 사본의 zip이 있습니다. 여는 방법은 같습니다. "
-                "아래 예제 목록과 자습 페이지의 실험실 블록은 2026-11-25 사본에서 만든 것입니다.")
+LAB_ZIP_NOTE = "아래 예제 목록과 자습 페이지의 실험실 블록은 2026-11-25 사본에서 만든 것입니다."
 LAB_LOCAL = "http://localhost:8000/"
 LAB_LESSONS = ROBOTICS / "lab" / "data" / "lessons.json"
 SITE_PAGES = SELF_STUDY / "site" / "pages.json"
@@ -176,6 +177,7 @@ EXAMPLE_EMAILS = {"me@mail.com"}
 PRIVATE_NAMES_SHA256 = {
     "b07983dccb41a710e63e8dc532b90ae4c3b9488e98590cc202fc2d18da25f44f",  # 3 syllables: the name in four Python decks
     "92dca1d7a71508022e3f23ecd2df1ec9989fc8dd431ba09323c6d2f5370ec664",  # 3 syllables: the author of the deck git
+    "083058bd3f0328c540c4e033d51279da44fc6a6fdbfa7dafb0e3d90d98c69cd8",  # 3 syllables: in the name of a file that the guide lists (2026-12-22)
 }
 PRIVATE_NAME_LENGTH = 3
 # Possessive runs that start only where a run of address characters starts: no backtracking, linear time.
@@ -973,7 +975,7 @@ DAYS = [
     # the second day was or will be, what 2026-12-10 covered).
     ("2026-12-11", "금", [
         ("이날", "estimation", "SLAM 보충 수업",
-         "책 11장 SLAM을 8장의 일부와 함께 다시 배우는 보충 수업입니다. 학습자가 2026-12-14에 이날 보충 수업을 들었다고 적었습니다. 학습자가 알려 준 것은 수업 코드 폴더 C:\\opt\\sesac\\robotics\\src\\SLAM12_수업자료뿐이고, 교안 이름, 교시, 쪽은 적지 않았습니다. 교안 폴더에는 이 수업 이름의 교안 '로봇 SLAM 12교시' 두 권(1일차 1~6교시, 2일차 7~12교시)이 이날 오전에 저장되어 있습니다. 제목이 1일차인 교안을 이 날짜에 두었습니다. 이날 몇 교시까지 나갔는지는 기록이 없습니다. 수업 코드 폴더와 두 교안은 수업 저장소에 아직 커밋되지 않았습니다.",
+         "책 11장 SLAM을 8장의 일부와 함께 다시 배우는 보충 수업입니다. 학습자가 2026-12-14에 이날 보충 수업을 들었다고 적었습니다. 학습자가 알려 준 것은 수업 코드 폴더 src/SLAM12_수업자료뿐이고, 교안 이름, 교시, 쪽은 적지 않았습니다. 교안 폴더에는 이 수업 이름의 교안 '로봇 SLAM 12교시' 두 권(1일차 1~6교시, 2일차 7~12교시)이 이날 오전에 저장되어 있습니다. 제목이 1일차인 교안을 이 날짜에 두었습니다. 이날 몇 교시까지 나갔는지는 기록이 없습니다. 수업 코드 폴더와 두 교안은 수업 저장소에 아직 커밋되지 않았습니다.",
          [{"deck": "slam12a", "sessions": None}]),
     ]),
 ]
@@ -1118,7 +1120,7 @@ PAGE_NOTES = {
     # 2026-12-02 (site:joinC): the team page has the notes of days 1 to 9; the project drafts stop at day 6. The
     # instructor's remark is the learner's message of 2026-12-02 15:39.
     "team": "팀프로젝트 1일차부터 9일차까지의 노트와, 내 프로젝트 robo-cleaner에 맞춰 써 둔 문서, 지금 도는 것을 모은 페이지입니다. 프로젝트 문서의 초안은 6일차까지 있고, 7일차부터 9일차까지는 교안이 내라는 것과 이미 있는 것을 날마다 적었습니다. 강사는 팀프로젝트를 날짜에 맞추어 하루하루 의무적으로 진행할 필요는 없다고 말했습니다(학습자가 2026-12-02에 전한 말).",
-    "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열립니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
+    "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열리고, 학습자만 열 수 있습니다. 로봇까지 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
     "midterm": "중간고사 예상문제 300문항의 「정답과 풀이」를 보충하고 증보한 페이지의 안내와 정답표입니다.",
     "midterm1": "예상문제 1~60번, 1권의 코드 실행 결과를 묻는 문항입니다.",
@@ -1300,6 +1302,37 @@ def deck_pdf(deck: dict) -> Path:
     return ROOTS[deck.get("root", "robotics")] / deck["file"]
 
 
+def record_pages(deck: dict, pdf: Path) -> list[list[str]] | None:
+    """The lines of every page in the slide kit's record (self-study/decks/data/<id>.json), when it was made of this very file."""
+    path = DECKS_DATA / f"{deck['id']}.json"
+    if not path.exists():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record["size"] != pdf.stat().st_size or record["sha256"] != hashlib.sha256(pdf.read_bytes()).hexdigest():
+        return None
+    return [[line.strip() for line in page["text"].splitlines() if line.strip()] for page in record["pages"]]
+
+
+def deck_fault(deck: dict, pages: list[list[str]]) -> str | None:
+    """What does not fit between the deck's entry and the lines of its pages; None when all fits."""
+    if len(pages) != deck["pages"]:
+        return f"{deck['file']}: {len(pages)} pages, expected {deck['pages']}"
+    if "sessions" in deck:
+        title = TITLES[deck.get("unit", UNIT)]
+        found = {}
+        for number, lines in enumerate(pages, start=1):
+            if len(lines) >= 2 and title.match(lines[0]) and NUMBER.match(lines[1]):
+                found.setdefault(int(title.match(lines[0]).group(1)), number)
+        for session, _topic, page, _book in deck["sessions"]:
+            if found.get(session) != page:
+                return f"{deck['file']}: session {session} title page is {found.get(session)}, expected {page}"
+    for label, page, key in deck.get("parts", []):
+        first = pages[page - 1][0] if pages[page - 1] else ""
+        if key not in first:
+            return f"{deck['file']}: page {page} starts with {first!r}, expected {key!r} ({label})"
+    return None
+
+
 def check_deck(deck: dict) -> None:
     pdf = deck_pdf(deck)
     if not pdf.exists():
@@ -1307,25 +1340,16 @@ def check_deck(deck: dict) -> None:
             fail(f"deck not found: {pdf}, and no matching record in {DECKS_DATA}")
         MISSING_PDFS.append(deck["file"])
         return
-    pages = pdf_pages(pdf)
-    if len(pages) != deck["pages"]:
-        fail(f"{deck['file']}: {len(pages)} pages, expected {deck['pages']}")
     unit = deck.get("unit", UNIT)
     if unit not in TITLES:
         fail(f"{deck['file']}: unknown unit {unit!r}; UNITS has {UNITS}")
-    if "sessions" in deck:
-        title = TITLES[unit]
-        found = {}
-        for number, lines in enumerate(pages, start=1):
-            if len(lines) >= 2 and title.match(lines[0]) and NUMBER.match(lines[1]):
-                found.setdefault(int(title.match(lines[0]).group(1)), number)
-        for session, _topic, page, _book in deck["sessions"]:
-            if found.get(session) != page:
-                fail(f"{deck['file']}: session {session} title page is {found.get(session)}, expected {page}")
-    for label, page, key in deck.get("parts", []):
-        first = pages[page - 1][0] if pages[page - 1] else ""
-        if key not in first:
-            fail(f"{deck['file']}: page {page} starts with {first!r}, expected {key!r} ({label})")
+    fault = deck_fault(deck, pdf_pages(pdf))
+    if fault:
+        # The builds of pdftotext differ in the order of the lines (poppler 24.02 puts the running title of basics2
+        # before "7차시", the PC's build after it). The kit's record of the same file (same SHA-256) settles it.
+        pages = record_pages(deck, pdf)
+        if pages is None or deck_fault(deck, pages):
+            fail(fault)
 
 
 def page_title(path: Path) -> str | None:
@@ -1472,7 +1496,7 @@ def load_lab(site: dict) -> dict:
     if shown:
         fail("lab examples shown on a page but missing from the zip's lesson list: " + ", ".join(v["url"] for v in shown.values()))
     return {
-        "zip": "C:\\opt\\sesac\\robotics\\mujoco_webasm\\" + zip_shown.name, "zip_note": zip_note, "local": LAB_LOCAL,
+        "zip": zip_shown.name, "zip_note": zip_note, "local": LAB_LOCAL,
         # The lab section links the page by its standalone url; ../../site/build_site.py makes that a site link while
         # the page is joined. A link-only page is linked through the site's page list (id site-page-<key>).
         "artifact": {"key": artifact["key"], "title": artifact["title"], "url": artifact["url"],
@@ -1627,7 +1651,7 @@ def build_decks(pages: dict, labs: dict, used: dict) -> list:
         item["text_only"] = bool(deck.get("text_only"))
         # The deck's word for one class period (UNIT): the pages write "3교시" for a deck that counts 교시.
         item["unit"] = deck.get("unit", UNIT)
-        item["path"] = PC_ROOTS[item["root"]] + "\\" + deck["file"]
+        item["path"] = "docs/" + deck["file"]
         dates = {d.split()[0] for key, values in used.items() if key[0] == deck["id"] for d in values}
         item["dates"] = sorted(dates, key=lambda d: [int(x) for x in d.split("/")])
         item["sessions"] = []
@@ -1669,11 +1693,10 @@ def slide_viewer(deck: dict) -> dict | None:
 def build_chapters(decks: dict, lab: dict) -> list:
     chapters = []
     for number, title, folder, dates, refs, study in CHAPTERS:
-        en = Path(EN_DIR.replace("\\", "/")) / folder
         # A chapter that the lab copy does not have (9 and 10 on 2026-11-30) gets count 0: the page then says
         # that the lab copy has no code for it.
         lab_chapter = next((c for c in lab["chapters"] if c["folder"] == folder), None)
-        if not Path(COURSE_SRC.replace("\\", "/"), folder).is_dir():
+        if not (COURSE_SRC / folder).is_dir():
             fail(f"chapter {number}: no course folder {folder} in {COURSE_SRC}")
         chapters.append({
             "number": number, "title": title, "folder": folder, "dates": dates,
@@ -1681,8 +1704,8 @@ def build_chapters(decks: dict, lab: dict) -> list:
             "refs": [{"deck": d, "short": decks[d]["short"], "unit": decks[d].get("unit", UNIT), "first": s[0],
                       "last": s[-1], "page": next(x[2] for x in decks[d]["sessions"] if x[0] == s[0])}
                      for d, s in refs],
-            "src": COURSE_SRC + "\\" + folder,
-            "en": EN_DIR + "\\" + folder if en.exists() else None,
+            "src": f"src/{folder}",
+            "en": f"self-study/robotics/en/{folder}" if (EN_DIR / folder).exists() else None,
             "study": study,
             "lab": ({"anchor": lab_chapter["anchor"], "count": lab_chapter["present"]} if lab_chapter
                     else {"anchor": None, "count": 0}),
@@ -1731,7 +1754,7 @@ def main() -> None:
     extras = []
     for kind, key, text in EXTRAS:
         if kind == "file":
-            extras.append({"kind": "file", "name": key, "text": text, "path": PC_ROOTS["robotics"] + "\\" + key})
+            extras.append({"kind": "file", "name": key, "text": text, "path": "docs/" + key})
         else:
             extras.append({"kind": "page", "page": key})
 

@@ -252,6 +252,11 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     if doc:
         text = doc["body"]
         report["document"] = True
+    for before, after in page.get("site_replace", []):
+        # Words of a source that is kept as it is, but not on the site (the lab copy: the class server's address).
+        if text.count(before) != 1:
+            raise SystemExit(f"build_site.py: {key}: site_replace: {text.count(before)} times in the page: {before}")
+        text = text.replace(before, after)
     text, report["links_rewritten"] = rewrite_links(text, pages, joined, root)
     text, report["see_also"] = see_also.insert(text, key, pages, joined, root, links)
     # After the see-also boxes, so that a section with both shows the see-also box first.

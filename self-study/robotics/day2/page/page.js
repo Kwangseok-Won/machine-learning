@@ -65,7 +65,7 @@
     }
     // @end
     // @if web
-    // the web build (claude.ai) has no Python runner: every block shows its code read-only
+    // the web build has no Python runner: every block shows its code read-only
     const codeArea = `<pre class="src"><code>${highlight(item.source)}</code></pre>`, runArea = '';
     // @end
     // the figures that the verified run saved (img/ next to the page); the lazy load waits until the block opens
