@@ -1,0 +1,59 @@
+{
+ "summary": "Stage ch13:write is complete (progress file ends with \"complete\"). The work of 2026-12-15 on the PC (English code, twelve figure pairs, five exercises, the longer potential field text, build.py, test_page.js, intro, codex/pages-en.md chapter 13 part) was already committed; what was left was the last checks and the STATE.md record. On this cloud VM (2026-12-22) I rebuilt the page with python3 3.13: ch13.html is byte-identical to the committed one (244,040 bytes; 12 figure pairs, 5 exercises, 288 slide references, 13 snippets / 107 code lines checked against EN/13-path-planning). All tests and both headless Chromium checks pass on that build. I appended the dated section \"write (2026-12-15, 실행 `codex-1214`의 단계 `ch13:write`)\" to robotics/ch13/STATE.md (what came in, source errors with evidence, checks of 12-15 and 12-22, what is left) and one 2026-12-22 line to codex/pages-en.md section 6. I read lines 27-87 and 515-728 of notes.md (0절 tables, potential A1-A6) and a style scan of the whole notes outside code found no dash, exclamation mark, emoji or '아니라'. Nothing committed, nothing published, build_site.py not run.",
+ "changed": {
+  "changed": [
+   "self-study/robotics/ch13/STATE.md (+48 lines: section write)",
+   "self-study/codex/pages-en.md (one bullet in section 6)",
+   "self-study/robotics/ch13/page/publish_files.json (rebuild output: same 34 files, absolute paths now /home/user/machine-learning/... instead of C:/...; build.py writes absolute paths)",
+   "self-study/workflow/handover/codex-1214/progress/ch13-write.md"
+  ],
+  "unchanged_by_rebuild": "robotics/ch13/page/ch13.html, img/, data/, widgets/, fig3d.js (sha256 equal before and after the build)",
+  "scratch": "/home/user/scratch/c1214/ch13-write (tools/check_fig3d.js and tools/check_page.js copies with ports 11800-11849 / 11850-11899 and --no-sandbox; fig1/ and cp1/ reports and screenshots; look/ sheets)"
+ },
+ "tests": [
+  {
+   "name": "python3 -X utf8 build.py (robotics/ch13/page)",
+   "result": "OK; ch13.html 244,040 bytes, byte-identical to the committed page; 13 snippets, 107 code lines equal the English rewrite"
+  },
+  {
+   "name": "node test_page.js",
+   "result": "233 checks passed, 0 failed, ALL CHECKS PASSED"
+  },
+  {
+   "name": "node robotics/ch13/widgets/test_widgets.js",
+   "result": "8365 checks, 0 failed, ALL CHECKS PASSED"
+  },
+  {
+   "name": "scratch copy of fig3d/check/check_fig3d.js . ch13.html <scratch> --page (ports 11800-11849, Chromium 1243, SwiftShader, --no-sandbox added in the copy)",
+   "result": "ALL CHECKS PASSED, exit 0: 1280 and 400 px, light and dark, 12 views each, 15 cdn files, 0 other origins, one React, logs 0, failed requests 0; without WebGL all 12 places show the fallback text"
+  },
+  {
+   "name": "scratch copy of robotics/ch4/page/check_page.js (ports 11850-11899, element screenshots added)",
+   "result": "desktop/phone x light/dark: scrollW = clientW, 214 formulas 0 errors, leftTex 0, 12 images 0 broken, 5 widgets mounted (rule, search, forces, trapezoid, timing all 'true'), console 0; 96 element screenshots, two phone-dark sheets (12 elements: exercises search/forces/trapezoid/timing, pairs potcut/potential/smooth/fkpath/cspace3/arm3, two 실습 제안 boxes) read: no overlap or overflow"
+  },
+  {
+   "name": "style scan of notes.md outside code and math",
+   "result": "no em/en dash, '!', emoji or '아니라'"
+  }
+ ],
+ "issues": [
+  "For ch13:check (outside this stage's write scope): Korean class file names remain in robotics/ch13/figures/data/*.json (cspace3: 실습계획.py, 실습장면.py, 표본계획.py; potcut: 디귿장면.py, 점로봇.py, 퍼텐셜.py; smooth: 두링크.py, 시간매기기.py, 팔공간.py, 표본계획.py; arm3: 실습계획.py, 실습장면.py, 실행도구.py) and so in page/data; fig3d.js shows reader text with class names (\"수업 퍼텐셜.py의 값\"); widgets/places.json has \"v최대\", \"a최대\". They must change in figures/gen_figures.py, fig3d.js and places.json. The built ch13.html itself has no Korean .py name.",
+  "fig3d.js line 3713: the cspace3 readout says \"이 PC에서\"; the rest of the page says \"이 컴퓨터\". Its timing sentence also changes per run (known from ch13:fig).",
+  "widgets/places.json search steps write deck path pages as bare \"교안 N쪽\"; build.py reads bare references inside exercise html as deck path. If ch13:check changes them to \"교안 path N쪽\" that handling becomes a no-op.",
+  "publish_files.json of the page holds absolute paths of the building machine, so it differs on every machine (now /home/user/...).",
+  "check_page.js with --disable-gpu still drew the 3D views in this Chromium (software GL), unlike Edge on the PC; no effect on results.",
+  "Not checkable here: mounting of the 3D views and exercises inside the claude.ai viewer, touch dragging on a real phone.",
+  "I did not re-read sections 729-1300 of notes.md or the outside sources again on 2026-12-22; the progress file records that the PC run re-read the cited source parts and re-checked the numbers against potential/runs on 2026-12-15.",
+  "Source errors recorded in STATE.md: MR preprint 10.6.3 F'_ij (transpose counted twice), MR video transcript (missing minus sign, 'basis' of attraction), McGill section 2 sign and appendix code not matching the text, Columbia slide 4 loose sign, MR (10.5) 'no oscillation' only in continuous time (step bound 0.0738 s), deck path2 page 128 band 17~82% is two bands, lab18a_potential_starts.py missing from both repositories."
+ ],
+ "notes_for_main": [
+  "Commit: robotics/ch13/STATE.md, codex/pages-en.md, the progress file; page/publish_files.json is machine-dependent output (commit or restore, either is fine).",
+  "site:join: build the site copy with build_site.py ch13; the page's supporting files are 34 (img 12, data 11, fig3d.js, widgets 10: loader.js, ui.js, models.js, rule.js, forces.js, search.js, trapezoid.js, timing.js and data/ inside widgets). They must be served as ch13/widgets/... beside ch13/data and ch13/fig3d.js; paths are relative to import.meta.url. Slide references now carry three decks (data-deck path2, path, navi3): the site kit must link all three viewers.",
+  "site:join deck viewers (plan.json 'viewer', from ch13:fig): sampling at path p51 and with data-mode=\"seeds\" at p52; smooth at p61; fkpath at p67 and p68; potential at p44 and p46; navfn at p45; cspace3 at p77; arm3 at p80; bfs at p24; cspace at p17; armpot is not placed in a viewer. Two views of one kind on a page work (second registers as <key>-2). The five exercises have deck pages in widgets/places.json (deck_pages) if the viewers should link back: rule path 7-9, search path 26-36, forces path 41/42/44, trapezoid path 62-64/71, timing path 65/66/71 and path2 93-95/109.",
+  "See-also pairs to consider for the new parts: ch13#s18-3 (new part 다음 차시들이 쓰는 것: costmap, global and local planner, DWA, Nav2 NavFn and DWB) <-> dwa (the DWA page) ; ch13#s18-2 (팔에 퍼텐셜 쓰기: control points, Jacobian transpose, virtual work) <-> day2 Jacobian section and ch13#s19-7; ch13#s18-2 (걸음의 크기와 출렁임: step size and stability bound h*lambda < 2) <-> ch4 (the integrator stability bound h*omega < 2) and ch12 (PID oscillation); ch13#s20-3 (cspace3) <-> ch13#s16-6 and #s18-4 (in-page links already exist); ch13#s19-5 (fkpath, det J) <-> day2 singularity section.",
+  "KB boxes (hbkb/links.json, built by tools/build_links.py; ch13 has boxes at s16-3, s16-4, s17-5, s17-7, s19-2, s19-3, s20-6): candidates for the new text are s18-3 (costmap and inflation cost, NavFn, controller/DWB pages of the KB navigation family; s16-3 and s17-7 already link nav2-inflation-layer-tuning, nav2-global-costmap-configuration, navfn-planner-basics-and-when-to-use-it, nav2-planner-selection-guide) and s18-2 (no KB page on potential fields is known to me; check the digest before adding). I did not verify further KB slugs.",
+  "Anchors: no id was removed; new ids are fig-armpot, fig-sampling, fig-smooth, fig-fkpath, fig-cspace3 and w-rule, w-search, w-forces, w-trapezoid, w-timing. Run anchors.py and see_also.py again.",
+  "CLAUDE.md still says ch13 has no en/ rewrite and seven figure pairs, and gives the fig check command with the kit ports; the main session updates it at the end of the run.",
+  "Browser on this VM: BROWSER_EXE=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome needs --no-sandbox as root (added only in the scratch copies); jsdelivr and cdnjs answered, no interception needed. The full check_fig3d --page run took about 6 minutes here."
+ ]
+}

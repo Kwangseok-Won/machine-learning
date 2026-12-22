@@ -1,33 +1,37 @@
 """Build ch13.html, the chapter-13 study page (book chapter 13 "path planning", sessions 16 to 20 of the deck
-"robot estimation and control, day 4" in its supplemented edition path2, 157 pages, text only in the site).
+"robot estimation and control, day 4": the supplemented edition path2, 157 pages, text only in the site, and the
+earlier picture deck path, 90 pages).
 
 usage: python build.py [--no-code-check]
-  writes ch13.html (a whole HTML document: its head carries the import map of the 3D figures), img/ (the seven 2D
-  figures), data/ (the seven 3D figure data files), fig3d.js (the 3D figure script) and publish_files.json.
-  --no-code-check skips the comparison of the Python snippets with the class code (for a machine without the course
-  repository).
+  writes ch13.html (a whole HTML document: its head carries the import map of the 3D figures), img/ (the twelve 2D
+  figures), data/ (the 3D figure data; fkpath reads smooth.json), fig3d.js (the 3D figure script), widgets/ (the five
+  2D exercises: loader.js, its modules and their data) and publish_files.json.
+  --no-code-check skips the comparison of the Python snippets with the English rewrite.
 
 Inputs: page.template.html, style.css (the chapter-12 style, its '@if runner' blocks dropped), page.js,
 content/00-intro.html (hand-written header), R/ch13/notes.md (the study notes; each "## NN차시" section becomes a
 page section), R/ch13/figures/img and data (made by R/ch13/figures/gen_figures.py from runs of the class code),
-SP/fig3d/fig3d.js (the 3D figure kit), SP/decks/fixed/path2.json or SP/decks/data/path2.json (only the page count,
-to check the slide references).
+SP/fig3d/fig3d.js (the 3D figure kit), R/ch13/widgets/places.json and its runtime_files (the 2D exercises),
+R/en/13-path-planning/*.py (the English rewrite of the class code), SP/decks/fixed or data/<deck>.json (only the
+page counts, to check the slide references).
 
-Unlike chapters 8 to 12 there is no English rewrite of the chapter-13 code: the snippets on the page quote the class
-code as it is (Korean names). The build checks every snippet line for line against the class code at the commit in
-CLASS_COMMIT (comments and layout are free), read with `git show`, never run.
-Shared with the chapter-12 build: markdown subset, slide references as '<span class="lab-deck-ref">' (the site kit
-turns them into links to the deck viewer), the '0절' link, figures with width and height, the quiz with answers
-matched by session and number, the checks of ids, in-page links and leftover words about the notes.
+Since 2026-12-15 the snippets quote the English rewrite (R/en/13-path-planning, names from R/en/glossary.md): the
+build checks every snippet line for line against those files (comments and layout are free) and stops on Korean in
+a Python snippet.
+Slide references: '교안 N쪽' is deck path2, '교안 path N쪽' deck path, 'path2 N쪽' deck path2 and '덱 navi3 N쪽' deck
+navi3. Each becomes '<span class="lab-deck-ref">' (the site kit turns it into a link to the deck viewer) and is
+checked against the page count of its deck. In the exercise html of places.json a bare '교안 N쪽' means deck path.
+Shared with the chapter-12 build: markdown subset, the '0절' link, figures with width and height, the quiz with
+answers matched by session and number, the checks of ids, in-page links and leftover words about the notes.
 Own to this page: a paragraph that starts with '**그림 쌍: <key>.**' becomes a figure pair (the 2D picture and its
-3D view side by side; the rest of the paragraph is the caption under the pair), and '#### 더 읽기' starts a box with
-the list that follows.
+3D view side by side; the rest of the paragraph is the caption under the pair); a paragraph '**실습 화면: <key>.**'
+becomes the 2D exercise of that key (its html from places.json); '#### 더 읽기', '#### 실습 제안' and
+'#### 영문판 코드와 수업 코드의 이름' start a box with the list that follows; '[text](#id)' is a link inside the page.
 """
 
 import json
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -36,14 +40,12 @@ R = HERE.parent.parent
 SP = R.parent
 NOTES = HERE.parent / "notes.md"
 FIGS = HERE.parent / "figures"
+WIDGETS = HERE.parent / "widgets"
+EN = R / "en" / "13-path-planning"
 FIG3D = SP / "fig3d" / "fig3d.js"
 OUT = HERE / "ch13.html"
-DECK = "path2"
-DECK_FILES = (SP / "decks" / "fixed" / f"{DECK}.json", SP / "decks" / "data" / f"{DECK}.json")
-DECK_PAGES = 157
-COURSE = Path("C:/opt/sesac/robotics")
-CLASS_COMMIT = "9617b9d"
-CLASS_DIR = "src/13-path-planning"
+# the decks the slide references name, with their page counts for a machine without the deck records
+DECK_PAGES = {"path2": 157, "path": 90, "navi3": 148}
 HANGUL = re.compile("[\uac00-\ud7a3]")
 
 IMPORT_MAP = """<script type="importmap">
@@ -61,9 +63,9 @@ IMPORT_MAP = """<script type="importmap">
 }}
 </script>"""
 
-# The seven figure pairs: (alt of the 2D picture, caption of the 2D picture, fallback text of the 3D place, stacked).
+# The twelve figure pairs: (alt of the 2D picture, caption of the 2D picture, fallback text of the 3D place, stacked).
 # The fallback stays when a browser has no WebGL or the libraries do not load. arm3 is wide (2000 x 840): its pair
-# is always stacked.
+# is always stacked. The tuples of the five pairs of 2026-12-15 come from R/ch13/interactive/BUILD-fig.md.
 FALLBACK_HEAD = "이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. "
 FIG_PAIRS = {
     "inflate": ("방 지도의 칸마다 가장 가까운 막힌 칸까지의 거리를 색으로 칠하고, 로봇 반지름 0.2m 경계를 흰 선으로 그린 그림.",
@@ -79,17 +81,37 @@ FIG_PAIRS = {
                   "평면 그림: 퍼텐셜 등고선, 공의 내리막 길(빨강 점선), 1장 규칙의 길(주황), 멈춘 곳.",
                   "퍼텐셜을 높이로 세우면 공이 멈춘 곳이 우묵한 곳(국소 최소점)으로 보입니다.", False),
     "potcut": ("시작 (0, 1)에서 목표 (3, 1)까지 곧은 줄 y = 1 위의 높이 곡선. 안쪽 벽 앞 x = 1.702에 높이 0.907의 우묵한 곳(국소 최소점)이 있고, 벽 띠 x 1.9~2.0에서 곡선이 솟으며, 목표의 높이는 0입니다.",
-               "평면 그림: 교안 57쪽 그림을 수업 함수 퍼텐셜()로 다시 그렸습니다. 곧은 줄 y = 1 위의 높이, 안쪽 벽(회색 띠), 국소 최소점(빨강), 목표(별). 시작 (0, 1)의 높이 4.5는 그림 위 끝 4보다 높습니다. 그래서 교안에 없는 삼각형 표시를 위 가장자리에 더했습니다.",
+               "평면 그림: 교안 57쪽 그림을 수업 함수 potential()로 다시 그렸습니다. 곧은 줄 y = 1 위의 높이, 안쪽 벽(회색 띠), 국소 최소점(빨강), 목표(별). 시작 (0, 1)의 높이 4.5는 그림 위 끝 4보다 높습니다. 그래서 교안에 없는 삼각형 표시를 위 가장자리에 더했습니다.",
                "퍼텐셜 면을 곧은 줄 y = 1을 따라 세운 커튼으로 자르면, 커튼과 면이 만나는 선이 평면 그림의 곡선입니다.", False),
     "navfn": ("목표에서 잰 남은 거리를 색으로 칠한 격자와, 시작에서 목표까지 내려가는 흰 길.",
               "평면 그림: 목표에서 잰 남은 거리(거리장)와 내리막 길.",
               "거리장을 높이로 세우면 목표가 가장 낮고, 어디서든 내려가면 목표에 닿습니다.", False),
+    "armpot": ("어깨와 팔꿈치 각도의 관절 공간에 팔의 퍼텐셜 등고선을 그리고, 자세 가에서 굴린 공이 국소 최소점에서 멈추는 길을 그린 그림.",
+               "평면 그림: 팔의 퍼텐셜 등고선(높이 8에서 자름), 가에서 굴린 길(1.564rad 남음), 멈춘 곳, 나 둘레의 쉼 자리.",
+               "팔의 퍼텐셜을 관절 공간의 높이로 세우면, 공이 서는 국소 최소점이 우묵한 곳으로 보입니다.", False),
+    "sampling": ("어깨와 팔꿈치 각도의 관절 공간 세 칸에 PRM 길 지도, RRT 나무, RRT* 나무와 각 경로를 그리고, 넷째 칸에 씨앗 20개의 경로 길이를 찍은 그림. 짙은 회색은 부딪히는 자세입니다.",
+                 "평면 그림: PRM 길 지도(3.68rad), RRT 나무(6.62rad), RRT* 3000번(3.53rad), 씨앗 20개의 경로 길이(평균 5.72rad).",
+                 "관절 공간을 접은 면 위에서 PRM의 길 지도, RRT의 나무, RRT*가 고쳐 가는 나무가 자라는 모습과 씨앗 20개의 경로가 보입니다.", False),
+    "smooth": ("어깨와 팔꿈치 각도의 관절 공간에 RRT 경로, 지름길로 다듬은 꺾은선, 장애물을 파고드는 3차 스플라인(점선)과 안전 스플라인을 그린 그림.",
+               "평면 그림: RRT 그대로(35점), 지름길 뒤(4점), 3차 스플라인(여유 −36.6mm), 안전 스플라인(여유 4.7mm).",  # noqa: RUF001 (a minus sign in Korean text)
+               "지름길로 다듬은 꺾은선과 3차 스플라인을 관절 공간과 여유 높이 면에 그려, 스플라인이 장애물을 파고드는 곳이 보입니다.", False),
+    "fkpath": ("세 원기둥 장애물 사이에서 두 링크 팔이 안전 스플라인을 따라 움직일 때의 아홉 자세와 손끝이 지나간 길을 위에서 본 그림.",
+               "평면 그림: 안전 스플라인을 따라 움직이는 팔의 아홉 자세와 손끝 경로(1.348m). 회색 원은 장애물입니다.",
+               "관절 공간의 안전 스플라인을 작업 공간의 손끝 자취로 옮기고, 곡선을 따라 잰 야코비안 행렬식(det J)을 띠로 보입니다.", False),
+    "cspace3": ("손목 각도를 35도와 45도로 고정한 어깨와 팔꿈치 각도의 단면 두 칸에 기둥에 닿는 자세의 띠 셋과 곧은 선, 지름길 경로를 그리고, 아래 칸에 곧은 선을 따라 잰 팔과 기둥 사이 거리를 그린 그림.",
+                "평면 그림: 손목 q₃ = 35°와 45°의 단면(진한 회색은 닿음, 옅은 회색은 여유 30mm 안), 곧은 선(보라 점선)과 지름길 경로(초록), 곧은 선을 따라 잰 거리(가장 깊이 −62.7mm).",  # noqa: RUF001
+                "어깨, 팔꿈치, 손목 각도의 상자 안에서 팔이 기둥에 닿는 자세가 덩어리로 보이고, 곧은 선이 덩어리를 지나는 것과 RRT 경로가 돌아가는 것이 보입니다.", False),
     "arm3": ("위에서 본 손끝 경로와 시간에 따른 팔과 기둥 사이 거리. 한 번에 목표를 준 팔은 거리가 음수로 내려가 기둥을 파고듭니다.",
              "평면 그림(수업 코드 b20_execute.py가 그린 그림): 손끝 경로와 팔과 기둥 사이 거리.",
              "MuJoCo 실행 기록으로 팔이 기둥 사이를 지나가는 모습을 다시 움직입니다.", True),
 }
+# fkpath opens the smooth view in its fingertip mode and reads smooth.json
+DATA_OF = {"fkpath": "smooth"}
 PAIR_RE = re.compile(r"^\*\*그림 쌍: (\w+)\.\*\*\s*(.*)$")
-LANG_LABELS = {"python": "수업 코드 조각", "text": "출력"}
+WIDGET_RE = re.compile(r"^\*\*실습 화면: (\w+)\.\*\*$")
+LANG_LABELS = {"python": "영문판 코드 조각", "text": "출력"}
+# '#### <title>' lines that start a box holding the list that follows: title -> class
+BOXES = {"더 읽기": "more", "실습 제안": "try", "영문판 코드와 수업 코드의 이름": "names"}
 H3_FIXED = {"이 차시가 푸는 문제": "goal"}
 # The opening of notes.md (before the first "##") says where the notes come from; the page header says it instead.
 # Text of the notes that speaks about the notes themselves; the build stops when such a word is left on the page.
@@ -100,7 +122,7 @@ FORBIDDEN_HTML = (re.compile(r'<img[^>]+src="data:'), re.compile(r'src="[^"]*dec
 # the extra rules of this page: a wider column for the figure pairs, the pair caption, the reading box
 EXTRA_CSS = """
 /* chapter 13 (build.py EXTRA_CSS) */
-h3[id],.fig-pair,.box{scroll-margin-top:70px}
+h3[id],.fig-pair,.box,.widget{scroll-margin-top:70px}
 .quiz>summary{display:flow-root}
 .fig-pair{display:grid;gap:16px;align-items:start;margin:14px 0 6px;grid-template-columns:minmax(0,1fr)}
 .fig-pair>figure.fig-2d{margin:0;min-width:0;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px}
@@ -115,9 +137,14 @@ p.pair-cap .k{font-weight:600;color:var(--ink);margin-right:6px}
   main{max-width:1040px}
   .fig-pair:not(.stack){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
-.box.more{margin:14px 0 18px}
-.box.more ul{margin:6px 0 0;padding-left:20px}
-.box.more li{margin:3px 0}
+.box.more,.box.try,.box.names{margin:14px 0 18px}
+.box.more ul,.box.try ul,.box.names ul{margin:6px 0 0;padding-left:20px}
+.box.more li,.box.try li,.box.names li{margin:3px 0}
+.box.try{background:var(--accent-soft);color:var(--ink)}
+.box.try>strong:first-child{color:var(--accent)}
+.box.names{background:var(--sheet);border:1px solid var(--rule)}
+ol.pair-steps{margin:-10px 0 18px;padding-left:22px;font-size:var(--t-sm);color:var(--ink-2)}
+ol.pair-steps li{margin:2px 0}
 """
 
 
@@ -155,23 +182,33 @@ def attr(s: str) -> str:
     return esc(s).replace('"', "&quot;")
 
 
-SLIDE_REF = re.compile(r"교안 ((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽")
+# a reference, then more pages of the same deck joined by ', ', '과 ' or '와 ' ('교안 132쪽, 152쪽', '교안 47쪽과 53쪽')
+SLIDE_REF = re.compile(r"(교안 path2 |교안 path |path2 |덱 navi3 |교안 )((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽"
+                       r"((?:(?:, |과 |와 )\d+(?:~\d+)?쪽)*)")
+MORE_REF = re.compile(r"(, |과 |와 )(\d+(?:~\d+)?)쪽")
+REF_DECK = {"교안 path2 ": "path2", "교안 path ": "path", "path2 ": "path2", "덱 navi3 ": "navi3", "교안 ": "path2"}
+BARE_REF = re.compile(r"교안 (?=\d)")
 SECTION_ZERO = re.compile(r"(?<![\d.])0절")
-DECK_REFS: list[int] = []
+DECK_REFS: list[tuple[str, int]] = []
 LINKS: list[str] = []
 
 
 def slide_refs(text: str) -> str:
-    """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '교안 6~32쪽' -> '교안 <6쪽>~32쪽', where <n쪽> is the span the site
-    kit turns into a link to page n of the deck viewer."""
-    def item(part: str) -> str:
+    """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '교안 path 6~32쪽' -> '교안 path <6쪽>~32쪽', where <n쪽> is the span the
+    site kit turns into a link to page n of the deck viewer (REF_DECK: the deck of each form). Pages that follow a
+    reference ('교안 132쪽, 152쪽', '교안 47쪽과 53쪽') belong to the same deck and get their spans too."""
+    def item(deck: str, part: str) -> str:
         first, _, last = part.partition("~")
-        DECK_REFS.append(int(first))
+        DECK_REFS.append((deck, int(first)))
         if last:
-            DECK_REFS.append(int(last))
-        span = f'<span class="lab-deck-ref" data-deck="{DECK}" data-deck-page="{int(first)}">{first}쪽</span>'
+            DECK_REFS.append((deck, int(last)))
+        span = f'<span class="lab-deck-ref" data-deck="{deck}" data-deck-page="{int(first)}">{first}쪽</span>'
         return span + (f"~{last}쪽" if last else "")
-    return SLIDE_REF.sub(lambda m: "교안 " + ", ".join(item(p) for p in m.group(1).split(", ")), text)
+    def refs(m: re.Match) -> str:
+        deck = REF_DECK[m.group(1)]
+        head = m.group(1) + ", ".join(item(deck, p) for p in m.group(2).split(", "))
+        return head + MORE_REF.sub(lambda r: r.group(1) + item(deck, r.group(2)), m.group(3))
+    return SLIDE_REF.sub(refs, text)
 
 
 def inline(text: str) -> str:
@@ -191,6 +228,7 @@ def inline(text: str) -> str:
         LINKS.append(m.group(2))
         return stash(f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>')
     text = re.sub(r"\[([^\]]+)\]\((https?://(?:[^\s()]|\([^\s()]*\))+)\)", link, text)   # one level of brackets in the address
+    text = re.sub(r"\[([^\]]+)\]\(#([A-Za-z][\w-]*)\)", lambda m: stash(f'<a href="#{m.group(2)}">{m.group(1)}</a>'), text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = slide_refs(text)
     text = SECTION_ZERO.sub('<a href="#before">0절</a>', text)
@@ -242,6 +280,10 @@ def png_size(path: Path) -> tuple[int, int]:
 USED_PAIRS: list[str] = []
 
 
+def data_key(key: str) -> str:
+    return DATA_OF.get(key, key)
+
+
 def figure_pair(key: str, caption: str) -> str:
     if key not in FIG_PAIRS:
         sys.exit(f"build.py: unknown figure pair {key!r}")
@@ -249,7 +291,7 @@ def figure_pair(key: str, caption: str) -> str:
         sys.exit(f"build.py: figure pair {key!r} placed twice")
     USED_PAIRS.append(key)
     alt, cap2d, fallback, stack = FIG_PAIRS[key]
-    png, data = FIGS / "img" / f"{key}.png", FIGS / "data" / f"{key}.json"
+    png, data = FIGS / "img" / f"{key}.png", FIGS / "data" / f"{data_key(key)}.json"
     if not png.is_file() or not data.is_file():
         sys.exit(f"build.py: figure {key}: {png.name} or {data.name} is missing in R/ch13/figures")
     width, height = png_size(png)
@@ -257,31 +299,49 @@ def figure_pair(key: str, caption: str) -> str:
     return (f'<div class="{cls}" id="fig-{key}">\n'
             f'  <figure class="fig-2d"><img src="img/{key}.png" width="{width}" height="{height}" alt="{attr(alt)}" loading="lazy">'
             f'<figcaption>{esc(cap2d)}</figcaption></figure>\n'
-            f'  <div class="fig3d" data-fig="{key}" data-src="data/{key}.json"><p class="fig3d-fallback">{esc(FALLBACK_HEAD + fallback)}</p></div>\n'
+            f'  <div class="fig3d" data-fig="{key}" data-src="data/{data_key(key)}.json"><p class="fig3d-fallback">{esc(FALLBACK_HEAD + fallback)}</p></div>\n'
             f'</div>\n<p class="pair-cap"><span class="k">그림 쌍</span>{inline(caption)}</p>')
 
 
-# ------------------------------------------------------------------ class code (snippets are quoted from it)
+# ------------------------------------------------------------------ 2D exercises (R/ch13/widgets/places.json)
+PLACES: dict = {}
+USED_WIDGETS: list[str] = []
+
+
+def load_places() -> dict:
+    places = json.loads(read(WIDGETS / "places.json"))
+    for w in places["widgets"]:
+        PLACES[w["key"]] = w
+    return places
+
+
+def widget_html(key: str) -> str:
+    if key not in PLACES:
+        sys.exit(f"build.py: unknown exercise {key!r} (R/ch13/widgets/places.json)")
+    if key in USED_WIDGETS:
+        sys.exit(f"build.py: exercise {key!r} placed twice")
+    USED_WIDGETS.append(key)
+    html = PLACES[key]["html"]
+    if f'id="w-{key}"' not in html:
+        sys.exit(f"build.py: the html of exercise {key!r} has no id w-{key}")
+    # places.json writes the deck path; a bare '교안 N쪽' there means a page of path (on this page it means path2)
+    return slide_refs(BARE_REF.sub("교안 path ", html))
+
+
+# ------------------------------------------------------------------ English rewrite (snippets are quoted from it)
 CLASS_LINES: set[str] = set()
 SNIPPETS: list[tuple[str, int]] = []
 
 
 def load_class_code() -> None:
-    """Every code line of the class files at CLASS_COMMIT, without comments and surrounding blanks."""
-    git = ["git", "-c", "core.quotepath=false", "-C", str(COURSE)]
-    names = subprocess.run([*git, "ls-tree", "--name-only", CLASS_COMMIT, CLASS_DIR + "/"], capture_output=True,
-                           check=True, encoding="utf-8").stdout.split("\n")
-    for name in filter(None, names):
-        if not name.endswith(".py"):
-            continue
-        src = subprocess.run([*git, "show", f"{CLASS_COMMIT}:{name}"], capture_output=True, check=True,
-                             encoding="utf-8").stdout
-        for line in src.split("\n"):
+    """Every code line of the English rewrite of the class files, without comments and surrounding blanks."""
+    for f in sorted(EN.glob("*.py")):
+        for line in read(f).split("\n"):
             c = code_only(line)
             if c:
                 CLASS_LINES.add(c)
     if not CLASS_LINES:
-        sys.exit("build.py: no class code read")
+        sys.exit("build.py: no English rewrite read (R/en/13-path-planning)")
 
 
 def code_only(line: str) -> str:
@@ -303,12 +363,15 @@ def code_only(line: str) -> str:
 
 
 def check_snippet(body: list) -> None:
+    korean = [b for b in body if HANGUL.search(b)]
+    if korean:
+        sys.exit(f"build.py: Korean in a Python snippet (the page quotes the English rewrite): {korean[:2]}")
     if not CLASS_LINES:
         return
     lines = [code_only(b) for b in body]
     missing = [b for b, c in zip(body, lines, strict=True) if c and c not in CLASS_LINES]
     if missing:
-        sys.exit(f"build.py: snippet lines not in the class code at {CLASS_COMMIT}: {missing[:3]}")
+        sys.exit(f"build.py: snippet lines not in the English rewrite: {missing[:3]}")
     SNIPPETS.append((body[0].strip(), sum(1 for c in lines if c)))
 
 
@@ -336,8 +399,9 @@ def blocks(lines) -> str:
     def flush():
         if para:
             text = " ".join(s.strip() for s in para)
-            m = PAIR_RE.match(text)
-            out.append(figure_pair(m.group(1), m.group(2)) if m else "<p>" + inline(text) + "</p>")
+            m, w = PAIR_RE.match(text), WIDGET_RE.match(text)
+            out.append(figure_pair(m.group(1), m.group(2)) if m else widget_html(w.group(1)) if w
+                       else "<p>" + inline(text) + "</p>")
             para.clear()
 
     while i < n:
@@ -373,15 +437,16 @@ def blocks(lines) -> str:
             out.append(render_table(lines[i:j]))
             i = j
             continue
-        if s == "#### 더 읽기":
+        if s.startswith("#### ") and s[5:].strip() in BOXES:
             flush()
+            title = s[5:].strip()
             j = i + 1
             while j < n and (not lines[j].strip() or LIST_RE.match(lines[j]) or lines[j].startswith("  ")):
                 j += 1
             inner = blocks(lines[i + 1:j])
             if "<li>" not in inner:
-                sys.exit("build.py: a '더 읽기' box without a list")
-            out.append(f'<aside class="box more"><strong>더 읽기</strong>\n{inner}\n</aside>')
+                sys.exit(f"build.py: a '{title}' box without a list")
+            out.append(f'<aside class="box {BOXES[title]}"><strong>{esc(title)}</strong>\n{inner}\n</aside>')
             i = j
             continue
         if s.startswith("####"):
@@ -403,7 +468,10 @@ def blocks(lines) -> str:
                     i += 1
                 else:
                     break
-            out.append(render_list(items))
+            listed = render_list(items)
+            if listed.startswith("<ol") and out and out[-1].startswith('<div class="fig-pair'):
+                listed = '<ol class="pair-steps"' + listed[3:]     # the numbered steps under a figure pair
+            out.append(listed)
             continue
         if not s:
             flush()
@@ -533,41 +601,59 @@ def notes_html() -> str:
     missing = sorted(set(FIG_PAIRS) - set(USED_PAIRS))
     if missing:
         sys.exit(f"build.py: figure pairs the notes do not place: {missing}")
+    missing = sorted(set(PLACES) - set(USED_WIDGETS))
+    if missing:
+        sys.exit(f"build.py: exercises the notes do not place: {missing}")
     return "\n".join(out)
 
 
 # ------------------------------------------------------------------ assets, checks, page
-def copy_assets() -> dict:
-    """img/<key>.png, data/<key>.json and fig3d.js next to the page (published as supporting files)."""
+def copy_file(src: Path, dst: Path) -> None:
+    if not src.is_file():
+        sys.exit(f"build.py: {src} is missing")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.is_file() or dst.read_bytes() != src.read_bytes():
+        shutil.copyfile(src, dst)
+
+
+def copy_assets(places: dict) -> dict:
+    """img/<key>.png, data/<key>.json, fig3d.js and widgets/<runtime file> next to the page (published as supporting
+    files); files of earlier builds that the page no longer loads are removed."""
     files = {}
-    for sub, ext in (("img", ".png"), ("data", ".json")):
+    for sub, names in (("img", [f"{k}.png" for k in FIG_PAIRS]), ("data", [f"{data_key(k)}.json" for k in FIG_PAIRS])):
+        names = list(dict.fromkeys(names))
         dst = HERE / sub
         dst.mkdir(exist_ok=True)
         for old in dst.iterdir():
-            if old.stem not in FIG_PAIRS:
+            if old.name not in names:
                 old.unlink()
-        for key in FIG_PAIRS:
-            src = FIGS / sub / f"{key}{ext}"
-            if not (dst / src.name).is_file() or (dst / src.name).read_bytes() != src.read_bytes():
-                shutil.copyfile(src, dst / src.name)
-            files[f"{sub}/{src.name}"] = (dst / src.name).as_posix()
-    if not FIG3D.is_file():
-        sys.exit("build.py: SP/fig3d/fig3d.js is missing")
-    if not (HERE / "fig3d.js").is_file() or (HERE / "fig3d.js").read_bytes() != FIG3D.read_bytes():
-        shutil.copyfile(FIG3D, HERE / "fig3d.js")
+        for name in names:
+            copy_file(FIGS / sub / name, dst / name)
+            files[f"{sub}/{name}"] = (dst / name).as_posix()
+    copy_file(FIG3D, HERE / "fig3d.js")
     files["fig3d.js"] = (HERE / "fig3d.js").as_posix()
+    wdst, runtime = HERE / "widgets", places["runtime_files"]
+    if wdst.is_dir():
+        for old in sorted(wdst.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+            if old.is_file() and old.relative_to(wdst).as_posix() not in runtime:
+                old.unlink()
+            elif old.is_dir() and not any(old.iterdir()):
+                old.rmdir()
+    for rel in runtime:
+        copy_file(WIDGETS / rel, wdst / rel)
+        files[f"widgets/{rel}"] = (wdst / rel).as_posix()
     (HERE / "publish_files.json").write_text(json.dumps(files, indent=1, ensure_ascii=False), encoding="utf-8")
     return files
 
 
-def deck_pages() -> tuple[int, str]:
-    for p in DECK_FILES:
+def deck_pages(deck: str) -> tuple[int, str]:
+    for p in (SP / "decks" / "fixed" / f"{deck}.json", SP / "decks" / "data" / f"{deck}.json"):
         if p.is_file():
             d = json.loads(read(p))
             n = d.get("page_count") or len(d.get("pages", []))
             if n:
                 return int(n), p.relative_to(SP).as_posix()
-    return DECK_PAGES, "built-in count"
+    return DECK_PAGES[deck], "built-in count"
 
 
 def check_page(content: str, page_html: str) -> None:
@@ -578,10 +664,10 @@ def check_page(content: str, page_html: str) -> None:
     dead = sorted({h for h in re.findall(r'<a href="#([^"]+)"', content) if h not in set(ids)})
     if dead:
         sys.exit(f"build.py: in-page links without a target: {dead}")
-    pages, _ = deck_pages()
-    bad = sorted({p for p in DECK_REFS if not 1 <= p <= pages})
+    counts = {deck: deck_pages(deck)[0] for deck in DECK_PAGES}
+    bad = sorted({(d, p) for d, p in DECK_REFS if not 1 <= p <= counts[d]})
     if bad:
-        sys.exit(f"build.py: slide references outside the {pages}-page deck: {bad}")
+        sys.exit(f"build.py: slide references outside their deck ({counts}): {bad}")
     for pat in FORBIDDEN_HTML:
         if pat.search(page_html):
             sys.exit(f"build.py: forbidden picture source on the page: {pat.pattern}")
@@ -589,8 +675,11 @@ def check_page(content: str, page_html: str) -> None:
         if 'width="' not in src or 'height="' not in src:
             sys.exit(f"build.py: a picture without width and height: {src[:80]}")
     for src in re.findall(r'<script[^>]+src="([^"]+)"', page_html):
-        if not (src == "fig3d.js" or src.startswith(("https://cdnjs.cloudflare.com/", "https://cdn.jsdelivr.net/npm/"))):
+        if not (src in ("fig3d.js", "widgets/loader.js")
+                or src.startswith(("https://cdnjs.cloudflare.com/", "https://cdn.jsdelivr.net/npm/"))):
             sys.exit(f"build.py: script from a source the site does not allow: {src}")
+    if page_html.count(PLACES_LOADER[0]) != 1:
+        sys.exit(f"build.py: the page must load the exercises once: {PLACES_LOADER[0]}")
     text = re.sub(r"<[^>]+>", " ", content)
     left = [w for w in LEFTOVER if w in text]
     if left:
@@ -600,12 +689,17 @@ def check_page(content: str, page_html: str) -> None:
         sys.exit("build.py: the import map must be in the head, once")
 
 
+PLACES_LOADER: list[str] = []
+
+
 def main():
     if "--no-code-check" not in sys.argv[1:]:
         load_class_code()
+    places = load_places()
+    PLACES_LOADER.append(places["loader"])
     intro = slide_refs(read(HERE / "content" / "00-intro.html"))
     content = intro + "\n" + notes_html()
-    files = copy_assets()
+    files = copy_assets(places)
     page_html = read(HERE / "page.template.html")
     css = web_lines(read(SP / "robotics" / "ch12" / "page" / "style.css"), "ch12 style.css") + EXTRA_CSS
     for key, value in (("{{IMPORTMAP}}", IMPORT_MAP), ("{{CSS}}", css), ("{{CONTENT}}", content),
@@ -618,13 +712,15 @@ def main():
     if leftover:
         sys.exit(f"build.py: {len(leftover)} '$' signs left outside scripts, code and pre blocks (math not converted)")
     OUT.write_text(page_html, encoding="utf-8", newline="\n")
-    pages, source = deck_pages()
+    per_deck = ", ".join(f"{deck} {sum(1 for d, _ in DECK_REFS if d == deck)} ({deck_pages(deck)[0]} pages, "
+                         f"{deck_pages(deck)[1]})" for deck in DECK_PAGES)
     print(f"wrote {OUT.name}: {len(page_html.encode('utf-8')):,} bytes; {len(USED_PAIRS)} figure pairs; "
-          f"{content.count('lab-deck-ref')} slide references (deck {DECK}, {pages} pages from {source}); "
+          f"{len(USED_WIDGETS)} exercises; {content.count('lab-deck-ref')} slide references ({per_deck}); "
           f"{len(H3_IDS)} subsections; {QUIZ_COUNT[0]} quiz questions; {len(LINKS)} outside links; "
           f"{len(files)} supporting files")
     if CLASS_LINES:
-        print(f"snippets compared with the class code at {CLASS_COMMIT}: {len(SNIPPETS)} snippets, {sum(n for _, n in SNIPPETS)} code lines")
+        print(f"snippets compared with the English rewrite (R/en/13-path-planning): {len(SNIPPETS)} snippets, "
+              f"{sum(n for _, n in SNIPPETS)} code lines")
     else:
         print("snippets not compared (--no-code-check)")
     print("OK")

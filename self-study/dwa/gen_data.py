@@ -5,7 +5,12 @@
 What it does
 1. Takes the class files of src/14-navigation from the course repository's HEAD with git show (never the learner's
    uncommitted edits) into <scratch>/class, and runs b09_dwa_fan.py, lab23c_dwa_pillar.py and b10_dwa_vs_pp.py there.
-   Their printed lines go into data.json; b09 and b10 must print what deck page 96 prints.
+   Their printed lines go into data.json as printed_class; b09 and b10 must print what deck page 96 prints. The commit
+   recorded is the last one that changed the folder.
+1a. The page shows the English rewrite of these files (robotics/en/14-navigation: dynamic_window.py, motion_tools.py,
+   tracking_tools.py and the three scripts; same behaviour, English names, one header line more in the modules). They
+   are copied into <scratch>/en and the three scripts are run there: their lines go into printed, and every number they
+   print must equal the class run's. The code the page quotes (code) is read from that copy.
 2. Imports the class modules 동적창 and 이동도구 from that copy and calls the class function dwa() as it is. Its local
    variables are read when it returns (sys.setprofile), so every per-candidate number (clearance, feasibility, goal
    distance, score) is the class function's own value.
@@ -17,6 +22,7 @@ What it does
 5. Writes data.json. build.py fills the page's {{marks}} from it, and test_dwa.js compares page.js with it.
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -32,6 +38,13 @@ HERE = Path(__file__).resolve().parent
 REPO = "C:/opt/sesac/robotics"
 FOLDER = "src/14-navigation"
 FILES = ["동적창.py", "이동도구.py", "b09_dwa_fan.py", "lab23c_dwa_pillar.py", "b10_dwa_vs_pp.py", "추종도구.py"]
+# the English rewrite the page shows (class file -> English file); the three scripts keep their names
+EN_DIR = HERE.parent / "robotics" / "en" / "14-navigation"
+EN_FILES = {"동적창.py": "dynamic_window.py", "이동도구.py": "motion_tools.py", "추종도구.py": "tracking_tools.py",
+            "b09_dwa_fan.py": "b09_dwa_fan.py", "lab23c_dwa_pillar.py": "lab23c_dwa_pillar.py",
+            "b10_dwa_vs_pp.py": "b10_dwa_vs_pp.py"}
+HANGUL = re.compile("[\uac00-\ud7a3]")
+NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?")
 GOAL = (2.5, 0.0)
 PILLAR = {"c": (1.1, 0.05), "r": 0.25, "n": 40}
 # constants of the paper, read in its author manuscript (notes/paper.md, check/reference.md section 10); pdf_page is
@@ -65,8 +78,28 @@ def export_class(scratch: Path) -> dict:
         raw = subprocess.run(["git", "-C", REPO, "show", f"HEAD:{FOLDER}/{name}"], check=True, capture_output=True).stdout
         (code / name).write_bytes(raw)
         blobs[name] = git("rev-parse", f"HEAD:{FOLDER}/{name}").strip()
-    commit = git("log", "-1", "--format=%H %cI", "HEAD").split()
+    # the last commit that changed the folder (the files are taken from HEAD, where they are the same)
+    commit = git("log", "-1", "--format=%H %cI", "HEAD", "--", FOLDER).split()
     return {"repo": REPO, "folder": FOLDER, "commit": commit[0], "commit_date": commit[1], "files": blobs, "dir": str(code)}
+
+
+def export_english(scratch: Path) -> dict:
+    """The English rewrite of the same files into scratch/en; git blob ids of the copies, and whether each equals the
+    version committed in this worktree."""
+    code = scratch / "en"
+    code.mkdir(parents=True, exist_ok=False)
+    files = {}
+    for name in EN_FILES.values():
+        raw = (EN_DIR / name).read_bytes()
+        (code / name).write_bytes(raw)
+        blob = hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+        done = subprocess.run(["git", "-C", str(EN_DIR), "rev-parse", f"HEAD:./{name}"], capture_output=True, check=False)
+        files[name] = {"blob": blob, "committed": done.returncode == 0 and done.stdout.decode().strip() == blob}
+    return {"folder": "self-study/robotics/en/14-navigation", "from_class": EN_FILES, "files": files, "dir": str(code)}
+
+
+def numbers_of(lines: list[str]) -> list[str]:
+    return [m.group(0) for line in lines for m in NUMBER.finditer(line)]
 
 
 def run_script(code: Path, name: str) -> list[str]:
@@ -90,12 +123,21 @@ def main() -> None:
     assert not scratch.exists() or not any(scratch.iterdir()), "the scratch folder must be empty"
     source = export_class(scratch)
     code = Path(source["dir"])
+    english = export_english(scratch)
+    en_code = Path(english["dir"])
 
-    printed = {key: run_script(code, f) for key, f in (("b09", "b09_dwa_fan.py"), ("lab23c", "lab23c_dwa_pillar.py"),
-                                                       ("b10", "b10_dwa_vs_pp.py"))}
+    scripts = (("b09", "b09_dwa_fan.py"), ("lab23c", "lab23c_dwa_pillar.py"), ("b10", "b10_dwa_vs_pp.py"))
+    printed_class = {key: run_script(code, f) for key, f in scripts}
     for key, lines in DECK_P96.items():
-        got = [line for line in printed[key] if not line.startswith("저장")]
+        got = [line for line in printed_class[key] if not line.startswith("저장")]
         assert [squeeze(x) for x in got] == [squeeze(x) for x in lines], f"{key} printed {got}, deck page 96 says {lines}"
+    # the English rewrite prints the same numbers, line by line, in English
+    printed = {key: run_script(en_code, f) for key, f in scripts}
+    for key, lines in printed.items():
+        assert len(lines) == len(printed_class[key]), (key, lines, printed_class[key])
+        for en_line, class_line in zip(lines, printed_class[key], strict=True):
+            assert numbers_of([en_line]) == numbers_of([class_line]), (key, en_line, class_line)
+            assert not HANGUL.search(en_line), (key, en_line)
 
     sys.path.insert(0, str(code))
     import 동적창 as dw  # noqa: N813  class module: dynamic window
@@ -128,9 +170,16 @@ def main() -> None:
               "body_r": dw.몸_반지름, "weights": {"goal": dw.무게["목표"], "clear": dw.무게["여유"], "speed": dw.무게["속도"]},
               "n_v": 7, "n_w": 15, "sense_r": 3.0, "clear_cap": 0.5, "clear_none": 3.0}
     src_dwa = (code / "동적창.py").read_text(encoding="utf-8")
-    # the constants written in the code where the module does not name them: check that the code still says so
+    # the constants written in the code where the module does not name them: check that the code still says so, in the
+    # class file that runs and in the English file the page shows
     for needle in ("v_범위 = np.linspace(", ", 7)", ", 15)", "< 3.0]", "np.full(len(v들), 3.0)", "np.minimum(여유, 0.5)"):
         assert needle in src_dwa, needle
+    shown = {key: (en_code / EN_FILES[name]).read_text(encoding="utf-8").splitlines()
+             for key, name in (("dwa", "동적창.py"), ("step", "이동도구.py"), ("b10", "b10_dwa_vs_pp.py"))}
+    for needle in ("v_range = np.linspace(", ", 7)", ", 15)", "< 3.0]", "np.full(len(vs), 3.0)", "np.minimum(clearance, 0.5)"):
+        assert needle in "\n".join(shown["dwa"]), needle
+    for key, lines in shown.items():
+        assert not any(HANGUL.search(line) for line in lines), key
 
     def reason_of(d, v):
         if d <= 0:
@@ -366,7 +415,7 @@ def main() -> None:
     deepest = min(r[1] for r in hits.values())
     line = (f"{'DWA':6s}: 11번 중 부딪힘 {len(hits)}번, 걸린 시간 {min(r[0] for r in runs.values()):.1f}~"
             f"{max(r[0] for r in runs.values()):.1f}초, 가장 깊이 겹친 여유 {deepest[0]:+.3f}m, 그 순간 로봇 속도 {deepest[1]:.2f}m/s")
-    assert line == printed["b10"][1], (line, printed["b10"][1])
+    assert line == printed_class["b10"][1], (line, printed_class["b10"][1])
     assert len(hits) == 1
     (t_pass, (t_end, _, trace, blocked)), = hits.items()
     first = next(i for i, x in enumerate(trace) if x[1] < 0)
@@ -528,12 +577,13 @@ def main() -> None:
     assert abs(straight["xcircle"] - straight["xcircle_formula"]) < 1e-12
 
     data = {
-        "made": "gen_data.py (stage dwa:page, 2026-12-10)",
-        "source": {k: v for k, v in source.items() if k != "dir"},
+        "made": "gen_data.py (stage dwa:page, 2026-12-10; the English code and printed lines since stage pages:en, 2026-12-15)",
+        "source": {**{k: v for k, v in source.items() if k != "dir"},
+                   "en": {k: v for k, v in english.items() if k != "dir"}},
         "python": platform.python_version(), "numpy": np.__version__,
-        "code": {"dwa": src_dwa.splitlines(), "step": (code / "이동도구.py").read_text(encoding="utf-8").splitlines(),
-                 "b10": (code / "b10_dwa_vs_pp.py").read_text(encoding="utf-8").splitlines()},
-        "printed": printed, "deck_p96": DECK_P96,
+        # what the page shows: the English rewrite's lines and printed lines (class names and lines: printed_class)
+        "code": shown,
+        "printed": printed, "printed_class": printed_class, "deck_p96": DECK_P96,
         "params": params,
         "scene": {"pose": [0.0, 0.0, 0.0], "v": 0.4, "w": 0.0, "pillar_c": list(PILLAR["c"]), "pillar_r": PILLAR["r"],
                   "pillar_n": PILLAR["n"], "goal": list(GOAL), "points": [[float(x), float(y)] for x, y in pts],

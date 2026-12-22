@@ -4,8 +4,8 @@ pages     Codex's three pages (ch1, ch2, glossary): key, source, title and every
 figures   one entry per slide of SP/decks/figures.json (118): deck, page, model (the scene) and params (the scene's
           controls, read from SP/decks/interactive/Scenes.jsx by bundling it with the kit's esbuild).
 examples  one entry per slide of SP/decks/examples.json (239): deck, page, language, lines, korean (the code holds
-          Hangul) and course_file, the file of the course repository at HEAD that the slide's code shows part of
-          (src/<NN-name>/<file>), or null. A file counts when at least half of the example's significant lines
+          Hangul) and course_file, the file of the course repository at the commit COURSE_COMMIT that the slide's
+          code shows part of (src/<NN-name>/<file>), or null. A file counts when at least half of the example's significant lines
           (stripped, 4 characters or more, not only brackets) occur among the file's stripped lines, and at least
           two of them do; match gives the counts and the share, and nearest names the best file when two or more
           lines agree but fewer than half.
@@ -14,6 +14,11 @@ nav       the navigation features and where their code lives.
 Run from anywhere with Python 3.12 or later:  python inventory.py
 Needs git, node and SP/decks/interactive/node_modules (npm ci in that folder). Reads the course repository with git
 only (read-only).
+
+The class commit is pinned (COURSE_COMMIT): the decks in examples.json belong to the chapters taught up to it. On
+2026-12-15 at 10:26 the course repository went on to 84266b6, which adds src/15-manipulation; read at that HEAD, the
+contact loop of the deck mujoco, page 40 (chapter 4), counted as part of the new b05_friction_cone.py (three shared
+lines of five). course_head in inventory.json is the pinned commit.
 """
 
 from __future__ import annotations
@@ -33,8 +38,8 @@ HANGUL = re.compile("[\uac00-\ud7a3\u3131-\u318e]")
 TEXT_SUFFIXES = {".py", ".sh", ".xacro", ".urdf", ".xml", ".ps1", ".md", ".txt", ".yaml", ".yml", ".launch", ".json"}
 
 NAV = [
-    {"feature": "previous, up and next links in the bar (site reading order; slide viewers follow the course index's deck order and go up to the deck's card)",
-     "where": "SP/site/nav.py: _page_controls(), nav_html(deck_order=...); SP/decks/decks_site.py: viewer() passes index['decks']"},
+    {"feature": "previous, up and next links in the bar (site reading order = the order of pages.json, where the pages of a group stand together; slide viewers follow the course index's deck order and go up to the deck's card)",
+     "where": "SP/site/nav.py: _page_controls(), nav_html(deck_order=...); SP/decks/decks_site.py: viewer() passes index['decks']; SP/site/test_site.py: check_nav() checks the order and the neighbours"},
     {"feature": "button back to the top (fixed, bottom right; shown once the page is scrolled)",
      "where": "SP/site/nav.py: nav_html() (button.snav-top), CSS, _SCRIPT (toTop, syncTopButton)"},
     {"feature": "link mark '#' after each unit heading with an id (on the heading or its enclosing section or list item)",
@@ -43,7 +48,7 @@ NAV = [
      "where": "SP/decks/decks_site.py: slide_html(), text_slide_html()"},
     {"feature": "list of the slides with a 3D model or a code example at the top of a viewer (details.dk-practice)",
      "where": "SP/decks/decks_site.py: practice_links()"},
-    {"feature": "3D badge on slide-strip thumbnails of slides with a model",
+    {"feature": "3D mark on slide-strip thumbnails of slides with a model (Codex drew it over the picture; since codex:merge it sits under the picture, at the right end of the number's row, so the pixel check of check_site.js holds)",
      "where": "SP/decks/decks_site.py: strip_html() (data-figure), STRIP_CSS"},
     {"feature": "fallback when a slide picture or thumbnail does not load (text of the slide, or the thumbnail's title)",
      "where": "SP/decks/decks_site.py: VIEWER_JS (showTranscript); SP/site/nav.py: _SCRIPT (missingImage)"},
@@ -56,16 +61,19 @@ NAV = [
 ]
 
 
+COURSE_COMMIT = "5a0a40f"  # the class state the run codex-1214 names; see the docstring
+
+
 def git(*args: str, data: bytes | None = None) -> bytes:
     return subprocess.run(["git", "-c", "core.quotepath=false", "-C", str(COURSE), *args],
                           input=data, capture_output=True, check=True).stdout
 
 
 def course_files() -> dict[str, list[str]]:
-    """{path: stripped lines} of every text file under src/ at the course repository's HEAD."""
-    names = [n for n in git("ls-tree", "-r", "--name-only", "HEAD", "src/").decode("utf-8").splitlines()
+    """{path: stripped lines} of every text file under src/ at the course repository's commit COURSE_COMMIT."""
+    names = [n for n in git("ls-tree", "-r", "--name-only", COURSE_COMMIT, "src/").decode("utf-8").splitlines()
              if Path(n).suffix.lower() in TEXT_SUFFIXES]
-    batch = git("cat-file", "--batch", data="".join(f"HEAD:{n}\n" for n in names).encode("utf-8"))
+    batch = git("cat-file", "--batch", data="".join(f"{COURSE_COMMIT}:{n}\n" for n in names).encode("utf-8"))
     out, pos = {}, 0
     for name in names:
         header_end = batch.index(b"\n", pos)
@@ -156,8 +164,8 @@ def main() -> None:
                 entry["nearest"] = best  # some lines agree, fewer than half: a slide's own variant of this file
             examples.append(entry)
 
-    head = git("rev-parse", "--short", "HEAD").decode().strip()
-    result = {"about": "Codex's commit e0f6159 as joined to the site on 2026-12-14 (stage codex:merge); see inventory.py",
+    head = git("rev-parse", "--short", COURSE_COMMIT).decode().strip()
+    result = {"about": "Codex's commit e0f6159 as joined to the site on 2026-12-14 and 2026-12-15 (stage codex:merge); see inventory.py",
               "course_head": head, "pages": pages, "figures": figures, "examples": examples, "nav": NAV}
     (HERE / "inventory.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     mapped = sum(e["course_file"] is not None for e in examples)

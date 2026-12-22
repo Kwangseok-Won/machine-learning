@@ -257,6 +257,8 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
 .dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
 .dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
 @media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
 .dk-text{margin:6px 0 0}
 .dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
@@ -336,18 +338,18 @@ print(f&quot;{시각:.2f}초: {오류} → 프로그램 전체가 멈췄다&quot
 → 0.20초에 끝
 용어 주기 같은 일을 다시 하는 간격. 0.01초 = 1초에 100번 예외(raise / except) 오류를 일으키고 / 그 오류를 받는 곳
 19차시 · 들어가며 단일 프로그램 구조 · 예제 v3c05/b01_one_program.py (마지막 간격 계산 세 줄 생략)
-5</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>모터_주기 = 0.01
-카메라_처리_시간 = 0.05
-시각 = 0.0
-명령_시각들 = []
+5</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 5쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b01_one_program.py</code>에 있습니다.</p><pre data-lang="python"><code>MOTOR_PERIOD = 0.01
+CAMERA_PROCESS_TIME = 0.05
+t = 0.0
+command_times = []
 try:
-    for 사진_번호 in range(1, 100):
-        시각 += 카메라_처리_시간
-        if 사진_번호 == 4:
-            raise ValueError(&quot;4번째 사진이 깨져 있다&quot;)
-        명령_시각들.append(round(시각, 2))
-except ValueError as 오류:
-    print(f&quot;{시각:.2f}초: {오류} → 프로그램 전체가 멈췄다&quot;)</code></pre></details></li>
+    for photo_number in range(1, 100):
+        t += CAMERA_PROCESS_TIME
+        if photo_number == 4:
+            raise ValueError(&quot;photo 4 is corrupted&quot;)
+        command_times.append(round(t, 2))
+except ValueError as error:
+    print(f&quot;{t:.2f} s: {error} -&gt; the whole program stopped&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s01.webp" alt="6쪽: 들어가며 실행 주기와 병목" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>들어가며 실행 주기와 병목
 반복문 하나에서는 모터 명령이 사진 처리를 기다려, 명령 간격이 0.01초가 아니라 0.05초가 된다.
 보내야 할 때
@@ -545,7 +547,7 @@ docker ps 로 이름 확인 →
 docker exec -it &lt;이름&gt; bash
 용어 이미지 컨테이너를 만드는 읽기 전용 템플릿 컨테이너 이미지로 실행한 격리된 실행 환경 -v Windows 폴더를 /src 로 연결
 19차시 · 5.1 Docker 환경 세팅 · 예제 v3c05/b02_docker_run.sh (Windows 판 b02_docker_run_windows.ps1)
-15</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>cd examples\vol3
+15</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 위 15쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 <code>src/05-ros2-basics/b02_docker_run_windows.ps1</code>입니다.</p><pre data-lang="shell"><code>cd examples\vol3
 docker build -t python-book-ros:lyrical ros
 cd 05-ros2-basics
 docker run -it --rm -v &quot;${PWD}:/src&quot; -w /src python-book-ros:lyrical</code></pre></details></li>
@@ -599,11 +601,11 @@ DDS 구현
 본다
 용어 환경 변수 셸이 프로그램에 넘겨주는 이름=값 미들웨어 프로그램과 네트워크 사이에서 통신을 대신 해 주는 층
 19차시 · 5.1 환경 확인 · 예제 v3c05/b03_env_check.sh · 19차시 실습 1번
-17</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>echo &quot;ROS 2 배포판: $ROS_DISTRO&quot;
+17</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 17쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b03_env_check.sh</code>에 있습니다.</p><pre data-lang="shell"><code>echo &quot;ROS 2 distribution: $ROS_DISTRO&quot;
 python3 --version
 python3 -c &quot;import rclpy.utilities as u; \
-print(&#x27;통신 미들웨어:&#x27;, u.get_rmw_implementation_identifier())&quot;
-ros2 pkg list | wc -l | xargs echo &quot;설치된 패키지 수:&quot;</code></pre></details></li>
+print(&#x27;Middleware (RMW):&#x27;, u.get_rmw_implementation_identifier())&quot;
+ros2 pkg list | wc -l | xargs echo &quot;Installed packages:&quot;</code></pre></details></li>
 <li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s02.webp" alt="18쪽: 5.2 노드와 콜백" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.2 노드와 콜백
 노드는 Node 를 물려받은 클래스다. 할 일은 콜백으로 맡겨 두면, 때가 될 때 ROS 가 대신 부른다.
 class 첫노드(Node):
@@ -633,17 +635,17 @@ rclpy.shutdown() 5
 가 와도 콜백이 불리지 않는다.
 용어 노드 역할 하나를 맡아 도는 프로그램(예: 카메라 노드) 콜백 때가 되면 대신 불리는 함수 상속 Node 의 기능을 물려받아 쓴다
 19차시 · 5.2 노드와 콜백 · 예제 v3c05/첫노드.py (클래스 부분, import 와 main 은 다음 장)
-18</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 첫노드(Node):
+18</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 18쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/첫노드.py</code>에 있습니다.</p><pre data-lang="python"><code>class FirstNode(Node):
     def __init__(self):
         super().__init__(&quot;first_node&quot;)
-        self.박자 = 0
-        self.타이머 = self.create_timer(0.5, self.박자_세기)
-        self.get_logger().info(&quot;노드를 시작했다&quot;)
-    def 박자_세기(self) -&gt; None:
-        self.박자 += 1
-        self.get_logger().info(f&quot;{self.박자}번째 박자&quot;)
-        if self.박자 == 3:
-            self.get_logger().info(&quot;세 박자를 셌으니 끝낸다&quot;)
+        self.beat = 0
+        self.timer = self.create_timer(0.5, self.count_beat)
+        self.get_logger().info(&quot;Node started&quot;)
+    def count_beat(self) -&gt; None:
+        self.beat += 1
+        self.get_logger().info(f&quot;Beat {self.beat}&quot;)
+        if self.beat == 3:
+            self.get_logger().info(&quot;Counted three beats, so stopping&quot;)
             rclpy.shutdown()</code></pre></details></li>
 <li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s02.webp" alt="19쪽: 5.2 노드 실행 흐름" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.2 노드 실행 흐름
 spin 은 기다리다가 타이머 시각이 되면 콜백을 부르고, shutdown 이 불리면 끝난다.
@@ -672,14 +674,14 @@ shutdown
 shutdown → spin 끝 → with 정리
 용어 spin 콜백 부를 때를 기다리며 도는 일 with 블록 들어갈 때 준비, 나갈 때 정리
 19차시 · 5.2 노드 실행 흐름 · 예제 v3c05/첫노드.py (main), b04_run_first.sh
-19</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>import rclpy
+19</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 19쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/첫노드.py</code>에 있습니다.</p><pre data-lang="python"><code>import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 def main() -&gt; None:
     try:
         with rclpy.init():
-            노드 = 첫노드()
-            rclpy.spin(노드)
+            node = FirstNode()
+            rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass</code></pre></details></li>
 <li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s02.webp" alt="20쪽: 5.2 노드 실행과 로그" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.2 노드 실행과 로그
@@ -705,7 +707,7 @@ source /src/책환경.sh &amp;&amp; python3 /src/첫노드.py 4
 4 source 설정을 지금 셸에 불러온다
 용어 로그 수준 DEBUG &lt; INFO &lt; WARN &lt; ERROR &lt; FATAL 표준 출력 print 가 글을 내보내는 기본 통로
 19차시 · 5.2 노드 실행과 로그 · 예제 v3c05/책환경.sh, b04_run_first.sh
-20</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>export RCUTILS_CONSOLE_OUTPUT_FORMAT=&quot;[{severity}] [{name}]: {message}&quot;
+20</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 위 20쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 <code>src/05-ros2-basics/책환경.sh</code>입니다.</p><pre data-lang="shell"><code>export RCUTILS_CONSOLE_OUTPUT_FORMAT=&quot;[{severity}] [{name}]: {message}&quot;
 export RCUTILS_LOGGING_USE_STDOUT=1
 export PYTHONUNBUFFERED=1</code></pre></details></li>
 <li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s03.webp" alt="21쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
@@ -719,8 +721,8 @@ export PYTHONUNBUFFERED=1</code></pre></details></li>
 3번 실행
 source /src/책환경.sh &amp;&amp; \
 python3 /src/첫노드.py
-19차시 · 직접 실행 · 2번은 맥·Windows 에서도(uv run python) · 3번은 컨테이너 안에서 21</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>source /src/책환경.sh &amp;&amp; \
-python3 /src/첫노드.py</code></pre></details></li>
+19차시 · 직접 실행 · 2번은 맥·Windows 에서도(uv run python) · 3번은 컨테이너 안에서 21</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 21쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b04_run_first.sh</code>에 있습니다.</p><pre data-lang="shell"><code>source /src/book_env.sh &amp;&amp; \
+python3 /src/first_node.py</code></pre></details></li>
 <li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">19차시</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="dk-frame"><img class="k1 n10" src="s03.webp" alt="22쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 ROS 2에 대한 설명으로 맞는 것은?
 가 윈도우를 대신하는 로봇용 운영 체제다 나 중앙 관리 프로그램이 죽으면 새 연결을 못 만든다
@@ -842,9 +844,9 @@ x 앞, y 왼쪽, z 위 (오른손 법칙). 엄지를 z(위)로 세우면 네 손
 옆으로 못 가니 linear.x 와 angular.z 만 쓴다. 23차시 점 로봇은 옆으로
 도 가서 linear.y 까지 쓴다
 용어 rad/s 1초에 도는 각도(라디안). 1 rad ≈ 57.3° 오른손 법칙 엄지=축, 감기는 손가락=양의 회전 방향
-20차시 · 5.3 · REP 103 좌표 약속 · 1일차(책 2장) 몸 좌표 28</pre></details></div><figure><figcaption><h3>Twist 명령과 이동 경로</h3><p>전진 속도는 0.3 m/s입니다. 각속도의 부호를 바꾸고 위에서 경로를 내려다보며 회전 방향을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="twist">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>속도 = Twist()
-속도.linear.x = 0.3     # 앞으로 0.3 m/s
-속도.angular.z = 0.5    # 왼쪽으로 0.5 rad/s 돌며</code></pre></details></li>
+20차시 · 5.3 · REP 103 좌표 약속 · 1일차(책 2장) 몸 좌표 28</pre></details></div><figure><figcaption><h3>Twist 명령과 이동 경로</h3><p>전진 속도는 0.3 m/s입니다. 각속도의 부호를 바꾸고 위에서 경로를 내려다보며 회전 방향을 확인합니다.</p></figcaption><div class="fig-interactive" data-scene="twist">3D 실습을 불러오는 중입니다.</div></figure></div><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 28쪽 슬라이드 그림에 있습니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.</p><pre data-lang="python"><code>velocity = Twist()
+velocity.linear.x = 0.3     # forward at 0.3 m/s
+velocity.angular.z = 0.5    # while turning left at 0.5 rad/s</code></pre></details></li>
 <li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s03.webp" alt="29쪽: 5.3 파이썬에서 메시지 다루기" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 파이썬에서 메시지 다루기
 빈 메시지는 모든 칸이 0 이다. 점(.)으로 칸을 찾아 값을 넣거나, 만들면서 채운다.
 from geometry_msgs.msg import Point, Twist
@@ -873,17 +875,17 @@ Point(x=2.0, y=1.0, z=0.0) 4
 트로 바뀌는 것은 보낼 때
 용어 필드(칸) 메시지 안의 이름 붙은 값 하나
 20차시 · 5.3 파이썬에서 메시지 다루기 · 예제 v3c05/b06_msg_python.py (출력은 화면 폭에 맞춰 줄임)
-29</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>from geometry_msgs.msg import Point, Twist
+29</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 29쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b06_msg_python.py</code>에 있습니다.</p><pre data-lang="python"><code>from geometry_msgs.msg import Point, Twist
 from std_msgs.msg import Float32
-속도 = Twist()
-속도.linear.x = 0.3
-속도.angular.z = 0.5
-print(속도)
-print(&quot;칸과 타입:&quot;, Twist.get_fields_and_field_types())
-목표 = Point(x=2.0, y=1.0)
-print(목표)
-전압 = Float32(data=12.4)
-print(&quot;파이썬 안에서:&quot;, 전압.data)</code></pre></details></li>
+velocity = Twist()
+velocity.linear.x = 0.3
+velocity.angular.z = 0.5
+print(velocity)
+print(&quot;Fields and types:&quot;, Twist.get_fields_and_field_types())
+goal = Point(x=2.0, y=1.0)
+print(goal)
+voltage = Float32(data=12.4)
+print(&quot;Inside Python:&quot;, voltage.data)</code></pre></details></li>
 <li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s03.webp" alt="30쪽: 5.3 메시지 필드 타입 검사" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 메시지 필드 타입 검사
 실수 칸에 정수 1 을 넣으면 넣을 때는 조용하다가, 보내는 순간 프로세스가 죽는다.
 with rclpy.init():
@@ -909,14 +911,14 @@ AssertionError: The &#x27;x&#x27; field must be of type &#x27;float&#x27; 1
 린다.
 용어 상태 134 C 코드가 강제 종료(abort)했다는 표시. 자세한 숫자는 노트
 20차시 · 5.3 메시지 필드 타입 검사 · 예제 v3c05/정수발행.py, b07_msg_int.sh
-30</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>with rclpy.init():
-    노드 = rclpy.create_node(&quot;int_test&quot;)
-    발행자 = 노드.create_publisher(Twist, &quot;cmd_vel&quot;, 10)
-    속도 = Twist()
-    속도.linear.x = 1
-    print(&quot;넣기는 됐다:&quot;, repr(속도.linear.x))
-    발행자.publish(속도)
-    print(&quot;발행도 됐다&quot;)</code></pre></details></li>
+30</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 30쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/정수발행.py</code>에 있습니다.</p><pre data-lang="python"><code>with rclpy.init():
+    node = rclpy.create_node(&quot;int_test&quot;)
+    publisher = node.create_publisher(Twist, &quot;cmd_vel&quot;, 10)
+    velocity = Twist()
+    velocity.linear.x = 1
+    print(&quot;Assigning worked:&quot;, repr(velocity.linear.x))
+    publisher.publish(velocity)
+    print(&quot;Publishing worked too&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s04.webp" alt="31쪽: 5.3 타입 검사 시점" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 타입 검사 시점
 타입 검사는 넣을 때가 아니라 보낼 때 C 코드가 한다. 그래서 파이썬 예외가 아니다.
 ① 파이썬 객체
@@ -982,22 +984,22 @@ rclpy.shutdown()
 토픽으로 내보낸다 보낼 때마다
 용어 깊이 10 못 보낸·못 받은 메시지를 10개까지 쌓아 둔다(21차시 QoS)
 20차시 · 5.3 발행자(Publisher) · 예제 v3c05/배터리발행.py (import 와 main 은 첫노드.py 와 같은 모양)
-33</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 배터리발행(Node):
+33</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 33쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/배터리발행.py</code>에 있습니다.</p><pre data-lang="python"><code>class BatteryPublisher(Node):
     def __init__(self):
         super().__init__(&quot;battery_publisher&quot;)
-        self.발행자 = self.create_publisher(
+        self.publisher = self.create_publisher(
             Float32, &quot;battery_voltage&quot;, 10)
-        self.보낸_수 = 0
-        self.create_timer(0.2, self.보내기)
-    def 보내기(self) -&gt; None:
-        if self.발행자.get_subscription_count() == 0:
+        self.sent_count = 0
+        self.create_timer(0.2, self.send)
+    def send(self) -&gt; None:
+        if self.publisher.get_subscription_count() == 0:
             return
-        메시지 = Float32()
-        메시지.data = 12.5 - 0.2 * self.보낸_수
-        self.발행자.publish(메시지)
-        self.get_logger().info(f&quot;보냄: {메시지.data:.1f}V&quot;)
-        self.보낸_수 += 1
-        if self.보낸_수 == 5:
+        msg = Float32()
+        msg.data = 12.5 - 0.2 * self.sent_count
+        self.publisher.publish(msg)
+        self.get_logger().info(f&quot;Sent: {msg.data:.1f}V&quot;)
+        self.sent_count += 1
+        if self.sent_count == 5:
             rclpy.shutdown()</code></pre></details></li>
 <li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s04.webp" alt="34쪽: 5.3 구독자(Subscriber)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 구독자(Subscriber)
 create_subscription 으로 같은 타입·같은 토픽에 콜백을 맡긴다. 메시지가 올 때마다 불린다.
@@ -1028,18 +1030,18 @@ create_subscription(타입, 토픽, 콜백,
 [WARN] 으로 남긴다 주의할 일
 용어 콜백 인자 구독 콜백은 받은 메시지 객체 하나를 받는다
 20차시 · 5.3 구독자(Subscriber) · 예제 v3c05/배터리구독.py
-34</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>경고_전압 = 12.0
-class 배터리감시(Node):
+34</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 34쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/배터리구독.py</code>에 있습니다.</p><pre data-lang="python"><code>WARN_VOLTAGE = 12.0
+class BatteryMonitor(Node):
     def __init__(self):
         super().__init__(&quot;battery_monitor&quot;)
         self.create_subscription(
-            Float32, &quot;battery_voltage&quot;, self.받기, 10)
-    def 받기(self, 메시지: Float32) -&gt; None:
-        if 메시지.data &lt; 경고_전압:
+            Float32, &quot;battery_voltage&quot;, self.on_voltage, 10)
+    def on_voltage(self, msg: Float32) -&gt; None:
+        if msg.data &lt; WARN_VOLTAGE:
             self.get_logger().warning(
-                f&quot;받음: {메시지.data:.1f}V, 충전이 필요하다&quot;)
+                f&quot;Received: {msg.data:.1f}V, needs charging&quot;)
         else:
-            self.get_logger().info(f&quot;받음: {메시지.data:.1f}V&quot;)</code></pre></details></li>
+            self.get_logger().info(f&quot;Received: {msg.data:.1f}V&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s04.webp" alt="35쪽: 5.3 발행-구독 관계도" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 발행-구독 관계도
 발행 노드 → 토픽(이름 + 타입) → 구독 노드. 구독자를 늘려도 발행 노드는 그대로다.
 battery_publisher
@@ -1113,8 +1115,8 @@ sleep 1 &amp;&amp; kill -INT %1 &amp;&amp; wait 3
 받은 값 · 점선 = 경고 12.0V · 노랑 점 = WARN
 용어 뒤에서 책환경.sh 에 정의된 함수(리눅스 명령 아님). source 한 셸에서만 쓴다 kill -INT %1 첫 백그라운드 작업에 Ctrl+C 신호
 20차시 · 5.3 발행자·구독자 함께 실행 · 예제 v3c05/b08_battery_pubsub.sh
-37</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>뒤에서 python3 /src/배터리구독.py &gt; /tmp/구독.txt
-python3 /src/배터리발행.py &gt; /tmp/발행.txt
+37</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 37쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b08_battery_pubsub.sh</code>에 있습니다.</p><pre data-lang="shell"><code>run_bg python3 /src/battery_monitor.py &gt; /tmp/monitor.txt
+python3 /src/battery_publisher.py &gt; /tmp/publisher.txt
 sleep 1 &amp;&amp; kill -INT %1 &amp;&amp; wait</code></pre></details></li>
 <li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s04.webp" alt="38쪽: 5.3 이름 규칙" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 이름 규칙
 ROS 안의 이름은 영문자·숫자·밑줄만 쓴다. 파이썬 변수는 한글, ROS 이름은 영어.
@@ -1139,10 +1141,10 @@ _, 빗금 /
 안 되는 것 한글, 빼기표 -, 공백, 숫자로
 시작
 20차시 · 5.3 이름 규칙 · 예제 v3c05/b09_name_rule.py (try/except 줄 생략)
-38</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>for 이름 in [&quot;battery_monitor&quot;, &quot;배터리감시&quot;, &quot;battery-monitor&quot;]:
-    Node(이름)
-for 토픽 in [&quot;battery_voltage&quot;, &quot;robot1/battery_voltage&quot;, &quot;배터리&quot;, &quot;2nd_battery&quot;]:
-    노드.create_publisher(Float32, 토픽, 10)</code></pre></details></li>
+38</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 38쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b09_name_rule.py</code>에 있습니다.</p><pre data-lang="python"><code>for name in [&quot;battery_monitor&quot;, &quot;배터리감시&quot;, &quot;battery-monitor&quot;]:
+    Node(name)
+for topic in [&quot;battery_voltage&quot;, &quot;robot1/battery_voltage&quot;, &quot;배터리&quot;, &quot;2nd_battery&quot;]:
+    node.create_publisher(Float32, topic, 10)</code></pre></details></li>
 <li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s04.webp" alt="39쪽: 5.3 네임스페이스" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 네임스페이스
 빗금 없이 쓴 이름은 노드의 네임스페이스 아래에 붙고, 빗금으로 시작하면 그대로 쓰인다.
 노드의 네임스페이스가
@@ -1171,12 +1173,12 @@ for 토픽 in [&quot;battery_voltage&quot;, &quot;robot1/battery_voltage&quot;, 
 손으로 보내기 ros2 topic pub -r 10 /이름 타입 &quot;{data: 12.4}&quot; 1초에 10번 보낸다
 ros2 daemon
 명령줄 도구가 노드 목록을 모아 두는 도우미. 막 띄운 직후엔 목록이 비어 보일 수 있어 ros2 daemon start 를 먼저
-20차시 · 5.3 명령줄 도구로 들여다보기 · 예제 v3c05/b10_topic_cli.sh 40</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>ros2 node list
+20차시 · 5.3 명령줄 도구로 들여다보기 · 예제 v3c05/b10_topic_cli.sh 40</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 40쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b10_topic_cli.sh</code>에 있습니다.</p><pre data-lang="shell"><code>ros2 node list
 ros2 topic list -t
-ros2 topic info /이름
-ros2 topic echo --once /이름
-ros2 topic hz /이름
-ros2 topic pub -r 10 /이름 타입 &quot;{data: 12.4}&quot;</code></pre></details></li>
+ros2 topic info /topic_name
+ros2 topic echo --once /topic_name
+ros2 topic hz /topic_name
+ros2 topic pub -r 10 /topic_name msg_type &quot;{data: 12.4}&quot;</code></pre></details></li>
 <li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s05.webp" alt="41쪽: 5.3 명령줄 도구 출력" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.3 명령줄 도구 출력
 우리가 만들지 않은 /rosout, /parameter_events 도 보인다. echo 의 12.399999… 는 Float32 반올림이다.
 ## 지금 떠 있는 노드
@@ -1216,9 +1218,9 @@ std_msgs/msg/Float32 &quot;{data: 12.1}&quot;
 ros2 topic echo --once /v
 힌트
 2번은 수식 장의 막대 그래프에 답이 있다
-20차시 · 직접 실행 · 2번은 터미널 둘 · 모두 몇 초 42</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>ros2 topic pub -r 10 /v \
+20차시 · 직접 실행 · 2번은 터미널 둘 · 모두 몇 초 42</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 42쪽 슬라이드 그림에 있습니다. 수업 저장소에는 이 코드가 든 파일이 없습니다.</p><pre data-lang="shell"><code>ros2 topic pub -r 10 /v \
 std_msgs/msg/Float32 &quot;{data: 12.1}&quot;
-# 다른 터미널
+# in another terminal
 ros2 topic echo --once /v</code></pre></details></li>
 <li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">20차시</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s05.webp" alt="43쪽: Q" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>Q
 구독 노드에 메시지가 하나도 안 옵니다. 가장 먼저 확
@@ -1283,11 +1285,11 @@ QoS 가 안 맞으면 알려 준다 연결 문제를 찾을 때
 리는 쪽에 &#x27;등기로 주세요&#x27;는 안 된다.
 용어 RELIABLE 받았는지 확인하고, 못 받았으면 다시 보낸다 BEST_EFFORT 보내기만 하고 확인하지 않는다
 21차시 · 5.4 QoS 신뢰성 · 예제 v3c05/b11_qos_reliability.py (핵심 부분)
-47</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>믿음 = ReliabilityPolicy.RELIABLE
-최선 = ReliabilityPolicy.BEST_EFFORT
-발행자 = 노드.create_publisher(Int32, 토픽, QoSProfile(depth=10, reliability=발행_쪽))
-노드.create_subscription(Int32, 토픽, 받기, QoSProfile(depth=10, reliability=구독_쪽),
-                         event_callbacks=사건)</code></pre></details></li>
+47</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 47쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b11_qos_reliability.py</code>에 있습니다.</p><pre data-lang="python"><code>RELIABLE = ReliabilityPolicy.RELIABLE
+BEST_EFFORT = ReliabilityPolicy.BEST_EFFORT
+publisher = node.create_publisher(Int32, topic, QoSProfile(depth=10, reliability=pub_side))
+node.create_subscription(Int32, topic, on_message, QoSProfile(depth=10, reliability=sub_side),
+                         event_callbacks=events)</code></pre></details></li>
 <li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s05.webp" alt="48쪽: 5.4 QoS 연결 규칙" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.4 QoS 연결 규칙
 발행자가 약속하는 것 ≥ 구독자가 요구하는 것이어야 연결된다.
 구독 RELIABLE
@@ -1331,9 +1333,9 @@ BEST_EFFORT → 연결 됨
 센서 구독은 qos_profile_sensor_data 로 → 어느
 발행자와도 연결
 용어 qos_profile_sensor_data 센서용으로 미리 정해 둔 프로파일(BEST_EFFORT, 깊이 5)
-21차시 · 5.4 · 예제 v3c05/b11_qos_reliability.py (마지막 두 줄과 출력) 49</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>for 이름, 프로파일 in [(&quot;숫자 10&quot;, QoSProfile(depth=10)),
+21차시 · 5.4 · 예제 v3c05/b11_qos_reliability.py (마지막 두 줄과 출력) 49</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 49쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b11_qos_reliability.py</code>에 있습니다.</p><pre data-lang="python"><code>for name, profile in [(&quot;number 10&quot;, QoSProfile(depth=10)),
                      (&quot;qos_profile_sensor_data&quot;, qos_profile_sensor_data)]:
-    print(f&quot;{이름}: {프로파일.reliability.name}, {프로파일.history.name} {프로파일.depth}, ...&quot;)</code></pre></details></li>
+    print(f&quot;{name}: {profile.reliability.name}, {profile.history.name} {profile.depth}, ...&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s05.webp" alt="50쪽: 5.4 QoS 기록 깊이" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.4 QoS 기록 깊이
 콜백이 바빠 못 꺼내는 동안 10개가 오면, 깊이 3 은 마지막 3개(7, 8, 9)만 남긴다.
 깊이 3
@@ -1352,11 +1354,11 @@ print(list(큐)) # [&#x27;7&#x27;, &#x27;8&#x27;, &#x27;9&#x27;]
 터 버린다.
 용어 KEEP_LAST N 최근 N 개만 보관
 21차시 · 5.4 QoS 기록 깊이 · 예제 v3c05/b12_qos_history.py
-50</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>from collections import deque
-큐 = deque(maxlen=3)
+50</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 50쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b12_qos_history.py</code>에 있습니다.</p><pre data-lang="python"><code>from collections import deque
+queue = deque(maxlen=3)
 for i in range(10):
-    큐.append(str(i))
-print(list(큐))  # [&#x27;7&#x27;, &#x27;8&#x27;, &#x27;9&#x27;]</code></pre></details></li>
+    queue.append(str(i))
+print(list(queue))  # [&#x27;7&#x27;, &#x27;8&#x27;, &#x27;9&#x27;]</code></pre></details></li>
 <li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s06.webp" alt="51쪽: 5.4 QoS 지속성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.4 QoS 지속성
 TRANSIENT_LOCAL 발행자는 최근 메시지를 들고 있다가, 늦게 온 구독자에게 건네준다.
 map 발행자
@@ -1507,22 +1509,22 @@ return 응답 6
 콜백 끝
 용어 서버 / 클라이언트 서비스를 여는 쪽 / 부르는 쪽
 21차시 · 5.5 서비스 서버 · 예제 v3c05/모터서버.py (타입 표시·로그 줄 생략)
-56</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 모터드라이버(Node):
+56</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 56쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/모터서버.py</code>에 있습니다.</p><pre data-lang="python"><code>class MotorDriver(Node):
     def __init__(self):
         super().__init__(&quot;motor_driver&quot;)
-        self.켜짐 = False
-        self.create_service(SetBool, &quot;enable_motor&quot;, self.요청_처리)
-    def 요청_처리(self, 요청, 응답):
-        if 요청.data == self.켜짐:
-            응답.success = False
-            응답.message = (&quot;이미 켜져 있다&quot; if self.켜짐
-                           else &quot;이미 꺼져 있다&quot;)
+        self.enabled = False
+        self.create_service(SetBool, &quot;enable_motor&quot;, self.handle_request)
+    def handle_request(self, request, response):
+        if request.data == self.enabled:
+            response.success = False
+            response.message = (&quot;already on&quot; if self.enabled
+                                else &quot;already off&quot;)
         else:
-            self.켜짐 = 요청.data
-            응답.success = True
-            응답.message = (&quot;모터를 켰다&quot; if self.켜짐
-                           else &quot;모터를 껐다&quot;)
-        return 응답</code></pre></details></li>
+            self.enabled = request.data
+            response.success = True
+            response.message = (&quot;motor turned on&quot; if self.enabled
+                                else &quot;motor turned off&quot;)
+        return response</code></pre></details></li>
 <li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s06.webp" alt="57쪽: 5.5 서비스 클라이언트" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.5 서비스 클라이언트
 call_async 는 답을 기다리지 않고, 나중에 답이 채워지는 객체(future)를 바로 돌려준다.
 클라이언트 = 노드.create_client(SetBool, &quot;enable_motor&quot;) 1
@@ -1557,18 +1559,18 @@ print(f&quot;켜기={켜기!s:5s} → 성공 {응답.success}, &#x27;{응답.mes
 응답을 꺼낸다 done 뒤에
 용어 future 나중에 결과가 채워지는 객체. 주문하고 받는 번호표처럼 결과를 나중에 찾는다
 21차시 · 5.5 서비스 클라이언트 · 예제 v3c05/모터스위치.py (시간 초과 처리 포함)
-57</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>클라이언트 = 노드.create_client(SetBool, &quot;enable_motor&quot;)
-if not 클라이언트.wait_for_service(timeout_sec=5.0):
-    raise RuntimeError(&quot;enable_motor 서비스가 없다&quot;)
-for 켜기 in [True, True, False]:
-    미래 = 클라이언트.call_async(SetBool.Request(data=켜기))
-    rclpy.spin_until_future_complete(노드, 미래, timeout_sec=5.0)
-    if not 미래.done():
-        클라이언트.remove_pending_request(미래)
-        print(f&quot;켜기={켜기!s:5s} → 5초 안에 응답이 없다&quot;)
+57</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 57쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/모터스위치.py</code>에 있습니다.</p><pre data-lang="python"><code>client = node.create_client(SetBool, &quot;enable_motor&quot;)
+if not client.wait_for_service(timeout_sec=5.0):
+    raise RuntimeError(&quot;no enable_motor service&quot;)
+for enable in [True, True, False]:
+    future = client.call_async(SetBool.Request(data=enable))
+    rclpy.spin_until_future_complete(node, future, timeout_sec=5.0)
+    if not future.done():
+        client.remove_pending_request(future)
+        print(f&quot;enable={enable!s:5s} -&gt; no response within 5 s&quot;)
         continue
-    응답 = 미래.result()
-    print(f&quot;켜기={켜기!s:5s} → 성공 {응답.success}, &#x27;{응답.message}&#x27;&quot;)</code></pre></details></li>
+    response = future.result()
+    print(f&quot;enable={enable!s:5s} -&gt; success {response.success}, &#x27;{response.message}&#x27;&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s06.webp" alt="58쪽: 5.5 서비스 교착 상태" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.5 서비스 교착 상태
 콜백 안에서 call() 로 기다리면, 응답을 처리할 spin 이 그 콜백을 기다려 영영 멈춘다.
 콜백 A 안에서
@@ -1616,8 +1618,8 @@ ros2 service list | grep motor
 모든 노드가 자동으로 가진다. get_type_description
 을 뺀 6개가 파라미터 서비스 → 파라미터는 사실 서비스
 로 오간다
-21차시 · 5.5 · 예제 v3c05/b13_service.sh (명령과 출력의 일부) 59</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>뒤에서 python3 /src/모터서버.py &gt; /tmp/서버.txt
-python3 /src/모터스위치.py
+21차시 · 5.5 · 예제 v3c05/b13_service.sh (명령과 출력의 일부) 59</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 59쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b13_service.sh</code>에 있습니다.</p><pre data-lang="shell"><code>run_bg python3 /src/motor_server.py &gt; /tmp/server.txt
+python3 /src/motor_switch.py
 ros2 service list | grep motor
 ros2 service call /enable_motor \
 std_srvs/srv/SetBool &quot;{data: true}&quot; | tail -2</code></pre></details></li>
@@ -1657,19 +1659,19 @@ __init__
 반영 통과
 용어 파라미터 노드 밖으로 꺼낸 설정값. 띄울 때도, 도는 중에도 바꾼다
 21차시 · 5.6 파라미터 · 예제 v3c05/속도제한노드.py (로그 줄 생략)
-60</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>안전_한계 = 1.0
-class 속도제한(Node):
+60</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 60쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/속도제한노드.py</code>에 있습니다.</p><pre data-lang="python"><code>SAFETY_LIMIT = 1.0
+class SpeedLimiter(Node):
     def __init__(self):
         super().__init__(&quot;speed_limiter&quot;)
         self.add_on_set_parameters_callback(
-            self.바꾸기_전_검사)
+            self.validate_parameters)
         self.declare_parameter(&quot;max_speed&quot;, 0.5)
-        최대 = self.get_parameter(&quot;max_speed&quot;).value
-    def 바꾸기_전_검사(self, 바뀔_것들):
-        for p in 바뀔_것들:
-            if p.name == &quot;max_speed&quot; and not 0.0 &lt; p.value &lt;= 안전_한계:
+        max_speed = self.get_parameter(&quot;max_speed&quot;).value
+    def validate_parameters(self, params):
+        for p in params:
+            if p.name == &quot;max_speed&quot; and not 0.0 &lt; p.value &lt;= SAFETY_LIMIT:
                 return SetParametersResult(
-                    successful=False, reason=&quot;…&quot;)
+                    successful=False, reason=&quot;...&quot;)
         return SetParametersResult(successful=True)</code></pre></details></li>
 <li class="dk-slide" id="p61"><div class="dk-head"><a class="dk-no" href="#p61">61쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p60">이전 쪽</a><a href="#p62">다음 쪽</a></span></div><div class="dk-frame"><img class="k0 n10" src="s07.webp" alt="61쪽: 5.6 파라미터 변경 흐름" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.6 파라미터 변경 흐름
 ros2 param set → set_parameters 서비스 → ① 타입 검사 → ② 내 검사 함수 → 반영 또는 거절. 반영되면
@@ -1719,11 +1721,11 @@ InvalidParameterValueException: … max_speed 6
 6 시작부터 범위 밖 노드가 뜨지 않는다
 용어 param dump 지금 값을 YAML 로 꺼낸다 → --params-file 로 다시 쓴다
 21차시 · 5.6 파라미터 읽기·변경·검사 · 예제 v3c05/b14_param_cli.sh (list·dump 줄 생략)
-62</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>ros2 param get /speed_limiter max_speed
+62</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 62쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b14_param_cli.sh</code>에 있습니다.</p><pre data-lang="shell"><code>ros2 param get /speed_limiter max_speed
 ros2 param set /speed_limiter max_speed 0.8
 ros2 param set /speed_limiter max_speed 5.0
 ros2 param set /speed_limiter max_speed fast
-python3 /src/속도제한노드.py --ros-args -p max_speed:=2.0</code></pre></details></li>
+python3 /src/speed_limiter.py --ros-args -p max_speed:=2.0</code></pre></details></li>
 <li class="dk-slide" id="p63"><div class="dk-head"><a class="dk-no" href="#p63">63쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">21차시</span><span class="dk-pn"><a href="#p62">이전 쪽</a><a href="#p64">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n10" src="s07.webp" alt="63쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 1. BEST_EFFORT 발행자에 qos_profile_sensor_data 구독자를 붙이면 연
 결되나? 깊이 5 로 10개를 몰아 보내면 무엇이 남나? (b11·b12 를 고쳐서)
@@ -1799,17 +1801,17 @@ time.sleep(0.2) 5
 사진 처리 0.2초 흉내 무거운 일
 용어 콜백 그룹 같은 그룹 안의 콜백은 한 번에 하나씩 돈다
 22차시 · 5.7 Executor 실험 · 예제 v3c05/b15_executor.py (노드 부분)
-68</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 한몸로봇(Node):
-    def __init__(self, 무리_나누기: bool):
+68</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 68쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b15_executor.py</code>에 있습니다.</p><pre data-lang="python"><code>class OneBodyRobot(Node):
+    def __init__(self, split_groups: bool):
         super().__init__(&quot;one_body_robot&quot;)
-        모터_무리 = MutuallyExclusiveCallbackGroup() if 무리_나누기 else None
-        카메라_무리 = MutuallyExclusiveCallbackGroup() if 무리_나누기 else None
-        self.모터_시각들 = []
-        self.create_timer(0.01, self.모터, callback_group=모터_무리)
-        self.create_timer(0.5, self.카메라, callback_group=카메라_무리)
-    def 모터(self) -&gt; None:
-        self.모터_시각들.append(time.monotonic())
-    def 카메라(self) -&gt; None:
+        motor_group = MutuallyExclusiveCallbackGroup() if split_groups else None
+        camera_group = MutuallyExclusiveCallbackGroup() if split_groups else None
+        self.motor_times = []
+        self.create_timer(0.01, self.motor, callback_group=motor_group)
+        self.create_timer(0.5, self.camera, callback_group=camera_group)
+    def motor(self) -&gt; None:
+        self.motor_times.append(time.monotonic())
+    def camera(self) -&gt; None:
         time.sleep(0.2)</code></pre></details></li>
 <li class="dk-slide" id="p69"><div class="dk-head"><a class="dk-no" href="#p69">69쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p68">이전 쪽</a><a href="#p70">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s07.webp" alt="69쪽: 5.7 Executor 실험 측정" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.7 Executor 실험 측정
 같은 노드를 Executor만 바꿔 2초씩 돌리고, 모터 콜백 사이의 가장 긴 간격을 잰다.
@@ -1835,16 +1837,16 @@ MultiThreadedExecutor : 모터 루프의 가장 긴 간격 0.0초 5
 로 0.0
 용어 SingleThreadedExecutor 스레드 1명. rclpy.spin 의 기본 MultiThreadedExecutor 스레드 여러 개
 22차시 · 5.7 Executor 실험 측정 · 예제 v3c05/b15_executor.py (재기 함수, 정리 줄 생략)
-69</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 재기(실행기, 무리_나누기: bool) -&gt; None:
-    노드 = 한몸로봇(무리_나누기)
-    실행기.add_node(노드)
-    끝 = time.monotonic() + 2.0
-    while time.monotonic() &lt; 끝:
-        실행기.spin_once(timeout_sec=0.01)
-    간격들 = [b - a for a, b in zip(노드.모터_시각들, 노드.모터_시각들[1:])]
-    print(f&quot;{type(실행기).__name__:22s}: 모터 루프의 가장 긴 간격 {max(간격들):.1f}초&quot;)
-재기(SingleThreadedExecutor(), 무리_나누기=False)
-재기(MultiThreadedExecutor(num_threads=2), 무리_나누기=True)</code></pre></details></li>
+69</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 69쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b15_executor.py</code>에 있습니다.</p><pre data-lang="python"><code>def measure(executor, split_groups: bool) -&gt; None:
+    node = OneBodyRobot(split_groups)
+    executor.add_node(node)
+    end_time = time.monotonic() + 2.0
+    while time.monotonic() &lt; end_time:
+        executor.spin_once(timeout_sec=0.01)
+    gaps = [b - a for a, b in zip(node.motor_times, node.motor_times[1:])]
+    print(f&quot;{type(executor).__name__:22s}: longest gap in the motor loop {max(gaps):.1f} s&quot;)
+measure(SingleThreadedExecutor(), split_groups=False)
+measure(MultiThreadedExecutor(num_threads=2), split_groups=True)</code></pre></details></li>
 <li class="dk-slide" id="p70"><div class="dk-head"><a class="dk-no" href="#p70">70쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p69">이전 쪽</a><a href="#p71">다음 쪽</a></span></div><div class="dk-frame"><img class="k9 n10" src="s07.webp" alt="70쪽: 5.7 Executor별 모터 콜백 간격" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.7 Executor별 모터 콜백 간격
 스레드 하나이면 카메라가 도는 동안 모터 콜백이 약 0.2초 멈춘다.
 스레드 1개 · SingleThreadedExecutor 스레드 2개 + 그룹 · MultiThreadedExecutor
@@ -1914,14 +1916,14 @@ stamp 채울 때
 시간 간격(Duration) 늦음 재기
 용어 stamp 언제 잰 값인가. sec + nanosec 두 정수
 22차시 · 5.7 타임스탬프 · 예제 v3c05/b17_stamp.py (import 세 줄 생략)
-73</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>메시지 = PointStamped()
-메시지.header.stamp = Time(seconds=12, nanoseconds=400_000_000).to_msg()
-메시지.header.frame_id = &quot;camera&quot;
-메시지.point.x, 메시지.point.y, 메시지.point.z = 0.1, -0.05, 0.8
-print(메시지.header)
-지금 = Time(seconds=12, nanoseconds=700_000_000, clock_type=ClockType.ROS_TIME)
-늦음 = 지금 - Time.from_msg(메시지.header.stamp)
-print(f&quot;이 측정은 {늦음.nanoseconds / 1e9:.1f}초 전의 세상이다&quot;)</code></pre></details></li>
+73</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 73쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b17_stamp.py</code>에 있습니다.</p><pre data-lang="python"><code>msg = PointStamped()
+msg.header.stamp = Time(seconds=12, nanoseconds=400_000_000).to_msg()
+msg.header.frame_id = &quot;camera&quot;
+msg.point.x, msg.point.y, msg.point.z = 0.1, -0.05, 0.8
+print(msg.header)
+now = Time(seconds=12, nanoseconds=700_000_000, clock_type=ClockType.ROS_TIME)
+delay = now - Time.from_msg(msg.header.stamp)
+print(f&quot;This measurement shows the world as it was {delay.nanoseconds / 1e9:.1f} s ago&quot;)</code></pre></details></li>
 <li class="dk-slide" id="p74"><div class="dk-head"><a class="dk-no" href="#p74">74쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p73">이전 쪽</a><a href="#p75">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s08.webp" alt="74쪽: 5.7 시각과 시간 간격" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.7 시각과 시간 간격
 시각 = 초 + 나노초 × 10⁻⁹. 시각끼리 빼면 시간 간격이 되고, 그만큼 움직인 거리를 보정한다.
 t = sec + nanosec × 10⁻⁹
@@ -1967,14 +1969,14 @@ for 걸음 in range(1, 36):
 않고 시각만 흘린다
 용어 벽시계 진짜 세상의 시계 use_sim_time 모든 노드가 가진 기본 파라미터
 22차시 · 5.7 시뮬레이션 시간 · 예제 v3c05/b16_sim_time.py (Executor 줄 생략)
-75</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>시계_노드 = Node(&quot;fake_simulator&quot;)
-시계_발행자 = 시계_노드.create_publisher(Clock, &quot;/clock&quot;, 10)
-제어_노드 = Node(&quot;controller&quot;,
-                 parameter_overrides=[Parameter(&quot;use_sim_time&quot;, value=True)])
-제어_노드.create_timer(1.0, lambda: print(
-    f&quot;타이머: 시뮬레이션 시각 {제어_노드.get_clock().now().nanoseconds / 1e9:.1f}초&quot;))
-for 걸음 in range(1, 36):
-    시계_발행자.publish(Clock(clock=Time(nanoseconds=걸음 * 100_000_000).to_msg()))</code></pre></details></li>
+75</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 75쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b16_sim_time.py</code>에 있습니다.</p><pre data-lang="python"><code>clock_node = Node(&quot;fake_simulator&quot;)
+clock_publisher = clock_node.create_publisher(Clock, &quot;/clock&quot;, 10)
+control_node = Node(&quot;controller&quot;,
+                    parameter_overrides=[Parameter(&quot;use_sim_time&quot;, value=True)])
+control_node.create_timer(1.0, lambda: print(
+    f&quot;timer: simulation time {control_node.get_clock().now().nanoseconds / 1e9:.1f} s&quot;))
+for step in range(1, 36):
+    clock_publisher.publish(Clock(clock=Time(nanoseconds=step * 100_000_000).to_msg()))</code></pre></details></li>
 <li class="dk-slide" id="p76"><div class="dk-head"><a class="dk-no" href="#p76">76쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p75">이전 쪽</a><a href="#p77">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s08.webp" alt="76쪽: 5.7 시뮬레이션 시간 흐름" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.7 시뮬레이션 시간 흐름
 /clock 이 0.1초씩 오를 때마다 시계가 움직이고, 1.0 · 2.0 · 3.0초가 되는 순간 타이머가 불린다.
 0.0초 1.0초 2.0초 3.0초
@@ -2044,7 +2046,7 @@ battery_publisher=배터리발행.py battery_monitor=배터리구독.py
 6 source 새 패키지를 이 셸에서 쓰게 한다
 용어 entry_points 실행 이름과 실행할 함수(main)를 잇는 표 colcon 작업 공간의 패키지를 짓는 도구
 22차시 · 5.8 패키지 만들기 · 예제 v3c05/패키지만들기.sh, b18_package.sh (반복문·쉘 변수 줄 줄임)
-78</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>cd /tmp/ws &amp;&amp; colcon build --packages-select &quot;$pkg&quot;
+78</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 위 78쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 <code>src/05-ros2-basics/b18_package.sh</code>입니다.</p><pre data-lang="shell"><code>cd /tmp/ws &amp;&amp; colcon build --packages-select &quot;$pkg&quot;
 source /tmp/ws/install/setup.bash</code></pre></details></li>
 <li class="dk-slide" id="p79"><div class="dk-head"><a class="dk-no" href="#p79">79쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p78">이전 쪽</a><a href="#p80">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s08.webp" alt="79쪽: 5.8 colcon 빌드와 ros2 run" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.8 colcon 빌드와 ros2 run
 코드를 고치면 다시 빌드해야 install 에 반영된다. ros2 run 은 어느 폴더에서든 된다.
@@ -2127,7 +2129,7 @@ float64 remaining 4
 터페이스 패키지로 빌드한다.
 용어 인터페이스 패키지 메시지·서비스·액션 타입만 담은 패키지
 22차시 · 5.9 액션 타입 정의 · 예제 v3c05/인터페이스패키지.sh
-82</pre></details><details class="dk-code"><summary>코드 예제 · text</summary><pre data-lang="text"><code># action/MoveTo.action
+82</pre></details><details class="dk-code"><summary>코드 예제 · text</summary><p class="dk-code-note">이 코드는 위 82쪽 슬라이드의 코드입니다. 수업 파일은 수업 저장소의 <code>src/05-ros2-basics/인터페이스패키지.sh</code>입니다.</p><pre data-lang="text"><code># action/MoveTo.action
 float64 x
 float64 y
 ---
@@ -2167,18 +2169,18 @@ rclpy.spin(이동서버(), executor=MultiThreadedExecutor()) 5
 액션 서버는 늘
 용어 GoalResponse ACCEPT(받음) / REJECT(거절)
 22차시 · 5.9 액션 서버 · 예제 v3c05/이동서버.py (주기 0.1, 이득 1.5, 최대_거리 5.0)
-83</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 이동서버(Node):
+83</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 83쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/이동서버.py</code>에 있습니다.</p><pre data-lang="python"><code>class MoveServer(Node):
     def __init__(self):
         super().__init__(&quot;move_server&quot;)
-        self.위치 = np.array([0.0, 0.0])
+        self.position = np.array([0.0, 0.0])
         ActionServer(self, MoveTo, &quot;move_to&quot;,
-                     execute_callback=self.실행,
-                     goal_callback=self.목표_검사,
-                     cancel_callback=lambda 요청: CancelResponse.ACCEPT)
-    def 목표_검사(self, 목표: MoveTo.Goal) -&gt; GoalResponse:
-        거리 = np.linalg.norm(np.array([목표.x, 목표.y]) - self.위치)
-        return GoalResponse.ACCEPT if 거리 &lt;= 최대_거리 else GoalResponse.REJECT
-rclpy.spin(이동서버(), executor=MultiThreadedExecutor())</code></pre></details></li>
+                     execute_callback=self.execute,
+                     goal_callback=self.check_goal,
+                     cancel_callback=lambda request: CancelResponse.ACCEPT)
+    def check_goal(self, goal: MoveTo.Goal) -&gt; GoalResponse:
+        distance = np.linalg.norm(np.array([goal.x, goal.y]) - self.position)
+        return GoalResponse.ACCEPT if distance &lt;= MAX_DISTANCE else GoalResponse.REJECT
+rclpy.spin(MoveServer(), executor=MultiThreadedExecutor())</code></pre></details></li>
 <li class="dk-slide" id="p84"><div class="dk-head"><a class="dk-no" href="#p84">84쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p83">이전 쪽</a><a href="#p85">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s09.webp" alt="84쪽: 5.9 액션 실행 콜백" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.9 액션 실행 콜백
 실행 콜백은 걸음마다 취소를 확인하고, 1초마다 피드백을 보내고, 끝에 성공·실패를 알린다.
 def 실행(self, 목표_핸들) -&gt; MoveTo.Result:
@@ -2216,24 +2218,24 @@ canceled()
 6 return Result
 결과: 남은 거리 늘 마지막
 22차시 · 5.9 액션 실행 콜백 · 예제 v3c05/이동서버.py (time.sleep 줄 생략)
-84</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 실행(self, 목표_핸들) -&gt; MoveTo.Result:
-    목표 = np.array([목표_핸들.request.x, 목표_핸들.request.y])
-    for 걸음 in range(1, 101):
-        if 목표_핸들.is_cancel_requested:
-            목표_핸들.canceled()
+84</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 84쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/이동서버.py</code>에 있습니다.</p><pre data-lang="python"><code>def execute(self, goal_handle) -&gt; MoveTo.Result:
+    goal = np.array([goal_handle.request.x, goal_handle.request.y])
+    for step in range(1, 101):
+        if goal_handle.is_cancel_requested:
+            goal_handle.canceled()
             return MoveTo.Result(
-                error=float(np.linalg.norm(목표 - self.위치)))
-        self.위치 = 움직이기(self.위치, 이득 * (목표 - self.위치), 주기)
-        남은 = float(np.linalg.norm(목표 - self.위치))
-        if 걸음 % 10 == 0:
-            목표_핸들.publish_feedback(MoveTo.Feedback(remaining=남은))
-        if 남은 &lt; 허용_오차:
+                error=float(np.linalg.norm(goal - self.position)))
+        self.position = move(self.position, GAIN * (goal - self.position), PERIOD)
+        remaining = float(np.linalg.norm(goal - self.position))
+        if step % 10 == 0:
+            goal_handle.publish_feedback(MoveTo.Feedback(remaining=remaining))
+        if remaining &lt; TOLERANCE:
             break
-    if 남은 &lt; 허용_오차:
-        목표_핸들.succeed()
+    if remaining &lt; TOLERANCE:
+        goal_handle.succeed()
     else:
-        목표_핸들.abort()
-    return MoveTo.Result(error=남은)</code></pre></details></li>
+        goal_handle.abort()
+    return MoveTo.Result(error=remaining)</code></pre></details></li>
 <li class="dk-slide" id="p85"><div class="dk-head"><a class="dk-no" href="#p85">85쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p84">이전 쪽</a><a href="#p86">다음 쪽</a></span></div><div class="dk-frame"><img class="k4 n10" src="s09.webp" alt="85쪽: 5.9 액션 완료·거절·취소" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.9 액션 완료·거절·취소
 피드백 1.736 → 1.236 → … → 0.009 는 1일차 점 로봇의 계산과 한 자리도 다르지 않다.
 목표 (2.0, 1.0) → 받아들여짐
@@ -2303,11 +2305,11 @@ print(f&quot; 실패: 시간 안에 못 닿았다, 남은 거리 {결과.result.
 토론 거리
 진짜 로봇이면 결과를 받은 쪽이 error 를 보고
 다시 시도할지 정한다
-22차시 · 5.9 액션 실패 처리 · 예제 이동서버.py, 이동클라이언트.py 87</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>if 남은 &lt; 허용_오차:                #  정말 도착했을 때만 성공
-    목표_핸들.succeed()
-else:                               # 시간을 다 썼는데 못 닿았다
-    목표_핸들.abort()
-return MoveTo.Result(error=남은)</code></pre></details></li>
+22차시 · 5.9 액션 실패 처리 · 예제 이동서버.py, 이동클라이언트.py 87</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 87쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/이동서버.py</code>에 있습니다.</p><pre data-lang="python"><code>if remaining &lt; TOLERANCE:                          # success only when it really arrived
+    goal_handle.succeed()
+else:                                              # used up the time and did not reach it
+    goal_handle.abort()
+return MoveTo.Result(error=remaining)</code></pre></details></li>
 <li class="dk-slide" id="p88"><div class="dk-head"><a class="dk-no" href="#p88">88쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">22차시</span><span class="dk-pn"><a href="#p87">이전 쪽</a><a href="#p89">다음 쪽</a></span></div><div class="dk-frame"><img class="k7 n10" src="s09.webp" alt="88쪽: 직접 실행 10분" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>직접 실행 10분
 1. b15 에 MultiThreadedExecutor(num_threads=2), 무리_나누기
 =False 를 하나 더 재 본다. 가장 긴 간격은?
@@ -2390,14 +2392,14 @@ namespace, output)
 띄울 것 묶음 함수 끝
 용어 output=&quot;screen&quot; 출력을 화면에. 안 주면 로그 파일에만
 23차시 · 5.10 launch 파일 예제 · 예제 v3c05/배터리_launch.py, b20_launch.sh (출력 줄임)
-93</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def generate_launch_description() -&gt; LaunchDescription:
-    노드들 = []
-    for 로봇 in [&quot;robot1&quot;, &quot;robot2&quot;]:
-        노드들.append(Node(package=&quot;battery_demo&quot;, executable=&quot;battery_monitor&quot;,
-                          namespace=로봇, output=&quot;screen&quot;))
-        노드들.append(Node(package=&quot;battery_demo&quot;, executable=&quot;battery_publisher&quot;,
-                          namespace=로봇, output=&quot;screen&quot;))
-    return LaunchDescription(노드들)</code></pre></details></li>
+93</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 93쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/배터리_launch.py</code>에 있습니다.</p><pre data-lang="python"><code>def generate_launch_description() -&gt; LaunchDescription:
+    nodes = []
+    for robot in [&quot;robot1&quot;, &quot;robot2&quot;]:
+        nodes.append(Node(package=&quot;battery_demo&quot;, executable=&quot;battery_monitor&quot;,
+                          namespace=robot, output=&quot;screen&quot;))
+        nodes.append(Node(package=&quot;battery_demo&quot;, executable=&quot;battery_publisher&quot;,
+                          namespace=robot, output=&quot;screen&quot;))
+    return LaunchDescription(nodes)</code></pre></details></li>
 <li class="dk-slide" id="p94"><div class="dk-head"><a class="dk-no" href="#p94">94쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p93">이전 쪽</a><a href="#p95">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s10.webp" alt="94쪽: 5.11 실습: 점 로봇 세 노드 구성" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.11 실습: 점 로봇 세 노드 구성
 시뮬레이터(행동 · 진짜 세상) → 센서(감지) → 판단 → 다시 시뮬레이터. 판단 노드는 잰 위치만 본다.
 simulator
@@ -2469,21 +2471,21 @@ self.발행자.publish(명령)
 20차시 함정
 용어 비례 제어 남은 거리에 이득을 곱해 속도를 정한다
 23차시 · 5.11 판단 노드 · 예제 v3c05/판단노드.py
-96</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>class 판단(Node):
+96</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 96쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/판단노드.py</code>에 있습니다.</p><pre data-lang="python"><code>class Judge(Node):
     def __init__(self):
         super().__init__(&quot;judge&quot;)
         self.declare_parameter(&quot;gain&quot;, 1.5)
         self.declare_parameter(&quot;goal&quot;, [2.0, 1.0])
-        self.발행자 = self.create_publisher(TwistStamped, &quot;cmd_vel&quot;, 10)
-        self.create_subscription(PointStamped, &quot;measured_position&quot;, self.판단하기, 10)
-    def 판단하기(self, 잰: PointStamped) -&gt; None:
-        이득 = self.get_parameter(&quot;gain&quot;).value
-        목표 = np.array(self.get_parameter(&quot;goal&quot;).value)
-        속도 = 이득 * (목표 - np.array([잰.point.x, 잰.point.y]))
-        명령 = TwistStamped()
-        명령.header.stamp = 잰.header.stamp
-        명령.twist.linear.x, 명령.twist.linear.y = float(속도[0]), float(속도[1])
-        self.발행자.publish(명령)</code></pre></details></li>
+        self.publisher = self.create_publisher(TwistStamped, &quot;cmd_vel&quot;, 10)
+        self.create_subscription(PointStamped, &quot;measured_position&quot;, self.decide, 10)
+    def decide(self, measured: PointStamped) -&gt; None:
+        gain = self.get_parameter(&quot;gain&quot;).value
+        goal = np.array(self.get_parameter(&quot;goal&quot;).value)
+        velocity = gain * (goal - np.array([measured.point.x, measured.point.y]))
+        command = TwistStamped()
+        command.header.stamp = measured.header.stamp
+        command.twist.linear.x, command.twist.linear.y = float(velocity[0]), float(velocity[1])
+        self.publisher.publish(command)</code></pre></details></li>
 <li class="dk-slide" id="p97"><div class="dk-head"><a class="dk-no" href="#p97">97쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p96">이전 쪽</a><a href="#p98">다음 쪽</a></span></div><div class="dk-frame"><img class="k6 n10" src="s10.webp" alt="97쪽: 5.11 이득과 응답(이산 비례 제어)" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.11 이득과 응답(이산 비례 제어)
 한 걸음마다 오차가 (1 − K·T) 배가 된다. K·T 가 1 을 넘으면 지나치고, 2 를 넘으면 발산한다.
 v = K · (목표 − 잰 위치) = K · e
@@ -2534,20 +2536,20 @@ DeclareLaunchArgument(이름, 기
 이 노드가 끝나면 모두 끝 시뮬레이터
 용어 launch 인자 ros2 launch 파일 이름:=값 으로 바꾸는 설정
 23차시 · 5.11 세 노드 launch 파일 · 예제 v3c05/점로봇_launch.py (slip·record·start_wait 선언 줄 생략)
-98</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>def 실수_인자(이름: str) -&gt; ParameterValue:
-    return ParameterValue(LaunchConfiguration(이름), value_type=float)
+98</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 98쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/점로봇_launch.py</code>에 있습니다.</p><pre data-lang="python"><code>def float_arg(name: str) -&gt; ParameterValue:
+    return ParameterValue(LaunchConfiguration(name), value_type=float)
 def generate_launch_description() -&gt; LaunchDescription:
     return LaunchDescription([
         DeclareLaunchArgument(&quot;gain&quot;, default_value=&quot;1.5&quot;),
         DeclareLaunchArgument(&quot;noise&quot;, default_value=&quot;0.0&quot;),
         Node(package=&quot;point_robot&quot;, executable=&quot;sensor&quot;, output=&quot;screen&quot;,
-             parameters=[{&quot;noise&quot;: 실수_인자(&quot;noise&quot;)}]),
+             parameters=[{&quot;noise&quot;: float_arg(&quot;noise&quot;)}]),
         Node(package=&quot;point_robot&quot;, executable=&quot;judge&quot;, output=&quot;screen&quot;,
-             parameters=[{&quot;gain&quot;: 실수_인자(&quot;gain&quot;)}]),
+             parameters=[{&quot;gain&quot;: float_arg(&quot;gain&quot;)}]),
         Node(package=&quot;point_robot&quot;, executable=&quot;simulator&quot;, output=&quot;screen&quot;,
-             parameters=[{&quot;slip&quot;: 실수_인자(&quot;slip&quot;),
+             parameters=[{&quot;slip&quot;: float_arg(&quot;slip&quot;),
                          &quot;record&quot;: LaunchConfiguration(&quot;record&quot;),
-                         &quot;start_wait&quot;: 실수_인자(&quot;start_wait&quot;)}],
+                         &quot;start_wait&quot;: float_arg(&quot;start_wait&quot;)}],
              on_exit=Shutdown()),
     ])</code></pre></details></li>
 <li class="dk-slide" id="p99"><div class="dk-head"><a class="dk-no" href="#p99">99쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p98">이전 쪽</a><a href="#p100">다음 쪽</a></span></div><div class="dk-frame"><img class="k8 n10" src="s10.webp" alt="99쪽: 5.11 결과 검증" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.11 결과 검증
@@ -2643,14 +2645,14 @@ python3 /src/로그노드.py --ros-args --log-level battery_logger:=debug 6
 6 이 노드만 DEBUG 우리 노드 26줄만
 용어 로그 수준 DEBUG &lt; INFO &lt; WARN &lt; ERROR &lt; FATAL. 기본은 INFO 이상만 보인다
 23차시 · 5.12 로그 수준 · 예제 v3c05/로그노드.py, b24_log_levels.sh
-103</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><pre data-lang="python"><code>로거 = self.get_logger()
-로거.info(&quot;배터리 감시 시작&quot;, once=True)
-로거.debug(f&quot;{self.횟수}번째: {전압:.2f}V&quot;)
-if 전압 &lt; 위험_전압:
-    로거.error(f&quot;{전압:.2f}V, 곧 꺼진다. 바로 멈춰야 한다&quot;)
-elif 전압 &lt; 경고_전압:
-    로거.warning(f&quot;{전압:.2f}V, 충전이 필요하다&quot;,
-                 throttle_duration_sec=경고_간격)</code></pre></details></li>
+103</pre></details><details class="dk-code"><summary>코드 예제 · python</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 103쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/로그노드.py</code>에 있습니다.</p><pre data-lang="python"><code>logger = self.get_logger()
+logger.info(&quot;Battery monitoring started&quot;, once=True)
+logger.debug(f&quot;reading {self.count}: {voltage:.2f}V&quot;)
+if voltage &lt; CRITICAL_VOLTAGE:
+    logger.error(f&quot;{voltage:.2f}V, shutting off soon. Must stop at once&quot;)
+elif voltage &lt; WARN_VOLTAGE:
+    logger.warning(f&quot;{voltage:.2f}V, needs charging&quot;,
+                 throttle_duration_sec=WARN_INTERVAL)</code></pre></details></li>
 <li class="dk-slide" id="p104"><div class="dk-head"><a class="dk-no" href="#p104">104쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p103">이전 쪽</a><a href="#p105">다음 쪽</a></span></div><div class="dk-frame"><img class="k3 n10" src="s11.webp" alt="104쪽: 5.12 로그 수준별 출력" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.12 로그 수준별 출력
 이름 없이 debug 를 주면 ROS 2 자신의 로그까지 쏟아진다. 노드 하나만 수준을 내려서 본다.
 ## 기본 (INFO 이상)
@@ -2702,9 +2704,9 @@ Messages: 262
 빠진 것 없음
 용어 bag 녹화 결과 폴더 mcap 여러 도구가 함께 읽는 녹화 형식
 23차시 · 5.12 ros2 bag 녹화 · 예제 v3c05/b25_record.sh
-105</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code>뒤에서 ros2 bag record -o /tmp/녹화 --topics /true_position /measured_position /cmd_vel /rosout
+105</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 105쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/b25_record.sh</code>에 있습니다.</p><pre data-lang="shell"><code>run_bg ros2 bag record -o /tmp/bag_run --topics /true_position /measured_position /cmd_vel /rosout
 until ros2 node list | grep -q rosbag2_recorder; do sleep 0.5; done
-ros2 launch /src/점로봇_launch.py noise:=0.02 slip:=0.2 start_wait:=2.0
+ros2 launch /src/point_robot_launch.py noise:=0.02 slip:=0.2 start_wait:=2.0
 kill -INT %1 &amp;&amp; wait</code></pre></details></li>
 <li class="dk-slide" id="p106"><div class="dk-head"><a class="dk-no" href="#p106">106쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p105">이전 쪽</a><a href="#p107">다음 쪽</a></span></div><div class="dk-frame"><img class="k5 n10" src="s11.webp" alt="106쪽: 5.12 ros2 bag 재생" width="1280" height="7200" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>5.12 ros2 bag 재생
 녹화한 측정값을 다시 틀어 판단 노드 하나만 같은 입력으로 시험한다.
@@ -2787,9 +2789,9 @@ b21 1~8초 위치, b23 세 숫자, 실습 2번(이득 3·6)
 # 05-ros2-basics\보충 폴더에서 (Windows PowerShell, uv 환경)
 uv run python 록스텝_재현.py
 uv run python 보충_계산.py
-부록 B · ROS 없이 Windows uv 환경에서 실행 (Python 3.13, NumPy 2.5) 112</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><pre data-lang="shell"><code># 05-ros2-basics\보충 폴더에서 (Windows PowerShell, uv 환경)
-uv run python 록스텝_재현.py
-uv run python 보충_계산.py</code></pre></details></li>
+부록 B · ROS 없이 Windows uv 환경에서 실행 (Python 3.13, NumPy 2.5) 112</pre></details><details class="dk-code"><summary>코드 예제 · shell</summary><p class="dk-code-note">이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 112쪽 슬라이드 그림과 수업 저장소의 <code>src/05-ros2-basics/README.md</code>에 있습니다.</p><pre data-lang="shell"><code># in the 05-ros2-basics\extra folder (Windows PowerShell, uv environment)
+uv run python lockstep_replay.py
+uv run python extra_calcs.py</code></pre></details></li>
 <li class="dk-slide" id="p113"><div class="dk-head"><a class="dk-no" href="#p113">113쪽</a><span class="dk-of">/ 114</span><span class="dk-tag">23차시</span><span class="dk-pn"><a href="#p112">이전 쪽</a><a href="#p114">다음 쪽</a></span></div><div class="dk-frame"><img class="k2 n4" src="s12.webp" alt="113쪽: 부록 C 용어 사전 ①" width="1280" height="2880" loading="lazy" decoding="async"></div><details class="dk-text"><summary>텍스트 보기</summary><pre>부록 C 용어 사전 ①
 용어 뜻 예시
 노드 역할 하나를 맡아 따로 도는 프로그램 battery_monitor, judge
@@ -2961,7 +2963,7 @@ ros2 bag 토픽 녹화·재생 (mcap) record --topics … / play --delay 1
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
   var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -3295,6 +3297,61 @@ ros2 bag 토픽 녹화·재생 (mcap) record --topics … / play --delay 1
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/ros2","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":null,"deck":"ros2","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
 })();
 </script>
 </body></html>

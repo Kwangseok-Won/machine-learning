@@ -3,6 +3,7 @@
       <h1>12장 PID 제어: 목표를 따라가는 가장 오래된 지혜</h1>
       <p>4장에서 진자에 position 액추에이터를 달고 60도로 가라고 했더니 목표보다 낮은 자리에 멈췄습니다(kp 20이면 49.3도). 지금의 오차에 비례해 미는 비례 제어(P 제어, proportional control)는 중력을 버틸 만큼의 차이를 늘 남기기 때문입니다. 이 장은 모터에 토크만 주는 진자를 실험대로 삼아 PID 제어기(PID controller)를 처음부터 만듭니다. 14차시는 세 항을 하나씩 봅니다. P는 처짐(droop)과 흔들림을 남기고, D(미분, derivative)는 흔들림을 잡는 브레이크이며, I(적분, integral)는 쌓인 오차로 처짐을 지웁니다. 이어서 제어 주기(control period)와 이득(gain)의 단위, 모터 한계에서 생기는 적분 와인드업(integral windup)을 다룹니다. 15차시는 실전의 장치입니다. 미분 킥(derivative kick)과 잡음, 이득을 고르는 튜닝(tuning), 아는 힘을 미리 주는 피드포워드(feedforward, 앞먹임), 고리 안에 고리를 넣는 계단식 제어(cascade control)를 지나, 세로로 선 2관절 팔이 모르는 짐을 들고도 목표 자세를 따라가게 합니다.</p>
       <p>각 차시는 이 차시가 푸는 문제, 핵심 내용과 식, 예제, 직접 실행과 확인 문제, 현장 사례, 정리, 자주 하는 실수 순서입니다. 예제는 수업 판 코드의 한국어 이름을 영어로 바꾼 영문판이고, 이 페이지에서 실행할 수는 없습니다. 예제마다 이 컴퓨터에서 영문판을 돌린 출력이 보이고, 코드 블록을 펼치면 영문 코드와 이름 대응표가 나옵니다. 출력의 숫자는 수업 판의 출력과 같습니다. 수업 판을 고쳐 돌린 결과(교안의 "직접 실행" 과제)는 한국어 그대로 회색 상자에 두었습니다.</p>
+      <p>본문도 코드의 이름을 영문판의 이름으로 적습니다. 수업 판의 파일 이름은 이렇게 바뀝니다. 그림도구.py는 <code>frame_tools.py</code>, 진자장면.py는 <code>pendulum_scene.py</code>, 피아이디.py는 <code>pid.py</code>, 실전PID.py는 <code>practical_pid.py</code>, 계단지표.py는 <code>step_metrics.py</code>, 세로팔.py는 <code>vertical_arm.py</code>입니다. 수업 판에 대한 설명, 수업 판이 찍은 출력, 교안 과제의 문장에서는 수업 판의 이름을 그대로 씁니다.</p>
       <p>예제 19개와 도우미 모듈 6개는 모두 하드웨어 없이 이 컴퓨터에서 돕니다. 수업 판을 그대로 돌리면 18개는 출력이 원고와 글자까지 같고, 하나(<code>b03</code>)는 반올림 크기의 숫자 하나만 다릅니다. 교안은 같은 출력을 대부분 표로 옮겨 실었습니다. 교안의 숫자도 두 곳을 빼고 이 컴퓨터의 출력과 같습니다. <code>b03</code>의 그 숫자(교안 58쪽)와 교안 82쪽 부록의 17.46입니다. MuJoCo 3.17.0으로 돌려도 이 컴퓨터의 숫자가 그대로 나왔습니다. 강의실 서버에서 돌린 결과(강의 코드 실험실의 2026-12-02 사본)도 19개 모두 이 컴퓨터의 출력과 글자까지 같습니다. 교안과 원고에서 고쳐 읽을 곳 열한 군데는 "읽기 전에"에 모았습니다. 그 첫째가 15차시 과제 2입니다. 교안대로 주기 상수 한 줄만 바꾸면 그럴듯하지만 틀린 숫자가 나옵니다.</p>
       <p>본문의 "교안 N쪽"을 누르면 그 쪽의 슬라이드가 열립니다. 강의 코드 실험실은 2026-12-02 사본부터 이 장의 코드 25개와 강의실 실행 결과를 담고 있습니다. 이 사이트의 실험실은 그 전 사본(2026-11-25)으로 만든 것이라, 이 페이지에는 아직 실험실 블록이 없습니다.</p>
       <dl class="days">
@@ -16,7 +17,7 @@
       </ul>
       <div class="box run-local"><strong>내 컴퓨터에서 돌려 보려면</strong>
         <ol>
-          <li>수업 판은 강의 저장소의 <code>src/12-pid/</code>에 있습니다. 예제가 같은 폴더의 도우미(<code>진자장면.py</code> 등)를 불러오므로 그 폴더 안에서 <code>uv run python b06_add_i.py</code>처럼 실행합니다. 교안의 <code>cd build-src\vol3\v3c12</code>는 교재 저장소의 배치입니다.</li>
+          <li>수업 판은 강의 저장소의 <code>src/12-pid/</code>에 있습니다. 예제가 같은 폴더의 도우미(<code>pendulum_scene.py</code> 등)를 불러오므로 그 폴더 안에서 <code>uv run python b06_add_i.py</code>처럼 실행합니다. 교안의 <code>cd build-src\vol3\v3c12</code>는 교재 저장소의 배치입니다.</li>
           <li>필요한 패키지는 numpy, scipy, matplotlib, mujoco입니다. <code>b01</code>과 <code>b12</code>는 MuJoCo 없이 돕니다.</li>
           <li>그래프를 그리는 예제 9개(<code>b02</code>, <code>b04</code>, <code>b05</code>, <code>b06</code>, <code>b09</code>, <code>b10</code>, <code>b13</code>, <code>b16</code>, <code>b19</code>)와 <code>b17</code>이 쓰는 <code>그림도구.py</code>는 맥 글꼴 <code>AppleGothic</code>을 적어서, Windows에서는 그림의 한글이 □로 나옵니다. Windows에서는 <code>"Malgun Gothic"</code>으로 바꿉니다. 영문판은 이 줄을 뺐습니다.</li>
           <li><code>b19_practice.py</code>의 제어 주기를 바꿀 때는 상수와 함께 <code>실행(...)</code>에도 <code>주기=주기</code>를 넘깁니다. 상수만 바꾸면 시뮬레이션은 여전히 0.01초마다 제어기를 부릅니다(15차시 과제 2).</li>

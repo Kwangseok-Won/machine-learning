@@ -1046,6 +1046,9 @@
 - 어림(다시 잼): 앞으로 1,000만~1,400만 토큰, 사용 한도로 기다리는 시간을 빼고 16~26시간입니다. 주간 한도가 또 떨어질 수 있고, 그러면 크론 작업과 매주 화요일 재개가 이어 갑니다.
 - 스텁 네 번(`scratchpad/h1214/stub2.js`): 모두 Fable이면 호출 25번과 `RUN_STATE_COMPLETE`입니다. `en:13`이 Fable에서 빈 결과를 내면 Opus로 한 번 더 불러 26번입니다. `en:13`이 두 모델 모두에서 예외를 내면 물결 Merge 뒤에서 멈춥니다(5번). `ch13:fig`가 실패하면 물결 English 뒤에서 멈춥니다(17번). 지시문에는 `undefined`, 채워지지 않은 자리, "no report"가 없습니다.
 - 2026-12-15 10:05 다시 시작: 작업 `wmaj7p8rg`, 실행 `wf_0097730d-71c`(이어 가기, 캐시된 호출은 없음), 대기 스크립트 `bw8fwzdw7`, 크론 작업 `9f91439d`(그대로). 스물다섯 단계 모두 Fable 5.2입니다.
+- 3번(2026-12-15 10:20쯤): PR #4(https://github.com/Kwangseok-Won/machine-learning/pull/4)를 열었습니다. 브랜치 `self-study/into-main-2026-12-15`의 병합 커밋 `eda6e95`(부모 `1fee2fc`, `dd7e4ac`)입니다. 스크래치 작업 폴더에서 `origin/main`에 이 브랜치를 병합하고, 충돌 40건(모두 `self-study/` 안)은 `self-study/`를 브랜치 그대로 두어 풀었습니다. `self-study/` 밖에서 `main`과 다른 파일은 `AGENTS.md`, `CLAUDE.md`, `.vscode/settings.json`뿐입니다. 실행이 끝나면 같은 방식으로 이 PR 브랜치를 새 상태로 맞춥니다.
+- 2026-12-15 17:50쯤 계정 전체의 주간 한도도 찼습니다(2026-12-22 03:00에 풀림). 16단계를 끝냈고, 물결 Build의 네 단계가 거의 끝난 채로 끊겼습니다. 2026-12-22 오전에 남은 9단계를 클라우드 세션으로 옮겼습니다(아래 "클라우드로 옮긴 작업").
+- 2026-12-15 12:04쯤 Fable 5.2의 주간 한도가 찼습니다. 다시 풀리는 때는 2026-12-22 03:00입니다. 물결 Review의 네 단계가 Fable에서 끊겼고, `runStage`의 대체 경로대로 같은 단계가 12:04부터 Opus 5.5로 이어졌습니다. `kit:slam12`와 `en:01`은 Opus로 끝났습니다. 남은 단계도 Fable 호출이 곧바로 거절되면 Opus로 돕니다. 그래서 2026-12-22 전까지 이 실행은 사실상 Opus 5.5로 돕니다. 다시 시작할 때는 AUTO_RESUME의 절차대로 남은 단계를 `opus`로 둡니다.
 
 ## robo-cleaner 클라우드 세션 (2026-12-15)
 
@@ -1057,6 +1060,72 @@
   - PC의 `C:/opt/sesac/robo-cleaner`는 `bc3b604`에 머물러 있습니다. 2026-12-07 18:48에 넣은 R-04~R-07 줄이 아직 커밋되지 않은 채 남아 있고, PR #1이 같은 줄을 다른 글로 넣었습니다. 그래서 학습자가 `git pull`하기 전에 이 로컬 변경을 버려야 합니다. 메인 세션은 이 폴더에 아무것도 쓰지 않았습니다.
 - 한 것: 클라우드 예약 작업 `trig_014qMnzK4RL2XY4DbUHThXhR`(https://claude.ai/code/routines/trig_014qMnzK4RL2XY4DbUHThXhR)을 만들어 2026-12-15 10:03에 한 번 실행되게 했습니다. 환경은 Anthropic 클라우드("Default", PC가 꺼져도 돎), 모델은 Fable 5.2, 저장소는 robo-cleaner입니다. 계정에 연결된 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
 - 그 세션이 할 일: 저장소의 `AGENTS.md`와 `tutorials/HANDOFF.md`를 따름, PR #1~#5의 "남은 문제와 다음에 할 일" 모으기, 병합된 `main`을 Linux CPU에서 검증, `tutorials/`의 한글 코드를 영어로 옮기고 그 규칙을 `AGENTS.md`에 한 줄 더하기(PR), 열린 PR #2는 보고에만 적기. 새 작업은 `claude/` 브랜치와 PR로만 내고, `main`에 push하거나 PR을 병합하지 않습니다. 학습자가 4일차가 끝났다고 말하기 전에는 5일차 이후 내용을 `docs/`에 넣지 않습니다. 학습자는 claude.ai/code에서 그 세션에 이어서 지시할 수 있습니다.
+- 첫 결과(10:03~10:07, 세션 https://claude.ai/code/session_01DEkCU74YHaUaZL6yPApJi6)
+  - `main`(`16c3cfd`) 검증 통과: pytest 9개, ruff, 장면 검사 첫 줄 `5 0.5`와 PASS 31개, `sh tutorials/check.sh`의 CPU 장 모두.
+  - PR #6(https://github.com/Kwangseok-Won/robo-cleaner/pull/6, 브랜치 `claude/translate-tutorial-code`, 커밋 `265d9a0`): `tutorials/` 코드 열 개의 한글 주석, docstring, 도움말, 오류 문장을 영어로 옮기고 `AGENTS.md`에 코드 언어 규칙 한 줄을 더했습니다. 번역 전후의 검사 출력이 같습니다. `replay.html`의 화면 글은 한국어 그대로입니다.
+  - PR #2는 읽기만 했습니다. `main`과 충돌 없이 병합할 수 있고, Copilot 리뷰 한 건(`.ruff_cache/`)은 ruff가 그 폴더에 `.gitignore`를 만들어 문제가 되지 않는다고 확인했습니다.
+  - 못 한 것: `check.sh cuda`(GPU 없음), PR #2의 이미지 빌드(Docker 데몬 없음), `replay.html`의 브라우저 재생.
+  - 학습자에게 물은 것: 4일차가 끝났는지, 다음 순서(제안: PR #6 병합, PR #2 결정, 5일차 개념 설계), PR #2에서 자습서도 Docker로 돌릴지.
+  - 그 세션이 스스로 한 것: 휴대폰 알림 한 번, PR #6 점검 예약 하나(10:58, `trig_01BxgNYc5vb5iyu93DgcBZJm`).
+
+## machine-learning 클라우드 세션 (2026-12-15)
+
+- 학습자의 말(2026-12-15 12:20쯤): "지금 대화 중인 materials-integration 세션 또한 이미 https://github.com/Kwangseok-Won/machine-learning 저장소가 있으니 시스템 전원이 꺼진 상태에서도 Claude Code를 사용할 수 있도록 클라우드 세션을 개시하길 바람"
+- 한 것: 클라우드 예약 작업 `trig_01P4SmQGChcsiKSYDZk3RQL6`(https://claude.ai/code/routines/trig_01P4SmQGChcsiKSYDZk3RQL6)을 만들어 2026-12-15 12:36에 한 번 실행되게 했습니다. 환경은 Anthropic 클라우드("Default", PC가 꺼져도 돎), 모델은 Fable 5.2입니다. 저장소는 이 저장소와 수업 저장소 `Kwangseok-Won/robotics`(비공개, 읽기만) 둘입니다. 계정에 연결된 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
+- 그 세션이 지킬 것: `self-study/handoff`에서 시작하지만 그 브랜치와 `main`에는 push하지 않습니다. 작업은 `claude/<주제>` 브랜치와 `self-study/handoff`로 가는 PR로만 냅니다. PR 병합, 사이트 게시, artifact 변경은 하지 않습니다. codex-1214가 끝날 때까지 사이트와 그 도구는 PC 실행의 몫이기 때문입니다. 2026-12-15의 용어 지침(아래)도 따릅니다.
+- 첫 일: 클라우드에서 되는 일과 PC가 있어야 하는 일을 가려서, 이 파일의 "클라우드 세션에서 이어 갈 때" 절을 새로 쓰고 PR을 냅니다. 확인 항목은 패키지 설치, 페이지 검사 다섯 개, 수업 저장소와 새 교안 PDF, MuJoCo, WebGL을 그리는 headless Chromium, artifact 도구(읽기만)입니다. 그다음 학습자에게 보고하고 지시를 기다립니다.
+- 첫 실행(12:36, https://claude.ai/code/session_01DEkCU3CnX6fJFiNe3bpyNi)은 Fable 주간 한도에 걸려 아무 일도 하지 못했습니다(`USAGE_LIMIT_REACHED`). 같은 예약 작업의 모델을 Opus 5.5로 바꿔 12:41에 다시 실행했습니다. 이 둘째 세션(https://claude.ai/code/session_01DEkCU3iAr21FrsLbJXHPA4)이 학습자가 이어 쓸 세션입니다.
+- 둘째 세션이 처음 몇 분에 본 것: 두 저장소가 모두 받아졌습니다(수업 저장소는 `84266b6`). 검사 다섯 개 중 `midterm`, `fig3d`, `dwa`, `depth`는 통과했습니다. `site`의 검사는 git에 올리지 않는 교안 그림(`decks/img/`)이 없어서 실패합니다. `HANDOFF.md`는 저장소 안에서 LF입니다(Windows 작업 사본만 CRLF). 그 세션의 PR은 병합 전에 줄 끝이 바뀌지 않았는지 봅니다. 그 세션은 ListAgents 목록에 나오지 않아 메시지를 보낼 수 없습니다.
+
+## 마찰 원뿔 질문 (2026-12-15)
+
+- 학습자의 말(12:20쯤): "오늘 2026-12-15 화요일 오전에 `C:\opt\sesac\robotics\docs\학습과현장-1일차_추가 자료.pdf` 를 배우는 도중에 page 33, 34에 나오는 Friction Cone (마찰 원뿔) 내용 이해를 못 했다". 함께 준 링크는 셋입니다. Modern Robotics 12.2.1(https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-1-friction/), 위키백과 Friction(https://en.wikipedia.org/wiki/Friction), Stanford CS237B 5강(https://web.stanford.edu/class/cs237b/pdfs/lecture/lecture_5.pdf).
+- 이어서 한 말(12:28쯤): "Friction Cone 조사는 ai-robotics-study 세션에서 먼저 진행하고 있는 절차가 있으니 내용의 정확성을 보장하면서 토큰을 절약할 수 있다면 참고할 것"
+- 한 것: 교안 33~34쪽(글과 그림), 원고 15.2절, 수업 예제 `src/15-manipulation/b05_friction_cone.py`(수업 저장소 `84266b6`)를 읽고 대화창에서 풀이했습니다. 세 링크는 읽지 않았습니다. ai-robotics-study의 클라우드 세션이 읽고 있기 때문입니다. 그 결과는 12:30 현재 GitHub에 없습니다(새 브랜치와 PR 없음).
+- 교안에서 본 것: 33쪽은 힘을 화살표 대신 선으로 그렸습니다. 손가락이 면에 주는 힘은 면 안쪽을 향하는데, 원뿔은 면 바깥쪽에 그렸습니다. 선을 작용선(방향)으로 읽으면 맞습니다. 34쪽의 "세게 쥘수록 화살표가 수직축 쪽으로 눕는다"는 화살표가 수직축에 가까워진다는 뜻입니다. 34쪽의 각 41.7°, 33.2°, 18.1°는 arctan(0.981 / 쥐는 힘)과 맞습니다(0.981 N = 0.2 kg 상자 무게의 절반).
+- 이 교안은 codex-1214의 `kit:slam12`가 같은 날 들어온 다른 새 PDF 열 개와 함께 `EXCLUDED_PDFS`에 잠시 넣었습니다. 새 과정 둘(로봇 학습과 현장: 책 15~20장, 로봇 현장으로: 21~24장)의 교안입니다. 교안으로 넣을지는 학습자에게 묻습니다.
+- 다음: ai-robotics-study 세션의 결과(세 링크를 읽은 기록)가 올라오면 그것을 자료로 삼아 사이트 쪽 풀이를 만듭니다. 그 기록의 사실은 1차 자료와 다시 맞춰 봅니다. 2차원 쐐기 그림 옆에 r3f 3차원 원뿔을 둡니다(학습자의 2026-12-08 선호). 페이지가 보여 주는 15장 코드는 영어로 옮깁니다(2026-12-14 규칙). 사이트 합류는 codex-1214가 끝난 뒤입니다. 15장 묶음의 한 절로 할지, 따로 한 페이지로 할지는 학습자에게 묻습니다.
+
+## 용어 지침 (2026-12-15)
+
+- 학습자의 말(12:30쯤): "용어 지침 추가 * 세계 (좌표?계) -> 월드 (좌표?계) * 점 구름 -> Point Cloud"
+- 읽은 뜻: 한국어 글에서 world frame은 월드 좌표계, world coordinates는 월드 좌표로 씁니다. 그 좌표계를 가리키는 세계(세계 기준, 세계 원점, 세계 축)도 월드로 씁니다. 일상의 뜻(현실 세계)은 그대로 둡니다. point cloud는 라틴 문자 그대로 Point Cloud로 씁니다. 영어 글과 코드는 point cloud 그대로입니다. 인용(원고 소제목, 교안 제목, 시험 문제 원문, 교안 보기의 원문)은 출처의 꼴을 지킵니다.
+- 지금 한 것: `CLAUDE.md`(Rules)와 `AGENTS.md`에 적었습니다. codex-1214의 다음 단계들은 시작할 때 `CLAUDE.md`를 읽으므로 새로 쓰는 글부터 이 지침을 따릅니다. 단계는 자기 범위의 파일만 고칩니다.
+- 남은 것(codex-1214가 끝난 뒤 한 번에): 우리 원본 전체를 고칩니다. 2026-12-15에 `.html` 원본을 빼고 센 수는 "세계 좌표" 꼴 11곳(8개 파일), "세계 기준·원점·축" 꼴 13곳(9개 파일), "점구름·점 구름" 91곳(30개 파일, `hbkb` 요약 포함)입니다. 이어서 `hbkb/tools/make_terms.py`에 두 결정을 넣고 `terms.json`, `terms.md`, 페이지 `hbkb`를 다시 만듭니다. 점구름과 점 구름은 학습자가 정하지 않은 한국어 짝 12개 중 하나였고, 이번에 정해졌습니다. world frame 항목은 아직 없으므로 새로 넣습니다. 그다음 사이트를 다시 만들어 게시합니다.
+- 다른 저장소(2026-12-15 오후): 학습자가 물음에 "용어 지침을 다른 저장소에도 넣을 것"이라고 답했습니다. 스크래치 클론에서 PR 두 개를 냈습니다. 학습자의 로컬 폴더(`C:/opt/hermes/study`, `C:/opt/sesac/robo-cleaner`)는 건드리지 않았습니다.
+  - ai-robotics-study PR #18(https://github.com/Kwangseok-Won/ai-robotics-study/pull/18, 브랜치 `claude/term-decisions-2026-12-15`, 커밋 `31b7512`): `AGENTS.md`의 한국어 용어 절에 규칙 한 줄을 더했습니다. `content/lessons/glossary.md`에는 학습자가 정한 표기 두 개와 point cloud 줄(Point Cloud, 집계는 그대로)을 넣었습니다. `content/lessons/sources.md`의 카메라 모델 메모 다섯 곳은 세계 좌표를 월드 좌표로 고쳤습니다.
+  - 그 저장소의 용어집은 집계로 포인트 클라우드를 골라 두었습니다. 이 결정이 포인트 클라우드도 Point Cloud로 바꾼다고 읽었고, PR 본문에 그렇게 적었습니다. `fixed (base) frame` 줄의 베이스 좌표계는 그대로 두었습니다.
+  - 검사: `check_sources.py`, `check_tildes.py`, Prettier 3.10.1이 모두 통과했습니다. PR #17과는 충돌이 없습니다. Hermes의 PR #15와는 용어집의 로봇공학 표에서만 충돌합니다(#15가 표 전체의 칸 너비를 바꿈). 나중에 병합하는 쪽이 상대의 표를 받고 point cloud 한 줄만 다시 씁니다.
+  - robo-cleaner PR #9(https://github.com/Kwangseok-Won/robo-cleaner/pull/9, 브랜치 `claude/term-guideline`, 커밋 `600cb18`, 커밋 메시지에 Claude 줄 없음): `AGENTS.md` 끝에 "문서의 용어" 절을 더했습니다. `tutorials/01-mujoco`의 `api.md`, `reference.md`, `urdf.md` 세 곳은 세계 좌표를 월드 좌표로 고쳤습니다. `step.py`의 한글 주석은 PR #6이 영어로 옮기므로 두었습니다. `docs/`는 이미 월드 좌표계를 씁니다. 열린 PR #2, #6, #7, #8과 충돌이 없습니다.
+  - `machine-learning`의 `main`에는 PR #4를 새로 맞출 때 `AGENTS.md`와 `CLAUDE.md`의 지침이 함께 들어갑니다.
+
+## 클라우드로 옮긴 작업 (2026-12-22)
+
+- 학습자의 말(2026-12-22 오전): "이미 `https://github.com/Kwangseok-Won/machine-learning` repository가 있으니깐 이 세션을 Remote Control로부터 클라우드 세션으로 옮겨서 시스템 전원이 꺼져있어도 작업을 이어서 하길 원함"
+- 공식 문서로 확인한 것: VS Code나 CLI의 로컬 세션은 클라우드로 옮길 수 없습니다. Desktop 앱의 Code 탭 세션만 "클라우드에서 계속하기(Continue in cloud)"가 있습니다. 그래서 작업과 상태를 저장소에 모두 올리고 새 클라우드 세션이 이어받게 했습니다.
+- 인계 묶음: `workflow/handover/codex-1214/`. `HANDOVER.md`(할 일, 규칙, 이 기계와 PC의 차이), `STATUS.md`(상태와 소유자), `stage_prompt.js`(남은 단계의 지시문을 그 기계에 맞춰 출력), `reports/`(끝난 16단계의 보고), `progress/`(진행 파일), `pc_notebooks.json`(노트북 47개의 셀 해시)입니다.
+- 옮긴 것: codex-1214의 남은 9단계와 그다음 차례(GitHub Pages 준비, 용어 정리, 새 교안과 수업 기록, 마찰 원뿔 풀이, `main`으로 가는 PR #4). 순서와 조건은 `HANDOVER.md`에 있습니다.
+- PC에서 준비한 것(커밋 `5e557fe`~): 실행이 남긴 작업을 올렸습니다. 사이트 묶음이 PC에만 있는 파일 없이도 돌게 했습니다(`gen_data.py`, `decks_site.py`, `build_site.py`, `test_decks.py`, `test_site.py`, 브라우저 검사 도구의 `BROWSER_EXE`). WSL에서 같은 상태의 Linux 클론으로 확인했고 `test_site.py` 94,208개가 모두 통과했습니다. PC의 `site/out`도 다시 만들었고 97,395개가 통과합니다.
+- 브랜치: `STATUS.md`의 상태가 RUNNING인 동안 `self-study/handoff`는 클라우드 세션의 것입니다. PC 세션은 `git pull --rebase` 뒤에 `HANDOFF.md` 기록만 씁니다.
+- 감시 작업: 4시간마다 도는 클라우드 예약 작업이 `STATUS.md`를 봅니다. 본 세션이 사용 한도로 멈추고 150분이 지나면 Opus로 이어받습니다. 번호는 `trig_01DutcjsZeqFXEhkZYW8YdDy`(https://claude.ai/code/routines/trig_01DutcjsZeqFXEhkZYW8YdDy)입니다. 본 세션은 예약 작업 `trig_01Xt5uNsCBEv6cCvXfEmLS62`(https://claude.ai/code/routines/trig_01Xt5uNsCBEv6cCvXfEmLS62)가 2026-12-22 10:52에 한 번 엽니다. 둘 다 계정의 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
+- PC에만 남는 일: 게시한 사이트의 뷰어 확인(브라우저 확장), 사다리(guide)의 정답 풀이 검사, 그림 교안의 그림, ROS 2 컨테이너. PC의 매주 화요일 작업이 `STATUS.md`가 DONE이면 이 일을 합니다.
+- 저장소 `machine-learning`은 지금 공개입니다. 강사 교안 42개의 글(`decks/data/`)과 시험 대비 문제(`midterm/data/`)도 누구나 볼 수 있습니다. 학습자에게 알렸고, 비공개로 돌릴지는 학습자가 정합니다. 비공개로 돌리면 GitHub Pages는 무료 요금제에서 쓸 수 없습니다.
+- GitHub Pages(학습자의 말: "클라우드 세션으로 넘기고나면, GitHub Pages로 빌드하여 .io로 배포"): 준비까지만 합니다. 어디까지 공개할지 학습자가 정하면 배포합니다.
+
+## 수업 기록 (2026-12-15부터)
+
+- 2026-12-15 오전: `학습과현장-1일차_추가 자료.pdf`(128쪽, 책 15장). 33, 34쪽의 마찰 원뿔에서 질문이 나왔습니다. 배운 범위는 듣지 못했습니다.
+- 2026-12-16: `학습과현장-1일차_261216_4차시이후.pdf`(70쪽, 15.4절부터, 09:00 저장)가 있습니다. 학습자의 말은 없습니다.
+- 2026-12-17: 강의 저장소 커밋 `ac01e7b`의 제목이 "MPC/LQR - project-day10"입니다. `학습과현장-2일차_261217_1.pdf`(39쪽, 글자 없음, 10:04 저장)와 `팀프로젝트 10일차 모듈 구현.pdf`가 함께 들어왔습니다.
+- 2026-12-21 오전(학습자의 말): `학습과 현장 2일차 (6~10차시).pdf` 45쪽부터 끝까지. 165쪽이고 책 16장(모델 예측 제어, MPC)입니다. 45쪽은 7차시의 첫 쪽(16.3절)이고, 끝은 10차시와 MPPI 부록입니다. 12월 15일에 받은 `학습과현장-2일차.pdf`(62쪽)와 같은 날짜와 차시를 다루는 더 긴 판입니다. 파일은 다릅니다.
+- 2026-12-22(학습자의 말, 14시쯤): "오늘 `C:\opt\sesac\robotics\docs\학습과 현장 3일차_Simple.pdf` 배우는 중". 133쪽이고 책 17장 강화 학습, 11~15차시입니다(09:49 저장). 차시 표지 쪽은 11차시 5쪽, 12차시 34쪽, 13차시 57쪽, 14차시 80쪽, 15차시 102쪽이고, 부록 A~E는 129~133쪽입니다. 12월 15일에 받은 `학습과현장-3일차.pdf`(59쪽)와 같은 차시를 다루는 더 긴 파일입니다. 쪽마다 그림 한 장 위에 보이지 않는 글자 층이 있고, 133쪽 모두에서 글이 읽힙니다(PDFium). 앞서 "글자 층이 없습니다"라고 적은 것은 틀렸습니다. 15:12에 학습자가 강의 저장소에 커밋하고 푸시했습니다(`c36a33f`, 제목 "Reinforcement Learning: 2026-12-22 페이지 56까지 배웠음 - Q-Learning").
+  - 진도(학습자의 말, 15시쯤): "오늘 `C:\opt\sesac\robotics\docs\학습과 현장 3일차_Simple.pdf` 페이지 56까지 진도 나갔음". 56쪽은 12차시의 마지막 쪽(12차시 정리)입니다. 배운 차시는 11차시(5~33쪽, 17장 들어가며~17.2절, "에이전트와 환경, 보상·할인·가치")와 12차시(34~56쪽, 17.3~17.4절, "표로 배우기와 정책 경사": Q-러닝, REINFORCE)입니다. 시작 쪽은 듣지 못했고, 12/21에 10차시와 부록까지 마쳤으므로 11차시부터로 봅니다. 다음은 57쪽의 13차시(17.5절, PPO)입니다.
+- 새 PDF 다섯 개(위의 넷과 팀프로젝트 10일차)는 `gen_data.py`의 `EXCLUDED_PDFS`에 임시로 넣었습니다. 12월 15일의 열한 개와 합쳐 열여섯 개입니다.
+- 새 PDF 열여섯 개에 대한 학습자의 결정(2026-12-22 15시 20분쯤): "새 PDF 모두 자습서 사이트에 넣을 것". 에이전트 특강 두 개는 학습자가 11월 27일에 뺀 것이라 해당하지 않습니다.
+  - 파일: 열여섯 개 모두 강의 저장소의 `main`에 있습니다(`c2a74f9`). 여섯 개는 전부터 있었습니다. PC에만 있던 열 개는 학습자의 말에 따라 PR #6으로 올려 합쳤습니다. 클라우드의 `/home/user/robotics`는 새로 받아야 보입니다.
+  - 글자 층이 없는 둘: `학습과현장-2일차_261217_1.pdf`(39쪽)와 `학습과 현장 1일차_참고용(일부 오류 있음).pdf`(146쪽). 학습자는 "글자를 인식(OCR)해서 글만 넣기"를 골랐습니다. 나머지 열네 개는 모든 쪽에서 글이 읽힙니다.
+  - 겹치는 쪽(줄인 쪽 그림의 비교, 눈으로 확인하지 않음): 참고용 146쪽 가운데 86쪽은 1일차의 글자 층이 있는 교안과 그림이 거의 같습니다(상관 0.97 이상, 84쪽이 `학습과현장-1일차_추가 자료.pdf`). 이름에 "일부 오류 있음"이 있으니 글을 가져다 쓰려면 쪽마다 견주어야 합니다. `261217_1`에는 그만큼 같은 쪽이 없습니다.
+  - 12월 15일과 16일에 배운 범위는 아직 듣지 못했습니다.
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
@@ -1120,16 +1189,54 @@
 
 ## 클라우드 세션에서 이어 갈 때
 
-저장소가 비공개이므로 먼저 claude.ai/code에서 Claude GitHub App을 이 저장소에 설치하고, 브랜치 `self-study/handoff`를 고릅니다. 클라우드에서는 PC 파일(수업 저장소, `guide/lessons/`)에 접근할 수 없습니다. 그래서 로보틱스 구역 생성과 `verify.py` 검사는 할 수 없습니다.
+2026-12-15 03:41(UTC)에 시작한 클라우드 세션(예약 작업 `trig_01P4SmQGChcsiKSYDZk3RQL6`, Opus 5.5)이 직접 돌려 보고 적었습니다. 그 전의 글(비공개 저장소, 옛 Artifact 도구의 `read_file`)은 맞지 않아 지웠습니다. 저장소는 이제 공개입니다. 2026-12-22에 같은 세션이 다시 확인하고 고쳤습니다.
 
-정답 풀이 파일은 비공개 페이지 "정답 풀이"에 붙어 있습니다. 주소는 위 표와 `guide/published.json`의 `solutions`에 있습니다.
+시작하는 법
 
-1. Artifact 도구로 받습니다. action은 `read_file`, url은 정답 풀이 주소, paths는 `["files/solutions.py", "files/verify.py", "files/crosscheck.py"]`입니다. 파일은 그 세션 스크래치패드의 `artifact-files/<id>/files/`에 저장됩니다.
-2. 저장소 안에 둔다면 `self-study/guide/`에만 둡니다. 그곳은 .gitignore가 막아 줍니다. 커밋하지 않습니다.
-3. 그 폴더에서 `python -I -B -X utf8 crosscheck.py`를 실행합니다. 끝 줄이 "problems with mismatches: none"이면 통과입니다. 표준 라이브러리만 씁니다.
-4. 풀이를 고쳐 다시 올릴 때는 이 artifact를 먼저 read로 읽고 같은 url로 publish합니다. files의 세 항목에는 contentType "text/plain"을 줍니다.
+- claude.ai/code에서 환경 "Default"(Anthropic 클라우드, PC가 꺼져도 돎)를 고르고, 저장소 둘을 붙입니다. 이 저장소와 수업 저장소 `Kwangseok-Won/robotics`(비공개, 읽기만)입니다. 둘은 `/home/user/machine-learning`과 `/home/user/robotics`에 클론됩니다.
+- 처음에 `git fetch origin self-study/handoff && git checkout -B self-study/handoff origin/self-study/handoff`로 작업의 기준 브랜치를 받습니다.
+- `CLAUDE.md`는 PC용입니다. Windows 경로, `$PY`(`C:/opt/sesac/machine-learning/.venv`), headless Edge, `C:/opt/sesac/robotics`의 `.venv`, `tmp/`를 읽는 스크립트, members 훅은 여기에 없습니다. 파이썬은 `python3`로, 강의 저장소는 `/home/user/robotics`로 바꿔 읽습니다. 그 밖의 규칙(한국어 글, 영어 코드, 용어 지침, 정답 풀이 파일)은 그대로 지킵니다.
 
-`verify.py`는 `lessons/`(프로그래머스 원문, 저작권 때문에 올리지 않음)가 있어야 돌아가므로 로컬 PC에서만 씁니다. `crosscheck.py`는 51문제 중 35문제만 검사합니다.
+브랜치와 PR 규칙
+
+- 2026-12-22부터 codex-1214를 이어받은 클라우드 세션(소유자는 `workflow/handover/codex-1214/STATUS.md`에 있음)은 `self-study/handoff`에 직접 커밋합니다. 그 밖의 클라우드 세션은 `self-study/handoff`와 `main`에 push하지 않습니다. 작업은 `origin/self-study/handoff`에서 만든 `claude/<주제>` 브랜치에 커밋하고, `self-study/handoff`로 가는 PR을 냅니다(`main`으로 내지 않습니다). 병합은 학습자나 PC 세션이 합니다.
+- PR 병합, 사이트 게시, artifact 변경은 하지 않습니다. 사이트 도구와 게시된 사이트는 codex-1214를 이어받은 세션의 몫입니다(2026-12-22부터).
+- 수업 저장소에는 push하지 않고, PR이나 이슈도 내지 않습니다. 그 스크립트는 제자리에서 돌리지 않고 스크래치 폴더에 복사해 돌립니다.
+- `.claude/`, `.vscode/`, `tmp/`, zip 파일, 정답 풀이 파일, `lessons/`, `web/` 캐시는 커밋하지 않습니다. members 폴더는 열지 않습니다. 저장소가 공개이므로 비밀 값, 전자우편 주소, 사람 이름을 넣지 않습니다.
+- GitHub은 `gh api`(REST)로만 씁니다. `gh pr` 같은 명령은 막혀 있습니다.
+
+2026-12-15에 확인한 것
+
+- 도구: Python 3.13.18, Node 22.23.5, git 2.43.0, uv 0.11.32, pip 24.0, pdftotext와 pdfinfo(poppler)가 있습니다. Ghostscript는 없습니다. `uv venv`로 가상 환경을 만들고 `uv pip install`로 패키지를 받을 수 있습니다.
+- 페이지 검사(각 폴더에서 실행)
+  - `midterm`: `python3 -X utf8 build.py --check` 통과. 끝 줄 `OK (check only): 300 questions, links book 678, deck 200, q 563, site 200, url 65`.
+  - `fig3d`: `node test_fig3d.js` 통과. 끝 줄 `ALL CHECKS PASSED`(304개).
+  - `dwa`: `python3 -X utf8 build.py`, `node test_dwa.js` 통과. 끝 줄 `ALL CHECKS PASSED`(810개).
+  - `depth`: `python3 -X utf8 build.py`, `node test_depth.js` 통과. 끝 줄 `ALL CHECKS PASSED`(463개).
+  - `site`: `python3 -X utf8 test_site.py` 실패. 끝 줄 `3012 of 84101 checks failed`. 원인은 git에 올리지 않는 파일입니다. PC 경로 때문에 난 실패는 없습니다.
+    - 슬라이드 그림(`.webp`) 2,981건: 원본은 `decks/img/`(예: `decks/img/team9/t01.webp`, `decks/img/covers.webp`)에, 사이트에 들어가는 사본은 `site/out/decks/`(예: `site/out/decks/team9/t01.webp`, `site/out/decks/covers.webp`)에 생깁니다.
+    - 실험실 파일 30건: `site/out/lab/`의 녹화 JSON 28개와 `mujoco.js`, `mujoco.wasm`입니다. 나머지 1건은 `publish_files.json`의 목록이 `site/out/`의 파일과 다르다는 지적입니다.
+    - 2026-12-22에 커밋 `9358c3e`에서 다시 돌렸습니다. 새로 받은 클론에서는 229건이 실패합니다. `python3 -X utf8 build_site.py`를 먼저 돌리면 94,208개가 모두 통과합니다. 이 빌드는 `publish_files.json`에서 이 기계에 없는 파일 200개(그림 198개와 `mujoco.js`, `mujoco.wasm`)를 뺍니다.
+  - 빌드가 다시 쓴 파일은 커밋하지 않습니다. 2026-12-15의 검사 뒤에는 `git status`가 깨끗했습니다. `build_site.py`를 돌린 뒤에는 `site/publish_files.json`이 바뀌어 있습니다. 검사가 끝나면 저장소 맨 위에서 `git checkout -- self-study/site/publish_files.json`으로 되돌립니다.
+- 수업 저장소: `/home/user/robotics`(HEAD `84266b6`, "manipulation - 2026-12-15")에 있습니다. `docs/학습과현장-1일차_추가 자료.pdf`(128쪽)도 있습니다. pdftotext와 pypdfium2 5.15.2가 33쪽의 글을 읽었습니다(첫 줄 "15.2 원뿔 안이면 붙어 있다: 그림").
+- MuJoCo: 가상 환경에 `mujoco` 4.1.0이 설치되고 import됩니다. 자유 낙하 공 하나를 100걸음 돌렸습니다. 그래서 4장 이후의 MuJoCo 예제는 여기서 돌릴 수 있습니다.
+- 브라우저: Chromium과 Playwright가 미리 깔려 있습니다(`/opt/pw-browsers`, `NODE_PATH=/opt/node-tools/node_modules`). `playwright install`은 하지 않습니다. 플래그가 없어도 WebGL2가 SwiftShader로 그려집니다(`--use-angle=swiftshader --enable-unsafe-swiftshader`도 같음). `dwa/dwa.html`을 1280 px로 열어 스크린숏을 찍었고 콘솔 오류는 없었습니다. 3차원 보기가 실제로 그려지는지는 보지 않았습니다.
+- artifact: `claude-artifacts`라는 도구는 없습니다. 대신 Artifact 도구가 있고, 그 `read`로 사이트(`6bb4fdba-0d78-4ee1-a976-0da73773178a`)를 읽었습니다. 판 `1796904411-4885`, 파일 416개, 계정 소유입니다. 이 도구에는 게시(publish)도 있으므로 규칙에 따라 읽기만 합니다.
+
+여기서 할 수 있는 일
+
+- `midterm`, `fig3d`, `dwa`, `depth`처럼 표준 라이브러리와 Node만 쓰는 페이지의 빌드와 검사. 2026-12-22부터는 사이트 전체의 빌드와 검사(`build_site.py`, `test_site.py`)도 됩니다.
+- 수업 저장소의 코드와 교안 PDF 읽기, 한글 코드의 영어 번역과 원본과의 출력 비교(스크래치 복사본에서), MuJoCo 예제 실행.
+- Chromium으로 페이지 스크린숏과 콘솔 오류 확인. `check_page.js`와 `check_site.js`는 2026-12-22부터 환경 변수 `BROWSER_EXE`로 브라우저를 고릅니다. 값이 없으면 PC의 Edge 경로를 씁니다. 여기서는 root로 돌기 때문에 Chromium에 `--no-sandbox`가 필요합니다. 그 플래그를 붙여 Chromium을 부르는 셸 스크립트를 `BROWSER_EXE`로 줍니다. 같은 날 이 방법으로 두 도구를 돌렸습니다.
+  - `check_page.js`: `depth/depth.html`의 네 화면 모두 오류가 없었습니다.
+  - `check_site.js`: 슬라이드 그림이 없는 클론에서는 통과하지 못합니다. `rank`와 교안 `est`를 보게 하니 실패가 89건이었고, 그 가운데 74건이 없는 그림 때문이었습니다. `ch12`를 보게 하면 썸네일을 확인하는 곳에서 오류로 멈춥니다.
+
+PC가 있어야 하는 일
+
+- 슬라이드 그림 다시 그리기: `gen_decks.py`는 교안 PDF가 모두 있어야 돕니다. 2026-12-22에 여기서 돌리니 수업 저장소에 없는 PDF 여덟 개의 이름을 출력하고 바로 멈췄습니다. Ghostscript도 PC의 경로(`C:/Program Files/gs`)에서만 찾습니다. 그림 폴더 `decks/img/`도 PC에만 있습니다. 같은 그림 198개는 게시된 사이트에 올라가 있습니다.
+- 사다리(guide)의 `make_ladder.py`, `verify.py`, `check_ladder.py`: 정답 풀이 파일과 `lessons/`가 PC에만 있습니다. `check_kakao.py`와 `trainer/gen_traces.py`는 PC의 `tmp/`를 읽습니다.
+- `edge-published/`와 비교하는 일, Windows 전용 환경(`gen_robotics.py --python`)이 필요한 일.
+- ROS 2와 GPU는 여기에도 없습니다. Docker는 명령만 깔려 있고 서버(daemon)가 돌고 있지 않습니다. 서버를 켤 수 있는지는 시험하지 않았습니다.
 
 ## 파일
 

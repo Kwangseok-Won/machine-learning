@@ -1,0 +1,60 @@
+code: class (code_ko)
+gains: k = 1.0, eta = 0.02, d0 = 0.4 m, speed limit 0.5 m/s
+
+[1] b08 again: 6000 steps of 0.01 s from [0. 1.]
+end [1.701884 1.      ], to goal 1.298116 m, to wall 0.198116 m
+|-grad U| at the end 6.883e-15
+U = 0.842553 (bowl) + 0.064900 (hill) = 0.907453; class potential() = 0.907453
+pull k(x_g - x) = [1.298116 0.      ], push = [-1.298116  0.      ], sum = [0. 0.]
+steps at the speed limit: 336 of 6000; first step below it: 336 (t = 3.36 s, x = 1.6800)
+first within 0.01 m of the end x: t = 3.40 s
+first within 0.001 m of the end x: t = 3.47 s
+first within 1e-06 m of the end x: t = 3.69 s
+
+[2] The balance on the line y = 1 (wall face x = 1.9, normal -x)
+ x      d      pull   push   net
+1.50  0.400  +1.500  -0.000  +1.500
+1.55  0.350  +1.450  -0.058  +1.392
+1.60  0.300  +1.400  -0.185  +1.215
+1.65  0.250  +1.350  -0.480  +0.870
+1.70  0.200  +1.300  -1.250  +0.050
+1.75  0.150  +1.250  -3.704  -2.454
+1.80  0.100  +1.200  -15.000  -13.800
+1.85  0.050  +1.150  -140.000  -138.850
+root of the x force: x* = 1.701884028, d* = 0.198115972 m
+pull 1.298116, push -1.298116; U* = 0.842553 + 0.064900 = 0.907453
+b08's end minus x*: -1.33e-15 m
+
+[3] Curvature at the stop (central differences of the class potential, h = 1e-4)
+Hessian [[27.087, 0.0], [0.0, 1.0]], eigenvalues [1.0, 27.087]
+formula along x: k + eta*(1/d^4 + 2(1/d - 1/d0)/d^3) = 27.0869; along y: k = 1.0
+both eigenvalues > 0: a minimum, not a saddle -> True
+explicit step bound h < 2/lambda_max = 0.0738 s; b08 uses 0.01 s (h*lambda = 0.271)
+
+[4] The same roll with other step lengths (60 s each)
+ period  steps   end x      end y     x range last 10 s   first |x-x*|<1mm
+ 0.10     600  1.673818  1.000000  0.050000 m          never
+ 0.08     750  1.677982  1.000000  0.040000 m          never
+ 0.07     857  1.701884  1.000000  0.000000 m          4.97 s
+ 0.05    1200  1.701884  1.000000  0.000000 m          3.45 s
+ 0.02    3000  1.701884  1.000000  0.000000 m          3.46 s
+ 0.01    6000  1.701884  1.000000  0.000000 m          3.47 s
+
+[5] Four starts of the deck's lab18a (path2 p75), b08's walk, 60 s
+start [0.0, 1.0]: end [1.702 1.   ], to goal 1.298 m, closest to a wall 0.198 m
+start [0.0, 2.3]: end [3. 1.], to goal 0.000 m, closest to a wall 0.213 m
+start [1.5, 2.2]: end [3. 1.], to goal 0.000 m, closest to a wall 0.219 m
+start [2.5, 0.0]: end [3. 1.], to goal 0.000 m, closest to a wall 0.581 m
+
+[6] Why 1/d0 is subtracted: jumps at d = d0 without it
+height jump 0.5*eta/d0^2 = 0.0625, force jump eta/d0^3 = 0.3125
+d = 0.39: hill 0.000041, push 0.008429
+d = 0.399: hill 0.000000, push 0.000787
+d = 0.4: hill 0.000000, push 0.000000
+
+[7] Free space: the speed limit makes the pull a cone beyond d* = v_max/k
+d* = 0.5 m
+x = [2.8 1. ], rho = 0.200: limit_speed(k(x_g - x)) = [0.2 0. ], -grad of quadratic-then-cone = [0.2 0. ], wall 0.800 m
+x = [2.6 1.3], rho = 0.500: limit_speed(k(x_g - x)) = [ 0.4 -0.3], -grad of quadratic-then-cone = [ 0.4 -0.3], wall 0.600 m
+x = [0.5 2.3], rho = 2.818: limit_speed(k(x_g - x)) = [ 0.443608 -0.230676], -grad of quadratic-then-cone = [ 0.443608 -0.230676], wall 0.781 m
+x = [-0.4  1. ], rho = 3.400: limit_speed(k(x_g - x)) = [0.5 0. ], -grad of quadratic-then-cone = [0.5 0. ], wall 1.523 m

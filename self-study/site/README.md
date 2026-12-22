@@ -11,18 +11,29 @@
 - `decks/interactive/`에서 `npm ci`, `npm run build`를 실행하면 `site/out/decks/figures.js`와 `site/out/editor.js`가 생성됩니다. 실습 코드는 브라우저 탭에서 편집합니다. 새로고침하기 전에 수정본을 복사해 두세요. 기존 3장 로컬 실행판은 `robotics/day2/page/`에서 Pyodide 파일을 준비하고 `python3 serve.py --no-browser --port 3000`으로 실행합니다.
 - 전체 빌드에는 `decks/README.md`의 교안 이미지와 `robotics/lab/README.md`의 MuJoCo 파일이 필요합니다. `decks/`에서 `python3 decks_site.py`를 실행한 다음 아래 사이트 빌드를 실행합니다. `decks/test_decks.py`는 `ROBOTICS_DOCS` 환경 변수로 교안 PDF 폴더를 지정할 수 있습니다. `site/publish_files.json`의 `from` 경로는 `site/` 기준입니다.
 
+위 절은 Codex가 2026-12-13에 쓴 것입니다. 2026-12-15에 이 브랜치와 합치면서(`SP/codex/MERGE.md`) 아래가 더해졌습니다.
+
+- 이 PC에서는 `python3` 대신 아래 "명령" 절의 `$PY`를 씁니다.
+- `pages.json`의 순서가 막대의 이전, 다음 단추가 따르는 읽는 순서입니다. 같은 묶음의 페이지는 붙여 두고, 새 페이지는 제 묶음 안에 넣습니다. `test_site.py`가 묶음이 흩어지지 않았는지와 모든 막대의 이전, 다음, 위로를 봅니다.
+- 슬라이드 줄의 3D 표지는 축소판 그림 아래, 쪽 번호 줄의 오른쪽 끝에 둡니다. `check_site.js`가 축소판을 교안 그림과 화소로 견주므로 그림 위에 무엇을 겹치면 그 검사가 실패합니다(`SP/decks/decks_site.py`의 `STRIP_CSS` 끝).
+- 묶음 파일 `out/decks/figures.js`와 `out/editor.js`는 `SP/decks/interactive`의 빌드 결과입니다. `package-lock.json`대로 `npm ci`를 한 뒤 `npm run build`가 같은 바이트를 냅니다(2026-12-15에 확인). 그림 묶음은 three 0.187.0을 묶어 쓰고, 13장의 3차원 보기(`SP/fig3d`)는 three 0.182.0을 CDN에서 받습니다. 둘은 서로 다른 페이지에 있습니다.
+- 편집기는 `pre.src`, `pre[data-lang]`, `figure.code`의 `pre`, 3장 로컬 실행판의 `textarea.src-edit`에 붙습니다. 출력 블록(`.snip [data-lang=text]`, `.out` 등)은 건너뜁니다. `build_site.py`는 `data-code-src`, `<pre data-lang=`, `<figure class="code">` 가운데 하나가 있는 페이지에만 `editor.js`를 겁니다.
+
 ## 파일
 
 | 파일 | 하는 일 |
 | --- | --- |
 | `pages.json` | 페이지마다 키, 제목, 짧은 이름, 원래 주소, 빌드 파일(`source`), 보조 파일 목록(`assets`), 사이트 경로, 묶음, 합류 여부(`joined`), 영어 낱말, 한 줄 설명. `separate`는 따로 남는 페이지(사다리), `link_only`는 링크만 거는 페이지입니다(2026-12-02부터 없음). 따로 서는 artifact가 없는 페이지(`ch8`, `ch9`, `ch10`, `team`, `detgrad`, `symbols`, `rank`)는 `url`에 사이트의 딥 링크(`<색인 주소>#<key>`)를 적습니다. `families`는 서로 이어 읽는 페이지의 묶음입니다(아래 "묶음 상자"). 원본을 고치지 않고 넣는 페이지가 쓰는 키 셋은 아래 "원본 그대로 넣는 페이지"에 있습니다. |
-| `nav.py` | 내비게이션 막대, 함께 보기 상자, 주 페이지의 페이지 목록, 묶음 상자, 안내 상자, 막대 지킴 스크립트, 테마 전달, 합류 스크립트, 딥 링크(deep link). 학습자가 읽는 낱말은 맨 위 `WORDS` 표에 있습니다. |
+| `nav.py` | 내비게이션 막대, 함께 보기 상자, 주 페이지의 페이지 목록, 묶음 상자, 안내 상자, 막대 지킴 스크립트, 테마 전달, 합류 스크립트, 딥 링크(deep link). 2026-12-15부터 막대에 이전, 위로, 다음 단추(`_page_controls()`: 페이지는 `pages.json`의 순서, 슬라이드 보기는 수업 색인의 교안 순서, 위로는 주 페이지의 `#site-pages`나 `#deck-<id>`)와 맨 위로 단추가 있고, 단원 링크(`a.snav-anchor`)의 스타일도 여기 있습니다. 학습자가 읽는 낱말은 맨 위 `WORDS` 표에 있습니다. |
 | `mdpage.py` | 학습자가 대화에서 저장한 Markdown 보고서를 linalg 페이지의 모양으로 바꾸는 변환기입니다. `SP/detgrad/build.py`, `SP/symbols/build.py`, `SP/rank/build.py`가 씁니다. `render(quote=...)`는 인용 블록을 그림 상자와 함께 보기 상자로 바꿉니다(`rank`). 다루지 못하는 꼴을 만나면 줄 번호와 함께 멈추고, 빌드는 고칠 곳을 `FIXES`에 적습니다. |
-| `anchors.py` | 모든 페이지의 절 앵커(id, 제목, 수준)를 `anchors.json`에 적습니다. 다른 스크립트가 쓰는 HTML 훑기 도우미도 여기 있습니다. |
+| `anchors.py` | 모든 페이지의 절 앵커(id, 제목, 수준)를 `anchors.json`에 적습니다. 다른 스크립트가 쓰는 HTML 훑기 도우미도 여기 있습니다. `link_units()`(2026-12-15부터)는 id가 있는 단원의 제목 뒤에 그 단원으로 가는 링크(`#`)를 답니다. `build_site.py`가 다른 것을 다 끼운 뒤에 부릅니다. |
 | `links.json`, `see_also.py` | 서로 다른 페이지의 절 사이를 잇는 "다른 페이지에서 함께 보기" 목록과 그 점검, 끼워 넣기. |
 | `kb_refs.py` | 우리 절 끝의 「바깥 참고: HB Robotics Knowledge Base」 상자. 데이터는 `SP/hbkb/links.json`이고, 점검과 끼워 넣기와 상자의 스타일(`CSS`)과 학습자가 읽는 낱말(`WORDS`)이 여기 있습니다. 아래 "바깥 참고 상자" 절을 봅니다. |
-| `build_site.py` | 주 페이지(늘)와 이름 준 페이지를 `out/`에 만들고, `out/site.json`과 `publish_files.json`을 씁니다. |
-| `test_site.py` | 정적 검사. 실험실 블록의 파일 이름 링크(`#code-<파일>`)가 코드 블록에 닿는지, 그 페이지에 접힌 코드 블록을 펴는 스크립트가 있는지도 봅니다. 바깥 참고 상자와, 모든 페이지와 슬라이드 보기의 막대에 `hbkb`가 있는지도 봅니다(검사 11). 마지막 줄이 `ALL CHECKS PASSED`입니다. |
+| `build_site.py` | 주 페이지(늘)와 이름 준 페이지를 `out/`에 만들고, `out/site.json`과 `publish_files.json`을 씁니다. 2026-12-15부터 미리 보기 파일(`out/preview.js`, `out/outside.json`, 합류한 페이지마다 `preview.json`)도 씁니다. |
+| `preview.py`, `preview.js` | 링크와 그림의 미리 보기(2026-12-15부터). `preview.py`는 공통 스크립트에 붙는 시작 코드, 학습자가 읽는 낱말(`WORDS`), 페이지와 바깥 주소와 교안의 미리 보기 데이터를 만듭니다. `preview.js`는 브라우저에서 도는 모듈이고, 낱말을 넣어 `out/preview.js`로 나갑니다. 아래 "미리 보기" 절을 봅니다. |
+| `test_preview.js` | `preview.js`의 순수한 부분(링크의 종류, 글 자르기, 차시 찾기, 축소판 자리, 그림 크기)을 Node로 보는 검사. 마지막 줄이 `ALL CHECKS PASSED`입니다. |
+| `check_preview/` | 미리 보기의 브라우저 검사(2026-12-22부터 저장소에 둠). Playwright로 `out/`을 띄웁니다. `hover.js`는 종류마다 링크와 그림을 골라 자리와 내용을 보고, `behave.js`는 언제 뜨고 사라지는지(키보드, 터치, 스크롤 포함), `edges.js`는 창의 가장자리, `stress.js`는 빠른 움직임, `domcheck.js`는 `preview.json`의 글을 브라우저가 읽은 글과, `realmouse.js`는 다른 출처의 frame 안에서 진짜 마우스 사건(Xvfb와 xdotool 필요)을 봅니다. `NODE_PATH`에 Playwright가 있어야 하고, `BROWSER_EXE`로 브라우저를, `OUT`으로 다른 `out/`(슬라이드 그림이 든 사본)을 줄 수 있습니다. 예: `node check_preview/hover.js <빈 스크래치 폴더> --pages=ch5,ch13`. |
+| `test_site.py` | 정적 검사. 실험실 블록의 파일 이름 링크(`#code-<파일>`)가 코드 블록에 닿는지, 그 페이지에 접힌 코드 블록을 펴는 스크립트가 있는지도 봅니다. 바깥 참고 상자와, 모든 페이지와 슬라이드 보기의 막대에 `hbkb`가 있는지도 봅니다(검사 11). 미리 보기의 시작 코드와 데이터 파일도 봅니다(검사 12). 마지막 줄이 `ALL CHECKS PASSED`입니다. |
 | `measure_toc.js`, `measure_land.js` | 누른 링크가 절의 제자리에 서는지 headless Edge로 재는 스크립트. `measure_toc.js`는 같은 페이지의 목차 링크(판 41), `measure_land.js`는 다른 페이지에서 절로 오는 링크와 `#앵커`를 붙인 새 열기(판 44, `--slow`는 느린 네트워크 흉내)를 잽니다. 마지막 줄이 `clicks <n>, misses <m>`, `landings <n>, misses <m>, missing <k>`입니다. `measure_land.js`는 어긋난 것이나 재지 못한 것(링크가 없거나 페이지가 오지 않음)이 있으면 종료 코드 1로 끝납니다. 둘이 재는 코드는 `nav.py`의 공통 스크립트입니다. |
 | `check_site.js` | `out/`의 사본을 http로 띄워 headless Edge로 보는 검사. 1280px와 400px, 밝은 테마와 어두운 테마에서 콘솔 오류, 가로 스크롤, 내비게이션, 수식(MathJax), 그림, 데모(`figure.demo`)와 페이지 위젯(`ACTIONS` 표)을 보고, 함께 보기와 내비게이션 링크를 하나씩 눌러 봅니다. 슬라이드 보기 몇 개(`--decks=id,id`)와, 이름 준 장 페이지의 슬라이드 줄과 슬라이드 링크도 봅니다. 줄의 수와 제목과 쪽 범위는 수업 색인 데이터와, 축소판은 교안 기록과 스프라이트 칸과 견주고, 링크를 눌러 슬라이드 보기가 그 쪽에서 멈추는지 확인합니다. 실험실 블록의 파일 이름 링크는 모두 눌러, 접혀 있던 코드 블록이 펴지는지 봅니다. 마지막 줄이 `ALL CHECKS PASSED`입니다. |
 | `out/` | 사이트 파일. `index.html`(주 페이지, 게시 뼈대 없음), `<key>/index.html`, 페이지의 그림, `lab/`(실험실 파일, 사이트에 한 번), `site.json`. |
@@ -36,6 +47,7 @@ $PY -X utf8 anchors.py                 # anchors.json (--outline이면 목차도
 $PY -X utf8 see_also.py                # links.json 점검, 마지막 줄이 OK
 $PY -X utf8 build_site.py [key ...]    # 주 페이지와 이름 준 페이지(없으면 합류한 페이지 모두)
 $PY -X utf8 test_site.py               # 마지막 줄이 ALL CHECKS PASSED
+node test_preview.js                   # 미리 보기 모듈의 순수한 부분, 마지막 줄이 ALL CHECKS PASSED
 node check_site.js <빈 스크래치 폴더> [key ...]   # 마지막 줄이 ALL CHECKS PASSED, 스크린숏과 report.json
 node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sample   # 슬라이드 보기를 고르고, 슬라이드 링크는 줄 하나만 누름
 ```
@@ -59,14 +71,16 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 
 판 43까지는 브라우저가 문서를 읽은 뒤 절로 가는 첫 이동이 부드러운 스크롤이었습니다. 그 사이에 보정 코드가 한 번에 건너뛰어도 애니메이션이 이어져서 절을 지나쳤습니다(2026-12-10 뷰어에서 5장에서 `hbkb#m-ch5`로 가는 링크가 한두 화면 아래에 섰습니다).
 
-## 페이지 목록 (2026-12-10, dwa의 site:join 뒤)
+## 페이지 목록 (2026-12-15, codex-1214의 codex:merge 뒤)
+
+표의 순서가 `pages.json`의 순서이고, 막대의 이전, 다음 단추가 이 순서를 따릅니다.
 
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `dwa` | `R/<장>/page`. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다 |
+| 장별 자습 | `ch1`, `ch2`, `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `dwa` | `R/<장>/page`. `ch1`과 `ch2`(2026-12-15 합류, Codex가 쓴 1장과 2장)는 `R/intro`의 `ch1.html`, `ch2.html`(빌드 없음, 보조 파일 `study.css`)입니다. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다 |
 | 팀프로젝트 | `team` | `R/team/page` |
-| 참고 자료 | `wiki`, `materials`, `hbkb` | `R/wiki`, `R/materials`, `SP/hbkb/page` (`hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
+| 참고 자료 | `glossary`, `wiki`, `materials`, `hbkb` | `R/glossary`, `R/wiki`, `R/materials`, `SP/hbkb/page` (`glossary`는 Codex가 쓴 용어집 `R/glossary/glossary.html`, 빌드 없음, 2026-12-15 합류. `hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
 | 연습 | `guide` (따로 있는 artifact), `trainer` | `SP/guide`, `SP/trainer` |
 | 시험 대비 | `midterm`, `midterm1`~`midterm5`, `exercise`, `exercise1`~`exercise3` | `SP/midterm/out`, `SP/exercise/page/out` (둘 다 문서 한 벌) |
@@ -86,6 +100,29 @@ HB Robotics Knowledge Base(https://wimblerobotics.github.io/, 영어로 쓴 ROS 
 - **끼워 넣기:** `build_site.py`가 `see_also.insert` 다음에 `kb_refs.insert`를 부릅니다. 상자는 출발 절마다 하나이고 그 절의 끝에 놓이며, 같은 절에 함께 보기 상자가 있으면 그 뒤에 옵니다. KB 링크는 모두 새 탭(`target="_blank" rel="noopener"`)으로 열리고, 상자 끝 줄은 KB가 바깥의 영어 글이라는 것과 `hbkb` 페이지의 그 장 읽기 지도(`#m-<key>`)로 가는 링크입니다. 페이지 원본에는 상자가 없습니다.
 - **점검:** `kb_refs.check`(빌드할 때와 `test_site.py` 검사 11)는 출발 페이지가 사이트에 들어왔는지, 앵커가 페이지 원본에 있는지, `kb`가 `SP/hbkb/kb_pages.json`(커밋된 KB 쪽 목록)에 있고 `url`과 `text`가 그 기록과 같은지, 같은 짝이 두 번 없는지, 글이 문구 규칙(`see_also.copy_problems`, `why`와 `note`는 합니다체 문장)을 지키는지 봅니다. 키트는 git이 무시하는 KB 사본 `SP/hbkb/web`을 읽지 않습니다. `test_site.py`는 사이트 파일에서 상자의 수가 페이지마다 `links.json`의 출발 절 수와 같은지, 상자가 앵커 뒤에 있는지, 링크의 순서와 주소도 봅니다.
 - **링크를 더하는 법:** 우리 절과 KB 글을 둘 다 끝까지 읽고 고릅니다. KB 글을 옮기거나 문단을 번역하지 않고, `why`는 우리 말의 요약으로 씁니다. 한국어 용어는 `SP/hbkb/terms.json`의 기준을 따릅니다. `SP/hbkb/tools/build_links.py`의 `LINKS`에 줄을 더하고(장별 읽기 지도는 `CHAPTERS`, 새 페이지는 `PAGE_ORDER`와 `SP/hbkb/work/our_sections.tsv`의 절 줄도), 같은 `made` 값으로 그 스크립트를 다시 돌려 `links.json`과 `links.md`를 쓴 뒤 `python kb_refs.py`(마지막 줄이 OK), `SP/hbkb/page`의 `build.py`와 `test_page.py`(읽기 지도의 상자 수가 바뀝니다), `build_site.py <그 페이지> hbkb`, `test_site.py`를 돌립니다.
+
+## 미리 보기 (2026-12-15부터)
+
+링크나 그림 위에 포인터를 잠시 두면 작은 상자가 그 대상을 미리 보여 줍니다(미리 보기, preview). 학습자의 말(2026-12-14)은 "하이퍼링크 또는 <Image />에 onmouseover 를 하면 적절히 preview하는 기능도 넣을 것"입니다. 상자의 자리는 Floating UI가 정합니다.
+
+- **무엇을 보이나:**
+  - 사이트의 다른 페이지로 가는 링크: 페이지 제목과 `pages.json`의 한 줄 설명.
+  - 절로 가는 링크(같은 페이지나 다른 페이지): 다른 페이지면 그 페이지의 제목, 절 제목, 첫 문장들(데이터는 360자, 화면은 220자까지, 문장 단위로 자름), 절에 그림이 있으면 첫 그림을 작게(높이 120px까지). 그림으로 가는 링크(13장의 그림 쌍)는 그 그림을 더 크게(220px까지) 설명 글과 함께 보입니다.
+  - 슬라이드로 가는 링크(`decks/<id>/index.html#p<N>`): 그림이 있는 교안이면 축소판, 교안 이름과 쪽 번호, 그 쪽이 든 차시, 그 쪽 글의 첫 네 줄(숫자뿐인 줄과 이미 보인 차시 제목은 뺌). 고친 글이 있는 교안(`est`, `path2`)은 고친 글을 씁니다. 슬라이드 줄의 축소판, 주 페이지의 슬라이드 찾기 결과, 보기의 찾기 결과도 이 꼴입니다.
+  - 교안으로 가는 링크(보기 페이지, 주 페이지의 `#deck-<id>`): 첫 쪽의 축소판, 교안 이름, 쪽 수, 수업 날짜.
+  - 바깥 주소: 호스트와 경로. 우리 기록이 있으면 제목과 한 줄 요약도 보입니다. 기록은 다섯 곳에서 옵니다. `hbkb` 페이지의 KB 목록, 출처 파일 넷(`R/ch11`, `R/ch13`, `R/team`, `SP/dwa`의 `sources.md`), 페이지의 자료 표(첫 칸이 "자료"이고 "무엇에 좋은가" 같은 칸이 있는 표: `detgrad`, `symbols`, `ch7`), 시험 대비 개요의 원고 표(권과 장마다 제목), 사이트 밖에 남은 페이지(사다리)의 `pages.json` 설명입니다. 링크 곁(같은 표 줄, 목록 항목, 문단)에 이미 적힌 제목과 요약은 되풀이하지 않습니다.
+  - 제 크기보다 작게 보이는 그림: 같은 그림을 크게, 캡션과 함께. 1.25배 넘게 커질 자리가 없으면 보이지 않습니다. 그래서 400px 화면에서는 거의 나오지 않습니다.
+- **미리 보기가 없는 곳:** 막대와 그 페이지 목록, 목차(`nav`, `wiki`와 `materials`의 `.shelf`, `linalg`의 `ol.map`), 단원 `#` 링크, 묶음 상자, 교안 카드, 보기의 슬라이드 그림과 차시 목록과 실습 목록, 단추와 그림 및 위젯의 조작부. 링크 글이 이미 대상의 제목인 링크(절 제목이나 짧은 이름, 페이지 이름, 교안 이름)와, 보기 안에서 제 교안으로 가는 링크도 없습니다. 더할 것이 없는 바깥 주소(링크 글이 주소 그대로)도 없습니다. 페이지가 스크립트로 채우는 빈 상자(위젯, 데모)로 가는 링크도 보일 글이 없어 뜨지 않습니다.
+- **움직임:** 포인터가 링크 위에서 300ms 쉬면 보이고, 떠나거나 Esc를 누르거나 링크를 누르면 사라집니다. 포인터가 움직여서 온 링크만 셉니다. 스크롤이나 새 페이지가 멈춰 있는 포인터 밑에 링크를 가져다 놓아도 뜨지 않습니다. 스크롤은 링크가 자리를 옮긴 때만 미리 보기를 끝냅니다. 위쪽 그림이 커지면서 브라우저가 자리를 지키려고 하는 스크롤은 해당하지 않습니다. 키보드 초점이 링크에 오면(`:focus-visible`) 보이고, 초점이 떠나면 사라집니다. 호버가 없는 기기(`any-hover: none`)는 모듈을 받지도 않고, 손가락은 어느 기기에서도 세지 않습니다. 그래서 길게 누르기에도 아무것도 뜨지 않습니다.
+- **자리와 모양:** 링크 아래, 자리가 없으면 위, 둘 다 없으면 옆입니다. 링크를 가리지 않고 창 밖으로 나가지 않습니다. 링크의 상자는 너비가 360px까지입니다. 낮은 창에서는 그림을 빼고 글을 보입니다. 찾기 결과처럼 긴 줄은 오른쪽 끝에 맞춰서 다음 줄들의 이름이 보입니다. 상자는 초점을 가져가지 않고 누르기를 막지 않습니다(`pointer-events: none`, `inert`). 동작 줄이기(reduced motion)를 켜면 나타나는 효과가 없습니다. 색은 막대의 색 변수를 따르므로 밝은 테마와 어두운 테마를 따라갑니다. 수식은 MathJax가 있는 페이지에서는 MathJax로, 없는 페이지에서는 TeX 표시 없는 글자로 보입니다. 상자가 떠 있는 동안 링크의 `title`은 떼어 두었다가 되돌립니다. 브라우저의 풍선과 겹치지 않게 하려는 것입니다. 그 글에 상자에 없는 낱말이 있으면 상자 끝에 한 줄로 보입니다. 슬라이드와 교안 링크의 `title`은 키트가 쓴 것이라 되풀이하지 않습니다.
+- **파일과 받는 때:**
+  - 공통 스크립트(`nav.py`의 `script()`) 끝에 3KB쯤의 시작 코드(`/*site-preview*/`)가 붙습니다. 모든 합류 페이지와 슬라이드 보기에 하나씩이고, 사다리(`guide`)에는 없습니다. 시작 코드는 처음으로 포인터가 링크나 그림 위에서 움직이거나 키보드 초점이 링크에 올 때 `out/preview.js`(약 34KB)를 받습니다.
+  - `preview.js`는 Floating UI의 두 파일(`@floating-ui/core`와 `@floating-ui/dom` 1.8.0의 UMD 빌드, 모두 23KB)을 cdn.jsdelivr.net에서 고정 판과 SRI(sha384)로 받습니다. 판을 바꾸려면 `preview.js`의 `FLOATING`에서 주소와 해시를 함께 바꿉니다. 받지 못하면 미리 보기만 없고 링크는 그대로 씁니다.
+  - 데이터는 처음 필요할 때 받아 둡니다. 페이지마다 `out/<페이지>/preview.json`(링크가 걸린 앵커마다 제목, 첫 문장, 첫 그림. 주 페이지는 `out/preview.json`), 바깥 주소는 `out/outside.json`, 교안은 `out/decks/preview.json`(교안마다 이름, 쪽 수, 날짜, 축소판 자리, 차시)과 `out/decks/preview-<묶음>.json`(묶음 A~K의 교안마다 쪽의 첫 줄들)입니다. 페이지 데이터는 `build_site.py`가, 교안 데이터는 `SP/decks/decks_site.py`가 `preview.py`로 씁니다. 교안이 바뀌면 `decks_site.py`, 그다음 `build_site.py` 순서로 돌립니다.
+  - 글은 `preview.py`가 페이지의 HTML에서 뽑습니다. 코드와 출력, 표, 접힌 글, 상자(함께 보기, 바깥 참고, 실험실 블록), 코드 블록의 이름표, 각주 표시는 뺍니다. 문장으로 끝나지 않는 덩어리(목록 항목, 칸) 사이에는 가운뎃점을 넣습니다. 위 첨자와 아래 첨자는 글자로 옮깁니다(x₁, e^(zᵢ)). 빼는 태그와 클래스는 `SKIP_TAGS`, `SKIP_CLASSES`에 있습니다. 새 페이지의 미리 보기에 군더더기가 보이면 여기에 그 클래스를 더합니다. `python preview.py <key>`는 그 페이지의 데이터를 보여 줍니다.
+  - 학습자가 읽는 낱말(쪽 번호의 꼴 등)은 `preview.py`의 `WORDS`에 있고, `out/preview.js`를 쓸 때 `/*WORDS*/` 자리에 들어갑니다. `preview.js` 원본에는 한국어가 없습니다.
+- **끄는 법:** 요소에 `data-no-preview` 속성을 달면 그 요소와 그 안의 링크와 그림에는 미리 보기가 없습니다. 예: `<figure data-no-preview>`, `<a href="..." data-no-preview>`. 페이지 원본에 달면 됩니다.
+- **검사:** `test_site.py` 검사 12는 모든 페이지와 보기에 시작 코드가 한 번씩 있는지, 사다리에는 없는지, `out/preview.js`가 `preview.py`가 만드는 것과 같은지, Floating UI가 고정 판과 sha384로 걸렸는지, 미리 보기 파일이 모두 올바르고 있는 앵커와 그림만 가리키는지, 잘린 수식이 없는지, 글을 뽑는 규칙이 작은 보기에서 맞는지 봅니다. `node test_preview.js`는 모듈의 순수한 부분을 봅니다. 브라우저에서 포인터와 키보드로 본 검사는 `STATE.md`의 "site:preview" 절에 있습니다.
 
 ## 원본 그대로 넣는 페이지
 
@@ -139,7 +176,7 @@ HB Robotics Knowledge Base(https://wimblerobotics.github.io/, 영어로 쓴 ROS 
 
 1. `get_artifact`로 사이트(slug `6bb4fdba-0d78-4ee1-a976-0da73773178a`)의 지금 판 id를 읽고, `list_files`로 올라가 있는 파일과 sha256을 봅니다.
 2. 보내는 HTML 파일은 모두 끝까지 읽습니다(`out/index.html`도 포함). 바뀐 페이지는 게시본과의 차이를 모두 읽습니다. 게시본은 `read_file`에 `paths`를 주면 스크래치 폴더에 파일로 저장되어, 내용을 화면에 쏟지 않고 비교할 수 있습니다.
-3. `publish_files`에 `slug`, `base_version`(지금 판 id)과 `files`를 줍니다. `files`에는 `index.html`과 이번에 더하거나 바뀐 파일만 `{as: <게시 경로>, path: <out 아래의 절대 경로>}`로 넣습니다. 넣지 않은 파일은 그대로 남습니다. `title`, `icon`, `contract`는 넘기지 않고 `mode`도 주지 않습니다. `slug` 없이 부르면 artifact가 하나 더 생기므로 그렇게 부르지 않습니다.
+3. `publish_files`에 `slug`, `base_version`(지금 판 id)과 `files`를 줍니다. `files`에는 `index.html`과 이번에 더하거나 바뀐 파일만 `{as: <게시 경로>, path: <out 아래의 절대 경로>}`로 넣습니다. `publish_files.json`의 `from`은 2026-12-15부터 `site/`에서 본 상대 경로(`out/...`)이므로, 절대 경로는 `site/` 폴더에 `from`을 붙여 만듭니다. 넣지 않은 파일은 그대로 남습니다. `title`, `icon`, `contract`는 넘기지 않고 `mode`도 주지 않습니다. `slug` 없이 부르면 artifact가 하나 더 생기므로 그렇게 부르지 않습니다.
 4. **`out/index.html`은 문서 한 벌이어야 합니다.** 이 서버는 파일을 그대로 올립니다. 예전 Artifact 도구는 주 페이지 앞뒤에 doctype, charset과 viewport meta, 작은 기본 스타일을 붙여 주었고, 그래서 `out/index.html`은 `<title>`로 시작하는 조각이었습니다. 2026-12-02부터 `build_site.py`가 그 뼈대(`MAIN_SKELETON`, 판 30의 게시본에서 읽은 바이트 그대로)를 직접 붙여 씁니다. `test_site.py`가 주 페이지가 뼈대 안에 있는지 봅니다. 그 전에 만든 `out/index.html`(`<title>`로 시작)을 게시하면 charset과 viewport가 없는 페이지가 올라가므로, 게시 전에 `build_site.py index`를 한 번 돌립니다.
 5. 게시한 뒤 보낸 파일 몇 개를 `read_file`로 받아 `out/`과 바이트가 같은지 보고, 판 id를 `R/published.json`과 `STATE.md`에 적습니다.
 

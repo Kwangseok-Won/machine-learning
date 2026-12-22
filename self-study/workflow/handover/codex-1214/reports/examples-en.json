@@ -1,0 +1,113 @@
+{
+ "summary": "Stage examples:en is done. All 239 slide code examples in SP/decks/examples.json are now conventional English. 216 had Korean and were translated. Of the 23 without Korean, 22 are unchanged; mujoco p13 changes only its circled markers ④⑤ to (4)(5), as the rewrites write them. Hangul remains only in ros2 p38: the test strings \"배터리감시\" and \"배터리\", which the rewrite b09_name_rule.py keeps too.\n\nWhere a course file exists, the lines come from its EN rewrite in robotics/en (same names, comments and printed strings). Other lines follow the same rules (glossary, PEP 8, ①→(1), →/←→->/<-, …→..., ° → deg). Structure, line order and language follow the slide.\n\nEach example now has a \"source\" field: kind (excerpt / adapted / slide), course_files (course repo at 5a0a40f), rewrites (null where no rewrite exists), translated (the English code differs from the slide's), same_as, and fix. 227 examples have course files and 12 are slide-only.\n\nFive extraction errors were fixed to match the slide:\n- basics1 p23: the missing tick line \"next_tick += PERIOD\". Without it, the Korean original reports all ten ticks as missed.\n- urdf p62, p73 and p97 (= urdf28 p37): missing comment lines.\n\nA cross-check against codex/inventory.json moved ros2 p112 to src/05-ros2-basics/README.md, which holds the same two commands.\n\nThe viewer now shows one Korean line above each code example, under the summary and above the editor buttons. It says the code is the English version of the slide's code and where the class original is (slide page; course file). This is done in decks_site.py (WORDS example_note*, in SENTENCES; CSS .dk-code-note; example_note()). The build stops on an example without \"source\". editor.js is unchanged, so its labels stay as they are and \"원본 보기\" shows the unedited English code.\n\nChecks:\n- Build check: 0 problems.\n- Syntax: all Python, XML and shell examples pass in both versions.\n- Run alone: 43 examples print the same numbers in both versions.\n- Run inside the course file: 85 print the same numbers. 14 stop at the same place with the same error type. The 2 that differ are explained.\n- Renaming check: no Korean name maps to two English names.\n- Headless Edge on scratch preview viewers: all checks pass.\n\nThe report is SP/codex/examples.md (Korean, with a 239-row source map). site/out was not touched.",
+ "counts": {
+  "examples": 239,
+  "decks": 13,
+  "translated": 217,
+  "translated_korean": 216,
+  "symbols_only": 1,
+  "unchanged": 22,
+  "hangul_left": 1,
+  "kind_adapted": 188,
+  "kind_excerpt": 39,
+  "kind_slide": 12,
+  "with_one_course_file": 223,
+  "with_two_course_files": 4,
+  "without_course_file": 12,
+  "null_rewrites": 16,
+  "same_as": 23,
+  "extraction_fixes": 5,
+  "python": 195,
+  "xml": 24,
+  "shell": 19,
+  "text": 1,
+  "note_translated_with_file": 209,
+  "note_translated_slide_only": 8,
+  "note_unchanged_with_file": 18,
+  "note_unchanged_slide_only": 4,
+  "alone_runs_same_numbers": 43,
+  "alone_runs_same_stop": 151,
+  "alone_not_run": 1,
+  "context_runs": 101,
+  "context_same_numbers": 85,
+  "context_same_stop": 14,
+  "context_explained_differences": 2,
+  "context_not_run_chapter2": 14
+ },
+ "tests": [
+  {
+   "name": "scratch tools/build.py (all 239; Hangul left, ast, names vs rewrite, src= given)",
+   "result": "0 problems; 151 name pairings, 3 presence checks, 23 same_as; Hangul only in ros2 p38 (intended)"
+  },
+  {
+   "name": "tools/write_examples.py --check (examples.json equals final.json + source)",
+   "result": "same as the file"
+  },
+  {
+   "name": "ast parse, Python examples, Korean and English",
+   "result": "195 of 195 parse in both"
+  },
+  {
+   "name": "XML parse inside a wrapper, both versions (tags, element count, attribute names)",
+   "result": "24 same: 21 parse identically; urdf p53, p95, urdf28 p33 fail identically (xacro: prefix without namespace)"
+  },
+  {
+   "name": "bash -n on shell examples, both versions",
+   "result": "19 same (team1 p15 fails in both because of the <repository URL> placeholder)"
+  },
+  {
+   "name": "alone runs in RENV (Python 3.14.10, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, mujoco 4.0.1), each version in an empty folder",
+   "result": "194 run: 43 same numbers, 151 same line and exception type (143 NameError, 3 SyntaxError, 5 ModuleNotFoundError); mujoco p7 not run (viewer window)"
+  },
+  {
+   "name": "context runs (course file at 5a0a40f then the Korean fragment; rewrite then the English fragment); chapter 7 in WSL",
+   "result": "101 run: 85 same numbers (69 Windows, 16 WSL), 14 same stop; basics1 p23 differs as expected (missing tick line); mujoco p26 both stop at line 7 (slide name vs file name); 14 chapter-2 not run (no rewrites)"
+  },
+  {
+   "name": "renaming check tools/bijection.py (195 Python)",
+   "result": "0 Korean names mapped to two English names; 14 two-to-one cases all attribute/variable pairs; 4 unequal token counts explained"
+  },
+  {
+   "name": "cross-check with codex/inventory.json",
+   "result": "16 differences: 14 slides name the file chosen here; basics1 p61 names both files; ros2 p112 changed to README.md"
+  },
+  {
+   "name": "headless Edge tools/look_editor.js on scratch preview viewers (mujoco p21 at 1280 and 400 px, light and dark; 4 decks)",
+   "result": "ALL CHECKS PASSED: note above the editor buttons, 코드 편집 opens English code, no Hangul, no horizontal scroll, no console errors, 95 notes for 95 examples"
+  },
+  {
+   "name": "test_decks.check_viewers on the preview (basics1, mujoco, team3, urdf) + check_copy",
+   "result": "no editable-example failure; 18 failures are only because the preview has 4 decks; the 4 note sentences pass copy_problems"
+  },
+  {
+   "name": "test_decks.py on the current SP/site/out (not rebuilt)",
+   "result": "237 of 39,959 fail: 217 editable example (stale viewers, this stage), 20 3D model (figures.json of another stage)"
+  },
+  {
+   "name": "ruff check decks/decks_site.py (project rules; and --ignore E501 --ignore RUF100)",
+   "result": "All checks passed"
+  }
+ ],
+ "issues": [
+  "Chapters 5 and 6 (ros2 39, urdf 42, urdf28 6) were not run inside their course files. They need ROS 2 in the container and nodes that spin forever. 11 of them run alone with the same numbers; the rest were checked by the renaming check only.",
+  "The 15 chapter-2 examples (basics1 p43 to p63) have no EN rewrite: robotics/en/02-frames-rotations has only b20_frames_plot.py and rotation_tools.py. Their English names were chosen here (cup_room, robot_room, rot2d, transform, T_room_robot, ...). If a rewrite of these files is made later, these examples must be updated to match it.",
+  "The team deck examples (team1 p15, team3 p12 to p14, team4 p15) are slide-only. team3 p13 and p14 test a judge module that is not in the course repository.",
+  "editor.js labels were left unchanged (원본 보기 means the unedited English code). The note line above the editor says where the class original is."
+ ],
+ "notes_for_main": [
+  "site:join or site:preview must rebuild the deck viewers of all 13 decks with examples, since decks_site.py and examples.json changed, then run test_decks.py. Until then its check_viewers fails on 217 examples (stale site/out).",
+  "examples.json schema: every example now has source {kind, course_files, rewrites, translated, same_as?, fix?}. decks_site.example_note() raises SystemExit on an example without source, so any new example must carry it (described in SP/codex/examples.md, section 3).",
+  "The Korean originals stay in git: decks/examples.json at 66b75dc (from Codex e0f6159). Scratch copy: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/examples-en/examples.ko.json.",
+  "codex/inventory.py matches example code line by line against the Korean course files. A rerun would now map almost nothing, so use examples.json source instead. inventory.json still describes Codex's Korean version.",
+  "The tools and the hand-written overrides (overrides/<deck>.txt, the only manual input) are in the scratch folder above. Scratch can be cleared; copy them if they should be kept. build.py and bijection.py there now read examples.ko.json.",
+  "Not mine, seen while working: SP/robotics/en/05-ros2-basics/__pycache__ and extra/__pycache__ exist. scratchpad/ch7/wsl_site from an earlier stage is stripped (numpy.random missing); this stage built its own Linux wheels in its scratch wsl_site.",
+  "The 20 failing '3D model' checks in test_decks.py come from figures.json changed by another stage. They also need the viewer rebuild."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/decks/examples.json",
+  "C:/opt/sesac/machine-learning-self-study/self-study/decks/decks_site.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/examples.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/examples-en.md",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/examples-en"
+ ]
+}

@@ -52,7 +52,7 @@ def RRT(start, goal, segment_in_collision, q_min, q_max, rng, step: float = 0.2,
     (the path or None, the tree's points, the parent indices, the iteration count or, for RRT*, the best length after each iteration)."""
     goal = np.asarray(goal, float)
     points, parent, cost = [np.asarray(start, float)], [None], [0.0]
-    goal_indices, record = [], []
+    goal_indices, history = [], []
     for iteration in range(1, max_iter + 1):
         # Now and then (a goal_bias share of the draws) take the goal itself, to pull the tree toward the goal
         sample = goal if rng.random() < goal_bias else rng.uniform(q_min, q_max)
@@ -82,11 +82,11 @@ def RRT(start, goal, segment_in_collision, q_min, q_max, rng, step: float = 0.2,
                 points.append(goal)
                 parent.append(new_index)
                 return reconstruct_path(points, parent, len(points) - 1), np.array(points), parent, iteration
-        record.append(min((cost[k] for k in goal_indices), default=np.inf))
+        history.append(min((cost[k] for k in goal_indices), default=np.inf))
     if not goal_indices:
         return None, np.array(points), parent, max_iter
     best = min(goal_indices, key=lambda k: cost[k])
-    return reconstruct_path(points, parent, best), np.array(points), parent, record
+    return reconstruct_path(points, parent, best), np.array(points), parent, history
 
 
 def subtree(parent: list, root: int) -> list[int]:

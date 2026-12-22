@@ -3,21 +3,21 @@
 <p class="lede"><code>dwa()</code>는 한 번 부를 때 명령 하나를 냅니다. 로봇은 그 명령을 한 주기 동안 내고, 다음 주기에 다시 부릅니다. 명령이 바뀌면 지금 속도가 바뀌고, 창도 새 지금 속도 둘레로 옮겨 갑니다. 80쪽의 "자주 (1초에 10~20번)"가 이 닫힌 고리(closed loop)입니다.</p>
 <p>수업 코드에는 81쪽 장면을 목표까지 달리는 파일이 없습니다. 그래서 이 페이지는 <code>b10_dwa_vs_pp.py</code>가 DWA를 부르는 방식을 81쪽 장면에 그대로 썼습니다(25~41줄).</p>
 <ul>
-  <li>0.01초마다 자세를 <code>유니사이클_걸음</code>으로 옮깁니다. 이 함수는 원호를 따라 정확히 옮깁니다(<code>이동도구.py</code> 24~33줄).</li>
+  <li>0.01초마다 자세를 <code>unicycle_step</code>으로 옮깁니다. 이 함수는 원호를 따라 정확히 옮깁니다(<code>motion_tools.py</code> 25~34줄).</li>
   <li>0.1초마다, 곧 10걸음마다 <code>dwa()</code>를 부릅니다. 지금 속도로는 직전에 낸 명령을 넘깁니다. 바퀴가 명령대로 곧바로 따라간다고 보는 셈입니다.</li>
   <li>걸음마다 목표까지 거리를 재고, 0.1 m 안에 들어오면 멈춥니다.</li>
   <li>처음 속도는 81쪽처럼 (0.4, 0.0)입니다. <code>b10</code>은 목표점으로 1 m 앞의 경로 점을 넘기지만, 여기서는 81쪽의 목표점 ({{scene.goal.0|.1f}}, {{scene.goal.1|.0f}})을 그대로 넘깁니다.</li>
 </ul>
 
 <details class="code">
-  <summary>코드 보기: b10_dwa_vs_pp.py 22~42줄, 이동도구.py 24~33줄</summary>
+  <summary>코드 보기: b10_dwa_vs_pp.py 22~42줄, motion_tools.py 25~34줄</summary>
   <div class="snip">
     <span class="snip-label"><span class="fname">b10_dwa_vs_pp.py</span><span>22~42줄: 0.01초 걸음과 0.1초 주기</span></span>
     <pre><code>{{code:b10:22-42}}</code></pre>
   </div>
   <div class="snip">
-    <span class="snip-label"><span class="fname">이동도구.py</span><span>24~33줄: 정확한 원호로 한 걸음</span></span>
-    <pre><code>{{code:step:24-33}}</code></pre>
+    <span class="snip-label"><span class="fname">motion_tools.py</span><span>25~34줄: 정확한 원호로 한 걸음</span></span>
+    <pre><code>{{code:step:25-34}}</code></pre>
   </div>
 </details>
 
@@ -88,7 +88,7 @@
 
 <div class="box note">
   <strong>움직이는 장애물: 85쪽과 96쪽</strong>
-  <p>이 고리의 기둥은 멈춰 있습니다. 85쪽의 <code>b10_dwa_vs_pp.py</code>는 길 위의 상자와, x 5 m에서 길을 가로질러 오가는 사람이 있는 길을 순수 추종(pure pursuit)과 DWA로 11번씩 달립니다. 이 페이지가 수업 코드로 다시 돌린 출력에서 결과 두 줄은 96쪽과 같습니다. 마지막 줄은 그림 파일을 저장했다는 줄입니다.</p>
+  <p>이 고리의 기둥은 멈춰 있습니다. 85쪽의 <code>b10_dwa_vs_pp.py</code>는 길 위의 상자와, x 5 m에서 길을 가로질러 오가는 사람이 있는 길을 순수 추종(pure pursuit)과 DWA로 11번씩 달립니다. 이 페이지가 영문판으로 다시 돌린 출력입니다. 96쪽은 수업 코드가 한국어로 찍은 줄을 싣고, 결과 두 줄의 수는 96쪽과 같습니다. 마지막 줄은 그림 파일을 저장했다는 줄입니다.</p>
   <pre class="out"><code>{{printed:b10}}</code></pre>
   <p>DWA가 부딪힌 1번은 로봇이 사람 앞에서 선 판입니다. 출력의 속도는 가장 깊이 겹친 순간의 속도입니다. 사람이 길 한가운데를 {{b10_hit.t_pass|.0f}}초에 지나는 이 판을 따로 따라가 보면, {{b10_hit.blocked_first_t|.2f}}초에 남은 후보가 없어진 <code>dwa()</code>가 (0, 0)을 돌려주어 로봇이 x {{b10_hit.stop_pose.0|.2f}} m에서 섰습니다. <code>b10</code>은 <code>dwa()</code>가 돌려준 명령을 바로 속도로 쓰므로, 로봇은 {{b10_hit.v_at_block|.3f}} m/s에서 한 번에 0이 되었습니다. 가속 한계로는 0.1초 안에 {{b10_hit.window_low_at_block|.3f}} m/s까지만 줄일 수 있으니, <a href="#score">5절</a>에서 본 창 밖의 (0, 0)입니다. 그 뒤 {{b10_hit.first_contact_t|.2f}}초에 다가온 사람이 몸에 닿았고, 가장 깊이 겹친 때는 {{b10_hit.deepest_t|.2f}}초입니다. 겹쳐 있는 동안 로봇은 줄곧 서 있었습니다. <code>dwa()</code>는 1.5초를 굴리는 동안 장애물 점이 그 자리에 있다고 봅니다. 85쪽은 이것을 정적 가정이라고 부릅니다. 사람이 다가오는 쪽으로 미리 비키지 못하고, 이 코드에는 후진 후보도 없습니다(원고 14.5절).</p>
 </div>

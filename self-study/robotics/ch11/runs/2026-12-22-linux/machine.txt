@@ -1,0 +1,35 @@
+Machine of the runs in this folder (2026-12-22, a cloud VM; not the learner's PC)
+date (UTC): 2026-12-22 02:16 (A and B), 03:50 to 05:30 (the independent review: A and B again, C, D and the checks)
+os: Linux 6.18.44 x86_64, Ubuntu 24.04.5 LTS, glibc 2.39
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, AVX-512: yes
+python: 3.14.6
+numpy: 2.5.5 | scipy: 1.18.1 | mujoco: 4.0.1 | matplotlib: 3.11.2
+numpy SIMD found at start: X86_V3, X86_V4, AVX512_ICL, AVX512_SPR
+numpy BLAS: scipy-openblas 0.3.34.237.2
+OpenGL: no EGL or OSMesa library, so b02_room_render.py stops before it saves room.png
+
+The four settings (on the page: 첫째, 둘째, 셋째 and 넷째 설정). Code, seeds and package versions are the same in all.
+A: as NumPy starts on this machine. exp, log, tan and arctan2 of 64-bit numbers come from its own AVX-512 versions
+B: NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR". NumPy then takes these four from the C library (glibc),
+   as it does in every setting for sin and cos (numpy_and_c_library.txt)
+C: Python 3.14.6 and the packages for arm64 Linux, run by the emulator QEMU 8.2.2 (setup_arm64.sh, run_setting.sh)
+D: B with np.sin and np.cos from the C runtime of Windows (run_with.py, windows_math.py): ucrtbase.dll
+   10.0.26100.4654 for x64, SHA-256 3239227d27667ba20d10a880751924e5719de0078f9fce232d149d383f7681f6, taken out of the
+   conda-forge package ucrt 10.0.26100.0 (win-64). The DLL is Microsoft's and is not kept here
+A, B and C were also run with the versions that the manuscript names (Python 3.12, NumPy 2.5.4, MuJoCo 3.17.0; for C:
+setup_arm64.sh <folder> 3.12.13 2.5.4 3.17.0). The nine scripts whose numbers differ printed the same texts.
+
+What is in the folder. <v3c11> is a scratch copy of R/en/slam12/build-src/vol3/v3c11: the class code is never run in place.
+compare.txt: run_all.sh (A, B), run_setting.sh (C, D), then compare.py. A/, B/, C/ and D/ hold the texts that differ from the PC's
+changes.txt: bash changes.sh <python> <arm64 python> <ucrtbase.dll> <scratch>. One change at a time: a function, two rays, the map
+moved_start.txt: bash moved_start.sh ... 2.7623 1.5077 and 2.7391 1.4886. The lap starts a centimeter away
+rays_and_cells.txt: python run_with.py rays_and_cells.py save <file> in <v3c11> in every setting, then rays_and_cells.py compare
+one_ray.txt: python one_ray.py with the x86-64 and with the arm64 Python
+numpy_and_c_library.txt: python numpy_and_c_library.py in A and, with the DLL, in B
+npz_as_windows.txt: python npz_as_windows.py on the drive logs of A, B, D, and D with OPENBLAS_CORETYPE=Haswell (Zen gives the same file)
+icp_limit.txt: python run_with.py icp_limit.py in <v3c11> (the same text in A, B and D)
+wrong_places.txt: python run_with.py wrong_places.py in <v3c11> in setting D, which prints the PC's numbers
+ufunc_bits.txt: python ufunc_bits.py save for run A and for run B on this machine, then compare
+probes.txt: python probes.py <v3c11> (the same text in run A and run B)
+drive_log_diff.txt: python drive_log_diff.py <drive_log.npz of run A> <drive_log.npz of run B> (SHA-256 928cacfb6cb1... and d6701b27f690...)
+b11_coretypes.txt: bash b11_coretypes.sh <python> <v3c11> (18 runs, the same line in all)

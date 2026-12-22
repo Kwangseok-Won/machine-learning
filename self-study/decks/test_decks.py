@@ -71,10 +71,14 @@ OUT = decks_site.OUT
 sys.path.insert(0, str(SP / "site"))
 import see_also  # noqa: E402
 
-DOCS = Path(os.environ.get("ROBOTICS_DOCS", "C:/opt/sesac/robotics/docs"))
 COURSE_INDEX = SP / "robotics" / "course-index"
 sys.path.insert(0, str(COURSE_INDEX))
 import gen_data  # noqa: E402  (DECKS and EXCLUDED_PDFS; importing it runs nothing)
+
+DOCS = Path(os.environ["ROBOTICS_DOCS"]) if os.environ.get("ROBOTICS_DOCS") else gen_data.DOCS
+# What this machine lacks: PDFs (see gen_data.MISSING_PDFS) and, in a cloud session, the pictures (decks_site.IMG).
+# The records stand in for both, and the last line of the test names how many.
+ABSENT = {"pdf": [], "picture": 0}
 
 FAILS: list[str] = []
 COUNT = {"n": 0}
@@ -130,8 +134,8 @@ def check_records(index: dict, records: dict) -> None:
     listed = [d["id"] for d in index["decks"]]
     excluded = set(gen_data.EXCLUDED_PDFS)
     in_docs = sorted(d["file"] for d in index["decks"] if d.get("root", "robotics") == "robotics")
-    ok(sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in excluded) == in_docs,
-       "the PDFs in docs (without gen_data.EXCLUDED_PDFS) and the course index decks differ")
+    on_disk = {p.name for p in DOCS.glob("*.pdf") if p.name not in excluded}
+    ok(not on_disk - set(in_docs), f"PDFs in docs that are neither a deck nor in gen_data.EXCLUDED_PDFS: {sorted(on_disk - set(in_docs))}")
     ok({d.get("root", "robotics") for d in index["decks"]} <= set(gen_data.ROOTS), "a deck of an unknown root")
     ok([(d["id"], d["file"], d["pages"]) for d in gen_data.DECKS] == [(d["id"], d["file"], d["pages"]) for d in index["decks"]],
        "data.json does not follow gen_data.DECKS; run gen_data.py")
@@ -147,10 +151,15 @@ def check_records(index: dict, records: dict) -> None:
         ok(record["file"] == deck["file"], f"{rid}: file {record['file']}")
         ok(bool(record.get("text_only")) == bool(deck.get("text_only")), f"{rid}: text_only differs between the record and the course index")
         if record.get("text_only"):
-            ok(record["folder"] == pdf.parent.as_posix(), f"{rid}: the record's folder {record['folder']} is not {pdf.parent.as_posix()}")
-        ok(pdf.stat().st_size == record["size"], f"{rid}: the PDF size changed; run gen_decks.py")
-        ok(hashlib.sha256(pdf.read_bytes()).hexdigest() == record["sha256"], f"{rid}: the PDF changed; run gen_decks.py")
-        count = pdf_page_count(pdf)
+            home = gen_data.PC_ROOTS[deck.get("root", "robotics")].replace("\\", "/")
+            ok(record["folder"] == home, f"{rid}: the record's folder {record['folder']} is not {home}")
+        if pdf.exists():
+            ok(pdf.stat().st_size == record["size"], f"{rid}: the PDF size changed; run gen_decks.py")
+            ok(hashlib.sha256(pdf.read_bytes()).hexdigest() == record["sha256"], f"{rid}: the PDF changed; run gen_decks.py")
+            count = pdf_page_count(pdf)
+        else:
+            ABSENT["pdf"].append(rid)
+            count = record["page_count"]
         ok(count == record["page_count"] == len(record["pages"]) == deck["pages"],
            f"{rid}: pdftotext counts {count} pages, the record {record['page_count']} ({len(record['pages'])}), the index {deck['pages']}")
         ok([p["n"] for p in record["pages"]] == list(range(1, record["page_count"] + 1)), f"{rid}: page numbers out of order")
@@ -172,7 +181,10 @@ def check_images(rid: str, record: dict) -> None:
             for folder in (HERE / "img" / rid, OUT / "decks" / rid):
                 f = folder / item["file"]
                 if not f.exists():
-                    ok(False, f"{rid}: {f} missing")
+                    if decks_site.HAVE_PICTURES:
+                        ok(False, f"{rid}: {f} missing")
+                    else:
+                        ABSENT["picture"] += 1
                     continue
                 data = f.read_bytes()
                 ok(len(data) == item["bytes"] and hashlib.sha256(data).hexdigest() == item["sha256"], f"{rid}: {f} is not the recorded file")
@@ -415,9 +427,12 @@ def check_search(records: dict) -> None:
         check_overlay(json.loads(out_bytes), fixed, "out/decks/search.json")
         ok(out_bytes.endswith(b"\r\n") == data_bytes.endswith(b"\r\n") and out_bytes.count(b"\n") == data_bytes.count(b"\n"),
            "out/decks/search.json is not written in the spelling of data/search.json")
-    ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
     covers = json.loads((HERE / "data" / "covers.json").read_text(encoding="utf-8"))
-    size = webp_size((HERE / "img" / "covers.webp").read_bytes())
+    if decks_site.HAVE_PICTURES:
+        ok((OUT / "decks" / "covers.webp").read_bytes() == (HERE / "img" / "covers.webp").read_bytes(), "out/decks/covers.webp is not img/covers.webp")
+        size = webp_size((HERE / "img" / "covers.webp").read_bytes())
+    else:
+        size = (covers["w"], covers["h"])
     pictured = [rid for rid, r in records.items() if not r.get("text_only")]
     ok(size == (covers["w"], covers["h"]) and list(covers["decks"]) == pictured, "covers.json: the picture decks' covers, in order")
 
@@ -823,6 +838,9 @@ def main() -> None:
         print("\n".join(FAILS[:60]))
         print(f"{len(FAILS)} of {COUNT['n']} checks failed")
         sys.exit(1)
+    if ABSENT["pdf"] or ABSENT["picture"]:
+        print(f"not on this machine (checked by their records only): {len(ABSENT['pdf'])} PDFs {sorted(ABSENT['pdf'])}, "
+              f"{ABSENT['picture']} picture files")
     print(f"{COUNT['n']} checks")
     print("ALL CHECKS PASSED")
 

@@ -19,8 +19,8 @@ from room_scene import scan_points  # noqa: E402
 
 plt.rcParams["axes.unicode_minus"] = False
 
-out_dir = v3c11 / "ros" / "out"
-log = np.load(out_dir / "drive_log.npz")
+OUT_DIR = v3c11 / "ros" / "out"
+log = np.load(OUT_DIR / "drive_log.npz")
 scans = [scan_points(r) for r in log["ranges"]]
 start = log["start"]
 
@@ -34,10 +34,10 @@ def read_pgm(path: Path) -> np.ndarray:
 
 
 # slam_toolbox map: 0 occupied, 254 free, 205 unknown (trinary). Map coordinates are relative to the start
-settings = dict(line.split(": ", 1) for line in (out_dir / "room_map.yaml").read_text().splitlines() if ": " in line)
+settings = dict(line.split(": ", 1) for line in (OUT_DIR / "room_map.yaml").read_text().splitlines() if ": " in line)
 origin = [float(v) for v in settings["origin"].strip("[]").split(",")[:2]]
 resolution = float(settings["resolution"])
-image = read_pgm(out_dir / "room_map.pgm")[::-1]           # flip it so that the bottom row is the small-y side
+image = read_pgm(OUT_DIR / "room_map.pgm")[::-1]           # flip it so that the bottom row is the small-y side
 occ_j, occ_i = np.nonzero(image == 0)
 # The heading at the start is 0 degrees, so adding the start position to map coordinates gives room coordinates
 occupied_room = np.stack([origin[0] + (occ_i + 0.5) * resolution, origin[1] + (occ_j + 0.5) * resolution], axis=1) + start[:2]
@@ -78,5 +78,5 @@ for ax in axes:
     ax.set_xticks([])
     ax.set_yticks([])
 fig.tight_layout()
-fig.savefig(out_dir / "map_comparison.png", dpi=200)
+fig.savefig(OUT_DIR / "map_comparison.png", dpi=200)
 print("Saved: ros/out/map_comparison.png")

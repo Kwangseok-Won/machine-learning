@@ -1,0 +1,255 @@
+{
+ "summary": "Stage en:01 is complete. All 28 class files of chapter 1 (src/01-what-is-a-robot at course commit 5a0a40f) are rewritten in English in C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/: 25 examples (b01 to b25) and 3 helper modules. The class folder already uses English file names (point_robot.py, box_scene.py, avoidance_tools.py), so no file was renamed. Only the book's Korean module names map to them. I started from the committed version and left aside the learner's uncommitted edits in 12 files.\n\nEvery file was run in two versions with RENV, the original and the English one, each from a fresh scratch folder:\n- **Default runs:** all 25 printed the same numbers (263), with exit code 0.\n- **Option runs:** the four runs named in docs/수업1일차.md (b04 --slip 0.4, b04 --noise 0.1, b13 --gain 2, b23 --obstacle-y 0.6) matched.\n- **Bad values:** both versions exit with code 2.\n- **Helper modules:** called in separate processes with the same inputs, 18 of 18 items gave byte-identical results (outputs/_helpers_check.txt).\n- **Code shape:** the syntax-tree walk matched for all 28 pairs, with the same line numbers (n+1, header only) and the same f-string format specs. The blank, comment and code lines match too, after dropping the AppleGothic font line in b05, b13 and b24.\n- **Figures:** all 5 are the same size. falling_box.png is pixel-identical; the others differ only where the labels are.\n- **Deck and manuscript:** the decimal numbers on deck basics1 and in the manuscript all appear in the outputs. The only exceptions are rounded or derived values, section numbers and constants.\n\nruff with the course rules (folder as first party) gives 133 findings against 146 for the original. There are no N (naming) findings. What is left is 131 E501, the B905 that the original also has in b05, and 1 I001 (the b24 import line runs past 88 characters; it stays on one line so the lines still match the original).\n\nThe code is ASCII only and every file starts with the book URL header. README.md (Korean) lists every file by session with its deck pages and how it was verified. glossary-additions.md is generated from the code pairs: 128 Korean names make 138 pairs, 62 reused from the glossary and 76 new, plus a table of names whose meaning differs from other chapters and a table of output strings. 35 files are in outputs/.",
+ "changed": {
+  "count": 65,
+  "files": "28 .py + README.md + glossary-additions.md + outputs/ (25 default .txt, 4 option .txt, 5 .png, _helpers_check.txt)",
+  "renamed": {
+   "점로봇.py (book name; class folder already point_robot.py)": "point_robot.py",
+   "상자장면.py (book name; class folder already box_scene.py)": "box_scene.py",
+   "피하기도구.py (book name; class folder already avoidance_tools.py)": "avoidance_tools.py"
+  },
+  "files_written_by_code": [
+   "open_closed.png",
+   "control_period.png",
+   "falling_box.png",
+   "avoid.png (all already English, unchanged)"
+  ]
+ },
+ "tests": [
+  {
+   "name": "b01_washer_vs_robot",
+   "result": "equal (10 numbers)"
+  },
+  {
+   "name": "b02_open_loop",
+   "result": "equal (5)"
+  },
+  {
+   "name": "b03_closed_loop",
+   "result": "equal (32)"
+  },
+  {
+   "name": "b04_slip_noise",
+   "result": "equal (4)"
+  },
+  {
+   "name": "b04_slip_noise --slip 0.4",
+   "result": "equal (4)"
+  },
+  {
+   "name": "b04_slip_noise --noise 0.1",
+   "result": "equal (4)"
+  },
+  {
+   "name": "b05_paths_plot",
+   "result": "equal (4); open_closed.png same size, 1.19% pixels differ (labels)"
+  },
+  {
+   "name": "b06_loop_class",
+   "result": "equal (5)"
+  },
+  {
+   "name": "b07_dof",
+   "result": "equal (12)"
+  },
+  {
+   "name": "b08_parts_numbers",
+   "result": "equal (9)"
+  },
+  {
+   "name": "b09_motor",
+   "result": "equal (16)"
+  },
+  {
+   "name": "b10_sensor_average",
+   "result": "equal (8)"
+  },
+  {
+   "name": "b11_sensor_bias",
+   "result": "equal (8)"
+  },
+  {
+   "name": "b12_fixed_rate",
+   "result": "equal (2; wall-clock timing)"
+  },
+  {
+   "name": "b13_period",
+   "result": "equal (16); control_period.png 1.30%"
+  },
+  {
+   "name": "b13_period --gain 2",
+   "result": "equal (16); control_period.gain2.png 1.36%"
+  },
+  {
+   "name": "b14_delay",
+   "result": "equal (20)"
+  },
+  {
+   "name": "b15_env_check",
+   "result": "equal (8)"
+  },
+  {
+   "name": "b16_falling_box",
+   "result": "equal (16)"
+  },
+  {
+   "name": "b17_render",
+   "result": "equal (3); falling_box.png pixel-identical"
+  },
+  {
+   "name": "b18_joint_dof",
+   "result": "equal (8)"
+  },
+  {
+   "name": "b19_repeat",
+   "result": "equal (17; wall-clock check True on both)"
+  },
+  {
+   "name": "b20_friction",
+   "result": "equal (9)"
+  },
+  {
+   "name": "b21_watchdog",
+   "result": "equal (6)"
+  },
+  {
+   "name": "b22_sense_obstacle",
+   "result": "equal (12)"
+  },
+  {
+   "name": "b23_three_tries",
+   "result": "equal (9)"
+  },
+  {
+   "name": "b23_three_tries --obstacle-y 0.6",
+   "result": "equal (9)"
+  },
+  {
+   "name": "b24_avoid_plot",
+   "result": "equal (no numbers, same line); avoid.png 1.21%"
+  },
+  {
+   "name": "b25_avoid_noisy",
+   "result": "equal (24)"
+  },
+  {
+   "name": "bad option values (--slip 2, --gain 0, --obstacle-y nan)",
+   "result": "equal: exit code 2 on both sides, only the error wording differs"
+  },
+  {
+   "name": "helper modules point_robot, box_scene, avoidance_tools (18 probes)",
+   "result": "all same"
+  },
+  {
+   "name": "syntax-tree shape, line numbers, f-string format specs, line layout (28 pairs)",
+   "result": "all same"
+  },
+  {
+   "name": "ruff (course rules, scratch copy)",
+   "result": "133 findings, 0 N; original 146, 79 N"
+  }
+ ],
+ "names": {
+  "count": 138,
+  "korean_names": 128,
+  "reused_from_glossary": 62,
+  "new_pairs": 76,
+  "new": {
+   "가장_가까이": "closest",
+   "가장_멀리": "farthest",
+   "감시견_켜기": "watchdog_on",
+   "감지": "detection (avoidance_tools b22) / sense (b06 method)",
+   "걸린_시간": "elapsed",
+   "걸음_각도_도": "STEP_ANGLE_DEG",
+   "결과": "summarize",
+   "고리로봇": "LoopRobot",
+   "공식": "formula",
+   "관절_자유도": "JOINT_DOF",
+   "관절_종류": "JOINT_TYPES",
+   "관절들": "joints",
+   "끝_시각": "END_TIME",
+   "남은_거리": "remaining_distance",
+   "남은_시간": "remaining_time",
+   "눈금당_거리": "distance_per_tick",
+   "늦은_박자": "delay_ticks",
+   "다음_박자": "next_tick",
+   "단계": "stage",
+   "닫힌_경로": "closed_path",
+   "닫힌_고리": "closed_loop",
+   "닿음": "reached",
+   "도착_시각들": "arrival_times",
+   "두번째": "second",
+   "로봇_팔들": "ROBOT_ARMS",
+   "마지막_시각": "last_time",
+   "마지막_측정": "last_measurement",
+   "멈춘_횟수": "stop_count",
+   "명령_속도": "COMMANDED_SPEED",
+   "명령_횟수": "command_count",
+   "모듈": "module",
+   "목표_각도_도": "TARGET_ANGLE_DEG",
+   "목표_시각": "t_end",
+   "미끄러짐": "SLIP (constant; parameter slip reused)",
+   "밀어내기": "repel",
+   "박자": "tick (b12) / ticks (b06)",
+   "박자_수": "N_TICKS",
+   "벽시계_시작": "wall_clock_start",
+   "분": "minutes",
+   "상자_xml": "BOX_XML",
+   "세탁기_순서": "WASHER_SEQUENCE",
+   "센_눈금": "counted_ticks",
+   "센서_끊김": "SENSOR_OUTAGE",
+   "센서_잡음": "SENSOR_NOISE (b04 b05) / sensor_noise (avoidance_tools b25)",
+   "속도_명령": "speed_command (b09; velocity_command reused elsewhere)",
+   "시간_상수": "TIME_CONSTANT",
+   "시도들": "TRIALS",
+   "실제_이동": "ACTUAL_DISTANCE",
+   "안전_거리": "SAFE_DISTANCE",
+   "앞_거리_측정값": "FRONT_DISTANCE_READINGS",
+   "열린_경로": "open_path",
+   "열린_고리": "open_loop",
+   "옆_속도": "side_speed",
+   "옆으로": "sidestep",
+   "잡음": "NOISE (b10; noise reused elsewhere)",
+   "장애물_감지": "sense_obstacle",
+   "장애물_반지름": "OBSTACLE_RADIUS",
+   "장애물_중심": "OBSTACLE_CENTER",
+   "잰_x": "measured_x",
+   "잰_값들": "measurements",
+   "잰_위치": "measured_position",
+   "중력": "GRAVITY",
+   "중심_거리": "center_distance",
+   "참_거리": "TRUE_DISTANCE",
+   "첫번째": "first",
+   "충돌": "collisions",
+   "치우침_x": "bias_x",
+   "평균들": "means",
+   "표면_거리": "surface_distance",
+   "한_박자": "tick",
+   "한번_던지기": "throw_once",
+   "행동": "act (b06 method) / action (b01)"
+  }
+ },
+ "issues": [
+  "None blocking. Nothing failed to run: all 28 files ran on this PC (no camera, robot, window or ROS 2 needed).",
+  "b12 (fixed-rate loop) and b19 (the 'within 1 s of real time' check) measure wall-clock time, so those two lines can change on a busy machine. They were equal on this PC.",
+  "The task's lint command (root config, ruff check --ignore E501) reports I001 on almost every file. ruff treats the local helper modules as third party, and it takes the repository-root folder mujoco/ for a first-party mujoco package. With the course rules and src=['.'] on a scratch copy, only b24 has an I001: its one-line import runs past 88 characters and stays on one line so the lines match the original."
+ ],
+ "notes_for_main": [
+  "en:check must merge C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/glossary-additions.md into EN/glossary.md and add a 01-what-is-a-robot line to EN/README.md. The tables were generated from the code pairs. 62 reused pairs were matched against glossary.md and the unmerged 13-path-planning and 14-navigation additions.",
+  "Module name split: the chapter 1 class folder names the point robot point_robot.py, so the rewrite keeps that name. The ch5 and ch13 rewrites of 점로봇.py call it pointbot.py. Below the header line the three bodies are byte-identical. This is recorded under '뜻이 다른 것 (1장)'.",
+  "CODEX/inventory.json has two wrong matches for deck basics1. p.10 is unmatched, but its footer names v3c01/b04_slip_noise.py. p.33 is matched to src/12-pid/b17_arm_scene.py, but its footer names v3c01/b17_render.py. The 14 basics1 slides with chapter 1 code: 4 b01, 6 point_robot (점로봇.py), 7 b02, 8 b03, 10 b04, 12 b06, 18 b07, 20 b08, 23 b12, 31 box_scene (상자장면.py), 32 b16, 33 b17, 34 b18, 37 avoidance_tools decide (피하기도구.py). A stage that translates decks/examples.json can take the names from this folder.",
+  "Codex's R/intro/ch1.html quotes no class file. Its single Python block already uses English names (dt, gain, position, step). Its numbers (stopping distance about 5 cm to 25 cm, watchdog 0.3 s) agree with the b20 and b21 outputs.",
+  "In b02, b03, b11, b13, b16, b17 and b25, the learner's uncommitted edits start their own English renaming: dest, pos, sense_position, target_time, gravity, expected, box_xml, aside, cond. The rewrite follows the glossary instead: GOAL, position, measure_position, t_end, GRAVITY, formula, BOX_XML, sidestep, condition. Ask the learner if they prefer their own names.",
+  "Naming decisions worth confirming. 박자 became tick/ticks (12장 used DELAY_TICKS; 5장 first_node used beat). 결과 became summarize because it is a function (other chapters use result for a variable). b18's labels say 'hinge (revolute)', 'slide (prismatic)', 'ball (spherical)', 'free (floating)'. Constants set once at module level are UPPER_SNAKE in scripts too (SLIP, SENSOR_NOISE, TIME_CONSTANT, TRUE_DISTANCE, GRAVITY), while chapters 7 and 8 use lower case for some of the same Korean names.",
+  "Scratch tools you can reuse, in W/en-01/tools: run_compare.py (run both versions and compare numbers and pictures), helpers_probe.py and helpers_check.py (call the helper modules), shape_check.py (syntax-tree walk and name map), classify_names.py and make_tables.py (glossary tables). The course index data.json already lists the chapter 1 'en' path, and that folder now exists."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/glossary-additions.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/outputs/_helpers_check.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/en-01.md",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/en-01/runall/report.json",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/en-01/shape.json",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/en-01/names_class.json"
+ ]
+}

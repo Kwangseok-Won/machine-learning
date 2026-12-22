@@ -28,6 +28,12 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
    carries exactly one box per source section of links.json, after its anchor and after a see-also box of the same
    section, each KB link opening in a new tab with rel noopener; and the page hbkb is in the bar of every page and
    slide viewer.
+12. The hover previews (preview.py, preview.js): every page and slide viewer in out/ carries the starter once in its
+   common script and the guide none; the starter knows its page and the joined pages; out/preview.js is the module
+   with its words; every preview.json is valid and names its own page, only anchors of that page and figures that
+   are files of out/; outside.json holds outside addresses in their compared form; the deck files cover every deck
+   and every slide in the batch the deck is published in, with thumbnails on its sprites. The Node test
+   test_preview.js checks the module's pure parts.
 """
 
 from __future__ import annotations
@@ -43,6 +49,7 @@ import anchors
 import build_site
 import kb_refs
 import nav
+import preview
 import see_also
 from build_site import decks_site
 
@@ -51,6 +58,29 @@ SP = HERE.parent
 OUT = HERE / "out"
 FAILS: list[str] = []
 COUNT = {"n": 0}
+
+
+def deck_pictures() -> set[str]:
+    """The pictures of the deck viewers as served paths, from the records (decks/data)."""
+    names = {"decks/covers.webp"}
+    for path in decks_site.DATA.glob("*.json"):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(record, dict) and "sprites" in record:
+            names |= {f"decks/{path.stem}/{item['file']}" for item in record["sprites"] + record["thumbs"]}
+    return names
+
+
+PICTURES = None if decks_site.HAVE_PICTURES else deck_pictures()
+
+
+def picture_elsewhere(target: Path) -> bool:
+    """A deck picture that this machine lacks (no decks/img, a cloud session) but the site serves."""
+    if PICTURES is None:
+        return False
+    try:
+        return target.relative_to(OUT).as_posix() in PICTURES
+    except ValueError:
+        return False
 
 
 def ok(cond: bool, what: str) -> None:
@@ -115,6 +145,8 @@ def check_links(pages: dict) -> None:
             if parts.scheme or parts.netloc:
                 continue
             target = f if not parts.path else (f.parent / unquote(parts.path)).resolve()
+            if not target.exists() and picture_elsewhere(target):
+                continue
             ok(target.exists(), f"{where}: no such file in out/")
             if target.exists() and parts.fragment and target.suffix == ".html":
                 ok(unquote(parts.fragment) in ids_in(target), f"{where}: no id {parts.fragment!r} in {target.name}")
@@ -138,6 +170,12 @@ def check_forbidden() -> None:
 
 def check_nav(pages: dict) -> None:
     joined = {p["key"] for p in pages["pages"] if p.get("joined")} | {pages["site"]["main"]}
+    # The previous and next links of the bar (Codex, 2026-12-13) follow the order of pages.json, while the page list
+    # shows the pages by group. So the pages of a group stand together, the groups in the order of "groups";
+    # otherwise the next link leaves a group and comes back to it (2026-12-15: a 3-way merge had put the glossary
+    # between chapters 7 and 8).
+    order = [pages["groups"].index(p["group"]) for p in pages["pages"]]
+    ok(order == sorted(order), "pages.json: the pages of a group do not stand together in the order of the groups")
     for page in pages["pages"]:
         if page.get("link_only"):
             continue
@@ -149,6 +187,20 @@ def check_nav(pages: dict) -> None:
         where = f"nav of {page['key']}"
         ok(bar.count("<nav ") == 1 and bar.endswith("</nav>"), f"{where}: not one nav element")
         ok(re.findall(r'data-step="(\w+)"', bar) == ["prev", "up", "next"], f"{where}: page controls")
+        if not external:
+            # Previous and next are the neighbours among the joined pages; at an end of the order the control is off.
+            steps = {m.group(1): m.group(0) for m in re.finditer(r'<(?:a|button)\b[^>]*?data-step="(\w+)"[^>]*>', bar)}
+            reading = [p["key"] for p in pages["pages"] if p["key"] in joined or p["key"] == page["key"]]
+            at = reading.index(page["key"])
+            for name, other in (("prev", at - 1), ("next", at + 1)):
+                tag = steps.get(name, "")
+                if 0 <= other < len(reading):
+                    ok(tag.startswith("<a ") and f'data-site-key="{reading[other]}"' in tag,
+                       f"{where}: {name} does not lead to {reading[other]}")
+                else:
+                    ok(tag.startswith("<button") and " disabled" in tag, f"{where}: {name} must be off at this end")
+            ok(f'data-site-key="{pages["site"]["main"]}"' in steps.get("up", "") or page["key"] == pages["site"]["main"],
+               f"{where}: up does not lead to the main page")
         ok(bar.count('class="snav-top"') == 1, f"{where}: back to top")
         ok(bar.count('aria-current="page"') == 1, f"{where}: current page not marked once")
         ok(nav.esc(page["title"]) in bar, f"{where}: current title missing")
@@ -512,6 +564,164 @@ def check_code_links(pages: dict) -> None:
     ok(with_links >= 5 and links >= 150, f"only {links} code-block links on {with_links} pages checked")
 
 
+def preview_parts_ok(value, limit: int) -> bool:
+    """A heading or snippet of the preview data: a string, or a list of strings and {m: TeX, p: plain} formulas."""
+    if isinstance(value, str):
+        return 0 < len(value) <= limit and TEX_MARK.search(value) is None
+    if not isinstance(value, list) or not value:
+        return False
+    for x in value:
+        if isinstance(x, dict):
+            if set(x) != {"m", "p"} or not x["m"].strip() or not x["p"].strip() or "\\(" in x["m"]:
+                return False
+        elif not isinstance(x, str) or TEX_MARK.search(x):
+            return False
+    return 0 < len(preview.plain_of(value)) <= limit + 200 and any(isinstance(x, dict) for x in value)
+
+
+TEX_MARK = re.compile(r"\\[()\[\]]")   # a formula cut in two leaves one of its delimiters in the text
+
+
+def check_preview_rules() -> None:
+    """The rules of preview.py on small samples: what a snippet keeps, a slide's lines, the source tables."""
+    def entry(html: str, anchor: str = "a") -> dict | None:
+        return preview.entry(preview.parse(html).ids[anchor], "", OUT)
+
+    for html, wanted in (
+        # blocks that end no sentence stay apart; sub- and superscripts stay, a footnote's mark and a label go
+        (('<section id="a"><h2>제목<a class="snav-anchor" href="#a"></a></h2><p>첫 문장입니다.</p><ul><li>하나</li><li>둘</li></ul>'
+          '<p>e<sup>z</sup>와 x<sub>1</sub><sup><a href="#n1">1</a></sup></p><p class="snip-label">Python 조각</p></section>'),
+         {"h": "제목", "t": "첫 문장입니다. 하나 · 둘 · eᶻ와 x₁"}),
+        # a section's number badge, a formula, code and folded text
+        ('<section id="a"><p class="n">8</p><h2>식</h2><p>합은 \\(a+b\\)입니다.</p><pre>x = 1</pre><details><summary>답</summary>둘</details></section>',
+         {"h": "식", "t": ["합은 ", {"m": "a+b", "p": "a+b"}, "입니다."]}),
+        # a row of a term table: empty cells say nothing
+        ('<table><tr id="a"><td><b>node</b><span class="nb">아직 안 씀</span></td><td><span class="none">없음</span></td><td>프로그램의 단위입니다.</td></tr></table>',
+         {"h": "node", "t": "프로그램의 단위입니다."}),
+        # a fold is named by its summary; a box that waits for its script has nothing to show
+        ('<details id="a"><summary>src/a.py</summary><p>출력을 봅니다.</p></details>', {"h": "src/a.py", "t": "출력을 봅니다."}),
+        ('<figure class="demo" id="a"><p>데모를 불러오는 중입니다.</p></figure>', None),
+    ):
+        found = entry(html)
+        ok(found == wanted, f"preview.entry: {found}, wanted {wanted}")
+    lines = preview.slide_lines("23차시\n23\n제목\n식은 이렇습니다\n\\[\nx = \\frac{1}{2}\n\\]\n끝입니다", ("23차시", "제목"))
+    ok(lines == ["식은 이렇습니다\n", {"m": "x = \\frac{1}{2}", "p": "x = 1/2"}, "\n끝입니다"], f"preview.slide_lines: {lines}")
+    table = preview.table_sources(preview.parse(
+        '<table><tr><th>자료</th><th>무엇에 좋은가</th></tr>'
+        '<tr><td><a href="https://a.example/2">책 이름 2장</a></td><td>정의</td></tr>'
+        '<tr><td>같은 책 <a href="https://a.example/4">4장</a>, <a href="https://a.example/6">6장</a></td><td>계산</td></tr>'
+        '<tr><td><a href="https://b.example/a">Wiki: Norm</a>, <a href="https://b.example/b">Matrix norm</a></td><td>뜻</td></tr></table>'
+        '<table><tr><th>장</th><th>원고</th></tr><tr><td>2권 1장</td><td><a href="https://c.example/1">머신러닝이란</a></td></tr></table>'))
+    ok(table == {"https://a.example/2": {"t": "책 이름 2장", "s": "정의"}, "https://a.example/4": {"t": "책 이름 4장", "s": "계산"},
+                 "https://a.example/6": {"t": "책 이름 6장", "s": "계산"}, "https://b.example/a": {"t": "Wiki: Norm", "s": "뜻"},
+                 "https://b.example/b": {"t": "Wiki: Matrix norm", "s": "뜻"}, "https://c.example/1": {"t": "2권 1장 머신러닝이란"}},
+       f"preview.table_sources: {table}")
+
+
+def check_previews(pages: dict) -> None:
+    known = nav.by_key(pages)
+    joined = set(json.loads((OUT / "site.json").read_text(encoding="utf-8"))["joined"])
+    folders = sorted(preview.folder_of(known[k]["site_path"]) for k in joined)
+    records = decks_site.load_records()
+    starter = re.compile(re.escape(preview.MARK) + r".*?var cfg = (\{[^\n]*\});", re.DOTALL)
+    viewers = sorted((OUT / "decks").glob("*/index.html"))
+    ok(len(viewers) == len(records), f"previews: {len(viewers)} slide viewers in out/decks, {len(records)} decks")
+    shells = [(OUT / known[k]["site_path"], preview.folder_of(known[k]["site_path"]), None) for k in sorted(joined)]
+    shells += [(f, None, f.parent.name) for f in viewers]
+    ok(len(list(OUT.rglob("*.html"))) == len(shells), "previews: an html file in out/ that is neither a page nor a viewer")
+    for f, folder, deck in shells:
+        rel = f.relative_to(OUT).as_posix()
+        text = f.read_text(encoding="utf-8")
+        ok(text.count(preview.MARK) == 1, f"{rel}: the preview starter {text.count(preview.MARK)} times, wanted once")
+        m = starter.search(text)
+        cfg = json.loads(m.group(1)) if m else {}
+        ok(cfg.get("folders") == folders, f"{rel}: the starter's folders are not the joined pages")
+        ok(cfg.get("folder") == folder and cfg.get("deck") == deck and cfg.get("v") == preview.VERSION,
+           f"{rel}: the starter does not know its own page")
+    guide = nav.script("guide", pages, joined)
+    ok(preview.MARK not in guide, "the guide (outside the site) must not carry the preview starter")
+    module = (OUT / "preview.js").read_text(encoding="utf-8") if (OUT / "preview.js").exists() else ""
+    ok(module == preview.module_text(), "out/preview.js is not preview.module_text(); run build_site.py")
+    ok(preview.WORDS_SLOT not in module and all(json.dumps(v, ensure_ascii=False) in module for v in preview.WORDS.values()),
+       "out/preview.js: the words are not in the module")
+    for name in ("core", "dom"):
+        ok(re.search(rf"https://cdn\.jsdelivr\.net/npm/@floating-ui/{name}@\d+\.\d+\.\d+/dist/floating-ui\.{name}\.umd\.min\.js'"
+                     r",\s*'sha384-[A-Za-z0-9+/]{64}'", module) is not None,
+           f"out/preview.js: Floating UI {name} is not pinned with its hash")
+    for k, v in preview.WORDS.items():
+        for problem in see_also.copy_problems(v, f"preview.WORDS[{k}]"):
+            ok(False, problem)
+    # The same addresses as test_preview.js: the module's outKey and preview.out_key must give the same keys.
+    for url, key in (
+        ("https://en.wikipedia.org/wiki/Odometry#History", "https://en.wikipedia.org/wiki/Odometry"),
+        ("https://wimblerobotics.github.io/foundations/urdf-fundamentals/", "https://wimblerobotics.github.io/foundations/urdf-fundamentals"),
+        ("https://wimblerobotics.github.io/navigation/nav2-basics/#x", "https://wimblerobotics.github.io/navigation/nav2-basics"),
+        ("https://wimblerobotics.github.io/", "https://wimblerobotics.github.io/"),
+        ("http://localhost:8000/day2/kinematics.html?x=1", "http://localhost:8000/day2/kinematics.html?x=1"),
+        ("https://bigdata.dongguk.ac.kr/lectures/med_stat/_book/%EB%A1%9C%EC%A7%80%EC%8A%A4%ED%8B%B1-%ED%9A%8C%EA%B7%80%EB%AA%A8%ED%98%95.html",
+         "https://bigdata.dongguk.ac.kr/lectures/med_stat/_book/로지스틱-회귀모형.html"),
+        ("https://EN.Wikipedia.org/wiki/Heuristic", "https://en.wikipedia.org/wiki/Heuristic"),
+    ):
+        ok(preview.out_key(url) == key, f"preview.out_key({url}) is {preview.out_key(url)}, wanted {key}")
+    # The same sentence rule as the module's cut: an initial or an abbreviation ends no sentence.
+    ok(preview.first_sentences("Kevin M. Lynch and Frank C. Park wrote the book. It has videos for every section of it.", 60)
+       == "Kevin M. Lynch and Frank C. Park wrote the book.", "preview.first_sentences: an initial ended a sentence")
+    expected = {preview.data_path(known[k]["site_path"]) for k in joined}
+    expected |= {"decks/preview.json"} | {f"decks/preview-{b}.json" for b in decks_site.BATCHES}
+    found = {f.relative_to(OUT).as_posix() for f in OUT.rglob("preview*.json")}
+    ok(found == expected, f"previews: data files {sorted(found ^ expected)[:5]} differ from the joined pages and batches")
+    entries = figures = 0
+    for key in sorted(joined):
+        page = known[key]
+        path = OUT / preview.data_path(page["site_path"])
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        where = preview.data_path(page["site_path"])
+        ok(data.get("v") == preview.VERSION and data.get("key") == key and data.get("title") == page["title"]
+           and page["title"] in data.get("names", []), f"{where}: not the data of {key}")
+        ids = anchors.all_ids((OUT / page["site_path"]).read_text(encoding="utf-8"))
+        for anchor, item in data.get("sec", {}).items():
+            entries += 1
+            ok(anchor in ids, f"{where}: #{anchor} is not an anchor of {page['site_path']}")
+            ok(bool(item) and set(item) <= {"h", "t", "f", "s"}, f"{where}: #{anchor}: fields {sorted(item)}")
+            ok(not preview.NO_TARGET.match(anchor) and not (key == pages["site"]["main"] and preview.DECK_CARD.match(anchor)),
+               f"{where}: #{anchor} is a code block, a kit anchor or a deck's card")
+            if "h" in item:
+                ok(preview_parts_ok(item["h"], preview.HEADING), f"{where}: #{anchor}: heading")
+            if "t" in item:
+                ok(preview_parts_ok(item["t"], preview.SNIPPET), f"{where}: #{anchor}: snippet")
+            fig = item.get("f")
+            if fig:
+                figures += 1
+                ok((OUT / fig["s"]).is_file() and fig["w"] >= preview.MIN_FIGURE and fig["h"] > 0
+                   and not fig["s"].startswith("decks/"), f"{where}: #{anchor}: figure {fig}")
+    ok(entries > 1500 and figures > 50, f"previews: only {entries} anchors and {figures} figures in the page data")
+    outside = json.loads((OUT / "outside.json").read_text(encoding="utf-8"))
+    ok(outside.get("v") == preview.VERSION and len(outside.get("links", {})) > 350, "outside.json: version or size")
+    for url, rec in outside.get("links", {}).items():
+        ok(url.startswith(("http://", "https://")) and preview.out_key(url) == url and rec.get("t"),
+           f"outside.json: {url}")
+    index = json.loads((OUT / "decks" / "preview.json").read_text(encoding="utf-8"))
+    ok(set(index.get("decks", {})) == set(records), "decks/preview.json does not list every deck")
+    batches = {b: json.loads((OUT / "decks" / f"preview-{b}.json").read_text(encoding="utf-8")) for b in decks_site.BATCHES}
+    for deck_id, info in index.get("decks", {}).items():
+        record = records[deck_id]
+        where = f"decks/preview.json {deck_id}"
+        ok(info["n"] == record["page_count"] and deck_id in decks_site.BATCHES.get(info["b"], []), f"{where}: pages or batch")
+        lines = batches[info["b"]]["decks"].get(deck_id, [])
+        ok(len(lines) == info["n"] and all(x == "" or isinstance(x, str) or preview_parts_ok(x, preview.LINE_CHARS)
+                                           for x in lines), f"{where}: the lines of its slides")
+        grid = info.get("th", [])
+        ok(bool(grid) == (not record.get("text_only")), f"{where}: thumbnails")
+        ok(all((OUT / "decks" / deck_id / g["f"]).is_file() or picture_elsewhere(OUT / "decks" / deck_id / g["f"]) for g in grid),
+           f"{where}: a thumbnail sprite is missing")
+        covered = sorted(n for g in grid for n in range(g["a"], g["z"] + 1))
+        ok(not grid or covered == list(range(1, info["n"] + 1)), f"{where}: the thumbnails do not cover every slide")
+    print(f"previews: {len(shells)} pages and viewers with the starter, {entries} anchors ({figures} with a figure), "
+          f"{len(outside.get('links', {}))} outside addresses, {len(index.get('decks', {}))} decks")
+
+
 # Pictures whose box the kit's own CSS sets before they load: the slide strip thumbnails (decks_site.STRIP_CSS,
 # classes tw<cols> ...) and the deck covers of the main page (class cv<n> in a .cover frame).
 CSS_BOXED = re.compile(r'\bclass="(?:tw\d|cv\d)')
@@ -634,6 +844,8 @@ def main() -> None:
         check_code_links(pages)
         check_image_boxes(pages)
         check_kb_boxes(pages)
+        check_preview_rules()
+        check_previews(pages)
     else:
         ok(False, "out/ missing; run build_site.py")
     if FAILS:

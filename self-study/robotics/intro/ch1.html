@@ -1,9 +1,18 @@
 <title>1장 로봇과 피드백 제어</title>
 <link rel="stylesheet" href="study.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 <main class="lesson">
   <header>
     <h1>1장 로봇과 피드백 제어</h1>
-    <p>청소기의 바퀴가 미끄러졌습니다. 목표까지 얼마나 남았는지, 언제 속도를 줄여야 할지 어떤 정보로 판단할까요?</p>
+    <p>로봇 청소기의 바퀴가 미끄러졌습니다. 목표까지 얼마나 남았는지, 언제 속도를 줄여야 하는지는 무엇을 보고 판단합니까?</p>
+    <p class="where">교재 1장 「로봇이란: 감지하고 판단하고 움직이는 기계」와 교안 「로봇 기초 1일차 (수정본)」의 1~3차시를 따라갑니다. 숫자는 교안, 그리고 강의 저장소의 수업 코드 <code>src/01-what-is-a-robot</code>을 이 컴퓨터에서 돌린 출력에서 왔습니다.</p>
     <nav aria-label="1장 차시">
       <a href="#s1">1차시 피드백</a>
       <a href="#s2">2차시 제어 주기</a>
@@ -12,27 +21,29 @@
   </header>
   <section>
     <h2 id="s1" data-short="1차시 피드백 제어">1차시 · 센서로 오차를 줄이는 방법</h2>
-    <p class="where">교재 1.1절 · 1일차 수정본 3~15쪽</p>
-    <p>로봇을 점 하나로 두고 (0, 0)에서 (2, 1) m까지 움직입니다. 최대 속도는 0.5 m/s, 명령을 보내는 간격은 0.1초입니다. 한 번에 최대 5 cm를 갑니다.</p>
-    <h3 id="open-loop">개루프 제어(open-loop control)</h3>
-    <p>출발할 때 목표까지의 거리 √5 m를 0.05 m로 나누고 반올림하면 명령이 45회 필요합니다. 매번 같은 속도로 움직이면 2.25 m를 가서 약 1.4 cm 지나칩니다. 도중에 바퀴가 헛돌아도 명령 횟수는 그대로입니다.</p>
-    <h3 id="closed-loop">폐루프 제어(closed-loop control)</h3>
-    <p>매 주기마다 <strong>목표 위치 − 측정 위치</strong>로 위치 오차를 구합니다. 여기에 비례 이득 1.5 s⁻¹을 곱해 속도 명령을 정하고, 속력은 0.5 m/s로 제한합니다. 남은 거리가 약 33 cm보다 짧아지면 속력이 줄어듭니다.</p>
-    <p>교안의 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="10">20회 주행 결과(10쪽)</span>에서 미끄러짐과 센서 잡음을 넣었을 때 평균 위치 오차는 개루프 31 cm, 폐루프 0.5 cm였습니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="11">주행 경로(11쪽)</span>에서 측정 위치와 실제 경로를 비교해 보세요.</p>
+    <p class="where">교재 1장 들어가며~1.1절 · 1일차 수정본 3~15쪽</p>
+    <p>로봇을 점 하나로 보고 (0, 0)에서 (2, 1) m까지 움직입니다. 최대 속도는 0.5 m/s이고 0.1초마다 명령을 하나 보내므로, 명령 하나로 최대 5 cm를 갑니다.</p>
+    <h3 id="open-loop">열린 고리(open loop)</h3>
+    <p>열린 고리는 처음에 계획한 명령을 결과를 재지 않고 그대로 보냅니다. 목표까지의 거리 \(\sqrt{5} \approx 2.236\) m를 5 cm로 나누면 44.7번입니다. 반 번은 보낼 수 없으니 명령은 45번이고, 미끄러짐이 없으면 2.25 m를 가서 목표를 0.014 m 지나칩니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="7">7쪽</span>). 도중에 바퀴가 헛돌아도 명령 횟수는 그대로입니다.</p>
+    <h3 id="closed-loop">닫힌 고리(closed loop)</h3>
+    <p>닫힌 고리는 매 주기 위치를 다시 재고, 목표 위치에서 측정 위치를 뺀 위치 오차로 다음 명령을 고칩니다. 결과를 재서 다음 명령에 반영하는 이 일을 피드백(feedback)이라고 합니다. 속도 명령은 위치 오차에 비례 이득(proportional gain) 1.5(1/s)를 곱한 값이고, 속력은 0.5 m/s에서 자릅니다. 그래서 처음 3초 동안은 최대 속력으로 가다가, 남은 거리가 \(0.5 / 1.5 \approx 0.33\) m보다 짧아지면 거리에 비례해 느려집니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="9">9쪽</span>).</p>
+    <p>교안 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="10">10쪽</span>은 미끄러짐과 센서 잡음(noise)을 넣고 두 방식을 20번씩 돌린 결과입니다. 목표까지 남은 거리의 평균은 열린 고리가 0.310 m(가장 클 때 0.352 m), 닫힌 고리가 0.005 m(가장 클 때 0.010 m)입니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="11">11쪽</span>의 경로 그림에서 열린 고리(빨강)는 명령 45번을 다 쓰고 목표 앞에서 멈춥니다. 닫힌 고리(파랑)는 흩어진 측정 위치(하늘색)만 보고도 목표에 닿습니다.</p>
     <details>
-      <summary>측정값이 목표보다 10 cm 모자라면 한 주기에 얼마나 이동할까요?</summary>
-      <p>속도 명령은 1.5 × 0.10 = 0.15 m/s입니다. 미끄러짐과 지연이 없으면 0.1초에 0.015 m, 즉 1.5 cm를 이동합니다.</p>
+      <summary>측정 위치가 목표보다 10 cm 모자라면 다음 주기에 얼마나 갑니까?</summary>
+      <p>속도 명령은 \(1.5 \times 0.10 = 0.15\) m/s입니다. 미끄러짐과 지연이 없으면 0.1초 동안 \(0.15 \times 0.1 = 0.015\) m, 곧 1.5 cm를 갑니다.</p>
     </details>
   </section>
   <section>
     <h2 id="s2" data-short="2차시 자유도와 제어 주기">2차시 · 자유도와 제어 주기</h2>
     <p class="where">교재 1.2~1.4절 · 1일차 수정본 16~28쪽</p>
-    <p><a href="../glossary/index.html#dof">자유도(DOF)</a>는 로봇의 구성을 정하는 독립 변수의 수입니다. 평면 위의 강체는 위치 두 성분과 회전각 하나로 표현합니다. 공간에서는 위치와 방향에 각각 세 자유도가 필요합니다.</p>
+    <p><a href="../glossary/index.html#dof">자유도(DoF, degrees of freedom)</a>는 몸이 움직일 수 있는 독립된 방향의 수입니다. 공간 속 물체는 위치 3개와 자세 3개로 6자유도이고, 바닥 위 물체는 앞뒤, 좌우, 제자리 돌기로 3자유도입니다. 로봇 청소기는 바닥에서 3자유도를 가질 수 있지만, 바퀴가 두 개라서 직접 조종하는 것은 둘뿐입니다.</p>
     <h3 id="sensor">센서와 액추에이터</h3>
-    <p>엔코더는 바퀴의 회전을 측정하고, 모터는 명령을 받아 바퀴를 돌립니다. 반지름이 35 mm인 바퀴가 한 바퀴에 1,024카운트를 내면 거리 분해능은 약 0.215 mm입니다. 바퀴가 미끄러지면 회전량에서 계산한 거리와 실제 이동 거리가 달라집니다.</p>
-    <p>평균이 0인 독립적인 측정 잡음은 16회 평균을 내면 표준편차가 ¼로 줄어듭니다. 매번 5 cm 크게 측정하는 바이어스(bias)는 평균을 내도 남습니다. 이때는 기준 위치에서 오차를 측정해 보정합니다.</p>
-    <h3 id="period">제어 주기를 늘리면 어떻게 될까요?</h3>
-    <p>교안 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="24">24쪽의 1차원 모델</span>에서 목표는 1 m, 시작점은 0 m입니다. 속도 제한과 지연을 제외하면 매 주기 오차는 이전 오차의 <code>1 − K × Δt</code>배가 됩니다. K는 비례 이득, Δt는 제어 주기입니다.</p>
+    <p>모터 같은 액추에이터(actuator)는 명령을 받아 바퀴를 돌립니다. 엔코더(encoder)는 바퀴나 모터 축이 돈 만큼 눈금(펄스)을 세는 센서입니다. 반지름 3.5 cm 바퀴에 한 바퀴 1,024눈금짜리 엔코더를 달면 눈금 하나가 약 0.215 mm이고, 눈금 하나보다 작은 차이는 알 수 없습니다. 이것이 센서의 해상도(resolution)입니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="20">20쪽</span>). 바퀴가 미끄러지면 엔코더로 계산한 거리와 실제로 간 거리가 달라집니다.</p>
+    <p>센서의 오차는 두 가지입니다. 잡음은 잴 때마다 흔들리는 값이라서 여러 번 재어 평균하면 줄어듭니다. 서로 독립인 잡음을 16번 평균하면 흔들림(표준편차)이 0.0195 m에서 0.0049 m로 약 1/4이 됩니다. 치우침(bias)은 늘 같은 쪽으로 틀리는 값이라서 평균으로도, 닫힌 고리로도 고쳐지지 않습니다. 센서가 x를 늘 5 cm 크게 재면 로봇은 x 방향으로 목표보다 0.048 m 덜 가서 멈춥니다. 치우침은 미리 재서 빼 주는 보정(calibration)으로 없앱니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="22">22쪽</span>).</p>
+    <h3 id="period">제어 주기를 늘리면 어떻게 됩니까?</h3>
+    <p>교안 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="24">24쪽</span>의 1차원 모델은 지연과 속도 제한이 없는 비례 제어입니다. 출발점은 0 m, 목표는 1 m, 비례 이득은 4(1/s)입니다. 제어 주기(control period)를 \(\Delta t\), 비례 이득을 \(K\)라고 하면, \(k\)번째 판단 때의 오차 \(e_k\)는 한 주기 뒤에 다음과 같이 됩니다.</p>
+    <p class="formula">\[ e_{k+1} = (1 - K\,\Delta t)\,e_k \]</p>
+    <p>교안은 \(K\,\Delta t\)를 한 번에 고치는 비율이라고 부릅니다. 이 비율이 1을 넘으면 목표를 지나치고, 2를 넘으면 불안정해집니다. 주기를 0.02, 0.2, 0.4, 0.6초로 바꾸면 비율은 0.08, 0.8, 1.6, 2.4이고, 최대 지나침은 0, 0, 0.600, 10.541 m입니다.</p>
     <div class="experiment">
       <label for="period-ms">제어 주기
         <input id="period-ms" type="range" min="20" max="600" step="10" value="300">
@@ -40,9 +51,9 @@
       </label>
       <label for="gain">비례 이득
         <input id="gain" type="range" min="1" max="5" step="1" value="4">
-        <output id="gain-value" for="gain">4 s⁻¹</output>
+        <output id="gain-value" for="gain">4(1/s)</output>
       </label>
-      <output id="response" for="period-ms gain"></output>
+      <output id="response" for="period-ms gain" aria-live="polite"></output>
     </div>
     <details>
       <summary>Python으로 주기마다 남은 오차 계산하기</summary>
@@ -54,21 +65,21 @@ for step in range(1, 11):
     print(step, round(1.0 - position, 6))</code></pre>
     </details>
     <details>
-      <summary>이득이 4 s⁻¹일 때 주기 300 ms와 600 ms의 차이는 무엇일까요?</summary>
-      <p>300 ms에서는 매번 오차의 부호가 바뀌고 크기는 0.2배로 줄어듭니다. 600 ms에서는 부호가 바뀌면서 크기가 1.4배씩 커집니다. 이 모델에서 진폭이 일정한 경계는 500 ms입니다.</p>
+      <summary>비례 이득이 4(1/s)일 때 주기 300 ms와 600 ms는 어떻게 다릅니까?</summary>
+      <p>300 ms에서는 \(1 - 4 \times 0.3 = -0.2\)이므로 오차의 부호가 매번 바뀌고 크기는 0.2배로 줄어듭니다. 600 ms에서는 \(1 - 4 \times 0.6 = -1.4\)이므로 부호가 바뀌면서 크기가 1.4배씩 커집니다. 흔들림의 크기가 그대로인 경계는 \(K\,\Delta t = 2\), 곧 500 ms입니다.</p>
     </details>
   </section>
   <section>
     <h2 id="s3" data-short="3차시 시뮬레이션과 장애물 회피">3차시 · 시뮬레이션과 장애물 회피</h2>
     <p class="where">교재 1.5~1.9절 · 1일차 수정본 29~41쪽</p>
-    <p>MuJoCo의 장면 파일(MJCF)에서 상자의 <code>size="0.1 0.1 0.1"</code>은 각 방향의 절반 길이입니다. 상자를 똑바로 떨어뜨리면 바닥에 닿을 때 중심 높이는 0.1 m입니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="33">낙하 장면(33쪽)</span>에서 중심과 바닥 사이를 살펴보세요.</p>
+    <p>MuJoCo는 장면을 MJCF(XML)로 적습니다. 상자의 <code>size="0.1 0.1 0.1"</code>은 각 방향의 절반 길이이므로 상자의 한 변은 0.2 m입니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="31">31쪽</span>). 높이 1 m에서 떨어뜨린 상자의 중심 높이는 0.4초에 0.211 m, 0.6초와 1.0초에 0.100 m입니다. 바닥을 뚫지 않게 막는 접촉 계산 때문에 0.1 m에서 멈춥니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="32">32쪽</span>). <span class="lab-deck-ref" data-deck="basics1" data-deck-page="33">33쪽</span>은 같은 낙하를 0초, 0.3초, 0.6초에 찍은 사진입니다.</p>
     <h3 id="friction">마찰과 정지 거리</h3>
-    <p>수평면에서 상자가 미끄러질 때 운동 마찰 계수 μ가 일정하면 정지 거리는 <code>v² / (2μg)</code>입니다. 초기 속도 1 m/s에서 μ를 1.0에서 0.2로 줄이면 거리는 약 5 cm에서 25 cm로 늘어납니다. 시뮬레이터에 넣은 마찰 계수가 실제 바닥과 맞는지 확인해야 합니다.</p>
+    <p>바닥에서 상자를 1 m/s로 밀어 보내면, 마찰 계수(friction coefficient) \(\mu\)가 일정할 때 미끄러지는 거리는 \(d = v^2 / (2 \mu g)\)입니다. 마찰 계수를 1.0, 0.5, 0.2로 바꾸면 MuJoCo의 거리는 0.048, 0.101, 0.254 m이고 공식은 0.051, 0.102, 0.255 m입니다(<span class="lab-deck-ref" data-deck="basics1" data-deck-page="35">35쪽</span>). 마찰 하나를 틀리게 넣으면 결과가 다섯 배까지 달라집니다. 시뮬레이터는 넣은 숫자만큼만 맞습니다.</p>
     <h3 id="avoidance">장애물 앞에서 멈춘 이유</h3>
-    <p><span class="lab-deck-ref" data-deck="basics1" data-deck-page="38">세 가지 경로(38쪽)</span>를 따라가 보세요. 목표를 향하는 속도에 장애물의 바깥쪽을 향하는 속도를 더하면, 두 벡터가 정확히 상쇄되는 곳에서 로봇이 멈출 수 있습니다. 이 예제에서는 접선 방향 성분을 더해 장애물을 우회합니다.</p>
+    <p>교안 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="38">38쪽</span>은 규칙을 하나씩 더하며 세 번 시도합니다. 목표만 보고 가면 장애물에 부딪힙니다. 장애물 표면까지의 거리가 가장 작을 때 \(-0.232\) m로, 표면 안쪽까지 들어갑니다. 장애물에서 밀려나는 속도를 더하면 부딪히지는 않지만 목표를 1.568 m 남기고 멈춥니다. 목표로 끄는 속도와 장애물에서 미는 속도가 정반대로 맞서 줄다리기처럼 상쇄되기 때문입니다. 밀려나면서 옆으로 도는(접선 방향) 속도까지 더하면 장애물을 돌아 목표에 도착합니다.</p>
     <details>
-      <summary>위치 센서가 끊겼을 때 마지막 속도 명령을 계속 써도 될까요?</summary>
-      <p>마지막 측정 이후 얼마나 이동했는지 확신하기 어렵습니다. 교안 36쪽의 시뮬레이션에서는 워치독(watchdog)이 0.3초 동안 새 측정값을 받지 못하면 정지 명령을 보냅니다.</p>
+      <summary>위치 센서 값이 끊겼을 때 마지막 측정값으로 계속 명령을 내도 됩니까?</summary>
+      <p>마지막 측정 뒤에 로봇이 얼마나 움직였는지 알 수 없으므로 위험합니다. 교안 <span class="lab-deck-ref" data-deck="basics1" data-deck-page="36">36쪽</span>의 예제는 1 m 앞 목표로 가는 중 1초부터 2.5초까지 위치 센서 값이 오지 않게 합니다. 감시견(watchdog)을 끄면 로봇은 마지막 측정값으로 계속 명령을 내어 x 1.250 m까지 가서 목표를 0.25 m 지나칩니다. 감시견을 켜면 새 측정값 없이 0.3초가 지난 주기마다 속도 명령을 0으로 내고(13주기), 가장 멀리 간 곳은 x 0.993 m입니다.</p>
     </details>
   </section>
 </main>
@@ -82,11 +93,11 @@ for step in range(1, 11):
     const positions = [1, 2, 3].map(step => (1 - ratio ** step).toFixed(3));
     let behavior = '목표에 가까워집니다.';
     if (product === 1000) behavior = '한 주기에 목표에 도달합니다.';
-    else if (product > 2000) behavior = '진폭이 커집니다.';
-    else if (product === 2000) behavior = '진폭이 일정합니다.';
-    else if (product > 1000) behavior = '진동하며 목표에 수렴합니다.';
+    else if (product > 2000) behavior = '흔들림이 커집니다.';
+    else if (product === 2000) behavior = '흔들림의 크기가 그대로입니다.';
+    else if (product > 1000) behavior = '목표를 지나쳤다 돌아오며 수렴합니다.';
     document.getElementById('period-value').value = period.value + ' ms';
-    document.getElementById('gain-value').value = gain.value + ' s⁻¹';
+    document.getElementById('gain-value').value = gain.value + '(1/s)';
     document.getElementById('response').value =
       '첫 세 번의 위치(m)  ' + positions.join(' → ') + ' · ' + behavior;
   }

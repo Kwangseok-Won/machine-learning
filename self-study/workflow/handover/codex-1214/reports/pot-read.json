@@ -1,0 +1,200 @@
+{
+ "summary": "Stage pot:read is done, and no page was changed. I read all three sources to their ends.\n\n- **Modern Robotics 10.6 video page:** the transcript in full (833 words). The page offers only a description and the transcript, and I did not watch the video. Through the preprint MR-v2.pdf I also read book 10.6 in full (10.6.1 to 10.6.5), the potential part of 10.10 and exercise 10.18.\n- **Columbia COMS W4733 slides:** all 19 slides as text. I checked the formula slides 7 to 13 and 15 to 18 as pictures.\n- **McGill page:** a single page. It is Hani Safadi's COMP 765 report of 2007-04-18, and no links lead to further pages. I read the body, the references and the Java appendix in full. I restored the Symbol-font formulas from the HTML character numbers.\n\nI wrote three things:\n- A new part at the end of robotics/ch13/sources.md, 24,101 bytes, CRLF like the rest of the file: sources 10 to 12, six source errors with evidence, and a reading table.\n- robotics/ch13/potential/DIGEST.md, 28 KB: what each source says that the page lacks, a comparison on the eight topics, a table of sign, 1/2 and power differences, errors and caveats, and a notation table.\n- robotics/ch13/potential/draft.md, 41 KB, written in page style for ch13:write:\n  - A1 to A6 for the part \"13.3 언덕을 굴러 내려가는 공\".\n  - B1 to B5 for the part \"13.3 우묵한 곳이 없는 높이: 거리장\".\n  - Five \"실습 제안\" boxes and a table that gives the source file of every number.\n\nAll numbers come from new scripts in robotics/ch13/potential/runs/: seven .py files, which pass ruff, plus seven .txt outputs and one .png. They ran on scratch copies of the class code at HEAD 84266b6, whose 13-path-planning folder matches the page's commit 9617b9d apart from the files lab20a and lab20b. The English rewrite gives the same output apart from timings.\n\nKey results:\n- The ball stops at x_s = 1.701884, where pull and push are both 1.298116. The height is 0.842553 + 0.064900. The Hessian is diag(27.087, 1.0), so the stop is a minimum, not a saddle.\n- 68 of 216 grid starts (31%) end at that one point. They fill the U interior and a funnel in front of its mouth. This answers the question on path2 page 75.\n- The explicit step must stay under 0.0738 s. Steps of 0.08 and 0.10 s bounce between two points.\n- The class speed limit makes the pull act as a quadratic within 0.5 m of the goal and a cone beyond it.\n- Narrow gap: using only the nearest wall (the class rule), gaps of 0.25 m or less block the ball and it chatters. Summing all walls blocks gaps of 0.30 m or less, without chatter.\n- A goal near a wall makes the ball stop short (0.197 m short at g = 0.10). McGill's goal-distance factor fixes this but not the U trap.\n- Class two-link arm with control points and the transposed Jacobian (MR 10.6.3):\n  - Going from 가 to 나, the arm stops 1.564 rad short.\n  - Pose 나 is not itself a minimum: an arm started there settles 0.299 rad away.\n  - Only 90 of 935 starts reach the goal.\n  - With d0 = 0.1, the offset at 나 shrinks to 0.055 rad but the traps remain.\n- Distance field: no cell other than the goal lacks a lower neighbour, against two trap cells for the potential. It must expand all 4246 cells (about 23 ms) again for every new goal.\n\nThe page text in the draft passes a scratch check of the build's rules: forbidden working-file words, dashes and '!', the 'A가 아니라 B' form, paired $, table widths, path2 slide references and links. It also renders with page/build.py blocks(): 7 display formulas, 5 tables, no stray $.",
+ "findings": [
+  {
+   "what": "The F'_ij formula has a dimension slip. It is labelled as in R^3 but already contains (df_i/dq)^T, and the next formula multiplies by J_i^T again. Correct forms: F'_ij = k(f_i - c_j)/||f_i - c_j||^4 in R^3, and F_ij = J_i^T F'_ij = -dP'_ij/dq in R^n. Checked numerically: sum of J^T F' equals -grad U on 47 random free arm poses.",
+   "where": "MR-v2.pdf (Dec 2019 preprint) section 10.6.3, book p.393 (PDF p.413). Printed edition not checked.",
+   "source": "Modern Robotics book (source 10)"
+  },
+  {
+   "what": "The transcript says 'apply a force ... equal to the gradient of the potential'. The minus sign is missing; paragraphs 2 and 6 of the transcript, the description tab and book 10.6 all say negative gradient.",
+   "where": "Video page transcript, paragraph 3",
+   "source": "MR 10.6 video page (source 10)"
+  },
+  {
+   "what": "'basis of attraction' should read 'basin of attraction'.",
+   "where": "Video page transcript, paragraph 8",
+   "source": "MR 10.6 video page (source 10)"
+  },
+  {
+   "what": "'F = -grad U(q) = (dU/dx, dU/dy)': the minus sign is missing in the component form.",
+   "where": "McGill report section 2",
+   "source": "Safadi 2007 (source 12)"
+  },
+  {
+   "what": "The appendix code does not implement the method in the text:\n- The direction is the normalised sum of charge*(p - robot)/d_surface^2. This is an inverse-distance law with no range p and no goal-distance factor, so the pull weakens with distance.\n- The virtual force is a single line, 'vx = vx + 5', applied when virtualforce is on, target.charge < 1000, x > 25 and y > 25.\n- There is no free-space angle theta and no stall-timer detection.",
+   "where": "McGill report, Appendix I (class Robot, lines 030-095)",
+   "source": "Safadi 2007 (source 12)"
+  },
+  {
+   "what": "'the gradient of the energy is force' is loose about the sign. Slides 5 and 13 correctly use the negative gradient. On slide 13 the nabla is missing only in the extracted text layer, not on the slide itself.",
+   "where": "Columbia slide 4",
+   "source": "Columbia COMS W4733 slides (source 11)"
+  },
+  {
+   "what": "MR says that q_dot = F(q) (10.5) 'automatically eliminates oscillations'. This holds in continuous time only. With discrete steps, the step must be under 2/lambda_max = 0.0738 s at the class trap: 0.08 s and 0.10 s give 2-cycles of 0.04 m and 0.05 m. The manuscript's reason for 0.01 s steps (they avoid bouncing near the wall) matches this.",
+   "where": "MR 10.6.1 eq. (10.5); runs/u_wall_runs.txt [3],[4]; manuscript 13.3 (python-book ef89393, template.md line 161)",
+   "source": "MR book vs class code run"
+  },
+  {
+   "what": "The class repulsion uses only the nearest wall: distance_to_wall() takes the argmin. Columbia slide 11 and MR 10.6.1 sum over all obstacles, and McGill section 2 says both are used. At the U trap the results agree, because only one wall is within 0.4 m. In a narrow gap they differ:\n- Nearest wall: gaps of 0.25 m or less block the ball, which chatters (about 5,800 y-sign flips in 6,000 steps).\n- Sum of walls: gaps of 0.30 m or less block it, with no chatter.",
+   "where": "runs/narrow_gap.txt; potential_field.py, u_wall_scene.py",
+   "source": "Columbia slide 11, MR 10.6.1, McGill section 2 vs class code"
+  },
+  {
+   "what": "No source gives the distance at which the quadratic pull switches to the conic one. Columbia mentions the cone in words only (constant gradient, undefined at the goal). The class speed limit (0.5 m/s, k = 1) makes the free-space motion equal to the negative gradient of a pull that is quadratic within 0.5 m of the goal and conic beyond it (d* = v_max/k = 0.5 m). Verified at four points.",
+   "where": "Columbia slide 9; runs/u_wall_runs.txt [7]",
+   "source": "Columbia slides vs class code"
+  },
+  {
+   "what": "Notation differs between the sources:\n- MR's scalar k is the repulsive scale, which is the course's eta; the course's k is the attraction gain.\n- MR switches symbol from P_B to U_B.\n- McGill omits the 1/2, so its alpha corresponds to k/2.\n- MR's (10.3) and McGill's first form have no range of influence.\n\nThe range forms agree: the course formula equals Columbia slide 11 (Q* = d0) and MR's U_B = (k/2)((d_range - d)/(d_range d))^2, and the gradient signs agree.",
+   "where": "MR 10.6.1; Columbia 9, 11; McGill section 2",
+   "source": "all three sources"
+  },
+  {
+   "what": "The equilibrium is x_s = 1.701884028, with d_s = 0.198116 m. Pull and push are both 1.298116, and U = 0.842553 + 0.064900 = 0.907453. b08 ends 1.3e-15 m from x_s. The Hessian is diag(27.087, 1.0), so the point is a local minimum, not a saddle; the y curvature is exactly k because the back wall pushes only along x. The first 336 steps run at the speed cap, and the ball is within 1 mm at 3.47 s.",
+   "where": "runs/u_wall_runs.txt [1]-[3]",
+   "source": "class code at HEAD 84266b6 (= 9617b9d for this folder)"
+  },
+  {
+   "what": "The lab18a_potential_starts.py named on the slide is in neither the course nor the book repository. Run with b08's walk, as the slide describes:\n- (0, 1) is trapped. (0, 2.3), (1.5, 2.2) and (2.5, 0) reach the goal.\n- On a 0.25 m grid, 68 of 216 starts (31%) end at the same point (1.7019, 1.0): the U interior plus a funnel in front of the mouth.\n\nThis answers the slide's question 'ㄷ자 밖에서 출발하면 갇힐까?'.",
+   "where": "path2 p75; runs/u_wall_runs.txt [5], runs/basin.txt",
+   "source": "deck path2 vs run"
+  },
+  {
+   "what": "Goal near an obstacle (MR 10.6.1: the minimum may not lie at q_goal). With the goal g behind the U's back wall, the ball stops short by 0.237, 0.197, 0.158, 0.121 and 0.053 m for g = 0.05 to 0.30 m. McGill's dist(q, goal)^2 factor removes the shortfall in every case, but on the class scene it still traps the ball at (1.678, 1). The report does not explain the factor.",
+   "where": "runs/goal_near_wall.txt; McGill section 2",
+   "source": "MR 10.6.1, McGill section 2 vs run"
+  },
+  {
+   "what": "Arm potential (MR 10.6.3) built from class parts only, with 4 control points, the class hill and J^T. Results with d0 = 0.4:\n- 가 to 나 stops at (-2.47, 10.6) deg, 1.564 rad short.\n- 나 to 가 stops 1.433 rad short.\n- Pose 나, with a clearance of 0.0711 m, is not a minimum: an arm started there rests 0.299 rad away.\n- 90 of 935 starts reach the goal, and the rest end at 8 traps.\n\nWith d0 = 0.1, the offset at 나 shrinks to 0.055 rad, but the traps remain (92 of 935 starts reach the goal, 10 traps). The class PRM solves the same 가-to-나 problem with a 3.684 rad path.",
+   "where": "runs/arm_potential.txt, runs/arm_potential_range01.txt; path2 p24, p71",
+   "source": "MR 10.6.3 and exercise 10.18 vs run"
+  },
+  {
+   "what": "The 'why this shape' line drops k: '½|x − x_목표|² → x − x_목표'. Not wrong, since k = 1.",
+   "where": "path2 p79",
+   "source": "deck path2"
+  },
+  {
+   "what": "Distance field (b09 grid) against the potential:\n- Dijkstra and BFS both leave 0 non-goal cells without a lower neighbour, with the same 60-step, 3.704 m descent.\n- The potential sampled at the cell centres has 2 trap cells, (43, 29) and (43, 30), with U = 0.91593.\n- The field must expand all 4246 cells (about 23 ms) for every goal; a new goal at (2.5, 2.2) takes another 4246 cells.",
+   "where": "runs/wavefront.txt",
+   "source": "MR 10.6.2 / Fig 10.11 vs class code"
+  }
+ ],
+ "decisions": [
+  {
+   "where": "Part '13.3 언덕을 굴러 내려가는 공', right after the paragraph '첫째 항은 16차시 규칙 1…' and before the class code",
+   "what": "A1 '두 퍼텐셜을 풀어 쓰기':\n- Attractive potential in quadratic and conic forms, with gradients.\n- The joined quadratic-to-cone form, and the class speed limit acting as that form (d* = 0.5 m).\n- The repulsive potential with its range and the chain-rule gradient; Columbia's sign form and MR's range form.\n- The 1/d0 jump numbers, the 1 mm clamp as a bound, nearest wall against the sum.\n- F_x(x) on the line y = 1."
+  },
+  {
+   "where": "Same part, after the substitution bullets and before figure pair potential",
+   "what": "A2 '계산해 보기: 공이 x = 1.702에서 서는 까닭':\n- The force table, x_s and the timing.\n- The Hessian test of minimum against saddle; this replaces or shortens the existing MR saddle paragraph.\n- The four starts of path2 p75 and the basin map as a text block.\n- A 실습 제안 box."
+  },
+  {
+   "where": "Same part, after A2",
+   "what": "A3 '걸음의 크기와 출렁임':\n- MR (10.4) and (10.5), and Columbia's gradient descent.\n- b08 as (10.5) split into steps.\n- The bound 1 - h*lambda and the step table.\n- A 실습 제안 box."
+  },
+  {
+   "where": "Same part, after A3",
+   "what": "A4 '갇혔을 때 빠져나오는 방법': random walk with memory, virtual force and its six weaknesses, minimum-free fields, and search (MR 10.6.5). The width of the basin explains why small shakes fail."
+  },
+  {
+   "where": "Same part, after A4",
+   "what": "A5 '팔에 퍼텐셜 쓰기: 제어점과 야코비안 전치':\n- The MR 10.6.3 steps and the virtual work argument, with a polite note on the preprint's F' slip.\n- The arm run numbers for d0 = 0.4 and 0.1, with the PRM comparison.\n- A 실습 제안 box after MR exercise 10.18."
+  },
+  {
+   "where": "Same part, after A5 and before '#### 더 읽기'",
+   "what": "A6 '실제로 부딪히는 문제':\n- The narrow-gap table, nearest against sum, with chatter.\n- The goal-near-wall table, and McGill's goal factor with its gradient formula.\n- A 실습 제안 box covering both."
+  },
+  {
+   "where": "Part '13.3 우묵한 곳이 없는 높이: 거리장', after the '헷갈리지 말기' bullet",
+   "what": "B1 '웨이브프런트 계획기와 내비게이션 함수': BFS wavefront against Dijkstra, the four navigation-function conditions, and sphere and star worlds; links to 0절 4번."
+  },
+  {
+   "where": "Same part, next to figure pair navfn",
+   "what": "B2 '숫자로 견주기': table of cells with no lower neighbour (0, 0, 2)."
+  },
+  {
+   "where": "Same part, replacing the bullet '퍼텐셜은 목표와 가장 가까운 벽만 알면 되지만 갇힙니다…'",
+   "what": "B3 '웅덩이를 없앤 값': the whole map (4246 cells, about 23 ms), a recompute for every goal, k^n growth, and the limited cases of navigation functions; sensors as in Columbia 19 and MR 10.6."
+  },
+  {
+   "where": "Same part, before '#### 더 읽기'",
+   "what": "B4 '다음 차시들이 쓰는 것': chapter 14 costmap with inflation cost (navi3 p75), cost-aware A* global planner, local planner and DWA (navi3 p74 and p80, the site page dwa), Nav2 defaults NavFn and DWB (navi3 p111), and a 실습 제안 box."
+  },
+  {
+   "where": "'#### 더 읽기' of the second part",
+   "what": "B5: replace the MR 2.3.1 link with the MR 10.6 page, and add the Columbia slides and the McGill report with the relevant slides and sections."
+  },
+  {
+   "where": "Whole draft",
+   "what": "Rules for moving the text onto the page:\n- New headings are #### only, so the ### anchors stay.\n- Display math sits on one line, and there are no python fences, because build.py checks python lines against the class code.\n- path2 references are written '교안 N쪽' and chapter 14 references 'navi3 N쪽', which is not auto-linked.\n- Code names follow the English rewrite.\n- First-use English terms follow hbkb/terms.json."
+  }
+ ],
+ "counts": {
+  "sources_read": 3,
+  "mr_transcript_paragraphs": 11,
+  "mr_transcript_words": 833,
+  "mr_book_section_words_approx": 2050,
+  "columbia_slides": 19,
+  "columbia_slides_viewed_as_pictures": 11,
+  "columbia_text_words": 536,
+  "mcgill_pages": 1,
+  "mcgill_body_words_approx": 3000,
+  "mcgill_code_words_approx": 1600,
+  "mcgill_figures_viewed": "15 of 28",
+  "source_errors_recorded": 6,
+  "findings": 16,
+  "runs_scripts": 7,
+  "runs_outputs_txt": 7,
+  "runs_outputs_png": 1,
+  "sources_md_bytes_added": 24101,
+  "digest_bytes": 28080,
+  "draft_bytes": 41446,
+  "draft_page_text_lines": 253,
+  "draft_display_formulas": 7,
+  "draft_tables_on_page": 5,
+  "practice_boxes": 5,
+  "practice_topics": 6,
+  "basin_starts_trapped": "68 of 216",
+  "arm_starts_reaching_goal": "90 of 935"
+ },
+ "issues": [
+  "The McGill link is a single Word-exported page with no further pages to follow; its filelist.xml names only report.htm and figures. I recorded it as one page.",
+  "I did not watch the MR video; the page offers only the description and the full transcript, which I read. I used only the 2019 preprint of MR, not the printed edition, so the F'_ij slip is reported against the preprint.",
+  "Columbia slides 1-6, 14 and 19 were read as text only, not as pictures. 13 of McGill's 28 figures (experiment figures in section 5) were not viewed.",
+  "lab18a_potential_starts.py, named on path2 p75, is in neither the course repository (HEAD 84266b6) nor the book repository, so I ran its four starts with b08's walk as the slide describes.",
+  "page/build.py renders only '#### 더 읽기' as a box. '#### 실습 제안' will appear as an h4 heading with a list unless ch13:write adds a box rule.",
+  "build.py checks python fences against class code at 9617b9d, so the draft has no python fences: it shows outputs as text blocks and names code inline with English rewrite names."
+ ],
+ "notes_for_main": [
+  "3D figure suggestions (the learner wants r3f views of joint space and the potential field):\n- The arm's joint-space potential surface over (θ1, θ2), with C-obstacles capped. Mark the trap of 가 to 나 at (-2.47, 10.6) deg and the shifted rest point near 나 at (70.23, 21.29) deg, and colour the basins. Data can come from the functions in runs/arm_potential.py.\n- The U-wall basin map from runs/basin.txt, drawn on the existing potential view.\n- A step-size toggle (0.01 s against 0.08 s) for the ball in potcut.",
+  "The runs need numpy and scipy; matplotlib is needed only for --png. RENV (rob1214) works. Run them as 'python -X utf8 runs/<script>.py --code <scratch copy of src/13-path-planning or en/13-path-planning>'. The scripts are English; class_code.py holds the Korean class names only as string data. Never run them in the course repository. The outputs are LF.",
+  "In the worktree, robotics/ch13/sources.md has CRLF line ends while the index stores LF; I appended the new part with CRLF to match. notes.md is LF.",
+  "The numbers hold for the page's CLASS_COMMIT 9617b9d: src/13-path-planning at HEAD 84266b6 differs only by lab20a_margin.py and lab20b_kp.py.",
+  "The draft writes chapter 14 references as 'navi3 N쪽', which is not auto-linked. If they should link to the navi3 viewer, ch13:write or site:join must do it.",
+  "Nothing was published and no page, build file or site file was changed. git status shows an untracked folder robotics/ch13/interactive/ that this stage did not create."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/sources.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/DIGEST.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/draft.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/class_code.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/u_wall_runs.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/u_wall_runs.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/basin.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/basin.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/goal_near_wall.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/goal_near_wall.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/narrow_gap.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/narrow_gap.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/wavefront.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/wavefront.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/arm_potential.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/arm_potential.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/arm_potential_range01.txt",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/potential/runs/arm_potential.png",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/pot-read.md"
+ ]
+}

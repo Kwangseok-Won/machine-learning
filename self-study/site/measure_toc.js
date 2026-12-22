@@ -39,7 +39,7 @@ const sizes = String(opts.sizes || '776x440,890x860,400x800m,1280x800').split(',
 const WAIT = +(opts.wait || 3000);
 const SEL = opts.sel || '#toc-list a[href^="#"], nav.toc a[href^="#"], .toc a[href^="#"]';
 const ONLY = opts.only ? String(opts.only).split(',') : null;
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg' };

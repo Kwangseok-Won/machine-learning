@@ -1,0 +1,695 @@
+{
+  "about": "Plan of the interactive exercises for the deck path (추정과제어-4일차_보완.pdf, 90 pages, book chapter 13), made by stage path:survey of run codex-1214 on 2026-12-15. Plan only: nothing here is built. PLAN.md (Korean) explains it. Builders: ch13:fig (3D views in self-study/fig3d/fig3d.js, data and plane pictures in robotics/ch13/figures/gen_figures.py), ch13:widgets (2D exercises in robotics/ch13/widgets/), ch13:write (puts both into the chapter 13 page). Section ids are those of robotics/ch13/page/ch13.html. Class code names are the English names of robotics/en/13-path-planning (equal to the course repository's src/13-path-planning at HEAD 84266b6, which has not changed in that folder since 4b53140).",
+  "deck": {"id": "path", "file": "C:/opt/sesac/robotics/docs/추정과제어-4일차_보완.pdf", "pages": 90, "sha256_prefix": "ee806a39b9d0011c", "taught": "2026-12-07, sessions 16 to 18 up to page 57", "text_only_twin": "path2 (157 pages, the revised and expanded edition, text only in the site)"},
+  "runs": {
+    "class": "The class code as it is, run on this PC (RENV). It gives the numbers of the lab copy (the instructor's PC) too.",
+    "patched": "A scratch copy of the class code in which only the count line of arm_cspace.segment_in_collision is changed to int(np.ceil(np.linalg.norm(q2 - q1) / resolution - 1e-9)) + 1 (en/13-path-planning/README.md, section on the two examples that stop on this PC). It reproduces every number of the deck for b11, b12, b13, b16 and lab19b. Pages 51 and 61 show the deck's figures, so their views use this run by default and say so."
+  },
+  "items": [
+    {
+      "id": "sampling",
+      "title": "13.4 자세 가 → 나를 세 방법으로: PRM, RRT, RRT*를 관절 공간 위에서",
+      "deck_pages": [48, 49, 50, 51, 52, 55],
+      "path2_pages": [67, 68, 69, 70, 71, 72, 75, 81],
+      "section": "s18-5 (13.4 표본 기반 계획: PRM, RRT, RRT*). s18-6(시드)은 이 보기의 씨앗 막대로 잇는다.",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "새 평면 그림 img/sampling.png: 책 그림 13.5(교안 path 51쪽)를 고친 사본의 b11_prm_rrt.py 실행으로 다시 그린 세 칸(PRM 길 지도, RRT 나무, RRT* 3000번). 축은 어깨와 팔꿈치 각도(도), -180~180. 회색은 부딪히는 자세, 청록은 나무, 빨강은 경로.",
+      "controls": [
+        "방법: PRM, RRT, RRT* (하나씩 또는 겹쳐 보기)",
+        "실행: 교안과 같은 실행(고친 사본, 기본) / 이 컴퓨터 그대로(수업 코드)",
+        "자라기 막대: RRT와 RRT*의 반복 0~끝. 그 반복의 표본, 가장 가까운 점, 새 점(교안 49쪽의 1~3단계)과 버린 표본을 표시",
+        "RRT* 눈금: 500, 1000, 2000, 3000번째와 그때의 가장 좋은 경로 길이",
+        "PRM 길 지도 보기",
+        "교안 직접 실행 값(path 55쪽, path2 75쪽): PRM 표본 수 30, 100, 300과 RRT 걸음 0.1, 0.2, 0.4rad. 미리 계산한 결과를 고른다",
+        "접기: 평면, 원기둥, 고리 (cspace 보기와 같은 막대)",
+        "경로 위 자세: 재생, 멈춤, 위치 막대. 그 자세의 팔이 작업 공간 그림에 나온다",
+        "씨앗 0~19 (RRT만, b12_rrt_seeds.py의 스무 번): 고르면 그 씨앗의 경로, 아래 띠에 스무 길이의 점과 평균선"
+      ],
+      "shows": "같은 관절 공간에서 세 방법이 찾은 길을 견줍니다. PRM은 미리 엮은 길 지도에서 짧은 길(3.684rad)을, RRT는 나무 하나를 빨리 뻗어 구불구불한 길을, RRT*는 반복이 늘수록 짧아지는 길을 찾습니다. 자라기 막대로 한 걸음(0.2rad)씩 뻗는 나무를 보고, 경로를 따라 움직이는 점과 그 자세의 팔, 경로 아래 여유 그래프(mm, 0 아래는 부딪힘)를 봅니다. 고리로 접으면 수업 코드의 계획기가 정사각형의 끝과 끝이 이어진 길을 쓰지 않는다는 것도 보입니다.",
+      "numbers": [
+        {"name": "곧은 선 가 → 나", "value": "부딪힘 True, 곧은 거리 1.841rad", "source": "교안 path 51쪽; b11_prm_rrt.py (두 실행 같음)"},
+        {"name": "PRM", "value": "점 302개, 간선 1491개, 경로 3.684rad", "source": "교안 path 51쪽; sampling_planners.PRM, 씨앗 0 (두 실행 같음)"},
+        {"name": "RRT, 교안과 같은 실행", "value": "599번 뽑아 나무 점 201개, 경로 6.623rad, 꼭짓점 35개", "source": "교안 path 51쪽, 61쪽; en/13-path-planning/outputs/b11_prm_rrt.patched.txt, b13_smooth.patched.txt"},
+        {"name": "RRT, 이 컴퓨터 그대로", "value": "617번 뽑아 나무 점 204개, 경로 7.601rad, 꼭짓점 40개", "source": "outputs/b11_prm_rrt.txt, lab19b_shortcut.txt; 실험실 사본 api/run/13-path-planning/b11_prm_rrt.py.json(강사 PC)도 같음"},
+        {"name": "RRT* 가장 좋은 경로, 교안", "value": "500번째 inf, 1000번째 4.873, 2000번째 3.653, 3000번째 3.528rad", "source": "교안 path 51쪽; outputs/b11_prm_rrt.patched.txt"},
+        {"name": "RRT* 가장 좋은 경로, 이 컴퓨터", "value": "inf, 6.168, 3.674, 3.536rad", "source": "outputs/b11_prm_rrt.txt; 실험실 사본의 b11 실행(32.5초)"},
+        {"name": "씨앗 스무 개, 교안", "value": "모두 찾음, 뽑은 횟수 206~788번, 길이 3.95~8.17rad(평균 5.72), 팔꿈치를 음수로 접어 아래로 돈 경로 5개, 같은 씨앗이면 같은 경로 True", "source": "교안 path 52쪽; outputs/b12_rrt_seeds.patched.txt"},
+        {"name": "씨앗 스무 개, 이 컴퓨터", "value": "평균 5.77, 아래로 돈 경로 6개", "source": "outputs/b12_rrt_seeds.txt; 실험실 사본의 b12 실행"},
+        {"name": "RRT 한 걸음", "value": "걸음 0.2rad, 목표_쪽 0.1(열 번에 한 번은 목표), 새 점 = 가까운 점 + (표본 - 가까운 점) / |표본 - 가까운 점| × 걸음", "source": "교안 path 49쪽; sampling_planners.RRT의 기본값"},
+        {"name": "표본 수와 걸음을 바꾼 결과", "value": "교안에 숫자 없음. 우리 실행 값(두 실행)", "source": "sampling_planners.PRM(n_samples=30, 100, 300), RRT(step=0.1, 0.2, 0.4), 씨앗 0"}
+      ],
+      "class_code": [
+        {"file": "b11_prm_rrt.py", "function": "(script)"},
+        {"file": "b12_rrt_seeds.py", "function": "(script)"},
+        {"file": "sampling_planners.py", "function": "PRM"},
+        {"file": "sampling_planners.py", "function": "RRT (star=True, max_iter=3000 for RRT*)"},
+        {"file": "sampling_planners.py", "function": "path_length, reconstruct_path"},
+        {"file": "arm_cspace.py", "function": "in_collision, segment_in_collision, clearance, joint_points, joint_space_map, Q_MIN, Q_MAX"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js CspaceView", "what": "foldAt, cspaceTexture, densify, foldText, ArmSketch, Range, Stage, PolyTube, InstancedBalls", "change": "관절 공간 면과 접기, ArmSketch를 cspace와 이 보기가 함께 쓰는 부품으로 꺼낸다(복사하지 않는다). 나무(선분 묶음), 경로 위 점, 여유 띠를 더한다."},
+        {"from": "robotics/ch13/figures/gen_figures.py make_cspace", "what": "관절 공간 격자(arm_cspace.joint_space_map, 1도)와 PRM 실행", "change": "격자 계산을 함수 하나로 묶어 두 maker가 함께 쓴다. 같은 격자를 두 번 계산하지 않는다."},
+        {"from": "robotics/en/13-path-planning/README.md와 outputs/*.patched.txt", "what": "고친 사본을 만드는 법과 교안 숫자", "change": "gen_figures.py가 스크래치 사본에서 그 한 줄만 고친 두 번째 사본을 만들어 돌린다. 수업 함수는 고치지 않는다. 반복마다 뽑은 표본은 np.random.Generator를 감싸 기록하는 대리 객체로 얻는다."},
+        {"from": "실험실 사본 api/run/13-path-planning/b11_prm_rrt.py.json, b12_rrt_seeds.py.json (작업 트리 zip)", "what": "강사 PC의 출력", "change": "'이 컴퓨터 그대로' 실행을 맞춰 보는 기준으로만 쓴다. 페이지에는 싣지 않는다."}
+      ],
+      "overlap": "cspace 보기(s16-5)가 같은 관절 공간, 곧은 선, PRM 경로를 보입니다. 새 보기는 같은 부품을 쓰는 다른 그림 쌍으로 s18-5에 둡니다. cspace는 자기 자리와 역할(관절 공간이 고리라는 것)을 그대로 지킵니다.",
+      "viewer": "path 51쪽: site:join이 decks_site.py에 더할 fig3d 연결로 슬라이드 옆에 이 보기. path 52쪽: 같은 보기를 씨앗 모드로 연다(키 하나를 더 등록하거나 data-mode). path2 71, 72쪽(글만 있는 교안): 13장 페이지 s18-5로 가는 링크 한 줄.",
+      "order": 1,
+      "size": "L: gen_figures maker 약 250줄(두 실행, 표본 기록, RRT* 나무, 씨앗 스무 개, 표본 수와 걸음 변형), fig3d 약 450줄(공유 부품 정리 포함), 데이터 약 150~250KB, RENV 실행 2~4분"
+    },
+    {
+      "id": "smooth",
+      "title": "13.5 스플라인이 장애물을 파고든 곳: 관절 공간과 작업 공간에서 함께",
+      "deck_pages": [59, 60, 61],
+      "path2_pages": [84, 85, 86, 87, 88, 104, 105, 106],
+      "section": "s19-2 (13.5 지름길과 3차 스플라인)",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "새 평면 그림 img/smooth.png: 책 그림 13.6(교안 path 61쪽). 고친 사본에서 b13_smooth.py 자신이 그리는 그림(창: 어깨 -60~120도, 팔꿈치 -20~180도; en/13 outputs/smooth.patched.png와 같은 방법). RRT 그대로(청록), 지름길(주황), 스플라인(점선), 안전 스플라인(빨강).",
+      "controls": [
+        "곡선 켜고 끄기: RRT 그대로, 지름길, 스플라인, 안전 스플라인",
+        "가운데 점 넣기 횟수 0~3: 경유점 4, 7, 13, 25개와 그때 곡선의 가장 좁은 여유",
+        "접기: 평면, 원기둥, 고리. 평면에서는 교안 그림의 창으로 당겨 보기",
+        "경로 위 자세: 재생, 멈춤, 위치 막대. 작업 공간 그림에서 장애물 원 안으로 들어간 링크 부분을 빨갛게, 깊이를 mm로",
+        "여유 띠: 고른 곡선을 따라 여유(mm), 0선, 가장 좁은 곳 표시",
+        "평면 그림처럼 보기 단추(potcut의 정면 단추와 같은 방식)",
+        "선택: 여유 높이 모드. 창 안의 여유 c(q)를 높이로 세우고 0 높이에 물 면을 두면, 파고든 곡선이 물 아래로 들어간다(비용이 크면 빼도 된다)"
+      ],
+      "shows": "지름길로 다듬은 꺾은선(꼭짓점 4개)을 3차 스플라인으로 이으면 꼭짓점 사이에서 곡선이 부풀어 장애물을 36.6mm 파고듭니다. 가운데 점을 세 번 넣으면(4 → 25개) 곡선이 꺾은선에 붙어 여유 4.7mm로 안전해집니다. 경로 위 점을 움직이면 그 자세의 팔이 어디서 장애물에 들어가는지 작업 공간에서 함께 봅니다.",
+      "numbers": [
+        {"name": "RRT 그대로", "value": "꼭짓점 35개, 길이 6.623rad", "source": "교안 path 61쪽; outputs/b13_smooth.patched.txt"},
+        {"name": "지름길 뒤", "value": "꼭짓점 4개, 길이 4.953rad (시도 200번, 씨앗 1)", "source": "교안 path 61쪽; sampling_planners.shortcut"},
+        {"name": "스플라인", "value": "길이 5.369rad, 가장 좁은 여유 -36.6mm (점 2000개)", "source": "교안 path 61쪽; time_parameterization.spline"},
+        {"name": "안전 스플라인", "value": "길이 4.975rad, 가장 좁은 여유 4.7mm, 가운데 점 넣기 3번, 경유점 4 → 25개 = (4 - 1) × 2³ + 1", "source": "교안 path 61쪽; time_parameterization.safe_spline"},
+        {"name": "가운데 점 1, 2번 뒤의 여유", "value": "교안에 숫자 없음. 우리 실행 값", "source": "time_parameterization.spline, arm_cspace.clearance"},
+        {"name": "이 컴퓨터 그대로", "value": "b13_smooth.py가 RuntimeError로 멈춤(Could not find a safe spline. Use the polyline as it is). 강사 PC(실험실 사본 b13 실행)도 종료 코드 1로 같음", "source": "outputs/b13_smooth.txt; 실험실 사본 api/run/13-path-planning/b13_smooth.py.json"}
+      ],
+      "class_code": [
+        {"file": "b13_smooth.py", "function": "(script)"},
+        {"file": "sampling_planners.py", "function": "RRT, shortcut (attempts=200), path_length"},
+        {"file": "time_parameterization.py", "function": "spline (count=2000), safe_spline (max_rounds=6)"},
+        {"file": "arm_cspace.py", "function": "clearance, segment_in_collision, joint_points"}
+      ],
+      "reuse": [
+        {"from": "sampling 항목의 공유 부품", "what": "관절 공간 면, 접기, ArmSketch, 경로 위 점, 여유 띠", "change": "ArmSketch에 링크와 장애물 원의 겹침(빨강)과 깊이 표시를 더한다."},
+        {"from": "self-study/fig3d/fig3d.js PotcutView", "what": "CamMove와 정면 단추", "change": "관절 공간 평면을 정면으로 보는 시점에 맞춘다."},
+        {"from": "robotics/en/13-path-planning/outputs/b13_smooth.patched.txt, smooth.patched.png", "what": "교안 숫자와 그림", "change": "시험의 기준."},
+        {"from": "실험실 사본 api/run/13-path-planning/b13_smooth.py.json", "what": "강사 PC에서도 b13이 멈춘다는 기록(오류 글, 종료 코드 1)", "change": "보기의 설명 글에 '이 컴퓨터 그대로'로는 그림이 없는 까닭을 적는 근거."}
+      ],
+      "overlap": "sampling과 같은 RRT 경로(씨앗 0)를 씁니다. 데이터를 다시 계산하지 않고 같은 실행에서 얻습니다. fkpath는 이 보기를 넓히는 항목입니다.",
+      "viewer": "path 61쪽: fig3d 연결로 슬라이드 옆에. path2 87, 88쪽: 13장 페이지 s19-2로 가는 링크.",
+      "order": 2,
+      "size": "L: maker 약 150줄, fig3d 약 300줄(sampling의 부품 위에), 데이터 약 80KB"
+    },
+    {
+      "id": "potential-explore",
+      "title": "13.3 퍼텐셜 필드: 어디서 굴려도, 세기를 바꿔도",
+      "deck_pages": [40, 41, 42, 43, 44, 55],
+      "path2_pages": [57, 58, 59, 60, 61, 62, 75, 78, 79],
+      "section": "s18-2 (13.3 언덕을 굴러 내려가는 공: 퍼텐셜 필드)",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "기존 쌍 potential의 평면 그림 img/potential.png (바꾸지 않는다)",
+      "controls": [
+        "출발점: 교안 직접 실행의 넷 (0, 1), (0, 2.3), (1.5, 2.2), (2.5, 0) (path2 75쪽 lab18a, path 55쪽)",
+        "면을 눌러 출발점 고르기(키보드로도 옮긴다)",
+        "굴리기: 재생, 시간 막대 0~60초, 공의 높이와 목표까지 거리",
+        "세기 막대: k(끌기 세기, ATTRACTIVE_GAIN 1.0), η(밀기 세기, REPULSIVE_GAIN 0.02), d₀(밀기 범위, REPULSIVE_RANGE 0.4m). '수업 값으로' 단추",
+        "pot:read 초안(robotics/ch13/potential/draft.md)의 실습 제안 가운데 이 보기로 되는 것"
+      ],
+      "shows": "출발점마다 공이 내리막만 따라 60초 굴러간 길과 멈춘 곳을 봅니다. 세기를 바꾸면 높이 면과 웅덩이(국소 최소점)의 자리와 깊이가 바로 바뀝니다. 공은 0.01초마다 -∇U 방향으로 움직이고 속도는 0.5m/s에서 깎입니다(b08과 같은 걷기).",
+      "numbers": [
+        {"name": "멈춘 곳 (출발 (0, 1))", "value": "(1.702, 1.0), 목표까지 1.298m, 벽까지 0.198m, 높이 0.90745, 둘레 1cm 가장 낮은 곳 0.90750", "source": "교안 path 44쪽; b08_potential.py"},
+        {"name": "높이 대입", "value": "½ × 1.298² = 0.842, ½ × 0.02 × (1/0.198 - 1/0.4)² = 0.065, 합 0.907", "source": "교안 path 41쪽"},
+        {"name": "수업 값", "value": "k = 1.0, η = 0.02, d₀ = 0.4m, 주기 0.01초, 6000걸음, 최대 속도 0.5m/s", "source": "교안 path 41, 44쪽; potential_field.ATTRACTIVE_GAIN, REPULSIVE_GAIN, REPULSIVE_RANGE; pointbot.MAX_SPEED"},
+        {"name": "시작의 높이", "value": "4.5", "source": "potcut.json start_U (potential_field.potential)"},
+        {"name": "출발점 넷의 결과", "value": "교안에 숫자 없음(path2 75쪽은 줄마다 '목표까지' 거리를 보라고만 함). 우리 실행 값", "source": "b08_potential.py와 같은 걷기를 출발점만 바꿔 수업 함수로"}
+      ],
+      "class_code": [
+        {"file": "potential_field.py", "function": "potential, negative_gradient, ATTRACTIVE_GAIN, REPULSIVE_GAIN, REPULSIVE_RANGE"},
+        {"file": "u_wall_scene.py", "function": "distance_to_wall, START, GOAL, WALLS"},
+        {"file": "pointbot.py", "function": "limit_speed, MAX_SPEED"},
+        {"file": "b08_potential.py", "function": "(script: the walk)"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js PotentialView와 potential.json", "what": "높이 면, 공의 길, 규칙의 길, 멈춘 곳", "change": "보기를 넓힌다. 새 보기를 만들지 않는다."},
+        {"from": "self-study/fig3d/test_fig3d.js의 potential 절(퍼텐셜과 벽까지를 같은 연산 순서로 옮긴 JS)", "what": "U(x, y)와 벽까지 거리의 JS", "change": "fig3d.js의 공유 수식으로 옮기고 내리막(-∇U)과 속도 제한을 더한다. 시험은 수업 함수가 내보낸 기준값과 맞춘다. 높이 면을 다시 셀 때 기존의 자르기(벽 항 3)와 정규화를 그대로 지킨다."},
+        {"from": "실험실 사본 api/params/13-path-planning/퍼텐셜.py.json (zip 안의 한글 파일 이름 그대로; 영문판은 potential_field.py), b08_potential.py.json", "what": "강사의 실험실이 바꿔 보게 한 숫자(ATTRACTIVE_GAIN 1.0, REPULSIVE_GAIN 0.02, REPULSIVE_RANGE 0.4, 주기 0.01, 6000번)", "change": "막대로 쓸 숫자를 고르는 근거."}
+      ],
+      "overlap": "기존 potential 보기를 넓힙니다. potcut(줄 y = 1의 단면)은 그대로 둡니다.",
+      "viewer": "path 44쪽과 46쪽(책 그림 13.4): fig3d 연결로 potential 보기. 40쪽은 기존 쌍 potcut. path2 57~62, 75쪽: 링크.",
+      "order": 3,
+      "size": "M: fig3d 약 250줄, maker에 출발점 넷의 실행과 기준값 약 40줄, 데이터 약 20KB 더"
+    },
+    {
+      "id": "forces",
+      "title": "13.3 끌기와 밀기가 비기는 자리: 힘 화살표",
+      "deck_pages": [9, 41, 42, 44],
+      "path2_pages": [10, 11, 58, 59, 61, 62, 78, 79],
+      "section": "s18-2 (potcut 쌍 아래). s16-2의 규칙 로봇 글에서 이리로 링크",
+      "kind": "2d",
+      "builder": "ch13:widgets",
+      "beside": "2D 실습이라 평면 그림을 따로 두지 않는다.",
+      "controls": [
+        "위에서 본 ㄷ자 장면에서 점 옮기기(마우스, 화살표 키)",
+        "줄 y = c 위의 두 힘 그래프(가로 x). 줄 높이 막대",
+        "k, η, d₀ 막대",
+        "규칙 로봇과 견주기: 1장 규칙 2의 밀기 0.5 × 2 × (1 - d/0.4)와 퍼텐셜의 밀기 η(1/d - 1/d₀)/d²를 같은 그래프에"
+      ],
+      "shows": "점마다 끌기 k(x_goal - x)와 밀기 η(1/d - 1/d₀)(1/d²)n̂, 그리고 둘의 합을 화살표로 봅니다. 합이 0인 곳이 공이 멈추는 자리(1.702, 1.0)입니다. 규칙 로봇은 끌기 0.5와 밀기 0.5가 비기는 d = 0.2m에서 멈춥니다(교안 path 9쪽).",
+      "numbers": [
+        {"name": "밀기 세기 견주기", "value": "d = 0.198m: 0.02 × 2.55 ÷ 0.039 ≈ 1.30, d = 0.05m: 0.02 × 17.5 ÷ 0.0025 = 140", "source": "교안 path 42쪽"},
+        {"name": "멈춘 자리의 끌기", "value": "1.298 (목표까지 1.298m, k = 1)", "source": "교안 path 44쪽; b08_potential.py"},
+        {"name": "규칙 로봇의 힘", "value": "규칙 1: 1.5 × 1.3 = 1.95 → 0.5로 깎임, 규칙 2: 0.5 × 2 × (1 - 0.2 ÷ 0.4) = 0.5, 규칙 3: 0.05m씩 위아래로", "source": "교안 path 9쪽; u_wall_scene.decide"}
+      ],
+      "class_code": [
+        {"file": "potential_field.py", "function": "negative_gradient, potential"},
+        {"file": "u_wall_scene.py", "function": "distance_to_wall, decide"},
+        {"file": "pointbot.py", "function": "limit_speed"}
+      ],
+      "reuse": [
+        {"from": "potential-explore의 JS 수식(같은 연산 순서의 U, -∇U, 벽까지)", "what": "힘 계산", "change": "위젯은 fig3d를 쓰지 않으므로 같은 수식을 robotics/ch13/widgets의 공용 모듈에 두고 두 시험이 같은 기준값으로 확인한다. 두 곳의 수식이 어긋나지 않게 기준값 파일 하나를 함께 쓴다."}
+      ],
+      "overlap": "potcut이 줄 y = 1의 높이를 보입니다. 이 실습은 같은 줄의 기울기(힘)를 보입니다. 높이와 힘을 한 그림에 겹치지 않습니다.",
+      "viewer": "path 42쪽: 13장 페이지로 가는 링크 한 줄(2D 실습은 뷰어에 싣지 않는다).",
+      "order": 4,
+      "size": "S: JS 약 220줄(SVG), 기준값 약 5KB"
+    },
+    {
+      "id": "navfn-anywhere",
+      "title": "13.3 거리장: 어디서 출발해도 목표로",
+      "deck_pages": [45, 46],
+      "path2_pages": [63, 64, 65],
+      "section": "s18-3 (13.3 우묵한 곳이 없는 높이: 거리장)",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "기존 쌍 navfn의 평면 그림 (바꾸지 않는다)",
+      "controls": [
+        "면의 칸을 눌러 출발 칸 고르기(키보드로 칸 옮기기)",
+        "내려가기 재생, 걸음 수와 길이",
+        "같은 출발점의 퍼텐셜 공은 어디서 멈추는지 글로 견주기(potential-explore의 데이터)"
+      ],
+      "shows": "목표에서 잰 남은 거리를 높이로 세운 면에서는 어느 칸에서 출발해도 가장 작은 이웃을 따라가면 목표에 닿습니다. 목표가 아닌 칸에는 늘 더 작은 이웃이 있기 때문입니다(교안 path 45쪽).",
+      "numbers": [
+        {"name": "시작 (0, 1)에서", "value": "60걸음 만에 목표 칸, 길이 3.704m, 시작 칸의 남은 거리 3.704m", "source": "교안 path 45쪽; b09_navfn.py"},
+        {"name": "격자", "value": "5cm 칸, 벽에서 0.15m 안쪽은 막음", "source": "교안 path 45쪽; b09_navfn.py"}
+      ],
+      "class_code": [
+        {"file": "b09_navfn.py", "function": "(script: the descent by min over passable_neighbors)"},
+        {"file": "grid_search.py", "function": "search (method Dijkstra, goal None), passable_neighbors, NEIGHBORS"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js NavfnView와 navfn.json(grid.mm_u16, blocked)", "what": "남은 거리 격자", "change": "내려가기를 JS로 한다. 이웃은 NEIGHBORS 순서, 같은 값이면 먼저 나온 이웃(파이썬 min과 같게). mm 정수로 반올림한 값에서는 동률이 생길 수 있으므로 내려가기용 값은 float32로 싣거나, 여러 출발점에서 수업 함수의 길과 같은지 시험한다."}
+      ],
+      "overlap": "기존 navfn 보기를 넓힙니다.",
+      "viewer": "path 45쪽: fig3d 연결로 navfn 보기(46쪽은 potential).",
+      "order": 5,
+      "size": "S: fig3d 약 100줄, 기준 길 약 3KB"
+    },
+    {
+      "id": "armpot",
+      "title": "조건부: 팔의 퍼텐셜, 관절 공간에서 굴리면",
+      "deck_pages": [40, 44, 51],
+      "path2_pages": [57, 61, 65, 71],
+      "section": "s18-2 끝(pot:read 초안이 정하는 자리)",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "새 평면 그림 img/armpot.png: 관절 공간의 높이 등고선, 부딪히는 자세(회색), 내리막 길",
+      "controls": [
+        "출발 자세: 가 (-20, 40) 또는 면을 눌러 고르기",
+        "k, η 막대, 재생",
+        "접기: 평면, 원기둥, 고리 (sampling의 부품)"
+      ],
+      "shows": "MR 10.6의 생각을 수업의 두 마디 팔에 옮긴 예입니다. 관절 공간에 목표 자세 나로 끄는 그릇과 장애물에 가까운 자세를 미는 언덕을 세우고, 공처럼 굴려 국소 최소점에 갇히는지 봅니다.",
+      "numbers": [
+        {"name": "모든 값", "value": "교안에 없음. 우리 실행 값만. 페이지에 '수업 코드에 없는 예'라고 밝힌다", "source": "arm_cspace.clearance와 potential_field의 식 꼴; Modern Robotics 10.6"}
+      ],
+      "class_code": [
+        {"file": "arm_cspace.py", "function": "clearance, joint_points, in_collision"},
+        {"file": "potential_field.py", "function": "(식의 꼴만)"}
+      ],
+      "reuse": [
+        {"from": "sampling의 공유 부품", "what": "관절 공간 면과 접기, ArmSketch", "change": "높이 면을 더한다."}
+      ],
+      "overlap": "potential(점 로봇, 작업 공간)과 같은 생각을 관절 공간에서 보입니다.",
+      "viewer": "뷰어에 싣지 않는다(교안에 같은 그림이 없다).",
+      "condition": "pot:read의 draft.md가 MR 10.6(관절 공간 또는 작업 공간 퍼텐셜)을 실습 제안에 넣을 때만 만든다. 아니면 ch13:fig가 만들지 않고 그 까닭을 BUILD-fig.md에 적는다.",
+      "order": 6,
+      "size": "M: maker 약 100줄, fig3d 약 200줄, 데이터 약 40KB"
+    },
+    {
+      "id": "search",
+      "title": "13.2 BFS, 다익스트라, A*가 칸을 꺼내는 순서",
+      "deck_pages": [26, 27, 28, 29, 30, 31, 32, 33, 34, 36],
+      "path2_pages": [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 52, 53, 54],
+      "section": "s17-5 (13.2 세 방법은 꺼내는 순서만 다르다). s17-3, s17-4, s17-6, s17-7에서 이리로 링크",
+      "kind": "2d",
+      "builder": "ch13:widgets",
+      "beside": "2D 실습. 첫 화면이 수업 그림 grid_search.png(책 그림 13.3, 교안 path 32쪽)와 같은 상태로 열린다.",
+      "controls": [
+        "방법: BFS, 다익스트라, A*",
+        "휴리스틱: 옥타일, 맨해튼",
+        "가중치 w: 1, 1.5, 2, 3, 5",
+        "장면: 섬 아래에서 위로(b05: (6.0, 1.7) → (3.7, 6.7)), 구석에서 구석으로(b07: (9.0, 7.2) → (1.5, 0.4))",
+        "재생 빠르기, 한 칸씩, 끝까지",
+        "칸에 올리면 g, h, f와 갈 수 있는 이웃(모서리 긁기 금지, 교안 26쪽)",
+        "넘치는 칸 보기: 맨해튼이 남은 거리보다 크게 어림한 칸(b07)"
+      ],
+      "shows": "같은 지도에서 방법마다 펼친 칸이 퍼지는 순서와 찾은 길을 봅니다. 다익스트라는 사방으로, A*는 길 근처만, 가중 A*는 거의 길 위만 펼칩니다(교안 32쪽). 표에 길이, 걸음 수, 펼친 칸 수가 쌓입니다.",
+      "numbers": [
+        {"name": "b05, 이 컴퓨터", "value": "BFS 8.143m 138걸음 20997칸, 다익스트라 7.982m 141걸음 20993칸, A* 옥타일 7.982m 141걸음 3786칸, A* 맨해튼 7.982m 141걸음 2649칸, 가중 A* 옥타일 × 2 8.023m 141걸음 1446칸", "source": "outputs/b05_grid_search.txt; 실험실 사본 b05 실행도 같음"},
+        {"name": "b05, 교안", "value": "BFS 20998칸, 다익스트라 20994칸 (나머지는 같음)", "source": "교안 path 31쪽. 지도가 한 칸 다름(교안 빈칸 26929, 이 컴퓨터 26928)"},
+        {"name": "b07", "value": "갈 수 있는 칸 22176(교안 22177), 옥타일 넘침 0칸, 맨해튼 넘침 21243칸(교안 21244), 가장 크게 2.900m. 가장 짧은 길 11.81m. A* 옥타일 11.810m 8347칸, A* 맨해튼 12.338m 231칸, 가중 A* 옥타일 × 2 12.379m 440칸", "source": "교안 path 33, 34쪽; outputs/b07_heuristic.txt"},
+        {"name": "직접 실행 w = 1.5, 3, 5", "value": "교안에 숫자 없음(길이 ÷ 11.81이 w보다 작은지 보라고 함). 우리 실행 값", "source": "교안 path 36쪽; grid_search.search(weight=w)"}
+      ],
+      "class_code": [
+        {"file": "grid_search.py", "function": "search, octile, manhattan, passable_neighbors, path_length, NEIGHBORS"},
+        {"file": "map_prep.py", "function": "blocked_cells, inflate, point_to_cell, ROBOT_RADIUS"},
+        {"file": "b05_grid_search.py", "function": "(script)"},
+        {"file": "b07_heuristic.py", "function": "(script)"}
+      ],
+      "reuse": [
+        {"from": "수업 코드 실행(RENV)", "what": "search()가 받는 통과 배열 그대로(220 × 180)", "change": "inflate.json의 막힘 비트를 다시 쓰지 않고 수업 함수가 만든 배열을 내보낸다. 한 칸이라도 다르면 펼친 칸 수가 달라진다."},
+        {"from": "없음(새로 만든다)", "what": "search()의 JS", "change": "힙 항목 (우선순위, i, j)의 사전식 순서. 같은 칸이 같은 우선순위로 두 번 들어가는 일은 없으므로 꺼내는 순서가 파이썬 heapq와 같다. 우선순위는 같은 연산 순서(g + 비용, max + (√2 - 1)·min, w × h)로."}
+      ],
+      "overlap": "bfs 보기(6 × 10 격자, 네 방향)와 데이터가 겹치지 않습니다. 이 실습은 수업 지도와 여덟 방향입니다.",
+      "viewer": "path 31, 32쪽: 13장 페이지로 가는 링크.",
+      "order": 7,
+      "size": "L: JS 약 450줄(캔버스 220 × 180), 지도 비트 약 7KB, 기준값(방법마다 칸 수, 길, 처음 200번 꺼낸 칸) 약 40KB"
+    },
+    {
+      "id": "cspace3",
+      "title": "13.7 3관절 팔의 관절 공간: 기둥이 만드는 덩어리를 3차원으로",
+      "deck_pages": [18, 47, 75, 76, 77, 78],
+      "path2_pages": [23, 24, 66, 121, 124, 125, 126, 127, 128, 129, 130],
+      "section": "s20-3 (13.7 부딪힘 검사는 MuJoCo에게 묻는다). s16-6(높은 차원의 구성 공간)과 s18-4(차원의 저주)에서 이리로 링크",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "새 평면 그림 img/cspace3.png: 손목 각 q₃를 시작(35도)과 목표(45도)에 고정한 어깨-팔꿈치 단면 두 칸, 그리고 곧은 선의 진행(%)에 따른 팔-기둥 거리(mm) 그래프(path2 128쪽 그림의 오른쪽과 같은 것).",
+      "controls": [
+        "덩어리 기준: 여유 30mm보다 가까움(계획의 기준) / 0mm(실제 닿음)",
+        "자르는 면 q₃ 막대(그 높이의 단면을 진하게)",
+        "곧은 선, RRT 경로(꼭짓점 32개), 지름길 경로(5개) 켜고 끄기",
+        "경로 위 점: 재생, 위치 막대. 그 자세의 3D 팔(arm3의 Arm3 부품)과 거리",
+        "탐침 자세: 세 관절 막대. 거리는 평면의 선분-원 거리로 JS에서 계산하고 수업 CollisionChecker.distance와 시험으로 맞춘다"
+      ],
+      "shows": "세 관절의 관절 공간(어깨 ±170도, 팔꿈치와 손목 ±150도의 상자)에서 팔이 기둥에 닿는 자세가 만드는 덩어리를 봅니다. 시작과 목표는 덩어리 밖에 있고, 곧은 선은 덩어리를 지나며, RRT 경로는 돌아갑니다. 5도 간격의 칸 25.7만 개를 검사한 시간도 함께 보여 차원의 저주(교안 path 47쪽)와 잇습니다.",
+      "numbers": [
+        {"name": "관절 한계", "value": "[-170, 170], [-150, 150], [-150, 150]도", "source": "교안 path 77쪽; lab_scene.JOINT_LIMITS"},
+        {"name": "시작과 목표", "value": "시작 (-70, 25, 35)도 179mm, 목표 (100, -115, 45)도 83mm, 곧게 이으면 부딪힘 True", "source": "교안 path 77쪽; b18_scene.py"},
+        {"name": "곧은 선 201곳", "value": "가장 깊이 -62.7mm(진행 66%), 30mm 아래 구간 17~82%", "source": "path2 128쪽(그림_20.py는 저장소에 없다: 우리 실행으로 확인)"},
+        {"name": "계획", "value": "RRT 반복 1083, 나무 점 596, RRT 꼭짓점 32, 지름길 꼭짓점 5, 경로 7.127rad, 충돌 검사 12231(교안 12219), 9.127초", "source": "교안 path 79쪽; outputs/b20_execute.txt"},
+        {"name": "격자", "value": "5도 간격 69 × 61 × 61 = 256,749 자세. 검사 시간은 우리 실행에서 잰 값", "source": "lab_scene.CollisionChecker.distance"}
+      ],
+      "class_code": [
+        {"file": "lab_scene.py", "function": "CollisionChecker (distance, in_collision, segment_in_collision), JOINT_LIMITS, START_POSE, GOAL_POSE, PILLARS, LINK_LENGTHS, ARM_HEIGHT"},
+        {"file": "lab_planner.py", "function": "plan"},
+        {"file": "sampling_planners.py", "function": "RRT, shortcut"},
+        {"file": "b18_scene.py", "function": "(script)"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js Arm3, Arm3View와 arm3.json", "what": "팔, 탁자, 기둥의 3D 부품과 치수", "change": "경로 위 점의 팔을 그리는 데 쓴다."},
+        {"from": "self-study/fig3d/fig3d.js InstancedBalls", "what": "인스턴스 그리기", "change": "덩어리의 겉 칸만 상자로 그린다(속 칸은 빼서 수만 개 안으로)."},
+        {"from": "실험실 사본 녹화 b18 장면 1(곧은 선 검사 25자세, 첫 부딪힘에서 멈춤)과 b20 장면 1(검사기가 잰 첫 1800자세)", "what": "강사 PC가 잰 자세들", "change": "우리 실행이 같은 자세를 같은 순서로 재는지 float32 안에서 맞춰 보는 데만 쓴다."}
+      ],
+      "overlap": "arm3 보기는 같은 장면을 작업 공간에서 보입니다. 이 보기는 관절 공간입니다. Arm3 부품을 함께 씁니다.",
+      "viewer": "path 77쪽(책 그림 13.9 옆): fig3d 연결. path2 127, 128쪽: 링크.",
+      "order": 8,
+      "size": "L: maker 약 150줄(RENV에서 MuJoCo 거리 25.7만 번, 1~3분), fig3d 약 350줄, 데이터 약 60KB"
+    },
+    {
+      "id": "trapezoid",
+      "title": "13.5 사다리꼴이냐 삼각형이냐: 속도 그래프의 넓이",
+      "deck_pages": [62, 63, 64, 71],
+      "path2_pages": [89, 90, 91, 92, 101, 107, 108],
+      "section": "s19-3 (13.5 사다리꼴 속도로 시간 매기기)",
+      "kind": "2d",
+      "builder": "ch13:widgets",
+      "beside": "2D 실습. 수업 그림 trapezoid.png(책 그림 13.7)와 같은 두 경우(2.0rad, 0.3rad)로 열린다.",
+      "controls": [
+        "거리 d(0.1~3rad), v최대(0.5~2rad/s), a최대(1~8rad/s²) 막대",
+        "교안 값 단추: (v, a) = (1, 2), (2, 2), (1, 8), (0.5, 2) (path 71쪽, lab19a)",
+        "시간 막대: 그 순간의 위치와 속도"
+      ],
+      "shows": "위 그래프는 간 거리, 아래 그래프는 속도입니다. 속도 그래프 아래 넓이가 간 거리입니다. d ≥ v²/a이면 등속 구간이 있는 사다리꼴, 짧으면 최고 속도에 닿지 못하는 삼각형입니다. 걸리는 시간과 가장 빠른 속도를 식의 값과 수업 함수의 값으로 나란히 보입니다.",
+      "numbers": [
+        {"name": "2.0rad", "value": "2.500초, 가장 빠를 때 1.000rad/s, 가장 센 가속 2.00rad/s²", "source": "교안 path 64쪽; b14_trapezoid.py"},
+        {"name": "0.3rad", "value": "0.775초, 가장 빠를 때 0.774rad/s(식으로는 √0.6 = 0.7746, 코드는 2001개 시각에서 어림해 끝자리가 작다)", "source": "교안 path 64쪽; b14_trapezoid.py"},
+        {"name": "lab19a, 2rad", "value": "(1, 2) 2.500초, (2, 2) 2.000초, (1, 8) 2.125초, (0.5, 2) 4.250초", "source": "outputs/lab19a_trapezoid.txt; 교안 path 71쪽"},
+        {"name": "식", "value": "d ≥ v²/a: T = d/v + v/a, d < v²/a: T = 2√(d/a), 가장 빠를 때 √(a·d)", "source": "교안 path 63쪽"}
+      ],
+      "class_code": [
+        {"file": "time_parameterization.py", "function": "trapezoidal_profile"},
+        {"file": "b14_trapezoid.py", "function": "(script)"},
+        {"file": "lab19a_trapezoid.py", "function": "(script)"}
+      ],
+      "reuse": [
+        {"from": "실험실 사본 api/params/13-path-planning/b14_trapezoid.py.json", "what": "강사의 실험실이 바꿔 보게 한 숫자(v최대 1.0, a최대 2.0, 거리 2.0과 0.3)", "change": "막대의 기본값."}
+      ],
+      "overlap": "없음",
+      "viewer": "path 64쪽: 13장 페이지로 가는 링크.",
+      "order": 9,
+      "size": "S: JS 약 200줄, 기준값 약 3KB"
+    },
+    {
+      "id": "fkpath",
+      "title": "13.6 관절 공간의 길, 작업 공간의 길: 손끝 자취와 det J",
+      "deck_pages": [67, 68, 69],
+      "path2_pages": [96, 97, 98, 99, 110, 111, 114, 115, 116, 117, 118],
+      "section": "s19-5 (13.6 관절 공간의 길, 작업 공간의 길). 특이점 띠는 s19-6",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "새 평면 그림 img/fkpath.png: 책 그림 13.8(교안 path 68쪽, 아홉 자세와 손끝 길). 고친 사본에서 b16_fk_path.py가 그리는 그림(outputs/fk_path.patched.png와 같은 방법).",
+      "controls": [
+        "smooth 보기의 '손끝' 모드로 연다(같은 보기, 다른 처음 상태)",
+        "경로 위 점: 작업 공간의 팔과 지나온 손끝 자취",
+        "아래 띠: 곡선을 따라 det J",
+        "특이점 띠 켜기: 팔꿈치 0 ± 15도(와 ±180도)를 관절 공간에 칠함(교안 69쪽의 예)"
+      ],
+      "shows": "관절 공간에서 짧게 다듬은 길도 손끝으로 보면 1.31배 돌아갑니다. det J = L₁L₂ sin q₂가 가장 작은 곳은 팔꿈치 30도이고 0.0600입니다. 아래로 돈 씨앗의 길은 팔꿈치 0도(특이점)를 두 번 지납니다.",
+      "numbers": [
+        {"name": "손끝 길", "value": "지나간 길 1.348m, 시작과 끝 손끝 사이 곧은 거리 1.029m(1.31배), 받침에서 가장 가까울 때 0.371m", "source": "교안 path 67쪽; outputs/b16_fk_path.patched.txt"},
+        {"name": "det J", "value": "가장 작을 때 0.0600(팔꿈치 30.0도) = 0.4 × 0.3 × sin 30도", "source": "교안 path 67쪽; two_link.jacobian2"},
+        {"name": "특이점 띠의 예", "value": "팔꿈치 0도 ± 15도", "source": "교안 path 69쪽"}
+      ],
+      "class_code": [
+        {"file": "b16_fk_path.py", "function": "(script)"},
+        {"file": "two_link.py", "function": "jacobian2, arm_points, UPPER_ARM, FOREARM"},
+        {"file": "arm_cspace.py", "function": "joint_points"},
+        {"file": "time_parameterization.py", "function": "safe_spline"}
+      ],
+      "reuse": [
+        {"from": "smooth 보기", "what": "같은 곡선, 같은 부품", "change": "손끝 자취, det J 띠, 특이점 띠를 더한다."},
+        {"from": "Codex 장면 reach(decks basics2 38쪽, DLS)", "what": "특이점을 지나는 팔", "change": "가져올 수 없다(esbuild로 묶은 JSX, 다른 팔). 글에서 링크만."}
+      ],
+      "overlap": "smooth를 넓히는 항목입니다. 새 보기를 만들지 않습니다.",
+      "viewer": "path 67, 68쪽: fig3d 연결로 smooth 보기의 손끝 모드.",
+      "order": 10,
+      "size": "M: maker 약 80줄, fig3d 약 200줄, 데이터 약 30KB"
+    },
+    {
+      "id": "timing",
+      "title": "13.5 경로 전체에 시간 매기기: 꼭짓점마다 멈추면",
+      "deck_pages": [65, 66, 71],
+      "path2_pages": [93, 94, 95, 101, 109],
+      "section": "s19-4 (13.5 경로 전체에 시간 매기기)",
+      "kind": "2d",
+      "builder": "ch13:widgets",
+      "beside": "2D 실습. 평면 그림을 따로 두지 않는다.",
+      "controls": [
+        "지름길 시도 0, 10, 50, 200번 (path 71쪽, lab19b)",
+        "실행: 교안과 같은 실행(고친 사본) / 이 컴퓨터 그대로",
+        "시간 막대 t: 그 순간의 구간과 위치(누적 시각 표에서 t가 든 구간 찾기, path2 95쪽)",
+        "휘는 곳 계산기: 반지름 r(곡률 κ = 1/r)과 a최대로 v ≤ √(a최대/κ)"
+      ],
+      "shows": "구간마다 사다리꼴(짧으면 삼각형)을 이어 붙인 속도 그래프입니다. 꼭짓점마다 속도가 0이 되므로 꼭짓점이 적을수록 빨리 끝납니다. 길이가 25% 줄 때 시간은 얼마나 주는지(교안 71쪽의 물음)를 표로 봅니다.",
+      "numbers": [
+        {"name": "교안과 같은 실행", "value": "시도 0: 꼭짓점 35개 6.623rad 21.086초, 10: 10개 5.105rad 8.959초, 50: 4개 4.953rad 6.453초, 200: 4개 4.953rad 6.453초", "source": "outputs/lab19b_shortcut.patched.txt"},
+        {"name": "이 컴퓨터 그대로", "value": "0: 40개 7.601rad 24.086초, 10: 24개 6.798rad 16.626초, 50: 5개 6.294rad 8.294초, 200: 5개 6.294rad 8.294초", "source": "outputs/lab19b_shortcut.txt"},
+        {"name": "휘는 곳의 한계(a최대 2)", "value": "r = 1 → 1.41, r = 0.5 → 1.00, r = 0.1 → 0.45rad/s", "source": "path2 109쪽"}
+      ],
+      "class_code": [
+        {"file": "time_parameterization.py", "function": "stop_and_go_trajectory, trapezoidal_profile"},
+        {"file": "sampling_planners.py", "function": "RRT, shortcut (attempts), path_length"},
+        {"file": "lab19b_shortcut.py", "function": "(script)"}
+      ],
+      "reuse": [
+        {"from": "trapezoid 위젯", "what": "구간 하나의 속도 그림과 수식", "change": "같은 모듈을 이어 붙여 쓴다."}
+      ],
+      "overlap": "없음",
+      "viewer": "path 65, 66쪽: 13장 페이지로 가는 링크.",
+      "order": 11,
+      "size": "M: JS 약 300줄, 데이터 약 25KB"
+    },
+    {
+      "id": "arm3-labs",
+      "title": "13.7 실습: 곧게 잇기, 여유 0·30·60mm, kp 200",
+      "deck_pages": [77, 79, 80, 81, 83],
+      "path2_pages": [127, 128, 133, 134, 135, 136, 137, 138, 139, 140, 143, 144, 145, 151, 152, 153],
+      "section": "s20-5, s20-6, s20-7",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "기존 쌍 arm3 (바꾸지 않는다)",
+      "controls": [
+        "실행 고르기: 계획대로(여유 30mm, kp 50), 한 번에, 곧게 잇기(운동학만, 201곳), 여유 0mm, 여유 60mm(길 못 찾음: 나무만), kp 200",
+        "시간 막대",
+        "뒤처짐 읽기: 그 순간의 목표와 실제의 차이(도)와 kv·q̇/kp 어림"
+      ],
+      "shows": "여유 0이면 계획한 길은 안전해도 실제 팔이 늦게 따라가며 기둥을 스칩니다. 여유 60mm면 8000번 안에 길을 못 찾습니다. kp를 4배로 하면 뒤처짐이 절반쯤으로 줍니다(감쇠비 1을 지키려고 kv가 2배가 되기 때문).",
+      "numbers": [
+        {"name": "lab20a 여유", "value": "0mm: RRT 1063번, 6.258rad, 9.23초, 가장 좁은 거리 -0.2mm, 22걸음 닿음. 30mm: 1083번, 7.127rad, 9.13초, 35.2mm, 0걸음. 60mm: 8000번 안에 길 없음(나무 점 2749개)", "source": "outputs/lab20a_margin.txt; 교안 path 83쪽"},
+        {"name": "lab20b kp", "value": "kp 50: 차이 가장 클 때 [1.85 0.55 0.22]도, 35.2mm. kp 200: [0.85 0.21 0.04]도, 34.4mm", "source": "outputs/lab20b_kp.txt; 교안 path 81, 83쪽"},
+        {"name": "뒤처짐 어림", "value": "1.732 × 0.946 ÷ 50 = 0.033rad ≈ 1.9도, kv 1.732 / 0.581 / 0.245", "source": "교안 path 81쪽"},
+        {"name": "곧은 선", "value": "201곳, 가장 깊이 -62.7mm(진행 66%)", "source": "path2 128쪽; 우리 실행으로 확인"}
+      ],
+      "class_code": [
+        {"file": "lab20a_margin.py", "function": "(script)"},
+        {"file": "lab20b_kp.py", "function": "(script)"},
+        {"file": "b18_scene.py", "function": "(script)"},
+        {"file": "lab_scene.py", "function": "XML(kp), CollisionChecker"},
+        {"file": "lab_planner.py", "function": "plan"},
+        {"file": "execution_tools.py", "function": "execute"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js Arm3View와 arm3.json(runs)", "what": "실행 고르기와 시간 막대", "change": "runs에 실행을 더한다."},
+        {"from": "robotics/ch13/figures/gen_figures.py make_arm3 (run_frames, tip_trail, pick_frames)", "what": "실행 기록을 줄이는 함수", "change": "새 실행에도 그대로 쓴다."},
+        {"from": "실험실 사본 녹화 b18 장면 1과 b20 장면 2(한 번에 보낸 실행, 1501걸음, 끝까지)", "what": "강사 PC의 qpos", "change": "우리 실행과 float32 안에서 같은지 맞춰 보는 데만. b20 장면 3(계획대로)은 3.598초에서 잘려 있어 쓰지 않는다."}
+      ],
+      "overlap": "arm3를 넓히는 항목입니다.",
+      "viewer": "path 80쪽(책 그림 13.10): fig3d 연결로 arm3(기존 쌍). 81, 83쪽: 링크.",
+      "order": 12,
+      "size": "M: maker 약 120줄(MuJoCo 실행 약 30초), fig3d 약 150줄, 데이터 약 80KB 더"
+    },
+    {
+      "id": "rule",
+      "title": "들어가며: 규칙 세 줄은 ㄷ자 벽에 갇힌다",
+      "deck_pages": [7, 8, 9, 10],
+      "path2_pages": [7, 8, 9, 10, 11, 12, 13],
+      "section": "s16-2 (들어가며: 규칙 세 줄은 ㄷ자 벽에 갇힌다)",
+      "kind": "2d",
+      "builder": "ch13:widgets",
+      "beside": "2D 실습. 첫 화면이 교안 path 9쪽 그림(규칙대로 달린 길, 갇힌 자리)과 같다.",
+      "controls": [
+        "재생, 시간 막대 0~60초",
+        "출발점 옮기기",
+        "이득(GAIN 1.5), 감지 범위(SENSING_RANGE 0.4m) 막대",
+        "규칙 2, 3 켜고 끄기",
+        "마지막 10초 크게 보기"
+      ],
+      "shows": "규칙대로 달린 점 로봇이 안쪽 벽 앞 0.2m에서 위아래로 떠는 모습을 봅니다. 끌기 0.5와 밀기 0.5가 비기는 거리입니다. 출발점을 ㄷ자 밖으로 옮기면 어떻게 되는지 직접 봅니다.",
+      "numbers": [
+        {"name": "60초 뒤", "value": "위치 (1.7, 1.027), 목표까지 1.300m, 벽과 가장 가까울 때 0.200m, 마지막 10초 범위 x 0.000m, y 0.050m", "source": "교안 path 9쪽; b01_trapped.py"},
+        {"name": "왜 멈췄나", "value": "규칙 1: 1.5 × 1.3m = 1.95 → 0.5로 깎임, 규칙 2: 0.5 × 2 × (1 - 0.2 ÷ 0.4) = 0.5, 규칙 3: 0.5m/s × 0.1초 = 0.05m씩", "source": "교안 path 9쪽"}
+      ],
+      "class_code": [
+        {"file": "u_wall_scene.py", "function": "decide, distance_to_wall, run_rules, START, GOAL, WALLS, SENSING_RANGE, PERIOD, GAIN"},
+        {"file": "pointbot.py", "function": "limit_speed, move, MAX_SPEED"},
+        {"file": "b01_trapped.py", "function": "(script)"}
+      ],
+      "reuse": [
+        {"from": "self-study/decks/interactive/MoreScenes.jsx drive()와 avoid() (52~100행, 1장 avoidance_tools.py를 옮긴 Codex의 장면)", "what": "같은 규칙 세 개(u_wall_scene.decide와 같음): 목표 쪽 속도 limit_speed(GAIN * (GOAL - position)), 감지 범위 안에서 세기 0.5 × 2 × (1 - d/0.4)로 벽에서 밀기, 같은 세기로 목표 쪽을 고른 옆 방향", "change": "평범한 JS로 옮기고 원기둥 하나(중심 (1, 0.5), 반지름 0.25)를 WALLS 직사각형 셋과 distance_to_wall의 가장 가까운 점으로 바꾼다. 출발 (0, 1), 목표 (3, 1), 600걸음. R3F 대신 SVG."}
+      ],
+      "overlap": "potential 보기가 규칙의 길(주황)을 3D로 그립니다. 이 실습은 그 길을 2D에서 직접 돌려 봅니다.",
+      "viewer": "path 9쪽: 13장 페이지로 가는 링크.",
+      "order": 13,
+      "size": "S: JS 약 200줄, 기준 길(601점) 약 15KB"
+    },
+    {
+      "id": "bfs-hole",
+      "title": "13.2 BFS: 벽에 구멍을 내면",
+      "deck_pages": [24, 25, 36],
+      "path2_pages": [34, 35, 36, 49],
+      "section": "s17-2 (13.2 물결처럼 번지는 BFS)",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "기존 쌍 bfs (바꾸지 않는다)",
+      "controls": [
+        "벽에 구멍 전환: 지도 셋째 줄 \".S..#..G..\" → \".S.....G..\" (path 36쪽)",
+        "물결 막대(기존)"
+      ],
+      "shows": "벽에 구멍을 내면 걸음 수 기둥이 다시 세워지고 목표 G까지 걸음 수가 줄어듭니다.",
+      "numbers": [
+        {"name": "원래 지도", "value": "목표까지 10걸음", "source": "교안 path 24쪽; b04_bfs_wave.py"},
+        {"name": "구멍 낸 지도", "value": "교안에 숫자 없음(10보다 줄까? 몇 걸음?). 우리 실행 값", "source": "b04_bfs_wave.py의 BFS를 바꾼 지도로"}
+      ],
+      "class_code": [
+        {"file": "b04_bfs_wave.py", "function": "(script: the BFS loop and the map strings)"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js BfsView와 bfs.json", "what": "걸음 수 기둥", "change": "6 × 10 격자의 BFS를 JS로 다시 세고, 두 지도에서 수업 반복문의 결과와 같은지 시험한다."}
+      ],
+      "overlap": "bfs를 넓히는 항목입니다.",
+      "viewer": "path 24쪽: fig3d 연결로 bfs(기존 쌍).",
+      "order": 14,
+      "size": "XS: fig3d 약 60줄"
+    },
+    {
+      "id": "cspace-probe",
+      "title": "13.1 자세 넷의 여유 재기",
+      "deck_pages": [15, 16, 17, 20],
+      "path2_pages": [19, 20, 21, 22, 26, 31],
+      "section": "s16-5 (13.1 팔의 구성 공간은 관절 공간)",
+      "kind": "3d",
+      "builder": "ch13:fig",
+      "beside": "기존 쌍 cspace (바꾸지 않는다)",
+      "controls": [
+        "기존 어깨, 팔꿈치 막대에 교안 직접 실행의 자세 넷 단추: (0, 90), (45, 45), (-90, 0), (85, 100)도 (path 20쪽)",
+        "그 자세의 여유(m)를 읽기 글로"
+      ],
+      "shows": "고른 자세의 여유를 수업 함수 clearance와 같은 계산으로 보입니다. 양수는 여유, 음수는 부딪힘입니다.",
+      "numbers": [
+        {"name": "b03 자세 넷", "value": "가 (-20, 40) 0.249m, 나 (85, 30) 0.071m, 다 (40, 0) 부딪힘, 라 (110, -60) 부딪힘", "source": "outputs/b03_cspace_arm.txt"},
+        {"name": "직접 실행의 자세 넷", "value": "교안에 숫자 없음. 우리 실행 값", "source": "arm_cspace.clearance"}
+      ],
+      "class_code": [
+        {"file": "arm_cspace.py", "function": "clearance, segment_distance, joint_points, LINK_RADIUS, OBSTACLES"}
+      ],
+      "reuse": [
+        {"from": "self-study/fig3d/fig3d.js CspaceView의 탐침", "what": "어깨, 팔꿈치 막대와 ArmSketch", "change": "여유 계산(JS)과 단추 넷을 더한다."}
+      ],
+      "overlap": "cspace를 넓히는 항목입니다.",
+      "viewer": "path 17쪽(책 그림 13.2): fig3d 연결로 cspace(기존 쌍).",
+      "order": 15,
+      "size": "XS: fig3d 약 60줄, 기준값 1KB"
+    }
+  ],
+  "lab": {
+    "working_tree": {
+      "html": {"path": "C:/opt/sesac/robotics/mujoco_webasm/강의 코드 실험실 (사본).html", "bytes": 47486, "sha256": "5e746ccdf57f221044d6bce710b6ffc79294dc95925777f82bd7b48487998f82"},
+      "zip": {"path": "C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-12-02.zip", "bytes": 49962670, "sha256": "d44c769eb2ae0c8d77c04286a1345a19765cd6c8fa076a7bb2c73127060845a2", "entries": 2593},
+      "git_status": "both modified against HEAD (git status M)"
+    },
+    "head": {
+      "commit": "84266b6",
+      "html": {"blob": "79447d8f128afa4e3aafb3f95a3218dc3faf4846", "last_commit": "787ab86 (2026-11-26)", "bytes": 44922, "sha256": "781262a4f995830b1a3eccfdf382517b2b8113ae1019cb2d4c0b656b9be74725"},
+      "zip": {"blob": "d99dc702d3e623d6867366f5948348596aae9d43", "last_commit": "126f04c (2026-12-02)", "bytes": 48952676, "sha256": "a066a31297fd8dc230d4d1e1ee61ba2c26d5c4ffefb3c429747fc634b8f79cbe", "entries": 2447}
+    },
+    "artifact": {
+      "url": "https://claude.ai/artifact/G5DGdxk36np2qS89j4eXZd",
+      "slug": "7a0f9dcc-05bd-45b1-8494-2b5aa82bed54",
+      "version": "1796184070-ec31",
+      "files": [{"path": "index.html", "bytes": 47486, "sha256": "5e746ccdf57f221044d6bce710b6ffc79294dc95925777f82bd7b48487998f82"}],
+      "equals": "the working-tree HTML, byte for byte by sha256",
+      "read": "get_artifact and list_files only (size and sha256); its content was not read further"
+    },
+    "findings": [
+      "The live artifact is the loader page alone (one file, equal to the working-tree HTML). What it shows comes from the zip the reader drops into it.",
+      "HTML, working tree against HEAD: a newer loader. It accepts a zip of any date, compares a run with api/run-defaults.json, fixes pictures that arrive through innerHTML, and runs ref/self-study-panel.js when the zip has it. 74 diff lines, no chapter-13 content.",
+      "Zip, working tree against HEAD: 146 entries added (ref/self-study/en/ English rewrites and outputs of chapters 5 to 7 and 9 (142), ref/self-study-panel.js, ref/self-study.json, recorder.py, serve.py), 2 changed (README.txt 2185 → 2910 bytes, manifest.json 51435 → 51738), none removed. All chapter-13 entries are the same in both.",
+      "Chapter 13 in the zip: code/13-path-planning (32 files, byte for byte equal to the course repository's src/13-path-planning at HEAD; HEAD adds lab19a_trapezoid.py, lab19b_shortcut.py, lab20a_margin.py, lab20b_kp.py), api/params/13-path-planning (32: the numbers the lab lets one change, rerunnable only with the instructor's server or the zip's serve.py), api/run/13-path-planning (32 saved runs), api/out (8 pictures: inflate, cspace_arm, grid_search, potential, sampling, trapezoid, arm_scene, arm_compare), api/rng/13.json.",
+      "No chapter-13 scene: scenes/ holds only b09_q_effect, b10_ik2_analytic, b15_position_kp and b19_timestep. ref/self-study.json maps no chapter-13 example (README.txt: chapters 13 to 24 have no English rewrite to map).",
+      "The saved runs (the instructor's PC, Windows) equal this PC's runs of the class code: b02 26928 → 22186, b05 20997/20993, b07 22176/21243, b11 617/204/7.601 with RRT* 6.168/3.674/3.536, b12 mean 5.77 with 6 below, b20 12231 checks; b13 and b16 stop with RuntimeError (exit code 1). The deck's numbers come only from the patched copy.",
+      "Recordings: b02 (one frame of the room), b18 (scene 1: 25 mj_kinematics frames of the straight start-to-goal check, ending at the first colliding pose (-0.7157, 0.0196, 0.6406) rad; scene 2: start and goal), b20 (scene 1: the first 1800 of the checker's 12231 poses; scene 2: the direct run, complete, 1501 steps over 3.0 s; scene 3: the planned run, cut at 1800 steps = 3.598 s of 9.627 s). Format: per model the geom type, size and rgba, per frame float32 xpos, xmat and qpos in base64, the format LAB's gen_lab.py converts (english_recording) and LAB's player.js replays.",
+      "LAB (robotics/lab) is pinned to the 2026-11-25 zip (commit 5042734), whose code folders are 03 to 08: it has no chapter 13. LAB's engine loads three r187 by URL; the chapter 13 page's fig3d loads three r182 through its import map.",
+      "Taken: the param lists (as the controls of trapezoid and potential-explore), the saved outputs of b11, b12, b13 (the 'this PC' side of sampling and smooth), and the b18 and b20 recordings (cross-check data for cspace3 and arm3-labs). Nothing is embedded as it is: see dropped (lab-replay, lab-blocks, lab-live-scene)."
+    ]
+  },
+  "dropped": [
+    {"id": "corridor", "why": "path 11쪽의 복도 그림(A, B 두 자리, 반지름 0.2m 띠)은 inflate 보기가 같은 생각을 수업 지도에서 이미 보입니다. r 막대(0.05~0.50m)가 틈과 통로의 통과 여부와 통과 칸 수를 알려 주고, path 20쪽 직접 실행의 0.1m와 0.3m도 막대의 한 자리입니다."},
+    {"id": "dimension-calc", "why": "path 47쪽 차원의 저주 표는 180의 거듭제곱 표라 계산기로 얻는 것이 적습니다. cspace3이 3관절 5도 칸 25.7만 개를 실제로 검사한 시간을 보여 표와 잇습니다."},
+    {"id": "lab-replay", "why": "실험실 사본의 녹화(b18, b20)를 LAB 재생기로 싣지 않습니다. arm3가 같은 수업 실행을 같은 숫자로 이미 재생하고, 녹화의 계획대로 실행은 9.627초 가운데 3.598초에서 잘려 있으며, LAB은 three r187을 주소로 불러 fig3d의 r182와 한 페이지에 두 벌이 됩니다. 또 gen_lab.py가 묶인 2026-11-25 zip에는 13장이 없습니다. 녹화는 cspace3와 arm3-labs의 맞춰 보기 자료로 씁니다."},
+    {"id": "lab-blocks", "why": "13장용 실험실 블록(수업 파일과 저장된 실행 결과)은 만들지 않습니다. 13장 페이지가 수업 코드와 출력을 이미 싣고, 실험실의 저장된 출력은 이 컴퓨터의 숫자(교안과 다른 숫자)라 페이지의 before-3 절이 설명하는 내용과 같습니다."},
+    {"id": "lab-live-scene", "why": "13.7 장면을 실험실의 MuJoCo WebAssembly로 살려 돌리지 않습니다. 기둥이 세로 원기둥이고 팔이 한 평면에서 움직이므로 거리는 평면의 선분-원 거리로 JS에서 정확히 셀 수 있고(cspace3에서 수업 CollisionChecker.distance와 시험), 실행은 미리 계산한 MuJoCo 기록으로 충분합니다. 엔진을 실으면 수 MB의 wasm과 three r187이 더해지는데 새로 보이는 것이 없습니다."},
+    {"id": "codex-scenes", "why": "Codex의 52개 장면 가운데 13장 장면은 없습니다. avoid의 규칙 계산만 rule에 옮깁니다. arm, ik, reach, path는 다른 교안의 팔을 esbuild로 묶은 JSX라 fig3d(createElement, 빌드 없음)에 가져올 수 없습니다."},
+    {"id": "path2-figures", "why": "글만 있는 교안 path2의 뷰어에는 그림을 싣지 않습니다(학습자의 규칙으로 글만 보이는 교안). 해당 쪽에는 13장 페이지의 그림으로 가는 링크 한 줄만 둡니다."},
+    {"id": "seeds-widget", "why": "따로 만들지 않음: sampling의 씨앗 막대에 합칩니다(path 52쪽)."},
+    {"id": "prm-rrt-params", "why": "따로 만들지 않음: sampling의 직접 실행 값 고르기에 합칩니다(path 55쪽, path2 75쪽 lab18b)."},
+    {"id": "curvature", "why": "따로 만들지 않음: timing의 휘는 곳 계산기에 합칩니다(path 65쪽, path2 109쪽)."},
+    {"id": "singular-bands", "why": "따로 만들지 않음: fkpath의 특이점 띠에 합칩니다(path 69쪽)."},
+    {"id": "lab19a", "why": "따로 만들지 않음: trapezoid의 교안 값 단추에 합칩니다."}
+  ],
+  "viewer_hook": {
+    "owner": "site:join",
+    "what": "decks_site.py가 picture deck path의 슬라이드 옆에 fig3d 보기를 놓는 길. figures.json의 항목에 scene 대신 fig3d 키를 둔다. 예: \"path\": {\"51\": {\"fig3d\": \"sampling\", \"title\": \"...\", \"note\": \"...\"}}",
+    "render": "slide_html이 .dk-compare 안에 슬라이드 그림과 <div class=\"fig3d\" data-fig=\"<key>\" data-src=\"../../ch13/data/<key>.json\"><p class=\"fig3d-fallback\">...</p></div>를 놓는다. 그런 항목이 있는 교안만 머리에 fig3d의 import map(13장 build.py의 IMPORT_MAP과 같은 글; 두 곳이 어긋나지 않게 한 곳에서 읽는다)을, 끝에 <script type=\"module\" src=\"../../ch13/fig3d.js\">를 넣는다.",
+    "pages": {"14": "inflate", "17": "cspace", "24": "bfs", "40": "potcut", "44": "potential", "45": "navfn", "46": "potential", "51": "sampling", "52": "sampling (씨앗 모드)", "61": "smooth", "67": "smooth (손끝 모드)", "68": "smooth (손끝 모드)", "77": "cspace3", "80": "arm3"},
+    "checks": "뷰어의 CSP가 cdn.jsdelivr.net/npm/을 허락하는지, fig3d.js가 화면에 들어온 그림만 늦게 띄우는지(IntersectionObserver), WebGL이 없는 check_site.js에서 대체 문장이 보이는지, 한 쪽에 둘 이상을 두지 않는지(46쪽은 potential 하나)."
+  },
+  "page_map": [
+    {"pages": "1~5", "content": "표지, 시간표, 준비, 4일차 구조, 방법 미리 보기", "class_code": "", "path2": "1~5", "section": "before"},
+    {"pages": "6", "content": "16차시 표지", "class_code": "", "path2": "6", "section": "s16"},
+    {"pages": "7", "content": "들어가며: ㄷ자 벽과 규칙 세 줄", "class_code": "u_wall_scene (START, GOAL, WALLS), decide", "path2": "7, 8", "section": "s16-2"},
+    {"pages": "8", "content": "ㄷ자 벽 규칙 코드", "class_code": "u_wall_scene.decide, run_rules; pointbot.limit_speed, move", "path2": "9", "section": "s16-2"},
+    {"pages": "9", "content": "규칙 로봇이 갇힌 자리(그림)", "class_code": "b01_trapped.py", "path2": "10, 11, 12", "section": "s16-2"},
+    {"pages": "10", "content": "반응형과 숙고형, 경로와 궤적", "class_code": "", "path2": "13", "section": "s16-2"},
+    {"pages": "11", "content": "13.1 구성 공간(복도 그림)", "class_code": "", "path2": "14, 15", "section": "s16-3"},
+    {"pages": "12", "content": "장애물 부풀리기 코드", "class_code": "map_prep.blocked_cells, inflate", "path2": "16", "section": "s16-3"},
+    {"pages": "13", "content": "부풀리기 조건", "class_code": "map_prep.inflate", "path2": "17, 29", "section": "s16-3"},
+    {"pages": "14", "content": "부풀린 지도(책 그림 13.1)", "class_code": "b02_inflate.py", "path2": "18", "section": "s16-3 (inflate 쌍)"},
+    {"pages": "15", "content": "팔의 구성 공간", "class_code": "arm_cspace.joint_points; two_link", "path2": "19, 20, 30", "section": "s16-5"},
+    {"pages": "16", "content": "점과 선분 사이 거리", "class_code": "arm_cspace.segment_distance, clearance", "path2": "21, 31", "section": "s16-5"},
+    {"pages": "17", "content": "관절 공간의 장애물(책 그림 13.2)", "class_code": "b03_cspace_arm.py; arm_cspace.joint_space_map", "path2": "22", "section": "s16-5 (cspace 쌍)"},
+    {"pages": "18", "content": "높은 차원의 구성 공간", "class_code": "arm_cspace.in_collision, segment_in_collision", "path2": "23, 24", "section": "s16-6"},
+    {"pages": "19", "content": "현장 사례", "class_code": "", "path2": "25", "section": "s16-7"},
+    {"pages": "20", "content": "직접 실행(b01, b02 반지름 0.1과 0.3, 자세 넷의 여유)", "class_code": "b01_trapped.py, b02_inflate.py, arm_cspace.clearance", "path2": "26", "section": "s16-7"},
+    {"pages": "21", "content": "퀴즈", "class_code": "", "path2": "27", "section": "quiz-s16"},
+    {"pages": "22", "content": "16차시 정리", "class_code": "", "path2": "28 (부록 29~32)", "section": "s16-7"},
+    {"pages": "23", "content": "17차시 표지", "class_code": "", "path2": "33", "section": "s17"},
+    {"pages": "24", "content": "BFS 물결(그림)", "class_code": "b04_bfs_wave.py", "path2": "34, 35", "section": "s17-2 (bfs 쌍)"},
+    {"pages": "25", "content": "BFS 코드", "class_code": "b04_bfs_wave.py", "path2": "36", "section": "s17-2"},
+    {"pages": "26", "content": "여덟 방향 이웃, 모서리 긁기", "class_code": "grid_search.NEIGHBORS, passable_neighbors", "path2": "37", "section": "s17-3"},
+    {"pages": "27", "content": "다익스트라", "class_code": "grid_search.search (Dijkstra)", "path2": "38, 52", "section": "s17-3"},
+    {"pages": "28", "content": "A*", "class_code": "grid_search.search (A*)", "path2": "39, 53", "section": "s17-4"},
+    {"pages": "29", "content": "옥타일과 맨해튼", "class_code": "grid_search.octile, manhattan", "path2": "40, 54", "section": "s17-4"},
+    {"pages": "30", "content": "세 방법은 꺼내는 순서만 다르다", "class_code": "grid_search.search", "path2": "41, 42", "section": "s17-5"},
+    {"pages": "31", "content": "같은 답, 다른 일의 양(표, 막대)", "class_code": "b05_grid_search.py", "path2": "43", "section": "s17-5"},
+    {"pages": "32", "content": "노란 칸이 일한 자리(책 그림 13.3)", "class_code": "b05_grid_search.py", "path2": "44", "section": "s17-5"},
+    {"pages": "33", "content": "허용성", "class_code": "b07_heuristic.py", "path2": "45, 46", "section": "s17-6"},
+    {"pages": "34", "content": "가중 A*", "class_code": "b07_heuristic.py", "path2": "47", "section": "s17-6"},
+    {"pages": "35", "content": "현장 사례", "class_code": "", "path2": "48", "section": "s17-7"},
+    {"pages": "36", "content": "직접 실행(벽 구멍, w 1.5, 3, 5)", "class_code": "b04_bfs_wave.py, b05_grid_search.py, b07_heuristic.py", "path2": "49", "section": "s17-7"},
+    {"pages": "37", "content": "퀴즈", "class_code": "", "path2": "50", "section": "quiz-s17"},
+    {"pages": "38", "content": "17차시 정리", "class_code": "", "path2": "51 (부록 52~55)", "section": "s17-7"},
+    {"pages": "39", "content": "18차시 표지", "class_code": "", "path2": "56", "section": "s18"},
+    {"pages": "40", "content": "퍼텐셜 필드(줄 y = 1의 높이)", "class_code": "potential_field.potential", "path2": "57", "section": "s18-2 (potcut 쌍)"},
+    {"pages": "41", "content": "높이를 만드는 식", "class_code": "potential_field.potential", "path2": "58, 78", "section": "s18-2"},
+    {"pages": "42", "content": "기울기와 내리막", "class_code": "potential_field.negative_gradient", "path2": "59, 79", "section": "s18-2"},
+    {"pages": "43", "content": "퍼텐셜 코드", "class_code": "potential_field", "path2": "60", "section": "s18-2"},
+    {"pages": "44", "content": "국소 최소점", "class_code": "b08_potential.py", "path2": "61, 62", "section": "s18-2 (potential 쌍)"},
+    {"pages": "45", "content": "거리장", "class_code": "b09_navfn.py; grid_search.search (goal None)", "path2": "63", "section": "s18-3"},
+    {"pages": "46", "content": "거리장 지도(책 그림 13.4)", "class_code": "b09_navfn.py", "path2": "64, 65", "section": "s18-3 (navfn 쌍)"},
+    {"pages": "47", "content": "차원의 저주", "class_code": "", "path2": "66, 80", "section": "s18-4"},
+    {"pages": "48", "content": "표본 기반 계획(표)", "class_code": "sampling_planners", "path2": "67", "section": "s18-5"},
+    {"pages": "49", "content": "RRT 반복 한 번(그림)", "class_code": "sampling_planners.RRT", "path2": "68, 69, 81", "section": "s18-5"},
+    {"pages": "50", "content": "RRT 코드", "class_code": "sampling_planners.RRT", "path2": "70", "section": "s18-5"},
+    {"pages": "51", "content": "자세 가 → 나를 세 방법으로(책 그림 13.5)", "class_code": "b11_prm_rrt.py; sampling_planners.PRM, RRT", "path2": "71", "section": "s18-5"},
+    {"pages": "52", "content": "시드(그림)", "class_code": "b12_rrt_seeds.py", "path2": "72", "section": "s18-6"},
+    {"pages": "53", "content": "길 찾기 방법 한눈에", "class_code": "", "path2": "73", "section": "s18-7"},
+    {"pages": "54", "content": "현장 사례", "class_code": "", "path2": "74", "section": "s18-7"},
+    {"pages": "55", "content": "직접 실행(출발점 셋, PRM 표본 수, RRT 걸음)", "class_code": "b08_potential.py, b11_prm_rrt.py (path2: lab18a, lab18b는 저장소에 없다)", "path2": "75", "section": "s18-7"},
+    {"pages": "56", "content": "퀴즈", "class_code": "", "path2": "76", "section": "quiz-s18"},
+    {"pages": "57", "content": "18차시 정리", "class_code": "", "path2": "77 (부록 78~82)", "section": "s18-7"},
+    {"pages": "58", "content": "19차시 표지", "class_code": "", "path2": "83", "section": "s19"},
+    {"pages": "59", "content": "지름길", "class_code": "sampling_planners.shortcut", "path2": "84", "section": "s19-2"},
+    {"pages": "60", "content": "3차 스플라인", "class_code": "time_parameterization.spline", "path2": "85, 86, 104, 105", "section": "s19-2"},
+    {"pages": "61", "content": "스플라인이 장애물을 파고들었다(책 그림 13.6)", "class_code": "b13_smooth.py; time_parameterization.safe_spline", "path2": "87, 88, 106", "section": "s19-2"},
+    {"pages": "62", "content": "사다리꼴 속도", "class_code": "time_parameterization.trapezoidal_profile", "path2": "89, 107", "section": "s19-3"},
+    {"pages": "63", "content": "사다리꼴이냐 삼각형이냐: 시간의 식", "class_code": "time_parameterization.trapezoidal_profile", "path2": "90, 91, 108", "section": "s19-3"},
+    {"pages": "64", "content": "2rad는 사다리꼴, 0.3rad는 삼각형(책 그림 13.7)", "class_code": "b14_trapezoid.py", "path2": "92", "section": "s19-3"},
+    {"pages": "65", "content": "경로 전체에 시간 매기기, 휘는 곳의 가속", "class_code": "time_parameterization.stop_and_go_trajectory", "path2": "93, 109", "section": "s19-4"},
+    {"pages": "66", "content": "멈추며 가는 궤적 코드", "class_code": "time_parameterization.stop_and_go_trajectory", "path2": "94, 95", "section": "s19-4"},
+    {"pages": "67", "content": "관절 공간의 길, 작업 공간의 길", "class_code": "b16_fk_path.py; two_link.jacobian2", "path2": "96, 97, 110, 111", "section": "s19-5"},
+    {"pages": "68", "content": "팔꿈치를 접어 장애물 안쪽을 지난다(책 그림 13.8)", "class_code": "b16_fk_path.py", "path2": "98", "section": "s19-5"},
+    {"pages": "69", "content": "특이점은 장애물로 칠한다, 다만", "class_code": "", "path2": "99", "section": "s19-6"},
+    {"pages": "70", "content": "현장 사례", "class_code": "", "path2": "100", "section": "s19-8"},
+    {"pages": "71", "content": "직접 실행(b14의 (v, a) 셋, lab19b 지름길 시도)", "class_code": "b14_trapezoid.py, lab19a_trapezoid.py, lab19b_shortcut.py", "path2": "101", "section": "s19-3, s19-4"},
+    {"pages": "72", "content": "퀴즈", "class_code": "", "path2": "102", "section": "quiz-s19"},
+    {"pages": "73", "content": "19차시 정리", "class_code": "", "path2": "103 (부록 104~118, 부록 C 114~118)", "section": "s19-8 (부록 C는 s19-7)"},
+    {"pages": "74", "content": "20차시 표지", "class_code": "", "path2": "119, 120", "section": "s20, s20-goal"},
+    {"pages": "75", "content": "13.7 장면: 기둥 셋, 3관절 팔", "class_code": "lab_scene (LINK_LENGTHS, ARM_HEIGHT, PILLARS, JOINT_LIMITS, START_POSE, GOAL_POSE, XML)", "path2": "121, 122, 123, 148", "section": "s20-2"},
+    {"pages": "76", "content": "부딪힘 검사는 MuJoCo에게", "class_code": "lab_scene.CollisionChecker", "path2": "124, 125, 126, 149, 150", "section": "s20-3"},
+    {"pages": "77", "content": "시작과 목표는 안전한데 곧게 이으면 부딪힌다(책 그림 13.9)", "class_code": "b18_scene.py", "path2": "127, 128", "section": "s20-3"},
+    {"pages": "78", "content": "계획을 한 줄로", "class_code": "lab_planner.plan", "path2": "129, 130", "section": "s20-4"},
+    {"pages": "79", "content": "한 번에 보내기 대 계획대로 가기", "class_code": "b20_execute.py; execution_tools.execute", "path2": "131, 132, 133, 134", "section": "s20-5"},
+    {"pages": "80", "content": "도착 기록만 보면 둘 다 성공(책 그림 13.10)", "class_code": "b20_execute.py", "path2": "135, 136", "section": "s20-5 (arm3 쌍)"},
+    {"pages": "81", "content": "계획의 여유는 오차를 담는 그릇", "class_code": "b20_execute.py", "path2": "137, 138, 139, 140, 151, 152, 153", "section": "s20-6"},
+    {"pages": "82", "content": "현장 사례", "class_code": "", "path2": "141", "section": "s20-7"},
+    {"pages": "83", "content": "직접 실행(여유 0과 0.06, kp 200)", "class_code": "b20_execute.py, lab20a_margin.py, lab20b_kp.py", "path2": "142, 143, 144, 145", "section": "s20-7"},
+    {"pages": "84", "content": "퀴즈", "class_code": "", "path2": "146", "section": "quiz-s20"},
+    {"pages": "85", "content": "20차시 정리", "class_code": "", "path2": "147 (부록 148~155)", "section": "s20-7"},
+    {"pages": "86", "content": "13.8 13장 정리", "class_code": "", "path2": "156", "section": "s20-8"},
+    {"pages": "87~89", "content": "4일차 용어 사전", "class_code": "", "path2": "32, 55, 82, 112, 113, 154, 155 (차시별 부록 B)", "section": "terms"},
+    {"pages": "90", "content": "4일차 마무리(숙제: 씨앗 0~9, 기둥 더하기)", "class_code": "", "path2": "157", "section": "s20-8"}
+  ]
+}

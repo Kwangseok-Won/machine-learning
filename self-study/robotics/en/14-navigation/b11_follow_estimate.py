@@ -14,23 +14,23 @@ def make_localizer(source: str, rng: np.random.Generator):
     """Make a function that takes the true pose every 0.1 s and returns the pose to give the controller (true, odometry, EKF)."""
     log = {"estimate": np.zeros(3), "P": np.eye(3) * 1e-4, "prev_true": np.zeros(3), "true_poses": [], "estimates": [], "jumps": [0.0]}
 
-    def localize(true_pose: np.ndarray) -> np.ndarray:
+    def localize(true_state: np.ndarray) -> np.ndarray:
         # Odometry: the actual motion plus noise and a bias (0.001 rad) that always counts a little more turn to the left
-        distance = np.linalg.norm(true_pose[:2] - log["prev_true"][:2]) * (1 + rng.normal(0, 0.03))
-        turn = wrap_angle(true_pose[2] - log["prev_true"][2]) + 0.001 + rng.normal(0, 0.002)
-        log["prev_true"] = true_pose.copy()
+        distance = np.linalg.norm(true_state[:2] - log["prev_true"][:2]) * (1 + rng.normal(0, 0.03))
+        turn = wrap_angle(true_state[2] - log["prev_true"][2]) + 0.001 + rng.normal(0, 0.002)
+        log["prev_true"] = true_state.copy()
         estimate, P = ekf_predict(log["estimate"], log["P"], distance, turn)
         if source == "EKF" and len(log["true_poses"]) % 5 == 0:  # measure the landmarks every 0.5 s
             before_update = estimate[:2].copy()
             for landmark in LANDMARKS:
-                z = observe_landmark(true_pose, landmark) + rng.normal(0, np.sqrt(np.diag(LANDMARK_R)))
+                z = observe_landmark(true_state, landmark) + rng.normal(0, np.sqrt(np.diag(LANDMARK_R)))
                 if z[0] < 4.0 and abs(z[1]) < np.deg2rad(60):
                     estimate, P, _, _ = ekf_update(estimate, P, z, landmark, LANDMARK_R)
             log["jumps"].append(np.linalg.norm(estimate[:2] - before_update))  # how far the estimate jumped in one measurement
         log["estimate"], log["P"] = estimate, P
-        log["true_poses"].append(true_pose)
+        log["true_poses"].append(true_state)
         log["estimates"].append(estimate)
-        return true_pose if source == "true pose" else estimate
+        return true_state if source == "true pose" else estimate
     return localize, log
 
 

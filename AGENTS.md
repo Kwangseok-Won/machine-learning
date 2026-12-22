@@ -17,6 +17,8 @@ The learner, 2026-12-14: "Codex 등 외부 AI 에이전트가 작업할 때에�
 
 The learner is a Korean student of the SeSAC bootcamp "로봇을 움직이는 AI 개발자". Pages, notes and `HANDOFF.md` are Korean in the polite 합니다 style with short sentences: no em or en dashes, no emoji, no exclamation marks, no "A가 아니라 B" construction, and the English term in parentheses at its first use, for example 야코비안(Jacobian). Formulas are TeX for MathJax.
 
+Korean terms follow `self-study/hbkb/terms.json`, except where the learner decided otherwise. Their decisions of 2026-12-15 ("용어 지침 추가 * 세계 (좌표?계) -> 월드 (좌표?계) * 점 구름 -> Point Cloud"): the world frame is 월드 좌표계 and world coordinates are 월드 좌표 (never 세계 좌표계 or 세계 좌표), and a point cloud is Point Cloud in Latin letters (never 점구름 or 점 구름). A quotation of a slide, the book or the exam keeps its own words.
+
 ## Sources, outputs and the places not to touch
 
 - Facts on a page come from primary sources: the slides, the manuscript, the class code or a run of it. Read a source to its end before writing down what it says.

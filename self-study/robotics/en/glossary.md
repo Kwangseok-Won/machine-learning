@@ -2,6 +2,8 @@
 
 교재 3장 코드와 2장 `b20_frames_plot.py`를 영어로 옮길 때 쓴 이름입니다. 같은 한국어 이름은 모든 파일에서 같은 영어 이름으로 옮겼습니다. 뜻이 다른 곳에서 쓰인 단어 두 개(`끝`, `손끝_위치`)는 따로 적었습니다.
 
+4장부터는 장마다 `## N장 (폴더 이름)` 절이 있습니다. 2026-12-15에 13장, 14장, SLAM 12교시 수업자료, 1장의 절을 이 차례로 12장 절 뒤에 더했습니다. 1장 절은 13장, 14장 절의 이름과 견준 결과를 싣고 있어서 맨 뒤에 두었습니다. 맨 끝의 "장 사이 점검 (2026-12-15)" 절에는 여러 장에 걸쳐 이름을 맞춘 기록이 있습니다.
+
 ## 모듈 이름
 
 | 한국어 | 영어 | 쓰인 곳 |
@@ -2209,3 +2211,1089 @@
 - 표의 `앞, 뒤` → `first`, `last`는 b04의 것입니다. b11의 `뒤`는 노트의 코드 조각처럼 `late`입니다.
 - 표에 없던 이름: `값` → `value`, `values`, `시각`(b02) → `times`, `아래`, `위`, `가운데`(b12) → `low`, `high`, `mid`, `초`(b12의 인자) → `seconds`, `적분`, `이전_오차`, `오차`, `미분`, `기록`(b12) → `integral`, `prev_error`, `error`, `derivative`, `log`, `적분항`(b09의 목록) → `integral_terms`, `토크`(b09, vertical_arm) → `torque`, `오버슈트`(b13의 배열) → `overshoot`, `각도`(b01 b15의 인자) → `angle`, `자세`(b17) → `pose`, `관절`(b19) → `joint`, `그림`, `칸`, `칸들` → `fig`, `ax`, `axes`입니다.
 - 노트의 코드 조각 25개에 나오는 식별자는 모두 영문 파일에 있습니다. 머리글이 파일을 가리키는 조각 23개는 그 파일 안에서 찾았습니다(조각의 이름을 뽑아 영문 파일의 이름과 견줌). 조각의 주석과 독스트링은 줄여 쓴 글이라 영문판의 글과 낱말이 다릅니다. 조각은 단위를 `N*m`으로 적었고 영문판은 원본처럼 `N·m`으로 적었습니다.
+
+## 13장 (13-path-planning)
+
+2026-12-15에 더했습니다. 13장 예제(수업 판, 로봇 과정 저장소 커밋 `5a0a40f`의 `src/13-path-planning/`)의 파이썬 36개(예제 15개, 실습 정답 4개, 도우미 모듈 17개)를 옮길 때 쓴 이름입니다. 파일 이름 대응표는 `13-path-planning/README.md`에 있습니다. 13장 노트(`../ch13/notes.md`)에는 영어 이름 대응표가 없어서 이름은 이 단계에서 정했습니다. 위 장들의 표에 같은 한국어 이름이 있으면 그 영어 이름을 먼저 썼습니다. 새 이름은 PEP 8과 `../../hbkb/terms.json`의 영어 표기(inflation, waypoint, trajectory, joint limits, planner, occupancy grid)를 따랐고, 노트 용어집이 적은 영어(heuristic, octile, potential field, sampling-based planning, time parameterization, task space)와도 맞추었습니다. 두 곳에 없는 낱말은 경로 계획 코드가 흔히 쓰는 이름으로 옮겼습니다(`clearance`, `in_collision`, `goal_bias`, `reconstruct_path`, `passable`, `expanded`, `shortcut`).
+
+코드에서 뽑은 한국어 이름은 305개이고, 원본과 영문판의 같은 자리에서 만난 짝은 336쌍입니다.
+
+- 93쌍은 앞 장과 같은 파일 7개(`pointbot`, `pose_tools`, `room_scene`, `drive_data`, `grid_tools`, `frame_tools`, `two_link`)에만 나옵니다. 3장, 4장, 5장, 11장 절의 이름 그대로라서 여기에 다시 적지 않았습니다.
+- 95쌍은 위 장들의 표에 같은 한국어 낱말이 같은 영어 이름으로 있습니다. "앞 장과 같은 이름 (13장)"에 모았습니다.
+- 111쌍은 새 이름입니다.
+- 37쌍은 위 장들의 표에 같은 한국어 낱말이 다른 영어 이름으로 있습니다. 그 가운데 `가장`, `바깥`, `이웃`, `간선` 넷은 위 표들에 출력 문구 속 낱말로만 나와서 변수 표에만 적었습니다. 나머지는 "뜻이 다른 것 (13장)"에도 적었습니다.
+
+원래 영어인 함수 이름 `PRM`, `RRT`, `XML`과 기호 이름(`U`, `X`, `Y`, `L1`, `L2`, `L3`, `q`, `q1`, `q2`, `h`, `d`, `t`, `s`, `v`, `a`, `kp`)은 그대로입니다.
+
+이 절의 이름 표는 8장, 11장처럼 열이 넷입니다(한국어, 영어, 쓰인 곳, 비고). 쓰인 곳의 `b05`, `lab19b`, `grid_search` 같은 이름은 `13-path-planning/` 안의 파일입니다. 이 대응은 코드에서 뽑았습니다. 원본과 영문판을 같은 규칙으로 토큰의 자리표로 바꾸면 두 파일의 모양이 같으므로, 같은 자리에 나온 원본 이름과 영어 이름이 짝입니다.
+
+### 모듈 (13장)
+
+쓰인 곳은 그 모듈을 불러 쓰는 파일입니다.
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 디귿장면 | `u_wall_scene` | potential_field b01 b08 b09 | ㄷ자 벽이 막은 평면. 영어권에서는 같은 모양을 U자 벽(U-shaped wall)이라고 부릅니다 |
+| 지도준비 | `map_prep` | b02 b05 b07 | 11장의 점유 격자(occupancy grid) 지도를 불러와 부풀리기(inflation) |
+| 팔공간 | `arm_cspace` | b03 b11 b12 b13 b16 lab19b | 두 링크 팔의 구성 공간(configuration space, C-space) |
+| 격자탐색 | `grid_search` | b05 b07 b09 | BFS, 다익스트라, A* |
+| 퍼텐셜 (모듈) | `potential_field` | b08 b09 | 퍼텐셜 필드(potential field). 같은 이름의 함수 `퍼텐셜`은 `potential` |
+| 표본계획 | `sampling_planners` | lab_planner b11 b12 b13 b16 lab19b lab20a | 표본 기반 계획(sampling-based planning)의 계획기(planner) 셋과 지름길 다듬기 |
+| 시간매기기 | `time_parameterization` | lab_planner b13 b14 b16 lab19a lab19b lab20a | 노트 용어집의 시간 매개변수화(time parameterization) |
+| 실습장면 | `lab_scene` | lab_planner execution_tools b18 b20 lab20a lab20b | 11장의 `슬램실습` → `slam_lab`처럼 실습을 `lab`으로 썼습니다 |
+| 실습계획 | `lab_planner` | b20 lab20a lab20b |  |
+| 실행도구 | `execution_tools` | b20 lab20a lab20b | lab20b는 모듈째 불러와 `execution_tools.XML`을 바꿔 끼웁니다 |
+| 점로봇 | `pointbot` | u_wall_scene b08 b09 | 5장과 같은 파일 |
+| 포즈도구 | `pose_tools` | drive_data grid_tools | 11장과 같은 파일 |
+| 방장면 | `room_scene` | drive_data | 11장과 같은 파일 |
+| 주행데이터 | `drive_data` | map_prep | 11장과 같은 파일 |
+| 격자도구 | `grid_tools` | map_prep b02 b05 b07 | 11장과 같은 파일 |
+| 그림도구 | `frame_tools` | b18 | 4장, 12장과 같은 파일. 11장의 `그림도구`는 다른 파일이라 `plot_tools`입니다 |
+| 두링크 | `two_link` | arm_cspace b16 | 3장, 10장과 같은 파일 |
+
+### 클래스와 함수 (13장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 벽까지 (함수) | `distance_to_wall` | u_wall_scene potential_field b01 b08 b09 | (거리, 벽에서 로봇 쪽을 향한 단위 벡터)를 돌려줍니다 |
+| 판단 | `decide` | u_wall_scene | 1장의 규칙 세 줄로 속도를 정합니다 |
+| 규칙_달리기 | `run_rules` | u_wall_scene b01 b09 | 인자 `걸음_수`는 `n_steps` |
+| 막힌_칸 | `blocked_cells` | map_prep b02 b05 b07 | 11장 지도에서 확률이 0.5 이상인 칸 |
+| 부풀리기 | `inflate` | map_prep b02 b05 b07 | 부풀리기(inflation). 인자 `막힘`, `반지름`은 `blocked`, `radius` |
+| 칸 (함수) | `point_to_cell` | map_prep b02 b05 b07 b09 | 좌표를 칸 번호로 바꿉니다. b09는 같은 이름의 함수를 따로 둡니다 |
+| 점들 (함수) | `cells_to_points` | map_prep b05 | 칸 번호를 칸 가운데의 좌표로 바꿉니다 |
+| 관절_점들 | `joint_points` | arm_cspace b03 b16 | 팔꿈치와 손끝의 위치 |
+| 선분_거리 | `segment_distance` | arm_cspace | 선분과 점 사이의 가장 짧은 거리 |
+| 여유 (함수) | `clearance` | arm_cspace b03 b13 b16 | 팔 표면과 장애물 표면 사이의 거리. 0보다 작으면 부딪힌 것입니다 |
+| 충돌 | `in_collision` | arm_cspace sampling_planners lab_scene b11 | 함수, `CollisionChecker`의 메서드, `PRM`의 인자 |
+| 선분_충돌 | `segment_in_collision` | arm_cspace sampling_planners lab_scene lab_planner b11 b12 b13 b16 b18 lab19b lab20a | 함수, `CollisionChecker`의 메서드, `PRM`, `RRT`, `shortcut`의 인자 |
+| 관절공간_지도 | `joint_space_map` | arm_cspace b03 b11 b13 | 인자 `간격_도`는 `step_deg` |
+| 옥타일, 맨해튼 | `octile`, `manhattan` | grid_search b05 b07 | 휴리스틱(heuristic) 둘 |
+| 갈_수_있는_이웃 | `passable_neighbors` | grid_search b09 |  |
+| 탐색 | `search` | grid_search b05 b07 b09 | 인자 `통과`, `시작`, `목표`, `방법`, `휴리스틱`, `가중치`는 `passable`, `start`, `goal`, `method`, `heuristic`, `weight` |
+| 경로_길이 | `path_length` | grid_search sampling_planners lab_planner b05 b07 b11 b12 b13 lab19b lab20a | `grid_search`와 `sampling_planners`에 같은 이름의 함수가 있습니다. 앞의 것은 칸 경로와 `resolution`을 받습니다 |
+| 퍼텐셜 (함수), 내리막 | `potential`, `negative_gradient` | potential_field b08 b09 | 높이 U와 -∇U |
+| PRM, RRT | `PRM`, `RRT` | sampling_planners lab_planner b11 b12 b13 b16 lab19b lab20a | 원래 영어라 그대로입니다. `PRM`을 부르는 곳은 b11뿐입니다 |
+| 거슬러_잇기 | `reconstruct_path` | sampling_planners | 부모를 거슬러 올라가 시작부터의 경로를 만듭니다 |
+| 가지 | `subtree` | sampling_planners | 뿌리와 그 아래 모든 점의 번호 |
+| 지름길 | `shortcut` | sampling_planners lab_planner b13 b16 lab19b lab20a | 지름길 다듬기(shortcutting). 인자 `시도`는 `attempts` |
+| 사다리꼴 | `trapezoidal_profile` | time_parameterization b14 lab19a | 사다리꼴 속도(trapezoidal velocity profile). 인자 `거리`, `v최대`, `a최대`는 `distance`, `v_max`, `a_max` |
+| 간_거리 | `distance_at` | time_parameterization b14 | `trapezoidal_profile`이 돌려주는 함수(시각 → 간 거리) |
+| 스플라인, 안전한_스플라인 | `spline`, `safe_spline` | time_parameterization b13 b16 | 인자 `경유점들`, `개수`, `부딪힘`, `최대_횟수`는 `waypoints`, `count`, `collides`, `max_rounds` |
+| 멈추며_가는_궤적 | `stop_and_go_trajectory` | time_parameterization lab_planner lab19b lab20a | 경유점(waypoint)마다 멈췄다 가는 궤적(trajectory) |
+| 자세 (안쪽 함수) | `pose` | time_parameterization lab_planner b20 lab20a lab20b | `stop_and_go_trajectory`가 돌려주는 함수(시각 → 자세). 6장, 7장, 12장의 `자세`와 같은 이름 |
+| XML | `XML` | lab_scene execution_tools b18 lab20b | 원래 영어라 그대로입니다. 인자 `kp`도 그대로 |
+| 충돌검사기 | `CollisionChecker` | lab_scene lab_planner b18 lab20a | 클래스. 속성 `짝들`, `검사_수`, `여유`는 `pairs`, `n_checks`, `margin` |
+| 거리 (메서드) | `distance` | u_wall_scene time_parameterization lab_scene b14 b18 | `CollisionChecker`의 메서드. 같은 이름을 `trapezoidal_profile`의 인자와 지역 변수에도 씁니다 |
+| 계획하기 | `plan` | lab_planner b20 lab20b | 인자 `씨앗`, `여유`는 `seed`, `margin` |
+| 실행 | `execute` | execution_tools b20 lab20a lab20b | 인자 `목표_함수`, `시간`은 `target_fn`, `duration`. 5장의 `실행`과 같은 이름 |
+
+### 상수 (13장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 시작, 목표 | `START`, `GOAL` | u_wall_scene potential_field b01 b08 b09 | (0, 1)과 (3, 1). 스크립트 안의 `시작`, `목표`는 `start`, `goal` |
+| 벽들 | `WALLS` | u_wall_scene b09 | ㄷ자 벽을 이루는 직사각형 셋 |
+| 감지_범위 | `SENSING_RANGE` | u_wall_scene | 0.4m |
+| 주기, 이득 | `PERIOD`, `GAIN` | u_wall_scene b08 | 0.1초와 1.5. b08은 `PERIOD`를 0.01로 따로 둡니다. 5장과 같은 이름 |
+| 최대_속도 | `MAX_SPEED` | u_wall_scene pointbot | 점 로봇의 0.5m/s. 5장과 같은 이름 |
+| 로봇_반지름 | `ROBOT_RADIUS` | map_prep b02 b05 b07 | 0.2m |
+| 해상도, 지도_원점 | `RESOLUTION`, `MAP_ORIGIN` | map_prep grid_tools b02 b05 b07 b09 | 11장 `grid_tools`의 상수. b09는 `RESOLUTION`(0.05m)을 따로 둡니다 |
+| 원점 | `ORIGIN` | b09 | b09가 ㄷ자 장면에 얹은 격자의 원점 (-0.5, -0.5) |
+| 링크_반지름 | `LINK_RADIUS` | arm_cspace | 0.02m |
+| 장애물들 | `OBSTACLES` | arm_cspace b03 b16 | (x, y, 반지름) 셋 |
+| 하한, 상한 | `Q_MIN`, `Q_MAX` | arm_cspace b11 b12 b13 b16 lab19b | 관절 범위. 3장과 같은 이름 |
+| 위팔, 아래팔 | `UPPER_ARM`, `FOREARM` | arm_cspace two_link | 3장 `two_link`의 상수 |
+| 이웃들 | `NEIGHBORS` | grid_search | 여덟 방향의 (칸 이동, 비용) |
+| 당김, 밂, 밂_범위 | `ATTRACTIVE_GAIN`, `REPULSIVE_GAIN`, `REPULSIVE_RANGE` | potential_field | 1.0, 0.02, 0.4m. 목표가 당기는 세기, 벽이 미는 세기, 미는 범위 |
+| v최대, a최대 | `V_MAX`, `A_MAX` | lab_planner b14 lab20a | 1.0rad/s와 2.0rad/s². 함수의 인자는 `v_max`, `a_max` |
+| 길이들 (실습장면) | `LINK_LENGTHS` | lab_scene | (0.30, 0.25, 0.15)m |
+| 팔_높이 | `ARM_HEIGHT` | lab_scene | 0.45m. 4장과 같은 이름 |
+| 기둥들 | `PILLARS` | lab_scene execution_tools b20 | (x, y, 반지름) 셋 |
+| 관절_한계 | `JOINT_LIMITS` | lab_scene lab_planner lab20a | 관절 한계(joint limits) |
+| 시작_자세, 목표_자세 | `START_POSE`, `GOAL_POSE` | lab_scene lab_planner execution_tools b18 b20 lab20a | `drive_data`의 `START_POSE`(11장의 `시작_포즈`)와는 다른 모듈의 상수입니다 |
+
+### 변수와 인자 (13장)
+
+새 이름과, 위 장들의 표와 다르게 옮긴 이름입니다. 파일 순서로 적었습니다.
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 가까운_점들 | `nearest_points` | u_wall_scene | 벽마다 로봇에 가장 가까운 점 |
+| 바깥 | `outward` | u_wall_scene potential_field | 벽에서 로봇 쪽을 향한 단위 벡터 |
+| 세기 | `strength` | u_wall_scene | 벽에서 미는 세기 |
+| 둘레 (디귿장면) | `tangent` | u_wall_scene | 벽을 따라 옆으로 가는 방향. b08의 `둘레`는 `ring` |
+| 벽과_가장_가까이, 마지막_10초 | `closest_to_wall`, `last_10s` | b01 |  |
+| 막힘 | `blocked` | map_prep b02 b03 b05 b11 | 막힌 칸의 참거짓 배열. b03, b11에서는 관절 공간 지도 |
+| 통과 | `passable` | grid_search b02 b05 b07 b09 | 부풀린 뒤에도 로봇 중심을 둘 수 있는 칸. `search`와 `passable_neighbors`의 인자 |
+| 벽까지_거리 | `dist_to_wall` | map_prep | 11장 b20의 `벽까지`와 같은 이름 |
+| 칸들 (격자 칸) | `cells` | map_prep b07 | 격자 칸 번호의 배열. 그림 칸 `칸들`은 `axes` |
+| 부풀림 | `inflated` | b02 | 출력에 넣는 글(`"passable"` 또는 `"blocked"`) |
+| 그림칸 | `ax` | b02 b05 b09 b11 | 그림 칸을 도는 반복 변수. `칸`과 같은 이름 |
+| 간격 | `resolution` | arm_cspace lab_scene | `segment_in_collision`의 인자. 곧은 선을 잘라 검사하는 간격(rad) |
+| 간격_도 | `step_deg` | arm_cspace b03 | `joint_space_map`의 인자 |
+| 바닥 | `base` | arm_cspace | 팔의 받침 점 |
+| 합 | `q_sum` | arm_cspace | 두 관절 각도의 합 |
+| 칸 (격자 칸) | `cell` | grid_search | `search`가 꺼낸 칸, `passable_neighbors`의 인자 |
+| 다음 | `neighbor` | grid_search b04 b09 | 다음에 볼 이웃 칸. 14장 `map_tools`의 `다음`과 같은 이름 |
+| 비용, 새_비용, 한걸음 | `cost`, `new_cost`, `step_cost` | grid_search sampling_planners | 시작에서 그 칸까지의 비용, 새로 계산한 비용, 한 걸음의 비용 |
+| 더미 | `heap` | grid_search sampling_planners | `heapq`로 쓰는 리스트 |
+| 펼침 | `expanded` | grid_search b05 b07 | 펼친 칸의 참거짓 배열 |
+| 휴리스틱, 가중치 | `heuristic`, `weight` | grid_search b05 b07 | `search`의 인자. 가중 A*의 곱수 |
+| 해상도 (인자) | `resolution` | grid_search | `grid_search.path_length`의 인자. 상수는 `RESOLUTION` |
+| 행수, 열수 | `n_rows`, `n_cols` | b04 |  |
+| 걸음 (b04) | `steps` | b04 | 칸마다의 걸음 수 사전 |
+| 줄 | `queue` | b04 | BFS의 큐(`deque`) |
+| 방법들 | `methods` | b05 | (이름, 방법, 휴리스틱, 가중치)의 목록 |
+| 갈수있음, 넘침 | `reachable`, `overestimate` | b07 |  |
+| 둘레 (b08) | `ring` | b08 | 멈춘 곳 둘레 1cm의 여덟 점 |
+| 현재 | `current` | b09 | 지금 선 칸 |
+| 길_점, 퍼텐셜_길, 규칙_길 | `path_points`, `potential_path`, `rule_path` | b09 |  |
+| 표본_수, 이웃_수 | `n_samples`, `n_neighbors` | sampling_planners | `PRM`의 인자 |
+| 하한, 상한 (인자) | `q_min`, `q_max` | sampling_planners | `PRM`, `RRT`의 인자. 상수는 `Q_MIN`, `Q_MAX` |
+| 간선 | `edges` | sampling_planners | 점 번호마다 (이웃 번호, 길이)의 목록을 담은 사전 |
+| 목표_쪽, 최대_반복, 별 | `goal_bias`, `max_iter`, `star` | sampling_planners lab_planner b11 lab20a | `RRT`의 인자. 목표를 그대로 뽑는 비율, 반복 한계, RRT*로 돌릴지 |
+| 표본 | `sample` | sampling_planners | 이번에 뽑은 점 하나 |
+| 새점, 새번호, 새_거리 | `new_point`, `new_index`, `new_distances` | sampling_planners |  |
+| 이웃 | `neighbors` | sampling_planners b11 | RRT*에서 반경 안에 있는 점의 번호들. b11에서는 간선 사전의 값 |
+| 줄어듦 | `decrease` | sampling_planners | 다시 이을 때 줄어드는 비용 |
+| 목표_번호들, 가장 | `goal_indices`, `best` | sampling_planners | 목표에 닿은 점의 번호들과 그중 비용이 가장 작은 것 |
+| 시도 | `attempts` | sampling_planners lab19b | `shortcut`의 인자 |
+| 경로_PRM, 점_PRM, 간선_PRM | `path_prm`, `points_prm`, `edges_prm` | b11 |  |
+| 경로_RRT, 점_RRT, 부모_RRT | `path_rrt`, `points_rrt`, `parent_rrt` | b11 |  |
+| 경로_별, 점_별, 부모_별 | `path_star`, `points_star`, `parent_star` | b11 | RRT*의 결과 |
+| 잇기들 | `connections` | b11 | 그림 칸마다 그릴 선분의 목록 |
+| 반복들, 아래로 | `iterations`, `n_below` | b12 |  |
+| v최대, a최대 (인자) | `v_max`, `a_max` | time_parameterization | `trapezoidal_profile`, `stop_and_go_trajectory`의 인자 |
+| 가속_시간, 등속_시간, 총시간 | `accel_time`, `cruise_time`, `total_time` | time_parameterization lab_planner b14 b20 lab19a lab19b lab20a lab20b |  |
+| 남은_t | `t_remaining` | time_parameterization |  |
+| 경유점들 | `waypoints` | time_parameterization | 경유점(waypoint) |
+| 곡선 | `curve` | time_parameterization b13 b16 | 스플라인 위의 점들 |
+| 부딪힘, 최대_횟수, 횟수 | `collides`, `max_rounds`, `rounds` | time_parameterization b13 | `safe_spline`의 인자와 가운데 점을 넣은 횟수 |
+| 가운데, 끼움 | `midpoints`, `interleaved` | time_parameterization | 경유점 사이의 가운데 점들과, 경유점과 번갈아 끼운 배열 |
+| 구간들, 시작_시각 | `segments`, `start_times` | time_parameterization |  |
+| 날것, 짧게 | `raw`, `shortened` | lab_planner b13 b16 lab19b lab20a | RRT가 준 경로와 지름길로 다듬은 경로 |
+| 안전_곡선 | `safe_curve` | b13 |  |
+| 행렬식 | `dets` | b16 | 경로 위 자세마다의 야코비안 행렬식 |
+| 가속_거리, 모양 | `accel_distance`, `shape` | lab19a | `shape`는 `"trapezoid"` 또는 `"triangle"` |
+| 기둥_글 | `pillar_xml` | lab_scene | 기둥 모양의 MJCF 글 |
+| 범위, 한계 (실습장면) | `ranges`, `limits` | lab_scene | MJCF의 `range`에 넣을 글의 목록과 `JOINT_LIMITS`의 한 줄 |
+| 기둥 | `pillars` | lab_scene execution_tools | 기둥 모양(geom)의 번호들 |
+| 검사_수 | `n_checks` | lab_scene lab_planner | `CollisionChecker`의 속성. 거리를 물은 횟수 |
+| 검사기 | `checker` | lab_planner b18 lab20a |  |
+| 목표_함수 | `target_fn` | execution_tools | `execute`의 인자. 시각을 받아 관절 목표를 돌려주는 함수 |
+| 한번에, 계획대로, 닿음 | `at_once`, `planned`, `touching` | b20 | 두 실행의 기록과 접촉이 있는 걸음의 참거짓 배열 |
+| 머리 | `prefix` | lab20a | 출력 줄의 앞머리 글 |
+
+### 앞 장과 같은 이름 (13장)
+
+위 장들의 표에 같은 한국어 낱말이 같은 영어 이름으로 있는 95쌍입니다. 한 줄에 이름이 여럿이면 한국어의 n번째가 영어의 n번째입니다. "앞 장"은 그 줄의 짝들이 있는 절을 모은 것입니다. 쓰인 곳에는 이 장의 파일만 적었습니다(앞 장과 같은 파일 7개는 뺐습니다).
+
+| 한국어 | 영어 | 쓰인 곳 | 앞 장 | 비고 |
+|---|---|---|---|---|
+| 그림, 칸, 칸들, 색, 이름, 제목, 선, 왼쪽, 오른쪽, 위, 아래, 바탕, 범위 | `fig`, `ax`, `axes`, `color`, `name`, `title`, `line`, `left`, `right`, `top`, `bottom`, `background`, `extent` | b02 b03 b05 b07 b09 b11 b13 b14 b16 b18 b20 | 3장, 4장, 5장, 6장, 7장, 8장, 11장 | 그림 |
+| 모델, 데이터, 렌더러, 카메라, 프레임들, 프레임격자, 열, 팔, 짝, 짝들, 팔_높이 | `model`, `data`, `renderer`, `camera`, `frames`, `frame_grid`, `cols`, `arm`, `pair`, `pairs`, `ARM_HEIGHT` | lab_scene execution_tools b11 b18 | 3장, 4장, 5장, 6장, 7장, 8장, 10장, 12장 | MuJoCo와 그림 도구 |
+| 위팔, 아래팔, 하한, 상한, 어깨, 팔꿈치, 손끝, 손끝들, 팔꿈치들, 야코비안2, 각도, 자세들, 중심 | `UPPER_ARM`, `FOREARM`, `Q_MIN`, `Q_MAX`, `shoulder`, `elbow`, `tip`, `tips`, `elbows`, `jacobian2`, `angles`, `poses`, `center` | arm_cspace b03 b11 b12 b13 b16 lab19b | 3장, 4장, 6장, 10장 | 두 링크 팔 |
+| 최대_속도, 속도_제한, 움직이기, 속도, 위치, 주기, 이득, 힘 | `MAX_SPEED`, `limit_speed`, `move`, `velocity`, `position`, `PERIOD`, `GAIN`, `force` | u_wall_scene potential_field b08 b09 | 3장, 4장, 5장, 7장, 8장, 12장 | 점 로봇의 속도와 힘 |
+| 목표 | `GOAL`, `goal` | u_wall_scene grid_search potential_field sampling_planners b01 b04 b05 b07 b08 b09 b11 b12 b13 b16 lab19b | 5장 | 모듈의 상수와, 스크립트의 값이나 함수의 인자 |
+| 해상도, 지도_원점, 지도_만들기, 주행_기록, 참_포즈들, 스캔들, 확률, 지도 | `RESOLUTION`, `MAP_ORIGIN`, `build_map`, `drive_log`, `true_poses`, `scans`, `probability`, `grid` | map_prep b02 b04 b05 b07 b09 | 11장 | 11장의 지도 |
+| 시작, 방법, 부모, 뿌리, 나무, 순서, 끝, 길이, 길이들, 남은, 높이, 점, 점들 | `start`, `method`, `parent`, `root`, `tree`, `order`, `end`, `length`, `lengths`, `remaining`, `heights`, `point`, `points` | map_prep arm_cspace grid_search sampling_planners lab_planner b02 b04 b05 b07 b09 b11 b12 b13 b16 lab19b lab20a | 3장, 4장, 5장, 6장, 7장, 8장, 9장, 11장, 12장 | 탐색과 나무 |
+| 경로, 길 | `path` | u_wall_scene grid_search sampling_planners b01 b05 b07 b09 b11 b12 b13 | 3장, 4장, 5장, 6장, 8장 | 두 낱말 모두 `path` |
+| 결과 | `result`, `results` | sampling_planners b05 | 4장, 5장, 6장, 8장, 9장 | `subtree`가 돌려줄 목록과, 방법마다의 결과를 담은 사전(b05) |
+| 반지름, 반경 | `radius` | map_prep sampling_planners | 3장, 6장, 9장 | 두 낱말 모두 `radius` |
+| 거리 | `distance`, `distances` | u_wall_scene arm_cspace sampling_planners time_parameterization lab_scene b14 b18 | 3장, 5장, 6장 | 한 값과 배열 |
+| 걸음, 걸음_수, 반복, 개수, 구간, 누적, 비율 | `step`, `n_steps`, `iteration`, `count`, `segment`, `cumulative`, `ratio` | u_wall_scene arm_cspace sampling_planners time_parameterization lab_scene lab_planner b01 b11 b12 lab20a | 3장, 4장, 5장, 7장, 11장, 12장 | 걸음과 반복 |
+| 생성기, 씨앗, 정보, 시간, 실행, 자세, 차이, 배열, 원래 | `rng`, `seed`, `info`, `duration`, `execute`, `pose`, `diff`, `array`, `original` | u_wall_scene sampling_planners time_parameterization lab_planner execution_tools b02 b12 b20 lab20a lab20b | 3장, 4장, 5장, 6장, 7장, 8장, 10장, 11장, 12장 | 난수와 실행 |
+| 기록 | `history`, `log` | sampling_planners execution_tools b11 b20 lab20a lab20b | 7장, 8장, 11장, 12장 | `history`는 7장과 11장, `log`는 8장과 12장의 이름 |
+| 여유 | `margin` | lab_scene lab_planner b18 lab20a | 9장 | 실습 장면의 여유. 9장의 `margin`은 표식 그림의 흰 테두리(`여백`)라서 뜻이 다릅니다. 아래 "뜻이 다른 것 (13장)"에 적었습니다 |
+
+### 뜻이 다른 것 (13장)
+
+같은 한국어 낱말을 위 장들과 다르게 옮겼거나, 이 장 안에서 두 가지로 옮긴 것입니다. 맨 아래 세 줄은 반대로 한국어 낱말 둘을 영어 이름 하나로 옮긴 것입니다.
+
+| 한국어 | 13장 영어 | 다른 장 | 까닭 |
+|---|---|---|---|
+| 여유 | `clearance` (arm_cspace의 함수), `margin` (lab_scene lab_planner b18 lab20a) | 9장 `MARGIN` (넓게 찍는 배율). 9장의 `margin`은 `여백`입니다 | 두 링크 팔에서는 팔과 장애물 사이의 거리를 돌려주는 함수이고, 실습 장면에서는 이보다 가까우면 부딪힌 것으로 치는 거리입니다. 교안 154쪽의 용어집과 노트는 뒤의 것을 collision padding이라고 적습니다. 코드는 수업의 파일 이름 `lab20a_margin.py`와 MuJoCo가 쓰는 낱말 margin에 맞추었습니다 |
+| 칸 | `cell` (grid_search), `point_to_cell` (map_prep와 b09의 함수), `ax` (b13 b16) | 3장 `ax`, 5장 `tick` | 격자의 칸 하나, 좌표를 칸 번호로 바꾸는 함수, 그림 칸입니다 |
+| 칸들 | `cells` (map_prep b07), `axes` (b02 b05 b11) | 4장, 7장, 8장 `axes`, 6장 `grid`, `panels` | 격자 칸 번호의 배열과 그림 칸의 배열입니다 |
+| 점들 | `cells_to_points` (map_prep의 함수), `points` (sampling_planners b11 b13 b16) | 3장, 6장 `points`, 9장 `corners` | 칸 번호를 좌표로 바꾸는 함수와 점의 배열입니다 |
+| 벽까지 | `distance_to_wall` (u_wall_scene의 함수) | 11장 `dist_to_wall` (b20의 배열) | 함수라서 풀어 썼습니다. map_prep의 배열 `벽까지_거리`는 11장처럼 `dist_to_wall`입니다 |
+| 판단 | `decide` (u_wall_scene의 함수) | 5장 `Judge` (클래스) | 속도를 정하는 함수입니다 |
+| 시작, 목표 | `START`, `GOAL` (u_wall_scene), `start`, `goal` (스크립트와 인자) | 3장, 7장, 8장, 12장 `start`, 5장 `GOAL`, `goal` | 모듈의 고정값과, 스크립트가 정한 값이나 함수의 인자입니다 |
+| 하한, 상한 | `Q_MIN`, `Q_MAX` (arm_cspace), `q_min`, `q_max` (sampling_planners의 인자) | 3장 `Q_MIN`, `Q_MAX` | 모듈의 상수와 함수의 인자입니다 |
+| 해상도 | `RESOLUTION` (grid_tools, b09), `resolution` (grid_search.path_length의 인자) | 11장 `RESOLUTION` | 상수와 인자입니다 |
+| 간격 | `resolution` (arm_cspace lab_scene) | 3장, 7장 `dt`, 4장 `timestep`, 11장 `steps` | 곧은 선을 잘라 검사하는 간격(rad)입니다. 충돌 검사 코드가 흔히 쓰는 이름으로 옮겼습니다. `간격_도`는 `step_deg`입니다 |
+| 걸음 | `steps` (b04), `step` (sampling_planners lab_planner lab20a) | 3장, 5장, 11장 `step`, 11장 `STEP` | b04는 칸마다의 걸음 수를 담은 사전이고, RRT의 `step`은 한 번에 뻗는 거리(rad)입니다 |
+| 원점 | `ORIGIN` (b09) | 3장 `origin` | 스크립트 맨 위에 둔 고정값입니다 |
+| 길이들 | `LINK_LENGTHS` (lab_scene), `lengths` (b12) | 6장 `lengths` | 링크 길이를 담은 모듈의 상수와, 씨앗마다의 경로 길이 목록입니다 |
+| 목표_자세 | `GOAL_POSE` (lab_scene) | 7장 `target_pose` | 계획이 닿으려는 자세(goal)인 모듈의 상수입니다. 제어기에 넣는 목표(target)는 `target_fn`, `"target"`으로 따로 씁니다 |
+| 기둥 | `pillars` (lab_scene execution_tools) | 6장 `PILLAR`, 8장 `posts` | 기둥 모양(geom) 번호의 묶음입니다. 상수 `기둥들`은 `PILLARS`입니다 |
+| 범위 | `ranges` (lab_scene), `extent` (b02) | 6장 `limits_deg`, `pan_range`, 7장 `joint_range`, 11장 `extent` | MJCF의 `range` 속성에 넣을 글의 목록과 `imshow`의 `extent`입니다 |
+| 한계 | `limits` (lab_scene) | 12장 `limit` | `JOINT_LIMITS`의 한 줄(아래, 위)입니다 |
+| 바닥 | `base` (arm_cspace) | 4장 `floor` | 팔의 받침 점(원점)입니다 |
+| 합 | `q_sum` (arm_cspace) | 4장 `total` | 두 관절 각도의 합입니다 |
+| 가중치 | `weight` (grid_search b05 b07) | 9장, 10장, 11장 `weights` | 가중 A*의 곱수 한 값입니다 |
+| 다음 | `neighbor` (grid_search b04 b09) | 3장 `next_position` | 다음에 볼 이웃 칸입니다. 14장 `map_tools`도 같은 이름입니다 |
+| 줄 | `queue` (b04) | 3장, 6장 `row`, 6장 `line`, 9장 `block` | BFS가 먼저 넣은 칸을 먼저 꺼내는 큐입니다 |
+| 현재 | `current` (b09) | 7장 `present` | 지금 선 칸입니다. 7장은 서보에서 읽은 현재 위치입니다 |
+| 가운데 | `midpoints` (time_parameterization) | 6장 `center`, 7장 `CENTER`, 8장 `mid_heading`, 12장 `mid` | 경유점 사이의 가운데 점들입니다 |
+| 횟수 | `rounds` (time_parameterization b13) | 5장 `count` | 가운데 점을 넣은 횟수입니다. 한 번에 모든 구간에 넣으므로 `rounds`입니다 |
+| 표본 | `sample` (sampling_planners) | 3장, 11장 `samples` | RRT가 이번에 뽑은 점 하나입니다 |
+| 줄어듦 | `decrease` (sampling_planners) | 5장 `DROP_PER_READING` | RRT*가 다시 이을 때 줄어드는 비용입니다 |
+| 간_거리 | `distance_at` (time_parameterization b14) | 4장 `distance` | 시각을 받아 그때까지 간 거리를 돌려주는 함수입니다 |
+| 모양 | `shape` (lab19a) | 6장 `geometry`, `geom`, 9장 `symbol`, 11장 `style` | 속도 그래프의 모양을 적은 글입니다 |
+| 머리 | `prefix` (lab20a) | 7장 `HEADER`, `head` | 출력 줄의 앞머리 글입니다 |
+| 한번에 | `at_once` (b20) | 8장 `steps_per_sample` | 목표 자세를 한 번에 준 실행의 기록입니다 |
+| 둘레 | `tangent` (u_wall_scene), `ring` (b08) |  | 벽을 따라 옆으로 가는 방향과, 멈춘 곳을 둘러싼 여덟 점입니다 |
+| 기록 | `history` (sampling_planners b11), `log` (execution_tools b20 lab20a lab20b) | 7장, 11장 `history`, 8장, 12장 `log` | RRT*가 반복마다 적은 가장 좋은 길이의 목록과, 실행 기록 사전입니다 |
+| 거리 | `distance` (메서드, 인자, 한 값), `distances` (배열) | 3장, 5장 `distance`, 6장 `distances`, 11장 `ranges`, `dist` | 한 값과 배열입니다. 실행 기록의 열쇠도 `"distance"`입니다 |
+| 결과 | `results` (b05), `result` (sampling_planners) | 4장 등 `result`, 9장 `results` | 방법마다의 결과를 담은 사전과, `subtree`가 돌려줄 목록입니다 |
+| v최대, a최대 | `V_MAX`, `A_MAX` (lab_planner b14 lab20a), `v_max`, `a_max` (time_parameterization의 인자) |  | 모듈이나 스크립트의 고정값과 함수의 인자입니다 |
+| 반지름, 반경 | 둘 다 `radius` (map_prep, sampling_planners) | 3장, 6장 `반지름` → `radius`, 9장 `반경` → `radius` | 부풀리는 반지름과 RRT*가 이웃을 찾는 반경입니다 |
+| 경로, 길 | 둘 다 `path` | 3장 등 `경로` → `path`, 6장 `길` → `path` | 원본이 두 낱말을 섞어 씁니다 |
+| 그림칸, 칸 | 둘 다 `ax` (b02 b05 b09 b11, b13 b16) | 3장 `ax` | 그림 칸 하나입니다 |
+
+### 출력과 데이터 문자열 (13장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| `search`에 넘기는 방법 이름 "BFS", "다익스트라", "A*" | `"BFS"`, `"Dijkstra"`, `"A*"` | grid_search b05 b07 b09 | 함수는 "BFS"와 "A*"만 견줍니다. 다른 글은 모두 다익스트라로 돕니다(원본과 같음) |
+| 자세 이름 가, 나, 다, 라 | `A`, `B`, `C`, `D` | b03 | 사전의 열쇠이고 출력과 그림에 그대로 찍힙니다 |
+| 실행 기록의 열쇠 "시각", "관절", "목표", "손끝", "접촉", "거리" | `"time"`, `"q"`, `"target"`, `"tip"`, `"contacts"`, `"distance"` | execution_tools b20 lab20a lab20b | 순서는 원본과 같습니다. 12장의 팔 기록은 관절 각도를 `"angle"`로 적었습니다. 이 장은 관절 자세를 q로 적으므로 `"q"`입니다 |
+| 계획 정보의 열쇠 "RRT 반복", "나무 점", "RRT 꼭짓점", "지름길 꼭짓점", "경로 길이(rad)", "충돌 검사" | `"RRT iterations"`, `"tree points"`, `"RRT vertices"`, `"shortcut vertices"`, `"path length (rad)"`, `"collision checks"` | lab_planner b20 | b20이 열쇠와 값을 그대로 찍습니다 |
+| 출력에 넣는 글 "막힘", "빈칸", "통과" | `"blocked"`, `"free"`, `"passable"` | b02 |  |
+| "부딪힘" | `"collision"` | b03 |  |
+| "사다리꼴", "삼각형" | `"trapezoid"`, `"triangle"` | lab19a |  |
+| 방법 이름 "BFS (걸음 수만 센다)", "다익스트라", "A* (옥타일 휴리스틱)", "A* (맨해튼 휴리스틱)", "가중 A* (옥타일 × 2)" | `BFS (counts steps only)`, `Dijkstra`, `A* (octile heuristic)`, `A* (Manhattan heuristic)`, `Weighted A* (octile x 2)` | b05 | 결과 사전의 열쇠와 그림 제목에도 씁니다 |
+| 표 머리말 "경로 길이  걸음 수  펼친 칸  방법" | `"   Length   Steps Expanded  Method"` | b05 | 아래 숫자 칸의 폭(7, 7, 8칸)에 맞춰 빈칸을 다시 넣었습니다 |
+| 머리말 "옥타일", "맨해튼", "A* 옥타일", "A* 맨해튼", "가중 A* 옥타일×2" | `Octile`, `Manhattan`, `A* octile`, `A* Manhattan`, `Weighted A* octile x2` | b07 |  |
+| 그래프 제목 "11장 지도 (로봇 = 원)", "부풀린 지도 (로봇 = 점)" | `Chapter 11 map (robot = circle)`, `Inflated map (robot = point)` | b02 |  |
+| 그래프 제목 "작업 공간: 팔과 장애물", "관절 공간: 회색은 부딪히는 자세" | `Task space: arm and obstacles`, `Joint space: gray = colliding poses` | b03 | 노트 용어집의 작업 공간(task space), 관절 공간(joint space) |
+| 범례 "1장 규칙", "퍼텐셜 내리막", "거리장 내리막" | `Chapter 1 rules`, `Potential descent`, `Distance-field descent` | b09 |  |
+| 그래프 제목 "퍼텐셜 필드: 우묵한 곳에 갇힌다", "목표에서 잰 거리장: 어디서든 목표로 내려간다" | `Potential field: trapped in a dip`, `Distance field from the goal: downhill from anywhere` | b09 |  |
+| 그래프 제목 "PRM (길 지도)", "RRT* (3000번)" | `PRM (roadmap)`, `RRT* (3000 iterations)` | b11 | 제목 뒤에 경로 길이가 붙습니다 |
+| 범례 "RRT 그대로", "지름길 뒤", "스플라인(파고듦)", "안전 스플라인" | `RRT as is`, `After shortcuts`, `Spline (cuts in)`, `Safe spline` | b13 | 출력 머리말에는 `Spline`, `Safe spline`도 씁니다 |
+| 축 이름 "간 거리 (rad)", "속도 (rad/s)", "시간 (초)" | `Distance covered (rad)`, `Velocity (rad/s)`, `Time (s)` | b14 b20 |  |
+| 머리말 "시작", "목표"와 그림 제목 "시작 자세", "시작 자세(위에서)", "목표 자세", "목표 자세(위에서)" | `Start`, `Goal`, `Start pose`, `Start pose (top view)`, `Goal pose`, `Goal pose (top view)` | b18 |  |
+| 실행 이름 "한 번에 목표", "계획한 궤적" | `Goal at once`, `Planned trajectory` | b20 | 출력 머리말과 범례에 씁니다 |
+| 범례 "계획 여유 30mm"와 그래프 제목 "음수 = 기둥을 파고듦", "위에서 본 손끝 경로" | `Planning margin 30 mm`, `Negative = penetrating a pillar`, `Tip path seen from above` | b20 |  |
+| 오류 글 "안전한 스플라인을 찾지 못했다. 꺾은선 그대로 쓰자" | `Could not find a safe spline. Use the polyline as it is` | time_parameterization | `safe_spline`이 올리는 `RuntimeError`의 글 |
+| MJCF의 모델 이름 "기둥 사이의 3관절 팔", 텍스처 `격자`, 재질 `바닥재` | `3-joint arm between pillars`, `grid`, `floor_mat` | lab_scene | 4장, 10장과 같은 이름. 몸체, 관절, 모양, 사이트, 카메라의 이름은 원래 영어입니다 |
+| 출력 단위 도, 초와 숫자에 붙인 m, rad, mm | `deg`, `s`, `0.249 m`, `7.601 rad`, `35.2 mm` | 출력 문구 | 숫자와 단위 사이를 한 칸 띄웠습니다. `rad/s²`의 ²은 원본 그대로입니다 |
+| →, ×, 범위의 ~ | `->`, `x`, `to` | 출력 문구, 주석, 독스트링 | 12장은 `×`를 `*`로 썼습니다. 이 장은 A*의 별표와 섞이지 않게 `x`로 썼습니다 |
+| N번, N개, N칸, N걸음 | `N samples drawn`, `N points`, `N edges`, `N vertices`, `N steps`, `N rounds of midpoints`, `N iterations` | 출력 문구 | 세는 말을 낱말로 풀었습니다. 숫자의 순서는 원본과 같습니다 |
+| 출력 "저장:" | `Saved:` | b02 b03 b05 b09 b11 b13 b14 b16 b18 b20 | 그림을 저장하는 10개 파일 |
+| 그림 파일 이름 | `inflate.png` 등 10개 | b02 b03 b05 b09 b11 b13 b14 b16 b18 b20 | 원래 영어라 그대로 |
+
+### 노트와 페이지가 쓰는 한국어 이름 (13장)
+
+13장 노트(`../ch13/notes.md`), 페이지 머리글(`../ch13/page/content/00-intro.html`), 그림 생성기(`../ch13/figures/gen_figures.py`)는 2026-12-08에 수업 코드의 한국어 이름으로 썼습니다. 페이지의 빌드(`../ch13/page/build.py`)는 노트의 코드 조각을 로봇 과정 저장소 커밋 `9617b9d`의 수업 코드와 한 줄씩 견줍니다(`CLASS_COMMIT`, `CLASS_DIR`). 그 뒤 수업 폴더 `src/13-path-planning`에 더해진 것은 `lab20a_margin.py`, `lab20b_kp.py` 둘뿐이고, 나머지 34개는 `9617b9d`와 같습니다. 페이지를 영문 코드로 바꿀 때 필요한 대응을 아래에 모았습니다. 영문판의 줄 번호는 `13-path-planning/` 안의 파일 기준입니다.
+
+노트의 파이썬 코드 조각 13개입니다. 모두 수업 코드에서 찾았습니다.
+
+| 노트 줄 | 원본 | 영문판 | 내용 | 비고 |
+|---|---|---|---|---|
+| 84~95 | `디귿장면.py` 25~35행 | `u_wall_scene.py` 26~36행 | `decide` | 조각이 독스트링 줄을 뺐습니다 |
+| 119~126 | `지도준비.py` 8~20행 | `map_prep.py` 9~21행 | `ROBOT_RADIUS`, `inflate` | 조각이 사이의 `blocked_cells`를 건너뜁니다 |
+| 169~180 | `팔공간.py` 30~39행 | `arm_cspace.py` 31~40행 | `clearance` |  |
+| 222~232 | `팔공간.py` 42~50행 | `arm_cspace.py` 43~51행 | `in_collision`, `segment_in_collision` |  |
+| 261~271 | `b04_bfs_wave.py` 13~21행 | `b04_bfs_wave.py` 14~22행 | BFS 물결을 퍼뜨리는 반복 |  |
+| 293~302 | `격자탐색.py` 22~29행 | `grid_search.py` 23~30행 | `passable_neighbors` |  |
+| 326~333 | `격자탐색.py` 49~54행 | `grid_search.py` 50~55행 | `search`의 안쪽 반복 |  |
+| 425~443 | `퍼텐셜.py` 11~27행 | `potential_field.py` 12~28행 | `potential`, `negative_gradient` |  |
+| 467~473 | `b09_navfn.py` 23~27행 | `b09_navfn.py` 23~27행 | 거리장을 따라 내려가는 반복 |  |
+| 567~576 | `표본계획.py` 99~106행 | `sampling_planners.py` 100~107행 | `shortcut` |  |
+| 695~704 | `실습장면.py` 5~12행 | `lab_scene.py` 6~13행 | 장면의 상수 여섯 |  |
+| 717~727 | `실습장면.py` 77~85행 | `lab_scene.py` 78~86행 | `CollisionChecker`의 `distance`, `in_collision` |  |
+| 749~758 | `실습계획.py` 11~18행 | `lab_planner.py` 12~19행 | `plan` |  |
+
+노트의 출력 블록 15개입니다. 영문판 출력의 숫자가 노트의 숫자와 같습니다.
+
+| 노트 줄 | 영문판 출력 (`13-path-planning/` 안) | 비고 |
+|---|---|---|
+| 99~103 | `outputs/b01_trapped.txt` |  |
+| 196~202 | `outputs/b03_cspace_arm.txt` |  |
+| 275~283 | `outputs/b04_bfs_wave.txt` |  |
+| 345~352 | `outputs/b05_grid_search.txt` |  |
+| 367~374 | `outputs/b07_heuristic.txt` |  |
+| 447~453 | `outputs/b08_potential.txt` |  |
+| 475~478 | `outputs/b09_navfn.txt` |  |
+| 521~526 | `outputs/b11_prm_rrt.txt` | 이 PC의 숫자 |
+| 536~541 | `outputs/b12_rrt_seeds.txt` | 이 PC의 숫자 |
+| 590~596 | `outputs/b13_smooth.patched.txt` | 교안의 숫자라서 한 줄을 고친 사본의 출력과 같습니다 |
+| 612~615 | `outputs/b14_trapezoid.txt` |  |
+| 627~632 | `outputs/lab19b_shortcut.txt` | 이 PC의 숫자 |
+| 640~644 | `outputs/b16_fk_path.patched.txt` | 교안의 숫자라서 한 줄을 고친 사본의 출력과 같습니다 |
+| 736~741 | `outputs/b18_scene.txt` |  |
+| 772~777 | `outputs/b20_execute.txt` | 이 PC의 숫자(충돌 검사 12231) |
+
+노트 본문과 페이지 머리글의 코드 글자 가운데 한글이 든 것입니다. 노트에 29가지가 있고, 그중 하나는 표 아래에 적었습니다.
+
+| 노트의 글 | 영문판 | 있는 곳 |
+|---|---|---|
+| `팔공간.py` | `arm_cspace.py` | 57, 167행과 페이지 머리글 |
+| `디귿장면.py` | `u_wall_scene.py` | 82행 |
+| `지도준비.py` | `map_prep.py` | 117행 |
+| `격자탐색.py` | `grid_search.py` | 291, 324행 |
+| `퍼텐셜.py` | `potential_field.py` | 423행 |
+| `표본계획.py` | `sampling_planners.py` | 216, 565행 |
+| `시간매기기.py` | `time_parameterization.py` | 582행 |
+| `실습장면.py` | `lab_scene.py` | 693행 |
+| `실습계획.py` | `lab_planner.py` | 747행 |
+| `실행도구.py` | `execution_tools.py` | 764행 |
+| `선분_충돌` | `segment_in_collision` | 57, 216, 732행 |
+| `int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1` | `int(np.ceil(np.linalg.norm(q2 - q1) / resolution)) + 1` | 57행 |
+| `팔공간.여유` | `arm_cspace.clearance` | 64, 212행 |
+| `탐색` | `search` | 324행 |
+| `if 펼침[칸]: continue` | `if expanded[cell]: continue` | 379행. 파일에서는 두 줄입니다 |
+| `퍼텐셜()` | `potential()` | 410행 |
+| `목표_쪽` | `goal_bias` | 515행 |
+| `지름길` | `shortcut` | 565행 |
+| `스플라인` | `spline` | 582행 |
+| `안전한_스플라인` | `safe_spline` | 586행 |
+| `멈추며_가는_궤적` | `stop_and_go_trajectory` | 621행 |
+| `모델.jnt_range` | `model.jnt_range` | 708행 |
+| `충돌검사기` | `CollisionChecker` | 715행 |
+| `계획하기` | `plan` | 747, 802행 |
+| `실행` | `execute` | 764행 |
+| `목표_함수(t)` | `target_fn(t)` | 764행 |
+| `RuntimeError: 안전한 스플라인을 찾지 못했다` | `RuntimeError: Could not find a safe spline` | 53행과 페이지 머리글. 노트가 글을 줄여 적었습니다 |
+| `RuntimeError: 안전한 스플라인을 찾지 못했다. 꺾은선 그대로 쓰자` | `RuntimeError: Could not find a safe spline. Use the polyline as it is` | 598행 |
+
+- 노트 743행의 `그림_20.py`는 교안의 그림을 그린 스크립트 이름입니다. 수업 폴더에 없는 파일이라 영문판도 없습니다.
+
+그림 생성기(`../ch13/figures/gen_figures.py`)는 수업 모듈을 이름으로 불러오고 스크립트를 돌려 전역 이름을 읽습니다.
+
+- 모듈 이름(`ctx.mod("...")`과 `class_files`): `팔공간` → `arm_cspace`, `표본계획` → `sampling_planners`, `두링크` → `two_link`, `퍼텐셜` → `potential_field`, `디귿장면` → `u_wall_scene`, `점로봇` → `pointbot`, `격자도구` → `grid_tools`, `지도준비` → `map_prep`, `실습장면` → `lab_scene`. `class_files`에는 `격자탐색.py` → `grid_search.py`, `주행데이터.py` → `drive_data.py`, `방장면.py` → `room_scene.py`, `실습계획.py` → `lab_planner.py`, `실행도구.py` → `execution_tools.py`도 있습니다.
+- `arm_cspace`에서 읽는 이름: `관절공간_지도` → `joint_space_map`, `간격_도` → `step_deg`, `여유` → `clearance`, `선분_충돌` → `segment_in_collision`, `충돌` → `in_collision`, `하한` → `Q_MIN`, `상한` → `Q_MAX`, `관절_점들` → `joint_points`, `링크_반지름` → `LINK_RADIUS`, `장애물들` → `OBSTACLES`
+- `two_link`에서 읽는 이름: `위팔` → `UPPER_ARM`, `아래팔` → `FOREARM`
+- `sampling_planners`에서 읽는 이름: `경로_길이` → `path_length`
+- `potential_field`에서 읽는 이름: `퍼텐셜` → `potential`, `당김` → `ATTRACTIVE_GAIN`, `밂` → `REPULSIVE_GAIN`, `밂_범위` → `REPULSIVE_RANGE`
+- `u_wall_scene`에서 읽는 이름: `시작` → `START`, `목표` → `GOAL`, `벽까지` → `distance_to_wall`, `벽들` → `WALLS`
+- `pointbot`에서 읽는 이름: `최대_속도` → `MAX_SPEED`
+- `grid_tools`에서 읽는 이름: `해상도` → `RESOLUTION`, `지도_원점` → `MAP_ORIGIN`
+- `map_prep`에서 읽는 이름: `막힌_칸` → `blocked_cells`, `부풀리기` → `inflate`, `로봇_반지름` → `ROBOT_RADIUS`, `칸` → `point_to_cell`
+- `lab_scene`에서 읽는 이름: `길이들` → `LINK_LENGTHS`, `팔_높이` → `ARM_HEIGHT`, `관절_한계` → `JOINT_LIMITS`, `시작_자세` → `START_POSE`, `목표_자세` → `GOAL_POSE`, `기둥들` → `PILLARS`
+- `b04_bfs_wave.py`를 돌려 읽는 전역 이름: `행수` → `n_rows`, `열수` → `n_cols`, `지도` → `grid`, `걸음` → `steps`, `시작` → `start`, `목표` → `goal`
+- `b08_potential.py`를 돌려 읽는 전역 이름: `위치` → `position`, `둘레` → `ring`
+- `b09_navfn.py`를 돌려 읽는 전역 이름: `퍼텐셜_길` → `potential_path`, `규칙_길` → `rule_path`, `높이` → `heights`, `해상도` → `RESOLUTION`, `원점` → `ORIGIN`, `남은` → `remaining`, `통과` → `passable`, `길` → `path`, `길_점` → `path_points`, `칸` → `point_to_cell`
+- `b20_execute.py`를 돌려 읽는 전역 이름: `정보` → `info`, `총시간` → `total_time`, `계획대로` → `planned`, `한번에` → `at_once`
+- b09의 `X`, `Y`는 원래 영어라 그대로입니다. 실행 기록의 열쇠 "시각", "관절", "목표", "손끝", "접촉", "거리"는 `"time"`, `"q"`, `"target"`, `"tip"`, `"contacts"`, `"distance"`입니다.
+- 자세 이름 `POSES = {"가": ...}`의 가, 나, 다, 라는 b03에서 `A`, `B`, `C`, `D`입니다. 생성기가 데이터에 싣는 `printed`(스크립트가 찍은 줄)는 영문판을 돌리면 영어 줄이 됩니다.
+- 스크립트 파일 이름 `b02_inflate.py`, `b03_cspace_arm.py`, `b04_bfs_wave.py`, `b08_potential.py`, `b09_navfn.py`, `b11_prm_rrt.py`, `b20_execute.py`는 그대로입니다.
+
+## 14장 (14-navigation)
+
+2026-12-15에 더했습니다. 14장 예제(수업 판, 로봇 과정 저장소 `src/14-navigation`의 커밋 `5a0a40f`)의 파이썬 46개를 옮길 때 쓴 이름입니다. 본편이 36개(예제 14개, 직접 실행의 답 13개, 도우미 모듈 9개)이고 `추가` 폴더가 10개입니다. 파일 이름 대응표는 `14-navigation/README.md`에 있습니다.
+
+- 위 장들과 같은 한국어 이름은 같은 영어 이름으로 옮겼습니다(`그림` → `fig`, `칸` → `ax`, `칸들` → `axes`, `생성기` → `rng`, `모델`, `데이터` → `model`, `data`, `렌더러` → `renderer`, `카메라` → `camera`, `포즈`, `포즈들` → `pose`, `poses`, `경로` → `path`, `궤적` → `trajectory`, `기록` → `log`, `이름` → `name`, `색` → `color`, `오차` → `error`, `초` → `seconds`, `시작` → `start`, `표본` → `samples`, `점들` → `points`, `방법` → `method`, `제어기` → `controller`).
+- `바퀴로봇.py`는 8장의 파일과 같아서 8장의 영문판 `wheel_robot.py`를 그대로 썼습니다. 그 안의 이름은 모두 8장과 같습니다.
+- 11장과 같은 이름도 그대로 썼습니다(`방_XML` → `ROOM_XML`, `라이다_높이` → `LIDAR_HEIGHT`, `해상도` → `RESOLUTION`, `지도_원점`, `지도_크기` → `MAP_ORIGIN`, `MAP_SIZE`, `거리표` → `dist_table`, `지나감`, `표본`, `비율` → `passed`, `samples`, `ratios`, `방향_오차` → `heading_err`).
+- 새 이름은 PEP 8과 용어 기준(`../../hbkb/terms.md`)의 낱말을 따랐습니다(costmap, occupancy grid, obstacle, inflation, recovery, lidar, trajectory, controller, pose, odometry). Nav2에 같은 것의 이름이 있으면 그 이름을 썼습니다(`LETHAL_OBSTACLE`, `INSCRIBED_INFLATED_OBSTACLE`, `robot_radius`, `inflation_radius`, `cost_scaling_factor`, `xy_goal_tolerance`, `required_movement_radius`, `movement_time_allowance`).
+- 그리스 글자 이름은 7장, 8장처럼 풀어 썼습니다(`θ` → `theta`, `ω` → `omega`, `최고_ω` → `OMEGA_MAX`). 출력 문구와 독스트링 속의 θ, ω, π는 그대로입니다.
+- 원래 영어인 이름(`dwa`, `a_star`, `v`, `x`, `y`, `dt`, `k`, `g`, `z`, `P`, `i`, `j`, `c`, `r`, `t`, `dx`, `dy`, `di`, `dj`)은 그대로입니다.
+
+이 절의 이름 표는 8장, 11장처럼 열이 넷입니다(한국어, 영어, 쓰인 곳, 비고). 쓰인 곳의 `b05`, `lab23c`, `map_tools` 같은 이름은 `14-navigation/` 안의 파일입니다. `extra/` 폴더의 개정 판 9개는 본편과 같은 이름을 쓰므로 표에는 본편만 적었습니다. `make_figures`는 `extra/make_figures.py`입니다. 이 대응은 코드에서 뽑았습니다. 원본과 영문판을 토큰으로 나누면 46쌍 모두 토큰이 하나씩 맞물리므로, 같은 자리에 나온 원본 이름과 영어 이름이 짝입니다. 이름 480개 가운데 바뀐 것이 251개이고, 한 이름이 뜻에 따라 둘 이상으로 갈린 것까지 세면 짝은 266개입니다. 그 가운데 위 장들의 표에 같은 한국어 이름이 없었거나 다른 영어 이름만 있던 것이 162개입니다.
+
+### 모듈과 폴더 (14장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 이동도구 | `motion_tools` | drive_scene tracking_tools nav_lab b01 b02 b03 lab21a lab21b lab21c b04 lab22a b10 make_figures | 차동 구동(differential drive) 로봇의 기구학: 바퀴 속도와 몸의 속도, 유니사이클 모델의 한 걸음 |
+| 주행장면 | `drive_scene` | nav_lab b02 lab21b b07 b08 lab23a lab23b b13 b14 b15 lab25a lab25b make_figures | 두 바퀴 로봇과 2차원 라이다(lidar)가 있는 MuJoCo 방 |
+| 추종도구 | `tracking_tools` | trial_path nav_lab b05 lab22b lab22c b10 b11 lab24a | 경로 추종: 순수 추종, 스탠리, 명령이 늦게 듣는 바퀴로 달리기 |
+| 시험길 | `trial_path` | b05 lab22b lab22c b11 lab24a | 경로 추종을 시험하는 경로 |
+| 지도도구 | `map_tools` | nav_lab b07 b08 lab23a lab23b b14 b15 lab25a lab25b make_figures | 점유 격자, 부풀린 비용 지도(costmap), 그 위의 A* |
+| 동적창 | `dynamic_window` | nav_lab b09 b10 lab23c lab25a | 동적 창 방식(DWA) |
+| 바퀴로봇 | `wheel_robot` | b11 lab24a | 8장의 파일과 같음. 8장의 영문판을 그대로 씀 |
+| 감시도구 | `checker_tools` | nav_lab b12 lab24b make_figures | 도착 판정과 진척 감시 |
+| 내비실습 | `nav_lab` | b14 b15 lab25a lab25b make_figures | 14.9절 실습 |
+| 추가 (폴더) | `extra` | 개정 판 9개와 make_figures | 5장의 폴더 `보충` → `extra`와 같은 영어 이름. 원본 파일의 주석은 이 폴더를 `개정`이라고 적음 |
+| 그림_만들기 | `make_figures` | extra | 교안 그림을 만드는 파일. 6장 `그림_만들기` → `make_figures`와 같은 이름 |
+
+### 클래스와 함수 (14장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 각도_감싸기 | `wrap_angle` | motion_tools tracking_tools wheel_robot nav_lab b04 lab22a b11 lab24a | 8장과 같은 이름. `motion_tools`와 `wheel_robot`에 하나씩 있음(원본도 두 파일에 있음) |
+| 바퀴에서_속도 | `velocity_from_wheels` | motion_tools tracking_tools nav_lab b01 b02 lab21a make_figures | 두 바퀴의 각속도에서 몸의 선속도 v와 각속도 ω로 |
+| 속도에서_바퀴 | `wheels_from_velocity` | motion_tools tracking_tools nav_lab b01 b02 lab21b | 원하는 v, ω에서 두 바퀴의 각속도로 |
+| 유니사이클_걸음 | `unicycle_step` | motion_tools tracking_tools b03 lab21c b04 lab22a b10 make_figures | 유니사이클 모델(unicycle model)의 한 걸음. `dwa` 그림 풀이가 인용하는 이름 |
+| 라이다 | `lidar_points` | drive_scene nav_lab | 함수. 한 바퀴 재서 맞은 점들을 방 좌표로 돌려줌 |
+| 로봇_포즈 | `robot_pose` | drive_scene nav_lab b02 lab21b | MuJoCo가 아는 참 포즈를 돌려주는 함수. `make_scene`의 인자 이름도 원본처럼 같음 |
+| 장면_만들기 | `make_scene` | drive_scene b02 lab21b b07 b08 lab23a lab23b b13 b14 b15 lab25a lab25b make_figures | 4장과 같은 이름 |
+| 가까운_번호 | `nearest_index` | tracking_tools nav_lab b10 | 지난 번호 앞쪽의 창 안에서 가장 가까운 경로 점의 번호 |
+| 다시_찍기 | `resample_path` | tracking_tools trial_path nav_lab b10 | 경로를 같은 간격의 점으로 다시 찍음 |
+| 따라_달리기 | `follow_path` | tracking_tools b05 lab22b lab22c b11 lab24a | 명령이 늦게 듣는 바퀴로 경로를 따라 달림 |
+| 순수_추종 | `pure_pursuit` | tracking_tools b05 lab22b b10 b11 lab24a | 순수 추종(pure pursuit) |
+| 스탠리 | `stanley` | tracking_tools b05 lab22c | 스탠리 방법(Stanley method) |
+| 옆_오차들 | `cross_track_errors` | tracking_tools b05 lab22b lab22c b11 | 옆 오차(cross-track error)는 경로에서 옆으로 벗어난 거리 |
+| 비용_지도 | `build_costmap` | map_tools nav_lab b07 b08 lab23a lab23b | 비용 지도(costmap). Nav2 부풀림 층(inflation layer)의 식 |
+| 장애물까지 | `dist_to_obstacle` | map_tools b08 lab23b | 점마다 가장 가까운 찬칸까지의 거리 |
+| 점으로 | `to_point` | map_tools | 격자 칸 번호에서 칸 가운데의 방 좌표로 |
+| 지도_그리기 | `build_occupancy_grid` | map_tools b07 b08 lab23a lab23b b14 b15 lab25a lab25b make_figures | 장면의 모양에서 점유 격자(occupancy grid)를 칠함 |
+| 칸으로 | `to_cell` | map_tools | 방 좌표의 점에서 격자 칸 번호로 |
+| 후보_굴리기 | `rollout_candidates` | dynamic_window b09 | 후보 (v, ω)마다 1.5초 앞까지 굴린 궤적. `dwa` 그림 풀이가 인용하는 이름 |
+| ekf_갱신 | `ekf_update` | wheel_robot b11 lab24a | 8장과 같은 이름 |
+| ekf_예측 | `ekf_predict` | wheel_robot b11 lab24a | 8장과 같은 이름 |
+| 움직이기 | `move` | wheel_robot | 8장과 같은 이름 |
+| 움직임_야코비안 | `motion_jacobian` | wheel_robot | 8장과 같은 이름 |
+| 움직임_잡음 | `motion_noise` | wheel_robot | 8장과 같은 이름 |
+| 표지_보기 | `observe_landmark` | wheel_robot b11 lab24a | 8장과 같은 이름 |
+| 표지_야코비안 | `landmark_jacobian` | wheel_robot | 8장과 같은 이름 |
+| 다시 | `reset_baseline` | checker_tools nav_lab | `ProgressChecker`의 메서드. 기준점을 지금 자리와 시각으로 옮김 |
+| 도착했나 | `is_goal_reached` | checker_tools nav_lab b12 | 도착 판정. Nav2의 goal checker가 하는 일 |
+| 막혔나 | `is_stuck` | checker_tools nav_lab b12 lab24b make_figures | `ProgressChecker`의 메서드 |
+| 진척_감시 | `ProgressChecker` | checker_tools nav_lab b12 lab24b make_figures | 클래스. Nav2의 progress checker가 하는 일 |
+| 경로_막혔나 | `is_path_blocked` | nav_lab | 남은 경로가 내접 비용 이상인 칸을 지나는지 |
+| 넣기 | `insert_scan` | nav_lab | `ObstacleLayer`의 메서드. 11장 `스캔_넣기`와 같은 영어 이름 |
+| 목적지_하나 | `navigate_to_goal` | nav_lab b14 b15 lab25a lab25b make_figures | 목적지 하나까지의 내비게이션 고리 |
+| 몰기 | `drive` | nav_lab | 바퀴 명령을 유지하고 시뮬레이션을 초만큼 진행. b03의 `달리기`와 같은 영어 이름(다른 파일) |
+| 부딪혔나 | `in_collision` | nav_lab | 로봇이 바닥 말고 다른 것에 닿았는지 |
+| 사람_위치 | `person_position` | nav_lab | 아래 복도를 오가는 사람의 시각 t의 자리 |
+| 장애물_층 | `ObstacleLayer` | nav_lab b14 b15 lab25a lab25b make_figures | 클래스. 비용 지도의 장애물 층(obstacle layer) |
+| 칸_번호들 | `cell_indices` | nav_lab | 점들의 격자 칸 번호(지도 밖은 가장자리로 자름). 11장의 메서드 `칸_번호`는 `cell_index` |
+| 달리기 | `drive` | b03 lab21c | 바퀴 명령 목록대로 유니사이클 모델을 굴림. 8장 `drive`와 같은 이름 |
+| 점으로_가기 | `go_to_point` | b04 lab22a | 교안 14.2절의 점으로 가기 |
+| 달리기 | `run` | b10 | 방법과 사람이 지나는 시각을 받아 한 판을 끝까지 달림 |
+| 장애물들 | `obstacles_at` | b10 | 시각 t의 장애물 (중심, 반지름) 목록을 돌려주는 함수. 변수 `장애물`은 `obstacles` |
+| 알기 | `localize` | b11 lab24a | `make_localizer` 안의 함수. `follow_path`의 인자 `위치_알기`와 같은 영어 이름 |
+| 위치_추정기 | `make_localizer` | b11 lab24a | 제어기에 줄 포즈를 만드는 함수를 만들어 돌려줌 |
+| 막힌_판_그림 | `plot_blocked_run` | make_figures | 그림 `blocked.png` |
+| 바퀴_다섯_쌍 | `plot_wheel_pairs` | make_figures | 그림 `wheel_pairs.png` |
+| 진척_그림 | `plot_progress` | make_figures | 그림 `progress.png` |
+| 비용 (장애물_층의 메서드) | `costmap` | nav_lab | 정적 찬칸과 본 칸을 합친 비용 지도를 돌려줌 |
+| dwa | `dwa` (그대로) | dynamic_window b09 b10 lab23c nav_lab | 원래 영어 이름 |
+| a_star | `a_star` (그대로) | map_tools b08 lab23b nav_lab | 원래 영어 이름 |
+
+### 상수 (14장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 바퀴_간격 | `WHEEL_BASE` | motion_tools drive_scene | 8장과 같은 이름. 0.26 m. 용어 기준의 낱말은 wheel separation(아래 "용어 기준과 견준 것") |
+| 바퀴_반지름 | `WHEEL_RADIUS` | motion_tools drive_scene | 8장과 같은 이름. 0.05 m |
+| 라이다_높이 | `LIDAR_HEIGHT` | drive_scene | 11장과 같은 이름. 0.3 m |
+| 라이다_최대 | `LIDAR_MAX_RANGE` | drive_scene | 6 m. 11장 `최대_거리`는 `MAX_RANGE` |
+| 방_XML | `ROOM_XML` | drive_scene | 11장과 같은 이름. 안의 MJCF 이름은 아래 "MJCF 이름" 표 |
+| 시험_경로 | `TRIAL_PATH` | trial_path b05 lab22b lab22c b11 lab24a | 곧은 길, 직각 모퉁이, 물결을 이은 시험 경로 |
+| 내접 | `INSCRIBED_INFLATED_OBSTACLE` | map_tools nav_lab b07 | 253. Nav2 비용 지도의 상수 이름 |
+| 지도_원점 | `MAP_ORIGIN` | map_tools nav_lab b07 b08 lab23a b14 make_figures | 11장과 같은 이름 |
+| 지도_크기 | `MAP_SIZE` | map_tools nav_lab b07 b08 b14 make_figures | 11장과 같은 이름. (212, 172)칸 |
+| 치명 | `LETHAL_OBSTACLE` | map_tools b07 | 254. Nav2 비용 지도의 상수 이름 |
+| 해상도 | `RESOLUTION` | map_tools nav_lab b07 b08 lab23a b14 make_figures | 11장과 같은 이름. 0.05 m |
+| 가속_v | `V_ACCEL` | dynamic_window | 1.0 m/s² |
+| 가속_ω | `OMEGA_ACCEL` | dynamic_window | 3.0 rad/s² |
+| 굴림_간격 | `ROLLOUT_DT` | dynamic_window | 0.1 s. 굴릴 때의 시간 간격 |
+| 내다볼_초 | `HORIZON` | dynamic_window | 1.5 s. 후보를 굴려 보는 시간 |
+| 몸_반지름 | `BODY_RADIUS` | dynamic_window nav_lab b10 | `dynamic_window`는 0.2 m(몸 0.18 m와 여유 0.02 m), `nav_lab`은 0.18 m. 원본도 두 모듈에 같은 이름이 따로 있음 |
+| 무게 | `WEIGHTS` | dynamic_window lab25a | 점수의 세 무게를 담은 사전. 키는 아래 "사전의 키" 표 |
+| 주기 | `PERIOD` | dynamic_window | 0.1 s. 제어 주기. 4장, 7장, 12장의 `PERIOD`와 같은 이름 |
+| 최고_v | `V_MAX` | dynamic_window b04 lab22a b09 | 0.5 m/s. b04와 lab22a에도 같은 이름의 값이 따로 있음 |
+| 최고_ω | `OMEGA_MAX` | dynamic_window b04 lab22a b09 | 1.5 rad/s |
+| 최저_v | `V_MIN` | dynamic_window | 0.0 m/s |
+| 표지_R | `LANDMARK_R` | wheel_robot b11 lab24a | 8장과 같은 이름 |
+| 제어_주기 | `CONTROL_PERIOD` | nav_lab | 0.1 s |
+| 사분_ω | `QUARTER_TURN_OMEGA` | b03 lab21c | 2초에 90도를 도는 각속도(π/4 rad/s) |
+| 표지들 | `LANDMARKS` | b11 | 8장과 같은 이름 |
+| 네_표지 | `FOUR_LANDMARKS` | lab24a | b11의 `LANDMARKS`와 같은 네 표지. 원본이 다른 이름을 씀 |
+| 문_막이 | `DOOR_BLOCKER` | b15 lab25b | 왼쪽 문을 막는 상자의 MJCF 한 줄 |
+| 장_폴더 | `CHAPTER_DIR` | make_figures | `extra/`의 위 폴더(장 폴더) |
+
+### 변수와 인자 (14장)
+
+비고가 있는 이름은 한 줄씩 적고, 나머지는 쓰인 파일이 같은 이름끼리 한 줄에 모았습니다.
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| θ | `theta` | motion_tools drive_scene dynamic_window wheel_robot b02 b03 lab21b lab21c make_figures | 포즈의 방향. 7장, 8장처럼 풀어 씀 |
+| ω | `omega` | motion_tools tracking_tools nav_lab b01 b03 lab21a lab21c b10 make_figures | 몸의 각속도. 7장, 8장처럼 풀어 씀 |
+| 각 | `angle` | motion_tools wheel_robot |  |
+| 반지름 | `radius` | motion_tools b01 lab21a lab24b |  |
+| 새_θ, 오른_각속도, 왼_각속도 | `new_theta`, `omega_right`, `omega_left` | motion_tools |  |
+| 오른, 왼 | `right`, `left` | motion_tools b01 lab21a make_figures |  |
+| 포즈 | `pose` | motion_tools tracking_tools dynamic_window checker_tools nav_lab b03 lab21c b04 b05 lab22a lab22b lab22c b10 b11 lab24a make_figures |  |
+| 거리 | `ranges` | drive_scene | 레이마다 잰 거리 배열. 11장 room_scene과 같은 이름 |
+| 맞은_것 | `geom_ids` | drive_scene | `mj_multiRay`가 채우는 맞은 geom의 번호 배열 |
+| 맞음 | `hit` | drive_scene | 레이가 무엇인가에 맞았는지의 참/거짓 배열 |
+| 각도들, 개수, 더할_XML, 방향들 | `angles`, `count`, `extra_xml`, `directions` | drive_scene |  |
+| 데이터 | `data` | drive_scene nav_lab b02 lab21b b13 b14 b15 lab25a lab25b make_figures |  |
+| 모델 | `model` | drive_scene map_tools nav_lab b02 lab21b b07 b08 lab23a lab23b b13 b14 b15 lab25a lab25b make_figures |  |
+| 번호 | `idx` | tracking_tools nav_lab b05 lab22b lab22c b10 b11 lab24a | 경로 점의 번호. 11장 `idx`와 같은 이름 |
+| 아는_포즈 | `known_pose` | tracking_tools | 제어기가 아는 포즈(참 포즈이거나 추정 포즈) |
+| 앞_거리 | `lookahead` | tracking_tools b05 lab22b | 순수 추종이 앞을 보는 거리(look-ahead distance) |
+| 옆_오차 | `cross_track_error` | tracking_tools | 경로의 왼쪽이면 + |
+| 위치_알기 | `localize` | tracking_tools b11 lab24a | `follow_path`의 인자. 참 포즈를 받아 제어기에 줄 포즈를 돌려주는 함수 |
+| 지연 | `lag` | tracking_tools | 바퀴가 명령을 따라가는 1차 지연의 시간 상수(초) |
+| ω_한계, 간격, 거리들, 경로_방향, 곡률, 끝, 넘은, 누적, 명령, 바퀴, 새_누적, 시작_포즈, 알파, 이전, 접선, 조각, 조향, 주기, 창 | `omega_limit`, `spacing`, `dists`, `path_heading`, `curvature`, `end`, `beyond`, `cumulative`, `command`, `wheels`, `new_cumulative`, `start_pose`, `alpha`, `prev`, `tangent`, `segments`, `steer`, `period`, `window` | tracking_tools |  |
+| 경로 | `path` | tracking_tools nav_lab b05 lab22b lab22c b08 b10 lab23b b11 lab24a make_figures |  |
+| 궤적 | `trajectory` | tracking_tools b03 b04 b05 lab22a lab22b lab22c b10 b11 lab24a make_figures |  |
+| 목표 | `goal` | tracking_tools map_tools checker_tools nav_lab b04 lab22a b08 b14 lab25a |  |
+| 위치 | `position` | tracking_tools checker_tools |  |
+| 점들 | `points` | tracking_tools map_tools nav_lab b10 |  |
+| 제어기 | `controller` | tracking_tools b05 lab22b b11 lab24a |  |
+| 초 | `seconds` | tracking_tools nav_lab b03 lab21c |  |
+| _꺾은선, _물결, _물결_x | `_polyline`, `_wave`, `_wave_x` | trial_path |  |
+| 감쇠 | `cost_scaling_factor` | map_tools lab23a | Nav2 부풀림 층의 매개변수 이름. lab23a는 이 이름의 키워드로 부름 |
+| 로봇_반지름 | `robot_radius` | map_tools | Nav2 부풀림 층의 매개변수 이름 |
+| 부풀림_반지름 | `inflation_radius` | map_tools | Nav2 부풀림 층의 매개변수 이름 |
+| 비용 | `costmap` | map_tools nav_lab b07 b08 lab23a lab23b | 비용 지도 배열. `ObstacleLayer`의 메서드 `비용`도 `costmap` |
+| 비용_무게 | `cost_weight` | map_tools b08 lab23b | `a_star`의 인자. 비용을 길이에 얼마나 얹을지 |
+| 찬칸 | `occupied` | map_tools b07 b08 lab23a lab23b | 점유 격자 배열(True가 찬칸). 11장 `참_찬칸` → `true_occupied`와 같은 낱말 |
+| 거리 | `dist` (map_tools의 배열), `distance` (b04 lab22a의 한 값) | map_tools b04 lab22a | 칸마다 장애물까지 거리와, 목표까지 거리 |
+| 거리표, 길, 다음, 부모, 새_g, 시작, 열린, 이웃, 점, 지금, 칸 | `dist_table`, `path`, `neighbor`, `parent`, `new_g`, `start`, `open_set`, `neighbors`, `point`, `current`, `cell` | map_tools |  |
+| v들 | `vs` | dynamic_window b09 | 후보들의 선속도 배열 |
+| ω들 | `omegas` | dynamic_window b09 | 후보들의 각속도 배열 |
+| 가까운 | `nearby` | dynamic_window | 로봇에서 3 m 안의 장애물 점들 |
+| 가능 | `feasible` | dynamic_window b09 | 버리지 않은 후보의 참/거짓 배열. 사전의 키와 같은 낱말 |
+| 걸음 | `n_steps` | dynamic_window | 굴릴 걸음 수. 4장 `n_steps`와 같은 이름 |
+| 끝_거리 | `end_dist` | dynamic_window | 궤적의 끝에서 목표점까지의 거리 |
+| 목표점 | `goal_point` | dynamic_window nav_lab | 경로에서 1 m 앞의 점. `dwa`의 인자 |
+| 사이 | `gaps` | dynamic_window | 궤적의 점과 장애물 점 사이의 거리 배열 |
+| 여유 | `clearance` | dynamic_window b08 b10 lab23b | 장애물까지 남은 거리. `dwa` 그림 풀이가 쓰는 이름 |
+| 장애물점 | `obstacle_points` | dynamic_window | `dwa`의 인자. 라이다가 본 점들 |
+| 점수 | `scores` | dynamic_window | 후보 전체의 점수 배열 |
+| 지금_v | `current_v` | dynamic_window nav_lab lab23c | 지금의 선속도. `dwa`의 인자. nav_lab에서는 바퀴 속도에서 구한 값 |
+| 지금_ω | `current_omega` | dynamic_window nav_lab | 지금의 각속도. `dwa`의 인자 |
+| 최선 | `best` | dynamic_window b09 | 점수가 가장 높은 후보의 번호 |
+| v_범위, ω_범위, 값, 궤적 | `v_range`, `omega_range`, `value`, `trajectories` | dynamic_window |  |
+| Q_배율 | `q_scale` | wheel_robot | 8장과 같은 이름 |
+| 가운데 | `mid_heading` | wheel_robot | 8장과 같은 이름 |
+| 이동 | `distance` | wheel_robot b11 lab24a | 오도메트리가 알려 준 한 걸음의 이동 거리. 8장과 같은 이름 |
+| 회전 | `turn` | wheel_robot b11 lab24a | 오도메트리가 알려 준 한 걸음의 회전. 8장과 같은 이름 |
+| 상태, 혁신 | `state`, `innovation` | wheel_robot |  |
+| 표지 | `landmark` | wheel_robot b11 lab24a |  |
+| 거리_허용 | `xy_goal_tolerance` | checker_tools | Nav2 goal checker의 매개변수 이름 |
+| 기준_시각 | `baseline_time` | checker_tools b12 lab24b | `ProgressChecker`의 속성 |
+| 기준_위치 | `baseline_position` | checker_tools b12 lab24b | `ProgressChecker`의 속성 |
+| 반지름 | `required_movement_radius` | checker_tools lab24b | Nav2 progress checker의 매개변수 이름. 인자와 속성 |
+| 허용_초 | `movement_time_allowance` | checker_tools | Nav2 progress checker의 매개변수 이름. 인자와 속성 |
+| 시각 | `t` | checker_tools b12 lab24b b15 lab25b make_figures |  |
+| 기록 | `log` | nav_lab b11 lab24a b14 b15 lab25a lab25b make_figures | 기록 사전. 8장, 12장과 같은 이름. 키는 아래 "사전의 키" 표 |
+| 본 | `seen` | nav_lab b14 make_figures | `ObstacleLayer`의 속성. 라이다가 본 칸 |
+| 정적 | `static` | nav_lab b14 make_figures | `ObstacleLayer`의 속성. 처음 지도의 찬칸 |
+| 최대_복구 | `max_recoveries` | nav_lab lab25b | 복구를 몇 번까지 해 볼지. 출력 글 `max_recoveries`도 같음 |
+| 감시 | `checker` | nav_lab b12 lab24b make_figures |  |
+| 결과 | `result` | nav_lab b09 b10 lab23c |  |
+| 길이, 로봇_xy, 로봇들, 몸1, 몸2, 방향_차, 비율, 시작_시각, 정적_찬칸, 지나감, 찾은, 최대_초, 표본 | `lengths`, `robot_xy`, `robot_bodies`, `body1`, `body2`, `heading_diff`, `ratios`, `start_time`, `static_occupied`, `passed`, `found`, `max_seconds`, `samples` | nav_lab |  |
+| 이름 | `name` | nav_lab b03 lab21c lab24a b14 lab25a |  |
+| 층 | `layer` | nav_lab b14 b15 lab25a lab25b make_figures |  |
+| v_명령, ω_명령, 몸_ω, 앞_속도, 옆_속도들 | `v_cmd`, `omega_cmd`, `body_omega`, `forward_speed`, `lateral_speeds` | b02 lab21b |  |
+| 바퀴_v, 바퀴_ω | `wheel_v`, `wheel_omega` | b02 |  |
+| 그림, 칸 | `fig`, `ax` | b03 b04 b05 b07 b08 b09 b10 b11 b14 make_figures |  |
+| 명령들, 방법들 | `commands`, `methods` | b03 lab21c |  |
+| 포즈들 | `poses` | b03 |  |
+| k_거리, k_방향, 방향_오차 | `k_dist`, `k_heading`, `heading_err` | b04 lab22a |  |
+| 결과, 목표들, 칸들 | `results`, `goals`, `axes` | b04 |  |
+| 길이 | `length` | b04 lab22a b08 lab23b |  |
+| 방법 | `method` | b04 lab22a b10 |  |
+| 오차 | `error` | b05 lab22b lab22c b11 |  |
+| 면 | `im` | b07 | `imshow`가 돌려준 것. 9장과 같은 이름 |
+| 범위 | `extent` | b07 b08 b14 make_figures | `imshow`의 `extent`. 11장과 같은 이름 |
+| 벽_끝 | `wall_end` | b07 lab23a |  |
+| 무게 | `weight` | b08 lab23b |  |
+| 색 | `color` | b08 b10 b11 b14 make_figures |  |
+| 각 | `angles` | b09 b10 lab23c |  |
+| 궤, 됨 | `traj`, `ok` | b09 |  |
+| 기둥 | `pillar` | b09 lab23c |  |
+| 둘레 | `ring` | b10 | 단위원 위의 24점. 장애물 둘레를 만드는 데 씀 |
+| 시각 | `pass_time` | b10 | b10의 반복 변수. 인자 `지나는_시각`과 같은 것을 가리켜 한 이름으로 옮김 |
+| 최소 | `closest` | b10 | 가장 가까웠던 순간의 (여유, 로봇 속도) 쌍 |
+| 결과들, 부딪힘, 사람_y, 장애물, 지나는_시각 | `results`, `collisions`, `person_y`, `obstacles`, `pass_time` | b10 |  |
+| 기둥_y, 쪽 | `pillar_y`, `side` | lab23c |  |
+| 참 | `true_state` | b11 lab24a | 참 포즈 하나(함수 `localize`의 인자). 8장 `wheel_scene`, `b14`와 같은 이름 |
+| 출처 | `source` | b11 lab24a | 제어기에 줄 포즈의 출처 글 |
+| 고치기_전, 추정_오차 | `before_update`, `estimate_error` | b11 |  |
+| 생성기, 추정 | `rng`, `estimate` | b11 lab24a |  |
+| 치우침, 표지들 | `bias`, `landmarks` | lab24a |  |
+| 렌더러, 카메라 | `renderer`, `camera` | b13 |  |
+| 거리, 기록들 | `distance`, `logs` | b14 |  |
+| 목적지들 | `destinations` | b14 lab25a |  |
+| 사건 | `event` | b15 lab25b |  |
+| 동적창 | `dynamic_window` | lab25a | lab25a가 `import dynamic_window`로 모듈째 불러 `dynamic_window.WEIGHTS`를 바꿈 |
+| 줄 | `parts` | lab25a | 출력 한 줄에 이어 붙일 조각 목록. 10장 b13과 같은 이름 |
+| 여유_무게 | `clearance_weight` | lab25a |  |
+| 포기 | `gave_up` | lab25b | 사건 가운데 `"gave up"`의 시각 목록 |
+| 문_막이 | `door_blocker` | make_figures | `plot_blocked_run` 안의 지역 변수라 소문자. b15, lab25b의 `DOOR_BLOCKER`와 같은 글 |
+| 번호 | `number` | make_figures | 바퀴 쌍의 번호(1~5) |
+| 막힌_x, 막힌_시각, 본_칸, 색들, 시각들, 쌍들, 위치들 | `stuck_x`, `stuck_time`, `seen_cells`, `colors`, `times`, `pairs`, `positions` | make_figures |  |
+
+### 사전의 키 (14장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| `dwa`가 돌려주는 사전의 키 "v", "ω", "막힘", "궤적", "가능", "최선" | `"v"`, `"omega"`, `"blocked"`, `"trajectories"`, `"feasible"`, `"best"` | dynamic_window nav_lab b09 b10 lab23c | `"v"`는 그대로. 고른 명령 둘, 모든 후보가 막혔는지, 후보마다 굴린 궤적, 버리지 않은 후보, 고른 후보의 번호 |
+| 점수 무게 사전 `무게`의 키 "목표", "여유", "속도" | `"goal"`, `"clearance"`, `"speed"` | dynamic_window lab25a | lab25a가 `dynamic_window.WEIGHTS["clearance"]`를 바꿈 |
+| 위치 추정기의 사전 키 "추정", "P", "이전_참", "참들", "추정들", "점프" | `"estimate"`, `"P"`, `"prev_true"`, `"true_poses"`, `"estimates"`, `"jumps"` | b11 lab24a | `"P"`는 그대로. lab24a는 앞의 셋과 "횟수" → `"count"` |
+| 목적지 하나의 기록 사전 키 "궤적", "경로들", "최소_여유", "다시_계획", "복구", "부딪힘", "사건", "걸린_초", "도착" | `"trajectory"`, `"paths"`, `"min_clearance"`, `"replans"`, `"recoveries"`, `"collisions"`, `"events"`, `"elapsed"`, `"reached"` | nav_lab b14 b15 lab25a lab25b make_figures | 도우미 비교에서 키의 순서까지 같은지 확인 |
+
+### 견주는 데 쓰는 글 (14장)
+
+코드가 `==`로 견주거나 사전의 키로 쓰는 글입니다. 두 곳을 함께 바꾸었습니다.
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 사건 글 "경로 계획", " 실패", "길 없음 → 복구", "진척 없음 → 복구", "포기" | `"path planning"`, `" failed"`, `"no path -> recovery"`, `"no progress -> recovery"`, `"gave up"` | nav_lab lab25b | `log["events"]`에 시각과 함께 쌓는 글. b15가 그대로 찍고 lab25b가 `event == "gave up"`으로 고름 |
+| 방법 이름 "그냥 가기", "방향만큼 줄이기", "먼저 돌고 가기" | `"just go"`, `"slow by heading"`, `"turn first"` | b04 lab22a | `go_to_point`가 `method`와 견주는 글. 출력 머리말과 그래프 제목에도 씀 |
+| 방법 이름 "순수 추종만", "DWA" | `"pure pursuit only"`, `"DWA"` | b10 | `run`이 `method`와 견주는 글. 출력 머리말과 범례에도 씀 |
+| 포즈의 출처 "참 포즈", "오도메트리만", "EKF" | `"true pose"`, `"odometry only"`, `"EKF"` | b11 lab24a | `make_localizer`가 `source`와 견주는 글. lab24a는 "오도메트리" → `"odometry"`와 `"EKF"` |
+| 목적지 이름 "가", "나", "다", "라" | `"A"`, `"B"`, `"C"`, `"D"` | b14 lab25a | 출력과 그림 속 글자에도 씀. make_figures의 "목적지 나"는 `destination B` |
+| "직진" | `"straight"` | b01 lab21a lab23c | b01, lab21a에서는 ω가 0일 때 회전 반지름 대신 찍는 글, lab23c에서는 어느 쪽으로도 돌지 않을 때의 글 |
+| 도는 쪽 "오른쪽(시계)", "왼쪽(반시계)" | `"right (clockwise)"`, `"left (counterclockwise)"` | lab23c |  |
+| b03, lab21c의 방법 이름 "돌고·가고·돌기", "평행 주차(뒤로 S자, 앞으로)", "마지막 돌기를 뺌", "오른쪽 0.5m: 오른쪽으로 돌고·가고·왼쪽으로 돌기" | `"turn, drive, turn"`, `"parallel parking (S-curve backward, then forward)"`, `"without the last turn"`, `"0.5 m to the right: turn right, drive, turn left"` | b03 lab21c | 사전의 키이자 출력 머리말과 범례 |
+
+### MJCF 이름 (14장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| geom 이름 상자 | `box` | drive_scene | 지도에 없는 긴 상자(group 1) |
+| 몸체 이름 사람 | `person` | drive_scene | mocap 몸체. `nav_lab`의 `drive`가 `data.mocap_pos[0]`으로 옮김 |
+| 몸체 이름 로봇, 왼바퀴, 오른바퀴 | `robot`, `left_wheel`, `right_wheel` | drive_scene nav_lab | 8장 wheel_scene과 같은 이름. `lidar_points`의 `model.body("robot")`, `in_collision`의 이름 목록 |
+| 관절 이름과 구동기 이름 왼쪽, 오른쪽 | `left`, `right` | drive_scene | 8장과 같은 이름. 구동기의 순서(왼쪽, 오른쪽)는 그대로 |
+
+### 출력 문구 (14장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 출력 "저장:" | `Saved:` | 그림을 저장하는 10개 파일과 make_figures |  |
+| 단위 m, m/s, rad/s, 초, 도를 숫자에 붙여 쓴 것 | `0.30 m/s`, `0.769 rad/s`, `14.9 s`, `88.1 deg` | 출력 문구 | 숫자와 단위 사이를 한 칸 띄움. 그림의 축 이름 `x(m)`도 `x (m)` |
+| → | `->` | 출력 문구, 사건 글 | b14의 범례 "→ 가"는 `to A` |
+| N번, N칸, N개 | `2`, `7116 cells`, `105 candidates` | b07 b09 b10 b14 b15 lab25b | b14의 표와 b15의 끝 줄은 숫자만 찍음(머리말이 무엇의 횟수인지 말함) |
+| "예", "아니요" | `yes`, `no` | b14 b15 | 도착했는지 |
+| "도착", "실패" | `reached`, `failed` | lab25a |  |
+| b14의 표 머리말 "목적지 \| 도착 \| 걸린 시간 \| 달린 거리 \| 최소 여유 \| 다시 계획 \| 복구 \| 부딪힘" | `destination \| reached \| time \| distance driven \| min clearance \| replans \| recoveries \| collisions` | b14 |  |
+| "앞을 보는 거리", "옆 오차 평균, 최대", "걸린 시간" | `look-ahead`, `cross-track error mean, max`, `time` | b05 lab22b lab22c |  |
+| "치명", "내접", "부풀림", "빈칸" | `lethal`, `inscribed`, `inflated`, `free` | b07 | 비용 254, 253, 1~252, 0인 칸의 수 |
+| "비용 무게", "장애물까지 최소, 평균", "최소 여유" | `cost weight`, `distance to obstacles min, mean`, `min clearance` | b08 lab23b |  |
+| "창 안의 후보 N개 중 버린 것 M개", "고른 명령" | `Of the N candidates in the window, M were discarded`, `Chosen command` | b09 | 숫자의 순서는 원본과 같음 |
+| "11번 중 부딪힘 N번", "가장 깊이 겹친 여유", "그 순간 로봇 속도" | `of 11 runs N collided`, `clearance at the deepest overlap`, `robot speed at that moment` | b10 |  |
+| "실제 옆 오차", "끝점에서 N m 빗나감", "추정 오차", "측정 한 번에 추정이 뛴 거리 최대" | `actual cross-track error`, `missed the end point by N m`, `estimate error`, `largest jump of the estimate in one measurement` | b11 lab24a |  |
+| "'막혔다'", "기준점", "기준 시각" | `'Stuck'`, `baseline`, `baseline time` | b12 lab24b make_figures | lab24b는 줄 가운데라 `'stuck'` |
+| 그림 파일 이름 | `sideways.png` 등 13개 | 그림을 저장하는 10개 파일과 make_figures | 원래 영어라 그대로 |
+
+### 뜻이 다른 것 (14장)
+
+| 한국어 | 14장 영어 | 다른 장 | 까닭 |
+|---|---|---|---|
+| 달리기, 몰기 | `drive` (b03 lab21c의 `달리기`, nav_lab의 `몰기`), `run` (b10의 `달리기`) | 8장 `drive`, 12장 `run_point` | b03과 lab21c는 바퀴 명령 목록대로 모델을 굴리고, nav_lab은 MuJoCo에서 명령을 유지해 몰고, b10은 한 판을 끝까지 달립니다. `drive` 둘은 서로 다른 파일에 있습니다 |
+| 거리 | `ranges` (drive_scene), `dist` (map_tools), `distance` (b04 lab22a b14) | 3장 `distance`, 11장 `ranges`, `dist`, `distance` | 레이마다 잰 거리 배열, 칸마다 장애물까지 거리 배열, 목표까지 거리와 달린 거리 한 값입니다. 11장과 같은 세 이름을 같은 구분으로 씁니다 |
+| 번호 | `idx` (경로 점의 번호), `number` (make_figures) | 3장 `index`, 5장, 6장 `number`, 11장 `idx` | make_figures의 `번호`는 바퀴 쌍의 번호입니다 |
+| 무게 | `weight` (b08 lab23b), `WEIGHTS` (dynamic_window lab25a) | 4장, 11장 `weight` | 반복 변수인 비용 무게 한 값과, 점수의 세 무게를 담은 모듈 사전입니다 |
+| 궤적 | `trajectory` (로봇이 지나간 포즈들), `trajectories` (dynamic_window) | 6장, 7장 `trajectory` | `dwa` 안에서는 후보마다 굴린 궤적 전체라 복수입니다. 사전의 키도 `"trajectories"`입니다. 목적지 하나의 기록에서는 `"trajectory"`입니다 |
+| 시각, 지나는_시각 | `t` (checker_tools b12 b15 lab24b lab25b make_figures), `pass_time` (b10) | 4장, 12장 `times`, 5장 `t`, 6장 `stamp` | b10의 반복 변수 `시각`은 사람이 길 한가운데를 지나는 시각이고 인자 `지나는_시각`에 그대로 넘깁니다 |
+| 반지름 | `radius` (motion_tools b01 lab21a, lab24b의 반복 변수), `required_movement_radius` (checker_tools, lab24b의 키워드) | 3장, 6장 `radius` | 회전 반지름과, 진척 감시가 움직였다고 치는 반지름입니다 |
+| 결과, 결과들 | `results` (b04의 `결과`, b10의 `결과들`), `result` (b09 b10 lab23c nav_lab의 `결과`) | 4~6장, 8장 `result`, 9장 `results` | b04의 `결과`는 목표마다의 글 목록이고, 나머지 `결과`는 `dwa`가 돌려준 사전 하나입니다 |
+| 각, 각도들 | `angle` (motion_tools wheel_robot의 인자), `angles` (b09 b10 lab23c의 `각`, drive_scene의 `각도들`) | 3장, 8장, 11장 `angle`, 8장 `angles` | 감쌀 각 하나와, 둘레를 도는 각의 배열입니다 |
+| 길이 | `length` (b04 b08 lab22a lab23b), `lengths` (nav_lab) | 6장 `length`, `lengths`, 11장 `lengths` | 경로 길이 한 값과 레이마다의 길이 배열입니다 |
+| 표지들 | `LANDMARKS` (b11), `landmarks` (lab24a) | 8장 `LANDMARKS` | 모듈의 고정값과 `make_localizer`의 인자입니다 |
+| 주기 | `PERIOD` (dynamic_window), `period` (tracking_tools) | 4장, 7장 `PERIOD`, 12장 `period`, `PERIOD`, 3장, 8장 `DT` | 모듈의 고정값과 `follow_path`의 인자입니다. 12장과 같은 가름입니다 |
+| 칸 | `ax` (그래프 칸), `cell` (map_tools) | 3장, 7장, 8장, 12장 `ax`, 5장 `tick` | map_tools의 `칸`은 격자 칸의 번호 (i, j)입니다 |
+| 길, 경로 | `path` (둘 다) | 6장 `길` → `path` | map_tools의 `길`은 A*가 되짚어 만든 칸 목록이고, `경로`는 방 좌표의 점들입니다. 원본의 두 이름이 영어로는 한 이름입니다(서로 다른 함수 안) |
+| 여유 | `clearance` | 9장 `MARGIN` | 장애물까지 남은 거리입니다. 9장의 `여유`는 넓게 찍는 배율입니다 |
+| 감쇠 | `cost_scaling_factor` | 4장 `damped` | 부풀림 비용이 거리에 따라 줄어드는 빠르기입니다. Nav2의 매개변수 이름을 썼습니다 |
+| 간격 | `spacing` | 3장, 7장 `dt`, 4장 `timestep`, 11장 `steps` | 다시 찍는 경로 점 사이의 거리입니다 |
+| 지금, 지금_v, 지금_ω | `current`, `current_v`, `current_omega` | 5장, 6장, 7장, 11장 `now` | A*가 지금 펼치는 칸과 지금의 속도입니다. 다른 장의 `지금`은 시각입니다 |
+| 다음, 이웃 | `neighbor`, `neighbors` | 3장 `next_position` | A*에서 `이웃`은 여덟 방향의 칸 걸음 목록이고 `다음`은 그 가운데 한 칸입니다 |
+| 최소 | `closest` | 7장 `lo` | b10에서 가장 가까웠던 순간의 (여유, 속도) 쌍입니다 |
+| 최선 | `best` | 5장 `BEST_EFFORT` | 점수가 가장 높은 후보의 번호입니다 |
+| 다시, 다시_찍기 | `reset_baseline`, `resample_path` | 5장 `again`, 9장 `reprojected` | 진척 감시의 기준점을 다시 잡는 메서드와, 경로를 같은 간격으로 다시 찍는 함수입니다 |
+| 가까운 | `nearby` | 9장 `near` | 로봇에서 3 m 안의 장애물 점들입니다(점의 배열) |
+| 맞음 | `hit` | 11장 `hit_rate` | 레이가 맞았는지의 참/거짓 배열입니다 |
+| 기둥 | `pillar` | 6장 `PILLAR`, 8장 `posts` | 기둥 둘레에 찍은 40점입니다 |
+| 사건 | `event` | 4장, 5장 `events` | 반복 변수라 사건 하나입니다. 목록은 사전의 키 `"events"`입니다 |
+| 점수 | `scores` | 9장, 10장 `score` | 후보 전체의 점수 배열입니다 |
+| 조각 | `segments` | 12장 `chunk` | 꺾은선 조각마다의 길이입니다 |
+| 목표, 목표들 | `goal`, `goals` | 5장, 7장 `goal`, 3장, 6장, 8장, 12장 `target` | 내비게이션의 목표(goal)입니다. `목표점`도 `goal_point`입니다 |
+| 색들 | `colors` | 6장 `bar_colors` | make_figures의 색 목록입니다 |
+| 몸_반지름 | `BODY_RADIUS` (dynamic_window 0.2, nav_lab 0.18) |  | 원본처럼 두 모듈에 같은 이름이 따로 있고, 두 모듈을 함께 불러 이 이름을 쓰는 파일은 없습니다(b10은 dynamic_window의 값) |
+
+### `dwa` 그림 풀이가 쓰는 이름 (14장)
+
+`dwa` 그림 풀이(`../../dwa`)는 수업 판의 `동적창.py`, `이동도구.py`, `추종도구.py`, `b09_dwa_fan.py`, `b10_dwa_vs_pp.py`, `lab23c_dwa_pillar.py`를 돌리고 그 줄을 인용합니다. 그 파일들의 이름은 위 표에 모두 있습니다. 인용한 줄과 영문판 줄의 대응, 그 쪽이 쓰는 이름만 모은 표는 `14-navigation/README.md`의 "DWA 그림 풀이가 쓰는 이름" 절에 있습니다.
+
+### 용어 기준과 견준 것 (14장)
+
+- `바퀴_간격` → `WHEEL_BASE`: 용어 기준(`../../hbkb/terms.md`)의 낱말은 wheel separation(바퀴 사이 거리)입니다. 8장 `wheel_scene`이 같은 한국어 이름을 `WHEEL_BASE`로 옮겼고 14장 원본의 주석도 8장 로봇과 같은 크기라고 적어서, 같은 이름을 다시 썼습니다. 용어 기준에 맞추려면 8장과 14장을 함께 `WHEEL_SEPARATION`으로 바꾸면 됩니다(`08-kalman/wheel_scene.py`, `14-navigation/motion_tools.py`, `drive_scene.py`).
+- 부풀림: 14장의 원고와 코드는 부풀림(부풀림 층, `부풀림_반지름`)이라고 쓰고, 용어 기준의 한국어는 부풀리기(inflation)입니다. 영어 이름은 같은 inflation입니다.
+- lidar는 용어 기준대로 소문자로 썼습니다(주석과 독스트링). 상수 이름 `LIDAR_HEIGHT`, `LIDAR_MAX_RANGE`는 대문자 상수의 꼴입니다.
+- 순수 추종(pure pursuit), 스탠리(Stanley), 동적 창 방식(DWA), 진척 감시(progress checker), 도착 판정(goal checker)은 용어 기준에 없는 낱말이라 Nav2와 논문의 이름을 썼습니다.
+
+## SLAM 12교시 수업자료 (slam12)
+
+2026-12-15에 더했습니다. 2026-12-11 보충 수업의 폴더 `src/SLAM12_수업자료`(로봇 과정 저장소에 커밋되지 않은 폴더)를 옮길 때 쓴 이름입니다. 새로 옮긴 것은 교시별 직접 실행 `c01`~`c11`의 파이썬 11개와 12교시 `ros/`의 파일 6개(파이썬 3개, 셸 스크립트, YAML, Dockerfile)입니다. 책 예제 `b*.py` 20개와 도우미 모듈 10개는 `11-slam/`과 `08-kalman/`의 영문판과 같은 파일이라 이름이 위 8장, 11장 절에 있습니다. 파일 이름 대응표는 `slam12/README.md`에 있습니다.
+
+새 파이썬 14개에 나오는, ASCII 밖 글자가 든 이름은 200개입니다(한글이 든 이름 199개와 `θ`). 129개는 위 장들의 대응표에 같은 뜻으로 있어서 그 영어 이름을 그대로 썼습니다(`주행_기록` → `drive_log`, `포즈_쌓기` → `chain_poses`, `정합_포즈들` → `icp_poses`, `이웃_간선들` → `odom_edges`, `생성기` → `rng`, `버퍼` → `buffer`, `보고` → `report`, `출력` → `OUT_DIR`, `θ` → `theta` 등). 아래 표에는 새 이름 51개와, 뜻이 달라서 위 장들과 다르게 옮긴 이름 20개가 있습니다. 대응은 코드에서 뽑았습니다. 원본과 영문판의 토큰을 자리표로 바꾸면 두 파일의 모양이 같으므로, 같은 자리에 나온 원본 이름과 영어 이름이 짝입니다.
+
+쓰인 곳의 `c01`~`c11`은 `slam12/build-src/vol3/v3c11/`의 `c01_wall_offset.py`~`c11_loop_radius.py`이고, `make_drive_log`, `replay_node`, `compare_maps`, `run_mapping`, `slam_params`는 그 아래 `ros/`의 파일입니다.
+
+### 파일 (slam12)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 주행기록_만들기.py | `make_drive_log.py` | ros/ | 호스트에서 주행 기록을 만듭니다 |
+| 재생노드.py | `replay_node.py` | ros/ run_mapping | 컨테이너 안에서 도는 ROS 2 노드 |
+| 지도그리기.sh | `run_mapping.sh` | ros/ | slam_toolbox, 재생 노드, 지도 저장을 차례로 돌립니다 |
+| 지도비교.py | `compare_maps.py` | ros/ | |
+| 슬램설정.yaml | `slam_params.yaml` | ros/ run_mapping | slam_toolbox의 파라미터 파일. 실행 인자 `slam_params_file`과 맞춘 이름 |
+| 주행기록.npz | `drive_log.npz` | make_drive_log replay_node compare_maps run_mapping | `ros/out/`에 쓰는 파일 |
+| 방지도.pgm, 방지도.yaml | `room_map.pgm`, `room_map.yaml` | run_mapping compare_maps | `map_saver_cli`가 쓰는 지도 |
+| 슬램로그.txt | `slam_log.txt` | run_mapping | `ros2 launch`의 출력 |
+| 저장로그.txt | `map_saver_log.txt` | run_mapping | `map_saver_cli`의 출력 |
+| 지도비교.png | `map_comparison.png` | compare_maps | |
+
+### 클래스와 함수 (slam12)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 재생 | `ReplayNode` | replay_node | `rclpy`의 `Node`를 물려받은 클래스. 노드 이름 `"replay"`는 원래 영어 |
+| 시각_메시지 | `time_msg` | replay_node | 초를 시각 메시지로 |
+| 회전_쿼터니언 | `yaw_to_quaternion` | replay_node | z축 회전 각을 (x, y, z, w) 쿼터니언으로 |
+| 한_번 | `tick` | replay_node | 0.1초 타이머가 부르는 메서드 |
+| 레이저_고정 | `publish_laser_tf` | replay_node | 정적 변환(static transform) base_link → laser를 한 번 보냅니다 |
+| 내보내기 | `publish_record` | replay_node | 기록 한 줄의 변환, `/odom`, `/scan`을 보냅니다 |
+| 기록_만들기 | `make_log` | make_drive_log | |
+| pgm_읽기 | `read_pgm` | compare_maps | |
+| 오차_재기 | `measure_errors` | c04 | 84걸음 위치 오차, 방향 오차, 가장 큰 위치 오차 |
+| 곱하기 | `multiply_gaussians` | c05 | 두 정규분포를 곱한 분포의 평균과 표준편차 |
+| 위치_오차 (함수) | `position_errors` | c11 | 포즈마다의 위치 오차 배열. 변수 `위치_오차`는 아래 "뜻이 다른 것" |
+
+### 상수 (slam12)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 토막 | `SUBSTEPS` | make_drive_log | 한 걸음을 나누는 토막 수 5 |
+| 더_가는_걸음 | `EXTRA_STEPS` | make_drive_log | 한 바퀴 뒤에 더 가는 24걸음 |
+| 시작_시각 | `START_TIME` | make_drive_log | 1.0초 |
+
+`주기`는 8장처럼 `DT`입니다(0.1초).
+
+### 변수와 인자 (slam12)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 참_벽, 그린_벽 | `true_wall`, `drawn_wall` | c01 | 참 벽의 점과 틀린 방향으로 그린 벽의 점 |
+| 어긋남 | `offsets` | c01 | 거리 세 가지의 어긋난 거리 목록 |
+| 찾은_x | `estimated_x` | c01 | 지도와 잰 거리로 거꾸로 찾은 x |
+| 치우침 | `bias` | c04 | 반복 변수. 모듈의 값 `바퀴_치우침`은 11장처럼 `WHEEL_BIAS` |
+| 원래_잡음 | `saved_noise` | c04 | 값을 바꿔 끼우기 전에 받아 둔 `WHEEL_NOISE` |
+| 틀린_수 | `n_wrong` | c07 | 짝이 틀린 점의 수 |
+| 위치_0, 각_0 | `pos_zero`, `ang_zero` | c08 | 처음 추측 없이 맞춘 오차 |
+| 위치_바, 각_바 | `pos_wheel`, `ang_wheel` | c08 | 바퀴 추측으로 맞춘 오차 |
+| 바퀴_추측 | `wheel_guess` | c08 | 바퀴 증분을 이어 만든 처음 추측 |
+| 레이 | `n_rays` | c08 | 반복 변수. 키워드 인자 `레이_개수`의 영어 이름과 같음 |
+| 쌍 | `pairs` | c11 | 루프 간선의 번호 쌍을 이은 글 |
+| 참_포즈, 바퀴_포즈 | `true_pose`, `wheel_pose` | make_drive_log | 한 순간의 포즈. 같은 이름의 사전 키는 아래 "뜻이 다른 것" |
+| 참들, 바퀴들, 거리들 | `true_poses`, `wheel_poses`, `ranges` | make_drive_log | 토막마다 모은 목록 |
+| 한_거리, 한_회전 | `sub_dist`, `sub_turn` | make_drive_log | 한 토막의 거리와 회전 |
+| 참_끝 | `true_end` | make_drive_log | 출발 자리 기준의 마지막 참 포즈 |
+| 이상_보정 | `ideal_map_odom` | make_drive_log | 이상적인 map → odom. npz의 키와 같은 이름 |
+| 바퀴_끝_오차 | `wheel_end_err` | make_drive_log | |
+| 고정_tf | `static_tf` | replay_node | `StaticTransformBroadcaster`. 속성 `tf`는 원래 영어 |
+| 듣기 | `listener` | replay_node | `TransformListener`. 6장의 `듣개` → `listener`와 같은 이름 |
+| 오돔 | `odom_pub` (속성), `odom` (메시지) | replay_node | `/odom` 발행자와 `Odometry` 메시지 |
+| 이상 | `ideal` | replay_node | 기록에 든 이상적인 map → odom |
+| 그 | `fig` | compare_maps | 그래프 전체. 다른 장의 `그림` → `fig`와 같은 뜻 |
+| 자료 | `raw` | compare_maps | pgm 파일의 바이트 |
+| 찬_j, 찬_i | `occ_j`, `occ_i` | compare_maps | 찬칸의 행 번호와 열 번호 |
+| 찬칸_방 | `occupied_room` | compare_maps | 찬칸을 방 좌표로 옮긴 점 |
+| 참_지도, 바퀴_지도, 슬램_지도 | `true_map`, `wheel_map`, `slam_map` | compare_maps | 찬칸이 참인 배열 |
+| 바퀴_확률 | `wheel_grid` | compare_maps | `build_map`이 돌려준 `OccupancyGrid`. 11장의 `지도` → `grid`를 따름 |
+| 참_벽까지 | `true_dist_to_wall` | compare_maps | 11장의 `벽까지` → `dist_to_wall`에 `true_`를 붙임 |
+| 덮음, 정확 | `coverage`, `precision` | compare_maps | 참 벽을 10cm 안에 그린 비율과, 그린 찬칸이 참 벽 10cm 안에 있는 비율 |
+
+### 뜻이 다른 것 (slam12)
+
+| 한국어 | slam12 영어 | 다른 장 | 까닭 |
+|---|---|---|---|
+| 각 | `yaw` (replay_node), `angle` (c01 c07) | 3장, 8장, 11장 `angle` | replay_node의 `각`은 z축 회전 한 값이고, ROS 2 코드는 이 값을 yaw라고 부릅니다 |
+| 가로, 세로 | `width`, `height` (compare_maps) | 6장 `horizontal`, `vertical`, 9장 `across`, `down` | pgm 그림의 가로와 세로 화소 수입니다 |
+| 간격 | `spacing` (c02) | 3장, 7장 `dt`, 11장 `steps` | 이웃한 레이 사이의 각입니다 |
+| 끝 | `done` (replay_node) | 4장 `end`, `t_end`, 5장 `end_time`, 6장 `final` | 기록을 다 틀었는지 알리는 참거짓 값입니다 |
+| 머리 | `parts` (compare_maps) | 7장 `HEADER`, `head` | pgm 파일을 줄바꿈에서 넷으로 나눈 것입니다. 머리 세 줄과 화소가 함께 들어 있습니다 |
+| 방향_도 | `heading_std_deg` (c06) | 8장 `heading_err_deg` | 방향의 표준편차(도)를 바꿔 보는 반복 변수입니다 |
+| 빈칸_증거 | `free_evidence` (c09) | 11장 `FREE_EVIDENCE` | 값을 바꿔 보는 반복 변수입니다. 모듈의 고정값 `FREE_EVIDENCE`와 구별했습니다 |
+| 스캔 | `scan` (c02, replay_node의 메시지), `scan_pub` (replay_node의 속성) | 11장 `scan` | 속성은 `/scan` 발행자입니다 |
+| 시계 | `clock_pub` (replay_node) | 7장 `clock` | `/clock` 발행자입니다 |
+| 시그마 | `sigma` (c10) | 8장 `sigma_points` | 측정의 표준편차 한 값입니다. 8장은 시그마 점들입니다 |
+| 위치_오차 | `pos_err` (c04의 배열), `position_errors` (c11의 함수) | 9장 `position_error`, 11장 `pos_err` | 배열은 11장을 따랐고, 함수는 배열을 돌려주어 복수로 썼습니다 |
+| 자리 | `position` (c02) | 3장 `decimals`, 7장 `pos` | 라이다를 놓는 (x, y)입니다 |
+| 재생 | `ReplayNode` (replay_node) | 실험실 키트 `mountReplay` | 노드 클래스입니다 |
+| 지도 | `occ_map` (compare_maps) | 11장 `grid` | 찬칸이 참인 배열입니다. 같은 파일이 내장 함수 `map`을 써서 `map`이라고 하지 않았습니다 |
+| 참들 | `true_poses` (make_drive_log) | 7장 `truths` | 참 포즈를 모은 목록입니다 |
+| 축 | `ax` (compare_maps) | 3장, 4장 `axis` | 그래프 칸 하나입니다. 다른 장의 `칸` → `ax`와 같은 뜻입니다 |
+| 칸 | `cells` (compare_maps) | 3장 등 `ax`, 5장 `tick` | 격자 칸 번호의 배열입니다 |
+| 표시 | `shade` (compare_maps) | 9장 `overlay` | 찬칸 1, 빈칸 0, 모름 0.5로 바꾼 밝기 배열입니다 |
+| 해상도 | `resolution` (compare_maps의 변수), `RESOLUTION` (grid_tools의 고정값) | 11장 `RESOLUTION` | yaml에서 읽은 값과 모듈의 고정값입니다 |
+| 그림 | `image` (compare_maps) | 3장 등 `fig`, 9장 `image` | pgm에서 읽은 화소 배열입니다. 그래프는 `그` → `fig`입니다 |
+| 기록 | `log` (make_drive_log replay_node compare_maps), `history` (c07) | 8장 `log`, 7장, 11장 `history` | 주행 기록과 ICP의 반복 기록입니다 |
+| 거리 | `distance` (c01 c11), `ranges` (make_drive_log의 사전 키, replay_node) | 3장 `distance`, 11장 `ranges` | 한 값과 레이 거리 배열입니다 |
+| 참_포즈, 바퀴_포즈, 시작_포즈 (make_drive_log) | 변수 `true_pose`, `wheel_pose`, 고정값 `START_POSE`, 사전 키 `true_poses`, `wheel_poses`, `start_pose` | 11장 `START_POSE`, `start_pose` | 원본은 변수와 사전 키가 같은 이름입니다. 키에는 토막마다의 포즈가 모두 들어 있어 복수로 썼습니다 |
+
+위 표에서 처음 19줄(`가로`와 `세로`가 한 줄이라 이름은 20개)이 위 장들과 다르게 옮긴 이름이고, 끝의 4줄은 위 장들의 이름을 뜻에 따라 골라 쓴 것입니다.
+
+### 출력과 데이터 문자열 (slam12)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 출력 단위 도, →, 숫자에 붙인 m와 cm | `deg`, `->`, `0.035 m`, `12.2 cm` | 출력 문구 | 11장과 같음. 숫자와 단위 사이를 한 칸 띄움 |
+| N개, N번, N걸음 | `N rays`, `N particles`, `N wrong pairs`, `pose N`, `N times`, `N iterations`, `N steps`, `(step N)` | c02 c03 c05 c07 c08 c10 c11 | 무엇을 세는지에 따라 |
+| 머리말 "SLAM 12교시 · N교시 직접 실행" | `SLAM in 12 periods, period N, run it yourself` | c01~c11의 첫 주석 | 12교시 파일은 `SLAM in 12 periods, period 12` |
+| 표 머리 " 방향 오차 \|  2m 앞 벽 \|  5m 앞 벽 \|  8m 앞 벽" | ` heading error \| 2 m ahead \| 5 m ahead \| 8 m ahead` | c01 | 줄의 빈칸을 영어 머리에 맞춤 |
+| 표 머리 '치우침', '잡음 배율', '84걸음 위치', '방향', '가장 클 때 위치' | `bias`, `noise scale`, `pos error at step 84`, `heading`, `max pos error` | c04 | 칸 폭 6, 6, 9, 6, 12를 6, 11, 20, 9, 13으로. `N배`는 `Nx` |
+| "N번 만에", "못 들어옴" | `N steps`, `never` | c05 | 1cm 안으로 들어오는 데 걸린 횟수 |
+| 표 머리 "방향 표준편차 \| 점들 평균 x \| EKF 평균 x \| 점들 x 표준편차 \| EKF x 표준편차" | `heading std \| points mean x \| EKF mean x \| points x std \| EKF x std` | c06 | |
+| "그냥 빼면", "각도_정리" | `plain subtraction`, `with wrap_angle` | c06 | 함수 이름은 영문판의 이름으로 |
+| 관측 기록 "빈빈찬찬빈빈빈"과 비교 글자 "찬" | `"FFOOFFF"`, `"O"` | c09 | 11장 `b12`와 같음 |
+| 줄 머리 "참 포즈", "바퀴 오도메트리", "스캔 정합" | `true poses`, `wheel odometry`, `scan matching` | c09 | 칸 폭 10을 14로 |
+| "엉뚱한 곳 N번" | `wrong place N times` | c10 | |
+| 출력 속의 이름 "짝_한계", "측정_시그마", "루프_반경" | `pair_limit`, `MEAS_SIGMA`, `LOOP_RADIUS` | c07 c10 c11 | 영문판 모듈의 이름으로 |
+| 사전 키 "시각", "거리", "바퀴_포즈", "참_포즈", "시작_포즈", "이상_보정" | `"times"`, `"ranges"`, `"wheel_poses"`, `"true_poses"`, `"start_pose"`, `"ideal_map_odom"` | make_drive_log | `make_log`가 돌려주는 사전 |
+| npz의 키 t, ranges, odom, truth, start, ideal_map_odom | 그대로 | make_drive_log replay_node compare_maps | 원래 영어. 그래서 npz가 원본과 바이트까지 같음 |
+| "스캔 540장, 54.0초 주행, 레이 180개" | `540 scans, 54.0 s of driving, 180 rays` | make_drive_log | 숫자의 순서는 그대로 |
+| "slam_toolbox의 map → odom", "이상적인 map → odom", "각" | `slam_toolbox map -> odom`, `Ideal map -> odom`, `yaw` | replay_node | |
+| "map → odom을 읽지 못함" | `Could not read map -> odom` | replay_node | |
+| 토픽 /clock, /scan, /odom, 좌표계 map, odom, base_link, laser, 노드 이름 replay | 그대로 | replay_node slam_params | 원래 영어 |
+| "지도 저장 실패. out/저장로그.txt를 본다" | `Saving the map failed. See out/map_saver_log.txt` | run_mapping | |
+| 줄 머리 "바퀴 오도메트리", "slam_toolbox" | `wheel odometry`, `slam_toolbox` | compare_maps | 칸 폭 14 그대로 |
+| "참 벽의 P%를 10cm 안에 그렸고, 그린 찬칸의 Q%가 참 벽 10cm 안" | `drew P% of the true walls within 10 cm; Q% of the drawn occupied cells lie within 10 cm of a true wall` | compare_maps | |
+| "W × H칸, 찬 N, 빈 N, 모름 N" | `W x H cells, occupied N, free N, unknown N` | compare_maps | |
+| 그래프 제목 "바퀴 오도메트리만으로" | `Wheel odometry only` | compare_maps | 오른쪽 제목 `slam_toolbox (ROS 2)`는 원래 영어 |
+| 출력 "저장:" | `Saved:` | make_drive_log compare_maps | 11장과 같음 |
+| Dockerfile 주석의 이미지 이름 python-book-ros:lyrical-slam | 그대로 | Dockerfile.slam | 수업이 붙인 이름 |
+| pyproject.toml의 description "파이썬 완전 백과사전 3권(로봇 편) 예제" | `Examples of the Complete Python Encyclopedia, volume 3 (robotics)` | examples/vol3 | 그 밖의 줄은 그대로 |
+
+## 1장 (01-what-is-a-robot)
+
+2026-12-15에 더했습니다. 1장 예제(수업 판, 로봇 과정 저장소 커밋 `5a0a40f`의 `src/01-what-is-a-robot/`)의 파이썬 28개(예제 25개, 도우미 모듈 3개)를 옮길 때 쓴 이름입니다. 수업 폴더의 파일 이름은 처음부터 영어라 파일 이름은 바꾸지 않았습니다. 교재의 한글 모듈 이름과의 대응은 아래 "모듈 (1장)" 표와 `01-what-is-a-robot/README.md`에 있습니다.
+
+- 이 대응은 코드에서 뽑았습니다. 원본과 영문판의 구문 트리를 나란히 걸으면 같은 자리에 나온 원본 이름과 영어 이름이 짝입니다. 한국어 이름 128개가 영어 이름 138쌍이 되었습니다. 한 파일 안에서는 한 한국어 이름이 한 영어 이름으로만 옮겨졌습니다.
+- 63쌍은 위 장들(13장, 14장 포함)과 같은 한국어 이름을 같은 영어 이름으로 옮긴 것입니다(맨 아래 "앞 장과 같은 이름 (1장)"). 점 로봇의 이름은 5장 `pointbot`과 같고, 감시견은 7장과 같고, 장애물 규칙의 이름은 13장 `u_wall_scene`과 같습니다.
+- 새 이름 75쌍은 "클래스와 함수", "상수", "변수와 인자" 표에 있습니다. 뜻이 달라 다른 장과 다르게 옮긴 것은 "뜻이 다른 것 (1장)" 표에 까닭을 적었습니다.
+- 대문자 규칙: 모듈 맨 위에서 한 번 정하는 값(글자 그대로의 값, 다른 상수로 만든 값, 명령줄에서 받은 값)은 도우미 모듈과 예제 모두 대문자 상수입니다. 인자, 속성, 반복 변수, 상태, 결과는 소문자입니다. 그래서 같은 한국어 이름이 자리에 따라 둘로 갈립니다(`주기` → `PERIOD`, `period`; `목표` → `GOAL`, `goal`; `미끄러짐` → `SLIP`, `slip`; `센서_잡음` → `SENSOR_NOISE`, `sensor_noise`; `잡음` → `NOISE`, `noise`).
+- 짧은 이름(`x`, `t`, `xml`, `np`, `plt`, `parser`, `args`)과 MuJoCo, NumPy의 이름은 그대로입니다.
+- 쓰인 곳의 `b05`, `point_robot` 같은 이름은 `01-what-is-a-robot/` 안의 파일입니다.
+
+### 모듈 (1장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 점로봇 (교재의 파일 이름) | `point_robot` | b02 b03 b04 b05 b06 b11 b21 avoidance_tools | 수업 폴더의 파일 이름 그대로. 5장, 13장 영문판은 같은 글을 `pointbot`으로 둠(뜻이 다른 것 표) |
+| 상자장면 (교재의 파일 이름) | `box_scene` | b16 b17 b19 | 수업 폴더의 파일 이름 그대로 |
+| 피하기도구 (교재의 파일 이름) | `avoidance_tools` | b22 b23 b24 b25 | 수업 폴더의 파일 이름 그대로. 1.8절 실습 |
+
+### 클래스와 함수 (1장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 감지 | `sense` | b06 | `LoopRobot`의 메서드 |
+| 결과 | `summarize` | avoidance_tools b23 | 경로를 받아 충돌, 도착을 한 줄 글로 돌려주는 함수(뜻이 다른 것 표) |
+| 고리로봇 | `LoopRobot` | b06 | `b06`의 클래스. 감지, 판단, 행동을 메서드 셋으로 나눈 점 로봇 |
+| 닫힌_고리 | `closed_loop` | b04 | `b04`의 함수. 매 주기 재고 고침 |
+| 열린_고리 | `open_loop` | b04 | `b04`의 함수. 계획한 명령만 보냄 |
+| 장애물_감지 | `sense_obstacle` | avoidance_tools b22 | 범위 안이면 (표면까지 거리, 장애물에서 로봇 쪽 단위 벡터), 아니면 None |
+| 한_박자 | `tick` | b06 | `LoopRobot`의 메서드. 고리를 한 번 돌고 남은 거리(로봇이 생각하는 값)를 돌려줌 |
+| 한번_던지기 | `throw_once` | b19 | `b19`의 함수. 상자를 옆으로 밀며 떨어뜨리고 3초 뒤 위치를 돌려줌 |
+| 행동 | `act` | b06 | `LoopRobot`의 메서드 |
+
+### 상수 (1장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 걸음_각도_도 | `STEP_ANGLE_DEG` | b08 | 스테핑 모터 한 걸음 1.8도 |
+| 관절_자유도 | `JOINT_DOF` | b07 | 관절 종류별 자유도 |
+| 관절_종류 | `JOINT_TYPES` | b18 | MuJoCo 관절 이름표별 XML 조각 |
+| 끝_시각 | `END_TIME` | b13 | 4.0 s |
+| 로봇_팔들 | `ROBOT_ARMS` | b07 | 팔 이름별 관절 목록 |
+| 명령_속도 | `COMMANDED_SPEED` | b09 | DC 모터에 준 속도 명령 10 rad/s |
+| 목표_각도_도 | `TARGET_ANGLE_DEG` | b09 | 서보 목표 90도 |
+| 미끄러짐 | `SLIP` | b04 b05 | 0.2. 인자는 `slip`(앞 장과 같은 이름 표) |
+| 박자_수 | `N_TICKS` | b12 | 10 |
+| 상자_xml | `BOX_XML` | b16 b17 b19 box_scene | MJCF 글. 안에 한글이 없어 글은 원본과 같음 |
+| 세탁기_순서 | `WASHER_SEQUENCE` | b01 | (단계, 분) 목록 |
+| 센서_끊김 | `SENSOR_OUTAGE` | b21 | 센서 값이 오지 않는 구간 (1.0, 2.5) s |
+| 센서_잡음 | `SENSOR_NOISE` | b04 b05 | 0.02 m. 인자는 `sensor_noise` |
+| 시간_상수 | `TIME_CONSTANT` | b09 | 모터의 시간 상수(time constant) 0.05 s. 7장, 8장은 소문자 `time_constant`(뜻이 다른 것 표) |
+| 시도들 | `TRIALS` | b23 | (이름, 밀어내기, 옆으로) 세 벌 |
+| 실제_이동 | `ACTUAL_DISTANCE` | b08 | 바퀴가 실제로 구른 거리 0.5 m |
+| 안전_거리 | `SAFE_DISTANCE` | b01 | 0.2 m |
+| 앞_거리_측정값 | `FRONT_DISTANCE_READINGS` | b01 | 예제용 앞 벽까지 거리 여섯 개 |
+| 잡음 | `NOISE` | b10 | 거리 센서 한 번의 잡음 0.02 m |
+| 장애물_반지름 | `OBSTACLE_RADIUS` | avoidance_tools b24 b25 | 0.25 m |
+| 장애물_중심 | `OBSTACLE_CENTER` | avoidance_tools b23 b24 b25 | (1.0, 0.5). `b23`이 옵션 `--obstacle-y`로 y를 제자리에서 바꿈 |
+| 중력 | `GRAVITY` | b16 b20 | 9.81 m/s^2. 12장의 `gravity`는 함수(뜻이 다른 것 표) |
+| 참_거리 | `TRUE_DISTANCE` | b10 | 벽까지 참 거리 1 m. 8장은 소문자 `true_distance`(뜻이 다른 것 표) |
+
+### 변수와 인자 (1장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 가장_가까이 | `closest` | avoidance_tools |  |
+| 가장_멀리 | `farthest` | b21 |  |
+| 감시견_켜기 | `watchdog_on` | b21 | 감시견(watchdog)을 켰는지 |
+| 감지 | `detection` | avoidance_tools b22 | `장애물_감지`가 돌려준 값과 `판단`의 인자 |
+| 걸린_시간 | `elapsed` | b19 |  |
+| 공식 | `formula` | b16 b20 | 4장, 12장의 `식`과 같은 영어 |
+| 관절들 | `joints` | b07 | 팔 하나의 관절 목록 |
+| 남은_거리 | `remaining_distance` | avoidance_tools |  |
+| 남은_시간 | `remaining_time` | b12 |  |
+| 눈금당_거리 | `distance_per_tick` | b08 |  |
+| 늦은_박자 | `delay_ticks` | b14 | 12장 상수 `DELAY_TICKS`와 같은 말. 1장은 반복 안에서 계산하는 값이라 소문자 |
+| 다음_박자 | `next_tick` | b12 |  |
+| 단계 | `stage` | b01 | 세탁기 단계(뜻이 다른 것 표) |
+| 닫힌_경로 | `closed_path` | b05 |  |
+| 닿음 | `reached` | b25 | 목표 5 cm 안에 든 걸음(뜻이 다른 것 표) |
+| 도착_시각들 | `arrival_times` | b25 |  |
+| 두번째 | `second` | b19 |  |
+| 마지막_시각 | `last_time` | b21 |  |
+| 마지막_측정 | `last_measurement` | b21 |  |
+| 멈춘_횟수 | `stop_count` | b21 |  |
+| 명령_횟수 | `command_count` | b02 |  |
+| 모듈 | `module` | b15 |  |
+| 목표_시각 | `t_end` | b16 b17 | 4장 `목표`(여기까지 진행할 시각)와 같은 영어 |
+| 밀어내기 | `repel` | avoidance_tools b23 b24 | 규칙 2를 켜는 참거짓 인자 |
+| 박자 | `tick` | b12 | 반복 번호(뜻이 다른 것 표) |
+| 박자 | `ticks` | b06 | `LoopRobot`의 속성, 돈 횟수(뜻이 다른 것 표) |
+| 벽시계_시작 | `wall_clock_start` | b19 |  |
+| 분 | `minutes` | b01 |  |
+| 센_눈금 | `counted_ticks` | b08 |  |
+| 센서_잡음 | `sensor_noise` | avoidance_tools b25 | `run`의 키워드 인자 |
+| 속도_명령 | `speed_command` | b09 | 모터 하나의 회전 속도 명령(뜻이 다른 것 표) |
+| 열린_경로 | `open_path` | b05 |  |
+| 옆_속도 | `lateral_speed` | b19 | 옆으로 던지는 속도. 14장 `옆_속도들` → `lateral_speeds`와 같은 낱말 |
+| 옆으로 | `sidestep` | avoidance_tools b23 b24 b25 | 규칙 3을 켜는 참거짓 인자 |
+| 잰_x | `measured_x` | b14 |  |
+| 잰_값들 | `measurements` | b05 |  |
+| 중심_거리 | `center_distance` | avoidance_tools |  |
+| 첫번째 | `first` | b19 |  |
+| 충돌 | `collisions` | b25 | 충돌한 횟수(뜻이 다른 것 표) |
+| 치우침_x | `bias_x` | b11 | 센서의 x 치우침(bias) |
+| 평균들 | `means` | b10 |  |
+| 표면_거리 | `surface_distance` | avoidance_tools |  |
+| 행동 | `action` | b01 | 고른 할 일의 글(뜻이 다른 것 표) |
+
+### 뜻이 다른 것 (1장)
+
+| 한국어 | 1장 영어 | 다른 장 | 까닭 |
+|---|---|---|---|
+| 점로봇 (모듈) | `point_robot` | 5장, 13장 `pointbot` | 1장 수업 폴더의 파일 이름이 처음부터 `point_robot.py`라서 그대로 두었습니다. 5장과 13장의 수업 폴더는 한글 이름 `점로봇.py`를 씁니다. 첫 줄 아래의 글은 세 장의 영문판이 한 글자도 다르지 않습니다 |
+| 결과 | `summarize` (avoidance_tools의 함수) | 4장, 5장, 11장 `result` | 경로를 받아 한 줄 요약 글을 돌려주는 함수라서 동사로 썼습니다. 앞 장의 `result`는 결과를 담는 변수입니다 |
+| 감지 | `sense` (b06의 메서드), `detection` (avoidance_tools b22의 변수와 인자) | | 감지하는 일과 감지한 결과입니다 |
+| 행동 | `act` (b06의 메서드), `action` (b01의 변수) | | 움직이는 메서드와, 고른 할 일을 담은 글입니다 |
+| 박자 | `ticks` (b06, 고리를 돈 횟수), `tick` (b12, 반복 번호) | 5장 `beat` (first_node) | 1장의 박자는 고정 주기 제어 고리의 한 번이라 tick으로 썼습니다. `b06`의 메서드 `한_박자`가 `tick()`이고, 12장도 `늦은_박자`를 `DELAY_TICKS`로 썼습니다. 5장의 `beat`는 타이머가 부를 때마다 세는 노드의 수입니다 |
+| 속도 | `velocity` (point_robot avoidance_tools, 평면의 벡터), `speed` (b09 b13, 한 축의 크기) | 3장 `velocity`, 7장 `speed` | 앞 장의 구분과 같습니다 |
+| 속도_명령 | `velocity_command` (벡터), `speed_command` (b09, 모터 하나의 회전 속도 명령) | 5장 `velocity_command` | 위 `속도`와 같은 구분입니다 |
+| 시간_상수 | `TIME_CONSTANT` (b09) | 7장, 8장 `time_constant` | 1장에서는 모듈에서 한 번 정하는 값이라 대문자입니다 |
+| 참_거리 | `TRUE_DISTANCE` (b10) | 8장 `true_distance` | 위와 같은 까닭입니다 |
+| 중력 | `GRAVITY` (b16 b20의 9.81) | 12장 `gravity` (함수) | 값과 함수입니다 |
+| 충돌 | `collisions` (b25, 충돌한 횟수) | 13장 `in_collision` (함수) | 횟수와 판정 함수입니다 |
+| 닿음 | `reached` (b25, 목표 5 cm 안에 든 걸음) | 13장 `touching` (b20) | 목표에 닿은 것과 물체에 닿아 있는 것입니다 |
+| 단계 | `stage` (b01, 세탁기의 단계) | 5장 `tick_index`, 6장 `steps` | 세탁 과정의 한 단계입니다 |
+
+### 출력과 데이터 문자열 (1장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 세탁기 단계 "물 받기", "세탁", "헹굼", "탈수" | `fill`, `wash`, `rinse`, `spin` | b01 | |
+| 머리말 "[세탁기]", "[청소기]"와 행동 "앞으로 간다", "제자리에서 돈다" | `[washer]`, `[vacuum]`, `go forward`, `turn in place` | b01 | |
+| 관절 종류 "회전", "직선", "공" | `revolute`, `prismatic`, `ball` | b07 | `JOINT_DOF`의 키와 `ROBOT_ARMS`의 목록. 앞의 둘은 KB의 관절 종류(joint type) 이름 |
+| 팔 이름 "평면 2관절 팔", "스카라 팔(조립용)", "6축 산업용 팔", "사람 팔(어깨~손목)" | `planar 2-joint arm`, `SCARA arm (assembly)`, `6-axis industrial arm`, `human arm (shoulder to wrist)` | b07 | |
+| 방법 이름 "열린 고리", "닫힌 고리" | `open loop`, `closed loop` | b04 b05 | 그림 범례도 같음 |
+| MuJoCo 관절 이름표 "hinge(경첩)", "slide(미닫이)", "ball(공)", "free(자유)" | `hinge (revolute)`, `slide (prismatic)`, `ball (spherical)`, `free (floating)` | b18 | 괄호 속 우리말 풀이를 관절의 일반 이름으로 바꿈. XML 조각은 그대로 |
+| "감시견 켬", "감시견 끔" | `Watchdog on`, `Watchdog off` | b21 | 7장과 같은 말 |
+| 결과 표시 "[X] 충돌", "[O] 도착", "[!] 못 감" | `[X] collision`, `[O] arrived`, `[!] did not get there` | avoidance_tools | 기호는 그대로 |
+| 시도 이름 "1. 목표만 보고 간다", "2. 장애물에서 밀려난다", "3. 밀려나면서 옆으로 돈다" | `1. Head for the goal only`, `2. Get pushed away from the obstacle`, `3. Get pushed away and turn sideways` | b23 | |
+| 범례 "1. 목표만", "2. 밀려나기", "3. 밀려나며 옆으로" | `1. goal only`, `2. pushed away`, `3. pushed away and sideways` | b24 b25 | |
+| 조건 "잡음만", "잡음+미끄러짐" | `noise only`, `noise + slip` | b25 | |
+| 그림 범례 "곧은 길", "닫힌 고리가 잰 위치", "목표", "장애물", "감지 범위", "주기 N초" | `straight line`, `positions measured in the closed loop`, `goal`, `obstacle`, `sensing range`, `period N s` | b05 b13 b24 | |
+| 저장 알림 "저장: <파일>" | `Saved: <파일>` | b05 b13 b17 b24 | 그림 파일 이름은 원래 영어 |
+| 단위 "초", "분", "도", 화살표 "→" | `s`, `min`, `deg`, `->` | 출력하는 모든 파일 | 숫자와 단위 사이를 한 칸 띄움 |
+
+### 앞 장과 같은 이름 (1장)
+
+| 한국어 | 영어 | 쓰인 곳 | 같은 이름을 쓴 장 |
+|---|---|---|---|
+| 각도_도 | `angle_deg` | b09 | 3장, 7장, 12장 |
+| 감시_한계 | `WATCHDOG_LIMIT` | b21 | 7장 |
+| 감지_범위 | `SENSING_RANGE` | avoidance_tools b24 | 13장 |
+| 거리 | `distance` | avoidance_tools b01 b02 b22 | 3장, 5장, 11장, 13장, 14장 |
+| 걸음 | `step` | b03 b09 b21 | 3장, 5장, 11장, 13장 |
+| 걸음_수 | `n_steps` | avoidance_tools b25 | 4장, 13장 |
+| 경로 | `path` | avoidance_tools b24 b25 | 3장, 5장, 8장, 13장, 14장, 실험실 키트 |
+| 관절 | `joint` | b07 b18 | 4장, 6장, 12장 |
+| 그림 | `fig` | b05 b13 b24 | 3장, 5장, 7장, 8장, 9장, 12장, 13장, 14장 |
+| 기록 | `history` | b09 b13 b14 | 7장, 11장, 13장 |
+| 높이 | `height` | b16 | 4장, 9장, 12장 |
+| 늦음 | `delay` | b14 | 5장 |
+| 달리기 | `run` | avoidance_tools b23 b24 b25 | 14장 |
+| 덜_감 | `travel_ratio` | point_robot | 5장 |
+| 데이터 | `data` | b16 b17 b19 b20 | 3장, 7장, 8장, 12장, 13장, 14장 |
+| 둘레 | `tangent` | avoidance_tools | 13장 |
+| 렌더러 | `renderer` | b15 b17 | 4장, 8장, 12장, 13장, 14장 |
+| 로봇 | `robot` | b06 | 5장, 6장, 8장, 11장 |
+| 마찰 | `friction` | b20 | 4장 |
+| 모델 | `model` | b15 b16 b17 b18 b19 b20 | 3장, 8장, 10장, 12장, 13장, 14장 |
+| 목표 | `GOAL` | avoidance_tools b02 b03 b04 b05 b11 b13 b14 b21 b24 b25 | 5장, 13장 |
+| 목표 | `goal` | b06 | 5장, 7장, 13장, 14장 |
+| 미끄러짐 | `slip` | avoidance_tools b06 b25 point_robot | 5장 |
+| 바깥 | `outward` | avoidance_tools b22 | 13장 |
+| 바퀴_반지름 | `WHEEL_RADIUS` | b08 | 8장, 14장 |
+| 방법 | `method` | b04 | 3장, 13장, 14장 |
+| 방향 | `direction` | b02 b04 b05 | 6장, 7장, 9장 |
+| 비율 | `ratio` | b09 | 4장, 11장, 12장, 13장 |
+| 사진들 | `images` | b17 | 3장, 4장, 6장, 11장 |
+| 상태 | `status` | avoidance_tools | 7장 |
+| 색 | `color` | b24 | 3장, 5장, 6장, 8장, 13장, 14장 |
+| 생성기 | `rng` | avoidance_tools b04 b05 b06 b10 b11 b25 point_robot | 3장, 5장, 6장, 7장, 8장, 12장, 13장, 14장 |
+| 세기 | `strength` | avoidance_tools | 13장 |
+| 속도 | `speed` | b09 b13 | 7장, 12장 |
+| 속도 | `velocity` | avoidance_tools point_robot | 3장, 5장, 13장 |
+| 속도_명령 | `velocity_command` | avoidance_tools b03 b06 b21 point_robot | 5장 |
+| 속도_제한 | `limit_speed` | avoidance_tools point_robot | 5장, 13장 |
+| 시작 | `START` | avoidance_tools b02 b04 b05 b24 | 13장 |
+| 시작_시각 | `start_time` | b12 | 14장 |
+| 옆_비율 | `side_ratio` | point_robot | 5장 |
+| 오차 | `errors` | b04 | 8장, 9장, 10장, 11장 |
+| 왼쪽 | `left` | point_robot | 3장, 5장, 11장, 13장 |
+| 움직이기 | `move` | avoidance_tools b02 b03 b04 b05 b06 b11 b21 point_robot | 5장, 8장, 13장, 14장 |
+| 위치 | `position` | avoidance_tools b02 b03 b04 b06 b11 b21 point_robot | 3장, 4장, 5장, 13장, 14장 |
+| 위치_재기 | `measure_position` | avoidance_tools b03 b04 b05 b06 b11 point_robot | 5장 |
+| 이동 | `step` | point_robot | 5장 |
+| 이득 | `GAIN` | avoidance_tools b03 b04 b05 b11 b13 b14 b21 | 5장, 13장 |
+| 이름 | `name` | b04 b07 b15 b18 b23 b24 b25 | 3장, 7장, 8장, 11장, 12장, 13장, 14장 |
+| 읽기 | `readings` | b10 | 8장 |
+| 잡음 | `noise` | b06 point_robot | 5장, 11장, 12장 |
+| 잰_위치 | `measured_xy` | avoidance_tools b03 b04 b06 b11 b22 | 5장 |
+| 조건 | `condition` | b25 | 3장 |
+| 주기 | `PERIOD` | avoidance_tools b02 b03 b04 b05 b09 b11 b12 b14 b21 b25 | 4장, 5장, 7장, 12장, 13장, 14장 |
+| 주기 | `period` | b06 b13 point_robot | 12장, 14장 |
+| 차이 | `diff` | avoidance_tools | 10장, 11장, 12장, 13장 |
+| 최대 | `max_speed` | point_robot | 5장 |
+| 최대_속도 | `MAX_SPEED` | avoidance_tools b02 b04 b05 point_robot | 5장, 12장, 13장 |
+| 칸 | `ax` | b05 b13 b24 | 3장, 7장, 8장, 9장, 12장, 13장, 14장 |
+| 크기 | `magnitude` | point_robot | 5장 |
+| 판단 | `decide` | avoidance_tools b06 | 13장 |
+| 한바퀴_눈금 | `TICKS_PER_TURN` | b08 | 8장 |
+| 합 | `total` | b07 | 4장 |
+| 횟수 | `count` | b10 | 5장 |
+
+## 장 사이 점검 (2026-12-15)
+
+2026-12-15에 점검 단계(en:check)가 1장, 13장, 14장, SLAM 12교시 수업자료의 영문판을 서로, 그리고 앞 장들과 견주었습니다. 모든 영문 폴더의 파이썬 475개를 원본과 토큰으로 나란히 놓고 같은 자리의 한국어 이름과 영어 이름을 짝지은 뒤, 한 한국어 이름이 여러 영어 이름으로 옮겨진 곳을 모두 읽었습니다. 대부분은 뜻이나 쓰임이 달라서 각 장의 "뜻이 다른 것" 표에 까닭이 있습니다. 같은 뜻인데 이름이 갈린 여섯 곳은 먼저 쓴 장의 이름이나 이 분야의 코드가 흔히 쓰는 이름으로 맞추었습니다. 위 절들의 표는 바꾼 뒤의 이름입니다.
+
+| 한국어 | 바꾸기 전 | 바꾼 뒤 | 바꾼 파일 | 까닭 |
+|---|---|---|---|---|
+| 다음 (13장) | `next_cell` | `neighbor` | `13-path-planning/`의 b04_bfs_wave, b09_navfn, grid_search | 지금 칸의 이웃 칸 하나입니다. 14장 `map_tools`의 `다음`과 같은 이름으로 맞추었습니다 |
+| 잰_위치 (1장) | `measured_position` | `measured_xy` | `01-what-is-a-robot/`의 avoidance_tools, b03, b04, b06, b11, b22 | 잰 (x, y) 위치입니다. 5장 `sensor_node`가 먼저 쓴 이름입니다 |
+| 옆_속도 (1장) | `side_speed` | `lateral_speed` | `01-what-is-a-robot/`의 b19 | 옆으로 던지는 속도입니다. 옆 방향 속도는 lateral이라고 쓰는 것이 이 분야의 관례이고, 14장 `옆_속도들`도 `lateral_speeds`입니다 |
+| 참 (14장) | `true_pose` | `true_state` | `14-navigation/`의 b11, extra/b11, lab24a | 로봇의 참 (x, y, θ) 하나입니다. 이 파일들의 표식 측정 줄은 8장 `wheel_scene`의 줄과 같고, 8장이 같은 것을 먼저 `true_state`로 옮겼습니다 |
+| 거리 (14장) | `dist` | `distance` | `14-navigation/`의 b04, extra/b04, lab22a | 목표까지 거리 한 값입니다. 11장처럼 한 값은 `distance`, 배열은 `dist`로 가릅니다. `map_tools`의 배열 `dist`는 그대로입니다 |
+| 출력 (slam12) | `out_dir` | `OUT_DIR` | `slam12/build-src/vol3/v3c11/ros/`의 compare_maps, make_drive_log | 출력 폴더의 경로를 모듈에서 한 번 정하는 값입니다. 6장의 그림 폴더 `OUT_DIR`과 같은 뜻입니다 |
+
+바꾼 이름은 파이썬 토큰 단위로 바꾸었고(주석과 문자열은 그대로), 바꾼 파일을 쓰는 스크립트는 원본과 다시 돌려 화면 출력의 숫자가 모두 같은 것을 확인했습니다. 각 폴더의 `README.md` 끝 절 "점검 단계가 바꾼 것 (2026-12-15)"에 실행 결과가 있습니다.
+
+여러 장에서 다르게 옮겼지만 그대로 둔 이름도 있습니다.
+
+- `박자`: 1장(`ticks`, `tick`)과 12장(`DELAY_TICKS`, `ki_tick`)은 고정 주기 고리의 한 번을 tick이라고 썼고, 5장 `first_node`는 `beat`, `count_beat`입니다. 5장은 타이머가 부를 때마다 세는 수라 뜻이 조금 다르고, 5장의 노트와 페이지가 `beat`를 보여 주므로 바꾸지 않았습니다(1장 "뜻이 다른 것" 표).
+- `벽까지`: 13장 `u_wall_scene`의 함수 `distance_to_wall`은 (거리, 바깥쪽 단위 벡터)를 돌려줍니다. 11장, SLAM 12교시, 13장 `map_prep`의 `dist_to_wall`은 칸마다의 거리 배열입니다. 같은 장 안에서도 함수와 배열을 가르려고 두 이름을 둡니다(13장 "뜻이 다른 것" 표).
+- `기둥`: 13장, 14장은 수업 장면의 MJCF 이름(`pillar0` 등)과 수업 파일 이름 `lab23c_dwa_pillar.py`처럼 `pillar`이고, 8장의 `posts`는 표식(landmark)을 단 기둥입니다(14장 "뜻이 다른 것" 표).
+- `여유`: 장애물까지 남은 거리는 `clearance`, 13장 실습 장면에서 이보다 가까우면 부딪힌 것으로 치는 거리는 수업 파일 이름 `lab20a_margin.py`처럼 `margin`이고, 9장 `MARGIN`은 넓게 찍는 배율입니다(13장 "뜻이 다른 것" 표).
+- `달리기`: 바퀴 명령 목록대로 모델을 굴리는 것은 8장처럼 `drive`, 한 판을 끝까지 돌리는 것은 `run`입니다(14장 "뜻이 다른 것" 표).

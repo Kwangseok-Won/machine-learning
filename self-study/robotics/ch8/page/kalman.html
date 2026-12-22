@@ -299,6 +299,7 @@ window.MathJax = {
       <h1>8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기</h1>
       <p>로봇의 기울기를 재는 센서는 둘입니다. 자이로(gyroscope)는 짧은 시간에는 정확하지만 치우침(bias)이 쌓여 드리프트(drift)가 생깁니다. 가속도계(accelerometer)는 오차가 쌓이지 않지만 움직이는 동안 흔들립니다. 이 장은 두 센서의 말을 합쳐 참값에 다가가는 방법을 차례로 만듭니다. 센서 오차를 잡음과 치우침으로 나누고(1차시), 사람이 비율을 정하는 상보 필터(complementary filter)와 비율을 매 순간 계산하는 1차원 칼만 필터(Kalman filter)를 만듭니다(2차시). 행렬 칼만 필터로 한 번도 재지 않은 값까지 알아내고(3차시), 휘어진 움직임에는 확장 칼만 필터(EKF, extended Kalman filter)를 쓰며 UKF(unscented Kalman filter)와 파티클 필터(particle filter)를 견줍니다(4차시). 마지막으로 필터를 진단하는 숫자를 배우고, 얼음판 위를 달리는 바퀴 로봇에 EKF를 붙입니다(5차시).</p>
       <p>각 차시는 이 차시가 푸는 문제, 핵심 내용과 식, 예제, 직접 실행과 확인 문제, 정리, 자주 하는 실수 순서입니다. 예제는 수업 판 코드의 한국어 이름을 영어로 바꾼 영문판이고, 이 페이지에서 실행할 수는 없습니다. 예제마다 이 컴퓨터에서 영문판을 돌린 출력이 보이고, 코드 블록을 펼치면 영문 코드와 이름 대응표가 나옵니다. 본문의 "Python 조각"은 그 영문 코드에서 핵심 줄만 옮긴 것입니다. 출력의 숫자는 수업 판의 출력과 같습니다. 수업 판을 고쳐 돌린 결과(교안의 "직접 실행" 과제)와 원고에서 옮긴 출력은 한국어 그대로 회색 상자에 두었습니다. 교안의 과제는 수업 판의 한국어 이름으로 적혀 있어서, 과제를 말할 때는 수업 판 이름을 적고 괄호 안에 영문판 이름을 붙였습니다.</p>
+      <p>본문도 코드의 이름을 영문판의 이름으로 적습니다. 수업 판의 파일 이름은 이렇게 바뀝니다. 등속데이터.py는 <code>cv_data.py</code>, 실습도구.py는 <code>ekf_tools.py</code>, 칼만도구.py는 <code>kalman_tools.py</code>, 흔들판.py는 <code>tilt_plate.py</code>, 바퀴로봇.py는 <code>wheel_robot.py</code>, 바퀴장면.py는 <code>wheel_scene.py</code>입니다. 수업 판에 대한 설명, 수업 판이 찍은 출력, 교안 과제의 문장에서는 수업 판의 이름을 그대로 씁니다.</p>
       <p>파일 25개(예제 19개와 도우미 6개)는 모두 하드웨어 없이 이 컴퓨터에서 돕니다. 얼음판 바퀴 로봇 예제 셋(b20~b22)만 MuJoCo 판에 따라 숫자가 다릅니다. 이 페이지의 숫자는 MuJoCo 4.0.1(수업 저장소의 uv.lock과 같은 판)에서 나왔고, 강의실 서버는 MuJoCo 3.17.0이었습니다. 교안과 원고의 숫자는 두 판 어디에서도 나오지 않았습니다. 세 곳의 숫자는 "읽기 전에"의 표에 있고, 결론은 세 곳이 같습니다.</p>
       <p>차시마다 끝에 강의 코드 실험실(class code lab) 상자가 있습니다. 그 차시의 수업 파일을 이 페이지의 코드 블록으로 잇고, 강의실 서버의 실행 결과와 3D 재생(replay) 기록이 있는 강의 코드 실험실 (사본) 페이지로 안내합니다. 본문의 "교안 N쪽"을 누르면 그 쪽의 슬라이드가 열립니다.</p>
       <dl class="days">
@@ -315,7 +316,7 @@ window.MathJax = {
       </ul>
       <div class="box run-local"><strong>내 컴퓨터에서 돌려 보려면</strong>
         <ol>
-          <li>수업 판은 강의 저장소의 <code>src/08-kalman/</code>에 있습니다. 예제가 같은 폴더의 도우미(<code>흔들판.py</code> 등)를 불러오므로 그 폴더 안에서 <code>uv run python b04_accel_model.py</code>처럼 실행합니다. 교안의 <code>cd examples/vol3/08-kalman</code>은 교재 저장소의 배치입니다.</li>
+          <li>수업 판은 강의 저장소의 <code>src/08-kalman/</code>에 있습니다. 예제가 같은 폴더의 도우미(<code>tilt_plate.py</code> 등)를 불러오므로 그 폴더 안에서 <code>uv run python b04_accel_model.py</code>처럼 실행합니다. 교안의 <code>cd examples/vol3/08-kalman</code>은 교재 저장소의 배치입니다.</li>
           <li>필요한 패키지는 numpy, matplotlib, mujoco입니다. <code>b04</code>, <code>b05</code>, <code>b08</code>, <code>b09</code>, <code>b10</code>, <code>b13</code>~<code>b17</code>은 MuJoCo 없이 돕니다.</li>
           <li>그래프를 그리는 예제 9개는 맥 글꼴 <code>AppleGothic</code>을 적어서, Windows에서는 그림의 한글이 □로 나옵니다. Windows에서는 <code>"Malgun Gothic"</code>, 리눅스에서는 <code>"NanumGothic"</code>으로 바꿉니다. 영문판은 이 줄을 뺐습니다.</li>
           <li>MJCF 센서의 <code>noise</code> 속성은 모델에 적히기만 하고, MuJoCo가 센서 값에 잡음을 더하지 않습니다. 이 장의 예제는 잡음과 치우침을 코드로 직접 더합니다.</li>
@@ -390,10 +391,10 @@ window.MathJax = {
 <div class="tbl"><table><thead><tr><th>차시</th><th>교안</th><th>첫 판</th><th>원고(행)</th><th>주요 예제</th><th>수업일</th></tr></thead><tbody>
 <tr><td>도입</td><td>1~2</td><td>1~2</td><td>학습 목표(1~10)</td><td>없음</td><td>11-25</td></tr>
 <tr><td>1</td><td>3~15(부록 14, 15)</td><td>3~13</td><td>들어가며, 8.1(14~218)</td><td><code>b01</code>, <code>b02</code>, <code>b04</code>, <code>b05</code></td><td>11-25</td></tr>
-<tr><td>2</td><td>16~30(부록 29, 30)</td><td>14~26</td><td>8.2, 8.3(220~510)</td><td><code>흔들판.py</code>, <code>b06</code>~<code>b09</code></td><td>11-25</td></tr>
-<tr><td>3</td><td>31~45(부록 44, 45)</td><td>27~39</td><td>8.4(512~729)</td><td><code>칼만도구.py</code>, <code>등속데이터.py</code>, <code>b10</code>, <code>b12</code></td><td>11-25</td></tr>
-<tr><td>4</td><td>46~59(부록 58, 59)</td><td>40~51</td><td>8.5, 8.6(731~1029)</td><td><code>바퀴로봇.py</code>, <code>b13</code>~<code>b15</code></td><td>11-26</td></tr>
-<tr><td>5</td><td>60~73(부록 72, 73)</td><td>52~63</td><td>8.7, 8.8(1031~1460)</td><td><code>b16</code>, <code>b17</code>, <code>바퀴장면.py</code>, <code>b18</code>, <code>실습도구.py</code>, <code>b20</code>~<code>b22</code></td><td>11-26</td></tr>
+<tr><td>2</td><td>16~30(부록 29, 30)</td><td>14~26</td><td>8.2, 8.3(220~510)</td><td><code>tilt_plate.py</code>, <code>b06</code>~<code>b09</code></td><td>11-25</td></tr>
+<tr><td>3</td><td>31~45(부록 44, 45)</td><td>27~39</td><td>8.4(512~729)</td><td><code>kalman_tools.py</code>, <code>cv_data.py</code>, <code>b10</code>, <code>b12</code></td><td>11-25</td></tr>
+<tr><td>4</td><td>46~59(부록 58, 59)</td><td>40~51</td><td>8.5, 8.6(731~1029)</td><td><code>wheel_robot.py</code>, <code>b13</code>~<code>b15</code></td><td>11-26</td></tr>
+<tr><td>5</td><td>60~73(부록 72, 73)</td><td>52~63</td><td>8.7, 8.8(1031~1460)</td><td><code>b16</code>, <code>b17</code>, <code>wheel_scene.py</code>, <code>b18</code>, <code>ekf_tools.py</code>, <code>b20</code>~<code>b22</code></td><td>11-26</td></tr>
 <tr><td>정리</td><td>74</td><td>64</td><td>8.9(1462~1474)</td><td>없음</td><td>11-26</td></tr>
 </tbody></table></div>
 <p>교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="2">2쪽</span>의 차시 구성은 한 차시 50분(도입 5분, 설명과 시연 30분, 직접 실행 10분, 정리 5분)입니다. 준비는 <code>uv sync</code> 한 번이고, 내려받을 데이터와 가중치가 없으며, 이날은 Docker를 쓰지 않는다고 적었습니다.</p>
@@ -406,7 +407,7 @@ window.MathJax = {
 <p>로봇의 기울기를 재는 센서는 둘입니다. 자이로(gyroscope)는 각속도를 재고, 그것을 쌓으면(적분) 각도가 됩니다. 2장 2.11절에서 본 대로 자이로에 치우침이 조금만 있어도 쌓인 각도가 시간에 따라 계속 벗어납니다. 이것을 드리프트(drift)라고 합니다. 가속도계(accelerometer)는 중력의 방향으로 기울기를 읽습니다. 7장 7.9절에서 본 대로 가만히 있을 때는 정확하지만, 움직이는 동안에는 움직임의 가속도가 섞입니다. 이 장의 질문은 하나입니다. 두 센서의 말을 어떻게 합쳐야 참값에 가까워질까요.</p>
 <p>1차시는 그 답을 만들기 전에 필요한 말을 준비합니다. 센서 오차를 잡음과 치우침으로 나누고(8.1), 센서가 무엇을 읽는지 식으로 적고(측정 모델), 두 증언을 합치는 계산(정규분포 곱하기)을 해 봅니다. 마지막 계산이 칼만 필터(Kalman filter)의 갱신 단계 그 자체입니다.</p>
 <h3>들어가며: 자이로와 가속도계, 누구 말을 믿을까 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="4">4쪽</span>, <code>b01_two_sensors.py</code>)</h3>
-<p>장면은 경첩에 매달린 판입니다. 판은 앞뒤로 천천히 기울고, 12~16초에는 덜덜 떱니다. IMU(관성 측정 장치, inertial measurement unit)는 경첩에서 0.3m 위에 달려 있어서 판이 기울 때마다 앞뒤로 휘둘립니다. MuJoCo가 만든 깨끗한 값에 값싼 IMU 같은 잡음과 치우침을 더해서 씁니다. 장면 파일 <code>흔들판.py</code>는 2차시(교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="17">17쪽</span>)에서 자세히 봅니다.</p>
+<p>장면은 경첩에 매달린 판입니다. 판은 앞뒤로 천천히 기울고, 12~16초에는 덜덜 떱니다. IMU(관성 측정 장치, inertial measurement unit)는 경첩에서 0.3m 위에 달려 있어서 판이 기울 때마다 앞뒤로 휘둘립니다. MuJoCo가 만든 깨끗한 값에 값싼 IMU 같은 잡음과 치우침을 더해서 씁니다. 장면 파일 <code>tilt_plate.py</code>는 2차시(교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="17">17쪽</span>)에서 자세히 봅니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>log = record()                                             # 30 s at 100 Hz, clean values
 gyro, accel = add_sensor_errors(log, np.random.default_rng(0))
 gyro_pitch = np.cumsum(gyro) * DT                          # chapter 2: accumulate the rate
@@ -518,7 +519,7 @@ product /= np.trapezoid(product, x)                     # make the area 1</code>
 <p class="date"><span class="date-k">수업일</span><span>2026-11-25(수) 오전</span></p>
 <h3>이 차시가 푸는 문제</h3>
 <p>1차시의 두 센서를 실제로 섞습니다. 처음 방법은 사람이 비율 \(\alpha\)를 정해 섞는 상보 필터입니다(8.2). 몇 줄이면 되고 결과도 좋지만, \(\alpha\)를 손으로 골라야 하고 자이로의 치우침이 결과를 한쪽으로 밉니다. 두 번째 방법은 섞는 비율을 매 순간 계산하는 1차원 칼만 필터입니다(8.3). 1차시의 정규분포 곱하기를 "예측"과 "갱신" 두 단계로 되풀이하는 것뿐입니다. 마지막으로 칼만 필터의 손잡이 \(Q\)가 무엇을 바꾸는지 봅니다.</p>
-<h3>8.2 흔들판 장면 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="17">17쪽</span>, <code>흔들판.py</code>)</h3>
+<h3>8.2 흔들판 장면 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="17">17쪽</span>, <code>tilt_plate.py</code>)</h3>
 <p>1차시 <code>b01</code>과 이 차시의 <code>b06</code>, <code>b07</code>, 3차시의 <code>b12</code>가 모두 이 도우미를 씁니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>SCENE = """&lt;mujoco&gt;&lt;worldbody&gt;
   &lt;body name="plate" pos="0 0 0.5"&gt;
@@ -673,7 +674,7 @@ for Q in [0.0, 1e-6, 1e-5, 1e-4, 1e-3]:
 <li>첫 값을 가속도계 한 번으로 잡고 처음 1초의 큰 오차에 놀람: 처음 값은 몇 번 읽어 평균하거나, 처음 구간을 채점에서 뺍니다(3차시 <code>b12</code>는 처음 5초를 뺌).</li>
 <li>바뀌는 세상에 \(Q = 0\): 필터가 지난 평균에 매달려 새 상황을 따라가지 못합니다.</li>
 <li>\(R\)만 바꾸고 센서가 정확해졌다고 생각함: \(R\)은 필터의 믿음이고, 데이터의 잡음은 그대로입니다.</li>
-<li>목표 각도와 목표 각속도가 서로 맞지 않는 PD 제어: <code>흔들판.py</code>처럼 각속도는 각도를 미분한 값으로 줍니다.</li></ul>
+<li>목표 각도와 목표 각속도가 서로 맞지 않는 PD 제어: <code>tilt_plate.py</code>처럼 각속도는 각도를 미분한 값으로 줍니다.</li></ul>
 <div class="labnote" data-lab-session="2"><p class="labnote-h">강의 코드 실험실</p><p>이 차시의 수업 파일 5개(<a href="#code-tilt_plate.py"><code>tilt_plate.py</code></a>(수업 파일 <code>흔들판.py</code>), <a href="#code-b06_complementary.py"><code>b06_complementary.py</code></a>, <a href="#code-b07_alpha_sweep.py"><code>b07_alpha_sweep.py</code></a>, <a href="#code-b08_constant.py"><code>b08_constant.py</code></a>, <a href="#code-b09_q_effect.py"><code>b09_q_effect.py</code></a>)는 <a href="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" target="_blank" rel="noopener">강의 코드 실험실 (사본)</a> 페이지에서 수업 판 그대로 볼 수 있습니다. 강의실 서버는 그 가운데 4개를 돌렸고, 그 출력과 그림이 실험실에 함께 있습니다. <code>b06_complementary.py</code>, <code>b07_alpha_sweep.py</code>는 강의실 실행을 3D로 다시 보는 기록(replay)도 있습니다. <code>b09_q_effect.py</code>는 서버가 돌리지 않고 브라우저에서 Q를 바꿔 보는 실험 장면입니다. 실험실 사본은 수업 저장소 mujoco_webasm 폴더의 zip 파일을 한 번 골라야 열립니다.</p></div>
 </section>
 <section class="chapter">
@@ -729,7 +730,7 @@ def update(x: np.ndarray, P: np.ndarray, z: np.ndarray, H: np.ndarray,
 <div class="math">\[K = \begin{bmatrix} \sigma_p^2/(\sigma_p^2 + R) \\ \sigma_{pv}/(\sigma_p^2 + R) \end{bmatrix}\]</div>
 <p>입니다. 속도 칸의 이득이 \(\sigma_{pv}\)에 비례합니다. 위치 오차와 속도 오차가 엮여 있어야(\(\sigma_{pv} \neq 0\)) 위치 측정이 속도를 고칩니다. 원고의 말로는 "위치가 예측보다 앞서 있다면 속도를 낮게 잡았던 것"입니다(639행).</p>
 <div class="code" id="code-kalman_tools.py" data-file="08-kalman/kalman_tools.py"></div>
-<h3>8.4 위치만 재서 속도 알아내기: 모델 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="34">34쪽</span>, <code>등속데이터.py</code>)</h3>
+<h3>8.4 위치만 재서 속도 알아내기: 모델 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="34">34쪽</span>, <code>cv_data.py</code>)</h3>
 <p>직선 위를 달리는 로봇을 0.1초마다 위치 잡음 0.1m로 잽니다. 원고는 실내 무선 측위 장치 같은 센서라고 적었습니다(560행). 속도는 재지 않습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>DT = 0.1
 TIMES = np.arange(0, 30, DT)                                       # 300 samples
@@ -1085,7 +1086,7 @@ for wrap in [False, True]:
 <ul>
 <li>표준편차를 분산 자리에 넣으면: 거리 잡음 0.05m의 분산은 0.0025인데 0.05를 넣으면 \(R\)이 20배 커져 측정을 거의 무시합니다. 반대로 잡음 5cm를 cm 단위로 적어 5를 넣으면 25가 들어갈 자리에 5가 들어가서 과신합니다.</li>
 <li>NIS 문턱 13.8: 측정이 2개(거리, 방향)면 맞는 필터의 NIS는 자유도 2인 카이제곱 분포를 따르고, 이 분포에서 NIS가 \(c\)를 넘을 확률은 \(e^{-c/2}\)입니다. \(e^{-c/2} = 0.001\)로 놓으면 \(c = 2\ln 1000 = 13.8\)입니다. 맞는 측정이 이 문턱을 넘을 확률은 0.1%뿐이니, 넘으면 엉뚱한 측정으로 보고 버립니다. 이렇게 측정을 걸러 내는 것을 게이팅(gating)이라고 합니다.</li></ul>
-<h3>8.8 실습 장면: 얼음판과 표지 네 개 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="64">64쪽</span>, <code>바퀴장면.py</code>, <code>b18_scene_render.py</code>)</h3>
+<h3>8.8 실습 장면: 얼음판과 표지 네 개 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="64">64쪽</span>, <code>wheel_scene.py</code>, <code>b18_scene_render.py</code>)</h3>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>LANDMARKS = np.array([[-2.2, 2.6], [2.2, 2.6], [-2.2, -2.6], [2.2, -2.6]])   # landmark positions on the map (m)
 WHEEL_RADIUS, WHEEL_BASE = 0.05, 0.26          # sizes the robot knows (m)
 TICKS_PER_TURN = 4096                          # wheel encoder (the same count as the STS3215 in chapter 7)
@@ -1117,7 +1118,7 @@ def command(t: float) -&gt; tuple[float, float]:
 <p>관절 셋은 자유 관절 하나와 바퀴 관절 둘입니다. 센서는 바퀴 각도 두 개뿐이고, 표지 측정은 장면 밖에서 만듭니다. 그림 <code>wheel_scene.png</code>는 640×480으로, 거리 8m, 방위각 90도, 고각 -50도에서 내려다본 장면입니다. 가운데에 주황색 로봇, 오른쪽 위에 파란 얼음판, 네 귀퉁이에 초록 표지 기둥이 있습니다. 이 PC의 Windows에서도 <code>mujoco.Renderer</code>가 창 없이 그렸습니다.</p>
 <figure class="fig"><img src="img/wheel_scene.png" alt="얼음판과 표지 기둥 네 개가 있는 실습 장면을 MuJoCo로 찍은 사진입니다." width="640" height="480" loading="lazy"><figcaption><code>wheel_scene.png</code> 얼음판과 표지 기둥 네 개가 있는 실습 장면을 MuJoCo로 찍은 사진입니다. 영문판을 이 컴퓨터에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다.</figcaption></figure>
 <div class="code" id="code-wheel_scene.py" data-file="08-kalman/wheel_scene.py"></div>
-<h3>8.8 실습도구.py: EKF 돌리기 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="65">65쪽</span>, <code>실습도구.py</code>)</h3>
+<h3>8.8 실습도구.py: EKF 돌리기 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="65">65쪽</span>, <code>ekf_tools.py</code>)</h3>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def run_ekf(log: dict, use_landmarks: tuple[int, ...] = (0, 1, 2, 3), q_scale: float = 1.0,
             r_scale: float = 1.0) -&gt; tuple[np.ndarray, np.ndarray]:
     """Predict with the odometry and update with every visible landmark. Return the estimated path and the covariance of every step."""

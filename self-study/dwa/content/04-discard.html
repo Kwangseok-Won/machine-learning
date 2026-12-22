@@ -1,7 +1,7 @@
 <section class="chapter">
 <h2 id="discard" data-short="4. 버리기"><span class="num">4</span>버리기: 닿는 후보와 너무 가까이 스치는 후보</h2>
 <p class="lede">105개 가운데 {{p81.n_dropped}}개가 버려집니다. 기둥에 닿는 후보 {{p81.n_contact}}개와, 닿지는 않지만 빠르기에 비해 기둥에 너무 가까이 스치는 후보 {{p81.n_too_fast}}개입니다. 남는 것은 {{p81.n_kept}}개입니다.</p>
-<p>먼저 후보마다 여유(clearance)를 잽니다(32~37줄). 궤적의 점 15개와, 로봇에서 {{params.sense_r|.1f}} m 안에 있는 장애물 점 사이의 거리 가운데 가장 짧은 것에서 몸 반지름 {{params.body_r|.1f}} m를 뺀 값입니다. 이 장면에서는 기둥 점 {{scene.pillar_n}}개가 모두 3 m 안에 있습니다. 그다음 39줄이 후보를 셋으로 나눕니다.</p>
+<p>먼저 후보마다 여유(clearance)를 잽니다(33~38줄). 궤적의 점 15개와, 로봇에서 {{params.sense_r|.1f}} m 안에 있는 장애물 점 사이의 거리 가운데 가장 짧은 것에서 몸 반지름 {{params.body_r|.1f}} m를 뺀 값입니다. 이 장면에서는 기둥 점 {{scene.pillar_n}}개가 모두 3 m 안에 있습니다. 그다음 40줄이 후보를 셋으로 나눕니다.</p>
 <ul>
   <li><span class="tag hit">× 닿음</span> 여유가 0 이하입니다. 1.5초 안에 몸이 장애물 점에 닿습니다.</li>
   <li><span class="tag fast">▲ 가까움</span> 여유는 0보다 크지만 \( v > \sqrt{2\,a\cdot \text{여유}} \)입니다. 같은 말로, 여유가 멈춤 거리(stopping distance) \( v^2/2a \)보다 짧습니다.</li>
@@ -9,10 +9,10 @@
 </ul>
 
 <details class="code">
-  <summary>코드 보기: 동적창.py 31~39줄</summary>
+  <summary>코드 보기: dynamic_window.py 32~40줄</summary>
   <div class="snip">
-    <span class="snip-label"><span class="fname">동적창.py</span><span>31~39줄: 여유와 버리는 규칙</span></span>
-    <pre><code>{{code:dwa:31-39}}</code></pre>
+    <span class="snip-label"><span class="fname">dynamic_window.py</span><span>32~40줄: 여유와 버리는 규칙</span></span>
+    <pre><code>{{code:dwa:32-40}}</code></pre>
   </div>
 </details>
 
@@ -47,7 +47,7 @@
     <p class="status" aria-live="polite"></p>
     <div class="w-controls">
       <fieldset class="row"><legend class="sr">버리는 규칙</legend><span class="row-label" aria-hidden="true">규칙</span>
-        <button type="button" class="b" data-rule="class">수업 코드 39줄</button>
+        <button type="button" class="b" data-rule="class">수업 코드 40줄</button>
         <button type="button" class="b" data-rule="paper">논문 식 (14)</button>
       </fieldset>
       <div class="ctl"><label for="dis-h">굴리는 시간</label><input type="range" id="dis-h" min="0.5" max="3" step="0.1" value="1.5"><output id="dis-h-out" for="dis-h"></output></div>
@@ -68,7 +68,7 @@
 <ul>
   <li>가까움 {{too_fast.n}}개는 모두 굴리기의 끝(1.5초)에서 기둥에 가장 가깝습니다. 원호를 그 너머로 계속 따라가면 {{too_fast.beyond.0|.3f}}~{{too_fast.beyond.1|.3f}} m 더 가서 기둥에 닿습니다.</li>
   <li>지금 바로 멈추면 {{too_fast.n}}개 모두 기둥 앞에서 섭니다. 원호를 따라 닿기까지 {{too_fast.arc.0|.3f}}~{{too_fast.arc.1|.3f}} m이고, 멈춤 거리는 {{too_fast.stop.0|.3f}}~{{too_fast.stop.1|.3f}} m이기 때문입니다.</li>
-  <li>1.5초를 다 간 뒤에 멈추기 시작하면 {{too_fast.n}}개 중 {{too_fast.brake_at_end_hits}}개가 기둥에 닿습니다. 이 장면에서 39줄은 "1.5초를 간 뒤에도 설 수 있나"에 가깝게 일합니다. 다만 길을 따라 잰 거리 대신 가장 가까운 거리를 쓰므로 그보다 조금 엄합니다.</li>
+  <li>1.5초를 다 간 뒤에 멈추기 시작하면 {{too_fast.n}}개 중 {{too_fast.brake_at_end_hits}}개가 기둥에 닿습니다. 이 장면에서 40줄은 "1.5초를 간 뒤에도 설 수 있나"에 가깝게 일합니다. 다만 길을 따라 잰 거리 대신 가장 가까운 거리를 쓰므로 그보다 조금 엄합니다.</li>
 </ul>
 <p>위젯의 띠가 이 규칙을 그림으로 보여 줍니다. 기둥 둘레를 원으로 보면 "여유 ≥ v²/2a"는 "궤적이 기둥 중심에서 늘 {{scene.inflated_r|.2f}} + v²/2a 이상 떨어져 지나간다"와 같습니다. {{scene.inflated_r|.2f}}는 기둥 반지름 {{scene.pillar_r|.2f}}와 몸 반지름 {{params.body_r|.1f}}의 합입니다. 빠른 후보일수록 띠가 넓어서 더 멀리 비켜야 남습니다. 예를 들어 후보 {{cand:named.v433}}의 여유는 {{p81.cand.4.d|.3f}} m라서 멈출 수 있는 속도가 {{p81.cand.4.v_allow|.3f}} m/s이고, v가 그보다 빨라 가까움으로 버려집니다. 지금 속도 그대로인 {{cand:named.current}}도 여유 {{p81.cand.52.d|.3f}} m, 멈출 수 있는 속도 {{p81.cand.52.v_allow|.3f}} m/s라서 버려집니다.</p>
 

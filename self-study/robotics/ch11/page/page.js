@@ -30,17 +30,18 @@
   const OUT_LABEL = '검증된 실행 결과 (2026-12-02, 이 컴퓨터에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)';
   const NO_OUT = '다른 예제가 불러 쓰는 도우미 모듈이라 혼자 돌리면 아무것도 찍지 않습니다.';
 
-  /* The one function that renders a code block. el carries data-file = path relative to R/en. */
+  /* The one function that renders a code block. el carries data-file = path relative to R/en. A file of the
+     supplement class (R/en/slam12) brings its own name, origin, output label and no-output text. */
   function renderCodeBlock(el) {
     const file = el.dataset.file, item = CODE[file];
     if (!item) { el.textContent = '코드 파일을 찾지 못했습니다: ' + file; return; }
-    const name = file.split('/').slice(1).join('/');
+    const name = item.name || file.split('/').slice(1).join('/');
     const gloss = item.glossary.length
       ? `<div class="tbl"><table class="gloss"><caption>이 파일의 이름 대응 (수업 판의 한국어 이름 → 여기의 영어 이름)</caption>
           <thead><tr><th>수업 판 (한국어)</th><th>여기 (영어)</th></tr></thead><tbody>${item.glossary.map((i) => GLOSSARY[i]).map(([ko, en]) =>
             `<tr><td>${esc(ko)}</td><td>${en.map((n) => `<code>${esc(n)}</code>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
       : '';
-    const origin = '<span>수업 판(강의 저장소 src/11-slam)의 영문판</span>' +
+    const origin = `<span>${esc(item.origin || '수업 판(강의 저장소 src/11-slam)의 영문판')}</span>` +
       (item.upstream ? `<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>` : '');
     const details = document.createElement('details');
     details.innerHTML =
@@ -54,8 +55,8 @@
     run.className = 'run';
     const note = item.note ? `<div class="out-note">${esc(item.note)}</div>` : '';
     run.innerHTML = item.output
-      ? `<div class="out-label">${esc(OUT_LABEL)}</div>${note}<pre class="out">${esc(item.output)}</pre>`
-      : `<div class="out-label">${esc(NO_OUT)}</div>${note}`;
+      ? `<div class="out-label">${esc(item.outLabel || OUT_LABEL)}</div>${note}<pre class="out">${esc(item.output)}</pre>`
+      : `<div class="out-label">${esc(item.noOut || NO_OUT)}</div>${note}`;
     el.replaceChildren(details, run);
   }
   window.renderCodeBlock = renderCodeBlock;

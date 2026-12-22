@@ -1,0 +1,82 @@
+same       u_wall_scene           START, GOAL, WALLS, SENSING_RANGE, PERIOD, GAIN  ->  tuple[6]
+same       u_wall_scene           distance_to_wall(300 points)  ->  list[300]
+same       u_wall_scene           decide(300 points)  ->  list[300]
+same       u_wall_scene           run_rules()  ->  array(601, 2) float64
+same       u_wall_scene           run_rules(n_steps=50) by keyword  ->  array(51, 2) float64
+same       potential_field        ATTRACTIVE_GAIN, REPULSIVE_GAIN, REPULSIVE_RANGE  ->  tuple[3]
+same       potential_field        potential(305 points, 5 on or near a wall)  ->  list[305]
+same       potential_field        negative_gradient(305 points)  ->  list[305]
+same       map_prep               ROBOT_RADIUS  ->  0.2
+same       map_prep               blocked_cells()  ->  array(220, 180) bool
+same       map_prep               inflate(blocked, 0.2)  ->  array(220, 180) bool
+same       map_prep               inflate(blocked, 0.35)  ->  array(220, 180) bool
+same       map_prep               inflate(blocked=..., radius=0.1) by keyword  ->  array(220, 180) bool
+same       map_prep               point_to_cell(50 points)  ->  list[50]
+same       map_prep               cells_to_points(40 cells)  ->  array(40, 2) float64
+same       grid_search            NEIGHBORS  ->  list[8]
+same       grid_search            octile(100 pairs)  ->  list[100]
+same       grid_search            manhattan(100 pairs)  ->  list[100]
+same       grid_search            passable_neighbors(random 40x30 map, 60 cells)  ->  list[60]
+same       grid_search            search(random map, (0, 0), (39, 29), 'BFS')  ->  tuple[2]
+same       grid_search            search(random map, (0, 0), (39, 29), 'Dijkstra')  ->  tuple[2]
+same       grid_search            search(random map, (0, 0), (39, 29), 'A*')  ->  tuple[2]
+same       grid_search            search(..., 'A*', manhattan, 2.0)  ->  tuple[2]
+same       grid_search            search by keyword (method, heuristic, weight)  ->  tuple[2]
+same       grid_search            search(goal=None, 'Dijkstra'): cost array and expanded cells  ->  tuple[2]
+same       grid_search            search with no way through: ([], expanded)  ->  tuple[2]
+same       grid_search            search(room map of chapter 11, A*): path  ->  list[142]
+same       grid_search            path_length(path, 0.05)  ->  7.9819805153394645
+same       grid_search            path_length(path=..., resolution=0.05) by keyword  ->  7.9819805153394645
+same       arm_cspace             LINK_RADIUS, OBSTACLES, Q_MIN, Q_MAX  ->  tuple[4]
+same       arm_cspace             joint_points(400 poses at once)  ->  tuple[2]
+same       arm_cspace             segment_distance(200 segments and points)  ->  array(200,) float64
+same       arm_cspace             segment_distance(a, b, point=...) by keyword  ->  array(200,) float64
+same       arm_cspace             clearance(400 poses at once)  ->  array(400,) float64
+same       arm_cspace             in_collision(100 poses)  ->  list[100]
+same       arm_cspace             segment_in_collision(200 pairs)  ->  list[200]
+same       arm_cspace             segment_in_collision(..., resolution=0.05) by keyword  ->  list[100]
+same       arm_cspace             joint_space_map()  ->  array(181, 181) bool
+same       arm_cspace             joint_space_map(step_deg=5) by keyword  ->  array(73, 73) bool
+same       sampling_planners      path_length(400 points)  ->  1286.4019293750844
+same       sampling_planners      reconstruct_path(points, parent, 4)  ->  array(4, 2) float64
+same       sampling_planners      subtree(parent, 1)  ->  list[4]
+same       sampling_planners      PRM(seed 5, n_samples=80, n_neighbors=6) by keyword  ->  tuple[3]
+same       sampling_planners      PRM(seed 5, n_samples=3): no path (None)  ->  tuple[3]
+same       sampling_planners      RRT(seed 7): path, tree points, parents, iterations  ->  tuple[4]
+same       sampling_planners      RRT(seed 7, step=0.3, goal_bias=0.2, max_iter=2000) by keyword  ->  tuple[4]
+same       sampling_planners      RRT(seed 7, max_iter=20): no path (None)  ->  tuple[4]
+same       sampling_planners      RRT(seed 7, max_iter=600, star=True, radius=0.6): RRT* with its history  ->  tuple[4]
+same       sampling_planners      RRT(seed 7, max_iter=30, star=True): RRT* without a path (None)  ->  tuple[4]
+same       sampling_planners      shortcut(RRT path, seed 1)  ->  array(5, 2) float64
+same       sampling_planners      shortcut(..., attempts=15) by keyword  ->  array(14, 2) float64
+same       time_parameterization  trapezoidal_profile(2.0, 1.0, 2.0): time and distance_at(301 times)  ->  tuple[2]
+same       time_parameterization  trapezoidal_profile(0.3, 1.0, 2.0): time and distance_at(301 times)  ->  tuple[2]
+same       time_parameterization  trapezoidal_profile(0.5, 1.0, 2.0): time and distance_at(301 times)  ->  tuple[2]
+same       time_parameterization  trapezoidal_profile by keyword  ->  tuple[2]
+same       time_parameterization  spline(shortened path)  ->  array(2000, 2) float64
+same       time_parameterization  spline(waypoints=..., count=50) by keyword  ->  array(50, 2) float64
+same       time_parameterization  safe_spline(collides twice, then free): curve and 2 rounds  ->  tuple[2]
+same       time_parameterization  safe_spline(never collides): 0 rounds  ->  tuple[2]
+same       time_parameterization  safe_spline(always collides, max_rounds=3): RuntimeError  ->  'RuntimeError'
+same       time_parameterization  stop_and_go_trajectory: time and pose(400 times)  ->  tuple[2]
+same       time_parameterization  stop_and_go_trajectory by keyword  ->  tuple[2]
+same       lab_scene              LINK_LENGTHS, ARM_HEIGHT, PILLARS, JOINT_LIMITS, START_POSE, GOAL_POSE  ->  tuple[6]
+same       lab_scene              XML() after renaming the model, texture and material  ->  '\n<mujoco model="3-joint arm between pi
+same       lab_scene              XML(kp=200)  ->  '\n<mujoco model="3-joint arm between pi
+same       lab_scene              CollisionChecker(): margin, pairs  ->  tuple[2]
+same       lab_scene              compiled model: sizes, geoms, joint ranges, actuator gains  ->  tuple[8]
+same       lab_scene              names of bodies, joints, geoms, sites, cameras, actuators  ->  list[6]
+same       lab_scene              distance(120 poses)  ->  list[120]
+same       lab_scene              in_collision(120 poses)  ->  list[120]
+same       lab_scene              segment_in_collision(60 pairs)  ->  list[60]
+same       lab_scene              segment_in_collision(..., resolution=0.1) by keyword  ->  list[40]
+same       lab_scene              n_checks after the calls above  ->  3729
+same       lab_scene              CollisionChecker(margin=0.0) by keyword: in_collision(40 poses)  ->  list[40]
+same       lab_planner            V_MAX, A_MAX  ->  tuple[2]
+same       lab_planner            plan(): info, time, pose(200 times)  ->  tuple[3]
+same       lab_planner            plan(seed=3): info, time, pose(200 times)  ->  tuple[3]
+same       lab_planner            plan(seed=1, margin=0.02): info, time, pose(200 times)  ->  tuple[3]
+same       execution_tools        execute(planned pose, duration=1.5): six arrays of 750 steps  ->  dict[6]
+same       execution_tools        execute(goal at once, 0.4): six arrays, with contacts  ->  dict[6]
+same       execution_tools        steps in contact with a pillar in that run  ->  5
+81 of 81 items the same

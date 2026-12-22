@@ -22,8 +22,18 @@ Adapted from R/ch8/page/build.py. Differences:
 - The session line of the notes is "교안: <deck>. 수업일: <record>": the record is shown under the heading.
 - REPLACE rewrites the sentences of the notes that speak about the notes or their working files, and the build
   stops when such a word is left on the page (LEFTOVER).
+- The notes section "## 12/11 보충 수업: SLAM 12교시 (...)" (added 2026-12-15, stage ch11:slam12 of the run codex-1214)
+  becomes one page section after session 13: the supplement class of 2026-12-11 with the decks slam12a and slam12b
+  ("1일차 교안 N쪽", "2일차 교안 N쪽") and the English code of R/en/slam12. A line "코드: `c01_wall_offset.py`" in it
+  places the code block of that file (path inside R/en/slam12/build-src/vol3/v3c11); its name table comes from
+  slam12_names.json (written by gen_slam12_names.py). The book examples and helper modules of that folder are the
+  files of R/en/11-slam and R/en/08-kalman (checked byte for byte), so the part links to their blocks on this page and
+  on the chapter-8 page instead of showing them twice.
+- "[text](#id)" links inside the page; "[text](<site address>#ch8/<id>)" links into the chapter-8 page of the site
+  (the site build rewrites the address; this build checks the id against R/ch8/page/kalman.html).
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -45,6 +55,50 @@ GLOSSARY_HEAD = ["한국어", "영어", "쓰인 곳", "비고"]
 GLOSSARY_SECTION = re.compile(r"^## 11장", re.MULTILINE)
 DECK = "slampid"        # the deck the notes cite as "교안 N쪽"
 DECK_DATA = SP / "decks" / "data" / f"{DECK}.json"
+# The supplement class of 2026-12-11 (notes section SLAM12_H2): its decks, English code, outputs and name tables
+SLAM12_H2 = "12/11 보충 수업: SLAM 12교시"
+SLAM12_DECKS = {"1": "slam12a", "2": "slam12b"}       # "1일차 교안 N쪽" and "2일차 교안 N쪽"
+DECK_PAGES = {"slampid": 84, "slam12a": 45, "slam12b": 48}   # page counts (checked against SP/decks/data when there)
+SLAM12 = EN / "slam12"
+SLAM12_SRC = SLAM12 / "build-src" / "vol3" / "v3c11"
+SLAM12_V3C08 = SLAM12 / "build-src" / "vol3" / "v3c08"
+SLAM12_OUTS = SLAM12 / "outputs"
+SLAM12_NAMES = HERE / "slam12_names.json"
+SLAM12_UPSTREAM = re.compile(r"English rewrite of (src/SLAM12_수업자료/\S+) \(course repository, untracked")
+SLAM12_ROLE = {
+    "ros/make_drive_log.py": "12교시 · 호스트에서 주행 기록 만들기",
+    "ros/replay_node.py": "12교시 · 컨테이너 안의 ROS 2 노드",
+    "ros/run_mapping.sh": "12교시 · 컨테이너에서 도는 셸 스크립트",
+    "ros/slam_params.yaml": "12교시 · slam_toolbox 설정 파일",
+    "ros/Dockerfile.slam": "12교시 · Docker 이미지 정의",
+    "ros/compare_maps.py": "12교시 · 호스트에서 지도 견주기",
+}
+SLAM12_OUTPUT = {"ros/make_drive_log.py": "make_drive_log.txt", "ros/run_mapping.sh": "run_mapping.txt",
+                 "ros/compare_maps.py": "compare_maps.txt"}          # c01 to c11: outputs/<stem>.txt
+SLAM12_OUT_LABEL = "검증된 실행 결과 (2026-12-15, 이 컴퓨터에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)"
+SLAM12_OUT_LABEL_DOCKER = ("검증된 실행 결과 (2026-12-15, WSL의 Docker 컨테이너에서 영문판을 실행. 숫자와 저장된 지도는 "
+                           "수업 판과 같습니다)")
+SLAM12_NOTE = {
+    "ros/run_mapping.sh": "이 스크립트는 지도를 저장한 뒤 스스로 끝나지 않았습니다. 지도 저장이 끝나고 30초 뒤에 컨테이너를 "
+                          "멈췄습니다(docker stop). 그래서 마지막 줄이 찍었어야 할 파일 이름 두 개가 없고, 위 두 줄은 재생 "
+                          "노드가 찍은 것입니다.",
+}
+SLAM12_NO_OUT = {
+    "ros/replay_node.py": "컨테이너 안에서 run_mapping.sh가 띄우는 노드라 혼자 돌리지 않습니다. 이 노드가 찍은 두 줄은 "
+                          "run_mapping.sh의 출력에 있습니다.",
+    "ros/slam_params.yaml": "slam_toolbox가 읽는 설정 파일이라 실행 결과가 없습니다.",
+    "ros/Dockerfile.slam": "12교시의 이미지를 만드는 파일이라 실행 결과가 없습니다. 이 컴퓨터에서는 수업 판으로 이미지를 만들었고"
+                           "(2026-12-14, WSL의 Docker), 영문판으로 다시 빌드한 이미지가 그것과 같았습니다.",
+}
+SLAM12_H3_WORDS = {
+    "이 보충 수업": "about",
+    "이 컴퓨터에서 돌린 것": "run",
+    "교안과 다른 곳": "diff",
+    "함께 저장된 읽을거리": "reading",
+}
+CODE_LINE = re.compile(r"^코드: (`[^`]+`(?:, `[^`]+`)*)$")
+SITE = "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a"   # the site's address (site/pages.json)
+SITE_PAGES = {"ch8": R / "ch8" / "page" / "kalman.html"}    # pages the notes link into: key -> built page (its ids)
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?")
 
 # Korean file names used in the notes headings -> English file (path inside R/en/11-slam)
@@ -76,7 +130,11 @@ FIG_CAPTIONS = {
     "mcl.png": "입자 2000개의 0, 1, 3, 12걸음 모습입니다. 별이 참 위치입니다.",
     "posegraph_tiny.png": "네모 한 바퀴의 참 궤적, 오도메트리만 이은 궤적, 루프 간선, 그래프를 편 뒤의 궤적입니다.",
     "slam_maps.png": "바퀴 오도메트리, 스캔 정합, 루프 닫기 후의 포즈로 만든 점유 격자 지도와 궤적입니다.",
+    "map_comparison.png": "12교시의 두 지도입니다. 왼쪽은 바퀴 오도메트리 포즈만으로 쌓은 점유 격자와 그 궤적(빨강), 오른쪽은 "
+                          "컨테이너의 slam_toolbox가 그려 저장한 지도와 참 궤적(초록)입니다. 검정이 찬칸, 흰색이 빈칸, "
+                          "회색이 모름입니다.",
 }
+FIG_DIR = {"map_comparison.png": SLAM12_OUTS}       # figures that are not in R/en/11-slam/outputs
 FIG_NAMED_BY = {"room.png": "`room.png`로 저장합니다"}
 FIG_SUFFIX = " 영문판을 이 컴퓨터에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
 FIG_NO_TEXT = {"room.png"}          # a rendered picture without any lettering
@@ -157,25 +215,31 @@ def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-SLIDE_REF = re.compile(r"교안 ((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽")
+SLIDE_REF = re.compile(r"(?:(?<!\d)([12])일차 )?교안 ((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽")
 SECTION_ZERO = re.compile(r"(?<![\d.])0절")
 DOI = re.compile(r'doi:(10\.\d{4,9}/[^\s<>"]+)')
 BARE_URL = re.compile(r'(?<!href=")(?<!">)https?://[^\s<>"]+')
-DECK_REFS = []          # every slide page referenced (checked against the deck length)
+DECK_REFS = []          # every slide referenced as (deck, page) (checked against the deck length)
 LINKS = []              # every outside address linked
 
 
 def slide_refs(text: str) -> str:
     """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '교안 3~15쪽' -> '교안 <3쪽>~15쪽', where <n쪽> is the span the site kit
-    turns into a link to slide n of the deck (the link text must name its page, so a list or range is split)."""
-    def item(part: str) -> str:
-        first, _, last = part.partition("~")
-        DECK_REFS.append(int(first))
-        if last:
-            DECK_REFS.append(int(last))
-        span = f'<span class="lab-deck-ref" data-deck="{DECK}" data-deck-page="{int(first)}">{first}쪽</span>'
-        return span + (f"~{last}쪽" if last else "")
-    return SLIDE_REF.sub(lambda m: "교안 " + ", ".join(item(p) for p in m.group(1).split(", ")), text)
+    turns into a link to slide n of the deck (the link text must name its page, so a list or range is split).
+    '교안' alone is the deck slampid; '1일차 교안' and '2일차 교안' are the supplement decks slam12a and slam12b."""
+    def refs(m) -> str:
+        deck = SLAM12_DECKS[m.group(1)] if m.group(1) else DECK
+
+        def item(part: str) -> str:
+            first, _, last = part.partition("~")
+            DECK_REFS.append((deck, int(first)))
+            if last:
+                DECK_REFS.append((deck, int(last)))
+            span = f'<span class="lab-deck-ref" data-deck="{deck}" data-deck-page="{int(first)}">{first}쪽</span>'
+            return span + (f"~{last}쪽" if last else "")
+        lead = f"{m.group(1)}일차 교안 " if m.group(1) else "교안 "
+        return lead + ", ".join(item(p) for p in m.group(2).split(", "))
+    return SLIDE_REF.sub(refs, text)
 
 
 def trim_address(address: str) -> tuple[str, str]:
@@ -216,6 +280,7 @@ def inline(text: str) -> str:
     text = re.sub(r"\$\$(.+?)\$\$", lambda m: stash("\\[" + esc(m.group(1)) + "\\]"), text)
     text = re.sub(r"\$([^$\n]+?)\$", lambda m: stash("\\(" + esc(m.group(1)) + "\\)"), text)
     text = esc(text)
+    text = re.sub(r"\[([^\]]+)\]\(#([\w.-]+)\)", r'<a href="#\2">\1</a>', text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
     text = outside_links(text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
@@ -270,7 +335,7 @@ def figure(name: str) -> str:
     # width and height let the browser keep the picture's place before the lazy image arrives; without them a jump
     # from the contents list stops far short of its section (1,825 px at 1280 px), because the figures on the way
     # load and push the text down while the page is still scrolling
-    width, height = png_size(OUTS / name)
+    width, height = png_size(FIG_DIR.get(name, OUTS) / name)
     return (f'<figure class="fig"><img src="{{{{IMG:{name}}}}}" alt="{esc(FIG_CAPTIONS[name])}" width="{width}" height="{height}" loading="lazy">'
             f'<figcaption><code>{esc(name)}</code> {esc(cap)}</figcaption></figure>')
 
@@ -291,6 +356,19 @@ class Page:
         self.figs = []           # figures placed
         self.checked = []        # (example, number count) of the Korean output blocks compared with English output
         self.h3_ids = set()
+        self.shown12 = []        # files of R/en/slam12 (paths inside build-src/vol3/v3c11) shown, in order
+
+    def slam12_code(self, files) -> str:
+        """Code blocks of the supplement class's own files (c01 to c11 and ros/)."""
+        html = []
+        for f in files:
+            if not (SLAM12_SRC / f).is_file() or not re.match(r"(c\d\d_\w+\.py|ros/[\w.]+)$", f):
+                sys.exit(f"build.py: a '코드:' line names {f!r}, which is not a file of the class's own in R/en/slam12")
+            if f in self.shown12:
+                sys.exit(f"build.py: a '코드:' line names {f!r} a second time")
+            self.shown12.append(f)
+            html.append(f'<div class="code" id="code-slam12-{f.replace("/", "-")}" data-file="{slam12_key(f)}"></div>')
+        return "\n".join(html)
 
     def code_blocks(self, files) -> str:
         html = []
@@ -571,6 +649,67 @@ def simple_section(page: Page, sid: str, short: str, num: str, title: str, body,
     return "\n".join(h for h in html if h)
 
 
+def slam12_key(f: str) -> str:
+    """The data-file key of a file of R/en/slam12/build-src/vol3/v3c11 (a path relative to R/en)."""
+    return f"slam12/build-src/vol3/v3c11/{f}"
+
+
+def slam12_blocks(page: Page, lines) -> str:
+    """page.blocks() with the lines "코드: `file`, ..." (outside code fences) replaced by those code blocks."""
+    out, chunk, fence = [], [], False
+    for line in lines:
+        if line.strip().startswith("```"):
+            fence = not fence
+        m = None if fence or line.startswith(" ") else CODE_LINE.match(line.strip())
+        if m:
+            out.append(page.blocks(chunk))
+            out.append(page.slam12_code(re.findall(r"`([^`]+)`", m.group(1))))
+            chunk = []
+        else:
+            chunk.append(line)
+    out.append(page.blocks(chunk))
+    return "\n".join(x for x in out if x)
+
+
+def slam12_section(page: Page, title: str, body) -> str:
+    """The part on the supplement class of 2026-12-11: id slam12, one h3 per period (slam12-<n>) and a few more."""
+    m = re.match(re.escape(SLAM12_H2) + r" \((.*)\)$", title)
+    if not m:
+        sys.exit(f"build.py: the supplement heading must be '{SLAM12_H2} (<where>)': {title!r}")
+    subs = split_h(body, "###")
+    intro = subs[0][1]
+    found = [SESSION_LINE.match(ln.strip()) for ln in intro]
+    found = [f for f in found if f]
+    if len(found) != 1:
+        sys.exit("build.py: the supplement section needs one line '교안: ... 수업일: ...' in notes.md")
+    intro = [ln for ln in intro if not SESSION_LINE.match(ln.strip())]
+    html = ['<section class="chapter">',
+            f'<h2 id="slam12" data-short="12/11 보충 SLAM 12교시"><span class="num">보충</span>{esc(SLAM12_H2)}</h2>',
+            f'<p class="where">{inline(m.group(1))}</p>',
+            f'<p class="date"><span class="date-k">수업일</span><span>{inline(found[0].group(2))}</span></p>',
+            slam12_blocks(page, intro)]
+    periods = []
+    for head, lines in subs[1:]:
+        pm = re.match(r"(\d+)교시: ", head)
+        if pm:
+            hid = f"slam12-{int(pm.group(1))}"
+            periods.append(int(pm.group(1)))
+        else:
+            word = next((w for key, w in SLAM12_H3_WORDS.items() if head.startswith(key)), None)
+            if word is None:
+                sys.exit(f"build.py: no id rule for the supplement heading {head!r} (add it to SLAM12_H3_WORDS)")
+            hid = f"slam12-{word}"
+        if hid in page.h3_ids:
+            sys.exit(f"build.py: the supplement heading id {hid} is used twice")
+        page.h3_ids.add(hid)
+        html.append(f'<h3 id="{hid}">{inline(head)}</h3>')
+        html.append(slam12_blocks(page, lines))
+    if periods != list(range(1, 13)):
+        sys.exit(f"build.py: the supplement section needs the periods 1 to 12 in order as '### N교시: ...', found {periods}")
+    html.append("</section>")
+    return "\n".join(h for h in html if h)
+
+
 def notes_text() -> str:
     text = read(NOTES)
     for old, new, count in REPLACE:
@@ -604,6 +743,8 @@ def notes_html(page: Page) -> str:
             continue
         if h.startswith("용어집"):
             out.append(simple_section(page, "terms", "용어집", "용어", "용어집", body))
+        elif h.startswith(SLAM12_H2):
+            out.append(slam12_section(page, h, body))
         else:
             sys.exit(f"build.py: unhandled notes section {h!r}")
     q = next(h for h in sections if h == "스스로 점검 문제")
@@ -668,7 +809,96 @@ def glossary_for(fname: str, source: str, rows):
     return picked
 
 
-def code_data(files):
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def slam12_file_rows():
+    """Rows of the file-name table of the glossary's slam12 section: (korean, [english names], where used)."""
+    text = read(GLOSSARY_FILE)
+    start = text.find("\n## SLAM 12교시 수업자료 (slam12)")
+    part = text[start:text.find("\n## ", start + 5)] if start >= 0 else ""
+    head = part.find("### 파일 (slam12)")
+    if head < 0:
+        sys.exit("build.py: en/glossary.md has no table '### 파일 (slam12)'")
+    rows = []
+    for line in part[head:].split("\n### ", 2)[0].splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) == 4 and cells[0] not in ("한국어", "---"):
+            rows.append((cells[0], re.findall(r"`([^`]+)`", cells[1]), cells[2]))
+    return rows
+
+
+def slam12_code_data(files, code, blocks, gloss_rows, problems) -> None:
+    """Entries of the code data for the supplement class's own files (see Page.slam12_code)."""
+    if not SLAM12_NAMES.is_file():
+        sys.exit("build.py: slam12_names.json is missing; run gen_slam12_names.py")
+    names = json.loads(read(SLAM12_NAMES))["files"]
+    file_rows = slam12_file_rows()
+    for f in files:
+        p = SLAM12_SRC / f
+        source = read(p).rstrip("\n")
+        m = SLAM12_UPSTREAM.search("\n".join(source.split("\n")[:2]))
+        if not m:
+            problems.append(f"no 'English rewrite of src/SLAM12_수업자료/...' line in slam12 {f}")
+            continue
+        token = f[:3] if re.match(r"c\d\d_", f) else Path(f).stem
+        pairs = [[ko, en] for ko, en, where in file_rows if en and re.search(r"(?<![\w/])" + re.escape(token) + r"(?![\w])", where)]
+        if f.endswith(".py"):
+            entry = names.get(f)
+            if entry is None or entry["english_sha256"] != sha256(p):
+                problems.append(f"slam12_names.json is not up to date for {f}; run gen_slam12_names.py")
+                continue
+            pairs = entry["names"] + pairs
+        out_name = SLAM12_OUTPUT.get(f, f"{p.stem}.txt" if f.startswith("c") else "")
+        output = ""
+        if out_name:
+            if not (SLAM12_OUTS / out_name).is_file():
+                problems.append(f"no output file {out_name} for slam12 {f}")
+                continue
+            output = read(SLAM12_OUTS / out_name).rstrip("\n")
+        elif f not in SLAM12_NO_OUT:
+            problems.append(f"slam12 {f} has neither an output nor a SLAM12_NO_OUT text")
+        period = int(f[1:3]) if f.startswith("c") else 12
+        key = slam12_key(f)
+        code[key] = {
+            "upstream": "",
+            "kind": "run" if output else "file",
+            "role": SLAM12_ROLE.get(f, f"{period}교시 직접 실행"),
+            "saves": ", ".join(dict.fromkeys(re.findall(r'savefig\(\s*[\w.]*\s*/?\s*["\']([^"\'{}]+\.png)', source))),
+            "note": SLAM12_NOTE.get(f, ""),
+            "glossary": [],
+            "name": f,
+            "origin": f"수업 판 {m.group(1)}(강의 저장소에 커밋되지 않은 폴더)의 영문판",
+            "outLabel": SLAM12_OUT_LABEL_DOCKER if f == "ros/run_mapping.sh" else SLAM12_OUT_LABEL,
+            "noOut": SLAM12_NO_OUT.get(f, ""),
+        }
+        for pair in pairs:
+            if pair not in gloss_rows:
+                gloss_rows.append(pair)
+            code[key]["glossary"].append(gloss_rows.index(pair))
+        for k, text in (("src", source), ("out", output)):
+            if "</script" in text.lower():
+                sys.exit(f"build.py: slam12 {f} contains </script")
+            if text:
+                blocks.append(f'<script type="text/plain" data-code-{k}="{key}">\n{text}\n</script>')
+
+
+def slam12_checks(shown12) -> None:
+    """Every file of the class's own is on the page; the book examples and helper modules of the class folder are the
+    files of R/en/11-slam and R/en/08-kalman, byte for byte (the page shows those once)."""
+    own = sorted([q.name for q in SLAM12_SRC.glob("c*.py")] + [f"ros/{q.name}" for q in (SLAM12_SRC / "ros").iterdir() if q.is_file()])
+    missing = [f for f in own if f not in shown12]
+    if missing:
+        sys.exit("build.py: files of the supplement class without a code block on the page: " + ", ".join(missing))
+    pairs = [(q, EN / CH / q.name) for q in SLAM12_SRC.glob("*.py") if not re.match(r"c\d\d_", q.name)]
+    pairs += [(q, EN / "08-kalman" / q.name) for q in SLAM12_V3C08.glob("*.py")]
+    differ = [q.name for q, other in pairs if not other.is_file() or q.read_bytes() != other.read_bytes()]
+    if differ or len(pairs) != 30:
+        sys.exit(f"build.py: {len(pairs)} imported files in R/en/slam12 (want 30); not the same as in 11-slam or 08-kalman: {differ}")
+
+
+def code_data(files, shown12=()):
     rows, gloss_source = parse_glossary()
     code, blocks, problems = {}, [], []
     gloss_rows = []          # the name pairs used by any file, stored once; each file keeps indices into this list
@@ -708,6 +938,7 @@ def code_data(files):
                 sys.exit(f"build.py: {f} contains </script")
             if text:
                 blocks.append(f'<script type="text/plain" data-code-{k}="{CH}/{f}">\n{text}\n</script>')
+    slam12_code_data(shown12, code, blocks, gloss_rows, problems)
     if problems:
         sys.exit("build.py: " + "; ".join(problems))
     missing_notes = [f for f in OUT_NOTE if f not in files]
@@ -745,7 +976,7 @@ def embed_images(html: str) -> str:
 
     def link(m):
         name = m.group(1)
-        p = OUTS / name
+        p = FIG_DIR.get(name, OUTS) / name
         if not p.is_file():
             sys.exit(f"build.py: missing figure {name}")
         (img / name).write_bytes(p.read_bytes())
@@ -770,10 +1001,20 @@ def check_links(content: str) -> None:
     dead = sorted({h for h in re.findall(r'<a href="#([^"]+)"', content) if h not in set(ids)})
     if dead:
         sys.exit(f"build.py: in-page links without a target: {dead}")
-    pages = json.loads(read(DECK_DATA))["page_count"] if DECK_DATA.is_file() else 84
-    bad = sorted({p for p in DECK_REFS if not 1 <= p <= pages})
-    if bad:
-        sys.exit(f"build.py: slide references outside the {pages}-page deck: {bad}")
+    for deck in sorted({d for d, _ in DECK_REFS}):
+        data = SP / "decks" / "data" / f"{deck}.json"
+        pages = DECK_PAGES[deck]
+        if data.is_file() and json.loads(read(data))["page_count"] != pages:
+            sys.exit(f"build.py: SP/decks/data/{deck}.json has another page count than {pages}")
+        bad = sorted({p for d, p in DECK_REFS if d == deck and not 1 <= p <= pages})
+        if bad:
+            sys.exit(f"build.py: slide references outside the {pages}-page deck {deck}: {bad}")
+    for key, anchor in re.findall(r'<a href="' + re.escape(SITE) + r'#(\w+)/([^"]+)"', content):
+        if key not in SITE_PAGES or anchor not in set(re.findall(r'\sid="([^"]+)"', read(SITE_PAGES[key]))):
+            sys.exit(f"build.py: link to the site page {key} with an anchor it does not have: #{key}/{anchor}")
+    other = [u for u in re.findall(r'<a href="(' + re.escape(SITE) + r'[^"]*)"', content) if not re.search(r"#\w+/.", u)]
+    if other:
+        sys.exit(f"build.py: links to the site without a page key and an anchor: {other}")
     spans = re.findall(r'<span class="lab-deck-ref" data-deck="[^"]+" data-deck-page="(\d+)">([^<]*)</span>', content)
     wrong = [(p, t) for p, t in spans if f"{p}쪽" not in t]
     if wrong:
@@ -790,9 +1031,10 @@ def main():
     intro = slide_refs(read(HERE / "content" / "00-intro.html"))     # "교안 N쪽" in the opening links like the rest
     content = intro + "\n" + notes_html(page)
     all_on_page(page.shown)
+    slam12_checks(page.shown12)
     content = embed_images(content)
     check_links(content)
-    data, text_blocks, gloss_source, gloss_count = code_data(page.shown)
+    data, text_blocks, gloss_source, gloss_count = code_data(page.shown, page.shown12)
     page_html = read(HERE / "page.template.html")
     css = web_lines(read(HERE / "style.css"), "style.css")
     for key, value in (("{{CSS}}", css), ("{{CONTENT}}", content), ("{{CODE_DATA}}", data),
@@ -809,10 +1051,14 @@ def main():
     OUT.write_text(page_html, encoding="utf-8", newline="\n")
     widgets = re.findall(r'data-widget="([^"]+)"', content)
     refs = content.count('<span class="lab-deck-ref"')
-    print(f"wrote {OUT.name}: {len(page_html.encode('utf-8')):,} bytes, {len(page.shown)} code files, "
+    print(f"wrote {OUT.name}: {len(page_html.encode('utf-8')):,} bytes, {len(page.shown)} code files "
+          f"and {len(page.shown12)} of the supplement class, "
           f"{len(widgets)} widget places ({', '.join(widgets)}), {len(page.figs)} figures, {refs} slide references, "
           f"{len(LINKS)} outside links from the notes")
     print(f"outputs compared with the notes: {len(page.checked)} examples, {sum(n for _, n in page.checked)} numbers")
+    site_links = len(re.findall(r'<a href="' + re.escape(SITE) + "#", content))
+    decks = {d: sum(1 for x, _ in DECK_REFS if x == d) for d in sorted({d for d, _ in DECK_REFS})}
+    print(f"slide references by deck: {decks}; links into other site pages: {site_links}")
     print(f"name tables: {gloss_count} pairs used, read from {gloss_source}")
 
 

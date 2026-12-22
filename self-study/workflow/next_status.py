@@ -144,6 +144,11 @@ def status() -> str:
     idle = (time.time() - newest_change([journal.parent] + ([output] if output else []))) / 60
     text = output.read_text(encoding="utf-8", errors="replace") if output and output.exists() else ""
     ended = '"totalTokens"' in text
+    if state.get("handed_over"):
+        return f"HOLD: {state['handed_over']}; {summary}"
+    if not text and state.get("stages") and all(key in done for key in state["stages"]):
+        # The scratchpad with the launches' output files is cleaned now and then (seen 2026-12-22); the journal is not.
+        return f"DONE: every stage has a result (the launch's output file is gone); {summary}"
     if "RUN_STATE_COMPLETE" in text:
         return f"DONE: {summary}"
     if "RUN_STATE_HELD" in text:

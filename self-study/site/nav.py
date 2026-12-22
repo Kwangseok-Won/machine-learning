@@ -3,7 +3,9 @@ site notes and the script that keeps the bar on a page that replaces its own bod
 
 Every page of the site carries the same bar: the site's name (a link to the main page), the current page, and a
 "page list" toggle that opens the other pages grouped as in pages.json. Pages that have not joined the site yet
-are marked and open at their standalone url in a new tab. Nothing here loads an external script.
+are marked and open at their standalone url in a new tab. Nothing here loads an external script; the common script
+of a page in the site also carries the starter of the hover previews (preview.py), which loads preview.js and,
+through it, Floating UI from cdn.jsdelivr.net on first need.
 
 Used by build_site.py. python nav.py <key> prints the bar of one page (for a quick look).
 Korean words the learner reads are in WORDS; everything else is English.
@@ -14,6 +16,8 @@ from __future__ import annotations
 import html
 import json
 import sys
+
+import preview
 
 THEME_KEY = "robot-site-theme"   # localStorage key the main page writes and sub-pages read
 WORDS = {
@@ -819,7 +823,9 @@ _SCRIPT = r"""
 
 
 def script(key: str, pages: dict, joined: set) -> str:
-    """The inline script for every page (joining, page list); on the main page also theme saving and deep links."""
+    """The inline script for every page (joining, page list); on the main page also theme saving and deep links.
+    A page in the site (and a deck viewer, key "decks/<id>") also gets the starter of the hover previews; a page
+    outside the site (the guide) does not."""
     main = pages["site"]["main"]
     table = {}
     for page in pages["pages"]:
@@ -832,6 +838,12 @@ def script(key: str, pages: dict, joined: set) -> str:
             .replace("__WORDS__", json.dumps(words, ensure_ascii=False))
             .replace("__THEME_KEY__", json.dumps(THEME_KEY))
             .replace("__MAIN_KEY__", json.dumps(main)))
+    known = by_key(pages)
+    deck = key[len("decks/"):] if key.startswith("decks/") else None
+    if deck or (key in known and in_site(known[key])):
+        folders = [preview.folder_of(p["site_path"]) for p in pages["pages"] if in_site(p) and p["key"] in joined]
+        folder = None if deck else preview.folder_of(known[key]["site_path"])
+        code += "\n" + preview.starter(key, folders, folder, deck)
     return "<script>" + code.replace("</", "<\\/") + "</script>"
 
 

@@ -178,8 +178,9 @@ a:not(.site-out) > .snav-out{display:none}
 .sslide .sslide-caption{padding:8px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .sslide .sslide-f img{position:absolute;display:block;max-width:none;margin:0;padding:0;border:0;left:0;top:0}
 .sslide .sslide-n{display:block;margin:2px 0 0;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-.sslide .sslide-f[data-figure]::after{content:"3D";position:absolute;right:4px;bottom:4px;padding:1px 6px;
-  border-radius:4px;background:#0b5673;color:white;font-weight:600;font-size:12px}
+.sslide .sslide-f[data-figure]+.sslide-n{position:relative}
+.sslide .sslide-f[data-figure]+.sslide-n::after{content:"3D";position:absolute;right:0;top:1px;padding:0 6px;
+  border-radius:4px;background:var(--snav-accent);color:var(--snav-bg);font-weight:600;font-size:11px;line-height:16px}
 .sslide img.tw1{width:100%}.sslide img.tw2{width:200%}.sslide img.tw3{width:300%}.sslide img.tw4{width:400%}.sslide img.tw5{width:500%}.sslide img.tw6{width:600%}.sslide img.tw7{width:700%}.sslide img.tw8{width:800%}.sslide img.th1{height:100%}.sslide img.th2{height:200%}.sslide img.th3{height:300%}.sslide img.th4{height:400%}.sslide img.th5{height:500%}.sslide img.th6{height:600%}.sslide img.th7{height:700%}.sslide img.th8{height:800%}.sslide img.th9{height:900%}.sslide img.th10{height:1000%}.sslide img.th11{height:1100%}.sslide img.th12{height:1200%}.sslide img.th13{height:1300%}.sslide img.th14{height:1400%}.sslide img.th15{height:1500%}.sslide img.tc0{left:-0%}.sslide img.tc1{left:-100%}.sslide img.tc2{left:-200%}.sslide img.tc3{left:-300%}.sslide img.tc4{left:-400%}.sslide img.tc5{left:-500%}.sslide img.tc6{left:-600%}.sslide img.tc7{left:-700%}.sslide img.tr0{top:-0%}.sslide img.tr1{top:-100%}.sslide img.tr2{top:-200%}.sslide img.tr3{top:-300%}.sslide img.tr4{top:-400%}.sslide img.tr5{top:-500%}.sslide img.tr6{top:-600%}.sslide img.tr7{top:-700%}.sslide img.tr8{top:-800%}.sslide img.tr9{top:-900%}.sslide img.tr10{top:-1000%}.sslide img.tr11{top:-1100%}.sslide img.tr12{top:-1200%}.sslide img.tr13{top:-1300%}.sslide img.tr14{top:-1400%}
 
 /* KB boxes (SP/site/kb_refs.py): links to the HB Robotics Knowledge Base at the end of a section. Scoped to .skb and
@@ -497,6 +498,7 @@ window.MathJax = {
       <h1>10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법</h1>
       <p>로봇이 사람 곁에서 일하려면 지금 저 사람이 어떤 자세로 무엇을 하는지 읽어야 합니다. 9차시는 사람 몸을 3장의 기구학 사슬(kinematic chain)로 보고 COCO 17 키포인트(keypoint)와 사람 팔의 순기구학(forward kinematics)을 세운 뒤, torchvision의 Keypoint R-CNN으로 사진 속 2D 키포인트와 점수를 읽습니다. 점수의 정체인 히트맵(heatmap)을 모델 안에서 꺼내 보고, 정답을 아는 MuJoCo 인형으로 모델을 시험합니다. 10차시는 카메라 두 대로 3D를 복원하고(삼각측량, triangulation), 카메라 한 대로는 깊이가 모호한 까닭을 보고, 떨리는 점을 거르는 대가(늦음)를 잽니다. 마지막에는 3D 점에서 관절 각도를 재서 사람 동작을 로봇에 옮기는 리타게팅(retargeting)으로 MuJoCo 속 2링크 로봇 팔이 손 흔드는 사람을 따라 하게 합니다.</p>
       <p>각 차시는 이 차시가 푸는 문제, 절마다 핵심 내용과 식, 예제, 직접 실행, 확인 문제, 현장 사례, 정리, 자주 하는 실수 순서입니다. 예제 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판이고, 이 페이지에서는 실행할 수 없습니다. 코드 블록을 펼치면 영문 코드와 이 컴퓨터에서 영문판을 돌린 출력이 함께 나옵니다. 본문 안의 한국어 출력은 수업 판(한국어 이름)을 돌린 출력이고, 직접 실행 절의 출력은 수업 파일을 고친 사본을 돌린 것입니다.</p>
+      <p>본문도 코드의 이름을 영문판의 이름으로 적습니다. 수업 판의 파일 이름은 이렇게 바뀝니다. 팔도구.py는 <code>arm_tools.py</code>, 카메라도구.py는 <code>camera_tools.py</code>, 사람모델.py는 <code>human_model.py</code>, 사람장면.py는 <code>human_scene.py</code>, 자세모델.py는 <code>pose_model.py</code>, 따라하기.py는 <code>retarget_tools.py</code>, 로봇팔장면.py는 <code>robot_arm_scene.py</code>, 골격도구.py는 <code>skeleton_tools.py</code>, 두링크.py는 <code>two_link.py</code>, 손흔들기데이터.py는 <code>wave_data.py</code>입니다. 수업 판에 대한 설명, 수업 판이 찍은 출력, 교안 과제의 문장에서는 수업 판의 이름을 그대로 씁니다.</p>
       <p>본문의 "교안 N쪽"은 2026-12-01에 받은 보충 자료 추가판(사이트의 교안 vision2, 95쪽)의 쪽이고, "개정판 N쪽"은 2026-11-30 개정판(vision, 86쪽)의 쪽입니다. 두 판은 숫자, 코드, 출력이 같고, 보충판이 식의 유도 네 쪽과 모델의 입출력 한 쪽을 더했습니다. 다른 날의 교안은 "1일차 보강판 N쪽", "3일차 교안 N쪽"처럼 이름을 붙여 적습니다. 강의 코드 실험실 사본에는 이 장의 예제가 없어서 실험실 블록은 없습니다.</p>
       <dl class="days">
         <dt>9차시</dt><dd>2026-12-01(화). 사람 몸 모델과 2D 자세 추정. <a class="lab-deck-ref" href="../decks/vision2/index.html#p58" data-deck="vision2" data-deck-page="58">교안 58쪽</a>~74쪽, 원고 들어가며~10.4절, 예제 b01~b08</dd>
@@ -509,7 +511,7 @@ window.MathJax = {
       </ul>
       <div class="box run-local"><strong>내 컴퓨터에서 돌려 보려면</strong>
         <ol>
-          <li>수업 판은 강의 저장소의 <code>src/10-human-pose/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>골격도구.py</code>, <code>카메라도구.py</code> 등)을 불러옵니다. 파이썬은 실행한 파일의 폴더에서 모듈을 찾으므로 다른 폴더에서 실행해도 모듈은 찾습니다. 다만 사진(<code>./data/ch10</code>)과 그림 파일은 실행한 폴더에 생깁니다.</li>
+          <li>수업 판은 강의 저장소의 <code>src/10-human-pose/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>skeleton_tools.py</code>, <code>camera_tools.py</code> 등)을 불러옵니다. 파이썬은 실행한 파일의 폴더에서 모듈을 찾으므로 다른 폴더에서 실행해도 모듈은 찾습니다. 다만 사진(<code>./data/ch10</code>)과 그림 파일은 실행한 폴더에 생깁니다.</li>
           <li>필요한 패키지: 모든 예제에 numpy, 그림을 그리는 <code>b04</code>, <code>b06</code>~<code>b08</code>, <code>b12</code>, <code>b15</code>~<code>b17</code>에 matplotlib, <code>b02</code>, <code>b05</code>~<code>b08</code>, <code>b15</code>에 torch와 torchvision, 사진을 여는 <code>b05</code>~<code>b07</code>, <code>b15</code>에 Pillow, <code>b08</code>, <code>b17</code>에 MuJoCo, <code>b07</code>, <code>b15</code>에 OpenCV입니다.</li>
           <li><code>b05</code>~<code>b08</code>, <code>b15</code>의 첫 실행은 Keypoint R-CNN 가중치(약 226MB)를 내려받습니다. <code>b05</code>~<code>b07</code>, <code>b15</code>는 사진 두 장을 환경 변수 <code>BOOK_DATA_DIR</code>의 폴더 아래 <code>ch10</code>(없으면 <code>./data/ch10</code>)에 처음 한 번 내려받습니다.</li>
           <li>수업 판의 그래프 글꼴 <code>AppleGothic</code>은 맥 글꼴이라 Windows에서는 그림의 한글이 □로 나옵니다. 숫자 출력은 같습니다.</li>
@@ -536,7 +538,7 @@ window.MathJax = {
 <tr><td><code>b08</code> 사람 점수 (정면, 오른쪽 앞, 왼쪽 앞)</td><td>후보 0, 1, 2개, 최고 0.000, 0.347, 0.315</td><td>후보 0, 1, 2개, 최고 0.000, 0.458, 0.139</td></tr>
 </tbody></table></div>
 <ul>
-<li>원인은 확인하지 못했습니다. 확인한 것은 셋입니다. 장치 탓은 아닙니다. 같은 사진을 장치만 <code>cpu</code>로 바꿔 돌렸더니 상자는 같고 점은 1픽셀 안에서 같았습니다(후보는 2명, [1.0, 0.253]). 육상 대회 사진(<code>runners_1912.jpg</code>)의 세 줄은 원고와 한 글자도 같습니다. 같은 모델이 다른 사진에서는 같은 답을 낸 것입니다. 그래서 위키미디어가 지금 내주는 선수 사진 파일이 원고를 쓸 때의 파일과 다를 가능성이 큽니다(두 파일을 견줄 방법이 없어 짐작으로 둡니다). 예제가 받는 파일은 축소판입니다. <code>자세모델.py</code>의 주소에 <code>/thumb/</code>와 <code>960px-</code>가 있어서, 위키미디어 서버가 원본을 너비 960픽셀로 줄여 만든 파일을 받습니다. 서버가 축소판을 다시 만들면 같은 주소의 파일도 화소가 달라질 수 있다고 봅니다(이것도 확인하지 못한 짐작입니다). <code>b08</code>은 인형 그림을 그리는 MuJoCo 판이 다르고 점수가 낮은 후보라 흔들리기 쉽습니다. 결론(문턱 0.9를 넘는 사람이 없다)은 같습니다.</li>
+<li>원인은 확인하지 못했습니다. 확인한 것은 셋입니다. 장치 탓은 아닙니다. 같은 사진을 장치만 <code>cpu</code>로 바꿔 돌렸더니 상자는 같고 점은 1픽셀 안에서 같았습니다(후보는 2명, [1.0, 0.253]). 육상 대회 사진(<code>runners_1912.jpg</code>)의 세 줄은 원고와 한 글자도 같습니다. 같은 모델이 다른 사진에서는 같은 답을 낸 것입니다. 그래서 위키미디어가 지금 내주는 선수 사진 파일이 원고를 쓸 때의 파일과 다를 가능성이 큽니다(두 파일을 견줄 방법이 없어 짐작으로 둡니다). 예제가 받는 파일은 축소판입니다. <code>pose_model.py</code>의 주소에 <code>/thumb/</code>와 <code>960px-</code>가 있어서, 위키미디어 서버가 원본을 너비 960픽셀로 줄여 만든 파일을 받습니다. 서버가 축소판을 다시 만들면 같은 주소의 파일도 화소가 달라질 수 있다고 봅니다(이것도 확인하지 못한 짐작입니다). <code>b08</code>은 인형 그림을 그리는 MuJoCo 판이 다르고 점수가 낮은 후보라 흔들리기 쉽습니다. 결론(문턱 0.9를 넘는 사람이 없다)은 같습니다.</li>
 <li>그 결과 교안의 "직접 실행" 답 하나가 이 PC와 다릅니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p69" data-deck="vision2" data-deck-page="69">교안 69쪽</a> 3번(문턱 8.0)의 선수 사진은 교안 17 → 11개, 이 PC 17 → 14개입니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p69" data-deck="vision2" data-deck-page="69">교안 69쪽</a> 2번의 팔꿈치 각도는 교안의 점으로 137.4도, 이 PC의 점으로 135.8도입니다. <code>b01</code>에 적힌 왼팔 세 점은 원고 출력의 값이라 <code>b01</code>의 157.7도는 그대로이고, 이 PC의 <code>b05</code> 점으로 다시 재면 162.4도입니다.</li></ul>
 <h3 id="before-2">고쳐 읽을 곳<a class="snav-anchor" href="#before-2" aria-label="고쳐 읽을 곳 링크" title="이 단원의 링크"></a></h3>
 <ul>
@@ -545,7 +547,7 @@ window.MathJax = {
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p82" data-deck="vision2" data-deck-page="82">교안 82쪽</a> "α 0.15 → τ 189ms → 112ms (표 100.0ms)": 112ms는 연속 시간 1차 필터로 근사한 값입니다. 30fps로 한 프레임씩 거르는 식을 그대로 계산하면 1.5Hz에서 늦음이 99.8ms라서 표의 100.0ms와 맞습니다(10차시 10.7절). 근사 방법의 차이이고, 교안의 112ms는 그 근사로는 맞는 값입니다.</li>
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p83" data-deck="vision2" data-deck-page="83">교안 83쪽</a> "앞으로 뻗은 위팔(기운 각 ≈ 90°) → cos 90° ≈ 0: 거의 점": 이 자세(<code>[10, 70, 0, 90]</code>도)는 팔을 앞으로 70도 든 것이라 위팔이 사진 면에서 카메라 쪽으로 70도 기웁니다. 계산하면 위팔은 사진에서 제 길이의 0.33배(20.7픽셀, 나란히 보면 62.8픽셀)로 보입니다. 점이 되지는 않습니다. 정면 2D 각도가 13.3도까지 작아지는 까닭은 줄어든 위팔과 아래팔이 사진에서 둘 다 팔꿈치 위쪽을 가리키기 때문입니다(10차시 10.8절).</li>
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p73" data-deck="vision2" data-deck-page="73">교안 73쪽</a> "본문 57~66쪽의 식", 93쪽 "본문 74~86쪽의 식": 이 교안에서 그 식이 있는 쪽은 59~68쪽, 76~88쪽입니다. 개정판의 부록도 "44~52쪽", "57~65쪽"이라고 적었는데, 둘 다 첫 판의 쪽수입니다(개정판에서 그 식이 있는 쪽은 55~63쪽, 71~79쪽입니다).</li>
-<li><a class="lab-deck-ref" href="../decks/vision2/index.html#p69" data-deck="vision2" data-deck-page="69">교안 69쪽</a>, <a class="lab-deck-ref" href="../decks/vision2/index.html#p89" data-deck="vision2" data-deck-page="89">89쪽</a>의 실행 명령(<code>cd examples\vol3\10-human-pose</code>, <code>uv run python b03_arm_fk.py</code>)은 교재 저장소의 배치입니다. 학습자 저장소에서는 <code>src/10-human-pose</code> 폴더입니다. 교안의 "ModuleNotFoundError → 예제 폴더 안에서 실행했는지 본다"는 조금 고쳐 읽으세요. 파이썬은 실행한 파일의 폴더를 모듈 찾는 길 맨 앞에 넣으므로, 다른 폴더에서 <code>python src/10-human-pose/b06_detect_plot.py</code>처럼 돌려도 <code>골격도구</code> 같은 같은 폴더 모듈은 찾습니다. 실행한 폴더가 바뀌면 달라지는 것은 사진이 내려받아지는 곳(<code>./data/ch10</code>)과 그림 파일이 저장되는 곳입니다. <code>ModuleNotFoundError: No module named 'torch'</code>처럼 패키지가 없을 때가 더 흔한 원인입니다.</li>
+<li><a class="lab-deck-ref" href="../decks/vision2/index.html#p69" data-deck="vision2" data-deck-page="69">교안 69쪽</a>, <a class="lab-deck-ref" href="../decks/vision2/index.html#p89" data-deck="vision2" data-deck-page="89">89쪽</a>의 실행 명령(<code>cd examples\vol3\10-human-pose</code>, <code>uv run python b03_arm_fk.py</code>)은 교재 저장소의 배치입니다. 학습자 저장소에서는 <code>src/10-human-pose</code> 폴더입니다. 교안의 "ModuleNotFoundError → 예제 폴더 안에서 실행했는지 본다"는 조금 고쳐 읽으세요. 파이썬은 실행한 파일의 폴더를 모듈 찾는 길 맨 앞에 넣으므로, 다른 폴더에서 <code>python src/10-human-pose/b06_detect_plot.py</code>처럼 돌려도 <code>skeleton_tools</code> 같은 같은 폴더 모듈은 찾습니다. 실행한 폴더가 바뀌면 달라지는 것은 사진이 내려받아지는 곳(<code>./data/ch10</code>)과 그림 파일이 저장되는 곳입니다. <code>ModuleNotFoundError: No module named 'torch'</code>처럼 패키지가 없을 때가 더 흔한 원인입니다.</li>
 <li>원고 10.8절의 <code>따라하기.py</code> docstring "10.6절의 1차 저역통과"는 10.7절입니다(수업 판은 고쳐져 있음).</li>
 <li>그래프 글꼴: 수업 판의 <code>b04</code>, <code>b06</code>, <code>b07</code>, <code>b08</code>, <code>b12</code>, <code>b15</code>, <code>b16</code>, <code>b17</code>은 <code>AppleGothic</code>(맥 글꼴)을 적어서 Windows에서는 그림의 한글이 □로 나옵니다(이 PC에서 <code>findfont</code> 경고와 글자 경고가 <code>b12</code> 568줄, <code>b16</code> 371줄 등. <code>b06</code>은 그림에 글자가 없어 경고가 없습니다). 숫자 출력은 같습니다. 학습자는 네 파일에서 이 글꼴을 <code>Sarasa Fixed K</code>로 바꿨습니다.</li>
 <li><a class="lab-deck-ref" href="../decks/vision2/index.html#p63" data-deck="vision2" data-deck-page="63">교안 63쪽</a> 표의 "keypoints (사람 수, 17, 3) 17점의 (x, y, 보임). 셋째 칸은 버린다": torchvision은 셋째 칸을 늘 1로 채웁니다(소스의 docstring "visibility (always 1)"). 버려도 잃는 정보가 없습니다.</li></ul>
@@ -584,8 +586,8 @@ window.MathJax = {
 </tbody></table></div>
 <h3 id="before-5">교안 쪽수와 원고 위치 한눈에 보기<a class="snav-anchor" href="#before-5" aria-label="교안 쪽수와 원고 위치 한눈에 보기 링크" title="이 단원의 링크"></a></h3>
 <div class="tbl"><table><thead><tr><th>차시</th><th>교안(보충판)</th><th>개정판</th><th>원고</th><th>주요 예제</th></tr></thead><tbody>
-<tr><td>9차시</td><td>58~74쪽 (들어가며 59, 10.1 60~62, 10.2 63~65, 10.3 66~67, 10.4 68, 직접 실행 69, 확인 문제 70, 현장 사례 71, 정리 72, 부록 73~74)</td><td>54~69쪽</td><td>들어가며, 10.1~10.4 (15~656행)</td><td><code>b01</code>~<code>b08</code>, <code>골격도구.py</code>, <code>사람모델.py</code>, <code>자세모델.py</code>, <code>사람장면.py</code></td></tr>
-<tr><td>10차시</td><td>75~94쪽 (10.5 76~79, 10.6 80, 10.7 81~82, 10.8 83~85, 10.9 86, 10.10 87~88, 직접 실행 89, 확인 문제 90, 현장 사례 91, 정리 92, 부록 93~94)</td><td>70~85쪽</td><td>10.5~10.11 (658~1430행)</td><td><code>b09</code>~<code>b17</code>, <code>카메라도구.py</code>, <code>따라하기.py</code>, <code>손흔들기데이터.py</code>, <code>로봇팔장면.py</code></td></tr>
+<tr><td>9차시</td><td>58~74쪽 (들어가며 59, 10.1 60~62, 10.2 63~65, 10.3 66~67, 10.4 68, 직접 실행 69, 확인 문제 70, 현장 사례 71, 정리 72, 부록 73~74)</td><td>54~69쪽</td><td>들어가며, 10.1~10.4 (15~656행)</td><td><code>b01</code>~<code>b08</code>, <code>skeleton_tools.py</code>, <code>human_model.py</code>, <code>pose_model.py</code>, <code>human_scene.py</code></td></tr>
+<tr><td>10차시</td><td>75~94쪽 (10.5 76~79, 10.6 80, 10.7 81~82, 10.8 83~85, 10.9 86, 10.10 87~88, 직접 실행 89, 확인 문제 90, 현장 사례 91, 정리 92, 부록 93~94)</td><td>70~85쪽</td><td>10.5~10.11 (658~1430행)</td><td><code>b09</code>~<code>b17</code>, <code>camera_tools.py</code>, <code>retarget_tools.py</code>, <code>wave_data.py</code>, <code>robot_arm_scene.py</code></td></tr>
 <tr><td>2일차 마무리</td><td>95쪽</td><td>86쪽</td><td>10.11</td><td>없음</td></tr>
 </tbody></table></div>
 </section>
@@ -629,7 +631,7 @@ angle_deg = np.rad2deg(np.arccos(cosine))</code></pre></div>
 <p>볼 곳: 두 벡터를 모두 팔꿈치에서 출발시킨 것입니다. 사슬 방향대로 "어깨 → 팔꿈치", "팔꿈치 → 손목"을 쓰면 사이각 대신 굽힌 정도(22.3도)가 바로 나옵니다. 어느 쪽을 쓰는지 정하지 않으면 각도가 180도에서 뒤집힌 값으로 섞입니다. 그리고 이 157.7도는 사진 면 위의 각도입니다. 10.8절에서 같은 팔도 보는 방향에 따라 사진 속 각도가 달라지는 것을 봅니다.</p>
 <p>이 PC에서 <code>b05</code>가 찾은 왼팔 세 점은 (534, 289), (572, 365), (585, 447)이었습니다(<a href="#before">0절</a>). 이 점으로 재면 162.4도, 굽힌 정도 17.6도입니다. 몇 픽셀 차이로 각도가 5도 가까이 움직입니다. 팔이 사진에서 80~90픽셀 길이라서 끝점이 5픽셀만 옮겨도 방향이 \(\arctan(5/85) \approx 3.4°\)씩 바뀌기 때문입니다.</p>
 <div class="code" id="code-b01_three_points.py" data-file="10-human-pose/b01_three_points.py"></div>
-<h3 id="s9-1">10.1 키포인트와 뼈: COCO 17점 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p60" data-deck="vision2" data-deck-page="60">교안 60쪽</a>, <code>골격도구.py</code>, <code>b02_coco_names.py</code>)<a class="snav-anchor" href="#s9-1" aria-label="10.1 키포인트와 뼈: COCO 17점 ( 교안 60쪽 , 골격도구.py , b02_coco_names.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s9-1">10.1 키포인트와 뼈: COCO 17점 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p60" data-deck="vision2" data-deck-page="60">교안 60쪽</a>, <code>skeleton_tools.py</code>, <code>b02_coco_names.py</code>)<a class="snav-anchor" href="#s9-1" aria-label="10.1 키포인트와 뼈: COCO 17점 ( 교안 60쪽 , skeleton_tools.py , b02_coco_names.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>3장에서 로봇 팔을 링크와 관절로 봤듯이 사람 몸도 그렇게 봅니다. 어깨, 팔꿈치, 손목, 엉덩이, 무릎, 발목이 관절이고 위팔, 아래팔, 허벅지, 정강이가 링크입니다. 자세 추정에서는 관절 자리에 찍는 점을 키포인트(keypoint), 점을 잇는 선을 뼈(bone)라고 부릅니다. 여기서 뼈는 해부학의 뼈와 조금 다르게 "선으로 이어 그리면 사람 모양이 되는 짝"이라는 뜻입니다.</p>
 <p>가장 널리 쓰는 약속이 COCO 17 키포인트입니다. COCO는 사진 수십만 장에 사람과 물체 정보를 달아 둔 공개 데이터셋이고, 사람 약 25만 명에게 17개 점을 찍어 두었습니다(원고 10.1). 이 장의 모델도 이 데이터로 학습했습니다.</p>
 <div class="tbl"><table><thead><tr><th>번호</th><th>이름</th><th>COCO 이름</th><th>번호</th><th>이름</th><th>COCO 이름</th></tr></thead><tbody>
@@ -646,7 +648,7 @@ angle_deg = np.rad2deg(np.arccos(cosine))</code></pre></div>
 <p>약속 둘을 꼭 기억하세요.</p>
 <ul>
 <li>순서가 곧 이름입니다. 모델은 이름 없이 17줄짜리 배열만 내놓습니다. 몇 번째 줄이 어느 관절인지는 이 순서로만 압니다.</li>
-<li>왼쪽, 오른쪽은 사진 속 사람 기준입니다. 카메라를 보고 선 사람의 왼어깨는 사진의 오른쪽에 찍힙니다. <code>골격도구.py</code>의 그리기 함수는 사람의 왼쪽 뼈를 파랑, 오른쪽 뼈를 주황, 가운데를 회색으로 칠해서 이 혼동을 눈으로 잡게 했습니다.</li></ul>
+<li>왼쪽, 오른쪽은 사진 속 사람 기준입니다. 카메라를 보고 선 사람의 왼어깨는 사진의 오른쪽에 찍힙니다. <code>skeleton_tools.py</code>의 그리기 함수는 사람의 왼쪽 뼈를 파랑, 오른쪽 뼈를 주황, 가운데를 회색으로 칠해서 이 혼동을 눈으로 잡게 했습니다.</li></ul>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>KEYPOINT_NAMES = ["nose", "left_eye", "right_eye", "left_ear", "right_ear",
                   "left_shoulder", "right_shoulder", "left_elbow", "right_elbow",
                   "left_wrist", "right_wrist", "left_hip", "right_hip",
@@ -669,10 +671,10 @@ def draw_skeleton(ax, points, visible=None, linewidth=2.5):
 <p>볼 곳: <code>True</code> 한 줄이 이 장 전체의 전제입니다. 영문판은 이름 목록을 영어 COCO 이름 그대로 써서 이 비교가 <code>KEYPOINT_NAMES == weights.meta["keypoint_names"]</code> 한 줄입니다(아래 코드 블록).</p>
 <div class="code" id="code-skeleton_tools.py" data-file="10-human-pose/skeleton_tools.py"></div>
 <div class="code" id="code-b02_coco_names.py" data-file="10-human-pose/b02_coco_names.py"></div>
-<h3 id="s9-1b">10.1 사람 팔을 순기구학으로 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p61" data-deck="vision2" data-deck-page="61">교안 61쪽</a>, <a class="lab-deck-ref" href="../decks/vision2/index.html#p73" data-deck="vision2" data-deck-page="73">73쪽</a>, <code>팔도구.py</code>, <code>사람모델.py</code>, <code>b03_arm_fk.py</code>)<a class="snav-anchor" href="#s9-1b" aria-label="10.1 사람 팔을 순기구학으로 ( 교안 61쪽 , 73쪽 , 팔도구.py , 사람모델.py , b03_arm_fk.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s9-1b">10.1 사람 팔을 순기구학으로 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p61" data-deck="vision2" data-deck-page="61">교안 61쪽</a>, <a class="lab-deck-ref" href="../decks/vision2/index.html#p73" data-deck="vision2" data-deck-page="73">73쪽</a>, <code>arm_tools.py</code>, <code>human_model.py</code>, <code>b03_arm_fk.py</code>)<a class="snav-anchor" href="#s9-1b" aria-label="10.1 사람 팔을 순기구학으로 ( 교안 61쪽 , 73쪽 , arm_tools.py , human_model.py , b03_arm_fk.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>키포인트가 기구학 사슬 위의 점이라면, 3장의 순기구학으로 사람 몸을 만들 수 있습니다. 관절 각도를 넣으면 키포인트 위치가 나오는 모델입니다. 이 모델이 있으면 정답을 아는 자세를 얼마든지 만들 수 있어서, 10차시의 삼각측량과 리타게팅을 시험하는 재료가 됩니다.</p>
 <p>사람 팔이 로봇 팔과 가장 다른 곳은 어깨입니다. 어깨는 공 모양 관절이라 세 방향으로 돕니다. 팔을 옆으로 벌리기(옆들기), 앞으로 들기(앞들기), 위팔을 길이 방향 축으로 비틀기입니다. 팔꿈치는 경첩처럼 한 방향으로만 굽습니다. 손목도 돌지만 이 장에서는 빼고, 어깨 셋과 팔꿈치 하나로 축 넷을 씁니다. 손목 위치는 숫자 셋인데 축이 넷이니 3장 3.8절의 여유 자유도(redundancy)가 있는 팔입니다. 손을 컵에 댄 채 팔꿈치를 위아래로 움직일 수 있는 것이 그 여유입니다.</p>
-<p>좌표는 2장의 몸 좌표 약속(x 앞, y 왼쪽, z 위)이고 단위는 m입니다. 사람은 원점에 서서 +x 쪽을 봅니다. 위팔 0.30m, 아래팔(팔꿈치에서 손목까지) 0.27m, 어깨 높이 1.45m는 키 175cm 안팎의 어른을 어림한 값입니다. 몸통과 다리는 움직이지 않는 고정점(<code>고정점</code>)으로 둡니다.</p>
+<p>좌표는 2장의 몸 좌표 약속(x 앞, y 왼쪽, z 위)이고 단위는 m입니다. 사람은 원점에 서서 +x 쪽을 봅니다. 위팔 0.30m, 아래팔(팔꿈치에서 손목까지) 0.27m, 어깨 높이 1.45m는 키 175cm 안팎의 어른을 어림한 값입니다. 몸통과 다리는 움직이지 않는 고정점(<code>FIXED_POINTS</code>)으로 둡니다.</p>
 <div class="tbl"><table><thead><tr><th>점</th><th>위치 (m)</th><th>점</th><th>위치 (m)</th></tr></thead><tbody>
 <tr><td>코</td><td>(0.10, 0, 1.62)</td><td>왼눈, 오른눈</td><td>(0.08, ±0.035, 1.66)</td></tr>
 <tr><td>왼귀, 오른귀</td><td>(0, ±0.075, 1.63)</td><td>왼어깨, 오른어깨</td><td>(0, ±0.18, 1.45)</td></tr>
@@ -680,7 +682,7 @@ def draw_skeleton(ax, points, visible=None, linewidth=2.5):
 <tr><td>왼발목, 오른발목</td><td>(0, ±0.10, 0.08)</td><td></td><td></td></tr>
 </tbody></table></div>
 <p>(± 중 +가 왼쪽, −가 오른쪽입니다.)</p>
-<p>팔 사슬은 3장 <code>팔도구.py</code>의 형식(이름, 앞 관절 기준 고정 위치, 회전축)으로 적습니다.</p>
+<p>팔 사슬은 3장 <code>arm_tools.py</code>의 형식(이름, 앞 관절 기준 고정 위치, 회전축)으로 적습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>UPPER_ARM_LENGTH, FOREARM_LENGTH = 0.30, 0.27      # shoulder to elbow, elbow to wrist (m)
 
 
@@ -696,7 +698,7 @@ def arm_points(side, q):
     """Elbow and wrist relative to the shoulder. q = [abduction, flexion, rotation, elbow] (rad)."""
     frames = forward_kinematics(q, arm=human_arm(side), tip=[0, 0, -FOREARM_LENGTH])
     return frames[3][:3, 3], frames[4][:3, 3]</code></pre></div>
-<p><code>forward_kinematics</code>(3장 <code>팔도구.py</code>의 <code>순기구학</code>)는 관절마다 \(T \leftarrow T \cdot \text{이동}(\text{고정 위치}) \cdot \text{축 회전}(\text{축}, q_i)\)를 곱해 나갑니다. 축 회전은 2장 2.5절의 로드리게스 공식(Rodrigues' formula) \(R = I + \sin q\,[\mathbf k]_\times + (1 - \cos q)\,[\mathbf k]_\times^2\)입니다. 어깨의 세 축은 모두 어깨 한 점에 있고 팔꿈치만 0.30m 아래에 있으니, 정리하면 <a class="lab-deck-ref" href="../decks/vision2/index.html#p73" data-deck="vision2" data-deck-page="73">교안 73쪽</a>의 식이 됩니다.</p>
+<p><code>forward_kinematics</code>(3장 <code>arm_tools.py</code>의 <code>순기구학</code>)는 관절마다 \(T \leftarrow T \cdot \text{이동}(\text{고정 위치}) \cdot \text{축 회전}(\text{축}, q_i)\)를 곱해 나갑니다. 축 회전은 2장 2.5절의 로드리게스 공식(Rodrigues' formula) \(R = I + \sin q\,[\mathbf k]_\times + (1 - \cos q)\,[\mathbf k]_\times^2\)입니다. 어깨의 세 축은 모두 어깨 한 점에 있고 팔꿈치만 0.30m 아래에 있으니, 정리하면 <a class="lab-deck-ref" href="../decks/vision2/index.html#p73" data-deck="vision2" data-deck-page="73">교안 73쪽</a>의 식이 됩니다.</p>
 <div class="math">\[\mathbf p_{\text{손목}} = \mathbf p_{\text{어깨}} + R_1 R_2 R_3 \big(\mathbf l_1 + R_4\,\mathbf l_2\big),\qquad \mathbf l_1 = (0, 0, -0.30),\ \mathbf l_2 = (0, 0, -0.27)\]</div>
 <p>\(R_1\)은 옆들기, \(R_2\)는 앞들기, \(R_3\)은 비틀기, \(R_4\)는 팔꿈치 회전입니다. 축의 부호에 약속이 들어 있습니다.</p>
 <ul>
@@ -738,7 +740,7 @@ def arm_points(side, q):
 <p>오른손목은 오른어깨 \((0, -0.18, 1.45)\)에 앞에서 구한 \((0, -0.26, 0.42)\)를 더한 \((0, -0.44, 1.87)\)입니다. 높이 1.87m로 코(1.62m)보다 높습니다. 그림(<code>body3d.png</code>)은 정면에서 약간 비스듬히(<code>azim=30</code>, <code>elev=12</code>) 본 것이라 사람의 오른쪽(주황)이 화면 왼쪽에 보입니다. 이 손 흔들기 자세가 이 장의 단골 예제입니다. 10.10절에서 이 자세를 시간에 따라 움직여 손 흔드는 데이터를 만듭니다. 이 페이지의 그림은 영문판으로 다시 그린 것이라 글자가 영어입니다(수업 판의 그림은 <a href="#before">0절</a>의 글꼴 문제로 한글이 □로 나옵니다).</p>
 <div class="code" id="code-b04_body3d.py" data-file="10-human-pose/b04_body3d.py"></div>
 <figure class="fig"><img src="img/body3d.png" alt="차렷(왼쪽)과 손 흔들기(오른쪽) 자세의 3D 골격. 주황이 사람의 오른쪽, 파랑이 왼쪽, 회색이 가운데 뼈이고, 세로축은 높이(m)입니다. 정면에서 조금 비스듬히(azim 30, elev 12) 본 그림이라 사람의 오른쪽이 화면 왼쪽에 옵니다. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다." width="1400" height="840" loading="lazy"><figcaption><code>body3d.png</code> 차렷(왼쪽)과 손 흔들기(오른쪽) 자세의 3D 골격. 주황이 사람의 오른쪽, 파랑이 왼쪽, 회색이 가운데 뼈이고, 세로축은 높이(m)입니다. 정면에서 조금 비스듬히(azim 30, elev 12) 본 그림이라 사람의 오른쪽이 화면 왼쪽에 옵니다. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다.</figcaption></figure>
-<h3 id="s9-2">10.2 Keypoint R-CNN에 넣는 것과 돌려받는 것 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p63" data-deck="vision2" data-deck-page="63">교안 63쪽</a>, <code>자세모델.py</code>)<a class="snav-anchor" href="#s9-2" aria-label="10.2 Keypoint R-CNN에 넣는 것과 돌려받는 것 ( 교안 63쪽 , 자세모델.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s9-2">10.2 Keypoint R-CNN에 넣는 것과 돌려받는 것 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p63" data-deck="vision2" data-deck-page="63">교안 63쪽</a>, <code>pose_model.py</code>)<a class="snav-anchor" href="#s9-2" aria-label="10.2 Keypoint R-CNN에 넣는 것과 돌려받는 것 ( 교안 63쪽 , pose_model.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>사진에서 키포인트를 찾는 모델로 torchvision에 들어 있는 Keypoint R-CNN(ResNet-50 FPN)을 씁니다. 따로 설치할 것이 없고, 2권 10장에서 ResNet18을 불러 쓴 것과 같은 방법으로 불러옵니다. R-CNN 계열 물체 검출 모델에 키포인트를 찾는 머리를 붙인 구조라서, 먼저 사람 상자를 찾고 상자마다 17점을 찾습니다. 이렇게 사람을 먼저 찾는 방식을 하향식(top-down)이라고 합니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p64" data-deck="vision2" data-deck-page="64">교안 64쪽</a>).</p>
 <p>가중치 정보(torchvision 소스의 <code>COCO_V1</code> 메타)는 이렇습니다. COCO 검증 데이터에서 사람 상자 정확도(box mAP) 54.6, 키포인트 정확도(keypoint mAP) 65.0, 매개변수 59,137,258개, 파일 226.054MB입니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p64" data-deck="vision2" data-deck-page="64">교안 64쪽</a>의 용어 칸은 mAP를 이렇게 풀었습니다. 정답 점과 찾은 점의 거리를 사람 크기로 나눠 0~1의 맞음 정도(OKS, object keypoint similarity)를 만들고, 맞았다고 칠 기준을 바꿔 가며 정확도를 평균해 0~100으로 적은 값입니다. 요즘 모델보다 느리고 정확도도 조금 낮지만, 설치 없이 바로 쓰고 구조를 들여다보기 좋아서 골랐습니다(원고 10.2).</p>
 <p>모델 안에서 일어나는 일을 torchvision 소스로 따라가면 이렇습니다(교안에는 없는 보충입니다).</p>
@@ -747,7 +749,7 @@ def arm_points(side, q):
 <li>ResNet-50과 FPN이 특징 지도를 만들고, 사람이 있을 만한 상자 후보를 고릅니다.</li>
 <li>사람 점수가 0.05를 넘는 상자를 겹침 정리(NMS, 0.5) 뒤 최대 100개까지 남깁니다. 그래서 애매한 후보도 함께 나옵니다.</li>
 <li>상자마다 특징을 14×14로 잘라(RoIAlign) 합성곱 8층을 거친 뒤 키포인트마다 56×56 지도를 만듭니다(전치 합성곱으로 28×28, 다시 2배로 늘려 56×56). 이것이 10.3절의 히트맵입니다.</li></ol>
-<p><code>자세모델.py</code>는 사진 내려받기, 장치 고르기, 모델 불러오기, 자세 찾기를 모읍니다.</p>
+<p><code>pose_model.py</code>는 사진 내려받기, 장치 고르기, 모델 불러오기, 자세 찾기를 모읍니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def pick_device():
     """The fastest available device (vol. 2, chapter 4)."""
     if torch.cuda.is_available():
@@ -788,7 +790,7 @@ def find_poses(model, image, device):
 <li><code>torch.no_grad()</code>: 학습하지 않으니 기울기 기록을 끕니다. 메모리와 시간이 줍니다.</li>
 <li><code>permute(2, 0, 1)</code>과 <code>div(255)</code>: 사진 배열은 (높이, 너비, 색)인데 PyTorch는 (색, 높이, 너비)를 받습니다. 0~255를 그대로 넣으면 모델이 배운 범위와 달라 결과가 엉망이 됩니다.</li>
 <li>장치: 맥은 <code>mps</code>, NVIDIA 그래픽 카드는 <code>cuda</code>, 그 밖은 <code>cpu</code>입니다. 원고 출력의 "장치: mps"는 저자의 맥이고, 이 PC는 <code>cuda</code>였습니다. 같은 사진을 <code>cpu</code>로 돌려도 상자는 같고 점은 1픽셀 안에서 같았습니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p63" data-deck="vision2" data-deck-page="63">교안 63쪽</a> "결과 숫자는 거의 같다").</li></ul>
-<p>사진은 위키미디어 공용(Wikimedia Commons)의 퍼블릭 도메인 사진 두 장입니다. 1913년 무렵 미시간 대학의 육상 선수 사진(미국 의회도서관 소장)과 1912년 오하이오 고등학교 육상 대회 사진(마이애미 대학 도서관 소장)입니다. <code>사진_경로</code>는 처음 한 번만 내려받아 <code>BOOK_DATA_DIR</code> 환경 변수의 폴더(없으면 지금 폴더의 <code>data</code>) 아래 <code>ch10</code>에 둡니다. 위키미디어는 프로그램이 파일을 받을 때 자기 이름을 밝히게 해서 요청 머리글에 <code>User-Agent</code>를 넣었습니다. 이 페이지에는 이 사진들과 사진 위에 그린 그림(<code>photo_pose.png</code>, <code>heatmaps.png</code>, <code>blur_face.png</code>)을 싣지 않습니다.</p>
+<p>사진은 위키미디어 공용(Wikimedia Commons)의 퍼블릭 도메인 사진 두 장입니다. 1913년 무렵 미시간 대학의 육상 선수 사진(미국 의회도서관 소장)과 1912년 오하이오 고등학교 육상 대회 사진(마이애미 대학 도서관 소장)입니다. <code>photo_path</code>는 처음 한 번만 내려받아 <code>BOOK_DATA_DIR</code> 환경 변수의 폴더(없으면 지금 폴더의 <code>data</code>) 아래 <code>ch10</code>에 둡니다. 위키미디어는 프로그램이 파일을 받을 때 자기 이름을 밝히게 해서 요청 머리글에 <code>User-Agent</code>를 넣었습니다. 이 페이지에는 이 사진들과 사진 위에 그린 그림(<code>photo_pose.png</code>, <code>heatmaps.png</code>, <code>blur_face.png</code>)을 싣지 않습니다.</p>
 <blockquote>원고의 Q: 사전학습 가중치는 아무 데나 써도 되나요? 코드의 라이선스와 가중치의 조건은 따로 확인해야 합니다. torchvision의 코드는 BSD 라이선스이지만, 문서는 사전학습 가중치가 학습에 쓴 데이터셋에서 비롯된 별도의 조건을 가질 수 있다고 안내합니다. 인기 있는 자세 추정 모델 가운데는 상업적 사용을 막는 라이선스(AGPL이나 비상업 전용)를 단 것도 많습니다. 제품에 넣을 모델이라면 코드, 가중치, 학습 데이터의 조건을 모두 읽어야 합니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p64" data-deck="vision2" data-deck-page="64">교안 64쪽</a> "코드와 가중치의 조건은 따로 확인").</blockquote>
 <div class="code" id="code-pose_model.py" data-file="10-human-pose/pose_model.py"></div>
 <h3 id="s9-2b">10.2 첫 사진 읽기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p64" data-deck="vision2" data-deck-page="64">교안 64쪽</a>, <code>b05_detect_photo.py</code>)<a class="snav-anchor" href="#s9-2b" aria-label="10.2 첫 사진 읽기 ( 교안 64쪽 , b05_detect_photo.py ) 링크" title="이 단원의 링크"></a></h3>
@@ -810,7 +812,7 @@ def find_poses(model, image, device):
 <li>점수가 16.6, 7.9처럼 1을 넘습니다. 이 점수는 히트맵의 가장 높은 값이라서 0~1에 묶이지 않습니다(10.3절). 그래서 "몇 점 이상이면 믿는다"는 문턱도 모델마다 따로 정해야 합니다. 이 사진에서는 얼굴 점들이 13~17로 가장 높고 발목이 7.8~7.9(원고 6.3)로 낮습니다.</li></ul>
 <div class="code" id="code-b05_detect_photo.py" data-file="10-human-pose/b05_detect_photo.py"></div>
 <h3 id="s9-2c">10.2 여러 사람과 작은 사람 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p65" data-deck="vision2" data-deck-page="65">교안 65쪽</a>, <code>b06_detect_plot.py</code>)<a class="snav-anchor" href="#s9-2c" aria-label="10.2 여러 사람과 작은 사람 ( 교안 65쪽 , b06_detect_plot.py ) 링크" title="이 단원의 링크"></a></h3>
-<p>두 사진의 결과를 사진 위에 그립니다. 사람 점수 0.9 미만인 후보는 버리고(<code>사람_문턱</code>), 키포인트는 점수 2를 넘는 것만 그립니다(<code>키포인트_문턱</code>). 2라는 문턱은 이 장의 예제에서 쓰려고 정한 값입니다. 이 PC의 출력입니다(첫 줄의 상자 높이만 원고 1071px과 다르고 나머지 세 줄은 원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p65" data-deck="vision2" data-deck-page="65">교안 65쪽</a>과 같음).</p>
+<p>두 사진의 결과를 사진 위에 그립니다. 사람 점수 0.9 미만인 후보는 버리고(<code>PERSON_THRESHOLD</code>), 키포인트는 점수 2를 넘는 것만 그립니다(<code>KEYPOINT_THRESHOLD</code>). 2라는 문턱은 이 장의 예제에서 쓰려고 정한 값입니다. 이 PC의 출력입니다(첫 줄의 상자 높이만 원고 1071px과 다르고 나머지 세 줄은 원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p65" data-deck="vision2" data-deck-page="65">교안 65쪽</a>과 같음).</p>
 <pre class="plain">athlete_1913.jpg: 상자 높이 1084px, 사람 점수 1.000, 문턱을 넘은 키포인트 17개
 runners_1912.jpg: 상자 높이  199px, 사람 점수 1.000, 문턱을 넘은 키포인트 17개
 runners_1912.jpg: 상자 높이   50px, 사람 점수 0.978, 문턱을 넘은 키포인트 10개
@@ -820,7 +822,7 @@ runners_1912.jpg: 상자 높이   44px, 사람 점수 0.934, 문턱을 넘은 �
 <ul>
 <li>작게 찍힌 사람: 높이 199픽셀인 가까운 선수는 17점을 모두 찾았습니다. 높이 50, 44픽셀인 먼 선수 둘은 사람 점수가 0.978, 0.934로 높은데도 문턱을 넘은 점이 10개, 5개뿐입니다. 사람이 있다는 것은 알아도 팔다리가 어디인지는 확신하지 못합니다. 키 50픽셀인 사람의 팔꿈치는 몇 픽셀밖에 안 됩니다. 로봇이 자세를 제대로 읽으려면 카메라가 사람을 충분히 크게 담아야 합니다.</li>
 <li>숨은 손목: 선수는 두 손을 등 뒤로 모으고 있어서 손목이 보이지 않습니다. 그런데 모델은 허리띠 근처에 손목 점을 찍었고, 점수도 왼손목 14.2, 오른손목 6.9(원고 13.2, 6.9)로 문턱 2를 넉넉히 넘었습니다. 모델은 "보이지 않으니 모르겠다"고 말하지 않고 사람 몸의 생김새로 짐작한 그럴듯한 자리를 내놓습니다. 로봇이 이 점을 진짜 손목으로 믿고 움직이면 곤란합니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p65" data-deck="vision2" data-deck-page="65">교안 65쪽</a> "등 뒤로 숨은 손목도 그럴듯한 자리를 지어낸다").</li></ul>
-<p><code>골격_그리기</code>는 <code>보임 = 점_점수 &gt; 키포인트_문턱</code>인 점과, 양 끝이 모두 보이는 뼈만 그립니다. 그림 <code>photo_pose.png</code>는 실제 사람 사진 위에 그린 것이라 이 페이지에 싣지 않습니다.</p>
+<p><code>골격_그리기</code>는 <code>visible = point_scores &gt; KEYPOINT_THRESHOLD</code>인 점과, 양 끝이 모두 보이는 뼈만 그립니다. 그림 <code>photo_pose.png</code>는 실제 사람 사진 위에 그린 것이라 이 페이지에 싣지 않습니다.</p>
 <div class="code" id="code-b06_detect_plot.py" data-file="10-human-pose/b06_detect_plot.py"></div>
 <h3 id="s9-3">10.3 모델 속 히트맵 꺼내 보기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p66" data-deck="vision2" data-deck-page="66">교안 66쪽</a>, <code>b07_heatmap.py</code>)<a class="snav-anchor" href="#s9-3" aria-label="10.3 모델 속 히트맵 꺼내 보기 ( 교안 66쪽 , b07_heatmap.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>모델은 키포인트 좌표를 어떻게 정할까요? Keypoint R-CNN은 키포인트마다 사람 상자를 56×56 칸으로 나눈 히트맵(heatmap)을 만듭니다. 각 칸의 값은 "키포인트가 여기 있을 만한 정도"이고, 가장 높은 칸이 키포인트 자리, 그 값이 앞에서 본 점수입니다. 비 올 확률을 지도에 색으로 칠한 일기 예보 그림과 비슷합니다(원고 10.3). <a class="lab-deck-ref" href="../decks/vision2/index.html#p73" data-deck="vision2" data-deck-page="73">교안 73쪽</a>은 이것을 "키포인트 = argmax 히트맵, 점수 = max 히트맵"으로 적었습니다.</p>
@@ -865,21 +867,21 @@ high_cells = int((hmap &gt; hmap.max() / 2).sum())        # how widely the peak 
 <li>버린 점은 비워 둔다. 0이나 이전 값으로 채우지 말고 "없음"(예: <code>np.nan</code>)으로 표시해 뒤의 계산(각도, 3D 복원)이 그 점을 쓰지 않게 합니다. 0으로 채우면 사진 왼쪽 위 구석에 가짜 관절이 생깁니다.</li>
 <li>가려짐(occlusion)을 의심한다. 몸 뒤, 물건 뒤, 화면 밖의 관절은 점수가 높아도 짐작일 수 있습니다. 카메라를 둘 이상 두면 한쪽에서 가려진 관절을 다른 쪽이 볼 수 있습니다.</li>
 <li>시간으로 거른다. 한 프레임만 튀는 점은 앞뒤 프레임과 비교해 걸러 냅니다(10차시 10.7절).</li></ol>
-<h3 id="s9-4">10.4 합성 사람으로 시험하기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p68" data-deck="vision2" data-deck-page="68">교안 68쪽</a>, <code>사람장면.py</code>, <code>b08_synth_detect.py</code>)<a class="snav-anchor" href="#s9-4" aria-label="10.4 합성 사람으로 시험하기 ( 교안 68쪽 , 사람장면.py , b08_synth_detect.py ) 링크" title="이 단원의 링크"></a></h3>
-<p>사진으로 시험하면 정답을 모릅니다. 모델이 찍은 왼어깨가 몇 픽셀 틀렸는지 알려면 누군가 사진에 정답 점을 손으로 찍어야 합니다. 9장에서 MuJoCo로 탁자 장면을 찍어 물체의 정답 위치를 알고 시험했듯이, 사람도 MuJoCo로 그립니다. <code>사람모델.py</code>가 정답 3D 키포인트를 주니, 키포인트 사이에 캡슐을 끼워 사람 모양 인형을 만들면 됩니다.</p>
-<p><code>사람장면.py</code>의 <code>human_xml(points, camera_pos, camera_x_axis, camera_up_axis, fovy_deg)</code>는 17×3 키포인트로 MuJoCo XML을 만듭니다.</p>
+<h3 id="s9-4">10.4 합성 사람으로 시험하기 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p68" data-deck="vision2" data-deck-page="68">교안 68쪽</a>, <code>human_scene.py</code>, <code>b08_synth_detect.py</code>)<a class="snav-anchor" href="#s9-4" aria-label="10.4 합성 사람으로 시험하기 ( 교안 68쪽 , human_scene.py , b08_synth_detect.py ) 링크" title="이 단원의 링크"></a></h3>
+<p>사진으로 시험하면 정답을 모릅니다. 모델이 찍은 왼어깨가 몇 픽셀 틀렸는지 알려면 누군가 사진에 정답 점을 손으로 찍어야 합니다. 9장에서 MuJoCo로 탁자 장면을 찍어 물체의 정답 위치를 알고 시험했듯이, 사람도 MuJoCo로 그립니다. <code>human_model.py</code>가 정답 3D 키포인트를 주니, 키포인트 사이에 캡슐을 끼워 사람 모양 인형을 만들면 됩니다.</p>
+<p><code>human_scene.py</code>의 <code>human_xml(points, camera_pos, camera_x_axis, camera_up_axis, fovy_deg)</code>는 17×3 키포인트로 MuJoCo XML을 만듭니다.</p>
 <ul>
 <li>뼈마다 캡슐 하나(<code>fromto</code>에 키포인트 두 개를 그대로 넣음, 4장), 몸통에 굵은 캡슐, 목에 가는 캡슐, 머리에 타원체, 손에 공, 발에 상자를 놓습니다. 셔츠, 바지, 피부 색을 칠합니다.</li>
 <li>사람이 움직일 필요가 없어서 관절 없이 모양(geom)만 세계에 바로 붙였습니다.</li>
 <li>바닥은 체크무늬, 하늘은 그라데이션입니다.</li></ul>
-<p>카메라를 놓는 법이 이 예제의 핵심입니다. 카메라는 10.5절의 <code>카메라도구.py</code>가 만드는 카메라와 똑같이 놓아야 정답 3D 키포인트를 우리 투영 함수로 옮긴 픽셀이 MuJoCo가 찍은 그림과 정확히 겹칩니다.</p>
+<p>카메라를 놓는 법이 이 예제의 핵심입니다. 카메라는 10.5절의 <code>camera_tools.py</code>가 만드는 카메라와 똑같이 놓아야 정답 3D 키포인트를 우리 투영 함수로 옮긴 픽셀이 MuJoCo가 찍은 그림과 정확히 겹칩니다.</p>
 <ul>
 <li>축: 광학 좌표(2장, 9장)는 x 오른쪽, y 아래, z 앞입니다. MuJoCo 카메라는 x 오른쪽, y 위이고 \(-z\) 쪽을 봅니다. 그래서 <code>look_at</code>이 준 \(R_{\text{세계,카메라}}\)의 첫 열(x축)은 그대로, 둘째 열(y축)은 부호를 바꿔 "위쪽 축"으로 넘깁니다(<code>xyaxes</code>). 셋째 축은 MuJoCo가 \(x \times y\)로 정하니 광학의 z와 반대, 곧 카메라 뒤쪽이 되어 MuJoCo의 "\(-z\)를 본다"와 맞습니다.</li>
 <li>시야각: MuJoCo는 세로 시야각(<code>fovy</code>)을 받습니다. 초점 거리 \(f = 600\)px인 카메라에서 사진 높이의 반(240px)이 광축과 이루는 각은 \(\arctan(240/600)\)이고, 위아래를 합치면</li></ul>
 <div class="math">\[\text{fovy} = 2\arctan\frac{H/2}{f} = 2\arctan\frac{240}{600} = 2 \times 21.8° = 43.6°\]</div>
 <p>입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p68" data-deck="vision2" data-deck-page="68">교안 68쪽</a> 용어 칸).</p>
 <ul>
-<li>주점: <code>카메라_만들기</code>의 \(K\)는 주점을 \(((W-1)/2, (H-1)/2)\)에 둡니다(9장의 픽셀 가운데 약속). MuJoCo의 그림도 가운데가 광축이라 두 그림이 겹칩니다.</li></ul>
+<li>주점: <code>make_camera</code>의 \(K\)는 주점을 \(((W-1)/2, (H-1)/2)\)에 둡니다(9장의 픽셀 가운데 약속). MuJoCo의 그림도 가운데가 광축이라 두 그림이 겹칩니다.</li></ul>
 <p><code>b08</code>은 손 흔들기 자세의 인형을 세 방향(정면 <code>[3, 0, 1.2]</code>, 오른쪽 앞 <code>[2.5, -1.5, 1.3]</code>, 왼쪽 앞 <code>[2.2, 1.5, 1.0]</code>, 모두 <code>[0, 0, 0.9]</code>를 봄)에서 640×480으로 찍어 모델에 넣습니다. 그림에는 모델의 결과 대신 정답 골격을 겹쳐 그립니다. 이 PC의 출력입니다(원고, <a class="lab-deck-ref" href="../decks/vision2/index.html#p68" data-deck="vision2" data-deck-page="68">교안 68쪽</a>은 0.347, 0.315).</p>
 <pre class="plain">정면: 사람 후보 0개, 가장 높은 사람 점수 0.000
 오른쪽 앞: 사람 후보 1개, 가장 높은 사람 점수 0.458
@@ -901,7 +903,7 @@ high_cells = int((hmap &gt; hmap.max() / 2).sum())        # how widely the peak 
 <ol start="2">
 <li><code>b05</code> 출력에서 오른팔 세 점을 골라 <code>b01</code>의 계산으로 팔꿈치 각도를 잽니다. 교안의 점(원고 출력) 어깨 (349, 301), 팔꿈치 (336, 458), 손목 (392, 530)이면 \(\mathbf a = (13, -157)\), \(\mathbf b = (56, 72)\), 내적 \(-10576\), 길이 157.5와 91.2, \(\cos\theta = -0.736\), 사이각 137.4도, 굽힘 42.6도입니다(교안 확인 2와 같음). 이 PC의 점 (354, 295), (334, 447), (401, 537)이면 사이각 135.8도, 굽힘 44.2도입니다. 이 손목은 등 뒤로 숨은 점(점수 6.9)이라 지어낸 자리입니다. 점수가 문턱을 넘어도 이 각도는 믿기 어렵습니다.</li></ol>
 <ol start="3">
-<li><code>b06_detect_plot.py</code>의 <code>키포인트_문턱</code>을 2.0에서 8.0으로 올립니다. 이 PC의 출력입니다.</li></ol>
+<li><code>b06_detect_plot.py</code>의 <code>KEYPOINT_THRESHOLD</code>를 2.0에서 8.0으로 올립니다. 이 PC의 출력입니다.</li></ol>
 <pre class="plain">athlete_1913.jpg: 상자 높이 1084px, 사람 점수 1.000, 문턱을 넘은 키포인트 14개
 runners_1912.jpg: 상자 높이  199px, 사람 점수 1.000, 문턱을 넘은 키포인트 15개
 runners_1912.jpg: 상자 높이   50px, 사람 점수 0.978, 문턱을 넘은 키포인트  0개
@@ -949,7 +951,7 @@ runners_1912.jpg: 상자 높이   44px, 사람 점수 0.934, 문턱을 넘은 �
 <p>교안: 「로봇 추정과 제어 2일차: 카메라로 세상을 재고 사람을 읽기」 보충 자료 추가판(<code>추정과제어_2일차_20261201_보충 자료 추가.pdf</code>)의 75~94쪽입니다. <a class="lab-deck-ref" href="../decks/vision/index.html#p70" data-deck="vision" data-deck-page="70">개정판으로는 70쪽</a>~85쪽입니다. 학습자가 <code>b17</code>을 고친 시각(12:53)으로 보아 실습은 낮 12시 50분 무렵입니다.</p>
 <h3 id="s10-goal">이 차시가 푸는 문제<a class="snav-anchor" href="#s10-goal" aria-label="이 차시가 푸는 문제 링크" title="이 단원의 링크"></a></h3>
 <p>9차시의 키포인트는 사진 위의 2D 픽셀입니다. 로봇이 사람 손에 물건을 건네려면 손이 3D 공간의 어디에 있는지 알아야 합니다. 10차시는 그 길을 끝까지 갑니다. 카메라 두 대로 3D를 복원하고(10.5), 카메라 한 대로는 왜 안 되는지 보고(10.6), 프레임마다 떨리는 점을 거르고 그 대가를 재고(10.7), 3D 점에서 관절 각도를 재서 로봇 팔로 옮기고(10.8), 사람 영상을 다룰 때의 원칙을 정리한 뒤(10.9), 손 흔드는 사람을 따라 하는 로봇 팔을 만듭니다(10.10). <a class="lab-deck-ref" href="../decks/vision2/index.html#p75" data-deck="vision2" data-deck-page="75">교안 75쪽</a>의 학습 목표는 셋입니다. 삼각측량하고 사진 한 장의 깊이가 모호한 까닭을 보이기, 거르기의 대가(늦음)를 재고 3D 키포인트로 관절 각도 재기, 관절 매핑이나 손끝 매핑으로 로봇 팔에 옮기고 개인정보와 안전 원칙을 말하기입니다.</p>
-<h3 id="s10-5">10.5 투영 행렬과 삼각측량의 식 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p76" data-deck="vision2" data-deck-page="76">교안 76쪽</a>, <code>카메라도구.py</code>)<a class="snav-anchor" href="#s10-5" aria-label="10.5 투영 행렬과 삼각측량의 식 ( 교안 76쪽 , 카메라도구.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s10-5">10.5 투영 행렬과 삼각측량의 식 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p76" data-deck="vision2" data-deck-page="76">교안 76쪽</a>, <code>camera_tools.py</code>)<a class="snav-anchor" href="#s10-5" aria-label="10.5 투영 행렬과 삼각측량의 식 ( 교안 76쪽 , camera_tools.py ) 링크" title="이 단원의 링크"></a></h3>
 <p><a class="lab-deck-ref" href="../decks/vision2/index.html#p76" data-deck="vision2" data-deck-page="76">교안 76쪽</a>은 보충판에서 더한 쪽으로, 9장(6차시)의 투영 "옮기고 → \(K\) → \(Z\)로 나누기"를 행렬 하나로 묶어 삼각측량의 식을 끌어냅니다. 다섯 단계로 따라갑니다.</p>
 <p>① 동차 좌표(homogeneous coordinates). 점 \((x, y, z)\)를 \([x, y, z, 1]\)로 씁니다. 2장의 4×4 변환에서 쓴 약속과 같습니다. 넷째 칸으로 나누면 보통 좌표가 되므로 \([2, 4, 6, 2]\)는 \((1, 2, 3)\)과 같은 점입니다. 전체에 같은 수를 곱해도 같은 점이라는 성질이 아래 ④에서 쓰입니다.</p>
 <p>② 투영 행렬. 세계 점 \(\mathbf X_w\)를 카메라 좌표로 옮기면 \(\mathbf X_c = R\,\mathbf X_w + \mathbf t\)입니다(R, t는 세계 → 카메라). 여기에 \(K\)를 곱하고 깊이로 나누는 9장의 두 단계를 합치면</p>
@@ -957,7 +959,7 @@ runners_1912.jpg: 상자 높이   44px, 사람 점수 0.934, 문턱을 넘은 �
 <p>입니다. \(K\)의 마지막 줄이 \([0, 0, 1]\)이라 셋째 칸 \(s\)가 곧 카메라 앞쪽 깊이 \(Z_c\)입니다. \(P\)의 세 줄을 \(P_0, P_1, P_2\)라 하면</p>
 <div class="math">\[u = \frac{P_0\cdot\mathbf X}{P_2\cdot\mathbf X},\qquad v = \frac{P_1\cdot\mathbf X}{P_2\cdot\mathbf X}\]</div>
 <p>이고, 이것이 9장의 "Z로 나누기"입니다.</p>
-<p><code>카메라도구.py</code>는 이 \(P\)를 이렇게 만듭니다.</p>
+<p><code>camera_tools.py</code>는 이 \(P\)를 이렇게 만듭니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def look_at(position_world, target_world):
     """R_world_camera of a camera at position_world looking at target_world. Columns = camera axes in the world."""
     z = np.asarray(target_world, float) - np.asarray(position_world, float)   # optical z: forward
@@ -1104,7 +1106,7 @@ def low_pass(values, alpha):
 <ul>
 <li>이동 평균(moving average): 최근 \(N\)개 프레임의 평균입니다. \(N\)을 창(window)이라고 부릅니다. 처음 몇 프레임은 들어온 값만큼만 평균 냅니다.</li>
 <li>1차 저역통과(first-order low-pass): \(y_k = y_{k-1} + \alpha(x_k - y_{k-1}) = \alpha x_k + (1-\alpha)y_{k-1}\). 걸러 둔 값을 새 측정 쪽으로 \(\alpha\)만큼만 다가가게 합니다. \(\alpha\)가 작을수록 많이 거르고, 1이면 거르지 않습니다. 지수 이동 평균(exponential moving average)이라고도 합니다.</li></ul>
-<p><code>b12</code>는 10.10절의 손 흔들기 데이터(<code>손흔들기데이터.py</code>, 4초, 30fps, 120프레임)에서 가만히 있는 왼손목과 흔드는 오른손목의 좌우(\(y\)) 위치에 1.5cm 떨림(정규 분포, <code>default_rng(0)</code>)을 넣고 두 방법을 시험합니다. 늦음은 거른 값을 0~7프레임 늦춰 겹쳐 보고 참값과 가장 잘 맞는 프레임 수로 잽니다(한 프레임 33.3ms 단위). 직접 실행 출력입니다(원고와 같음. <a class="lab-deck-ref" href="../decks/vision2/index.html#p81" data-deck="vision2" data-deck-page="81">교안 81쪽</a>은 표로 묶었습니다).</p>
+<p><code>b12</code>는 10.10절의 손 흔들기 데이터(<code>wave_data.py</code>, 4초, 30fps, 120프레임)에서 가만히 있는 왼손목과 흔드는 오른손목의 좌우(\(y\)) 위치에 1.5cm 떨림(정규 분포, <code>default_rng(0)</code>)을 넣고 두 방법을 시험합니다. 늦음은 거른 값을 0~7프레임 늦춰 겹쳐 보고 참값과 가장 잘 맞는 프레임 수로 잽니다(한 프레임 33.3ms 단위). 직접 실행 출력입니다(원고와 같음. <a class="lab-deck-ref" href="../decks/vision2/index.html#p81" data-deck="vision2" data-deck-page="81">교안 81쪽</a>은 표로 묶었습니다).</p>
 <pre class="plain">RMS 오차(mm): 가만히 있는 왼손목 / 흔드는 오른손목, 흔드는 손에서 잰 늦음
    14.4 /  15.9, 늦음   0.0ms  걸러내기 전
     8.8 /  36.7, 늦음  33.3ms  이동 평균 창 3
@@ -1153,7 +1155,7 @@ def low_pass(values, alpha):
 <p>카메라 쪽으로 뻗은 부분은 사진에서 짧게 줄어 보입니다. 이것을 원근 단축(foreshortening)이라 하고, 사진 면에서 카메라 쪽으로 \(\phi\)만큼 기운 뼈는 대략 \(L\cos\phi\) 길이로 보입니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p83" data-deck="vision2" data-deck-page="83">교안 83쪽</a>). 이 자세를 계산해 보면(이 페이지의 검산) 위팔은 앞으로 70도 든 것이라 사진 면에서 약 70도 기울어, 정면 사진에 제 길이의 0.33배(20.7픽셀, 사진 면과 나란할 때 62.8픽셀)로 보입니다. 아래팔은 거의 위를 향해 0.96배로 보입니다. <a class="lab-deck-ref" href="../decks/vision2/index.html#p83" data-deck="vision2" data-deck-page="83">교안 83쪽</a>의 "기운 각 ≈ 90°, 거의 점"은 지나친 말입니다(<a href="#before">0절</a>). 13.3도는 이렇게 나옵니다. 정면 사진에서 어깨는 (283.5, 209.5), 팔꿈치는 (275.8, 228.7), 손목은 (284.4, 171.2)픽셀에 찍힙니다. 팔꿈치가 어깨보다 아래(픽셀 \(v\)가 큼)에 있고 손목은 그보다 위에 있어서, 팔꿈치에서 어깨로 가는 짧은 벡터 (7.7, −19.2)와 손목으로 가는 벡터 (8.6, −57.5)가 둘 다 위를 향합니다. 두 벡터가 거의 같은 쪽이라 사이각이 13.3도입니다.</p>
 <p>그래서 관절 각도는 3D 키포인트에서 재야 믿을 수 있습니다. 2D 각도는 카메라가 팔이 움직이는 평면을 정면으로 볼 때만 맞습니다. 재활 운동 앱처럼 카메라 하나로 각도를 재는 경우에는 "카메라를 옆에 두고 팔을 카메라와 나란한 평면에서 움직이세요" 같은 촬영 규칙을 정해 이 문제를 피합니다(원고 10.8).</p>
 <div class="code" id="code-b13_joint_angles.py" data-file="10-human-pose/b13_joint_angles.py"></div>
-<h3 id="s10-8b">10.8 팔 각도를 재는 법: 외적과 arctan2 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p84" data-deck="vision2" data-deck-page="84">교안 84쪽</a>, <code>따라하기.py</code>)<a class="snav-anchor" href="#s10-8b" aria-label="10.8 팔 각도를 재는 법: 외적과 arctan2 ( 교안 84쪽 , 따라하기.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s10-8b">10.8 팔 각도를 재는 법: 외적과 arctan2 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p84" data-deck="vision2" data-deck-page="84">교안 84쪽</a>, <code>retarget_tools.py</code>)<a class="snav-anchor" href="#s10-8b" aria-label="10.8 팔 각도를 재는 법: 외적과 arctan2 ( 교안 84쪽 , retarget_tools.py ) 링크" title="이 단원의 링크"></a></h3>
 <p><a class="lab-deck-ref" href="../decks/vision2/index.html#p84" data-deck="vision2" data-deck-page="84">교안 84쪽</a>(보충판에서 더한 쪽)은 로봇에 넘길 각도를 어떻게 재는지 보여 줍니다. 손 흔들기의 오른팔은 몸 앞쪽 세로 평면(\(y\)-\(z\))에서 움직이니 그 평면의 2D 좌표를 씁니다. 가로축은 몸 바깥쪽(\(-y\)), 세로축은 위(\(+z\))입니다. 3장 2링크 팔과 같은 약속(반시계가 +, 어깨는 가로축에서, 팔꿈치는 위팔에서 잰다)이라 로봇 관절에 그대로 넣을 수 있습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def plane_coords(point, shoulder):
     """2D coordinates in the front plane (y-z) of the right arm: horizontal = outward (-y), vertical = up (+z)."""
@@ -1178,12 +1180,12 @@ def human_arm_angles(shoulder, elbow, wrist):
 </tbody></table></div>
 <p>사이각은 둘 다 120도라 구별이 안 됩니다. 부호 있는 각만 위로 굽었는지 아래로 굽었는지 알려 줍니다. 손 흔들기 자세라면 위팔이 수평에서 30도 위, 아래팔이 똑바로 위라서 어깨 각 30도, 팔꿈치 각 +60도입니다.</p>
 <div class="code" id="code-retarget_tools.py" data-file="10-human-pose/retarget_tools.py"></div>
-<h3 id="s10-8c">10.8 사람 팔을 로봇 팔로: 리타게팅 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p85" data-deck="vision2" data-deck-page="85">교안 85쪽</a>, <code>두링크.py</code>, <code>따라하기.py</code>, <code>b14_retarget.py</code>)<a class="snav-anchor" href="#s10-8c" aria-label="10.8 사람 팔을 로봇 팔로: 리타게팅 ( 교안 85쪽 , 두링크.py , 따라하기.py , b14_retarget.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s10-8c">10.8 사람 팔을 로봇 팔로: 리타게팅 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p85" data-deck="vision2" data-deck-page="85">교안 85쪽</a>, <code>two_link.py</code>, <code>retarget_tools.py</code>, <code>b14_retarget.py</code>)<a class="snav-anchor" href="#s10-8c" aria-label="10.8 사람 팔을 로봇 팔로: 리타게팅 ( 교안 85쪽 , two_link.py , retarget_tools.py , b14_retarget.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>사람의 동작을 다른 몸(로봇, 게임 캐릭터)에 옮기는 일을 리타게팅(retargeting)이라고 합니다. 사람과 로봇은 팔 길이도, 관절 수도, 움직이는 범위도 다르니 무엇을 똑같이 맞출지 먼저 정합니다.</p>
 <ul>
 <li>관절 매핑(joint mapping): 사람의 관절 각도를 로봇 관절에 그대로 넣습니다. 팔 모양(굽힌 정도)이 같아집니다.</li>
 <li>손끝 매핑(end-effector mapping): 사람 손의 위치를 로봇 크기에 맞게 늘리거나 줄인 뒤 3장의 역기구학으로 로봇 관절 각도를 구합니다. 손이 가는 곳이 같아집니다.</li></ul>
-<p>로봇은 3장의 평면 2링크 팔(위팔 0.4m, 아래팔 0.3m, <code>두링크.py</code>)입니다. 배율은 \(k = (0.4 + 0.3)/(0.30 + 0.27) = 0.7/0.57 = 1.228\)입니다.</p>
+<p>로봇은 3장의 평면 2링크 팔(위팔 0.4m, 아래팔 0.3m, <code>two_link.py</code>)입니다. 배율은 \(k = (0.4 + 0.3)/(0.30 + 0.27) = 0.7/0.57 = 1.228\)입니다.</p>
 <p>손끝 매핑에 쓰는 3장 <code>역기구학2</code>(<code>inverse_kinematics2</code>)를 다시 적습니다. 목표 \((x, y)\)까지의 거리 \(r\)로 코사인 법칙을 쓰면 \(r^2 = l_1^2 + l_2^2 + 2l_1l_2\cos q_2\)라서</p>
 <div class="math">\[\cos q_2 = \frac{x^2 + y^2 - l_1^2 - l_2^2}{2l_1l_2},\qquad q_2 = \pm\arccos(\cdot),\qquad q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2\sin q_2,\ l_1 + l_2\cos q_2)\]</div>
 <p>입니다. \(|\cos q_2| &gt; 1\)이면 닿지 않는 곳이라 답이 없고, 그 밖에는 팔꿈치 위·아래 두 답이 나옵니다. \(q_1\)의 둘째 항은 어깨에서 손끝으로 가는 방향과 위팔 방향 사이의 각입니다.</p>
@@ -1246,7 +1248,7 @@ keypoint_record = np.column_stack([points, result["keypoint_scores"][0]]).astype
 <p>검산: 이 PC의 얼굴 다섯 점의 가운데는 (425.8, 157.8), 귀 사이 거리는 약 97픽셀이라 \(x\)는 \(425.8 \pm 97\)에서 328~522, \(y\)는 \(157.8 - 1.3\times97 = 31\)에서 \(157.8 + 1.2\times97 = 274\)입니다. 사진 한 장은 \(1308 \times 960 \times 3 = 3{,}767{,}040\)바이트이고, 키포인트는 17점 × (\(x\), \(y\), 점수) 3개 × float32 4바이트 \(= 204\)바이트입니다. 약 1만 8천분의 1(18,466분의 1) 크기에 얼굴도 옷도 배경도 없습니다. 로봇이 "사람이 손을 들었다"를 알기 위해 필요한 것은 이 204바이트뿐입니다. 그림 <code>blur_face.png</code>는 실제 사람 사진이라 이 페이지에 싣지 않습니다.</p>
 <p>자세 추정은 안전 장치가 아닙니다(<a class="lab-deck-ref" href="../decks/vision2/index.html#p86" data-deck="vision2" data-deck-page="86">교안 86쪽</a>, 원고 10.9). 10.4절에서 본 대로 모델은 학습 데이터와 다른 장면에서 사람을 통째로 놓치고, 10.2절처럼 가려진 관절을 지어냅니다. 조명이 나쁘거나 특이한 옷을 입거나 카메라 앞을 무언가 지나가면 언제든 틀립니다. 그래서 사람과 함께 일하는 로봇은 자세 추정과 별개로 인증된 안전 센서(사람이 들어오면 멈추게 하는 레이저 스캐너, 매트 등)와 힘·속도 제한을 둡니다. 협동 로봇의 안전 요구 사항은 국제 표준(ISO/TS 15066 등)에 정리되어 있습니다. 자세 추정은 사람이 하려는 일을 알아채서 더 잘 돕는 데 쓰고, 사람을 다치게 하지 않는 책임을 그것 하나에 맡기지 않는 것이 원칙입니다. 모델이 틀렸을 때 로봇이 어떻게 되는지, 최악의 경우를 먼저 생각합니다.</p>
 <div class="code" id="code-b15_blur_face.py" data-file="10-human-pose/b15_blur_face.py"></div>
-<h3 id="s10-10">10.10 실습: 손 흔드는 사람의 데이터와 각도 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p87" data-deck="vision2" data-deck-page="87">교안 87쪽</a>, <code>손흔들기데이터.py</code>, <code>b16_practice_track.py</code>)<a class="snav-anchor" href="#s10-10" aria-label="10.10 실습: 손 흔드는 사람의 데이터와 각도 ( 교안 87쪽 , 손흔들기데이터.py , b16_practice_track.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s10-10">10.10 실습: 손 흔드는 사람의 데이터와 각도 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p87" data-deck="vision2" data-deck-page="87">교안 87쪽</a>, <code>wave_data.py</code>, <code>b16_practice_track.py</code>)<a class="snav-anchor" href="#s10-10" aria-label="10.10 실습: 손 흔드는 사람의 데이터와 각도 ( 교안 87쪽 , wave_data.py , b16_practice_track.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>이 장의 조각을 모두 이어 붙입니다. 흐름은 다섯 단계입니다(원고 10.10).</p>
 <ol>
 <li>사람: 손을 흔드는 사람의 정답 3D 키포인트를 4초 동안 초당 30프레임으로 만듭니다.</li>
@@ -1254,7 +1256,7 @@ keypoint_record = np.column_stack([points, result["keypoint_scores"][0]]).astype
 <li>3D 복원: 프레임마다 오른팔 세 점을 삼각측량합니다(10.5).</li>
 <li>각도와 거르기: 평면 관절 각도를 재고(10.8) 떨림을 거릅니다(10.7).</li>
 <li>로봇: 각도를 MuJoCo 속 2링크 팔에 보내 따라 하게 합니다(4장).</li></ol>
-<p><code>손흔들기데이터.py</code>가 1, 2단계를 맡습니다.</p>
+<p><code>wave_data.py</code>가 1, 2단계를 맡습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>FPS = 30
 TIMES = np.arange(0, 4, 1 / FPS)                       # 4 s, 120 frames
 CAMERAS = [make_camera([3.0, 1.2, 1.3], [0, 0, 1.2]),    # front left of the person
@@ -1292,7 +1294,7 @@ def measured_pixels(noise_px=2.0, seed=0):
 <div class="code" id="code-wave_data.py" data-file="10-human-pose/wave_data.py"></div>
 <div class="code" id="code-b16_practice_track.py" data-file="10-human-pose/b16_practice_track.py"></div>
 <figure class="fig"><img src="img/practice_angles.png" alt="4초 동안의 어깨 각(위)과 팔꿈치 각(아래). 회색 점이 삼각측량한 그대로의 각도, 검은 선이 참값, 주황이 최종 각도(어깨만 알파 0.5로 거르고 팔꿈치는 거르지 않음)입니다. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다." width="1400" height="940" loading="lazy"><figcaption><code>practice_angles.png</code> 4초 동안의 어깨 각(위)과 팔꿈치 각(아래). 회색 점이 삼각측량한 그대로의 각도, 검은 선이 참값, 주황이 최종 각도(어깨만 알파 0.5로 거르고 팔꿈치는 거르지 않음)입니다. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다.</figcaption></figure>
-<h3 id="s10-10b">10.10 로봇 팔이 따라 한다 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p88" data-deck="vision2" data-deck-page="88">교안 88쪽</a>, <code>로봇팔장면.py</code>, <code>b17_practice_robot.py</code>)<a class="snav-anchor" href="#s10-10b" aria-label="10.10 로봇 팔이 따라 한다 ( 교안 88쪽 , 로봇팔장면.py , b17_practice_robot.py ) 링크" title="이 단원의 링크"></a></h3>
+<h3 id="s10-10b">10.10 로봇 팔이 따라 한다 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p88" data-deck="vision2" data-deck-page="88">교안 88쪽</a>, <code>robot_arm_scene.py</code>, <code>b17_practice_robot.py</code>)<a class="snav-anchor" href="#s10-10b" aria-label="10.10 로봇 팔이 따라 한다 ( 교안 88쪽 , robot_arm_scene.py , b17_practice_robot.py ) 링크" title="이 단원의 링크"></a></h3>
 <p>마지막 단계입니다. 3장의 2링크 팔(0.4m, 0.3m)을 MuJoCo의 벽에 세로로 세우고, 4장 4.6절의 position 액추에이터로 관절 각도를 따라가게 합니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def arm_body(name, rgba, solid):
     """Hinge axes are -y: seen from the front (-y side) the arm turns counterclockwise in the x-z plane."""
@@ -1325,7 +1327,7 @@ def measured_pixels(noise_px=2.0, seed=0):
 <h3 id="s10-run">직접 실행 (<a class="lab-deck-ref" href="../decks/vision2/index.html#p89" data-deck="vision2" data-deck-page="89">교안 89쪽</a>)<a class="snav-anchor" href="#s10-run" aria-label="직접 실행 ( 교안 89쪽 ) 링크" title="이 단원의 링크"></a></h3>
 <p><a class="lab-deck-ref" href="../decks/vision2/index.html#p89" data-deck="vision2" data-deck-page="89">교안 89쪽</a>의 과제 셋을 이 PC에서 했습니다. 수업 파일을 고친 사본으로 돌렸습니다(수업 파일 아님, "직접 바꿔 본 것").</p>
 <ol>
-<li><code>b16</code>의 <code>잡음_px</code>를 5.0으로 키웁니다.</li></ol>
+<li><code>b16</code>의 <code>noise_px</code>를 5.0으로 키웁니다.</li></ol>
 <pre class="plain">3D 오차 평균(mm) 어깨·팔꿈치·손목: [52.5 51.  53.2] / 가장 클 때 154.2
 알파 1.0: 각도 RMS 오차 어깨  5.44도, 팔꿈치 10.09도
 알파 0.7: 각도 RMS 오차 어깨  4.13도, 팔꿈치  8.83도
@@ -1489,7 +1491,7 @@ def measured_pixels(noise_px=2.0, seed=0):
 <details class="quiz"><summary>13. 회귀 방식이 두 발목 사이의 허공을 고르기 쉬운 까닭을 식으로 보이세요.</summary><div class="ans">제곱 오차로 배우는 회귀는 같은 입력에서 정답이 반은 \(x_1\), 반은 \(x_2\)이면 \(\tfrac12(c-x_1)^2 + \tfrac12(c-x_2)^2\)를 가장 작게 하는 \(c = (x_1+x_2)/2\)를 냅니다. 두 발목의 가운데, 허공입니다.</div></details>
 <details class="quiz"><summary>14. 버린 키포인트를 0으로 채우면 무엇이 잘못되나요?</summary><div class="ans">(0, 0)은 사진 왼쪽 위 구석이라 그곳에 가짜 관절이 생깁니다. 그 점으로 잰 각도와 3D 복원이 엉망이 됩니다. "없음"(<code>nan</code>)으로 두고 뒤 계산이 건너뛰게 합니다.</div></details>
 <details class="quiz"><summary>15. 높이 480픽셀, 초점 거리 600픽셀인 카메라를 MuJoCo에 만들 때 <code>fovy</code>는 몇 도인가요?</summary><div class="ans">\(2\arctan(240/600) = 43.6\)도입니다.</div></details>
-<details class="quiz"><summary>16. <code>사람장면.py</code>에서 카메라의 y축을 왜 뒤집어 넘기나요?</summary><div class="ans">광학 좌표는 y가 아래인데 MuJoCo 카메라는 y가 위이고 \(-z\)를 보기 때문입니다. x축은 그대로, y축은 부호를 바꿔 <code>xyaxes</code>로 넘기면 두 카메라가 같은 그림을 찍습니다.</div></details>
+<details class="quiz"><summary>16. <code>human_scene.py</code>에서 카메라의 y축을 왜 뒤집어 넘기나요?</summary><div class="ans">광학 좌표는 y가 아래인데 MuJoCo 카메라는 y가 위이고 \(-z\)를 보기 때문입니다. x축은 그대로, y축은 부호를 바꿔 <code>xyaxes</code>로 넘기면 두 카메라가 같은 그림을 찍습니다.</div></details>
 <details class="quiz"><summary>17. MuJoCo 인형을 모델이 사람으로 보지 않은 까닭과, 그래도 인형이 쓸모 있는 까닭은?</summary><div class="ans">COCO의 진짜 사진으로 배운 모델은 옷 주름, 피부 질감, 얼굴 생김새로 사람을 알아보는데 매끈한 캡슐 인형에는 그것이 없습니다(도메인 차이). 그래도 정답 3D 키포인트를 정확히 아니까 3D 복원, 거르기, 각도, 리타게팅처럼 모델 다음 단계의 계산을 시험하는 데 좋습니다.</div></details>
 <h3 id="quiz-s10">10차시<a class="snav-anchor" href="#quiz-s10" aria-label="10차시 링크" title="이 단원의 링크"></a></h3>
 <details class="quiz"><summary>18. \(u = (P_0\cdot\mathbf X)/(P_2\cdot\mathbf X)\)에서 \(\mathbf X\)에 대한 일차식을 만드세요. 카메라 두 대면 식이 몇 개인가요?</summary><div class="ans">양변에 \(P_2\cdot\mathbf X\)를 곱해 옮기면 \((uP_2 - P_0)\cdot\mathbf X = 0\), 같은 방법으로 \((vP_2 - P_1)\cdot\mathbf X = 0\)입니다. 카메라 한 대에 둘, 두 대면 넷입니다.</div></details>
@@ -1509,7 +1511,7 @@ def measured_pixels(noise_px=2.0, seed=0):
 <details class="quiz"><summary>32. 1308 × 960 컬러 사진 한 장과 키포인트 17점(x, y, 점수, float32)의 바이트 수와 비율은?</summary><div class="ans">사진 \(1308\times960\times3 = 3{,}767{,}040\)바이트, 키포인트 \(17\times3\times4 = 204\)바이트, 약 18,466분의 1입니다.</div></details>
 <details class="quiz"><summary>33. 자세 추정을 안전 장치로 쓰면 안 되는 까닭 둘과, 대신 무엇을 두나요?</summary><div class="ans">학습 데이터와 다른 장면에서 사람을 통째로 놓치고(10.4 인형), 가려진 관절을 그럴듯하게 지어냅니다(10.2 숨은 손목). 그래서 인증된 안전 센서(레이저 스캐너, 매트)와 힘·속도 제한을 따로 둡니다.</div></details>
 <details class="quiz"><summary>34. <code>b16</code>에서 어깨만 거르고 팔꿈치는 거르지 않은 까닭은? 잡음이 5px로 커지면 어떻게 바뀌나요?</summary><div class="ans">어깨는 0.5Hz로 ±8도만 천천히 움직여 늦음 몫이 작고 떨림 몫을 줄인 만큼 이득입니다(\(\alpha\) 0.5에서 1.55도). 팔꿈치는 1.5Hz로 ±35도 흔들어 늦음 몫이 커서 거르면 손해입니다(\(\alpha\) 0.3에서 13.80도). 잡음이 5px이면 떨림 몫이 커져 어깨는 \(\alpha\) 0.3(3.07도), 팔꿈치도 \(\alpha\) 0.7(8.83도)이 가장 좋아집니다.</div></details>
-<details class="quiz"><summary>35. <code>로봇팔장면.py</code>에서 관절 축을 \(-y\)로 둔 까닭은?</summary><div class="ans">정면 카메라가 \(-y\) 쪽에서 \(+y\)를 보아 화면에 x가 오른쪽, z가 위입니다. \(+y\)축의 + 회전은 화면에서 시계 방향이라, 축을 \(-y\)로 뒤집어 반시계가 +인 3장 2링크 팔의 약속과 맞췄습니다.</div></details>
+<details class="quiz"><summary>35. <code>robot_arm_scene.py</code>에서 관절 축을 \(-y\)로 둔 까닭은?</summary><div class="ans">정면 카메라가 \(-y\) 쪽에서 \(+y\)를 보아 화면에 x가 오른쪽, z가 위입니다. \(+y\)축의 + 회전은 화면에서 시계 방향이라, 축을 \(-y\)로 뒤집어 반시계가 +인 3장 2링크 팔의 약속과 맞췄습니다.</div></details>
 <details class="quiz"><summary>36. <code>b17</code>에서 로봇 팔이 사람보다 늦는 곳 두 군데는?</summary><div class="ans">거르기(어깨의 저역통과)와 로봇 몸(용수철처럼 당기는 position 액추에이터가 빠른 목표를 조금씩 늦게 따라감) 두 군데입니다.</div></details>
 </section>
 
@@ -3038,7 +3040,7 @@ Saved: practice_robot.png
   var root = nav.getAttribute('data-site-root') || '';
   var IS_MAIN = false;
   var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "rank", "symbols", "team", "trainer", "wiki"];
-  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
   var THEME_KEY = "robot-site-theme";
 
@@ -3372,6 +3374,61 @@ Saved: practice_robot.png
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"ch10","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","rank","symbols","team","trainer","wiki"],"folder":"ch10","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
 })();
 </script>
 <script defer src="../editor.js"></script>

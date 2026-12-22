@@ -4,6 +4,7 @@
       <p>2장에서 머리 카메라는 컵이 "카메라 기준 (0.5, -0.017, 1.029)m"에 있다고 알려 줬습니다. 그런데 카메라가 실제로 내놓는 것은 사진, 곧 숫자 격자입니다. 이 장은 그 격자에서 m 단위의 위치를 되찾는 길을 따라갑니다. 6차시는 핀홀 카메라 모델(pinhole camera model), 내부 행렬(intrinsic matrix) K, 렌즈 왜곡(lens distortion)과 카메라 보정(camera calibration)입니다. 7차시는 깊이 영상(depth image), 점구름(point cloud), 스테레오(stereo), 깊이의 잡음과 구멍, HSV 색으로 물체 찾기, 그리고 픽셀에서 로봇 기준 위치까지입니다. 8차시는 ArUco 표식과 PnP, 손눈 보정(hand-eye calibration) AX = XB, 신경망 검출기(object detector), 두 카메라 실습이고, 보충판 교안이 더한 myCobot 손목 카메라 실물 보정으로 끝납니다.</p>
       <p>예제는 모두 MuJoCo로 찍은 탁자 장면에서 출발합니다. 정답을 아는 사진이라 계산이 몇 픽셀, 몇 cm 틀렸는지 매번 잴 수 있습니다. 각 차시는 이 차시가 푸는 문제, 핵심 내용과 유도, 예제와 출력, 직접 실행, 확인 문제, 현장 사례, 정리, 자주 하는 실수 순서입니다.</p>
       <p>예제 코드는 교재 코드의 한국어 이름을 영어로 바꾼 영문판이고, 이 페이지에서는 실행할 수 없습니다. 본문에 나오는 출력과 그림은 이 컴퓨터에서 영문판을 직접 돌린 결과이고, 숫자는 수업 판(한국어 이름)의 출력과 같습니다. 파일 이름을 누르면 영문 코드와 이름 대응표가 펼쳐집니다. 한국어로 적힌 출력은 원고나 교안에서 옮긴 출력, 또는 직접 실행 과제대로 수업 판을 고쳐 돌린 출력입니다. 본문의 "교안 n쪽"은 12-01에 쓴 보충판 교안(95쪽)의 쪽 번호이고, "개정판 n쪽"은 11-30에 쓴 개정판(86쪽)의 쪽 번호입니다.</p>
+      <p>본문도 코드의 이름을 영문판의 이름으로 적습니다. 수업 판의 파일 이름은 이렇게 바뀝니다. 표식.py는 <code>aruco_marker.py</code>, 체커보드.py는 <code>checkerboard.py</code>, 색찾기.py는 <code>color_finder.py</code>, 가짜보정기록.py는 <code>fake_calib_record.py</code>, 손눈.py는 <code>hand_eye.py</code>, 마이코봇URDF.py는 <code>mycobot_urdf.py</code>, 위치추정.py는 <code>object_locator.py</code>, 실물보정.py는 <code>real_calibration.py</code>, 회전도구.py는 <code>rotation_tools.py</code>, 비전장면.py는 <code>vision_scene.py</code>입니다. 수업 판에 대한 설명, 수업 판이 찍은 출력, 교안 과제의 문장에서는 수업 판의 이름을 그대로 씁니다.</p>
       <dl class="days">
         <dt>6차시</dt><dd>2026-11-30(월) 오전. 그날은 개정판 교안의 4~18쪽으로 수업했습니다.</dd>
         <dt>7차시</dt><dd>2026-11-30(월) 오전. 개정판으로는 19~35쪽입니다.</dd>
@@ -15,9 +16,9 @@
       </ul>
       <div class="box run-local"><strong>내 컴퓨터에서 돌려 보려면</strong>
         <ol>
-          <li>수업 판은 강의 저장소의 <code>src/09-robot-vision/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>비전장면.py</code> 등)을 불러오므로 그 폴더 안에서 <code>uv run python b01_first_look.py</code>처럼 실행합니다. 교안의 명령(<code>examples\vol3\09-robot-vision</code>)은 교재 저장소의 배치입니다.</li>
+          <li>수업 판은 강의 저장소의 <code>src/09-robot-vision/</code>에 있습니다. 예제가 같은 폴더의 모듈(<code>vision_scene.py</code> 등)을 불러오므로 그 폴더 안에서 <code>uv run python b01_first_look.py</code>처럼 실행합니다. 교안의 명령(<code>examples\vol3\09-robot-vision</code>)은 교재 저장소의 배치입니다.</li>
           <li><code>b18_detector.py</code>는 처음 실행할 때 Faster R-CNN 가중치 약 74MB를 내려받습니다.</li>
-          <li><code>b20_real_calib_dry.py</code>와 <code>실물보정.py</code>는 PyYAML이 있어야 하는데, 강의 저장소의 의존성에는 PyYAML이 없습니다. <code>uv run --with pyyaml python b20_real_calib_dry.py</code>처럼 더하면 될 것으로 봅니다. 이 명령은 해 보지 않았습니다.</li>
+          <li><code>b20_real_calib_dry.py</code>와 <code>real_calibration.py</code>는 PyYAML이 있어야 하는데, 강의 저장소의 의존성에는 PyYAML이 없습니다. <code>uv run --with pyyaml python b20_real_calib_dry.py</code>처럼 더하면 될 것으로 봅니다. 이 명령은 해 보지 않았습니다.</li>
           <li>Windows에서는 수업 판 <code>b20</code>이 한글 이름의 임시 폴더(<code>기록_0</code> 등)에 OpenCV가 사진을 쓰지 못해 "꼭짓점을 찾은 사진이 0장뿐"으로 멈춥니다. 그 폴더 이름(23행)을 영어로 바꾸면 끝까지 돕니다. 실물로 모을 때도 기록 폴더 이름은 영어로 짓습니다.</li>
           <li>그림을 저장하는 다섯 예제(<code>b06</code>, <code>b08</code>, <code>b09</code>, <code>b12</code>, <code>b19</code>)는 맥 글꼴 <code>AppleGothic</code>을 적어서, Windows에서는 그림의 한글이 네모로 나옵니다. 숫자 출력에는 영향이 없습니다.</li>
           <li>실물 보정의 확인과 모으기 단계는 myCobot 280, USB 카메라, pymycobot 4.0.7이 있어야 합니다.</li>

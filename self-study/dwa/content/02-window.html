@@ -1,21 +1,21 @@
 <section class="chapter">
 <h2 id="window" data-short="2. 81쪽 그림"><span class="num">2</span>81쪽 그림 다시 그리기: 동적 창</h2>
 <p class="lede">그림의 점 하나가 명령 하나입니다. 가로는 각속도 ω, 세로는 선속도 v입니다. 이런 평면을 속도 공간(velocity space)이라고 합니다.</p>
-<p>큰 청록 칸은 로봇이 낼 수 있는 전체입니다. 수업 코드는 v를 {{params.v_min|.1f}}~{{params.v_max|.1f}} m/s, ω를 ±{{params.w_max|.1f}} rad/s로 둡니다(4~5줄). 후진은 없습니다.</p>
-<p>그러나 바퀴는 속도를 한순간에 바꾸지 못합니다. 가속 한계가 a = {{params.acc_v|.1f}} m/s², α = {{params.acc_w|.1f}} rad/s²이고 제어 주기(control cycle)가 Δt = {{params.cycle|.1f}}초이면, 다음 주기 안에 낼 수 있는 속도는 지금 속도 둘레의 작은 직사각형뿐입니다. 이것이 동적 창(dynamic window)입니다(28~29줄, 92쪽).</p>
+<p>큰 청록 칸은 로봇이 낼 수 있는 전체입니다. 수업 코드는 v를 {{params.v_min|.1f}}~{{params.v_max|.1f}} m/s, ω를 ±{{params.w_max|.1f}} rad/s로 둡니다(5~6줄). 후진은 없습니다.</p>
+<p>그러나 바퀴는 속도를 한순간에 바꾸지 못합니다. 가속 한계가 a = {{params.acc_v|.1f}} m/s², α = {{params.acc_w|.1f}} rad/s²이고 제어 주기(control cycle)가 Δt = {{params.cycle|.1f}}초이면, 다음 주기 안에 낼 수 있는 속도는 지금 속도 둘레의 작은 직사각형뿐입니다. 이것이 동적 창(dynamic window)입니다(29~30줄, 92쪽).</p>
 \[ v \in \big[\max(0,\ v_0 - a\,\Delta t),\ \min(0.5,\ v_0 + a\,\Delta t)\big] \]
 \[ \omega \in \big[\max(-1.5,\ \omega_0 - \alpha\,\Delta t),\ \min(1.5,\ \omega_0 + \alpha\,\Delta t)\big] \]
 <p>81쪽의 지금 속도는 (v₀, ω₀) = (0.4, 0.0)입니다. 이 값을 넣으면 v는 0.4 − 1.0 × 0.1 = {{p81.window_v.0|.1f}}부터 0.4 + 1.0 × 0.1 = {{p81.window_v.1|.1f}}까지, ω는 {{p81.window_w.0|.1f}}부터 {{p81.window_w.1|+.1f}}까지입니다. 코드는 이 창을 v 7개, ω 15개로 나눈 격자를 후보로 씁니다. 간격은 v {{p81.step_v|.4f}} m/s, ω {{p81.step_w|.4f}} rad/s입니다. <code>np.linspace</code>는 양 끝값을 넣으므로 창의 네 변 위에도 점이 있습니다.</p>
 
 <details class="code">
-  <summary>코드 보기: 동적창.py 4~10줄, 26~30줄</summary>
+  <summary>코드 보기: dynamic_window.py 5~11줄, 27~31줄</summary>
   <div class="snip">
-    <span class="snip-label"><span class="fname">동적창.py</span><span>수업 저장소 {{source.commit|short}}, 4~10줄: 한계와 무게</span></span>
-    <pre><code>{{code:dwa:4-10}}</code></pre>
+    <span class="snip-label"><span class="fname">dynamic_window.py</span><span>영문판(수업 저장소 {{source.commit|short}}의 동적창.py), 5~11줄: 한계와 무게</span></span>
+    <pre><code>{{code:dwa:5-11}}</code></pre>
   </div>
   <div class="snip">
-    <span class="snip-label"><span class="fname">동적창.py</span><span>26~30줄: 창과 격자</span></span>
-    <pre><code>{{code:dwa:26-30}}</code></pre>
+    <span class="snip-label"><span class="fname">dynamic_window.py</span><span>27~31줄: 창과 격자</span></span>
+    <pre><code>{{code:dwa:27-31}}</code></pre>
   </div>
 </details>
 

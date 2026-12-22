@@ -17,7 +17,7 @@ const htmlFile = path.resolve(process.argv[2]);
 const outDir = path.resolve(process.argv[3]);
 const scenario = require(path.resolve(process.argv[4]));
 fs.mkdirSync(outDir, { recursive: true });
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 10100 + Math.floor(Math.random() * 200);
 const prof = path.join(outDir, 'profile' + port);
 const GLFLAGS = process.env.NOGL === '1' ? ['--disable-gpu', '--disable-3d-apis'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

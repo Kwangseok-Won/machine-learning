@@ -31,6 +31,7 @@ Refresh study destinations in the existing export without the course PDFs: pytho
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -41,24 +42,43 @@ from urllib.parse import quote
 HERE = Path(__file__).resolve().parent
 ROBOTICS = HERE.parent
 SELF_STUDY = ROBOTICS.parent
-DOCS = Path("C:/opt/sesac/robotics/docs")
+# This machine's copies of the two repositories (read only). A machine other than the learner's PC (a cloud session)
+# names its own with ROBOTICS_DIR and EXERCISE_DIR, or has them beside this repository (/home/user/robotics). What the
+# index shows keeps the PC's paths (PC_ROOTS), because the learner reads it there.
+def _repo_dir(env: str, pc: str, names: tuple[str, ...]) -> Path:
+    if os.environ.get(env):
+        return Path(os.environ[env])
+    if not Path(pc).exists():
+        for name in names:
+            beside = SELF_STUDY.parent.parent / name
+            if beside.exists():
+                return beside
+    return Path(pc)
+
+
+ROBOTICS_DIR = _repo_dir("ROBOTICS_DIR", "C:/opt/sesac/robotics", ("robotics",))
+EXERCISE_DIR = _repo_dir("EXERCISE_DIR", "C:/opt/sesac/exercise", ("sesac", "exercise"))
+PC_ROOTS = {"robotics": "C:\\opt\\sesac\\robotics\\docs", "exercise": "C:\\opt\\sesac\\exercise\\docs"}
+DOCS = ROBOTICS_DIR / "docs"
 # Where the deck PDFs live (read only). A deck names its folder with "root" (default "robotics", the course
 # repository's docs folder, which must hold exactly the decks of that root plus EXCLUDED_PDFS). Since 2026-12-08 the
 # Python course PDFs of the learner's exercise repository are decks too (root "exercise"); that folder holds other
 # files as well (notebooks, third-party chapters), so only the PDFs that DECKS names are read there.
-ROOTS = {"robotics": DOCS, "exercise": Path("C:/opt/sesac/exercise/docs")}
+ROOTS = {"robotics": DOCS, "exercise": EXERCISE_DIR / "docs"}
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
-UPDATED = "2026-12-14"  # 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge)
+# 2026-12-15: the two SLAM decks of 2026-12-11 and that class day (stage kit:slam12 of the run codex-1214).
+# 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge).
+UPDATED = "2026-12-15"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
-# 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, and 2026-12-09 from their message of 2026-12-10 (see DAYS
-# and DAY_NOTES).
-LAST_CLASS_DAY = "2026-12-09"
+# 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, 2026-12-09 from their message of 2026-12-10, and
+# 2026-12-11 from their message of 2026-12-14 (see DAYS and DAY_NOTES).
+LAST_CLASS_DAY = "2026-12-11"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
-LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
+LAB_ZIP = ROBOTICS_DIR / "mujoco_webasm" / "강의코드실험실-사본-전체-2026-11-25.zip"
 # Since 2026-12-02 14:35 (commit 126f04c of the course repository) that zip is no longer in the folder: the learner
 # replaced it with a new copy of the classroom lab, taken on 2026-12-02 (LAB_ZIP_NEW). The lab blocks of the study
 # pages (R/lab) and the lab section of this index are still made from the 2026-11-25 copy, so lab_zip_bytes() reads
@@ -66,7 +86,7 @@ LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본
 # the path of the zip that is in the folder and says in one line (lab["zip_note"]) that the list is the older copy.
 # When R/lab is made again from the new zip, point LAB_ZIP at it and drop LAB_ZIP_NEW and the note.
 LAB_ZIP_COMMIT = "5042734beb0eb956680feb8c0ee1c28e7e3793e5"
-LAB_ZIP_NEW = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-12-02.zip")
+LAB_ZIP_NEW = ROBOTICS_DIR / "mujoco_webasm" / "강의코드실험실-사본-전체-2026-12-02.zip"
 LAB_ZIP_NOTE = ("2026-12-02부터 이 폴더에는 그날 다시 받은 사본의 zip이 있습니다. 여는 방법은 같습니다. "
                 "아래 예제 목록과 자습 페이지의 실험실 블록은 2026-11-25 사본에서 만든 것입니다.")
 LAB_LOCAL = "http://localhost:8000/"
@@ -98,6 +118,36 @@ COURSES = {
 EXCLUDED_PDFS = [
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
+    # 2026-12-15 (stage kit:slam12 of the run codex-1214), for now: eleven PDFs saved in DOCS on 2026-12-15, found
+    # while that stage entered the two SLAM decks of 2026-12-11. Ten were saved between 08:47 and 09:26; their covers
+    # name two courses that this index does not have: 로봇 학습과 현장 (days 1 to 5 and a supplement of day 1; book
+    # chapters 15 to 20) and 로봇 현장으로 (days 1 to 4; book chapters 21 to 24), 696 pages together. The eleventh
+    # (the last name below, 146 pages without a text layer) appeared at 12:01 while the stage ran. No message of the
+    # learner names any of them, and the stage's task was the SLAM decks, so they wait here until the learner says
+    # what they become (by the rule of 2026-12-08 a new deck is a text-only deck). While a name stands here, no page,
+    # record or search text may carry it or its stem (SP/decks/test_decks.py, check 9). SP/decks/STATE.md,
+    # "kit:slam12", has their sizes, page counts and covers.
+    "학습과현장-1일차.pdf",
+    "학습과현장-1일차_추가 자료.pdf",
+    "학습과현장-2일차.pdf",
+    "학습과현장-3일차.pdf",
+    "학습과현장-4일차.pdf",
+    "학습과현장-5일차.pdf",
+    "현장으로-1일차.pdf",
+    "현장으로-2일차.pdf",
+    "현장으로-3일차.pdf",
+    "현장으로-4일차.pdf",
+    "학습과 현장 1일차_참고용(일부 오류 있음).pdf",
+    # 2026-12-22 (main session, before the hand-over of codex-1214 to a cloud session), for now: five PDFs saved in
+    # DOCS between 2026-12-16 and 2026-12-22. The learner's messages and commits of the course repository say what was
+    # taught: 2026-12-17 "MPC/LQR - project-day10" (commit ac01e7b), and 2026-12-21 in the morning the deck
+    # "학습과 현장 2일차 (6~10차시).pdf" (165 pages, book chapter 16) from page 45 to the end. They wait here like the
+    # eleven above until the learner says what they become; the run after codex-1214 enters them.
+    "학습과 현장 2일차 (6~10차시).pdf",
+    "학습과 현장 3일차_Simple.pdf",
+    "학습과현장-1일차_261216_4차시이후.pdf",
+    "학습과현장-2일차_261217_1.pdf",
+    "팀프로젝트 10일차 모듈 구현.pdf",
 ]
 
 # The note of the decks team7, team8 and team9 (see the comment in front of team7 in DECKS). The instructor's remark
@@ -170,6 +220,7 @@ def redact(text: str) -> tuple[str, int]:
 
 # Every other PDF in DOCS, in the order it was first used in class.
 # sessions: (number, topic from the deck's timetable, first page, book sections)
+# unit: the deck's word for one class period where it is not 차시 (UNIT; 교시 in the two SLAM decks of 2026-12-11)
 # parts: (label, page, text that the first line of that page must contain)
 DECKS = [
     {
@@ -466,6 +517,55 @@ DECKS = [
             (23, "비용 지도(costmap)와 동적 창 방식(DWA, dynamic window approach)", 28, "14.4~14.5"),
             (24, "위치 추정과 합치기, 막혔을 때, Nav2", 40, "14.6~14.8"),
             (25, "실습: 방 안의 네 목적지 돌기, 정리", 53, "14.9~14.10"),
+        ],
+    },
+    # The two decks "로봇 SLAM 12교시" (covers: "로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안, 1일차 왜 어렵고, 무엇이
+    # 틀어지나, 1~6교시" and "로봇 SLAM 12교시 · 책 3권 11장 교안, 2일차 맞추고, 칠하고, 찾고, 닫는다, 7~12교시"), saved
+    # on 2026-12-11 at 10:11:50 and 10:11:52 and untracked in the course repository on 2026-12-15. Entered by stage
+    # kit:slam12 of the run codex-1214 (2026-12-15) as text-only decks, by the learner's rule of 2026-12-08 for new
+    # decks. Course: they follow book chapters 11 and 8, the chapters of 로봇 추정과 제어 (CHAPTER_COURSE), as the
+    # makeup deck mujoco stands with 로봇 기초.
+    # - They count 교시 (a period of 50 minutes, six a day), not 차시: "unit" says so, check_deck() then looks for
+    #   "<n>교시" on a period's title page, and the pages write 교시 for these decks.
+    # - Topics are the titles on the periods' title pages (the timetable on page 2 of each deck has shorter forms of
+    #   them: "닭과 달걀", "바퀴만 믿으면" and so on), with the English term at its first use. Book sections are the
+    #   timetable's column 책; the title pages of periods 5 and 6 add "에서 SLAM에 필요한 만큼" to the chapter 8 sections.
+    # - Measured on the kit's text (SP/decks/STATE.md, "kit:slam12"; difflib ratio on the text without blanks, best
+    #   older page): no page has the characters of a page of slampid, slampid2, est or est0. 18 of slam12a's 45 pages
+    #   resemble one (ratio 0.5 or more): 9 a page of session 11 of slampid, 9 a page of est or est0. 20 of slam12b's
+    #   48 pages resemble a page of sessions 12 and 13 of slampid. Title pages, exercises, most quizzes, summaries and
+    #   the ROS 2 practice of period 12 (slam12b pages 41 to 47) are new.
+    # - The decks call the exercises slab01.py to slab11.py; the class folder src\SLAM12_수업자료 (README.txt of
+    #   2026-12-09, untracked in the course repository) holds them as c01_wall_offset.py to c11_loop_radius.py.
+    # - The class: the learner wrote on 2026-12-14 that they attended the SLAM supplement class on Friday 2026-12-11
+    #   and named the class folder, no deck, period or page. So DAYS puts slam12a on that day as a whole, because its
+    #   title says 1일차, and slam12b on no day. No "lab": the lab copy has no such examples.
+    {
+        "id": "slam12a", "course": "estimation", "file": "SLAM 12교시 1일차 (1~6교시).pdf", "pages": 45,
+        "text_only": True, "unit": "교시",
+        "name": "로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시)", "short": "SLAM 12교시 1일차",
+        "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안'이고, 1일차의 제목은 '왜 어렵고, 무엇이 틀어지나'입니다. 다른 교안은 차시로 세지만 이 교안은 교시로 셉니다. 한 교시는 50분이고 하루가 여섯 교시입니다. 2쪽은 1일차 시간표입니다. 1~4교시는 책 11장 들어가며부터 11.2절까지를, 5~6교시는 8.1절, 8.3절, 8.5~8.7절에서 SLAM에 필요한 만큼을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 45쪽은 1일차 마무리입니다. 추정과 제어 3일차 교안(11차시)과 추정과 제어 1일차 교안이 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 45쪽 가운데 18쪽은 그 교안들의 쪽과 글이 많이 겹칩니다(추정과 제어 3일차와 9쪽, 추정과 제어 1일차와 9쪽). 교안은 직접 실행 파일을 slab01.py~slab06.py로 적습니다. 수업 저장소의 src\\SLAM12_수업자료 폴더에는 같은 교시의 파일이 c01_wall_offset.py부터 c06_banana_wrap.py까지의 이름으로 들어 있습니다. 학습자가 2026-12-14에 12/11의 SLAM 보충 수업을 들었다고 적었습니다. 교안 이름, 교시, 쪽은 적지 않아서 교시별 수업 날짜는 비어 있습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "sessions": [
+            (1, "닭과 달걀: 지도와 위치, 무엇이 먼저인가", 3, "11장 들어가며"),
+            (2, "라이다(lidar) 흉내 내기: 로봇이 보는 세상", 9, "11.1 앞부분"),
+            (3, "스캔을 방으로 옮기고, 포즈를 잇는다", 15, "11.1 뒷부분"),
+            (4, "바퀴만 믿으면: 오도메트리(odometry)와 번지는 지도", 22, "11.2"),
+            (5, "틀림을 숫자로: 정규분포의 곱과 칼만 필터(Kalman filter)", 28, "8.1, 8.3"),
+            (6, "불확실성의 모양: 타원, 바나나, 각도", 37, "8.5~8.7"),
+        ],
+    },
+    {
+        "id": "slam12b", "course": "estimation", "file": "SLAM 12교시 2일차 (7~12교시).pdf", "pages": 48,
+        "text_only": True, "unit": "교시",
+        "name": "로봇 SLAM 12교시 2일차: 맞추고, 칠하고, 찾고, 닫는다 (7~12교시)", "short": "SLAM 12교시 2일차",
+        "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장 교안'이고, 2일차의 제목은 '맞추고, 칠하고, 찾고, 닫는다'입니다. SLAM 12교시 1일차 교안(45쪽)에서 이어지는 7~12교시입니다. 2쪽은 2일차 시간표입니다. 7~11교시는 책 11.3절부터 11.6절까지와 11.8절을, 12교시는 11.7절과 ROS 2의 slam_toolbox 실습(Docker)을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행(12교시는 직접 해 보기), 확인 문제, 정리 쪽으로 끝납니다. 48쪽은 열두 교시를 돌아보는 쪽입니다. 추정과 제어 3일차 교안의 12~13차시가 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 48쪽 가운데 20쪽은 추정과 제어 3일차 교안의 쪽과 글이 많이 겹칩니다. 12교시의 ROS 2 실습 쪽(41~47쪽)은 추정과 제어 3일차 교안에 없는 새 쪽입니다. 교안은 직접 실행 파일을 slab07.py~slab11.py로 적습니다. 수업 저장소의 src\\SLAM12_수업자료 폴더에는 c07_wrong_pairs.py부터 c11_loop_radius.py까지의 이름으로 들어 있고, 12교시의 파일은 ros 폴더에 있습니다. 수업 기록에 이 교안은 아직 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "sessions": [
+            (7, "두 스캔 맞추기: 짝과 ICP", 3, "11.3 앞부분"),
+            (8, "처음 추측과 스캔 정합 오도메트리(scan-matching odometry)", 11, "11.3 뒷부분"),
+            (9, "점유 격자(occupancy grid): 위치를 알 때 지도 그리기", 17, "11.4"),
+            (10, "파티클 필터(particle filter): 지도를 알 때 위치 찾기", 24, "11.5"),
+            (11, "루프 닫기(loop closure)와 방 한 바퀴 SLAM", 31, "11.6, 11.8"),
+            (12, "ROS 2로 지도 그리기: slam_toolbox", 39, "11.7"),
         ],
     },
     {
@@ -862,6 +962,20 @@ DAYS = [
          [{"deck": "navi2", "sessions": [21, 22, 23], "start": 1, "until": 105}]),
         ("오후", None, None, None, []),
     ]),
+    # 2026-12-11: the learner's note of 2026-12-14 in the main conversation: "2026-12-11 Friday에
+    # `C:\opt\sesac\robotics\src\SLAM12_수업자료` 보충 수업 들었음". It names the day and the class folder, and no deck,
+    # period or page. The folder's README.txt (2026-12-09) is headed "SLAM 12교시 수업자료 (책 3권 11장 + 8장 일부)"; the
+    # two decks "SLAM 12교시 1일차 (1~6교시).pdf" and "SLAM 12교시 2일차 (7~12교시).pdf" were saved in DOCS on 2026-12-11
+    # at 10:11. Folder and decks are untracked in the course repository on 2026-12-15. A slot stands on a deck:
+    # slam12a is here as a whole, because its title says 1일차. No period is marked, so every period of the deck shows
+    # "기록 없음" in its table, and slam12b (2일차) is on no day. Entered by stage kit:slam12 of the run codex-1214
+    # (2026-12-15); SP/decks/STATE.md, "kit:slam12", lists what the learner is asked (the periods taught that day, when
+    # the second day was or will be, what 2026-12-10 covered).
+    ("2026-12-11", "금", [
+        ("이날", "estimation", "SLAM 보충 수업",
+         "책 11장 SLAM을 8장의 일부와 함께 다시 배우는 보충 수업입니다. 학습자가 2026-12-14에 이날 보충 수업을 들었다고 적었습니다. 학습자가 알려 준 것은 수업 코드 폴더 C:\\opt\\sesac\\robotics\\src\\SLAM12_수업자료뿐이고, 교안 이름, 교시, 쪽은 적지 않았습니다. 교안 폴더에는 이 수업 이름의 교안 '로봇 SLAM 12교시' 두 권(1일차 1~6교시, 2일차 7~12교시)이 이날 오전에 저장되어 있습니다. 제목이 1일차인 교안을 이 날짜에 두었습니다. 이날 몇 교시까지 나갔는지는 기록이 없습니다. 수업 코드 폴더와 두 교안은 수업 저장소에 아직 커밋되지 않았습니다.",
+         [{"deck": "slam12a", "sessions": None}]),
+    ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
 DAY_NOTES = {
@@ -871,12 +985,14 @@ DAY_NOTES = {
     "2026-12-07": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-08에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
     "2026-12-08": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-08에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
     "2026-12-09": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-10에 적은 이날 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
+    "2026-12-11": "수업 정리에 아직 없는 날입니다. 학습자가 2026-12-14에 이날 SLAM 보충 수업을 들었다고 적었습니다. 학습자는 수업 코드 폴더만 알려 주었고 교안, 교시, 쪽은 적지 않았습니다. 1일차 교안을 이 날짜에 둔 까닭은 교안 제목이 1일차이기 때문입니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
     ("2026-11-23", "11/21 (토), 11/22 (일) 주말"),
     ("2026-11-30", "11/27 (금)은 진도 기록이 없습니다. 11/28 (토), 11/29 (일) 주말"),
     ("2026-12-07", "12/3 (목), 12/4 (금)은 진도 기록이 없습니다. 12/5 (토), 12/6 (일) 주말"),
+    ("2026-12-11", "12/10 (목)은 진도 기록이 없습니다."),
 ]
 WEEKEND = ("2026-11-21", "2026-11-22")  # kept in data.json under its old key; the page prints GAPS
 
@@ -896,8 +1012,10 @@ CHAPTERS = [
      "11/20(25, 26차시), 11/23 오전(28차시). 24, 27차시는 기록이 없습니다.", [("urdf", [24, 25, 26, 27, 28]), ("urdf28", [28])], ["ch6"]),
     (7, "하드웨어: 서보·센서·직렬 통신·작은 컴퓨터", "07-hardware",
      "11/23 오전(11/23 판 28쪽까지), 11/24 오전, 11/25 오전(25차시)", [("hw", [21, 22, 23, 24, 25]), ("hw2", [29, 30, 31, 32, 33])], ["ch7"]),
+    # Chapter 8 also has periods 5 and 6 of the SLAM supplement deck slam12a (stage kit:slam12 of the run codex-1214,
+    # 2026-12-15): its timetable puts book sections 8.1, 8.3 and 8.5 to 8.7 there. No record says they were taught.
     (8, "센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "08-kalman",
-     "11/25 오전(1~3차시), 11/26 오전(4~5차시)", [("est", [1, 2, 3, 4, 5])], ["ch8"]),
+     "11/25 오전(1~3차시), 11/26 오전(4~5차시). 12/11 SLAM 보충 수업의 1일차 교안은 5~6교시에 이 장의 8.1절, 8.3절, 8.5~8.7절을 SLAM에 필요한 만큼 다시 다룹니다. 그 교시를 배웠는지는 기록이 없습니다.", [("est", [1, 2, 3, 4, 5]), ("slam12a", [5, 6])], ["ch8"]),
     # Chapters 9 and 10: titles from the manuscript headings (manuscript-vol3/chapters/09-robot-vision.md and
     # 10-human-pose.md, read on 2026-11-30). The lab copy has neither chapter (build_chapters allows that).
     (9, "로봇 비전: 카메라로 세상을 재기", "09-robot-vision",
@@ -906,8 +1024,11 @@ CHAPTERS = [
      "12/1에 보충판 교안까지 나갔다고 학습자가 적었습니다. 차시별 기록은 없습니다.", [("vision2", [9, 10]), ("vision", [9, 10]), ("vision0", [9, 10])], ["ch10", "depth"]),
     # Chapters 11 and 12: titles from the manuscript headings (G/web/vol3/11-slam.md and 12-pid.md, read on
     # 2026-12-02). The dates are the learner's record of 2026-12-02 (see DAYS), not the plan of the deck slampid.
+    # Chapter 11 also has the two SLAM supplement decks of 2026-12-11 (stage kit:slam12 of the run codex-1214,
+    # 2026-12-15): periods 1 to 4 of slam12a and 7 to 12 of slam12b follow this chapter. The learner's record names the
+    # day and the class folder only (see DAYS).
     (11, "SLAM 입문: 지도를 그리며 내 위치 찾기", "11-slam",
-     "12/2(11~12차시). 학습자가 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 13차시는 수업 기록이 아직 없습니다.", [("slampid", [11, 12, 13]), ("slampid2", [11, 12, 13])], ["ch11"]),
+     "12/2(11~12차시). 학습자가 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 13차시는 수업 기록이 아직 없습니다. 12/11에는 SLAM 보충 수업이 있었습니다. 보충 교안 SLAM 12교시는 1~4교시와 7~12교시에 이 장을 다시 다룹니다. 어느 교시를 배웠는지는 기록이 없습니다.", [("slampid", [11, 12, 13]), ("slampid2", [11, 12, 13]), ("slam12a", [1, 2, 3, 4]), ("slam12b", [7, 8, 9, 10, 11, 12])], ["ch11"]),
     (12, "PID 제어: 목표를 따라가는 가장 오래된 지혜", "12-pid",
      "수업 기록이 아직 없습니다. 12/2 수업은 11장의 12차시(교안 36쪽)에서 끝났습니다. 교안의 시간표는 이 장을 3일차 오후(14~15차시)에 둡니다.", [("slampid", [14, 15]), ("slampid2", [14, 15])], ["ch12"]),
     # Chapter 13 (site:join of the run site-1208, 2026-12-08): title from the manuscript heading
@@ -1045,6 +1166,15 @@ STUDY_SECTIONS = {
     # 14.4 to 14.5) of all three day-5 decks leads to the explainer dwa. Its anchor is None: the link goes to the page
     # itself and carries the page's title (study_link). The text-only decks get no strips.
     **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
+    # The SLAM supplement decks of 2026-12-11 (stage kit:slam12 of the run codex-1214, 2026-12-15) have no study
+    # section of their own, so each period leads to the section of chapter 11 or 8 in which its book sections begin:
+    # periods 1 to 4 (chapter 11's opening to 11.2) to s11, 7 to 9 (11.3 and 11.4) to s12, 10 to 12 (11.5 to 11.8) to
+    # s13, period 5 (8.1 and 8.3) to s1 of chapter 8 and period 6 (8.5 to 8.7) to its s4. Text-only decks get no
+    # strips. When chapter 11 gets a section for the supplement, point the periods there.
+    **{("slam12a", n): ("ch11", "s11") for n in range(1, 5)},
+    ("slam12a", 5): ("ch8", "s1"), ("slam12a", 6): ("ch8", "s4"),
+    **{("slam12b", n): ("ch11", "s12") for n in range(7, 10)},
+    **{("slam12b", n): ("ch11", "s13") for n in range(10, 13)},
 }
 
 # A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
@@ -1101,6 +1231,20 @@ def fail(message: str) -> None:
     sys.exit("gen_data.py: " + message)
 
 
+# Decks whose PDF this machine does not have (a cloud clone lacks the PDFs that the course repository does not track,
+# and the learner may move one). Their records in SP/decks/data, made from the PDF, stand in for it.
+MISSING_PDFS: list[str] = []
+
+
+def record_stands_in(deck: dict) -> bool:
+    """Whether SP/decks/data has this deck's record, made from a PDF of the same name and page count."""
+    path = DECKS_DATA / f"{deck['id']}.json"
+    if not path.exists():
+        return False
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return record.get("file") == deck["file"] and record.get("page_count") == deck["pages"]
+
+
 _LAB_ZIP_BYTES: list[bytes] = []
 
 
@@ -1141,7 +1285,13 @@ def pdf_pages(pdf: Path) -> list[list[str]]:
     return [[line.strip() for line in chunk.splitlines() if line.strip()] for chunk in chunks]
 
 
-TITLE = re.compile(r"^(\d{1,2})\s*차시$")
+# The word a deck uses for one class period: 차시 in every deck but the two SLAM decks of 2026-12-11, which count 교시
+# ("unit" in their DECKS entries). data.json carries the word on every deck, on every deck reference of a day and of
+# a chapter, so the pages write "3교시" where the deck does. A period's title page starts with "<n><unit>" and has
+# the bare number on its next line (pdftotext's lines).
+UNIT = "차시"
+UNITS = ("차시", "교시")
+TITLES = {unit: re.compile(rf"^(\d{{1,2}})\s*{unit}$") for unit in UNITS}
 NUMBER = re.compile(r"^0?\d{1,2}$")
 
 
@@ -1153,15 +1303,22 @@ def deck_pdf(deck: dict) -> Path:
 def check_deck(deck: dict) -> None:
     pdf = deck_pdf(deck)
     if not pdf.exists():
-        fail(f"deck not found: {pdf}")
+        if not record_stands_in(deck):
+            fail(f"deck not found: {pdf}, and no matching record in {DECKS_DATA}")
+        MISSING_PDFS.append(deck["file"])
+        return
     pages = pdf_pages(pdf)
     if len(pages) != deck["pages"]:
         fail(f"{deck['file']}: {len(pages)} pages, expected {deck['pages']}")
+    unit = deck.get("unit", UNIT)
+    if unit not in TITLES:
+        fail(f"{deck['file']}: unknown unit {unit!r}; UNITS has {UNITS}")
     if "sessions" in deck:
+        title = TITLES[unit]
         found = {}
         for number, lines in enumerate(pages, start=1):
-            if len(lines) >= 2 and TITLE.match(lines[0]) and NUMBER.match(lines[1]):
-                found.setdefault(int(TITLE.match(lines[0]).group(1)), number)
+            if len(lines) >= 2 and title.match(lines[0]) and NUMBER.match(lines[1]):
+                found.setdefault(int(title.match(lines[0]).group(1)), number)
         for session, _topic, page, _book in deck["sessions"]:
             if found.get(session) != page:
                 fail(f"{deck['file']}: session {session} title page is {found.get(session)}, expected {page}")
@@ -1315,7 +1472,7 @@ def load_lab(site: dict) -> dict:
     if shown:
         fail("lab examples shown on a page but missing from the zip's lesson list: " + ", ".join(v["url"] for v in shown.values()))
     return {
-        "zip": str(zip_shown).replace("/", "\\"), "zip_note": zip_note, "local": LAB_LOCAL,
+        "zip": "C:\\opt\\sesac\\robotics\\mujoco_webasm\\" + zip_shown.name, "zip_note": zip_note, "local": LAB_LOCAL,
         # The lab section links the page by its standalone url; ../../site/build_site.py makes that a site link while
         # the page is joined. A link-only page is linked through the site's page list (id site-page-<key>).
         "artifact": {"key": artifact["key"], "title": artifact["title"], "url": artifact["url"],
@@ -1352,10 +1509,15 @@ def check_folder() -> None:
     twice = sorted(set(listed) & set(EXCLUDED_PDFS))
     if twice:
         fail(f"in DECKS and in EXCLUDED_PDFS at once: {twice}")
-    on_disk = sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS)
-    if on_disk != listed:
-        fail("the PDFs in DOCS and DECKS differ; add a new deck to DECKS (or, with its reason, to EXCLUDED_PDFS): "
-             f"{sorted(set(on_disk) ^ set(listed))}")
+    on_disk = {p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS}
+    new = sorted(on_disk - set(listed))
+    if new:
+        fail("a PDF in DOCS is in neither list; add a new deck to DECKS (or, with its reason, to EXCLUDED_PDFS): "
+             f"{new}")
+    gone = sorted(d["file"] for d in DECKS if d.get("root", "robotics") == "robotics"
+                  and d["file"] not in on_disk and not record_stands_in(d))
+    if gone:
+        fail(f"PDFs of DECKS are neither in DOCS nor recorded in {DECKS_DATA}: {gone}")
 
 
 def check_sources() -> None:
@@ -1364,7 +1526,9 @@ def check_sources() -> None:
     check_folder()
     for name in ("수업1일차.md", "1일차-실습코드.zip", SUMMARY_FILE):
         if not (DOCS / name).exists():
-            fail(f"missing in docs: {name}")
+            if ROBOTICS_DIR == Path("C:/opt/sesac/robotics"):
+                fail(f"missing in docs: {name}")
+            print(f"gen_data.py: {name} is not in this copy of the course repository; the index names the PC's")
 
 
 def link_lab(lab: dict, decks: dict) -> dict:
@@ -1376,7 +1540,8 @@ def link_lab(lab: dict, decks: dict) -> dict:
     served: dict[str, list[str]] = {}
     for (deck_id, session), group in labs.items():
         if group and deck_id not in ("est0", "hw2"):
-            served.setdefault(group["anchor"], []).append(f"{decks[deck_id]['short']} {session}차시")
+            deck = decks[deck_id]
+            served.setdefault(group["anchor"], []).append(f"{deck['short']} {session}{deck.get('unit', UNIT)}")
     for chapter in lab["chapters"]:
         for group in chapter["groups"]:
             group["decks"] = served.get(group["anchor"], [])
@@ -1407,8 +1572,9 @@ def build_slot(date: str, label: str, slot: tuple, decks: dict, pages: dict, lab
         # record (which sessions fell on that day) is not changed.
         whole_study = ([{"n": n, "page": page, "study": study_link(pages, deck["id"], n), "lab": None}
                         for n, _topic, page, _book in deck.get("sessions", [])] if ref["sessions"] is None else [])
-        out_refs.append({"deck": deck["id"], "short": deck["short"], "chips": chips, "start": ref.get("start"),
-                         "until": ref.get("until"), "whole": ref["sessions"] is None, "pages": deck["pages"],
+        out_refs.append({"deck": deck["id"], "short": deck["short"], "unit": deck.get("unit", UNIT), "chips": chips,
+                         "start": ref.get("start"), "until": ref.get("until"), "whole": ref["sessions"] is None,
+                         "pages": deck["pages"],
                          "study": study_link(pages, deck["id"], None) if ref["sessions"] is None else None,
                          "whole_study": whole_study})
     return {"when": when, "courses": course.split(), "title": title, "text": text, "refs": out_refs}
@@ -1459,7 +1625,9 @@ def build_decks(pages: dict, labs: dict, used: dict) -> list:
         item["root"] = deck.get("root", "robotics")
         # A text-only deck has a viewer of its text and no page pictures (SP/decks/README.md, "글만 옮긴 교안").
         item["text_only"] = bool(deck.get("text_only"))
-        item["path"] = str(deck_pdf(deck)).replace("/", "\\")
+        # The deck's word for one class period (UNIT): the pages write "3교시" for a deck that counts 교시.
+        item["unit"] = deck.get("unit", UNIT)
+        item["path"] = PC_ROOTS[item["root"]] + "\\" + deck["file"]
         dates = {d.split()[0] for key, values in used.items() if key[0] == deck["id"] for d in values}
         item["dates"] = sorted(dates, key=lambda d: [int(x) for x in d.split("/")])
         item["sessions"] = []
@@ -1487,7 +1655,8 @@ def slide_viewer(deck: dict) -> dict | None:
         return None
     record = json.loads(record_path.read_text(encoding="utf-8"))
     pdf = deck_pdf(deck)
-    if record.get("sha256") != hashlib.sha256(pdf.read_bytes()).hexdigest() or record["page_count"] != deck["pages"]:
+    if (record["page_count"] != deck["pages"]
+            or (pdf.exists() and record.get("sha256") != hashlib.sha256(pdf.read_bytes()).hexdigest())):
         fail(f"{deck['file']}: the rendered slides in {DECKS_DATA} are from another file; run gen_decks.py")
     covers_path = DECKS_DATA / "covers.json"
     cover = None
@@ -1509,8 +1678,9 @@ def build_chapters(decks: dict, lab: dict) -> list:
         chapters.append({
             "number": number, "title": title, "folder": folder, "dates": dates,
             "course": CHAPTER_COURSE.get(number, "basics"),
-            "refs": [{"deck": d, "short": decks[d]["short"], "first": s[0], "last": s[-1],
-                      "page": next(x[2] for x in decks[d]["sessions"] if x[0] == s[0])} for d, s in refs],
+            "refs": [{"deck": d, "short": decks[d]["short"], "unit": decks[d].get("unit", UNIT), "first": s[0],
+                      "last": s[-1], "page": next(x[2] for x in decks[d]["sessions"] if x[0] == s[0])}
+                     for d, s in refs],
             "src": COURSE_SRC + "\\" + folder,
             "en": EN_DIR + "\\" + folder if en.exists() else None,
             "study": study,
@@ -1561,7 +1731,7 @@ def main() -> None:
     extras = []
     for kind, key, text in EXTRAS:
         if kind == "file":
-            extras.append({"kind": "file", "name": key, "text": text, "path": str(DOCS / key).replace("/", "\\")})
+            extras.append({"kind": "file", "name": key, "text": text, "path": PC_ROOTS["robotics"] + "\\" + key})
         else:
             extras.append({"kind": "page", "page": key})
 
@@ -1569,8 +1739,8 @@ def main() -> None:
         # "today" keeps its old key name because ../../guide/gen_robotics.py and check_robotics.py read it.
         # Its value is the last class day the index covers, not the day the page is read.
         "updated": UPDATED, "today": LAST_CLASS_DAY, "summary_file": SUMMARY_FILE,
-        "docs": str(DOCS).replace("/", "\\"), "weekend": list(WEEKEND),
-        "roots": {key: str(folder).replace("/", "\\") for key, folder in ROOTS.items()},
+        "docs": PC_ROOTS["robotics"], "weekend": list(WEEKEND),
+        "roots": dict(PC_ROOTS),
         "gaps": [{"before": date, "text": text} for date, text in GAPS],
         "courses": COURSES, "pages": pages, "days": days, "decks": out_decks, "chapters": chapters,
         "lab": lab, "extras": extras,
@@ -1579,6 +1749,9 @@ def main() -> None:
     published = sorted(k for k, v in pages.items() if v["published"])
     examples = sum(c["present"] for c in lab["chapters"])
     on_pages = sum(c["shown"] for c in lab["chapters"])
+    if MISSING_PDFS:
+        print(f"gen_data.py: {len(MISSING_PDFS)} deck PDFs are not on this machine; their records in decks/data stand in: "
+              + ", ".join(MISSING_PDFS))
     print(f"OK: {len(out_decks)} decks, {len(days)} class days, {len(chapters)} chapters, {examples} lab examples "
           f"({on_pages} shown on site pages), pages published: {', '.join(published)}")
 

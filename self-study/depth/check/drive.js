@@ -13,7 +13,7 @@ const htmlFile = path.resolve(process.argv[2]);
 const outDir = path.resolve(process.argv[3]);
 const scenario = require(path.resolve(process.argv[4]));
 fs.mkdirSync(outDir, { recursive: true });
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 9800 + Math.floor(Math.random() * 150);
 const prof = path.join(outDir, 'profile' + port);
 const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`,
