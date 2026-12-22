@@ -163,17 +163,10 @@ def main() -> int:
         check(path in kb_pages, f"lines.json: {path!r} is not a KB page")
         check(text in plain(entry_html.get(KB_BASE + path, "")), f"entry of {path!r} lacks its one-line summary")
 
-    # 5b. The readers' table: every KB page read by one reader, and the row of each reader.
+    # 5b. Every KB page read by one reader (the page itself says it in words, without the readers' table since 2026-12-22).
     read_paths = [p["path"] for dg in digests for p in dg["pages"]]
     check(len(read_paths) == len(set(read_paths)) and set(read_paths) == set(kb_pages), "the four digests do not cover every KB page once")
-    for name, dg in zip(("nav-a", "nav-b", "hw", "sw"), digests, strict=True):
-        row = re.search(r'<tr><td class="stage"><code>read:' + re.escape(name) + r"</code></td>(.*?)</tr>", page, flags=re.DOTALL)
-        check(row is not None, f"the readers' table has no row for read:{name}")
-        if row:
-            cells = [plain(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row.group(1), flags=re.DOTALL)]
-            want_cells = [str(len(dg["pages"])), f"{sum(r['chars'] for r in dg['read']):,}",
-                          str(sum(bool(r["complete"]) for r in dg["read"])), dg["made"]]
-            check(cells[1:] == want_cells, f"read:{name}: row {cells[1:]}, data {want_cells}")
+    check("read:" not in page and "check:" not in plain(page), "a name of a working stage is on the page")
 
     # 6. The numbers.
     link_list = links["links"]
@@ -187,7 +180,7 @@ def main() -> int:
         "terms_ours": sum(bool(e["ours"]) for f in terms["families"] for e in f["terms"]),
         "terms_not_ours": sum(not e["ours"] for f in terms["families"] for e in f["terms"]),
         "variants": sum(bool(e["ko_variants"]) for f in terms["families"] for e in f["terms"]),
-        "not_ours": terms["not_ours"]["count"], "deviations": len(terms["deviations"]),
+        "not_ours": terms["not_ours"]["count"],
         "links": len(link_list), "link_sections": len({x["from"] for x in link_list}),
         "link_pages": len({x["from"].split("#")[0] for x in link_list}),
         "links_with_note": sum(bool(x["note"]) for x in link_list),

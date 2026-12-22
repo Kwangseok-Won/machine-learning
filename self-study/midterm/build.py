@@ -1101,9 +1101,9 @@ def overview_page(questions: dict, metas: dict, parts: dict, data: dict, targets
                f"<li>문항, 보기, 원래 풀이: 학습자가 받은 연습 자료 두 PDF입니다. 예상문제집({src['pages']['questions_pdf']}쪽)과 「정답과 풀이」({src['pages']['answers_pdf']}쪽)입니다. "
                "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다. 다만 PDF에서 줄이 바뀐 자리는 이어 붙였고, 코드 상자가 다음 줄로 넘겨 그린 긴 줄은 한 줄로 되돌렸습니다. 띄어 써도 붙여 써도 되는 이음 14곳은 더 흔한 표기를 골랐습니다. "
                "글자는 PDFium으로 뽑았고, 모든 쪽을 pdftotext와 Ghostscript로 뽑은 글과 맞춰 보았습니다. 두 PDF에는 그림이 없어서 쪽 그림은 싣지 않았습니다. "
-               "학습자가 2026-12-08에 이 문항을 사이트에 실어도 된다고 했고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
+               "이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
                '<li>교재 원고: 「파이썬 백과」 1권(파이썬), 2권(딥러닝), 3권(로봇)의 원고입니다(<a href="https://github.com/Kwangseok-Won/python-book" target="_blank" rel="noopener">github.com/Kwangseok-Won/python-book</a>). '
-               f"2026-10-25의 커밋 {esc(targets.sources['commit'][:8])}에서 읽었습니다. 그때 저장소 이름은 playideas/python-book이었습니다. 링크는 main 브랜치(branch)의 같은 파일로 갑니다. 원고의 글은 CC BY-NC-SA 4.0, 코드는 MIT 라이선스입니다.</li>"
+               f"2026-10-25의 커밋 {esc(targets.sources['commit'][:8])}에서 읽었습니다. 그때는 playideas/python-book에서 읽었습니다. 그 주소는 지금 열리지 않아서, 링크는 같은 글이 있는 저장소의 main 브랜치(branch)로 갑니다. 원고의 글은 CC BY-NC-SA 4.0, 코드는 MIT 라이선스입니다.</li>"
                "<li>자습서와 교안: 이 사이트의 장별 자습 페이지, 수학 기초 페이지, 교안 슬라이드 보기입니다. 교안은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
                '<li>파이썬 문서: 몇몇 문항은 Python 3.14 공식 문서(<a href="https://docs.python.org/3.14/" target="_blank" rel="noopener">docs.python.org/3.14</a>)의 절로 잇습니다.</li>'
                "<li>실행: 문항의 코드와 해 보기는 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.</li></ul>\n</section>")

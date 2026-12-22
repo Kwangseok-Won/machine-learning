@@ -734,7 +734,7 @@ def set_nav(here: str, d: Data) -> str:
 FOOTER = ("<footer><p>2026-12-08 작성. 코드, 테스트, 실습 노트북은 학습자의 실습 저장소에서 작업 트리 그대로 옮겼습니다. "
           "출력은 2026-12-08에 그 사본을 Python 3.14.10으로 다시 돌려 얻은 것입니다. 출력과 오류 메시지에 찍힌 임시 폴더 경로는 "
           "<code>&lt;사본&gt;</code>으로, 코드에 적힌 저장소 폴더는 <code>&lt;저장소&gt;</code>로 줄였습니다. 실습 노트북의 문제 글과 채점 셀, 교안은 강사의 수업 자료이고, 이 사이트에는 "
-          "학습자의 공부용 사본으로 들어 있습니다. 교재 원고는 github.com/playideas/python-book의 글(CC BY-NC-SA 4.0)입니다.</p></footer>")
+          "학습자의 공부용 사본으로 들어 있습니다. 교재는 「파이썬 완전 백과사전」이고, 원고(CC BY-NC-SA 4.0)는 github.com/playideas/python-book에서 읽습니다.</p></footer>")
 
 
 def chapter_page(d: Data, key: str, chapters: list, short: str, title: str, place: Placement) -> str:
@@ -924,7 +924,7 @@ def overview_page(d: Data, place: Placement) -> str:
                "<li>설정과 뼈대 파일: 프로젝트 설정, 잠금 파일, 편집기 설정, 빈 README, 편집기의 예제 스크립트, 빈 셸 스크립트, 패키지 뼈대.</li>"
                "<li>노트북이 읽고 쓰는 데이터 파일(CSV와 텍스트 파일 열 개): 노트북의 주제만 실었으므로 싣지 않았습니다.</li>"
                "<li>다른 과정의 안내문 두 개와 출처를 모르는 글 하나.</li>"
-               "<li>파이썬 교안과 같은 곳에서 나온 선형대수 교안(170쪽): 이번에 넣은 교안 열 개에 들지 않습니다. 넣을지는 학습자가 정합니다.</li>"
+               "<li>파이썬 교안과 같은 곳에서 나온 선형대수 교안(170쪽): 이번에 넣은 교안 열 개에 들지 않습니다.</li>"
                "<li>다른 사람의 책에서 온 장 세 개: 파일 대신 공개된 곳으로 잇습니다.<ul>" + "".join(pub) + "</ul></li>"
                "<li>사람 이름: 교안과 노트북에 적힌 이름과 연락처는 옮기지 않았습니다. 코드의 예제 이름(철수, 영희 같은 이름)은 지어낸 이름이라 그대로 두었습니다.</li></ul>\n</section>")
     return document(title, toc, "\n".join(out) + "\n" + FOOTER)

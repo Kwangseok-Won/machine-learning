@@ -13,7 +13,7 @@ Adapted from R/ch5/page/build.py: the same template placeholders, section markup
 no Python runner, no MuJoCo scene and no formulas. The code files named in CODE are shown folded, as they are in the
 repository; links of the drafts and `repo/<file>` names of the notes lead to them.
 
-Days 7 to 9 have no drafts yet (2026-12-02): DRAFTS and CODE name no file for them, and their part "내 프로젝트 초안"
+Days 7 to 9 have no drafts yet (2026-12-02): DRAFTS and CODE name no file for them, and their part "프로젝트 초안"
 is a list of what the project already has and what is left. Such a day gets its own opening line (Page.day).
 
 Slide references. The notes write "교안 N쪽" (the deck of the day the section is about) and "M일차 교안 N쪽"; the
@@ -75,11 +75,11 @@ OWN_SAVED = {"docs/requirements.md": "2026-12-01 20:34"}
 # notes.md wording meant for the build stages -> page wording (each must still be found in notes.md)
 NOTES_TEXT = {}
 # The h3 headings a day section must have, in this order.
-DAY_PARTS = ["한눈에", "교안의 흐름", "내야 할 것", "내 프로젝트 초안", "스스로 확인"]
+DAY_PARTS = ["한눈에", "교안의 흐름", "내야 할 것", "프로젝트 초안", "스스로 확인"]
 DAYS = range(1, 10)
 # The notes section with the table of all days. Its column "내는 것" gives the check boxes of each day.
 PLAN_TABLE = "아홉 날 한눈에"
-# The line under a day's heading "내 프로젝트 초안": for a day with drafts, and for a day without.
+# The line under a day's heading "프로젝트 초안": for a day with drafts, and for a day without.
 DRAFT_LEDE = "여기부터는 교안의 내용이 아닙니다. 학습자의 프로젝트 robo-cleaner에 맞춰 써 둔 문서와 그 설명입니다."
 NO_DRAFT_LEDE = "여기부터는 교안의 내용이 아닙니다. 학습자의 프로젝트 robo-cleaner에 이미 있는 것과 남은 것을 적었습니다."
 # The line of a deck that no class day names (course index data).
@@ -451,7 +451,7 @@ class Page:
         self.figures = {}         # published path -> source file
         self.shown = []           # drafts placed
         self.shown_code = []      # code files placed
-        self.no_drafts = []       # days whose part "내 프로젝트 초안" has no draft or code card
+        self.no_drafts = []       # days whose part "프로젝트 초안" has no draft or code card
         self.notes = Md(self, "notes.md", None)
 
     # ---------------------------------------------------------------- pieces
@@ -503,10 +503,10 @@ class Page:
         did = DRAFT_ID[file]
         size = f"{len(text):,}자"
         if kind == "own":
-            tag, note = "내가 쓴 글", (f"학습자가 직접 쓴 문서입니다. 학습자의 저장소에 {OWN_SAVED[file]}에 저장된 판을 그대로 실었습니다. "
+            tag, note = "학습자가 쓴 글", (f"학습자가 직접 쓴 문서입니다. 학습자의 저장소에 {OWN_SAVED[file]}에 저장된 판을 그대로 실었습니다. "
                                       "교안의 내용과 다릅니다.")
         else:
-            tag, note = "내 초안", "교안의 내용과 다릅니다. 학습자의 프로젝트에 맞춰 미리 써 둔 초안이고, 팀이 읽고 고친 뒤에 냅니다."
+            tag, note = "초안", "교안의 내용과 다릅니다. 학습자의 프로젝트에 맞춰 미리 써 둔 초안이고, 팀이 읽고 고친 뒤에 냅니다."
         self.shown.append(file)
         return (f'<article class="draft {kind}" id="{did}">\n'
                 f'<header class="draft-head"><span class="draft-tag">{tag}</span><code class="draft-file">{esc(file)}</code>'
@@ -605,9 +605,9 @@ class Page:
                 "<h3>한눈에</h3>", self.notes.html(part["한눈에"]),
                 "<h3>교안의 흐름</h3>", self.notes.html(part["교안의 흐름"]),
                 "<h3>내야 할 것</h3>", self.checklist(day, hand_in), self.notes.html(part["내야 할 것"]),
-                "<h3>내 프로젝트 초안</h3>",
+                "<h3>프로젝트 초안</h3>",
                 f'<p class="draft-lede">{DRAFT_LEDE if cards else NO_DRAFT_LEDE}</p>',
-                self.notes.html(part["내 프로젝트 초안"]), cards,
+                self.notes.html(part["프로젝트 초안"]), cards,
                 "<h3>스스로 확인</h3>", self.quiz(part["스스로 확인"]),
                 "</section>"]
         self.notes.day = None
@@ -653,8 +653,8 @@ class Page:
         about = (self.notes.html(intro) + "\n<h3>시간이 없을 때 읽는 법</h3>\n" + self.notes.html(quick)
                  + f"\n<h3>{PLAN_TABLE}</h3>\n" + self.notes.html(plan))
         out["about"] = self.simple("about", "노트", "이 노트 읽는 법", "노트 읽는 법", about)
-        _h, project = take("내 프로젝트 반 쪽")
-        out["project"] = self.simple("project", "구상", "내 프로젝트 반 쪽", "내 프로젝트", self.h3_parts(project) + "\n" + self.drafts_of("project"))
+        _h, project = take("프로젝트 반 쪽")
+        out["project"] = self.simple("project", "구상", "프로젝트 반 쪽", "프로젝트", self.h3_parts(project) + "\n" + self.drafts_of("project"))
         head, models = take("모범 저장소 두 곳")
         out["models"] = self.simple("models", "본보기", head, "모범 저장소 두 곳", self.h3_parts(models))
         for day in DAYS:

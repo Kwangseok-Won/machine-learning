@@ -1049,6 +1049,13 @@ def render_notebook(n: dict, pictures: list) -> tuple[str, dict]:
     return "\n".join(body), needs
 
 
+def public_note(key: str) -> str:
+    """The claude.ai viewer may block the download of Pyodide; the public copy of the site has the same page without that rule.
+    site/build_pages.py drops links of the class public-copy from the public copy itself."""
+    return (f' <a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/{key}/index.html" target="_blank" rel="noopener">'
+            "claude.ai의 보기 창에서 실행이 막히면 공개 사이트의 같은 페이지에서 돌립니다.</a>")
+
+
 def set_nav(here: str, d: Data) -> str:
     items = []
     for key, _f, _dates, short, _t in PAGES:
@@ -1131,7 +1138,7 @@ def notebook_page(d: Data, key: str, title: str, short: str, pictures: list) -> 
             "<code>In [n]:</code> 실행 번호와 함께 보이고, 그 아래에 학습자가 저장한 출력이 있습니다. 긴 출력은 접어 두었습니다.</p>\n"
             "<p>노트북마다 「처음부터 모두 실행」을 누르면 이 브라우저 안에서 파이썬(Pyodide)이 셀을 차례로 돌립니다. "
             f"누르기 전에는 아무것도 받지 않고, 처음 누를 때 {FIRST_LOAD}를 받습니다. 셀을 고쳐서 다시 돌릴 수도 있습니다. "
-            f'자세한 것은 <a {ext_attrs(guide)}>안내 페이지의 「브라우저에서 돌리기」</a>에 있습니다.</p>\n'
+            f'자세한 것은 <a {ext_attrs(guide)}>안내 페이지의 「브라우저에서 돌리기」</a>에 있습니다.{public_note(key)}</p>\n'
             "<p>코드 셀 아래의 작은 글은 2026-12-15에 학습자의 환경과 같은 판으로 다시 돌린 결과가 저장된 출력과 다를 때만 붙였습니다.</p>\n"
             + set_nav(key, d) + "\n</header>")
     search = (f"{title}. 학습자의 파이썬 실습 노트북을 셀과 저장된 출력 그대로 보여 주고, "
@@ -1257,7 +1264,7 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          f"<p>노트북 제목 아래의 「처음부터 모두 실행」이나 「실행 준비」를 누르면 Pyodide {pv['version']}을 jsDelivr에서 받아 "
          f"브라우저 안에서 파이썬 {pv['python']}를 돌립니다. Pyodide는 웹어셈블리(WebAssembly)로 옮긴 CPython입니다. "
          f"누르기 전에는 아무것도 받지 않습니다. 처음 누를 때 {FIRST_LOAD}를 받고, NumPy나 pandas, Matplotlib을 쓰는 노트북은 "
-         f"{MORE_LOAD}를 더 받습니다. 그다음부터는 브라우저가 저장해 둔 것을 씁니다.</p>\n"
+         f"{MORE_LOAD}를 더 받습니다. 그다음부터는 브라우저가 저장해 둔 것을 씁니다.{public_note('notebooks')}</p>\n"
          "<ul><li>셀은 Jupyter처럼 IPython으로 돌립니다. 마지막 식의 값은 <code>Out [n]:</code>으로, 오류는 traceback으로, "
          "Matplotlib 그림은 셀 아래에 그림으로 나옵니다.</li>"
          "<li>한 번에 한 노트북만 파이썬 상태를 가집니다. 「실행 준비」와 「처음부터 모두 실행」은 늘 Python을 새로 시작합니다. 앞에서 "

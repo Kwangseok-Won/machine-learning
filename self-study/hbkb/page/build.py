@@ -188,9 +188,6 @@ def counts(d: Data) -> dict:
         "terms_not_ours": sum(1 for _f, e in d.term_entries if not e["ours"]),
         "variants": sum(1 for _f, e in d.term_entries if e["ko_variants"]),
         "not_ours": terms["not_ours"]["count"],
-        "deviations": len(terms["deviations"]),
-        "deviations_applied": sum(1 for x in terms["deviations"] if x["applied"]),
-        "deviations_left": sum(1 for x in terms["deviations"] if not x["applied"]),
         "links": len(links),
         "link_sections": len({link["from"] for link in links}),
         "link_pages": len(from_pages),
@@ -396,7 +393,8 @@ def term_tables(d: Data) -> tuple[str, list]:
 
 # Field names of terms.json in the rules, said the way this page says them.
 RULE_WORDS = {"ko_variants에 적고": "표에 「다른 말」로 적고",
-              "deviations에만 적습니다": "아래 「우리 원본에서 기준과 다르게 쓴 곳」에만 적습니다"}
+              "앵커가 걸려 있어서 고치지 않고 deviations에만 적습니다": "앵커가 걸려 있어서 고치지 않았습니다",
+              "하나로 맞출지는 학습자가 정합니다": "하나로 맞출지는 아직 정하지 않았습니다"}
 
 
 def rules_html(d: Data) -> str:
@@ -408,21 +406,6 @@ def rules_html(d: Data) -> str:
         for i in hits:
             rules[i] = rules[i].replace(old, new)
     return '<ol class="rules">' + "".join(f"<li>{esc(r)}</li>" for r in rules) + "</ol>"
-
-
-def deviations_box(d: Data, values: dict, variants: dict) -> str:
-    intro = (f"2026-12-10에 우리 원본에서 기준과 다른 꼴 {values['deviations']}곳을 찾아 {values['deviations_applied']}곳을 "
-             f"고쳤습니다. 나머지 {values['deviations_left']}곳은 그대로 두었고, 그 까닭을 줄마다 적었습니다.")
-    check_prose(intro, "deviations intro", True, variants)
-    items = []
-    for x in d.terms["deviations"]:
-        where = x["file"].removeprefix("self-study/") + f':{x["line"]}'
-        state = '<span class="st ok">고침</span>' if x["applied"] else '<span class="st left">그대로</span>'
-        why = x["why"] + ("" if x["applied"] else " " + x["reason_if_not"])
-        items.append(f'<li><code>{esc(where)}</code> <span class="from">{esc(x["now"])}</span> → '
-                     f'<span class="to">{esc(x["to"])}</span> {state}<span class="why">{esc(why)}</span></li>')
-    return (f'<details class="dev"><summary>우리 원본에서 기준과 다르게 쓴 곳 {num("deviations", values["deviations"])}곳'
-            f'</summary><p>{esc(intro)}</p><ul class="devs">{"".join(items)}</ul></details>')
 
 
 def chapter_map(d: Data) -> tuple[str, list]:
@@ -526,29 +509,6 @@ def kb_list(d: Data, variants: dict) -> tuple[str, list, int]:
     return jump + "\n" + "\n".join(parts), toc, shown
 
 
-def read_table(d: Data) -> str:
-    rows = []
-    for name in DIGESTS:
-        part = d.digests[name]
-        secs: dict[str, int] = {}
-        for p in part["pages"]:
-            sec = d.kb_pages[p["path"]]["section"]
-            secs[sec] = secs.get(sec, 0) + 1
-        names = {k: n for k, n, _desc in SECTIONS}
-        main_parts = [f"{names[s]} {c}쪽" for s, c in secs.items() if s in names]
-        rest = sum(c for s, c in secs.items() if s not in names)
-        if rest:
-            main_parts.append(f"그 밖 {rest}쪽")
-        chars = sum(r["chars"] for r in part["read"])
-        done = sum(1 for r in part["read"] if r["complete"])
-        rows.append(f'<tr><td class="stage"><code>read:{esc(name)}</code></td><td data-label="맡은 쪽">{esc(", ".join(main_parts))}</td>'
-                    f'<td class="n" data-label="쪽">{len(part["pages"])}</td><td class="n" data-label="글자">{chars:,}</td>'
-                    f'<td class="n" data-label="다 읽은 쪽">{done}</td><td data-label="마친 때">{esc(part["made"])}</td></tr>')
-    return ('<div class="tbl"><table class="readt"><thead><tr><th>단계</th><th>맡은 쪽</th><th class="n">쪽</th>'
-            '<th class="n">글자</th><th class="n">다 읽은 쪽</th><th>마친 때</th></tr></thead><tbody>'
-            + "".join(rows) + "</tbody></table></div>")
-
-
 def stats_html(values: dict) -> str:
     items = [("kb_pages", "지식 베이스의 쪽"), ("terms", "기준 용어"), ("links", "「바깥 참고」 링크"),
              ("chapters_with_lists", "읽기 지도가 있는 장")]
@@ -572,15 +532,6 @@ h3 .cnt{font-size:var(--t-sm);color:var(--ink-2);font-weight:400;margin-left:10p
 .legend-head{font-weight:600;margin:14px 0 2px}
 ul.legend,ol.rules{padding-left:22px}
 ul.legend li,ol.rules li{margin:3px 0}
-details.dev{margin:14px 0 4px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:4px 14px}
-details.dev>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0}
-ul.devs{list-style:none;padding:0;margin:6px 0 10px;font-size:var(--t-sm)}
-ul.devs li{margin:0 0 8px;max-width:none}
-ul.devs .from{color:var(--ink-2)}
-ul.devs .st{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:4px}
-ul.devs .st.ok{color:var(--good);background:var(--good-soft)}
-ul.devs .st.left{color:var(--note-ink);background:var(--note-soft)}
-ul.devs .why{display:block;color:var(--ink-2);font-size:var(--t-xs)}
 table.terms{width:100%;table-layout:fixed;margin:8px 0 20px}
 table.terms col.c-en{width:14%} table.terms col.c-ko{width:12%} table.terms col.c-mean{width:33%}
 table.terms col.c-ours{width:19%} table.terms col.c-kb{width:22%}
@@ -605,13 +556,7 @@ ul.links li{margin:0 0 5px;max-width:none}
   table.terms td.en b{font-size:var(--t-lg)}
   .en .nb{display:inline-block;margin-left:8px}
 }
-table.readt td.n,table.readt th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:640px){
-  table.readt,table.readt tbody,table.readt tr,table.readt td{display:block;width:auto}
-  table.readt thead{display:none}
-  table.readt tr{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:6px 12px;margin:8px 0}
-  table.readt td,table.readt td.n{border:0;padding:2px 0;text-align:left}
-  table.readt td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:600;color:var(--ink-2);margin-right:8px}
 }
 .chap{margin:0 0 8px}
 .chap .where{margin-bottom:6px}
@@ -634,7 +579,6 @@ ol.kbl .tags{margin:3px 0 0}
 .tg{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin:0 4px 3px 0;line-height:1.6}
 ol.kbl .refs{font-size:var(--t-sm);margin:3px 0 0}
 .lab2{display:inline-block;font-size:12px;font-weight:600;color:var(--ink-2);margin-right:6px}
-@media print{details.dev::details-content{content-visibility:visible;display:block}}
 """
 
 MATHJAX = re.compile(r"<script>\nwindow\.MathJax = .*?</script>\n<script src=\"https://cdnjs[^\"]*mathjax[^\"]*\" async></script>\n",
@@ -694,8 +638,7 @@ def build(d: Data) -> tuple[str, dict]:
     all_body, all_toc, shown = kb_list(d, variants)
     if shown != len(d.kb_pages):
         PROBLEMS.append(f"the list shows {shown} KB pages of {len(d.kb_pages)}")
-    blocks = {"rules": rules_html(d), "deviations_box": deviations_box(d, values, variants),
-              "read_table": read_table(d)}
+    blocks = {"rules": rules_html(d)}
     toc = [("intro", "들어가며", "들어가며", False), ("terms", "용어 기준", "용어 기준", False)]
     toc += [(i, label, s, True) for i, label, s in terms_toc]
     toc.append(("map", "장별 읽기 지도", "장별 읽기 지도", False))
