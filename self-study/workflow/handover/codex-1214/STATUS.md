@@ -4,9 +4,9 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T02:03Z
+- last update (UTC): 2026-12-22T02:11Z
 - now: ch11:slam12 runs as a subagent (records left); next site:preview
-- question for the learner: open since 2026-12-22T02:01Z (state stays RUNNING, no stage depends on it): does the page materials go into the public Pages site? It translates a Springer chapter and lecture notes without a licence and says itself that it is not shared. Default until the answer: left out
+- question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
@@ -39,3 +39,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The page `materials` says "다른 사람과 공유하지 않습니다" for the sources without a licence and "공유하면 안 됩니다" for the Springer chapter; only its MIT part (CC BY-NC-SA 4.0) may be passed on. It was not among the four parts the learner was asked about, so it stays out until the learner answers.
   - Deploy from a branch (`gh-pages`, root), because the pictures are not in this branch and a workflow here would need a changed rule of the environment github-pages. The branch must exist before it can be chosen in Settings, Pages; that choice is the learner's step.
 - 2026-12-22T02:03Z, cloud main session: ch13:write done (report saved; publish_files.json restored to the committed paths, build_site.py reads both forms).
+- 2026-12-22T02:11Z, cloud main session: the learner answered the question about the page `materials`, verbatim: "변환 행렬 자료실 포함 모든 자료 공개". They had been told that it translates a Springer chapter and lecture notes without a licence, and that leaving it out was recommended. So the public build holds every page of `site/out`. What this means for the build:
+  - Every author, source, copyright and licence line stays as it is. Only the sentences that tell the reader not to share the page change, because they would be wrong on a public page. The page must not claim a permission that nobody gave.
+  - The configuration lists the pages one per line, so that a single page can be taken down with one change.
+  - Not part of the site and so not part of this answer: the guide (its own private artifact with the learner's saved progress), its answer key, folders named members, .env files. The rule about personal data in HANDOVER.md still holds. The private artifact stays private.
