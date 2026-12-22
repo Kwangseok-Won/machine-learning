@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T15:46Z
+- last update (UTC): 2026-12-22T16:37Z
 - now: the last reading before site:publish: four independent readers go through every change and both copies of the site
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
