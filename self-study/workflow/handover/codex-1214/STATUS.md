@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T05:17Z
+- last update (UTC): 2026-12-22T06:08Z
 - now: site:preview runs as a workflow agent (README, STATE, last tests, hover screenshots); next ex:notebooks
 - question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
