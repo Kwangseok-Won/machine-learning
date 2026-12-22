@@ -5,8 +5,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session, Fable 5.2)
 - last update (UTC): 2026-12-22T01:53Z
-- now: setup done; stages ch11:slam12 and ch13:write start
-- question for the learner: none
+- now: ch11:slam12 and ch13:write run as subagents
+- question for the learner: asked 2026-12-22T01:53Z (state stays RUNNING, the stages do not depend on it): does the public GitHub Pages site include the deck viewers, the lab copy, the midterm set and the KB notes? Default of the preparation without an answer: none of the four; no deploy before the answer
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
 
