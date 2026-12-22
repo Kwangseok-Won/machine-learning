@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T11:04Z
-- now: preview:check runs as a workflow agent; next site:join
+- last update (UTC): 2026-12-22T11:22Z
+- now: stage preview:check is in its last runs; the main session has the site's texts for any reader and the guide for the public copy ready in a side worktree (not committed yet)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -77,4 +77,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The learner will make the site on claude.ai public themselves, after site:publish. No session changes a sharing setting. So what site:publish sends must be right for strangers: no folders of the PC, no address of the class server or of a local server, no sentence that tells the reader not to share. Tell the learner when site:publish is done.
   - GitHub Pages can be switched on from the PC (its gh is an administrator of the repository). Push gh-pages, write it here, tell the learner.
   - Stays private: the answer key and its page (the learner is being asked), guide/lessons/, folders named members, .env files, the repositories robotics and hermes-session-sync, the two agent decks of 2026-11-27; names and contact data of people stay out.
-  - Cloud main session's own note: the guide's artifact must not be made public, because its database holds the learner's progress and every visitor would see it. The site's links to it need a word that only the learner can open it, until the public copy of the guide exists.
+  - Cloud main session's own note, corrected at 11:10Z: the guide saves one document per user (`data/users/<user id>/ladder`, `initCloud` in guide/page.template.html), and outside claude.ai only in the reader's browser, so the learner's progress does not go into the public copy. (An earlier wording here said that every visitor of the guide's artifact would see the learner's progress. That was wrong: the runtime's own documentation says that `data/users/<id>/` is private even from the owner, so the progress stays private also when the guide's artifact is made public.) The site's links to the guide's artifact open only for the learner, so the pages should say so or lead to the public copy of the guide.
