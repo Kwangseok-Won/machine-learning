@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T17:41Z
-- now: site version 46 is live and gh-pages is pushed (the PC switches Pages on); now queue 2: the two term decisions, then both copies again
+- last update (UTC): 2026-12-22T18:01Z
+- now: queue 2: the term changes are built and checked, both copies of the site are being updated; queue 3 (18 new decks) is being prepared; the learner sent links on tools at 17:57Z, handled beside it
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
