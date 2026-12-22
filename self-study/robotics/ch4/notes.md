@@ -12,7 +12,7 @@
   - 한글 이름 도우미 5개: `팔장면.py`, `그림도구.py`, `회전도구.py`, `쿼터니언도구.py`, `자이로데이터.py`
 - 실행 환경: 작업 지시에 적힌 `C:/opt/sesac/robotics/.venv/Scripts/python.exe`는 없었습니다. 이 가상 환경이 11-19에 리눅스용으로 다시 만들어졌기 때문입니다(`.venv/bin/python -> /usr/bin/python3.14`, 폴더의 `docker-run.sh`가 ROS 이미지 안에서 `uv sync`를 돌린 흔적으로 보입니다). 그래서 임시 폴더에 uv로 학습자의 `uv.lock`과 같은 버전을 깔아 돌렸습니다: Python 3.14.10, MuJoCo 4.0.1, NumPy 2.5.5, matplotlib 3.11.2, Pillow 13.0.0, SciPy 1.18.1. 원고는 "파이썬 3.12, MuJoCo 3.17, NumPy 2.5, matplotlib 3.11에서 확인"이라고 적었습니다.
 - 렌더링: Windows 11에서 `MUJOCO_GL`을 정하지 않은 기본 상태로 `mujoco.Renderer`가 GLFW 백엔드(`mujoco.glfw.GLContext`)를 골라 그대로 동작했습니다. 창이 따로 뜨지 않고 그림 파일만 생깁니다. b11, b12, b24, v04의 그림이 모두 정상으로 나왔습니다. `egl`과 `osmesa`는 리눅스용이니 Windows에서는 `MUJOCO_GL`을 정하지 마세요.
-- 글꼴: 원본은 `plt.rcParams["font.family"] = "AppleGothic"`(macOS 글꼴)이라 이 PC에서는 그래프 제목의 한글이 □로 나오고 경고가 많이 찍힙니다. 계산에는 영향이 없습니다. Windows에서는 `"Malgun Gothic"`을 쓰면 됩니다. 학습자는 b10, b15, b19에서 `"Sarasa Fixed K"`로 바꿔 두었습니다.
+- 글꼴: 원본은 `plt.rcParams["font.family"] = "AppleGothic"`(macOS 글꼴)이라 학습자 PC에서는 그래프 제목의 한글이 □로 나오고 경고가 많이 찍힙니다. 계산에는 영향이 없습니다. Windows에서는 `"Malgun Gothic"`을 쓰면 됩니다. 학습자는 b10, b15, b19에서 `"Sarasa Fixed K"`로 바꿔 두었습니다.
 - 실행하지 못한 것: v01의 창 모드(`launch_passive`로 창을 띄우는 대화형 뷰어)와 `python -m mujoco.viewer`는 자동 실행 환경에서 창을 다룰 수 없어 확인하지 못했습니다. v01은 `--headless`(창 없이 5초 계산)로만 돌렸습니다. 테스트 세 파일은 pytest로 13개 모두 통과했습니다.
 - 슬라이드 35의 "보충 render_jointact.py"라는 파일은 폴더에 없습니다. 같은 숫자(−28.7°, −35.4°, −2.9°, −1.6°)를 내는 파일은 `v04_joint_vs_actuator.py`입니다. 슬라이드 33의 "보충 (진자 + motor)"는 `v02_control_loop.py`입니다.
 - duck.ai 대화: 4장 수업 날(11-18)의 대화는 없습니다. 11-16 대화의 803~940행이 MJCF와 MuJoCo 좌표계를 짧게 다루지만 1장 시절의 질문이고 4장 예제와 직접 관련이 없어 이 노트에서는 다루지 않았습니다.
@@ -42,23 +42,9 @@
 2. **슬라이드 41 "고치는 법: timestep을 줄이거나 implicitfast".** 이 슬라이드의 용수철 장면에서는 implicitfast가 도움이 되지 않습니다. 학습자가 b19에 `integrator="implicitfast"`를 넣어 돌린 결과가 원래와 똑같습니다(0.101m, 0.32m, 7.86e+05m). implicitfast는 속도에 비례하는 힘(감쇠, 액추에이터의 kv)만 안정하게 다루는데, 이 장면의 힘은 위치에 비례하는 용수철 힘뿐이기 때문입니다. 이 장면을 고치는 방법은 timestep을 2/ω보다 작게 하는 것입니다. implicitfast가 효과를 보는 경우는 b20(큰 감쇠)입니다. 자세한 유도는 17차시에 있습니다.
 3. **슬라이드 16 "XML 안에 적는 각도는 도".** 대부분 맞지만 예외가 있습니다. 액추에이터의 `ctrlrange`는 변환되지 않고 적은 숫자 그대로 ctrl과 같은 단위(경첩이면 라디안)로 쓰입니다. 확인 결과: `<joint range="-150 150"/>`은 모델 안에 [−2.618, 2.618]rad로 저장되고, `ctrlrange="-3.14 3.14"`는 [−3.14, 3.14] 그대로 저장됩니다. 팔장면의 `ctrlrange="-3.14 3.14"`가 라디안인 이유입니다.
 
-### 학습자 로컬 파일과 원본의 차이 (`src/04-mujoco-basics`)
+### 영어 이름 대응표
 
-학습자가 자기 컴퓨터의 수업 폴더에 더한 수정 6개와 새 파일 5개입니다. 대부분 슬라이드의 실습 문제를 직접 해 본 흔적입니다. 이 노트의 설명은 강의 저장소의 원본 기준입니다.
-
-- `b05_geom_mass.py`: `small_box`(size 0.05)를 더했습니다. 결과 1.000kg. 슬라이드 29 실습 3의 답입니다(한 변 0.1m, 부피 0.001m³ × 1000 = 1kg).
-- `b08_free_fall.py`: 간격 목록에 0.004를 더했습니다. 결과 −19.620mm. 슬라이드 29 실습 1의 답입니다(간격을 2배로 하면 차이도 2배, 약 2cm).
-- `b09_slope.py`: 마찰 0.2, 0.35, 0.37을 더했습니다. 결과 0.2 → 0.757m(식 0.756m), 0.35 → 0.074m(식 0.064m), 0.37 → 0.020m(식 0). 슬라이드 29 실습 2의 답입니다. 경계값 tan 20° = 0.364 근처에서는 식과 1cm 넘게 어긋납니다. 0.37은 멈춰야 하는데 2cm를 기어 내려갔습니다. 부드러운 접촉 때문에 생기는 미끄러짐이 경계 근처에서 커집니다.
-- `b15_position_kp.py`: kp 목록에 50, 200, 1000을 더했습니다. 위 "고쳐 읽을 곳" 1번의 표가 그 결과입니다. 슬라이드 37의 숫자를 직접 확인하려 한 것으로 보입니다.
-- `b19_timestep.py`: `integrator="implicitfast"`를 더했습니다. 결과가 바뀌지 않았습니다. "고쳐 읽을 곳" 2번을 보세요.
-- `b10_bounce.py`, `b15`, `b19`: 글꼴을 `Sarasa Fixed K`로 바꾸고 긴 줄을 black 스타일로 나눴습니다.
-- 이름 바꾸기: b05, b08, b09, b15에서 `모델` → `model`, `데이터` → `data`, `간격` → `interval`, `시작` → `start`, `아래쪽` → `down`처럼 일부만 영어로 바꿨습니다. 한글과 영어 이름이 섞여 있으니 영문 코드 단계에서 모두 정리합니다.
-- 새 파일: `arm_scene.py`는 슬라이드 21의 뼈대 코드를 그대로 친 것입니다(v03과 같은 일). `b01_hello.xml`, `b02_first_schene.xml`(파일 이름 오타 schene), `b05_geom_mass.xml`, `arm_scene.xml`은 예제의 XML을 파일로 저장한 것입니다. 슬라이드 7의 팁(XML을 저장해 `python -m mujoco.viewer` 창에 끌어다 놓기)을 따라 한 것으로 보입니다.
-- 저장소 맨 위의 `MUJOCO_LOG.TXT`는 b20의 불안정 경고가 쌓인 파일입니다(4.9절 설명 그대로).
-
-### 영어 이름 대응표 (다음 단계의 영문 코드용)
-
-학습자가 2장에서 이미 `rotation_tools.py`, `quaternion_tools.py`, `gyro_data.py`를 쓰고 있으므로 같은 관례를 따릅니다. XML 안의 이름(body, geom, sensor, class, texture 이름)도 영어로 바꿉니다. 출력 문자열도 영어로 씁니다.
+2장의 `rotation_tools.py`, `quaternion_tools.py`, `gyro_data.py`와 같은 관례를 따랐습니다. XML 안의 이름(body, geom, sensor, class, texture 이름)과 출력 문자열도 영어로 바꿨습니다.
 
 | 원본 | 영어 | 원본 | 영어 |
 |---|---|---|---|
@@ -73,8 +59,6 @@
 | 받침 / 목표들_도 / 머무는_시간 | base / targets_deg / hold_time | 상자와_닿은_것 / 사건 / 찍을_시각 / 비율 | geoms_touching_block / events / snapshot_times / ratio |
 | 장면_만들기 / 제어 / 창_없이_실행 / 창으로_실행 | make_scene / control / run_headless / run_with_viewer | 제어_루프 / 그래프_저장 / 뼈대_실행 / 처짐_재기 / 공_위치 / 놓고_진행 | control_loop / save_plot / run_skeleton / measure_sag / ball_position / release_and_step |
 | 팔_높이 / L1, L2 | ARM_HEIGHT / L1, L2 | 진자_XML / 틀 / 액추 | PENDULUM_XML / TEMPLATE / ACTUATORS |
-
-주의: 학습자 폴더에는 이미 `arm_scene.py`라는 새 파일(뼈대 코드)이 있습니다. 영문 코드 세트는 `self-study/robotics/en/` 아래에 따로 만들므로 충돌하지 않지만, 학습자가 두 파일을 헷갈리지 않게 README에 한 줄 적어 두면 좋습니다.
 
 ### 공통 기호
 
@@ -119,7 +103,7 @@ python -c "import mujoco; print(mujoco.__version__)" # success if a version numb
 
 - 슬라이드는 "Python 3.10 이상(3.11~3.13 권장)"이라고 했지만 학습자 프로젝트는 3.14이고 MuJoCo 4.0.1이 잘 돌아갑니다.
 - 예제가 한글 이름 모듈(`팔장면.py`, `그림도구.py`)을 불러 쓰므로 반드시 `04-mujoco-basics` 폴더 안에서 실행합니다. 밖에서 실행하면 `ModuleNotFoundError`가 납니다. 파이썬은 실행한 스크립트가 있는 폴더를 모듈 검색 경로 맨 앞에 넣기 때문입니다.
-- 이 PC에서는 학습자의 `.venv`가 리눅스용으로 바뀌어 있습니다(0절). Windows에서 다시 돌리려면 `uv sync`로 Windows용 환경을 새로 만들어야 합니다. 이 노트를 만들 때는 저장소를 건드리지 않으려고 임시 폴더에 따로 깔았습니다.
+- 학습자 PC에서는 학습자의 `.venv`가 리눅스용으로 바뀌어 있습니다(0절). Windows에서 다시 돌리려면 `uv sync`로 Windows용 환경을 새로 만들어야 합니다. 이 노트를 만들 때는 저장소를 건드리지 않으려고 임시 폴더에 따로 깔았습니다.
 
 ### MuJoCo란 (슬라이드 6)
 
@@ -491,7 +475,6 @@ $$
 - 처음 자세는 XML대로 모두 0°입니다. 다른 자세에서 출발하려면 반복문 전에 `data.qpos[0] = np.deg2rad(10)`처럼 넣습니다.
 - 읽기 직전의 `mj_forward`가 왜 필요한지는 아래 4.3에서 설명합니다.
 - `while data.time < 2.0 - 1e-9`의 `- 1e-9`: 0.002를 1000번 더한 값은 부동소수점 때문에 정확히 2.0이 되지 않습니다. 이번 실행에서는 2.0000000000000013이라 `< 2.0`으로 써도 1000걸음이었지만, 합이 아주 조금 작게 남으면 한 걸음을 더 돕니다. 교재가 `- 1e-9`나 `- 간격/2`를 붙이는 이유입니다.
-- 학습자의 `arm_scene.py`가 이 슬라이드 코드를 그대로 친 것입니다.
 
 ### 4.2 관절 종류와 qpos 배열의 칸 (슬라이드 22, `b04_joint_types.py`)
 
@@ -603,7 +586,7 @@ with mujoco.Renderer(model, 240, 320) as renderer:    # height 240, width 320
     oblique = renderer.render()
 ```
 
-실행 출력: `이미지: (240, 320, 3) uint8`, `저장: render_cameras.png`. 이 PC에서는 GLFW 백엔드로 정상 렌더링됐습니다(0절).
+실행 출력: `이미지: (240, 320, 3) uint8`, `저장: render_cameras.png`. 학습자 PC에서는 GLFW 백엔드로 정상 렌더링됐습니다(0절).
 
 출력에서 볼 것:
 
@@ -643,7 +626,7 @@ with mujoco.Renderer(model, 240, 320) as renderer:
 - 조건 `len(frames) < data.time * fps`는 "지금까지 찍었어야 할 장수보다 적게 찍었으면 한 장 찍는다"는 뜻입니다. 슬라이드 26은 같은 일을 `next_time` 변수로 썼습니다(`if data.time >= next_time: ...; next_time += 1/30`).
 - 46장인 이유: 0초 근처의 첫 장부터 1.5초까지 1/30초마다 한 장이라 $1.5 \times 30 + 1 = 46$입니다.
 - 공은 `solref="-10000 -10"`으로 잘 튀게 하고 `qvel[0] = 0.8`로 오른쪽으로 굴려 보냈습니다.
-- `frame_tools.py`의 `프레임격자(프레임들, 제목들, 파일, 열=3)`는 여러 장을 행×열로 배치해 PNG로 저장합니다. 행 수는 $\lceil \text{장수} / \text{열} \rceil$을 정수 나눗셈 `(len + 열 - 1) // 열`로 계산합니다.
+- `frame_tools.py`의 `frame_grid(frames, titles, filename, cols=3)`는 여러 장을 행×열로 배치해 PNG로 저장합니다. 행 수는 $\lceil \text{장수} / \text{열} \rceil$을 정수 나눗셈 `(len(frames) + cols - 1) // cols`로 계산합니다.
 - GIF는 Pillow의 `Image.save(..., save_all=True, append_images=..., duration=1000 // 30, loop=0)`로 저장합니다. 한 장에 33ms, 무한 반복입니다.
 
 ### 대화형 뷰어 (원고 4.4 끝, 슬라이드 7)
@@ -1071,7 +1054,7 @@ $$
 
 결과가 갈린 이유: MuJoCo는 한 걸음마다 속도를 먼저 고치고 그 **새** 속도로 자세를 옮깁니다(15차시의 반암시적 오일러). 그런데 `mj_step` 직후 `sensordata`에 남은 자이로 값은 걸음을 **시작할 때** 계산한 값입니다(14차시). 그 값으로 쌓으면 한 걸음씩 어긋나 10초에 0.478° 틀립니다. 걸음 뒤 `mj_forward`로 센서를 다시 계산하면 MuJoCo가 실제로 쓴 각속도를 얻고, 2장의 증분 곱이 MuJoCo와 0.00001°까지 일치합니다. 진짜 로봇에서는 "센서가 잰 시각과 프로그램이 받은 시각의 어긋남"이 더 흔합니다. 시뮬레이터에서는 정답지가 있어서 원인을 찾을 수 있었습니다.
 
-이 예제는 2장의 `gyro_data.py`(증분_쿼터니언)와 `quaternion_tools.py`(곱, 사이각)를 이 장 폴더에 복사해 씁니다.
+이 예제는 2장의 `gyro_data.py`(`incremental_quaternion`)와 `quaternion_tools.py`(`quat_multiply`, `angle_between`)를 이 장 폴더에 복사해 씁니다.
 
 ### 4.8 접촉: 닿는 순간 들여다보기 (슬라이드 40, `b18_contacts.py`)
 
@@ -1409,7 +1392,7 @@ if model.geom("floor").id in touching:
 ```
 
 - 마지막 높이 0.03m는 한 변 6cm 상자가 바닥에 놓인 높이, y = 0.461m는 탁자 가장자리 0.35m 바깥입니다.
-- 프레임 격자(0.0, 0.4, 0.9, 1.2, 1.5, 2.5초)를 보면 팔이 상자를 탁자 가장자리까지 끌고 가고, 상자가 떨어진 뒤에도 팔은 계속 돌아 100°에서 멈춥니다. 이 PC에서 렌더링이 정상으로 나왔습니다(제목의 "초"만 글꼴 문제로 □).
+- 프레임 격자(0.0, 0.4, 0.9, 1.2, 1.5, 2.5초)를 보면 팔이 상자를 탁자 가장자리까지 끌고 가고, 상자가 떨어진 뒤에도 팔은 계속 돌아 100°에서 멈춥니다. 학습자 PC에서 렌더링이 정상으로 나왔습니다(제목의 "초"만 글꼴 문제로 □).
 - `geoms_touching_block`은 접촉 목록에서 상자가 들어간 짝만 골라 상대 번호를 모읍니다. `{c.geom1, c.geom2}` 집합을 쓰면 상자가 geom1인지 geom2인지 신경 쓸 필요가 없습니다. 슬라이드 46은 같은 일을 `other = c.geom2 if c.geom1 == block else c.geom1`로 적었습니다.
 - `dict.setdefault`는 키가 없을 때만 값을 넣으므로 "처음 닿은 시각"이 한 번만 기록됩니다.
 - 이런 "누가 누구와 닿았나" 코드는 15장에서 그리퍼가 물건을 제대로 잡았는지 확인할 때 그대로 씁니다.

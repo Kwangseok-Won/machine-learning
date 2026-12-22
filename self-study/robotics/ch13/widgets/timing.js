@@ -65,7 +65,7 @@ export async function mount(el) {
     legend: '실행',
     options: [
       ['patched', '교안과 같은 실행'],
-      ['class', '이 컴퓨터 그대로'],
+      ['class', '학습자 PC 그대로'],
     ],
     value: st.run,
     onChange: (v) => set({ run: v }),

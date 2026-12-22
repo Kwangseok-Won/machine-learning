@@ -1265,7 +1265,7 @@ def make_sampling(ctx: Context, out: Path) -> tuple[dict, str]:
                                                                           "below": 5}},
         "printed": printed,
         "labels": {"q1": "어깨 q₁", "q2": "팔꿈치 q₂", "start": "가 (시작)", "goal": "나 (목표)",
-                   "patched": "교안과 같은 실행", "class": "이 컴퓨터 그대로", "fold": "접기", "flat": "평면",
+                   "patched": "교안과 같은 실행", "class": "학습자 PC 그대로", "fold": "접기", "flat": "평면",
                    "cylinder": "원기둥", "torus": "고리"},
         "title": "관절 공간에서 PRM, RRT, RRT*가 찾은 길",
         "caption": "",
@@ -1273,14 +1273,14 @@ def make_sampling(ctx: Context, out: Path) -> tuple[dict, str]:
     }
     p, c = runs["patched"], runs["class"]
     data["caption"] = (
-        "16차시에 곧게 이으면 부딪혔던 자세 가 (−20°, 40°) → 나 (85°, 30°)를 세 방법으로 풉니다(교안 path 51쪽, 책 그림 13.5). "  # noqa: RUF001
+        "16차시에 곧게 이으면 부딪혔던 자세 가 (−20°, 40°) → 나 (85°, 30°)를 세 방법으로 풉니다(4일차 교안 51쪽, 책 그림 13.5). "  # noqa: RUF001
         f"PRM은 점 {p['prm']['300']['n_points']}개를 미리 엮은 길 지도에서 {p['prm']['300']['length_rad']:.3f}rad 길을, "
         f"RRT는 {p['rrt']['0.2']['iterations']}번 뽑아 나무 하나를 빨리 뻗어 {p['rrt']['0.2']['length_rad']:.3f}rad 길을, "
         f"RRT*는 3000번을 다 돌며 길을 {p['star']['marks'][-1]['best']:.3f}rad까지 줄입니다. "
         "'반복' 막대로 나무가 한 걸음(0.2rad)씩 뻗는 것을 반복마다 보고, 경로 위 점을 움직이면 그 자세의 팔과 아래 여유 그래프가 "
-        "함께 바뀝니다. 기본은 교안과 같은 숫자가 나오는 실행입니다. 수업 코드 그대로 이 컴퓨터에서 돌리면 RRT는 "
+        "함께 바뀝니다. 기본은 교안과 같은 숫자가 나오는 실행입니다. 수업 코드 그대로 학습자 PC에서 돌리면 RRT는 "
         f"{c['rrt']['0.2']['iterations']}번, {c['rrt']['0.2']['length_rad']:.3f}rad로 달라집니다. 뽑은 자세는 두 실행이 같습니다. "
-        "장애물을 0.005mm 파고드는 가지 하나를 교안의 실행은 남기고 이 컴퓨터는 버려서, 그 뒤로 나무가 다르게 자랍니다(0절). "
+        "장애물을 0.005mm 파고드는 가지 하나를 교안의 실행은 남기고 학습자 PC는 버려서, 그 뒤로 나무가 다르게 자랍니다(0절). "
         "'실행' 단추로 둘을 견줍니다.")
 
     # the plane picture: book figure 13.5 (three panels) and the seed chart of deck page 52, from the patched run
@@ -1398,25 +1398,25 @@ def make_smooth(ctx: Context, out: Path) -> tuple[dict, str]:
     }
     lv0, lvn = levels[0], levels[-1]
     data["caption"] = (
-        f"교안 path 51쪽의 RRT 경로(꼭짓점 {len(raw)}개, {sp.path_length(raw):.3f}rad)를 지름길로 다듬으면 꼭짓점 {len(short)}개, "
-        f"{sp.path_length(short):.3f}rad가 됩니다(교안 path 59~61쪽, 책 그림 13.6). 그 꺾은선을 3차 스플라인으로 이으면 꼭짓점 사이에서 "
+        f"4일차 교안 51쪽의 RRT 경로(꼭짓점 {len(raw)}개, {sp.path_length(raw):.3f}rad)를 지름길로 다듬으면 꼭짓점 {len(short)}개, "
+        f"{sp.path_length(short):.3f}rad가 됩니다(4일차 교안 59~61쪽, 책 그림 13.6). 그 꺾은선을 3차 스플라인으로 이으면 꼭짓점 사이에서 "
         f"곡선이 부풀어 가장 좁은 여유가 {signed(lv0['min_clearance_mm'], 1)}mm, 곧 장애물을 {-lv0['min_clearance_mm']:.1f}mm 파고듭니다. "
         f"경유점 사이마다 가운데 점을 {rounds}번 넣으면(경유점 {lv0['n_waypoints']}개 → {lvn['n_waypoints']}개) 곡선이 꺾은선에 붙어 "
         f"여유 {signed(lvn['min_clearance_mm'], 1)}mm로 안전해집니다. 경로 위 점을 움직이면 아래 그림에서 그 자세의 팔이 어디서 장애물 안으로 "
         "들어가는지 빨갛게 보이고, 아래 띠는 곡선을 따라 잰 여유입니다. 보기를 '손끝과 det J'로 바꾸면 같은 곡선을 작업 공간의 손끝 자취와 "
-        "야코비안 행렬식(Jacobian determinant)으로 봅니다(교안 path 67~69쪽, 책 그림 13.8). 이 숫자는 교안과 같은 실행에서 나옵니다. "
-        "수업 코드 그대로 이 컴퓨터에서 돌리면 b13_smooth.py가 안전한 스플라인을 찾지 못하고 멈춥니다.")
+        "야코비안 행렬식(Jacobian determinant)으로 봅니다(4일차 교안 67~69쪽, 책 그림 13.8). 이 숫자는 교안과 같은 실행에서 나옵니다. "
+        "수업 코드 그대로 학습자 PC에서 돌리면 b13_smooth.py가 안전한 스플라인을 찾지 못하고 멈춥니다.")
 
     data["fkpath"] = {  # the same view opened in its tip mode (data-fig="fkpath"), beside img/fkpath.png
         "title": "관절 공간의 길을 손끝으로 보면: 손끝 자취와 det J",
         "caption": (
-            "교안 path 67~69쪽(책 그림 13.8)의 내용입니다. 안전 스플라인을 따라 움직이는 팔의 손끝은 "
+            "4일차 교안 67~69쪽(책 그림 13.8)의 내용입니다. 안전 스플라인을 따라 움직이는 팔의 손끝은 "
             f"{tip['length_m']:.3f}m를 지나갑니다. 시작과 끝 손끝 사이 곧은 거리 {tip['straight_m']:.3f}m의 "
             f"{tip['length_m'] / tip['straight_m']:.2f}배이고, 손끝이 받침에서 가장 가까울 때는 {tip['closest_m']:.3f}m입니다. "
             "관절 공간에서 짧게 다듬은 길이 작업 공간에서도 짧은 것은 아닙니다. 아래 띠는 곡선을 따라 잰 야코비안 행렬식"
             f"(Jacobian determinant) det J = L₁L₂ sin q₂이고, 가장 작을 때 {tip['detj_min']:.4f}(팔꿈치 "
             f"{tip['detj_elbow_deg']:.1f}°)입니다. '특이점 띠'를 켜면 팔꿈치 0°와 ±180° 둘레 ±{SINGULAR_BAND_DEG}°를 관절 공간 면에 칠합니다"
-            "(교안 path 69쪽의 예). 이 숫자는 교안과 같은 실행에서 나옵니다. 수업 코드 그대로 이 컴퓨터에서 돌리면 "
+            "(4일차 교안 69쪽의 예). 이 숫자는 교안과 같은 실행에서 나옵니다. 수업 코드 그대로 학습자 PC에서 돌리면 "
             "b16_fk_path.py가 안전한 스플라인을 찾지 못하고 멈춥니다."),
         "alt": "두 링크 팔이 안전 스플라인을 따라 움직일 때 손끝이 지나가는 길과 야코비안 행렬식을 관절 공간과 작업 공간에서 "
                "함께 보이는 3차원 그림",
@@ -1639,7 +1639,7 @@ def make_armpot(ctx: Context, out: Path) -> tuple[dict, str]:
                    "flat": "평면", "cylinder": "원기둥", "torus": "고리", "stop": "멈춘 곳", "rest": "나 둘레의 쉼 자리"},
         "title": "팔의 퍼텐셜: 관절 공간에서 굴리면",
         "caption": (
-            "수업 코드에 없는 예입니다. 18차시 퍼텐셜(교안 path 40~44쪽)의 그릇과 언덕을 두 마디 팔에 옮겼습니다"
+            "수업 코드에 없는 예입니다. 18차시 퍼텐셜(4일차 교안 40~44쪽)의 그릇과 언덕을 두 마디 팔에 옮겼습니다"
             "(Modern Robotics 10.6.3절). 끄는 쪽은 관절 공간의 ½k|q − q나|²이고, 미는 쪽은 링크마다 가운데와 끝, "  # noqa: RUF001
             "제어점(control point) 넷과 장애물 셋 사이에 교안의 언덕 ½η(1/d − 1/d₀)²을 더했습니다. "  # noqa: RUF001
             f"가 ({signed(a['start'][0], 0)}°, {a['start'][1]:.0f}°)에서 굴리면 ({signed(a['end'][0], 2)}°, {signed(a['end'][1], 1)}°)에서 "
@@ -1649,7 +1649,7 @@ def make_armpot(ctx: Context, out: Path) -> tuple[dict, str]:
             f"{len(bas['clusters'])}곳에 섭니다. 가장 큰 두 곳 ({signed(big[0]['end'][0], 1)}°, {signed(big[0]['end'][1], 1)}°)과 "
             f"({signed(big[1]['end'][0], 1)}°, {signed(big[1]['end'][1], 1)}°)에 {big[0]['count']}곳과 {big[1]['count']}곳이 모입니다. "
             f"d₀를 {ARMPOT_RANGES[1]}m로 줄여도 가 → 나는 ({rs['ga_na']['end'][0]:.1f}°, {rs['ga_na']['end'][1]:.1f}°)에서 섭니다. "
-            "같은 가 → 나를 18차시의 PRM은 3.684rad 경로로 풉니다(교안 path 51쪽)."),
+            "같은 가 → 나를 18차시의 PRM은 3.684rad 경로로 풉니다(4일차 교안 51쪽)."),
         "alt": "두 링크 팔의 관절 공간에 팔의 퍼텐셜을 높이로 세우고, 자세 가에서 굴린 공이 국소 최소점에서 서는 길을 그린 3차원 그림",
     }
     # the plane picture: contour lines of min(U, 8) with the blocked poses, as arm_potential.py --png draws it
@@ -1881,7 +1881,7 @@ def make_cspace3(ctx: Context, out: Path) -> tuple[dict, str]:
                     "뒤의 것은 어깨각과 상관없으므로, 상자의 앞쪽 아래와 뒤쪽 위에 어깨 축을 따라 길게 뻗은 두 벽으로 보입니다. "
                     "시작과 목표는 덩어리 밖에 있지만 곧은 선은 덩어리를 지나고, "
                     f"RRT 경로({len(raw)}점)와 지름길 경로({len(short)}점, {plan['path_rad']}rad)는 돌아갑니다. "
-                    f"이 컴퓨터에서 자세 하나를 재는 데 약 {seconds / len(poses) * 1e6:.0f}마이크로초, 모두 {seconds:.1f}초 걸렸습니다"
+                    f"학습자 PC에서 자세 하나를 재는 데 약 {seconds / len(poses) * 1e6:.0f}마이크로초, 모두 {seconds:.1f}초 걸렸습니다"
                     "(잰 시간은 돌릴 때마다 조금 다릅니다)."),
         "alt": "어깨, 팔꿈치, 손목 각도의 상자 안에 여유 30mm보다 가까운 자세의 덩어리와 세 경로를 그린 3차원 그림",
     }

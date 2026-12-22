@@ -66,8 +66,8 @@ for (const v of VIEWS) {
   }
   ok(!/[—–!]/.test(d.caption + d.title + d.alt), `${v}: caption has no dash or exclamation mark`);
   ok(d.class_files.every((f) => /^[a-z0-9_]+\.py$/.test(f)), `${v}: class files by their English names ${d.class_files.join(' ')}`);
-  // '교안 N쪽' means the deck path2 on the page, so a view of the deck path has to write '교안 path N쪽'
-  if (d.deck === 'path') ok(!/교안 \d/.test(d.caption + ((d.fkpath || {}).caption || '')), `${v}: the caption names the deck path at its pages`);
+  // '교안 N쪽' means the deck path2 on the page, so a view of the deck path has to write '4일차 교안 N쪽'
+  if (d.deck === 'path') ok(!/(?<!4일차 )교안 \d/.test(d.caption + ((d.fkpath || {}).caption || '')), `${v}: the caption names the deck path at its pages`);
   const png = fs.readFileSync(path.join(IMG, `${v}.png`));
   ok(png.readUInt32BE(0) === 0x89504e47 && png.length < 300 * 1024, `${v}.png is a PNG under 300 KB`);
   console.log(`${v}: json ${(size / 1024).toFixed(1)} KB, png ${(png.length / 1024).toFixed(1)} KB ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);

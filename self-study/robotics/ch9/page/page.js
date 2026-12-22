@@ -28,7 +28,7 @@
     return out + esc(src.slice(last));
   }
 
-  const RUN = '2026-12-02, 이 컴퓨터의 Windows에서 Python 3.14.10으로 영문판을 실행';
+  const RUN = '2026-12-02, 학습자 PC의 Windows에서 Python 3.14.10으로 영문판을 실행';
   const LABEL = {
     run: `영문판 실행 결과 (${RUN}. 숫자는 수업 판의 출력과 같습니다)`,
     yaml: `영문판 실행 결과 (${RUN}. PyYAML을 따로 붙였습니다)`,

@@ -2518,14 +2518,14 @@
 | 367~374 | `outputs/b07_heuristic.txt` |  |
 | 447~453 | `outputs/b08_potential.txt` |  |
 | 475~478 | `outputs/b09_navfn.txt` |  |
-| 521~526 | `outputs/b11_prm_rrt.txt` | 이 PC의 숫자 |
-| 536~541 | `outputs/b12_rrt_seeds.txt` | 이 PC의 숫자 |
+| 521~526 | `outputs/b11_prm_rrt.txt` | 학습자 PC의 숫자 |
+| 536~541 | `outputs/b12_rrt_seeds.txt` | 학습자 PC의 숫자 |
 | 590~596 | `outputs/b13_smooth.patched.txt` | 교안의 숫자라서 한 줄을 고친 사본의 출력과 같습니다 |
 | 612~615 | `outputs/b14_trapezoid.txt` |  |
-| 627~632 | `outputs/lab19b_shortcut.txt` | 이 PC의 숫자 |
+| 627~632 | `outputs/lab19b_shortcut.txt` | 학습자 PC의 숫자 |
 | 640~644 | `outputs/b16_fk_path.patched.txt` | 교안의 숫자라서 한 줄을 고친 사본의 출력과 같습니다 |
 | 736~741 | `outputs/b18_scene.txt` |  |
-| 772~777 | `outputs/b20_execute.txt` | 이 PC의 숫자(충돌 검사 12231) |
+| 772~777 | `outputs/b20_execute.txt` | 학습자 PC의 숫자(충돌 검사 12231) |
 
 노트 본문과 페이지 머리글의 코드 글자 가운데 한글이 든 것입니다. 노트에 29가지가 있고, 그중 하나는 표 아래에 적었습니다.
 

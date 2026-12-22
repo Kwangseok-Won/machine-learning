@@ -55,7 +55,7 @@ HELPERS = set(KO_FILES.values())
 GPU = {"b02_coco_names.py", "b05_detect_photo.py", "b06_detect_plot.py", "b07_heatmap.py", "b08_synth_detect.py",
        "b15_blur_face.py"}
 # figures (paths inside outputs/) shown right after the code block of the file that saved them
-RAN_HERE = "이 컴퓨터에서 영문판을 실행해 얻은 그림입니다."
+RAN_HERE = "학습자 PC에서 영문판을 실행해 얻은 그림입니다."
 
 
 def caption(*sentences: str) -> str:
@@ -85,14 +85,14 @@ NOT_SHOWN: dict = {}
 OUT_NOTE = {
     "b02_coco_names.py": "영문판은 이름 목록이 COCO의 영어 이름 그대로라서, 수업 판처럼 낱말을 우리말로 옮기지 않고 두 목록을 바로 비교합니다. "
                          "그래서 수업 판보다 한 줄 짧고, 출력의 True와 숫자는 같습니다. 가중치 파일은 내려받지 않고 정보만 읽습니다.",
-    "b05_detect_photo.py": "원고와 교안 64쪽의 숫자(후보 2명, 점수 [1.0, 0.283], 상자 [305, 71, 610, 1142])와 다릅니다. 수업 판도 이 컴퓨터에서 "
+    "b05_detect_photo.py": "원고와 교안 64쪽의 숫자(후보 2명, 점수 [1.0, 0.283], 상자 [305, 71, 610, 1142])와 다릅니다. 수업 판도 학습자 PC에서 "
                            "이 숫자를 냈고, 장치를 cpu로 바꿔도 상자가 같고 점이 1픽셀 안에서 같았습니다. 원인은 확인하지 못했습니다"
                            "(0절의 표). 사진은 이 페이지에 싣지 않습니다.",
     "b06_detect_plot.py": "첫 줄의 상자 높이(1084px)만 원고의 1071px과 다르고, 나머지 세 줄은 원고, 교안 65쪽과 같습니다. 저장하는 그림 "
                           "photo_pose.png는 실제 사람 사진 위에 그린 것이라 싣지 않았습니다.",
     "b07_heatmap.py": "원고와 교안 66쪽의 숫자(코 14.4, 12칸, 16.6, 오른손목 6.7, 49칸, 6.9, 왼발목 6.1, 11칸, 6.3)와 다릅니다. 세 히트맵의 "
                       "모양이 다르다는 이야기는 같습니다. 저장하는 그림 heatmaps.png는 실제 사람 사진 위에 히트맵을 겹친 것이라 싣지 않았습니다.",
-    "b08_synth_detect.py": "원고와 교안 68쪽의 점수는 0.347, 0.315입니다. 문턱 근처의 낮은 점수라 MuJoCo 판(원고 3.17, 이 컴퓨터 4.0.1)과 그림의 "
+    "b08_synth_detect.py": "원고와 교안 68쪽의 점수는 0.347, 0.315입니다. 문턱 근처의 낮은 점수라 MuJoCo 판(원고 3.17, 학습자 PC 4.0.1)과 그림의 "
                            "작은 차이에 크게 흔들립니다. 문턱 0.9를 넘는 사람이 없다는 결론은 같습니다.",
     "b15_blur_face.py": "흐리게 한 영역이 원고와 교안 86쪽의 (327, 31, 523, 277)과 몇 픽셀 다릅니다. b05에서 찾은 얼굴 점이 다르기 때문입니다. "
                         "저장하는 그림 blur_face.png는 실제 사람 사진이라 싣지 않았습니다.",
@@ -120,7 +120,7 @@ PAGE_RE = re.compile(r"(\d+)(?:~(\d+))?쪽?")
 # Page-only rewrites of sentences in the notes, applied in order: (old, new, how many times old must occur).
 # The notes speak of themselves as "이 노트" and of a figure that this page shows in its English version.
 PAGE_TEXT = [
-    ("이 PC에서 만든 그림은 제목 글자가 □로 나옵니다(0절의 글꼴 문제).",
+    ("학습자 PC에서 만든 그림은 제목 글자가 □로 나옵니다(0절의 글꼴 문제).",
      "이 페이지의 그림은 영문판으로 다시 그린 것이라 글자가 영어입니다(수업 판의 그림은 0절의 글꼴 문제로 한글이 □로 나옵니다).", 1),
     ("영문판으로 옮길 때 이름 목록을 영어 COCO 이름 그대로 쓰면 이 비교는 `KEYPOINT_NAMES == weights.meta[\"keypoint_names\"]` 한 줄이 됩니다.",
      "영문판은 이름 목록을 영어 COCO 이름 그대로 써서 이 비교가 `KEYPOINT_NAMES == weights.meta[\"keypoint_names\"]` 한 줄입니다(아래 코드 블록).", 1),
@@ -540,7 +540,7 @@ def notes_html(page: Page) -> str:
     out, used_widgets = [], set()
     zero = next(h for h in sections if h.startswith("0."))
     out.append(simple_section(page, "before", "읽기 전에", "0", "읽기 전에: 숫자 차이, 고쳐 읽을 곳, 기호, 쪽수", sections[zero],
-                              "이 컴퓨터의 실행 결과와 교안 숫자의 차이, 교안에서 고쳐 읽을 곳, 두 교안의 차이, 이 페이지가 쓰는 기호입니다."))
+                              "학습자 PC의 실행 결과와 교안 숫자의 차이, 교안에서 고쳐 읽을 곳, 두 교안의 차이, 이 페이지가 쓰는 기호입니다."))
     for h, body in parts:
         if h and re.match(r"\d+차시:", h):
             out.append(session_section(page, h, body, used_widgets))

@@ -78,7 +78,7 @@ FIG_CAPTIONS = {
     "arm_poses.png": "세로 2관절 팔의 네 자세를 옆에서 찍은 사진입니다. 제목이 어깨와 팔꿈치 각도입니다.",
     "arm_pid_compare.png": "목표 자세 넷을 2초씩 따라가는 어깨(위)와 팔꿈치(아래)의 각도입니다(짐 없음). 검정 점선이 목표이고, 파랑이 P만, 주황이 PID, 초록이 PID + 중력 보상, 빨강이 PID + 중력 보상 + 적분 분리입니다.",
 }
-FIG_SUFFIX = " 영문판을 이 컴퓨터에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
+FIG_SUFFIX = " 영문판을 학습자 PC에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
 # a sentence shown under the output label of these files (none: the notes say where a number differs from the deck)
 OUT_NOTE: dict[str, str] = {}
 # Korean output blocks whose numbers may differ from the English output, with the reason (none)
@@ -116,7 +116,7 @@ REPLACE = [
     ("text", "이 노트가 두 가지로 다듬어 봤습니다", "두 가지로 다듬어 봤습니다", 1),
     ("text", "(이 노트의 기록으로 ", "(실행 기록으로 ", 2),
     ("text", "(`mj_fullM`, 이 노트의 실행)", "(`mj_fullM`으로 직접 실행)", 1),
-    ("text", "이 PC는 RENV와 MuJoCo 3.17.0 모두", "이 PC는 MuJoCo 4.0.1과 3.17.0 모두", 1),
+    ("text", "학습자 PC는 RENV와 MuJoCo 3.17.0 모두", "학습자 PC는 MuJoCo 4.0.1과 3.17.0 모두", 1),
     ("text", "(7, 8장 노트와 같은 방법)", "(7, 8장과 같은 방법)", 1),
     ("text", " 같은 목록이 `STATE.md`의 \"교안과 다른 곳\"에도 있습니다.", "", 1),
     ("text", "(`ch4/notes.md`, 4.6절)", "(4장 16차시, 4.6절)", 1),
@@ -642,8 +642,8 @@ def notes_html(page: Page) -> str:
         sys.exit(f"build.py: section 0 subsections to skip not found: {SKIP_H3_ZERO}")
     zbody = [ln for h, ls in zsubs[1:] if not h.startswith(SKIP_H3_ZERO) for ln in ["### " + h, *ls]]
     out.append(simple_section(page, "before", "읽기 전에", "0", "읽기 전에: 숫자 차이, 고쳐 읽을 곳, 기호, 쪽수", zbody,
-                              "이 PC의 실행 결과가 교안, 원고와 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 이 페이지가 쓰는 기호, 교안 쪽수와 수업일입니다. "
-                              "이 PC의 실행 환경은 학습자 저장소의 uv.lock으로 만든 Windows 환경입니다(파이썬 3.14.10, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1, matplotlib 3.11.2). "
+                              "학습자 PC의 실행 결과가 교안, 원고와 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 이 페이지가 쓰는 기호, 교안 쪽수와 수업일입니다. "
+                              "학습자 PC의 실행 환경은 학습자 저장소의 uv.lock으로 만든 Windows 환경입니다(파이썬 3.14.10, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1, matplotlib 3.11.2). "
                               "MuJoCo 3.17.0으로 다시 돌려도 예제 19개의 출력이 한 글자도 같았습니다."))
     for h, body in parts:
         if h and re.match(r"\d+차시:", h):

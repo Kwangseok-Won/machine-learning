@@ -80,9 +80,9 @@ RUN_BY = {
 }
 # files that were not run, with the reason shown under the code
 NO_RUN = {
-    "b02_docker_run.sh": "호스트에서 이미지를 만들고(docker build) 컨테이너를 여는 명령이라 실행하지 않았습니다. 이 컴퓨터에는 "
+    "b02_docker_run.sh": "호스트에서 이미지를 만들고(docker build) 컨테이너를 여는 명령이라 실행하지 않았습니다. 학습자 PC에는 "
                          "수업 이미지가 이미 있어서, 이미지를 다시 만들지 않고 WSL의 docker run으로 다른 예제를 돌렸습니다.",
-    "b02_docker_run_windows.ps1": "Windows PowerShell에서 이미지를 만들고 컨테이너를 여는 명령이라 실행하지 않았습니다. 이 컴퓨터의 "
+    "b02_docker_run_windows.ps1": "Windows PowerShell에서 이미지를 만들고 컨테이너를 여는 명령이라 실행하지 않았습니다. 학습자 PC의 "
                                   "Docker는 WSL 안에 있어서 같은 docker run 줄(--network none, 폴더를 /src에 연결)을 WSL에서 썼습니다.",
 }
 _SAME_MS = "원고 출력과 같습니다. 출력 문구만 영문판의 영어입니다."
@@ -723,7 +723,7 @@ def output_for(f: str, stem: str, helper: bool):
         return "norun", "", NO_RUN[f]
     op = OUTS / f"{stem}.txt"
     if op.is_file():
-        return "win", read(op).rstrip("\n"), "검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Windows, Python 3.14에서 영문판을 그대로 실행)"
+        return "win", read(op).rstrip("\n"), "검증된 실행 결과 (2026-11-24, 학습자 PC의 Windows, Python 3.14에서 영문판을 그대로 실행)"
     sys.exit(f"build.py: no output, run or reason for {f} (container_runs.json, RUN_BY or NO_RUN)")
 
 

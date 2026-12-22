@@ -44,7 +44,7 @@
        <div class="body">
          <div class="meta">${item.upstream ? `<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>` : '<span>강사 보충 파일: 교재 저장소에는 없고 수업 저장소 src/04-mujoco-basics에 있습니다</span>'}<span>영문판 R/en/${esc(file)}</span>${item.saves ? `<span>그림 저장: ${esc(item.saves)}</span>` : ''}</div>
          <pre class="src"><code>${highlight(item.source)}</code></pre>
-         <div class="out-label">검증된 실행 결과 (2026-11-24, 이 컴퓨터의 Python 3.14, MuJoCo 4.0.1에서 영문판을 그대로 실행)</div>
+         <div class="out-label">검증된 실행 결과 (2026-11-24, 학습자 PC의 Python 3.14, MuJoCo 4.0.1에서 영문판을 그대로 실행)</div>
          <pre class="out">${output}</pre>
          ${gloss}
        </div>`;

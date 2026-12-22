@@ -64,7 +64,7 @@ EXTRA_AT = {
 # figures (paths inside outputs/) shown right after the code block of the file that saved them
 FIGS = {
     "b20_tf_plot_host.py": [("tf_tree.png", "좌표계 나무와 (30, 45, 60, 0, 45, 0)도 자세의 좌표축. 입력은 컨테이너에서 b19가 tf2로 받아 저장한 arm6_tf.npy입니다. 2026-11-26에 순기구학 값으로 그린 그림과 바이트까지 같습니다.")],
-    "b21_mujoco_render_host.py": [("arm6_urdf_mujoco.png", "MuJoCo가 URDF를 읽어 그린 예제 팔의 두 자세. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다.")],
+    "b21_mujoco_render_host.py": [("arm6_urdf_mujoco.png", "MuJoCo가 URDF를 읽어 그린 예제 팔의 두 자세. 학습자 PC에서 영문판을 실행해 얻은 그림입니다.")],
     "b23_trace_plot_host.py": [("trace.png", "팔과 손끝 궤적, 위에서 본 손끝, 관절 각도. 입력은 컨테이너에서 b22가 tf2로 기록한 trace.csv입니다. 2026-11-26에 순기구학 값으로 그린 그림과 바이트까지 같습니다.")],
     "supplement28/render_28.py": [
         ("supplement28/so101_render.png", "SO-101을 MuJoCo로 그린 그림(SO-ARM100 저장소의 MJCF와 메시, Apache-2.0)."),
@@ -748,7 +748,7 @@ def output_for(f: str):
     sub = p.parent.as_posix()
     path = OUTS / (sub if sub != "." else "") / f"{stem}.txt"
     if path.is_file():
-        return "run", read(path).rstrip("\n"), "검증된 실행 결과 (2026-11-26, 이 컴퓨터의 Windows, Python 3.14에서 영문판을 그대로 실행)"
+        return "run", read(path).rstrip("\n"), "검증된 실행 결과 (2026-11-26, 학습자 PC의 Windows, Python 3.14에서 영문판을 그대로 실행)"
     sys.exit(f"build.py: no output, run or reason for {f} (container_runs.json, outputs/, RUN_BY or NO_RUN)")
 
 

@@ -18,7 +18,7 @@ page counts, to check the slide references).
 Since 2026-12-15 the snippets quote the English rewrite (R/en/13-path-planning, names from R/en/glossary.md): the
 build checks every snippet line for line against those files (comments and layout are free) and stops on Korean in
 a Python snippet.
-Slide references: '교안 N쪽' is deck path2, '교안 path N쪽' deck path, 'path2 N쪽' deck path2 and '덱 navi3 N쪽' deck
+Slide references: '교안 N쪽' and '4일차 보충판 N쪽' are deck path2, '4일차 교안 N쪽' deck path and '5일차 개정증보판 N쪽' deck
 navi3. Each becomes '<span class="lab-deck-ref">' (the site kit turns it into a link to the deck viewer) and is
 checked against the page count of its deck. In the exercise html of places.json a bare '교안 N쪽' means deck path.
 Shared with the chapter-12 build: markdown subset, the '0절' link, figures with width and height, the quiz with
@@ -183,18 +183,18 @@ def attr(s: str) -> str:
 
 
 # a reference, then more pages of the same deck joined by ', ', '과 ' or '와 ' ('교안 132쪽, 152쪽', '교안 47쪽과 53쪽')
-SLIDE_REF = re.compile(r"(교안 path2 |교안 path |path2 |덱 navi3 |교안 )((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽"
+SLIDE_REF = re.compile(r"(4일차 보충판 |4일차 교안 |5일차 개정증보판 |교안 )((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽"
                        r"((?:(?:, |과 |와 )\d+(?:~\d+)?쪽)*)")
 MORE_REF = re.compile(r"(, |과 |와 )(\d+(?:~\d+)?)쪽")
-REF_DECK = {"교안 path2 ": "path2", "교안 path ": "path", "path2 ": "path2", "덱 navi3 ": "navi3", "교안 ": "path2"}
-BARE_REF = re.compile(r"교안 (?=\d)")
+REF_DECK = {"4일차 보충판 ": "path2", "4일차 교안 ": "path", "5일차 개정증보판 ": "navi3", "교안 ": "path2"}
+BARE_REF = re.compile(r"(?<!4일차 )교안 (?=\d)")
 SECTION_ZERO = re.compile(r"(?<![\d.])0절")
 DECK_REFS: list[tuple[str, int]] = []
 LINKS: list[str] = []
 
 
 def slide_refs(text: str) -> str:
-    """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '교안 path 6~32쪽' -> '교안 path <6쪽>~32쪽', where <n쪽> is the span the
+    """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '4일차 교안 6~32쪽' -> '4일차 교안 <6쪽>~32쪽', where <n쪽> is the span the
     site kit turns into a link to page n of the deck viewer (REF_DECK: the deck of each form). Pages that follow a
     reference ('교안 132쪽, 152쪽', '교안 47쪽과 53쪽') belong to the same deck and get their spans too."""
     def item(deck: str, part: str) -> str:
@@ -325,7 +325,7 @@ def widget_html(key: str) -> str:
     if f'id="w-{key}"' not in html:
         sys.exit(f"build.py: the html of exercise {key!r} has no id w-{key}")
     # places.json writes the deck path; a bare '교안 N쪽' there means a page of path (on this page it means path2)
-    return slide_refs(BARE_REF.sub("교안 path ", html))
+    return slide_refs(BARE_REF.sub("4일차 교안 ", html))
 
 
 # ------------------------------------------------------------------ English rewrite (snippets are quoted from it)

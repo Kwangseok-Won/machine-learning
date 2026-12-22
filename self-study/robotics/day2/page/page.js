@@ -81,7 +81,7 @@
        <div class="body">
          <div class="meta"><a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a><span>영문판 R/en/${esc(file)}</span>${item.saves ? `<span>그림 저장: ${esc(item.saves)}</span>` : ''}</div>
          ${codeArea}
-         <div class="out-label">검증된 실행 결과 (${esc(item.verified)}, 이 컴퓨터의 Python 3.14에서 원본 영문판을 그대로 실행)</div>
+         <div class="out-label">검증된 실행 결과 (${esc(item.verified)}, 학습자 PC의 Python 3.14에서 원본 영문판을 그대로 실행)</div>
          <pre class="out" data-output-for="${esc(file)}">${output}</pre>
          ${figs}
          ${runArea}

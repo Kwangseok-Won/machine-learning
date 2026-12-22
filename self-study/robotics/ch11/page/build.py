@@ -75,7 +75,7 @@ SLAM12_ROLE = {
 }
 SLAM12_OUTPUT = {"ros/make_drive_log.py": "make_drive_log.txt", "ros/run_mapping.sh": "run_mapping.txt",
                  "ros/compare_maps.py": "compare_maps.txt"}          # c01 to c11: outputs/<stem>.txt
-SLAM12_OUT_LABEL = "검증된 실행 결과 (2026-12-15, 이 컴퓨터에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)"
+SLAM12_OUT_LABEL = "검증된 실행 결과 (2026-12-15, 학습자 PC에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)"
 SLAM12_OUT_LABEL_DOCKER = ("검증된 실행 결과 (2026-12-15, WSL의 Docker 컨테이너에서 영문판을 실행. 숫자와 저장된 지도는 "
                            "수업 판과 같습니다)")
 SLAM12_NOTE = {
@@ -87,12 +87,12 @@ SLAM12_NO_OUT = {
     "ros/replay_node.py": "컨테이너 안에서 run_mapping.sh가 띄우는 노드라 혼자 돌리지 않습니다. 이 노드가 찍은 두 줄은 "
                           "run_mapping.sh의 출력에 있습니다.",
     "ros/slam_params.yaml": "slam_toolbox가 읽는 설정 파일이라 실행 결과가 없습니다.",
-    "ros/Dockerfile.slam": "12교시의 이미지를 만드는 파일이라 실행 결과가 없습니다. 이 컴퓨터에서는 수업 판으로 이미지를 만들었고"
+    "ros/Dockerfile.slam": "12교시의 이미지를 만드는 파일이라 실행 결과가 없습니다. 학습자 PC에서는 수업 판으로 이미지를 만들었고"
                            "(2026-12-14, WSL의 Docker), 영문판으로 다시 빌드한 이미지가 그것과 같았습니다.",
 }
 SLAM12_H3_WORDS = {
     "이 보충 수업": "about",
-    "이 컴퓨터에서 돌린 것": "run",
+    "학습자 PC에서 돌린 것": "run",
     "교안과 다른 곳": "diff",
     "함께 저장된 읽을거리": "reading",
 }
@@ -136,9 +136,9 @@ FIG_CAPTIONS = {
 }
 FIG_DIR = {"map_comparison.png": SLAM12_OUTS}       # figures that are not in R/en/11-slam/outputs
 FIG_NAMED_BY = {"room.png": "`room.png`로 저장합니다"}
-FIG_SUFFIX = " 영문판을 이 컴퓨터에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
+FIG_SUFFIX = " 영문판을 학습자 PC에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
 FIG_NO_TEXT = {"room.png"}          # a rendered picture without any lettering
-FIG_SUFFIX_NO_TEXT = " 영문판을 이 컴퓨터에서 실행해 얻은 그림입니다."
+FIG_SUFFIX_NO_TEXT = " 영문판을 학습자 PC에서 실행해 얻은 그림입니다."
 # a sentence shown under the output label of these files (none: the notes say where a number differs from the deck)
 OUT_NOTE: dict[str, str] = {}
 # Korean output blocks whose numbers may differ from the English output, with the reason (none so far)
@@ -167,8 +167,8 @@ H3_WORDS = {
 # (old, new, how often old must occur; None = any number of times)
 REPLACE = [
     (" 같은 목록이 `STATE.md`의 \"교안과 다른 곳\"에도 있습니다.", "", 1),
-    ("이 PC(RENV, MuJoCo 3.17.0도 같음)", "이 PC(MuJoCo 4.0.1, 3.17.0도 같음)", 1),
-    ("(학습자 저장소의 `uv.lock`이 RENV와 같음)", "(이 PC의 실행 환경을 학습자 저장소의 `uv.lock`으로 만들었기 때문)", 1),
+    ("학습자 PC(RENV, MuJoCo 3.17.0도 같음)", "학습자 PC(MuJoCo 4.0.1, 3.17.0도 같음)", 1),
+    ("(학습자 저장소의 `uv.lock`이 RENV와 같음)", "(학습자 PC의 실행 환경을 학습자 저장소의 `uv.lock`으로 만들었기 때문)", 1),
     ("다룹니다(`sources.md` 6~8번).", "다룹니다(이 차시 끝의 더 읽을거리).", 1),
     ("로 읽었습니다(`sources.md`).", "로 읽었습니다.", 1),
     ("(`team/notes.md`)", "(팀프로젝트 노트)", 1),
@@ -733,8 +733,8 @@ def notes_html(page: Page) -> str:
         sys.exit(f"build.py: section 0 subsections to skip not found: {SKIP_H3_ZERO}")
     zbody = [ln for h, ls in zsubs[1:] if not h.startswith(SKIP_H3_ZERO) for ln in ["### " + h, *ls]]
     out.append(simple_section(page, "before", "읽기 전에", "0", "읽기 전에: 숫자 차이, 고쳐 읽을 곳, 기호, 쪽수", zbody,
-                              "이 PC의 실행 결과가 교안, 원고와 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 이 페이지가 쓰는 기호, 교안 쪽수와 수업일입니다. "
-                              "이 PC의 실행 환경은 학습자 저장소의 uv.lock으로 만든 Windows 환경입니다(파이썬 3.14.10, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1, matplotlib 3.11.2)."))
+                              "학습자 PC의 실행 결과가 교안, 원고와 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 이 페이지가 쓰는 기호, 교안 쪽수와 수업일입니다. "
+                              "학습자 PC의 실행 환경은 학습자 저장소의 uv.lock으로 만든 Windows 환경입니다(파이썬 3.14.10, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1, matplotlib 3.11.2)."))
     for h, body in parts:
         if h and re.match(r"\d+차시:", h):
             out.append(session_section(page, h, body, used_widgets))

@@ -29,8 +29,8 @@
   }
 
   const WHERE = {
-    win: '이 컴퓨터의 Windows에서 Python 3.14.10으로',
-    wsl: '이 컴퓨터의 WSL(Ubuntu)에서 Python 3.14.4로. 가상 직렬 포트(os.openpty)가 Windows에 없어 리눅스에서 돌렸습니다',
+    win: '학습자 PC의 Windows에서 Python 3.14.10으로',
+    wsl: '학습자 PC의 WSL(Ubuntu)에서 Python 3.14.4로. 가상 직렬 포트(os.openpty)가 Windows에 없어 리눅스에서 돌렸습니다',
   };
   const outLabel = (item) => (item.kind === 'standin'
     ? '대역으로 확인 (2026-11-26). 실물 myCobot 280과 pymycobot이 없어, MyCobot280 클래스 하나만 있는 작은 pymycobot 대역(stub) 위에서 인자 /dev/ttyACM0와 Enter 두 번으로 돌렸습니다. 대역은 b23의 가짜 팔처럼 첫 읽기에 -1을 돌려줍니다. [stub]으로 시작하는 줄은 대역이 찍은 글이고, 실물 팔의 결과가 아닙니다.'

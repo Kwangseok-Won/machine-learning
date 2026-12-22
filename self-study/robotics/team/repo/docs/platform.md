@@ -98,7 +98,7 @@ PyPI의 프로젝트 페이지(`https://pypi.org/project/mujoco-menagerie/`)는 
 
 ## 2. 파이썬과 실행 환경
 
-- 수업의 ROS 2 컨테이너는 이미지 `python-book-ros:lyrical`입니다(수업 저장소 커밋 `df29467`의 메시지에 있는 실행 명령). 교재 원고 5장은 그 안의 파이썬을 3.14.4로, NumPy를 우분투가 준 2.3으로 적습니다. 2026-12-01 오후에 이 PC의 WSL에서 그 컨테이너를 열어 보았고, 파이썬 3.14.4와 NumPy 2.3.5였습니다. 같은 커밋의 `ros/Dockerfile.sys`는 그 이미지에 `mujoco==3.17.0`을 얹은 이미지 `python-book-ros:lyrical-sys`를 만듭니다([env.md](env.md)의 "ROS 2 환경" 절).
+- 수업의 ROS 2 컨테이너는 이미지 `python-book-ros:lyrical`입니다(수업 저장소 커밋 `df29467`의 메시지에 있는 실행 명령). 교재 원고 5장은 그 안의 파이썬을 3.14.4로, NumPy를 우분투가 준 2.3으로 적습니다. 2026-12-01 오후에 개발 PC의 WSL에서 그 컨테이너를 열어 보았고, 파이썬 3.14.4와 NumPy 2.3.5였습니다. 같은 커밋의 `ros/Dockerfile.sys`는 그 이미지에 `mujoco==3.17.0`을 얹은 이미지 `python-book-ros:lyrical-sys`를 만듭니다([env.md](env.md)의 "ROS 2 환경" 절).
 - 학습자의 저장소는 2026-12-01 아침에 파이썬 3.15 이상을 요구했습니다(`pyproject.toml`의 `requires-python`, `.python-version`). 3.14로 낮추는 제안은 [env.md](env.md)의 "파이썬 판" 절에 있습니다.
 - 그래서 같은 저장소를 두 가지로 돌려 보았습니다. 하나는 그대로(CPython 3.15.2)이고, 하나는 `requires-python`을 `>=3.14`로, `.python-version`을 `3.14`로 낮추고 `uv lock`을 다시 한 것(CPython 3.14.10)입니다.
 
@@ -112,7 +112,7 @@ PyPI의 프로젝트 페이지(`https://pypi.org/project/mujoco-menagerie/`)는 
 
 - 두 환경에서 `uv run robo-cleaner`, `uv run pytest -q tests`(9 passed), `fetch_model.py`(네 번), `check_scene.py`(두 번), `describe_arm.py`, `measure_arm.py`, `pick_place.py`(블록 다섯 개), `render_scene.py`(두 번), `ruff check .`, `ruff format --check .`을 돌렸습니다. 열아홉 번의 표준 출력이 두 환경에서 글자까지 같았습니다. 다른 곳은 pytest가 찍는 걸린 시간(0.01초와 0.02초)뿐입니다. 종료 코드도 같았습니다.
 - 낮춘 쪽의 `uv.lock`은 3.14용 휠 줄이 더해질 뿐이고 패키지의 판은 그대로입니다.
-- 정하는 것은 학습자입니다. ROS 2 노드는 컨테이너의 파이썬(3.14.4)으로 돕니다. 이 PC의 테스트도 같은 3.14로 돌리려면 `requires-python`이 3.14를 받아들여야 합니다. `>=3.14`로 낮춘 환경(Windows의 3.14.10)에서 이 문서의 숫자가 같다는 것까지 확인했습니다.
+- 정하는 것은 학습자입니다. ROS 2 노드는 컨테이너의 파이썬(3.14.4)으로 돕니다. 개발 PC의 테스트도 같은 3.14로 돌리려면 `requires-python`이 3.14를 받아들여야 합니다. `>=3.14`로 낮춘 환경(Windows의 3.14.10)에서 이 문서의 숫자가 같다는 것까지 확인했습니다.
 - 컨테이너 안에서도 돌려 보았습니다(2026-12-01 오후). 수업이 컨테이너에 MuJoCo를 넣는 방식(`ros/Dockerfile.sys`)으로 만든 이미지(MuJoCo 3.17.0, NumPy 2.3.5)에서 확인 코드, 측정, 집기 시험이 모두 통과했습니다. 이 문서의 출력과 다른 곳은 판을 찍는 줄과 집기 시험의 숫자 하나입니다. `describe_arm.py`는 그 이미지에 `mujoco_menagerie`가 없어서 돌지 않았습니다. MuJoCo 4.0.1을 얹은 시험 이미지에서는 이 문서의 출력과 글자까지 같았습니다. 자세한 것은 [env.md](env.md)의 "ROS 2 환경" 절에 있습니다.
 
 ## 3. 측정

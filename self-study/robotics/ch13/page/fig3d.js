@@ -1431,7 +1431,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
         data.poses.map((p) => h('button', { key: p.name, type: 'button',
           'aria-pressed': probe[0] === p.q[0] && probe[1] === p.q[1], onClick: () => setProbe(p.q[0], p.q[1]) },
         `${p.name} (${fmtDeg(p.q[0])}, ${fmtDeg(p.q[1])})`))),
-      data.probe_poses ? buttonSet('deckposes', `교안 path ${data.probe_poses.deck_page}쪽 자세`,
+      data.probe_poses ? buttonSet('deckposes', `4일차 교안 ${data.probe_poses.deck_page}쪽 자세`,
         data.probe_poses.poses.map((p) => [p.q.join(','), `(${fmtDeg(p.q[0])}, ${fmtDeg(p.q[1])})`,
           probe[0] === p.q[0] && probe[1] === p.q[1], () => setProbe(p.q[0], p.q[1])])) : null,
       h('label', { key: 'road', className: 'fig3d-check' },
@@ -1554,14 +1554,14 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       } }, playing ? '멈춤' : '물결 퍼뜨리기'),
       data.hole ? h('label', { key: 'hole', className: 'fig3d-check' },
         h('input', { type: 'checkbox', checked: hole, onChange: (e) => setHole(e.target.checked) }),
-        `벽에 구멍 내기 (교안 path ${data.hole.deck_page}쪽)`) : null,
+        `벽에 구멍 내기 (4일차 교안 ${data.hole.deck_page}쪽)`) : null,
     ];
     const below = h('div', { className: 'fig3d-readout' },
       h('p', null, `${wave}걸음 안에 닿는 칸 ${reached}칸. 목표 G는 ${goalSteps}걸음, 가장 먼 칸은 ${top}걸음입니다.`),
       data.hole ? h('p', null, hole
         ? `지도 셋째 줄을 "${data.hole.from}"에서 "${data.hole.to}"로 바꿔 벽에 구멍을 냈습니다. `
           + `걸음 수는 이 페이지에서 수업 코드와 같은 BFS로 다시 셉니다. 목표 G까지 ${data.goal_steps}걸음이 ${goalSteps}걸음으로 줄어듭니다.`
-        : `구멍 내기를 켜면 교안 path ${data.hole.deck_page}쪽 직접 실행처럼 지도 셋째 줄의 벽 한 칸을 지우고 걸음 수를 다시 셉니다.`) : null);
+        : `구멍 내기를 켜면 4일차 교안 ${data.hole.deck_page}쪽 직접 실행처럼 지도 셋째 줄의 벽 한 칸을 지우고 걸음 수를 다시 셉니다.`) : null);
     return h(Stage, { entry, data, theme, reduced, visible, camera: [0, 9.6, 11.2], target: [0, 0.6, 0.4], dist: [4, 40],
       labels, controls, below }, scene);
   }
@@ -1978,7 +1978,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
           ghost ? null : h(Ball, { pos: [arm.lengths[2], 0, 0], r: 0.012, color: '#ff3333' }))));
   }
 
-  // The runs of arm3.json: the two of b20_execute.py and, since 2026-12-15 (plan item arm3-labs), the two lab
+  // The runs of arm3.json: the two of b20_execute.py and, since 2026-12-15, the two lab
   // answers of session 20 (lab20a_margin.py: margins 0 and 60 mm; lab20b_kp.py: kp 200) and the straight line of
   // path2 page 128 (201 poses, kinematics only). A run of kind 'tree' found no path: only its RRT tree is drawn.
   const ARM3_RUNS = ['planned', 'direct', 'straight', 'margin0', 'margin60', 'kp200'];
@@ -3075,7 +3075,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       } else {
         const rec = recordAt(T.record_steps, k);
         found = rec === null ? '아직 목표에 닿은 가지가 없습니다(가장 좋은 길이 inf).'
-          : `지금까지 가장 좋은 경로 ${fmtFix(rec, 3)}rad. 교안 path 51쪽의 눈금: ${T.marks.map((m) => `${m.iteration}번째 ${m.best === null ? 'inf' : fmtFix(m.best, 3)}`).join(', ')}.`;
+          : `지금까지 가장 좋은 경로 ${fmtFix(rec, 3)}rad. 4일차 교안 51쪽의 눈금: ${T.marks.map((m) => `${m.iteration}번째 ${m.best === null ? 'inf' : fmtFix(m.best, 3)}`).join(', ')}.`;
       }
       status = head + found;
     }
@@ -3752,8 +3752,8 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
             + `${fmtInt(G.blocked)}곳(${fmtFix((G.blocked / G.count) * 100, 1)}%), 닿는 자세는 ${fmtInt(G.touch)}곳`
             + `(${fmtFix((G.touch / G.count) * 100, 1)}%)입니다. 이 가운데 ${fmtInt(G.own_pair_only.blocked)}곳과 `
             + `${fmtInt(G.own_pair_only.touch)}곳은 기둥과 상관없이 위팔과 손목 마디가 서로 가까운 자세이고, 처음 시점에서 앞쪽 아래와 `
-            + `뒤쪽 위에 길게 뻗은 두 벽입니다. 이 컴퓨터에서 MuJoCo 거리로 자세 하나에 ${fmtFix(perUs, 1)}마이크로초, `
-            + `모두 ${fmtFix(G.seconds, 1)}초 걸렸습니다. 교안 path 47쪽의 2도 칸 ${fmtInt(deck.cells)}개라면 같은 빠르기로 `
+            + `뒤쪽 위에 길게 뻗은 두 벽입니다. 학습자 PC에서 MuJoCo 거리로 자세 하나에 ${fmtFix(perUs, 1)}마이크로초, `
+            + `모두 ${fmtFix(G.seconds, 1)}초 걸렸습니다. 4일차 교안 47쪽의 2도 칸 ${fmtInt(deck.cells)}개라면 같은 빠르기로 `
             + `약 ${fmtFix((deck.cells * perUs) / 1e6, 0)}초입니다(교안은 1마이크로초로 쳐서 ${deck.seconds}초).`),
           h('p', null, `${L.line}: ${data.line.points}곳 가운데 가장 깊이 ${fmtFix(data.line.min_dist_mm, 1)}mm`
             + `(진행 ${fmtFix(data.line.min_dist_t * 100, 1)}%). ${L.raw} ${data.plan.raw_n}점 ${fmtFix(data.plan.raw_rad, 3)}rad, `
