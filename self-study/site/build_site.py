@@ -31,6 +31,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -84,6 +85,15 @@ CONTENT_TYPES = {
     ".woff2": "font/woff2", ".mp4": "video/mp4",
 }
 NOT_VISIBLE = {"title", "meta", "link", "style", "script", "noscript", "base"}
+
+
+# Files left out of git on purpose that a clone (a cloud session) lacks, such as the lab's MuJoCo build: they are not
+# copied, and the published site keeps the copies it serves. main() lists them.
+KEPT_AS_SERVED: list[str] = []
+
+
+def git_ignored(path: Path) -> bool:
+    return subprocess.run(["git", "-C", str(HERE), "check-ignore", "-q", str(path)], check=False).returncode == 0
 
 
 def forbidden_hits(text: str) -> list:
@@ -391,6 +401,9 @@ def build(keys: list) -> list:
             dest = OUT / dest_rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             src = Path(source)
+            if not src.exists() and git_ignored(src):
+                KEPT_AS_SERVED.append(dest_rel)
+                continue
             if not dest.exists() or dest.read_bytes() != src.read_bytes():
                 shutil.copyfile(src, dest)
                 written.append((dest_rel, dest.stat().st_size))
@@ -405,6 +418,8 @@ def build(keys: list) -> list:
     # pages in out/ (also those not rebuilt now, since a rebuilt page may link to new anchors of another).
     written.extend((path, (OUT / path).stat().st_size) for path in preview.write_site(pages, joined, OUT))
     files = write_publish_map()
+    if KEPT_AS_SERVED:
+        print(f"not on this machine (left out of git), kept as the site serves them: {', '.join(sorted(KEPT_AS_SERVED))}")
     print(f"publish_files.json: {len(files)} supporting files; written in this run: "
           + ", ".join(f"{p} ({n})" for p, n in written))
     return written

@@ -36,7 +36,7 @@
 ## 3. DW (`dwa`, 동적 창 그림 풀이)
 
 - `gen_data.py`: 수업 코드를 돌려 숫자를 얻는 부분은 그대로입니다. 영문판 파일 여섯(`dynamic_window.py`, `motion_tools.py`, `tracking_tools.py`, `b09_dwa_fan.py`, `lab23c_dwa_pillar.py`, `b10_dwa_vs_pp.py`)도 스크래치에서 돌려, 페이지가 인용하는 코드(`code`)와 찍은 줄(`printed`)을 영문판의 것으로 합니다. 수업 코드가 찍은 줄은 `printed_class`에 남기고 교안 96쪽과의 비교에 씁니다. 영문판이 찍은 수는 줄마다 수업 코드의 수와 같아야 통과합니다. `source.commit`은 `src/14-navigation`을 마지막으로 바꾼 커밋(`5a0a40f`)이고 `source.en`에 영문판 파일의 blob을 적습니다.
-- `content/*`: 1절 끝에 이름 대응 상자(`#code-names`, 이름 48개. 모두 영문판 파일에 있음을 확인)를 더했습니다. 줄 번호는 영문판의 줄입니다(`dynamic_window.py`와 `motion_tools.py`는 수업 판보다 한 줄 뒤). 7절이 인용하는 저장소의 한국어 주석과 범례는 출처의 글이라 그대로 두고 영문판의 줄을 함께 적었습니다.
+- `content/*`: 1절 끝에 이름 대응 상자(`#name-map`, 이름 48개. 모두 영문판 파일에 있음을 확인)를 더했습니다. 줄 번호는 영문판의 줄입니다(`dynamic_window.py`와 `motion_tools.py`는 수업 판보다 한 줄 뒤). 7절이 인용하는 저장소의 한국어 주석과 범례는 출처의 글이라 그대로 두고 영문판의 줄을 함께 적었습니다.
 - `build.py`: 코드와 찍은 줄의 표시가 한글을 채우면 멈춥니다. 주장 26개. `page.js`의 주석과 줄 번호, `check/mutate_build.py`(사례 15개), `README.md`, `STATE.md`(절 "영문판 코드로 바꿈")도 고쳤습니다. 모두 `DW` 안입니다.
 - 검사: `gen_data.py` OK(기준 값 2,334개 같음), `build.py` OK(`dwa.html` 248,212바이트), `node test_dwa.js` 810개 통과, `mutate_build.py` 16줄 ok, 포트를 11100~11199로 바꾼 `check/drive.js` 사본으로 `look.js` 25, `controls.js` 75, `extra.js` 57, `nogl.js` 11개 통과. `ruff check gen_data.py` 통과.
 

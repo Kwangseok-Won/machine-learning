@@ -674,7 +674,8 @@ def check_previews(pages: dict) -> None:
                                            for x in lines), f"{where}: the lines of its slides")
         grid = info.get("th", [])
         ok(bool(grid) == (not record.get("text_only")), f"{where}: thumbnails")
-        ok(all((OUT / "decks" / deck_id / g["f"]).is_file() for g in grid), f"{where}: a thumbnail sprite is missing")
+        ok(all((OUT / "decks" / deck_id / g["f"]).is_file() or picture_elsewhere(OUT / "decks" / deck_id / g["f"]) for g in grid),
+           f"{where}: a thumbnail sprite is missing")
         covered = sorted(n for g in grid for n in range(g["a"], g["z"] + 1))
         ok(not grid or covered == list(range(1, info["n"] + 1)), f"{where}: the thumbnails do not cover every slide")
     print(f"previews: {len(shells)} pages and viewers with the starter, {entries} anchors ({figures} with a figure), "
