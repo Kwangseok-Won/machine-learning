@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T14:02Z
-- now: stage site:join is in its browser checks; next the last reading before site:publish
+- last update (UTC): 2026-12-22T14:53Z
+- now: the last reading before site:publish: four independent readers go through every change and both copies of the site
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -23,8 +23,8 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 | ch13:check | done | 2026-12-22T09:37Z: 21 findings fixed; the numbers held, but the page gave wrong or no reasons for the differences from the deck; now each has a run behind it (ch13/runs/2026-12-22-linux); page test 238, exercises 8365, kit 1389 |
 | preview:check | done | 2026-12-22T12:21Z: 17 faults fixed (content, timing, small windows); 11,220 links and pictures with a preview (10,189 before); test_site 91,247, browser checks in Chromium, Firefox and WebKit |
 | ex:check | done | 2026-12-22T09:37Z: 16 findings fixed in the runner; tried in Chromium, Firefox and WebKit; all 47 notebooks run; cells unchanged; 6,077 checks |
-| site:join | running since 2026-12-22T12:25Z | with the texts for any reader, the answers page and the guide of the public copy (98aa1ab) already in the sources |
-| site:publish | open | |
+| site:join | done | 2026-12-22T14:53Z: 494 files (a version holds 511); test_site 104,149, test_decks 48,235, test_preview 73, public copy OK (45 pages, 42 decks, 508 files); against version 45: 78 new and 85 changed files, 31.3 MB, none removed |
+| site:publish | reading | the last reading of the whole change by four independent readers, two at a time, then fixes, then the publish |
 
 ## Log
 
