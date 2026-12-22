@@ -311,7 +311,7 @@
       camNow = V.views[cam === 'orbit' ? 3 : Number(cam)];
       const a = M.armPoints(-1, qd.map((v) => v * D2R)), wristW = V.pts[M.INDEX.right_wrist];
       ro.innerHTML = esc(`관절각 [옆들기, 앞들기, 비틀기, 팔꿈치] = [${qd.join(', ')}]도\n어깨 기준 팔꿈치 ${vec(a.elbow)} m\n어깨 기준 손목 `) +
-        span('hl', vec(a.wrist)) + esc(` m\n세계 좌표 손목 ${vec(wristW, 2)} m\n팔꿈치 사이각: 3D `) + span('hl', f(V.true, 1) + '도') +
+        span('hl', vec(a.wrist)) + esc(` m\n월드 좌표 손목 ${vec(wristW, 2)} m\n팔꿈치 사이각: 3D `) + span('hl', f(V.true, 1) + '도') +
         esc(' / ' + V.views.slice(0, 3).map((v) => `${v.name} ${f(v.angle, 1)}도`).join(' / ')) +
         esc(`\n지금 카메라(${camNow.name}): 사진 속 `) + span(Math.abs(camNow.angle - V.true) > 5 ? 'bad' : 'ok', f(camNow.angle, 1) + '도');
       C.render();
