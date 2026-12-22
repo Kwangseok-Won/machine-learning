@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T04:42Z
-- now: site:preview starts
+- last update (UTC): 2026-12-22T04:55Z
+- now: site:preview runs as a workflow agent (README, STATE, last tests, hover screenshots); next ex:notebooks
 - question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -51,3 +51,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - `labcopy` in the public copy has a button that fetches the zip from the site and opens the lab. Tried in Chromium at 1280 and 400 px: the lab opens, MuJoCo runs, no errors, and a second visit opens it from the browser's storage. The public copy is now 508 files, 177 MB.
   - The zip is only in this container (/home/user/scratch/served/labcopy) until the branch gh-pages exists. If it is lost, ask the learner to attach it again.
 - 2026-12-22T04:42Z, cloud main session: the review of ch11:slam12 is done (workflow of three agents, 1.95 million tokens, two hours). 45 findings, all stood, all fixed; the largest: the page blamed NumPy's CPU path for the numbers that differ from the slides, and the runs show another cause. The main session then corrected the ICP widget's sentence for a run that hits the iteration limit. For site:join: build_site.py ch11 again.
+- 2026-12-22T04:55Z, cloud main session: the learner's words, passed on by Hermes on the PC, verbatim: "codex-1214 작업을 클라우드 세션에게 줄 것". The run stays with this session and the PC does not continue it; the PC's worktree was checked at 13:54 KST and holds no unpushed commits and no changed tracked files. No new task: the stages go on in the order of HANDOVER.md.
