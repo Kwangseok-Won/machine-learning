@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T12:24Z
+- last update (UTC): 2026-12-22T13:11Z
 - now: stage site:join runs (started 12:25 UTC): the notebooks, the new parts of chapters 11 and 13, the answers page and the rebuilt 3D bundles go into the site, everything is rebuilt and checked
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
