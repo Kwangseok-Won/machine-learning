@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T23:17Z
-- now: queue 3 (new decks): the full redraw of 22 robotics decks runs in the background; the ten Python-course decks have a reader and a layout of their own, their code pictures become code text
+- last update (UTC): 2026-12-22T23:57Z
+- now: queue 3 (new decks): the last redraw of the 24 robotics decks runs in the background; of the ten Python-course decks eight have their code pictures read, seven are corrected by eye and checked by parsing and running the code
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
