@@ -1091,6 +1091,7 @@
 - 학습자의 말(12:30쯤): "용어 지침 추가 * 세계 (좌표?계) -> 월드 (좌표?계) * 점 구름 -> Point Cloud"
 - 읽은 뜻: 한국어 글에서 world frame은 월드 좌표계, world coordinates는 월드 좌표로 씁니다. 그 좌표계를 가리키는 세계(세계 기준, 세계 원점, 세계 축)도 월드로 씁니다. 일상의 뜻(현실 세계)은 그대로 둡니다. point cloud는 라틴 문자 그대로 Point Cloud로 씁니다. 영어 글과 코드는 point cloud 그대로입니다. 인용(원고 소제목, 교안 제목, 시험 문제 원문, 교안 보기의 원문)은 출처의 꼴을 지킵니다.
 - 지금 한 것: `CLAUDE.md`(Rules)와 `AGENTS.md`에 적었습니다. codex-1214의 다음 단계들은 시작할 때 `CLAUDE.md`를 읽으므로 새로 쓰는 글부터 이 지침을 따릅니다. 단계는 자기 범위의 파일만 고칩니다.
+- 끝남(2026-12-22, 클라우드 메인 세션): 우리 원본, 용어 기준, 두 사이트가 모두 이 결정을 따릅니다(판 47, `site/STATE.md`의 "판 47: 용어 통일"). 아래 줄은 그 전의 기록입니다.
 - 남은 것(codex-1214가 끝난 뒤 한 번에): 우리 원본 전체를 고칩니다. 2026-12-15에 `.html` 원본을 빼고 센 수는 "세계 좌표" 꼴 11곳(8개 파일), "세계 기준·원점·축" 꼴 13곳(9개 파일), "점구름·점 구름" 91곳(30개 파일, `hbkb` 요약 포함)입니다. 이어서 `hbkb/tools/make_terms.py`에 두 결정을 넣고 `terms.json`, `terms.md`, 페이지 `hbkb`를 다시 만듭니다. 점구름과 점 구름은 학습자가 정하지 않은 한국어 짝 12개 중 하나였고, 이번에 정해졌습니다. world frame 항목은 아직 없으므로 새로 넣습니다. 그다음 사이트를 다시 만들어 게시합니다.
 - 다른 저장소(2026-12-15 오후): 학습자가 물음에 "용어 지침을 다른 저장소에도 넣을 것"이라고 답했습니다. 스크래치 클론에서 PR 두 개를 냈습니다. 학습자의 로컬 폴더(`C:/opt/hermes/study`, `C:/opt/sesac/robo-cleaner`)는 건드리지 않았습니다.
   - ai-robotics-study PR #18(https://github.com/Kwangseok-Won/ai-robotics-study/pull/18, 브랜치 `claude/term-decisions-2026-12-15`, 커밋 `31b7512`): `AGENTS.md`의 한국어 용어 절에 규칙 한 줄을 더했습니다. `content/lessons/glossary.md`에는 학습자가 정한 표기 두 개와 point cloud 줄(Point Cloud, 집계는 그대로)을 넣었습니다. `content/lessons/sources.md`의 카메라 모델 메모 다섯 곳은 세계 좌표를 월드 좌표로 고쳤습니다.

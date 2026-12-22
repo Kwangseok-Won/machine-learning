@@ -1915,3 +1915,10 @@ site:linkC가 한 일(팀프로젝트 교안의 수업 날짜 고침, 위키와 
 - 게시 전 브라우저 검사: `check_site.js` 네 묶음(3장, 4장, 7장, 11장, 13장, `dwa`, `wiki`, `team`, `hbkb`, `notebooks`, `notebooks2`, `solutions`, `linalg`와 보기 `basics2`, `path`, `slam12a`, `est`) ALL CHECKS PASSED. 13장의 3차원 그림 12개는 `check_fig3d.js --page`로 네 화면에서 ALL CHECKS PASSED.
 - GitHub Pages의 공개 사본: 브랜치 `gh-pages`의 `19cfeb6`입니다(45쪽, 교안 42개, 500개 파일, 175MB). `build_pages.py`로 만들었습니다. 켜는 일은 PC가 합니다.
 - 게시 도구는 공개된 첫 화면을 먼저 읽어야 새 판을 받습니다. 거절되면 저장해 주는 공개판을 읽고, 그것이 우리가 만든 판과 같은지 sha256으로 확인한 뒤 같은 명령을 다시 보내면 됩니다.
+
+## 판 47: 용어 통일 (2026-12-22T18:01Z, 클라우드 메인 세션)
+
+- 학습자의 용어 결정 둘을 사이트의 모든 글에 넣었습니다. 기준 좌표계의 이름은 **월드 좌표계**, 센서가 재는 점의 모음은 **Point Cloud**입니다. 원고의 소제목, 슬라이드 제목, 예상문제의 문제 글처럼 옮겨 적은 글은 원문 그대로입니다. 용어 기준(`hbkb/terms.json`)도 이 결정을 앞에 둡니다.
+- 만든 뒤 원본만 고치고 다시 만들지 않은 페이지 넷을 찾아 다시 만들었습니다(첫 화면의 라이선스 줄, 6장의 주석, `materials`의 화살표 키, `solutions`의 미리 보기). `site/rebuild_all.py`가 이런 페이지를 12초 만에 찾습니다.
+- claude.ai의 사이트: 판 47(`1797962494-13d3`), 파일 20개를 보냈습니다. 다섯 개는 내려받아 한 바이트씩 같음을 보았습니다. GitHub Pages: `gh-pages`의 `042c775`이고, 공개된 499개 파일이 모두 사본과 같습니다(2026-12-22T18:06Z).
+- 검사: `test_site.py` 104,457개, `test_decks.py` 48,255개, `test_preview.js` 74개, `build_pages.py` OK, `check_site.js` 네 묶음(`materials`, `ch8`, `ch9`, `ch10`, `ch12`, `depth`, `hbkb`, `midterm5`, 보기 `py3`) ALL CHECKS PASSED. 바뀐 문장은 모두 읽었습니다.
