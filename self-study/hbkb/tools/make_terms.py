@@ -40,6 +40,7 @@ RULES_KO = [
     "지식 베이스 안에서 꼴이 갈리면 태그 용어집(Tag Glossary)의 꼴을, 거기에 없으면 더 많은 글이 쓰는 꼴을 따릅니다. 어느 쪽을 따랐는지는 그 용어의 비고에 적습니다.",
     "ROS의 이름(패키지, 노드, 토픽, 도구, 플러그인. 예: ros2_control, robot_state_publisher, tf2, cmd_vel, Smac)과 제품 이름은 만든 쪽의 철자 그대로 씁니다. 지식 베이스가 다르게 적으면 비고에 적습니다. apt 패키지 이름(robot-state-publisher)처럼 하이픈을 쓰는 이름도 그 철자 그대로입니다.",
     "한국어 용어는 수업의 말(원고와 교안)을 따릅니다. 지식 베이스에는 한국어가 없기 때문입니다. 수업에 없는 말은 우리 노트가 정한 말을 적고 비고에 그렇게 적습니다. 한 개념에 우리 페이지가 쓰는 한국어가 둘 이상이면 ko_variants에 적고, 하나로 맞출지는 학습자가 정합니다.",
+    "두 용어는 2026-12-15에 따로 정했고 위 규칙보다 먼저입니다. world frame은 월드 좌표계로, 그 좌표는 월드 좌표로 씁니다. point cloud는 한국어 글에서도 Point Cloud로 씁니다. 원고와 교안의 세계 좌표계와 점구름은 그 글을 그대로 옮길 때만 씁니다.",
     "지식 베이스가 줄여 쓰는 말을 우리 페이지가 풀어 쓴 꼴(emergency stop, extended Kalman filter, single-board computer, teleoperation)은 맞는 꼴로 봅니다.",
     "영어의 관례대로 명사로 쓸 때는 띄어 쓰고 다른 명사를 꾸밀 때는 하이픈으로 잇습니다(open loop, open-loop controller). 지식 베이스도 그렇게 씁니다(differential drive, differential-drive robot).",
     "교안, 원고, 시험 문제, 채용 공고, 코드, 다른 글의 제목, 프로그램 화면의 이름(RViz의 Fixed Frame)을 옮긴 곳은 출처의 꼴을 그대로 둡니다. 페이지의 제목에는 앵커가 걸려 있어서 고치지 않고 deviations에만 적습니다.",
@@ -321,6 +322,9 @@ SPEC = [
       "수업 자료에 한국어 용어가 없습니다. 우리 6장은 URDF의 요소 이름 collision으로 씁니다."),
     E("modeling", "frame", "좌표계", "위치와 방향을 재는 기준이 되는 축 셋과 원점입니다.",
       "우리 페이지는 카메라의 광학 좌표(optical frame)처럼 좌표로 줄여 쓰기도 합니다.", ko_find=["좌표계"]),
+    E("modeling", "world frame", "월드 좌표계", "장면 전체의 위치와 방향을 재는, 움직이지 않는 기준 좌표계입니다.",
+      "다섯째 규칙을 따릅니다. 원고와 교안은 세계 좌표계로도 씁니다. 지식 베이스에는 이 말이 없고, 이동 로봇의 글은 이 자리에 map 좌표계를 둡니다.",
+      match=["world coordinate"], ko_find=["월드 좌표"], kb=["foundations/coordinate-frames-rep-105-and-navigation/"]),
     E("modeling", "pose", "포즈", "위치와 자세(방향)를 함께 적은 것입니다.",
       "원고 2장은 위치(position)와 자세(orientation)를 합쳐 포즈(pose)라고 부릅니다. 우리 10장은 사람의 pose estimation을 자세 추정으로 쓰고 뜻도 몸의 모양이어서 세지 않았습니다. 지식 베이스는 이 말을 풀어 설명하지 않고 로봇의 포즈 추정이나 도킹 자리를 말할 때 씁니다.",
       not_pages=["ch10"],
@@ -356,8 +360,9 @@ SPEC = [
     E("sensors", "depth camera", "깊이 카메라", "픽셀마다 거리를 재는 카메라입니다."),
     E("sensors", "stereo", "스테레오", "두 카메라 영상의 어긋남으로 거리를 재는 방법입니다."),
     E("sensors", "RGB", "RGB", "빨강, 초록, 파랑 세 값으로 색을 적는 방식입니다."),
-    E("sensors", "point cloud", "점구름", "3차원 점들의 모음입니다. 라이다나 깊이 카메라가 만듭니다.",
-      "태그는 pointcloud이고 본문은 point cloud입니다. ROS 메시지 이름은 PointCloud2입니다.", variants=["점 구름"]),
+    E("sensors", "point cloud", "Point Cloud", "3차원 점들의 모음입니다. 라이다나 깊이 카메라가 만듭니다.",
+      "한국어 글에서도 영어 이름 그대로 씁니다(다섯째 규칙). 원고와 교안의 말은 점구름입니다. 태그는 pointcloud이고 본문은 point cloud입니다. "
+      "ROS 메시지 이름은 PointCloud2입니다."),
     E("sensors", "calibration", "보정", "센서의 오차나 설치 위치를 재서 맞추는 일입니다.",
       "우리 페이지는 캘리브레이션으로도 씁니다. 보정은 칼만 필터의 갱신 단계에도 쓰는 말이라 영어로만 셌습니다.",
       variants=["캘리브레이션"], ko_search=False),
@@ -754,14 +759,19 @@ def variant_places(word: str, files: list[Path]) -> list[str]:
 STYLE_BAD = re.compile(r"[\u2013\u2014!]|아니라|아닌 ")
 
 
-def check_deviations() -> list[str]:
-    bad = []
+def deviation_lines() -> list[int]:
+    """The line of every deviation today. The number in DEVIATIONS is where it stood when it was entered; text above it
+    may have grown since, so the nearest line with the same words counts. A place without them stops the script."""
+    found, bad = [], []
     for rel, n, now, to, _why, applied, _r in DEVIATIONS:
-        line = (SP / rel).read_text(encoding="utf-8").splitlines()[n - 1]
         want = to if applied else now
-        if want not in line:
-            bad.append(f"{rel}:{n}: {want!r} not on the line")
-    return bad
+        at = [i for i, line in enumerate((SP / rel).read_text(encoding="utf-8").splitlines(), 1) if want in line]
+        if not at:
+            bad.append(f"{rel}:{n}: {want!r} is nowhere in the file")
+        found.append(min(at, key=lambda i: abs(i - n)) if at else n)
+    if bad:
+        sys.exit("make_terms.py: deviations do not match the files: " + "; ".join(bad))
+    return found
 
 
 def norm(s: str) -> str:
@@ -801,6 +811,7 @@ def digest_candidates(en: str) -> list[str]:
 
 
 def main() -> None:
+    dev_lines = deviation_lines()
     pages, digest_terms, meta = kb_data()
     pdata = page_data()
     files = source_files()
@@ -820,9 +831,6 @@ def main() -> None:
     bad_style = [t for t in texts if STYLE_BAD.search(t)]
     if bad_style:
         sys.exit("make_terms.py: style rule broken in: " + " | ".join(bad_style))
-    bad_dev = check_deviations()
-    if bad_dev:
-        sys.exit("make_terms.py: deviations do not match the files: " + "; ".join(bad_dev))
     no_kb = [e["en"] for f in fam_terms.values() for e in f if not e["kb"]]
     # not_ours: digest terms that are not in the table and that our built pages never mention
     table = {norm(e["en"]) for e in SPEC} | {norm(m) for e in SPEC for m in e["match"]}
@@ -850,7 +858,7 @@ def main() -> None:
         "rules_ko": RULES_KO,
         "families": families,
         "deviations": [{"file": f"self-study/{rel}", "line": n, "now": now, "to": to, "why": why, "applied": ap,
-                        "reason_if_not": r} for rel, n, now, to, why, ap, r in DEVIATIONS],
+                        "reason_if_not": r} for n, (rel, _n, now, to, why, ap, r) in zip(dev_lines, DEVIATIONS)],
         "not_ours": {"count": len(not_ours), "examples": NOT_OURS_EXAMPLES},
     }
     (KB / "terms.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

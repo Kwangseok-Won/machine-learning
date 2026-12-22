@@ -25,7 +25,7 @@
 
 | 원본 | 영문판 | 하는 일 | 불러 쓰는 파일 |
 |---|---|---|---|
-| `방장면.py` | `room_scene.py` | 벽과 기둥이 있는 10m × 8m 방의 MJCF, mocap 로봇 놓기, `mj_multiRay`로 흉내 낸 2차원 라이다, 거리를 로봇 기준 점구름으로 | b02 b03 b04 b05 b11, drive_data |
+| `방장면.py` | `room_scene.py` | 벽과 기둥이 있는 10m × 8m 방의 MJCF, mocap 로봇 놓기, `mj_multiRay`로 흉내 낸 2차원 라이다, 거리를 로봇 기준 Point Cloud로 | b02 b03 b04 b05 b11, drive_data |
 | `포즈도구.py` | `pose_tools.py` | 평면 포즈 (x, y, θ)와 3×3 동차 변환 사이의 변환, 점 옮기기, 상대 포즈, 포즈 잇기와 쌓기, 각도 감싸기 | b04 b05 b07 b08 b10 b11 b13 b18 b19 b20, drive_data grid_tools icp_tools particle_tools pose_graph slam_lab |
 | `주행데이터.py` | `drive_data.py` | 섬 둘레 84걸음의 참 포즈, 바퀴 오도메트리 증분(잡음과 치우침), 라이다 스캔 | b02 b05 b08 b10 b11 b13 b15 b16 b17 b19 b20 |
 | `그림도구.py` | `plot_tools.py` | 방의 평면도를 그래프 칸에 그림(원고에 실리지 않은 파일) | b04 b05 b11 |
@@ -49,7 +49,7 @@
 - `b02_room_render.py`: 방을 바로 위와 비스듬히 렌더합니다. 모양 15개, 몸체 2개, mocap 몸체 1개. 그림 `room.png`. (RENV, 3.17.0)
 - `b03_one_scan.py`: (2.75, 1.5)에서 180레이로 한 바퀴 재고, 잡음 2cm를 더하고, 방 구석에서는 레이 11개가 돌아오지 않는 것을 봅니다. (RENV, 3.17.0)
 - `pose_tools.py`: `wrap_angle`, `pose_matrix`, `matrix_pose`, `transform_points`, `relative_pose`, `compose_pose`, `chain_poses`. (모듈)
-- `b04_scan_plot.py`: 로봇 기준 점구름을 `T_room_robot`으로 방 기준에 옮깁니다. 그림 `scan.png`. (RENV, 3.17.0)
+- `b04_scan_plot.py`: 로봇 기준 Point Cloud를 `T_room_robot`으로 방 기준에 옮깁니다. 그림 `scan.png`. (RENV, 3.17.0)
 - `drive_data.py`: 섬 둘레 84걸음의 참 증분 `true_increments`와 주행 기록 `drive_log`(참 포즈, 바퀴 증분, 스캔). (모듈)
 - `plot_tools.py`: 방의 벽, 섬, 기둥, 상자를 위에서 본 모양으로 그리는 `draw_room`. (모듈)
 - `b05_odom_map.py`: 바퀴 오도메트리만으로 쌓은 점 지도가 번지고 돕니다(84걸음 뒤 위치 오차 1.112m, 방향 오차 21.0도). 그림 `odom_map.png`. (RENV, 3.17.0)

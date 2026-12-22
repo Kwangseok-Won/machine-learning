@@ -27,7 +27,7 @@
         <dt>\(J^{\text{MJ}}\)</dt><dd><code>mj_jacSite</code>가 채우는 위치 부분 <code>jacp</code>와 회전 부분 <code>jacr</code>(각각 3×nv)를 세로로 쌓은 6×6 행렬. 3.5절 <code>jacobian(q)</code>와 비교합니다.</dd>
         <dt>\(k\)</dt><dd>벡터나 행렬의 칸 하나. 코드의 <code>np.abs(...).max()</code>입니다.</dd>
       </dl>
-      <p>실행 결과(아래 <code>b23_mujoco_check.py</code> 출력): 관절 수(nq)와 속도 수(nv)가 둘 다 6이고, 가장 큰 차이는 손끝 위치 2.2e-16 m, 자세 5.6e-16, 야코비안 8.9e-16입니다. 모두 1e-15보다 작습니다. 64비트 실수의 반올림 오차만 남았으니 사실상 같은 계산입니다. 여기서 두 가지가 확인됩니다. MuJoCo의 <code>pos</code> + <code>hinge axis</code> 구조는 우리의 <code>translation(position) @ axis_rotation(axis, angle)</code>과 같은 계산입니다. <code>mj_jacSite</code>의 야코비안도 우리 것과 같은 바닥(세계) 기준이고, 위치 세 줄과 회전 세 줄로 나뉜 모양도 같습니다.</p>
+      <p>실행 결과(아래 <code>b23_mujoco_check.py</code> 출력): 관절 수(nq)와 속도 수(nv)가 둘 다 6이고, 가장 큰 차이는 손끝 위치 2.2e-16 m, 자세 5.6e-16, 야코비안 8.9e-16입니다. 모두 1e-15보다 작습니다. 64비트 실수의 반올림 오차만 남았으니 사실상 같은 계산입니다. 여기서 두 가지가 확인됩니다. MuJoCo의 <code>pos</code> + <code>hinge axis</code> 구조는 우리의 <code>translation(position) @ axis_rotation(axis, angle)</code>과 같은 계산입니다. <code>mj_jacSite</code>의 야코비안도 우리 것과 같은 바닥(월드) 기준이고, 위치 세 줄과 회전 세 줄로 나뉜 모양도 같습니다.</p>
       <p>슬라이드 36쪽과 원고는 3.3e-16, 5.6e-16, 7.8e-16을 보입니다. 이 페이지의 실행(MuJoCo 4.0.1)과 강의실 실행 기록(class run, MuJoCo 3.17.0)은 둘 다 2.2e-16, 5.6e-16, 8.9e-16입니다. 이 크기의 차이는 실행 환경에 따라 마지막 자리가 달라질 수 있습니다. 손끝 (0.478, 0.276, 0.248)도 6차시의 계산과 같습니다.</p>
       <p>nq와 nv는 MuJoCo가 관절 값(위치)과 관절 속도를 담는 칸의 수입니다. 회전 관절만 있는 팔이라 둘 다 6입니다.</p>
 

@@ -105,7 +105,7 @@ GLOSSARY_FILE = EN / "glossary.md"
 ADD_DIR = HERE / "content" / "add"
 ADD_AT = {
     "뷰어로 첫 만남, 진자 하나": [("fig-pendulum.html", ("after", "줄마다 하는 일(슬라이드 8의 번호)", "</p>"))],
-    "MJCF 구조: 팔장면.py 뜯어 보기": [("fig-origins.html", ("after", "는 세계 기준 (0, 0, 0.45)", "</ul>"))],
+    "MJCF 구조: 팔장면.py 뜯어 보기": [("fig-origins.html", ("after", "는 월드 기준 (0, 0, 0.45)", "</ul>"))],
     "4.2 관절 종류와 qpos 배열의 칸": [("fig-qpos.html", ("after", "출력에서 볼 것", "</ul>"))],
     "4.3 mj_step과 mj_forward": [("fig-step.html", ("after", "mj_step 안에서 일어나는 순서", "</ol>"))],
     "4.4 사진 찍기: Renderer": [("fig-camera.html", ("after", "출력에서 볼 것", "</ul>"))],

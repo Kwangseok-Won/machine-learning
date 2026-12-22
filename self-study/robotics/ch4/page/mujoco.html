@@ -516,7 +516,7 @@ for _ in range(6):
 <p>실행 출력:</p>
 <div class="code" id="code-b02_first_scene.py" data-file="04-mujoco-basics/b02_first_scene.py"></div>
 <p>출력에서 볼 것:</p>
-<ul><li>몸체 수가 2인 이유: 우리가 적은 <code>ball</code> 하나와, MuJoCo가 늘 0번으로 두는 <code>world</code> 몸체입니다. 바닥 평면은 <code>worldbody</code>에 바로 놓인 모양이라 따로 몸체가 없고 세계에 고정됩니다.</li><li><code>body</code>는 위치와 자세만 있고 보이지 않습니다. 그 안에 <code>geom</code>을 넣어야 모양과 질량이 생깁니다. 슬라이드의 요약: 링크 = body(위치) + geom(모양). 사람으로 치면 body는 뼈대, geom은 살입니다.</li><li><code>qpos</code> 7칸, <code>qvel</code> 6칸: 자유 관절(free joint)은 위치 3개 + 자세 쿼터니언 4개 = 7, 속도는 이동 3개 + 회전 3개 = 6입니다. 자세는 숫자 4개인데 회전 속도가 3개인 이유는 2장에서 본 대로 각속도가 회전 벡터(축 방향 × 빠르기)라서입니다.</li><li>질량 4.189kg: 질량을 적지 않으면 MuJoCo는 물의 밀도 \(\rho = 1000\,\mathrm{kg/m^3}\)로 부피에서 질량을 계산합니다. 반지름 0.1m 공은 \(\tfrac43\pi(0.1)^3 \times 1000 = 4.189\)kg입니다. 볼링공만큼 무겁습니다.</li></ul>
+<ul><li>몸체 수가 2인 이유: 우리가 적은 <code>ball</code> 하나와, MuJoCo가 늘 0번으로 두는 <code>world</code> 몸체입니다. 바닥 평면은 <code>worldbody</code>에 바로 놓인 모양이라 따로 몸체가 없고 월드에 고정됩니다.</li><li><code>body</code>는 위치와 자세만 있고 보이지 않습니다. 그 안에 <code>geom</code>을 넣어야 모양과 질량이 생깁니다. 슬라이드의 요약: 링크 = body(위치) + geom(모양). 사람으로 치면 body는 뼈대, geom은 살입니다.</li><li><code>qpos</code> 7칸, <code>qvel</code> 6칸: 자유 관절(free joint)은 위치 3개 + 자세 쿼터니언 4개 = 7, 속도는 이동 3개 + 회전 3개 = 6입니다. 자세는 숫자 4개인데 회전 속도가 3개인 이유는 2장에서 본 대로 각속도가 회전 벡터(축 방향 × 빠르기)라서입니다.</li><li>질량 4.189kg: 질량을 적지 않으면 MuJoCo는 물의 밀도 \(\rho = 1000\,\mathrm{kg/m^3}\)로 부피에서 질량을 계산합니다. 반지름 0.1m 공은 \(\tfrac43\pi(0.1)^3 \times 1000 = 4.189\)kg입니다. 볼링공만큼 무겁습니다.</li></ul>
 <p>원고 4.1의 요소 표를 줄이면: <code>&lt;mujoco&gt;</code> 맨 바깥, <code>&lt;option&gt;</code> 물리 설정, <code>&lt;worldbody&gt;</code> 무대, <code>&lt;light&gt;</code> 조명(그림 찍을 때만), <code>&lt;geom&gt;</code> 모양(충돌·질량·겉모습), <code>&lt;body&gt;</code> 몸체(위치·자세), <code>&lt;freejoint/&gt;</code> 관절.</p>
 <h3>MJCF 구조: 팔장면.py 뜯어 보기 (슬라이드 13, 14)</h3>
 <p>18차시에 완성할 팔 장면의 뼈대를 미리 봅니다.</p>
@@ -541,9 +541,9 @@ for _ in range(6):
 &lt;/mujoco&gt;</code></pre></div>
 <p><strong>바디 안의 바디(슬라이드 14).</strong> body마다 자기 좌표축(빨강 x, 초록 y, 파랑 z)이 붙어 있고, 그 시작점이 원점입니다. 자식 body의 <code>pos</code>는 부모 원점에서 부모 축 방향으로 잽니다. 그래서 부모가 돌면 자식도 같이 돕니다. 3장의 변환 사슬과 같은 생각입니다.</p>
 <div class="math">\[T_{\text{world, lower}} = T_{\text{world, base}}\;T_{\text{base, upper}}(\theta_1)\;T_{\text{upper, lower}}(\theta_2)\]</div>
-<ul><li><code>base</code>는 세계 기준 (0, 0, 0.45)에 있습니다.</li><li><code>upper</code>는 <code>pos</code>가 없으니 base 원점과 같은 자리이고, 여기서 <code>shoulder</code> 관절이 돕니다.</li><li><code>lower</code>는 upper의 x축으로 0.30m 떨어진 곳(위팔 끝)이고, 여기서 <code>elbow</code>가 돕니다.</li><li><code>tip</code> 사이트는 lower의 x축으로 0.25m 떨어진 곳(아래팔 끝)입니다.</li><li><code>fromto="0 0 0 0.30 0 0"</code>은 두 점 사이에 캡슐(양 끝이 둥근 막대)을 그립니다. 굵기는 <code>size</code>(반지름)입니다.</li></ul>
+<ul><li><code>base</code>는 월드 기준 (0, 0, 0.45)에 있습니다.</li><li><code>upper</code>는 <code>pos</code>가 없으니 base 원점과 같은 자리이고, 여기서 <code>shoulder</code> 관절이 돕니다.</li><li><code>lower</code>는 upper의 x축으로 0.30m 떨어진 곳(위팔 끝)이고, 여기서 <code>elbow</code>가 돕니다.</li><li><code>tip</code> 사이트는 lower의 x축으로 0.25m 떨어진 곳(아래팔 끝)입니다.</li><li><code>fromto="0 0 0 0.30 0 0"</code>은 두 점 사이에 캡슐(양 끝이 둥근 막대)을 그립니다. 굵기는 <code>size</code>(반지름)입니다.</li></ul>
 <figure class="sfig">
-  <svg viewBox="0 0 440 300" role="img" aria-label="팔 장면을 위에서 본 그림. base와 upper의 원점은 세계 (0, 0, 0.45)입니다. lower의 원점은 upper의 x축으로 0.30 m, tip은 lower의 x축으로 0.25 m 떨어져 있습니다. 두 관절이 0°이면 손끝은 (0.55, 0, 0.45), 어깨 30°와 팔꿈치 60°이면 (0.26, 0.40, 0.45)입니다.">
+  <svg viewBox="0 0 440 300" role="img" aria-label="팔 장면을 위에서 본 그림. base와 upper의 원점은 월드 (0, 0, 0.45)입니다. lower의 원점은 upper의 x축으로 0.30 m, tip은 lower의 x축으로 0.25 m 떨어져 있습니다. 두 관절이 0°이면 손끝은 (0.55, 0, 0.45), 어깨 30°와 팔꿈치 60°이면 (0.26, 0.40, 0.45)입니다.">
     <line class="c-g dash" x1="60" y1="260" x2="335" y2="260" stroke-width="1.5"/>
     <circle class="c-g f-sheet" cx="210" cy="260" r="4" stroke-width="1.5"/>
     <circle class="c-g f-sheet" cx="335" cy="260" r="4" stroke-width="1.5"/>
@@ -576,7 +576,7 @@ for _ in range(6):
     <text class="t2" x="330" y="88">z축은 화면 밖</text>
   </svg>
   <dl class="sfig-key">
-    <dt>①</dt><dd><code>base</code>와 <code>upper</code>의 원점: 세계 (0, 0, 0.45). <code>upper</code>에는 <code>pos</code>가 없어 base 원점과 같은 자리이고, 여기서 <code>shoulder</code>가 돕니다.</dd>
+    <dt>①</dt><dd><code>base</code>와 <code>upper</code>의 원점: 월드 (0, 0, 0.45). <code>upper</code>에는 <code>pos</code>가 없어 base 원점과 같은 자리이고, 여기서 <code>shoulder</code>가 돕니다.</dd>
     <dt>②</dt><dd><code>lower</code>의 원점: <code>pos="0.30 0 0"</code>, upper의 x축으로 0.30 m. 여기서 <code>elbow</code>가 돕니다.</dd>
     <dt>③</dt><dd><code>tip</code> 사이트: <code>pos="0.25 0 0"</code>, lower의 x축으로 0.25 m</dd>
   </dl>
@@ -713,7 +713,7 @@ print(np.rad2deg(data.qpos[:2]), data.site("tip").xpos)   # ⑧ read</code></pre
 <p>실행 출력:</p>
 <div class="code" id="code-b07_step_forward.py" data-file="04-mujoco-basics/b07_step_forward.py"></div>
 <p><strong>mj_step 안에서 일어나는 순서(슬라이드가 그림으로만 보여 준 부분).</strong></p>
-<ol><li>계산(forward): 지금의 <code>qpos</code>, <code>qvel</code>로 각 몸체의 세계 위치와 자세(<code>xpos</code>, <code>xquat</code>, <code>xmat</code>), 접촉 목록, 센서 값을 계산합니다. <code>mj_forward</code>가 하는 일이 이것입니다.</li><li>힘 → 가속도: 중력, 접촉 힘, 액추에이터 힘으로 가속도 <code>qacc</code>를 구합니다.</li><li>진행(적분): 가속도로 <code>qvel</code>, <code>qpos</code>를 0.002초 뒤 값으로 고치고 <code>time</code>을 늘립니다.</li></ol>
+<ol><li>계산(forward): 지금의 <code>qpos</code>, <code>qvel</code>로 각 몸체의 월드 위치와 자세(<code>xpos</code>, <code>xquat</code>, <code>xmat</code>), 접촉 목록, 센서 값을 계산합니다. <code>mj_forward</code>가 하는 일이 이것입니다.</li><li>힘 → 가속도: 중력, 접촉 힘, 액추에이터 힘으로 가속도 <code>qacc</code>를 구합니다.</li><li>진행(적분): 가속도로 <code>qvel</code>, <code>qpos</code>를 0.002초 뒤 값으로 고치고 <code>time</code>을 늘립니다.</li></ol>
 <figure class="sfig">
   <svg viewBox="0 0 460 196" role="img" aria-label="mj_step 한 번의 순서. ① 지금 qpos와 qvel로 위치, 접촉, 센서를 계산하고, ② 힘으로 가속도 qacc를 구하고, ③ qvel과 qpos를 0.002초 뒤로 적분합니다. mj_step은 ①②③을 모두 하고, mj_forward는 ①과 ②만 하고 시간은 그대로 둡니다.">
     <rect class="box-acc" x="6" y="12" width="138" height="96" rx="8"/>
@@ -824,7 +824,7 @@ with mujoco.Renderer(model, 240, 320) as renderer:    # height 240, width 320
   <figcaption>보강 교안 25쪽 오른쪽 아래 그림(자유 카메라의 네 값)을 <code>b11_render.py</code>의 값으로 다시 그렸습니다. 카메라는 lookat에서 보는 방향의 반대쪽으로 distance만큼 떨어져 있습니다. 보는 방향은 (cos el · cos az, cos el · sin az, sin el) = (0.579, 0.579, −0.574)이고, 그래서 카메라는 수평으로 1.64 m, 위로 1.15 m 떨어진 약 (−1.16, −1.16, 1.25)에 있습니다. 이 방향은 학습자 PC의 MuJoCo 4.0.1에서 <code>mjv_updateScene</code>으로 확인했습니다(2026-11-27).</figcaption>
 </figure>
 
-<p><strong>수학: 장면 속 카메라의 <code>xyaxes</code> 읽기(원고 설명을 풀어 쓴 것).</strong> <code>xyaxes</code>의 여섯 숫자는 카메라의 x축(화면 오른쪽)과 y축(화면 위쪽)을 세계 좌표로 적은 것입니다. 카메라는 자기 \(-z\)축 방향을 봅니다. 그리고 \(z = x \times y\)입니다. b11의 front 카메라 <code>pos="0 -2.2 0.9" xyaxes="1 0 0 0 0.35 1"</code>이면</p>
+<p><strong>수학: 장면 속 카메라의 <code>xyaxes</code> 읽기(원고 설명을 풀어 쓴 것).</strong> <code>xyaxes</code>의 여섯 숫자는 카메라의 x축(화면 오른쪽)과 y축(화면 위쪽)을 월드 좌표로 적은 것입니다. 카메라는 자기 \(-z\)축 방향을 봅니다. 그리고 \(z = x \times y\)입니다. b11의 front 카메라 <code>pos="0 -2.2 0.9" xyaxes="1 0 0 0 0.35 1"</code>이면</p>
 <div class="math">\[z = (1, 0, 0) \times (0, 0.35, 1) = (0, -1, 0.35),\qquad -z = (0, 1, -0.35)\]</div>
 <p>이라서 카메라는 \(+y\)쪽(장면 가운데)을 보면서 살짝 아래를 내려다봅니다. y축 \((0, 0.35, 1)\)은 길이가 1이 아니지만 MuJoCo가 정규화하고 x축과 수직이 되게 고쳐서 씁니다. 2장의 "회전 행렬의 열은 새 축의 방향"과 같은 생각입니다.</p>
 <div class="code" id="code-b11_render.py" data-file="04-mujoco-basics/b11_render.py"></div>
@@ -931,7 +931,7 @@ while data.time &lt; 2.0 - 1e-9:
 <p>\(\theta = 56.1^\circ\)를 넣으면 오른쪽은 \(4.905\cos 56.1^\circ = 2.74\)N·m이고, 왼쪽은 \(40 \times 3.9^\circ \times \pi/180 = 2.72\)N·m입니다. 출력의 토크 2.74N·m와 같습니다. 남은 3.9°는 "무게를 버틸 토크를 만들려면 그만큼 틀려 있어야 한다"는 뜻입니다. <code>--kp 200</code>으로 돌리면 처짐이 0.7°로 줄지만(이번 실행: 59.3°, 2.51N·m) 0이 되지는 않습니다.</p>
 <p>슬라이드 33 오른쪽: position 액추에이터는 이 ①~③(읽기, 차이, 토크 계산)을 MuJoCo가 안에서 합니다. 우리는 목표 각도만 ctrl에 넣습니다(팔장면 방식).</p>
 <h3>4.5 위치와 자세 읽기 (슬라이드 34, <code>b13_pose_read.py</code>)</h3>
-<p>경첩으로 도는 문(세계 기준 (1, 0, 0)에 경첩)을 30° 열고 문과 손잡이를 읽습니다.</p>
+<p>경첩으로 도는 문(월드 기준 (1, 0, 0)에 경첩)을 30° 열고 문과 손잡이를 읽습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>data.joint("hinge").qpos[0] = np.deg2rad(30)   # open the door 30 degrees
 mujoco.mj_forward(model, data)
 door = data.body("door")
@@ -943,8 +943,8 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
 <div class="code" id="code-b13_pose_read.py" data-file="04-mujoco-basics/b13_pose_read.py"></div>
 <div class="code" id="code-rotation_tools.py" data-file="04-mujoco-basics/rotation_tools.py"></div>
 <p>이름으로 찾는 두 방법: <code>mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "door")</code>(C 함수 그대로, 없는 이름이면 −1)와 <code>model.body("door")</code>(더 짧고, 없는 이름이면 <code>KeyError</code>와 함께 있는 이름 목록을 보여 줌). 데이터 쪽에도 <code>data.body(...)</code>, <code>data.joint(...)</code>, <code>data.site(...)</code>가 있어서 관절 번호를 몰라도 <code>data.joint("hinge").qpos</code>로 읽고 쓸 수 있습니다.</p>
-<div class="tbl"><table><thead><tr><th>읽을 것</th><th>MuJoCo 이름</th><th>2장의 표현</th></tr></thead><tbody><tr><td>몸체 원점의 세계 위치</td><td><code>data.body(name).xpos</code></td><td>\(T_{\text{room,body}}\)의 오른쪽 열</td></tr><tr><td>몸체의 세계 자세(쿼터니언)</td><td><code>data.body(name).xquat</code></td><td>\([w, x, y, z]\)</td></tr><tr><td>몸체의 세계 자세(회전 행렬)</td><td><code>data.body(name).xmat</code></td><td>3×3을 9칸으로 편 것, <code>reshape(3, 3)</code></td></tr><tr><td>사이트·모양의 세계 위치</td><td><code>data.site(name).xpos</code>, <code>data.geom(name).xpos</code></td><td>사슬 끝의 위치</td></tr><tr><td>XML에 적은 부모 기준 위치</td><td><code>model.body(name).pos</code>, <code>model.site(name).pos</code></td><td>\(p_{\text{parent,child}}\)</td></tr></tbody></table></div>
-<p><strong>수학: 손잡이 위치 손 계산.</strong> 손잡이 사이트는 XML에서 문 기준 \(p = (0.7, -0.05, 1)\)에 적혀 있습니다(설계도에 적힌 값이라 <code>model</code> 쪽에 있음). 세계 위치는 2장의 \(T_{\text{room,door}}\,p\), 즉</p>
+<div class="tbl"><table><thead><tr><th>읽을 것</th><th>MuJoCo 이름</th><th>2장의 표현</th></tr></thead><tbody><tr><td>몸체 원점의 월드 위치</td><td><code>data.body(name).xpos</code></td><td>\(T_{\text{room,body}}\)의 오른쪽 열</td></tr><tr><td>몸체의 월드 자세(쿼터니언)</td><td><code>data.body(name).xquat</code></td><td>\([w, x, y, z]\)</td></tr><tr><td>몸체의 월드 자세(회전 행렬)</td><td><code>data.body(name).xmat</code></td><td>3×3을 9칸으로 편 것, <code>reshape(3, 3)</code></td></tr><tr><td>사이트·모양의 월드 위치</td><td><code>data.site(name).xpos</code>, <code>data.geom(name).xpos</code></td><td>사슬 끝의 위치</td></tr><tr><td>XML에 적은 부모 기준 위치</td><td><code>model.body(name).pos</code>, <code>model.site(name).pos</code></td><td>\(p_{\text{parent,child}}\)</td></tr></tbody></table></div>
+<p><strong>수학: 손잡이 위치 손 계산.</strong> 손잡이 사이트는 XML에서 문 기준 \(p = (0.7, -0.05, 1)\)에 적혀 있습니다(설계도에 적힌 값이라 <code>model</code> 쪽에 있음). 월드 위치는 2장의 \(T_{\text{room,door}}\,p\), 즉</p>
 <div class="math">\[p_{\text{world}} = x_{\text{door}} + R_z(30^\circ)\,p
 = \begin{bmatrix}1\\0\\0\end{bmatrix} +
 \begin{bmatrix}0.7\cos30^\circ + 0.05\sin30^\circ\\ 0.7\sin30^\circ - 0.05\cos30^\circ\\ 1\end{bmatrix}
@@ -987,7 +987,7 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
 <div class="box slide"><strong>2일차 교안(11-17)의 같은 표.</strong> 2일차 교안 58쪽은 이 표의 kp를 5, 20, 100으로 적었습니다. 영문판 <code>b15_position_kp.py</code>의 <code>for kp in [5, 20, 100]</code>과 같습니다. kp를 50, 200, 1000으로 적은 것은 보강 교안 37쪽뿐이고(<a href="#before">읽기 전에</a>의 "슬라이드에서 고쳐 읽을 곳" 1번), 표의 숫자(오가는 범위 63.5°, 100.9°, 116.0°, 처짐 29.1°, 10.7°, 2.4°)는 두 교안이 같습니다.</div>
 <div class="widget" data-widget="servo"></div>
 <h3>자주 하는 실수 (16차시)</h3>
-<ul><li>motor에 목표 각도를 넣는 실수. motor의 ctrl은 토크라 각도를 넣으면 그 크기의 토크로 계속 가속합니다.</li><li>position 액추에이터를 쓰고 "목표에 정확히 간다"고 믿는 실수. 중력 같은 하중이 있으면 처지고, 감쇠가 없으면 흔들립니다.</li><li><code>xmat</code>을 3×3으로 쓰지 않고 9칸 그대로 행렬 곱에 넣는 실수(<code>reshape(3, 3)</code>).</li><li>사이트의 부모 기준 위치(<code>model.site(...).pos</code>)와 세계 위치(<code>data.site(...).xpos</code>)를 헷갈리는 실수.</li><li><code>ctrl</code> 칸 수(<code>model.nu</code>)와 관절 수(<code>model.njnt</code>)를 같다고 보는 실수. 팔장면은 관절 3개(어깨, 팔꿈치, 상자의 자유 관절), 액추에이터 2개입니다.</li></ul>
+<ul><li>motor에 목표 각도를 넣는 실수. motor의 ctrl은 토크라 각도를 넣으면 그 크기의 토크로 계속 가속합니다.</li><li>position 액추에이터를 쓰고 "목표에 정확히 간다"고 믿는 실수. 중력 같은 하중이 있으면 처지고, 감쇠가 없으면 흔들립니다.</li><li><code>xmat</code>을 3×3으로 쓰지 않고 9칸 그대로 행렬 곱에 넣는 실수(<code>reshape(3, 3)</code>).</li><li>사이트의 부모 기준 위치(<code>model.site(...).pos</code>)와 월드 위치(<code>data.site(...).xpos</code>)를 헷갈리는 실수.</li><li><code>ctrl</code> 칸 수(<code>model.nu</code>)와 관절 수(<code>model.njnt</code>)를 같다고 보는 실수. 팔장면은 관절 3개(어깨, 팔꿈치, 상자의 자유 관절), 액추에이터 2개입니다.</li></ul>
 <h3>맞는 위키백과 문서</h3>
 <p>PID controller, Harmonic oscillator, Damping, Torque, Moment of inertia.</p>
 <div class="lab-block" data-lab-session="16">
@@ -1023,11 +1023,11 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
 &lt;/sensor&gt;</code></pre></div>
 <p>실행 출력:</p>
 <div class="code" id="code-b16_sensors.py" data-file="04-mujoco-basics/b16_sensors.py"></div>
-<div class="tbl"><table><thead><tr><th>센서</th><th>재는 것</th><th>칸 수</th><th>붙이는 곳</th></tr></thead><tbody><tr><td><code>accelerometer</code></td><td>선가속도(m/s²), 사이트 좌표 기준</td><td>3</td><td>site</td></tr><tr><td><code>gyro</code></td><td>각속도(rad/s), 사이트 좌표 기준</td><td>3</td><td>site</td></tr><tr><td><code>touch</code></td><td>사이트 부피 안 접촉의 수직력 합(N)</td><td>1</td><td>site</td></tr><tr><td><code>framepos</code></td><td>몸체·사이트 등의 세계 위치(m)</td><td>3</td><td>objtype, objname</td></tr><tr><td><code>jointpos</code></td><td>관절 각도(rad) 또는 위치(m)</td><td>1</td><td>joint</td></tr><tr><td><code>jointvel</code></td><td>관절 각속도 또는 속도</td><td>1</td><td>joint</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>센서</th><th>재는 것</th><th>칸 수</th><th>붙이는 곳</th></tr></thead><tbody><tr><td><code>accelerometer</code></td><td>선가속도(m/s²), 사이트 좌표 기준</td><td>3</td><td>site</td></tr><tr><td><code>gyro</code></td><td>각속도(rad/s), 사이트 좌표 기준</td><td>3</td><td>site</td></tr><tr><td><code>touch</code></td><td>사이트 부피 안 접촉의 수직력 합(N)</td><td>1</td><td>site</td></tr><tr><td><code>framepos</code></td><td>몸체·사이트 등의 월드 위치(m)</td><td>3</td><td>objtype, objname</td></tr><tr><td><code>jointpos</code></td><td>관절 각도(rad) 또는 위치(m)</td><td>1</td><td>joint</td></tr><tr><td><code>jointvel</code></td><td>관절 각속도 또는 속도</td><td>1</td><td>joint</td></tr></tbody></table></div>
 <ul><li>모든 센서 값은 <code>data.sensordata</code> 한 줄에 차례로 붙습니다. 칸 수 [3, 3, 1, 3, 1, 1]을 누적하면 시작 위치 [0, 3, 6, 7, 10, 11]입니다. 14차시의 qpos와 같은 이야기라 <code>data.sensor("accel").data</code>처럼 이름으로 꺼내는 편이 안전합니다.</li><li>0.1초에 상자 높이 0.35m: \(0.4 - \tfrac12(9.81)(0.1)^2 = 0.351\)m.</li><li>1.0초에 상자 높이 0.05m: 반 높이 0.05m 상자가 바닥에 놓인 높이입니다. 접촉 센서 9.81N은 1kg 상자의 무게 그대로입니다.</li><li>접촉 센서는 사이트의 <strong>부피 안</strong>에서 생긴 접촉만 셉니다. 그래서 바닥면을 덮는 납작한 상자 모양 사이트를 따로 달았습니다. 크기 없는 사이트를 상자 가운데에 두면 바닥 접촉을 하나도 세지 못합니다.</li><li>옆의 팔은 액추에이터가 없어 중력에 늘어지며 진자처럼 흔들립니다(1초에 1.03rad, −7.83rad/s).</li></ul>
 <p><strong>수학: 가속도계가 떨어질 때 0, 놓여 있을 때 +9.81인 이유.</strong> 가속도계는 몸이 실제로 받는 가속도 \(a\)에서 중력 가속도 \(g_{\text{vec}} = (0, 0, -9.81)\)을 뺀 값, 즉 "중력을 뺀 나머지 힘이 주는 가속도"(비력, specific force)를 잽니다.</p>
 <div class="math">\[a_{\text{meas}} = R^{\top}(a - g_{\text{vec}})\]</div>
-<p>(\(R^{\top}\)는 세계 좌표를 센서 좌표로 바꾸는 회전). 자유 낙하 중에는 \(a = g_{\text{vec}}\)라서 0입니다. 떨어지는 엘리베이터에서 몸이 붕 뜨는 것과 같습니다. 바닥에 가만히 놓이면 \(a = 0\)이라 \(-g_{\text{vec}} = (0, 0, +9.81)\)입니다. 바닥이 위로 떠받치는 힘을 느끼는 것입니다. 책상 위의 휴대폰도 위쪽으로 9.8m/s²를 잽니다(슬라이드 48 확인 문제의 답 "다"). 8장 칼만 필터에서 이 값으로 기울기를 알아냅니다.</p>
+<p>(\(R^{\top}\)는 월드 좌표를 센서 좌표로 바꾸는 회전). 자유 낙하 중에는 \(a = g_{\text{vec}}\)라서 0입니다. 떨어지는 엘리베이터에서 몸이 붕 뜨는 것과 같습니다. 바닥에 가만히 놓이면 \(a = 0\)이라 \(-g_{\text{vec}} = (0, 0, +9.81)\)입니다. 바닥이 위로 떠받치는 힘을 느끼는 것입니다. 책상 위의 휴대폰도 위쪽으로 9.8m/s²를 잽니다(슬라이드 48 확인 문제의 답 "다"). 8장 칼만 필터에서 이 값으로 기울기를 알아냅니다.</p>
 <h3>교재에만 있음: 2장 방식으로 자이로 쌓기 (원고 4.7, <code>b17_gyro_check.py</code>)</h3>
 <p>무중력에서 길쭉한 상자를 비스듬히 돌려 던지면(처음 각속도 (0.3, 4.0, 0.5)rad/s) 각속도가 계속 바뀌며 뒤뚱거립니다. 자이로 값을 2장의 방법으로 10초(5000걸음) 동안 쌓은 자세가 MuJoCo의 진짜 자세 <code>xquat</code>과 맞는지 채점합니다.</p>
 <div class="code" id="code-b17_gyro_check.py" data-file="04-mujoco-basics/b17_gyro_check.py"></div>
@@ -1163,7 +1163,7 @@ def tip_position(shoulder, elbow):
                      L1 * np.sin(shoulder) + L2 * np.sin(shoulder + elbow)])</code></pre></div>
 <p>이 장에서 배운 것이 다 들어 있습니다.</p>
 <ul><li><code>&lt;default&gt;</code>: 두 관절 모두 z축 경첩, 감쇠 0.05. 두 모터 모두 kp 50, <code>dampratio="1"</code>. 한 번만 적고 둘에 똑같이 씁니다(13차시).</li><li><code>damping="0.05"</code>: 관절 자체의 저항입니다. 빨리 돌수록 \(-0.05\,\dot q\)만큼 크게 막습니다.</li><li><code>integrator="implicitfast"</code>: 감쇠와 kv가 있는 장면이라 안정한 적분기를 골랐습니다(17차시).</li><li>몸체 안에 몸체를 넣은 팔 사슬, 손끝의 <code>tip</code> 사이트, 탁자 윗면(0.2 + 0.2 = 0.4m)에 놓인 상자(중심 0.43m, 반 높이 0.03m).</li><li>파이썬 f-string으로 <code>L1</code>, <code>L2</code>, 팔 높이를 XML에 끼워 넣어, 길이를 바꾸려면 변수 하나만 고치면 됩니다.</li></ul>
-<p><strong><code>contype="0" conaffinity="0"</code>(슬라이드에 없는 부분).</strong> 받침 원기둥은 아무것과도 충돌하지 않게 했습니다. 두 모양은 <code>(contype1 &amp; conaffinity2) || (contype2 &amp; conaffinity1)</code>이 참일 때만 충돌을 검사하므로 둘 다 0이면 절대 닿지 않습니다. 받침 원기둥은 팔 높이까지 올라와 있어 위팔 캡슐과 2cm쯤 겹칩니다. MuJoCo는 부모와 자식 몸체 사이의 충돌을 알아서 거르지만, 받침처럼 관절 없는 몸체는 세계와 한 덩어리로 취급되어 이 거르기가 적용되지 않습니다. 이번에 확인한 결과: 원본은 시작할 때 <code>ncon = 0</code>이고, 이 설정을 빼면 시작부터 접촉이 2개 생기며 어깨를 60°로 보낼 때 0.3초 뒤 각도가 59.4°에서 55.5°로 굼떠집니다. 장면을 만들면 <code>mj_forward</code> 직후 <code>ncon</code>이 0인지 확인하는 습관을 들이세요.</p>
+<p><strong><code>contype="0" conaffinity="0"</code>(슬라이드에 없는 부분).</strong> 받침 원기둥은 아무것과도 충돌하지 않게 했습니다. 두 모양은 <code>(contype1 &amp; conaffinity2) || (contype2 &amp; conaffinity1)</code>이 참일 때만 충돌을 검사하므로 둘 다 0이면 절대 닿지 않습니다. 받침 원기둥은 팔 높이까지 올라와 있어 위팔 캡슐과 2cm쯤 겹칩니다. MuJoCo는 부모와 자식 몸체 사이의 충돌을 알아서 거르지만, 받침처럼 관절 없는 몸체는 월드와 한 덩어리로 취급되어 이 거르기가 적용되지 않습니다. 이번에 확인한 결과: 원본은 시작할 때 <code>ncon = 0</code>이고, 이 설정을 빼면 시작부터 접촉이 2개 생기며 어깨를 60°로 보낼 때 0.3초 뒤 각도가 59.4°에서 55.5°로 굼떠집니다. 장면을 만들면 <code>mj_forward</code> 직후 <code>ncon</code>이 0인지 확인하는 습관을 들이세요.</p>
 <p>b22 실행 출력:</p>
 <div class="code" id="code-arm_scene.py" data-file="04-mujoco-basics/arm_scene.py"></div>
 <div class="code" id="code-b22_arm_check.py" data-file="04-mujoco-basics/b22_arm_check.py"></div>
@@ -1223,7 +1223,7 @@ if model.geom("floor").id in touching:
 <h3>정리 (슬라이드 49, 원고 4.11)</h3>
 <ul><li>MJCF: <code>&lt;option&gt;</code>, <code>&lt;worldbody&gt;</code> 안의 <code>&lt;body&gt;</code>, <code>&lt;geom&gt;</code>, <code>&lt;joint&gt;</code>(hinge, slide, ball, free), <code>&lt;site&gt;</code>, <code>&lt;default&gt;</code>, <code>&lt;asset&gt;</code>. box의 size는 반 길이, 질량을 안 적으면 물의 밀도.</li><li>MjModel과 MjData: 바뀌지 않는 설계도와 계속 바뀌는 상태. qpos, qvel은 관절마다 자리가 정해져 있고 자유·구관절은 쿼터니언을 씁니다.</li><li>시간: <code>mj_step</code>은 한 걸음 진행, <code>mj_forward</code>는 계산만. <code>mj_step</code> 직후의 <code>xpos</code>, 센서, 접촉은 한 걸음 전 값. 기본 적분기의 낙하 오차는 \(\tfrac12 g h t\).</li><li>렌더링: <code>mujoco.Renderer</code>, 장면 속 카메라와 자유 카메라, 필요한 프레임만.</li><li>위치와 자세: <code>xpos</code>, <code>xquat</code>(\([w,x,y,z]\)), <code>xmat</code>(9칸), 이름으로 꺼내기.</li><li>액추에이터: 힘 = gain × ctrl + bias. motor는 토크, position은 kp 용수철(감쇠 없으면 흔들리고 중력에 처짐), velocity는 kv.</li><li>센서: <code>sensordata</code> 한 줄. 가속도계는 자유 낙하 0, 정지 +9.81.</li><li>접촉: <code>ncon</code>, <code>contact[i]</code>, <code>mj_contactForce</code>. 닿는 순간 무게의 25배.</li><li>안정성: 걸음이 가장 빠른 떨림에 비해 너무 크면 폭발(\(2/\omega\)). 큰 감쇠에는 <code>implicitfast</code>.</li><li>실습: 관절 목표를 주면 손끝은 목표에 정확히 가지만 그 사이의 길은 휘어집니다.</li></ul>
 <h3>자주 하는 실수 (18차시)</h3>
-<ul><li>겉모습용 모양에 <code>contype="0" conaffinity="0"</code>을 빼먹어 팔이 굼떠지는 실수. 시작할 때 <code>ncon</code>을 확인합니다.</li><li>MuJoCo 손끝(세계 좌표)과 3장 순기구학(받침 기준)을 받침 위치를 빼지 않고 비교하는 실수.</li><li>위치 리스트에 <code>.copy()</code> 없이 <code>xpos</code>를 넣는 실수.</li><li>관절 목표를 한 번에 크게 바꿔 팔이 휘둘러지는 실수. 목표를 조금씩 바꿉니다(b24의 <code>ratio</code>).</li><li>접촉 짝에서 상자가 geom1이라고 가정하는 실수.</li></ul>
+<ul><li>겉모습용 모양에 <code>contype="0" conaffinity="0"</code>을 빼먹어 팔이 굼떠지는 실수. 시작할 때 <code>ncon</code>을 확인합니다.</li><li>MuJoCo 손끝(월드 좌표)과 3장 순기구학(받침 기준)을 받침 위치를 빼지 않고 비교하는 실수.</li><li>위치 리스트에 <code>.copy()</code> 없이 <code>xpos</code>를 넣는 실수.</li><li>관절 목표를 한 번에 크게 바꿔 팔이 휘둘러지는 실수. 목표를 조금씩 바꿉니다(b24의 <code>ratio</code>).</li><li>접촉 짝에서 상자가 geom1이라고 가정하는 실수.</li></ul>
 <h3>맞는 위키백과 문서</h3>
 <p>Robot kinematics, Motion planning, Collision detection.</p>
 <div class="lab-block" data-lab-session="18">
@@ -1277,7 +1277,7 @@ if model.geom("floor").id in touching:
 <section class="chapter">
 <h2 id="quiz" data-short="스스로 점검 문제"><span class="num">점검</span>스스로 점검 문제</h2>
 <p class="lede">수업 내용을 스스로 확인하는 문제입니다. 먼저 답을 생각한 뒤 펼쳐 보세요.</p>
-<details class="quiz"><summary>1. MJCF에서 링크 하나를 만들려면 어떤 두 태그가 필요한가요? 바닥처럼 <code>worldbody</code>에 바로 놓인 geom은 어떻게 되나요?</summary><div class="ans"><code>body</code>(위치)와 <code>geom</code>(모양, 질량). worldbody에 바로 놓인 geom은 세계에 고정되어 움직이지 않습니다.</div></details>
+<details class="quiz"><summary>1. MJCF에서 링크 하나를 만들려면 어떤 두 태그가 필요한가요? 바닥처럼 <code>worldbody</code>에 바로 놓인 geom은 어떻게 되나요?</summary><div class="ans"><code>body</code>(위치)와 <code>geom</code>(모양, 질량). worldbody에 바로 놓인 geom은 월드에 고정되어 움직이지 않습니다.</div></details>
 <details class="quiz"><summary>2. <code>&lt;geom type="box" size="0.1 0.2 0.05"/&gt;</code>의 질량은 몇 kg인가요(밀도 기본값)?</summary><div class="ans">한 변이 0.2 × 0.4 × 0.1m라 부피 0.008m³, 8kg입니다(size는 반 길이).</div></details>
 <details class="quiz"><summary>3. 반지름 0.05m 공의 질량은? 그리고 <code>mass="2"</code>를 적으면?</summary><div class="ans">\(\tfrac43\pi(0.05)^3 \times 1000 = 0.524\)kg(b01 진자 공과 같음). <code>mass="2"</code>면 2kg.</div></details>
 <details class="quiz"><summary>4. 자유 관절 하나, 경첩 두 개, 구관절 하나가 이 순서로 있는 장면의 nq와 nv는? 구관절의 qpos 시작 번호는?</summary><div class="ans">nq = 7 + 1 + 1 + 4 = 13, nv = 6 + 1 + 1 + 3 = 11. 구관절 qpos는 9번부터(7 + 1 + 1).</div></details>
@@ -1298,7 +1298,7 @@ if model.geom("floor").id in touching:
 <details class="quiz"><summary>19. 강성 40000N/m, 질량 1kg 용수철을 기본 Euler로 돌릴 때 timestep이 얼마보다 작아야 버티나요? 그 값 그대로 돌리면 어떻게 되나요?</summary><div class="ans">\(\omega = \sqrt{40000/1} = 200\)rad/s이므로 \(h &lt; 2/\omega = 0.01\)초여야 합니다. 0.01초 그대로는 \(h\omega = 2\)라 고윳값이 \(-1\) 하나로 겹치고, 진폭이 걸음 수에 비례해 늘어나서 버티지 못합니다. 0.1m 당겼다 놓으면 위치가 0.1, −0.3, 0.5, −0.7m로 걸음마다 0.2m씩 커지고 0.5초 뒤 10.1m입니다(2026-12-08에 MuJoCo 4.0.1로 확인).</div></details>
 <details class="quiz"><summary>20. b19에 <code>integrator="implicitfast"</code>를 넣으면 0.021초의 폭발이 사라지나요? 이유는?</summary><div class="ans">사라지지 않습니다(학습자 실험에서 같은 숫자). implicitfast는 속도에 비례하는 힘만 다음 속도로 계산하는데, 이 장면의 힘은 위치에 비례하는 용수철 힘뿐입니다. timestep을 줄여야 합니다.</div></details>
 <details class="quiz"><summary>21. \(m = 1\), \(k_v = 300\), \(h = 0.01\)에서 Euler가 터지는 이유를 한 줄 식으로 보이세요.</summary><div class="ans">\(v_{k+1} = (1 - hk_v/m)v_k = (1 - 3)v_k = -2v_k\). 걸음마다 크기가 2배.</div></details>
-<details class="quiz"><summary>22. 팔장면의 받침 원기둥에 <code>contype="0" conaffinity="0"</code>을 준 이유는?</summary><div class="ans">받침 원기둥이 위팔 캡슐과 겹치는데, 관절 없는 받침은 세계와 한 덩어리라 부모-자식 충돌 거르기가 적용되지 않습니다. 그대로 두면 시작부터 접촉이 생겨 어깨가 굼떠집니다(0.3초 뒤 59.4° 대신 55.5°).</div></details>
+<details class="quiz"><summary>22. 팔장면의 받침 원기둥에 <code>contype="0" conaffinity="0"</code>을 준 이유는?</summary><div class="ans">받침 원기둥이 위팔 캡슐과 겹치는데, 관절 없는 받침은 월드와 한 덩어리라 부모-자식 충돌 거르기가 적용되지 않습니다. 그대로 두면 시작부터 접촉이 생겨 어깨가 굼떠집니다(0.3초 뒤 59.4° 대신 55.5°).</div></details>
 <details class="quiz"><summary>23. b23에서 손끝이 목표점 사이를 곧게 가지 않는 이유는? 곧게 가게 하려면?</summary><div class="ans">두 관절이 따로 목표에 다가가고, 손끝은 순기구학(\(v = J\dot q\))을 거친 결과라 곡선이 됩니다. 곧게 가려면 손끝 직선 위의 점들을 잘게 나눠 역기구학으로 바꾼 관절 목표를 차례로 줍니다(13장 경로 계획).</div></details>
 <details class="quiz"><summary>24. b24에서 어깨 목표를 2초 동안 조금씩 올리는 이유는?</summary><div class="ans">한 번에 100°를 주면 팔이 휘둘러져 0.022초에 상자를 치고 상자가 y = 1.571m까지 날아갑니다. 천천히 올리면 0.304초에 닿아 밀고 1.362초에 탁자 가장자리 밖으로 떨어집니다.</div></details>
 <details class="quiz"><summary>25. 슬라이드 37의 kp 표에서 고쳐 읽어야 할 점은?</summary><div class="ans">표의 숫자는 kp 5, 20, 100의 결과입니다. kp 50, 200, 1000의 실제 처짐은 4.6°, 1.2°, 0.2°입니다.</div></details>

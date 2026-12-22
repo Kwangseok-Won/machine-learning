@@ -73,7 +73,7 @@ SECTIONS = [
     ("navigation", "Navigation",
      "Nav2의 구조와 서버, 비용 지도의 층, 계획기와 제어기, 행동 트리, 위치 추정과 센서 융합, SLAM과 지도 관리를 다룹니다."),
     ("perception", "Perception",
-     "카메라와 여러 센서의 보정, 깊이 카메라, 라이다 스캔과 점구름 처리, 물체 검출과 사람 추적을 다룹니다."),
+     "카메라와 여러 센서의 보정, 깊이 카메라, 라이다 스캔과 Point Cloud 처리, 물체 검출과 사람 추적을 다룹니다."),
     ("hardware", "Hardware",
      "마이크로컨트롤러와 직렬 통신, 모터와 서보, ros2_control, 바퀴 오도메트리, 전원과 비상 정지, URDF의 관성과 충돌 모양을 다룹니다."),
     ("software", "Software",

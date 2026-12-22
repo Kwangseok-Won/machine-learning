@@ -3760,16 +3760,16 @@
     "ros2"
    ],
    "related": [],
-   "summary_ko": "깊이 카메라의 쓸모는 날것의 깊이 영상보다 나머지 스택이 믿고 쓸 수 있는 파생 결과에 있다는 글입니다. depth_image_proc로 점구름을 만들거나 depthimage_to_laserscan으로 가벼운 가상 스캔을 만드는 두 길을 비교합니다. 광학 좌표계와 로봇 몸체 좌표계의 축 규약이 달라 TF를 먼저 확인하라고 합니다.",
+   "summary_ko": "깊이 카메라의 쓸모는 날것의 깊이 영상보다 나머지 스택이 믿고 쓸 수 있는 파생 결과에 있다는 글입니다. depth_image_proc로 Point Cloud를 만들거나 depthimage_to_laserscan으로 가벼운 가상 스캔을 만드는 두 길을 비교합니다. 광학 좌표계와 로봇 몸체 좌표계의 축 규약이 달라 TF를 먼저 확인하라고 합니다.",
    "points_ko": [
-    "깊이 카메라 하나로 장애물만 넣을 때는 가상 스캔이 값싸고, 높이 거르기나 여러 카메라 융합에는 점구름을 씁니다. 2차원 라이다가 놓치는 낮은 장애물에서 특히 쓸모 있습니다.",
+    "깊이 카메라 하나로 장애물만 넣을 때는 가상 스캔이 값싸고, 높이 거르기나 여러 카메라 융합에는 Point Cloud를 씁니다. 2차원 라이다가 놓치는 낮은 장애물에서 특히 쓸모 있습니다.",
     "비용 지도 파라미터를 만지기 전에 camera_link에서 광학 좌표계까지의 사슬을 확인하고, 깊이 출력과 의미 검출은 따로 조정할 수 있게 나눠 둡니다."
    ],
    "terms": [
     {
      "en": "depth_image_proc",
      "forms": [],
-     "gloss_ko": "깊이 영상을 점구름 등으로 바꾸는 image_pipeline의 패키지입니다."
+     "gloss_ko": "깊이 영상을 Point Cloud 등으로 바꾸는 image_pipeline의 패키지입니다."
     },
     {
      "en": "depthimage_to_laserscan",
@@ -3784,7 +3784,7 @@
       "pointclouds",
       "Point clouds"
      ],
-     "gloss_ko": "3차원 점들의 모음, 점구름입니다."
+     "gloss_ko": "3차원 점들의 모음, Point Cloud입니다."
     },
     {
      "en": "virtual scans",
@@ -3828,7 +3828,7 @@
     {
      "page": "ch9",
      "id": "s7",
-     "why_ko": "9.4 깊이 영상과 점구름을 로봇 내비게이션에서 어떻게 쓰는지 이어 줍니다."
+     "why_ko": "9.4 깊이 영상과 Point Cloud를 로봇 내비게이션에서 어떻게 쓰는지 이어 줍니다."
     }
    ],
    "doubts": []
@@ -4468,16 +4468,16 @@
     "ros2"
    ],
    "related": [],
-   "summary_ko": "점구름(point cloud)을 내비게이션에 쓸 만하게 줄이고 거르는 법을 다룹니다. 점구름은 3차원 장애물 정보를 주지만 계산이 비싸서, 걸러 낸 뒤에야 쓸모가 있다고 봅니다. 복셀 격자로 줄이고, 몸체와 쓸모없는 높이를 잘라 내고, 뒤쪽이 2차원이면 LaserScan으로 투영하라고 권합니다.",
+   "summary_ko": "Point Cloud를 내비게이션에 쓸 만하게 줄이고 거르는 법을 다룹니다. Point Cloud는 3차원 장애물 정보를 주지만 계산이 비싸서, 걸러 낸 뒤에야 쓸모가 있다고 봅니다. 복셀 격자로 줄이고, 몸체와 쓸모없는 높이를 잘라 내고, 뒤쪽이 2차원이면 LaserScan으로 투영하라고 권합니다.",
    "points_ko": [
     "PointCloud2는 필드 배치가 정해진 묶음 바이너리 메시지이고, 줄이기, 잘라 내기, 이상치 제거는 기본 전처리입니다. 높이 거르기가 이동 로봇에서 특히 중요합니다.",
-    "처리의 기준은 모든 점을 지키는 일보다 비용 지도나 동작의 요구이고, pointcloud_to_laserscan이 기존 2차원 스택으로 가는 현실적인 다리입니다. 광학 좌표계와 base_link 사이 TF가 틀리면 점구름이 엉뚱한 자리에 놓입니다."
+    "처리의 기준은 모든 점을 지키는 일보다 비용 지도나 동작의 요구이고, pointcloud_to_laserscan이 기존 2차원 스택으로 가는 현실적인 다리입니다. 광학 좌표계와 base_link 사이 TF가 틀리면 Point Cloud가 엉뚱한 자리에 놓입니다."
    ],
    "terms": [
     {
      "en": "PointCloud2",
      "forms": [],
-     "gloss_ko": "점구름을 묶음 바이너리로 담는 sensor_msgs의 메시지 타입입니다."
+     "gloss_ko": "Point Cloud를 묶음 바이너리로 담는 sensor_msgs의 메시지 타입입니다."
     },
     {
      "en": "voxel grids",
@@ -4489,19 +4489,19 @@
     {
      "en": "pointcloud_to_laserscan",
      "forms": [],
-     "gloss_ko": "점구름을 2차원 레이저 스캔으로 바꾸는 패키지입니다."
+     "gloss_ko": "Point Cloud를 2차원 레이저 스캔으로 바꾸는 패키지입니다."
     },
     {
      "en": "Height filtering",
      "forms": [
       "height filtering"
      ],
-     "gloss_ko": "점구름에서 정해진 높이 범위만 남기는 거르기입니다."
+     "gloss_ko": "Point Cloud에서 정해진 높이 범위만 남기는 거르기입니다."
     },
     {
      "en": "PCL",
      "forms": [],
-     "gloss_ko": "점구름 처리 라이브러리(Point Cloud Library)입니다."
+     "gloss_ko": "Point Cloud 처리 라이브러리(Point Cloud Library)입니다."
     },
     {
      "en": "LaserScan",
@@ -4523,7 +4523,7 @@
       "point clouds",
       "pointclouds"
      ],
-     "gloss_ko": "3차원 점들의 모음, 점구름입니다."
+     "gloss_ko": "3차원 점들의 모음, Point Cloud입니다."
     }
    ],
    "jazzy_ko": "",
@@ -4531,7 +4531,7 @@
     {
      "page": "ch9",
      "id": "s7",
-     "why_ko": "9.4 점구름 만들기 다음에 내비게이션용으로 줄이고 거르는 단계를 보여 줍니다."
+     "why_ko": "9.4 Point Cloud 만들기 다음에 내비게이션용으로 줄이고 거르는 단계를 보여 줍니다."
     }
    ],
    "doubts": []
@@ -4574,7 +4574,7 @@
     "perception/wall-line-extraction-from-lidar/",
     "perception/yolo-integration-for-ros2-robots/"
    ],
-   "summary_ko": "인식 분야의 글들을 묶는 허브 글로, 센서 출력이 위치 추정, 비용 지도, 자율 동작이 믿고 쓸 수 있는 모양인지가 중요하다고 봅니다. 깊이 영상을 점구름으로 넣을지 가상 스캔으로 넣을지는 CPU 예산, 시야, 필요한 3차원 추론에 달렸다고 합니다. 카메라 기하, 깊이, 라이다, 3차원 장애물, 의미 인식의 갈래로 다른 글을 안내합니다.",
+   "summary_ko": "인식 분야의 글들을 묶는 허브 글로, 센서 출력이 위치 추정, 비용 지도, 자율 동작이 믿고 쓸 수 있는 모양인지가 중요하다고 봅니다. 깊이 영상을 Point Cloud로 넣을지 가상 스캔으로 넣을지는 CPU 예산, 시야, 필요한 3차원 추론에 달렸다고 합니다. 카메라 기하, 깊이, 라이다, 3차원 장애물, 의미 인식의 갈래로 다른 글을 안내합니다.",
    "points_ko": [
     "과제를 받쳐 주는 가장 단순한 파생 결과를 고르고, 환경이나 센서에 잡음이 많으면 비용 지도에 넣기 전에 거릅니다.",
     "광학 센서는 축 규약이 몸체 좌표계와 달라 카메라와 라이다의 장착을 URDF와 TF에 분명히 적습니다. 내비게이션용 인식과 상위 의미 인식은 나눠서 각자의 실패 방식에 맞게 조정합니다."
@@ -4588,7 +4588,7 @@
       "pointclouds",
       "Point clouds"
      ],
-     "gloss_ko": "3차원 점들의 모음, 점구름입니다."
+     "gloss_ko": "3차원 점들의 모음, Point Cloud입니다."
     },
     {
      "en": "virtual laser scans",
@@ -4627,7 +4627,7 @@
     {
      "en": "depth_image_proc",
      "forms": [],
-     "gloss_ko": "깊이 영상을 점구름 등으로 바꾸는 image_pipeline의 패키지입니다."
+     "gloss_ko": "깊이 영상을 Point Cloud 등으로 바꾸는 image_pipeline의 패키지입니다."
     },
     {
      "en": "depthimage_to_laserscan",
@@ -4640,7 +4640,7 @@
     {
      "page": "ch9",
      "id": "s7",
-     "why_ko": "9.4 깊이 영상과 점구름이 내비게이션에서 어디로 가는지 큰 그림을 줍니다."
+     "why_ko": "9.4 깊이 영상과 Point Cloud가 내비게이션에서 어디로 가는지 큰 그림을 줍니다."
     },
     {
      "page": "ch11",

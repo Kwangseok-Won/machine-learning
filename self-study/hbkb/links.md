@@ -259,9 +259,9 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
   - [Camera Calibration for ROS 2](https://wimblerobotics.github.io/perception/camera-calibration-for-ros2/): 9.3의 결과처럼 재투영 오차만으로는 부족하고 사진 구석까지 고루 찍어야 한다는 점, 보정 파일을 정해진 자리에 두고 드라이버가 읽게 하라는 실무 요령을 줍니다.
 - **7차시 깊이 영상과 색으로 물체 찾기** (`ch9#s7`)
   - [Object Detection Pipelines in ROS 2](https://wimblerobotics.github.io/perception/object-detection-pipelines-in-ros2/): 9.4와 9.5처럼 깊이를 한 픽셀 대신 상자 가운데의 작은 영역에서 읽고 카메라 내부 값을 담은 CameraInfo로 픽셀을 3차원 위치로 바꾸는 일이 실제 검출 파이프라인의 기본이라는 점을 보여 줍니다.
-  - [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 깊이 영상을 점구름이나 가상 레이저 스캔으로 바꿔 쓰는 길과, 광학 좌표와 로봇 몸 좌표계의 축이 다르다는 주의점을 정리합니다.
+  - [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 깊이 영상을 Point Cloud나 가상 레이저 스캔으로 바꿔 쓰는 길과, 광학 좌표와 로봇 몸 좌표계의 축이 다르다는 주의점을 정리합니다.
     - 주의: 글은 이동 로봇의 내비게이션에 깊이 카메라를 쓰는 경우를 다룹니다.
-  - [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4에서 만든 점구름을 실제로 쓰기 전에 줄이고 자르고 걸러 내는 단계(복셀 격자, 높이 거르기)를 소개합니다.
+  - [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4에서 만든 Point Cloud를 실제로 쓰기 전에 줄이고 자르고 걸러 내는 단계(복셀 격자, 높이 거르기)를 소개합니다.
     - 주의: 글은 이동 로봇의 장애물 정보로 쓰는 경우를 다룹니다.
 - **8차시 ArUco, 손눈 보정, 두 카메라 실습** (`ch9#s8`)
   - [Multi-Sensor Extrinsic and Temporal Calibration](https://wimblerobotics.github.io/perception/multi-sensor-extrinsic-and-temporal-calibration/): 9.7의 손눈 보정처럼 센서의 설치 자세를 실제 움직임 데이터로 추정하는 일을 넓혀, 시간 어긋남까지 함께 맞추는 보정 도구(Kalibr)를 소개합니다.
@@ -273,8 +273,8 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
 
 1. [Vision, Depth, and LIDAR Pipelines for ROS 2 Robots](https://wimblerobotics.github.io/perception/vision-depth-and-lidar-pipelines/): 인식의 결과가 뒤 단계가 믿을 만한 모양, 좌표계, 시각을 갖추어야 한다는 관점을 주는 입구 글입니다.
 2. [Camera Calibration for ROS 2](https://wimblerobotics.github.io/perception/camera-calibration-for-ros2/): 9.3의 보정에서 사진 구석까지 고루 찍고 보정 파일을 정해진 자리에 두라는 요령을 줍니다.
-3. [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 글은 이동 로봇을 다루지만, 깊이 영상을 점구름으로 바꿀 때 광학 좌표의 축이 로봇과 다르다는 주의점은 9.4에도 맞습니다.
-4. [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4의 점구름을 쓰기 전에 줄이고 자르고 걸러 내는 단계를 소개합니다.
+3. [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 글은 이동 로봇을 다루지만, 깊이 영상을 Point Cloud로 바꿀 때 광학 좌표의 축이 로봇과 다르다는 주의점은 9.4에도 맞습니다.
+4. [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4의 Point Cloud를 쓰기 전에 줄이고 자르고 걸러 내는 단계를 소개합니다.
 5. [Object Detection Pipelines in ROS 2](https://wimblerobotics.github.io/perception/object-detection-pipelines-in-ros2/): 9.5와 9.8처럼 검출을 3차원 위치와 행동으로 잇는 파이프라인의 기본을 정리합니다.
 6. [Sensor Frame Mounting and Extrinsics](https://wimblerobotics.github.io/navigation/sensor-frame-mounting-and-extrinsics/): 9.7의 카메라 설치 자세처럼 작은 장착 오차가 크게 번진다는 점을 짚습니다.
 7. [Multi-Sensor Extrinsic and Temporal Calibration](https://wimblerobotics.github.io/perception/multi-sensor-extrinsic-and-temporal-calibration/): 9.7의 손눈 보정을 넓혀 설치 자세와 시간 어긋남을 함께 맞추는 도구를 소개합니다.

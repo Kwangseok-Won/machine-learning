@@ -236,7 +236,7 @@ $z$는 센서가 읽은 값, $x$는 상태, $v$는 잡음입니다. 가만히 �
 
 $$h(\theta) = \begin{bmatrix} -g\sin\theta \\ g\cos\theta \end{bmatrix}$$
 
-까닭은 2장의 회전 행렬입니다. 가속도계는 중력을 받쳐 주는 힘의 방향, 곧 세계 좌표의 $(0, 0, g)$를 잽니다. 몸이 y축으로 $\theta$만큼 기울면 이 벡터를 몸 좌표로 옮긴 값은 $R_y(\theta)^\top (0, 0, g)^\top = (-g\sin\theta,\ 0,\ g\cos\theta)^\top$입니다. 거꾸로 두 값에서 피치를 되찾는 식이 `accel_pitch`의 $\theta = \operatorname{atan2}(-a_x, a_z)$입니다. $\operatorname{atan2}$는 두 값의 부호까지 보고 $-\pi$~$\pi$의 각을 돌려줍니다.
+까닭은 2장의 회전 행렬입니다. 가속도계는 중력을 받쳐 주는 힘의 방향, 곧 월드 좌표의 $(0, 0, g)$를 잽니다. 몸이 y축으로 $\theta$만큼 기울면 이 벡터를 몸 좌표로 옮긴 값은 $R_y(\theta)^\top (0, 0, g)^\top = (-g\sin\theta,\ 0,\ g\cos\theta)^\top$입니다. 거꾸로 두 값에서 피치를 되찾는 식이 `accel_pitch`의 $\theta = \operatorname{atan2}(-a_x, a_z)$입니다. $\operatorname{atan2}$는 두 값의 부호까지 보고 $-\pi$~$\pi$의 각을 돌려줍니다.
 
 ```python
 def h(pitch: float) -> np.ndarray:

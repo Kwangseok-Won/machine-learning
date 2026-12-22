@@ -13,7 +13,7 @@
 ## 1. Wikipedia: Iterative closest point
 
 - 주소: https://en.wikipedia.org/wiki/Iterative_closest_point (2026-12-02에 읽음)
-- 입력은 고정된 기준 점구름, 움직일 점구름, 처음 추측(없어도 됨), 멈춤 조건입니다. 출력은 다듬어진 강체 변환입니다.
+- 입력은 고정된 기준 Point Cloud, 움직일 Point Cloud, 처음 추측(없어도 됨), 멈춤 조건입니다. 출력은 다듬어진 강체 변환입니다.
 - 단계: (1) 움직일 점마다(또는 고른 점마다) 가장 가까운 기준 점을 짝짓습니다. (2) 짝 사이 거리 제곱합을 가장 작게 하는 회전과 이동을 구합니다. 이때 점에 가중치를 주거나 이상점을 버릴 수 있습니다. (3) 그 변환을 움직일 점들에 적용합니다. (4) 짝을 새로 지으며 되풀이합니다.
 - 오차: 기본은 점과 점(point-to-point) 거리입니다. 점과 면(point-to-plane) 거리를 쓰는 갈래도 널리 쓰이며, 구조가 뚜렷한 환경에서 대개 더 잘 맞는다고 적혀 있습니다.
 - 빠르고 튼튼하게 만드는 갈래: 가장 가까운 점을 k-d 트리로 찾기, 거리 분포를 보고 이상점과 가림을 다루기(Zhang), 점 고르기, 가중치와 이상점 버리기, 모양이 변하는 물체를 위한 비강체 ICP.
@@ -46,7 +46,7 @@
 - 발췌 열 개(페이지에 실린 순서):
   1. E. Smistad 외(끝 저자 F. Lindseth), "Medical image segmentation on GPUs - A comprehensive review", Medical Image Analysis, 2015, 3.7.2절. ICP는 두 점 묶음의 차이를 줄이는 알고리즘이고 Besl과 McKay(1992)가 정합에 처음 썼다고 적습니다. 첫 묶음의 점마다 둘째 묶음에서 가장 가까운 점을 찾고, 그 짝으로 변환을 구해 한 묶음을 다른 묶음 쪽으로 옮기기를 되풀이합니다. 변환은 대개 평균 제곱 비용으로 추정합니다. 가까운 점 찾기와 옮기기는 점마다 따로 할 수 있어 병렬 계산에 맞고, 반복이 끝날 때마다 전체를 한 번 맞춰야 합니다. Langis 외(2001)의 클러스터 구현(사원수 최소제곱)과 Qiu 외(2009)의 GPU 구현(순차 CPU보다 88배)을 듭니다.
   2. M. Li 외(끝 저자 G. Tian), "A comprehensive survey on 3D face recognition methods", Engineering Applications of Artificial Intelligence, 2022, 3.1.1절. ICP는 3차원 얼굴 맞추기의 기준 알고리즘입니다. 표정처럼 모양이 변하는 면에는 맞지 않아서, 코처럼 변하지 않는 부분에만 쓰거나 그 부분의 가중치를 올립니다. 고친 갈래로 부분 ICP, 가림의 영향을 없애는 버리기 전략(Liu 외, 2012), 탄성 변형을 넣은 비강체 ICP(2014), 희소 ICP(2019, 잡음과 이상점과 빠진 자료에 덜 민감)를 듭니다.
-  3. M. Nahangi, M. Kim, "Use Cases for Subcontractors and Fabricators", Infrastructure Computer Vision(2020), 7.5.1.2절. 지어진 상태와 설계 상태의 점구름을 견주는 데 고친 ICP를 씁니다.
+  3. M. Nahangi, M. Kim, "Use Cases for Subcontractors and Fabricators", Infrastructure Computer Vision(2020), 7.5.1.2절. 지어진 상태와 설계 상태의 Point Cloud를 견주는 데 고친 ICP를 씁니다.
   4. Q. Zhou 외(끝 저자 R. Zhao), "Localization for unmanned vehicle", Theories and Practices of Self-Driving Vehicles(2022), 3.2절. 11장과 가장 가까운 발췌입니다.
      - 3차원 정합에서 가장 널리 쓰는 반복 알고리즘이고 좋은 처음 값이 필요합니다. 처음 값이 나쁘면 전체 최적 대신 국소 최적에 빠질 수 있습니다.
      - 원리: 기준 점 묶음 P와 자료 점 묶음 Q, 처음 추정 (R, T)가 있을 때 Q의 점마다 P에서 가장 가까운 점을 찾아 짝을 만듭니다. 짝 사이 거리로 오차 함수를 만들고, 특이값 분해(SVD)로 오차를 가장 작게 하는 R과 T를 구해 Q를 옮긴 뒤 짝을 다시 찾습니다.
@@ -57,7 +57,7 @@
   6. S. Wang 외(끝 저자 I. Tyukin), "Advances in Data Preprocessing for Biomedical Data Fusion: An Overview of the Methods, Challenges, and Prospects", Information Fusion, 2021, 5.3.1절. 가까운 기준 점을 찾고, 거리를 재고, 변환하기를 수렴할 때까지 되풀이한다고 요약합니다. 여러 종류의 의료 영상을 맞추고 합치는 데 씁니다.
   7. S. Agnisarman 외(끝 저자 A. Gramopadhye), "A survey of automation-enabled human-in-the-loop systems for infrastructure visual inspection", Automation in Construction, 2019, 3.5.1절. 댐 수압관의 자율 육안 점검에 ICP가 쓰였다는 한 문장입니다.
   8. X. Pennec 외(끝 저자 J.-P. Thirion), "Landmark-Based Registration Using Features Identified Through Differential Geometry", Handbook of Medical Imaging(2000), 2.2절. 모형의 점 셋과 장면의 점 셋을 맞춘 변환으로 두 점 묶음을 겹친 뒤, 그 맞춤이 옳은지를 가장 가까운 점 반복으로 확인합니다.
-  9. X. Du 외(끝 저자 Y. Wei), "Wire arc additive manufacturing from the perspective of remanufacturing: A review of data processing", Journal of Manufacturing Processes, 2023, 3.1.1.2절. Besl과 McKay의 ICP와 그 갈래가 정밀 정합에 가장 널리 쓰입니다. 점 짝의 평균 제곱 오차를 반복해 줄여 이동 벡터와 회전 행렬을 얻습니다. 표준 ICP는 두 점구름의 처음 위치가 가깝고 겹치는 부분이 넓어야 합니다. 큰 톱니바퀴 수리에 쓴 예에서 점 5,000개쯤의 점구름이 다섯 번 반복 뒤 오차 함수 값 0.1에 이르렀다고 적습니다. 겹침이 60%보다 낮을 때는 Wu 외의 오프셋 ICP(OICP)가 더 믿을 만하다고 합니다. Censi의 점과 선 ICP(PLICP)는 더 적은 반복으로 더 정확한 결과를 내지만 처음 어긋남이 아주 크면 덜 믿을 만하다고 합니다. ICP와 그 갈래가 정확도, 수렴 속도, 안정성을 한꺼번에 보장하기는 아직 어렵다고 맺습니다.
+  9. X. Du 외(끝 저자 Y. Wei), "Wire arc additive manufacturing from the perspective of remanufacturing: A review of data processing", Journal of Manufacturing Processes, 2023, 3.1.1.2절. Besl과 McKay의 ICP와 그 갈래가 정밀 정합에 가장 널리 쓰입니다. 점 짝의 평균 제곱 오차를 반복해 줄여 이동 벡터와 회전 행렬을 얻습니다. 표준 ICP는 두 Point Cloud의 처음 위치가 가깝고 겹치는 부분이 넓어야 합니다. 큰 톱니바퀴 수리에 쓴 예에서 점 5,000개쯤의 Point Cloud가 다섯 번 반복 뒤 오차 함수 값 0.1에 이르렀다고 적습니다. 겹침이 60%보다 낮을 때는 Wu 외의 오프셋 ICP(OICP)가 더 믿을 만하다고 합니다. Censi의 점과 선 ICP(PLICP)는 더 적은 반복으로 더 정확한 결과를 내지만 처음 어긋남이 아주 크면 덜 믿을 만하다고 합니다. ICP와 그 갈래가 정확도, 수렴 속도, 안정성을 한꺼번에 보장하기는 아직 어렵다고 맺습니다.
   10. J. Zhang 외(끝 저자 P. Li), "3D Statistical Head Modeling for Face/head-Related Product Design: A State-of-the-Art Review", Computer-Aided Design, 2023, 3.1.1절. 머리 스캔을 본보기 모형에 ICP로 맞춰 자세를 같게 합니다.
 - 원문이 틀린 곳(넷째 발췌): 점과 면 방식을 "point-to-plain"으로 적었습니다(point-to-plane). PCL 함수 이름 둘의 철자가 틀렸습니다(setTransformtionEpsilon, setMaxCorrespondenaceDistance). 위에는 PCL의 이름으로 적었습니다. 법선을 "average vector"로 적은 곳은 문맥으로 보아 법선(normal vector)입니다. 오차를 "짝 사이 유클리드 거리의 합"이라고 적었는데, SVD 풀이가 가장 작게 하는 것은 거리 제곱의 합입니다(1번 자료의 오차 정의, 책 11.3절).
 - 11장과 이어지는 점: 넷째와 아홉째 발췌가 처음 추측과 국소 최적을 말합니다. 교안 12차시의 "처음 추측이 중요하다"와 b10_icp_init.py의 가짜 골짜기가 이것입니다. 넷째 발췌의 "거리가 너무 먼 짝을 거른다"는 실전 ICP가 짝에 문턱을 두는 까닭입니다. 다섯째 발췌는 강체 ICP가 모양이 변한 물체에는 맞지 않음을 보입니다. 방의 벽처럼 변하지 않는 것을 두 번 잰 라이다 스캔은 강체 ICP가 맞는 경우입니다.

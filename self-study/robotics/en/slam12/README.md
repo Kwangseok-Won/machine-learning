@@ -105,7 +105,7 @@ slam12/
 
 | 원본 | 영문판 | 하는 일 | 불러 쓰는 파일 |
 |---|---|---|---|
-| `방장면.py` | `room_scene.py` | 벽과 기둥이 있는 10m × 8m 방의 MJCF, mocap 로봇 놓기, `mj_multiRay`로 흉내 낸 2차원 라이다(lidar), 거리를 로봇 기준 점구름으로 | b02 b03 b04 b05 b11 c02, drive_data, ros/make_drive_log, ros/compare_maps |
+| `방장면.py` | `room_scene.py` | 벽과 기둥이 있는 10m × 8m 방의 MJCF, mocap 로봇 놓기, `mj_multiRay`로 흉내 낸 2차원 라이다(lidar), 거리를 로봇 기준 Point Cloud로 | b02 b03 b04 b05 b11 c02, drive_data, ros/make_drive_log, ros/compare_maps |
 | `포즈도구.py` | `pose_tools.py` | 평면 포즈 (x, y, θ)와 3×3 동차 변환 사이의 변환, 점 옮기기, 상대 포즈, 포즈 잇기와 쌓기, 각도 감싸기 | b04 b05 b07 b08 b10 b11 b13 b18 b19 b20 c03 c04 c06 c07 c08 c09, drive_data grid_tools icp_tools particle_tools pose_graph slam_lab, ros/make_drive_log, ros/compare_maps |
 | `주행데이터.py` | `drive_data.py` | 섬 둘레 84걸음의 참 포즈, 바퀴 오도메트리(wheel odometry) 증분(잡음과 치우침), 라이다 스캔 | b02 b05 b08 b10 b11 b13 b15 b16 b17 b19 b20 c04 c07 c08 c09 c10 c11, ros/make_drive_log |
 | `그림도구.py` | `plot_tools.py` | 방의 평면도를 그래프 칸에 그림 | b04 b05 b11 |
@@ -160,7 +160,7 @@ slam12/
 
 - `pose_tools.py`: `wrap_angle`, `pose_matrix`, `matrix_pose`, `transform_points`, `relative_pose`, `compose_pose`, `chain_poses`. (모듈)
 - `plot_tools.py`: 방의 벽, 섬, 기둥, 상자를 위에서 본 모양으로 그리는 `draw_room`. 교안에는 이 파일의 이름이 나오지 않습니다. `b04`가 처음 불러 써서 이 교시에 두었습니다. (모듈)
-- `b04_scan_plot.py`: 로봇 기준 점구름을 `T_room_robot`으로 방 기준에 옮깁니다. 그림 `scan.png`. (RENV)
+- `b04_scan_plot.py`: 로봇 기준 Point Cloud를 `T_room_robot`으로 방 기준에 옮깁니다. 그림 `scan.png`. (RENV)
 - `c03_square_loop.py`: (7.6, 6.0)에서 150도를 보는 로봇의 4m 앞 점이 방향 오차 0, 1, 5도에 따라 어디로 가는지 봅니다. 1m 가고 왼쪽으로 90도 도는 걸음 네 번으로 네모 한 바퀴를 돌고, 걸음마다 91도로 돌면 끝 포즈가 x 0.035, y -0.034, 방향 4.0도로 어긋납니다. 1일차 교안 18쪽의 "slab03.py 출력"과 같은 숫자입니다. (RENV)
 
 **4교시: 바퀴만 믿으면 (1일차 교안 22~27쪽, 책 11.2절)**
