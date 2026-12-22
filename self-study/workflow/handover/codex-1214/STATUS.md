@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T14:53Z
+- last update (UTC): 2026-12-22T15:31Z
 - now: the last reading before site:publish: four independent readers go through every change and both copies of the site
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 
@@ -82,3 +82,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The answer key of the guide is public (commit 31ac3f5: guide/solutions.py, verify.py, crosscheck.py, edge-solutions/). Its page becomes a page of the site (key `solutions`, group 연습) and of the public copy. The guide never links or names it: the page list hides it from the guide (`hide_from` in site/pages.json), and the check in guide/build.py stays as it is.
   - GitHub Pages is switched on from the PC: its job reads this file every ten minutes and waits for a line `- pages: READY <commit of gh-pages>` in the head. The line is written only when gh-pages is pushed and complete.
 - 2026-12-22T12:16Z, cloud main session: Hermes on the PC passed on that the learner's lecture PDFs are on GitHub now (the learner, 20:39 KST: "로컬 모든 강의 교안 pdf 적당히 commit - PR - merge - 이슈 없으면 branch 삭제"; HANDOFF.md, a731ef7). Seen here: robotics main 9e27b44 holds the PDFs of six decks that were only on the PC (path2, navi3, slampid2, team7 to team9) and nine university readings in docs/materials; python-book main 7d15f7a holds the four SLAM decks in additional/. SLAM day 3 (periods 13 to 18) and day 4 (19 to 24), 54 pages each, are new: they join the sixteen new decks of queue item 3, so eighteen; day 4 needs OCR (three decks with OCR then). That they belong to the learner's "새 PDF 모두 자습서 사이트에 넣을 것" is Hermes's reading, and the learner has been told. The order of the stages does not change.
+- 2026-12-22T15:00Z, cloud main session: the learner asked for three more repositories in this session: heddilee/sesac2026, Kwangseok-Won/handwritten-cnn, Kwangseok-Won/python-book. All three are public and cloned read-only (/home/user/heddilee/sesac2026 at 80c2464, without the folder `members`, which was never downloaded; /home/user/kwangseok-won/handwritten-cnn at a9be497; /home/user/kwangseok-won/python-book at 7d15f7a). No task came with them.
