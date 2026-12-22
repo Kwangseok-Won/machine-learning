@@ -167,7 +167,7 @@ def parse(path: Path, day2: str, used_demos: list) -> tuple[dict, str]:
             elif kind == "class":
                 anc, _, label = rest.partition(" | ")
                 body.append(f'<p class="classlink"><a href="{day2}#{anc.strip()}" target="_blank" rel="noopener">'
-                            f'<span>수업 페이지</span>{inline(label.strip(), key)}</a></p>')
+                            f'<span>수업 페이지</span> {inline(label.strip(), key)}</a></p>')
             elif kind == "demo":
                 if rest not in DEMOS:
                     sys.exit(f"{path.name}:{i + 1}: unknown demo {rest}")

@@ -47,7 +47,7 @@ LEAKS = {
         r"|ref|map|kb|ours)\b|(?i:\bhermes\b)|HANDOFF\.md|AUTO_RESUME|scratchpad"),
 }
 DATA_RUN = re.compile(r"[A-Za-z0-9+/=]{160,}")   # an embedded picture or model: no words, and slow to search
-# SHA-256 of a person's given name in Latin letters, in lower case (exercise/page/build_notebooks.py, LATIN_NAMES_SHA256).
+# Digest of a private name in Latin letters (exercise/page/build_notebooks.py, LATIN_NAMES_SHA256).
 LATIN_NAMES_SHA256 = {"30b1748b3bf2aee6e5cd59c220f6f14b1f8161f6490e110c4728020ce9296bf1"}
 SHOWN = 3   # places of one kind that a report names per file
 

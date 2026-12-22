@@ -118,10 +118,10 @@ WORDS = {
     "example": "코드 예제",
     # The line above a code example (example_note()): the code is the English version of the slide's code, and the
     # class original (mostly with Korean names) is in the slide picture and the course repository. {files} is HTML.
-    "example_note": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다.{whole} 수업 원본은 위 {n}쪽 슬라이드 그림과 수업 저장소(비공개)의 {files}에 있습니다.",
-    "example_note_slide": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림에 있고, 파일로 따로 있지는 않습니다.",
-    "example_note_same": "이 코드는 위 {n}쪽 슬라이드의 코드입니다.{whole} 수업 파일은 수업 저장소(비공개)의 {files}입니다.",
-    "example_note_same_slide": "이 코드는 위 {n}쪽 슬라이드의 코드이고, 파일로 따로 있지는 않습니다.",
+    "example_note": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다.{whole} 수업 원본은 위 {n}쪽 슬라이드 그림과 수업 저장소(비공개)의 {files}에 있습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.",
+    "example_note_slide": "이 코드는 슬라이드의 코드를 영어로 옮긴 것입니다. 수업 원본은 위 {n}쪽 슬라이드 그림에 있고, 파일로 따로 있지는 않습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.",
+    "example_note_same": "이 코드는 위 {n}쪽 슬라이드의 코드입니다.{whole} 수업 파일은 수업 저장소(비공개)의 {files}입니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.",
+    "example_note_same_slide": "이 코드는 위 {n}쪽 슬라이드의 코드이고, 파일로 따로 있지는 않습니다. 슬라이드에 나온 부분만 옮겼으므로 이것만으로는 돌지 않을 수 있습니다.",
     "example_whole": " 파일 전체는 이 사이트의 저장소(GitHub)의 {files}에 있습니다.",
     "expand": "교안 확대",
     "collapse": "나란히 보기",

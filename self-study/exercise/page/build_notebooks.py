@@ -112,21 +112,22 @@ REPO_PATH = re.compile(r"[A-Za-z]:(\\\\|\\|/)opt\1sesac\1exercise(?![\w-])", re.
 USER_DIR = re.compile(r"[A-Za-z]:(\\\\|\\|/)users\1[^\\/\s'\"<>]+", re.IGNORECASE)
 COMPARE_KO = {"same": "다시 돌려도 같음", "numbers differ": "다시 돌리면 숫자만 다름", "differs": "다시 돌리면 출력이 다름",
               "not run before": "저장된 출력 없음", "skipped": "네트워크를 써서 다시 돌리지 않음"}
-REASONS_KO = {
-    "error_format": "오류를 적는 방식의 차이(앞선 조사는 traceback 끝 줄을, 커널 기록은 오류 이름과 메시지를 남김)",
-    "ipython_magic": "IPython 명령(%timeit)을 커널이 실제로 돌림",
-    "matplotlib_inline": "커널은 학습자처럼 그림을 셀 아래에 그림(앞선 조사는 경고만 남김)",
-    "kernel_argv": "sys.argv가 Jupyter 커널의 실행 인자임(학습자의 실행과 같은 종류)",
-    "ipython_namespace": "globals()에 IPython이 만든 이름(In, Out, _ih 등)이 들어 있음",
-    "copy_path": "작업 폴더가 사본의 경로임",
-    "help_text": "IPython이 open을 자기 함수로 바꿔서 help(open)의 첫 줄이 다름(학습자의 출력과 같음)",
-    "kernel_stack": "inspect.stack()의 깊이가 커널에서 더 깊어 들여쓰기가 다름(학습자의 출력과 같음)",
-    "hash_or_clock": "실행할 때마다 바뀌는 값(문자열의 hash, 집합의 순서, 시각, 난수)",
-    "ipython_compile": "IPython은 셀의 문장을 하나씩 컴파일해서 같은 상수가 다른 객체가 됨(id와 is가 학습자의 출력과 같음)",
-    "pandas_version": "pandas 3.0.6이 넓은 표를 학습자의 출력처럼 줄을 나눠 보임(앞선 조사는 pandas 2.3.3)",
-    "ipython_display": "마지막 식의 값을 IPython의 예쁜 출력(pretty printer)으로 보임(학습자의 출력과 같음)",
-    "other": "분류하지 못함",
+# Why the rerun of a cell differs from its saved output, where a reader needs to be told: (stem of the notebook, number of
+# the cell). The runs' own records keep another kind of reason (env/run_notebooks.py: why two of our reruns differ).
+CELL_REASONS = {
+    ("2026-09-08", 23): "id()의 값은 실행할 때마다 다름",
+    ("2026-09-14", 18): "globals()에 든 실행 기록과 메모리 주소가 실행할 때마다 다름",
+    ("2026-09-23", 6): "작업 폴더의 경로와 파일 목록이 다름",
+    ("2026-09-23", 9): "작업 폴더의 경로와 파일 목록이 다름",
+    ("2026-09-23", 10): "Jupyter 커널이 받는 실행 인자가 실행 환경마다 다름",
+    ("2026-09-23", 11): "Jupyter 커널이 받는 실행 인자가 실행 환경마다 다름",
+    ("2026-09-23", 19): "지금 코드는 from profile과 from pstats 두 줄이 끝나지 않아 SyntaxError로 멈춤. 저장된 출력은 코드를 고치기 전의 것",
+    ("2026-09-30", 3): "셋째 표는 난수라서 실행할 때마다 다름",
+    ("2026-10-06", 17): "위에서 정의한 vector_sum()이 인자를 받지 않아 TypeError로 멈춤. 저장된 출력은 그 함수를 고치기 전의 것",
+    ("4-mutables", 1): "%timeit이 재는 시간은 실행할 때마다 다름",
+    ("py-practice-03-function", 13): "저장된 뒤에 위 셀이 바뀌어 지금은 둘째 assert에서 멈춤",
 }
+VARYING = "실행할 때마다 바뀌는 값(문자열의 hash, 집합의 순서, 시각, 난수)"
 # Why a cell gives another output in the browser than in the kernel (browser.json; the runner says it under the result).
 WHY_KO = {
     "bits32": "브라우저의 Python은 32비트(WebAssembly)라서 id(), hash(), sys.getsizeof()의 값과 정수 배열의 dtype 표시가 다릅니다.",
@@ -162,8 +163,7 @@ class Problems:
 PROBLEMS = Problems()
 
 # ------------------------------------------------------------------------------------------------ privacy
-# SHA-256 of a person's given name in Latin letters, in lower case (the author of the course's Python decks, whose
-# Korean name gen_data.PRIVATE_NAMES_SHA256 holds): it stands in two cells of 2026-09-08 as an example string.
+# Digest of a private name in Latin letters.
 LATIN_NAMES_SHA256 = {"30b1748b3bf2aee6e5cd59c220f6f14b1f8161f6490e110c4728020ce9296bf1"}
 LATIN_WORD = re.compile(r"[A-Za-z]{4,20}")
 # The first 16 digits of the SHA-256 of docstring lines that quote a Programmers problem (without ':param x:' or
@@ -1037,7 +1037,8 @@ def render_notebook(n: dict, pictures: list) -> tuple[str, dict]:
                       f'</span><pre class="nbcode">{lead}{highlight(code, f"{n["stem"]}#{idx}")}</pre></div>')]
         k = kern["cells"].get(str(idx), {})
         if k and k["compare"] != "same":
-            why = f" ({REASONS_KO[k['why']]})" if k.get("why") and k["compare"] != "not run before" else ""
+            reason = CELL_REASONS.get((n["stem"], idx)) or (VARYING if k.get("why") == "hash_or_clock" else "")
+            why = f" ({reason})" if reason and k["compare"] != "not run before" else ""
             cls = "ktag diff" if k["compare"] in ("differs", "numbers differ") else "ktag"
             cell_html.append(f'<p class="{cls}">{COMPARE_KO[k["compare"]]}{esc(why)}</p>')
         outs = built_outputs(c, pictures) if "html" in c else render_outputs(n, c, idx, pictures)
@@ -1184,7 +1185,6 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
     totals = {k: sum(n["kernel"]["compare"][k] for n in d.notebooks) for k in kinds}
     web_totals = {k: sum(n["browser"]["compare"].get(k, 0) for n in d.notebooks) for k in kinds}
     code_cells = sum(n["kernel"]["code_cells"] for n in d.notebooks)
-    survey_same = sum(n["kernel"]["survey_same"] for n in d.notebooks)
     rows = []
     for n in d.notebooks:
         needs = needs_by_stem[n["stem"]]
@@ -1209,13 +1209,6 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
     page_rows = "".join(f'<tr><td><a {ext_attrs(d.targets.address(k))}>{esc(s)}</a></td>'
                         f'<td class="n">{sum(1 for n in d.notebooks if n["page"] == k)}</td></tr>'
                         for k, _f, _dt, s, _t in PAGES[1:])
-    why_counts: dict = {}
-    for n in d.notebooks:
-        for c in n["kernel"]["cells"].values():
-            if c.get("why"):
-                why_counts[c["why"]] = why_counts.get(c["why"], 0) + 1
-    why_rows = "".join(f'<tr><td>{esc(REASONS_KO[k])}</td><td class="n">{v}</td></tr>'
-                       for k, v in sorted(why_counts.items(), key=lambda kv: -kv[1]))
     limits = []
     network = [(n, needs_by_stem[n["stem"]]["network"]) for n in d.notebooks if needs_by_stem[n["stem"]]["network"]]
     if network:
@@ -1273,7 +1266,7 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          "<li>input()을 쓰는 셀에는 답을 적는 칸이 있습니다. 한 줄에 답 하나를 적습니다. 칸에는 2026-12-15에 다시 돌릴 때 준 답이 "
          "미리 들어 있습니다. 답이 모자라면 셀이 돌다가 셀 아래에서 묻습니다. 도는 셀을 세워 두는 기능(JavaScript Promise "
          "Integration)이 없는 브라우저에서는 그 자리에서 <code>EOFError</code>가 나고 답을 적는 칸이 생깁니다.</li>"
-         "<li>「고치기」를 누르면 셀의 코드를 고칠 수 있습니다. 고치는 칸에서 Shift+Enter나 Ctrl+Enter를 누르면 그 셀이 돕니다. "
+         "<li>준비가 끝나면 코드 셀마다 「실행」과 「고치기」 단추가 나옵니다. 「고치기」를 누르면 셀의 코드를 고칠 수 있습니다. 고치는 칸에서 Shift+Enter나 Ctrl+Enter를 누르면 그 셀이 돕니다. "
          "「처음부터 모두 실행」도 고친 코드로 돕니다. 「원래대로」를 누르면 학습자의 코드로 돌아갑니다. 고친 코드는 새로고침하면 "
          "사라집니다.</li>"
          "<li>오래 도는 셀은 「멈추기」로 멈춥니다. 멈추면 파이썬 상태도 지워지므로 「실행 준비」부터 다시 합니다.</li>"
@@ -1290,25 +1283,25 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          "<p>이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/self-study/handoff/self-study/exercise/env\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/env</code></a> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
          "<code>uv.lock</code>과 같은 판을 고정한 uv 프로젝트이고, Jupyter와 커널(ipykernel)이 들어 있습니다. 그 폴더의 "
          "README.md에 순서가 있습니다. 줄이면 이렇습니다.</p>\n"
-         "<ol><li>실습 저장소의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "
+         "<ol><li><a href=\"https://github.com/Kwangseok-Won/sesac\" target=\"_blank\" rel=\"noopener\">실습 저장소(GitHub)</a>의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "
          "셀이 쓴 파일이 저장소에 남습니다.</li>"
          "<li><code>uv sync</code>로 환경을 만들고, <code>uv run jupyter lab</code>으로 복사한 폴더의 노트북을 엽니다. "
          "JupyterLab의 모두 실행(Run All Cells)은 오류가 난 셀에서 멈춥니다. 그다음 셀을 고르고 Run 메뉴의 "
          "Run Selected Cell and All Below를 누르면 이어서 돕니다.</li>"
+         "<li>9월 22일과 9월 29일의 노트북은 맨 앞에 셀을 하나 더해 <code>import sys; sys.path.append(\"../src\")</code>를 먼저 돌립니다.</li>"
          "<li>모든 셀을 차례로 돌려 저장된 출력과 견주려면 <code>uv run python run_notebooks.py</code>를 씁니다. 이 스크립트가 "
          "2026-12-15의 다시 돌리기를 했습니다.</li></ol></section>"),
         ('<section class="block"><h2 id="rerun">다시 돌린 결과</h2>\n'
          f"<p>2026-12-15에 노트북 {len(d.notebooks)}개의 코드 셀 {code_cells}개를 학습자의 환경과 같은 판(Python {esc(env['python'])}, "
          f"IPython {esc(env['ipython'])}, ipykernel {esc(env['ipykernel'])}, NumPy {esc(env['numpy'])}, "
          f"pandas {esc(env['pandas'])}, Matplotlib {esc(env['matplotlib'])})의 Jupyter 커널로 사본에서 다시 돌렸습니다. "
-         f"저장된 출력과 같은 셀은 {totals['same']}개입니다. 2026-12-08의 조사는 Jupyter 커널 없이 돌려서 {survey_same}개였습니다."
+         f"저장된 출력과 같은 셀은 {totals['same']}개입니다."
          f"{web_note}</p>\n"
          f'<div class="tbl"><table><thead><tr><th>결과</th><th class="n">커널</th><th class="n">브라우저</th></tr></thead>'
          f"<tbody>{results}</tbody></table></div>\n"
-         "<p>2026-12-08의 조사와 커널의 결과가 달라진 셀의 까닭은 다음과 같습니다. 셀마다의 기록은 "
-         "이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/main/self-study/exercise/runs/notebooks\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/runs/notebooks</code></a> 폴더에 있습니다.</p>\n"
-         f'<div class="tbl"><table><thead><tr><th>까닭</th><th class="n">셀</th></tr></thead><tbody>{why_rows}'
-         "</tbody></table></div></section>"),
+         "<p>다시 돌린 출력이 저장된 출력과 다른 까닭은 넷입니다. 학습자가 출력을 저장한 뒤에 그 셀이나 위의 셀을 고쳤거나 다른 차례로 돌렸습니다. "
+         "input()에 다른 답을 넣었습니다. 시각, 걸린 시간, 난수, id()처럼 실행할 때마다 바뀌는 값이 출력에 있습니다. 작업 폴더의 경로와 파일이 다릅니다. "
+         "셀마다의 기록은 이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/main/self-study/exercise/runs/notebooks\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/runs/notebooks</code></a> 폴더에 있습니다.</p></section>"),
         ('<section class="block"><h2 id="privacy">가린 것</h2>\n'
          f"<p>노트북의 셀과 출력에서 개인 정보를 가렸습니다: {esc(masks)}. 노트북을 쓴 사람의 이름, 예제 문장에 있던 실제 사람의 "
          "이름, 학습자의 컴퓨터 경로가 여기에 들어갑니다. 예제로 쓴 전자우편 주소(example.com 따위)와 예제 속 이름(철수, 영희 따위)은 "

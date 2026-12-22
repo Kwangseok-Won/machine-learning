@@ -64,6 +64,7 @@ same(P.outKey(new URL('https://wimblerobotics.github.io/navigation/nav2-basics/#
 const plain = (parts) => P.plainOf(parts);
 same(P.cut('짧은 글입니다.', 100), ['짧은 글입니다.'], 'cut: short text unchanged');
 same(P.cut(null, 10), [], 'cut: nothing');
+same(P.cut('출력입니다(원고와 같음. 2026년에 돌림). 다음 문장은 조금 더 길게 이어집니다.', 34), ['출력입니다(원고와 같음. 2026년에 돌림).'], 'cut: no end inside an open bracket');
 const korean = '첫 문장입니다. 둘째 문장은 조금 더 깁니다. 셋째 문장은 여기서 끝나지 않고 길게 이어집니다 그리고 더 이어집니다.';
 same(P.cut(korean, 40), ['첫 문장입니다. 둘째 문장은 조금 더 깁니다.'], 'cut: whole sentences');
 const words = '띄어쓰기는 있지만 마침표가 없는 아주 긴 한 줄의 글이 여기에 길게 길게 이어지고 또 이어집니다';

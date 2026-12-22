@@ -1058,14 +1058,14 @@ RRT*: best path iteration 500: inf, iteration 1000: 6.168, iteration 2000: 3.674
   <figure class="fig-2d"><img src="img/sampling.png" width="840" height="900" alt="어깨와 팔꿈치 각도의 관절 공간 세 칸에 PRM 길 지도, RRT 나무, RRT* 나무와 각 경로를 그리고, 넷째 칸에 씨앗 20개의 경로 길이를 찍은 그림. 짙은 회색은 부딪히는 자세입니다." loading="lazy"><figcaption>평면 그림: PRM 길 지도(3.68rad), RRT 나무(6.62rad), RRT* 3000번(3.53rad), 씨앗 20개의 경로 길이(평균 5.72rad).</figcaption></figure>
   <div class="fig3d" data-fig="sampling" data-src="data/sampling.json"><p class="fig3d-fallback">이 자리의 3차원 그림은 WebGL을 쓰는 브라우저에서 보입니다. 관절 공간을 접은 면 위에서 PRM의 길 지도, RRT의 나무, RRT*가 고쳐 가는 나무가 자라는 모습과 씨앗 20개의 경로가 보입니다.</p></div>
 </div>
-<p class="pair-cap"><span class="k">그림 쌍</span>16차시에 곧게 이으면 부딪혔던 자세 가 (−20°, 40°) → 나 (85°, 30°)를 세 방법(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="67">67쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="48">48쪽</span>의 표)으로 푼 그림입니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="71">71쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="51">51쪽</span>, 책 그림 13.5). 평면 그림은 PRM의 길 지도, RRT의 나무, RRT*의 3000번 나무와 씨앗 20개의 경로 길이입니다. 3차원 그림은 같은 관절 공간에서 나무가 한 반복씩 자라는 순서를 보이고, 접기 막대로 그 공간을 원기둥과 고리로 맙니다. 실행은 둘입니다. "교안과 같은 실행"은 검사점 수를 세는 한 줄을 고친 사본의 결과로 교안의 숫자와 같고, "학습자 PC 그대로"는 위 출력과 같습니다(<a href="#before">0절</a>).</p>
+<p class="pair-cap"><span class="k">그림 쌍</span>16차시에 곧게 이으면 부딪혔던 자세 가 (−20°, 40°) → 나 (85°, 30°)를 세 방법(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="67">67쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="48">48쪽</span>의 표)으로 푼 그림입니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="71">71쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="51">51쪽</span>, 책 그림 13.5). 평면 그림은 PRM의 길 지도, RRT의 나무, RRT*의 3000번 나무와 씨앗 20개의 경로 길이입니다. 3차원 그림은 같은 관절 공간에서 나무가 한 반복씩 자라는 순서를 보이고, 접기 막대로 그 공간을 원기둥과 고리로 맙니다. 실행은 둘입니다. "교안과 같은 실행"은 검사점 수를 세는 한 줄을 고친 사본의 결과로 교안의 숫자와 같고, "수업 코드 그대로"는 위 출력과 같습니다(<a href="#before">0절</a>).</p>
 <ol class="pair-steps">
 <li>방법에서 RRT를 고르고 "나무 자라기"를 누릅니다. 읽음판이 반복마다 표본, 가장 가까운 점, 그 점에서 0.2rad 간 새 점을 적고, 새 점이 나무에 붙는지 버려지는지 알려 줍니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="68">68쪽</span>~70쪽, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="49">49쪽</span>~50쪽). 599번째 반복에서 목표에 닿아 6.623rad 경로(꼭짓점 35개)를 돌려줍니다.</li>
 <li>PRM을 고릅니다. "길 지도 보기"가 켜져 있어 점 302개, 간선 1,491개의 길 지도가 보이고, 그 위에서 3.684rad 경로를 찾습니다. 표본 수를 100개와 30개로 줄이면 길이가 3.963rad, 4.276rad로 늘어납니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="75">75쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="55">55쪽</span>). 이것은 씨앗 0의 결과입니다. 씨앗 0~19로 돌려 보면 300개로는 스무 번 가운데 19번, 100개로는 17번, 30개로는 9번만 길을 찾습니다. 표본이 적으면 길이가 늘고, 길을 찾지 못하는 때도 많아집니다.</li>
 <li>RRT*를 고르고 반복 막대를 500, 1000, 2000, 3000번째로 옮깁니다. 500번째에는 아직 목표에 닿은 가지가 없고, 그 뒤 가장 좋은 경로가 4.873, 3.653, 3.528rad로 줄어듭니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="71">71쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="51">51쪽</span>).</li>
 <li>RRT로 돌아가 걸음을 0.1rad와 0.4rad로 바꿉니다. 0.1rad는 1,646번 뽑아 나무 점 550개, 6.218rad이고, 0.4rad는 207번 뽑아 나무 점 77개, 4.654rad입니다. 걸음이 크면 뽑는 횟수와 나무 점이 줄어듭니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="75">75쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="55">55쪽</span>). 씨앗 0~19의 평균도 929번, 430번, 195번으로 같은 경향입니다.</li>
 <li>"씨앗 20개"를 고릅니다. 스무 씨앗이 모두 길을 찾고, 길이는 3.95~8.17rad, 평균 5.72rad입니다. 팔꿈치를 음수로 접어 장애물 아래로 도는 경로는 다섯입니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="72">72쪽</span>, 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="52">52쪽</span>).</li>
-<li>실행을 "학습자 PC 그대로"로 바꿉니다. RRT는 617번, 나무 점 204개, 7.601rad이고, 씨앗 20개의 평균은 5.77rad, 아래로 도는 경로는 여섯입니다. PRM과 걸음 0.1rad, 0.4rad의 RRT는 두 실행에서 같습니다.</li>
+<li>실행을 "수업 코드 그대로"로 바꿉니다. RRT는 617번, 나무 점 204개, 7.601rad이고, 씨앗 20개의 평균은 5.77rad, 아래로 도는 경로는 여섯입니다. PRM과 걸음 0.1rad, 0.4rad의 RRT는 두 실행에서 같습니다.</li>
 <li>"경로 따라가기"를 누릅니다. 흰 공이 경로를 따라가고, 아래 그림이 그 자세의 팔과 경로를 따라 잰 여유를 그립니다.</li></ol>
 <h3 id="s18-6">13.4 운에 맡기되 다시 재현할 수 있게: 시드</h3>
 <p><code>b12_rrt_seeds.py</code>는 RRT를 씨앗(시드, seed) 0~19로 스무 번 돌립니다(교안 <span class="lab-deck-ref" data-deck="path2" data-deck-page="72">72쪽</span>). 같은 씨앗이면 같은 무작위 수가 같은 순서로 나옵니다. 학습자 PC의 출력입니다.</p>
@@ -1155,7 +1155,7 @@ Distance 0.3 rad: 0.775 s, top speed 0.774 rad/s, largest acceleration 2.00 rad/
  50 shortcut attempts:  5 vertices, length 6.294 rad, time taken 8.294 s
 200 shortcut attempts:  5 vertices, length 6.294 rad, time taken 8.294 s</code></pre></div>
 <p>0번 줄은 교안(35개, 6.623rad)과 다릅니다(<a href="#before">0절</a>). 줄끼리의 변화는 같은 이야기를 합니다. 길이는 17% 줄었는데(7.601 → 6.294) 시간은 66% 줄었습니다(24.086 → 8.294초). 멈췄다 가는 구간이 39개에서 4개로 줄었기 때문입니다.</p>
-<p>아래 실습 화면은 교안과 같은 실행의 경로로 열립니다. "학습자 PC 그대로"를 고르면 위 출력의 숫자가 나옵니다.</p>
+<p>아래 실습 화면은 교안과 같은 실행의 경로로 열립니다. "수업 코드 그대로"를 고르면 위 출력의 숫자가 나옵니다.</p>
 <div class="widget ch13w" data-widget="timing" id="w-timing">
 <div class="w-head"><b>실습: 꼭짓점마다 멈추면 얼마나 걸리나</b><span>time_parameterization.stop_and_go_trajectory, lab19b_shortcut.py · 4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="65">65쪽</span>, <span class="lab-deck-ref" data-deck="path" data-deck-page="66">66쪽</span>, <span class="lab-deck-ref" data-deck="path" data-deck-page="71">71쪽</span>, 4일차 보충판 <span class="lab-deck-ref" data-deck="path2" data-deck-page="93">93쪽</span>~95쪽, <span class="lab-deck-ref" data-deck="path2" data-deck-page="109">109쪽</span></span></div>
 <ol class="w-steps">
@@ -1163,7 +1163,7 @@ Distance 0.3 rad: 0.775 s, top speed 0.774 rad/s, largest acceleration 2.00 rad/
 <li>시간 t 막대를 움직이거나 재생을 누릅니다. 읽음판의 누적 시작 시각에서 t가 든 구간 k를 찾는 과정이 4일차 보충판 <span class="lab-deck-ref" data-deck="path2" data-deck-page="95">95쪽</span>의 searchsorted와 같은지 봅니다. 빨간 점(꼭짓점)마다 빠르기가 0이 됩니다.</li>
 <li>지름길 시도를 0, 10, 50, 200번으로 바꿉니다. 꼭짓점이 35개에서 4개로 줄면 시간은 21.086초에서 6.453초로 줍니다.</li>
 <li>표 아래 줄을 읽습니다. 길이가 25.2% 줄 때 시간은 69.4% 줍니다. 표의 '멈춤에 더 든 시간'이 꼭짓점 수와 함께 줄어드는 것을 봅니다(4일차 교안 <span class="lab-deck-ref" data-deck="path" data-deck-page="71">71쪽</span>의 물음).</li>
-<li>실행을 '학습자 PC 그대로'로 바꿉니다. 같은 씨앗인데 꼭짓점이 40개에서 5개로 줄고 숫자가 다릅니다. RRT가 뽑은 자세는 두 실행이 같습니다. 장애물을 0.005mm 파고드는 가지 하나를 교안의 실행은 남기고 학습자 PC는 버려서, 그 뒤로 나무가 다르게 자랐습니다('읽기 전에'의 숫자 차이 절). '교안과 같은 실행'은 검사점 수를 세는 한 줄을 고친 사본에서 나왔습니다.</li>
+<li>실행을 '수업 코드 그대로'로 바꿉니다. 같은 씨앗인데 꼭짓점이 40개에서 5개로 줄고 숫자가 다릅니다. RRT가 뽑은 자세는 두 실행이 같습니다. 장애물을 0.005mm 파고드는 가지 하나를 교안의 실행은 남기고 학습자 PC는 버려서, 그 뒤로 나무가 다르게 자랐습니다('읽기 전에'의 숫자 차이 절). '교안과 같은 실행'은 검사점 수를 세는 한 줄을 고친 사본에서 나왔습니다.</li>
 <li>휘는 곳 계산기에서 r = 1, 0.5, 0.1을 차례로 누릅니다. 최대 가속도 2rad/s²일 때 빠르기 한계가 1.41, 1.00, 0.45rad/s인지 봅니다(4일차 보충판 <span class="lab-deck-ref" data-deck="path2" data-deck-page="109">109쪽</span>).</li>
 </ol>
 <p class="w-fallback">실습 화면과 경로 데이터를 불러오는 중입니다. 스크립트를 쓸 수 없으면 위 단계를 본문의 수업 출력과 함께 따라가 주십시오.</p>

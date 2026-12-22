@@ -313,7 +313,7 @@
 ### 10. Modern Robotics 10.6 "Virtual Potential Fields" 동영상 페이지
 
 - 주소: https://modernrobotics.northwestern.edu/nu-gm-book-resource/10-6-virtual-potential-fields/
-- 무엇인가: 1번과 같은 책, Kevin M. Lynch와 Frank C. Park의 "Modern Robotics"(Cambridge University Press)의 동영상 보충 자료 페이지입니다. Northwestern 대학이 운영합니다. YouTube 동영상 하나(`8Vva0bnMIEI`), 두 문장(49단어)의 설명, 열한 문단(833단어)의 대본(transcript)이 있고, 나머지는 책 전체의 동영상 목차와 바닥글입니다. 페이지에 날짜는 없습니다. 페이지가 동영상에 대해 주는 글은 이 설명과 대본뿐입니다. 동영상은 보지 않았고 설명과 대본을 끝까지 읽었습니다.
+- 무엇인가: Kevin M. Lynch와 Frank C. Park의 "Modern Robotics"(Cambridge University Press)의 동영상 보충 자료 페이지입니다. Northwestern 대학이 운영합니다. YouTube 동영상 하나(`8Vva0bnMIEI`), 두 문장(49단어)의 설명, 열한 문단(833단어)의 대본(transcript)이 있고, 나머지는 책 전체의 동영상 목차와 바닥글입니다. 페이지에 날짜는 없습니다. 페이지가 동영상에 대해 주는 글은 이 설명과 대본뿐입니다. 동영상은 보지 않았고 설명과 대본을 끝까지 읽었습니다.
 - 대본이 말하는 것:
   - 지금까지 본 계획기는 미리 탐색합니다. 퍼텐셜 필드는 구성 공간 위의 퍼텐셜로 그때그때 움직임을 정하는 실시간 제어기입니다. 목표 쪽 퍼텐셜이 끌고 장애물 쪽 퍼텐셜이 밉니다.
   - 끄는 퍼텐셜은 지금 자세와 목표 자세의 차이에 대한 이차식이고, 가운데 행렬 K는 양의 정부호(positive definite)입니다. 퍼텐셜이 만드는 힘은 기울기의 음수이고, 용수철처럼 목표 쪽 벡터에 비례합니다.

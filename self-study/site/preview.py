@@ -751,6 +751,11 @@ def entry(node: Node, folder: str, out_dir: Path) -> dict | None:
         content = node.children
     if not parts_:
         h = text_of(head.children) if head is not None else ""
+        # "용어" in the box and "용어집" beside it: the box repeats the start of the heading, and data-short is the heading alone
+        num = next((n for n in head.walk() if "num" in n.classes()), None) if head is not None else None
+        short = (head.attrs.get("data-short") or "") if head is not None else ""
+        if num is not None and text_of(num.children) and short.startswith(text_of(num.children)):
+            h = short
         if head is not None and head is not node:
             content = pruned(content, lambda n: n is head)
     t = LEAD_NUMBER.sub("", text_of(content))

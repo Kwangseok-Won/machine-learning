@@ -1265,7 +1265,7 @@ def make_sampling(ctx: Context, out: Path) -> tuple[dict, str]:
                                                                           "below": 5}},
         "printed": printed,
         "labels": {"q1": "어깨 q₁", "q2": "팔꿈치 q₂", "start": "가 (시작)", "goal": "나 (목표)",
-                   "patched": "교안과 같은 실행", "class": "학습자 PC 그대로", "fold": "접기", "flat": "평면",
+                   "patched": "교안과 같은 실행", "class": "수업 코드 그대로", "fold": "접기", "flat": "평면",
                    "cylinder": "원기둥", "torus": "고리"},
         "title": "관절 공간에서 PRM, RRT, RRT*가 찾은 길",
         "caption": "",
