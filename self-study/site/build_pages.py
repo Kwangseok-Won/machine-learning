@@ -5,6 +5,7 @@ usage: python build_pages.py <new or empty output folder> [--served <folder>] [-
 The private site (out/, written by build_site.py) is only read. The copy differs from it in these ways:
 - Pages and slide decks that public.json switches off are left out, and every link to them becomes plain text.
 - Links to the learner's private artifacts go, with their addresses in the page scripts. The guide has no public copy.
+- Links to the textbook's repository become plain text while the public cannot open it (public.json, "textbook_links").
 - Links to the class server and to a server on the reader's own computer go, and so do folders of the learner's PC.
 - Sentences that are true only on the private site get another wording (public.json, "texts"; every one is counted).
 - The page labcopy gets a button that opens the zip of the class code lab (made by public_zip.py) from the site itself.
@@ -37,6 +38,9 @@ HERE = Path(__file__).resolve().parent
 SP = HERE.parent
 OUT = HERE / "out"
 PRIVATE_KEYS = {"guide"}                       # pages of pages.json that never have a public copy
+TEXTBOOK = "https://github.com/playideas/python-book"
+UPSTREAM_LINK = '<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>'   # in every page.js
+UPSTREAM_TEXT = "<span>교재 원본: ${esc(decodeURIComponent(item.upstream.split('/main/').pop()))}</span>"
 PC_FOLDERS = ("C:\\opt\\sesac\\machine-learning-self-study\\", "C:\\opt\\sesac\\robotics\\", "C:\\opt\\sesac\\")
 MAX_FILE = 100 * 1000 * 1000                   # GitHub refuses a file of 100 MB
 MAX_SITE = 1000 * 1000 * 1000                  # the limit of a GitHub Pages site
@@ -79,6 +83,7 @@ class Plan:
         config = load(HERE / "public.json")
         self.base_url = config["base_url"]
         self.texts = config["texts"]
+        self.textbook_links = config["textbook_links"]
         self.lab_zip = config["lab_zip"] if config["lab_zip"]["on"] and config["pages"]["labcopy"] else None
         joined = set(load(OUT / "site.json")["joined"])
         decks = {p.parent.name for p in (OUT / "decks").glob("*/index.html")}
@@ -157,6 +162,9 @@ def rewrite_links(text: str, rel: str, plan: Plan) -> str:
         tag, label = m.group(1), m.group(2)
         key, href = attr(tag, "data-site-key"), attr(tag, "href") or ""
         path = "" if re.match(r"[a-z][a-z0-9+.-]*:|//|#", href) else href.partition("#")[0]
+        if href.startswith(TEXTBOOK) and not plan.textbook_links:
+            place = html.escape(unquote(href.removeprefix(TEXTBOOK)).split("/main/")[-1].strip("/"))
+            return f'<span class="site-off" title="교재 저장소의 {place}">{label}</span>' if place else f'<span class="site-off">{label}</span>'
         off = key in PRIVATE_KEYS or (path != "" and not plan.holds(resolve(rel, path)))
         if off or href.removeprefix("#deck-") in plan.off_decks:
             return f'<span class="site-off">{NEW_TAB.sub("", label)}</span>'
@@ -390,6 +398,8 @@ def convert(rel: str, text: str, plan: Plan, counts: dict) -> str:
     if rel == "labcopy/index.html":
         text = lab_note(text, plan)
     text = drop_folders(drop_servers(text))
+    if not plan.textbook_links:
+        text = text.replace(UPSTREAM_LINK, UPSTREAM_TEXT)
     return rewrite_script(rewrite_links(text, rel, plan), plan)
 
 
@@ -466,7 +476,7 @@ def strings(value: object) -> list[str]:
     return [s for v in value for s in strings(v)] if isinstance(value, list) else []
 
 
-def check(target: Path, missing: list[str]) -> list[str]:
+def check(target: Path, missing: list[str], textbook_links: bool) -> list[str]:
     """Problems of the finished copy: leaks, broken links and anchors, sizes."""
     problems, ids, refs = [], {}, []
     gone = set(missing)
@@ -483,6 +493,8 @@ def check(target: Path, missing: list[str]) -> list[str]:
             hits = list(pattern.finditer(text))[:3]
             problems += [f"{rel}: {name}: {text[max(0, m.start() - 40):m.end() + 40]!r}" for m in hits]
         problems += [f"{rel}: private name: {place!r}" for place in private_names(text)[:3]]
+        if not textbook_links and re.search(rf'href="{TEXTBOOK}|{re.escape("${esc(item.upstream)}")}"', text):
+            problems.append(f"{rel}: a link to the textbook's repository, which the public cannot open")
         if path.suffix == ".html":
             ids[rel] = {html.unescape(i) for i in re.findall(r'\s(?:id|name)="([^"]+)"', text)}
             body = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", text, flags=re.DOTALL)
@@ -512,7 +524,7 @@ def main() -> None:
     args.target.mkdir(parents=True, exist_ok=True)
     result = build(args.target, args.served, args.allow_missing)
     plan = result["plan"]
-    problems = check(args.target, result["missing"])
+    problems = check(args.target, result["missing"], plan.textbook_links)
     for line in problems[:60]:
         print("  " + line)
     print(f"pages {len(plan.pages)} of {len(plan.pages | plan.off_pages)}, decks {len(plan.decks)} of {len(plan.decks | plan.off_decks)}, "
