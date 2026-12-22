@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T02:01Z
-- now: ch11:slam12 and ch13:write run as subagents (both past their builds and tests, records left); GitHub Pages scouted, built after site:publish
+- last update (UTC): 2026-12-22T02:03Z
+- now: ch11:slam12 runs as a subagent (records left); next site:preview
 - question for the learner: open since 2026-12-22T02:01Z (state stays RUNNING, no stage depends on it): does the page materials go into the public Pages site? It translates a Springer chapter and lecture notes without a licence and says itself that it is not shared. Default until the answer: left out
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -17,7 +17,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 | stage | state | note |
 |---|---|---|
 | ch11:slam12 | open | cut on 2026-12-15 17:43 KST: build, tests, records left |
-| ch13:write | open | cut on 2026-12-15 17:50 KST: last fig3d check and STATE.md left |
+| ch13:write | done | 2026-12-22T02:03Z: page byte-identical to the build of 2026-12-15, tests 233 and 8365, check_fig3d and check_page pass, STATE.md written; Korean class names in the figure data go to ch13:check |
 | site:preview | open | cut on 2026-12-15 17:43 KST: README, STATE, last tests left |
 | ex:notebooks | open | cut on 2026-12-15 18:10 KST: last runner checks and records left |
 | ch13:check | open | |
@@ -38,3 +38,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - To rewrite for a public build: `data-site-url` and the page list in every page's script (links to the private artifacts), the links to the guide (it stays private), `window.claude` in `labcopy`, the classroom server's address in the main page and `labcopy`, and every sentence that calls a page private.
   - The page `materials` says "다른 사람과 공유하지 않습니다" for the sources without a licence and "공유하면 안 됩니다" for the Springer chapter; only its MIT part (CC BY-NC-SA 4.0) may be passed on. It was not among the four parts the learner was asked about, so it stays out until the learner answers.
   - Deploy from a branch (`gh-pages`, root), because the pictures are not in this branch and a workflow here would need a changed rule of the environment github-pages. The branch must exist before it can be chosen in Settings, Pages; that choice is the learner's step.
+- 2026-12-22T02:03Z, cloud main session: ch13:write done (report saved; publish_files.json restored to the committed paths, build_site.py reads both forms).
