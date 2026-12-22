@@ -64,6 +64,9 @@ SITE = SP / "site"
 OUT = SITE / "out"
 DATA = HERE / "data"
 IMG = HERE / "img"
+# The pictures are not in git (.gitignore). A machine without img/ (a cloud session) builds everything else: the
+# records keep every picture listed, nothing is copied, and the published site keeps the pictures it serves.
+HAVE_PICTURES = IMG.exists()
 INDEX_DATA = SP / "robotics" / "course-index" / "data.json"
 FIGURES = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
 EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
@@ -1137,7 +1140,7 @@ def main(out: Path = OUT, only: list | None = None) -> None:
         wanted.add(f"{deck_id}/index.html")
         for item in record["sprites"] + record["thumbs"]:
             wanted.add(f"{deck_id}/{item['file']}")
-            if copy_if_changed(IMG / deck_id / item["file"], folder / item["file"]):
+            if HAVE_PICTURES and copy_if_changed(IMG / deck_id / item["file"], folder / item["file"]):
                 written.append(f"decks/{deck_id}/{item['file']}")
     search = search_json(records)
     if search is None:
@@ -1146,7 +1149,7 @@ def main(out: Path = OUT, only: list | None = None) -> None:
     elif not (out / "decks" / "search.json").exists() or (out / "decks" / "search.json").read_text(encoding="utf-8") != search:
         (out / "decks" / "search.json").write_text(search, encoding="utf-8")  # LF becomes CRLF, as gen_decks.py writes it
         written.append("decks/search.json")
-    if copy_if_changed(IMG / "covers.webp", out / "decks" / "covers.webp"):
+    if HAVE_PICTURES and copy_if_changed(IMG / "covers.webp", out / "decks" / "covers.webp"):
         written.append("decks/covers.webp")
     names, done = preview.write_decks(out / "decks", records, index, BATCHES)
     wanted.update(names)
@@ -1169,6 +1172,8 @@ def main(out: Path = OUT, only: list | None = None) -> None:
               f"written {len(written)}, removed {len(removed)}{note}")
         return
     files = build_site.write_publish_map()
+    if not HAVE_PICTURES:
+        print("decks: no decks/img on this machine: the pictures were not copied; the published site keeps the ones it serves")
     print(f"decks: {len(records)} viewers, {count} files, {size:,} bytes under out/decks; "
           f"written {len(written)}, removed {len(removed)}; publish_files.json lists {len(files)} files{note}")
 

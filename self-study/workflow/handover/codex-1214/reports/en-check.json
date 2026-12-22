@@ -1,0 +1,158 @@
+{
+ "summary": "en:check is done. The progress file ends with \"complete\".\n\nI compared the English rewrites of 01-what-is-a-robot, 13-path-planning, 14-navigation and slam12 with each other and with every older EN folder. All 475 EN .py files were lined up token by token against their class originals, which gave 1777 Korean names. Of the 750 Korean names in the new folders, 160 have different English names somewhere in EN, and I read all of them. Most differ in meaning or role, and the stages had already documented those.\n\nSix names were the same meaning under two English names, so I renamed them with token-precise edits (18 files, 0 clashes, line numbers unchanged):\n- 13: next_cell became neighbor\n- 01: measured_position became measured_xy, and side_speed became lateral_speed\n- 14: true_pose became true_state; dist became distance in b04, extra/b04 and lab22a\n- slam12: out_dir became OUT_DIR\n\nA seventh rename, 13 distance_to_wall to dist_to_wall, I reverted within 7 minutes. The pot:read stage, running beside this one, calls scene.distance_to_wall on an EN/13 copy. Also, 13's function differs in role from the dist_to_wall arrays.\n\nI reran every script of the four folders against the class code (commit 5a0a40f, or the SLAM12 folder) in fresh scratch copies with RENV. The first batch ran right after the renames; b01, b08 and b09 ran again after the revert:\n- 01: 30 runs EQUAL\n- 13: 19 scripts EQUAL (b13 and b16 fail the same way on both sides)\n- 14: 37 runs EQUAL\n- slam12: 33 runs EQUAL; the npz is byte-identical, and compare_maps on the container map gives the same picture\n\nEvery English stdout and picture equals the saved one in outputs/. All 475 .py files carry the \"# English rewrite of\" header on line 1.\n\nGlossary merge: the four glossary-additions.md files went into EN/glossary.md (2211 to 3299 lines) as sections 13장, 14장, SLAM 12교시 and 1장, plus a closing section \"장 사이 점검 (2026-12-15)\". I fixed the renamed rows and the counts, then deleted the four additions files. 11-slam's file had already been merged, so I left it, along with those of 08, 09, 10 and 12.\n\nThe four folder READMEs now point to the glossary sections and each ends with a dated section \"점검 단계가 바꾼 것 (2026-12-15)\". EN/README.md now lists all 15 folders.\n\nNothing was committed.",
+ "names": {
+  "merged": [
+   "EN/13-path-planning/glossary-additions.md -> EN/glossary.md '## 13장 (13-path-planning)' (line 2215)",
+   "EN/14-navigation/glossary-additions.md -> '## 14장 (14-navigation)' (line 2585)",
+   "EN/slam12/glossary-additions.md -> '## SLAM 12교시 수업자료 (slam12)' (line 2920)",
+   "EN/01-what-is-a-robot/glossary-additions.md -> '## 1장 (01-what-is-a-robot)' (line 3064). It sits last because it compares its names with 13 and 14.",
+   "new '## 장 사이 점검 (2026-12-15)' (line 3278): the six renames and five names kept on purpose (박자, 벽까지, 기둥, 여유, 달리기)",
+   "a contents note after line 3 of glossary.md",
+   "EN/11-slam/glossary-additions.md: already merged (glossary.md lines 1719-1939 equal it), so not merged again and not deleted; 08, 09, 10, 12 also kept",
+   "the four merged additions files are deleted (they were never committed; scratch backups in W/before/<folder>/)"
+  ],
+  "changed": [
+   {
+    "korean": "다음 (13장)",
+    "from": "next_cell",
+    "to": "neighbor",
+    "why": "It is one neighbour cell, the same meaning 14's map_tools already names neighbor. Files: 13 grid_search.py, b04_bfs_wave.py, b09_navfn.py."
+   },
+   {
+    "korean": "잰_위치 (1장)",
+    "from": "measured_position",
+    "to": "measured_xy",
+    "why": "It is the measured (x, y) position. 5장 sensor_node used measured_xy for the same thing first, and the older name stays. Files: 01 avoidance_tools.py, b03, b04, b06, b11, b22."
+   },
+   {
+    "korean": "옆_속도 (1장)",
+    "from": "side_speed",
+    "to": "lateral_speed",
+    "why": "side_speed is a word-for-word rendering; lateral is the field's word, and 14 names 옆_속도들 lateral_speeds. File: 01 b19_repeat.py. The printed 'Side speed' label is unchanged."
+   },
+   {
+    "korean": "참 (14장)",
+    "from": "true_pose",
+    "to": "true_state",
+    "why": "It is the robot's one true (x, y, theta). The landmark line observe_landmark(true_state, landmark) is ch8 wheel_scene's line, and ch8 named it true_state first. Files: 14 b11_follow_estimate.py, extra/b11_follow_estimate.py, lab24a_odom_bias.py. The data keys 'true_poses' and 'true pose' are unchanged."
+   },
+   {
+    "korean": "거리 (14장, scalar distance to the goal)",
+    "from": "dist",
+    "to": "distance",
+    "why": "Same split as chapter 11: one value is distance, an array is dist. Files: 14 b04_go_to_goal.py, extra/b04_go_to_goal.py, lab22a_behind_goal.py. map_tools' array dist and the gain k_dist are unchanged."
+   },
+   {
+    "korean": "출력 (slam12, the ros/out folder path)",
+    "from": "out_dir",
+    "to": "OUT_DIR",
+    "why": "It is a module-level setting with the same meaning as ch6's figure folder OUT_DIR. Files: slam12/build-src/vol3/v3c11/ros/compare_maps.py, make_drive_log.py. In make_drive_log it sits under if __name__ == '__main__', which is module scope."
+   }
+  ],
+  "reverted": [
+   {
+    "korean": "벽까지 (13장, u_wall_scene function)",
+    "tried": "distance_to_wall -> dist_to_wall (13:33 KST)",
+    "kept": "distance_to_wall (reverted at 13:40; u_wall_scene, b01, b08 and potential_field are byte-equal to before)",
+    "why": "It is a function that returns (distance, outward vector), while 11, slam12 and 13's map_prep use dist_to_wall for a per-cell array, and en:13 had documented that split. Also, pot:read's robotics/ch13/potential/runs/class_code.py calls scene.distance_to_wall on the English folder, and that folder is outside this stage's scope."
+   }
+  ],
+  "kept_on_purpose": [
+   "박자: ch1 and ch12 use tick, ch5 first_node uses beat and count_beat. ch5's notes and page show beat.",
+   "WHEEL_BASE (ch8 wheel_scene, ch14 motion_tools and drive_scene): the term standard says wheel separation, but ch8/notes.md lines 70 and 1217 and the published ch8 page quote WHEEL_BASE.",
+   "기둥 -> pillar(s) (class MJCF names pillar{i}, file lab23c_dwa_pillar.py) vs ch8 posts (landmark posts)",
+   "여유 -> clearance (distance) and margin (collision padding, class file lab20a_margin.py); ch9's MARGIN is a scale factor",
+   "달리기 -> drive (wheel command list, as ch8) and run (one whole trial)",
+   "14 시험길 and 시험_경로 -> trial_path and TRIAL_PATH (a module named test_path would be collected by pytest)"
+  ]
+ },
+ "tests": [
+  {
+   "name": "Rerun 01-what-is-a-robot: 25 examples, box_scene and 4 option runs (b04 --slip 0.4, b04 --noise 0.1, b13 --gain 2, b23 --obstacle-y 0.6) against class 5a0a40f, RENV, fresh scratch copies",
+   "result": "30/30 EQUAL: exit codes and 299 printed numbers. English stdout equals outputs/ (29 files; box_scene prints nothing). All 5 pictures are byte-equal to outputs/; the gain-2 picture was checked by hand against control_period.gain2.png."
+  },
+  {
+   "name": "Rerun 13-path-planning: 19 scripts (plus the helper modules lab_planner and lab_scene, which the lab* pattern picked up)",
+   "result": "Exit codes equal: 17 exit 0; b13 and b16 exit 1 on both sides with the same RuntimeError, as en:13 found. Numbers equal (250 on the original side). The one flagged DIFF, b07, is the tool reading the 2 after '×' in '옥타일×2' but not after the x in 'octile x2'. Stdout equals outputs/. 8 pictures byte-equal to outputs/. After the revert, b01, b08 and b09 were rerun: EQUAL. lab_planner and lab_scene print nothing on both sides."
+  },
+  {
+   "name": "Rerun 14-navigation: 27 main files and 10 extra/",
+   "result": "37/37 EQUAL, 649 numbers. Stdout equals outputs/ for all 37. All 22 pictures drawn are byte-equal to the 13 saved ones. Original and English pictures differ by up to 16.4% of pixels from translated labels and legend width; blocked.png was looked at side by side: same data."
+  },
+  {
+   "name": "Rerun slam12 on the host: 17 v3c11 b*, c01-c11, 3 v3c08 b*, ros/make_drive_log, ros/compare_maps",
+   "result": "33/33 EQUAL, 788 numbers. Stdout equals outputs/. 12 pictures byte-equal. drive_log.npz is byte-identical to 주행기록.npz. compare_maps run on the saved container map (방지도.* names on the original side) gives map_comparison.png equal to outputs/. The container files were not changed, so they were not rerun."
+  },
+  {
+   "name": "Header line check",
+   "result": "475/475 EN .py start with '# English rewrite of'. All 26 .sh have it on line 1 or 2. Dockerfile.slam, slam_params.yaml, pyproject.toml and README.txt have it on line 1. uv.lock is copied as is."
+  },
+  {
+   "name": "Name alignment, tokenize and difflib over all 475 original/English pairs",
+   "result": "19447 name records; 1777 Korean names, 750 of them in the new folders, 160 with different English somewhere in EN, all read. Six renamed, one tried and reverted, the rest kept."
+  },
+  {
+   "name": "Glossary check of the four merged sections against the code",
+   "result": "No code name has the wrong English. Only data-string and notes-map rows are flagged, which is expected. The 80 (13) and 229 (slam12) 'missing' names belong to the shared helper copies and reused files, and all are in glossary.md with the same English (0 undocumented). 14 and 01 have 0 missing."
+  },
+  {
+   "name": "Page-builder view of glossary.md after the merge",
+   "result": "Sections 4장 to 12장 read from heading to next '## ', and the top rows before '## 4장', are identical before and after."
+  },
+  {
+   "name": "py_compile and ruff --ignore E501 (repo pyproject.toml) on the 18 changed .py, before vs after",
+   "result": "Compiles OK, and the ruff findings are the same set before and after in every file. The 5 __pycache__ folders py_compile created were removed."
+  },
+  {
+   "name": "grep for old names",
+   "result": "next_cell, measured_position (outside ch5's topic name), side_speed, out_dir, and true_pose/dist in the renamed 14 files: none left. dist_to_wall stays only as map_prep's array."
+  }
+ ],
+ "issues": [
+  "Open decision: ch5 first_node keeps 박자 -> beat and count_beat, while ch1 (ticks, tick) and ch12 (TickPID, DELAY_TICKS, ki_tick) use tick. It was left because ch5/notes.md and the ch5 page show beat, and they are outside EN.",
+  "Open decision: WHEEL_BASE (EN/08-kalman/wheel_scene.py, EN/14-navigation/motion_tools.py and drive_scene.py) is not the term standard's 'wheel separation' (hbkb/terms.md row 124, ROS wheel_separation). It was not renamed because ch8/notes.md lines 70 and 1217 and the published ch8 page quote WHEEL_BASE. A switch needs EN/08, EN/14, glossary.md rows 1099 and 2673 and the paragraph at 2915, ch8 notes, a ch8 page rebuild and the site.",
+  "From 13:33 to 13:40 KST, EN/13 had dist_to_wall in place of distance_to_wall. A copy of EN/13 that pot:read took in that window would fail on scene.distance_to_wall. EN/13 is back to the original bytes, and pot:read reported 'English copy same' at 13:40.",
+  "Comparison tool artifacts, all checked by hand: the b07 number regex (× vs x before 2); lab_planner and lab_scene run as scripts; the gain-2 picture compared with the default picture.",
+  "Known from en:13: b13_smooth.py and b16_fk_path.py stop with the same RuntimeError on both sides on this PC (arm_cspace check count rounding). outputs/*.patched.* hold the deck numbers from a one-line patched scratch copy.",
+  "Known from en:14: numbers come from MuJoCo 4.0.1. The learner's uncommitted uv.lock says 4.1.0; b14, b15, lab25a, lab25b and make_figures were not run on 4.1.0.",
+  "Known from en:slam12: the class run_mapping.sh does not return after saving the map unless run with set -m. The Docker image c1214/slam12:lyrical (4.52 GB) that en:slam12 built is still in WSL.",
+  "This stage's first four progress entries carried guessed times; they were corrected to the transcript times (13:21, 13:25, 13:30, 13:33 KST)."
+ ],
+ "notes_for_main": [
+  "Final names for pages:en and examples:en are in EN/glossary.md (C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/glossary.md): sections '## 13장 (13-path-planning)', '## 14장 (14-navigation)', '## SLAM 12교시 수업자료 (slam12)', '## 1장 (01-what-is-a-robot)', with the cross-chapter decisions in '## 장 사이 점검 (2026-12-15)'. The glossary-additions.md files of 01, 13, 14 and slam12 no longer exist.",
+  "Changed names: 13 다음 -> neighbor (grid_search, b04_bfs_wave, b09_navfn); 01 잰_위치 -> measured_xy (avoidance_tools, b03, b04, b06, b11, b22) and 옆_속도 -> lateral_speed (b19); 14 참 -> true_state (b11, extra/b11, lab24a) and 거리 -> distance in b04, extra/b04 and lab22a (map_tools keeps the array dist); slam12 출력 -> OUT_DIR (ros/compare_maps, ros/make_drive_log).",
+  "Unchanged names to use as they are: 13 벽까지 -> distance_to_wall (function; per-cell arrays are dist_to_wall); 13 potential names ATTRACTIVE_GAIN, REPULSIVE_GAIN, REPULSIVE_RANGE, SENSING_RANGE, potential, negative_gradient; 14 pillar, clearance, trial_path and TRIAL_PATH; 1장 tick and ticks; 5장 beat.",
+  "Renames were token-only, so line numbers did not change. The ch13 notes-to-English line map in glossary.md '노트와 페이지가 쓰는 한국어 이름 (13장)' stays valid. The DWA files the dwa page quotes (dynamic_window, motion_tools, tracking_tools, b09, b10, lab23c) were not touched, so 14 README 'DWA 그림 풀이가 쓰는 이름' stays valid.",
+  "robotics/ch13/potential/runs/class_code.py (pot:read) maps distance_to_wall and the GAIN names, which match EN/13 now.",
+  "Needs the main session's or the learner's decision: WHEEL_BASE vs WHEEL_SEPARATION (ch8 and ch14), and ch5 beat vs tick. Both are described in issues and in glossary.md.",
+  "Uncommitted by this stage: EN/glossary.md (+1088 lines), EN/README.md (index of all 15 folders), the README.md of 01, 13, 14 and slam12 (new dated section), and the 18 renamed .py. Scratch backups are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/en-check/before/, and the tools and run records in .../en-check/tools and .../en-check/runs.",
+  "Cleanup to decide: the Docker image c1214/slam12:lyrical (4.52 GB) left by en:slam12 in WSL."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/glossary.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/13-path-planning/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/slam12/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/13-path-planning/b04_bfs_wave.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/13-path-planning/b09_navfn.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/13-path-planning/grid_search.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/avoidance_tools.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/b03_closed_loop.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/b04_slip_noise.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/b06_loop_class.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/b11_sensor_bias.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/b22_sense_obstacle.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/01-what-is-a-robot/b19_repeat.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/b11_follow_estimate.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/extra/b11_follow_estimate.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/lab24a_odom_bias.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/b04_go_to_goal.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/extra/b04_go_to_goal.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/14-navigation/lab22a_behind_goal.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/slam12/build-src/vol3/v3c11/ros/compare_maps.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/en/slam12/build-src/vol3/v3c11/ros/make_drive_log.py",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/en-check.md"
+ ]
+}

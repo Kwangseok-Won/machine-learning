@@ -31,6 +31,7 @@ Refresh study destinations in the existing export without the course PDFs: pytho
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -41,12 +42,29 @@ from urllib.parse import quote
 HERE = Path(__file__).resolve().parent
 ROBOTICS = HERE.parent
 SELF_STUDY = ROBOTICS.parent
-DOCS = Path("C:/opt/sesac/robotics/docs")
+# This machine's copies of the two repositories (read only). A machine other than the learner's PC (a cloud session)
+# names its own with ROBOTICS_DIR and EXERCISE_DIR, or has them beside this repository (/home/user/robotics). What the
+# index shows keeps the PC's paths (PC_ROOTS), because the learner reads it there.
+def _repo_dir(env: str, pc: str, names: tuple[str, ...]) -> Path:
+    if os.environ.get(env):
+        return Path(os.environ[env])
+    if not Path(pc).exists():
+        for name in names:
+            beside = SELF_STUDY.parent.parent / name
+            if beside.exists():
+                return beside
+    return Path(pc)
+
+
+ROBOTICS_DIR = _repo_dir("ROBOTICS_DIR", "C:/opt/sesac/robotics", ("robotics",))
+EXERCISE_DIR = _repo_dir("EXERCISE_DIR", "C:/opt/sesac/exercise", ("sesac", "exercise"))
+PC_ROOTS = {"robotics": "C:\\opt\\sesac\\robotics\\docs", "exercise": "C:\\opt\\sesac\\exercise\\docs"}
+DOCS = ROBOTICS_DIR / "docs"
 # Where the deck PDFs live (read only). A deck names its folder with "root" (default "robotics", the course
 # repository's docs folder, which must hold exactly the decks of that root plus EXCLUDED_PDFS). Since 2026-12-08 the
 # Python course PDFs of the learner's exercise repository are decks too (root "exercise"); that folder holds other
 # files as well (notebooks, third-party chapters), so only the PDFs that DECKS names are read there.
-ROOTS = {"robotics": DOCS, "exercise": Path("C:/opt/sesac/exercise/docs")}
+ROOTS = {"robotics": DOCS, "exercise": EXERCISE_DIR / "docs"}
 COURSE_SRC = "C:\\opt\\sesac\\robotics\\src"
 EN_DIR = "C:\\opt\\sesac\\machine-learning-self-study\\self-study\\robotics\\en"
 BOOK = "https://github.com/playideas/python-book"
@@ -60,7 +78,7 @@ UPDATED = "2026-12-15"
 LAST_CLASS_DAY = "2026-12-11"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
-LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-11-25.zip")
+LAB_ZIP = ROBOTICS_DIR / "mujoco_webasm" / "강의코드실험실-사본-전체-2026-11-25.zip"
 # Since 2026-12-02 14:35 (commit 126f04c of the course repository) that zip is no longer in the folder: the learner
 # replaced it with a new copy of the classroom lab, taken on 2026-12-02 (LAB_ZIP_NEW). The lab blocks of the study
 # pages (R/lab) and the lab section of this index are still made from the 2026-11-25 copy, so lab_zip_bytes() reads
@@ -68,7 +86,7 @@ LAB_ZIP = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본
 # the path of the zip that is in the folder and says in one line (lab["zip_note"]) that the list is the older copy.
 # When R/lab is made again from the new zip, point LAB_ZIP at it and drop LAB_ZIP_NEW and the note.
 LAB_ZIP_COMMIT = "5042734beb0eb956680feb8c0ee1c28e7e3793e5"
-LAB_ZIP_NEW = Path("C:/opt/sesac/robotics/mujoco_webasm/강의코드실험실-사본-전체-2026-12-02.zip")
+LAB_ZIP_NEW = ROBOTICS_DIR / "mujoco_webasm" / "강의코드실험실-사본-전체-2026-12-02.zip"
 LAB_ZIP_NOTE = ("2026-12-02부터 이 폴더에는 그날 다시 받은 사본의 zip이 있습니다. 여는 방법은 같습니다. "
                 "아래 예제 목록과 자습 페이지의 실험실 블록은 2026-11-25 사본에서 만든 것입니다.")
 LAB_LOCAL = "http://localhost:8000/"
@@ -120,6 +138,16 @@ EXCLUDED_PDFS = [
     "현장으로-3일차.pdf",
     "현장으로-4일차.pdf",
     "학습과 현장 1일차_참고용(일부 오류 있음).pdf",
+    # 2026-12-22 (main session, before the hand-over of codex-1214 to a cloud session), for now: five PDFs saved in
+    # DOCS between 2026-12-16 and 2026-12-22. The learner's messages and commits of the course repository say what was
+    # taught: 2026-12-17 "MPC/LQR - project-day10" (commit ac01e7b), and 2026-12-21 in the morning the deck
+    # "학습과 현장 2일차 (6~10차시).pdf" (165 pages, book chapter 16) from page 45 to the end. They wait here like the
+    # eleven above until the learner says what they become; the run after codex-1214 enters them.
+    "학습과 현장 2일차 (6~10차시).pdf",
+    "학습과 현장 3일차_Simple.pdf",
+    "학습과현장-1일차_261216_4차시이후.pdf",
+    "학습과현장-2일차_261217_1.pdf",
+    "팀프로젝트 10일차 모듈 구현.pdf",
 ]
 
 # The note of the decks team7, team8 and team9 (see the comment in front of team7 in DECKS). The instructor's remark
@@ -1203,6 +1231,20 @@ def fail(message: str) -> None:
     sys.exit("gen_data.py: " + message)
 
 
+# Decks whose PDF this machine does not have (a cloud clone lacks the PDFs that the course repository does not track,
+# and the learner may move one). Their records in SP/decks/data, made from the PDF, stand in for it.
+MISSING_PDFS: list[str] = []
+
+
+def record_stands_in(deck: dict) -> bool:
+    """Whether SP/decks/data has this deck's record, made from a PDF of the same name and page count."""
+    path = DECKS_DATA / f"{deck['id']}.json"
+    if not path.exists():
+        return False
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return record.get("file") == deck["file"] and record.get("page_count") == deck["pages"]
+
+
 _LAB_ZIP_BYTES: list[bytes] = []
 
 
@@ -1261,7 +1303,10 @@ def deck_pdf(deck: dict) -> Path:
 def check_deck(deck: dict) -> None:
     pdf = deck_pdf(deck)
     if not pdf.exists():
-        fail(f"deck not found: {pdf}")
+        if not record_stands_in(deck):
+            fail(f"deck not found: {pdf}, and no matching record in {DECKS_DATA}")
+        MISSING_PDFS.append(deck["file"])
+        return
     pages = pdf_pages(pdf)
     if len(pages) != deck["pages"]:
         fail(f"{deck['file']}: {len(pages)} pages, expected {deck['pages']}")
@@ -1464,10 +1509,15 @@ def check_folder() -> None:
     twice = sorted(set(listed) & set(EXCLUDED_PDFS))
     if twice:
         fail(f"in DECKS and in EXCLUDED_PDFS at once: {twice}")
-    on_disk = sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS)
-    if on_disk != listed:
-        fail("the PDFs in DOCS and DECKS differ; add a new deck to DECKS (or, with its reason, to EXCLUDED_PDFS): "
-             f"{sorted(set(on_disk) ^ set(listed))}")
+    on_disk = {p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS}
+    new = sorted(on_disk - set(listed))
+    if new:
+        fail("a PDF in DOCS is in neither list; add a new deck to DECKS (or, with its reason, to EXCLUDED_PDFS): "
+             f"{new}")
+    gone = sorted(d["file"] for d in DECKS if d.get("root", "robotics") == "robotics"
+                  and d["file"] not in on_disk and not record_stands_in(d))
+    if gone:
+        fail(f"PDFs of DECKS are neither in DOCS nor recorded in {DECKS_DATA}: {gone}")
 
 
 def check_sources() -> None:
@@ -1476,7 +1526,9 @@ def check_sources() -> None:
     check_folder()
     for name in ("수업1일차.md", "1일차-실습코드.zip", SUMMARY_FILE):
         if not (DOCS / name).exists():
-            fail(f"missing in docs: {name}")
+            if ROBOTICS_DIR == Path("C:/opt/sesac/robotics"):
+                fail(f"missing in docs: {name}")
+            print(f"gen_data.py: {name} is not in this copy of the course repository; the index names the PC's")
 
 
 def link_lab(lab: dict, decks: dict) -> dict:
@@ -1575,7 +1627,7 @@ def build_decks(pages: dict, labs: dict, used: dict) -> list:
         item["text_only"] = bool(deck.get("text_only"))
         # The deck's word for one class period (UNIT): the pages write "3교시" for a deck that counts 교시.
         item["unit"] = deck.get("unit", UNIT)
-        item["path"] = str(deck_pdf(deck)).replace("/", "\\")
+        item["path"] = PC_ROOTS[item["root"]] + "\\" + deck["file"]
         dates = {d.split()[0] for key, values in used.items() if key[0] == deck["id"] for d in values}
         item["dates"] = sorted(dates, key=lambda d: [int(x) for x in d.split("/")])
         item["sessions"] = []
@@ -1603,7 +1655,8 @@ def slide_viewer(deck: dict) -> dict | None:
         return None
     record = json.loads(record_path.read_text(encoding="utf-8"))
     pdf = deck_pdf(deck)
-    if record.get("sha256") != hashlib.sha256(pdf.read_bytes()).hexdigest() or record["page_count"] != deck["pages"]:
+    if (record["page_count"] != deck["pages"]
+            or (pdf.exists() and record.get("sha256") != hashlib.sha256(pdf.read_bytes()).hexdigest())):
         fail(f"{deck['file']}: the rendered slides in {DECKS_DATA} are from another file; run gen_decks.py")
     covers_path = DECKS_DATA / "covers.json"
     cover = None
@@ -1678,7 +1731,7 @@ def main() -> None:
     extras = []
     for kind, key, text in EXTRAS:
         if kind == "file":
-            extras.append({"kind": "file", "name": key, "text": text, "path": str(DOCS / key).replace("/", "\\")})
+            extras.append({"kind": "file", "name": key, "text": text, "path": PC_ROOTS["robotics"] + "\\" + key})
         else:
             extras.append({"kind": "page", "page": key})
 
@@ -1686,8 +1739,8 @@ def main() -> None:
         # "today" keeps its old key name because ../../guide/gen_robotics.py and check_robotics.py read it.
         # Its value is the last class day the index covers, not the day the page is read.
         "updated": UPDATED, "today": LAST_CLASS_DAY, "summary_file": SUMMARY_FILE,
-        "docs": str(DOCS).replace("/", "\\"), "weekend": list(WEEKEND),
-        "roots": {key: str(folder).replace("/", "\\") for key, folder in ROOTS.items()},
+        "docs": PC_ROOTS["robotics"], "weekend": list(WEEKEND),
+        "roots": dict(PC_ROOTS),
         "gaps": [{"before": date, "text": text} for date, text in GAPS],
         "courses": COURSES, "pages": pages, "days": days, "decks": out_decks, "chapters": chapters,
         "lab": lab, "extras": extras,
@@ -1696,6 +1749,9 @@ def main() -> None:
     published = sorted(k for k, v in pages.items() if v["published"])
     examples = sum(c["present"] for c in lab["chapters"])
     on_pages = sum(c["shown"] for c in lab["chapters"])
+    if MISSING_PDFS:
+        print(f"gen_data.py: {len(MISSING_PDFS)} deck PDFs are not on this machine; their records in decks/data stand in: "
+              + ", ".join(MISSING_PDFS))
     print(f"OK: {len(out_decks)} decks, {len(days)} class days, {len(chapters)} chapters, {examples} lab examples "
           f"({on_pages} shown on site pages), pages published: {', '.join(published)}")
 

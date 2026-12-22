@@ -1,0 +1,106 @@
+{
+ "summary": "ch13:fig 완료 (2026-12-15 16:34, Opus 5.5). plan.json의 ch13:fig 항목 열 개를 모두 만들었습니다. 새 그림 쌍 다섯: sampling, smooth, fkpath, armpot(조건 충족: potential/draft.md A5가 MR 10.6.3을 씀), cspace3. 기존 쌍 다섯에 조작과 데이터를 더했습니다: cspace는 교안 20쪽 자세 넷, bfs는 36쪽 벽 구멍, potential은 출발점, 세기, 주기, navfn은 어디서나 내리막, arm3는 곧게 잇기, 여유 0/60mm, kp 200. 키트의 그림은 일곱에서 열둘이 되었습니다. 기존 필드의 값과 기존 평면 그림 다섯은 그대로이고, 새 키만 더했습니다. 확인한 숫자: 교안 path 20, 24, 36, 44, 45, 47, 51, 52, 55, 61, 67, 77, 79, 81쪽과 path2 128쪽을 새 검사 check_deck_numbers.py가 봅니다(108항목 통과). 실습 실행은 수업 스크립트 lab20a_margin.py와 lab20b_kp.py를 각자의 프로세스로 돌린 출력과 줄마다 같습니다. 검사 결과: test_fig3d.js 1371항목 통과. headless Edge(SwiftShader)는 열두 그림 모두 1280px과 400px, 밝은 테마와 어두운 테마에서 통과했습니다. 움직임 줄이기 검사도 모든 그림에 대해 통과했습니다. 기록은 robotics/ch13/interactive/BUILD-fig.md에 한국어로 썼습니다. 항목마다 파일, 데이터 키, 견준 숫자, 다시 쓴 것, 페이지 조각(div와 FIG_PAIRS 묶음), 제안 캡션이 있습니다. 커밋과 게시는 하지 않았습니다.",
+ "changed": {
+  "new": [
+   "self-study/robotics/ch13/figures/data/sampling.json",
+   "self-study/robotics/ch13/figures/data/smooth.json",
+   "self-study/robotics/ch13/figures/data/armpot.json",
+   "self-study/robotics/ch13/figures/data/cspace3.json",
+   "self-study/robotics/ch13/figures/img/sampling.png",
+   "self-study/robotics/ch13/figures/img/smooth.png",
+   "self-study/robotics/ch13/figures/img/fkpath.png",
+   "self-study/robotics/ch13/figures/img/armpot.png",
+   "self-study/robotics/ch13/figures/img/cspace3.png",
+   "self-study/robotics/ch13/figures/check_deck_numbers.py",
+   "self-study/robotics/ch13/interactive/BUILD-fig.md"
+  ],
+  "changed": [
+   "self-study/robotics/ch13/figures/gen_figures.py",
+   "self-study/robotics/ch13/figures/data/cspace.json (probe_poses added)",
+   "self-study/robotics/ch13/figures/data/bfs.json (map, hole added)",
+   "self-study/robotics/ch13/figures/data/potential.json (explore added)",
+   "self-study/robotics/ch13/figures/data/navfn.json (grid.rem_f64, grid.passable_bits, descents, potential added; 16 KB to 70 KB)",
+   "self-study/robotics/ch13/figures/data/arm3.json (runs straight, margin0, margin60, kp200 and kv, lag_example, deck_lag, lab_files, lab_deck_pages added; 64 KB to 249 KB; arm3.png unchanged)",
+   "self-study/fig3d/fig3d.js",
+   "self-study/fig3d/test_fig3d.js",
+   "self-study/fig3d/demo.html",
+   "self-study/fig3d/README.md",
+   "self-study/fig3d/check/check_fig3d.js",
+   "self-study/workflow/progress/codex-1214/ch13-fig.md"
+  ]
+ },
+ "counts": {
+  "plan_items_built": 10,
+  "plan_items_total": 10,
+  "new_pairs": 5,
+  "extended_pairs": 5,
+  "views_in_kit": 12,
+  "test_fig3d_checks": 1371,
+  "deck_number_checks": 108,
+  "cspace3_poses": 256749,
+  "cspace3_blocked_30mm": 65071,
+  "cspace3_touch_0mm": 41857,
+  "new_data_kib": 409,
+  "arm3_json_growth_kib": 185
+ },
+ "tests": [
+  {
+   "name": "node fig3d/test_fig3d.js",
+   "result": "1371 checks, 0 failed, ALL CHECKS PASSED (final data)"
+  },
+  {
+   "name": "robotics/ch13/figures/check_deck_numbers.py ../../..",
+   "result": "108 checks, 0 failed; OK: deck path pages 20, 24, 36, 44, 45, 47, 51, 52, 55, 61, 67, 77, 79, 81 and path2 page 128"
+  },
+  {
+   "name": "check_fig3d.js (scratch copy, ports 11400-11499) demo.html, all 12 views, 1280+400 px, light+dark (edgeF)",
+   "result": "ALL CHECKS PASSED, exit 0; 15 cdn files, 0 other origins, no console errors or warnings"
+  },
+  {
+   "name": "check_fig3d.js after the radio-name change: potential, sampling, smooth, fkpath, arm3, cspace3, 1280+400, light+dark (edgeG)",
+   "result": "ALL CHECKS PASSED, exit 0"
+  },
+  {
+   "name": "check_fig3d.js --reduced, 400 px dark",
+   "result": "passed for the 10 views of 15:20, then separately for armpot (edge10), arm3 with labs (edge13), cspace3 (edge16)"
+  },
+  {
+   "name": "check_fig3d.js per new view: armpot (edge9), arm3 (edge11, edge12), cspace3 (edge14, edge15), 1280+400, light+dark",
+   "result": "ALL CHECKS PASSED"
+  },
+  {
+   "name": "scratch twin_check.js (two sampling views, one with data-mode=seeds, and two potential views on one page)",
+   "result": "16 checks, 0 failed"
+  },
+  {
+   "name": "gen_figures.py internal asserts (class RRT replay, lab20a/lab20b stdout line by line, margin 30 = b20 planned, kp 50 = planned, b18 printed lines, planar vs MuJoCo: no side flips)",
+   "result": "OK (last line OK in every run)"
+  },
+  {
+   "name": "ruff check --ignore E501 gen_figures.py, check_deck_numbers.py",
+   "result": "All checks passed"
+  },
+  {
+   "name": "screenshot sheets read",
+   "result": "read for every view at 1280 and 400; fixed two label overlaps (15:06), the cspace3 blob hiding paths, and the cspace3.png goal label on the blob"
+  }
+ ],
+ "issues": [
+  "Incident at 14:48: a patch script of this stage opened gen_figures.py with an invalid newline argument and truncated it to 0 bytes. It was recovered at 14:52 without git checkout or reset. The HEAD version was taken into scratch with git show, every recorded patch was replayed in order, and then the fixed patch was applied. A full regeneration at 14:59 gave existing fields and pictures identical to the copies saved earlier. BUILD-fig.md and the progress file record this.",
+  "The first two times in the progress file (14:35, 14:55) were estimates about 20 minutes ahead of the clock. The 14:44 entry corrects them.",
+  "arm3.json grew by 185 KiB, not the plan's estimate of 80 KB. Most of the growth is the margin-60 tree (2,749 nodes) and the frames of four more runs. The total is 249 KiB, under the kit's 300 KB limit.",
+  "cspace3: grid.seconds, grid.per_check_us and the caption sentence that states them change on every run (3.6 to 4.7 s and 14 to 18 us on a quiet CPU; 7.7 s with Edge running). Everything else is byte-identical between runs.",
+  "Known deck differences, explained in BUILD-fig.md: deck page 79 gives 12219 collision checks against 12231 here (the same b20 difference as in ch13/STATE.md; cause not found). path2 page 128 prints 66% and 17~82% for 66.5% and 81.5%, which is Python's round-half-to-even. Deck page 47 assumes 1 us per cell, while the class checker measures 14 to 18 us per pose.",
+  "Two kit fixes beyond the plan. First, radio groups are now named per mounted view (entry.uid). Before this, PotentialView's group was named 'period', so two views of one kind on a page (a deck viewer) could switch off each other's radios. Second, the sampling view reads data-mode, which the plan asks for at path page 52."
+ ],
+ "notes_for_main": [
+  "Nothing was committed or published.",
+  "ch13:write: the pair fkpath reads data/smooth.json. page/build.py figure_pair() and copy_assets() assume data/<key>.json, so add a small map such as DATA_OF = {'fkpath': 'smooth'} and use it in three places: the file check, data-src, and the copy. BUILD-fig.md gives ready FIG_PAIRS tuples (alt, cap2d, fallback, stack=False) and proposed captions for the five new pairs. For the five extended pairs it gives sentences to add to their captions.",
+  "ch13:write: the scratch class code was the course repository's HEAD 84266b6, and all 36 files of src/13-path-planning are byte-identical to HEAD. The page's CLASS_COMMIT 9617b9d lacks lab20a_margin.py and lab20b_kp.py, which were added in 4b53140 on 2026-12-08. Raise CLASS_COMMIT if the page quotes their code.",
+  "site:join: deck viewer connections are in plan.json 'viewer': sampling at path page 51, with data-mode=\"seeds\" at page 52; smooth at 61; fkpath at 67 and 68; potential at 44 and 46; navfn at 45; cspace3 at 77; arm3 at 80; bfs at 24; cspace at 17. armpot is not placed in the deck viewer. Two views of one kind on one page now work; the second registers as <key>-2.",
+  "The kit checker fig3d/check/check_fig3d.js keeps the kit's port line (9850-9949). It gained per-view blocks and the options --reduced, --widths, --themes and --views. Its git diff is +369/-1; the one changed line also honours --reduced in the reduced-motion media emulation. Run it alone, not beside check_site.js.",
+  "New repository tool: robotics/ch13/figures/check_deck_numbers.py. Run it from that folder as `$PY -X utf8 check_deck_numbers.py ../../..`; its last line starts with OK. It reads decks/data/path.json and path2.json.",
+  "Scratch (not needed later): C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/ch13-fig holds the screenshots edge8 to edgeG, the sheets in look/, tools/twin_check.js and the generator outputs out3 to out6.",
+  "The real-viewer check (logged-in browser, NoScript per frame, phone touch) is still open until the pairs are in the site."
+ ]
+}

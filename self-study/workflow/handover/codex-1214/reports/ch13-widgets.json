@@ -1,0 +1,117 @@
+{
+ "summary": "Stage ch13:widgets is finished. It built the five 2D exercises of plan.json in plain ES modules with no build step: forces (order 4), search (7), trapezoid (9), timing (11) and rule (13). They live in robotics/ch13/widgets/ along with their data, tests, README.md and a checker. The build record is robotics/ch13/interactive/BUILD-widgets.md (Korean).\n\nAll calculation is in models.js, which ports the class code of src/13-path-planning (course HEAD 84266b6) in the same operation order. Against runs of that code from scratch copies:\n- Integer results and the rule robot's paths match bit for bit: cells expanded, pop order, paths, steps, vertex counts.\n- All 1024 rows of the potential field match bit for bit.\n- Trapezoid and timing values match within 1e-15 to 1e-10.\n- Printed output lines match the English rewrite's outputs and the lab copy's saved runs.\n- The deck numbers match on path pages 9, 14, 31, 33, 34, 41, 42, 44, 63 and 64, and path2 pages 95, 101 and 109.\n\nTwo known differences from the deck are recorded and shown on the page:\n- timing: the deck's numbers come only from a copy of arm_cspace.py with one line patched (- 1e-9). The class code as it stands gives 40/24/5/5 vertices and 24.086 s on this computer. The exercise offers both runs.\n- search: the deck's map has one more passable cell (22187 against 22186). So BFS and Dijkstra on b05 and the b07 overestimate counts are each one higher in the deck. Why the map differs is still unknown.\n\nEach exercise has numbered Korean steps and is fully keyboard operable with labelled inputs. Nothing loads before the reader comes within about 600 px. The drawings are made in CSS pixels at the container width, so text stays 11 px at 400 px. They follow light and dark themes and respect reduced motion.\n\nnode test_widgets.js: 8365 checks, ALL CHECKS PASSED. The headless Edge check at 1280 and 400 px, light and dark, plus reduced motion: ALL CHECKS PASSED. I read the screenshots and fixed what they showed: text too small, the timing table overflowing at 400 px, a label overlap in forces, and touch blocking page scroll.\n\nThe lab kit was not touched. The lab copy supplied only default values and saved run outputs; the sha256 of every file used is recorded.",
+ "changed": {
+  "new": [
+   "self-study/robotics/ch13/widgets/README.md",
+   "self-study/robotics/ch13/widgets/package.json",
+   "self-study/robotics/ch13/widgets/loader.js",
+   "self-study/robotics/ch13/widgets/ui.js",
+   "self-study/robotics/ch13/widgets/models.js",
+   "self-study/robotics/ch13/widgets/rule.js",
+   "self-study/robotics/ch13/widgets/forces.js",
+   "self-study/robotics/ch13/widgets/search.js",
+   "self-study/robotics/ch13/widgets/trapezoid.js",
+   "self-study/robotics/ch13/widgets/timing.js",
+   "self-study/robotics/ch13/widgets/places.json",
+   "self-study/robotics/ch13/widgets/gen_data.py",
+   "self-study/robotics/ch13/widgets/test_widgets.js",
+   "self-study/robotics/ch13/widgets/check/check_widgets.js",
+   "self-study/robotics/ch13/widgets/check/make_places.js",
+   "self-study/robotics/ch13/widgets/check/places_html.js",
+   "self-study/robotics/ch13/widgets/data/search_map.json",
+   "self-study/robotics/ch13/widgets/data/timing.json",
+   "self-study/robotics/ch13/widgets/data/ref_scene.json",
+   "self-study/robotics/ch13/widgets/data/ref_rule.json",
+   "self-study/robotics/ch13/widgets/data/ref_potential.json",
+   "self-study/robotics/ch13/widgets/data/ref_search.json",
+   "self-study/robotics/ch13/widgets/data/ref_trapezoid.json",
+   "self-study/robotics/ch13/widgets/data/ref_timing.json",
+   "self-study/robotics/ch13/widgets/data/labcopy.json",
+   "self-study/robotics/ch13/interactive/BUILD-widgets.md"
+  ],
+  "changed": [],
+  "progress": "self-study/workflow/progress/codex-1214/ch13-widgets.md (last line: complete)"
+ },
+ "counts": {
+  "widgets": 5,
+  "runtime_files": 10,
+  "runtime_bytes": 138424,
+  "data_files": 9,
+  "test_checks": 8365,
+  "test_groups": {
+   "constants": 18,
+   "rule": 230,
+   "potential": 4173,
+   "grid_search": 248,
+   "trapezoid": 2805,
+   "timing": 739,
+   "lab_copy": 22,
+   "number_format": 5,
+   "step_numbers": 34,
+   "places_and_modules": 91
+  },
+  "class_runs_compared": {
+   "rule_runs": 12,
+   "decide_probes": 133,
+   "potential_rows_bit_exact": "1024 of 1024",
+   "search_runs": 24,
+   "trapezoid_grid_cases": 128,
+   "timing_runs": "2 runs x 4 attempts"
+  },
+  "edge_configurations": 4,
+  "screenshots_read": 14,
+  "lab_items_changed": 0
+ },
+ "tests": [
+  {
+   "name": "node test_widgets.js (robotics/ch13/widgets)",
+   "result": "8365 checks, 0 failed, ALL CHECKS PASSED"
+  },
+  {
+   "name": "node check/check_widgets.js <scratch>/edge6 (headless Edge, ports 11600-11699): desktop 1280 and phone 400, light and dark, reduced motion",
+   "result": "ALL CHECKS PASSED. Checked in every configuration: nothing loaded before scrolling, all 5 mounted, no console or formula errors, no horizontal scroll or wide elements, no unlabelled inputs, no SVG text under 10 px, pointer press moves the rule start to (-0.15, 1.95), keyboard moves forces P and the search probe, button readouts as expected. Reduced motion: rule 600, search done, timing 1000."
+  },
+  {
+   "name": "screenshots read (edge2 to edge6)",
+   "result": "Desktop light: all five. Desktop dark: timing. Phone: rule, forces, trapezoid, search, timing, plus the cropped timing table. Phone dark: search. Fixed what they showed, then reran."
+  },
+  {
+   "name": "node --check on every module and checker",
+   "result": "OK"
+  },
+  {
+   "name": "ruff check --ignore E501 gen_data.py",
+   "result": "All checks passed!"
+  },
+  {
+   "name": "gen_data.py with the scratch environment (Python 3.14.10, numpy 2.5.5) on scratch copies of src/13-path-planning at HEAD 84266b6",
+   "result": "Wrote 9 data files and printed OK (13.8 s)"
+  }
+ ],
+ "issues": [
+  "Deck versus class code: the deck's lab19b numbers (35/10/4/4 vertices, 21.086/8.959/6.453/6.453 s) come only from a copy of arm_cspace.py (팔공간.py) whose check-point count line has '- 1e-9' added. The class code as it stands gives 40/24/5/5 vertices and 24.086/16.626/8.294/8.294 s on this computer. The timing exercise defaults to the deck's run and can switch to this computer's run.",
+  "The deck's map has one more free cell and one more passable cell (path page 14: 26929 and 22187; this map: 26928 and 22186). So on path 31 the b05 BFS and Dijkstra counts (20998, 20994) and on path 33 the b07 counts (22177, 21244) are each one higher than the class code gives here. The search steps and the table note say so. Why the map differs is still unknown (ch13/STATE.md).",
+  "Not checkable headless: whether the exercises mount inside the real claude.ai viewer. They use same-origin dynamic import() and fetch, the same as fig3d, which drew there. Dragging the scene points with touch on a real phone is also untested; a pointer press was tested.",
+  "places.json anchors s16-2, s17-3 to s17-7, s18-2, s19-3 and s19-4 come from plan.json. ch13:write must confirm they exist in the page it writes."
+ ],
+ "notes_for_main": [
+  "No commits and nothing published. All new files are untracked under self-study/robotics/ch13/widgets/, plus self-study/robotics/ch13/interactive/BUILD-widgets.md. The main session commits.",
+  "Steps for ch13:write (full detail in BUILD-widgets.md, section '페이지에 넣는 법'):\n(1) Put <script type=\"module\" src=\"widgets/loader.js\"></script> once before </body>.\n(2) In page/build.py, allow 'widgets/loader.js' in the script source check, which now allows only fig3d.js, cdnjs and jsdelivr.\n(3) In copy_assets(), copy the 10 runtime_files listed in places.json into page/widgets/ (keeping data/ inside), not into page/data/, whose non-figure files copy_assets deletes. List them in publish_files.json as widgets/<file>; the site serves them as ch13/widgets/... and all paths are relative to import.meta.url.\n(4) Insert each widgets[].html from places.json into its section, and add a link to #w-forces from s16-2 and to #w-search from s17-3, s17-4, s17-6 and s17-7.\n(5) The page style must keep the ch12 widget classes and colour variables listed there.",
+  "After changing step text in places.json, run 'node check/make_places.js'. test_widgets.js fails if the html differs from the rendered fields.",
+  "widgets/data/ref_potential.json is the shared reference for the potential view of fig3d (ch13:fig). It holds U, -grad U, wall distance and normal for 4 gain sets x 256 points, the stops, and the y = 1 force table. This stage did not touch fig3d/ or ch13/figures/.",
+  "No LAB changes: plan.json takes none of these items into robotics/lab/. From the lab copy, only parameter defaults and saved run outputs were used, recorded in data/labcopy.json with sha256. Lab copy hashes, working tree: zip d44c769e... and html 5e746ccd.... At HEAD: zip a066a312... and html 781262a4.... The reused structure from decks/interactive/MoreScenes.jsx drive() is recorded with its sha256.",
+  "Edge checker: node check/check_widgets.js <empty scratch dir>. It uses debugging ports 11600-11649 and HTTP ports 11650-11699, a profile in the scratch folder, the ch12 style.css, and MathJax 3.2.2 tex-svg from cdnjs. Do not run it beside another Edge checker with overlapping ports.",
+  "Scratch environment used: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/envs/rob1214 (Python 3.14.10, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, mujoco 4.0.1).",
+  "Learner-facing text follows the style rules (test_widgets.js checks the modules and places.json). The English terms in parentheses follow hbkb/terms.md: path planning, heuristic, octile, Manhattan, weighted A*, Dijkstra. Code is English; Korean appears only as class-code names used as data (gen_data.py CLASS_NAMES, the lab copy parameter names in the test)."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/README.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/interactive/BUILD-widgets.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/places.json",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/loader.js",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/models.js",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/test_widgets.js",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/check/check_widgets.js",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/widgets/gen_data.py"
+ ]
+}

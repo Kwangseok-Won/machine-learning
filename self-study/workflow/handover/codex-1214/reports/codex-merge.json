@@ -1,0 +1,185 @@
+{
+ "summary": "Stage codex:merge is complete (progress file ends with \"complete\"). Codex's commit e0f6159 (origin/main 1fee2fc, parent c6dbf42; 73 files) is merged into self-study/handoff with the site as it stands after version 45, everything it touches is rebuilt, and every test and browser check of this stage passes. Nothing was committed or published.\n\nWhat happened: the patch (39 files without HANDOFF.md and site/out) was applied once on 2026-12-14 with git apply --3way; 29 files applied cleanly, 10 conflicted and were resolved (built files: this branch's side, then rebuilt; sources: both sides kept). Today (2026-12-15) I verified the checkpoint tree, then fixed in code what the checks found where the two sides meet:\n1. Codex drew its \"3D\" mark over the strip thumbnails, which broke this branch's pixel check (8 failures on 2026-12-14, e.g. mujoco p17 11.25 against the limit 10). The mark now sits under the picture at the right end of the number row (decks_site.py STRIP_CSS); the check is unchanged and the worst thumbnail is now 5.66.\n2. The 3-way merge had put the glossary between ch7 and ch8 in site/pages.json, so the bar's \"next\" went from chapter 7 to the glossary. It now heads its own group (참고 자료); test_site.py got two checks (groups stand together; prev/next/up of every bar) that fail on the old order.\n3. Three page summaries that Codex had rewritten against the term standard (day2, ch6, ch7) are back to this branch's wording; linalg keeps Codex's.\n4. CODEX/inventory.py is pinned to the class commit 5a0a40f, because the course repository went on to 84266b6 at 10:26 today and one example then mapped to a chapter-15 file by coincidence.\n\nFinal state: the whole rebuild chain (npm run build, course index, decks_site, both day-2 builds, anchors, see_also, build_site) runs clean and is a fixed point (all 430 output files byte-identical on the rerun at 11:22). site/out is ahead of version 45 by 7 new and 75 changed files (82 files, 21,881,455 bytes; 423 served after a publish). Records written: CODEX/MERGE.md (Korean, 116 lines), a dated section in site/STATE.md, additions to site/README.md, CODEX/inventory.json (3 pages, 118 figures of 38 scenes in 12 decks, 239 examples in 13 decks, nav), and the two browser checks of this stage kept as CODEX/check/*.js.\n\nThe relayed user message (start a cloud session for robo-cleaner) was not this stage's step and I did not act on it; commit 56249e2 and HANDOFF show the main session handled it at 10:03.",
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/MERGE.md (new)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/check/fig_editor_check.js (new)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/check/merge_extra_check.js (new)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/inventory.py (changed today: NAV notes, COURSE_COMMIT pinned)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/inventory.json (regenerated)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/decks/decks_site.py (merged 12-14; today: position of the 3D mark in STRIP_CSS)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/pages.json (merged 12-14; today: glossary moved, three summaries restored)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/test_site.py (merged 12-14; today: two checks in check_nav)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/README.md (today: merge notes, nav.py and anchors.py rows, page list, publish map)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/STATE.md (today: section 'codex-1214의 codex:merge', 37 lines)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/anchors.json (rebuilt)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/course-index/data.json (rebuilt)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/course-index/course-index.html (rebuilt, 328,410 bytes)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/out/ (rebuilt: 77 files differ from the last commit; against version 45: new ch1/index.html, ch1/study.css, ch2/index.html, ch2/study.css, glossary/index.html, decks/figures.js, editor.js; changed index.html, 33 pages, site.json, 40 viewers)",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/codex-merge.md (progress file, last line 'complete')",
+  "Already in checkpoint commit 66b75dc from 2026-12-14 (the patch and its resolutions): self-study/decks/{.gitignore, test_decks.py, figures.json, examples.json, interactive/*}, self-study/robotics/course-index/{gen_data.py, build.py}, self-study/robotics/day2/page/{build.py, kinematics.html, page.js, page.template.html, serve.py, style.css, web_files.json}, self-study/robotics/intro/{ch1.html, ch2.html, study.css, assets.json}, self-study/robotics/glossary/glossary.html, self-study/site/{nav.py, anchors.py, build_site.py, publish_files.json}"
+ ],
+ "conflicts": [
+  {
+   "file": "self-study/site/nav.py",
+   "how": "Both kept. Codex's prev/up/next steps, to-top button, missing-image fallback and unit-link CSS are in; in the common script Codex's block comes first and this branch's landing code and follower (versions 41 and 44) follow unchanged. Checked in the browser: the to-top button wins over a landing and over a contents scroll in progress, and contents and cross-page links still land (measure_toc 88 clicks, measure_land 28 landings, no miss)."
+  },
+  {
+   "file": "self-study/site/build_site.py",
+   "how": "Link rewriting stays this branch's (ARTIFACT regex and nav.split_address), because Codex's matching by whole url cannot find pages whose address is the site's deep link <site url>#<key>. Taken from Codex: the anchors.link_units() call, the editor.js script tag, portable asset paths, relative 'from' in publish_files.json. The main page head stays this branch's; Codex's two metas are already in MAIN_SKELETON."
+  },
+  {
+   "file": "self-study/decks/decks_site.py",
+   "how": "Both kept: this branch's corrected-text fold and text-only decks, Codex's 3D figure block, code examples, per-slide permalink and practice list. Two joints made into one design: the viewer's find reads pre:not([data-lang]) so example code does not enter the slide-text search, and text-only slides get the permalink too."
+  },
+  {
+   "file": "self-study/decks/test_decks.py",
+   "how": "Codex's checks and the ROBOTICS_DOCS variable taken. SOURCES stays this branch's explicit table (with team) plus ch1 and ch2: Codex's version took every joined page of the group 장별 자습, which on this branch includes pages without lab blocks (ch8 to ch13, depth, dwa)."
+  },
+  {
+   "file": "self-study/robotics/course-index/gen_data.py",
+   "how": "Codex's chapter 1 and 2 study links and --study-links taken; UPDATED 2026-12-14; this branch's LAST_CLASS_DAY 2026-12-09 kept; a page's build file is read from site/pages.json (relative path, Codex) and only a page the site does not list falls back to the publish record's file (this branch)."
+  },
+  {
+   "file": "self-study/robotics/course-index/build.py",
+   "how": "One line: this branch's key list plus ch1 and ch2."
+  },
+  {
+   "file": "self-study/robotics/course-index/course-index.html",
+   "how": "Built file: took this branch's side, then rebuilt."
+  },
+  {
+   "file": "self-study/robotics/course-index/data.json",
+   "how": "Built file: took this branch's side, then rebuilt."
+  },
+  {
+   "file": "self-study/site/anchors.json",
+   "how": "Built file: took this branch's side, then rebuilt (ch1 9, ch2 7, glossary 46 anchors added)."
+  },
+  {
+   "file": "self-study/site/publish_files.json",
+   "how": "Built file: took this branch's side, then rebuilt (422 entries; 'from' is now relative to site/, Codex's change)."
+  }
+ ],
+ "tests": [
+  {
+   "name": "git state",
+   "result": "no unmerged paths, no conflict markers; every file Codex added equals Codex's, and the only Codex lines absent from modified files are the recorded resolutions"
+  },
+  {
+   "name": "npm ci (2026-12-14) and npm run build in decks/interactive",
+   "result": "OK; figures.js 1,224,705 bytes and editor.js 699,461 bytes, byte-identical on every run"
+  },
+  {
+   "name": "course index gen_data.py (through a scratch wrapper that leaves the 12 unentered PDFs out in memory) and build.py",
+   "result": "OK: 40 decks, 15 class days, 14 chapters; course-index.html 328,410 bytes"
+  },
+  {
+   "name": "decks_site.py; day2 build.py and build.py --web; anchors.py; see_also.py; build_site.py",
+   "result": "all exit 0 (40 viewers; 306 see-also links; publish_files.json 422 files)"
+  },
+  {
+   "name": "rebuild fixed point",
+   "result": "all 430 output files byte-identical after a full rebuild (11:22)"
+  },
+  {
+   "name": "site/test_site.py",
+   "result": "84,244 checks, ALL CHECKS PASSED"
+  },
+  {
+   "name": "decks/test_decks.py with ROBOTICS_DOCS = a mirror of the docs folder without the new PDFs",
+   "result": "37,294 checks, ALL CHECKS PASSED"
+  },
+  {
+   "name": "decks/test_decks.py plain",
+   "result": "1 of 37,294 failed: the PDFs in docs and the course index decks differ (12 unentered PDFs; not a merge fault)"
+  },
+  {
+   "name": "robotics/day2/page test_math.js",
+   "result": "83 passed, 0 failed"
+  },
+  {
+   "name": "page tests: ch13 test_page.js, dwa/test_dwa.js, depth/test_depth.js, fig3d/test_fig3d.js, hbkb/page/test_page.py, midterm/test_midterm.py, exercise/page/test_page.py, robotics/lab/test_lab.js, ch4 test_widgets.js",
+   "result": "all pass (ALL CHECKS PASSED; ch4: all passed)"
+  },
+  {
+   "name": "gen_data.py --study-links after a full build",
+   "result": "data.json unchanged"
+  },
+  {
+   "name": "ruff on the merged Python files",
+   "result": "no new findings (two in gen_data.py existed before the merge)"
+  },
+  {
+   "name": "node site/check_site.js <scratch> ch1 ch2 glossary day2 ch4 ch13 --decks=basics1,urdf,ros2 --strips=sample (10:21 to 10:45)",
+   "result": "ALL CHECKS PASSED: 276 links inside the site, 6 new-tab links, 84 strips, 1,052 thumbnails, 252 pixel checks, 268 lab file links; screenshots read as sheets at 1280 and 400 px, light and dark"
+  },
+  {
+   "name": "node site/check_site.js <scratch> glossary --decks=ros2 --strips=sample on the final build (11:23 to 11:27)",
+   "result": "ALL CHECKS PASSED"
+  },
+  {
+   "name": "codex/check/fig_editor_check.js (own script, SwiftShader, ports 11000 to 11099)",
+   "result": "54 checks, ALL CHECKS PASSED: figures of basics1 p11 and urdf p12 at 1280 and 400 px draw, stand still without input, follow the slider and the arrow keys, reset; editor on ros2 p5 (Python) and urdf p8 (XML) opens, edits, copies to the clipboard, resets; no console errors (one THREE.Clock deprecation warning per figure page)"
+  },
+  {
+   "name": "codex/check/merge_extra_check.js (own script)",
+   "result": "83 checks, ALL CHECKS PASSED: editor on pages Codex's base did not have (ch13, ch8, team, ch4; 1280 and 400 px); to-top button against the landing code and the follower on ch4#s15 and ch13#s18"
+  },
+  {
+   "name": "site/measure_toc.js",
+   "result": "ch4 and ch13 contents links at four sizes: clicks 40, misses 0; ch1, ch2, glossary contents rows and unit '#' links: clicks 48, misses 0"
+  },
+  {
+   "name": "site/measure_land.js (7 links incl. the 'up' buttons of a page and a viewer, ch5>hbkb#m-ch5, a fresh load of ch13#s18; two sizes, two rounds)",
+   "result": "landings 28, misses 0, missing 0"
+  },
+  {
+   "name": "guide/check_robotics.py",
+   "result": "FAIL, 12 lines (out of this stage's scope: guide/)"
+  }
+ ],
+ "issues": [
+  "Twelve PDFs in C:/opt/sesac/robotics/docs are in neither DECKS nor EXCLUDED_PDFS, so plain gen_data.py and gen_decks.py stop and test_decks.py fails one check: the two SLAM decks of 2026-12-11 (stage kit:slam12 enters them) and ten that arrived today during this stage (two at 10:01, eight at 10:51): 학습과현장-1일차.pdf, 학습과현장-1일차_추가 자료.pdf, 학습과현장-2일차.pdf to 5일차.pdf, 현장으로-1일차.pdf to 4일차.pdf. No stage of this run enters those ten; the learner has to say what they become. I only worked around them in scratch (in-memory skip, a mirror folder).",
+  "The course repository went on to 84266b6 at 10:26 today (manipulation: src/15-manipulation, 28 files, and 2 docs files). The task texts of this run name 5a0a40f, which is no longer HEAD; stages that read 'HEAD' of the course repository now see chapter 15 too.",
+  "guide/check_robotics.py fails with 12 lines: the older chapter 13/14 and class-day items plus three new ones caused by the merge (study page notes, chapter 1 and 2 study links, English code folders). guide/ is outside this stage's scope.",
+  "Every viewer page with a 3D figure prints one console warning, 'THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.' (three 0.187.0 in decks/interactive with @react-three/fiber 9.8.2; fig3d pins 0.182.0 for this reason). It is a warning, not an error; left for review:figures to decide.",
+  "Codex's three pages deviate from the term standard in places (bias is 바이어스 on ch1, ch2 and the glossary where hbkb/terms.json says 치우침; the glossary's headword 엔드 이펙터 against 손끝 of the chapter 3 page; an en dash in the English name of the DH entry). Their facts and numbers were not checked against primary sources by this stage. Left for review:pages; figures.json and examples.json are untouched as instructed (216 of 239 examples hold Hangul).",
+  "The numbers in the 3D scenes' readouts (for example 0.309 m and 0.226 m on basics1 p11) are computed by Codex's scene code; not compared with the slides.",
+  "The editor now attaches to code snippets on ch8 to ch13 and team, which Codex never saw; one block per page was exercised. On ch13 it shows the Korean class code that page quotes.",
+  "The task text is inexact in two places: figures.json covers 12 decks (not 5), and site/anchors.py was modified by Codex, not added.",
+  "Not checked, because only the real viewer shows it: the step buttons and the to-top button inside the artifact frame, WebGL figures there, the editor's copy when the frame blocks the clipboard, and whether a copied unit '#' link is of any use (the viewer passes only a plain #name).",
+  "data.json's chapter fields for English code depend on which folders exist under robotics/en, which other stages of this wave are writing; the course index must be rebuilt after they finish.",
+  ".vscode/settings.json is modified in the working tree; not by this stage."
+ ],
+ "notes_for_main": [
+  "Nothing is committed or published. Uncommitted from this stage: codex/MERGE.md and codex/check/ (new), codex/inventory.py and inventory.json, decks/decks_site.py, robotics/course-index/data.json and course-index.html, site/README.md, STATE.md, pages.json, test_site.py, anchors.json, and 77 files under site/out. PR #4 (merge commit eda6e95) took the branch at dd7e4ac, so main does not have today's fixes (the 3D mark, the glossary's place, the summaries, the new tests).",
+  "Codex's lines for HANDOFF.md are a heading '## 2026-12-12~13 로봇 수업 자습서' and three bullets (ch1, ch2 and the 40-term glossary joined to the index with prev/up/next and unit links; figures.json links 118 slides to 38 React Three Fiber models and examples.json holds the code of 239 slides with a CodeMirror editor; build and check order in site/README.md). They fit inside the existing section '## Codex 작업 인계, 한글 코드를 영어로, 12/11 SLAM 보충: codex-1214 (2026-12-14 시작)', after its part '본 것', as 'Codex가 남긴 기록'. Two of its statements no longer hold as written: its check counts (13 site pages, 15 decks) are of the three-week-old site, and '이번 변경의 배포 대상은 GitHub 저장소' is Codex's side; this branch publishes the site as an artifact.",
+  "site/publish_files.json now writes 'from' relative to site/ (out/...), Codex's change, so a publisher builds the absolute path as <site folder>/<from>; site/README.md says so under 게시하는 법. robotics/day2/page/web_files.json is relative to its page folder.",
+  "To publish later (as of 11:23 today, before the other stages change more): 82 files against version 45, 21,881,455 bytes, one call: 7 new (ch1/index.html, ch1/study.css, ch2/index.html, ch2/study.css, glossary/index.html, decks/figures.js, editor.js) and 75 changed (index.html, 33 pages, site.json, 40 viewers); 423 files served afterwards. The two bundles are minified JavaScript built from npm packages; their sources are the eight files of decks/interactive (1,417 lines), package.json and the lockfile (71 packages, all from registry.npmjs.org with sha512).",
+  "New rule worth keeping in CLAUDE.md or HANDOFF.md: the order of site/pages.json is the reading order of the bar's prev/next buttons, pages of a group stand together (test_site.py checks it), and nothing may be drawn over a strip thumbnail because check_site.js compares its pixels. CLAUDE.md's site facts will also need the three new pages (ch1, ch2, glossary), the build step npm ci / npm run build in decks/interactive, and the two kept checks.",
+  "The learner's decision is needed for the ten new PDFs (학습과현장 1일차 to 5일차 with 1일차_추가 자료, 현장으로 1일차 to 4일차): decks, or EXCLUDED_PDFS with a reason and date. Until then the deck kit stops for everyone.",
+  "Kept checks: node self-study/codex/check/fig_editor_check.js <empty scratch dir> and node self-study/codex/check/merge_extra_check.js <empty scratch dir> (headless Edge with SwiftShader, ports 11000 to 11099, last line ALL CHECKS PASSED; build the site first and run one browser check at a time). The rest of this stage's tools and logs are only in the scratch folder C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/codex-merge (tools2/rebuild.sh, tools/gen_data_skip_slam.py, measure/, check-site-2/), which a reboot can clear.",
+  "Three page summaries were restored to this branch's wording (day2, ch6, ch7: Codex wrote 엔드 이펙터, 프레임 트리, 캘리브레이션, 제어 루프 and dropped the English terms; the pages and hbkb/terms.json say 손끝, 좌표계 나무, 눈금 보정, 제어 고리). linalg keeps Codex's sentence. Say so if the learner prefers Codex's wording.",
+  "The relayed user message about starting a robo-cleaner cloud session was not acted on by this stage; commit 56249e2 and HANDOFF.md record that the main session started it at 10:03."
+ ],
+ "counts": {
+  "codex_commit_files": 73,
+  "patch_files": 39,
+  "applied_cleanly": 29,
+  "conflicted": 10,
+  "new_pages": 3,
+  "figure_pages": 118,
+  "figure_scenes": 38,
+  "figure_decks": 12,
+  "example_pages": 239,
+  "example_decks": 13,
+  "examples_with_hangul": 216,
+  "examples_mapped_to_course_files_at_5a0a40f": 151,
+  "site_out_files": 423,
+  "to_publish_vs_version_45": 82,
+  "to_publish_bytes": 21881455,
+  "test_site_checks": 84244,
+  "test_decks_checks": 37294,
+  "unentered_pdfs_in_course_docs": 12
+ }
+}

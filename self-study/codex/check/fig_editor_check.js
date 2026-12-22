@@ -13,7 +13,7 @@ const path = require('path');
 const http = require('http');
 
 const OUT = path.resolve(__dirname, '../../site/out');
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const work = path.resolve(process.argv[2] || '');
 if (!process.argv[2]) { console.error('usage: node fig_editor_check.js <scratch dir>'); process.exit(2); }
 fs.mkdirSync(work, { recursive: true });

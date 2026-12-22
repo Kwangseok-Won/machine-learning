@@ -20,7 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 OUT = HERE / "edge-look"
 TABS = ["today", "start", "ladder", "drills", "method", "robot", "map"]
-EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+EDGE = os.environ.get("BROWSER_EXE", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
 
 
 def edge_path():

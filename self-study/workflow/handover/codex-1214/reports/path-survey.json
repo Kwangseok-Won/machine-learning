@@ -1,0 +1,202 @@
+{
+ "summary": "path:survey is done. I planned the interactive exercises for the picture deck path (추정과제어-4일차_보완.pdf, 90 pages, book chapter 13) and built nothing. The plan is in C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/interactive/plan.json (70718 B, sha256 8e944443…) and PLAN.md (Korean, 48885 B, sha256 23cfabd5…). My checker (scratch tools/check_plan.py) passes on both files: it checks keys, kind/builder pairs, page ranges, section ids, that every id appears in PLAN.md, and the style rules.\n\nThe plan has 15 items, ranked by value. The learner's two pages come first as new 3D views beside new plane figures: sampling for p51 (PRM, RRT and RRT* in joint space, with a growth slider, seeds and the deck's 직접 실행 values) and smooth for p61 (the spline that cuts 36.6 mm into the obstacle, and the safe spline at 4.7 mm). Then the potential field: potential-explore (start points and gain sliders on the existing potential view), forces (2D force arrows) and navfn-anywhere. Then the rest. 10 items are 3D for ch13:fig and 5 are 2D for ch13:widgets; none is taken into the lab kit.\n\nThe lab copy has no chapter-13 3D scene or slider exercise. Its chapter-13 code equals the course HEAD byte for byte. Its saved runs equal this PC's unpatched numbers, and b13 and b16 stop there too. Its b18 and b20 recordings serve only as cross-check data, and the b20 planned run is cut at 3.598 s. LAB is pinned to the 2026-11-25 zip, which has no chapter 13. Codex's scenes have no chapter-13 scene either; only the rule logic of avoid is reused, in the rule widget.\n\nThe deck's p51 and p61 numbers come only from a scratch copy in which one line of segment_in_collision is patched. The views show that run by default and say so. The p51 view also has a switch to this PC's unpatched run.\n\nTwelve candidates were dropped, each with a reason. PLAN.md also has an 84-row map from path pages to class code, path2 pages and ch13 sections. plan.json carries a proposed viewer hook that site:join would add to decks_site.py and figures.json, so the views can also sit beside 14 slides of path.",
+ "decisions": [
+  {
+   "order": 1,
+   "id": "sampling",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s18-5",
+   "deck_pages": "48-52, 55",
+   "what": "new view + new plane figure img/sampling.png (book fig 13.5, patched run; switch to this PC's run); PRM/RRT/RRT*, growth slider, RRT* checkpoints, seeds 0-19, PRM samples 30/100/300 and RRT step 0.1/0.2/0.4, fold plane/cylinder/torus, pose on path with arm and clearance strip",
+   "size": "L"
+  },
+  {
+   "order": 2,
+   "id": "smooth",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s19-2",
+   "deck_pages": "59-61",
+   "what": "new view + img/smooth.png (book fig 13.6, patched b13): RRT 35 pts, shortcut 4, spline -36.6 mm, safe spline 4.7 mm after 3 rounds (4 -> 25 waypoints); arm penetration in mm in task space",
+   "size": "L"
+  },
+  {
+   "order": 3,
+   "id": "potential-explore",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s18-2",
+   "deck_pages": "40-44, 55",
+   "what": "extends potential view: four start points, click-to-start, roll animation, k/eta/d0 sliders; hooks for pot:read proposals",
+   "size": "M"
+  },
+  {
+   "order": 4,
+   "id": "forces",
+   "kind": "2d",
+   "builder": "ch13:widgets",
+   "section": "s18-2",
+   "deck_pages": "9, 41, 42, 44",
+   "what": "attraction/repulsion arrows and their sum, line y=c force plot, comparison with the rule robot",
+   "size": "S"
+  },
+  {
+   "order": 5,
+   "id": "navfn-anywhere",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s18-3",
+   "deck_pages": "45, 46",
+   "what": "extends navfn view: pick any start cell, descend by min neighbour (60 steps, 3.704 m from (0,1))",
+   "size": "S"
+  },
+  {
+   "order": 6,
+   "id": "armpot",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s18-2 end",
+   "deck_pages": "40, 44, 51",
+   "what": "CONDITIONAL: joint-space potential for the two-link arm, only if pot:read's draft proposes Modern Robotics 10.6; otherwise not built and the reason goes into BUILD-fig.md",
+   "size": "M"
+  },
+  {
+   "order": 7,
+   "id": "search",
+   "kind": "2d",
+   "builder": "ch13:widgets",
+   "section": "s17-5",
+   "deck_pages": "26-34, 36",
+   "what": "BFS/Dijkstra/A* expansion order on the class map (220x180 passable array exported from class code), heuristics octile/manhattan, weights 1-5, b05 and b07 scenes",
+   "size": "L"
+  },
+  {
+   "order": 8,
+   "id": "cspace3",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s20-3",
+   "deck_pages": "18, 47, 75-78",
+   "what": "new view + img/cspace3.png: 3-joint C-space obstacle blob (5 deg grid, 256,749 poses via CollisionChecker.distance in RENV), straight line, RRT 32 and shortcut 5 vertex paths, probe pose",
+   "size": "L"
+  },
+  {
+   "order": 9,
+   "id": "trapezoid",
+   "kind": "2d",
+   "builder": "ch13:widgets",
+   "section": "s19-3",
+   "deck_pages": "62-64, 71",
+   "what": "trapezoid vs triangle profile, d/v/a sliders, lab19a buttons",
+   "size": "S"
+  },
+  {
+   "order": 10,
+   "id": "fkpath",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s19-5",
+   "deck_pages": "67-69",
+   "what": "smooth view in tip mode + img/fkpath.png (book fig 13.8): tip trail 1.348 m vs 1.029 m, det J strip (min 0.0600), singular bands",
+   "size": "M"
+  },
+  {
+   "order": 11,
+   "id": "timing",
+   "kind": "2d",
+   "builder": "ch13:widgets",
+   "section": "s19-4",
+   "deck_pages": "65, 66, 71",
+   "what": "stop-and-go timing for shortcut attempts 0/10/50/200 (lab19b, both runs), time slider, curvature speed calculator",
+   "size": "M"
+  },
+  {
+   "order": 12,
+   "id": "arm3-labs",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s20-5 to s20-7",
+   "deck_pages": "77, 79-81, 83",
+   "what": "extends arm3: straight-line kinematic sweep, margin 0/60 mm runs (lab20a), kp 200 (lab20b), tracking error readout",
+   "size": "M"
+  },
+  {
+   "order": 13,
+   "id": "rule",
+   "kind": "2d",
+   "builder": "ch13:widgets",
+   "section": "s16-2",
+   "deck_pages": "7-10",
+   "what": "rule robot trapped at the U wall (port of Codex avoid drive() onto WALLS), start drag, gain and sensing range",
+   "size": "S"
+  },
+  {
+   "order": 14,
+   "id": "bfs-hole",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s17-2",
+   "deck_pages": "24, 25, 36",
+   "what": "extends bfs: toggle a hole in the wall, recompute BFS in JS",
+   "size": "XS"
+  },
+  {
+   "order": 15,
+   "id": "cspace-probe",
+   "kind": "3d",
+   "builder": "ch13:fig",
+   "section": "s16-5",
+   "deck_pages": "15-17, 20",
+   "what": "extends cspace: four 직접 실행 poses as buttons with their clearance",
+   "size": "XS"
+  }
+ ],
+ "counts": {
+  "items": 15,
+  "kind_3d": 10,
+  "kind_3d_new_views": 4,
+  "kind_3d_new_views_note": "sampling, smooth, cspace3, armpot (conditional)",
+  "kind_3d_extensions": 6,
+  "kind_2d": 5,
+  "kind_lab": 0,
+  "builder_ch13_fig": 10,
+  "builder_ch13_widgets": 5,
+  "new_plane_figures": 5,
+  "dropped": 12,
+  "dropped_advised_against": 7,
+  "dropped_merged_into_items": 5,
+  "page_map_rows": 84,
+  "deck_path_pages": 90,
+  "deck_path2_pages": 157,
+  "viewer_hook_pages": 14,
+  "lab_zip_entries_working_tree": 2593,
+  "lab_zip_entries_head": 2447,
+  "lab_ch13_code_files_equal_to_head": 32
+ },
+ "issues": [
+  "The deck's numbers on p51 and p61, and those of b12, b16 and lab19b, come only from a scratch copy in which one line of arm_cspace.segment_in_collision is patched (count = int(np.ceil(np.linalg.norm(q2 - q1) / resolution - 1e-9)) + 1). The class code as it is gives other numbers on this PC and on the instructor's PC (the lab copy's saved runs). b13 and b16 stop there with RuntimeError. The plan uses the patched run by default for p51 and p61 and says so on the page; p51 also gets a switch to the unpatched run. The learner may want to confirm this choice.",
+  "Some hands-on values have no number in the deck: the four potential start points, PRM samples and RRT steps, weights 1.5, 3 and 5, the BFS map with a hole, the four probe poses, and spline clearance after one or two midpoint rounds. They will be our run values and are marked so.",
+  "lab18a and lab18b (path2 p75) and lab193_지름길.py (path p71) are slide code and are not in the course repository; lab19b_shortcut.py does what lab193 does. 그림_20.py, named on path2 p128, p130 and p136, is missing too, so the -62.7 mm and 17 to 82% figures must be measured again with CollisionChecker.distance.",
+  "The lab copy has no chapter-13 scene or slider exercise. Its b20 planned-run recording is cut at 3.598 s of 9.627 s, so it is used only as cross-check data.",
+  "LAB (robotics/lab) is pinned to the 2026-11-25 zip, which has no chapter 13. LAB's engine loads three r187 and fig3d uses r182, so embedding LAB items would put two copies of three on one page.",
+  "The b05 and b07 numbers on this PC differ from the deck by one cell (26928 free cells against 26929). The widgets show this PC's run and print the deck's values beside it.",
+  "PROG has four early entries with times written without the clock; a correction line in PROG gives the real times."
+ ],
+ "notes_for_main": [
+  "Viewer hook for site:join (plan.json viewer_hook): in figures.json add entries with a 'fig3d' key in place of 'scene' for deck path. slide_html then emits .dk-compare with <div class=\"fig3d\" data-fig=KEY data-src=\"../../ch13/data/KEY.json\"> and a fallback paragraph. The import map goes in, read from the same source as ch13 build.py's IMPORT_MAP, plus <script type=\"module\" src=\"../../ch13/fig3d.js\">, only for decks that have such entries. Pages: 14 inflate, 17 cspace, 24 bfs, 40 potcut, 44 and 46 potential, 45 navfn, 51 sampling, 52 sampling (seed mode), 61 smooth, 67 and 68 smooth (tip mode), 77 cspace3, 80 arm3. Check that the viewer's CSP allows cdn.jsdelivr.net, that check_site.js shows the fallback text, and that no slide has more than one view.",
+  "Seven of those hook pages use views that already exist (inflate, cspace, bfs, potcut, potential, navfn, arm3), so they can be wired into the path viewer before the new views are built.",
+  "path2 is text-only: it gets link lines to the ch13 sections only, no figures (dropped item path2-figures).",
+  "armpot depends on pot:read's draft.md proposing Modern Robotics 10.6. If it does not, ch13:fig does not build it and records why in BUILD-fig.md. In plan.json I changed the condition to say exactly that, because ch13:fig cannot write plan.json.",
+  "Builders must use scratch copies of src/13-path-planning at HEAD 84266b6 (unchanged since 4b53140), never the learner's working tree, which has uncommitted edits in b02, b03, b05, b08, b09, b11, b20 and lab20a. MuJoCo work (cspace3, arm3-labs) uses RENV.",
+  "ch13:write puts the views and widgets into the sections the plan names. It writes the '그림 쌍' lines in notes.md and FIG_PAIRS, and switches the page's quoted Korean class code to the English names. PLAN.md and plan.json already use English code names; the only Korean file names left are the deck and lab file names and the two missing slide scripts, kept as the deck prints them.",
+  "Both files are new and untracked: self-study/robotics/ch13/interactive/ (PLAN.md, plan.json). No commit was made.",
+  "Port blocks match the workflow: ch13:fig 11400-11499, ch13:widgets 11600-11699. BUILD-fig.md and BUILD-widgets.md are the builders' records, as their tasks name them."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/interactive/PLAN.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/ch13/interactive/plan.json",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/path-survey.md",
+  "C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/path-survey/tools/check_plan.py"
+ ]
+}

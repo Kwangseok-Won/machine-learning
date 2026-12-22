@@ -1,0 +1,112 @@
+{
+ "summary": "Stage pages:en is done (14:10 to 15:55 on 2026-12-15). Pages that quote the Korean class code now show the names and code of the English rewrite. Numbers and outputs did not change. Every page says once near its first code that the code is the English rewrite. It also gives a short map of class file names and states the rule: text about the class version, outputs the class version printed, and deck or exercise sentences keep the class names.\n\nDW (dwa): gen_data.py now runs the six English files from scratch copies. It asserts that every printed number equals the class code's number. Code, printed lines and line references come from the English files. A name-map box (#code-names, 48 names) was added.\n\nDEPTH (depth): only wording changed, because its code was already English. The section-5 output box still shows the class run's Korean output, because switching it needs a build.py change; that patch is written in depth/STATE.md.\n\nChapters ch4 to ch12: notes.md and page/content were changed in five steps.\n- First pass: a dictionary built by aligning class and English tokens; a name was taken only when its translation stands verbatim in the English code. 705 places changed.\n- Second pass by hand: shell, URDF and class-folder names (개정/ became revised/, 보충/ became extra/), plus reverts where a sentence is about the class version, the manuscript or the deck.\n- Third pass: five places in ch11 and ch12.\n- ch5 fence: the 5.9 MoveTo.action fence now holds the English interface_package.sh lines 6 to 14.\n- Last pass: function and class names left in the notes' example file lists, checked by pairing the top-level names of each English and class module. It also fixed two classes the first pass had written as module names: 가짜서보 became FakeServo and 실전PID became PracticalPID.\n\nKorean inline code on the built pages:\n\n| Page | Before | After |\n| --- | --- | --- |\n| dwa | 11 | 0 |\n| depth | 2 | 0 |\n| ch4 | 53 | 25 |\n| ch5 | 266 | 147 |\n| ch6 | 153 | 72 |\n| ch7 | 104 | 31 |\n| ch8 | 35 | 22 |\n| ch9 | 97 | 22 |\n| ch10 | 56 | 12 |\n| ch11 | 89 | 12 |\n| ch12 | 96 | 37 |\n\nThe Korean pre blocks left are outputs and text figures.\n\nAll builds and tests pass. Headless Edge (ports 11100 to 11199) is clean on all nine chapter pages and on dwa, each checked on its final build. No element id was lost against git HEAD. Each chapter STATE.md has a dated section. The full record is C:/opt/sesac/machine-learning-self-study/self-study/codex/pages-en.md. Nothing was committed or published. CH13, LAB and team were not touched.",
+ "changed": {
+  "dwa": [
+   "self-study/dwa/gen_data.py",
+   "self-study/dwa/build.py",
+   "self-study/dwa/page.js",
+   "self-study/dwa/check/mutate_build.py",
+   "self-study/dwa/README.md",
+   "self-study/dwa/STATE.md",
+   "self-study/dwa/content/00-hero.html",
+   "self-study/dwa/content/01-glance.html",
+   "self-study/dwa/content/02-window.html",
+   "self-study/dwa/content/03-rollout.html",
+   "self-study/dwa/content/04-discard.html",
+   "self-study/dwa/content/05-score.html",
+   "self-study/dwa/content/06-loop.html",
+   "self-study/dwa/content/07-fixes.html",
+   "self-study/dwa/content/09-more.html",
+   "self-study/dwa/data.json",
+   "self-study/dwa/dwa.html (248,212 B)"
+  ],
+  "depth": [
+   "self-study/depth/content/02-ray.html",
+   "self-study/depth/content/05-class.html",
+   "self-study/depth/content/06-code.html",
+   "self-study/depth/STATE.md",
+   "self-study/depth/depth.html (137,221 B)"
+  ],
+  "chapters": [
+   "self-study/robotics/ch4..ch12/notes.md",
+   "self-study/robotics/ch4..ch12/page/content/00-intro.html",
+   "self-study/robotics/ch4..ch12/STATE.md (new section '영문판 이름으로 바꿈 (pages:en, 2026-12-15)', line ends kept)",
+   "built pages: ch4 mujoco.html 429,580; ch5 ros2.html 416,314; ch6 urdf.html 510,730; ch7 hardware.html 402,473; ch8 kalman.html 292,035; ch9 vision.html 351,172; ch10 pose.html 292,639; ch11 slam.html 348,090; ch12 pid.html 295,600"
+  ],
+  "codex": [
+   "self-study/codex/pages-en.md (new, 52 KB)"
+  ],
+  "progress": [
+   "self-study/workflow/progress/codex-1214/pages-en.md (last line: complete)"
+  ],
+  "unchanged_on_purpose": [
+   "self-study/robotics/ch5/page/content/appendix-b.html (a first-pass edit was reverted: the command there is the deck's own)",
+   "self-study/robotics/intro, self-study/robotics/glossary (no Korean class-code names; their uncommitted edits of 12:20 to 12:26 are not from this stage)",
+   "self-study/robotics/ch13, self-study/robotics/lab, self-study/robotics/team, midterm, exercise",
+   "self-study/site/out (not rebuilt)"
+  ]
+ },
+ "tests": [
+  {
+   "name": "dwa: gen_data.py (English copies run, 2,334 reference values equal)",
+   "result": "OK"
+  },
+  {
+   "name": "dwa: build.py / node test_dwa.js / check/mutate_build.py",
+   "result": "OK / 810 passed / 16 ok"
+  },
+  {
+   "name": "dwa: drive.js copy on ports 11100-11199 with look.js, controls.js, extra.js, nogl.js",
+   "result": "25, 75, 57 and 11 passed"
+  },
+  {
+   "name": "dwa: ruff check gen_data.py",
+   "result": "passed"
+  },
+  {
+   "name": "depth: build.py / node test_depth.js / node check/all_pairs.js",
+   "result": "OK / 463 passed / OK"
+  },
+  {
+   "name": "ch4..ch12: build.py",
+   "result": "OK for all nine on their final builds"
+  },
+  {
+   "name": "ch4..ch12: node test_widgets.js",
+   "result": "ch4 all passed; ch5 all passed; ch6 all widget checks passed; ch7 68 passed, 0 failed; ch8 all checks passed; ch9 ALL CHECKS PASSED; ch10 ALL CHECKS PASSED; ch11 all checks passed; ch12 all checks passed"
+  },
+  {
+   "name": "Headless Edge, check_page.js copy (ports 11100-11199), 1280/400 px, light/dark, chapter check_widgets_eval.js",
+   "result": "All nine clean: no horizontal scroll, no formula errors, no leftover TeX, no broken images, no missing code, no console errors. Widgets respond: ch4 7, ch5 10, ch6 8, ch7 15, ch8 6, ch9 6, ch10 5, ch11 4; ch12 step widget responds to its seven buttons and the sliders. ch6 keeps its 3 empty widget places, as before. Every run used the final build (test.html = page + 396 B)."
+  },
+  {
+   "name": "Element ids of 11 built pages vs git HEAD (W/cmp_ids.py)",
+   "result": "none lost; dwa gained code-names"
+  },
+  {
+   "name": "Forbidden-text scan of CODEX/pages-en.md and the STATE additions (dashes, '!', 아니라)",
+   "result": "0 hits"
+  }
+ ],
+ "issues": [
+  "Some headings still carry Korean file names because the chapter build.py uses them as keys, and build.py is outside this stage's scope: ch4 'MJCF 구조: 팔장면.py 뜯어 보기'; ch8 '8.4 칼만도구.py', '8.5 바퀴로봇.py', '8.8 실습도구.py' (EXTRA_AT, LAB_SECTIONS). The heading and its key must change together.",
+  "DEPTH section 5 still shows the class run's Korean output. To show the English output, build.py needs: if body.startswith(\"output:\"): return html.escape(data[\"output\"][body[7:]].rstrip(\"\\n\"), quote=False). Then 05-class.html uses {{output:english}}. The steps are in depth/STATE.md.",
+  "ch5 5.9: the MoveTo.action fence uses the fence language 'action', so its box label reads 'action'. ch5 build.py labels a Hangul-free text fence 출력, which would be wrong here; a proper label needs build.py.",
+  "ch5 5.5: the std_srvs/srv/SetBool fence keeps the note's Korean comments (# 요청, # 응답). It is a standard type and not class code. Making it English would also need a label in build.py.",
+  "Candidates left for hand judgement are listed per chapter in codex/pages-en.md section 5: partial names, and expressions whose translation is not verbatim in the English code (often mixed with placeholders). Korean identifiers in plain text outside code font, such as the ch11 run-table header 루프_반경, were not changed.",
+  "Class names are kept by design where the text is about the class version: the tables 수업 판과 원고의 차이, deck exercise text written for the class code (ch12 exercise 2, quiz 15), manuscript quotes, and outputs of class runs. Each intro states this rule.",
+  "ch6 figure fig-day-map keeps '예제팔.urdf.xacro를 펼친다(expand)', because the English name does not fit its 236 px box."
+ ],
+ "notes_for_main": [
+  "Site stage: rebuild the site copies with `build_site.py dwa depth ch4 ch5 ch6 ch7 ch8 ch9 ch10 ch11 ch12`, then run `test_site.py`. No id was lost, so anchors should hold. Running `anchors.py` and `see_also.py` again is a cheap check, because some ch5, ch6 and ch7 heading texts changed.",
+  "CH13 for stage ch13:write (this stage changed nothing there):\n- The built page has 38 inline and 28 pre elements with Korean.\n- The notes' fences hold 160 Korean class-code lines that the English 13-path-planning lines can replace.\n- 27 verified inline candidates are listed in codex/pages-en.md section 6.\n- The Korean file names in page/data/*.json come from figures/gen_figures.py.\n- Another stage changed ch13/figures/gen_figures.py (15:43) and figures/data/arm3.json (15:44) while this stage ran.",
+  "LAB was not changed. lab/data/lessons.json has 150 Korean file names and 37 Korean identifiers. Other files with Korean names: README.md, STATE.md, gen_lab.py, demo/scenes.html and data/rec/06-urdf/revised-make_figures2.json. Changing the block file names needs the gen_lab.py mapping fixed and data/ regenerated.",
+  "The team page (74 inline, 20 pre) is outside this stage's scope.",
+  "ch6, ch7, ch8, ch10, ch11 and ch12 load widgets.js from beside the page. Copy it into the checker's scratch folder, plus ch6's lab rec JSONs, or the page logs one console error and shows empty widgets.",
+  "The term decisions (월드, Point Cloud) were not applied. Lines this stage touched for code names still contain 세계 or 점구름 in their surrounding text (for example ch9 notes: R_{세계,카메라}, 점구름으로). By CLAUDE.md, these are to be brought in line after codex-1214.",
+  "The relayed robo-cleaner cloud-session request belongs to the main session. This stage did nothing with it.",
+  "Not from this stage: the Docker image c1214/slam12:lyrical (left by en:slam12), self-study/robotics/en/05-ros2-basics/__pycache__ (2026-11-24, git-ignored), and the other untracked or modified files under self-study (codex/MERGE.md, ch13 files and others). This stage's only new file is self-study/codex/pages-en.md.",
+  "The DW changes outside content/ and STATE.md (gen_data.py, build.py, page.js, check/mutate_build.py, README.md, data.json) are all inside DW/**.",
+  "Scratch: C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/pages-en. It holds the before-* backups, edge/ reports and the pass scripts."
+ ]
+}

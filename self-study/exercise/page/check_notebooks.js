@@ -23,7 +23,7 @@ const HERE = __dirname;
 const OUT = path.join(HERE, 'out');
 const EDITOR = path.join(HERE, '..', '..', 'site', 'out', 'editor.js');
 const KEYS = ['notebooks', 'notebooks1', 'notebooks2', 'notebooks3', 'notebooks4', 'notebooks5'];
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const args = process.argv.slice(2);
 const scratch = args.find((a) => !a.startsWith('--'));
 if (!scratch) { console.error('usage: node check_notebooks.js <empty scratch dir> [--no-run]'); process.exit(2); }

@@ -76,7 +76,7 @@ const httpPort = 11650 + Math.floor(Math.random() * 50);
 await new Promise((r) => server.listen(httpPort, '127.0.0.1', r));
 
 // ---------------------------------------------------------------- the browser
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 11600 + Math.floor(Math.random() * 50);
 const prof = join(out, `profile${port}`);
 const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });

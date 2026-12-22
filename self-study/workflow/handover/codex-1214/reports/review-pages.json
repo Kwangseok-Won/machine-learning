@@ -1,0 +1,212 @@
+{
+ "summary": "Stage review:pages is done. I checked Codex's three pages (ch1, ch2 and the 40-term glossary, as codex:merge joined them) against the primary sources: the manuscript (v3c01 and v3c02 read to the end, plus the lines that matter for the terms in v3c03, v3c04, v3c06, v3c07 and v3c15), all 68 pages of text in deck basics1, runs of 27 class examples from src/01 and src/02 at 5a0a40f in scratch copies, and hbkb/terms.json.\n\nEvery number and formula on ch1 and ch2 matched the class runs and the deck. The faults were in terms, form, citations and a few statements:\n- Course terms were replaced by others: 개루프/폐루프 (course: 열린 고리/닫힌 고리), 워치독 (감시견), 바이어스 (치우침), 카운트/거리 분해능 (눈금/해상도), DOF (DoF), SLERP (slerp), 엔드 이펙터 (말단 장치), 툴 센터 포인트 (도구 중심점), 직동 관절 (직선 관절), 랭크 (계수(rank)).\n- Formulas were Unicode, not TeX, and the pages used 해요체 ('까요?', '보세요').\n- Some evidence was missing or pointed to the wrong place: the box claim cited only the photo page, the watchdog quiz had no link or numbers, and the TCP link went to a chapter 6 section that never mentions TCP.\n- Some statements were false or not in the course: the glossary said the class code has forward_kinematics (the class code calls it 순기구학; forward_kinematics is our English rewrite). The UART entry named parity and stop bits, which the course never covers. The end-effector examples included a welding torch, which is not among the manuscript's three grippers. The ch2 gyro quiz blamed noise for the 3.41 deg on deck page 64; the body's rotation explains it (bias alone already gives 3.44 deg).\n\nI fixed all of this in R/intro (ch1.html, ch2.html, study.css) and R/glossary/glossary.html. All ids are kept, and TeX now uses the same MathJax setup as the ch12 page. I rebuilt the site copies with build_site.py ch1 ch2 glossary. test_site.py passes (85,710 checks). A scratch copy of check_site.js on ports 11100-11199 passed at 1280 and 400 px, light and dark. My own full-page probe found no horizontal scroll, all formulas drawn with no errors and no TeX left as text, and I read the screenshots as sheets. The record is CODEX/review-pages.md (Korean). Nothing was committed or published.",
+ "findings": [
+  {
+   "what": "개루프 제어 / 폐루프 제어 used for open and closed loop (ch1 h3s and text, glossary headwords and English 'Open-loop control', 'Closed-loop control')",
+   "where": "robotics/intro/ch1.html #open-loop #closed-loop; robotics/glossary/glossary.html #open-loop #closed-loop",
+   "source": "Manuscript v3c01 1.1: '열린 고리(open loop)', '닫힌 고리(closed loop)' (10 and 15 uses, no 개루프/폐루프); deck basics1 pages 3, 5, 7, 10, 11, 15; terms.json open loop = 열린 고리, closed loop = 닫힌 고리",
+   "fixed": true
+  },
+  {
+   "what": "워치독(watchdog)",
+   "where": "ch1 quiz of section s3",
+   "source": "Manuscript v3c01 1.7 '감시견(watchdog)'; basics1 p36; terms.json watchdog = 감시견",
+   "fixed": true
+  },
+  {
+   "what": "바이어스(bias) on ch1, ch2 (heading '자이로 바이어스와 드리프트') and the glossary headword",
+   "where": "ch1 #sensor, ch2 #gyro, glossary #bias",
+   "source": "Manuscript v3c01 1.3 and v3c02 2.11 '치우침(bias)'; basics1 p16, p22, p28, p64; terms.json bias = 치우침",
+   "fixed": true
+  },
+  {
+   "what": "Encoder written as '1,024카운트' and '거리 분해능'; the glossary says '한 바퀴당 카운트 수'",
+   "where": "ch1 #sensor; glossary #encoder",
+   "source": "Manuscript v3c01 l178 '눈금(펄스)을 세는 센서 ... 1024눈금'; basics1 p20 '눈금 하나 = 0.215mm ... 센서의 해상도'; v3c07 '1장 1.3절의 엔코더에서 본 해상도'",
+   "fixed": true
+  },
+  {
+   "what": "자유도(DOF) defined as '구성을 정하는 독립 변수의 수'; glossary 'Degrees of freedom · DOF'",
+   "where": "ch1 #s2; glossary #dof",
+   "source": "Manuscript v3c01 l134 '자유도(DoF, Degrees of Freedom) ... 몸이 움직일 수 있는 독립된 방향의 수'; basics1 p16 '자유도(DoF)'; b07 output",
+   "fixed": true
+  },
+  {
+   "what": "Box half-size and 0.1 m center height cited only to deck p33, the render photos",
+   "where": "ch1 #s3",
+   "source": "basics1 p31 'size는 크기의 절반: 한 변 0.2m'; p32 and b16 output (0.4 s 0.211 m, 0.6 s and 1.0 s 0.100 m; by the formula the box touches the floor at about 0.43 s)",
+   "fixed": true
+  },
+  {
+   "what": "Deck p11 introduced only as '측정 위치와 실제 경로를 비교'",
+   "where": "ch1 #closed-loop",
+   "source": "basics1 p11: red (open loop) uses all 45 commands and stops short; blue (closed loop) reaches the goal from scattered measured positions (sky blue)",
+   "fixed": true
+  },
+  {
+   "what": "Watchdog quiz cites '교안 36쪽' without a link and gives no result",
+   "where": "ch1 s3 quiz",
+   "source": "basics1 p36 and b21 output: sensor cut 1 to 2.5 s, limit 0.3 s; off: x 1.250 m; on: x 0.993 m, 13 stopped periods",
+   "fixed": true
+  },
+  {
+   "what": "Friction numbers without their deck page",
+   "where": "ch1 #friction",
+   "source": "basics1 p35 and b20 output: 0.048/0.101/0.254 m against formula 0.051/0.102/0.255 m, '다섯 배까지'",
+   "fixed": true
+  },
+  {
+   "what": "Where-lines '교재 1.1절' and '교재 2.1~2.5절' leave out the chapter introductions",
+   "where": "ch1 #s1, ch2 #s4",
+   "source": "basics1 p2 timetable: '1장 들어가며 ~ 1.1', '2장 들어가며 ~ 2.5'",
+   "fixed": true
+  },
+  {
+   "what": "Gyro quiz says the 3.41 deg of deck p64 differs from 5.73 deg because 'several axes rotate and there is sensor noise'; noise barely matters",
+   "where": "ch2 #gyro quiz",
+   "source": "b24 bias is [0, 0, 0.01] rad/s in the body frame. My check with the class modules: at rest 5.730 deg; class motion with bias only 3.436 deg; first-order |sum R b dt| 3.625 deg; noise + bias 3.41 deg (= p64)",
+   "fixed": true
+  },
+  {
+   "what": "구면 선형 보간(SLERP) and glossary 'Spherical linear interpolation · SLERP'",
+   "where": "ch2 #quaternion; glossary #slerp",
+   "source": "Manuscript v3c02 2.7 'slerp(구면 선형 보간, spherical linear interpolation)', l338 'SciPy의 Slerp가 알아서 가까운 쪽을 골라 줍니다'; basics1 p59",
+   "fixed": true
+  },
+  {
+   "what": "Glossary headword 엔드 이펙터 with example '용접 토치'",
+   "where": "glossary #end-effector",
+   "source": "Manuscript v3c15 15.1 '그리퍼(gripper) 또는 말단 장치(end effector)'; its three kinds are 평행 집게, 흡착 컵, 여러 손가락 손",
+   "fixed": true
+  },
+  {
+   "what": "Glossary headword 툴 센터 포인트, linked to ch6#s28, whose text has no TCP",
+   "where": "glossary #tcp",
+   "source": "Manuscript v3c15 l68 'TCP(tool center point, 도구 중심점), 집게가 물건을 쥐는 점 ... 3장에서 \"손끝\"이라 부른 자리'; TCP occurs 0 times on the site's ch6 page. Now 도구 중심점, linked to day2#s32",
+   "fixed": true
+  },
+  {
+   "what": "직동 관절 and 랭크",
+   "where": "glossary #joint, #singularity",
+   "source": "Manuscript v3c03 '직선 관절(prismatic)', '계수(rank)'; the day2 page writes 직선 관절 (prismatic) and 계수(rank)",
+   "fixed": true
+  },
+  {
+   "what": "'수업 코드의 forward_kinematics' is false for the class code",
+   "where": "glossary #fk",
+   "source": "Class code src/03-kinematics/팔도구.py defines 순기구학(관절각, 팔=예제_팔, 손끝=손끝_위치); forward_kinematics is the name in our rewrite en/03-kinematics/arm_tools.py, which the day2 page shows",
+   "fixed": true
+  },
+  {
+   "what": "UART entry says parity and stop bits must match: not in the course; '전송 속도' instead of the course word",
+   "where": "glossary #uart",
+   "source": "Manuscript v3c07 'UART와 보드레이트', '보드레이트(baud rate) ... 1,000,000bps면 1초에 100만 비트 ... STS3215는 공장 설정이 1,000,000bps'; no parity or stop bits anywhere in the course",
+   "fixed": true
+  },
+  {
+   "what": "PWM '듀티 사이클', URDF '트리 구조', homogeneous transform '월드', actuator '구동기'",
+   "where": "glossary #pwm, #urdf, #homogeneous-transform, #actuator",
+   "source": "v3c07 '켜진 비율(듀티)'; v3c06 '나무(tree) 모양'; chapter 2 uses the room frame (방); terms.json actuator = 액추에이터 (구동기 is an undecided variant)",
+   "fixed": true
+  },
+  {
+   "what": "English labels: Denavit–Hartenberg with an en dash; 'MuJoCo Modeling Format' (no source); 'Coordinate frame' (KB writes frame); 'Time step'",
+   "where": "glossary #dh, #mjcf, #frame, #timestep",
+   "source": "v3c03 'DH 파라미터(Denavit-Hartenberg parameters)'; v3c04 and basics1 p31 write only 'MJCF(XML)'; terms.json frame. Now Denavit-Hartenberg, MuJoCo XML format, Frame · coordinate frame, Time step · timestep",
+   "fixed": true
+  },
+  {
+   "what": "Link labels and targets: encoder '7장 영점 보정' (section is '눈금과 보정'); end effector to day2#s33 (general FK); entries linked only to the top of a session",
+   "where": "glossary links",
+   "source": "site anchors: ch7#s23 '23차시 가짜 서보 버스, 눈금과 보정'; ch7#s25 lists the SO-101 '그리퍼(gripper)'; ch1/ch2 sub-anchors open-loop, closed-loop, period, gyro, rotation-order, quaternion, transform",
+   "fixed": true
+  },
+  {
+   "what": "Formulas written in Unicode (√5, 1 − K × Δt, v² / (2μg), s⁻¹, R(−θ), R⁻¹ = Rᵀ, cos(θ/2), 3×3, 4×4, Rz(yaw) Ry(pitch) Rx(roll), ±90°)",
+   "where": "ch1, ch2, glossary",
+   "source": "Site pages (e.g. ch12 page.template.html) use MathJax 3.2.2 tex-svg with \\( \\) and \\[ \\], and units like '2.29(1/s)'",
+   "fixed": true
+  },
+  {
+   "what": "해요체 in questions and requests ('판단할까요?', '비교해 보세요', '있을까요?', '얼마일까요?')",
+   "where": "ch1, ch2",
+   "source": "Style rule (합니다체); other pages ask with '니까?' (ch12 33, ch13 13, dwa 10)",
+   "fixed": true
+  },
+  {
+   "what": "Missing English term at first use (feedback, proportional gain, noise, actuator, encoder, control period, friction coefficient, calibration, coordinate frame, yaw, rotation matrix, Euler angles, gimbal lock, rotation vector, gyroscope, drift)",
+   "where": "ch1, ch2",
+   "source": "Style rule; manuscript forms",
+   "fixed": true
+  },
+  {
+   "what": "Page title '1장 로봇과 피드백 제어' is Codex's own; the book's chapter 1 title is '로봇이란: 감지하고 판단하고 움직이는 기계'. The session h2s also differ from the deck's session titles (e.g. deck: '로봇이란: 감지·판단·행동 고리')",
+   "where": "ch1 h1/title; site/pages.json and course index use the same title",
+   "source": "v3c01 line 1; basics1 p2",
+   "fixed": false
+  }
+ ],
+ "tests": [
+  {
+   "name": "class code runs from scratch copies at 5a0a40f (ch1: b02-b23, 17 examples; ch2: 10 examples)",
+   "result": "all outputs match the numbers the pages state, before and after the fixes"
+  },
+  {
+   "name": "own check: gyro bias, using the class modules (checks/gyro_bias_check.py in scratch)",
+   "result": "at rest 5.730 deg; class motion with bias only 3.436 deg; midpoint 3.620; first order 3.625; noise + bias 3.41 (= deck p64)"
+  },
+  {
+   "name": "page code snippets (ch1 period loop, ch2 robot-frame cup)",
+   "result": "run; print -0.2, 0.04, ... and 1.0 -0.5"
+  },
+  {
+   "name": "PY -X utf8 site/build_site.py ch1 ch2 glossary",
+   "result": "OK: 78,173 / 71,598 / 75,695 bytes, 3 and 2 slide strips, deck links 13 and 6"
+  },
+  {
+   "name": "site/test_site.py (after the last edit)",
+   "result": "85,710 checks, ALL CHECKS PASSED"
+  },
+  {
+   "name": "scratch copy of site/check_site.js on ports 11100-11199: ch1 ch2 glossary --decks=basics1 --strips=sample (12:24-12:33)",
+   "result": "ALL CHECKS PASSED at 1280 and 400 px, light and dark: 108 site links, 3 new-tab links, 20 strips, 264 thumbnails, 60 pixel checks, 76 slide links"
+  },
+  {
+   "name": "own full-page probe (fullshots.js, ports 11150-11199): all details open, after MathJax",
+   "result": "12 views clean: scrollX 0 at 400 px, mjx-container 16/17/11 with 0 errors, 0 TeX left as text, no element sticking out, no console errors (only a favicon 404 from the test server)"
+  },
+  {
+   "name": "screenshots read as sheets (desktop light, all three pages; phone light, ch1; phone dark, all three; phone first screens, light and dark)",
+   "result": "formulas drawn, slider output right (300 ms, gain 4: 1.200, 0.960, 1.008), editor buttons and 3D marks present, dark text legible"
+  },
+  {
+   "name": "TeX delimiter balance and banned words (dashes, '!', 아니라, old terms) in the three sources",
+   "result": "balanced (15/15 + 1 display, 17/17, 11/11); none found outside JS operators"
+  }
+ ],
+ "issues": [
+  "site/anchors.json still has the old headings for the changed h3s (ch1 open-loop, closed-loop, period; ch2 gyro) and the changed glossary headwords (open-loop, closed-loop, bias, imu, end-effector, tcp). The ids are unchanged, so links still work; anchors.py (site:join) refreshes the headings.",
+  "Page titles and session headings are Codex's own wording, not the book's or the deck's. I did not change them, because pages.json and the course index carry the same title.",
+  "English forms that the KB does not cover (DoF, slerp, Denavit-Hartenberg, Tool center point, End effector, MuJoCo XML format) follow the manuscript; the learner may prefer other forms.",
+  "The glossary now links the end effector to ch7#s25 (SO-101 gripper) and the TCP to day2#s32 (3장 손끝). Their source is manuscript chapter 15, which has no page on the site yet.",
+  "The check_site run used the build from before a one-character fix (를 to 을 after src/01-what-is-a-robot). I rebuilt the page afterwards (same size) and test_site.py passed again.",
+  "Not checked: MathJax inside the real artifact viewer. It loads the same way as on the other chapter pages."
+ ],
+ "notes_for_main": [
+  "Course index text: nothing in it about ch1, ch2 or the glossary is factually wrong. One wording choice to consider: the pages' title '1장 로봇과 피드백 제어' (data.json pages.ch1.title and site/pages.json) differs from the book's chapter 1 title '로봇이란: 감지하고 판단하고 움직이는 기계'. The section labels come from the pages' data-short ('1차시 피드백 제어' etc.); the deck's session 1 title is '로봇이란: 감지·판단·행동 고리'. The study links use only existing ids (s1 to s5). The glossary has no entry in data.json pages.",
+  "Code quotes for pages:en: none. The sources and site copies of ch1, ch2 and the glossary show no Korean class code and no Korean code names. Their code is Codex's own English: two snippets, plus Rz @ Rx @ v, Rz(yaw) @ Ry(pitch) @ Rx(roll), T_room_camera = T_room_robot @ T_robot_camera, as_quat(scalar_first=True), size=\"0.1 0.1 0.1\" and forward_kinematics/arm_tools.py. Only the deck slide strips (pictures of basics1) show the deck's Korean code.",
+  "Changed files (uncommitted): robotics/intro/ch1.html, ch2.html, study.css; robotics/glossary/glossary.html; site/out/ch1/index.html, ch1/study.css, ch2/index.html, ch2/study.css, glossary/index.html; build_site also rewrote site/out/index.html and site/publish_files.json (424 supporting files). New: codex/review-pages.md (Korean record: what was checked, findings with sources, fixes, what is left). Progress file ends with 'complete'.",
+  "Scratch tools (a reboot may clear them) are in C:/Users/user/AppData/Local/Temp/claude/eb51a92f45bdad13/89e07bf3-e3c7-4612-aa56-4f2c2ba39594/scratchpad/c1214/review-pages: edge/check_site_rp.js (ports 11100-11199), edge/fullshots.js (full-page probe, 11150-11199), edge/sheets.py, checks/gyro_bias_check.py, runs/ (class outputs), findings.md, and *.orig.html (Codex's versions)."
+ ],
+ "files": [
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/intro/ch1.html",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/intro/ch2.html",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/intro/study.css",
+  "C:/opt/sesac/machine-learning-self-study/self-study/robotics/glossary/glossary.html",
+  "C:/opt/sesac/machine-learning-self-study/self-study/codex/review-pages.md",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/out/ch1/index.html",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/out/ch2/index.html",
+  "C:/opt/sesac/machine-learning-self-study/self-study/site/out/glossary/index.html",
+  "C:/opt/sesac/machine-learning-self-study/self-study/workflow/progress/codex-1214/review-pages.md"
+ ]
+}

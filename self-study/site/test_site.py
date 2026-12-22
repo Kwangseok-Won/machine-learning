@@ -60,6 +60,29 @@ FAILS: list[str] = []
 COUNT = {"n": 0}
 
 
+def deck_pictures() -> set[str]:
+    """The pictures of the deck viewers as served paths, from the records (decks/data)."""
+    names = {"decks/covers.webp"}
+    for path in decks_site.DATA.glob("*.json"):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(record, dict) and "sprites" in record:
+            names |= {f"decks/{path.stem}/{item['file']}" for item in record["sprites"] + record["thumbs"]}
+    return names
+
+
+PICTURES = None if decks_site.HAVE_PICTURES else deck_pictures()
+
+
+def picture_elsewhere(target: Path) -> bool:
+    """A deck picture that this machine lacks (no decks/img, a cloud session) but the site serves."""
+    if PICTURES is None:
+        return False
+    try:
+        return target.relative_to(OUT).as_posix() in PICTURES
+    except ValueError:
+        return False
+
+
 def ok(cond: bool, what: str) -> None:
     COUNT["n"] += 1
     if not cond:
@@ -122,6 +145,8 @@ def check_links(pages: dict) -> None:
             if parts.scheme or parts.netloc:
                 continue
             target = f if not parts.path else (f.parent / unquote(parts.path)).resolve()
+            if not target.exists() and picture_elsewhere(target):
+                continue
             ok(target.exists(), f"{where}: no such file in out/")
             if target.exists() and parts.fragment and target.suffix == ".html":
                 ok(unquote(parts.fragment) in ids_in(target), f"{where}: no id {parts.fragment!r} in {target.name}")
