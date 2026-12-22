@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its f
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-22T02:44Z
+- last update (UTC): 2026-12-22T02:54Z
 - now: independent review of the new part of chapter 11 (two readers, then one that decides and fixes); next site:preview
 - question for the learner: none open (GitHub Pages: every page of the site goes public, the page materials included; answered 2026-12-22T02:11Z, see the log)
 
@@ -44,3 +44,5 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - The configuration lists the pages one per line, so that a single page can be taken down with one change.
   - Not part of the site and so not part of this answer: the guide (its own private artifact with the learner's saved progress), its answer key, folders named members, .env files. The rule about personal data in HANDOVER.md still holds. The private artifact stays private.
 - 2026-12-22T02:39Z, cloud main session: ch11:slam12 done (report saved; proposals for site:join in robotics/ch11/slam12-join.json). The learner switched this session's model with /model; subagents inherit it. Stages now run through the Workflow tool, one stage or pair per call, still at most two agents at a time; the main session commits between the calls.
+- 2026-12-22T02:54Z, cloud main session: the builder of the public copy is written while the review runs: `site/build_pages.py` (stdlib only; Pillow when a deck is off) with `site/public.json` (one line per page and deck, and the sentences that change). It reads `site/out`, takes the 200 files that git does not hold from `--served <folder>` (read back from the private site with the Artifact tool into /home/user/scratch/served; checked against the records) and writes 507 files, 127 MB. Its own checks pass on today's `site/out`; with the page materials and the deck hw2 switched off they pass too. Not deployed. Still to do after site:join: build again, adversarial checks, the branch gh-pages.
+  - Seen on the way, for site:join: `site/out/decks/figures.js` is older than its source. 14 scenes of `decks/figures.json` (dof, orderFirst, quat, jointTypes, sag, armUrdf, dhSteps3, dhSteps6, dhSteps9, dhSteps12, dhConvention, imu, encoder, drift) are missing in the bundle, so the viewers basics1, basics2, mujoco and urdf log errors. site:join rebuilds the bundle (its step 4); afterwards every viewer must load without a page error.
