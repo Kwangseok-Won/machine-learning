@@ -20,6 +20,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
+import count_terms  # noqa: E402
 import figures  # noqa: E402
 import korean  # noqa: E402
 import render  # noqa: E402
@@ -105,6 +106,13 @@ def test_terms() -> None:
         for form in term.forms:
             if term.ko and form.lower() in decided and form not in other_sense:
                 same(term.ko, decided[form.lower()], f"{form} against hbkb/terms.json")
+
+
+def test_counts() -> None:
+    """count_terms.py: a term of several words counts with a blank or a hyphen between them, in any case, also in the plural."""
+    text = "Policy gradient, policy-gradient and policy gradients; a mini batch and mini-batches; end to end; actor-critic, reactor critics"
+    for word, want in (("policy gradient", 3), ("mini-batch", 1), ("end-to-end", 1), ("actor critic", 1), ("critic", 2)):
+        same(count_terms.count_english(word, text), want, f"count of {word!r}")
 
 
 # ------------------------------------------------------------------ 3 the stop rules
@@ -456,7 +464,7 @@ PILOT = Lesson.read(HERE / "lessons" / "behavior-cloning.md")
 LINKS = Links("ch18", {"behavior-cloning": "ch18"})
 
 if __name__ == "__main__":
-    for test in (test_korean, test_terms, test_stop_rules, test_renderer, test_own_parts, test_pages, test_records, test_fragments, test_converter, test_documents):
+    for test in (test_korean, test_terms, test_counts, test_stop_rules, test_renderer, test_own_parts, test_pages, test_records, test_fragments, test_converter, test_documents):
         test()
         section(test.__name__.removeprefix("test_"))
     print(f"{count} checks, {len(failed)} failed" if failed else f"{count} checks\nALL CHECKS PASSED")
