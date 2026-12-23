@@ -4,7 +4,8 @@
                                      and page/; all pages without keys. --out writes somewhere else, for a look at a page
                                      while someone else works in the kit. The last line starts with OK.
 
-For the end of a chapter page that exists already (its build.py calls these):
+A chapter page that stands already takes lessons in before its glossary when more/<key>.md names the page and the lessons:
+out/<key>.html is that page with the lessons, and site/pages.json leads to it. A page's own build.py can also call
 
     from build import fragment_css, glossary, lesson_fragment
     lesson_fragment("pid-control", page="ch12")                              the whole lesson as a <section>
@@ -47,6 +48,9 @@ from terms import Terms
 
 HERE = Path(__file__).resolve().parent
 PAGE_KEYS = {"key", "chapter", "title", "book2", "lessons", "later", "written", "decks"}
+MORE_KEYS = {"key", "base", "lessons", "written"}
+KIT = HERE.parent
+GLOSSARY = re.compile(r'<section class="chapter"[^>]*>\s*<h2[^>]*\bid="terms"')      # the section of a chapter page that new lessons stand before
 AUTHOR, LICENCE = "Woolim Park", "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko"
 RESOURCES = ("https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/")
 SMALLEST_PX = 12
@@ -220,12 +224,21 @@ def page_problems(page: str) -> list[str]:
 def placed_lessons() -> dict[str, str]:
     """{lesson: key of the page that holds it}: the pages of this kit, and "placed" of links.json for chapter pages."""
     out = dict(read_json(HERE / "links.json").get("placed", {}))
-    for path in sorted((HERE / "pages").glob("*.md")):
-        meta = front_matter(path.read_text(encoding="utf-8"), path.name, PAGE_KEYS)[0]
-        for lesson in names(meta["lessons"]):
+    for path in sorted([*(HERE / "pages").glob("*.md"), *(HERE / "more").glob("*.md")]):
+        meta = front_matter(path.read_text(encoding="utf-8"), path.name, MORE_KEYS if path.parent.name == "more" else PAGE_KEYS)[0]
+        for lesson in [i for i, _ in picked(meta["lessons"])] if path.parent.name == "more" else names(meta["lessons"]):
             if lesson in out:
                 raise BuildError(f"{path.name}: the lesson {lesson} stands on {out[lesson]} already")
             out[lesson] = meta["key"]
+    return out
+
+
+def picked(value: str) -> list[tuple[str, list[str] | None]]:
+    """The lessons of more/<key>.md: "pid-control: windup, delay; lqr" is two parts of the first and the whole second."""
+    out = []
+    for item in value.split(";"):
+        lesson, colon, parts = item.partition(":")
+        out.append((lesson.strip(), names(parts) if colon else None))
     return out
 
 
@@ -395,7 +408,7 @@ def page_html(path: Path) -> tuple[str, str]:
                f"<p>이 페이지에 나온 말 {len(terms)}개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>\n{glossary_html(terms)}\n</section>\n{footer(meta, links, own)}")
     css = (HERE / "page" / "style.css").read_text(encoding="utf-8").strip() + "\n" + fragment_css(widgets)
     page = (HERE / "page" / "page.template.html").read_text(encoding="utf-8")
-    for place, text in {"TITLE": html.escape(title), "CSS": css, "PAGE_JS": (HERE / "page" / "page.js").read_text(encoding="utf-8").strip(), "CONTENT": content}.items():
+    for place, text in {"TITLE": html.escape(title), "CSS": css, "PAGE_JS": lesson_script() + "\n" + (HERE / "page" / "page.js").read_text(encoding="utf-8").strip(), "CONTENT": content}.items():
         if page.count("{{" + place + "}}") != 1:
             raise BuildError(f"page.template.html: {{{{{place}}}}} has to stand there once")
         page = page.replace("{{" + place + "}}", text)
@@ -406,17 +419,56 @@ def page_html(path: Path) -> tuple[str, str]:
                   f"{pictures} figures, {questions} questions, {len(terms)} terms")
 
 
+def lesson_script() -> str:
+    return (HERE / "page" / "lesson.js").read_text(encoding="utf-8").strip()
+
+
+def more_html(path: Path) -> tuple[str, str]:
+    """The page `base` with the lessons of more/<key>.md before its glossary, and a line on what was added."""
+    meta, lines, first = front_matter(path.read_text(encoding="utf-8"), path.name, MORE_KEYS)
+    if meta["key"] != path.stem:
+        raise BuildError(f"{path.name}: the key {meta['key']} is not the file name")
+    base = (KIT / meta["base"]).read_text(encoding="utf-8")
+    places = [m.start() for m in GLOSSARY.finditer(base)] or [base.rindex("</main>")]
+    if len(places) > 1:
+        raise BuildError(f"{meta['base']} has {len(places)} glossaries")
+    lessons = picked(meta["lessons"])
+    table = Terms.load()
+    host = Renderer(Lesson(path.name, {"id": "more"}, lines, first), Links(meta["key"], placed_lessons()))
+    intro = host.html(host.parse(lines, first))
+    terms = glossary([i for i, _ in lessons])
+    widgets = [i for i, parts in lessons if parts is None and (HERE / "widgets" / i).is_dir()]
+    added = "\n".join([f'<section class="chapter rm">\n<h2 id="more" data-short="더 알아보기">더 알아보기</h2>\n{intro}\n</section>',
+                       *(lesson_fragment(i, meta["key"], parts, number=f"더 {n}") for n, (i, parts) in enumerate(lessons, 1)),
+                       f'<section class="chapter rm">\n<details class="fold"><summary>더 알아보기에 나온 말 {terms.count("<dt>")}개</summary><div class="inner">\n{terms}\n</div></details>\n</section>\n'])
+    found = term_problems(path.name, lines, first, table, set()) + copy_problems(visible(added))
+    page = base[:places[0]] + added + base[places[0]:]
+    style, script = f"<style>\n{fragment_css(widgets)}\n</style>\n", f"<script>\n{lesson_script()}\nlessonTools.start();\n</script>\n"
+    whole = page.lstrip()[:9].lower() == "<!doctype"                    # the others start with their <title>, and <body> stands only in their MJCF code
+    top = page.index("</head>" if whole else "<main")
+    page = page[:top] + style + page[top:]
+    end = page.rindex("</body>") if whole else len(page)
+    page = page[:end] + script + page[end:]
+    ids = re.findall(r'<[a-z][^>]*? id="([^"]+)"', page)
+    found += [f"{path.name}: the id {i} stands twice" for i in sorted({i for i in ids if ids.count(i) > 1} & set(re.findall(r' id="([^"]+)"', added)))]
+    found += [f"{path.name}: a link to #{i}, which is not on the page" for i in sorted(set(re.findall(r'href="#([^"]+)"', added)) - set(ids))]
+    if found:
+        raise BuildError("\n".join(dict.fromkeys(found)))
+    return page, f"{meta['key']}.html {len(page.encode('utf-8')) // 1024} KB, {len(lessons)} lesson{'s' if len(lessons) > 1 else ''} added to {Path(meta['base']).name}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the pages. See the text at the top of this file.")
     parser.add_argument("keys", nargs="*")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     args = parser.parse_args()
-    paths = [HERE / "pages" / f"{key}.md" for key in args.keys] or sorted((HERE / "pages").glob("*.md"))
+    every = {p.stem: p for folder in ("pages", "more") for p in sorted((HERE / folder).glob("*.md"))}
+    paths = [every.get(key, HERE / "pages" / f"{key}.md") for key in args.keys] or list(every.values())
     args.out.mkdir(parents=True, exist_ok=True)
     done = []
     for path in paths:
         try:
-            page, summary = page_html(path)
+            page, summary = (more_html if path.parent.name == "more" else page_html)(path)
         except (BuildError, LessonError) as error:
             problems = str(error).split("\n")
             print("\n".join(problems))

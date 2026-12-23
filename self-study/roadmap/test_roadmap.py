@@ -337,6 +337,38 @@ def test_subject_page() -> None:
                 ok(True, what)
 
 
+def test_more() -> None:
+    """Lessons that go into a chapter page before its glossary (more/<key>.md)."""
+    same(build.picked("pid-control: windup, delay; lqr"), [("pid-control", ["windup", "delay"]), ("lqr", None)], "the lessons of a page that takes some in")
+    base = (KIT / "robotics" / "ch12" / "page" / "pid.html").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "ch12.md"
+
+        def page(lessons: str, intro: str = "수업에서 다루지 않은 내용입니다.") -> str:
+            path.write_text(f"---\nkey: ch12\nbase: robotics/ch12/page/pid.html\nlessons: {lessons}\nwritten: 2026-12-23\n---\n\n{intro}\n", encoding="utf-8")
+            return build.more_html(path)[0]
+
+        text = page("behavior-cloning: compounding, shift")
+        a, b = text.index('<h2 id="more"'), text.index('<h2 id="terms"')
+        ok(text.index('id="s15"') < a < text.index('id="behavior-cloning-compounding"') < b, "the lessons stand after the class and before the glossary")
+        rest = re.sub(r"<style>\n/\* One adapted lesson\..*?</style>\n", "", text, count=1, flags=re.DOTALL)
+        rest = re.sub(r"<script>\n/\* What an adapted lesson needs.*?</script>\n", "", rest, count=1, flags=re.DOTALL)
+        start = rest.index('<section class="chapter rm">\n<h2 id="more"')
+        same(rest[:start] + rest[build.GLOSSARY.search(rest).start():], base, "the page itself is unchanged")
+        ok(build.AUTHOR in text and "더 알아보기에 나온 말" in text, "credit line and terms of the lessons")
+        ok(re.sub(r"(</body>)?\s*(</html>)?\s*$", "", text).endswith("lessonTools.start();\n</script>"), "the script of the lessons stands last on the page")
+        for what, lessons, intro in (("a part that is not there", "behavior-cloning: nope", "글입니다."), ("a link to nowhere", "behavior-cloning: shift", "[글](#nope)입니다."), ("a dash in the words", "behavior-cloning: shift", "글 — 글입니다.")):
+            try:
+                page(lessons, intro)
+                ok(False, f"the build stops on {what}")
+            except (build.BuildError, LessonError):
+                ok(True, what)
+    for path in sorted((HERE / "more").glob("*.md")):
+        text, _ = build.more_html(path)
+        out = HERE / "out" / f"{path.stem}.html"
+        ok(out.is_file() and out.read_text(encoding="utf-8") == text, f"{out.name} is not built from the present sources (python build.py)")
+
+
 def record_rows(text: str) -> list[list[str]]:
     rows = [[c.strip() for c in line.strip("|").split(" | ")] for line in text.split("\n") if re.match(r"\| \d+ \|", line)]
     return [[r[0].strip("| "), *r[1:-1], r[-1].rstrip("| ")] for r in rows]
@@ -487,7 +519,7 @@ PILOT = Lesson.read(HERE / "lessons" / "behavior-cloning.md")
 LINKS = Links("ch18", {"behavior-cloning": "ch18"})
 
 if __name__ == "__main__":
-    for test in (test_korean, test_terms, test_counts, test_stop_rules, test_renderer, test_own_parts, test_pages, test_subject_page, test_records, test_fragments, test_converter, test_documents):
+    for test in (test_korean, test_terms, test_counts, test_stop_rules, test_renderer, test_own_parts, test_pages, test_subject_page, test_more, test_records, test_fragments, test_converter, test_documents):
         test()
         section(test.__name__.removeprefix("test_"))
     print(f"{count} checks, {len(failed)} failed" if failed else f"{count} checks\nALL CHECKS PASSED")

@@ -1,8 +1,9 @@
-/* Page behaviour: the contents list with the parts of the lesson being read, a hint on figures and tables wider than the screen,
-   formulas wider than their line, folds that open when a link leads into them, and the jump to #hash after the formulas
-   changed the page height. Adapted from the chapter-13 page script. */
+/* Page behaviour: the contents list with the parts of the lesson being read, formulas wider than their line, and the jump
+   to #hash after the formulas changed the page height. What a lesson needs on any page stands in lesson.js, which the
+   build puts before this file. Adapted from the chapter-13 page script. */
 (function () {
   'use strict';
+  const { fitWide, openFolds, hashTarget, afterFormulas } = lessonTools;
 
   function buildToc() {
     const list = document.getElementById('toc-list');
@@ -48,21 +49,6 @@
     wide.addEventListener('change', sync);
   }
 
-  /* A figure or a table wider than its box scrolls inside it: say so, and let the keyboard reach it. */
-  function fitWide() {
-    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
-      const [marked, name, words] = box.matches('.tbl') ? [box, 'tbl-hint', '표를 옆으로 밀면 나머지가 보입니다.'] : [box.closest('figure'), 'lf-hint', '그림을 옆으로 밀면 나머지가 보입니다.'];
-      const wide = box.scrollWidth > box.clientWidth + 1;
-      if (wide && !box.nextElementSibling?.classList.contains(name)) {
-        const hint = document.createElement('p');
-        hint.className = name; hint.textContent = words;
-        box.after(hint);
-      }
-      marked.classList.toggle('wide', wide);
-      if (wide) box.tabIndex = 0; else box.removeAttribute('tabindex');
-    }
-  }
-
   /* An inline formula wider than its paragraph (phones) gets a line of its own that scrolls. */
   function fitMath() {
     for (const m of document.querySelectorAll('mjx-container:not([display])')) {
@@ -71,11 +57,6 @@
       if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
     }
   }
-
-  function openFolds(target) {
-    for (let d = target && target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-  }
-  const hashTarget = () => (location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null);
 
   // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
   // the page no longer jumps to #hash by itself.
@@ -95,12 +76,7 @@
     const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = hashTarget(); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
     window.addEventListener('resize', () => { fitMath(); fitWide(); });
-    let tries = 0;                                            // give up after about 10 s if the formula library never loads
-    const mj = () => {
-      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { fitMath(); fitWide(); again(); });
-      else if (++tries < 50) setTimeout(mj, 200);
-    };
-    mj();
+    afterFormulas(() => { fitMath(); fitWide(); again(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
