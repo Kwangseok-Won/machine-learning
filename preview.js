@@ -279,9 +279,12 @@ var SitePreview = (function () {
   }
 
   // The file with the data of a site page. preview.py (data_path) has the same rule: pages whose folders differ only in
-  // their last digit share a file.
+  // their last digit share a file, and so do the pages with little data (SHARED).
+  var SHARED = ['cone', 'depth', 'detgrad', 'dwa', 'glossary', 'labcopy', 'linalg', 'materials', 'rank', 'solutions',
+    'symbols', 'trainer', 'wiki'];
   function dataFile(folder) {
-    return folder ? 'preview-' + folder.replace(/[0-9]$/, '') + '.json' : 'preview.json';
+    var name = folder.replace(/[0-9]$/, '');
+    return folder ? 'preview-' + (SHARED.indexOf(name) >= 0 ? 'etc' : name) + '.json' : 'preview.json';
   }
 
   // A preview file, fetched once and kept; null when the site has none. A fetch that fails (no network) is not kept:
