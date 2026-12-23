@@ -1,5 +1,8 @@
 // Check the site in headless Edge, served over http from a scratch copy of out/.
-// usage: node check_site.js <scratch dir> [key ...] [--decks=id,id,...] [--strips=sample]
+// usage: node check_site.js <scratch dir> [key ...] [--decks=id,id,...] [--strips=sample] [--jobs=N]
+// --jobs=N: the four screens, the links and the rest are checked in seven processes of their own, N at a time, each with its
+// own browser and its own folder <scratch dir>/<part>; the counts and the failures are put together at the end. A run of one
+// part alone is --part=<part> (PARTS below).
 // The main page is served inside the same publish skeleton the Artifact tool adds. For each width (1280, 400)
 // and color scheme (light, dark) it checks the main page and every named sub-page (default: every joined page):
 // console errors, horizontal page scroll, the nav (current page, page list opens), the page list, see-also boxes,
@@ -30,7 +33,7 @@
 // Code blocks: every file-name link of the lab blocks (#code-<file>) is clicked and must open the folded code block
 // it lands on; the page keeps as many of these links as its standalone build.
 // Screenshots and report.json go to the scratch dir. Exits non-zero on a failure.
-const { spawn } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -38,7 +41,7 @@ const http = require('http');
 const HERE = __dirname;
 const OUT = path.join(HERE, 'out');
 const work = path.resolve(process.argv[2] || '');
-if (!process.argv[2]) { console.error('usage: node check_site.js <scratch dir> [key ...] [--decks=id,id,...] [--strips=sample]'); process.exit(2); }
+if (!process.argv[2]) { console.error('usage: node check_site.js <scratch dir> [key ...] [--decks=id,id,...] [--strips=sample] [--jobs=N]'); process.exit(2); }
 const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
 const pages = JSON.parse(fs.readFileSync(path.join(HERE, 'pages.json'), 'utf8'));
 const byKey = Object.fromEntries(pages.pages.map((p) => [p.key, p]));
@@ -48,6 +51,12 @@ const site = JSON.parse(fs.readFileSync(path.join(OUT, 'site.json'), 'utf8'));
 const PUBLIC_COPIES = new Set(pages.pages.flatMap((p) => (p.public_copy ? [p.public_copy.url] : [])));
 const args = process.argv.slice(3);
 const keyArgs = args.filter((a) => !a.startsWith('--'));
+// The parts of a run: the four screens, the links of the pages in two halves, and the rest (theme, deep links, joining).
+const PARTS = ['desktop-light', 'desktop-dark', 'phone-light', 'phone-dark', 'links-1', 'links-2', 'rest'];
+const option = (name) => { const a = args.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : ''; };
+const part = option('part'), jobs = Number(option('jobs') || 0);
+if (part && !PARTS.includes(part)) { console.error('--part takes one of ' + PARTS.join(', ')); process.exit(2); }
+const doing = (name) => !part || part === name;
 const keys = keyArgs.length ? keyArgs : site.joined.filter((k) => k !== pages.site.main);
 // Slide viewers (SP/decks): the viewers to open (--decks=id,id,...), the deck data and the course index data.
 const DECKS_DATA = path.join(HERE, '..', 'decks', 'data');
@@ -249,15 +258,57 @@ function getJson(u) {
   return new Promise((res, rej) => http.get(u, (r) => { let d = ''; r.on('data', (c) => (d += c)); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej));
 }
 
-(async () => {
+/** The last lines of a run and its exit status. */
+function tell(fails, linkCount, stripCount, codeCount) {
+  console.log(`checked ${part ? part + ' of the ' : ''}main page and ${keys.join(', ')}; links followed inside the site ${linkCount.inside}, `
+    + `checked as new-tab links ${linkCount.outside}; screenshots and report.json in ${work}`);
+  console.log(`slide strips (summed over the four views): page checks ${stripCount.runs}, strips ${stripCount.strips}, thumbnails ${stripCount.thumbnails}, `
+    + `pixel checks ${stripCount.pixels}, lab slide links ${stripCount.labLinks}, slide links followed ${stripCount.followed}`);
+  console.log(`file-name links of the lab blocks (summed over the four views): ${codeCount.links}, opened their code block ${codeCount.opened}`);
+  if (fails.length) { console.log(fails.join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
+  console.log('ALL CHECKS PASSED');
+  process.exit(0);
+}
+
+/** --jobs=N: every part in a process of its own, N at a time; then their reports together. */
+async function inParts() {
+  const passOn = process.argv.slice(3).filter((a) => !a.startsWith('--jobs='));
+  const waiting = [...PARTS], done = {};
+  const worker = async () => {
+    for (let name = waiting.shift(); name; name = waiting.shift()) {
+      const dir = path.join(work, name), start = Date.now();
+      fs.rmSync(path.join(dir, 'report.json'), { force: true });
+      const out = await new Promise((res) => execFile(process.execPath, [__filename, dir, ...passOn, `--part=${name}`], { maxBuffer: 1 << 26 },
+        (error, stdout, stderr) => res({ code: error ? error.code || 1 : 0, text: stdout + stderr })));
+      done[name] = out;
+      console.log(`${name}: ${out.code ? 'FAILED' : 'ok'}, ${Math.round((Date.now() - start) / 1000)} s`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, PARTS.length) }, worker));
+  const total = { linkCount: { inside: 0, outside: 0 }, stripCount: {}, codeCount: { links: 0, opened: 0 } }, fails = [];
+  for (const name of PARTS) {
+    const file = path.join(work, name, 'report.json');
+    if (!fs.existsSync(file)) { fails.push(`${name}: no report. ${done[name].text.trim().split('\n').slice(-3).join(' | ')}`); continue; }
+    const r = JSON.parse(fs.readFileSync(file, 'utf8'));
+    fails.push(...r.fails);
+    if (done[name].code && !r.fails.length) fails.push(`${name}: ended with status ${done[name].code}. ${done[name].text.trim().split('\n').slice(-3).join(' | ')}`);
+    for (const group of Object.keys(total)) for (const [k, v] of Object.entries(r[group])) total[group][k] = (total[group][k] || 0) + v;
+  }
+  tell(fails, total.linkCount, total.stripCount, total.codeCount);
+}
+
+if (jobs) inParts().catch((e) => { console.error(e); process.exit(1); });
+else (async () => {
   const servers = {};
   for (const v of Object.keys(variants)) servers[v] = await serve(variants[v]);
   const base = (v) => `http://127.0.0.1:${servers[v].address().port}/`;
-  const port = 9800 + Math.floor(Math.random() * 150);
-  const prof = path.join(work, 'profile' + port);
-  const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
+  // The browser picks a free port itself and writes it into its profile, so that runs side by side never meet.
+  const prof = path.join(work, 'profile' + process.pid);
+  const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
   let targets;
-  for (let i = 0; i < 80; i++) { try { targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
+  for (let i = 0; i < 120; i++) { try { const port = fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+    targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
+  if (!targets) { console.error(`the browser did not start: ${EDGE}`); process.exit(1); }
   const target = targets.find((t) => t.type === 'page');
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
@@ -772,6 +823,7 @@ function getJson(u) {
   for (const [name, w, mobile] of [['desktop', 1280, false], ['phone', 400, true]]) {
     for (const dark of [false, true]) {
       const tag = `${name}-${dark ? 'dark' : 'light'}`;
+      if (!doing(tag)) continue;
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: mobile ? 860 : 900, deviceScaleFactor: 1, mobile });
       await media(dark);
       logs.length = 0;
@@ -855,6 +907,8 @@ function getJson(u) {
   await media(false);
   const linkCount = { inside: 0, outside: 0 };
   let pageList = null;
+  // The two halves of the links: every second link of each page.
+  const half = (i) => (i % 2 ? 'links-2' : 'links-1');
   const LINKS = `[...document.querySelectorAll('aside.salso a, #site-nav .snav-panel a')]`;
   const waitNewDoc = async () => {
     for (let i = 0; i < 75; i++) {
@@ -864,7 +918,7 @@ function getJson(u) {
     }
     return false;
   };
-  for (const key of keys) {
+  for (const key of doing('links-1') || doing('links-2') ? keys : []) {
     const source = base('A') + byKey[key].site_path;
     await go(source, '/' + byKey[key].site_path);
     const links = await ev(`${LINKS}.map((a) => ({
@@ -876,6 +930,7 @@ function getJson(u) {
     for (const [i, l] of links.entries()) {
       if (l.where === 'nav' && key !== keys[0]) continue;
       if (l.href === '#') continue;  // the current page in the nav
+      if (!doing(half(i))) continue;
       if (l.out || !l.key) {
         linkCount.outside++;
         const standalone = /^https:\/\/claude\.ai\/(code\/artifact\/[0-9a-f-]{36}|artifact\/[A-Za-z0-9]+)(#|$)/.test(l.href);
@@ -912,6 +967,7 @@ function getJson(u) {
   }
   report.push({ test: 'links followed', ...linkCount });
 
+  if (doing('rest')) {
   // Theme passing: the viewer stamps data-theme on the main page only; the sub-page must follow it.
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   const k0 = keys[0];
@@ -1008,18 +1064,13 @@ function getJson(u) {
   const d = await ev(`[...document.querySelectorAll('a[data-site-key="${k0}"]')].map((a) => a.getAttribute('href'))`);
   report.push({ test: 'joining without site.json', links: d });
   ok(d.length > 0 && d.every((h) => h.startsWith(byKey[k0].site_path)), `joining: without site.json the links must stay as built: ${JSON.stringify(d)}`);
+  }  // the part "rest"
 
-  fs.writeFileSync(path.join(work, 'report.json'), JSON.stringify({ fails, stripCount, codeCount, report }, null, 1));
+  fs.writeFileSync(path.join(work, 'report.json'), JSON.stringify({ part: part || 'all', fails, linkCount, stripCount, codeCount, report }, null, 1));
   // Killing the launcher leaves the headless browser running with its profile locked; ask it to close first.
   ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); await sleep(1000);
   ws.close(); edge.kill();
   for (const s of Object.values(servers)) s.close();
-  console.log(`checked main page and ${keys.join(', ')}; links followed inside the site ${linkCount.inside}, `
-    + `checked as new-tab links ${linkCount.outside}; screenshots and report.json in ${work}`);
-  console.log(`slide strips (summed over the four views): page checks ${stripCount.runs}, strips ${stripCount.strips}, thumbnails ${stripCount.thumbnails}, `
-    + `pixel checks ${stripCount.pixels}, lab slide links ${stripCount.labLinks}, slide links followed ${stripCount.followed}`);
-  console.log(`file-name links of the lab blocks (summed over the four views): ${codeCount.links}, opened their code block ${codeCount.opened}`);
-  if (fails.length) { console.log(fails.join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
-  console.log('ALL CHECKS PASSED');
-  process.exit(0);
+  await sleep(300); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  tell(fails, linkCount, stripCount, codeCount);
 })().catch((e) => { console.error(e); process.exit(1); });

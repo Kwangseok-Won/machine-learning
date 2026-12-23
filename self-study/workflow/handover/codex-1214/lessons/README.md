@@ -1,0 +1,28 @@
+# The chapter pages from checked lessons: briefs, letters and scripts
+
+Kept here so that another session can go on when the container of the cloud session is gone. The state of every page is in
+`../STATUS.md` (log) and in `self-study/roadmap/STATE.md` (section "남은 강의의 자리").
+
+- `BRIEF.md`: rules of content, language and licence for all lessons. `chNN-brief.md`: the specification of a page (where the job
+  lives, the class material with its deck pages, what the site explains already, the order of the page).
+- `chNN-page.js`: the script for the Workflow tool, one agent at a time: writers, then one independent reader. Chapters 14 and 15
+  begin with a stage that checks the lessons claim by claim; the lessons of the other chapters were checked on the learner's PC.
+- `letter-*.md`: the PC's results (the agent Hermes), with every place to correct in a lesson. They are proposals: a correction
+  goes into a page only after it was looked up at its source.
+- `gaps.md`: what the lessons can add to the chapters that already have a page.
+
+The briefs and scripts name folders of the cloud session. In a new container: clone this repository, the learner's
+`python-book` and the public `woolimi/robotics-roadmap` (commit 5dc3c08) to `/home/user/scratch/`, put this folder at
+`/home/user/scratch/rm/` with the letters under the names that the briefs use (`hermes-ch17.md`, `hermes-ch17-b.md`,
+`hermes-ch18.md`, `hermes-ch19.md`), make a worktree `wt-NN` for the page, and build a Python with torch (CPU), mujoco and
+gymnasium for the runs. The progress files (`progress-chNN-<stage>.md`) stay in the container: a stage that was cut off without
+them starts again.
+
+| Page | Script | State on 2026-12-23 |
+|---|---|---|
+| `ch17` | `ch17-page.js` | live (site version 53) |
+| `ch18` | `ch18-page.js` | running since 10:35 UTC |
+| `ch15` | `ch15-page.js` | running since 09:14 UTC |
+| `ch20` | `ch20-page.js` | ready |
+| `ch19` | `ch19-page.js` | waits for the PC's letter on the lesson clip |
+| `ch14` | `ch14-page.js` | ready |

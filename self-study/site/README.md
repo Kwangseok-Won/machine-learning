@@ -57,6 +57,7 @@ $PY -X utf8 test_site.py               # 마지막 줄이 ALL CHECKS PASSED
 node test_preview.js                   # 미리 보기 모듈의 순수한 부분, 마지막 줄이 ALL CHECKS PASSED
 node check_site.js <빈 스크래치 폴더> [key ...]   # 마지막 줄이 ALL CHECKS PASSED, 스크린숏과 report.json
 node check_site.js <빈 스크래치 폴더> ch6 --decks=urdf,urdf28 --strips=sample   # 슬라이드 보기를 고르고, 슬라이드 링크는 줄 하나만 누름
+node check_site.js <빈 스크래치 폴더> ch6 --strips=sample --jobs=4   # 화면 넷, 링크, 나머지를 일곱 부분으로 나누어 네 개씩 함께 돌림. 결과는 한데 모아 끝에 나옴
 ```
 
 장 페이지 둘의 슬라이드 줄을 모두 검사하면 20분쯤 걸립니다. `--strips=sample`은 줄과 축소판의 정적 검사는 그대로 하고, 누르는 링크만 페이지마다 줄 하나와 실험실 링크 하나로 줄입니다.
