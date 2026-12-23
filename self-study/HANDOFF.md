@@ -15,7 +15,7 @@
 | 혼자 푸는 사다리 | https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a | `guide/` |
 | 꺼내는 순서 | https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f | `trainer/` |
 | 손끝과 관절 사이 (2일차 기구학) | https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2 | `robotics/day2/page/` |
-| 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 15.2절 마찰 원뿔 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 60개 4,151쪽의 슬라이드 보기와 찾기(26개는 쪽 그림과 글, 34개는 글과 표와 그림을 다시 그린 것), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-23에 판 49. 공개판은 https://kwangseok-won.github.io/machine-learning/ 입니다) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
+| 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 15.2절 마찰 원뿔 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 60개 4,151쪽의 슬라이드 보기와 찾기(26개는 쪽 그림과 글, 34개는 글과 표와 그림을 다시 그린 것), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-23에 판 51. 공개판은 https://kwangseok-won.github.io/machine-learning/ 입니다) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
 | 깊이 모호성 그림 풀이 (단독 artifact, 2026-12-02. 사이트에도 `depth`로 들어 있음) | https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ | `depth/` |
 | 정답 풀이 (2026-12-22에 공개하기로 함, 사다리에서는 링크하지 않음) | https://claude.ai/code/artifact/b7ede8d2-76a5-4bd5-a5d2-02d4ba908afa | `guide/edge-solutions/` |
 
@@ -1120,6 +1120,7 @@
   - PR #4를 `506010e`까지 맞추어 합쳤습니다(병합 커밋 `ed0399c`). `self-study/`는 그때의 `self-study/handoff`와 같습니다. `.vscode/settings.json`은 PR의 리뷰와 `AGENTS.md`의 규칙에 따라 `main`에 넣지 않았습니다.
   - 이슈는 하나도 없습니다. 내용이 모두 `main`에 들어간 브랜치 셋을 지웠습니다: `self-study/into-main-2026-12-15`, `claude/cloud-session-2026-12-15`, `feature/robotics-study-navigation-3d`. `self-study/handoff`는 클라우드 세션이 쓰고 있어 남겼습니다.
   - `HANDOVER.md` 대기열 5번(PR #4)은 이것으로 끝났습니다. 그 뒤의 결과는 `self-study/handoff`에서 `main`으로 새 PR을 냅니다.
+  - 2026-12-23 17:56에 학습자가 PR #8을 합쳤습니다(`self-study/handoff`의 `43ff510`까지, 사이트 판 49. 병합 커밋 `d8ab9d7`). 그 뒤의 일(판 51의 단추와 메뉴, 17장 페이지)은 다음 PR에 담습니다.
 - 감시 작업: 4시간마다 도는 클라우드 예약 작업이 `STATUS.md`를 봅니다. 본 세션이 사용 한도로 멈추고 150분이 지나면 Opus로 이어받습니다. 번호는 `trig_01DutcjsZeqFXEhkZYW8YdDy`(https://claude.ai/code/routines/trig_01DutcjsZeqFXEhkZYW8YdDy)입니다. 본 세션은 예약 작업 `trig_01Xt5uNsCBEv6cCvXfEmLS62`(https://claude.ai/code/routines/trig_01Xt5uNsCBEv6cCvXfEmLS62)가 2026-12-22 10:52에 한 번 엽니다. 둘 다 계정의 커넥터 셋(Claude Docs, Claude Code Remote, Microsoft Learn)이 기본으로 붙었습니다.
 - PC에만 남는 일: 게시한 사이트의 뷰어 확인(브라우저 확장), 사다리(guide)의 정답 풀이 검사, 그림 교안의 그림, ROS 2 컨테이너. PC의 매주 화요일 작업이 `STATUS.md`가 DONE이면 이 일을 합니다.
 - 저장소 `machine-learning`은 지금 공개입니다. 강사 교안 42개의 글(`decks/data/`)과 시험 대비 문제(`midterm/data/`)도 누구나 볼 수 있습니다. 학습자에게 알렸고, 비공개로 돌릴지는 학습자가 정합니다. 비공개로 돌리면 GitHub Pages는 무료 요금제에서 쓸 수 없습니다.
@@ -1208,7 +1209,7 @@
   - 확인이 끝난 것: behavior-cloning(클라우드), ppo, bandit-mdp, policy-gradient, off-policy, sim2real-locomotion(PC). 앞의 다섯은 17장과 18장 페이지에, 마지막 것은 20장 페이지에 들어갑니다.
   - 도구는 `roadmap/`입니다. 강의를 우리 말과 용어로 바꾸고, 그림의 색을 두 테마에 맞추고, 출처와 라이선스를 적습니다. 시범 강의(18장 행동 복제)는 주장 100개를 원문에 대어 80개는 맞고 13개는 고치고 6개는 뺐습니다. 하나는 확인하지 못했습니다.
   - 같은 때 말 없이 보낸 링크 다섯(CodeMirror의 사이트, 위키백과, 새 저장소 주소, Floating UI의 React 문서, shadcn/ui)은 지금 쓰는 두 도구의 것입니다. `@codemirror/view` 6.44.4(12월 22일)와 Floating UI 1.8.1(12월 18일)은 나온 지 두 주가 지난 뒤에 올립니다. shadcn/ui는 React 앱에 넣는 부품이라 그대로는 쓸 수 없습니다. 모양만 옮기려면 Tailwind CSS가 있어야 해서 학습자에게 물었습니다.
-- 16시 45분쯤의 답(Hermes가 전함): "> Tailwind CSS"와 prettier-plugin-tailwindcss 문서 링크 셋. "Tailwind CSS를 들이고, 단추와 메뉴를 shadcn/ui 모양으로 맞추고, 클래스는 Prettier 플러그인으로 정렬한다"로 읽었고, 그렇게 읽었다고 학습자에게 알렸습니다. 판 49 다음 판에 들어갑니다. 원본은 `site/ui/`입니다.
+- 16시 45분쯤의 답(Hermes가 전함): "> Tailwind CSS"와 prettier-plugin-tailwindcss 문서 링크 셋. "Tailwind CSS를 들이고, 단추와 메뉴를 shadcn/ui 모양으로 맞추고, 클래스는 Prettier 플러그인으로 정렬한다"로 읽었고, 그렇게 읽었다고 학습자에게 알렸습니다. 판 51에 넣었습니다(2026-12-23). 원본은 `site/ui/`이고, 정한 것은 `site/ui/README.md`에 있습니다. 사다리(혼자 푸는 사다리)는 제 디자인이 따로 있어서 단추를 바꾸지 않았습니다. 어두운 화면의 흐린 단추 글자를 고친 것이 있으니, PC에서 사다리를 다음에 게시할 때 함께 나갑니다.
 
 ## 3일차의 새 판 (2026-12-23, 사이트 판 49)
 
