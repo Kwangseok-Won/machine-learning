@@ -1,0 +1,1028 @@
+{
+ "id": "field2",
+ "title": "로봇 현장으로 2일차: 카메라에서 바퀴까지",
+ "short": "현장으로 2일차",
+ "file": "현장으로-2일차.pdf",
+ "size": 15421444,
+ "time": "2026-12-15T09:26",
+ "sha256": "9f10119581c9119b14ceaadf913dc1ac930e36fe5165942acd5ba726dd5022ee",
+ "folder": "C:/opt/sesac/robotics/docs",
+ "page_count": 65,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 3 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.16.0",
+   "pdfium": "161.0.8216.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.6"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 29,
+   "same": 36
+  },
+  "ghostscript": {
+   "order": 30,
+   "same": 35
+  },
+  "both_same": 29
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "파이썬 완전 백과사전 3권 · 로봇 현장으로 교안\n2일차\n카메라에서 바퀴까지\n6~10차시 · 책 22장 실시간 비전-제어 파이프라인\n한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c22 (맥의 uv 환경 + Docker 이미지 python-book-ros:lyrical)",
+   "chars": 166,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     133,
+     133,
+     133
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "오늘의 시간표\n차시 주제 책 범위\n6 두 곳에서 도는 코드, 사진 한 장이 토픽이 되기까지 22장 들어가며, 22.1\n7 한 번에 보는 검출기, IoU와 NMS 22.2 ~ 22.3\n8 신뢰도 문턱, 최신 사진만 보는 추론 노드 22.4 ~ 22.5\n9 상자에서 행동으로, 다듬은 명령과 감시견 22.6 ~ 22.7\n10 ONNX로 옮기기, MuJoCo와 ROS 2의 닫힌 고리 22.8 ~ 22.10\n한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분 (10차시는 실습 15분)\n준비: examples/vol3에서 uv sync · Docker 이미지 python-book-ros:lyrical · torchvision 가중치 약 137MB · 시연: b04(27초), b19(76초)",
+   "chars": 404,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     309,
+     309,
+     309
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 3,
+   "text": "6차시 6\n사진 한 장이 토픽이 되기까지\n책 22장 들어가며 ~ 22.1절\n학습 목표\n이 장의 코드가 맥(uv)과 컨테이너(ROS 2) 두 곳에서 도는 까닭을 안다\nsensor_msgs/Image의 칸과 바이트를 알고, cv_bridge로 NumPy와 오간다\n해상도·압축·QoS가 대역폭과 도착하는 장 수를 어떻게 바꾸는지 잰다",
+   "chars": 183,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     144,
+     144,
+     144
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "들어가며 부품을 한 줄로 이으면 생기는 질문\n단계 하는 일 새로 생기는 질문\n카메라 초당 30장 찍는다 한 장이 0.9MB인데, 토픽으로 얼마나 빨리 보내나?\n검출 공과 사람을 찾는다 한 장에 0.2초 걸리면 그동안 온 사진은?\n판단 거리와 방향으로 할 일을 정한다 \"아마 사람(0.45)\"이면 서야 하나?\n명령 바퀴에 속도를 보낸다 판단 노드가 멈추면 바퀴는 언제까지 도나?\n장치 로봇의 작은 컴퓨터에서 돈다 노트북에서 0.2초인 모델이 로봇에서는?\n장 끝 실습: MuJoCo 바퀴 로봇의 카메라 사진을 ROS 2 노드 넷에 흘려 공을 따라가고 사람이 나타나면 서는 닫힌 고리\n6차시 · 22장 들어가며 · 질문 다섯이 오늘 다섯 차시의 줄거리",
+   "chars": 361,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     267,
+     267,
+     267
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 5,
+   "text": "들어가며 이 장의 코드는 두 곳에서 돈다\n호스트 · 맥의 uv 환경\n이름 끝이 _host인 파일: MuJoCo 장면, torch 검출기, 그림\nuv run --project ../../../examples/vol3 \\\npython b01_robot_view_host.py\n컨테이너 · ROS 2 Lyrical\n나머지 파일: 노드, ros2 명령, cv_bridge,\nOpenCV, vision_msgs\ndocker run --rm -v \"$PWD\":/src -w /src \\\npython-book-ros:lyrical python3 b02_image_msg.py\n둘이 함께 도는 곳은 22.9절 실습 하나: 호스트의 파이썬이 컨테이너를 띄우고 표준 입출력으로 사진과 명령을 주고받는다 (10\n차시)\n6차시 · 들어가며 Q. MuJoCo는 호스트에, ROS 2는 Docker 안에 · 두 명령 모두 build-src/vol3/v3c22 폴더에서",
+   "chars": 471,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     386,
+     386,
+     386
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 6,
+   "text": "22.1 이 장의 장면: 카메라 단 바퀴 로봇\n<body name=\"공\" mocap=\"true\"> ...지름 40cm 축구공 # mocap: 시각마다 자리를 정한다\n<body name=\"사람\" mocap=\"true\"> ...키 약 1.8m 인형\n<body name=\"로봇\"><freejoint/> ...14장의 바퀴 로봇\n<camera name=\"앞\" pos=\"0.13 0 0.25\" xyaxes=\"...\" fovy=\"60\"/> # 8도 들었다\ndef 장면_만들기(공_위치, 사람_위치, 로봇_포즈) # 모델과 데이터\ndef 옮기기(모델, 데이터, 공_위치, 사람_위치) # 공과 사람을 새 자리로\ndef 찍기(렌더러, 데이터) # 컬러 + 깊이 사진\ndef 정답_상자(렌더러, 데이터, \"공\") # 분할 렌더로 채점용 정답 상자\ndef 달리기(모델, 데이터, v, ω, 시간) # 그 속도로 시간만큼\n카메라 크기·시야각·들기 각은 판단도구.py에 모아 장면과 판단이 같은 숫자를 쓴다 (480×640, 60도, 8도)\n6차시 · 22.1 이 장의 장면 · 예제 v3c22/추종장면.py (핵심 부분, 호스트)",
+   "chars": 565,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     455,
+     455,
+     455
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 7,
+   "text": "22.1 로봇 눈에 보이는 장면\n컬러: (480, 640, 3) uint8\n깊이: (480, 640) float32\n가운데 픽셀 깊이 565.18m\n공 가운데 근처 깊이 1.64m\n공 2m 앞 왼쪽, 사람 3m 앞 오른쪽\n가운데 픽셀은 하늘: 먼 자르기 면\n크기별 사진 셋과 깊이를 robot_views.npz로 남겨 컨테이너가 읽\n는다\n6차시 · 22.1 이 장의 장면 · 예제 v3c22/b01_robot_view_host.py (호스트, 약 0.5초)",
+   "chars": 255,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     198,
+     198,
+     198
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 8,
+   "text": "22.1 sensor_msgs/Image: 칸 몇 개와 바이트 하나\n메시지 = Image()\n메시지.header.frame_id = \"camera_optical\"\n메시지.height, 메시지.width = 컬러.shape[:2]\n메시지.encoding = \"rgb8\" # 픽셀 하나 = 빨강·초록·파랑 1바이트씩\n메시지.step = 컬러.shape[1] * 3 # 한 줄의 바이트 수\n메시지.data = 컬러.tobytes()\n다리 = CvBridge()\n되찾음 = 다리.imgmsg_to_cv2(메시지, desired_encoding=\"rgb8\")\n깊이_메시지 = 다리.cv2_to_imgmsg(깊이, encoding=\"32FC1\")\nrgb8 : 640×480, step 1920, data 921,600바이트\n되찾은 배열: (480, 640, 3) uint8 / 원래와 같은가? True\n32FC1: 640×480, step 2560, data 1,228,800바이트\n6차시 · 22.1 sensor_msgs/Image · 예제 v3c22/b02_image_msg.py (핵심 부분, 컨테이너, 약 1.3초)",
+   "chars": 566,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     482,
+     482,
+     482
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 9,
+   "text": "22.1 바이트는 그대로, 이름표만 틀리면\nrgb8로 받으면 [138 66 51] 빨간\n셔츠\n이름표를 bgr8로 붙이면 [51 66\n138] 파란색\n메시지.encoding = \"bgr8\" # 바이트는 RGB 순서인데 이름표만 바꿨다\n다리.imgmsg_to_cv2(메시지, desired_encoding=\"rgb8\")[200, 405] # → [ 51 66 138]\nOpenCV는 BGR로 읽고, 신경망과 matplotlib은 RGB를 기대한다\n깊이도 이름표 확인: 32FC1(m 단위 실수)도, 16UC1(mm 단위 정수)도 있다\n6차시 · 22.1 sensor_msgs/Image · 예제 v3c22/b02_image_msg.py 마지막 두 줄의 출력",
+   "chars": 365,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     301,
+     301,
+     301
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 10,
+   "text": "22.1 압축과 대역폭\n해상도 형식 한 장(KB) 30fps(Mbit/s) 압축(ms) 픽셀 차이\n320×240 raw rgb8 230.4 55.3 - -\n320×240 jpg 11.4 2.7 0.1 0.58\n320×240 png 25.4 6.1 0.4 0.00\n640×480 raw rgb8 921.6 221.2 - -\n640×480 jpg 30.1 7.2 0.4 0.46\n640×480 png 65.7 15.8 1.7 0.00\n1280×720 raw rgb8 2764.8 663.6 - -\n1280×720 jpg 67.0 16.1 1.2 0.40\n1280×720 png 129.1 31.0 4.3 0.00\nJPEG 30분의 1, 손실 있음 · PNG 손실 없음, 두 배 크고 느림 · 깊이처럼 값이 측정값이면 JPEG 금지\n6차시 · 22.1 압축과 대역폭 · 예제 v3c22/b03_compressed.py (컨테이너, 약 1초) · 압축 시간은 실행마다 조금 다르다",
+   "chars": 488,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     385,
+     385,
+     385
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 11,
+   "text": "22.1 큰 사진과 QoS: 30fps로 3초씩 받기\n신뢰성 크기 초당 받은 장 나이 평균(ms)\nRELIABLE 320×240 30.0 1\nRELIABLE 640×480 30.0 14\nRELIABLE 1280×720 29.7 16\nBEST_EFFORT 320×240 30.0 1\nBEST_EFFORT 640×480 1.3 2\nBEST_EFFORT 1280×720 0.7 3\n왜 BEST_EFFORT가 못 받나\n큰 메시지는 UDP 조각 여러 개로 간다.\nBEST_EFFORT는 조각 하나만 잃어도 사진\n한 장을 통째로 버린다\n\"센서는 BEST_EFFORT\"는 작은 메시지 이야\n기. 내 환경에서 몇 장 도착하는지 먼저 잰다\n뒤에서 python3 /src/영상발행.py --ros-args -p size:=$size -p fps:=30.0 -p reliability:=$rel\npython3 /src/영상구독.py --ros-args -p duration:=3.0 -p reliability:=$rel\n6차시 · 22.1 큰 사진과 QoS · 예제 v3c22/b04_image_rate.sh, 영상발행.py, 영상구독.py (컨테이너, 약 27초: 강사 시연)",
+   "chars": 592,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     489,
+     489,
+     489
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 12,
+   "text": "직접 실행 10분\n맥에서 b01_robot_view_host.py를 한 번 돌려 robot_views.npz를 만든다\n컨테이너에서 lab1.py: 640×480 사진을 JPEG 품질 95, 75, 50, 30, 10으로 압축한다\n품질마다 한 장 크기와 픽셀 차이(전체, 공 근처)를 적는다\n공 근처가 전체보다 더 망가지나? 검출기에 보낼 사진이면 어디까지 낮추겠나?\ncd build-src/vol3/v3c22\nuv run --project ../../../examples/vol3 python b01_robot_view_host.py\ndocker run --rm -v \"$PWD\":/src -w /src python-book-ros:lyrical python3 lab1.py\n6차시 · 직접 실행 · v3c22/lab1.py (b03을 고친 판, 컨테이너, 약 0.5초)",
+   "chars": 431,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     361,
+     361,
+     361
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 13,
+   "text": "640×480 사진을 BEST_EFFORT로 30fps 보냈더니 초당\n1.3장만 도착했다. 까닭은? Q\n가 cv_bridge가 큰 사진을 변환하지 못했다 나 BEST_EFFORT는 초당 몇 장으로 빠르기를 제한\n한다\n다 여러 조각 가운데 하나만 잃어도 사진 한 장을 통\n째로 버린다\n라 사진이 너무 늙어서 구독 노드가 버렸다\n6차시 · 확인 문제",
+   "chars": 193,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     147,
+     147,
+     147
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 14,
+   "text": "6차시 정리\n이 장의 코드는 두 곳: _host는 맥의 uv(MuJoCo, torch), 나머지는 컨테이너(ROS 2)\nImage = 높이·너비·인코딩·step + 바이트. 이름표가 틀리면 빨강이 파랑이 된다\n640×480 raw 30fps는 221Mbit/s, JPEG로 30분의 1. 큰 사진의 BEST_EFFORT는 초당 1.3장\n다음 7차시: 사진에서 공과 사람을 한 번에 찾고, 겹친 답을 정리한다\n6차시 · 정리 · 복습: 책 22장 들어가며 ~ 22.1절",
+   "chars": 261,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     205,
+     205,
+     205
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 15,
+   "text": "7차시 7\n한 번에 보는 검출기, IoU와 NMS\n책 22.2절 ~ 22.3절\n학습 목표\n두 단계와 한 단계 검출기의 차이를 말하고, FCOS가 칸마다 답하는 모양을\n본다\nIoU를 손으로 계산하고, NMS를 직접 짜서 torchvision과 같은지 확인한다\nNMS와 점수 문턱이 각각 무엇을 지우는지 구분한다",
+   "chars": 172,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     131,
+     131,
+     131
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 16,
+   "text": "22.2 두 단계와 한 단계\n두 단계 (Faster R-CNN, 9장)\n후보 상자 수백 개를 뽑고, 후보마다 잘라 다시 분류한다\n한 단계\n사진을 한 번 통과시키고 격자 칸마다 \"무엇이, 어디까지\"를 한꺼\n번에 답한다\n한 단계 검출기 특징 torchvision\nSSD / SSDlite 층마다 기준 상자(앵커)를 고친다. SSDlite는 MobileNet 몸통 있음\nRetinaNet 앵커 + 쉬운 배경의 손실을 줄이는 focal loss 있음\nFCOS 앵커 없이 칸마다 상자 네 변까지 거리를 낸다 있음\nYOLO 계열 실시간 검출로 가장 유명. ultralytics 판은 AGPL 없음\n7차시 · 22.2 두 단계와 한 단계 · 가중치는 COCO(80범주) 공개 가중치를 실행할 때 내려받는다",
+   "chars": 387,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     295,
+     295,
+     295
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 17,
+   "text": "22.2 FCOS를 우리 사진 크기 그대로\n가중치 = detection.FCOS_ResNet50_FPN_Weights.COCO_V1 # COCO 80범주(번호는 91칸)\ndef FCOS_불러오기(점수_문턱: float = 0.05) -> nn.Module:\n\"\"\"480×640 사진을 크기를 바꾸지 않고 그대로 받도록 min_size, max_size를 맞춘다.\"\"\"\nreturn detection.fcos_resnet50_fpn(weights=가중치, min_size=480, max_size=640,\nscore_thresh=점수_문턱).eval()\ndef 사진_텐서(컬러) -> torch.Tensor: # (높이, 너비, 3) uint8 → (3, 높이, 너비) 0~1\nreturn torch.from_numpy(컬러).permute(2, 0, 1).float() / 255\nclass 날출력_FCOS(nn.Module): # 몸통과 머리만: 상자 (6400, 4), 점수표 (6400, 91)\n기본값(짧은 변 800)이면 사진을 키워 넣느라 느려진다. 날출력_FCOS는 문턱·NMS를 바깥에 맡긴 모델: 22.3절과 22.8절(ONNX)에서 쓴다\n7차시 · 22.2 우리 장면에서는 · 예제 v3c22/검출모델.py (핵심 부분, 호스트)",
+   "chars": 641,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     550,
+     550,
+     550
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 18,
+   "text": "22.2 같은 사진, 두 검출기\n검출기 가중치 CPU 한 장 상위 답\nSSDlite (MobileNetV3) 3.4M개 약 127ms person 0.94, sports ball 0.79\nFCOS (ResNet-50) 32.3M개 약 152ms sports ball 0.85, sheep 0.21\n7차시 · 22.2 우리 장면에서는 · 예제 v3c22/b05_two_detectors_host.py (호스트, 약 4초, 가중치 첫 내려받기 제외)",
+   "chars": 249,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     203,
+     203,
+     203
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 19,
+   "text": "22.2 한 장으로는 못 고른다, 일로 고른다\nSSDlite\n사람 인형은 자주 찾는다\n공은 여러 거리에서 대부분 놓쳤다\nFCOS · 이 장의 선택\n공을 1~5m에서 꾸준히 0.6 넘게 찾는다\n사람 인형은 1.5m 안쪽, 정면일 때만\n로봇의 일은 공 따라가기 → FCOS. 사람은 검출기만 믿지 않고 깊이로 한 번 더 지킨다 (9차시)\n7차시 · 22.2 우리 장면에서는 · 여러 거리 비교는 원고 본문의 결과(이 덱에서 따로 재지 않음)",
+   "chars": 244,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     179,
+     179,
+     179
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 20,
+   "text": "22.2 FCOS 속: 6400칸이 저마다 답한다\n보폭(픽셀) 격자 칸 수\n8 60×80 4800\n16 30×40 1200\n32 15×20 300\n64 8×10 80\n128 4×5 20\n합계 6400\n공 점수가 가장 높은 칸: 보폭 8 층\n41번째 줄 31번째 칸, 기준점 [248 328]\n그 칸이 낸 거리: 왼 44.6, 위 51.6,\n오른 49.7, 아래 42.4픽셀\n→ 상자 [203.4 276.4 297.7 370.4]\n완성 모델의 첫 검출과 소수점까지 같다\n칸 하나가 \"공이고, 여기서 여기까지\". 그런데 공 점수 0.3을 넘는 칸이 17개 (0.5: 8개,\n0.7: 4개)\n7차시 · 22.2 FCOS 속을 들여다보기 · 예제 v3c22/b06_fcos_grid_host.py (호스트, 약 2초)",
+   "chars": 397,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     304,
+     304,
+     304
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "22.3 IoU: 겹친 넓이 ÷ 합친 넓이\ndef IoU(상자, 상자들):\n왼 = np.maximum(상자[0], 상자들[:, 0])\n위 = np.maximum(상자[1], 상자들[:, 1])\n오른 = np.minimum(상자[2], 상자들[:, 2])\n아래 = np.minimum(상자[3], 상자들[:, 3])\n겹침 = np.clip(오른 - 왼, 0, None) \\\n* np.clip(아래 - 위, 0, None)\n넓이 = (상자[2] - 상자[0]) * (상자[3] - 상자[1])\n넓이들 = ... # 같은 계산을 상자들에\nreturn 겹침 / (넓이 + 넓이들 - 겹침)\n정답 100×100 상자와 비교\n후보 IoU\n똑같다 1.000\n10픽셀씩 밀림 0.681\n옆으로 반 칸 0.333\n안에 든 1/4 상자 0.250\n변만 맞닿음 0.000\n7차시 · 22.3 두 상자가 얼마나 겹치나 · 예제 v3c22/검출도구.py, b07_iou.py (컨테이너, NumPy만, 약 0.4초)",
+   "chars": 499,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     394,
+     394,
+     394
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 22,
+   "text": "22.3 NMS: 가장 자신 있는 답만 남기기\ndef NMS(상자들, 점수들, 문턱=0.6):\n차례 = np.argsort(-점수들, kind=\"stable\") # 점수 높은 것부터\n남김 = []\nwhile len(차례) > 0:\n으뜸 = 차례[0]\n남김.append(으뜸)\n차례 = 차례[1:][IoU(상자들[으뜸], 상자들[차례[1:]]) <= 문턱] # 많이 겹치면 지운다\nreturn np.array(남김, dtype=int)\ndef 검출_고르기(상자들, 점수표, 문턱들: dict[int, float], nms_문턱=0.6):\n# 범주마다 따로: 그 범주의 문턱을 넘는 후보만 NMS로 추린다 → [{\"범주\", \"점수\", \"상자\"}, ...]\nNMS는 겹친 중복을 지운다 점수 문턱은 엉뚱한 자리의 낮은 답을 지운다\n7차시 · 22.3 NMS · 예제 v3c22/검출도구.py (핵심 부분)",
+   "chars": 447,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     363,
+     363,
+     363
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 23,
+   "text": "22.3 FCOS 날 출력에 우리 NMS\n공 후보 159개\n→ NMS 뒤 39개\ntorchvision.ops.nms와\n같은가? True\n점수 문턱 (NMS 뒤) 공 사람 가장 높은 것\n0.05 39 54 sports ball 0.848\n0.10 4 1 sports ball 0.848\n0.30 1 0 sports ball 0.848\n7차시 · 22.3 NMS · 예제 v3c22/b08_nms_host.py (호스트, 약 2초)",
+   "chars": 239,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     187,
+     187,
+     187
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 24,
+   "text": "직접 실행 10분\nlab2_host.py: NMS의 겹침 문턱을 0.1, 0.3, 0.5, 0.6, 0.8, 0.95로 바꿔 공 후보 159개를 추린다\n문턱마다 남은 상자 수와, 그중 점수 0.3 넘는 것의 수를 적는다\n겹침 문턱을 높이면 왜 더 많이 남나? 0.95에서 무슨 일이?\n우리 NMS가 여섯 번 모두 torchvision과 같은지 확인한다\ncd build-src/vol3/v3c22 && uv run --project ../../../examples/vol3 python lab2_host.py\n7차시 · 직접 실행 · v3c22/lab2_host.py (b08을 고친 판, 호스트, 약 2초)",
+   "chars": 339,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     272,
+     272,
+     272
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 25,
+   "text": "100×100 정답 상자와, 오른쪽·아래로 10픽셀씩 밀린 같은\n크기 상자의 IoU는? Q\n가 0.90 (한 변이 90%씩 겹치니까) 나 0.81 (90×90 ÷ 100×100)\n다 0.681 (8100 ÷ 11900) 라 0.333 (반 칸 밀린 것과 같다)\n7차시 · 확인 문제",
+   "chars": 157,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     120,
+     120,
+     120
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 26,
+   "text": "7차시 정리\n한 단계 검출기: 칸마다 범주 점수와 상자. FCOS는 6400칸이 변까지 거리를 낸다\n검출기는 로봇의 일로 고른다: 공은 FCOS, 사람은 깊이로 한 번 더\nIoU = 겹침 ÷ 합침. NMS는 중복을, 점수 문턱은 엉뚱한 답을 지운다 (159 → 39 → 1)\n다음 8차시: 문턱은 어디에? 그리고 밀린 사진은 버린다\n7차시 · 정리 · 복습: 책 22.2절 ~ 22.3절",
+   "chars": 216,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     158,
+     158,
+     158
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 27,
+   "text": "8차시 8\n문턱, 그리고 최신 사진만 보는 노드\n책 22.4절 ~ 22.5절\n학습 목표\n정답을 아는 80장으로 문턱마다 놓침과 헛봄을 재고, 실수의 값을 따진다\n구독 기록 깊이 1이 처리한 사진의 나이를 어떻게 바꾸는지 잰다\n가장 느린 단계가 지연을, 지연이 로봇의 최고 속도를 정한다는 것을 숫자로\n본다",
+   "chars": 170,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     125,
+     125,
+     125
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 28,
+   "text": "22.4 정답을 아는 80장으로 재기\n놓침(미탐): 있는데 못 봄 헛봄(오탐): 없는데 봄\nfor 판 in range(80):\n거리, 방향 = 생성기.uniform(1.0, 7.0), 생성기.uniform(-0.45, 0.45) # 시야각 안쪽\n공 = (거리 * np.cos(방향), 거리 * np.sin(방향)) if 판 % 4 else (-5.0, 0.0) # 네 판에 한 번은 공이 없다\n옮기기(모델, 데이터, 공, 사람 if 판 % 3 == 0 else None) # 세 판에 한 번은 사람도\n기록.append((거리, 정답_상자(렌더러, 데이터), 상자들, 점수표))\ndef 채점(문턱): # 공 검출이 정답과 IoU 0.5 이상이면 맞힘, 나머지 검출은 헛봄\n시뮬레이터가 빛나는 순간: 정답 상자를 분할 렌더로 공짜로 안다\n8차시 · 22.4 정답을 아는 80장으로 재기 · 예제 v3c22/b09_threshold_host.py (핵심 부분, 호스트, 약 15초)",
+   "chars": 490,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     383,
+     383,
+     383
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 29,
+   "text": "22.4 문턱마다 놓침과 헛봄\n문턱 맞힘 놓침 헛봄 놓친 공의 거리(m), 앞 여섯\n0.1 60 0 57\n0.2 60 0 0\n0.3 60 0 0\n0.4 59 1 0 6.5\n0.5 56 4 0 6.0, 6.5, 6.7, 6.9\n0.6 52 8 0 3.5, 5.0, 5.2, 5.9, 6.0, 6.5\n0.7 29 31 0 2.5, 3.3, 3.5, 4.1, 4.4, 4.5\n0.8 18 42 0 1.1, 1.1, 2.5, 3.3, 3.3, 3.5\n0.9 0 60 0 1.1, 1.1, 1.4, 1.8, 1.9, 2.0\n처음 놓치는 공은 6~7m의 먼 공: 멀수록 작고 점수도 낮다\n8차시 · 22.4 정답을 아는 80장으로 재기 · b09_threshold_host.py 실제 출력 · 80판 중 공이 보이는 판 60개",
+   "chars": 400,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     295,
+     295,
+     295
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 30,
+   "text": "22.4 문턱은 놓침과 헛봄의 거래\n● 놓침(있는데 못 봄) · ■ 헛봄(없는데 봄) · 가로는 신뢰도 문턱, 세로는 80판에서 센 개수 · 둘 다 0인 칸은 0.2~0.3\n8차시 · 22.4 정답을 아는 80장으로 재기 · b09_threshold_host.py가 그린 threshold.png",
+   "chars": 165,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     128,
+     128,
+     128
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 31,
+   "text": "22.4 두 실수의 값은 다르다\n실수 로봇에게 일어나는 일 값\n공을 놓침 잠깐 서거나 공을 찾아 돈다 답답할 뿐\n없는 공을 봄 엉뚱한 곳으로 달려간다 비싸다\n사람을 놓침 사람에게 부딪힐 수 있다 가장 비싸다\n없는 사람을 봄 괜히 선다 늦어질 뿐\n따라갈 대상은 헛봄이 비싸니 높게 (공 0.4), 멈출 대상은 놓침이\n비싸니 낮게\nFCOS는 사람 인형을 잘 못 본다. 문턱 하나로 안 풀리면 다른 감\n각(깊이)으로 한 번 더\n8차시 · 22.4 두 실수의 값은 다르다",
+   "chars": 259,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     184,
+     184,
+     184
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 32,
+   "text": "22.5 추론 노드의 두 원칙\n1. 모델은 한 번만 불러온다\nFCOS 가중치는 130MB쯤. __init__에서 불러 self에 두고, 콜\n백에서는 추론만\n2. 밀린 사진은 버린다\n카메라 30fps, 검출 한 장 0.2초면 초당 5장. 나머지 25장은? 구\n독 기록 깊이만 바꿔 본다\nsource /src/책환경.sh\n# 30fps 카메라, 한 장에 0.2초 걸리는 검출기. 구독의 기록 깊이만 바꿔 본다\n뒤에서 python3 /src/영상발행.py --ros-args -p size:=320x240 -p fps:=30.0\nfor depth in 10 1; do\npython3 /src/영상구독.py --ros-args -p work:=0.2 -p depth:=$depth -p duration:=4.0\ndone\n8차시 · 22.5 추론 노드: 최신 사진만 본다 · 예제 v3c22/b10_latest_frame.sh (핵심 부분, 컨테이너, 약 11초)",
+   "chars": 478,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     384,
+     384,
+     384
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 33,
+   "text": "22.5 처리량은 같고, 사진의 나이가 다르다\n기록 깊이 10\n316ms\n초당 4.8장 처리 · 가장 늙은 것 339ms\n기록 깊이 1\n19ms\n초당 5.0장 처리 · 가장 늙은 것 36ms\n처리를 시작할 때 사진의 나이 평균. 공이 1m/s로 구르면 0.3초 전의 사진은 30cm 전의 세상. 검출 노드의 구독\n은 QoSProfile(depth=1)\n8차시 · 22.5 밀린 사진은 버린다 · b10_latest_frame.sh 실제 출력",
+   "chars": 246,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     187,
+     187,
+     187
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 34,
+   "text": "22.5 가장 느린 단계가 속도를 정한다\n사진 한 장이 바퀴 명령이 되기까지 ms\n노출과 읽기 (한 프레임, 30fps) 33\n사진 전송 (22.1절) 17\n검출 (22.2절, CPU) 150\n판단과 명령 전송 2\n모터가 따라오기 (예로 든 값) 50\n합계 252\n59%\n검출 하나의 몫. 나머지를 아무리 다듬어도 150ms\n밑으로는 못 간다\n8차시 · 22.5 가장 느린 단계가 속도를 정한다 · 예제 v3c22/b11_latency_budget.py (앞부분, 약 0.3초)",
+   "chars": 267,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     204,
+     204,
+     204
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 35,
+   "text": "22.5 지연이 로봇의 최고 속도를 정한다\n# 사람을 보고 멈출 때까지 가는 거리 = 못 보고 가는 거리(v × 지연) + 브레이크 거리(v² / 2a)\n감속, 여유 = 1.0, 0.8 # m/s², 사람을 알아본 거리에서 이만큼 안에 선다(m)\nv = -감속 * L + np.sqrt((감속 * L) ** 2 + 2 * 감속 * 여유) # v·L + v²/2a = 여유를 v로 푼 것\n지연(초) 최고 속도(m/s) 못 보고 가는 거리(m)\n0.05 1.22 0.06\n0.25 (우리 합계) 1.04 0.26\n0.50 0.86 0.43\n1.00 0.61 0.61\n느린 검출기면 로봇도 느리게. 더 빨리 다니게 하려면 모터보다 검출을 먼저 빠르게\n8차시 · 22.5 가장 느린 단계가 속도를 정한다 · 예제 v3c22/b11_latency_budget.py (뒷부분)",
+   "chars": 428,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     320,
+     320,
+     320
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 36,
+   "text": "직접 실행 10분\nlab3.py: 검출이 한 장에 0.1초, 0.4초 걸린다고 하고, 기록 깊이 10과 1에서 4초씩 받는다\n네 경우의 초당 처리 장 수와 사진의 나이 평균을 표로 적는다\n검출이 네 배 느려지면 사진의 나이도 네 배가 되나? 나이를 정하는 것은 무엇인가?\n더 해 보기: 카메라를 15fps로 바꾸면 깊이 10의 나이는 어떻게 될까 예상해 본다\ncd build-src/vol3/v3c22\ndocker run --rm -v \"$PWD\":/src -w /src python-book-ros:lyrical python3 lab3.py\n8차시 · 직접 실행 · v3c22/lab3.py (b10을 파이썬으로 고친 판, 컨테이너, 약 23초)",
+   "chars": 362,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     284,
+     284,
+     284
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 37,
+   "text": "30fps 카메라, 한 장 0.2초 검출기. 구독 기록 깊이를 10에서\n1로 바꾸면? Q\n가 초당 처리 장 수가 다섯 배로 는다 나 처리 장 수는 그대로, 처리한 사진의 나이가\n316ms에서 19ms로\n다 사진을 버리니 검출 결과가 틀려진다 라 아무것도 달라지지 않는다\n8차시 · 확인 문제",
+   "chars": 162,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     118,
+     118,
+     118
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 38,
+   "text": "8차시 정리\n문턱은 놓침과 헛봄의 거래. 0.1에서 헛봄 57, 0.9에서 놓침 60. 범주마다 비싼 실수를 피하게\n모델은 한 번만 불러오고, 구독은 깊이 1: 처리량은 같고 사진의 나이 316ms → 19ms\n검출이 지연의 59%. 지연 0.25초면 0.8m 안에 서는 최고 속도 1.04m/s\n다음 9차시: 상자에서 거리와 행동으로, 그리고 끊기면 서는 명령\n8차시 · 정리 · 복습: 책 22.4절 ~ 22.5절",
+   "chars": 233,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     175,
+     175,
+     175
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 39,
+   "text": "9차시 9\n상자에서 행동으로, 끊기면 서는 명령\n책 22.6절 ~ 22.7절\n학습 목표\n상자 크기(f·D/h)와 깊이로 공까지 거리와 방향을 얻는다\n안전이 먼저인 판단 규칙과 세 상태(따라가기·찾기·멈춤)를 읽는다\n속도·가속 한계로 명령을 다듬고, 감시견이 끊긴 명령을 스스로 세우는 것을\n본다",
+   "chars": 164,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     127,
+     127,
+     127
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 40,
+   "text": "22.6 상자에는 거리가 없다\n크기를 아는 물체: 지름 D가 h픽셀로 보이면 거리 = f·D / h (9.2\n절 핀홀)\n깊이 카메라가 있으면: 상자 안 픽셀의 깊이를 읽는다 (9.4절)\n높이, 너비, 시야각_도 = 480, 640, 60\n들기_도 = 8\n초점_px = (높이 / 2) / np.tan(np.deg2rad(시야각_도) / 2) # 415.7픽셀\n공_지름 = 0.4\ndef 공_거리(상자): # 옆이 잘려도 높이는 덜 잘리니 높이를 쓴다\nreturn 초점_px * 공_지름 / (상자[3] - 상자[1])\ndef 공_방향(상자): # 상자 가운데가 사진 가운데에서 벗어난 각도, 왼쪽이 +\nreturn float(-np.arctan(((상자[0] + 상자[2]) / 2 - (너비 - 1) / 2) / 초점_px))\n9차시 · 22.6 상자에는 거리가 없다 · 예제 v3c22/판단도구.py (핵심 부분)",
+   "chars": 457,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     352,
+     352,
+     352
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 41,
+   "text": "22.6 두 방법을 정답과 대어 보기\n공 위치(m) 정답 거리 상자 크기로 깊이로 정답 방향 상자로 잰 방향\n(1.2, 0) 1.07 0.98 1.05 0.0도 -0.1도\n(2.0, 0) 1.87 1.75 1.84 0.0도 -0.1도\n(3.0, 0) 2.87 2.73 2.83 0.0도 -0.1도\n(5.0, 0) 4.87 4.59 4.81 0.0도 0.0도\n(2.0, +0.6) 1.97 1.77 1.85 +17.8도 +18.3도\n(3.0, -1.0) 3.04 2.74 2.84 -19.2도 -19.6도\n상자 크기로 잰 거리는 늘 조금 짧다 (상자가 몇 픽셀 크다). 판단기는 일부러 상자 크기를 쓰고, 깊이에는 안전을 맡긴다\n9차시 · 22.6 상자에는 거리가 없다 · 예제 v3c22/b12_box_distance_host.py (호스트, 약 3초) · 거리 단위 m, 카메라에서 공 가운데까지",
+   "chars": 446,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     349,
+     349,
+     349
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 42,
+   "text": "22.6 깊이는 안전을 맡는다: 앞길 거리\n지평선_줄 = round((높이 - 1) / 2 + 초점_px * np.tan(np.deg2rad(들기_도))) # 298: 가운데보다 아래\ndef 앞길_거리(깊이: np.ndarray) -> float:\n\"\"\"사진 가운데 세로 띠의 지평선 위쪽에서 가장 가까운 것까지의 깊이(m).\"\"\"\n띠 = 깊이[:지평선_줄, 너비 // 3: 2 * 너비 // 3]\nreturn float(np.percentile(띠, 2)) # 잡음 한두 점에 휘둘리지 않게 2% 지점\n지평선 아래는 바닥이 찍히니 뺀다 지평선 위에 찍히는 것 = 카메라보다 키\n큰 것: 사람, 벽, 공의 윗부분\n무엇인지 몰라도 0.8m보다 가까우면\n선다\n9차시 · 22.6 상자에는 거리가 없다 · 예제 v3c22/판단도구.py 앞길_거리",
+   "chars": 414,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     324,
+     324,
+     324
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 43,
+   "text": "22.6 판단 규칙: 안전이 먼저\nclass 판단기: # 상태: 찾기, 따라가기, 멈춤\ndef __init__(self, 공_문턱=0.4, 사람_문턱=0.5, 멈춤_거리=0.8, 목표_거리=1.0, 놓침_한도=3, 사람_기억=5)\ndef __call__(self, 검출들, 앞길):\n# 1) 안전: 앞에 무언가 가깝거나, 사람을 본 지 얼마 안 됐으면 선다\nif 앞길 < self.멈춤_거리: return 멈춤\nif self.사람_뒤로 < self.사람_기억: return 멈춤\n# 2) 일: 공이 보이면 거리와 방향을 맞춘다(1장의 비례 제어)\nif 공들: return 따라가기, v = 0.8 * (거리 - 목표_거리), ω = 1.5 * 방향\n# 3) 잠깐 놓친 것은 기다리고, 오래 놓치면 마지막으로 본 쪽으로 돌며 찾는다\nif self.놓친_수 <= self.놓침_한도 and self.상태 == \"따라가기\": return 따라가기, 0, 0\nreturn 찾기, v = 0, ω = 0.6 * (마지막 방향의 부호)\n사람을 본 뒤 다섯 장(1초) 동안 계속 선다: \"놓침이 비싸다\"를 시간 쪽으로 넓힌 것\n9차시 · 22.6 판단 규칙과 상태 · 예제 v3c22/판단도구.py 판단기 (줄여 옮긴 의사 코드)",
+   "chars": 625,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     486,
+     486,
+     486
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 44,
+   "text": "22.6 가짜 검출 아홉 장으로 규칙 확인\n들어온 것 상태 v, ω 메모\n1. 공 2m, 조금 왼쪽 따라가기 +0.80, +0.14 공 0.85, 2.00m, +5도\n2. 공 1.2m, 오른쪽 따라가기 +0.16, -0.36 공 0.83, 1.20m, -14도\n3. 공 점수 0.35 따라가기 0, 0 놓친 지 1장, 기다림\n4~5. 아무것도 없음 따라가기 0, 0 놓친 지 2장, 3장, 기다림\n6. 아무것도 없음 찾기 0, -0.60 공을 찾아 도는 중\n7. 공과 사람 멈춤 0, 0 사람 0.62\n8. 공만 (사람이 사라짐) 멈춤 0, 0 사람을 본 지 1장\n9. 공 2m, 앞 0.6m에 무언가 멈춤 0, 0 앞 0.60m에 무언가 있음\n마지막 줄: 공이 또렷이 보여도, 무엇인지 몰라도, 앞이 가까우면 선다\n9차시 · 22.6 판단 규칙과 상태 · 예제 v3c22/b13_judge_cases.py (컨테이너, 약 0.3초) · 4번과 5번은 한 줄로 묶었다",
+   "chars": 485,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     358,
+     358,
+     358
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 45,
+   "text": "22.7 Twist 다듬기: 속도 한계와 가속 한계\n최고_속도 = (0.6, 1.5) # v, ω의 한계\n높이는_가속 = (0.5, 2.0) # 빨라질 때(m/s², rad/s²)\n낮추는_가속 = (1.0, 4.0) # 느려질 때는 더 빨리 바꿔도 된다(서는 쪽이 안전하니까)\ndef 다듬기(이전, 목표, dt):\nfor 전, 목, 최고, 높임, 낮춤 in zip(이전, 목표, 최고_속도, 높이는_가속, 낮추는_가속):\n목 = float(np.clip(목, -최고, 최고))\n한_걸음 = (낮춤 if abs(목) < abs(전) or 목 * 전 < 0 else 높임) * dt\n결과.append(round(전 + float(np.clip(목 - 전, -한_걸음, 한_걸음)), 6) + 0.0)\n판단: 0.8 ×8번, 0 ×6번 (0.1초마다)\n바퀴: 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.30 0.20 0.10 0.00 0.00 0.00\n오를 때 0.1초에 0.05(0.5m/s²), 내릴 때 0.1씩(1.0m/s²): 0.4초 만에 선다\n9차시 · 22.7 Twist를 다듬기 · 예제 v3c22/명령도구.py (핵심 부분), b14_ramp.py (컨테이너, 약 0.3초)",
+   "chars": 625,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     497,
+     497,
+     497
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 46,
+   "text": "22.7 감시견 노드: 명령이 끊기면 스스로 세운다\nclass 감시견(Node):\ndef __init__(self):\nsuper().__init__(\"safety\")\nself.한계_초 = self.declare_parameter(\"timeout\", 0.5).value # 이만큼 명령이 없으면 선다\nself.발행자 = self.create_publisher(TwistStamped, \"cmd_vel\", 10)\nself.create_subscription(TwistStamped, \"cmd_vel_raw\", self.받기, 10)\nself.create_timer(0.1, self.살피기)\ndef 받기(self, 원래): # 다듬어서 cmd_vel로 넘긴다(dt는 머리말 시각의 차이)\ndef 살피기(self):\n조용 = (self.get_clock().now() - self.마지막_받음).nanoseconds / 1e9\nif 조용 > self.한계_초: # 판단 노드가 죽었거나 늦는다\nself.보내기(다듬기(self.명령, (0.0, 0.0), 0.1), ...) # 0을 향해 감속 한계대로\n대부분의 모터 드라이버는 새 명령이 올 때까지 마지막 명령을 따른다. 감시견이 없으면 0.6m/s로 벽까지\n9차시 · 22.7 감시견 노드 · 예제 v3c22/감시견노드.py (핵심 부분)",
+   "chars": 663,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     570,
+     570,
+     570
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 47,
+   "text": "22.7 판단 노드가 죽으면\nsource /src/책환경.sh\ncd /src\n뒤에서 python3 감시견노드.py\npython3 명령흉내.py\nkill -INT %1 && wait\n판단 노드가 멈췄다(명령 10번 보내고 끊김)\n[WARN] [safety]: 0.5초 넘게 명령 없음: 세운다\n바퀴가 받은 명령 15개:\n0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50\n0.40 0.30 0.20 0.10 0.00\n한계 시간은 정상 명령 간격보다 넉넉히. 사진 주기 0.6초에 감시\n견 0.5초면 명령 사이마다 짖는다\n감시견도 소프트웨어. 모터 드라이버의 명령 시간 제한처럼 더 아\n래층에도 같은 장치\n9차시 · 22.7 감시견 노드 · 예제 v3c22/b15_watchdog.sh, 명령흉내.py (컨테이너, 약 3.4초)",
+   "chars": 426,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     338,
+     338,
+     338
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 48,
+   "text": "직접 실행 10분\nlab4.py: b13의 장면 끝에 \"공만\" 두 장을 더해 열 장으로 만들었다\n책 그대로의 판단기와 놓침_한도=1, 사람_기억=2로 줄인 판단기에 같은 열 장을 넣는다\n두 판단기가 갈리는 줄은 몇 번인가? 각각 무엇이 좋아지고 무엇이 위험해지나?\n여러분의 로봇이라면 두 값을 얼마로 하겠나? 사진 주기가 0.2초라면 몇 초인가?\ncd build-src/vol3/v3c22\ndocker run --rm -v \"$PWD\":/src -w /src python-book-ros:lyrical python3 lab4.py\n9차시 · 직접 실행 · v3c22/lab4.py (b13을 고친 판, 컨테이너, 약 0.3초, NumPy만 써서 맥의 uv에서도 돈다)",
+   "chars": 373,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     298,
+     298,
+     298
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 49,
+   "text": "공이 2m 앞에 점수 0.85로 또렷이 보이는데 판단기가 \"멈\n춤\"을 냈다. 가능한 까닭은? Q\n가 공 점수가 문턱 0.4보다 낮다 나 앞길 깊이가 0.8m보다 가깝거나, 사람을 본 지 다\n섯 장이 안 됐다\n다 공이 목표 거리 1.0m보다 멀다 라 감시견이 가속 한계로 명령을 잘랐다\n9차시 · 확인 문제",
+   "chars": 170,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     122,
+     122,
+     122
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 50,
+   "text": "9차시 정리\n거리는 f·D/h(조금 짧게 나온다) 또는 깊이로. 판단은 상자 크기로, 깊이는 안전에\n규칙의 차례: 안전 → 일 → 모르면 기다리고, 오래 모르면 찾기\n명령은 속도·가속 한계로 다듬고, 끊기면 감시견이 감속 한계대로 세운다\n다음 10차시: 작은 장치로 옮기고, MuJoCo와 ROS 2를 한 고리로 잇는다\n9차시 · 정리 · 복습: 책 22.6절 ~ 22.7절",
+   "chars": 209,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     157,
+     157,
+     157
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 51,
+   "text": "10차시\n10\n작은 장치로, 그리고 닫힌 고리\n책 22.8절 ~ 22.10절\n학습 목표\n신경망 부분만 ONNX로 내보내 torch 없는 곳(OpenCV DNN)에서 돌린다\nMuJoCo(호스트)와 ROS 2 노드 넷(컨테이너)이 표준 입출력으로 이어지는\n구조를 그린다\n공을 따라가고 사람 앞에서 서는 닫힌 고리를 직접 돌리고 사진 주기의 영향\n을 본다",
+   "chars": 195,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     150,
+     150,
+     150
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 52,
+   "text": "22.8 신경망 부분만 ONNX로 내보낸다\n모델_폴더 = Path(os.environ.get(\"BOOK_DATA_DIR\", \"data\")) / \"ch22\"\n경로 = 모델_폴더 / \"fcos_480x640.onnx\"\n날모델 = 날출력_FCOS(FCOS_불러오기()).eval()\n예시 = torch.rand(1, 3, 480, 640)\ntorch.onnx.export(날모델, (예시,), 경로, input_names=[\"image\"], output_names=[\"boxes\", \"scores\"],\ndynamo=True, external_data=False) # 가중치까지 파일 하나에\nfcos_480x640.onnx: 131MB, opset 20, 노드 598개\nimage [1, 3, 480, 640]\nboxes [6400, 4]\nscores [6400, 91]\n문턱·NMS처럼 개수가 바뀌는 뒤처리는 엔진마다 지원이 들쭉날쭉. 바깥의\n검출도구.py(NumPy)에 맡긴다\n10차시 · 22.8 ONNX로 내보내기 · 예제 v3c22/b16_export_host.py (호스트, 약 5초)",
+   "chars": 553,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     479,
+     479,
+     479
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 53,
+   "text": "22.8 같은 답, 더 빠르게\n상자 최대 차이: 9.9e-04픽셀, 점수 최대 차이: 5.9e-05\nPyTorch : sports ball 0.848 [203.4 276.4 297.7 370.4], CPU 한 장 중앙값 146ms\nonnxruntime: sports ball 0.848 [203.4 276.4 297.7 370.4], CPU 한 장 중앙값 94ms\n146 → 94\nms, 이 CPU에서 3분의 1쯤 빨라졌다\n22.9절의 검출 노드\n같은 ONNX를 컨테이너 안의 OpenCV DNN(cv2.dnn)으로.\ntorch도 onnxruntime도 없는 장치에서도 이 검출기를 쓴다\n10차시 · 22.8 ONNX로 내보내기 · 예제 v3c22/b17_ort_host.py (호스트, 약 4초) · 시간은 실행마다 조금 다르다",
+   "chars": 408,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     328,
+     328,
+     328
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 54,
+   "text": "22.8 TensorRT와 Jetson: 로봇에 싣는 길\nTensorRT\nONNX를 받아 그 GPU에 맞게 연산을 합치고 가장 빠른 계\n산을 고른다\nFP16·INT8로 정밀도를 낮출 수 있다\n엔진은 만든 GPU와 판에 묶인다: 쓸 장치에서 다시 만든다\n정밀도를 낮췄다면\nGPU는 CPU의 한 장 150ms보다 얼마나 빠른가\nFP16은 얼마나 빨라지고 점수는 얼마나 달라지나\n공 점수가 아직 문턱 0.4를 넉넉히 넘나: 놓침·헛봄 표를 다시\n잰다\n비교 예제 gpu_tensorrt.py는 NVIDIA GPU(원고: RTX 4090 서버)에서만 돈다. 맥에는 NVIDIA GPU가 없다\n10차시 · 22.8 TensorRT, Jetson · 예제 v3c22/gpu_tensorrt.py (이 덱 작업에서는 실행하지 않음: GPU 없음)",
+   "chars": 409,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     323,
+     323,
+     323
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 55,
+   "text": "22.8 Jetson Orin Nano에서 재기\n1. 맥에서 준비\n사진을 날 바이트로(trtexec --loadInputs\n용), onnxruntime 답을 기준 답으로,\nONNX와 두 파일을 한 폴더에\n2. Jetson에서 trtexec\n폴더를 옮겨 bash jetson_tensorrt.sh 폴더.\n환경.txt(판·전력 모드) → tegrastats 기록\n→ FP32·FP16 엔진을 만들어 60초씩\n3. 비교\njetson_비교.py: 출력을 기준 답과 견주고,\nGPU 계산 시간의 평균·중앙값, 60초 동안의\n온도\n알아 둘 것 내용\n전력 모드 sudo nvpmodel -q / -m, sudo jetson_clocks. Orin Nano 8GB: 15W, 25W(기본), MAXN_SUPER. 어느 모드에서\n쟀는지 함께 적는다\n열과 쓰로틀링 CPU 99°C 소프트웨어, 103°C 하드웨어 쓰로틀. 실을 모양 그대로 오래 돌리며 tegrastats로\n스크립트가 멈추는 곳 권한이 없으면 '권한 없음'을 적고 계속, 엔진 만들기가 실패하면 기록 파일 끝 20줄을 보이고 멈춘다\n10차시 · 22.8 Jetson Orin Nano에서 재기 · 예제 v3c22/b21_jetson_prep_host.py, jetson_tensorrt.sh, jetson_비교.py · 결과는 원고도 [실측 전]",
+   "chars": 668,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     542,
+     542,
+     542
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 56,
+   "text": "22.9 호스트와 컨테이너를 잇는 닫힌 고리\n호스트 · 맥 uv 컨테이너 · python-book-ros:lyrical · --network none\n① MuJoCo가 찍는다\n컬러 + 깊이\n추종장면.py\n② sim_bridge\n바이트 → 토\n픽, /clock\n다리노드.py\n③ detector\nONNX를 OpenCV\nDNN으로\n검출노드.py\n④ judge\n검출과 깊이를 사진 시\n각으로 짝짓기\n따라가기 · 찾기 · 멈춤\n판단노드.py\n⑤ safety\n다듬기 + 감시견 1초\n감시견노드.py\n⑥ sim_bridge\n명령과 상태를 한 줄로\njudge_state도 받\n는다\n⑦ 그 명령으로 달린다\n주기만큼, 다음 장\n①로\n실습고리.py\n표준 입력 image_raw detections\ncamera/depth\n표준 출력 cmd_vel cmd_vel_raw\n10차시 · 22.9 무엇을 만드나 · 호스트가 docker run -i로 컨테이너를 띄우고, 둘 사이는 표준 입출력 한 가닥뿐",
+   "chars": 490,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     388,
+     388,
+     388
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 57,
+   "text": "22.9 노드 넷과 토픽, 이 장의 어디\n노드 받는 것 내는 것 이 장의 어디\nsim_bridge 호스트의 사진(표준 입력), cmd_vel,\njudge_state\ncamera/image_raw, camera/depth, /clock, 표준\n출력 한 줄\n22.1절\ndetector camera/image_raw (깊이 1) detections (vision_msgs/Detection2DArray) 22.2~22.5절\njudge detections, camera/depth cmd_vel_raw, judge_state 22.6절\nsafety cmd_vel_raw cmd_vel 22.7절\n검출 결과의 머리말에 사진의 시각을 그대로. 판단 노드는 그 시각\n으로 같은 순간의 깊이와 짝짓는다\n검출 노드 문턱은 0.3으로 넉넉히, 범주별로 다시 거르는 일은 판\n단 노드(공 0.4, 사람 0.5)\n10차시 · 22.9 무엇을 만드나 · 예제 v3c22/다리노드.py, 검출노드.py, 판단노드.py, 감시견노드.py",
+   "chars": 509,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     423,
+     423,
+     423
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 58,
+   "text": "22.9 표준 입출력의 약속과 록스텝\n호스트 → 컨테이너 (stdin)\n[시각 8바이트]\n[컬러 480×640×3 = 921,600바이트]\n[깊이 480×640×4 = 1,228,800바이트]\n컨테이너 → 호스트 (stdout)\n준비\n시각|v|ω|상태|메모\n시각|v|ω|상태|메모 ...\n# 실습띄우기.sh: 표준 출력은 다리 노드만 쓴다\n뒤에서 python3 검출노드.py 1>&2 # 다른 노드의 출력은 표준 오류로\n뒤에서 python3 판단노드.py 1>&2\n뒤에서 python3 감시견노드.py --ros-args -p use_sim_time:=true -p timeout:=1.0 1>&2\npython3 다리노드.py\n록스텝: 사진 한 장을 보내고, 그 사진의 명령이 올 때까지 시뮬레이션을 멈춘다. 사진을 버릴 일이 없고, 검출이 느려도 결과는 매번 같다\n10차시 · 22.9 무엇을 만드나 · 예제 v3c22/다리노드.py, 실습띄우기.sh",
+   "chars": 477,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     389,
+     389,
+     389
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 59,
+   "text": "22.9 호스트 쪽 고리: 컨테이너를 띄우고 한 장씩\ndef 달려보기(주기: float = 0.2, 시간: float = 40.0) -> dict:\n도커 = [\"docker\", \"run\", \"-i\", \"--rm\", \"--network\", \"none\", \"-v\", f\"{장_폴더}:/src:ro\",\n\"-v\", f\"{모델_폴더}:/model:ro\", \"python-book-ros:lyrical\", \"bash\", \"/src/실습띄우기.sh\"]\nwith subprocess.Popen(도커, stdin=PIPE, stdout=PIPE, stderr=PIPE) as 컨테이너, \\\nmujoco.Renderer(모델, 480, 640) as 렌더러:\nassert 답_기다리기(컨테이너, 60) == \"준비\"\nfor k in range(round(시간 / 주기)):\n옮기기(모델, 데이터, 자리(공_길, t), 사람_자리(t)) # 공과 사람을 이 시각의 자리로\n컬러, 깊이 = 찍기(렌더러, 데이터)\n컨테이너.stdin.write(시각 + 컬러.tobytes() + 깊이.tobytes()) # 10초 안에 답 없으면 다시\n_, v, ω, 상태, 메모 = 답_기다리기(컨테이너, 10).split(\"|\")\n달리기(모델, 데이터, float(v), float(ω), 주기) # 다음 사진까지 그 명령으로\n공: 3초 서 있다 천천히 구르고, 26초에 차여 1초 만에 2.5m 사람: 14~20초에 로봇 앞을 오른쪽에서 왼쪽으로 가로지른다\n10차시 · 22.9 무엇을 만드나 · 예제 v3c22/실습고리.py (줄여 옮긴 핵심 부분, 호스트)",
+   "chars": 799,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     666,
+     666,
+     666
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 60,
+   "text": "22.9 달려 보기: 사진 주기 0.2초와 0.6초\n0.2초 (초당 5장)\n0.0초 따라가기: 공 0.81, 1.75m\n14.0초 멈춤: 사람 0.70\n15.6초 따라가기: 공 0.67, 1.52m\n16.8초 멈춤: 앞 0.75m에 무언가\n17.6초 따라가기: 공 0.44, 1.46m\n18.4초 멈춤: 사람 0.51\n20.0초 따라가기: 공 0.68, 1.46m\n공까지 평균 1.50m · 사람에게 가장 가까이 1.03m\n0.6초 (초당 1.7장)\n0.0초 따라가기: 공 0.81, 1.75m\n16.8초 멈춤: 앞 0.54m에 무언가\n18.0초 따라가기: 공 0.68, 1.28m\n28.2초 찾기: 공을 찾아 도는 중\n36.0초 따라가기: 공 0.84, 2.14m\n공까지 평균 1.82m · 사람에게 가장 가까이 0.86m\n느린 쪽은 사람 앞에서 검출이 아니라 깊이 규칙으로 더 가까이 가서 섰고, 차인 공을 놓쳐 8초 가까이 찾았다\n10차시 · 22.9 달려 보기 · 예제 v3c22/b19_follow_host.py (호스트 + 컨테이너, 두 번 합쳐 약 76초: 강사 시연) · 상태가 바뀐 순간만",
+   "chars": 562,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     435,
+     435,
+     435
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 61,
+   "text": "22.9 위에서 본 길과 공까지 거리\n━ 주기 0.2초 · ━ 주기 0.6초 · 옅은 칠: 멈춘 때 · 회색 점선: 목표 1.3m(공과 1m + 몸 반지름)\n10차시 · 22.9 달려 보기 · b20_follow_plot_host.py가 b19의 기록(follow_runs.npz)으로 그린 그림 (약 0.5초)",
+   "chars": 174,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     135,
+     135,
+     135
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 62,
+   "text": "직접 실행: 닫힌 고리 15분\nONNX 파일이 없으면 먼저 b16_export_host.py (약 5초)\nlab5_host.py: 맥의 MuJoCo가 컨테이너의 노드 넷과 사진 주기 0.4초로 40초를 달린다\n상태가 바뀐 순간, 공까지 평균 거리, 사람에게 가장 가까이 간 거리를 적는다\n0.2초, 0.6초 결과와 나란히 놓는다. 사람 앞에서는? 차인 공은?\ncd build-src/vol3/v3c22\nuv run --project ../../../examples/vol3 python b16_export_host.py # 한 번만\nuv run --project ../../../examples/vol3 python lab5_host.py # 호스트가 docker run -i를 띄운다\n10차시 · 직접 실행 · v3c22/lab5_host.py (b19를 고친 판, 호스트 + 컨테이너, 약 31초)",
+   "chars": 448,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     368,
+     368,
+     368
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 63,
+   "text": "실습에서 맥의 MuJoCo와 컨테이너의 ROS 2 노드들은 무엇\n으로 이어지나? Q\n가 맥에 설치한 ROS 2가 토픽을 구독한다 나 두 쪽이 같은 네트워크에서 DDS로 서로를 찾\n는다\n다 호스트가 띄운 docker run -i의 표준 입력과 표준\n출력\n라 공유 폴더에 사진 파일을 써 두고 컨테이너가 읽\n는다\n10차시 · 확인 문제",
+   "chars": 185,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     135,
+     135,
+     135
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 64,
+   "text": "10차시 정리\n신경망만 ONNX로, 뒤처리는 바깥에서. 같은 답에 146 → 94ms, 컨테이너에서는 OpenCV DNN\nMuJoCo(호스트) ⇄ 표준 입출력 ⇄ sim_bridge → detector → judge → safety\n사진 주기 0.2초는 사람 앞에서 검출로 서고 공을 놓치지 않았다. 0.6초는 0.86m까지 다가가고 공을 놓쳤다\n다음: 2일차 마무리\n10차시 · 정리 · 복습: 책 22.8절 ~ 22.10절",
+   "chars": 238,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     186,
+     186,
+     186
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 65,
+   "text": "2일차에 배운 것\nImage = 칸 + 바이트, 이름표를 확인. 큰 사진의 BEST_EFFORT는 초\n당 1.3장\n한 단계 검출기는 칸마다 답한다. NMS는 중복을, 문턱은 엉뚱한 답을\n문턱은 실수의 값으로. 구독 깊이 1, 검출이 지연의 59%\n안전이 먼저인 판단, 다듬은 명령, 끊기면 서는 감시견\nONNX로 옮기고, MuJoCo와 ROS 2를 표준 입출력으로 이은 닫힌 고리\n다음 3일차: 11~15차시\n책 23장 책상 정리 로봇 팔: 이 책의 종\n합 프로젝트\n카메라에서 바퀴까지 이었듯, 카메라에\n서 손가락까지\n무엇을 옮길지 판단하고, 집고 놓고, 실\n패하면 물러서서 다시 본다\n2일차 마무리 · 복습: 책 22장 전체",
+   "chars": 350,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     261,
+     261,
+     261
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  }
+ ]
+}

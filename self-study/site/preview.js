@@ -413,7 +413,7 @@ var SitePreview = (function () {
     out.push(el('p', 'spv-h', deck.t));
     var facts = [fmt(WORDS.pages_n, {n: deck.n})];
     facts.push(deck.d && deck.d.length ? fmt(WORDS.classes, {dates: deck.d.join(', ')}) : WORDS.no_class);
-    if (deck.x) facts.push(WORDS.text_only);
+    if (deck.x) facts.push(deck.x === 2 ? WORDS.redrawn : WORDS.text_only);
     out.push(el('p', 'spv-where', facts.join(' · ')));
     return out;
   }

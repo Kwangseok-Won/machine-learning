@@ -1,0 +1,863 @@
+{
+ "id": "slam3",
+ "title": "로봇 SLAM 24교시 3일차: 언제 깨지고, 어떻게 버티나 (13~18교시)",
+ "short": "SLAM 24교시 3일차",
+ "file": "SLAM 3일차 (13~18교시).pdf",
+ "size": 12812878,
+ "time": "2026-12-18",
+ "sha256": "f2cc57e75f2710581a100deb4300427035f1c26c5a0c25f453cb3afbf6ce6006",
+ "folder": "C:/opt/sesac/python-book/additional",
+ "page_count": 54,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 3 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.16.0",
+   "pdfium": "161.0.8216.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.6"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 14,
+   "same": 40
+  },
+  "ghostscript": {
+   "order": 24,
+   "same": 30
+  },
+  "both_same": 27
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "로봇 SLAM 24교시 · 책 3권 11장 심화 교안\n3일차\n언제 깨지고,\n어떻게 버티나\n13~18교시 · ICP 깊게, 짝 없는 정합, 루프 찾기, 포즈 그래프, 강인 커널\n한 교시 50분 · 하루 6교시 · 실습판: build-src/vol3/v3c11/c13~c18_*.py · 그림: f13~f18_*.py (환경은 examples/vol3)",
+   "chars": 195,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     155,
+     155,
+     155
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "3일차 시간표\n교시 주제 이어지는 교시 직접 실행\n13 점-대-점 대 점-대-선 ICP 7·8교시 ICP c13_point_to_line.py\n14 ICP가 깨지는 세 경우 7·8교시, 6교시 타원 c14_icp_fail.py\n15 짝 없는 정합: 상관 스캔 매칭, NDT 9교시 격자, 5교시 c15_csm_ndt.py\n16 루프 후보 찾기: 거리 대 Scan Context 11교시 루프 닫기 c16_scan_context.py\n17 포즈 그래프 직접 풀기 5교시, 11교시 c17_pose_graph.py\n18 틀린 루프와 강인 커널 14·16·17교시 c18_false_loop.py\n한 교시 50분: 도입 5분 · 설명과 시연 25분 · 직접 실행 15분 · 확인 문제와 정리 5분\n준비: 1·2일차와 같은 examples/vol3 환경 · 새 모듈 정합심화.py, 루프심화.py, 장면심화.py를 v3c11에 둔다 · 실습판은 모두 5초 안에 끝난다",
+   "chars": 481,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     381,
+     381,
+     381
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 3,
+   "text": "13교시\n13\n벽 위의 점은 벽 위 어디에 짝지어도 된다\n점-대-점 대 점-대-선 ICP (7·8교시 ICP를 깊게)\n학습 목표 · 이 교시가 끝나면\n점-대-점 거리와 점-대-선 거리의 차이를 그림으로 설명할 수 있다\n이웃 점 몇 개로 스캔 점의 법선을 구할 수 있다\n같은 스캔 쌍에서 두 방식의 반복 횟수와 정확도를 비교할 수 있다",
+   "chars": 186,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     134,
+     134,
+     134
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "13 2일차 ICP를 한 장으로\n지금 T로 원본 점을 옮긴다\n가장 가까운 기준 점을 짝으로 (KD 트리)\n0.5m보다 먼 짝은 버린다\n짝을 가장 잘 겹치는 회전·이동을 SVD로\n쌓고 다시 1로, 변화가 없으면 멈춤\nT, 기록 = icp(스캔들[k], 스캔들[0]) # 정합도구.py\n짝 = 가장 가까운 점\n그런데 벽을 따라 늘어선 점들은 서로 옆으로 밀려 있다. 가장\n가까운 점은 '같은 곳'이 아니다\n그래서 생기는 일\n짝 사이 거리를 0으로 만들려고 벽을 따라 조금씩 끌려간다.\n반복이 길어지고, 끝에서도 몇 mm 남는다\n13교시 · 2일차 7·8교시 복습 · 정합도구.py의 icp()",
+   "chars": 329,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     244,
+     244,
+     244
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 5,
+   "text": "13 법선: 이웃 점에 맞춘 선의 수직 방향\ndef 법선_구하기(점들, 이웃_수=5):\n_, 번호 = KDTree(점들).query(점들, k=이웃_수)\n이웃 = 점들[번호] - 점들[번호].mean(axis=1,\nkeepdims=True)\n_, 벡터 = np.linalg.eigh(이웃들의 2×2 공분산)\nreturn 벡터[:, :, 0] # 가장 작은 쪽\n이웃 5점이 가장 덜 퍼진 방향이 벽에 수직인 방향이다\n모서리와 기둥 둘레는 이웃이 두 면에 걸쳐\n법선이 비스듬하다\n13교시 · 법선 구하기 · 그림 v3c11/f13_icp_converge.py, 모듈 정합심화.py",
+   "chars": 322,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     260,
+     260,
+     260
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 6,
+   "text": "13 점-대-선: 벽에 수직인 거리만 센다\n오차 = n · (p − q)\n벽을 따라 밀린 0.3m는 세지 않는다\n작은 각이면 sin θ ≈ θ, cos θ ≈ 1\n→ (tx, ty, θ)에 대한 선형 최소제곱 한 번\nJ = [nx, ny, ny·px − nx·py]\nr = n · (p − q)\nδ = lstsq(J, −r)\n13교시 · 점-대-선 오차 · 정합심화.py의 icp_비교(방식=\"점선\")",
+   "chars": 224,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     162,
+     162,
+     162
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 7,
+   "text": "13 첫 걸음에 거의 다 간다\n0.25m 떨어진 0번·1번 스캔, '안 움직였다'에서 출발\n점-대-점 점-대-선\n반복 12번 5번\n마지막 오차 8.5mm 1.7mm\n84걸음 전부 (바퀴 증분에서 출발)\n점-대-점 점-대-선\n평균 오차 10.5mm 5.2mm\n가장 큰 41.3mm 15.1mm\n13교시 · 두 방식 비교 · 실습판 v3c11/c13_point_to_line.py 2·3번 출력, 그림 f13_icp_converge.py",
+   "chars": 242,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     194,
+     194,
+     194
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 8,
+   "text": "직접 실행 15분\n판서 예제를 손으로: p (2.0, 1.1), q (2.3, 1.0), n (0, 1)의 두 거리는?\nc13 2번: 0.25m 떨어진 두 스캔, 두 방식의 반복마다 오차를 비교한다\n3번: 법선을 구하는 이웃 수를 3, 5, 10으로 바꿔 84걸음 평균 오차를 본다\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python c13_point_to_line.py\n13교시 · 직접 실행 · 0.4초",
+   "chars": 272,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     217,
+     217,
+     217
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 9,
+   "text": "원본 점이 벽 위에 정확히 있는데, 짝지은 기준 점과는 벽\n을 따라 0.3m 떨어져 있습니다. 점-대-선 오차는? Q\n가 0.3m 나 0m\n다 0.15m 라 법선 없이는 알 수 없다\n13교시 · 확인 문제",
+   "chars": 114,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     81,
+     81,
+     81
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 10,
+   "text": "13교시 정리\n할 수 있나요?\n1. 두 거리의 차이를 설명할 수 있나요?\n점-대-점 |p − q|는 벽을 따라 밀린 것까지 세고, 점-대-선 |n·(p − q)|는 벽에서 떨어진 것만 센다\n2. 법선을 구할 수 있나요?\n이웃 5점의 공분산에서 가장 작은 고유벡터. 6교시 타원의 짧은 축\n3. 두 방식을 비교할 수 있나요?\n0.25m: 12번 8.5mm 대 5번 1.7mm. 84걸음 평균 10.5mm 대 5.2mm\n다음 교시: 이 빠른 ICP도 깨지는 곳이 있다\n13교시 · 정리 · 실습판 c13, 그림 f13, 모듈 정합심화.py",
+   "chars": 299,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     221,
+     221,
+     221
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 11,
+   "text": "14교시\n14\nICP가 깨지는 세 경우\n먼 초기값, 끝없는 복도, 지나가는 사람\n학습 목표 · 이 교시가 끝나면\n초기 회전이 얼마나 틀리면 ICP가 엉뚱한 답에 빠지는지 말할 수 있다\n복도에서 어느 방향을 모르는지 정보 행렬의 고유값으로 찾을 수 있다\n바깥점을 버리는 비율을 정할 수 있다",
+   "chars": 161,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     117,
+     117,
+     117
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 12,
+   "text": "14 초기값이 멀면 엉뚱한 골짜기에 빠진다\n위치는 정답, 회전만 틀리게 출발 (5cm·2도 안이면 맞음)\n틀린 각 21쌍 중\n0 ~ 25도 21\n30도 19 ~ 20\n45도 13\n60도 5\n가장 가까운 점이 짝이므로, 처음 짝이 대부분 틀리면 그\n틀린 짝에 맞춰 버린다. 그래서 바퀴 오도메트리(4교시)\n가 초기값으로 꼭 필요하다\n14교시 · 초기값 · 실습판 c14_icp_fail.py 1번, 그림 f14_icp_fail.py",
+   "chars": 240,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     182,
+     182,
+     182
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 13,
+   "text": "14 복도: 밀어도 오차가 그대로인 방향\n맨 복도: 정답 0.5m인데 ICP x = −0.034m 사물함 세 개를 붙이면 ICP x = 0.489m\n14교시 · 퇴화 · 장면심화.py의 복도_만들기, 그림 f14_icp_fail.py",
+   "chars": 130,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     101,
+     101,
+     101
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 14,
+   "text": "14 바깥점: 지도에 없는 것이 스캔에 섞이면\n로봇 둘레 2m 안에 사람 다리(점 15개짜리 동그라미)를 섞고, 짝 거리가\n가장 먼 몇 %를 버린다\n평균 오차 (mm) 버림 0% 버림 20% 버림 40%\n사람 0명 5.0 4.8 6.0\n사람 2명 (점 30개) 26.4 4.4 5.9\n사람 4명 (점 60개) 35.2 16.2 5.3\n버리는 비율 > 바깥점 비율\n스캔 180점에 사람 60점(약 25%)이면 20%로는 모자란다\n너무 많이 버리면\n사람이 없을 때 좋은 짝까지 버려 조금 나빠진다 (4.8\n→ 6.0)\nicp_비교(..., 버릴_비율=0.2)\n14교시 · 바깥점 · 실습판 c14_icp_fail.py 3번 (21쌍, 점-대-선, 바퀴 증분에서 출발)",
+   "chars": 371,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     281,
+     281,
+     281
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 15,
+   "text": "14 ICP 결과를 믿을지 정하는 세 숫자\nICP가 낸 x 짝 비율 평균 잔차 약한 쪽 정보\n맨 복도 −0.034m (정답 0.5) 1.00 0.030m 4.2\n사물함 있는 복도 0.489m 0.96 0.033m 29.4\n1일차 방 (맞음) 1.00 0.043m 79.0\n잔차만 보면 틀린 맨 복도가 가장 좋아 보인다 약한 쪽 정보 = Σ n nᵀ의 작은 고유값. 그 방향으로 밀어도 오차가\n안 변한다\n세 숫자는 18교시 루프 검증에서 다시 쓴다\n14교시 · 정합 점검 · 정합심화.py의 정합_점검, 실습판 c14_icp_fail.py 2번",
+   "chars": 303,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     226,
+     226,
+     226
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 16,
+   "text": "직접 실행 15분\nc14 1번: 초기 회전을 0, 15, 30, 45, 60도 틀리게 주고 몇 쌍을 맞추나\n2번: 맨 복도와 사물함 있는 복도에서 ICP의 x와 세 숫자를 1일차 방과 비교한다\n3번: 사람 0·2·4명을 섞고 버릴 비율 0·20·40%를 바꿔 본다\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python c14_icp_fail.py\n14교시 · 직접 실행 · 0.6초",
+   "chars": 257,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     204,
+     204,
+     204
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 17,
+   "text": "양 끝이 보이지 않는 긴 복도에서 ICP가 가장 잘 모르는\n것은? Q\n가 복도를 따라 얼마나 갔는지 나 벽 쪽으로 얼마나 비켜섰는지\n다 얼마나 돌았는지 라 셋 다 똑같이 모른다\n14교시 · 확인 문제",
+   "chars": 111,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     78,
+     78,
+     78
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 18,
+   "text": "14교시 정리\n할 수 있나요?\n1. 초기값이 얼마나 틀리면 깨지는지 말할 수 있나요?\n25도까지 21/21, 45도 13/21, 60도 5/21. 그래서 바퀴를 초기값으로\n2. 복도에서 모르는 방향을 찾을 수 있나요?\nΣ n nᵀ의 작은 고유값 4.2 (방은 79). 잔차는 오히려 가장 작다\n3. 바깥점을 버리는 비율을 정할 수 있나요?\n바깥점 비율보다 조금 크게. 사람 2명이면 20%, 4명이면 40%\n다음 교시: 짝을 찾지 않고 맞추면 초기값이 멀어도 될까?\n14교시 · 정리 · 실습판 c14, 그림 f14, 모듈 정합심화.py·장면심화.py",
+   "chars": 308,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     233,
+     233,
+     233
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 19,
+   "text": "15교시\n15\n짝을 찾지 않고 맞추기\n상관 스캔 매칭(CSM)과 NDT\n학습 목표 · 이 교시가 끝나면\n상관 스캔 매칭이 후보 포즈를 모두 점수 매기는 방식을 설명할 수 있다\nNDT가 칸마다 정규분포를 두는 방식을 설명할 수 있다\nICP · CSM · NDT를 상황에 맞게 고를 수 있다",
+   "chars": 160,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     115,
+     115,
+     115
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 20,
+   "text": "15 상관 스캔 매칭: 후보를 모두 점수 매긴다\n점수표: 9교시 격자처럼 칸마다 기준 점까지의\n거리로 exp(−d²/2σ²)\n45도 틀린 출발: ICP 12쌍 중 7, CSM 12쌍 모두\n15교시 · 상관 스캔 매칭 · 정합심화.py의 점수표_만들기·상관_정합, 그림 f15_csm_ndt.py (40번→41번 스캔)",
+   "chars": 177,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     140,
+     140,
+     140
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "15 굵게 찾고, 그 둘레만 가늘게\n±1m, ±60도를 가는 격자(2cm, 0.25도) 하나로\n4,906,681개\n굵게(10cm, 2도) 26,901개 → 그 둘레 가늘게 2,873개\n29,774개 (165분의 1)\n그래도 ICP보다 느리다\n한 쌍에 CSM 약 100ms, ICP 약 2ms\nslam_toolbox(2일차 12교시)가 바로 이 방식\n탐색 범위와 해상도를 파라미터로 정한다\n바퀴 증분에서 출발하면 범위를 좁게(±0.5m, ±10도) 잡아\n70ms, 오차 5.5mm\n15교시 · 여러 해상도 · 정합심화.py의 상관_정합_두단계, 실습판 c15_csm_ndt.py 1·2번",
+   "chars": 327,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     263,
+     263,
+     263
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 22,
+   "text": "15 NDT: 칸마다 정규분포 하나\n칸 안 점들의 평균과 공분산 (5교시 정규분포)\n새 점의 점수 = exp(−½ dᵀΣ⁻¹d)\n모두 더한 점수가 가장 큰 (x, y, θ)\n짝 찾기가 없고 점수가 매끄럽다\n칸 크기 평균 오차 가장 큰\n0.5m 17.7mm 55.7mm\n1.0m 6.1mm 18.0mm\n2.0m 8.8mm 21.4mm\n15교시 · NDT · 정합심화.py의 ndt_칸들·ndt_정합, 실습판 c15_csm_ndt.py 3번 (12쌍, 바퀴 증분에서 출발)",
+   "chars": 262,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     204,
+     204,
+     204
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 23,
+   "text": "15 세 방식 나란히\nICP (점-대-선) 상관 스캔 매칭 NDT (1m 칸)\n짝 찾기 가장 가까운 점 없음 (모두 점수) 없음 (칸의 분포)\n바퀴에서 출발 5.8mm · 0.7ms 5.5mm · 71ms 6.1mm · 68ms\n45도 틀린 출발 7 / 12 12 / 12 5 / 12\n잘 맞는 곳 초기값이 좋을 때, 매 걸음 초기값이 나쁠 때, 루프 확인 3차원 지도 위 위치 찾기\n이웃 스캔은 ICP로 빨리, 멀리 떨어진 루프는 CSM으로 넓게\n15교시 · 비교 · 12쌍(0, 7, 14 … 77번), 시간은 VM 기준",
+   "chars": 293,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     209,
+     209,
+     209
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 24,
+   "text": "직접 실행 15분\nc15 1번: 45도 틀린 출발에서 ICP와 상관 스캔 매칭이 몇 쌍을 맞추고 얼마나 걸리나\n2번: 넓게 찾을 때 후보 수를 손으로 세어 보고 출력과 맞춰 본다\n3번: NDT 칸 크기 0.5, 1, 2m의 평균 오차를 비교한다\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python c15_csm_ndt.py\n15교시 · 직접 실행 · 약 4초",
+   "chars": 245,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     191,
+     191,
+     191
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 25,
+   "text": "초기 회전이 50도 틀렸을 때 가장 믿을 만한 방법은?\n(탐색 범위 ±60도) Q\n가 점-대-점 ICP 나 점-대-선 ICP\n다 상관 스캔 매칭 라 NDT\n15교시 · 확인 문제",
+   "chars": 99,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     71,
+     71,
+     71
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 26,
+   "text": "15교시 정리\n할 수 있나요?\n1. 상관 스캔 매칭을 설명할 수 있나요?\n점수표 위에 후보 포즈를 모두 놓아 본다. 굵게 찾고 가늘게 다시 (165분의 1)\n2. NDT를 설명할 수 있나요?\n칸마다 평균과 공분산, 점수 exp(−½ dᵀΣ⁻¹d). 칸 1m에서 6.1mm\n3. 세 방식을 고를 수 있나요?\n매 걸음은 ICP(0.7ms), 나쁜 초기값·루프는 CSM(45도 12/12)\n다음 교시: 맞추는 법은 알았다. 그런데 무엇과 맞춰야 하나?\n15교시 · 정리 · 실습판 c15, 그림 f15, 모듈 정합심화.py",
+   "chars": 289,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     219,
+     219,
+     219
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 27,
+   "text": "16교시\n16\n여기, 아까 왔던 곳 아닌가?\n루프 후보 찾기: 거리 대 Scan Context\n학습 목표 · 이 교시가 끝나면\n거리로 찾는 루프 후보가 놓치는 경우를 설명할 수 있다\n스캔 하나를 Scan Context 그림으로 바꾸고 두 그림을 비교할 수 있다\n로봇이 다른 쪽을 보고 있어도 같은 곳임을 알아볼 수 있다",
+   "chars": 178,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     129,
+     129,
+     129
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 28,
+   "text": "16 거리로 찾기: 내 위치를 믿어야 한다\n거리 = |추정[예전] − 추정[지금]|\nif 거리 < 루프_반경(1.0m): 후보\n2일차 11교시 슬램실습.py의 루프_찾기. 추정 위치는 바퀴로 쌓은\n것이라 틀림이 쌓인다\n시험: 섬을 두 바퀴 돈다. 둘째 바퀴는 0.4m 옆으로 비켜서 돈다.\n둘째 바퀴 84곳마다 첫 바퀴의 같은 곳(1m 안)을 찾았나?\n바퀴 치우침 끝점 틀림 맞게 찾음\n1배 2.06m 73 / 84\n2배 3.58m 0 / 84\n3배 4.54m 0 / 84\n틀림이 반경을 넘으면 엉뚱한 곳만 후보로 올라온다 (2배: 제안\n75, 맞음 0)\n16교시 · 거리 기준 후보 · 실습판 c16_scan_context.py 2번, 장면심화.py의 주행_만들기(바퀴_수=2)",
+   "chars": 380,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     289,
+     289,
+     289
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 29,
+   "text": "16 Scan Context: 스캔을 고리 × 부채꼴 그림으로\n고리 8개 × 부채꼴 60개\n0~8m를 1m씩, 한 바퀴를 6도씩\n칸에 점이 있으면 1\n(원래 3차원 라이다는 칸의 최대 높이)\n로봇이 돌면 그림이 옆으로 밀릴 뿐\n무늬는 같다\n16교시 · Scan Context · 루프심화.py의 스캔_문맥, 그림 f16_scan_context.py",
+   "chars": 194,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     150,
+     150,
+     150
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 30,
+   "text": "16 돌려 가며 비교하고, 덤으로 회전을 얻는다\n같은 자리, 0도와 90도. 그대로 비교하면\n거리 0.727\n60가지로 밀어 보고 가장 가까운 것\n거리 0.055\n45칸 밀었을 때. 거꾸로 15칸 = 90도\n거리: 부채꼴 열끼리 코사인 거리의 평균. 0이면 같고 1이면\n전혀 다르다\n밀어 본 칸 수 × 6도 = 대략의 회전\n→ 14교시 ICP의 초기값으로\n고리 열쇠: 고리마다 찬 비율. 돌아도 같으니 이것으로 후보\n10개를 먼저 추린다\n16교시 · 회전에 상관없는 비교 · 루프심화.py의 문맥_거리·고리_열쇠·문맥_루프_찾기, 실습판 c16 1번",
+   "chars": 307,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     231,
+     231,
+     231
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 31,
+   "text": "16 포즈를 안 쓰니 틀림이 쌓여도 찾는다\n문턱 0.1 0.2 0.3 0.4\n제안 / 맞음 24 / 24 32 / 32 61 / 57 81 / 73\n16교시 · 정밀도와 재현율 · 실습판 c16 2·3번, 그림 f16_scan_context.py",
+   "chars": 137,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     101,
+     101,
+     101
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 32,
+   "text": "직접 실행 15분\nc16 1번: 같은 자리에서 0도와 90도로 잰 두 스캔을 그대로, 그리고 돌려 가며 비교한다\n2번: 바퀴 치우침을 1·2·3배로 키우면 거리로 찾기는 몇 곳을 맞게 찾나\n3번: Scan Context 문턱 0.1~0.4에서 정밀도와 재현율을 계산한다\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python c16_scan_context.py\n16교시 · 직접 실행 · 0.3초",
+   "chars": 264,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     214,
+     214,
+     214
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 33,
+   "text": "루프 후보를 고를 때 '못 찾기'보다 '틀리게 찾기'가 더\n나쁜 까닭은? Q\n가 계산이 더 오래 걸려서 나 틀린 루프 하나가 지도 전체를 접어서\n다 Scan Context 그림이 지워져서 라 차이가 없다\n16교시 · 확인 문제",
+   "chars": 126,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     91,
+     91,
+     91
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 34,
+   "text": "16교시 정리\n할 수 있나요?\n1. 거리로 찾기가 놓치는 경우를 설명할 수 있나요?\n쌓인 틀림이 반경을 넘으면. 끝점 3.6m에서 84곳 중 0곳\n2. Scan Context를 만들고 비교할 수 있나요?\n고리 8 × 부채꼴 60, 점이 있으면 1. 열끼리 코사인 거리\n3. 다른 쪽을 봐도 같은 곳임을 알아볼 수 있나요?\n60가지로 밀어 보고 가장 가까운 것: 0.727 → 0.055, 45칸 = 90도\n다음 교시: 루프를 찾았다. 84걸음의 틀림을 어떻게 나눠 줄까?\n16교시 · 정리 · 실습판 c16, 그림 f16, 모듈 루프심화.py",
+   "chars": 303,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     224,
+     224,
+     224
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 35,
+   "text": "17교시\n17\n틀림을 누구에게 얼마나 나눠 줄까\n포즈 그래프를 가우스-뉴턴으로 직접 풀기\n학습 목표 · 이 교시가 끝나면\n포즈 그래프를 노드, 간선, 정보 행렬로 적을 수 있다\n1차원 예제로 최소제곱이 틀림을 나누는 방식을 손으로 풀 수 있다\n가우스-뉴턴 한 번이 무엇을 하는지 따라갈 수 있다",
+   "chars": 164,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     120,
+     120,
+     120
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 36,
+   "text": "17 포즈 그래프: 포즈는 점, 측정은 용수철\n노드: 걸음마다의 포즈 (x, y, θ)\n0번은 고정한다\n간선: '가에서 본 나는 이만큼' (3교시 상대_포즈)과 그 믿음\n푼다 = 모든 용수철이 덜 늘어나도록 노드를 옮긴다\n17교시 · 포즈 그래프 · 2일차 11교시 포즈그래프.py, 오늘 루프심화.py의 가우스뉴턴_펴기",
+   "chars": 179,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     137,
+     137,
+     137
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 37,
+   "text": "17 판서: 1차원에서 손으로 풀기\nx0 = 0 고정. 셋 다 같은 믿음\n바퀴 0 → 1 : x1 − x0 = 1.0\n바퀴 1 → 2 : x2 − x1 = 1.0\n루프 0 → 2 : x2 − x0 = 1.8\n세 식을 다 맞출 수는 없다. 어긋남 제곱의 합이 가장 작은\nx1, x2는?\nx1 = 0.933, x2 = 1.867\n세 간선이 0.2m를 0.067씩 나눠 가졌다\n정보 = 공분산의 역\nΩ = 1 / σ². 믿을수록 크다\n믿음이 다르면 덜 믿는 쪽이 더 많이 양보한다. 5교시 '믿을 만한\n쪽에 끌린다'와 같은 식\n최소제곱 = 칼만의 고치기 = 가중 평균\n다만 지난 포즈까지 다시 고친다\n17교시 · 1차원 예제 · 실습판 c17_pose_graph.py 1번 (np.linalg.lstsq)",
+   "chars": 391,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     277,
+     277,
+     277
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 38,
+   "text": "17 가우스-뉴턴: 펴고, 다시 펴고\n간선마다 오차 e = (가에서 본 나) − 잰 값\n각도 오차는 각도_정리 (6교시)\ne를 가·나 포즈로 미분한 J (3×3씩)\nH += Jᵀ Ω J, b += Jᵀ Ω e\n0번 행·열을 빼고 H Δ = −b를 풀어 포즈를 옮긴다\nΔ가 거의 0이 될 때까지 1로\ne, J가, J나 = 간선_오차와_야코비안(...)\nH[가,가] += J가ᵀ Ω J가; H[가,나] += J가ᵀ Ω J나\nH[나,가] += J나ᵀ Ω J가; H[나,나] += J나ᵀ Ω J나\nb[가] += J가ᵀ Ω e; b[나] += J나ᵀ Ω e\nΔ[3:] = solve(H[3:, 3:], −b[3:])\n84걸음 + 루프 1개: 5번, 13ms\n비용 836.6 → 5.8 → 4.0 → 4.0 → 4.0\n2일차 그래프_펴기와 가장 큰 차이 1.5 × 10⁻⁸\n17교시 · 가우스-뉴턴 · 루프심화.py의 간선_오차와_야코비안·가우스뉴턴_펴기, 실습판 c17 2번",
+   "chars": 484,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     361,
+     361,
+     361
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 39,
+   "text": "17 루프 하나로 84걸음이 펴진다\n루프는 15교시 상관 스캔 매칭으로 잰다\n바퀴 추측 (0.97, −0.53, 21도)에서 출발해 (−0.006, 0.005, 0도)\n끝점 평균 가장 큰\n바퀴만 1.112m 0.670m 1.255m\n루프 하나 0.008m 0.098m 0.192m\n끝점만이 아니라 가운데도 좋아진다. 틀림이 걸음마다 나뉘었기 때문\n17교시 · 결과 · 실습판 c17 2번, 그림 f17_pose_graph.py",
+   "chars": 238,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     189,
+     189,
+     189
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 40,
+   "text": "17 H는 거의 비어 있다\n255 × 255 중 0이 아닌 칸 1,441개 (2.2%)\n대각선 띠: 이웃 걸음끼리만 이어진 바퀴 간선\n구석의 점: 0번과 84번을 잇는 루프 간선 하나\n희소 행렬로 풀면 포즈 수만 개도 금방 푼다. g2o, GTSAM, Ceres가 하는 일\n17교시 · 희소 구조 · 실습판 c17 2번 마지막 줄, 그림 f17_pose_graph.py",
+   "chars": 206,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     153,
+     153,
+     153
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 41,
+   "text": "직접 실행 15분\n판서 1차원 예제를 손으로 풀고 c17 1번 출력과 맞춰 본다\n2번: 바퀴 84걸음 + 루프 하나를 가우스-뉴턴으로 펴고, 반복마다의 비용을 본다\n3번: 루프 간선의 믿음을 10배, 0.1배, 0.01배로 바꾸면 경로가 어떻게 변하나\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python c17_pose_graph.py\n17교시 · 직접 실행 · 0.5초",
+   "chars": 252,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     203,
+     203,
+     203
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 42,
+   "text": "포즈 그래프를 풀 때 0번 포즈를 고정하지 않으면 무슨\n일이 생길까요? Q\n가 루프 간선이 무시된다 나 경로를 통째로 옮겨도 비용이 같아 답이 하나로\n안 정해진다\n다 각도 오차가 360도 튄다 라 아무 일도 없다\n17교시 · 확인 문제",
+   "chars": 131,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     93,
+     93,
+     93
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 43,
+   "text": "17교시 정리\n할 수 있나요?\n1. 포즈 그래프를 적을 수 있나요?\n노드는 포즈, 간선은 상대 포즈와 정보(공분산의 역). 0번 고정\n2. 1차원 예제를 손으로 풀 수 있나요?\n1.0, 1.0, 루프 1.8 → 0.933, 1.867. 같은 믿음이면 똑같이 나눈다\n3. 가우스-뉴턴을 따라갈 수 있나요?\nH Δ = −b를 5번. 끝점 1.112m → 0.008m, H는 2.2%만 찬다\n다음 교시: 그 루프가 틀렸다면?\n17교시 · 정리 · 실습판 c17, 그림 f17, 모듈 루프심화.py",
+   "chars": 274,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     205,
+     205,
+     205
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 44,
+   "text": "18교시\n18\n검증을 통과한 틀린 루프\n루프 검증과 강인 커널\n학습 목표 · 이 교시가 끝나면\n루프 후보를 Scan Context와 ICP 세 숫자로 검증할 수 있다\n검증으로도 못 막는 틀린 루프가 지도를 어떻게 망치는지 보일 수 있다\nHuber와 Cauchy 커널이 틀린 간선을 덜 믿게 하는 방식을 설명할 수 있다",
+   "chars": 177,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     129,
+     129,
+     129
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 45,
+   "text": "18 루프 검증: 세 단계\n1 · 16교시\nScan Context\n문맥 거리가 문턱 아래인 예전 스캔.\n밀기 칸 수로 대략의 회전\n→\n2 · 13·15교시\nICP (또는 CSM)\n그 회전을 초기값으로\n정밀하게 맞춘다\n→\n3 · 14교시\n세 숫자\n짝 비율 높고, 잔차 작고, 약한 쪽\n정보 충분하면 통과\n통과하면 루프 간선 (예전, 지금, ICP가 잰 상대 포즈)을 그래프에 넣는다 (17교시)\n2일차 슬램실습.py의 루프_찾기는 1을 거리로, 3을 잔차 하나(0.12m)로 했다\n18교시 · 검증 흐름 · 루프심화.py, 정합심화.py의 정합_점검",
+   "chars": 306,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     229,
+     229,
+     229
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 46,
+   "text": "18 쌍둥이 방: 모든 검사를 통과한다\n로봇 기준으로 보면 두 스캔은 똑같다. 위치 말고는\n둘을 가를 정보가 없다\n왼쪽 방 (2.0, 1.5)과 비교 문맥 거리 ICP 결과 짝 비율 잔차 약한 정보\n오른쪽 방 같은 자리 0.029 (0, 0, 0) 1.00 0.020m 76\n왼쪽 방 30cm 옆 0.256 (0.32, 0.01,\n0.05)\n1.00 0.035m 70\n왼쪽 방 다른 곳 0.547 (−0.83, 0.35,\n0.33)\n0.49 0.135m 36\n18교시 · 지각 앨리어싱 · 장면심화.py의 쌍둥이방_만들기, 실습판 c18_false_loop.py 1번, 그림 f18_false_loop.py",
+   "chars": 339,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     263,
+     263,
+     263
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 47,
+   "text": "18 틀린 루프 하나면 지도가 접힌다\n입력: 2일차 b19와 같다. 스캔 정합 간선 84개 + 진짜 루프 5개\n여기에 섬 건너편을 '같은 곳'이라 우기는 거짓 루프를 섞는다\n(0↔42, 10↔60, 25↔70)\n거짓 루프 위치 오차 평균 가장 큰\n0개 0.108m 0.277m\n1개 3.205m 7.193m\n3개 3.828m 7.193m\n진짜 루프 5개가 있어도 거짓 하나를 못 이긴다. 오차 제곱을 줄이므로 가장 크게 어긋난 간선이 가장 세게 끌어당긴다\n18교시 · 거짓 루프 · 실습판 c18 2번 (커널 없음, 가우스-뉴턴 최대 30번)",
+   "chars": 303,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     227,
+     227,
+     227
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 48,
+   "text": "18 강인 커널: 크게 어긋난 간선은 덜 믿는다\n위치 오차 평균 (가장 큰) 커널 없음 Huber Cauchy\n거짓 1개 3.205m (7.19) 1.157m (2.61) 0.112m (0.29)\n거짓 3개 3.828m (7.19) 3.176m (6.97) 0.119m (0.31)\n18교시 · 강인 커널 · 루프심화.py의 커널_무게·가우스뉴턴_펴기(커널=…), 실습판 c18 2번, 그림 f18_false_loop.py",
+   "chars": 236,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     192,
+     192,
+     192
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 49,
+   "text": "18 무게 곡선과 k\nHuber: r ≤ k면 1, 넘으면 k / r\n멀리 가도 완전히 버리지 않는다\nCauchy: 1 / (1 + (r / k)²)\n크게 어긋날수록 거의 0\n거짓 3개, Cauchy의 k를 바꾸면\nk 평균 오차 거짓 무게\n1 0.108m 0.000\n3 0.119m 0.000\n10 0.351m 0.003\n30 3.712m 0.88 ~ 1.00\n18교시 · 커널 무게 · 실습판 c18 3번, 그림 f18_false_loop.py",
+   "chars": 249,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     186,
+     186,
+     186
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 50,
+   "text": "18 그 밖의 방법과 라이브러리\n연속 확인\n같은 루프가 몇 걸음 잇달아 나올 때만 넣는다. 쌍둥이 방도\n걸음마다 맞기는 어렵다\n서로 맞는지 보기\n루프 여러 개가 같은 이야기를 하는지 확인한다 (PCM\n같은 방식)\n간선을 켜고 끄는 변수\n루프마다 '믿을까' 스위치를 두고 함께 최적화한다\nscipy least_squares의 loss만 바꾸면 (거짓 3개)\nloss 평균 오차 가장 큰\n'linear' 3.828m 7.193m\n'huber' 3.350m 7.303m\n'cauchy' 0.309m 0.582m\n실제 시스템: g2o, GTSAM, Ceres에 같은 커널들이 있다\n18교시 · 더 알아보기 · 루프심화.py의 라이브러리로_펴기, 실습판 c18 4번",
+   "chars": 367,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     287,
+     287,
+     287
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 51,
+   "text": "직접 실행 15분\nc18 1번: 쌍둥이 방에서 세 스캔의 문맥 거리와 ICP 세 숫자를 비교한다\n2번: 거짓 루프 0·1·3개 × 커널 없음·Huber·Cauchy의 위치 오차와 거짓 간선 무게\n3·4번: Cauchy의 k를 1~30으로, 그리고 scipy의 loss로 같은 실험\ncd build-src/vol3/v3c11 && uv run --project ../../../examples/vol3 python c18_false_loop.py\n18교시 · 직접 실행 · 2.4초",
+   "chars": 268,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     218,
+     218,
+     218
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 52,
+   "text": "Cauchy 커널의 k를 30으로 크게 잡으면 거짓 루프\n3개에 어떻게 될까요? Q\n가 더 엄격해져 진짜 루프까지 버린다 나 거짓 루프도 믿어 커널이 없는 것과 비슷해진다\n다 결과가 k와 상관없다 라 가우스-뉴턴이 풀리지 않는다\n18교시 · 확인 문제",
+   "chars": 140,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     103,
+     103,
+     103
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 53,
+   "text": "18교시 정리\n할 수 있나요?\n1. 루프를 검증할 수 있나요?\nScan Context → 그 회전으로 ICP → 짝 비율·잔차·약한 정보\n2. 검증으로 못 막는 루프를 보일 수 있나요?\n쌍둥이 방: 문맥 0.029, 잔차 0.020m로 통과. 그 하나가 평균 0.108m → 3.205m\n3. 강인 커널을 설명할 수 있나요?\n크게 어긋난 간선의 무게를 줄인다. 거짓 3개에서 Cauchy(k = 3) 0.119m\n다음: 3일차 마무리\n18교시 · 정리 · 실습판 c18, 그림 f18, 모듈 루프심화.py·장면심화.py",
+   "chars": 290,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     220,
+     220,
+     220
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 54,
+   "text": "3일차 마무리: 언제 깨지고, 어떻게 버티나\n교시 본 것 기억할 숫자\n13 벽에 수직인 거리만 센다 (점-대-선) 84걸음 평균 10.5mm → 5.2mm\n14 먼 초기값, 복도, 바깥점에 깨진다 45도 13/21 · 복도 약한 정보 4.2\n15 짝 없이 모두 점수 매기면 멀어도 찾는다 45도 CSM 12/12 · 후보 165분의 1\n16 포즈 말고 모습으로 같은 곳을 찾는다 끝점 3.6m: 거리 0곳, Scan Context 73곳\n17 틀림을 모든 걸음에 나눈다 끝점 1.112m → 0.008m, 가우스-뉴턴 5번\n18 틀린 루프는 덜 믿는다 거짓 3개: 3.828m → 0.119m (Cauchy)\n4일차 예고: 같은 방을 EKF-SLAM, 파티클 필터, FastSLAM으로 풀고, 센서를 카메라로 바꿔 ORB-SLAM까지 간다\n3일차 끝 · 다음: 4일차 19~24교시, 같은 문제의 여러 풀이",
+   "chars": 451,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     342,
+     342,
+     342
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  }
+ ]
+}

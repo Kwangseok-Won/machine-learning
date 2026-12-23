@@ -79,6 +79,9 @@ HAVE_PICTURES = IMG.exists()
 INDEX_DATA = SP / "robotics" / "course-index" / "data.json"
 FIGURES = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
 EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
+REDRAWN = HERE / "redrawn"  # the pages of text-only decks drawn again (redraw/redraw.py)
+READ = HERE / "read"  # what was read from pictures: letters (<id>.json) or code (<id>.snips.json)
+RD_CSS = (HERE / "redraw" / "rd.css").read_text(encoding="utf-8")
 REPOSITORY_FILE = "https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/"  # the English files of the examples
 FIG3D_PAGE = "ch13"  # the study page whose views stand beside slides (figures.json, "fig3d")
 FIG3D_BUILD = SP / "robotics" / FIG3D_PAGE / "page" / "build.py"
@@ -154,6 +157,26 @@ WORDS = {
     "slide_error": "교안의 잘못",
     # text-only decks (no page pictures)
     "lede_text": "교안 파일 {file}의 {n}쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.",
+    # a text-only deck whose pages were drawn again (redraw/)
+    "lede_redrawn": "교안 파일 {file}의 {n}쪽을 글과 표와 벡터 그림으로 다시 그렸습니다. 쪽을 찍은 그림은 없습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.",
+    "redrawn_line": "글은 PDF의 글자 층에서 옮겼고, 그림은 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 그래프의 선도 원래 자리 그대로입니다. 배치와 글꼴은 교안과 조금 다를 수 있습니다.",
+    "redrawn": "다시 그린 그림",
+    # a deck whose PDF has no usable text layer: its letters were read from the pictures (redraw/scan.py, mend.py)
+    "read": "읽은 방법",
+    "read_pictured": "이 PDF에는 글자 층이 없습니다. 쪽 그림에서 글자를 읽고(OCR), 교안과 같은 글꼴로 다시 찍어 글자마다 맞춰 보았습니다. {f}조각은 같은 글이 있는 다른 판의 글자 층과도 맞습니다. 흐린 곳은 그림을 보고 고쳤습니다. 그래도 틀린 글자가 남아 있을 수 있습니다.",
+    "read_counted": "이 PDF의 글자 층은 글자가 깨져 있고 줄마다의 자리와 글자 수만 남아 있습니다. 쪽 그림에서 글자를 읽고(OCR), 그 글자 수와 맞추고, 교안과 같은 글꼴로 다시 찍어 글자마다 맞춰 보았습니다. 흐린 곳은 그림을 보고 고쳤습니다. 그래도 틀린 글자가 남아 있을 수 있습니다.",
+    "redrawn_line_read": "글은 쪽 그림에서 읽어 옮겼고, 그림은 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 그래프의 선도 원래 자리 그대로입니다. 배치와 글꼴은 교안과 조금 다를 수 있습니다.",
+    # a deck that is drawn, with its code in pictures of an editor (redraw/snippets.py, pydeck.py)
+    "redrawn_line_code": "글은 PDF의 글자 층에서, 코드와 실행 결과는 화면 그림에서 읽어 글로 옮겼습니다. 읽은 코드는 눈으로 고치고, 파이썬 문법 검사와 실행으로 확인했습니다. 그림은 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 사진과 개인 정보가 보이는 화면은 싣지 않고 무엇인지 적었습니다. 배치와 글꼴은 교안과 다를 수 있습니다.",
+    "code": "글로 옮긴 코드",
+    "code_n": "코드 {c}개와 실행 결과 {o}개",
+    "render_code": "글과 도형의 자리는 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 PDF에서 읽었습니다. 코드 화면은 PP-OCRv5(ONNX)로 읽고, 글꼴의 칸 너비로 들여쓰기와 빈칸을 되살렸습니다. 쪽 그림은 싣지 않았습니다.",
+    "render_read": "글은 PP-OCRv5(ONNX)로 쪽 그림에서 읽었고, 표와 카드와 그림은 쪽 그림의 색면을 OpenCV로 나누어 찾았습니다. 쪽 그림은 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 열었고, 싣지 않았습니다.",
+    "redrawn_n": "{n}쪽에 {k}개",
+    "redrawn_none": "그림이 있는 쪽이 없습니다.",
+    "fixed_more": "수식까지 고친 글",
+    "render_redrawn": "글의 자리와 크기는 PDFium {pdfium}(pypdfium2 {pypdfium2})으로 PDF의 글자 층에서 읽었고, 표와 카드와 그림은 쪽 그림의 색면을 OpenCV로 나누어 찾았습니다. 쪽 그림은 싣지 않았습니다.",
+    "rights_redrawn": "교안의 글과 그림은 수업 자료에서 옮기거나 다시 그린 것이고, 저작권은 각 저작권자에게 있습니다.",
     "raw_line": "아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.",
     "fixed_line": "아래 글은 세 도구가 뽑은 글을 읽고 고친 것입니다. 고친 쪽에는 뽑은 그대로의 글과 고친 곳을 접어 두었습니다.",
     "tools": "세 도구",
@@ -182,7 +205,9 @@ WHOLE = "all"  # a strip of a whole deck carries data-session="all" (a deck used
 # only picture decks have strips, and every picture deck counts 차시.
 UNIT = "차시"
 SENTENCES = {"lede", "none", "no_text", "source", "render", "rights", "fixed_n", "fixed_n_text", "fixed_part", "fixed_none",
-             "lede_text",
+             "read_pictured", "read_counted", "redrawn_line_read", "render_read",
+             "redrawn_line_code", "render_code",
+             "lede_text", "lede_redrawn", "redrawn_line", "redrawn_none", "render_redrawn", "rights_redrawn",
              "raw_line", "fixed_line", "tools_n", "short_n", "short_none", "private_n", "private_c", "private_m", "short_pic",
              "empty_pic", "empty", "render_text", "rights_text",
              "example_note", "example_note_slide", "example_note_same", "example_note_same_slide"}
@@ -461,6 +486,12 @@ FIND_FIXED = (("  var WORDS = __WORDS__;\n",
                "  var WORDS = __WORDS__;\n  var PLAIN = __PLAIN__;  // the plain form of the corrected text by slide id\n"),
               ("        var text = pre ? pre.textContent : '';\n",
                "        var text = PLAIN.hasOwnProperty(s.id) ? PLAIN[s.id] : (pre ? pre.textContent : '');\n"))
+# A deck drawn again: the find reads the words of div.rd, with a blank between the pieces (a cell, a label, a bold word).
+FIND_REDRAWN = (("        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)\n",
+                 "        var pre = s.querySelector('.rd'), words = [], node;  // the page drawn again\n"
+                 "        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) words.push(node.data);\n"),
+                ("        var text = pre ? pre.textContent : '';\n",
+                 "        var text = words.join(' ');\n"))
 # The fold of a corrected page (FIXED_CSS, only in the viewers of decks with corrected text): the corrected text in
 # div.dk-fixed with its line breaks; a nested fold with the fixes and the raw text in a <pre>.
 FIXED_CSS = """
@@ -547,21 +578,17 @@ THUMB_COLS, THUMB_ROWS = 8, 15  # the thumbnail sprites' largest grid (gen_decks
 # Publish batches (SP/decks/STATE.md): each must fit one publish (at most 255 files and 64 MB), and the whole site one
 # version (at most 511 files and 256 MB). Batch A also sends the main page (file_path), the slide search text and the
 # covers sprite. test_decks.py checks the limits; python decks_site.py --plan prints the batches.
+# A batch is one publish call and one pack of hover previews (preview-<B>.json). Seven since 2026-12-22 (eleven before):
+# a site version holds 511 files, and the eighteen decks of that day need their places.
 BATCHES = {
-    "A": ["basics1", "basics2", "mujoco", "ros2"],
-    "B": ["urdf", "urdf28", "hw2", "hw"],
-    "C": ["est", "est0", "makeup", "team1", "team2", "team3", "team4"],
-    "D": ["vision", "vision0", "team5", "team6"],  # the four decks of 2026-11-30
-    "E": ["vision2"],  # the day-2 deck of 2026-12-01 (the revised vision deck with supplementary slides)
-    "F": ["slampid"],  # the day-3 deck of 2026-12-02 (SLAM and PID, sessions 11 to 15)
-    "G": ["team7", "team8", "team9"],  # team-project days 7 to 9 (files of 2026-12-01 09:36, entered 2026-12-02)
-    "H": ["slampid2", "path"],  # the revised day-3 deck (saved 2026-12-03) and the day-4 deck (saved 2026-12-07)
-    # the text-only decks (2026-12-08): the longer day-4 deck and the ten decks of the Python course; one file each
-    "I": ["path2", "pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
-    # the three text-only day-5 decks of chapter 14 (stage dwa:kit of the run dwa, 2026-12-10); one file each
-    "J": ["navi2", "navi3", "navi"],
-    # the two text-only SLAM decks of 2026-12-11 (stage kit:slam12 of the run codex-1214, 2026-12-15); one file each
-    "K": ["slam12a", "slam12b"],
+    "A": ["basics1", "basics2", "mujoco", "ros2", "urdf", "urdf28", "hw2", "hw"],  # chapters 1 to 7, with pictures
+    "B": ["est", "est0", "makeup", "vision", "vision0", "vision2", "slampid", "slampid2", "path"],  # chapters 8 to 13
+    "C": ["team1", "team2", "team3", "team4", "team5", "team6", "team7", "team8", "team9", "team10"],
+    # from here on text only, one file each
+    "D": ["path2", "navi2", "navi3", "navi", "slam12a", "slam12b", "slam3", "slam4"],
+    "E": ["pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
+    "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3b", "learn3", "learn4", "learn5"],
+    "G": ["field1", "field2", "field3", "field4"],
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
@@ -592,13 +619,45 @@ def load_records() -> dict:
                 raise SystemExit(f"decks_site.py: deck {deck['id']}: {e}") from e
             if fixed:
                 record["fixed"] = fixed
+            drawn = REDRAWN / path.name
+            if drawn.exists():
+                if not record.get("text_only"):
+                    raise SystemExit(f"decks_site.py: {drawn.name} is for a deck with pictures")
+                again = json.loads(drawn.read_text(encoding="utf-8"))
+                if again["sha256"] != record["sha256"] or [p["n"] for p in again["pages"]] != [p["n"] for p in record["pages"]]:
+                    raise SystemExit(f"decks_site.py: {drawn.name} was drawn from another PDF: run redraw/redraw.py {deck['id']}")
+                record["redrawn"] = {p["n"]: p for p in again["pages"]}
+                snips = READ / f"{deck['id']}.snips.json"
+                if snips.exists():  # its code stood in pictures: the drawing holds more words than the text layer
+                    kinds = [b["kind"] for p in json.loads(snips.read_text(encoding="utf-8"))["pages"] for q in p["pictures"] if q["kind"] == "code" for b in q["blocks"]]
+                    record["code"] = {"code": kinds.count("code"), "out": kinds.count("out")}
+                    record["plain"] = {n: plain_of(p["html"]) for n, p in record["redrawn"].items()}
             out[deck["id"]] = record
     return out
 
 
+def sized(page_html: str) -> str:
+    """Every long block of code of a drawn page says how many letters its longest line has: rd.css then sets it smaller where
+    the column is narrow, instead of hiding the end of the line."""
+    def one(m):
+        lines = html.unescape(re.sub(r"<[^>]+>", "", m[2])).split("\n")
+        longest = max(sum(1.67 if ord(ch) > 0x2E80 else 1 for ch in line) for line in lines)
+        return f'<pre{m[1]} style="--n:{longest:.0f}">{m[2]}</pre>' if longest > 40 else m[0]
+    return re.sub(r'<pre((?: class="[^"]*")?)>(.*?)</pre>', one, page_html, flags=re.DOTALL)
+
+
+def plain_of(page_html: str) -> str:
+    """The words of a drawn page, line by line."""
+    text = re.sub(r"<br>|</(?:p|h3|li|tr|pre|text|div|dd|figure)>", "\n", re.sub(r"</t[dh]>", "  ", page_html))
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t]+\n", "\n", text)).strip("\n")
+
+
 def shown_text(record: dict, page: dict) -> str:
     """The text a page shows in alt texts, tooltips and searches: the plain form of its corrected text where the deck
-    has one, else the extracted text."""
+    has one, the words of its drawing where its code stood in pictures, else the extracted text."""
+    if record.get("plain"):
+        return record["plain"][page["n"]]
     fixed = record.get("fixed")
     return fixed["pages"][page["n"] - 1]["plain"] if fixed else page["text"]
 
@@ -927,12 +986,17 @@ def text_slide_html(record: dict, page: dict, session: int | None, figs: Figures
         pn.append(f'<a href="#p{n + 1}">{esc(WORDS["next"])}</a>')
     tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session, unit=unit))}</span>' if session else ""
     fixed_page, errors = corrected(record, n)
-    if fixed_page:
+    drawn = record.get("redrawn")
+    if drawn:
+        body = f'<div class="rd">{sized(drawn[n]["html"])}</div>'
+        if fixed_page:  # its formulas in TeX, the slide's errors and what was corrected
+            body += f'<details class="dk-text"><summary>{esc(WORDS["fixed_more"])}</summary>{fixed_inner(page, fixed_page, errors)}</details>'
+    elif fixed_page:
         body = fixed_inner(page, fixed_page, errors)
     else:
         body = f'<pre class="dk-page">{esc(page["text"])}</pre>' if page["text"] else ""
     note = ""
-    if n in record["short_pages"]:
+    if n in record["short_pages"] and not drawn:
         if page["pictures"]:
             note = WORDS["short_pic"] if page["text"] else WORDS["empty_pic"]
         elif not page["text"]:
@@ -946,8 +1010,22 @@ def text_slide_html(record: dict, page: dict, session: int | None, figs: Figures
 
 def text_facts(record: dict) -> str:
     """The facts of a text-only deck: how the three tools compare, the short pages, the personal data left out."""
+    if record.get("read"):
+        figs = [p["figs"] for p in record["redrawn"].values() if p["figs"]]
+        fact = private_fact(record)
+        return (f'<dt>{esc(WORDS["read"])}</dt><dd>{esc(WORDS["read_" + record["read"]["how"]].format(f=record["read"]["from_other_editions"]))}</dd>'
+                f'<dt>{esc(WORDS["redrawn"])}</dt><dd>{esc(WORDS["redrawn_n"].format(n=len(figs), k=sum(figs)) if figs else WORDS["redrawn_none"])}</dd>'
+                + (f'<dt>{esc(WORDS["private"])}</dt><dd>{esc(fact)}</dd>' if fact else ""))
     tools = record["text_tools"]
     found = {name: tools[name].get("same", 0) + tools[name].get("order", 0) for name in ("pdftotext", "ghostscript")}
+    if record.get("redrawn"):
+        figs = [p["figs"] for p in record["redrawn"].values() if p["figs"]]
+        out = (f'<dt>{esc(WORDS["tools"])}</dt><dd>{esc(WORDS["tools_n"].format(n=record["page_count"], x=found["pdftotext"], g=found["ghostscript"]))}</dd>'
+               f'<dt>{esc(WORDS["redrawn"])}</dt><dd>{esc(WORDS["redrawn_n"].format(n=len(figs), k=sum(figs)) if figs else WORDS["redrawn_none"])}</dd>')
+        if record.get("code"):
+            out += f'<dt>{esc(WORDS["code"])}</dt><dd>{esc(WORDS["code_n"].format(c=record["code"]["code"], o=record["code"]["out"]))}</dd>'
+        fact = private_fact(record)
+        return out + (f'<dt>{esc(WORDS["private"])}</dt><dd>{esc(fact)}</dd>' if fact else "")
     k, limit = len(record["short_pages"]), record["render"]["short_page"]
     short = WORDS["short_n"].format(n=record["page_count"], k=k, limit=limit) if k else WORDS["short_none"].format(limit=limit)
     out = (f'<dt>{esc(WORDS["tools"])}</dt><dd>{esc(WORDS["tools_n"].format(n=record["page_count"], x=found["pdftotext"], g=found["ghostscript"]))}</dd>'
@@ -960,7 +1038,7 @@ def text_facts(record: dict) -> str:
 
 def private_fact(record: dict) -> str:
     """What was left out of a text-only deck, counted by kind from the markers in its text ("" when nothing was)."""
-    texts = [page["text"] for page in record["pages"]]
+    texts = [shown_text(record, page) if record.get("plain") else page["text"] for page in record["pages"]]
     c = sum(text.count(REDACTED_MARKS[kind]) for text in texts for kind in ("email", "invite"))
     m = sum(text.count(REDACTED_MARKS["name"]) for text in texts)
     if c and m:
@@ -978,6 +1056,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     classes = ", ".join(deck["dates"]) if deck["dates"] else WORDS["no_class"]
     fixed = record.get("fixed")
     text_only = bool(record.get("text_only"))
+    drawn = bool(record.get("redrawn"))
     figs = Figures(record, index, pages, joined, root)
     facts = (f'<dl class="dk-facts"><dt>{esc(WORDS["file"])}</dt><dd><code>{esc(record["file"])}</code></dd>'
              f'<dt>{esc(WORDS["pages"])}</dt><dd>{esc(WORDS["pages_n"].format(n=record["page_count"]))}</dd>'
@@ -1007,8 +1086,8 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     if text_only:
         slides = "\n".join(text_slide_html(record, p, sessions.get(p["n"]), figs, unit) for p in record["pages"])
         foot = (f'<footer class="dk-foot wrap">{source_line}'
-                f'<p>{esc(WORDS["render_text"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"]))}</p>'
-                f'<p>{esc(WORDS["rights_text"])}</p></footer>')
+                f'<p>{esc(WORDS["render_read" if record.get("read") else "render_code" if record.get("code") else "render_redrawn" if drawn else "render_text"].format(pdfium=v["pdfium"].split("@")[0], pypdfium2=v["pypdfium2"]))}</p>'
+                f'<p>{esc(WORDS["rights_redrawn" if drawn else "rights_text"])}</p></footer>')
     else:
         slides = "\n".join(slide_html(record, p, sessions.get(p["n"]), figs, unit) for p in record["pages"])
         foot = (f'<footer class="dk-foot wrap">{source_line}'
@@ -1016,7 +1095,15 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
                 f'<p>{esc(WORDS["rights"])}</p></footer>')
     words_js = json.dumps({k: WORDS[k] for k in ("found", "none", "page", "expand", "collapse", "unavailable")}, ensure_ascii=False)
     js, plain, extra_css, head_scripts = VIEWER_JS, {}, "", ""
+    if drawn:
+        for old, new in FIND_REDRAWN:
+            if js.count(old) != 1:
+                raise SystemExit(f"decks_site.py: VIEWER_JS no longer holds {old.strip()!r} once; update FIND_REDRAWN")
+            js = js.replace(old, new)
     if fixed:
+        extra_css = FIXED_CSS
+        head_scripts = MATHJAX if any(p["formulas"] for p in fixed["pages"]) else ""
+    if fixed and not drawn:
         plain = {f"p{p['n']}": p["plain"] for p, q in zip(fixed["pages"], record["pages"], strict=True)
                  if p["plain"] != q["text"]}
         if plain:
@@ -1024,8 +1111,6 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
                 if js.count(old) != 1:
                     raise SystemExit(f"decks_site.py: VIEWER_JS no longer holds {old.strip()!r} once; update FIND_FIXED")
                 js = js.replace(old, new)
-        extra_css = FIXED_CSS
-        head_scripts = MATHJAX if any(p["formulas"] for p in fixed["pages"]) else ""
     js = js.replace("__WORDS__", words_js)
     if plain:
         js = js.replace("__PLAIN__", json.dumps(plain, ensure_ascii=False))
@@ -1038,9 +1123,9 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
         script += f'<script type="module" src="{root}{FIG3D_PAGE}/fig3d.js"></script>'
     if deck["id"] in EXAMPLES:
         script += '<script defer src="../../editor.js"></script>'
-    lede = WORDS["lede_text" if text_only else "lede"].format(file=record["file"], n=n)
+    lede = WORDS["lede_redrawn" if drawn else "lede_text" if text_only else "lede"].format(file=record["file"], n=n)
     # A text-only deck says above its pages whether the reader sees the tools' text or the corrected text.
-    plain_line = f'<p class="dk-plain">{esc(WORDS["fixed_line" if fixed else "raw_line"])}</p>' if text_only else ""
+    plain_line = f'<p class="dk-plain">{esc(WORDS["redrawn_line_read" if record.get("read") else "redrawn_line_code" if record.get("code") else "redrawn_line" if drawn else "fixed_line" if fixed else "raw_line"])}</p>' if text_only else ""
     body = (nav.nav_html(key, pages, joined, root, title=title, deck_order=index["decks"]) + nav.fit_script()
             + f'\n<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">{esc(WORDS["eyebrow"])}</p>'
             f'<h1>{esc(deck["name"])}</h1><p class="dk-lede">{esc(lede)}</p>'
@@ -1048,7 +1133,8 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
             f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{plain_line}{practice_links(deck["id"], figs)}\n'
             f'<ol class="dk-slides">\n{slides}\n</ol></main>\n'
             f"{foot}\n{script}\n{nav.script(key, pages, joined)}\n")
-    styles = VIEWER_CSS + (TEXT_CSS + (TEXT_FIXED_CSS if fixed else "") if text_only else sprite_classes(record)) + extra_css
+    styles = (VIEWER_CSS + (TEXT_CSS + (RD_CSS if drawn else "") + (TEXT_FIXED_CSS if fixed else "") if text_only else sprite_classes(record))
+              + extra_css)
     head = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f"<style>{nav.RESET}</style>{nav.theme_init_script()}<title>{esc(title)}</title>"
@@ -1216,16 +1302,19 @@ def copy_if_changed(src: Path, dest: Path) -> bool:
 
 
 def search_json(records: dict) -> str | None:
-    """out/decks/search.json where a deck has corrected text: data/search.json with the plain form of the corrected
-    text over that deck's pages, in gen_decks.py's spelling; None when no deck has corrected text (then the file is
-    copied byte for byte)."""
+    """out/decks/search.json where a deck has corrected text, or code that was read from pictures: data/search.json with
+    the plain form of the corrected text, or the words of the drawings, over that deck's pages, in gen_decks.py's
+    spelling; None when no deck has either (then the file is copied byte for byte)."""
     fixed = {rid: r["fixed"] for rid, r in records.items() if r.get("fixed")}
-    if not fixed:
+    plain = {rid: r["plain"] for rid, r in records.items() if r.get("plain")}
+    if not fixed and not plain:
         return None
     data = json.loads((DATA / "search.json").read_text(encoding="utf-8"))
     for deck in data["decks"]:
         if deck["id"] in fixed:
             deck["pages"] = [p["plain"] for p in fixed[deck["id"]]["pages"]]
+        elif deck["id"] in plain:
+            deck["pages"] = [plain[deck["id"]][n] for n in sorted(plain[deck["id"]])]
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 

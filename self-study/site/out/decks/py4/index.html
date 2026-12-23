@@ -280,432 +280,820 @@ code{font-family:var(--mono);font-size:.9em}
 .dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
   font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+/* A page of a text-only deck drawn again (decks/redraw): tables, cards, code and terms as HTML, figures as SVG.
+   Letters: b bold, t teal, o orange, r red, g gray, y gold, l green, b blue, v violet; boxes: t tint, y yellow, o, r, k dark. */
+.rd{--t:#0B646A;--o:#A3520A;--r:#A82E26;--g:#55636B;--y:#7A5E00;--l:#2F6E33;--b:#1F5E9E;--v:#5F479A;--line:#D3DEDC;
+  --tint:#EAF3F2;--soft:#F2F5F4;--yel:#FFF3C9;--redb:#FBE9E6;--orb:#FBEFE3;--head:#0E6B70;--bar:#0E6B70;
+  max-width:1080px;margin:0;padding:16px clamp(12px,2.2vw,24px) 14px;background:var(--sheet);border:1px solid var(--grid);
+  border-radius:8px;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--t:#6CCBCB;--o:#F0A35E;--r:#F09A90;--g:#A2B1BB;
+  --y:#E6C766;--l:#8CCB8F;--b:#8DBDEB;--v:#BBA6EC;--line:#33424D;--tint:#173338;--soft:#1D2931;--yel:#3A3214;--redb:#43241F;
+  --orb:#40301D;--head:#0F5F64;--bar:#3BA3A6}}
+:root[data-theme="dark"] .rd{--t:#6CCBCB;--o:#F0A35E;--r:#F09A90;--g:#A2B1BB;--y:#E6C766;--l:#8CCB8F;--b:#8DBDEB;--v:#BBA6EC;
+  --line:#33424D;--tint:#173338;--soft:#1D2931;--yel:#3A3214;--redb:#43241F;--orb:#40301D;--head:#0F5F64;--bar:#3BA3A6}
+.rd>*{content-visibility:visible}
+.rd p{margin:.35em 0}
+.rd h3{display:flex;flex-wrap:wrap;gap:.15em .9em;align-items:baseline;justify-content:space-between;margin:0 0 .5em;
+  font-size:1.42em;line-height:1.35;font-weight:700}
+.rd h3 span{min-width:0;overflow-wrap:anywhere}
+.rd h3 small{font-size:.62em;font-weight:600;color:var(--t)}
+.rd i{font-style:normal}
+.rd .t{color:var(--t)}.rd .o{color:var(--o)}.rd .r{color:var(--r)}.rd .g{color:var(--g)}.rd .y{color:var(--y)}
+.rd .l{color:var(--l)}.rd .b{color:var(--b)}.rd .v{color:var(--v)}
+.rd .note,.rd .src{color:var(--g);font-size:.86em}
+.rd .lede{margin:.3em 0 .9em;padding:.45em .8em;background:var(--tint);border-left:4px solid var(--bar)}
+.rd .big{font-size:1.16em}.rd .huge{font-size:1.75em;line-height:1.3}
+.rd .li{padding-left:1.25em;text-indent:-1.25em}
+.rd .cols{display:grid;grid-template-columns:var(--c);gap:0 1.3em;align-items:start}
+.rd .cols>div{min-width:0}
+.rd .tb{margin:.6em 0;overflow-x:auto}
+.rd table{width:100%;border-collapse:collapse;font-size:.93em}
+.rd th,.rd td{padding:.32em .6em;border:1px solid var(--line);text-align:left;vertical-align:middle;color:inherit}
+.rd thead th{background:var(--head);color:#fff;font-weight:600}
+.rd thead.s th{background:var(--soft);color:inherit}
+.rd td.n,.rd th.n{white-space:nowrap}.rd .tb.d table{font-size:.84em}.rd .tb.d th,.rd .tb.d td{padding:.25em .5em}
+.rd tbody th{background:var(--soft);font-weight:600}
+.rd td.t,.rd th.t,.rd .card.t{background:var(--tint);color:inherit}
+.rd td.y,.rd th.y,.rd .card.y{background:var(--yel);color:inherit}
+.rd td.o,.rd th.o,.rd .card.o{background:var(--orb);color:inherit}
+.rd td.r,.rd th.r,.rd .card.r{background:var(--redb);color:inherit}
+.rd td.l,.rd th.l,.rd .card.l{background:var(--tint);color:inherit}
+.rd td.k,.rd th.k,.rd .card.k,.rd .fx.k{background:var(--head);color:#fff}
+.rd .card.k *,.rd td.k *,.rd th.k *,.rd .fx.k *,.rd thead:not(.s) th *{color:inherit}
+.rd .card{margin:.6em 0;padding:.45em .85em;background:var(--soft);border-radius:4px}
+.rd .card.w{background:transparent;border:1px solid var(--line)}
+.rd .card.bd{border:1px solid var(--bar)}
+.rd .card.a{border-left:4px solid var(--bar)}
+.rd .fx{margin:.6em 0;padding:.5em .8em;border:1px solid var(--line);border-radius:4px;font-size:1.3em;font-weight:600;text-align:center;
+  overflow-x:auto}
+.rd .fx.t{background:var(--tint);color:inherit}.rd .fx.y{background:var(--yel);color:inherit}
+.rd pre{margin:.6em 0;padding:.6em .8em;background:var(--soft);border-radius:4px;overflow-x:auto;white-space:pre;
+  font:12.5px/1.65 var(--mono)}
+.rd,.rd .cols>div,.rd .card{container-type:inline-size}
+.rd pre[style]{font-size:clamp(9.5px,(100cqi - 1.7em)/(var(--n)*.605),12.5px)}
+.rd pre i:not([class]){color:var(--t)}
+.rd pre.out{background:transparent;border:1px solid var(--line)}
+.rd .cell{margin:.6em 0}.rd .cell pre{margin:0}.rd .cell pre+pre{margin-top:3px}.rd .cell p{margin:.5em 0 .3em}
+.rd ul{margin:.35em 0;padding-left:1.3em}.rd li{margin:.25em 0}.rd li>ul{margin:.2em 0}
+.rd .sub{margin:-.3em 0 .8em;color:var(--g)}
+.rd mark{padding:0 .15em;background:var(--yel);color:inherit;border-radius:3px;box-shadow:0 0 0 1px var(--o)}
+.rd .card.fr{border-color:var(--r)}.rd .card.fv{border-color:var(--v)}
+.rd figure{margin:.6em 0;overflow-x:auto}
+.rd svg{display:block;width:calc(var(--w)*1.08px);max-width:100%;min-width:min(calc(var(--w)*.75px),var(--w)*1.08px);height:auto;
+  background:#fff;border-radius:4px;stroke-linejoin:round}
+.rd .tx{fill:#1c2629;stroke:none}
+.rd .tx text{white-space:pre}
+.rd .tx.m,.rd .tx .m{font-family:var(--mono)}
+.rd dl{margin:.9em 0 .3em;padding-top:.5em;border-top:1px solid var(--line);font-size:.92em}
+.rd dt{display:inline;font-weight:600;color:var(--t)}
+.rd dt::after{content:" "}
+.rd dd{display:inline;margin:0 1.1em 0 0}
+.rd .no{margin:.1em 0;font-size:3.4em;font-weight:700;line-height:1;color:var(--t)}
+.rd .t1{font-size:2.1em;font-weight:700;line-height:1.25}.rd .t2{font-size:1.5em;font-weight:700;line-height:1.35}
+.rd .k{color:var(--t);font-weight:600}
+@media (max-width:760px){.rd .cols{grid-template-columns:minmax(0,1fr)}.rd{font-size:14.5px}.rd h3{font-size:1.25em}
+  .rd table:has(tr>:nth-child(4)){min-width:min(560px,150%)}}
 </style></head><body>
 <nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/py4"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>파이썬 기초 4: 자료형 II, 가변 객체(리스트, 딕셔너리, 집합) 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/py3/index.html" aria-label="이전 · 파이썬 기초 3: 자료형 I, 불변 객체(숫자, 문자열, 튜플)" title="이전 · 파이썬 기초 3: 자료형 I, 불변 객체(숫자, 문자열, 튜플)"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-py4" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-py4" data-site-path="index.html#deck-py4" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/py5/index.html" aria-label="다음 · 파이썬 기초 5: 제어문(조건문과 반복문)" title="다음 · 파이썬 기초 5: 제어문(조건문과 반복문)">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks/index.html" data-site-key="notebooks" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks2/index.html" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks3/index.html" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks4/index.html" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks5/index.html" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../solutions/index.html" data-site-key="solutions" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 혼자 푸는 사다리의 원래 페이지는 학습자만 열 수 있습니다. <a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/guide/index.html" target="_blank" rel="noopener">누구나 쓰는 판 (공개 사이트)</a></p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
-<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>파이썬 기초 4: 자료형 II, 가변 객체(리스트, 딕셔너리, 집합)</h1><p class="dk-lede">교안 파일 4.가변객체.pptx.pdf의 59쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>4.가변객체.pptx.pdf</code></dd><dt>쪽 수</dt><dd>59쪽</dd><dt>파일 저장</dt><dd>2026-10-01 14:26</dd><dt>수업</dt><dd>수업 기록 없음</dd><dt>세 도구</dt><dd>59쪽 가운데 pdftotext는 59쪽, Ghostscript는 59쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>글이 짧은 쪽</dt><dd>59쪽 가운데 11쪽은 빈칸을 빼고 40자가 안 됩니다.</dd><dt>개인 정보</dt><dd>연락처 3곳과 사람 이름 2곳은 옮기지 않고 생략 표시를 넣었습니다.</dd></dl><p class="dk-note">2026년 9~10월 파이썬 과정의 교안입니다. 학습자의 실습 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. 쪽 그림 없이 세 도구(PDFium, pdftotext, Ghostscript)가 찾은 글만 고치지 않고 옮겼습니다. 대부분의 쪽은 코드 화면 같은 그림으로 내용을 보여 주어서, 그 안의 글은 도구가 읽지 못합니다. 리스트, 딕셔너리, 집합과 가변 객체의 복사를 다룹니다. 교안에 적힌 연락처와 사람 이름은 옮기지 않았습니다.</p><p class="dk-back"><a href="../../index.html#deck-py4">수업 색인에서 이 교안 보기</a></p></div></header>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>파이썬 기초 4: 자료형 II, 가변 객체(리스트, 딕셔너리, 집합)</h1><p class="dk-lede">교안 파일 4.가변객체.pptx.pdf의 59쪽을 글과 표와 벡터 그림으로 다시 그렸습니다. 쪽을 찍은 그림은 없습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>4.가변객체.pptx.pdf</code></dd><dt>쪽 수</dt><dd>59쪽</dd><dt>파일 저장</dt><dd>2026-10-01 14:26</dd><dt>수업</dt><dd>수업 기록 없음</dd><dt>세 도구</dt><dd>59쪽 가운데 pdftotext는 59쪽, Ghostscript는 59쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>다시 그린 그림</dt><dd>13쪽에 18개</dd><dt>글로 옮긴 코드</dt><dd>코드 221개와 실행 결과 201개</dd><dt>개인 정보</dt><dd>연락처 3곳과 사람 이름 2곳은 옮기지 않고 생략 표시를 넣었습니다.</dd></dl><p class="dk-note">2026년 9~10월 파이썬 과정의 교안입니다. 학습자의 실습 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. 쪽 그림 없이 세 도구(PDFium, pdftotext, Ghostscript)가 찾은 글만 고치지 않고 옮겼습니다. 대부분의 쪽은 코드 화면 같은 그림으로 내용을 보여 주어서, 그 안의 글은 도구가 읽지 못합니다. 리스트, 딕셔너리, 집합과 가변 객체의 복사를 다룹니다. 교안에 적힌 연락처와 사람 이름은 옮기지 않았습니다.</p><p class="dk-back"><a href="../../index.html#deck-py4">수업 색인에서 이 교안 보기</a></p></div></header>
 <div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="59" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
-<main class="wrap"><p class="dk-plain">아래 글은 세 도구(PDFium, pdftotext, Ghostscript)가 PDF의 글자 층에서 뽑은 그대로이고, 고치지 않았습니다. 줄의 순서와 띄어쓰기가 교안과 다를 수 있습니다.</p>
+<main class="wrap"><p class="dk-plain">글은 PDF의 글자 층에서, 코드와 실행 결과는 화면 그림에서 읽어 글로 옮겼습니다. 읽은 코드는 눈으로 고치고, 파이썬 문법 검사와 실행으로 확인했습니다. 그림은 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 사진과 개인 정보가 보이는 화면은 싣지 않고 무엇인지 적었습니다. 배치와 글꼴은 교안과 다를 수 있습니다.</p>
 <ol class="dk-slides">
-<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><pre class="dk-page">PROGRAMMING
-파이썬
-From numbers to AI</pre></li>
-<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><pre class="dk-page">모르는건 당연한거지만, 모르는채로 있는건 선택이지요 질문하는 과정에서 깨닫기도 합니다
-질문있나요?
-(초대 링크 생략)
-(전자우편 주소 생략) 또는 (전자우편 주소 생략)</pre></li>
-<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><pre class="dk-page">파이썬 기초
-자료형
-가변객체
-(이름 생략)</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><pre class="dk-page">자료형 II
-가변객체</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><pre class="dk-page">가변객체
-List : 순서를 가지는 값의 나열
-Dictionary : key와 그에 대응되는 value
-Set : 중복 없는 key의 모음</pre></li>
-<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><pre class="dk-page">List
-원소와 순서의 관리 (지지고 볶고~)</pre></li>
-<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><pre class="dk-page">List 만들기
-기호 [] (default)
-키워드 list
-List
-[] 기호를 통해 리스트로 타입이 정해짐
-무엇이든 보관할 수 있다
-길이를 구할 수 있고
-인덱싱, 슬라이싱이 가능하다
-위치로 접근하여 값을 수정할 수 있다(가변객체)
-여러줄 걸쳐서도 가능</pre></li>
-<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><pre class="dk-page"># 컴퓨터가 list()라는 명령어가 어떤 건지 찾는 시간이 든다![
-[ ] 가 빠르고 간편하다
-list()보다 [] 가 더 빠르다!
-# 같은 이유로 dictionary도 dict()보단 {}를 쓰자
-List
-왜?
-disassembler 실제로 어떤 명령어가 호출되는지 어셈블러를 추적함.
-% :: magic command 참조</pre></li>
-<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><pre class="dk-page">List
-Type cast
-iterable한 객체만 list로 변환가능함
-string은 iterable함: 변환가능
-다시 string으로 바뀌니까 기호가?
-tuple은 list로 바꿀수 있다!
-반대도 가능하다!
-list로 바꿔서 수정</pre></li>
-<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><pre class="dk-page">사전식 비교
-더하거나 곱하거나!
-원소를 지우거나 전체 리스트를 지우거나
-특정 원소를 가지고 있는지 체크</pre></li>
-<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><pre class="dk-page">List
-List 클래스 메소드
-차이점
-요소 추가
-리스트 연결
-a+=[5]
-a+=[4,5,6]
-# 튜플도 마찬가지</pre></li>
-<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><pre class="dk-page">Tuple, List 예제</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><pre class="dk-page">특정 값의 인덱스 번호 알려줌
-List
-List 클래스 메소드
-특정 값이 몇 개인지 세어보자
-원하는 자리에 요소를 끼워 넣어보자
-# 2번째에 77을 넣어라
-문자열 split</pre></li>
-<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><pre class="dk-page">List
-List 클래스 메소드
-값으로 제거 index로 제거 index로 값을 추출(비복원)
-# 요소 지정
-# 인덱스 번호 지정
-# 1번째 요소
-# 를 돌려주고 요소 삭제</pre></li>
-<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><pre class="dk-page">순서를 반대로
-List
-정렬
-오름차순으로 내림차순으로 글자 길이 기준으로 정렬
-정렬 다른 방법
-# key를 선언할 수 있음</pre></li>
-<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><pre class="dk-page">요소를 삭제하거나 변경할 수 있음
-mutable(가변성) iterable(순차적인)
-list + list 형식으로 서로 붙임 가능
-서로 다른 type의 요소들을 담을 수 있음
-List</pre></li>
-<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><pre class="dk-page">Tuple, List 예제 # index, key값 반환
-# 불변객체
-# 가변객체
-reversed</pre></li>
-<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><pre class="dk-page">Tuple, List 예제
-# 리스트는 가변객체
-# 튜플은 불변객체</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><pre class="dk-page">Tuple, List 예제
-# 문자, 숫자 섞여 있으면 sort() 적용시 TypeError</pre></li>
-<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><pre class="dk-page">Tuple, List 예제
-# 반복문, 조건문 참고
-# 0~9까지의 수 중 3의 배수인 수를 제곱한 값들
-List Comprehension (맛보기)
-# for, if 여러 번 사용 가능
-# 구구단 결과값들 출력
-# Tuple도 됨</pre></li>
-<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><pre class="dk-page">빈칸 채우기
-튜플, 리스트 슬라이싱
-리스트는 튜플과 다르게 요소를
-바꿀 수 있다.
-Tuple과 List 예제
-(5)
-(1) (2)
-(3) (4)</pre></li>
-<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><pre class="dk-page">불변객체: immutable
-Call by value
-변수명 주소
-x 100750856
-x 100750888
-print 1095
-1
-x라는 이름은 100750856 주소로!
-100750856</pre></li>
-<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><pre class="dk-page">불변객체: immutable
-Call by value
-변수명 주소
-x 100750856
-x 100750888
-print 1095
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="rd"><p class="k"><b><code>From numbers to AI</code></b></p><p class="t1"><code>PROGRAMMING</code></p><p class="k"><b>파이썬</b></p></div></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="rd"><p class="t1">질<b>문있나요</b><b><code>?</code></b></p><p class="k">(초대 링크 생략)</p><p class="t2">(전자우편 주소 생략) 또는 (전자우편 주소 생략)</p><p>모르는건 당연한거지만, 모르는채로 있는건 선택이지요</p><p>질문하는 과정에서 깨닫기도 합니다</p></div></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="rd"><p class="k">파이썬 기초</p><p class="t1">자료형</p><p class="t2"><b>가변객체</b></p><p class="t2"><b>(이름 생략)</b></p></div></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="rd"><p class="t1"><b>자료형 II</b></p><p class="k">가변객체</p></div></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="rd"><p class="t2"><b>가변객체</b></p><p class="t1"><b>List</b> : 순서를 가지는 값의 나열</p><p class="t1"><b>Dictionary</b> : key와 그에 대응되는 value</p><p class="t1"><b>Set</b> : 중복 없는 key의 모음</p></div></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="rd"><p class="t1"><b>List</b></p><p class="t2"><i class="g">원소와 순서의 관리 (지지고 볶고~)</i></p></div></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><div class="cols" style="--c:33fr 67fr"><div><ul><li>List 만들기<ul><li><i class="v">기호 [] (default)</i></li><li><i class="v">키워드 list</i></li></ul></li></ul></div><div><div class="cell"><pre style="--n:60">x = []  <i># [] 기호를 통해 리스트로 타입이 정해짐</i>
+print(x,type(x))
+x = list()
+print(x,type(x))
+x = [1]
+print(x,type(x))
+x = [1,2.0,True,None,"string",(1,3)]  <i># 무엇이든 보관할 수 있다</i>
+print(x,type(x))</pre><pre class="out" style="--n:53">[] &lt;class 'list'&gt;
+[] &lt;class 'list'&gt;
+[1] &lt;class 'list'&gt;
+[1, 2.0, True, None, 'string', (1, 3)] &lt;class 'list'&gt;</pre></div></div></div><p>여러줄 걸쳐서도 가능</p><div class="cols" style="--c:21fr 79fr"><div><div class="cell"><pre>a = ['가',
+     '나',
+     '다']
+print(a)</pre><pre class="out">['가', '나', '다']</pre></div></div><div><div class="cell"><pre style="--n:52">x = list('0123456789')
+print(x, type(x), len(x))  <i># 길이를 구할 수 있고</i>
+print(x[-1])
+print(x[0:-1])  <i># 인덱싱, 슬라이싱이 가능하다</i>
+print(x[2:8:2])
+x[0] = 99  <i># 위치로 접근하여 값을 수정할 수 있다(가변객체)</i>
+print(x)</pre><pre class="out" style="--n:68">['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] &lt;class 'list'&gt; 10
+9
+['0', '1', '2', '3', '4', '5', '6', '7', '8']
+['2', '4', '6']
+[99, '1', '2', '3', '4', '5', '6', '7', '8', '9']</pre></div></div></div></div></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">list()보다 [] 가 더 빠르다!</p><div class="card y"><p>% :: magic command 참조</p></div><div class="cell"><pre>%timeit my_list_1 = []
+%timeit my_list_1 = list()</pre><pre class="out" style="--n:118">The slowest run took 30.72 times longer than the fastest. This could mean that an intermediate result is being cached.
+10000000 loops, best of 5: 34.9 ns per loop
+The slowest run took 11.32 times longer than the fastest. This could mean that an intermediate result is being cached.
+10000000 loops, best of 5: 104 ns per loop</pre></div><figure><svg viewBox="0 0 1609 353" style="--w:804" role="img" aria-label="그림: List"><rect x="-6" y="21" width="290" height="118" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="6" y="49.5" font-size="23" textLength="266" lengthAdjust="spacingAndGlyphs">from dis import dis</text><text x="6" y="89" font-size="23" textLength="126" lengthAdjust="spacingAndGlyphs">dis("[]")</text><text x="6" y="128.5" font-size="23" textLength="182" lengthAdjust="spacingAndGlyphs">dis("list()")</text></g><g class="tx m"><text x="33.5" y="201.5" font-size="23" textLength="547" lengthAdjust="spacingAndGlyphs">1           0 BUILD_LIST               0</text><text x="197.5" y="236" font-size="23" textLength="192" lengthAdjust="spacingAndGlyphs">2 RETURN_VALUE</text><text x="33.5" y="270.5" font-size="23" textLength="643" lengthAdjust="spacingAndGlyphs">1           0 LOAD_NAME                0 (list)</text><text x="197.5" y="305.5" font-size="23" textLength="383" lengthAdjust="spacingAndGlyphs">2 CALL_FUNCTION            0</text><text x="197.5" y="340" font-size="23" textLength="192" lengthAdjust="spacingAndGlyphs">4 RETURN_VALUE</text></g><path d="M732.5 134.5L783 134.5C793 134.5 801 142.5 801 152L801 187.5C801 197.5 793 205.5 783 205.5L732.5 205.5C722.5 205.5 714.5 197.5 714.5 187.5L714.5 152C714.5 142.5 722.5 134.5 732.5 134.5z" fill="#ffed00"/><path d="M343.5 6L598 6C608 6 615.5 14 615.5 24L615.5 59C615.5 69 608 77 598 77L343.5 77C334 77 326 69 326 59L326 24C326 14 334 6 343.5 6z" fill="#ffed00"/><g class="tx"><text x="352.5" y="57" font-size="40" textLength="1169" lengthAdjust="spacingAndGlyphs">disassembler 실제로 어떤 명령어가 호출되는지 어셈블러를 추적함.</text></g><g class="tx"><text x="730.5" y="185.5" font-size="40" textLength="53" lengthAdjust="spacingAndGlyphs">왜?</text></g><g class="tx"><text x="718.5" y="245.5" font-size="36" textLength="885" lengthAdjust="spacingAndGlyphs" fill="#895f9e"># 컴퓨터가 list()라는 명령어가 어떤 건지 찾는 시간이 든다![</text></g><g class="tx"><text x="718.5" y="309.5" font-size="36" textLength="325" lengthAdjust="spacingAndGlyphs" fill="#895f9e">[ ] 가 빠르고 간편하다</text></g></svg></figure><p><i class="g"># 같은 이유로 dictionary도 dict()보단 {}를 쓰자</i></p></div></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">Type cast</p><div class="cols" style="--c:43fr 57fr"><div><div class="card y"><p>iterable한 객체만 list로 변환가능함</p></div></div><div><div class="cell"><pre>x = list(1)</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-12-6df1b354d64e&gt; in &lt;cell line: 0&gt;()
+----&gt; 1 x = list(1)
+
+TypeError: 'int' object is not iterable</pre></div></div></div><div class="cols" style="--c:45fr 35fr 20fr"><div><div class="card y"><p>string은 iterable함: 변환가능</p></div><div class="card y"><p>다시 string으로 바뀌니까 기호가?</p></div></div><div><div class="cell"><pre>x = "hello world"
+print(x)
+y = list(x)
+print(y)
+z = str(y)
+print(z)</pre><pre class="out" style="--n:55">hello world
+['h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd']
+['h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd']</pre></div></div><div><div class="cell"><pre>dir("")</pre><pre class="out">'__init_subclass__',
+'__iter__',
+'__le__',
+'__len__',</pre></div><div class="cell"><pre>print(z[0:2])</pre><pre class="out">['</pre></div></div></div><div class="cols" style="--c:35fr 20fr 45fr"><div><div class="card y"><p>tuple은 list로 바꿀수 있다!</p><p>반대도 가능하다!</p></div></div><div><div class="cell"><pre>x = (1,2,3,)
+print(x,type(x))
+y = list(x)
+print(y,type(y))
+z = tuple(y)
+print(z,type(z))</pre><pre class="out">(1, 2, 3) &lt;class 'tuple'&gt;
+[1, 2, 3] &lt;class 'list'&gt;
+(1, 2, 3) &lt;class 'tuple'&gt;</pre></div></div><div><div class="cell"><pre>x = (1,2,3,)
+y = list(x)
+y[0] = 99
+x = tuple(y)
+print(x,type(x))</pre><pre class="out">(99, 2, 3) &lt;class 'tuple'&gt;</pre></div><div class="card y"><p>list로 바꿔서 수정</p></div></div></div></div></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="rd"><div class="cols" style="--c:24fr 76fr"><div><div class="cell"><pre>dir([])</pre><pre class="out">['__add__',
+ '__class__',
+ '__class_getitem__',
+ '__contains__',
+ '__delattr__',
+ '__delitem__',
+ '__dir__',
+ '__doc__',
+ '__eq__',
+ '__format__',
+ '__ge__',
+ '__getattribute__',
+ '__getitem__',
+ '__getstate__',
+ '__gt__',
+ '__hash__',
+ '__iadd__',
+ '__imul__',
+ '__init__',
+ '__init_subclass__',
+ '__iter__',
+ '__le__',
+ '__len__',
+ '__lt__',
+ '__mul__',
+ '__ne__',
+ '__new__',
+ '__reduce__',
+ '__reduce_ex__',
+ '__repr__',
+ '__reversed__',
+ '__rmul__',
+ '__setattr__',
+ '__setitem__',
+ '__sizeof__',
+ '__str__',
+ '__subclasshook__',
+ 'append',
+ 'clear',
+ 'copy',
+ 'count',
+ 'extend',
+ 'index',
+ 'insert',
+ 'pop',
+ 'remove',
+ 'reverse',
+ 'sort']</pre></div></div><div><div class="cell"><pre>x = [0,1,2] + [3,4,5]
+print(x)
+x = 3*x
+print(x)</pre><pre class="out" style="--n:54">[0, 1, 2, 3, 4, 5]
+[0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]</pre></div><div class="card y"><p>더하거나 곱하거나!</p></div><div class="cell"><pre>x = [0,1,2,3,4,5]
+del x[2]
+print(x)
+del x
+print(x)</pre><pre class="out" style="--n:75">[0, 1, 3, 4, 5]
+NameError                                 Traceback (most recent call last)
+&lt;ipython-input-62-a5669b077668&gt; in &lt;cell line: 0&gt;()
+      3 print(x)
+      4 del x
+  --&gt; 5 print(x)
+
+NameError: name 'x' is not defined</pre></div><div class="card y"><p>원소를 지우거나 전체 리스트를 지우거나</p></div><div class="cell"><pre style="--n:69">print([1,2,3]==[1,2,3])       <i># True</i>
+print([1, 2, 3] &lt; [1, 2, 4])  <i># True → 세 번째 원소가 3 &lt; 4</i>
+print([1, 2] &lt; [1, 2, 0])     <i># True → 앞의 두 원소가 같고, 더 짧아서 작음</i>
+print([1, 2, 3] &gt; [1, 2])     <i># True → 앞의 두 원소가 같고, 더 긴 쪽이 큼</i>
+print([1, 2, 3] &lt; [1, 2, 3])</pre><pre class="out">True
+True
+True
+True
+False</pre></div><div class="card y"><p>사전식 비교</p></div><div class="cell"><pre>print(1 in [1,2,3])
+print([1,2] in [1,2,3])</pre><pre class="out">True
+False</pre></div><div class="card y"><p>특정 원소를 가지고 있는지 체크</p></div></div></div></div></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">List 클래스 메소드</p><div class="cols" style="--c:26fr 28fr 45fr"><div><ul><li>요소 추가</li></ul><div class="cell"><pre>a = [1, 2, 3, 4]
+a.append(5)
+a</pre><pre class="out">[1, 2, 3, 4, 5]</pre></div><p>a+=[5]</p><ul><li>리스트 연결</li></ul><div class="cell"><pre>a = [1, 2, 3]
+a.extend([4, 5, 6])
+a</pre><pre class="out">[1, 2, 3, 4, 5, 6]</pre></div><p>a+=[4,5,6]</p></div><div><ul><li>차이점</li></ul><div class="card w fv"><pre>a = [1, 2, 3]</pre><div class="cell"><pre>a.append([5, 6])
+a</pre><pre class="out">[1, 2, 3, [5, 6]]</pre></div><div class="cell"><pre>a.extend([5, 6])
+a</pre><pre class="out">[1, 2, 3, 5, 6]</pre></div></div></div><div><div class="card w fv"><pre>a = [1, 2, 3, ['a', 'b', 'c']]</pre><div class="cell"><pre>a[-1][0]</pre><pre class="out">'a'</pre><pre>a = [1, 2, 3, ('a', 'b', 'c')]
+a[-1][0]</pre><pre class="out">'a'  <i># 튜플도 마찬가지</i></pre></div></div><div class="cell"><pre>a = [1, 2, ['a', 'b', ['Life', 'is']]]
+a[2][2][0]</pre><pre class="out">'Life'</pre></div></div></div></div></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="rd"><h3><span>Tuple, List 예제</span></h3><div class="cols" style="--c:35fr 65fr"><div><div class="cell"><pre>a = [1, 2, 3]
+a[0] + a[2]</pre><pre class="out">4</pre></div><div class="cell"><pre>a = [1, 2, 3, ['a', 'b', 'c'], 4, 5]
+print(a[2:5])
+print(a[3][:2])</pre><pre class="out">[3, ['a', 'b', 'c'], 4]
+['a', 'b']</pre></div></div><div><div class="card w fv"><div class="cell"><pre>a = [1, 2, 3]
+a[2] + 'hi'</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-19-5d86398f5cfd&gt; in &lt;module&gt;()
+      1 a = [1, 2, 3]
+  --&gt; 2 a[2] + 'hi'
+
+TypeError: unsupported operand type(s) for +: 'int' and 'str'</pre></div><figure><svg viewBox="0 0 311 174" style="--w:156" role="img" aria-label="그림: Tuple, List 예제"><g transform="translate(6 6) scale(1)"><g transform="translate(.5 .5)"><g fill="#252525" stroke="#252525"><path d="M88 30l-3 4 2-2 5 0 2 3-2 2-4 0-4 4 0 3 3 4 3 0 2-2 2 2 3 0-2-3 0-12-3-3z"/><path d="M119 24l-3 3 0 2 2 0 1-4 7 0 1 7-11 11 0 4 12 1 0-2-8 0-2-4 11-10 0-5-3-3z"/><path d="M37 108l-2 2 0 3 3-4 8 1 0 6-6 1 6 2 0 10-9 1-2-4 0 3 3 3 6 0 4-4 0-8-3-2 3-3 0-4-3-3z"/><path d="M51 108l0 24 1-14 2-2 8 1 0 14 2 0 0-13-4-4-6 0z"/></g><g fill="#ab2c2c" stroke="#ab2c2c"><path d="M227 24l0 24 1-14 2-2 8 1 1 15 1-14-4-4-6 1-2-2z"/></g><g fill="#252525" stroke="#252525"><path d="M132 22l5 3 0 22-5 3 6 0 0-28z"/><path d="M77 22l-4 3-2 4 0 14 2 1 0 3 3 3 1-1-2-1 0-3-2-2 0-14z"/><path d="M105 22l0 28 6 0-5-3 0-22 5-3z"/><path d="M151 22l1 5 2 1 1 14-3 3 0 3-2 1 1 1 3-3 0-3 2-1 0-14z"/><path d="M184 28l0 5-4 2 0 2 4 2 1 4 0-4 4-2 0-2-4-2z"/><rect x="71" y="114" width="2" height="18"/></g><g fill="#ab2c2c" stroke="#ab2c2c"><rect x="247" y="31" width="2" height="17"/><rect x="215" y="24" width="2" height="6"/><rect x="263" y="24" width="1" height="6"/></g><g fill="#252525" stroke="#252525"><rect x="24" y="108" width="1" height="5"/><rect x="87" y="108" width="1" height="5"/><rect x="71" y="108" width="2" height="3"/></g><g fill="#ab2c2c" stroke="#ab2c2c"><rect x="247" y="24" width="2" height="3"/></g></g></g><g class="tx"><text x="27" y="55" font-size="31" textLength="44" lengthAdjust="spacingAndGlyphs" fill="#3b8ba2">str</text></g></svg></figure></div></div></div></div></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">List 클래스 메소드</p><div class="cols" style="--c:37fr 63fr"><div><pre>my_list = ['a','b','d','a','c','a']</pre></div><div><div class="card w fv"><div class="cols" style="--c:28fr 72fr"><div><ul><li>문자열 split</li></ul></div><div><div class="cell"><pre>s = "Nice to meet you guys"
+a = s.split()
+a</pre><pre class="out">['Nice', 'to', 'meet', 'you', 'guys']</pre></div></div></div></div></div></div><div class="cols" style="--c:50fr 50fr"><div><div class="cols" style="--c:68fr 32fr"><div><ul><li>특정 값의 인덱스 번호 알려줌</li><li>특정 값이 몇 개인지 세어보자</li></ul></div><div><div class="cell"><pre>my_list.index('b')</pre><pre class="out">1</pre></div><div class="cell"><pre>my_list.count('a')</pre><pre class="out">3</pre></div></div></div><ul><li>원하는 자리에 요소를 끼워 넣어보자</li></ul><div class="cell"><pre>a = [71, 72, 73, 74]
+a.insert(2, 77)  <i># 2번째에 77을 넣어라</i>
+a</pre><pre class="out">[71, 72, 77, 73, 74]</pre></div></div><div><div class="card w fv"><div class="cell"><pre>a = [1,2,3]
+a.index(3)</pre><pre class="out">2</pre><pre>a.index(0)</pre><pre class="out" style="--n:75">ValueError                                Traceback (most recent call last)
+&lt;ipython-input-31-affdffa288f1&gt; in &lt;module&gt;()
+----&gt; 1 a.index(0)
+
+ValueError: 0 is not in list</pre></div></div></div></div></div></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">List 클래스 메소드</p><div class="cols" style="--c:24fr 27fr 50fr"><div><ul><li>값으로 제거</li></ul></div><div><ul><li>index로 제거</li></ul></div><div><ul><li>index로 값을 추출(비복원)</li></ul></div></div><div class="cols" style="--c:26fr 34fr 40fr"><div><div class="cell"><pre>a = [1, 2, 3, 4, 5, 6]
+a.remove(4)
+a  <i># 요소 지정</i></pre><pre class="out">[1, 2, 3, 5, 6]</pre></div></div><div><div class="cell"><pre>a = [1, 2, 3, 4, 5, 6]
+del a[3]
+a</pre><pre class="out">[1, 2, 3, 5, 6]</pre></div><p><i class="g"># 인덱스 번호 지정</i></p></div><div><div class="card w fv"><div class="cell"><pre>a = [1,2,3]
+a.pop(1)</pre><pre class="out">2  <i># 1번째 요소</i></pre><pre>a  <i># 를 돌려주고 요소 삭제</i></pre><pre class="out">[1, 3]</pre></div></div></div></div></div></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">정렬</p><div class="cols" style="--c:21fr 23fr 56fr"><div><ul><li>순서를 반대로</li></ul><div class="cell"><pre>a = [1, 10, 5, 7, 6]
+a.reverse()
+a</pre><pre class="out">[6, 7, 5, 10, 1]</pre></div><ul><li>오름차순으로</li></ul><div class="cell"><pre>a = [1, 10, 5, 7, 6]
+a.sort()
+a</pre><pre class="out">[1, 5, 6, 7, 10]</pre></div></div><div><ul><li>정렬 다른 방법</li></ul><div class="cell"><pre>a = [1, 10, 5, 7, 6]
+sorted(a)</pre><pre class="out">[1, 5, 6, 7, 10]</pre></div><ul><li>내림차순으로</li></ul><div class="cell"><pre>a = [1, 10, 5, 7, 6]
+a.sort(reverse=True)
+a</pre><pre class="out">[10, 7, 6, 5, 1]</pre></div></div><div><pre>a = [(10,5), (12,1), (42,16), (2,13)]
+print(type(a))
+b = sorted(a, key=lambda x:x[1])
+print(b)</pre><p><i class="g"># key를 선언할 수 있음</i></p><pre class="out">&lt;class 'list'&gt;
+[(12, 1), (10, 5), (2, 13), (42, 16)]</pre><div class="cell"><pre>sorted(a, reverse=True)</pre><pre class="out">[10, 7, 6, 5, 1]</pre></div><ul><li>글자 길이 기준으로 정렬</li></ul><div class="cell"><pre>a = ['나는', '파이썬을', '잘하고', '싶다']
+a.sort(key=len)
+a</pre><pre class="out">['나는', '싶다', '잘하고', '파이썬을']</pre></div></div></div></div></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><div class="cols" style="--c:43fr 57fr"><div><ul><li>요소를 삭제하거나 변경할 수 있음</li><li>mutable(가변성) iterable(순차적인)</li><li>list + list 형식으로 서로 붙임 가능</li><li>서로 다른 type의 요소들을 담을 수 있음</li></ul></div><div><pre style="--n:62">l = []             // 리스트 선언
+l = list()        // 리스트 선언
+list(seq)         // 리스트로 변환
+l.append(1)       // list에 값 1을 요소로 추가한다.
+l.insert(2, 'data') // list의 두 번째 요소에 'data'를 삽입한다.
+del l[index]      // index 기반 삭제
+l.remove(삭제할값) // value 기반 삭제
+l.pop()           // list의 tail 삭제 및 반환
+l.pop(0)          // list의 head 삭제 및 반환
+l.extend(new_list)// list l과 new_list를 병합한다.
+l += new_list     // list l과 new_list를 병합한다.
+b = l.copy()      // list l의 복사값을 b에 대입
+b = list(l)       // list l의 복사값을 b에 대입
+b = l[:]          // list l의 복사값을 b에 대입
+l.index('data')   // list 요소 중 'data'의 인덱스 반환
+'data' in l       // list에 'data' 요소가 있는지 True, False 반환
+l.count('data')   // 'data' 개수 확인
+", ".join(l)      // ,를 기준으로 list를 문자열로 만든다.
+sorted(l)         // 정렬된 복사본을 반환
+l.sort()          // list 자체를 정렬한다.
+len(l)            // list 개수
+max(l)            // 요소 중 최대값
+min(l)            // 요소 중 최소값</pre></div></div></div></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="rd"><h3><span>Tuple, List 예제</span></h3><div class="cols" style="--c:35fr 65fr"><div><div class="cell"><pre>firstname, lastname = 'Gildong', 'Lee'
+print(firstname)
+print(lastname)
+print(lastname, '-', firstname)</pre><pre class="out">Gildong
+Lee
+Lee - Gildong</pre></div><div class="cell"><pre>a = (38, 21, 53, 62, 19)
+print(min(a))   <i># 최솟값</i>
+print(max(a))   <i># 최댓값</i>
+print(sum(a))   <i># 모든 요소 합</i></pre><pre class="out">19
+62
+193</pre></div></div><div><div class="cell"><pre style="--n:48">name = ['John', 'Alice', 'Lisa']
+for i, k in enumerate(name):  <i># index, key값 반환</i>
+  print(f'{i+1}번 : {k}')</pre><pre class="out">1번 : John
+2번 : Alice
+3번 : Lisa</pre></div><div class="cell"><pre>my_list = ['AB', 10, False]
+print(my_list[2])</pre><pre class="out">False  <i># 가변객체</i></pre><pre>my_list[2] = True
+print(my_list)</pre><pre class="out">['AB', 10, True]</pre></div><div class="cell"><pre>my_tuple = ('AB', 10, False)
+print(my_tuple[2])</pre><pre class="out">False  <i># 불변객체</i></pre><pre>my_tuple[2] = True</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-6-74704114a58a&gt; in &lt;module&gt;()
+----&gt; 1 my_tuple[2] = True
+
+TypeError: 'tuple' object does not support item assignment</pre></div></div></div><p>reversed</p></div></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="rd"><h3><span>Tuple, List 예제</span></h3><div class="cols" style="--c:44fr 56fr"><div><div class="cell"><pre>a = (38, 21, 53, 62, 19)
+a.remove(21)
+a</pre><pre class="out" style="--n:57">AttributeError                            Traceback (most
+&lt;ipython-input-26-6b9dace5802a&gt; in &lt;module&gt;()
+      1 a = (38, 21, 53, 62, 19)
+----&gt; 2 a.remove(21)
+      3 a
+
+AttributeError: 'tuple' object has no attribute 'remove'</pre><pre>b = list(a)
+b.remove(21)
+b</pre><pre class="out">[38, 53, 62, 19]</pre></div></div><div><div class="cell"><pre>a = ([1,2], [3,4,5])
+print(type(a))
+print(type(a[0]))</pre><pre class="out">&lt;class 'tuple'&gt;
+&lt;class 'list'&gt;</pre></div><div class="cell"><pre>a[1].append(6)  <i># 리스트는 가변객체</i>
+a</pre><pre class="out">([1, 2], [3, 4, 5, 6])</pre><pre>a.append(6)  <i># 튜플은 불변객체</i>
+a</pre><pre class="out" style="--n:75">AttributeError                            Traceback (most recent call last)
+&lt;ipython-input-24-7379f31eb17f&gt; in &lt;module&gt;()
+----&gt; 1 a.append(6)
+      2 a
+
+AttributeError: 'tuple' object has no attribute 'append'</pre></div></div></div></div></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="rd"><h3><span>Tuple, List 예제</span></h3><div class="cols" style="--c:66fr 34fr"><div><div class="cols" style="--c:48fr 52fr"><div><div class="cell"><pre>list2 = [3, 1, 9, 4, 2, 8]
+
+list2.sort()
+list2</pre><pre class="out">[1, 2, 3, 4, 8, 9]</pre><pre>list2.sort(reverse=True)
+list2</pre><pre class="out">[9, 8, 4, 3, 2, 1]</pre></div></div><div><div class="cell"><pre>list3 = ['p', 'f', 'x', 'a']
+
+list3.sort()
+list3</pre><pre class="out">['a', 'f', 'p', 'x']</pre><pre>list3.sort(reverse=True)
+list3</pre><pre class="out">['x', 'p', 'f', 'a']</pre></div></div></div><div class="cell"><pre>list4 = [1, 5, 2, 'a', 'b']
+list4.sort()</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-55-3694ec9d3edf&gt; in &lt;module&gt;()
+      1 list4 = [1, 5, 2, 'a', 'b']
+----&gt; 2 list4.sort()
+
+TypeError: '&lt;' not supported between instances of 'str' and 'int'</pre></div><p><i class="g"># 문자, 숫자 섞여 있으면 sort() 적용시 TypeError</i></p></div><div><div class="cell"><pre>my_list = [1, 2, 'a', 'b']
+my_list.append('c')
+my_list</pre><pre class="out">[1, 2, 'a', 'b', 'c']</pre><pre>my_list.extend([3, 4, 5])
+my_list</pre><pre class="out">[1, 2, 'a', 'b', 'c', 3, 4, 5]</pre><pre>my_list.insert(0, 'a')
+my_list</pre><pre class="out">['a', 1, 2, 'a', 'b', 'c', 3, 4, 5]</pre><pre>my_list.count('a')</pre><pre class="out">2</pre><pre>my_list.index('b')</pre><pre class="out">4</pre></div></div></div></div></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="rd"><h3><span>Tuple, List 예제</span></h3><p class="sub">List Comprehension (맛보기)</p><div class="cols" style="--c:63fr 37fr"><div><p><i class="g"># 반복문, 조건문 참고</i></p><div class="cell"><pre style="--n:51"><i># List Comprehension</i>
+my_list = [n ** 2 for n in range(10) if n % 3 == 0]
+print(my_list)</pre><pre class="out" style="--n:56">[0, 9, 36, 81]  <i># 0~9까지의 수 중 3의 배수인 수를 제곱한 값들</i></pre></div></div><div><p><i class="g"># Tuple도 됨</i></p><div class="cell"><pre>tuple(i for i in range(10))</pre><pre class="out">(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)</pre></div><div class="cell"><pre>[i for i in range(10)]</pre><pre class="out">[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]</pre></div></div></div><div class="cell"><pre>a = [i * j for j in range(2, 10)
+           for i in range(1, 10)]
+print(a)</pre><pre class="out" style="--n:116">[2, 4, 6, 8, 10, 12, 14, 16, 18, 3, 6, 9, 12, 15, 18, 21, 24, 27, 4, 8, 12, 16, 20, 24, 28, 32, 36, 5, 10, 15, 20, …</pre></div><p><i class="g"># for, if 여러 번 사용 가능</i></p><p><i class="g"># 구구단 결과값들 출력</i></p></div></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="rd"><h3><span>빈칸 채우기</span></h3><p class="sub">Tuple과 List 예제</p><div class="cols" style="--c:34fr 66fr"><div><ul><li>튜플, 리스트 슬라이싱</li><li>리스트는 튜플과 다르게 요소를 바꿀 수 있다.</li></ul></div><div><div class="card y"><div class="cols" style="--c:12fr 57fr 12fr 34fr"><div><p>(1)</p></div><div><div class="cell"><pre>a = ('a', ('s','d'), ('f','g','h'))
+print(<mark>_______</mark>)</pre><pre class="out">g</pre></div></div><div><p>(2)</p></div><div><div class="cell"><pre>a = [4, 6, 2, 7, 4]
+<mark>________</mark>
+a</pre><pre class="out">[2, 4, 4, 6, 7]</pre></div></div></div><div class="cols" style="--c:34fr 12fr 61fr"><div><p>(3)</p><div class="cell"><pre>a = ([1, 2, 3])
+type(a)</pre><pre class="out"><mark>______</mark></pre></div></div><div><p>(4)</p></div><div><div class="cell"><pre>my_str = "Hi-I-am-a-robot"
+my_list = <mark>_________________</mark>
+print(my_list)</pre><pre class="out">['Hi', 'I', 'am', 'a', 'robot']</pre></div></div></div><div class="cols" style="--c:35fr 65fr"><div><div class="cell"><pre>a = ([1, 2, 3],)
+type(a)</pre><pre class="out"><mark>______</mark></pre></div><p>(5)</p></div><div><div class="cell"><pre style="--n:40"># 문자열 'I want to sleep.' 를
+# 띄어쓰기를 기준으로 나눠서 리스트로 변환하고.
+# sleep 를 다른 동사로 바꿔 봅시다.
+
+my_str = 'I want to sleep.'
+my_str_list = <mark>_______________</mark>
+print(my_str_list)
+<mark>______________</mark> = 'rest'
+print(my_str_list)</pre><pre class="out">['I', 'want', 'to', 'sleep.']
+['I', 'want', 'to', 'rest']</pre></div></div></div></div></div></div></div></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="rd"><h3><span>불변객체: immutable</span></h3><p class="sub">Call by value</p><div class="cols" style="--c:70fr 30fr"><div><figure><svg viewBox="0 0 1103 537" style="--w:551" role="img" aria-label="그림: 불변객체: immutable"><path d="M128.5 8L128.5 328M324.5 8L324.5 328M520 8L520 328M126.5 6L522 6M126.5 87L522 87M126.5 168L522 168M126.5 249L522 249M126.5 330L522 330" fill="#000000" fill-rule="evenodd"/><path d="M128.5 8L128.5 328M324.5 8L324.5 328M520 8L520 328M126.5 6L522 6M126.5 87L522 87M126.5 168L522 168M126.5 249L522 249M126.5 330L522 330" fill="none" stroke="#000000" stroke-width="4"/><path d="M935.5 82L935.5 159M1095 82L1095 159M933.5 80L1097 80M933.5 161L1097 161" fill="#000000" fill-rule="evenodd"/><path d="M935.5 82L935.5 159M1095 82L1095 159M933.5 80L1097 80M933.5 161L1097 161" fill="none" stroke="#000000" stroke-width="4"/><path d="M522 120.5L931.5 120.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M923.5 114.5L931.5 120.5 923.5 126.5" fill="none" stroke="#ff0000" stroke-width="4"/><rect x="642.5" y="76" width="105" height="43.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="654.5" y="107.5" font-size="27" textLength="81" lengthAdjust="spacingAndGlyphs">x = 1</text></g><path d="M215 328.5L215 393.5C215 406.5 226 417.5 239 417.5L653 417.5C666 417.5 677 406.5 677 393.5L677 356C677 342.5 687.5 332 701 332L789 332" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M781 326L789 332 781 338" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M187 120.5L30 120.5C16.5 120.5 6 131 6 144.5L6 506.5C6 520 16.5 530.5 30 530.5L909.5 530.5C922.5 530.5 933.5 520 933.5 506.5L933.5 307.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M927.5 315.5L933.5 307.5 939.5 315.5" fill="none" stroke="#ff0000" stroke-width="4"/><rect x="791" y="301.5" width="195" height="54.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="803" y="341.5" font-size="36" textLength="171" lengthAdjust="spacingAndGlyphs">print(x)</text></g><g class="tx m"><text x="1038" y="345" font-size="24" textLength="14" lengthAdjust="spacingAndGlyphs">1</text></g><path d="M883.5 24.5L1066 24.5C1074.5 24.5 1081.5 31.5 1081.5 40.5L1081.5 72C1081.5 81 1074.5 88 1066 88L883.5 88C874.5 88 867.5 81 867.5 72L867.5 40.5C867.5 31.5 874.5 24.5 883.5 24.5z" fill="#ffed00"/><g class="tx"><text x="193" y="55" font-size="24" textLength="64" lengthAdjust="spacingAndGlyphs" font-weight="600">변수명</text></g><g class="tx"><text x="400" y="55" font-size="24" textLength="43" lengthAdjust="spacingAndGlyphs" font-weight="600">주소</text></g><g class="tx"><text x="882" y="70" font-size="36" textLength="183" lengthAdjust="spacingAndGlyphs">100750856</text></g><g class="tx"><text x="1008" y="129" font-size="24" font-weight="600">1</text></g><g class="tx"><text x="220" y="136" font-size="24">x</text></g><g class="tx"><text x="360.5" y="136" font-size="24" textLength="122" lengthAdjust="spacingAndGlyphs">100750856</text></g><g class="tx"><text x="594" y="149.5" font-size="17" textLength="243" lengthAdjust="spacingAndGlyphs">x라는 이름은 100750856 주소로!</text></g><g class="tx"><text x="220" y="217" font-size="24">x</text></g><g class="tx"><text x="360.5" y="217" font-size="24" textLength="122" lengthAdjust="spacingAndGlyphs">100750888</text></g><g class="tx"><text x="199" y="298" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">print</text></g><g class="tx"><text x="395" y="298" font-size="24" textLength="53" lengthAdjust="spacingAndGlyphs">1095</text></g></svg></figure></div><div><div class="cell"><pre>x = 1
+print(x,id(x))
+x = 2
+print(x,id(x))</pre><pre class="out">1 10750856
+2 10750888</pre></div></div></div></div></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="rd"><h3><span>불변객체: immutable</span></h3><p class="sub">Call by value</p><div class="cols" style="--c:70fr 30fr"><div><figure><svg viewBox="0 0 1103 524" style="--w:551" role="img" aria-label="그림: 불변객체: immutable"><path d="M128.5 8L128.5 328M324.5 8L324.5 328M520 8L520 328M126.5 6L522 6M126.5 87L522 87M126.5 168L522 168M126.5 249L522 249M126.5 330L522 330" fill="#000000" fill-rule="evenodd"/><path d="M128.5 8L128.5 328M324.5 8L324.5 328M520 8L520 328M126.5 6L522 6M126.5 87L522 87M126.5 168L522 168M126.5 249L522 249M126.5 330L522 330" fill="none" stroke="#000000" stroke-width="4"/><path d="M935.5 166L935.5 243M1095 166L1095 243M933.5 164L1097 164M933.5 245L1097 245" fill="#000000" fill-rule="evenodd"/><path d="M935.5 166L935.5 243M1095 166L1095 243M933.5 164L1097 164M933.5 245L1097 245" fill="none" stroke="#000000" stroke-width="4"/><path d="M522 202.5L931.5 202.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M923.5 196.5L931.5 202.5 923.5 208.5" fill="none" stroke="#ff0000" stroke-width="4"/><rect x="641.5" y="143" width="110" height="46" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="653.5" y="176" font-size="29" textLength="86" lengthAdjust="spacingAndGlyphs">x = 2</text></g><path d="M181.5 128L489.5 128" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M215 328.5L215 398C215 411 226 422 239 422L789 422" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M781 416L789 422 781 428" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M187 205.5L30 205.5C16.5 205.5 6 216.5 6 229.5L6 494C6 507.5 16.5 518 30 518L909.5 518C922.5 518 933.5 507.5 933.5 494L933.5 450.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M927.5 458.5L933.5 450.5 939.5 458.5" fill="none" stroke="#ff0000" stroke-width="4"/><rect x="791" y="391.5" width="195" height="54.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="803" y="431.5" font-size="36" textLength="171" lengthAdjust="spacingAndGlyphs">print(x)</text></g><g class="tx m"><text x="1048.5" y="420.5" font-size="13" textLength="8" lengthAdjust="spacingAndGlyphs">2</text></g><path d="M883.5 124.5L1066 124.5C1074.5 124.5 1081.5 131.5 1081.5 140.5L1081.5 172C1081.5 181 1074.5 188 1066 188L883.5 188C874.5 188 867.5 181 867.5 172L867.5 140.5C867.5 131.5 874.5 124.5 883.5 124.5z" fill="#ffed00"/><g class="tx"><text x="193" y="55" font-size="24" textLength="64" lengthAdjust="spacingAndGlyphs" font-weight="600">변수명</text></g><g class="tx"><text x="400" y="55" font-size="24" textLength="43" lengthAdjust="spacingAndGlyphs" font-weight="600">주소</text></g><g class="tx"><text x="220" y="136" font-size="24">x</text></g><g class="tx"><text x="360.5" y="136" font-size="24" textLength="122" lengthAdjust="spacingAndGlyphs">100750856</text></g><g class="tx"><text x="882" y="169.5" font-size="36" textLength="183" lengthAdjust="spacingAndGlyphs">100750888</text></g><g class="tx"><text x="1008" y="213" font-size="24" font-weight="600">2</text></g><g class="tx"><text x="220" y="217" font-size="24">x</text></g><g class="tx"><text x="360.5" y="217" font-size="24" textLength="122" lengthAdjust="spacingAndGlyphs">100750888</text></g><g class="tx"><text x="199" y="298" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">print</text></g><g class="tx"><text x="395" y="298" font-size="24" textLength="53" lengthAdjust="spacingAndGlyphs">1095</text></g></svg></figure></div><div><div class="cell"><pre>x = 1
+print(x,id(x))
+x = 2
+print(x,id(x))</pre><pre class="out">1 10750856
+2 10750888</pre></div></div></div></div></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="rd"><h3><span>가변객체인 List: mutable</span></h3><p class="sub">Call by reference</p><div class="cell"><pre>x = [1,2,3]
+y = x
+y[0] = 99
+print(x)</pre><pre class="out">[99, 2, 3]</pre></div><figure><svg viewBox="0 0 1561 336" style="--w:780" role="img" aria-label="그림: 가변객체인 List: mutable"><path d="M8 8L8 328M204 8L204 328M400 8L400 328M6 6L402 6M6 87L402 87M6 168L402 168M6 249L402 249M6 330L402 330" fill="#000000" fill-rule="evenodd"/><path d="M8 8L8 328M204 8L204 328M400 8L400 328M6 6L402 6M6 87L402 87M6 168L402 168M6 249L402 249M6 330L402 330" fill="none" stroke="#000000" stroke-width="4"/><path d="M815 82L815 159M999.5 82L999.5 159M1184 82L1184 159M1368.5 82L1368.5 159M1553 82L1553 159M813 80L1555 80M813 161L1555 161" fill="#000000" fill-rule="evenodd"/><path d="M815 82L815 159M999.5 82L999.5 159M1184 82L1184 159M1368.5 82L1368.5 159M1553 82L1553 159M813 80L1555 80M813 161L1555 161" fill="none" stroke="#000000" stroke-width="4"/><path d="M402 120.5L811 120.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M803 114.5L811 120.5 803 126.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M813 163L813 187C813 200.5 824 211 837 211L883 211C896 211 906 200.5 906 188L906 165" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M900 173L906 165 912 173" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M402 211L707.5 211C720.5 211 731.5 200.5 731.5 187L731.5 144.5C731.5 131 742 120.5 755.5 120.5L811 120.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M803 114.5L811 120.5 803 126.5" fill="none" stroke="#ff0000" stroke-width="4"/><g transform="translate(906 198) scale(0.7555)"><g transform="translate(.5 .5)"><g fill="#f7f7f7" stroke="#f7f7f7"><rect x="0" y="0" width="228" height="46"/></g><g fill="#0e6441" stroke="#0e6441"><path d="M57 8l-4 3-2 5 0 11 5 8 7 0 3-3 2-8-1-10-2-4-3-2z"/><path d="M166 8l-5 4 0 10 6 4 3 0 2-2 2 2-4 6-8 0 0 2 9 1 3-2 2-4 1-12-4-8z"/><path d="M187 8l-3 2-2 4 1 8 5 4 6-1 1 4-5 4-6-1 0 2 9 1 5-6 0-15-3-5z"/></g><g fill="#020202" stroke="#020202"><path d="M24 15l-3 1-3 10-2 2-2-1-4-11-3-1 7 18-1 5-5 4 5 0 3-3z"/></g><g fill="#032dfa" stroke="#032dfa"><path d="M77 5l-1 2 4 2 0 25-4 2 0 2 6 0 1-32z"/><path d="M38 5l-1 33 6 0 0-2-4-2 0-25 5-3z"/></g><g fill="#f7f7f7" stroke="#f7f7f7"><ellipse cx="190" cy="16.5" rx="4" ry="5.5"/><path d="M169 11l-3 1-2 3 2 7 4 0 2-2 0-6z"/></g><g fill="#020202" stroke="#020202"><rect x="116" y="26" width="18" height="3"/></g><g fill="#f7f7f7" stroke="#f7f7f7"><path d="M63 20l-6 8 1 4 2 0 3-3z"/></g><g fill="#020202" stroke="#020202"><rect x="116" y="18" width="18" height="2"/></g><g fill="#f7f7f7" stroke="#f7f7f7"><path d="M61 12l-3 0-2 2-1 9 7-9z"/></g></g></g><rect x="488" y="64" width="237" height="50.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="500" y="100.5" font-size="32" textLength="213" lengthAdjust="spacingAndGlyphs">x = [1,2,3]</text></g><path d="M814.5 24.5L894 24.5C902.5 24.5 910 31.5 910 40.5L910 72C910 81 902.5 88 894 88L814.5 88C805.5 88 798.5 81 798.5 72L798.5 40.5C798.5 31.5 805.5 24.5 814.5 24.5z" fill="#ffed00"/><g class="tx"><text x="73" y="55" font-size="24" textLength="64" lengthAdjust="spacingAndGlyphs" font-weight="600">변수명</text></g><g class="tx"><text x="280" y="55" font-size="24" textLength="43" lengthAdjust="spacingAndGlyphs" font-weight="600">주소</text></g><g class="tx"><text x="813" y="70" font-size="36" textLength="80" lengthAdjust="spacingAndGlyphs">1002</text></g><g class="tx"><text x="900.5" y="129" font-size="24" font-weight="600">1</text></g><g class="tx"><text x="1085" y="129" font-size="24" font-weight="600">2</text></g><g class="tx"><text x="1269.5" y="129" font-size="24" font-weight="600">3</text></g><g class="tx"><text x="1450.5" y="129" font-size="24" textLength="19" lengthAdjust="spacingAndGlyphs" font-weight="600">...</text></g><g class="tx"><text x="99.5" y="136" font-size="24">x</text></g><g class="tx"><text x="274.5" y="136" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">1002</text></g><g class="tx"><text x="100" y="217" font-size="24">y</text></g><g class="tx"><text x="274.5" y="217" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">1002</text></g><g class="tx"><text x="79" y="298" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">print</text></g><g class="tx"><text x="274.5" y="298" font-size="24" textLength="53" lengthAdjust="spacingAndGlyphs">1095</text></g></svg></figure></div></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="rd"><h3><span>가변객체인 List</span></h3><p class="sub">Call by reference</p><div class="cell"><pre>x = [1,2,3]
+y = x
+y[0] = 99
+print(x)</pre><pre class="out">[99, 2, 3]</pre></div><figure><svg viewBox="0 0 1681 537" style="--w:841" role="img" aria-label="그림: 가변객체인 List"><path d="M128.5 8L128.5 328M324.5 8L324.5 328M520 8L520 328M126.5 6L522 6M126.5 87L522 87M126.5 168L522 168M126.5 249L522 249M126.5 330L522 330" fill="#000000" fill-rule="evenodd"/><path d="M128.5 8L128.5 328M324.5 8L324.5 328M520 8L520 328M126.5 6L522 6M126.5 87L522 87M126.5 168L522 168M126.5 249L522 249M126.5 330L522 330" fill="none" stroke="#000000" stroke-width="4"/><path d="M935.5 82L935.5 159M1120 82L1120 159M1304.5 82L1304.5 159M1489 82L1489 159M1673.5 82L1673.5 159M933.5 80L1675.5 80M933.5 161L1675.5 161" fill="#000000" fill-rule="evenodd"/><path d="M935.5 82L935.5 159M1120 82L1120 159M1304.5 82L1304.5 159M1489 82L1489 159M1673.5 82L1673.5 159M933.5 80L1675.5 80M933.5 161L1675.5 161" fill="none" stroke="#000000" stroke-width="4"/><path d="M522 120.5L931.5 120.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M923.5 114.5L931.5 120.5 923.5 126.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M215 328.5L215 393.5C215 406.5 226 417.5 239 417.5L868.5 417.5C881.5 417.5 892.5 406.5 892.5 393.5L892.5 343C892.5 337 897.5 332 903.5 332L914.5 332" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M906.5 326L914.5 332 906.5 338" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M187 120.5L30 120.5C16.5 120.5 6 131 6 144.5L6 506.5C6 520 16.5 530.5 30 530.5L1034.5 530.5C1048 530.5 1058.5 520 1058.5 506.5L1058.5 307.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M1052.5 315.5L1058.5 307.5 1064.5 315.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M522 211L828 211C841 211 852 200.5 852 187L852 144.5C852 131 862.5 120.5 876 120.5L931.5 120.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M923.5 114.5L931.5 120.5 923.5 126.5" fill="none" stroke="#ff0000" stroke-width="4"/><rect x="608.5" y="64" width="237" height="50.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="620.5" y="100.5" font-size="32" textLength="213" lengthAdjust="spacingAndGlyphs">x = [1,2,3]</text></g><rect x="916.5" y="301.5" width="195" height="54.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="928.5" y="341.5" font-size="36" textLength="171" lengthAdjust="spacingAndGlyphs">print(x)</text></g><g class="tx m"><text x="1155.5" y="355.5" font-size="44" textLength="262" lengthAdjust="spacingAndGlyphs">[99, 2, 3]</text></g><path d="M935 24.5L1014.5 24.5C1023 24.5 1030 31.5 1030 40.5L1030 72C1030 81 1023 88 1014.5 88L935 88C926 88 919 81 919 72L919 40.5C919 31.5 926 24.5 935 24.5z" fill="#ffed00"/><g class="tx"><text x="193" y="55" font-size="24" textLength="64" lengthAdjust="spacingAndGlyphs" font-weight="600">변수명</text></g><g class="tx"><text x="400" y="55" font-size="24" textLength="43" lengthAdjust="spacingAndGlyphs" font-weight="600">주소</text></g><g class="tx"><text x="933.5" y="70" font-size="36" textLength="80" lengthAdjust="spacingAndGlyphs">1002</text></g><g class="tx"><text x="1014" y="129" font-size="24" textLength="27" lengthAdjust="spacingAndGlyphs" font-weight="600">99</text></g><g class="tx"><text x="1205.5" y="129" font-size="24" font-weight="600">2</text></g><g class="tx"><text x="1389.5" y="129" font-size="24" font-weight="600">3</text></g><g class="tx"><text x="1571" y="129" font-size="24" textLength="19" lengthAdjust="spacingAndGlyphs" font-weight="600">...</text></g><g class="tx"><text x="220" y="136" font-size="24">x</text></g><g class="tx"><text x="395" y="136" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">1002</text></g><g class="tx"><text x="220" y="217" font-size="24">y</text></g><g class="tx"><text x="395" y="217" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">1002</text></g><g class="tx"><text x="199" y="298" font-size="24" textLength="54" lengthAdjust="spacingAndGlyphs">print</text></g><g class="tx"><text x="395" y="298" font-size="24" textLength="53" lengthAdjust="spacingAndGlyphs">1095</text></g></svg></figure></div></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="rd"><h3><span>List</span></h3><p class="sub">mutable한 객체의 복사</p><div class="cols" style="--c:55fr 45fr"><div><ul><li>Shallow copy (얕은 복사)<ul><li>copy.copy(), list.copy()</li></ul></li></ul></div><div><ul><li>Deep copy (깊은 복사)<ul><li>copy.deepcopy()</li></ul></li></ul></div></div><div class="cols" style="--c:23fr 12fr 18fr 12fr 23fr 12fr 23fr"><div><p>가변객체의 참조 문제</p><div class="cell"><pre><i># 가변 객체의 대입</i>
+a = [1, 2, 3]
+b = a
+b[0] = '*'
+print(a)</pre><pre class="out">['*', 2, 3]</pre></div></div><div><figure><svg viewBox="0 0 70 50" style="--w:35" role="img" aria-label="그림: List"><path d="M39 44C39 44 38.5 44 38.5 43.5 38 43.5 37.5 43 37.5 42.5L37.5 31.5 7.5 31.5C6.5 31.5 6 31 6 30.5L6 19.5C6 19 6.5 18 7.5 18L37.5 18 37.5 7.5C37.5 7 38 6.5 38.5 6 39 6 39.5 6 40 6.5L63 24C63.5 24 64 24.5 64 25 64 25.5 63.5 25.5 63 26L40 43.5C39.5 44 39.5 44 39 44z" fill="#000000"/></svg></figure></div><div><p>복사!</p><div class="cell"><pre>x = [1,2,3]
+y = x.copy()
+y[0] = 99
+print(x)
+print(y)</pre><pre class="out">[1, 2, 3]
+[99, 2, 3]</pre></div></div><div><figure><svg viewBox="0 0 70 50" style="--w:35" role="img" aria-label="그림: List"><path d="M39 44C39 44 38.5 44 38.5 43.5 38 43.5 37.5 43 37.5 42.5L37.5 31.5 7.5 31.5C6.5 31.5 6 31 6 30.5L6 19.5C6 19 6.5 18 7.5 18L37.5 18 37.5 7.5C37.5 7 38 6.5 38.5 6 39 6 39.5 6 40 6.5L63 24C63.5 24 64 24.5 64 25 64 25.5 63.5 25.5 63 26L40 43.5C39.5 44 39.5 44 39 44z" fill="#000000"/></svg></figure></div><div><p>얕은 복사의 문제점</p><div class="cell"><pre>import copy
+a = [['a', 'b'], 1, 2, 3]
+b = copy.copy(a)
+<i># b = a.copy()</i>
+b[1] = '*'
+print(a)
+b[0][0] = '*'
+print(a)</pre><pre class="out">[['a', 'b'], 1, 2, 3]
+[['*', 'b'], 1, 2, 3]</pre></div></div><div><figure><svg viewBox="0 0 70 50" style="--w:35" role="img" aria-label="그림: List"><path d="M39 44C39 44 38.5 44 38.5 43.5 38 43.5 37.5 43 37.5 42.5L37.5 31.5 7.5 31.5C6.5 31.5 6 31 6 30.5L6 19.5C6 19 6.5 18 7.5 18L37.5 18 37.5 7.5C37.5 7 38 6.5 38.5 6 39 6 39.5 6 40 6.5L63 24C63.5 24 64 24.5 64 25 64 25.5 63.5 25.5 63 26L40 43.5C39.5 44 39.5 44 39 44z" fill="#000000"/></svg></figure></div><div><div class="cell"><pre><i># 깊은 복사</i>
+a = [['a', 'b'], 1, 2, 3]
+b = copy.deepcopy(a)
+b[0][0] = '*'
+print(a)</pre><pre class="out">[['a', 'b'], 1, 2, 3]</pre></div></div></div><div class="cols" style="--c:55fr 45fr"><div><p><i class="g"># 같은 메모리 주소를 참조한 것이지,</i> <i class="g">객체를 복사한 것이 아님</i></p></div><div><p><i class="g"># 객체를 반복적으로 탐색해서</i> <i class="g">모두 복사해버림</i></p></div></div></div></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="rd"><h3><span>iterable? iterator?</span></h3><p class="sub">__iter__, __next__, __getitem__</p><div class="cols" style="--c:31fr 69fr"><div><p>__iter__가 있으면 iterable!</p><figure><svg viewBox="0 0 356 546" style="--w:178" role="img" aria-label="그림: iterable? iterator?"><g transform="translate(6 6) scale(0.7511)"><g transform="translate(.5 .5)"><g fill="#444444" stroke="#444444"><path d="M163 29l-5 3 0 2 4-2 2 2 0 14-2 2-3 0 0 2 12 0 0-2-4-2 0-18z"/><path d="M162 405l-2 1-1 7 2 3 4 0 2 4 2-4 0-10z"/><path d="M429 26l3 9 0 11-3 8 2 0 3-7 1-9-2-7z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M311 405l-3 3 1 7 3 2 6-1-5 0-3-2 1-4 7 0-2-5z"/></g><g fill="#444444" stroke="#444444"><path d="M161 322l-2 4 1 5 2 2 6 0-5-1-2-3 2-2 6 0 0-3-4-3z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M196 95l-2 0-2 4-2-1-3 2-1 6 2 4 2 0-2-2 1-8 3 0 2 2 0 5 2 0z"/></g><g fill="#444444" stroke="#444444"><path d="M64 104l-4-5-4 4-8 0 0 2 9 0 2 4 3-1z"/><path d="M49 94l1 2 2-2 19 0 2 2-1-4-22 0z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="320" y="419" width="26" height="2"/></g><g fill="#444444" stroke="#444444"><path d="M160 378l-1 7 2 3 4 0 2 2-4 2 3 1 2-2 1-10-2 1 0 3-2 2-3 0z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="267" y="196" width="25" height="2"/><rect x="131" y="419" width="26" height="2"/></g><g fill="#444444" stroke="#444444"><path d="M50 113l1 4 22-1 0-3-2 2-19 0z"/><path d="M168 289l-3 5-2-1-3 2 0 9 1-8 2-2 4 3 0 3 2 1z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="134" y="196" width="22" height="2"/><rect x="255" y="447" width="21" height="2"/></g><g fill="#444444" stroke="#444444"><path d="M290 405l-1 9-2 2-2 0-3-5 0 4 2 2 7-2z"/><rect x="134" y="391" width="19" height="2"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M181 94l0 3-2 2-4 0-2 2 0 3 3-4 3 0 3 8z"/><rect x="131" y="113" width="26" height="1"/></g><g fill="#444444" stroke="#444444"><rect x="131" y="280" width="26" height="1"/><rect x="198" y="308" width="27" height="1"/><rect x="131" y="336" width="26" height="1"/><rect x="185" y="336" width="26" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="198" y="113" width="26" height="1"/><rect x="226" y="141" width="26" height="1"/></g><g fill="#393939" stroke="#393939"><rect x="131" y="559" width="26" height="1"/><rect x="212" y="559" width="26" height="1"/><rect x="131" y="698" width="26" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="131" y="141" width="25" height="1"/><rect x="131" y="169" width="25" height="1"/><rect x="131" y="586" width="25" height="1"/><rect x="131" y="642" width="25" height="1"/><rect x="131" y="670" width="25" height="1"/></g><g fill="#444444" stroke="#444444"><rect x="131" y="308" width="25" height="1"/><rect x="131" y="364" width="25" height="1"/><rect x="240" y="364" width="25" height="1"/><path d="M175 377l-2 3 0 6 4 3 5-1-5 0-3-3 3-3 0-5z"/><rect x="186" y="503" width="25" height="1"/><rect x="131" y="614" width="25" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="253" y="253" width="26" height="1"/><path d="M191 293l-4 4 0 5 3 3 3 0-4-3 0-6 3-2 4 0z"/></g><g fill="#444444" stroke="#444444"><path d="M179 293l-6 3 0 7 2 2 2-1-3-3 0-4 3-3 5 5 0-3z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="336" y="169" width="24" height="1"/><rect x="214" y="586" width="24" height="1"/></g><g fill="#444444" stroke="#444444"><rect x="131" y="475" width="24" height="1"/><rect x="268" y="475" width="24" height="1"/><path d="M69 102l4 5 7-4z"/><rect x="212" y="531" width="23" height="1"/><rect x="202" y="280" width="22" height="1"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="177.5" cy="299" rx="2.5" ry="4"/></g><g fill="#444444" stroke="#444444"><rect x="135" y="531" width="22" height="1"/></g><g fill="#393939" stroke="#393939"><path d="M176 265l2 3 0 6-3 3 7 0-3-3 0-9z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="135" y="253" width="21" height="1"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="175" y="101" width="5" height="7"/><ellipse cx="177.5" cy="327.5" rx="2.5" ry="3.5"/><ellipse cx="272.5" cy="411" rx="2.5" ry="4"/><rect x="162" y="267" width="4" height="8"/><rect x="162" y="295" width="4" height="8"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M200 411l0 4 2 2 7-1 0-5-4 5-2 0-2-2 1-3z"/></g><g fill="#444444" stroke="#444444"><path d="M251 405l-8 0 0 11 1-7 3-3z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="189" y="101" width="4" height="7"/></g><g fill="#444444" stroke="#444444"><path d="M110 96l0 16 3 0-2-2z"/></g><g fill="#393939" stroke="#393939"><path d="M230 402l-3 4 4 4 0-2 5-3-3 0z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="162" y="379" width="4" height="7"/><rect x="162" y="407" width="4" height="7"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M196 265l-7 1 0 8 2-6 6-1z"/><path d="M173 328l0 3 2 2 7 0 0-5-3 4-3 0z"/><path d="M186 406l4 1 0 8 5 2-4-3 0-7 4-1z"/></g><g fill="#444444" stroke="#444444"><path d="M173 324l0 3 3-4 3 0 3 4 0-5-7 0z"/></g><g fill="#393939" stroke="#393939"><path d="M268 406l0 10 4 0-3-5 2-5z"/></g><g fill="#444444" stroke="#444444"><path d="M20 24l-9 9-4-3-1 1 3 3 2 0z"/><path d="M167 100l-1 9 3 1 0-8z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M259 409l0 5-3 3 8 0-4-3z"/><path d="M160 104l-1 4 2 2 4 0-4-2 0-2 4-3z"/></g><g fill="#444444" stroke="#444444"><path d="M201 405l0 2 5-1 2 2-2 2-5 0 8 0 0-3-2-2z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M215 406l2 2 0 7 5 2-4-3 0-8z"/></g><g fill="#444444" stroke="#444444"><rect x="201" y="391" width="10" height="2"/><path d="M176 405l-3 3 0 6 2 2 1-1-2-3 3-2-2-1z"/><path d="M161 266l-2 3 2 8z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="379" y="163" width="3" height="7"/><path d="M300 441l-2 1-1 6 2 0 2-4z"/></g><g fill="#444444" stroke="#444444"><rect x="144" y="224" width="9" height="2"/><path d="M173 105l0 3 2 2 6 0 0-2-5 1z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M178 377l2 2-2 3 5 0-1-3z"/><path d="M260 608l-3 1 0 6 3-4z"/><path d="M382 636l-2 0-1 7 3-3z"/></g><g fill="#444444" stroke="#444444"><rect x="253" y="224" width="9" height="2"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M301 219l-3 0-1 6 3-2z"/><rect x="262" y="224" width="8" height="2"/><path d="M301 247l-3 0-1 6 3-2z"/><path d="M296 405l2 2 5-1-4-4z"/><path d="M177 405l3 2-1 3 4 0-3-5z"/><rect x="230" y="497" width="3" height="6"/><rect x="212" y="670" width="12" height="1"/></g><g fill="#444444" stroke="#444444"><path d="M368 413l-2 1-1 6 4-5z"/></g><g fill="#393939" stroke="#393939"><path d="M246 107l-2 0-1 7 3-3z"/><path d="M246 274l-2 0-1 7 3-3z"/><path d="M246 302l-2 0-1 7 3-3z"/><path d="M287 358l-2 0-1 7 3-3z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M162 265l4 3 3 0 0-3z"/></g><g fill="#444444" stroke="#444444"><rect x="213" y="614" width="11" height="1"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="204.5" cy="413" r="2.25"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M169 274l-7 3 6 0z"/><path d="M169 302l-7 3 6 0z"/><path d="M162 377l7 3-1-3z"/></g><g fill="#393939" stroke="#393939"><rect x="201" y="698" width="10" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="231" y="94" width="2" height="6"/><rect x="258" y="122" width="2" height="6"/><path d="M230 411l1 5 5 1z"/></g><g fill="#444444" stroke="#444444"><rect x="188" y="391" width="7" height="2"/><path d="M298 408l0 7 5 2 1-1-6-2z"/><rect x="228" y="614" width="10" height="1"/></g><g fill="#393939" stroke="#393939"><path d="M314 469l-2 0-1 6 2-1z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="285" y="205" width="2" height="6"/><rect x="347" y="642" width="10" height="1"/><rect x="229" y="670" width="9" height="1"/></g><g fill="#444444" stroke="#444444"><rect x="285" y="428" width="2" height="6"/><rect x="131" y="503" width="9" height="1"/></g><g fill="#393939" stroke="#393939"><rect x="185" y="698" width="10" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="271" y="135" width="3" height="5"/><rect x="285" y="233" width="2" height="6"/></g><g fill="#444444" stroke="#444444"><rect x="353" y="400" width="2" height="6"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="162" y="105" width="4" height="3"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M277 411l-4 6 3-1z"/></g><g fill="#444444" stroke="#444444"><rect x="134" y="224" width="6" height="2"/><rect x="145" y="503" width="8" height="1"/><rect x="270" y="224" width="6" height="2"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M182 300l-4 5 4-2z"/><rect x="195" y="391" width="5" height="2"/><path d="M161 706l4 4 0-3z"/></g><g fill="#444444" stroke="#444444"><path d="M273 405l4 5 0-3z"/></g><g fill="#393939" stroke="#393939"><path d="M186 405l9 0-3 0-1-3-2 3z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="299" y="177" width="2" height="6"/><rect x="176" y="415" width="6" height="2"/><rect x="299" y="456" width="2" height="6"/></g><g fill="#393939" stroke="#393939"><rect x="191" y="108" width="5" height="2"/><rect x="230" y="385" width="3" height="3"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="123" y="94" width="1" height="6"/><rect x="123" y="122" width="1" height="6"/><rect x="123" y="150" width="1" height="6"/><rect x="367" y="150" width="1" height="6"/><rect x="123" y="177" width="1" height="6"/><rect x="123" y="205" width="1" height="6"/><rect x="123" y="233" width="1" height="6"/><rect x="123" y="261" width="1" height="6"/><rect x="123" y="289" width="1" height="6"/><rect x="123" y="317" width="1" height="6"/><rect x="218" y="317" width="1" height="6"/><rect x="230" y="330" width="3" height="3"/><rect x="123" y="345" width="1" height="6"/><rect x="123" y="372" width="1" height="6"/><rect x="218" y="372" width="1" height="6"/><rect x="123" y="400" width="1" height="6"/><path d="M269 400l-1 5 4 0-3-1z"/><rect x="123" y="428" width="1" height="6"/><rect x="123" y="456" width="1" height="6"/><rect x="123" y="484" width="1" height="6"/><rect x="218" y="484" width="1" height="6"/><rect x="123" y="512" width="1" height="6"/><rect x="123" y="540" width="1" height="6"/><rect x="123" y="567" width="1" height="6"/><rect x="123" y="595" width="1" height="6"/><rect x="123" y="623" width="1" height="6"/><rect x="367" y="623" width="1" height="6"/><rect x="123" y="650" width="1" height="6"/><rect x="123" y="678" width="1" height="6"/></g><g fill="#444444" stroke="#444444"><rect x="256" y="405" width="4" height="3"/><rect x="245" y="512" width="1" height="6"/><rect x="245" y="540" width="1" height="6"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="162" y="323" width="5" height="2"/><rect x="176" y="407" width="4" height="2"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><path d="M166 99l-3-1-3 2z"/><rect x="257" y="525" width="3" height="3"/><rect x="257" y="553" width="3" height="3"/></g><g fill="#444444" stroke="#444444"><rect x="167" y="269" width="2" height="4"/></g><g fill="#393939" stroke="#393939"><path d="M313 190l-2 3 3 1z"/><path d="M218 402l-3 3-2 0 5 0z"/><rect x="257" y="580" width="3" height="3"/><path d="M260 667l-3 0-1 3 2 0z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="140" y="224" width="4" height="2"/><rect x="257" y="583" width="2" height="4"/><rect x="337" y="642" width="6" height="1"/><rect x="257" y="664" width="3" height="2"/><rect x="230" y="692" width="3" height="2"/><rect x="231" y="707" width="2" height="3"/></g><g fill="#393939" stroke="#393939"><rect x="231" y="261" width="2" height="3"/><rect x="231" y="289" width="2" height="3"/><rect x="282" y="405" width="1" height="5"/><path d="M258 528l-2 3 1 1 2-2z"/><path d="M258 556l-2 3 1 1 2-2z"/><path d="M233 695l-3 0-1 3 2 0z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="311" y="407" width="4" height="2"/></g><g fill="#444444" stroke="#444444"><rect x="167" y="261" width="2" height="3"/></g><g fill="#393939" stroke="#393939"><path d="M230 333l0 4 2-2z"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="110" y="93" width="4" height="2"/><rect x="311" y="194" width="2" height="3"/><rect x="131" y="224" width="3" height="2"/><rect x="230" y="389" width="2" height="3"/><rect x="153" y="391" width="4" height="2"/><rect x="185" y="391" width="3" height="2"/><rect x="161" y="420" width="4" height="2"/><rect x="196" y="698" width="4" height="1"/></g><g fill="#444444" stroke="#444444"><rect x="131" y="196" width="3" height="2"/><rect x="181" y="334" width="1" height="4"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="176" y="379" width="4" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="131" y="391" width="3" height="2"/><rect x="153" y="224" width="3" height="2"/><rect x="272" y="345" width="1" height="3"/><rect x="245" y="567" width="1" height="3"/><rect x="245" y="595" width="1" height="3"/><rect x="224" y="614" width="4" height="1"/><rect x="218" y="678" width="1" height="3"/><rect x="123" y="707" width="1" height="3"/></g><g fill="#444444" stroke="#444444"><rect x="131" y="253" width="3" height="1"/><rect x="276" y="447" width="3" height="2"/><rect x="245" y="650" width="1" height="3"/></g><g fill="#393939" stroke="#393939"><rect x="198" y="280" width="3" height="1"/><rect x="141" y="503" width="3" height="1"/><rect x="131" y="531" width="3" height="1"/><rect x="343" y="642" width="4" height="1"/><rect x="225" y="670" width="3" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="231" y="265" width="2" height="2"/><rect x="231" y="293" width="2" height="2"/></g><g fill="#444444" stroke="#444444"><rect x="219" y="405" width="3" height="1"/></g><g fill="#393939" stroke="#393939"><path d="M299 407.5v7"/><rect x="357" y="642" width="3" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="277" y="224" width="2" height="2"/><rect x="245" y="654" width="1" height="2"/></g><g fill="#444444" stroke="#444444"><rect x="270" y="140" width="3" height="2"/><rect x="189" y="275" width="1" height="2"/><rect x="272" y="349" width="1" height="2"/><rect x="294" y="404" width="1" height="3"/><rect x="245" y="571" width="1" height="2"/><rect x="245" y="599" width="1" height="2"/></g><g fill="#393939" stroke="#393939"><rect x="236" y="531" width="2" height="1"/><rect x="218" y="682" width="1" height="2"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="160" y="392" width="2" height="1"/></g><g fill="#444444" stroke="#444444"><rect x="259" y="400" width="1" height="2"/></g><g fill="#393939" stroke="#393939"><rect x="335" y="642" width="2" height="1"/></g><g fill="#2b2b2b" stroke="#2b2b2b"><rect x="178" y="261" width="1" height="1"/></g><g fill="#444444" stroke="#444444"><path d="M300 224l-3 2z"/><path d="M300 252l-3 2z"/></g><g fill="#393939" stroke="#393939"><rect x="154" y="503" width="1" height="1"/></g></g></g><g class="tx"><text x="128.5" y="529" font-size="16" textLength="16" lengthAdjust="spacingAndGlyphs" fill="#242424">le</text><text x="126" y="507.5" font-size="18" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#232323">iter</text><text x="126" y="487.5" font-size="18" textLength="129" lengthAdjust="spacingAndGlyphs" fill="#1d1d1d">init_subclass</text><text x="126" y="466.5" font-size="18" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#1f1f1f">init</text><text x="126" y="445.5" font-size="18" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#222222">imul</text><text x="126" y="424.5" font-size="17" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#272727">iadd</text><text x="126" y="403.5" font-size="17" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#2d2d2d">hash</text><text x="125.5" y="382.5" font-size="16" textLength="18" lengthAdjust="spacingAndGlyphs" fill="#303030">gt</text><text x="125.5" y="361.5" font-size="16" textLength="80" lengthAdjust="spacingAndGlyphs" fill="#262626">getstate</text><text x="103.5" y="341" font-size="18" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#272727">_getitem</text><text x="126" y="278.5" font-size="18" textLength="58" lengthAdjust="spacingAndGlyphs" fill="#212121">format</text><text x="125.5" y="194.5" font-size="18" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#262626">delitem</text><text x="125.5" y="173.5" font-size="18" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#282828">delattr</text><text x="126" y="152.5" font-size="18" textLength="78" lengthAdjust="spacingAndGlyphs" fill="#232323">contains</text><text x="126" y="131.5" font-size="17" textLength="130" lengthAdjust="spacingAndGlyphs" fill="#242424">class_getitem</text><text x="126" y="111" font-size="18" textLength="47" lengthAdjust="spacingAndGlyphs" fill="#232323">class</text><text x="9" y="46.5" font-size="10" textLength="14" lengthAdjust="spacingAndGlyphs" fill="#454848">0초</text><text x="164.5" y="45.5" font-size="26" textLength="157" lengthAdjust="spacingAndGlyphs" fill="#101816">dir(my_list</text><text x="37.5" y="38" font-size="17" textLength="32" lengthAdjust="spacingAndGlyphs" fill="#272727">[43]</text></g><path d="M92 515.5L204.5 515.5" fill="none" stroke="#ff0000" stroke-width="4"/><path d="M92 349.5L232.5 349.5" fill="none" stroke="#ff0000" stroke-width="4"/></svg></figure></div><div><p>__iter__를 이용하여 Iterator를 만들어줌.</p><p>Iterator는 __next__를 가지고, next()로 순차적으로 값을 줌.</p><pre>my_list = [1,2,3,4]
+my_iterator = my_list.__iter__()
+while True:
+    print(next(my_iterator))</pre><div class="card y"><p><b>더이상 뱉을것이 없으면 에러!</b></p></div><pre class="out" style="--n:75">1
 2
-100750888</pre></li>
-<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><pre class="dk-page">가변객체인 List: mutable
-Call by reference
-변수명 주소
-x 1002
-y 1002
-print 1095
-1 2 3 ...
-1002</pre></li>
-<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><pre class="dk-page">가변객체인 List
-Call by reference
-변수명 주소
-x 1002
-y 1002
-print 1095
-99 2 3 ...
-1002</pre></li>
-<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><pre class="dk-page">List
-mutable한 객체의 복사
-Shallow copy (얕은 복사)
-copy.copy(), list.copy()
-Deep copy (깊은 복사)
-copy.deepcopy()
-# 같은 메모리 주소를 참조한 것이지,
-객체를 복사한 것이 아님
-# 객체를 반복적으로 탐색해서
-모두 복사해버림
-가변객체의 참조 문제
-얕은 복사의 문제점
-복사!</pre></li>
-<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><pre class="dk-page">iterable? iterator?
-__iter__, __next__, __getitem__
-__iter__를 이용하여 Iterator를 만들어줌.
-Iterator는 __next__를 가지고, next()로 순차적으로 값을 줌.
-값을 다 주고나면 더 이상 동작하지 않음. (1회성)
-더이상 뱉을것이 없으면 에러!
-__iter__가 있으면 iterable!</pre></li>
-<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><pre class="dk-page">iterable? iterator?
-__iter__, __next__, __getitem__
-__iter__가 있으면 무조건 iterable ?
-__iter__가 없어도 iterable인 경우는 ?
-__getitem__ 정의시 알아서 iterable로 변환해서 처리해줌.
-ㅇㅇㅇ 그러함
-__iter__있으면 Iterable하다고 판단.
-파이썬은 __iter__()가 없으면 __getitem__(i)을 i=0,1,2,... 순서로 호출하며, 이후 IndexError가 발생할 때까지 반복하는 &quot;레거시 iterable&quot; 처리를 지원합니다.
-generator와 iterator의 차이도 알아보면 좋다.
-itertools 라이브러리에는 다양한 iterator를 제공한다</pre></li>
-<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><pre class="dk-page">정리
-Tuple은 ‘보관’, List는 ‘관리’
-리스트 슬라이싱
-메소드 이것저것 해보기
-빈칸 채워오기!</pre></li>
-<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-Key – value 모음!
-{“이름”:(이름 생략), “학년“:15}</pre></li>
-<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><pre class="dk-page">hashable: __hash__
-키와 불변객체
-what is
-the hash?
-다른 길이, 다른 형태이더라도..
-어떤 입력을 주소로 바꿔주는 것
-key → Value (숫자=주소)
-Hash Function: key를 value로 바꿔주는 함수
-__hash__가 있다는건?
-hash()에 넣을 수 있다는것!
-= hashable하다는 것!</pre></li>
-<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><pre class="dk-page">“사과”
-“apple”
-“배”
-“pear”
-“사과”
-“apple”
-“배”
-“pear”</pre></li>
-<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-선언
-특징
-타입캐스트 : key, value 짝만 맞으면 set, list 다 가능
-함수로 선언 vs {}로 선언
-# 같은 건 마지막 거로
-{} 를 기호로 사용
-key:value 형태로 나열
-, 로 구분
-키가 중복되면 덮어쓰기</pre></li>
-<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-값 바꾸기
-값 바꾸기 등
-update
-: key 있으면 update, 없으면 key-val 추가
-fromkeys(): 여러 키값으로 딕셔너리 생성
-len(): __len__, str(): __str__
-현재 없던 key:value가 들어오면 dict에 추가
-= 키 갯수
-존재하는 key:value가 들어오면 dict update</pre></li>
-<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><pre class="dk-page"># key는 hashable = __hash__ = 불변객체!
-value 자료형
-key 자료형
-# 다양한 자료형 가능
-Dictionary
-key는 불변객체만 가능하다!
-왜??</pre></li>
-<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-Index 접근 안됨. 순서가 없는 자료형
-인덱스
-키로는 접근 됨
-# key 없으면 key-value 추가
-# 0이란 key는 없어서 KeyError 인 점 주목</pre></li>
-<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><pre class="dk-page"># value로는 검색 안됨 -------하지만 요렇겐 되지
-Key, value 체크 반복문에서의 활용
-# key, value 둘 다 반환
-Dictionary
-keys(), values(), items()</pre></li>
-<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-메소드 1
-clear() : dict 초기화
-키를 가지고 삭제도 가능 pop(), popitem()</pre></li>
-<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-메소드 2
-# 두번째 인자 있으면 None 대신 반환
-get : key 있으면 value, 없으면 None 정렬
-# 그냥 쓰면 리스트로 반환
-Setdefault() : 해당 키가 없을 경우, 새로운 키
-와 지정한 값을 딕셔너리에 넣어서 반환</pre></li>
-<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-중복이 불가능한 collection 자료형
-mutable(가변성) , key는 불변객체
-key-value 구조
-key 중복이 안됨</pre></li>
-<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-mutable한 객체의 복사
-Shallow copy (얕은 복사)
-인덱스, =, copy.copy(), list.copy()
-Deep copy (깊은 복사)
-copy.deepcopy()
-# 같은 메모리 주소를 참조한 것이지,
-객체를 복사한 것이 아님</pre></li>
-<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><pre class="dk-page">Dictionary
-키와 hash?!
-hash() 함수의 동작! 같은 주소에 매칭? 중복되는 키는 처음쓴걸 따라가는듯?
-None하고 tuple()은 따로 처리하네?
-0,0.0, False,
-“”는 같은 hash값!
-“” ?????
-먼저 등록된 키를 따라가네</pre></li>
-<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><pre class="dk-page">빈
-칸
-채
-우
-기
-Dictionary
-선
-언
-가
-변
-객
-체
-의
-복
-사
-Dictionary
-메
-소
-드
-Dictionary
-예
-제
-(1)
-(2)
-(3)
-(4)
-(5)</pre></li>
-<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><pre class="dk-page">OrderedDict?
-dictionary는 순서가 없다?
-파이썬 3.6 이전
-그럴때 collections의 다양한 자료형 중
-OrderedDict가 순서를 가진 딕셔너리~
-지금은?
-순서가 지켜지지롱
-딕셔너리 순서가
-마구잡이~</pre></li>
-<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><pre class="dk-page">OrderedDict는 왜 남아있지?
-dictionary의 대소비교는 이상하다
-키:값이 같다면 순서를 무시해도 같다고 표출
-같음을 비교할때 순서 또한 중요하다면
-OrderedDict</pre></li>
-<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><pre class="dk-page">setdefault vs defaultdict
-dict.setdefault(new_key, default_value)
-if new_key in dict:
-dict[new_key] = default_value
-매번 setdefault를 하는것도 불편한데.. &gt; defaultdict</pre></li>
-<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><pre class="dk-page">Set
-집합!
-중복원소는 허용되지 않는다.</pre></li>
-<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><pre class="dk-page">Set
-선언
-특징
-# 중복된 원소는
-삭제된다.
-# 빈 대괄호는 dictionary로 정의된다.
-# 원소가 있는 대괄호는 set!
-선언 시 주의할 점</pre></li>
-<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><pre class="dk-page">Set
-선언 시 주의할 점
-특징
-# set은 원소로 불변객체만 받는다.
-(Immutable)</pre></li>
-<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><pre class="dk-page">Set
-Index 접근 안됨. 순서가 없는 자료형
-인덱스
-Index 접근 시 리스트나 튜플로 변환하여 접근.
-# key가 없어서 key로도 접근 불가
-“이렇게 불편한 친구를
-왜 만들었나요?”
-# Dict랑은 다르게 TypeError인 점 주목</pre></li>
-<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><pre class="dk-page">Set
-“집합”적인 메소드 차집합 : - or .difference()
-교집합 : &amp; or .intersection()
-합집합 : | or .union()
-/
-대칭 차집합 (합집합 – 교집합) : ^ or
-.symmetric_difference()</pre></li>
-<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><pre class="dk-page">Set
-“집합”적인 메소드
-공통 원소를 갖지 않는가? 부분집합인가? 확대집합인가?
-# is로 시작하는 함수는 True 또는 False를 리턴한다</pre></li>
-<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><pre class="dk-page">Set
-기타 메소드
-새로운 값 추가(중복 값은 무시)
-임의의 값을 리턴하고 삭제
-값 삭제</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><pre class="dk-page">Set
-요소의 중복이 불가능한 내장모듈 collection 자료형
-mutable(가변성)
-Not iterable
-중복제거, 교집합, 합집합, 차집합 등의 수학적인 계산이 가능
-add(), update(), remove() 메소드를 활용하여 요소 추가/삭제 가능
-정리</pre></li>
-<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><pre class="dk-page">Set 예제</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><pre class="dk-page">Set 예제</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
-<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><pre class="dk-page">빈
-칸
-채
-우
-기
-Set
-선
-언
-Set
-의
-특
-징
-집
-합
-연
-산
-Set
-예
-제
-(1) (2) (3)
-(4)
-(6)
-(5)</pre></li>
-<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><pre class="dk-page">FrozenSet?
-키로도 쓸수있지!
-frozenset은 set과 동일. but immutable
-set과 연산도 가능한데 앞쪽 자료형을 따름.</pre></li>
-<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p58">이전 쪽</a></span></div><pre class="dk-page">정
-리
-가
-변
-객
-체
-의
-복
-사
-dict, set
-의
-선
-언
-순
-서
-가
-없
-는
-자
-료
-형
-중
-복 x
-빈
-칸
-채
-워
-오
-기!</pre><p class="dk-short">세 도구가 이 쪽에서 찾은 글은 이것뿐입니다. 이 쪽의 다른 내용은 그림(코드 화면, 도표, 사진)에 들어 있어 도구가 읽지 못합니다.</p></li>
+3
+4
+StopIteration                             Traceback (most recent call last)
+&lt;ipython-input-41-a990ed9b31d0&gt; in &lt;cell line: 0&gt;()
+      3
+      4 while True:
+      5     print(next(my_iterator))
+StopIteration:</pre><p>값을 다 주고나면 더 이상 동작하지 않음. (1회성)</p></div></div></div></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="rd"><h3><span>iterable? iterator?</span></h3><p class="sub">__iter__, __next__, __getitem__</p><div class="cols" style="--c:56fr 44fr"><div><p>__iter__가 있으면 무조건 iterable ?</p><p>ㅇㅇㅇ 그러함</p></div><div><div class="cell"><pre>from typing import Iterable
+class my_iterable:
+    def __init__(self):
+        pass
+    def __iter__(self):
+        pass
+mi = my_iterable()
+print(isinstance(mi,Iterable))</pre><pre class="out">True</pre></div><div class="card y"><p>__iter__있으면 Iterable하다고 판단.</p></div></div></div><div class="cols" style="--c:58fr 42fr"><div><p>__iter__가 없어도 iterable인 경우는?</p><p style="padding-left:1em">__getitem__ 정의시 알아서 iterable로 변환해서 처리해줌.</p><div class="card y"><p><b>itertools 라이브러리에는 다양한 iterator를 제공한다</b></p></div></div><div><div class="cell"><pre style="--n:50">class MySequence:
+    def __getitem__(self, index):
+        if index &lt; 5:
+            return index * 10
+        else:
+            raise IndexError("Index out of range")
+seq = MySequence()
+for item in seq:
+    print(item)</pre><pre class="out">0
+10
+20
+30
+40</pre></div></div></div><div class="cols" style="--c:54fr 46fr"><div><div class="card y"><p><b>이후 generator와 iterator의 차이도 알아보면 좋다.</b></p></div></div><div><div class="card y"><p>파이썬은 __iter__()가 없으면 __getitem__(i)을 i=0,1,2,... 순서로 호출하며,</p><p>IndexError가 발생할 때까지 반복하는 "레거시 iterable" 처리를 지원합니다.</p></div></div></div></div></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="rd"><h3><span><i class="g">정리</i></span></h3><ul><li>Tuple은 ‘보관’, List는 ‘관리’</li><li>리스트 슬라이싱</li><li>메소드 이것저것 해보기</li><li>빈칸 채워오기!</li></ul></div></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="rd"><p class="t1"><b>Dictionary</b></p><p class="t2"><i class="g">Key – value 모음!</i></p><p class="t2"><i class="g">{“이름”:(이름 생략), “학년“:15}</i></p></div></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="rd"><h3><span>hashable: __hash__</span></h3><p class="sub">키와 불변객체</p><div class="cols" style="--c:26fr 12fr 63fr"><div><div class="cell"><pre>dir("")</pre><pre class="out">'__hash__',
+'__init__',</pre></div><div class="cell"><pre>dir(1)</pre><pre class="out">'__ge__',
+'__getattribute__',
+'__getnewargs__',
+'__getstate__',
+'__gt__',
+'__hash__',</pre></div><p>__hash__가 있다는건?</p><p>hash()에 넣을 수 있다는것!</p><p>= hashable하다는 것!</p></div><div><p><b>what is</b></p><p><b>the hash?</b></p></div><div><figure><svg viewBox="0 0 991 727" style="--w:496" role="img" aria-label="그림: hashable: __hash__"><g transform="translate(6 6) scale(0.8158)"><g transform="translate(.5 .5)"><g fill="#01ffff" stroke="#01ffff"><rect x="38" y="648" width="342" height="75"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="837" y="608" width="308" height="232"/></g><g fill="#01ffff" stroke="#01ffff"><rect x="38" y="495" width="342" height="76"/><rect x="38" y="343" width="342" height="75"/></g><g fill="#aaeecc" stroke="#aaeecc"><path d="M420 228l-1 149-2 2-19 1 2 2 19 1 0 147-20 2 0 2 18 0 2 2 0 147-20 2 1 2 17 0 2 2 0 148 227 1 1-111 2-2 26 0 2 2 0 9 2 1 46-12-1-3-44-11-3 1-1 10-27 0-2-2 0-298 2-2 27 0 1 10 4 1 44-12-3-3-40-10-5 1-1 10-27 0-2-2 0-69 2-2 27 0 1 10 3 1 44-11 1-3-46-12-2 1 0 9-2 2-27-1-2-112z"/></g><g fill="#9cff9c" stroke="#9cff9c"><rect x="837" y="226" width="308" height="308"/></g><g fill="#000000" stroke="#000000"><rect x="837" y="226" width="308" height="308"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="841" y="459" width="300" height="71"/></g><g fill="#9cff9c" stroke="#9cff9c"><rect x="841" y="383" width="300" height="71"/><rect x="841" y="306" width="300" height="72"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="841" y="230" width="300" height="71"/></g><g fill="#000000" stroke="#000000"><rect x="837" y="608" width="308" height="232"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="841" y="764" width="300" height="72"/></g><g fill="#9cff9c" stroke="#9cff9c"><rect x="841" y="688" width="300" height="71"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="841" y="612" width="300" height="71"/></g><g fill="#aaeecc" stroke="#aaeecc"><path d="M565 409l-126 126-18 0-2 2 0 146 20 0 185 38 24 1-1-301-20 0-56-12z"/><path d="M419 229l0 148 2 1 20 0 124 25 62-63 21 0-1-112z"/><path d="M419 689l0 149 228 0-1-112-21 0-186-38z"/></g><g fill="#01ffff" stroke="#01ffff"><rect x="38" y="495" width="342" height="76"/><rect x="38" y="343" width="342" height="75"/><rect x="38" y="648" width="342" height="75"/></g><g fill="#9cff9c" stroke="#9cff9c"><rect x="841" y="306" width="300" height="72"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="841" y="764" width="300" height="72"/><rect x="841" y="230" width="300" height="71"/><rect x="841" y="459" width="300" height="71"/><rect x="841" y="612" width="300" height="71"/></g><g fill="#9cff9c" stroke="#9cff9c"><rect x="841" y="383" width="300" height="71"/><rect x="841" y="688" width="300" height="71"/></g><g fill="#aaeecc" stroke="#aaeecc"><path d="M560 407l-119-24-22 0 0 147 19 0z"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="736" y="232" width="90" height="68"/><rect x="736" y="766" width="90" height="68"/></g><g fill="#a8a8ff" stroke="#a8a8ff"><rect x="736" y="308" width="90" height="68"/><rect x="736" y="690" width="90" height="68"/></g><g fill="#ddeedd" stroke="#ddeedd"><rect x="736" y="461" width="90" height="68"/><rect x="736" y="613" width="90" height="68"/></g><g fill="#a8a8ff" stroke="#a8a8ff"><rect x="736" y="385" width="90" height="67"/></g><g fill="#000000" stroke="#000000"><path d="M725 341l-46-12-2 1 0 9-2 2-48 0-62 63-124-25-42 0-1 2 2 1 41 0 115 23 5 3-123 123-37 0-2 1 0 2 40 0 126-126 6 0 56 12 48 0 2 2 0 9 48-11 0-3-43-11-5 0 0 9-2 2-48 0-55-11-3-2 60-60 46 0 2 2 0 8 3 1 44-11z"/></g><g fill="#aaeecc" stroke="#aaeecc"><path d="M648 344l-19 1-3 2-55 57 56 12 20 0z"/></g><g fill="#000000" stroke="#000000"><path d="M399 685l0 2 40 0 186 38 50 0 2 2 1 10 47-12-1-3-44-11-3 1 0 8-2 2-51 0-185-38z"/><rect x="987" y="562" width="7" height="8"/><rect x="987" y="578" width="7" height="8"/><rect x="777" y="562" width="7" height="8"/><rect x="777" y="578" width="7" height="8"/><rect x="79" y="402" width="7" height="3"/></g><g fill="#9cff9c" stroke="#9cff9c"><rect x="569" y="403" width="1" height="2"/></g></g></g><g class="tx"><text x="622" y="671.5" font-size="39" textLength="43" lengthAdjust="spacingAndGlyphs" fill="#000000">15</text><text x="724.5" y="609.5" font-size="41" textLength="179" lengthAdjust="spacingAndGlyphs" fill="#000000">521-9655</text><text x="622" y="609.5" font-size="40" textLength="44" lengthAdjust="spacingAndGlyphs" fill="#000000">14</text><text x="215.5" y="579.5" font-size="40" textLength="69" lengthAdjust="spacingAndGlyphs" fill="#000000">Dee</text><text x="70.5" y="579.5" font-size="39" textLength="126" lengthAdjust="spacingAndGlyphs" fill="#000000">Sandra</text><text x="622" y="547.5" font-size="41" textLength="43" lengthAdjust="spacingAndGlyphs" fill="#000000">13</text><text x="168.5" y="454.5" font-size="38" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#000000">Smith</text><text x="82.5" y="454.5" font-size="38" textLength="68" lengthAdjust="spacingAndGlyphs" fill="#000000">Lisa</text><text x="620.5" y="422" font-size="40" textLength="45" lengthAdjust="spacingAndGlyphs" fill="#000000">03</text><text x="724.5" y="360" font-size="40" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#000000">521-1234</text><text x="620.5" y="360" font-size="40" textLength="44" lengthAdjust="spacingAndGlyphs" fill="#000000">02</text><text x="70.5" y="330" font-size="36" textLength="81" lengthAdjust="spacingAndGlyphs" fill="#000000">John</text><text x="169" y="330" font-size="38" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#000000">Smith</text><text x="724.5" y="298" font-size="40" textLength="179" lengthAdjust="spacingAndGlyphs" fill="#000000">521-8976</text><text x="620.5" y="298" font-size="40" textLength="43" lengthAdjust="spacingAndGlyphs" fill="#000000">01</text><text x="620.5" y="236" font-size="41" textLength="45" lengthAdjust="spacingAndGlyphs" fill="#000000">00</text><text x="113" y="161.5" font-size="48" textLength="108" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#000000">keys</text><text x="707" y="162" font-size="49" textLength="196" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#000000">buckets</text><text x="324" y="162" font-size="49" textLength="206" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#000000">function</text><text x="374" y="99" font-size="48" textLength="116" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#000000">hash</text></g></svg></figure><p style="padding-left:4em">key → Value (숫자=주소)</p><p>Hash Function: key를 value로 바꿔주는 함수</p><p class="big"><b>어떤 입력을 주소로 바꿔주는 것</b></p></div></div><p class="src">다른 길이, 다른 형태이더라도..</p></div></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="rd"><div class="cols" style="--c:26fr 29fr 46fr"><div><figure><svg viewBox="0 0 266 683" style="--w:133" role="img" aria-label="그림: 32쪽"><path d="M96 45.5L96 631.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M102 623.5L96 631.5 90 623.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M208 45.5L208 631.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M214 623.5L208 631.5 202 623.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M18.5 226L24 532.5 212 431 206 117 18.5 226" fill="#196bb9"/><path d="M21.5 236L64 253 235 155 199 134 21.5 236" fill="#fde8d5"/><path d="M64 251.5L78 253 260 148 250.5 143 64 251.5" fill="#0a92d4"/><path d="M196 111L14 216 6 220.5C6 220.5 6 229.5 26 241.5 38.5 249.5 70 257.5 70 257.5L78 253C78 253 51 249 33 237 26.5 232.5 22.5 228.5 19.5 225.5L206 117 196 111" fill="#0a92d4"/><path d="M70 257.5L70 568.5 78 564 260 459 260 148 78 253 70 257.5" fill="#196bb9"/><path d="M6 220.5L6 531C6 531 6.5 541.5 26 552.5 45.5 564 70 568.5 70 568.5L70 257.5C70 257.5 43.5 252 26 241.5 8.5 231.5 6 220.5 6 220.5" fill="#244ca2"/><path d="M165 192.5L215 163.5C215 163.5 215 163.5 215 163.5L165 192.5C165 192.5 165 192.5 165 192.5" fill="#ebd3bc"/><path d="M171.5 199.5C171 194 168 192 166.5 192 166 192 165.5 192.5 165 192.5L215 163.5C215 163.5 216 163.5 218 163.5 221 163.5 225 164 227 167.5L171.5 199.5" fill="#1083c0"/><path d="M163.5 276.5L171.5 203.5C171.5 202 171.5 200.5 171.5 199.5L227 167.5C227.5 168.5 228 170 227.5 171.5L220 244.5 194.5 234.5 163.5 276.5" fill="#1d5fa8"/><path d="M215 163.5L165 192.5C167 191.5 175.5 192 175.5 202L175.5 271 202 231 228.5 241 228.5 171.5C228.5 161.5 215 163.5 215 163.5" fill="#ed1c24"/><g class="tx"><text x="50" y="37.5" font-size="36" textLength="92" lengthAdjust="spacingAndGlyphs">“사과”</text><text x="178.5" y="37.5" font-size="36" textLength="59" lengthAdjust="spacingAndGlyphs">“배”</text></g><g class="tx"><text x="36.5" y="668.5" font-size="36" textLength="119" lengthAdjust="spacingAndGlyphs">“apple”</text><text x="156" y="668.5" font-size="36" textLength="103" lengthAdjust="spacingAndGlyphs">“pear”</text></g></svg></figure></div><div><figure><svg viewBox="0 0 296 683" style="--w:148" role="img" aria-label="그림: 32쪽"><path d="M96 45.5L96 631.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M102 623.5L96 631.5 90 623.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M207.5 45.5L207.5 631.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M213.5 623.5L207.5 631.5 201.5 623.5" fill="none" stroke="#000000" stroke-width="4"/><path d="M30.5 137L290 137 290 529.5 6 529.5 6 161.5C6 148 17 137 30.5 137z" fill="#3767b5"/><path d="M33.5 487L290 487 290 568.5 33.5 568.5C11.5 568.5 6 550.5 6 528 6 505.5 11.5 487 33.5 487L33.5 487z" fill="#193452"/><path d="M204.5 331L164 290.5 88.5 290.5C88 290.5 87.5 290.5 87 291 87 291 86.5 291 86 291.5 86 291.5 85.5 292 85.5 292.5 85.5 293 85.5 293 85.5 293.5L85.5 443C85.5 443 85.5 443.5 85.5 444 85.5 444.5 86 444.5 86 445 86.5 445 87 445.5 87 445.5 87.5 445.5 88 446 88.5 446L201.5 446C202 446 202.5 445.5 203 445.5 203 445.5 203.5 445 203.5 445 204 444.5 204 444.5 204.5 444 204.5 443.5 204.5 443 204.5 443L204.5 331 204.5 331z" fill="#d4fbff"/><path d="M85.5 411L85.5 443C85.5 443 85.5 443.5 85.5 444 85.5 444.5 86 444.5 86 445 86.5 445 87 445.5 87 445.5 87.5 445.5 88 446 88.5 446L201.5 446C202 446 202.5 445.5 203 445.5 203 445.5 203.5 445 203.5 445 204 444.5 204 444.5 204.5 444 204.5 443.5 204.5 443 204.5 443L204.5 411 85.5 411z" fill="#6dc9f7"/><path d="M164 290.5L164 328C164 328.5 164 329 164 329.5 164.5 329.5 164.5 330 165 330 165 330.5 165.5 330.5 166 331 166 331 166.5 331 167 331L204.5 331 164 290.5z" fill="#6dc9f7"/><path d="M137 365.5L153 365.5C154 365.5 154.5 365.5 155 365 155.5 365 156 365 156.5 364.5 157.5 364.5 158 364 158.5 364 159 363.5 159.5 363 159.5 362.5 160 362 160.5 362 161 361 161 360.5 161.5 360 162 359.5 162 359 162 358.5 162.5 358 162.5 357.5 162.5 356.5 162.5 356L162.5 339.5C162.5 339 162.5 338.5 162.5 338 162 337.5 162 336.5 162 336 161.5 335.5 161 335 161 334.5 160.5 334 160 333.5 159.5 333 159.5 332.5 159 332.5 158.5 332 158 331.5 157.5 331.5 156.5 331 156 331 155.5 331 155 330.5 154.5 330.5 154 330.5 153 330.5L137 330.5C136 330.5 135.5 330.5 135 330.5 134.5 331 134 331 133 331 132.5 331.5 132 331.5 131.5 332 131 332.5 130.5 332.5 130 333 130 333.5 129.5 334 129 334.5 128.5 335 128.5 335.5 128 336 128 336.5 128 337.5 127.5 338 127.5 338.5 127.5 339 127.5 339.5L127.5 348.5 118.5 348.5C118 348.5 117.5 348.5 117 349 116 349 115.5 349 115 349.5 114.5 349.5 114 350 113.5 350 113 350.5 112.5 351 112 351.5 111.5 351.5 111 352 111 352.5 110.5 353 110 353.5 110 354.5 110 355 109.5 355.5 109.5 356 109.5 356.5 109.5 357 109.5 358L109.5 374C109.5 375 109.5 375.5 109.5 376 109.5 376.5 110 377 110 377.5 110 378.5 110.5 379 111 379.5 111 380 111.5 380.5 112 380.5 112.5 381 113 381.5 113.5 382 114 382 114.5 382.5 115 382.5 115.5 383 116 383 117 383.5 117.5 383.5 118 383.5 118.5 383.5L127.5 383.5 127.5 374.5C127.5 374 127.5 373.5 127.5 373 128 372 128 371.5 128 371 128.5 370.5 128.5 370 129 369.5 129.5 369 130 368.5 130 368 130.5 367.5 131 367.5 131.5 367 132 366.5 132.5 366.5 133 366 134 366 134.5 365.5 135 365.5 135.5 365.5 136 365.5 137 365.5z" fill="#0089ef"/><path d="M171.5 348.5L162.5 348.5 162.5 356C162.5 356.5 162.5 357.5 162.5 358 162 358.5 162 359 162 359.5 161.5 360 161 360.5 161 361 160.5 362 160 362 159.5 362.5 159.5 363 159 363.5 158.5 364 158 364 157.5 364.5 156.5 364.5 156 365 155.5 365 155 365 154.5 365.5 154 365.5 153 365.5L137 365.5C136 365.5 135.5 365.5 135 365.5 134.5 365.5 134 366 133 366 132.5 366.5 132 366.5 131.5 367 131 367.5 130.5 367.5 130 368 130 368.5 129.5 369 129 369.5 128.5 370 128.5 370.5 128 371 128 371.5 128 372 127.5 373 127.5 373.5 127.5 374 127.5 374.5L127.5 392.5C127.5 393 127.5 393.5 127.5 394 128 394.5 128 395.5 128 396 128.5 396.5 128.5 397 129 397.5 129.5 398 130 398.5 130 399 130.5 399.5 131 399.5 131.5 400 132 400.5 132.5 400.5 133 401 134 401 134.5 401.5 135 401.5 135.5 401.5 136 401.5 137 401.5L153 401.5C154 401.5 154.5 401.5 155 401.5 155.5 401.5 156 401 156.5 401 157.5 400.5 158 400.5 158.5 400 159 399.5 159.5 399.5 159.5 399 160 398.5 160.5 398 161 397.5 161 397 161.5 396.5 162 396 162 395.5 162 394.5 162.5 394 162.5 393.5 162.5 393 162.5 392.5L162.5 383.5 171.5 383.5C172 383.5 172.5 383.5 173 383.5 174 383 174.5 383 175 382.5 175.5 382.5 176 382 176.5 382 177 381.5 177.5 381 178 380.5 178.5 380.5 178.5 380 179 379.5 179.5 379 179.5 378.5 180 377.5 180 377 180.5 376.5 180.5 376 180.5 375.5 180.5 375 180.5 374L180.5 358C180.5 357 180.5 356.5 180.5 356 180.5 355.5 180 355 180 354.5 179.5 353.5 179.5 353 179 352.5 178.5 352 178.5 351.5 178 351.5 177.5 351 177 350.5 176.5 350 176 350 175.5 349.5 175 349.5 174.5 349 174 349 173 349 172.5 348.5 172 348.5 171.5 348.5z" fill="#fa759e"/><path d="M107 420.5L101.5 420.5C101 420.5 100.5 420.5 100.5 420.5 100 421 100 421 100 421.5L100 434.5C100 435 100 435.5 100.5 435.5 100.5 436 101 436 101.5 436 101.5 436 102 436 102 436 102 436 102.5 435.5 102.5 435.5 102.5 435.5 102.5 435.5 103 435 103 435 103 435 103 434.5L103 430 107 430C108.5 430 109.5 429.5 111 428.5 111 428 111.5 427.5 112 427 112 426.5 112 425.5 112 425 112 424.5 112 424 112 423 111.5 422.5 111 422 111 421.5 109.5 420.5 108.5 420 107 420.5zM106.5 427.5L103 427.5 103 422.5 106.5 422.5C108.5 422.5 109.5 423.5 109.5 425 109.5 427 108.5 427.5 106.5 427.5z" fill="#3a2c60" fill-rule="evenodd"/><path d="M125.5 420C125 420 124.5 420.5 124.5 420.5L120 426.5 115.5 420.5C115 420.5 115 420 114.5 420 114 420 113.5 420.5 113.5 420.5 113 421 113 421 113 421.5 113 422 113 422 113.5 422.5L118.5 428.5 118.5 434.5C118.5 435 118.5 435.5 119 435.5 119 436 119.5 436 120 436 120 436 120.5 436 121 435.5 121 435.5 121.5 435 121.5 434.5L121.5 428.5 126.5 422.5C126.5 422 126.5 422 126.5 421.5 126.5 421 126.5 421 126 420.5 126 420.5 125.5 420 125.5 420z" fill="#3a2c60"/><path d="M139.5 420.5L128.5 420.5C127.5 420.5 127 420.5 127 421.5 127 422 127.5 422.5 128.5 422.5L132.5 422.5 132.5 434.5C132.5 435 132.5 435.5 133 435.5 133 436 133.5 436 134 436 134 436 134.5 436 134.5 436 134.5 436 135 435.5 135 435.5 135 435.5 135 435.5 135.5 435 135.5 435 135.5 435 135.5 434.5L135.5 422.5 139.5 422.5C140.5 422.5 140.5 422 140.5 421.5 140.5 420.5 140.5 420.5 139.5 420.5z" fill="#3a2c60"/><path d="M154.5 420C154.5 420 154 420.5 153.5 420.5 153.5 421 153 421 153.5 421.5L153.5 427 145.5 427 145.5 421.5C145.5 421.5 145 421 145 421 145 421 145 420.5 145 420.5 144.5 420.5 144.5 420.5 144.5 420.5 144 420 144 420 144 420 143.5 420 143 420.5 143 420.5 142.5 421 142.5 421 142.5 421.5L142.5 434.5C142.5 435 142.5 435.5 143 435.5 143 436 143.5 436 144 436 144 436 144.5 436 145 435.5 145 435.5 145.5 435 145.5 434.5L145.5 429 153.5 429 153.5 434.5C153 435 153.5 435.5 153.5 435.5 154 436 154.5 436 154.5 436 155 436 155.5 436 155.5 435.5 156 435.5 156 435 156 434.5L156 421.5C156 421 156 421 155.5 420.5 155.5 420.5 155 420 154.5 420z" fill="#3a2c60"/><path d="M170.5 421C169 420.5 168 420 166.5 420 165 420 163.5 420.5 162.5 421 161.5 421.5 160.5 422.5 160 424 159 425 159 426.5 159 428 159 429.5 159 431 160 432.5 160.5 433.5 161.5 434.5 162.5 435 163.5 435.5 165 436 166.5 436 168 436 169 435.5 170.5 435 171.5 434.5 172.5 433.5 173 432.5 173.5 431 174 429.5 174 428 174 426.5 173.5 425 173 424 172.5 422.5 171.5 421.5 170.5 421zM170 432.5C169.5 432.5 169.5 432.5 169 433 169 433 168.5 433.5 168 433.5 168 433.5 167.5 433.5 167.5 433.5 167 434 166.5 434 166.5 434 166 434 166 434 165.5 433.5 165 433.5 165 433.5 164.5 433.5 164.5 433.5 164 433 163.5 433 163.5 432.5 163 432.5 163 432.5 162.5 431.5 162.5 431 162 430.5 162 429.5 162 429 162 428 162 427.5 162 426.5 162 426 162.5 425 162.5 424.5 163 424 163 423.5 163.5 423.5 163.5 423 164 423 164.5 423 164.5 422.5 165 422.5 165 422.5 165.5 422.5 166 422.5 166 422.5 166.5 422.5 166.5 422.5 167 422.5 167.5 422.5 167.5 422.5 168 422.5 168 422.5 168.5 423 169 423 169 423 169.5 423.5 169.5 423.5 170 424 170 424.5 170.5 425 170.5 426 171 426.5 171 427.5 171 428 171 429 171 429.5 170.5 430.5 170.5 431 170 431.5 170 432.5z" fill="#3a2c60" fill-rule="evenodd"/><path d="M188.5 420C188 420 188 420.5 187.5 420.5 187.5 421 187 421 187 421.5L187 431 179 420.5C179 420.5 178.5 420 178 420 177.5 420 177.5 420.5 177 420.5 177 421 176.5 421 176.5 421.5L176.5 434.5C176.5 435 177 435.5 177 435.5 177.5 436 177.5 436 178 436 178.5 436 178.5 436 179 435.5 179.5 435.5 179.5 435 179.5 434.5L179.5 425 187.5 435.5C187.5 435.5 187.5 436 188 436 188 436 188.5 436 188.5 436 188.5 436 189 436 189 436 189 436 189.5 435.5 189.5 435.5 190 435.5 190 435 190 434.5L190 421.5C190 421 190 421 189.5 420.5 189.5 420.5 189 420 188.5 420z" fill="#3a2c60"/><path d="M205.5 330L165 289.5C164.5 289.5 164.5 289 164 289L88.5 289C87.5 289 87 289 86.5 289.5 86 289.5 85.5 290 85 290.5 84.5 291 84.5 291.5 84 292 84 292.5 84 293 84 293.5L84 318.5C84 319 84 319 84 319.5 84 319.5 84 319.5 84.5 319.5 84.5 320 84.5 320 85 320 85 320 85 320 85.5 320 85.5 320 85.5 320 86 320 86 320 86 320 86.5 319.5 86.5 319.5 86.5 319.5 86.5 319.5 87 319 87 319 87 318.5L87 293.5C87 293.5 87 293 87 293 87 293 87 292.5 87 292.5 87.5 292.5 87.5 292.5 87.5 292 88 292 88 292 88.5 292L162.5 292 162.5 328C162.5 329 162.5 329.5 163 330 163 330.5 163.5 331 164 331.5 164 331.5 164.5 332 165 332 165.5 332.5 166.5 332.5 167 332.5L203 332.5 203 409.5 87 409.5 87 345.5C87 345.5 87 345 86.5 345 86.5 344.5 86.5 344.5 86.5 344.5 86 344.5 86 344 86 344 85.5 344 85.5 344 85.5 344 85 344 85 344 85 344 84.5 344 84.5 344.5 84.5 344.5 84 344.5 84 344.5 84 345 84 345 84 345.5 84 345.5L84 443C84 443.5 84 444 84 444.5 84.5 445 84.5 445.5 85 446 85.5 446.5 86 446.5 86.5 447 87 447 87.5 447.5 88.5 447.5L201.5 447.5C202 447.5 203 447 203.5 447 204 446.5 204.5 446.5 205 446 205 445.5 205.5 445 206 444.5 206 444 206 443.5 206 443L206 331C206 330.5 206 330.5 205.5 330zM165.5 328L165.5 294 201 329.5 167 329.5C166.5 329.5 166.5 329.5 166.5 329.5 166 329.5 166 329.5 166 329 165.5 329 165.5 329 165.5 328.5 165.5 328.5 165.5 328.5 165.5 328zM201.5 444.5L88.5 444.5C88 444.5 88 444.5 87.5 444 87.5 444 87.5 444 87 444 87 444 87 443.5 87 443.5 87 443 87 443 87 443L87 412.5 203 412.5 203 443C203 443 203 443 203 443.5 203 443.5 203 444 202.5 444 202.5 444 202.5 444 202 444 202 444.5 202 444.5 201.5 444.5L201.5 444.5z" fill="#3a2c60" fill-rule="evenodd"/><path d="M85.5 341C85.5 341 85.5 341 86 340.5 86 340.5 86 340.5 86.5 340.5 86.5 340 86.5 340 86.5 340 87 339.5 87 339.5 87 339.5L87 325.5C87 325 87 325 86.5 325 86.5 324.5 86.5 324.5 86.5 324.5 86 324 86 324 86 324 85.5 324 85.5 324 85.5 324 85 324 85 324 85 324 84.5 324 84.5 324 84.5 324.5 84 324.5 84 324.5 84 325 84 325 84 325 84 325.5L84 339.5C84 339.5 84 339.5 84 340 84 340 84 340 84.5 340.5 84.5 340.5 84.5 340.5 85 340.5 85 341 85 341 85.5 341z" fill="#3a2c60"/><path d="M153 329L137 329C136 329 135.5 329 134.5 329 134 329.5 133.5 329.5 132.5 330 132 330 131.5 330.5 131 331 130 331 129.5 331.5 129 332 128.5 332.5 128 333 128 334 127.5 334.5 127 335 127 335.5 126.5 336.5 126.5 337 126 337.5 126 338.5 126 339 126 339.5L126 347 118.5 347C118 347 117 347 116.5 347.5 116 347.5 115 347.5 114.5 348 114 348 113 348.5 112.5 349 112 349.5 111.5 350 111 350.5 110.5 351 110 351.5 109.5 352 109 352.5 109 353 108.5 353.5 108.5 354.5 108 355 108 356 108 356.5 108 357 108 358L108 374C108 375 108 375.5 108 376.5 108 377 108.5 377.5 108.5 378.5 109 379 109 379.5 109.5 380 110 380.5 110.5 381.5 111 382 111.5 382.5 112 382.5 112.5 383 113 383.5 114 384 114.5 384 115 384.5 116 384.5 116.5 384.5 117 385 118 385 118.5 385L126 385 126 392.5C126 393 126 393.5 126 394.5 126.5 395 126.5 396 127 396.5 127 397 127.5 397.5 128 398.5 128 399 128.5 399.5 129 400 129.5 400.5 130 401 131 401 131.5 401.5 132 402 132.5 402 133.5 402.5 134 402.5 134.5 403 135.5 403 136 403 137 403L153 403C154 403 154.5 403 155.5 403 156 402.5 156.5 402.5 157.5 402 158 402 158.5 401.5 159 401 159.5 401 160.5 400.5 161 400 161.5 399.5 161.5 399 162 398.5 162.5 397.5 163 397 163 396.5 163.5 396 163.5 395 163.5 394.5 164 393.5 164 393 164 392.5L164 385 171.5 385C172 385 173 385 173.5 384.5 174 384.5 175 384.5 175.5 384 176 384 176.5 383.5 177.5 383 178 382.5 178.5 382.5 179 382 179.5 381.5 180 380.5 180.5 380 180.5 379.5 181 379 181.5 378.5 181.5 377.5 182 377 182 376.5 182 375.5 182 375 182 374L182 358C182 357 182 356.5 182 356 182 355 181.5 354.5 181.5 353.5 181 353 180.5 352.5 180.5 352 180 351.5 179.5 351 179 350.5 178.5 350 178 349.5 177.5 349 176.5 348.5 176 348 175.5 348 175 347.5 174 347.5 173.5 347.5 173 347 172 347 171.5 347L164 347 164 339.5C164 339 164 338.5 163.5 337.5 163.5 337 163.5 336.5 163 335.5 163 335 162.5 334.5 162 334 161.5 333 161.5 332.5 161 332 160.5 331.5 159.5 331 159 331 158.5 330.5 158 330 157.5 330 156.5 329.5 156 329.5 155.5 329 154.5 329 154 329 153 329zM118.5 382C118 382 117.5 382 117 382 116.5 381.5 116 381.5 115.5 381.5 115 381 114.5 381 114 380.5 114 380.5 113.5 380 113 379.5 112.5 379.5 112.5 379 112 378.5 112 378 111.5 377.5 111.5 377 111 376.5 111 376 111 375.5 111 375 111 374.5 111 374L111 358C111 357.5 111 357 111 356.5 111 356 111 355.5 111.5 355 111.5 354.5 112 354 112 353.5 112.5 353 112.5 352.5 113 352.5 113.5 352 114 351.5 114 351.5 114.5 351 115 351 115.5 350.5 116 350.5 116.5 350.5 117 350 117.5 350 118 350 118.5 350L142.5 350C143 350 143 350 143 350 143.5 350 143.5 350 143.5 349.5 144 349.5 144 349.5 144 349 144 349 144 349 144 348.5 144 348.5 144 348 144 348 144 348 144 347.5 143.5 347.5 143.5 347.5 143.5 347.5 143 347 143 347 143 347 142.5 347L129 347 129 339.5C129 339 129 338.5 129 338 129 337.5 129.5 337 129.5 336.5 129.5 336.5 130 336 130.5 335.5 130.5 335 131 334.5 131 334 131.5 334 132 333.5 132.5 333.5 133 333 133.5 332.5 134 332.5 134.5 332.5 134.5 332 135.5 332 136 332 136.5 332 137 332L153 332C153.5 332 154 332 154.5 332 155 332 155.5 332.5 156 332.5 156.5 332.5 157 333 157.5 333.5 158 333.5 158.5 334 158.5 334 159 334.5 159.5 335 159.5 335.5 160 336 160 336.5 160.5 336.5 160.5 337 160.5 337.5 161 338 161 338.5 161 339 161 339.5L161 356C161 356.5 161 357 161 357.5 160.5 358 160.5 358.5 160.5 359 160 359.5 160 360 159.5 360.5 159.5 361 159 361 158.5 361.5 158.5 362 158 362.5 157.5 362.5 157 363 156.5 363 156 363.5 155.5 363.5 155 363.5 154.5 363.5 154 364 153.5 364 153 364L137 364C136 364 135.5 364 134.5 364 134 364 133.5 364.5 132.5 364.5 132 365 131.5 365.5 131 365.5 130 366 129.5 366.5 129 367 128.5 367.5 128 368 128 368.5 127.5 369.5 127 370 127 370.5 126.5 371 126.5 372 126 372.5 126 373 126 374 126 374.5L126 382 118.5 382zM171.5 350C172 350 172.5 350 173 350 173.5 350.5 174 350.5 174.5 350.5 175 351 175.5 351 175.5 351.5 176 351.5 176.5 352 177 352.5 177 352.5 177.5 353 178 353.5 178 354 178.5 354.5 178.5 355 179 355.5 179 356 179 356.5 179 357 179 357.5 179 358L179 374C179 374.5 179 375 179 375.5 179 376 179 376.5 178.5 377 178.5 377.5 178 378 178 378.5 177.5 379 177 379.5 177 379.5 176.5 380 176 380.5 175.5 380.5 175.5 381 175 381 174.5 381.5 174 381.5 173.5 381.5 173 382 172.5 382 172 382 171.5 382L147.5 382C147 382 147 382 147 382 146.5 382 146.5 382.5 146.5 382.5 146 382.5 146 382.5 146 383 146 383 146 383.5 146 383.5 146 383.5 146 384 146 384 146 384 146 384.5 146.5 384.5 146.5 384.5 146.5 384.5 147 385 147 385 147 385 147.5 385L161 385 161 392.5C161 393 161 393.5 161 394 160.5 394.5 160.5 395 160.5 395.5 160 396 160 396 159.5 396.5 159.5 397 159 397.5 158.5 398 158.5 398 158 398.5 157.5 399 157 399 156.5 399.5 156 399.5 155.5 399.5 155 400 154.5 400 154 400 153.5 400 153 400L137 400C136.5 400 136 400 135.5 400 134.5 400 134.5 399.5 134 399.5 133.5 399.5 133 399 132.5 399 132 398.5 131.5 398 131 398 131 397.5 130.5 397 130.5 396.5 130 396 129.5 396 129.5 395.5 129.5 395 129 394.5 129 394 129 393.5 129 393 129 392.5L129 374.5C129 374 129 373.5 129 373 129 372.5 129.5 372 129.5 371.5 130 371 130 370.5 130.5 370.5 130.5 370 131 369.5 131.5 369 131.5 369 132 368.5 132.5 368 133 368 133.5 367.5 134 367.5 134.5 367 134.5 367 135.5 367 136 367 136.5 367 137 367L153 367C154 367 154.5 367 155.5 366.5 156 366.5 156.5 366.5 157.5 366 158 365.5 158.5 365.5 159 365 159.5 364.5 160.5 364 161 363.5 161.5 363 161.5 362.5 162 362 162.5 361.5 163 361 163 360 163.5 359.5 163.5 359 163.5 358 164 357.5 164 357 164 356L164 350 171.5 350z" fill="#3a2c60" fill-rule="evenodd"/><g class="tx"><text x="50" y="37.5" font-size="36" textLength="92" lengthAdjust="spacingAndGlyphs">“사과”</text><text x="178" y="37.5" font-size="36" textLength="59" lengthAdjust="spacingAndGlyphs">“배”</text></g><g class="tx"><text x="36" y="668.5" font-size="36" textLength="119" lengthAdjust="spacingAndGlyphs">“apple”</text><text x="156" y="668.5" font-size="36" textLength="103" lengthAdjust="spacingAndGlyphs">“pear”</text></g></svg></figure></div><div><div class="cell"><pre>d={"사과":"apple",
+   "배":"pear",
+   "귤":"mandarin",
+   }
+print(d["사과"])
+print(d["배"])</pre><pre class="out">apple
+pear</pre></div></div></div></div></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">특징</p><div class="cols" style="--c:42fr 58fr"><div><ul><li>선언</li></ul><div class="card y"><p>{} 를 기호로 사용</p><p>key:value 형태로 나열</p><p>, 로 구분</p></div><figure><svg viewBox="0 0 465 161" style="--w:232" role="img" aria-label="그림: Dictionary"><rect x="-6" y="0" width="169" height="159" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="6" y="29" font-size="24" textLength="87" lengthAdjust="spacingAndGlyphs">d = {}</text><text x="6" y="69" font-size="24" textLength="145" lengthAdjust="spacingAndGlyphs">d['a'] = 1</text><text x="6" y="107" font-size="24" textLength="145" lengthAdjust="spacingAndGlyphs">d['b'] = 2</text><text x="6" y="148" font-size="24" textLength="14" lengthAdjust="spacingAndGlyphs">d</text></g><g class="tx m"><text x="228.5" y="147.5" font-size="24" textLength="230" lengthAdjust="spacingAndGlyphs">{'a': 1, 'b': 2}</text></g><path d="M40 133.5L182.5 139.5" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M184 135L189.5 139.5 183.5 144 184 135z" fill="#4f4f4f"/><path d="M184 135L189.5 139.5 183.5 144 184 135z" fill="none" stroke="#4f4f4f" stroke-width="3"/></svg></figure><div class="cols" style="--c:19fr 26fr 55fr"><div><div class="cell"><pre>d = {}
+type(d)</pre><pre class="out">dict</pre></div></div><div><div class="cell"><pre>d = dict()
+type(d)</pre><pre class="out">dict</pre></div></div><div><div class="cell"><pre>{'a' : 1, 'a' : 2}</pre><pre class="out">{'a': 2}</pre></div><p><i class="g"># 같은 건 마지막 거로</i></p></div></div><div class="card y"><p>키가 중복되면 덮어쓰기</p></div></div><div><ul><li>함수로 선언 vs {}로 선언</li></ul><div class="cell"><pre style="--n:52">d = dict(alice=5, bob=20, tony=10)    <i>#dict()함수이용</i>
+d = {"alice":5,"bob":20, "tony":10}  <i>#{}기호 이용</i>
+print(d)</pre><pre class="out">{'alice': 5, 'bob': 20, 'tony': 10}</pre></div><ul><li>타입캐스트 : key, value 짝만 맞으면 set, list 다 가능</li></ul><div class="cols" style="--c:67fr 33fr"><div><pre style="--n:46">name_ages1 = dict([['alice', 5], ['Bob', 13]])
+name_ages2 = dict([('alice', 5), ('Bob', 13)])
+name_ages3 = dict((('alice', 5), ('Bob', 13)))
+name_ages4 = dict((['alice', 5], ['Bob', 13]))</pre></div><div><pre class="out">{'alice': 5, 'Bob': 13}
+{'alice': 5, 'Bob': 13}
+{'alice': 5, 'Bob': 13}
+{'alice': 5, 'Bob': 13}</pre></div></div></div></div></div></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p33">이전 쪽</a><a href="#p35">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">값 바꾸기 등</p><div class="cols" style="--c:52fr 48fr"><div><ul><li>값 바꾸기</li></ul><div class="cell"><pre style="--n:42">a = {'alice':[1,2,3], 'bob':20, 'tony':15}
+a['cm']=88
+print(a)
+a['alice']=0
+print(a)</pre><pre class="out" style="--n:53">{'alice': [1, 2, 3], 'bob': 20, 'tony': 15, 'cm': 88}
+{'alice': 0, 'bob': 20, 'tony': 15, 'cm': 88}</pre></div><div class="card y"><p>현재 없던 key:value가 들어오면 dict에 추가</p></div><div class="card y"><p>존재하는 key:value가 들어오면 dict update</p></div><ul><li>update<br>: key 있으면 update, 없으면 key-val 추가</li></ul><div class="cell"><pre style="--n:45">a = {'alice': [1,2,3], 'bob': 20, 'tony': 15}
+a.update({'bob': 99, 'kim': 30})
+a</pre><pre class="out" style="--n:54">{'alice': [1, 2, 3], 'bob': 99, 'kim': 30, 'tony': 15}</pre></div></div><div><ul><li>len(): __len__, str(): __str__</li></ul><div class="card y"><p>= 키 갯수</p></div><div class="cell"><pre>print(len(a))
+print(str(a), str(a)[0:3])</pre><pre class="out" style="--n:47">3
+{'alice': [1, 2, 3], 'bob': 20, 'tony': 15} {'a</pre></div><ul><li>fromkeys(): 여러 키값으로 딕셔너리 생성</li></ul><div class="cell"><pre style="--n:42"><i># fromkeys : iterable 키 값으로 사전 생성</i>
+dict.fromkeys(['one', 'two', 'three'], 10)</pre><pre class="out">{'one': 10, 'three': 10, 'two': 10}</pre></div></div></div></div></li>
+<li class="dk-slide" id="p35"><div class="dk-head"><a class="dk-no" href="#p35">35쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p34">이전 쪽</a><a href="#p36">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">key는 불변객체만 가능하다!</p><div class="cols" style="--c:15fr 85fr"><div><ul><li>key 자료형</li></ul></div><div><div class="cell"><pre>data = {}
+data[(1,2)] = {1,2}
+
+data[{1,2}] = (1,2)</pre><pre class="out" style="--n:77">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-37-d806c34c2b45&gt; in &lt;module&gt;()
+----&gt; 1 data[{1,2}] = (1,2)
+
+TypeError: unhashable type: 'set'  <i># key는 hashable = __hash__ = 불변객체! 왜??</i></pre></div></div></div><div class="cols" style="--c:24fr 76fr"><div><ul><li>value 자료형</li></ul></div><div><div class="cell"><pre style="--n:50">{1:2, '길동':False, True:[1,2]}  <i># 다양한 자료형 가능</i></pre><pre class="out">{1: [1, 2], '길동': False}</pre></div></div></div></div></li>
+<li class="dk-slide" id="p36"><div class="dk-head"><a class="dk-no" href="#p36">36쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p35">이전 쪽</a><a href="#p37">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">인덱스</p><ul><li>Index 접근 안됨. 순서가 없는 자료형</li></ul><div class="cols" style="--c:30fr 70fr"><div><pre>d = {'abc' : 1, 'def' : 2}</pre></div><div><div class="cell"><pre style="--n:43">d[0]  <i># 0이란 key는 없어서 KeyError 인 점 주목</i></pre><pre class="out" style="--n:75">KeyError                                  Traceback (most recent call last)
+&lt;ipython-input-16-123a9cc6df61&gt; in &lt;module&gt;()
+----&gt; 1 d[0]</pre></div></div></div><ul><li>키로는 접근 됨</li></ul><div class="cols" style="--c:13fr 33fr 54fr"><div><div class="cell"><pre>d['abc']</pre><pre class="out">1</pre></div></div><div><div class="cell"><pre>d['abc'] = 5
+d</pre><pre class="out">{'abc': 5, 'def': 2}</pre></div></div><div><div class="cell"><pre>d['ghi'] = 999
+d</pre><pre class="out">{'abc': 5, 'def': 2, 'ghi': 999}</pre></div><p><i class="g"># key 없으면 key-value 추가</i></p></div></div></div></li>
+<li class="dk-slide" id="p37"><div class="dk-head"><a class="dk-no" href="#p37">37쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p36">이전 쪽</a><a href="#p38">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">keys(), values(), items()</p><div class="cell"><pre style="--n:53">a = {'alice':[1,2,3], 'bob':20, 'tony':15}
+print(a.keys(), type(a.keys()), list(a.keys()))
+print(a.values(), type(a.values()), list(a.values()))
+print(a.items(), type(a.items()), list(a.items()))</pre><pre class="out" style="--n:132">dict_keys(['alice', 'bob', 'tony']) &lt;class 'dict_keys'&gt; ['alice', 'bob', 'tony']
+dict_values([[1, 2, 3], 20, 15]) &lt;class 'dict_values'&gt; [[1, 2, 3], 20, 15]
+dict_items([('alice', [1, 2, 3]), ('bob', 20), ('tony', 15)]) &lt;class 'dict_items'&gt; [('alice', [1, 2, 3]), ('bob', 20), ('tony', 15)]</pre></div><div class="cols" style="--c:47fr 53fr"><div><ul><li>Key, value 체크</li></ul></div><div><ul><li>반복문에서의 활용</li></ul></div></div><div class="cols" style="--c:36fr 12fr 19fr 33fr"><div><pre style="--n:45">a = {'alice': [1,2,3], 'bob': 20, 'tony': 15}</pre><div class="cols" style="--c:34fr 20fr 46fr"><div><div class="cell"><pre>'alice' in a</pre><pre class="out">True</pre></div></div><div><div class="cell"><pre>20 in a</pre><pre class="out">False</pre></div></div><div><div class="cell"><pre>20 in a.values()</pre><pre class="out">True</pre></div></div></div></div><div><div class="cell"><pre>for key in a:
+  print(key)</pre><pre class="out">alice
+bob
+tony</pre></div></div><div><div class="cell"><pre>for val in a.values():
+  print(val)</pre><pre class="out">[1, 2, 3]
+20
+15</pre></div></div><div><div class="cell"><pre>for key, val in a.items():
+  print(f'key = {key}, value = {val}')</pre><pre class="out">key = alice, value = [1, 2, 3]
+key = bob, value = 20
+key = tony, value = 15</pre></div></div></div><div class="cols" style="--c:66fr 34fr"><div><p><i class="g"># value로는 검색 안됨 -------하지만 요렇겐 되지</i></p></div><div><p><i class="g"># key, value 둘 다 반환</i></p></div></div></div></li>
+<li class="dk-slide" id="p38"><div class="dk-head"><a class="dk-no" href="#p38">38쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p37">이전 쪽</a><a href="#p39">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">메소드 1</p><div class="cols" style="--c:52fr 48fr"><div><ul><li>키를 가지고 삭제도 가능</li></ul><div class="cell"><pre style="--n:45">a = {'alice': [1,2,3], 'bob': 20, 'tony': 15}
+del a['alice']
+a</pre><pre class="out">{'bob': 20, 'tony': 15}</pre></div><ul><li>clear() : dict 초기화</li></ul><div class="cell"><pre>d = {'a': 1, 'b': 2}
+print(d.clear())</pre><pre class="out">None</pre></div></div><div><ul><li>pop(), popitem()</li></ul><pre>d = {1: 'apple', 2: 'banana', 3:'egg'}</pre><div class="cell"><pre>print(d.pop(1))
+print(d)</pre><pre class="out">apple
+{2: 'banana', 3: 'egg'}</pre></div><div class="cell"><pre>print(d.popitem())
+print(d)</pre><pre class="out">(3, 'egg')
+{1: 'apple', 2: 'banana'}</pre></div></div></div></div></li>
+<li class="dk-slide" id="p39"><div class="dk-head"><a class="dk-no" href="#p39">39쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p38">이전 쪽</a><a href="#p40">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">메소드 2</p><div class="cols" style="--c:50fr 50fr"><div><ul><li>get : key 있으면 value, 없으면 None</li></ul><div class="cell"><pre>d = {'a': 1, 'b': 2}
+print(d.get('a'))
+print(d.get('c'))
+print(d.get('c', '그런거 없어'))</pre><pre class="out">1
+None
+그런거 없어</pre></div><p><i class="g"># 두번째 인자 있으면 None 대신 반환</i></p><p>Setdefault() : 해당 키가 없을 경우, 새로운 키와 지정한 값을 딕셔너리에 넣어서 반환</p></div><div><ul><li>정렬</li></ul><pre>d = {'c': 2, 'a': 3, 'b': 1}</pre><div class="cell"><pre>sorted(d)</pre><pre class="out">['a', 'b', 'c']  <i># 그냥 쓰면 리스트로 반환</i></pre></div><div class="cell"><pre>sorted(d.items())</pre><pre class="out">[('a', 3), ('b', 1), ('c', 2)]</pre></div><div class="cols" style="--c:53fr 47fr"><div><pre>d = {'a': 1, 'b': 2}
+print(d.setdefault('c', 4))
+print(d)</pre></div><div><pre class="out">4
+{'a': 1, 'b': 2, 'c': 4}</pre></div></div></div></div></div></li>
+<li class="dk-slide" id="p40"><div class="dk-head"><a class="dk-no" href="#p40">40쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p39">이전 쪽</a><a href="#p41">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><ul><li>중복이 불가능한 collection 자료형</li><li>mutable(가변성) , key는 불변객체</li><li>key-value 구조</li><li>key 중복이 안됨</li></ul><pre style="--n:76">d = dict()              // 딕셔너리 선언
+d.keys()                // 딕셔너리의 키 목록
+d.values()              // 딕셔너리의 값 목록
+d.items()               // 딕셔너리의 key-value 튜플 목록
+d.clear()               // 딕셔너리의 모든 요소 삭제
+d.copy()                // 딕셔너리 복사
+d.fromkeys()            // seq, value 셋으로 딕셔너리 생성
+d.get(key, default=None) // 해당 키의 저장된 값 확인
+d.setdefault(key, default=None) // 해당 키의 저장된 값 확인(만약 값이 없으면 None)
+d.update(d2)            // 딕셔너리에 'd2'라는 딕셔러니를 추가
+len(d)                  // 딕셔너리 길이
+str(d)                  // 딕셔너리를 문자열로 변환</pre></div></li>
+<li class="dk-slide" id="p41"><div class="dk-head"><a class="dk-no" href="#p41">41쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p40">이전 쪽</a><a href="#p42">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">mutable한 객체의 복사</p><div class="cols" style="--c:54fr 46fr"><div><ul><li>Shallow copy (얕은 복사)<ul><li>인덱스, =, copy.copy(), list.copy()</li></ul></li></ul><div class="cell"><pre>d = {'a': [1,2,3], 'b': 2}
+shallow = copy.copy(d)
+
+shallow['a'][0] = '*'
+
+print(d, hex(id(d)))
+print(shallow, hex(id(shallow)))</pre><pre class="out" style="--n:41">{'a': ['*', 2, 3], 'b': 2} 0x7f925b72a6e0
+{'a': ['*', 2, 3], 'b': 2} 0x7f925b72a730</pre></div><p><i class="g"># 같은 메모리 주소를 참조한 것이지,</i></p><p><i class="g">객체를 복사한 것이 아님</i></p></div><div><ul><li>Deep copy (깊은 복사)<ul><li>copy.deepcopy()</li></ul></li></ul><div class="cell"><pre>import copy
+d = {'a': [1,2,3], 'b': 2}
+deep = copy.deepcopy(d)
+
+d['a'] = [4,5]
+d['b'] = 20
+
+print(d, hex(id(d)))
+print(deep, hex(id(deep)))</pre><pre class="out">{'a': [4, 5], 'b': 20} 0x7fa3b4c6e780
+{'a': [1, 2, 3], 'b': 2} 0x7fa3b4c6b730</pre></div></div></div></div></li>
+<li class="dk-slide" id="p42"><div class="dk-head"><a class="dk-no" href="#p42">42쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p41">이전 쪽</a><a href="#p43">다음 쪽</a></span></div><div class="rd"><h3><span>Dictionary</span></h3><p class="sub">키와 hash?!</p><div class="cols" style="--c:31fr 29fr 40fr"><div><ul><li>hash() 함수의 동작!</li></ul><div class="cell"><pre>print(hash(0))
+print(hash(0.0))
+print(hash(False))
+print(hash(""))
+print(hash(None))
+print(hash(tuple()))</pre><pre class="out">0
+0
+0
+0
+605712
+5740354900026072187</pre></div><div class="card y"><p>0,0.0, False, “”는 같은 hash값!</p></div><div class="card y"><p>None하고 tuple()은 따로 처리하네?</p></div></div><div><ul><li>같은 주소에 매칭?</li></ul><div class="cell"><pre>d={}
+d[0]=1
+print(d)
+d[0.0]=2
+print(d)
+d[False]=3
+print(d)
+d[""]=4
+print(d)
+d[None]=5
+d[tuple()]=6
+print(d)</pre><pre class="out">{0: 1}
+{0: 2}
+{0: 3}
+{0: 3, '': 4}
+{0: 3, '': 4, None: 5, (): 6}</pre></div><div class="card y"><p>“” ?????</p></div></div><div><ul><li>중복되는 키는 처음쓴걸 따라가는듯?</li></ul><div class="cell"><pre>d={}
+d[False]=1
+print(d)
+d[0.0]=2
+print(d)
+d[0]=3
+print(d)</pre><pre class="out">{False: 1}
+{False: 2}
+{False: 3}</pre></div><div class="card y"><p>먼저 등록된 키를 따라가네</p></div></div></div></div></li>
+<li class="dk-slide" id="p43"><div class="dk-head"><a class="dk-no" href="#p43">43쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p42">이전 쪽</a><a href="#p44">다음 쪽</a></span></div><div class="rd"><h3><span>빈칸 채우기</span></h3><p class="sub">Dictionary 예제</p><div class="cols" style="--c:24fr 76fr"><div><ul><li>Dictionary 선언</li><li>가변객체의 복사</li><li>Dictionary 메소드</li></ul></div><div><div class="card y"><div class="cols" style="--c:12fr 89fr 12fr"><div><p>(1)</p></div><div><div class="cell"><pre style="--n:47"><i># Tuple List로부터 dict 생성</i>
+ages = [('철수', 30), ('민수', 35), ('영희', 25)]
+mydict = dict(ages)
+mydict</pre><pre class="out"><mark>______________________________________</mark></pre></div></div><div><p>(3)</p></div></div><div class="cols" style="--c:12fr 40fr 55fr"><div><p>(2)</p></div><div><div class="cell"><pre>mydict = {'a': 1, 'b': 2}
+for i in mydict:
+  print(i, end = ' ')</pre><pre class="out"><mark>____</mark></pre></div></div><div><div class="cell"><pre>menuA = {'떡볶이': 500, '오뎅': 300}
+menuB = menuA
+menuA['떡볶이'] = 1000
+print(menuB)</pre><pre class="out"><mark>______________________________</mark></pre></div></div></div><div class="cols" style="--c:12fr 93fr"><div><p>(4)</p></div><div><div class="cell"><pre style="--n:43">scores = {'철수': 90, '민수': 85, '영희': 80}
+for name, score in scores.items():
+  print(f"{name}의 점수 : {score}점")</pre><pre class="out"><mark>________________________</mark>
+<mark>________________________</mark>
+<mark>________________________</mark></pre></div></div></div><div class="cols" style="--c:12fr 92fr"><div><p>(5)</p></div><div><div class="cell"><pre>d = {4 : 'a', 2 : 'b', 7 : 'c'}
+sorted(d)</pre><pre class="out"><mark>__________</mark></pre></div></div></div></div></div></div></div></li>
+<li class="dk-slide" id="p44"><div class="dk-head"><a class="dk-no" href="#p44">44쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p43">이전 쪽</a><a href="#p45">다음 쪽</a></span></div><div class="rd"><h3><span>OrderedDict?</span></h3><p class="sub">dictionary는 순서가 없다?</p><div class="cols" style="--c:24fr 41fr 35fr"><div><pre class="out">&gt;&gt;&gt; dic = {}
+&gt;&gt;&gt; dic['A'] = 1
+&gt;&gt;&gt; dic['B'] = 2
+&gt;&gt;&gt; dic['C'] = 3
+&gt;&gt;&gt; dic
+{'A': 1, 'C': 3, 'B': 2}
+&gt;&gt;&gt; for key, val in dic.items():
+...     print(key, val)
+
+A 1
+C 3
+B 2</pre><p>파이썬 3.6 이전</p><p>딕셔너리 순서가</p><p>마구잡이~</p></div><div><pre style="--n:43">&gt;&gt;&gt; from collections import OrderedDict
+&gt;&gt;&gt; ordered_dic = OrderedDict()
+&gt;&gt;&gt; ordered_dic['A'] = 1
+&gt;&gt;&gt; ordered_dic['B'] = 2
+&gt;&gt;&gt; ordered_dic['C'] = 3
+&gt;&gt;&gt; ordered_dic
+OrderedDict([('A', 1), ('B', 2), ('C', 3)])
+&gt;&gt;&gt; for key, val in ordered_dic.items():
+...     print(key, val)
+...
+A 1
+B 2
+C 3
+&gt;&gt;&gt; isinstance(ordered_dic, dict)
+True</pre><p>그럴때 collections의 다양한 자료형 중 OrderedDict가 순서를 가진 딕셔너리~</p></div><div><div class="cell"><pre>d = {}
+d["A"]=1
+d["B"]=2
+d["C"]=3
+for k,v in d.items():
+    print(k,v)</pre><pre class="out">A 1
+B 2
+C 3</pre></div><p>지금은?</p><p>순서가 지켜지지롱</p></div></div></div></li>
+<li class="dk-slide" id="p45"><div class="dk-head"><a class="dk-no" href="#p45">45쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p44">이전 쪽</a><a href="#p46">다음 쪽</a></span></div><div class="rd"><h3><span>OrderedDict는 왜 남아있지?</span></h3><p class="sub">dictionary의 대소비교는 이상하다</p><div class="cell"><pre><i># 그럼 orderedDict는 필요없나?</i>
+d1 = {'A': 1, 'B': 2, 'C': 3}
+d2 = {'A': 1, 'C': 3, 'B': 2}
+print(d1 == d2)</pre><pre class="out">True</pre><pre style="--n:50">from collections import OrderedDict
+ordered_d1 = OrderedDict({'A': 1, 'B': 2, 'C': 3})
+ordered_d2 = OrderedDict({'A': 1, 'C': 3, 'B': 2})
+print(ordered_d1 == ordered_d2)</pre><pre class="out">False</pre></div><div class="card y"><p>키:값이 같다면 순서를 무시해도 같다고 표출</p></div><div class="card y"><p>같음을 비교할때 순서 또한 중요하다면</p><p>OrderedDict</p></div></div></li>
+<li class="dk-slide" id="p46"><div class="dk-head"><a class="dk-no" href="#p46">46쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p45">이전 쪽</a><a href="#p47">다음 쪽</a></span></div><div class="rd"><h3><span>setdefault vs defaultdict</span></h3><div class="cols" style="--c:46fr 54fr"><div><pre>def count_letters(word):
+    counter = {}
+    for letter in word:
+        counter.setdefault(letter, 0)
+        counter[letter] += 1
+    return counter</pre><pre style="--n:50">count_letters("banana") <i># {'b': 1, 'a': 3, 'n': 2}</i></pre><p>dict.setdefault(new_key, default_value) if new_key in dict:</p><p style="padding-left:1em">dict[new_key] = default_value</p></div><div><p>매번 setdefault를 하는것도 불편한데.. &gt; defaultdict</p><div class="cell"><pre>from collections import defaultdict
+
+def count_letters(word):
+    counter = defaultdict(int)
+    for letter in word:
+        counter[letter] += 1
+    return counter
+
+count_letters('apple')</pre><pre class="out" style="--n:50">defaultdict(int, {'a': 1, 'p': 2, 'l': 1, 'e': 1})</pre><pre>help(defaultdict)</pre><pre class="out" style="--n:77">Help on class defaultdict in module collections:
+
+class defaultdict(builtins.dict)
+ |  defaultdict(default_factory=None, /, [...]) --&gt; dict with default factory
+ |
+ |  The default factory is called without arguments to produce
+ |  a new value when a key is not present, in __getitem__ only.
+ |  A defaultdict compares equal to a dict with the same items.
+ |  All remaining arguments are treated the same as if they were
+ |  passed to the dict constructor, including keyword arguments.</pre></div></div></div></div></li>
+<li class="dk-slide" id="p47"><div class="dk-head"><a class="dk-no" href="#p47">47쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p46">이전 쪽</a><a href="#p48">다음 쪽</a></span></div><div class="rd"><p class="t1"><b>Set</b></p><p class="t2"><i class="g">집합!</i></p><p class="t2"><i class="g">중복원소는 허용되지 않는다.</i></p></div></li>
+<li class="dk-slide" id="p48"><div class="dk-head"><a class="dk-no" href="#p48">48쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p47">이전 쪽</a><a href="#p49">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">특징</p><div class="cols" style="--c:57fr 43fr"><div><ul><li>선언</li></ul><div class="cols" style="--c:58fr 42fr"><div><div class="cell"><pre>s1 = set([1,2,3])
+s1</pre><pre class="out">{1, 2, 3}</pre></div></div><div><div class="cell"><pre>s4 = {1,2,3}
+s4</pre><pre class="out">{1, 2, 3}</pre></div></div></div><figure><svg viewBox="0 0 792 362" style="--w:396" role="img" aria-label="그림: Set"><rect x="-1.5" y="206" width="376" height="84.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="10.5" y="234.5" font-size="23" textLength="352" lengthAdjust="spacingAndGlyphs">s3t = {1,1,1,1,1,1,1,1,1}</text><text x="10.5" y="279.5" font-size="23" textLength="42" lengthAdjust="spacingAndGlyphs">s3t</text></g><g class="tx m"><text x="6" y="348.5" font-size="24" textLength="42" lengthAdjust="spacingAndGlyphs">{1}</text></g><rect x="494.5" y="1" width="264.5" height="82.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="506.5" y="29" font-size="24" textLength="241" lengthAdjust="spacingAndGlyphs">s3 = set("Hello")</text><text x="506.5" y="72" font-size="24" textLength="28" lengthAdjust="spacingAndGlyphs">s3</text></g><g class="tx m"><text x="502.5" y="138" font-size="24" textLength="283" lengthAdjust="spacingAndGlyphs">{'H', 'e', 'l', 'o'}</text></g><rect x="-1.5" y="0" width="279" height="82.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="10.5" y="28.5" font-size="24" textLength="255" lengthAdjust="spacingAndGlyphs">s2 = set("Jaehun")</text><text x="10.5" y="71.5" font-size="24" textLength="28" lengthAdjust="spacingAndGlyphs">s2</text></g><g class="tx m"><text x="7" y="138" font-size="24" textLength="425" lengthAdjust="spacingAndGlyphs">{'J', 'a', 'e', 'h', 'n', 'u'}</text></g><path d="M502.5 292L338.5 298" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M337.5 302.5L331 298 337 293.5 337.5 302.5z" fill="#4f4f4f"/><path d="M337.5 302.5L331 298 337 293.5 337.5 302.5z" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M642.5 228L648 172" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M643.5 170L648.5 164.5 652.5 171 643.5 170z" fill="#4f4f4f"/><path d="M643.5 170L648.5 164.5 652.5 171 643.5 170z" fill="none" stroke="#4f4f4f" stroke-width="3"/><g class="tx"><text x="525" y="283" font-size="36" textLength="239" lengthAdjust="spacingAndGlyphs" fill="#808080"># 중복된 원소는</text></g><g class="tx"><text x="574.5" y="326" font-size="36" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#808080">삭제된다.</text></g></svg></figure></div><div><ul><li>선언 시 주의할 점</li></ul><figure><svg viewBox="0 0 581 156" style="--w:290" role="img" aria-label="그림: Set"><rect x="-6" y="0" width="250.5" height="153" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="6" y="28.5" font-size="24" textLength="227" lengthAdjust="spacingAndGlyphs">s5 = {1,2,3,4,5}</text><text x="6" y="67" font-size="24" textLength="99" lengthAdjust="spacingAndGlyphs">s6 = {}</text><text x="6" y="106" font-size="24" textLength="212" lengthAdjust="spacingAndGlyphs">print(type(s5))</text><text x="6" y="142" font-size="24" textLength="212" lengthAdjust="spacingAndGlyphs">print(type(s6))</text></g><g class="tx m"><text x="375.5" y="109" font-size="24" textLength="185" lengthAdjust="spacingAndGlyphs">&lt;class 'set'&gt;</text><text x="375.5" y="143" font-size="24" textLength="199" lengthAdjust="spacingAndGlyphs">&lt;class 'dict'&gt;</text></g><path d="M227 91L361 96.5" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M363 92L368.5 97 362.5 101 363 92z" fill="#4f4f4f"/><path d="M363 92L368.5 97 362.5 101 363 92z" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M227 128.5L361 134" fill="none" stroke="#4f4f4f" stroke-width="3"/><path d="M363 129.5L368.5 134.5 362.5 138.5 363 129.5z" fill="#4f4f4f"/><path d="M363 129.5L368.5 134.5 362.5 138.5 363 129.5z" fill="none" stroke="#4f4f4f" stroke-width="3"/></svg></figure><p><i class="g"># 빈 대괄호는 dictionary로 정의된다.</i></p><p><i class="g"># 원소가 있는 대괄호는 set!</i></p></div></div></div></li>
+<li class="dk-slide" id="p49"><div class="dk-head"><a class="dk-no" href="#p49">49쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p48">이전 쪽</a><a href="#p50">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">특징</p><div class="cols" style="--c:51fr 49fr"><div><ul><li>선언 시 주의할 점</li></ul><div class="cell"><pre>s = {"1",3,5,[1,3]}</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-16-d63171d7910a&gt; in &lt;module&gt;()
+----&gt; 1 s = {"1",3,5,[1,3]}
+
+TypeError: unhashable type: 'list'</pre></div><div class="cell"><pre>s = {"1",3,5,{1,3}}</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-17-2d67e0058e83&gt; in &lt;module&gt;()
+----&gt; 1 s = {"1",3,5,{1,3}}
+
+TypeError: unhashable type: 'set'</pre></div></div><div><div class="cell"><pre>s = {"1",3,5,{1:1,2:3}}</pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-18-2f07ac5b843e&gt; in &lt;module&gt;()
+----&gt; 1 s = {"1",3,5,{1:1,2:3}}
+
+TypeError: unhashable type: 'dict'</pre></div><p><i class="g"># set은 원소로 불변객체만 받는다.</i></p><p><i class="g">(Immutable)</i></p></div></div></div></li>
+<li class="dk-slide" id="p50"><div class="dk-head"><a class="dk-no" href="#p50">50쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p49">이전 쪽</a><a href="#p51">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">인덱스</p><ul><li>Index 접근 안됨. 순서가 없는 자료형</li></ul><div class="cols" style="--c:41fr 59fr"><div><pre>s7 = {1,2,'e','d','a','g','t',5,9}</pre><div class="cell"><pre>print(s7)</pre><pre class="out">{1, 2, 5, 'd', 't', 9, 'e', 'g', 'a'}</pre></div></div><div><div class="cell"><pre style="--n:41">s7[4]  <i># Dict랑은 다르게 TypeError인 점 주목</i></pre><pre class="out" style="--n:75">TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-20-dbcec6eeef67&gt; in &lt;module&gt;()
+ ---&gt; 1 s7[4]
+
+TypeError: 'set' object is not subscriptable</pre></div></div></div><ul><li>Index 접근 시 리스트나 튜플로 변환하여 접근.</li></ul><div class="cols" style="--c:51fr 49fr"><div><div class="cell"><pre>s7_t = tuple(s7)
+print(s7_t[4])</pre><pre class="out">t</pre></div><p><i class="g"># key가 없어서 key로도 접근 불가</i></p><div class="cell"><pre>s7_l = list(s7)
+print(s7_l[4])</pre><pre class="out">t</pre></div></div><div><p class="huge">“이렇게 불편한 친구를</p><p class="huge"><i class="r"><b>왜</b></i> <b>만들었나요</b>?”</p></div></div></div></li>
+<li class="dk-slide" id="p51"><div class="dk-head"><a class="dk-no" href="#p51">51쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p50">이전 쪽</a><a href="#p52">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">“집합”적인 메소드</p><div class="cols" style="--c:41fr 59fr"><div><pre>s_et = {1,2,3,4,5,6}
+se_t = {4,5,6,7,8,9}</pre><p>교집합 : &amp; or .intersection()</p><div class="cols" style="--c:33fr 67fr"><div><div class="cell"><pre>s_et &amp; se_t</pre><pre class="out">{4, 5, 6}</pre></div></div><div><div class="cell"><pre>s_et.intersection(se_t)</pre><pre class="out">{4, 5, 6}</pre></div></div></div><p>합집합 : | or .union()</p><div class="cell"><pre>s_et | se_t</pre><pre class="out">{1, 2, 3, 4, 5, 6, 7, 8, 9}</pre></div><p>/</p><pre>s_et.union(se_t)</pre></div><div><p>차집합 : - or .difference()</p><div class="cols" style="--c:35fr 65fr"><div><div class="cell"><pre>s_et - se_t</pre><pre class="out">{1, 2, 3}</pre><pre>se_t - s_et</pre><pre class="out">{7, 8, 9}</pre></div></div><div><div class="cell"><pre>s_et.difference(se_t)</pre><pre class="out">{1, 2, 3}</pre><pre>se_t.difference(s_et)</pre><pre class="out">{7, 8, 9}</pre></div></div></div><p>대칭 차집합 (합집합 – 교집합) : ^ or.symmetric_difference()</p><div class="cols" style="--c:63fr 37fr"><div><div class="cell"><pre>s_et.symmetric_difference(se_t)</pre><pre class="out">{1, 2, 3, 7, 8, 9}</pre></div></div><div><div class="cell"><pre>s_et ^ se_t</pre><pre class="out">{1, 2, 3, 7, 8, 9}</pre></div></div></div></div></div></div></li>
+<li class="dk-slide" id="p52"><div class="dk-head"><a class="dk-no" href="#p52">52쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p51">이전 쪽</a><a href="#p53">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">“집합”적인 메소드</p><div class="cols" style="--c:68fr 32fr"><div><div class="cols" style="--c:62fr 38fr"><div><ul><li>공통 원소를 갖지 않는가?</li></ul></div><div><ul><li>부분집합인가?</li></ul></div></div><div class="cols" style="--c:54fr 46fr"><div><div class="cell"><pre>{1, 2, 3, 4}.isdisjoint({3, 4, 5, 6})</pre><pre class="out">False</pre><pre>{1, 2, 3, 4}.isdisjoint({7, 8, 9})</pre><pre class="out">True</pre></div></div><div><div class="cell"><pre>{3, 4}.issubset({2, 3, 4, 5})</pre><pre class="out">True</pre><pre>{1, 4, 7}.issubset({2, 3, 4, 5})</pre><pre class="out">False</pre></div></div></div><p># is로 시작하는 함수는 True 또는 False를 리턴한다</p></div><div><ul><li>확대집합인가?</li></ul><div class="cell"><pre>{2, 3, 4, 5}.issuperset({3, 4})</pre><pre class="out">True</pre><pre>{2, 3, 4, 5}.issuperset({1, 4, 7})</pre><pre class="out">False</pre></div></div></div></div></li>
+<li class="dk-slide" id="p53"><div class="dk-head"><a class="dk-no" href="#p53">53쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p52">이전 쪽</a><a href="#p54">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">기타 메소드</p><div class="cols" style="--c:36fr 64fr"><div><pre>s  = {1, 2, 3, 4, 5, 6, 7}</pre><ul><li>새로운 값 추가(중복 값은 무시)</li></ul><div class="cell"><pre>s.add(10)
+s</pre><pre class="out">{1, 2, 3, 4, 5, 6, 7, 10}</pre></div><ul><li>임의의 값을 리턴하고 삭제</li></ul><div class="cell"><pre>print(s.pop())
+print(s)</pre><pre class="out">1
+{2, 3, 4, 5, 6, 7}</pre></div></div><div><div class="cols" style="--c:39fr 61fr"><div><ul><li>값 삭제</li></ul></div><div><div class="cell"><pre>s.discard(4)
+s</pre><pre class="out">{1, 2, 3, 5, 6, 7}</pre><pre>s.discard(100)
+s</pre><pre class="out">{1, 2, 3, 5, 6, 7}</pre></div></div></div><div class="cell"><pre>s.remove(7)
+s</pre><pre class="out">{1, 2, 3, 4, 5, 6}</pre><pre>s.remove(100)
+s</pre><pre class="out" style="--n:75">KeyError                                  Traceback (most recent call last)
+&lt;ipython-input-25-3f9aa703733d&gt; in &lt;module&gt;()
+----&gt; 1 s.remove(100)
+      2 s
+
+KeyError: 100</pre></div></div></div></div></li>
+<li class="dk-slide" id="p54"><div class="dk-head"><a class="dk-no" href="#p54">54쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p53">이전 쪽</a><a href="#p55">다음 쪽</a></span></div><div class="rd"><h3><span>Set</span></h3><p class="sub">정리</p><ul><li>요소의 중복이 불가능한 내장모듈 collection 자료형</li><li>mutable(가변성)</li><li>Not iterable</li><li>중복제거, 교집합, 합집합, 차집합 등의 수학적인 계산이 가능</li><li>add(), update(), remove() 메소드를 활용하여 요소 추가/삭제 가능</li></ul><pre style="--n:49">s1 = {1, 2, 3, 4, 5}            // s1셋 선언
+s2 = {3, 5, 7, 9}                // s2셋 선언
+s = set([1,2,2,3,3,3,4,4,4,4]) // 셋으로 변환
+s.add(5)                       // 요소 추가
+s.update([6,7,8])              // 여러개 요소 추가
+s.remove(8)                    // 요소 삭제
+s1|s2                          // s1 s2 합집합
+s1&amp;s2                          // s1 s2 교집합
+s1-s2                          // s1 s2 차집합
+s1^s2                          // s1 s2 대칭 차집합</pre></div></li>
+<li class="dk-slide" id="p55"><div class="dk-head"><a class="dk-no" href="#p55">55쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p54">이전 쪽</a><a href="#p56">다음 쪽</a></span></div><div class="rd"><h3><span>Set 예제</span></h3><div class="cols" style="--c:24fr 24fr 24fr 27fr"><div><div class="cell"><pre>s1 = {1, 2, 3, 4, 5}
+s2 = {4, 5, 6, 7, 8}
+
+<i># 합집합을 만들어서 리턴</i>
+s1.union(s2)</pre><pre class="out">{1, 2, 3, 4, 5, 6, 7, 8}</pre><pre><i># 합집합을 만들어서 원본 데이터 갱신</i>
+s1.update(s2)
+s1</pre><pre class="out">{1, 2, 3, 4, 5, 6, 7, 8}</pre></div></div><div><div class="cell"><pre>s1 = {1, 2, 3, 4, 5}
+s2 = {4, 5, 6, 7, 8}
+
+<i># 차집합을 만들어 리턴</i>
+print(s1.difference(s2))
+print(s1)</pre><pre class="out">{1, 2, 3}
+{1, 2, 3, 4, 5}</pre><pre><i># 차집합을 만들어 원본 데이터를 갱신</i>
+s1.difference_update(s2)
+s1</pre><pre class="out">{1, 2, 3}</pre></div></div><div><div class="cell"><pre>s1 = {1, 2, 3, 4, 5}
+s2 = {4, 5, 6, 7, 8}
+
+<i># 교집합을 만들어 리턴</i>
+print(s1.intersection(s2))
+print(s1)</pre><pre class="out">{4, 5}
+{1, 2, 3, 4, 5}</pre><pre><i># 교집합을 만들어 원본 데이터를 갱신</i>
+s1.intersection_update(s2)
+s1</pre><pre class="out">{4, 5}</pre></div></div><div><div class="cell"><pre>s1 = {1, 2, 3, 4, 5}
+s2 = {4, 5, 6, 7, 8}
+
+<i># 대칭차를 만들어 리턴</i>
+print(s1.symmetric_difference(s2))
+print(s1)</pre><pre class="out">{1, 2, 3, 6, 7, 8}
+{1, 2, 3, 4, 5}</pre><pre><i># 대칭차를 만들어 원본 데이터를 갱신</i>
+s1.symmetric_difference_update(s2)
+s1</pre><pre class="out">{1, 2, 3, 6, 7, 8}</pre></div></div></div></div></li>
+<li class="dk-slide" id="p56"><div class="dk-head"><a class="dk-no" href="#p56">56쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p55">이전 쪽</a><a href="#p57">다음 쪽</a></span></div><div class="rd"><h3><span>Set 예제</span></h3><div class="cols" style="--c:34fr 29fr 21fr 16fr"><div><div class="cell"><pre><i># 리스트에서 중복값 제거하기</i>
+a = [1, 1, 2, 3, 3, 3, 4, 5]
+a = list(set(a))
+print(a)</pre><pre class="out">[1, 2, 3, 4, 5]</pre></div><div class="cell"><pre><i># 튜플에서 중복값 제거하기</i>
+a = (1, 1, 2, 3, 3, 3, 4, 5)
+a = tuple(set(a))
+print(a)</pre><pre class="out">(1, 2, 3, 4, 5)</pre></div></div><div><div class="cell"><pre>myset = {1, 3, 5}
+
+<i># 하나만 추가</i>
+myset.add(7)
+myset</pre><pre class="out">{1, 3, 5, 7}</pre><pre><i># 여러 개 추가</i>
+myset.update({4, 2, 10})
+myset</pre><pre class="out">{1, 2, 3, 4, 5, 7, 10}</pre></div></div><div><div class="cell"><pre>myset = {1, 3, 5}
+
+<i># 하나만 삭제</i>
+myset.remove(1)
+myset</pre><pre class="out">{3, 5}</pre><pre><i># 모두 삭제</i>
+myset.clear()
+myset</pre><pre class="out">set()</pre></div></div><div><div class="cell"><pre><i># 집합 연산자</i>
+a = {1, 3, 5}
+b = {1, 2, 5}
+
+<i># 교집합</i>
+i = a &amp; b
+i</pre><pre class="out">{1, 5}</pre><pre><i># 합집합</i>
+u = a | b
+u</pre><pre class="out">{1, 2, 3, 5}</pre><pre><i># 차집합</i>
+d = a - b
+d</pre><pre class="out">{3}</pre></div></div></div></div></li>
+<li class="dk-slide" id="p57"><div class="dk-head"><a class="dk-no" href="#p57">57쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p56">이전 쪽</a><a href="#p58">다음 쪽</a></span></div><div class="rd"><h3><span>빈칸 채우기</span></h3><p class="sub">Set 예제</p><div class="cols" style="--c:16fr 84fr"><div><ul><li>Set 선언</li><li>Set의 특징</li><li>집합 연산</li></ul></div><div><div class="card y"><div class="cols" style="--c:12fr 27fr 12fr 12fr 12fr 46fr"><div><p>(1)</p></div><div><div class="cell"><pre>s = set('Hello')
+print(len(s))</pre><pre class="out"><mark>___</mark></pre></div></div><div><p>(2)</p></div><div><div class="cell"><pre>s = {}
+type(s)</pre><pre class="out"><mark>____</mark></pre></div></div><div><p>(3)</p></div><div><div class="cell"><pre>{1, 5, 2, 6}<mark>___</mark> {6, 2, 7, 8}</pre><pre class="out">{1, 2, 5, 6, 7, 8}</pre></div></div></div><div class="cols" style="--c:12fr 94fr"><div><p>(4)</p></div><div><div class="cell"><pre style="--n:49"># 다음 세 집합의 교집합을 구해보세요
+set1 = {1, 2, 3, 6, 8}
+set2 = {2, 3, 4, 9, 6}
+set3 = {1, 2, 5, 4, 6}
+print(<mark>__________________________________________</mark>)</pre><pre class="out">{2, 6}</pre></div></div></div><div class="cols" style="--c:12fr 90fr"><div><p>(5)</p></div><div><div class="cell"><pre>setA = {1, 2, 4, 7}
+setB = {2, 3, 7, 9}
+print(<mark>_____________________</mark>)</pre><pre class="out">{9, 3}</pre></div></div></div><div class="cols" style="--c:12fr 95fr"><div><p>(6)</p></div><div><div class="cell"><pre style="--n:57"># 다음은 A시험을 통과한 학생들과 B시험을 통과한 학생들의 명단이다.
+# 둘 다 통과한 사람들을 출력해보자.
+passA = {'민영', '동윤', '혜미', '소정', '재훈'}
+passB = {'재훈', '지수', '민기', '혜미'}
+print(<mark>_____________</mark>)</pre><pre class="out"><mark>____________________</mark></pre></div></div></div></div></div></div></div></li>
+<li class="dk-slide" id="p58"><div class="dk-head"><a class="dk-no" href="#p58">58쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p57">이전 쪽</a><a href="#p59">다음 쪽</a></span></div><div class="rd"><h3><span>FrozenSet?</span></h3><div class="cols" style="--c:44fr 56fr"><div><div class="cell"><pre>frozen_s = frozenset([1, 2, 3, 4])
+frozen_s.add("a") <i>#불가능</i>
+frozen_s.discard("a") <i>#불가능</i>
+frozen_s.update({"a","b","c"}) <i>#불가능</i></pre><pre class="out" style="--n:78">   AttributeError                            Traceback (most recent call last)
+   &lt;ipython-input-54-95c1ac3aee4d&gt; in &lt;cell line: 0&gt;()
+         1 frozen_s = frozenset([1, 2, 3, 4])
+----&gt; 2 frozen_s.add("a") #불가능
+         3 frozen_s.discard("a") #불가능
+         4 frozen_s.update({"a","b","c"}) #불가능
+   AttributeError: 'frozenset' object has no attribute 'add'</pre></div><p>frozenset은 set과 동일. but <b>immutable</b></p><div class="cell"><pre>s = {1, 2, 3, 4}
+s.add("a")
+print(s)
+s.discard("a")
+print(s)
+s.update({"a", "b", "c"})
+print(s)</pre><pre class="out">{1, 2, 3, 4, 'a'}
+{1, 2, 3, 4}
+{1, 2, 3, 4, 'b', 'a', 'c'}</pre></div></div><div><div class="cols" style="--c:39fr 61fr"><div><figure><svg viewBox="0 0 308 393" style="--w:154" role="img" aria-label="그림: FrozenSet?"><rect x="82" y="0" width="232" height="43.5" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="94" y="31.5" font-size="27" textLength="208" lengthAdjust="spacingAndGlyphs">dir(frozen_s)</text></g><g class="tx m"><text x="6" y="83" font-size="19" textLength="123" lengthAdjust="spacingAndGlyphs">['__and__',</text><text x="17" y="102.5" font-size="19" textLength="134" lengthAdjust="spacingAndGlyphs">'__class__',</text><text x="17" y="125" font-size="19" textLength="224" lengthAdjust="spacingAndGlyphs">'__class_getitem__',</text><text x="17" y="148.5" font-size="19" textLength="168" lengthAdjust="spacingAndGlyphs">'__contains__',</text><text x="17" y="170" font-size="19" textLength="157" lengthAdjust="spacingAndGlyphs">'__delattr__',</text><text x="17" y="194" font-size="19" textLength="112" lengthAdjust="spacingAndGlyphs">'__dir__',</text><text x="17" y="219" font-size="19" textLength="112" lengthAdjust="spacingAndGlyphs">'__doc__',</text><text x="17" y="241.5" font-size="19" textLength="101" lengthAdjust="spacingAndGlyphs">'__eq__',</text><text x="17" y="263" font-size="19" textLength="146" lengthAdjust="spacingAndGlyphs">'__format__',</text><text x="17" y="288" font-size="19" textLength="101" lengthAdjust="spacingAndGlyphs">'__ge__',</text><text x="17" y="311" font-size="19" textLength="213" lengthAdjust="spacingAndGlyphs">'__getattribute__',</text><text x="17" y="335" font-size="19" textLength="168" lengthAdjust="spacingAndGlyphs">'__getstate__',</text><text x="17" y="357" font-size="19" textLength="101" lengthAdjust="spacingAndGlyphs">'__gt__',</text><text x="17" y="379" font-size="19" textLength="123" lengthAdjust="spacingAndGlyphs">'__hash__',</text></g><path d="M29.5 386.5L137 386.5" fill="none" stroke="#ff0000" stroke-width="4"/></svg></figure></div><div><figure><svg viewBox="0 0 478 118" style="--w:239" role="img" aria-label="그림: FrozenSet?"><rect x="76.5" y="0" width="338" height="63" rx="6" fill="#f2f5f4"/><g class="tx m"><text x="88.5" y="25" font-size="20" textLength="314" lengthAdjust="spacingAndGlyphs">d = {frozen_s:"frozenset"}</text><text x="88.5" y="53" font-size="20" textLength="97" lengthAdjust="spacingAndGlyphs">print(d)</text></g><g class="tx m"><text x="6" y="106" font-size="20" textLength="447" lengthAdjust="spacingAndGlyphs">{frozenset({1, 2, 3, 4}): 'frozenset'}</text></g><path d="M94 33L471.5 33" fill="none" stroke="#ff0000" stroke-width="4"/></svg></figure><p>키로도 쓸수있지!</p></div></div><div class="cell"><pre style="--n:47">s = frozenset((0, 1, 2, 3)) | set((2, 3, 4, 5))
+print(type(s))
+s = set((0, 1, 2, 3)) | frozenset((2, 3, 4, 5))
+print(type(s))</pre><pre class="out">&lt;class 'frozenset'&gt;
+&lt;class 'set'&gt;</pre></div><p>set과 연산도 가능한데 앞쪽 자료형을 따름.</p></div></div></div></li>
+<li class="dk-slide" id="p59"><div class="dk-head"><a class="dk-no" href="#p59">59쪽</a><span class="dk-of">/ 59</span><span class="dk-pn"><a href="#p58">이전 쪽</a></span></div><div class="rd"><h3><span><i class="g">정리</i></span></h3><ul><li>가변객체의 복사</li><li>dict, set의 선언</li><li>순서가 없는 자료형</li><li>중복 x</li><li>빈칸 채워오기!</li></ul></div></li>
 </ol></main>
-<footer class="dk-foot wrap"><p>원본은 4.가변객체.pptx.pdf(7,219,524바이트, 2026-10-01 14:26 저장, sha256 b487d9aee58f4770…)입니다.</p><p>글은 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF의 글자 층에서 뽑았습니다. 줄의 순서가 섞인 쪽은 pdftotext의 글을 쓰고, 낱말 안의 빈칸은 Ghostscript의 글을 따라 지웠습니다. 쪽 그림은 옮기지 않았습니다.</p><p>교안의 글은 수업 자료에서 옮긴 것이고, 저작권은 각 저작권자에게 있습니다. 쪽 그림과 사진, 로고는 옮기지 않았습니다.</p></footer>
+<footer class="dk-foot wrap"><p>원본은 4.가변객체.pptx.pdf(7,219,524바이트, 2026-10-01 14:26 저장, sha256 b487d9aee58f4770…)입니다.</p><p>글과 도형의 자리는 PDFium 159.0.8149.0(pypdfium2 5.15.2)으로 PDF에서 읽었습니다. 코드 화면은 PP-OCRv5(ONNX)로 읽고, 글꼴의 칸 너비로 들여쓰기와 빈칸을 되살렸습니다. 쪽 그림은 싣지 않았습니다.</p><p>교안의 글과 그림은 수업 자료에서 옮기거나 다시 그린 것이고, 저작권은 각 저작권자에게 있습니다.</p></footer>
 <script>
 (function () {
   'use strict';
@@ -782,8 +1170,9 @@ dict, set
   function index() {
     if (!pages) {
       pages = slides.map(function (s) {
-        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)
-        var text = pre ? pre.textContent : '';
+        var pre = s.querySelector('.rd'), words = [], node;  // the page drawn again
+        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) words.push(node.data);
+        var text = words.join(' ');
         return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
       });
     }

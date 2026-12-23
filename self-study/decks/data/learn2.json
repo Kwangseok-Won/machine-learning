@@ -1,0 +1,983 @@
+{
+ "id": "learn2",
+ "title": "로봇 학습과 현장 2일차: 앞을 내다보며 움직이기",
+ "short": "학습과 현장 2일차",
+ "file": "학습과현장-2일차.pdf",
+ "size": 14593162,
+ "time": "2026-12-15T09:26",
+ "sha256": "49e0b0f8fe55099ccc76acfd69cafc7c5f1b97443a4141aadbb600600b7eec0b",
+ "folder": "C:/opt/sesac/robotics/docs",
+ "page_count": 62,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 3 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.16.0",
+   "pdfium": "161.0.8216.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.6"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 27,
+   "same": 35
+  },
+  "ghostscript": {
+   "order": 26,
+   "same": 36
+  },
+  "both_same": 32
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "파이썬 완전 백과사전 3권 · 로봇 학습과 현장 교안\n2일차\n앞을 내다보며\n움직이기\n6~10차시 · 책 16장 MPC 맛보기\n한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c16 · 환경: examples/vol3",
+   "chars": 134,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     104,
+     104,
+     104
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "오늘의 시간표\n차시 주제 책 범위\n6 최적 제어 문제와 LQR: 비용이 '가장 좋음'을 정한다 16장 들어가며 ~ 16.2\n7 MPC: 매 주기 다시 계획하기, 한계와 벽 16.3\n8 예측 구간과 계산 시간, 비선형 MPC 16.4 ~ 16.5\n9 표본 기반 MPC: 무작위 사격, MPPI, MuJoCo 예측 16.6\n10 진자 흔들어 올리기 실습, 16장 정리 16.7 ~ 16.8\n한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분\n준비: examples/vol3 에서 uv sync 한 번 · 내려받을 데이터·가중치 없음 · Docker는 오늘 쓰지 않는다",
+   "chars": 335,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     246,
+     246,
+     246
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 3,
+   "text": "6차시\n06\n최적 제어 문제와 LQR\n책 16장 들어가며 ~ 16.2절\n학습 목표\n제어를 상태, 입력, 비용, 제약으로 적는다\n이중 적분기를 이산화하고 MuJoCo로 검산한다\n비용의 저울 Q, R이 '가장 좋음'을 정함을 본다\n리카티 식으로 LQR 이득 K를 구한다",
+   "chars": 148,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     111,
+     111,
+     111
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "운전할 때 어디를 보나요?\n최대_감속 = 1.0 # 브레이크를 끝까지 밟았을 때의 감속(m/s²)\n주기 = 0.1 # 판단 주기(초)\nfor 속도 in [0.5, 1.0, 2.0]:\n멈추는_시간 = 속도 / 최대_감속\n멈추는_거리 = 속도**2 / (2 * 최대_감속) # v² = 2·a·s\n범퍼만 보는 운전자는 멈춰야 할 곳이 가까워진 다\n음에 반응한다\n한계가 있으면 그때는 이미 늦다\n0.5m/s로 달리면: 멈추는 데 0.5초, 0.125m → 적어도 5주기 앞을 봐야 한다\n1.0m/s로 달리면: 멈추는 데 1.0초, 0.500m → 적어도 10주기 앞을 봐야 한다\n2.0m/s로 달리면: 멈추는 데 2.0초, 2.000m → 적어도 20주기 앞을 봐야 한다\n속도가 두 배면 거리는 네 배. 모델로 앞날을 예측해 지금 입력을 고르는 제어가 MPC\n6차시 · 16장 들어가며 · 예제 v3c16/b01_stop_distance.py (핵심 부분)",
+   "chars": 476,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     362,
+     362,
+     362
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 5,
+   "text": "16.1 네 가지 재료\n재료 뜻 이 장의 첫 예\n상태 x 앞날을 예측하는 데 필요한 지금의 숫자들 수레의 [위치, 속도]\n입력 u 우리가 고를 수 있는 값 수레의 가속도(모터가 미는 힘)\n비용 J 작을수록 좋은 점수 목표에서 먼 정도 + 힘을 쓴 정도\n제약 반드시 지켜야 하는 한계 가속도 ±1m/s², 벽을 넘지 않기\nJ = Σ (xᵀ Q x + R u²)\nxᵀQx: 목표(원점)에서 먼 정도, Ru²: 입력을 크게 쓴 정도\nQ와 R은 저울: Q를 키우면 '빨리', R을 키우면 '부드럽게'\n6차시 · 16.1 최적 제어 문제: 네 가지 재료",
+   "chars": 304,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     215,
+     215,
+     215
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 6,
+   "text": "16.1 이중 적분기: 가장 단순한 로봇\n주기 = 0.1 # 제어 주기(초): 10Hz로 판단한다\n# 한 주기 동안 같은 가속도 u를 낼 때: 위치 += 속도·Δt + u·Δt²/2, 속도 += u·Δt\nA = np.array([[1.0, 주기],\n[0.0, 1.0]])\nB = np.array([[주기**2 / 2],\n[주기]])\ndef 굴리기(x0: np.ndarray, 입력들: np.ndarray) -> np.ndarray:\n\"\"\"처음 상태에서 입력을 차례로 넣어 상태 기록((N+1)×2)을 돌려준다.\"\"\"\n상태들 = [np.asarray(x0, dtype=float)]\nfor u in 입력들:\n상태들.append(A @ 상태들[-1] + B[:, 0] * u)\nreturn np.array(상태들)\n미는 힘 = 가속도 → 한 번 적분하면 속도, 두 번이면 위치. 바퀴 로봇의 전진, 드론의 높이, 관절 하나의 뼈대\n6차시 · 16.1 이중 적분기 · 예제 v3c16/이중적분기.py (핵심 부분)",
+   "chars": 508,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     403,
+     403,
+     403
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 7,
+   "text": "16.1 Δt²/2를 빼먹으면? MuJoCo로 검산\n● A·B 예측 · ■ Δt²/2를 뺀 어림 · 세로는 MuJoCo와의 위치 차이(mm), 가로는 시\n간(초)\n3초 뒤 위치\nMuJoCo 0.0465m\nA·B 예측 0.0464m\n어림 0.0361m\n가장 큰 위치 차이\nA·B 예측 0.10mm\n어림 10.46mm\n모델이 틀리면 예측이 틀리고, 예측이 틀리면 고른 입력도\n틀린다\n미끄럼 관절에 1kg 상자, motor로 3초 동안 아무렇게나 민다(timestep 1ms, 한 주기 100걸음)\n6차시 · 16.1 이중 적분기 · 예제 v3c16/b02_discretize_check.py와 같은 장면으로 그린 그림",
+   "chars": 343,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     270,
+     270,
+     270
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 8,
+   "text": "16.1 비용이 '가장 좋음'을 정한다\n급하게 · 느긋이 · 가만히 · 세로는 위치(m), 가로는 시간(초)\n계획 오차 비용 R=0.01 합 R=1 합\n급하게 7.84 8.04 27.84\n느긋이 15.17 15.19 17.67\n가만히 40.00 40.00 40.00\n입력 비용: 급하게 0.20 → 20.00, 느긋이 0.03 → 2.50\n같은 세 계획인데 R에 따라 1등이 바뀐다\n최적 제어는 정답을 알려 주는 마법이 아니라 우리가 적은 저울에 가장 충실한 답을 찾는 도구\n6차시 · 16.1 비용이 '가장 좋음'을 정한다 · 예제 v3c16/b03_cost_compare.py (출력을 표로)",
+   "chars": 333,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     256,
+     256,
+     256
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 9,
+   "text": "16.2 LQR: 끝에서부터 거꾸로\nQ = np.diag([1.0, 0.1])\nR = 0.1\n# 1) 끝에서부터 거꾸로: 남은 걸음이 하나씩 늘 때 '앞으로 쌓일 비용' 행렬 P를 고쳐 쓴다\nP = Q.copy()\nfor 걸음 in range(1, 201):\nK = np.linalg.solve(R + B.T @ P @ B, B.T @ P @ A)\nP_새 = Q + A.T @ P @ (A - B @ K)\nP = P_새\n# 2) 끝없이 긴 구간: 리카티 방정식을 SciPy로 한 번에 푼다\nP무한 = solve_discrete_are(A, B, Q, R)\nK무한 = np.linalg.solve(R + B.T @ P무한 @ B, B.T @ P무한 @ A)\n선형 모델 + 이차 비용 + 제약 없음 → 답은 한 줄 u = −K x. 이득 K를 손으로 조율하지 않고 Q, R에서 계산한다\n6차시 · 16.2 LQR: 끝에서부터 거꾸로 · 예제 v3c16/b04_lqr_gain.py (핵심 부분)",
+   "chars": 498,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     368,
+     368,
+     368
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 10,
+   "text": "16.2 남은 걸음이 늘면 K가 자리를 잡는다\nK 위치 이득 · K 속도 이득 · 점선 SciPy 리카티 풀이 · 가로는 남은 걸음(로그 눈금)\n남은 걸음 1: K = [0.049 0.104]\n남은 걸음 5: K = [1.084 0.83 ]\n남은 걸음 20: K = [2.718 2.485]\n남은 걸음 200: K = [2.762 2.508]\nSciPy 리카티 풀이 K\n= [2.762 2.508]\nA - BK의 고유값 크기\n: [0.874 0.874]\n고유값 크기가 1보다 작으면 안정: 오차가 매 주기 87.4%로 줄어든다\n6차시 · 16.2 LQR · 예제 v3c16/b04_lqr_gain.py 출력과 같은 계산을 그린 그림",
+   "chars": 353,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     264,
+     264,
+     264
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 11,
+   "text": "16.2 저울을 바꾸면\nR K 2cm 안에 드는 시각 가장 센 입력 지나침\n0.01 [7.61 4.58] 1.4초 7.61m/s² 0.5cm\n0.1 [2.76 2.51] 2.0초 2.76m/s² 2.5cm\n1.0 [0.93 1.4] 3.3초 0.93m/s² 3.7cm\n6차시 · 16.2 저울을 바꾸면 · 예제 v3c16/b05_lqr_weights.py (책 그림 lqr_weights.png, 출력을 표로)",
+   "chars": 229,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     186,
+     186,
+     186
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 12,
+   "text": "16.2 PID와 LQR\nPID LQR\n보는 것 오차 하나(와 그 적분, 미분) 상태 전체(위치, 속도, …)\n이득 정하기 손으로 조율하거나 경험 규칙 Q, R을 적으면 리카티 식이 계산\n필요한 것 모델 없이도 된다 선형 모델 A, B\n여러 입력·출력 고리를 하나씩 따로 만든다 행렬이라 한 번에 다룬다\n정상 상태 오차 적분 항이 없앤다 모델이 틀리면 남는다\n입력·상태 한계 모른다(포화, 와인드업 대책) 모른다\nLQR은 끝없이 센 힘을 낼 수 있다고 가정한 답: 모터의 한계나 벽처럼 넘으면 안 되는 선을 모른다\n6차시 · 16.2 PID와 LQR 비교",
+   "chars": 310,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     226,
+     226,
+     226
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 13,
+   "text": "직접 실행 10분\nb01_stop_distance.py의 최대_감속을 0.5로 바꾸면 1m/s로 달리는 로봇은 몇 주기 앞을 봐야 할까?\nb03_cost_compare.py에서 R을 0.1 하나로 바꾸면 세 계획 중 1등은? 입력 비용은 얼마인가?\nb04_lqr_gain.py의 R을 1.0으로 바꾸고 K와 고유값 크기를 R=0.1일 때와 비교한다\ncd build-src/vol3/v3c16 && uv run --project ../../../examples/vol3 python b04_lqr_gain.py\n6차시 · 직접 실행 · 세 파일 모두 1초 안에 끝난다",
+   "chars": 316,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     260,
+     260,
+     260
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 14,
+   "text": "LQR의 R을 0.1에서 1로 키우면 1m 뒤에서 오는 수\n레는 어떻게 움직일까요? Q\n가 더 센 첫 입력으로 더 빨리 도착한다 나 K가 커지고 지나침이 사라진다\n다 힘을 아끼며 더 천천히 다가간다 라 벽과 모터 한계를 지키게 된다\n6차시 · 확인 문제",
+   "chars": 141,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     100,
+     100,
+     100
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 15,
+   "text": "6차시 정리\n제어를 상태, 입력, 비용, 제약으로 적으면 최적화 문제가 되고, 무엇이 최적인지는 비용을 적는 사람이 정한다\n이중 적분기는 A = [[1, Δt], [0, 1]], B = [Δt²/2, Δt]. 모델은 MuJoCo로 검산한다\nLQR은 u = −Kx, K는 리카티 식으로 Q, R에서 계산한다. 하지만 한계와 벽은 모른다\n다음 차시: 매 주기 다시 푸는 MPC로 한계와 벽을 지킨다\n6차시 · 정리 · 복습: 책 16장 들어가며 ~ 16.2절",
+   "chars": 254,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     189,
+     189,
+     189
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 16,
+   "text": "7차시\n07\nMPC: 매 주기 다시 계획하기\n책 16.3절\n학습 목표\n후퇴 구간 방식(풀고, 첫 입력만 쓰고, 다시 풀기)을 설명한다\nN걸음 예측을 X = Φx0 + ΓU 한 줄로 쌓는다\n제약이 없으면 MPC가 LQR과 같은 답을 냄을 확인한다\n입력 한계와 벽이 있을 때 MPC와 LQR을 비교한다",
+   "chars": 166,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     121,
+     121,
+     121
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 17,
+   "text": "16.3 한 주기에 하는 일\n1 재기\n지금 상태 x를 잰다\n(또는 칼만 필터로 추정)\n2 풀기\nN걸음 앞까지 예측해 비\n용을 재고, 제약을 지키\n는 입력열 중 가장 좋은\n것을 찾는다\n3 첫 입력만\n찾은 u[0], …, u[N−1]\n중 첫 번째 하나만 실제로\n쓴다\n4 다시\n한 주기 뒤 1로 돌아가 처\n음부터 다시 푼다\n계획이 내다보는 끝이 시간과 함께 계속 앞으로 밀려나서 후퇴 구간(receding horizon)\n매번 다시 재고 다시 푸니, 모델이 조금 틀리거나 밀려도 다음 주기에 저절로 고쳐진다\n7차시 · 16.3 후퇴 구간",
+   "chars": 297,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     213,
+     213,
+     213
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 18,
+   "text": "16.3 N걸음을 한 번에 예측하기\ndef 예측행렬(A: np.ndarray, B: np.ndarray, N: int) -> tuple[np.ndarray, np.ndarray]:\n\"\"\"N걸음 뒤까지의 상태를 한 줄로 쌓은 X = Φ x0 + Γ U의 Φ와 Γ.\"\"\"\nn, m = B.shape\nΦ = np.zeros((N * n, n))\nΓ = np.zeros((N * n, N * m))\n거듭 = np.eye(n)\nfor k in range(N):\n거듭 = A @ 거듭 # A^(k+1)\nΦ[k * n:(k + 1) * n] = 거듭\nfor j in range(k + 1): # u[j]가 x[k+1]에 주는 영향 A^(k-j) B\nΓ[k * n:(k + 1) * n, j * m:(j + 1) * m] = np.linalg.matrix_power(A, k - j) @ B\nreturn Φ, Γ\nΦ: 아무것도 안 하면 처음 상태가 흘러가는 곳 · Γ: 입력 하나하나가 앞날에 주는 영향\n비용은 UᵀHU + 2fᵀU, 제약은 U의 일차 부등식 → 이차 계획(QP)\n7차시 · 16.3 N걸음을 한 번에 예측하기 · 예제 v3c16/MPC도구.py (핵심 부분)",
+   "chars": 594,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     449,
+     449,
+     449
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 19,
+   "text": "16.3 매 주기 푸는 선형MPC.풀기\ndef 풀기(self, x0: np.ndarray) -> np.ndarray:\nf = self.ΓᵀQ @ (self.Φ @ x0)\nif self.입력_한계 is None and self.위치_상한 is None:\nreturn np.linalg.solve(self.H, -f) # 제약이 없으면 한 번에 풀린다\n제약 = []\nif self.위치_상한 is not None: # 상한 - 예측 위치 ≥ 0\nS = self.위치_고르기\n제약.append({\"type\": \"ineq\",\n\"fun\": lambda U: self.위치_상한 - S @ (self.Φ @ x0 + self.Γ @ U),\n\"jac\": lambda U: -S @ self.Γ})\n한계 = None if self.입력_한계 is None else [(-self.입력_한계, self.입력_한계)] * self.N\n첫_추측 = np.r_[self.지난_답[1:], self.지난_답[-1]] # 지난 답을 한 칸 당겨 시작점으로\n결과 = minimize(lambda U: U @ self.H @ U + 2 * f @ U, 첫_추측,\njac=lambda U: 2 * (self.H @ U + f), bounds=한계, constraints=제약,\nmethod=\"SLSQP\", options={\"maxiter\": 200, \"ftol\": 1e-9})\n웜 스타트: 지난 계획을 한 칸 당겨 시작점으로 → 정답 근처에서 출발해 빨리 풀린다\n7차시 · 16.3 선형MPC 클래스 · 예제 v3c16/MPC도구.py (핵심 부분)",
+   "chars": 794,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     641,
+     641,
+     641
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 20,
+   "text": "16.3 쌓은 예측이 한 걸음씩 굴린 것과 같은가\nN = 4\nΦ, Γ = 예측행렬(A, B, N)\nx0 = np.array([-1.0, 0.5])\nU = np.array([1.0, -0.5, 0.2, 0.0])\n# 행렬 곱 한 번으로 N걸음을 내다본다\n한꺼번에 = (Φ @ x0 + Γ @ U).reshape(N, 2)\n# 한 걸음씩 굴린 것\n하나씩 = 굴리기(x0, U)[1:]\nnp.allclose(한꺼번에, 하나씩)\nΦ (8×2) 위 네 줄:\n[[1. 0.1]\n[0. 1. ]\n[1. 0.2]\n[0. 1. ]]\nΓ (8×4) 위 네 줄:\n[[0.005 0. 0. 0. ]\n[0.1 0. 0. 0. ]\n[0.015 0.005 0. 0. ]\n[0.1 0.1 0. 0. ]]\n두 예측이 같은가? True\nΓ는 아래 삼각 모양: 미래의 입력이 과거의 상태를 바꿀 수는 없다\n7차시 · 16.3 예측 행렬 확인 · 예제 v3c16/b06_prediction_check.py (핵심 부분)",
+   "chars": 494,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     374,
+     374,
+     374
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "16.3 제약이 없으면 MPC는 LQR이다\nK, P = LQR(A, B, Q, R)\nfor N in [1, 5, 20, 60]:\n끝_P = 선형MPC(A, B, Q, R, P, N).풀기(x0)[0] # 마지막 상태에 리카티의 P를 쓴 MPC\n끝_Q = 선형MPC(A, B, Q, R, Q, N).풀기(x0)[0] # 마지막 상태도 그냥 Q로 잰 MPC\nLQR이 고른 첫 입력: 1.5086\nN= 1: 끝 비용 P → 1.5086 | 끝 비용 Q → -0.0025\nN= 5: 끝 비용 P → 1.5086 | 끝 비용 Q → 0.6693\nN=20: 끝 비용 P → 1.5086 | 끝 비용 Q → 1.4760\nN=60: 끝 비용 P → 1.5086 | 끝 비용 Q → 1.5086\n제약이 없으면 MPC는 LQR과 같은 답\n끝 비용을 잘 매기면 짧은 구간으로도 멀리 본 효과\n끝에 Q만 쓰면 N=1은 근시안\n7차시 · 16.3 제약이 없으면 MPC는 LQR이다 · 예제 v3c16/b07_mpc_equals_lqr.py (핵심 부분)",
+   "chars": 520,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     385,
+     385,
+     385
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 22,
+   "text": "16.3 한계와 벽이 있을 때\n목표 2m 앞에서 이미 1m/s로 다가오는 중 · 모터는 ±1m/s²까지 · 목표 5cm 뒤에 벽\nmpc = 선형MPC(A, B, Q, 0.01, P빠른, N=30, 입력_한계=입력_한계, 위치_상한=벽)\n제어기들 = {\n\"LQR(R=0.01)+자르기\": lambda x: np.clip((-K빠른 @ x)[0], -입력_한계, 입력_한계),\n\"LQR(R=1)\": lambda x: (-K느린 @ x)[0],\n\"MPC(N=30)\": lambda x: mpc.풀기(x)[0],\n}\n제어기 가장 멀리 가장 센 입력 멈춘 시각\nLQR(R=0.01) + 자르기 60.2cm 1.00 4.4초\nLQR(R=1) 9.0cm 0.49 6.1초\nMPC(N=30) 5.0cm 1.00 2.9초\n7차시 · 16.3 한계와 벽이 있을 때 · 예제 v3c16/b08_mpc_constraints.py (핵심 부분, 출력을 표로)",
+   "chars": 467,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     380,
+     380,
+     380
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 23,
+   "text": "16.3 MPC는 일찍 최대 감속으로 바꾼다\nLQR + 자르기: '언제든 7m/s²로 멈출 수 있다'고 믿고 0.8초쯤까지\n가속\nMPC: 3초 앞을 보고 0.6초쯤 −1로 바꿔 곧은 최대 감속, 벽 앞에 딱\n선다\n7차시 · 16.3 한계와 벽이 있을 때 · 예제 v3c16/b08_mpc_constraints.py (책 그림 mpc_constraints.png)",
+   "chars": 202,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     159,
+     159,
+     159
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 24,
+   "text": "16.3 매 주기 다시 세우는 3초 계획\n계획한 입력 · 실제로 쓴 첫 입력 · 실제로 쓴 입력 전체 · 가로는 시간(초)\n위에서부터 0, 4, 8, 12주기에 세운 계획\n옅은 띠 = 내다보는 3초 창. 시간과 함께 밀려난다\n쓰는 것은 매번 첫 입력 하나: +1, +1, −1, −1\n7차시 · 16.3 후퇴 구간 · 예제 v3c16/b08_mpc_constraints.py와 같은 MPC(N=30)로 그린 그림",
+   "chars": 230,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     171,
+     171,
+     171
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 25,
+   "text": "직접 실행 10분\nb07_mpc_equals_lqr.py의 x0를 [-1.0, 0.0]으로 바꾼다. LQR이 고른 첫 입력은 6차시의 K 어느 칸과 같은가?\nb08_mpc_constraints.py의 입력_한계를 0.5로 낮추면 세 제어기는 각각 어떻게 되나?\n입력_한계는 1.0으로 되돌리고 벽을 0.30으로 옮긴다. MPC가 벽에 붙을까?\ncd build-src/vol3/v3c16 && uv run --project ../../../examples/vol3 python b08_mpc_constraints.py\n7차시 · 직접 실행 · 두 파일 모두 1초 안팎",
+   "chars": 316,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     263,
+     263,
+     263
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 26,
+   "text": "제약이 없고 끝 비용이 리카티의 P인 MPC의 첫 입\n력은? Q\n가 N이 클수록 LQR에 점점 다가간다 나 N과 상관없이 LQR과 같다\n다 N=1이면 거의 0이다 라 입력 한계로 잘린 값이다\n7차시 · 확인 문제",
+   "chars": 118,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     84,
+     84,
+     84
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 27,
+   "text": "7차시 정리\nMPC는 매 주기 N걸음 앞까지 예측해 최적화를 풀고 첫 입력만 쓴다(후퇴 구간)\n선형 모델이면 X = Φx0 + ΓU로 이차 계획이 되고, 제약이 없고 끝 비용이 P면 LQR과 같다\n입력 한계와 벽을 제약으로 넣으면 한계까지 쓰되 넘지 않는다: 벽 5.0cm, 2.9초\n다음 차시: 얼마나 멀리 봐야 하나, 계산은 제때 끝나나, 휘어진 모델은?\n7차시 · 정리 · 복습: 책 16.3절",
+   "chars": 223,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     163,
+     163,
+     163
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 28,
+   "text": "8차시\n08\n예측 구간과 계산 시간, 비선형 MPC\n책 16.4 ~ 16.5절\n학습 목표\n할 일을 끝까지 볼 만큼 내다봐야 함을 숫자로 본다\n평균이 아니라 최악의 풀이 시간을 잰다\n휘어진 유니사이클 모델과 원 모양 장애물 제약을 최적화에 맡긴다\n짧은 시야가 국소 최솟값에 갇히는 모습을 본다",
+   "chars": 162,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     118,
+     118,
+     118
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 29,
+   "text": "16.4 멀리 볼수록 문제가 커진다\nfor N in [5, 10, 20, 40, 80, 160]:\nmpc = 선형MPC(A, B, Q, R, P, N, 입력_한계=1.0,\n위치_상한=0.05)\nfor _ in range(80):\n시작 = time.perf_counter()\nu = mpc.풀기(x)[0]\n걸린_시간.append(time.perf_counter() - 시작)\n# 제약을 다 지키는 답을 못 찾은 주기\n실패 += not mpc.성공\nx = A @ x + B[:, 0] * np.clip(u, -1, 1)\nN 가장 멀리 못 푼 주기\n5 (0.5초) 39.0cm 21\n10 (1.0초) 14.3cm 17\n20 (2.0초) 5.0cm 0\n40 (4.0초) 5.0cm 0\n80 (8.0초) 5.0cm 0\n160 (16.0초) 5.0cm 0\n제어 주기 100ms 안에 재고, 풀고, 명령을 보내기까지. 멀리 볼수록 변수가 늘어 문제가 커진다\n8차시 · 16.4 예측 구간과 계산 시간 · 예제 v3c16/b09_horizon_time.py (핵심 부분, 출력을 표로)",
+   "chars": 543,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     425,
+     425,
+     425
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 30,
+   "text": "16.4 할 일을 끝까지 볼 만큼만\n벽을 넘음 · 벽 앞에 섬 · 검은 선 벽 5cm · 세로는 가장 멀리 간 위치(cm), 가로\n는 N\n멈추는 데 1초 남짓\n0.5초, 1초 앞만 보면 벽이 보였을 때 이미 늦다\n2초면 충분\nN=20부터 모두 5.0cm. 더 멀리 보면 계산만 는다\n8차시 · 16.4 예측 구간과 계산 시간 · 예제 v3c16/b09_horizon_time.py와 같은 실험으로 그린 그림",
+   "chars": 227,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     165,
+     165,
+     165
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 31,
+   "text": "16.4 평균이 아니라 최악의 시간\nN 첫 주기 그 뒤 중앙값\n20 1.1ms 0.11ms\n40 6.7ms 0.16ms\n80 24.9ms 0.25ms\n160 138.1ms 0.59ms\n제어 주기 100ms. 웜 스타트가 없는 첫 풀이가 N=160에서\n박자를 놓친다\n대책\n필요한 만큼만 내다본다(여기서는 2초)\n끝 비용을 잘 매겨 짧은 구간으로 먼 효과\n웜 스타트, 시작 전에 한 번 미리 풀어 두기\n반복 횟수·시간에 상한, 다 못 풀면 지금까지의 답\n문제 모양이 정해져 있으면 QP 전용 풀이기\n8차시 · 16.4 예측 구간과 계산 시간 · 예제 v3c16/b09_horizon_time.py (책의 출력, 저자의 맥에서 잰 값)",
+   "chars": 352,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     266,
+     266,
+     266
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 32,
+   "text": "16.5 휘어진 모델: 바퀴 로봇\n속도_한계 = (0.0, 0.6) # 앞으로만 간다(m/s)\n회전_한계 = (-2.0, 2.0) # rad/s\n로봇_반지름 = 0.15\n목표 = np.array([4.0, 1.0])\n# 장애물: 중심 x, 중심 y, 반지름(m). 앞을 막는 큰 기둥 하나와 좁은 문을 만드는 기둥 둘\n장애물 = np.array([[1.5, 0.25, 0.45],\n[3.0, 1.62, 0.35],\n[3.0, 0.38, 0.35]])\ndef 여유(위치들: np.ndarray) -> np.ndarray:\n\"\"\"각 위치에서 각 장애물 표면까지 남은 거리(로봇 반지름을 뺀 값). 음수면 부딪힌 것.\"\"\"\n차이 = 위치들[:, None, :2] - 장애물[None, :, :2]\nreturn np.linalg.norm(차이, axis=2) - 장애물[None, :, 2] - 로봇_반지름\n굴리기: 주기마다 x += v·cos θ·Δt, y += v·sin θ·Δt, θ += ω·Δt. 방향에 따라 휘어서 행렬 곱 하나로 못 쓴다\n8차시 · 16.5 휘어진 모델 · 예제 v3c16/유니사이클.py (핵심 부분)",
+   "chars": 573,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     454,
+     454,
+     454
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 33,
+   "text": "16.5 최적화에 맡기기\ndef 비용(입력_한줄: np.ndarray, 상태: np.ndarray, N: int) -> float:\n\"\"\"예측한 위치가 목표에서 먼 정도(마지막은 5배 더) + 회전을 많이 쓴 정도.\"\"\"\n입력들 = 입력_한줄.reshape(N, 2)\n거리 = 굴리기(상태, 입력들)[:, :2] - 목표\nreturn float(np.sum(거리**2) + 5 * np.sum(거리[-1]**2) + 0.1 * np.sum(입력들[:, 1]**2))\ndef 계획(상태: np.ndarray, 첫_추측: np.ndarray) -> tuple[np.ndarray, int]:\nN = len(첫_추측)\n결과 = minimize(비용, 첫_추측.ravel(), args=(상태, N), method=\"SLSQP\",\nbounds=[속도_한계, 회전_한계] * N,\nconstraints=[{\"type\": \"ineq\", # 모든 예측 위치에서 모든 장애물과의 여유 ≥ 0\n\"fun\": lambda U: 여유(굴리기(상태, U.reshape(N, 2))).ravel()}],\noptions={\"maxiter\": 100})\nreturn 결과.x.reshape(N, 2), 결과.nit\n기울기를 적어 주지 않으면 SciPy가 입력을 조금씩 바꿔 가며 수치로 계산한다\n8차시 · 16.5 최적화에 맡기기 · 예제 v3c16/비선형MPC.py (핵심 부분)",
+   "chars": 701,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     590,
+     590,
+     590
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 34,
+   "text": "16.5 0.5초 앞과 2초 앞\nN= 5: 150주기 뒤 남은 거리 3.20m, 최소 여유 0.0cm | 풀이 중앙값 0.4ms, 최대 3ms(첫 주기 2ms)\nN=20: 72주기 뒤 남은 거리 0.01m, 최소 여유 0.0cm | 풀이 중앙값 2.1ms, 최대 160ms(첫 주기 29ms)\n8차시 · 16.5 비선형 MPC · 예제 v3c16/b10_nmpc_corridor.py (책 그림 nmpc_corridor.png)",
+   "chars": 239,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     189,
+     189,
+     189
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 35,
+   "text": "16.5 짧은 시야의 함정과 들쭉날쭉한 시간\n국소 최솟값\n0.5초 앞만 보면 기둥을 돌아가는 길은\n처음에 목표에서 멀어지는 길이라 비용\n이 커 보인다\n곧장 가면 부딪히니, 그 시야에서는 가\n만히 서 있기가 최선\n나눠 맡기기\n실무에서는 13장의 경로 계획이 큰 길을\n정하고, MPC는 그 길을 따라가며 가까\n운 장애물을 피한다\n최악의 시간\nN=20의 중앙값은 2.1ms인데 최대는\n160ms, 첫 주기도 아닌 운행 도중\n제약이 켜졌다 꺼졌다 하는 순간에 반복\n이 늘어난다\n8차시 · 16.5 비선형 MPC: 국소 최솟값과 풀이 시간",
+   "chars": 296,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     219,
+     219,
+     219
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 36,
+   "text": "직접 실행 10분\nb09_horizon_time.py를 자기 컴퓨터에서 돌려 첫 주기 시간을 책과 비교한다. 어느 열이 똑같이 나오나?\nb09의 입력_한계와 np.clip 범위를 0.5로 바꾼다. 벽을 지키려면 N이 얼마는 돼야 하나?\n유니사이클.py의 로봇_반지름을 0.20으로 키우고 b10_nmpc_corridor.py를 돌린다. N=20은 아직 문을 지나나?\ncd build-src/vol3/v3c16 && uv run --project ../../../examples/vol3 python b09_horizon_time.py\n8차시 · 직접 실행 · b09는 1초 안팎, b10은 약 1초",
+   "chars": 334,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     277,
+     277,
+     277
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 37,
+   "text": "N=5 바퀴 로봇이 큰 기둥 앞에서 멈춰 버린 까닭은? Q\n가 풀이 시간이 제어 주기를 넘어서 나 짧은 시야에서는 돌아가는 길이 손해로 보여서\n다 유니사이클 모델이 틀려서 라 장애물 제약을 빼먹어서\n8차시 · 확인 문제",
+   "chars": 122,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     88,
+     88,
+     88
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 38,
+   "text": "8차시 정리\n할 일(멈추기, 돌아가기)을 끝까지 볼 만큼은 내다봐야 하고, 그 이상은 계산만 는다\n최악의 풀이 시간이 제어 주기 안에 들어와야 한다. 웜 스타트, 끝 비용, 반복 상한이 대책\n비선형 MPC: 휘어진 모델과 장애물도 풀이기에 맡긴다. 짧은 시야는 국소 최솟값에 갇힌다\n다음 차시: 기울기 없이, 후보를 잔뜩 굴려 보고 고르기\n8차시 · 정리 · 복습: 책 16.4 ~ 16.5절",
+   "chars": 219,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     161,
+     161,
+     161
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 39,
+   "text": "9차시\n09\n표본 기반 MPC: 많이 쏴 보고 고르기\n책 16.6절\n학습 목표\n후보를 굴려 보고 고르는 무작위 사격을 설명한다\nMPPI가 후보를 비용으로 가중 평균하는 방식을 안다\nmj_getState와 mj_setState로 MuJoCo를 예측 모델로 쓴다\nrollout 모듈로 후보 여럿을 스레드에 나눠 굴린다",
+   "chars": 175,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     136,
+     136,
+     136
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 40,
+   "text": "16.6 무작위 사격\ndef 점수(예측들: np.ndarray, 입력들: np.ndarray) -> np.ndarray:\n\"\"\"비선형 MPC와 같은 비용 + 부딪힌 걸음마다 벌점 1000. 매끄럽지 않아도 괜찮다.\"\"\"\n...\n부딪힘 = (여유(예측들.reshape(-1, 3)).reshape(len(예측들), -1) < 0).sum(axis=1)\nreturn 비용 + 1000 * 부딪힘\nK, N = 300, 20 # 후보 300개, 2초 앞까지\nfor 걸음 in range(150):\n기준 = np.r_[최선[1:], 최선[-1:]] # 지난 최선을 한 칸 당긴 것 주변에 쏜다\n후보들 = 기준 + 생성기.normal(0, [0.2, 0.8], size=(K, N, 2))\n후보들[0] = 기준 # 지난 계획도 후보에 넣어 둔다\n예측들 = 여럿_굴리기(상태, 후보들)\n점수들 = 점수(예측들, 후보들)\n최선 = 후보들[np.argmin(점수들)]\n상태 = 굴리기(상태, 최선[:1])[0]\n기울기도, 미분도, 풀이기도 필요 없다. 모델로 굴려 볼 수 있다는 것만 있으면 된다\n9차시 · 16.6 무작위 사격 · 예제 v3c16/b11_random_shooting.py (핵심 부분)",
+   "chars": 608,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     489,
+     489,
+     489
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 41,
+   "text": "16.6 300발 중 가장 좋은 한 발\n8번째 주기: 후보 300개 중 부딪히는 것 114개\n80주기 뒤 남은 거리 0.03m, 최소 여유 0.5cm\n비선형 MPC(72주기)보다 조금 느리고 구불구불. 대신 계단 모\n양 비용을 그대로 쓰고 코어에 나눠 주기 좋다\n9차시 · 16.6 무작위 사격 · 예제 v3c16/b11_random_shooting.py (책 그림 random_shooting.png)",
+   "chars": 225,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     176,
+     176,
+     176
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 42,
+   "text": "16.6 MPPI: 고르지 말고 섞기\n가중치 = exp(-(비용 - 가장 낮은 비용) / 온도)\n새 계획 = Σ 가중치 × 후보 / Σ 가중치\n가장 좋은 후보의 가중치는 1, 비용이 높을수록 지수적으로 작아\n진다\n온도가 아주 낮으면 가장 좋은 하나만 남아 무작위 사격과 같아진다\n높으면 모두 고르게 섞어 계획이 무뎌진다\n온도 0.3 · 1 · 5 · 가로는 가장 낮은 비용과의 차이, 세로는 가중치\n9차시 · 16.6 MPPI(경로 적분 MPC) · 그림은 가중치 식 exp(−차이/온도)를 온도별로 그린 것",
+   "chars": 284,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     207,
+     207,
+     207
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 43,
+   "text": "16.6 MuJoCo를 예측 모델로: 힘이 약한 진자\n토크_한계 = 2.0 # N·m. 추를 옆으로 들어 버티는 데만 약 4.9N·m가 필요하다\nxml = f\"\"\"\n<mujoco>\n<option timestep=\"0.01\"/>\n<worldbody>\n<body pos=\"0 0 1\">\n<joint name=\"축\" type=\"hinge\" axis=\"0 1 0\" damping=\"0.05\"/>\n<geom type=\"capsule\" fromto=\"0 0 0 0 0 -0.5\" size=\"0.01\" mass=\"0.01\"/>\n<geom type=\"sphere\" pos=\"0 0 -0.5\" size=\"0.04\" mass=\"1\" rgba=\"0.9 0.4 0.1 1\"/>\n</body>\n</worldbody>\n<actuator><motor joint=\"축\" ctrlrange=\"-{토크_한계} {토크_한계}\"/></actuator>\n</mujoco>\n\"\"\"\ndef 세운_자세_오차(각도: np.ndarray) -> np.ndarray:\n\"\"\"거꾸로 선 자세(π)에서 벗어난 각도를 -π~π로 감싸서 돌려준다(rad).\"\"\"\nreturn (각도 - np.pi + np.pi) % (2 * np.pi) - np.pi\n9차시 · 16.6 MuJoCo를 예측 모델로 · 예제 v3c16/진자장면.py (핵심 부분)",
+   "chars": 666,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     564,
+     564,
+     564
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 44,
+   "text": "16.6 진짜는 건드리지 말고 상상용 데이터에서\n상태_종류 = mujoco.mjtState.mjSTATE_FULLPHYSICS # 시각 + qpos + qvel (+ 있으면 액추에이터 상태 등)\n# 지금 상태를 복사해 '상상용' 데이터에 넣는다. 진짜는 건드리지 않는다\n지금 = np.empty(mujoco.mj_stateSize(모델, 상태_종류))\nmujoco.mj_getState(모델, 진짜, 지금, 상태_종류)\n상상 = mujoco.MjData(모델)\nmujoco.mj_setState(모델, 상상, 지금, 상태_종류)\n계획 = np.full(50, -1.5) # 앞으로 0.5초 동안 -1.5N·m를 줘 볼까?\nfor u in 계획:\n상상.ctrl[0] = u\nmujoco.mj_step(모델, 상상)\n상태 크기: 3 = 시각 1 + qpos 1 + qvel 1\n상상: 0.5초 뒤 각도 -0.2579rad (시각 1.50초)\n진짜는 그대로: 각도 -0.1936rad (시각 1.00초)\n진짜로 해 보니: 0.5초 뒤 각도 -0.2579rad, 상상과 차이 0.0\n9차시 · 16.6 MuJoCo를 예측 모델로 · 예제 v3c16/b12_mujoco_predict.py (핵심 부분)",
+   "chars": 612,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     502,
+     502,
+     502
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 45,
+   "text": "16.6 후보 여럿을 빠르게 굴리기\nK, T = 256, 100 # 후보 256개 × 1초(100걸음)\n후보들 = np.random.default_rng(0).normal(0, 1, size=(K, T, 모델.nu))\n# 2) rollout 모듈: 반복을 C 안에서 돈다. MjData를 여러 개 주면 그 수만큼 스레드로 나눈다\nfor 스레드 in [1, 8]:\n상상들 = [mujoco.MjData(모델) for _ in range(스레드)]\nrollout.rollout(모델, 상상들, 지금, 후보들) # 스레드를 준비하는 첫 호출은 빼고 잰다\n상태들, _ = rollout.rollout(모델, 상상들, 지금, 후보들)\n굴리는 방법(256개 × 100걸음) 책(M4 Max) 강사 맥 for 문과 같은가\n1) 파이썬 for 문으로 mj_step 38.9ms 37.8ms 기준\n2) rollout, MjData 1개 24.4ms 23.7ms True\n2) rollout, MjData 8개 4.1ms 3.5ms True\n결과는 똑같고 시간만 다르다. 차이를 만드는 건 스레드: 후보들은 서로 독립이라 나누기 쉽다\n9차시 · 16.6 후보 여럿을 빠르게 굴리기 · 예제 v3c16/b13_rollout_speed.py (핵심 부분, 출력을 표로)",
+   "chars": 642,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     515,
+     515,
+     515
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 46,
+   "text": "16.6 기울기로 찾기와 굴려 보고 고르기\n선형·비선형 MPC (7~8차시) 표본 기반 MPC (9차시)\n답을 찾는 법 비용의 기울기를 따라 내려간다(SLSQP) 후보를 굴려 보고 고르거나 섞는다\n필요한 것 매끄러운 비용, 미분할 수 있는 모델 굴려 볼 수 있는 모델(시뮬레이터도 된다)\n계단 모양 비용 어렵다 벌점 1000을 그대로 쓴다\n답의 정확도 최솟값 근처까지 정확히 가장 좋은 후보 근처, 주기마다 흔들림\n빠르게 하려면 웜 스타트, QP 전용 풀이기 후보를 스레드·GPU에 나눈다\n이 장의 결과 기둥 사이 72주기 무작위 사격 80주기\n9차시 · 16.6 표본 기반 MPC 정리",
+   "chars": 328,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     245,
+     245,
+     245
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 47,
+   "text": "직접 실행 10분\nb11_random_shooting.py의 후보 수 K를 300에서 30으로 줄이면 몇 주기에 도착하고 여유는 얼마인가?\nb12_mujoco_predict.py의 계획을 +1.5N·m로 바꾼다. 상상과 진짜는 여전히 같을까?\nb13_rollout_speed.py의 스레드 목록을 [1, 2, 4, 8, 16]으로 늘리고 자기 컴퓨터의 시간을 적는다\ncd build-src/vol3/v3c16 && uv run --project ../../../examples/vol3 python b13_rollout_speed.py\n9차시 · 직접 실행 · 세 파일 모두 1초 안에 끝난다",
+   "chars": 331,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     276,
+     276,
+     276
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 48,
+   "text": "MPPI에서 온도를 아주 낮추면 어떻게 될까요? Q\n가 모든 후보를 고르게 섞어 계획이 무뎌진다 나 가장 좋은 후보 하나만 남아 무작위 사격과 같아\n진다\n다 후보 수가 저절로 늘어난다 라 비용의 기울기를 계산하기 시작한다\n9차시 · 확인 문제",
+   "chars": 135,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     98,
+     98,
+     98
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 49,
+   "text": "9차시 정리\n무작위 사격: 후보를 잔뜩 굴려 보고 가장 좋은 것을 고른다. 기울기가 필요 없어 계단 모양 비용도 된다\nMPPI: 모든 후보를 exp(−차이/온도)로 가중 평균한다. 온도가 날카로움을 정한다\nMuJoCo를 예측 모델로: mj_getState·mj_setState로 상상용 데이터에서 굴리고, rollout으로 스레드에 나눈다\n다음 차시: 힘이 약한 모터로 진자를 거꾸로 세우기\n9차시 · 정리 · 복습: 책 16.6절",
+   "chars": 241,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     189,
+     189,
+     189
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 50,
+   "text": "10차시\n10\n실습: 진자 흔들어 올리기\n책 16.7 ~ 16.8절\n학습 목표\n힘이 약한 모터로는 PD가 진자를 세우지 못함을 본다\nMPPI 제어기를 MuJoCo rollout으로 짠다\n흔들어 올리는 동작을 MPPI가 스스로 찾는 것을 본다\n내다보는 시간과 후보 수의 맞바꿈을 잰다",
+   "chars": 157,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     119,
+     119,
+     119
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 51,
+   "text": "16.7 힘으로는 안 된다\nfor _ in range(1000): # 10초\n오차 = 세운_자세_오차(데이터.qpos[0]) # 거꾸로 선 자세에서 얼마나 벗어났나\n토크 = -kp * 오차 - kd * 데이터.qvel[0] # 12장의 PD 제어: 위쪽으로 곧장 당긴다\n데이터.ctrl[0] = np.clip(토크, -토크_한계, 토크_한계)\n각도(도) · 24.1도: 2N·m로 버틸 수 있는 기울기 · 점선 180도 목표 · 가로는 시간(초)\n가장 높이 47.6도\n마지막 2초 동안\n14.0~35.0도\n(거꾸로 서려면 180도)\n버틸 수 있는 기울기\n24.1도 근처\n이득을 키워도 출력은 2N·m에서 잘린다\n10차시 · 16.7 힘으로는 안 된다 · 예제 v3c16/b14_pd_fails.py (핵심 부분, 그림은 같은 계산)",
+   "chars": 409,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     320,
+     320,
+     320
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 52,
+   "text": "16.7 MPPI 제어기\ndef 비용(self, 상태들: np.ndarray, 입력들: np.ndarray) -> np.ndarray:\n\"\"\"후보마다 '거꾸로 선 자세에서 먼 정도 + 빠르기 + 힘'을 시간에 걸쳐 더한다.\"\"\"\n각도, 각속도 = 상태들[:, :, 1], 상태들[:, :, 2] # 상태 = [시각, qpos, qvel]\nreturn np.sum(세운_자세_오차(각도)**2 + 0.1 * 각속도**2 + 0.01 * 입력들**2, axis=1)\ndef 고르기(self, 진짜: mujoco.MjData) -> float:\nmujoco.mj_getState(self.모델, 진짜, self.지금, self.상태_종류)\n잡음 = self.생성기.normal(0, self.흔들기, size=(self.K, self.T))\n후보들 = np.clip(self.계획 + 잡음, -토크_한계, 토크_한계)\n상태들, _ = rollout.rollout(self.모델, self.상상들, self.지금, 후보들[:, :, None])\n비용들 = self.비용(상태들, 후보들)\n가중치 = np.exp(-(비용들 - 비용들.min()) / self.온도) # 가장 좋은 후보가 1\n가중치 /= 가중치.sum()\nself.계획 = 가중치 @ 후보들 # 가중 평균이 새 계획\n첫_입력 = float(self.계획[0])\nself.계획 = np.r_[self.계획[1:], self.계획[-1]] # 다음 주기를 위해 한 칸 당긴다\nreturn 첫_입력\n10차시 · 16.7 MPPI 제어기 · 예제 v3c16/MPPI도구.py (핵심 부분)",
+   "chars": 805,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     669,
+     669,
+     669
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 53,
+   "text": "16.7 후보 128개, 1초 앞, 100Hz로 6초\n모델, 진짜 = 장면()\n제어기 = MPPI(모델, 후보_수=128, 걸음_수=100) # 후보 128개 × 1초 앞\nfor _ in range(600): # 6초, 100Hz\n진짜.ctrl[0] = 제어기.고르기(진짜)\nmujoco.mj_step(모델, 진짜) # 진짜 진자는 고른 첫 입력으로 한 걸음\n처음으로 거꾸로 선 자세 10도 안에 든 시각: 3.56초\n마지막 2초 동안 가장 큰 오차: 2.5도\n한 주기 계획 시간(이 맥): 중앙값 2.0ms, 제어 주기 10ms\n3.56초에 거꾸로 선 자세 10도 안 · 마지막 2초는 2.5도 안에서 버팀 · 계획은 10ms 주기 안에 2.0ms\n10차시 · 16.7 MPPI로 흔들어 올리기 · 예제 v3c16/b15_mppi_swingup.py (핵심 부분)",
+   "chars": 428,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     332,
+     332,
+     332
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 54,
+   "text": "16.7 아무도 알려 주지 않았는데 흔들어 올린다\n위: 각도. +30도 → −60도 → +100도 가까이 점점\n크게 흔들다가 반동으로 −180도에 선다\n아래: 토크. ±2N·m를 오가다 선 뒤에는 0 근처에\n서 잘게 떨린다\n실제 모터라면 소음과 마모: 이어지는 잡음, 입력 변화\n량 비용, 거르기\n10차시 · 16.7 MPPI로 흔들어 올리기 · 예제 v3c16/b15_mppi_swingup.py (책 그림 mppi_swingup.png)",
+   "chars": 246,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     192,
+     192,
+     192
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 55,
+   "text": "16.7 옆에서 찍어 보면\n시각 0.0초 0.7초 1.45초 2.3초 2.9초 4.0초\n각도 0도 30도 −60도 96도 −86도 −177도\n같은 씨앗을 쓰니 앞 실험과 똑같이 움직인다. 프레임은 로봇 기초 과정 4장의 렌더러와 그림도구.py로\n10차시 · 16.7 MPPI로 흔들어 올리기 · 예제 v3c16/b16_swingup_frames.py (책 그림 swingup_frames.png)",
+   "chars": 221,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     178,
+     178,
+     178
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 56,
+   "text": "16.7 얼마나 멀리, 얼마나 많이\n내다보는 시간(후보 128개)\n앞 결과\n0.3초 못 세움(153~165도)\n0.6초 4.52초, 2.2도\n1.0초 3.56초, 0.6도\n1.5초 3.55초, 2.7도\n후보 수(1초 앞)\n후보 결과\n8개 못 세움(22~52도)\n32개 4.84초, 5.8도\n128개 3.56초, 0.6도\n512개 3.71초, 0.3도\n결과 = 10도 안에 든 시각, 마지막 1초 최대 오차. 할 일을 끝까지 볼 만큼 보면 그 이상은 계산만 는다\n10차시 · 16.7 얼마나 멀리, 얼마나 많이 · 예제 v3c16/b17_mppi_settings.py (출력을 표로, 강사 시연 약 10초)",
+   "chars": 338,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     264,
+     264,
+     264
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 57,
+   "text": "16.7 이 실습에서 일어나지 않은 일\n제어기는 아무것도 배우지 않았다\n없었던 것\n신경망도, 학습 데이터도, 수천 번의\n시행착오도 없었다\n한 일\n매 주기 MuJoCo 모델로 1초 앞을\n128번 상상하고 좋은 쪽으로 움직였\n을 뿐\n내일 다시 켜면\n처음부터 다시 상상한다. 경험에서 남\n기는 것이 없다\n다음 질문: 계산을 매번 하는 대신, 경험에서 좋은 행동을 배워 두면 어떨까?\n10차시 · 16.7 실습 마무리와 16.8 다음 장 미리보기",
+   "chars": 245,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     180,
+     180,
+     180
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 58,
+   "text": "직접 실행 10분\nb14_pd_fails.py의 이득을 kp=100, kd=10으로 키운다. 진자가 더 높이 올라갈까?\nb15_mppi_swingup.py에서 MPPI(…, 온도=0.1)과 온도=10.0으로 바꿔 10도 안에 든 시각과 마지막 2초 오차를 비\n교한다\n같은 b15에서 씨앗=1, 씨앗=2로 바꿔 돌린다. 결과가 얼마나 달라지나?\ncd build-src/vol3/v3c16 && uv run --project ../../../examples/vol3 python b15_mppi_swingup.py\n10차시 · 직접 실행 · b14는 1초 안, b15는 한 번에 약 2초",
+   "chars": 326,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     270,
+     270,
+     270
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 59,
+   "text": "후보 128개 MPPI가 0.3초 앞만 내다보게 하면? Q\n가 더 빨리 거꾸로 선다 나 1초 앞과 결과가 같다\n다 아래쪽에서 흔들리기만 하고 못 올라간다 라 계산이 느려져 주기를 놓친다\n10차시 · 확인 문제",
+   "chars": 116,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     84,
+     84,
+     84
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 60,
+   "text": "16.8 16장 정리\n주제 핵심\n최적 제어 문제 상태, 입력, 비용, 제약. Q와 R은 '빨리'와 '부드럽게' 사이의 저울\n이산화 A = [[1, Δt], [0, 1]], B = [Δt²/2, Δt]. 모델은 MuJoCo로 검산한다\nLQR u = −Kx, 리카티 식. 고유값 크기 < 1이면 안정. 한계와 벽은 모른다\nMPC 매 주기 N걸음 예측해 풀고 첫 입력만(후퇴 구간). 제약 없고 끝 비용 P면 LQR\n예측 구간과 시간 할 일을 끝까지 볼 만큼. 최악의 풀이 시간이 주기 안에\n비선형 MPC 휘어진 모델과 장애물도 풀이기에. 짧은 시야는 국소 최솟값\n표본 기반 MPC 무작위 사격, MPPI. 기울기 없이, 시뮬레이터를 모델로, 스레드로 나눠\n10차시 · 16.8 정리 · 복습: 책 16장 전체",
+   "chars": 394,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     290,
+     290,
+     290
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 61,
+   "text": "10차시 정리\n힘이 모자라면 PD는 24.1도 근처에서 그네처럼 흔들릴 뿐이다(가장 높이 47.6도)\nMPPI는 MuJoCo로 1초 앞을 128번 상상해 흔들어 올리기를 스스로 찾았다(3.56초)\n내다보는 시간과 후보 수는 제어 주기 안에서 고르는 맞바꿈. 그리고 제어기는 아무것도 배우지 않았다\n내일 3일차: 계산 대신 경험에서 배우는 강화 학습\n10차시 · 정리 · 복습: 책 16.7 ~ 16.8절",
+   "chars": 225,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     173,
+     173,
+     173
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 62,
+   "text": "2일차에 배운 것\n비용이 '가장 좋음'을 정하고, 제약이 없으면 LQR이 정답\nMPC는 매 주기 다시 풀고 첫 입력만 써서 한계와 벽을 지킨다\n할 일을 끝까지 볼 만큼 내다보고, 최악의 풀이 시간을 잰다\n무작위 사격과 MPPI: 기울기 없이 굴려 보고 고른다\nMuJoCo로 상상해 진자를 흔들어 올렸다. 배운 것은 없다\n내일 3일차\n책 17장 강화 학습\n비용 대신 보상, 예측 구간 대신 할인된\n보상 합\nGymnasium과 MuJoCo로 정책 배우기\n오늘의 MPPI와 견주기\n2일차 마무리 · 복습: 책 16장 전체",
+   "chars": 288,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     212,
+     212,
+     212
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  }
+ ]
+}

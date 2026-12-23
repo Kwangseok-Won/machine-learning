@@ -62,6 +62,12 @@ const FIXED = path.join(HERE, '..', 'decks', 'fixed');
 const fixedCache = {};
 const fixedOf = (id) => (id in fixedCache ? fixedCache[id] : (fixedCache[id] = fs.existsSync(path.join(FIXED, id + '.json')) ? JSON.parse(fs.readFileSync(path.join(FIXED, id + '.json'), 'utf8')) : null));
 const plainOf = (id, page) => { const f = fixedOf(id); const p = f && f.pages[page.n - 1]; return p && p.read ? p.plain : page.text; };
+// A text-only deck whose pages were drawn again (decks/redraw): its viewer's find reads the words of the drawings.
+const redrawnCache = {};
+const redrawnOf = (id) => { if (!(id in redrawnCache)) { const f = path.join(HERE, '..', 'decks', 'redrawn', id + '.json');
+  redrawnCache[id] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; } return redrawnCache[id]; };
+const unescaped = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+const viewerText = (id, page) => { const r = redrawnOf(id); return r ? unescaped(r.pages[page.n - 1].html.replace(/<[^>]+>/g, ' ')) : plainOf(id, page); };
 const flat = (t) => t.replace(/\s+/g, '').toLowerCase();
 // The pages a search finds: every word, case and spaces ignored (as the page scripts do).
 const hitsOf = (decks, q) => { const ws = q.toLowerCase().split(/\s+/).filter(Boolean); const out = [];
@@ -450,7 +456,7 @@ function getJson(u) {
   // What a page of a text-only deck shows: its text in the open (pre.dk-page, or the corrected div.dk-fixed) or the
   // note of a page without text, and no picture.
   const textShown = (n) => `(() => { const el = document.getElementById('p${n}'); if (!el) return { found: false };
-    const t = el.querySelector('pre.dk-page, div.dk-fixed, p.dk-short'); const r = t ? t.getBoundingClientRect() : null;
+    const t = el.querySelector('div.rd, pre.dk-page, div.dk-fixed, p.dk-short'); const r = t ? t.getBoundingClientRect() : null;
     return { found: true, imgs: el.querySelectorAll('img').length, h: r ? Math.round(r.height) : 0,
       visible: !!r && r.top < innerHeight && r.bottom > 0, len: t ? t.textContent.length : 0 }; })()`;
   // After a link into a viewer: the slide is under the bar, its image draws (a text-only deck: its text is on
@@ -671,13 +677,18 @@ function getJson(u) {
         texts: document.querySelectorAll('.dk-slide details.dk-text').length, jumps: document.querySelectorAll('.dk-jumps .j-a').length,
         loadedEarly: [...document.querySelectorAll('.dk-slide img')].filter((i) => i.complete && i.naturalWidth).length,
         anyImg: document.querySelectorAll('img').length, pres: document.querySelectorAll('.dk-slide > pre.dk-page').length,
+        drawings: document.querySelectorAll('.dk-slide > div.rd').length,
         fixedOpen: document.querySelectorAll('.dk-slide > div.dk-fixed').length, notes: document.querySelectorAll('.dk-slide > p.dk-short').length,
         plain: document.querySelectorAll('main p.dk-plain').length })`);
       report.push({ tag, test: 'deck facts', id, ...f });
       // A page of a text-only deck is "corrected" where its fix file has fixes or slide errors on it (decks_site.corrected).
       const fx = fixedOf(id);
       const corr = (i) => !!fx && (fx.pages[i].fixes.length > 0 || fx.slide_errors.some((e) => e.page === i + 1));
-      if (d.text_only) {
+      if (redrawnOf(id)) {
+        const folds = d.pages.filter((p, i) => corr(i)).length;
+        ok(f.slides === n && f.drawings === n && f.anyImg === 0 && f.texts === folds && f.plain === 1 && f.pres === 0 && f.notes === 0,
+          `${tag} deck ${id}: ${f.slides} pages and ${f.drawings} drawings for ${n}, ${f.anyImg} images, ${f.texts} folds for ${folds}, ${f.plain} lines over the pages`);
+      } else if (d.text_only) {
         const wantPres = d.pages.filter((p, i) => p.text && !corr(i)).length, wantFixed = d.pages.filter((p, i) => corr(i)).length;
         const wantNotes = d.pages.filter((p) => d.short_pages.includes(p.n) && (p.pictures > 0 || !p.text)).length;
         ok(f.slides === n && f.anyImg === 0 && f.texts === 0 && f.plain === 1, `${tag} deck ${id}: ${f.slides} pages for ${n}, ${f.anyImg} images, ${f.texts} folds, ${f.plain} lines over the text (text only)`);
@@ -713,7 +724,12 @@ function getJson(u) {
       await ev(`document.querySelector('#p${target} .dk-pn a:last-child').click()`);
       await waitHash(`#p${target + 1}`);
       await checkLanding(tag, `deck ${id} next link from ${target}`, `#p${target + 1}`);
-      if (d.text_only) {
+      if (redrawnOf(id)) {
+        // The page drawn again: its boxes and figures stay inside it, and nothing is cut off without a scroll bar.
+        const bad = await ev(`[...document.querySelectorAll('.rd *')].filter((e) => !e.closest('figure, pre, .tb, .fx') && e.getBoundingClientRect().right > e.closest('.rd').getBoundingClientRect().right + 1)
+          .slice(0, 3).map((e) => e.closest('.dk-slide').id + ' ' + e.tagName + ' ' + e.textContent.slice(0, 30))`);
+        ok(bad.length === 0, `${tag} deck ${id}: reaches out of its page: ${JSON.stringify(bad)}`);
+      } else if (d.text_only) {
         // No fold: the page's own text (or its corrected text) is in the open.
         const tt = await ev(`(() => { const el = document.getElementById('p${target + 1}'); const pre = el && el.querySelector(':scope > pre.dk-page');
           return { pre: pre ? pre.textContent : null, fixed: !!(el && el.querySelector(':scope > div.dk-fixed')), folds: el ? el.querySelectorAll('details.dk-text').length : -1 }; })()`);
@@ -730,8 +746,8 @@ function getJson(u) {
       // The search word: the first word of three letters or more from page n/3 on (a page of a text-only deck can
       // be nearly empty, so the pages after it are tried in turn).
       let word = '로봇';
-      for (let k = 0; k < n; k++) { const m = plainOf(id, d.pages[(Math.ceil(n / 3) - 1 + k) % n]).match(/[A-Za-z가-힣_]{3,}/g); if (m) { word = m[0]; break; } }
-      const wantHits = hitsOf([{ id, pages: d.pages.map((p) => plainOf(id, p)) }], word);
+      for (let k = 0; k < n; k++) { const m = viewerText(id, d.pages[(Math.ceil(n / 3) - 1 + k) % n]).match(/[A-Za-z가-힣_]{3,}/g); if (m) { word = m[0]; break; } }
+      const wantHits = hitsOf([{ id, pages: d.pages.map((p) => viewerText(id, p)) }], word);
       await ev(`(() => { const q = document.getElementById('dk-q'); q.value = ${JSON.stringify(word)}; q.dispatchEvent(new Event('input')); })()`);
       await sleep(600);
       const sr = await ev(`(() => { const h = document.getElementById('dk-hits'); const a = [...h.querySelectorAll('a')];

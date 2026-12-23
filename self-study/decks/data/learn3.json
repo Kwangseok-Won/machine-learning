@@ -1,0 +1,938 @@
+{
+ "id": "learn3",
+ "title": "로봇 학습과 현장 3일차: 강화 학습, 시행착오로 배우는 로봇",
+ "short": "학습과 현장 3일차",
+ "file": "학습과현장-3일차.pdf",
+ "size": 14328445,
+ "time": "2026-12-15T09:26",
+ "sha256": "61a10a70004b7dab16fd21c2487b7e5c8c5fb2cb335a34f18bd47d712de7bd94",
+ "folder": "C:/opt/sesac/robotics/docs",
+ "page_count": 59,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 3 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.16.0",
+   "pdfium": "161.0.8216.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.6"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 26,
+   "same": 33
+  },
+  "ghostscript": {
+   "order": 26,
+   "same": 33
+  },
+  "both_same": 27
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "파이썬 완전 백과사전 3권 · 로봇 학습과 현장 교안\n3일차\n강화 학습:\n시행착오로 배우는 로봇\n11~15차시 · 책 17장\n한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c17 (원고 안내 경로 examples/vol3/17-reinforcement-learning)",
+   "chars": 165,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     134,
+     134,
+     134
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "오늘의 시간표\n차시 주제 책 범위\n11 에이전트와 환경, 보상·할인·가치 17장 들어가며 ~ 17.2\n12 표로 배우기(Q-러닝)와 정책 경사(REINFORCE) 17.3 ~ 17.4\n13 PPO: 가치망, GAE, 클리핑 17.5\n14 직접 만든 환경, 보상·관측·행동 설계 17.6 ~ 17.7\n15 씨앗과 정직한 비교, PPO 대 MPPI 실습 17.8 ~ 17.10\n한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분\n준비: examples/vol3 에서 uv sync · 내려받을 데이터·가중치 없음 · Docker 불필요 · 학습 예제는 30초~1분 남짓",
+   "chars": 336,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     256,
+     256,
+     256
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 3,
+   "text": "11차시\n11\n에이전트와 환경, 보상·할인·가치\n책 17장 들어가며 ~ 17.2절\n학습 목표\n에이전트·환경·상태·행동·보상·에피소드로 문제를 적는다\nGymnasium의 reset/step과 terminated·truncated를 구분한다\n할인된 보상 합과 가치를 코드로 계산한다",
+   "chars": 155,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     131,
+     131,
+     131
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "들어가며 MPPI는 매번 처음부터 상상했다\n16장 MPPI 17장 강화 학습\n필요한 것 굴려 볼 모델 해 볼 환경\n언제 계산하나 매 주기 미리 오래(학습)\n무엇이 남나 아무것도 정책 신경망\n좋음의 기준 비용(작을수록) 보상(클수록)\n한 판(6초)의 상상\n후보 128개 × 100걸음 × 600번\n= 7,680,000걸음\n다음 판에는 똑같이 다시\n자전거를 몇십 번 넘어지며 배우면 몸이 알아서 핸들을 튼다. 보상만으로 상황별 행동을 배우는 것이 강화 학습이다\n11차시 · 17장 들어가며 · 16장의 MPPI는 무엇을 매번 다시 했을까요?",
+   "chars": 300,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     226,
+     226,
+     226
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 5,
+   "text": "17.1 게임기와 플레이어\n에이전트\n행동을 고르는 쪽\n= 플레이어\n정책: 상태를 받아 행동을 내는 함수\n환경\n행동을 받아 결과를 돌려주는 쪽\n= 게임기\nreset() 새 판, 첫 상태\nstep(행동) 한 걸음\n주고받는 것\n상태 화면 · 행동 버튼\n보상 점수\n한 판 = 에피소드\nGymnasium: 모든 과제를 reset과 step 두 함수로 똑같이 다루게 하는 약속(예전 OpenAI Gym의 후속)\n11차시 · 17.1 에이전트와 환경 · 게임기와 플레이어",
+   "chars": 256,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     191,
+     191,
+     191
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 6,
+   "text": "17.1 InvertedPendulum 열어 보기\n환경 = gym.make(\"InvertedPendulum-v5\") # 수레 위에 막대를 세우는 MuJoCo 과제\n상태, 정보 = 환경.reset(seed=0)\n다음_상태, 보상, 끝남, 잘림, 정보 = 환경.step([0.5]) # 수레를 오른쪽으로 조금 민다\n<TimeLimit<OrderEnforcing<PassiveEnvChecker<InvertedPendulumEnv<InvertedPendulum-v5>>>>>\n관측 공간: Box(-inf, inf, (4,), float64)\n행동 공간: Box(-3.0, 3.0, (1,), float32)\n한 걸음: 0.04 초 / 최대 걸음 수: 1000\n처음 상태 [수레 위치, 막대 각도, 수레 속도, 막대 각속도]: [ 0.0027 -0.0046 -0.0092 -0.0097]\n한 걸음 뒤: [ 0.0057 -0.0127 0.157 -0.3929]\n보상: 1 / terminated: False / truncated: False\n관측 4개 [수레 위치, 막대 각도, 수레 속도, 막대 각속도] · 행동 -3~3 하나 · 0.04초 한 걸음 · 최대 1000걸음\n11차시 · 17.1 게임기와 플레이어 · 예제 v3c17/b01_gym_first.py (핵심 부분)",
+   "chars": 653,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     540,
+     540,
+     540
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 7,
+   "text": "17.1 아무렇게나 밀면 0.5초도 못 버틴다\n0번째 판: 5걸음(0.20초), 보상 합 4, 막대 각도 +0.329rad, terminated=True, truncated=False\n1번째 판: 3걸음(0.12초), 보상 합 2, 막대 각도 -0.222rad, terminated=True, truncated=False\n2번째 판: 4걸음(0.16초), 보상 합 3, 막대 각도 -0.268rad, terminated=True, truncated=False\n3번째 판: 12걸음(0.48초), 보상 합 11, 막대 각도 +0.216rad, terminated=True, truncated=False\n4번째 판: 5걸음(0.20초), 보상 합 4, 막대 각도 -0.387rad, terminated=True, truncated=False\n11차시 · 17.1 끝나는 두 가지 방법 · 예제 v3c17/b02_random_policy.py, b04_ip_frames.py",
+   "chars": 486,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     415,
+     415,
+     415
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 8,
+   "text": "17.1 terminated와 truncated\nterminated\n과제 자체가 끝났다\n막대가 0.2rad(약 11도) 넘게 기울었다, 목표에 도착했다\n뒤에 앞날이 없다\ntruncated\n시간이 다 돼 끊었다\n시험 시간이 끝나 답안지를 걷는 것. 다 푼 것도 틀린 것도 아니다\n뒤에도 계속 서 있었을 것\n섞으면 \"1000걸음째에는 이유 없이 망한다\"고 잘못 배운다. 그래서 Gymnasium은 예전 Gym의 done 하나를 둘로 나눴다\n11차시 · 17.1 끝나는 두 가지 방법",
+   "chars": 267,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     207,
+     207,
+     207
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 9,
+   "text": "17.1 손으로 짠 정책도 정책이다\ndef 해_보기(이득: list[float]) -> str:\n...\n행동 = np.clip([np.dot(이득, 상태)], -3, 3) # 정책: 상태 → 행동\n...\n# 관측 순서: [수레 위치, 막대 각도, 수레 속도, 막대 각속도]\nprint(\"막대만 보는 PD :\", 해_보기([0, 10, 0, 1]))\nprint(\"수레 자리도 보는 정책:\", 해_보기([1, 10, 1, 1]))\n막대만 보는 PD : 289걸음에서 끝, terminated=True, truncated=False, 수레 위치 +1.00m, 막대 각도 +0.200rad\n수레 자리도 보는 정책: 1000걸음에서 끝, terminated=False, truncated=True, 수레 위치 +0.02m, 막대 각도 -0.002rad\n막대만 보면 수레가 레일 끝(+1.00m)에 부딪혀 쓰러지고, 수레 자리까지 보면 1000걸음을 버텨 truncated\n11차시 · 17.1 정책은 상태를 받아 행동을 내는 함수 · 예제 v3c17/b03_hand_policy.py (핵심 부분)",
+   "chars": 553,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     449,
+     449,
+     449
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 10,
+   "text": "17.2 지금의 1과 나중의 10\n할인된 보상 합 G_t = r_t + γ·G_(t+1) · γ는 0~1 사이 할인율 · 오늘의 만 원이 1년 뒤 만 원보다 반갑다\nγ=0.9: 처음 G= 10.00, 1/(1-γ)= 10.0, 끝나기 10걸음 전 G=6.51\nγ=0.99: 처음 G= 100.00, 1/(1-γ)= 100.0, 끝나기 10걸음 전 G=9.56\nγ=0.999: 처음 G= 632.30, 1/(1-γ)= 1000.0, 끝나기 10걸음 전 G=9.96\nγ=0.9: 지금 1 → 1.00, 50걸음 뒤 10 → 0.05\nγ=0.99: 지금 1 → 1.00, 50걸음 뒤 10 → 6.05\nγ=0.99 무게 절반 걸음: 69.0\n● γ=0.9 · ● γ=0.99 · ● γ=0.999 · 가로 k걸음 뒤, 세로 γ^k\nγ는 얼마나 먼 미래까지 신경 쓰는가. γ=0.99면 약 100걸음, 0.01초 걸음의 진자로는 \"1초쯤 앞\": 16장 MPPI의 시야와 비슷하다\n11차시 · 17.2 지금의 1과 나중의 10 · 예제 v3c17/b05_discount.py · 그림은 같은 γ로 그린 γ^k",
+   "chars": 559,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     430,
+     430,
+     430
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 11,
+   "text": "17.2 가치: 이 자리가 얼마나 좋은가\ndef 가치_어림(정책, 판_수: int = 20, 감마: float = 0.99) -> tuple[float, float]:\n...\n반환값들.append(할인_반환값(보상들, 감마)[0])\nreturn float(np.mean(반환값들)), float(np.std(반환값들))\n무작위 정책: 처음 상태의 가치 ≈ 4.35 (판마다 ±2.29)\n손으로 짠 정책: 처음 상태의 가치 ≈ 100.00 (판마다 ±0.00)\n가치 V(s)\n바둑의 형세 판단. 같은 판세도 두는 사람(정책)에 따라 값이 다\n르다\n행동 가치 Q(s, a)\n행동 a를 먼저 하고 그 뒤 정책을 따를 때의 값. Q를 알면 가장\n큰 행동을 고른다\n11차시 · 17.2 가치: 이 자리가 얼마나 좋은가 · 예제 v3c17/b06_value_estimate.py (핵심 부분)",
+   "chars": 437,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     348,
+     348,
+     348
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 12,
+   "text": "직접 실행 10분\nb02_random_policy.py와 b03_hand_policy.py를 실행해 끝난 이유(terminated/truncated)를 비교한다\nb03의 이득을 [-1, 10, -1, 1](수레 쪽 부호만 뒤집기)과 [0.3, 10, 0.3, 1]로 바꿔 몇 걸음 버티는지 본다\nb05_discount.py에 γ=0.95를 넣어 \"50걸음 뒤 10\"의 값어치와 절반 걸음 수를 구한다. 무엇을 고를까?\ncd build-src/vol3/v3c17 && uv run --project ../../../examples/vol3 python b03_hand_policy.py\n11차시 · 직접 실행 · 세 파일 모두 1초 안팎으로 끝난다",
+   "chars": 361,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     302,
+     302,
+     302
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 13,
+   "text": "InvertedPendulum이 1000걸음이 되어 끝났습니\n다. 맞는 것은? Q\n가 terminated=True: 막대가 쓰러졌다 나 truncated=True: 시간이 다 돼 끊었다\n다 이 판의 다음 상태 가치는 0으로 본다 라 보상 합은 0에 가깝다\n11차시 · 확인 문제",
+   "chars": 155,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     121,
+     121,
+     121
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 14,
+   "text": "11차시 정리\n에이전트는 상태를 보고 행동하고, 환경은 다음 상태와 보상을 준다. Gymnasium은 reset · step 두 함수로 통일\n한다\nterminated는 과제가 끝남, truncated는 시간이 다 됨. 학습에서 다르게 다룬다\n할인된 보상 합 G = r + γ·G′. γ가 시야를 정하고, 가치는 정책에 달린 앞날의 기대값이다\n다음 차시: 점수표로 배우는 Q-러닝, 그리고 신경망 정책을 미분해 고치는 REINFORCE\n11차시 · 정리 · 복습: 책 17장 들어가며 ~ 17.2절",
+   "chars": 277,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     212,
+     212,
+     212
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 15,
+   "text": "12차시\n12\n표로 배우기와 정책 경사\n책 17.3 ~ 17.4절\n학습 목표\nQ-러닝의 한 줄 규칙으로 격자 방의 길을 배운다\n연속 상태에서 표가 터지는 이유를 숫자로 말한다\nREINFORCE를 짜고, 기준선이 분산을 줄이는 것을 확인한다",
+   "chars": 133,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     100,
+     100,
+     100
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 16,
+   "text": "17.3 로봇 청소기의 점수표\n방 = [\"......\",\n\"......\",\n\"......\",\n\"S####C\"]\nS 시작, # 계단, C 충전기\n한 걸음 -1 · 계단 -100에 처음 자리로\n칸마다 행동 넷(↑↓←→)의 점수 Q\nif 생성기.random() < 탐험_비율:\n행동 = int(생성기.integers(4)) # 탐험\nelse:\n행동 = int(np.argmax(Q[칸])) # 활용\n다음_칸, 보상, 끝남 = 한_걸음(칸, 행동)\n목표 = 보상 + (0.0 if 끝남\nelse 감마 * Q[다음_칸].max())\nQ[칸][행동] += 학습률 * (목표 - Q[칸][행동])\n규칙 한 줄: 그 행동의 점수를 \"받은 보상 + γ × 다음 칸의 가장 좋은 점수\" 쪽으로 조금 옮긴다\n12차시 · 17.3 로봇 청소기의 점수표 · 예제 v3c17/b07_qlearning.py (핵심 부분)",
+   "chars": 444,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     347,
+     347,
+     347
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 17,
+   "text": "17.3 500판 뒤의 점수표\n> > > > > v\n> v v > > v\n> > > > > v\n^ # # # # C\n학습한 대로 가면 7 걸음\n시작 칸의 점수: [ -6.8 -7.7 -7.7 -106.7]\n위로 한 칸 → 오른쪽으로 쭉 → 충전기 위에서 내려오는 7걸음\n최단 경로\n시작 칸 점수 [위, 아래, 왼쪽, 오른쪽]: 위 -6.8, 오른쪽(바로 계\n단) -106.7\n아무도 계단 위치를 알려 주지 않았다. 몇 번 빠져 본 경험이 점수\n표에 남았다\n학습한 길은 계단 바로 위 줄. 배우는 동안은 열 번에 한 번 아무 쪽으로 가니 가끔 빠졌을 것: 배우는 동안의 안전도 따져야 한다\n12차시 · 17.3 로봇 청소기의 점수표 · 예제 v3c17/b07_qlearning.py",
+   "chars": 380,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     268,
+     268,
+     268
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 18,
+   "text": "17.3 연속 상태에서는 표가 터진다\n과제 관측 수 표의 칸 수 한 번씩 들르는 데 걸리는 시간\nInvertedPendulum-v5 4 10^4 1e-05초\nInvertedDoublePendulum-v5 9 10^9 1초\nHopper-v5 11 10^11 100초\nAnt-v5 105 10^105 10^96초\nHumanoid-v5 348 10^348 10^339초\n참고: 우주의 나이는 약 4×10^17초\n관측 값 하나를 10칸으로만 나눠도 칸 수는 10^(관측 수). 1초에 10억 칸을 들러도 사람 모양 로봇은 10^339초\n표 대신 신경망\n비슷한 입력에 비슷한 출력: 가 보지 않은 상태도 비슷한 상태를\n바탕으로 답한다\n두 갈래\nQ 표 → 신경망 = DQN(아타리)\n정책을 직접 신경망으로 = 이 장의 길\n12차시 · 17.3 연속 상태에서는 표가 터진다 · 예제 v3c17/b08_table_size.py",
+   "chars": 454,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     356,
+     356,
+     356
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 19,
+   "text": "17.4 정책 신경망: 평균을 노리고, 떨림만큼 흩뿌린다\nclass 가우스정책(nn.Module):\ndef __init__(self, 상태_수: int, 행동_수: int, 은닉: int = 64):\nsuper().__init__()\nself.평균망 = nn.Sequential(nn.Linear(상태_수, 은닉), nn.Tanh(),\nnn.Linear(은닉, 은닉), nn.Tanh(),\nnn.Linear(은닉, 행동_수))\nself.로그_표준편차 = nn.Parameter(torch.full((행동_수,), -0.5)) # 처음 약 0.6\ndef 분포(self, 상태: torch.Tensor) -> torch.distributions.Normal:\nreturn torch.distributions.Normal(self.평균망(상태), self.로그_표준편차.exp())\n다트를 던질 때 한가운데를 노려도 손이 떨려 주변에 꽂힌다. 이 떨림이 탐험이고, 떨림의 크기도 함께 배운다\n12차시 · 17.4 잘된 행동을 더 자주 · 예제 v3c17/강화도구.py (핵심 부분)",
+   "chars": 546,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     472,
+     472,
+     472
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 20,
+   "text": "17.4 보상이 좋았던 행동의 확률을 올린다\n평균 = torch.zeros(1, requires_grad=True)\n최적화기 = torch.optim.SGD([평균], lr=0.05)\nfor 회 in range(1, 201):\n분포 = torch.distributions.Normal(평균, 0.5)\n행동들 = 분포.sample((16,)) # 16번 던져 보고\n보상들 = -(행동들 - 1.5) ** 2 # 1.5 근처가 좋다\n손실 = -(분포.log_prob(행동들)\n* 보상들).mean()\n최적화기.zero_grad()\n손실.backward()\n최적화기.step()\n1회: 평균 0.168\n보상 평균 -2.638\n10회: 평균 0.921\n보상 평균 -0.508\n50회: 평균 1.450\n보상 평균 -0.134\n100회: 평균 1.465\n보상 평균 -0.246\n200회: 평균 1.490\n보상 평균 -0.204\n정답 1.5를 한 번도 알려 주지 않았다. 마이너스는 최적화기가 값을 줄이는 쪽으로 움직여서 뒤집은 것\n12차시 · 17.4 잘된 행동을 더 자주 · 예제 v3c17/b10_reinforce_toy.py (핵심 부분)",
+   "chars": 578,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     473,
+     473,
+     473
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "17.4 보상에 100을 더하면 절반이 반대 방향\n참값(평균을 늘려야 하는 정도): 3.0\n보상 그대로 : 어림의 평균 2.97, 표준편차 1.88, 반대 방향 1.8%\n모든 보상 +100 : 어림의 평균 3.18, 표준편차 49.10, 반대 방향 48.0%\n+100 후 기준선 빼기 : 어림의 평균 2.84, 표준편차 1.10, 반대 방향 0.0%\n2000번 어림의 분포 · ■ 보상 그대로 · ■ 모든 보상 +100 · ■ +100 후 기준선 빼기 · 검은 선 0, 빨간 점선 참값 3\n12차시 · 17.4 분산 문제와 기준선 · 예제 v3c17/b11_variance.py · 그림은 같은 난수로 다시 계산한 분포",
+   "chars": 346,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     257,
+     257,
+     257
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 22,
+   "text": "17.4 InvertedPendulum에 REINFORCE\n15만 걸음 뒤, 마지막 10번 고칠 때의 판 길이 평균\n기준선 없음\n400, 269, 257걸음\n기준선 있음\n818, 482, 577걸음\n씨앗 0, 1, 2 순서. 기준선이 도움이 되지만 느리고 오\n르내림이 심하다\n12차시 · 17.4 InvertedPendulum에 써 보기 · 예제 v3c17/b12_reinforce_ip.py · 46초(실행 걸어 두고 설명)",
+   "chars": 238,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     190,
+     190,
+     190
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 23,
+   "text": "직접 실행 10분\nb07_qlearning.py의 계단 벌점 -100을 -10과 -1로 바꿔 시작 칸의 점수 넷을 비교한다\n탐험_비율을 0.5와 0.0으로 바꿔 화살표 지도가 어떻게 달라지는지 본다\nb11_variance.py의 \"모든 보상 +100\"을 +10으로 바꾸면 표준편차와 반대 방향 비율은?\ncd build-src/vol3/v3c17 && uv run --project ../../../examples/vol3 python b07_qlearning.py\n12차시 · 직접 실행 · 두 파일 모두 1초 안쪽",
+   "chars": 288,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     236,
+     236,
+     236
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 24,
+   "text": "REINFORCE에서 보상에서 기준선(평균)을 빼는 이\n유는? Q\n가 기울기 어림의 기대값을 바꾸려고 나 한 번 한 번 어림의 흔들림(분산)을 줄이려고\n다 보상을 모두 양수로 만들려고 라 정책의 표준편차를 줄이려고\n12차시 · 확인 문제",
+   "chars": 132,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     100,
+     100,
+     100
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 25,
+   "text": "12차시 정리\nQ-러닝: \"보상 + γ × 다음 칸의 최고 점수\"로 점수표를 조금씩 고친다. 탐험과 활용을 섞는다\n연속·고차원 상태는 표가 터진다(관측 348개면 10^348칸). 그래서 신경망\nREINFORCE: 좋았던 행동의 로그 확률을 올린다. 분산이 커서 기준선을 뺀다. 그래도 느리고 불안정하다\n다음 차시: PPO. 가치망을 기준선으로, 같은 자료를 여러 번, 너무 멀리 가지 않게\n12차시 · 정리 · 복습: 책 17.3 ~ 17.4절",
+   "chars": 249,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     190,
+     190,
+     190
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 26,
+   "text": "13차시\n13\nPPO: 조금씩, 그러나 여러 번\n책 17.5절\n학습 목표\nREINFORCE의 두 낭비와 행위자-비평가를 설명한다\nGAE가 한 걸음 놀람과 실제 보상 합을 λ로 섞는 것을 확인한다\n클리핑이 정책 변화를 묶는 방식을 그림으로 읽는다",
+   "chars": 136,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     103,
+     103,
+     103
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 27,
+   "text": "17.5 REINFORCE의 두 가지 낭비\n기준선이 거칠다\n쓰러지려는 상태와 똑바로 선 상태는 기대할 보상이 다르다\n→ 상태마다 다른 기준선 = 가치 V(s)를 신경망으로 어림\n자료를 한 번만 쓴다\n2000걸음을 모아 한 번 고치고 버린다. 여러 번 고치면 정책\n이 \"옛 정책\"의 자료와 멀어진다\n→ 너무 멀어지지 않게 묶고 여러 번\n행위자(actor)\n행동을 고르는 정책망: 배우\n비평가(critic)\n가치를 매기는 가치망: 평론가\n13차시 · 17.5 REINFORCE의 두 가지 낭비",
+   "chars": 273,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     207,
+     207,
+     207
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 28,
+   "text": "17.5 작은 PPO의 학습 고리\ndef 학습(환경, 총_걸음, 씨앗=0, 모으는_걸음=2048, 반복=10, 미니배치=64,\n감마=0.99, 람다=0.95, 클립=0.2, 학습률=3e-4):\n모델 = 행위자비평가(환경.observation_space.shape[0], 환경.action_space.shape[0])\nfor 회차 in range(1, 총_걸음 // 모으는_걸음 + 1):\n자료, 상태, 보상합, 끝난_보상합 = 모으기(환경, 모델, 모으는_걸음, 상태, 보상합)\nwith torch.no_grad():\n가치 = 모델.가치(자료[\"상태\"])\n다음_가치 = 모델.가치(자료[\"다음_상태\"]) * (1 - 자료[\"끝남\"])\n이점 = GAE(자료[\"보상\"], 가치, 다음_가치, 자료[\"경계\"], 감마, 람다)\n고치기(모델, 최적화기, 자료, 이점, 이점 + 가치, 반복, 미니배치, 클립)\n모으기\n지금 정책으로 2048걸음 해 본다\nGAE\n행동마다 이점을 계산한다\n고치기\n64개씩 나눠 10번 고친다\n13차시 · 17.5 REINFORCE의 두 가지 낭비 · 예제 v3c17/PPO도구.py (핵심 부분)",
+   "chars": 568,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     473,
+     473,
+     473
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 29,
+   "text": "17.5 가치망과 GAE: 이점을 어림하는 법\nfor t in reversed(range(len(보상))):\n델타 = 보상[t] + 감마 * 다음_가치[t] - 가치[t]\n누적 = 델타 + 감마 * 람다 * (1 - 경계[t]) * 누적\n이점[t] = 누적\nλ=0 : [0.04 0.12 0.01 0.1 ]\n한 걸음 놀람 δ: [0.04 0.12 0.01 0.1 ]\nλ=1 : [0.229 0.21 0.1 0.1 ]\nG - V: [0.229 0.21 0.1 0.1 ]\nλ=0.95: [0.212 0.202 0.095 0.1 ]\n한 걸음 놀람(TD 오차)\nδ = r + γ·V(s′) − V(s)\n흔들림 작음, 가치망이 틀리면 그대로 들어감\n실제 보상 합 − 가치\nG − V(s)\n가치망 틀림은 덜 타지만 REINFORCE처럼 흔들림\nGAE는 한 걸음 놀람을 뒤에서부터 γλ로 할인해 쌓는다. λ=0이면 δ, λ=1이면 G−V, 이 장은 λ=0.95\n13차시 · 17.5 가치망과 GAE · 예제 v3c17/PPO도구.py (핵심 부분), b14_gae_check.py",
+   "chars": 541,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     413,
+     413,
+     413
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 30,
+   "text": "17.5 terminated와 truncated, 코드에서 다시\n다음_가치 = 모델.가치(자료[\"다음_상태\"]) * (1 - 자료[\"끝남\"]) # 진짜로 끝났으면 앞날은 0\n...\n누적 = 델타 + 감마 * 람다 * (1 - 경계[t]) * 누적 # 경계 = 끝남 or 잘림\n끝난 이유 다음 상태의 가치 이유\nterminated (막대가 쓰러짐) 0 앞날이 없다\ntruncated (1000걸음) 가치망 값 그대로 그 뒤에도 서 있었을 것\ntruncated에도 0을 넣으면 가치망은 \"999걸음째 상태는 이유 없이 나쁘다\"를 배운다. 그래서 다음_상태도 reset 뒤 첫 상태가 아니라 끊\n기기 직전의 진짜 다음 상태로 저장한다\n13차시 · 17.5 가치망과 GAE · 예제 v3c17/PPO도구.py (핵심 부분)",
+   "chars": 400,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     308,
+     308,
+     308
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 31,
+   "text": "17.5 클리핑: 너무 멀리 가지 않게\n이점 = (이점 - 이점.mean()) / (이점.std() + 1e-8) # 기준선 + 크기 맞추기\nfor _ in range(반복):\nfor 번호 in torch.randperm(len(이점)).split(미니배치):\n분포 = 모델.정책.분포(자료[\"상태\"][번호])\n비율 = torch.exp(분포.log_prob(자료[\"행동\"][번호]).sum(-1) - 자료[\"로그확률\"][번호])\n묶은_비율 = torch.clamp(비율, 1 - 클립, 1 + 클립)\n정책_손실 = -torch.min(비율 * 이점[번호], 묶은_비율 * 이점[번호]).mean()\n가치_손실 = ((모델.가치(자료[\"상태\"][번호]) - 목표_가치[번호]) ** 2).mean()\n최적화기.zero_grad()\n(정책_손실 + 0.5 * 가치_손실).backward()\nnn.utils.clip_grad_norm_(모델.parameters(), 0.5)\n최적화기.step()\n확률 비율 = 지금 정책이 그 행동을 뽑을 확률 ÷ 옛 정책의 확률. 1이면 그대로, 1.5면 1.5배 자주\n13차시 · 17.5 클리핑: 너무 멀리 가지 않게 · 예제 v3c17/PPO도구.py 의 고치기 (핵심 부분)",
+   "chars": 624,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     523,
+     523,
+     523
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 32,
+   "text": "17.5 좋아지는 쪽은 조금만, 망가지는 쪽은 바로\n이점 +1: 비율 0.5→+0.50, 1.0→+1.00, 1.5→+1.20, 2.0→+1.20\n이점 -1: 비율 0.5→-0.80, 1.0→-1.00, 1.5→-1.50, 2.0→-2.00\n13차시 · 17.5 클리핑: 너무 멀리 가지 않게 · 예제 v3c17/b15_clip_plot.py (책 그림)",
+   "chars": 198,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     165,
+     165,
+     165
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 33,
+   "text": "17.5 InvertedPendulum 다시: 4만 걸음 안쪽\nREINFORCE PPO\n15만 걸음 뒤 482~818걸음 셋 다 1000\n500 처음 넘은 때 - 32768~40960\n평균 행동 시험 10판 - 모두 1000\n씨앗 0: 보상 합 평균 500을 처음 넘은 때 38912걸음째, 마지막 기록 1000\n씨앗 1: 보상 합 평균 500을 처음 넘은 때 40960걸음째, 마지막 기록 1000\n씨앗 2: 보상 합 평균 500을 처음 넘은 때 32768걸음째, 마지막 기록 1000\n13차시 · 17.5 InvertedPendulum 다시 · 예제 v3c17/b16_ppo_ip.py · 68초(실행 걸어 두고 설명)",
+   "chars": 348,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     269,
+     269,
+     269
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 34,
+   "text": "직접 실행 10분\nb14_gae_check.py에 λ=0.5와 λ=0.9를 넣어 이점이 δ와 G−V 사이 어디쯤 오는지 본다\nb15_clip_plot.py의 클립을 0.1과 0.3으로 바꿔, 이점 +1일 때 평평해지는 높이를 확인한다\nb16_ppo_ip.py를 씨앗 0 하나, 6만 걸음으로 줄여 학습하고 평균 행동으로 10판 시험한다\ncd build-src/vol3/v3c17 && uv run --project ../../../examples/vol3 python b14_gae_check.py\n13차시 · 직접 실행 · 1, 2번은 1초 안쪽 · 3번은 10초 남짓",
+   "chars": 319,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     261,
+     261,
+     261
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 35,
+   "text": "이점이 +1인 행동의 확률 비율이 1.5가 됐습니다. 클\n립 0.2인 PPO 목적의 값은? Q\n가 +1.50 나 +1.20\n다 +1.00 라 +0.80\n13차시 · 확인 문제",
+   "chars": 97,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     72,
+     72,
+     72
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 36,
+   "text": "13차시 정리\n행위자-비평가: 가치망이 상태마다 다른 기준선을 준다\nGAE는 한 걸음 놀람을 γλ로 쌓는다(λ=0이면 δ, 1이면 G−V). truncated 뒤에는 다음 상태의 가치를 빌려 쓴다\n클리핑: 비율을 1±0.2로 묶어 같은 자료를 10번 써도 정책이 무너지지 않는다. InvertedPendulum을 4만 걸음 안\n쪽에\n다음 차시: 16장 진자를 Gymnasium 환경으로 감싸고, 보상·관측·행동 설계 실험\n13차시 · 정리 · 복습: 책 17.5절",
+   "chars": 259,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     203,
+     203,
+     203
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 37,
+   "text": "14차시\n14\n직접 만든 환경, 보상·관측·행동 설계\n책 17.6 ~ 17.7절\n학습 목표\nMuJoCo 장면을 gym.Env로 감싸고 check_env로 검사한다\n보상 크기와 보상 해킹이 학습을 어떻게 바꾸는지 본다\n관측(cos·sin)과 행동 범위(-1~1)를 고르는 이유를 말한다",
+   "chars": 158,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     126,
+     126,
+     126
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 38,
+   "text": "17.6 16장의 진자에 Gymnasium 옷 입히기\nclass 진자흔들기환경(gym.Env):\ndef __init__(self, 최대_걸음=600, 보상_함수=None, render_mode=None):\nself.모델, self.데이터 = 장면()\nself.observation_space = gym.spaces.Box(-np.inf, np.inf, shape=(3,), dtype=np.float32)\nself.action_space = gym.spaces.Box(-1.0, 1.0, shape=(1,), dtype=np.float32)\n...\ndef reset(self, *, seed=None, options=None):\nsuper().reset(seed=seed) # self.np_random을 씨앗으로\nmujoco.mj_resetData(self.모델, self.데이터)\nself.데이터.qpos[0] = self.np_random.uniform(-0.1, 0.1) # 매달린 자세 근처\n...\ndef step(self, 행동):\n토크 = float(np.clip(행동[0], -1.0, 1.0)) * 토크_한계\n...\n잘림 = self.걸음 >= self.최대_걸음 # 쓰러져 끝나는 일은 없다\nreturn self._관측(), 보상, False, 잘림, {\"오차_도\": ...}\n14차시 · 17.6 16장의 진자에 Gymnasium 옷 입히기 · 예제 v3c17/진자흔들기환경.py (핵심 부분)",
+   "chars": 735,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     645,
+     645,
+     645
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 39,
+   "text": "17.6 설계에서 정한 다섯 가지\n항목 정한 것 이유\n관측 [cos θ, sin θ, 각속도] 각도 그대로의 문제는 뒤에서 실험\n행동 -1~1 × 토크 한계 2N·m 신경망은 비슷한 크기, 단위는 환경이\n보상 −(자세 오차² + 0.1·각속도² + 0.01·토크²) 16장 MPPI 비용에 음수: 같은 목표\n끝 terminated 늘 False, 600걸음(6초) truncated 쓰러질 일이 없다\n시작 매달린 자세 근처 ±0.1 무작위 한 가지 출발만 외우지 않게\n성공의 정의: 6초 중 마지막 1초 동안 거꾸로 선 자세 10도 안 · 학습에 안 쓴 씨앗 1000~1019로 20판 (흔들기시험.py)\n14차시 · 17.6 16장의 진자에 Gymnasium 옷 입히기, 시험 방법 정하기 · 예제 v3c17/흔들기시험.py",
+   "chars": 406,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     309,
+     309,
+     309
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 40,
+   "text": "17.6 check_env로 약속 검사, 그리고 기준 숫자\n환경 = 진자흔들기환경()\ncheck_env(환경) # Gymnasium 약속을 지키는지 검사(어기면 오류)\nfor 이름, 행동_고르기 in [(\"가만히\", lambda: np.zeros(1)), (\"무작위\", 환경.action_space.sample)]:\n...\n검사 통과 / 관측 공간: Box(-inf, inf, (3,), float32) / 행동 공간: Box(-1.0, 1.0, (1,), float32)\n처음 관측 [cos θ, sin θ, 각속도]: [ 1. 0.027 -0.046]\n가만히: 600걸음 뒤 잘림, 보상 합 -5870, 마지막 오차 180도\n무작위: 600걸음 뒤 잘림, 보상 합 -5623, 마지막 오차 174도\n가만히 −5870, 무작위 −5623: \"아무것도 못 배운 정책\"의 기준으로 기억해 둔다. 둘 다 6초 뒤 매달린 자세 근처\n14차시 · 17.6 16장의 진자에 Gymnasium 옷 입히기 · 예제 v3c17/b18_env_check.py (핵심 부분)",
+   "chars": 535,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     431,
+     431,
+     431
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 41,
+   "text": "17.7 보상에 0.1을 곱했을 뿐인데\n보상 × 1.0: 시험 20판 성공률 0%\n보상 × 0.1: 시험 20판 성공률 100%,\n올라선 시각 평균 3.03초\n보상 그대로는 가만히 있는 것(−5870)보다도 나\n빠졌다\n환경 = gym.wrappers.TransformReward(진자흔들기환경(), lambda r: 배율 * r)\n모델, 곡선 = 학습(환경, 총_걸음=200_000, 씨앗=0)\n14차시 · 17.7 보상의 크기 · 예제 v3c17/b21_scaled.py (핵심 부분) · 55초(강사 시연)",
+   "chars": 285,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     229,
+     229,
+     229
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 42,
+   "text": "17.7 가치망이 목소리를 다 가져갔다\n보상 × 1.0: 목표 가치 평균 -143.9, 정책 0.131 / 가치 409.1\n→ 0.5로 자르면 정책 몫 0.00016\n보상 × 0.1: 목표 가치 평균 -14.5, 정책 0.131 / 가치 40.9\n→ 0.5로 자르면 정책 몫 0.00160\n목표가 크다\n목표 가치 −143.9, 막 만든 가치망은 0\n근처. 가치 기울기 409.1, 정책은 0.131\n한데 묶어 자른다\n두 기울기를 합쳐 0.5로 자르니 정책 몫\n이 0.00016로 쪼그라든다\n0.1을 곱하면\n목표와 가치 기울기가 10분의 1, 정책\n몫은 10배인 0.00160\n교훈은 \"0.1을 곱하라\"가 아니라 보상의 크기도 설계의 일부. 한 걸음 보상 1 안팎, 한 판 할인 합 수십 안팎이 되게\n14차시 · 17.7 보상의 크기 · 예제 v3c17/b20_reward_scale.py",
+   "chars": 440,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     333,
+     333,
+     333
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 43,
+   "text": "17.7 보상 해킹: 시킨 대로 했을 뿐\ndef 높이_보상(각도, 각속도, 토크):\nreturn float(-np.cos(각도)) # 매달리면 -1, 거꾸로 서면 +1\ndef 높이_빠르기_보상(각도, 각속도, 토크):\nreturn float(-np.cos(각도) + 0.1 * abs(각속도)) # \"흔들기를 부추기자\"며 덤\n높이만 : 6초 동안 0.5바퀴,\n마지막 오차 1.6도,\n한 걸음 보상 평균 0.40\n높이 + 빠르기 덤: 6초 동안 10.8바퀴,\n마지막 오차 114.4도,\n한 걸음 보상 평균 1.07\n14차시 · 17.7 보상 해킹: 시킨 대로 했을 뿐 · 예제 v3c17/b22_reward_hack.py (핵심 부분) · 57초(강사 시연)",
+   "chars": 367,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     290,
+     290,
+     290
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 44,
+   "text": "17.7 관측 설계: 각도를 그대로 주면\n각도 그대로 (−π~π)\n거꾸로 선 자세가 +π와 −π 두 곳. 179도와 −179도는 2도 차이\n인데 신경망에는 358 차이\ncos θ, sin θ\n원 위의 점: 가까운 자세는 가까운 숫자\n각도 그대로 : 시험 20판 성공률 0%\ncos·sin : 시험 20판 성공률 100%\ncos·sin + 정규화: 시험 20판 성공률 0%\n관측 하나 바꾼 차이. 정규화는 이번엔 오히려 0%: 이미 크기가 비슷한 관측(cos·sin −1~1, 각속도 ±10 안쪽)에 학습 내내 바뀌는 평균·표준편차\n가 끼어들었다. 단, 씨앗 하나로 낸 결론\n14차시 · 17.7 관측 설계: 각도를 그대로 주면 · 예제 v3c17/b23_observation.py · 90초(강사 시연)",
+   "chars": 393,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     298,
+     298,
+     298
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 45,
+   "text": "17.7 행동 범위: 흩뿌림이 범위에 비해 얼마나 큰가\n뽑은 행동: 평균 -0.035, 표준편차 0.611\n-1~1 (이 장의 진자 환경) : 한계에서 잘리는 행동 10.3%, 흩뿌림이 범위의 30.55%\n-3~3 (InvertedPendulum) : 한계에서 잘리는 행동 0.0%, 흩뿌림이 범위의 10.18%\n-2000~2000 (mN·m 단위라면) : 한계에서 잘리는 행동 0.0%, 흩뿌림이 범위의 0.02%\n너무 넓으면\n±2000이면 흩뿌림이 범위의 0.02%: 사\n실상 0 토크만 내며 아무것도 탐험하지\n못한다\n너무 좁으면\n대부분 한계에서 잘려 모두 같은 행동이\n된다. 무엇이 좋았는지 구분 못 한다\n흔한 약속\n행동은 −1~1 근처, 실제 단위는 환경이\n바꾼다. tanh로 감싸기도 한다\n14차시 · 17.7 행동 범위 · 예제 v3c17/b24_action_range.py",
+   "chars": 439,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     344,
+     344,
+     344
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 46,
+   "text": "직접 실행 10분\nb18_env_check.py로 환경을 검사하고, 가만히·무작위의 보상 합을 확인한다\nb24_action_range.py에 한계 ±0.5와 ±10을 더해 잘리는 비율과 흩뿌림 비율을 본다\nb20_reward_scale.py에 배율 0.01을 더하면 정책 몫은 얼마가 될까? 먼저 예상하고 실행한다\ncd build-src/vol3/v3c17 && uv run --project ../../../examples/vol3 python b20_reward_scale.py\n14차시 · 직접 실행 · 세 파일 모두 1초 안팎 · 학습 예제(b21~b23)는 실습에서 돌리지 않는다",
+   "chars": 329,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     274,
+     274,
+     274
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 47,
+   "text": "빠르기 덤(0.1 × |각속도|)을 얹은 진자가 6초에\n10.8바퀴를 돌았습니다. 이것은? Q\n가 학습이 덜 된 것: 더 오래 학습하면 선다 나 보상 해킹: 적힌 보상을 가장 크게 만드는 방법\n을 찾았다\n다 관측이 각도 그대로라서 생긴 문제 라 행동 범위가 너무 좁아서 생긴 문제\n14차시 · 확인 문제",
+   "chars": 169,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     122,
+     122,
+     122
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 48,
+   "text": "14차시 정리\ngym.Env를 상속해 reset · step · 관측·행동 공간만 정하면 직접 만든 장면도 Gymnasium 환경. check_env로\n검사\n보상의 크기가 기울기 균형을 바꿔 학습을 멈출 수 있고, 에이전트는 적은 것을 최대로 만든다(보상 해킹)\n각도는 cos·sin으로, 행동은 −1~1 근처로. 숫자만 믿지 말고 동작을 본다\n다음 차시: 씨앗만 바꿔도 0%와 100%, 그리고 PPO 대 MPPI 맞대결\n14차시 · 정리 · 복습: 책 17.6 ~ 17.7절",
+   "chars": 267,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     205,
+     205,
+     205
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 49,
+   "text": "15차시\n15\n씨앗과 정직한 비교, PPO 대 MPPI\n책 17.8 ~ 17.10절\n학습 목표\n씨앗 여러 개와 따로 정한 성공 기준으로 결과를 보고한다\n표본 효율이 낮아 시뮬레이션에서 배우는 이유를 말한다\n학습한 정책과 MPPI를 성공률·시간으로 견준다",
+   "chars": 141,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     107,
+     107,
+     107
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 50,
+   "text": "17.8 씨앗만 바꿨을 뿐인데\n씨앗 마지막 보상 합 성공률\n0 −1780 100%\n1 −1835 0%\n2 −4525 0%\n3 −2878 30%\n4 −2223 100%\n평균 46%, 가장 나쁨 0%, 가장 좋음 100%\n씨앗 1은 보상 합(−1835)이 성공한 씨앗 0(−1780)과 거의 같은데 성공률 0%. 흔들어 올리기는 배웠지만 마지막 버티기에서 10도 안에 못 머물\n렀다\n15차시 · 17.8 씨앗만 바꿨을 뿐인데 · 예제 v3c17/b25_seeds.py (출력을 표로) · 141초(미리 돌린 결과)",
+   "chars": 285,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     218,
+     218,
+     218
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 51,
+   "text": "17.8 정직한 비교, 그리고 표본 효율\n씨앗 여러 개\n적어도 다섯 개 안팎의 평균과 흩어짐을\n보인다. 가장 잘된 씨앗 하나는 동전 다\n섯 번 중 앞면만 보여 주기\n씨앗 고정 vs 바꾸기\n고정은 같은 결과를 다시 얻기(2권 8\n장), 바꾸기는 결과가 운이 아닌지 확인.\n둘 다 필요\n표본 효율\n진자 하나에 20만 걸음 = 시뮬레이션\n속 33분 넘게. 실패한 시도까지 합치면\n진짜 진자로는 며칠\n그래서 로봇 강화 학습은 거의 언제나 시뮬레이션에서 배운다: 빠르고, 넘어져도 부서지지 않고, 여러 개를 동시에 돌린다\n15차시 · 17.8 씨앗만 바꿨을 뿐인데, 표본 효율: 시뮬레이션이라서 가능한 일",
+   "chars": 333,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     243,
+     243,
+     243
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 52,
+   "text": "17.9 학습하고 저장하기\n환경 = gym.wrappers.TransformReward(진자흔들기환경(), lambda r: 0.1 * r)\n시작 = time.perf_counter()\n모델, 곡선 = 학습(환경, 총_걸음=300_000, 씨앗=0)\n걸린_시간 = time.perf_counter() - 시작\nprint(f\"학습: {곡선[-1][0]}걸음(시뮬레이션 속 {곡선[-1][0] * 0.01 / 60:.0f}분어치), 이 맥에서 {걸린_시간:.0f}초\")\ntorch.save(모델.state_dict(), \"흔들기_정책.pt\") # 2권 6장처럼 숫자(state_dict)만 저장한다\nprint(\"저장: 흔들기_정책.pt,\", sum(p.numel() for p in 모델.parameters()), \"개 숫자\")\n학습: 299008걸음(시뮬레이션 속 50분어치), 이 맥에서 44초\n저장: 흔들기_정책.pt, 8963 개 숫자\n299008걸음: 2048걸음씩 146번 모은 것. 시뮬레이션 속 50분어치를 1분이 안 되게 학습했다\n15차시 · 17.9 학습하고 저장하기 · 예제 v3c17/b26_train_save.py · 41~44초(실행 걸어 두고 설명)",
+   "chars": 600,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     512,
+     512,
+     512
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 53,
+   "text": "17.9 같은 출발, 같은 기준으로 시험하기\n모델 = 행위자비평가(3, 1) # 같은 설계도를 먼저 만들고\n모델.load_state_dict(torch.load(\"흔들기_정책.pt\", weights_only=True)) # 숫자를 채운다\n제어기 = MPPI(환경.모델, 후보_수=128, 걸음_수=100) # 16장과 같은 설정\n...\nfor 이름, 정책 in [(\"PPO\", PPO_정책), (\"MPPI\", MPPI_정책)]:\n결과 = 시험(환경, 정책, 판_수=20) # 씨앗 1000~1019\n방법 성공률 올라선 시각(평균, 범위) 한 번 고르는 시간(중앙값)\nPPO 100% 3.35초 (3.34~3.40초) 0.015ms\nMPPI 100% 3.65초 (3.46~3.76초) 1.975ms\n둘 다 20판 모두 세웠다. 올라서는 시각은 PPO가 0.3초쯤 빠르고, 한 번 고르는 시간은 100배 넘게 차이 난다\n15차시 · 17.9 같은 출발, 같은 기준으로 시험하기 · 예제 v3c17/b27_compare.py (핵심 부분)",
+   "chars": 522,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     427,
+     427,
+     427
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 54,
+   "text": "17.9 PPO 대 MPPI: 무엇을 얻고 무엇을 내주나\nPPO (17장) MPPI (16장)\n성공률(20판) 100% 100%\n올라선 시각 평균 3.35초 3.65초\n한 번 고르는 시간 0.02ms 안팎 2ms 안팎\n미리 드는 계산 학습 30만 걸음(40초 남짓) 없음\n한 판(6초)에 굴리는 시뮬레이션 600걸음 7,680,000걸음\n진자가 바뀌면 다시 학습 모델만 고치면 바로\n실무는 섞어 쓴다: 학습한 가치망으로 MPPI의 끝 비용을 주거나, MPPI가 찾은 동작을 시범 삼아 정책을 가르친다(18장)\n15차시 · 17.9 같은 출발, 같은 기준으로 시험하기 · 책의 표",
+   "chars": 323,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     248,
+     248,
+     248
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 55,
+   "text": "17.9 학습한 동작 보기\n0.6초마다 찍은 여덟 장면\n좌우로 점점 크게 흔들어 반동을 모은 뒤 반\n대쪽으로 넘겨 섰다\nMPPI는 매 주기 계산으로, PPO는 30만 걸음\n의 경험으로 같은 답에 이르렀다\n15차시 · 17.9 학습한 동작 보기 · 예제 v3c17/b28_frames.py (책 그림)",
+   "chars": 167,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     126,
+     126,
+     126
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 56,
+   "text": "직접 실행 10분\nb26_train_save.py로 30만 걸음 학습하고 흔들기_정책.pt를 저장한다(실행 걸어 두고 다음 단계를 읽는다)\nb27_compare.py로 PPO와 MPPI를 20판씩 시험해 성공률, 올라선 시각, 고르는 시간을 적는다\nb28_frames.py로 장면을 찍어 보고, 고르는 시간이 책과 얼마나 다른지 이야기한다\ncd build-src/vol3/v3c17 && uv run --project ../../../examples/vol3 python b26_train_save.py\n15차시 · 직접 실행 · 세 파일을 같은 폴더에서 차례로 · 학습 1분 안팎 + 비교 30초 안팎",
+   "chars": 337,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     276,
+     276,
+     276
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 57,
+   "text": "다섯 씨앗 중 씨앗 1의 보상 합(−1835)은 성공한 씨\n앗 0(−1780)과 비슷한데 성공률은 0%입니다. 여기 Q\n서 얻을 교훈은?\n가 씨앗 1은 버그가 있으니 결과에서 뺀다 나 보상 합이 비슷하면 성공률도 비슷하다\n다 보상 합이 아니라 따로 정한 성공 기준으로 시\n험해야 한다\n라 씨앗 0의 결과만 보고하면 된다\n15차시 · 확인 문제",
+   "chars": 191,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     139,
+     139,
+     139
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 58,
+   "text": "15차시 정리\n같은 설정도 씨앗에 따라 0%와 100%. 씨앗 여러 개로, 보상 합이 아니라 따로 정한 성공 기준으로 시험한다\n강화 학습은 표본 효율이 낮아 시뮬레이션에서 배운다(진자 하나에 30만 걸음)\n학습한 정책은 고르는 시간이 100배 넘게 짧지만 미리 학습해야 하고, 바뀐 로봇에는 다시 배워야 한다\n다음 일차: 4일차 18장 모방 학습. 보상을 적는 대신 잘하는 사람이 보여 주면?\n15차시 · 정리 · 복습: 책 17.8 ~ 17.10절",
+   "chars": 251,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     186,
+     186,
+     186
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 59,
+   "text": "3일차에 배운 것\nreset · step, terminated와 truncated, 할인된 보상 합과 가치\n점수표로 배우는 Q-러닝, 좋았던 행동을 더 자주 하는 REINFORCE와\n기준선\nPPO: 가치망, GAE, 1±0.2 클리핑으로 같은 자료를 여러 번\n직접 만든 환경, 보상 크기·보상 해킹·관측·행동 범위\n씨앗 여러 개로 정직하게, PPO 대 MPPI: 고르는 시간 대 미리 학습\n내일 4일차\n18장 모방 학습: 시범을 지도 학습으로\n시범에 없던 상황에서 길을 잃는 문제\n19장 로봇 파운데이션 모델\n3일차 마무리 · 복습: 책 17장 전체 (17.10 정리)",
+   "chars": 318,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     242,
+     242,
+     242
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  }
+ ]
+}

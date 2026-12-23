@@ -53,6 +53,7 @@ import difflib
 import hashlib
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -127,9 +128,20 @@ def sha256_of(path: Path) -> str:
 
 
 def file_facts(pdf: Path) -> dict:
+    """The file's name, size, time and sha256. A deck's "saved" (gen_data.DECKS) comes before the time (deck_facts)."""
     st = pdf.stat()
     when = datetime.datetime.fromtimestamp(st.st_mtime, tz=KST)
     return {"file": pdf.name, "size": st.st_size, "time": when.isoformat(timespec="seconds"), "sha256": sha256_of(pdf)}
+
+
+def deck_facts(deck: dict) -> dict:
+    facts = file_facts(deck_pdf(deck))
+    return {**facts, "time": deck["saved"]} if deck.get("saved") else facts
+
+
+def home_folder(deck: dict) -> str:
+    """The folder that a record names: the deck's root on the learner's PC (gen_data.PC_ROOTS), on every machine."""
+    return gen_data.PC_ROOTS[deck.get("root", "robotics")].replace("\\", "/")
 
 
 SHORT_PAGE = 40  # a text-only deck's page with fewer characters (blanks left out) is a short page (see text_only_record)
@@ -205,8 +217,9 @@ def interleaved(textpage) -> int:
 
 
 def find_ghostscript() -> str | None:
+    """Ghostscript on the learner's PC, or the program gs of a Linux machine (a cloud session installs it with apt)."""
     found = sorted(Path("C:/Program Files/gs").glob("gs*/bin/gswin64c.exe"))
-    return found[-1].as_posix() if found else None
+    return found[-1].as_posix() if found else shutil.which("gs")
 
 
 def ghostscript_pages(pdf: Path) -> list[str]:
@@ -214,7 +227,7 @@ def ghostscript_pages(pdf: Path) -> list[str]:
     exe = find_ghostscript()
     if not exe:
         raise SystemExit(f"gen_decks.py: the text rule needs Ghostscript's text of {pdf.name} (join_blanks and the "
-                         "repair of an interleaved page), and no gswin64c.exe was found under C:/Program Files/gs")
+                         "repair of an interleaved page), and neither gswin64c.exe under C:/Program Files/gs nor gs was found")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([exe, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=txtwrite", "-dTextFormat=3",
                         f"-sOutputFile={Path(tmp).as_posix()}/p%04d.txt", pdf.as_posix()],
@@ -381,11 +394,44 @@ def agreement(chosen: str, other: str) -> str:
     return "order" if Counter(a) == Counter(b) else "other"
 
 
+READ = HERE / "read"  # decks whose PDF has no usable text layer: what redraw/scan.py and mend.py read from their pictures
+
+
+def read_file(deck_id: str) -> Path | None:
+    path = READ / f"{deck_id}.json"
+    return path if path.exists() else None
+
+
+def read_texts(deck_id: str) -> tuple[list[str], dict]:
+    """The text of every page of such a deck, line by line in reading order, and how it was read."""
+    path = read_file(deck_id)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out, runs = [], [r for p in data["pages"] for r in p["runs"]]
+    for p in data["pages"]:
+        lines: list[str] = []
+        last = None
+        for r in p["runs"]:
+            t = r["t"].strip()
+            gap = r["x"] - last["x"] - last["w"] if last and abs(r["y"] - last["y"]) < 3 else None
+            if gap is not None and -3 < gap < 1.2 * r["fs"]:
+                lines[-1] += (" " if gap > 0.13 * r["fs"] or last["t"].endswith(" ") else "") + t
+            else:
+                lines.append(t)
+            last = r
+        out.append(clean_text("\n".join(lines)))
+    how = {"how": data["how"], "sha256": sha256_of(path), "runs": len(runs), "by_eye": sum(bool(r.get("eye")) for r in runs),
+           "from_other_editions": sum(bool(r.get("from")) for r in runs)}
+    return out, how
+
+
 def text_only_current(deck: dict, facts: dict) -> bool:
     path = DATA / f"{deck['id']}.json"
     if not path.exists():
         return False
     old = json.loads(path.read_text(encoding="utf-8"))
+    source = read_file(deck["id"])
+    if (sha256_of(source) if source else None) != old.get("read", {}).get("sha256"):
+        return False
     return old.get("sha256") == facts["sha256"] and old.get("render") == text_only_settings()
 
 
@@ -394,13 +440,15 @@ def text_only_record(deck: dict) -> dict:
     (gen_data.redact), how the three tools compare on each page, and no picture (README.md, "글만 옮긴 교안")."""
     deck_id = deck["id"]
     pdf_path = deck_pdf(deck)
-    facts = file_facts(pdf_path)
+    facts = deck_facts(deck)
     pdf = pdfium.PdfDocument(str(pdf_path))
     count = len(pdf)
     if count != deck["pages"]:
         raise SystemExit(f"gen_decks.py: {deck['file']} has {count} pages; gen_data.py says {deck['pages']}")
     pw, ph = pdf[0].get_size()
     pages = []
+    if read_file(deck_id):
+        return read_record(deck, facts, pdf, count, (pw, ph))
     for i in range(count):
         page = pdf[i]
         textpage = page.get_textpage()
@@ -433,7 +481,7 @@ def text_only_record(deck: dict) -> dict:
             removed += n
     both = sum(1 for p in pages if p["tools"]["pdftotext"] == p["tools"]["ghostscript"] == "same")
     record = {"id": deck_id, "title": deck["name"], "short": deck["short"], **facts,
-              "folder": pdf_path.parent.as_posix(), "page_count": count, "page_size_pt": [round(pw, 2), round(ph, 2)],
+              "folder": home_folder(deck), "page_count": count, "page_size_pt": [round(pw, 2), round(ph, 2)],
               "render": text_only_settings(), "text_only": True, "sprites": [], "thumbs": [],
               "image_only": [p["n"] for p in pages if not p["text"]], **lists,
               "text_tools": {"pdftotext": dict(sorted(tally["pdftotext"].items())),
@@ -442,6 +490,28 @@ def text_only_record(deck: dict) -> dict:
               "redacted": {"pages": redacted, "count": removed},
               "pages": pages}
     return record
+
+
+def read_record(deck: dict, facts: dict, pdf, count: int, size: tuple) -> dict:
+    """The record of a text-only deck whose text was read from its pictures: no comparison of tools, but "read"."""
+    texts, how = read_texts(deck["id"])
+    if len(texts) != count:
+        raise SystemExit(f"gen_decks.py: read/{deck['id']}.json has {len(texts)} pages of {count}")
+    pages, redacted, removed = [], [], 0
+    for i, raw in enumerate(texts):
+        text, n = gen_data.redact(raw)
+        page = pdf[i]
+        pages.append({"n": i + 1, "text": text, "chars": len(text), "pictures": sum(1 for _ in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE]))})
+        page.close()
+        if n:
+            pages[-1]["redacted"] = n
+            redacted.append(i + 1)
+            removed += n
+    pdf.close()
+    return {"id": deck["id"], "title": deck["name"], "short": deck["short"], **facts, "folder": home_folder(deck), "page_count": count,
+            "page_size_pt": [round(v, 2) for v in size], "render": text_only_settings(), "text_only": True, "sprites": [], "thumbs": [],
+            "image_only": [p["n"] for p in pages if not p["text"]], "read": how,
+            "short_pages": [p["n"] for p in pages if len(compact(p["text"])) < SHORT_PAGE], "redacted": {"pages": redacted, "count": removed}, "pages": pages}
 
 
 def render_deck(deck: dict, sheets: Path | None) -> dict:
@@ -649,17 +719,18 @@ def main() -> None:
     unknown = [i for i in args.ids if i not in known]
     if unknown:
         raise SystemExit(f"gen_decks.py: unknown deck ids {unknown}")
-    on_disk = sorted(p.name for p in DOCS.glob("*.pdf") if p.name not in EXCLUDED_PDFS)
-    listed = sorted(d["file"] for d in decks if d.get("root", "robotics") == "robotics")
-    if on_disk != listed:
-        raise SystemExit("gen_decks.py: the PDFs in docs and gen_data.DECKS differ (EXCLUDED_PDFS left out): "
-                         f"{sorted(set(on_disk) ^ set(listed))}")
+    gen_data.check_folder()  # stops on a PDF in docs that is in neither list, and on a deck without PDF and record
     DATA.mkdir(exist_ok=True)
     records, missing = [], []
     for deck in decks:
         path = DATA / f"{deck['id']}.json"
         chosen = not args.ids or deck["id"] in args.ids
-        facts = file_facts(deck_pdf(deck))
+        if not deck_pdf(deck).exists() and path.exists():
+            # A machine that lacks a PDF (a clone has only what is committed) keeps the record made from it.
+            records.append(json.loads(path.read_text(encoding="utf-8")))
+            print(f"{deck['id']}: its PDF is not on this machine: record kept")
+            continue
+        facts = deck_facts(deck)
         if deck.get("text_only"):
             if chosen and (args.force or not text_only_current(deck, facts)):
                 record = text_only_record(deck)
@@ -672,10 +743,10 @@ def main() -> None:
                 missing.append(deck["id"])
                 continue
             records.append(record)
-            tools = record["text_tools"]
+            tools = record.get("text_tools")
+            how = f"pdftotext {tools['pdftotext']}, Ghostscript {tools['ghostscript']}" if tools else f"read from the pictures ({record['read']})"
             print(f"{deck['id']}: {record['page_count']} pages, text only (no pictures), "
-                  f"{sum(len(compact(p['text'])) for p in record['pages']):,} characters; pdftotext {tools['pdftotext']}, "
-                  f"Ghostscript {tools['ghostscript']}; short pages {len(record['short_pages'])}, "
+                  f"{sum(len(compact(p['text'])) for p in record['pages']):,} characters; {how}; short pages {len(record['short_pages'])}, "
                   f"redacted {record['redacted']['count']}: {done}")
             continue
         if chosen and (args.force or args.sheets or not up_to_date(deck["id"], facts)):
@@ -704,8 +775,11 @@ def main() -> None:
         text = json.dumps(search_index(records), ensure_ascii=False, separators=(",", ":")) + "\n"
         (DATA / "search.json").write_text(text, encoding="utf-8")
         print(f"search.json: {len(text.encode('utf-8')):,} bytes, {sum(r['page_count'] for r in records)} pages")
-        covers = write_covers(records)
-        print(f"covers.webp: {covers['count']} covers (text-only decks have none), {covers['bytes']:,} bytes")
+        if all((IMG / r["id"]).is_dir() for r in records if not r.get("text_only")):
+            covers = write_covers(records)
+            print(f"covers.webp: {covers['count']} covers (text-only decks have none), {covers['bytes']:,} bytes")
+        else:
+            print("covers.webp: kept, because the slide pictures (img/, not in git) are not on this machine")
     if args.compare:
         report = [compare(i) for i in args.compare.split(",")]
         folder = args.report or args.sheets or HERE

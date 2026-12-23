@@ -56,6 +56,7 @@ WORDS = {
     "classes": "수업 {dates}",
     "no_class": "수업 날짜 없음",
     "text_only": "그림 없이 글만 있는 교안",
+    "redrawn": "글과 그림을 다시 그린 교안",
     "several": "자료 {n}개를 묶은 설명: ",
 }
 CELL = "셀"       # a notebook's cell in a heading of the data ("셀 9"), as the notebook pages name it
@@ -1143,7 +1144,7 @@ def deck_files(records: dict, index: dict, batches: dict) -> dict:
         item = {"b": batch_of[deck_id], "t": deck["name"], "s": deck["short"], "n": record["page_count"],
                 "d": deck["dates"], "u": deck.get("unit", "차시")}
         if record.get("text_only"):
-            item["x"] = 1
+            item["x"] = 2 if record.get("redrawn") else 1
         thumbs = record["thumbs"]
         if thumbs:
             grid = []
@@ -1164,7 +1165,8 @@ def deck_files(records: dict, index: dict, batches: dict) -> dict:
             item["ss"] = [[s["page"], s["n"], s.get("topic", "")] for s in sorted(deck["sessions"], key=lambda s: s["page"])]
         summary[deck_id] = item
         fixed = record.get("fixed")
-        texts = [p["text"] for p in fixed["pages"]] if fixed else [p["text"] for p in record["pages"]]
+        # the words of the drawing where the code of a page stood in pictures: its text layer is thin
+        texts = [p["text"] for p in fixed["pages"]] if fixed else [record.get("plain", {}).get(p["n"], p["text"]) for p in record["pages"]]
         slides = []
         for n, page_text in enumerate(texts, 1):
             session = next((s for s in reversed(item.get("ss", [])) if s[0] <= n), None)

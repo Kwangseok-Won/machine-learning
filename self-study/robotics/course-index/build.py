@@ -69,7 +69,8 @@ class Page:
         if not viewer:
             return f"<span{mark}>{esc(label)}</span>"
         href = viewer["path"] + (f"#p{page}" if page else "")
-        kind = "글" if self.decks[deck_id].get("text_only") else "슬라이드"  # a text-only deck's viewer shows text
+        plain = self.decks[deck_id].get("text_only") and not self.decks[deck_id].get("redrawn")
+        kind = "글" if plain else "슬라이드"  # the viewer of a text-only deck that was not drawn again shows text
         tip = f' title="{esc(self.decks[deck_id]["short"])} {page}쪽 {kind}"' if page else ""
         return f'<a{mark} href="{esc(href)}"{tip}>{esc(label)}</a>'
 
@@ -230,7 +231,7 @@ class Page:
             table = f'<div class="table-wrap"><table class="parts"><thead><tr><th>쪽</th><th>내용</th></tr></thead><tbody>{rows}</tbody></table></div>'
         else:
             table = ""  # a deck without sessions or parts (the Python course's decks)
-        label = "글 보기" if deck.get("text_only") else "슬라이드 보기"
+        label = "글 보기" if deck.get("text_only") and not deck.get("redrawn") else "슬라이드 보기"
         view = f'<span class="see">{self.slide(deck["id"], None, label)}</span>' if deck.get("slides") else ""
         study = deck.get("study")
         if study and study.get("url"):
@@ -263,7 +264,8 @@ class Page:
         if not decks:
             return ""
         total = sum(d["slides"]["pages"] for d in decks)
-        text_only = [d for d in decks if d.get("text_only")]
+        redrawn = [d for d in decks if d.get("redrawn")]
+        text_only = [d for d in decks if d.get("text_only") and not d.get("redrawn")]
         count = max((d["slides"]["cover"] or {}).get("index", 0) for d in decks) + 1
         rules = [f".sdecks .cover img{{width:{count * 100}%}}"]
         cards: dict[bool, list] = {False: [], True: []}  # the robotics courses' decks, then the Python course's
@@ -274,6 +276,8 @@ class Page:
                 k = viewer["cover"]["index"]
                 rules.append(f".sdecks .cover img.cv{k}{{left:-{k * 100}%}}")
                 cover = f'<span class="cover"><img class="cv{k}" src="decks/covers.webp" alt="" loading="lazy" decoding="async"></span>'
+            elif d.get("redrawn"):
+                cover = f'<span class="cover tcard"><span class="tcard-l">다시 그린 교안</span><span class="tcard-n">글, 표, 그림 {viewer["pages"]}쪽</span></span>'
             elif d.get("text_only"):
                 # A text-only deck has no picture: its card shows a text label where the others show their cover.
                 cover = f'<span class="cover tcard"><span class="tcard-l">글로 옮긴 교안</span><span class="tcard-n">그림 없이 {viewer["pages"]}쪽</span></span>'
@@ -281,8 +285,10 @@ class Page:
             cards[d["course"] == OWN_GROUP].append(
                 f'<li><a class="sdeck" href="{esc(viewer["path"])}">{cover}<span class="sdeck-t">{esc(d["name"])}</span>'
                 f'<span class="sdeck-m">{self.tag(d["course"])} {viewer["pages"]}쪽 · {esc(when)}</span></a></li>')
-        how = (f"교안 PDF {len(decks)}개, {total}쪽을 옮긴 학습자의 공부용 사본입니다. 그 가운데 {len(decks) - len(text_only)}개는 "
-               f"쪽마다 그림과 글로, {len(text_only)}개는 그림 없이 글만 옮겼습니다.")
+        how = (f"교안 PDF {len(decks)}개, {total}쪽을 옮긴 학습자의 공부용 사본입니다. 그 가운데 {len(decks) - len(text_only) - len(redrawn)}개는 "
+               "쪽마다 그림과 글로 옮겼습니다."
+               + (f" {len(redrawn)}개는 글과 표와 그림을 모두 다시 그렸습니다." if redrawn else "")
+               + (f" {len(text_only)}개는 그림 없이 글만 옮겼습니다." if text_only else ""))
         own = ""
         if cards[True]:
             own = (f'\n  <h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
@@ -322,8 +328,13 @@ class Page:
                else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>' if ch["number"] < LAB_COPY_FROM
                else f'<span class="muted">예제 목록을 만든 2026-11-25 사본에는 없습니다. {ext(self.data["lab"]["artifact"]["url"], "실험실 사본 페이지")}에서 '
                     "여는 2026-12-02 사본에는 있습니다.</span>")
-        book = ext(ch["manuscript"], f'원고 {ch["number"]}장') + " · " + ext(ch["code"], f'교재 코드 v3c{ch["number"]:02d}')
-        course = " estimation" if ch["course"] == "estimation" else ""
+        # The textbook repository's manuscript stops at its chapter 21, the desk project that the course counts as
+        # chapter 23 (gen_data.CHAPTER_BOOK).
+        moved = ch["code_name"] not in (None, f'v3c{ch["number"]:02d}')
+        book = (ext(ch["manuscript"], f'원고 {ch["code_name"].removeprefix("v3c")}장(예전 번호)' if moved else f'원고 {ch["number"]}장')
+                + " · " + ext(ch["code"], f'교재 코드 {ch["code_name"]}') if ch["manuscript"]
+                else '<span class="muted">교재 저장소에 이 장의 원고가 없습니다.</span>')
+        course = f' {ch["course"]}' if ch["course"] in ("estimation", "learning", "field") else ""
         return (f'<li class="chapter" id="ch-{ch["number"]}" data-leaf>'
                 f'<div class="ch-no{course}">{ch["number"]}장</div><div><h3>{esc(ch["title"])}</h3><dl class="kv">'
                 f'<dt>수업</dt><dd>{esc(ch["dates"])}</dd>'
@@ -434,9 +445,16 @@ class Page:
         noted = [d["label"] for d in data["days"] if d["note"]]
         own_record = (f'\n    <li>{esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 날짜별 진도의 그 날짜 아래에 기록의 출처를 적었습니다.</li>'
                       if noted else "")
-        plain = [d for d in data["decks"] if d.get("text_only")]
+        plain = [d for d in data["decks"] if d.get("text_only") and not d.get("redrawn")]
+        redrawn = [d for d in data["decks"] if d.get("redrawn")]
         text_only_note = (f"\n    <li>글만 옮긴 교안 {len(plain)}개는 쪽 그림 없이 PDFium, pdftotext, Ghostscript가 찾은 글을 옮겼습니다. "
                           "그 글에서 사람의 이름과 연락처는 뺐습니다.</li>" if plain else "")
+        if redrawn:
+            read = sum(1 for d in redrawn if d.get("read"))
+            text_only_note += (f"\n    <li>다시 그린 교안 {len(redrawn)}개에는 쪽을 찍은 그림이 없습니다. 글은 PDF의 글자 층에서 옮겼습니다. "
+                               f"글자 층이 없거나 깨진 교안 {read}개와 코드를 찍은 화면은 글자를 읽어(OCR) 옮겼습니다. 표와 카드는 웹의 표와 상자로, "
+                               "그림과 그래프는 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 사람의 이름과 연락처는 뺐고, "
+                               "사람이 찍힌 사진은 옮기지 않았습니다.</li>")
         return f"""
 <footer class="sources" id="sources"><div class="wrap">
   <h2>출처와 메모</h2>

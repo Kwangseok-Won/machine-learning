@@ -42,7 +42,9 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    corrections in its facts and loads MathJax only when the text has formulas; every other viewer has none of it. The
    same is checked on viewers rendered here from fix files built in memory (formulas; no formula; nothing to fix), so
    that it runs while no deck has corrected text yet, together with the search.json overlay.
-12. Text-only decks (README.md, "글만 옮긴 교안"): the viewer has no <img> and names no picture; every page's text is
+12. Text-only decks (README.md, "글만 옮긴 교안" and "다시 그린 교안"): a deck with redrawn/<id>.json shows every page's
+    drawing as the file has it, with every letter of the page's text and only the kit's tags. For the others:
+    the viewer has no <img> and names no picture; every page's text is
    in the open (pre.dk-page, the record's text) under its #p<N> anchor, or its corrected text (a viewer rendered here
    from a fix file built in memory); a line above the pages says which; a short page gets the note its pictures call
    for; the facts compare the three tools and count what was left out; the record's tool tallies, short pages and
@@ -59,6 +61,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -225,6 +228,9 @@ def check_text(rid: str, record: dict) -> None:
         bad = BAD_TEXT.search(page["text"])
         ok(not bad, f"{rid} p{page['n']}: text not normalised ({bad.group(0)!r} at {bad.start()})" if bad else "")
         ok(page["chars"] == len(page["text"]), f"{rid} p{page['n']}: chars")
+    if record.get("read"):  # the text was read from the pictures: no tool took it from the PDF
+        ok(not any(p.get("source") or "interleaved" in p for p in record["pages"]) and "text_from_pdftotext" not in record, f"{rid}: a text read from pictures names a tool that took it from the PDF")
+        return
     from_xpdf = [p["n"] for p in record["pages"] if p.get("source") == "pdftotext"]
     ok(from_xpdf == record["text_from_pdftotext"], f"{rid}: pdftotext pages {from_xpdf} vs listed {record['text_from_pdftotext']}")
     from_gs = [p["n"] for p in record["pages"] if p.get("source") == "ghostscript"]
@@ -364,8 +370,11 @@ def check_text_viewer(where: str, record: dict, html: str) -> None:
     ok(not any(t == "img" for t, _a in tags), f"{where}: a text-only viewer has an <img>")
     ok(".webp" not in html and 'class="dk-frame"' not in html and "covers" not in html, f"{where}: a text-only viewer names a picture")
     ok(decks_site.TEXT_CSS.strip()[:40] in html, f"{where}: the text styles are missing")
-    ok('<details class="dk-text">' not in html, f"{where}: a text-only viewer folds its text away")
     fixed = record.get("fixed")
+    if record.get("redrawn"):
+        check_redrawn_viewer(where, record, html)
+        return
+    ok('<details class="dk-text">' not in html, f"{where}: a text-only viewer folds its text away")
     ok((decks_site.TEXT_FIXED_CSS.strip()[:30] in html) == bool(fixed), f"{where}: the styles of a corrected page's fold")
     if fixed:
         fact = decks_site.fixed_fact(fixed["counts"], True)
@@ -420,6 +429,88 @@ def check_text_viewer(where: str, record: dict, html: str) -> None:
        f"{where}: the fact on what was left out is not in the viewer as {want!r}")
 
 
+SVG_TAGS = {"svg", "g", "rect", "circle", "ellipse", "path", "text"}
+HTML_TAGS = {"h3", "span", "small", "p", "b", "i", "sup", "sub", "br", "div", "table", "colgroup", "col", "thead", "tbody", "tr", "th", "td", "pre", "figure", "dl", "dt", "dd",
+             "ul", "li", "s", "mark", "code"}
+VOID = {"br", "col", "rect", "circle", "ellipse", "path"}
+
+
+def site_page(href: str) -> bool:
+    """A link from a viewer to another page of the site (read/pages.fix.tsv adds a few): the page has to be there."""
+    m = re.fullmatch(r"\.\./\.\./([a-z0-9]+)/index\.html(?:#[\w-]+)?", href or "")
+    return bool(m) and (HERE.parent / "site" / "out" / m[1] / "index.html").exists()
+
+
+class Balanced(HTMLParser):
+    """The tags of a redrawn page: only the kit's own, every one closed in its order; figures only inside an svg."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[str] = []
+        self.faults: list[str] = []
+        self.words: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        inside = "svg" in self.stack
+        if tag == "a" and not inside and len(attrs) == 1 and attrs[0][0] == "href" and site_page(attrs[0][1]):
+            self.stack.append(tag)
+            return
+        if tag not in (SVG_TAGS if inside or tag == "svg" else HTML_TAGS):
+            self.faults.append(f"<{tag}> {'in' if inside else 'outside'} a figure")
+        for name, value in attrs:
+            if name.startswith("on") or name in ("href", "src", "srcset") or "url(" in (value or ""):
+                self.faults.append(f"<{tag} {name}>")
+        if tag not in VOID:
+            self.stack.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.stack.pop()
+
+    def handle_endtag(self, tag):
+        if not self.stack or self.stack.pop() != tag:
+            self.faults.append(f"</{tag}> closes nothing")
+
+    def handle_data(self, data):
+        self.words.append(data)
+
+
+def check_redrawn_viewer(where: str, record: dict, html: str) -> None:
+    """The viewer of a text-only deck whose pages were drawn again (redraw/redraw.py): no picture, every page's drawing
+    as it stands in redrawn/<id>.json, and every letter of the page's text in it."""
+    drawn, fixed = record["redrawn"], record.get("fixed")
+    ok(decks_site.RD_CSS in html, f"{where}: the styles of the redrawn pages are missing")
+    ok(f'<p class="dk-plain">{escape(decks_site.WORDS["redrawn_line_read" if record.get("read") else "redrawn_line_code" if record.get("code") else "redrawn_line"])}</p>' in html and html.count('class="dk-plain"') == 1, f"{where}: the line on the drawings")
+    ok(escape(decks_site.WORDS["lede_redrawn"].format(file=record["file"], n=record["page_count"])) in html, f"{where}: the lede")
+    ok(decks_site.text_facts(record) in html and 'class="dk-short"' not in html and '<pre class="dk-page">' not in html, f"{where}: the facts, notes or raw text")
+    slides = slides_of(html)
+    ok(sorted(slides) == list(range(1, record["page_count"] + 1)) == sorted(drawn), f"{where}: slides")
+    folds = 0
+    for page in record["pages"]:
+        n, s, again = page["n"], slides.get(page["n"], ""), drawn.get(page["n"], {"html": ""})
+        ok(s.count(f'<div class="rd">{decks_site.sized(again["html"])}</div>') == 1, f"{where} p{n}: the page's drawing")
+        fp, _errors = decks_site.corrected(record, n) if fixed else (None, None)
+        folds += bool(fp)
+        ok(s.count('<details class="dk-text">') == bool(fp), f"{where} p{n}: the fold with the corrected text")
+        parser = Balanced()
+        parser.feed(again["html"])
+        parser.close()
+        ok(not parser.faults and not parser.stack, f"{where} p{n}: tags {parser.faults[:3]} {parser.stack[:3]}")
+        have, want = Counter(fix_tools.compact("".join(parser.words))), Counter(fix_tools.compact(page["text"]))
+        for mark in gen_data.REDACTED.values():
+            if mark in page["text"]:
+                have = want  # what was left out of the text must be left out of the drawing: checked by check_text_only
+        want = Counter({ch: k for ch, k in want.items() if ord(ch) < 0x1F000})  # emoji are not drawn
+        lost = want - have - Counter(f"{n}") - Counter("용어") - Counter("•·.123456789") - Counter(fix_tools.compact("".join(again.get("gone", []))))
+        ok(sum(lost.values()) <= 1, f"{where} p{n}: letters of the page's text that its drawing lacks: {dict(lost)}")
+        ok(again["figs"] == again["html"].count("<svg "), f"{where} p{n}: {again['figs']} figures counted")
+    ok(html.count('<details class="dk-text">') == folds, f"{where}: folds outside the pages")
+    if fixed:
+        fact = decks_site.fixed_fact(fixed["counts"], True)
+        ok(f'<dt>{escape(decks_site.WORDS["fixed"])}</dt><dd>{escape(fact)}</dd>' in html, f"{where}: the fact line on the corrected text")
+
+
 def check_text_only(index: dict, records: dict) -> None:
     """12. The main page and the chapter pages for the text-only decks, and no personal data anywhere."""
     main = (OUT / "index.html").read_text(encoding="utf-8")
@@ -460,7 +551,7 @@ def check_search(records: dict) -> None:
             ok(d["n"] == record["page_count"] == len(d["pages"]), f"search.json {d['id']}: page count")
             ok(d["pages"] == [p["text"] for p in record["pages"]], f"search.json {d['id']}: text differs from the record")
             ok(d["title"] == record["title"] and d["short"] == record["short"], f"search.json {d['id']}: names")
-    fixed = {rid: r["fixed"] for rid, r in records.items() if r.get("fixed")}
+    fixed = {rid: r["fixed"] if r.get("fixed") else {"pages": [{"plain": r["plain"][n]} for n in sorted(r["plain"])]} for rid, r in records.items() if r.get("fixed") or r.get("plain")}
     out_bytes, data_bytes = (OUT / "decks" / "search.json").read_bytes(), (HERE / "data" / "search.json").read_bytes()
     if not fixed:
         ok(out_bytes == data_bytes, "out/decks/search.json is not data/search.json")
@@ -758,6 +849,8 @@ def check_fixed_viewer(where: str, record: dict, html: str) -> None:
        f"{where}: {formulas} formulas, MathJax loaded {html.count('tex-svg.min.js')} times")
     plain = {f"p{p['n']}": p["plain"] for p, q in zip(fixed["pages"], record["pages"], strict=True) if p["plain"] != q["text"]}
     m = PLAIN_JS.search(html)
+    if record.get("redrawn"):
+        plain = {}  # the find of a redrawn deck reads the drawings
     ok((json.loads(m.group(1)) if m else {}) == plain, f"{where}: the find does not search the plain form of the corrected text")
 
 

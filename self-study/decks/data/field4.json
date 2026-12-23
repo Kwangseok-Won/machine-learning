@@ -1,0 +1,909 @@
+{
+ "id": "field4",
+ "title": "로봇 현장으로 4일차: 팀에서 일하는 로봇",
+ "short": "현장으로 4일차",
+ "file": "현장으로-4일차.pdf",
+ "size": 13370534,
+ "time": "2026-12-15T09:26",
+ "sha256": "71877305e4a02a7c3cdd3cdb51088f90c6f02bc99fe6fd1c60b2173244348c02",
+ "folder": "C:/opt/sesac/robotics/docs",
+ "page_count": 57,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 3 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.16.0",
+   "pdfium": "161.0.8216.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.6"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 24,
+   "other": 2,
+   "same": 31
+  },
+  "ghostscript": {
+   "order": 38,
+   "same": 19
+  },
+  "both_same": 16
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "파이썬 완전 백과사전 3권 · 로봇 현장으로 교안\n4일차\n팀에서 일하는 로봇\n16~20차시 · 책 24장 ROS 2 시스템으로 묶기\n한 차시 50분 · 하루 5차시 · 예제: build-src/vol3/v3c24 · 환경: Docker 이미지 python-book-ros:lyrical-sys",
+   "chars": 163,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     130,
+     130,
+     130
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "오늘의 시간표\n차시 주제 책 범위\n16 네 노드로 나누기, 표준 메시지, 실물처럼 보이는 드라이버 24장 들어가며, 24.1 ~ 24.2\n17 인지·작업·감시견, 패키지와 launch, 들여다보기 24.3 ~ 24.4\n18 노드 하나만 DEBUG로, 녹화하고 읽기 24.5\n19 고장 셋을 로그와 녹화만으로 찾기 24.6\n20 테스트, 실물과 Jetson으로, 3권 돌아보기 24.7 ~ 24.10\n한 차시 50분: 도입 5분 · 설명과 시연 30분 · 직접 실행 10분 · 정리 5분\n준비: python-book-ros:lyrical-sys 이미지 · 모든 예제는 컨테이너 안에서(b07만 맥의 uv) · 조마다 ROS_DOMAIN_ID를 다르게",
+   "chars": 362,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     282,
+     282,
+     282
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 3,
+   "text": "16차시\n16\n어디서 자르고, 무엇으로 잇나\n책 24장 들어가며 ~ 24.2절\n학습 목표\n23장의 로봇을 드라이버·인지·작업·감시견 네 노드로 나눈다\n노드 사이를 남들이 쓰는 표준 메시지로 잇는다\n시뮬을 실물 드라이버와 똑같은 모습으로 감싼다",
+   "chars": 135,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     104,
+     104,
+     104
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "23장의 로봇을 동료에게 넘겨줄 수 있을까?\n인지를 고치려던 사람이 실수로 계획 쪽을 건드려도\n모른다\n실물 팔을 붙이려면 self.데이터.ctrl을 만지는 곳을\n모두 찾아야 한다\n실패 원인을 찾으려면 print를 넣고 처음부터 다시\n돌려야 한다\n팀에서 매일 하는 일 절\n노드의 경계와 메시지를 정한다 24.1\n시뮬과 실물을 같은 모습으로 감싼다 24.2\n남이 만든 노드에 내 노드를 끼운다 24.3\nlaunch와 파라미터로 시스템을 띄운다 24.4\n떠 있는 시스템을 들여다보고 녹화한다 24.5\n로그와 녹화로 고장을 찾는다 24.6\n고친 것이 남을 망가뜨리지 않았나 24.7\n실물과 작은 컴퓨터로 옮긴다 24.8\n16차시 · 24장 들어가며 · 혼자 만들 때 괜찮던 구조가 여럿이 쓰면 걸림돌이 된다",
+   "chars": 391,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     296,
+     296,
+     296
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 5,
+   "text": "오늘의 예제는 모두 컨테이너 안에서\n2일차 이미지 위에 얹기\npython-book-ros:lyrical (5장·22장)\n+ MuJoCo 3.17, osmesa로 화면 없이 렌더\n+ control_msgs, vision_msgs, rosbag2 mcap\n= python-book-ros:lyrical-sys\n맥이든 Jetson이든 같게\n시뮬과 노드가 한 컨테이너에서 돈다\n이미지는 arm64: Jetson에 그대로\n_host로 끝나는 그림 블록만 맥의 uv에서\n# 한 번만: 예제 폴더의 ros에서\ndocker build -f Dockerfile.sys -t python-book-ros:lyrical-sys .\n# 실행: 장 폴더(v3c24)에서\ndocker run --rm -v \"$PWD\":/src -v \"$PWD\":/out -w /out python-book-ros:lyrical-sys bash /src/b03_first_run.sh\n16차시 · 24장 들어가며 Q. 이 장의 예제는 어디서 실행하나요?",
+   "chars": 509,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     428,
+     428,
+     428
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 6,
+   "text": "24.1 바꾸는 사람이 다르면 다른 노드에\n노드 하는 일 받는 것 내는 것\nsim_driver 팔·집게·카메라. 실물로 갈 때 이것만 바\n꾼다\n관절 궤적, 집게 명령, /estop /joint_states, 카메라 사진, /clock\nperception 23장의 물건_찾기 컬러·깊이 사진 /detections\ntidy_task 23장의 판단·계획·집고 놓기 /detections, /joint_states, /estop, tidy 목\n표\n관절 궤적, 집게 명령\nwatchdog 드라이버와 카메라가 살아 있는지 /joint_states, 사진 /estop\n23장의 정리로봇 하나 → perception, tidy_task, watchdog 셋. mujoco.mj_step을 부르던 곳은 모두 sim_driver 안\n으로\n16차시 · 24.1 경계 정하기: 노드와 메시지 · 어디서 자를지는 \"누가 무엇을 바꾸고 싶어 하나\"로",
+   "chars": 461,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     374,
+     374,
+     374
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 7,
+   "text": "24.1 메시지는 남들이 쓰는 것으로\n무엇 표준 메시지\n팔 control_msgs/action/FollowJointTrajectory\n집게 control_msgs/action/GripperCommand\n관절 상태 sensor_msgs/JointState (6장)\n카메라 sensor_msgs/Image, CameraInfo (22장)\n물건 목록 vision_msgs/Detection3DArray\n표준에 없는 것은 \"정리 한 판\" 하나. 오래 걸\n리고, 중간 소식, 끝나면 결과 → 액션(5.9절)\n# Tidy.action\nstring[] kinds\nfloat64 max_time\n---\nint32 moved\nint32 failed\nstring[] skipped\nstring reason\n---\nstring stage\nint32 moved\n16차시 · 24.1 · 직접 만든 메시지는 우리끼리만, 표준 메시지는 남이 만든 노드와도 통한다",
+   "chars": 468,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     396,
+     394,
+     396
+    ],
+    "pdftotext": "other",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 8,
+   "text": "24.1 실물이 줄 수 있는 것만 쓰기\n23장(손목 힘 센서) 24장(표준 드라이버가 주는 것)\n내려가다 힘이 2N 넘게 변하면 부딪힘 관절이 명령에서 0.05rad 넘게 벗어나면 드라이버가 궤적을 멈춤\n두 손가락이 쥐는 힘을 느끼면 잡음 집게가 닫히다 멈춘 너비가 1cm 넘으면 잡음\n들고 가다 손가락 힘이 사라지면 놓침 옮긴 뒤 손가락 너비가 1cm 아래면 놓침\n무게 절반이 책상으로 넘어가면 놓기 상자 바닥 5mm 위의 정해 둔 높이에서 놓기\nmyCobot 280에는 손목 힘 센서가 없다. 시뮬의 정답(/sim/truth, /sim/tcp)은 채점과 테스트에만. 로봇 노드가 구독하는 순간\n실물에서 돌지 않는다\n16차시 · 24.1 · 원고 Q. 시뮬에서는 정답을 알잖아요. 그것도 쓰면 안 되나요?",
+   "chars": 395,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     298,
+     298,
+     298
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 9,
+   "text": "24.2 밖에서는 실물, 안에서는 MuJoCo\n1. MuJoCo는 한 스레드만\n액션 콜백은 일을 큐에 넣고 기다리기만. 물리와 렌더러는 주 스레\n드의 고리만 만진다\n2. 비상 정지는 다른 묶음에서\n같은 콜백 묶음이면 /estop을 궤적이 끝난 뒤에야 받는다\n3. 시뮬 시계는 움직일 때만\nmj_step마다 /clock. 생각하는 동안 세상이 멈추니 컴퓨터가 빠\n르든 느리든 결과가 같다\n4. 고장을 넣는 손잡이\ncamera_shift, joint_offset, image_drop_after. 19차시에 쓴다\n16차시 · 24.2 드라이버 노드: 시뮬을 실물처럼 · ws/src/desk_tidy/시뮬드라이버.py",
+   "chars": 343,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     274,
+     274,
+     274
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 10,
+   "text": "24.2 드라이버만 띄워 밖에서 보기\n## 토픽과 타입\n/camera/color/camera_info [sensor_msgs/msg/CameraInfo]\n/camera/color/image_raw [sensor_msgs/msg/Image]\n/camera/depth/image_raw [sensor_msgs/msg/Image]\n/clock [rosgraph_msgs/msg/Clock]\n/estop [std_msgs/msg/Bool]\n/joint_states [sensor_msgs/msg/JointState]\n/sim/tcp [geometry_msgs/msg/PointStamped]\n/sim/truth [std_msgs/msg/String]\n## 액션과 타입\n/arm_controller/follow_joint_trajectory\n/gripper_controller/gripper_cmd\n## 관절 상태 한 번\n3.142 0.524 1.571 0.000 1.047 0.000 0.040 0.040\n토픽 여덟, 액션 둘. /sim/ 둘은 시뮬에만 있\n는 정답\n대기 자세: 허리 180도, 어깨 30, 팔꿈치 90,\n손목2 60. 손가락 4cm씩\n빈손으로 끝까지 닫기: position 0.0, stalled:\nfalse, reached_goal: true\n16차시 · 24.2 · 예제 v3c24/b01_driver.sh (출력 일부) · 노드를 뒤에서 띄우는 함수는 책환경.sh에",
+   "chars": 717,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     631,
+     631,
+     631
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 11,
+   "text": "직접 실행 10분\n이미지 확인: docker images에 python-book-ros:lyrical-sys가 있나\nb01_driver.sh: 드라이버 하나만 띄워 토픽·액션·관절 상태·집게를 본다\n관절 상태의 여섯 숫자를 도로 바꿔 대기 자세를 적어 본다\nsim_driver가 구독하는 토픽과 내는 토픽을 24.1절 표와 맞춰 본다\ncd build-src/vol3/v3c24\ndocker run --rm --network none -v \"$PWD\":/src -v \"$PWD\":/out -w /out python-book-ros:lyrical-sys\nbash /src/b01_driver.sh\n16차시 · 직접 실행 · 책 예제 v3c24/b01_driver.sh (약 7초, 빌드 포함) · 24.9절 실습은 17차시부터 하나씩",
+   "chars": 408,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     341,
+     341,
+     341
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 12,
+   "text": "작업 노드가 쓰면 안 되는 것은?\n가 /joint_states의 손가락 너비 나 GripperCommand 결과의 stalled Q\n다 /sim/truth의 물건 위치 라 /detections의 물건 상자\n16차시 · 확인 문제",
+   "chars": 127,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     101,
+     101,
+     101
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 13,
+   "text": "16차시 정리\n바꾸는 사람이 다르면 다른 노드에: 드라이버·인지·작업·감시견\n메시지는 표준으로. 표준에 없는 \"정리 한 판\"만 직접 만든 액션으로\n실물이 줄 수 있는 것만. 드라이버는 밖에서 실물처럼, 안에서 한 스레드로\n다음 17차시: 네 노드를 launch 하나로 띄우고 정리 한 판\n16차시 · 정리 · 복습: 책 24장 들어가며 ~ 24.2절",
+   "chars": 195,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     147,
+     147,
+     147
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 14,
+   "text": "17차시\n17\n넷을 한 번에 띄우고 들여다보기\n책 24.3 ~ 24.4절\n학습 목표\n여러 프로세스 사이에서 \"언제의 정보인가\"를 따진다\n패키지, launch, 파라미터 YAML로 노드 넷을 한 번에 띄운다\nros2 명령으로 남이 만든 시스템을 들여다본다",
+   "chars": 141,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     108,
+     108,
+     108
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 15,
+   "text": "24.3 인지 노드: 사진 한 쌍에서 물건 목록으로\n종류 인지가 본 가운데(m) 정답(m) 차이(cm)\n빨강 (0.287, 0.211) (0.284, 0.211) x +0.3, y -0.1\n빨강 (0.435, 0.070) (0.433, 0.070) x +0.3, y -0.0\n초록 (0.297, 0.087) (0.294, 0.087) x +0.3, y -0.1\n초록 (0.428, 0.189) (0.426, 0.190) x +0.3, y -0.1\n파랑 (0.518, 0.248) (0.515, 0.249) x +0.3, y -0.1\n23장 물건_찾기를 그대로 부르고\nDetection3DArray로 바꾸는 일만 새로\n결과의 시각 도장 = 사진의 도장. 언제 찍\n은 사진으로 본 목록인가\n평균 \"x +0.3, y -0.1\"이 평소의 모습. 19\n차시에 다시 본다\n17차시 · 24.3 인지 노드와 작업 노드 · 예제 v3c24/b02_perception.sh, 점검 도구 검출보기.py",
+   "chars": 494,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     392,
+     392,
+     392
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 16,
+   "text": "24.3 카메라의 자리는 tf2에 묻는다\n23장: 카메라 자리를 책상장면.py의 숫자로 알았다 → 받침을 옮길 때마다\n인지 코드를 고친다\n24장: world → camera_optical을 고정 변환으로 /tf_static에 한 번. 인\n지는 사진의 frame_id로 lookup_transform. 아직 못 받았으면 그 사진은\n건너뛰고 기다린다\n결과는 숫자 하나 바뀌지 않았다: 같은 값을 다른 길로 받았을 뿐\n$ ros2 run tf2_ros tf2_echo \\\nworld camera_optical\nAt time 0.0\n- Translation: [0.950, 0.000, 0.950]\n- Rotation: in Quaternion (xyzw)\n[0.639, 0.662, -0.281, -0.272]\n- Rotation: in RPY (radian)\n[-2.338, 0.000, 1.606]\n17차시 · 24.3 카메라의 자리는 tf2에 묻는다 · 예제 v3c24/b02_perception.sh (책환경.sh의 카메라_변환) · 실물에서 가장 먼저 칠 명령",
+   "chars": 539,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     439,
+     439,
+     439
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 17,
+   "text": "24.3 작업 노드: 기다리는 법이 달라졌다\n한 프로세스(23장)\nmj_step이 끝나면 상태가 바로 바뀌어 있다\n노드로 나누면(24장)\n\"궤적 끝\" 결과가 와도, 그 직전의 관절 상태는 아직 오는 중\n일 수 있다. 결과와 토픽은 다른 길로 온다\n멈출_때까지: 같은 도장이 두 번 오면 팔이 멈춘 것\n드라이버는 움직이는 동안 도장을 늘리고, 쉬는 동안 같은 도장을 되풀이한다. 명령 전 시각보다 뒤의 \"멈춤\"을 확인하고, 사진도\n그 뒤에 찍은 것만 받는다\n17차시 · 24.3 · ws/src/desk_tidy/작업노드.py · 22장의 \"최신 사진만 본다\"와 같은 이야기",
+   "chars": 320,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     243,
+     243,
+     243
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 18,
+   "text": "24.3 감시견 노드\n무엇이 끊기면 얼마나 무엇을\n/joint_states 1초 드라이버가 죽었다고 보고 /estop을 올린다(ERROR)\n카메라 사진 3초 경고만(WARN). 사진이 없을 때 어떻게 할지는 작업 노드가 정한다\n살아 있는지는 벽시계(time.monotonic)로. 시뮬 시계는 팔이\n멈추면 같이 멈춘다\n/estop은 TRANSIENT_LOCAL로: 늦게 뜬 노드도 지금 상\n태를 안다(5.4절). 받는 쪽도 TRANSIENT_LOCAL로 구독\n해야 남긴 값이 온다\n17차시 · 24.3 · ws/src/desk_tidy/감시견노드.py · 21장과 22장의 감시견처럼",
+   "chars": 326,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     266,
+     266,
+     266
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 19,
+   "text": "24.4 작업 공간: 패키지 둘\nws/src/\n├── desk_tidy_interfaces/ # 타입만\n│ ├── action/Tidy.action\n│ └── CMakeLists.txt, package.xml\n└── desk_tidy/ # 노드와 부품\n├── 시뮬드라이버.py, 인지노드.py,\n│ 작업노드.py, 감시견노드.py\n├── 23장 부품 14개\n├── launch/tidy.launch.py\n├── config/tidy.yaml\n├── test/\n└── setup.py ...\n타입은 따로(ament_cmake): C++ 코드 생성이 필요하고, 다른\n팀이 타입만 가져다 쓴다\npy_modules: 23장 부품이 서로 from 책상인지 import ...로 부\n르니 모듈 여러 개로 설치\nextras_require={\"test\": [\"pytest\"]}가 없으면 colcon test가\nNO TESTS RAN\n17차시 · 24.4 패키지, launch, 파라미터 · 5장 5.9절에서도 액션 타입을 robot_interfaces에 따로 뒀다",
+   "chars": 531,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     444,
+     444,
+     444
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 20,
+   "text": "24.4 숫자는 모두 YAML로\nlaunch 인자 다섯\n인자 하는 일\nparams 파라미터 파일. 고장을 넣거나 조마다 다르게\nuse_sim false면 sim_driver를 띄우지 않는다(24.8)\nlog_level tidy_task:=debug처럼 노드 하나만(24.5)\nrobot sim 또는 mycobot(24.8)\ncamera_pose 잰 카메라 자리 x y z qx qy qz qw. 비면 책상장면 값\n# config/tidy.yaml (줄임)\nsim_driver:\nseed: 0, counts: [2, 2, 1]\ncamera_shift: [0.0, 0.0, 0.0]\njoint_offset: [0.0, ...]\nimage_drop_after: -1.0\nperception:\ncorrection: [0.0, 0.0, 0.0]\ntidy_task:\nkinds: [\"빨강\", \"초록\"]\nmax_time: 240.0\nwatchdog:\njoint_timeout: 1.0\n코드를 고치면 리뷰와 테스트를 거친다. 파라미터 파일은 현장에서 바로 바꾸고 기록으로 남긴다\n17차시 · 24.4 · ws/src/desk_tidy/launch/tidy.launch.py, config/tidy.yaml",
+   "chars": 610,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     516,
+     516,
+     516
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "24.4 띄우고 한 판 시키기\n$ ros2 action send_goal /tidy desk_tidy_interfaces/action/Tidy \"{}\"\nResult: moved: 4, failed: 0\nskipped: 파랑(0.52, 0.25) 정리 규칙에 없는 종류\n## 노드들의 로그\n옮기기: 초록(0.30, 0.09) → 상자 칸(0.380, -0.290)\n확인: 초록 상자 안 0개 → 1개\n옮기기: 빨강(0.29, 0.21) → 상자 칸(0.170, -0.290)\n확인: 빨강 상자 안 0개 → 1개\n옮기기: 빨강(0.44, 0.07) → 상자 칸(0.260, -0.290)\n확인: 빨강 상자 안 1개 → 2개\n옮기기: 초록(0.43, 0.19) → 상자 칸(0.470, -0.290)\n확인: 초록 상자 안 1개 → 2개\n끝: 끝, 옮김 4, 실패 0\n패키지 둘 빌드, 노드 넷\n빈 목표 {} = 기본값(빨강, 초록)\n23장과 같은 이야기: 받침에 가까운 것\n부터, 옮길 때마다 새 사진으로 확인\n17차시 · 24.4 · 예제 v3c24/b03_first_run.sh (출력 줄임: 로그의 [INFO] [tidy_task]: 머리를 뗐다) · 약 25초",
+   "chars": 594,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     467,
+     467,
+     467
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 22,
+   "text": "24.4 남이 만든 시스템은 들여다보기부터\n$ ros2 node info /tidy_task\nSubscribers:\n/clock, /detections, /estop, /joint_states\nPublishers:\n/parameter_events, /rosout\nService Servers: (7개, 파라미터 6 + 타입 설명 1)\nAction Servers:\n/tidy: desk_tidy_interfaces/action/Tidy\nAction Clients:\n/arm_controller/follow_joint_trajectory\n/gripper_controller/gripper_cmd\n$ ros2 param get /tidy_task kinds\nString values are: ['빨강', '초록']\n$ ros2 param get /sim_driver counts\nInteger values are: [2, 2, 1]\ntidy_task = 토픽 넷을 구독하고, tidy를 서비스\n하고, 드라이버 액션 둘을 부르는 손님\n여러 조가 한 와이파이: 조마다\nROS_DOMAIN_ID(1조 11, 2조 12 …, 0~101)\n17차시 · 24.4 떠 있는 시스템 들여다보기 · 예제 v3c24/b04_inspect.sh (출력 줄임) · 원고 Q. 옆 조의 토픽이 보이지 않나요?",
+   "chars": 660,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     559,
+     559,
+     559
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 23,
+   "text": "직접 실행 10분\nlab5.sh: 컨테이너 둘을 같은 Docker 네트워크에, 각자 노드 넷을 띄운다\n1조와 2조가 같은 도메인(11, 11)일 때 1조에서 ros2 node list\n다른 도메인(11, 12)일 때 다시\n같은 도메인에서 2조가 /tidy 목표를 보내면 누가 받을까?\n# 이 실습만 컨테이너 밖(호스트)에서: 장 폴더에서\nbash lab5.sh\n17차시 · 직접 실행 · v3c24/lab5.sh (24.9절 실습 5, 약 40초, 호스트의 docker로 실행)",
+   "chars": 267,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     209,
+     209,
+     209
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 24,
+   "text": "\"궤적 끝\" 결과를 받은 작업 노드가 다음 일로 넘어가기 전에\n확인하는 것은? Q\n가 결과가 SUCCEEDED인지만 나 벽시계로 0.5초 더 기다렸는지\n다 명령 뒤에 같은 도장의 관절 상태가 두 번 왔는지 라 /sim/truth의 팔 자세\n17차시 · 확인 문제",
+   "chars": 146,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     108,
+     108,
+     108
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 25,
+   "text": "17차시 정리\n결과와 토픽은 다른 길로 온다: 같은 도장이 두 번 = 멈춤을 확인하고 넘어간다\n감시견은 벽시계로: 관절 1초면 비상 정지, 카메라 3초면 경고\n타입은 따로, 숫자는 YAML로. launch 하나로 넷을 띄우고 ros2 node info로 들여다본다\n다음 18차시: 떠 있는 시스템을 자세히 보고, 한 판을 녹화한다\n17차시 · 정리 · 복습: 책 24.3 ~ 24.4절",
+   "chars": 215,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     161,
+     161,
+     161
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 26,
+   "text": "18차시\n18\n평소에는 조용히, 볼 때는 자세히\n책 24.5절\n학습 목표\n로그 수준을 노드별로 바꿔 한 노드만 자세히 본다\nros2 bag으로 한 판을 녹화하고 rosbag2_py로 읽는다\n녹화 파일 하나에서 다음에 고칠 곳을 찾는다",
+   "chars": 130,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     98,
+     98,
+     98
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 27,
+   "text": "24.5 로그 수준 다섯, 기본은 INFO\n수준 언제 이 장의 예\nDEBUG 개발자가 무엇을 하는지 따라갈 때 단계 바뀜, 경유점 수와 충돌 검사 수, 쥔 너비\nINFO 운영자가 알아야 할 정상적인 일 옮김, 확인, 한 판 끝\nWARN 이상하지만 계속하는 일 실패, 확인 실패, 카메라 끊김, 궤적 중단\nERROR 사람이 바로 봐야 하는 일 드라이버가 죽어 비상 정지\nros2 launch desk_tidy tidy.launch.py log_level:=tidy_task:=debug\n평소에 DEBUG까지 찍으면 중요한 줄이 묻힌다. 문제가 있는 노드만 DEBUG로\n18차시 · 24.5 들여다보기: 로그 수준과 녹화 · 다섯째 수준 FATAL은 이 장에서 쓰지 않았다",
+   "chars": 374,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     287,
+     287,
+     287
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 28,
+   "text": "24.5 \"옮기기\" 한 줄이 열두 줄로\n[DEBUG] 단계: 보기\n[DEBUG] 단계: 접근\n[DEBUG] 계획: 경유점 2개, 충돌 검사 173번\n[DEBUG] 단계: 내려가기\n[DEBUG] 단계: 쥐기\n[DEBUG] 쥠: 너비 3.3cm\n[DEBUG] 단계: 들기\n[DEBUG] 단계: 옮기기\n[DEBUG] 계획: 경유점 3개, 충돌 검사 18392번\n[DEBUG] 단계: 내려놓기\n[DEBUG] 단계: 놓기\n[DEBUG] 단계: 물러나기\n[INFO] 옮기기: 초록(0.30, 0.09) → 상자 칸(0.380, -0.290)\n접근: 곧은 길이 열려 경유점 둘(출발과 도착)\n옮기기: 연필꽂이를 돌아가느라 경유점 셋, RRT\n충돌 검사 18,392번\n계획이 느리다면 어디를 볼지 이 한 줄이 알려\n준다\n18차시 · 24.5 · 예제 v3c24/b05_debug_log.sh (첫 물건까지, [tidy_task]: 머리를 뗐다) · 약 26초",
+   "chars": 472,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     375,
+     375,
+     375
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 29,
+   "text": "24.5 녹화하기: ros2 bag record\nros2 bag record --use-sim-time --include-hidden-topics -o /tmp/정리판 --topics \\\n/clock /joint_states /detections /rosout /estop /sim/truth /tidy/_action/feedback\n사진은 뺐다\n한 쌍 2MB, 2Hz로 1분이면 240MB. 판단\n의 재료 /detections만 남겨도 대부분 찾\n는다\n--use-sim-time\n시뮬 시계로 찍는다. 녹화 길이 80초(시\n뮬), 벽시계로는 10초도 안 걸렸다\n숨은 토픽 허락\n액션 피드백은 /tidy/_action/feedback\n이라는 숨은 토픽으로 오간다\n18차시 · 24.5 · 예제 v3c24/b06_record.sh · 23.6절에서 직접 만든 기록 목록을 ROS 2에서는 ros2 bag이 맡는다",
+   "chars": 452,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     377,
+     377,
+     377
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 30,
+   "text": "24.5 녹화를 믿기 전에 세어 보기\nros2 bag info 값\n저장 형식 / 배포판 mcap / lyrical\n길이(시뮬) 약 80초\n토픽 6개\n/clock과 /joint_states 같은 수\n/estop 1개\n액션 /tidy 피드백 41개\n처음 녹화에서는 39개\n--use-sim-time 녹화기는 0이 아닌 /clock을 받기 전의\n메시지를 버린다. 시계가 0에서 출발해 첫 물건의 '보\n기'와 '접근'이 사라졌다 → 드라이버가 0.5초를 먼저 흘\n리게\n18차시 · 24.5 · b06 출력의 ros2 bag info 부분(표로 옮김) · 원고 Q. 처음 녹화했을 때 빠졌다고요?",
+   "chars": 328,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     252,
+     252,
+     252
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 31,
+   "text": "24.5 녹화 파일을 파이썬으로 읽으니\n25.4초\n돌아가기\n17.4초\n접근\n43/80\n합쳐서 절반이 넘는다\n녹화 길이(시뮬) 80.4초, 단계 바뀜 41번\n단계별(초): 돌아가기 25.4, 접근 17.4, 옮기기 10.7, 내려놓기 7.2, 들기 4.8,\n내려가기 4.8, 물러나기 4.8, 쥐기 2.4, 놓기 2.4, 보기 0.0 · 경고 이상 로그 0줄\n18차시 · 24.5 녹화 파일을 파이썬으로 읽기 · v3c24/녹화읽기.py (rosbag2_py)",
+   "chars": 256,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     202,
+     202,
+     202
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 32,
+   "text": "24.5 물건마다 반 바퀴씩\n파란 선(허리)이 180도와 20도쯤\n을 오간다\n사진 찍는 대기 자세 = 팔을 카메\n라 앞에서 치운 자세\n23장은 정확도만 봐서 이 낭비가\n안 보였다\n18차시 · 24.5 · 예제 v3c24/b07_timeline_host.py (맥의 uv 환경, 녹화읽기.py가 남긴 csv 두 개로 그린다) · 책 그림 tidy_timeline.png",
+   "chars": 205,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     159,
+     159,
+     159
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 33,
+   "text": "직접 실행 10분\nlab1.sh: 대기 자세를 파라미터(rest_pose_deg)로 빼고 후보 넷으로 한 판씩\n후보: 지금(허리 180도), 허리 -90도, [-60, -30, 150, 0, 60, 0], 세운 자세\n시뮬 초, 옮김, 실패, 확인 실패를 표로 견준다\n시간만 줄고 확인 실패가 늘지는 않았나? 사진에 팔이 찍히면 늘어난다\ndocker run --rm --network none -v \"$PWD\":/src -v \"$PWD\":/out -w /out python-book-ros:lyrical-sys\nbash /src/lab1.sh\n18차시 · 직접 실행 · v3c24/lab1.sh (24.9절 실습 1, 약 1분 반) · 숫자는 180.0처럼 소수점을 붙인다",
+   "chars": 375,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     302,
+     302,
+     302
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 34,
+   "text": "tidy_task의 경로 계획이 느린 것 같다. 가장 먼저 할 일은?\n가 모든 노드를 DEBUG로 띄운다 나 tidy_task만 DEBUG로 띄워 충돌 검사 수를 Q\n본다\n다 사진까지 넣어 전부 녹화한다 라 작업노드.py에 print를 넣는다\n18차시 · 확인 문제",
+   "chars": 148,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     112,
+     112,
+     112
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 35,
+   "text": "18차시 정리\n평소에는 INFO, 문제 노드만 DEBUG로. \"옮기기\" 한 줄이 열두 줄로\n녹화는 판단의 재료만, 시뮬 시각으로. 믿기 전에 있어야 할 것이 다 있나 센다\n80초 가운데 43초가 돌아가기와 접근. 대기 자세를 바꾸면 줄어든다\n다음 19차시: 일부러 넣은 고장 셋을 로그와 녹화만으로 찾는다\n18차시 · 정리 · 복습: 책 24.5절",
+   "chars": 194,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     145,
+     145,
+     145
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 36,
+   "text": "19차시\n19\n\"로봇이 이상해요\"와 로그뿐\n책 24.6절\n학습 목표\n로그가 말해 주는 고장, 패턴을 읽어야 하는 고장, 숨은 고장을 가린다\n평소 모습과 견줘 인지 쪽인지 팔 쪽인지 가른다\n코드를 고치지 않고 파라미터로 고친다",
+   "chars": 125,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     93,
+     93,
+     93
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 37,
+   "text": "24.6 고장 셋, 이름은 A·B·C로만\n고장 A\n실패: 초록(0.30, 0.06) 빈손\n실패: 초록(0.26, 0.09) 빈손\n실패: 빨강(0.29, 0.18) 빈손\n실패: 초록(0.22, 0.12) 빈손\n실패: 초록(0.18, 0.15) 빈손\n…\n실패: 초록(-0.02, 0.37) 빈손\n경고 20줄\n고장 B\n옮기기·확인 × 2\n옮기기: 빨강(0.44, 0.07)\n확인 실패: 빨강 상자 안 1개 그대로\n실패: 초록(0.43, 0.19) 내려놓다 도착 오\n차 0.049rad\n끝: 옮김 3, 실패 1\n경고 2줄\n고장 C\n옮기기: 초록(0.30, 0.09)\n[watchdog] 카메라 사진이 3.0초 넘게\n없음\n끝: 사진 없음, 옮김 1\n경고 1줄\n19차시 · 24.6 고장 찾기 · 예제 v3c24/b08_faults.sh (출력 줄임, 세 판 약 95초라 시연) · 드라이버 파라미터로 넣은 고장",
+   "chars": 448,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     347,
+     347,
+     347
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 38,
+   "text": "24.6 고장 C: 로그가 바로 말해 준다\n[WARN] [watchdog]: 카메라 사진이 3.0초 넘게 없음\n[INFO] [tidy_task]: 끝: 사진 없음, 옮김 1, 실패 0\n원인 후보\n카메라 선이 빠졌거나, 카메라 노드가\n죽었거나, 대역폭이 모자라다\n실물이라면\nros2 topic hz\n/camera/color/image_raw\n멈춘 것은 설계대로\n볼 수 없으면 움직이지 않는다\n19차시 · 24.6 고장 C · 정답: image_drop_after 20.0 (시뮬 20초부터 카메라가 끊긴다)",
+   "chars": 282,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     224,
+     224,
+     224
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 39,
+   "text": "24.6 고장 A: 패턴을 읽는다\n초록(0.30, 0.06) → (0.26, 0.09) → (0.22, 0.12) → (0.18, 0.15) → … → (-0.02, 0.37)\n같은 초록 물건이 실패할 때마다 5cm쯤씩 밀려난다. 손가락이 물건 옆을 짚으며 내려가 밀어낸 것\n1. 팔이 물건의 옆을 짚는다\n인지가 본 자리가 틀렸거나, 팔이 명령한 곳에 가지 않는다.\n어느 쪽인가?\n2. 설계의 빈틈\n\"같은 자리에서 두 번 실패하면 건너뛴다\"는 반경 3cm. 5cm\n씩 밀려나니 매번 새 물건으로 본다\n19차시 · 24.6 고장 A · 끝난 뒤 정답 토픽을 보니 이 초록 물건은 책상 밖 바닥으로 떨어져 있었다",
+   "chars": 340,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     253,
+     253,
+     253
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 40,
+   "text": "24.6 인지만 따로 보고 평소 모습과 견주기\n종류 인지가 본 가운데(m) 정답(m) 차이(cm)\n빨강 (0.287, 0.181) (0.284, 0.211) x +0.3, y -3.1\n빨강 (0.436, 0.040) (0.433, 0.070) x +0.3, y -3.0\n초록 (0.297, 0.057) (0.294, 0.087) x +0.3, y -3.0\n초록 (0.428, 0.159) (0.426, 0.190) x +0.3, y -3.1\n파랑 (0.518, 0.218) (0.515, 0.249) x +0.3, y -3.1\n평소 \"x +0.3, y -0.1\" → 지금 모두 y -3.1. 모든 물건이 같은 방향·같은 만큼 = 카메라가 아는 자리와 실제 자리가 다르다\n19차시 · 24.6 · 예제 v3c24/b09_camera_check.sh (고장 A의 설정으로 드라이버와 인지만) · 약 7초",
+   "chars": 447,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     354,
+     354,
+     354
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 41,
+   "text": "24.6 고치기: 코드 대신 파라미터로\n# 고장은 그대로 두고\nsim_driver:\ncamera_shift: [0.0, 0.03, 0.0]\n# 잰 치우침만 인지에 넣는다\nperception:\ncorrection: [0.003, -0.031, 0.0]\nResult:\nmoved: 4\nfailed: 0\nskipped: 파랑(0.52, 0.25) 정리 규칙에 없는 종류\n코드를 한 줄도 고치지 않고 다시 넷을 다 옮겼다\n값은 파라미터 파일에, 왜 바꿨는지 함께. 받침을\n다시 고정한 날엔 다시 잰다\n19차시 · 24.6 · 예제 v3c24/b10_fix.sh · 약 24초 · 23장 23.7절의 보정 블록과 같은 생각",
+   "chars": 343,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     271,
+     271,
+     271
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 42,
+   "text": "24.6 고장 B: 숨은 고장\n로그만 보면\n셋을 옮겼고 실패는 둘뿐. 확인 실패 하나, 도착 오차\n0.049rad 하나. 운이 나빴던 것처럼\n정답 토픽을 보면\n넷 모두 상자 안. 그중 초록 하나가 다른 초록 위에 얹혀 있다\n(책상에서 8cm)\n허리 영점이 3도 틀어졌다\n센서는 명령한 각도를 그대로 읽으니 /joint_states는 멀쩡. 손끝은 받침에서 멀수록 더 비켜난다: 0.45m 앞에서 3도 = 2.4cm\n19차시 · 24.6 고장 B · 정답: joint_offset [3.0, 0, 0, 0, 0, 0] · 7장 7.6절의 보정을 떠올리기",
+   "chars": 308,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     231,
+     231,
+     231
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 43,
+   "text": "직접 실행 10분\n놓인 물건의 자리로 재면 왜 잘 안 보일까? 먼저 생각해 본다\nlab3.sh: 팔을 앞 가까이·앞 멀리·왼쪽 멀리·오른쪽 멀리로 보낸다\n관절 각도로 계산한 손끝과 실제 손끝(/sim/tcp)을 고장 없음, 고장 B에서 견준다\n방향·거리·높이 가운데 무엇이 틀어졌나? 어느 관절이 몇 도?\ndocker run --rm --network none -v \"$PWD\":/src -v \"$PWD\":/out -w /out python-book-ros:lyrical-sys\nbash /src/lab3.sh\n19차시 · 직접 실행 · v3c24/lab3.sh, lab3_손끝재기.py (24.9절 실습 3, 약 13초) · 실물이라면 /sim/tcp 대신 책상의 표식과 줄자",
+   "chars": 379,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     306,
+     306,
+     306
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 44,
+   "text": "인지가 본 자리는 정답과 맞는데 받침에서 먼 물건일수록 실패\n가 몰린다. 먼저 의심할 것은? Q\n가 카메라 받침이 밀렸다 나 관절 영점이 틀어졌다\n다 카메라 사진이 끊겼다 라 판단 규칙의 반경이 좁다\n19차시 · 확인 문제",
+   "chars": 124,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     89,
+     89,
+     89
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 45,
+   "text": "19차시 정리\nC 로그가 말해 준다(카메라 끊김). A 패턴을 읽고 평소 모습과 견준다(카메라 3cm)\nB 숨은 고장(허리 영점 3도): 로그, 인지, 놓은 자리를 함께 봐야 보인다\n고칠 때는 파라미터로, 사유와 함께. 고장이 드러낸 설계의 빈틈(밀려나는 물건)도 찾았다\n다음 20차시: 그 빈틈을 테스트부터 써서 고치고, 실물로 간다\n19차시 · 정리 · 복습: 책 24.6절",
+   "chars": 211,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     159,
+     159,
+     159
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 46,
+   "text": "20차시\n20\n테스트로 지키고, 실물로 간다\n책 24.7 ~ 24.10절\n학습 목표\n단위 테스트와 launch_testing 통합 테스트를 colcon test로 돌린다\n고치기 전에 실패하는 테스트부터 쓴다\n실물과 Jetson으로 갈 때 바뀌는 곳과 그대로인 곳을 나눈다",
+   "chars": 151,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     118,
+     118,
+     118
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 47,
+   "text": "24.7 테스트 두 층\n단위 테스트: ROS 없이 함수 하나\n판단 규칙: 물건 사전을 손으로 만들어 넣는다(test_작\n업판단.py, 6개)\n인지: 정답을 아는 장면을 찍어 넣는다(test_인지.py,\n3개)\n합쳐서 1초가 안 걸린다 → 고칠 때마다\n통합 테스트: 넷을 진짜로\nlaunch_testing이 launch 파일을 띄운다\n테스트 노드가 tidy 액션을 부르고 /sim/truth로 채점\n수십 배 오래 걸린다 → 커밋하기 전에\n정답 토픽은 로봇 노드는 쓰면 안 되지만, 테스트는 써도 된다. 테스트는 채점하는 사람이니까\n20차시 · 24.7 테스트: 고친 것이 다른 곳을 망가뜨리지 않게 · ws/src/desk_tidy/test/",
+   "chars": 358,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     279,
+     279,
+     279
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 48,
+   "text": "24.7 colcon test가 셋을 한 번에\nSummary: 11 tests, 0 errors, 0 failures, 0 skipped\n통과 test_드라이버약속.test_드라이버약속 (약속 다섯이 한 줄)\n통과 test_인지.test_물건을_모두_찾는다 0.7초\n통과 test_인지.test_가운데가_1cm_안이다 0.0초\n통과 test_인지.test_메시지로_갔다_와도_같다 0.0초\n통과 test_작업판단.(6개) 각 0.0초\n통과 test_정리_launch.test_정리_launch 수십 배 오래\n단위 아홉 + 통합 하나 + 드라이버 약속\n(한 줄) = 열한 개 통과\n고치기 전에 실패하는 테스트부터. 그래\n야 고친 것이 그 문제를 고쳤는지, 원래\n규칙을 깨지 않았는지 함께 안다\n20차시 · 24.7 · 예제 v3c24/b11_test.sh (작업판단 여섯 줄을 한 줄로 줄임, 시간 칸은 실행마다 달라 뺐다)",
+   "chars": 460,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     374,
+     374,
+     374
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 49,
+   "text": "24.8 바꿔 끼우는 것은 드라이버 하나\n약속 myCobot 280에서\n관절 궤적 액션 pymycobot으로 각도를 보내고 도착했는지 읽어 확인. 관절 한계 밖 점이 하나라도 있으면 받지 않는다\n집게 액션 그리퍼 값(0~100)과 너비를 오가는 보정표\n/joint_states 각도를 읽어 rad로. 직렬 읽기가 느려 20Hz(시뮬은 50Hz)\n카메라 실습실 카메라 노드. 컬러만 주면 depth_mode: table_plane(다음 장)\n/estop 구독 그 자리에 서기. 비상 중에는 집게 명령도 거절\nrobot:=mycobot으로 띄우면 sim_driver 대신 mycobot_driver, 시뮬 시계도 끈다. 인지·작업·감시견은 한 줄도 바꾸지 않는다.\n바뀌는 것은 숫자뿐\n20차시 · 24.8 실물로: myCobot 280과 Jetson · 23.8절의 \"바뀌는 곳과 그대로인 곳\"이 이제 파일 단위로 갈린다",
+   "chars": 457,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     364,
+     364,
+     364
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 50,
+   "text": "24.8 바뀌는 숫자, 그리고 깊이가 없는 카메라\n숫자가 생각보다 많다\n대기 자세: 시뮬은 허리 180도라 ±168도 밖 → 드라이버가 거절.\nrest_pose_deg를 한계 안으로\n기구학과 계획 범위: 팔도구.py를 6.10절 DH 표로, 팔계획.py의\n하한·상한을 한계 안으로\n카메라 자리: launch 인자 camera_pose(9.10절)\n책상과 상자 자리: 파라미터 파일\n컬러만 주는 USB 카메라라면\n깊이 사진이 오지 않아 /detections가 영영 안 나온다 →\ndepth_mode: table_plane\n물건 윗면이 책상 위 object_height(기본 4cm) 평면에 있다고 보고,\n광선과 그 평면이 만나는 점을 깊이로\n시뮬에서 다섯 개를 모두 찾지만 가운데가 카메라 쪽으로 x 1.9cm쯤\n치우친다(옆면이 섞여서) → correction으로 덜어 낸다\n20차시 · 24.8 바꿔 끼우는 것은 드라이버 하나 · 카메라가 깊이를 주지 않으면 · 인지·작업·감시견의 코드는 그대로, 숫자만",
+   "chars": 506,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     399,
+     399,
+     399
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 51,
+   "text": "24.8 두 드라이버에 같은 약속 다섯\n약속 (sim_driver, mycobot_driver 모두 통\n과)\n확인하는 것\n0 늦게 떠도 비상 정지를 안다 먼저 올라 있던 /estop\n1 궤적 끝에서 선다 도착 오차 0.02rad 안\n2 빈손으로 닫으면 좁다 너비 1cm 아래\n3 비상 정지에 선다 0.1초 안에, 집게 명령 거절\n4 한계 밖 목표는 거절한다 움직이지 않고, 죽지 않고\n0번, 3번의 집게, 4번은 나중에 더한 약속. 먼저 써서 돌리자\n둘 다 걸렸다 → 그다음 드라이버를 고쳤다\n\"1초 뒤 누르기\"는 시뮬에서만 실패. 시뮬은 벽시계보다 빠르다\n→ 움직인 양으로 기다린다\nDRIVER=mycobot_driver DRIVER_FAKE=false launch_test src/desk_tidy/test/test_드라이버약속.py # 실물, 팔 둘레를 비우고\nros2 launch desk_tidy tidy.launch.py robot:=mycobot\n20차시 · 24.8 · 예제 v3c24/b12_driver_contract.sh, ws/src/desk_tidy/마이코봇드라이버.py, test/test_드라이버약속.py (mycobot_driver는 가짜 팔)",
+   "chars": 600,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     490,
+     490,
+     490
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 52,
+   "text": "24.8 Jetson에 올리고, 20장의 순서대로\n조마다 Jetson Orin Nano\n같은 이미지(arm64)가 그대로 뜬다\ndocker run에 셋: --device /dev/ttyACM0, --\nnetwork host, -e ROS_DOMAIN_ID=11(조\n번호)\n무거운 계산(인지, 계획)은 Jetson, 보는 일은 노\n트북\n맥의 Docker Desktop은 host 네트워크·멀티캐스\n트가 안 된다 → 리눅스 노트북이나 Jetson에 접\n속해서\n서보 풀고 읽기만: bash 장비확인.sh --free로 방향·영점 → joint_sign,\njoint_zero. 팔을 받친다\n집게만: send_goal로 열고 닫기\n느리게, 빈 책상: 팔계획.py의 v최대를 낮추고(파일 수정) 드라이버 speed도 낮춰\n서. /estop 한 번씩\n카메라 보정: 물건 몇 개를 재서 correction\n한 개만: 한 판, 처음부터 끝까지 녹화\n여러 판: 성공률, 실패한 판의 녹화\n20차시 · 24.8 Jetson에 올리기, 올리는 순서 · 20장 20.7절의 순서표 · 단계마다 확인할 도구가 이미 있다",
+   "chars": 556,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     444,
+     443,
+     444
+    ],
+    "pdftotext": "other",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 53,
+   "text": "직접 실행 10분\nlab2.sh: 고장 A의 로그 좌표 그대로 \"밀려나는 물건도 두 번 실패하면 건너뛴다\" 테스트를 먼저 쓴다\n고치기 전: 실패하는가? 반경만 3cm → 8cm로 넓히면?\n실패 자리를 사슬처럼 이어 세면? 원래 테스트도 다 통과하나?\n고장 A를 다시 넣으면 실패가 몇 번으로 주나?\n더 해 보기: lab4.sh 카메라 3초 녹화로 인지 회귀 시험\ndocker run --rm --network none -v \"$PWD\":/src -v \"$PWD\":/out -w /out python-book-ros:lyrical-sys\nbash /src/lab2.sh\n20차시 · 직접 실행 · v3c24/lab2.sh, lab2_test_밀림.py (24.9절 실습 2, 약 1분) · lab4.sh (실습 4)",
+   "chars": 399,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     317,
+     317,
+     317
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 54,
+   "text": "시뮬 드라이버를 myCobot 드라이버로 바꿀 때 고쳐야 하는\n것은? Q\n가 작업노드.py의 기다리는 법 나 팔 기구학 표와 카메라·책상 자리 숫자\n다 Detection3DArray를 새 메시지로 라 감시견노드.py의 구독 토픽 이름\n20차시 · 확인 문제",
+   "chars": 143,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     110,
+     110,
+     110
+    ],
+    "pdftotext": "order",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 55,
+   "text": "24.10 24장 정리\n경계: 바꾸는 사람이 다르면 다른 노드에. 메시지는 표준으로 실물이 줄 수 있는 것만. 정답 토픽은 채점과 테스트에만\n드라이버: 한 스레드, 비상 정지는 따로, 같은 도장 두 번 = 멈춤 패키지와 launch: 타입은 따로, 숫자는 YAML로\n들여다보기: 노드 하나만 DEBUG, 녹화는 판단의 재료만 고장 찾기: 말해 주는 C, 패턴의 A, 숨은 B, 그리고 빈틈\n테스트: 단위 아홉, 통합 하나, 드라이버 약속 다섯. 실패하는 테스\n트부터\n실물로: 드라이버 하나만, 20장의 순서대로\n20차시 · 24.10 정리 · 복습: 책 24.7 ~ 24.10절",
+   "chars": 323,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     242,
+     242,
+     242
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 56,
+   "text": "24.10 3권을 한 줄씩 돌아보며\n장 한 줄\n1 로봇이란 고리, 닫힌 고리, 모르면 세운다\n2 좌표계 이름에 기준을, 행렬과 쿼터니언\n3 기구학 곱하면 손끝, 거꾸로는 DLS\n4 MuJoCo MJCF로 몸을, 시간 간격에 맞춰\n5 ROS 2 기초 노드와 토픽으로 여러 조각\n6 URDF URDF로 적고 tf2로 본다\n7 하드웨어 전원, 직렬, 패킷, 보정, SO-101과 myCobot 280\n8 칼만 필터 예측하고 고치기\n9 로봇 비전 픽셀에서 로봇 기준 위치로\n10 사람 자세 찾고, 올리고, 옮긴다\n11 SLAM 지도와 위치의 닭과 달걀\n12 PID 포화와 와인드업, 여유 있는 이득\n장 한 줄\n13 경로 계획 구성 공간, A*, RRT\n14 내비게이션 순수 추종, DWA, Nav2\n15 매니퓰레이션 마찰 원뿔, 상태 기계로 집고 놓기\n16 MPC 내다보고 첫 명령만\n17 강화 학습 보상으로 배우는 정책, PPO\n18 모방 학습 시연을 따라, DAgger\n19 파운데이션 말을 계획으로, 실행 전에 검사\n20 sim2real 재고, 맞추고, 흔들고, 안전하게\n21 임무 설계 실패를 먼저 적고 복구 사다리로\n22 카메라→바퀴 최신 사진만, 끊기면 선다\n23 책상 정리 고리로 묶고, 여러 판, 범인 찾기\n24 ROS 2 시스템 나누고, 표준으로 잇고, 녹화로 찾고, 테스트로 지킨다\n20차시 · 24.10 정리: 3권을 돌아보며 · 원고의 한 줄을 화면 폭에 맞게 줄였다",
+   "chars": 717,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     527,
+     527,
+     527
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 57,
+   "text": "4일차에 배운 것\n네 노드와 표준 메시지. 실물이 줄 수 있는 것만\n같은 도장 두 번 = 멈춤. 타입은 따로, 숫자는 YAML로\n노드 하나만 DEBUG. 녹화에서 43/80초가 돌아가기와 접근\n고장 C·A·B를 로그와 녹화로. 파라미터로 고친다\n실패하는 테스트부터. 드라이버 하나만 바꿔 실물로\n로봇 시리즈 네 과정 · 19일 95차시\n로봇 기초 (1~7장, 5일): 고리, 좌표와 기구학,\nMuJoCo, ROS 2, URDF, 하드웨어\n로봇 추정과 제어 (8~14장, 5일): 칼만, 비전과 자\n세, SLAM, PID, 경로 계획, 내비게이션\n로봇 학습과 현장 (15~20장, 5일): 매니퓰레이션,\nMPC, 강화·모방 학습, 파운데이션 모델, sim2real\n로봇 현장으로 (21~24장, 4일): 운용 설계, 카메라에\n서 바퀴까지, 책상 정리 로봇 팔, ROS 2 시스템\n보고, 판단하고, 움직이고, 다시 본다\n4일차·로봇 시리즈 마무리 · 복습: 책 24장 전체, 24.10절 '3권을 돌아보며' · 다음 책: 4권 에이전트 엔지니어링 편",
+   "chars": 529,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     405,
+     405,
+     405
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  }
+ ]
+}

@@ -543,7 +543,9 @@ def check(target: Path, missing: list[str], textbook_links: bool) -> list[str]:
         if path.suffix == ".html":
             ids[rel] = {html.unescape(i) for i in re.findall(r'\s(?:id|name)="([^"]+)"', text)}
             body = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", text, flags=re.DOTALL)
-            refs += [(rel, html.unescape(v)) for v in re.findall(r'\s(?:href|src)="([^"]*)"', body)]
+            # only inside tags: a slide's code may show href="..." as text
+            tags = "\n".join(re.findall(r"""<[a-zA-Z](?:[^<>"']|"[^"]*"|'[^']*')*>""", body))
+            refs += [(rel, html.unescape(v)) for v in re.findall(r'\s(?:href|src)="([^"]*)"', tags)]
     size = sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
     if size >= MAX_SITE:
         problems.append(f"{size} bytes in all, more than a GitHub Pages site may hold")

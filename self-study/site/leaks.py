@@ -23,10 +23,11 @@ LEAKS = {
     "address of a private network": re.compile(r"(?<![\d.])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|169\.254)\.\d{1,3}\.\d{1,3}"
                                                r"(?![\d.])"),
     "local server": re.compile(r"\b(?:localhost|127\.0\.0\.1|0\.0\.0\.0):\d{2,5}\b"),
-    "folder of a computer": re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]{1,4}(?:opt|Users|home|work|dev|temp|tmp)[\\/]"
+    # the slides' pictures of a console say C:\\Users\\user, the name that decks/redraw/snippets.py gives every reader
+    "folder of a computer": re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]{1,4}(?:opt|Users|home|work|dev|temp|tmp)[\\/](?![\\/]*(?:user\b|…))"
                                        r"|/mnt/[a-z]/(?:Users|opt|home)/(?!&lt;|<)"
-                                       r"|(?<![\w.])/(?:home|Users)/(?!pyodide\b|web_user\b|&lt;|<|\.\.\.|…)[A-Za-z][\w.-]*/", re.I),
-    "sentence about not sharing": re.compile(r"공유하지 (?:않|마)|공유하면 (?:안|그)|퍼뜨리지|본인만 보는"),
+                                       r"|(?<![\w.])/(?:home|Users)/(?!pyodide\b|web_user\b|&lt;|<|\.\.\.|…)(?<!/Users/(?=user/))[A-Za-z][\w.-]*/", re.I),
+    "sentence about not sharing": re.compile(r"공유하지 (?:않(?!기를 권장)|마)|공유하면 (?:안|그)|퍼뜨리지|본인만 보는"),
     # not a leak: made-up addresses of lessons (example.*, mail.com, hong.gildong) and the author's own address in the
     # copyright lines of CodeMirror and Lezer (licenses.txt)
     "e-mail address": re.compile(r"(?i)(?<![\w.%+\\-])[A-Za-z][\w.%+-]*@(?!example\.|mail\.com\b|haverbeke\.berlin\b)(?<!hong\.gildong@)"
@@ -44,7 +45,7 @@ LEAKS = {
                          r"|[?&](?:key|token|api_?key|appid|secret|access_token)=[\w-]{12,}"),
     "name of a run or a stage of the making": re.compile(
         r"\bcodex-\d{4}\b|\b(?:site|ch\d+|ex|kit|preview|dwa|midterm|read|check):(?:join|publish|write|check|notes|page|slam12|notebooks|preview"
-        r"|ref|map|kb|ours)\b|(?i:\bhermes\b)|HANDOFF\.md|AUTO_RESUME|scratchpad"),
+        r"|ref|map|kb|ours)\b|(?i:\bhermes\b)|HANDOFF\.md|AUTO_RESUME|(?<!python )scratchpad"),   # an extension calls itself a "python scratchpad" (deck pyenv)
 }
 DATA_RUN = re.compile(r"[A-Za-z0-9+/=]{160,}")   # an embedded picture or model: no words, and slow to search
 # Digest of a private name in Latin letters (exercise/page/build_notebooks.py, LATIN_NAMES_SHA256).
