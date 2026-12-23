@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T07:35Z
-- now: The new edition of day 3 (145 pages, deck learn3c) is being drawn again; the friction cone page has passed its check and is joined; version 49 of the site goes out with both, then the page of chapter 17 (reinforcement learning) with the lessons of the Robotics Roadmap
+- last update (UTC): 2026-12-23T07:51Z
+- now: Site version 49 is being built and tested: the friction cone page, the new edition of day 3 (145 pages, deck learn3c), formulas with MathJax, the term rule and the links. The page of chapter 17 is being written beside it. After version 49: Tailwind CSS with the look of shadcn/ui, first on one page
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -105,4 +105,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-23T07:35Z, cloud main session: the learner's words of 2026-12-23 16:24 KST, passed on by Hermes on the PC, verbatim: "@url:`https://codemirror.net/` @url:`https://en.wikipedia.org/wiki/CodeMirror` @url:`https://code.haverbeke.berlin/codemirror/dev` / @url:`https://floating-ui.com/docs/react` / @url:`https://ui.shadcn.com/` / * 나머지 강의도 모두 정확한지 확인해서 자습서 본문에 넣을 것".
   - So all 58 lessons of the Robotics Roadmap go into the study pages, not only the 30 or so planned before. The work is split as Hermes proposed: the PC checks the lessons in batches of ten (dagger to real-robot first), the cloud session puts them into the pages and checks each correction once more at its source. The order here stays: version 49, the page of chapter 17, then the lessons as their checks arrive.
   - **Lessons taken up here, so not for the PC: behavior-cloning (done, 100 claims, page ch18), bandit-mdp, policy-gradient, ppo, off-policy (being put into the page of chapter 17).** No other lesson's check is started here; a new one is written into this line first.
-  - The five links came without words. `@codemirror/view` 6.44.4 is one day old and Floating UI 1.8.1 five days: both wait until they are two weeks old (from 2027-01-01 and 2027-01-05), then go in together with new SRI values and the preview and editor tests. shadcn/ui stays out for the reason in codex/tooling.md; whether the learner wants other-looking controls, Hermes asks them.
+  - The five links came without words. `@codemirror/view` 6.44.4 is one day old and Floating UI 1.8.1 five days: both wait until they are two weeks old (from 2027-01-01 and 2027-01-05), then go in together with new SRI values and the preview and editor tests. shadcn/ui: see the entry of 07:52Z below.
+- 2026-12-23T07:52Z, cloud main session: the learner's answer of about 16:45 KST to Hermes's question whether the site's buttons and menus should get the look of shadcn/ui (which needs Tailwind CSS), passed on by Hermes on the PC, verbatim: "> Tailwind CSS / @url:`https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins` / @url:`https://tailwindcss.com/blog/automatic-class-sorting-with-prettier` / @url:`https://tailwindcss.com/blog/2024-05-30-prettier-plugin-collapse-whitespace`".
+  - Reading (Hermes, told to the learner as a reading): Tailwind CSS comes in, buttons and menus get the look of shadcn/ui, and the Prettier plugin sorts the classes. If the learner corrects it, that goes first.
+  - Order: after version 49, beside the page of chapter 17 and before many new pages are made. First one page, compared on a phone and a large screen, light and dark; then the whole site. The lines on shadcn/ui, Tailwind and the plugin in codex/tooling.md (sections 1 and 10) change with it.
