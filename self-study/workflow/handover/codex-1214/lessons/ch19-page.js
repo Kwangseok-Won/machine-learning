@@ -2,6 +2,7 @@ export const meta = {
   name: 'chapter-19-page',
   description: 'Make the study page of chapter 19 (foundation models and language instructions): five checked lessons (CLIP, RT-1, VLA tokens, pi0, GR00T) and the finder table of the class sessions, then an independent check; one agent at a time',
   phases: [
+    { title: 'Verify', detail: 'the lesson clip, which has no letter of the PC yet, claim by claim' },
     { title: 'Write', detail: 'the lessons in our language and terms, two or fewer per agent' },
     { title: 'Check', detail: 'one independent reader checks the whole page and fixes what it finds' },
   ],
@@ -42,10 +43,24 @@ const STEPS = `For each lesson, following README.md's steps: convert.py, new ter
 Read the first two screens of lessons/behavior-cloning.md, of lessons/bandit-mdp.md and of the newest finished lesson of the kit for tone and boxes: all pages of the kit read as one text. A term that an earlier lesson of this page has explained gets a short reminder with a link to that place.
 Build into a scratch folder with the parts that exist, run the kit's tests and check/look.js on that build, and look at the result at 1280 and 400 px in both themes.`
 
+phase('Verify')
+const k = await agent(`${HEAD}
+
+Your stage: "claims" (progress file /home/user/scratch/rm/progress-ch19-claims.md). The PC's letter on the lesson **clip** has not come (look into /home/user/scratch/rm/ch19/from-main.md whether it has by now: then check only what the letter corrects and a sample, and hand back). So nobody has checked clip yet (/home/user/scratch/roadmap/lessons/clip/README.md, figures/*.svg, quiz.yaml; commit 5dc3c08). You check it claim by claim, before another agent adapts it. Read /home/user/scratch/rm/ch15/claims-impedance-control.md first: it is a finished check of another lesson and shows the depth and the form that is wanted. Checks of this kind found wrong statements in lessons whose numbers were all right, so read for meaning.
+1. Recompute every number, table and figure value with a script of your own, /home/user/scratch/rm/ch19/check/clip.py, in the manner of SP/roadmap/check/bandit-mdp.py (one line per claim, the last line OK with the count). Verify each formula a second way (another derivation, a finite difference, PyTorch's cross_entropy and autograd).
+2. For every statement about a paper, a model, a data set or a default value (CLIP 2021 with its tables and appendices, SigLIP, SigLIP 2, OWL-ViT and OWLv2, the encoders inside OpenVLA and π0, language-conditioned policies, compositionality tests such as ARO or Winoground), open the source itself (the paper's PDF, the official code at a named version, the model card, the published config) and find the sentence, table, figure or line. Note edition, page or line.
+3. For every general statement, ask under which conditions it holds and whether the lesson says so.
+4. Compare with the class (deck learn4 from page 43, manuscript chapter 19, class code of OWLv2) and with volume 2 of the textbook (softmax, cross-entropy, embedding, ViT): same word for another thing, another sign or index, another number.
+5. Write /home/user/scratch/rm/ch19/claims-clip.md in English with Korean quotations where needed: (a) the counts; (b) a table of all claims with line in the lesson, claim in a few words, source and place or computation, verdict (holds, wrong, misleading, small, not verifiable); (c) for every claim that does not hold, the reason in two or three sentences with the evidence and a proposed Korean sentence in the site's style, and where a figure or a quiz item carries the same error; (d) a table "part of the lesson | already on our site (page and part) | what to keep | deck pages of learn4 | manuscript section"; (e) English terms of the lesson that SP/roadmap/terms.tsv does not have, with their counts in the decks learn* and the manuscript, and the word you propose (English stays where the course has no clear Korean word).
+6. Write /home/user/scratch/rm/ch19/sources.md: every source you opened (address, edition or commit, what you read, how) and what could not be opened.
+Hand back the counts and the claims that do not hold in one line each.`, { label: 'claims: clip', phase: 'Verify', schema: REPORT })
+log(`claims: ${k && k.done}, ${k && k.corrections.length} claims do not hold`)
+
 phase('Write')
 const a = await agent(`${HEAD}
 
 Your stage: "write-a" (progress file /home/user/scratch/rm/progress-ch19-write-a.md).
+The lesson clip was checked in this workflow: /home/user/scratch/rm/ch19/claims-clip.md, check/clip.py and sources.md; its report: ${JSON.stringify(k).slice(0, 6000)}
 Adapt the lessons **clip** and **rt1**. clip becomes the first lesson of the page: it explains the words that all others use (embedding, contrastive learning, image encoder, text encoder, zero-shot, open vocabulary), and its bridge to the class is session 19 (OWLv2 finds things by name: deck learn4 from page 43). rt1 is the first robot model of the page: it explains action bins, tokens and the control rate once for the lessons after it.
 ${STEPS}
 Put pages/ch19.md in place with the order of the parts (the later stages add theirs).`, { label: 'write-a: clip, rt1', phase: 'Write', schema: REPORT })
@@ -72,7 +87,7 @@ phase('Check')
 const checked = await agent(`${HEAD}
 
 Your stage: "check" (progress file /home/user/scratch/rm/progress-ch19-check.md). The page is written; you did not write it. Your task is to find what is wrong, unclear or missing in it, and to fix it in the sources under SP/roadmap.
-Reports of the writers (claims to be tested, not facts): ${JSON.stringify({ a, b, c }).slice(0, 24000)}
+Reports of the other stages (claims to be tested, not facts): ${JSON.stringify({ k, a, b, c }).slice(0, 26000)}
 
 1. Build out/ch19.html. Read its text from the first line to the last as the student would, who knows Python and the class up to chapter 18 but no papers. Note every sentence you have to read twice, every word used before it is explained, every jump in a calculation, every repetition between the parts or of what ch17 and ch18 explain. Then fix them.
 2. Recompute the numbers of the page from your own code, not from the scripts of the writers: the similarity and softmax example of clip, the action bins and the token counts of rt1 and vla-tokens, the flow matching steps and the control rates of pi0, the action chunk and embodiment numbers of groot; compare the numbers quoted from the class with the deck text (SP/decks/data/learn4.json).
@@ -81,6 +96,7 @@ Reports of the writers (claims to be tested, not facts): ${JSON.stringify({ a, b
 5. Look at the page at 1280 and 400 px in both themes: every new figure once, folds open, the contents list; controls with the keyboard only, if there are any.
 6. Run all tests of the kit, node check/look.js on the page, and SP/site/leaks.py's find() on the page (call it from Python; SP/site is read only).
 7. Bring SP/roadmap/STATE.md, README.md and sources.md up to date and complete /home/user/scratch/rm/ch19/shared-changes.md (every file of the kit that existed before and was changed, with the rows or lines), because the main session merges this copy with other pages.
-Report what you found and fixed, with the evidence, and what the main session has to know for bringing the page to the site.`, { label: 'check: whole page', phase: 'Check', schema: REPORT })
+8. As the last step put a proposal for the site into /home/user/scratch/rm/ch19/join/, in the form of /home/user/scratch/rm/ch20/join/ (read both files there): pages-entry.json with summary and keywords, and links.json with 15 to 25 see-also links between this page and the pages that stand already, both directions, only where the text has no link of its own and both sections were read.
+Report what you found and fixed, with the evidence, every slide that reads wrong (deck, page, exact words, what holds, the part of the page that explains it), and what the main session has to know for bringing the page to the site.`, { label: 'check: whole page', phase: 'Check', schema: REPORT })
 
-return { a, b, c, checked }
+return { k, a, b, c, checked }

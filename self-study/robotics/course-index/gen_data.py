@@ -1390,7 +1390,7 @@ CHAPTERS = [
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
      "수업 기록이 아직 없습니다.", [("learn4", [19, 20])], []),
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
-     "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], []),
+     "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
     (21, "운용 설계: 임무를 끝까지 해내는 로봇", "21-mission-design",
      "수업 기록이 아직 없습니다.", [("field1", [1, 2, 3, 4, 5])], []),
     (22, "실시간 비전-제어 파이프라인: 카메라에서 바퀴까지", "22-camera-to-wheels",
@@ -1454,6 +1454,7 @@ STUDY_PAGES = {
     # 2026-12-23: chapters 17 and 18 from the checked lessons of the Robotics Roadmap and our own parts (SP/roadmap).
     "ch17": ("robotics", "ch17", "17장 자습"),
     "ch18": ("robotics", "ch18", "18장 자습"),
+    "ch20": ("robotics", "ch20", "20장 자습"),
     # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
     # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
     "glossary": ("site", "glossary", "용어집"),
@@ -1506,6 +1507,7 @@ PAGE_NOTES = {
     "cone": "15장 15.2절, 학습과 현장 1일차 추가 자료판 33쪽과 34쪽(2차시)의 마찰 원뿔(friction cone) 그림을 하나씩 움직여 보는 페이지입니다. 수업 예제 b03, b04, b05를 돌린 값과 직접 집어 보는 시뮬레이션이 있습니다.",
     "ch15": "15장 자습 페이지입니다. 1절은 학습과 현장 1일차의 1~5차시에서 배운 것을 찾아가는 표이고, 뒤의 세 절은 잡기 계획, 집고 놓기, 힘 제어와 임피던스 제어를 다룹니다. 2차시의 마찰 원뿔은 그림 풀이 페이지가 따로 있습니다.",
     "ch17": "17장 자습 페이지입니다. 1절은 학습과 현장 3일차 12월 23일 판의 11~15차시를 따르고, 뒤의 여섯 절은 강화 학습의 기초, 정책 경사, PPO, 정책 저장하기, 학습 라이브러리, off-policy 방법을 다룹니다.",
+    "ch20": "20장 자습 페이지입니다. 1절은 학습과 현장 5일차의 21~25차시에서 배우는 것을 찾아가는 표와 차시별 풀이이고, 2절은 시뮬레이션에서 배운 걷기를 실제 로봇으로 옮기는 법, 3절은 배운 정책을 작은 실물 팔에서 돌리는 법과 그 전에 볼 안전 장치입니다.",
     "ch18": "18장 자습 페이지입니다. 1절은 학습과 현장 4일차의 16~18차시에서 배우는 것을 찾아가는 표와 차시별 풀이이고, 뒤의 여섯 절은 시연 모으기, 행동 복제, DAgger, ACT, 확산 정책, 시연을 입력으로 넣는 모방 학습을 다룹니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
@@ -1575,6 +1577,8 @@ STUDY_SECTIONS = {
     **{(deck, n): ("ch17", f"ch17-sessions-{n}") for deck in ("learn3c", "learn3b", "learn3") for n in range(11, 16)},
     # Chapter 18 (2026-12-23): sessions 16 to 18 of the day-4 deck; its sessions 19 and 20 belong to chapter 19.
     **{("learn4", n): ("ch18", f"ch18-sessions-{n}") for n in (16, 17, 18)},
+    # Chapter 20 (2026-12-23): sessions 21 to 25 of the day-5 deck.
+    **{("learn5", n): ("ch20", f"ch20-sessions-{n}") for n in range(21, 26)},
     # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
     # ch11:slam12 of the run codex-1214; periods 5 and 6 too, whose book sections are in chapter 8). The parts are h3
     # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.
