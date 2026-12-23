@@ -1,5 +1,9 @@
+from pathlib import Path
+
 import cv2
 import numpy as np
+
+print(Path(f"{Path.cwd()}/test"))
 
 # Check version:
 print(cv2.__version__)
