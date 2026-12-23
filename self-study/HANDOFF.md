@@ -15,7 +15,7 @@
 | 혼자 푸는 사다리 | https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a | `guide/` |
 | 꺼내는 순서 | https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f | `trainer/` |
 | 손끝과 관절 사이 (2일차 기구학) | https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2 | `robotics/day2/page/` |
-| 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 60개 4,151쪽의 슬라이드 보기와 찾기(26개는 쪽 그림과 글, 34개는 글과 표와 그림을 다시 그린 것), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-10 21:06에 판 45) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
+| 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 15.2절 마찰 원뿔 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 60개 4,151쪽의 슬라이드 보기와 찾기(26개는 쪽 그림과 글, 34개는 글과 표와 그림을 다시 그린 것), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-23에 판 49. 공개판은 https://kwangseok-won.github.io/machine-learning/ 입니다) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
 | 깊이 모호성 그림 풀이 (단독 artifact, 2026-12-02. 사이트에도 `depth`로 들어 있음) | https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ | `depth/` |
 | 정답 풀이 (2026-12-22에 공개하기로 함, 사다리에서는 링크하지 않음) | https://claude.ai/code/artifact/b7ede8d2-76a5-4bd5-a5d2-02d4ba908afa | `guide/edge-solutions/` |
 
@@ -1087,6 +1087,13 @@
 - 다음: ai-robotics-study 세션의 결과(세 링크를 읽은 기록)가 올라오면 그것을 자료로 삼아 사이트 쪽 풀이를 만듭니다. 그 기록의 사실은 1차 자료와 다시 맞춰 봅니다. 2차원 쐐기 그림 옆에 r3f 3차원 원뿔을 둡니다(학습자의 2026-12-08 선호). 페이지가 보여 주는 15장 코드는 영어로 옮깁니다(2026-12-14 규칙). 사이트 합류는 codex-1214가 끝난 뒤입니다. 15장 묶음의 한 절로 할지, 따로 한 페이지로 할지는 학습자에게 묻습니다.
 - 물리 장면의 후보(2026-12-22): 학습자가 react-three-rapier 링크 세 개(https://pmndrs.github.io/react-three-rapier/, https://github.com/pmndrs/react-three-rapier, https://www.npmjs.com/package/@react-three/rapier)를 보냈습니다. 3차원 원뿔 옆에서 두 손가락이 상자를 쥐고, 쥐는 힘과 마찰 계수를 바꾸면 버티거나 미끄러지는 장면에 씁니다. 판과 지킬 것은 `codex/tooling.md` 10절에 있습니다.
 
+- 끝남(2026-12-23, 클라우드 메인 세션): 사이트에 페이지 「마찰 원뿔 그림 풀이」(`cone`, 14.5절 그림 풀이 다음)를 넣었습니다(판 49, 소스 `cone/`). 따로 한 페이지로 두었습니다. 15장의 자습 페이지가 생기면 그 안의 한 절로 옮길지 그때 다시 정하면 됩니다.
+  - 답의 요지: 33쪽의 선은 손가락이 미는 힘의 작용선입니다. 화살표를 반대쪽(상자의 반작용)으로 이으면 원뿔이 면 바깥쪽에 있는 까닭이 풀립니다. 원뿔 안이면 필요한 마찰이 한계(μN)보다 작아서 붙어 있습니다. 실제 접촉력은 원뿔 밖에 있을 수 없습니다. 34쪽에서 세게 쥐면 무게가 정하는 접선력은 그대로이고 수직력만 커져서 화살표가 축 쪽으로 눕습니다.
+  - 교안에서 고쳐 읽을 곳은 하나입니다. 32쪽의 "타원" 열은 `cone="elliptic"`과 `impratio="10"`을 함께 켠 값입니다. 하나씩 바꾼 표를 페이지에 넣었습니다. 나머지 여덟은 틀리지 않았지만 잘못 읽기 쉬운 곳으로 적었습니다.
+  - 숫자는 수업 코드 `src/15-manipulation`을 스크래치에서 돌린 값입니다. 페이지가 보여 주는 코드는 영문판 `robotics/en/15-manipulation/`이고, 찍는 수가 원본과 모두 같습니다. 3차원 원뿔과 평면 쐐기가 나란히 있고, 비탈 실험(Rapier)과 직접 들어 보는 실험(MuJoCo)은 단추를 눌러야 켜집니다.
+  - 학습자가 보낸 세 링크와 MuJoCo 문서를 끝까지 읽었습니다(`cone/sources.md`). ai-robotics-study의 레슨은 지도로만 썼고, 이론을 더 볼 자리로 링크합니다.
+  - 저자 단계와 독립 검사 단계가 따로 만들고 따로 확인했습니다(`cone/STATE.md`).
+
 ## 용어 지침 (2026-12-15)
 
 - 학습자의 말(12:30쯤): "용어 지침 추가 * 세계 (좌표?계) -> 월드 (좌표?계) * 점 구름 -> Point Cloud"
@@ -1171,6 +1178,45 @@
   - `학습과 현장 3일차_Simple_20261223.pdf`가 강의 저장소에 올라오면 새 교안으로 넣고, 12월 23일의 수업 기록을 그 판의 58쪽으로 옮깁니다.
   - 12월 15, 16, 17일에 배운 쪽은 학습자에게 물어 둔 채입니다.
   - 책 15~24장의 자습 페이지는 아직 없습니다.
+
+## 선형대수 링크 일곱 개와 용어 참고 사이트 (2026-12-23, 사이트 판 49)
+
+- 학습자의 말(2026-12-23 14:25, Hermes가 전함): "* 표의 링크 모두 더하도록 클라우드 세션에 전할 것 / * 용어 참고 사이트 추가: @url:`https://github.com/woolimi/robotics-roadmap`"
+- 표는 Hermes가 만든 것입니다. 선형대수 책 Interactive Linear Algebra(Georgia Tech, 영어, 무료)의 일곱 절입니다. 일곱 절을 접힌 예제까지 끝까지 읽고 아래처럼 넣었습니다.
+
+| 절 | 넣은 곳 |
+|---|---|
+| 3.1 Matrix Transformations | 3장 3.2절과 3.4절 끝(관절 셋인 평면 팔의 예제: 치역은 작업 공간, 역기구학은 선형대수만으로 풀리지 않음) |
+| 3.2 One-to-one and Onto Transformations | 3장 3.4절 끝(자세가 여럿이거나 없는 까닭) |
+| 3.3 Linear Transformations | 2장 동차변환, 3장 3.2절 끝(평행 이동은 선형변환이 아니므로 4×4 행렬을 씀) |
+| 2.8 Bases as Coordinate Systems | 선형대수 연표 3번, 랭크 이야기 3번 |
+| 2.9 The Rank Theorem | 선형대수 연표 9번, 랭크 이야기 9번 |
+| 4.3 Determinants and Volumes | 행렬식의 기울기 1절과 읽을거리 목록 |
+| 6.5 The Method of Least Squares | 9장 손눈 보정(hand-eye calibration)의 이동 식, 11장 ICP의 최소 제곱 |
+
+- 책의 오타: 2.8절 첫 예제에서 v의 좌표는 (4, 1)이 맞습니다. 바로 뒤 문장의 (5, 1)은 오타입니다. 링크 옆에 적었습니다.
+- 용어 참고 사이트: Robotics Roadmap(https://woolimi.github.io/robotics-roadmap/, 글 CC BY-NC-SA 4.0)을 뜻을 풀 때 보는 참고로 넣었습니다. 순서는 학습자의 결정(2026-12-15), 우리 용어 기준(`hbkb/terms.json`), 이 사이트입니다. 정해진 용어를 이 사이트에 맞추어 바꾸지는 않습니다.
+  - 저장소의 글 58편 가운데 책의 장과 이어지는 40편을 `hbkb/roadmap.json`에 적었습니다. 우리 용어 93개도 그 글에 이었습니다. 페이지 `hbkb`에 장별 표와 용어별 링크가 있습니다.
+  - 규칙은 `CLAUDE.md`와 `AGENTS.md`에도 적었습니다.
+- 15시쯤 더한 말(Hermes가 전함): "* 번역할 한국어 표현 짝이 불분명하다면 영어 원문 그대로 표현하는 쪽을 우선 / * 내용이 정확하다면 자습서 본문으로써도 삽입"
+  - 첫째는 판 49에 넣었습니다. 수업 자료에 한국어가 없는 용어 13개(overlay, remapping, lifecycle node, fixed frame, map server, SLAM Toolbox, micro-ROS, Smac, Theta*, Hybrid-A*, collision geometry, diagnostics, controller manager)와 TF tree, bounding box, extrinsics는 영어로 씁니다. 뒤의 셋은 그동안 좌표계 나무, 경계 상자, 외부 매개변수로 적었는데, 수업의 말이 갈리거나 우리가 지어 쓴 말이었습니다.
+  - 수업의 말이 둘이어도 교안과 원고가 더 많이 쓰는 말이 분명한 것은 그 말로 맞췄습니다. 네임스페이스(이름공간), 액추에이터(구동기), 원격 조작(원격 조종), 보정(캘리브레이션), 시야각(화각), 피드백(되먹임), 추종 오차(따라가기 오차)입니다. 괄호 안은 이제 쓰지 않는 말입니다. 교안, 책, 채용 공고를 옮긴 곳과 팀 프로젝트의 문서 초안은 그대로 두었습니다.
+  - 규칙은 `hbkb/terms.json`의 넷째 규칙, `CLAUDE.md`, `AGENTS.md`에 있습니다. 2026-12-10부터 정하지 않았던 한국어 짝 12개는 이것으로 모두 정해졌습니다(라즈베리파이는 붙여 씁니다. 무게중심과 무게 중심은 띄어쓰기만 다르고 교안도 함께 써서 그대로 둡니다).
+  - 둘째(로드맵의 내용을 본문에 넣기)는 판 49 다음에 합니다. 강의마다 1차 자료로 확인한 뒤에 넣습니다.
+- 16시 24분에 더한 말(Hermes가 전함): "* 나머지 강의도 모두 정확한지 확인해서 자습서 본문에 넣을 것". 그래서 강의 58개를 모두 넣습니다.
+  - 나눈 일: 확인은 PC의 Hermes가 열 개씩 하고, 본문에 넣는 일은 클라우드 세션이 합니다. 고칠 곳은 넣을 때 출처에서 한 번 더 봅니다. 여기서 맡은 강의는 `STATUS.md`에 적습니다.
+  - 확인이 끝난 것: behavior-cloning(클라우드), ppo, bandit-mdp, policy-gradient, off-policy, sim2real-locomotion(PC). 앞의 다섯은 17장과 18장 페이지에, 마지막 것은 20장 페이지에 들어갑니다.
+  - 도구는 `roadmap/`입니다. 강의를 우리 말과 용어로 바꾸고, 그림의 색을 두 테마에 맞추고, 출처와 라이선스를 적습니다. 시범 강의(18장 행동 복제)는 주장 100개를 원문에 대어 80개는 맞고 13개는 고치고 6개는 뺐습니다. 하나는 확인하지 못했습니다.
+  - 같은 때 말 없이 보낸 링크 다섯(CodeMirror의 사이트, 위키백과, 새 저장소 주소, Floating UI의 React 문서, shadcn/ui)은 지금 쓰는 두 도구의 것입니다. `@codemirror/view` 6.44.4(12월 22일)와 Floating UI 1.8.1(12월 18일)은 나온 지 두 주가 지난 뒤에 올립니다. shadcn/ui는 React 앱에 넣는 부품이라 그대로는 쓸 수 없습니다. 모양만 옮기려면 Tailwind CSS가 있어야 해서 학습자에게 물었습니다.
+- 16시 45분쯤의 답(Hermes가 전함): "> Tailwind CSS"와 prettier-plugin-tailwindcss 문서 링크 셋. "Tailwind CSS를 들이고, 단추와 메뉴를 shadcn/ui 모양으로 맞추고, 클래스는 Prettier 플러그인으로 정렬한다"로 읽었고, 그렇게 읽었다고 학습자에게 알렸습니다. 판 49 다음 판에 들어갑니다. 원본은 `site/ui/`입니다.
+
+## 3일차의 새 판 (2026-12-23, 사이트 판 49)
+
+- 학습자의 말(2026-12-23 15:20쯤): "오늘 오전 `C:\opt\sesac\robotics\docs\학습과 현장 3일차_Simple_20261223.pdf` 페이지 58부터 페이지 끝까지 배웠음". 16시 27분에 그 PDF를 이 세션에 붙이고, 강의 저장소의 커밋 `9c1ec82`를 알려 주었습니다. 두 파일은 같습니다.
+- 교안 `learn3c`로 넣었습니다. 145쪽입니다. 119쪽은 하루 앞선 Simple 판(`learn3b`)과 거의 같고, 9쪽은 비슷하고, 17쪽은 새 내용입니다. 새 쪽은 13차시와 14차시에 여덟 쪽씩, 12차시에 한 쪽입니다.
+- 12월 23일의 수업 기록은 이 판의 58쪽부터 145쪽까지입니다. 11차시와 12차시는 12월 22일에 `learn3b`로 배웠습니다.
+- 사이트의 교안은 61개, 4,296쪽입니다.
+
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
@@ -1282,6 +1328,14 @@ PC가 있어야 하는 일
 - 사다리(guide)의 `make_ladder.py`, `verify.py`, `check_ladder.py`: `lessons/`가 PC에만 있습니다. `check_kakao.py`와 `trainer/gen_traces.py`는 PC의 `tmp/`를 읽습니다.
 - `edge-published/`와 비교하는 일, Windows 전용 환경(`gen_robotics.py --python`)이 필요한 일.
 - ROS 2와 GPU는 여기에도 없습니다. Docker는 명령만 깔려 있고 서버(daemon)가 돌고 있지 않습니다. 서버를 켤 수 있는지는 시험하지 않았습니다.
+
+2026-12-22와 23에 달라진 것(본 작업을 이어받은 세션이 적음)
+
+- 사이트를 만들고 게시하는 일이 이제 클라우드에서 됩니다. PC에만 있던 파일은 게시된 사이트에서 받습니다. 그림 교안의 쪽 그림(`site/out/decks/<id>/t*.webp`, `covers.webp`)과 `site/out/lab/mujoco.js`, `mujoco.wasm`은 git에 없습니다. Artifact 도구의 `read`에 `paths`를 주면 한 번에 256개까지 내려받습니다. 받은 그림은 `decks/data/<id>.json`의 sha256과 견줍니다.
+- 저장소의 클론에는 그 그림을 넣지 않습니다. 스크래치에 `self-study` 사본(mirror)을 만들고, 그림을 `decks/img/`에, MuJoCo 두 파일을 `site/out/lab/`과 `robotics/lab/data/vendor/`에 넣은 뒤 거기에서 `decks_site.py`, `build_site.py`, 테스트, `build_pages.py`, 브라우저 검사, 게시를 합니다. 커밋할 `site/publish_files.json`도 그 사본의 것입니다(원본 트리에서 만들면 그림이 빠집니다).
+- 환경 변수: `ROBOTICS_DIR`(수업 저장소), `EXERCISE_DIR`(실습 저장소의 클론), `BOOK_DIR`(원고 저장소), `BROWSER_EXE`(`--no-sandbox`를 붙여 Chromium을 부르는 셸 스크립트), `NODE_PATH=/opt/node-tools/node_modules`, 교안을 다시 그릴 때 `REDRAW_CACHE`.
+- 게시: Artifact 도구에 `url`(사이트), `file_path`(`site/out/index.html`), `root`(`site/out`), `files`(바뀐 경로의 표, 뺄 것은 `null`)를 줍니다. 그 대화에서 사이트를 먼저 읽거나 목록을 받아야 받아들입니다. 공개판은 `build_pages.py`로 만든 폴더를 `gh-pages`에 보통 커밋으로 올립니다.
+- 여기서 하면 안 되는 것: `exercise/page/build.py`와 `env/run_notebooks.py --write`(GitHub의 클론은 PC의 작업 폴더보다 오래됨), `build_notebooks.py`를 `--from-pages` 없이 돌리기, `gen_decks.py`를 교안 이름 없이 돌리기(그림 교안까지 다시 그림).
 
 ## 파일
 
