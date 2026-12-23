@@ -53,7 +53,7 @@ node check/look.js out/ch18.html <빈 임시 폴더> --shots     # 1280과 400 p
 | `lessons/`, `figures/`, `check/` | 옮긴 글과 직접 쓴 글, 그림, 확인 기록과 계산. |
 | `code/<부분>/`, `widgets/<부분>/` | 직접 쓴 부분에 실은 코드와 그 코드가 찍은 글, 움직이는 그림. |
 | `sources.md` | 직접 쓴 부분의 자료: 무엇을 어느 판으로 어디까지 읽었는지. |
-| `test_roadmap.py`, `check/look.js` | 시험과 브라우저 검사. |
+| `test_roadmap.py`, `check/look.js` | 시험과 브라우저 검사. 화면보다 넓은 그림과 표는 상자 안에서 옆으로 밀리고, 페이지 스크립트가 그 아래에 안내를 붙입니다. `look.js`가 안내가 빠진 곳을 찾습니다. |
 
 ## 옮긴 글의 문법
 

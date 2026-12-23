@@ -1,4 +1,4 @@
-/* Page behaviour: the contents list with the parts of the lesson being read, a hint on figures wider than the screen,
+/* Page behaviour: the contents list with the parts of the lesson being read, a hint on figures and tables wider than the screen,
    formulas wider than their line, folds that open when a link leads into them, and the jump to #hash after the formulas
    changed the page height. Adapted from the chapter-13 page script. */
 (function () {
@@ -48,17 +48,17 @@
     wide.addEventListener('change', sync);
   }
 
-  /* A figure wider than its box scrolls inside it: say so, and let the keyboard reach it. */
-  function fitFigures() {
-    for (const figure of document.querySelectorAll('figure.lf')) {
-      const box = figure.querySelector('.lf-scroll');
+  /* A figure or a table wider than its box scrolls inside it: say so, and let the keyboard reach it. */
+  function fitWide() {
+    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
+      const [marked, name, words] = box.matches('.tbl') ? [box, 'tbl-hint', '표를 옆으로 밀면 나머지가 보입니다.'] : [box.closest('figure'), 'lf-hint', '그림을 옆으로 밀면 나머지가 보입니다.'];
       const wide = box.scrollWidth > box.clientWidth + 1;
-      if (wide && !figure.querySelector('.lf-hint')) {
+      if (wide && !box.nextElementSibling?.classList.contains(name)) {
         const hint = document.createElement('p');
-        hint.className = 'lf-hint'; hint.textContent = '그림을 옆으로 밀면 나머지가 보입니다.';
+        hint.className = name; hint.textContent = words;
         box.after(hint);
       }
-      figure.classList.toggle('wide', wide);
+      marked.classList.toggle('wide', wide);
       if (wide) box.tabIndex = 0; else box.removeAttribute('tabindex');
     }
   }
@@ -87,17 +87,17 @@
 
   function start() {
     buildToc();
-    fitFigures();
+    fitWide();
     openFolds(hashTarget());
     window.addEventListener('hashchange', () => openFolds(hashTarget()));
-    // a fold hides its figures and formulas: they are measured when it opens
-    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('main')) { fitFigures(); fitMath(); } }, true);
+    // a fold hides its figures, tables and formulas: they are measured when it opens
+    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('main')) { fitMath(); fitWide(); } }, true);
     const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = hashTarget(); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
-    window.addEventListener('resize', () => { fitFigures(); fitMath(); });
+    window.addEventListener('resize', () => { fitMath(); fitWide(); });
     let tries = 0;                                            // give up after about 10 s if the formula library never loads
     const mj = () => {
-      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { fitMath(); again(); });
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { fitMath(); fitWide(); again(); });
       else if (++tries < 50) setTimeout(mj, 200);
     };
     mj();
