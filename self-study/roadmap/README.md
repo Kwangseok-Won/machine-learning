@@ -5,12 +5,12 @@
 > * 번역할 한국어 표현 짝이 불분명하다면 영어 원문 그대로 표현하는 쪽을 우선
 > * 내용이 정확하다면 자습서 본문으로써도 삽입
 
-그래서 강의의 말을 하나씩 원문(논문, 공식 문서, 데이터, 계산)에 대어 봅니다. 맞는 것만 싣고, 틀린 것은 고치거나 빼고, 그 기록을 남깁니다. 첫 강의 `behavior-cloning`(행동 복제)이 이 순서로 끝났습니다. 지금은 페이지 `ch15`(매니퓰레이션)에 강의 셋, `ch17`(강화 학습)에 넷, `ch18`(모방 학습)에 여섯, `ch20`(sim2real)에 둘이 있습니다.
+그래서 강의의 말을 하나씩 원문(논문, 공식 문서, 데이터, 계산)에 대어 봅니다. 맞는 것만 싣고, 틀린 것은 고치거나 빼고, 그 기록을 남깁니다. 첫 강의 `behavior-cloning`(행동 복제)이 이 순서로 끝났습니다. 지금은 페이지 `ch14`(내비게이션)에 강의 둘, `ch15`(매니퓰레이션)에 셋, `ch17`(강화 학습)에 넷, `ch18`(모방 학습)에 여섯, `ch20`(sim2real)에 둘이 있습니다.
 
 - 결과물은 `out/<페이지>.html` 한 파일씩입니다. 밖에서 받는 것은 글꼴(Google Fonts)과 수식(cdnjs의 MathJax 3.2.2)뿐입니다.
 - 이 폴더의 도구는 사이트(`../site/`)를 읽기만 합니다. 사이트에 넣는 일은 사이트를 맡은 세션이 합니다(아래 "사이트에 넣기").
 - 라이선스와 출처 표시는 `LICENSE.md`에 있습니다.
-- 로드맵에 없는 이야기는 우리가 직접 씁니다. 2026-12-23부터 페이지 `ch17`에 그런 부분이 셋, `ch15`와 `ch18`과 `ch20`에 하나씩 있습니다. 쓰는 법은 아래 "우리가 직접 쓰는 부분"에 있습니다.
+- 로드맵에 없는 이야기는 우리가 직접 씁니다. 2026-12-23부터 페이지 `ch17`에 그런 부분이 셋, `ch14`, `ch15`, `ch18`, `ch20`에 하나씩 있습니다. 쓰는 법은 아래 "우리가 직접 쓰는 부분"에 있습니다.
 
 ## 다음 강의를 옮기는 순서
 
@@ -119,6 +119,16 @@ node check/impedance-control.js                                    # 닫힌 식�
 node check/impedance-control-page.js out/ch15.html <빈 임시 폴더>   # 단추와 슬라이더. 마지막 줄 ALL CHECKS PASSED
 ```
 
+`ch14`의 `path-tracking`도 같은 꼴입니다. 수업의 시험길과 두 제어기를 자바스크립트로 옮긴 것이라, 수업의 코드가 찍은 줄과 견줍니다. 옮긴 두 강의의 그림은 스크립트가 그립니다. 그림을 고칠 때는 SVG 대신 스크립트를 고칩니다.
+
+```bash
+node widgets/path-tracking/make_static.js                          # widget.html의 처음 모습
+node check/path-tracking.js                                        # 수업의 코드가 찍은 값. 마지막 줄 ALL CHECKS PASSED
+node check/path-tracking-page.js out/ch14.html <빈 임시 폴더>       # 단추와 슬라이더. 마지막 줄 ALL CHECKS PASSED
+$PY check/path-tracking-figures.py                                 # figures/path-tracking/
+$PY check/driving-stack-figures.py                                 # figures/driving-stack/
+```
+
 ## 용어표
 
 `terms.tsv`의 칸은 영어, 우리말, 같은 말의 다른 꼴, 처음 병기, 교안의 횟수, 원고의 횟수, 2권의 횟수, 뜻, 메모입니다. 횟수는 "우리말/영어"이고 교안은 `learn*`과 `field*`, 원고는 3권 14~20장입니다.
@@ -160,10 +170,10 @@ section = lesson_fragment("behavior-cloning", page="ch12", parts=["compounding",
 
 ## 사이트에 넣기 (사이트를 맡은 세션)
 
-1. `../site/pages.json`의 장별 자습에 페이지를 더합니다: `key` ch18, `source` `roadmap/out/ch18.html`, `site_path` `ch18/index.html`, 제목은 "18장 모방 학습: 보고 따라 하는 로봇". `ch15`의 제목은 "15장 매니퓰레이션: 물건을 잡고 옮기기"입니다. `ch17`도 같은 꼴이고, 제목은 "17장 강화 학습: 시행착오로 배우는 로봇"입니다. `ch20`의 제목은 "20장 sim2real: 시뮬레이션에서 현실로"입니다.
+1. `../site/pages.json`의 장별 자습에 페이지를 더합니다: `key` ch18, `source` `roadmap/out/ch18.html`, `site_path` `ch18/index.html`, 제목은 "18장 모방 학습: 보고 따라 하는 로봇". `ch15`의 제목은 "15장 매니퓰레이션: 물건을 잡고 옮기기"입니다. `ch17`도 같은 꼴이고, 제목은 "17장 강화 학습: 시행착오로 배우는 로봇"입니다. `ch20`의 제목은 "20장 sim2real: 시뮬레이션에서 현실로"입니다. `ch14`의 제목은 "14장 내비게이션: 바퀴 로봇을 목적지까지"이고, 자리는 `ch13`과 `dwa` 사이입니다.
 2. 강의 색인의 그 장에 이 페이지를 잇습니다. 그다음 `anchors.py`, `build_site.py`, `test_site.py`를 돌립니다.
 3. 페이지마다 파일이 하나 늘어납니다. 그림과 움직이는 그림의 자료는 페이지 안에 들어 있습니다.
-4. 교안 링크는 그 교안의 뷰어가 사이트에 있어야 열립니다. `ch17`은 `learn3c`(링크 141개), `ch18`은 `learn4`(131개)와 `learn5`(1개), `ch20`은 `learn5`(107개), `hw2`(16개), `field3`(6개), `learn3c`와 `learn4`(2개씩)입니다. 수업의 원본 코드로 가는 옛 저장소 주소(`ch17`에 10곳)는 `build_site.py`가 부르는 `moved.py`가 바꿉니다. 2026-12-23에 두 페이지를 메모리에서 `wrap_page`에 넣어 확인했습니다.
+4. 교안 링크는 그 교안의 뷰어가 사이트에 있어야 열립니다. `ch14`는 `navi3`(링크 159개), `learn2b`(7개), `slam3`(2개), `ch17`은 `learn3c`(141개), `ch18`은 `learn4`(131개)와 `learn5`(1개), `ch20`은 `learn5`(107개), `hw2`(16개), `field3`(6개), `learn3c`와 `learn4`(2개씩)입니다. 수업의 원본 코드로 가는 옛 저장소 주소(`ch17`에 10곳)는 `build_site.py`가 부르는 `moved.py`가 바꿉니다. 2026-12-23에 두 페이지를 메모리에서 `wrap_page`에 넣어 확인했습니다.
 
 ## 시범에 든 시간과 양
 

@@ -1,6 +1,6 @@
 # roadmap 상태: 로드맵 강의를 자습서 본문으로
 
-갱신 2026-12-23. 페이지 `ch15`(매니퓰레이션, 네 절), `ch17`(강화 학습, 일곱 절), `ch18`(모방 학습, 일곱 절), `ch20`(sim2real, 세 절)이 끝났습니다. 넷 다 글을 쓰지 않은 쪽이 맡은 확인까지 마쳤습니다(아래의 확인 절 넷). `ch17`은 사이트의 판 53에, `ch15`는 판 55에, `ch18`은 판 57에(행동 복제 한 절은 판 53부터), `ch20`은 판 58에 들어갔습니다. 다른 페이지와 잇는 링크는 `../site/links.json`에 있습니다.
+갱신 2026-12-24. 페이지 `ch14`(내비게이션, 세 절), `ch15`(매니퓰레이션, 네 절), `ch17`(강화 학습, 일곱 절), `ch18`(모방 학습, 일곱 절), `ch20`(sim2real, 세 절)이 끝났습니다. 다섯 다 글을 쓰지 않은 쪽이 맡은 확인까지 마쳤습니다(아래의 확인 절 다섯). `ch17`은 사이트의 판 53에, `ch15`는 판 55에, `ch18`은 판 57에(행동 복제 한 절은 판 53부터), `ch20`은 판 58에, `ch14`는 판 60에 들어갔습니다. 다른 페이지와 잇는 링크는 `../site/links.json`에 있습니다.
 
 ## 한 일과 확인한 것
 
@@ -283,9 +283,69 @@
 
 LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번호와 기본값은 모두 커밋 `e536ac5`의 것입니다. 수업이 쓰는 판이 정해지면 그 판에서 아래 여섯을 먼저 봅니다: `rollout/strategies/core.py`의 되돌아가기, `episodic.py`와 `dagger.py`의 시도 사이와 끝, `configs/dataset.py`의 `push_to_hub`, `robots/so_follower/`의 연결과 한도, `utils/keyboard_input.py`, `scripts/lerobot_record.py`의 끝입니다.
 
+## 14장의 강의 path-tracking과 수업의 다섯 차시 (2026-12-23)
+
+- 글 `lessons/ch14-sessions.md`(직접 쓴 부분)와 `lessons/path-tracking.md`, 그림 7개, 움직이는 그림 `widgets/path-tracking/`이 있습니다. 확인 기록과 다시 계산하는 스크립트는 `check/ch14-sessions.*`와 `check/path-tracking.*`입니다. 셋째 절 driving-stack과 머리글은 바로 아래의 절에 적었습니다.
+- 기록은 path-tracking이 맞음 80, 고침 25, 뺌 4이고 ch14-sessions가 맞음 20, 뺌 2입니다.
+- 고친 것 가운데 큰 것입니다. 스탠리 방법의 조향 모터 항은 조향각의 변화를 더하지 않고 뺍니다. 커브에서 볼 방향은 타이어가 미끄러지기 때문에 생기는 각도입니다. Nav2의 DWB가 굴리는 후보는 419개이고, 지금 속도에서 가속도의 한계로 목표 속도까지 바뀝니다. BaseObstacle은 궤적의 마지막 칸 값만 점수로 줍니다. 앞을 보는 거리는 지연이 있을 때만 흔들림을 줄입니다. 지연 동안 가는 거리가 그 52%를 넘으면 흔들림이 멈추지 않습니다. RPP의 원호는 기본 설정에서 경로의 끝에 가까워지기 전까지 0.424m보다 작아지지 않습니다. 그림에서는 바뀌어 있던 두 바퀴의 이름을 바로잡았습니다.
+- 정한 기호: 앞을 보는 거리는 교안을 따라 \(d\), 두 바퀴 사이는 \(b\), 앞바퀴 축과 뒷바퀴 축 사이는 \(W\)입니다. 옆 오차, 방향 오차, 회전 속도, 조향각은 모두 왼쪽이 +입니다. 스탠리 방법의 논문은 오른쪽이 +입니다. driving-stack도 이 말을 이어서 씁니다.
+- 동적 창은 `dwa` 페이지가 풀므로 여기서는 수업의 DWA와 Nav2의 DWB를 표로 견주기만 합니다. 강의의 그림 `pt-dynamic-window`는 옮기지 않았습니다.
+- 그림은 `check/path-tracking-figures.py`가 그립니다. `convert.py`는 고친 그림을 덮어쓰지 않습니다.
+- 움직이는 그림은 수업의 시험길, 순수 추종, 스탠리 방법을 자바스크립트로 옮긴 것입니다. 수업의 코드가 찍은 줄 14개와 같습니다. 고친 뒤에는 `node widgets/path-tracking/make_static.js`, `node check/path-tracking.js`, `node check/path-tracking-page.js out/ch14.html <빈 임시 폴더>`를 돌립니다. id 가운데 `path-tracking-drive`, `path-tracking-pursuit`, `path-tracking-stanley`는 글의 부분이 쓰므로 그림에는 쓸 수 없습니다.
+- 다른 부분에서 이을 수 있는 자리: `path-tracking#`의 controller, errors, drive, bicycle, cte, pursuit, lookahead, delay, stanley, compare, try, mpc, nav2, dwb, rpp, mppi, stuck, period와 `ch14-sessions#`의 map, 21, 22, 23, 24, 25, signs입니다.
+- `terms.tsv`에 23줄을 더했습니다(`# 14장: 경로 추종` 아래). 그 가운데 MPPI가 `ch17`의 글에도 나와서 `ch17`의 용어집이 한 줄 늘어납니다. `ch17`도 다시 짓습니다.
+- 수업은 12월 9일에 앞선 판의 교안(`navi2`)으로 21~23차시를 했습니다. 이 페이지가 잇는 14장의 교안은 모두 `navi3`입니다(MPC는 `learn2b`, NDT는 `slam3`). 24차시와 25차시는 수업 기록이 없습니다. 기록이 생기면 `lessons/ch14-sessions.md`의 자료 줄과 `pages/ch14.md`의 넷째 문단을 고칩니다.
+- 교안에서 다르게 읽히는 쪽은 `check/path-tracking.md`의 4절에 있습니다.
+
+## 14장의 강의 driving-stack과 머리글 (2026-12-23)
+
+- 글 `lessons/driving-stack.md`와 그림 7개가 있습니다. 확인 기록과 다시 계산하는 스크립트는 `check/driving-stack.md`, `check/driving-stack.py`이고, 그림은 `check/driving-stack-figures.py`가 그립니다. 스크립트는 글의 문장도 찾으므로, 수가 든 문장을 고치면 스크립트의 문장도 고칩니다.
+- 기록은 맞음 66, 고침 30, 뺌 4, 확인 못 함 2입니다. 확인 못 한 둘은 J3016 해설의 이름과 그 해설의 말 하나입니다. 표는 표준에서 확인해 실었습니다.
+- 고친 것 가운데 큰 것입니다. 뉴턴 방법은 벽에서 \(\sigma\)의 0.7배 안에서만 맞게 옮기고, 그래서 실제 프로그램에는 안전장치가 있습니다. 잘 맞지 않은 스캔은 필터에 보내지 않습니다. 장애물 앞에 서는 거리는 저크의 한계까지 지키면 8.7m가 10.8m로 늘어납니다. 같은 lanelet에서 갈라지는 두 길의 확률은 반반입니다. UniAD는 두 단계로 배우고, 손실 다섯을 더하고, 자기 차의 속도도 받습니다. ST-P3과 견준 표는 Li 등이 같은 자로 다시 잰 세 줄로 바꿨습니다. DRIVE PILOT은 2026년 1월의 새 S-Class부터 빠졌습니다. 그림 넷이 틀려서 일곱을 모두 다시 그렸습니다.
+- Autoware의 값은 모두 2.1.1판(core 1.10.1, universe 0.53.2, launch 0.53.1)의 것이고 링크도 그 태그로 갑니다. main은 `mrm_handler`를 뺐고 `vehicle_cmd_gate`를 바꾸는 중입니다. 새 판이 나오면 「명령을 고르는 문과 안전하게 멈추기」부터 다시 봅니다.
+- 수업의 24차시와 25차시는 표 「수업의 로봇과 나란히 놓기」와 상자 9개에 있습니다. 표의 가운데 칸은 교안의 쪽, 오른쪽 칸은 이 절의 부분입니다.
+- 말: lane은 이 강의에서만 차로입니다(머리의 `terms: lane=차로`). 차선은 길에 그은 선입니다. 18장의 글은 차로를 차선이라고 적어서, 한 문장으로 알렸습니다. mission planning, behavior planning, motion planning은 `words:`에 두었습니다. 용어표에 줄을 만들면 `ch15`의 용어집에 다른 뜻의 풀이가 붙습니다.
+- 두 번째 움직이는 그림은 만들지 않았습니다. 이 장의 하나는 path-tracking에 있습니다.
+- 다른 부분에서 이을 수 있는 자리: `driving-stack#`의 modules, class, ndt, newton, ekf, map, prediction, planning, stop, control, gate, latency, tail, sae, e2e, open-loop입니다.
+- `terms.tsv`에 25줄을 더했습니다(`# 14장: 자율주행 stack` 아래). 뜻풀이 두 줄도 넓혔습니다: trajectory(팔에서는 → 팔과 차에서는), detector(사진에서 → 사진이나 Point Cloud에서).
+- `ch14-sessions`의 표와 끝 문단, `path-tracking`의 「제어 주기」에 이 절로 가는 링크를 넣었습니다.
+- 머리글은 나흘로 나눠 읽는 길을 적습니다. 2절과 3절이 저마다 두 시간 남짓이라 하루에 한 시간 남짓입니다.
+- 교안에서 다르게 읽히는 쪽은 `slam3` 22쪽 하나입니다(`check/driving-stack.md`의 4절).
+
+## 14장의 확인 단계 (2026-12-23)
+
+글을 쓰지 않은 쪽이 페이지 `ch14`를 첫 줄부터 끝까지 두 번 읽고, 숫자와 근거를 처음부터 다시 확인했습니다. 지금 크기는 369 KB이고 세 절, 그림 15개, 문제 35개, 용어 112개입니다.
+
+확인한 것입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 새 코드로 다시 계산했습니다. 두 바퀴의 속도와 조향각, P만 쓴 흔들림, 원에서 남는 오차, 순수 추종과 스탠리 방법의 예, 앞을 보는 거리 셋의 곡선, 지연의 한계(52%와 100%), MPC의 후보 넷과 9,261가지, MPPI의 가중치, DWB의 419개, RPP의 표, NDT의 점수와 걸음, 지연과 서는 거리, 저크의 한계까지 지킨 거리입니다. 다른 것은 하나였습니다. 앞을 0.6m 보는 로봇이 잦아드는 때는 1.7초 대신 1.6초입니다.
+- **수업 코드.** 수업의 원본 파일 15개를 사본에서 돌렸고 교안의 숫자와 같습니다. `b14`의 걸린 시간만 75.5초 대신 75.2초입니다. 움직이는 그림이 말하는 값도 수업의 함수로 다시 재어 같았습니다.
+- **근거.** 고침 줄을 모두 원문과 코드에서 다시 찾았고, 그 밖의 말 가운데 틀리면 크게 헷갈릴 것을 100개쯤 골라 보았습니다. 연 자리는 `sources.md`의 끝에 있습니다.
+- **교안과 링크.** `navi3`의 5쪽부터 148쪽까지 읽고, 본문의 교안 링크를 모두 그 쪽의 글에 대어 보았습니다. 우리 사이트로 가는 링크는 자리가 모두 있고, 그 자리의 글이 본문의 말과 맞습니다. 바깥 링크 33개 가운데 20개는 바로 열렸습니다. GitHub의 8개는 이 세션에서 열 수 없어 같은 파일을 raw 주소에서 보았습니다. 나머지 5개(Wiley, ACM, IEEE)는 자동 요청을 거절하지만 DOI는 맞습니다.
+- **화면.** 그림 15개를 1280 px와 400 px, 두 테마에서 하나씩 보았습니다. 움직이는 그림은 키보드만으로 목차에서 찾아가 조작부 여덟 개를 모두 움직여 보았습니다. `check/look.js`가 통과합니다.
+- **합치기.** 저장소의 지금 도구(커밋 `e9f7003`, 20장까지 듦)에 이 페이지를 얹은 사본에서 다섯 페이지가 모두 빌드되고 시험 14,279개가 통과합니다. 그 페이지를 지금 사이트의 틀(`wrap_page`)에 메모리에서 넣으면 교안 링크 168개가 모두 걸리고, 사이트 안으로 가는 파일과 자리가 모두 있고, `leaks.py`에 걸린 것이 없고, 콘솔이 조용합니다. 다른 페이지와 잇는 링크 25개의 제안도 그 사본에서 걸어 보았습니다.
+
+고친 것입니다. 글은 서른여섯 곳, 그림은 이름표 셋입니다.
+
+- **틀린 말.** 수업이 쓰는 Lyrical은 코드의 기본 제어기도 MPPI입니다. DWB가 기본인 코드는 Kilted까지입니다. 부풀린 비용은 0.55m에서 잘려 0이 됩니다. 원의 바깥으로 0.118m 밀리는 까닭은 방향 오차 대신 더 큰 원입니다. Ego-MLP가 받는 것은 회전 속도 대신 방향각입니다. Hoffmann의 논문은 조향각만 오른쪽이 +입니다.
+- **조건이 빠진 말.** 4.3%는 처음 오차가 작을 때의 값입니다. RPP의 0.424m는 경로의 끝이 가까워지기 전까지입니다. 예측의 1.0과 0.3은 곧게 달리는 차의 값이고, 옆으로 움직이기 시작한 차는 1.0과 0.9입니다. 견주는 부분은 Snider의 두 대목(15쪽의 안정 한계, 66쪽의 앞을 보지 않는 점)을 나눠 적었습니다. DRIVE PILOT이 빠진 까닭은 기사마다 달라서 적지 않았습니다.
+- **빠진 설명과 되풀이.** 비용, 지연, 1차 지연의 한계가 100%인 까닭, Nav2의 뜻을 처음 쓰는 자리에 적었습니다. NDT의 칸이 너무 작을 때를 다시 썼습니다. MPPI의 후보는 교안의 1,000개와 설정 파일의 2,000개를 함께 적었습니다. 두 번 나온 10.1초의 결과는 24차시의 링크로 바꿨습니다.
+- **그림.** `ndt-matching`의 7cm와 `latency-distance`의 0.56초에 붙은 글을 고쳤습니다. 움직이는 그림의 「출발」은 400 px에서 잘려서 길의 위쪽으로 옮겼습니다.
+
+사이트에 넣을 때 볼 것입니다.
+
+- 20장의 용어 emergency stop(비상 정지)은 누르면 전원을 끊는 장치입니다. 뜻이 달라서 이 페이지는 "안전하게 멈추기"라고 씁니다. 14장의 글을 고칠 때 비상 정지를 쓰면 빌드가 멈추거나 용어집에 다른 뜻이 붙습니다.
+- `terms.tsv`의 뜻풀이 둘(trajectory, detector)과 새 줄 둘(MPPI, IMU)이 다른 페이지의 용어집에도 나옵니다. 합친 뒤에는 모든 페이지를 다시 빌드합니다.
+- 뷰어의 「고쳐 읽기」에 넣을 만한 쪽은 `navi3`의 49, 57, 58, 111쪽과 `slam3` 22쪽입니다. `navi2`의 54, 62, 63쪽에도 같은 말이 있습니다. 까닭은 `check/path-tracking.md`와 `check/driving-stack.md`의 4절에 있습니다.
+
+확인하지 못한 것입니다.
+
+- 실제 TurtleBot3와 ROS 2에서는 아무것도 돌려 보지 않았습니다. Nav2와 Autoware는 코드와 설정과 설명서로만 읽었습니다.
+- 실제 휴대 전화에서는 보지 못했습니다. 손가락은 브라우저가 흉내 낸 것입니다.
+
 ## 남은 것
 
-- 쓰고 있는 것(2026-12-23): 14장(path-tracking, driving-stack). 그다음은 19장, 딥러닝의 세 페이지, 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
 - 사이트에 넣기: `README.md`의 "사이트에 넣기".
@@ -307,7 +367,7 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
 | `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | rt1, vla-tokens, pi0, groot은 확인 끝(PC). 나머지는 PC에서 확인 중 |
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
-| `ch14` | path-tracking, driving-stack | 클라우드에서 확인할 것 |
+| `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
 | 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 

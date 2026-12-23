@@ -152,3 +152,27 @@ GitHub의 파일 보기 화면은 이 세션에서 열리지 않아 같은 파�
 - **멈춤.** 교안 52쪽은 감싸개가 '멈춘다'고 적고, 코드는 힘을 뺍니다. 7장의 교안(`hw2` 74쪽)은 통신이 끊긴 팔이라면 버티게 합니다. 페이지는 둘을 나란히 적었습니다.
 - **교재의 절.** 교안은 myCobot을 20.9절, 정리를 20.10절이라고 적습니다. 공개된 원고는 20.9절이 정리입니다.
 - **돌린 숫자.** 이득이 110, 8인 제어기의 점수만 컴퓨터에 따라 달랐습니다. 까닭은 페이지의 「숫자가 다르게 나온 곳」에 있습니다.
+## 페이지 `ch14`의 `ch14-sessions`
+
+14장 페이지에서 우리가 직접 쓴 부분은 이것 하나입니다. 2026-12-23에 읽었습니다. 경로 추종 절의 자료는 `check/path-tracking.md`의 6절에, 자율주행 stack 절의 자료는 `check/driving-stack.md`의 6절에 있습니다.
+
+| 번호 | 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|---|
+| 1 | 교안 「추정과 제어 5일차」 개정증보판(`navi3`, 148쪽) | `../decks/data/navi3.json`(PDF의 SHA-256 앞 16자 `ffb0e3ee52195f37`) | 모든 쪽의 글을 읽고, 찾아가기 표의 쪽과 표의 수를 `check/ch14-sessions.py`가 하나씩 견줌 | 148쪽 끝까지 |
+| 2 | 교재 『파이썬 완전 백과사전』 3권 14장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `e2df20b5f50e4ef8` | 글로 읽음 | 끝까지 |
+| 3 | 수업 코드 `src/14-navigation`의 영어판 `../robotics/en/14-navigation`과 그 출력 | 로봇 과정 저장소 `5a0a40f`(2026-12-09) | 예제와 직접 실행의 답 27개를 사본에서 돌려 기록과 견줌(Python 환경은 NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1) | 모두 |
+| 4 | 우리 사이트의 페이지 `dwa`, `ch1`, `ch4`, `ch8`, `ch11`, `ch12`, `ch13`, `hbkb` | 2026-12-23의 사이트 | 표가 잇는 자리의 글을 읽음 | 그 자리만 |
+
+### 확인 단계에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 고침 줄은 모두, 그 밖의 말은 100개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| 순수 추종과 스탠리 방법 | Coulter 1992, Hoffmann 등 2007(그림 2, 식 1), Thrun 등 2006(662쪽, 9절), Snider 2009(1~19쪽과 59~67쪽 가운데 견주는 부분, 15쪽과 66쪽), Macenski 등 2023 |
+| Nav2의 제어기 | navigation2의 가지 humble과 jazzy의 설정 파일, `controller_server.cpp`, DWB와 RPP와 MPPI의 코드와 README. 가지 iron, kilted, lyrical의 `nav2_params.yaml`. kilted의 `controller_server.cpp` 47행(DWB)과 lyrical의 `nav2_controller/include/nav2_controller/parameter_handler.hpp` 98행(MPPI) |
+| 자율주행 stack | Autoware 2.1.1(core 1.10.1, universe 0.53.2, launch 0.53.1)의 설정 파일, `maneuver_prediction.cpp`(295~352행), `path_processing.cpp`(421~431행), NDT와 EKF와 `vehicle_cmd_gate`와 `mrm_handler`의 코드와 README, 설계 문서의 Planning과 Localization |
+| 스캔 정합과 지도 | Magnusson 2009(55~70쪽), Poggenhans 등 2018(3절과 4절) |
+| 지연과 level | Lin 등 2018(2.4절, 5.1.2절), SAE J3016 2021년 4월 판(3절, 표 1과 표 2, 8.1절), Mercedes-Benz의 2024년 글, electrive와 heise와 auto motor und sport의 2026년 1월 기사 |
+| end-to-end | UniAD(표 7, 부록), Li 등 2024(표 1과 그 설명, 4절), Pomerleau 1988 |
+| 수업 | 교안 `navi3`의 5~148쪽, `learn2b`의 46, 62, 87, 89, 104, 107쪽, `slam3`의 17쪽과 22쪽. 수업 저장소의 원본 파일 15개를 사본에서 돌린 결과 |
