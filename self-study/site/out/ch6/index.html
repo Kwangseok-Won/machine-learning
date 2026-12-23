@@ -5887,7 +5887,8 @@ Saved: lab28_0.08.csv
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
- * player.js: replay of a recorded class run (lab/rec/<folder>/<example>.json, written by gen_lab.py).
+ * player.js: replay of a recorded class run (rec/<folder>/<example>.json, written by gen_lab.py; the page gets all
+ * recordings of a folder in one file, rec/<folder>.json, written by embed.py).
  * A page puts <div class="lab-replay" data-lab-rec="rec/..." data-lab-name="..."> where the replay goes;
  * LabKit.mountReplay turns it into an "open" button and, on click, loads the recording and three.js and shows the
  * scenes with play and pause, a time slider, speed, a camera reset and the time readout.
@@ -5914,6 +5915,17 @@ Saved: lab28_0.08.csv
   }
   LabKit.decodeRecording = decode;
 
+  /** The recording a block names ("rec/<folder>/<example>.json"), out of its folder's one file, fetched once per page. */
+  const folders = {};
+  LabKit.fetchRecording = async function (file) {
+    const [, folder, name] = /^rec\/([^/]+)\/([^/]+)\.json$/.exec(file);
+    const path = `rec/${folder}.json`;
+    folders[path] = folders[path] || LabKit.fetchJson(path).catch((e) => { delete folders[path]; throw e; });
+    const all = await folders[path];
+    if (!all[name]) throw new Error(`${path} has no recording ${name}`);
+    return all[name];
+  };
+
   LabKit.mountReplay = function (el) {
     const { h, button, showError } = LabKit.ui;
     const file = el.dataset.labRec, name = el.dataset.labName || '';
@@ -5932,7 +5944,7 @@ Saved: lab28_0.08.csv
       const wait = h('p', 'lab-wait', T.loading);
       el.appendChild(wait);
       try {
-        const [rec, THREE] = await Promise.all([LabKit.fetchJson(file), LabKit.loadThree()]);
+        const [rec, THREE] = await Promise.all([LabKit.fetchRecording(file), LabKit.loadThree()]);
         el.textContent = '';
         build(el, rec, THREE, name);
       } catch (e) {
