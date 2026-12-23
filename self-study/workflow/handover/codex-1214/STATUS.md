@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T07:18Z
-- now: Site version 49 waits for the end of the friction cone check. The learner reported this morning's class (day 3, page 58 to the end) and sent links for chapter 17 and MathJax: the class record is entered, formulas of the redrawn decks are being set with MathJax, chapter 17 becomes the first new page after version 49. The pilot for lessons of the Robotics Roadmap runs
+- last update (UTC): 2026-12-23T07:22Z
+- now: The friction cone page is through its check but for one last run; then it joins the site and version 49 goes out (cone, seven linear algebra links, reference and rule for terms, formulas of the decks with MathJax, today's class). The kit for the lessons of the Robotics Roadmap is nearly ready; chapter 17 is the first page made with it
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -99,3 +99,5 @@ once an hour, together with a commit of the work so far; the watcher takes over 
   - Class day 2026-12-23, morning: sessions 13 to 15 of day 3, page 58 to the end. The PDF is still not in the course repository (main at 9e27b44), so the day stands on learn3b, pages 58 to 133, until it comes.
   - Reading of "MathJax 적용": the formulas of the redrawn decks (today's class ended with the appendix on formulas) stand as plain text such as r_t, γ^k; they are to be typeset with MathJax, as on the chapter pages. The new pages of chapter 17 use MathJax anyway.
   - The other links belong to chapter 17: how a trained policy is saved (deck pages 110 to 113, state_dict and the .pt file) and the tested implementations that the book names (stable-baselines3, CleanRL). They are read to their ends and go into the page of chapter 17, which is therefore the first of the new pages.
+- 2026-12-23T07:22Z, cloud main session: Hermes sent the checks of the other four lessons (bandit-mdp, policy-gradient, off-policy, sim2real-locomotion): 38 places to correct, 4 of them wrong; all four are fit to use after that. With it a table of pages between learn3b and the new edition of day 3 (145 pages, still on the PC only): its page 58 is page 57 of learn3b, so today's class stands there from page 57. The new pages of chapters 17 and 20 can start as soon as the kit of the pilot is ready.
+- 2026-12-23T07:22Z: the formulas of the redrawn decks (318 in 11 decks) are set with MathJax in the sources; they go out with version 49. The pilot lesson (behavior-cloning, chapter 18) is adapted and checked: of 99 claims 80 hold, 12 were corrected, 6 left out, 1 could not be verified.
