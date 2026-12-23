@@ -156,3 +156,9 @@ Edge 검사는 지금의 `DECKS/figures.json`으로 스크래치에 만든 슬�
 | https://www.npmjs.com/package/@react-three/rapier | 위와 같음 | npm 화면도 403이라 registry의 기록을 읽었습니다. 최신판은 2.2.0(2025-11-03)입니다. React 19, `@react-three/fiber` 9.0.4 이상, three 0.159 이상을 바라므로 `SP/fig3d`의 판(React 19.3.1, fiber 9.8.2, three 0.182.0)과 맞습니다. 물리 엔진은 `@dimforge/rapier3d-compat` 0.19.2(Apache-2.0)이고 WebAssembly가 JS 안에 들어 있습니다. |
 
 쓸 때 지킬 것이 둘 있습니다. 첫째, CDN에서 부를 때 React, three, fiber가 두 벌이 되지 않게 `SP/fig3d`의 import map에 같은 판으로 묶습니다. 둘째, 수업 예제의 사실은 MuJoCo와 교안에서 옵니다. Rapier 장면은 원리를 보여 주는 그림이고, 그 결과를 식(미끄러지기 시작하는 각도의 탄젠트가 마찰 계수)과 맞춰 본 뒤에 싣습니다.
+
+2026-12-23 00:14(UTC)쯤 링크 하나가 더 왔습니다. 23:15의 링크들처럼 코딩 에이전트에게 도구 쓰는 법을 가르치는 안내입니다. 끝까지 읽었습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://orm.drizzle.team/docs/agents | 하지 않음 | Drizzle은 TypeScript 코드로 SQL 데이터베이스를 다루는 라이브러리(ORM)입니다. 이 저장소에는 데이터베이스가 없습니다. 쓰는 프로젝트에서는 에이전트에게 한 문장을 붙여 넣습니다. 그러면 에이전트가 `https://orm.drizzle.team/agent-setup/prompt.md`의 지시를 받아 스킬을 깔고 Drizzle Kit의 MCP 서버를 잇습니다. 지금은 시험판(`@rc`) 패키지만 다룹니다. 옛 판이나 beta를 쓰는 프로젝트는 먼저 판을 올려야 합니다. 웹의 지시를 에이전트가 그대로 따르는 방식이므로, 붙여 넣기 전에 그 `prompt.md`를 사람이 먼저 읽는 편이 안전합니다. |
