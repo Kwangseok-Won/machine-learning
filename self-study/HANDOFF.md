@@ -15,7 +15,7 @@
 | 혼자 푸는 사다리 | https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a | `guide/` |
 | 꺼내는 순서 | https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f | `trainer/` |
 | 손끝과 관절 사이 (2일차 기구학) | https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2 | `robotics/day2/page/` |
-| 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 15장, 17장, 18장의 첫 절, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 15.2절 마찰 원뿔 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 61개 4,296쪽의 슬라이드 보기와 찾기(26개는 쪽 그림과 글, 35개는 글과 표와 그림을 다시 그린 것), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-23에 판 55. 공개판은 https://kwangseok-won.github.io/machine-learning/ 입니다) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
+| 로봇 수업 자습서 (사이트: 색인이 첫 화면, 3~13장, 15장, 17장, 18장, 10.6절 깊이 모호성 그림 풀이, 14.5절 동적 창(DWA) 그림 풀이, 15.2절 마찰 원뿔 그림 풀이, 팀프로젝트, 위키, 자료실, 수학 기초 네 페이지, 꺼내는 순서, 실험실 사본, 교안 61개 4,296쪽의 슬라이드 보기와 찾기(26개는 쪽 그림과 글, 35개는 글과 표와 그림을 다시 그린 것), 시험 대비 열 페이지(예상문제 여섯, 실습 넷), HB 지식 베이스(용어 기준과 읽기 지도). 2026-11-27부터, 2026-12-23에 판 57. 공개판은 https://kwangseok-won.github.io/machine-learning/ 입니다) | https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a | `site/`, `robotics/course-index/`, `decks/` |
 | 깊이 모호성 그림 풀이 (단독 artifact, 2026-12-02. 사이트에도 `depth`로 들어 있음) | https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ | `depth/` |
 | 정답 풀이 (2026-12-22에 공개하기로 함, 사다리에서는 링크하지 않음) | https://claude.ai/code/artifact/b7ede8d2-76a5-4bd5-a5d2-02d4ba908afa | `guide/edge-solutions/` |
 

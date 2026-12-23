@@ -1,6 +1,6 @@
 # roadmap 상태: 로드맵 강의를 자습서 본문으로
 
-갱신 2026-12-23. 페이지 `ch15`(매니퓰레이션, 네 절), `ch17`(강화 학습, 일곱 절), `ch18`(모방 학습, 일곱 절)이 끝났습니다. 셋 다 글을 쓰지 않은 쪽이 맡은 확인까지 마쳤습니다(아래의 확인 절 셋). `ch17`은 사이트의 판 53에, `ch15`는 판 55에 들어갔습니다. `ch18`은 판 53에 강의 하나로 들어갔고, 일곱 절이 된 페이지는 다음 판에 넣습니다. 다른 페이지와 잇는 링크는 `../site/links.json`에 있습니다.
+갱신 2026-12-23. 페이지 `ch15`(매니퓰레이션, 네 절), `ch17`(강화 학습, 일곱 절), `ch18`(모방 학습, 일곱 절)이 끝났습니다. 셋 다 글을 쓰지 않은 쪽이 맡은 확인까지 마쳤습니다(아래의 확인 절 셋). `ch17`은 사이트의 판 53에, `ch15`는 판 55에 들어갔습니다. `ch18`은 판 53에 강의 하나로 들어갔고, 일곱 절이 된 페이지는 판 57에 들어갔습니다. 다른 페이지와 잇는 링크는 `../site/links.json`에 있습니다.
 
 ## 한 일과 확인한 것
 
@@ -248,8 +248,7 @@
 
 ## 남은 것
 
-- 다음 단계: 14장(path-tracking, driving-stack), 19장(clip, vla-tokens, pi0, groot). 2장에서 13장까지는 페이지에 없는 것만 절로 더합니다.
-- PC에서 확인을 마친 강의 가운데 남은 것은 sim2real-locomotion입니다. 20장에서 옮깁니다.
+- 쓰고 있는 것(2026-12-23): 20장(sim2real-locomotion, real-robot)과 14장(path-tracking, driving-stack). 그다음은 19장, 딥러닝의 세 페이지, 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
 - 사이트에 넣기: `README.md`의 "사이트에 넣기".
 - 수업이 18장을 나가면 머리의 날짜는 강의 색인에서 저절로 바뀝니다. 다시 빌드하면 됩니다.
@@ -266,7 +265,7 @@
 | 자리 | 강의 | 지금 |
 | --- | --- | --- |
 | `ch17` | bandit-mdp, policy-gradient, ppo, off-policy | 넣음 (판 53) |
-| `ch18` | teleop-dataset, behavior-cloning, dagger, act, diffusion-policy, in-context-imitation | 글과 확인 끝. behavior-cloning만 판 53에 있고, 나머지는 다음 판에 넣음 (직접 쓴 `ch18-sessions`와 함께) |
+| `ch18` | teleop-dataset, behavior-cloning, dagger, act, diffusion-policy, in-context-imitation | 넣음 (판 57, 직접 쓴 `ch18-sessions`와 함께. behavior-cloning은 판 53부터) |
 | `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
 | `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | rt1, vla-tokens, pi0, groot은 확인 끝(PC). 나머지는 PC에서 확인 중 |
 | `ch20` | sim2real-locomotion, real-robot | 확인 끝(PC) |
