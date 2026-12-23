@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T15:52Z
-- now: site version 58 is live on both sites: the page of chapter 20 (sim2real, with a safety checklist for a real arm). Pull request 12 into main now holds versions 55, 57 and 58. Chapter 14 is being written, chapter 19 is being made (its lesson clip is checked here first). Next: the page on the basics of deep learning
+- last update (UTC): 2026-12-23T16:02Z
+- now: site version 58 is live on both sites; pull request 12 into main holds versions 55, 57 and 58. Chapter 14: path-tracking and the finder table of the class are written, a figure to move is being made. Chapter 19: the lesson clip is being checked. Next: the page on the basics of deep learning
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
