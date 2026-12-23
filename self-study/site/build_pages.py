@@ -392,9 +392,10 @@ def guide_page(plan: Plan) -> str:
         raise Stop("the guide's page leads to its answers")       # as guide/build.py checks for the artifact
     text, title = build_site.take_title(text)
     cut = build_site.first_visible(text)
-    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
+    # The guide has a design of its own: only the bar takes the look of ui.css.
+    return ('<!doctype html><html lang="ko" data-ui="bar"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}\n{text[:cut].strip()}\n</head><body>\n"
+            f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}{nav.ui_link('../')}\n{text[:cut].strip()}\n</head><body>\n"
             f"{text[cut:].rstrip()}\n</body></html>\n")
 
 

@@ -2978,6 +2978,223 @@
 | 패드 | `pad` | b05 | `"pad_l"`, `"pad_r"` |
 | 수직, 접선 | `normal`, `tangential` | b05 | 수직력과 접선력(N) |
 
+## 17장 (17-reinforcement-learning)
+
+2026-12-23에 더했습니다. 17장 예제(수업 판, 로봇 과정 저장소 `src/17-reinforcement-learning`의 커밋 `cf7741d`)의 파이썬 31개, 곧 예제 24개와 도우미 모듈 7개를 옮길 때 쓴 이름입니다. 직접 실행의 답 9개(`lab11a`부터 `lab14c`까지)와 `개정` 폴더는 옮기지 않았습니다. 파일 이름 대응표는 `17-reinforcement-learning/README.md`에 있습니다.
+
+- 위 장들과 같은 한국어 이름은 같은 영어 이름으로 옮겼습니다(`모델`, `데이터` → `model`, `data`, `그림`, `칸`, `칸들` → `fig`, `ax`, `axes`, `생성기` → `rng`, `씨앗` → `seed`, `걸음` → `step`, `걸음_수` → `n_steps`, `걸린_시간` → `elapsed`, `평균`, `표준편차` → `mean`, `std`, `기록` → `record`, `누적` → `cumulative`, `배율` → `scale`, `렌더러` → `renderer`).
+- 강화 학습의 낱말은 Gymnasium과 PyTorch의 문서, PPO 논문이 쓰는 말을 따랐습니다(state, action, reward, terminated, truncated, policy, value, advantage, probability ratio, clip, epoch, minibatch). 수업은 환경이 내주는 값을 `상태`라고 부르므로 변수는 `state`로 두었습니다.
+- 원래 영어인 이름(`GAE`, `REINFORCE`, `MPPI`, `G`, `Q`, `K`, `T`, `xml`, `t`, `r`, `p`)은 그대로입니다. 함수 `GAE`와 `REINFORCE`는 PEP 8의 소문자 규칙과 다르지만, 3장의 `DH`처럼 두었습니다.
+- MJCF 안의 이름은 관절 `축` → `pivot`(12장과 같음), 카메라 `옆` → `side`입니다.
+- 사전의 열쇠: `"상태"`, `"행동"`, `"로그확률"`, `"보상"`, `"다음_상태"`, `"끝남"`, `"경계"` → `"state"`, `"action"`, `"log_prob"`, `"reward"`, `"next_state"`, `"terminated"`, `"boundary"`. `"성공률"`, `"올라선_시각"`, `"오차_도"` → `"success_rate"`, `"upright_times"`, `"error_deg"`.
+
+이 대응은 원본과 영문판을 토큰으로 나누어 같은 자리의 이름을 짝지어 뽑았습니다(이름 3,109개가 하나씩 맞물림).
+
+### 모듈 (17장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 강화도구 | `rl_tools` | ppo_tools b05 b06 b12 b14 b24 | 정책 신경망과 할인된 보상 합 |
+| PPO도구 | `ppo_tools` | swingup_test b14 b16 b20 b21 b22 b23 b25 b26 b27 b28 | 작은 PPO |
+| MPPI도구 | `mppi_tools` | b27 | 16장의 MPPI |
+| 진자장면 | `pendulum_scene` | pendulum_swingup_env mppi_tools b27 | 12장의 같은 이름과 장면이 다름. 걸음 0.01초, 토크 한계 2N·m |
+| 진자흔들기환경 | `pendulum_swingup_env` | b18 b20 b21 b22 b23 b25 b26 b27 b28 | Gymnasium 환경 |
+| 흔들기시험 | `swingup_test` | b21 b22 b23 b25 b27 b28 | 20판 시험 |
+| 그림도구 | `frame_tools` | b04 b28 | 4장과 같은 파일 |
+
+### 함수와 클래스 (17장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 가우스정책 | `GaussianPolicy` | b12 b24 ppo_tools rl_tools | 정책 신경망. `mean_net`이 평균, `log_std`가 표준편차의 로그 |
+| 행위자비평가 | `ActorCritic` | b20 b27 b28 ppo_tools swingup_test | 정책과 가치망을 한 모델에. `policy`, `value_net`, `value()` |
+| 진자흔들기환경 | `PendulumSwingUpEnv` | b18 b20 b21 b22 b23 b25 b26 b27 b28 pendulum_swingup_env | 16장의 진자를 감싼 Gymnasium 환경 |
+| 할인_반환값 | `discounted_returns` | b05 b06 b12 b14 rl_tools | 뒤에서부터 더한 할인된 보상 합 |
+| 모으기 | `collect` | b20 ppo_tools | 정책으로 걸음을 모음 |
+| 고치기 | `update` | ppo_tools | 모은 자료로 여러 번 고침 |
+| 장면 | `make_scene` | pendulum_scene pendulum_swingup_env | 진자의 `model`과 `data`를 만듦 |
+| 세운_자세_오차 | `upright_error` | mppi_tools pendulum_scene pendulum_swingup_env | 거꾸로 선 자세에서 벗어난 각도(rad) |
+| _관측 | `_observation` | pendulum_swingup_env | 환경이 내주는 관측 셋 |
+| MPPI_비용_보상 | `mppi_cost_reward` | pendulum_swingup_env | 16장 비용에 음수를 붙인 보상 |
+| 가치_어림 | `estimate_value` | b06 |  |
+| 기울기_어림 | `estimate_gradient` | b11 |  |
+| 높이_보상 | `height_reward` | b22 |  |
+| 높이_빠르기_보상 | `height_speed_reward` | b22 |  |
+| 각도_그대로 | `raw_angle` | b23 | 관측을 각도 하나와 각속도로 바꿈 |
+| 만들기 | `make_env` | b23 | 관측 방식에 맞는 환경을 만듦. 15장의 `make_bench`와 다른 이름 |
+| 시험 | `evaluate` | b21 b23 b25 b27 swingup_test | 20판을 돌려 성공률을 잼 |
+| 고르기 | `choose` | b27 mppi_tools | MPPI가 토크 하나를 고름 |
+| 비용 | `cost` | mppi_tools | MPPI의 메서드 |
+| PPO_정책 | `ppo_policy` | b27 |  |
+| MPPI_정책 | `mppi_policy` | b27 |  |
+| 한_판 | `run_episode` | b12 rl_tools | 에피소드 하나를 끝까지 |
+| 평균_행동 | `mean_action` | b21 b22 b23 b25 b27 b28 swingup_test | 시험할 때 쓰는 정책 |
+| 해_보기 | `try_out` | b03 |  |
+| 한_걸음 | `one_step` | b07 | 격자 방의 환경. 15장과 같은 이름 |
+| 프레임격자 | `frame_grid` | b04 b28 frame_tools | 4장과 같음 |
+| 학습 | `train` | b16 b21 b22 b23 b25 b26 ppo_tools | PPO의 학습 고리 |
+
+### 상수 (17장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 토크_한계 | `TORQUE_LIMIT` | b27 mppi_tools pendulum_scene pendulum_swingup_env | 2.0 N·m. 12장 `vertical_arm`과 같은 이름 |
+
+### 변수와 인자 (17장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 가중치 | `weights` | mppi_tools |  |
+| 가치 | `value` | b14 b20 ppo_tools |  |
+| 가치_손실 | `value_loss` | b20 ppo_tools |  |
+| 가치_크기 | `value_norm` | b20 |  |
+| 가치망 | `value_net` | b20 ppo_tools |  |
+| 각도 | `angle` | b22 mppi_tools pendulum_scene pendulum_swingup_env |  |
+| 각도들 | `angles` | b22 |  |
+| 각속도 | `angular_velocity` | b22 mppi_tools pendulum_swingup_env |  |
+| 감마 | `gamma` | b05 b06 b07 b12 b14 ppo_tools rl_tools |  |
+| 값 | `value` | b12 ppo_tools |  |
+| 걸린_시간 | `elapsed` | b26 b27 |  |
+| 걸음 | `step_count` (b27 pendulum_swingup_env), `step` (b02 b03 b04 b12 b16 b18 b28) | b02 b03 b04 b12 b16 b18 b27 b28 pendulum_swingup_env | 환경의 속성은 `step()` 메서드와 겹쳐서 `step_count` |
+| 걸음_수 | `n_steps` | b27 mppi_tools ppo_tools |  |
+| 결과 | `result` | b21 b23 b25 b27 |  |
+| 경계 | `boundary` | b14 ppo_tools | 판이 끝났거나 끊긴 걸음 |
+| 경로 | `path_length` | b07 | 학습한 표대로 간 걸음 수. 앞 장의 `path`와 뜻이 다름 |
+| 계획 | `plan` | b27 mppi_tools |  |
+| 곡선 | `curve` | b12 b16 b21 b25 b26 ppo_tools |  |
+| 공간 | `space` | b23 |  |
+| 관측_방식 | `kind` | b23 |  |
+| 그대로 | `unclipped` | b15 | 클리핑하지 않은 목적 |
+| 그림 | `fig` | b12 b15 b16 b21 b22 b25 frame_tools |  |
+| 기록 | `record` | ppo_tools | 앞 장과 같음 |
+| 기준선 | `baseline` | b11 b12 |  |
+| 길이들 | `lengths` | b12 b16 |  |
+| 끝난_보상합 | `finished_reward_sums` | ppo_tools |  |
+| 끝남 | `terminated` | b01 b02 b03 b04 b06 b07 b16 b18 ppo_tools rl_tools | Gymnasium의 이름 |
+| 나중_크게 | `large_later` | b05 |  |
+| 너비 | `width` | frame_tools |  |
+| 높이 | `height` | frame_tools |  |
+| 누적 | `cumulative` | ppo_tools rl_tools | 뒤에서부터 쌓는 값 하나 |
+| 다음_가치 | `next_value` | b14 ppo_tools |  |
+| 다음_상태 | `next_state` | b01 ppo_tools rl_tools |  |
+| 다음_칸 | `next_cell` | b07 |  |
+| 더하기 | `offset` | b11 |  |
+| 데이터 | `data` | b22 b27 b28 pendulum_swingup_env |  |
+| 델타 | `delta` | ppo_tools |  |
+| 람다 | `lam` | ppo_tools | `lambda`는 파이썬의 예약어 |
+| 렌더러 | `renderer` | pendulum_swingup_env |  |
+| 로그_표준편차 | `log_std` | rl_tools |  |
+| 로그확률_기울기 | `log_prob_gradient` | b11 |  |
+| 마지막 | `last` | b12 |  |
+| 모델 | `model` | b16 b20 b21 b22 b23 b25 b26 b27 b28 mppi_tools pendulum_scene pendulum_swingup_env ppo_tools swingup_test |  |
+| 모델들 | `models` | b16 |  |
+| 모으는_걸음 | `rollout_steps` | ppo_tools |  |
+| 목적 | `objective` | b15 |  |
+| 목표 | `target` | b07 |  |
+| 목표_가치 | `target_value` | b20 ppo_tools |  |
+| 묶은 | `clipped` | b15 | 클리핑한 목적 |
+| 묶은_비율 | `clipped_ratio` | ppo_tools |  |
+| 미니배치 | `minibatch_size` | ppo_tools |  |
+| 반복 | `epochs` | ppo_tools | 같은 자료를 몇 번 훑는지. 앞 장의 `iteration`과 뜻이 다름 |
+| 반환값 | `returns` | rl_tools |  |
+| 반환값들 | `returns` | b06 b12 |  |
+| 방 | `room` | b07 |  |
+| 배율 | `scale` | b20 b21 |  |
+| 번호 | `idx` | ppo_tools | 미니배치에 든 줄 번호 |
+| 보낼_행동 | `sent_action` | ppo_tools | 범위 안으로 자른 행동 |
+| 보상 | `reward` | b01 b02 b03 b06 b07 b10 b14 b18 b22 pendulum_swingup_env ppo_tools rl_tools |  |
+| 보상_더하기 | `reward_offset` | b11 |  |
+| 보상_함수 | `reward_fn` | b22 pendulum_swingup_env |  |
+| 보상들 | `rewards` | b06 b10 b11 b12 b22 rl_tools |  |
+| 보상합 | `reward_sum` | b02 b18 ppo_tools | 할인하지 않은 합 |
+| 분포 | `distribution` | b10 b12 b20 b24 ppo_tools rl_tools |  |
+| 비용들 | `costs` | mppi_tools |  |
+| 비율 | `ratio` | b15 ppo_tools |  |
+| 상상들 | `imagined` | mppi_tools | 예측에만 쓰는 `MjData`들 |
+| 상태 | `state` | b01 b02 b03 b04 b06 b12 b16 b18 b22 b23 b27 b28 ppo_tools rl_tools swingup_test |  |
+| 상태_수 | `state_dim` | ppo_tools rl_tools | 관측이 몇 개인지 |
+| 상태_종류 | `state_kind` | mppi_tools |  |
+| 상태들 | `states` | b12 mppi_tools rl_tools |  |
+| 색 | `color` | b12 |  |
+| 생성기 | `rng` | b07 b11 mppi_tools |  |
+| 성공 | `successes` | swingup_test |  |
+| 성공률들 | `success_rates` | b25 |  |
+| 손실 | `loss` | b10 b12 |  |
+| 손으로_짠 | `by_hand` | b06 |  |
+| 스레드 | `n_threads` | mppi_tools |  |
+| 시각 | `times` | b27 |  |
+| 시간 | `duration` | b08 |  |
+| 시작 | `start` | b07 b26 b27 |  |
+| 씨앗 | `seed` | b12 b16 b21 b22 b23 b25 b26 mppi_tools ppo_tools rl_tools |  |
+| 아무렇게나 | `at_random` | b06 |  |
+| 어림들 | `estimates` | b11 |  |
+| 열 | `cols` (b04 b28 frame_tools), `col` (b07) | b04 b07 b28 frame_tools | `frame_grid`의 인자는 `cols`, 격자 방에서는 `col` |
+| 열_수 | `n_cols` | b07 |  |
+| 오차들 | `errors` | swingup_test |  |
+| 온도 | `temperature` | mppi_tools |  |
+| 올라선_시각 | `upright_times` | swingup_test | 처음 10° 안에 든 시각들 |
+| 움직임 | `moves` | b07 |  |
+| 은닉 | `hidden` | ppo_tools rl_tools |  |
+| 이득 | `gains` | b03 |  |
+| 이름 | `name` | b06 b08 b11 b18 b22 b24 b27 ppo_tools |  |
+| 이점 | `advantage` | b15 b20 ppo_tools |  |
+| 입력들 | `inputs` | mppi_tools |  |
+| 자료 | `batch` | b20 ppo_tools | 모은 2048걸음 한 벌. 앞 장의 `raw`와 뜻이 다름 |
+| 잘린_비율 | `clipped_share` | b24 | 한계에서 잘린 행동의 비율 |
+| 잘림 | `truncated` | b01 b02 b03 b04 b06 b16 b18 b22 pendulum_swingup_env ppo_tools rl_tools swingup_test | Gymnasium의 이름 |
+| 잡음 | `noise` | mppi_tools |  |
+| 정보 | `info` | b01 b18 b22 swingup_test |  |
+| 정책 | `policy` | b06 b12 b16 b20 b22 b24 b27 b28 ppo_tools rl_tools swingup_test |  |
+| 정책_손실 | `policy_loss` | b20 ppo_tools |  |
+| 정책_크기 | `policy_norm` | b20 |  |
+| 제목 | `title` | frame_tools |  |
+| 제목들 | `titles` | b04 b28 frame_tools |  |
+| 제어기 | `controller` | b27 |  |
+| 지금 | `current` | mppi_tools |  |
+| 지금_작게 | `small_now` | b05 |  |
+| 지수 | `exponent` | b08 |  |
+| 진짜 | `real` | mppi_tools | 실제로 움직이는 `MjData` |
+| 찍을_걸음 | `shown_steps` | b28 |  |
+| 차원 | `dim` | b08 |  |
+| 처음_500 | `first_500` | b16 |  |
+| 첫_입력 | `first_input` | mppi_tools |  |
+| 총_걸음 | `total_steps` | b12 b16 b21 b22 b23 b25 b26 ppo_tools |  |
+| 최근 | `recent` | ppo_tools |  |
+| 최대_걸음 | `max_steps` | pendulum_swingup_env | 앞 장의 `max_step`과 달리 걸음의 개수 |
+| 최적화기 | `optimizer` | b10 b12 ppo_tools |  |
+| 충전기 | `charger` | b07 |  |
+| 칸 | `ax` (b12 b15 b16 b21 b22 b25 frame_tools), `cell` (b07) | b07 b12 b15 b16 b21 b22 b25 frame_tools | 그림의 칸은 `ax`, 격자 방의 칸은 `cell` |
+| 칸들 | `axes` | b15 frame_tools |  |
+| 클립 | `clip` | b15 ppo_tools |  |
+| 탐험_비율 | `epsilon` | b07 | 입실론 |
+| 토크 | `torque` | b22 b27 pendulum_swingup_env |  |
+| 틀린_방향 | `wrong_way` | b11 |  |
+| 파일 | `filename` | frame_tools |  |
+| 판 | `episode` | b02 b04 b06 b07 b16 swingup_test |  |
+| 판_수 | `n_episodes` | b06 b27 swingup_test |  |
+| 평균 | `mean` | b06 b10 b11 |  |
+| 평균망 | `mean_net` | b16 rl_tools swingup_test |  |
+| 표준편차 | `std` | b06 b11 |  |
+| 프레임 | `frame` | frame_tools |  |
+| 프레임들 | `frames` | b04 b28 frame_tools |  |
+| 학습률 | `learning_rate` | b07 ppo_tools |  |
+| 학습한_정책 | `trained_policy` | b27 |  |
+| 한_줄 | `row` | ppo_tools |  |
+| 한계 | `limit` | b24 |  |
+| 행 | `rows` (frame_tools), `row` (b07) | b07 frame_tools |  |
+| 행_수 | `n_rows` | b07 |  |
+| 행동 | `action` | b02 b03 b07 b10 b12 b16 b27 pendulum_swingup_env ppo_tools rl_tools |  |
+| 행동_고르기 | `choose_action` | b18 |  |
+| 행동_수 | `action_dim` | ppo_tools rl_tools | 행동이 몇 개인지 |
+| 행동들 | `actions` | b10 b11 b12 b24 rl_tools |  |
+| 화살표 | `arrows` | b07 |  |
+| 환경 | `env` | b01 b02 b03 b04 b06 b12 b16 b18 b20 b21 b22 b23 b25 b26 b27 b28 ppo_tools rl_tools swingup_test |  |
+| 회 | `iteration` | b10 |  |
+| 회차 | `iteration` | ppo_tools | 모으기와 고치기 한 벌 |
+| 후보_수 | `n_candidates` | b27 mppi_tools |  |
+| 후보들 | `candidates` | mppi_tools |  |
+| 흔들기 | `noise_std` | mppi_tools | MPPI 잡음의 표준편차 |
+
 ## SLAM 12교시 수업자료 (slam12)
 
 2026-12-15에 더했습니다. 2026-12-11 보충 수업의 폴더 `src/SLAM12_수업자료`(로봇 과정 저장소에 커밋되지 않은 폴더)를 옮길 때 쓴 이름입니다. 새로 옮긴 것은 교시별 직접 실행 `c01`~`c11`의 파이썬 11개와 12교시 `ros/`의 파일 6개(파이썬 3개, 셸 스크립트, YAML, Dockerfile)입니다. 책 예제 `b*.py` 20개와 도우미 모듈 10개는 `11-slam/`과 `08-kalman/`의 영문판과 같은 파일이라 이름이 위 8장, 11장 절에 있습니다. 파일 이름 대응표는 `slam12/README.md`에 있습니다.

@@ -20,6 +20,7 @@ import sys
 import preview
 
 THEME_KEY = "robot-site-theme"   # localStorage key the main page writes and sub-pages read
+UI = "ui.css"                    # the look of the controls, one file for every page (ui/README.md)
 WORDS = {
     "nav_label": "로봇 수업 자습서 페이지",
     "here": "지금 페이지",
@@ -206,6 +207,11 @@ a:not(.site-out) > .snav-out{display:none}
 .snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
 .snote .snote-list li:last-child{margin-bottom:0}
 """
+
+
+def ui_link(root: str) -> str:
+    """The link to the shared stylesheet of the controls; it stands right after the styles of the bar."""
+    return f'<link rel="stylesheet" href="{root}{UI}">'
 
 
 def esc(text) -> str:

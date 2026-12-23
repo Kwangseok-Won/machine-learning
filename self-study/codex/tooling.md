@@ -14,10 +14,10 @@
 | https://nextjs.org/docs/app/guides/css-in-js#styled-jsx | 하지 않음 | styled-jsx는 Next.js의 컴파일러나 styled-jsx의 Babel 변환이 있어야 돕니다. 이 패키지를 묶는 esbuild에는 그 변환이 없습니다. 그림 틀의 CSS는 `DECKS/decks_site.py`가 슬라이드 보기에 넣고, React가 붙기 전의 자리와 대체 글도 그 CSS가 꾸밉니다. `editor.js`는 React 없이 DOM을 직접 다루고 제 스타일을 스스로 넣습니다. 옮길 자리가 없습니다. |
 | https://nextjs.org/blog/styling-next-with-styled-jsx | 하지 않음 | 바로 위와 같습니다. 이 글은 `<style jsx>`와 그 변환을 소개합니다. |
 | https://prettier.io/docs/configuration#editorconfig | 함 | `SP/.editorconfig`가 `SP/.prettierrc`의 설정을 그대로 옮겨 적습니다(3절). |
-| https://ui.shadcn.com/ | 하지 않음 | shadcn/ui의 부품은 Tailwind CSS로 꾸미고, 설치 안내도 Tailwind CSS를 먼저 들이라고 합니다. 이 사이트에는 Tailwind가 없고, 그림의 조작 부품은 단추와 막대 입력 두 가지뿐이며, 밝은 화면과 어두운 화면의 색은 사이트의 CSS 변수가 정합니다. 두 가지 부품 때문에 두 번째 스타일 체계를 들이지 않았습니다. |
-| https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins | 하지 않음 | Tailwind 클래스를 정렬하는 Prettier 플러그인입니다. Tailwind v3 설정 파일이나 v4 스타일시트가 있어야 하고, 플러그인 목록의 맨 끝에 와야 합니다. 정렬할 Tailwind 클래스가 없습니다. ai-robotics-study의 `.prettierrc`에는 이 플러그인이 있고, 그 밖의 설정은 가져왔습니다(3절). |
-| https://tailwindcss.com/blog/2024-05-30-prettier-plugin-collapse-whitespace | 하지 않음 | 같은 플러그인이 클래스 사이의 군더더기 빈칸과 겹친 클래스를 지우게 된 소식입니다. 까닭은 바로 위와 같습니다. |
-| https://tailwindcss.com/blog/automatic-class-sorting-with-prettier | 하지 않음 | 같은 플러그인을 처음 소개한 글입니다. 까닭은 위와 같습니다. |
+| https://ui.shadcn.com/ | 하지 않음. 2026-12-23에 함(11절) | shadcn/ui의 부품은 Tailwind CSS로 꾸미고, 설치 안내도 Tailwind CSS를 먼저 들이라고 합니다. 이 사이트에는 Tailwind가 없고, 그림의 조작 부품은 단추와 막대 입력 두 가지뿐이며, 밝은 화면과 어두운 화면의 색은 사이트의 CSS 변수가 정합니다. 두 가지 부품 때문에 두 번째 스타일 체계를 들이지 않았습니다. |
+| https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins | 하지 않음. 2026-12-23에 함(11절) | Tailwind 클래스를 정렬하는 Prettier 플러그인입니다. Tailwind v3 설정 파일이나 v4 스타일시트가 있어야 하고, 플러그인 목록의 맨 끝에 와야 합니다. 정렬할 Tailwind 클래스가 없습니다. ai-robotics-study의 `.prettierrc`에는 이 플러그인이 있고, 그 밖의 설정은 가져왔습니다(3절). |
+| https://tailwindcss.com/blog/2024-05-30-prettier-plugin-collapse-whitespace | 하지 않음. 2026-12-23에 함(11절) | 같은 플러그인이 클래스 사이의 군더더기 빈칸과 겹친 클래스를 지우게 된 소식입니다. 까닭은 바로 위와 같습니다. |
+| https://tailwindcss.com/blog/automatic-class-sorting-with-prettier | 하지 않음. 2026-12-23에 함(11절) | 같은 플러그인을 처음 소개한 글입니다. 까닭은 위와 같습니다. |
 | https://turborepo.dev/ | 함 | Turborepo 2.11.14로 `build`와 `test`를 돌립니다. 이 폴더가 git 작업 트리(worktree)라서 캐시(cache) 폴더를 따로 정했습니다(4절). |
 | https://pnpm.io/workspaces | 함 | `SP`를 pnpm 작업 공간(workspace)으로 만들고 `PKG`를 그 패키지로 넣었습니다. 잠금 파일(lockfile)은 `SP/pnpm-lock.yaml` 하나입니다(2절). |
 | https://en.wikipedia.org/wiki/MathJax | 함 | 그림의 읽기 줄에 있는 수식을 페이지의 MathJax로 조판합니다(5절). |
@@ -131,8 +131,8 @@ Edge 검사는 지금의 `DECKS/figures.json`으로 스크래치에 만든 슬�
 | https://docs.astral.sh/ty/ | 시험만 함 | ty는 Ruff를 만든 곳의 타입 검사기(type checker)입니다. 사이트를 만드는 스크립트에 돌려 보니(`uvx ty check --python <환경>`) 205개를 알렸습니다. 이름을 못 찾았다는 것, 돌려주는 값의 꼴, 속성과 첨자에 대한 것을 읽었고 진짜 잘못은 없었습니다. 대부분 꼴을 적지 않은 사전(dict)과 `re.match`가 `None`일 수 있다는 것, 다른 폴더에서 불러오는 모듈입니다. 그래서 검사 단계로 넣지 않았습니다. 타입을 적어 가며 새로 쓰는 코드에는 쓸 만합니다. |
 | https://docs.astral.sh/ruff/contributing/#local-skills-for-codex-or-claude | 하지 않음 | Ruff 저장소에 기여하는 사람을 위한 안내입니다. 그 저장소는 스킬을 `.agents/skills`에 두고, Codex는 저절로 찾고, Claude Code는 `/plugin marketplace add ./.agents`로 깝니다. 한 벌의 스킬을 두 도구가 함께 쓰는 좋은 본보기입니다. 이 저장소의 공통 규칙은 `AGENTS.md`와 `CLAUDE.md`에 있고, `.claude/`는 커밋하지 않기로 되어 있어 만들지 않았습니다. |
 | https://prettier.io/docs/configuration.html#editorconfig | 이미 함 | 3절과 같습니다. |
-| https://tailwindcss.com/blog/automatic-class-sorting-with-prettier | 하지 않음 | Tailwind CSS가 없습니다(1절). |
-| https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins | 하지 않음 | 위와 같습니다. 쓰는 프로젝트에서는 이 플러그인이 `plugins` 목록의 맨 끝에 와야 합니다. |
+| https://tailwindcss.com/blog/automatic-class-sorting-with-prettier | 하지 않음. 2026-12-23에 함(11절) | Tailwind CSS가 없습니다(1절). |
+| https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins | 하지 않음. 2026-12-23에 함(11절) | 위와 같습니다. 쓰는 프로젝트에서는 이 플러그인이 `plugins` 목록의 맨 끝에 와야 합니다. |
 | https://github.com/browserslist/update-db#why-you-need-to-call-it-regularly | 하지 않음 | 잠금 파일의 `caniuse-lite`를 새 판으로 올리는 도구입니다. 이 작업 공간의 잠금 파일에는 `caniuse-lite`와 `browserslist`가 없습니다(esbuild는 이것을 읽지 않습니다). Tailwind나 Autoprefixer를 쓰는 프로젝트에서는 `pnpm dlx update-browserslist-db latest`를 정기적으로 돌립니다. |
 | https://www.npmjs.com/package/npm-check-updates#config-file | 함 | `SP/.ncurc.json`을 만들었습니다. `pnpm dlx npm-check-updates`가 이 설정으로 두 `package.json`을 봅니다. 나온 지 14일이 안 된 판은 건너뛰고(cooldown), `three`, `react`, `react-dom`, `@react-three/fiber`는 묻지 않습니다. 이 넷은 `SP/fig3d/fig3d.js`가 CDN에서 부르는 판과 함께 올려야 하고, three는 r183부터 `THREE.Clock` 경고를 내기 때문입니다. 2026-12-22의 결과: 올릴 것은 pnpm 자신뿐입니다(12.26.0에서 12.28.0). PC의 pnpm과 맞추려고 그대로 두었습니다. |
 
@@ -162,3 +162,20 @@ Edge 검사는 지금의 `DECKS/figures.json`으로 스크래치에 만든 슬�
 | 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
 | --- | --- | --- |
 | https://orm.drizzle.team/docs/agents | 하지 않음 | Drizzle은 TypeScript 코드로 SQL 데이터베이스를 다루는 라이브러리(ORM)입니다. 이 저장소에는 데이터베이스가 없습니다. 쓰는 프로젝트에서는 에이전트에게 한 문장을 붙여 넣습니다. 그러면 에이전트가 `https://orm.drizzle.team/agent-setup/prompt.md`의 지시를 받아 스킬을 깔고 Drizzle Kit의 MCP 서버를 잇습니다. 지금은 시험판(`@rc`) 패키지만 다룹니다. 옛 판이나 beta를 쓰는 프로젝트는 먼저 판을 올려야 합니다. 웹의 지시를 에이전트가 그대로 따르는 방식이므로, 붙여 넣기 전에 그 `prompt.md`를 사람이 먼저 읽는 편이 안전합니다. |
+
+## 11. Tailwind CSS를 들임 (2026-12-23)
+
+1절과 10절에서 쓰지 않기로 했던 것을 학습자의 결정으로 바꾸었습니다. 2026-12-23 16시 24분(KST)에 shadcn/ui 링크가 다시 왔고, 단추와 메뉴를 그 모양으로 맞추려면 Tailwind CSS가 있어야 한다고 물었습니다. 16시 45분쯤 답이 왔습니다(Hermes가 전함).
+
+> Tailwind CSS
+> https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins
+> https://tailwindcss.com/blog/automatic-class-sorting-with-prettier
+> https://tailwindcss.com/blog/2024-05-30-prettier-plugin-collapse-whitespace
+
+"Tailwind CSS를 들이고, 단추와 메뉴를 shadcn/ui 모양으로 맞추고, 클래스는 Prettier 플러그인으로 정렬한다"로 읽었고, 그렇게 읽었다고 학습자에게 알렸습니다.
+
+- 한 일: 새 패키지 `SP/site/ui`(작업 공간에 더함)의 `ui.css`를 Tailwind CSS 4.3.5로 묶어 `site/out/ui.css`를 만듭니다. 정한 것과 까닭은 `SP/site/ui/README.md`에 있습니다.
+- 플러그인: `prettier-plugin-tailwindcss` 0.8.1을 `SP/.prettierrc`의 `plugins` 맨 끝에 두었습니다. 다른 플러그인은 없어서 순서 문제가 없습니다. v4라서 `tailwindStylesheet`에 `./site/ui/ui.css`를 적었습니다. 둘째 글의 자동 정렬과 셋째 글의 빈칸 정리는 이 플러그인의 기본 동작입니다.
+- shadcn/ui: 부품을 복사하는 명령은 쓰지 않았습니다. 학습자의 ai-robotics-study가 쓰는 base-nova의 단추, 메뉴, 입력 칸의 모양을 HTML의 클래스에 옮겼습니다.
+- 브라우저: Tailwind CSS 4는 Safari 16.4, Chrome 111, Firefox 128부터 받칩니다. 그보다 오래된 브라우저에서도 페이지의 예전 모양이 남아 글과 단추는 쓸 수 있습니다.
+- `caniuse-lite`와 `browserslist`는 이번에도 잠금 파일에 들어오지 않았습니다. Tailwind 4는 Lightning CSS로 묶습니다.

@@ -129,7 +129,10 @@ def main() -> int:
     # The Robotics Roadmap: every lesson of the map once a chapter names it, with our line; every address has the one form.
     check(set(lesson_of) <= {e["en"] for f in terms["families"] for e in f["terms"]}, "roadmap.json names a term that terms.json does not have")
     table = block(page, '<table class="roadmap">', "</table>")
-    check(hrefs(table) == [u for c in roadmap["chapters"] for u in ([address(c["page"])] if c["page"] else []) + [lesson[k] for k in c["lessons"]]],
+    ours = {k: address(*v.split("#")) for k, v in roadmap["ours"].items()}
+    check(set(ours) <= set(lesson), "roadmap.json: ours names an unknown lesson")
+    check(hrefs(table) == [u for c in roadmap["chapters"] for u in ([address(c["page"])] if c["page"] else [])
+                           + [x for k in c["lessons"] for x in ([lesson[k], ours[k]] if k in ours else [lesson[k]])]],
           "the roadmap's table: links differ")
     check({k for c in roadmap["chapters"] for k in c["lessons"]} == set(lesson), "roadmap.json: a lesson without a chapter")
     for k, item in roadmap["lessons"].items():
@@ -192,6 +195,7 @@ def main() -> int:
         "families_ours": sum(f["from"] == "ours" for f in terms["families"]),
         "terms_ours": sum(bool(e["ours"]) for f in terms["families"] for e in f["terms"]),
         "roadmap_lessons": roadmap["lessons_all"], "roadmap_terms": len(lesson_of), "roadmap_map": len(lesson),
+        "roadmap_ours": len(roadmap["ours"]),
         "terms_not_ours": sum(not e["ours"] for f in terms["families"] for e in f["terms"]),
         "variants": sum(bool(e["ko_variants"]) for f in terms["families"] for e in f["terms"]),
         "not_ours": terms["not_ours"]["count"],

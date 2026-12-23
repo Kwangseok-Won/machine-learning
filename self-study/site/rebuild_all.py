@@ -36,6 +36,7 @@ BUILDS = [
     ("depth", "depth", [["build.py"]]),
     ("dwa", "dwa", [["build.py"]]),
     ("cone", "cone", [["build.py"]]),
+    ("roadmap", "roadmap", [["build.py"]]),
     ("hbkb", "hbkb/page", [["build.py"]]),
     ("midterm", "midterm", [["build.py"]]),
     ("notebooks", "exercise/page", [["build_notebooks.py", "--from-pages"]]),
