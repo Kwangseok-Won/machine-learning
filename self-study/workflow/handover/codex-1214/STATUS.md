@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T11:01Z
-- now: chapter 18 (five more lessons) and chapter 15 (first two of three lessons written) go on side by side; then chapters 20, 19 and 14. The next edition of the site (55) comes with chapter 15 or 18.
+- last update (UTC): 2026-12-23T11:46Z
+- now: chapter 15: all three lessons and the class sessions are written, its independent check comes next. Chapter 18: teleop-dataset and dagger are finished, act and diffusion-policy are being written, then in-context-imitation and the check. Then chapters 20, 19 and 14.
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
