@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c09_grid_evidence.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c09_grid_evidence.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 9, run it yourself: what happens to the cell of a passing person as the free evidence changes? Which poses draw a map with the walls in place?
 import numpy as np
 from scipy.ndimage import distance_transform_edt

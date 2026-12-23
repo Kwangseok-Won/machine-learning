@@ -1,8 +1,8 @@
-# English rewrite of the course repository file src/07-hardware/첫연결.py (class file, untracked in the course repository, file time 2026-11-18; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/첫연결.py (class file, file of 2026-11-18; not in the textbook repository)
 """Section 7.12: turn on the group's myCobot 280 for the first time, only read it, then move one joint by a few degrees and release the servos.
 
-Usage (on the computer the arm is plugged into, from the top folder of the repository):
-  uv run --project examples/vol3 --with pymycobot==4.0.7 python build-src/vol3/v3c07/first_connection.py /dev/ttyACM0
+Usage (on the computer the arm is plugged into, in the folder of this file):
+  uv run --with pymycobot==4.0.7 python first_connection.py /dev/ttyACM0
 On a Mac the port name looks like /dev/cu.usbserial-... or /dev/cu.wchusbserial...
 """
 import sys

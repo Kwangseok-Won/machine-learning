@@ -1,0 +1,563 @@
+{
+ "id": "team10",
+ "title": "팀프로젝트 10일차: 모듈 구현",
+ "short": "팀프로젝트 10일차",
+ "file": "팀프로젝트 10일차 모듈 구현.pdf",
+ "size": 6085817,
+ "time": "2026-12-17",
+ "sha256": "b6608966ae767359b9c9cf272e0e2101dee7cc421b4c606c6a7c8bb3292606e9",
+ "folder": "C:/opt/sesac/robotics/docs",
+ "page_count": 34,
+ "page_size_pt": [
+  960.0,
+  540.0
+ ],
+ "render": {
+  "text_only": true,
+  "text": "PDFium text; a page where pdftotext finds characters that PDFium dropped (and PDFium none that pdftotext lacks) takes the pdftotext text; a page where PDFium continues one line 3 times or more after text of another line takes the pdftotext text if it has the same characters, else the Ghostscript txtwrite text if that has; then a blank goes where the Ghostscript text of the page writes the same 2 characters before it and the same 2 after it without a blank and never with one, unless the blank follows one of .,:;?!",
+  "short_page": 40,
+  "redaction": "e-mail addresses (except me@mail.com), chat invitation links and the names of 3 private people (SHA-256 list) are replaced by (전자우편 주소 생략), (초대 링크 생략), (이름 생략)",
+  "versions": {
+   "pypdfium2": "5.16.0",
+   "pdfium": "161.0.8216.0@sourcebuild-toolchained",
+   "pillow": "13.0.0",
+   "python": "3.14.6"
+  }
+ },
+ "text_only": true,
+ "sprites": [],
+ "thumbs": [],
+ "image_only": [],
+ "text_from_pdftotext": [],
+ "text_from_ghostscript": [],
+ "text_order_broken": [],
+ "text_blanks_joined": 0,
+ "text_tools": {
+  "pdftotext": {
+   "order": 21,
+   "same": 13
+  },
+  "ghostscript": {
+   "order": 24,
+   "same": 10
+  },
+  "both_same": 10
+ },
+ "short_pages": [],
+ "redacted": {
+  "pages": [],
+  "count": 0
+ },
+ "pages": [
+  {
+   "n": 1,
+   "text": "로보틱스 SW 운영 · 팀프로젝트 3주차\n10일차\n모듈\n구현\n스테이지 04 Development · 작업 나누기 · 에이전트 요청 · 단위 테스트\n진행 스테이지 → 오늘 할 일과 이유 → 산출물 예시문(로봇 A·B·C) → 정리 · 제출은 다음 날",
+   "chars": 138,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     101,
+     101,
+     101
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 2,
+   "text": "10일차 팀프로젝트 진행 스테이지\n우리 팀프로젝트는 실무와 같은 8개 스테이지를 차례로 거친다. 오늘은 04 Development: 현업과 같은 저장소를 만들고,\n테스트와 코드 명세를 먼저 쓴 뒤 함수 내용은 에이전트에게 맡긴다.\n01 Discovery\n무엇을 왜 만드나\n02 Requirements\n요구를 숫자로\n03 Design\n구조와 인터페이스\n04 Development\n실제로 움직이게\n05 Verification\n요구대로 됐나\n06 Pilot\n사용자 문제를 풀었나\n07 Deployment\n남에게 넘기기\n08 Operation\n운영하고 고치기\n노란 칸 = 오늘 스테이지: 04 Development\n읽는 순서: 위 줄 왼쪽 → 오른쪽, 아래 줄 오른쪽 → 왼쪽. 실무에서는 스테이지가 겹치거나 앞 스테이지로 되돌아가기도 한다\n10일차 · 진행 스테이지 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 1장 2",
+   "chars": 465,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     362,
+     362,
+     362
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 3,
+   "text": "10일차\n10\n모듈 구현\n스테이지 04 Development · 산출물 구조 대응표, 저장소, 코드 명세, 테스트, 모듈\n코드, 개발 기록\n학습 목표\nV모델로 설계 단계와 시험 단계의 짝을 안다\n자기 설계 문서에서 저장소 구조(감지·판단·행동 층)를 끌어낸다\n에이전트에게 코드보다 명세를 먼저 쓰게 하고, 그 명세로 코드를 점검한다\n무엇이 어느 파일에 있는지 찾는 법(코드 지도)을 익힌다",
+   "chars": 217,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     165,
+     165,
+     165
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 4,
+   "text": "10일차 오늘 할 일과 이유\n에이전트는 빠르지만 틀린 것을 자신 있게 내놓기도 한다. 그래서 놓을 자리(구조), 맞는지 볼 기준(테스트), 무엇을 만들지 합의\n(명세)를 코드보다 먼저 만든다.\n오늘 할 일 왜 하는지 만들어지는 것\n구조 대응표 쓰기 (팀) 설계 문서의 블록·숫자·시험이 저장소 어디로 가는지 정해야 모두 같은 자리에\n넣는다\ndocs/structure.md\n저장소 뼈대 (개발) 대응표대로 폴더를 만든다. 숫자는 config, 모델·장면은 models·scenes 폴더 트리, pyproject.toml\n단위·전이 테스트 (QA) 맞는지 판단할 기준이 코드보다 먼저 있어야 한다 tests/unit/, tests/fsm/\n모듈마다 명세 받고 검토 코드 전에 무엇을 만들지 사람이 확인한다 docs/spec/<모듈>.md\n코드 받기 → pytest → 명세로 점검 통과해도 명세와 다를 수 있다 src/<패키지>/<층>/\n개발 기록 무엇을 요청했고 무엇을 고쳤는지 남아야 나중에 원인을 찾는다 docs/dev_log.md\n제출은 다음 날 docs/structure.md, 저장소(폴더 트리), docs/spec/, tests/, src/, docs/dev_log.md\n10일차 · 오늘 할 일 4",
+   "chars": 620,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     496,
+     496,
+     496
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 5,
+   "text": "10일차 직접 할 것과 에이전트에게 맡길 것\n구조·기준·점검은 팀, 명세 초안과 함수 내용은 에이전트. 코드를 한 줄씩 짜지 않아도 되지만, 무엇이 어디 있고 무엇이 맞는지는\n알아야 한다.\n구분 일 검토 방법\n직접 (팀) 구조 대응표: 블록 → 층 → 폴더, 숫자 → config, 시험 → tests 블록도의 블록이 하나도 빠지지 않았나\n직접 (개발) 저장소 뼈대, 의존성 고정, config, AGENTS.md, 요청문, 합치기, 개발 기록 폴더가 구조 대응표와 같은가\n직접 (QA) 테스트 파일: 정상 값, 경계 값, 틀린 값 요구사항 문장을 테스트 주석에 적었는가\n직접 (팀) 명세 검토, 명세로 코드 점검 명세 줄마다 설계 근거가 있는가 / 코드 줄을 찾았는가\n에이전트 명세 초안, 함수 내용 구현, 실패 원인 설명 테스트 통과 + 명세 점검 + tests/ 가 바뀌지 않았는가\n하지 않음 자동 빌드·배포 설정, 코드 정적 분석 규칙 강의로만\n10일차 · 작성 가이드 5",
+   "chars": 492,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     361,
+     361,
+     361
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 6,
+   "text": "10일차 설계 단계마다 짝이 되는 시험이 있다 · V모델\n왼쪽으로 내려가며 설계를 잘게 나누고, 바닥에서 코드를 만든 뒤, 오른쪽으로 올라가며 같은 높이의 설계를 시험으로 확인한다.\n저장소의 docs/ 와 tests/ 는 이 짝대로 나눈다.\n요구사항\n3일차 · requirements.md\n인수 시험\n14일차 · 사용자 시나리오\n시스템 구조 ⑦\n4·9일차 · 블록도, 인터페이스 표\n시스템 시험 · 30회\n12일차 · tests/system/\n소프트웨어 구조 ⑨\n9일차 · 모듈 표\n통합 시험\n11일차 · tests/integration/\n모듈 명세\n오늘 · docs/spec/\n단위 · 전이 시험\n오늘 · tests/unit/, fsm/\n코드\n오늘 · 에이전트 · src/\n회색 점선 = 짝: 왼쪽 설계를 오른쪽\n시험으로 확인\n용어 V모델 V-model. 개발 단계마다 대응하는 시험 단계를 짝지어 두는 개발 방법\n10일차 · 방법론 · V모델 설명 출처: Wikipedia 'V-model (software development)', builtin.com 'What Is the V-Model' (확인 2026-12-17) 6",
+   "chars": 576,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     448,
+     448,
+     448
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 7,
+   "text": "10일차 로봇 소프트웨어는 감지 → 판단 → 행동으로 나눈다\n센서로 세상을 보고(감지) 무엇을 할지 정하고(판단) 움직인다(행동). 이 세 층에 안전·기록·연결을 더한 여섯 칸이 src/ 안의\n폴더가 된다.\n감지 · perception/\n센서 값을 뜻으로: 앞 물체 거리,\n병 위치\n판단 · decision/\n상태 기계: 지금 무엇을 할지\n행동 · control/\n목표를 속도·관절 명령으로\n안전 · safety/\n늘 따로 감시, 위험하면\n행동을 막는다\n연결 · io/\n시뮬레이터와 잇는 곳. 실물로 가면 이 폴더만 로봇 드라이버로 바꾼다\n기록 · logging/\n모든 층이 남기는 기록, 판정\n노란 점선 = 막기\n규칙: 층을 건너뛰지 않는다. 감지는 행동을 부르지 않고 판단만 행동을 부른다. 시뮬레이터는 연결층(과 센서 읽기)만 쓴다.\n용어 감지·판단·행동 sense–plan–act. 로봇 소프트웨어를 나누는 가장 기본적인 방법 계층 layer. 아래 실시간 제어, 가운데 순서, 위 계획처럼 층을 나눠 쌓는 구조\n10일차 · 방법론 · 출처: Cambridge 'Autonomous Systems Architectures', arXiv 1302.5085 (확인 2026-12-17) 7",
+   "chars": 611,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     474,
+     474,
+     474
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 8,
+   "text": "10일차 우리 저장소 표준 구조\n모든 팀이 이 구조로 만든다. 폴더마다 어느 설계 문서에서 오는지가 정해져 있다.\n<팀>-<로봇>/\n├─ README.md AGENTS.md\n├─ pyproject.toml uv.lock\n├─ config/\n├─ models/ scenes/\n├─ src/<패키지>/\n│ ├─ perception/ 감지\n│ ├─ decision/ 판단\n│ ├─ control/ 행동\n│ ├─ safety/ 안전\n│ ├─ logging/ 기록\n│ ├─ io/ 연결\n│ └─ run.py config.py\n├─ tests/unit/ fsm/\n│ integration/ system/\n├─ docs/ docs/spec/\n├─ scripts/\n└─ logs/ results/\n폴더 어느 설계에서 누가 · 언제\nsrc/<패키지>/<층>/ ⑦ 블록도 → 층, ⑨ 모듈 표 → 파일 에이전트 · 명세 승인 뒤\nconfig/ ③④⑤⑧ 의 숫자 팀 · 오늘\nmodels/, scenes/ ③ 기구 모델, 4일차 장면 시뮬레이션 · 오늘\ndocs/spec/ ⑨ 모듈 표 한 줄 = 명세 한 장 에이전트 초안, 팀 검토\ntests/unit/, fsm/ 모듈 명세, ⑧ 전이표 QA · 코드보다 먼저\ntests/integration/ ⑦ 인터페이스 표 QA · 11일차\ntests/system/ 3일차 요구사항 QA · 12일차\ndocs/structure.md 위 모두의 대응표 팀 · 오늘\nlogs/, results/ — (git 에 올리지 않음) 실행할 때 자동\n10일차 · 표준 구조 · 1일차 뼈대(scenes/ src/ tests/ docs/ logs/)에 층 폴더와 config·models 를 더한 것 8",
+   "chars": 845,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     663,
+     663,
+     663
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 9,
+   "text": "10일차 현업 실물 로봇 저장소와 우리 시뮬레이션 저장소\n구조의 자리는 거의 같다. 다른 것은 로봇 모델 형식, 작업 환경을 얻는 방법, 실제 로봇과 잇는 곳의 내용이다. 그래서 오늘 만든\n구조를 그대로 들고 현장에 갈 수 있다.\n자리 현업 실물 로봇 (ROS 2) 우리 MuJoCo 차이\n로봇 모델 description/urdf/ (URDF) models/ (MJCF) 형식만 다름\n작업 환경 maps/ (실제 공간을 재서 만든 지도) scenes/ (직접 만든 장면) 현업은 잰다, 우리는 만든다\n설정값 bringup/config/*.yaml, params/ config/*.toml 같음\n실행 launch/ (여러 프로그램을 함께 띄움) run.py 하나 다름\n로봇과 잇는 곳 hardware/ (모터·센서 드라이버) io/sim.py (시뮬레이터) 자리는 같고 내용만 다름\n코드 기능별 패키지 src/<패키지>/<층>/ 같음\n시험 test/ + 실물 시험 tests/ 네 수준 실물 시험은 14일차 인수 시험에서\n용어 URDF ROS 에서 쓰는 로봇 모델 파일 형식 MJCF MuJoCo 의 로봇·장면 파일 형식 (XML)\n10일차 · 현업 칸의 폴더 이름: ros-controls/ros2_control_demos, ros-navigation/navigation2 파일 목록 (확인 2026-12-17) 9",
+   "chars": 680,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     539,
+     539,
+     539
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 10,
+   "text": "10일차 MuJoCo 자원(asset) 두는 법 · 쓰는 쪽 폴더 안에\n메시·텍스처는 그것을 쓰는 모델 폴더 안에 둔다. 다른 폴더의 모델을 include 로 엮으면 메시 경로가 엇갈려 로봇을 불러오지\n못한다. 그래서 로봇과 장면은 코드(io/sim.py)에서 합친다.\n시뮬레이션 자원 폴더\nmodels/\n├─ arm6/ 로봇 하나 = 폴더 하나\n│ ├─ arm6.xml 몸 (meshdir=\"assets\")\n│ ├─ scene.xml 이 로봇만 띄워 보는 장면\n│ ├─ assets/ 이 로봇의 메시·텍스처\n│ └─ README.md LICENSE\n└─ stretch/ Menagerie 폴더 그대로\nscenes/\n├─ shelf.xml 작업 환경만 (로봇 없음)\n└─ assets/ 선반·물건의 메시\n실제로 돌려 본 결과 (mujoco 3.17.0)\nscenes/ 에서 ../models/로봇/로봇.xml 을 include\nFAIL Error opening file\n'assets/models/box_robot/body.obj'\nmodels/로봇/scene.xml (같은 폴더 include)\nOK 메시 1개 읽음\n코드에서 합치기 (MjSpec attach)\nOK 메시 1개 읽음\nio/sim.py 에서 합치기 (시험한 코드 그대로)\nw = mujoco.MjSpec.from_file(\"scenes/shelf.xml\")\nr = mujoco.MjSpec.from_file(\"models/box_robot/box_robot.xml\")\nw.worldbody.add_frame().attach_body(r.body(\"robot\"), \"r_\", \"\")\nm = w.compile()\n용어 asset 모델이 불러 쓰는 파일: 메시(.obj .stl), 텍스처(.png) 메시 mesh. 로봇 부품의 3차원 모양 파일\n10일차 · 방식 출처: google-deepmind/mujoco_menagerie 파일 목록·CONTRIBUTING.md, MuJoCo XML Reference include (확인 2026-12-17) 10",
+   "chars": 1017,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     854,
+     854,
+     854
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 11,
+   "text": "10일차 구조 대응표 만드는 법 · 팀이 자기 설계 문서로\n새로 생각해 낼 것은 없다. 9일차까지 쓴 설계 문서를 한 줄씩 저장소 자리로 옮긴다. 이 표가 오늘 첫 산출물이고, 폴더는 이\n표대로 만든다.\n순서 볼 문서 할 일 저장소 자리\n1 ⑦ 블록도 블록마다 감지·판단·행동·안전·기록·연결 중 하나로 나눈다 src/<패키지>/<층>/\n2 ⑨ 모듈 표 파일 한 줄을 1에서 정한 층 폴더에 둔다 <층>/<파일>.py\n3 ⑦ 인터페이스 표 주고받는 데이터·단위를 그 모듈의 입력·출력으로 docs/spec/<모듈>.md 의 '함수' 칸\n4 ③ ④ ⑤ ⑧ 의 숫자 크기·속도·거리·시간 숫자를 모은다 config/<이름>.toml\n5 ③ 기구, 4일차 장면 모델 파일과 장면 파일 models/, scenes/\n6 ⑧ 상태 기계 판단 층의 중심과 시작점 decision/fsm.py, run.py\n7 시험 목록 U·S·I·T 수준별로 나눈다 (V모델 오른쪽) tests/unit · fsm · integration · system\n10일차 · 작성 가이드 · 결과는 docs/structure.md (예시문 A·B·C 다음 장) 11",
+   "chars": 577,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     444,
+     444,
+     444
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 12,
+   "text": "10일차 구조 대응표 예시문 · 로봇 B\n①은 블록도의 블록을 층으로, ②는 나머지 설계 문서를 자리로 옮긴 것이다. 이 표의 오른쪽 칸이 그대로 폴더 트리가 된다.\nrobot-b-patrol/docs/structure.md\n구조 대응표 — 창고 순찰 바퀴 로봇\n04 Development · 작성 오(개발)·정(QA) · 근거 architecture.md, software.md, tests.md · 이\n표대로 폴더를 만든다\n① 블록도의 블록 → 층 → 폴더\n블록 층 저장소 자리\n라이다 감지 src/patrol_b/perception/lidar.py\n장애물 감지 감지 perception/obstacle.py\n상태 기계 판단 decision/fsm.py\n경로 추종 행동 control/follow.py\nwatchdog 안전 safety/watchdog.py\n순찰 기록 · 판정 기록 logging/patrol_log.py, judge.py\n로봇 (mj_step) 연결 io/sim.py\n② 다른 설계 문서 → 저장소 자리\n설계 문서의 것 저장소 자리\n기구: 몸 0.36×0.40 m, 라이\n다 앞 0.18 m\nmodels/robot_b.xml\n4일차 장면 scenes/warehouse.xml\n숫자: 0.5 m/s, 0.3 m, 0.05\ns, 0.5 s\nconfig/patrol.toml\n모듈 표 한 줄 docs/spec/<모듈>.md\n상태 기계 시작점 src/patrol_b/run.py\n시험 U · S · I · T tests/unit · fsm · integration ·\nsystem\n10일차 · 예시문 · 로봇 B · 이 표대로 실제 저장소를 만들어 확인 12",
+   "chars": 824,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     663,
+     663,
+     663
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 13,
+   "text": "10일차 구조 대응표 예시문 · 로봇 A\n①은 블록도의 블록을 층으로, ②는 나머지 설계 문서를 자리로 옮긴 것이다. 이 표의 오른쪽 칸이 그대로 폴더 트리가 된다.\nrobot-a-shelf/docs/structure.md\n구조 대응표 — 음료 진열 로봇팔\n04 Development · 작성 박(개발)·최(QA) · 근거 architecture.md, software.md, tests.md · 이\n표대로 폴더를 만든다\n① 블록도의 블록 → 층 → 폴더\n블록 층 저장소 자리\n인식 (box_cam) 감지 src/shelf_a/perception/perception.py\n상태 기계 판단 decision/fsm.py\n역기구학 · 이동 행동 control/ik.py, motion.py\n집게 행동 control/gripper.py\n작업 영역 검사 안전 safety/workspace.py\n로그 · 판정 기록 logging/logger.py, judge.py\n관절 명령 (mj_step) 연결 io/sim.py\n② 다른 설계 문서 → 저장소 자리\n설계 문서의 것 저장소 자리\n기구: 모델 v2 (아래팔\n0.40 m)\nmodels/arm6_v2.xml\n4일차 장면 scenes/shelf.xml\n숫자: 작업 영역, 관절\n속도 제한\nconfig/arm.toml\n모듈 표 한 줄 docs/spec/<모듈>.md\n상태 기계 시작점 src/shelf_a/run.py\n시험 U · S · I · T · C tests/unit · fsm · integration ·\nsystem\n10일차 · 예시문 · 로봇 A · 예시 13",
+   "chars": 788,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     633,
+     633,
+     633
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 14,
+   "text": "10일차 구조 대응표 예시문 · 로봇 C\n①은 블록도의 블록을 층으로, ②는 나머지 설계 문서를 자리로 옮긴 것이다. 이 표의 오른쪽 칸이 그대로 폴더 트리가 된다.\nrobot-c-pickup/docs/structure.md\n구조 대응표 — 바닥 물건 줍는 Stretch\n04 Development · 작성 장(개발)·임(QA) · 근거 architecture.md, software.md, tests.md · 이\n표대로 폴더를 만든다\n① 블록도의 블록 → 층 → 폴더\n블록 층 저장소 자리\n물건 찾기 (머리 카메라) 감지 src/pickup_c/perception/perception.py\n상태 기계 판단 decision/fsm.py\n이동 (바퀴) 행동 control/base.py\n팔 · 집게 행동 control/arm.py, gripper.py\n팔 접힘 검사 안전 safety/folded.py\n로그 · 판정 기록 logging/logger.py, judge.py\n관절·바퀴 명령 (mj_step) 연결 io/sim.py\n② 다른 설계 문서 → 저장소 자리\n설계 문서의 것 저장소 자리\n기구: Menagerie Stretch models/stretch/ (LICENSE 함께)\n4일차 장면 scenes/office_floor.xml\n숫자: 접힘 0.02 m, 손끝 2\ncm 지나기\nconfig/pickup.toml\n모듈 표 한 줄 docs/spec/<모듈>.md\n상태 기계 시작점 src/pickup_c/run.py\n시험 U · S · I · T · C tests/unit · fsm · integration ·\nsystem\n10일차 · 예시문 · 로봇 C · 예시 14",
+   "chars": 826,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     666,
+     666,
+     666
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 15,
+   "text": "10일차 저장소를 만드는 순서\n위에서 아래로 한 번씩. ④까지는 코드가 한 줄도 없다. 자리와 숫자를 먼저 정해야 에이전트가 엉뚱한 곳에 쓰지 않는다.\n순서 누가 할 일 · 명령 남는 것\n① 구조 대응표 팀 앞 장의 7단계 docs/structure.md\n② 뼈대 개발 uv init --package --python 3.12 --name patrol-b robot-b-patrol src/patrol_b/, pyproject.toml\n③ 의존성 고정 개발 uv add mujoco==3.17.0 numpy==2.5.4 / uv add --dev pytest uv.lock\n④ 폴더 · 숫자 · 모델 팀 · 시뮬레이션 대응표 오른쪽 칸대로 폴더, 숫자 → config, 모델 → models, 장면 →\nscenes\n빈 층 폴더, config/, *.xml\n⑤ 규칙과 테스트 개발 · QA AGENTS.md (층 규칙 포함), 시험 목록 → tests/ AGENTS.md, tests/\n⑥ 모듈마다 에이전트 + 팀 명세 → 검토 → 코드 → pytest → 명세로 점검 docs/spec/, src/<층>/\n⑦ 한 판 · 기록 개발 uv run patrol-b --seed 3, git commit logs/, 커밋\n10일차 · 순서 · 명령은 로봇 B 저장소에서 실제로 실행해 확인 (uv 0.11) 15",
+   "chars": 674,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     521,
+     521,
+     521
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 16,
+   "text": "10일차 로봇 B 저장소 · 구조 대응표대로 실제로 만든 결과\n대응표의 오른쪽 칸 그대로 폴더를 만들고 코드를 층마다 넣었다. V모델 오른쪽 네 수준의 테스트가 모두 있다.\n폴더 트리\nrobot-b-patrol/\n├─ README.md AGENTS.md pyproject.toml uv.lock\n├─ config/patrol.toml\n├─ models/robot_b.xml scenes/warehouse.xml\n├─ src/patrol_b/\n│ ├─ perception/ lidar.py obstacle.py\n│ ├─ decision/ fsm.py\n│ ├─ control/ follow.py\n│ ├─ safety/ watchdog.py\n│ ├─ logging/ patrol_log.py judge.py\n│ ├─ io/ sim.py\n│ └─ run.py config.py\n├─ tests/unit/ fsm/ integration/ system/\n├─ docs/structure.md docs/spec/\n├─ scripts/eval30.py\n└─ logs/ results/ (git 제외)\n테스트 (수준별)\n$ uv run pytest -q\nunit 10 · fsm 3 · integration 1 · system 1\n15 passed in 0.93s\n한 판\n$ uv run patrol-b --seed 3\n{\"time_s\": 42.0, \"visited\": 5,\n\"collisions\": 0, \"pass\": true}\n층으로 나누기 전 코드와 시드 0~29 비교: 결과가 다른 시드 0개,\n30판 30/30\nmujoco 를 쓰는 파일은 io/sim.py, perception/lidar.py 둘뿐\n(층 규칙)\n10일차 · 예제 · 로봇 B · 실제 실행 결과 (Python 3.12.3, mujoco 3.17.0, numpy 2.5.4) · 코드는 v1.0 판 16",
+   "chars": 930,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     764,
+     764,
+     764
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 17,
+   "text": "10일차 테스트 먼저, 명세 먼저, 그다음 코드\n한 모듈마다 이 고리를 돈다. 코드보다 명세(②③)를 먼저 합의하고, 통과(⑤)만으로 끝내지 않고 명세로 점검(⑥)한 뒤 합친다.\n① 테스트\nQA · 요구사항 문장\n② 명세 받기\n에이전트 · docs/spec/\n③ 명세 검토\n팀 · 설계 문서와 대조\n④ 코드 받기\n에이전트 · src/\n⑤ pytest\n통과?\n⑥ 명세로 점검\n줄마다 코드 찾기\n⑦ 합치기 · 기록\n커밋, dev_log.md\n노란 점선 = 다시: 명세가 설계와 다르면 ②로, 코드가 실패·명세와 다르면 ④로\n칸 = 단계(누가) · 청록 = 순서 · 노란 점선 = 다시 요청 · 검은 칸 = 끝\n용어 테스트 주도 개발 TDD. 테스트를 먼저 쓰고 그 테스트를 통과하도록 코드를 만드는 방법\n코드 명세 specification. 코드가 무엇을 받고 무엇을 내고 어떤 규칙을 지킬지 적은 문서 pytest 파이썬 테스트를 찾아 실행하고 결과를 알려 주는 도구\n10일차 · 04 Development 17",
+   "chars": 509,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     375,
+     375,
+     375
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 18,
+   "text": "10일차 코드 명세 · 에이전트가 코드보다 먼저 쓰는 문서\n에이전트에게 코드 전에 명세를 쓰게 한다. 사람은 코드를 다 읽지 못해도 명세는 읽을 수 있고, 명세 한 줄마다 코드 줄을 찾아\n점검할 수 있다. V모델의 '모듈 명세' 칸이다.\n칸 쓸 내용 사람이 보는 것\n함수 이름, 입력·출력과 단위, 근거 문서 ⑦ 인터페이스 표, ⑨ 모듈 표와\n같은가\n규칙 코드가 지킬 것 한 줄씩 + 확인 테스트 설계 문서 문장과 같은가, 테스트가\n있나\n설정값 config 의 어느 키를 쓰나 숫자가 코드에 박히지 않나\n하지 않는 것 이 모듈이 맡지 않는 일 다른 층의 일을 하지 않나\n양식 docs/spec/_template.md\n# 코드 명세 — <층>/<파일>\n> 작성 에이전트 · 검토 <개발>·<QA>\n> 상태 초안/승인 · 근거 <설계 문서>\n## 함수\n| 함수 | 입력 | 출력 | 근거 |\n## 규칙\n| 번호 | 코드가 지킬 것 | 테스트 |\n## 설정값\n## 하지 않는 것\n용어 명세 주도 개발 spec-driven development. 명세를 먼저 쓰고 그것을 기준으로 코드를 만들고 점검하는 방식\n10일차 · 명세 18",
+   "chars": 573,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     413,
+     413,
+     413
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 19,
+   "text": "10일차 코드 명세 예시문 · 로봇 B obstacle.py\n명세를 쓰게 하자 테스트가 없는 규칙(R2·R3·R4)이 드러났다. QA 가 테스트 3개를 더해 13 passed.\nrobot-b-patrol/docs/spec/obstacle.md\n코드 명세 — perception/obstacle.py\n작성 에이전트 · 검토 오(개발)·정(QA) · 상태 승인 · 근거 behavior.md, sensors.md\n함수\n함수 입력 → 출력 (단위) 근거\nblocked(scan, limit=0.3) 앞쪽 거리 m → True/False behavior S8\nfront_distance(sc) 라이다 한 바퀴 → 몸 앞면에서 가장 가까운\n물체 m (없으면 inf)\nbehavior S8\nfind_drops(sc, pose, ids, found,\nt)\n라이다, 위치 → found 에 [x, y] m 추가 sensors\n설정값\n라이다 위치 0.18 m = models/robot_b.xml. 멈춤 거리 = config 의 safety.stop_m\n하지 않는 것\n- 속도 명령을 내지 않는다 (decision/fsm.py 가 한다)\n- 선반 좌표를 코드에 쓰지 않는다 · tests/ 를 고치지 않는다\n규칙\n번호 코드가 지킬 것 확인 테스트\nR1 가장 가까운 값이 limit 이하면 막힘 (경계\n포함)\nU-02 3개\nR2 몸 폭 ±0.25 m 안의 점만 본다 없음\nR3 거리는 몸 앞면에서 잰다 (라이다는 앞 0.18\nm)\n없음\nR4 0.5 m 안의 낙하물은 같은 것 (두 번 세지 않\n음)\n없음\n10일차 · 예시문 · 로봇 B · 코드·테스트로 실제 확인 (10 → 13 passed) 19",
+   "chars": 829,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     645,
+     645,
+     645
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 20,
+   "text": "10일차 코드 명세 예시문 · 로봇 A safety.py\n명세로 점검하니 R3 영역 숫자가 코드에 박혀 있었다. 테스트는 모두 통과했지만 다시 요청한다.\nrobot-a-shelf/docs/spec/safety.md\n코드 명세 — safety/workspace.py\n04 Development · 작성 에이전트 · 검토 박(개발)·최(QA) · 상태 승인 · 근거\nrisk.md, mechanism.md\n함수\n함수 입력 (단위) 출력 근거\nin_workspace(tip) 손끝 (x, y, z)\nm\n영역 안이면\nTrue\nrisk.md 매 주기 손끝\n검사 → S9\n규칙\n번호 코드가 지킬 것 확인 테스트\nR1 영역 x −0.45~0.45, y −0.70~0.60, z 0.76~1.40 m U-01 4개\nR2 경계 값은 안으로 본다 없음 → 추가\nR3 영역 숫자는 config/arm.toml 에서 읽는다 검토자가\n눈으로\nR4 영역은 장면 scenes/shelf.xml 좌표와 같아야 한다 검토자가\n눈으로\n하지 않는 것\n- 정지 명령을 내지 않는다 (decision/fsm.py 가 S9 로)\n- 관절 각도를 보지 않는다 (손끝 위치만)\n점검 결과\n규칙 결과\nR1 같음, 4 passed\nR2 경계 테스트 추가 → 5 passed\nR3 다름: 숫자가 코드에 상수로 박힘 → 다시 요청\nR4 같음 (장면 파일과 대조)\n10일차 · 예시문 · 로봇 A · 점검 결과는 실제 코드로 확인 (경계 테스트 추가 4 → 5 passed) 20",
+   "chars": 743,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     570,
+     570,
+     570
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 21,
+   "text": "10일차 코드 명세 예시문 · 로봇 C safety.py\n명세의 '이하'(R1)를 보고 딱 0.02 m 경계 테스트를 더했다. 실제 Stretch 모델로 통과.\nrobot-c-pickup/docs/spec/safety.md\n코드 명세 — safety/folded.py\n04 Development · 작성 에이전트 · 검토 장(개발)·윤(QA) · 상태 승인 · 근거\nrisk.md, software.md\n함수\n함수 입력 (단위) 출력 근거\nfolded(model,\ndata)\nStretch 모델,\n현재 상태\n접혔으면\nTrue\nrisk.md 팔을 편 채\n이동 금지\n규칙\n번호 코드가 지킬 것 확인 테스트\nR1 팔 신축 4단 길이의 합이 0.02 m 이하면 접힘 U-01 3개\nR2 관절은 이름 joint_arm_l0~l3 로 찾는다 (번호 자리\n쓰지 않음)\n검토자가 눈으로\nR3 모델은 models/stretch/ (Menagerie) 를 그대로\n쓴다\n테스트가 모델을\n불러 확인\n하지 않는 것\n- 승강·손목 관절은 보지 않는다\n- 바퀴를 멈추지 않는다 (control/base.py 가 folded 를 보고 움직인다)\n점검 결과\n규칙 결과\nR1 같음, 3 passed. 경계 0.02 m 테스트 추가 → 4 passed\nR2 같음 (model.joint 이름으로 읽음)\nR3 같음\n10일차 · 예시문 · 로봇 C · 실제 실행 (3 → 4 passed) 21",
+   "chars": 703,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     546,
+     546,
+     546
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 22,
+   "text": "10일차 명세로 코드 점검하기 · 로봇 B fsm.py\n전이표를 명세로 옮기고 한 줄마다 코드 줄을 찾았다. 테스트 15개가 모두 통과한 코드에서 다른 곳 5곳이 나왔다.\nrobot-b-patrol/docs/spec/fsm_check.md\n명세로 코드 점검 — fsm.py\n점검 오(개발)·정(QA) · 대상 src/patrol_b/decision/fsm.py, run.py · 명세 한 줄마다 코드 줄을 찾는다\n점검표\n명세 코드에서 찾은 곳 결과\nT1 S0→S1 없음. 처음부터 S1 다름\nT2 S1→S2/끝 fsm.py 37~41줄 같음\nT3 S2→S3 0.2 m 59줄 arrive_m 같음\nT4 S2→S8 0.3 m 57줄: 0.3 + 멈추는 거리 + 0.05, 체크포인트보다 앞일 때\n만\n다름\nT5 S3→S1 4 s 66줄 stay_s 같음\nT6·T7 S8→S4/S2 70~74줄, 열림 기준 0.35 m 같음\nT8 S4→S1 10 s 없음 다름\nT9 →S9 0.5 s run.py 에서 속도만 0, S9 없음 다름\n(명세에 없음) 55~56줄: 체크포인트에 낙하물 → 건너뜀 추가 동작\n결론\n테스트 15개가 모두 통과했지만 명세와 다른 곳이 5곳. 테스트가\n없는 줄은 통과해도 모른다. 명세는 사람이 줄마다 찾아볼 목록이다\n조치\n곳 누가 할 일\nT1·T8·T9 개발 명세 줄을 붙여 다시 요청\nT4 팀 바꾼 이유를 behavior.md 에 적고 명세\n고침\n건너뜀 팀 전이표에 넣을지 정함\n테스트 QA T3·T5~T9 테스트 추가\n10일차 · 예시문 · 로봇 B · 실제 코드(v1.0 판)를 줄 번호까지 확인 22",
+   "chars": 797,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     609,
+     609,
+     609
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 23,
+   "text": "10일차 요청문 양식 · 두 번에 나눠 요청한다\n요청 하나 = 모듈 하나. 먼저 명세만 받고, 팀이 승인한 뒤 그 명세로 코드를 받는다.\n칸 쓸 내용 로봇 B 예\n할 일 파일 · 함수 이름 src/patrol_b/perception/obstacle.py\n의 blocked, front_distance\n근거 설계서 줄을 그대로 behavior.md: 앞 0.3 m 안에 물체 → S8\n규칙 파일 AGENTS.md 명세 먼저, 층 폴더, config 에서 숫자,\ntests/ 고치지 않기\n테스트 통과해야 할 파일 tests/unit/test_obstacle.py\n환경 env.md Python 3.12, mujoco 3.17.0\n요청 1 · 명세\nAGENTS.md 를 따라 obstacle.py 의 코드 명세를\ndocs/spec/obstacle.md 에 _template.md 양식으로 써 줘. 근거는\nbehavior.md S8 줄과 sensors.md. 코드는 아직 쓰지 마.\n요청 2 · 코드 (명세 승인 뒤)\n승인된 docs/spec/obstacle.md 대로\nsrc/patrol_b/perception/obstacle.py 를 만들어 줘.\ntests/unit/test_obstacle.py 가 모두 통과해야 하고 tests/ 는 고치지\n마. 끝나면 uv run pytest 결과를 붙여 줘.\n10일차 · 에이전트 가이드 23",
+   "chars": 687,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     552,
+     552,
+     552
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 24,
+   "text": "10일차 모듈 예제 · 로봇 A 작업 영역 검사\nQA 가 먼저 쓴 테스트(왼쪽)를 에이전트 코드(오른쪽)가 통과했다. 검토에서는 영역 숫자가 장면 좌표와 같은지 본다.\ntests/test_safety.py (QA)\n\"\"\"U-01: 작업 영역 검사 (QA 가 먼저 작성). 영역은 risk.md.\"\"\"\nfrom src.safety import in_workspace\ndef test_inside():\nassert in_workspace((0.0, -0.55, 1.11)) # 선반 가운데 위 칸\ndef test_box():\nassert in_workspace((0.16, 0.53, 1.00)) # 박스 위\ndef test_outside_side():\nassert not in_workspace((0.60, 0.0, 1.0)) # 옆으로 벗어남\ndef test_below_table():\nassert not in_workspace((0.0, 0.0, 0.70)) # 작업대 아래\nsrc/safety.py (에이전트)\nX_RANGE = (-0.45, 0.45) # m\nY_RANGE = (-0.70, 0.60) # m\nZ_RANGE = (0.76, 1.40) # m\n실행\n$ uv run pytest -q tests\n....\n4 passed\n10일차 · 예제 · 로봇 A 안전 모듈 첫 판 · 실제 실행 결과 24",
+   "chars": 677,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     553,
+     553,
+     553
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 25,
+   "text": "10일차 모듈 예제 · 로봇 B 경계 값에서 잡힌 실수\n에이전트 첫 판은 < 를 써서 딱 0.30 m 인 물체를 놓쳤다. QA 가 넣어 둔 경계 값 테스트가 잡았다.\ntests/test_safety.py 의 경계 시험 (QA)\ndef test_boundary():\nassert blocked([0.30], limit=0.3) R-05 '0.3 m 안'\n첫 실행\n$ uv run pytest -q tests\nE assert False\nE + where False = blocked([0.3], limit=0.3)\n1 failed, 4 passed\n고친 줄 (다시 요청한 결과)\nreturn min(scan) < limit 첫 판\nreturn min(scan) <= limit 고친 판\n다시 실행\n$ uv run pytest -q tests\n.....\n5 passed\n다시 요청할 때 실패 출력과 요구사항 문장을 함께 붙였다.\n용어 경계 값 조건이 바뀌는 딱 그 값. 실수가 가장 많이 나는 곳\n10일차 · 예제 · 로봇 B 안전 모듈 첫 판 · 실제 실행 결과 25",
+   "chars": 539,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     409,
+     409,
+     409
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 26,
+   "text": "10일차 모듈 예제 · 로봇 C 팔 접힘 검사\n테스트가 실제 Stretch 모델을 불러 팔 길이를 바꿔 가며 확인한다. 상수를 코드에 쓰지 않고 모델의 관절 이름으로 읽는다.\ntests/test_safety.py (QA)\nimport mujoco\nfrom src.safety import folded\nM = mujoco.MjModel.from_xml_path(\"scene/stretch/scene.xml\")\ndef state(ext):\nd = mujoco.MjData(M)\nfor k in range(4):\nd.qpos[M.joint(f\"joint_arm_l{k}\").qposadr[0]] = ext / 4\nreturn d\ndef test_folded():\nassert folded(M, state(0.01))\ndef test_extended():\nassert not folded(M, state(0.10))\ndef test_full():\nassert not folded(M, state(0.52))\nsrc/safety.py 핵심 (에이전트)\nLIMIT = 0.02 # m\next = sum(data.qpos[model.joint(\nf\"joint_arm_l{k}\").qposadr[0]]\nfor k in range(4))\nreturn ext <= LIMIT\n실행\n$ uv run pytest -q tests\n...\n3 passed in 1.34s\n10일차 · 예제 · 로봇 C 안전 모듈 첫 판 · 실제 실행 결과 26",
+   "chars": 738,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     621,
+     621,
+     621
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 27,
+   "text": "10일차 받은 코드 검토하기\n테스트 통과는 필요조건일 뿐이다. 아래 다섯 가지를 함께 본다.\n확인 방법 실제로 나온 예\n테스트를 고쳤나 git diff tests/ 가 비어 있는가 A: 집게 테스트가 바뀌어 되돌림 (dev_log)\n명세와 같은가 명세 한 줄마다 코드 줄을 찾아 같음·다름·없음 표시 B: S9 상태가 코드에 없음 (fsm 점검표)\n숫자가 박혀 있나 코드 속 숫자가 config·모델에서 왔나 A: 작업 영역 숫자가 safety.py 에 (명세 R3)\n경계와 예외 None, 빈 목록, 경계 값에서 B: 0.30 m 를 놓침 / C: 0.02 m 테스트 추가\n제자리에 있나 새 파일이 구조 대응표의 층 폴더에 있나, 층을 건너뛰지 않나 숫자는 config/, 테스트는 tests/, 명세는 docs/spec/\n10일차 · 검토 27",
+   "chars": 418,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     314,
+     314,
+     314
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 28,
+   "text": "10일차 코드 지도 · 현장에서 이럴 때 어디를 보나\n코드는 에이전트가 썼어도 현장에서 찾는 것은 사람이다. 증상이 어느 층의 일인지 먼저 정하면 폴더가 정해진다.\n이럴 때 층 우리 저장소에서\n로봇이 갑자기 멈춘다 안전 · 감지 safety/watchdog.py, perception/obstacle.py → config 의 stop_m → logs/ 의 S8 시각\n물체를 못 보거나 잘못 본다 감지 perception/ → models/ 의 센서 위치\n상태 순서가 이상하다 판단 decision/fsm.py ↔ docs/spec/fsm.md ↔ docs/behavior.md\n엉뚱하게 움직인다 행동 control/ (속도·관절 명령)\n속도·거리를 바꾸고 싶다 — config/patrol.toml (코드는 고치지 않는다)\n로봇 크기·센서 위치가 다르다 — models/robot_b.xml\n실물 로봇으로 옮긴다 연결 io/ 만 바꾼다\n어디서 시작되나 — pyproject.toml 의 [project.scripts] → run.py main()\n이 함수가 할 일 · 맞는 기준 — docs/spec/<모듈>.md · tests/ (이름 = 시험 번호)\n10일차 · 코드 지도 · 로봇 B 저장소 기준 28",
+   "chars": 619,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     492,
+     492,
+     492
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 29,
+   "text": "10일차 처음 보는 저장소 읽는 순서와 도구\n처음부터 코드를 읽지 않는다. 바깥에서 안으로: 무엇인지 → 어떻게 나뉘었는지 → 어떻게 시작하는지 → 무엇을 판단하는지\n→ 세부.\n순서 볼 것 얻는 것\n① README.md 무엇을 하는 로봇인지, 설치·실행 명령\n② docs/structure.md 블록 → 층 → 폴더 (지도 전체)\n③ pyproject.toml, config/ 의존성, 시작점 이름, 바꿀 수 있는 숫자\n④ run.py 한 주기의 흐름: 감지 → 판단 → 행동\n⑤ decision/fsm.py +\ndocs/spec/\n판단 규칙\n⑥ 층 폴더 하나씩 세부\n⑦ tests/ 기대 동작의 예\n숫자가 어디서 쓰이나: 전체 검색\n$ grep -rn \"stop_m\" src config\nsrc/patrol_b/decision/fsm.py:57: …stop_m…\nconfig/patrol.toml:16:stop_m = 0.3 …\n도구 하는 일\n전체 검색 VS Code Ctrl+Shift+F, grep -rn\n정의로 이동 VS Code F12: 함수가 만들어진 곳\n바뀐 기록 git log -p <파일>, git blame: 누가 언제 왜\n에이전트에게 묻기 '이 함수를 부르는 곳을 모두 찾아 줘' → 답을\n검색으로 확인\n10일차 · 코드 지도 · grep 출력은 로봇 B 저장소에서 실제 실행 (줄임) 29",
+   "chars": 677,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     523,
+     523,
+     523
+    ],
+    "pdftotext": "order",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 30,
+   "text": "10일차 개발 기록 예시문 · 로봇 A\n개발 기록 전문이다. 모듈마다 요청 · 첫 결과 · 검토에서 본 것 · 조치. safety 줄만 실제 실행, 나머지는 예시.\nrobot_A/docs/dev_log.md\n개발 기록 — 음료 진열 로봇팔\n04 Development · 작성 박(개발) · 검토 최(QA) · 10일차\n모듈 테스트 (QA) 요청 첫 결과 검토에서 본 것 조치\nsafety.py U-01 4개 in_workspace 4 passed 영역 숫자 = 장면 좌표? 그대로 합침\nik.py U-02 solve, 목표 8곳 7/8 안쪽 칸에서 None 시작 자세 여러 개로 → 8/8\nperception.py U-03 find_bottles 10/10 색 기준값이 코드에 박힘 config.py 로 빼게 다시\nfsm.py S-01~09 전이표 그대로 8/9 3번째 실패 줄이 빠짐 전이표 줄을 붙여 다시 → 9/9\ngripper.py U-04 grasp, holding 통과 tests/ 가 바뀌어 있음 되돌리고 다시 요청\n오늘 상태 테스트 U 4개 파일, S 9개 모두 통과\n배운 것 요청에 근거 문서 줄을 붙이면 한 번에 맞는 경우가 많았다\n10일차 · 예시문 · 파일 robot_A/docs/dev_log.md · 숫자는 설명용 가상의 값 30",
+   "chars": 646,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     492,
+     492,
+     492
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 31,
+   "text": "10일차 개발 기록 예시문 · 로봇 B\n개발 기록 전문이다. 모듈마다 요청 · 첫 결과 · 검토에서 본 것 · 조치. safety 줄만 실제 실행, 나머지는 예시.\nrobot_B/docs/dev_log.md\n개발 기록 — 창고 순찰 바퀴 로봇\n04 Development · 작성 오(개발) · 검토 정(QA) · 10일차\n모듈 테스트 (QA) 요청 첫 결과 검토에서 본 것 조치\nsafety.py U-01 2개 Watchdog, 0.5 초 통과 시각 단위가 s 인가 그대로 합침\nobstacle.py · blocked U-02 3개 앞 0.3 m 안이면 True 1 failed (0.30 m) `<` 로 써서 경계를\n놓침\n`<=` 로 고치게 다시 요청 → 5 passed\nobstacle.py · find_drops U-03 선반이 아닌 물체 위치 통과 선반 좌표가 코드에\n박힘\n장면 파일에서 읽게 다시 요청\nfollow.py U-04 v, ω 명령 통과 v < 0 이 나올 수 있음 후진 금지(7일차)를 요청문에 넣어 다시\nfsm.py S-01~09 전이표 그대로 9/9 — 합침\n오늘 상태 테스트 U 4개 파일, S 9개 모두 통과\n배운 것 경계 값(0.3 m 딱)을 테스트에 넣어 둔 덕에 잡았다\n10일차 · 예시문 · 파일 robot_B/docs/dev_log.md · 숫자는 설명용 가상의 값 31",
+   "chars": 676,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     506,
+     506,
+     506
+    ],
+    "pdftotext": "same",
+    "ghostscript": "order"
+   }
+  },
+  {
+   "n": 32,
+   "text": "10일차 개발 기록 예시문 · 로봇 C\n개발 기록 전문이다. 모듈마다 요청 · 첫 결과 · 검토에서 본 것 · 조치. safety 줄만 실제 실행, 나머지는 예시.\nrobot_C/docs/dev_log.md\n개발 기록 — 바닥 물건 줍는 Stretch\n04 Development · 작성 장(개발) · 검토 임(QA) · 10일차\n모듈 테스트 (QA) 요청 첫 결과 검토에서 본 것 조치\nsafety.py · folded U-01 3개 신축 합 0.02 m 이하 3 passed 4단 관절 이름이 모델과 같은가 그대로 합침\narm.py · reach U-02 손끝 2 cm 지나게 27/29 2 cm 를 빼는 방향이 반대 부호 설명을 그림과 함께 다시 → 28/29\nbase.py · go_to U-05 접힘일 때만 이동 통과 folded 를 안 부르고 직접 계산 safety.folded 를 쓰게 다시 요청\nperception.py U-03 깊이로 위치 오차 4 cm 카메라 높이 상수가 틀림 모델 값을 읽게 → 2 cm\nfsm.py S-01~09 전이표 그대로 9/9 — 합침\n오늘 상태 테스트 U 5개 파일, S 9개 통과 · 시간 Stretch 모델이 무거워 U-02 한 번에 약 15 초\n배운 것 6일차 PoC 숫자(28/29)가 단위 시험의 기준이 됐다\n10일차 · 예시문 · 파일 robot_C/docs/dev_log.md · 숫자는 설명용 가상의 값 32",
+   "chars": 710,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     531,
+     531,
+     531
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 33,
+   "text": "10일차 전공자는 이렇게 한다\n실무 개발 팀은 사람끼리 코드 리뷰를 하고, 테스트를 자동으로 돌린다. 우리는 강의로만 본다.\n전공자가 하는 일 무엇으로 왜\n코드 리뷰 풀 리퀘스트(PR), 리뷰어 승인 다른 사람 눈으로 설계와 다른 곳을 찾는다\n자동 시험 (CI) 저장소에 올릴 때마다 테스트 자동 실행 누가 무엇을 바꿔도 깨진 것을 바로 안다\n정적 분석 린터, 타입 검사 실행하지 않고도 흔한 실수를 찾는다\n테스트 범위 측정 커버리지 도구 테스트가 코드의 몇 %를 지나가는지\n브랜치 전략 기능마다 가지를 나눠 작업 여러 사람이 동시에 고쳐도 섞이지 않게\n용어 CI continuous integration. 코드를 합칠 때마다 자동으로 빌드·시험\n10일차 · 강의·예시 (수강생 산출물 아님) 33",
+   "chars": 390,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     292,
+     292,
+     292
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  },
+  {
+   "n": 34,
+   "text": "10일차 정리\n학습 목표 ① V모델 · ② 감지·판단·행동 층 · ③ 구조 대응표 · ④ 테스트·명세 먼저 · ⑤ 명세로 점검 · ⑥ 코드 지도\n구조 설계 문서를 한 줄씩 자리로: 블록 → 층 폴더, 숫자 → config, 시험 → tests 네 수준 (docs/structure.md)\n순서 테스트 → 명세 → 검토 → 코드 → pytest → 명세로 점검 → 커밋·기록\n찾기 증상 → 층 → 폴더 → 파일. README → structure.md → config → run.py → fsm 순서로 읽는다\n다음 날 제출 ▶ docs/structure.md, 저장소(폴더 트리), docs/spec/, tests/, src/, docs/dev_log.md\n다음 강의 ▶ 11일차 · 통합과 데모 (스테이지 04)\n10일차 · 정리 34",
+   "chars": 411,
+   "pictures": 1,
+   "tools": {
+    "chars": [
+     309,
+     309,
+     309
+    ],
+    "pdftotext": "same",
+    "ghostscript": "same"
+   }
+  }
+ ]
+}

@@ -116,3 +116,49 @@ Edge 검사는 지금의 `DECKS/figures.json`으로 스크래치에 만든 슬�
 - `.claude/settings.json`의 환경 변수로 모든 세션에 `TURBO_TELEMETRY_DISABLED=1`을 줄지는 메인 세션이 정합니다. 바꾸지 않았습니다.
 - MathJax 4로 올릴지는 메인 세션과 학습자가 정합니다. 올리면 `decks_site.py`, 장별 자습 페이지의 설정, `Formula.jsx`를 함께 바꿉니다.
 - 슬라이드 보기 가운데 수식 그림이 있는 넷(`basics1`, `mujoco`, `urdf`, `urdf28`)은 `decks_site.py`가 MathJax를 직접 불러도 됩니다. 그러면 `Formula.jsx`는 그것을 씁니다.
+
+## 10. 2026-12-22에 받은 링크
+
+학습자가 2026-12-22 17:57(UTC)에 클라우드 세션으로 설명 없이 링크 열두 개를 보냈습니다. 2026-12-14의 목록과 같은 뜻으로 읽었습니다. 이 저장소에 맞는 것만 적용하고, 맞지 않는 것은 까닭을 적습니다. 원문은 그날 모두 내려받아 해당하는 부분을 끝까지 읽었습니다. ai-robotics-study처럼 웹 서버와 화면이 따로 있는 프로젝트에는 아래의 "하지 않음"이 달라집니다. 그 칸에 그때 할 일도 적었습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://alembic.sqlalchemy.org/en/latest/ | 하지 않음 | Alembic은 SQLAlchemy로 쓰는 데이터베이스의 구조를 판마다 옮기는 도구입니다. 이 사이트는 파일만 내보내고 데이터베이스가 없습니다. |
+| https://fastapi.tiangolo.com/ai-development/ | 하지 않음 | FastAPI 패키지에 든 에이전트 스킬(skill)을 까는 안내입니다. 이 저장소에는 FastAPI 앱이 없습니다. FastAPI를 쓰는 프로젝트에서는 `uvx library-skills install --skill fastapi --yes`가 `.agents/skills`에, `--claude`를 붙이면 `.claude/skills`에도 깝니다. |
+| https://ui.shadcn.com/docs/skills | 하지 않음 | 이 스킬은 프로젝트의 `components.json`을 찾아서 켜집니다. 이 저장소에는 shadcn/ui도 그 파일도 없습니다(1절). 쓰는 프로젝트에서는 `pnpm dlx skills add shadcn/ui`입니다. |
+| https://turborepo.dev/docs/reference/telemetry#disable | 이미 함 | 루트 스크립트가 `TURBO_TELEMETRY_DISABLED=1`을 줍니다(4절). 이번에 클라우드 기계의 설정도 `turbo telemetry disable`로 껐습니다. |
+| https://pnpm.io/workspaces | 이미 함 | 2절과 같습니다. |
+| https://docs.astral.sh/ty/ | 시험만 함 | ty는 Ruff를 만든 곳의 타입 검사기(type checker)입니다. 사이트를 만드는 스크립트에 돌려 보니(`uvx ty check --python <환경>`) 205개를 알렸습니다. 이름을 못 찾았다는 것, 돌려주는 값의 꼴, 속성과 첨자에 대한 것을 읽었고 진짜 잘못은 없었습니다. 대부분 꼴을 적지 않은 사전(dict)과 `re.match`가 `None`일 수 있다는 것, 다른 폴더에서 불러오는 모듈입니다. 그래서 검사 단계로 넣지 않았습니다. 타입을 적어 가며 새로 쓰는 코드에는 쓸 만합니다. |
+| https://docs.astral.sh/ruff/contributing/#local-skills-for-codex-or-claude | 하지 않음 | Ruff 저장소에 기여하는 사람을 위한 안내입니다. 그 저장소는 스킬을 `.agents/skills`에 두고, Codex는 저절로 찾고, Claude Code는 `/plugin marketplace add ./.agents`로 깝니다. 한 벌의 스킬을 두 도구가 함께 쓰는 좋은 본보기입니다. 이 저장소의 공통 규칙은 `AGENTS.md`와 `CLAUDE.md`에 있고, `.claude/`는 커밋하지 않기로 되어 있어 만들지 않았습니다. |
+| https://prettier.io/docs/configuration.html#editorconfig | 이미 함 | 3절과 같습니다. |
+| https://tailwindcss.com/blog/automatic-class-sorting-with-prettier | 하지 않음 | Tailwind CSS가 없습니다(1절). |
+| https://github.com/tailwindlabs/prettier-plugin-tailwindcss#compatibility-with-other-prettier-plugins | 하지 않음 | 위와 같습니다. 쓰는 프로젝트에서는 이 플러그인이 `plugins` 목록의 맨 끝에 와야 합니다. |
+| https://github.com/browserslist/update-db#why-you-need-to-call-it-regularly | 하지 않음 | 잠금 파일의 `caniuse-lite`를 새 판으로 올리는 도구입니다. 이 작업 공간의 잠금 파일에는 `caniuse-lite`와 `browserslist`가 없습니다(esbuild는 이것을 읽지 않습니다). Tailwind나 Autoprefixer를 쓰는 프로젝트에서는 `pnpm dlx update-browserslist-db latest`를 정기적으로 돌립니다. |
+| https://www.npmjs.com/package/npm-check-updates#config-file | 함 | `SP/.ncurc.json`을 만들었습니다. `pnpm dlx npm-check-updates`가 이 설정으로 두 `package.json`을 봅니다. 나온 지 14일이 안 된 판은 건너뛰고(cooldown), `three`, `react`, `react-dom`, `@react-three/fiber`는 묻지 않습니다. 이 넷은 `SP/fig3d/fig3d.js`가 CDN에서 부르는 판과 함께 올려야 하고, three는 r183부터 `THREE.Clock` 경고를 내기 때문입니다. 2026-12-22의 결과: 올릴 것은 pnpm 자신뿐입니다(12.26.0에서 12.28.0). PC의 pnpm과 맞추려고 그대로 두었습니다. |
+
+같은 날 23:15(UTC)쯤 링크 네 개가, 23:25(UTC)쯤 두 개가 더 왔습니다. 위와 같은 뜻으로 읽었습니다. 여섯 쪽 모두 내려받아 끝까지 읽었습니다. 다섯은 코딩 에이전트에게 도구 쓰는 법을 가르치는 안내이고, 하나는 화면에 붙이는 개발 도구입니다. 이 사이트는 만들어 둔 HTML 파일만 내보내고 이 라이브러리들을 쓰지 않으므로 깐 것은 없습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://tanstack.com/query/latest/docs/framework/react/devtools | 하지 않음 | TanStack Query는 React 앱이 서버에서 받은 자료를 관리하는 라이브러리입니다. 개발 도구(devtools)는 그 속을 화면 구석에 보여 줍니다. 이 저장소에는 서버에서 자료를 받는 React 앱이 없습니다. 쓰는 프로젝트에서는 `pnpm add @tanstack/react-query-devtools`로 깔고 `<ReactQueryDevtools initialIsOpen={false} />`를 `QueryClientProvider` 안에 둡니다. Next 13 이후의 App 폴더 방식에서는 개발 의존성(`-D`)으로 깔아야 움직입니다. `NODE_ENV`가 `development`일 때만 묶음에 들어가므로 배포판에서 따로 뺄 필요가 없습니다. |
+| https://tanstack.com/charts/latest/docs/guides/ai-authoring | 순서만 참고 | TanStack Charts는 아직 알파(alpha) 판의 차트 라이브러리입니다. 이 저장소의 그림은 수업 코드를 돌려 얻은 수치로 그린 SVG와 PNG라서 갈아탈 까닭이 없습니다. 이 글이 권하는 순서는 그림을 새로 그릴 때 그대로 쓸 만합니다. 그림이 답할 질문을 한 문장으로 적기, 값의 종류(수량, 시간, 순서, 이름표) 정하기, 질문에 답하는 가장 작은 표시 고르기, 움직임을 넣기 전에 멈춘 그림부터 확인하기, 밝은 화면과 어두운 화면에서 보기입니다. |
+| https://tanstack.com/table/latest/docs/agent-skills | 하지 않음 | TanStack Table의 npm 패키지에는 에이전트 스킬이 함께 들어 있습니다(`node_modules/<패키지>/skills/<이름>/SKILL.md`). 패키지를 올리면 스킬도 같이 올라갑니다. 이 저장소에는 이 라이브러리가 없습니다. 쓰는 프로젝트에서는 `pnpm dlx @tanstack/intent@latest install`이 `AGENTS.md`에 스킬을 찾아 읽으라는 안내를 적습니다(`CLAUDE.md`에도 적을 수 있습니다). 에이전트가 옛 판(v8)의 `useReactTable`을 쓰면 v9의 `useTable`과 `tableFeatures`로 바로잡는 것이 이 스킬의 주된 쓸모입니다. |
+| https://www.ag-grid.com/react-data-grid/skills/ | 하지 않음 | AG Grid, AG Charts, AG Studio를 쓰는 코드를 돕는 스킬 두 개입니다(이 쪽의 판은 37.0.0). `ag-dev`는 깔린 판에 맞는 문서를 찾아 코드를 쓰게 하고, `ag-update`는 큰 판을 올릴 때 바뀐 점과 고칠 곳을 문서로 뽑습니다. 이 저장소에는 AG Grid가 없습니다. 쓰는 프로젝트에서는 `pnpm dlx skills add ag-grid/skills`로 깔고 `pnpm dlx skills update ag-grid/skills`로 올립니다. 저절로 켜지지 않을 때가 있으니 부탁할 때 스킬 이름을 적으라고 합니다. |
+| https://docs.opensearch.org/latest/ai-agent-integrations/ | 하지 않음 | OpenSearch는 서버에서 도는 검색 엔진입니다. 에이전트를 잇는 길을 둘로 나눕니다. 밖의 에이전트가 OpenSearch를 자료로 쓰는 길(MCP 서버, 에이전트 스킬)과 OpenSearch 안에서 에이전트를 돌리는 길입니다. 이 사이트는 서버가 없고, 교안 찾기는 브라우저가 `search.json`(4,151쪽)을 읽어 스스로 합니다. 공개 사이트(GitHub Pages)도 파일만 내보내므로 검색 서버를 붙일 자리가 없습니다. |
+| https://docs.opensearch.org/latest/ai-agent-integrations/agent-skills/ | 하지 않음 | 위의 까닭과 같습니다. 스킬은 검색 앱 만들기(`opensearch-launchpad`), 로그 분석(`log-analytics`), 추적 분석(`trace-analytics`), AWS에 올리기(`aws-setup`)입니다. 서버가 있는 프로젝트에서 뜻으로 찾는 검색(semantic search)이 필요해지면 `pnpm dlx skills add opensearch-project/opensearch-agent-skills@opensearch-launchpad --full-depth`로 깝니다. Python 3.11 이상, uv, Docker가 있어야 합니다. 문서의 MCP 설정 예시는 아이디와 비밀번호가 `admin`이고 인증서 확인을 끕니다. 자기 컴퓨터에서 시험할 때만 그대로 씁니다. |
+
+같은 날 23:56(UTC)쯤 링크 세 개가 더 왔습니다. 셋 다 한 라이브러리(`@react-three/rapier`)의 설명서, 저장소, 패키지 쪽입니다. 앞의 링크들과 달리 이 사이트가 이미 쓰는 도구(React Three Fiber, `SP/fig3d`)에 바로 붙습니다. 다음 차례인 마찰 원뿔 풀이에 쓸 후보로 삼습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://pmndrs.github.io/react-three-rapier/ | 후보(마찰 원뿔) | React Three Fiber 장면에 물리 엔진 Rapier를 붙이는 라이브러리입니다. `<Physics>`로 감싸고 `<RigidBody>` 안에 물체를 넣으면 충돌 모양(collider)이 저절로 생깁니다. `onContactForce`가 닿은 두 물체 사이의 힘을 알려 주므로, 쥐는 힘을 바꿔 가며 상자가 미끄러지는지 버티는지 보이는 그림에 맞습니다. 시간 간격은 기본이 1/60초로 고정이고, `"vary"`로 두면 결과가 매번 같지 않습니다. 멈춘 장면을 다시 그리지 않으려면 `<Canvas frameloop="demand">`와 `<Physics updateLoop="independent">`를 함께 씁니다. |
+| https://github.com/pmndrs/react-three-rapier | 위와 같음 | GitHub 화면은 이 기계에서 열리지 않아(403) 같은 저장소의 README(1,037줄)와 LICENSE를 raw 주소로 끝까지 읽었습니다. MIT 라이선스입니다. |
+| https://www.npmjs.com/package/@react-three/rapier | 위와 같음 | npm 화면도 403이라 registry의 기록을 읽었습니다. 최신판은 2.2.0(2025-11-03)입니다. React 19, `@react-three/fiber` 9.0.4 이상, three 0.159 이상을 바라므로 `SP/fig3d`의 판(React 19.3.1, fiber 9.8.2, three 0.182.0)과 맞습니다. 물리 엔진은 `@dimforge/rapier3d-compat` 0.19.2(Apache-2.0)이고 WebAssembly가 JS 안에 들어 있습니다. |
+
+쓸 때 지킬 것이 둘 있습니다. 첫째, CDN에서 부를 때 React, three, fiber가 두 벌이 되지 않게 `SP/fig3d`의 import map에 같은 판으로 묶습니다. 둘째, 수업 예제의 사실은 MuJoCo와 교안에서 옵니다. Rapier 장면은 원리를 보여 주는 그림이고, 그 결과를 식(미끄러지기 시작하는 각도의 탄젠트가 마찰 계수)과 맞춰 본 뒤에 싣습니다.
+
+2026-12-23 00:14(UTC)쯤 링크 하나가 더 왔습니다. 23:15의 링크들처럼 코딩 에이전트에게 도구 쓰는 법을 가르치는 안내입니다. 끝까지 읽었습니다.
+
+| 링크 | 적용 | 한 일, 또는 하지 않은 까닭 |
+| --- | --- | --- |
+| https://orm.drizzle.team/docs/agents | 하지 않음 | Drizzle은 TypeScript 코드로 SQL 데이터베이스를 다루는 라이브러리(ORM)입니다. 이 저장소에는 데이터베이스가 없습니다. 쓰는 프로젝트에서는 에이전트에게 한 문장을 붙여 넣습니다. 그러면 에이전트가 `https://orm.drizzle.team/agent-setup/prompt.md`의 지시를 받아 스킬을 깔고 Drizzle Kit의 MCP 서버를 잇습니다. 지금은 시험판(`@rc`) 패키지만 다룹니다. 옛 판이나 beta를 쓰는 프로젝트는 먼저 판을 올려야 합니다. 웹의 지시를 에이전트가 그대로 따르는 방식이므로, 붙여 넣기 전에 그 `prompt.md`를 사람이 먼저 읽는 편이 안전합니다. |

@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab21b_wire.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab21b_wire.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 21 hands-on run 2: switch to a thicker wire and lower wire_resistance to 0.05 ohm."""
 # Ohm's law: the voltage across a wire = current x the wire's resistance
 adapter_voltage = 5.0

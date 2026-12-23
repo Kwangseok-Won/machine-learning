@@ -18,7 +18,7 @@ page counts, to check the slide references).
 Since 2026-12-15 the snippets quote the English rewrite (R/en/13-path-planning, names from R/en/glossary.md): the
 build checks every snippet line for line against those files (comments and layout are free) and stops on Korean in
 a Python snippet.
-Slide references: '교안 N쪽' is deck path2, '교안 path N쪽' deck path, 'path2 N쪽' deck path2 and '덱 navi3 N쪽' deck
+Slide references: '교안 N쪽' and '4일차 보충판 N쪽' are deck path2, '4일차 교안 N쪽' deck path and '5일차 개정증보판 N쪽' deck
 navi3. Each becomes '<span class="lab-deck-ref">' (the site kit turns it into a link to the deck viewer) and is
 checked against the page count of its deck. In the exercise html of places.json a bare '교안 N쪽' means deck path.
 Shared with the chapter-12 build: markdown subset, the '0절' link, figures with width and height, the quiz with
@@ -95,12 +95,12 @@ FIG_PAIRS = {
     "smooth": ("어깨와 팔꿈치 각도의 관절 공간에 RRT 경로, 지름길로 다듬은 꺾은선, 장애물을 파고드는 3차 스플라인(점선)과 안전 스플라인을 그린 그림.",
                "평면 그림: RRT 그대로(35점), 지름길 뒤(4점), 3차 스플라인(여유 −36.6mm), 안전 스플라인(여유 4.7mm).",  # noqa: RUF001 (a minus sign in Korean text)
                "지름길로 다듬은 꺾은선과 3차 스플라인을 관절 공간과 여유 높이 면에 그려, 스플라인이 장애물을 파고드는 곳이 보입니다.", False),
-    "fkpath": ("세 원기둥 장애물 사이에서 두 링크 팔이 안전 스플라인을 따라 움직일 때의 아홉 자세와 손끝이 지나간 길을 위에서 본 그림.",
+    "fkpath": ("둥근 장애물 셋 사이에서 두 마디 팔이 안전 스플라인을 따라 움직일 때의 아홉 자세와 손끝이 지나간 길을 위에서 본 그림.",
                "평면 그림: 안전 스플라인을 따라 움직이는 팔의 아홉 자세와 손끝 경로(1.348m). 회색 원은 장애물입니다.",
                "관절 공간의 안전 스플라인을 작업 공간의 손끝 자취로 옮기고, 곡선을 따라 잰 야코비안 행렬식(det J)을 띠로 보입니다.", False),
     "cspace3": ("손목 각도를 35도와 45도로 고정한 어깨와 팔꿈치 각도의 단면 두 칸에 기둥에 닿는 자세의 띠 셋과 곧은 선, 지름길 경로를 그리고, 아래 칸에 곧은 선을 따라 잰 팔과 기둥 사이 거리를 그린 그림.",
                 "평면 그림: 손목 q₃ = 35°와 45°의 단면(진한 회색은 닿음, 옅은 회색은 여유 30mm 안), 곧은 선(보라 점선)과 지름길 경로(초록), 곧은 선을 따라 잰 거리(가장 깊이 −62.7mm).",  # noqa: RUF001
-                "어깨, 팔꿈치, 손목 각도의 상자 안에서 팔이 기둥에 닿는 자세가 덩어리로 보이고, 곧은 선이 덩어리를 지나는 것과 RRT 경로가 돌아가는 것이 보입니다.", False),
+                "어깨, 팔꿈치, 손목 각도의 상자 안에서 여유 30mm보다 가까운 자세가 덩어리로 보이고, 곧은 선이 덩어리를 지나는 것과 RRT 경로가 돌아가는 것이 보입니다.", False),
     "arm3": ("위에서 본 손끝 경로와 시간에 따른 팔과 기둥 사이 거리. 한 번에 목표를 준 팔은 거리가 음수로 내려가 기둥을 파고듭니다.",
              "평면 그림(수업 코드 b20_execute.py가 그린 그림): 손끝 경로와 팔과 기둥 사이 거리.",
              "MuJoCo 실행 기록으로 팔이 기둥 사이를 지나가는 모습을 다시 움직입니다.", True),
@@ -183,18 +183,18 @@ def attr(s: str) -> str:
 
 
 # a reference, then more pages of the same deck joined by ', ', '과 ' or '와 ' ('교안 132쪽, 152쪽', '교안 47쪽과 53쪽')
-SLIDE_REF = re.compile(r"(교안 path2 |교안 path |path2 |덱 navi3 |교안 )((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽"
+SLIDE_REF = re.compile(r"(4일차 보충판 |4일차 교안 |5일차 개정증보판 |교안 )((?:\d+(?:~\d+)?)(?:, \d+(?:~\d+)?)*)쪽"
                        r"((?:(?:, |과 |와 )\d+(?:~\d+)?쪽)*)")
 MORE_REF = re.compile(r"(, |과 |와 )(\d+(?:~\d+)?)쪽")
-REF_DECK = {"교안 path2 ": "path2", "교안 path ": "path", "path2 ": "path2", "덱 navi3 ": "navi3", "교안 ": "path2"}
-BARE_REF = re.compile(r"교안 (?=\d)")
+REF_DECK = {"4일차 보충판 ": "path2", "4일차 교안 ": "path", "5일차 개정증보판 ": "navi3", "교안 ": "path2"}
+BARE_REF = re.compile(r"(?<!4일차 )교안 (?=\d)")
 SECTION_ZERO = re.compile(r"(?<![\d.])0절")
 DECK_REFS: list[tuple[str, int]] = []
 LINKS: list[str] = []
 
 
 def slide_refs(text: str) -> str:
-    """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '교안 path 6~32쪽' -> '교안 path <6쪽>~32쪽', where <n쪽> is the span the
+    """'교안 6, 7쪽' -> '교안 <6쪽>, <7쪽>' and '4일차 교안 6~32쪽' -> '4일차 교안 <6쪽>~32쪽', where <n쪽> is the span the
     site kit turns into a link to page n of the deck viewer (REF_DECK: the deck of each form). Pages that follow a
     reference ('교안 132쪽, 152쪽', '교안 47쪽과 53쪽') belong to the same deck and get their spans too."""
     def item(deck: str, part: str) -> str:
@@ -325,7 +325,7 @@ def widget_html(key: str) -> str:
     if f'id="w-{key}"' not in html:
         sys.exit(f"build.py: the html of exercise {key!r} has no id w-{key}")
     # places.json writes the deck path; a bare '교안 N쪽' there means a page of path (on this page it means path2)
-    return slide_refs(BARE_REF.sub("교안 path ", html))
+    return slide_refs(BARE_REF.sub("4일차 교안 ", html))
 
 
 # ------------------------------------------------------------------ English rewrite (snippets are quoted from it)

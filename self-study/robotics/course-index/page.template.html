@@ -12,6 +12,7 @@
   --accent:#0F6B8C; --accent-soft:#DCEEF4; --code-bg:#F2F5F7;
   --est:#A64B0B; --est-soft:#FBEBDD; --team:#2457B5; --team-soft:#E3EBFA; --special:#5B4B8A; --special-soft:#ECE8F6;
   --py:#2C6A2E; --py-soft:#E1F1E1;
+  --learn:#96305C; --learn-soft:#FAE6EE; --field:#735600; --field-soft:#F7EECB;
   --mark:#FFE58A;
   --note-soft:#FFF3D6; --note-ink:#6A4B00;
   --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -26,6 +27,7 @@
     --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
     --est:#F2A062; --est-soft:#3A2414; --team:#8FB5FF; --team-soft:#17284A; --special:#BBA9F2; --special-soft:#2A2340;
     --py:#93D394; --py-soft:#1A3320;
+    --learn:#F09ABA; --learn-soft:#3C1B29; --field:#E0C160; --field-soft:#352B0F;
     --mark:#5C4A0B;
     --note-soft:#3A2F12; --note-ink:#F3D88E;
   }
@@ -36,6 +38,7 @@
   --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
   --est:#F2A062; --est-soft:#3A2414; --team:#8FB5FF; --team-soft:#17284A; --special:#BBA9F2; --special-soft:#2A2340;
   --py:#93D394; --py-soft:#1A3320;
+  --learn:#F09ABA; --learn-soft:#3C1B29; --field:#E0C160; --field-soft:#352B0F;
   --mark:#5C4A0B;
   --note-soft:#3A2F12; --note-ink:#F3D88E;
 }
@@ -84,6 +87,8 @@ main section{padding-block:30px 6px;scroll-margin-top:var(--jump,64px)}
 .t-team{background:var(--team-soft);color:var(--team)}
 .t-special{background:var(--special-soft);color:var(--special)}
 .t-python{background:var(--py-soft);color:var(--py)}
+.t-learning{background:var(--learn-soft);color:var(--learn)}
+.t-field{background:var(--field-soft);color:var(--field)}
 
 /* days */
 .days{list-style:none;margin:0;padding:0}
@@ -122,8 +127,6 @@ a.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
 .deck-head .see{font-size:var(--t-sm);font-weight:600}
 .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
 .path code{background:var(--code-bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere;font-size:12.5px}
-button.copy{font:inherit;font-size:var(--t-xs);padding:1px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
-button.copy:hover{border-color:var(--accent)}
 .note{font-size:var(--t-sm);color:var(--note-ink);background:var(--note-soft);border-radius:6px;padding:6px 10px;margin:8px 0 0;max-width:80ch}
 .table-wrap{overflow-x:auto;margin-top:10px}
 table{border-collapse:collapse;width:100%;font-size:var(--t-sm)}
@@ -168,6 +171,8 @@ table.parts{max-width:640px}
 .chapter{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding-block:16px;border-top:1px solid var(--rule);scroll-margin-top:var(--jump,64px)}
 .ch-no{font-family:var(--display);font-size:30px;line-height:1;color:var(--accent)}
 .ch-no.estimation{color:var(--est)}
+.ch-no.learning{color:var(--learn)}
+.ch-no.field{color:var(--field)}
 .chapter h3{margin:0 0 8px;font-size:var(--t-lg);line-height:1.35}
 .kv{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 12px;margin:0;font-size:var(--t-sm)}
 .kv dt{color:var(--ink-2)}
@@ -175,7 +180,7 @@ table.parts{max-width:640px}
 .kv code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:12.5px}
 
 /* lab */
-.lab-how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lab-how{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .how{background:var(--sheet);border:1px solid var(--grid);border-radius:10px;padding:12px 14px;font-size:var(--t-sm);min-width:0}
 .how h3{margin:0 0 6px;font-size:var(--t-md)}
 .how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
@@ -204,7 +209,7 @@ table.parts{max-width:640px}
 .sources ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:80ch}
 
 @media (max-width:780px){
-  .slots,.lab-how,.extras{grid-template-columns:1fr}
+  .slots,.extras{grid-template-columns:1fr}
 }
 @media (max-width:520px){
   .shits a{grid-template-columns:minmax(0,1fr) auto}
@@ -295,31 +300,6 @@ table.parts{max-width:640px}
     var typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
     if (event.key === "/" && !typing) { event.preventDefault(); q.focus(); }
     if (event.key === "Escape" && el === q) { q.value = ""; apply(); }
-  });
-  document.addEventListener("click", function (event) {
-    var button = event.target.closest("button.copy");
-    if (!button) return;
-    var label = button.getAttribute("data-label") || button.textContent;
-    button.setAttribute("data-label", label);
-    function say(message) {
-      button.textContent = message;
-      setTimeout(function () { button.textContent = label; }, 1800);
-    }
-    function select() {
-      var code = button.parentElement.querySelector("code");
-      var range = document.createRange();
-      range.selectNodeContents(code);
-      var selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      say("선택했습니다. Ctrl+C로 복사하세요");
-    }
-    var text = button.getAttribute("data-copy");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { say("복사했습니다"); }, select);
-    } else {
-      select();
-    }
   });
   apply();
 })();

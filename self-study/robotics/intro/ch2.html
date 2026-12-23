@@ -12,7 +12,7 @@ window.MathJax = {
   <header>
     <h1>2장 좌표계와 회전</h1>
     <p>방 안의 컵은 그대로인데 로봇이 몸을 돌리면 컵의 좌표는 바뀝니다. 어떤 좌표계에서 잰 값인지부터 확인합니다.</p>
-    <p class="where">교재 2장 「좌표계와 회전: 로봇은 세상을 어떻게 재나」와 교안 「로봇 기초 1일차 (수정본)」의 4, 5차시를 따라갑니다. 숫자는 교안, 그리고 강의 저장소의 수업 코드 <code>src/02-frames-rotations</code>를 이 컴퓨터에서 돌린 출력에서 왔습니다.</p>
+    <p class="where">교재 2장 「좌표계와 회전: 로봇은 세상을 어떻게 재나」와 교안 「로봇 기초 1일차 (수정본)」의 4, 5차시를 따라갑니다. 숫자는 교안, 그리고 강의 저장소의 수업 코드 <code>src/02-frames-rotations</code>를 학습자 PC에서 돌린 출력에서 왔습니다.</p>
     <nav aria-label="2장 차시">
       <a href="#s4">4차시 회전 행렬</a>
       <a href="#s5">5차시 쿼터니언과 동차 변환</a>
@@ -62,6 +62,7 @@ print(round(x, 3), round(y, 3))</code></pre>
     <p>동차 변환 행렬 <code>T_A_B</code>는 B 좌표계의 점을 A 좌표계로 바꿉니다. 왼쪽 위 \(3 \times 3\) 블록은 회전 행렬이고, 오른쪽 열의 위 세 성분은 A에서 본 B의 원점입니다. 점에는 마지막 성분으로 1을, 방향 벡터에는 0을 붙입니다.</p>
     <p><code>T_room_camera = T_room_robot @ T_robot_camera</code></p>
     <p>곱할 때는 안쪽 글자(robot)가 맞물려야 합니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="61">교안 61쪽</span>에서 카메라는 로봇 몸 앞 0.1 m, 높이 0.5 m에 30도 숙여 달려 있습니다. 로봇은 방 (1.5, 0)에서 왼쪽으로 90도 돌아 있으므로 카메라의 원점은 방 기준 (1.5, 0.1, 0.5) m입니다. 카메라가 잰 컵의 위치에 위 변환을 곱하면 방 기준 (2, 1, 0) m가 나오고, MuJoCo로 검산해도 같은 위치가 나옵니다.</p>
+    <p class="where">더 읽을거리 (선형대수 책 Interactive Linear Algebra, 영어): <a href="https://textbooks.math.gatech.edu/ila/linear-transformations.html" target="_blank" rel="noopener">3.3절 Linear Transformations</a>는 평행 이동이 선형변환(linear transformation)이 아님을 보입니다. 영벡터가 영벡터로 가지 않기 때문입니다. 회전과 이동을 한 번의 곱으로 묶으려고 한 칸을 늘린 \(4 \times 4\) 행렬을 쓰는 까닭입니다.</p>
     <h3 id="gyro">자이로 치우침과 드리프트</h3>
     <p><a href="../glossary/index.html#imu">IMU</a>(관성 측정 장치) 안의 자이로스코프(gyroscope, 줄여서 자이로)는 몸 좌표로 각속도(rad/s)를 잽니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="63">교안 63쪽</span>의 실습은 이것을 100 Hz로 받아, 0.01초마다 그동안 돈 회전을 쿼터니언으로 바꿔 곱해 쌓습니다. 늘 같은 쪽으로 틀리는 치우침(bias)이 있으면 오차가 쌓여 자세가 점점 틀어집니다. 이것을 드리프트(drift)라고 합니다.</p>
     <details>

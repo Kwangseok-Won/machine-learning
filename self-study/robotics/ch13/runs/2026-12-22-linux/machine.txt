@@ -1,0 +1,35 @@
+Machine of the runs in this folder (2026-12-22, a cloud VM; not the learner's PC)
+date (UTC): 2026-12-22, 07:45 to 09:30
+os: Linux 6.18.44 x86_64, Ubuntu 24.04.5 LTS, glibc 2.39
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, AVX-512: yes
+python: 3.14.6 | numpy: 2.5.5 | scipy: 1.18.1 | mujoco: 4.0.1 | matplotlib: 3.11.2
+OpenGL: no EGL or OSMesa library, so b18_scene.py stops before it saves its picture (its numbers are printed)
+
+The setting of every script but wheel_fmadd.sh (run_all.sh sets it). It prints the numbers of the learner's Windows PC,
+which the page calls "이 컴퓨터":
+- NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR": NumPy takes no AVX-512 code path
+- OPENBLAS_CORETYPE=Haswell: np.linalg.norm of a 2- or 3-vector uses the dot product of OpenBLAS for that CPU. Of what b12,
+  lab19b and b20 print, another kernel changes only the number of collision checks of b20: 12231 with Haswell, Zen,
+  Sandybridge and Nehalem, 12243 with SkylakeX, 12230 with Prescott
+- np.sin and np.cos from ucrtbase.dll, the C runtime of Windows (../../../ch11/runs/2026-12-22-linux/run_with.py and
+  windows_math.py; machine.txt there names the file and its SHA-256). The DLL is not kept here
+How it was seen that this is the PC's setting: figures/gen_figures.py, run in it, gives every number of figures/data/*.json as
+the PC wrote it on 2026-12-15 (one last digit in potential.json and the measured times apart). The class code
+(src/13-path-planning at 65a3016) and the English rewrite print the same 250 numbers in it.
+
+What is in the folder. Every script starts from a scratch copy of R/en/13-path-planning; nothing is run in place.
+run_all.sh: runs the scripts below and keeps what they print
+one_branch.txt: one_branch.py. One branch of the tree of seed 0 decides between the PC's numbers and the deck's (section 0)
+one_rounding.txt: one_rounding.py. With uniform() in one rounding the unchanged class code prints every number of the deck
+wheel_fmadd.txt: wheel_fmadd.sh. NumPy's wheels for macOS on Apple silicon compute uniform() that way, those for Linux do not
+one_ray.txt: b02, b05 and b07 as they are, and with one lidar ray that only touches a pillar sent on to the wall
+extra_points.txt: extra_points.py. The extra check points of b20 change its count of checks and no answer
+b13_stop.txt: b13_stop.py. Why safe_spline() gives up on the PC's path (session 19)
+narrow_gap.txt: narrow_gap.py. Why the sum of all walls blocks a 0.30 m gap that the nearest wall alone passes (session 18)
+rule_robot.txt: rule_robot.py. The rule robot stops at half its sensing range; the starts from which it is trapped (exercise)
+same_length.txt: same_length.py. Dijkstra and A* find ways of the same length through different cells (session 17)
+length_bound.txt: length_bound.py. Weighted A* stays within w times the shortest way, and Manhattan within 1.414 (session 17)
+seed_trends.txt: seed_trends.py. What a step and a number of samples change, on 20 seeds and not on one (session 18)
+own_pair.txt: own_pair.py. Poses of the three-joint arm that are only near themselves and not near a pillar (session 20)
+margins.txt: margins.py. The widest margin that leaves a way from start to goal is 52.6 mm, and why (session 20)
+The macOS runs are imitated: no computer with Apple silicon was at hand.

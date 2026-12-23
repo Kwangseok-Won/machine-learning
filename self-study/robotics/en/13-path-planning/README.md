@@ -121,7 +121,7 @@ python b20_execute.py
 ## 이 PC에서 멈추는 두 예제
 
 - `b13_smooth.py`와 `b16_fk_path.py`는 이 PC에서 `RuntimeError`로 멈춥니다. 원본은 `시간매기기.py` 44행의 "안전한 스플라인을 찾지 못했다. 꺾은선 그대로 쓰자", 영문판은 `time_parameterization.py` 45행의 "Could not find a safe spline. Use the polyline as it is"입니다. 종료 코드는 양쪽 모두 1이고, 멈추기 전에 찍는 줄은 없습니다. `outputs/b13_smooth.txt`, `outputs/b16_fk_path.txt`에는 그 오류 글이 들어 있습니다.
-- 까닭은 노트 0절이 찾았습니다. `arm_cspace.segment_in_collision`은 검사점 수를 `int(np.ceil(np.linalg.norm(q2 - q1) / resolution)) + 1`로 셉니다. RRT의 한 걸음 0.2rad를 간격 0.02로 나누면 10이어야 하는데 이 PC에서는 10을 아주 조금 넘을 때가 있습니다. 그러면 검사점이 하나 늘고, 검사 결과와 그 뒤의 난수 흐름이 달라집니다. 무작위를 쓰는 `b11`, `b12`, `b13`, `b16`, `lab19b`가 교안과 다른 까닭입니다.
+- 까닭은 노트 0절이 찾았습니다. `arm_cspace.segment_in_collision`은 검사점 수를 `int(np.ceil(np.linalg.norm(q2 - q1) / resolution)) + 1`로 셉니다. RRT의 한 걸음 0.2rad를 간격 0.02로 나누면 10이어야 하는데 이 PC에서는 10을 아주 조금 넘을 때가 있습니다. 그러면 검사점이 하나 늡니다. 씨앗 0에서는 그 점이 장애물을 0.005mm 파고드는 가지 하나를 막아 그 뒤의 나무가 달라집니다. 뽑는 자세는 같습니다(2026-12-22의 실행, `robotics/ch13/STATE.md`의 `ch13:check` 부분). 무작위를 쓰는 `b11`, `b12`, `b13`, `b16`, `lab19b`가 교안과 다른 까닭입니다.
 - 영문판은 이 줄을 고치지 않았습니다. 동작을 바꾸지 않는 것이 규칙이기 때문입니다. 대신 원본 `팔공간.py`와 영문판 `arm_cspace.py`의 그 한 줄만 `... / resolution - 1e-9)) + 1`로 고친 사본을 스크래치에 만들어 다섯 스크립트를 다시 돌렸습니다. 원본과 영문판의 숫자가 같았고(56개), 교안의 숫자가 나왔습니다. 그 출력이 `outputs/*.patched.txt` 5개와 `smooth.patched.png`, `fk_path.patched.png`입니다.
 - 노트의 `b13`, `b16` 출력 블록은 교안의 숫자를 실었습니다. 영문판에서는 `outputs/b13_smooth.patched.txt`, `outputs/b16_fk_path.patched.txt`가 그 숫자입니다.
 
@@ -219,7 +219,7 @@ python b20_execute.py
 
 - 없습니다. 36개 모두 이 PC(Windows)에서 돌렸습니다. 이 장의 스크립트에는 카메라, 화면 창, ROS 2가 필요 없습니다. `b18`의 `mujoco.Renderer`는 창을 띄우지 않고 그림을 만듭니다.
 - 다만 `b13`과 `b16`은 원본과 똑같이 오류로 멈추므로, 끝까지 돈 출력과 그림은 한 줄을 고친 사본의 것뿐입니다.
-- 교안의 숫자 가운데 `b02`, `b05`, `b07`의 1칸 차이와 `b20`의 충돌 검사 수 차이는 까닭을 찾지 못했습니다(노트 단계와 같은 결론).
+- 교안의 숫자 가운데 `b02`, `b05`, `b07`의 1칸 차이와 `b20`의 충돌 검사 수 차이는 처음에는 까닭을 찾지 못했습니다. 2026-12-22에 실행으로 찾았습니다. 앞의 셋은 라이다 레이 하나가 기둥에 닿기만 하는 자리이고, `b20`은 검사점 수를 올림할 때 하나씩 느는 것입니다(`robotics/ch13/STATE.md`의 `ch13:check` 부분).
 
 ## 점검 단계가 바꾼 것 (2026-12-15)
 

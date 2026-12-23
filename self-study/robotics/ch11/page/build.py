@@ -64,7 +64,7 @@ SLAM12_SRC = SLAM12 / "build-src" / "vol3" / "v3c11"
 SLAM12_V3C08 = SLAM12 / "build-src" / "vol3" / "v3c08"
 SLAM12_OUTS = SLAM12 / "outputs"
 SLAM12_NAMES = HERE / "slam12_names.json"
-SLAM12_UPSTREAM = re.compile(r"English rewrite of (src/SLAM12_수업자료/\S+) \(course repository, untracked")
+SLAM12_UPSTREAM = re.compile(r"English rewrite of (src/SLAM12_수업자료/\S+) \(course repository;")
 SLAM12_ROLE = {
     "ros/make_drive_log.py": "12교시 · 호스트에서 주행 기록 만들기",
     "ros/replay_node.py": "12교시 · 컨테이너 안의 ROS 2 노드",
@@ -75,7 +75,7 @@ SLAM12_ROLE = {
 }
 SLAM12_OUTPUT = {"ros/make_drive_log.py": "make_drive_log.txt", "ros/run_mapping.sh": "run_mapping.txt",
                  "ros/compare_maps.py": "compare_maps.txt"}          # c01 to c11: outputs/<stem>.txt
-SLAM12_OUT_LABEL = "검증된 실행 결과 (2026-12-15, 이 컴퓨터에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)"
+SLAM12_OUT_LABEL = "검증된 실행 결과 (2026-12-15, 학습자 PC에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)"
 SLAM12_OUT_LABEL_DOCKER = ("검증된 실행 결과 (2026-12-15, WSL의 Docker 컨테이너에서 영문판을 실행. 숫자와 저장된 지도는 "
                            "수업 판과 같습니다)")
 SLAM12_NOTE = {
@@ -87,12 +87,12 @@ SLAM12_NO_OUT = {
     "ros/replay_node.py": "컨테이너 안에서 run_mapping.sh가 띄우는 노드라 혼자 돌리지 않습니다. 이 노드가 찍은 두 줄은 "
                           "run_mapping.sh의 출력에 있습니다.",
     "ros/slam_params.yaml": "slam_toolbox가 읽는 설정 파일이라 실행 결과가 없습니다.",
-    "ros/Dockerfile.slam": "12교시의 이미지를 만드는 파일이라 실행 결과가 없습니다. 이 컴퓨터에서는 수업 판으로 이미지를 만들었고"
+    "ros/Dockerfile.slam": "12교시의 이미지를 만드는 파일이라 실행 결과가 없습니다. 학습자 PC에서는 수업 판으로 이미지를 만들었고"
                            "(2026-12-14, WSL의 Docker), 영문판으로 다시 빌드한 이미지가 그것과 같았습니다.",
 }
 SLAM12_H3_WORDS = {
     "이 보충 수업": "about",
-    "이 컴퓨터에서 돌린 것": "run",
+    "학습자 PC에서 돌린 것": "run",
     "교안과 다른 곳": "diff",
     "함께 저장된 읽을거리": "reading",
 }
@@ -122,7 +122,7 @@ EXTRA_AT = {
 # ("그림 `name.png`", or the text in FIG_NAMED_BY).
 FIG_CAPTIONS = {
     "room.png": "방 장면을 바로 위와 비스듬한 자리에서 MuJoCo로 찍은 사진입니다. 가운데가 섬, 주황이 기둥, 갈색이 상자, 초록 원기둥이 로봇입니다.",
-    "scan.png": "(7.6, 6.0)에서 150도를 보는 로봇의 스캔입니다. 왼쪽은 로봇 기준 점구름, 오른쪽은 같은 점을 방 기준으로 옮겨 방의 평면도에 겹친 것입니다.",
+    "scan.png": "(7.6, 6.0)에서 150도를 보는 로봇의 스캔입니다. 왼쪽은 로봇 기준 Point Cloud, 오른쪽은 같은 점을 방 기준으로 옮겨 방의 평면도에 겹친 것입니다.",
     "odom_map.png": "스캔 85개를 겹친 점 지도입니다. 왼쪽은 참 포즈로, 오른쪽은 바퀴 오도메트리로 쌓은 포즈로 옮겼습니다.",
     "icp.png": "0.75m 떨어진 두 스캔의 맞추기 전(왼쪽)과 ICP 28번 반복 뒤(가운데), 반복마다의 짝 사이 평균 거리(오른쪽)입니다.",
     "icp_traj.png": "참 궤적, 바퀴 오도메트리, 스캔 정합 오도메트리의 궤적을 방 위에 겹친 것입니다.",
@@ -136,9 +136,9 @@ FIG_CAPTIONS = {
 }
 FIG_DIR = {"map_comparison.png": SLAM12_OUTS}       # figures that are not in R/en/11-slam/outputs
 FIG_NAMED_BY = {"room.png": "`room.png`로 저장합니다"}
-FIG_SUFFIX = " 영문판을 이 컴퓨터에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
+FIG_SUFFIX = " 영문판을 학습자 PC에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
 FIG_NO_TEXT = {"room.png"}          # a rendered picture without any lettering
-FIG_SUFFIX_NO_TEXT = " 영문판을 이 컴퓨터에서 실행해 얻은 그림입니다."
+FIG_SUFFIX_NO_TEXT = " 영문판을 학습자 PC에서 실행해 얻은 그림입니다."
 # a sentence shown under the output label of these files (none: the notes say where a number differs from the deck)
 OUT_NOTE: dict[str, str] = {}
 # Korean output blocks whose numbers may differ from the English output, with the reason (none so far)
@@ -167,8 +167,8 @@ H3_WORDS = {
 # (old, new, how often old must occur; None = any number of times)
 REPLACE = [
     (" 같은 목록이 `STATE.md`의 \"교안과 다른 곳\"에도 있습니다.", "", 1),
-    ("이 PC(RENV, MuJoCo 3.17.0도 같음)", "이 PC(MuJoCo 4.0.1, 3.17.0도 같음)", 1),
-    ("(학습자 저장소의 `uv.lock`이 RENV와 같음)", "(이 PC의 실행 환경을 학습자 저장소의 `uv.lock`으로 만들었기 때문)", 1),
+    ("학습자 PC(RENV, MuJoCo 3.17.0도 같음)", "학습자 PC(MuJoCo 4.0.1, 3.17.0도 같음)", 1),
+    ("(학습자 저장소의 `uv.lock`이 RENV와 같음)", "(학습자 PC의 실행 환경을 학습자 저장소의 `uv.lock`으로 만들었기 때문)", 1),
     ("다룹니다(`sources.md` 6~8번).", "다룹니다(이 차시 끝의 더 읽을거리).", 1),
     ("로 읽었습니다(`sources.md`).", "로 읽었습니다.", 1),
     ("(`team/notes.md`)", "(팀프로젝트 노트)", 1),
@@ -733,8 +733,8 @@ def notes_html(page: Page) -> str:
         sys.exit(f"build.py: section 0 subsections to skip not found: {SKIP_H3_ZERO}")
     zbody = [ln for h, ls in zsubs[1:] if not h.startswith(SKIP_H3_ZERO) for ln in ["### " + h, *ls]]
     out.append(simple_section(page, "before", "읽기 전에", "0", "읽기 전에: 숫자 차이, 고쳐 읽을 곳, 기호, 쪽수", zbody,
-                              "이 PC의 실행 결과가 교안, 원고와 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 이 페이지가 쓰는 기호, 교안 쪽수와 수업일입니다. "
-                              "이 PC의 실행 환경은 학습자 저장소의 uv.lock으로 만든 Windows 환경입니다(파이썬 3.14.10, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1, matplotlib 3.11.2)."))
+                              "학습자 PC의 실행 결과가 교안, 원고와 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 이 페이지가 쓰는 기호, 교안 쪽수와 수업일입니다. "
+                              "학습자 PC의 실행 환경은 학습자 저장소의 uv.lock으로 만든 Windows 환경입니다(파이썬 3.14.10, NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1, matplotlib 3.11.2)."))
     for h, body in parts:
         if h and re.match(r"\d+차시:", h):
             out.append(session_section(page, h, body, used_widgets))
@@ -869,7 +869,7 @@ def slam12_code_data(files, code, blocks, gloss_rows, problems) -> None:
             "note": SLAM12_NOTE.get(f, ""),
             "glossary": [],
             "name": f,
-            "origin": f"수업 판 {m.group(1)}(강의 저장소에 커밋되지 않은 폴더)의 영문판",
+            "origin": f"수업 판 {m.group(1)}(보충 수업 폴더)의 영문판",
             "outLabel": SLAM12_OUT_LABEL_DOCKER if f == "ros/run_mapping.sh" else SLAM12_OUT_LABEL,
             "noOut": SLAM12_NO_OUT.get(f, ""),
         }

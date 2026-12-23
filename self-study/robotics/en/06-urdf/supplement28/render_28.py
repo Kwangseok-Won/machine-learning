@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/렌더_28.py (instructor figure tool for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/렌더_28.py (instructor figure tool for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Draw the two robots with MuJoCo and save them as PNG (EGL offscreen).
 - SO-101: TheRobotStudio/SO-ARM100 Simulation/SO101 (Apache-2.0)
 - myCobot 280 M5: elephantrobotics/mycobot_ros2 mycobot_description (BSD-2-Clause)

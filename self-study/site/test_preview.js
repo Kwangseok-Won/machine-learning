@@ -64,6 +64,7 @@ same(P.outKey(new URL('https://wimblerobotics.github.io/navigation/nav2-basics/#
 const plain = (parts) => P.plainOf(parts);
 same(P.cut('짧은 글입니다.', 100), ['짧은 글입니다.'], 'cut: short text unchanged');
 same(P.cut(null, 10), [], 'cut: nothing');
+same(P.cut('출력입니다(원고와 같음. 2026년에 돌림). 다음 문장은 조금 더 길게 이어집니다.', 34), ['출력입니다(원고와 같음. 2026년에 돌림).'], 'cut: no end inside an open bracket');
 const korean = '첫 문장입니다. 둘째 문장은 조금 더 깁니다. 셋째 문장은 여기서 끝나지 않고 길게 이어집니다 그리고 더 이어집니다.';
 same(P.cut(korean, 40), ['첫 문장입니다. 둘째 문장은 조금 더 깁니다.'], 'cut: whole sentences');
 const words = '띄어쓰기는 있지만 마침표가 없는 아주 긴 한 줄의 글이 여기에 길게 길게 이어지고 또 이어집니다';
@@ -114,9 +115,21 @@ same(P.pictureBox(1920, 1485, 152, 86, 1280, 800, 0), null, 'pictureBox: a sprit
 same(P.pictureBox(1600, 900, 370, 208, 400, 800, 66), null, 'pictureBox: nothing at 400 px');
 same(P.pictureBox(0, 0, 10, 10, 1280, 800, 0), null, 'pictureBox: a picture not loaded');
 
+// ---------------------------------------------------------------- the data file of a page
+// test_site.py expects the same names from preview.data_path: the two sides must agree.
+for (const [folder, file] of [['', 'preview.json'], ['ch9', 'preview-ch.json'], ['ch13', 'preview-ch1.json'], ['day2', 'preview-day.json'],
+  ['midterm', 'preview-midterm.json'], ['midterm5', 'preview-midterm.json'], ['hbkb', 'preview-hbkb.json'],
+  ['wiki', 'preview-etc.json'], ['dwa', 'preview-etc.json']]) {
+  same(P.dataFile(folder), file, `dataFile ${folder || '(the main page)'}`);
+}
+
 // ---------------------------------------------------------------- the file itself
 const src = fs.readFileSync(path.join(__dirname, 'preview.js'), 'utf8');
 ok((src.match(/\/\*WORDS\*\/\{\}/g) || []).length === 1, 'preview.js: one WORDS slot for preview.py');
+// the pages that share preview-etc.json: the same list in both files
+const shared = (text, open, close) => (text.split('SHARED = ' + open)[1] || '').split(close)[0].match(/[a-z]+/g) || [];
+same(shared(src, '[', ']').join(), shared(fs.readFileSync(path.join(__dirname, 'preview.py'), 'utf8'), '(', ')').join(), 'SHARED in preview.js and preview.py');
+ok(shared(src, '[', ']').length > 5, 'SHARED: a list of pages');
 ok(!/[가-힣]/.test(src), 'preview.js: Korean words belong in preview.py WORDS');
 ok(!/decks\/[A-Za-z0-9_-]+\/(?:index\.html|[st]\d+\.webp)/.test(src), 'preview.js: no literal path into a deck (test_decks.py DECK_PATH)');
 ok(/@floating-ui\/core@1\.8\.0\/dist\/floating-ui\.core\.umd\.min\.js/.test(src) && /@floating-ui\/dom@1\.8\.0\//.test(src),

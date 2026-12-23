@@ -2518,14 +2518,14 @@
 | 367~374 | `outputs/b07_heuristic.txt` |  |
 | 447~453 | `outputs/b08_potential.txt` |  |
 | 475~478 | `outputs/b09_navfn.txt` |  |
-| 521~526 | `outputs/b11_prm_rrt.txt` | 이 PC의 숫자 |
-| 536~541 | `outputs/b12_rrt_seeds.txt` | 이 PC의 숫자 |
+| 521~526 | `outputs/b11_prm_rrt.txt` | 학습자 PC의 숫자 |
+| 536~541 | `outputs/b12_rrt_seeds.txt` | 학습자 PC의 숫자 |
 | 590~596 | `outputs/b13_smooth.patched.txt` | 교안의 숫자라서 한 줄을 고친 사본의 출력과 같습니다 |
 | 612~615 | `outputs/b14_trapezoid.txt` |  |
-| 627~632 | `outputs/lab19b_shortcut.txt` | 이 PC의 숫자 |
+| 627~632 | `outputs/lab19b_shortcut.txt` | 학습자 PC의 숫자 |
 | 640~644 | `outputs/b16_fk_path.patched.txt` | 교안의 숫자라서 한 줄을 고친 사본의 출력과 같습니다 |
 | 736~741 | `outputs/b18_scene.txt` |  |
-| 772~777 | `outputs/b20_execute.txt` | 이 PC의 숫자(충돌 검사 12231) |
+| 772~777 | `outputs/b20_execute.txt` | 학습자 PC의 숫자(충돌 검사 12231) |
 
 노트 본문과 페이지 머리글의 코드 글자 가운데 한글이 든 것입니다. 노트에 29가지가 있고, 그중 하나는 표 아래에 적었습니다.
 
@@ -2848,7 +2848,7 @@
 | geom 이름 상자 | `box` | drive_scene | 지도에 없는 긴 상자(group 1) |
 | 몸체 이름 사람 | `person` | drive_scene | mocap 몸체. `nav_lab`의 `drive`가 `data.mocap_pos[0]`으로 옮김 |
 | 몸체 이름 로봇, 왼바퀴, 오른바퀴 | `robot`, `left_wheel`, `right_wheel` | drive_scene nav_lab | 8장 wheel_scene과 같은 이름. `lidar_points`의 `model.body("robot")`, `in_collision`의 이름 목록 |
-| 관절 이름과 구동기 이름 왼쪽, 오른쪽 | `left`, `right` | drive_scene | 8장과 같은 이름. 구동기의 순서(왼쪽, 오른쪽)는 그대로 |
+| 관절 이름과 액추에이터 이름 왼쪽, 오른쪽 | `left`, `right` | drive_scene | 8장과 같은 이름. 액추에이터의 순서(왼쪽, 오른쪽)는 그대로 |
 
 ### 출력 문구 (14장)
 
@@ -2916,6 +2916,67 @@
 - 부풀림: 14장의 원고와 코드는 부풀림(부풀림 층, `부풀림_반지름`)이라고 쓰고, 용어 기준의 한국어는 부풀리기(inflation)입니다. 영어 이름은 같은 inflation입니다.
 - lidar는 용어 기준대로 소문자로 썼습니다(주석과 독스트링). 상수 이름 `LIDAR_HEIGHT`, `LIDAR_MAX_RANGE`는 대문자 상수의 꼴입니다.
 - 순수 추종(pure pursuit), 스탠리(Stanley), 동적 창 방식(DWA), 진척 감시(progress checker), 도착 판정(goal checker)은 용어 기준에 없는 낱말이라 Nav2와 논문의 이름을 썼습니다.
+
+## 15장 (15-manipulation)
+
+2026-12-23에 더했습니다. 15.2절 「잡기의 물리: 마찰 원뿔」의 예제(수업 판, 로봇 과정 저장소 `src/15-manipulation`의 커밋 `84266b6`, `lab2.py`는 `cf7741d`)의 파이썬 6개를 옮길 때 쓴 이름입니다. 15장의 나머지 파일은 아직 옮기지 않았습니다. 파일 이름 대응표는 `15-manipulation/README.md`에 있습니다.
+
+- 위 장들과 같은 한국어 이름은 같은 영어 이름으로 옮겼습니다(`모델`, `데이터` → `model`, `data`, `그림` → `fig`, `칸` → `ax`, `색` → `color`, `이름` → `name`, `설정` → `settings`, `초` → `seconds`, `질량` → `mass`, `마찰` → `friction`, `가속도` → `accel`, `힘`, `합` → `force`, `total`, `위치` → `position`, `높이` → `height`).
+- 용어는 용어 기준(`../../hbkb/terms.md`)과 MuJoCo 문서의 낱말을 따랐습니다(gripper, finger, pad, grip force, slip, normal, tangential, friction cone). MJCF 안의 이름(`finger_l`, `pad_l`, `box`, `tcp`, `grip`, `lift` 등)은 원본에서도 영어라 그대로입니다.
+- 원래 영어인 이름(`g`, `i`, `c`, `s`, `d`, `TCP`)은 그대로입니다.
+
+이 대응은 원본과 영문판을 토큰으로 나누어 같은 자리의 이름을 짝지어 뽑았습니다(이름 448개가 하나씩 맞물림).
+
+### 모듈 (15장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 집게 | `gripper` | gripper_test_scene | 두 손가락 평행 집게의 MJCF 조각을 만드는 모듈 |
+| 집게시험장면 | `gripper_test_scene` | b04 b05 lab2 | 집게가 위아래로만 움직이는 시험대 |
+
+### 함수 (15장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 집게_몸체 | `gripper_body` | gripper gripper_test_scene | 손바닥과 두 손가락의 몸체 MJCF |
+| 집게_부속 | `gripper_parts` | gripper gripper_test_scene | 등식, 힘줄, 액추에이터, 센서 MJCF |
+| 시험대_xml | `bench_xml` | gripper_test_scene | 시험대 전체의 MJCF 글. `cone` 그림 풀이의 직접 들어 보기가 이 글을 틀로 씀 |
+| 만들기 | `make_bench` | gripper_test_scene b04 b05 lab2 | 시험대의 `model`과 `data`를 만들고 집게를 활짝 엶. 앞 장의 `만들기` → `make`와 다른 이름 |
+| 흘려보내기 | `run_for` | gripper_test_scene b04 b05 lab2 | 초만큼 `mj_step`을 되풀이 |
+| 들기 | `lift` | gripper_test_scene b04 b05 lab2 | 3s² - 2s³으로 부드럽게 올리고 0.5초 기다림 |
+| 한_걸음 | `one_step` | gripper_test_scene | `lift` 안의 함수. 걸음마다 올릴 높이를 정함 |
+| 들어_보기 | `try_lift` | b04 lab2 | 쥐고 6.5cm 들어 미끄러진 거리(mm)를 돌려줌 |
+| 최소_쥐는_힘 | `min_grip_force` | b03 | N = m(g + a) ÷ (μ × 손가락 수) |
+
+### 상수 (15장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 손가락_최대 | `FINGER_TRAVEL` | gripper gripper_test_scene | 0.04 m. 손가락 하나가 벌어지는 거리 |
+| 탁자_높이 | `TABLE_HEIGHT` | gripper_test_scene | 0.4 m |
+| 상자_높이 | `BOX_HEIGHT` | gripper_test_scene | 0.05 m |
+| 질량, 마찰, 최소 | `MASS`, `FRICTION`, `MIN_FORCE` | b04 lab2 (`FRICTION`은 b05에도) | 모듈 맨 위의 값. b03의 인자 `질량`, `마찰`은 `mass`, `friction` |
+
+### 변수와 인자 (15장)
+
+| 한국어 | 영어 | 쓰인 곳 | 비고 |
+|---|---|---|---|
+| 쥐는_힘 | `grip_force` | gripper b04 b05 lab2 | 손가락 하나가 누를 수 있는 가장 큰 힘(N). MJCF의 `forcerange` |
+| 상자_질량, 상자_x, 상자_y | `box_mass`, `box_x`, `box_y` | gripper_test_scene b04 b05 lab2 | |
+| 옵션 | `option` | gripper_test_scene b04 | MJCF `<option>`에 더하는 속성 글 |
+| 묶기 | `coupled` | gripper_test_scene | 두 손가락을 등식으로 묶을지 |
+| 들기_kp | `lift_kp` | gripper_test_scene | 올리는 액추에이터의 위치 이득 |
+| 부속 | `parts` | gripper_test_scene | `gripper_parts()`의 글 |
+| TCP_시작 | `tcp_start` | gripper_test_scene | 지역 변수라 소문자 |
+| 손가락, 위치 | `finger`, `position` | gripper gripper_test_scene | |
+| 매번 | `every_step` | gripper_test_scene | 걸음마다 부르는 함수 |
+| 끝 | `t_end` | gripper_test_scene | 4장 b23의 끝 시각과 같은 이름 |
+| 시작, 처음 | `start_time`, `start_height` | gripper_test_scene | `lift`가 시작하는 시각과 높이 |
+| 처음 | `start_gap` | b04 lab2 | 들기 전 TCP와 상자의 높이 차. 같은 한국어 이름이 위 줄과 뜻이 달라 나누었음 |
+| 손가락_수 | `n_fingers` | b03 | 마찰이 생기는 면의 수 |
+| 기본, 타원 | `default`, `elliptic` | b04 | 두 설정에서 미끄러진 거리. 11장의 `타원` → `ellipse`(신뢰 타원)와 다른 뜻 |
+| 패드 | `pad` | b05 | `"pad_l"`, `"pad_r"` |
+| 수직, 접선 | `normal`, `tangential` | b05 | 수직력과 접선력(N) |
 
 ## SLAM 12교시 수업자료 (slam12)
 

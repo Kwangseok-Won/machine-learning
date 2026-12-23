@@ -477,7 +477,7 @@ window.__chk = {
               await settle();
               X.star1000 = await look('star1000');
               if (!/지금까지 가장 좋은 경로 4\.873rad/.test(X.star1000.text) || !(X.star1000.state.path > 0)) fail(`${tag} sampling: RRT* at 1000 ${X.star1000.text}`);
-              if (!await radio('실행', '이 컴퓨터 그대로')) fail(`${tag} sampling: no run radio`);
+              if (!await radio('실행', '수업 코드 그대로')) fail(`${tag} sampling: no run radio`);
               if (!await radio('방법', 'RRT')) fail(`${tag} sampling: no RRT radio`);
               await settle();
               X.cls = await look(null);
@@ -609,7 +609,7 @@ window.__chk = {
               v.c3 = { first: s0.dist_mm, line: X.line.state.dist_mm, cells: [s0.cells, X.touch.state.cells, X.cut.state.cells], probe: X.probe.state.q };
             }
             if (name === 'arm3') {
-              // plan item arm3-labs: the six runs chosen by their radio buttons, the time by keys and the play button
+              // the six runs chosen by their radio buttons, the time by keys and the play button
               const J = await ev(`(async () => (await (await fetch(${sel}.el.dataset.src)).json()).runs.margin0.min_dist_t)()`);
               await settle();
               X.planned = await look();
@@ -648,11 +648,11 @@ window.__chk = {
               v.labs = { line: X.line.state.dist_mm, tree: X.tree.state.tree_n, m0: X.m0.state.dist_mm, lag: [X.p5.state.lag_deg[0], X.k5.state.lag_deg[0]] };
             }
             if (name === 'cspace') {
-              if (!await setBtn('교안 20쪽 자세', '(0°, 90°)')) fail(`${tag} cspace: no button for (0°, 90°)`);
+              if (!await setBtn('4일차 교안 20쪽 자세', '(0°, 90°)')) fail(`${tag} cspace: no button for (0°, 90°)`);
               await settle();
               X.p0 = await look('deck0');
               if (JSON.stringify(X.p0.state.probe) !== '[0,90]' || !/여유\(clearance\) −0\.070m/.test(X.p0.text) || !/부딪힘/.test(X.p0.text)) fail(`${tag} cspace: deck pose (0, 90) ${JSON.stringify(X.p0.state)} ${X.p0.text}`);
-              await setBtn('교안 20쪽 자세', '(45°, 45°)');
+              await setBtn('4일차 교안 20쪽 자세', '(45°, 45°)');
               await settle();
               X.p1 = await look(null);
               if (!/여유\(clearance\) 0\.047m/.test(X.p1.text) || !/안전/.test(X.p1.text) || X.p1.s.hash === X.p0.s.hash) fail(`${tag} cspace: deck pose (45, 45) ${X.p1.text}`);

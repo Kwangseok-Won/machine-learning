@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c10_particle_count.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c10_particle_count.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 10, run it yourself: how often does global localization end up in the wrong place as the particle count and the trust in measurements change?
 import numpy as np
 

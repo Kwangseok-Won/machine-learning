@@ -26,8 +26,8 @@ export function mount(el) {
   const table = h('table', { class: 'w-tbl' });
 
   const d = slider({ label: '거리 d', min: 0.1, max: 3, step: 0.05, value: st.d, format: (v) => `${fmt(v, 2)}rad`, onInput: (v) => set({ d: v }) });
-  const v = slider({ label: 'v최대', min: 0.5, max: 2, step: 0.1, value: st.v, format: (x) => fmt(x, 1), onInput: (x) => set({ v: x }) });
-  const a = slider({ label: 'a최대', min: 1, max: 8, step: 0.5, value: st.a, format: (x) => fmt(x, 1), onInput: (x) => set({ a: x }) });
+  const v = slider({ label: '최대 속도 v', min: 0.5, max: 2, step: 0.1, value: st.v, format: (x) => fmt(x, 1), onInput: (x) => set({ v: x }) });
+  const a = slider({ label: '최대 가속도 a', min: 1, max: 8, step: 0.5, value: st.a, format: (x) => fmt(x, 1), onInput: (x) => set({ a: x }) });
   const t = slider({ label: '시간 t', min: 0, max: 1000, step: 1, value: 500, format: (x) => `${fmt((x / 1000) * trapezoidalProfile(st.d, st.v, st.a).total, 3)}초`, onInput: (x) => set({ frac: x / 1000 }) });
 
   function set(change) {
@@ -81,7 +81,7 @@ export function mount(el) {
     if (prof.triangle) {
       lines.push(`식 T = 2√(d/a) = 2√${fmt(st.d / st.a, 4)} = ${fmt(2 * Math.sqrt(st.d / st.a), 3)}초, 가장 빠를 때 √(a·d) = ${fmt(Math.sqrt(st.a * st.d), 4)}rad/s\n`);
     } else {
-      lines.push(`식 T = d/v + v/a = ${fmt(st.d / st.v, 3)} + ${fmt(st.v / st.a, 3)} = ${fmt(st.d / st.v + st.v / st.a, 3)}초, 가장 빠를 때 v최대 ${fmt(st.v, 3)}rad/s\n`);
+      lines.push(`식 T = d/v + v/a = ${fmt(st.d / st.v, 3)} + ${fmt(st.v / st.a, 3)} = ${fmt(st.d / st.v + st.v / st.a, 3)}초, 가장 빠를 때 ${fmt(st.v, 3)}rad/s(최대 속도)\n`);
     }
     lines.push(
       h('span', { class: 'hl', text: '수업 함수 ' }),
@@ -101,7 +101,7 @@ export function mount(el) {
       return h('tr', { class: on ? 'on' : null }, h('td', { text: `(${vv}, ${aa})` }), h('td', { text: `${fmt(p.total, 3)}초` }), h('td', { text: acc <= 2.0 ? '사다리꼴' : '삼각형' }), h('td', { text: `${fmt(Math.min(acc, 2.0), 2)}rad` }));
     });
     table.replaceChildren(
-      h('caption', { class: 'w-small', text: 'lab19a_trapezoid.py: 2rad를 네 가지 (v최대, a최대)로' }),
+      h('caption', { class: 'w-small', text: 'lab19a_trapezoid.py: 2rad를 네 가지 (최대 속도 v, 최대 가속도 a)로' }),
       h('tr', {}, h('th', { text: '(v, a)' }), h('th', { text: '시간' }), h('th', { text: '모양' }), h('th', { text: '가속·감속 거리' })),
       ...rows,
     );

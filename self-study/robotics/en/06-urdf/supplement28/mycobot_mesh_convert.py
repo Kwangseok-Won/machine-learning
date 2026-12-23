@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/mycobot_메시변환.py (instructor tool for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/mycobot_메시변환.py (instructor tool for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Convert the DAE meshes of the myCobot 280 M5 to STL (MuJoCo cannot read DAE)."""
 import trimesh, os, re
 S = '/tmp/myros2/mycobot_description/urdf/mycobot_280_m5/'

@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab25b_20hz.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab25b_20hz.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 25, more to try: change the control period from 0.02 s (50Hz) to 0.05 s (20Hz)."""
 import matplotlib.pyplot as plt
 import numpy as np

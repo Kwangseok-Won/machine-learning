@@ -520,6 +520,8 @@ names = {
     "rule": "no name of a person may appear on a page; these places carry one (the name itself is not copied here)",
     "places": [
         {"where": "docs/2026-09-08.ipynb, cell 0 (markdown)", "what": "author line ('작성자: ...')"},
+        {"where": "docs/2026-09-08.ipynb, cells 34 and 47 (code and output)",
+         "what": "the given name of the Python decks' author in Latin letters, in example strings"},
         {"where": "deck py5 page 3, deck py7 page 3", "what": "author's name under the title"},
         {"where": "deck py4 page 30", "what": "a person's name as the value in a dictionary example"},
         {"where": "deck git pages 1 to 30", "what": "the author's name in every page header; PDF metadata Author"},

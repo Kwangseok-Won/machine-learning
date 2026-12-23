@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c08_scan_odometry.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c08_scan_odometry.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 8, run it yourself: with the wheels as the first guess, do far scans match too? What happens to scan-matching odometry with a cheaper lidar?
 import numpy as np
 

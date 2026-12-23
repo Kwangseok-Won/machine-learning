@@ -29,8 +29,8 @@
   }
 
   const WHERE = {
-    win: '이 컴퓨터의 Windows에서 Python 3.14.10으로',
-    gpu: '이 컴퓨터의 Windows에서 Python 3.14.10, torch 2.15.0, torchvision 0.29.2로. 신경망은 그래픽 카드(cuda)에서 돌렸습니다',
+    win: '학습자 PC의 Windows에서 Python 3.14.10으로',
+    gpu: '학습자 PC의 Windows에서 Python 3.14.10, torch 2.15.0, torchvision 0.29.2로. 신경망은 그래픽 카드(cuda)에서 돌렸습니다',
   };
   const outLabel = (item) => `검증된 실행 결과 (2026-12-02, ${WHERE[item.where]}. 영문판을 그대로 실행했고, 숫자는 수업 판의 출력과 같습니다)`;
   const NO_OUT = { helper: '다른 예제가 불러 쓰는 도우미 모듈이라 따로 출력이 없습니다.' };

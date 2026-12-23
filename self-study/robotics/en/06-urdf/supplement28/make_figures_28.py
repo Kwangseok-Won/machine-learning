@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_만들기_28.py (instructor figure tool for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_만들기_28.py (instructor figure tool for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Session-28 supplement figures: labels for the two robots, spec concepts, holding torque, timeline.
 
 Run: python render_28.py (render PNGs, joint screen coordinates, pts.npy) -> python make_figures_28.py -> fig/f17 to f21

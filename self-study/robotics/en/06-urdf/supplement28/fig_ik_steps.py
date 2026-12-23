@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_ik_단계.py (instructor figure tool for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/그림_ik_단계.py (instructor figure tool for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """Six panels that draw the inverse kinematics of the 3-joint arm (three_joint_arm.urdf.xacro) one step at a time -> fig/f24_ik_step_1.png (1-3), _2.png (4-6)
 Target: the farthest point (0.30, 0, 0.05) m of the radius-0.08 circle (step 0 of b22). L1 = 0.20, L2 = 0.18, shoulder height 0.1.
 Angles in the vertical-plane panels are 'measured from up (z) toward horizontal' (0 degrees for this arm = standing straight up)."""

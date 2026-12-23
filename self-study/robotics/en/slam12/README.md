@@ -12,6 +12,7 @@
 - 12교시는 수업의 `Dockerfile.slam`으로 만든 이미지에서 원본을 네 번, 영문판을 세 번 돌렸습니다. 일곱 번 모두 저장된 지도 파일(pgm)이 바이트까지 같았고 찍힌 숫자도 같았습니다. 2일차 교안 42~44쪽의 숫자와도 같습니다.
 - 수업 스크립트 `지도그리기.sh`는 이 PC에서 지도를 저장한 뒤에도 끝나지 않았습니다. 줄이 같은 영문판 `run_mapping.sh`도 똑같습니다. 까닭과 확인한 처방은 아래 "원본과 교안에서 눈에 띈 것"의 1번에 있습니다.
 - 2일차 교안이 적은 출력 가운데 여덟 군데는 이 PC에서 돌린 숫자와 조금 다릅니다. 원본과 영문판은 이 PC에서 서로 같으니 옮기면서 생긴 차이는 없습니다. 같은 절의 3번에 표가 있습니다.
+- 2026-12-22에 호스트에서 도는 영문판 33개를 클라우드의 Linux 가상 머신에서 네 가지 설정으로 다시 돌렸습니다. 스크립트와 출력은 `../../ch11/runs/2026-12-22-linux/`에 있습니다(`machine.txt`가 목록, `compare.txt`가 파일마다의 결과). 숫자가 갈리는 까닭은 `../../ch11/STATE.md`의 "다른 컴퓨터에서 돌린 것"과 11장 페이지의 "교안과 다른 곳"에 있습니다.
 - `outputs/`에는 이 PC에서 영문판을 돌린 결과가 있습니다. 화면 출력 34개, 그림 12장, 12교시가 저장한 지도와 로그 4개, 비교 기록 2개(`_helpers_check.txt`, `_slam_runs.txt`)입니다.
 - 식별자 대응은 `../glossary.md`의 "SLAM 12교시 수업자료 (slam12)" 절에 있습니다. 점검 단계(en:check)가 2026-12-15에 이 폴더의 `glossary-additions.md`를 그 절로 옮기고 지웠습니다(맨 아래 "점검 단계가 바꾼 것 (2026-12-15)").
 
@@ -94,7 +95,7 @@ slam12/
 ## 첫 줄의 원본 표시
 
 - 가져온 30개: `# English rewrite of https://github.com/playideas/python-book/blob/main/build-src/vol3/v3c11/<원래 파일 이름>`입니다(8장 파일은 `v3c08`). `../11-slam/`, `../08-kalman/`의 파일 그대로이고, 한글 파일 이름은 퍼센트 인코딩되어 있습니다.
-- 새로 옮긴 18개: `# English rewrite of src/SLAM12_수업자료/<경로> (course repository, untracked; not in the textbook repository)`입니다. 교재 저장소의 `main`에 없는 파일이라 규칙대로 가져온 자리의 경로를 적었습니다.
+- 새로 옮긴 18개: `# English rewrite of src/SLAM12_수업자료/<경로> (course repository; not in the textbook repository)`입니다. 교재 저장소의 `main`에 없는 파일이라 규칙대로 가져온 자리의 경로를 적었습니다.
 - `ros/run_mapping.sh`는 셔뱅(shebang) 줄이 첫 줄에 있어야 해서 원본 표시가 둘째 줄입니다.
 - `examples/vol3/pyproject.toml`은 교재 저장소에 같은 파일이 있어서 그 주소를 적었습니다. `uv.lock`은 uv가 만드는 파일이라 원본 표시 없이 바이트 그대로 두었습니다.
 
@@ -104,7 +105,7 @@ slam12/
 
 | 원본 | 영문판 | 하는 일 | 불러 쓰는 파일 |
 |---|---|---|---|
-| `방장면.py` | `room_scene.py` | 벽과 기둥이 있는 10m × 8m 방의 MJCF, mocap 로봇 놓기, `mj_multiRay`로 흉내 낸 2차원 라이다(lidar), 거리를 로봇 기준 점구름으로 | b02 b03 b04 b05 b11 c02, drive_data, ros/make_drive_log, ros/compare_maps |
+| `방장면.py` | `room_scene.py` | 벽과 기둥이 있는 10m × 8m 방의 MJCF, mocap 로봇 놓기, `mj_multiRay`로 흉내 낸 2차원 라이다(lidar), 거리를 로봇 기준 Point Cloud로 | b02 b03 b04 b05 b11 c02, drive_data, ros/make_drive_log, ros/compare_maps |
 | `포즈도구.py` | `pose_tools.py` | 평면 포즈 (x, y, θ)와 3×3 동차 변환 사이의 변환, 점 옮기기, 상대 포즈, 포즈 잇기와 쌓기, 각도 감싸기 | b04 b05 b07 b08 b10 b11 b13 b18 b19 b20 c03 c04 c06 c07 c08 c09, drive_data grid_tools icp_tools particle_tools pose_graph slam_lab, ros/make_drive_log, ros/compare_maps |
 | `주행데이터.py` | `drive_data.py` | 섬 둘레 84걸음의 참 포즈, 바퀴 오도메트리(wheel odometry) 증분(잡음과 치우침), 라이다 스캔 | b02 b05 b08 b10 b11 b13 b15 b16 b17 b19 b20 c04 c07 c08 c09 c10 c11, ros/make_drive_log |
 | `그림도구.py` | `plot_tools.py` | 방의 평면도를 그래프 칸에 그림 | b04 b05 b11 |
@@ -159,7 +160,7 @@ slam12/
 
 - `pose_tools.py`: `wrap_angle`, `pose_matrix`, `matrix_pose`, `transform_points`, `relative_pose`, `compose_pose`, `chain_poses`. (모듈)
 - `plot_tools.py`: 방의 벽, 섬, 기둥, 상자를 위에서 본 모양으로 그리는 `draw_room`. 교안에는 이 파일의 이름이 나오지 않습니다. `b04`가 처음 불러 써서 이 교시에 두었습니다. (모듈)
-- `b04_scan_plot.py`: 로봇 기준 점구름을 `T_room_robot`으로 방 기준에 옮깁니다. 그림 `scan.png`. (RENV)
+- `b04_scan_plot.py`: 로봇 기준 Point Cloud를 `T_room_robot`으로 방 기준에 옮깁니다. 그림 `scan.png`. (RENV)
 - `c03_square_loop.py`: (7.6, 6.0)에서 150도를 보는 로봇의 4m 앞 점이 방향 오차 0, 1, 5도에 따라 어디로 가는지 봅니다. 1m 가고 왼쪽으로 90도 도는 걸음 네 번으로 네모 한 바퀴를 돌고, 걸음마다 91도로 돌면 끝 포즈가 x 0.035, y -0.034, 방향 4.0도로 어긋납니다. 1일차 교안 18쪽의 "slab03.py 출력"과 같은 숫자입니다. (RENV)
 
 **4교시: 바퀴만 믿으면 (1일차 교안 22~27쪽, 책 11.2절)**

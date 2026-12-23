@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab24c_imu.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab24c_imu.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 24 hands-on run 2: tilt the chip to roll -30 degrees, pitch 15 degrees."""
 import numpy as np
 

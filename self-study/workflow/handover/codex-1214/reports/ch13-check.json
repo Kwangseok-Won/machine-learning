@@ -1,0 +1,258 @@
+{
+ "summary": "I checked everything this run added to the chapter 13 page adversarially, fixed what was wrong, rebuilt the page and checked it again. All offline and browser checks pass; nothing is committed or published.\n\nThe measured numbers held. In a setting that reproduces the learner's PC, gen_figures.py gives every number of the 11 figure data files again, apart from one last digit and the measured times. The class code (HEAD 65a3016) and the English rewrite print the same 250 numbers.\n\nWhat failed were the reasons. The page gave a wrong or no cause for every difference from the deck, and all of them now have one backed by a run:\n- **Random examples:** the drawn samples are the same in both runs. One branch cuts 0.005 mm into an obstacle and is kept by the deck's run and dropped by the PC's.\n- **Deck's numbers:** with NumPy's uniform() in one rounding, as its macOS wheels for Apple silicon compute it, the unchanged class code prints every random number of the deck.\n- **Cell counts (b02, b05, b07):** one lidar ray only touches a pillar.\n\nA second reading that looked only for counterexamples found more, in the notes, two captions, the intro and even two explanations copied from the deck. STATE.md has the part \"검사 (ch13:check)\" with 23 findings; scripts and outputs are in ch13/runs/2026-12-22-linux.\n\nStill open: no real Mac, claude.ai viewer or touch test was possible, the site copy is not rebuilt, and one README outside my scope still gives the old reasons.",
+ "changed": {
+  "notes_and_page": [
+   "/home/user/machine-learning/self-study/robotics/ch13/notes.md",
+   "/home/user/machine-learning/self-study/robotics/ch13/page/build.py",
+   "/home/user/machine-learning/self-study/robotics/ch13/page/content/00-intro.html",
+   "/home/user/machine-learning/self-study/robotics/ch13/page/page.template.html",
+   "/home/user/machine-learning/self-study/robotics/ch13/page/ch13.html (built, 254,865 bytes)",
+   "/home/user/machine-learning/self-study/robotics/ch13/page/data, page/fig3d.js, page/widgets (built copies)"
+  ],
+  "figures": [
+   "/home/user/machine-learning/self-study/robotics/ch13/figures/gen_figures.py",
+   "/home/user/machine-learning/self-study/robotics/ch13/figures/check_deck_numbers.py",
+   "/home/user/machine-learning/self-study/robotics/ch13/figures/data/*.json (texts, key names and the new grid.own_pair_only; no measured number changed)"
+  ],
+  "exercises": [
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/places.json",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/forces.js",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/search.js",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/timing.js",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/trapezoid.js",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/gen_data.py",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/data/*.json (made.patched in English)",
+   "/home/user/machine-learning/self-study/robotics/ch13/widgets/README.md"
+  ],
+  "kit_fig3d": [
+   "/home/user/machine-learning/self-study/fig3d/fig3d.js",
+   "/home/user/machine-learning/self-study/fig3d/test_fig3d.js",
+   "/home/user/machine-learning/self-study/fig3d/check/check_fig3d.js",
+   "/home/user/machine-learning/self-study/fig3d/README.md",
+   "/home/user/machine-learning/self-study/fig3d/demo.html"
+  ],
+  "records": [
+   "/home/user/machine-learning/self-study/robotics/ch13/STATE.md (part 검사 (ch13:check), dated notes on older statements)",
+   "/home/user/machine-learning/self-study/robotics/ch13/sources.md",
+   "/home/user/machine-learning/self-study/robotics/ch13/interactive/BUILD-fig.md",
+   "/home/user/machine-learning/self-study/robotics/ch13/interactive/BUILD-widgets.md",
+   "/home/user/machine-learning/self-study/robotics/ch13/interactive/PLAN.md",
+   "/home/user/machine-learning/self-study/robotics/ch13/potential/DIGEST.md",
+   "/home/user/machine-learning/self-study/robotics/ch13/potential/draft.md",
+   "/home/user/machine-learning/self-study/workflow/handover/codex-1214/progress/ch13-check.md"
+  ],
+  "new": [
+   "/home/user/machine-learning/self-study/robotics/ch13/runs/2026-12-22-linux/ (scripts on the English rewrite, their outputs, run_all.sh, wheel_fmadd.sh, machine.txt)"
+  ],
+  "unchanged_on_purpose": [
+   "/home/user/machine-learning/self-study/robotics/ch13/page/publish_files.json (put back to the committed version with the PC's paths after each build)",
+   "/home/user/machine-learning/self-study/robotics/lab/ (ch13:widgets changed nothing there)"
+  ]
+ },
+ "findings": [
+  {
+   "what": "Why the random examples (b11, b12, b13, b16, lab19b) differ from the deck: the page said the random stream changes. The drawn poses are the same in both runs. One branch of seed 0 (iteration 429, (62.3, 116.0) to (56.4, 106.1) deg) cuts 0.005 mm into an obstacle; 12 check points see it, 11 step over it.",
+   "where": "notes.md section 0, sampling caption, timing step 5, fig3d README, build notes",
+   "source": "class sampling_planners and arm_cspace run for 20 seeds: runs/2026-12-22-linux/one_branch.txt",
+   "fixed": true
+  },
+  {
+   "what": "Which computer gives the deck's numbers was open. With uniform() in one rounding the unchanged class code prints every random number of the deck, b20's 12219 checks too. NumPy's macOS arm64 wheels compute it with one fmadd, the Linux arm64 wheel with fmul and fadd. A real Mac was not tried, and the page says so.",
+   "where": "notes.md section 0",
+   "source": "one_rounding.txt, wheel_fmadd.txt",
+   "fixed": true
+  },
+  {
+   "what": "The one-cell differences of b02, b05 and b07 had no cause. Ray 136 of scan 67 only touches the pillar (0.7, 5.3). Sent on to the wall, all three examples print the deck's counts.",
+   "where": "notes.md section 0, STATE.md, BUILD-widgets.md",
+   "source": "one_ray.txt; the arm64 Python under QEMU gives the deck's counts without a change",
+   "fixed": true
+  },
+  {
+   "what": "b20's check count had no cause, and the reason given for the equal path was wrong. 341 of 965 full steps get one check point more, and no answer changes.",
+   "where": "notes.md sections 0 and 20",
+   "source": "extra_points.txt",
+   "fixed": true
+  },
+  {
+   "what": "Why b13 stops on the PC was not said. A shortcut waypoint lies 0.36 mm from an obstacle, and after six rounds of midpoints the spline still cuts 0.003 mm.",
+   "where": "notes.md session 19",
+   "source": "b13_stop.txt",
+   "fixed": true
+  },
+  {
+   "what": "The figure cspace3 called every blocked pose a pose near a pillar. 10,626 of the 65,071 poses below 30 mm and 6,762 of the 41,857 touching ones are the arm folded onto itself.",
+   "where": "notes.md session 20, cspace3 title, caption, readout and fallback",
+   "source": "own_pair.txt (ten pairs of CollisionChecker)",
+   "fixed": true
+  },
+  {
+   "what": "Margin 60 mm: 'not found within 8000 iterations' without the reason. The shoulder must pass a pillar's direction, and there the end of the upper arm leaves 52.6 mm however the rest is folded, so no wider margin has a way.",
+   "where": "notes.md session 20 (two places)",
+   "source": "geometry of lab_scene.py, grids down to 1 deg and the class RRT: margins.txt",
+   "fixed": true
+  },
+  {
+   "what": "The page said nothing bounds the path of A* with the Manhattan heuristic. It is sqrt(2) times a consistent heuristic, so the path is at most 1.414 times the shortest. The bound w of weighted A*, which the page could not check, now has a short proof.",
+   "where": "notes.md session 17 and section 0 items 5 and 8; copied from deck path2 page 47",
+   "source": "proof on the page; 34,722 random maps with the class search(): length_bound.txt",
+   "fixed": true
+  },
+  {
+   "what": "Why b14 prints 0.774 and not 0.775: the page repeated the deck's 'misses the top'. The middle one of 2001 samples is the top; np.gradient averages the two sides.",
+   "where": "notes.md session 19 and section 0 item 9, trapezoid step 5; deck path2 page 108, path page 64",
+   "source": "recomputed with b14's samples",
+   "fixed": true
+  },
+  {
+   "what": "Two captions were wrong. bfs: the two waves do not meet at the goal; the upper one reaches it at step 10 and they meet at step 12 to its lower right. navfn: the way from (0, 1) never moves away from the goal; only a start inside the U does (1.48 m to 2.33 m).",
+   "where": "figures/gen_figures.py, data/bfs.json, data/navfn.json, notes.md",
+   "source": "class BFS with either side closed; distances along the class path",
+   "fixed": true
+  },
+  {
+   "what": "Narrow gap: why only the sum of all walls blocks 0.30 m was missing, and the tremble was given as 0.002 m (it is 0.0025 m). Two corners push twice as hard, so the blocked width grows from 0.268 to 0.322 m.",
+   "where": "notes.md session 18",
+   "source": "narrow_gap.txt",
+   "fixed": true
+  },
+  {
+   "what": "Dijkstra and A* were said to find the same path or answer. The length is the same, but 63 of 142 cells differ in b05 and 104 of 202 in b07.",
+   "where": "notes.md session 17 and summary table, intro chips",
+   "source": "same_length.txt",
+   "fixed": true
+  },
+  {
+   "what": "Seed-0 results were stated as trends. 20 seeds added: PRM finds a way 19, 17 and 9 times with 300, 100 and 30 samples; RRT needs 929, 430 and 195 iterations on average with steps of 0.1, 0.2 and 0.4 rad.",
+   "where": "notes.md session 18, sampling steps 2 and 4",
+   "source": "seed_trends.txt",
+   "fixed": true
+  },
+  {
+   "what": "Exercises: forces step 7 asked for a point its scene did not allow (y 2.3); rule step 4 said every start outside the U reaches the goal; trapezoid step 3 had a wrong condition; labels v최대 and a최대.",
+   "where": "widgets/places.json, forces.js, timing.js, trapezoid.js",
+   "source": "class code runs, rule_robot.txt, the exercises in the browser",
+   "fixed": true
+  },
+  {
+   "what": "Pages of deck path (20, 31, 33, 34, 36, 47, 51) were written without the deck's name in views and exercises and read as path2.",
+   "where": "fig3d.js, search.js, places.json, captions",
+   "source": "text of both decks",
+   "fixed": true
+  },
+  {
+   "what": "Views: curve colours vanished from the labels in the dark theme (smooth, fkpath), the rest point of armpot had no name, a wrist label of cspace3 was cut off.",
+   "where": "fig3d.js",
+   "source": "screenshots at 1280 and 400 px",
+   "fixed": true
+  },
+  {
+   "what": "The intro said only session 20 needs mujoco. b02, b05 and b07 need it too, because they scan the room of chapter 11 again.",
+   "where": "page/content/00-intro.html",
+   "source": "import graph of the class folder",
+   "fixed": true
+  },
+  {
+   "what": "Six display formulas had to be scrolled sideways at 400 px. They are split; now no formula is wider than its box.",
+   "where": "notes.md",
+   "source": "measured in the browser at 400 px",
+   "fixed": true
+  },
+  {
+   "what": "Potential field text: two sentences stood too close to the manuscript. Every cited statement and every formula with its signs holds against Modern Robotics, the Columbia slides, the McGill report and deck navi3.",
+   "where": "notes.md session 18",
+   "source": "sources read again; numeric gradients of all formulas",
+   "fixed": true
+  },
+  {
+   "what": "The three points left by ch13:write: Korean class file names and plan keys in the data and views, the two labels, 이 PC against 이 컴퓨터.",
+   "where": "figures/data, fig3d.js, widgets",
+   "source": "report of ch13:write",
+   "fixed": true
+  },
+  {
+   "what": "The English rewrite's README still gives the random stream as the reason (line 124) and says the causes of the one-cell and check-count differences were not found (line 222).",
+   "where": "/home/user/machine-learning/self-study/robotics/en/13-path-planning/README.md",
+   "source": "one_branch.txt, one_ray.txt, extra_points.txt",
+   "fixed": false
+  }
+ ],
+ "tests": [
+  {
+   "name": "page/build.py",
+   "result": "OK: 254,865 bytes, 12 figure pairs, 5 exercises, 294 slide references inside their decks, 13 code snippets equal to the English rewrite"
+  },
+  {
+   "name": "node page/test_page.js",
+   "result": "238 passed, ALL CHECKS PASSED (run right after the build)"
+  },
+  {
+   "name": "node widgets/test_widgets.js",
+   "result": "8365 passed, ALL CHECKS PASSED"
+  },
+  {
+   "name": "node fig3d/test_fig3d.js",
+   "result": "1389 passed, ALL CHECKS PASSED"
+  },
+  {
+   "name": "figures/check_deck_numbers.py",
+   "result": "108 passed"
+  },
+  {
+   "name": "gen_figures.py, full run in scratch in the PC's setting",
+   "result": "all numbers equal to the committed data except one last digit in potential.json, the measured times and the font name; the scratch copy skips b18's picture because this machine has no OpenGL"
+  },
+  {
+   "name": "check_fig3d.js --page (ports 11400 to 11429)",
+   "result": "twelve views at 1280 and 400 px, light and dark: ALL CHECKS PASSED, console 0, fallback text without WebGL; run before the last three wording changes in notes.md"
+  },
+  {
+   "name": "check_fig3d.js on fig3d/demo.html",
+   "result": "1280 and 400 px, light: ALL CHECKS PASSED"
+  },
+  {
+   "name": "widgets/check/check_widgets.js (ports 11440 to 11459)",
+   "result": "five exercises in four settings and with reduced motion: ALL CHECKS PASSED"
+  },
+  {
+   "name": "ch4 check_page.js (ports 11460 to 11469)",
+   "result": "four settings: 229 formulas without an error, no sideways scroll, 12 pictures, 5 exercises, console 0; run before the last three wording changes in notes.md"
+  },
+  {
+   "name": "keyboard only, own script",
+   "result": "1280 and 400 px: 196 of 196 controls reached with Tab, every key step worked, console 0"
+  },
+  {
+   "name": "control names, own script",
+   "result": "every button and slider that the text names in quotes exists under that name"
+  },
+  {
+   "name": "formula width, own script",
+   "result": "no formula wider than its box at 400 or 1280 px, on the final build"
+  },
+  {
+   "name": "ruff check --ignore E501",
+   "result": "All checks passed on the changed and new Python files"
+  },
+  {
+   "name": "style scan of the built page, captions and view texts",
+   "result": "no dashes, exclamation marks, emoji or old terms; no dead anchors; the same 74 ids in the same order as the committed page"
+  }
+ ],
+ "issues": [
+  "Not testable here: a real Mac with Apple silicon (its rounding is imitated), the claude.ai viewer, and touch on a phone.",
+  "/home/user/machine-learning/self-study/robotics/en/13-path-planning/README.md lines 124 and 222 still give the old reasons; it is outside my write scope.",
+  "The site copy of ch13 is not rebuilt, so site/out/ch13 still carries the wrong reasons and captions.",
+  "page/test_page.js reports 34 failures when page/publish_files.json is the committed file with the PC's paths; it passes right after a build."
+ ],
+ "notes_for_main": [
+  "Rebuild the site copy of ch13. Only texts, labels, colour dots and some formula blocks changed; anchors and outside links are the same, and nothing changes in how nav or preview are called.",
+  "Suggested text for en/13-path-planning/README.md line 124, in place of '검사 결과와 그 뒤의 난수 흐름이 달라집니다': '씨앗 0에서는 그 점이 장애물을 0.005mm 파고드는 가지 하나를 막아 그 뒤의 나무가 달라집니다. 뽑는 자세는 같습니다(robotics/ch13/STATE.md의 \"검사 (ch13:check)\").' For line 222: the causes were found on 2026-12-22, one lidar ray that only touches a pillar and the rounding up of the number of check points.",
+  "Chapter 11 calls Apple silicon a guess. It now has stronger support: NumPy's macOS arm64 wheels round low + range * u once, and that alone gives every random number of the chapter 13 deck.",
+  "Wording errors found in the decks, for decks/fixed if you want them recorded: path2 page 47 (Manhattan has no bound), page 108 and path page 64 (reason for 0.774), page 134 ('more than 170 deg' is exactly 170), page 35 (the waves do not meet at the goal), page 23 (a small interval 'misses nothing').",
+  "CLAUDE.md is out of date on ch13: it says there is no English rewrite and seven figure pairs. The page now has code from en/13-path-planning, twelve pairs, five exercises and a runs/ folder.",
+  "The textbook manuscript was readable again at /home/user/scratch/python-book (b2a28ce). I read chapter 13 to its end; every statement of the page that cites it holds. I left the links to it unchanged.",
+  "Renamed inside the figure data: arm3 plan keys and class_files are now English. A search of site, decks, course-index and codex sources found no user of the old names.",
+  "The evidence scripts reuse run_with.py and windows_math.py of robotics/ch11/runs/2026-12-22-linux and need the Windows ucrtbase.dll named in the machine.txt there."
+ ]
+}

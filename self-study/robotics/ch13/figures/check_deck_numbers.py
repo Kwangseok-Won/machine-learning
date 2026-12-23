@@ -148,8 +148,11 @@ ok(c3["deck_p47"]["cells"] == 180 ** 3, "page 47: 180^3 cells")
 # ---- page 79: the plan and the two runs of b20_execute.py (collision checks: 12219 on the slide, 12231 here)
 it, tn, rv, sv, pl, ck, tt = grab(79, r"RRT 반복 (\d+), 나무 점 (\d+), RRT 꼭짓점 (\d+), 지름길 꼭짓점 (\d+), 경로 길이\(rad\) ([\d.]+),\s*충돌 검사 (\d+) / 걸리는 시간 ([\d.]+)초")
 P = a3["plan"]
-ok([int(it), int(tn), int(rv), int(sv), float(pl), float(tt)] == [P["RRT 반복"], P["나무 점"], P["RRT 꼭짓점"], P["지름길 꼭짓점"], P["경로 길이(rad)"], P["total_s"]], "page 79: plan")
-ok(int(ck) == 12219 and P["충돌 검사"] == 12231, "page 79: collision checks 12219 on the slide, 12231 in our run (known difference)")
+ok([int(it), int(tn), int(rv), int(sv), float(pl), float(tt)] == [P["RRT iterations"], P["tree points"], P["RRT vertices"],
+                                                                     P["shortcut vertices"], P["path length (rad)"], P["total_s"]],
+   "page 79: plan")
+ok(int(ck) == 12219 and P["collision checks"] == 12231,
+   "page 79: collision checks 12219 on the slide, 12231 in our run (last-digit difference, STATE.md, 검사 (ch13:check))")
 ok([c3["plan"][k] for k in ("iterations", "tree_n", "raw_n", "short_n", "path_rad")] == [int(it), int(tn), int(rv), int(sv), float(pl)], "page 79: plan of cspace3")
 for line in a3["printed"]["b20_execute.py"][1:4]:
     ok(re.sub(r"\s+", " ", line).strip() in re.sub(r"\s+", " ", page[79]), f"page 79: printed line on the slide: {line!r}")

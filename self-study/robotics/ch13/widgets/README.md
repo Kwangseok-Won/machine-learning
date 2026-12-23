@@ -15,7 +15,7 @@
 ## 파일
 
 - `loader.js`: 페이지가 한 번 읽는 모듈입니다. 자리 `<div class="widget ch13w" data-widget="<키>">`가 화면에서 약 600px 안으로 들어오면 그때 그 실습의 모듈과 데이터를 읽습니다(IntersectionObserver). 그 전에는 아무것도 읽지 않습니다.
-- `models.js`: 수업 함수를 같은 연산 순서로 옮긴 계산만 담습니다(DOM 없음). 이름은 영어 재작성 `en/13-path-planning`의 이름을 따릅니다.
+- `models.js`: 수업 함수를 같은 연산 순서로 옮긴 계산만 담습니다(DOM 없음). 이름은 영문판 `en/13-path-planning`의 이름을 따릅니다.
 - `ui.js`: 공통 부품입니다. 입력, SVG 그림, 차트, ㄷ자 장면, 테마 색, 줄인 움직임(reduced motion), 실습 CSS를 담습니다. 그림은 담는 칸의 너비에 맞춰 CSS 픽셀로 그리고, 너비가 바뀌면 다시 그립니다(ResizeObserver). 그래서 400px 화면에서도 글자가 11px 아래로 줄지 않습니다.
 - `rule.js`, `search.js`, `forces.js`, `trapezoid.js`, `timing.js`: 실습 하나씩입니다. 각각 `mount(place)`를 내보냅니다.
 - `places.json`: 페이지에 넣을 자리 HTML(제목, 번호 붙은 단계, 대체 문단)과 들어갈 절, 페이지가 읽을 파일 목록(`runtime_files`)입니다. `html` 필드는 `node check/make_places.js`가 다른 필드에서 다시 만듭니다.
@@ -37,13 +37,13 @@ PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 <python> -X utf8 gen_data.py \
 ```
 
 - `<python>`은 numpy, scipy, matplotlib, mujoco가 있는 Python 3.14입니다. 수업 `uv.lock`으로 만든 scratch 환경을 씁니다(`fig3d/README.md`에 만드는 법이 있습니다). 2026-12-15에는 13.8초 걸렸습니다.
-- 스크립트는 코드를 `--scratch` 안에 두 번 복사합니다. `class`는 그대로이고, `patched`는 `팔공간.py`(arm_cspace.py)의 한 줄만 고칩니다: `개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1`의 나눗셈 뒤에 `- 1e-9`를 붙입니다. 이 컴퓨터에서는 RRT 한 걸음(0.2rad)의 길이를 0.02로 나눈 값이 10보다 아주 조금 크게 나올 때가 있어, 검사점이 하나 늘고 RRT의 난수 흐름이 달라집니다. 교안의 숫자는 고친 사본에서 나옵니다(`../notes.md`의 '무작위를 쓰는 예제' 항목, 2026-12-15에는 57줄).
+- 스크립트는 코드를 `--scratch` 안에 두 번 복사합니다. `class`는 그대로이고, `patched`는 `팔공간.py`(arm_cspace.py)의 한 줄만 고칩니다: `개수 = int(np.ceil(np.linalg.norm(q2 - q1) / 간격)) + 1`의 나눗셈 뒤에 `- 1e-9`를 붙입니다. 교안의 숫자는 고친 사본에서 나옵니다. RRT 한 걸음(0.2rad)의 길이를 0.02로 나눈 값은 끝자리 오차 때문에 열에 넷쯤 10을 조금 넘고, 그때 검사점이 하나 늡니다. 씨앗 0의 가지 하나가 장애물을 0.005mm 파고드는데, 교안의 실행은 이 가지를 남겼고 이 컴퓨터의 고치지 않은 실행은 버립니다. 뽑는 자세(난수)는 두 실행이 같고, 이 가지 뒤로 나무가 달라집니다(`../notes.md` 0절의 "이 컴퓨터의 실행과 교안의 숫자", `../STATE.md`의 "검사 (ch13:check)"). 데이터의 `made.patched`는 이 한 줄을 영문판의 이름으로 적습니다.
 - 실험실 사본(`C:/opt/sesac/robotics/mujoco_webasm/` 아래 zip과 html)은 scratch로 복사해서 넘깁니다. 주면 `labcopy.json`에 파일의 sha256, 가져온 매개변수 목록, 저장된 실행 출력을 적습니다.
 
 ## 검사
 
 ```bash
-node test_widgets.js                          # 8361 checks, 마지막 줄 ALL CHECKS PASSED
+node test_widgets.js                          # 8365 checks, 마지막 줄 ALL CHECKS PASSED
 node check/check_widgets.js <빈 scratch 폴더>    # headless Edge, 마지막 줄 ALL CHECKS PASSED
 ```
 

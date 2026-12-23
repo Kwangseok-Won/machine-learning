@@ -148,7 +148,7 @@ def glossary_for(rel: str, source: str, rows) -> list[list]:
 
 
 NO_BROWSER = {"mujoco": "이 예제는 MuJoCo 시뮬레이터가 필요합니다. MuJoCo는 브라우저 안의 파이썬(Pyodide)에서 돌지 않아 "
-                         "실행 버튼이 없습니다. 아래 결과는 이 컴퓨터에서 실행한 것입니다."}
+                         "실행 버튼이 없습니다. 아래 결과는 학습자 PC에서 실행한 것입니다."}
 IMPORT_RE = re.compile(r"^\s*(?:from|import)\s+(\w+)", re.MULTILINE)
 SAVE_RE = re.compile(r'(?:savefig|\.save)\(\s*"([^"]+)"')
 

@@ -1,6 +1,6 @@
 # 5장 복습 노트: ROS 2 기초 (19~23차시)
 
-작성일 2026-11-24. 수업일은 2026-11-19입니다. 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제는 대부분 Docker 안의 ROS 2에서만 돌아갑니다. 이 노트를 쓸 때(2026-11-24)는 이 PC의 Windows 쪽에서 Docker를 찾지 못해 ROS 2 예제의 출력을 원고나 슬라이드에서 옮겼고, 출처를 붙였습니다. ROS 없이 도는 파일과 보충 계산은 직접 돌려서 확인했습니다. 이 PC의 Docker와 ROS 2는 WSL 안에 있습니다. 2026-12-02에 수업 판과 영문판의 예제를 모두 WSL의 수업 컨테이너에서 돌렸습니다. 결과는 0절의 "컨테이너 실행" 항목에 있습니다.
+작성일 2026-11-24. 수업일은 2026-11-19입니다. 이 노트는 다음 단계에서 영문 코드와 웹 페이지로 바뀔 원재료입니다. 이 장의 예제는 대부분 Docker 안의 ROS 2에서만 돌아갑니다. 이 노트를 쓸 때(2026-11-24)는 학습자 PC의 Windows 쪽에서 Docker를 찾지 못해 ROS 2 예제의 출력을 원고나 슬라이드에서 옮겼고, 출처를 붙였습니다. ROS 없이 도는 파일과 보충 계산은 직접 돌려서 확인했습니다. 학습자 PC의 Docker와 ROS 2는 WSL 안에 있습니다. 2026-12-02에 수업 판과 영문판의 예제를 모두 WSL의 수업 컨테이너에서 돌렸습니다. 결과는 0절의 "컨테이너 실행" 항목에 있습니다.
 
 ## 0. 이 노트가 근거로 삼은 자료
 
@@ -11,7 +11,7 @@
   - 실행 스크립트 b01~b26: 원고의 실행 블록을 파일로 옮긴 것. 파이썬 블록은 `.py`, 셸 블록은 `.sh`
   - 강사 보충: `보충/록스텝_재현.py`, `보충/보충_계산.py`, `보충/점로봇.py` (ROS 없이 도는 계산. 슬라이드 32, 71, 86, 95, 97, 101의 숫자를 만든 코드)
   - 수업 판에서 고친 파일 6개(슬라이드 부록 A, 111쪽): `b02_docker_run_windows.ps1`, `b23_practice_plot_host.py`, `b16_sim_time.py`, `모터스위치.py`, `이동서버.py`, `이동클라이언트.py`. 고친 내용은 아래 "수업 판과 원고의 차이"에 적었습니다.
-- 수업 환경: Windows + Docker Desktop, 이미지 `python-book-ros:lyrical` (우분투 26.04, ROS 2 Lyrical Luth, 파이썬 3.14). 이 PC의 Windows 쪽에는 `docker` 명령도 ROS 2도 없습니다(2026-11-24에 `which docker` 실패). 둘 다 WSL(Ubuntu 26.04.1, Docker 29.10.1) 안에 있고, 수업 이미지 `python-book-ros:lyrical`도 거기 있습니다(2026-12-01에 확인).
+- 수업 환경: Windows + Docker Desktop, 이미지 `python-book-ros:lyrical` (우분투 26.04, ROS 2 Lyrical Luth, 파이썬 3.14). 학습자 PC의 Windows 쪽에는 `docker` 명령도 ROS 2도 없습니다(2026-11-24에 `which docker` 실패). 둘 다 WSL(Ubuntu 26.04.1, Docker 29.10.1) 안에 있고, 수업 이미지 `python-book-ros:lyrical`도 거기 있습니다(2026-12-01에 확인).
 - 이 노트의 실행 환경: 작업 지시에 적힌 `C:/opt/sesac/robotics/.venv/Scripts/python.exe`는 없습니다. 이 가상 환경은 11-19에 리눅스용으로 다시 만들어졌습니다(`.venv/bin/`만 있음, 4장 노트와 같은 상황). 그래서 ROS 없이 도는 파일은 `C:/opt/sesac/machine-learning/.venv/Scripts/python.exe`(Python 3.14.10, NumPy 2.5.4, matplotlib 3.11.2)로 임시 폴더의 사본에서 돌렸습니다.
   - 직접 돌린 것: `b01_one_program.py`, `pointbot.py`(정의만 있어 출력 없음), `extra/lockstep_replay.py`, `extra/extra_calcs.py`, 그리고 이 노트를 위해 만든 검산 스크립트(Float32 반올림, 액션 피드백 숫자, 실습 답, 로그 줄 수. 스크래치 `ch5/verify.py`). 숫자는 모두 슬라이드·원고와 같았습니다.
   - 이 노트를 쓸 때 돌리지 못한 것: rclpy를 쓰는 파일 전부(`first_node.py`, 배터리 노드, QoS, 서비스, 파라미터, 실행기, 시각, 시뮬레이션 시간, 액션, launch, 점 로봇 세 노드, 로그 노드, 녹화)와 셸 스크립트 전부. 이유: Windows 쪽에서 Docker와 ROS 2를 찾지 못했습니다. `b06_msg_python.py`도 `geometry_msgs`가 필요해서 그때는 못 돌렸습니다. `b23_practice_plot_host.py`는 ROS가 필요 없지만, 읽을 CSV(`path_gain_*.csv`)를 컨테이너 실행이 만들어야 해서 그때는 못 돌렸습니다. 같은 세 숫자는 `lockstep_replay.py`가 냅니다.
@@ -1108,7 +1108,7 @@ $$\Delta x = 0.5 \times \frac{2}{\sqrt 5} = 0.447, \qquad \Delta y = 0.5 \times 
 | 1 ~ 2 | $-1 < r < 0$ | 넘치며(부호가 바뀌며) 수렴 | $K = 12 \to r = -0.2$ |
 | 2 초과 | $r < -1$ | 발산 | $K = 21 \to r = -1.1$ |
 
-`extra_calcs.py`의 첫 줄(직접 실행): `1 - K·T = 0.85 / 차분히 수렴`. 실제 로봇은 최대 속도 0.5 m/s가 한 걸음을 0.05m로 묶어서 $K = 21$이라도 끝없이 멀어지지는 않습니다(슬라이드 97).
+`extra_calcs.py`의 둘째 줄(직접 실행): `1 - K*T = 0.85 / converges calmly`(차분히 수렴한다는 뜻). 실제 로봇은 최대 속도 0.5 m/s가 한 걸음을 0.05m로 묶어서 $K = 21$이라도 끝없이 멀어지지는 않습니다(슬라이드 97).
 
 ### 5.11 이득 바꿔 보기 (슬라이드 100~102, `b22_practice_gains.sh`, `b23_practice_plot_host.py`)
 
@@ -1275,8 +1275,8 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 | 직렬화 | serialization | 객체를 전송할 바이트 줄로 바꾸는 일 |
 | 단정문 | assertion | 반드시 참이어야 하는 검사. 거짓이면 멈춤 |
 | 단정밀도 실수 | single precision (float32) | 가수 23비트, 유효숫자 약 7자리 |
-| 이름공간 | namespace | 이름 앞에 붙는 폴더 같은 접두어 |
-| 절대 이름, 상대 이름 | absolute name, relative name | `/`로 시작하는 이름 / 이름공간에 붙는 이름 |
+| 네임스페이스 | namespace | 이름 앞에 붙는 폴더 같은 접두어 |
+| 절대 이름, 상대 이름 | absolute name, relative name | `/`로 시작하는 이름 / 네임스페이스에 붙는 이름 |
 | 서비스 품질 | QoS (Quality of Service) | 신뢰성, 기록 깊이, 지속성 같은 전달 약속 |
 | 신뢰성 | reliability | `RELIABLE`(재전송) / `BEST_EFFORT`(보내기만) |
 | 기록 깊이 | history depth (`KEEP_LAST N`) | 처리 못 한 메시지를 최근 N개까지 보관 |
@@ -1317,7 +1317,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 
 ## 예제 파일 목록 (차시별 한 줄)
 
-경로는 `C:/opt/sesac/robotics/src/05-ros2-basics/`. 괄호 안은 어떻게 돌렸는지입니다. "실행함"은 Windows에서 직접 돌린 것, "컨테이너 실행"은 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다.
+파일은 이 사이트의 저장소(GitHub)의 `self-study/robotics/en/05-ros2-basics/`에 있습니다. 괄호 안은 어떻게 돌렸는지입니다. "실행함"은 Windows에서 직접 돌린 것, "컨테이너 실행"은 2026-12-02에 WSL의 수업 컨테이너에서 돌린 것입니다.
 
 **19차시**
 
@@ -1364,7 +1364,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 
 **23차시**
 
-- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄우는 launch. (컨테이너 실행)
+- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 네임스페이스로 나눠 띄우는 launch. (컨테이너 실행)
 - `sensor_node.py`: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (컨테이너 실행)
 - `judge_node.py`: 잰 위치로 비례 제어 명령 발행(판단). (컨테이너 실행)
 - `simulator_node.py`: 명령을 받아 록스텝으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판은 `start_wait`. (컨테이너 실행)

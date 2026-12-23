@@ -12,12 +12,15 @@
 - KB에는 팔의 기구학, PID 제어, 사람 자세 추정, 팔의 경로 계획을 다루는 글이 없습니다. 그래서 3장(day2)은 읽을 차례가 비어 있고, 10장, 12장, 13장의 읽을 차례는 이웃한 실무 글을 모았습니다.
 - 깊이 모호성 그림 풀이(depth)에는 걸 글이 없습니다. 사진 한 장의 깊이 모호성을 다루는 KB 글이 없습니다.
 - 동적 창(DWA) 그림 풀이(dwa)의 링크 셋과 읽을 차례는 실행 dwa의 site:join 단계가 2026-12-10에 더했습니다. 그 쪽의 1절, 5절, 6절과 KB 글 넷을 끝까지 읽고 골랐습니다.
+- 1장과 2장 페이지(ch1, ch2)의 링크 아홉과 읽을 차례, 13.3절의 링크 둘, 11장 12/11 보충 12교시의 링크 둘은 실행 codex-1214의 site:join 단계가 2026-12-22에 더했습니다. 그 절들과 KB 글을 끝까지 읽고 골랐습니다.
 - 이유와 주의는 우리 말로 쓴 요약입니다. KB의 문장을 옮기지 않았습니다.
 
 ## 한눈에
 
 | 쪽 | 링크 | 링크가 있는 절 | 읽을 차례 |
 | --- | ---: | ---: | ---: |
+| 1장 로봇과 피드백 제어 (`ch1`) | 4 | 3 | 4 |
+| 2장 좌표계와 회전 (`ch2`) | 5 | 3 | 6 |
 | 손끝과 관절 사이 (`day2`) | 1 | 1 | 0 |
 | 4장 MuJoCo 입문 (`ch4`) | 4 | 3 | 5 |
 | 5장 ROS 2 기초 (`ch5`) | 14 | 5 | 8 |
@@ -26,12 +29,57 @@
 | 8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기 (`ch8`) | 8 | 5 | 8 |
 | 9장 로봇 비전: 카메라로 세상을 재기 (`ch9`) | 7 | 3 | 8 |
 | 10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법 (`ch10`) | 2 | 2 | 3 |
-| 11장 SLAM 입문: 지도를 그리며 내 위치 찾기 (`ch11`) | 17 | 14 | 8 |
+| 11장 SLAM 입문: 지도를 그리며 내 위치 찾기 (`ch11`) | 19 | 15 | 8 |
 | 12장 PID 제어: 목표를 따라가는 가장 오래된 지혜 (`ch12`) | 3 | 3 | 5 |
-| 13장 경로 계획: 부딪히지 않는 길 찾기 (`ch13`) | 9 | 7 | 8 |
+| 13장 경로 계획: 부딪히지 않는 길 찾기 (`ch13`) | 11 | 8 | 8 |
 | 동적 창(DWA) 그림 풀이 (`dwa`) | 3 | 3 | 4 |
 | 팀프로젝트 따라잡기 (`team`) | 12 | 4 | 8 |
-| 합계 | 100 | 59 | 81 |
+| 합계 | 113 | 67 | 91 |
+
+## 1장 로봇과 피드백 제어 (`ch1`)
+
+### 절마다 바깥 참고
+
+- **센서와 액추에이터** (`ch1#sensor`)
+  - [Calibration Workflows for Mobile Robots](https://wimblerobotics.github.io/hardware/calibration-workflows-for-mobile-robots/): 이 절의 치우침처럼 평균으로 없어지지 않는 오차를 로봇에서 어떤 차례로 보정하는지 보여 줍니다. 장착, 센서 하나하나, 센서 사이를 차례로 맞춘 뒤에 필터와 제어기를 조정하라고 권합니다.
+    - 주의: 글은 카메라, 바퀴, IMU를 단 이동 로봇을 다룹니다.
+- **제어 주기를 늘리면 어떻게 됩니까?** (`ch1#period`)
+  - [Nav2 Controller Frequency and Timing](https://wimblerobotics.github.io/navigation/nav2-controller-frequency-and-timing/): 제어 주기를 실제 로봇에서 고르는 요령입니다. 설정한 값을 믿기보다 실제로 도는 주기와 지연을 재고, 부하가 걸려도 지킬 수 있는 주기를 쓰라고 권합니다.
+    - 주의: 글은 이동 로봇의 Nav2 제어기를 다룹니다.
+- **장애물 앞에서 멈춘 이유** (`ch1#avoidance`)
+  - [Hardware Watchdogs and Heartbeats](https://wimblerobotics.github.io/hardware/hardware-watchdogs-and-heartbeats/): 확인 문제의 감시견(watchdog)을 실제 하드웨어에 둘 때의 요령입니다. 시간 제한을 설계로 분명히 정하고, 프로세스를 끄고 통신을 끊어 보며 시험하라고 권합니다.
+  - [Collision Monitor and Safety Polygons](https://wimblerobotics.github.io/navigation/collision-monitor-and-safety-polygons/): 길을 찾는 일과 따로, 나쁜 속도 명령이 바퀴에 닿기 전에 막는 마지막 소프트웨어 층을 소개합니다. 로봇의 모양과 멈춤 거리로 멈출 구역과 늦출 구역을 정합니다.
+    - 주의: 글은 Nav2의 Collision Monitor를 다룹니다.
+
+### 읽을 차례
+
+1. [Calibration Workflows for Mobile Robots](https://wimblerobotics.github.io/hardware/calibration-workflows-for-mobile-robots/): 2차시의 치우침과 보정을 로봇 전체의 작업 차례로 넓혀 줍니다.
+2. [Nav2 Controller Frequency and Timing](https://wimblerobotics.github.io/navigation/nav2-controller-frequency-and-timing/): 글은 Nav2의 제어기를 다루지만, 2차시의 제어 주기를 실제로 재고 고르는 요령은 같습니다.
+3. [Hardware Watchdogs and Heartbeats](https://wimblerobotics.github.io/hardware/hardware-watchdogs-and-heartbeats/): 3차시 확인 문제의 감시견을 신호 주기와 시간 제한의 설계로 정리하고, 실제로 끊어 보며 시험하라고 권합니다.
+4. [Collision Monitor and Safety Polygons](https://wimblerobotics.github.io/navigation/collision-monitor-and-safety-polygons/): 3차시의 장애물 회피 다음으로, 부딪히기 전에 멈추는 일을 따로 맡는 층을 보여 줍니다.
+
+## 2장 좌표계와 회전 (`ch2`)
+
+### 절마다 바깥 참고
+
+- **로봇의 정면을 바꿔 보기** (`ch2#cup`)
+  - [URDF as a Frame Translation System](https://wimblerobotics.github.io/foundations/urdf-as-a-frame-translation-system/): 같은 컵을 방과 로봇의 좌표계로 적는 이 절처럼, 센서마다 제 좌표계로 잰 값을 한 좌표계에서 읽게 하는 것이 URDF의 더 큰 쓸모라고 설명합니다.
+    - 주의: 글의 예는 바퀴 두 개인 이동 로봇입니다.
+- **카메라에서 방까지 좌표계 연결하기** (`ch2#transform`)
+  - [TF2 Transforms and Lookups in Practice](https://wimblerobotics.github.io/foundations/tf2-transforms-and-lookups/): 손으로 곱하던 변환을 ROS 2에서 보내고 찾아 쓸 때의 규칙입니다. 고정된 장착은 정적 변환으로 보내고, 변환 하나는 노드 하나만 내고, 이상하면 도구로 좌표계 나무부터 살피라고 권합니다.
+  - [Sensor Frame Mounting and Extrinsics](https://wimblerobotics.github.io/navigation/sensor-frame-mounting-and-extrinsics/): T_robot_camera처럼 센서를 단 자리와 각도가 조금만 틀려도 지도와 장애물의 위치가 함께 어긋난다는 점과, 실제로 잰 장착을 적고 화면으로 확인하는 요령을 줍니다.
+- **자이로 치우침과 드리프트** (`ch2#gyro`)
+  - [IMU Integration for Mobile Robots](https://wimblerobotics.github.io/navigation/imu-integration-for-mobile-robots/): 이 절의 드리프트처럼 IMU는 홀로 믿을 값이 못 되므로, 바퀴 오도메트리 같은 다른 센서와 섞어 쓰라고 권합니다. 어느 출력을 믿을지 먼저 정하는 요령도 있습니다.
+  - [IMU Driver Configuration](https://wimblerobotics.github.io/navigation/imu-driver-configuration/): 멈춘 IMU의 원래 값부터 보며 축과 부호를 확인하라고 권합니다. 잘못 설정된 IMU는 뚜렷한 고장보다 눈에 잘 띄지 않는 드리프트로 나타난다고 짚습니다.
+
+### 읽을 차례
+
+1. [URDF as a Frame Translation System](https://wimblerobotics.github.io/foundations/urdf-as-a-frame-translation-system/): 글의 예는 바퀴 두 개인 이동 로봇이지만, 4차시처럼 같은 물체를 여러 좌표계로 적는 일에서 URDF의 쓸모를 찾습니다.
+2. [TF2 Transforms and Lookups in Practice](https://wimblerobotics.github.io/foundations/tf2-transforms-and-lookups/): 5차시에 손으로 곱한 변환을 ROS 2에서 보내고 찾아 쓰는 규칙을 정리합니다.
+3. [Coordinate Frames, REP 105, and Navigation](https://wimblerobotics.github.io/foundations/coordinate-frames-rep-105-and-navigation/): 5차시의 변환 사슬을 로봇 전체로 넓혀, map, odom, base_link의 약속과 변환 하나에 발행자 하나라는 규칙을 정리합니다.
+4. [Sensor Frame Mounting and Extrinsics](https://wimblerobotics.github.io/navigation/sensor-frame-mounting-and-extrinsics/): 5차시의 카메라처럼 로봇 몸에 단 센서의 자리와 각도가 조금 틀리면 무엇이 어긋나는지 짚습니다.
+5. [IMU Driver Configuration](https://wimblerobotics.github.io/navigation/imu-driver-configuration/): 5차시의 자이로를 실제로 붙일 때 멈춘 값부터 보며 축과 부호를 확인하라고 권합니다.
+6. [IMU Integration for Mobile Robots](https://wimblerobotics.github.io/navigation/imu-integration-for-mobile-robots/): 5차시의 드리프트 때문에 IMU를 다른 센서와 섞어 쓰는 까닭과 요령으로 이어집니다.
 
 ## 손끝과 관절 사이 (`day2`)
 
@@ -211,9 +259,9 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
   - [Camera Calibration for ROS 2](https://wimblerobotics.github.io/perception/camera-calibration-for-ros2/): 9.3의 결과처럼 재투영 오차만으로는 부족하고 사진 구석까지 고루 찍어야 한다는 점, 보정 파일을 정해진 자리에 두고 드라이버가 읽게 하라는 실무 요령을 줍니다.
 - **7차시 깊이 영상과 색으로 물체 찾기** (`ch9#s7`)
   - [Object Detection Pipelines in ROS 2](https://wimblerobotics.github.io/perception/object-detection-pipelines-in-ros2/): 9.4와 9.5처럼 깊이를 한 픽셀 대신 상자 가운데의 작은 영역에서 읽고 카메라 내부 값을 담은 CameraInfo로 픽셀을 3차원 위치로 바꾸는 일이 실제 검출 파이프라인의 기본이라는 점을 보여 줍니다.
-  - [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 깊이 영상을 점구름이나 가상 레이저 스캔으로 바꿔 쓰는 길과, 광학 좌표와 로봇 몸 좌표계의 축이 다르다는 주의점을 정리합니다.
+  - [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 깊이 영상을 Point Cloud나 가상 레이저 스캔으로 바꿔 쓰는 길과, 광학 좌표와 로봇 몸 좌표계의 축이 다르다는 주의점을 정리합니다.
     - 주의: 글은 이동 로봇의 내비게이션에 깊이 카메라를 쓰는 경우를 다룹니다.
-  - [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4에서 만든 점구름을 실제로 쓰기 전에 줄이고 자르고 걸러 내는 단계(복셀 격자, 높이 거르기)를 소개합니다.
+  - [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4에서 만든 Point Cloud를 실제로 쓰기 전에 줄이고 자르고 걸러 내는 단계(복셀 격자, 높이 거르기)를 소개합니다.
     - 주의: 글은 이동 로봇의 장애물 정보로 쓰는 경우를 다룹니다.
 - **8차시 ArUco, 손눈 보정, 두 카메라 실습** (`ch9#s8`)
   - [Multi-Sensor Extrinsic and Temporal Calibration](https://wimblerobotics.github.io/perception/multi-sensor-extrinsic-and-temporal-calibration/): 9.7의 손눈 보정처럼 센서의 설치 자세를 실제 움직임 데이터로 추정하는 일을 넓혀, 시간 어긋남까지 함께 맞추는 보정 도구(Kalibr)를 소개합니다.
@@ -225,8 +273,8 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
 
 1. [Vision, Depth, and LIDAR Pipelines for ROS 2 Robots](https://wimblerobotics.github.io/perception/vision-depth-and-lidar-pipelines/): 인식의 결과가 뒤 단계가 믿을 만한 모양, 좌표계, 시각을 갖추어야 한다는 관점을 주는 입구 글입니다.
 2. [Camera Calibration for ROS 2](https://wimblerobotics.github.io/perception/camera-calibration-for-ros2/): 9.3의 보정에서 사진 구석까지 고루 찍고 보정 파일을 정해진 자리에 두라는 요령을 줍니다.
-3. [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 글은 이동 로봇을 다루지만, 깊이 영상을 점구름으로 바꿀 때 광학 좌표의 축이 로봇과 다르다는 주의점은 9.4에도 맞습니다.
-4. [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4의 점구름을 쓰기 전에 줄이고 자르고 걸러 내는 단계를 소개합니다.
+3. [Depth Cameras for Navigation and Mapping](https://wimblerobotics.github.io/perception/depth-cameras-for-navigation-and-mapping/): 글은 이동 로봇을 다루지만, 깊이 영상을 Point Cloud로 바꿀 때 광학 좌표의 축이 로봇과 다르다는 주의점은 9.4에도 맞습니다.
+4. [Point Cloud Processing for Navigation](https://wimblerobotics.github.io/perception/pointcloud-processing-for-navigation/): 9.4의 Point Cloud를 쓰기 전에 줄이고 자르고 걸러 내는 단계를 소개합니다.
 5. [Object Detection Pipelines in ROS 2](https://wimblerobotics.github.io/perception/object-detection-pipelines-in-ros2/): 9.5와 9.8처럼 검출을 3차원 위치와 행동으로 잇는 파이프라인의 기본을 정리합니다.
 6. [Sensor Frame Mounting and Extrinsics](https://wimblerobotics.github.io/navigation/sensor-frame-mounting-and-extrinsics/): 9.7의 카메라 설치 자세처럼 작은 장착 오차가 크게 번진다는 점을 짚습니다.
 7. [Multi-Sensor Extrinsic and Temporal Calibration](https://wimblerobotics.github.io/perception/multi-sensor-extrinsic-and-temporal-calibration/): 9.7의 손눈 보정을 넓혀 설치 자세와 시간 어긋남을 함께 맞추는 도구를 소개합니다.
@@ -285,6 +333,11 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
   - [SLAM Toolbox Online Mapping](https://wimblerobotics.github.io/navigation/slam-toolbox-online-mapping/): 11.8처럼 방을 한 바퀴 돌며 지도를 만드는 일을 slam_toolbox로 할 때, 아는 곳을 다시 지나는 길을 짜고 지도가 일그러지는지 일찍 보라는 요령을 줍니다.
 - **11.8 루프 닫기 전과 후의 지도 (교안 45쪽 , b20_slam_maps.py )** (`ch11#s13-8b`)
   - [Loop Closure: What It Fixes](https://wimblerobotics.github.io/navigation/loop-closure-what-it-fixes/): 11.8의 루프 닫기 전과 후 지도처럼, 루프 닫기가 쌓인 드리프트를 고치는 원리와 잘못 닫힌 루프가 지도를 망가뜨리는 경우를 정리합니다.
+- **12교시: ROS 2로 지도 그리기, slam_toolbox (2일차 교안 39쪽 ~47쪽, 책 11.7)** (`ch11#slam12-12`)
+  - [Sim Time Management](https://wimblerobotics.github.io/devops/sim-time-management/): 12교시에서 재생 노드가 /clock을 내고 slam_toolbox와 지도 저장기가 use_sim_time으로 그 시계를 따르는 것처럼, 그래프 전체가 한 시계를 쓰게 하고 그 설정을 launch 파일에 드러내 두라는 요령을 줍니다.
+    - 주의: 글은 시뮬레이션과 bag 재생을 함께 다룹니다. 수업은 bag 대신 주행 기록을 트는 노드를 씁니다.
+  - [Localization, State Estimation, and Frame Discipline](https://wimblerobotics.github.io/navigation/localization-state-estimation-and-frame-discipline/): 12교시가 숫자로 읽은 map → odom처럼, 전역 위치 추정이 map에서 odom으로의 변환을, 오도메트리가 odom에서 base_link로의 변환을 맡는다는 책임 나누기를 정리하고, 바퀴 오도메트리를 지역 움직임의 추정으로 다루라고 말합니다.
+    - 주의: 글은 8장에서 본 robot_localization으로 센서를 섞는 일도 함께 다룹니다.
 
 ### 읽을 차례
 
@@ -335,6 +388,9 @@ KB에는 이 장의 순기구학, 역기구학, 야코비안, 특이점을 다�
 - **17차시 직접 실행과 정리** (`ch13#s17-7`)
   - [NavFn Planner Basics and When to Use It](https://wimblerobotics.github.io/navigation/navfn-planner-basics-and-when-to-use-it/): 17차시 정리의 NavFn(기본은 다익스트라, use_astar로 A*)을 실제로 언제 쓰는지와, 계획기보다 비용 지도의 품질이 먼저라는 점을 정리합니다.
   - [Nav2 Planner Selection Guide](https://wimblerobotics.github.io/navigation/nav2-planner-selection-guide/): 로봇의 움직임 모양에 따라 NavFn, SMAC 2D, Theta*, Hybrid-A*를 고르는 기준과, 길이 거칠면 계획기를 바꾸기 전에 다듬기를 먼저 넣으라는 조언을 줍니다.
+- **13.3 우묵한 곳이 없는 높이: 거리장** (`ch13#s18-3`)
+  - [Nav2 Servers and Data Flow](https://wimblerobotics.github.io/navigation/nav2-servers-and-data-flow/): 이 절 끝의 전역 계획과 지역 계획을 Nav2에서 어느 서버가 맡고, 목표가 속도 명령이 되기까지 어디를 지나는지 보여 줍니다. 계획기와 제어기가 서로 다른 비용 지도를 쓴다고 짚습니다.
+  - [Nav2 Local Costmap Configuration](https://wimblerobotics.github.io/navigation/nav2-local-costmap-configuration/): 지역 계획이 보는 로봇 둘레의 비용 지도를 정하는 요령입니다. 창은 멈춤 거리와 돌 자리를 덮을 만큼만 잡고, 정해진 지도 대신 지금의 센서 값으로 채우라고 권합니다.
 - **13.5 지름길과 3차 스플라인** (`ch13#s19-2`)
   - [Theta* Planner](https://wimblerobotics.github.io/navigation/theta-star-planner/): 13.5의 지름길처럼 격자 길의 꺾임을 줄이는 일을 계획 단계에서 하는 Theta* 계획기가 언제 쓸모 있는지 정리합니다.
 - **13.5 사다리꼴 속도로 시간 매기기** (`ch13#s19-3`)

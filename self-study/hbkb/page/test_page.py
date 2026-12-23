@@ -87,7 +87,10 @@ def main() -> int:
     check(len(page.encode("utf-8")) <= MAX_BYTES, f"the page is over {MAX_BYTES:,} bytes")
     check("{{" not in page, "an unfilled {{mark}} is left")
     h2 = re.findall(r'<h2 id="([^"]+)"', page)
-    check(h2 == ["intro", "terms", "map", "all", "method"], f"sections are {h2}")
+    check(h2 == ["intro", "terms", "map", "roadmap", "all", "method"], f"sections are {h2}")
+    roadmap = load(KB / "roadmap.json")
+    lesson = {k: roadmap["lesson"].format(id=k) for k in roadmap["lessons"]}
+    lesson_of = {en: k for k, ens in roadmap["terms"].items() for en in ens}
     check("mathjax" not in page.lower(), "the page loads MathJax but has no formulas")
 
     # 2. Ids and same-page links.
@@ -97,7 +100,7 @@ def main() -> int:
         check(target in ids, f"same-page link #{target} has no target")
     toc = block(page, '<ol id="toc-list">', "</ol>")
     toc_ids = re.findall(r'href="#([^"]+)"', toc)
-    check(len(toc_ids) == 5 + len(terms["families"]) + len(links["chapters"]) + 8, f"the contents list has {len(toc_ids)} entries")
+    check(len(toc_ids) == 6 + len(terms["families"]) + len(links["chapters"]) + 8, f"the contents list has {len(toc_ids)} entries")
 
     # 3. The term tables.
     all_rows = re.findall(r'<tr id="term-', page)
@@ -116,11 +119,21 @@ def main() -> int:
             cells = re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.DOTALL)
             check(len(cells) == 5, f"term {e['en']}: {len(cells)} cells")
             if len(cells) == 5:
-                check(hrefs(cells[4]) == [KB_BASE + p for p in e["kb"]], f"term {e['en']}: KB links differ")
+                check(hrefs(cells[4]) == [KB_BASE + p for p in e["kb"]] + ([lesson[lesson_of[e["en"]]]] if e["en"] in lesson_of else []),
+                      f"term {e['en']}: the links to read differ")
                 check(hrefs(cells[3]) == [address(o["page"], o["id"]) for o in e["ours"]], f"term {e['en']}: our links differ")
                 check(plain(cells[2]).count(e["gloss_ko"]) == 1, f"term {e['en']}: the gloss is missing")
     check(page.count('class="nb"') == sum(1 for f in terms["families"] for e in f["terms"] if not e["ours"]),
           "the number of not-used marks differs")
+
+    # The Robotics Roadmap: every lesson of the map once a chapter names it, with our line; every address has the one form.
+    check(set(lesson_of) <= {e["en"] for f in terms["families"] for e in f["terms"]}, "roadmap.json names a term that terms.json does not have")
+    table = block(page, '<table class="roadmap">', "</table>")
+    check(hrefs(table) == [u for c in roadmap["chapters"] for u in ([address(c["page"])] if c["page"] else []) + [lesson[k] for k in c["lessons"]]],
+          "the roadmap's table: links differ")
+    check({k for c in roadmap["chapters"] for k in c["lessons"]} == set(lesson), "roadmap.json: a lesson without a chapter")
+    for k, item in roadmap["lessons"].items():
+        check(item["ko"] in plain(table), f"roadmap lesson {k}: the line is missing")
 
     # 4. The reading map.
     for key, items in links["chapters"].items():
@@ -163,17 +176,10 @@ def main() -> int:
         check(path in kb_pages, f"lines.json: {path!r} is not a KB page")
         check(text in plain(entry_html.get(KB_BASE + path, "")), f"entry of {path!r} lacks its one-line summary")
 
-    # 5b. The readers' table: every KB page read by one reader, and the row of each reader.
+    # 5b. Every KB page read by one reader (the page itself says it in words, without the readers' table since 2026-12-22).
     read_paths = [p["path"] for dg in digests for p in dg["pages"]]
     check(len(read_paths) == len(set(read_paths)) and set(read_paths) == set(kb_pages), "the four digests do not cover every KB page once")
-    for name, dg in zip(("nav-a", "nav-b", "hw", "sw"), digests, strict=True):
-        row = re.search(r'<tr><td class="stage"><code>read:' + re.escape(name) + r"</code></td>(.*?)</tr>", page, flags=re.DOTALL)
-        check(row is not None, f"the readers' table has no row for read:{name}")
-        if row:
-            cells = [plain(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row.group(1), flags=re.DOTALL)]
-            want_cells = [str(len(dg["pages"])), f"{sum(r['chars'] for r in dg['read']):,}",
-                          str(sum(bool(r["complete"]) for r in dg["read"])), dg["made"]]
-            check(cells[1:] == want_cells, f"read:{name}: row {cells[1:]}, data {want_cells}")
+    check("read:" not in page and "check:" not in plain(page), "a name of a working stage is on the page")
 
     # 6. The numbers.
     link_list = links["links"]
@@ -185,9 +191,10 @@ def main() -> int:
         "families_kb": sum(f["from"] == "kb" for f in terms["families"]),
         "families_ours": sum(f["from"] == "ours" for f in terms["families"]),
         "terms_ours": sum(bool(e["ours"]) for f in terms["families"] for e in f["terms"]),
+        "roadmap_lessons": roadmap["lessons_all"], "roadmap_terms": len(lesson_of), "roadmap_map": len(lesson),
         "terms_not_ours": sum(not e["ours"] for f in terms["families"] for e in f["terms"]),
         "variants": sum(bool(e["ko_variants"]) for f in terms["families"] for e in f["terms"]),
-        "not_ours": terms["not_ours"]["count"], "deviations": len(terms["deviations"]),
+        "not_ours": terms["not_ours"]["count"],
         "links": len(link_list), "link_sections": len({x["from"] for x in link_list}),
         "link_pages": len({x["from"].split("#")[0] for x in link_list}),
         "links_with_note": sum(bool(x["note"]) for x in link_list),
@@ -232,6 +239,8 @@ def main() -> int:
         check('target="_blank"' in attrs and 'rel="noopener"' in attrs, f"outside link without a new tab: {url}")
         if url.startswith(KB_BASE):
             check(url in kb_urls, f"KB link to a page not in kb_pages.json: {url}")
+            continue
+        if url in lesson.values() or url in (roadmap["site"], roadmap["repo"]):
             continue
         hit = None
         for key, p in sorted(by_key.items(), key=lambda kv: -len(kv[1]["url"])):

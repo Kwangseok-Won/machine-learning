@@ -1,13 +1,11 @@
 // Pure helpers of the notebook pages' runner: turning the kernel's messages into HTML, the answers for input(), the
-// packages a cell needs. No DOM: test_notebooks.js loads this file in Node. The page inlines it before runner.js.
+// cells to skip. No DOM: test_notebooks.js loads this file in Node. The page inlines it before runner.js.
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.NBPure = api;
 })(this, function () {
   'use strict';
-
-  var MAX_LIVE = 200000; // characters of live output kept per cell
 
   // Text content: &, < and > escaped, as the build's esc() does (SP/midterm/build.py), so the two give the same HTML.
   function esc(s) {
@@ -177,19 +175,6 @@
     return s.split('\n');
   }
 
-  // Packages that Pyodide's import scan does not find: zoneinfo needs the time zone data.
-  function extraPackages(code) {
-    return /\bzoneinfo\b/.test(code) ? ['tzdata'] : [];
-  }
-
-  // Keep at most MAX_LIVE characters of a cell's live text; returns the text to add and whether it was cut.
-  function capText(used, text, limit) {
-    var max = limit === undefined ? MAX_LIVE : limit;
-    if (used >= max) return { text: '', cut: true };
-    if (used + text.length <= max) return { text: text, cut: false };
-    return { text: text.slice(0, max - used), cut: true };
-  }
-
   // A cell that the browser cannot run as the learner ran it: the reason shown instead of running it.
   function skipReason(code) {
     if (/\burlopen\(|\brequests\.get\(/.test(code)) return 'network';
@@ -197,9 +182,8 @@
   }
 
   return {
-    MAX_LIVE: MAX_LIVE, esc: esc, escAttr: escAttr, decodeEntities: decodeEntities, stripAnsi: stripAnsi,
+    esc: esc, escAttr: escAttr, decodeEntities: decodeEntities, stripAnsi: stripAnsi,
     ansiToHtml: ansiToHtml, applyCR: applyCR, sanitizeTable: sanitizeTable, pickMime: pickMime,
-    renderOutput: renderOutput, inputLines: inputLines, extraPackages: extraPackages, capText: capText,
-    skipReason: skipReason
+    renderOutput: renderOutput, inputLines: inputLines, skipReason: skipReason
   };
 });

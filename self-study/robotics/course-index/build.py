@@ -29,6 +29,11 @@ OWN_GROUP = "python"
 # day and of a chapter (gen_data.UNIT; 교시 in the two SLAM decks of 2026-12-11). Data written before that key has
 # no word and means 차시.
 UNIT = "차시"
+# The lab copy that the page labcopy opens (2026-12-02) has code from this chapter on; the example list below was made
+# from the copy of 2026-11-25, which has it for chapters 3 to 8.
+LAB_COPY_FROM = 3
+# Where the sources of this site and the English code (chapters, "영문 코드") are public.
+OWN_REPOSITORY = "https://github.com/Kwangseok-Won/machine-learning"
 
 
 def esc(text: object) -> str:
@@ -41,8 +46,9 @@ def ext(url: str, label: str, title: str = "") -> str:
 
 
 def copy_path(path: str, head: bool = False) -> str:
+    """Where a file lies in the class repository."""
     mark = " data-head" if head else ""
-    return f'<div class="path"{mark}><code>{esc(path)}</code><button class="copy" type="button" data-copy="{esc(path)}">경로 복사</button></div>'
+    return f'<div class="path"{mark}><code>{esc(path)}</code></div>'
 
 
 class Page:
@@ -63,7 +69,8 @@ class Page:
         if not viewer:
             return f"<span{mark}>{esc(label)}</span>"
         href = viewer["path"] + (f"#p{page}" if page else "")
-        kind = "글" if self.decks[deck_id].get("text_only") else "슬라이드"  # a text-only deck's viewer shows text
+        plain = self.decks[deck_id].get("text_only") and not self.decks[deck_id].get("redrawn")
+        kind = "글" if plain else "슬라이드"  # the viewer of a text-only deck that was not drawn again shows text
         tip = f' title="{esc(self.decks[deck_id]["short"])} {page}쪽 {kind}"' if page else ""
         return f'<a{mark} href="{esc(href)}"{tip}>{esc(label)}</a>'
 
@@ -82,7 +89,15 @@ class Page:
         sets = []
         for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
             page = self.pages[key]
-            sets.append(ext(page["url"], page["title"]) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+            title = "3장 " + page["title"] if key == "day2" else page["title"]    # the only chapter whose title has no number
+            sets.append(ext(page["url"], title) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        # The practice pages (since site:join of the run codex-1214, 2026-12-22): the retrieval trainer and the learner's
+        # notebooks. The site's page list, right below the head, has the rest of the group 연습.
+        practice = [ext(self.pages[key]["url"], self.pages[key]["title"] if key == "trainer" else self.pages[key]["short"],
+                        self.pages[key]["title"])
+                    for key in ("trainer", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5")
+                    if self.pages[key]["published"]]
+        practice_row = f'\n    <dt>연습</dt><dd>{" · ".join(practice)}</dd>' if practice else ""
         # The six midterm pages (STUDY_PAGES since midterm:page, shown here since site:join of 2026-12-08) and the four
         # exercise pages (since site:join of the run site-1208b, 2026-12-08).
         exam = [ext(self.pages[key]["url"], self.pages[key]["short"], self.pages[key]["title"])
@@ -95,10 +110,10 @@ class Page:
 <header class="top"><div class="wrap">
   <div class="eyebrow">로봇을 움직이는 AI 개발자 · 2026년 11월 16일부터 {int(last["date"][5:7])}월 {int(last["date"][8:10])}일까지</div>
   <h1>로봇 수업 색인</h1>
-  <p class="lede">수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 사다리를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
+  <p class="lede">한 학습자가 공부하며 만든 비공식 사이트입니다(<a href="#sources">출처와 메모</a>). 수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 「혼자 푸는 사다리」를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
   <dl class="now">
     <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
-    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{exam_row}
+    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{practice_row}{exam_row}
   </dl>
 </div></header>"""
 
@@ -110,8 +125,10 @@ class Page:
 </div></div>"""
 
     # ---------------------------------------------------------------- days
-    def go_line(self, chips: list) -> str:
-        study, lab, pending = [], [], set()
+    def go_line(self, chips: list, whole: str = "") -> str:
+        """The line under a deck of a day: the study sections and the lab examples of its sessions. `whole` is a link
+        to the study section of the whole deck, which goes in front of the sessions' own."""
+        study, lab, pending = [whole] if whole else [], [], set()
         for chip in chips:
             link = chip["study"]
             if link and link.get("pending"):
@@ -140,11 +157,10 @@ class Page:
             chips.append(self.slide(deck, ref["until"], f'p.{ref["until"]}까지', "chip"))
         if ref["whole"]:
             chips.append(self.slide(deck, None, f'전체 {ref["pages"]}쪽', "chip"))
-        go = self.go_line(ref["chips"] or ref.get("whole_study", []))
         study = ref.get("study")
-        if study and study.get("url"):
-            # a deck used as a whole: the study section that follows the deck (gen_data.DECK_SECTIONS)
-            go = f'<div class="go"><span>자습</span>{ext(study["url"], study["label"], self.pages[study["page"]]["title"])}</div>'
+        # a deck used as a whole: the study section that follows the deck (gen_data.DECK_SECTIONS)
+        whole = ext(study["url"], study["label"], self.pages[study["page"]]["title"]) if study and study.get("url") else ""
+        go = self.go_line(ref["chips"] or ref.get("whole_study", []), whole)
         return (f'<li><a class="ref-deck" href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a>'
                 f'<div class="chips">{"".join(chips)}</div>{go}</li>')
 
@@ -164,7 +180,7 @@ class Page:
             if day["date"] in gaps:
                 rows.append(f'<li class="weekend" data-leaf>{esc(gaps[day["date"]])}</li>')
             last = " last" if day["last"] else ""
-            mark = '<span class="last-mark">마지막 날</span>' if day["last"] else ""
+            mark = '<span class="last-mark">색인의 마지막 날</span>' if day["last"] else ""
             anchor = "d-" + day["label"].replace("/", "-")
             # A day that is not in the class summary says under its date where its record comes from.
             note = f'<p class="day-note" data-head>{esc(day["note"])}</p>' if day["note"] else ""
@@ -177,7 +193,7 @@ class Page:
         other = f' {esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 그 기록이 어디서 왔는지는 날짜 아래에 적었습니다.' if noted else ""
         return f"""
 <section id="days" data-box><div class="wrap">
-  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p></div>
+  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리(11/16부터 11/26까지의 진도를 적은 파일)에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p></div>
   <ol class="days">{"".join(rows)}</ol>
 </div></section>"""
 
@@ -194,7 +210,7 @@ class Page:
         if lab and lab["count"]:
             lab_cell = f'<a href="#{esc(lab["anchor"])}" title="{esc(lab["name"])}">예제 {lab["count"]}개</a>'
         else:
-            lab_cell = '<span class="muted">사본에 없음</span>'
+            lab_cell = '<span class="muted">11/25 사본에 없음</span>'
         dates = esc(", ".join(s["dates"]) or "기록 없음")
         if s.get("via"):
             dates += f'<br><span class="meta">({esc(s["via"])} 교안)</span>'
@@ -215,7 +231,7 @@ class Page:
             table = f'<div class="table-wrap"><table class="parts"><thead><tr><th>쪽</th><th>내용</th></tr></thead><tbody>{rows}</tbody></table></div>'
         else:
             table = ""  # a deck without sessions or parts (the Python course's decks)
-        label = "글 보기" if deck.get("text_only") else "슬라이드 보기"
+        label = "글 보기" if deck.get("text_only") and not deck.get("redrawn") else "슬라이드 보기"
         view = f'<span class="see">{self.slide(deck["id"], None, label)}</span>' if deck.get("slides") else ""
         study = deck.get("study")
         if study and study.get("url"):
@@ -232,12 +248,11 @@ class Page:
         if own:
             # The Python course's decks live in another folder (gen_data.ROOTS) and have no class days in this index.
             group = (f'\n  <div class="dgroup" data-box><h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
-                     f'<p class="sgroup-p">{esc(self.data["roots"]["exercise"])} 폴더의 PDF 가운데 교안 {len(own)}개입니다. '
-                     "2026년 9~10월 파이썬 과정의 교안이라 이 색인에 수업 날짜는 없습니다.</p>"
+                     f'<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안 PDF {len(own)}개입니다. 이 색인에 수업 날짜는 없습니다.</p>'
                      f'<div class="decks">{"".join(self.deck(d) for d in own)}</div></div>')
         return f"""
 <section id="decks" data-box><div class="wrap">
-  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>{esc(self.data["docs"])} 폴더의 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다. 내 컴퓨터의 PDF로 보려면 경로를 복사해 열고 쪽 번호 칸에 숫자를 넣습니다.</p></div>
+  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. docs/로 시작하는 경로는 수업 저장소 안의 자리이고, PDF 파일은 이 사이트에 없습니다. 내용은 슬라이드 보기에 옮겼습니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p></div>
   <div class="decks">{cards}</div>{group}
 </div></section>"""
 
@@ -249,7 +264,8 @@ class Page:
         if not decks:
             return ""
         total = sum(d["slides"]["pages"] for d in decks)
-        text_only = [d for d in decks if d.get("text_only")]
+        redrawn = [d for d in decks if d.get("redrawn")]
+        text_only = [d for d in decks if d.get("text_only") and not d.get("redrawn")]
         count = max((d["slides"]["cover"] or {}).get("index", 0) for d in decks) + 1
         rules = [f".sdecks .cover img{{width:{count * 100}%}}"]
         cards: dict[bool, list] = {False: [], True: []}  # the robotics courses' decks, then the Python course's
@@ -260,6 +276,8 @@ class Page:
                 k = viewer["cover"]["index"]
                 rules.append(f".sdecks .cover img.cv{k}{{left:-{k * 100}%}}")
                 cover = f'<span class="cover"><img class="cv{k}" src="decks/covers.webp" alt="" loading="lazy" decoding="async"></span>'
+            elif d.get("redrawn"):
+                cover = f'<span class="cover tcard"><span class="tcard-l">다시 그린 교안</span><span class="tcard-n">글, 표, 그림 {viewer["pages"]}쪽</span></span>'
             elif d.get("text_only"):
                 # A text-only deck has no picture: its card shows a text label where the others show their cover.
                 cover = f'<span class="cover tcard"><span class="tcard-l">글로 옮긴 교안</span><span class="tcard-n">그림 없이 {viewer["pages"]}쪽</span></span>'
@@ -267,17 +285,19 @@ class Page:
             cards[d["course"] == OWN_GROUP].append(
                 f'<li><a class="sdeck" href="{esc(viewer["path"])}">{cover}<span class="sdeck-t">{esc(d["name"])}</span>'
                 f'<span class="sdeck-m">{self.tag(d["course"])} {viewer["pages"]}쪽 · {esc(when)}</span></a></li>')
-        how = (f"교안 PDF {len(decks)}개, {total}쪽을 옮긴 학습자의 공부용 사본입니다. 그 가운데 {len(decks) - len(text_only)}개는 "
-               f"쪽마다 그림과 글로, {len(text_only)}개는 그림 없이 글만 옮겼습니다.")
+        how = (f"교안 PDF {len(decks)}개, {total}쪽을 옮긴 학습자의 공부용 사본입니다. 그 가운데 {len(decks) - len(text_only) - len(redrawn)}개는 "
+               "쪽마다 그림과 글로 옮겼습니다."
+               + (f" {len(redrawn)}개는 글과 표와 그림을 모두 다시 그렸습니다." if redrawn else "")
+               + (f" {len(text_only)}개는 그림 없이 글만 옮겼습니다." if text_only else ""))
         own = ""
         if cards[True]:
             own = (f'\n  <h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
-                   '<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안입니다. 쪽마다 그림으로 된 코드는 옮기지 못했고, 세 도구가 찾은 글만 있습니다.</p>'
+                   '<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안입니다. 코드 화면은 글자를 읽어(OCR) 코드로 옮겼습니다.</p>'
                    f'\n  <ul class="sdecks">{"".join(cards[True])}</ul>')
         return f"""
 <section id="slides"><div class="wrap">
   <style>{"".join(rules)}</style>
-  <div class="block-head"><h2>교안 슬라이드</h2><p>{how} 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있어서, 이 사이트를 공유하면 그것도 함께 공유됩니다.</p></div>
+  <div class="block-head"><h2>교안 슬라이드</h2><p>{how} 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 교안의 저작권은 강사에게 있습니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있고, 그 권리는 각 저작권자에게 있습니다.</p></div>
   <div class="ssearch"><label for="sq">슬라이드 글에서 찾기</label><input id="sq" type="search" placeholder="예: 칼만 이득, QoS, robot_state_publisher" autocomplete="off" spellcheck="false"><span id="scount" class="count" aria-live="polite"></span></div>
   <ol id="shits" class="shits" hidden></ol>
   <p id="smore" class="smore" hidden></p>
@@ -293,18 +313,35 @@ class Page:
             start = self.slide(ref["deck"], ref["page"], f'p.{ref["page"]}부터')
             decks.append(f'<a href="#deck-{esc(ref["deck"])}">{esc(ref["short"])}</a> {span} ({start})')
         study = " · ".join(self.page_link(k) for k in ch["study"]) or '<span class="muted">아직 없습니다.</span>'
-        en = f'<code>{esc(ch["en"])}</code>' if ch["en"] else '<span class="muted">아직 없습니다.</span>'
+        # Parts of a page (gen_data.CHAPTER_PARTS): on the chapter's own page by their label, on another with its name.
+        study += "".join(f' · {ext(p["url"], p["label"] if p["page"] in ch["study"] else self.pages[p["page"]]["short"] + ": " + p["label"])}'
+                         for p in ch["parts"])
+        # What the reader can move on the page (gen_data.CHAPTER_VIEWS).
+        moves = "<br>".join(f'{esc(g["kind"])} {len(g["items"])}개: ' + " · ".join(ext(x["url"], x["label"]) for x in g["items"])
+                            for g in ch["views"])
+        moves = f"<dt>움직여 보기</dt><dd>{moves}</dd>" if moves else ""
+        src = " · ".join(f"<code>{esc(path)}</code>" for path in [ch["src"], *ch["src_more"]])
+        en = (" · ".join(f'<a href="{esc(OWN_REPOSITORY)}/tree/main/{esc(path)}" target="_blank"><code>{esc(path)}</code></a>'
+                         for path in [ch["en"], *ch["en_more"]]) if ch["en"]
+              else '<span class="muted">아직 없습니다.</span>')
         lab = (f'<a href="#{esc(ch["lab"]["anchor"])}">예제 {ch["lab"]["count"]}개</a>' if ch["lab"]["count"]
-               else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>')
-        book = ext(ch["manuscript"], f'원고 {ch["number"]}장') + " · " + ext(ch["code"], f'교재 코드 v3c{ch["number"]:02d}')
-        course = " estimation" if ch["course"] == "estimation" else ""
+               else '<span class="muted">실험실 사본에 이 장의 코드가 없습니다.</span>' if ch["number"] < LAB_COPY_FROM
+               else f'<span class="muted">예제 목록을 만든 2026-11-25 사본에는 없습니다. {ext(self.data["lab"]["artifact"]["url"], "실험실 사본 페이지")}에서 '
+                    "여는 2026-12-02 사본에는 있습니다.</span>")
+        # The textbook repository's manuscript stops at its chapter 21, the desk project that the course counts as
+        # chapter 23 (gen_data.CHAPTER_BOOK).
+        moved = ch["code_name"] not in (None, f'v3c{ch["number"]:02d}')
+        book = (ext(ch["manuscript"], f'원고 {ch["code_name"].removeprefix("v3c")}장(예전 번호)' if moved else f'원고 {ch["number"]}장')
+                + " · " + ext(ch["code"], f'교재 코드 {ch["code_name"]}') if ch["manuscript"]
+                else '<span class="muted">교재 저장소에 이 장의 원고가 없습니다.</span>')
+        course = f' {ch["course"]}' if ch["course"] in ("estimation", "learning", "field") else ""
         return (f'<li class="chapter" id="ch-{ch["number"]}" data-leaf>'
                 f'<div class="ch-no{course}">{ch["number"]}장</div><div><h3>{esc(ch["title"])}</h3><dl class="kv">'
                 f'<dt>수업</dt><dd>{esc(ch["dates"])}</dd>'
                 f'<dt>교안</dt><dd>{"<br>".join(decks)}</dd>'
-                f'<dt>수업 코드</dt><dd><code>{esc(ch["src"])}</code></dd>'
+                f"<dt>수업 코드</dt><dd>{src}</dd>"
                 f"<dt>영문 코드</dt><dd>{en}</dd>"
-                f"<dt>자습</dt><dd>{study}</dd>"
+                f"<dt>자습</dt><dd>{study}</dd>{moves}"
                 f"<dt>실험실</dt><dd>{lab}</dd>"
                 f"<dt>교재</dt><dd>{book}</dd></dl></div></li>")
 
@@ -312,7 +349,7 @@ class Page:
         items = "".join(self.chapter(c) for c in self.data["chapters"])
         return f"""
 <section id="chapters" data-box><div class="wrap">
-  <div class="block-head"><h2>책 장별 자료</h2><p>교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다.</p></div>
+  <div class="block-head"><h2>책 장별 자료</h2><p>교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다. 수업 코드는 수업 저장소 안의 폴더이고, 영문 코드는 {ext(OWN_REPOSITORY, "이 사이트의 저장소(GitHub)")} 안의 폴더입니다.</p></div>
   <ol class="chapters">{items}</ol>
 </div></section>"""
 
@@ -331,7 +368,6 @@ class Page:
                     # No study page shows this example in a lab block (chapter 8 on 2026-12-02): the lab copy page.
                     art = self.data["lab"]["artifact"]
                     links.append(ext(art["url"], "실험실 사본", art["title"]))
-                links.append(ext(e["url"], "내 컴퓨터", "내 컴퓨터에서 켠 실험실 사본"))
                 items.append(f'<li data-leaf><code class="f">{esc(e["file"])}</code>{title}<span class="lk">{"".join(links)}</span></li>')
         serves = f'<div class="serves" data-head>교안: {esc(", ".join(group["decks"]))}</div>' if group["decks"] else ""
         book = f' <span class="meta">{esc(group["book"])}</span>' if group["book"] else ""
@@ -359,33 +395,27 @@ class Page:
     def lab_artifact(self) -> str:
         """The box on opening the lab copy in the browser: a page of the site (linked by its standalone url, which
         the site build turns into a site link) or, before it joined, a link-only page of the site's page list."""
-        art = self.data["lab"]["artifact"]
+        lab = self.data["lab"]
+        art = lab["artifact"]
         if art.get("in_site"):
             return (f'<div class="how"><h3>이 사이트에서 열기</h3>'
-                    f'<p><a href="{esc(art["url"])}">{esc(art["title"])}</a> 페이지가 이 실험실의 artifact 판입니다. '
-                    "이 사이트 안에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관되어, 다음부터는 바로 "
-                    "실험실 화면이 뜹니다. 보관은 artifact마다 따로라서, 원래 artifact에 넣어 둔 zip도 이 사이트에서는 한 번 "
-                    "더 골라야 합니다. 이 방법으로는 고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다. "
-                    "이 사이트에서는 코드를 파일로 저장하지 못하고 복사만 합니다.</p>")
+                    f'<p><a href="{esc(art["url"])}">{esc(art["title"])}</a> 페이지에서 엽니다. zip 파일은 이 사이트에 없습니다. '
+                    f'수업에서 받은 zip 파일(<code>{esc(lab["zip"])}</code>)이 있으면 그 페이지의 첫 화면에서 고릅니다. '
+                    "파일은 그 브라우저에 보관되어, 다음부터는 바로 실험실 화면이 뜹니다. 강의실 실행 결과와 3D 장면을 보고, "
+                    f'고친 코드를 다시 돌리지는 못합니다. 코드는 파일로 저장하지 못하고 복사만 합니다. {esc(lab["zip_note"])}</p></div>')
         return (f'<div class="how"><h3>Claude artifact로 열기</h3>'
                 f'<p>맨 위 페이지 목록의 <a href="#site-page-{esc(art["key"])}">{esc(art["title"])}</a>이 이 실험실의 '
-                "artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 위 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 "
-                "고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p>")
+                "artifact 판입니다. 새 탭에서 열립니다. 첫 화면에서 수업에서 받은 zip 파일을 고르면 그 브라우저에 보관됩니다. 이 방법으로는 "
+                "고친 코드를 다시 돌릴 수 없고, 강의실 실행 결과와 3D 장면만 봅니다.</p></div>")
 
     def lab_section(self) -> str:
         lab = self.data["lab"]
         chapters = "".join(self.lab_chapter(c) for c in lab["chapters"])
         return f"""
 <section id="lab" data-box><div class="wrap">
-  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 첫 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 첫 링크가 이 사이트의 실험실 사본 페이지로 갑니다. 둘째 링크 "내 컴퓨터"는 내 컴퓨터에서 실험실 서버를 켜 두었을 때 열립니다.</p></div>
+  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 링크가 이 사이트의 실험실 사본 페이지로 갑니다.</p></div>
   <div class="lab-how">
-    <div class="how"><h3>내 컴퓨터에서 열기</h3><ol>
-      <li>zip 파일을 풉니다.{copy_path(lab["zip"])}</li>
-      <li>풀린 폴더에서 <code>python serve.py</code>를 실행합니다.</li>
-      <li>{ext(lab["local"], "http://localhost:8000")}을 엽니다.</li></ol>
-      {f'<p>{esc(lab["zip_note"])}</p>' if lab.get("zip_note") else ""}<p>고친 코드를 다시 돌리려면 numpy, mujoco, matplotlib, scipy가 필요합니다.</p></div>
     {self.lab_artifact()}
-      <p>강의실 원본: {ext(lab["origin"], lab["origin"])} (강의실 네트워크에서만 열립니다)</p></div>
   </div>
   <p class="lab-facts">사본 내용: {esc(lab["contents"])}. 강의실 실행 결과: {esc(lab["results"])}.</p>
   {chapters}
@@ -402,7 +432,7 @@ class Page:
                 items.append(f'<li class="extra" data-leaf><h3>{ext(page["url"], page["title"])}</h3><p>{esc(page["note"])}</p></li>')
         return f"""
 <section id="more" data-box><div class="wrap">
-  <div class="block-head"><h2>그 밖의 자료</h2><p>docs 폴더의 다른 파일과, 수업 진도에 딸린 다른 자습 페이지입니다.</p></div>
+  <div class="block-head"><h2>그 밖의 자료</h2><p>수업 진도에 딸린 다른 자습 페이지입니다.</p></div>
   <ul class="extras">{"".join(items)}</ul>
 </div></section>"""
 
@@ -415,17 +445,27 @@ class Page:
         noted = [d["label"] for d in data["days"] if d["note"]]
         own_record = (f'\n    <li>{esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 날짜별 진도의 그 날짜 아래에 기록의 출처를 적었습니다.</li>'
                       if noted else "")
-        plain = [d for d in data["decks"] if d.get("text_only")]
+        plain = [d for d in data["decks"] if d.get("text_only") and not d.get("redrawn")]
+        redrawn = [d for d in data["decks"] if d.get("redrawn")]
         text_only_note = (f"\n    <li>글만 옮긴 교안 {len(plain)}개는 쪽 그림 없이 PDFium, pdftotext, Ghostscript가 찾은 글을 옮겼습니다. "
                           "그 글에서 사람의 이름과 연락처는 뺐습니다.</li>" if plain else "")
+        if redrawn:
+            read = sum(1 for d in redrawn if d.get("read"))
+            text_only_note += (f"\n    <li>다시 그린 교안 {len(redrawn)}개에는 쪽을 찍은 그림이 없습니다. 글은 PDF의 글자 층에서 옮겼습니다. "
+                               f"글자 층이 없거나 깨진 교안 {read}개와 코드를 찍은 화면은 글자를 읽어(OCR) 옮겼습니다. 표와 카드는 웹의 표와 상자로, "
+                               "그림과 그래프는 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 사람의 이름과 연락처는 뺐고, "
+                               "사람이 찍힌 사진은 옮기지 않았습니다.</li>")
         return f"""
-<footer class="sources"><div class="wrap">
+<footer class="sources" id="sources"><div class="wrap">
   <h2>출처와 메모</h2>
   <ul>
-    <li>날짜와 진도는 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
+    <li>한 학습자가 공부하며 만든 사이트입니다. 강사나 학교가 배포한 공식 페이지가 아닙니다. 교안의 저작권은 강사에게, 교재와 번역한 글과 사진의 저작권은 각 저작권자에게 있습니다.</li>
+    <li>교재 원고의 링크는 같은 글이 있는 저장소로 갑니다. 원래 주소(playideas/python-book)는 2026-12-22에 열리지 않았습니다.</li>
+    <li>코드 편집기, 3차원 그림, 실험실에 든 공개 소프트웨어의 저작권 표시와 라이선스는 <a href="licenses.txt">licenses.txt</a>에 있습니다.</li>
+    <li>날짜와 진도는 수업 저장소 docs 폴더의 수업 정리({esc(data["summary_file"])})를 따랐습니다.</li>{own_record}
     <li>쪽 번호는 PDF에서 차시나 교시의 표지 쪽과 각 쪽의 제목을 읽어 찾았습니다. 교안 파일이 바뀌면 색인을 다시 만듭니다.</li>
-    <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 그대로 뽑아 옮긴 것입니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>{text_only_note}
-    <li>수업 정리와 이 폴더의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>
+    <li>교안 슬라이드는 PDF의 모든 쪽을 PDFium으로 그림(WebP)으로 그리고, PDF에 든 글자를 뽑아 옮긴 것입니다. 추정과 제어 1일차 보강판과 4일차 보충판은 글자가 섞인 곳과 식을 고쳐 실었습니다. 교안 파일이 바뀌면 슬라이드도 다시 만듭니다.</li>{text_only_note}
+    <li>수업 정리와 수업 저장소의 파일 이름이 다른 교안이 셋 있습니다. 1일차 교안, 5일차 URDF 교안, 6일차 개선본입니다. 자세한 것은 각 교안의 메모에 있습니다.</li>
     <li>실험실 예제는 실험실 사본 zip의 수업 목록에서 읽었습니다. 실험실은 5장을 11~15차시, 6장을 16~20차시로 매깁니다. 이 색인은 책의 절 범위로 교안 차시와 짝을 지었습니다.</li>
     <li>예제의 자습 페이지 링크는 각 페이지에 든 실험실 블록을 예제 이름으로 찾아 걸었습니다.</li>{pending_note}
     <li>마지막 갱신: {esc(data["updated"])}</li>

@@ -91,13 +91,15 @@ def page_some(key: str, ids: list[str], why: str) -> dict:
 # Vol. 3: extra site sections beyond the chapter's own page (read and confirmed 2026-12-07).
 VOL3_EXTRA = {
     1: [
+        page_all("ch1"),
         page_some(
             "index",
             ["chapters", "deck-basics1"],
-            "1장은 자습 페이지가 없습니다. 주 페이지의 장별 자료와 1일차 교안 목록",
-        )
+            "주 페이지의 장별 자료와 1일차 교안 목록",
+        ),
     ],
     2: [
+        page_all("ch2"),
         page_some(
             "wiki",
             [

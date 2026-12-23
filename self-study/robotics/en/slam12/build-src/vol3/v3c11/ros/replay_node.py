@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/재생노드.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/재생노드.py (course repository; in the textbook repository since 2026-12-18)
 """SLAM in 12 periods, period 12: a node that plays drive_log.npz back at 10 Hz and publishes /clock, /scan, /odom and TF (runs in the container).
 
 It gives slam_toolbox data of the same shape as a real robot does.

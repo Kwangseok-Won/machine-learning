@@ -71,6 +71,9 @@ DECK_EXTRA = {
 PRACTICE_NAMES = {"01": "자료형과 제어문 1", "02": "자료형과 제어문 2", "03": "함수 1", "04": "함수 2"}
 # Display only: the scratch folder of the runs is shortened in tracebacks.
 SCRATCH_PATH = re.compile(r"[A-Z]:(\\\\|\\)Users\1[^\n\"']*?\1(src|tests)\1")
+# Display only: the folder of the learner's repository, where a file holds output that was pasted into it. The pages are
+# public since 2026-12-22.
+OWN_FOLDER = re.compile(r"[A-Z]:(\\\\|\\|/)opt\1sesac\1exercise\1")
 
 
 class Problems:
@@ -92,6 +95,10 @@ def read_text(path: Path) -> str:
 
 def shorten(text: str) -> str:
     return SCRATCH_PATH.sub(lambda m: "<사본>" + m.group(1) + m.group(2) + m.group(1), text)
+
+
+def own_folder(text: str) -> str:
+    return OWN_FOLDER.sub(lambda m: "<저장소>" + m.group(1), text)
 
 
 def parse_script_run(path: Path) -> dict:
@@ -449,7 +456,7 @@ SCRIPT_NOTES = {
 
 def render_script(d: Data, item: str) -> str:
     st = d.status[item]
-    code = read_text(EX / item)
+    code = own_folder(read_text(EX / item))
     if item.startswith("src/"):
         run = parse_script_run(RUNS / "scripts" / (item.replace("/", "__") + ".txt"))
         stdin = ast.literal_eval(run["head"].get("stdin", "None"))
@@ -725,9 +732,9 @@ def set_nav(here: str, d: Data) -> str:
 
 
 FOOTER = ("<footer><p>2026-12-08 작성. 코드, 테스트, 실습 노트북은 학습자의 실습 저장소에서 작업 트리 그대로 옮겼습니다. "
-          "출력은 2026-12-08에 그 사본을 Python 3.14.10으로 다시 돌려 얻은 것입니다. 출력과 오류 메시지에 찍힌 임시 폴더 경로만 "
-          "<code>&lt;사본&gt;</code>으로 줄였습니다. 실습 노트북의 문제 글과 채점 셀, 교안은 강사의 수업 자료이고, 이 사이트에는 "
-          "학습자의 공부용 사본으로 들어 있습니다. 교재 원고는 github.com/playideas/python-book의 글(CC BY-NC-SA 4.0)입니다.</p></footer>")
+          "출력은 2026-12-08에 그 사본을 Python 3.14.10으로 다시 돌려 얻은 것입니다. 출력과 오류 메시지에 찍힌 임시 폴더 경로는 "
+          "<code>&lt;사본&gt;</code>으로, 코드에 적힌 저장소 폴더는 <code>&lt;저장소&gt;</code>로 줄였습니다. 실습 노트북의 문제 글과 채점 셀, 교안은 강사의 수업 자료이고, 이 사이트에는 "
+          "학습자의 공부용 사본으로 들어 있습니다. 교재는 「파이썬 완전 백과사전」이고, 원고(CC BY-NC-SA 4.0)는 github.com/playideas/python-book에서 읽습니다.</p></footer>")
 
 
 def chapter_page(d: Data, key: str, chapters: list, short: str, title: str, place: Placement) -> str:
@@ -891,7 +898,9 @@ def overview_page(d: Data, place: Placement) -> str:
     titled = sum(1 for p in d.map["programmers"] if p["title"])
     out.append(f'<section class="block"><h2 id="programmers">프로그래머스 문제 {len(d.map["programmers"])}개</h2>\n'
                "<p>노트북에 문제 번호가 적힌 프로그래머스 문제입니다. 번호를 누르면 프로그래머스의 문제로 갑니다. 문제 글은 옮기지 않았습니다. "
-               f"{titled}문제는 연습장 「혼자 푸는 사다리」에 들어 있어 제목과 사다리의 단계를 적었습니다. 단계를 누르면 사다리가 열립니다. "
+               f"{titled}문제는 연습장 「혼자 푸는 사다리」에 들어 있어 제목과 사다리의 단계를 적었습니다. 단계를 누르면 사다리가 열립니다. 그 페이지는 학습자만 열 수 있습니다. "
+               '<a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/guide/index.html" target="_blank" '
+               'rel="noopener">누구나 쓰는 판</a>은 공개 사이트에 있습니다. '
                "나머지 문제는 제목을 확인하지 않았습니다.</p>\n"
                '<div class="tbl"><table class="wide"><thead><tr><th class="n">번호</th><th>제목</th><th>사다리</th><th>노트북</th></tr></thead>'
                f'<tbody>{"".join(prow)}</tbody></table></div>\n</section>')
@@ -915,7 +924,7 @@ def overview_page(d: Data, place: Placement) -> str:
                "<li>설정과 뼈대 파일: 프로젝트 설정, 잠금 파일, 편집기 설정, 빈 README, 편집기의 예제 스크립트, 빈 셸 스크립트, 패키지 뼈대.</li>"
                "<li>노트북이 읽고 쓰는 데이터 파일(CSV와 텍스트 파일 열 개): 노트북의 주제만 실었으므로 싣지 않았습니다.</li>"
                "<li>다른 과정의 안내문 두 개와 출처를 모르는 글 하나.</li>"
-               "<li>파이썬 교안과 같은 곳에서 나온 선형대수 교안(170쪽): 이번에 넣은 교안 열 개에 들지 않습니다. 넣을지는 학습자가 정합니다.</li>"
+               "<li>파이썬 교안과 같은 곳에서 나온 선형대수 교안(170쪽): 이번에 넣은 교안 열 개에 들지 않습니다.</li>"
                "<li>다른 사람의 책에서 온 장 세 개: 파일 대신 공개된 곳으로 잇습니다.<ul>" + "".join(pub) + "</ul></li>"
                "<li>사람 이름: 교안과 노트북에 적힌 이름과 연락처는 옮기지 않았습니다. 코드의 예제 이름(철수, 영희 같은 이름)은 지어낸 이름이라 그대로 두었습니다.</li></ul>\n</section>")
     return document(title, toc, "\n".join(out) + "\n" + FOOTER)

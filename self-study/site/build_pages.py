@@ -2,11 +2,15 @@
 
 usage: python build_pages.py <new or empty output folder> [--served <folder>] [--allow-missing]
 
-The private site (out/, written by build_site.py) is only read. The copy differs from it in these ways:
+The site for claude.ai (out/, written by build_site.py) is only read. Both are public since 2026-12-22, and the sources
+are written for any reader (leaks.py names what must not stand on a page). The copy differs from out/ in these ways:
 - Pages and slide decks that public.json switches off are left out, and every link to them becomes plain text.
-- Links to the learner's private artifacts go, with their addresses in the page scripts. The guide has no public copy.
-- Links to the class server and to a server on the reader's own computer go, and so do folders of the learner's PC.
-- Sentences that are true only on the private site get another wording (public.json, "texts"; every one is counted).
+- No link leads to an artifact, and the page scripts hold no address of one. The guide, an artifact of its own on
+  claude.ai, is a page of this copy (guide_page(), built from the template and the data of ../guide; its progress stays
+  in the reader's browser here).
+- Links to the textbook's repository can be turned into plain text, should the public lose access to it (public.json,
+  "textbook_links").
+- Sentences that are true only on claude.ai get another wording (public.json, "texts"; every one is counted).
 - The page labcopy gets a button that opens the zip of the class code lab (made by public_zip.py) from the site itself.
 - Files that git does not hold (the deck pictures, the MuJoCo build of the lab, that zip) come from out/ or from --served,
   a folder that holds them under their published paths. They are checked against the records in decks/data,
@@ -27,31 +31,40 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+import build_site
+import leaks
+import moved
 import nav
 import preview
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "robotics" / "course-index"))
-import gen_data
 
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
 OUT = HERE / "out"
-PRIVATE_KEYS = {"guide"}                       # pages of pages.json that never have a public copy
-PC_FOLDERS = ("C:\\opt\\sesac\\machine-learning-self-study\\", "C:\\opt\\sesac\\robotics\\", "C:\\opt\\sesac\\")
+GUIDE = SP / "guide"
+GUIDE_DATA = ("ladder", "drills", "materials", "kakao", "robotics")   # the data files that guide/build.py puts in
+# The guide was written for the learner alone, so the copy says whose marks and whose computer the text speaks of.
+GUIDE_LEAD = '<p class="thesis">지금 위치를 재고, 하루 한 문제씩, 베끼지 않고 올라갑니다.</p>'
+GUIDE_NOTE = ('<p class="small">한 학습자에게 맞춰 만든 연습장입니다. 문제에 붙은 "풀이를 본 적 있음" 표시와 글에 나오는 "내 PC"는 그 학습자의 것입니다. '
+              "여기서 표시한 진도는 이 브라우저에만 저장됩니다.</p>")
+PUBLIC_COPY = re.compile(r' ?<a class="public-copy"[^>]*>[^<]*</a>')      # nav.public_copy_html(): the guide's page here
+PUBLIC_GUIDE = re.compile(r'<a class="public-guide"[^>]*>')                # on the answers page: the same page, inside the copy
+OUT_NOTE = re.compile(r'<p class="snav-note">.*?</p>', re.DOTALL)        # the bar's note on pages outside the site
+VIEWER_META = re.compile(r'<meta name="claude:[^>]*>\n?')               # words to the viewer of claude.ai
+ARTIFACT = {"address of an artifact": re.compile(r"claude\.ai|claudeusercontent|claude:")}   # no such thing in the copy
+TEXTBOOK = moved.MOVED["https://github.com/playideas/python-book"]
+UPSTREAM_LINK = '<a href="${esc(item.upstream)}" target="_blank" rel="noopener">교재 원본 (GitHub)</a>'   # in every page.js
+UPSTREAM_TEXT = "<span>교재 원본: ${esc(decodeURIComponent(item.upstream.split('/main/').pop()))}</span>"
 MAX_FILE = 100 * 1000 * 1000                   # GitHub refuses a file of 100 MB
 MAX_SITE = 1000 * 1000 * 1000                  # the limit of a GitHub Pages site
 
-NOTICE = (
-    '<aside class="public-note"><p>한 학습자가 공부하며 만든 사이트입니다. 강사나 학교가 배포한 공식 페이지가 아닙니다. '
-    "교안의 저작권은 강사에게, 교재와 번역한 글과 사진의 저작권은 각 저작권자에게 있습니다.</p></aside>"
-)
-NOTICE_CSS = (
-    "<style>.public-note{max-width:72rem;margin:2rem auto 1.5rem;padding:0 5rem 0 1rem;font-size:.875rem;line-height:1.6;"
-    "opacity:.85}.site-off{color:inherit}</style>"
-)
+SITE_OFF_CSS = "<style>.site-off{color:inherit}</style>"
+# A small robot arm, so that no browser asks for a /favicon.ico that is not there.
+ICON = ("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' "
+        "rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' "
+        "stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E\">")
 NOT_FOUND = """<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>없는 페이지</title>
+<title>없는 페이지</title>__ICON__
 <style>:root{color-scheme:light dark}body{margin:0;padding:3rem 1rem;font:16px/1.7 system-ui,sans-serif;text-align:center}
 </style></head>
 <body><h1>없는 페이지입니다</h1><p>주소가 바뀌었거나 내린 페이지입니다.</p><p><a href="__BASE__">첫 페이지로 가기</a></p></body></html>
@@ -79,6 +92,7 @@ class Plan:
         config = load(HERE / "public.json")
         self.base_url = config["base_url"]
         self.texts = config["texts"]
+        self.textbook_links = config["textbook_links"]
         self.lab_zip = config["lab_zip"] if config["lab_zip"]["on"] and config["pages"]["labcopy"] else None
         joined = set(load(OUT / "site.json")["joined"])
         decks = {p.parent.name for p in (OUT / "decks").glob("*/index.html")}
@@ -92,6 +106,17 @@ class Plan:
         self.off_pages = joined - self.pages
         self.off_decks = decks - self.decks
         self.site = load(HERE / "pages.json")
+        if config["guide"]:
+            page = nav.by_key(self.site)["guide"]
+            page.update(site_path="guide/index.html", joined=True, separate=False)
+            self.pages.add("guide")
+        else:
+            self.off_pages.add("guide")
+        for rule in config["summaries"]:        # the hover previews take a page's one-line description from here
+            page = nav.by_key(self.site)[rule["key"]]
+            if page["summary"].count(rule["old"]) != 1:
+                raise Stop(f'public.json, summaries: {rule["key"]}: not found once: {rule["old"][:60]}')
+            page["summary"] = page["summary"].replace(rule["old"], rule["new"])
         index = load(SP / "robotics" / "course-index" / "data.json")
         self.deck_order = [d for d in index["decks"] if d["id"] in self.decks]
 
@@ -131,7 +156,7 @@ def resolve(rel: str, path: str) -> str:
 def drop_items(text: str, plan: Plan) -> str:
     """Whole items that only lead to something the copy does not hold: entries of the page list, the main page's cards,
     see-also boxes, slide strips, and what the main page says about a deck."""
-    keys = "|".join(sorted(PRIVATE_KEYS | plan.off_pages))
+    keys = "|".join(sorted(plan.off_pages)) or "(?!)"
     link = rf'<a\b[^>]*data-site-key="(?:{keys})"[^>]*>(?:(?!</a>).)*</a>'
     for pattern in (
         rf"<li>{link}(?:<span[^>]*>[^<]*</span>)?</li>",
@@ -151,15 +176,29 @@ def drop_items(text: str, plan: Plan) -> str:
     return text
 
 
+def guide_link(tag: str, rel: str) -> str:
+    """The attributes of a link to the guide's artifact, turned into those of a link to its page in the copy."""
+    tag = re.sub(r'\s(?:target|rel|data-site-path)="[^"]*"', "", tag)
+    tag = re.sub(r'\sclass="([^"]*)"', lambda m: f' class="{kept}"' if (kept := " ".join(
+        c for c in m.group(1).split() if c != "site-out")) else "", tag)
+    root = "../" * rel.count("/")
+    return re.sub(r'\shref="[^"]*"', f' href="{root}guide/index.html" data-site-path="guide/index.html"', " " + tag.strip())
+
+
 def rewrite_links(text: str, rel: str, plan: Plan) -> str:
     """Links of the set stay inside the copy; a link to something that is not in it becomes plain text."""
     def swap(m: re.Match) -> str:
         tag, label = m.group(1), m.group(2)
         key, href = attr(tag, "data-site-key"), attr(tag, "href") or ""
         path = "" if re.match(r"[a-z][a-z0-9+.-]*:|//|#", href) else href.partition("#")[0]
-        off = key in PRIVATE_KEYS or (path != "" and not plan.holds(resolve(rel, path)))
+        if href.startswith(TEXTBOOK) and not plan.textbook_links:
+            place = html.escape(unquote(href.removeprefix(TEXTBOOK)).split("/main/")[-1].strip("/"))
+            return f'<span class="site-off" title="교재 저장소의 {place}">{label}</span>' if place else f'<span class="site-off">{label}</span>'
+        off = key in plan.off_pages or (path != "" and not plan.holds(resolve(rel, path)))
         if off or href.removeprefix("#deck-") in plan.off_decks:
             return f'<span class="site-off">{NEW_TAB.sub("", label)}</span>'
+        if key == "guide" and "://" in href:
+            tag = guide_link(tag, rel)
         if key is not None:
             tag = re.sub(r'\sdata-site-url="[^"]*"', "", tag)
         return f"<a{tag}>{label}</a>"
@@ -183,39 +222,20 @@ def rewrite_steps(text: str, rel: str, plan: Plan) -> str:
 
 def rewrite_script(text: str, plan: Plan) -> str:
     """The page list in the common script: no addresses of artifacts, only the pages of the copy."""
+    named: set[str] = set()
+
     def table(m: re.Match) -> str:
         pages = json.loads(m.group(1))
-        kept = {k: {"title": v["title"], "path": v["path"]} for k, v in pages.items() if k in plan.pages}
+        named.update(pages)
+        paths = {p["key"]: p["site_path"] for p in plan.site["pages"]}
+        kept = {k: {"title": v["title"], "path": paths[k]} for k, v in pages.items() if k in plan.pages}
         return "var PAGES = " + json.dumps(kept, ensure_ascii=False) + ";\n"
 
     text, n = re.subn(r"var PAGES = (\{.*?\});\n", table, text)
-    text, k = re.subn(r"var BUILT_JOINED = \[[^\]]*\];", lambda m: "var BUILT_JOINED = " + json.dumps(sorted(plan.pages)) + ";", text)
+    text, k = re.subn(r"var BUILT_JOINED = \[[^\]]*\];", lambda m: "var BUILT_JOINED = " + json.dumps(sorted(plan.pages & named)) + ";", text)
     if n != 1 or k != 1:
         raise Stop(f"the common script has {n} page lists and {k} lists of joined pages, expected one of each")
     return text
-
-
-def drop_servers(text: str) -> str:
-    """Links to the class server and to a lab server on the learner's own computer."""
-    text = re.sub(r'<a href="http://localhost:8000/[^"]*"[^>]*>내 컴퓨터</a>', "", text)
-    text = re.sub(r'\s*<p>강의실 원본: <a href="http://192\.168\.[^<]*</a>[^<]*</p>', "", text)
-    return text
-
-
-def drop_folders(text: str) -> str:
-    """Folders of the learner's PC: a deck keeps its file name, a code folder its path inside the repository."""
-    text = re.sub(r'(<div class="path"[^>]*><code>)[^<]*\\([^<\\]+)(</code>)<button\b[^>]*data-copy="C:[^"]*"[^>]*>[^<]*</button></div>',
-                  r"\1\2\3</div>", text)
-    for folder in PC_FOLDERS:
-        for form in (folder.replace("\\", "\\\\"), folder, folder.replace("\\", "/")):  # as a program prints it, as typed
-            text = text.replace(form, "")
-    return text
-
-
-def drop_local_box(text: str) -> str:
-    """The main page's box on running the lab on the learner's own computer names a folder of that computer."""
-    return re.sub(r'<div class="how"><h3>내 컴퓨터에서 열기</h3>(?:(?!</div>\s*<div class="how">).)*</div>\s*(?=<div class="how">)', "",
-                  text, flags=re.DOTALL)
 
 
 def lab_box(text: str, plan: Plan) -> str:
@@ -284,7 +304,8 @@ def lab_note(text: str, plan: Plan) -> str:
             first,
             f"아래 단추를 누르면 실험실 파일({size_words(entry)})을 받아 이 브라우저에서 엽니다. 한 번 열면 보관되어 다음부터는 바로 뜹니다.",
             "여기서는 강의실 실행 결과와 3D 장면을 봅니다. 코드를 고쳐 다시 실행하려면 zip 파일을 내려받아 풀고, 그 폴더에서 python serve.py를 실행합니다.",
-            "zip 파일의 serve.py는 다른 웹 페이지가 보낸 실행 요청을 거절하도록 이 사이트에서 고친 판입니다. 나머지는 README.txt의 안내 한 줄만 빼고 받은 그대로입니다.",
+            "zip 파일의 serve.py는 다른 웹 페이지가 보낸 실행 요청을 거절하도록 이 사이트에서 고친 판입니다. 나머지는 README.txt의 안내 몇 줄과 실행 기록에 찍힌 폴더 이름만 빼고 받은 그대로입니다.",
+            "실험실 목록의 1장과 2장은 이름만 있고 코드가 들어 있지 않습니다.",
             "실험실 안에는 three.js(MIT), MuJoCo(Apache 2.0), IBM Plex 글꼴(SIL OFL 1.1)이 들어 있습니다.",
             last,
         )
@@ -312,16 +333,69 @@ def lab_note(text: str, plan: Plan) -> str:
 
 
 def main_page(text: str, plan: Plan) -> str:
-    """The main page: its own description for search engines, the box on the lab, and who owns what."""
-    m = re.search(r'<meta name="claude:search" content="([^"]*)">\n?', text)
-    if not m:
-        raise Stop("the main page has no description to take over")
-    text = text.replace(m.group(0), f'<meta name="description" content="{m.group(1)}">\n{NOTICE_CSS}\n')
-    text = lab_box(drop_local_box(text), plan)
-    cut = text.rfind("<script>", 0, text.rfind("var PAGES = "))
-    if cut < 0:
-        raise Stop("the main page has no common script")
-    return text[:cut] + NOTICE + "\n" + text[cut:]
+    """The main page: a head of its own (language, title, description), which on claude.ai the publishing tool writes, and
+    the box on the lab."""
+    m = re.search(r'</head><body>\n(<title>[^<]*</title>)\n<meta name="claude:search" content="([^"]*)">\n?', text)
+    if not m or text.count("<!doctype html><html><head>") != 1:
+        raise Stop("the main page's head does not look as expected")
+    head = f'{m.group(1)}<meta name="description" content="{m.group(2)}">{SITE_OFF_CSS}</head><body>\n'
+    text = text.replace(m.group(0), head).replace("<!doctype html><html><head>", '<!doctype html><html lang="ko"><head>')
+    return lab_box(text, plan)
+
+
+# ---------------------------------------------------------------- the guide
+
+
+ADDRESS = re.compile(r"https://claude\.ai/(?:code/)?artifact/[\w-]+(?:#[\w/.-]+)?")
+
+
+def inside(url: str, plan: Plan) -> str:
+    """Where an address of the set leads in the copy, from a page one folder down."""
+    page, anchor = nav.split_address(url, plan.site) or (None, "")
+    if page and page["key"] == plan.site["site"]["main"] and anchor:
+        key, _, rest = anchor.partition("/")      # <site>#<key>/<anchor>: the main page's deep link
+        if key in nav.by_key(plan.site):
+            page, anchor = nav.by_key(plan.site)[key], rest
+    if not page or page["key"] not in plan.pages:
+        raise Stop(f"the guide links {url}, which the copy does not hold")
+    return "../" + page["site_path"] + (f"#{anchor}" if anchor else "")
+
+
+def guide_page(plan: Plan) -> str:
+    """The guide as a page of the site: its template and data, with the bar and the script of the other pages."""
+    text = (GUIDE / "page.template.html").read_text(encoding="utf-8")
+    data = {name: load(GUIDE / f"{name}.json") for name in GUIDE_DATA}
+    for part in ("course", "lecture"):
+        del data["robotics"][part]["repo"]      # a folder of the learner's PC, for the checker only: the page does not show it
+    # The page joins the pictures of a group by their file names, which a messenger gave them; numbers do as well.
+    numbers = {item["file"]: f"k{i}" for i, item in enumerate(data["kakao"]["items"], start=1)}
+    for item in data["kakao"]["items"]:
+        item["file"] = numbers[item["file"]]
+    for group in data["kakao"]["groups"]:
+        group["files"] = [numbers[name] for name in group["files"]]
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if "</script" in blob.lower() or "<!--" in blob:
+        raise Stop("the guide's data would break its script tag")
+    if text.count("/*__DATA__*/null") != 1 or text.count(GUIDE_LEAD) != 1:
+        raise Stop("the guide's template has no single place for its data or for the note under its title")
+    text = text.replace(GUIDE_LEAD, f"{GUIDE_LEAD}\n    {GUIDE_NOTE}")
+    text = moved.current(ADDRESS.sub(lambda m: inside(m.group(0), plan), text.replace("/*__DATA__*/null", blob)))
+    for mark, part in {
+        "/*__SITE_NAV_CSS__*/": nav.CSS.strip(),
+        "<!--__SITE_NAV__-->": nav.nav_html("guide", plan.site, plan.pages, "../") + nav.fit_script(),
+        "<!--__SITE_NAV_SCRIPT__-->": nav.script("guide", plan.site, plan.pages),
+    }.items():
+        if text.count(mark) != 1:
+            raise Stop(f"the guide's template has {text.count(mark)} times {mark}")
+        text = text.replace(mark, part)
+    if "solutions" in text or "정답 풀이" in text:
+        raise Stop("the guide's page leads to its answers")       # as guide/build.py checks for the artifact
+    text, title = build_site.take_title(text)
+    cut = build_site.first_visible(text)
+    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}\n{text[:cut].strip()}\n</head><body>\n"
+            f"{text[cut:].rstrip()}\n</body></html>\n")
 
 
 # ---------------------------------------------------------------- data files
@@ -329,7 +403,7 @@ def main_page(text: str, plan: Plan) -> str:
 
 def is_preview(rel: str) -> bool:
     """A file of the hover previews that preview.write_site() makes from the pages of the copy."""
-    return rel in ("preview.js", "outside.json", "preview.json") or (rel.endswith("/preview.json") and not rel.startswith("decks/"))
+    return rel in ("preview.js", "outside.json") or re.fullmatch(r"preview(?:-[a-z0-9]+)?\.json", rel) is not None
 
 
 def rewrite_json(rel: str, data: dict, plan: Plan) -> dict:
@@ -389,7 +463,15 @@ def convert(rel: str, text: str, plan: Plan, counts: dict) -> str:
         text = main_page(text, plan)
     if rel == "labcopy/index.html":
         text = lab_note(text, plan)
-    text = drop_folders(drop_servers(text))
+    text = VIEWER_META.sub("", text)
+    if "guide" in plan.pages:
+        text = PUBLIC_COPY.sub("", OUT_NOTE.sub("", text))
+        text = PUBLIC_GUIDE.sub('<a href="../guide/index.html" data-site-key="guide" data-site-path="guide/index.html">', text)
+    if not plan.textbook_links:
+        text = text.replace(UPSTREAM_LINK, UPSTREAM_TEXT)
+    if text.count("</head>") != 1:
+        raise Stop(f"{rel}: {text.count('</head>')} heads, expected one")
+    text = text.replace("</head>", ICON + "</head>")
     return rewrite_script(rewrite_links(text, rel, plan), plan)
 
 
@@ -399,8 +481,6 @@ def build(target: Path, served: Path | None, allow_missing: bool) -> dict:
         raise Stop(f"{target} is not empty")
     files = {p.relative_to(OUT).as_posix(): p for p in OUT.rglob("*") if p.is_file()}
     known = records(plan)
-    for rec in (SP / "robotics" / "lab" / "data" / "rec").rglob("*.json"):
-        files.setdefault("lab/rec/" + rec.relative_to(SP / "robotics" / "lab" / "data" / "rec").as_posix(), rec)
     wanted = {rel for rel in {*load(HERE / "publish_files.json"), *files, *known} if plan.holds(rel)}
     missing, counts = [], {}
     for rel in sorted(r for r in wanted if not is_preview(r)):
@@ -422,16 +502,20 @@ def build(target: Path, served: Path | None, allow_missing: bool) -> dict:
             if rel in known and (len(blob), hashlib.sha256(blob).hexdigest()) != tuple(known[rel]):
                 raise Stop(f"{rel} differs from its record")
             shutil.copyfile(source, place)
+    if "guide" in plan.pages:
+        place = target / "guide" / "index.html"
+        place.parent.mkdir()
+        place.write_text(convert("guide/index.html", guide_page(plan), plan, counts), encoding="utf-8", newline="\n")
     if missing and not allow_missing:
         raise Stop(f"{len(missing)} files are neither in out/ nor in --served, the first ones: {missing[:5]}")
     for i, rule in enumerate(plan.texts):
-        expected = 0 if all(not plan.holds(r) for r in files if Path(r).match(rule["file"])) else rule["count"]
+        expected = rule["count"] if any(plan.holds(r) for r in [*files, "guide/index.html"] if Path(r).match(rule["file"])) else 0
         if not (plan.off_pages or plan.off_decks) and counts.get(i, 0) != expected:
             raise Stop(f'public.json, texts: {counts.get(i, 0)} of {expected} times in {rule["file"]}: {rule["old"][:60]}')
     blank_covers(target / "decks" / "covers.webp", plan)
     preview.write_site(plan.site, plan.pages, target)
     (target / ".nojekyll").write_text("", encoding="utf-8")
-    (target / "404.html").write_text(NOT_FOUND.replace("__BASE__", html.escape(plan.base_url)), encoding="utf-8", newline="\n")
+    (target / "404.html").write_text(NOT_FOUND.replace("__BASE__", html.escape(plan.base_url)).replace("__ICON__", ICON), encoding="utf-8", newline="\n")
     sizes = [p.stat().st_size for p in target.rglob("*") if p.is_file()]
     return {"plan": plan, "missing": missing, "files": len(sizes), "bytes": sum(sizes)}
 
@@ -439,34 +523,7 @@ def build(target: Path, served: Path | None, allow_missing: bool) -> dict:
 # ---------------------------------------------------------------- the checks
 
 
-LEAKS = {
-    "address of an artifact": re.compile(r"claude\.ai|claudeusercontent|claude:search"),
-    "server of the class or of the reader": re.compile(r"\b192\.168\.\d+\.\d+|\blocalhost:8000"),
-    "folder of the learner's PC": re.compile(r"[A-Za-z]:[\\/]+(?:opt|Users)[\\/]"),
-    "sentence about not sharing": re.compile(r"공유하지 (?:않|마)|공유하면 안|퍼뜨리지|본인만 보는"),
-    "e-mail address": re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.|mail\.com|sesac\.co\.kr)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|net|org|kr|io|edu)\b"),
-    "secret": re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|BEGIN [A-Z ]*PRIVATE KEY"),
-}
-
-
-def private_names(text: str) -> list[str]:
-    """Where a name of gen_data.PRIVATE_NAMES_SHA256 stands (its neighbourhood, never the name itself)."""
-    size = gen_data.PRIVATE_NAME_LENGTH
-    windows = {run[i:i + size] for run in re.findall(r"[가-힣]{3,}", text) for i in range(len(run) - size + 1)}
-    found = {w for w in windows if hashlib.sha256(w.encode("utf-8")).hexdigest() in gen_data.PRIVATE_NAMES_SHA256}
-    return [text[max(0, m.start() - 40):m.start()] + "(name)" for w in found for m in re.finditer(w, text)]
-
-
-def strings(value: object) -> list[str]:
-    """Every string of a JSON value, keys included, as a reader or a script sees it."""
-    if isinstance(value, str):
-        return [value]
-    if isinstance(value, dict):
-        return [s for k, v in value.items() for s in (k, *strings(v))]
-    return [s for v in value for s in strings(v)] if isinstance(value, list) else []
-
-
-def check(target: Path, missing: list[str]) -> list[str]:
+def check(target: Path, missing: list[str], textbook_links: bool) -> list[str]:
     """Problems of the finished copy: leaks, broken links and anchors, sizes."""
     problems, ids, refs = [], {}, []
     gone = set(missing)
@@ -474,19 +531,21 @@ def check(target: Path, missing: list[str]) -> list[str]:
         rel = path.relative_to(target).as_posix()
         if path.stat().st_size >= MAX_FILE:
             problems.append(f"{rel}: {path.stat().st_size} bytes, too large for GitHub")
-        if path.suffix not in (".html", ".json", ".js", ".css", ".svg"):
+        if path.suffix == ".zip":
+            problems += leaks.find_in_zip(rel, path, ARTIFACT, allowed=(("/serve.py", "localhost:"), ("/serve.py", "127.0.0.1:"),
+                                                                        ("/README.txt", "localhost:")))
+        if path.suffix not in leaks.SUFFIXES:
             continue
         text = path.read_text(encoding="utf-8")
-        if path.suffix == ".json":
-            text = "\n".join(strings(json.loads(text)))
-        for name, pattern in LEAKS.items():
-            hits = list(pattern.finditer(text))[:3]
-            problems += [f"{rel}: {name}: {text[max(0, m.start() - 40):m.end() + 40]!r}" for m in hits]
-        problems += [f"{rel}: private name: {place!r}" for place in private_names(text)[:3]]
+        problems += leaks.find(rel, text, ARTIFACT)
+        if not textbook_links and re.search(rf'href="{TEXTBOOK}|{re.escape("${esc(item.upstream)}")}"', text):
+            problems.append(f"{rel}: a link to the textbook's repository, which the public cannot open")
         if path.suffix == ".html":
             ids[rel] = {html.unescape(i) for i in re.findall(r'\s(?:id|name)="([^"]+)"', text)}
             body = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", text, flags=re.DOTALL)
-            refs += [(rel, html.unescape(v)) for v in re.findall(r'\s(?:href|src)="([^"]*)"', body)]
+            # only inside tags: a slide's code may show href="..." as text
+            tags = "\n".join(re.findall(r"""<[a-zA-Z](?:[^<>"']|"[^"]*"|'[^']*')*>""", body))
+            refs += [(rel, html.unescape(v)) for v in re.findall(r'\s(?:href|src)="([^"]*)"', tags)]
     size = sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
     if size >= MAX_SITE:
         problems.append(f"{size} bytes in all, more than a GitHub Pages site may hold")
@@ -512,7 +571,7 @@ def main() -> None:
     args.target.mkdir(parents=True, exist_ok=True)
     result = build(args.target, args.served, args.allow_missing)
     plan = result["plan"]
-    problems = check(args.target, result["missing"])
+    problems = check(args.target, result["missing"], plan.textbook_links)
     for line in problems[:60]:
         print("  " + line)
     print(f"pages {len(plan.pages)} of {len(plan.pages | plan.off_pages)}, decks {len(plan.decks)} of {len(plan.decks | plan.off_decks)}, "

@@ -65,7 +65,7 @@ export async function mount(el) {
     legend: '실행',
     options: [
       ['patched', '교안과 같은 실행'],
-      ['class', '이 컴퓨터 그대로'],
+      ['class', '수업 코드 그대로'],
     ],
     value: st.run,
     onChange: (v) => set({ run: v }),
@@ -73,7 +73,7 @@ export async function mount(el) {
   const attemptPick = choice({ legend: '지름길 시도', options: ATTEMPTS.map((n) => [n, `${n}번`]), value: st.attempts, onChange: (v) => set({ attempts: v, frac: 0 }) });
   const t = slider({ label: '시간 t', min: 0, max: 1000, step: 1, value: 0, format: (x) => `${fmt((x / 1000) * current().total, 3)}초`, onInput: (x) => set({ frac: x / 1000 }, true) });
   const r = slider({ label: '반지름 r', min: 0.05, max: 2, step: 0.05, value: st.r, format: (x) => fmt(x, 2), onInput: (x) => set({ r: x }) });
-  const a = slider({ label: 'a최대', min: 0.5, max: 8, step: 0.5, value: st.a, format: (x) => fmt(x, 1), onInput: (x) => set({ a: x }) });
+  const a = slider({ label: '최대 가속도 a', min: 0.5, max: 8, step: 0.5, value: st.a, format: (x) => fmt(x, 1), onInput: (x) => set({ a: x }) });
   const play = button('재생', () => (timer ? stopPlay() : startPlay()), { main: true });
 
   function set(change, keepPlay = false) {
@@ -166,7 +166,7 @@ export async function mount(el) {
       );
     });
     table.replaceChildren(
-      h('caption', { class: 'w-small', text: '멈추며 가는 궤적(v최대 1rad/s, a최대 2rad/s²). 멈춤에 더 든 시간 = 시간 − 길이 ÷ v최대' }),
+      h('caption', { class: 'w-small', text: '멈추며 가는 궤적(최대 속도 1rad/s, 최대 가속도 2rad/s²). 멈춤에 더 든 시간 = 시간 − 길이 ÷ 최대 속도' }),
       h('tr', {}, h('th', { text: '시도' }), h('th', { text: '꼭짓점' }), h('th', { text: '길이 (rad)' }), h('th', { text: '시간 (초)' }), h('th', { text: '멈춤에 더 든 시간 (초)' })),
       ...rows,
     );
@@ -178,8 +178,8 @@ export async function mount(el) {
     const v = bendSpeedLimit(st.r, st.a);
     bend.replaceChildren(
       `휘는 정도 κ = 1/r = ${fmt(1 / st.r, 3)}\n`,
-      h('span', { class: 'hl', text: `v ≤ √(a최대 / κ) = √(${fmt(st.a, 1)} × ${fmt(st.r, 2)}) = ${fmt(v, 2)}rad/s` }),
-      v < V_MAX ? `\nv최대 ${fmt(V_MAX, 1)}보다 느리게 돌아야 합니다` : `\nv최대 ${fmt(V_MAX, 1)}로 돌아도 됩니다`,
+      h('span', { class: 'hl', text: `v ≤ √(a / κ) = √(${fmt(st.a, 1)} × ${fmt(st.r, 2)}) = ${fmt(v, 2)}rad/s` }),
+      v < V_MAX ? `\n최대 속도 ${fmt(V_MAX, 1)}rad/s보다 느리게 돌아야 합니다` : `\n최대 속도 ${fmt(V_MAX, 1)}rad/s로 돌아도 됩니다`,
     );
     play.textContent = timer ? '멈춤' : '재생';
   }
@@ -194,7 +194,7 @@ export async function mount(el) {
     let last = performance.now();
     const tick = (ms) => {
       if (!timer) return;
-      st.frac = Math.min(1, st.frac + ((ms - last) / 1000) * (3 / total));
+      st.frac = Math.min(1, st.frac + (Math.max(ms - last, 0) / 1000) * (3 / total));  // the first frame can carry an earlier time
       last = ms;
       t.set(Math.round(st.frac * 1000));
       draw();

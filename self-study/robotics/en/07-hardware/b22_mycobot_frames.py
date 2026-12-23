@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/b22_mycobot_frames.py (class file, untracked in the course repository, file time 2026-11-18; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/b22_mycobot_frames.py (class file, file of 2026-11-18; not in the textbook repository)
 import mycobot_protocol as mc
 from feetech import PacketError, parse_status
 

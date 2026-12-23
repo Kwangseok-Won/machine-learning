@@ -374,7 +374,7 @@ export async function mount(el) {
       h('div', { class: 'w-col' }, box, h('div', { class: 'w-legend' }, legend('var(--sol-b)', '펼친 칸'), legend('var(--sol-a)', '기다리는 칸'), legend('var(--accent)', '찾은 길'), legend('var(--ghost)', '부풀린 테두리'), legend('var(--ink-2)', '벽'), legend('var(--bad)', '크게 어림한 칸'))),
       h('div', { class: 'w-col' }, scenePick.row, methodPick.row, heurPick.row, weightPick.row, h('div', { class: 'row' }, play, one, end, restart), speed.row, count, probe),
     ),
-    h('div', { class: 'w-pair' }, h('div', { class: 'w-col' }, overBox.row, overNote), h('div', { class: 'w-col' }, h('div', { class: 'w-scroll' }, table), h('p', { class: 'w-small', text: '표의 숫자는 수업 코드의 search()가 이 지도에서 내는 값과 같습니다. 교안 31쪽의 BFS 20998칸, 다익스트라 20994칸은 빈칸이 하나 더 많은 지도에서 나왔습니다.' }))),
+    h('div', { class: 'w-pair' }, h('div', { class: 'w-col' }, overBox.row, overNote), h('div', { class: 'w-col' }, h('div', { class: 'w-scroll' }, table), h('p', { class: 'w-small', text: '표의 숫자는 수업 코드의 search()가 이 지도에서 내는 값과 같습니다. 4일차 교안 31쪽의 BFS 20998칸, 다익스트라 20994칸은 빈칸이 하나 더 많은 지도에서 나왔습니다.' }))),
   );
   paintThumbs();
   thumbButtons.forEach((t, k) => results.push(resultRow('b05', THUMBS[k][0], THUMBS[k][1], THUMBS[k][2], t.g)));

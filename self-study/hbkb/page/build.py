@@ -73,7 +73,7 @@ SECTIONS = [
     ("navigation", "Navigation",
      "Nav2의 구조와 서버, 비용 지도의 층, 계획기와 제어기, 행동 트리, 위치 추정과 센서 융합, SLAM과 지도 관리를 다룹니다."),
     ("perception", "Perception",
-     "카메라와 여러 센서의 보정, 깊이 카메라, 라이다 스캔과 점구름 처리, 물체 검출과 사람 추적을 다룹니다."),
+     "카메라와 여러 센서의 보정, 깊이 카메라, 라이다 스캔과 Point Cloud 처리, 물체 검출과 사람 추적을 다룹니다."),
     ("hardware", "Hardware",
      "마이크로컨트롤러와 직렬 통신, 모터와 서보, ros2_control, 바퀴 오도메트리, 전원과 비상 정지, URDF의 관성과 충돌 모양을 다룹니다."),
     ("software", "Software",
@@ -89,7 +89,7 @@ KIND_BADGE = {"hub": "입구 글", "demo": "시연", "meta": "사이트 안내"}
 
 # Short names of our pages in link labels.
 PAGE_SHORT = {"day2": "3장", "team": "팀프로젝트", "depth": "10.6절 그림 풀이"}
-PAGE_SHORT.update({f"ch{n}": f"{n}장" for n in range(4, 14)})
+PAGE_SHORT.update({f"ch{n}": f"{n}장" for n in (1, 2, *range(4, 14))})
 PAGE_SHORT.update({f"midterm{n}": "예상문제" for n in range(1, 6)})
 
 HERO = ("ROS 2 글 모음 HB Robotics Knowledge Base를 이 자습서의 영어 용어 기준과 더 읽을 글로 씁니다. "
@@ -98,8 +98,10 @@ FOOTER = ("이 페이지는 2026-12-10에 지식 베이스(wimblerobotics.github
           "글 제목, 용어, 태그는 지식 베이스의 것이고, 한국어 요약과 풀이는 우리가 썼습니다. "
           "지식 베이스에는 라이선스가 없어서 글은 옮기지 않았습니다.")
 
-# Korean words that the term standard replaces, beyond the variants that terms.json lists for our pages.
-EXTRA_VARIANTS = {"코스트맵": "비용 지도", "외부 파라미터": "외부 매개변수", "전역 계획기": "전역 계획"}
+# Korean words that the term standard replaces, beyond the variants that terms.json lists for our pages. The last four have
+# no clear Korean counterpart in the course material, so the English word stays (the learner's rule of 2026-12-23).
+EXTRA_VARIANTS = {"코스트맵": "비용 지도", "전역 계획기": "전역 계획", "이름공간": "네임스페이스", "되먹임": "피드백",
+                  "좌표계 나무": "TF tree", "경계 상자": "bounding box", "외부 매개변수": "extrinsics", "외부 파라미터": "extrinsics"}
 CONTROLLER = re.compile(r"(?<!마이크로)컨트롤러")
 POLITE_END = re.compile(r"(니다|세요)(\([^()]*\))?\.$")
 TAG = re.compile(r"<[^>]+>")
@@ -115,6 +117,8 @@ def load_json(path: Path):
 class Data:
     def __init__(self):
         self.terms = load_json(KB / "terms.json")
+        self.roadmap = load_json(KB / "roadmap.json")   # the reference site for terms (since 2026-12-23)
+        self.lesson_of = {en: k for k, ens in self.roadmap["terms"].items() for en in ens}
         self.links = load_json(KB / "links.json")
         self.kb_pages = {p["path"]: p for p in load_json(KB / "kb_pages.json")["pages"]}
         self.digests = {name: load_json(KB / "digest" / f"{name}.json") for name in DIGESTS}
@@ -186,11 +190,11 @@ def counts(d: Data) -> dict:
         "families_ours": sum(1 for f in terms["families"] if f["from"] == "ours"),
         "terms_ours": sum(1 for _f, e in d.term_entries if e["ours"]),
         "terms_not_ours": sum(1 for _f, e in d.term_entries if not e["ours"]),
+        "roadmap_lessons": d.roadmap["lessons_all"],
+        "roadmap_terms": sum(1 for _f, e in d.term_entries if e["en"] in d.lesson_of),
+        "roadmap_map": len(d.roadmap["lessons"]),
         "variants": sum(1 for _f, e in d.term_entries if e["ko_variants"]),
         "not_ours": terms["not_ours"]["count"],
-        "deviations": len(terms["deviations"]),
-        "deviations_applied": sum(1 for x in terms["deviations"] if x["applied"]),
-        "deviations_left": sum(1 for x in terms["deviations"] if not x["applied"]),
         "links": len(links),
         "link_sections": len({link["from"] for link in links}),
         "link_pages": len(from_pages),
@@ -217,6 +221,15 @@ def kb_link(d: Data, path: str, text: str | None = None) -> str:
         PROBLEMS.append(f"KB page {path!r} has the url {page['url']!r}")
     label = page["title"] if text is None else text
     return f'<a href="{att(page["url"])}" target="_blank" rel="noopener" lang="en">{esc(label)}</a>'
+
+
+def lesson_link(d: Data, lesson: str) -> str:
+    """A lesson of the Robotics Roadmap: its own address on the roadmap's site, under its title."""
+    if lesson not in d.roadmap["lessons"]:
+        PROBLEMS.append(f"roadmap.json: no lesson {lesson!r}")
+        return esc(lesson)
+    return (f'<a href="{att(d.roadmap["lesson"].format(id=lesson))}" target="_blank" rel="noopener" lang="en">'
+            f'{esc(d.roadmap["lessons"][lesson]["title"])}</a>')
 
 
 def our_address(d: Data, key: str, anchor: str = "") -> str:
@@ -368,9 +381,11 @@ def term_row(d: Data, e: dict) -> str:
     else:
         ours = '<span class="none">아직 없음</span>'
     kbs = "".join(f"<li>{kb_link(d, p)}</li>" for p in e["kb"])
+    if e["en"] in d.lesson_of:
+        kbs += f'<li><span class="tk">로드맵</span>{lesson_link(d, d.lesson_of[e["en"]])}</li>'
     return (f'<tr id="{sid}"><td class="en" data-label="영어">{en}</td><td data-label="한국어">{ko}</td>'
             f'<td data-label="뜻">{mean}</td><td data-label="우리 페이지">{ours}</td>'
-            f'<td data-label="HB 글"><ul class="links">{kbs}</ul></td></tr>')
+            f'<td data-label="읽을 글"><ul class="links">{kbs}</ul></td></tr>')
 
 
 def term_tables(d: Data) -> tuple[str, list]:
@@ -389,14 +404,14 @@ def term_tables(d: Data) -> tuple[str, list]:
             f'<p class="where">{esc(f["note_ko"])}</p>\n'
             '<table class="terms"><colgroup><col class="c-en"><col class="c-ko"><col class="c-mean"><col class="c-ours">'
             '<col class="c-kb"></colgroup><thead><tr><th>영어</th><th>한국어</th><th>뜻</th><th>우리 페이지</th>'
-            f'<th>HB 글</th></tr></thead>\n<tbody>\n{rows}\n</tbody></table></div>')
+            f'<th>읽을 글</th></tr></thead>\n<tbody>\n{rows}\n</tbody></table></div>')
     jump = f'<nav class="set jump" aria-label="용어 묶음"><ul>{"".join(chips)}</ul></nav>'
     return jump + "\n" + "\n".join(parts), toc
 
 
 # Field names of terms.json in the rules, said the way this page says them.
-RULE_WORDS = {"ko_variants에 적고": "표에 「다른 말」로 적고",
-              "deviations에만 적습니다": "아래 「우리 원본에서 기준과 다르게 쓴 곳」에만 적습니다"}
+RULE_WORDS = {"ko_variants에 적습니다": "표에 「다른 말」로 적습니다",
+              "앵커가 걸려 있어서 고치지 않고 deviations에만 적습니다": "앵커가 걸려 있어서 고치지 않았습니다"}
 
 
 def rules_html(d: Data) -> str:
@@ -408,21 +423,6 @@ def rules_html(d: Data) -> str:
         for i in hits:
             rules[i] = rules[i].replace(old, new)
     return '<ol class="rules">' + "".join(f"<li>{esc(r)}</li>" for r in rules) + "</ol>"
-
-
-def deviations_box(d: Data, values: dict, variants: dict) -> str:
-    intro = (f"2026-12-10에 우리 원본에서 기준과 다른 꼴 {values['deviations']}곳을 찾아 {values['deviations_applied']}곳을 "
-             f"고쳤습니다. 나머지 {values['deviations_left']}곳은 그대로 두었고, 그 까닭을 줄마다 적었습니다.")
-    check_prose(intro, "deviations intro", True, variants)
-    items = []
-    for x in d.terms["deviations"]:
-        where = x["file"].removeprefix("self-study/") + f':{x["line"]}'
-        state = '<span class="st ok">고침</span>' if x["applied"] else '<span class="st left">그대로</span>'
-        why = x["why"] + ("" if x["applied"] else " " + x["reason_if_not"])
-        items.append(f'<li><code>{esc(where)}</code> <span class="from">{esc(x["now"])}</span> → '
-                     f'<span class="to">{esc(x["to"])}</span> {state}<span class="why">{esc(why)}</span></li>')
-    return (f'<details class="dev"><summary>우리 원본에서 기준과 다르게 쓴 곳 {num("deviations", values["deviations"])}곳'
-            f'</summary><p>{esc(intro)}</p><ul class="devs">{"".join(items)}</ul></details>')
 
 
 def chapter_map(d: Data) -> tuple[str, list]:
@@ -460,6 +460,17 @@ def chapter_map(d: Data) -> tuple[str, list]:
         parts.append(f'<div class="chap"><h3 id="{mid}">{esc(page["label"])}</h3>\n{head}\n{boxes_html}\n{body}</div>')
     jump = f'<nav class="set jump" aria-label="장 페이지"><ul>{"".join(chips)}</ul></nav>'
     return jump + "\n" + "\n".join(parts), toc
+
+
+def roadmap_map(d: Data) -> str:
+    """The roadmap's lessons by the book's chapters: our own line on what each covers."""
+    rows = []
+    for c in d.roadmap["chapters"]:
+        where = f'<a href="{att(our_address(d, c["page"]))}" target="_blank" rel="noopener">{esc(c["label"])}</a>' if c["page"] else esc(c["label"])
+        items = "".join(f'<li>{lesson_link(d, k)}: {esc(d.roadmap["lessons"][k]["ko"])}</li>' for k in c["lessons"])
+        rows.append(f'<tr><td data-label="책의 장">{where}</td><td data-label="로드맵의 강의"><ul class="links">{items}</ul></td></tr>')
+    return ('<table class="roadmap"><colgroup><col class="c-ch"><col></colgroup><thead><tr><th>책의 장</th><th>로드맵의 강의와 다루는 것</th></tr></thead>\n'
+            f'<tbody>\n{chr(10).join(rows)}\n</tbody></table>')
 
 
 def section_name(d: Data, path: str) -> str:
@@ -526,29 +537,6 @@ def kb_list(d: Data, variants: dict) -> tuple[str, list, int]:
     return jump + "\n" + "\n".join(parts), toc, shown
 
 
-def read_table(d: Data) -> str:
-    rows = []
-    for name in DIGESTS:
-        part = d.digests[name]
-        secs: dict[str, int] = {}
-        for p in part["pages"]:
-            sec = d.kb_pages[p["path"]]["section"]
-            secs[sec] = secs.get(sec, 0) + 1
-        names = {k: n for k, n, _desc in SECTIONS}
-        main_parts = [f"{names[s]} {c}쪽" for s, c in secs.items() if s in names]
-        rest = sum(c for s, c in secs.items() if s not in names)
-        if rest:
-            main_parts.append(f"그 밖 {rest}쪽")
-        chars = sum(r["chars"] for r in part["read"])
-        done = sum(1 for r in part["read"] if r["complete"])
-        rows.append(f'<tr><td class="stage"><code>read:{esc(name)}</code></td><td data-label="맡은 쪽">{esc(", ".join(main_parts))}</td>'
-                    f'<td class="n" data-label="쪽">{len(part["pages"])}</td><td class="n" data-label="글자">{chars:,}</td>'
-                    f'<td class="n" data-label="다 읽은 쪽">{done}</td><td data-label="마친 때">{esc(part["made"])}</td></tr>')
-    return ('<div class="tbl"><table class="readt"><thead><tr><th>단계</th><th>맡은 쪽</th><th class="n">쪽</th>'
-            '<th class="n">글자</th><th class="n">다 읽은 쪽</th><th>마친 때</th></tr></thead><tbody>'
-            + "".join(rows) + "</tbody></table></div>")
-
-
 def stats_html(values: dict) -> str:
     items = [("kb_pages", "지식 베이스의 쪽"), ("terms", "기준 용어"), ("links", "「바깥 참고」 링크"),
              ("chapters_with_lists", "읽기 지도가 있는 장")]
@@ -572,21 +560,14 @@ h3 .cnt{font-size:var(--t-sm);color:var(--ink-2);font-weight:400;margin-left:10p
 .legend-head{font-weight:600;margin:14px 0 2px}
 ul.legend,ol.rules{padding-left:22px}
 ul.legend li,ol.rules li{margin:3px 0}
-details.dev{margin:14px 0 4px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:4px 14px}
-details.dev>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0}
-ul.devs{list-style:none;padding:0;margin:6px 0 10px;font-size:var(--t-sm)}
-ul.devs li{margin:0 0 8px;max-width:none}
-ul.devs .from{color:var(--ink-2)}
-ul.devs .st{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:4px}
-ul.devs .st.ok{color:var(--good);background:var(--good-soft)}
-ul.devs .st.left{color:var(--note-ink);background:var(--note-soft)}
-ul.devs .why{display:block;color:var(--ink-2);font-size:var(--t-xs)}
 table.terms{width:100%;table-layout:fixed;margin:8px 0 20px}
 table.terms col.c-en{width:14%} table.terms col.c-ko{width:12%} table.terms col.c-mean{width:33%}
 table.terms col.c-ours{width:19%} table.terms col.c-kb{width:22%}
 table.terms td{overflow-wrap:anywhere;line-height:1.5}
 table.terms td.en b{font-weight:600}
 table.terms tr:target{background:var(--accent-soft)}
+table.roadmap{width:100%;table-layout:fixed;margin:12px 0 20px} table.roadmap col.c-ch{width:24%}
+table.roadmap td{vertical-align:top;line-height:1.55;overflow-wrap:anywhere}
 .none{color:var(--ink-2);font-size:var(--t-sm)}
 .nw{white-space:nowrap}
 .var,.note{display:block;font-size:var(--t-xs);color:var(--ink-2);margin-top:5px;line-height:1.5}
@@ -605,13 +586,7 @@ ul.links li{margin:0 0 5px;max-width:none}
   table.terms td.en b{font-size:var(--t-lg)}
   .en .nb{display:inline-block;margin-left:8px}
 }
-table.readt td.n,table.readt th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:640px){
-  table.readt,table.readt tbody,table.readt tr,table.readt td{display:block;width:auto}
-  table.readt thead{display:none}
-  table.readt tr{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:6px 12px;margin:8px 0}
-  table.readt td,table.readt td.n{border:0;padding:2px 0;text-align:left}
-  table.readt td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:600;color:var(--ink-2);margin-right:8px}
 }
 .chap{margin:0 0 8px}
 .chap .where{margin-bottom:6px}
@@ -634,7 +609,6 @@ ol.kbl .tags{margin:3px 0 0}
 .tg{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin:0 4px 3px 0;line-height:1.6}
 ol.kbl .refs{font-size:var(--t-sm);margin:3px 0 0}
 .lab2{display:inline-block;font-size:12px;font-weight:600;color:var(--ink-2);margin-right:6px}
-@media print{details.dev::details-content{content-visibility:visible;display:block}}
 """
 
 MATHJAX = re.compile(r"<script>\nwindow\.MathJax = .*?</script>\n<script src=\"https://cdnjs[^\"]*mathjax[^\"]*\" async></script>\n",
@@ -694,12 +668,14 @@ def build(d: Data) -> tuple[str, dict]:
     all_body, all_toc, shown = kb_list(d, variants)
     if shown != len(d.kb_pages):
         PROBLEMS.append(f"the list shows {shown} KB pages of {len(d.kb_pages)}")
-    blocks = {"rules": rules_html(d), "deviations_box": deviations_box(d, values, variants),
-              "read_table": read_table(d)}
+    for k, item in d.roadmap["lessons"].items():
+        check_prose(item["ko"], f"roadmap.json lesson {k}", True, variants)
+    blocks = {"rules": rules_html(d), "roadmap": roadmap_map(d)}
     toc = [("intro", "들어가며", "들어가며", False), ("terms", "용어 기준", "용어 기준", False)]
     toc += [(i, label, s, True) for i, label, s in terms_toc]
     toc.append(("map", "장별 읽기 지도", "장별 읽기 지도", False))
     toc += [(i, label, s, True) for i, label, s in map_toc]
+    toc.append(("roadmap", "로보틱스 로드맵", "로보틱스 로드맵", False))
     toc.append(("all", "HB 글 모두 보기", "HB 글 모두 보기", False))
     toc += [(i, label, s, True) for i, label, s in all_toc]
     toc.append(("method", "읽은 방법", "읽은 방법", False))
@@ -712,6 +688,7 @@ def build(d: Data) -> tuple[str, dict]:
         section("intro", "들어가며", content(d, "intro", values, blocks, variants)),
         section("terms", "용어 기준", content(d, "terms", values, blocks, variants) + "\n" + terms_body),
         section("map", "장별 읽기 지도", content(d, "map", values, blocks, variants) + "\n" + map_body),
+        section("roadmap", "로보틱스 로드맵 (용어 참고)", content(d, "roadmap", values, blocks, variants)),
         section("all", "HB 글 모두 보기", content(d, "all", values, blocks, variants) + "\n" + all_body),
         section("method", "읽은 방법", content(d, "method", values, blocks, variants)),
         f"<footer><p>{esc(FOOTER)}</p></footer>",

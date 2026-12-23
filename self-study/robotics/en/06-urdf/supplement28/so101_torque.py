@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/so101_토크.py (instructor calculation for the session-28 supplement deck, untracked in the course repository, file time 2026-11-22; not in the textbook repository)
+# English rewrite of the course repository file src/06-urdf/로봇 기초 5일차 28보강 코드/so101_토크.py (instructor calculation for the session-28 supplement deck, file of 2026-11-22; not in the textbook repository)
 """For the SO-101 (old calib 0 degrees = arm stretched out level), compute the torque the shoulder lift joint must hold,
 and the extra weight the servo torque can still lift at the tip.
 torque tau = sum of m_i * g * r_i  (r_i = horizontal distance from the joint axis to the center of mass)"""

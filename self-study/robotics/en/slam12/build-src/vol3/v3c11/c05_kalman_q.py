@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c05_kalman_q.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c05_kalman_q.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 5, run it yourself: where does the product distribution go when the trust in two witnesses changes, and how fast does a Kalman filter follow when Q changes?
 import numpy as np
 

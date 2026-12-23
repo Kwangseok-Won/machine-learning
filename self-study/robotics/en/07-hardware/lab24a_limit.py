@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab24a_limit.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab24a_limit.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 24 hands-on run 1: raise the limit from 5 degrees to 10 degrees."""
 import matplotlib.pyplot as plt
 import numpy as np

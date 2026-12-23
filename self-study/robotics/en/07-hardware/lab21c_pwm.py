@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab21c_pwm.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab21c_pwm.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 21 hands-on run 3: switch to a servo that turns 270 degrees over 0.5 to 2.5ms, and put in 135 degrees."""
 # A common convention for hobby servos (it differs between products, so check the datasheet):
 # one pulse every 20ms (50Hz), width 1.0ms = 0 degrees, 1.5ms = 90 degrees, 2.0ms = 180 degrees

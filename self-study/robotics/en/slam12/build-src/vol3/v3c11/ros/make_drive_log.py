@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/주행기록_만들기.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/ros/주행기록_만들기.py (course repository; in the textbook repository since 2026-12-18)
 """SLAM in 12 periods, period 12: make the drive log (ros/out/drive_log.npz) for replaying chapter 11's lap of the room in ROS 2.
 
 Run on the host from the v3c11 folder: uv run --project ../../../examples/vol3 python ros/make_drive_log.py

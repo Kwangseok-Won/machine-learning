@@ -54,7 +54,7 @@ EXTRA_AT = {
 }
 # figures (paths inside outputs/) shown right after the code block of the file that saved them
 FIGS = {
-    "b05_pwm_plot.py": [("pwm_servo.png", "폭 1.0, 1.5, 2.0ms의 PWM 파형(주기 20ms). 펄스 폭이 0도, 90도, 180도를 뜻합니다. 이 컴퓨터에서 영문판을 실행해 얻은 그림입니다.")],
+    "b05_pwm_plot.py": [("pwm_servo.png", "폭 1.0, 1.5, 2.0ms의 PWM 파형(주기 20ms). 펄스 폭이 0도, 90도, 180도를 뜻합니다. 학습자 PC에서 영문판을 실행해 얻은 그림입니다.")],
     "b16_loop.py": [("servo_loop.png", "50Hz 고리로 돌린 가짜 서보 셋: 한 번에 보낸 계단, 한 주기 5도 제한, 1Hz 사인. WSL에서 영문판을 실행해 얻은 그림입니다.")],
     "lab24a_limit.py": [("lab_servo_loop.png", "한 주기 제한을 10도로 늘린 실습판. 2번 서보가 5도일 때보다 빨리 도착합니다.")],
     "b20_so101_move.py": [("so101_wave.png", "가상 SO-101에 50Hz로 보낸 6초 궤적(쉬는 자세, 준비 자세, 손 흔들기, 다시 쉬는 자세)과 서보가 따라간 각도. 고리는 6.5초(325주기) 동안 돌고, 마지막 0.5초의 목표는 쉬는 자세입니다. WSL에서 영문판을 실행해 얻은 그림입니다.")],
@@ -88,7 +88,7 @@ OUT_NOTE = {
     "lab25a_limit.py": (_stale("13행 주석의 '0.1 s'는", "b21", "0.3초") + " 저장하는 그림 lab_watchdog.png는 위 b21_so101_faults.py의 "
                         "so101_watchdog.png와 바이트까지 같아 다시 싣지 않았습니다. 멈추는 시각(0.1초면 2.08초, 0.3초면 2.28초)이 선이 빠진 "
                         "구간(2.0~2.6초) 안이라, 그동안 어느 쪽도 서보에 명령이 닿지 않기 때문입니다."),
-    "b22_mycobot_frames.py": "PYMYCOBOT_SENT(pymycobot이 보낸 바이트)는 원본 파일에 적힌 값입니다. 이 컴퓨터에는 pymycobot이 없어 그 값 자체는 확인하지 못했고, mycobot_protocol.py가 만든 바이트와 같다는 것만 확인했습니다.",
+    "b22_mycobot_frames.py": "PYMYCOBOT_SENT(pymycobot이 보낸 바이트)는 원본 파일에 적힌 값입니다. 학습자 PC에는 pymycobot이 없어 그 값 자체는 확인하지 못했고, mycobot_protocol.py가 만든 바이트와 같다는 것만 확인했습니다.",
 }
 HELPERS = {"feetech.py", "fake_servo.py", "servo_bus.py", "virtual_arm.py", "trajectory.py", "mycobot_protocol.py"}
 # examples run in WSL (Ubuntu): they open a virtual serial port (os.openpty), which Windows does not have
@@ -647,11 +647,11 @@ def output_for(f: str):
 
 def origin_of(head: str) -> str:
     if "instructor lab file" in head:
-        return "강사 실습 파일(2026-11-23, 강의 저장소에 커밋되지 않음)의 영문판"
+        return "강사 실습 파일(2026-11-23)의 영문판"
     if "instructor revision" in head:
         return "강사 개정 파일(개정/, 2026-11-23)의 영문판"
     if "class file" in head:
-        return "수업용 파일(강의 저장소에 커밋되지 않음)의 영문판"
+        return "수업용 파일의 영문판"
     if "class version" in head:
         return "수업 판의 영문판(독스트링의 절 번호만 교재 파일과 다름)"
     return "수업 판의 영문판(교재 저장소의 파일과 같음)"

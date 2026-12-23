@@ -1,4 +1,4 @@
-# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c03_square_loop.py (course repository, untracked; not in the textbook repository)
+# English rewrite of src/SLAM12_수업자료/build-src/vol3/v3c11/c03_square_loop.py (course repository; not in the textbook repository)
 # SLAM in 12 periods, period 3, run it yourself: move robot-frame points into the room frame, then compose and subtract poses
 import numpy as np
 

@@ -37,6 +37,7 @@ from pathlib import Path
 
 import anchors
 import kb_refs
+import moved
 import nav
 import preview
 import see_also
@@ -251,6 +252,11 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     if doc:
         text = doc["body"]
         report["document"] = True
+    for before, after in page.get("site_replace", []):
+        # Words of a source that is kept as it is, but not on the site (the lab copy: the class server's address).
+        if text.count(before) != 1:
+            raise SystemExit(f"build_site.py: {key}: site_replace: {text.count(before)} times in the page: {before}")
+        text = text.replace(before, after)
     text, report["links_rewritten"] = rewrite_links(text, pages, joined, root)
     text, report["see_also"] = see_also.insert(text, key, pages, joined, root, links)
     # After the see-also boxes, so that a section with both shows the see-also box first.
@@ -307,7 +313,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     hits = forbidden_hits(html)
     if hits:
         raise SystemExit(f"build_site.py: {key}: the page links a forbidden artifact")
-    return html, report
+    return moved.current(html), report
 
 
 def page_assets(page: dict) -> dict:
@@ -414,6 +420,10 @@ def build(keys: list) -> list:
     if old is None or json.loads(old)["joined"] != site["joined"]:
         (OUT / "site.json").write_text(text, encoding="utf-8")
         written.append(("site.json", (OUT / "site.json").stat().st_size))
+    # The license texts of the software in editor.js, decks/figures.js and lab/ (decks/interactive/tools/licenses.mjs).
+    if not (OUT / "licenses.txt").exists() or (OUT / "licenses.txt").read_bytes() != (HERE / "licenses.txt").read_bytes():
+        shutil.copyfile(HERE / "licenses.txt", OUT / "licenses.txt")
+        written.append(("licenses.txt", (OUT / "licenses.txt").stat().st_size))
     # The hover previews (preview.py): the module, the outside addresses and the data of every joined page, from the
     # pages in out/ (also those not rebuilt now, since a rebuilt page may link to new anchors of another).
     written.extend((path, (OUT / path).stat().st_size) for path in preview.write_site(pages, joined, OUT))

@@ -1,3 +1,4 @@
+/*! Open-source packages in this file (React, React Three Fiber, three.js and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { createRoot } from "react-dom/client"
 import { Canvas, useThree } from "@react-three/fiber"
@@ -112,8 +113,9 @@ function Figure({ scene, title }) {
 
   // Keep the values but release the WebGL context when a slide leaves view.
   useEffect(() => {
+    // One call can carry several entries, oldest first: the last one says how things stand now.
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
+      (entries) => setVisible(entries[entries.length - 1].isIntersecting),
       {
         rootMargin: "100px 0px",
       }

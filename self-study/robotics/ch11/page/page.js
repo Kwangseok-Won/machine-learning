@@ -27,7 +27,7 @@
     return out + esc(src.slice(last));
   }
 
-  const OUT_LABEL = '검증된 실행 결과 (2026-12-02, 이 컴퓨터에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)';
+  const OUT_LABEL = '검증된 실행 결과 (2026-12-02, 학습자 PC에서 영문판을 그대로 실행. 숫자는 수업 판의 출력과 같습니다)';
   const NO_OUT = '다른 예제가 불러 쓰는 도우미 모듈이라 혼자 돌리면 아무것도 찍지 않습니다.';
 
   /* The one function that renders a code block. el carries data-file = path relative to R/en. A file of the

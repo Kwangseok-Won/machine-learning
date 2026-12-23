@@ -85,7 +85,7 @@
 
 **23차시: launch, 점 로봇 세 노드, 로그와 녹화**
 
-- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄움. (컨테이너 실행)
+- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 네임스페이스로 나눠 띄움. (컨테이너 실행)
 - `sensor_node.py`: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (컨테이너 실행)
 - `judge_node.py`: 잰 위치로 비례 제어 명령 발행(판단). (컨테이너 실행)
 - `simulator_node.py`: 명령을 받아 록스텝(lockstep)으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판의 `start_wait` 포함. (컨테이너 실행)

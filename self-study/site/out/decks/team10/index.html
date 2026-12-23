@@ -1,0 +1,1049 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>팀프로젝트 10일차: 모듈 구현 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-compare .fig3d-title,.dk-compare .fig3d-caption{display:none}
+.dk-move{margin:10px 0 0;font-size:14px}
+.dk-move b{font-weight:600;margin-right:6px}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+/* A view of the 3D kit is taller than the slide beside it: the slide stays in sight while the reader works on it. */
+@media(min-width:821px){.dk-compare:not(.is-expanded):has(.fig3d) .dk-original{position:sticky;top:calc(var(--dk-bar-h,58px) + 10px)}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+/* A page of a text-only deck drawn again (decks/redraw): tables, cards, code and terms as HTML, figures as SVG.
+   Letters: b bold, t teal, o orange, r red, g gray, y gold, l green, b blue, v violet; boxes: t tint, y yellow, o, r, k dark. */
+.rd{--t:#0B646A;--o:#A3520A;--r:#A82E26;--g:#55636B;--y:#7A5E00;--l:#2F6E33;--b:#1F5E9E;--v:#5F479A;--line:#D3DEDC;
+  --tint:#EAF3F2;--soft:#F2F5F4;--yel:#FFF3C9;--redb:#FBE9E6;--orb:#FBEFE3;--head:#0E6B70;--bar:#0E6B70;
+  max-width:1080px;margin:0;padding:16px clamp(12px,2.2vw,24px) 14px;background:var(--sheet);border:1px solid var(--grid);
+  border-radius:8px;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--t:#6CCBCB;--o:#F0A35E;--r:#F09A90;--g:#A2B1BB;
+  --y:#E6C766;--l:#8CCB8F;--b:#8DBDEB;--v:#BBA6EC;--line:#33424D;--tint:#173338;--soft:#1D2931;--yel:#3A3214;--redb:#43241F;
+  --orb:#40301D;--head:#0F5F64;--bar:#3BA3A6}}
+:root[data-theme="dark"] .rd{--t:#6CCBCB;--o:#F0A35E;--r:#F09A90;--g:#A2B1BB;--y:#E6C766;--l:#8CCB8F;--b:#8DBDEB;--v:#BBA6EC;
+  --line:#33424D;--tint:#173338;--soft:#1D2931;--yel:#3A3214;--redb:#43241F;--orb:#40301D;--head:#0F5F64;--bar:#3BA3A6}
+.rd>*{content-visibility:visible}
+.rd p{margin:.35em 0}
+.rd h3{display:flex;flex-wrap:wrap;gap:.15em .9em;align-items:baseline;justify-content:space-between;margin:0 0 .5em;
+  font-size:1.42em;line-height:1.35;font-weight:700}
+.rd h3 span{min-width:0;overflow-wrap:anywhere}
+.rd h3 small{font-size:.62em;font-weight:600;color:var(--t)}
+.rd i{font-style:normal}
+.rd .t{color:var(--t)}.rd .o{color:var(--o)}.rd .r{color:var(--r)}.rd .g{color:var(--g)}.rd .y{color:var(--y)}
+.rd .l{color:var(--l)}.rd .b{color:var(--b)}.rd .v{color:var(--v)}
+.rd .note,.rd .src{color:var(--g);font-size:.86em}
+.rd .lede{margin:.3em 0 .9em;padding:.45em .8em;background:var(--tint);border-left:4px solid var(--bar)}
+.rd .big{font-size:1.16em}.rd .huge{font-size:1.75em;line-height:1.3}
+.rd .li{padding-left:1.25em;text-indent:-1.25em}
+.rd .cols{display:grid;grid-template-columns:var(--c);gap:0 1.3em;align-items:start}
+.rd .cols>div{min-width:0}
+.rd .tb{margin:.6em 0;overflow-x:auto}
+.rd table{width:100%;border-collapse:collapse;font-size:.93em}
+.rd th,.rd td{padding:.32em .6em;border:1px solid var(--line);text-align:left;vertical-align:middle;color:inherit}
+.rd thead th{background:var(--head);color:#fff;font-weight:600}
+.rd thead.s th{background:var(--soft);color:inherit}
+.rd td.n,.rd th.n{white-space:nowrap}.rd .tb.d table{font-size:.84em}.rd .tb.d th,.rd .tb.d td{padding:.25em .5em}
+.rd tbody th{background:var(--soft);font-weight:600}
+.rd td.t,.rd th.t,.rd .card.t{background:var(--tint);color:inherit}
+.rd td.y,.rd th.y,.rd .card.y{background:var(--yel);color:inherit}
+.rd td.o,.rd th.o,.rd .card.o{background:var(--orb);color:inherit}
+.rd td.r,.rd th.r,.rd .card.r{background:var(--redb);color:inherit}
+.rd td.l,.rd th.l,.rd .card.l{background:var(--tint);color:inherit}
+.rd td.k,.rd th.k,.rd .card.k,.rd .fx.k{background:var(--head);color:#fff}
+.rd .card.k *,.rd td.k *,.rd th.k *,.rd .fx.k *,.rd thead:not(.s) th *{color:inherit}
+.rd .card{margin:.6em 0;padding:.45em .85em;background:var(--soft);border-radius:4px}
+.rd .card.w{background:transparent;border:1px solid var(--line)}
+.rd .card.bd{border:1px solid var(--bar)}
+.rd .card.a{border-left:4px solid var(--bar)}
+.rd .fx{margin:.6em 0;padding:.5em .8em;border:1px solid var(--line);border-radius:4px;font-size:1.3em;font-weight:600;text-align:center;
+  overflow-x:auto}
+.rd .fx.t{background:var(--tint);color:inherit}.rd .fx.y{background:var(--yel);color:inherit}
+.rd pre{margin:.6em 0;padding:.6em .8em;background:var(--soft);border-radius:4px;overflow-x:auto;white-space:pre;
+  font:12.5px/1.65 var(--mono)}
+.rd,.rd .cols>div,.rd .card{container-type:inline-size}
+.rd pre[style]{font-size:clamp(9.5px,(100cqi - 1.7em)/(var(--n)*.605),12.5px)}
+.rd pre i:not([class]){color:var(--t)}
+.rd pre.out{background:transparent;border:1px solid var(--line)}
+.rd .cell{margin:.6em 0}.rd .cell pre{margin:0}.rd .cell pre+pre{margin-top:3px}.rd .cell p{margin:.5em 0 .3em}
+.rd ul{margin:.35em 0;padding-left:1.3em}.rd li{margin:.25em 0}.rd li>ul{margin:.2em 0}
+.rd .sub{margin:-.3em 0 .8em;color:var(--g)}
+.rd mark{padding:0 .15em;background:var(--yel);color:inherit;border-radius:3px;box-shadow:0 0 0 1px var(--o)}
+.rd .card.fr{border-color:var(--r)}.rd .card.fv{border-color:var(--v)}
+.rd figure{margin:.6em 0;overflow-x:auto}
+.rd svg{display:block;width:calc(var(--w)*1.08px);max-width:100%;min-width:min(calc(var(--w)*.75px),var(--w)*1.08px);height:auto;
+  background:#fff;border-radius:4px;stroke-linejoin:round}
+.rd .tx{fill:#1c2629;stroke:none}
+.rd .tx text{white-space:pre}
+.rd .tx.m,.rd .tx .m{font-family:var(--mono)}
+.rd dl{margin:.9em 0 .3em;padding-top:.5em;border-top:1px solid var(--line);font-size:.92em}
+.rd dt{display:inline;font-weight:600;color:var(--t)}
+.rd dt::after{content:" "}
+.rd dd{display:inline;margin:0 1.1em 0 0}
+.rd .no{margin:.1em 0;font-size:3.4em;font-weight:700;line-height:1;color:var(--t)}
+.rd .t1{font-size:2.1em;font-weight:700;line-height:1.25}.rd .t2{font-size:1.5em;font-weight:700;line-height:1.35}
+.rd .k{color:var(--t);font-weight:600}
+@media (max-width:760px){.rd .cols{grid-template-columns:minmax(0,1fr)}.rd{font-size:14.5px}.rd h3{font-size:1.25em}
+  .rd table:has(tr>:nth-child(4)){min-width:min(560px,150%)}}
+/* Formulas set by MathJax (tex.js): the letters stay for search and screen readers, out of sight. */
+.rd .tx.ok{position:relative;white-space:nowrap}
+.rd .tx-w:has(.ok){white-space:nowrap}
+.rd .ok>.tx-p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rd .tx-m{display:inline-block;font-weight:400}
+.rd p.fx{position:relative}
+.rd p.fx .tx-m{display:block}
+.rd .tx-m mjx-container{margin:0!important}
+.rd .tx-m svg{display:inline;background:none;border-radius:0;max-width:none;padding:0;margin:0;filter:none} /* not a figure of the slide */
+</style></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/team10"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>팀프로젝트 10일차: 모듈 구현 슬라이드</b></span><div class="snav-steps"><a data-step="prev" href="../../decks/team9/index.html" aria-label="이전 · 팀프로젝트 9일차: 구조 설계와 개발 기준" title="이전 · 팀프로젝트 9일차: 구조 설계와 개발 기준"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-team10" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#deck-team10" data-site-path="index.html#deck-team10" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/makeup/index.html" aria-label="다음 · 특별 단원: 로봇 구성" title="다음 · 특별 단원: 로봇 구성">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../cone/index.html" data-site-key="cone" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#cone" data-site-path="cone/index.html">15.2절 마찰 원뿔 그림 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks/index.html" data-site-key="notebooks" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks2/index.html" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks3/index.html" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks4/index.html" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks5/index.html" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../solutions/index.html" data-site-key="solutions" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 혼자 푸는 사다리의 원래 페이지는 학습자만 열 수 있습니다. <a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/guide/index.html" target="_blank" rel="noopener">누구나 쓰는 판 (공개 사이트)</a></p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>팀프로젝트 10일차: 모듈 구현</h1><p class="dk-lede">교안 파일 팀프로젝트 10일차 모듈 구현.pdf의 34쪽을 글과 표와 벡터 그림으로 다시 그렸습니다. 쪽을 찍은 그림은 없습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>팀프로젝트 10일차 모듈 구현.pdf</code></dd><dt>쪽 수</dt><dd>34쪽</dd><dt>파일 저장</dt><dd>2026-12-17</dd><dt>수업</dt><dd>12/17</dd><dt>세 도구</dt><dd>34쪽 가운데 pdftotext는 34쪽, Ghostscript는 34쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>다시 그린 그림</dt><dd>4쪽에 4개</dd></dl><p class="dk-note">팀프로젝트 3주차의 첫 교안입니다. 스테이지 04 Development를 시작합니다. 구조 대응표로 저장소를 만들고, 테스트와 코드 명세를 먼저 쓴 뒤, 함수 내용은 에이전트에게 맡기고, 명세로 코드를 점검합니다.</p><p class="dk-back"><a href="../../index.html#deck-team10">수업 색인에서 이 교안 보기</a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="34" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p4">오늘 할 일과 이유</a><span class="j-r">4~5쪽</span></li><li><a class="j-a" href="#p6">V모델: 설계 단계마다 짝이 되는 시험</a><span class="j-r">6쪽</span></li><li><a class="j-a" href="#p7">감지, 판단, 행동으로 나누기</a><span class="j-r">7쪽</span></li><li><a class="j-a" href="#p8">우리 저장소 표준 구조</a><span class="j-r">8~10쪽</span></li><li><a class="j-a" href="#p11">구조 대응표 만들기와 예시문 (로봇 A, B, C)</a><span class="j-r">11~14쪽</span></li><li><a class="j-a" href="#p15">저장소를 만드는 순서</a><span class="j-r">15~16쪽</span></li><li><a class="j-a" href="#p17">테스트 먼저, 명세 먼저, 그다음 코드</a><span class="j-r">17~18쪽</span></li><li><a class="j-a" href="#p19">코드 명세 예시문 (로봇 A, B, C)</a><span class="j-r">19~22쪽</span></li><li><a class="j-a" href="#p23">요청문 양식과 모듈 예제</a><span class="j-r">23~26쪽</span></li><li><a class="j-a" href="#p27">받은 코드 검토하기</a><span class="j-r">27쪽</span></li><li><a class="j-a" href="#p28">코드 지도와 저장소 읽는 순서</a><span class="j-r">28~29쪽</span></li><li><a class="j-a" href="#p30">개발 기록 예시문 (로봇 A, B, C)</a><span class="j-r">30~33쪽</span></li><li><a class="j-a" href="#p34">정리</a><span class="j-r">34쪽</span></li></ol></section><p class="dk-plain">글은 PDF의 글자 층에서 옮겼고, 그림은 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 그래프의 선도 원래 자리 그대로입니다. 배치와 글꼴은 교안과 조금 다를 수 있습니다.</p>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="rd"><p class="k">로보틱스 SW 운영 · 팀프로젝트 3주차</p><p class="t1 k">10일차</p><p class="t1">모듈</p><p class="t1">구현</p><p><i class="g">스테이지 04 Development · 작업 나누기 · 에이전트 요청 · 단위 테스트</i></p><p class="src">진행 스테이지 → 오늘 할 일과 이유 → 산출물 예시문(로봇 A·B·C) → 정리 · 제출은 다음 날</p></div></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 팀프로젝트 진행 스테이지</span></h3><p class="lede">우리 팀프로젝트는 실무와 같은 <b>8개 스테이지</b>를 차례로 거친다. 오늘은 <b>04 Development</b>: 현업과 같은 저장소를 만들고, 테스트와 코드 명세를 먼저 쓴 뒤 함수 내용은 에이전트에게 맡긴다.</p><p><b class="y">노란 칸 = 오늘 스테이지</b><i class="y">: 04 Development</i></p><figure><svg viewBox="0 0 2529 544" style="--w:843" role="img" aria-label="그림: 10일차 팀프로젝트 진행 스테이지"><g transform="translate(.5 .5)"><g fill="#b07800" stroke="#b07800"><rect x="1953" y="5" width="570" height="194"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="1956" y="8" width="564" height="188"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="5" y="5" width="569" height="194"/><rect x="1304" y="5" width="569" height="194"/><rect x="5" y="344" width="569" height="194"/><rect x="1304" y="344" width="569" height="194"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="8" y="8" width="563" height="188"/><rect x="1307" y="8" width="563" height="188"/><rect x="8" y="347" width="563" height="188"/><rect x="1307" y="347" width="563" height="188"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="655" y="5" width="569" height="194"/><rect x="654" y="344" width="569" height="194"/><rect x="1953" y="344" width="569" height="194"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="657" y="8" width="564" height="188"/><rect x="657" y="347" width="564" height="188"/><rect x="1956" y="347" width="564" height="188"/><rect x="657" y="8" width="564" height="188"/><rect x="657" y="347" width="564" height="188"/><rect x="1956" y="347" width="564" height="188"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="1956" y="8" width="564" height="188"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="8" y="8" width="563" height="188"/><rect x="1307" y="8" width="563" height="188"/><rect x="8" y="347" width="563" height="188"/><rect x="1307" y="347" width="563" height="188"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M2236 200l0 115-1 1-12 0 13 25 0 2 4 0 13-27-12 0-1-1 0-115z"/><path d="M650 102l-30-15 0 12-1 1-44 0 0 4 44 0 1 1 0 12 26-13 2 0z"/><path d="M1949 102l-30-15 0 12-1 1-44 0 0 4 44 0 1 1 0 12 26-13 2 0z"/><path d="M1228 441l30 15 0-12 1-1 44 0 0-4-44 0-1-1 0-12-26 13-2 0z"/><path d="M1300 102l-30-15 0 12-1 1-44 0 0 4 44 0 1 1 0 12z"/><path d="M578 441l30 15 0-12 1-1 44 0 0-4-44 0-1-1 0-12z"/><path d="M1877 441l30 15 0-12 1-1 44 0 0-4-44 0-1-1 0-12z"/></g></g><g class="tx"><text x="172" y="92" font-size="39" textLength="235" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">01 Discovery</text><text x="783" y="92" font-size="39" textLength="312" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">02 Requirements</text><text x="1499" y="92" font-size="39" textLength="178" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">03 Design</text><text x="2089" y="92" font-size="39" textLength="298" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#b07800">04 Development</text><text x="169" y="140" font-size="36" textLength="241" lengthAdjust="spacingAndGlyphs">무엇을 왜 만드나</text><text x="839" y="140" font-size="36" textLength="200" lengthAdjust="spacingAndGlyphs">요구를 숫자로</text><text x="1456" y="140" font-size="36" textLength="264" lengthAdjust="spacingAndGlyphs">구조와 인터페이스</text><text x="2122" y="140" font-size="36" textLength="230" lengthAdjust="spacingAndGlyphs">실제로 움직이게</text><text x="171" y="431" font-size="39" textLength="236" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">08 Operation</text><text x="800" y="431" font-size="39" textLength="277" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">07 Deployment</text><text x="1518" y="431" font-size="39" textLength="140" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">06 Pilot</text><text x="2105" y="431" font-size="39" textLength="265" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">05 Verification</text><text x="173" y="479" font-size="36" textLength="230" lengthAdjust="spacingAndGlyphs">운영하고 고치기</text><text x="839" y="479" font-size="36" textLength="197" lengthAdjust="spacingAndGlyphs">남에게 넘기기</text><text x="1436" y="479" font-size="36" textLength="306" lengthAdjust="spacingAndGlyphs">사용자 문제를 풀었나</text><text x="2138" y="479" font-size="36" textLength="201" lengthAdjust="spacingAndGlyphs">요구대로 됐나</text></g></svg></figure><p><i class="g">읽는 순서: 위 줄 왼쪽 → 오른쪽, 아래 줄 오른쪽 → 왼쪽. 실무에서는 스테이지가 겹치거나 앞 스테이지로 되돌아가기도 한다</i></p><p class="src">10일차 · 진행 스테이지 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 1장</p></div></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="rd"><div class="cols" style="--c:22fr 78fr"><div><p class="k">10일차</p><p class="no">10</p></div><div><p class="t2">모듈 구현</p><p class="k">스테이지 04 Development · 산출물 구조 대응표, 저장소, 코드 명세, 테스트, 모듈</p><p class="k">코드, 개발 기록</p><div class="card w"><p><b class="t">학습 목표</b></p><p class="li">• V모델로 설계 단계와 시험 단계의 짝을 안다</p><p class="li">• 자기 설계 문서에서 저장소 구조(감지·판단·행동 층)를 끌어낸다</p><p class="li">• 에이전트에게 코드보다 명세를 먼저 쓰게 하고, 그 명세로 코드를 점검한다</p><p class="li">• 무엇이 어느 파일에 있는지 찾는 법(코드 지도)을 익힌다</p></div></div></div></div></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 오늘 할 일과 이유</span></h3><p class="lede">에이전트는 빠르지만 <b>틀린 것을 자신 있게</b> 내놓기도 한다. 그래서 <b>놓을 자리(구조)</b>, <b>맞는지 볼 기준(테스트)</b>, <b>무엇을 만들지 합의</b><b>(명세)</b>를 코드보다 먼저 만든다.</p><div class="tb"><table><colgroup><col style="width:23%"><col style="width:50%"><col style="width:26%"></colgroup><thead class="s"><tr><th>오늘 할 일</th><th>왜 하는지</th><th>만들어지는 것</th></tr></thead><tbody><tr><th scope="row"><i class="t">구조 대응표 쓰기 (팀)</i></th><td>설계 문서의 블록·숫자·시험이 저장소 어디로 가는지 정해야 모두 같은 자리에 넣는다</td><td>docs/structure.md</td></tr><tr><th scope="row"><i class="t">저장소 뼈대 (개발)</i></th><td>대응표대로 폴더를 만든다. 숫자는 config, 모델·장면은 models·scenes</td><td>폴더 트리, pyproject.toml</td></tr><tr><th scope="row"><i class="t">단위·전이 테스트 (QA)</i></th><td>맞는지 판단할 기준이 코드보다 먼저 있어야 한다</td><td>tests/unit/, tests/fsm/</td></tr><tr><th scope="row"><i class="t">모듈마다 명세 받고 검토</i></th><td>코드 전에 무엇을 만들지 사람이 확인한다</td><td>docs/spec/&lt;모듈&gt;.md</td></tr><tr><th scope="row"><i class="t">코드 받기 → pytest → 명세로 점검</i></th><td>통과해도 명세와 다를 수 있다</td><td>src/&lt;패키지&gt;/&lt;층&gt;/</td></tr><tr><th scope="row"><i class="t">개발 기록</i></th><td>무엇을 요청했고 무엇을 고쳤는지 남아야 나중에 원인을 찾는다</td><td>docs/dev_log.md</td></tr></tbody></table></div><div class="card t"><p><b class="t">제출은 다음 날</b> docs/structure.md, 저장소(폴더 트리), docs/spec/, tests/, src/, docs/dev_log.md</p></div><p class="src">10일차 · 오늘 할 일</p></div></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 직접 할 것과 에이전트에게 맡길 것</span></h3><p class="lede"><b>구조·기준·점검은 팀</b>, <b>명세 초안과 함수 내용은 에이전트</b>. 코드를 한 줄씩 짜지 않아도 되지만, 무엇이 어디 있고 무엇이 맞는지는 알아야 한다.</p><div class="tb"><table><colgroup><col style="width:14%"><col style="width:48%"><col style="width:38%"></colgroup><thead class="s"><tr><th>구분</th><th>일</th><th>검토 방법</th></tr></thead><tbody><tr><th scope="row"><i class="t">직접 (팀)</i></th><td>구조 대응표: 블록 → 층 → 폴더, 숫자 → config, 시험 → tests</td><td>블록도의 블록이 하나도 빠지지 않았나</td></tr><tr><th scope="row"><i class="t">직접 (개발)</i></th><td>저장소 뼈대, 의존성 고정, config, AGENTS.md, 요청문, 합치기, 개발 기록</td><td>폴더가 구조 대응표와 같은가</td></tr><tr><th scope="row"><i class="t">직접 (QA)</i></th><td>테스트 파일: 정상 값, 경계 값, 틀린 값</td><td>요구사항 문장을 테스트 주석에 적었는가</td></tr><tr><th scope="row"><i class="t">직접 (팀)</i></th><td>명세 검토, 명세로 코드 점검</td><td>명세 줄마다 설계 근거가 있는가 / 코드 줄을 찾았는가</td></tr><tr><th scope="row"><i class="t">에이전트</i></th><td>명세 초안, 함수 내용 구현, 실패 원인 설명</td><td>테스트 통과 + 명세 점검 + tests/ 가 바뀌지 않았는가</td></tr><tr><th scope="row"><i class="t">하지 않음</i></th><td>자동 빌드·배포 설정, 코드 정적 분석 규칙</td><td>강의로만</td></tr></tbody></table></div><p class="src">10일차 · 작성 가이드</p></div></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 설계 단계마다 짝이 되는 시험이 있다 · V모델</span></h3><p class="lede">왼쪽으로 내려가며 <b>설계를 잘게 나누고</b>, 바닥에서 코드를 만든 뒤, 오른쪽으로 올라가며 <b>같은 높이의 설계를 시험으로 확인</b>한다. 저장소의 docs/ 와 tests/ 는 이 짝대로 나눈다.</p><figure><svg viewBox="0 0 2530 875" style="--w:843" role="img" aria-label="그림: 10일차 설계 단계마다 짝이 되는 시험이 있다 · V모델"><g transform="translate(.5 .5)"><g fill="#c9d4d2" stroke="#c9d4d2"><path d="M170 222l0 122 313 0 1 2 1-2 7 0 3 2-1-1 1-1 304 0 0-58 1-1 14 0 0-4-14 0-1-1 0-58-312 0-1-1-1 1-29 0-1-2-1 2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="173" y="225" width="623" height="116"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><path d="M979 461l-14 0-1-1 0-58-312 0-1-1-1 1-315 0 0 122 313 0 1 2 1-2 7 0 3 2-1-1 1-1 304 0 0-58 1-1 14 0z"/><path d="M500 582l0 122 329 0 1 1 3-1 296 0 0-58 1-1 14 0 0-4-14 0-1-1 0-58-312 0-1-1-1 1-29 0-1-2-1 2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="338" y="405" width="623" height="116"/><rect x="503" y="585" width="623" height="116"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><path d="M5 42l0 122 313 0 1 2 1-2 7 0 3 2-1-1 1-1 304 0 0-58 1-1 14 0 0-4-14 0-1-1 0-58z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="8" y="45" width="623" height="116"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><path d="M1718 281l0 4 11 0 1 1 0 58 315 0 1 1 1-1 312 0 0-122-305 0-1-1-1 1-7 0-1-2-1 2-313 0 0 58-1 1z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1733" y="225" width="623" height="116"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><path d="M1565 402l0 58-1 1-5 0 0 4 5 0 1 1 0 58 315 0 1 1 1-1 312 0 0-122-305 0-1-1-1 1-7 0-1-2-1 2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1568" y="405" width="623" height="116"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="1400" y="580" width="629" height="125"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1403" y="585" width="623" height="116"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="1895" y="42" width="629" height="123"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1898" y="45" width="623" height="116"/></g><g fill="#b07800" stroke="#b07800"><rect x="950" y="747" width="629" height="122"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="953" y="750" width="623" height="116"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="8" y="45" width="623" height="116"/><rect x="1898" y="45" width="623" height="116"/><rect x="173" y="225" width="623" height="116"/><rect x="1733" y="225" width="623" height="116"/><rect x="338" y="405" width="623" height="116"/><rect x="1568" y="405" width="623" height="116"/><rect x="503" y="585" width="623" height="116"/><rect x="1403" y="585" width="623" height="116"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="953" y="750" width="623" height="116"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M815 705l1 2 11 1 6 2 17 2 23 5 17 2 23 5 5 0 35 7 34 5 6 2 32 5 1 3 30 0-26-19-1 0-1 11-3 2-29-6-34-5-6-2-34-5-6-2-34-5-6-2-17-2-6-2-5 0-19-4z"/><path d="M1715 705l-29 0 1 2-1 1-10 1-6 2-17 2-6 2-34 5-23 5-17 2-23 5-17 2-23 5-17 2-6 2-11 1-1 2 15 0 6-2 40-6 6-2 34-5 6-2 34-5 6-2 34-5 29-6 3 1 2 12 21-16 3-1z"/><path d="M485 345l0 2 133 45 4 3-2 6 30 0-22-23-4 11-3 1-122-42-4-3-1 1z"/><path d="M2210 165l-30 0 2 6-4 3-133 45 0 2 7 0 129-45 2 0 2 2 3 10z"/><path d="M2045 345l-30 0 2 6-4 3-133 45 0 2 7 0 129-45 2 0 2 2 3 10z"/><path d="M1880 525l-30 0 2 6-4 3-133 45 0 2 7 0 129-45 2 0 2 2 3 10z"/><path d="M320 165l0 2 133 45 5 3-2 3 0 3 29 0-22-23-3 11-4 1-122-42-4-3-1 1z"/><path d="M650 525l0 2 133 45 5 3-2 3 0 3 29 0-22-23-3 11-4 1-122-42-4-3-1 1z"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="662" y="101" width="14" height="4"/><rect x="689" y="101" width="14" height="4"/><rect x="716" y="101" width="14" height="4"/><rect x="743" y="101" width="14" height="4"/><rect x="770" y="101" width="14" height="4"/><rect x="797" y="101" width="14" height="4"/><rect x="824" y="101" width="14" height="4"/><rect x="851" y="101" width="14" height="4"/><rect x="878" y="101" width="14" height="4"/><rect x="905" y="101" width="14" height="4"/><rect x="932" y="101" width="14" height="4"/><rect x="959" y="101" width="14" height="4"/><rect x="986" y="101" width="14" height="4"/><rect x="1013" y="101" width="14" height="4"/><rect x="1040" y="101" width="14" height="4"/><rect x="1067" y="101" width="14" height="4"/><rect x="1094" y="101" width="14" height="4"/><rect x="1121" y="101" width="14" height="4"/><rect x="1148" y="101" width="14" height="4"/><rect x="1175" y="101" width="14" height="4"/><rect x="1202" y="101" width="14" height="4"/><rect x="1229" y="101" width="14" height="4"/><rect x="1256" y="101" width="14" height="4"/><rect x="1283" y="101" width="14" height="4"/><rect x="1310" y="101" width="14" height="4"/><rect x="1337" y="101" width="14" height="4"/><rect x="1364" y="101" width="14" height="4"/><rect x="1391" y="101" width="14" height="4"/><rect x="1418" y="101" width="14" height="4"/><rect x="1445" y="101" width="14" height="4"/><rect x="1472" y="101" width="14" height="4"/><rect x="1499" y="101" width="14" height="4"/><rect x="1526" y="101" width="14" height="4"/><rect x="1553" y="101" width="14" height="4"/><rect x="1580" y="101" width="14" height="4"/><rect x="1607" y="101" width="14" height="4"/><rect x="1634" y="101" width="14" height="4"/><rect x="1661" y="101" width="14" height="4"/><rect x="1688" y="101" width="14" height="4"/><rect x="1715" y="101" width="14" height="4"/><rect x="1742" y="101" width="14" height="4"/><rect x="1769" y="101" width="14" height="4"/><rect x="1796" y="101" width="14" height="4"/><rect x="1823" y="101" width="14" height="4"/><rect x="1850" y="101" width="14" height="4"/><rect x="1877" y="101" width="14" height="4"/><rect x="827" y="281" width="14" height="4"/><rect x="854" y="281" width="14" height="4"/><rect x="881" y="281" width="14" height="4"/><rect x="908" y="281" width="14" height="4"/><rect x="935" y="281" width="14" height="4"/><rect x="962" y="281" width="14" height="4"/><rect x="989" y="281" width="14" height="4"/><rect x="1016" y="281" width="14" height="4"/><rect x="1043" y="281" width="14" height="4"/><rect x="1070" y="281" width="14" height="4"/><rect x="1097" y="281" width="14" height="4"/><rect x="1124" y="281" width="14" height="4"/><rect x="1151" y="281" width="14" height="4"/><rect x="1178" y="281" width="14" height="4"/><rect x="1205" y="281" width="14" height="4"/><rect x="1232" y="281" width="14" height="4"/><rect x="1259" y="281" width="14" height="4"/><rect x="1286" y="281" width="14" height="4"/><rect x="1313" y="281" width="14" height="4"/><rect x="1340" y="281" width="14" height="4"/><rect x="1367" y="281" width="14" height="4"/><rect x="1394" y="281" width="14" height="4"/><rect x="1421" y="281" width="14" height="4"/><rect x="1448" y="281" width="14" height="4"/><rect x="1475" y="281" width="14" height="4"/><rect x="1502" y="281" width="14" height="4"/><rect x="1529" y="281" width="14" height="4"/><rect x="1556" y="281" width="14" height="4"/><rect x="1583" y="281" width="14" height="4"/><rect x="1610" y="281" width="14" height="4"/><rect x="1637" y="281" width="14" height="4"/><rect x="1664" y="281" width="14" height="4"/><rect x="1691" y="281" width="14" height="4"/><rect x="992" y="461" width="14" height="4"/><rect x="1019" y="461" width="14" height="4"/><rect x="1046" y="461" width="14" height="4"/><rect x="1073" y="461" width="14" height="4"/><rect x="1100" y="461" width="14" height="4"/><rect x="1127" y="461" width="14" height="4"/><rect x="1154" y="461" width="14" height="4"/><rect x="1181" y="461" width="14" height="4"/><rect x="1208" y="461" width="14" height="4"/><rect x="1235" y="461" width="14" height="4"/><rect x="1262" y="461" width="14" height="4"/><rect x="1289" y="461" width="14" height="4"/><rect x="1316" y="461" width="14" height="4"/><rect x="1343" y="461" width="14" height="4"/><rect x="1370" y="461" width="14" height="4"/><rect x="1397" y="461" width="14" height="4"/><rect x="1424" y="461" width="14" height="4"/><rect x="1451" y="461" width="14" height="4"/><rect x="1478" y="461" width="14" height="4"/><rect x="1505" y="461" width="14" height="4"/><rect x="1532" y="461" width="14" height="4"/><rect x="1157" y="641" width="14" height="4"/><rect x="1184" y="641" width="14" height="4"/><rect x="1211" y="641" width="14" height="4"/><rect x="1238" y="641" width="14" height="4"/><rect x="1265" y="641" width="14" height="4"/><rect x="1292" y="641" width="14" height="4"/><rect x="1319" y="641" width="14" height="4"/><rect x="1346" y="641" width="14" height="4"/><rect x="1373" y="641" width="14" height="4"/></g></g><g class="tx"><text x="965" y="34" font-size="36" textLength="499" lengthAdjust="spacingAndGlyphs" fill="#56656a">회색 점선 = 짝: 왼쪽 설계를 오른쪽</text><text x="965" y="82" font-size="36" textLength="198" lengthAdjust="spacingAndGlyphs" fill="#56656a">시험으로 확인</text><text x="250" y="93" font-size="39" textLength="139" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">요구사항</text><text x="2136" y="93" font-size="39" textLength="145" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">인수 시험</text><text x="123" y="141" font-size="36" textLength="391" lengthAdjust="spacingAndGlyphs">3일차 · requirements.md</text><text x="2025" y="141" font-size="36" textLength="368" lengthAdjust="spacingAndGlyphs">14일차 · 사용자 시나리오</text><text x="369" y="273" font-size="39" textLength="231" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">시스템 구조 ⑦</text><text x="1896" y="273" font-size="39" textLength="294" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">시스템 시험 · 30회</text><text x="253" y="321" font-size="36" textLength="463" lengthAdjust="spacingAndGlyphs">4·9일차 · 블록도, 인터페이스 표</text><text x="1865" y="321" font-size="36" textLength="358" lengthAdjust="spacingAndGlyphs">12일차 · tests/system/</text><text x="500" y="453" font-size="39" textLength="299" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">소프트웨어 구조 ⑨</text><text x="1806" y="453" font-size="39" textLength="145" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">통합 시험</text><text x="540" y="501" font-size="36" textLength="218" lengthAdjust="spacingAndGlyphs">9일차 · 모듈 표</text><text x="1671" y="501" font-size="36" textLength="417" lengthAdjust="spacingAndGlyphs">11일차 · tests/integration/</text><text x="741" y="633" font-size="39" textLength="145" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">모듈 명세</text><text x="1590" y="633" font-size="39" textLength="247" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">단위 · 전이 시험</text><text x="678" y="681" font-size="36" textLength="272" lengthAdjust="spacingAndGlyphs">오늘 · docs/spec/</text><text x="1537" y="681" font-size="36" textLength="354" lengthAdjust="spacingAndGlyphs">오늘 · tests/unit/, fsm/</text><text x="1230" y="798" font-size="39" textLength="69" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#b07800">코드</text><text x="1109" y="846" font-size="36" textLength="311" lengthAdjust="spacingAndGlyphs">오늘 · 에이전트 · src/</text></g></svg></figure><dl><dt>V모델</dt><dd>V-model. 개발 단계마다 대응하는 시험 단계를 짝지어 두는 개발 방법</dd></dl><p class="src">10일차 · 방법론 · V모델 설명 출처: Wikipedia 'V-model (software development)', builtin.com 'What Is the V-Model' (확인 2026-12-17)</p></div></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 로봇 소프트웨어는 감지 → 판단 → 행동으로 나눈다</span></h3><p class="lede">센서로 세상을 보고(감지) 무엇을 할지 정하고(판단) 움직인다(행동). 이 <b>세 층에 안전·기록·연결을 더한 여섯 칸</b>이 src/ 안의 폴더가 된다.</p><figure><svg viewBox="0 0 2530 520" style="--w:843" role="img" aria-label="그림: 10일차 로봇 소프트웨어는 감지 → 판단 → 행동으로 나눈다"><g transform="translate(.5 .5)"><g fill="#1c2629" stroke="#1c2629"><rect x="5" y="365" width="1859" height="149"/></g><g fill="#fff5c7" stroke="#fff5c7"><path d="M2015 5l0 79-1 1-14 0 0 4 14 0 1 1 0 79 509 0 0-164z"/></g><g fill="#1c2629" stroke="#1c2629"><rect x="5" y="365" width="1859" height="149"/></g><g fill="#b07800" stroke="#b07800"><path d="M2015 5l0 79-1 1-14 0 0 4 14 0 1 1 0 79 509 0 0-164z"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="2018" y="8" width="503" height="158"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="5" y="5" width="509" height="166"/><rect x="1355" y="5" width="509" height="166"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="8" y="8" width="503" height="158"/><rect x="1358" y="8" width="503" height="158"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="680" y="5" width="509" height="164"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="683" y="8" width="503" height="158"/><rect x="8" y="8" width="503" height="158"/><rect x="683" y="8" width="503" height="158"/><rect x="1358" y="8" width="503" height="158"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="2018" y="8" width="503" height="158"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M676 87l-30-15 0 12-1 1-130 0 0 4 130 0 1 1 0 12z"/><path d="M1351 87l-30-15 0 12-1 1-130 0 0 4 130 0 1 1 0 12z"/><path d="M1608 170l0 160-1 1-12 0 15 30 15-30-13 0-1-1 0-160z"/><path d="M258 170l-14 27 13 0 1 1 0 160 3 0 0-160 1-1 12 0-13-27z"/></g><g fill="#b07800" stroke="#b07800"><path d="M1906 89l0-4-7 0-1-1 0-12-30 15 30 15 0-12 1-1z"/><rect x="1919" y="85" width="14" height="4"/><rect x="1946" y="85" width="14" height="4"/><rect x="1973" y="85" width="14" height="4"/></g></g><g class="tx"><text x="101" y="54" font-size="39" textLength="316" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">감지 · perception/</text><text x="2153" y="54" font-size="39" textLength="232" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#b07800">안전 · safety/</text><text x="799" y="77" font-size="39" textLength="271" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">판단 · decision/</text><text x="1485" y="77" font-size="39" textLength="248" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">행동 · control/</text><text x="36" y="101" font-size="36" textLength="445" lengthAdjust="spacingAndGlyphs">센서 값을 뜻으로: 앞 물체 거리,</text><text x="2108" y="101" font-size="36" textLength="321" lengthAdjust="spacingAndGlyphs">늘 따로 감시, 위험하면</text><text x="736" y="125" font-size="36" textLength="394" lengthAdjust="spacingAndGlyphs">상태 기계: 지금 무엇을 할지</text><text x="1419" y="125" font-size="36" textLength="381" lengthAdjust="spacingAndGlyphs">목표를 속도·관절 명령으로</text><text x="208" y="148" font-size="36" textLength="100" lengthAdjust="spacingAndGlyphs">병 위치</text><text x="2169" y="148" font-size="36" textLength="201" lengthAdjust="spacingAndGlyphs">행동을 막는다</text><text x="1880" y="222" font-size="36" textLength="236" lengthAdjust="spacingAndGlyphs" fill="#b07800">노란 점선 = 막기</text><text x="858" y="430" font-size="39" textLength="152" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#ffffff">연결 · io/</text><text x="442" y="477" font-size="36" textLength="986" lengthAdjust="spacingAndGlyphs" fill="#ffffff">시뮬레이터와 잇는 곳. 실물로 가면 이 폴더만 로봇 드라이버로 바꾼다</text></g></svg></figure><div class="card w"><p><b class="t">기록 · logging/</b></p><p>모든 층이 남기는 기록, 판정</p></div><p><i class="g">규칙: 층을 건너뛰지 않는다. 감지는 행동을 부르지 않고 판단만 행동을 부른다. 시뮬레이터는 연결층(과 센서 읽기)만 쓴다.</i></p><dl><dt>감지·판단·행동</dt><dd>sense–plan–act. 로봇 소프트웨어를 나누는 가장 기본적인 방법</dd><dt>계층</dt><dd>layer. 아래 실시간 제어, 가운데 순서, 위 계획처럼 층을 나눠 쌓는 구조</dd></dl><p class="src">10일차 · 방법론 · 출처: Cambridge 'Autonomous Systems Architectures', arXiv 1302.5085 (확인 2026-12-17)</p></div></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 우리 저장소 표준 구조</span></h3><p class="lede">모든 팀이 이 구조로 만든다. 폴더마다 <b>어느 설계 문서에서 오는지</b>가 정해져 있다.</p><div class="cols" style="--c:34fr 66fr"><div><pre>&lt;팀&gt;-&lt;로봇&gt;/
+├─ README.md  AGENTS.md
+├─ pyproject.toml  uv.lock
+├─ config/
+├─ models/   scenes/
+├─ src/&lt;패키지&gt;/
+│  ├─ perception/  감지
+│  ├─ decision/    판단
+│  ├─ control/     행동
+│  ├─ safety/      안전
+│  ├─ logging/     기록
+│  ├─ io/          연결
+│  └─ run.py  config.py
+├─ tests/unit/ fsm/
+│   integration/ system/
+├─ docs/  docs/spec/
+├─ scripts/
+└─ logs/  results/</pre></div><div><div class="tb"><table><colgroup><col style="width:32%"><col style="width:40%"><col style="width:28%"></colgroup><thead class="s"><tr><th>폴더</th><th>어느 설계에서</th><th>누가 · 언제</th></tr></thead><tbody><tr><th scope="row"><i class="t">src/&lt;패키지&gt;/&lt;층&gt;/</i></th><td>⑦ 블록도 → 층, ⑨ 모듈 표 → 파일</td><td>에이전트 · 명세 승인 뒤</td></tr><tr><th scope="row"><i class="t">config/</i></th><td>③④⑤⑧ 의 숫자</td><td>팀 · 오늘</td></tr><tr><th scope="row"><i class="t">models/, scenes/</i></th><td>③ 기구 모델, 4일차 장면</td><td>시뮬레이션 · 오늘</td></tr><tr><th scope="row"><i class="t">docs/spec/</i></th><td>⑨ 모듈 표 한 줄 = 명세 한 장</td><td>에이전트 초안, 팀 검토</td></tr><tr><th scope="row"><i class="t">tests/unit/, fsm/</i></th><td>모듈 명세, ⑧ 전이표</td><td>QA · 코드보다 먼저</td></tr><tr><th scope="row"><i class="t">tests/integration/</i></th><td>⑦ 인터페이스 표</td><td>QA · 11일차</td></tr><tr><th scope="row"><i class="t">tests/system/</i></th><td>3일차 요구사항</td><td>QA · 12일차</td></tr><tr><th scope="row"><i class="t">docs/structure.md</i></th><td>위 모두의 대응표</td><td>팀 · 오늘</td></tr><tr><th scope="row"><i class="t">logs/, results/</i></th><td>— (git 에 올리지 않음)</td><td>실행할 때 자동</td></tr></tbody></table></div></div></div><p class="src">10일차 · 표준 구조 · 1일차 뼈대(scenes/ src/ tests/ docs/ logs/)에 층 폴더와 config·models 를 더한 것</p></div></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 현업 실물 로봇 저장소와 우리 시뮬레이션 저장소</span></h3><p class="lede">구조의 <b>자리는 거의 같다</b>. 다른 것은 로봇 모델 형식, 작업 환경을 얻는 방법, 실제 로봇과 잇는 곳의 내용이다. 그래서 오늘 만든 구조를 그대로 들고 현장에 갈 수 있다.</p><div class="tb"><table><colgroup><col style="width:16%"><col style="width:32%"><col style="width:26%"><col style="width:26%"></colgroup><thead class="s"><tr><th>자리</th><th>현업 실물 로봇 (ROS 2)</th><th>우리 MuJoCo</th><th>차이</th></tr></thead><tbody><tr><th scope="row"><i class="t">로봇 모델</i></th><td>description/urdf/ (URDF)</td><td>models/ (MJCF)</td><td>형식만 다름</td></tr><tr><th scope="row"><i class="t">작업 환경</i></th><td>maps/ (실제 공간을 재서 만든 지도)</td><td>scenes/ (직접 만든 장면)</td><td>현업은 <b>잰다</b>, 우리는 <b>만든다</b></td></tr><tr><th scope="row"><i class="t">설정값</i></th><td>bringup/config/*.yaml, params/</td><td>config/*.toml</td><td>같음</td></tr><tr><th scope="row"><i class="t">실행</i></th><td>launch/ (여러 프로그램을 함께 띄움)</td><td>run.py 하나</td><td>다름</td></tr><tr><th scope="row"><i class="t">로봇과 잇는 곳</i></th><td>hardware/ (모터·센서 드라이버)</td><td>io/sim.py (시뮬레이터)</td><td><b>자리는 같고 내용만 다름</b></td></tr><tr><th scope="row"><i class="t">코드</i></th><td>기능별 패키지</td><td>src/&lt;패키지&gt;/&lt;층&gt;/</td><td>같음</td></tr><tr><th scope="row"><i class="t">시험</i></th><td>test/ + 실물 시험</td><td>tests/ 네 수준</td><td>실물 시험은 14일차 인수 시험에서</td></tr></tbody></table></div><dl><dt>URDF</dt><dd>ROS 에서 쓰는 로봇 모델 파일 형식</dd><dt>MJCF</dt><dd>MuJoCo 의 로봇·장면 파일 형식 (XML)</dd></dl><p class="src">10일차 · 현업 칸의 폴더 이름: ros-controls/ros2_control_demos, ros-navigation/navigation2 파일 목록 (확인 2026-12-17)</p></div></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> MuJoCo 자원(asset) 두는 법 · 쓰는 쪽 폴더 안에</span></h3><p class="lede">메시·텍스처는 <b>그것을 쓰는 모델 폴더 안</b>에 둔다. 다른 폴더의 모델을 include 로 엮으면 메시 경로가 엇갈려 <b>로봇을 불러오지</b> <b>못한다</b>. 그래서 로봇과 장면은 <b>코드(io/sim.py)에서 합친다</b>.</p><div class="cols" style="--c:50fr 50fr"><div><p><b class="t">시뮬레이션 자원 폴더</b></p><pre style="--n:45">models/
+├─ arm6/                로봇 하나 = 폴더 하나
+│  ├─ arm6.xml          몸 (meshdir="assets")
+│  ├─ scene.xml         이 로봇만 띄워 보는 장면
+│  ├─ assets/           이 로봇의 메시·텍스처
+│  └─ README.md  LICENSE
+└─ stretch/             Menagerie 폴더 그대로
+
+scenes/
+├─ shelf.xml           작업 환경만 (로봇 없음)
+└─ assets/             선반·물건의 메시</pre></div><div><p><b class="t">실제로 돌려 본 결과 (mujoco 3.17.0)</b></p><pre style="--n:45">scenes/ 에서 ../models/로봇/로봇.xml 을 include
+FAIL  Error opening file
+      'assets/models/box_robot/body.obj'
+models/로봇/scene.xml (같은 폴더 include)
+OK    메시 1개 읽음
+코드에서 합치기 (MjSpec attach)
+OK    메시 1개 읽음</pre><p><b class="t">io/sim.py 에서 합치기 (시험한 코드 그대로)</b></p><pre style="--n:62">w = mujoco.MjSpec.from_file("scenes/shelf.xml")
+r = mujoco.MjSpec.from_file("models/box_robot/box_robot.xml")
+w.worldbody.add_frame().attach_body(r.body("robot"), "r_", "")
+m = w.compile()</pre></div></div><dl><dt>asset</dt><dd>모델이 불러 쓰는 파일: 메시(.obj .stl), 텍스처(.png)</dd><dt>메시</dt><dd>mesh. 로봇 부품의 3차원 모양 파일</dd></dl><p class="src">10일차 · 방식 출처: google-deepmind/mujoco_menagerie 파일 목록·CONTRIBUTING.md, MuJoCo XML Reference include (확인 2026-12-17)</p></div></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 구조 대응표 만드는 법 · 팀이 자기 설계 문서로</span></h3><p class="lede">새로 생각해 낼 것은 없다. <b>9일차까지 쓴 설계 문서를 한 줄씩 저장소 자리로 옮긴다</b>. 이 표가 오늘 첫 산출물이고, 폴더는 이 표대로 만든다.</p><div class="tb"><table><colgroup><col style="width:8%"><col style="width:18%"><col style="width:46%"><col style="width:28%"></colgroup><thead class="s"><tr><th>순서</th><th>볼 문서</th><th>할 일</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">1</i></th><td>⑦ 블록도</td><td>블록마다 감지·판단·행동·안전·기록·연결 중 하나로 나눈다</td><td>src/&lt;패키지&gt;/&lt;층&gt;/</td></tr><tr><th scope="row"><i class="t">2</i></th><td>⑨ 모듈 표</td><td>파일 한 줄을 1에서 정한 층 폴더에 둔다</td><td>&lt;층&gt;/&lt;파일&gt;.py</td></tr><tr><th scope="row"><i class="t">3</i></th><td>⑦ 인터페이스 표</td><td>주고받는 데이터·단위를 그 모듈의 입력·출력으로</td><td>docs/spec/&lt;모듈&gt;.md 의 '함수' 칸</td></tr><tr><th scope="row"><i class="t">4</i></th><td>③ ④ ⑤ ⑧ 의 숫자</td><td>크기·속도·거리·시간 숫자를 모은다</td><td>config/&lt;이름&gt;.toml</td></tr><tr><th scope="row"><i class="t">5</i></th><td>③ 기구, 4일차 장면</td><td>모델 파일과 장면 파일</td><td>models/, scenes/</td></tr><tr><th scope="row"><i class="t">6</i></th><td>⑧ 상태 기계</td><td>판단 층의 중심과 시작점</td><td>decision/fsm.py, run.py</td></tr><tr><th scope="row"><i class="t">7</i></th><td>시험 목록 U·S·I·T</td><td>수준별로 나눈다 (V모델 오른쪽)</td><td>tests/unit · fsm · integration · system</td></tr></tbody></table></div><p class="src">10일차 · 작성 가이드 · 결과는 docs/structure.md (예시문 A·B·C 다음 장)</p></div></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 구조 대응표 예시문 · 로봇 B</span></h3><p class="lede">①은 블록도의 블록을 층으로, ②는 나머지 설계 문서를 자리로 옮긴 것이다. 이 표의 오른쪽 칸이 그대로 폴더 트리가 된다.</p><div class="card w"><pre>robot-b-patrol/docs/structure.md</pre><div class="card w"><div class="cols" style="--c:59fr 41fr"><div><p><b>구조 대응표 — 창고 순찰 바퀴 로봇</b></p><p><i class="g">04 Development · 작성 오(개발)·정(QA) · 근거 architecture.md, software.md, tests.md · 이</i> <i class="g">표대로 폴더를 만든다</i></p><p class="li"><b class="t">① 블록도의 블록 → 층 → 폴더</b></p><div class="tb"><table><colgroup><col style="width:27%"><col style="width:10%"><col style="width:63%"></colgroup><thead class="s"><tr><th>블록</th><th>층</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">라이다</i></th><td>감지</td><td>src/patrol_b/perception/lidar.py</td></tr><tr><th scope="row"><i class="t">장애물 감지</i></th><td>감지</td><td>perception/obstacle.py</td></tr><tr><th scope="row"><i class="t">상태 기계</i></th><td>판단</td><td>decision/fsm.py</td></tr><tr><th scope="row"><i class="t">경로 추종</i></th><td>행동</td><td>control/follow.py</td></tr><tr><th scope="row"><i class="t">watchdog</i></th><td>안전</td><td>safety/watchdog.py</td></tr><tr><th scope="row"><i class="t">순찰 기록 · 판정</i></th><td>기록</td><td>logging/patrol_log.py, judge.py</td></tr><tr><th scope="row"><i class="t">로봇 (mj_step)</i></th><td>연결</td><td>io/sim.py</td></tr></tbody></table></div></div><div><p class="li"><b class="t">② 다른 설계 문서 → 저장소 자리</b></p><div class="tb"><table><colgroup><col style="width:46%"><col style="width:54%"></colgroup><thead class="s"><tr><th>설계 문서의 것</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">기구: 몸 0.36×0.40 m, 라이</i><i class="t">다 앞 0.18 m</i></th><td>models/robot_b.xml</td></tr><tr><th scope="row"><i class="t">4일차 장면</i></th><td>scenes/warehouse.xml</td></tr><tr><th scope="row"><i class="t">숫자: 0.5 m/s, 0.3 m, 0.05</i> <i class="t">s, 0.5 s</i></th><td>config/patrol.toml</td></tr><tr><th scope="row"><i class="t">모듈 표 한 줄</i></th><td>docs/spec/&lt;모듈&gt;.md</td></tr><tr><th scope="row"><i class="t">상태 기계 시작점</i></th><td>src/patrol_b/run.py</td></tr><tr><th scope="row"><i class="t">시험 U · S · I · T</i></th><td>tests/unit · fsm · integration · system</td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 B · 이 표대로 실제 저장소를 만들어 확인</p></div></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 구조 대응표 예시문 · 로봇 A</span></h3><p class="lede">①은 블록도의 블록을 층으로, ②는 나머지 설계 문서를 자리로 옮긴 것이다. 이 표의 오른쪽 칸이 그대로 폴더 트리가 된다.</p><div class="card w"><pre>robot-a-shelf/docs/structure.md</pre><div class="card w"><div class="cols" style="--c:59fr 41fr"><div><p><b>구조 대응표 — 음료 진열 로봇팔</b></p><p><i class="g">04 Development · 작성 박(개발)·최(QA) · 근거 architecture.md, software.md, tests.md · 이</i> <i class="g">표대로 폴더를 만든다</i></p><p class="li"><b class="t">① 블록도의 블록 → 층 → 폴더</b></p><div class="tb"><table><colgroup><col style="width:28%"><col style="width:9%"><col style="width:63%"></colgroup><thead class="s"><tr><th>블록</th><th>층</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">인식 (box_cam)</i></th><td>감지</td><td>src/shelf_a/perception/perception.py</td></tr><tr><th scope="row"><i class="t">상태 기계</i></th><td>판단</td><td>decision/fsm.py</td></tr><tr><th scope="row"><i class="t">역기구학 · 이동</i></th><td>행동</td><td>control/ik.py, motion.py</td></tr><tr><th scope="row"><i class="t">집게</i></th><td>행동</td><td>control/gripper.py</td></tr><tr><th scope="row"><i class="t">작업 영역 검사</i></th><td>안전</td><td>safety/workspace.py</td></tr><tr><th scope="row"><i class="t">로그 · 판정</i></th><td>기록</td><td>logging/logger.py, judge.py</td></tr><tr><th scope="row"><i class="t">관절 명령 (mj_step)</i></th><td>연결</td><td>io/sim.py</td></tr></tbody></table></div></div><div><p class="li"><b class="t">② 다른 설계 문서 → 저장소 자리</b></p><div class="tb"><table><colgroup><col style="width:37%"><col style="width:63%"></colgroup><thead class="s"><tr><th>설계 문서의 것</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">기구: 모델 v2 (아래팔</i> <i class="t">0.40 m)</i></th><td>models/arm6_v2.xml</td></tr><tr><th scope="row"><i class="t">4일차 장면</i></th><td>scenes/shelf.xml</td></tr><tr><th scope="row"><i class="t">숫자: 작업 영역, 관절</i> <i class="t">속도 제한</i></th><td>config/arm.toml</td></tr><tr><th scope="row"><i class="t">모듈 표 한 줄</i></th><td>docs/spec/&lt;모듈&gt;.md</td></tr><tr><th scope="row"><i class="t">상태 기계 시작점</i></th><td>src/shelf_a/run.py</td></tr><tr><th scope="row"><i class="t">시험 U · S · I · T · C</i></th><td>tests/unit · fsm · integration · system</td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 A · 예시</p></div></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 구조 대응표 예시문 · 로봇 C</span></h3><p class="lede">①은 블록도의 블록을 층으로, ②는 나머지 설계 문서를 자리로 옮긴 것이다. 이 표의 오른쪽 칸이 그대로 폴더 트리가 된다.</p><div class="card w"><pre>robot-c-pickup/docs/structure.md</pre><div class="card w"><div class="cols" style="--c:59fr 41fr"><div><p><b>구조 대응표 — 바닥 물건 줍는 Stretch</b></p><p><i class="g">04 Development · 작성 장(개발)·임(QA) · 근거 architecture.md, software.md, tests.md · 이</i> <i class="g">표대로 폴더를 만든다</i></p><p class="li"><b class="t">① 블록도의 블록 → 층 → 폴더</b></p><div class="tb"><table><colgroup><col style="width:32%"><col style="width:8%"><col style="width:60%"></colgroup><thead class="s"><tr><th>블록</th><th>층</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">물건 찾기 (머리 카메라)</i></th><td>감지</td><td>src/pickup_c/perception/perception.py</td></tr><tr><th scope="row"><i class="t">상태 기계</i></th><td>판단</td><td>decision/fsm.py</td></tr><tr><th scope="row"><i class="t">이동 (바퀴)</i></th><td>행동</td><td>control/base.py</td></tr><tr><th scope="row"><i class="t">팔 · 집게</i></th><td>행동</td><td>control/arm.py, gripper.py</td></tr><tr><th scope="row"><i class="t">팔 접힘 검사</i></th><td>안전</td><td>safety/folded.py</td></tr><tr><th scope="row"><i class="t">로그 · 판정</i></th><td>기록</td><td>logging/logger.py, judge.py</td></tr><tr><th scope="row"><i class="t">관절·바퀴 명령 (mj_step)</i></th><td>연결</td><td>io/sim.py</td></tr></tbody></table></div></div><div><p class="li"><b class="t">② 다른 설계 문서 → 저장소 자리</b></p><div class="tb"><table><colgroup><col style="width:43%"><col style="width:57%"></colgroup><thead class="s"><tr><th>설계 문서의 것</th><th>저장소 자리</th></tr></thead><tbody><tr><th scope="row"><i class="t">기구: Menagerie Stretch</i></th><td>models/stretch/ (LICENSE 함께)</td></tr><tr><th scope="row"><i class="t">4일차 장면</i></th><td>scenes/office_floor.xml</td></tr><tr><th scope="row"><i class="t">숫자: 접힘 0.02 m, 손끝 2</i> <i class="t">cm 지나기</i></th><td>config/pickup.toml</td></tr><tr><th scope="row"><i class="t">모듈 표 한 줄</i></th><td>docs/spec/&lt;모듈&gt;.md</td></tr><tr><th scope="row"><i class="t">상태 기계 시작점</i></th><td>src/pickup_c/run.py</td></tr><tr><th scope="row"><i class="t">시험 U · S · I · T · C</i></th><td>tests/unit · fsm · integration · system</td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 C · 예시</p></div></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p14">이전 쪽</a><a href="#p16">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 저장소를 만드는 순서</span></h3><p class="lede">위에서 아래로 한 번씩. <b>④까지는 코드가 한 줄도 없다</b>. 자리와 숫자를 먼저 정해야 에이전트가 엉뚱한 곳에 쓰지 않는다.</p><div class="tb"><table><colgroup><col style="width:16%"><col style="width:14%"><col style="width:46%"><col style="width:24%"></colgroup><thead class="s"><tr><th>순서</th><th>누가</th><th>할 일 · 명령</th><th>남는 것</th></tr></thead><tbody><tr><th scope="row"><i class="t">① 구조 대응표</i></th><td>팀</td><td>앞 장의 7단계</td><td>docs/structure.md</td></tr><tr><th scope="row"><i class="t">② 뼈대</i></th><td>개발</td><td>uv init --package --python 3.12 --name patrol-b robot-b-patrol</td><td>src/patrol_b/, pyproject.toml</td></tr><tr><th scope="row"><i class="t">③ 의존성 고정</i></th><td>개발</td><td>uv add mujoco==3.17.0 numpy==2.5.4 / uv add --dev pytest</td><td>uv.lock</td></tr><tr><th scope="row"><i class="t">④ 폴더 · 숫자 · 모델</i></th><td>팀 · 시뮬레이션</td><td>대응표 오른쪽 칸대로 폴더, 숫자 → config, 모델 → models, 장면 → scenes</td><td>빈 층 폴더, config/, *.xml</td></tr><tr><th scope="row"><i class="t">⑤ 규칙과 테스트</i></th><td>개발 · QA</td><td>AGENTS.md (층 규칙 포함), 시험 목록 → tests/</td><td>AGENTS.md, tests/</td></tr><tr><th scope="row"><i class="t">⑥ 모듈마다</i></th><td>에이전트 + 팀</td><td>명세 → 검토 → 코드 → pytest → 명세로 점검</td><td>docs/spec/, src/&lt;층&gt;/</td></tr><tr><th scope="row"><i class="t">⑦ 한 판 · 기록</i></th><td>개발</td><td>uv run patrol-b --seed 3, git commit</td><td>logs/, 커밋</td></tr></tbody></table></div><p class="src">10일차 · 순서 · 명령은 로봇 B 저장소에서 실제로 실행해 확인 (uv 0.11)</p></div></li>
+<li class="dk-slide" id="p16"><div class="dk-head"><a class="dk-no" href="#p16">16쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p15">이전 쪽</a><a href="#p17">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 로봇 B 저장소 · 구조 대응표대로 실제로 만든 결과</span></h3><p class="lede">대응표의 오른쪽 칸 그대로 폴더를 만들고 코드를 층마다 넣었다. <b>V모델 오른쪽 네 수준의 테스트</b>가 모두 있다.</p><div class="cols" style="--c:55fr 45fr"><div><p><b class="t">폴더 트리</b></p><pre style="--n:48">robot-b-patrol/
+├─ README.md  AGENTS.md  pyproject.toml  uv.lock
+├─ config/patrol.toml
+├─ models/robot_b.xml   scenes/warehouse.xml
+├─ src/patrol_b/
+│  ├─ perception/  lidar.py  obstacle.py
+│  ├─ decision/    fsm.py
+│  ├─ control/     follow.py
+│  ├─ safety/      watchdog.py
+│  ├─ logging/     patrol_log.py  judge.py
+│  ├─ io/          sim.py
+│  └─ run.py  config.py
+├─ tests/unit/  fsm/  integration/  system/
+├─ docs/structure.md  docs/spec/
+├─ scripts/eval30.py
+└─ logs/  results/   (git 제외)</pre></div><div><p><b class="t">테스트 (수준별)</b></p><pre style="--n:42">$ uv run pytest -q
+unit 10 · fsm 3 · integration 1 · system 1
+15 passed in 0.93s</pre><p><b class="t">한 판</b></p><pre>$ uv run patrol-b --seed 3
+{"time_s": 42.0, "visited": 5,
+ "collisions": 0, "pass": true}</pre><div class="card"><p>층으로 나누기 전 코드와 시드 0~29 비교: <b>결과가 다른 시드 0개</b>, 30판 30/30</p><p>mujoco 를 쓰는 파일은 io/sim.py, perception/lidar.py 둘뿐<br>(층 규칙)</p></div></div></div><p class="src">10일차 · 예제 · 로봇 B · 실제 실행 결과 (Python 3.12.3, mujoco 3.17.0, numpy 2.5.4) · 코드는 v1.0 판</p></div></li>
+<li class="dk-slide" id="p17"><div class="dk-head"><a class="dk-no" href="#p17">17쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p16">이전 쪽</a><a href="#p18">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 테스트 먼저, 명세 먼저, 그다음 코드</span></h3><p class="lede">한 모듈마다 이 고리를 돈다. <b>코드보다 명세(②③)를 먼저</b> 합의하고, 통과(⑤)만으로 끝내지 않고 <b>명세로 점검(⑥)</b>한 뒤 합친다.</p><figure><svg viewBox="0 0 2356 475" style="--w:785" role="img" aria-label="그림: 10일차 테스트 먼저, 명세 먼저, 그다음 코드"><g transform="translate(.5 .5)"><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="1899" y="5" width="451" height="151"/><rect x="1899" y="318" width="451" height="151"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1904" y="8" width="443" height="143"/><rect x="1904" y="323" width="443" height="143"/></g><g fill="#1c2629" stroke="#1c2629"><rect x="1382" y="320" width="449" height="149"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1904" y="8" width="443" height="143"/><rect x="1904" y="323" width="443" height="143"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="477" y="5" width="408" height="151"/><rect x="951" y="5" width="408" height="151"/><rect x="1425" y="5" width="408" height="151"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="482" y="8" width="398" height="143"/><rect x="956" y="8" width="398" height="143"/><rect x="1430" y="8" width="398" height="143"/></g><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="5" y="5" width="406" height="149"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="8" y="8" width="398" height="143"/><rect x="8" y="8" width="398" height="143"/><rect x="482" y="8" width="398" height="143"/><rect x="956" y="8" width="398" height="143"/><rect x="1430" y="8" width="398" height="143"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M2124 155l0 136-1 1-12 0 13 27 3 0 14-27-13 0-1-1 0-136z"/><path d="M1832 393l1 4 26 13 0-13 1-1 40 0 0-3-40 0-1-1 0-12z"/><path d="M478 78l-27-14 0 13-1 1-40 0 0 3 40 0 1 1 0 12 27-13z"/><path d="M952 78l-27-14 0 13-1 1-40 0 0 3 40 0 1 1 0 12 27-13z"/><path d="M1426 78l-27-14 0 13-1 1-40 0 0 3 40 0 1 1 0 12 27-13z"/><path d="M1900 78l-27-14 0 13-1 1-40 0 0 3 40 0 1 1 0 12 27-13z"/></g><g fill="#b07800" stroke="#b07800"><path d="M1653 155l-14 27 24 0 7 7 2-2 0-2-3-3-13-27z"/><path d="M693 155l-14 27 30 0-1-2 1-3-5-5-8-17z"/><path d="M1681 195l0 2 4 3 8 4 2-4-12-7z"/><path d="M744 196l-1 4 14 4 1-3-1-1z"/><rect x="903" y="220" width="15" height="4"/><rect x="930" y="220" width="15" height="4"/><path d="M1861 251l0 3 14 4 1-3-1-1-12-4z"/><path d="M1912 269l-1 3 13 7 2-3-2-2z"/><path d="M718 188l12 7 2-2-1-3-4-1-6-4z"/><path d="M1731 215l-1 4 14 4 1-4z"/><path d="M1887 259l1 4 12 4 1-4-13-5z"/><path d="M1756 225l1 2 13 3 1-4-7-1-4-2-3 0z"/><path d="M1835 244l0 3 11 3 3 0 1-3-12-4z"/><path d="M1706 206l-1 2 1 2 12 5 1-2-1-3z"/><rect x="876" y="219" width="15" height="4"/><path d="M1782 233l13 4 2-1 0-3-11-3-3 0z"/><path d="M1936 283l-2 3 9 9 2 0 1-3z"/><path d="M769 206l1 2 9 2 4 0 1-2-2-2-8-2-4 0z"/><path d="M823 213l-1 4 15 2 0-4-13-1z"/><path d="M1167 155l-3 0-1 2 0 3-3 6 0 2 2 1 2-1 2-4z"/><path d="M1809 237l0 3 14 3-1-4-12-3z"/><path d="M1052 211l-8 2-6 0 0 4 15-2z"/><path d="M849 217l0 3 4 1 10 0 1-3-3-1-10 0-1-1z"/><path d="M796 210l0 3 14 2-1-4-5 0-7-2z"/><path d="M1026 217l-1-2-4 0-1 1-8 0-1 2 1 2 5 0 1-1 7 0z"/><path d="M957 220l1 3 14 0-1-4z"/><path d="M984 219l1 3 14-1 0-3-14 0z"/><path d="M1154 179l-3-2-10 7 2 4 9-6z"/><path d="M1130 191l-5 1-7 3-1 3 1 1 13-5z"/><path d="M1105 201l-3-1-4 2-7 1 0 3 2 1 11-3z"/><path d="M1079 207l-14 2 0 4 14-3z"/><path d="M1952 305l-2 1 2 5 0 6 1 2 3 0 0-7-2-6z"/></g></g><g class="tx"><text x="131" y="69" font-size="39" textLength="151" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">① 테스트</text><text x="583" y="69" font-size="39" textLength="193" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">② 명세 받기</text><text x="1057" y="69" font-size="39" textLength="195" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">③ 명세 검토</text><text x="1531" y="69" font-size="39" textLength="193" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">④ 코드 받기</text><text x="2044" y="69" font-size="39" textLength="162" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">⑤ pytest</text><text x="69" y="116" font-size="36" textLength="277" lengthAdjust="spacingAndGlyphs">QA · 요구사항 문장</text><text x="512" y="116" font-size="36" textLength="337" lengthAdjust="spacingAndGlyphs">에이전트 · docs/spec/</text><text x="1004" y="116" font-size="36" textLength="302" lengthAdjust="spacingAndGlyphs">팀 · 설계 문서와 대조</text><text x="1519" y="116" font-size="36" textLength="219" lengthAdjust="spacingAndGlyphs">에이전트 · src/</text><text x="2085" y="116" font-size="36" textLength="80" lengthAdjust="spacingAndGlyphs">통과?</text><text x="5" y="325" font-size="36" textLength="1117" lengthAdjust="spacingAndGlyphs" fill="#b07800">노란 점선 = 다시: 명세가 설계와 다르면 ②로, 코드가 실패·명세와 다르면 ④로</text><text x="1480" y="384" font-size="39" textLength="253" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#ffffff">⑦ 합치기 · 기록</text><text x="2010" y="384" font-size="39" textLength="228" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">⑥ 명세로 점검</text><text x="1472" y="431" font-size="36" textLength="267" lengthAdjust="spacingAndGlyphs" fill="#ffffff">커밋, dev_log.md</text><text x="2005" y="431" font-size="36" textLength="238" lengthAdjust="spacingAndGlyphs">줄마다 코드 찾기</text></g></svg></figure><p><i class="g">칸 = 단계(누가) · 청록 = 순서 · 노란 점선 = 다시 요청 · 검은 칸 = 끝</i></p><dl><dt>테스트 주도 개발</dt><dd>TDD. 테스트를 먼저 쓰고 그 테스트를 통과하도록 코드를 만드는 방법</dd><dt>코드 명세</dt><dd>specification. 코드가 무엇을 받고 무엇을 내고 어떤 규칙을 지킬지 적은 문서</dd><dt>pytest</dt><dd>파이썬 테스트를 찾아 실행하고 결과를 알려 주는 도구</dd></dl><p class="src">10일차 · 04 Development</p></div></li>
+<li class="dk-slide" id="p18"><div class="dk-head"><a class="dk-no" href="#p18">18쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p17">이전 쪽</a><a href="#p19">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 코드 명세 · 에이전트가 코드보다 먼저 쓰는 문서</span></h3><p class="lede">에이전트에게 <b>코드 전에 명세를 쓰게</b> 한다. 사람은 코드를 다 읽지 못해도 <b>명세는 읽을 수 있고</b>, 명세 한 줄마다 코드 줄을 찾아 점검할 수 있다. V모델의 '모듈 명세' 칸이다.</p><div class="cols" style="--c:59fr 41fr"><div><div class="tb"><table><colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup><thead class="s"><tr><th>칸</th><th>쓸 내용</th><th>사람이 보는 것</th></tr></thead><tbody><tr><th scope="row"><i class="t">함수</i></th><td>이름, 입력·출력과 단위, 근거 문서</td><td>⑦ 인터페이스 표, ⑨ 모듈 표와 같은가</td></tr><tr><th scope="row"><i class="t">규칙</i></th><td>코드가 지킬 것 한 줄씩 + 확인 테스트</td><td>설계 문서 문장과 같은가, 테스트가 있나</td></tr><tr><th scope="row"><i class="t">설정값</i></th><td>config 의 어느 키를 쓰나</td><td>숫자가 코드에 박히지 않나</td></tr><tr><th scope="row"><i class="t">하지 않는 것</i></th><td>이 모듈이 맡지 않는 일</td><td>다른 층의 일을 하지 않나</td></tr></tbody></table></div></div><div><p><b class="t">양식 docs/spec/_template.md</b></p><pre># 코드 명세 — &lt;층&gt;/&lt;파일&gt;
+&gt; 작성 에이전트 · 검토 &lt;개발&gt;·&lt;QA&gt;
+&gt; 상태 초안/승인 · 근거 &lt;설계 문서&gt;
+## 함수
+| 함수 | 입력 | 출력 | 근거 |
+## 규칙
+| 번호 | 코드가 지킬 것 | 테스트 |
+## 설정값
+## 하지 않는 것</pre></div></div><dl><dt>명세 주도 개발</dt><dd>spec-driven development. 명세를 먼저 쓰고 그것을 기준으로 코드를 만들고 점검하는 방식</dd></dl><p class="src">10일차 · 명세</p></div></li>
+<li class="dk-slide" id="p19"><div class="dk-head"><a class="dk-no" href="#p19">19쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p18">이전 쪽</a><a href="#p20">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 코드 명세 예시문 · 로봇 B obstacle.py</span></h3><p class="lede">명세를 쓰게 하자 <b>테스트가 없는 규칙</b>(R2·R3·R4)이 드러났다. QA 가 테스트 3개를 더해 13 passed.</p><div class="card w"><pre>robot-b-patrol/docs/spec/obstacle.md</pre><div class="card"><div class="cols" style="--c:59fr 41fr"><div><p><b>코드 명세 — perception/obstacle.py</b></p><p><i class="g">작성 에이전트 · 검토 오(개발)·정(QA) · 상태 승인 · 근거 behavior.md, sensors.md</i></p><p><b class="t">함수</b></p><div class="tb"><table><colgroup><col style="width:39%"><col style="width:45%"><col style="width:17%"></colgroup><thead class="s"><tr><th>함수</th><th>입력 → 출력 (단위)</th><th>근거</th></tr></thead><tbody><tr><th scope="row"><i class="t">blocked(scan, limit=0.3)</i></th><td>앞쪽 거리 m → True/False</td><td>behavior S8</td></tr><tr><th scope="row"><i class="t">front_distance(sc)</i></th><td>라이다 한 바퀴 → 몸 앞면에서 가장 가까운 물체 m (없으면 inf)</td><td>behavior S8</td></tr><tr><th scope="row"><i class="t">find_drops(sc, pose, ids, found,</i> <i class="t">t)</i></th><td>라이다, 위치 → found 에 [x, y] m 추가</td><td>sensors</td></tr></tbody></table></div><p><b class="t">설정값</b></p><p>라이다 위치 0.18 m = models/robot_b.xml. 멈춤 거리 = config 의 safety.stop_m</p><p><b class="t">하지 않는 것</b></p><p class="li">- 속도 명령을 내지 않는다 (decision/fsm.py 가 한다)</p><p class="li">- 선반 좌표를 코드에 쓰지 않는다 · tests/ 를 고치지 않는다</p></div><div><p><b class="t">규칙</b></p><div class="tb"><table><colgroup><col style="width:11%"><col style="width:67%"><col style="width:22%"></colgroup><thead class="s"><tr><th>번호</th><th>코드가 지킬 것</th><th>확인 테스트</th></tr></thead><tbody><tr><th scope="row"><i class="t">R1</i></th><td>가장 가까운 값이 limit <b>이하</b>면 막힘 (경계 포함)</td><td>U-02 3개</td></tr><tr><th scope="row"><i class="t">R2</i></th><td>몸 폭 ±0.25 m 안의 점만 본다</td><td><b>없음</b></td></tr><tr><th scope="row"><i class="t">R3</i></th><td>거리는 <b>몸 앞면</b>에서 잰다 (라이다는 앞 0.18 m)</td><td><b>없음</b></td></tr><tr><th scope="row"><i class="t">R4</i></th><td>0.5 m 안의 낙하물은 같은 것 (두 번 세지 않음)</td><td><b>없음</b></td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 B · 코드·테스트로 실제 확인 (10 → 13 passed)</p></div></li>
+<li class="dk-slide" id="p20"><div class="dk-head"><a class="dk-no" href="#p20">20쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p19">이전 쪽</a><a href="#p21">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 코드 명세 예시문 · 로봇 A safety.py</span></h3><p class="lede">명세로 점검하니 <b>R3 영역 숫자가 코드에 박혀</b> 있었다. 테스트는 모두 통과했지만 다시 요청한다.</p><div class="card w"><pre>robot-a-shelf/docs/spec/safety.md</pre><div class="card"><div class="cols" style="--c:50fr 50fr"><div><p><b>코드 명세 — safety/workspace.py</b></p><p><i class="g">04 Development · 작성 에이전트 · 검토 박(개발)·최(QA) · 상태 승인 · 근거</i><br><i class="g">risk.md, mechanism.md</i></p><p><b class="t">함수</b></p><div class="tb"><table><colgroup><col style="width:28%"><col style="width:20%"><col style="width:19%"><col style="width:33%"></colgroup><thead class="s"><tr><th>함수</th><th>입력 (단위)</th><th>출력</th><th>근거</th></tr></thead><tbody><tr><td><b class="t">in_workspace(tip)</b></td><td>손끝 (x, y, z) m</td><td>영역 안이면 True</td><td>risk.md 매 주기 손끝 검사 → S9</td></tr></tbody></table></div><p><b class="t">규칙</b></p><div class="tb"><table><colgroup><col style="width:9%"><col style="width:72%"><col style="width:20%"></colgroup><thead class="s"><tr><th>번호</th><th>코드가 지킬 것</th><th>확인 테스트</th></tr></thead><tbody><tr><th scope="row"><i class="t">R1</i></th><td>영역 x −0.45~0.45, y −0.70~0.60, z 0.76~1.40 m</td><td>U-01 4개</td></tr><tr><th scope="row"><i class="t">R2</i></th><td>경계 값은 <b>안</b>으로 본다</td><td>없음 → 추가</td></tr><tr><th scope="row"><i class="t">R3</i></th><td>영역 숫자는 config/arm.toml 에서 읽는다</td><td>검토자가 눈으로</td></tr><tr><th scope="row"><i class="t">R4</i></th><td>영역은 장면 scenes/shelf.xml 좌표와 같아야 한다</td><td>검토자가 눈으로</td></tr></tbody></table></div></div><div><p><b class="t">하지 않는 것</b></p><p class="li">- 정지 명령을 내지 않는다 (decision/fsm.py 가 S9 로)</p><p class="li">- 관절 각도를 보지 않는다 (손끝 위치만)</p><p><b class="t">점검 결과</b></p><div class="tb"><table><colgroup><col style="width:15%"><col style="width:85%"></colgroup><thead class="s"><tr><th>규칙</th><th>결과</th></tr></thead><tbody><tr><th scope="row"><i class="t">R1</i></th><td>같음, 4 passed</td></tr><tr><th scope="row"><i class="t">R2</i></th><td>경계 테스트 추가 → 5 passed</td></tr><tr><th scope="row"><i class="t">R3</i></th><td><b>다름</b>: 숫자가 코드에 상수로 박힘 → 다시 요청</td></tr><tr><th scope="row"><i class="t">R4</i></th><td>같음 (장면 파일과 대조)</td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 A · 점검 결과는 실제 코드로 확인 (경계 테스트 추가 4 → 5 passed)</p></div></li>
+<li class="dk-slide" id="p21"><div class="dk-head"><a class="dk-no" href="#p21">21쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p20">이전 쪽</a><a href="#p22">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 코드 명세 예시문 · 로봇 C safety.py</span></h3><p class="lede">명세의 '이하'(R1)를 보고 <b>딱 0.02 m 경계 테스트</b>를 더했다. 실제 Stretch 모델로 통과.</p><div class="card w"><pre>robot-c-pickup/docs/spec/safety.md</pre><div class="card"><div class="cols" style="--c:50fr 50fr"><div><p><b>코드 명세 — safety/folded.py</b></p><p><i class="g">04 Development · 작성 에이전트 · 검토 장(개발)·윤(QA) · 상태 승인 · 근거</i><br><i class="g">risk.md, software.md</i></p><p><b class="t">함수</b></p><div class="tb"><table><colgroup><col style="width:28%"><col style="width:25%"><col style="width:17%"><col style="width:30%"></colgroup><thead class="s"><tr><th>함수</th><th>입력 (단위)</th><th>출력</th><th>근거</th></tr></thead><tbody><tr><td><b class="t">folded(model,</b> <b class="t">data)</b></td><td>Stretch 모델, 현재 상태</td><td>접혔으면 True</td><td>risk.md 팔을 편 채 이동 금지</td></tr></tbody></table></div><p><b class="t">규칙</b></p><div class="tb"><table><colgroup><col style="width:9%"><col style="width:64%"><col style="width:27%"></colgroup><thead class="s"><tr><th>번호</th><th>코드가 지킬 것</th><th>확인 테스트</th></tr></thead><tbody><tr><th scope="row"><i class="t">R1</i></th><td>팔 신축 4단 길이의 합이 0.02 m <b>이하</b>면 접힘</td><td>U-01 3개</td></tr><tr><th scope="row"><i class="t">R2</i></th><td>관절은 이름 joint_arm_l0~l3 로 찾는다 (번호 자리 쓰지 않음)</td><td>검토자가 눈으로</td></tr><tr><th scope="row"><i class="t">R3</i></th><td>모델은 models/stretch/ (Menagerie) 를 그대로 쓴다</td><td>테스트가 모델을 불러 확인</td></tr></tbody></table></div></div><div><p><b class="t">하지 않는 것</b></p><p class="li">- 승강·손목 관절은 보지 않는다</p><p class="li">- 바퀴를 멈추지 않는다 (control/base.py 가 folded 를 보고 움직인다)</p><p><b class="t">점검 결과</b></p><div class="tb"><table><colgroup><col style="width:11%"><col style="width:89%"></colgroup><thead class="s"><tr><th>규칙</th><th>결과</th></tr></thead><tbody><tr><th scope="row"><i class="t">R1</i></th><td>같음, 3 passed. 경계 0.02 m 테스트 추가 → 4 passed</td></tr><tr><th scope="row"><i class="t">R2</i></th><td>같음 (model.joint 이름으로 읽음)</td></tr><tr><th scope="row"><i class="t">R3</i></th><td>같음</td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 C · 실제 실행 (3 → 4 passed)</p></div></li>
+<li class="dk-slide" id="p22"><div class="dk-head"><a class="dk-no" href="#p22">22쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p21">이전 쪽</a><a href="#p23">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 명세로 코드 점검하기 · 로봇 B fsm.py</span></h3><p class="lede">전이표를 명세로 옮기고 <b>한 줄마다 코드 줄을 찾았다</b>. 테스트 15개가 모두 통과한 코드에서 <b>다른 곳 5곳</b>이 나왔다.</p><div class="card w"><pre>robot-b-patrol/docs/spec/fsm_check.md</pre><div class="card w"><div class="cols" style="--c:59fr 41fr"><div><p><b>명세로 코드 점검 — fsm.py</b></p><p><i class="g">점검 오(개발)·정(QA) · 대상 src/patrol_b/decision/fsm.py, run.py · 명세 한 줄마다 코드 줄을 찾는다</i></p><p><b class="t">점검표</b></p><div class="tb"><table><colgroup><col style="width:27%"><col style="width:60%"><col style="width:13%"></colgroup><thead class="s"><tr><th>명세</th><th>코드에서 찾은 곳</th><th>결과</th></tr></thead><tbody><tr><th scope="row"><i class="t">T1 S0→S1</i></th><td>없음. 처음부터 S1</td><td><b>다름</b></td></tr><tr><th scope="row"><i class="t">T2 S1→S2/끝</i></th><td>fsm.py 37~41줄</td><td>같음</td></tr><tr><th scope="row"><i class="t">T3 S2→S3 0.2 m</i></th><td>59줄 arrive_m</td><td>같음</td></tr><tr><th scope="row"><i class="t">T4 S2→S8 0.3 m</i></th><td>57줄: 0.3 + 멈추는 거리 + 0.05, 체크포인트보다 앞일 때만</td><td><b>다름</b></td></tr><tr><th scope="row"><i class="t">T5 S3→S1 4 s</i></th><td>66줄 stay_s</td><td>같음</td></tr><tr><th scope="row"><i class="t">T6·T7 S8→S4/S2</i></th><td>70~74줄, 열림 기준 0.35 m</td><td>같음</td></tr><tr><th scope="row"><i class="t">T8 S4→S1 10 s</i></th><td>없음</td><td><b>다름</b></td></tr><tr><th scope="row"><i class="t">T9 →S9 0.5 s</i></th><td>run.py 에서 속도만 0, S9 없음</td><td><b>다름</b></td></tr><tr><th scope="row"><i class="t">(명세에 없음)</i></th><td>55~56줄: 체크포인트에 낙하물 → 건너뜀</td><td><b>추가 동작</b></td></tr></tbody></table></div></div><div><p><b class="t">결론</b></p><p>테스트 15개가 모두 통과했지만 명세와 다른 곳이 5곳. 테스트가 없는 줄은 통과해도 모른다. 명세는 <b>사람이 줄마다 찾아볼 목록</b>이다</p><p><b class="t">조치</b></p><div class="tb"><table><colgroup><col style="width:24%"><col style="width:12%"><col style="width:64%"></colgroup><thead class="s"><tr><th>곳</th><th>누가</th><th>할 일</th></tr></thead><tbody><tr><th scope="row"><i class="t">T1·T8·T9</i></th><td>개발</td><td>명세 줄을 붙여 다시 요청</td></tr><tr><th scope="row"><i class="t">T4</i></th><td>팀</td><td>바꾼 이유를 behavior.md 에 적고 명세 고침</td></tr><tr><th scope="row"><i class="t">건너뜀</i></th><td>팀</td><td>전이표에 넣을지 정함</td></tr><tr><th scope="row"><i class="t">테스트</i></th><td>QA</td><td>T3·T5~T9 테스트 추가</td></tr></tbody></table></div></div></div></div></div><p class="src">10일차 · 예시문 · 로봇 B · 실제 코드(v1.0 판)를 줄 번호까지 확인</p></div></li>
+<li class="dk-slide" id="p23"><div class="dk-head"><a class="dk-no" href="#p23">23쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p22">이전 쪽</a><a href="#p24">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 요청문 양식 · 두 번에 나눠 요청한다</span></h3><p class="lede">요청 하나 = <b>모듈 하나</b>. 먼저 <b>명세만</b> 받고, 팀이 승인한 뒤 <b>그 명세로 코드</b>를 받는다.</p><div class="cols" style="--c:52fr 48fr"><div><div class="tb"><table><colgroup><col style="width:15%"><col style="width:30%"><col style="width:54%"></colgroup><thead class="s"><tr><th>칸</th><th>쓸 내용</th><th>로봇 B 예</th></tr></thead><tbody><tr><th scope="row"><i class="t">할 일</i></th><td>파일 · 함수 이름</td><td>src/patrol_b/perception/obstacle.py<br>의 blocked, front_distance</td></tr><tr><th scope="row"><i class="t">근거</i></th><td>설계서 줄을 그대로</td><td>behavior.md: 앞 0.3 m 안에 물체 → S8</td></tr><tr><th scope="row"><i class="t">규칙 파일</i></th><td>AGENTS.md</td><td>명세 먼저, 층 폴더, config 에서 숫자, tests/ 고치지 않기</td></tr><tr><th scope="row"><i class="t">테스트</i></th><td>통과해야 할 파일</td><td>tests/unit/test_obstacle.py</td></tr><tr><th scope="row"><i class="t">환경</i></th><td>env.md</td><td>Python 3.12, mujoco 3.17.0</td></tr></tbody></table></div></div><div><p><b class="t">요청 1 · 명세</b></p><div class="card"><p>AGENTS.md 를 따라 obstacle.py 의 코드 명세를 docs/spec/obstacle.md 에 _template.md 양식으로 써 줘. 근거는 behavior.md S8 줄과 sensors.md. 코드는 아직 쓰지 마.</p></div><p><b class="t">요청 2 · 코드 (명세 승인 뒤)</b></p><div class="card"><p>승인된 docs/spec/obstacle.md 대로 src/patrol_b/perception/obstacle.py 를 만들어 줘. tests/unit/test_obstacle.py 가 모두 통과해야 하고 tests/ 는 고치지 마. 끝나면 uv run pytest 결과를 붙여 줘.</p></div></div></div><p class="src">10일차 · 에이전트 가이드</p></div></li>
+<li class="dk-slide" id="p24"><div class="dk-head"><a class="dk-no" href="#p24">24쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p23">이전 쪽</a><a href="#p25">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 모듈 예제 · 로봇 A 작업 영역 검사</span></h3><p class="lede">QA 가 먼저 쓴 테스트(왼쪽)를 에이전트 코드(오른쪽)가 통과했다. 검토에서는 <b>영역 숫자가 장면 좌표와 같은지</b> 본다.</p><div class="cols" style="--c:54fr 46fr"><div><p><b class="t">tests/test_safety.py (QA)</b></p><pre style="--n:66">"""U-01: 작업 영역 검사 (QA 가 먼저 작성). 영역은 risk.md."""
+from src.safety import in_workspace
+def test_inside():
+    assert in_workspace((0.0, -0.55, 1.11))      # 선반 가운데 위 칸
+def test_box():
+    assert in_workspace((0.16, 0.53, 1.00))      # 박스 위
+def test_outside_side():
+    assert not in_workspace((0.60, 0.0, 1.0))    # 옆으로 벗어남
+def test_below_table():
+    assert not in_workspace((0.0, 0.0, 0.70))    # 작업대 아래</pre></div><div><p><b class="t">src/safety.py (에이전트)</b></p><pre>X_RANGE = (-0.45, 0.45)   # m
+Y_RANGE = (-0.70, 0.60)   # m
+Z_RANGE = (0.76, 1.40)    # m</pre><p><b class="t">실행</b></p><pre>$ uv run pytest -q tests
+....
+4 passed</pre></div></div><p class="src">10일차 · 예제 · 로봇 A 안전 모듈 첫 판 · 실제 실행 결과</p></div></li>
+<li class="dk-slide" id="p25"><div class="dk-head"><a class="dk-no" href="#p25">25쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p24">이전 쪽</a><a href="#p26">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 모듈 예제 · 로봇 B 경계 값에서 잡힌 실수</span></h3><p class="lede">에이전트 첫 판은 <b>&lt;</b> 를 써서 딱 0.30 m 인 물체를 놓쳤다. QA 가 넣어 둔 <b>경계 값 테스트</b>가 잡았다.</p><div class="cols" style="--c:52fr 48fr"><div><p><b class="t">tests/test_safety.py 의 경계 시험 (QA)</b></p><div class="tb"><table><colgroup><col style="width:96%"><col style="width:4%"></colgroup><tbody><tr><td colspan="2">def test_boundary():</td></tr><tr><td class="t">assert blocked([0.30], limit=0.3)</td><td class="t"><b class="t">R-05 '0.3 m 안'</b></td></tr></tbody></table></div><p><b class="t">첫 실행</b></p><pre style="--n:47">$ uv run pytest -q tests
+E   assert False
+E    +  where False = blocked([0.3], limit=0.3)
+1 failed, 4 passed</pre></div><div><p><b class="t">고친 줄 (다시 요청한 결과)</b></p><pre style="--n:63">return min(scan) &lt; limit                                 <i>첫 판</i>
+return min(scan) &lt;= limit                                <i>고친 판</i></pre><p><b class="t">다시 실행</b></p><pre>$ uv run pytest -q tests
+.....
+5 passed</pre><div class="card"><p>다시 요청할 때 실패 출력과 요구사항 문장을 함께 붙였다.</p></div></div></div><dl><dt>경계 값</dt><dd>조건이 바뀌는 딱 그 값. 실수가 가장 많이 나는 곳</dd></dl><p class="src">10일차 · 예제 · 로봇 B 안전 모듈 첫 판 · 실제 실행 결과</p></div></li>
+<li class="dk-slide" id="p26"><div class="dk-head"><a class="dk-no" href="#p26">26쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p25">이전 쪽</a><a href="#p27">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 모듈 예제 · 로봇 C 팔 접힘 검사</span></h3><p class="lede">테스트가 <b>실제 Stretch 모델</b>을 불러 팔 길이를 바꿔 가며 확인한다. 상수를 코드에 쓰지 않고 모델의 관절 이름으로 읽는다.</p><div class="cols" style="--c:56fr 44fr"><div><p><b class="t">tests/test_safety.py (QA)</b></p><pre style="--n:63">import mujoco
+from src.safety import folded
+M = mujoco.MjModel.from_xml_path("scene/stretch/scene.xml")
+def state(ext):
+    d = mujoco.MjData(M)
+    for k in range(4):
+        d.qpos[M.joint(f"joint_arm_l{k}").qposadr[0]] = ext / 4
+    return d
+def test_folded():
+    assert folded(M, state(0.01))
+def test_extended():
+    assert not folded(M, state(0.10))
+def test_full():
+    assert not folded(M, state(0.52))</pre></div><div><p><b class="t">src/safety.py 핵심 (에이전트)</b></p><pre>LIMIT = 0.02   # m
+ext = sum(data.qpos[model.joint(
+    f"joint_arm_l{k}").qposadr[0]]
+    for k in range(4))
+return ext &lt;= LIMIT</pre><p><b class="t">실행</b></p><pre>$ uv run pytest -q tests
+...
+3 passed in 1.34s</pre></div></div><p class="src">10일차 · 예제 · 로봇 C 안전 모듈 첫 판 · 실제 실행 결과</p></div></li>
+<li class="dk-slide" id="p27"><div class="dk-head"><a class="dk-no" href="#p27">27쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p26">이전 쪽</a><a href="#p28">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 받은 코드 검토하기</span></h3><p class="lede">테스트 통과는 <b>필요조건</b>일 뿐이다. 아래 다섯 가지를 함께 본다.</p><div class="tb"><table><colgroup><col style="width:18%"><col style="width:42%"><col style="width:40%"></colgroup><thead class="s"><tr><th>확인</th><th>방법</th><th>실제로 나온 예</th></tr></thead><tbody><tr><th scope="row"><i class="t">테스트를 고쳤나</i></th><td>git diff tests/ 가 비어 있는가</td><td>A: 집게 테스트가 바뀌어 되돌림 (dev_log)</td></tr><tr><th scope="row"><i class="t">명세와 같은가</i></th><td>명세 한 줄마다 코드 줄을 찾아 같음·다름·없음 표시</td><td>B: S9 상태가 코드에 없음 (fsm 점검표)</td></tr><tr><th scope="row"><i class="t">숫자가 박혀 있나</i></th><td>코드 속 숫자가 config·모델에서 왔나</td><td>A: 작업 영역 숫자가 safety.py 에 (명세 R3)</td></tr><tr><th scope="row"><i class="t">경계와 예외</i></th><td>None, 빈 목록, 경계 값에서</td><td>B: 0.30 m 를 놓침 / C: 0.02 m 테스트 추가</td></tr><tr><th scope="row"><i class="t">제자리에 있나</i></th><td>새 파일이 구조 대응표의 층 폴더에 있나, 층을 건너뛰지 않나</td><td>숫자는 config/, 테스트는 tests/, 명세는 docs/spec/</td></tr></tbody></table></div><p class="src">10일차 · 검토</p></div></li>
+<li class="dk-slide" id="p28"><div class="dk-head"><a class="dk-no" href="#p28">28쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p27">이전 쪽</a><a href="#p29">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 코드 지도 · 현장에서 이럴 때 어디를 보나</span></h3><p class="lede">코드는 에이전트가 썼어도 <b>현장에서 찾는 것은 사람</b>이다. 증상이 <b>어느 층의 일인지</b> 먼저 정하면 폴더가 정해진다.</p><div class="tb"><table><colgroup><col style="width:26%"><col style="width:14%"><col style="width:60%"></colgroup><thead class="s"><tr><th>이럴 때</th><th>층</th><th>우리 저장소에서</th></tr></thead><tbody><tr><th scope="row"><i class="t">로봇이 갑자기 멈춘다</i></th><td>안전 · 감지</td><td>safety/watchdog.py, perception/obstacle.py → config 의 stop_m → logs/ 의 S8 시각</td></tr><tr><th scope="row"><i class="t">물체를 못 보거나 잘못 본다</i></th><td>감지</td><td>perception/ → models/ 의 센서 위치</td></tr><tr><th scope="row"><i class="t">상태 순서가 이상하다</i></th><td>판단</td><td>decision/fsm.py ↔ docs/spec/fsm.md ↔ docs/behavior.md</td></tr><tr><th scope="row"><i class="t">엉뚱하게 움직인다</i></th><td>행동</td><td>control/ (속도·관절 명령)</td></tr><tr><th scope="row"><i class="t">속도·거리를 바꾸고 싶다</i></th><td>—</td><td>config/patrol.toml (코드는 고치지 않는다)</td></tr><tr><th scope="row"><i class="t">로봇 크기·센서 위치가 다르다</i></th><td>—</td><td>models/robot_b.xml</td></tr><tr><th scope="row"><i class="t">실물 로봇으로 옮긴다</i></th><td>연결</td><td>io/ 만 바꾼다</td></tr><tr><th scope="row"><i class="t">어디서 시작되나</i></th><td>—</td><td>pyproject.toml 의 [project.scripts] → run.py main()</td></tr><tr><th scope="row"><i class="t">이 함수가 할 일 · 맞는 기준</i></th><td>—</td><td>docs/spec/&lt;모듈&gt;.md · tests/ (이름 = 시험 번호)</td></tr></tbody></table></div><p class="src">10일차 · 코드 지도 · 로봇 B 저장소 기준</p></div></li>
+<li class="dk-slide" id="p29"><div class="dk-head"><a class="dk-no" href="#p29">29쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p28">이전 쪽</a><a href="#p30">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 처음 보는 저장소 읽는 순서와 도구</span></h3><p class="lede">처음부터 코드를 읽지 않는다. <b>바깥에서 안으로</b>: 무엇인지 → 어떻게 나뉘었는지 → 어떻게 시작하는지 → 무엇을 판단하는지<br>→ 세부.</p><div class="cols" style="--c:53fr 47fr"><div><div class="tb"><table><colgroup><col style="width:9%"><col style="width:39%"><col style="width:52%"></colgroup><thead class="s"><tr><th>순서</th><th>볼 것</th><th>얻는 것</th></tr></thead><tbody><tr><td><i class="t">①</i></td><td>README.md</td><td>무엇을 하는 로봇인지, 설치·실행 명령</td></tr><tr><td><i class="t">②</i></td><td>docs/structure.md</td><td>블록 → 층 → 폴더 (지도 전체)</td></tr><tr><td><i class="t">③</i></td><td>pyproject.toml, config/</td><td>의존성, 시작점 이름, 바꿀 수 있는 숫자</td></tr><tr><td><i class="t">④</i></td><td>run.py</td><td>한 주기의 흐름: 감지 → 판단 → 행동</td></tr><tr><td><i class="t">⑤</i></td><td>decision/fsm.py + docs/spec/</td><td>판단 규칙</td></tr><tr><td><i class="t">⑥</i></td><td>층 폴더 하나씩</td><td>세부</td></tr><tr><td><i class="t">⑦</i></td><td>tests/</td><td>기대 동작의 예</td></tr></tbody></table></div></div><div><p><b class="t">숫자가 어디서 쓰이나: 전체 검색</b></p><pre style="--n:41">$ grep -rn "stop_m" src config
+src/patrol_b/decision/fsm.py:57: …stop_m…
+config/patrol.toml:16:stop_m = 0.3 …</pre><div class="tb"><table><colgroup><col style="width:29%"><col style="width:71%"></colgroup><thead class="s"><tr><th>도구</th><th>하는 일</th></tr></thead><tbody><tr><th scope="row"><i class="t">전체 검색</i></th><td>VS Code Ctrl+Shift+F, grep -rn</td></tr><tr><th scope="row"><i class="t">정의로 이동</i></th><td>VS Code F12: 함수가 만들어진 곳</td></tr><tr><th scope="row"><i class="t">바뀐 기록</i></th><td>git log -p &lt;파일&gt;, git blame: 누가 언제 왜</td></tr><tr><th scope="row"><i class="t">에이전트에게 묻기</i></th><td>'이 함수를 부르는 곳을 모두 찾아 줘' → 답을 검색으로 확인</td></tr></tbody></table></div></div></div><p class="src">10일차 · 코드 지도 · grep 출력은 로봇 B 저장소에서 실제 실행 (줄임)</p></div></li>
+<li class="dk-slide" id="p30"><div class="dk-head"><a class="dk-no" href="#p30">30쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p29">이전 쪽</a><a href="#p31">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 개발 기록 예시문 · 로봇 A</span></h3><p class="lede">개발 기록 전문이다. 모듈마다 요청 · 첫 결과 · 검토에서 본 것 · 조치. safety 줄만 실제 실행, 나머지는 예시.</p><div class="card w"><pre>robot_A/docs/dev_log.md</pre><div class="card w"><p><b>개발 기록 — 음료 진열 로봇팔</b></p><p><i class="g">04 Development · 작성 박(개발) · 검토 최(QA) · 10일차</i></p><div class="tb"><table><colgroup><col style="width:17%"><col style="width:13%"><col style="width:17%"><col style="width:12%"><col style="width:18%"><col style="width:23%"></colgroup><thead class="s"><tr><th>모듈</th><th>테스트 (QA)</th><th>요청</th><th>첫 결과</th><th>검토에서 본 것</th><th>조치</th></tr></thead><tbody><tr><th scope="row"><i class="t">safety.py</i></th><td>U-01 4개</td><td>in_workspace</td><td>4 passed</td><td>영역 숫자 = 장면 좌표?</td><td>그대로 합침</td></tr><tr><th scope="row"><i class="t">ik.py</i></th><td>U-02</td><td>solve, 목표 8곳</td><td>7/8</td><td>안쪽 칸에서 None</td><td>시작 자세 여러 개로 → 8/8</td></tr><tr><th scope="row"><i class="t">perception.py</i></th><td>U-03</td><td>find_bottles</td><td>10/10</td><td>색 기준값이 코드에 박힘</td><td>config.py 로 빼게 다시</td></tr><tr><th scope="row"><i class="t">fsm.py</i></th><td>S-01~09</td><td>전이표 그대로</td><td>8/9</td><td>3번째 실패 줄이 빠짐</td><td>전이표 줄을 붙여 다시 → 9/9</td></tr><tr><th scope="row"><i class="t">gripper.py</i></th><td>U-04</td><td>grasp, holding</td><td>통과</td><td>tests/ 가 바뀌어 있음</td><td><b>되돌리고</b> 다시 요청</td></tr></tbody></table></div><p><b>오늘 상태</b> 테스트 U 4개 파일, S 9개 모두 통과</p><p><b>배운 것</b> 요청에 <b>근거 문서 줄</b>을 붙이면 한 번에 맞는 경우가 많았다</p></div></div><p class="src">10일차 · 예시문 · 파일 robot_A/docs/dev_log.md · 숫자는 설명용 가상의 값</p></div></li>
+<li class="dk-slide" id="p31"><div class="dk-head"><a class="dk-no" href="#p31">31쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p30">이전 쪽</a><a href="#p32">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 개발 기록 예시문 · 로봇 B</span></h3><p class="lede">개발 기록 전문이다. 모듈마다 요청 · 첫 결과 · 검토에서 본 것 · 조치. safety 줄만 실제 실행, 나머지는 예시.</p><div class="card w"><pre>robot_B/docs/dev_log.md</pre><div class="card w"><p><b>개발 기록 — 창고 순찰 바퀴 로봇</b></p><p><i class="g">04 Development · 작성 오(개발) · 검토 정(QA) · 10일차</i></p><div class="tb"><table><colgroup><col style="width:21%"><col style="width:10%"><col style="width:16%"><col style="width:15%"><col style="width:14%"><col style="width:24%"></colgroup><thead class="s"><tr><th>모듈</th><th>테스트 (QA)</th><th>요청</th><th>첫 결과</th><th>검토에서 본 것</th><th>조치</th></tr></thead><tbody><tr><th scope="row"><i class="t">safety.py</i></th><td>U-01 2개</td><td>Watchdog, 0.5 초</td><td>통과</td><td>시각 단위가 s 인가</td><td>그대로 합침</td></tr><tr><th scope="row"><i class="t">obstacle.py · blocked</i></th><td>U-02 3개</td><td>앞 0.3 m 안이면 True</td><td><b>1 failed</b> (0.30 m)</td><td>`&lt;` 로 써서 경계를 놓침</td><td>`&lt;=` 로 고치게 다시 요청 → 5 passed</td></tr><tr><th scope="row"><i class="t">obstacle.py · find_drops</i></th><td>U-03</td><td>선반이 아닌 물체 위치</td><td>통과</td><td>선반 좌표가 코드에 박힘</td><td>장면 파일에서 읽게 다시 요청</td></tr><tr><th scope="row"><i class="t">follow.py</i></th><td>U-04</td><td>v, ω 명령</td><td>통과</td><td>v &lt; 0 이 나올 수 있음</td><td>후진 금지(7일차)를 요청문에 넣어 다시</td></tr><tr><th scope="row"><i class="t">fsm.py</i></th><td>S-01~09</td><td>전이표 그대로</td><td>9/9</td><td>—</td><td>합침</td></tr></tbody></table></div><p><b>오늘 상태</b> 테스트 U 4개 파일, S 9개 모두 통과</p><p><b>배운 것</b> 경계 값(0.3 m 딱)을 테스트에 넣어 둔 덕에 잡았다</p></div></div><p class="src">10일차 · 예시문 · 파일 robot_B/docs/dev_log.md · 숫자는 설명용 가상의 값</p></div></li>
+<li class="dk-slide" id="p32"><div class="dk-head"><a class="dk-no" href="#p32">32쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p31">이전 쪽</a><a href="#p33">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 개발 기록 예시문 · 로봇 C</span></h3><p class="lede">개발 기록 전문이다. 모듈마다 요청 · 첫 결과 · 검토에서 본 것 · 조치. safety 줄만 실제 실행, 나머지는 예시.</p><div class="card w"><pre>robot_C/docs/dev_log.md</pre><div class="card w"><p><b>개발 기록 — 바닥 물건 줍는 Stretch</b></p><p><i class="g">04 Development · 작성 장(개발) · 검토 임(QA) · 10일차</i></p><div class="tb"><table><colgroup><col style="width:18%"><col style="width:11%"><col style="width:16%"><col style="width:11%"><col style="width:20%"><col style="width:25%"></colgroup><thead class="s"><tr><th>모듈</th><th>테스트 (QA)</th><th>요청</th><th>첫 결과</th><th>검토에서 본 것</th><th>조치</th></tr></thead><tbody><tr><th scope="row"><i class="t">safety.py · folded</i></th><td>U-01 3개</td><td>신축 합 0.02 m 이하</td><td>3 passed</td><td>4단 관절 이름이 모델과 같은가</td><td>그대로 합침</td></tr><tr><th scope="row"><i class="t">arm.py · reach</i></th><td>U-02</td><td>손끝 2 cm 지나게</td><td>27/29</td><td>2 cm 를 빼는 방향이 반대</td><td>부호 설명을 그림과 함께 다시 → 28/29</td></tr><tr><th scope="row"><i class="t">base.py · go_to</i></th><td>U-05</td><td>접힘일 때만 이동</td><td>통과</td><td>folded 를 안 부르고 직접 계산</td><td>safety.folded 를 쓰게 다시 요청</td></tr><tr><th scope="row"><i class="t">perception.py</i></th><td>U-03</td><td>깊이로 위치</td><td>오차 4 cm</td><td>카메라 높이 상수가 틀림</td><td>모델 값을 읽게 → 2 cm</td></tr><tr><th scope="row"><i class="t">fsm.py</i></th><td>S-01~09</td><td>전이표 그대로</td><td>9/9</td><td>—</td><td>합침</td></tr></tbody></table></div><p><b>오늘 상태</b> 테스트 U 5개 파일, S 9개 통과 · 시간 Stretch 모델이 무거워 U-02 한 번에 약 15 초</p><p><b>배운 것</b> 6일차 PoC 숫자(28/29)가 단위 시험의 기준이 됐다</p></div></div><p class="src">10일차 · 예시문 · 파일 robot_C/docs/dev_log.md · 숫자는 설명용 가상의 값</p></div></li>
+<li class="dk-slide" id="p33"><div class="dk-head"><a class="dk-no" href="#p33">33쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p32">이전 쪽</a><a href="#p34">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">10일차</i> 전공자는 이렇게 한다</span></h3><p class="lede">실무 개발 팀은 사람끼리 <b>코드 리뷰</b>를 하고, 테스트를 <b>자동으로</b> 돌린다. 우리는 강의로만 본다.</p><div class="tb"><table><colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup><thead class="s"><tr><th>전공자가 하는 일</th><th>무엇으로</th><th>왜</th></tr></thead><tbody><tr><th scope="row"><i class="t">코드 리뷰</i></th><td>풀 리퀘스트(PR), 리뷰어 승인</td><td>다른 사람 눈으로 설계와 다른 곳을 찾는다</td></tr><tr><th scope="row"><i class="t">자동 시험 (CI)</i></th><td>저장소에 올릴 때마다 테스트 자동 실행</td><td>누가 무엇을 바꿔도 깨진 것을 바로 안다</td></tr><tr><th scope="row"><i class="t">정적 분석</i></th><td>린터, 타입 검사</td><td>실행하지 않고도 흔한 실수를 찾는다</td></tr><tr><th scope="row"><i class="t">테스트 범위 측정</i></th><td>커버리지 도구</td><td>테스트가 코드의 몇 %를 지나가는지</td></tr><tr><th scope="row"><i class="t">브랜치 전략</i></th><td>기능마다 가지를 나눠 작업</td><td>여러 사람이 동시에 고쳐도 섞이지 않게</td></tr></tbody></table></div><dl><dt>CI</dt><dd>continuous integration. 코드를 합칠 때마다 자동으로 빌드·시험</dd></dl><p class="src">10일차 · 강의·예시 (수강생 산출물 아님)</p></div></li>
+<li class="dk-slide" id="p34"><div class="dk-head"><a class="dk-no" href="#p34">34쪽</a><span class="dk-of">/ 34</span><span class="dk-pn"><a href="#p33">이전 쪽</a></span></div><div class="rd"><h3><span>10일차 정리</span></h3><p><b class="t">학습 목표</b> <i class="g">① V모델 · ② 감지·판단·행동 층 · ③ 구조 대응표 · ④ 테스트·명세 먼저 · ⑤ 명세로 점검 · ⑥ 코드 지도</i></p><div class="card t"><p><b class="t">구조</b> 설계 문서를 한 줄씩 자리로: 블록 → 층 폴더, 숫자 → config, 시험 → tests 네 수준 (docs/structure.md)</p></div><div class="card t"><p><b class="t">순서</b> 테스트 → 명세 → 검토 → 코드 → pytest → 명세로 점검 → 커밋·기록</p></div><div class="card t"><p><b class="t">찾기</b> 증상 → 층 → 폴더 → 파일. README → structure.md → config → run.py → fsm 순서로 읽는다</p></div><p><i class="t">다음 날 제출 ▶ docs/structure.md, 저장소(폴더 트리), docs/spec/, tests/, src/, docs/dev_log.md</i><br><i class="t">다음 강의 ▶ 11일차 · 통합과 데모 (스테이지 04)</i></p><p class="src">10일차 · 정리</p></div></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 팀프로젝트 10일차 모듈 구현.pdf(6,085,817바이트, 2026-12-17 저장, sha256 b6608966ae767359…)입니다.</p><p>글의 자리와 크기는 PDFium 161.0.8216.0(pypdfium2 5.16.0)으로 PDF의 글자 층에서 읽었고, 표와 카드와 그림은 쪽 그림의 색면을 OpenCV로 나누어 찾았습니다. 쪽 그림은 싣지 않았습니다.</p><p>교안의 글과 그림은 수업 자료에서 옮기거나 다시 그린 것이고, 저작권은 각 저작권자에게 있습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The slide pictures are optional: a copy of the site without them shows the text of each page in their place.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('.rd'), words = [], node, tex = false, was;  // the page drawn again
+        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) {
+          if (node.parentNode.closest('.tx-m')) continue;  // the set formula: its letters stand before it
+          was = tex; tex = !!node.parentNode.closest('.tx');  // a formula in a line belongs to its neighbours
+          if (words.length && (tex || was)) words[words.length - 1] += node.data; else words.push(node.data);
+        }
+        var text = words.join(' ');
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "cone", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "cone": {"title": "마찰 원뿔 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#cone", "path": "cone/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+  var THEME_KEY = "robot-site-theme";
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
+  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
+  var html = document.documentElement;
+  function saveTheme() {
+    try {
+      var t = html.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
+  }
+  saveTheme();
+  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/team10","folders":["","ch1","ch10","ch11","ch12","ch13","ch2","ch4","ch5","ch6","ch7","ch8","ch9","cone","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","wiki"],"folder":null,"deck":"team10","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

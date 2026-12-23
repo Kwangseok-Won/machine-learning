@@ -152,7 +152,7 @@ def main():
         }
     data = {
         "made_by": "gen_slam12_names.py (stage ch11:slam12 of the run codex-1214)",
-        "class_folder": "src/SLAM12_수업자료/build-src/vol3/v3c11 (course repository, untracked)",
+        "class_folder": "src/SLAM12_수업자료/build-src/vol3/v3c11 (course repository)",
         "english_folder": "robotics/en/slam12/build-src/vol3/v3c11",
         "files": files,
     }

@@ -8,10 +8,12 @@ How it works
   that moves over a link or a picture (mouse or pen), or the first keyboard focus on a link, the starter loads the
   module preview.js from the site root. The module loads Floating UI (pinned UMD files from cdn.jsdelivr.net) and the
   preview data when it first needs them and keeps them.
-- The preview data are small JSON files next to the pages they describe:
-    <folder>/preview.json   one per site page (the main page: preview.json): the page's title, names and summary,
-                            and for every anchor of the page that a link of the site points to: its heading, its
-                            first sentences and its first figure
+- The preview data are small JSON files:
+    preview-<name>.json     the site pages by folder, {"pages": {"ch1": ...}} (the main page: preview.json). Pages whose
+                            folders differ only in their last digit share a file, and so do the pages with little
+                            data (preview-etc.json, data_path()). Of every page: its
+                            title, names and summary, and for every anchor that a link with a preview points to: its
+                            heading, its first sentences, its first figure, or the first lines of its code
     outside.json            outside addresses the pages link to, with a title and our one-line Korean summary where we
                             have one (the KB list of the page hbkb, the facts files sources.md, the source tables of
                             the pages, the pages that live outside the site)
@@ -33,9 +35,12 @@ import posixpath
 import re
 import struct
 import sys
+import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+import moved
 
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
@@ -52,13 +57,20 @@ WORDS = {
     "classes": "수업 {dates}",
     "no_class": "수업 날짜 없음",
     "text_only": "그림 없이 글만 있는 교안",
+    "redrawn": "글과 그림을 다시 그린 교안",
+    "several": "자료 {n}개를 묶은 설명: ",
 }
+CELL = "셀"       # a notebook's cell in a heading of the data ("셀 9"), as the notebook pages name it
 
 SNIPPET = 360     # characters of first sentences kept per anchor (the module shows fewer)
 HEADING = 160     # characters of a heading
 LINES = 4         # lines of a slide's text
 LINE_CHARS = 150  # characters of those lines together
 MIN_FIGURE = 64   # a picture narrower or lower than this (in CSS pixels) is an icon, not a figure
+CODE_LINES = 8    # lines of a code block (blank ones not counted)
+CODE_CHARS = 90   # characters of one of those lines
+CODE_AFTER = 80   # a code block after at most this much text is what its anchor is about (a script, a cell, a question)
+LABEL = 60        # characters of a number or a label that may stand before the heading of a target
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track",
         "wbr"}
@@ -77,19 +89,28 @@ SKIP_TAGS = RAW | {"svg", "math", "button", "select", "input", "nav", "aside", "
                    "dialog", "menu"}
 SKIP_CLASSES = {"snav-anchor", "sr", "sr-only", "visually-hidden", "sslide", "salso", "skb", "sfam", "snote",
                 "spages", "lab-block", "lab-item", "fig3d", "fig-interactive", "kind", "tags", "refs", "snav-out",
-                "where", "date", "snip-label", "lab", "lab-wait", "lk", "none", "nb"}
+                "where", "date", "snip-label", "lab", "lab-wait", "lk", "none", "ktag"}
+SKIP_SPANS = {"nb", "pr"}   # the badge of a term not used yet; the prompt of a notebook's cell (In [48]:)
 # A classed piece of these sits apart on the page (a number badge, a date, a file name): keep a space around its text.
 APART = {"span", "code", "time", "small", "kbd", "var", "output", "mark"}
 LEAD_NUMBER = re.compile("^\\W*\\d{1,3} \u00b7 ")   # a section's number badge before its first sentence
 PLACEHOLDER = {"demo"}   # a box that holds only the words "loading" until its script fills it
 NO_TARGET = re.compile(r"^(?:code-|toc|site-)")   # anchors that never get a preview (code blocks, contents, kit)
 DECK_CARD = re.compile(r"^deck-")   # on the main page: a deck's card, previewed as its deck (decks/preview.json)
+# Links without a preview, as preview.js names them in LINK_OFF: the data hold only what the other links point to.
+LINK_OFF_TAGS = {"nav", "button"}
+LINK_OFF_CLASSES = {"snav", "spages", "sfam", "shelf", "snav-anchor", "dk-head", "dk-practice", "sdeck", "lab-file"}
+LINK_OFF_ROLES = {"button", "tab", "menuitem", "slider", "switch"}
+OUTPUT = {"out", "o", "err"}        # a code block that shows what a program printed
+TERM_PAGES = {"glossary"}           # pages whose h3 headings are terms, each with its definition
+NUMBERED = re.compile(r"\d+번")      # a heading that only counts: a question's number says nothing of the question
+QUESTIONS = re.compile(r"\d+(?:~\d+)?번")   # how the line under a chapter of the practice questions begins
 
 
 # ------------------------------------------------------------------------------------------------ the starter
 def starter(here: str, folders: list, folder: str | None = None, deck: str | None = None) -> str:
     """The code every page carries (inside its common script). here: the page's key ("decks/<id>" for a viewer);
-    folders: the folders of the site pages that have a preview.json ("" for the main page); folder: this page's
+    folders: the folders of the site pages that have preview data ("" for the main page); folder: this page's
     folder (None for a deck viewer); deck: the viewer's deck id."""
     config = json.dumps({"here": here, "folders": sorted(folders), "folder": folder, "deck": deck, "v": VERSION},
                         ensure_ascii=False, separators=(",", ":"))
@@ -97,7 +118,8 @@ def starter(here: str, folders: list, folder: str | None = None, deck: str | Non
 (function(){
   'use strict';
   // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
-  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file.
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
   try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
   catch (e) { return; }
   var nav = document.getElementById('site-nav');
@@ -106,11 +128,11 @@ def starter(here: str, folders: list, folder: str | None = None, deck: str | Non
   cfg.root = nav.getAttribute('data-site-root') || '';
   var pending = null, loading = false;
   function wanted(t) {
-    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('[data-no-preview]');
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
   }
   function note(e) {
     if (e.type === 'pointermove') {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
     } else {
       try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
     }
@@ -163,9 +185,20 @@ def folder_of(site_path: str) -> str:
     return site_path.rsplit("/", 1)[0] if "/" in site_path else ""
 
 
+# Pages whose preview data goes into one file (data_path); preview.js has the same list.
+SHARED = ("cone", "depth", "detgrad", "dwa", "glossary", "labcopy", "linalg", "materials", "rank", "solutions", "symbols",
+          "trainer", "wiki")
+
+
 def data_path(site_path: str) -> str:
+    """The file, from the site root, that holds the data of a site page; preview.js has the same rule (dataFile()).
+    Pages whose folders differ only in their last digit share one: preview-ch.json holds ch1 to ch9, preview-ch1.json
+    ch10 to ch13, preview-midterm.json midterm and midterm1 to midterm5. The pages of SHARED have little data and share
+    preview-etc.json. One version of the site may hold 511 files; with a file of its own for each of its 45 pages the
+    site had 517 (2026-12-22), and with the decks of 2026-12-23 there were 509."""
     folder = folder_of(site_path)
-    return f"{folder}/preview.json" if folder else "preview.json"
+    name = re.sub("[0-9]$", "", folder)
+    return f"preview-{'etc' if name in SHARED else name}.json" if folder else "preview.json"
 
 
 def deck_tools():
@@ -283,7 +316,17 @@ def skipped(node: Node) -> bool:
     and slides beside a widget's title."""
     return (node.tag in SKIP_TAGS or bool(node.classes() & SKIP_CLASSES) or hidden(node) or "aria-live" in node.attrs
             or (node.tag == "dl" and bool(node.attrs.get("class")))
-            or (node.tag == "span" and node.parent is not None and "w-head" in node.parent.classes()))
+            or (node.tag == "span" and (bool(node.classes() & SKIP_SPANS)
+                                        or (node.parent is not None and "w-head" in node.parent.classes())))
+            or stands_alone(node))
+
+
+def stands_alone(node: Node) -> bool:
+    """A link after the paragraphs of its block, outside any sentence (the glossary's way to a chapter)."""
+    if node.tag != "a" or node.parent is None or node.parent.tag not in ("article", "section", "div"):
+        return False
+    beside = node.parent.children
+    return any(isinstance(c, Node) and c.tag == "p" for c in beside) and not any(isinstance(c, str) and c.strip() for c in beside)
 
 
 def script_text(text: str, sup: bool) -> str:
@@ -332,10 +375,13 @@ ENDED = re.compile("(?:[.?!:;,\u2026\u00b7\u3002][\"'\u201d\u2019)\\]]*|\\\\\\])
 
 def text_of(nodes: list) -> str:
     """The text of nodes in one line. A dot stands between blocks when the first ends no sentence (list items, cells,
-    labels)."""
-    out = ""
+    labels). A longer block that says the same as one before it is left out (the stock sentence of the questions)."""
+    out, seen = "", set()
     for block in blocks_of(nodes):
         block = re.sub(r"\s+", " ", block).strip()
+        if len(block) > 12 and block in seen:
+            continue
+        seen.add(block)
         if block:
             apart = " " if ENDED.search(out) or block.startswith("\\[") else " \u00b7 "
             out += (apart if out else "") + block
@@ -541,7 +587,9 @@ def lead_block(node: Node) -> Node | None:
 
 def section_nodes(heading: Node) -> list:
     """What follows a heading up to the next heading of the same or a higher level among its siblings; when that is
-    almost nothing (a heading inside its own header), the parent's following siblings too."""
+    almost nothing (a heading inside its own header), the parent's following siblings too. The line right after the
+    heading of a chapter of the practice questions (p.where: its questions and the manuscript) belongs to it; the
+    heads of the questions (their number and the chapter again) do not."""
     level = heading_level(heading)
     out: list = []
 
@@ -561,7 +609,70 @@ def section_nodes(heading: Node) -> list:
     if len(text_of(out)) < 40 and parent is not None and parent.parent is not None \
             and parent.tag not in ("body", "main", "section", "article", "#root", "html"):
         follow(parent)
-    return out
+    first = next((i for i, n in enumerate(out) if isinstance(n, Node)), None)
+    if first is not None and "where" in out[first].classes() and QUESTIONS.match(text_of(out[first].children)):
+        out[first] = part_of(out[first], out[first].children, {})
+    return pruned(out, lambda n: "qh" in n.classes())
+
+
+def part_of(node: Node, children: list, attrs: dict | None = None) -> Node:
+    """The node with other children (and attributes); the page's own tree stays as it is."""
+    part = Node(node.tag, node.attrs if attrs is None else attrs, node.parent)
+    part.children = children
+    return part
+
+
+def pruned(nodes: list, drop) -> list:
+    """The nodes without the ones that `drop` names, at any depth."""
+    kept = []
+    for n in nodes:
+        if isinstance(n, Node):
+            if drop(n):
+                continue
+            inner = pruned(n.children, drop)
+            if len(inner) != len(n.children) or any(a is not b for a, b in zip(inner, n.children, strict=True)):
+                n = part_of(n, inner)
+        kept.append(n)
+    return kept
+
+
+def nodes_before(nodes: list, found, closed=None) -> tuple[list, Node | None]:
+    """What stands before the first node that `found` names, and that node (None when there is none). It is not looked
+    for inside the nodes that `closed` names."""
+    kept: list = []
+    for n in nodes:
+        if isinstance(n, Node):
+            if found(n):
+                return kept, n
+            if closed is None or not closed(n):
+                inner, hit = nodes_before(n.children, found, closed)
+                if hit is not None:
+                    return [*kept, part_of(n, inner)], hit
+        kept.append(n)
+    return kept, None
+
+
+def is_code(node: Node) -> bool:
+    """A block of program code, not of what a program printed."""
+    return node.tag == "pre" and not node.classes() & OUTPUT and node.attrs.get("data-lang") != "text"
+
+
+def folded(node: Node) -> bool:
+    """A fold (a solution, say) or a box that a snippet leaves out: the code in it is not what its surroundings show."""
+    return node.tag in ("details", "aside", "nav", "table") or bool(node.classes() & SKIP_CLASSES)
+
+
+def code_lines(node: Node) -> str:
+    """The first lines of a code block without the blank ones (also a comment's), and a last line '…' when more
+    follow."""
+    def raw(n: Node) -> str:
+        return "".join(c if isinstance(c, str) else raw(c) for c in n.children)
+
+    lines = [x.expandtabs(4).rstrip() for x in raw(node).split("\n")]
+    lines = [x for x in lines if x.strip() not in ("", "#")]
+    margin = min((len(x) - len(x.lstrip()) for x in lines), default=0)
+    shown = [x[margin:] if len(x) - margin <= CODE_CHARS else x[margin:margin + CODE_CHARS].rstrip() + "…" for x in lines[:CODE_LINES]]
+    return "\n".join(shown + (["…"] if len(lines) > CODE_LINES else []))
 
 
 def caption_of(node: Node) -> str:
@@ -574,15 +685,53 @@ def caption_of(node: Node) -> str:
     return text_of(cap.children) if cap is not None else ""
 
 
+def one(node: Node, name: str) -> Node | None:
+    """The first element with this class inside node."""
+    return next((n for n in node.walk() if name in n.classes()), None)
+
+
+def named_parts(node: Node) -> tuple[str, list] | None:
+    """Heading and content of the targets that hold their name in parts of their own: a class day of the main page
+    (its date and the names of its lessons), an example of the lab list (section and name), a notebook's cell (the
+    notebook and the cell's number, as the pages count it). None for every other target."""
+    kinds = node.classes()
+    if node.tag == "li" and "day" in kinds and one(node, "day-date"):
+        date = [n for n in one(node, "day-date").elements() if n.classes() & {"md", "dow"}]
+        lessons = [text_of(n.children) for n in node.walk() if n.tag == "h3"]
+        return " \u00b7 ".join([" ".join(text_of(n.children) for n in date), *dict.fromkeys(lessons)]), \
+            pruned(node.children, lambda n: "day-date" in n.classes())
+    if "lab-item" in kinds and one(node, "lab-name"):
+        name = [n for n in (one(node, "lab-sec"), one(node, "lab-name")) if n is not None]
+        rest = []
+        for n in one(node, "lab-name").parent.elements():   # the file and how its run ended, each a piece of its own
+            if n not in name:
+                rest.append(Node("p", {}, node))
+                rest[-1].children = [n]
+        return " ".join(text_of(n.children) for n in name), rest
+    if "cell" in kinds and re.search(r"-c\d+$", node.attrs.get("id", "")):
+        above = node.parent
+        while above is not None and first_heading(above) is None:
+            above = above.parent
+        title = text_of(first_heading(above).children) if above is not None else ""
+        return f"{CELL} {node.attrs['id'].rsplit('-c', 1)[1]} \u00b7 {title}", node.children
+    return None
+
+
 def entry(node: Node, folder: str, out_dir: Path) -> dict | None:
-    """{h: heading, t: first sentences, f: first figure} of the element with an anchor; None when it has no text."""
+    """{h: heading, t: first sentences, c: first lines of code, f: first figure} of the element with an anchor; None
+    when it has none of them. d: 1 marks a target whose heading does not say what it holds (a term with its
+    definition, a question's number): its preview shows also under a link that carries the same words."""
     head: Node | None = None
     content: list
-    if heading_level(node):
+    parts_ = named_parts(node)
+    if parts_:
+        h, content = parts_
+    elif heading_level(node):
         head, content = node, section_nodes(node)
     elif node.tag == "tr":
         cells = [c for c in node.elements() if c.tag in ("td", "th")]
         head, content = (cells[0], cells[1:]) if cells else (None, node.children)
+        content = pruned(content, lambda n: n.tag == "ul" and "links" in n.classes())   # where to read on: links only
     elif node.tag == "dt" and node.parent is not None:
         sibs = node.parent.elements()
         after = sibs[sibs.index(node) + 1:]
@@ -598,6 +747,9 @@ def entry(node: Node, folder: str, out_dir: Path) -> dict | None:
             head = first_heading(kids[0]) or kids[0]
         else:
             head = first_heading(node)
+            # A heading further down names a part of the target; a number or a label may stand before the target's own.
+            if head is not None and len(text_of(nodes_before(node.children, lambda n: n is head)[0])) > LABEL:
+                head = None
         if head is None:
             strong = next((n for n in node.walk() if n.tag in ("strong", "b") and not skipped(n)), None)
             lead = text_of(node.children)
@@ -606,29 +758,25 @@ def entry(node: Node, folder: str, out_dir: Path) -> dict | None:
         if head is None:
             head = lead_block(node)
         content = node.children
-    h = re.sub(r"\s+", " ", text_of(head.children)).strip() if head is not None else ""
-    if head is not None and head is not node:
-        line = set()
-        n = head.parent
-        while n is not None:
-            line.add(id(n))
-            n = n.parent
-
-        def without(nodes: list) -> list:
-            kept = []
-            for c in nodes:
-                if c is head:
-                    continue
-                if isinstance(c, Node) and id(c) in line:
-                    clone = Node(c.tag, c.attrs, c.parent)
-                    clone.children = without(c.children)
-                    kept.append(clone)
-                else:
-                    kept.append(c)
-            return kept
-
-        content = without(content)
-    t = first_sentences(LEAD_NUMBER.sub("", text_of(content)))
+    if not parts_:
+        h = text_of(head.children) if head is not None else ""
+        # "용어" in the box and "용어집" beside it: the box repeats the start of the heading, and data-short is the heading alone
+        num = next((n for n in head.walk() if "num" in n.classes()), None) if head is not None else None
+        short = (head.attrs.get("data-short") or "") if head is not None else ""
+        if num is not None and text_of(num.children) and short.startswith(text_of(num.children)):
+            h = short
+        if head is not None and head is not node:
+            content = pruned(content, lambda n: n is head)
+    t = LEAD_NUMBER.sub("", text_of(content))
+    # A script, a cell or a question is about its code: that comes before the words that follow it. In a section the
+    # code stands in only where there are no words.
+    before, code = nodes_before(content, is_code, folded)
+    c = code_lines(code) if code is not None else ""
+    if c and node.tag != "section" and not heading_level(node) and len(text_of(before)) <= CODE_AFTER:
+        t = LEAD_NUMBER.sub("", text_of(before))
+    elif t:
+        c = ""
+    t = first_sentences(t.removeprefix(f"{h} \u00b7 ") if h else t)   # A* · A* · ...: the same name in both languages
     if node.tag == "figure":
         cap = next((n for n in node.walk() if n.tag == "figcaption"), None)
         if cap is not None:
@@ -636,58 +784,95 @@ def entry(node: Node, folder: str, out_dir: Path) -> dict | None:
     fig = first_figure([node] if node.tag in ("figure", "img") else content, folder, out_dir)
     if fig and not h and not t:
         t = first_sentences(caption_of(node))
-    if not h and not t and not fig:
+    if not (h or t or c or fig):
         return None
-    out = {}
+    out: dict = {}
     if h:
         out["h"] = parts(first_sentences(h, HEADING))
     if t:
         out["t"] = parts(t)
+    if c:
+        out["c"] = c
     if fig:
         out["f"] = fig
+    if (t or c) and (node.tag in ("tr", "dt") or NUMBERED.fullmatch(h) or (folder in TERM_PAGES and node.tag == "h3")):
+        out["d"] = 1
     return out
 
 
 # ------------------------------------------------------------------------------------------------ the site pages
-HREF = re.compile(r'\bhref="([^"]*)"')
-SOURCE_TABLE = re.compile(r"<th[^>]*>\s*(?:자료|원고)\s*</th>")   # worth a full parse (table_sources)
+def norm(text: str) -> str:
+    """preview.js norm(): only letters and digits, in lower case."""
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFC", text).lower())
 
 
-def link_targets(out_dir: Path) -> dict:
-    """{site path: set of anchors} that the links of the built pages point to (the pages and the deck viewers)."""
-    targets: dict[str, set] = {}
-    for f in sorted(out_dir.rglob("*.html")):
-        rel = f.relative_to(out_dir).as_posix()
+def link_text(node: Node) -> str:
+    """preview.js linkText(): the words of a link without the marks the kit adds."""
+    out = ""
+    for c in node.children:
+        if isinstance(c, str):
+            out += c
+        elif not c.classes() & {"snav-out", "sr"} and c.attrs.get("aria-hidden") != "true":
+            out += link_text(c)
+    return out
+
+
+def shown_links(tree: Tree) -> list[tuple[str, str]]:
+    """(address, words) of every link of a page that can have a preview: all but the ones in LINK_OFF of preview.js."""
+    found: list[tuple[str, str]] = []
+
+    def walk(node: Node, jumps: bool) -> None:
+        for c in node.elements():
+            kinds = c.classes()
+            if (c.tag in LINK_OFF_TAGS or kinds & LINK_OFF_CLASSES or c.attrs.get("role") in LINK_OFF_ROLES
+                    or "data-no-preview" in c.attrs or (c.tag == "ol" and "map" in kinds) or (jumps and "j-a" in kinds)):
+                continue
+            if c.tag == "a" and c.attrs.get("href"):
+                found.append((c.attrs["href"], link_text(c)))
+            walk(c, jumps or "dk-jumps" in kinds)
+
+    walk(tree.root, False)
+    return found
+
+
+def link_targets(links: dict) -> dict:
+    """{site path: {anchor: [the words of the links to it]}} for the links of the built pages and deck viewers. links:
+    {site path: shown_links() of that page}."""
+    targets: dict[str, dict] = {}
+    for rel, found in links.items():
         here = posixpath.dirname(rel)
-        for href in HREF.findall(f.read_text(encoding="utf-8")):
-            href = href.replace("&amp;", "&")
+        for href, words in found:
             parts_ = urlsplit(href)
             if parts_.scheme or parts_.netloc or not parts_.fragment:
                 continue
             path = rel if not parts_.path else posixpath.normpath(posixpath.join(here, unquote(parts_.path)))
             if path.endswith("/"):
                 path += "index.html"
-            targets.setdefault(path, set()).add(unquote(parts_.fragment))
+            targets.setdefault(path, {}).setdefault(unquote(parts_.fragment), []).append(words)
     return targets
 
 
-def page_data(page: dict, html: str, anchors: set, out_dir: Path) -> dict:
+def page_data(page: dict, tree: Tree, targets: dict, out_dir: Path) -> dict:
+    """The data of a page. targets: its anchors with the words of the links to them (link_targets()). An anchor
+    whose links all carry its name already gets none: preview.js shows nothing for them."""
     folder = folder_of(page["site_path"])
-    tree = parse(html)
     names = []
     for field in ("title", "label", "panel"):
         if page.get(field) and page[field] not in names:
             names.append(page[field])
     sections = {}
-    for anchor in sorted(anchors):
+    for anchor in sorted(targets):
         node = tree.ids.get(anchor)
         if node is None or NO_TARGET.match(anchor) or (not folder and DECK_CARD.match(anchor)):
             continue
         item = entry(node, folder, out_dir)
-        if item:
-            short = node.attrs.get("data-short")
-            if short:
-                item["s"] = short
+        if not item:
+            continue
+        short = node.attrs.get("data-short")
+        if short:
+            item["s"] = short
+        said = {norm(plain_of(item.get("h", ""))), norm(short or "")} - {""}   # a link without words says nothing
+        if "d" in item or any(norm(words) not in said for words in targets[anchor]):
             sections[anchor] = item
     return {"v": VERSION, "key": page["key"], "title": page["title"], "names": names, "sum": page.get("summary", ""),
             "sec": sections}
@@ -705,7 +890,7 @@ def write_json(path: Path, data: dict) -> bool:
 # ------------------------------------------------------------------------------------------------ outside addresses
 def out_key(url: str) -> str:
     """The form both sides compare an outside address in: scheme://host/path (decoded, no trailing slash) plus query."""
-    p = urlsplit(url)
+    p = urlsplit(moved.current(url))
     path = unquote(p.path)
     if len(path) > 1 and path.endswith("/"):
         path = path[:-1]
@@ -775,7 +960,8 @@ def sources_md(path: Path) -> dict:
     return out
 
 
-SOURCE_FILES = ("robotics/ch11/sources.md", "robotics/ch13/sources.md", "robotics/team/sources.md", "dwa/sources.md")
+SOURCE_FILES = ("robotics/ch11/sources.md", "robotics/ch13/sources.md", "robotics/team/sources.md", "dwa/sources.md",
+                "cone/sources.md")
 # The source tables of the pages: the first column names a source and one of these says what it is good for. The
 # midterm overview lists the manuscripts by chapter (장, 원고).
 SOURCE_COLUMN = "자료"
@@ -817,7 +1003,8 @@ def row_titles(cell: Node, labels: list, book: str) -> list:
 
 
 def table_sources(tree: Tree) -> dict:
-    """{address: {t: title, s: what it is good for}} from the source tables of a page."""
+    """{address: {t: title, s: what it is good for, n: how many sources the line stands for, from two on}} from the
+    source tables of a page."""
     out: dict[str, dict] = {}
     for table in tree.root.walk():
         if table.tag != "table":
@@ -853,12 +1040,15 @@ def table_sources(tree: Tree) -> dict:
                 item = {"t": first_sentences(title, 160)}
                 if not chapters:
                     item["s"] = first_sentences(flat_text(cells[good].children), 200)
+                    if len(links) > 1:
+                        item["n"] = len(links)
                 out.setdefault(a.attrs["href"], item)
     return out
 
 
-def outside_data(pages: dict, out_dir: Path) -> dict:
-    """outside.json: the outside addresses that the built pages link to and that we hold a title or summary for."""
+def outside_data(pages: dict, trees: dict, shown: dict) -> dict:
+    """outside.json: the outside addresses that links of the built pages lead to and that we hold a title or summary for.
+    trees: {site path: Tree} of the pages, in order; shown: {site path: shown_links()} of the pages and the viewers."""
     known: dict[str, dict] = {}
     for name in SOURCE_FILES:
         path = SP / name
@@ -879,23 +1069,17 @@ def outside_data(pages: dict, out_dir: Path) -> dict:
     for page in pages["pages"]:
         if page.get("separate") and page.get("url"):
             known[out_key(page["url"])] = {"t": page["title"], "s": page.get("summary", "")}
-    used = set()
-    for f in sorted(out_dir.rglob("*.html")):
-        html = f.read_text(encoding="utf-8")
-        if SOURCE_TABLE.search(html):
-            for url, item in table_sources(parse(html)).items():
-                known.setdefault(out_key(url), item)
-        for href in HREF.findall(html):
-            href = href.replace("&amp;", "&")
-            if href.startswith(("http://", "https://")):
-                used.add(out_key(href))
+    for tree in trees.values():
+        for url, item in table_sources(tree).items():
+            known.setdefault(out_key(url), item)
+    used = {out_key(href) for found in shown.values() for href, _ in found if href.startswith(("http://", "https://"))}
     links = {k: v for k, v in sorted(known.items()) if k in used}
     return {"v": VERSION, "links": links}
 
 
 # ------------------------------------------------------------------------------------------------ the site
 def write_site(pages: dict, joined: set, out_dir: Path = OUT) -> list:
-    """preview.js, outside.json and the preview.json of every joined page, from the pages in out_dir. Returns the
+    """preview.js, outside.json and the data of every joined page (data_path()), from the pages in out_dir. Returns the
     paths it wrote (from the site root)."""
     import nav
 
@@ -905,18 +1089,28 @@ def write_site(pages: dict, joined: set, out_dir: Path = OUT) -> list:
     if not target.exists() or target.read_text(encoding="utf-8") != module:
         target.write_text(module, encoding="utf-8", newline="\n")
         written.append("preview.js")
-    if write_json(out_dir / "outside.json", outside_data(pages, out_dir)):
+    trees, shown = {}, {}
+    for f in sorted(out_dir.rglob("*.html")):   # the pages and the deck viewers, each read once
+        rel = f.relative_to(out_dir).as_posix()
+        tree = parse(f.read_text(encoding="utf-8"))
+        shown[rel] = shown_links(tree)
+        if not rel.startswith("decks/"):
+            trees[rel] = tree
+    if write_json(out_dir / "outside.json", outside_data(pages, trees, shown)):
         written.append("outside.json")
-    targets = link_targets(out_dir)
+    targets = link_targets(shown)
+    files: dict[str, dict] = {}
     for page in pages["pages"]:
-        if page["key"] not in joined or not nav.in_site(page):
+        if page["key"] not in joined or not nav.in_site(page) or page["site_path"] not in trees:
             continue
-        html_path = out_dir / page["site_path"]
-        if not html_path.exists():
-            continue
-        data = page_data(page, html_path.read_text(encoding="utf-8"), targets.get(page["site_path"], set()), out_dir)
-        if write_json(out_dir / data_path(page["site_path"]), data):
-            written.append(data_path(page["site_path"]))
+        data = page_data(page, trees[page["site_path"]], targets.get(page["site_path"], {}), out_dir)
+        files.setdefault(data_path(page["site_path"]), {})[folder_of(page["site_path"])] = data
+    for rel, found in files.items():
+        if write_json(out_dir / rel, {"v": VERSION, "pages": found}):
+            written.append(rel)
+    for f in out_dir.glob("preview-*.json"):   # a file of an earlier division of the pages
+        if f.name not in files:
+            f.unlink()
     return written
 
 
@@ -962,7 +1156,7 @@ def deck_files(records: dict, index: dict, batches: dict) -> dict:
         item = {"b": batch_of[deck_id], "t": deck["name"], "s": deck["short"], "n": record["page_count"],
                 "d": deck["dates"], "u": deck.get("unit", "차시")}
         if record.get("text_only"):
-            item["x"] = 1
+            item["x"] = 2 if record.get("redrawn") else 1
         thumbs = record["thumbs"]
         if thumbs:
             grid = []
@@ -983,7 +1177,8 @@ def deck_files(records: dict, index: dict, batches: dict) -> dict:
             item["ss"] = [[s["page"], s["n"], s.get("topic", "")] for s in sorted(deck["sessions"], key=lambda s: s["page"])]
         summary[deck_id] = item
         fixed = record.get("fixed")
-        texts = [p["text"] for p in fixed["pages"]] if fixed else [p["text"] for p in record["pages"]]
+        # the words of the drawing where the code of a page stood in pictures: its text layer is thin
+        texts = [p["text"] for p in fixed["pages"]] if fixed else [record.get("plain", {}).get(p["n"], p["text"]) for p in record["pages"]]
         slides = []
         for n, page_text in enumerate(texts, 1):
             session = next((s for s in reversed(item.get("ss", [])) if s[0] <= n), None)
@@ -1014,6 +1209,7 @@ if __name__ == "__main__":
     pages_ = anchors.load_pages()
     key = sys.argv[1] if len(sys.argv) > 1 else pages_["site"]["main"]
     page_ = next(p for p in pages_["pages"] if p["key"] == key)
-    html_ = (OUT / page_["site_path"]).read_text(encoding="utf-8")
-    data_ = page_data(page_, html_, link_targets(OUT).get(page_["site_path"], set()), OUT)
+    shown_ = {f.relative_to(OUT).as_posix(): shown_links(parse(f.read_text(encoding="utf-8"))) for f in OUT.rglob("*.html")}
+    tree_ = parse((OUT / page_["site_path"]).read_text(encoding="utf-8"))
+    data_ = page_data(page_, tree_, link_targets(shown_).get(page_["site_path"], {}), OUT)
     print(json.dumps(data_, ensure_ascii=False, indent=1)[:6000])

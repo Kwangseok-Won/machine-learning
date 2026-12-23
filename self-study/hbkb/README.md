@@ -14,12 +14,13 @@
 | `kb_pages.json` | 223쪽의 목록(path, url, title, section, tags, 글자 수). 글은 없습니다. `web/` 없이 도는 빌드와 검사가 KB 경로를 여기서 확인합니다 | `tools/kb_pages.py` |
 | `digest/nav-a.json`, `nav-b.json`, `hw.json`, `sw.json` | 네 읽기 단계의 기록: 쪽마다 한국어 요약(`summary_ko`), 요점(`points_ko`), 용어, 의문(`doubts`), 원 출처, 그리고 읽은 범위의 표(`read`) | 단계 read:nav-a, read:nav-b, read:hw, read:sw |
 | `work/our_sections.tsv`, `work/our_terms.tsv` | 우리 페이지의 절 목록과 "한국어(English)" 쌍의 목록 | `tools/our_sections.py`, `tools/term_pairs.py` |
-| `terms.json`, `terms.md` | 용어 기준: 규칙 7개, 묶음 12개, 용어 186개, 우리 원본에서 기준과 다르게 쓴 곳 21곳 | 단계 kb:terms, check:ours, `tools/make_terms.py` |
-| `links.json`, `links.md` | 장 페이지의 「바깥 참고」 링크 97개(절 56곳)와 장별 읽기 지도 | 단계 kb:map, check:ours, `tools/build_links.py` |
+| `roadmap.json` | 용어의 참고 사이트 로보틱스 로드맵(2026-12-23): 주소와 라이선스, 우리 용어 93개를 풀어 주는 강의, 책의 장과 이어지는 강의 40개와 한 줄 소개. 손으로 고칩니다 | 클라우드 메인 세션 |
+| `terms.json`, `terms.md` | 용어 기준: 규칙 9개, 묶음 12개, 용어 187개, 우리 원본에서 기준과 다르게 쓴 곳 21곳 | 단계 kb:terms, check:ours, `tools/make_terms.py` |
+| `links.json`, `links.md` | 장 페이지의 「바깥 참고」 링크 113개(절 67곳, 페이지 15개, 2026-12-22)와 장별 읽기 지도 | 단계 kb:map, check:ours, 두 번의 site:join, `tools/build_links.py` |
 | `tools/build_links.py` | `links.json`과 `links.md`를 쓰는 스크립트. 단계 check:ours가 임시 폴더에서 쓰던 것에 단계 site:join의 고침(ch4#s17의 까닭)을 넣어 2026-12-10에 옮겼습니다. 같은 `made` 값을 주면 두 파일이 바이트까지 같게 나옵니다 | 주 세션 |
 | `sources.md` | 출처 기록: KB가 무엇이고 누가 꾸리는지, 저장소와 라이선스, 받고 읽은 방법, 읽지 못한 것 | 단계 kb:page |
 | `page/build.py` | 페이지 빌드(표준 라이브러리만). `midterm/build.py`의 머리, 스타일, 스크립트를 가져다 씁니다 | 단계 kb:page |
-| `page/content/*.html` | 페이지의 글 다섯 절(intro, terms, map, all, method) | 단계 kb:page |
+| `page/content/*.html` | 페이지의 글 여섯 절(intro, terms, map, roadmap, all, method) | 단계 kb:page |
 | `page/content/lines.json` | 「HB 글 모두 보기」의 한 줄 요약 가운데 바꾼 23쪽(용어 기준의 한국어, 받은 쪽의 사실, 문장에 남은 마크다운 기호) | 단계 kb:page |
 | `page/test_page.py` | 만든 페이지를 데이터와 따로 견주는 검사 | 단계 kb:page |
 | `out/hbkb.html` | 만든 페이지(완결된 HTML 한 파일). 단계 site:join이 사이트에 넣을 원본입니다 | `page/build.py` |
@@ -50,7 +51,7 @@ node ../../robotics/ch4/page/check_page.js ../out/hbkb.html <빈 임시 폴더> 
 
 - 금지한 글자와 구문: 줄표, 느낌표, 이모지, 부정으로 대조하는 구문(목록은 `site/see_also.py`의 `copy_problems`에 있습니다)
 - 페이지 글의 문장이 합니다체로 끝나지 않을 때(괄호와 낫표 안은 따로 나누지 않습니다)
-- 우리가 쓴 글(`content/`, 한 줄 요약, 머리말, 꼬리말)에 용어 기준과 다른 한국어가 있을 때: `terms.json`의 「다른 말」, 코스트맵, 외부 파라미터, 전역 계획기, 컨트롤러(마이크로컨트롤러는 그대로 둡니다). `terms.json`과 `links.json`에서 온 글은 금지 글자와 합니다체만 봅니다
+- 우리가 쓴 글(`content/`, 한 줄 요약, 머리말, 꼬리말)에 용어 기준과 다른 한국어가 있을 때: `terms.json`의 「다른 말」, `build.py`의 `EXTRA_VARIANTS`(코스트맵, 좌표계 나무, 경계 상자, 외부 매개변수 등), 컨트롤러(마이크로컨트롤러는 그대로 둡니다). `terms.json`과 `links.json`에서 온 글은 금지 글자와 합니다체만 봅니다
 - KB 경로가 `kb_pages.json`에 없을 때, 우리 절이 `site/anchors.json`에 없거나 그 페이지가 사이트에 들어가지 않았을 때
 - 채우지 못한 표시 `{{...}}`, 겹치는 id, 같은 페이지 링크의 대상이 없을 때, 바깥 링크에 `target="_blank"`와 `rel="noopener"`가 없을 때, 700 KB를 넘을 때
 

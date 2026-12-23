@@ -1,6 +1,6 @@
 # robo-cleaner: 책상 정리 로봇팔
 
-**초안입니다.** 2026-11-30에 학습자의 프로젝트 구상을 바탕으로 Claude가 썼고, 2026-12-01에 학습자의 두 결정(ROS 2를 쓴다, 플랫폼은 MuJoCo Menagerie의 SO-101이다)에 맞춰 고쳤습니다. 같은 날 오후에 ROS 2의 처음 세 걸음을 수업의 컨테이너에서 돌려 보고 그 결과를 더했습니다. 팀프로젝트 1일차부터 5일차까지의 산출물을 이 프로젝트(robo-cleaner)에 맞춰 미리 써 둔 것입니다. 팀이 읽으며 고칩니다. 밑줄(____)은 팀만 아는 내용이라 비워 둔 자리입니다.
+**초안입니다.** 2026-11-30에 학습자의 프로젝트 구상을 바탕으로 AI 도구가 썼고, 2026-12-01에 학습자의 두 결정(ROS 2를 쓴다, 플랫폼은 MuJoCo Menagerie의 SO-101이다)에 맞춰 고쳤습니다. 같은 날 오후에 ROS 2의 처음 세 걸음을 수업의 컨테이너에서 돌려 보고 그 결과를 더했습니다. 팀프로젝트 1일차부터 5일차까지의 산출물을 이 프로젝트(robo-cleaner)에 맞춰 미리 써 둔 것입니다. 팀이 읽으며 고칩니다. 밑줄(____)은 팀만 아는 내용이라 비워 둔 자리입니다.
 
 ## 무엇을 만드나
 
@@ -96,7 +96,7 @@ uv run python -m mujoco.viewer --mjcf=scenes/desk_v0.xml
 
 ## 컨테이너에서(ROS 2)
 
-수업의 ROS 2 컨테이너에서 하는 일입니다. 이 PC의 Docker는 WSL 안에 있으므로 WSL의 셸에서 칩니다. 첫 줄은 저장소 맨 위에서, 나머지는 컨테이너 안에서 칩니다. 이미지 `python-book-ros:lyrical-sys`를 만드는 법과 `--network none`의 뜻은 [docs/env.md](docs/env.md)에 있습니다.
+수업의 ROS 2 컨테이너에서 하는 일입니다. 개발 PC의 Docker는 WSL 안에 있으므로 WSL의 셸에서 칩니다. 첫 줄은 저장소 맨 위에서, 나머지는 컨테이너 안에서 칩니다. 이미지 `python-book-ros:lyrical-sys`를 만드는 법과 `--network none`의 뜻은 [docs/env.md](docs/env.md)에 있습니다.
 
 ```bash
 docker run -it --rm --network none -v "${PWD}:/src" -w /src python-book-ros:lyrical-sys

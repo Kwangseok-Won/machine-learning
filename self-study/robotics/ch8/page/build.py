@@ -75,7 +75,7 @@ FIG_CAPTIONS = {
     "ekf_paths.png": "100초 주행의 참 경로, 오도메트리만 쓴 경로, EKF 경로입니다. MuJoCo 4.0.1의 그림이라 교안 그림과 경로가 조금 다릅니다.",
     "ekf_consistency.png": "x, y, 방향의 EKF 오차와 필터가 말한 ±2σ 띠입니다. MuJoCo 4.0.1의 그림입니다.",
 }
-FIG_SUFFIX = " 영문판을 이 컴퓨터에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
+FIG_SUFFIX = " 영문판을 학습자 PC에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다."
 # a sentence shown under the output label of these files
 OUT_NOTE = {
     "b09_q_effect.py": "강의실 서버는 이 파일을 실험 장면으로 보여 줘서 서버 출력이 없습니다. 숫자는 원고와 교안 24쪽의 표와 같습니다.",
@@ -101,7 +101,7 @@ SKIP_H3_ZERO = ("영어 이름 대응표",)
 # Text of the notes that speaks about the notes themselves; the page says it in its own words (exact replacements)
 REPLACE = [
     (" 같은 목록이 `STATE.md`의 \"교안과 다른 곳\"에도 있습니다.", ""),
-    ("이 PC(RENV)의 출력", "이 PC의 출력"),
+    ("학습자 PC(RENV)의 출력", "학습자 PC의 출력"),
     ("이 노트의 ", "이 페이지의 "),
     ("스크래치의 MuJoCo 3.17.0 환경으로", "따로 만든 MuJoCo 3.17.0 환경으로"),
 ]
@@ -546,7 +546,7 @@ def notes_html(page: Page) -> str:
         sys.exit(f"build.py: section 0 subsections to skip not found: {SKIP_H3_ZERO}")
     zbody = [ln for h, ls in zsubs[1:] if not h.startswith(SKIP_H3_ZERO) for ln in ["### " + h, *ls]]
     out.append(simple_section(page, "before", "읽기 전에", "0", "읽기 전에: 숫자 차이, 고쳐 읽을 곳, 기호, 쪽수", zbody,
-                              "이 PC와 강의실 서버, 교안의 숫자가 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 두 교안의 차이, 이 페이지가 쓰는 기호입니다."))
+                              "학습자 PC와 강의실 서버, 교안의 숫자가 다른 곳, 교안과 원고에서 고쳐 읽을 곳, 두 교안의 차이, 이 페이지가 쓰는 기호입니다."))
     for h, body in parts:
         if h and re.match(r"\d+차시:", h):
             out.append(session_section(page, h, body, used_widgets))

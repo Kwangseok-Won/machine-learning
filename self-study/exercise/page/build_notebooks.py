@@ -5,15 +5,22 @@ python build_notebooks.py           write out/notebooks.html (overview) and out/
                                     the saved pictures out/nb-img/*.png and out/<key>.files.json (each page's pictures)
 python build_notebooks.py --check   build in memory and run the checks only
 python build_notebooks.py --needs   print what each notebook needs (files, input(), network), for env/README.md
+    --from-pages                    with any of these: take the notebooks from the pages in out/ and not from the
+                                    repository. For a machine without the learner's working tree (GitHub's copy is
+                                    older: six notebooks are missing and three differ). Every cell and output is taken
+                                    over as it stands there; the frame around them, the style, the scripts and the
+                                    overview are made again. same_cells.py proves that no cell changed.
 
 Reads, all read-only: SP/exercise/inventory.json and map.json; SP/exercise/runs/notebooks/kernel.json (the kernel run
-of env/run_notebooks.py); the notebooks and the data files that inventory.json names, from C:/opt/sesac/exercise (the
-members folder and .env are never opened); SP/midterm/build.py (style, links) and SP/robotics/course-index/gen_data.py
-(the private-name check); the page sources in nb/ (kernel.py, worker.js, pure.js, runner.js, nb.css). Stdlib only.
+of env/run_notebooks.py) and browser.json (the browser run, record_browser.py); the notebooks and the data files that
+inventory.json names, from C:/opt/sesac/exercise (the members folder and .env are never opened); SP/midterm/build.py
+(style, links) and SP/robotics/course-index/gen_data.py (the private-name check); the page sources in nb/ (kernel.py,
+worker.js, pure.js, runner.js, nb.css). Stdlib only.
 
 What a page shows of a notebook: every cell in order; markdown rendered (no formulas occur, so no MathJax), code
 highlighted, the saved outputs (text, tables, pictures as files beside the page, errors) with their execution counts,
-long outputs folded. Cell metadata is never shown. Personal data is masked in every cell and output (scrub()).
+long outputs folded. Cell metadata is never shown. Personal data is masked in every cell and output (scrub()), and so
+are the lines of Programmers problem statements in the learner's docstrings (cut_statements()).
 """
 
 from __future__ import annotations
@@ -21,6 +28,7 @@ from __future__ import annotations
 import ast
 import base64
 import builtins
+import hashlib
 import html
 import importlib.util
 import io
@@ -42,13 +50,22 @@ EX = Path("C:/opt/sesac/exercise")
 OUT = HERE / "out"
 SRC = HERE / "nb"
 IMG = "nb-img"
-MAX_BYTES = 420 * 1024
+MAX_BYTES = 440 * 1024  # our own budget for one page; notebooks2 is the largest
 MADE = "2026-12-15"
+REVISED = "2026-12-22"
 # The browser runner: Pyodide 314.0.8 (2026-11-13) from jsDelivr, pinned. Its lock (pyodide-lock.json of that
 # release, read on 2026-12-15) has these versions; check_notebooks.js checks the Python version in the browser.
 PYODIDE = {"url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "version": "314.0.8", "python": "3.14.2",
            "numpy": "2.4.6", "pandas": "3.0.2", "matplotlib": "3.10.8", "ipython": "9.12.0"}
+# What a run downloads (compressed, measured on 2026-12-22): Pyodide 6.2 MB and IPython with its packages 2.5 MB at the
+# first run; NumPy 2.9 MB, pandas 4.7 MB and Matplotlib 9.9 MB more where a notebook imports them.
+FIRST_LOAD = "약 9MB"
+MORE_LOAD = "3~18MB"
 EDITOR = "../editor.js"  # the site's code editor (Codex's CodeMirror bundle), loaded on the first 「고치기」
+# Run by hand with Playwright's builds, cell by cell against the Chromium run (STATE.md, "검사 (ex:check)").
+OTHER_ENGINES = ("Firefox 155와 WebKit 26.6(Safari가 쓰는 엔진의 리눅스판)에서도 2026-12-22에 오래 걸리는 9월 22일의 노트북을 뺀 "
+                 "46개를 끝까지 돌려 보았습니다. 실행할 때마다 바뀌는 값 말고는 셀마다 Chromium에서와 같은 결과가 나왔습니다. "
+                 "휴대전화의 브라우저에서는 돌려 보지 못했습니다.")
 
 
 def _load(name: str, path: Path):
@@ -95,20 +112,32 @@ REPO_PATH = re.compile(r"[A-Za-z]:(\\\\|\\|/)opt\1sesac\1exercise(?![\w-])", re.
 USER_DIR = re.compile(r"[A-Za-z]:(\\\\|\\|/)users\1[^\\/\s'\"<>]+", re.IGNORECASE)
 COMPARE_KO = {"same": "다시 돌려도 같음", "numbers differ": "다시 돌리면 숫자만 다름", "differs": "다시 돌리면 출력이 다름",
               "not run before": "저장된 출력 없음", "skipped": "네트워크를 써서 다시 돌리지 않음"}
-REASONS_KO = {
-    "error_format": "오류를 적는 방식의 차이(앞선 조사는 traceback 끝 줄을, 커널 기록은 오류 이름과 메시지를 남김)",
-    "ipython_magic": "IPython 명령(%timeit)을 커널이 실제로 돌림",
-    "matplotlib_inline": "커널은 학습자처럼 그림을 셀 아래에 그림(앞선 조사는 경고만 남김)",
-    "kernel_argv": "sys.argv가 Jupyter 커널의 실행 인자임(학습자의 실행과 같은 종류)",
-    "ipython_namespace": "globals()에 IPython이 만든 이름(In, Out, _ih 등)이 들어 있음",
-    "copy_path": "작업 폴더가 사본의 경로임",
-    "help_text": "IPython이 open을 자기 함수로 바꿔서 help(open)의 첫 줄이 다름(학습자의 출력과 같음)",
-    "kernel_stack": "inspect.stack()의 깊이가 커널에서 더 깊어 들여쓰기가 다름(학습자의 출력과 같음)",
-    "hash_or_clock": "실행할 때마다 바뀌는 값(문자열의 hash, 집합의 순서, 시각, 난수)",
-    "ipython_compile": "IPython은 셀의 문장을 하나씩 컴파일해서 같은 상수가 다른 객체가 됨(id와 is가 학습자의 출력과 같음)",
-    "pandas_version": "pandas 3.0.6이 넓은 표를 학습자의 출력처럼 줄을 나눠 보임(앞선 조사는 pandas 2.3.3)",
-    "ipython_display": "마지막 식의 값을 IPython의 예쁜 출력(pretty printer)으로 보임(학습자의 출력과 같음)",
-    "other": "분류하지 못함",
+# Why the rerun of a cell differs from its saved output, where a reader needs to be told: (stem of the notebook, number of
+# the cell). The runs' own records keep another kind of reason (env/run_notebooks.py: why two of our reruns differ).
+CELL_REASONS = {
+    ("2026-09-08", 23): "id()의 값은 실행할 때마다 다름",
+    ("2026-09-14", 18): "globals()에 든 실행 기록과 메모리 주소가 실행할 때마다 다름",
+    ("2026-09-23", 6): "작업 폴더의 경로와 파일 목록이 다름",
+    ("2026-09-23", 9): "작업 폴더의 경로와 파일 목록이 다름",
+    ("2026-09-23", 10): "Jupyter 커널이 받는 실행 인자가 실행 환경마다 다름",
+    ("2026-09-23", 11): "Jupyter 커널이 받는 실행 인자가 실행 환경마다 다름",
+    ("2026-09-23", 19): "지금 코드는 from profile과 from pstats 두 줄이 끝나지 않아 SyntaxError로 멈춤. 저장된 출력은 코드를 고치기 전의 것",
+    ("2026-09-30", 3): "셋째 표는 난수라서 실행할 때마다 다름",
+    ("2026-10-06", 17): "위에서 정의한 vector_sum()이 인자를 받지 않아 TypeError로 멈춤. 저장된 출력은 그 함수를 고치기 전의 것",
+    ("4-mutables", 1): "%timeit이 재는 시간은 실행할 때마다 다름",
+    ("py-practice-03-function", 13): "저장된 뒤에 위 셀이 바뀌어 지금은 둘째 assert에서 멈춤",
+}
+VARYING = "실행할 때마다 바뀌는 값(문자열의 hash, 집합의 순서, 시각, 난수)"
+# Why a cell gives another output in the browser than in the kernel (browser.json; the runner says it under the result).
+WHY_KO = {
+    "bits32": "브라우저의 Python은 32비트(WebAssembly)라서 id(), hash(), sys.getsizeof()의 값과 정수 배열의 dtype 표시가 다릅니다.",
+    "docs": f"help()가 찍는 글은 Python의 판과 설치된 자리에 따라 다릅니다. 브라우저는 Python {PYODIDE['python']}입니다.",
+    "stack": "호출의 깊이(inspect.stack())가 Jupyter 커널과 달라서 들여쓰기가 다릅니다.",
+    "zlib": "압축 라이브러리(zlib)의 판이 달라서 압축된 바이트가 다릅니다.",
+    "argv": "실행 인자(sys.argv)가 Jupyter 커널의 것과 다릅니다.",
+    "path": "작업 폴더가 브라우저 안의 사본이라서 경로가 다르고, 파일 목록에는 노트북이 쓰는 파일만 나옵니다.",
+    "names": "브라우저의 커널이 만든 이름과 함수(input)가 보입니다.",
+    "each_run": "실행할 때마다 바뀌는 값(시각, 걸린 시간, 난수, 문자열의 hash, 집합의 순서)입니다.",
 }
 # Paths that must never reach a page, in any case and with any slash (test_notebooks.py checks the same).
 PATH_LEAKS = {
@@ -132,33 +161,86 @@ class Problems:
 
 
 PROBLEMS = Problems()
-MASKS: dict[str, int] = {"repo_path": 0, "user_dir": 0, "email": 0, "invite": 0, "name": 0}
-
 
 # ------------------------------------------------------------------------------------------------ privacy
+# Digest of a private name in Latin letters.
+LATIN_NAMES_SHA256 = {"30b1748b3bf2aee6e5cd59c220f6f14b1f8161f6490e110c4728020ce9296bf1"}
+LATIN_WORD = re.compile(r"[A-Za-z]{4,20}")
+# The first 16 digits of the SHA-256 of docstring lines that quote a Programmers problem (without ':param x:' or
+# ':return:'). Only digests, so that this file does not carry the statements either.
+STATEMENTS_SHA256 = {
+    "c48a0c8794c4faa1",  # 2026-09-16#4
+    "9a0cd3c16e87e2ed",  # 2026-09-16#6
+    "290b8199ed639795",  # 2026-09-16#6
+    "3d22b04afeb1852c",  # 2026-09-16#6
+    "aa65a3f20a9a9ff6",  # 2026-09-16#6
+    "0587914f3006aa72",  # 2026-09-16#6
+    "1c3a75be02cf575a",  # 2026-09-16#6
+    "c3fe69a75a081529",  # 2026-09-16#7
+    "849fbb433df98292",  # 2026-09-16#7
+    "03ed98a4341e1974",  # 2026-09-16#7
+    "5acc2b4823abdd5a",  # 2026-09-16#8
+    "a0d8ecad2f8ccf97",  # 2026-09-16#8
+    "17afde29f4fcc9de",  # 2026-09-16#8
+    "f0edc9b975bb61c6",  # 2026-09-16#8
+    "991c036fd39ac179",  # 2026-09-18#2
+    "8e29bbc52919693f",  # 2026-09-18#2
+    "e4cd1b46ed8101a7",  # 2026-09-18#2
+    "4e5013f7d15339e7",  # 2026-10-06#19
+}
+DOC_LINE = re.compile(r"^(\s*(?::(?:param \w+|return):)?\s*)(.*?)\s*$")
+MARKS = {"repo_path": "<저장소>", "user_dir": "<사용자 폴더>", "email": G.REDACTED["email"], "invite": G.REDACTED["invite"],
+         "name": G.REDACTED["name"], "statement": "(문제 글 생략)"}
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def mask_names(text: str) -> str:
+    """The text without the names of LATIN_NAMES_SHA256. Also used on HTML: no tag or class has such a name."""
+    return LATIN_WORD.sub(lambda m: MARKS["name"] if digest(m.group(0).lower()) in LATIN_NAMES_SHA256 else m.group(0),
+                          text)
+
+
 def scrub(text: str) -> str:
     """The text without personal data: the repository's path becomes <저장소>, a user's folder <사용자 폴더>,
     e-mail addresses other than the made-up examples, chat invitations and the names of SP/robotics/course-index/
-    gen_data.py PRIVATE_NAMES_SHA256 become the site's markers (gen_data.REDACTED). Counted in MASKS."""
-    text, n = REPO_PATH.subn("<저장소>", text)
-    MASKS["repo_path"] += n
-    text, n = USER_DIR.subn("<사용자 폴더>", text)
-    MASKS["user_dir"] += n
+    gen_data.py PRIVATE_NAMES_SHA256 and of LATIN_NAMES_SHA256 become the site's markers (gen_data.REDACTED)."""
+    text = REPO_PATH.sub(MARKS["repo_path"], text)
+    text = USER_DIR.sub(MARKS["user_dir"], text)
+    text = G.EMAIL.sub(lambda m: m.group(0) if m.group(0) in ALLOWED_EMAILS else MARKS["email"], text)
+    text = G.INVITE.sub(MARKS["invite"], text)
+    for at in reversed(G.private_names(text)):
+        text = text[:at] + MARKS["name"] + text[at + G.PRIVATE_NAME_LENGTH:]
+    return mask_names(text)
 
-    def mail(m: re.Match) -> str:
-        if m.group(0) in ALLOWED_EMAILS:
-            return m.group(0)
-        MASKS["email"] += 1
-        return G.REDACTED["email"]
 
-    text = G.EMAIL.sub(mail, text)
-    text, n = G.INVITE.subn(G.REDACTED["invite"], text)
-    MASKS["invite"] += n
-    starts = G.private_names(text)
-    for at in reversed(starts):
-        text = text[:at] + G.REDACTED["name"] + text[at + G.PRIVATE_NAME_LENGTH:]
-    MASKS["name"] += len(starts)
-    return text
+def cut_statements(code: str) -> str:
+    """A code cell without the lines of a Programmers problem statement (STATEMENTS_SHA256): their text becomes
+    (문제 글 생략), once for lines that follow each other. ':param x:' and the learner's own words stay."""
+    out: list[str] = []
+    for line in code.split("\n"):
+        m = DOC_LINE.match(line)
+        if m.group(2) and digest(m.group(2))[:16] in STATEMENTS_SHA256:
+            line = m.group(1) + MARKS["statement"]
+            if out and out[-1].endswith(MARKS["statement"]) and line.strip() == MARKS["statement"]:
+                continue
+        out.append(line)
+    return "\n".join(out)
+
+
+def statement_suspects(code: str) -> list[str]:
+    """Docstring lines of a cell with a Programmers address that are long enough to be a sentence of its statement."""
+    if "programmers.co.kr" not in code:
+        return []
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    docs = [ast.get_docstring(n) or "" for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Module))]
+    return [line.strip() for doc in docs for line in doc.split("\n") if not line.lstrip().startswith("http")
+            and len(re.findall(r"[가-힣]", line.replace(MARKS["statement"], ""))) > 12]
 
 
 # ------------------------------------------------------------------------------------------------ Markdown
@@ -222,6 +304,7 @@ def md_inline(text: str) -> str:
         label, url = m.group(1), m.group(2)
         if not re.match(r"https?://", url):
             return m.group(0)
+        label = URL.sub(lambda u: hold(esc(u.group(0))), label)  # an address as the label is text, not a second link
         return hold(f'<a {ext_attrs(url)}>') + label + hold("</a>")
 
     s = re.sub(r"\[([^\[\]]+)\]\(\s*<?(\S+?)>?(?:\s+\"[^\"]*\")?\s*\)", link, s)
@@ -673,6 +756,13 @@ class Picture:
         self.width, self.height = png_size(data)
 
 
+def built_outputs(cell: dict, pictures: list) -> str:
+    """The outputs of a cell read back from a built page, with its pictures from out/nb-img/ (--from-pages)."""
+    found = re.finditer(r'<img src="' + IMG + r'/([^"]+)"[^>]* alt="([^"]*)"', cell["html"])
+    pictures += [Picture(m.group(1), (OUT / IMG / m.group(1)).read_bytes(), html.unescape(m.group(2))) for m in found]
+    return mask_names(cell["html"])
+
+
 def render_outputs(nb: dict, cell: dict, idx: int, pictures: list) -> str:
     """The saved outputs of a code cell, as Jupyter shows them; consecutive streams of one name are merged."""
     merged: list[dict] = []
@@ -721,12 +811,54 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_bytes().decode("utf-8").removeprefix("\ufeff"))
 
 
+CODE_CELL = re.compile(
+    r'<div class="cell code" id="[^"]*-c(\d+)"[^>]*><div class="cin"><span class="pr">In \[([^\]]*)\]:</span>'
+    r'<pre class="nbcode">(.*?)</pre></div>(?:<p class="ktag[^"]*">.*?</p>)?(?:<div class="couts">(.*)</div>)?</div>',
+    re.DOTALL)
+TEXT_CELL = re.compile(r'<div class="cell md"><div class="mdb">(.*)</div></div>', re.DOTALL)
+
+
+def built_notebooks() -> tuple[dict, dict]:
+    """The notebooks as the pages in out/ show them, and the runner's files (--from-pages). A cell keeps its rendered
+    text or outputs in "html"; a code cell's source is read back from its coloured HTML."""
+    notebooks, files = {}, {}
+    for _key, fname, *_ in PAGES[1:]:
+        page = (OUT / fname).read_bytes().decode("utf-8")
+        for m in re.finditer(r'<section class="nb" data-nb="([^"]+)">(.*?)\n</section>', page, re.DOTALL):
+            cells = []
+            for i, part in enumerate(m.group(2).split('\n<div class="cell ')[1:]):
+                markup = '<div class="cell ' + part
+                text, code = TEXT_CELL.fullmatch(markup), CODE_CELL.fullmatch(markup)
+                if text:
+                    raw = text.group(1).startswith('<pre class="raw">')
+                    cells.append({"cell_type": "raw" if raw else "markdown", "source": "", "html": text.group(1)})
+                elif code and int(code.group(1)) == i:
+                    count = code.group(2).strip()
+                    cells.append({"cell_type": "code", "source": _plain(code.group(3).removeprefix("\n")),
+                                  "execution_count": int(count) if count else None, "html": code.group(4) or ""})
+                else:
+                    raise SystemExit(f"build_notebooks.py: {fname}: cell {i} of {m.group(1)} cannot be read back")
+            notebooks[m.group(1)] = {"cells": cells}
+        config = re.search(r'<script type="application/json" id="nb-config">(.*?)</script>', page, re.DOTALL)
+        files = json.loads(config.group(1))["files"]
+    return notebooks, files
+
+
+def is_stdlib(path: str) -> bool:
+    """src/copy.py has the name of a standard module. The notebooks import the standard one, because src is the last
+    folder on sys.path, so the runner does not need the file."""
+    return path.endswith(".py") and Path(path).stem in sys.stdlib_module_names
+
+
 class Data:
-    def __init__(self):
+    def __init__(self, from_pages: bool = False):
         self.inventory = read_json(EXD / "inventory.json")
         self.map = read_json(EXD / "map.json")
         self.kernel = read_json(EXD / "runs" / "notebooks" / "kernel.json")
+        browser = EXD / "runs" / "notebooks" / "browser.json"  # missing before the first record_browser.py
+        self.browser = read_json(browser) if browser.exists() else {"notebooks": {}}
         self.targets = MB.Targets()
+        self.built, self.built_files = built_notebooks() if from_pages else ({}, {})
         rels = [f["path"] for f in self.inventory["files"] if f["path"].endswith(".ipynb")]
         self.notebooks = [self.load(rel) for rel in rels]
         dated = sorted((n for n in self.notebooks if n["date"]), key=lambda n: n["stem"])
@@ -734,7 +866,7 @@ class Data:
         self.notebooks = dated + undated
         for n in self.notebooks:
             n["page"] = self.page_of(n)
-        self.files = self.runner_files()
+        self.files = {p: v for p, v in self.built_files.items() if not is_stdlib(p)} if from_pages else self.runner_files()
 
     def page_of(self, n: dict) -> str:
         for key, _f, which, _s, _t in PAGES[1:]:
@@ -746,7 +878,7 @@ class Data:
 
     def load(self, rel: str) -> dict:
         stem = Path(rel).stem
-        nb = read_json(EX / rel)
+        nb = self.built[stem] if self.built else read_json(EX / rel)
         m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?:-(\w+))?", stem)
         day = date.fromisoformat(m.group(1)) if m else None
         info = self.map["notebooks"].get(stem, {})
@@ -768,7 +900,8 @@ class Data:
         if not kern:
             raise SystemExit(f"build_notebooks.py: {stem} is not in runs/notebooks/kernel.json")
         return {"stem": stem, "rel": rel, "nb": nb, "date": m.group(1) if m else None, "day": day, "label": label,
-                "topic": topic, "problems": problems, "kernel": kern, "anchor": "nb-" + stem}
+                "topic": topic, "problems": problems, "kernel": kern, "anchor": "nb-" + stem,
+                "browser": self.browser["notebooks"].get(stem, {"compare": {}, "cells": {}, "seconds": 0})}
 
     def runner_files(self) -> dict:
         """The files a notebook may open, for the runner's copy, as base64 of their bytes (docs/new-file.txt is
@@ -785,7 +918,8 @@ class Data:
             p = f["path"]
             if Path(p).name in (".env", "owm_test.py") or "members" in Path(p).parts:
                 continue
-            module = p.startswith("src/") and p.endswith(".py") and Path(p).stem in imported and "/" not in p[4:]
+            module = (p.startswith("src/") and p.endswith(".py") and Path(p).stem in imported and "/" not in p[4:]
+                      and not is_stdlib(p))
             data = (p.startswith(("docs/", "src/")) and f["kind"] == "data")
             if module or data:
                 raw = (EX / p).read_bytes()
@@ -813,8 +947,8 @@ def needs_of(n: dict) -> dict:
             "argv": [i for i, s in code if "sys.argv" in s or "argparse" in s],
             "cwd": [i for i, s in code if re.search(r"getcwd|listdir|glob\(|walk\(", s)],
             "help": [i for i, s in code if re.search(r"\bhelp\(", s)],
-            "pictures": sum(1 for c in n["nb"]["cells"] for o in c.get("outputs", [])
-                            if "image/png" in o.get("data", {})),
+            "pictures": sum(1 for c in n["nb"]["cells"] for o in c.get("outputs", []) if "image/png" in o.get("data", {}))
+            + sum(c.get("html", "").count("<img ") for c in n["nb"]["cells"] if c["cell_type"] == "code"),
             "slow": n["kernel"]["seconds"] > 60}
 
 
@@ -838,8 +972,13 @@ def tags_html(n: dict, needs: dict) -> str:
     if needs["network"]:
         out += '<span class="tag warn">네트워크 셀</span>'
     if needs["slow"]:
-        out += f'<span class="tag warn">오래 걸림 (커널에서 {round(n["kernel"]["seconds"])}초)</span>'
+        out += f'<span class="tag warn">오래 걸림 ({esc(slow_text(n))})</span>'
     return out
+
+
+def slow_text(n: dict) -> str:
+    minutes = round(n["browser"]["seconds"] / 60)
+    return f"커널에서 {round(n['kernel']['seconds'])}초" + (f", 브라우저에서 약 {minutes}분" if minutes else "")
 
 
 def problem_links(n: dict) -> str:
@@ -859,11 +998,12 @@ def render_notebook(n: dict, pictures: list) -> tuple[str, dict]:
     needs = needs_of(n)
     md_count = sum(1 for c in cells if c["cell_type"] == "markdown")
     code_count = sum(1 for c in cells if c["cell_type"] == "code")
-    counts = kern["compare"]
+    same, web = kern["compare"]["same"], n["browser"]["compare"].get("same")
+    again = f"{same}개" + (f"(브라우저에서는 {web}개)" if web is not None else "")
     head = (f'<section class="nb" data-nb="{att(n["stem"])}">'
             f'<h2 id="{n["anchor"]}"><span class="num">{esc(n["label"])}</span>{esc(n["topic"] or n["stem"])}</h2>'
             f'<p class="nbmeta"><code>{esc(n["rel"])}</code> · 셀 {len(cells)}개 (마크다운 {md_count}, 코드 {code_count})'
-            f' · 다시 돌려도 저장된 출력과 같은 코드 셀 {counts["same"]}개</p>'
+            f" · 다시 돌려도 저장된 출력과 같은 코드 셀 {again}</p>"
             f'<p class="nbmeta">{tags_html(n, needs)}</p>' + problem_links(n)
             + '<div class="nbrun" hidden><button type="button" data-act="all">처음부터 모두 실행</button>'
               '<button type="button" data-act="prepare">실행 준비</button>'
@@ -873,13 +1013,15 @@ def render_notebook(n: dict, pictures: list) -> tuple[str, dict]:
     body = [head]
     for idx, c in enumerate(cells):
         src = "".join(c["source"]).replace("\r\n", "\n")
-        if c["cell_type"] == "markdown":
-            body.append(f'<div class="cell md"><div class="mdb">{render_md(src)}</div></div>')
-            continue
         if c["cell_type"] != "code":
-            body.append(f'<div class="cell md"><div class="mdb">{pre_block(scrub(src), "raw")}</div></div>')
+            inner = (mask_names(c["html"]) if "html" in c else render_md(src) if c["cell_type"] == "markdown"
+                     else pre_block(scrub(src), "raw"))
+            body.append(f'<div class="cell md"><div class="mdb">{inner}</div></div>')
             continue
-        code = scrub(src)
+        code = cut_statements(scrub(src))
+        for line in statement_suspects(code):
+            PROBLEMS.add(f"{n['stem']} cell {idx}: a docstring line may quote a Programmers statement: {line[:40]!r}. "
+                         f"Add its digest to STATEMENTS_SHA256: {digest(DOC_LINE.match(line).group(2))[:16]}")
         count = c.get("execution_count")
         attrs = f' id="{n["anchor"]}-c{idx}"'
         if uses_input(code):
@@ -887,21 +1029,32 @@ def render_notebook(n: dict, pictures: list) -> tuple[str, dict]:
             attrs += f" data-answers='{att(json.dumps(fed, ensure_ascii=False))}'"
         if skip_reason(code):
             attrs += ' data-skip="network"'
+        why_web = n["browser"]["cells"].get(str(idx), {}).get("why")
+        if why_web:
+            attrs += f' data-why="{why_web}"'
         lead = "\n" if code.startswith("\n") else ""
         cell_html = [(f'<div class="cell code"{attrs}><div class="cin"><span class="pr">In [{count if count else " "}]:'
                       f'</span><pre class="nbcode">{lead}{highlight(code, f"{n["stem"]}#{idx}")}</pre></div>')]
         k = kern["cells"].get(str(idx), {})
         if k and k["compare"] != "same":
-            why = f" ({REASONS_KO[k['why']]})" if k.get("why") and k["compare"] != "not run before" else ""
+            reason = CELL_REASONS.get((n["stem"], idx)) or (VARYING if k.get("why") == "hash_or_clock" else "")
+            why = f" ({reason})" if reason and k["compare"] != "not run before" else ""
             cls = "ktag diff" if k["compare"] in ("differs", "numbers differ") else "ktag"
             cell_html.append(f'<p class="{cls}">{COMPARE_KO[k["compare"]]}{esc(why)}</p>')
-        outs = render_outputs(n, c, idx, pictures)
+        outs = built_outputs(c, pictures) if "html" in c else render_outputs(n, c, idx, pictures)
         if outs:
             cell_html.append(f'<div class="couts">{outs}</div>')
         cell_html.append("</div>")
         body.append("".join(cell_html))
     body.append("</section>")
     return "\n".join(body), needs
+
+
+def public_note(key: str) -> str:
+    """The claude.ai viewer may block the download of Pyodide; the public copy of the site has the same page without that rule.
+    site/build_pages.py drops links of the class public-copy from the public copy itself."""
+    return (f' <a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/{key}/index.html" target="_blank" rel="noopener">'
+            "claude.ai의 보기 창에서 실행이 막히면 공개 사이트의 같은 페이지에서 돌립니다.</a>")
 
 
 def set_nav(here: str, d: Data) -> str:
@@ -931,7 +1084,7 @@ def document(title: str, toc: list, main_html: str, runner: bool, search: str) -
     title_tag = f"<title>{esc(title)}</title>"
     html_text = html_text.replace(title_tag, title_tag + f'\n<meta name="claude:search" content="{att(search)}">', 1)
     if runner:
-        cfg = {"pyodide": PYODIDE["url"], "editor": EDITOR, "files": RUNNER_FILES}
+        cfg = {"pyodide": PYODIDE["url"], "editor": EDITOR, "files": RUNNER_FILES, "why": WHY_KO}
         blob = (f'<script type="application/json" id="nb-config">{json_script(cfg)}</script>\n'
                 f'<script type="text/plain" id="nb-worker">{script_text(read_source("worker.js"))}</script>\n'
                 f'<script type="text/plain" id="nb-kernel">{script_text(read_source("kernel.py"))}</script>\n'
@@ -941,7 +1094,7 @@ def document(title: str, toc: list, main_html: str, runner: bool, search: str) -
 
 
 def json_script(obj) -> str:
-    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
+    return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")
 
 
 def script_text(text: str) -> str:
@@ -950,9 +1103,10 @@ def script_text(text: str) -> str:
     return text
 
 
-FOOTER = (f"<footer><p>{MADE} 작성. 노트북은 학습자의 실습 저장소(exercise)의 작업 트리에서 그대로 옮겼습니다. 코드와 저장된 "
-          "출력은 학습자가 남긴 그대로이고, 개인 정보만 가렸습니다: 저장소 경로는 <code>&lt;저장소&gt;</code>, 사용자 폴더는 "
-          "<code>&lt;사용자 폴더&gt;</code>, 사람 이름은 (이름 생략)으로 바꿨습니다. 셀의 메타데이터는 싣지 않았습니다. "
+FOOTER = (f"<footer><p>{MADE} 작성, {REVISED} 고침. 노트북은 학습자의 실습 저장소(exercise)의 작업 트리에서 그대로 옮겼습니다. "
+          "코드와 저장된 출력은 학습자가 남긴 그대로이고, 개인 정보와 프로그래머스 문제 글만 가렸습니다: 저장소 경로는 "
+          "<code>&lt;저장소&gt;</code>, 사용자 폴더는 <code>&lt;사용자 폴더&gt;</code>, 사람 이름은 (이름 생략), 문제 글은 "
+          "(문제 글 생략)으로 바꿨습니다. 셀의 메타데이터는 싣지 않았습니다. "
           "실습 문제 노트북의 문제 글과 채점 셀은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</p></footer>")
 
 
@@ -984,8 +1138,8 @@ def notebook_page(d: Data, key: str, title: str, short: str, pictures: list) -> 
             f"<p>{esc(span)} 학습자가 Jupyter 노트북(notebook)에 남긴 셀을 순서대로 싣습니다. 마크다운 셀은 글로, 코드 셀은 "
             "<code>In [n]:</code> 실행 번호와 함께 보이고, 그 아래에 학습자가 저장한 출력이 있습니다. 긴 출력은 접어 두었습니다.</p>\n"
             "<p>노트북마다 「처음부터 모두 실행」을 누르면 이 브라우저 안에서 파이썬(Pyodide)이 셀을 차례로 돌립니다. "
-            "누르기 전에는 아무것도 받지 않고, 처음 누를 때 수십 MB를 받습니다. 셀을 고쳐서 다시 돌릴 수도 있습니다. "
-            f'자세한 것은 <a {ext_attrs(guide)}>안내 페이지의 「브라우저에서 돌리기」</a>에 있습니다.</p>\n'
+            f"누르기 전에는 아무것도 받지 않고, 처음 누를 때 {FIRST_LOAD}를 받습니다. 셀을 고쳐서 다시 돌릴 수도 있습니다. "
+            f'자세한 것은 <a {ext_attrs(guide)}>안내 페이지의 「브라우저에서 돌리기」</a>에 있습니다.{public_note(key)}</p>\n'
             "<p>코드 셀 아래의 작은 글은 2026-12-15에 학습자의 환경과 같은 판으로 다시 돌린 결과가 저장된 출력과 다를 때만 붙였습니다.</p>\n"
             + set_nav(key, d) + "\n</header>")
     search = (f"{title}. 학습자의 파이썬 실습 노트북을 셀과 저장된 출력 그대로 보여 주고, "
@@ -993,13 +1147,44 @@ def notebook_page(d: Data, key: str, title: str, short: str, pictures: list) -> 
     return document(title, toc, hero + "\n" + "\n".join(body) + "\n" + FOOTER, True, search), needs_all
 
 
-def overview_page(d: Data, needs_by_stem: dict) -> str:
+def cell_places(d: Data, places: list) -> str:
+    """Links to cells: [(notebook, [cell, ...]), ...] as '9월 8일 (화) 셀 2, 22'."""
+    out = []
+    for n, cells in places:
+        name = n["label"]
+        links = [f'<a {ext_attrs(d.targets.address(n["page"], f"{n['anchor']}-c{i}"))}>'
+                 f'{esc(f"{name} 셀 {i}") if k == 0 else i}</a>' for k, i in enumerate(cells)]
+        out.append(", ".join(links))
+    return " · ".join(out)
+
+
+def browser_reasons(d: Data) -> dict:
+    """{reason: [(notebook, [cell, ...]), ...]} of the cells whose output in the browser differs from the kernel's."""
+    out: dict = {}
+    for n in d.notebooks:
+        cells: dict = {}
+        for i, c in n["browser"]["cells"].items():
+            if c.get("why"):
+                cells.setdefault(c["why"], []).append(int(i))
+        for why, idx in cells.items():
+            out.setdefault(why, []).append((n, sorted(idx)))
+    return out
+
+
+def count_marks(pages: dict) -> dict:
+    """How often each marker of MARKS stands in the cells of the notebook pages."""
+    cells = "".join(m for text in pages.values() for m in re.findall(r'<section class="nb".*?</section>', text, re.DOTALL))
+    return {k: cells.count(esc(v)) for k, v in MARKS.items()}
+
+
+def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
     key = "notebooks"
     title = PAGES[0][4]
-    env = d.kernel["env"]
-    totals = {k: sum(n["kernel"]["compare"][k] for n in d.notebooks) for k in COMPARE_KO}
+    env, web = d.kernel["env"], d.browser
+    kinds = list(COMPARE_KO)
+    totals = {k: sum(n["kernel"]["compare"][k] for n in d.notebooks) for k in kinds}
+    web_totals = {k: sum(n["browser"]["compare"].get(k, 0) for n in d.notebooks) for k in kinds}
     code_cells = sum(n["kernel"]["code_cells"] for n in d.notebooks)
-    survey_same = sum(n["kernel"]["survey_same"] for n in d.notebooks)
     rows = []
     for n in d.notebooks:
         needs = needs_by_stem[n["stem"]]
@@ -1017,45 +1202,43 @@ def overview_page(d: Data, needs_by_stem: dict) -> str:
             need.append(f"그림 {needs['pictures']}")
         if needs["slow"]:
             need.append("오래 걸림")
-        when = n["label"]
-        rows.append(f'<tr><td><a {ext_attrs(d.targets.address(n["page"], n["anchor"]))}>{esc(when)}</a></td>'
+        rows.append(f'<tr><td><a {ext_attrs(d.targets.address(n["page"], n["anchor"]))}>{esc(n["label"])}</a></td>'
                     f'<td>{esc(n["topic"] or n["stem"])}</td><td class="n">{md}</td><td class="n">{code}</td>'
-                    f'<td class="n">{n["kernel"]["compare"]["same"]}</td><td>{esc(", ".join(need))}</td></tr>')
+                    f'<td class="n">{n["kernel"]["compare"]["same"]}</td>'
+                    f'<td class="n">{n["browser"]["compare"].get("same", "")}</td><td>{esc(", ".join(need))}</td></tr>')
     page_rows = "".join(f'<tr><td><a {ext_attrs(d.targets.address(k))}>{esc(s)}</a></td>'
                         f'<td class="n">{sum(1 for n in d.notebooks if n["page"] == k)}</td></tr>'
                         for k, _f, _dt, s, _t in PAGES[1:])
-    why_counts: dict = {}
-    for n in d.notebooks:
-        for c in n["kernel"]["cells"].values():
-            if c.get("why"):
-                why_counts[c["why"]] = why_counts.get(c["why"], 0) + 1
-    why_rows = "".join(f'<tr><td>{esc(REASONS_KO[k])}</td><td class="n">{v}</td></tr>'
-                       for k, v in sorted(why_counts.items(), key=lambda kv: -kv[1]))
     limits = []
-    for label, field in (("네트워크를 쓰는 셀(브라우저에서는 건너뜀)", "network"),
-                         ("sys.argv나 argparse를 쓰는 셀(실행 인자가 Jupyter와 다름)", "argv"),
-                         ("작업 폴더나 파일 목록을 찍는 셀(경로가 브라우저 안의 사본 경로)", "cwd"),
-                         ("help()를 찍는 셀(문서의 판과 경로가 다를 수 있음)", "help"),
-                         ("IPython 명령이 있는 셀(돌아가지만 재는 시간이 다름)", "magic")):
-        places = [f'<a {ext_attrs(d.targets.address(n["page"], f"{n["anchor"]}-c{i}"))}>'
-                  f'{esc(n["label"] if n["date"] else n["stem"])} 셀 {i}</a>'
-                  for n in d.notebooks for i in needs_by_stem[n["stem"]][field]]
-        if places:
-            limits.append(f"<li>{esc(label)}: " + ", ".join(places) + "</li>")
+    network = [(n, needs_by_stem[n["stem"]]["network"]) for n in d.notebooks if needs_by_stem[n["stem"]]["network"]]
+    if network:
+        limits.append("<li>네트워크를 쓰는 셀은 브라우저에서 건너뜁니다. 저장된 출력은 그대로 볼 수 있습니다: "
+                      + cell_places(d, network) + "</li>")
+    reasons = browser_reasons(d)
+    limits += [f"<li>{esc(WHY_KO[w])} {cell_places(d, reasons[w])}</li>" for w in WHY_KO if w in reasons]
     for n in (n for n in d.notebooks if needs_by_stem[n["stem"]]["slow"]):
-        limits.append(f'<li><a {ext_attrs(d.targets.address(n["page"], n["anchor"]))}>{esc(n["label"])}</a>: '
-                      f'커널에서도 {round(n["kernel"]["seconds"])}초 걸렸습니다({esc(n["topic"])}). 브라우저에서는 더 오래 '
-                      "걸릴 수 있으니 셀을 하나씩 돌려도 됩니다.</li>")
-    masks = (f"저장소 경로 {MASKS['repo_path']}곳, 사용자 폴더 {MASKS['user_dir']}곳, 사람 이름 {MASKS['name']}곳, "
-             f"전자우편 주소 {MASKS['email']}곳, 초대 링크 {MASKS['invite']}곳")
+        limits.append(f'<li><a {ext_attrs(d.targets.address(n["page"], n["anchor"]))}>{esc(n["label"])}</a>의 노트북은 오래 '
+                      f"걸립니다({esc(slow_text(n))}). 소수를 10만까지 두 가지 방법으로 찾는 두 셀({cell_places(d, [(n, [1, 2])])})이 "
+                      "시간의 대부분을 씁니다. 「실행 준비」를 누른 뒤 보고 싶은 셀만 돌려도 됩니다.</li>")
+    masks = ", ".join(f"{name} {marks[k]}곳" for k, name in (
+        ("repo_path", "저장소 경로"), ("user_dir", "사용자 폴더"), ("name", "사람 이름"), ("email", "전자우편 주소"),
+        ("invite", "초대 링크")) if marks[k])
     pv = PYODIDE
     versions = "".join(f'<tr><td>{name}</td><td>{pv[k]}</td><td>{esc(env[k])}</td></tr>'
                        for name, k in (("Python", "python"), ("NumPy", "numpy"), ("pandas", "pandas"),
                                        ("Matplotlib", "matplotlib"), ("IPython", "ipython")))
-    results = "".join(f'<tr><td>{esc(COMPARE_KO[k])}</td><td class="n">{totals[k]}</td></tr>' for k in COMPARE_KO)
+    results = "".join(f'<tr><td>{esc(COMPARE_KO[k])}</td><td class="n">{totals[k]}</td>'
+                      f'<td class="n">{web_totals[k] if web["notebooks"] else ""}</td></tr>' for k in kinds)
+    web_run = (f"<p>{web['made']}에 노트북 {len(web['notebooks'])}개를 모두 브라우저({esc(web['browser'])})에서 처음부터 끝까지 "
+               f"돌려 보았습니다. 코드 셀 {code_cells}개 가운데 {web_totals['same']}개의 출력이 저장된 출력과 같습니다. 브라우저에서 "
+               "그대로 돌릴 수 없거나, 내 컴퓨터의 Jupyter와 다르게 나오는 셀은 다음과 같습니다. 셀 번호는 노트북의 맨 위 셀을 0으로 "
+               "놓고 마크다운 셀까지 센 차례입니다. 페이지의 <code>In [n]</code>에 있는 수는 학습자가 실행한 차례라서 이 번호와 다릅니다. "
+               "번호를 누르면 그 셀로 갑니다.</p>\n" if web["notebooks"] else
+               "<p>브라우저에서 그대로 돌릴 수 없는 셀은 다음과 같습니다.</p>\n")
+    web_note = (f" 브라우저에서는 {web['made']}에 돌려서 {web_totals['same']}개입니다." if web["notebooks"] else "")
     sections = [
         (f'<header class="hero"><p class="eyebrow">파이썬 실습 노트북 · 안내</p>\n<h1>파이썬 실습 노트북</h1>\n'
-         f"<p>2026-09-07 첫 수업부터 실습 저장소(exercise)에 남은 Jupyter 노트북 {len(d.notebooks)}개를 모았습니다. "
+         f"<p>2026-09-07 첫 수업부터 <a href=\"https://github.com/Kwangseok-Won/sesac\" target=\"_blank\" rel=\"noopener\">실습 저장소(GitHub)</a>에 남은 Jupyter 노트북 {len(d.notebooks)}개를 모았습니다. 10월 29일과 30일, 11월 3일, 6일, 9일, 10일의 노트북 여섯 개는 공개된 저장소에 아직 없고 이 페이지에만 있습니다. "
          "학습자가 남긴 셀과 저장된 출력을 그대로 보여 주고, 노트북마다 브라우저에서 다시 돌려 볼 수 있습니다.</p>\n"
          "<p>노트북은 크기에 맞춰 다섯 페이지에 나눠 실었습니다. 날짜가 있는 노트북은 날짜순으로 세 페이지에, 날짜가 없는 가변 객체 "
          "실습과 실습 문제 노트북은 주제에 따라 두 페이지에 있습니다. 아래 목록에서 노트북 이름을 누르면 그 노트북으로 갑니다.</p>\n"
@@ -1063,55 +1246,68 @@ def overview_page(d: Data, needs_by_stem: dict) -> str:
         ('<section class="block"><h2 id="pages">페이지</h2>\n<div class="tbl"><table><thead><tr><th>페이지</th>'
          f'<th class="n">노트북</th></tr></thead><tbody>{page_rows}</tbody></table></div></section>'),
         ('<section class="block"><h2 id="list">날짜별 목록</h2>\n'
-         "<p>「같음」은 2026-12-15에 학습자의 환경과 같은 판으로 다시 돌렸을 때 저장된 출력과 같게 나온 코드 셀의 수입니다. "
-         "「필요한 것」은 그 노트북을 돌릴 때 챙길 것입니다: input()에 줄 답, 읽는 파일, 네트워크, 저장된 그림.</p>\n"
+         "<p>「커널」과 「브라우저」는 다시 돌렸을 때 저장된 출력과 같게 나온 코드 셀의 수입니다. 커널은 학습자의 환경과 같은 판의 "
+         "Jupyter이고, 브라우저는 이 페이지들의 실행 단추입니다. 출력이 없는 셀은 다시 돌려도 출력이 없으면 같은 것으로 셉니다. "
+         "「필요한 것」은 그 노트북을 돌릴 때 챙길 것입니다: input()에 줄 답, "
+         "읽거나 쓰는 파일, 네트워크, 저장된 그림.</p>\n"
          '<div class="tbl"><table class="wide"><thead><tr><th>노트북</th><th>주제</th><th class="n">마크다운</th>'
-         '<th class="n">코드</th><th class="n">같음</th><th>필요한 것</th></tr></thead><tbody>'
+         '<th class="n">코드</th><th class="n">커널</th><th class="n">브라우저</th><th>필요한 것</th></tr></thead><tbody>'
          + "".join(rows) + "</tbody></table></div></section>"),
         ('<section class="block"><h2 id="browser">브라우저에서 돌리기</h2>\n'
          f"<p>노트북 제목 아래의 「처음부터 모두 실행」이나 「실행 준비」를 누르면 Pyodide {pv['version']}을 jsDelivr에서 받아 "
-         f"브라우저 안에서 파이썬 {pv['python']}을 돌립니다. Pyodide는 웹어셈블리(WebAssembly)로 옮긴 CPython입니다. "
-         "누르기 전에는 아무것도 받지 않습니다. 처음에는 수십 MB를 받아서 시간이 걸리고, 그다음부터는 브라우저가 저장해 둔 것을 "
-         "씁니다.</p>\n"
+         f"브라우저 안에서 파이썬 {pv['python']}를 돌립니다. Pyodide는 웹어셈블리(WebAssembly)로 옮긴 CPython입니다. "
+         f"누르기 전에는 아무것도 받지 않습니다. 처음 누를 때 {FIRST_LOAD}를 받고, NumPy나 pandas, Matplotlib을 쓰는 노트북은 "
+         f"{MORE_LOAD}를 더 받습니다. 그다음부터는 브라우저가 저장해 둔 것을 씁니다.{public_note('notebooks')}</p>\n"
          "<ul><li>셀은 Jupyter처럼 IPython으로 돌립니다. 마지막 식의 값은 <code>Out [n]:</code>으로, 오류는 traceback으로, "
          "Matplotlib 그림은 셀 아래에 그림으로 나옵니다.</li>"
-         "<li>한 번에 한 노트북만 파이썬 상태를 가집니다. 다른 노트북을 준비하면 앞의 상태는 지워집니다. 「처음부터 모두 실행」은 "
-         "늘 새 상태에서 시작해 오류가 난 셀이 있어도 끝까지 돌립니다.</li>"
-         "<li>input()을 쓰는 셀에는 답을 적는 칸이 생깁니다. 한 줄에 답 하나를 적습니다. 칸에는 2026-12-15에 다시 돌릴 때 준 답이 "
-         "미리 들어 있습니다.</li>"
-         "<li>「고치기」를 누르면 셀의 코드를 고쳐서 돌릴 수 있고, 「원래대로」를 누르면 학습자의 코드로 돌아갑니다. 고친 코드는 "
-         "새로고침하면 사라집니다.</li>"
+         "<li>한 번에 한 노트북만 파이썬 상태를 가집니다. 「실행 준비」와 「처음부터 모두 실행」은 늘 Python을 새로 시작합니다. 앞에서 "
+         "만든 변수, 불러온 모듈, 그림의 모양 설정은 남지 않습니다. 새로 시작하는 데 몇 초 걸립니다.</li>"
+         "<li>「처음부터 모두 실행」은 오류가 난 셀이 있어도 끝까지 돌립니다.</li>"
+         "<li>input()을 쓰는 셀에는 답을 적는 칸이 있습니다. 한 줄에 답 하나를 적습니다. 칸에는 2026-12-15에 다시 돌릴 때 준 답이 "
+         "미리 들어 있습니다. 답이 모자라면 셀이 돌다가 셀 아래에서 묻습니다. 도는 셀을 세워 두는 기능(JavaScript Promise "
+         "Integration)이 없는 브라우저에서는 그 자리에서 <code>EOFError</code>가 나고 답을 적는 칸이 생깁니다.</li>"
+         "<li>준비가 끝나면 코드 셀마다 「실행」과 「고치기」 단추가 나옵니다. 「고치기」를 누르면 셀의 코드를 고칠 수 있습니다. 고치는 칸에서 Shift+Enter나 Ctrl+Enter를 누르면 그 셀이 돕니다. "
+         "「처음부터 모두 실행」도 고친 코드로 돕니다. 「원래대로」를 누르면 학습자의 코드로 돌아갑니다. 고친 코드는 새로고침하면 "
+         "사라집니다.</li>"
+         "<li>오래 도는 셀은 「멈추기」로 멈춥니다. 멈추면 파이썬 상태도 지워지므로 「실행 준비」부터 다시 합니다.</li>"
+         "<li>한 셀의 출력은 20만 자까지 보입니다.</li>"
          "<li>노트북이 읽는 파일(docs 폴더의 예제 파일과 src 폴더의 account.py, for_dict.py)은 브라우저 안의 사본에 넣어 둡니다. "
          "셀이 쓴 파일은 그 사본에만 남습니다.</li>"
-         "<li>「멈추기」는 돌던 셀을 멈추고 파이썬 상태를 지웁니다.</li></ul>\n"
+         "<li>브라우저의 파이썬에서 되지 않는 것이 있습니다: 셸 명령(<code>ls</code> 같은 것)과 <code>%pip</code>, 다른 프로그램 "
+         "띄우기(subprocess), 스레드(threading), 네트워크(urlopen), <code>sys.stdin</code>. 셀을 고쳐서 이런 것을 쓰면 오류가 "
+         "납니다.</li></ul>\n"
          '<div class="tbl"><table><thead><tr><th>패키지</th><th>브라우저(Pyodide)</th><th>학습자 환경(uv.lock)</th></tr>'
          f"</thead><tbody>{versions}</tbody></table></div>\n"
-         "<p>판이 조금씩 달라서 출력이 다를 수 있습니다. 브라우저에서 그대로 돌릴 수 없거나 다르게 나오는 셀은 다음과 같습니다.</p>\n"
-         "<ul>" + "".join(limits) + "</ul></section>"),
+         + web_run + "<ul>" + "".join(limits) + f"</ul>\n<p>{esc(OTHER_ENGINES)}</p></section>"),
         ('<section class="block"><h2 id="local">내 컴퓨터에서 돌리기</h2>\n'
-         "<p>자습 저장소의 <code>self-study/exercise/env</code> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
+         "<p>이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/b9f9e7dd8cfe8112e7b33fe5cbc43b832368af84/self-study/exercise/env\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/env</code></a> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
          "<code>uv.lock</code>과 같은 판을 고정한 uv 프로젝트이고, Jupyter와 커널(ipykernel)이 들어 있습니다. 그 폴더의 "
          "README.md에 순서가 있습니다. 줄이면 이렇습니다.</p>\n"
-         "<ol><li>실습 저장소의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "
+         "<ol><li><a href=\"https://github.com/Kwangseok-Won/sesac\" target=\"_blank\" rel=\"noopener\">실습 저장소(GitHub)</a>의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "
          "셀이 쓴 파일이 저장소에 남습니다.</li>"
-         "<li><code>uv sync</code>로 환경을 만들고, <code>uv run jupyter lab</code>으로 복사한 폴더의 노트북을 엽니다.</li>"
+         "<li><code>uv sync</code>로 환경을 만들고, <code>uv run jupyter lab</code>으로 복사한 폴더의 노트북을 엽니다. "
+         "JupyterLab의 모두 실행(Run All Cells)은 오류가 난 셀에서 멈춥니다. 그다음 셀을 고르고 Run 메뉴의 "
+         "Run Selected Cell and All Below를 누르면 이어서 돕니다.</li>"
+         "<li>9월 22일과 9월 29일의 노트북은 맨 앞에 셀을 하나 더해 <code>import sys; sys.path.append(\"../src\")</code>를 먼저 돌립니다.</li>"
          "<li>모든 셀을 차례로 돌려 저장된 출력과 견주려면 <code>uv run python run_notebooks.py</code>를 씁니다. 이 스크립트가 "
          "2026-12-15의 다시 돌리기를 했습니다.</li></ol></section>"),
         ('<section class="block"><h2 id="rerun">다시 돌린 결과</h2>\n'
          f"<p>2026-12-15에 노트북 {len(d.notebooks)}개의 코드 셀 {code_cells}개를 학습자의 환경과 같은 판(Python {esc(env['python'])}, "
          f"IPython {esc(env['ipython'])}, ipykernel {esc(env['ipykernel'])}, NumPy {esc(env['numpy'])}, "
          f"pandas {esc(env['pandas'])}, Matplotlib {esc(env['matplotlib'])})의 Jupyter 커널로 사본에서 다시 돌렸습니다. "
-         f"저장된 출력과 같은 셀은 {totals['same']}개입니다. 2026-12-08의 조사는 Jupyter 커널 없이 돌려서 {survey_same}개였습니다.</p>\n"
-         f'<div class="tbl"><table><thead><tr><th>결과</th><th class="n">셀</th></tr></thead><tbody>{results}'
-         "</tbody></table></div>\n"
-         "<p>2026-12-08의 조사와 결과가 달라진 셀의 까닭은 다음과 같습니다. 셀마다의 기록은 자습 저장소의 "
-         "<code>self-study/exercise/runs/notebooks</code> 폴더에 있습니다.</p>\n"
-         f'<div class="tbl"><table><thead><tr><th>까닭</th><th class="n">셀</th></tr></thead><tbody>{why_rows}'
-         "</tbody></table></div></section>"),
+         f"저장된 출력과 같은 셀은 {totals['same']}개입니다."
+         f"{web_note}</p>\n"
+         f'<div class="tbl"><table><thead><tr><th>결과</th><th class="n">커널</th><th class="n">브라우저</th></tr></thead>'
+         f"<tbody>{results}</tbody></table></div>\n"
+         "<p>다시 돌린 출력이 저장된 출력과 다른 까닭은 넷입니다. 학습자가 출력을 저장한 뒤에 그 셀이나 위의 셀을 고쳤거나 다른 차례로 돌렸습니다. "
+         "input()에 다른 답을 넣었습니다. 시각, 걸린 시간, 난수, id()처럼 실행할 때마다 바뀌는 값이 출력에 있습니다. 작업 폴더의 경로와 파일이 다릅니다. "
+         "셀마다의 기록은 이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/main/self-study/exercise/runs/notebooks\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/runs/notebooks</code></a> 폴더에 있습니다.</p></section>"),
         ('<section class="block"><h2 id="privacy">가린 것</h2>\n'
-         f"<p>노트북의 셀과 출력에서 개인 정보를 가렸습니다: {esc(masks)}. 노트북을 쓴 사람의 이름과 학습자의 컴퓨터 경로가 "
-         "여기에 들어갑니다. 예제로 쓴 전자우편 주소(example.com 따위)와 예제 속 이름(철수, 영희 따위)은 그대로 두었습니다. "
-         "셀의 메타데이터는 싣지 않았습니다.</p></section>"),
+         f"<p>노트북의 셀과 출력에서 개인 정보를 가렸습니다: {esc(masks)}. 노트북을 쓴 사람의 이름, 예제 문장에 있던 실제 사람의 "
+         "이름, 학습자의 컴퓨터 경로가 여기에 들어갑니다. 예제로 쓴 전자우편 주소(example.com 따위)와 예제 속 이름(철수, 영희 따위)은 "
+         "그대로 두었습니다. 셀의 메타데이터는 싣지 않았습니다.</p>\n"
+         f"<p>학습자가 함수의 설명 글(docstring)에 옮겨 적은 프로그래머스 문제 글도 가렸습니다({marks['statement']}곳). 문제는 셀에 있는 주소에서 "
+         "볼 수 있습니다.</p></section>"),
         FOOTER,
     ]
     search = ("학습자의 파이썬 실습 노트북 47개의 날짜별 목록과 실행 안내입니다. 노트북 페이지에서 셀과 저장된 출력을 보고 "
@@ -1123,9 +1319,9 @@ def overview_page(d: Data, needs_by_stem: dict) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ build
-def build() -> dict:
+def build(from_pages: bool = False) -> dict:
     global RUNNER_FILES, DATA_FILES
-    d = Data()
+    d = Data(from_pages)
     RUNNER_FILES = d.files
     DATA_FILES = [p for p in d.files if not p.endswith(".py")]
     pages, pictures_by_page, needs_by_stem = {}, {}, {}
@@ -1136,9 +1332,10 @@ def build() -> dict:
         pictures_by_page[key] = pictures
         for n, needs in needs_all:
             needs_by_stem[n["stem"]] = needs
-    pages[PAGES[0][1]] = overview_page(d, needs_by_stem)
+    marks = count_marks(pages)
+    pages[PAGES[0][1]] = overview_page(d, needs_by_stem, marks)
     check(d, pages, pictures_by_page)
-    return {"data": d, "pages": pages, "pictures": pictures_by_page, "needs": needs_by_stem}
+    return {"data": d, "pages": pages, "pictures": pictures_by_page, "needs": needs_by_stem, "marks": marks}
 
 
 def check(d: Data, pages: dict, pictures: dict) -> None:
@@ -1154,7 +1351,7 @@ def check(d: Data, pages: dict, pictures: dict) -> None:
         for m in re.finditer("appdata", text, re.IGNORECASE):  # only below the masked user folder
             if not re.search(r"&lt;사용자 폴더&gt;(\\\\|\\|/)$", text[max(0, m.start() - 40):m.start()]):
                 PROBLEMS.add(f"{fname}: AppData outside a masked user folder")
-        if G.private_names(text):
+        if G.private_names(text) or mask_names(text) != text:
             PROBLEMS.add(f"{fname}: a private name")
         for m in G.EMAIL.finditer(text):
             if m.group(0) not in ALLOWED_EMAILS:
@@ -1173,7 +1370,7 @@ def check(d: Data, pages: dict, pictures: dict) -> None:
 
 
 def main(argv: list) -> int:
-    result = build()
+    result = build("--from-pages" in argv)
     if "--needs" in argv:
         for n in result["data"].notebooks:
             nd = result["needs"][n["stem"]]
@@ -1208,7 +1405,7 @@ def main(argv: list) -> int:
     sizes = ", ".join(f"{f} {len(t.encode('utf-8')):,}" for f, t in result["pages"].items())
     pics = sum(len(p) for p in result["pictures"].values())
     print(f"written: {sizes}; pictures {pics}" if "--check" not in argv else f"checked: {sizes}")
-    print(f"masked: {MASKS}")
+    print(f"markers in the cells: {result['marks']}")
     print(f"OK: {len(PAGES)} pages, {len(result['data'].notebooks)} notebooks, {pics} pictures")
     return 0
 

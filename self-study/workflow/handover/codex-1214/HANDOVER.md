@@ -23,7 +23,7 @@ weekly limit on 2026-12-15 after most of its work), then `ch13:check`, `preview:
 ## Rules
 
 - You own the branch `self-study/handoff` while `STATUS.md` says RUNNING: commit there and push there directly (`git pull --rebase origin self-study/handoff` before every push). Never push to `main`, never force-push, never use a bare `git stash`. The PC session writes only records into `HANDOFF.md` and pulls first. If `STATUS.md` names another session as the owner, stop and tell the learner.
-- Commit only `self-study/`, `CLAUDE.md`, `AGENTS.md` and `.github/` (only for the task GitHub Pages). Never `.claude/`, `.vscode/`, `tmp/`, zip files, `guide/solutions.py`, `verify.py`, `crosscheck.py`, `guide/lessons/`, any `web/` cache. The repository is public: no secrets, no e-mail addresses, no names of people, no personal paths on pages. End commit messages with the attribution line that your own instructions give.
+- Commit only `self-study/`, `CLAUDE.md`, `AGENTS.md` and `.github/` (only for the task GitHub Pages). Never `.claude/`, `.vscode/`, `tmp/`, zip files, `guide/lessons/`, any `web/` cache. (The guide's answer key is public since 2026-12-22, by the learner's decision.) The repository is public: no secrets, no e-mail addresses, no names of people, no personal paths on pages. End commit messages with the attribution line that your own instructions give.
 - The course repository (`/home/user/robotics`, private) and the learner's exercise repository are read-only: never push there, never open issues or pull requests there. Never open a folder named `members`, never read a `.env` file, never run `src/owm_test.py`.
 - The learner's artifacts: only the site (slug `6bb4fdba-0d78-4ee1-a976-0da73773178a`) and only in the stage `site:publish`, as an update of the existing artifact. Never create an artifact, never delete one, never change who can see one.
 - Korean to the learner: polite 합니다 style, short sentences, no em or en dashes, no emoji, no exclamation marks, no "A가 아니라 B" construction, the English term in parentheses at first use. Code, comments and commit messages are English. The learner's terms: 월드 좌표계, 월드 좌표, Point Cloud (`CLAUDE.md`, Rules).
@@ -40,7 +40,7 @@ Setup, once per machine:
 3. `export SCRATCH=/home/user/scratch` and `mkdir -p $SCRATCH`; build the three Python environments when a stage needs one (the command is in every stage prompt).
 4. `export BROWSER_EXE=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome | head -1)`: all browser checkers take it (since 2026-12-22). They start the browser with their own flags; add `--no-sandbox` where Chromium refuses to start as root (then change the copy in your scratch, not the checker).
 5. Test the network: `curl -sI https://cdn.jsdelivr.net/npm/three@0.182.0/package.json | head -1` and the same for `https://cdnjs.cloudflare.com`. The default cloud allowlist does not name either host. If they are blocked, get the exact versions from npm (`npm pack three@0.182.0 react@19.3.1 ...`; the import map of each page names them) and serve them to the checkers by request interception (Playwright `page.route`, or the DevTools `Fetch` domain in the checkers' copies). Do not change the pages for it. The learner may also open the hosts in the environment's network settings; the hand-over message in the PC session told them how.
-6. Public repositories to clone into `$SCRATCH` when a stage needs them: `https://github.com/playideas/python-book` (the textbook manuscript, `build-src/vol3/v3cNN/`), `https://github.com/Kwangseok-Won/sesac` (the exercise repository; see the note of `ex:notebooks`), `https://github.com/Kwangseok-Won/ai-robotics-study`.
+6. Public repositories to clone into `$SCRATCH` when a stage needs them: `https://github.com/Kwangseok-Won/python-book` (the textbook manuscript, `build-src/vol3/v3cNN/`; the old address `playideas/python-book` answers 404, and the learner named this one on 2026-12-22), `https://github.com/Kwangseok-Won/sesac` (the exercise repository; see the note of `ex:notebooks`), `https://github.com/Kwangseok-Won/ai-robotics-study`.
 
 What only the PC has, and what stands in for it:
 
@@ -52,7 +52,7 @@ What only the PC has, and what stands in for it:
 | `src/SLAM12_수업자료` (class folder of 2026-12-11) | `robotics/en/slam12/` with its outputs, `decks/data/slam12a.json`, `slam12b.json` |
 | the PC's newer lab copy (`mujoco_webasm/` working tree) | the committed versions; the sha256 of both is in `robotics/ch13/interactive/BUILD-widgets.md` |
 | the learner's notebooks as they are on the PC | `pc_notebooks.json` beside this file: per cell the sha256 of source and outputs |
-| WSL, Docker, the ROS 2 container, the answer key of the guide | not needed for the nine stages; leave ROS 2 outputs as they are |
+| WSL, Docker, the ROS 2 container, the saved Programmers pages `guide/lessons/` | not needed for the nine stages; leave ROS 2 outputs as they are |
 
 `pdftotext` here is poppler's; the PC used the one of Git for Windows. If `gen_data.py` stops on a session title page of a
 tracked PDF, compare the texts first: the committed records were made on the PC and are right.
@@ -93,7 +93,7 @@ In this order, each finished before the next, with `STATUS.md` kept up to date:
 2. **Terms** (the learner, 2026-12-15): `HANDOFF.md`, section "용어 지침 (2026-12-15)": the sweep of our sources, `hbkb/tools/make_terms.py` with the two decisions, `terms.json`, the page `hbkb`, then the site again.
 3. **Class records and new decks**: the learner's class of 2026-12-21 in the morning is the deck "학습과 현장 2일차 (6~10차시).pdf" (165 pages, book chapter 16, model predictive control; page 45 is session 7) to its end; the course repository's commit ac01e7b (2026-12-17) says "MPC/LQR - project-day10". Ask the learner which of the sixteen new PDFs become decks (rule of 2026-12-08: text-only), and what 2026-12-15, 12-16 and 12-22 covered. They stand in `EXCLUDED_PDFS` of `gen_data.py` until then.
 4. **Friction cone** (the learner, 2026-12-15): when the cloud session "ai-robotics-study" has put its reading of the three sources into its repository, build the explainer as `HANDOFF.md`, section "마찰 원뿔 질문 (2026-12-15)", says.
-5. **Pull request 4** into `main`: bring its branch `self-study/into-main-2026-12-15` up to date (the procedure is in `../../AUTO_RESUME.md`, section "The run codex-1214", step 5.5). The learner merges it.
+5. **The results into `main`** (was: pull request 4). The learner had pull request 4 merged on 2026-12-22 at 16:07 KST (merge commit `ed0399c`, the state of `506010e`), and its branch `self-study/into-main-2026-12-15` is gone. What this run makes afterwards goes into `main` with a new pull request from `self-study/handoff`, opened when the queue above is done. `.vscode/settings.json` stays out of `main`. The learner merges it.
 
 Start nothing beyond this list without the learner.
 

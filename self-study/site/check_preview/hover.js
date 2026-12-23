@@ -2,9 +2,9 @@
 // node hover.js <out dir> [--pages=ch13,ch5,...] [--w=1280,400] [--themes=light,dark] [--per=3] [--port=11510] [--jobs=4]
 'use strict'
 const fs = require('fs'), path = require('path')
-const { serve, launch, OUT } = require('./lib.js')
+const { serve, launch, pageData, OUT } = require('./lib.js')
 const P = require('../preview.js')
-const DATA = process.env.DATA || path.join(OUT, '../../decks/data')
+const DATA = process.env.DATA || path.join(__dirname, '../../decks/data')
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.split('=').slice(1).join('=') : d }
 const dir = process.argv[2]; fs.mkdirSync(dir, { recursive: true })
 const PAGES = arg('pages', 'index,ch13,ch5,team,hbkb,decks/basics2,decks/path2').split(',')
@@ -41,12 +41,12 @@ async function targetOf(page, root, c) {
     const d = window.__docs[url] = window.__docs[url] || new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html')
     const el = anchor ? d.getElementById(anchor) : d.body
     if (!el) return { missing: true, title: d.title }
-    const h = /^H[1-6]$/.test(el.tagName) ? el : el.querySelector('h1,h2,h3,h4,h5,h6')
+    const h = /^H[1-6]$/.test(el.tagName) ? el : el.classList.contains('cell') ? el.closest('section').querySelector('h2') : el.querySelector('h1,h2,h3,h4,h5,h6')
     let after = el.textContent, n = el
     while (after.length < 40000 && n && n !== d.body) { let s = n.nextElementSibling; while (s && after.length < 40000) { after += ' ' + s.textContent; s = s.nextElementSibling } n = n.parentElement }
     const own = [...el.querySelectorAll('img')].map((x) => x.getAttribute('src'))
     let sect = el.closest('section') || el.parentElement
-    return { title: d.title, tag: el.tagName, heading: h ? h.textContent.trim().replace(/\s+/g, ' ') : '', after, imgs: own.concat([...sect.querySelectorAll('img')].map((x) => x.getAttribute('src'))), short: el.getAttribute('data-short') }
+    return { title: d.title, cell: el.classList.contains('cell'), code: [...el.querySelectorAll('pre')].map((x) => x.textContent).join('\n'), tag: el.tagName, heading: h ? h.textContent.trim().replace(/\s+/g, ' ') : '', after, imgs: own.concat([...sect.querySelectorAll('img')].map((x) => x.getAttribute('src'))), short: el.getAttribute('data-short') }
   }, { url: root + (c.folder ? c.folder + '/' : '') + 'index.html', anchor: c.anchor || '' })
 }
 
@@ -58,6 +58,10 @@ async function sample(page, root, item, kind, c, name, probs) {
     const e = document.querySelector(sel); if (!e) return null
     e.scrollIntoView({ block: 'center', behavior: 'instant' })
     for (let k = 0; k < 20; k++) { await new Promise((r) => setTimeout(r, 60)); const r = e.getBoundingClientRect(); if (Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < innerHeight / 2 - 10) { if (k > 3) break } else e.scrollIntoView({ block: 'center', behavior: 'instant' }) }
+    // a 3D view near the link builds itself once it has rested near the screen (fig3d.js) and makes the page longer: wait until that is over
+    const building = () => [...document.querySelectorAll('.fig3d[data-fig]')].some((f) => { const r = f.getBoundingClientRect(); return r.top < innerHeight + 250 && r.bottom > -250 && !f.querySelector('canvas') })
+    for (let k = 0, h = 0, still = 0; still < 5 && k < 100; k++) { const n = document.documentElement.scrollHeight; still = n === h && !building() ? still + 1 : 0; h = n; await new Promise((r) => setTimeout(r, 100)) }
+    e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 150))
     if (e.tagName === 'IMG' && !e.complete) await new Promise((r) => { e.onload = e.onerror = r; setTimeout(r, 3000) })
     const rs = [...e.getClientRects()].filter((r) => r.width > 1 && r.height > 1).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height }))
     return { rs, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, title: e.getAttribute('title') }
@@ -89,7 +93,7 @@ async function sample(page, root, item, kind, c, name, probs) {
     const over = rs.filter((k) => Math.min(k.x + k.w, r.right) - Math.max(k.x, r.left) > 0.5 && Math.min(k.y + k.h, r.bottom) - Math.max(k.y, r.top) > 0.5).length
     const th = b.querySelector('.spv-thumb img'), fig = b.querySelector('.spv-fig'), big = b.querySelector('.spv-big')
     const img = (n) => n && { src: n.src, w: n.getBoundingClientRect().width, h: n.getBoundingClientRect().height, l: n.style.left, t: n.style.top, ok: n.complete && n.naturalWidth > 0, nat: n.naturalWidth / n.naturalHeight }
-    return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, rs, over, vw: document.documentElement.clientWidth, vh: innerHeight, where: q('.spv-where'), wheres: [...b.querySelectorAll('.spv-where')].map((x) => x.textContent), h: q('.spv-h'), t: q('.spv-t'), host: q('.spv-host'), path: q('.spv-path'), note: q('.spv-note'), cap: q('.spv-cap'),
+    return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, rs, over, vw: document.documentElement.clientWidth, vh: innerHeight, where: q('.spv-where'), wheres: [...b.querySelectorAll('.spv-where')].map((x) => x.textContent), h: q('.spv-h'), t: q('.spv-t'), host: q('.spv-host'), path: q('.spv-path'), note: q('.spv-note'), cap: q('.spv-cap'), code: [...b.querySelectorAll('.spv-code span')].map((x) => x.textContent), wide: [...b.querySelectorAll('.spv-code')].some((x) => x.scrollWidth > x.clientWidth + 1),
       thumb: img(th), fig: img(fig), big: img(big), tex: /\\\(|\\\[|\\[a-z]+\{/.test(b.textContent), mjx: b.querySelectorAll('mjx-container').length, cut: b.scrollHeight - b.clientHeight, bg: cs.backgroundColor, ink: cs.color, op: cs.opacity, pe: cs.pointerEvents, z: cs.zIndex, title: e.getAttribute('title'), sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, active: document.activeElement === document.body, shift: window.__shift, imgRect: e.tagName === 'IMG' ? { w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, src: e.currentSrc } : null }
   }, sel)
   const B = st.box
@@ -114,11 +118,13 @@ async function sample(page, root, item, kind, c, name, probs) {
     if (T.missing) bad('the target has no such anchor')
     if (kind === 'page') { if (!norm(T.title).includes(strip(st.h)) && !strip(st.h).includes(norm(T.title))) bad(`title ${st.h} against ${T.title}`) }
     else {
-      if (st.h && !pieces(st.h).every((x) => norm(T.heading + ' ' + T.after.slice(0, 3000)).includes(x))) bad(`heading "${st.h}" is not the target's "${T.heading}"`)
+      if (st.h && !pieces(st.h).every((x) => (T.cell && /^셀\d+$/.test(x)) || norm(T.heading + ' ' + T.after.slice(0, 3000)).includes(x))) bad(`heading "${st.h}" is not the target's "${T.heading}"`)
       const hay = norm(T.after)
       const plain = !(await page.evaluate(() => !!(window.MathJax && MathJax.typesetPromise))) && /\\\(/.test(T.after.slice(0, 6000))   // formulas stand in their plain form here (domcheck.js checks the data)
       for (const x of pieces(st.t)) if (!plain && !hay.includes(x.slice(0, 24))) bad(`snippet piece "${x.slice(0, 40)}" is not in the target`)
-      if (!st.h && !st.t && !st.fig) bad('an empty preview')
+      if (!st.h && !st.t && !st.fig && !st.code.length) bad('an empty preview')
+      for (const x of st.code) if (x !== '…' && !T.code.includes(x.replace(/…$/, '').trim())) bad(`a line of code that the target does not have: ${x}`)
+      if (st.code.length > 9 || st.wide) bad('the code is too long or wider than the preview')
       if (st.fig && (!st.fig.ok || !T.imgs.some((s) => st.fig.src.endsWith((s || '~').replace(/^(\.\.\/)+/, ''))))) bad('figure ' + st.fig.src)
       if (st.fig && Math.abs(st.fig.w / st.fig.h / st.fig.nat - 1) > 0.05) bad('figure stretched')
     }
@@ -158,11 +164,11 @@ async function job(b, url, key, w, theme) {
   if (loaded) probs.push(tag + ': the module was loaded before any pointer')
   const items = await page.evaluate(COLLECT)
   const cfg = JSON.parse(/var cfg = (\{[^\n]*\});/.exec(await page.content())[1])
-  const kinds = { section: [], sectionFig: [], sectionHere: [], page: [], slide: [], slideHere: [], hit: [], strip: [], deck: [], out: [], outRec: [], picture: [], none: [] }
+  const kinds = { code: [], section: [], sectionFig: [], sectionHere: [], page: [], slide: [], slideHere: [], hit: [], strip: [], deck: [], out: [], outRec: [], picture: [], none: [] }
   const outRec = JSON.parse(fs.readFileSync(path.join(OUT, 'outside.json'), 'utf8')).links
-  const pv = {}, decks = JSON.parse(fs.readFileSync(path.join(OUT, 'decks/preview.json'), 'utf8')).decks
+  const decks = JSON.parse(fs.readFileSync(path.join(OUT, 'decks/preview.json'), 'utf8')).decks
   const named = (t, l) => l.some((x) => x && norm(P.plainOf(x)) === norm(t))
-  const pdata = (f) => (pv[f] = pv[f] || JSON.parse(fs.readFileSync(path.join(OUT, f, 'preview.json'), 'utf8')))
+  const pdata = pageData
   for (const it of items) {
     if (it.tag === 'IMG') {
       if (it.inA || it.frame || it.off) { if (it.frame) kinds.none.push(it); continue }
@@ -178,7 +184,8 @@ async function job(b, url, key, w, theme) {
     else if (c.kind === 'section') {
       const s = pdata(c.folder).sec[c.anchor]
       if (!s) continue
-      if ([s.h, s.s].some((x) => x && norm(P.plainOf(x)) === norm(it.text))) kinds.none.push(it)
+      if (!s.d && [s.h, s.s].some((x) => x && norm(P.plainOf(x)) === norm(it.text))) kinds.none.push(it)
+      else if (s.c) kinds.code.push(it)
       else (s.f ? kinds.sectionFig : c.folder === cfg.folder ? kinds.sectionHere : kinds.section).push(it)
     } else if (c.kind === 'out') {
       const rec = outRec[c.key], said = (x) => !x || norm(it.near).includes(norm(x))
@@ -190,7 +197,7 @@ async function job(b, url, key, w, theme) {
   const counts = Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, v.length]))
   const done = []
   for (const [k, list] of Object.entries(kinds)) {
-    const kind = k.startsWith('section') ? 'section' : k === 'strip' || k === 'slideHere' ? 'slide' : k.startsWith('out') ? 'out' : k
+    const kind = k.startsWith('section') || k === 'code' ? 'section' : k === 'strip' || k === 'slideHere' ? 'slide' : k.startsWith('out') ? 'out' : k
     let n = 0
     for (const it of pick(list, k === 'none' ? PER * 2 : PER)) done.push(Object.assign({ k }, await sample(page, url, it, kind, it.c, `${tag}-${k}-${++n}`, probs).catch((e) => (probs.push(`${tag}-${k}-${n}: ${e}`), { ok: false }))))
   }

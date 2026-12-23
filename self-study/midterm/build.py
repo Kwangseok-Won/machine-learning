@@ -1093,7 +1093,7 @@ def overview_page(questions: dict, metas: dict, parts: dict, data: dict, targets
                         f'<td class="n">{fixed}</td><td>{site or "없음"}{("<br>" + decks) if decks else ""}</td></tr>')
     out.append('<section class="block"><h2 id="map">장별 지도</h2>\n'
                "<p>장마다 문항 수, 원래 풀이를 고친 문항 수, 그 장을 가르치는 자습서 페이지와 교안 쪽입니다. 장 제목은 GitHub의 원고로, 문항 번호는 그 장의 문항으로 갑니다. "
-               "1권은 8~10장만, 2권은 몇 장만 자습서에 짝이 있습니다. 3권 1장과 2장은 장별 자습 페이지가 없어서 주 페이지와 참고 자료를 적었습니다.</p>\n"
+               "1권은 8~10장만, 2권은 몇 장만 자습서에 짝이 있습니다. 3권은 장마다 자습 페이지가 있습니다.</p>\n"
                '<div class="tbl"><table><thead><tr><th>장</th><th>원고</th><th>문항</th><th class="n">수</th><th class="n">고침</th>'
                f'<th>자습서와 교안</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>\n</section>')
     src = data["source"]
@@ -1101,9 +1101,9 @@ def overview_page(questions: dict, metas: dict, parts: dict, data: dict, targets
                f"<li>문항, 보기, 원래 풀이: 학습자가 받은 연습 자료 두 PDF입니다. 예상문제집({src['pages']['questions_pdf']}쪽)과 「정답과 풀이」({src['pages']['answers_pdf']}쪽)입니다. "
                "문제와 보기와 원래 풀이는 PDF에 실린 글자 그대로 옮겼고, 고치지 않았습니다. 다만 PDF에서 줄이 바뀐 자리는 이어 붙였고, 코드 상자가 다음 줄로 넘겨 그린 긴 줄은 한 줄로 되돌렸습니다. 띄어 써도 붙여 써도 되는 이음 14곳은 더 흔한 표기를 골랐습니다. "
                "글자는 PDFium으로 뽑았고, 모든 쪽을 pdftotext와 Ghostscript로 뽑은 글과 맞춰 보았습니다. 두 PDF에는 그림이 없어서 쪽 그림은 싣지 않았습니다. "
-               "학습자가 2026-12-08에 이 문항을 사이트에 실어도 된다고 했고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
-               '<li>교재 원고: 「파이썬 백과」 1권(파이썬), 2권(딥러닝), 3권(로봇)의 원고입니다(<a href="https://github.com/playideas/python-book" target="_blank" rel="noopener">github.com/playideas/python-book</a>). '
-               f"2026-10-25의 커밋 {esc(targets.sources['commit'][:8])}에서 읽었고, 링크는 main 브랜치(branch)의 같은 파일로 갑니다. 원고의 글은 CC BY-NC-SA 4.0, 코드는 MIT 라이선스입니다.</li>"
+               "이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
+               '<li>교재 원고: 「파이썬 백과」 1권(파이썬), 2권(딥러닝), 3권(로봇)의 원고입니다(<a href="https://github.com/Kwangseok-Won/python-book" target="_blank" rel="noopener">github.com/Kwangseok-Won/python-book</a>). '
+               f"2026-10-25의 커밋 {esc(targets.sources['commit'][:8])}에서 읽었습니다. 그때는 playideas/python-book에서 읽었습니다. 그 주소는 지금 열리지 않아서, 링크는 같은 글이 있는 저장소의 main 브랜치(branch)로 갑니다. 원고의 글은 CC BY-NC-SA 4.0, 코드는 MIT 라이선스입니다.</li>"
                "<li>자습서와 교안: 이 사이트의 장별 자습 페이지, 수학 기초 페이지, 교안 슬라이드 보기입니다. 교안은 강사의 수업 자료이고, 이 사이트에는 학습자의 공부용 사본으로 들어 있습니다.</li>"
                '<li>파이썬 문서: 몇몇 문항은 Python 3.14 공식 문서(<a href="https://docs.python.org/3.14/" target="_blank" rel="noopener">docs.python.org/3.14</a>)의 절로 잇습니다.</li>'
                "<li>실행: 문항의 코드와 해 보기는 Python 3.14.10(NumPy 2.5, PyTorch 2.15, scikit-learn 1.9)에서 돌렸습니다.</li></ul>\n</section>")

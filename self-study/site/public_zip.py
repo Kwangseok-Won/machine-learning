@@ -12,6 +12,7 @@ The result goes to <served folder>/<public.json, lab_zip.path>, and its size and
 
 import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -36,21 +37,52 @@ GUARD = '''    def from_own_page(self):
 '''
 README_AT = "  serve.py     로컬 서버 (표준 라이브러리만)\n"
 README = README_AT + "               2026-12-22 공개 사이트 판: 다른 웹 페이지가 보낸 실행 요청은 거절함\n"
+SITE_PAGE = "https://kwangseok-won.github.io/machine-learning/labcopy/index.html"
+# (pattern, new text): each pattern stands exactly once in its file. What only the school's network or one person's
+# computer knows goes, and the lines that spoke to the learner alone now speak to every reader.
+EDITS = {
+    "serve.py": ((re.escape(GUARD_AT), GUARD),),
+    "README.txt": (
+        (re.escape(README_AT), README),
+        (r"(?m)^원본: http://\S+$", "원본: 수업 강의실의 서버"),
+        (r'\[방법 2\] Claude artifact "강의 코드 실험실 \(사본\)"\n  - 첫 화면에서 이 zip 을 고르면 그 브라우저에 보관됨[^\n]*\n',
+         f'[방법 2] 공개 사이트의 페이지 "강의 코드 실험실 (사본)": {SITE_PAGE}\n'
+         "  - 단추를 누르면 이 zip 을 받아 그 브라우저에 보관함 -> 다음부터 바로 열림\n"),
+        (r"다른 브라우저/기기에서는 zip 을 한 번 더 고르면 됨", "다른 브라우저/기기에서는 단추를 한 번 더 누르면 됨"),
+        (r"artifact 에서는 고친 코드를", "그 페이지에서는 고친 코드를"),
+        (r"출처: [A-Z]:\\\S+ \(zip 안 ref/self-study/\)",
+         "출처: https://github.com/Kwangseok-Won/machine-learning 의 self-study/robotics/en (zip 안 ref/self-study/)"),
+        (r"강의 자료 사본이므로 개인 실습용으로만 사용\.", "강의 자료의 저작권은 강사에게 있음. 학습자가 공부하며 모은 사본."),
+    ),
+    "manifest.json": ((r'"원본": "http://[^"]*"', '"원본": "수업 강의실의 서버"'),),
+}
+FOLDERS = (                                     # the longest first
+    (r"C:\opt\sesac\machine-learning-self-study\self-study", "self-study"),
+    (r"C:\Users\user\Downloads\26sesac13", "<수업 폴더>"),
+    (r"C:\Users\user", "<사용자 폴더>"),
+)
 
 
 def patched(name: str, blob: bytes) -> bytes:
     """The bytes the public zip holds for the entry `name`."""
-    edits = {TOP + "serve.py": (GUARD_AT, GUARD), TOP + "README.txt": (README_AT, README)}
-    if name not in edits:
+    edits = EDITS.get(name.removeprefix(TOP), ())
+    if not edits and not name.endswith(".json"):
         return blob
-    old, new = edits[name]
     text = blob.decode("utf-8")
-    crlf = "\r\n" in text
-    text = text.replace("\r\n", "\n")
-    if text.count(old) != 1:
-        sys.exit(f"public_zip.py: {name} does not look as expected")
-    text = text.replace(old, new)
-    return (text.replace("\n", "\r\n") if crlf else text).encode("utf-8")
+    if edits:
+        crlf = "\r\n" in text
+        text = text.replace("\r\n", "\n")
+        for pattern, new in edits:
+            text, n = re.subn(pattern, lambda _: new, text)
+            if n != 1:
+                sys.exit(f"public_zip.py: {name} does not look as expected ({n} times {pattern[:40]})")
+        text = text.replace("\n", "\r\n") if crlf else text
+    if name.endswith(".json"):                  # a recorded run may hold a JSON text inside its JSON text
+        for folder, new in FOLDERS:
+            for slash in ("\\" * 4, "\\" * 2):
+                text = text.replace(folder.replace("\\", slash), new)
+        json.loads(text)
+    return text.encode("utf-8")
 
 
 def main() -> None:

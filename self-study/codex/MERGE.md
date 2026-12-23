@@ -60,7 +60,7 @@
 
 순서대로입니다. 2026-12-15 11:22의 마지막 실행은 모든 결과 파일 430개가 직전과 바이트까지 같았습니다.
 
-1. `DECKS/interactive`: `npm ci`(2026-12-14, 패키지 46개 설치), `npm run build`. 두 묶음 파일은 돌릴 때마다 같은 바이트입니다.
+1. `DECKS/interactive`: `npm ci`(2026-12-14, 패키지 46개 설치), `npm run build`. 두 묶음 파일은 돌릴 때마다 같은 바이트입니다. (2026-12-22 덧붙임: 지금은 `SP`에서 `pnpm install --frozen-lockfile`, `pnpm build`입니다. `tooling.md` 6절.)
 2. `CI`: `gen_data.py`, `build.py`(`course-index.html` 328,410바이트). `gen_data.py`는 교안 폴더의 새 PDF 때문에 그대로는 멈춥니다(8절). 임시 도구가 그 PDF들을 메모리에서만 폴더 검사에서 빼고 돌렸습니다. `gen_data.py`는 고치지 않았습니다.
 3. `DECKS/decks_site.py`: 슬라이드 보기 40개.
 4. `R/day2/page`: `build.py`, `build.py --web`.
@@ -114,3 +114,14 @@
 - Codex가 `SP/HANDOFF.md`에 더한 것은 제목 "2026-12-12~13 로봇 수업 자습서"와 세 줄입니다. `SP/HANDOFF.md`의 절 "Codex 작업 인계, 한글 코드를 영어로, 12/11 SLAM 보충: codex-1214" 안에 "Codex가 남긴 기록"으로 옮기면 맞습니다. 두 곳은 지금과 다릅니다. Codex가 확인했다는 수(사이트 13개 페이지, 교안 15개)는 3주 전 사이트의 것입니다. "이번 변경의 배포 대상은 GitHub 저장소"라는 말은 Codex 쪽의 사정이고, 이 브랜치의 사이트는 artifact로 게시합니다.
 - 브라우저 검사 둘은 `CODEX/check/`에 두었습니다. `node fig_editor_check.js <빈 임시 폴더>`, `node merge_extra_check.js <빈 임시 폴더>`로 돌리고, 마지막 줄이 `ALL CHECKS PASSED`입니다. 사이트를 먼저 빌드하고, 다른 브라우저 검사와 겹치지 않게 하나씩 돌립니다. 그림 묶음의 three 판을 바꾸면 앞의 것을 다시 돌려 보면 됩니다.
 - 나머지 임시 도구와 기록은 스크래치 폴더 `c1214/codex-merge`에 있습니다(다시 만드는 순서 `tools2/rebuild.sh`, 새 PDF를 메모리에서 비키는 `tools/gen_data_skip_slam.py`, 측정 결과 `measure/`). 컴퓨터를 다시 켜면 지워질 수 있습니다.
+
+## 9. 사이트에 합류 (2026-12-22, 단계 site:join)
+
+이 병합으로 들어온 것과 그 뒤의 단계가 고친 것을 모두 사이트에 넣고 다시 만들었습니다. 바뀐 파일과 검사는 `SITE/STATE.md`의 "codex-1214의 site:join"에 있습니다. 게시는 다음 단계 site:publish가 합니다.
+
+- **세 페이지:** 1장과 2장은 수업 색인의 "자습 세트"와 장별 자료에, 용어집은 "그 밖의 자료"에 있습니다. 용어집은 그때까지 색인에 없었습니다. 1장과 2장에서 나가고 들어오는 함께 보기 19개, 용어집과 `hbkb`를 잇는 함께 보기 7개, 1장과 2장의 바깥 참고 링크 9개를 더했습니다. 예상문제 181~200번도 이제 1장과 2장의 절로 갑니다.
+- **묶음 파일:** 5절의 명령은 이제 `SP`에서 `pnpm install --frozen-lockfile`, `pnpm build`입니다. three는 0.182.0입니다(`tooling.md`, `review-figures.md`). `SITE/out/decks/figures.js`는 1,254,606바이트, `SITE/out/editor.js`는 700,273바이트입니다. 보기 42개가 모두 오류 없이 뜹니다.
+- **7절의 물음:** 낱말과 사실은 `review-pages.md`가, 그림과 읽기 줄의 수와 `THREE.Clock` 경고는 `review-figures.md`가, 예제의 한글 코드는 `examples.md`가 답하고 고쳤습니다.
+- **8절에서 풀린 것:** 표에 없던 PDF 가운데 SLAM 교안 둘은 교안 키트에 들어왔고(kit:slam12), 나머지는 `EXCLUDED_PDFS`에 이유와 함께 적혀 있어 `gen_data.py`가 멈추지 않습니다. `gen_data.py`는 수업 저장소와 PDF가 없는 기계에서도 돕니다.
+- **8절에서 남은 것:** `SP/guide/check_robotics.py`는 그대로입니다. 사다리를 다시 낼 때 고칩니다.
+- **Codex의 `DECKS/figures.json`에 새 꼴 둘:** `scene` 말고 `fig3d`(13장 페이지의 3차원 그림)와 `link`(장 페이지의 그림이나 실습으로 가는 줄)가 생겼습니다(`DECKS/README.md`의 "움직이는 그림과 코드 예제").

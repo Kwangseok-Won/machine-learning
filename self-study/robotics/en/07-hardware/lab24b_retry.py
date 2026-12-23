@@ -1,4 +1,4 @@
-# English rewrite of the course repository file src/07-hardware/lab24b_retry.py (instructor lab file, untracked in the course repository, file time 2026-11-23; not in the textbook repository)
+# English rewrite of the course repository file src/07-hardware/lab24b_retry.py (instructor lab file, file of 2026-11-23; not in the textbook repository)
 """Session 24 hands-on run 3: raise the loss rate to 0.20 (about 36 seconds)."""
 import feetech as ft
 from fake_servo import FakeBus, FakeServo, VirtualClock
