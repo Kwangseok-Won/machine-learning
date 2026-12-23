@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T02:02Z
-- now: Queue 3: the ten Python decks are final (remarks beside code joined to their lines); the 24 robotics decks are being drawn with the final kit; then build, tests, a small independent review, publish as site version 48. The learner started 학습과 현장 3일차_Simple_20261223.pdf at page 58 on 2026-12-23; that PDF is not in the course repository yet
+- last update (UTC): 2026-12-23T02:45Z
+- now: Queue 3: an independent review of 126 redrawn pages found 82 faults; nearly all are mended in the kit or by hand, the 24 robotics decks are drawn a last time with it (about 40 minutes), a second review reads 132 pages of the other 17 decks; then build, tests, site version 48
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
