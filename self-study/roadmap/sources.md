@@ -1,0 +1,77 @@
+# 자료 기록
+
+로드맵에서 옮긴 강의의 자료는 강의마다 `check/<강의>.md`에 적습니다. 이 파일에는 우리가 직접 쓴 부분의 자료를 적습니다. 지금은 페이지 `ch17`의 세 부분(`ch17-sessions`, `saving-a-policy`, `ppo-libraries`)입니다. 2026-12-23에 클라우드 세션에서 읽었습니다. 받은 사본은 스크래치에 두었고, 여기에는 요약과 짧은 인용만 적습니다. 웹의 글은 자료로만 읽었습니다.
+
+학습자가 2026-12-23에 보낸 링크는 이것입니다(그대로 옮김).
+
+> https://docs.pytorch.org/tutorials/recipes/recipes/what_is_state_dict.html
+> https://d2l.ai/chapter_builders-guide/saving-loading.html
+> https://www.loc.gov/preservation/digital/formats/fdd/fdd000644.shtml
+> MathJax 적용
+> https://www.mathjax.org/ https://github.com/mathjax/MathJax https://en.wikipedia.org/wiki/MathJax
+> https://docs.cleanrl.dev/ https://github.com/vwxyzjn/cleanrl
+> https://stable-baselines3.readthedocs.io/en/master/ https://github.com/DLR-RM/stable-baselines3
+
+## 수업 자료
+
+| 번호 | 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|---|
+| 1 | 교안 「학습과 현장 3일차, 12월 23일 판」(`learn3c`, 145쪽) | `../decks/data/learn3c.json` | 모든 쪽의 글을 읽음 | 145쪽 끝까지. 그림은 글로 알 수 없는 곳만 봄 |
+| 2 | 교재 『파이썬 완전 백과사전』 3권 17장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `17db8cfd3c15583a` | 글로 읽음 | 끝까지 |
+| 3 | 수업 코드 `src/17-reinforcement-learning`의 예제 24개와 모듈 7개 | 로봇 과정 저장소 `cf7741d`(2026-12-16) | 읽고, 영어로 옮기고, 두 판을 스크래치에서 모두 돌림 | 끝까지. 직접 실행의 답(`lab*`)은 제목만 |
+
+## 웹 자료
+
+SHA-256은 받은 파일의 앞 16자입니다.
+
+| 번호 | 자료 | 주소 | 판과 지문 | 끝까지 |
+|---|---|---|---|---|
+| 4 | PyTorch 안내 What is a state_dict in PyTorch | 위의 첫 링크 | 2024-02-06에 고친 판, `5271853f449ef783` | 끝까지 |
+| 5 | Dive into Deep Learning 5.6절 Saving, Loading, and Pretrained Weights | 위의 둘째 링크 | `7d26cdbe03f3f0dd` | 절 끝까지. 코드는 PyTorch 칸을 읽고 다른 틀의 칸은 훑어봄 |
+| 6 | 미국 의회도서관 형식 설명 fdd000644, PyTorch Serialized File Format | 위의 셋째 링크 | 2025-04-02에 고친 판(상태는 preliminary), `31ae154b34ff6fc3` | 끝까지 |
+| 7 | PyTorch 2.16 Serialization semantics | `https://docs.pytorch.org/docs/2.16/notes/serialization.html` | 2026-12-07에 고친 판, `06d8c8dcc376e272` | 끝까지 |
+| 8 | PyTorch 안내 Saving and Loading Models | `https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html` | 2025-06-26에 고친 판, `a1b857145b82dcac` | 끝까지 |
+| 9 | PyTorch 2.16 Reproducibility | `https://docs.pytorch.org/docs/2.16/notes/randomness.html` | 2026-11-20에 고친 판, `70eec555238ad314` | 끝까지 |
+| 10 | Python 문서 pickle | `https://docs.python.org/3/library/pickle.html` | 3.15.3, `36959238355ef9dd` | 경고, 형식, `__reduce__`까지. 예제는 훑어봄 |
+| 11 | safetensors의 문서와 README | `https://huggingface.co/docs/safetensors/`, 저장소의 README | `ed557f70a4e6a29d`, `3804622a6a1be3e9` | 끝까지 |
+| 12 | CleanRL 첫 페이지, README, Basic Usage | 위의 링크, `https://docs.cleanrl.dev/get-started/basic-usage/` | `dd21750a0cebc4a2`, `874fade1a9cd0530`, `8b0777cb3714463b` | 끝까지 |
+| 13 | CleanRL PPO 페이지 | `https://docs.cleanrl.dev/rl-algorithms/ppo/` | `0c18cd59828391c0` | 머리말, `ppo.py`, `ppo_continuous_action.py`의 절. Atari와 여러 GPU의 절은 읽지 않음 |
+| 14 | CleanRL의 `ppo_continuous_action.py`와 `pyproject.toml` | `https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/ppo_continuous_action.py` | 커밋 `fe8d8a0`(2026-04-20). 이 파일은 `35896b1`(2023-11-27)에서 마지막으로 바뀜. `326dd8678bf9cc51`, `a628568b59baf3bc` | 353줄 끝까지. MIT |
+| 15 | Stable-Baselines3 문서: 첫 페이지, Getting Started, RL Tips and Tricks, PPO, Using Custom Environments, On saving and loading, 그리고 README | 위의 링크 아래 `guide/`와 `modules/ppo.html` | master, 저장소 커밋 `9286377` | 다섯 쪽을 끝까지. README도 끝까지 |
+| 16 | Stable-Baselines3 2.9.2의 코드 | 설치한 패키지 | `ppo/ppo.py`, `common/on_policy_algorithm.py`, `common/policies.py`, `common/env_checker.py`, `common/base_class.py` | PPO가 쓰는 곳을 읽음. MIT |
+| 17 | MathJax 첫 페이지, README, 영문 위키백과 "MathJax" | 위의 링크 | `786cff7e18b10f4f`, `cb4220e9d5884ad7`, `52a9b9500d5461e8` | 끝까지 |
+| 18 | Stable-Baselines3 2.9.2의 패키지 정보 | PyPI, 설치한 패키지의 `METADATA`, 태그 v2.9.2의 `setup.py` | `Requires-Python: >=3.10`, `torch<3.0,>=2.8` | 필요한 판의 줄만. 마지막 확인에서 봄 |
+
+읽지 못한 자료는 없습니다. 위키백과의 API가 요청이 많다며 두 번 거절해서, 같은 글을 `?action=raw`로 받아 읽었습니다.
+
+## 자료끼리 다른 곳
+
+- **가중치가 든 파일.** 의회도서관의 설명(6번)은 앞부분에서 가중치와 편향이 든 파일의 확장자가 `.pkl`이라고 적습니다. 같은 글의 뒷부분과 PyTorch의 문서(7번), 그리고 연 파일은 다릅니다. `data.pkl`에는 이름과 모양만 있고 숫자는 `data/`의 파일에 있습니다. 페이지는 뒤쪽을 따르고, 그 말을 상자에 적었습니다.
+- **씨앗이 같으면 같은 결과.** 교안 115쪽의 용어는 조건 없이 그렇게 적습니다. PyTorch의 문서(9번)는 판이나 기계가 다르면 보장하지 않는다고 적고, 실제로 이 컴퓨터의 결과는 책과 달랐습니다. 원본 코드를 돌려도 같으니 영문판의 탓은 아닙니다. 페이지의 15차시에 두 결과를 나란히 적었습니다.
+- **PPO 코드의 길이.** 교안 80쪽은 `PPO도구.py`가 150줄 남짓이라고 적습니다. 파일은 95줄이고, `강화도구.py` 46줄을 더하면 141줄입니다. 책의 머리말은 파일 이름 없이 "150줄 남짓"이라고만 적습니다.
+- **Stable-Baselines3에 필요한 파이썬.** 저장소의 README와 `setup.py`(15번, master)는 3.11 이상이라고 적습니다. 다음 판의 조건입니다. 2.9.2의 README와 패키지 정보(18번)는 3.10 이상입니다. 페이지는 2.9.2를 말하므로 3.10으로 적었습니다.
+- **끊긴 판.** 수업의 코드와 Stable-Baselines3는 시간이 다 되어 끊긴 판에서 다음 상태의 가치를 더합니다. CleanRL의 파일은 끝난 판과 끊긴 판을 나누지 않습니다. 페이지의 표에 적었습니다.
+
+## 마지막 확인에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 옮긴 강의의 고침 줄은 모두, 그 밖의 말은 45개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| bandit, MDP, Q-러닝 | Auer 등 2002(정리 1), Sutton과 Barto 2판(55, 202, 271, 328, 338쪽), Ng 등 1999, Watkins와 Dayan 1992, Dex-Net 1.0, Gymnasium-Robotics의 FetchReach, Gymnasium의 FrozenLake와 CartPole, 교재 2권 1.3절 |
+| 정책 경사와 PPO | Williams 1992(8.3절), Sutton 등 1999, A3C, GAE(3절, 6.3.1절), TRPO, PPO(표 1, 3, 5), Engstrom 등 2020(그림 1, 표 3), Rudin 등 2021, PyTorch의 최적화기 문서, 교재 2권 8.9절 |
+| 로봇의 설정 | legged_gym의 보상과 설정, rsl_rl 1.0.2의 `ppo.py`와 `actor_critic.py`, Isaac Lab v2.3.0의 ANYmal-D 설정(평지 300회, 험지 1500회) |
+| DQN에서 SERL까지 | DQN 2013과 2015, Double DQN, DDPG, TD3, SAC와 후속 논문, Zhu 등(그림 10의 NPG 7.4시간), RLPD, SERL(표 2와 공개된 코드), HIL-SERL(표 1), LeRobot의 문서, Gymnasium의 Pendulum |
+| 파일과 라이브러리 | 위의 4~11번, CleanRL의 파일과 `pyproject.toml`(커밋 `fe8d8a0`을 새로 받아 줄 번호를 맞춤), 15번과 18번 |
+| 수업 | 교안 `learn3c`의 145쪽 전부, 교재 3권 16.6절과 17장, 수업 코드 |
+
+책 누리집 `incompleteideas.net`은 https로 두 번 열어 보았는데, 한 번은 끊겼고 한 번은 스스로 서명한 인증서가 왔습니다. http로는 열립니다. 그래서 페이지의 링크를 http로 적었습니다.
+
+## MathJax의 판
+
+이 페이지는 사이트의 다른 페이지처럼 MathJax 3.2.2를 씁니다. 새 판으로 옮길지는 나중에 사이트 전체에서 정합니다. 읽은 글이 판에 대해 적은 것은 이렇습니다.
+
+- 첫 페이지는 새로 쓰는 사람에게 4 판을 보여 줍니다. 주소는 `cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js`이고, 판을 고정하려면 `mathjax@4.0.0`처럼 적으라고 합니다.
+- 2 판도 계속 쓸 수 있다고 적습니다. 아주 오래된 브라우저에는 3.2나 2.7을 쓰라고 합니다. 3 판은 IE11을 지원했습니다.
+- 저장소의 README도 `mathjax@4`를 설치하게 하고, 3 판과 2 판은 `legacy-v3`, `legacy-v2`라는 가지에 있습니다.
+- 위키백과의 글은 판마다 무엇이 달라졌는지 적지 않습니다. 가장 새로운 판의 번호는 다른 데이터베이스에서 가져오게 되어 있어 글에서는 보이지 않습니다.

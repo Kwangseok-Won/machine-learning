@@ -68,7 +68,7 @@ $PY build.py && node smoke.js page_script.js     # kkeonaeneun.html
 
 ### Robotics study sets (`robotics/`)
 
-One set per class day, keyed by book chapter: `day2/` (chapter 3, kinematics), `ch4/` (MuJoCo), `ch5/` (ROS 2), `ch6/` (URDF), `ch7/` (hardware), and since 2026-12-02 `ch8/` (sensors and the Kalman filter), `ch9/` (robot vision), `ch10/` (human pose and motion estimation), `ch11/` (SLAM) and `ch12/` (PID control), and since 2026-12-08 `ch13/` (path planning; run `site-1208b`). HANDOFF.md has the table of chapters, class dates, slide decks and source folders. Chapters 1 and 2 (`intro/ch1.html`, `intro/ch2.html`) and the glossary (`glossary/glossary.html`, 40 terms) came from Codex (pull request 3 of `main`, taken over on 2026-12-14; `codex/MERGE.md` says how) and have no builder: edit the HTML itself, then build the site copy. Chapters 14 to 24 have no set yet, only the explainers `dwa` (14.5) and `cone` (15.2).
+One set per class day, keyed by book chapter: `day2/` (chapter 3, kinematics), `ch4/` (MuJoCo), `ch5/` (ROS 2), `ch6/` (URDF), `ch7/` (hardware), and since 2026-12-02 `ch8/` (sensors and the Kalman filter), `ch9/` (robot vision), `ch10/` (human pose and motion estimation), `ch11/` (SLAM) and `ch12/` (PID control), and since 2026-12-08 `ch13/` (path planning; run `site-1208b`). HANDOFF.md has the table of chapters, class dates, slide decks and source folders. Chapters 1 and 2 (`intro/ch1.html`, `intro/ch2.html`) and the glossary (`glossary/glossary.html`, 40 terms) came from Codex (pull request 3 of `main`, taken over on 2026-12-14; `codex/MERGE.md` says how) and have no builder: edit the HTML itself, then build the site copy. Chapters 14 to 24 have no set of this kind; chapters 17 and 18 have pages from `roadmap/`, chapters 14 and 15 the explainers `dwa` (14.5) and `cone` (15.2).
 
 - `ch11/` has a part of its own on the supplement class of 2026-12-11 (`#slam12` on the page, periods 1 to 12; the class material in English is `en/slam12/`). `ch11/runs/` and `ch13/runs/` hold the runs that show why some numbers differ from the slides (the computer, not the code).
 - `ch13/` differs from the other sets: it adds `sources.md` (the nine sources of the learner's Hermes request 33, read to their ends) and `figures/` (`gen_figures.py` runs the class code of `src/13-path-planning` from a scratch copy and writes `data/*.json` and `img/*.png` for the figure pairs, seven until 2026-12-08 and twelve since 2026-12-22; one of them, `potcut`, redraws the figure of `path2` page 57 from the class function and came on 2026-12-08 with the run `p57-fig`). Its page puts each plane figure beside a 3D view from the kit `fig3d/` (see below), quotes the English code of `en/13-path-planning` (since 2026-12-15, compared at build time) and has five 2D exercises: `widgets/`, ES modules without a build step (`node test_widgets.js`, last line ALL CHECKS PASSED; `widgets/README.md`). `interactive/` holds the plan and the build notes of the views and exercises, `potential/` the reading behind the longer text on potential fields.
@@ -130,7 +130,7 @@ node test_lab.js         # last line ALL CHECKS PASSED
 
 ### The site "로봇 수업 자습서" (`site/`)
 
-Since 2026-11-27 the study pages live in one artifact, the site, at the course index url (`index` in `robotics/published.json`). The course index is its main page; the other pages are HTML files `<key>/index.html`. `site/pages.json` lists them with their groups: the chapter pages (`ch1`, `ch2`, `day2`, `ch4` to `ch13`) with the explainers `depth` (10.6), `dwa` (14.5) and `cone` (15.2), the team-project page `team`, the reference pages (`glossary`, `wiki`, `materials`, `hbkb`), the maths pages (`detgrad`, `symbols`, `linalg`, `rank`), the practice pages (`trainer`, `notebooks`, `notebooks1` to `notebooks5`, `solutions`), the group 시험 대비 (`midterm` to `midterm5`, `exercise` to `exercise3`) and `labcopy`; the lab files sit once under `lab/`. The history of its versions is in `site/STATE.md` (from 46) and `workflow/RUNS.md` (32 to 45). The guide "혼자 푸는 사다리" stays its own artifact, because its saved progress belongs to that artifact's database; it links into the site, and the public copy carries it too.
+Since 2026-11-27 the study pages live in one artifact, the site, at the course index url (`index` in `robotics/published.json`). The course index is its main page; the other pages are HTML files `<key>/index.html`. `site/pages.json` lists them with their groups: the chapter pages (`ch1`, `ch2`, `day2`, `ch4` to `ch13`, `ch17`, `ch18`) with the explainers `depth` (10.6), `dwa` (14.5) and `cone` (15.2), the team-project page `team`, the reference pages (`glossary`, `wiki`, `materials`, `hbkb`), the maths pages (`detgrad`, `symbols`, `linalg`, `rank`), the practice pages (`trainer`, `notebooks`, `notebooks1` to `notebooks5`, `solutions`), the group 시험 대비 (`midterm` to `midterm5`, `exercise` to `exercise3`) and `labcopy`; the lab files sit once under `lab/`. The history of its versions is in `site/STATE.md` (from 46) and `workflow/RUNS.md` (32 to 45). The guide "혼자 푸는 사다리" stays its own artifact, because its saved progress belongs to that artifact's database; it links into the site, and the public copy carries it too.
 
 ```bash
 # site/ (run from inside it)
@@ -219,6 +219,19 @@ node check/drive.js cone.html <empty scratch dir> check/look.js   # also control
 ```
 
 - Like `dwa` it lives only in the site, and every number in the text comes from `data.json` through `{{path|format}}` marks. Two parts load only on request: the Rapier slope (section 3, from the CDN) and the live MuJoCo bench (section 4, the site's own `lab/mujoco.js`).
+
+### Lessons of the Robotics Roadmap in our pages (`roadmap/`)
+
+Since 2026-12-23 (the learner: "내용이 정확하다면 자습서 본문으로써도 삽입", then "나머지 강의도 모두 정확한지 확인해서 자습서 본문에 넣을 것"): the 58 lessons of the Robotics Roadmap are checked claim by claim and then adapted to the site's language and terms, beside parts of our own. The first pages are `ch17` (reinforcement learning: the five class sessions, saving a policy with a figure that runs it, PPO libraries, four lessons) and `ch18` (imitation learning: behavior cloning). `roadmap/README.md` has the steps for the next lesson, `roadmap/STATE.md` the state, `check/<part>.md` the record of every claim, `sources.md` what was read for our own parts. The adapted text and figures are under the lesson's licence (CC BY-NC-SA 4.0): the credit line of every lesson and `LICENSE.md` stay.
+
+```bash
+# roadmap/ (run from inside it)
+$PY -X utf8 build.py            # out/<page>.html; last line OK
+$PY -X utf8 test_roadmap.py     # last line ALL CHECKS PASSED
+node check/look.js out/ch17.html <empty scratch dir> --shots
+```
+
+- The English code of chapter 17 is `robotics/en/17-reinforcement-learning/`. A class run differs from ours by the computer (five seeds, 46 percent on average on both): the page says so.
 
 ### The midterm practice set (`midterm/`)
 

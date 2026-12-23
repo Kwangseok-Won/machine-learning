@@ -1384,9 +1384,9 @@ CHAPTERS = [
     (16, "MPC 맛보기: 앞을 내다보며 움직이기", "16-mpc",
      "12/17(쪽 기록 없음), 12/21 오전(7~10차시). 학습자가 적은 진도는 12/21에 긴 판 교안의 45쪽부터 끝까지입니다.", [("learn2b", [6, 7, 8, 9, 10]), ("learn2c", [6]), ("learn2", [6, 7, 8, 9, 10])], []),
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
-     "12/22(11~12차시), 12/23 오전(13~15차시). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 12월 23일 판의 58쪽부터 끝까지입니다.", [("learn3c", [11, 12, 13, 14, 15]), ("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], []),
+     "12/22(11~12차시), 12/23 오전(13~15차시). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 12월 23일 판의 58쪽부터 끝까지입니다.", [("learn3c", [11, 12, 13, 14, 15]), ("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], ["ch17"]),
     (18, "모방 학습: 보고 따라 하는 로봇", "18-imitation-learning",
-     "수업 기록이 아직 없습니다.", [("learn4", [16, 17, 18])], []),
+     "수업 기록이 아직 없습니다.", [("learn4", [16, 17, 18])], ["ch18"]),
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
      "수업 기록이 아직 없습니다.", [("learn4", [19, 20])], []),
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
@@ -1449,6 +1449,9 @@ STUDY_PAGES = {
     "dwa": ("robotics", "dwa", "DWA 그림 풀이"),
     # 2026-12-23 (queue 4 of the run codex-1214): the explainer of deck learn1b pages 33 and 34 (section 15.2).
     "cone": ("robotics", "cone", "마찰 원뿔 그림 풀이"),
+    # 2026-12-23: chapters 17 and 18 from the checked lessons of the Robotics Roadmap and our own parts (SP/roadmap).
+    "ch17": ("robotics", "ch17", "17장 자습"),
+    "ch18": ("robotics", "ch18", "18장 자습"),
     # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
     # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
     "glossary": ("site", "glossary", "용어집"),
@@ -1499,6 +1502,8 @@ PAGE_NOTES = {
     "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 열두 개는 3차원 보기를 옆에 두고, 손으로 움직이는 실습 화면이 다섯 개 있습니다.",
     "dwa": "14장 14.5절, 추정과 제어 5일차 개정증보판 81쪽(23차시)의 동적 창(dynamic window) 그림을 수업 예제 동적창.py로 한 단계씩 움직여 보는 페이지입니다. 12/9 수업에 쓴 보충판 교안에서는 88쪽이 같은 그림입니다.",
     "cone": "15장 15.2절, 학습과 현장 1일차 추가 자료판 33쪽과 34쪽(2차시)의 마찰 원뿔(friction cone) 그림을 하나씩 움직여 보는 페이지입니다. 수업 예제 b03, b04, b05를 돌린 값과 직접 집어 보는 시뮬레이션이 있습니다.",
+    "ch17": "17장 자습 페이지입니다. 1절은 학습과 현장 3일차 12월 23일 판의 11~15차시를 따르고, 뒤의 여섯 절은 강화 학습의 기초, 정책 경사, PPO, 정책 저장하기, 학습 라이브러리, off-policy 방법을 다룹니다.",
+    "ch18": "18장 자습 페이지입니다. 지금은 행동 복제(behavior cloning) 한 절이 있습니다. 나머지는 강의를 확인하는 대로 더합니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
     "hbkb": "HB Robotics Knowledge Base를 자습서의 용어 기준과 참고 자료로 쓰는 페이지입니다. 이 지식 베이스(knowledge base)는 ROS 2로 로봇을 만드는 사람을 위한 짧은 영어 글 모음입니다. 용어 기준 표, 장별 읽기 지도, 모든 글의 한 줄 요약이 있습니다.",
@@ -1559,6 +1564,9 @@ STUDY_SECTIONS = {
     **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
     # Chapter 15 (2026-12-23): session 2 (the friction cone, book 15.2) of the day-1 decks leads to the explainer cone.
     **{(deck, 2): ("cone", None) for deck in ("learn1b", "learn1r", "learn1")},
+    # Chapter 17 (2026-12-23): sessions 11 to 15 of all three day-3 decks lead to their parts of the page ch17, which follow the
+    # edition of 12/23 (learn3c); the other two editions have the same sessions.
+    **{(deck, n): ("ch17", f"ch17-sessions-{n}") for deck in ("learn3c", "learn3b", "learn3") for n in range(11, 16)},
     # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
     # ch11:slam12 of the run codex-1214; periods 5 and 6 too, whose book sections are in chapter 8). The parts are h3
     # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.

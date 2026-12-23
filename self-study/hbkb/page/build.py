@@ -193,6 +193,7 @@ def counts(d: Data) -> dict:
         "roadmap_lessons": d.roadmap["lessons_all"],
         "roadmap_terms": sum(1 for _f, e in d.term_entries if e["en"] in d.lesson_of),
         "roadmap_map": len(d.roadmap["lessons"]),
+        "roadmap_ours": len(d.roadmap["ours"]),
         "variants": sum(1 for _f, e in d.term_entries if e["ko_variants"]),
         "not_ours": terms["not_ours"]["count"],
         "links": len(links),
@@ -462,12 +463,20 @@ def chapter_map(d: Data) -> tuple[str, list]:
     return jump + "\n" + "\n".join(parts), toc
 
 
+def our_text(d: Data, lesson: str) -> str:
+    """The link to our own text of a lesson that has been checked and adapted (roadmap.json "ours", SP/roadmap)."""
+    if lesson not in d.roadmap["ours"]:
+        return ""
+    key, anchor = d.roadmap["ours"][lesson].split("#")
+    return f' <a href="{att(our_address(d, key, anchor))}" target="_blank" rel="noopener">우리 글로 읽기</a>'
+
+
 def roadmap_map(d: Data) -> str:
     """The roadmap's lessons by the book's chapters: our own line on what each covers."""
     rows = []
     for c in d.roadmap["chapters"]:
         where = f'<a href="{att(our_address(d, c["page"]))}" target="_blank" rel="noopener">{esc(c["label"])}</a>' if c["page"] else esc(c["label"])
-        items = "".join(f'<li>{lesson_link(d, k)}: {esc(d.roadmap["lessons"][k]["ko"])}</li>' for k in c["lessons"])
+        items = "".join(f'<li>{lesson_link(d, k)}: {esc(d.roadmap["lessons"][k]["ko"])}{our_text(d, k)}</li>' for k in c["lessons"])
         rows.append(f'<tr><td data-label="책의 장">{where}</td><td data-label="로드맵의 강의"><ul class="links">{items}</ul></td></tr>')
     return ('<table class="roadmap"><colgroup><col class="c-ch"><col></colgroup><thead><tr><th>책의 장</th><th>로드맵의 강의와 다루는 것</th></tr></thead>\n'
             f'<tbody>\n{chr(10).join(rows)}\n</tbody></table>')
