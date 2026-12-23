@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T09:37Z
-- now: the five items of the queue are done (PR #8 merged by the learner at 08:56Z) and site version 51 (the look of the buttons and menus) is on both sites. Running: the page of chapter 17 (lessons bandit-mdp and policy-gradient, the class sessions, saving a policy and the PPO libraries are written; ppo and off-policy are being finished, then an independent check), then it joins the site as version 53.
+- last update (UTC): 2026-12-23T09:59Z
+- now: the page of chapter 17 is written (four lessons, the five class sessions, saving a policy, the PPO libraries) and an independent check of the whole page runs; after it the page joins the site with ch18 as version 53 and the next pull request opens. Beside it the three lessons of chapter 15 are checked claim by claim. The page of chapter 18 waits for the PC's letter with the corrections.
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
