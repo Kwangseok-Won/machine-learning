@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T05:23Z
-- now: Queue 3 is done (site version 48, gh-pages abcade3). Queue 4: the author of the friction cone page is at work, its independent check follows; then the page joins the site
+- last update (UTC): 2026-12-23T05:55Z
+- now: Queue 4: the friction cone page is written, its independent check runs. Beside it: the seven linear algebra links and the reference site for terms that the learner asked for at 14:25 KST, and two charts of the reference deck learn1r whose curves were missing (found by a sharper figure check, mended). All go out together as site version 49
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
