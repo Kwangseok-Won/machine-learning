@@ -1378,9 +1378,9 @@ CHAPTERS = [
     # 프로젝트: 책상 정리 로봇 팔", which the decks and the course folders count as chapter 23; it has no chapter on 21, 22
     # and 24 of the new numbering. Those titles are the decks' covers (CHAPTER_BOOK has the links). The lab copy of
     # 2026-11-25 has none of these chapters, and there are no chapter sets for them yet. Chapter 15 has the explainer cone
-    # (section 15.2) and its English code en/15-manipulation since 2026-12-23.
+    # (section 15.2) and its English code en/15-manipulation since 2026-12-23, and the page ch15 (SP/roadmap) since the same day.
     (15, "매니퓰레이션: 물건을 잡고 옮기기", "15-manipulation",
-     "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], ["cone"]),
+     "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], ["ch15", "cone"]),
     (16, "MPC 맛보기: 앞을 내다보며 움직이기", "16-mpc",
      "12/17(쪽 기록 없음), 12/21 오전(7~10차시). 학습자가 적은 진도는 12/21에 긴 판 교안의 45쪽부터 끝까지입니다.", [("learn2b", [6, 7, 8, 9, 10]), ("learn2c", [6]), ("learn2", [6, 7, 8, 9, 10])], []),
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
@@ -1449,6 +1449,8 @@ STUDY_PAGES = {
     "dwa": ("robotics", "dwa", "DWA 그림 풀이"),
     # 2026-12-23 (queue 4 of the run codex-1214): the explainer of deck learn1b pages 33 and 34 (section 15.2).
     "cone": ("robotics", "cone", "마찰 원뿔 그림 풀이"),
+    # 2026-12-23: chapter 15 from three checked lessons of the Robotics Roadmap and a finder table of the class (SP/roadmap).
+    "ch15": ("robotics", "ch15", "15장 자습"),
     # 2026-12-23: chapters 17 and 18 from the checked lessons of the Robotics Roadmap and our own parts (SP/roadmap).
     "ch17": ("robotics", "ch17", "17장 자습"),
     "ch18": ("robotics", "ch18", "18장 자습"),
@@ -1502,6 +1504,7 @@ PAGE_NOTES = {
     "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 열두 개는 3차원 보기를 옆에 두고, 손으로 움직이는 실습 화면이 다섯 개 있습니다.",
     "dwa": "14장 14.5절, 추정과 제어 5일차 개정증보판 81쪽(23차시)의 동적 창(dynamic window) 그림을 수업 예제 동적창.py로 한 단계씩 움직여 보는 페이지입니다. 12/9 수업에 쓴 보충판 교안에서는 88쪽이 같은 그림입니다.",
     "cone": "15장 15.2절, 학습과 현장 1일차 추가 자료판 33쪽과 34쪽(2차시)의 마찰 원뿔(friction cone) 그림을 하나씩 움직여 보는 페이지입니다. 수업 예제 b03, b04, b05를 돌린 값과 직접 집어 보는 시뮬레이션이 있습니다.",
+    "ch15": "15장 자습 페이지입니다. 1절은 학습과 현장 1일차의 1~5차시에서 배운 것을 찾아가는 표이고, 뒤의 세 절은 잡기 계획, 집고 놓기, 힘 제어와 임피던스 제어를 다룹니다. 2차시의 마찰 원뿔은 그림 풀이 페이지가 따로 있습니다.",
     "ch17": "17장 자습 페이지입니다. 1절은 학습과 현장 3일차 12월 23일 판의 11~15차시를 따르고, 뒤의 여섯 절은 강화 학습의 기초, 정책 경사, PPO, 정책 저장하기, 학습 라이브러리, off-policy 방법을 다룹니다.",
     "ch18": "18장 자습 페이지입니다. 지금은 행동 복제(behavior cloning) 한 절이 있습니다. 나머지는 강의를 확인하는 대로 더합니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
@@ -1562,8 +1565,11 @@ STUDY_SECTIONS = {
     # 14.4 to 14.5) of all three day-5 decks leads to the explainer dwa. Its anchor is None: the link goes to the page
     # itself and carries the page's title (study_link). The text-only decks get no strips.
     **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
-    # Chapter 15 (2026-12-23): session 2 (the friction cone, book 15.2) of the day-1 decks leads to the explainer cone.
+    # Chapter 15 (2026-12-23): session 2 (the friction cone, book 15.2) of the day-1 decks leads to the explainer cone, the other
+    # sessions to the finder table of the page ch15, which has one row per topic of every session.
     **{(deck, 2): ("cone", None) for deck in ("learn1b", "learn1r", "learn1")},
+    **{(deck, n): ("ch15", "ch15-sessions-map") for deck in ("learn1b", "learn1r", "learn1") for n in (1, 3, 4, 5)},
+    **{("learn1c", n): ("ch15", "ch15-sessions-map") for n in (4, 5)},
     # Chapter 17 (2026-12-23): sessions 11 to 15 of all three day-3 decks lead to their parts of the page ch17, which follow the
     # edition of 12/23 (learn3c); the other two editions have the same sessions.
     **{(deck, n): ("ch17", f"ch17-sessions-{n}") for deck in ("learn3c", "learn3b", "learn3") for n in range(11, 16)},
