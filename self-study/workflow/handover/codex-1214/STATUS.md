@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T07:51Z
-- now: Site version 49 is being built and tested: the friction cone page, the new edition of day 3 (145 pages, deck learn3c), formulas with MathJax, the term rule and the links. The page of chapter 17 is being written beside it. After version 49: Tailwind CSS with the look of shadcn/ui, first on one page
+- last update (UTC): 2026-12-23T08:37Z
+- now: site version 49 is committed; its last browser check runs (seven pages, five viewers; no failure so far), then it goes to claude.ai and gh-pages, then the pull request into main (queue 5). Beside it: the page of chapter 17 (four lessons of the roadmap, saving a policy, PPO libraries) is being written and checked by a workflow, and the look of the buttons and menus with Tailwind CSS 4 is built and being measured on every page; both go out as version 50.
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
