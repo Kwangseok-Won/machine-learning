@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T08:37Z
-- now: site version 49 is committed; its last browser check runs (seven pages, five viewers; no failure so far), then it goes to claude.ai and gh-pages, then the pull request into main (queue 5). Beside it: the page of chapter 17 (four lessons of the roadmap, saving a policy, PPO libraries) is being written and checked by a workflow, and the look of the buttons and menus with Tailwind CSS 4 is built and being measured on every page; both go out as version 50.
+- last update (UTC): 2026-12-23T09:07Z
+- now: the five items of the queue are done (PR #8 merged by the learner at 08:56Z) and site version 51 (the look of the buttons and menus) is on both sites. Running: the page of chapter 17 (lessons bandit-mdp and policy-gradient, the class sessions, saving a policy and the PPO libraries are written; ppo and off-policy are being finished, then an independent check), then it joins the site as version 53.
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
