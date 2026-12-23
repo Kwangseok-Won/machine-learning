@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T13:28Z
-- now: site version 55 is live on both sites (chapter 15). Two workflows run: of chapter 18 all six lessons and the finder table of the class are written, the independent check begins; of chapter 20 the first lesson and the class sessions are nearly written. The pull request into main opens when chapter 18 is live
+- last update (UTC): 2026-12-23T13:42Z
+- now: site version 55 is live on both sites (chapter 15). Chapter 18 is written (six lessons and the finder table of the class) and its independent check runs; its merge with the kit and its place in the site are tried out. Of chapter 20 the first lesson and the class sessions are nearly written. The pull request into main opens when chapter 18 is live
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
