@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T00:48Z
-- now: Queue 3: the drawings of the ten Python decks get their last fixes (cards, tables and code of the git deck are HTML now, clipped shapes next); robotics decks learn1b, learn1c, team10, learn1 to 5, field1 to 4 are being drawn
+- last update (UTC): 2026-12-23T01:35Z
+- now: Queue 3: the ten Python decks are drawn with the final kit and their code is checked by running it; the 24 robotics decks are drawn once more with the final kit (code boxes, legends, bars of steps, torn text fixed); then build, tests, publish
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
