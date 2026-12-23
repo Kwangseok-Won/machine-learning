@@ -9,24 +9,42 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import train_test_split
 
-X, y = fetch_california_housing(data_home=os.environ.get("BOOK_DATA_DIR", "data"),
-                                return_X_y=True, as_frame=True)
+# 최종 학습·시험·저장
+# 선택한 설정으로 학습 데이터 전체에 최종 학습하고, 보관해 둔 시험 데이터로 평가한 뒤 모델을 저장한다.
+
+# 세 파일 모두 캘리포니아 주택 데이터의 중간 주택 가격을 예측합니다. 여기서 X는 특성, y는 예측할 값
+X, y = fetch_california_housing(
+    data_home=os.environ.get("BOOK_DATA_DIR", "data"), return_X_y=True, as_frame=True
+)
 X_학습, X_시험, y_학습, y_시험 = train_test_split(X, y, test_size=0.2, random_state=42)
 
 # 3단계에서 찾은 설정을 옮겨 적는다
 최종 = HistGradientBoostingRegressor(
-    learning_rate=0.0893, max_iter=470, max_leaf_nodes=43,
-    min_samples_leaf=44, l2_regularization=0.0027, random_state=0)
-최종.fit(X_학습, y_학습)                  # 학습 세트 전체로 학습
+    learning_rate=0.0893,
+    max_iter=470,
+    max_leaf_nodes=43,
+    min_samples_leaf=44,
+    l2_regularization=0.0027,
+    random_state=0,
+)
+최종.fit(X_학습, y_학습)  # 학습 세트 전체로 학습
 
-예측 = 최종.predict(X_시험)               # 봉인했던 시험 세트, 딱 한 번
-print(f"시험 RMSE {root_mean_squared_error(y_시험, 예측):.3f}, "
-      f"MAE {mean_absolute_error(y_시험, 예측):.3f}, R² {r2_score(y_시험, 예측):.3f}")
+예측 = 최종.predict(X_시험)  # 봉인했던 시험 세트, 딱 한 번
+print(
+    f"시험 RMSE {root_mean_squared_error(y_시험, 예측):.3f}, "
+    f"MAE {mean_absolute_error(y_시험, 예측):.3f}, R² {r2_score(y_시험, 예측):.3f}"
+)
 
 경로 = Path("models") / "california_hgb.joblib"
 경로.parent.mkdir(exist_ok=True)
-joblib.dump({"model": 최종, "sklearn_version": sklearn.__version__,
-             "features": list(X.columns)}, 경로)
+joblib.dump(
+    {
+        "model": 최종,
+        "sklearn_version": sklearn.__version__,
+        "features": list(X.columns),
+    },
+    경로,
+)
 
 꾸러미 = joblib.load(경로)
 새_구역 = X_시험.head(3)

@@ -3,24 +3,53 @@ import torch
 from torch import nn
 
 c = 64
-큰필터 = nn.Conv2d(c, c, kernel_size=5, padding=2, bias=False)
-작은필터_둘 = nn.Sequential(nn.Conv2d(c, c, kernel_size=3, padding=1, bias=False), nn.ReLU(),
-                            nn.Conv2d(c, c, kernel_size=3, padding=1, bias=False))
-for 이름, 층 in [("5×5 한 번", 큰필터), ("3×3 두 번", 작은필터_둘)]:
-    print(f"{이름}: 파라미터 {sum(p.numel() for p in 층.parameters()):,}개")
+one_large_filter = nn.Conv2d(c, c, kernel_size=5, padding=2, bias=False)
+two_small_filters = nn.Sequential(
+    nn.Conv2d(c, c, kernel_size=3, padding=1, bias=False),
+    nn.ReLU(),
+    nn.Conv2d(c, c, kernel_size=3, padding=1, bias=False),
+)
+for 이름, layer in [("5×5 한 번", one_large_filter), ("3×3 두 번", two_small_filters)]:
+    print(f"{이름}: 파라미터 {sum(p.numel() for p in layer.parameters()):,}개")
+# 5×5 필터 한 번과 3×3 필터 두 번의 파라미터 수 비교
+# 5×5 한 번: 파라미터 102,400개
+# 3×3 두 번: 파라미터 73,728개
 
 
-def 보는_범위(층: nn.Module, 크기: int = 11) -> torch.Tensor:
+def 보는_범위(layer: nn.Module, size: int = 11) -> torch.Tensor:
     """출력 한가운데 칸이 입력의 어느 칸들에 영향을 받는지 기울기로 찾는다 (5장 5.12절)."""
-    x = torch.randn(1, 1, 크기, 크기, requires_grad=True)
-    출력 = 층(x)
-    출력[0, 0, 크기 // 2, 크기 // 2].backward()       # 가운데 칸 하나만 거꾸로 따라가기
+    x = torch.randn(1, 1, size, size, requires_grad=True)
+    output = layer(x)
+    output[0, 0, size // 2, size // 2].backward()  # 가운데 칸 하나만 거꾸로 따라가기
     return (x.grad[0, 0] != 0).int()
 
 
 torch.manual_seed(0)
-for 깊이 in (1, 2, 3):
-    층 = nn.Sequential(*[nn.Conv2d(1, 1, kernel_size=3, padding=1) for _ in range(깊이)])
-    범위 = 보는_범위(층)
-    print(f"3×3을 {깊이}번 쌓으면 보는 범위: {범위.sum(dim=0).max().item()}×{범위.sum(dim=1).max().item()}")
-print(보는_범위(nn.Sequential(nn.Conv2d(1, 1, 3, padding=1), nn.Conv2d(1, 1, 3, padding=1))))
+# 3×3을 1번 쌓으면 보는 범위: 3×3
+# 3×3을 2번 쌓으면 보는 범위: 5×5
+# 3×3을 3번 쌓으면 보는 범위: 7×7
+# 3×3을 4번 쌓으면 보는 범위: 9×9
+for depth in (1, 2, 3, 4):
+    layer = nn.Sequential(
+        *[nn.Conv2d(1, 1, kernel_size=3, padding=1) for _ in range(depth)]
+    )
+    범위 = 보는_범위(layer)
+    print(
+        f"3×3을 {depth}번 쌓으면 보는 범위: {범위.sum(dim=0).max().item()}×{범위.sum(dim=1).max().item()}"
+    )
+# tensor([[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+# [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+# [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+# [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0],
+# [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0],
+# [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0],
+# [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0],
+# [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0],
+# [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+# [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+# [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=torch.int32)
+print(
+    보는_범위(
+        nn.Sequential(nn.Conv2d(1, 1, 3, padding=1), nn.Conv2d(1, 1, 3, padding=1))
+    )
+)

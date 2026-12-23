@@ -6,20 +6,30 @@ from sklearn.datasets import fetch_california_housing
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import KFold, RandomizedSearchCV, train_test_split
 
-X, y = fetch_california_housing(data_home=os.environ.get("BOOK_DATA_DIR", "data"),
-                                return_X_y=True, as_frame=True)
+# 괜찮아 보이는 모델 하나의 하이퍼파라미터를 탐색한다.
+# 부스팅 모델의 설정을 무작위 탐색
+
+# 세 파일 모두 캘리포니아 주택 데이터의 중간 주택 가격을 예측합니다. 여기서 X는 특성, y는 예측할 값
+X, y = fetch_california_housing(
+    data_home=os.environ.get("BOOK_DATA_DIR", "data"), return_X_y=True, as_frame=True
+)
 X_학습, X_시험, y_학습, y_시험 = train_test_split(X, y, test_size=0.2, random_state=42)
 
 분포 = {
     "learning_rate": loguniform(0.03, 0.3),
-    "max_iter": randint(100, 500),           # 나무 수
+    "max_iter": randint(100, 500),  # 나무 수
     "max_leaf_nodes": randint(15, 63),
     "min_samples_leaf": randint(10, 60),
     "l2_regularization": loguniform(1e-3, 10),
 }
-탐색 = RandomizedSearchCV(HistGradientBoostingRegressor(random_state=0), 분포, n_iter=8,
-                          scoring="neg_root_mean_squared_error", random_state=0,
-                          cv=KFold(n_splits=5, shuffle=True, random_state=0))
+탐색 = RandomizedSearchCV(
+    HistGradientBoostingRegressor(random_state=0),
+    분포,
+    n_iter=8,
+    scoring="neg_root_mean_squared_error",
+    random_state=0,
+    cv=KFold(n_splits=5, shuffle=True, random_state=0),
+)
 탐색.fit(X_학습, y_학습)
 
 for 이름, 값 in sorted(탐색.best_params_.items()):

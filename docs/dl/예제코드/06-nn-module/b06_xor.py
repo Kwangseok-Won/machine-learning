@@ -22,12 +22,15 @@ def 학습하기(모델: nn.Module, 단계: int = 2000) -> nn.Module:
 후보 = {
     "선형 한 층": lambda: nn.Linear(2, 1),
     "선형 두 층": lambda: nn.Sequential(nn.Linear(2, 4), nn.Linear(4, 1)),
-    "선형+ReLU+선형": lambda: nn.Sequential(nn.Linear(2, 4), nn.ReLU(), nn.Linear(4, 1)),
+    "선형+ReLU+선형": lambda: nn.Sequential(
+        nn.Linear(2, 4), nn.ReLU(), nn.Linear(4, 1)
+    ),
 }
 for 이름, 만들기 in 후보.items():
     torch.manual_seed(1)
+    # torch.manual_seed(2)
     모델 = 학습하기(만들기())
-    with torch.no_grad():                       # 결과만 볼 때는 계산 기록을 끈다(6.8절)
+    with torch.no_grad():  # 결과만 볼 때는 계산 기록을 끈다(6.8절)
         확률 = torch.sigmoid(모델(X)).squeeze(1)
     맞힘 = ((확률 > 0.5).float() == y.squeeze(1)).sum().item()
     print(f"{이름}: 확률 {확률.round(decimals=3).tolist()}, 맞힘 {맞힘:.0f}/4")
