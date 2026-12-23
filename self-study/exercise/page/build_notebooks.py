@@ -1280,7 +1280,7 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          f"</thead><tbody>{versions}</tbody></table></div>\n"
          + web_run + "<ul>" + "".join(limits) + f"</ul>\n<p>{esc(OTHER_ENGINES)}</p></section>"),
         ('<section class="block"><h2 id="local">내 컴퓨터에서 돌리기</h2>\n'
-         "<p>이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/self-study/handoff/self-study/exercise/env\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/env</code></a> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
+         "<p>이 사이트의 저장소(GitHub)의 <a href=\"https://github.com/Kwangseok-Won/machine-learning/tree/b9f9e7dd8cfe8112e7b33fe5cbc43b832368af84/self-study/exercise/env\" target=\"_blank\" rel=\"noopener\"><code>self-study/exercise/env</code></a> 폴더가 이 노트북들의 실행 환경입니다. 실습 저장소의 "
          "<code>uv.lock</code>과 같은 판을 고정한 uv 프로젝트이고, Jupyter와 커널(ipykernel)이 들어 있습니다. 그 폴더의 "
          "README.md에 순서가 있습니다. 줄이면 이렇습니다.</p>\n"
          "<ol><li><a href=\"https://github.com/Kwangseok-Won/sesac\" target=\"_blank\" rel=\"noopener\">실습 저장소(GitHub)</a>의 docs와 src 폴더를 빈 폴더에 복사합니다. 노트북은 docs 폴더에 있습니다. 실습 저장소에서 바로 돌리면 "

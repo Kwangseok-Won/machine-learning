@@ -335,7 +335,8 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const reduced = useSyncExternalStore(motionStore.subscribe, motionStore.get);
     const [visible, setVisible] = useState(true);
     useEffect(() => {
-      const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '120px 0px' });
+      // One call can carry several entries, oldest first: the last one says how things stand now.
+      const io = new IntersectionObserver((seen) => setVisible(seen[seen.length - 1].isIntersecting), { rootMargin: '120px 0px' });
       io.observe(entry.el);
       return () => io.disconnect();
     }, []);

@@ -802,7 +802,7 @@ for k, inc in enumerate(wheel_increments):
 $$E_\perp(R, \mathbf{t}) = \sum_i \left(\mathbf{n}_i^\top (R\,\mathbf{p}_i + \mathbf{t} - \mathbf{q}_i)\right)^2$$
 벽을 따라 어긋난 것은 세지 않고 벽에 수직으로 어긋난 것만 셉니다. 그래서 엇갈려 찍힌 점 때문에 생기는 6cm 바닥(위 `b08`)이 사라집니다. 이 식은 SVD 한 번으로 풀리지 않습니다. 회전각 $\alpha$가 작다고 보고 $R \approx I + \alpha J$, $J = \begin{bmatrix}0 & -1\\ 1 & 0\end{bmatrix}$로 펴면 각 짝이 한 줄짜리 일차식이 됩니다.
 $$\mathbf{n}_i^\top(\mathbf{p}_i - \mathbf{q}_i) + \alpha\,(p_{ix}n_{iy} - p_{iy}n_{ix}) + n_{ix}t_x + n_{iy}t_y \approx 0$$
-미지수 $(\alpha, t_x, t_y)$ 셋의 최소 제곱 문제라서 `np.linalg.lstsq`로 풀고, 옮긴 뒤 짝을 다시 짓습니다. 법선은 실제 라이다에서는 이웃 점들로 어림합니다. MuJoCo의 `mj_multiRay`는 `normal` 인자에 배열을 넘기면 맞은 면의 법선을 돌려줍니다(수업 코드는 None).
+미지수 $(\alpha, t_x, t_y)$ 셋의 최소 제곱 문제라서 `np.linalg.lstsq`로 풀고, 옮긴 뒤 짝을 다시 짓습니다(최소 제곱의 그림과 푸는 법: [Interactive Linear Algebra 6.5절 The Method of Least Squares](https://textbooks.math.gatech.edu/ila/least-squares.html), 영어). 법선은 실제 라이다에서는 이웃 점들로 어림합니다. MuJoCo의 `mj_multiRay`는 `normal` 인자에 배열을 넘기면 맞은 면의 법선을 돌려줍니다(수업 코드는 None).
 
    직접 해 본 것: 이 노트를 쓰며 점과 선 ICP를 수업의 `icp`와 같은 짝 짓기, 같은 0.5m 한계, 같은 멈춤 조건으로 짜서 견주었습니다(법선은 기준 점마다 가까운 5점의 주성분으로 어림). 이 비교는 수업 코드에 없는 것이고, 결과는 이 방과 이 설정에서만의 이야기입니다.
 
@@ -1361,7 +1361,7 @@ optimized_poses = optimize_graph(initial_poses, edges)
 
 지도 메시지: ROS 2에서 지도는 `nav_msgs/msg/OccupancyGrid` 메시지로 주고받습니다. 칸마다 `int8` 정수 하나를 한 줄로 늘어놓은 배열입니다. 메시지 정의의 주석은 값의 뜻이 응용마다 다르다고 하면서 흔히 0은 빈칸, -1은 모르는 칸이라고 적고, Nav2의 map_server는 빈칸 0, 찬칸 100, 모름 -1을 씁니다(원고 1249행). 이 장의 확률 격자를 100배 해서 정수로 바꾸면 이 약속과 거의 같습니다. 5장의 메시지와 토픽으로 이 지도가 오갑니다.
 
-좌표계(REP 105): 지도를 만드는 동안에는 6장의 tf2 좌표계 나무도 바쁘게 돕니다. 이동 로봇의 좌표계 약속은 `map` → `odom` → `base_link`입니다. `odom`은 오도메트리로 쌓은 좌표계라 매끄럽게 이어지지만 시간이 갈수록 제한 없이 드리프트하고, `map`은 드리프트가 없는 대신 위치 추정이 고쳐질 때마다 툭툭 뛸 수 있습니다. 그래서 위치 추정 쪽(SLAM이나 AMCL)은 `map`에서 본 `base_link`를 직접 발행하지 않고, 둘의 차이인 `map` → `odom` 변환을 발행합니다(원고 1251행). 이 장의 3×3 행렬로 쓰면 다음과 같습니다.
+좌표계(REP 105): 지도를 만드는 동안에는 6장의 TF tree도 바쁘게 돕니다. 이동 로봇의 좌표계 약속은 `map` → `odom` → `base_link`입니다. `odom`은 오도메트리로 쌓은 좌표계라 매끄럽게 이어지지만 시간이 갈수록 제한 없이 드리프트하고, `map`은 드리프트가 없는 대신 위치 추정이 고쳐질 때마다 툭툭 뛸 수 있습니다. 그래서 위치 추정 쪽(SLAM이나 AMCL)은 `map`에서 본 `base_link`를 직접 발행하지 않고, 둘의 차이인 `map` → `odom` 변환을 발행합니다(원고 1251행). 이 장의 3×3 행렬로 쓰면 다음과 같습니다.
 
 $$T_{\text{map},\text{base}} = T_{\text{map},\text{odom}}\,T_{\text{odom},\text{base}} \quad\Rightarrow\quad T_{\text{map},\text{odom}} = T_{\text{map},\text{base}}\,T_{\text{odom},\text{base}}^{-1}$$
 
@@ -1491,7 +1491,7 @@ for poses, title in [(wheel_poses, "wheel odometry"), (icp_poses, "scan matching
 
 - 납치: 로봇 청소기를 청소 중에 들어서 옮기면 위치를 못 찾고 앱 지도가 사라질 수 있습니다. 충전대에 올려 두면 지도를 되찾습니다(Ecovacs). 13차시로 읽으면 충전대는 "확실히 아는 출발점"이고, 입자를 그 자리에 다시 모으는 것과 같습니다(`b17`이 출발 위치 둘레에 입자를 모아 시작한 것처럼).
 - 루프 닫기: 구글 Cartographer는 사람이 멘 배낭의 라이다로 5cm 격자 지도를 그리며 루프를 실시간으로 닫았고, 수만 m² 층을 지도로 만들었습니다.
-- 교육 현장: TurtleBot 4는 로봇 청소기 받침(Create 3) 위에 RPLIDAR A1, 깊이 카메라, 라즈베리 파이를 올린 ROS 2 교육용 로봇입니다. slam_toolbox로 지도를 만들고 Nav2로 그 지도 위를 달립니다. 11차시의 RPLIDAR A1, 11.7절의 도구들이 한 로봇에 모인 셈입니다.
+- 교육 현장: TurtleBot 4는 로봇 청소기 받침(Create 3) 위에 RPLIDAR A1, 깊이 카메라, 라즈베리파이를 올린 ROS 2 교육용 로봇입니다. slam_toolbox로 지도를 만들고 Nav2로 그 지도 위를 달립니다. 11차시의 RPLIDAR A1, 11.7절의 도구들이 한 로봇에 모인 셈입니다.
 
 시뮬레이션과 현실: 우리 방은 10m × 8m, 84걸음, 레이 90개이고, 실제는 박물관 같은 큰 층을 사람이 걷는 속도로 수만 m²입니다. 현업 키워드는 Loop Closure, Graph-based Localization, 위치 추정 오류 예외 처리, 자율 복귀입니다(원티드 351914, 383621, 396398).
 

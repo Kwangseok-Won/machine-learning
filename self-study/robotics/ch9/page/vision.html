@@ -512,7 +512,7 @@ def project(point_camera: np.ndarray) -&gt; np.ndarray:
 <div class="math">\[Z \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f &amp; 0 &amp; c_x \\ 0 &amp; f &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = K \begin{bmatrix} X \\ Y \\ Z \end{bmatrix}\]</div>
 <p>입니다. 셋째 줄이 \(Z = Z\)라서, 행렬을 곱한 뒤 셋째 값으로 나누면 \((u, v)\)가 나옵니다.</p>
 <h3>9.2 내부 행렬 K: 구슬 다섯 개로 검산 (<span class="lab-deck-ref" data-deck="vision2" data-deck-page="9">교안 9쪽</span>, <code>vision_scene.py</code>의 <code>make_K</code>, <code>b03_K_check.py</code>)</h3>
-<p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 외부 매개변수(extrinsic parameters)라고 부릅니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
+<p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
 <p>MuJoCo 카메라에는 \(K\) 대신 세로 시야각(field of view) <code>fovy</code>를 적습니다. 유도: 사진의 가운데에서 위쪽 끝까지는 \(H/2\) 픽셀이고, 그 끝으로 들어오는 빛은 렌즈 축과 \(\text{fovy}/2\)의 각을 이룹니다. 핀홀 식에서 \(\tan(\text{fovy}/2) = (H/2)/f\)이므로</p>
 <div class="math">\[f = \frac{H/2}{\tan(\text{fovy}/2)}\]</div>
 <p>입니다. \(\text{fovy} = 60°\)면 \(240 / \tan 30° = 240 / 0.5774 = 415.7\)px, \(45°\)면 579.4px, \(90°\)면 240.0px입니다. 시야각이 넓을수록 \(f\)가 작고 물체가 작게 찍힙니다. 가로 시야각은 같은 식을 거꾸로 써서 \(2\arctan(320 / 415.7) = 75.2°\)입니다. MuJoCo의 <code>fovy</code>는 세로 시야각이라는 점이 중요합니다. 너비로 \(f = 320 / \tan 30° = 554.3\)을 계산하면 틀립니다.</p>
@@ -933,7 +933,7 @@ T_truth = np.linalg.inv(T_world_camera(data, "head")) @ T_world_marker</code></p
 <p>입니다(영문판 코드의 <code>beta.T @ alpha</code>, 수업 판의 <code>β.T @ α</code>). 그러면 \(\operatorname{tr}(R\,U S V^\mathsf{T}) = \operatorname{tr}(V^\mathsf{T} R U\,S)\)이고, \(M = V^\mathsf{T} R U\)는 직교 행렬(orthogonal matrix, 열들이 길이 1이고 서로 수직인 행렬)이라 대각 성분이 1을 넘지 못하니 \(M = I\), 곧 \(R = V U^\mathsf{T}\)일 때 가장 큽니다. 이 행렬의 행렬식이 -1이면 거울상이라 진짜 회전이 아닙니다(2장 2.2절, 행렬식 +1이 회전). 그때는 가장 작은 특잇값 쪽의 부호만 뒤집은</p>
 <div class="math">\[R_X = V\,\operatorname{diag}\bigl(1, 1, \det(V U^\mathsf{T})\bigr)\,U^\mathsf{T}\]</div>
 <p>가 답입니다(<span class="lab-deck-ref" data-deck="vision2" data-deck-page="42">교안 42쪽</span> ②, 코드의 <code>sign</code>). 잡음 때문에 66짝을 다 맞추는 \(R_X\)는 없으니 가장 잘 겹치는 회전 하나를 고릅니다.</p>
-<p>③ 이동: 식 옮기기. \(R_X\)를 알았으니 \((R_A - I)\,t_X = R_X\,t_B - t_A\)입니다. 짝 하나가 식 3개를 주니 12자세 → 66짝 × 3줄 = 198개 식, 미지수 3개를 최소제곱(least squares, <code>np.linalg.lstsq</code>)으로 풉니다.</p>
+<p>③ 이동: 식 옮기기. \(R_X\)를 알았으니 \((R_A - I)\,t_X = R_X\,t_B - t_A\)입니다. 짝 하나가 식 3개를 주니 12자세 → 66짝 × 3줄 = 198개 식, 미지수 3개를 최소제곱(least squares, <code>np.linalg.lstsq</code>)으로 풉니다. 최소제곱이 무엇을 고르는지는 선형대수 책의 <a href="https://textbooks.math.gatech.edu/ila/least-squares.html" target="_blank" rel="noopener">Interactive Linear Algebra 6.5절 The Method of Least Squares</a>(영어)에 움직여 보는 그림으로 나옵니다. \(A\mathbf{x}\)가 닿을 수 있는 곳 가운데 \(\mathbf{b}\)에 가장 가까운 점을 찾는 일이고, \(A^\mathsf{T}A\mathbf{x} = A^\mathsf{T}\mathbf{b}\)를 풀면 됩니다.</p>
 <p>④ 왜 여러 축으로 돌리나. 회전 축 방향의 벡터 \(n\)은 돌려도 그대로라 \((R_A - I)\,n = 0\)입니다. 그 방향의 \(t_X\) 성분은 식에서 사라져 구할 수 없습니다. 축이 다른 움직임을 섞어야 세 방향이 다 잡힙니다. 회전도 마찬가지로, 짝이 하나뿐이면 \(\alpha\) 한 개를 \(\beta\) 한 개에 맞추는 회전은 그 축을 중심으로 얼마나 더 돌렸는지 정하지 못합니다. 그래서 자세 2개(짝 1개)로는 풀리지 않습니다(아래 실행).</p>
 <h3>9.7 <code>hand_eye.py</code>: 회전 먼저, 이동은 최소제곱 (<span class="lab-deck-ref" data-deck="vision2" data-deck-page="43">교안 43쪽</span>)</h3>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>def hand_eye_calibrate(hand_poses: list[np.ndarray], marker_poses: list[np.ndarray]) -&gt; np.ndarray:
@@ -1173,7 +1173,7 @@ distortion_coefficients:
 <tr><td>투영</td><td>projection</td><td>6</td></tr>
 <tr><td>광선</td><td>ray</td><td>6</td></tr>
 <tr><td>내부 행렬</td><td>intrinsic matrix</td><td>6</td></tr>
-<tr><td>외부 매개변수</td><td>extrinsic parameters</td><td>6</td></tr>
+<tr><td>extrinsics</td><td>extrinsic parameters</td><td>6</td></tr>
 <tr><td>시야각</td><td>field of view (fovy: vertical)</td><td>6</td></tr>
 <tr><td>분할 렌더링</td><td>segmentation rendering</td><td>6</td></tr>
 <tr><td>치우침</td><td>bias</td><td>6</td></tr>
@@ -1214,7 +1214,7 @@ distortion_coefficients:
 <tr><td>윤곽</td><td>contour</td><td>7</td></tr>
 <tr><td>모멘트</td><td>image moment</td><td>7</td></tr>
 <tr><td>무게 중심</td><td>centroid</td><td>7</td></tr>
-<tr><td>경계 상자</td><td>bounding box</td><td>7</td></tr>
+<tr><td>bounding box</td><td>bounding box</td><td>7</td></tr>
 <tr><td>변환 사슬</td><td>transform chain</td><td>7</td></tr>
 <tr><td>포즈</td><td>pose</td><td>8</td></tr>
 <tr><td>ArUco 표식</td><td>ArUco marker</td><td>8</td></tr>

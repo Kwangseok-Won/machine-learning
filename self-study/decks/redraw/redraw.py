@@ -136,13 +136,24 @@ def by_hand() -> dict:
 
 
 @lru_cache(maxsize=1)
+def bounds() -> dict:
+    """{(deck, page): [box of a figure in points of the page]}: ../read/figures.fix.tsv."""
+    out: dict = {}
+    for line in (DECKS / "read" / "figures.fix.tsv").read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            deck_id, n, *box = line.split("\t")
+            out.setdefault((deck_id, int(n)), []).append(tuple(float(v) for v in box))
+    return out
+
+
+@lru_cache(maxsize=1)
 def page_rows() -> dict:
     """{(deck, page): [(part of the page's HTML, what stands there instead)]}: ../read/pages.fix.tsv."""
     out: dict = {}
     for line in (DECKS / "read" / "pages.fix.tsv").read_text(encoding="utf-8").splitlines():
         if line and not line.startswith("#"):
             deck_id, n, old, new = line.split("\t")
-            out.setdefault((deck_id, int(n)), []).append((old, new))
+            out.setdefault((deck_id, int(n)), []).append((old, new.replace("\\n", "\n")))
     return out
 
 
@@ -192,7 +203,8 @@ def one(job):
     pdf = pdfium.PdfDocument(path)
     jpeg = is_jpeg(pdf[n - 1])
     t0 = time.time()
-    page, head, body, left = cp.compose(pdf, n, serif=deck_id in SERIF, jpeg=jpeg, base=BASE, blanks=deck_id not in NO_BLANKS, name=file_of(deck_id))
+    page, head, body, left = cp.compose(pdf, n, serif=deck_id in SERIF, jpeg=jpeg, base=BASE, blanks=deck_id not in NO_BLANKS, name=file_of(deck_id),
+                                      bounds=bounds().get((deck_id, n), ()))
     alt = re.sub(r"<[^>]+>", "", head["title"]) or f"{n}쪽"
     out = hyphens(cp.page_html(head, body, "그림: " + html.unescape(alt)))
     if (deck_id, n) in LEFT_OUT:

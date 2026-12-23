@@ -1,0 +1,137 @@
+<section class="chapter">
+<h2 id="bench" data-short="4. 수업의 시험대"><span class="num">4</span>수업의 시험대: 쥐고 6.5 cm 들어 보기</h2>
+<p class="lede">수업 예제 <code>b04_slip_sweep.py</code>는 쥐는 힘을 일곱 가지로 바꿔 상자를 들어 보고, 손가락 안에서 얼마나 미끄러졌는지 잽니다. <code>b05_friction_cone.py</code>는 들고 있는 손가락의 힘을 읽어 34쪽의 화살표를 그립니다.</p>
+<ol>
+  <li>집게를 닫습니다. 손가락은 정해 준 힘까지만 누릅니다. 이 힘이 쥐는 힘입니다. 0.5초 기다립니다.</li>
+  <li>1초 동안 {{params.lift|cm.1f}} cm를 부드럽게 올리고 0.5초 기다립니다.</li>
+  <li>손가락과 상자의 높이 차가 늘어난 만큼이 미끄러진 거리입니다.</li>
+</ol>
+
+<div class="tbl"><table>
+  <caption>쥐는 힘과 미끄러진 거리(32쪽의 표. 다시 돌린 값이 같습니다)</caption>
+  <thead><tr><th class="n">쥐는 힘</th><th class="n">최소의 몇 배</th><th class="n">기본 설정</th><th class="n">타원 원뿔 + impratio 10</th></tr></thead>
+  <tbody>
+    <tr><td class="n">{{sweep.0.grip|.2f}} N</td><td class="n">{{sweep.0.times|.2f}}</td><td class="n">{{sweep.0.default|.1f}} mm</td><td class="n">{{sweep.0.elliptic|.1f}} mm</td></tr>
+    <tr><td class="n">{{sweep.1.grip|.2f}} N</td><td class="n">{{sweep.1.times|.2f}}</td><td class="n">{{sweep.1.default|.1f}} mm</td><td class="n">{{sweep.1.elliptic|.1f}} mm</td></tr>
+    <tr><td class="n">{{sweep.2.grip|.2f}} N</td><td class="n">{{sweep.2.times|.2f}}</td><td class="n">{{sweep.2.default|.1f}} mm</td><td class="n">{{sweep.2.elliptic|.1f}} mm</td></tr>
+    <tr><td class="n">{{sweep.3.grip|.2f}} N</td><td class="n">{{sweep.3.times|.2f}}</td><td class="n">{{sweep.3.default|.1f}} mm</td><td class="n">{{sweep.3.elliptic|.1f}} mm</td></tr>
+    <tr><td class="n">{{sweep.4.grip|.2f}} N</td><td class="n">{{sweep.4.times|.2f}}</td><td class="n">{{sweep.4.default|.1f}} mm</td><td class="n">{{sweep.4.elliptic|.1f}} mm</td></tr>
+    <tr><td class="n">{{sweep.5.grip|.2f}} N</td><td class="n">{{sweep.5.times|.2f}}</td><td class="n">{{sweep.5.default|.1f}} mm</td><td class="n">{{sweep.5.elliptic|.1f}} mm</td></tr>
+    <tr><td class="n">{{sweep.6.grip|.2f}} N</td><td class="n">{{sweep.6.times|.2f}}</td><td class="n">{{sweep.6.default|.1f}} mm</td><td class="n">{{sweep.6.elliptic|.1f}} mm</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>{{sweep.0.default|.1f}} mm는 들어 올린 높이 전부입니다. 상자가 탁자에 그대로 있다는 뜻입니다. 최소 쥐는 힘 {{half|.3f}} N에 못 미치는 두 줄이 그렇습니다. 필요한 힘이 원뿔 밖으로 나가면 들리지 않는다는 것이 시뮬레이션에서도 그대로 나옵니다.</li>
+  <li>1.00 N은 최소보다 큰데도 미끄러집니다. 들어 올리기 시작할 때 상자를 빠르게 하는 힘이 더 필요하기 때문입니다. 출발 순간의 가속도는 {{need.accel0|.2f}} m/s²이고, 그때는 {{need.at_start|.2f}} N이 있어야 합니다.</li>
+  <li>오른쪽 두 열은 MuJoCo 설정만 다릅니다. 들리기 시작하는 자리는 같고, 들린 뒤에 미끄러지는 거리가 다릅니다. 까닭은 <a href="#pyramid">5절</a>에서 봅니다.</li>
+</ul>
+
+<figure class="widget" data-fig="bench">
+  <div class="w-head"><b>시험대 다시 보기</b><span>쥐는 힘을 고르면 들어 올리는 2초를 다시 보여 줍니다.</span></div>
+  <div class="w-body">
+    <div class="w-controls">
+      <fieldset class="row"><legend class="sr">쥐는 힘</legend><span class="row-label" aria-hidden="true">쥐는 힘</span>
+        <button type="button" class="b" data-grip="0.8">0.8 N</button>
+        <button type="button" class="b" data-grip="0.95">0.95 N</button>
+        <button type="button" class="b" data-grip="1">1.0 N</button>
+        <button type="button" class="b" data-grip="1.1">1.1 N</button>
+        <button type="button" class="b" data-grip="1.5">1.5 N</button>
+        <button type="button" class="b" data-grip="3">3.0 N</button>
+      </fieldset>
+      <fieldset class="row"><legend class="sr">MuJoCo 설정</legend><span class="row-label" aria-hidden="true">설정</span>
+        <button type="button" class="b" data-key="pyr1">기본 설정</button>
+        <button type="button" class="b" data-key="ell10">타원 원뿔 + impratio 10</button>
+      </fieldset>
+    </div>
+    <div class="two">
+      <div>
+        <p class="sub-title">집게와 상자</p>
+        <div class="fig" data-role="bench" data-label="앞에서 본 시험대. 두 손가락이 상자를 양옆에서 누르고 위로 올라갑니다. 상자와 손가락의 가로줄이 어긋난 만큼이 미끄러진 거리입니다."></div>
+      </div>
+      <div>
+        <p class="sub-title">왼쪽 손가락의 힘(34쪽의 그래프)</p>
+        <div class="fig" data-role="wedge" data-label="가로가 수직력, 세로가 접선력인 그래프. 화살표가 지금의 힘이고, 얇은 선은 그때까지 화살표 끝이 지나온 길입니다."></div>
+        <dl class="readout"></dl>
+      </div>
+    </div>
+    <p class="status" aria-live="polite"></p>
+    <div class="w-controls">
+      <div class="ctl"><label for="ben-t">시각</label><input type="range" id="ben-t" min="0" max="100" step="1" value="100"><output id="ben-t-out" for="ben-t"></output></div>
+      <div class="row"><button type="button" class="b" data-step="play">재생</button><button type="button" class="b" data-step="first">처음으로</button></div>
+    </div>
+    <p class="w-note" data-role="source"></p>
+    <ul class="legend">
+      <li><i class="nrm"></i>손가락이 누르는 힘(양쪽)</li>
+      <li><i class="tan"></i>마찰(양쪽)</li>
+      <li><i class="weight"></i>무게</li>
+      <li><i class="trail"></i>화살표 끝이 지나온 길</li>
+    </ul>
+    <details class="live">
+      <summary>내 값으로 직접 들어 보기(MuJoCo를 이 브라우저에서 돌리기)</summary>
+      <div class="live-body">
+        <p class="w-note">수업의 시험대를 브라우저용 MuJoCo 3.17.0으로 돌립니다. 누르면 파일을 약 {{derived.mujoco_mb|.0f}} MB 받습니다. 수업 코드는 Python의 MuJoCo {{mujoco}}로 돌렸고, 위 표의 미끄러진 거리는 두 엔진이 같습니다.</p>
+        <p class="w-note">해 보기: 39쪽의 {{deck.p39.mass|.1f}} kg 상자를 {{lab2.3.grip|.1f}} N으로 들어 봅니다. 먼저 타원 원뿔과 impratio 10으로, 다음에 각뿔과 impratio 1로 돌려 견줍니다.</p>
+        <div class="row"><button type="button" class="b" data-live="begin">MuJoCo 받아서 시작하기</button></div>
+        <div data-role="live-panel" hidden>
+          <div class="w-controls">
+            <div class="ctl"><label for="liv-n">쥐는 힘</label><input type="range" id="liv-n" min="0.5" max="12" step="0.1" value="1.1"><output id="liv-n-out" for="liv-n"></output></div>
+            <div class="ctl"><label for="liv-m">상자의 질량</label><input type="range" id="liv-m" min="0.05" max="1" step="0.05" value="0.2"><output id="liv-m-out" for="liv-m"></output></div>
+            <div class="ctl"><label for="liv-mu">패드의 마찰 계수</label><input type="range" id="liv-mu" min="0.2" max="1.5" step="0.1" value="1"><output id="liv-mu-out" for="liv-mu"></output></div>
+            <fieldset class="row"><legend class="sr">원뿔의 모양</legend><span class="row-label" aria-hidden="true">원뿔</span>
+              <button type="button" class="b" data-cone="pyramidal">각뿔(기본)</button>
+              <button type="button" class="b" data-cone="elliptic">타원 원뿔</button>
+            </fieldset>
+            <fieldset class="row"><legend class="sr">impratio</legend><span class="row-label" aria-hidden="true">impratio</span>
+              <button type="button" class="b" data-imp="1">1(기본)</button>
+              <button type="button" class="b" data-imp="10">10(수업)</button>
+              <button type="button" class="b" data-imp="100">100</button>
+            </fieldset>
+            <div class="row"><button type="button" class="b" data-live="go">이 값으로 들어 보기</button><button type="button" class="b" data-live="reset">수업 값으로</button></div>
+          </div>
+        </div>
+        <p class="w-note" data-role="live-note" role="status"></p>
+      </div>
+    </details>
+  </div>
+</figure>
+
+<h3 id="frames">34쪽의 화살표는 이렇게 나옵니다</h3>
+<p><code>b05</code>는 3 cm 들고 멈춘 뒤 <code>mj_contactForce</code>로 접촉점마다 힘을 읽습니다. 이 시험대에서는 패드 하나에 접촉점이 {{frames.per_pad}}개 있습니다. MuJoCo는 힘을 접촉 좌표계(contact frame)로 알려 줍니다. 첫 축이 면에 수직인 방향이라, 첫 수가 바로 수직력입니다.</p>
+<p>두 패드는 서로 마주 보므로 첫 축의 방향이 반대입니다. 그래서 <code>c.frame</code>을 써서 모두 월드 좌표계(world frame)로 돌린 뒤에 더합니다. 더한 힘에서 상자를 누르는 <var>y</var> 성분이 수직력이고, 나머지를 합친 길이가 접선력입니다. 35쪽과 36쪽이 이 일을 설명합니다. <a href="../decks/learn1b/index.html#p35">35쪽 보기</a>, <a href="../decks/learn1b/index.html#p36">36쪽 보기</a></p>
+
+<details class="code">
+  <summary>코드 보기: 힘을 읽어 더하는 곳(b05_friction_cone.py 18~27줄)</summary>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">b05_friction_cone.py</span><span>18~27줄: 접촉 좌표계에서 월드 좌표계로 돌려 더하기</span></span>
+    <pre><code>{{code:b05:18-27}}</code></pre>
+  </div>
+</details>
+<details class="code">
+  <summary>코드 보기: 들어 보고 재는 곳(b04_slip_sweep.py 11~18줄)과 출력</summary>
+  <div class="snip">
+    <span class="snip-label"><span class="fname">b04_slip_sweep.py</span><span>11~18줄: 쥐고, 들고, 높이 차 재기</span></span>
+    <pre><code>{{code:b04:11-18}}</code></pre>
+  </div>
+  <div class="snip">
+    <span class="snip-label"><span>b04_slip_sweep.py가 찍는 글</span></span>
+    <pre class="out"><code>{{printed:b04}}</code></pre>
+  </div>
+</details>
+<details class="code">
+  <summary>수업 코드의 이름과 이 페이지의 영문 이름</summary>
+  <div class="snip">
+    <p>이 페이지의 코드와 출력은 수업 코드의 영문판(English rewrite)입니다. 이름만 영어로 바꾸었고, 동작과 찍는 수는 같습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>수업 코드</th><th>영문판</th></tr></thead>
+      <tbody>
+        <tr><td>집게.py, 집게시험장면.py</td><td><code>gripper.py</code>, <code>gripper_test_scene.py</code></td></tr>
+        <tr><td>만들기, 흘려보내기, 들기</td><td><code>make_bench</code>, <code>run_for</code>, <code>lift</code></td></tr>
+        <tr><td>들어_보기, 최소_쥐는_힘</td><td><code>try_lift</code>, <code>min_grip_force</code></td></tr>
+        <tr><td>쥐는_힘, 상자_질량, 옵션</td><td><code>grip_force</code>, <code>box_mass</code>, <code>option</code></td></tr>
+        <tr><td>모델, 데이터, 처음, 기본, 타원</td><td><code>model</code>, <code>data</code>, <code>start_gap</code>, <code>default</code>, <code>elliptic</code></td></tr>
+        <tr><td>패드, 힘, 합, 수직, 접선</td><td><code>pad</code>, <code>force</code>, <code>total</code>, <code>normal</code>, <code>tangential</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</details>
+</section>

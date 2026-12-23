@@ -270,7 +270,7 @@ def read(pdf, n, base, jpeg, name=""):
     return page
 
 
-def compose(pdf, n, serif=False, jpeg=False, base=(), blanks=True, name=""):
+def compose(pdf, n, serif=False, jpeg=False, base=(), blanks=True, name="", bounds=()):
     KEEPS_BLANK[0] = blanks
     page = read(pdf, n, base, jpeg, name)
     fg.by_place(page)
@@ -282,6 +282,8 @@ def compose(pdf, n, serif=False, jpeg=False, base=(), blanks=True, name=""):
     figs = []
     if h["kind"] == "slide":
         figs = fg.find(page)
+        if bounds:
+            figs = fg.given(page, figs, bounds)
     elif h["kind"] == "section":  # a small map of the day beside the number, no decoration
         number = [r for r in page.free() if r.fs >= 60]
         page.used |= {q.i for q in page.shapes for r in number if overlap(bb(q), (r.x0, r.y0, r.x1, r.y1 + 4)) > 0.3 * area(bb(q))}

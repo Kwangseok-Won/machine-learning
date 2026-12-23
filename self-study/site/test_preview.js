@@ -118,13 +118,18 @@ same(P.pictureBox(0, 0, 10, 10, 1280, 800, 0), null, 'pictureBox: a picture not 
 // ---------------------------------------------------------------- the data file of a page
 // test_site.py expects the same names from preview.data_path: the two sides must agree.
 for (const [folder, file] of [['', 'preview.json'], ['ch9', 'preview-ch.json'], ['ch13', 'preview-ch1.json'], ['day2', 'preview-day.json'],
-  ['midterm', 'preview-midterm.json'], ['midterm5', 'preview-midterm.json'], ['wiki', 'preview-wiki.json']]) {
+  ['midterm', 'preview-midterm.json'], ['midterm5', 'preview-midterm.json'], ['hbkb', 'preview-hbkb.json'],
+  ['wiki', 'preview-etc.json'], ['dwa', 'preview-etc.json']]) {
   same(P.dataFile(folder), file, `dataFile ${folder || '(the main page)'}`);
 }
 
 // ---------------------------------------------------------------- the file itself
 const src = fs.readFileSync(path.join(__dirname, 'preview.js'), 'utf8');
 ok((src.match(/\/\*WORDS\*\/\{\}/g) || []).length === 1, 'preview.js: one WORDS slot for preview.py');
+// the pages that share preview-etc.json: the same list in both files
+const shared = (text, open, close) => (text.split('SHARED = ' + open)[1] || '').split(close)[0].match(/[a-z]+/g) || [];
+same(shared(src, '[', ']').join(), shared(fs.readFileSync(path.join(__dirname, 'preview.py'), 'utf8'), '(', ')').join(), 'SHARED in preview.js and preview.py');
+ok(shared(src, '[', ']').length > 5, 'SHARED: a list of pages');
 ok(!/[가-힣]/.test(src), 'preview.js: Korean words belong in preview.py WORDS');
 ok(!/decks\/[A-Za-z0-9_-]+\/(?:index\.html|[st]\d+\.webp)/.test(src), 'preview.js: no literal path into a deck (test_decks.py DECK_PATH)');
 ok(/@floating-ui\/core@1\.8\.0\/dist\/floating-ui\.core\.umd\.min\.js/.test(src) && /@floating-ui\/dom@1\.8\.0\//.test(src),

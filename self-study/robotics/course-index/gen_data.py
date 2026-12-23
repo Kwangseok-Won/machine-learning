@@ -144,11 +144,10 @@ EXCLUDED_PDFS = [
 TEAM789_NOTE = "12/1에 저장된 교안입니다. 이 교안을 쓴 수업 기록은 없습니다."
 
 # The note that every deck of the Python course shares (course "python", root "exercise"; kit:text of site-1208b,
-# 2026-12-08). The decks are text-only: their pages are mostly pictures (code screenshots), so the viewer shows the
-# little text the three tools find. Each deck's note adds what is particular to it.
+# 2026-12-08). The decks have no page pictures; their pages are mostly code screenshots, which have been read by OCR and
+# drawn again since 2026-12-23 (SP/decks/redraw/pydeck.py). Each deck's note adds what is particular to it.
 PY_NOTE = ("2026년 9~10월 파이썬 과정의 교안입니다. 학습자의 실습 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. "
-           "쪽 그림 없이 세 도구(PDFium, pdftotext, Ghostscript)가 찾은 글만 고치지 않고 옮겼습니다. "
-           "대부분의 쪽은 코드 화면 같은 그림으로 내용을 보여 주어서, 그 안의 글은 도구가 읽지 못합니다.")
+           "쪽을 찍은 그림 대신 글과 코드와 그림으로 다시 그렸습니다. 코드 화면은 글자를 읽어(OCR) 코드로 옮겼습니다.")
 # Personal data that a text-only deck's text must not carry, because the site is shared beyond the learner's
 # organization (CLAUDE.md: study material only, no personal data, no names of private people). gen_decks.py runs
 # redact() on the text of every page of a text-only deck before it stores the text, and SP/decks/test_decks.py checks
@@ -443,7 +442,7 @@ DECKS = [
         "id": "path2", "course": "estimation", "file": "추정과제어 경로 설계 및 mujoco 보충.pdf", "pages": 157,
         "text_only": True,
         "name": "로봇 추정과 제어 4일차: 부딪히지 않는 길 찾기 (경로 설계와 MuJoCo 보충판)", "short": "추정과 제어 4일차 보충판",
-        "note": "12/8 아침에 저장된 판입니다. 파일 이름은 '경로 설계 및 mujoco 보충'입니다. 표지와 2쪽 시간표는 4일차 교안(90쪽)과 같고, 쪽이 157쪽으로 늘었습니다. 16~18차시(1~82쪽)는 4일차 교안의 1~57쪽을 거의 그대로 담았습니다. 더해진 쪽은 코드 쪽 다음에 그 그림을 보이는 쪽 12쪽(8, 11, 12, 15, 20, 24, 35, 42, 46, 62, 64, 69쪽)과, 차시마다 붙은 부록 A 수식 풀이와 부록 B 용어 정리(29~32, 52~55, 78~82쪽)입니다. 직접 실행 쪽 셋도 다시 썼습니다. 19~20차시(83~157쪽)는 같은 쪽 제목으로 다시 쓰여 33쪽이 75쪽이 되었습니다. 그림으로 보기 쪽, 부록 A와 B, 19차시의 부록 C 복습(114~118쪽)이 있습니다. 4일차 교안 끝의 용어 사전(87~89쪽)은 이 판에 없고, 그 자리를 차시마다의 부록 B가 맡습니다. 학습자가 12/8 오전에 이 교안의 83쪽부터 끝까지 배웠다고 적었습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "note": "12/8 아침에 저장된 판입니다. 파일 이름은 '경로 설계 및 mujoco 보충'입니다. 표지와 2쪽 시간표는 4일차 교안(90쪽)과 같고, 쪽이 157쪽으로 늘었습니다. 16~18차시(1~82쪽)는 4일차 교안의 1~57쪽을 거의 그대로 담았습니다. 더해진 쪽은 코드 쪽 다음에 그 그림을 보이는 쪽 12쪽(8, 11, 12, 15, 20, 24, 35, 42, 46, 62, 64, 69쪽)과, 차시마다 붙은 부록 A 수식 풀이와 부록 B 용어 정리(29~32, 52~55, 78~82쪽)입니다. 직접 실행 쪽 셋도 다시 썼습니다. 19~20차시(83~157쪽)는 같은 쪽 제목으로 다시 쓰여 33쪽이 75쪽이 되었습니다. 그림으로 보기 쪽, 부록 A와 B, 19차시의 부록 C 복습(114~118쪽)이 있습니다. 4일차 교안 끝의 용어 사전(87~89쪽)은 이 판에 없고, 그 자리를 차시마다의 부록 B가 맡습니다. 학습자가 12/8 오전에 이 교안의 83쪽부터 끝까지 배웠다고 적었습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
         "sessions": [
             (16, "구성 공간(C-space): 규칙이 갇히는 곳, 로봇을 점으로", 6, "13장 들어가며~13.1"),
             (17, "격자 경로 탐색: BFS, 다익스트라, A*", 33, "13.2"),
@@ -474,7 +473,7 @@ DECKS = [
         "id": "navi2", "course": "estimation", "file": "추정과제어 5챕터 보충(21~23차시).pdf", "pages": 105,
         "text_only": True,
         "name": "로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (21~23차시 보충판)", "short": "추정과 제어 5일차 보충판",
-        "note": "12/9 아침에 저장된 보충판입니다. 파일 이름은 '5챕터 보충(21~23차시)'입니다. 표지와 2쪽 시간표는 5일차 교안(66쪽)과 같이 21~25차시를 책 14장 내비게이션에 두지만, 이 파일에는 21~23차시(5~105쪽)만 있습니다. 3쪽은 실습 환경 준비, 4쪽은 5일차 전체 구조입니다. 21~23차시는 5일차 교안의 3~39쪽(37쪽)을 101쪽으로 다시 쓰고 늘렸습니다. 그림 읽기 쪽, 현장 사례, 차시마다의 부록 A 수식 풀이와 부록 B 용어 정리가 더해졌습니다. 예제 경로는 examples\\vol3\\14-navigation입니다. 학습자가 12/9 오전에 이 교안을 처음부터 끝까지 배웠다고 적었습니다. 12/10에 저장된 개정증보판(148쪽)의 1~98쪽이 이 교안의 내용입니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "note": "12/9 아침에 저장된 보충판입니다. 파일 이름은 '5챕터 보충(21~23차시)'입니다. 표지와 2쪽 시간표는 5일차 교안(66쪽)과 같이 21~25차시를 책 14장 내비게이션에 두지만, 이 파일에는 21~23차시(5~105쪽)만 있습니다. 3쪽은 실습 환경 준비, 4쪽은 5일차 전체 구조입니다. 21~23차시는 5일차 교안의 3~39쪽(37쪽)을 101쪽으로 다시 쓰고 늘렸습니다. 그림 읽기 쪽, 현장 사례, 차시마다의 부록 A 수식 풀이와 부록 B 용어 정리가 더해졌습니다. 예제 경로는 examples\\vol3\\14-navigation입니다. 학습자가 12/9 오전에 이 교안을 처음부터 끝까지 배웠다고 적었습니다. 12/10에 저장된 개정증보판(148쪽)의 1~98쪽이 이 교안의 내용입니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
         "sessions": [
             (21, "차동 구동(differential drive), 옆으로 못 가는 로봇", 5, "14장 들어가며~14.1"),
             (22, "점으로 가기, 순수 추종(pure pursuit)과 스탠리", 45, "14.2~14.3"),
@@ -485,7 +484,7 @@ DECKS = [
         "id": "navi3", "course": "estimation", "file": "추정과제어 5일차 보충(24-25차시).pdf", "pages": 148,
         "text_only": True,
         "name": "로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지 (개정증보판, 24~25차시 보충)", "short": "추정과 제어 5일차 개정증보판",
-        "note": "12/10 아침에 저장된 개정증보판입니다. 파일 이름은 '5일차 보충(24-25차시)'입니다. 표지와 2~4쪽은 보충판(105쪽)과 같습니다. 1~98쪽은 보충판의 105쪽을 차례대로 담았습니다. 62쪽은 글이 같고 31쪽은 거의 같습니다. 보충판의 6쪽과 7쪽은 한 쪽이 되었고, 그림 쪽 셋(16, 20, 52쪽)은 빠졌고, 22, 80, 86쪽은 글의 일부가 이웃 쪽에 들었습니다. 99~148쪽은 새로 쓴 24~25차시입니다. 5일차 교안(66쪽)의 40~66쪽(27쪽)이 50쪽이 되었고, 24차시의 부록 C 복습(오도메트리, EKF, 좌표계, MCL)과 부록 D-3(실물 TurtleBot3의 ROS 2 실행 순서), 25차시의 부록 C-1 복습(A*)이 있습니다. 141쪽은 5일차 정리, 142쪽은 5일차와 과정 마무리입니다. 학습자는 이 교안을 보충판의 개정증보판이라고 적었고, 12/9 오전에 이 교안의 98쪽까지 배웠다고도 적었습니다. 98쪽은 23차시 부록 B 용어 정리로, 보충판의 마지막 쪽(105쪽)과 글이 같습니다. 24~25차시는 수업 기록이 아직 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "note": "12/10 아침에 저장된 개정증보판입니다. 파일 이름은 '5일차 보충(24-25차시)'입니다. 표지와 2~4쪽은 보충판(105쪽)과 같습니다. 1~98쪽은 보충판의 105쪽을 차례대로 담았습니다. 62쪽은 글이 같고 31쪽은 거의 같습니다. 보충판의 6쪽과 7쪽은 한 쪽이 되었고, 그림 쪽 셋(16, 20, 52쪽)은 빠졌고, 22, 80, 86쪽은 글의 일부가 이웃 쪽에 들었습니다. 99~148쪽은 새로 쓴 24~25차시입니다. 5일차 교안(66쪽)의 40~66쪽(27쪽)이 50쪽이 되었고, 24차시의 부록 C 복습(오도메트리, EKF, 좌표계, MCL)과 부록 D-3(실물 TurtleBot3의 ROS 2 실행 순서), 25차시의 부록 C-1 복습(A*)이 있습니다. 141쪽은 5일차 정리, 142쪽은 5일차와 과정 마무리입니다. 학습자는 이 교안을 보충판의 개정증보판이라고 적었고, 12/9 오전에 이 교안의 98쪽까지 배웠다고도 적었습니다. 98쪽은 23차시 부록 B 용어 정리로, 보충판의 마지막 쪽(105쪽)과 글이 같습니다. 24~25차시는 수업 기록이 아직 없습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
         "sessions": [
             (21, "차동 구동(differential drive), 옆으로 못 가는 로봇", 5, "14장 들어가며~14.1"),
             (22, "점으로 가기, 순수 추종(pure pursuit)과 스탠리", 41, "14.2~14.3"),
@@ -498,7 +497,7 @@ DECKS = [
         "id": "navi", "course": "estimation", "file": "추정과_제어_5챕터.pdf", "pages": 66,
         "text_only": True,
         "name": "로봇 추정과 제어 5일차: 바퀴 로봇을 목적지까지", "short": "추정과 제어 5일차",
-        "note": "12/9 아침에 저장된 교안입니다. 파일 이름은 '추정과_제어_5챕터'입니다. 교안 2쪽의 시간표는 21~25차시를 책 14장 내비게이션에 둡니다. 차시마다 직접 실행, 확인 문제, 정리 쪽으로 끝나고, 66쪽은 5일차와 과정 마무리입니다. 예제 폴더는 build-src/vol3/v3c14로 적혀 있습니다. 같은 차시를 더 길게 담은 판이 둘 있습니다. 21~23차시는 같은 날 저장된 보충판(105쪽)이, 21~25차시는 12/10에 저장된 개정증보판(148쪽)이 담습니다. 수업 기록에 이 파일은 아직 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "note": "12/9 아침에 저장된 교안입니다. 파일 이름은 '추정과_제어_5챕터'입니다. 교안 2쪽의 시간표는 21~25차시를 책 14장 내비게이션에 둡니다. 차시마다 직접 실행, 확인 문제, 정리 쪽으로 끝나고, 66쪽은 5일차와 과정 마무리입니다. 예제 폴더는 build-src/vol3/v3c14로 적혀 있습니다. 같은 차시를 더 길게 담은 판이 둘 있습니다. 21~23차시는 같은 날 저장된 보충판(105쪽)이, 21~25차시는 12/10에 저장된 개정증보판(148쪽)이 담습니다. 수업 기록에 이 파일은 아직 없습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
         "sessions": [
             (21, "차동 구동(differential drive), 옆으로 못 가는 로봇", 3, "14장 들어가며~14.1"),
             (22, "점으로 가기, 순수 추종(pure pursuit)과 스탠리", 16, "14.2~14.3"),
@@ -532,7 +531,7 @@ DECKS = [
         "id": "slam12a", "course": "estimation", "file": "SLAM 12교시 1일차 (1~6교시).pdf", "pages": 45,
         "text_only": True, "unit": "교시",
         "name": "로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시)", "short": "SLAM 12교시 1일차",
-        "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안'이고, 1일차의 제목은 '왜 어렵고, 무엇이 틀어지나'입니다. 다른 교안은 차시로 세지만 이 교안은 교시로 셉니다. 한 교시는 50분이고 하루가 여섯 교시입니다. 2쪽은 1일차 시간표입니다. 1~4교시는 책 11장 들어가며부터 11.2절까지를, 5~6교시는 8.1절, 8.3절, 8.5~8.7절에서 SLAM에 필요한 만큼을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 45쪽은 1일차 마무리입니다. 추정과 제어 3일차 교안(11차시)과 추정과 제어 1일차 교안이 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 45쪽 가운데 18쪽은 그 교안들의 쪽과 글이 많이 겹칩니다(추정과 제어 3일차와 9쪽, 추정과 제어 1일차와 9쪽). 교안은 직접 실행 파일을 slab01.py~slab06.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c01_wall_offset.py부터 c06_banana_wrap.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12/11 보충 수업의 기록에는 교시와 쪽이 없어서 교시별 수업 날짜는 비어 있습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안'이고, 1일차의 제목은 '왜 어렵고, 무엇이 틀어지나'입니다. 다른 교안은 차시로 세지만 이 교안은 교시로 셉니다. 한 교시는 50분이고 하루가 여섯 교시입니다. 2쪽은 1일차 시간표입니다. 1~4교시는 책 11장 들어가며부터 11.2절까지를, 5~6교시는 8.1절, 8.3절, 8.5~8.7절에서 SLAM에 필요한 만큼을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 45쪽은 1일차 마무리입니다. 추정과 제어 3일차 교안(11차시)과 추정과 제어 1일차 교안이 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 45쪽 가운데 18쪽은 그 교안들의 쪽과 글이 많이 겹칩니다(추정과 제어 3일차와 9쪽, 추정과 제어 1일차와 9쪽). 교안은 직접 실행 파일을 slab01.py~slab06.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c01_wall_offset.py부터 c06_banana_wrap.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12/11 보충 수업의 기록에는 교시와 쪽이 없어서 교시별 수업 날짜는 비어 있습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
         "sessions": [
             (1, "닭과 달걀: 지도와 위치, 무엇이 먼저인가", 3, "11장 들어가며"),
             (2, "라이다(lidar) 흉내 내기: 로봇이 보는 세상", 9, "11.1 앞부분"),
@@ -546,7 +545,7 @@ DECKS = [
         "id": "slam12b", "course": "estimation", "file": "SLAM 12교시 2일차 (7~12교시).pdf", "pages": 48,
         "text_only": True, "unit": "교시",
         "name": "로봇 SLAM 12교시 2일차: 맞추고, 칠하고, 찾고, 닫는다 (7~12교시)", "short": "SLAM 12교시 2일차",
-        "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장 교안'이고, 2일차의 제목은 '맞추고, 칠하고, 찾고, 닫는다'입니다. SLAM 12교시 1일차 교안(45쪽)에서 이어지는 7~12교시입니다. 2쪽은 2일차 시간표입니다. 7~11교시는 책 11.3절부터 11.6절까지와 11.8절을, 12교시는 11.7절과 ROS 2의 slam_toolbox 실습(Docker)을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행(12교시는 직접 해 보기), 확인 문제, 정리 쪽으로 끝납니다. 48쪽은 열두 교시를 돌아보는 쪽입니다. 추정과 제어 3일차 교안의 12~13차시가 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 48쪽 가운데 20쪽은 추정과 제어 3일차 교안의 쪽과 글이 많이 겹칩니다. 12교시의 ROS 2 실습 쪽(41~47쪽)은 추정과 제어 3일차 교안에 없는 새 쪽입니다. 교안은 직접 실행 파일을 slab07.py~slab11.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c07_wrong_pairs.py부터 c11_loop_radius.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12교시의 파일은 ros 폴더에 있습니다. 이 교안을 쓴 수업의 기록은 없습니다. 이 교안은 쪽 그림 없이 글만 옮겼습니다.",
+        "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장 교안'이고, 2일차의 제목은 '맞추고, 칠하고, 찾고, 닫는다'입니다. SLAM 12교시 1일차 교안(45쪽)에서 이어지는 7~12교시입니다. 2쪽은 2일차 시간표입니다. 7~11교시는 책 11.3절부터 11.6절까지와 11.8절을, 12교시는 11.7절과 ROS 2의 slam_toolbox 실습(Docker)을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행(12교시는 직접 해 보기), 확인 문제, 정리 쪽으로 끝납니다. 48쪽은 열두 교시를 돌아보는 쪽입니다. 추정과 제어 3일차 교안의 12~13차시가 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 48쪽 가운데 20쪽은 추정과 제어 3일차 교안의 쪽과 글이 많이 겹칩니다. 12교시의 ROS 2 실습 쪽(41~47쪽)은 추정과 제어 3일차 교안에 없는 새 쪽입니다. 교안은 직접 실행 파일을 slab07.py~slab11.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c07_wrong_pairs.py부터 c11_loop_radius.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12교시의 파일은 ros 폴더에 있습니다. 이 교안을 쓴 수업의 기록은 없습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
         "sessions": [
             (7, "두 스캔 맞추기: 짝과 ICP", 3, "11.3 앞부분"),
             (8, "처음 추측과 스캔 정합 오도메트리(scan-matching odometry)", 11, "11.3 뒷부분"),
@@ -568,6 +567,9 @@ DECKS = [
     # - day 2: learn2 (62) is the first form, learn2b ("2일차 (6~10차시)", 165) the long one: 19 the same or nearly, 37
     #   alike, 109 new.
     # - day 3: learn3 (59) is the first form, learn3b ("3일차_Simple", 133) the long one: 7 nearly, 32 alike, 94 new.
+    #   learn3c ("3일차_Simple_20261223", 145) is learn3b revised a day later: 119 of its pages are the same or nearly,
+    #   9 alike, 17 new (eight each in sessions 13 and 14). The learner put it into the course repository on 2026-12-23
+    #   (9c1ec82) and sent it to the cloud session the same day.
     # Order as vision2, vision, vision0: the edition used in class first, the first form last.
     {
         "id": "learn1b", "course": "learning", "file": "학습과현장-1일차_추가 자료.pdf", "pages": 128,
@@ -659,10 +661,23 @@ DECKS = [
         ],
     },
     {
+        "id": "learn3c", "course": "learning", "file": "학습과 현장 3일차_Simple_20261223.pdf", "pages": 145,
+        "text_only": True, "saved": "2026-12-23",
+        "name": "로봇 학습과 현장 3일차: 강화 학습, 시행착오로 배우는 로봇 (12월 23일 판)", "short": "학습과 현장 3일차 12월 23일 판",
+        "note": "12/23 수업에 쓴 판입니다. 파일 이름은 '3일차_Simple_20261223'입니다. 하루 앞선 Simple 판(133쪽)을 고치고 늘렸습니다. 119쪽은 Simple 판과 거의 같고, 9쪽은 비슷하고, 17쪽은 새 내용입니다. 새 쪽은 13차시(PPO)와 14차시(환경과 보상 설계)에 모여 있습니다. 135~136쪽은 LQR, MPC, MPPI, PPO를 언제 쓰는지, 139~140쪽은 용어 사전, 141~145쪽은 부록 A~E의 수식 풀이입니다.",
+        "sessions": [
+            (11, "에이전트(agent)와 환경, 보상과 할인과 가치", 5, "17장 들어가며~17.2"),
+            (12, "표로 배우기(Q-러닝)와 정책 경사(policy gradient)", 34, "17.3~17.4"),
+            (13, "PPO(proximal policy optimization): 가치망, GAE, 클리핑", 58, "17.5"),
+            (14, "직접 만든 환경, 보상과 관측과 행동 설계", 87, "17.6~17.7"),
+            (15, "씨앗(seed)과 정직한 비교, PPO 대 MPPI", 114, "17.8~17.10"),
+        ],
+    },
+    {
         "id": "learn3b", "course": "learning", "file": "학습과 현장 3일차_Simple.pdf", "pages": 133,
         "text_only": True, "saved": "2026-12-22T09:49",
         "name": "로봇 학습과 현장 3일차: 강화 학습, 시행착오로 배우는 로봇 (Simple 판)", "short": "학습과 현장 3일차 Simple 판",
-        "note": "12/22 수업에 쓴 판입니다. 파일 이름은 '3일차_Simple'입니다. 시간표는 3일차 교안(59쪽)과 같고 133쪽으로 늘었습니다. 7쪽은 3일차 교안과 거의 같고, 32쪽은 비슷하고, 94쪽은 새 내용입니다. 123~124쪽은 LQR, MPC, MPPI, PPO를 언제 쓰는지, 127~128쪽은 용어 사전, 129~133쪽은 부록 A~E의 수식 풀이입니다.",
+        "note": "12/22 수업에 쓴 판입니다. 파일 이름은 '3일차_Simple'입니다. 시간표는 3일차 교안(59쪽)과 같고 133쪽으로 늘었습니다. 7쪽은 3일차 교안과 거의 같고, 32쪽은 비슷하고, 94쪽은 새 내용입니다. 123~124쪽은 LQR, MPC, MPPI, PPO를 언제 쓰는지, 127~128쪽은 용어 사전, 129~133쪽은 부록 A~E의 수식 풀이입니다. 하루 뒤에 고치고 늘린 12월 23일 판(145쪽)이 있습니다.",
         "sessions": [
             (11, "에이전트(agent)와 환경, 보상과 할인과 가치", 5, "17장 들어가며~17.2"),
             (12, "표로 배우기(Q-러닝)와 정책 경사(policy gradient)", 34, "17.3~17.4"),
@@ -675,7 +690,7 @@ DECKS = [
         "id": "learn3", "course": "learning", "file": "학습과현장-3일차.pdf", "pages": 59,
         "text_only": True, "saved": "2026-12-15T09:26",
         "name": "로봇 학습과 현장 3일차: 강화 학습, 시행착오로 배우는 로봇", "short": "학습과 현장 3일차",
-        "note": "12/15 아침에 저장된 첫 판입니다. 2쪽의 시간표는 11~15차시를 책 17장 강화 학습(reinforcement learning)에 둡니다. 같은 차시를 더 길게 담은 Simple 판(133쪽)이 있습니다.",
+        "note": "12/15 아침에 저장된 첫 판입니다. 2쪽의 시간표는 11~15차시를 책 17장 강화 학습(reinforcement learning)에 둡니다. 같은 차시를 더 길게 담은 Simple 판(133쪽)과 12월 23일 판(145쪽)이 있습니다.",
         "sessions": [
             (11, "에이전트(agent)와 환경, 보상과 할인과 가치", 3, "17장 들어가며~17.2"),
             (12, "표로 배우기(Q-러닝)와 정책 경사(policy gradient)", 15, "17.3~17.4"),
@@ -1036,7 +1051,7 @@ DECKS = [
     {
         "id": "py6", "course": "python", "root": "exercise", "text_only": True, "file": "6.함수.pptx.pdf", "pages": 96,
         "name": "파이썬 기초 6: 함수", "short": "파이썬 6 함수",
-        "note": PY_NOTE + " 함수 만들기와 인자, 중첩 함수와 클로저(closure), 전역 변수와 이름공간, 데코레이터, 재귀, 내장 함수, 제너레이터, 람다를 다룹니다. 교안에 적힌 연락처는 옮기지 않았습니다.",
+        "note": PY_NOTE + " 함수 만들기와 인자, 중첩 함수와 클로저(closure), 전역 변수와 네임스페이스, 데코레이터, 재귀, 내장 함수, 제너레이터, 람다를 다룹니다. 교안에 적힌 연락처는 옮기지 않았습니다.",
     },
     {
         "id": "py7", "course": "python", "root": "exercise", "text_only": True, "file": "7.알고리즘.pptx.pdf", "pages": 105,
@@ -1046,12 +1061,12 @@ DECKS = [
     {
         "id": "py8a", "course": "python", "root": "exercise", "text_only": True, "file": "8.라이브러리1.pptx.pdf", "pages": 45,
         "name": "파이썬 기초 8: 라이브러리 1(표준 라이브러리, NumPy, Matplotlib)", "short": "파이썬 8 라이브러리 1",
-        "note": PY_NOTE + " 라이브러리와 패키지와 모듈, 표준 라이브러리, 라이브러리 설치, NumPy와 Matplotlib을 다룹니다. 이 교안의 한글은 도형(선과 면)으로 그려져 있어서 PDF의 글자 층에 없습니다. 그래서 도구가 찾은 글은 영어와 숫자와 기호뿐입니다. 교안에 적힌 연락처는 옮기지 않았습니다.",
+        "note": PY_NOTE + " 라이브러리와 패키지와 모듈, 표준 라이브러리, 라이브러리 설치, NumPy와 Matplotlib을 다룹니다. 이 교안의 한글은 도형(선과 면)으로 그려져 있어서 PDF의 글자 층에 없습니다. 그래서 한글은 윤곽을 글꼴과 견주어 글자로 되돌렸습니다. 교안에 적힌 연락처는 옮기지 않았습니다.",
     },
     {
         "id": "py8b", "course": "python", "root": "exercise", "text_only": True, "file": "8.라이브러리2.pptx.pdf", "pages": 56,
         "name": "파이썬 기초 8: 라이브러리 2(Pandas, Pygame, 메일 보내기, 날씨 API)", "short": "파이썬 8 라이브러리 2",
-        "note": PY_NOTE + " Pandas의 Series와 DataFrame, Pygame, SMTP로 메일 보내기, PyOWM으로 날씨 정보 받기를 다룹니다. 이 교안의 한글은 도형(선과 면)으로 그려져 있어서 PDF의 글자 층에 없습니다. 그래서 도구가 찾은 글은 영어와 숫자와 기호뿐입니다.",
+        "note": PY_NOTE + " Pandas의 Series와 DataFrame, Pygame, SMTP로 메일 보내기, PyOWM으로 날씨 정보 받기를 다룹니다. 이 교안의 한글은 도형(선과 면)으로 그려져 있어서 PDF의 글자 층에 없습니다. 그래서 한글은 윤곽을 글꼴과 견주어 글자로 되돌렸습니다.",
     },
     {
         "id": "py9", "course": "python", "root": "exercise", "text_only": True, "file": "9.클래스.pptx.pdf", "pages": 47,
@@ -1061,7 +1076,7 @@ DECKS = [
     {
         "id": "git", "course": "python", "root": "exercise", "text_only": True, "file": "Git_사용법.pdf", "pages": 30,
         "name": "Git 사용법 가이드(저장소 만들기부터 브랜치와 협업까지)", "short": "Git 사용법",
-        "note": "2026년 10월 14일 날짜가 적힌 Git 강의자료입니다. 학습자의 실습 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. 새 저장소 만들기, 커밋, GitHub 원격 저장소, 브랜치와 병합, 충돌 해결, Pull Request를 실습과 퀴즈로 다룹니다. 글이 PDF의 글자 층에 있어서, 쪽 그림 없이 세 도구(PDFium, pdftotext, Ghostscript)가 찾은 글을 고치지 않고 옮겼습니다. 작성자의 이름은 옮기지 않았습니다.",
+        "note": "2026년 10월 14일 날짜가 적힌 Git 강의자료입니다. 학습자의 실습 저장소 docs 폴더에 있고, 이 색인에 수업 날짜는 없습니다. 새 저장소 만들기, 커밋, GitHub 원격 저장소, 브랜치와 병합, 충돌 해결, Pull Request를 실습과 퀴즈로 다룹니다. 쪽을 찍은 그림 대신 글과 코드와 그림으로 다시 그렸습니다. 글은 PDF의 글자 층에서 옮겼습니다. 작성자의 이름은 옮기지 않았습니다.",
     },
 ]
 
@@ -1271,13 +1286,14 @@ DAYS = [
          [{"deck": "learn3b", "sessions": [11, 12], "until": 56}]),
     ]),
     # 2026-12-23, the learner at about 11:00: "2026-12-23 `...\\학습과 현장 3일차_Simple_20261223.pdf` 페이지 58부터 배우기
-    # 시작함". That edition was not in the course repository yet (its last commit was 9e27b44 of 2026-12-22), so the day
-    # stands on learn3b, the Simple edition of the day before: its page 57 is the title page of session 13 and its page
-    # 58 the first page of that session's text. When the new PDF comes, it becomes a deck of its own and this day moves.
+    # 시작함", and at about 15:20: "오늘 오전 `...\\학습과 현장 3일차_Simple_20261223.pdf` 페이지 58부터 페이지 끝까지
+    # 배웠음". The file came into the course repository at 16:24 (9c1ec82): the deck learn3c, 145 pages. Its page 58 is the
+    # title page of session 13.
     ("2026-12-23", "수", [
-        ("이날", "learning", "로봇 학습과 현장 3일차 13차시부터",
-         "책 17장 17.5절의 PPO(proximal policy optimization)부터입니다. 학습자가 이날 날짜가 적힌 새 판(3일차_Simple_20261223)의 58쪽부터 배우기 시작했다고 적었습니다. 새 판이 아직 사이트에 없어서 하루 앞선 Simple 판의 같은 쪽을 적어 둡니다. 그 판에서는 57쪽이 13차시의 제목 쪽이고 58쪽부터 본문입니다. 어디까지 나갔는지는 기록이 아직 없습니다.",
-         [{"deck": "learn3b", "sessions": [13], "start": 58}]),
+        ("오전", "learning", "로봇 학습과 현장 3일차 13~15차시",
+         "PPO(proximal policy optimization)의 가치망과 GAE와 클리핑, MuJoCo 장면을 직접 환경으로 만들고 보상과 관측과 행동을 설계하기, 씨앗(seed) 여러 개로 정직하게 비교하기, 학습한 정책을 저장하고 MPPI와 견주기, 그리고 부록의 수식 풀이입니다. 학습자가 이날 오전 날짜가 적힌 새 판 교안의 58쪽부터 끝까지 배웠다고 적었습니다. 58쪽은 13차시의 첫 쪽입니다.",
+         [{"deck": "learn3c", "sessions": [13, 14, 15], "start": 58, "until": 145}]),
+        ("오후", None, None, None, []),
     ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
@@ -1294,7 +1310,7 @@ DAY_NOTES = {
     "2026-12-17": "수업 정리에 없는 날입니다. 학습자가 이날 강의 저장소에 남긴 커밋의 제목이 근거입니다.",
     "2026-12-21": "수업 정리에 없는 날입니다. 학습자가 이날 적은 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
     "2026-12-22": "수업 정리에 없는 날입니다. 학습자가 이날 적은 진도를 옮겼습니다.",
-    "2026-12-23": "수업 정리에 없는 날입니다. 학습자가 이날 오전에 적은 시작 쪽을 옮겼습니다.",
+    "2026-12-23": "수업 정리에 없는 날입니다. 학습자가 이날 적은 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
@@ -1361,13 +1377,14 @@ CHAPTERS = [
     # (python-book manuscript-vol3/chapters/, 7d15f7a). The manuscript in the repository ends with "Chapter 21. 종합
     # 프로젝트: 책상 정리 로봇 팔", which the decks and the course folders count as chapter 23; it has no chapter on 21, 22
     # and 24 of the new numbering. Those titles are the decks' covers (CHAPTER_BOOK has the links). The lab copy of
-    # 2026-11-25 has none of these chapters, and there are no study pages and no English code for them yet.
+    # 2026-11-25 has none of these chapters, and there are no chapter sets for them yet. Chapter 15 has the explainer cone
+    # (section 15.2) and its English code en/15-manipulation since 2026-12-23.
     (15, "매니퓰레이션: 물건을 잡고 옮기기", "15-manipulation",
-     "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], []),
+     "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], ["cone"]),
     (16, "MPC 맛보기: 앞을 내다보며 움직이기", "16-mpc",
      "12/17(쪽 기록 없음), 12/21 오전(7~10차시). 학습자가 적은 진도는 12/21에 긴 판 교안의 45쪽부터 끝까지입니다.", [("learn2b", [6, 7, 8, 9, 10]), ("learn2c", [6]), ("learn2", [6, 7, 8, 9, 10])], []),
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
-     "12/22(11~12차시), 12/23(13차시부터). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 새 판의 58쪽부터입니다. 12/23에 어디까지 나갔는지는 기록이 아직 없습니다.", [("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], []),
+     "12/22(11~12차시), 12/23 오전(13~15차시). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 12월 23일 판의 58쪽부터 끝까지입니다.", [("learn3c", [11, 12, 13, 14, 15]), ("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], []),
     (18, "모방 학습: 보고 따라 하는 로봇", "18-imitation-learning",
      "수업 기록이 아직 없습니다.", [("learn4", [16, 17, 18])], []),
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
@@ -1430,6 +1447,8 @@ STUDY_PAGES = {
     # 2026-12-10 (site:join of the run dwa): the explainer of deck navi3 page 81 (section 14.5). It lives only in the
     # site; until R/published.json has an entry for it, load_pages() takes its address from SP/site/pages.json.
     "dwa": ("robotics", "dwa", "DWA 그림 풀이"),
+    # 2026-12-23 (queue 4 of the run codex-1214): the explainer of deck learn1b pages 33 and 34 (section 15.2).
+    "cone": ("robotics", "cone", "마찰 원뿔 그림 풀이"),
     # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
     # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
     "glossary": ("site", "glossary", "용어집"),
@@ -1479,6 +1498,7 @@ PAGE_NOTES = {
     "ch12": "12장 자습 세트입니다. 절은 추정과 제어 3일차의 14~15차시를 따릅니다. 12/2 수업은 이 장에 닿지 않았습니다.",
     "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 열두 개는 3차원 보기를 옆에 두고, 손으로 움직이는 실습 화면이 다섯 개 있습니다.",
     "dwa": "14장 14.5절, 추정과 제어 5일차 개정증보판 81쪽(23차시)의 동적 창(dynamic window) 그림을 수업 예제 동적창.py로 한 단계씩 움직여 보는 페이지입니다. 12/9 수업에 쓴 보충판 교안에서는 88쪽이 같은 그림입니다.",
+    "cone": "15장 15.2절, 학습과 현장 1일차 추가 자료판 33쪽과 34쪽(2차시)의 마찰 원뿔(friction cone) 그림을 하나씩 움직여 보는 페이지입니다. 수업 예제 b03, b04, b05를 돌린 값과 직접 집어 보는 시뮬레이션이 있습니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
     "hbkb": "HB Robotics Knowledge Base를 자습서의 용어 기준과 참고 자료로 쓰는 페이지입니다. 이 지식 베이스(knowledge base)는 ROS 2로 로봇을 만드는 사람을 위한 짧은 영어 글 모음입니다. 용어 기준 표, 장별 읽기 지도, 모든 글의 한 줄 요약이 있습니다.",
@@ -1537,6 +1557,8 @@ STUDY_SECTIONS = {
     # 14.4 to 14.5) of all three day-5 decks leads to the explainer dwa. Its anchor is None: the link goes to the page
     # itself and carries the page's title (study_link). The text-only decks get no strips.
     **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
+    # Chapter 15 (2026-12-23): session 2 (the friction cone, book 15.2) of the day-1 decks leads to the explainer cone.
+    **{(deck, 2): ("cone", None) for deck in ("learn1b", "learn1r", "learn1")},
     # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
     # ch11:slam12 of the run codex-1214; periods 5 and 6 too, whose book sections are in chapter 8). The parts are h3
     # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.
@@ -1575,10 +1597,12 @@ SAME_CONTENT = {
     # navi3 carries navi2's pages in its pages 1 to 98 (its revised and expanded edition), and navi holds the same
     # sessions in a shorter form under the same titles and book sections. So both show navi2's class day.
     **{(deck, n): ("navi2", n) for deck in ("navi3", "navi") for n in (21, 22, 23)},
-    # The editions of 로봇 학습과 현장 days 2 and 3 (2026-12-22): sessions 7 to 10 were taught from the long edition learn2b
-    # on 12/21 and sessions 11 and 12 from learn3b on 12/22; the first forms have the same sessions in short.
+    # The editions of 로봇 학습과 현장 days 2 and 3 (2026-12-22, 2026-12-23): sessions 7 to 10 were taught from the long
+    # edition learn2b on 12/21, sessions 11 and 12 from learn3b on 12/22 and sessions 13 to 15 from learn3c on 12/23; the
+    # other editions of a day have the same sessions, the first forms in short.
     **{("learn2", n): ("learn2b", n) for n in (7, 8, 9, 10)},
-    **{("learn3", n): ("learn3b", n) for n in (11, 12)},
+    **{(deck, n): ("learn3b", n) for deck in ("learn3c", "learn3") for n in (11, 12)},
+    **{(deck, n): ("learn3c", n) for deck in ("learn3b", "learn3") for n in (13, 14, 15)},
 }
 
 EXTRAS = [

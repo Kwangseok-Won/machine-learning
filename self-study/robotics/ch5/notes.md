@@ -1275,8 +1275,8 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 | 직렬화 | serialization | 객체를 전송할 바이트 줄로 바꾸는 일 |
 | 단정문 | assertion | 반드시 참이어야 하는 검사. 거짓이면 멈춤 |
 | 단정밀도 실수 | single precision (float32) | 가수 23비트, 유효숫자 약 7자리 |
-| 이름공간 | namespace | 이름 앞에 붙는 폴더 같은 접두어 |
-| 절대 이름, 상대 이름 | absolute name, relative name | `/`로 시작하는 이름 / 이름공간에 붙는 이름 |
+| 네임스페이스 | namespace | 이름 앞에 붙는 폴더 같은 접두어 |
+| 절대 이름, 상대 이름 | absolute name, relative name | `/`로 시작하는 이름 / 네임스페이스에 붙는 이름 |
 | 서비스 품질 | QoS (Quality of Service) | 신뢰성, 기록 깊이, 지속성 같은 전달 약속 |
 | 신뢰성 | reliability | `RELIABLE`(재전송) / `BEST_EFFORT`(보내기만) |
 | 기록 깊이 | history depth (`KEEP_LAST N`) | 처리 못 한 메시지를 최근 N개까지 보관 |
@@ -1364,7 +1364,7 @@ Proportional control, Geometric progression, Lockstep (computing), Logging (comp
 
 **23차시**
 
-- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 이름공간으로 나눠 띄우는 launch. (컨테이너 실행)
+- `battery_launch.py`, `b20_launch.sh`: 로봇 두 대의 배터리 노드를 네임스페이스로 나눠 띄우는 launch. (컨테이너 실행)
 - `sensor_node.py`: 진짜 위치에 잡음을 섞어 측정으로 발행(감지). (컨테이너 실행)
 - `judge_node.py`: 잰 위치로 비례 제어 명령 발행(판단). (컨테이너 실행)
 - `simulator_node.py`: 명령을 받아 록스텝으로 한 걸음씩 움직이고 CSV 기록(행동). 수업 판은 `start_wait`. (컨테이너 실행)

@@ -271,9 +271,12 @@ def text(ln): return "".join(r.text for r in ln).strip()
 
 def find(page):
     """Figure regions as boxes, with the cards that belong to them."""
+    drawn = seeds(page)
+    stroke = lambda q, c: not isinstance(q, Mark) and max(q.w, q.h) > 40 and min(q.w, q.h) > 6 and max(q.rgb) - min(q.rgb) > 40 and within(bb(q), bb(c), 1.5)
     code = [c for c in page.cards if c.role in ("", "grid") and page.is_code(page.free(bb(c)), c)]  # a program is text, whatever touches its box
+    code = [c for c in code if not any(stroke(q, c) for q in drawn)]  # curves with a legend like "kp=1000" are a chart
     parts = []
-    for q in seeds(page):
+    for q in drawn:
         if any(within(bb(q), bb(c), 1.5) for c in code) and (q.h < 15 and q.w < 60 or page.rough and light(q.rgb) > 200):
             if isinstance(q, Mark): plain(q.run)
             continue  # what the letters left behind
@@ -354,6 +357,7 @@ def find(page):
                     break
             if again: break
     canvas(page, groups, cards, tables)
+    groups = [h for g in groups for h in around(page, g, tables)]
     # labels
     for g in groups:
         x0, y0, x1, y1 = g["core"]
@@ -378,7 +382,7 @@ def find(page):
             close = close or small and n <= 8 and not column and ((gx <= 34 and gy == 0) or (gy <= 18 and gx == 0))  # the marks of an axis
             close = close or small and n <= 18 and gx <= 40 and gy == 0 and b[2] - b[0] < 0.55 * W and len(ln) == 1 and not column  # a name beside its row
             close = close or small and n <= 12 and gx <= 64 and any(abs((q[1] + q[3]) / 2 - c[1]) < 3.5 and 4 <= q[3] - q[1] <= 40 and q[2] - q[0] > 30 for q, _thin in g["seeds"])  # the name of one bar
-            near = small and n <= 24 and not column and any(-2 <= max(q[1] - b[3], b[1] - q[3]) <= (22 if n <= 16 else 12) and q[0] - 12 <= c[0] <= q[2] + 12 for q, _thin in g["seeds"])
+            near = small and n <= 24 and not column and any(-2 <= max(q[1] - b[3], b[1] - q[3]) <= (22 if n <= 16 else 12) and (q[0] - 12 <= c[0] <= q[2] + 12 or q[2] - q[0] < 20 and (abs(b[0] - q[0]) < 5 or abs(b[2] - q[2]) < 5)) for q, _thin in g["seeds"])
             close = close or near and g["core"][0] - 25 <= b[0] and b[2] <= g["core"][2] + 45  # a name over or under a part of the drawing
             over = [q for q in g.get("parts", [g["core"]]) if (0 <= q[1] - b[3] <= 24 or "parts" in g and 0 <= g["core"][1] - b[3] <= 24) and abs((q[0] + q[2]) / 2 - c[0]) < 0.14 * (q[2] - q[0]) and b[2] - b[0] < 1.15 * (q[2] - q[0])]
             close = close or bool(over) and max(r.fs for r in ln) <= 16.5 and b[0] > 80 and not column  # a heading centered over a drawing
@@ -403,6 +407,15 @@ def find(page):
                 u = union([g["box"], b])
                 if near and "frame" not in g and not any(overlap(u, t) > 1 for t in tables) and not any(k not in g["cards"] and overlap(u, bb(k)) > 1 and not within(g["box"], bb(k), 2) for k in cards):
                     labels += ln
+        # names in one column stand beside their rows together
+        named = [b for ln, b in zip(loose, lb) if ln[0] in labels and gaps(b, g["core"])[0] > 0 and gaps(b, g["core"])[1] == 0]
+        for ln, b in zip(loose, lb):
+            gx, gy = gaps(b, g["core"])
+            if ln[0] in labels or gy > 0 or not 0 < gx <= 110 or len(text(ln)) > 24 or max(r.fs for r in ln) > 15.5 or talk(b):
+                continue
+            u = union([g["box"], b])
+            if any(abs(o[0] - b[0]) < 3 and abs((o[3] - o[1]) - (b[3] - b[1])) < 2.5 for o in named) and "frame" not in g and not any(overlap(u, t) > 1 for t in tables) and not any(k not in g["cards"] and overlap(u, bb(k)) > 1 and not within(g["box"], bb(k), 2) for k in cards):
+                labels += ln
         labels += heads(g, loose, lb, labels, cards, tables)
         labels += rows_beside(page, g, loose, lb, labels, cards, tables)
         labels += [r for r in page.free(seen=True) if "seen" in r.tags and center_in(r, g["box"], 2)]
@@ -411,6 +424,18 @@ def find(page):
             g["box"] = union([g["box"]] + [(r.x0, r.y0, r.x1, r.y1) for r in labels])
     groups = [g for g in groups if g["cards"] or g["runs"] or not any(overlap(g["box"], bb(c)) > 0.7 * area(g["box"]) for c in code)]
     return [g for g in groups if not remains(page, g)]
+
+
+def given(page, groups, boxes):
+    """The figures whose bounds an eye gave (read/figures.fix.tsv): all that stands in such a box is one drawing."""
+    out = [g for g in groups if not any(overlap(g["box"], b) > 0.3 * area(g["box"]) for b in boxes)]
+    for b in boxes:
+        cards = [c for c in page.cards if c.role in ("", "grid") and within(bb(c), b, 2)]
+        runs = [r for r in page.free(seen=True) if center_in(r, b)]
+        if not runs and not any(within(bb(q), b, 2) for q in page.shapes):
+            raise SystemExit(f"figures.fix.tsv: page {page.n} has nothing in {b}")
+        out.append({"box": b, "core": b, "cards": cards, "seeds": [], "runs": runs})
+    return out
 
 
 def heads(g, loose, lb, labels, cards, tables):
@@ -469,6 +494,34 @@ def canvas(page, groups, cards, tables):
             if again: break
 
 
+def around(page, g, tables):
+    """A drawing that reaches around a table falls into its parts: what touches stays together, and a box of prose that
+    only touches the drawing stands on its own."""
+    held = [t for t in tables if overlap(g["box"], t) > 0.5 * area(t)]
+    if not held:
+        return [g]
+    inner = lambda c: any(within(q, bb(c), 0) and not thin for q, thin in g["seeds"])
+    prose = [c for c in g["cards"] if sum(len(r.text.strip()) for r in page.free(bb(c))) >= 30 and not inner(c)]
+    for loose in ((), prose):
+        parts = [(q, thin, None) for q, thin in g["seeds"]] + [(bb(c), False, c) for c in g["cards"] if c not in loose]
+        for dist in (8, 4, 1.5):
+            sets, left = [], list(parts)
+            while left:
+                more, grown = [left.pop()], True
+                while grown:
+                    grown = False
+                    for p in list(left):
+                        if any(max(gaps(p[0], o[0])) <= dist for o in more):
+                            more.append(p); left.remove(p); grown = True
+                sets.append(more)
+            boxes = [union(q for q, _, _ in s) for s in sets]
+            if any(overlap(b, t) > 0.1 * area(t) for b in boxes for t in held):
+                continue
+            out = [{"box": b, "core": b, "cards": [c for _, _, c in s if c is not None], "seeds": [(q, thin) for q, thin, _ in s]} for s, b in zip(sets, boxes)]
+            return [h for h in out if h["cards"] or max(h["box"][2] - h["box"][0], h["box"][3] - h["box"][1]) > 9]
+    return [g]
+
+
 def rows_beside(page, g, loose, lb, labels, cards, tables):
     """Names and numbers that stand in rows beside the bars of a drawing, with the heads over their columns."""
     if "frame" in g:
@@ -505,6 +558,20 @@ def rows_beside(page, g, loose, lb, labels, cards, tables):
             if ln[0] not in out and 0 <= top - b[3] <= 22 and b[0] >= box[0] - 3 and b[2] <= box[2] + 60:
                 out += ln
     return out
+
+
+FLAT = re.compile(r"(?=.*[0-9A-Za-zΑ-Ωα-ω])[0-9A-PR-Za-fh-ik-or-xzΑ-Ωαδεικλνοπστυω=+−×÷·.%°\s-]+")  # no letter with a tail
+
+
+TAILED = re.compile(r"[gjpqyQ()\[\]{},;|/@]")
+
+
+def page_tight(page):
+    """Some decks give the foot of the letters as the foot of a line, others the foot of the face: figures tell them apart."""
+    if not hasattr(page, "tight"):
+        gap = [(float(r.y1) - float(r.tags["ink"][3])) / r.fs for r in page.runs if "ink" in r.tags and "seen" not in r.tags and FLAT.fullmatch(clean(r.text).strip() or "-")]
+        page.tight = len(gap) > 1 and sorted(gap)[len(gap) // 2] < 0.05
+    return page.tight
 
 
 def draw(page, box, runs, avoid=(), again=True):
@@ -547,9 +614,12 @@ def draw(page, box, runs, avoid=(), again=True):
             tx.append(f"<text {attr}>{esc(t)}</text>")
             continue
         left = r.tags["ink"][0] - 0.05 * r.fs if r.text[:1].isspace() and "ink" in r.tags else r.x0
+        foot = r.y1 - 0.125 * r.fs
+        if "ink" in r.tags and (page_tight(page) or FLAT.fullmatch(t)):
+            foot = float(r.tags["ink"][3]) - (0.007 if FLAT.fullmatch(t) else 0.18 if TAILED.search(t) else 0.144) * r.fs
         w = (r.x1 - left) * s
         size = r.fs * s
-        attr = f'x="{(left * s - X0):.0f}" y="{((r.y1 - 0.125 * r.fs) * s - Y0):.0f}" font-size="{size:.0f}"'
+        attr = f'x="{(left * s - X0):.0f}" y="{(foot * s - Y0):.0f}" font-size="{size:.0f}"'
         if len(t) > 1: attr += f' textLength="{w:.0f}" lengthAdjust="spacingAndGlyphs"'
         if r.bold: attr += ' font-weight="600"'
         c = pk.hexc(r.color)

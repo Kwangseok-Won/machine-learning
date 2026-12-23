@@ -10,7 +10,8 @@ How it works
   preview data when it first needs them and keeps them.
 - The preview data are small JSON files:
     preview-<name>.json     the site pages by folder, {"pages": {"ch1": ...}} (the main page: preview.json). Pages whose
-                            folders differ only in their last digit share a file (data_path()). Of every page: its
+                            folders differ only in their last digit share a file, and so do the pages with little
+                            data (preview-etc.json, data_path()). Of every page: its
                             title, names and summary, and for every anchor that a link with a preview points to: its
                             heading, its first sentences, its first figure, or the first lines of its code
     outside.json            outside addresses the pages link to, with a title and our one-line Korean summary where we
@@ -184,13 +185,20 @@ def folder_of(site_path: str) -> str:
     return site_path.rsplit("/", 1)[0] if "/" in site_path else ""
 
 
+# Pages whose preview data goes into one file (data_path); preview.js has the same list.
+SHARED = ("cone", "depth", "detgrad", "dwa", "glossary", "labcopy", "linalg", "materials", "rank", "solutions", "symbols",
+          "trainer", "wiki")
+
+
 def data_path(site_path: str) -> str:
     """The file, from the site root, that holds the data of a site page; preview.js has the same rule (dataFile()).
     Pages whose folders differ only in their last digit share one: preview-ch.json holds ch1 to ch9, preview-ch1.json
-    ch10 to ch13, preview-midterm.json midterm and midterm1 to midterm5. One version of the site may hold 511 files;
-    with a file of its own for each of its 45 pages the site had 517 (2026-12-22)."""
+    ch10 to ch13, preview-midterm.json midterm and midterm1 to midterm5. The pages of SHARED have little data and share
+    preview-etc.json. One version of the site may hold 511 files; with a file of its own for each of its 45 pages the
+    site had 517 (2026-12-22), and with the decks of 2026-12-23 there were 509."""
     folder = folder_of(site_path)
-    return f"preview-{re.sub('[0-9]$', '', folder)}.json" if folder else "preview.json"
+    name = re.sub("[0-9]$", "", folder)
+    return f"preview-{'etc' if name in SHARED else name}.json" if folder else "preview.json"
 
 
 def deck_tools():
@@ -952,7 +960,8 @@ def sources_md(path: Path) -> dict:
     return out
 
 
-SOURCE_FILES = ("robotics/ch11/sources.md", "robotics/ch13/sources.md", "robotics/team/sources.md", "dwa/sources.md")
+SOURCE_FILES = ("robotics/ch11/sources.md", "robotics/ch13/sources.md", "robotics/team/sources.md", "dwa/sources.md",
+                "cone/sources.md")
 # The source tables of the pages: the first column names a source and one of these says what it is good for. The
 # midterm overview lists the manuscripts by chapter (장, 원고).
 SOURCE_COLUMN = "자료"
@@ -1099,6 +1108,9 @@ def write_site(pages: dict, joined: set, out_dir: Path = OUT) -> list:
     for rel, found in files.items():
         if write_json(out_dir / rel, {"v": VERSION, "pages": found}):
             written.append(rel)
+    for f in out_dir.glob("preview-*.json"):   # a file of an earlier division of the pages
+        if f.name not in files:
+            f.unlink()
     return written
 
 

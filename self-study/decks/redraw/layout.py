@@ -470,6 +470,17 @@ class Page:
         elif self.jpeg:  # pieces of the line around a box with words in it: they are no drawing beside it
             wordy = lambda c: sum(len(r.text.strip()) for r in self.runs if "seen" not in r.tags and center_in(r, bb(c))) >= 8
             self.frames([c for c in out if not c.accent and (c.border or c.fill and min(c.fill) > 250) and c.w < 700 and wordy(c)], S, used)
+        if self.jpeg:  # what the JPEG makes of the edge of a box: slivers in its corners, a hair along a side or around two of them
+            for c in out:
+                for q in S:
+                    if q.i in used or c.fill is None and not c.border or not within(bb(q), bb(c), 1.6):
+                        continue
+                    x, y = min(abs(q.x0 - c.x0), abs(q.x1 - c.x1)) < 1.6, min(abs(q.y0 - c.y0), abs(q.y1 - c.y1)) < 1.6
+                    corner = x and y and q.a <= 9 and q.w <= 12 and q.h <= 12
+                    like = max(abs(a - b) for a, b in zip(q.rgb, c.fill or c.border)) < 40
+                    side = q.a < 1.1 * max(q.w, q.h) and (y and q.h <= 9 or x and q.w <= 9) and (like or min(q.rgb) > 225 and q.a < 0.6 * max(q.w, q.h))
+                    if corner or side or like and q.w > 0.9 * c.w and q.h > 0.6 * c.h and q.a < 0.6 * (q.w + q.h):
+                        self.used.add(q.i)
         for q in S:  # the bar before a quotation: thin, upright, with words right beside it all the way down
             if q.i in used or q.kind != "rect" or not (1.2 <= q.w <= 5.5 and 11 <= q.h <= 130):
                 continue
@@ -516,6 +527,13 @@ class Page:
     # -------------------------------------------------------------- crumbs
     def drop_crumbs(self):
         """Pieces of letters that the erasing left beside their run are no drawing."""
+        plain = [r for r in self.runs if "seen" not in r.tags and len(r.text.strip()) > 3]
+        for i, a in enumerate(plain):  # a slide that set one line over another: what is left of both
+            for b in plain[i + 1:]:
+                o = overlap((a.x0, a.y0, a.x1, a.y1), (b.x0, b.y0, b.x1, b.y1))
+                if o > 40 and 0.12 * min(a.fs, b.fs) < min(a.y1, b.y1) - max(a.y0, b.y0) and abs(a.y0 - b.y0) > 2:
+                    u = union([(a.x0, a.y0, a.x1, a.y1), (b.x0, b.y0, b.x1, b.y1)])
+                    self.used |= {q.i for q in self.shapes if q.h <= 1.3 * max(a.fs, b.fs) and q.w <= 3 * a.fs and within(bb(q), u, 1.5)}
         for r in self.runs:
             if "ink" not in r.tags:
                 continue
@@ -933,6 +951,9 @@ class Page:
     def is_code(self, runs, card=None):
         """Lines set in the fixed-width face: every narrow letter takes .6 em, whatever it is. A gray box whose lines read
         like a program is code too, also where symbols and Korean spoil the measure."""
+        white = card is not None and (not card.fill or min(card.fill) >= 251)
+        if white and (not card.border or min(card.border) > 215):
+            return False  # a program stands on gray or in a drawn box: this is a cell, or the inside of a chart
         if any(r.tags.get("chip") for r in runs):
             return False  # a sentence with pieces of code in it
         if runs and re.fullmatch(r"[가나다라마]", clean(min(runs, key=lambda r: (round(r.y0), r.x0)).text).strip()):
@@ -952,7 +973,7 @@ class Page:
             if len(lines) >= 2 and sum(bool(PLAIN_CODE.search(s)) for s in lines) >= 0.4 * len(lines) and not any(re.search("[×÷≤≥√−]", s) for s in lines):
                 return True
         latin = [r for r in runs if all(tk.adv(ch) < 1 for ch in clean(r.text).strip())]
-        tries = ((latin, 12), (runs, 6)) if not all("read" in r.tags for r in runs) else ((runs, 6),)  # scan.py knows the face of Korean too
+        tries = ((latin, 12), (runs, 6)) if not white and not all("read" in r.tags for r in runs) else ((runs, 6),)  # scan.py knows the face of Korean too; what a program printed is all of one face
         for rs, least in tries:  # where Korean comes from another face only the Latin runs can tell
             yes = sum(len(r.text.strip()) for r in rs if mono(r) is True)
             no = sum(len(r.text.strip()) for r in rs if mono(r) is False)

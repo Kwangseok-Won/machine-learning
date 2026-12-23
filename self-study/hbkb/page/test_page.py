@@ -87,7 +87,10 @@ def main() -> int:
     check(len(page.encode("utf-8")) <= MAX_BYTES, f"the page is over {MAX_BYTES:,} bytes")
     check("{{" not in page, "an unfilled {{mark}} is left")
     h2 = re.findall(r'<h2 id="([^"]+)"', page)
-    check(h2 == ["intro", "terms", "map", "all", "method"], f"sections are {h2}")
+    check(h2 == ["intro", "terms", "map", "roadmap", "all", "method"], f"sections are {h2}")
+    roadmap = load(KB / "roadmap.json")
+    lesson = {k: roadmap["lesson"].format(id=k) for k in roadmap["lessons"]}
+    lesson_of = {en: k for k, ens in roadmap["terms"].items() for en in ens}
     check("mathjax" not in page.lower(), "the page loads MathJax but has no formulas")
 
     # 2. Ids and same-page links.
@@ -97,7 +100,7 @@ def main() -> int:
         check(target in ids, f"same-page link #{target} has no target")
     toc = block(page, '<ol id="toc-list">', "</ol>")
     toc_ids = re.findall(r'href="#([^"]+)"', toc)
-    check(len(toc_ids) == 5 + len(terms["families"]) + len(links["chapters"]) + 8, f"the contents list has {len(toc_ids)} entries")
+    check(len(toc_ids) == 6 + len(terms["families"]) + len(links["chapters"]) + 8, f"the contents list has {len(toc_ids)} entries")
 
     # 3. The term tables.
     all_rows = re.findall(r'<tr id="term-', page)
@@ -116,11 +119,21 @@ def main() -> int:
             cells = re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.DOTALL)
             check(len(cells) == 5, f"term {e['en']}: {len(cells)} cells")
             if len(cells) == 5:
-                check(hrefs(cells[4]) == [KB_BASE + p for p in e["kb"]], f"term {e['en']}: KB links differ")
+                check(hrefs(cells[4]) == [KB_BASE + p for p in e["kb"]] + ([lesson[lesson_of[e["en"]]]] if e["en"] in lesson_of else []),
+                      f"term {e['en']}: the links to read differ")
                 check(hrefs(cells[3]) == [address(o["page"], o["id"]) for o in e["ours"]], f"term {e['en']}: our links differ")
                 check(plain(cells[2]).count(e["gloss_ko"]) == 1, f"term {e['en']}: the gloss is missing")
     check(page.count('class="nb"') == sum(1 for f in terms["families"] for e in f["terms"] if not e["ours"]),
           "the number of not-used marks differs")
+
+    # The Robotics Roadmap: every lesson of the map once a chapter names it, with our line; every address has the one form.
+    check(set(lesson_of) <= {e["en"] for f in terms["families"] for e in f["terms"]}, "roadmap.json names a term that terms.json does not have")
+    table = block(page, '<table class="roadmap">', "</table>")
+    check(hrefs(table) == [u for c in roadmap["chapters"] for u in ([address(c["page"])] if c["page"] else []) + [lesson[k] for k in c["lessons"]]],
+          "the roadmap's table: links differ")
+    check({k for c in roadmap["chapters"] for k in c["lessons"]} == set(lesson), "roadmap.json: a lesson without a chapter")
+    for k, item in roadmap["lessons"].items():
+        check(item["ko"] in plain(table), f"roadmap lesson {k}: the line is missing")
 
     # 4. The reading map.
     for key, items in links["chapters"].items():
@@ -178,6 +191,7 @@ def main() -> int:
         "families_kb": sum(f["from"] == "kb" for f in terms["families"]),
         "families_ours": sum(f["from"] == "ours" for f in terms["families"]),
         "terms_ours": sum(bool(e["ours"]) for f in terms["families"] for e in f["terms"]),
+        "roadmap_lessons": roadmap["lessons_all"], "roadmap_terms": len(lesson_of), "roadmap_map": len(lesson),
         "terms_not_ours": sum(not e["ours"] for f in terms["families"] for e in f["terms"]),
         "variants": sum(bool(e["ko_variants"]) for f in terms["families"] for e in f["terms"]),
         "not_ours": terms["not_ours"]["count"],
@@ -225,6 +239,8 @@ def main() -> int:
         check('target="_blank"' in attrs and 'rel="noopener"' in attrs, f"outside link without a new tab: {url}")
         if url.startswith(KB_BASE):
             check(url in kb_urls, f"KB link to a page not in kb_pages.json: {url}")
+            continue
+        if url in lesson.values() or url in (roadmap["site"], roadmap["repo"]):
             continue
         hit = None
         for key, p in sorted(by_key.items(), key=lambda kv: -len(kv[1]["url"])):

@@ -308,7 +308,7 @@ $$Z \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f & 0 & c_x \\ 0
 
 ### 9.2 내부 행렬 K: 구슬 다섯 개로 검산 (교안 9쪽, `vision_scene.py`의 `make_K`, `b03_K_check.py`)
 
-투영식의 네 숫자 $f_x, f_y, c_x, c_y$를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) $K$입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지($T_{\text{world}\,\text{camera}}$)는 외부 매개변수(extrinsic parameters)라고 부릅니다. $f_x$와 $f_y$를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.
+투영식의 네 숫자 $f_x, f_y, c_x, c_y$를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) $K$입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지($T_{\text{world}\,\text{camera}}$)는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. $f_x$와 $f_y$를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.
 
 MuJoCo 카메라에는 $K$ 대신 세로 시야각(field of view) `fovy`를 적습니다. 유도: 사진의 가운데에서 위쪽 끝까지는 $H/2$ 픽셀이고, 그 끝으로 들어오는 빛은 렌즈 축과 $\text{fovy}/2$의 각을 이룹니다. 핀홀 식에서 $\tan(\text{fovy}/2) = (H/2)/f$이므로
 
@@ -1020,7 +1020,7 @@ $$R_X = V\,\operatorname{diag}\bigl(1, 1, \det(V U^\mathsf{T})\bigr)\,U^\mathsf{
 
 가 답입니다(교안 42쪽 ②, 코드의 `sign`). 잡음 때문에 66짝을 다 맞추는 $R_X$는 없으니 가장 잘 겹치는 회전 하나를 고릅니다.
 
-③ 이동: 식 옮기기. $R_X$를 알았으니 $(R_A - I)\,t_X = R_X\,t_B - t_A$입니다. 짝 하나가 식 3개를 주니 12자세 → 66짝 × 3줄 = 198개 식, 미지수 3개를 최소제곱(least squares, `np.linalg.lstsq`)으로 풉니다.
+③ 이동: 식 옮기기. $R_X$를 알았으니 $(R_A - I)\,t_X = R_X\,t_B - t_A$입니다. 짝 하나가 식 3개를 주니 12자세 → 66짝 × 3줄 = 198개 식, 미지수 3개를 최소제곱(least squares, `np.linalg.lstsq`)으로 풉니다. 최소제곱이 무엇을 고르는지는 선형대수 책의 [Interactive Linear Algebra 6.5절 The Method of Least Squares](https://textbooks.math.gatech.edu/ila/least-squares.html)(영어)에 움직여 보는 그림으로 나옵니다. $A\mathbf{x}$가 닿을 수 있는 곳 가운데 $\mathbf{b}$에 가장 가까운 점을 찾는 일이고, $A^\mathsf{T}A\mathbf{x} = A^\mathsf{T}\mathbf{b}$를 풀면 됩니다.
 
 ④ 왜 여러 축으로 돌리나. 회전 축 방향의 벡터 $n$은 돌려도 그대로라 $(R_A - I)\,n = 0$입니다. 그 방향의 $t_X$ 성분은 식에서 사라져 구할 수 없습니다. 축이 다른 움직임을 섞어야 세 방향이 다 잡힙니다. 회전도 마찬가지로, 짝이 하나뿐이면 $\alpha$ 한 개를 $\beta$ 한 개에 맞추는 회전은 그 축을 중심으로 얼마나 더 돌렸는지 정하지 못합니다. 그래서 자세 2개(짝 1개)로는 풀리지 않습니다(아래 실행).
 
@@ -1386,7 +1386,7 @@ Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye cali
 | 투영 | projection | 6 |
 | 광선 | ray | 6 |
 | 내부 행렬 | intrinsic matrix | 6 |
-| 외부 매개변수 | extrinsic parameters | 6 |
+| extrinsics | extrinsic parameters | 6 |
 | 시야각 | field of view (fovy: vertical) | 6 |
 | 분할 렌더링 | segmentation rendering | 6 |
 | 치우침 | bias | 6 |
@@ -1427,7 +1427,7 @@ Fiducial marker, Perspective-n-Point, Rodrigues' rotation formula, Hand eye cali
 | 윤곽 | contour | 7 |
 | 모멘트 | image moment | 7 |
 | 무게 중심 | centroid | 7 |
-| 경계 상자 | bounding box | 7 |
+| bounding box | bounding box | 7 |
 | 변환 사슬 | transform chain | 7 |
 | 포즈 | pose | 8 |
 | ArUco 표식 | ArUco marker | 8 |

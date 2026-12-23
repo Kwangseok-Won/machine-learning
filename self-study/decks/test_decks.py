@@ -43,7 +43,8 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    same is checked on viewers rendered here from fix files built in memory (formulas; no formula; nothing to fix), so
    that it runs while no deck has corrected text yet, together with the search.json overlay.
 12. Text-only decks (README.md, "글만 옮긴 교안" and "다시 그린 교안"): a deck with redrawn/<id>.json shows every page's
-    drawing as the file has it, with every letter of the page's text and only the kit's tags. For the others:
+    drawing as the file has it, with every letter of the page's text and only the kit's tags, and its formulas marked
+    with TeX without a changed letter (redraw/tex.py; redraw/check_tex.js sets them in a browser). For the others:
     the viewer has no <img> and names no picture; every page's text is
    in the open (pre.dk-page, the record's text) under its #p<N> anchor, or its corrected text (a viewer rendered here
    from a fix file built in memory); a line above the pages says which; a short page gets the note its pictures call
@@ -484,6 +485,14 @@ def check_redrawn_viewer(where: str, record: dict, html: str) -> None:
     ok(f'<p class="dk-plain">{escape(decks_site.WORDS["redrawn_line_read" if record.get("read") else "redrawn_line_code" if record.get("code") else "redrawn_line"])}</p>' in html and html.count('class="dk-plain"') == 1, f"{where}: the line on the drawings")
     ok(escape(decks_site.WORDS["lede_redrawn"].format(file=record["file"], n=record["page_count"])) in html, f"{where}: the lede")
     ok(decks_site.text_facts(record) in html and 'class="dk-short"' not in html and '<pre class="dk-page">' not in html, f"{where}: the facts, notes or raw text")
+    # The formulas (redraw/tex.py): the TeX stands beside the letters and changes none of them; the script that sets them
+    # is there exactly when the deck has formulas.
+    raw = json.loads((decks_site.REDRAWN / f"{record['id']}.json").read_text(encoding="utf-8"))["pages"]
+    same = [p["n"] for p in raw if re.sub(r"<[^>]+>", "", p["html"]) != re.sub(r"<[^>]+>", "", drawn[p["n"]]["html"])]
+    ok(not same, f"{where}: the letters changed where formulas were marked: pages {same[:5]}")
+    marked = sum(p["html"].count(' data-tex="') for p in drawn.values())
+    ok(marked == record["formulas"] == html.count(' data-tex="'), f"{where}: {marked} formulas marked, {record['formulas']} counted")
+    ok((decks_site.TEX_JS.replace("</", "<\\/") in html) == bool(marked), f"{where}: the script that sets the formulas")
     slides = slides_of(html)
     ok(sorted(slides) == list(range(1, record["page_count"] + 1)) == sorted(drawn), f"{where}: slides")
     folds = 0
@@ -668,7 +677,8 @@ def check_left_out(index: dict, records: dict) -> None:
     known = set(records)
     stale = sorted(f.stem for f in (HERE / "data").glob("*.json") if f.stem not in known | {"search", "covers"})
     ok(not stale, f"data/ holds records of decks that are not in the course index: {stale}")
-    stale = sorted(d.name for d in (HERE / "img").iterdir() if d.is_dir() and d.name not in known)
+    folders = (HERE / "img").iterdir() if (HERE / "img").is_dir() else ()   # a fresh clone has no pictures
+    stale = sorted(d.name for d in folders if d.is_dir() and d.name not in known)
     ok(not stale, f"img/ holds images of decks that are not in the course index: {stale}")
     stale = sorted(d.name for d in (OUT / "decks").iterdir() if d.is_dir() and d.name not in known)
     ok(not stale, f"out/decks holds viewers of decks that are not in the course index: {stale}")
@@ -845,7 +855,9 @@ def check_fixed_viewer(where: str, record: dict, html: str) -> None:
        f"{where}: the facts do not name the corrected text")
     ok(decks_site.FIXED_CSS.strip()[:40] in html, f"{where}: the styles of the corrected text are missing")
     formulas = sum(p["formulas"] for p in fixed["pages"])
-    ok(html.count("tex-svg.min.js") == (1 if formulas else 0) and (decks_site.MATHJAX in html) == bool(formulas),
+    html = html.replace(decks_site.TEX_JS.replace("</", "<\\/"), "")  # the script for the formulas of the drawn pages
+    mathjax = decks_site.MATHJAX_DRAWN if record.get("redrawn") else decks_site.MATHJAX
+    ok(html.count("tex-svg.min.js") == (1 if formulas else 0) and (mathjax in html) == bool(formulas),
        f"{where}: {formulas} formulas, MathJax loaded {html.count('tex-svg.min.js')} times")
     plain = {f"p{p['n']}": p["plain"] for p, q in zip(fixed["pages"], record["pages"], strict=True) if p["plain"] != q["text"]}
     m = PLAIN_JS.search(html)
@@ -869,6 +881,7 @@ def check_fixed_text(index: dict, records: dict) -> None:
         if record.get("fixed"):
             check_fixed_viewer(rid, record, html)
         else:
+            html = html.replace(decks_site.TEX_JS.replace("</", "<\\/"), "")  # formulas of drawn pages need no corrected text
             ok(not any(m in html for m in ("dk-fixed", "dk-raw", 'class="dk-tex"', "dk-tex dk-dm", "tex-svg", "window.MathJax={", "var PLAIN")),
                f"{rid}: a viewer without corrected text carries parts of it")
     print(f"corrected text: {len(fixed)} decks" + (f" ({', '.join(fixed)}; " + ", ".join(f"{k} {v}" for k, v in totals.items()) + ")" if fixed else ""))

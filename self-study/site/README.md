@@ -84,7 +84,7 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `ch1`, `ch2`, `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `dwa` | `R/<장>/page`. `ch1`과 `ch2`(2026-12-15 합류, Codex가 쓴 1장과 2장)는 `R/intro`의 `ch1.html`, `ch2.html`(빌드 없음, 보조 파일 `study.css`)입니다. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다 |
+| 장별 자습 | `ch1`, `ch2`, `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `dwa`, `cone` | `R/<장>/page`. `ch1`과 `ch2`(2026-12-15 합류, Codex가 쓴 1장과 2장)는 `R/intro`의 `ch1.html`, `ch2.html`(빌드 없음, 보조 파일 `study.css`)입니다. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다. `cone`(15.2절 마찰 원뿔 그림 풀이, 2026-12-23 합류)도 같은 꼴로 `SP/cone`의 `build.py`가 만든 `cone.html`입니다. 3차원 보기 둘 말고, 누르면 여는 부분이 둘 있습니다. 3절의 Rapier 비탈은 CDN에서, 4절의 MuJoCo 시험대는 사이트의 `lab/mujoco.js`와 `lab/mujoco.wasm`에서 읽습니다 |
 | 팀프로젝트 | `team` | `R/team/page` |
 | 참고 자료 | `glossary`, `wiki`, `materials`, `hbkb` | `R/glossary`, `R/wiki`, `R/materials`, `SP/hbkb/page` (`glossary`는 Codex가 쓴 용어집 `R/glossary/glossary.html`, 빌드 없음, 2026-12-15 합류. `hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
@@ -139,7 +139,7 @@ HB Robotics Knowledge Base(https://wimblerobotics.github.io/, 영어로 쓴 ROS 
 
 ## 원본 그대로 넣는 페이지
 
-다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy`(`SP/labcopy/README.md`)와 `depth`(`SP/depth/README.md`, 2026-12-02 합류) 둘입니다. `dwa`(`SP/dwa/README.md`, 2026-12-10 합류)도 `depth`처럼 `site_css`와 `site_note` 없이 원본을 그대로 넣습니다. 원본의 조작 검사(`SP/dwa/check/drive.js`와 `look.js`, `controls.js`, `extra.js`)는 사이트 사본에도 돌릴 수 있습니다. `depth`는 `site_css`와 `site_note` 없이 들어갑니다. 사이트 막대는 화면에 붙지 않고 페이지와 함께 올라가므로, 그 페이지의 위에 붙는 목차와 겹치지 않습니다. 테마는 사이트의 전환을 따릅니다. 원본의 조작 검사(`SP/depth/check/drive.js`와 `check/controls.js`)는 사이트 사본 `out/depth/index.html`에도 그대로 돌릴 수 있습니다.
+다른 곳에서 만든 페이지를 고치지 않고 넣을 때 쓰는 것입니다. 지금은 `labcopy`(`SP/labcopy/README.md`)와 `depth`(`SP/depth/README.md`, 2026-12-02 합류) 둘입니다. `dwa`(`SP/dwa/README.md`, 2026-12-10 합류)와 `cone`(`SP/cone/README.md`, 2026-12-23 합류)도 `depth`처럼 `site_css`와 `site_note` 없이 원본을 그대로 넣습니다. 원본의 조작 검사(두 폴더의 `check/drive.js`와 `look.js`, `controls.js`, `extra.js`, `cone`은 `live.js`까지)는 사이트 사본에도 돌릴 수 있습니다. `depth`는 `site_css`와 `site_note` 없이 들어갑니다. 사이트 막대는 화면에 붙지 않고 페이지와 함께 올라가므로, 그 페이지의 위에 붙는 목차와 겹치지 않습니다. 테마는 사이트의 전환을 따릅니다. 원본의 조작 검사(`SP/depth/check/drive.js`와 `check/controls.js`)는 사이트 사본 `out/depth/index.html`에도 그대로 돌릴 수 있습니다.
 
 - **문서 한 벌인 원본.** `source`가 doctype, html, head, body를 모두 가진 문서이면 `build_site.split_document()`가 나눕니다. 사이트 사본은 사이트의 머리 요소 뒤에 원본의 머리 요소(charset과 viewport 메타는 빼고)를 두고, 원본 body의 속성을 사이트 사본의 body에 둡니다. 주 페이지는 이렇게 넣을 수 없습니다.
 - **`keeps_nav`.** 페이지 스크립트가 body를 통째로 바꾸는 페이지입니다. 막대 뒤에 `nav.keep_bar_script()`가 들어가 막대가 빠질 때마다 같은 요소를 body 맨 위에 다시 붙이고, 막대 높이를 CSS 변수 `--site-bar-h`에 적습니다.

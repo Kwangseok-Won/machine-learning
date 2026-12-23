@@ -113,8 +113,9 @@ function Figure({ scene, title }) {
 
   // Keep the values but release the WebGL context when a slide leaves view.
   useEffect(() => {
+    // One call can carry several entries, oldest first: the last one says how things stand now.
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
+      (entries) => setVisible(entries[entries.length - 1].isIntersecting),
       {
         rootMargin: "100px 0px",
       }

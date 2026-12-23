@@ -4,7 +4,7 @@
 
 ## 0. 이 노트가 근거로 삼은 자료
 
-- 교안 1: `C:/opt/sesac/robotics/docs/로봇 기초 5일차 URDF와 시각화 (24~28차시).pdf` (113쪽, pdftotext로 추출). 이 노트에서 "슬라이드 n"은 이 교안의 n쪽입니다. 표지는 "5일차"이지만 책 6장이고 수업일은 2026-11-20입니다. 28차시만 2026-11-23 오전입니다. 날짜와 범위의 근거는 학습자가 2026-11-26에 넣은 수업 진도 정리 `C:/opt/sesac/robotics/docs/2026년 11월 16~26일 로봇 AI 수업 정리.md`(같은 반 학생이 수업 기록을 정리한 글)입니다. 거기에는 11-20 오전에 5장 교안의 launch 부분에 이어 25차시(visual, collision, inertial, 예제 팔의 URDF), 11-20 오후에 26차시(xacro, robot_state_publisher가 관절 상태를 TF 나무로 바꾸는 법), 11-23 오전에 28차시(SO-101과 myCobot 비교, 손끝 궤적 실습)가 적혀 있습니다. 24차시와 27차시 항목은 없습니다. 그 정리가 적은 교안은 파일 이름 끝이 `_lv1_end_261122`인 나중 판이고, 학습자 PC에는 2026-11-20 07:32에 저장한 이 사본만 있습니다. 파일 시각도 11-20과 맞습니다. PDF 저장 시각 11-20 07:32, 강사가 만든 실습 파일 `lab24.py`~`lab28.py` 11-20 02:18, `개정/` 폴더 11-20 07:29, 그리고 학습자의 커밋 `cf9b115`(11-20 16:14, 메시지 "프로젝트 주제 선정 가이드라인")가 `src/06-urdf/`의 48개 파일을 처음 넣었습니다. 다음 장 폴더 `07-hardware/`는 11-23 09:25에 생겼습니다.
+- 교안 1: `C:/opt/sesac/robotics/docs/로봇 기초 5일차 URDF와 시각화 (24~28차시).pdf` (113쪽, pdftotext로 추출). 이 노트에서 "슬라이드 n"은 이 교안의 n쪽입니다. 표지는 "5일차"이지만 책 6장이고 수업일은 2026-11-20입니다. 28차시만 2026-11-23 오전입니다. 날짜와 범위의 근거는 학습자가 2026-11-26에 넣은 수업 진도 정리 `C:/opt/sesac/robotics/docs/2026년 11월 16~26일 로봇 AI 수업 정리.md`(같은 반 학생이 수업 기록을 정리한 글)입니다. 거기에는 11-20 오전에 5장 교안의 launch 부분에 이어 25차시(visual, collision, inertial, 예제 팔의 URDF), 11-20 오후에 26차시(xacro, robot_state_publisher가 관절 상태를 TF tree로 바꾸는 법), 11-23 오전에 28차시(SO-101과 myCobot 비교, 손끝 궤적 실습)가 적혀 있습니다. 24차시와 27차시 항목은 없습니다. 그 정리가 적은 교안은 파일 이름 끝이 `_lv1_end_261122`인 나중 판이고, 학습자 PC에는 2026-11-20 07:32에 저장한 이 사본만 있습니다. 파일 시각도 11-20과 맞습니다. PDF 저장 시각 11-20 07:32, 강사가 만든 실습 파일 `lab24.py`~`lab28.py` 11-20 02:18, `개정/` 폴더 11-20 07:29, 그리고 학습자의 커밋 `cf9b115`(11-20 16:14, 메시지 "프로젝트 주제 선정 가이드라인")가 `src/06-urdf/`의 48개 파일을 처음 넣었습니다. 다음 장 폴더 `07-hardware/`는 11-23 09:25에 생겼습니다.
 - 교안 2(28차시 보강): `C:/opt/sesac/robotics/docs/로봇 기초 5일차 28차시 SO-101과 myCobot, 손끝 궤적 실습.pdf` (48쪽). 이 노트에서 "보강 n"은 이 교안의 n쪽입니다. 교안 1의 28차시(85~104쪽)를 늘린 판입니다. 사양표 읽기, STS3215 서보 숫자, DH 한 단계씩 그림 4장, 표준 DH와 수정 DH, 역기구학 한 단계씩 그림 2장이 더해졌습니다. 출처 칸에 "확인 2026-11-22"가 여러 번 나오고 PDF 저장 시각은 11-23 09:03입니다. 11-20 수업 뒤에 만든 판입니다. 수업 진도 정리에 따르면 28차시는 11-23 오전에 이 보강 교안으로 다뤘습니다. 28차시 절은 두 교안을 함께 근거로 삼고 쪽수를 둘 다 적습니다.
 - 원고: `self-study/guide/web/vol3/06-urdf.md` (1665행). 2026-11-26에 원격 `manuscript-vol3/chapters/06-urdf.md`를 다시 받아 비교했더니 한 글자도 같았습니다. 원고의 절은 6.9 SO-101, 6.10 실습, 6.11 정리입니다. 슬라이드는 그 사이에 6.10 myCobot DH를 끼워 넣어서 실습이 6.11, 정리가 6.12로 밀렸습니다. myCobot과 DH 부분은 원고에 없어서 슬라이드와 예제 파일만 근거로 했습니다.
 - 코드: `C:/opt/sesac/robotics/src/06-urdf/` (커밋 판 = 수업 판). 학습자가 커밋하지 않고 고친 파일은 없습니다(`git diff` 비어 있음). 커밋하지 않은 추가는 아래 28보강 폴더 하나입니다. 2026-11-26에 GitHub contents API로 원격 `build-src/vol3/v3c06` 목록을 받아 파일마다 git 해시를 비교했습니다.
@@ -798,7 +798,7 @@ URDF는 설계도일 뿐이고 지금 자세는 모릅니다. ROS 2에서는 노
 
 1. `joint_state_publisher`: 관절 각도를 `/joint_states` 토픽(`sensor_msgs/msg/JointState`: 관절 이름 목록과 각도 목록)으로 발행합니다. 실물 로봇에서는 7장에서 볼 서보 드라이버 노드가 이 자리를 차지하고, 연습할 때는 이 노드가 정해 둔 각도를 대신 보냅니다.
 2. `robot_state_publisher`: URDF(`robot_description` 파라미터)와 `/joint_states`를 받아, 관절마다 "부모 링크에서 본 자식 링크의 포즈"를 계산합니다. 25차시의 `origin_transform @ joint_motion` 한 쌍입니다. 움직이는 관절의 변환은 `/tf`로 계속, 고정 관절의 변환은 `/tf_static`으로 한 번만 보냅니다. 받은 URDF 글은 `/robot_description` 토픽으로도 다시 내보내고, `joint_state_publisher`는 여기서 관절 이름을 읽습니다.
-3. tf2: ROS의 좌표계 관리자입니다. 여러 노드가 보낸 "부모 기준 자식" 변환을 모아 좌표계 나무(TF tree)를 만들고, "base_link에서 본 tip은?" 같은 질문에 나무를 따라 곱해서 답합니다. 2장 2.8절에서 손으로 하던 변환 사슬 곱하기를 대신해 주는 셈입니다. TF tree는 24차시 링크 tree와 같은 모양이고, 좌표계마다 부모가 하나입니다.
+3. tf2: ROS의 좌표계 관리자입니다. 여러 노드가 보낸 "부모 기준 자식" 변환을 모아 TF tree(좌표계를 부모와 자식으로 이은 나무 꼴)를 만들고, "base_link에서 본 tip은?" 같은 질문에 그 나무를 따라 곱해서 답합니다. 2장 2.8절에서 손으로 하던 변환 사슬 곱하기를 대신해 주는 셈입니다. TF tree는 24차시 링크 tree와 같은 모양이고, 좌표계마다 부모가 하나입니다.
 
 ### 6.6 명령줄로 띄워 보기 (슬라이드 56~58, `b12_rsp.sh`)
 
@@ -877,7 +877,7 @@ def lookup(self, target: str, source: str, stamp: Time | None = None) -> np.ndar
 
 ### 6.6 tf2 검산 (슬라이드 61, 62, `b13_tf_vs_fk.py`)
 
-`b13`은 `example_arm.urdf.xacro`를 파이썬에서 `xacro` 명령으로 펼쳐 띄우고, 3장 3.3절 자세를 보내 손끝과 `link3` 원점을 묻고, 무작위 자세 20개에서 tf2와 3장 순기구학을 비교하고, 버퍼가 아는 좌표계 나무를 손끝부터 부모를 따라 올라가며 찍습니다. 출력입니다(원고 출력, 약 6초).
+`b13`은 `example_arm.urdf.xacro`를 파이썬에서 `xacro` 명령으로 펼쳐 띄우고, 3장 3.3절 자세를 보내 손끝과 `link3` 원점을 묻고, 무작위 자세 20개에서 tf2와 3장 순기구학을 비교하고, 버퍼가 아는 TF tree를 손끝부터 부모를 따라 올라가며 찍습니다. 출력입니다(원고 출력, 약 6초).
 
 ```text
 tf2가 알려 준 손끝: [0.478 0.276 0.248]
@@ -996,7 +996,7 @@ $-R^\top\mathbf p$는 "B에서 본 A의 원점"이고, 위치를 B의 축으로 
 
 ### 6.7 정적 변환과 동적 변환 (슬라이드 72, 73, `b16_static_camera.py`)
 
-TF 나무의 가지는 두 종류입니다. 관절처럼 계속 바뀌는 동적 변환(dynamic transform)은 `/tf`로 바뀔 때마다 새 시각을 붙여 보내고, 나사로 고정한 부품처럼 바뀌지 않는 정적 변환(static transform)은 `/tf_static`으로 한 번만 보냅니다. 정적 변환은 URDF의 `fixed` 관절에서도 오고, URDF 밖에서 `static_transform_publisher`로 따로 보탤 수도 있습니다.
+TF tree의 가지는 두 종류입니다. 관절처럼 계속 바뀌는 동적 변환(dynamic transform)은 `/tf`로 바뀔 때마다 새 시각을 붙여 보내고, 나사로 고정한 부품처럼 바뀌지 않는 정적 변환(static transform)은 `/tf_static`으로 한 번만 보냅니다. 정적 변환은 URDF의 `fixed` 관절에서도 오고, URDF 밖에서 `static_transform_publisher`로 따로 보탤 수도 있습니다.
 
 `b16`은 손목(`link6`)에서 x로 4cm, z(도구 방향)로 2cm 떨어진 곳에 카메라를 나사로 달고 손목 축 둘레로 90도 돌렸다고 합니다. URDF는 고치지 않고 `static_transform_publisher --x 0.04 --z 0.02 --yaw 1.5708 --frame-id link6 --child-frame-id camera` 하나만 보탭니다. 같은 설치를 행렬로 쓰면 $T_{\text{link6,camera}} = \operatorname{Trans}(0.04, 0, 0.02)\,R_z(90°)$입니다. 카메라가 렌즈 앞 0.25m에서 컵을 봤을 때(카메라 기준 (0.02, -0.01, 0.25)), 컵의 바닥 기준 위치를 두 자세에서 tf2와 행렬로 각각 구합니다.
 
@@ -1107,7 +1107,7 @@ RViz에서 할 일: ① 왼쪽 위 Fixed Frame을 `base_link`로(모든 것을 �
 화면이 없어도 tf2에 모든 좌표계를 물어 파일로 저장하고 Windows에서 그리면 RViz의 TF 화면을 흉내 낼 수 있습니다.
 
 1. 컨테이너: `b19`가 예제 팔을 (30, 45, 60, 0, 45, 0)도로 보내고 좌표계 8개(`base_link`, `link1`~`link6`, `tip`)의 $T_{\text{base},\text{좌표계}}$를 물어 `arm6_tf.npy`(모양 (8, 4, 4))로 저장합니다. 작업 폴더가 `/out`이라 Windows의 `out` 폴더에 생깁니다.
-2. Windows: `out` 폴더에서 `revised/b20_tf_plot_host.py`가 왼쪽에 TF 나무(부모 → 자식 화살표, `joint1~6 (revolute → /tf)`, `tip_joint (fixed → /tf_static)`), 오른쪽에 좌표계마다 원점과 축(x 빨강, y 초록, z 파랑, 길이 0.06m)을 3차원으로 그려 `tf_tree.png`로 저장합니다.
+2. Windows: `out` 폴더에서 `revised/b20_tf_plot_host.py`가 왼쪽에 TF tree(부모 → 자식 화살표, `joint1~6 (revolute → /tf)`, `tip_joint (fixed → /tf_static)`), 오른쪽에 좌표계마다 원점과 축(x 빨강, y 초록, z 파랑, 길이 0.06m)을 3차원으로 그려 `tf_tree.png`로 저장합니다.
 
 `b19`의 출력입니다(원고 출력).
 
@@ -1546,7 +1546,7 @@ Denavit-Hartenberg parameters, Law of cosines, Atan2, Inverse kinematics, Servom
 - 28차시: 실물 URDF는 `axis` z + `rpy` 방식. URDF가 없으면 DH 표로 뼈대를 만들고 다른 자료로 맞춰 봅니다. xacro → 역기구학 → `/joint_states` → tf로 손끝 궤적을 기록하고, URDF의 limit은 아무도 대신 지켜 주지 않는다는 것을 봤습니다.
 - 검산: 3장 순기구학 = URDF 순기구학(차이 0) = tf2(4.4e-16) = MuJoCo. 모두 같은 손끝을 냈습니다.
 
-이 장의 팔은 아직 소프트웨어 속에만 있습니다. `/joint_states`의 각도는 우리가 지어낸 숫자였고, 손끝은 tf2 버퍼 안에서만 움직였습니다. 다음 7장(하드웨어, 2026-11-23 오전 28차시 뒤부터)은 그 숫자 뒤의 부품을 다룹니다: 서보 모터와 센서, 직렬 통신, 라즈베리파이와 Jetson. 실물 서보가 알려 주는 각도를 `/joint_states`로 내보내기만 하면 이 장의 `robot_state_publisher`와 tf2는 아무것도 고치지 않고 그 팔의 좌표계 나무를 그립니다(원고). 보강 45의 숙제(선택)는 직접 실행 중 못 한 것, 특히 `lab28.py`의 반지름 실험이고, Docker 이미지는 다음 날에도 쓰니 지우지 말라고 했습니다.
+이 장의 팔은 아직 소프트웨어 속에만 있습니다. `/joint_states`의 각도는 우리가 지어낸 숫자였고, 손끝은 tf2 버퍼 안에서만 움직였습니다. 다음 7장(하드웨어, 2026-11-23 오전 28차시 뒤부터)은 그 숫자 뒤의 부품을 다룹니다: 서보 모터와 센서, 직렬 통신, 라즈베리파이와 Jetson. 실물 서보가 알려 주는 각도를 `/joint_states`로 내보내기만 하면 이 장의 `robot_state_publisher`와 tf2는 아무것도 고치지 않고 그 팔의 TF tree를 그립니다(원고). 보강 45의 숙제(선택)는 직접 실행 중 못 한 것, 특히 `lab28.py`의 반지름 실험이고, Docker 이미지는 다음 날에도 쓰니 지우지 말라고 했습니다.
 
 ## 위젯 제안 (웹 페이지 단계용)
 
@@ -1606,7 +1606,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 | 인자 | argument (`xacro:arg`) | 26 |
 | 펼치기 | expand | 26 |
 | 관절 상태 | joint states (`/joint_states`, `sensor_msgs/JointState`) | 26 |
-| 좌표계 나무 | TF tree | 26 |
+| TF tree | TF tree | 26 |
 | 변환 버퍼 | tf2 buffer (`Buffer`) | 26 |
 | 변환 수신기 | transform listener (`TransformListener`) | 26 |
 | 파라미터 파일 | parameter file (`--params-file`) | 26 |
@@ -1629,7 +1629,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 | 정지 토크 | stall torque | 28 |
 | 정격 토크 | rated torque | 28 |
 | 엔코더 | encoder | 28 |
-| 구동기 | actuator | 28 |
+| 액추에이터 | actuator | 28 |
 | 버스 서보 | bus servo | 28 |
 | 데이지 체인 | daisy chain | 28 |
 | 기어비 | gear ratio | 28 |
@@ -1637,7 +1637,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 | 펌웨어 | firmware | 28 |
 | 드래그 티칭 | drag teaching | 28 |
 | 리더 팔, 팔로워 팔 | leader arm, follower arm | 28 |
-| 원격 조종 | teleoperation | 28 |
+| 원격 조작 | teleoperation | 28 |
 | 모방 학습 | imitation learning | 28 |
 | 협동 로봇 | collaborative robot (cobot) | 28 |
 | 파동 기어 | strain wave gear | 28 |
@@ -1682,7 +1682,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 - `b11_xacro_same.py`: xacro판과 파이썬판 비교(관성 차이 3.3e-09). 직접(PyPI xacro), 컨테이너(ROS xacro).
 - `b12_rsp.sh`: robot_state_publisher와 joint_state_publisher를 뒤에서 띄우고 토픽, `/joint_states`, `tf2_echo`. 컨테이너.
 - `tf_tools.py`: `state_publisher`, `ArmClient`(`send_joints`, `lookup`), `connect`, `to_matrix`. 컨테이너(이 파일을 쓰는 예제로).
-- `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개 4.4e-16, 좌표계 나무. 컨테이너(5.6e-16. 노트 단계에서는 순기구학으로 재현).
+- `b13_tf_vs_fk.py`: tf2의 손끝과 3장 순기구학, 자세 20개 4.4e-16, TF tree. 컨테이너(5.6e-16. 노트 단계에서는 순기구학으로 재현).
 - `arm_view.launch.py`: xacro → robot_state_publisher, joint_state_publisher, (RViz)를 한 번에.
 - `b14_launch.sh`: `rviz:=false`로 launch하고 손끝 (0.599, 0, 0.309). 컨테이너(노트 단계에서는 순기구학으로 재현).
 - `lab26.py`: `tool_length` 0.12의 손끝, 두관절팔 (90, -90)도. 컨테이너(노트 단계에서는 재현).
@@ -1694,7 +1694,7 @@ ROS가 필요 없는 계산이라 자바스크립트로 옮길 수 있는 것들
 - `b17_tf_time.py`: 노드 없는 버퍼, 보간과 외삽 오류. 컨테이너(노트 단계에서는 SciPy Slerp로 재현).
 - `b18_tf_mistakes.py`: 뿌리 링크의 inertial(KDL 경고), `/joint_states`의 관절 누락(ConnectivityException). 컨테이너.
 - `b19_frames_save.py`: 좌표계 8개의 변환을 `arm6_tf.npy`로. 컨테이너(노트 단계에서는 순기구학으로 대체).
-- `b20_tf_plot_host.py`(원본, 개정): TF 나무와 좌표축 그림 `tf_tree.png`. 개정판 직접(대체 입력으로). 영문판은 컨테이너의 `b19`가 저장한 입력으로도 같은 그림.
+- `b20_tf_plot_host.py`(원본, 개정): TF tree와 좌표축 그림 `tf_tree.png`. 개정판 직접(대체 입력으로). 영문판은 컨테이너의 `b19`가 저장한 입력으로도 같은 그림.
 - `b21_mujoco_render_host.py`: MjSpec으로 바닥·조명·site·공을 붙여 두 자세를 그림. 직접.
 - `lab27.py`: 1.75초의 손끝, 1.5초에 순서를 바꾼 조회. 컨테이너(노트 단계에서는 재현).
 

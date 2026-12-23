@@ -721,7 +721,8 @@ def check_previews(pages: dict) -> None:
     # The same names as test_preview.js: the module's dataFile and preview.data_path must agree.
     for path, name in (("index.html", "preview.json"), ("ch9/index.html", "preview-ch.json"), ("ch13/index.html", "preview-ch1.json"),
                        ("day2/index.html", "preview-day.json"), ("midterm/index.html", "preview-midterm.json"),
-                       ("midterm5/index.html", "preview-midterm.json"), ("wiki/index.html", "preview-wiki.json")):
+                       ("midterm5/index.html", "preview-midterm.json"), ("hbkb/index.html", "preview-hbkb.json"),
+                       ("wiki/index.html", "preview-etc.json"), ("dwa/index.html", "preview-etc.json")):
         ok(preview.data_path(path) == name, f"preview.data_path({path}) is {preview.data_path(path)}, wanted {name}")
     expected = {preview.data_path(known[k]["site_path"]) for k in joined}
     expected |= {"decks/preview.json"} | {f"decks/preview-{b}.json" for b in decks_site.BATCHES}

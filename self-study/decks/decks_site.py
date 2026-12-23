@@ -62,6 +62,7 @@ import json
 import re
 import shutil
 import sys
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
@@ -82,6 +83,12 @@ EXAMPLES = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
 REDRAWN = HERE / "redrawn"  # the pages of text-only decks drawn again (redraw/redraw.py)
 READ = HERE / "read"  # what was read from pictures: letters (<id>.json) or code (<id>.snips.json)
 RD_CSS = (HERE / "redraw" / "rd.css").read_text(encoding="utf-8")
+# Formulas of the drawn pages as TeX (read/tex.tsv, since 2026-12-23), set with MathJax by the viewer.
+sys.path.insert(0, str(HERE / "redraw"))
+import tex  # noqa: E402
+
+TEX_JS = (HERE / "redraw" / "tex.js").read_text(encoding="utf-8")
+TEX_ROWS = tex.rows()
 REPOSITORY_FILE = "https://github.com/Kwangseok-Won/machine-learning/blob/main/self-study/"  # the English files of the examples
 FIG3D_PAGE = "ch13"  # the study page whose views stand beside slides (figures.json, "fig3d")
 FIG3D_BUILD = SP / "robotics" / FIG3D_PAGE / "page" / "build.py"
@@ -488,8 +495,12 @@ FIND_FIXED = (("  var WORDS = __WORDS__;\n",
                "        var text = PLAIN.hasOwnProperty(s.id) ? PLAIN[s.id] : (pre ? pre.textContent : '');\n"))
 # A deck drawn again: the find reads the words of div.rd, with a blank between the pieces (a cell, a label, a bold word).
 FIND_REDRAWN = (("        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)\n",
-                 "        var pre = s.querySelector('.rd'), words = [], node;  // the page drawn again\n"
-                 "        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) words.push(node.data);\n"),
+                 "        var pre = s.querySelector('.rd'), words = [], node, tex = false, was;  // the page drawn again\n"
+                 "        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) {\n"
+                 "          if (node.parentNode.closest('.tx-m')) continue;  // the set formula: its letters stand before it\n"
+                 "          was = tex; tex = !!node.parentNode.closest('.tx');  // a formula in a line belongs to its neighbours\n"
+                 "          if (words.length && (tex || was)) words[words.length - 1] += node.data; else words.push(node.data);\n"
+                 "        }\n"),
                 ("        var text = pre ? pre.textContent : '';\n",
                  "        var text = words.join(' ');\n"))
 # The fold of a corrected page (FIXED_CSS, only in the viewers of decks with corrected text): the corrected text in
@@ -525,6 +536,9 @@ MATHJAX = (r"<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath
            r"processHtmlClass:'dk-tex',menuOptions:{settings:{inTabOrder:false}}},startup:{elements:['.dk-fixed']}};"
            "</script>\n"
            '<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>')
+
+# The formulas of a drawn deck are set one by one (redraw/tex.js), so every picture of a formula carries its own letters.
+MATHJAX_DRAWN = MATHJAX.replace("svg:{fontCache:'global'}", "svg:{fontCache:'local',mtextInheritFont:true}")
 
 # The page text of a text-only deck (TEXT_CSS, only in those viewers): the text in the open in pre.dk-page, the line on
 # what the reader sees above the pages, and the note under a short page.
@@ -587,7 +601,7 @@ BATCHES = {
     # from here on text only, one file each
     "D": ["path2", "navi2", "navi3", "navi", "slam12a", "slam12b", "slam3", "slam4"],
     "E": ["pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
-    "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3b", "learn3", "learn4", "learn5"],
+    "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3c", "learn3b", "learn3", "learn4", "learn5"],
     "G": ["field1", "field2", "field3", "field4"],
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "index.html"]}
@@ -626,6 +640,12 @@ def load_records() -> dict:
                 again = json.loads(drawn.read_text(encoding="utf-8"))
                 if again["sha256"] != record["sha256"] or [p["n"] for p in again["pages"]] != [p["n"] for p in record["pages"]]:
                     raise SystemExit(f"decks_site.py: {drawn.name} was drawn from another PDF: run redraw/redraw.py {deck['id']}")
+                formulas = tex.Table(deck["id"], TEX_ROWS)
+                for p in again["pages"]:
+                    p["html"] = formulas.apply(p["html"])
+                if formulas.missing:
+                    raise SystemExit(f"decks_site.py: deck {deck['id']}: formula lines without a row in read/tex.tsv: {formulas.missing}")
+                record["formulas"] = formulas.count
                 record["redrawn"] = {p["n"]: p for p in again["pages"]}
                 snips = READ / f"{deck['id']}.snips.json"
                 if snips.exists():  # its code stood in pictures: the drawing holds more words than the text layer
@@ -634,6 +654,12 @@ def load_records() -> dict:
                     record["plain"] = {n: plain_of(p["html"]) for n, p in record["redrawn"].items()}
             out[deck["id"]] = record
     return out
+
+
+@lru_cache(maxsize=1)
+def kept_records() -> dict:
+    """load_records() once per run: every page of the site asks for its strips and slide links, and only reads them."""
+    return load_records()
 
 
 def sized(page_html: str) -> str:
@@ -1102,7 +1128,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
             js = js.replace(old, new)
     if fixed:
         extra_css = FIXED_CSS
-        head_scripts = MATHJAX if any(p["formulas"] for p in fixed["pages"]) else ""
+        head_scripts = (MATHJAX_DRAWN if drawn else MATHJAX) if any(p["formulas"] for p in fixed["pages"]) else ""
     if fixed and not drawn:
         plain = {f"p{p['n']}": p["plain"] for p, q in zip(fixed["pages"], record["pages"], strict=True)
                  if p["plain"] != q["text"]}
@@ -1115,6 +1141,8 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     if plain:
         js = js.replace("__PLAIN__", json.dumps(plain, ensure_ascii=False))
     script = "<script>" + js.replace("</", "<\\/") + "</script>"
+    if record.get("formulas"):
+        script += "<script>" + TEX_JS.replace("</", "<\\/") + "</script>"
     if figs.has("scene"):
         script += '<script defer src="../figures.js"></script>'
     if figs.has("fig3d"):
@@ -1158,7 +1186,7 @@ def session_strips(key: str, root: str, records: dict | None = None, index: dict
     into that page, with a thumbnail of every slide of the session (its page range in the course index data).
     A deck used as a whole (no sessions) whose own study link points into the page gets one strip of all its
     slides."""
-    records = load_records() if records is None else records
+    records = kept_records() if records is None else records
     index = load_index() if index is None else index
     pages = anchors.load_pages()
     out: dict[str, list] = {}
@@ -1250,7 +1278,7 @@ LAB_REF = re.compile(r'<span class="lab-deck-ref" data-deck="([^"]+)" data-deck-
 
 def link_lab_refs(text: str, root: str, records: dict | None = None) -> tuple[str, int]:
     """The lab blocks' slide references become links to the slide in its viewer."""
-    records = load_records() if records is None else records
+    records = kept_records() if records is None else records
     count = 0
 
     def swap(m):
@@ -1270,7 +1298,7 @@ def link_lab_refs(text: str, root: str, records: dict | None = None) -> tuple[st
 def batch_files(name: str, records: dict | None = None) -> dict:
     """{published path: bytes} of one publish batch, from the files in out/ (index.html is the main page). A machine
     without the pictures (HAVE_PICTURES) sends none, so the ones it lacks are not in its batch."""
-    records = load_records() if records is None else records
+    records = kept_records() if records is None else records
     paths = []
     for deck_id in BATCHES[name]:
         record = records[deck_id]

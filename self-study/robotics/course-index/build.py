@@ -292,7 +292,7 @@ class Page:
         own = ""
         if cards[True]:
             own = (f'\n  <h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
-                   '<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안입니다. 쪽마다 그림으로 된 코드는 옮기지 못했고, 세 도구가 찾은 글만 있습니다.</p>'
+                   '<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안입니다. 코드 화면은 글자를 읽어(OCR) 코드로 옮겼습니다.</p>'
                    f'\n  <ul class="sdecks">{"".join(cards[True])}</ul>')
         return f"""
 <section id="slides"><div class="wrap">
