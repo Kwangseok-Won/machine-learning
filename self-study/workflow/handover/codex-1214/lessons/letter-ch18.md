@@ -70,6 +70,8 @@
 
 ### diffusion-policy
 
+**바로잡음 (2026-12-23 21:10 KST, `/home/user/scratch/rm/hermes-ch18-b.md`를 먼저 읽을 것):** 관측이 2개면 만든 16개의 첫 번째는 한 걸음 전 관측의 시각에 놓여서 건너뜁니다. 실행하는 것은 지금 시각부터 8개(2번째부터 9번째)입니다. 본문, 그림 receding-horizon.svg, 문제와 답을 함께 고칩니다.
+
 - E1, 629~631행 (틀림). 0.955 는 덮은 비율을 0.95 로 나누고 1 에서 자른 점수의 평균입니다(gym-pusht 의 reward). 덮은 비율 자체의 평균은 0.907 과 0.940 사이이고, 실패한 173 episode 가운데 110 개도 점수는 0.95 이상입니다(공개된 eval_info.json). 논문 표의 0.91 도 같은 식으로 나눈 점수입니다(공식 pusht_env.py 와 공개된 실험 기록). 같은 곳: 585, 589-590, 592. 고친 글: "LeRobot 의 `lerobot/diffusion_pusht` checkpoint 를 simulation PushT 500 episode 로 평가하면, episode 마다 가장 높았던 점수의 평균은 0.955 이고 성공률은 65.4% 입니다(공식 구현으로 학습한 모델은 0.957 과 64.2%). 점수는 블록이 목표 자리를 덮은 비율을 성공 기준 0.95 로 나누고 1 에서 자른 값입니다. 그래서 덮은 비율이 0.95 를 넘은 episode 는 모두 1 점이고, 덮은 비율 자체의 평균은 0.91 과 0.94 사이입니다. 성공 기준에 못 미친 episode 는 3 분의 1 쯤 됩니다."
 - E2, 102~104행 (오해). 0.39 는 이 강의가 정한 5 단계 schedule 의 계수입니다. Diffusion Policy 가 쓰는 100 단계 cosine schedule 에서는 마지막 계수가 0.0005 라 400 은 0.2, 512 는 0.25 만 남고, 출발점 N(0, 1) 과 거의 어긋나지 않습니다. 논문 부록 A.1 과 LeRobot 이 드는 이유는 단계마다 추정값을 −1 ~ +1 로 자르는 계산이고, DDPM 논문은 network 입력의 크기를 일정하게 하려고 −1 ~ +1 로 바꾼다고 적습니다. 같은 곳: quiz.yaml:61, quiz.yaml:64-65. 고친 글: "PushT 의 action 은 0 ~ 512 pixel 범위의 손끝 목표 위치입니다. 이 강의의 5 단계 schedule 에서 400 을 그대로 넣으면 noise 를 다 섞은 $A^5$ 의 평균이 $0.39 \times 400 = 156$ 으로 남아, $\mathcal N(0, 1)$ 에서 출발하는 sampling 과 맞지 않습니다. 논문의 100 단계 cosine schedule 에서는 마지막 계수가 약 0.0005 라 400 도 0.2 만 남지만, 정규화는 그대로 필요합니다. 값이 수백이면 $k = 99$ 까지 noise 가 값의 퍼짐보다 작아 대부분의 단계가 할 일이 없고, 단계마다 추정값을 $-1$ ~ $+1$ 로 자르는 계산도 쓸 수 없기 때문입니다. 그래서 action 을 먼저 $-1$ ~ $+1$ 로 바꿔 넣습니다."
 - E3, 476~477행 (작음). 공식 구현의 설정(time_as_cond: True)에서 k 의 embedding 은 관측 embedding 열의 첫 token 이고, action token 은 이 열을 cross-attention 으로 읽습니다. causal attention 에는 action token 만 들어갑니다. 논문 그림 2c 도 k 를 Obs Emb 옆에 그렸고, 본문 3.1 절은 첫 token 으로 붙인다고만 적어 강의처럼 읽힐 수 있습니다. 같은 곳: denoiser-compare.svg, quiz.yaml:303, quiz.yaml:307-308. 고친 글: "공식 구현의 설정에서는 단계 번호 $k$ 의 embedding 이 관측 embedding 열의 맨 앞에 첫 token 으로 붙습니다. action token 은 자기와 앞 step 의 token 만 참고하고(causal attention), $k$ 와 관측의 token 은 cross-attention 으로 참고합니다."
@@ -185,7 +187,7 @@
 - 교안은 오차 누적과 공변량 이동을 같은 말로 씁니다. 강의는 오차가 커지는 현상(compounding error)과 두 분포가 다른 것(distribution shift)을 나눕니다.
 - 회차: 교안 23쪽은 시연으로 배운 정책을 처음 굴리는 때가 1회차이고, 강의는 그때가 iteration 2입니다.
 - 행동: 교안의 행동은 지금 자세에서 더 돌릴 변화량입니다(50 Hz). act와 teleop-dataset의 action은 절대 목표 각도입니다.
-- 행동 덩어리(action chunk): 교안 32쪽은 뽑은 k걸음을 모두 실행합니다. Diffusion Policy는 16개를 만들어 앞의 8개만 실행합니다.
+- 행동 덩어리(action chunk): 교안 32쪽은 뽑은 k걸음을 모두 실행합니다. Diffusion Policy는 16개를 만들어 지금 시각부터 8개만 실행합니다. (2026-12-23 21:10 KST에 바로잡음: "앞의 8개"가 아님. hermes-ch18-b.md)
 - 잡음을 걷어 내는 단계: 교안 31쪽은 50, 강의의 손계산은 5, 논문은 100입니다.
 - 시연의 수(dagger E4): 교안 19쪽에서는 시연 5개, 10개, 25개에 성공률이 50%, 98%, 100%로 오르고, 팔이 흔들리는 38쪽에서는 25개를 200개로 늘려도 소용이 없습니다. 두 쪽을 함께 보여 주면 이 지적이 그대로 설명됩니다.
 - 재생(teleop-dataset E1): 교안 37쪽의 재생은 시연과 중앙값 0.2도 안에 듭니다. 강의의 그림을 그대로 옮기면 교안과 어긋납니다.

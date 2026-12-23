@@ -25,3 +25,6 @@ The models of this chapter change fast: every number says of which version and f
 - Figures: every one looked at in both themes at 1280 and 400 px. A widget only where moving something teaches clearly more than the figures; leaving it out is fine.
 - Names of people of the course, home folders, addresses and e-mail addresses never appear. The roadmap's author stands only in the credit line that the kit writes. No chat service or AI model is named as a helper (the models that a lesson is about are its subject and stay).
 - No commit, no publish, no git stash, no checkout or reset. Do not start further agents. At most two busy processes.
+
+## Which actions of a chunk are executed (added 2026-12-23 12:25 UTC)
+`/home/user/scratch/rm/hermes-ch18-b.md`: Diffusion Policy with two observations skips the first action of its chunk, because that one stands at the time of the older observation; it executes "지금 시각부터 8개", never "앞의 8개". The page `ch18` says so. When a lesson of this page says "앞의 N개만 실행" (groot, pi0 and their figures and questions do), look at the code first: with one observation the chunk starts at the present and the words are right; with more than one they are wrong. Say what the code does, name the file and the line in the check record, and write a comparison with Diffusion Policy in the words of `ch18`.

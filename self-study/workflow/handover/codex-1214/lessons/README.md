@@ -14,7 +14,7 @@ Kept here so that another session can go on when the container of the cloud sess
 The briefs and scripts name folders of the cloud session. In a new container: clone this repository, the learner's
 `python-book` and the public `woolimi/robotics-roadmap` (commit 5dc3c08) to `/home/user/scratch/`, put this folder at
 `/home/user/scratch/rm/` with the letters under the names that the briefs use (`hermes-ch17.md`, `hermes-ch17-b.md`,
-`hermes-ch18.md`, `hermes-ch19.md`), make a worktree `wt-NN` for the page, and build a Python with torch (CPU), mujoco and
+`hermes-ch18.md`, `hermes-ch18-b.md`, `hermes-ch19.md`), make a worktree `wt-NN` for the page, and build a Python with torch (CPU), mujoco and
 gymnasium for the runs. The progress files (`progress-chNN-<stage>.md`) stay in the container: a stage that was cut off without
 them starts again.
 
