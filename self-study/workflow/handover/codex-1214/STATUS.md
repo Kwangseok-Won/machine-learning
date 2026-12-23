@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T04:52Z
-- now: Queue 3: all 34 decks are drawn with the final kit, 60 decks and 4,151 pages; the site, deck and preview tests pass; browser checks and the leak check run, then the commit and site version 48. Queue 4 (friction cone) has its author at work
+- last update (UTC): 2026-12-23T05:23Z
+- now: Queue 3 is done (site version 48, gh-pages abcade3). Queue 4: the author of the friction cone page is at work, its independent check follows; then the page joins the site
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -28,7 +28,7 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 | site:publish | done | 2026-12-22T17:40Z: site version 46 (`1797961206-0dab`), 165 files sent, 495 served, every served file has the sha256 of `site/out`; before it the last reading by four readers (87 findings, nearly all fixed; site/STATE.md, section "게시 전 마지막 읽기와 고친 것"), check_site in four groups and check_fig3d ALL CHECKS PASSED |
 | queue 1: GitHub Pages | done | 2026-12-22T17:45Z: live at https://kwangseok-won.github.io/machine-learning/ (switched on from the PC); every published file is the copy's (public_check: 499 of 499), tried in a real browser on the public address |
 | queue 2: terms | done | 2026-12-22T18:06Z: 월드 좌표계 and Point Cloud everywhere but in quotations; site version 47 (`1797962494-13d3`, 20 files), `gh-pages` 042c775; four built pages were older than their sources, found by the new `site/rebuild_all.py` |
-| queue 3: 18 new decks, redrawn figures | running | first the decks' text as viewers (15 with a text layer, then 3 with OCR), then tables and figures drawn again |
+| queue 3: 18 new decks, redrawn figures | done | 2026-12-23T05:21Z: 60 decks, 4,151 pages; 18 new decks (1,391 pages), all 34 decks without page pictures drawn again (2,655 pages, 1,106 SVG figures; three decks read by OCR); class days up to 12-23; site version 48 (`1798003236-078e`, 49 files, 4 removed), `gh-pages` abcade3; test_site 121,676, test_decks 65,314, test_preview 74, check_site in six groups ALL CHECKS PASSED |
 
 ## Log
 
@@ -89,3 +89,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-22T15:00Z, cloud main session: the learner asked for three more repositories in this session: heddilee/sesac2026, Kwangseok-Won/handwritten-cnn, Kwangseok-Won/python-book. All three are public and cloned read-only (/home/user/heddilee/sesac2026 at 80c2464, without the folder `members`, which was never downloaded; /home/user/kwangseok-won/handwritten-cnn at a9be497; /home/user/kwangseok-won/python-book at 7d15f7a). No task came with them.
 - 2026-12-22T17:57Z, cloud main session: the learner sent twelve links without words (Alembic, FastAPI's AI page, the shadcn/ui skill, Turborepo telemetry, pnpm workspaces, ty, Ruff's local skills, Prettier and EditorConfig, two pages on Tailwind's class sorting, browserslist's update-db, npm-check-updates). Read like the list of 2026-12-14: apply what fits this repository, record why the rest does not. Result in `self-study/codex/tooling.md`, section 10: new is `self-study/.ncurc.json` (npm-check-updates; nothing to raise but pnpm itself), ty was tried and is no gate, the others were there already or need an app this repository does not have. The order of the queue does not change.
 - 2026-12-22T18:08Z, cloud main session: site version 47 is live and the public copy is in step with it (499 of 499 files). Queue 3 goes on.
+- 2026-12-23T05:25Z, cloud main session: queue 3 done (commit b9f9e7d, site version 48, `gh-pages` abcade3). The kit keeps every page it has read, so a changed rule redraws all 24 robotics decks in five minutes. Still open: the PDF of 2026-12-23 is not in the course repository yet; it becomes a new deck when it is. Queue 4 (friction cone page) has its author at work in a side worktree; its check follows.
