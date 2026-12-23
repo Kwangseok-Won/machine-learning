@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T04:02Z
-- now: Queue 3: the drawing kit has the rules from the second review; the pages with new colors and the last seven decks are being read once more, then every deck is composed, tested and published as site version 48. The slide PDF of 2026-12-23 is not in the course repository yet
+- last update (UTC): 2026-12-23T04:52Z
+- now: Queue 3: all 34 decks are drawn with the final kit, 60 decks and 4,151 pages; the site, deck and preview tests pass; browser checks and the leak check run, then the commit and site version 48. Queue 4 (friction cone) has its author at work
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
