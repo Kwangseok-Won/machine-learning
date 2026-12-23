@@ -13,7 +13,7 @@
 var SitePreview = (function () {
   'use strict';
 
-  var WORDS = {"page_of":"{n}쪽 (전체 {total}쪽)","session":"{n}{unit}","pages_n":"교안 {n}쪽","classes":"수업 {dates}","no_class":"수업 날짜 없음","text_only":"그림 없이 글만 있는 교안","several":"자료 {n}개를 묶은 설명: "};
+  var WORDS = {"page_of":"{n}쪽 (전체 {total}쪽)","session":"{n}{unit}","pages_n":"교안 {n}쪽","classes":"수업 {dates}","no_class":"수업 날짜 없음","text_only":"그림 없이 글만 있는 교안","redrawn":"글과 그림을 다시 그린 교안","several":"자료 {n}개를 묶은 설명: "};
   // Floating UI 1.8.0 (published 2026-07-11): core first; the dom build reads the global FloatingUICore.
   var FLOATING = [
     ['https://cdn.jsdelivr.net/npm/@floating-ui/core@1.8.0/dist/floating-ui.core.umd.min.js',
@@ -413,7 +413,7 @@ var SitePreview = (function () {
     out.push(el('p', 'spv-h', deck.t));
     var facts = [fmt(WORDS.pages_n, {n: deck.n})];
     facts.push(deck.d && deck.d.length ? fmt(WORDS.classes, {dates: deck.d.join(', ')}) : WORDS.no_class);
-    if (deck.x) facts.push(WORDS.text_only);
+    if (deck.x) facts.push(deck.x === 2 ? WORDS.redrawn : WORDS.text_only);
     out.push(el('p', 'spv-where', facts.join(' · ')));
     return out;
   }
