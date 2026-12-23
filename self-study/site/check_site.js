@@ -846,12 +846,15 @@ function getJson(u) {
     }
   }
 
-  // Every see-also and nav link of each checked page (desktop, light), clicked on a fresh copy of the page. A link
-  // inside the site must open its page with the anchor's element near the top once formulas are typeset; any
-  // other link must open a standalone artifact url in a new tab.
+  // Every see-also link of each checked page and every link of the page list (desktop, light), clicked on a fresh copy
+  // of the page. A link inside the site must open its page with the anchor's element near the top once formulas are
+  // typeset; any other link must open a standalone artifact url in a new tab. The page list is the same everywhere:
+  // its links are clicked on the first named page, and every other page must carry the same list (since 2026-12-23;
+  // until then the 46 links were clicked on every page, four minutes for each).
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await media(false);
   const linkCount = { inside: 0, outside: 0 };
+  let pageList = null;
   const LINKS = `[...document.querySelectorAll('aside.salso a, #site-nav .snav-panel a')]`;
   const waitNewDoc = async () => {
     for (let i = 0; i < 75; i++) {
@@ -867,7 +870,11 @@ function getJson(u) {
     const links = await ev(`${LINKS}.map((a) => ({
       where: a.closest('aside.salso') ? 'see-also' : 'nav', key: a.getAttribute('data-site-key'), href: a.getAttribute('href'),
       abs: a.href, target: a.target, out: a.classList.contains('site-out') }))`);
+    const list = links.filter((l) => l.where === 'nav').map((l) => new URL(l.abs).pathname).join('\n');
+    if (pageList === null) pageList = list;
+    ok(list === pageList && list.includes('\n'), `${key}: its page list differs from the one of ${keys[0]}`);
     for (const [i, l] of links.entries()) {
+      if (l.where === 'nav' && key !== keys[0]) continue;
       if (l.href === '#') continue;  // the current page in the nav
       if (l.out || !l.key) {
         linkCount.outside++;

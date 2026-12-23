@@ -300,14 +300,15 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         # The publishing server asks every page it serves for a claude:search description right after its <title>
         # (2026-12-08, guide topic pages): plain sentences on what the page is and what a reader does in it.
         html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n"
-                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n<style>{css}</style>\n'
+                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n<style>{css}</style>\n{nav.ui_link(root)}\n'
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
         # A whole-document source keeps its head elements (import map, stylesheets, styles) in the head, after the
         # site's, and its body attributes on the one body element.
-        html = (f'<!doctype html><html lang="{nav.esc(lang)}"><head><meta charset="utf-8">'
+        ui = f' data-ui="{nav.esc(page["ui"])}"' if page.get("ui") else ""   # "bar": the page keeps its own controls (ui/ui.css)
+        html = (f'<!doctype html><html lang="{nav.esc(lang)}"{ui}><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-                f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}<style>{css}</style>"
+                f"<style>{nav.RESET}</style>{nav.theme_init_script()}{title}<style>{css}</style>{nav.ui_link(root)}"
                 + (f"\n{head}\n" if head else "") + f"</head><body{body_attrs}>\n"
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n</body></html>\n")
     hits = forbidden_hits(html)

@@ -1,0 +1,217 @@
+/*
+ * The look of the site's controls: Tailwind CSS 4 with the shapes of shadcn/ui (style base-nova, as in the learner's
+ * ai-robotics-study). README.md says how it is built and what it covers. One file for every page: site/out/ui.css.
+ *
+ * - No Preflight: every page has styles of its own, and a reset would undo them.
+ * - The utilities stand only here, behind @apply, where prettier-plugin-tailwindcss sorts them.
+ * - The colors are the site kit's variables (nav.py), so light and dark follow the page by themselves.
+ * - The ring of the keyboard focus is darker than in shadcn/ui (75 instead of 50 percent): on white it needs that much
+ *   for a contrast of 3 to 1.
+ * - Every rule starts from :root:root. It then outweighs the page's own rule for the same control, and without this
+ *   file every control still has the look its page gives it.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+
+@theme inline {
+  --color-background: var(--snav-bg);
+  --color-foreground: var(--snav-ink);
+  --color-muted: var(--snav-soft);
+  --color-muted-foreground: var(--snav-muted);
+  --color-border: var(--snav-rule);
+  --color-primary: var(--snav-accent);
+  --color-primary-foreground: var(--snav-bg);
+  --color-accent: var(--snav-accent-soft);
+  --color-ring: var(--snav-accent);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+}
+
+/* What every control does when it has the keyboard, is pressed or is switched off. The outline stays for forced colors. */
+@utility ui-state {
+  @apply tw:cursor-pointer tw:transition-[background-color,border-color,color,box-shadow,translate] tw:duration-150 tw:focus-visible:border-ring tw:focus-visible:ring-3 tw:focus-visible:ring-ring/75 tw:focus-visible:outline-hidden tw:disabled:cursor-default tw:disabled:opacity-50 tw:motion-safe:active:not-disabled:translate-y-px tw:motion-reduce:transition-none;
+}
+
+@utility ui-button {
+  @apply tw:min-h-8 tw:ui-state tw:rounded-lg tw:border tw:px-3 tw:py-1 tw:text-sm/5 tw:font-medium tw:pointer-coarse:min-h-10;
+}
+
+@utility ui-outline {
+  @apply tw:border-border tw:bg-background tw:text-foreground tw:hover:not-disabled:border-border tw:hover:not-disabled:bg-muted tw:hover:not-disabled:text-foreground;
+}
+
+@utility ui-primary {
+  @apply tw:border-transparent tw:bg-primary tw:text-primary-foreground tw:hover:not-disabled:border-transparent tw:hover:not-disabled:bg-primary/88;
+}
+
+@utility ui-input {
+  @apply tw:h-9 tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-3 tw:text-base tw:text-foreground tw:transition-[border-color,box-shadow] tw:duration-150 tw:placeholder:text-muted-foreground tw:focus-visible:border-ring tw:focus-visible:ring-3 tw:focus-visible:ring-ring/75 tw:focus-visible:outline-hidden tw:motion-reduce:transition-none tw:md:text-sm tw:pointer-coarse:h-10;
+}
+
+/* A line that opens and closes what is under it. */
+@utility ui-fold {
+  @apply tw:cursor-pointer tw:rounded-md tw:transition-[background-color,box-shadow] tw:duration-150 tw:hover:bg-muted tw:focus-visible:ring-3 tw:focus-visible:ring-ring/75 tw:focus-visible:outline-hidden tw:motion-reduce:transition-none tw:pointer-coarse:min-h-7;
+}
+
+:root:root {
+  /* -------------------------------------------------------------------- the bar and its menu (nav.py) */
+  .snav .snav-more > summary {
+    @apply tw:flex tw:ui-button tw:items-center tw:gap-1.5 tw:ui-outline;
+  }
+  .snav .snav-more > summary::after {
+    content: "";
+    /* Lucide "chevron-down" (ISC license, see licenses.txt) */
+    mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>')
+      center / contain no-repeat;
+    @apply tw:size-4 tw:bg-current tw:opacity-60 tw:transition-transform tw:duration-150 tw:forced-color-adjust-none tw:motion-reduce:transition-none;
+  }
+  .snav .snav-more[open] > summary {
+    @apply tw:bg-muted;
+  }
+  .snav .snav-more[open] > summary::after {
+    @apply tw:rotate-180;
+  }
+  .snav .snav-steps {
+    @apply tw:rounded-lg tw:border-border tw:bg-background tw:text-sm tw:font-medium;
+  }
+  .snav .snav-steps > * {
+    @apply tw:min-h-8 tw:px-3 tw:text-foreground tw:transition-[background-color,box-shadow] tw:duration-150 tw:motion-reduce:transition-none tw:pointer-coarse:min-h-10;
+  }
+  .snav .snav-steps > :is(a, button:not(:disabled)):hover {
+    @apply tw:bg-muted tw:no-underline;
+  }
+  .snav .snav-steps > :focus-visible {
+    @apply tw:relative tw:z-1 tw:ring-3 tw:ring-ring/75 tw:outline-hidden;
+  }
+  .snav .snav-steps > :disabled {
+    @apply tw:bg-transparent tw:text-muted-foreground tw:opacity-50;
+  }
+  .snav .snav-steps > :first-child {
+    @apply tw:rounded-l-[calc(var(--radius-lg)-1px)];
+  }
+  .snav .snav-steps > :last-child {
+    @apply tw:rounded-r-[calc(var(--radius-lg)-1px)];
+  }
+  .snav .snav-panel {
+    @apply tw:top-[calc(100%+6px)] tw:mx-auto tw:w-[min(1120px,100%-24px)] tw:rounded-xl tw:border tw:border-border tw:p-2 tw:shadow-lg;
+  }
+  /* The groups flow under one another: a short group leaves no empty column beside a long one. */
+  .snav .snav-groups {
+    @apply tw:block tw:columns-[13.5rem] tw:gap-3 tw:p-1;
+  }
+  .snav .snav-g {
+    @apply tw:mb-2 tw:break-inside-avoid;
+  }
+  .snav .snav-gh {
+    @apply tw:mb-0.5 tw:px-2 tw:py-1.5 tw:text-xs tw:font-medium tw:tracking-normal tw:text-muted-foreground;
+  }
+  .snav .snav-g li {
+    @apply tw:relative tw:mb-0.5;
+  }
+  .snav .snav-g li > a {
+    @apply tw:block tw:rounded-md tw:px-2 tw:py-1.5 tw:text-sm/5 tw:text-foreground tw:no-underline tw:transition-colors tw:duration-150 tw:hover:bg-muted tw:hover:no-underline tw:focus-visible:ring-3 tw:focus-visible:ring-ring/75 tw:focus-visible:outline-hidden tw:motion-reduce:transition-none;
+  }
+  .snav .snav-g li > a[aria-current="page"] {
+    @apply tw:bg-muted tw:pr-20 tw:font-medium;
+  }
+  .snav .snav-g .snav-cur {
+    @apply tw:absolute tw:top-1.5 tw:right-2 tw:m-0 tw:rounded-md tw:bg-accent tw:px-1.5 tw:py-0.5 tw:text-xs/4 tw:font-medium;
+  }
+  .snav .snav-note {
+    @apply tw:px-2 tw:pt-1 tw:[column-span:all];
+  }
+  .snav .snav-top {
+    @apply tw:ui-state tw:border-0;
+  }
+}
+
+/* The controls inside the page. A page with a design of its own, such as the copy of the class lab and the guide in the
+ * public copy, takes only the bar: its <html> says data-ui="bar". */
+:root:root:not([data-ui="bar"]) {
+  /* -------------------------------------------------------------------- buttons */
+  :is(
+    button.b:not(.main, [aria-pressed="true"]),
+    .lab-btn:not(.lab-primary),
+    .btn:not(.go),
+    .tools button,
+    .cm-tools button,
+    .dk-go button,
+    .dk-zoom,
+    .fig-actions button,
+    .nbrun button,
+    .ctools button,
+    .ask button,
+    .wg button:not(.main),
+    .fig3d button:not([aria-pressed="true"])
+  ) {
+    @apply tw:ui-button tw:ui-outline;
+  }
+  :is(button.b.main, .lab-btn.lab-primary, .btn.go, .wg button.main) {
+    @apply tw:ui-button tw:ui-primary;
+  }
+  /* A pressed toggle keeps the colors its page gives it. */
+  :is(button.b, .fig3d button)[aria-pressed="true"] {
+    @apply tw:ui-button;
+  }
+  .cm-tools [aria-expanded="true"] {
+    @apply tw:bg-muted;
+  }
+  /* The answers of the exercises: their color says that something is given away. */
+  .reveal {
+    @apply tw:ui-button tw:hover:bg-muted;
+  }
+
+  /* -------------------------------------------------------------------- one of several answers */
+  :is(button.opt, .stop) {
+    @apply tw:ui-state tw:rounded-lg tw:px-3 tw:py-2 tw:disabled:opacity-100;
+  }
+  :is(button.opt, .stop):not(
+      :disabled,
+      .right,
+      .wrong,
+      [aria-current="step"],
+      [aria-pressed="true"]
+    ):hover {
+    @apply tw:border-border tw:bg-muted;
+  }
+
+  /* -------------------------------------------------------------------- fields */
+  :is(.search, .ssearch, .dk-find, .dk-go, .tools)
+    input:is([type="search"], [type="number"], [type="text"]),
+  select {
+    @apply tw:ui-input;
+  }
+  input:is([type="range"], [type="checkbox"], [type="radio"]) {
+    accent-color: var(--snav-accent);
+  }
+  input:is([type="range"], [type="checkbox"], [type="radio"]):focus-visible {
+    @apply tw:rounded-md tw:ring-3 tw:ring-ring/75 tw:outline-hidden;
+  }
+
+  /* -------------------------------------------------------------------- folds */
+  :is(
+      details.quiz,
+      details.code,
+      .code > details,
+      details.decks,
+      details.live,
+      details.short,
+      .draft > details,
+      details.hint,
+      details.sol,
+      details.fold,
+      .dk-code,
+      .dk-practice,
+      .dk-text,
+      .dk-raw
+    )
+    > summary {
+    @apply tw:ui-fold;
+  }
+  :is(details.quiz, details.code, details.decks, details.live, details.short) {
+    @apply tw:rounded-lg;
+  }
+}

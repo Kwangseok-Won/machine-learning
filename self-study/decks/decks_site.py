@@ -604,7 +604,7 @@ BATCHES = {
     "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3c", "learn3b", "learn3", "learn4", "learn5"],
     "G": ["field1", "field2", "field3", "field4"],
 }
-BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "index.html"]}
+BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "ui.css", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
           "version_bytes": 256 * 1024 * 1024, "text_bytes": 16 * 1024 * 1024, "binary_bytes": 15 * 1024 * 1024}
 STRIP_CSS += "".join(
@@ -1166,7 +1166,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
     head = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f"<style>{nav.RESET}</style>{nav.theme_init_script()}<title>{esc(title)}</title>"
-            f"<style>{nav.CSS}</style>{FONTS}<style>{styles}</style>"
+            f"<style>{nav.CSS}</style>{nav.ui_link(root)}{FONTS}<style>{styles}</style>"
             f"{head_scripts}</head><body>\n")
     return moved.current(head + body + "</body></html>\n")
 

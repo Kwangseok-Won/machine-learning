@@ -36,6 +36,9 @@ python test_site.py      the last line is "ALL CHECKS PASSED", or the script exi
    test_preview.js checks the module's pure parts.
 13. Every page suits any reader (leaks.py): no folder of the learner's PC, no class server, no sentence that asks not
    to share, no contact data, secret or name of a person. No file names an address that moved (moved.py).
+14. The look of the controls (ui/, Tailwind CSS): every page and slide viewer links out/ui.css once, right after the
+   styles of the bar, and only a page with "ui": "bar" in pages.json keeps controls of its own. ui/test/ui.test.js
+   checks the stylesheet itself.
 """
 
 from __future__ import annotations
@@ -908,6 +911,22 @@ def check_kb_boxes(pages: dict) -> None:
     ok(bars > 60, f"only {bars} bars checked for the page hbkb")
 
 
+def check_ui(pages: dict) -> None:
+    """The shared stylesheet of the controls (ui/README.md)."""
+    ok((OUT / nav.UI).exists(), f"{nav.UI} is missing: run pnpm build in SP")
+    bar_only = {p["site_path"] for p in pages["pages"] if p.get("ui") == "bar"}
+    ok(all(p.get("ui") in (None, "bar") for p in pages["pages"]), "pages.json: an unknown value of \"ui\"")
+    for f in sorted(OUT.rglob("index.html")):
+        rel = f.relative_to(OUT).as_posix()
+        text = f.read_text(encoding="utf-8")
+        link = nav.ui_link("../" * rel.count("/"))
+        ok(text.count(link) == 1 and text.count(nav.UI) == 1, f"{rel}: {text.count(nav.UI)} links to {nav.UI}")
+        before = text[: text.find(link)].rstrip()
+        ok(before.endswith("</style>") and before.rfind(nav.CSS.strip()[:60]) > 0, f"{rel}: {nav.UI} does not follow the styles of the bar")
+        own = re.search(r"<html\b[^>]*\bdata-ui=\"([^\"]*)\"", text)
+        ok((own.group(1) if own else None) == ("bar" if rel in bar_only else None), f"{rel}: data-ui {own and own.group(1)}")
+
+
 def main() -> None:
     pages = anchors.load_pages()
     check_units(pages)
@@ -926,6 +945,7 @@ def main() -> None:
         check_kb_boxes(pages)
         check_preview_rules()
         check_previews(pages)
+        check_ui(pages)
     else:
         ok(False, "out/ missing; run build_site.py")
     if FAILS:

@@ -12,7 +12,7 @@
 - `Formula.jsx`: 읽기 줄의 수식입니다. 페이지에 MathJax가 있으면 그것으로 조판합니다. 없으면 사이트와 같은 MathJax 3.2.2를 수식이 화면에 가까워질 때 불러옵니다. 그 전과 불러오지 못했을 때는 평문 수식이 보입니다.
 - `editor.js`: 코드 편집기입니다.
 - `recorded.json`: 그림이 되짚는 MuJoCo 실행 기록입니다. `tools/record_scenes.py`가 쓰고, 손으로 고치지 않습니다. 그 스크립트는 수업의 MuJoCo(4.0.1)가 있는 Python으로 돌리고, 사용법은 파일 첫머리에 있습니다.
-- `tools/licenses.mjs`, `licenses/`: 묶음에 든 패키지의 저작권 표시와 라이선스를 모아 `site/licenses.txt`를 씁니다. 묶음을 실제로 만들어 보고 든 패키지를 찾으므로 빠지는 것이 없습니다. npm 꾸러미에 라이선스 파일이 없는 것과 묶음 밖의 것(MuJoCo, 실험실 zip의 three.js와 글꼴)은 `licenses/`에 저장소의 파일을 두었습니다.
+- `tools/licenses.mjs`, `licenses/`: 묶음에 든 패키지의 저작권 표시와 라이선스를 모아 `site/licenses.txt`를 씁니다. 묶음을 실제로 만들어 보고 든 패키지를 찾으므로 빠지는 것이 없습니다. npm 꾸러미에 라이선스 파일이 없는 것과 묶음 밖의 것(MuJoCo, 실험실 zip의 three.js와 글꼴, `ui.css`의 Tailwind CSS, shadcn/ui, Lucide)은 `licenses/`에 저장소의 파일을 두었습니다.
 - `test/scenes.test.js`: 읽기 줄의 숫자와 수식을 교안과 수업 실행의 값과 견줍니다. `Scenes.jsx`를 esbuild로 메모리 안에서 묶어 Node에서 돌립니다.
 
 ## 명령
@@ -21,7 +21,7 @@
 
 ```bash
 pnpm install --frozen-lockfile   # 처음 한 번, 그리고 pnpm-lock.yaml이 바뀐 뒤
-pnpm build                       # site/out/decks/figures.js, site/out/editor.js
+pnpm build                       # site/out/decks/figures.js, site/out/editor.js (site/ui의 site/out/ui.css도 함께)
 pnpm test                        # 마지막 줄: OK: <개수> checks
 pnpm --filter robotics-slide-figures run licenses   # site/licenses.txt. 패키지나 판이 바뀐 뒤에 돌립니다. pnpm test가 최신인지 봅니다
 pnpm format                      # Prettier로 정리합니다. pnpm format:check는 검사만 합니다

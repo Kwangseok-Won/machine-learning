@@ -15,6 +15,24 @@ const BUNDLES = [
 const FROM_REPOSITORY = { "@react-three/fiber": "react-three-fiber.txt" }
 const OTHERS = [
   [
+    "Tailwind CSS 4.3.5",
+    "ui.css (the look of the buttons, menus and fields)",
+    "https://github.com/tailwindlabs/tailwindcss",
+    "tailwindcss.txt",
+  ],
+  [
+    "shadcn/ui (the shapes of the buttons, menus and fields)",
+    "ui.css",
+    "https://github.com/shadcn-ui/ui",
+    "shadcn-ui.txt",
+  ],
+  [
+    "Lucide (the icon chevron-down)",
+    "ui.css",
+    "https://github.com/lucide-icons/lucide",
+    "lucide.txt",
+  ],
+  [
     "three.js r187",
     "the lab archive (.zip)",
     "https://github.com/mrdoob/three.js",
@@ -90,8 +108,8 @@ const parts = [
   "",
   "This file lists the open-source software whose code or fonts the files of this site",
   "contain, with the copyright lines and the license texts. Libraries that a page loads",
-  "from a public CDN (React for chapter 13, MathJax, Floating UI, Pyodide) are not copied",
-  "into the site and carry their own notices.",
+  "from a public CDN (React for chapter 13 and the friction cone, Rapier, MathJax, Floating",
+  "UI, Pyodide) are not copied into the site and carry their own notices.",
 ]
 for (const [entry, title] of BUNDLES) {
   const groups = new Map() // one text for the packages that share it word for word

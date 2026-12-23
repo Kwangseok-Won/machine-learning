@@ -1,10 +1,13 @@
 packages:
   - "decks/interactive"
+  - "site/ui"
 
 # Dependency build scripts run only when listed here; pnpm 12 stops on one that is
 # not. esbuild's postinstall checks its platform binary.
 allowBuilds:
   esbuild: true
+  # Only the watch mode of the Tailwind CLI needs it, and it brings a built binary.
+  "@parcel/watcher": false
 
 # Scripts run in pnpm's cross-platform shell, so "NAME=1 command" works on Windows
 # too: the root scripts turn off Turborepo's telemetry that way.
