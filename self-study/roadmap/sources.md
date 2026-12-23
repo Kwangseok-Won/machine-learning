@@ -1,6 +1,6 @@
 # 자료 기록
 
-로드맵에서 옮긴 강의의 자료는 강의마다 `check/<강의>.md`에 적습니다. 이 파일에는 우리가 직접 쓴 부분의 자료를 적습니다. 지금은 페이지 `ch17`의 세 부분(`ch17-sessions`, `saving-a-policy`, `ppo-libraries`)입니다. 2026-12-23에 클라우드 세션에서 읽었습니다. 받은 사본은 스크래치에 두었고, 여기에는 요약과 짧은 인용만 적습니다. 웹의 글은 자료로만 읽었습니다.
+로드맵에서 옮긴 강의의 자료는 강의마다 `check/<강의>.md`에 적습니다. 이 파일에는 우리가 직접 쓴 부분의 자료를 적습니다. 지금은 페이지 `ch17`의 세 부분(`ch17-sessions`, `saving-a-policy`, `ppo-libraries`)과 페이지 `ch18`의 한 부분(`ch18-sessions`, 아래의 "18장의 수업 자료")입니다. 2026-12-23에 클라우드 세션에서 읽었습니다. 받은 사본은 스크래치에 두었고, 여기에는 요약과 짧은 인용만 적습니다. 웹의 글은 자료로만 읽었습니다.
 
 학습자가 2026-12-23에 보낸 링크는 이것입니다(그대로 옮김).
 
@@ -66,6 +66,34 @@ SHA-256은 받은 파일의 앞 16자입니다.
 | 수업 | 교안 `learn3c`의 145쪽 전부, 교재 3권 16.6절과 17장, 수업 코드 |
 
 책 누리집 `incompleteideas.net`은 https로 두 번 열어 보았는데, 한 번은 끊겼고 한 번은 스스로 서명한 인증서가 왔습니다. http로는 열립니다. 그래서 페이지의 링크를 http로 적었습니다.
+
+## 18장의 수업 자료
+
+`ch18-sessions`와 18장의 '수업에서' 상자가 쓴 자료입니다. 웹 자료는 쓰지 않았습니다. 강의마다의 자료는 `check/<강의>.md`에 있습니다.
+
+| 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|
+| 교안 「학습과 현장 4일차」(`learn4`, 70쪽) | `../decks/data/learn4.json`, 그림은 `../decks/redrawn/learn4.json`의 글자 | 모든 쪽의 글을 읽음. 찾아가기 표의 쪽은 쓰면서 한 번 더 엶 | 70쪽 끝까지. `ch18-sessions`는 2~42쪽을 씀 |
+| 교재 『파이썬 완전 백과사전』 3권 18장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `5ab2164e29b6f841` | 글로 읽음 | 끝까지. 교안의 18.10절(myCobot)과 18.11절은 이 판에 없음 |
+| 수업 코드 `src/18-imitation-learning` | 로봇 과정 저장소 `9c1ec82`(2026-12-23). 폴더는 `cf7741d`(2026-12-16)에서 마지막으로 바뀜 | `전문가.py`, `모방환경.py`, `시연도구.py`, `정책도구.py`, `다거.py`, `갈림길.py`를 읽음. 스크래치 사본에서 b01~b13과 `lab16_push.py`, `lab17_dart.py`, `lab18_left.py`를 돌림 | 읽은 모듈은 끝까지. 찍힌 수는 `check/class_runs.txt` |
+
+수업 코드에서 바꾼 것은 둘입니다. `정책도구.py`의 스레드 수를 4에서 1로 줄였습니다(이 컴퓨터를 다른 일과 나눠 쓰느라). b01에서는 사진을 찍는 함수를 빈 것으로 바꿨습니다(화면이 없어서). 갈림길의 b11과 b12는 수업의 설정 그대로 돌렸습니다.
+
+## 18장의 마지막 확인에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 고침 줄 102개는 모두, 그 밖의 말은 45개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| 시연 모으기 | LeRobot 논문, LeRobot 0.6.1과 0.7.1의 기록 루프와 설정과 문서(Imitation Learning on Real-World Robots, SO-101, LeRobotDataset v3), RoboTurk, UMI, Open X-Embodiment, robomimic, MuJoCo 문서, 데이터셋 `lerobot/svla_so101_pickplace`의 `meta`와 표와 영상 파일 |
+| 행동 복제 | Bojarski 등 2016, ALVINN, Ross와 Bagnell 2010, Diffusion Policy 3.2절과 4.1절, LeRobot 0.3.3의 설정, 교재 3권 7.11절 |
+| DAgger | DAgger 논문(2011), Ross 등의 무인기 논문, HG-DAgger, SafeDAgger, RaC, ALOHA Unleashed, arXiv 2009.05990, LeRobot 0.6.1의 `dagger.py`와 사람이 바로잡는 문서, 교재 3권 18.8절 |
+| ACT | ACT 논문과 부록, 저자들의 코드 `tonyzhaozh/act`, DETR의 코드, LeRobot 0.6.1과 0.7.1의 설정과 모델, 공개된 모델 카드, π0 논문 |
+| 확산 정책 | Diffusion Policy 확장판(2303.04137v5)의 글과 표와 부록, 저자들의 코드(커밋 `5ba07ac`), gym-pusht, LeRobot의 모델 카드와 `eval_info.json`, RT-1 |
+| 시연을 입력으로 넣는 모방 학습 | Instant Policy 2판의 글과 부록 전부, Implicit Graph Alignment, 저자들의 코드 `vv19/instant_policy`, 회사의 블로그, PyTorch Geometric의 문서 |
+| 수업 | 교안 `learn4`의 70쪽 전부, 교재 3권 18장, 16.3절, 수업 코드의 모듈과 찍힌 기록 |
+
+GitHub의 파일 보기 화면은 이 세션에서 열리지 않아 같은 파일을 raw 주소에서 읽었습니다.
 
 ## MathJax의 판
 
