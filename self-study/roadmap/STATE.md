@@ -143,6 +143,8 @@
 
 ## 15장의 확인 단계 (2026-12-23)
 
+15장은 저장소의 도구에 합쳐서(커밋 `ee2f50a`) 사이트의 판 55(2026-12-23T13:04Z)에 넣었습니다. 아래와 앞의 두 절에서 "이 폴더"는 그때의 작업 폴더입니다.
+
 글을 쓰지 않은 쪽이 페이지 `ch15`를 첫 줄부터 끝까지 읽고, 숫자와 근거를 처음부터 다시 확인했습니다. 지금 크기는 470 KB쯤이고 그림 32개, 문제 56개, 용어 159개입니다.
 
 확인한 것입니다.
@@ -194,11 +196,11 @@
 | --- | --- | --- |
 | `ch17` | bandit-mdp, policy-gradient, ppo, off-policy | 넣음 (판 53) |
 | `ch18` | behavior-cloning은 넣음(판 53). teleop-dataset, dagger, act, diffusion-policy, in-context-imitation | 확인 끝(PC), 쓰는 중 |
-| `ch15` | grasping, classical-pick, impedance-control | 씀(직접 쓴 `ch15-sessions`와 함께), 마지막 확인 끝. 사이트에 넣기 전 |
+| `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
 | `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | rt1, vla-tokens, pi0, groot은 확인 끝(PC). 나머지는 PC에서 확인 중 |
 | `ch20` | sim2real-locomotion, real-robot | 확인 끝(PC) |
 | `ch14` | path-tracking, driving-stack | 클라우드에서 확인할 것 |
 | 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
-사이트 한 판에는 파일이 511개까지 들어가고 지금 503개입니다. 새 페이지 일곱(`ch14`, `ch15`, `ch19`, `ch20`과 셋)을 더하면 510개입니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
+사이트 한 판에는 파일이 511개까지 들어가고 판 55에 479개입니다. 새 페이지 여섯(`ch14`, `ch19`, `ch20`과 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
