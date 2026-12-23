@@ -75,3 +75,26 @@ SHA-256은 받은 파일의 앞 16자입니다.
 - 2 판도 계속 쓸 수 있다고 적습니다. 아주 오래된 브라우저에는 3.2나 2.7을 쓰라고 합니다. 3 판은 IE11을 지원했습니다.
 - 저장소의 README도 `mathjax@4`를 설치하게 하고, 3 판과 2 판은 `legacy-v3`, `legacy-v2`라는 가지에 있습니다.
 - 위키백과의 글은 판마다 무엇이 달라졌는지 적지 않습니다. 가장 새로운 판의 번호는 다른 데이터베이스에서 가져오게 되어 있어 글에서는 보이지 않습니다.
+
+## 페이지 `ch15`의 `ch15-sessions`
+
+15장 페이지에서 우리가 직접 쓴 부분은 이것 하나입니다. 2026-12-23에 읽었습니다. 나머지 세 절의 자료는 `check/grasping.md`, `check/classical-pick.md`, `check/impedance-control.md`에 있습니다.
+
+| 번호 | 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|---|
+| 1 | 교안 「학습과 현장 1일차, 추가 자료판」(`learn1b`, 128쪽) | `../decks/data/learn1b.json`(PDF의 SHA-256 앞 16자 `a3b4d27be5e41336`) | 모든 쪽의 글을 읽고, 찾아가기 표의 쪽을 `check/ch15-sessions.py`가 하나씩 견줌 | 128쪽 끝까지 |
+| 2 | 교재 『파이썬 완전 백과사전』 3권 15장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `15ff5123f7a86e8c` | 절의 제목은 모두, 15.5절, 15.6절, 15.8절, 15.9절은 글로 읽음 | MoveIt은 말로 찾음. 한 번도 나오지 않음 |
+| 3 | 우리 사이트의 페이지 `ch4`, `cone`, `day2`, `ch9`, `ch12`, `ch13`, `hbkb` | 2026-12-23의 사이트 | 표가 잇는 자리의 글을 읽음 | 그 자리만 |
+
+### 확인 단계에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 고침 줄은 모두, 그 밖의 말은 60개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| grasp의 품질과 배우는 방법 | Ferrari와 Canny 1992(2292~2294쪽), Roa와 Suárez 2015(3.3.1절), Dex-Net 2.0(4~6절, 표 III과 IV, 부록), Dex-Net 3.0(3~7절), GraspNet-1Billion(3절, 표 2), Contact-GraspNet의 논문과 코드 `build_6d_grasp`, AnyGrasp(5, 6절), ClearGrasp, Levine 등 2016의 두 논문 |
+| 들 수 있는 무게 | Robotiq 2F-85와 2F-140 설명서 세 판: 2018년, 2021년(PDF 79, 80쪽), 2024년(PDF 101, 102쪽)과 제품 자료. 2021년과 2024년 판은 예를 130N으로 계산하고, 바로 뒤의 표에 5 kg을 적음. Schmalz의 흡착 컵 계산 |
+| 집고 놓기 | Correll 등 2016(1~5절, 표 II와 III, 그림 11), YOLO-World(4절, 표 2), MoveIt 2 튜토리얼의 `mtc_node.cpp`와 개념 설명, MoveIt Task Constructor의 코드, OpenCV의 색 공간 튜토리얼 |
+| 힘과 임피던스 | Raibert와 Craig 1981, Khatib 1987, Modern Robotics 5.2절과 11.4~11.7절, Hogan 1985의 초록, SERL(4.5절), VICES(3~6절), libfranka의 예제와 머리말 파일, franka_ros2의 가지 jazzy, ros2_controllers의 admittance_controller, Franka FCI 문서, URScript 설명서 13.1.11절 |
+| FR3의 손끝 질량 | MuJoCo Menagerie의 FR3 모델. 집게 없는 팔 끝, 관절 0, −45, 0, −135, 0, 90, 45도, 앞뒤 6.05 kg, 옆 3.61 kg, 위아래 4.15 kg. 비스듬한 방향까지 넣으면 3.6~7.6 kg |
+| 수업 | 교안 `learn1b`의 128쪽 전부와 `learn1c` 18~26쪽, 교재 3권 15.3절, 수업 코드 `src/15-manipulation`의 사본을 돌린 결과 |
