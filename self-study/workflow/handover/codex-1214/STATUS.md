@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T10:42Z
-- now: version 53 is live on both sites: the page of chapter 17 (seven parts) and the first part of chapter 18; pull request #11 into main is open. Now the other five lessons of chapter 18 are written, and beside them the page of chapter 15. After them: chapters 19, 20 and 14 (briefs and scripts are ready).
+- last update (UTC): 2026-12-23T10:48Z
+- now: the other five lessons of chapter 18 and the page of chapter 15 are being written, side by side. Pull request #11 (versions 51 and 53) is merged. The slide viewers got notes under wrong slides; they go live with the next edition. Then chapters 19, 20 and 14.
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
