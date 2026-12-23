@@ -52,6 +52,10 @@ Needs xpdf pdftotext (page counts of the PDFs) and the outputs of gen_decks.py, 
    redaction counts agree with its pages. The main page shows a text card (no cover) for such a deck, and no chapter
    page has a strip of it. No text the site shows (the records' text, every viewer, search.json, the main page) holds
    personal data by gen_data.private_data (e-mail addresses but the example, chat invites, the hashed private names).
+13. Notes on how to read a wrong slide (read/notes.tsv, "고쳐 읽기"): the quoted words stand on the page that the row names,
+   its target is a section of our site, the note keeps the copy rules, and the viewer shows it once under that slide with
+   the link, in the open. A viewer has no other note than these and the slide errors of its corrected text, and its facts
+   name exactly the pages that have one.
 """
 
 from __future__ import annotations
@@ -866,6 +870,41 @@ def check_fixed_viewer(where: str, record: dict, html: str) -> None:
     ok((json.loads(m.group(1)) if m else {}) == plain, f"{where}: the find does not search the plain form of the corrected text")
 
 
+def check_notes(records: dict) -> None:
+    """Check 13: read/notes.tsv against the slides, the site's sections and the viewers."""
+    anchors = json.loads((decks_site.SITE / "anchors.json").read_text(encoding="utf-8"))
+    rows = [line.split("\t") for line in (decks_site.READ / "notes.tsv").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
+    want: dict = {}
+    for deck, page, words, target, note in rows:
+        where, n = f"read/notes.tsv {deck} p{page}", int(page)
+        if not (deck in records and 1 <= n <= records[deck]["page_count"]):
+            ok(False, f"{where}: no such page")
+            continue
+        ok(fix_tools.compact(words) in fix_tools.compact(records[deck]["pages"][n - 1]["text"]), f"{where}: {words!r} does not stand on the slide")
+        key, _, anchor = target.partition("#")
+        ok(key in anchors and anchor in {a["id"] for a in anchors[key]["anchors"]}, f"{where}: no section {target} on our site")
+        for p in see_also.copy_problems(note, where, sentences=True):
+            ok(False, p)
+        ok((deck, page, note) not in want.setdefault(deck, {}), f"{where}: the note stands twice")
+        want[deck].setdefault(n, []).append((f"../../{key}/index.html#{anchor}", note))
+    label = f'<p class="dk-err"><b>{escape(decks_site.WORDS["slide_error"])}</b>'
+    for deck, record in records.items():
+        html = (OUT / "decks" / deck / "index.html").read_text(encoding="utf-8")
+        slides, errors = slides_of(html), Counter(e["page"] for e in record["fixed"]["slide_errors"]) if record.get("fixed") else Counter()
+        notes = want.get(deck, {})
+        for n, s in slides.items():
+            ok(s.count(label) == len(notes.get(n, [])) + errors[n], f"{deck} p{n}: {s.count(label)} notes shown")
+            for href, note in notes.get(n, []):
+                ok(re.search(re.escape(label + escape(note)) + r' <a href="' + re.escape(href) + r'"[^>]*>[^<]+</a></p>', s) is not None, f"{deck} p{n}: the note or its link is missing")
+            open_part = re.sub(r"<details.*</details>", "", s, flags=re.DOTALL)
+            ok(open_part.count(label) == s.count(label), f"{deck} p{n}: a note stands in a fold")
+        at = sorted(set(notes) | set(errors))
+        fact = re.search(rf"<dt>{escape(decks_site.WORDS['reading'])}</dt><dd>(.*?)</dd>", html)
+        ok([int(x) for x in re.findall(r'href="#p(\d+)"', fact[1])] == at if fact else not at, f"{deck}: the facts name other pages than {at}")
+        ok(html.count(label) == sum(len(v) for v in notes.values()) + sum(errors.values()), f"{deck}: a note outside the slides")
+    print(f"notes on how to read a slide: {len(rows)} on {len({(r[0], r[1]) for r in rows})} pages of {len(want)} decks")
+
+
 def check_fixed_text(index: dict, records: dict) -> None:
     """check_fixed.py passes, and every viewer in out/ shows the corrected text its deck has, or none."""
     problems, _lines, totals = check_fixed.check()
@@ -978,6 +1017,7 @@ def main() -> None:
     check_left_out(index, records)
     check_main_page(records)
     check_class_dates(index)
+    check_notes(records)
     check_fixed_text(index, records)
     check_fixed_render(index, records)
     check_text_only(index, records)
