@@ -29,6 +29,7 @@ them starts again.
 | `ch15` | `ch15-page.js` | live (site version 55) |
 | `ch20` | `ch20-page.js` | live (site version 58) |
 | `ch19` | `ch19-page.js` | running since 15:39 UTC; its first stage checks the lesson clip here; vla-rl and world-model come in a second pass |
-| `ch14` | `ch14-page.js` | running since 14:21 UTC |
-| `nn`, `transformer`, `generative` | `subject-page.js` | ready; wait for the PC's letters of the second and fifth batch |
+| `ch14` | `ch14-page.js` | live (site version 60) |
+| `nn` | `subject-page.js` | running since 17:40 UTC; the writers check the lessons themselves (`selfcheck`) |
+| `transformer`, `generative` | `subject-page.js` | ready; the lessons are checked here in the same way when no letter has come |
 | additions to `ch2`, `day2`, `ch4`, `ch5`, `ch7` to `ch9`, `ch11` to `ch13` | `more-pages.js` | ready; wait for the letters of the third and fourth batch |

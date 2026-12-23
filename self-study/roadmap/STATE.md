@@ -371,4 +371,4 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
-사이트 한 판에는 파일이 511개까지 들어가고 판 58에 481개입니다. 새 페이지 다섯(`ch14`, `ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
+사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
