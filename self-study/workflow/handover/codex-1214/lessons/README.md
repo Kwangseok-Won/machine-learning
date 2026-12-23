@@ -33,3 +33,9 @@ them starts again.
 | `nn` | `subject-page.js` | running since 17:40 UTC; the writers check the lessons themselves (`selfcheck`) |
 | `transformer`, `generative` | `subject-page.js` | ready; the lessons are checked here in the same way when no letter has come |
 | additions to `ch2`, `day2`, `ch4`, `ch5`, `ch7` to `ch9`, `ch11` to `ch13` | `more-pages.js` | ready; wait for the letters of the third and fourth batch |
+
+## Bringing a finished page to the site (since 2026-12-24)
+
+- `merge_kit.py <worktree of the job> <base commit> <target worktree> [--write]` merges a job's copy of `roadmap/`; read its report first, then clean doubled lines of README.md and STATE.md by hand, build the kit and run all its tests.
+- `join_ch19.py <version>` and `join_subject.py <nn|transformer|generative> <version>` enter the page in `site/pages.json`, `site/public.json`, the course index, `robotics/published.json` and `hbkb/roadmap.json`. Both read `join/pages-entry.json`, which the stage "check" of the job writes. Then `add_links.py <worktree> <links.json>`, `site/anchors.py`, `site/see_also.py`, and only after them `site/rebuild_all.py`: the page `hbkb` needs the new anchors.
+- `<job>-from-main.md` are the notes that the main session gave the running job.

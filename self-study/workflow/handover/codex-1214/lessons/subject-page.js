@@ -7,8 +7,15 @@ export const meta = {
     { title: 'Check', detail: 'one independent reader checks the whole page and fixes what it finds' },
   ],
 }
-// args: { page, title, wt, rm, unchecked: [[lesson, ...], ...], write: [[lesson, ...], ...], letters: 'which letters of the PC hold what' }
-const { page, title, wt, rm, unchecked = [], write, letters } = args
+// args: { page, title, wt, rm, unchecked: [[lesson, ...], ...], write: [[lesson, ...], ...], selfcheck: true when the writer of a lesson also checks its claims first, letters: 'which letters of the PC hold what' }
+const { page, title, wt, rm, unchecked = [], write, selfcheck = false, letters } = args
+const CLAIMS = (group) => `Nobody has checked these lessons yet (${group.join(', ')}; /home/user/scratch/roadmap/lessons/<id>/README.md, figures/*.svg, quiz.yaml; commit 5dc3c08). You check a lesson claim by claim right before you adapt it, one lesson after the other. Checks of this kind found wrong statements in lessons whose numbers were all right, so read for meaning. Look at the first 60 lines of /home/user/scratch/rm/ch15/claims-impedance-control.md for the form.
+   a. Recompute every number, table and figure value with a script of your own, SP/roadmap/check/<lesson>.py, in the manner of SP/roadmap/check/bandit-mdp.py (one line per claim, the last line OK with the count). Verify each formula a second way (another derivation, a finite difference, PyTorch's autograd or layers, a small simulation).
+   b. For every statement about a paper, a model, a data set, a library or a default value, open the source itself (the paper's PDF, the official code at a named version, the model card, the published config) and find the sentence, table, figure or line. Note edition, page or line.
+   c. For every general statement, ask under which conditions it holds and whether the lesson says so. Compare with the textbook's section on the same subject and with the explanations of the exam questions on our page midterm3: same word for another thing, another sign or index, another number.
+   d. Write ${rm}/claims-<lesson>.md in English, as short as it can be: the counts; a table of all claims (line in the lesson, claim in a few words, source and place or computation, verdict: holds, wrong, misleading, small, not verifiable); for every claim that does not hold the reason with the evidence and where a figure or a quiz item carries the same error. It becomes the record check/<lesson>.md of the kit. Add every source you opened to ${rm}/sources.md.
+`
+
 
 const REPORT = {
   type: 'object',
@@ -72,7 +79,7 @@ ${first ? '' : `The stages before you have adapted other lessons of this page; t
 Read the first screens of the finished parts of this page, so that the page reads as one text. A term that an earlier part has explained gets a short reminder with a link to that place.`}
 Read the first two screens of lessons/behavior-cloning.md, of lessons/bandit-mdp.md and of the newest finished lesson of the kit for tone and boxes: all pages of the kit read as one text.
 
-1. Adapt ${group.length > 1 ? 'the lessons' : 'the lesson'} **${group.join('**, **')}** with the kit, one after the other, following README.md's steps: convert.py, new terms with counts into terms.tsv, the text by hand with every confirmed correction worked in (text, figures, quiz answers), every figure looked at once in both themes, three to five questions for 스스로 확인, boxes that lead to the textbook's sections, the exam questions and the parts of ch18 as the brief says (open the text on both sides before you link it), the record check/<lesson>.md with check/<lesson>.py.
+${selfcheck ? `0. ${CLAIMS(group)}` : ''}1. Adapt ${group.length > 1 ? 'the lessons' : 'the lesson'} **${group.join('**, **')}** with the kit, one after the other, following README.md's steps: convert.py, new terms with counts into terms.tsv, the text by hand with every confirmed correction worked in (text, figures, quiz answers), every figure looked at once in both themes, three to five questions for 스스로 확인, boxes that lead to the textbook's sections, the exam questions and the parts of ch18 as the brief says (open the text on both sides before you link it), the record check/<lesson>.md with check/<lesson>.py.
 ${first ? `2. Put pages/${page}.md in place with title, book2 and the order of the parts (later stages add theirs), and write the own part 0 of the brief (lessons/${page}-guide.md) as far as its lessons exist; the last writer completes it.` : ''}
 ${last ? `${first ? 3 : 2}. Complete part 0 (the finder table with every topic of the page, every link opened and compared) and the head of the page in pages/${page}.md: who it is for, how long, how to use it before chapters 18 and 19 of the class, what comes from the roadmap and what is our own.
 ${first ? 4 : 3}. The widget of the brief, if it is worth it.
