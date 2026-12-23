@@ -14,7 +14,7 @@
 | `kb_pages.json` | 223쪽의 목록(path, url, title, section, tags, 글자 수). 글은 없습니다. `web/` 없이 도는 빌드와 검사가 KB 경로를 여기서 확인합니다 | `tools/kb_pages.py` |
 | `digest/nav-a.json`, `nav-b.json`, `hw.json`, `sw.json` | 네 읽기 단계의 기록: 쪽마다 한국어 요약(`summary_ko`), 요점(`points_ko`), 용어, 의문(`doubts`), 원 출처, 그리고 읽은 범위의 표(`read`) | 단계 read:nav-a, read:nav-b, read:hw, read:sw |
 | `work/our_sections.tsv`, `work/our_terms.tsv` | 우리 페이지의 절 목록과 "한국어(English)" 쌍의 목록 | `tools/our_sections.py`, `tools/term_pairs.py` |
-| `roadmap.json` | 용어의 참고 사이트 로보틱스 로드맵(2026-12-23): 주소와 라이선스, 우리 용어 93개를 풀어 주는 강의, 책의 장과 이어지는 강의 40개와 한 줄 소개, 확인해서 우리 페이지에 넣은 강의의 자리(`ours`). 손으로 고칩니다 | 클라우드 메인 세션 |
+| `roadmap.json` | 용어의 참고 사이트 로보틱스 로드맵(2026-12-23): 주소와 라이선스, 우리 용어 93개를 풀어 주는 강의, 책의 장과 이어지는 강의 41개와 한 줄 소개, 확인해서 우리 페이지에 넣은 강의의 자리(`ours`). 손으로 고칩니다 | 클라우드 메인 세션 |
 | `terms.json`, `terms.md` | 용어 기준: 규칙 9개, 묶음 12개, 용어 187개, 우리 원본에서 기준과 다르게 쓴 곳 21곳 | 단계 kb:terms, check:ours, `tools/make_terms.py` |
 | `links.json`, `links.md` | 장 페이지의 「바깥 참고」 링크 113개(절 67곳, 페이지 15개, 2026-12-22)와 장별 읽기 지도 | 단계 kb:map, check:ours, 두 번의 site:join, `tools/build_links.py` |
 | `tools/build_links.py` | `links.json`과 `links.md`를 쓰는 스크립트. 단계 check:ours가 임시 폴더에서 쓰던 것에 단계 site:join의 고침(ch4#s17의 까닭)을 넣어 2026-12-10에 옮겼습니다. 같은 `made` 값을 주면 두 파일이 바이트까지 같게 나옵니다 | 주 세션 |
