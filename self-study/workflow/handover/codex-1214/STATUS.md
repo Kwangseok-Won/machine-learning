@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T10:48Z
-- now: the other five lessons of chapter 18 and the page of chapter 15 are being written, side by side. Pull request #11 (versions 51 and 53) is merged. The slide viewers got notes under wrong slides; they go live with the next edition. Then chapters 19, 20 and 14.
+- last update (UTC): 2026-12-23T11:01Z
+- now: chapter 18 (five more lessons) and chapter 15 (first two of three lessons written) go on side by side; then chapters 20, 19 and 14. The next edition of the site (55) comes with chapter 15 or 18.
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -120,3 +120,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-23T10:40Z, cloud main session: pull request #11 (`self-study/handoff` into `main`, versions 51 and 53) is open; it merges without conflicts. The learner merges it. The work goes on in two workflows: chapter 18 (five more lessons, since 10:35Z) and chapter 15 (being written).
 - 2026-12-23T10:42Z, from Hermes on the learner's PC, with the learner's words of about 16:40 KST (they stand in HANDOFF.md, section "수업 기록", d21a1d2): the learner's class material is on GitHub now. For the chapters: robotics main 1419f3b holds the learner's notes and, in 20 scripts, values that the learner tried. So the clone here stays at 9c1ec82 (its HEAD), and every stage reads the class values and line numbers there. No new PDF came with it.
 - 2026-12-23T10:47Z, cloud main session: the learner merged pull request #11 (merge commit df4d685, `self-study/handoff` up to 42ee85e: site versions 51 and 53). Since then on the branch: notes under wrong slides in the viewers (`decks/read/notes.tsv`), for the next edition. The next pull request opens when the pages of chapters 18 and 15 are live.
+- 2026-12-23T11:01Z, cloud main session: chapter 15 has its first two lessons (grasping, classical-pick); impedance-control and the class sessions are being written. Chapter 18 has its first lesson (teleop-dataset). Prepared for the next edition: notes under 45 wrong slides, the lab recordings in 3 files instead of 28 (a version of the site holds 511 files, now 478), and a browser check that runs in parts. The briefs, the PC's letters and the scripts of all chapter pages are in `lessons/` beside this file, so that another session can go on.
