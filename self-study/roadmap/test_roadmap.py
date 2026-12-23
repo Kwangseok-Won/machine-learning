@@ -161,7 +161,7 @@ def test_stop_rules() -> None:
                        "an unsafe address": good + '<a href="http://example.com">x</a>', "a picture without size": good + '<img src="x.png" alt="x">', "an empty place": good + "{{CONTENT}}"}.items():
         ok(bool(build.page_problems(page)), f"page_problems finds {what}")
     for what, text in {"a lesson link to nowhere": "[x](lesson:nope)", "a slide beyond the deck": "[교안 99쪽](deck:learn4#99)", "a slide whose number differs from the text": "[교안 3쪽](deck:learn4#4)",
-                       "a page anchor that is gone": "[x](page:day2#nope)", "a manuscript section that is not there": "[18.99절](book:18.99)", "an address without https": "[x](http://example.com)",
+                       "a page anchor that is gone": "[x](page:day2#nope)", "a manuscript section that is not there": "[18.99절](book:18.99)", "a section that volume 2 lacks": "[12.99절](book2:12.99)", "an address without https": "[x](http://example.com)",
                        "a figure that is not there": '![보여 주는 것을 적은 긴 글입니다 여기에](figures/behavior-cloning/none.svg "글")', "a figure without alternative text": '![](figures/behavior-cloning/lane-fit.svg "글")',
                        "a figure without a caption": '![보여 주는 것을 적은 긴 글입니다 여기에](figures/behavior-cloning/lane-fit.svg "")', "an answer without a question": "- 하나\n\n<details><summary>답 보기</summary>\n\n답\n\n</details>",
                        "a question without an answer": "**확인 문제.** 몇일까요?", "a fold that stays open": "<details><summary>심화</summary>\n\n글", "bold without its end": "**글", "a formula without its end": "\\(x",
@@ -299,7 +299,7 @@ def test_pages() -> None:
         for key, anchor in re.findall(r'href="\.\./([a-z0-9]+)/index\.html(?:#([^"]+))?"', page):
             ok(key in keys or (key in anchors and (not anchor or anchor in {a["id"] for a in anchors[key]["anchors"]})), f"{out.name}: ../{key}/#{anchor}")
         refs = re.findall(r'<span class="lab-deck-ref" data-deck="([^"]+)" data-deck-page="(\d+)">([^<]*)</span>', page)
-        ok(bool(refs), f"{out.name}: slides are named")
+        ok(bool(refs) or "\nbook2: " in path.read_text(encoding="utf-8"), f"{out.name}: slides are named")
         for deck, number, label in refs:
             ok(deck in decks and int(number) <= decks[deck] and number in label, f"{out.name}: slide {deck} {number}")
         lessons = re.findall(r'<section class="chapter rm( own)?">\s*<h2 id="([^"]+)"[^>]*>.*?</h2>\s*<p class="credit"><strong>(출처|자료)</strong>', page, re.DOTALL)
@@ -312,6 +312,29 @@ def test_pages() -> None:
 
 # ------------------------------------------------------------------ 6 the check records
 VERDICTS = ("맞음", "고침", "뺌", "확인 못 함")
+
+
+def test_subject_page() -> None:
+    """A page on a subject that is no chapter of the class: its own title, the chapters of volume 2 in place of the class."""
+    same(LINKS.book_href("12.1", "book2").rpartition("/")[2].partition("#")[0], "12-transformer.md", "a section of volume 2")
+    ok(LINKS.book_href("12.1", "book2") != LINKS.book_href("12.1"), "the volumes are kept apart")
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "deep.md"
+
+        def page(fields: str) -> str:
+            path.write_text(f"---\nkey: deep\n{fields}\nlessons: behavior-cloning\nlater: cnn\nwritten: 2026-12-23\n---\n\n머리말입니다.\n", encoding="utf-8")
+            return build.page_html(path)[0]
+
+        text = page("title: 딥러닝 기초\nbook2: 5, 6")
+        for what, part in {"the title": "<h1>딥러닝 기초</h1>", "the chapters": "교재 2권 5, 6장", "a chapter's title": "2권 5장 자동 미분과 경사하강법", "the lesson that is still to come": "같은 주제의 다른 강의는", "the commit": "교재 2권 원고는 커밋"}.items():
+            ok(part in text, f"a page on a subject shows {what}")
+        ok("수업 날짜는" not in text and "교재 3권" not in plain(text).split("행동 복제")[0], "a page on a subject names no chapter of volume 3 in its head")
+        for what, fields in {"a chapter and a title": "chapter: 18\ntitle: 글\nbook2: 5", "a title without chapters": "title: 글", "neither": "decks: learn4", "decks on a subject": "title: 글\nbook2: 5\ndecks: learn4"}.items():
+            try:
+                page(fields)
+                ok(False, f"the build stops on {what}")
+            except build.BuildError:
+                ok(True, what)
 
 
 def record_rows(text: str) -> list[list[str]]:
@@ -464,7 +487,7 @@ PILOT = Lesson.read(HERE / "lessons" / "behavior-cloning.md")
 LINKS = Links("ch18", {"behavior-cloning": "ch18"})
 
 if __name__ == "__main__":
-    for test in (test_korean, test_terms, test_counts, test_stop_rules, test_renderer, test_own_parts, test_pages, test_records, test_fragments, test_converter, test_documents):
+    for test in (test_korean, test_terms, test_counts, test_stop_rules, test_renderer, test_own_parts, test_pages, test_subject_page, test_records, test_fragments, test_converter, test_documents):
         test()
         section(test.__name__.removeprefix("test_"))
     print(f"{count} checks, {len(failed)} failed" if failed else f"{count} checks\nALL CHECKS PASSED")

@@ -13,7 +13,8 @@ For the end of a chapter page that exists already (its build.py calls these):
     fragment_css(["pid-control"])                                            the rules both need, and those of its widget
 
 A page file holds the head text and names its lessons; the deck pages, the manuscript's chapter and the class dates come
-from robotics/course-index/data.json. The build stops, with every problem it found, on
+from robotics/course-index/data.json. A page on a subject that is no chapter of the class (deep learning) has the fields
+`title` and `book2` (chapters of volume 2, with commas) instead of `chapter`. The build stops, with every problem, on
 - a dash, "!", an emoji, 아니라, a plain ending (한다, 이다), 세계 좌표계, 점 구름, a chat service (copy_problems)
 - a term that terms.tsv maps but the text writes in English, a term without its English at the first use, an English
   word the table does not know (term_problems; a lesson lists words it may write in its field `words`)
@@ -45,7 +46,7 @@ from render import (
 from terms import Terms
 
 HERE = Path(__file__).resolve().parent
-PAGE_KEYS = {"key", "chapter", "lessons", "later", "written", "decks"}
+PAGE_KEYS = {"key", "chapter", "title", "book2", "lessons", "later", "written", "decks"}
 AUTHOR, LICENCE = "Woolim Park", "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko"
 RESOURCES = ("https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/")
 SMALLEST_PX = 12
@@ -309,6 +310,20 @@ def deck_refs(meta: dict[str, str], chapter: dict) -> list[dict]:
     return refs
 
 
+def later_lessons(meta: dict[str, str], links: Links, same: str) -> list[str]:
+    later = [links.anchor(f"lesson:{i}", html.escape(links.lesson_title(i))) for i in names(meta.get("later", ""))]
+    return [f"<p>같은 {same}의 다른 강의는 아직 옮기지 않았습니다. 로드맵의 원래 강의로 이어집니다: {', '.join(later)}.</p>"] if later else []
+
+
+def subject_box(meta: dict[str, str], links: Links) -> str:
+    """The chapters of volume 2 on the subject of a page that is no chapter of the robot class."""
+    out = ["<p><strong>같은 내용의 수업 자료.</strong> 교재 2권의 장입니다. 이 페이지와 순서와 예가 다르므로 함께 보면 좋습니다.</p>", "<ul>"]
+    for number in names(meta["book2"]):
+        href, record = links.book_href(number, "book2"), links.sources["book2"]["chapters"][number]
+        out.append(f"<li>{outside(href, f'2권 {number}장 {html.escape(record["title"])}')}</li>")
+    return '<div class="class">' + "\n".join([*out, "</ul>", *later_lessons(meta, links, "주제")]) + "</div>"
+
+
 def class_box(meta: dict[str, str], links: Links, own: bool) -> str:
     """The class material on the same subject, from the course index; and which lessons are not here yet. `own` says that
     the page has parts made from the class material itself."""
@@ -326,16 +341,16 @@ def class_box(meta: dict[str, str], links: Links, own: bool) -> str:
                 slide = links.anchor(f"deck:{deck['id']}#{s['page']}", f"교안 {s['page']}쪽")
                 out.append(f"<li>{html.escape(deck['short'])} {s['n']}{ref['unit']}, {slide}부터: {html.escape(s['topic'])} (교재 {html.escape(s['book'])})</li>")
     out.append(f"<li>교재 원고: {outside(links.book_href(meta['chapter']), f'3권 {chapter["number"]}장 {html.escape(chapter["title"])}')}</li></ul>")
-    later = [links.anchor(f"lesson:{i}", html.escape(links.lesson_title(i))) for i in names(meta.get("later", ""))]
-    if later:
-        out.append(f"<p>같은 장의 다른 강의는 아직 옮기지 않았습니다. 로드맵의 원래 강의로 이어집니다: {', '.join(later)}.</p>")
-    return '<div class="class">' + "\n".join(out) + "</div>"
+    return '<div class="class">' + "\n".join([*out, *later_lessons(meta, links, "장")]) + "</div>"
 
 
 def footer(meta: dict[str, str], links: Links, own: bool) -> str:
+    whose = "로드맵에서 옮긴 절의 글과 그림은" if own else "이 페이지의 강의 글과 그림은"
+    if "chapter" not in meta:
+        return (f"<footer><p>{meta['written']} 작성. {whose} CC BY-NC-SA 4.0을 따릅니다. 로드맵은 커밋 {links.sources['roadmap']['commit']}에서, "
+                f"교재 2권 원고는 커밋 {links.sources['book2']['commit']}에서 읽었습니다.</p></footer>")
     chapter = next(c for c in links.course["chapters"] if c["number"] == int(meta["chapter"]))
     decks = ", ".join(f"「{links.decks[r['deck']]['file']}」({links.decks[r['deck']]['pages']}쪽)" for r in deck_refs(meta, chapter))
-    whose = "로드맵에서 옮긴 절의 글과 그림은" if own else "이 페이지의 강의 글과 그림은"
     return (f"<footer><p>{meta['written']} 작성. {whose} CC BY-NC-SA 4.0을 따릅니다. 로드맵은 커밋 {links.sources['roadmap']['commit']}에서, "
             f"교재 3권 {chapter['number']}장 원고는 커밋 {links.sources['book']['commit']}에서 읽었습니다. 견준 교안은 {html.escape(decks)}입니다.</p></footer>")
 
@@ -345,8 +360,9 @@ def page_html(path: Path) -> tuple[str, str]:
     meta, lines, first = front_matter(path.read_text(encoding="utf-8"), path.name, PAGE_KEYS)
     if meta["key"] != path.stem:
         raise BuildError(f"{path.name}: the key {meta['key']} is not the file name")
+    if ("chapter" in meta) == ("title" in meta) or ("title" in meta) != ("book2" in meta) or ("title" in meta and "decks" in meta):
+        raise BuildError(f"{path.name}: a page has the field chapter, or the fields title and book2 (then without decks)")
     links = Links(meta["key"], placed_lessons())
-    chapter = next(c for c in links.course["chapters"] if c["number"] == int(meta["chapter"]))
     lessons = [Lesson.read(HERE / "lessons" / f"{i}.md") for i in names(meta["lessons"])]
     own = any(lesson.own for lesson in lessons)
     found, sections, texts, widgets, pictures, questions = [], [], [], [], 0, 0
@@ -363,12 +379,18 @@ def page_html(path: Path) -> tuple[str, str]:
     found += term_problems(path.name, lines, first, table, set())
     host = Renderer(Lesson(path.name, {"id": meta["key"]}, lines, first), links)
     intro = host.html(host.parse(lines, first))
-    title = f"{chapter['number']}장 {chapter['title']}"
+    if "chapter" in meta:
+        chapter = next(c for c in links.course["chapters"] if c["number"] == int(meta["chapter"]))
+        heading, title, of = chapter["title"], f"{chapter['number']}장 {chapter['title']}", f"교재 3권 {chapter['number']}장"
+        box = class_box(meta, links, any(lesson.own for lesson in lessons))
+    else:
+        heading = title = meta["title"]
+        of, box = f"교재 2권 {', '.join(names(meta['book2']))}장", subject_box(meta, links)
     minutes = sum(int(lesson.meta["minutes"]) for lesson in lessons)
     terms = used_terms([*texts, ("\n".join(lines), table)])
     chips = "".join(f"<li>{c}</li>" for c in (f"읽는 시간 약 {hours(minutes)}", f"{'절' if own else '강의'} {len(lessons)}개", f"그림 {pictures}개", f"문제 {questions}개"))
-    content = (f'<header class="hero">\n<p class="eyebrow">교재 3권 {chapter["number"]}장 · {"수업과 함께 읽는 자습서" if own else "Robotics Roadmap에서 옮긴 강의"}</p>\n<h1>{html.escape(chapter["title"])}</h1>\n'
-               f'{intro}\n<ul class="chips">{chips}</ul>\n{class_box(meta, links, own)}\n</header>\n' + "\n".join(sections)
+    content = (f'<header class="hero">\n<p class="eyebrow">{of} · {"수업과 함께 읽는 자습서" if own else "Robotics Roadmap에서 옮긴 강의"}</p>\n<h1>{html.escape(heading)}</h1>\n'
+               f'{intro}\n<ul class="chips">{chips}</ul>\n{box}\n</header>\n' + "\n".join(sections)
                + f'\n<section class="chapter">\n<h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>\n'
                f"<p>이 페이지에 나온 말 {len(terms)}개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>\n{glossary_html(terms)}\n</section>\n{footer(meta, links, own)}")
     css = (HERE / "page" / "style.css").read_text(encoding="utf-8").strip() + "\n" + fragment_css(widgets)
