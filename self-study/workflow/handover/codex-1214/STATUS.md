@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T06:25Z
+- last update (UTC): 2026-12-23T07:18Z
 - now: Site version 49 waits for the end of the friction cone check. The learner reported this morning's class (day 3, page 58 to the end) and sent links for chapter 17 and MathJax: the class record is entered, formulas of the redrawn decks are being set with MathJax, chapter 17 becomes the first new page after version 49. The pilot for lessons of the Robotics Roadmap runs
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
