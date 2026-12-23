@@ -27,8 +27,8 @@ them starts again.
 | `ch17` | `ch17-page.js` | live (site version 53) |
 | `ch18` | `ch18-page.js` | live (site version 57) |
 | `ch15` | `ch15-page.js` | live (site version 55) |
-| `ch20` | `ch20-page.js` | running since 12:51 UTC |
-| `ch19` | `ch19-page.js` | waits for the PC's letter on the lesson clip |
+| `ch20` | `ch20-page.js` | live (site version 58) |
+| `ch19` | `ch19-page.js` | running since 15:39 UTC; its first stage checks the lesson clip here; vla-rl and world-model come in a second pass |
 | `ch14` | `ch14-page.js` | running since 14:21 UTC |
 | `nn`, `transformer`, `generative` | `subject-page.js` | ready; wait for the PC's letters of the second and fifth batch |
 | additions to `ch2`, `day2`, `ch4`, `ch5`, `ch7` to `ch9`, `ch11` to `ch13` | `more-pages.js` | ready; wait for the letters of the third and fourth batch |
