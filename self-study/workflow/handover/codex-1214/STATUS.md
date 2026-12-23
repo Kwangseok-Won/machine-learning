@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T16:58Z
-- now: chapter 14 (navigation: path tracking with a figure to move, the driving stack, the class sessions 21 to 25) is written and in its independent check; of chapter 19 the first two lessons (CLIP, RT-1) are written. Site version 58 is live; pull request 12 into main is open. Next: chapter 14 on the site, then the page on the basics of deep learning
+- last update (UTC): 2026-12-23T17:43Z
+- now: chapter 14 (navigation) is written, checked and merged into the kit; site version 60 with it is being built and tested now. Two workflows run: the page of chapter 19 (CLIP, RT-1, VLA tokens, pi0, GR00T) and, since 17:40 UTC, the page on the basics of deep learning (linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet; checked here, the PC leaves these six out). Site version 58 is live; pull request 12 into main is open
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
