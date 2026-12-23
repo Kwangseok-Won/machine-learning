@@ -10,6 +10,10 @@ Kept here so that another session can go on when the container of the cloud sess
 - `letter-*.md`: the PC's results (the agent Hermes), with every place to correct in a lesson. They are proposals: a correction
   goes into a page only after it was looked up at its source.
 - `gaps.md`: what the lessons can add to the chapters that already have a page.
+- `dl-brief.md` with `subject-page.js`: the three pages on a subject (`nn`, `transformer`, `generative`). One script for all of them; its
+  `args` name the page, the worktree, the scratch folder, the lessons per writer, the lessons still to be checked and the letters.
+- `more-brief.md` with `more-pages.js`: what goes into the chapter pages 2 to 13 as the section 「더 알아보기」. `args` name the pages and
+  lessons per writer.
 
 The briefs and scripts name folders of the cloud session. In a new container: clone this repository, the learner's
 `python-book` and the public `woolimi/robotics-roadmap` (commit 5dc3c08) to `/home/user/scratch/`, put this folder at
@@ -21,8 +25,10 @@ them starts again.
 | Page | Script | State on 2026-12-23 |
 |---|---|---|
 | `ch17` | `ch17-page.js` | live (site version 53) |
-| `ch18` | `ch18-page.js` | running since 10:35 UTC |
-| `ch15` | `ch15-page.js` | running since 09:14 UTC |
-| `ch20` | `ch20-page.js` | ready |
+| `ch18` | `ch18-page.js` | written; the independent check runs since 13:34 UTC |
+| `ch15` | `ch15-page.js` | live (site version 55) |
+| `ch20` | `ch20-page.js` | running since 12:51 UTC |
 | `ch19` | `ch19-page.js` | waits for the PC's letter on the lesson clip |
 | `ch14` | `ch14-page.js` | ready |
+| `nn`, `transformer`, `generative` | `subject-page.js` | ready; wait for the PC's letters of the second and fifth batch |
+| additions to `ch2`, `day2`, `ch4`, `ch5`, `ch7` to `ch9`, `ch11` to `ch13` | `more-pages.js` | ready; wait for the letters of the third and fourth batch |
