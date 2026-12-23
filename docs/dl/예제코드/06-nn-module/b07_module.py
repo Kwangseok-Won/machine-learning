@@ -7,7 +7,7 @@ class 작은신경망(nn.Module):
     """입력 → 은닉층(ReLU) → 출력으로 이어지는 신경망."""
 
     def __init__(self, 입력수: int, 은닉수: int, 출력수: int) -> None:
-        super().__init__()                      # nn.Module의 준비 작업부터
+        super().__init__()  # nn.Module의 준비 작업부터
         self.층1 = nn.Linear(입력수, 은닉수)
         self.활성화 = nn.ReLU()
         self.층2 = nn.Linear(은닉수, 출력수)
@@ -20,10 +20,13 @@ class 작은신경망(nn.Module):
 
 
 torch.manual_seed(0)
-모델 = 작은신경망(입력수=4, 은닉수=8, 출력수=3)
+은닉수 = 8  # 8 또는 16으로 대입하여 다시 확인
+모델 = 작은신경망(입력수=4, 은닉수=은닉수, 출력수=3)
+print(f"은닉수: {은닉수}")
+print(f"param count: {sum(p.numel() for p in 모델.parameters())}")
 print(모델)
 
-x = torch.rand(5, 4)                    # 5개 묶음 × 특성 4개
-출력 = 모델(x)                           # forward를 직접 부르지 않는다
+x = torch.rand(5, 4)  # 5개 묶음 × 특성 4개
+출력 = 모델(x)  # forward를 직접 부르지 않는다
 print(출력.shape)
 print("forward와 같은가:", torch.equal(출력, 모델.forward(x)))

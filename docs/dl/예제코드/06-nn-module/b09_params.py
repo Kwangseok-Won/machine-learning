@@ -4,7 +4,7 @@ from torch import nn
 
 모델 = nn.Sequential(
     nn.Flatten(),
-    nn.Linear(784, 256),
+    nn.Linear(784, 256),  # 784 → 256  # 200_704개  # weight와 bias 포함
     nn.ReLU(),
     nn.Linear(256, 10),
 )

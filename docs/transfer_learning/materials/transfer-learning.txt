@@ -1,3 +1,78 @@
+장치: cuda
+epoch  1  train loss 0.1485  train acc 0.0343  val loss 4.5588  val acc 0.0294  lr_layer4=1.00e-05  lr_fc=1.00e-04
+epoch  2  train loss 0.1332  train acc 0.5127  val loss 3.1339  val acc 0.3637  lr_layer4=5.50e-05  lr_fc=5.50e-04
+epoch  3  train loss 0.0919  train acc 0.7971  val loss 1.8425  val acc 0.6314  lr_layer4=1.00e-04  lr_fc=1.00e-03
+epoch  4  train loss 0.0642  train acc 0.9422  val loss 1.0857  val acc 0.7843  lr_layer4=9.97e-05  lr_fc=9.97e-04
+epoch  5  train loss 0.0573  train acc 0.9745  val loss 1.0838  val acc 0.8255  lr_layer4=9.87e-05  lr_fc=9.87e-04
+epoch  6  train loss 0.0581  train acc 0.9931  val loss 0.8596  val acc 0.8059  lr_layer4=9.72e-05  lr_fc=9.72e-04
+epoch  7  train loss 0.0472  train acc 0.9892  val loss 1.1235  val acc 0.8098  lr_layer4=9.50e-05  lr_fc=9.50e-04
+epoch  8  train loss 0.0477  train acc 0.9980  val loss 0.9608  val acc 0.8510  lr_layer4=9.23e-05  lr_fc=9.23e-04
+epoch  9  train loss 0.0470  train acc 0.9980  val loss 0.9557  val acc 0.8588  lr_layer4=8.91e-05  lr_fc=8.91e-04
+epoch 10  train loss 0.0582  train acc 0.9980  val loss 0.9612  val acc 0.8451  lr_layer4=8.54e-05  lr_fc=8.54e-04
+epoch 11  train loss 0.0492  train acc 0.9990  val loss 0.9487  val acc 0.8745  lr_layer4=8.12e-05  lr_fc=8.12e-04
+epoch 12  train loss 0.0494  train acc 1.0000  val loss 0.8487  val acc 0.8824  lr_layer4=7.66e-05  lr_fc=7.66e-04
+epoch 13  train loss 0.0426  train acc 1.0000  val loss 1.0015  val acc 0.8882  lr_layer4=7.17e-05  lr_fc=7.17e-04
+epoch 14  train loss 0.0483  train acc 1.0000  val loss 0.9147  val acc 0.8843  lr_layer4=6.65e-05  lr_fc=6.65e-04
+epoch 15  train loss 0.0420  train acc 1.0000  val loss 0.9115  val acc 0.8990  lr_layer4=6.11e-05  lr_fc=6.11e-04
+epoch 16  train loss 0.0411  train acc 1.0000  val loss 0.8476  val acc 0.9049  lr_layer4=5.56e-05  lr_fc=5.56e-04
+epoch 17  train loss 0.0406  train acc 1.0000  val loss 0.8744  val acc 0.8971  lr_layer4=5.00e-05  lr_fc=5.00e-04
+epoch 18  train loss 0.0485  train acc 1.0000  val loss 0.8636  val acc 0.9039  lr_layer4=4.44e-05  lr_fc=4.44e-04
+epoch 19  train loss 0.0414  train acc 1.0000  val loss 0.9464  val acc 0.9098  lr_layer4=3.89e-05  lr_fc=3.89e-04
+epoch 20  train loss 0.0428  train acc 1.0000  val loss 0.9194  val acc 0.9039  lr_layer4=3.35e-05  lr_fc=3.35e-04
+epoch 21  train loss 0.0434  train acc 1.0000  val loss 0.9193  val acc 0.9049  lr_layer4=2.83e-05  lr_fc=2.83e-04
+epoch 22  train loss 0.0477  train acc 1.0000  val loss 0.9066  val acc 0.9196  lr_layer4=2.34e-05  lr_fc=2.34e-04
+epoch 23  train loss 0.0442  train acc 1.0000  val loss 0.9649  val acc 0.9127  lr_layer4=1.88e-05  lr_fc=1.88e-04
+epoch 24  train loss 0.0485  train acc 1.0000  val loss 0.9759  val acc 0.9176  lr_layer4=1.46e-05  lr_fc=1.46e-04
+epoch 25  train loss 0.0431  train acc 1.0000  val loss 0.8969  val acc 0.9186  lr_layer4=1.09e-05  lr_fc=1.09e-04
+epoch 26  train loss 0.0373  train acc 1.0000  val loss 0.9378  val acc 0.9147  lr_layer4=7.66e-06  lr_fc=7.66e-05
+epoch 27  train loss 0.0436  train acc 1.0000  val loss 0.9561  val acc 0.9157  lr_layer4=4.95e-06  lr_fc=4.95e-05
+epoch 28  train loss 0.0457  train acc 1.0000  val loss 0.9524  val acc 0.9176  lr_layer4=2.81e-06  lr_fc=2.81e-05
+조기 종료: epoch 28
+최종 검증 정확도 0.9196
+Evaluation accuracy: 0.9196
+Per-class accuracy: mean=0.9196, min=0.4000, max=1.0000
+Lowest-accuracy class indices: [3, 2, 30, 42, 50, 29, 75, 76, 81, 89]
+
+$ uv run python grade.py submission.csv
+제출 파일: submission.csv  (답한 사진 6149/6149장)
+정답률      0.8891  (5467/6149)  ← 답한 사진 기준
+
+###
+
+Yes. For this project, a useful PCA plot is a 2D visualization of the 512-dimensional pooled ResNet18 features for labeled validation images, colored by class. It’s a diagnostic—not a way to improve accuracy by itself. PCA centers features but does not scale each feature; I’d start without StandardScaler, since scaling changes the relative contribution of the learned feature channels. 
+
+The pasted script won’t run as-is: np and feats are undefined, and its class names/colors are for CIFAR-10 rather than Flowers-102. Here’s a replacement 09_features.py that loads your best checkpoint and plots validation features for all classes:
+python
+
+import matplotlib.pyplot as pltimport numpy as npimport torchfrom sklearn.decomposition import PCAfrom torch import nnfrom torchvision import models
+from baseline import CHECKPOINT_PATH, eval_transformfrom common import N_CLASSES, device, labeled, loader, save, setup_style
+BATCH_SIZE = 64
+
+def load_feature_model(dev: torch.device) -> nn.Module:    # The checkpoint contains the ImageNet-initialized body and fine-tuned weights,    # so no pretrained-weight download is needed here.    model = models.resnet18(weights=None)    model.fc = nn.Sequential(        nn.Dropout(p=0.2),        nn.Linear(model.fc.in_features, N_CLASSES),    )
+    checkpoint = torch.load(        CHECKPOINT_PATH,        map_location="cpu",        weights_only=True,    )    model.load_state_dict(checkpoint["model_state_dict"])
+    # ResNet18 now returns the 512-D pooled features instead of class logits.    model.fc = nn.Identity()    return model.to(dev).eval()
+
+@torch.inference_mode()def extract_validation_features(    model: nn.Module, dev: torch.device) -> tuple[np.ndarray, np.ndarray]:    val_data = loader(        labeled("val", eval_transform()),        BATCH_SIZE,        shuffle=False,    )
+    features, labels = [], []    for images, targets in val_data:        features.append(model(images.to(dev)).cpu().numpy())        labels.append(targets.cpu().numpy())
+    return np.concatenate(features), np.concatenate(labels)
+
+def plot_pca(features: np.ndarray, labels: np.ndarray) -> None:    xy = PCA(n_components=2, svd_solver="full").fit_transform(features)    explained = PCA(n_components=2, svd_solver="full").fit(features).explained_variance_ratio_.sum()
+    fig, ax = plt.subplots(figsize=(9, 7))    points = ax.scatter(        xy[:, 0],        xy[:, 1],        c=labels,        cmap="gist_ncar",        vmin=-0.5,        vmax=N_CLASSES - 0.5,        s=12,        alpha=0.8,        linewidths=0,    )
+    ticks = np.arange(0, N_CLASSES, 10)    fig.colorbar(        points,        ax=ax,        ticks=ticks,        label="Class index (zero-based)",    )    ax.set(        title=f"Flowers-102 validation features — PCA ({explained:.1%} variance)",        xlabel="Principal component 1",        ylabel="Principal component 2",    )    fig.tight_layout()    save(fig, "09_pca")
+
+def main() -> None:    setup_style()    dev = device()    model = load_feature_model(dev)    features, labels = extract_validation_features(model, dev)    plot_pca(features, labels)    print(f"PCA input: {features.shape[0]} images × {features.shape[1]} features")
+
+if __name__ == "__main__":    main()
+
+There’s one small efficiency improvement to make in plot_pca: fit PCA only once, then read its explained variance from that same fit:
+python
+
+    pca = PCA(n_components=2, svd_solver="full")    xy = pca.fit_transform(features)    explained = pca.explained_variance_ratio_.sum()
+
+You’ll also need scikit-learn available in the environment. This uses the labeled validation set—not the unlabeled test images—and the colorbar represents zero-based class indices, not flower names.
+
+###
+
 This run shows the scheduler fix worked: the logged learning rates decrease smoothly after warmup, with no rebound. The schedule advances once per epoch, which is the right cadence for an epoch-based `T_max`; the LR values you log before training are the values used during that epoch. [ch4.9-learning-rate-schedulers.qmd](https://github.com/jshn9515/deep-learning-notes/blob/main/en/ch4-optimization-algorithms/ch4.9-learning-rate-schedulers.qmd)
 
   * __Warmup__: the FC LR rises from `1e-4` to `5.5e-4` to `1e-3` over epochs 1–3. The `layer4` LR is one tenth of the FC LR, as configured.
@@ -44,6 +119,10 @@ epoch 29  train loss 0.0857  train acc 1.0000  val loss 1.1325  val acc 0.8745  
 Evaluation accuracy: 0.8804
 Per-class accuracy: mean=0.8804, min=0.4000, max=1.0000
 Lowest-accuracy class indices: [3, 10, 52, 25, 31, 89, 81, 29, 43, 30]
+
+$ uv run python grade.py submission.csv
+제출 파일: submission.csv  (답한 사진 6149/6149장)
+정답률      0.8512  (5234/6149)  ← 답한 사진 기준
 
 ###
 

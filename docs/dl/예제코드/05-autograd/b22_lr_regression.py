@@ -28,5 +28,5 @@ def 학습(x: torch.Tensor, y: torch.Tensor, 학습률: float, 횟수: int) -> l
 
 
 print("학습률       10번째      50번째     200번째")
-for 학습률 in [0.001, 0.01, 0.1, 0.9, 1.05]:
+for 학습률 in [0.001, 0.01, 0.1, 0.5, 0.9, 1.05]:
     print(f"{학습률:<6}", " ".join(f"{v:11.6g}" for v in 학습(x, y, 학습률, 200)))
