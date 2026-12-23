@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T14:20Z
-- now: chapter 18 is finished: the independent check confirmed all numbers and mended three figures and about 30 sentences. The page is being brought to both sites as version 57; then the pull request into main (versions 55 and 57). Two workflows run: chapter 20 (first lesson and class sessions written) and, since 14:21Z, chapter 14 (its two lessons are checked claim by claim first)
+- last update (UTC): 2026-12-23T14:39Z
+- now: site version 57 is live on both sites: the page of chapter 18 is whole. Pull request 12 into main is open (versions 55 and 57); the learner merges it. Chapter 20 is written and goes to its independent check; the two lessons of chapter 14 are being checked claim by claim. Then chapter 19 (waits for the PC's letters), the pages on deep learning, the additions to chapters 2 to 13
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
