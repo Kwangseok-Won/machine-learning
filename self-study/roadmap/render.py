@@ -232,7 +232,7 @@ class Renderer:
                 while j < len(lines) and (m := ITEM.fullmatch(lines[j])):
                     if len(m.group(1)) not in (0, 3, 6):
                         raise self.stop(first + j, "a nested item stands three blanks further in")
-                    items.append((len(m.group(1)) // 3, m.group(2) != "-", m.group(3), first + j))
+                    items.append((len(m.group(1)) // 3, 0 if m.group(2) == "-" else int(m.group(2)[:-1]), m.group(3), first + j))   # the number, 0 for a dash
                     j += 1
                 blocks.append(Block("list", n, rows=items))
                 i = j
@@ -369,7 +369,7 @@ class Renderer:
 
     def _items(self, items: list, i: int, level: int) -> tuple[str, int]:
         tag = "ol" if items[i][1] else "ul"
-        out = [f"<{tag}>"]
+        out = [f'<{tag} start="{items[i][1]}">' if items[i][1] > 1 else f"<{tag}>"]
         while i < len(items) and items[i][0] >= level:
             depth, _, text, line = items[i]
             if depth > level:

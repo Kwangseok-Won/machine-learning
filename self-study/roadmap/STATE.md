@@ -1,6 +1,6 @@
 # roadmap 상태: 로드맵 강의를 자습서 본문으로
 
-갱신 2026-12-23. 페이지 `ch15`(매니퓰레이션, 네 절), `ch17`(강화 학습, 일곱 절), `ch18`(모방 학습, 일곱 절)이 끝났습니다. 셋 다 글을 쓰지 않은 쪽이 맡은 확인까지 마쳤습니다(아래의 확인 절 셋). `ch17`은 사이트의 판 53에, `ch15`는 판 55에 들어갔습니다. `ch18`은 판 53에 강의 하나로 들어갔고, 일곱 절이 된 페이지는 판 57에 들어갔습니다. 다른 페이지와 잇는 링크는 `../site/links.json`에 있습니다.
+갱신 2026-12-23. 페이지 `ch15`(매니퓰레이션, 네 절), `ch17`(강화 학습, 일곱 절), `ch18`(모방 학습, 일곱 절), `ch20`(sim2real, 세 절)이 끝났습니다. 넷 다 글을 쓰지 않은 쪽이 맡은 확인까지 마쳤습니다(아래의 확인 절 넷). `ch17`은 사이트의 판 53에, `ch15`는 판 55에, `ch18`은 판 57에(행동 복제 한 절은 판 53부터), `ch20`은 판 58에 들어갔습니다. 다른 페이지와 잇는 링크는 `../site/links.json`에 있습니다.
 
 ## 한 일과 확인한 것
 
@@ -246,9 +246,47 @@
 - 수업 코드 b01~b13은 다시 돌리지 않고 찍힌 기록을 읽었습니다. ACT와 사진을 받는 확산 정책과 Instant Policy는 아무도 돌려 보지 않았습니다.
 - `behavior-cloning`의 그림 16개는 앞의 확인에서 본 것이라 숫자만 다시 계산했습니다.
 
+## 20장의 세 절 (2026-12-23)
+
+- 페이지 `ch20`은 직접 쓴 `ch20-sessions`(수업의 다섯 차시), 옮긴 `sim2real-locomotion`(시뮬레이션에서 배운 걷기를 실제 로봇으로)과 `real-robot`(배운 정책을 실물 팔에서 돌리기)입니다. 그림 31개, 문제 45개, 용어 111개이고 434 KB입니다.
+- 기록은 ch20-sessions가 맞음 42, 고침 4, 뺌 1이고 sim2real-locomotion이 맞음 89, 고침 9, 뺌 4이고 real-robot이 맞음 95, 고침 20, 뺌 5입니다. 두 강의는 학습자의 PC에서 먼저 확인했고, 그때 나온 고칠 곳 여덟과 열여덟을 여기서 모두 다시 찾아 고쳤습니다.
+- **ch20-sessions.** 교안 `learn5`의 64쪽을 표와 차시로 정리했고, 수업의 예제 14개를 모두 다시 돌렸습니다(`check/ch20_runs.txt`). 이득이 110, 8인 제어기만 컴퓨터마다 다른 점수를 냅니다. 목표 둘레를 쉬지 않고 떨어서 1조분의 1의 차이도 커지기 때문입니다. 두 이득을 같은 팔에서 견준 표, 힘을 뺀 팔이 그 뒤로 어떻게 움직이는지는 여기서 더 잰 것입니다. `check/ch20-sessions.py --measure <사본>`이 다시 잽니다.
+- **sim2real-locomotion.** legged_gym에 공개된 actuator network(숫자 969개)를 돌려 그림 `actuator-step`을 새로 그렸습니다. 강의가 지어낸 두 값 대신입니다. 지연마다 흔들림이 가라앉는 세기의 한계 \(2\cos\frac{k\pi}{2k+1}\)도 우리가 더했습니다.
+- **real-robot.** 안전을 맨 앞에 두었습니다. LeRobot의 커밋 `e536ac5`(0.7.2)에서 끝날 때, 시도 사이, 오류가 났을 때 팔이 하는 일을 읽고 적었습니다. 한도의 숫자는 공개된 시연 50개에서 쟀습니다. 신뢰 구간을 구하는 코드가 `code/real-robot/wilson.py`에 있습니다.
+- 정한 말: 시간의 한 순간은 걸음(step), 발을 딛는 모양은 걸음걸이(gait), 실물 팔의 루프 한 바퀴는 틱(tick)입니다. 교안의 '멈춘다'는 힘을 빼는 것이라 "힘을 뺍니다"로 적습니다. actuator network, series elastic actuator, teacher-student, privileged information, curriculum, robustness, trot은 영어로 둡니다. backlash는 20장의 교안을 따라 유격입니다.
+- `render.py`의 번호 목록은 이제 첫 번호에서 시작합니다. 안전 목록이 네 묶음에 걸쳐 1번부터 17번까지 이어지고, 본문이 그 번호를 부릅니다.
+- 다른 부분에서 이을 수 있는 자리: `ch20-sessions#`의 map, 21, 22, 23, 24, 25, differ, words, `sim2real-locomotion#`의 policy, reward, gap, latency, actuator, randomization, range, noise, curriculum, teacher, summary와 `real-robot#`의 safety, stopped, checklist, workflow, loop, servo, limit, limit-size, async, starved, merge, model-size, calibration, camera, success, compare, failures, coverage, by-name, simulation입니다.
+- 하지 않은 것: 실제 로봇과 실제 서보로는 아무것도 해 보지 않았습니다. 걷는 정책을 학습시키지 않았고 LeRobot을 설치해 돌리지도 않았습니다. 직접 실행의 `lab1.py`부터 `lab6.py`는 어느 저장소에도 없어 돌리지 못했습니다.
+
+## 20장의 확인 단계 (2026-12-23)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 두 번 읽고, 숫자와 근거와 안전을 처음부터 다시 확인했습니다.
+
+확인한 것입니다.
+
+- **안전.** 팔에 전원을 넣고, 움직이고, 힘을 빼는 걸음마다 LeRobot의 코드와 서보의 레지스터 표와 교안을 직접 열었습니다. 쓴 말은 모두 맞았고, 빠진 것이 있었습니다(아래).
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 새 코드로 두 절의 계산을 모두 다시 했습니다. 다른 것은 없었습니다. 공개된 시연 50개의 값 일곱과 actuator network의 곡선도 다시 재어 같았습니다.
+- **수업의 수.** 수업의 코드를 새로 베껴 b01과 두 이득의 견줌, 지연, 힘 빼기와 버티기, 틀린 식별을 다시 돌렸고 모두 같았습니다. 오래 걸리는 b07과 b13은 찍힌 기록을 읽었습니다.
+- **근거.** 고침 줄을 모두 원문과 코드에서 다시 찾았고, 그 밖의 말 60개쯤을 원문에서 보았습니다. 모두 맞았습니다.
+- **링크.** 본문의 교안 링크 128개(머리까지 133개)를 그 쪽의 글에 대어 보았습니다. 18장이 다 든 도구로 지은 페이지에서 페이지 안의 링크 51개와 사이트의 다른 페이지로 가는 41곳은 모두 자리가 있고, 바깥 주소 65개는 모두 열렸습니다(GitHub의 파일은 raw 주소로).
+- **화면.** 그림 31개를 두 테마에서 하나씩 보았고, 400 px에서는 넓은 그림의 양쪽 끝까지 보았습니다. 목차와 접힌 곳은 키보드만으로 두 너비와 두 테마에서 움직여 보았습니다. `check/look.js`가 통과합니다.
+- **합치기.** 커밋 `547c796`(18장이 다 든 도구)에 이 페이지를 얹은 사본에서 네 페이지가 모두 빌드되고 시험 12,440개가 통과합니다. `wrap_page`에 메모리에서 넣으면 교안 링크 133개가 모두 걸리고, `leaks.py`에 걸린 것이 없습니다. 다른 페이지와 잇는 링크 25개의 제안도 그 사본에서 걸어 보았습니다.
+
+고친 것입니다. 글은 서른 곳쯤, 그림은 하나입니다.
+
+- **안전 목록이 13개에서 17개로.** 원격 조작은 첫 목표부터 리더의 자세를 그대로 보냅니다. 기록하는 명령은 기본 설정에서 영상을 공개된 저장소에 올리고, `lerobot-rollout`은 올린 뒤에야 되돌아가며, 올리기가 실패하면 되돌아가지 않습니다. 다른 명령은 그 자리에서 힘을 끕니다. Windows와 macOS에서는 다른 창에서 누른 키도 다음 시도를 시작하게 합니다. 전원을 끊으면 팔이 떨어진다는 말을 그 항목에 적었습니다. 리더 팔의 어댑터, 리더의 힘이 빠진 뒤, 집게에 낀 손가락도 적었습니다.
+- **버티던 팔도 저절로 처집니다.** 서보의 보호(70°C, 전류, 과부하)는 공장에서부터 켜져 있습니다.
+- **한도의 함정.** 너무 작은 한도는 되돌아가는 움직임도 막습니다. 3초에는 4.3°, 1초에는 12.8°가 필요합니다.
+- **교안의 말.** hw2 68쪽은 myCobot을 켜는 순서입니다. field3 55쪽의 받침은 가로 2cm, 세로 1.5cm입니다. 50쪽의 실패 56번과 치우지 못한 물건 24개가 다른 까닭을 적었습니다.
+- **두 번 읽어야 했던 문장.** 음수인 보상, Hwangbo 등의 둘째 시뮬레이션, 지형의 20줄, 데이터의 값과 눈금, 고정된 목표로 떨림을 가르는 시험입니다.
+- **그림.** `two-setups.svg`의 "정책은 위치 숫자만 받습니다"가 상자의 글과 어긋나 "정책은 글 대신 숫자를 받습니다"로 고쳤습니다.
+
+LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번호와 기본값은 모두 커밋 `e536ac5`의 것입니다. 수업이 쓰는 판이 정해지면 그 판에서 아래 여섯을 먼저 봅니다: `rollout/strategies/core.py`의 되돌아가기, `episodic.py`와 `dagger.py`의 시도 사이와 끝, `configs/dataset.py`의 `push_to_hub`, `robots/so_follower/`의 연결과 한도, `utils/keyboard_input.py`, `scripts/lerobot_record.py`의 끝입니다.
+
 ## 남은 것
 
-- 쓰고 있는 것(2026-12-23): 20장(sim2real-locomotion, real-robot)과 14장(path-tracking, driving-stack). 그다음은 19장, 딥러닝의 세 페이지, 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 쓰고 있는 것(2026-12-23): 14장(path-tracking, driving-stack). 그다음은 19장, 딥러닝의 세 페이지, 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
 - 사이트에 넣기: `README.md`의 "사이트에 넣기".
 - 수업이 18장을 나가면 머리의 날짜는 강의 색인에서 저절로 바뀝니다. 다시 빌드하면 됩니다.
@@ -268,7 +306,7 @@
 | `ch18` | teleop-dataset, behavior-cloning, dagger, act, diffusion-policy, in-context-imitation | 넣음 (판 57, 직접 쓴 `ch18-sessions`와 함께. behavior-cloning은 판 53부터) |
 | `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
 | `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | rt1, vla-tokens, pi0, groot은 확인 끝(PC). 나머지는 PC에서 확인 중 |
-| `ch20` | sim2real-locomotion, real-robot | 확인 끝(PC) |
+| `ch20` | sim2real-locomotion, real-robot | 글과 확인 끝(직접 쓴 `ch20-sessions`와 함께). 사이트에 넣기 전 |
 | `ch14` | path-tracking, driving-stack | 클라우드에서 확인할 것 |
 | 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |

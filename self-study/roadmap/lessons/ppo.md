@@ -563,7 +563,7 @@ clipped surrogate objective에 음수를 붙인 것과 가치 손실, 그리고 
 
 </details>
 
-PPO로 걷기를 학습하려면 정할 것이 더 있습니다. 정책이 무엇을 보고 무엇을 낼지, 보상을 어떻게 짤지, 시뮬레이터가 실물과 다를 때 어떻게 할지입니다. 로드맵의 [Sim-to-Real Locomotion](lesson:sim2real-locomotion) 강의가 이 이야기를 이어 갑니다.
+PPO로 걷기를 학습하려면 정할 것이 더 있습니다. 정책이 무엇을 보고 무엇을 낼지, 보상을 어떻게 짤지, 시뮬레이터가 실물과 다를 때 어떻게 할지입니다. 20장 페이지의 [시뮬레이션에서 배운 걷기를 실제 로봇으로](lesson:sim2real-locomotion)가 이 이야기를 이어 갑니다.
 
 ### 스스로 확인 {#ppo-check}
 

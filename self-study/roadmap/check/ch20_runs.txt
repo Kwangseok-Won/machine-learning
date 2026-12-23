@@ -1,0 +1,170 @@
+What the class examples of chapter 20 (src/20-sim2real, the class repository at 9c1ec825) printed on 2026-12-23 on the
+computer that wrote this page: Python 3.14, MuJoCo 4.0.1, NumPy 2.5.5, SciPy 1.18.1, Gymnasium 1.4.0, OpenCV 5.1.0, one
+example at a time, run from a copy. Warnings about fonts are left out. b01 to b13 also stand in the public repository of
+the textbook (build-src/vol3/v3c20). Seconds: b01 3, b02 3, b03 1, b04 14, b05 9, b06 69, b07 267, b09 5, b12 1, b13 155,
+b14 33 (b08, b10 and b11 were not timed). The parts after b14 are measurements of our own with the class's code; they print again with
+    python check/ch20-sessions.py --measure <copy of src/20-sim2real>      (needs mujoco and numpy)
+
+[b01_first_try]
+시뮬에서 고른 이득: kp=110, kd=8
+시뮬에서: 평균 오차  3.65도, 못 간 목표 0/4
+현실에서: 평균 오차  9.12도, 못 간 목표 4/4
+
+[b02_gap_open_loop]
+어깨: 차이 RMS  9.01도, 가장 클 때 23.75도, 현실이 움직인 폭  176.4도
+팔꿈치: 차이 RMS  5.55도, 가장 클 때 25.26도, 현실이 움직인 폭   86.7도
+두 궤적이 처음 1도 넘게 벌어진 시각: 0.08초
+
+[b03_gap_factors]
+현실에서 가져온 차이 하나 | 열린 고리 차이 RMS | 시뮬 이득(110, 8)의 평균 오차, 못 감
+끝_질량  : 0.4 → 0.55 |   2.00도 |  3.97도, 0/4
+감쇠    : 0.5 → 0.3 |  22.64도 |  3.52도, 0/4
+마찰    : 0 → 0.25 |   5.03도 |  3.73도, 0/4
+토크_배율 : 1 → 0.85 |   6.70도 |  4.03도, 0/4
+지연    : 0 → 2 |   3.30도 |  9.38도, 4/4
+잡음    : 0 → 0.3 |   0.30도 |  3.73도, 0/4
+유격    : 0 → 0.5 |   0.07도 |  3.77도, 0/4
+
+[b04_sysid]
+  지연 0틱: 끝_질량 0.649, 감쇠 0.309, 마찰 0.431, 토크_배율 0.973 → 남은 차이 2.51도
+  지연 1틱: 끝_질량 0.596, 감쇠 0.305, 마찰 0.333, 토크_배율 0.908 → 남은 차이 1.28도
+  지연 2틱: 끝_질량 0.551, 감쇠 0.300, 마찰 0.252, 토크_배율 0.851 → 남은 차이 0.31도
+  지연 3틱: 끝_질량 0.507, 감쇠 0.298, 마찰 0.177, 토크_배율 0.800 → 남은 차이 1.28도
+  지연 4틱: 끝_질량 0.469, 감쇠 0.294, 마찰 0.114, 토크_배율 0.754 → 남은 차이 2.48도
+고른 지연: 2틱(20ms), 남은 차이 0.31도
+정답지와 비교: 끝_질량 0.551(참 0.55), 감쇠 0.300(참 0.3), 마찰 0.252(참 0.25), 토크_배율 0.851(참 0.85)
+
+[b05_sysid_check]
+느린 들뜸으로 맞춤: 맞춘 기록에서 남은 차이 0.34도 / 끝_질량 0.619, 감쇠 0.476, 마찰 0.230, 토크_배율 0.906
+빠른 들뜸으로 맞춤: 맞춘 기록에서 남은 차이 0.31도 / 끝_질량 0.551, 감쇠 0.300, 마찰 0.252, 토크_배율 0.851
+새 명령으로 검증 - 시뮬(처음 적은 값): 차이 RMS 16.32도
+새 명령으로 검증 - 느린 들뜸으로 맞춤: 차이 RMS  7.04도
+새 명령으로 검증 - 빠른 들뜸으로 맞춤: 차이 RMS  0.33도
+
+[b06_dr_grid]
+흔든 팔 셋만 보기:
+  끝 질량 0.58kg, 감쇠 0.36, 마찰 0.01, 토크 배율 0.80, 지연 0틱, 잡음 0.37도, 유격 0.49도
+  끝 질량 0.64kg, 감쇠 0.53, 마찰 0.28, 토크 배율 1.04, 지연 2틱, 잡음 0.00도, 유격 0.69도
+  끝 질량 0.22kg, 감쇠 0.64, 마찰 0.05, 토크 배율 1.06, 지연 0틱, 잡음 0.12도, 유격 0.34도
+시뮬 한 대에서 고른 칸: kp=110, kd=8 (고를 때 점수 3.65도) → 현실 10번: 평균 오차 9.42도, 못 감 39/40
+흔든 팔 20대 평균 고른 칸: kp=40, kd=4 (고를 때 점수 5.61도) → 현실 10번: 평균 오차 6.23도, 못 감 0/40
+
+[b07_dr_width]
+폭  | 고른 칸     | 현실: 평균 오차, 못 감 | 짐 든 현실: 평균 오차, 못 감
+0.0 | kp=110, kd=8 |       9.42도, 39/40 |      10.59도, 36/40
+0.5 | kp= 80, kd=6 |       8.19도, 32/40 |       9.12도, 27/40
+1.0 | kp= 40, kd=4 |       6.23도,  0/40 |       7.63도,  5/40
+2.0 | kp= 20, kd=3 |       7.29도,  1/40 |       9.13도, 17/40
+
+[b08_gym_wrapper]
+원래 질량(수레, 막대): [10.472  5.019]
+에피소드 0: 질량 [9.026 3.636], 지연 0걸음, 버틴 걸음 1000
+에피소드 1: 질량 [12.938  4.6  ], 지연 2걸음, 버틴 걸음 16
+에피소드 2: 질량 [7.82  5.475], 지연 1걸음, 버틴 걸음 13
+에피소드 3: 질량 [11.756  5.036], 지연 0걸음, 버틴 걸음 1000
+에피소드 4: 질량 [8.55  6.083], 지연 2걸음, 버틴 걸음 12
+
+[b09_action_filter]
+이득     알파 | 시뮬: 오차, 토크 떨림 | 현실: 오차, 못 감, 토크 떨림
+( 40, 4) 1.0 |  4.41도, 0.173 |  6.23도,  0/20, 2.808
+( 40, 4) 0.5 |  4.53도, 0.178 |  6.90도,  0/20, 1.205
+( 40, 4) 0.3 |  4.77도, 0.189 |  8.60도,  2/20, 0.856
+(110, 8) 1.0 |  3.65도, 0.254 |  9.44도, 18/20, 5.511
+(110, 8) 0.5 |  3.87도, 0.285 | 13.19도, 19/20, 2.723
+(110, 8) 0.3 |  4.40도, 0.361 | 16.47도, 20/20, 1.769
+
+[b10_light_break]
+9장 그대로        : 컵 픽셀 밝기(V) 가운데값 140.0, 찾은 픽셀 3726 / 정답 3794, IoU 0.98
+절반 밝기         : 컵 픽셀 밝기(V) 가운데값  70.0, 찾은 픽셀 3544 / 정답 3794, IoU 0.93
+어두운 방         : 컵 픽셀 밝기(V) 가운데값  35.0, 찾은 픽셀 1276 / 정답 3794, IoU 0.33
+어둡고 누런 전등 + 잡음: 컵 픽셀 밝기(V) 가운데값  35.0, 찾은 픽셀 1271 / 정답 3794, IoU 0.33
+
+[b11_threshold_dr]
+밝기 문턱(채도 120) | 9장 장면 그대로 | 무작위화 40장 | 현실 역할 방
+                 5 |            0.99 |          0.76 |        0.78
+                10 |            0.99 |          0.76 |        0.77
+                20 |            0.99 |          0.73 |        0.63
+                40 |            0.98 |          0.66 |        0.31
+                60 |            0.96 |          0.56 |        0.10
+무작위화 40장에서 가장 좋은 문턱: 채도 160, 밝기 5 (IoU 0.79) → 현실 역할 방 IoU 0.77
+
+[b12_safety]
+감싸개 없이: 팔꿈치 각도 -3096.6 ~    0.0도, 가장 빠를 때  20.8rad/s, 가장 센 토크 8.0N·m
+안전감싸개: 팔꿈치 각도   -30.8 ~    0.0도, 가장 빠를 때   6.2rad/s, 가장 센 토크 4.0N·m
+  0.10초에 멈춤, 까닭: 너무 빠름
+방향을 고침 + 안전감싸개: 팔꿈치 각도     0.0 ~   21.9도, 가장 빠를 때   3.3rad/s, 가장 센 토크 4.0N·m
+  0.15초에 멈춤, 까닭: 너무 빠름
+방향을 고침 + 안전감싸개 + 천천히: 팔꿈치 각도     0.0 ~   66.8도, 가장 빠를 때   1.8rad/s, 가장 센 토크 4.0N·m
+  멈추지 않음, 4초 뒤 오차 [-0.47  0.67]도
+
+[b13_practice]
+방법                 | 이득         | 현실(평균 오차, 못 감) | 짐 0.3kg       | 짐 + 지연 30ms
+(가) 시뮬에서만        | kp=110, kd=8 |  9.42도, 39/40 | 10.59도, 36/40 | 17.41도, 38/40
+(나) 식별한 모델에서     | kp= 30, kd=3 |  6.15도,  0/40 |  7.46도,  0/40 |  9.01도,  9/40
+(다) 시뮬 + 무작위화    | kp= 40, kd=4 |  6.23도,  0/40 |  7.63도,  5/40 | 10.27도, 30/40
+(라) 식별 + 좁은 무작위화 | kp= 20, kd=3 |  6.48도,  0/40 |  7.82도,  0/40 |  8.68도,  1/40
+
+[b14_position_sysid_dry]
+## 계단 6개(10도·40도 × speed 20·50·80)
+지연 55ms(참 60), 가속 401도/초²(참 400), 남은 차이 0.05도
+  speed 20: 최고   27.7도/초(참   27.7)
+  speed 50: 최고   73.0도/초(참   73.0)
+  speed 80: 최고  124.8도/초(참  127.7)  ← 최고 빠르기에 닿은 계단 없음
+## speed 80으로 90도 계단 하나를 더해서
+지연 55ms(참 60), 가속 401도/초²(참 400), 남은 차이 0.05도
+  speed 20: 최고   27.7도/초(참   27.7)
+  speed 50: 최고   73.0도/초(참   73.0)
+  speed 80: 최고  127.8도/초(참  127.7)
+계단마다 남는 오차(도): +0.02 +0.01 +0.02 +0.04 +0.03 +0.06 +0.07
+새 계단(25도, speed 65) - 맞춘 모델: 차이 RMS 0.07도
+새 계단(25도, speed 65) - 24장 가짜 팔의 가정: 차이 RMS 6.09도
+
+[tiny]
+The mass of the hand of the 'reality' arm grows by one part in 10^12 from run to run, twelve runs for each seed of the noise.
+kp 110 kd 8 seed 0: mean error 8.527 to 9.670 deg, missed 3 or 4
+kp 110 kd 8 seed 1: mean error 8.991 to 9.960 deg, missed 3 or 4
+kp 40 kd 4 seed 0: mean error 6.221 to 6.221 deg, missed 0
+kp 40 kd 4 seed 1: mean error 6.220 to 6.220 deg, missed 0
+
+[same_arms]
+Both gain pairs on the same arms. The twenty arms are those of b06 (random seed 0, width 1); reality: ten seeds of the noise.
+kp 110 kd 8: one arm 3.65 deg, missed 0/4 | twenty arms 7.15 deg, missed 51/80 | reality 9.42 deg, missed 39/40
+kp 110 kd 8 delay 0: 5 arms, mean 4.26 deg, missed 1
+kp 110 kd 8 delay 1: 8 arms, mean 6.56 deg, missed 25
+kp 110 kd 8 delay 2: 7 arms, mean 9.88 deg, missed 25
+kp 40 kd 4: one arm 4.41 deg, missed 0/4 | twenty arms 5.61 deg, missed 5/80 | reality 6.23 deg, missed 0/40
+kp 40 kd 4 delay 0: 5 arms, mean 4.81 deg, missed 0
+kp 40 kd 4 delay 1: 8 arms, mean 5.21 deg, missed 1
+kp 40 kd 4 delay 2: 7 arms, mean 6.64 deg, missed 4
+
+[wrong_delay]
+The record of b04 against models without a delay: the true values of the 'reality' arm, and those that b04 finds for 0 ticks.
+true values without a delay: 3.43 deg left, the model runs 20 ms ahead of the record
+fitted values without a delay: 2.51 deg left, the model runs 10 ms ahead of the record
+
+[elbow]
+The elbow of the 'reality' arm over the four goals of 2 s each (noise seed 0), the curves of figures/ch20-sessions/two-gains.svg.
+kp 110 kd 8 goal 1: -3.08 deg from 60 at its end, swings 17.0 deg in the last half second
+kp 110 kd 8 goal 2: 0.51 deg from 40 at its end, swings 32.6 deg in the last half second
+kp 110 kd 8 goal 3: -7.16 deg from -45 at its end, swings 18.3 deg in the last half second
+kp 110 kd 8 goal 4: -13.37 deg from 30 at its end, swings 24.6 deg in the last half second
+kp 40 kd 4 goal 1: -0.50 deg from 60 at its end, swings 0.7 deg in the last half second
+kp 40 kd 4 goal 2: 0.07 deg from 40 at its end, swings 1.3 deg in the last half second
+kp 40 kd 4 goal 3: 0.09 deg from -45 at its end, swings 1.2 deg in the last half second
+kp 40 kd 4 goal 4: -0.89 deg from 30 at its end, swings 2.0 deg in the last half second
+
+[after_stop]
+The second case of b12, the elbow motor the wrong way round with the wrapper on, 4 s: what the arm does after its release.
+released_at 0.10 s
+elbow_at_release -10.1 deg
+elbow_farthest -30.8 deg
+fastest 6.16 rad/s
+shoulder_end -86.8 deg
+elbow_end -8.4 deg
+
+[hold_instead]
+The same start, but from the stop on the class's controller holds the arm where it was, with at most half of the motors' force.
+reversed_elbow_at_stop -10.1 deg
+reversed_elbow_end -1816.6 deg
+correct_elbow_at_stop 13.3 deg
+correct_elbow_end 14.9 deg
