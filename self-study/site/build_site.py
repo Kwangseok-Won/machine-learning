@@ -292,6 +292,10 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         'class="lang-python"', '<pre class="code"', '<span class="ln">',
     )):
         script += f'\n<script defer src="{root}editor.js"></script>'
+    elif "<table" in text and 'src="../editor.js"' not in text and page.get("ui") != "bar":
+        # The editor already bundles this helper. Table-only pages do not need CodeMirror.
+        helper = (HERE / "ui" / "tables.js").read_text(encoding="utf-8").strip()
+        script += f"\n<script>(() => {{\n{helper}\n}})()</script>"
     if doc:
         title, head, body_attrs, lang = doc["title"], doc["head"], doc["body_attrs"], doc["lang"]
     else:

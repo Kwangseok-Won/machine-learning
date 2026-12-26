@@ -228,7 +228,7 @@ function getJson(u) {
     // back to the original view
     await click(S + ' .cm-edit');
     await sleep(300);
-    const back = await ev(`({ pre: !document.querySelector(${JSON.stringify(S + ' pre')}).hidden, pane: document.querySelector(${JSON.stringify(S + ' .cm-pane')}).hidden })`);
+    const back = await ev(`({ pre: !document.querySelector(${JSON.stringify(S + ' pre')}).hidden, pane: !!document.querySelector(${JSON.stringify(S + ' .cm-pane [aria-readonly=true]')}) })`);
     ok(back && back.pre && back.pane, `${tag}: 원본 보기 shows the original again`);
     // dark theme: the editor follows the page
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });

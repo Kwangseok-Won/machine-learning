@@ -215,3 +215,94 @@
     @apply tw:rounded-lg;
   }
 }
+
+/* Reference tables inside narrow columns, including closed lessons when
+ * opened. Some reference pages set a desktop min-width inline on the table. */
+:root:root:not([data-ui="bar"]) {
+  table[data-study-compact] {
+    width: 100%;
+    min-width: 0 !important;
+  }
+  table[data-study-compact] :is(td, th, code) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  table[data-study-compact] :is(td, th) {
+    padding-inline: 0.5em;
+  }
+
+  table[data-study-rows],
+  table[data-study-rows] > :is(caption, tbody) {
+    display: block;
+  }
+  table[data-study-rows] > colgroup {
+    display: none;
+  }
+  /* The real headings remain available to screen readers. */
+  table[data-study-rows] > thead {
+    @apply tw:sr-only;
+  }
+  table[data-study-rows] > tbody > tr:not([hidden]) {
+    display: block;
+    margin-block: 0.65em;
+    border: 1px solid var(--snav-rule);
+    border-radius: 0.5em;
+  }
+  table[data-study-rows] [data-study-label] {
+    display: flow-root;
+    width: auto;
+    padding: 0.45em 0.6em 0.45em 34%;
+    word-break: keep-all;
+    text-align: left;
+    border: 0;
+  }
+  table[data-study-rows] [data-study-label] + [data-study-label] {
+    border-top: 1px solid var(--snav-rule);
+  }
+  /* Floats let the longer of a multiline heading and its value set the
+   * height. No wrappers are needed around links, formulas or inline code. */
+  table[data-study-rows] [data-study-label]::before {
+    content: attr(data-study-label) / "";
+    float: left;
+    width: 45%;
+    margin-left: -50%;
+    font-size: 0.93em;
+    font-weight: 600;
+  }
+  table[data-study-rows] [data-study-label=""] {
+    padding-inline: 0.6em;
+  }
+  table[data-study-rows] [data-study-label=""]::before {
+    content: none;
+  }
+
+  /* The course index has seven mostly short fields per session. Keep
+   * session and topic together, followed by metadata and the two links. */
+  table.sessions[data-study-rows] > tbody > tr:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  table.sessions[data-study-rows] [data-study-label] {
+    grid-column: span 2;
+    padding: 0.35em 0.5em;
+  }
+  table.sessions[data-study-rows] [data-study-label]::before {
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0;
+    color: var(--snav-muted);
+  }
+  table.sessions[data-study-rows] td:first-child {
+    grid-column: span 1;
+  }
+  table.sessions[data-study-rows] td:nth-child(2) {
+    grid-column: span 5;
+    border: 0;
+  }
+  table.sessions[data-study-rows] td:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}

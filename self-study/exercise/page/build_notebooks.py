@@ -61,7 +61,7 @@ PYODIDE = {"url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "version": 
 # first run; NumPy 2.9 MB, pandas 4.7 MB and Matplotlib 9.9 MB more where a notebook imports them.
 FIRST_LOAD = "약 9MB"
 MORE_LOAD = "3~18MB"
-EDITOR = "../editor.js"  # the site's code editor (Codex's CodeMirror bundle), loaded on the first 「고치기」
+EDITOR = "../editor.js"
 # Run by hand with Playwright's builds, cell by cell against the Chromium run (STATE.md, "검사 (ex:check)").
 OTHER_ENGINES = ("Firefox 155와 WebKit 26.6(Safari가 쓰는 엔진의 리눅스판)에서도 2026-12-22에 오래 걸리는 9월 22일의 노트북을 뺀 "
                  "46개를 끝까지 돌려 보았습니다. 실행할 때마다 바뀌는 값 말고는 셀마다 Chromium에서와 같은 결과가 나왔습니다. "
@@ -1101,9 +1101,10 @@ def document(title: str, toc: list, main_html: str, runner: bool, search: str) -
     title_tag = f"<title>{esc(title)}</title>"
     html_text = html_text.replace(title_tag, title_tag + f'\n<meta name="claude:search" content="{att(search)}">', 1)
     if runner:
-        cfg = {"pyodide": PYODIDE["url"], "editor": EDITOR, "files": RUNNER_FILES, "why": WHY_KO}
+        cfg = {"pyodide": PYODIDE["url"], "files": RUNNER_FILES, "why": WHY_KO}
         cfg["examples"] = {cell: code for cell, code in EXAMPLES.items() if f'id="{cell}"' in main_html}
-        blob = (f'<script type="application/json" id="nb-config">{json_script(cfg)}</script>\n'
+        blob = (f'<script defer src="{EDITOR}"></script>\n'
+                f'<script type="application/json" id="nb-config">{json_script(cfg)}</script>\n'
                 f'<script type="text/plain" id="nb-worker">{script_text(read_source("worker.js"))}</script>\n'
                 f'<script type="text/plain" id="nb-kernel">{script_text(read_source("kernel.py"))}</script>\n'
                 f'<script>{script_text(read_source("pure.js"))}\n{script_text(read_source("runner.js"))}</script>\n')
@@ -1382,10 +1383,10 @@ def check(d: Data, pages: dict, pictures: dict) -> None:
                 PROBLEMS.add(f"{fname}: e-mail address {m.group(0)}")
         if G.INVITE.search(text):
             PROBLEMS.add(f"{fname}: chat invitation")
-        # site/build_site.py adds the editor at load to a page with one of these; this page loads it on 「고치기」.
+        # Cells use the notebook runner. Do not add a second editor script or the chapter runner.
         for bad in ("<pre data-lang=", "data-code-src", '<figure class="code">', '<pre class="src'):
             if bad in text:
-                PROBLEMS.add(f"{fname}: contains {bad!r}, which would make the site attach its editor at load")
+                PROBLEMS.add(f"{fname}: contains {bad!r}, which would load the chapter editor a second time")
     names = [p.name for ps in pictures.values() for p in ps]
     if len(names) != len(set(names)):
         PROBLEMS.add("picture names repeat")

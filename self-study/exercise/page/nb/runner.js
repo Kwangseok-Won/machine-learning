@@ -4,7 +4,7 @@
 // a new interpreter (a new worker), as in Jupyter: modules, plot styles and settings of the last run are gone. The cell
 // tools (실행, 고치기, 원래대로, the answers for input()) and the live output area are made here when a notebook is
 // prepared, so the page itself carries none of them. 「고치기」 turns a cell into a text box; the site's code editor
-// (../editor.js) is loaded on the first 「고치기」 and attaches to that box, and without it the plain box stays.
+// (../editor.js) shows code on load and attaches to the box. The native controls also work without the editor.
 // Uses NBPure (nb/pure.js).
 (function () {
   'use strict';
@@ -60,7 +60,6 @@
   var readyWaiters = [];
   var startWaiter = null;
   var stopFlag = false;
-  var editorState = 'none';
 
   function sections() { return [].slice.call(document.querySelectorAll('section.nb')); }
   function cellsOf(sec) { return [].slice.call(sec.querySelectorAll('.cell.code')); }
@@ -509,16 +508,6 @@
   }
 
   // ---- changing a cell
-  function loadEditor() {
-    if (editorState !== 'none' || !cfg.editor) return;
-    editorState = 'loading';
-    var s = document.createElement('script');
-    s.src = cfg.editor;
-    s.onload = function () { editorState = 'done'; };
-    s.onerror = function () { editorState = 'failed'; s.remove(); };
-    document.head.appendChild(s);
-  }
-
   function edit(cell, example) {
     var box = editBox(cell);
     if (!box) {
@@ -541,7 +530,8 @@
       pre.hidden = true;
     }
     if (!example && !box.hidden) box.focus();
-    loadEditor();
+    var content = cell.querySelector('.cm-pane .cm-content[contenteditable="true"]');
+    if (!example && content) content.focus();
   }
 
   // Back to the cell as the learner left it: the coloured code again, the first answers, no live output. The box goes
