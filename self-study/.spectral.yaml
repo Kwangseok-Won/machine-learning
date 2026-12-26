@@ -1,0 +1,25 @@
+extends: ["spectral:oas"]
+rules:
+  # The API is local to the application and has no public support address.
+  info-contact: off
+  operation-description: error
+  operation-operationId: error
+  study-partial-update:
+    description: Partial updates require at least one field.
+    severity: error
+    resolved: false
+    given: $.components.schemas.StudyPatch
+    then:
+      - field: minProperties
+        function: defined
+      - field: minProperties
+        function: enumeration
+        functionOptions:
+          values: [1]
+  study-error-media-type:
+    description: Document failures using RFC 9457 problem details.
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^[45]/))]"
+    then:
+      field: content.application/problem+json
+      function: truthy

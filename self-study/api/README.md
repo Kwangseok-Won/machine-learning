@@ -49,6 +49,8 @@ uv run --locked uvicorn main:app --host 127.0.0.1 --port 8000
 `key`는 영문자, 숫자, `-`, `_`로 이루어진 1자부터 128자까지의 페이지 ID입니다.
 `PATCH`의 JSON 본문에는 아래 필드 중 하나 이상을 넣습니다. `null`과 목록에 없는
 필드는 받을 수 없습니다. 응답에는 `key`와 변경 시각 `updated_at`(UTC)이 함께 옵니다.
+변경 시각의 끝에는 UTC를 뜻하는 `Z`가 붙습니다. 보내지 않은 필드는 이전 값을
+유지합니다. 처음 만드는 기록에만 표의 처음 값을 적용합니다.
 
 | 필드 | 값 | 처음 값 |
 | --- | --- | --- |
@@ -58,9 +60,33 @@ uv run --locked uvicorn main:app --host 127.0.0.1 --port 8000
 | `note` | 메모 5,000자 이내 | `""` |
 | `anchor` | 페이지 안의 위치 512자 이내 | `""` |
 
+JSON의 `42`와 `42.0`은 모두 정수 42로 받습니다. `"42"`, `true`, `42.5`를
+`progress`로 보내면 상태 코드 422를 돌려줍니다.
+
+## 오류와 API 명세
+
+오류 응답은 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)에 따라
+`application/problem+json`을 사용합니다. `type`은 `about:blank`이고
+`status`는 HTTP 상태 코드입니다. `title`과 `detail`에는 오류를 설명합니다.
+응답에 입력한 메모나 페이지 ID, 서버의 예외 내용을 넣지 않습니다.
+
+0.2.0부터 `PATCH`와 `DELETE`의 422 응답에서 `detail`은 문자열입니다.
+기존 클라이언트가 `detail`의 배열 항목을 읽는다면 `status`로 분기하고
+`detail`을 일반 텍스트로 처리합니다. `PATCH`에 빈 객체를 보내면 이전과 같이
+422를 반환합니다. 명세에도 이 제약을 `minProperties: 1`로 명시했습니다.
+
+OpenAPI 3.1 명세는 [openapi.json](openapi.json)에 있습니다. API를 고치면
+아래 명령으로 다시 만든 뒤 웹 앱의 타입과 검증 코드도 갱신합니다. 데이터베이스를
+열거나 서버를 띄울 필요가 없습니다.
+
+```sh
+uv run --locked python export_openapi.py
+```
+
 ## 검사
 
 ```sh
+uv run --locked python export_openapi.py --check
 uv run --locked pytest -q
 uv run --locked ruff check .
 uv run --locked ruff format --check .
@@ -68,3 +94,6 @@ uv run --locked ruff format --check .
 
 검사는 임시 데이터베이스에서 스키마 변경과 복구, 서버 재시작 후 조회, 쿠키별 분리,
 동시 수정, 입력 범위와 삭제를 확인합니다.
+Schemathesis와 Hypothesis가 명세에서 입력 예제를 최대 12개 만들어 저장, 조회,
+삭제와 응답 형식을 확인합니다. FastAPI의 TestClient로 같은 프로세스 안에서만
+실행합니다.

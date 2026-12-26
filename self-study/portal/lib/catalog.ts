@@ -18,26 +18,36 @@ type Plan = {
   summaries: { key: string; new: string }[]
 }
 
-function read<T>(name: string): T {
-  return JSON.parse(readFileSync(resolve(process.cwd(), "..", name), "utf8"))
+type Example = {
+  language: string
+  code: string
+  source?: { rewrites?: string[] }
 }
 
-// Use only the pages enabled in the public build. No source paths reach the browser.
+// Keep the six paths literal for Next.js file tracing. Only public entries
+// from these indexes may reach the browser.
 export function loadCatalog() {
-  const plan = read<Plan>("site/public.json")
-  const { pages } = read<{ pages: Page[] }>("site/pages.json")
-  const anchors = read<ByKey<{ anchors: Section[] }>>("site/anchors.json")
-  const { decks } = read<{ decks: Deck[] }>("site/out/decks/search.json")
-  const figures = read<ByKey<ByKey<{ title: string }>>>("decks/figures.json")
-  const examples = read<
-    ByKey<
-      ByKey<{
-        language: string
-        code: string
-        source?: { rewrites?: string[] }
-      }>
-    >
-  >("decks/examples.json")
+  const plan: Plan = JSON.parse(
+    readFileSync(resolve(process.cwd(), "../site/public.json"), "utf8")
+  )
+  const { pages }: { pages: Page[] } = JSON.parse(
+    readFileSync(resolve(process.cwd(), "../site/pages.json"), "utf8")
+  )
+  const anchors: ByKey<{ anchors: Section[] }> = JSON.parse(
+    readFileSync(resolve(process.cwd(), "../site/anchors.json"), "utf8")
+  )
+  const { decks }: { decks: Deck[] } = JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), "../site/out/decks/search.json"),
+      "utf8"
+    )
+  )
+  const figures: ByKey<ByKey<{ title: string }>> = JSON.parse(
+    readFileSync(resolve(process.cwd(), "../decks/figures.json"), "utf8")
+  )
+  const examples: ByKey<ByKey<Example>> = JSON.parse(
+    readFileSync(resolve(process.cwd(), "../decks/examples.json"), "utf8")
+  )
   const lessons: Lesson[] = []
   const activities: Activity[] = []
   const rows: Array<Hit & { text: string; rank: number }> = []

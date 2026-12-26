@@ -1,5 +1,6 @@
 import "pretendard/dist/web/variable/pretendardvariable.css"
 import "./styles.css"
+import { StudyProvider } from "../components/study_provider"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <StudyProvider>{children}</StudyProvider>
+      </body>
     </html>
   )
 }
