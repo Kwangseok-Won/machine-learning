@@ -65,6 +65,39 @@ test("native names and keywords coexist with Python module members", () => {
   )
 })
 
+test("Python reads the current snapshot and replaces only the final identifier", () => {
+  let names = null
+  const runtime = editorCompletions("python", () => names)
+  const options = (text) => typed(text, runtime, python())
+  assert.ok(options("np.ar").has("array"))
+  names = {
+    "": {
+      np: "variable",
+      solve_path: "function",
+      trig: "namespace",
+      axis: "variable",
+    },
+    np: { append: "method" },
+    trig: { isclose: "function" },
+    axis: { arm: "property" },
+    "axis.arm": { rotate: "method", 각도: "property" },
+  }
+  assert.ok(options("np.ap").has("append"))
+  assert.ok(!options("np.ar").has("array"))
+  assert.ok(options("solve_pa").has("solve_path"))
+  assert.ok(options("trig.isc").has("isclose"))
+  assert.ok(options("a = axis.arm.").has("rotate"))
+  assert.ok(options("print(axis.arm.각").has("각도"))
+  assert.ok(!options("get().trig.isc").has("isclose"))
+  assert.ok(!options("other.trig.isc").has("isclose"))
+  assert.ok(!options("trig.solve_pa").has("solve_path"))
+  assert.ok(!options("# trig.isc").has("isclose"))
+  assert.ok(!options("'axis.arm.ro").has("rotate"))
+  names = null
+  assert.ok(!options("trig.isc").has("isclose"))
+  assert.ok(options("np.ar").has("array"))
+})
+
 test("source identifiers and language-specific words supplement other modes", () => {
   const bash = [editorCompletions("bash"), StreamLanguage.define(shell)]
   assert.ok(typed("ros", ...bash).has("ros2"))

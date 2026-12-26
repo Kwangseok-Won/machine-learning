@@ -240,12 +240,18 @@ export function addPractice(source, tools, value, reset, button, context) {
   const update = () => {
     if (!job) run.textContent = label()
   }
+  function publishNames(names) {
+    source.dispatchEvent(
+      new CustomEvent("study-python-names", { bubbles: true, detail: names })
+    )
+  }
   function report(message, data, done) {
     result.hidden = false
     status.textContent = message
     clear.hidden = !done
     if (done) {
       job = null
+      if (data?.names) publishNames(data.names)
       run.textContent = label()
       run.removeAttribute("aria-busy")
     }
@@ -276,6 +282,7 @@ export function addPractice(source, tools, value, reset, button, context) {
       )
       return
     }
+    publishNames(null)
     run.textContent = "실행 중지"
     run.setAttribute("aria-busy", "true")
     report("실행 준비 중입니다.")
@@ -316,6 +323,7 @@ export function addPractice(source, tools, value, reset, button, context) {
   clear.addEventListener("click", hide)
   reset.addEventListener("click", () => {
     job?.stop()
+    publishNames(null)
     hide()
     input.value = context.stdin ?? ""
     setup.checked = true

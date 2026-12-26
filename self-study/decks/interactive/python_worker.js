@@ -1,4 +1,5 @@
 import harness from "./practice.py"
+import runtimeNames from "./runtime_names.py"
 
 // prepare.py points this worker at the same verified assets as the chapter 3 runner.
 // The public static site has no Python wheels, so it uses the matching CDN release.
@@ -13,6 +14,7 @@ self.onmessage = async ({ data }) => {
       postMessage({ state: "loading" })
       importScripts(indexURL + "pyodide.js")
       python = await self.loadPyodide({ indexURL, fullStdLib: false })
+      python.runPython(runtimeNames)
       python.runPython(harness)
     }
     python.globals.set("_task", JSON.stringify(data))
@@ -26,7 +28,7 @@ self.onmessage = async ({ data }) => {
     }
     postMessage({ state: "running" })
     const result = JSON.parse(
-      await python.runPythonAsync("await run_example(_task)")
+      await python.runPythonAsync("await run_example(_task, runtime_names)")
     )
     python.globals.delete("_task")
     postMessage({ state: "result", result })

@@ -1103,10 +1103,11 @@ def document(title: str, toc: list, main_html: str, runner: bool, search: str) -
     if runner:
         cfg = {"pyodide": PYODIDE["url"], "files": RUNNER_FILES, "why": WHY_KO}
         cfg["examples"] = {cell: code for cell, code in EXAMPLES.items() if f'id="{cell}"' in main_html}
+        names = (SP / "decks/interactive/runtime_names.py").read_text(encoding="utf-8")
         blob = (f'<script defer src="{EDITOR}"></script>\n'
                 f'<script type="application/json" id="nb-config">{json_script(cfg)}</script>\n'
                 f'<script type="text/plain" id="nb-worker">{script_text(read_source("worker.js"))}</script>\n'
-                f'<script type="text/plain" id="nb-kernel">{script_text(read_source("kernel.py"))}</script>\n'
+                f'<script type="text/plain" id="nb-kernel">{script_text(read_source("kernel.py"))}\n{script_text(names)}</script>\n'
                 f'<script>{script_text(read_source("pure.js"))}\n{script_text(read_source("runner.js"))}</script>\n')
         html_text = html_text.replace("</body>", blob + "</body>", 1)
     return html_text

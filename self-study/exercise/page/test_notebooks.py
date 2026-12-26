@@ -265,7 +265,9 @@ for key, fname, *_ in B.PAGES:
     cfg = json.loads(re.search(r'<script type="application/json" id="nb-config">(.*?)</script>', page, re.DOTALL).group(1))
     check(cfg["pyodide"] == B.PYODIDE["url"] and re.fullmatch(r"https://cdn\.jsdelivr\.net/pyodide/v[\d.]+/full/",
                                                                cfg["pyodide"]), f"{fname}: Pyodide url")
-    check(cfg["editor"] == "../editor.js", f"{fname}: editor path")
+    check(page.count('<script defer src="../editor.js"></script>') == 1, f"{fname}: shared editor script")
+    names = (B.SP / "decks/interactive/runtime_names.py").read_text(encoding="utf-8")
+    check(f'{SOURCES["kernel.py"]}\n{names}</script>' in page, f"{fname}: completion helper in kernel")
     check(all(re.fullmatch(r"(docs|src)/[\w./-]+", p) and ".env" not in p and "owm_test" not in p for p in cfg["files"]),
           f"{fname}: runner file paths")
     for p, b64 in cfg["files"].items():

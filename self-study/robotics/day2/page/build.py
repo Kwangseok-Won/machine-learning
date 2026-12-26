@@ -440,6 +440,11 @@ def main():
         if "</script" in text.lower():
             sys.exit(f"build.py: {rel} contains </script")
         blocks.append(f'<script type="text/plain" data-helper-src="{rel}">\n{text}\n</script>')
+    if mode == "runner":
+        names = read(HERE.parents[2] / "decks" / "interactive" / "runtime_names.py")
+        if "</script" in names.lower():
+            sys.exit("build.py: runtime_names.py contains </script")
+        blocks.append(f'<script type="text/plain" id="runtime-names">\n{names}</script>')
     if mode == "web":                                   # the reason an example has no 실행 button; no buttons here
         for item in code.values():
             item.pop("blocker", None)
