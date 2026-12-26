@@ -41,7 +41,7 @@ async function openModel(key, version) {
   await tools.evaluate((element) => {
     for (let node = element; node; node = node.parentElement)
       if (node.tagName === "DETAILS") node.open = true
-    element.scrollIntoView({ block: "center" })
+    element.scrollIntoView({ behavior: "instant", block: "center" })
   })
   await pane.locator('.cm-content[aria-readonly="true"]').waitFor()
   await tools.locator(".cm-edit").click()
@@ -96,7 +96,13 @@ try {
   await replace('<mujoco><worldbody><geom type="sp')
   await page.locator(".mjcf-status[data-state=error]").waitFor()
   await editor.press("Escape")
-  await tools.locator(".mjcf-complete").tap()
+  // Stop smooth scrolling after the resize so the touch and the synthesized
+  // click both land on the button.
+  const complete = tools.locator(".mjcf-complete")
+  await complete.evaluate((e) =>
+    e.scrollIntoView({ behavior: "instant", block: "center" })
+  )
+  await complete.tap()
   const sphere = page
     .locator(".cm-tooltip-autocomplete .cm-completionLabel")
     .filter({ hasText: "sphere" })
