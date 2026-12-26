@@ -263,11 +263,22 @@ dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
 .rm .where{font-size:13px;color:var(--ink-2)}
 .rm .math{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:8px 0;padding-block:2px}
 .rm .tbl{overflow-x:auto;max-width:100%;margin:12px 0 16px}
-.rm .tbl.wide{margin-bottom:0}
-.rm .tbl-hint{display:none;font-size:13px;color:var(--ink-2);text-align:right;margin:4px 0 16px;max-width:none}
-.rm .tbl.wide+.tbl-hint{display:block}
 .rm .tbl table{min-width:100%;border-collapse:collapse;font-size:14.5px}
 .rm td.n,.rm th.n{text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
+.rm .tbl-label{display:none}
+@media (max-width:640px){
+  .rm .tbl :is(th,td){padding:6px}
+}
+/* Each row becomes a labelled group only if the table does not fit. Keep the real column headings accessible. */
+.rm .tbl.stacked table,.rm .tbl.stacked tbody,.rm .tbl.stacked tbody tr{display:block}
+.rm .tbl.stacked thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rm .tbl.stacked tbody tr{border:1px solid var(--rule);border-radius:8px}
+.rm .tbl.stacked tr+tr{margin-top:10px}
+.rm .tbl.stacked td{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding:5px 10px;border:0}
+.rm .tbl.stacked td:first-child{background:var(--accent-soft);border-radius:7px 7px 0 0;font-weight:600}
+.rm .tbl.stacked td+td{border-top:1px solid var(--rule)}
+.rm .tbl.stacked td>span{flex:2 1 60%;max-width:100%}
+.rm .tbl.stacked td>.tbl-label{display:block;flex:1 1 32%;text-align:left;font-weight:600;color:var(--ink-2)}
 .rm li>ul,.rm li>ol{margin:4px 0}
 .rm li a[href^="http"],.rm p a[href^="http"]{overflow-wrap:anywhere}
 /* a formula with its unit or particle: goes to the next line as one piece, and wraps inside only where it is wider than
@@ -2483,23 +2494,71 @@ print(round(speed * curvature, 3))</code></pre>
   </main>
 </div>
 <script>
-/* What an adapted lesson needs from the page it stands on: a hint under figures and tables wider than the screen, and
-   folds that open when a link leads into them. page.js of this kit calls the parts; a chapter page that takes lessons in
+/* What an adapted lesson needs from the page it stands on: tables that fit, a hint under wide figures, and folds
+   that open when a link leads into them. page.js of this kit calls the parts; a chapter page that takes lessons in
    (more/<key>.md) calls lessonTools.start(). */
 const lessonTools = (function () {
   'use strict';
 
-  /* A figure or a table wider than its box scrolls inside it: say so, and let the keyboard reach it. */
+  /* Keep the original headers for assistive technology. The visible copy may include a typeset formula. */
+  function copyHeading(label) {
+    const cell = label.parentElement;
+    const head = cell.closest('table').tHead.rows[0].cells[cell.cellIndex];
+    label.replaceChildren(...Array.from(head.childNodes, (node) => node.cloneNode(true)));
+  }
+
+  function labelRows(table) {
+    if (table.querySelector('.tbl-label')) return;
+    // Explicit roles retain the table structure when the narrow layout changes CSS display.
+    table.setAttribute('role', 'table');
+    for (const group of [table.tHead, ...table.tBodies]) {
+      group.setAttribute('role', 'rowgroup');
+      for (const row of group.rows) {
+        row.setAttribute('role', 'row');
+        for (const cell of row.cells) {
+          const header = cell.tagName === 'TH';
+          cell.setAttribute('role', header ? 'columnheader' : 'cell');
+          if (header) continue;
+          const label = document.createElement('span');
+          label.className = 'tbl-label tex2jax_ignore';
+          label.setAttribute('aria-hidden', 'true');
+          const value = document.createElement('span');
+          value.append(...cell.childNodes);
+          cell.append(label, value);
+          copyHeading(label);
+        }
+      }
+    }
+  }
+
+  /* Measure the natural table widths together. Short tables, including numeric comparisons, stay side by side. */
+  const widths = new WeakMap();
+  function fitTables(changedText = false) {
+    const boxes = [...document.querySelectorAll('.rm .tbl')].filter((box) => {
+      const width = box.clientWidth;
+      if (!changedText && widths.get(box) === width) return false;
+      widths.set(box, width);
+      return width > 0;
+    });
+    for (const box of boxes) box.classList.remove('stacked');
+    const wide = boxes.filter((box) => box.clientWidth && box.scrollWidth > box.clientWidth + 1);
+    for (const box of wide) {
+      labelRows(box.querySelector('table'));
+      box.classList.add('stacked');
+    }
+  }
+
+  /* A figure wider than its box scrolls inside it: say so, and let the keyboard reach it. */
   function fitWide() {
-    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
-      const [marked, name, words] = box.matches('.tbl') ? [box, 'tbl-hint', '표를 옆으로 밀면 나머지가 보입니다.'] : [box.closest('figure'), 'lf-hint', '그림을 옆으로 밀면 나머지가 보입니다.'];
+    fitTables();
+    for (const box of document.querySelectorAll('figure.lf .lf-scroll')) {
       const wide = box.scrollWidth > box.clientWidth + 1;
-      if (wide && !box.nextElementSibling?.classList.contains(name)) {
+      if (wide && !box.nextElementSibling?.classList.contains('lf-hint')) {
         const hint = document.createElement('p');
-        hint.className = name; hint.textContent = words;
+        hint.className = 'lf-hint'; hint.textContent = '그림을 옆으로 밀면 나머지가 보입니다.';
         box.after(hint);
       }
-      marked.classList.toggle('wide', wide);
+      box.closest('figure').classList.toggle('wide', wide);
       if (wide) box.tabIndex = 0; else box.removeAttribute('tabindex');
     }
   }
@@ -2515,8 +2574,13 @@ const lessonTools = (function () {
   /* Calls `then` when the formulas are set; gives up after about 10 s if the formula library never loads. */
   function afterFormulas(then) {
     let tries = 0;
+    document.fonts.ready.then(() => fitTables(true));
     const look = () => {
-      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(then);
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => {
+        document.querySelectorAll('.rm .tbl-label').forEach(copyHeading);
+        fitTables(true);
+        then();
+      });
       else if (++tries < 50) setTimeout(look, 200);
     };
     look();
