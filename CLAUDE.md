@@ -131,6 +131,7 @@ node test_lab.js         # last line ALL CHECKS PASSED
 ### The local study app (`portal/`, `api/`, `app_tools/`)
 
 - See `self-study/README.md` for the commands. From `self-study/`, install with `pnpm install --frozen-lockfile`, prepare the public course with `python -B app_tools/prepare.py`, then run `pnpm portal:dev`. Production uses `pnpm portal:build` and `pnpm portal:start`. Only the API subproject uses uv for these commands.
+- After changing study API models run `pnpm api:generate` and `pnpm api:lint` in `self-study/`. Commit the OpenAPI snapshot and generated Zod validators together. The API and supply chain checks are described in `self-study/README.md`.
 - Keep generated course files, the download cache and the SQLite database out of git. Rebuild the existing course first when changing lessons, then repeat the app preparation. The static site still builds independently.
 
 ### The site "로봇 수업 자습서" (`site/`)

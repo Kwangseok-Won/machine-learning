@@ -1,3 +1,6 @@
+import type { z } from "zod"
+import type { zEntry, zStudyPatch } from "./generated/zod.gen"
+
 export type Lesson = {
   key: string
   title: string
@@ -10,16 +13,8 @@ export type Lesson = {
   examples?: number
 }
 
-export type Entry = {
-  key: string
-  progress: number
-  anchor: string
-  completed: boolean
-  bookmarked: boolean
-  note: string
-  updated_at: string
-}
-export type Change = Partial<Omit<Entry, "key" | "updated_at">>
+export type Entry = z.infer<typeof zEntry>
+export type Change = z.input<typeof zStudyPatch>
 export type Activity = {
   key: string
   page: number

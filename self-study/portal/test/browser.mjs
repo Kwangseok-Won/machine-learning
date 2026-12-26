@@ -40,6 +40,15 @@ async function saved(key, field, value) {
 }
 
 try {
+  const input = "x".repeat(5001)
+  const invalid = await context.request.patch("/api/study/ch1", {
+    data: { note: input },
+  })
+  assert.equal(invalid.status(), 422)
+  assert.match(invalid.headers()["content-type"], /^application\/problem\+json/)
+  assert.equal((await invalid.json()).status, 422)
+  assert.ok(!(await invalid.text()).includes(input))
+  console.log("Problem details through Next.js preserve privacy")
   await page.goto("/")
   await page.locator(".dial").waitFor()
   await fits()
@@ -85,6 +94,32 @@ try {
   console.log("Deep link, persistent notes and in-frame controls OK")
   await page.goto("/?view=notes")
   await page.getByText("feedback: 0.2").waitFor()
+  await page.goto("/?view=recent")
+  const table = page.getByRole("table", { name: "학습 기록" })
+  const search = page.getByLabel("학습 기록 검색")
+  const filter = page.getByLabel("학습 상태")
+  await table.locator("tbody a[href^='/read/ch1']").waitFor()
+  await table.locator("tbody a[href^='/read/ch2']").waitFor()
+  await page.locator(".chapter-chart a[aria-label^='1장 ']").waitFor()
+  await table.locator('th[data-field="progress"] button').click()
+  assert.notEqual(
+    await table.locator('th[data-field="progress"]').getAttribute("aria-sort"),
+    "none"
+  )
+  await search.fill("FEEDBACK: 0.2")
+  assert.equal(await table.locator("tbody tr").count(), 1)
+  await filter.selectOption("reading")
+  await page.getByRole("button", { name: "필터 초기화" }).click()
+  await filter.selectOption("completed")
+  assert.equal(await table.locator("tbody tr").count(), 1)
+  await table.locator("summary").click()
+  await table.getByText("feedback: 0.2").waitFor()
+  await page.setViewportSize({ width: 360, height: 780 })
+  await fits()
+  await page.setViewportSize({ width: 1360, height: 860 })
+  console.log(
+    "Study history sorting, status filters, notes and mobile layout OK"
+  )
   const other = await browser.newContext({ baseURL })
   assert.deepEqual(
     (await (await other.request.get("/api/study")).json()).entries,

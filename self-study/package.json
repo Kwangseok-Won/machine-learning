@@ -4,6 +4,8 @@
   "description": "Self-study workspace for the slide figures, CodeMirror, shared controls and Next.js study portal.",
   "scripts": {
     "build": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=!study-portal",
+    "api:generate": "uv run --directory api --locked python export_openapi.py && pnpm --filter study-portal api:generate",
+    "api:lint": "spectral lint --ruleset .spectral.yaml api/openapi.json",
     "portal:prepare": "python -B app_tools/prepare.py",
     "portal:build": "pnpm --filter study-portal build",
     "portal:dev": "node portal/serve.mjs dev",
@@ -14,6 +16,9 @@
   },
   "packageManager": "pnpm@12.26.0",
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@stoplight/spectral-cli": "6.17.1",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "turbo": "2.11.14"

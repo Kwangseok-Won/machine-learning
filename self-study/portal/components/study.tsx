@@ -1,70 +1,61 @@
 "use client"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Bookmark, CircleAlert, LoaderCircle } from "lucide-react"
 import type { Change, Entry, Lesson } from "../lib/model"
+import { getStudy, updateStudy, StudyError } from "../lib/study_api"
+
+const historyKey = ["study"] as const
+const empty: Entry[] = []
 
 export function useStudy() {
-  const [entries, setEntries] = useState<Entry[]>([])
-  const [ready, setReady] = useState(false)
-  const [error, setError] = useState("")
-  const [reload, setReload] = useState(0)
+  const client = useQueryClient()
+  const [writeError, setWriteError] = useState("")
   const writes = useRef(new Map<string, Promise<boolean>>())
+  const { data, isError, refetch } = useQuery({
+    queryKey: historyKey,
+    queryFn: ({ signal }) => getStudy(signal),
+    // Avoid replacing an in-progress edit with a stale snapshot.
+    refetchOnWindowFocus: () => writes.current.size === 0,
+  })
+  const ready = data !== undefined
+  const entries = data ?? empty
+  const { mutateAsync } = useMutation({
+    mutationFn: ({ key, change }: { key: string; change: Change }) =>
+      updateStudy(key, change),
+    onSuccess: async (entry) => {
+      await client.cancelQueries({ queryKey: historyKey })
+      client.setQueryData<Entry[]>(historyKey, (old = []) => [
+        entry,
+        ...old.filter((e) => e.key !== entry.key),
+      ])
+    },
+  })
   useEffect(() => {
-    const controller = new AbortController()
-    async function load() {
-      try {
-        const r = await fetch("/api/study", {
-          cache: "no-store",
-          signal: controller.signal,
-        })
-        if (!r.ok) throw Error()
-        const data = await r.json()
-        if (!controller.signal.aborted) {
-          setEntries(data.entries)
-          setError("")
-          setReady(true)
-        }
-      } catch {
-        if (!controller.signal.aborted)
-          setError(
-            "학습 기록을 불러오지 못했습니다. 읽기와 실습은 계속할 수 있습니다."
-          )
-      }
-    }
-    const timer = setTimeout(load, 0)
     function restore(event: PageTransitionEvent) {
-      if (event.persisted) void load()
+      if (event.persisted) void refetch()
     }
     window.addEventListener("pageshow", restore)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-      window.removeEventListener("pageshow", restore)
-    }
-  }, [reload])
+    return () => window.removeEventListener("pageshow", restore)
+  }, [refetch])
 
   const update = useCallback(
     (key: string, change: Change) => {
       if (!ready) return Promise.resolve(false)
       async function send() {
         try {
-          const r = await fetch("/api/study/" + encodeURIComponent(key), {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(change),
-            keepalive: true,
-          })
-          if (!r.ok) throw Error()
-          const entry: Entry = await r.json()
-          setEntries((old) => [entry, ...old.filter((e) => e.key !== key)])
+          await mutateAsync({ key, change })
           return true
-        } catch {
-          setError(
-            "학습 기록을 저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요."
+        } catch (error) {
+          setWriteError(
+            error instanceof StudyError && error.status === 422
+              ? "저장할 내용을 확인해 주세요. 노트는 5,000자까지 쓸 수 있습니다."
+              : "학습 기록을 저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요."
           )
           return false
         }
       }
+      // Serialize writes to the same lesson. Different lessons can save in parallel.
       const queue = writes.current
       const previous = queue.get(key)
       const write = previous ? previous.then(send) : send()
@@ -74,7 +65,7 @@ export function useStudy() {
       })
       return write
     },
-    [ready]
+    [ready, mutateAsync]
   )
   const records = useMemo(
     () => new Map(entries.map((e) => [e.key, e])),
@@ -84,9 +75,14 @@ export function useStudy() {
     entries,
     records,
     ready,
-    error,
     update,
-    retry: () => setReload((n) => n + 1),
+    error: isError
+      ? "학습 기록을 불러오지 못했습니다. 읽기와 실습은 계속할 수 있습니다."
+      : writeError,
+    retry: () => {
+      setWriteError("")
+      void refetch()
+    },
   }
 }
 

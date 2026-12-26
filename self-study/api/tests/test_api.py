@@ -12,21 +12,6 @@ from main import COOKIE, app
 from serve import migrate
 
 
-@pytest.fixture
-def database(tmp_path, monkeypatch):
-    path = tmp_path / "data" / "test.sqlite3"
-    monkeypatch.setenv("STUDY_DB_PATH", str(path))
-    monkeypatch.delenv("STUDY_COOKIE_SECURE", raising=False)
-    migrate()
-    return path
-
-
-@pytest.fixture
-def client(database):
-    with TestClient(app) as browser:
-        yield browser
-
-
 def test_migrations(database):
     config = Config(BASE_DIR / "alembic.ini")
     command.check(config)
@@ -65,6 +50,7 @@ def test_secure_cookie_and_invalid_token(client, monkeypatch):
 def test_defaults_partial_updates_order_and_reset(client):
     path = "/api/study/deck-basics_1"
     created = client.patch(path, json={"bookmarked": True}).json()
+    assert created["updated_at"].endswith("Z")
     timestamp = datetime.fromisoformat(created.pop("updated_at"))
     assert timestamp.utcoffset() == timedelta(0)
     assert created == {
@@ -147,6 +133,7 @@ def test_concurrent_partial_updates(client):
         {"updated_at": "tomorrow"},
         {"progress": -1},
         {"progress": 101},
+        {"progress": 1.5},
         {"progress": True},
         {"progress": "10"},
         {"completed": 1},
@@ -157,11 +144,64 @@ def test_concurrent_partial_updates(client):
     ],
 )
 def test_validation(client, patch):
-    assert client.patch("/api/study/ch1", json=patch).status_code == 422
+    response = client.patch("/api/study/ch1", json=patch)
+    assert_problem(response, 422)
     assert client.get("/api/study").json()["entries"] == []
+
+
+def test_json_integer(client):
+    response = client.patch("/api/study/ch1", json={"progress": 42.0})
+    assert response.status_code == 200
+    assert response.json()["progress"] == 42
+    assert isinstance(response.json()["progress"], int)
 
 
 @pytest.mark.parametrize("key", ["a" * 129, "page.html", "chapter 2", "%23anchor"])
 def test_invalid_key(client, key):
     response = client.patch(f"/api/study/{key}", json={"progress": 0})
-    assert response.status_code == 422
+    assert_problem(response, 422)
+
+
+def assert_problem(response, status):
+    assert response.status_code == status
+    assert response.headers["content-type"] == "application/problem+json"
+    assert "no-store" in response.headers["cache-control"]
+    problem = response.json()
+    assert set(problem) == {"type", "title", "status", "detail"}
+    assert problem["type"] == "about:blank"
+    assert problem["title"] and problem["detail"] and problem["status"] == status
+
+
+def test_errors_do_not_echo_input(client):
+    private = "never-return-this"
+    path = f"/api/study/{private}"
+    responses = [
+        client.patch(path, json={"note": private * 500}),
+        client.patch(path, json={private: "test"}),
+        client.patch(
+            path,
+            content='{"note": "never-return-this"',
+            headers={"Content-Type": "application/json"},
+        ),
+        client.delete(path + ".html"),
+    ]
+    for response in responses:
+        assert_problem(response, 422)
+        assert private not in response.text
+    missing = client.get(f"/api/{private}")
+    assert_problem(missing, 404)
+    assert private not in missing.text
+    wrong_method = client.post("/api/study")
+    assert_problem(wrong_method, 405)
+    assert "GET" in wrong_method.headers["allow"]
+
+
+def test_server_error_is_generic(database, monkeypatch):
+    def fail():
+        raise RuntimeError("never-return-this")
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        monkeypatch.setattr(app.state.db, "connect", fail)
+        response = client.get("/api/health")
+        assert_problem(response, 500)
+        assert "never-return-this" not in response.text

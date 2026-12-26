@@ -17,6 +17,7 @@ pnpm portal:start
 
 - 실행 명령이 `api/` 전용 환경에 패키지를 설치하고 Alembic으로 테이블을 만든 뒤 FastAPI와 Next.js를 시작합니다. 기본 포트는 각각 8000과 3000입니다. 기존 머신러닝 프로젝트의 Python 환경에는 설치하지 않습니다.
 - `/read/ch1#s2`처럼 단원 주소를 공유할 수 있습니다. 교재 상단에서 노트를 적고 **노트 저장**을 누릅니다. 마지막 읽은 위치와 학습 완료 표시는 따로 기록됩니다. 검색은 Ctrl+K 또는 ⌘+K로 엽니다.
+- **최근 학습**에서 자료명이나 노트를 검색하고 미완료, 완료, 북마크, 노트가 있는 자료를 골라 볼 수 있습니다. 표의 열 제목을 누르면 정렬 순서가 바뀝니다. 장별 그래프는 마지막으로 읽은 위치를 보여 줍니다. 완료 여부는 교재에서 직접 표시합니다.
 - **실습실**에서 3장 Python 예제를 편집하고 실행합니다. 3D 실습과 코드 예제를 고르면 원래 교안의 해당 쪽을 엽니다. 전체 화면이 필요하면 교재 오른쪽 위의 새 탭 단추를 씁니다. 코드는 브라우저 안에서 실행됩니다. 페이지 권한을 가지므로 확인한 코드만 실행하세요. 편집한 코드는 새로고침 전에 복사해 두세요.
 - 같은 브라우저의 쿠키로 학습 기록을 찾습니다. 계정이나 기기 간 동기화 기능은 없습니다. 개인 메모는 서버의 SQLite 파일에 평문으로 남습니다. 쿠키를 지우면 다시 연결할 수 없습니다. 기존 사다리 등 각 교재 안에서 관리하는 실습 기록은 계속 브라우저에 남습니다. [저장 위치와 초기화 방법](api/README.md)을 확인하세요.
 
@@ -32,6 +33,8 @@ pnpm portal:start
 pnpm test
 pnpm --filter study-portal check
 pnpm format:check
+pnpm api:lint
+uv run --directory api --locked python export_openapi.py --check
 python -B app_tools/test_prepare.py
 uv run --directory api --locked pytest -q
 ```
@@ -43,11 +46,19 @@ pnpm --filter study-portal exec playwright install chromium
 pnpm --filter study-portal test:browser
 ```
 
+## API와 자동 검사
+
+- API를 고치면 `self-study/`에서 `pnpm api:generate`를 실행합니다. FastAPI가 [명세](api/openapi.json)를 만들고 Hey API가 `portal/lib/generated/`에 Zod 검증 코드를 생성합니다. 화면의 TypeScript 타입은 이 코드에서 추론합니다. 메모 등 일부 필드만 바꾸는 요청에는 나머지 필드가 들어가지 않습니다. [API 문서](api/README.md)에 0.2.0의 오류 응답 변경을 적었습니다.
+- [Study app checks](../.github/workflows/study-quality.yml)가 PR에서 명세와 생성 코드의 일치 여부, Spectral 규칙, API 동작, 화면 빌드를 확인합니다. 기준 브랜치에 명세가 있으면 oasdiff로 호환성을 비교합니다. Schemathesis 검사는 임시 데이터베이스를 씁니다. 교재 사본 준비와 Chromium 검사는 GitHub Actions에서 직접 실행할 때 추가됩니다.
+- 앱과 API, 준비 도구를 바꾸는 PR은 제목을 Conventional Commits 형식으로 씁니다. 예를 들어 `feat(study): 학습 기록 검색 추가`입니다. 로컬에서는 `pnpm exec commitlint --last`로 마지막 커밋을 검사합니다. Git 훅을 설치하지 않습니다.
+- [의존성 검사](security/README.md)는 CycloneDX 목록을 만들고 형식을 검사합니다. OSV-Scanner는 매주 한 번 또는 수동 실행으로 공개 보안 권고를 확인합니다.
+
 ## 기술 선택과 운영 범위
 
 | 역할 | 적용한 기술과 선택 이유 |
 | --- | --- |
 | 화면과 검색 | Next.js App Router와 TypeScript를 사용합니다. 각 교재는 같은 출처의 프레임에서 엽니다. 교재마다 다른 수식, 미리 보기, 내비게이션과 실습 스크립트가 독립적으로 동작합니다. 검색은 서버가 공개 자료의 제목, 단원, 교안 본문과 코드 예제에서 찾습니다. |
+| 기록 화면 | TanStack Table로 정렬과 필터를 처리합니다. 그리드 엔진을 추가하지 않고 장별 읽은 위치는 CSS 막대로 표시합니다. TanStack Query가 학습 기록을 관리합니다. Query Devtools는 개발 모드에서만 표시합니다. 요청은 브라우저의 fetch로 보내고 페이지를 나갈 때도 저장하도록 keepalive를 사용합니다. |
 | 기록 | FastAPI, Pydantic, SQLAlchemy, SQLite와 Alembic으로 입력 검증과 저장, 스키마 변경을 한 곳에서 처리합니다. TypeScript에서 직접 쿼리하지 않아 Drizzle과 관련 Zod, ESLint 플러그인은 쓰지 않습니다. Uvicorn으로 직접 실행합니다. |
 | 실습 | React Three Fiber와 Three.js를 공유합니다. 로봇 모델은 WebGL을 쓸 수 없으면 정지 그림으로 표시합니다. MuJoCo가 수업의 물리 실습을 맡아 Rapier와 Babylon.js를 추가하지 않았습니다. 지구 좌표의 대규모 지형을 다루는 실습이 없어 Cesium도 제외했습니다. |
 | 코드와 교안 | CodeMirror는 기존 편집 기능을 맡습니다. Pyodide는 3장 실행판에서 NumPy와 Matplotlib 등을 브라우저로 불러옵니다. 교안은 기존 페이지 그림과 교정된 텍스트를 사용합니다. PDF 원본을 공개하거나 PDF.js로 다시 그릴 필요가 없습니다. |

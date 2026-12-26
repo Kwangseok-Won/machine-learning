@@ -44,6 +44,9 @@ const Arm = dynamic(() => import("./arm"), {
   ssr: false,
   loading: () => <div className="arm-poster" />,
 })
+const Records = dynamic(() => import("./records"), {
+  loading: () => <p role="status">학습 기록을 여는 중입니다.</p>,
+})
 type NavItem = [string, string, LucideIcon]
 const groups: { title: string; items: NavItem[] }[] = [
   {
@@ -327,6 +330,8 @@ function Collection({
         </a>
       </div>
     )
+  if (view === "recent")
+    return <Records chapters={chapters} items={items} study={study} />
   return (
     <>
       {filters.length > 0 && (
