@@ -1,0 +1,113 @@
+name: Study app checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &app
+      - '.github/workflows/study-quality.yml'
+      - 'self-study/api/**'
+      - 'self-study/app_tools/**'
+      - 'self-study/portal/**'
+      - 'self-study/*.json'
+      - 'self-study/*.yaml'
+      - 'self-study/commitlint.config.mjs'
+      - 'self-study/.prettier*'
+      - 'self-study/site/pages.json'
+      - 'self-study/site/anchors.json'
+      - 'self-study/site/public.json'
+      - 'self-study/site/out/decks/search.json'
+      - 'self-study/decks/examples.json'
+      - 'self-study/decks/figures.json'
+  push:
+    branches: [main]
+    paths: *app
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: self-study
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  TURBO_TELEMETRY_DISABLED: '1'
+  UV_PYTHON: '3.13'
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: self-study
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: self-study/package.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Check API schema, behavior and generated validators
+        run: |
+          uv run --directory api --locked ruff check .
+          uv run --directory api --locked ruff format --check .
+          uv run --directory api --locked pytest -q
+          uv run --directory api --locked python export_openapi.py --check
+          pnpm api:lint
+          pnpm --filter study-portal api:generate
+          git diff --exit-code -- portal/lib/generated
+          test -z "$(git ls-files --others --exclude-standard -- portal/lib/generated)"
+      - name: Check for breaking API changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git cat-file -e "$BASE^{commit}"
+          if ! git cat-file -e "$BASE:self-study/api/openapi.json" 2>/dev/null; then
+            echo "This PR introduces the first versioned API schema."
+            exit 0
+          fi
+          git show "$BASE:self-study/api/openapi.json" > "$RUNNER_TEMP/base.json"
+          curl -fsSL --retry 3 https://github.com/oasdiff/oasdiff/releases/download/v1.46.0/oasdiff_1.46.0_linux_amd64.tar.gz -o "$RUNNER_TEMP/oasdiff.tar.gz"
+          echo "f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9  $RUNNER_TEMP/oasdiff.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/oasdiff.tar.gz" -C "$RUNNER_TEMP" oasdiff
+          "$RUNNER_TEMP/oasdiff" breaking --allow-external-refs=false --fail-on ERR "$RUNNER_TEMP/base.json" api/openapi.json
+      - name: Check workspace and production build
+        run: |
+          pnpm format:check
+          pnpm test
+          pnpm --filter study-portal check
+          pnpm portal:build
+      - name: Check app PR titles
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! git diff --quiet "$BASE" HEAD -- api portal app_tools; then
+            printf '%s\n' "$TITLE" | pnpm exec commitlint
+          fi
+
+      # Browser checks fetch the large external course assets only on demand.
+      - name: Run course integration tests
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          uv run --no-project python -B app_tools/prepare.py
+          uv run --no-project python -B app_tools/test_prepare.py
+          pnpm --filter study-portal exec playwright install --with-deps chromium
+          export STUDY_DB_PATH="$RUNNER_TEMP/test.sqlite3"
+          pnpm portal:start &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/api/health
+          pnpm --filter study-portal test:browser
