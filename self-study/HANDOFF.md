@@ -1254,6 +1254,11 @@
 - `decks/interactive/editor.js`는 화면에 가까워진 예제와 노트북 셀에 읽기 전용 CodeMirror를 붙입니다. 교안의 인용 코드와 실습 준비 코드에도 구문 강조와 줄 번호가 보입니다. 원문과 수정본을 나누어 보관하고 줄 번호는 복사하거나 실행하는 코드에서 뺍니다.
 - `pnpm build` 뒤에 `python -B site/build_site.py`로 공통 스크립트를 쓰는 페이지도 다시 만듭니다. `node portal/test/published_layout.mjs`는 GitHub Pages에서 표와 코드 표시, 편집과 복원을 확인합니다. `COURSE_URL`에 끝에 슬래시가 붙은 로컬 사이트 주소를 주면 그곳을 검사합니다.
 
+## MuJoCo 모델 편집과 검사 (2026-12-26)
+
+- 4장 13차시, 로봇 기초 교안 44쪽, MuJoCo 교안 12쪽과 팀 장면의 CodeMirror에 MJCF 자동 완성과 오류 표시를 추가했습니다. 생략된 코드와 URDF, Xacro는 XML 편집 기능을 유지합니다.
+- [MJCF 검사 안내](mjcf/README.md)에 VS Code 워크스페이스와 버전 갱신 방법이 있습니다. 수업 실험실과 팀 프로젝트의 실행 버전에서 XSD를 선택합니다. GitHub Actions에서 XSD 검사와 MuJoCo 컴파일, 한 스텝 실행을 함께 확인합니다.
+
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
 - 학습자의 말(2026-12-08 07:05쯤): "중단됐던 모든 작업을 매 주 화요일 3:01 AM에 자동 재개".

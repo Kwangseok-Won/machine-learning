@@ -1,0 +1,51 @@
+name: Study MJCF models
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &models
+      - '.github/workflows/study-mjcf.yml'
+      - 'self-study/mjcf/**'
+      - 'self-study/mjcf.code-workspace'
+      - 'self-study/decks/examples.json'
+      - 'self-study/robotics/ch4/notes.md'
+      - 'self-study/robotics/en/**/*.py'
+      - 'self-study/robotics/lab/data/lessons.json'
+      - 'self-study/robotics/lab/data/scenes.json'
+      - 'self-study/robotics/team/repo/scenes/desk_v0.xml'
+      - 'self-study/robotics/team/repo/uv.lock'
+  push:
+    branches: [main]
+    paths: *models
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: self-study
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: self-study
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Verify official XSDs and generated editor rules
+        run: python -B mjcf/generate.py --check
+      - name: Validate and step classroom and lab models
+        run: |
+          version=$(python -B -c 'from mjcf.generate import versions; print(versions()["class"])')
+          uv run --no-project --python 3.12 --with lxml==6.1.1 --with "mujoco==$version" python -B mjcf/test_models.py
+          uv run --no-project --python 3.12 --with lxml==6.1.1 --with "mujoco==$version" python -B mjcf/check_models.py class
+      - name: Validate and step the desk scene with its SO-101
+        run: |
+          version=$(python -B -c 'from mjcf.generate import versions; print(versions()["team"])')
+          uv run --no-project --python 3.12 --with lxml==6.1.1 --with "mujoco==$version" --with mujoco-menagerie==2026.11.4 python -B mjcf/check_models.py team
