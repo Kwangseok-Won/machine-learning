@@ -20,3 +20,11 @@ def current(text: str) -> str:
     for old, new in MOVED.items():
         text = text.replace(old, new)
     return text
+
+
+if __name__ == "__main__":
+    # The editor bundle embeds chapter helpers, including their source comments.
+    from pathlib import Path
+
+    editor = Path(__file__).resolve().parent / "out" / "editor.js"
+    editor.write_bytes(current(editor.read_bytes().decode("utf-8")).encode("utf-8"))
