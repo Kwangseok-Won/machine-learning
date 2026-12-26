@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Bookmark, CircleAlert, LoaderCircle } from "lucide-react"
 import type { Change, Entry, Lesson } from "../lib/model"
+import { Tooltip } from "./tooltip"
 import { getStudy, updateStudy, StudyError } from "../lib/study_api"
 
 const historyKey = ["study"] as const
@@ -104,23 +105,24 @@ export function Star({ item, study }: { item: Lesson; study: Study }) {
   const [saving, setSaving] = useState(false)
   const action = marked ? "북마크 해제" : "북마크 추가"
   return (
-    <button
-      className="icon star"
-      disabled={!study.ready || saving}
-      title={action}
-      aria-label={item.title + " " + action}
-      aria-pressed={marked}
-      onClick={async () => {
-        setSaving(true)
-        await study.update(item.key, { bookmarked: !marked })
-        setSaving(false)
-      }}
-    >
-      {saving ? (
-        <LoaderCircle size={19} />
-      ) : (
-        <Bookmark size={19} fill={marked ? "currentColor" : "none"} />
-      )}
-    </button>
+    <Tooltip label={action}>
+      <button
+        className="icon star"
+        disabled={!study.ready || saving}
+        aria-label={item.title + " " + action}
+        aria-pressed={marked}
+        onClick={async () => {
+          setSaving(true)
+          await study.update(item.key, { bookmarked: !marked })
+          setSaving(false)
+        }}
+      >
+        {saving ? (
+          <LoaderCircle size={19} />
+        ) : (
+          <Bookmark size={19} fill={marked ? "currentColor" : "none"} />
+        )}
+      </button>
+    </Tooltip>
   )
 }

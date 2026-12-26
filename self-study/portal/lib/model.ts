@@ -1,3 +1,4 @@
+import { labLink } from "./data_labs.ts"
 import type { z } from "zod"
 import type { zEntry, zStudyPatch } from "./generated/zod.gen"
 
@@ -31,6 +32,7 @@ export function chapterTitle(item: Lesson) {
 }
 
 export function readLink(key: string, anchor = "") {
+  if (key.startsWith("lab-")) return labLink(key.slice(4))
   return (
     "/read/" +
     encodeURIComponent(key) +
