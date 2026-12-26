@@ -111,12 +111,13 @@ async def execute(code, name, namespace, display):
             print(repr(value))
 
 
-async def run_example(raw):
+async def run_example(raw, collect_names=None):
     task = json.loads(raw)
     linecache.clearcache()
     out = Output()
     images = []
     error = ""
+    names = None
     old_path, old_argv, old_stdin = sys.path[:], sys.argv, sys.stdin
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
         name = Path(task["name"]).name
@@ -159,6 +160,11 @@ async def run_example(raw):
                         image = base64.b64encode(png.getvalue()).decode("ascii")
                         if image not in images:
                             images.append(image)
+            # The script and its helper modules are discarded after this run.
+            # Keep only completion labels and their kinds, never Python objects.
+            if collect_names:
+                with contextlib.suppress(Exception):
+                    names = collect_names(vars(module))
         except BaseException as exc:  # noqa: BLE001 - report even SystemExit to the UI.
             # PEP 479 wraps a slide's intentional StopIteration at the coroutine boundary.
             if isinstance(exc, RuntimeError) and isinstance(
@@ -181,5 +187,6 @@ async def run_example(raw):
             "truncated": out.tell() >= out.limit,
             "error": error,
             "images": images,
+            "names": names,
         }
     )

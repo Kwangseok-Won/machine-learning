@@ -20,6 +20,29 @@
 - `tools/licenses.mjs`, `licenses/`: 묶음에 든 패키지의 저작권 표시와 라이선스를 모아 `site/licenses.txt`를 씁니다. 묶음을 실제로 만들어 보고 든 패키지를 찾으므로 빠지는 것이 없습니다. npm 꾸러미에 라이선스 파일이 없는 것과 묶음 밖의 것(MuJoCo, 실험실 zip의 three.js와 글꼴, `ui.css`의 Tailwind CSS, shadcn/ui, Lucide)은 `licenses/`에 저장소의 파일을 두었습니다.
 - `test/scenes.test.js`: 읽기 줄의 숫자와 수식을 교안과 수업 실행의 값과 견줍니다. `Scenes.jsx`를 esbuild로 메모리 안에서 묶어 Node에서 돌립니다.
 
+## Pyodide 자동 완성
+
+`runtime_names.py`는 실행이 끝날 때 모듈과 객체에서 이름과 종류만 모읍니다. 예를 들어 `import numpy as vectors`와 `points = vectors.array([1, 2])`를 실행한 뒤 `vectors.`나 `points.`를 입력해 보세요. 배열 속성 `shape`와 메서드 `reshape`가 후보에 나타납니다.
+
+- 자습서와 교안은 예제마다 목록을 따로 둡니다. 노트북은 같은 IPython 커널에서 실행한 셀끼리 목록을 공유합니다. 실행 전에는 기존 CodeMirror 후보와 자주 쓰는 라이브러리 목록을 사용합니다.
+- 후보를 만들 때 함수를 실행하거나 `property`, `__dir__`, `__getattr__`을 호출하지 않습니다. 따라서 동적으로 계산되는 속성이나 `make_robot().` 같은 표현식의 결과는 조회하지 않습니다. 결과를 변수에 담아 실행한 뒤 변수 이름 뒤에 점을 찍어 보세요.
+- 실행당 최상위 이름은 최대 256개입니다. 공개 멤버는 `robot.arm.move`처럼 두 단계까지 확인합니다. 응답 크기를 제한하기 위해 경로는 최대 64개, 전체 이름은 최대 2,048개까지 수집합니다.
+- 공통 워커, 포털의 3장 실행기, 노트북 커널이 같은 수집기를 사용합니다. 수집기를 고치면 아래 명령으로 세 경로를 다시 빌드합니다. 노트북은 저장소에 있는 페이지에서 셀과 출력을 읽습니다.
+
+```bash
+# self-study/
+pnpm --filter robotics-slide-figures build
+python -B robotics/day2/page/build.py
+python -B exercise/page/build_notebooks.py --from-pages
+python -B site/build_site.py notebooks1 notebooks2 notebooks3 notebooks4 notebooks5
+python -B -m unittest discover -s decks/interactive/test
+python -B site/test_practice.py
+python -B exercise/page/test_notebooks.py --from-pages
+node exercise/page/test_notebooks.js
+# Run against GitHub Pages or set COURSE_URL to a local site root with a trailing slash.
+node portal/test/published_completions.mjs
+```
+
 ## 명령
 
 `self-study/`에서 돌립니다.

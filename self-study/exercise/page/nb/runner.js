@@ -153,6 +153,11 @@
     }
   }
 
+  // All cells in the active section share one IPython namespace.
+  function publishNames(names) {
+    if (active) active.dispatchEvent(new CustomEvent('study-python-names', { bubbles: true, detail: names }));
+  }
+
   function finish(result) {
     var w = waiting;
     waiting = null;
@@ -160,10 +165,12 @@
     draw(w.cell);
     var form = w.cell.querySelector('.ask');
     if (form) form.remove();
+    publishNames(result.names || null);
     w.resolve(result);
   }
 
   function dropWorker() {
+    publishNames(null);
     if (worker) worker.terminate();
     worker = null;
     phase = 'off';

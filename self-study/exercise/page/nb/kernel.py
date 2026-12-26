@@ -131,4 +131,8 @@ def run(code, lines):
     count = shell.execution_count
     result = shell.run_cell(code, store_history=True)
     _flush()
-    return json.dumps({"count": count, "ok": bool(result.success), "short": asked["short"]})
+    # Even a failed IPython cell can leave new bindings or delete old ones.
+    names = None
+    with contextlib.suppress(Exception):
+        names = runtime_names(shell.user_ns)  # noqa: F821 - included in the kernel by build_notebooks.py
+    return json.dumps({"count": count, "ok": bool(result.success), "short": asked["short"], "names": names})

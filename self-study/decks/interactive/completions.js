@@ -57,16 +57,36 @@ const modules = completeFromList([
   "time",
 ])
 
-function pythonLibraries(context) {
+// Only look up identifiers in the last snapshot. In particular, a call,
+// subscript or property access in a half-written expression must never run.
+function pythonNames(context, names) {
   if (context.matchBefore(/^\s*(?:import|from)\s+\w+$/)) return modules(context)
-  const match = context.matchBefore(/\b\w+\.\w*$/)
-  if (!match) return null
-  const [name] = match.text.split(".")
-  if (!Object.hasOwn(members, name)) return null
+  const text = context.matchBefore(/[\p{ID_Continue}.]+$/u)?.text ?? ""
+  const dot = text.lastIndexOf(".")
+  const path = dot < 0 ? "" : text.slice(0, dot)
+  const word = text.slice(dot + 1)
+  if (dot >= 0 && !path) return null
+  if (dot < 0 && !word && !context.explicit) return null
+  if (word && !/^[\p{ID_Start}_]/u.test(word)) return null
+
+  let options
+  if (names && Object.hasOwn(names, path)) {
+    options = Object.entries(names[path]).map(([label, type]) => ({
+      label,
+      type,
+    }))
+  } else if (
+    Object.hasOwn(members, path) &&
+    !Object.hasOwn(names?.[""] ?? {}, path)
+  ) {
+    // Do not suggest NumPy's methods on a variable that now shadows np.
+    options = members[path]
+  }
+  if (!options?.length) return null
   return {
-    from: match.from + name.length + 1,
-    options: members[name],
-    validFor: /^\w*$/,
+    from: context.pos - word.length,
+    options,
+    validFor: /^\p{ID_Continue}*$/u,
   }
 }
 
@@ -80,13 +100,16 @@ const ignored = [
   "string",
 ]
 
-export function editorCompletions(language) {
+export function editorCompletions(language, readNames = () => null) {
   const sources = []
   if (Object.hasOwn(keywords, language)) {
     const words = keywords[language].split(" ")
     sources.push(ifNotIn([...ignored, "PropertyName"], completeFromList(words)))
   }
-  if (language === "python") sources.push(ifNotIn(ignored, pythonLibraries))
+  if (language === "python")
+    sources.push(
+      ifNotIn(ignored, (context) => pythonNames(context, readNames()))
+    )
   // Python and JavaScript already complete local definitions. For snippets
   // and stream modes, use CodeMirror's cached index of the current document.
   if (language !== "python" && language !== "javascript") {

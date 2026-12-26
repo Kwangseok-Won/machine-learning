@@ -175,6 +175,25 @@ const lightTheme = EditorView.theme({
 })
 const darkMode = matchMedia("(prefers-color-scheme: dark)")
 const views = new Set()
+// Isolated scripts publish on their source. Notebook cells share the section
+// that owns the kernel, including cells first edited after an earlier run.
+const runtimeNames = new WeakMap()
+document.addEventListener(
+  "study-python-names",
+  ({ target, detail }) => {
+    if (detail) runtimeNames.set(target, detail)
+    else runtimeNames.delete(target)
+    // A notebook shortcut can run a cell while its completion menu is open.
+    const container = target.matches("section.nb")
+      ? target
+      : target.previousElementSibling
+    if (container?.contains(document.activeElement)) {
+      const view = EditorView.findFromDOM(document.activeElement)
+      if (view) closeCompletion(view)
+    }
+  },
+  true
+)
 
 function colors() {
   const choice = document.documentElement.dataset.theme
@@ -307,6 +326,7 @@ function attach(source) {
 
   // The runner continues to read the native textarea.
   const runner = source.matches("textarea.src-edit")
+  const scope = source.closest("section.nb") ?? source
   const original = runner ? source.defaultValue : sourceText(source)
   const syntax = languageOf(source)
   const schema =
@@ -352,6 +372,11 @@ function attach(source) {
   hint.id = pane.id + "-hint"
   hint.textContent =
     "입력하면 자동 완성 후보가 표시됩니다. Ctrl+Space 또는 자동 완성 버튼으로 다시 볼 수 있습니다. " +
+    (language !== "python"
+      ? ""
+      : scope !== source
+        ? "실행한 셀에서 만든 변수와 함수, 불러온 모듈은 같은 노트북의 다른 셀에서도 자동 완성됩니다. Python을 다시 시작하면 목록이 초기화됩니다. "
+        : "실행에 성공하면 불러온 모듈과 정의한 이름도 제안합니다. 객체 이름 뒤에 점을 입력하면 속성과 메서드를 볼 수 있습니다. ") +
     "고친 코드는 이 탭에만 남고 새로고침하면 사라집니다. 남겨 두려면 수정본을 복사하세요. " +
     "Tab 키는 편집기 밖의 다음 항목으로 넘어갑니다. 들여쓰기는 Ctrl+]와 Ctrl+[(Mac은 Cmd+]와 Cmd+[)로 합니다."
   toggle.setAttribute("aria-controls", pane.id)
@@ -424,7 +449,11 @@ function attach(source) {
         ? "실습 예제 복사"
         : "복사"
     if (!runnerReset)
-      reset.disabled = !changed && !context.stdin && !context.prefix
+      reset.disabled =
+        !changed &&
+        !context.stdin &&
+        !context.prefix &&
+        !runtimeNames.has(source)
     status.textContent = ""
   }
 
@@ -460,7 +489,7 @@ function attach(source) {
           basicSetup,
           schema
             ? modelSupport(schema, diagnostics, showVersion)
-            : editorCompletions(language),
+            : editorCompletions(language, () => runtimeNames.get(scope)),
           indentUnit.of("    "),
           EditorView.contentAttributes.of({
             "aria-label": source.getAttribute("aria-label") || "예제 코드 편집",
@@ -521,6 +550,7 @@ function attach(source) {
   })
   if (!runner && language === "python") {
     updatePractice = addPractice(source, tools, value, reset, button, context)
+    source.addEventListener("study-python-names", updateTools)
     // The answer-key page owns reveal/hide. Keep the editor and output inside it.
     if (source.matches(".prob pre.code")) {
       const reveal = source.closest(".prob").querySelector(".reveal")

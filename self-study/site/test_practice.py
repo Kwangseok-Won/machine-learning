@@ -10,7 +10,9 @@ from textwrap import dedent
 import practice
 
 SITE = Path(__file__).resolve().parent
-HARNESS = runpy.run_path(str(SITE.parent / "decks/interactive/practice.py"))
+INTERACTIVE = SITE.parent / "decks/interactive"
+HARNESS = runpy.run_path(str(INTERACTIVE / "practice.py"))
+NAMES = runpy.run_path(str(INTERACTIVE / "runtime_names.py"))["runtime_names"]
 
 
 def task(code, **files):
@@ -20,7 +22,7 @@ def task(code, **files):
 
 
 def run(code, **files):
-    return json.loads(asyncio.run(HARNESS["run_example"](task(code, **files))))
+    return json.loads(asyncio.run(HARNESS["run_example"](task(code, **files), NAMES)))
 
 
 class PracticeTest(unittest.TestCase):
@@ -76,6 +78,20 @@ class PracticeTest(unittest.TestCase):
             "Point\n",
         )
         self.assertEqual(run("from __main__ import Point")["error"], "ImportError")
+
+    def test_runtime_names_before_module_cleanup(self):
+        result = run(
+            "import helper as arm\nfrom math import hypot as distance\n"
+            "point = arm.Point()\nprint(distance(3, 4))",
+            **{"helper.py": "class Point:\n    def move(self): pass"},
+        )
+        self.assertEqual(result["text"], "5.0\n")
+        names = result["names"]
+        self.assertIn("distance", names[""])
+        self.assertIn("Point", names["arm"])
+        self.assertIn("move", names["point"])
+        self.assertNotIn("point", run("next_point = 1")["names"][""])
+        self.assertIsNone(run("broken = 1\nraise RuntimeError()")["names"])
 
     def test_isolation_errors_and_output_limit(self):
         self.assertFalse(run("a = 1")["error"])
