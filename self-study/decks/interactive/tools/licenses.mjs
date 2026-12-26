@@ -39,8 +39,8 @@ const OTHERS = [
     "three.txt",
   ],
   [
-    "MuJoCo 3.17.0, WebAssembly build",
-    "lab/mujoco.js, lab/mujoco.wasm, and the same files in the lab archive (.zip)",
+    "MuJoCo 3.17.0 (WebAssembly) and MJCF schema data derived from MuJoCo 3.17.0 and 4.0.1",
+    "lab/mujoco.js, lab/mujoco.wasm, the lab archive (.zip), and editor.js (schema data)",
     "https://github.com/google-deepmind/mujoco",
     "mujoco.txt",
   ],

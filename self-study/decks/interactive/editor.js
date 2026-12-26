@@ -1,4 +1,7 @@
-/*! Open-source packages in this file (CodeMirror 6, Lezer and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
+/*! CodeMirror 6, Lezer and helpers (MIT), derived MuJoCo schema data (Apache-2.0). See licenses.txt at the root of the site. */
+import { startCompletion } from "@codemirror/autocomplete"
+import { nextDiagnostic } from "@codemirror/lint"
+import { modelSchema, mjcfSupport } from "./mjcf"
 import "../../site/ui/tables"
 import { slideLanguage } from "./slide_sources"
 import { addPractice, practiceContext } from "./practice"
@@ -59,6 +62,11 @@ figure.code .cm-tools { margin:8px 12px }
 @media (hover:none) and (pointer:coarse) {
   .cm-pane:has(.cm-hint) .cm-editor { font-size:16px }
 }
+.cm-tools .mjcf-badge { font-variant-numeric:tabular-nums; font-size:12px; font-weight:650 }
+.cm-tools .mjcf-feedback { display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; }
+.mjcf-feedback[hidden],.mjcf-status:not([data-state=error]) + .mjcf-next,.cm-tools .mjcf-complete[hidden] { display:none!important }
+.mjcf-status { overflow-wrap:anywhere; color:var(--snav-accent, #006a65); }
+.mjcf-status[data-state=error] { color:var(--snav-ink, inherit); border-inline-start:3px solid #d65d40; padding-inline-start:7px }
 .cm-tools .py-run { background:var(--snav-accent,#006a65);color:var(--snav-bg,#fff);font-weight:650 }
 .cm-tools .py-run:not(:disabled):hover { color:var(--snav-accent,#006a65) }
 .cm-tools .py-run[aria-busy] { background:#a33429;color:white }
@@ -284,7 +292,11 @@ function attach(source) {
   // The runner continues to read the native textarea.
   const runner = source.matches("textarea.src-edit")
   const original = runner ? source.defaultValue : sourceText(source)
-  const language = languageOf(source)
+  const syntax = languageOf(source)
+  const schema =
+    syntax === "xml" &&
+    modelSchema(original, document.getElementById("site-nav")?.dataset.siteHere)
+  const language = schema ? "mjcf" : syntax
   if (!language) return
   if (source.matches(".snip [data-lang=text]"))
     return showSource(source, language)
@@ -330,6 +342,35 @@ function attach(source) {
 
   let view, draft
   let editing = false
+  const feedback = schema && document.createElement("div")
+  const diagnostics = schema && document.createElement("span")
+  const suggest = schema && button("mjcf-complete", "자동 완성")
+  if (schema) {
+    tools.dataset.mjcfVersion = schema.version
+    const badge = document.createElement("span")
+    badge.className = "mjcf-badge"
+    badge.textContent = "MJCF " + schema.version
+    suggest.title = "자동 완성 (Ctrl+Space)"
+    // Keep the caret and any open suggestions when the toolbar is tapped.
+    suggest.addEventListener("mousedown", (event) => event.preventDefault())
+    suggest.addEventListener("click", () => {
+      view.focus()
+      startCompletion(view)
+    })
+    feedback.className = "mjcf-feedback"
+    diagnostics.className = "mjcf-status"
+    diagnostics.setAttribute("role", "status")
+    const jump = button("mjcf-next", "오류 위치")
+    jump.addEventListener("click", () => {
+      view.focus()
+      nextDiagnostic(view)
+    })
+    feedback.append(diagnostics, jump)
+    tools.append(suggest, badge, feedback)
+    hint.textContent =
+      "Ctrl+Space 또는 자동 완성 버튼으로 입력 후보를 봅니다. 요소와 속성을 검사하며 물리 시뮬레이션은 실행하지 않습니다. " +
+      hint.textContent
+  }
   function value() {
     if (runner) return source.value
     return (editing ? view?.state : draft)?.doc.toString() ?? initial
@@ -338,6 +379,7 @@ function attach(source) {
   let updatePractice
   function updateTools() {
     updatePractice?.()
+    if (schema) feedback.hidden = suggest.hidden = !editing
     const changed = value() !== initial
     toggle.setAttribute("aria-expanded", String(editing))
     if (!editing)
@@ -374,6 +416,7 @@ function attach(source) {
       ? draft ||
         codeState(language, runner ? source.value : initial, [
           basicSetup,
+          schema ? mjcfSupport(schema, diagnostics) : [],
           indentUnit.of("    "),
           EditorView.contentAttributes.of({
             "aria-label": source.getAttribute("aria-label") || "예제 코드 편집",
@@ -382,11 +425,15 @@ function attach(source) {
           }),
           EditorView.updateListener.of((update) => {
             if (!update.docChanged) return
+            if (schema && diagnostics.dataset.state !== "checking") {
+              diagnostics.dataset.state = "checking"
+              diagnostics.textContent = "검사 중"
+            }
             if (runner) source.value = update.state.doc.toString()
             updateTools()
           }),
         ])
-      : codeState(language, original, null, source)
+      : codeState(syntax, original, null, source)
     if (view) view.setState(state)
     else view = mount(pane, state)
     if (editing) {
