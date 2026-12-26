@@ -1,9 +1,13 @@
 {
   "name": "self-study",
   "private": true,
-  "description": "JavaScript workspace of self-study: decks/interactive bundles the 3D slide figures and the code editor of the site, site/ui builds the look of its controls with Tailwind CSS.",
+  "description": "Self-study workspace for the slide figures, CodeMirror, shared controls and Next.js study portal.",
   "scripts": {
-    "build": "TURBO_TELEMETRY_DISABLED=1 turbo run build",
+    "build": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=!study-portal",
+    "portal:prepare": "python -B app_tools/prepare.py",
+    "portal:build": "pnpm --filter study-portal build",
+    "portal:dev": "node portal/serve.mjs dev",
+    "portal:start": "node portal/serve.mjs start",
     "test": "TURBO_TELEMETRY_DISABLED=1 turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

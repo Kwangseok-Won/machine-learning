@@ -1,0 +1,58 @@
+# 로봇 자습서 웹 앱
+
+이 폴더에서 기존 자습서와 교안을 함께 검색하고 학습한 위치를 저장할 수 있습니다. [기존 정적 사이트](site/README.md)와 GitHub Pages도 계속 쓸 수 있습니다. 두 판 모두 같은 자습서 원본과 실습 코드를 사용합니다.
+
+## 시작하기
+
+Node.js 24, pnpm 12.26.0, Python 3.12 이상과 uv가 필요합니다. Python 명령 이름이 `python3`인 환경에서는 아래의 `python`을 `python3`로 바꿉니다. 저장소의 `self-study/`에서 실행합니다.
+
+```sh
+pnpm install --frozen-lockfile
+python -B app_tools/prepare.py
+pnpm portal:build
+pnpm portal:start
+```
+
+[학습 홈](http://127.0.0.1:3000/)을 엽니다. 처음 준비할 때는 교안 그림과 Pyodide 등을 내려받고 전체 링크를 검사하므로 몇 분 걸립니다. 다음부터는 `pnpm portal:start`로 엽니다. 개발 중에는 준비 명령 다음에 `pnpm portal:dev`를 씁니다. 두 서버를 함께 끝내려면 Ctrl+C를 누릅니다.
+
+- 실행 명령이 `api/` 전용 환경에 패키지를 설치하고 Alembic으로 테이블을 만든 뒤 FastAPI와 Next.js를 시작합니다. 기본 포트는 각각 8000과 3000입니다. 기존 머신러닝 프로젝트의 Python 환경에는 설치하지 않습니다.
+- `/read/ch1#s2`처럼 단원 주소를 공유할 수 있습니다. 교재 상단에서 노트를 적고 **노트 저장**을 누릅니다. 마지막 읽은 위치와 학습 완료 표시는 따로 기록됩니다. 검색은 Ctrl+K 또는 ⌘+K로 엽니다.
+- **실습실**에서 3장 Python 예제를 편집하고 실행합니다. 3D 실습과 코드 예제를 고르면 원래 교안의 해당 쪽을 엽니다. 전체 화면이 필요하면 교재 오른쪽 위의 새 탭 단추를 씁니다. 코드는 브라우저 안에서 실행됩니다. 페이지 권한을 가지므로 확인한 코드만 실행하세요. 편집한 코드는 새로고침 전에 복사해 두세요.
+- 같은 브라우저의 쿠키로 학습 기록을 찾습니다. 계정이나 기기 간 동기화 기능은 없습니다. 개인 메모는 서버의 SQLite 파일에 평문으로 남습니다. 쿠키를 지우면 다시 연결할 수 없습니다. 기존 사다리 등 각 교재 안에서 관리하는 실습 기록은 계속 브라우저에 남습니다. [저장 위치와 초기화 방법](api/README.md)을 확인하세요.
+
+## 교재를 바꾸는 방법
+
+1. [사이트 제작 절차](site/README.md)에 따라 원본을 고치고 해당 페이지를 다시 만듭니다. 기존 정적 페이지의 JS와 CSS만 묶을 때는 `pnpm build`를 씁니다.
+2. `python -B app_tools/prepare.py`로 공개 범위, 파일 해시, 페이지와 단원 링크를 확인하고 앱용 복사본을 만듭니다. [준비 과정](app_tools/README.md)에 캐시와 교안 그림을 갱신하는 방법이 있습니다.
+3. 앱을 다시 빌드하고 시작합니다. 앱은 `site/pages.json`, `site/anchors.json`, `site/public.json`, 교안 검색 자료와 예제 목록을 읽습니다. 원본 HTML과 앱의 `public/course/`를 직접 고치지 않습니다.
+
+## 검사
+
+```sh
+pnpm test
+pnpm --filter study-portal check
+pnpm format:check
+python -B app_tools/test_prepare.py
+uv run --directory api --locked pytest -q
+```
+
+별도 터미널에서 앱을 실행한 상태로 아래 검사를 실행합니다. 이미 설치한 Chromium을 쓸 때는 첫 줄을 건너뛰고 `BROWSER_EXE`에 실행 파일 경로를 지정합니다. 검사는 새 브라우저 세션을 사용합니다. 테스트 기록을 분리하려면 앱을 시작하기 전에 `STUDY_DB_PATH`에 테스트 전용 파일의 절대 경로를 지정합니다.
+
+```sh
+pnpm --filter study-portal exec playwright install chromium
+pnpm --filter study-portal test:browser
+```
+
+## 기술 선택과 운영 범위
+
+| 역할 | 적용한 기술과 선택 이유 |
+| --- | --- |
+| 화면과 검색 | Next.js App Router와 TypeScript를 사용합니다. 각 교재는 같은 출처의 프레임에서 엽니다. 교재마다 다른 수식, 미리 보기, 내비게이션과 실습 스크립트가 독립적으로 동작합니다. 검색은 서버가 공개 자료의 제목, 단원, 교안 본문과 코드 예제에서 찾습니다. |
+| 기록 | FastAPI, Pydantic, SQLAlchemy, SQLite와 Alembic으로 입력 검증과 저장, 스키마 변경을 한 곳에서 처리합니다. TypeScript에서 직접 쿼리하지 않아 Drizzle과 관련 Zod, ESLint 플러그인은 쓰지 않습니다. Uvicorn으로 직접 실행합니다. |
+| 실습 | React Three Fiber와 Three.js를 공유합니다. 로봇 모델은 WebGL을 쓸 수 없으면 정지 그림으로 표시합니다. MuJoCo가 수업의 물리 실습을 맡아 Rapier와 Babylon.js를 추가하지 않았습니다. 지구 좌표의 대규모 지형을 다루는 실습이 없어 Cesium도 제외했습니다. |
+| 코드와 교안 | CodeMirror는 기존 편집 기능을 맡습니다. Pyodide는 3장 실행판에서 NumPy와 Matplotlib 등을 브라우저로 불러옵니다. 교안은 기존 페이지 그림과 교정된 텍스트를 사용합니다. PDF 원본을 공개하거나 PDF.js로 다시 그릴 필요가 없습니다. |
+| 작업 공간 | 기존 pnpm, Turborepo, EditorConfig, Prettier와 Tailwind 정렬 플러그인, npm-check-updates 설정을 유지합니다. 앱의 CSS는 교재 안의 Tailwind CSS와 분리했습니다. Next.js와 Turbo의 사용 통계 전송은 실행 명령에서 끕니다. |
+
+라이브러리를 배포하는 작업이 없어 bump-everywhere와 커밋 훅을 추가하지 않았습니다. 의존성을 갱신할 때 `.ncurc.json`의 호환성 제한을 지키고, 필요하면 `pnpm dlx update-browserslist-db@latest`를 실행한 뒤 잠금 파일 변경과 브라우저 검사를 확인합니다.
+
+서버는 기본적으로 로컬에서만 열립니다. 외부 서비스에 올릴 때는 HTTPS와 접근 제어를 제공하는 프록시, 영구 저장소와 백업, 사용자 데이터 삭제 정책이 필요합니다. `STUDY_HOST`는 웹 서버의 바인딩 주소입니다. API는 루프백 주소를 유지하고 웹 앱이 `/api/`를 전달합니다. HTTPS에서는 `STUDY_COOKIE_SECURE=1`을 설정합니다. GitHub Pages에는 이 API를 올릴 수 없습니다.

@@ -128,6 +128,11 @@ $PY -X utf8 embed.py     # block checks; last line OK
 node test_lab.js         # last line ALL CHECKS PASSED
 ```
 
+### The local study app (`portal/`, `api/`, `app_tools/`)
+
+- See `self-study/README.md` for the commands. From `self-study/`, install with `pnpm install --frozen-lockfile`, prepare the public course with `python -B app_tools/prepare.py`, then run `pnpm portal:dev`. Production uses `pnpm portal:build` and `pnpm portal:start`. Only the API subproject uses uv for these commands.
+- Keep generated course files, the download cache and the SQLite database out of git. Rebuild the existing course first when changing lessons, then repeat the app preparation. The static site still builds independently.
+
 ### The site "로봇 수업 자습서" (`site/`)
 
 Since 2026-11-27 the study pages live in one artifact, the site, at the course index url (`index` in `robotics/published.json`). The course index is its main page; the other pages are HTML files `<key>/index.html`. `site/pages.json` lists them with their groups: the chapter pages (`ch1`, `ch2`, `day2`, `ch4` to `ch13`, `ch17`, `ch18`) with the explainers `depth` (10.6), `dwa` (14.5) and `cone` (15.2), the team-project page `team`, the reference pages (`glossary`, `wiki`, `materials`, `hbkb`), the maths pages (`detgrad`, `symbols`, `linalg`, `rank`), the practice pages (`trainer`, `notebooks`, `notebooks1` to `notebooks5`, `solutions`), the group 시험 대비 (`midterm` to `midterm5`, `exercise` to `exercise3`) and `labcopy`; the lab files sit once under `lab/`. The history of its versions is in `site/STATE.md` (from 46) and `workflow/RUNS.md` (32 to 45). The guide "혼자 푸는 사다리" stays its own artifact, because its saved progress belongs to that artifact's database; it links into the site, and the public copy carries it too.
