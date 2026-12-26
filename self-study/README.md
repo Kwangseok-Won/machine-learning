@@ -77,7 +77,7 @@ pnpm --filter study-portal test:pages
 
 검사는 `site/public.json`의 공개 주소에서 자습 세트 1~20장 링크를 차례로 클릭합니다. 3장은 `day2/`로 연결됩니다. 각 장에서 Python 실습을 펼치고 처음 제공된 코드를 실행합니다. 실행기가 작업을 마친 뒤 예시 출력과 실제 출력을 비교합니다. 실패한 장의 번호와 주소는 로그에서 확인할 수 있습니다.
 
-공개된 모든 코드 예제와 노트북은 아래 명령으로 검사합니다. GitHub Actions에서 **Pyodide course exercises**를 직접 실행해도 같은 공개 주소를 검사합니다. PR에서는 변경된 페이지를 임시 서버로 검사합니다.
+공개된 모든 코드 예제와 노트북은 아래 명령으로 검사합니다. GitHub Actions에서 **Pyodide course exercises**를 직접 실행하면 같은 공개 주소에서 실습 예제와 노트북 원문을 각각 검사합니다. PR에서는 변경된 페이지를 임시 서버로 검사합니다.
 
 ```sh
 node portal/test/published_examples.mjs

@@ -1,5 +1,6 @@
 /*! Open-source packages in this file (CodeMirror 6, Lezer and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
 import { addPractice, practiceContext } from "./practice"
+import { sourceText } from "./chapter_context"
 import { basicSetup, EditorView } from "codemirror"
 import { Compartment } from "@codemirror/state"
 import { StreamLanguage, indentUnit } from "@codemirror/language"
@@ -147,12 +148,7 @@ function attach(source) {
   // The runner reads the native textarea. Other pages keep their highlighted source intact
   // for the original view, page search, and copying before the first edit.
   const runner = source.matches("textarea.src-edit")
-  // Printed line numbers in the figure explanations are not part of Python.
-  const numbered = source.querySelector(".ln") ? source.cloneNode(true) : null
-  numbered?.querySelectorAll(".ln").forEach((line) => line.remove())
-  const original = runner
-    ? source.defaultValue
-    : (numbered ?? source).textContent
+  const original = runner ? source.defaultValue : sourceText(source)
   const language = languageOf(source)
   const context =
     !runner && language === "python" ? practiceContext(source, original) : {}

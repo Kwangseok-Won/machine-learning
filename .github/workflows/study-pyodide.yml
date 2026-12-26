@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [chapters, slides, problems, notebooks]
+        # The original prime-number timing exercise alone takes several minutes.
+        suite: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["chapters","slides","problems","notebooks","archive"]' || '["chapters","slides","problems","notebooks"]') }}
     defaults:
       run:
         working-directory: self-study
@@ -53,7 +54,9 @@ jobs:
             export COURSE_URL="http://127.0.0.1:8123/"
             curl -fsS --retry-connrefused --retry 6 "$COURSE_URL" -o /dev/null
           fi
-          if [ "$SUITE" = notebooks ]; then
+          if [ "$SUITE" = archive ]; then
+            node portal/test/published_notebooks.mjs --original
+          elif [ "$SUITE" = notebooks ]; then
             node portal/test/published_notebooks.mjs
           else
             node portal/test/published_examples.mjs

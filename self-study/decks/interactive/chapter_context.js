@@ -1,5 +1,13 @@
 // Keep the textbook source in its original <pre>. A browser exercise replaces
 // only the initial draft where the lesson uses hardware or a native runtime.
+// A quoted block can be both an editable example and setup for the next block.
+export function sourceText(block) {
+  if (!block.querySelector(".ln")) return block.textContent
+  const copy = block.cloneNode(true)
+  copy.querySelectorAll(".ln").forEach((line) => line.remove())
+  return copy.textContent
+}
+
 const numpy = "import numpy as np"
 function exercise(needs, alternative) {
   return {
@@ -769,10 +777,6 @@ solutions = list(zip(a[mask], b[mask]))`
 for force in (2, 4, 6):
     print(force, "slips", 2*friction*force < mass*9.81)`)
     case "dwa":
-      return navigation(
-        n - 1,
-        original,
-        snippets.map((block) => block.textContent)
-      )
+      return navigation(n - 1, original, snippets.map(sourceText))
   }
 }
