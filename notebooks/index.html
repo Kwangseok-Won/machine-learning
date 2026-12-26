@@ -918,10 +918,11 @@ details.fold>summary{cursor:pointer;font-size:var(--t-xs);color:var(--accent);ma
 })();
 </script>
 <script>(() => {
-// Only the site's reference tables. The roadmap, notebooks and interactive
-// grids have their own layouts, where the two axes can carry meaning.
+// The roadmap and prose tables with their own stacked layout opt out.
+// The DWA candidate matrix keeps both axes and rotates its headings.
 const candidate =
-  ":is(.table-wrap, .tablewrap, .tw, .tbl:not(.df), .rd .tb) > table:not(.grid, .rank, .stack, .rm *)"
+  ":is(.table-wrap, .tablewrap, .tw, .tbl, .rd .tb) > table:not(.grid, .stack, .rm *), .readout > :is(table.w8-tab, table.w9-tab)"
+const numeric = ".df > table, .dhtab, .rank, .w8-tab, .w9-tab"
 
 function label(cell) {
   // The slide viewer keeps both a searchable formula and a typeset copy.
@@ -953,6 +954,7 @@ function annotate(table) {
   // Explicit roles preserve table navigation when CSS changes display.
   // Generated labels leave the searchable, copyable contents untouched.
   const labels = Array.from(columns, label)
+  if (!labels[0] && table.matches(".df > table")) labels[0] = "인덱스"
   table.role ||= "table"
   for (const row of table.rows) {
     const header = row.parentElement === head
@@ -964,54 +966,92 @@ function annotate(table) {
         : cell.localName === "th"
           ? "rowheader"
           : "cell"
-      if (!header) cell.dataset.studyLabel = labels[cell.cellIndex]
+      if (header) continue
+      cell.dataset.studyLabel = labels[cell.cellIndex]
+      if (table.matches(".dhtab") && cell.firstElementChild?.matches("input"))
+        cell.firstElementChild.setAttribute(
+          "aria-label",
+          [labels[0], row.cells[0].textContent, labels[cell.cellIndex]].join(
+            " "
+          )
+        )
     }
   }
   return columns.length
 }
 
-// A table may start inside closed details or a narrow column on a wide
-// screen. Use its available width and allow about 8 rem per column.
+// Measure the available column, including when a closed lesson opens.
+// Keep short numeric results side by side whenever the actual values fit.
+// Batch the reads so a notebook with many outputs only needs one layout.
 const widths = new WeakMap()
-function layout(table, width) {
-  const compact = width > 0 && width < 720
-  table.toggleAttribute("data-study-compact", compact)
-  table.toggleAttribute(
-    "data-study-rows",
-    compact && width < 128 * Number(table.dataset.studyTable)
-  )
+const pending = new Set()
+function queue(table) {
+  if (!pending.size) requestAnimationFrame(fit)
+  pending.add(table)
 }
-const sizes = new ResizeObserver((entries) => {
-  requestAnimationFrame(() => {
-    for (const { target, contentRect } of entries) {
-      if (widths.get(target) === contentRect.width) continue
-      widths.set(target, contentRect.width)
-      for (const table of target.querySelectorAll(
-        ":scope > [data-study-table]"
-      )) {
-        layout(table, contentRect.width)
-      }
+
+function fit() {
+  const results = []
+  for (const table of pending) {
+    if (!table.isConnected || !table.hasAttribute("data-study-table")) continue
+    const width = widths.get(table.parentElement)
+    if (table.matches(numeric)) {
+      table.removeAttribute("data-study-compact")
+      table.removeAttribute("data-study-rows")
+      if (width > 0) results.push({ table, width })
+    } else {
+      const compact = width > 0 && width < 720
+      table.toggleAttribute("data-study-compact", compact)
+      table.toggleAttribute(
+        "data-study-rows",
+        compact && width < 128 * Number(table.dataset.studyTable)
+      )
     }
-  })
+  }
+  pending.clear()
+  const wide = results.filter(
+    ({ table, width }) => table.offsetWidth > Math.round(width)
+  )
+  for (const { table } of wide) {
+    table.toggleAttribute("data-study-compact", true)
+    table.toggleAttribute(
+      "data-study-rows",
+      Number(table.dataset.studyTable) > 0
+    )
+  }
+}
+
+const sizes = new ResizeObserver((entries) => {
+  for (const { target, contentRect } of entries) {
+    if (widths.get(target) === contentRect.width) continue
+    widths.set(target, contentRect.width)
+    target.querySelectorAll(":scope > [data-study-table]").forEach(queue)
+  }
 })
 
 function watch(table) {
   if (
     (!table.tHead && !table.closest(".rd")) ||
-    table.querySelector("table, button, input, select, canvas")
+    table.querySelector("table, button, select, canvas") ||
+    (!table.matches(".dhtab") && table.querySelector("input"))
   ) {
     table.removeAttribute("data-study-table")
-    layout(table, 0)
+    table.removeAttribute("data-study-compact")
+    table.removeAttribute("data-study-rows")
     return
   }
   table.dataset.studyTable = String(annotate(table))
   const wrap = table.parentElement
   sizes.observe(wrap)
-  if (widths.has(wrap)) layout(table, widths.get(wrap))
+  if (widths.has(wrap)) queue(table)
 }
 
 if (document.documentElement.dataset.ui !== "bar") {
   document.querySelectorAll(candidate).forEach(watch)
+  document.fonts.ready.then(() => {
+    for (const table of document.querySelectorAll("[data-study-table]"))
+      if (table.matches(numeric)) queue(table)
+  })
   // Lessons can replace a result table or add its rows after a calculation.
   new MutationObserver((records) => {
     const changed = new Set()
