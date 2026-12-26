@@ -1,5 +1,5 @@
 // The controls of the built pages in a browser, in both themes at 1280 and 400 px: readable text, no text cut off, room
-// for a finger, no page wider than its window, and nothing but controls changed by ui.css.
+// for a finger, no page wider than its window, and no changes outside controls and compact reference tables.
 // usage: node check/controls.js [page ...]   (est, ch4, index ...; none: every page and four slide viewers)
 // It uses the server and the browser of ../../check_preview/lib.js, with its variables (OUT, BROWSER_EXE) and PORT.
 import lib from "../../check_preview/lib.js"
@@ -100,7 +100,7 @@ function measure(finger) {
   return { controls, found }
 }
 
-/** Runs in the page: the elements outside the controls that look different without ui.css. */
+/** Runs in the page: the elements outside controls and compact tables that look different without ui.css. */
 async function reach() {
   const link = document.querySelector('link[href$="ui.css"]')
   if (!link) return ["no link to ui.css"]
@@ -109,7 +109,7 @@ async function reach() {
   const outside = [...document.querySelectorAll("body *")].filter(
     (e) =>
       !e.closest(
-        ".snav, button, summary, input, select, textarea, script, style, mjx-container"
+        ".snav, button, summary, input, select, textarea, script, style, mjx-container, table[data-study-compact]"
       )
   )
   const looks = () =>
@@ -184,7 +184,7 @@ async function work() {
         }
         if (name === "desktop")
           for (const line of await tab.evaluate(reach))
-            report(page, name, `not a control: ${line}`)
+            report(page, name, `outside the UI: ${line}`)
       } catch (error) {
         report(page, name, String(error).slice(0, 200))
       }

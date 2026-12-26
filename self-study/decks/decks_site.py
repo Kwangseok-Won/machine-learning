@@ -505,7 +505,7 @@ FIND_FIXED = (("  var WORDS = __WORDS__;\n",
 FIND_REDRAWN = (("        var pre = s.querySelector('pre:not([data-lang])');  // not a code example (dk-code)\n",
                  "        var pre = s.querySelector('.rd'), words = [], node, tex = false, was;  // the page drawn again\n"
                  "        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) {\n"
-                 "          if (node.parentNode.closest('.tx-m')) continue;  // the set formula: its letters stand before it\n"
+                 "          if (node.parentNode.closest('.tx-m, .cm-reading')) continue;  // search the original text once\n"
                  "          was = tex; tex = !!node.parentNode.closest('.tx');  // a formula in a line belongs to its neighbours\n"
                  "          if (words.length && (tex || was)) words[words.length - 1] += node.data; else words.push(node.data);\n"
                  "        }\n"),

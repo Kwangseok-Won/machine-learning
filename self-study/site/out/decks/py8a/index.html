@@ -757,7 +757,7 @@ plt.show()</code></pre></details></li>
       pages = slides.map(function (s) {
         var pre = s.querySelector('.rd'), words = [], node, tex = false, was;  // the page drawn again
         for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) {
-          if (node.parentNode.closest('.tx-m')) continue;  // the set formula: its letters stand before it
+          if (node.parentNode.closest('.tx-m, .cm-reading')) continue;  // search the original text once
           was = tex; tex = !!node.parentNode.closest('.tx');  // a formula in a line belongs to its neighbours
           if (words.length && (tex || was)) words[words.length - 1] += node.data; else words.push(node.data);
         }

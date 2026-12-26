@@ -1,9 +1,17 @@
 /*! Open-source packages in this file (CodeMirror 6, Lezer and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
+import "../../site/ui/tables"
+import { slideLanguage } from "./slide_sources"
 import { addPractice, practiceContext } from "./practice"
 import { sourceText } from "./chapter_context"
 import { basicSetup, EditorView } from "codemirror"
-import { Compartment } from "@codemirror/state"
-import { StreamLanguage, indentUnit } from "@codemirror/language"
+import { Decoration, lineNumbers } from "@codemirror/view"
+import { Compartment, EditorState } from "@codemirror/state"
+import {
+  StreamLanguage,
+  indentUnit,
+  syntaxHighlighting,
+  defaultHighlightStyle,
+} from "@codemirror/language"
 import { python } from "@codemirror/lang-python"
 import { xml } from "@codemirror/lang-xml"
 import { cpp } from "@codemirror/lang-cpp"
@@ -11,6 +19,10 @@ import { javascript } from "@codemirror/lang-javascript"
 import { mathematica } from "@codemirror/legacy-modes/mode/mathematica"
 import { powerShell } from "@codemirror/legacy-modes/mode/powershell"
 import { shell } from "@codemirror/legacy-modes/mode/shell"
+import { markdown } from "@codemirror/lang-markdown"
+import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile"
+import { yaml } from "@codemirror/legacy-modes/mode/yaml"
+import { toml } from "@codemirror/legacy-modes/mode/toml"
 import { oneDark } from "@codemirror/theme-one-dark"
 
 const styles = document.createElement("style")
@@ -32,11 +44,21 @@ figure.code .cm-tools { margin:8px 12px }
 .cm-tools button:focus-visible, .cm-pane .cm-editor.cm-focused {
   outline:2px solid var(--snav-accent, var(--accent)); outline-offset:-2px;
 }
-.cm-pane { min-width:0; max-width:100%; border:1px solid var(--snav-rule, var(--rule)); border-radius:7px; overflow:hidden }
-.cm-pane[hidden], .cm-pane + [hidden] { display:none!important }
-.cm-pane .cm-editor { font-size:13px; text-align:left; direction:ltr; word-break:normal }
-.cm-pane .cm-scroller { max-height:min(65vh,36rem); font-family:var(--mono, monospace); line-height:1.6 }
-.cm-pane .cm-content { min-height:5em }
+.cm-pane,.cm-reading { min-width:0; max-width:100%; border:1px solid var(--snav-rule, var(--rule)); border-radius:7px; overflow:hidden }
+.cm-pane[hidden],.cm-pane:empty,.cm-pane + [hidden],.cm-reading:empty,.cm-reading:has(+ [hidden]),
+:is(.cm-pane,.cm-reading):has(.cm-editor) + :is(pre,textarea.src-edit) { display:none!important }
+:is(.cm-pane,.cm-reading) .cm-editor { font-size:13px; text-align:left; direction:ltr; word-break:normal; letter-spacing:normal }
+:is(.cm-pane,.cm-reading) .cm-scroller { font-family:var(--mono, monospace); line-height:1.6; overflow-wrap:anywhere }
+.cm-pane .cm-content[contenteditable=true] { min-height:5em }
+.cm-pane:has(.cm-hint) .cm-scroller { max-height:min(65vh,36rem) }
+.cm-reading { margin-block:6px }
+.rd .cm-reading i { color:var(--t) }
+.rd .cm-reading mark { padding:0 }
+.cm-reading .cm-scroller { max-height:min(70vh,40rem) }
+.cin .cm-reading { margin:0; border-inline-start:3px solid var(--accent) }
+@media (hover:none) and (pointer:coarse) {
+  .cm-pane:has(.cm-hint) .cm-editor { font-size:16px }
+}
 .cm-tools .py-run { background:var(--snav-accent,#006a65);color:var(--snav-bg,#fff);font-weight:650 }
 .cm-tools .py-run:not(:disabled):hover { color:var(--snav-accent,#006a65) }
 .cm-tools .py-run[aria-busy] { background:#a33429;color:white }
@@ -44,8 +66,8 @@ figure.code .cm-tools { margin:8px 12px }
 .py-practice { padding:14px 18px; border:1px solid var(--snav-rule); border-radius:12px; margin:20px 0; background:var(--snav-bg); scroll-margin-top:90px }
 .py-practice > summary { color:var(--snav-accent);cursor:pointer;font-weight:700; font-size:16px }
 .py-practice p,.py-panel p {margin:6px 0; font-size:14px; line-height:1.6}
-.py-practice pre,.py-output pre,.py-setup pre {white-space:pre;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:#152533;color:#e7f6f6;text-align:left;font:13px/1.55 monospace;margin:8px 0}
-.py-practice pre code,.py-output pre {color:#e7f6f6;background:#152533}
+.py-practice > pre,.py-panel .py-output pre,.py-panel .py-setup pre {white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:#152533;color:#e7f6f6;text-align:left;font:13px/1.55 monospace;margin:8px 0}
+.py-practice pre code,.py-practice pre.out,.py-panel .py-output pre {color:#e7f6f6;background:#152533}
 .py-panel {margin:6px 0 12px; overflow-wrap:anywhere}
 .py-panel .py-input {padding:0; margin:6px 0; background:transparent; border:none}
 .py-panel .py-input > summary {cursor:pointer; color:var(--snav-muted);font:13px/1.5 system-ui,sans-serif;padding:4px 0}
@@ -61,7 +83,24 @@ figure.code .cm-tools { margin:8px 12px }
 `
 document.head.append(styles)
 
+// ROS interface files list typed fields separated by --- between message sections.
+const rosInterface = StreamLanguage.define({
+  token(stream) {
+    if (stream.eatSpace()) return null
+    if (stream.match(/#.*/)) return "comment"
+    if (stream.match("---")) return "keyword"
+    if (stream.match(/[\w/]+(?:\[\d*\])?(?=\s+\w)/)) return "typeName"
+    stream.next()
+    return null
+  },
+})
+
 const languages = {
+  action: rosInterface,
+  dockerfile: StreamLanguage.define(dockerFile),
+  yaml: StreamLanguage.define(yaml),
+  toml: StreamLanguage.define(toml),
+  markdown: markdown(),
   python: python(),
   xml: xml(),
   cpp: cpp(),
@@ -72,6 +111,10 @@ const languages = {
 }
 const aliases = {
   py: "python",
+  yml: "yaml",
+  msg: "action",
+  srv: "action",
+  md: "markdown",
   urdf: "xml",
   xacro: "xml",
   mjcf: "xml",
@@ -85,6 +128,15 @@ const aliases = {
 
 function languageOf(source) {
   const file = source.closest("[data-file]")?.dataset.file
+  if (file?.split("/").pop().startsWith("Dockerfile")) return "dockerfile"
+  if (source.dataset.lang === "text") {
+    const code = source.textContent.trimStart()
+    if (/^FROM\s/.test(code)) return "dockerfile"
+    if (/^(# action\/|## std_msgs\/|std_msgs\/Header )/.test(code))
+      return "action"
+    if (code.startsWith("image_width:")) return "yaml"
+    return null
+  }
   const caption =
     source.closest("figure.code")?.querySelector("figcaption")?.textContent ||
     ""
@@ -131,25 +183,111 @@ function button(name, label) {
 let serial = 0
 const attached = new WeakSet()
 
+// Pages can contain hundreds of cells, most of them in closed sections.
+// Leave the original DOM available to the runners, slide search and copy buttons.
+const pending = new WeakMap()
+const nearby = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue
+      nearby.unobserve(target)
+      if (target.isConnected) pending.get(target)?.()
+      pending.delete(target)
+    }
+  },
+  { rootMargin: "600px 0px" }
+)
+
+function whenVisible(source, render) {
+  pending.set(source, render)
+  nearby.observe(source)
+}
+
+// Preserve the emphasis and numbered callouts in quoted slide code. Use
+// document offsets, not a text search, since several tokens can be identical.
+function slideMarks(source) {
+  const marks = []
+  const range = document.createRange()
+  range.setStart(source, 0)
+  for (const element of source.querySelectorAll("i,b,mark")) {
+    if (!element.textContent) continue
+    range.setEndBefore(element)
+    const from = range.toString().length
+    marks.push(
+      Decoration.mark({ tagName: element.localName }).range(
+        from,
+        from + element.textContent.length
+      )
+    )
+  }
+  return EditorView.decorations.of(Decoration.set(marks, true))
+}
+
+function codeState(language, doc, editing = null, source = null) {
+  const start = Number(source?.querySelector(".ln")?.textContent) || 1
+  const readOnly = [
+    EditorState.readOnly.of(true),
+    EditorView.editable.of(false),
+    EditorView.contentAttributes.of({
+      "aria-label": "소스 코드",
+      "aria-readonly": "true",
+    }),
+    lineNumbers({ formatNumber: (n) => String(start + n - 1) }),
+    source?.matches(".rd pre") ? slideMarks(source) : [],
+    syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+  ]
+  return EditorState.create({
+    doc,
+    extensions: [
+      editing || readOnly,
+      theme.of(colors()),
+      languages[language] || [],
+      EditorView.lineWrapping,
+    ],
+  })
+}
+
+function mount(parent, state) {
+  const view = new EditorView({ parent, state })
+  views.add(view)
+  return view
+}
+
+function showSource(source, language) {
+  if (!language) return
+  whenVisible(source, () => {
+    const host = document.createElement("div")
+    host.className = "cm-reading"
+    host.dataset.language = language
+    source.before(host)
+    mount(host, codeState(language, sourceText(source), null, source))
+  })
+}
+
 function attach(source) {
-  // In the chapters, text snippets are sample output. Decks also use text for ROS action definitions.
   if (
     attached.has(source) ||
     (source.matches(".sol-body > pre") &&
       source.previousElementSibling?.textContent.trim() ===
         "표준 입력으로 준 값") ||
-    source.matches(
-      ".out, [data-output-for], .snip [data-lang=text], [data-lang=output]"
-    )
+    source.matches(".out, [data-output-for], [data-lang=output]")
   )
     return
   attached.add(source)
 
-  // The runner reads the native textarea. Other pages keep their highlighted source intact
-  // for the original view, page search, and copying before the first edit.
+  if (source.matches(".rd pre"))
+    return showSource(source, slideLanguage(source))
+  if (source.matches("pre.nbcode, .py-setup pre"))
+    return showSource(source, "python")
+  if (source.matches("pre.md-src")) return showSource(source, "markdown")
+
+  // The runner continues to read the native textarea.
   const runner = source.matches("textarea.src-edit")
   const original = runner ? source.defaultValue : sourceText(source)
   const language = languageOf(source)
+  if (!language) return
+  if (source.matches(".snip [data-lang=text]"))
+    return showSource(source, language)
   const context =
     !runner && language === "python" ? practiceContext(source, original) : {}
   const initial = context.alternative ?? context.code ?? original
@@ -169,7 +307,7 @@ function attach(source) {
   if (adapted) {
     const load = button("cm-original", "원문으로 실습")
     load.addEventListener("click", () => {
-      if (pane.hidden) toggle.click()
+      if (!editing) toggle.click()
       replaceCode(original)
     })
     tools.append(load)
@@ -180,7 +318,6 @@ function attach(source) {
   const pane = document.createElement("div")
   pane.className = "cm-pane"
   pane.id = "example-editor-" + ++serial
-  pane.hidden = true
   // Nothing is saved: say so where the reader types, with the keys that leave or indent.
   const hint = document.createElement("p")
   hint.className = "cm-hint"
@@ -191,20 +328,19 @@ function attach(source) {
   toggle.setAttribute("aria-controls", pane.id)
   source.before(tools, pane)
 
-  let view
+  let view, draft
+  let editing = false
   function value() {
     if (runner) return source.value
-    return view ? view.state.doc.toString() : initial
+    return (editing ? view?.state : draft)?.doc.toString() ?? initial
   }
 
   let updatePractice
   function updateTools() {
     updatePractice?.()
     const changed = value() !== initial
-    toggle.setAttribute("aria-expanded", String(!pane.hidden))
-    if (runner)
-      toggle.textContent = pane.hidden ? "편집기 열기" : "기본 편집기로"
-    else if (pane.hidden)
+    toggle.setAttribute("aria-expanded", String(editing))
+    if (!editing)
       toggle.textContent = changed
         ? "편집 계속"
         : adapted
@@ -222,56 +358,55 @@ function attach(source) {
   }
 
   function replaceCode(code) {
-    if (view && view.state.doc.toString() !== code) {
-      view.dispatch({
-        changes: { from: 0, to: view.state.doc.length, insert: code },
-      })
-    }
+    if (editing) {
+      if (view.state.doc.toString() !== code)
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: code },
+        })
+    } else draft = undefined
     updateTools()
   }
 
-  toggle.addEventListener("click", () => {
-    if (pane.hidden) {
-      if (!view) {
-        view = new EditorView({
-          parent: pane,
-          doc: value(),
-          extensions: [
-            basicSetup,
-            theme.of(colors()),
-            languages[language] || [],
-            EditorView.lineWrapping,
-            indentUnit.of("    "),
-            EditorView.contentAttributes.of({
-              "aria-label": "예제 코드 편집",
-              "aria-describedby": hint.id,
-              spellcheck: "false",
-            }),
-            EditorView.updateListener.of((update) => {
-              if (!update.docChanged) return
-              if (runner) source.value = update.state.doc.toString()
-              updateTools()
-            }),
-          ],
-        })
-        views.add(view)
-        pane.append(hint)
-      } else if (runner) {
-        replaceCode(source.value)
-      }
-      source.hidden = true
-      pane.hidden = false
-      view.requestMeasure()
-      view.focus()
-    } else {
-      // Keep the draft and undo history while the original is on screen.
-      pane.hidden = true
-      source.hidden = false
-    }
+  function display(edit, focus = false) {
+    if (editing) draft = view.state
+    editing = edit
+    const state = editing
+      ? draft ||
+        codeState(language, runner ? source.value : initial, [
+          basicSetup,
+          indentUnit.of("    "),
+          EditorView.contentAttributes.of({
+            "aria-label": source.getAttribute("aria-label") || "예제 코드 편집",
+            "aria-describedby": hint.id,
+            spellcheck: "false",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged) return
+            if (runner) source.value = update.state.doc.toString()
+            updateTools()
+          }),
+        ])
+      : codeState(language, original, null, source)
+    if (view) view.setState(state)
+    else view = mount(pane, state)
+    if (editing) {
+      if (draft) view.dispatch({ effects: theme.reconfigure(colors()) })
+      pane.append(hint)
+      if (focus) view.focus()
+    } else hint.remove()
     updateTools()
-  })
+  }
 
-  if (runner) source.addEventListener("input", updateTools)
+  toggle.addEventListener("click", () => display(!editing, true))
+  if (runner) {
+    source.addEventListener("input", () => replaceCode(source.value))
+    if (source.closest(".cin")) display(true, document.activeElement === source)
+  }
+  if (!view)
+    whenVisible(source, () => {
+      if (!view) display(runner, document.activeElement === source)
+    })
+
   reset.addEventListener("click", () => {
     if (runnerReset) {
       // Read after the runner has restored its own source and cleared the live output.
@@ -287,7 +422,7 @@ function attach(source) {
       await navigator.clipboard.writeText(value())
       status.textContent = "복사했습니다."
     } catch {
-      if (pane.hidden) toggle.click()
+      if (!editing) toggle.click()
       view.focus()
       view.dispatch({ selection: { anchor: 0, head: view.state.doc.length } })
       status.textContent = "선택한 코드를 직접 복사하세요."
@@ -301,9 +436,8 @@ function attach(source) {
       const panel = source.nextElementSibling
       const sync = () => {
         const visible = reveal.getAttribute("aria-expanded") === "true"
-        if (!visible && !pane.hidden) toggle.click()
-        source.hidden = !visible || !pane.hidden
-        tools.hidden = panel.hidden = !visible
+        if (!visible && editing) display(false)
+        source.hidden = pane.hidden = tools.hidden = panel.hidden = !visible
       }
       new MutationObserver(sync).observe(reveal, {
         attributes: true,
@@ -317,6 +451,10 @@ function attach(source) {
 
 const examples = [
   "pre.src",
+  "pre.nbcode",
+  "pre.md-src",
+  ".rd pre",
+  ".py-setup pre",
   "pre[data-lang]",
   "figure.code > figcaption + pre",
   "textarea.src-edit",
@@ -326,7 +464,9 @@ const examples = [
   ".prob pre.code",
   ".snip > pre:not(.out):not([data-lang]):has(>code)",
 ].join(", ")
+// Attaching a runnable example can add a new setup block.
 document.querySelectorAll(examples).forEach(attach)
+document.querySelectorAll(".py-setup pre").forEach(attach)
 
 function openPractice() {
   const practice = document.getElementById("python-practice")
@@ -338,7 +478,7 @@ window.addEventListener("hashchange", openPractice)
 // Chapters expand their embedded source data into DOM nodes at startup and on re-render.
 new MutationObserver((records) => {
   for (const record of records) {
-    if (record.target.closest(".cm-pane, .cm-tools")) continue
+    if (record.target.closest(".cm-pane, .cm-reading, .cm-tools")) continue
     for (const node of record.addedNodes) {
       if (!(node instanceof Element)) continue
       if (node.matches(examples)) attach(node)
