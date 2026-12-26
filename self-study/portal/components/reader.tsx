@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import {
   ArrowLeft,
+  ChartNoAxesCombined,
   CheckCircle2,
   Circle,
   CodeXml,
@@ -9,8 +10,10 @@ import {
   NotebookPen,
   X,
 } from "lucide-react"
+import { dataLabs, labLink } from "../lib/data_labs"
 import { readLink, type Lesson } from "../lib/model"
 import { SaveAlert, Star, useStudy, type Study } from "./study"
+import { Tooltip } from "./tooltip"
 
 function Notes({
   item,
@@ -31,9 +34,11 @@ function Notes({
     <aside className="notes">
       <div className="row">
         <h2>학습 노트</h2>
-        <button className="icon" aria-label="노트 닫기" onClick={close}>
-          <X />
-        </button>
+        <Tooltip label="노트 닫기">
+          <button className="icon" aria-label="노트 닫기" onClick={close}>
+            <X />
+          </button>
+        </Tooltip>
       </div>
       <p>{item.title}</p>
       <textarea
@@ -85,6 +90,8 @@ export function Reader({
   const [notes, setNotes] = useState(false)
   const [drafts] = useState(() => new Map<string, string>())
   const frame = useRef<HTMLIFrameElement>(null)
+  const labs = dataLabs.filter((lab) => item.key === "ch" + lab.chapter)
+  const lab = labs.find((lab) => link.endsWith("#" + lab.anchor)) ?? labs[0]
   const complete = !!study.records.get(item.key)?.completed
   const [saving, setSaving] = useState(false)
   const { ready, error, update } = study
@@ -222,52 +229,73 @@ export function Reader({
   return (
     <main className="reader">
       <header className="reader-head">
-        <a className="icon" href="/" aria-label="학습 홈으로">
-          <ArrowLeft />
-        </a>
+        <Tooltip label="학습 홈으로">
+          <a className="icon" href="/" aria-label="학습 홈으로">
+            <ArrowLeft />
+          </a>
+        </Tooltip>
         <h1>{item.title}</h1>
-        {item.key === "day2" && (
-          <a className="action" href="/read/runner" title="Python 실습">
-            <CodeXml />
-            <span>Python 실습</span>
-          </a>
+        {lab && (
+          <Tooltip label={lab.title}>
+            <a
+              className="action"
+              href={labLink(lab.id)}
+              aria-label="데이터 실습"
+            >
+              <ChartNoAxesCombined />
+              <span>데이터 실습</span>
+            </a>
+          </Tooltip>
         )}
-        <button
-          className="action"
-          disabled={!ready || saving}
-          aria-label="학습 완료"
-          aria-pressed={complete}
-          onClick={async () => {
-            setSaving(true)
-            await update(item.key, { completed: !complete })
-            setSaving(false)
-          }}
-        >
-          {complete ? <CheckCircle2 /> : <Circle />}
-          <span>{complete ? "완료됨" : "학습 완료"}</span>
-        </button>
-        <Star study={study} item={item} />
-        <button
-          className="action"
-          disabled={!ready}
-          aria-label="학습 노트"
-          aria-pressed={notes}
-          onClick={() => setNotes(!notes)}
-        >
-          <NotebookPen />
-          <span>노트</span>
-        </button>
-        {link && (
-          <a
-            className="icon"
-            href={link}
-            title="원본 새 탭에서 열기"
-            aria-label="원본 새 탭에서 열기"
-            target="_blank"
-            rel="noopener"
+        {item.key === "day2" && (
+          <Tooltip label="기구학 Python 실습 열기">
+            <a className="action" href="/read/runner" aria-label="Python 실습">
+              <CodeXml />
+              <span>Python 실습</span>
+            </a>
+          </Tooltip>
+        )}
+        <Tooltip label={complete ? "완료 표시 해제" : "학습 완료 표시"}>
+          <button
+            className="action"
+            disabled={!ready || saving}
+            aria-label="학습 완료"
+            aria-pressed={complete}
+            onClick={async () => {
+              setSaving(true)
+              await update(item.key, { completed: !complete })
+              setSaving(false)
+            }}
           >
-            <ExternalLink size={18} />
-          </a>
+            {complete ? <CheckCircle2 /> : <Circle />}
+            <span>{complete ? "완료됨" : "학습 완료"}</span>
+          </button>
+        </Tooltip>
+        <Star study={study} item={item} />
+        <Tooltip label={notes ? "학습 노트 닫기" : "학습 노트 열기"}>
+          <button
+            className="action"
+            disabled={!ready}
+            aria-label="학습 노트"
+            aria-pressed={notes}
+            onClick={() => setNotes(!notes)}
+          >
+            <NotebookPen />
+            <span>노트</span>
+          </button>
+        </Tooltip>
+        {link && (
+          <Tooltip label="원본 새 탭에서 열기">
+            <a
+              className="icon"
+              href={link}
+              aria-label="원본 새 탭에서 열기"
+              target="_blank"
+              rel="noopener"
+            >
+              <ExternalLink size={18} />
+            </a>
+          </Tooltip>
         )}
       </header>
       <SaveAlert study={study} />

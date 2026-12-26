@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { chapterTitle, resumeLink, type Entry, type Lesson } from "../lib/model"
 import { Star, type Study } from "./study"
+import { InfoPopover, Tooltip } from "./tooltip"
 
 type RecordRow = { item: Lesson; entry: Entry }
 const date = new Intl.DateTimeFormat("ko-KR", {
@@ -37,7 +38,14 @@ function ChapterChart({
   return (
     <section className="chapter-chart" aria-label="장별 읽은 위치">
       <div className="row">
-        <h2>장별 읽은 위치</h2>
+        <div className="row">
+          <h2>장별 읽은 위치</h2>
+          <InfoPopover label="읽은 위치와 완료 표시">
+            막대는 마지막으로 읽은 위치를 나타냅니다. 막대를 누르면 그 장을
+            이어서 읽습니다. 끝까지 읽어도 완료 표시는 자동으로 켜지지 않습니다.
+            교재 위의 학습 완료 버튼으로 표시합니다.
+          </InfoPopover>
+        </div>
         <span>
           <CircleCheck size={15} />
           {chapters.length}개 장 중 {completed.length}개 완료
@@ -54,19 +62,18 @@ function ChapterChart({
             (entry ? "읽은 위치 " + position + "%" : "기록 없음") +
             (entry?.completed ? ", 완료" : "")
           return (
-            <a
-              key={item.key}
-              href={resumeLink(item, entry)}
-              title={label}
-              aria-label={label}
-            >
-              <strong>{entry ? position + "%" : ""}</strong>
-              <div>
-                <span style={{ height: position + "%" }} />
-              </div>
-              <span>{item.chapter}장</span>
-              {entry?.completed && <CircleCheck size={14} aria-hidden="true" />}
-            </a>
+            <Tooltip key={item.key} label={label}>
+              <a href={resumeLink(item, entry)} aria-label={label}>
+                <strong>{entry ? position + "%" : ""}</strong>
+                <div>
+                  <span style={{ height: position + "%" }} />
+                </div>
+                <span>{item.chapter}장</span>
+                {entry?.completed && (
+                  <CircleCheck size={14} aria-hidden="true" />
+                )}
+              </a>
+            </Tooltip>
           )
         })}
       </div>

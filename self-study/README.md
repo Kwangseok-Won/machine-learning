@@ -21,6 +21,25 @@ pnpm portal:start
 - **실습실**에서 3장 Python 예제를 편집하고 실행합니다. 3D 실습과 코드 예제를 고르면 원래 교안의 해당 쪽을 엽니다. 전체 화면이 필요하면 교재 오른쪽 위의 새 탭 단추를 씁니다. 코드는 브라우저 안에서 실행됩니다. 페이지 권한을 가지므로 확인한 코드만 실행하세요. 편집한 코드는 새로고침 전에 복사해 두세요.
 - 같은 브라우저의 쿠키로 학습 기록을 찾습니다. 계정이나 기기 간 동기화 기능은 없습니다. 개인 메모는 서버의 SQLite 파일에 평문으로 남습니다. 쿠키를 지우면 다시 연결할 수 없습니다. 기존 사다리 등 각 교재 안에서 관리하는 실습 기록은 계속 브라우저에 남습니다. [저장 위치와 초기화 방법](api/README.md)을 확인하세요.
 
+## 데이터 실습
+
+웹 앱의 [데이터 실습](http://127.0.0.1:3000/?view=data)에서 한 가지를 고릅니다. 각 장의 상단과 실습실에도 입구가 있습니다. 실습에서 **본문**을 누르면 수업의 예제나 그래프가 있는 곳으로 돌아갑니다. 기존 진도와 학습 기록은 계속 교재 단위로 계산합니다.
+
+| 장 | 확인할 내용 |
+| --- | --- |
+| 8장 | 과정 잡음의 분산을 바꾸고 칼만 필터의 추정값이 새 거리를 따라가는 속도를 봅니다. |
+| 9장 | 영상에서 네 개의 bounding box를 같이 움직여 IoU를 비교합니다. Point Cloud에서는 높이 구간을 골라 남은 점의 개수를 확인합니다. |
+| 10장 | 합성 인물의 관절 17개 중 하나를 골라 영상 좌표와 주석의 거리를 확인합니다. |
+| 11장 | 같은 두 스캔에서 초기 방향 오차를 30°와 90°로 바꿉니다. ICP의 반복 횟수와 최종 방향 오차를 비교합니다. |
+| 12장 | 비례 이득을 바꾸며 제어기가 요구한 토크와 실제 토크가 달라지는 시점을 찾습니다. |
+| 14장 | 속도에 따라 순수 추종(Pure Pursuit)에서 앞을 보는 거리(lookahead distance)와 경로 추종 오차를 비교합니다. |
+| 18장 | DAgger의 데이터 수집 5회에서 수업 기록과 재현 기록을 성공률과 횟수로 비교합니다. |
+
+- 실습 화면은 외부 서비스 없이 열립니다. [CloudCompare](https://github.com/CloudCompare/CloudCompare)에서 PLY를 열거나 [CVAT](https://cvat.ai/)에서 ZIP을 가져오려면 [실습 파일 안내](app_tools/vision/README.md)를 따릅니다. [CloudCompare 개요](https://en.wikipedia.org/wiki/CloudCompare)에서 지원하는 작업도 살펴볼 수 있습니다.
+- CVAT에서 내보낸 ZIP의 압축을 풉니다. **내 주석 비교**에서 1 MB 이하의 COCO JSON 또는 YOLO TXT를 선택합니다. 이름과 크기가 같은 예제 영상 한 장의 주석을 비교합니다. 이미지와 파일 내용을 서버에 보내지 않습니다. 탭을 새로 고치면 입력한 주석이 사라집니다.
+- 9장의 기준은 OpenCV로 찾은 윤곽입니다. 10장의 기준은 3D 관절을 정면에 투영한 값입니다. 한 장의 연습 자료로 모델의 검출 성능을 일반화할 수 없습니다.
+- 8·12·14·18장 원본을 바꾸면 `node app_tools/experiments/generate.mjs`로 그래프 수치를 다시 만듭니다. 11장은 기존 ICP 자료를 직접 읽습니다. 9·10·11장의 이미지와 주석, PLY 재생성 방법은 [실습 파일 안내](app_tools/vision/README.md)에 있습니다.
+
 ## 교재를 바꾸는 방법
 
 1. [사이트 제작 절차](site/README.md)에 따라 원본을 고치고 해당 페이지를 다시 만듭니다. 기존 정적 페이지의 JS와 CSS만 묶을 때는 `pnpm build`를 씁니다.
@@ -36,6 +55,7 @@ pnpm format:check
 pnpm api:lint
 uv run --directory api --locked python export_openapi.py --check
 python -B app_tools/test_prepare.py
+python -B app_tools/vision/test_exports.py
 uv run --directory api --locked pytest -q
 ```
 
@@ -60,7 +80,9 @@ pnpm --filter study-portal test:browser
 | 화면과 검색 | Next.js App Router와 TypeScript를 사용합니다. 각 교재는 같은 출처의 프레임에서 엽니다. 교재마다 다른 수식, 미리 보기, 내비게이션과 실습 스크립트가 독립적으로 동작합니다. 검색은 서버가 공개 자료의 제목, 단원, 교안 본문과 코드 예제에서 찾습니다. |
 | 기록 화면 | TanStack Table로 정렬과 필터를 처리합니다. 그리드 엔진을 추가하지 않고 장별 읽은 위치는 CSS 막대로 표시합니다. TanStack Query가 학습 기록을 관리합니다. Query Devtools는 개발 모드에서만 표시합니다. 요청은 브라우저의 fetch로 보내고 페이지를 나갈 때도 저장하도록 keepalive를 사용합니다. |
 | 기록 | FastAPI, Pydantic, SQLAlchemy, SQLite와 Alembic으로 입력 검증과 저장, 스키마 변경을 한 곳에서 처리합니다. TypeScript에서 직접 쿼리하지 않아 Drizzle과 관련 Zod, ESLint 플러그인은 쓰지 않습니다. Uvicorn으로 직접 실행합니다. |
-| 실습 | React Three Fiber와 Three.js를 공유합니다. 로봇 모델은 WebGL을 쓸 수 없으면 정지 그림으로 표시합니다. MuJoCo가 수업의 물리 실습을 맡아 Rapier와 Babylon.js를 추가하지 않았습니다. 지구 좌표의 대규모 지형을 다루는 실습이 없어 Cesium도 제외했습니다. |
+| 데이터 시각화 | [D3.js](https://d3js.org/)의 d3-array, d3-scale, d3-shape로 위치, 축과 선을 계산합니다. React가 화면을 그립니다. [소스](https://github.com/d3/d3)와 [개요](https://en.wikipedia.org/wiki/D3.js)를 참고하세요. |
+| 도움말 | [Floating UI](https://floating-ui.com/docs/react)의 `@floating-ui/react-dom`이 창 가장자리에 맞게 도움말 위치를 정합니다. 자세한 설명은 클릭과 터치로 열고 Esc로 닫습니다. 교재 내부의 기존 링크 미리 보기는 유지합니다. |
+| 3D와 물리 실습 | React Three Fiber와 Three.js로 로봇과 교안의 3D 그림을 그립니다. 로봇 모델은 WebGL을 쓸 수 없으면 정지 그림으로 표시합니다. [Babylon.js](https://www.babylonjs.com/)도 웹 3D 엔진입니다. [코드](https://github.com/BabylonJS/Babylon.js)와 [개요](https://en.wikipedia.org/wiki/Babylon.js)를 검토했습니다. 현재 실습에서는 렌더링 역할이 겹쳐 기존 엔진을 유지합니다. 물리 실습에는 MuJoCo를 쓰므로 Rapier를 더하지 않았습니다. 대규모 지형을 다루는 실습이 없어 Cesium도 제외했습니다. |
 | 코드와 교안 | CodeMirror는 기존 편집 기능을 맡습니다. Pyodide는 3장 실행판에서 NumPy와 Matplotlib 등을 브라우저로 불러옵니다. 교안은 기존 페이지 그림과 교정된 텍스트를 사용합니다. PDF 원본을 공개하거나 PDF.js로 다시 그릴 필요가 없습니다. |
 | 작업 공간 | 기존 pnpm, Turborepo, EditorConfig, Prettier와 Tailwind 정렬 플러그인, npm-check-updates 설정을 유지합니다. 앱의 CSS는 교재 안의 Tailwind CSS와 분리했습니다. Next.js와 Turbo의 사용 통계 전송은 실행 명령에서 끕니다. |
 

@@ -16,6 +16,15 @@ on:
       - 'self-study/site/anchors.json'
       - 'self-study/site/public.json'
       - 'self-study/site/out/decks/search.json'
+      - 'self-study/site/out/ch*/index.html'
+      - 'self-study/robotics/ch8/page/widgets.js'
+      - 'self-study/robotics/ch11/page/*.json'
+      - 'self-study/robotics/ch12/page/widgets.js'
+      - 'self-study/robotics/ch12/page/step_expected.json'
+      - 'self-study/robotics/lab/data/rng.json'
+      - 'self-study/robotics/en/09-robot-vision/outputs/*'
+      - 'self-study/roadmap/widgets/path-tracking/widget.js'
+      - 'self-study/roadmap/lessons/ch18-sessions.md'
       - 'self-study/decks/examples.json'
       - 'self-study/decks/figures.json'
   push:
@@ -84,6 +93,7 @@ jobs:
           "$RUNNER_TEMP/oasdiff" breaking --allow-external-refs=false --fail-on ERR "$RUNNER_TEMP/base.json" api/openapi.json
       - name: Check workspace and production build
         run: |
+          uv run --no-project python -B app_tools/vision/test_exports.py
           pnpm format:check
           pnpm test
           pnpm --filter study-portal check

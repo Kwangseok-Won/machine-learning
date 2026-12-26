@@ -8,6 +8,7 @@ import {
   Bookmark,
   Box,
   Braces,
+  ChartNoAxesCombined,
   ChevronRight,
   CircleCheck,
   ClipboardCheck,
@@ -39,7 +40,11 @@ import {
 import { SaveAlert, Star, type Study, useStudy } from "./study"
 import { ChapterArt } from "./art"
 import { SearchBox } from "./search"
+import { Tooltip } from "./tooltip"
 
+const DataLabs = dynamic(() => import("./data_labs"), {
+  loading: () => <p role="status">데이터 실습을 여는 중입니다.</p>,
+})
 const Arm = dynamic(() => import("./arm"), {
   ssr: false,
   loading: () => <div className="arm-poster" />,
@@ -56,6 +61,7 @@ const groups: { title: string; items: NavItem[] }[] = [
       ["chapters", "장별 자습", BookOpen],
       ["decks", "강의 교안", Presentation],
       ["labs", "실습실", FlaskConical],
+      ["data", "데이터 실습", ChartNoAxesCombined],
     ],
   },
   {
@@ -116,14 +122,15 @@ function Hero({ lessons, study }: { lessons: Lesson[]; study: Study }) {
               onChange={(e) => setAngle(Number(e.target.value))}
             />
             <output>{angle}°</output>
-            <button
-              className="icon"
-              title="회전각 초기화"
-              aria-label="회전각 초기화"
-              onClick={() => setAngle(0)}
-            >
-              <RotateCcw size={15} />
-            </button>
+            <Tooltip label="회전각 초기화">
+              <button
+                className="icon"
+                aria-label="회전각 초기화"
+                onClick={() => setAngle(0)}
+              >
+                <RotateCcw size={15} />
+              </button>
+            </Tooltip>
           </div>
         )}
       </div>
@@ -346,6 +353,11 @@ function Collection({
               {filter}
             </button>
           ))}
+          {view === "labs" && (
+            <a className="chip" href={viewLink("data")}>
+              데이터 실습 <ChevronRight size={15} />
+            </a>
+          )}
           <span>{exercises ? selected.length : items.length}개</span>
         </div>
       )}
@@ -385,11 +397,13 @@ function Collection({
 }
 
 export function Dashboard({
+  lab,
   lessons,
   view,
   activities,
 }: {
   lessons: Lesson[]
+  lab?: string
   view: string
   activities: Activity[]
 }) {
@@ -485,12 +499,16 @@ export function Dashboard({
           </button>
         </header>
         <SaveAlert study={study} />
-        <Collection
-          activities={activities}
-          view={current[0]}
-          lessons={lessons}
-          study={study}
-        />
+        {current[0] === "data" ? (
+          <DataLabs id={lab} lessons={lessons} />
+        ) : (
+          <Collection
+            activities={activities}
+            view={current[0]}
+            lessons={lessons}
+            study={study}
+          />
+        )}
       </main>
     </div>
   )

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
+import { dataLabs } from "./data_labs.ts"
 import type { Hit, Lesson, Activity } from "./model.ts"
 
 type Page = Lesson & {
@@ -93,6 +94,17 @@ export function loadCatalog() {
       headings.add(heading)
       add(key, heading, title, id, 1)
     }
+  }
+  for (const lab of dataLabs) {
+    if (lessons.some((item) => item.key === "ch" + lab.chapter))
+      add(
+        "lab-" + lab.id,
+        lab.title,
+        lab.chapter + "장 데이터 실습 · " + lab.question,
+        "",
+        0,
+        "D3.js " + lab.badge + " " + lab.tags
+      )
   }
   if (plan.pages.day2) {
     const runner = {
