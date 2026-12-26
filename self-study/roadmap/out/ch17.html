@@ -110,6 +110,9 @@ dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
 .rm .where{font-size:13px;color:var(--ink-2)}
 .rm .math{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:8px 0;padding-block:2px}
 .rm .tbl{overflow-x:auto;max-width:100%;margin:12px 0 16px}
+.rm .tbl.wide{margin-bottom:0}
+.rm .tbl-hint{display:none;font-size:13px;color:var(--ink-2);text-align:right;margin:4px 0 16px;max-width:none}
+.rm .tbl.wide+.tbl-hint{display:block}
 .rm .tbl table{min-width:100%;border-collapse:collapse;font-size:14.5px}
 .rm td.n,.rm th.n{text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
 .rm li>ul,.rm li>ol{margin:4px 0}
@@ -4081,7 +4084,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <details class="quiz"><summary>PPO의 손실은 무엇으로 이루어지고, 로봇 수천 대를 함께 돌리는 학습에 왜 잘 맞을까요?</summary><div class="ans">
 <p>clipped surrogate objective에 음수를 붙인 것과 가치 손실, 그리고 구현에 따라 entropy bonus를 더한 것입니다. 보통의 기울기 계산만 쓰므로 모으기와 고치기를 모두 GPU 안에서 할 수 있습니다. 표본이 많을수록 기울기가 덜 흔들려 큰 배치를 잘 씁니다. 회차마다 자료를 버리는 약점은 수천 대가 한꺼번에 모으는 것으로 메웁니다.</p>
 </div></details>
-<p>PPO로 걷기를 학습하려면 정할 것이 더 있습니다. 정책이 무엇을 보고 무엇을 낼지, 보상을 어떻게 짤지, 시뮬레이터가 실물과 다를 때 어떻게 할지입니다. 로드맵의 <a href="https://woolimi.github.io/robotics-roadmap/#/p/sim2real-locomotion" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Sim-to-Real Locomotion</a> 강의가 이 이야기를 이어 갑니다.</p>
+<p>PPO로 걷기를 학습하려면 정할 것이 더 있습니다. 정책이 무엇을 보고 무엇을 낼지, 보상을 어떻게 짤지, 시뮬레이터가 실물과 다를 때 어떻게 할지입니다. 20장 페이지의 <a href="../ch20/index.html#sim2real-locomotion">시뮬레이션에서 배운 걷기를 실제 로봇으로</a>가 이 이야기를 이어 갑니다.</p>
 <h3 id="ppo-check">스스로 확인</h3>
 <div class="quiz card"><p><strong>문제 1.</strong> 학습률만 충분히 작게 잡으면, 정책이 한 번에 크게 바뀌는 일은 없다고 봐도 될까요?</p>
 <ol class="choices">
@@ -6265,7 +6268,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 </svg></div>
 <figcaption>로봇을 움직이는 쪽과 배우는 쪽을 나눈 SERL.</figcaption></figure>
 <p>위 그림처럼 SERL은 로봇을 움직이는 프로그램과 학습하는 프로그램을 나눠 따로 돌립니다. 그래서 신경망을 여러 번 고치는 동안에도 로봇은 정해진 때마다 계속 움직입니다. 고치는 횟수도 로봇의 걸음 수에 묶여 있지 않습니다. SERL이 공개한 부품 꽂기 코드의 기본값은 행위자를 한 번 고칠 때 비평가를 네 번 고치는 것입니다.</p>
-<p>로봇 쪽 프로그램은 1초에 10번 손끝(end effector)의 목표를 정합니다. 로봇 안의 제어기(controller)는 <a href="https://woolimi.github.io/robotics-roadmap/#/p/impedance-control" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">임피던스 제어(impedance control)</a>로 1초에 1,000번 그 목표를 향해 힘을 계산합니다. 목표 하나를 제어기가 100번에 나눠 따라가는 셈입니다. 저자들이 Franka 팔로 얻은 결과는 아래와 같습니다.</p>
+<p>로봇 쪽 프로그램은 1초에 10번 손끝(end effector)의 목표를 정합니다. 로봇 안의 제어기(controller)는 <a href="../ch15/index.html#impedance-control">임피던스 제어(impedance control)</a>로 1초에 1,000번 그 목표를 향해 힘을 계산합니다. 목표 하나를 제어기가 100번에 나눠 따라가는 셈입니다. 저자들이 Franka 팔로 얻은 결과는 아래와 같습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col">작업</th><th scope="col">시연</th><th scope="col">실물 학습 시간</th><th scope="col">성공</th></tr></thead>
 <tbody>
@@ -6276,7 +6279,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 <p>학습 시간에는 계산, 물건을 처음 자리로 되돌리는 시간, 일부러 멈춘 시간이 모두 들어 있습니다. 시연 100개로 <a href="../ch18/index.html#behavior-cloning">행동 복제(behavior cloning)</a>를 하면, 부품 꽂기의 성공률(success rate)이 SERL의 10분의 1이었습니다. SERL의 정책은 사람의 시연보다 최대 3배 빨리 일을 마쳤습니다.</p>
 <p><strong>HIL-SERL</strong>은 배우는 동안 사람이 끼어들게 합니다. 로봇이 잘못 움직이면 사람이 손으로 밀고 비트는 조종 장치(SpaceMouse)로 넘겨받아 바로잡고, 그 동작도 buffer에 넣습니다. 시연은 작업마다 20개에서 30개를 씁니다. 성공했는지는 카메라 영상을 보고 가려내는 신경망이 판정해 보상으로 줍니다.</p>
 <p>작업은 7가지이고, 논문의 표 1은 여러 단계짜리를 나눠 13줄로 적었습니다. 메모리 꽂기, 자동차 계기판 조립, Jenga 블록 빼기가 들어 있습니다. 13줄 모두 성공률이 100%였습니다. 대부분 1시간에서 2.5시간 배웠고, 타이밍 벨트 조립만 6시간이 걸렸습니다. 줄마다 100번씩 시도했고, IKEA 가구 전체 조립만 10번 시도해 모두 성공했습니다.</p>
-<p>견준 방법은 같은 에피소드 수와 개입 횟수로 배운 모방 학습(imitation learning)인 <a href="https://woolimi.github.io/robotics-roadmap/#/p/dagger" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">HG-DAgger</a>입니다. Jenga와 물건 뒤집기만 개입이 없는 행동 복제였습니다. 이 방법들의 평균 성공률은 49.7%였습니다. 시연과 개입을 모두 빼고 처음부터 배우면, 시험한 세 작업에서 성공률이 0%였습니다. 저자들은 처음부터 배우기 어려운 작업일수록 사람의 개입이 중요했다고 적었습니다.</p>
+<p>견준 방법은 같은 에피소드 수와 개입 횟수로 배운 모방 학습(imitation learning)인 <a href="../ch18/index.html#dagger">HG-DAgger</a>입니다. Jenga와 물건 뒤집기만 개입이 없는 행동 복제였습니다. 이 방법들의 평균 성공률은 49.7%였습니다. 시연과 개입을 모두 빼고 처음부터 배우면, 시험한 세 작업에서 성공률이 0%였습니다. 저자들은 처음부터 배우기 어려운 작업일수록 사람의 개입이 중요했다고 적었습니다.</p>
 <p>로봇 학습 라이브러리 LeRobot에도 HIL-SERL이 있습니다. <span class="nw">SO-100</span>과 <span class="nw">SO-101</span> 같은 작은 팔에서, 로봇 쪽 프로그램과 학습 쪽 프로그램을 따로 띄웁니다. 문서의 예는 1초에 10번 행동을 정합니다. 사람은 게임패드나 리더(leader) 팔로 끼어듭니다. 문서는 온도의 시작값으로 0.01이 알맞다고 적습니다. 너무 크게 잡으면 사람이 바로잡아도 효과가 적고 학습이 느려졌다고 합니다.</p>
 <details class="quiz"><summary><strong>확인 문제.</strong> 1초에 10번 행동을 정하는 로봇이 20분 동안 배웠습니다. 겪은 transition은 몇 개일까요? UTD ratio가 20이면 몇 번 고칠까요? 걸음마다 한 번 고치는 SAC 논문의 설정과 견줘 보세요.</summary><div class="ans">
 <ol>
@@ -6373,7 +6376,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
-<p>이 페이지에 나온 말 149개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 150개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>KL 발산<span class="en">KL divergence</span></dt><dd>두 확률 분포가 얼마나 다른지</dd></div>
 <div><dt>Q-러닝<span class="en">Q-learning</span></dt><dd>겪은 일 하나마다 점수표 Q의 한 칸을 고쳐 가며 배우는 방법</dd></div>
@@ -6394,7 +6397,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 <div><dt>관측<span class="en">observation</span></dt><dd>그 순간 로봇이 센서로 알게 된 값</dd></div>
 <div><dt>관측 공간<span class="en">observation space</span></dt><dd>받을 수 있는 관측의 모음</dd></div>
 <div><dt>교차 엔트로피<span class="en">cross-entropy</span></dt><dd>정답에 준 확률이 낮을수록 커지는 손실</dd></div>
-<div><dt>궤적<span class="en">trajectory</span></dt><dd>지나간 상태와 행동을 시간 순서로 늘어놓은 것</dd></div>
+<div><dt>궤적<span class="en">trajectory</span></dt><dd>상태와 행동을 시간 순서로 늘어놓은 것. 팔과 차에서는 지나갈 길에 시각을 붙인 것</dd></div>
 <div><dt>그래디언트 클리핑<span class="en">gradient clipping</span></dt><dd>기울기 전체의 크기가 정한 값을 넘으면 그만큼 줄이는 일</dd></div>
 <div><dt>기대값<span class="en">expected value</span></dt><dd>나올 수 있는 값마다 확률을 곱해 모두 더한 값. 아주 많이 되풀이했을 때의 평균</dd></div>
 <div><dt>기울기<span class="en">gradient</span></dt><dd>파라미터를 조금 늘릴 때 결과가 변하는 비율</dd></div>
@@ -6497,6 +6500,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 <div><dt>log-derivative trick</dt><dd>확률의 기울기를 확률과 로그 확률의 기울기의 곱으로 바꿔 쓰는 방법</dd></div>
 <div><dt>MDP</dt><dd>상태, 행동, transition, 보상, 할인율로 적은 문제. Markov decision process의 줄임말</dd></div>
 <div><dt>moving target</dt><dd>고칠 때마다 목표도 함께 움직여 따라잡기 어려운 일</dd></div>
+<div><dt>MPPI</dt><dd>명령을 조금씩 흔든 후보 수천 개를 미리 굴려 보고, 비용이 작은 후보를 크게 쳐서 평균하는 MPC</dd></div>
 <div><dt>off-policy</dt><dd>자료를 모은 정책과 배우는 정책이 달라도 되는 방법</dd></div>
 <div><dt>on-policy</dt><dd>지금 고치려는 정책으로 모은 자료로 배우는 방법</dd></div>
 <div><dt>online network</dt><dd>지금 학습하는 쪽의 신경망. target network와 구별하려고 부르는 이름</dd></div>
@@ -6530,11 +6534,63 @@ success rate over 20 test episodes 100%</code></pre></div>
   </main>
 </div>
 <script>
-/* Page behaviour: the contents list with the parts of the lesson being read, a hint on figures wider than the screen,
-   formulas wider than their line, folds that open when a link leads into them, and the jump to #hash after the formulas
-   changed the page height. Adapted from the chapter-13 page script. */
+/* What an adapted lesson needs from the page it stands on: a hint under figures and tables wider than the screen, and
+   folds that open when a link leads into them. page.js of this kit calls the parts; a chapter page that takes lessons in
+   (more/<key>.md) calls lessonTools.start(). */
+const lessonTools = (function () {
+  'use strict';
+
+  /* A figure or a table wider than its box scrolls inside it: say so, and let the keyboard reach it. */
+  function fitWide() {
+    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
+      const [marked, name, words] = box.matches('.tbl') ? [box, 'tbl-hint', '표를 옆으로 밀면 나머지가 보입니다.'] : [box.closest('figure'), 'lf-hint', '그림을 옆으로 밀면 나머지가 보입니다.'];
+      const wide = box.scrollWidth > box.clientWidth + 1;
+      if (wide && !box.nextElementSibling?.classList.contains(name)) {
+        const hint = document.createElement('p');
+        hint.className = name; hint.textContent = words;
+        box.after(hint);
+      }
+      marked.classList.toggle('wide', wide);
+      if (wide) box.tabIndex = 0; else box.removeAttribute('tabindex');
+    }
+  }
+
+  /* Opens the folds around a place. True when one of them was closed. */
+  function openFolds(target) {
+    let closed = false;
+    for (let d = target && target.closest('details'); d; d = d.parentElement.closest('details')) { closed = closed || !d.open; d.open = true; }
+    return closed;
+  }
+  const hashTarget = () => (location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null);
+
+  /* Calls `then` when the formulas are set; gives up after about 10 s if the formula library never loads. */
+  function afterFormulas(then) {
+    let tries = 0;
+    const look = () => {
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(then);
+      else if (++tries < 50) setTimeout(look, 200);
+    };
+    look();
+  }
+
+  /* On a chapter page: its own script makes the contents list and fits the formulas. */
+  function start() {
+    const lead = () => { const t = hashTarget(); if (t && t.closest('.rm') && openFolds(t)) t.scrollIntoView({ behavior: 'instant' }); };
+    fitWide();
+    lead();
+    window.addEventListener('hashchange', lead);
+    window.addEventListener('resize', fitWide);
+    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('.rm')) fitWide(); }, true);
+    afterFormulas(fitWide);
+  }
+  return { fitWide, openFolds, hashTarget, afterFormulas, start };
+})();
+/* Page behaviour: the contents list with the parts of the lesson being read, formulas wider than their line, and the jump
+   to #hash after the formulas changed the page height. What a lesson needs on any page stands in lesson.js, which the
+   build puts before this file. Adapted from the chapter-13 page script. */
 (function () {
   'use strict';
+  const { fitWide, openFolds, hashTarget, afterFormulas } = lessonTools;
 
   function buildToc() {
     const list = document.getElementById('toc-list');
@@ -6580,21 +6636,6 @@ success rate over 20 test episodes 100%</code></pre></div>
     wide.addEventListener('change', sync);
   }
 
-  /* A figure wider than its box scrolls inside it: say so, and let the keyboard reach it. */
-  function fitFigures() {
-    for (const figure of document.querySelectorAll('figure.lf')) {
-      const box = figure.querySelector('.lf-scroll');
-      const wide = box.scrollWidth > box.clientWidth + 1;
-      if (wide && !figure.querySelector('.lf-hint')) {
-        const hint = document.createElement('p');
-        hint.className = 'lf-hint'; hint.textContent = '그림을 옆으로 밀면 나머지가 보입니다.';
-        box.after(hint);
-      }
-      figure.classList.toggle('wide', wide);
-      if (wide) box.tabIndex = 0; else box.removeAttribute('tabindex');
-    }
-  }
-
   /* An inline formula wider than its paragraph (phones) gets a line of its own that scrolls. */
   function fitMath() {
     for (const m of document.querySelectorAll('mjx-container:not([display])')) {
@@ -6603,11 +6644,6 @@ success rate over 20 test episodes 100%</code></pre></div>
       if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
     }
   }
-
-  function openFolds(target) {
-    for (let d = target && target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-  }
-  const hashTarget = () => (location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null);
 
   // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
   // the page no longer jumps to #hash by itself.
@@ -6619,20 +6655,15 @@ success rate over 20 test episodes 100%</code></pre></div>
 
   function start() {
     buildToc();
-    fitFigures();
+    fitWide();
     openFolds(hashTarget());
     window.addEventListener('hashchange', () => openFolds(hashTarget()));
-    // a fold hides its figures and formulas: they are measured when it opens
-    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('main')) { fitFigures(); fitMath(); } }, true);
+    // a fold hides its figures, tables and formulas: they are measured when it opens
+    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('main')) { fitMath(); fitWide(); } }, true);
     const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = hashTarget(); if (t) t.scrollIntoView({ behavior: 'instant' }); };
     again();
-    window.addEventListener('resize', () => { fitFigures(); fitMath(); });
-    let tries = 0;                                            // give up after about 10 s if the formula library never loads
-    const mj = () => {
-      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => { fitMath(); again(); });
-      else if (++tries < 50) setTimeout(mj, 200);
-    };
-    mj();
+    window.addEventListener('resize', () => { fitMath(); fitWide(); });
+    afterFormulas(() => { fitMath(); fitWide(); again(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

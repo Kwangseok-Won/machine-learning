@@ -1,6 +1,6 @@
 # 자료 기록
 
-로드맵에서 옮긴 강의의 자료는 강의마다 `check/<강의>.md`에 적습니다. 이 파일에는 우리가 직접 쓴 부분의 자료를 적습니다. 지금은 페이지 `ch17`의 세 부분(`ch17-sessions`, `saving-a-policy`, `ppo-libraries`)입니다. 2026-12-23에 클라우드 세션에서 읽었습니다. 받은 사본은 스크래치에 두었고, 여기에는 요약과 짧은 인용만 적습니다. 웹의 글은 자료로만 읽었습니다.
+로드맵에서 옮긴 강의의 자료는 강의마다 `check/<강의>.md`에 적습니다. 이 파일에는 우리가 직접 쓴 부분의 자료를 적습니다. 지금은 페이지 `ch17`의 세 부분(`ch17-sessions`, `saving-a-policy`, `ppo-libraries`)과 페이지 `ch18`의 한 부분(`ch18-sessions`, 아래의 "18장의 수업 자료")입니다. 2026-12-23에 클라우드 세션에서 읽었습니다. 받은 사본은 스크래치에 두었고, 여기에는 요약과 짧은 인용만 적습니다. 웹의 글은 자료로만 읽었습니다.
 
 학습자가 2026-12-23에 보낸 링크는 이것입니다(그대로 옮김).
 
@@ -67,6 +67,34 @@ SHA-256은 받은 파일의 앞 16자입니다.
 
 책 누리집 `incompleteideas.net`은 https로 두 번 열어 보았는데, 한 번은 끊겼고 한 번은 스스로 서명한 인증서가 왔습니다. http로는 열립니다. 그래서 페이지의 링크를 http로 적었습니다.
 
+## 18장의 수업 자료
+
+`ch18-sessions`와 18장의 '수업에서' 상자가 쓴 자료입니다. 웹 자료는 쓰지 않았습니다. 강의마다의 자료는 `check/<강의>.md`에 있습니다.
+
+| 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|
+| 교안 「학습과 현장 4일차」(`learn4`, 70쪽) | `../decks/data/learn4.json`, 그림은 `../decks/redrawn/learn4.json`의 글자 | 모든 쪽의 글을 읽음. 찾아가기 표의 쪽은 쓰면서 한 번 더 엶 | 70쪽 끝까지. `ch18-sessions`는 2~42쪽을 씀 |
+| 교재 『파이썬 완전 백과사전』 3권 18장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `5ab2164e29b6f841` | 글로 읽음 | 끝까지. 교안의 18.10절(myCobot)과 18.11절은 이 판에 없음 |
+| 수업 코드 `src/18-imitation-learning` | 로봇 과정 저장소 `9c1ec82`(2026-12-23). 폴더는 `cf7741d`(2026-12-16)에서 마지막으로 바뀜 | `전문가.py`, `모방환경.py`, `시연도구.py`, `정책도구.py`, `다거.py`, `갈림길.py`를 읽음. 스크래치 사본에서 b01~b13과 `lab16_push.py`, `lab17_dart.py`, `lab18_left.py`를 돌림 | 읽은 모듈은 끝까지. 찍힌 수는 `check/class_runs.txt` |
+
+수업 코드에서 바꾼 것은 둘입니다. `정책도구.py`의 스레드 수를 4에서 1로 줄였습니다(이 컴퓨터를 다른 일과 나눠 쓰느라). b01에서는 사진을 찍는 함수를 빈 것으로 바꿨습니다(화면이 없어서). 갈림길의 b11과 b12는 수업의 설정 그대로 돌렸습니다.
+
+## 18장의 마지막 확인에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 고침 줄 102개는 모두, 그 밖의 말은 45개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| 시연 모으기 | LeRobot 논문, LeRobot 0.6.1과 0.7.1의 기록 루프와 설정과 문서(Imitation Learning on Real-World Robots, SO-101, LeRobotDataset v3), RoboTurk, UMI, Open X-Embodiment, robomimic, MuJoCo 문서, 데이터셋 `lerobot/svla_so101_pickplace`의 `meta`와 표와 영상 파일 |
+| 행동 복제 | Bojarski 등 2016, ALVINN, Ross와 Bagnell 2010, Diffusion Policy 3.2절과 4.1절, LeRobot 0.3.3의 설정, 교재 3권 7.11절 |
+| DAgger | DAgger 논문(2011), Ross 등의 무인기 논문, HG-DAgger, SafeDAgger, RaC, ALOHA Unleashed, arXiv 2009.05990, LeRobot 0.6.1의 `dagger.py`와 사람이 바로잡는 문서, 교재 3권 18.8절 |
+| ACT | ACT 논문과 부록, 저자들의 코드 `tonyzhaozh/act`, DETR의 코드, LeRobot 0.6.1과 0.7.1의 설정과 모델, 공개된 모델 카드, π0 논문 |
+| 확산 정책 | Diffusion Policy 확장판(2303.04137v5)의 글과 표와 부록, 저자들의 코드(커밋 `5ba07ac`), gym-pusht, LeRobot의 모델 카드와 `eval_info.json`, RT-1 |
+| 시연을 입력으로 넣는 모방 학습 | Instant Policy 2판의 글과 부록 전부, Implicit Graph Alignment, 저자들의 코드 `vv19/instant_policy`, 회사의 블로그, PyTorch Geometric의 문서 |
+| 수업 | 교안 `learn4`의 70쪽 전부, 교재 3권 18장, 16.3절, 수업 코드의 모듈과 찍힌 기록 |
+
+GitHub의 파일 보기 화면은 이 세션에서 열리지 않아 같은 파일을 raw 주소에서 읽었습니다.
+
 ## MathJax의 판
 
 이 페이지는 사이트의 다른 페이지처럼 MathJax 3.2.2를 씁니다. 새 판으로 옮길지는 나중에 사이트 전체에서 정합니다. 읽은 글이 판에 대해 적은 것은 이렇습니다.
@@ -75,3 +103,76 @@ SHA-256은 받은 파일의 앞 16자입니다.
 - 2 판도 계속 쓸 수 있다고 적습니다. 아주 오래된 브라우저에는 3.2나 2.7을 쓰라고 합니다. 3 판은 IE11을 지원했습니다.
 - 저장소의 README도 `mathjax@4`를 설치하게 하고, 3 판과 2 판은 `legacy-v3`, `legacy-v2`라는 가지에 있습니다.
 - 위키백과의 글은 판마다 무엇이 달라졌는지 적지 않습니다. 가장 새로운 판의 번호는 다른 데이터베이스에서 가져오게 되어 있어 글에서는 보이지 않습니다.
+
+## 페이지 `ch15`의 `ch15-sessions`
+
+15장 페이지에서 우리가 직접 쓴 부분은 이것 하나입니다. 2026-12-23에 읽었습니다. 나머지 세 절의 자료는 `check/grasping.md`, `check/classical-pick.md`, `check/impedance-control.md`에 있습니다.
+
+| 번호 | 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|---|
+| 1 | 교안 「학습과 현장 1일차, 추가 자료판」(`learn1b`, 128쪽) | `../decks/data/learn1b.json`(PDF의 SHA-256 앞 16자 `a3b4d27be5e41336`) | 모든 쪽의 글을 읽고, 찾아가기 표의 쪽을 `check/ch15-sessions.py`가 하나씩 견줌 | 128쪽 끝까지 |
+| 2 | 교재 『파이썬 완전 백과사전』 3권 15장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `15ff5123f7a86e8c` | 절의 제목은 모두, 15.5절, 15.6절, 15.8절, 15.9절은 글로 읽음 | MoveIt은 말로 찾음. 한 번도 나오지 않음 |
+| 3 | 우리 사이트의 페이지 `ch4`, `cone`, `day2`, `ch9`, `ch12`, `ch13`, `hbkb` | 2026-12-23의 사이트 | 표가 잇는 자리의 글을 읽음 | 그 자리만 |
+
+### 확인 단계에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 고침 줄은 모두, 그 밖의 말은 60개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| grasp의 품질과 배우는 방법 | Ferrari와 Canny 1992(2292~2294쪽), Roa와 Suárez 2015(3.3.1절), Dex-Net 2.0(4~6절, 표 III과 IV, 부록), Dex-Net 3.0(3~7절), GraspNet-1Billion(3절, 표 2), Contact-GraspNet의 논문과 코드 `build_6d_grasp`, AnyGrasp(5, 6절), ClearGrasp, Levine 등 2016의 두 논문 |
+| 들 수 있는 무게 | Robotiq 2F-85와 2F-140 설명서 세 판: 2018년, 2021년(PDF 79, 80쪽), 2024년(PDF 101, 102쪽)과 제품 자료. 2021년과 2024년 판은 예를 130N으로 계산하고, 바로 뒤의 표에 5 kg을 적음. Schmalz의 흡착 컵 계산 |
+| 집고 놓기 | Correll 등 2016(1~5절, 표 II와 III, 그림 11), YOLO-World(4절, 표 2), MoveIt 2 튜토리얼의 `mtc_node.cpp`와 개념 설명, MoveIt Task Constructor의 코드, OpenCV의 색 공간 튜토리얼 |
+| 힘과 임피던스 | Raibert와 Craig 1981, Khatib 1987, Modern Robotics 5.2절과 11.4~11.7절, Hogan 1985의 초록, SERL(4.5절), VICES(3~6절), libfranka의 예제와 머리말 파일, franka_ros2의 가지 jazzy, ros2_controllers의 admittance_controller, Franka FCI 문서, URScript 설명서 13.1.11절 |
+| FR3의 손끝 질량 | MuJoCo Menagerie의 FR3 모델. 집게 없는 팔 끝, 관절 0, −45, 0, −135, 0, 90, 45도, 앞뒤 6.05 kg, 옆 3.61 kg, 위아래 4.15 kg. 비스듬한 방향까지 넣으면 3.6~7.6 kg |
+| 수업 | 교안 `learn1b`의 128쪽 전부와 `learn1c` 18~26쪽, 교재 3권 15.3절, 수업 코드 `src/15-manipulation`의 사본을 돌린 결과 |
+
+## 페이지 `ch20`의 `ch20-sessions`
+
+20장 페이지에서 우리가 직접 쓴 부분입니다. 2026-12-23에 읽고 돌렸습니다. 옮긴 강의의 자료는 `check/sim2real-locomotion.md`와 `check/real-robot.md`의 5절에 있습니다.
+
+| 번호 | 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|---|
+| 1 | 교안 「로봇 학습과 현장 5일차」(`learn5`, 64쪽) | `../decks/data/learn5.json`(PDF의 SHA-256 앞 16자 `cd3b4cfa5687dd61`) | 모든 쪽의 글을 읽고, 표에 옮긴 숫자와 쪽을 `check/ch20-sessions.py`가 하나씩 견줌 | 64쪽 끝까지 |
+| 2 | 교안 「로봇 기초 6일차 하드웨어, 11월 23일 판」(`hw2`) | `../decks/data/hw2.json`(`7e2434468d228ff1`) | 서보와 안전을 다룬 쪽만 글로 읽음 | 46~48, 53, 54, 60, 66~68, 73~76, 79쪽 |
+| 3 | 교재 『파이썬 완전 백과사전』 3권 20장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `1500ff97c2bdf24d` | 글을 읽고, myCobot은 말로 찾음 | 글은 끝까지. myCobot은 한 번도 나오지 않음 |
+| 4 | 수업의 코드 `src/20-sim2real` | 수업 저장소의 커밋 `9c1ec825` | 사본에서 예제 14개를 하나씩 돌림. 찍힌 글은 `check/ch20_runs.txt` | 예제와 그것이 쓰는 도구 파일 |
+| 5 | 우리 사이트의 페이지 `ch4`, `ch7`, `ch8`, `ch9`, `ch12` | 2026-12-23의 사이트 | 표와 상자가 잇는 자리의 글을 읽음 | 그 자리만 |
+
+읽지 못한 것은 직접 실행의 `lab1.py`부터 `lab6.py`입니다. 수업 저장소에도 교재 저장소에도 없습니다.
+
+`real-robot`의 안전 부분이 기대는 것은 둘입니다. 판이 바뀌면 다시 읽습니다.
+
+- LeRobot 커밋 `e536ac5e4b6f`(2026-12-22, 0.7.2)의 `rollout/`, `robots/`, `motors/motors_bus.py`, `configs/dataset.py`, `scripts/`, `utils/process.py`, `utils/keyboard_input.py`. 올린 기록이 공개되는지는 huggingface_hub의 `hf_api.py`(`create_repo`의 설명, 2026-12-23의 main)에서 보았습니다.
+- Waveshare가 나눠 주는 ST3215의 레지스터 표(V3.7, SHA-256 앞 8자 `76dd66ab`). 공장에서 나온 값과 보호 설정을 여기서 읽었습니다.
+
+자료끼리 다른 곳은 넷입니다.
+
+- **무작위화의 거래.** 교안 33쪽은 3.65도와 5.61도를 견줍니다. 두 점수는 잰 팔이 다릅니다. 같은 시뮬레이션 팔에서는 3.65도와 4.41도입니다(교안 42쪽). 페이지는 두 이득을 같은 팔에서 잰 표를 실었습니다.
+- **멈춤.** 교안 52쪽은 감싸개가 '멈춘다'고 적고, 코드는 힘을 뺍니다. 7장의 교안(`hw2` 74쪽)은 통신이 끊긴 팔이라면 버티게 합니다. 페이지는 둘을 나란히 적었습니다.
+- **교재의 절.** 교안은 myCobot을 20.9절, 정리를 20.10절이라고 적습니다. 공개된 원고는 20.9절이 정리입니다.
+- **돌린 숫자.** 이득이 110, 8인 제어기의 점수만 컴퓨터에 따라 달랐습니다. 까닭은 페이지의 「숫자가 다르게 나온 곳」에 있습니다.
+## 페이지 `ch14`의 `ch14-sessions`
+
+14장 페이지에서 우리가 직접 쓴 부분은 이것 하나입니다. 2026-12-23에 읽었습니다. 경로 추종 절의 자료는 `check/path-tracking.md`의 6절에, 자율주행 stack 절의 자료는 `check/driving-stack.md`의 6절에 있습니다.
+
+| 번호 | 자료 | 읽은 판 | 읽은 방법 | 끝까지 |
+|---|---|---|---|---|
+| 1 | 교안 「추정과 제어 5일차」 개정증보판(`navi3`, 148쪽) | `../decks/data/navi3.json`(PDF의 SHA-256 앞 16자 `ffb0e3ee52195f37`) | 모든 쪽의 글을 읽고, 찾아가기 표의 쪽과 표의 수를 `check/ch14-sessions.py`가 하나씩 견줌 | 148쪽 끝까지 |
+| 2 | 교재 『파이썬 완전 백과사전』 3권 14장 원고 | 교재 저장소 커밋 `7d15f7a`(2026-12-22), SHA-256 앞 16자 `e2df20b5f50e4ef8` | 글로 읽음 | 끝까지 |
+| 3 | 수업 코드 `src/14-navigation`의 영어판 `../robotics/en/14-navigation`과 그 출력 | 로봇 과정 저장소 `5a0a40f`(2026-12-09) | 예제와 직접 실행의 답 27개를 사본에서 돌려 기록과 견줌(Python 환경은 NumPy 2.5.5, SciPy 1.18.1, MuJoCo 4.0.1) | 모두 |
+| 4 | 우리 사이트의 페이지 `dwa`, `ch1`, `ch4`, `ch8`, `ch11`, `ch12`, `ch13`, `hbkb` | 2026-12-23의 사이트 | 표가 잇는 자리의 글을 읽음 | 그 자리만 |
+
+### 확인 단계에서 다시 연 자료
+
+2026-12-23에 글을 쓰지 않은 쪽이 다시 열어 본 것입니다. 고침 줄은 모두, 그 밖의 말은 100개쯤을 골라 아래의 자리에서 찾았습니다. 논문은 PDF를 `pdftotext`로 읽었습니다.
+
+| 무엇을 확인했나 | 어디에서 |
+|---|---|
+| 순수 추종과 스탠리 방법 | Coulter 1992, Hoffmann 등 2007(그림 2, 식 1), Thrun 등 2006(662쪽, 9절), Snider 2009(1~19쪽과 59~67쪽 가운데 견주는 부분, 15쪽과 66쪽), Macenski 등 2023 |
+| Nav2의 제어기 | navigation2의 가지 humble과 jazzy의 설정 파일, `controller_server.cpp`, DWB와 RPP와 MPPI의 코드와 README. 가지 iron, kilted, lyrical의 `nav2_params.yaml`. kilted의 `controller_server.cpp` 47행(DWB)과 lyrical의 `nav2_controller/include/nav2_controller/parameter_handler.hpp` 98행(MPPI) |
+| 자율주행 stack | Autoware 2.1.1(core 1.10.1, universe 0.53.2, launch 0.53.1)의 설정 파일, `maneuver_prediction.cpp`(295~352행), `path_processing.cpp`(421~431행), NDT와 EKF와 `vehicle_cmd_gate`와 `mrm_handler`의 코드와 README, 설계 문서의 Planning과 Localization |
+| 스캔 정합과 지도 | Magnusson 2009(55~70쪽), Poggenhans 등 2018(3절과 4절) |
+| 지연과 level | Lin 등 2018(2.4절, 5.1.2절), SAE J3016 2021년 4월 판(3절, 표 1과 표 2, 8.1절), Mercedes-Benz의 2024년 글, electrive와 heise와 auto motor und sport의 2026년 1월 기사 |
+| end-to-end | UniAD(표 7, 부록), Li 등 2024(표 1과 그 설명, 4절), Pomerleau 1988 |
+| 수업 | 교안 `navi3`의 5~148쪽, `learn2b`의 46, 62, 87, 89, 104, 107쪽, `slam3`의 17쪽과 22쪽. 수업 저장소의 원본 파일 15개를 사본에서 돌린 결과 |

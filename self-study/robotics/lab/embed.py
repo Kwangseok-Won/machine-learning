@@ -356,14 +356,27 @@ class Kit:
                 raise SystemExit(f"embed.py: {source} is missing; run gen_lab.py")
             out[self.base + published] = {"from": source.as_posix(), "contentType": CONTENT_TYPES[source.suffix]}
 
-        for rec in self.used_recs:
-            add(rec, DATA / rec)
+        for folder in sorted({rec.split("/")[1] for rec in self.used_recs}):
+            add(f"rec/{folder}.json", rec_bundle(folder))
         if any(SCENES[s]["mujoco"] for s in self.used_scenes):
             add("mujoco.js", DATA / "vendor" / "mujoco.js")
             add("mujoco.wasm", DATA / "vendor" / "mujoco.wasm")
         if any(SCENES[s]["rng"] for s in self.used_scenes):
             add("rng.json", DATA / "rng.json")
         return out
+
+
+def rec_bundle(folder: str) -> Path:
+    """data/rec/<folder>.json: every recording of a folder in one file, {name: recording} (player.js fetches it once per page).
+    Written again only when a recording changed. One file instead of up to 22: a version of the site holds 511 files."""
+    members = sorted((DATA / "rec" / folder).glob("*.json"))
+    if not members:
+        raise SystemExit(f"embed.py: no recordings in data/rec/{folder}; run gen_lab.py")
+    text = "{\n" + ",\n".join(f"{json.dumps(p.stem)}: {p.read_text(encoding='utf-8').strip()}" for p in members) + "\n}\n"
+    out = DATA / "rec" / f"{folder}.json"
+    if not out.exists() or out.read_text(encoding="utf-8") != text:
+        out.write_text(text, encoding="utf-8", newline="\n")
+    return out
 
 
 def self_check() -> None:

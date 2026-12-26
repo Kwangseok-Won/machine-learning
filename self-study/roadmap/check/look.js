@@ -1,10 +1,10 @@
 // A built page in a headless browser at 1280 and 400 px, light and dark. usage (from the kit's folder):
 //   node check/look.js out/ch18.html <empty scratch folder> [--shots]
 // It fails on a page wider than its window (folds closed and open), text under 12 px, text with less than 4.5 to 1 to
-// its ground, a formula that is missing or in error or (at 1280 px) wider than its paragraph, a figure without size, labels of a figure that overlap or leave it,
+// its ground, a formula that is missing or in error or (at 1280 px) wider than its paragraph, a figure or table that scrolls sideways without saying so, a figure without size, labels of a figure that overlap or leave it,
 // a contents list that does not lead to its parts, and any console error or warning. --shots also saves the page
 // with its folds open, in slices, for a person to look at. The browser is Edge on the PC; BROWSER_EXE names another one.
-// The debugging port is taken from 10800 to 10999 (other checkers of this repository use other ranges).
+// The browser takes a free debugging port itself, so runs can stand side by side.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -15,9 +15,9 @@ const outDir = path.resolve(process.argv[3]);
 const withShots = process.argv.includes('--shots');
 fs.mkdirSync(outDir, { recursive: true });
 const EXE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const port = 10800 + Math.floor(Math.random() * 200);
+const profile = path.join(outDir, 'profile' + process.pid);
 const browser = spawn(EXE, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
-  `--remote-debugging-port=${port}`, `--user-data-dir=${path.join(outDir, 'profile' + port)}`, 'about:blank'], { stdio: 'ignore' });
+  '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const KNOWN = [/Tracking Prevention blocked access to storage for https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/mathjax\//];   // Edge on a file:// page
 const getJson = (u) => new Promise((res, rej) => http.get(u, (r) => { let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej));
@@ -36,6 +36,18 @@ const inPage = {
     }
     if (document.documentElement.scrollWidth > W) found.unshift(`page ${document.documentElement.scrollWidth} in ${W}`);
     return found.slice(0, 8);
+  },
+  /* A figure or a table that goes on to the side says so below it, and only then; the keyboard reaches it. */
+  hints() {
+    const out = { wide: 0, found: [] };
+    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
+      if (!box.clientWidth) continue;
+      const wide = box.scrollWidth > box.clientWidth + 1, next = box.nextElementSibling;
+      const said = Boolean(next && /hint/.test(next.className) && next.getBoundingClientRect().height);
+      out.wide += wide;
+      if (wide !== said || (wide && box.tabIndex !== 0)) out.found.push(`${box.textContent.trim().slice(0, 40)}: ${box.scrollWidth} in ${box.clientWidth}, ${said ? 'hint' : 'no hint'}`);
+    }
+    return out;
   },
   /* Text under 12 px or with too little contrast. Figures are measured at the size they are drawn. */
   text() {
@@ -85,7 +97,7 @@ const inPage = {
 
 (async () => {
   let targets;
-  for (let i = 0; i < 80; i++) { try { targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
+  for (let i = 0; i < 80; i++) { try { const port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
   let id = 0, fails = 0;
@@ -140,6 +152,8 @@ const inPage = {
     await sleep(500);
     wide = await call('wide');
     check(`${name}: no sideways scroll with ${folds} folds open`, !wide.length, wide);
+    const hints = await call('hints');
+    check(`${name}: what goes on to the side says so (${hints.wide} figures and tables)`, !hints.found.length, hints.found.slice(0, 8));
     if (!phone) check(`${name}: no inline formula wider than its paragraph`, !(await run(`document.querySelectorAll('mjx-container.mjx-wide').length`)), 'write it as a display formula');
     const text = await call('text');
     check(`${name}: no text under 12 px`, !text.small.length, text.small);

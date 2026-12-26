@@ -201,7 +201,7 @@ def is_polite(stem: str) -> bool:
 
 def polite_word(stem: str) -> str:
     """The word before 다: 넘는 -> 넘습니다, 한 -> 합니다, 크 -> 큽니다, 있 -> 있습니다, 이 -> 입니다."""
-    if is_polite(stem):
+    if is_polite(stem) or stem.endswith("마"):                          # 합니다; 10ms마다: the particle 마다, no ending
         return stem + "다"
     last = stem[-1]
     if last == "는" and len(stem) > 1 and jong(stem[-2]) not in (NONE,):

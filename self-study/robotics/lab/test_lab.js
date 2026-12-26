@@ -2,6 +2,8 @@
 // 1. Each live scene's numbers against our verified English outputs and our own Python runs.
 // 2. Decoding of the recorded arrays (base64 float32) against Python's decoding.
 // 3. Helpers (Python number formats, numpy rounding) and the English-only rule for code and data keys.
+// 4. The one file per folder that the pages fetch (rec/<folder>.json, embed.py) holds every recording of the folder, and
+//    the player fetches it once.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -188,6 +190,35 @@ function testB09() {
   }
 }
 
+const recFolders = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+
+async function testBundles() {
+  const dir = path.join(HERE, 'data', 'rec');
+  const bundles = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
+  check('recordings in one file per folder of a page', bundles.length >= 3, bundles.join(' '));
+  for (const f of bundles) {
+    const all = json(path.join(dir, f)), folder = f.slice(0, -5);
+    const names = fs.readdirSync(path.join(dir, folder)).map((x) => x.slice(0, -5)).sort();
+    check(`rec/${f}: every recording of the folder`, JSON.stringify(Object.keys(all)) === JSON.stringify(names));
+    check(`rec/${f}: the recordings as they are`, names.every((n) => JSON.stringify(all[n]) === JSON.stringify(json(path.join(dir, folder, `${n}.json`)))));
+  }
+  const kept = LabKit.fetchJson, asked = [];
+  let offline = true;
+  LabKit.fetchJson = async (p) => { asked.push(p); if (offline) throw new Error('offline'); return json(path.join(HERE, 'data', p)); };
+  const error = await LabKit.fetchRecording('rec/04-mujoco-basics/b09_slope.json').catch((e) => e);
+  check('fetchRecording passes an error on', error instanceof Error && error.message === 'offline');
+  offline = false;
+  const [a, b] = await Promise.all(['b09_slope', 'b10_bounce'].map((n) => LabKit.fetchRecording(`rec/04-mujoco-basics/${n}.json`)));
+  const again = await LabKit.fetchRecording('rec/04-mujoco-basics/b09_slope.json');
+  check('fetchRecording tries again after an error and then fetches a folder once', asked.length === 2 && asked.every((p) => p === 'rec/04-mujoco-basics.json'), asked.join(' '));
+  check('fetchRecording gives the recording that was asked for', JSON.stringify(a) === JSON.stringify(json(path.join(dir, '04-mujoco-basics', 'b09_slope.json')))
+    && JSON.stringify(b) === JSON.stringify(json(path.join(dir, '04-mujoco-basics', 'b10_bounce.json'))) && again === a);
+  const before = JSON.stringify(a);
+  LabKit.decodeRecording(a);
+  check('decoding leaves the kept recording as it is', JSON.stringify(a) === before);
+  LabKit.fetchJson = kept;
+}
+
 function testRecordings() {
   const checks = json(path.join(HERE, 'data', 'rec_check.json'));
   check('rec_check has entries', checks.length > 0);
@@ -261,7 +292,7 @@ function testEnglishOnly() {
   check('lessons.json keys are English', keysOk(json(path.join(HERE, 'data', 'lessons.json'))));
   check('scenes.json keys are English', keysOk(sources));
   const dir = path.join(HERE, 'data', 'rec');
-  for (const folder of fs.readdirSync(dir)) for (const f of fs.readdirSync(path.join(dir, folder))) {
+  for (const folder of recFolders(dir)) for (const f of fs.readdirSync(path.join(dir, folder))) {
     check(`rec ${folder}/${f} keys are English`, keysOk(json(path.join(dir, folder, f))));
   }
 }
@@ -269,6 +300,7 @@ function testEnglishOnly() {
 (async () => {
   testHelpers();
   testRecordings();
+  await testBundles();
   testEnglishOnly();
   testB10();
   testB09();

@@ -1372,15 +1372,15 @@ CHAPTERS = [
     # copy; the English code is en/14-navigation since 2026-12-15 (stage en:14 of the run codex-1214). Its study page is the explainer dwa (section 14.5, deck navi3 page 81), joined to the site in stage
     # site:join of the run dwa on 2026-12-10; there is no chapter set for chapter 14.
     (14, "내비게이션: 바퀴 로봇을 목적지까지", "14-navigation",
-     "12/9 오전(21~23차시). 학습자가 적은 진도는 5일차 보충판 교안의 처음부터 끝까지입니다. 그 내용은 개정증보판의 1~98쪽입니다. 24~25차시는 수업 기록이 아직 없습니다.", [("navi2", [21, 22, 23]), ("navi3", [21, 22, 23, 24, 25]), ("navi", [21, 22, 23, 24, 25])], ["dwa"]),
+     "12/9 오전(21~23차시). 학습자가 적은 진도는 5일차 보충판 교안의 처음부터 끝까지입니다. 그 내용은 개정증보판의 1~98쪽입니다. 24~25차시는 수업 기록이 아직 없습니다.", [("navi2", [21, 22, 23]), ("navi3", [21, 22, 23, 24, 25]), ("navi", [21, 22, 23, 24, 25])], ["ch14", "dwa"]),
     # Chapters 15 to 24 (the main session of the cloud run, 2026-12-22): titles of 15 to 20 from the manuscript headings
     # (python-book manuscript-vol3/chapters/, 7d15f7a). The manuscript in the repository ends with "Chapter 21. 종합
     # 프로젝트: 책상 정리 로봇 팔", which the decks and the course folders count as chapter 23; it has no chapter on 21, 22
     # and 24 of the new numbering. Those titles are the decks' covers (CHAPTER_BOOK has the links). The lab copy of
     # 2026-11-25 has none of these chapters, and there are no chapter sets for them yet. Chapter 15 has the explainer cone
-    # (section 15.2) and its English code en/15-manipulation since 2026-12-23.
+    # (section 15.2) and its English code en/15-manipulation since 2026-12-23, and the page ch15 (SP/roadmap) since the same day.
     (15, "매니퓰레이션: 물건을 잡고 옮기기", "15-manipulation",
-     "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], ["cone"]),
+     "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], ["ch15", "cone"]),
     (16, "MPC 맛보기: 앞을 내다보며 움직이기", "16-mpc",
      "12/17(쪽 기록 없음), 12/21 오전(7~10차시). 학습자가 적은 진도는 12/21에 긴 판 교안의 45쪽부터 끝까지입니다.", [("learn2b", [6, 7, 8, 9, 10]), ("learn2c", [6]), ("learn2", [6, 7, 8, 9, 10])], []),
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
@@ -1390,7 +1390,7 @@ CHAPTERS = [
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
      "수업 기록이 아직 없습니다.", [("learn4", [19, 20])], []),
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
-     "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], []),
+     "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
     (21, "운용 설계: 임무를 끝까지 해내는 로봇", "21-mission-design",
      "수업 기록이 아직 없습니다.", [("field1", [1, 2, 3, 4, 5])], []),
     (22, "실시간 비전-제어 파이프라인: 카메라에서 바퀴까지", "22-camera-to-wheels",
@@ -1444,14 +1444,19 @@ STUDY_PAGES = {
     "ch11": ("robotics", "ch11", "11장 자습"),
     "ch12": ("robotics", "ch12", "12장 자습"),
     "ch13": ("robotics", "ch13", "13장 자습"),
+    # 2026-12-24: chapter 14 from two checked lessons of the Robotics Roadmap and a finder table of the class (SP/roadmap).
+    "ch14": ("robotics", "ch14", "14장 자습"),
     # 2026-12-10 (site:join of the run dwa): the explainer of deck navi3 page 81 (section 14.5). It lives only in the
     # site; until R/published.json has an entry for it, load_pages() takes its address from SP/site/pages.json.
     "dwa": ("robotics", "dwa", "DWA 그림 풀이"),
     # 2026-12-23 (queue 4 of the run codex-1214): the explainer of deck learn1b pages 33 and 34 (section 15.2).
     "cone": ("robotics", "cone", "마찰 원뿔 그림 풀이"),
+    # 2026-12-23: chapter 15 from three checked lessons of the Robotics Roadmap and a finder table of the class (SP/roadmap).
+    "ch15": ("robotics", "ch15", "15장 자습"),
     # 2026-12-23: chapters 17 and 18 from the checked lessons of the Robotics Roadmap and our own parts (SP/roadmap).
     "ch17": ("robotics", "ch17", "17장 자습"),
     "ch18": ("robotics", "ch18", "18장 자습"),
+    "ch20": ("robotics", "ch20", "20장 자습"),
     # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
     # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
     "glossary": ("site", "glossary", "용어집"),
@@ -1500,10 +1505,13 @@ PAGE_NOTES = {
     "ch11": "11장 자습 세트입니다. 절은 추정과 제어 3일차의 11~13차시를 따릅니다. 12/2 수업은 12차시까지 나갔습니다. 12/11 SLAM 보충 수업의 열두 교시도 한 부분으로 있습니다.",
     "ch12": "12장 자습 세트입니다. 절은 추정과 제어 3일차의 14~15차시를 따릅니다. 12/2 수업은 이 장에 닿지 않았습니다.",
     "ch13": "13장 자습 세트입니다. 절은 추정과 제어 4일차의 16~20차시를 따르고, 교안 쪽 번호는 보충판 기준입니다. 관절 공간과 퍼텐셜 필드 같은 그림 열두 개는 3차원 보기를 옆에 두고, 손으로 움직이는 실습 화면이 다섯 개 있습니다.",
+    "ch14": "14장 자습 페이지입니다. 1절은 추정과 제어 5일차의 21~25차시에서 배운 것을 찾아가는 표와 차시별 풀이이고, 뒤의 두 절은 경로를 따라가는 제어와 자율주행 stack을 다룹니다. 교안 쪽 번호는 개정증보판 기준입니다. 23차시의 동적 창은 그림 풀이 페이지가 따로 있습니다.",
     "dwa": "14장 14.5절, 추정과 제어 5일차 개정증보판 81쪽(23차시)의 동적 창(dynamic window) 그림을 수업 예제 동적창.py로 한 단계씩 움직여 보는 페이지입니다. 12/9 수업에 쓴 보충판 교안에서는 88쪽이 같은 그림입니다.",
     "cone": "15장 15.2절, 학습과 현장 1일차 추가 자료판 33쪽과 34쪽(2차시)의 마찰 원뿔(friction cone) 그림을 하나씩 움직여 보는 페이지입니다. 수업 예제 b03, b04, b05를 돌린 값과 직접 집어 보는 시뮬레이션이 있습니다.",
+    "ch15": "15장 자습 페이지입니다. 1절은 학습과 현장 1일차의 1~5차시에서 배운 것을 찾아가는 표이고, 뒤의 세 절은 잡기 계획, 집고 놓기, 힘 제어와 임피던스 제어를 다룹니다. 2차시의 마찰 원뿔은 그림 풀이 페이지가 따로 있습니다.",
     "ch17": "17장 자습 페이지입니다. 1절은 학습과 현장 3일차 12월 23일 판의 11~15차시를 따르고, 뒤의 여섯 절은 강화 학습의 기초, 정책 경사, PPO, 정책 저장하기, 학습 라이브러리, off-policy 방법을 다룹니다.",
-    "ch18": "18장 자습 페이지입니다. 지금은 행동 복제(behavior cloning) 한 절이 있습니다. 나머지는 강의를 확인하는 대로 더합니다.",
+    "ch20": "20장 자습 페이지입니다. 1절은 학습과 현장 5일차의 21~25차시에서 배우는 것을 찾아가는 표와 차시별 풀이이고, 2절은 시뮬레이션에서 배운 걷기를 실제 로봇으로 옮기는 법, 3절은 배운 정책을 작은 실물 팔에서 돌리는 법과 그 전에 볼 안전 장치입니다.",
+    "ch18": "18장 자습 페이지입니다. 1절은 학습과 현장 4일차의 16~18차시에서 배우는 것을 찾아가는 표와 차시별 풀이이고, 뒤의 여섯 절은 시연 모으기, 행동 복제, DAgger, ACT, 확산 정책, 시연을 입력으로 넣는 모방 학습을 다룹니다.",
     "wiki": "변환 행렬, DH 매개변수, 야코비안 행렬, 짐벌 락 등 위키백과 여덟 편의 한국어 번역입니다.",
     "materials": "동차 변환과 DH 자료, Modern Robotics에서 2일차와 같은 곳을 모은 자료실입니다.",
     "hbkb": "HB Robotics Knowledge Base를 자습서의 용어 기준과 참고 자료로 쓰는 페이지입니다. 이 지식 베이스(knowledge base)는 ROS 2로 로봇을 만드는 사람을 위한 짧은 영어 글 모음입니다. 용어 기준 표, 장별 읽기 지도, 모든 글의 한 줄 요약이 있습니다.",
@@ -1562,11 +1570,21 @@ STUDY_SECTIONS = {
     # 14.4 to 14.5) of all three day-5 decks leads to the explainer dwa. Its anchor is None: the link goes to the page
     # itself and carries the page's title (study_link). The text-only decks get no strips.
     **{(deck, 23): ("dwa", None) for deck in ("navi2", "navi3", "navi")},
-    # Chapter 15 (2026-12-23): session 2 (the friction cone, book 15.2) of the day-1 decks leads to the explainer cone.
+    # The other sessions lead to the parts of the page ch14 (2026-12-24), which has one part per session.
+    **{(deck, n): ("ch14", f"ch14-sessions-{n}") for deck in ("navi3", "navi") for n in (21, 22, 24, 25)},
+    **{("navi2", n): ("ch14", f"ch14-sessions-{n}") for n in (21, 22)},
+    # Chapter 15 (2026-12-23): session 2 (the friction cone, book 15.2) of the day-1 decks leads to the explainer cone, the other
+    # sessions to the finder table of the page ch15, which has one row per topic of every session.
     **{(deck, 2): ("cone", None) for deck in ("learn1b", "learn1r", "learn1")},
+    **{(deck, n): ("ch15", "ch15-sessions-map") for deck in ("learn1b", "learn1r", "learn1") for n in (1, 3, 4, 5)},
+    **{("learn1c", n): ("ch15", "ch15-sessions-map") for n in (4, 5)},
     # Chapter 17 (2026-12-23): sessions 11 to 15 of all three day-3 decks lead to their parts of the page ch17, which follow the
     # edition of 12/23 (learn3c); the other two editions have the same sessions.
     **{(deck, n): ("ch17", f"ch17-sessions-{n}") for deck in ("learn3c", "learn3b", "learn3") for n in range(11, 16)},
+    # Chapter 18 (2026-12-23): sessions 16 to 18 of the day-4 deck; its sessions 19 and 20 belong to chapter 19.
+    **{("learn4", n): ("ch18", f"ch18-sessions-{n}") for n in (16, 17, 18)},
+    # Chapter 20 (2026-12-23): sessions 21 to 25 of the day-5 deck.
+    **{("learn5", n): ("ch20", f"ch20-sessions-{n}") for n in range(21, 26)},
     # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
     # ch11:slam12 of the run codex-1214; periods 5 and 6 too, whose book sections are in chapter 8). The parts are h3
     # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.

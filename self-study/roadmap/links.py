@@ -4,7 +4,8 @@
     links.anchor("deck:learn4#20", "교안 20쪽")            the <a> or <span>; LinkError when there is no such place
 
     deck:<deck>#<page>      a slide of a deck. It stays plain text here and becomes a link in the site (decks_site.py)
-    book:<chapter>[.<n>]    a chapter or section of the manuscript of volume 3
+    book:<chapter>[.<n>]    a chapter or section of the manuscript of volume 3 (robots)
+    book2:<chapter>[.<n>]   the same of volume 2 (deep learning)
     page:<key>[#<anchor>]   a page of the site, with an anchor of site/anchors.json
     lesson:<id>[#<part>]    a lesson of the roadmap: our own text if there is one, else the roadmap's; or a part of our own.
                             #<part> is the end of the id of a heading in our text (lesson:ppo#gae leads to ppo-gae)
@@ -28,7 +29,7 @@ KIT = HERE.parent
 ROADMAP = "https://woolimi.github.io/robotics-roadmap/#/p/"
 HTTP_ONLY = ("http://incompleteideas.net/",)     # answers only without encryption (asked on 2026-12-23)
 # The learner's fork is the public address of the textbook since 2026-12-22 (site/moved.py maps the old one).
-BOOK = "https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol3/chapters/"
+BOOKS = {scheme: f"https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol{volume}/chapters/" for scheme, volume in (("book", 3), ("book2", 2))}
 
 
 class LinkError(ValueError):
@@ -70,16 +71,16 @@ class Links:
             raise LinkError(f"the page {key} has no anchor {anchor}")
         return f"../{key}/index.html" + (f"#{anchor}" if anchor else "")
 
-    def book_href(self, place: str) -> str:
+    def book_href(self, place: str, book: str = "book") -> str:
         chapter, _, _ = place.partition(".")
-        record = self.sources["book"]["chapters"].get(chapter)
+        record = self.sources[book]["chapters"].get(chapter)
         if not record:
             raise LinkError(f"the manuscript has no chapter {chapter}")
         if place == chapter:
-            return BOOK + record["file"]
+            return BOOKS[book] + record["file"]
         if place not in record["sections"]:
             raise LinkError(f"chapter {chapter} of the manuscript has no section {place}")
-        return BOOK + record["file"] + "#" + heading_anchor(f"{place} {record['sections'][place]}")
+        return BOOKS[book] + record["file"] + "#" + heading_anchor(f"{place} {record['sections'][place]}")
 
     def lesson_href(self, lesson: str) -> tuple[str, bool]:
         """(address, is it ours) of a lesson of the roadmap."""
@@ -109,10 +110,10 @@ class Links:
             if m.group(2) not in re.findall(r"\d+", label):
                 raise LinkError(f"{address}: the text says {label}")
             return f'<span class="lab-deck-ref" data-deck="{deck["id"]}" data-deck-page="{m.group(2)}">{label}</span>'
-        if scheme == "book":
+        if scheme in BOOKS:
             if place not in label:
                 raise LinkError(f"{address}: the text says {label}")
-            return outside(self.book_href(place), label)
+            return outside(self.book_href(place, scheme), label)
         if scheme == "page":
             return f'<a href="{self.site_href(place)}">{label}</a>'
         if scheme == "lesson":
@@ -138,20 +139,25 @@ def commit(clone: Path) -> str:
     return subprocess.run(["git", "-C", str(clone), "log", "-1", "--format=%h"], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def collect(roadmap: Path, book: Path) -> dict:
-    lessons = {}
-    for path in sorted((roadmap / "lessons").glob("*/README.md")):
-        text = path.read_text(encoding="utf-8")
-        lessons[path.parent.name] = re.search(r"^title: (.+)$", text, re.MULTILINE).group(1).strip("\"' ")
+def manuscript(folder: Path) -> dict:
+    """{number: {file, title, sections}} of the chapters of one volume."""
     chapters = {}
-    for path in sorted((book / "manuscript-vol3" / "chapters").glob("[0-9][0-9]-*.md")):
+    for path in sorted(folder.glob("[0-9][0-9]-*.md")):
         text = re.sub(r"^```.*?^```", "", path.read_text(encoding="utf-8"), flags=re.MULTILINE | re.DOTALL)
         number = str(int(path.name[:2]))
         title = re.search(r"^# (?:Chapter \d+\. *)?(.+)$", text, re.MULTILINE).group(1).strip()
         sections = {m.group(1): m.group(2).strip() for m in re.finditer(rf"^## ({number}\.\d+)\.? (.+)$", text, re.MULTILINE)}
         chapters[number] = {"file": path.name, "title": title, "sections": sections}
+    return dict(sorted(chapters.items(), key=lambda p: int(p[0])))
+
+
+def collect(roadmap: Path, book: Path) -> dict:
+    lessons = {}
+    for path in sorted((roadmap / "lessons").glob("*/README.md")):
+        text = path.read_text(encoding="utf-8")
+        lessons[path.parent.name] = re.search(r"^title: (.+)$", text, re.MULTILINE).group(1).strip("\"' ")
     return {"roadmap": {"commit": commit(roadmap), "lessons": lessons},
-            "book": {"commit": commit(book), "chapters": dict(sorted(chapters.items(), key=lambda p: int(p[0])))}}
+            **{scheme: {"commit": commit(book), "chapters": manuscript(book / f"manuscript-vol{volume}" / "chapters")} for scheme, volume in (("book", 3), ("book2", 2))}}
 
 
 def main() -> None:
@@ -161,8 +167,8 @@ def main() -> None:
     args = parser.parse_args()
     record = collect(args.roadmap, args.book)
     (HERE / "sources.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    sections = sum(len(c["sections"]) for c in record["book"]["chapters"].values())
-    print(f"OK: {len(record['roadmap']['lessons'])} lessons, {len(record['book']['chapters'])} chapters, {sections} sections")
+    counts = [f"{len(record[b]['chapters'])} chapters with {sum(len(c['sections']) for c in record[b]['chapters'].values())} sections" for b in BOOKS]
+    print(f"OK: {len(record['roadmap']['lessons'])} lessons, volume 3: {counts[0]}, volume 2: {counts[1]}")
 
 
 if __name__ == "__main__":

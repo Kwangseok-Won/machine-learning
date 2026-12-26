@@ -2,7 +2,7 @@
 //   node check/saving-a-policy-page.js out/ch17.html <empty scratch folder>
 // 1280 px with mouse and keyboard, 400 px with touch, light and dark, and once with reduced motion. What the figure shows
 // is held against the same functions run in Node (check/saving-a-policy.js holds those against PyTorch and MuJoCo).
-// The browser is Edge on the PC; BROWSER_EXE names another one. The debugging port is taken from 11000 to 11099.
+// The browser is Edge on the PC; BROWSER_EXE names another one. The browser takes a free debugging port itself.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -12,9 +12,9 @@ const core = require('../widgets/saving-a-policy/widget.js');
 const page = path.resolve(process.argv[2]), outDir = path.resolve(process.argv[3]);
 fs.mkdirSync(outDir, { recursive: true });
 const EXE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const port = 11000 + Math.floor(Math.random() * 100);
+const profile = path.join(outDir, 'profile' + process.pid);
 const browser = spawn(EXE, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
-  `--remote-debugging-port=${port}`, `--user-data-dir=${path.join(outDir, 'profile' + port)}`, 'about:blank'], { stdio: 'ignore' });
+  '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const getJson = (u) => new Promise((res, rej) => http.get(u, (r) => { let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej));
 
@@ -33,7 +33,7 @@ const FIRST = '성공입니다. 3.36초에 올라섰고, 마지막 1초 동안 0
 
 (async () => {
   let targets;
-  for (let i = 0; i < 80; i++) { try { targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
+  for (let i = 0; i < 80; i++) { try { const port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; targets = await getJson(`http://127.0.0.1:${port}/json`); break; } catch { await sleep(250); } }
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
   let id = 0, fails = 0, checks = 0, view = '';

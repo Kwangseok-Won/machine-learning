@@ -35,7 +35,7 @@ def sources(book: Path) -> dict[str, str]:
 
 
 def count_english(word: str, text: str) -> int:
-    pattern = re.escape(word).replace(r"\ ", r"[ \-]").replace(r"\-", r"[ \-]")
+    pattern = re.sub(r"\\?[ -]", lambda _: "[ -]", re.escape(word))  # a blank and a hyphen count as the same
     return len(re.findall(rf"(?<![A-Za-z]){pattern}s?(?![A-Za-z])", text, flags=re.IGNORECASE))
 
 

@@ -161,7 +161,9 @@ WORDS = {
     "whole": "쪽 전체의 글",
     "removed": "(지움)",
     "basis": "근거",
-    "slide_error": "교안의 잘못",
+    "slide_error": "고쳐 읽기",  # a slide reads wrong: read/notes.tsv, and the slide errors of fixed/<id>.txt
+    "reading_more": "{page}에서 보기",
+    "reading": "고쳐 읽을 쪽",
     # text-only decks (no page pictures)
     "lede_text": "교안 파일 {file}의 {n}쪽을 쪽 그림 없이 글로 옮겼습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.",
     # a text-only deck whose pages were drawn again (redraw/)
@@ -259,6 +261,10 @@ code{font-family:var(--mono);font-size:.9em}
   background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
 .dk-facts dt{font-weight:600;white-space:nowrap}
 .dk-facts dd{margin:0}
+.dk-err{margin:8px 0 0;max-width:80ch;font-size:14px;line-height:1.6;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:5px 10px}
+.dk-err b{font-weight:600;margin-right:8px}
+.dk-err a{color:inherit;white-space:nowrap}
 .dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
   padding:6px 10px}
 .dk-back{margin:10px 0 0;font-size:14px}
@@ -510,9 +516,6 @@ FIXED_CSS = """
   font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto}
 .dk-fixed .dk-dm{margin:2px 0}
 .dk-fixed mjx-container[display="true"]{margin:.3em 0}
-.dk-err{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
-  padding:4px 10px}
-.dk-err b{font-weight:600;margin-right:8px}
 .dk-raw{margin:8px 0 0}
 .dk-raw summary{cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600;width:max-content;max-width:100%}
 .dk-fixes{margin:6px 0 0;padding:0 0 0 1.6em;font-size:13.5px}
@@ -731,6 +734,24 @@ def study_target(study: dict | None, pages: dict) -> tuple[dict, str] | None:
     return nav.split_address(study["url"], pages)
 
 
+def load_notes() -> dict:
+    """{deck id: {page: [(site page, anchor, note)]}} of read/notes.tsv: where a slide reads wrong, and the place of our
+    pages that explains it."""
+    out: dict = {}
+    for i, line in enumerate((READ / "notes.tsv").read_text(encoding="utf-8").splitlines(), 1):
+        if not line or line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 5 or not all(c.strip() for c in cells):
+            raise SystemExit(f"decks_site.py: read/notes.tsv:{i}: want deck, page, words of the slide, target and note")
+        deck, page, _words, target, note = cells
+        out.setdefault(deck, {}).setdefault(int(page), []).append((*target.split("#"), note))
+    return out
+
+
+NOTES = load_notes()
+
+
 # ------------------------------------------------------------------------------------------------ the viewer
 def sprite_classes(record: dict) -> str:
     """CSS for the slide images: each sits in its frame at its own offset in its sprite (k<index>, n<count>)."""
@@ -802,15 +823,15 @@ def fixed_html(fixed_page: dict) -> str:
 TEX_INLINE, TEX_DISPLAY = ("\\(", "\\)"), ("\\[", "\\]")
 
 
-def fixed_fold(page: dict, fixed_page: dict, errors: list) -> str:
-    """The fold "텍스트 보기" of a corrected page: the corrected text, the slide's own errors, and a nested fold with
-    the fixes (kind, basis, note, old and new) and the raw text."""
-    return f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary>{fixed_inner(page, fixed_page, errors)}</details>'
+def fixed_fold(page: dict, fixed_page: dict) -> str:
+    """The fold "텍스트 보기" of a corrected page: the corrected text, and a nested fold with the fixes (kind, basis, note, old
+    and new) and the raw text."""
+    return f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary>{fixed_inner(page, fixed_page)}</details>'
 
 
-def fixed_inner(page: dict, fixed_page: dict, errors: list) -> str:
-    """The corrected text of a page, the slide's errors and the nested fold with the fixes and the raw text: inside the
-    fold "텍스트 보기" of a picture deck (fixed_fold), in the open on a text-only deck (text_slide_html)."""
+def fixed_inner(page: dict, fixed_page: dict) -> str:
+    """The corrected text of a page and the nested fold with the fixes and the raw text: inside the fold "텍스트 보기" of a
+    picture deck (fixed_fold), in the open on a text-only deck (text_slide_html)."""
     items = []
     for f in fixed_page["fixes"]:
         old = esc(WORDS["whole"]) if f.get("whole") else esc(f["old"])
@@ -820,8 +841,7 @@ def fixed_inner(page: dict, fixed_page: dict, errors: list) -> str:
                      f'<span class="dk-fx-l">{esc(WORDS["before"])}</span><code class="dk-fx-o">{old}</code>'
                      f'<span class="dk-fx-l">{esc(WORDS["after"])}</span><code class="dk-fx-n">{new}</code></li>')
     fixes = f'<ol class="dk-fixes">{"".join(items)}</ol>' if items else ""
-    errs = "".join(f'<p class="dk-err"><b>{esc(WORDS["slide_error"])}</b>{esc(e["note"])}</p>' for e in errors)
-    return (f'<div class="dk-fixed dk-notex">{fixed_html(fixed_page)}</div>{errs}'
+    return (f'<div class="dk-fixed dk-notex">{fixed_html(fixed_page)}</div>'
             f'<details class="dk-raw dk-notex"><summary>{esc(WORDS["raw"])}</summary>{fixes}'
             f'<p class="dk-raw-h">{esc(WORDS["raw_text"])}</p>'
             + (f'<pre>{esc(page["text"])}</pre>' if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
@@ -876,6 +896,7 @@ class Figures:
 
     def __init__(self, record: dict, index: dict, pages: dict, joined: set, root: str) -> None:
         self.entries = FIGURES.get(record["id"], {})
+        self.notes = NOTES.get(record["id"], {})
         self.root, self.joined, self.pages = root, joined, pages
         self.views = chapter_views(index, pages)
         for n, entry in self.entries.items():
@@ -908,6 +929,17 @@ class Figures:
         kind, label, page, _anchor = self.views[self.target(entry)]
         text = WORDS["move_link"].format(page=page_name(page), kind=kind, label=label)
         return f'<p class="dk-move"><b>{esc(WORDS["move"])}</b>{self.link(entry, text)}</p>'
+
+    def reading(self, n: int, errors: list = ()) -> str:
+        """How to read page n where the slide is wrong: the errors that its corrected text names and the notes of
+        read/notes.tsv with their link ("" on most pages). In the open, so that nobody learns the wrong number."""
+        head = f'<p class="dk-err"><b>{esc(WORDS["slide_error"])}</b>'
+        out = [f'{head}{esc(e["note"])}</p>' for e in errors]
+        for key, anchor, note in self.notes.get(n, []):
+            page = nav.by_key(self.pages)[key]
+            more = f'<a {nav.link_attrs(page, anchor, self.joined, self.root)}>{esc(WORDS["reading_more"].format(page=page_name(page)))}</a>'
+            out.append(f"{head}{esc(note)} {more}</p>")
+        return "".join(out)
 
     def beside(self, n: int) -> str:
         """The figure beside a slide: its caption and the place that figures.js or fig3d.js fills ("" without one)."""
@@ -979,18 +1011,19 @@ def slide_html(record: dict, page: dict, session: int | None, figs: Figures, uni
     tag = f'<span class="dk-tag">{esc(WORDS["session"].format(n=session, unit=unit))}</span>' if session else ""
     fixed_page, errors = corrected(record, n)
     if fixed_page:
-        text = fixed_fold(page, fixed_page, errors)
+        text = fixed_fold(page, fixed_page)
     else:
         text = (f'<details class="dk-text"><summary>{esc(WORDS["text"])}</summary><pre>{esc(page["text"])}</pre></details>'
                 if page["text"] else f'<p class="dk-none">{esc(WORDS["no_text"])}</p>')
     source = f' data-text-source="{esc(page["source"])}"' if page.get("source") else ""
     frame = (f'<div class="dk-frame"><img class="k{k} n{count}" src="{esc(img["sprite"])}" alt="{esc(alt)}" '
              f'width="{sprite["w"]}" height="{sprite["h"]}" loading="lazy" decoding="async"></div>')
-    content = frame + text + figs.line(n)
+    reading = figs.reading(n, errors)
+    content = frame + reading + text + figs.line(n)
     figure = figs.beside(n)
     if figure:
         content = (f'<div class="dk-compare"><div class="dk-original">{frame}'
-                   f'<button class="dk-zoom" type="button" aria-expanded="false">{WORDS["expand"]}</button>{text}</div>'
+                   f'<button class="dk-zoom" type="button" aria-expanded="false">{WORDS["expand"]}</button>{reading}{text}</div>'
                    f"{figure}</div>")
     example = EXAMPLES.get(record["id"], {}).get(str(n))
     if example:
@@ -1015,12 +1048,14 @@ def text_slide_html(record: dict, page: dict, session: int | None, figs: Figures
     drawn = record.get("redrawn")
     if drawn:
         body = f'<div class="rd">{sized(drawn[n]["html"])}</div>'
-        if fixed_page:  # its formulas in TeX, the slide's errors and what was corrected
-            body += f'<details class="dk-text"><summary>{esc(WORDS["fixed_more"])}</summary>{fixed_inner(page, fixed_page, errors)}</details>'
+        if fixed_page:  # its formulas in TeX and what was corrected
+            body += figs.reading(n, errors) + f'<details class="dk-text"><summary>{esc(WORDS["fixed_more"])}</summary>{fixed_inner(page, fixed_page)}</details>'
     elif fixed_page:
-        body = fixed_inner(page, fixed_page, errors)
+        body = fixed_inner(page, fixed_page) + figs.reading(n, errors)
     else:
         body = f'<pre class="dk-page">{esc(page["text"])}</pre>' if page["text"] else ""
+    if not fixed_page:
+        body += figs.reading(n)
     note = ""
     if n in record["short_pages"] and not drawn:
         if page["pictures"]:
@@ -1089,6 +1124,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
              f'<dt>{esc(WORDS["time"])}</dt><dd>{esc(when)}</dd>'
              f'<dt>{esc(WORDS["classes"])}</dt><dd>{esc(classes)}</dd>'
              + (f'<dt>{esc(WORDS["fixed"])}</dt><dd>{esc(fixed_fact(fixed["counts"], text_only))}</dd>' if fixed else "")
+             + reading_fact(record)
              + (text_facts(record) if text_only else "")
              + "</dl>")
     note = f'<p class="dk-note">{esc(deck["note"])}</p>' if deck.get("note") else ""
@@ -1169,6 +1205,14 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
             f"<style>{nav.CSS}</style>{nav.ui_link(root)}{FONTS}<style>{styles}</style>"
             f"{head_scripts}</head><body>\n")
     return moved.current(head + body + "</body></html>\n")
+
+
+def reading_fact(record: dict) -> str:
+    """The fact line with a link to every page that has a note on how to read it ("" for a deck without one)."""
+    errors = {e["page"] for e in record["fixed"]["slide_errors"]} if record.get("fixed") else set()
+    at = sorted(errors | set(NOTES.get(record["id"], {})))
+    links = ", ".join(f'<a href="#p{n}">{esc(WORDS["page"].format(n=n))}</a>' for n in at)
+    return f'<dt>{esc(WORDS["reading"])}</dt><dd>{links}</dd>' if at else ""
 
 
 def fixed_fact(counts: dict, text_only: bool = False) -> str:
