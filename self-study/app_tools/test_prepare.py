@@ -28,12 +28,28 @@ class CourseTest(unittest.TestCase):
             if rel.startswith("lab/rec/"):
                 self.assertTrue((COURSE / rel).is_file(), rel)
 
+    def test_chapter_practice(self):
+        worker = COURSE / "python_worker.js"
+        self.assertEqual(
+            worker.read_bytes(),
+            b'self.PYODIDE_HOME = "runner/pyodide/";\n'
+            + (pages.OUT / worker.name).read_bytes(),
+        )
+        self.assertEqual(
+            (COURSE / "editor.js").read_bytes(), (pages.OUT / "editor.js").read_bytes()
+        )
+        for n in range(1, 21):
+            key = "day2" if n == 3 else f"ch{n}"
+            path = COURSE / key / "index.html"
+            self.assertIn('id="python-practice"', path.read_text(encoding="utf-8"))
+
     def test_runner(self):
         if "day2" not in pages.Plan().pages:
             self.skipTest("Day 2 is disabled")
         html = (COURSE / "runner/index.html").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r'src="([^"]*editor\.js)"', html), ["../editor.js"])
         self.assertIn("window.PyRunner", html)
+        self.assertNotIn('id="python-practice"', html)
         self.assertIn('LabKit.boot({"base": "../lab/"', html)
         for section in pages.load(pages.HERE / "anchors.json")["day2"]["anchors"]:
             self.assertIn(f'id="{section["id"]}"', html)
@@ -42,7 +58,7 @@ class CourseTest(unittest.TestCase):
         for name, digest in prepare.CORE.items():
             self.assertTrue(prepare.valid(runtime / name, digest), name)
         packages = json.loads((runtime / "pyodide-lock.json").read_bytes())["packages"]
-        pending = {"numpy", "matplotlib", "scipy"}
+        pending = {"numpy", "matplotlib", "scipy"} | prepare.EXTRA_PACKAGES
         verified = set()
         while pending:
             name = pending.pop()

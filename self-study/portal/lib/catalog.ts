@@ -88,6 +88,15 @@ export function loadCatalog() {
       ...(chapter ? { chapter } : {}),
     })
     add(key, title, summary, "", 0, [page.label, ...page.keywords].join(" "))
+    if (chapter)
+      add(
+        key,
+        chapter + "장 Python 실습",
+        title,
+        "python-practice",
+        1,
+        "파이썬 Pyodide"
+      )
     const headings = new Set<string>()
     for (const { id, heading, level } of anchors[key]?.anchors ?? []) {
       if (!heading || !level || headings.has(heading)) continue

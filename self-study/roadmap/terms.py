@@ -88,7 +88,7 @@ class Terms:
         self._korean = re.compile(rf"(?<![{HANGUL}A-Za-z0-9])(" + "|".join(re.escape(k) for k in sorted(self.by_ko, key=len, reverse=True)) + rf")(\*{{0,2}})(\([^()]*\))?([{HANGUL}]*)")
 
     @classmethod
-    def load(cls, changes: dict[str, str] | None = None, path: Path = TABLE) -> Terms:
+    def load(cls, changes: dict[str, str] | None = None, path: Path = TABLE) -> "Terms":
         """The table. `changes` holds the words one lesson uses differently ({"frame": "좌표계"}; "" keeps the English)."""
         terms, seen = [], set()
         for number, line in enumerate(path.read_text(encoding="utf-8").rstrip("\n").split("\n")[1:], 2):

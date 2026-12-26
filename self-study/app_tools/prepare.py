@@ -78,10 +78,21 @@ def assets(served: Path) -> None:
         raise ValueError(f"Missing public assets: {list(missing)[:5]}")
 
 
+# Additional imports used in the slides, exercises and chapter scripts.
+EXTRA_PACKAGES = {
+    "opencv-python",
+    "pyyaml",
+    "sqlite3",
+    "scikit-learn",
+    "pandas",
+    "sympy",
+}
+
+
 def pyodide(dest: Path) -> None:
-    """Mirror only the runtime and packages pinned by the existing runner."""
+    """Mirror the runner and extra packages using its pinned lockfile."""
     cache = CACHE / "pyodide"
-    dest.mkdir()
+    dest.mkdir(parents=True)
 
     def fetch(name: str) -> None:
         cached = cache / name
@@ -100,6 +111,12 @@ def pyodide(dest: Path) -> None:
         for rel in pages.load(DAY / "publish_files.json")
         if rel.startswith("pyodide/")
     }
+    pending = list(EXTRA_PACKAGES)
+    while pending:
+        package = packages[pending.pop()]
+        if package["file_name"] not in files:
+            files.add(package["file_name"])
+            pending.extend(package["depends"])
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(fetch, sorted(files - {lock})))
 
@@ -156,10 +173,13 @@ def main() -> None:
         plan = result["plan"]
         if "day2" in plan.pages:
             runner(target, plan)
+        worker = target / "python_worker.js"
+        worker.write_bytes(
+            b'self.PYODIDE_HOME = "runner/pyodide/";\n' + worker.read_bytes()
+        )
         check_course(target, plan.textbook_links)
-        if "day2" in plan.pages:
-            print("Preparing Pyodide and its packages", flush=True)
-            pyodide(target / "runner/pyodide")
+        print("Preparing Pyodide and its packages", flush=True)
+        pyodide(target / "runner/pyodide")
         COURSE.parent.mkdir(parents=True, exist_ok=True)
         previous = Path(stage) / "previous"
         if COURSE.exists():

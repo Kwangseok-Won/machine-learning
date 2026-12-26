@@ -1,4 +1,5 @@
 /*! Open-source packages in this file (CodeMirror 6, Lezer and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
+import { addPractice } from "./practice"
 import { basicSetup, EditorView } from "codemirror"
 import { Compartment } from "@codemirror/state"
 import { StreamLanguage, indentUnit } from "@codemirror/language"
@@ -35,6 +36,23 @@ figure.code .cm-tools { margin:8px 12px }
 .cm-pane .cm-editor { font-size:13px; text-align:left; direction:ltr; word-break:normal }
 .cm-pane .cm-scroller { max-height:min(65vh,36rem); font-family:var(--mono, monospace); line-height:1.6 }
 .cm-pane .cm-content { min-height:5em }
+.cm-tools .py-run { background:var(--snav-accent,#006a65);color:var(--snav-bg,#fff);font-weight:650 }
+.cm-tools .py-run:not(:disabled):hover { color:var(--snav-accent,#006a65) }
+.cm-tools .py-run[aria-busy] { background:#a33429;color:white }
+.py-panel, .py-practice { min-width:0; color:var(--snav-ink,inherit); max-width:100%; font: 14px/1.6 system-ui,sans-serif; text-align:left }
+.py-practice { padding:14px 18px; border:1px solid var(--snav-rule); border-radius:12px; margin:20px 0; background:var(--snav-bg); scroll-margin-top:90px }
+.py-practice > summary { color:var(--snav-accent);cursor:pointer;font-weight:700; font-size:16px }
+.py-practice p,.py-panel p {margin:6px 0; font-size:14px; line-height:1.6}
+.py-practice pre,.py-output pre {white-space:pre;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:#152533;color:#e7f6f6;text-align:left;font:13px/1.55 monospace;margin:8px 0}
+.py-practice pre code,.py-output pre {color:#e7f6f6;background:#152533}
+.py-panel {margin:6px 0 12px; overflow-wrap:anywhere}
+.py-panel .py-input {padding:0; margin:6px 0; background:transparent; border:none}
+.py-panel .py-input > summary {cursor:pointer; color:var(--snav-muted);font:13px/1.5 system-ui,sans-serif;padding:4px 0}
+.py-input textarea {display:block;width:100%;box-sizing:border-box;color:inherit;background:var(--snav-bg);padding:8px;font:14px monospace}
+.py-result {border-left:3px solid var(--snav-accent);padding:8px 12px; background:var(--snav-accent-soft)}
+.py-result[hidden],.py-panel [hidden],.cm-tools[hidden] {display:none!important}
+.py-result img {max-width:100%;height:auto;display:block;margin:8px auto}
+.py-clear {float:right;margin:4px;cursor:pointer;font:inherit;color:var(--snav-accent);background:none;border:none;text-decoration:underline}
 .cm-pane .cm-hint {
   margin:0; padding:6px 10px; border-top:1px solid var(--snav-rule, var(--rule));
   color:var(--snav-muted, var(--ink-2)); background:var(--snav-bg, var(--sheet)); font:500 12.5px/1.5 system-ui,sans-serif;
@@ -126,7 +144,12 @@ function attach(source) {
   // The runner reads the native textarea. Other pages keep their highlighted source intact
   // for the original view, page search, and copying before the first edit.
   const runner = source.matches("textarea.src-edit")
-  const original = runner ? source.defaultValue : source.textContent
+  // Printed line numbers in the figure explanations are not part of Python.
+  const numbered = source.querySelector(".ln") ? source.cloneNode(true) : null
+  numbered?.querySelectorAll(".ln").forEach((line) => line.remove())
+  const original = runner
+    ? source.defaultValue
+    : (numbered ?? source).textContent
   const language = languageOf(source)
   const tools = document.createElement("div")
   tools.className = "cm-tools"
@@ -162,7 +185,9 @@ function attach(source) {
     return view ? view.state.doc.toString() : original
   }
 
+  let updatePractice
   function updateTools() {
+    updatePractice?.()
     const changed = value() !== original
     toggle.setAttribute("aria-expanded", String(!pane.hidden))
     if (runner)
@@ -247,12 +272,47 @@ function attach(source) {
       status.textContent = "선택한 코드를 직접 복사하세요."
     }
   })
+  if (!runner && language === "python") {
+    updatePractice = addPractice(source, tools, value, reset, button)
+    // The answer-key page owns reveal/hide. Keep the editor and output inside it.
+    if (source.matches(".prob pre.code")) {
+      const reveal = source.closest(".prob").querySelector(".reveal")
+      const panel = source.nextElementSibling
+      const sync = () => {
+        const visible = reveal.getAttribute("aria-expanded") === "true"
+        if (!visible && !pane.hidden) toggle.click()
+        source.hidden = !visible || !pane.hidden
+        tools.hidden = panel.hidden = !visible
+      }
+      new MutationObserver(sync).observe(reveal, {
+        attributes: true,
+        attributeFilter: ["aria-expanded"],
+      })
+      sync()
+    }
+  }
   updateTools()
 }
 
-const examples =
-  "pre.src, pre[data-lang], figure.code > figcaption + pre, textarea.src-edit"
+const examples = [
+  "pre.src",
+  "pre[data-lang]",
+  "figure.code > figcaption + pre",
+  "textarea.src-edit",
+  ".sol-body > pre:not(.out)",
+  "pre.cb:has(>code.lang-python)",
+  ".qcode.pdf > pre",
+  ".prob pre.code",
+  ".snip > pre:not(.out):not([data-lang]):has(>code)",
+].join(", ")
 document.querySelectorAll(examples).forEach(attach)
+
+function openPractice() {
+  const practice = document.getElementById("python-practice")
+  if (practice && location.hash === "#python-practice") practice.open = true
+}
+openPractice()
+window.addEventListener("hashchange", openPractice)
 
 // Chapters expand their embedded source data into DOM nodes at startup and on re-render.
 new MutationObserver((records) => {

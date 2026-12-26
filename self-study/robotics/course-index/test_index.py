@@ -1,0 +1,65 @@
+"""Check the generated study links after gen_data.py --study-links and build.py."""
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE = HERE.parents[1] / "site"
+sys.path.insert(0, str(SITE))
+import anchors  # noqa: E402
+import build_site  # noqa: E402
+
+
+class CourseIndex(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pages = anchors.load_pages()
+        cls.pages = {p["key"]: p for p in pages["pages"] if p["joined"]}
+        cls.public = json.loads((SITE / "public.json").read_text(encoding="utf-8"))[
+            "pages"
+        ]
+        source = (HERE / "course-index.html").read_text(encoding="utf-8")
+        cls.index, _ = build_site.rewrite_links(source, pages, set(cls.pages), "")
+
+    def test_header_and_chapter_cards(self):
+        sets = self.index.split('<dd class="study-sets">', 1)[1].split("</dd>", 1)[0]
+        self.assertNotIn('target="_blank"', sets)
+        self.assertNotIn("&amp;quot;", sets)
+        expected = []
+        for number in range(1, 21):
+            key = "day2" if number == 3 else f"ch{number}"
+            page = self.pages[key]
+            self.assertTrue(self.public[key])
+            self.assertTrue(anchors.source_of(page).is_file())
+            self.assertTrue(page["label"].startswith(f"{number}장 "))
+            expected.append((page["site_path"], page["label"]))
+            card = self.index.split(f'id="ch-{number}"', 1)[1].split("</li>", 1)[0]
+            self.assertIn(f'href="{page["site_path"]}"', card)
+        links = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>([^<]+)</a>', sets)
+        self.assertEqual(links[:-1], expected)
+        self.assertEqual(links[-1][0], self.pages["team"]["site_path"])
+
+    def test_session_links_from_all_editions(self):
+        data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
+        decks = {d["id"]: d["sessions"] for d in data["decks"]}
+        for key, editions, numbers in [
+            ("ch16", ["learn2", "learn2b", "learn2c"], range(6, 11)),
+            ("ch19", ["learn4"], range(19, 21)),
+        ]:
+            page = self.pages[key]
+            ids = anchors.all_ids(anchors.source_of(page).read_text(encoding="utf-8"))
+            for deck in editions:
+                sessions = {s["n"]: s["study"] for s in decks[deck]}
+                for n in [6] if deck == "learn2c" else numbers:
+                    anchor = f"{key}-sessions-{n}"
+                    self.assertIn(anchor, ids)
+                    self.assertEqual(sessions[n]["url"], page["url"] + "/" + anchor)
+                    href = f'href="{page["site_path"]}#{anchor}"'
+                    self.assertTrue(href in self.index, f"Missing index link {href}")
+
+
+if __name__ == "__main__":
+    unittest.main()

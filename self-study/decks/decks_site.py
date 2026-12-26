@@ -67,6 +67,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import fix_tools
+import python_cells
 
 HERE = Path(__file__).resolve().parent
 SP = HERE.parent
@@ -96,6 +97,7 @@ sys.path.insert(0, str(SITE))
 import anchors  # noqa: E402
 import moved  # noqa: E402
 import nav  # noqa: E402
+import practice  # noqa: E402
 import preview  # noqa: E402
 
 WORDS = {
@@ -607,7 +609,7 @@ BATCHES = {
     "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3c", "learn3b", "learn3", "learn4", "learn5"],
     "G": ["field1", "field2", "field3", "field4"],
 }
-BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "ui.css", "index.html"]}
+BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "python_worker.js", "ui.css", "index.html"]}
 LIMITS = {"publish_files": 255, "publish_bytes": 64 * 1024 * 1024, "version_files": 511,
           "version_bytes": 256 * 1024 * 1024, "text_bytes": 16 * 1024 * 1024, "binary_bytes": 15 * 1024 * 1024}
 STRIP_CSS += "".join(
@@ -1056,6 +1058,14 @@ def text_slide_html(record: dict, page: dict, session: int | None, figs: Figures
         body = f'<pre class="dk-page">{esc(page["text"])}</pre>' if page["text"] else ""
     if not fixed_page:
         body += figs.reading(n)
+    if drawn:
+        # The drawing and its search text remain intact. The copy below is editable.
+        cells = python_cells.programs(record["id"], drawn[n]["html"])
+        for i, code in enumerate(cells, 1):
+            label = f"Python 실습 · {n}쪽" + (f" · 예제 {i}" if len(cells) > 1 else "")
+            body += (f'<details class="dk-code"><summary>{label}</summary>'
+                     '<p class="dk-code-note">앞에서 정의한 이름이 필요하면 코드 편집으로 추가하세요.</p>'
+                     f'<pre data-lang="python"><code>{esc(code)}</code></pre></details>')
     note = ""
     if n in record["short_pages"] and not drawn:
         if page["pictures"]:
@@ -1185,8 +1195,11 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
         # The import map stands in the head: a browser takes it only in front of the first module.
         head_scripts += fig3d_build().IMPORT_MAP
         script += f'<script type="module" src="{root}{FIG3D_PAGE}/fig3d.js"></script>'
-    if deck["id"] in EXAMPLES:
-        script += '<script defer src="../../editor.js"></script>'
+    script += '<script defer src="../../editor.js"></script>'
+    # Offer a self-contained exercise even when the slide needs hardware or a prior cell.
+    chapter = next((c["number"] for c in index["chapters"] if c["number"] <= 20
+                    and any(ref["deck"] == deck["id"] for ref in c["refs"])), None)
+    key_for_practice = ("day2" if chapter == 3 else f"ch{chapter}") if chapter else None
     lede = WORDS["lede_redrawn" if drawn else "lede_text" if text_only else "lede"].format(file=record["file"], n=n)
     # A text-only deck says above its pages whether the reader sees the tools' text or the corrected text.
     plain_line = f'<p class="dk-plain">{esc(WORDS["redrawn_line_read" if record.get("read") else "redrawn_line_code" if record.get("code") else "redrawn_line" if drawn else "fixed_line" if fixed else "raw_line"])}</p>' if text_only else ""
@@ -1195,6 +1208,7 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
             f'<h1>{esc(deck["name"])}</h1><p class="dk-lede">{esc(lede)}</p>'
             f"{facts}{note}{back}</div></header>\n{bar}\n"
             f'<main class="wrap">{jumps_html(deck, record, pages, joined, root)}{plain_line}{practice_links(deck["id"], figs)}\n'
+            f'{practice.starter(key_for_practice)}\n'
             f'<ol class="dk-slides">\n{slides}\n</ol></main>\n'
             f"{foot}\n{script}\n{nav.script(key, pages, joined)}\n")
     styles = (VIEWER_CSS + (TEXT_CSS + (RD_CSS if drawn else "") + (TEXT_FIXED_CSS if fixed else "") if text_only else sprite_classes(record))

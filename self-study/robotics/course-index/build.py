@@ -86,11 +86,15 @@ class Page:
         # so it names this day as the index's last class day.
         last = next(d for d in self.data["days"] if d["last"])
         slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
+        # Use the same chapter order as the chapter cards, without their supplementary pages.
         sets = []
-        for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
-            page = self.pages[key]
-            title = "3장 " + page["title"] if key == "day2" else page["title"]    # the only chapter whose title has no number
-            sets.append(ext(page["url"], title) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        for chapter in self.data["chapters"]:
+            key = "day2" if chapter["number"] == 3 else f'ch{chapter["number"]}'
+            if key in chapter["study"]:
+                page = self.pages[key]
+                sets.append(ext(page["url"], page["label"], page["title"]) if page["published"]
+                            else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        sets.append(self.page_link("team"))
         # The practice pages (since site:join of the run codex-1214, 2026-12-22): the retrieval trainer and the learner's
         # notebooks. The site's page list, right below the head, has the rest of the group 연습.
         practice = [ext(self.pages[key]["url"], self.pages[key]["title"] if key == "trainer" else self.pages[key]["short"],
@@ -113,7 +117,7 @@ class Page:
   <p class="lede">한 학습자가 공부하며 만든 비공식 사이트입니다(<a href="#sources">출처와 메모</a>). 수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 「혼자 푸는 사다리」를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
   <dl class="now">
     <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
-    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{practice_row}{exam_row}
+    <dt>자습 세트</dt><dd class="study-sets">{"".join(sets)}</dd>{practice_row}{exam_row}
   </dl>
 </div></header>"""
 

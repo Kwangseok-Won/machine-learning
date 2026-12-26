@@ -79,7 +79,7 @@ BOOK = "https://github.com/playideas/python-book"
 # notebook pages (stage site:join of the run codex-1214).
 # 2026-12-15: the two SLAM decks of 2026-12-11 and that class day (stage kit:slam12 of the run codex-1214).
 # 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge).
-UPDATED = "2026-12-23"
+UPDATED = "2026-12-26"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
 # 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, 2026-12-09 from their message of 2026-12-10, and
@@ -1370,25 +1370,25 @@ CHAPTERS = [
     # (C:/opt/sesac/python-book/manuscript-vol3/chapters/14-navigation.md and build-src/vol3/v3c14/template.md,
     # "# Chapter 14. 내비게이션: 바퀴 로봇을 목적지까지"). The date is the learner's record of 2026-12-09 (see DAYS). No lab
     # copy; the English code is en/14-navigation since 2026-12-15 (stage en:14 of the run codex-1214). Its study page is the explainer dwa (section 14.5, deck navi3 page 81), joined to the site in stage
-    # site:join of the run dwa on 2026-12-10; there is no chapter set for chapter 14.
+    # site:join of the run dwa on 2026-12-10. The chapter page joined on 2026-12-24.
     (14, "내비게이션: 바퀴 로봇을 목적지까지", "14-navigation",
      "12/9 오전(21~23차시). 학습자가 적은 진도는 5일차 보충판 교안의 처음부터 끝까지입니다. 그 내용은 개정증보판의 1~98쪽입니다. 24~25차시는 수업 기록이 아직 없습니다.", [("navi2", [21, 22, 23]), ("navi3", [21, 22, 23, 24, 25]), ("navi", [21, 22, 23, 24, 25])], ["ch14", "dwa"]),
     # Chapters 15 to 24 (the main session of the cloud run, 2026-12-22): titles of 15 to 20 from the manuscript headings
     # (python-book manuscript-vol3/chapters/, 7d15f7a). The manuscript in the repository ends with "Chapter 21. 종합
     # 프로젝트: 책상 정리 로봇 팔", which the decks and the course folders count as chapter 23; it has no chapter on 21, 22
     # and 24 of the new numbering. Those titles are the decks' covers (CHAPTER_BOOK has the links). The lab copy of
-    # 2026-11-25 has none of these chapters, and there are no chapter sets for them yet. Chapter 15 has the explainer cone
+    # 2026-11-25 has none of these chapters. The chapter pages 15 to 20 live in SP/roadmap. Chapter 15 has the explainer cone
     # (section 15.2) and its English code en/15-manipulation since 2026-12-23, and the page ch15 (SP/roadmap) since the same day.
     (15, "매니퓰레이션: 물건을 잡고 옮기기", "15-manipulation",
      "12/15, 12/16. 1일차 교안의 어디까지 나갔는지는 기록이 없습니다.", [("learn1b", [1, 2, 3, 4, 5]), ("learn1c", [4, 5]), ("learn1r", [1, 2, 3, 4, 5]), ("learn1", [1, 2, 3, 4, 5])], ["ch15", "cone"]),
     (16, "MPC 맛보기: 앞을 내다보며 움직이기", "16-mpc",
-     "12/17(쪽 기록 없음), 12/21 오전(7~10차시). 학습자가 적은 진도는 12/21에 긴 판 교안의 45쪽부터 끝까지입니다.", [("learn2b", [6, 7, 8, 9, 10]), ("learn2c", [6]), ("learn2", [6, 7, 8, 9, 10])], []),
+     "12/17(쪽 기록 없음), 12/21 오전(7~10차시). 학습자가 적은 진도는 12/21에 긴 판 교안의 45쪽부터 끝까지입니다.", [("learn2b", [6, 7, 8, 9, 10]), ("learn2c", [6]), ("learn2", [6, 7, 8, 9, 10])], ["ch16"]),
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
      "12/22(11~12차시), 12/23 오전(13~15차시). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 12월 23일 판의 58쪽부터 끝까지입니다.", [("learn3c", [11, 12, 13, 14, 15]), ("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], ["ch17"]),
     (18, "모방 학습: 보고 따라 하는 로봇", "18-imitation-learning",
      "수업 기록이 아직 없습니다.", [("learn4", [16, 17, 18])], ["ch18"]),
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
-     "수업 기록이 아직 없습니다.", [("learn4", [19, 20])], []),
+     "수업 기록이 아직 없습니다.", [("learn4", [19, 20])], ["ch19"]),
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
      "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
     (21, "운용 설계: 임무를 끝까지 해내는 로봇", "21-mission-design",
@@ -1453,9 +1453,10 @@ STUDY_PAGES = {
     "cone": ("robotics", "cone", "마찰 원뿔 그림 풀이"),
     # 2026-12-23: chapter 15 from three checked lessons of the Robotics Roadmap and a finder table of the class (SP/roadmap).
     "ch15": ("robotics", "ch15", "15장 자습"),
-    # 2026-12-23: chapters 17 and 18 from the checked lessons of the Robotics Roadmap and our own parts (SP/roadmap).
+    "ch16": ("site", "ch16", "16장 자습"),
     "ch17": ("robotics", "ch17", "17장 자습"),
     "ch18": ("robotics", "ch18", "18장 자습"),
+    "ch19": ("site", "ch19", "19장 자습"),
     "ch20": ("robotics", "ch20", "20장 자습"),
     # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
     # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
@@ -1578,11 +1579,15 @@ STUDY_SECTIONS = {
     **{(deck, 2): ("cone", None) for deck in ("learn1b", "learn1r", "learn1")},
     **{(deck, n): ("ch15", "ch15-sessions-map") for deck in ("learn1b", "learn1r", "learn1") for n in (1, 3, 4, 5)},
     **{("learn1c", n): ("ch15", "ch15-sessions-map") for n in (4, 5)},
+    # Chapter 16: the short supplement learn2c covers only the first session.
+    **{(deck, n): ("ch16", f"ch16-sessions-{n}") for deck in ("learn2b", "learn2") for n in range(6, 11)},
+    ("learn2c", 6): ("ch16", "ch16-sessions-6"),
     # Chapter 17 (2026-12-23): sessions 11 to 15 of all three day-3 decks lead to their parts of the page ch17, which follow the
     # edition of 12/23 (learn3c); the other two editions have the same sessions.
     **{(deck, n): ("ch17", f"ch17-sessions-{n}") for deck in ("learn3c", "learn3b", "learn3") for n in range(11, 16)},
     # Chapter 18 (2026-12-23): sessions 16 to 18 of the day-4 deck; its sessions 19 and 20 belong to chapter 19.
     **{("learn4", n): ("ch18", f"ch18-sessions-{n}") for n in (16, 17, 18)},
+    **{("learn4", n): ("ch19", f"ch19-sessions-{n}") for n in (19, 20)},
     # Chapter 20 (2026-12-23): sessions 21 to 25 of the day-5 deck.
     **{("learn5", n): ("ch20", f"ch20-sessions-{n}") for n in range(21, 26)},
     # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
@@ -1781,7 +1786,7 @@ def check_deck(deck: dict) -> None:
 
 def page_title(path: Path) -> str | None:
     found = re.search(r"<title>([^<]*)</title>", path.read_text(encoding="utf-8"))
-    return found.group(1) if found else None
+    return html.unescape(found.group(1)) if found else None
 
 
 def part_label(html_text: str, anchor: str) -> str | None:
@@ -1858,6 +1863,8 @@ def load_pages() -> dict:
             "published": True, "url": url, "short": short, "title": page_title(path) if text else short,
             "note": PAGE_NOTES.get(key, site[key]["summary"]), "sections": sections,
         }
+        if key == "day2" or re.fullmatch(r"ch[0-9]+", key):
+            pages[key]["label"] = site[key]["label"]
         views = [kinds for page_key, kinds in CHAPTER_VIEWS.values() if page_key == key]
         if views and text:
             pages[key]["views"] = load_views(key, views[0], text)

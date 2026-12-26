@@ -131,7 +131,7 @@ try {
   await content.locator("#p11 .fig-interactive canvas").first().waitFor()
   await content.locator("#p11 .fig-field input").first().press("ArrowRight")
   await saved("deck-basics1", "anchor", "p11")
-  await content.locator("#p4 .dk-code summary").click()
+  await content.locator("#p4 .dk-code > summary").click()
   await content.locator("#p4 .cm-edit").click()
   await content.locator("#p4 .cm-content").press("Control+End")
   await page.keyboard.insertText("# test edit")

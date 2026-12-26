@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19장 로봇 파운데이션 모델과 언어 지시: &quot;빨간 상자를 파란 그릇에 넣어 줘&quot;</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap">
+<style>
+/* The page around the lessons: colours, layout, contents rail, header, tables and the glossary. The values are those of
+   the chapter pages (robotics/ch12/page/style.css), so the page looks like its neighbours in the site.
+   What belongs to one lesson is in lesson.css, because a lesson can also stand at the end of a chapter page. */
+:root{
+  --paper:#EEF2F4; --sheet:#FFFFFF; --ink:#14202A; --ink-2:#4B5A66; --rule:#C9D3D9;
+  --accent:#0F6B8C; --accent-soft:#DCEEF4; --code-bg:#F2F5F7;
+  --bad:#B3261E; --bad-soft:#FBE3E0; --good:#1D7044; --good-soft:#DDF0E4; --note-soft:#FFF3D6; --note-ink:#6A4B00;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace;
+  --t-xs:13px; --t-sm:14.5px; --t-md:16px; --t-lg:20px; --t-xl:26px; --t-hero:clamp(30px,5vw,44px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D;
+    --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
+    --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826; --note-soft:#3A2F12; --note-ink:#F3D88E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E151A; --sheet:#162028; --ink:#E5ECF0; --ink-2:#A2B1BB; --rule:#33424D;
+  --accent:#5CC2E0; --accent-soft:#113745; --code-bg:#111A20;
+  --bad:#FF8A80; --bad-soft:#4A1E1B; --good:#73D39C; --good-soft:#143826; --note-soft:#3A2F12; --note-ink:#F3D88E;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:var(--t-md);line-height:1.75;word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding-block:28px 80px}
+main{min-width:0;max-width:860px}
+
+/* contents rail: the lessons, and the parts of the lesson that is being read */
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:var(--t-sm)}
+.toc details>summary{display:none}
+.toc .toc-title{font-family:var(--display);font-size:var(--t-sm);letter-spacing:.08em;color:var(--ink-2);margin:0 0 8px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;line-height:1.4}
+.toc a:hover{background:var(--sheet);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.toc ol ol{display:none;margin:2px 0 6px 10px;padding-left:6px;border-left:1px solid var(--rule)}
+.toc li.open>ol{display:flex}
+.toc ol ol a{font-size:var(--t-xs);padding:3px 8px}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
+  .toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;max-height:none;overflow:visible;
+    background:var(--paper);border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:8px max(16px,env(safe-area-inset-left,0px))}
+  .toc details>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;padding:4px 0}
+  .toc details>summary::-webkit-details-marker{display:none}
+  .toc details>summary .now{font-weight:400;color:var(--ink-2);font-size:var(--t-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:12px}
+  .toc details:not([open]) .toc-body{display:none}
+  .toc .toc-body{max-height:60vh;overflow:auto;padding-block:6px}
+  .toc .toc-title{display:none}
+}
+
+/* header */
+.hero{padding-block:8px 18px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.eyebrow{font-size:var(--t-xs);letter-spacing:.12em;color:var(--ink-2);margin:0}
+h1{font-family:var(--display);font-size:var(--t-hero);line-height:1.2;margin:6px 0 10px;text-wrap:balance;font-weight:700}
+.hero p{max-width:65ch;margin:0 0 8px;color:var(--ink-2)}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px;padding:0;list-style:none}
+.hero .chips li{font-size:var(--t-xs);border:1px solid var(--rule);border-radius:999px;padding:2px 10px;background:var(--sheet)}
+.hero .class{background:var(--sheet);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:var(--t-sm)}
+.hero .class p{color:var(--ink);margin:0 0 6px}
+.hero .class ul{margin:0 0 6px;padding-left:20px}
+.hero .class li{max-width:68ch}
+
+/* sections and running text */
+section.chapter{padding-block:36px 24px;border-bottom:1px solid var(--rule)}
+h2{font-family:var(--body);font-weight:700;font-size:var(--t-xl);line-height:1.3;margin:0 0 6px;text-wrap:balance;scroll-margin-top:70px}
+h2 .num{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:var(--t-lg);margin:34px 0 8px;text-wrap:balance;scroll-margin-top:70px}
+h4{font-size:var(--t-md);margin:20px 0 6px;scroll-margin-top:70px}
+p,li{max-width:68ch}
+code{font-family:var(--mono);font-size:.93em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;font-size:var(--t-sm)}
+th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink-2);white-space:nowrap}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container.mjx-wide{display:block!important;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:4px}
+footer{font-size:var(--t-xs);color:var(--ink-2);padding-block:24px}
+
+/* glossary: two columns where there is room */
+dl.terms{columns:2 330px;column-gap:32px;margin:12px 0 0;font-size:var(--t-sm)}
+dl.terms div{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--rule)}
+dl.terms dt{font-weight:600}
+dl.terms dt .en{margin-left:8px;font-weight:400;color:var(--ink-2)}
+dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
+/* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
+   which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
+.rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
+.rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
+.rm .where{font-size:13px;color:var(--ink-2)}
+.rm .math{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:8px 0;padding-block:2px}
+.rm .tbl{overflow-x:auto;max-width:100%;margin:12px 0 16px}
+.rm .tbl.wide{margin-bottom:0}
+.rm .tbl-hint{display:none;font-size:13px;color:var(--ink-2);text-align:right;margin:4px 0 16px;max-width:none}
+.rm .tbl.wide+.tbl-hint{display:block}
+.rm .tbl table{min-width:100%;border-collapse:collapse;font-size:14.5px}
+.rm td.n,.rm th.n{text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
+.rm li>ul,.rm li>ol{margin:4px 0}
+.rm li a[href^="http"],.rm p a[href^="http"]{overflow-wrap:anywhere}
+/* a formula with its unit or particle: goes to the next line as one piece, and wraps inside only where it is wider than
+   the paragraph. An inline-block also has a width of its own, which the chapter pages' scripts compare a formula with. */
+.rm .nw{display:inline-block;max-width:100%}
+
+/* boxes: a misreading and what is true; what the class material says */
+.rm .box{border-radius:8px;padding:12px 16px;margin:16px 0;font-size:15px;line-height:1.7}
+.rm .box p{margin:0;max-width:none}
+.rm .box p+p{margin-top:8px}
+.rm .box strong:first-child{margin-right:6px}
+.rm .box.only{background:var(--note-soft);color:var(--ink)}
+.rm .box.only strong:first-child{color:var(--note-ink)}
+.rm .box.slide{background:var(--accent-soft);color:var(--ink)}
+.rm .box.slide strong:first-child{color:var(--accent)}
+.rm .box.warn{background:var(--bad-soft);color:var(--ink)}
+.rm .box.warn strong:first-child{color:var(--bad)}
+
+/* folds and questions */
+.rm .fold,.rm .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);margin:14px 0}
+.rm .fold>summary{cursor:pointer;padding:10px 14px;font-weight:600}
+.rm .fold>.inner{padding:4px 14px 10px;border-top:1px dashed var(--rule);overflow-x:auto}
+.rm details.quiz>summary{cursor:pointer;padding:10px 14px;font-weight:400;list-style:none;display:block}
+.rm details.quiz>summary::-webkit-details-marker{display:none}
+.rm details.quiz>summary::after{content:"답 보기";display:block;float:none;margin:4px 0 0;font-size:13px;color:var(--accent)}
+.rm details.quiz[open]>summary::after{content:"답 접기"}
+.rm .quiz .ans{padding:10px 14px 4px;border-top:1px dashed var(--rule);overflow-x:auto}
+.rm .quiz .ans>p:first-child{margin-top:0}
+.rm .quiz.card{padding:10px 14px}
+.rm .quiz.card>p{margin:0}
+.rm .quiz.card>details>summary{cursor:pointer;color:var(--accent);font-size:14px;padding:4px 0}
+.rm .quiz.card .ans{margin-top:6px;padding:10px 0 0}
+.rm .choices{list-style:none;margin:8px 0;padding:0}
+.rm .choices li{display:grid;grid-template-columns:1.6em minmax(0,1fr);padding:3px 0;max-width:none}
+.rm .choices .k{font-weight:600;color:var(--ink-2)}
+
+/* figures: drawn at their own size or larger; on a phone they keep it and scroll inside their box */
+figure.lf{margin:18px 0 22px;max-width:100%}
+.lf .lf-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lf svg{display:block;width:100%;max-width:max(720px,var(--w));min-width:var(--w);height:auto;font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.lf figcaption{font-size:14px;line-height:1.6;color:var(--ink-2);padding-top:6px;max-width:720px}
+.lf .lf-hint{display:none;font-size:13px;color:var(--ink-2);text-align:right;margin:4px 0 0}
+.lf.wide .lf-hint{display:block}
+
+/* code, and what it printed */
+.rm .snip{margin:14px 0 18px;min-width:0}
+.rm .snip-label{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;font-size:13px;line-height:1.6;color:var(--ink-2);margin-bottom:4px}
+.rm .snip-label .fname{font-family:var(--mono,monospace);color:var(--ink);font-weight:500}
+.rm .snip pre{margin:0;overflow-x:auto;max-width:100%;background:var(--code-bg,var(--sheet));border:0;border-radius:6px;padding:10px 12px;font-family:var(--mono,monospace);font-size:13px;line-height:1.55;tab-size:4;word-break:normal;overflow-wrap:normal}
+.rm .snip pre code{background:none;padding:0;border-radius:0;font-size:inherit;font-family:inherit;white-space:pre}
+.rm .snip pre.out{border-left:3px solid var(--accent)}
+.rm .snip .cm-tools+pre,.rm .snip pre+.snip-label{margin-top:4px}
+.rm .tok-c{color:var(--ink-2);font-style:italic}
+.rm .tok-k{color:var(--accent);font-weight:500}
+.rm .tok-s,.rm .tok-n{color:var(--lf-amber)}
+
+/* an interactive figure: a frame, a head line, controls that are large enough for a finger */
+.rm .wg{margin:18px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);padding:12px 14px 14px;max-width:100%}
+.wg .wg-head{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+.wg .wg-head span{font-size:14px;color:var(--ink-2)}
+.wg figcaption{font-size:14px;line-height:1.6;color:var(--ink-2);padding-top:12px;margin-top:12px;border-top:1px solid var(--rule);max-width:none}
+.wg button,.wg select{font:inherit;font-size:14.5px;line-height:1.4;min-height:40px;padding:6px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.wg button:hover,.wg select:hover{border-color:var(--accent)}
+.wg button.main{background:var(--accent);border-color:var(--accent);color:var(--sheet);min-width:110px}
+.wg input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--accent);cursor:pointer}
+.wg .wg-row{display:flex;flex-wrap:wrap;gap:8px}
+.wg .wg-time{display:grid;grid-template-columns:auto minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14.5px;font-variant-numeric:tabular-nums}
+.wg .wg-read{margin:6px 0 0;font-size:14.5px}
+.wg .wg-read div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:3px 0}
+.wg .wg-read dt{color:var(--ink-2)}
+.wg .wg-read dd{margin:0;font-variant-numeric:tabular-nums}
+.wg .wg-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 24px;margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.wg .wg-tools[hidden]{display:none}
+.wg .wg-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;font-size:14.5px}
+.wg .wg-field label{font-weight:600}
+.wg .wg-field>span{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.wg .wg-note{margin:0;font-size:14px;line-height:1.6;color:var(--ink-2);align-self:center;max-width:none}
+:is(.lf,.wg,.snip){--lf-bg:#FFFFFF;--lf-plot:#F3F6F8;--lf-box:#F3F6F8;--lf-line:#D5DEE4;--lf-edge:#B9C6CE;--lf-axis:#7F909C;--lf-tick:#51606B;--lf-text2:#4B5A66;--lf-text:#14202A;--lf-ink:#0B1318;--lf-white:#FFFFFF;--lf-blue:#19638F;--lf-amber:#8F4F08;--lf-green:#1B6B49;--lf-red:#A83636;--lf-violet:#5B4BA3;--lf-pink:#94386F;--lf-blue-soft:#DCEBF6;--lf-amber-soft:#FBE8D3;--lf-green-soft:#DDF0E6;--lf-red-soft:#FAE2E1;--lf-violet-soft:#E9E4F7;--lf-pink-soft:#F8E2EF;--lf-blue-f:#4C93BF;--lf-amber-f:#CF7B1E;--lf-green-f:#3D9C70;--lf-red-f:#CF6B6B;--lf-violet-f:#8878CF;--lf-pink-f:#C06A9E;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.lf,.wg,.snip){--lf-bg:#111A21;--lf-plot:#16212A;--lf-box:#1A2731;--lf-line:#2C3B47;--lf-edge:#40515E;--lf-axis:#6B7D8A;--lf-tick:#A3B2BC;--lf-text2:#B3C0C9;--lf-text:#E8EEF2;--lf-blue:#7EBBE0;--lf-amber:#E2AC63;--lf-green:#80CDA7;--lf-red:#E8A0A0;--lf-violet:#BBAEE6;--lf-pink:#DDA7C8;--lf-blue-soft:#1C3D57;--lf-amber-soft:#46341B;--lf-green-soft:#18402F;--lf-red-soft:#4C272C;--lf-violet-soft:#352E5E;--lf-pink-soft:#4A2A40;--lf-blue-f:#7EBBE0;--lf-amber-f:#E2AC63;--lf-green-f:#80CDA7;--lf-red-f:#E8A0A0;--lf-violet-f:#BBAEE6;--lf-pink-f:#DDA7C8;}}
+:root[data-theme="dark"] :is(.lf,.wg,.snip){--lf-bg:#111A21;--lf-plot:#16212A;--lf-box:#1A2731;--lf-line:#2C3B47;--lf-edge:#40515E;--lf-axis:#6B7D8A;--lf-tick:#A3B2BC;--lf-text2:#B3C0C9;--lf-text:#E8EEF2;--lf-blue:#7EBBE0;--lf-amber:#E2AC63;--lf-green:#80CDA7;--lf-red:#E8A0A0;--lf-violet:#BBAEE6;--lf-pink:#DDA7C8;--lf-blue-soft:#1C3D57;--lf-amber-soft:#46341B;--lf-green-soft:#18402F;--lf-red-soft:#4C272C;--lf-violet-soft:#352E5E;--lf-pink-soft:#4A2A40;--lf-blue-f:#7EBBE0;--lf-amber-f:#E2AC63;--lf-green-f:#80CDA7;--lf-red-f:#E8A0A0;--lf-violet-f:#BBAEE6;--lf-pink-f:#DDA7C8;}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input', 'svg'],
+    menuOptions: { settings: { inTabOrder: false } } }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="목차">
+    <p class="toc-title">목차</p>
+    <details id="toc-details" open>
+      <summary><span>목차</span><span class="now" id="toc-now"></span></summary>
+      <div class="toc-body"><ol id="toc-list"></ol></div>
+    </details>
+  </nav>
+  <main>
+<header class="hero">
+<p class="eyebrow">교재 3권 19장 · 수업과 함께 읽는 자습서</p>
+<h1>로봇 파운데이션 모델과 언어 지시: &quot;빨간 상자를 파란 그릇에 넣어 줘&quot;</h1>
+<p>탁자에는 빨간 상자와 빨간 공이 나란히 있습니다. “빨간 상자를 파란 그릇에 넣어 줘”라는 말을 들은 로봇은 둘 중 무엇을 집어야 할까요? 집어서 옮긴 뒤에는 무엇을 보고 성공했다고 판단할까요?</p>
+<p><a href="#ch19-sessions-19">19차시</a>에서는 사진에서 물체를 찾고 깊이로 위치를 잽니다. <a href="#ch19-sessions-20">20차시</a>에서는 지시를 집기와 놓기로 나눕니다. 실행 전에 계획을 검사하고, 실행 뒤에는 결과를 확인합니다.</p>
+<p><a href="#ch19-sessions-detect">실습 1</a>에서 검출 점수를, <a href="#ch19-sessions-check">실습 2</a>에서 계획을, <a href="#ch19-sessions-verify">실습 3</a>에서 성공 판정을 바꿔 봅니다. 세 예제는 교안에 기록된 숫자로 각각 실행할 수 있습니다. 모델을 내려받거나 로봇 팔을 연결할 필요가 없습니다.</p>
+<ul class="chips"><li>읽는 시간 약 50분</li><li>절 1개</li><li>그림 0개</li><li>문제 3개</li></ul>
+<div class="class"><p><strong>같은 내용의 수업 자료.</strong> 19장은 아직 수업 기록이 없습니다.</p>
+<ul>
+<li>학습과 현장 4일차 19차시, <span class="lab-deck-ref" data-deck="learn4" data-deck-page="43">교안 43쪽</span>부터: 파운데이션 모델로 장면 보고 물체 찾기 (교재 19장 들어가며~19.4)</li>
+<li>학습과 현장 4일차 20차시, <span class="lab-deck-ref" data-deck="learn4" data-deck-page="56">교안 56쪽</span>부터: 말을 계획으로, 검사하고 움직이기 (교재 19.5~19.9)</li>
+<li>교재 원고: <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol3/chapters/19-foundation-models.md" target="_blank" rel="noopener">3권 19장 로봇 파운데이션 모델과 언어 지시: &quot;빨간 상자를 파란 그릇에 넣어 줘&quot;</a></li></ul></div>
+</header>
+<section class="chapter rm own">
+<h2 id="ch19-sessions" data-short="말로 지시한 물체를 찾아 옮기기"><span class="num">1</span>말로 지시한 물체를 찾아 옮기기<span class="en">From a language instruction to pick and place</span></h2>
+<p class="credit"><strong>자료</strong> 로봇 학습과 현장 4일차 <span class="lab-deck-ref" data-deck="learn4" data-deck-page="43">교안 43쪽</span>부터 <span class="lab-deck-ref" data-deck="learn4" data-deck-page="70">70쪽</span>까지를 따라갑니다. 모델의 답과 팔의 움직임은 교안의 기록입니다. 세 실습은 그 기록을 분석하려고 이 페이지에서 새로 쓴 코드입니다.</p>
+<p class="lede">같은 사진을 보고도 질문에 따라 답이 달라집니다. 검출 결과로 물체를 구별하고, 팔이 할 수 있는 일과 사람이 시킨 일이 일치하는지 따로 확인합니다.</p>
+<h3 id="ch19-sessions-19">19차시. 같은 색의 두 물체를 어떻게 구별할까요?</h3>
+<p><span class="lab-deck-ref" data-deck="learn4" data-deck-page="47">교안 47쪽</span>의 탁자에는 빨간 상자, 초록 상자, 빨간 공, 노란 컵과 파란 그릇이 있습니다. 빨간색만 남기면 상자와 공이 함께 남습니다. <a href="../ch9/index.html#s7">9장의 색으로 찾기</a>에 물체의 모양까지 구별할 방법을 더해야 합니다.</p>
+<p><strong>파운데이션 모델</strong>(foundation model)은 많은 데이터로 미리 학습해 여러 일에 쓸 수 있는 모델입니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="45">교안 45쪽</span>의 네 가지 예를 입출력으로 구분해 봅시다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">모델</th><th scope="col">무엇을 주나요?</th><th scope="col">무엇을 받나요?</th></tr></thead>
+<tbody>
+<tr><td>언어 모델</td><td>지시와 할 수 있는 일의 목록</td><td>집기와 놓기의 순서를 적은 글</td></tr>
+<tr><td>비전-언어 모델(VLM)</td><td>사진과 질문</td><td>장면에 관한 답변</td></tr>
+<tr><td>개방 어휘 검출기</td><td>사진과 찾을 물체를 나타내는 글</td><td>물체를 둘러싼 네모와 점수</td></tr>
+<tr><td>VLA(vision-language-action)</td><td>사진과 지시, 모델에 따라 로봇의 상태(state)</td><td>로봇이 취할 행동</td></tr>
+</tbody></table></div>
+<p><strong>질문을 바꾸면 같은 물체를 두고 답이 달라집니다.</strong> 비전-언어 모델(vision-language model)은 사진을 작은 조각으로 나눈 뒤 인코더(encoder)로 각 조각의 특징(feature)을 뽑습니다. 언어 모델(language model)은 이 특징과 글을 작은 단위인 토큰(token)으로 받아 답을 만듭니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="48">교안 48쪽</span>의 한 예에서는 질문과 사진을 합쳐 토큰이 874개였습니다.</p>
+<p><span class="lab-deck-ref" data-deck="learn4" data-deck-page="49">교안 49쪽</span>에서 SmolVLM은 빨간 상자가 있는지 묻자 없다고 답했습니다. 어느 상자가 오른쪽에 있는지 묻자 빨간 상자가 초록 상자의 오른쪽에 있다고 맞혔습니다. 파란 그릇의 픽셀(pixel) 좌표를 물었을 때는 사진 왼쪽이라고만 답했습니다. 이 말만으로는 팔이 갈 위치를 정할 수 없습니다.</p>
+<h4 id="ch19-sessions-detect">검출 점수와 위치를 함께 읽기</h4>
+<p><span class="lab-deck-ref" data-deck="learn4" data-deck-page="46">교안 46쪽</span>의 검출기(detector)는 미리 정한 이름 80개 중에서 고릅니다. 그 목록에 <code>bowl</code>은 있지만 <code>box</code>는 없습니다. <strong>개방 어휘(open-vocabulary) 검출기</strong>에는 찾고 싶은 대상을 글로 적어 줍니다. OWLv2는 같은 사진에서도 <code>a red box</code>와 <code>a red cube</code>에 서로 다른 점수를 주었습니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="50">교안 50쪽</span>, <span class="lab-deck-ref" data-deck="learn4" data-deck-page="51">51쪽</span>).</p>
+<p><strong>실습 1.</strong> 점수의 문턱(threshold)을 0.10에서 0.30으로 높이면 빨간 상자가 사라질까요? 예상부터 적고 <code>threshold</code>를 바꿔 봅니다. 문턱 이상인 행만 남기고 네 좌표가 정확히 같은 행은 함께 표시합니다.</p>
+<div class="snip"><div class="snip-label"><span class="fname">detections.py</span><span>검색어와 점수가 달라도 같은 곳을 가리키는지 확인합니다.</span></div><pre data-lang="python" tabindex="0"><code><span class="tok-c"># Recorded OWLv2 results on one image (learn4, pp. 50-51).</span>
+<span class="tok-c"># Each box is (left, top, right, bottom) in pixels.</span>
+detections = [
+    (<span class="tok-s">"a red box"</span>, <span class="tok-n">0.27</span>, (<span class="tok-n">386</span>, <span class="tok-n">213</span>, <span class="tok-n">451</span>, <span class="tok-n">286</span>)),
+    (<span class="tok-s">"a red cube"</span>, <span class="tok-n">0.61</span>, (<span class="tok-n">386</span>, <span class="tok-n">213</span>, <span class="tok-n">451</span>, <span class="tok-n">286</span>)),
+    (<span class="tok-s">"a red ball"</span>, <span class="tok-n">0.72</span>, (<span class="tok-n">391</span>, <span class="tok-n">182</span>, <span class="tok-n">429</span>, <span class="tok-n">220</span>)),
+    (<span class="tok-s">"a yellow cup"</span>, <span class="tok-n">0.16</span>, (<span class="tok-n">460</span>, <span class="tok-n">325</span>, <span class="tok-n">521</span>, <span class="tok-n">403</span>)),
+    (<span class="tok-s">"a cup"</span>, <span class="tok-n">0.06</span>, (<span class="tok-n">460</span>, <span class="tok-n">325</span>, <span class="tok-n">521</span>, <span class="tok-n">403</span>)),
+]
+
+<span class="tok-k">def</span> group_by_box(rows, threshold):
+    matches = {}
+    <span class="tok-k">for</span> query, score, box <span class="tok-k">in</span> rows:
+        <span class="tok-k">if</span> score &gt;= threshold:
+            matches.setdefault(box, []).append(query)
+    <span class="tok-k">return</span> matches
+
+threshold = <span class="tok-n">0.10</span>
+matches = group_by_box(detections, threshold)
+<span class="tok-k">for</span> (left, top, right, bottom), queries <span class="tok-k">in</span> matches.items():
+    center = ((left + right) / <span class="tok-n">2</span>, (top + bottom) / <span class="tok-n">2</span>)
+    print(center, queries)
+print(<span class="tok-s">"Distinct boxes:"</span>, len(matches))</code></pre></div>
+<p>처음에는 서로 다른 네모가 세 개 남습니다. 빨간 상자를 가리키는 두 표현의 점수는 0.27과 0.61입니다. 둘 다 가운데가 <span class="nw">\(((386+451)/2,\,(213+286)/2)=(418.5,249.5)\)인</span> 같은 네모를 가리킵니다. 문턱이 0.30이면 <code>a red box</code>는 빠지지만 <code>a red cube</code>가 남습니다. 노란 컵을 가리키는 두 표현은 모두 빠집니다.</p>
+<p>여기서 0.61을 정답일 확률 61%로 읽을 근거는 없습니다. 이번 사진에서 표현을 바꾸자 점수가 얼마나 달라졌는지 봅니다. 다른 사진에서는 같은 물체를 가리켜도 네 좌표가 조금씩 어긋날 수 있습니다. 그때는 좌표가 모두 같은지 비교하는 것만으로 중복을 찾기 어렵습니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="53">교안 53쪽</span>의 실습은 검색어를 모델에 직접 넣어 보며 이 차이를 관찰합니다.</p>
+<h4 id="ch19-sessions-depth">사진에서 집을 위치까지</h4>
+<p>픽셀 좌표만으로는 물체가 얼마나 멀리 있는지 모릅니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="52">교안 52쪽</span>은 네모 안의 깊이로 3차원 위치를 구합니다. 탁자보다 1cm 넘게 솟은 점을 남기고 물체 가운데에서 6cm 이내의 점을 고릅니다. 윗면의 점으로 가운데와 크기, 위에서 본 회전각인 요(yaw)를 구합니다. 자세한 계산은 <a href="../ch15/index.html#classical-pick-depth">15장의 픽셀에서 3차원 위치로</a>를 봅니다.</p>
+<p>빨간 상자의 실제 가로세로 위치는 <span class="nw">\((0.42,0.12)\)m입니다.</span> 측정값은 <span class="nw">\((0.424,0.120)\)m입니다.</span> 적힌 숫자로 뺄셈을 하면 약 4mm 차이가 납니다. 교안에 적힌 오차는 3.7mm입니다. 위치를 0.001m 단위까지만 적었으므로 반올림한 두 좌표만으로는 0.1mm 단위의 오차까지 복원할 수 없습니다.</p>
+<p>빨간 공의 요는 80.1°로 나옵니다. 공은 위에서 어느 방향으로 돌려도 원입니다. 측정한 점이 조금만 달라져도 긴 축으로 고르는 방향이 달라질 수 있습니다. 이 각도를 그대로 쓰면 무슨 일이 생기는지 <a href="#ch19-sessions-ball">20차시의 사례</a>에서 확인합니다.</p>
+<h3 id="ch19-sessions-20">20차시. 실행할 수 있는 계획이 시킨 일과 같을까요?</h3>
+<p><span class="lab-deck-ref" data-deck="learn4" data-deck-page="57">교안 57쪽</span>은 팔이 할 수 있는 일을 집기(<code>pick</code>)와 놓기(<code>place</code>)로 정합니다. “빨간 상자를 파란 그릇에 넣어 줘”를 <code>pick(red box)</code> 다음 <code>place(blue bowl)</code>로 바꿉니다. <a href="../ch15/index.html#classical-pick">15장의 상태 기계(state machine)</a>가 다가가기, 쥐기, 들기 같은 세부 동작을 맡습니다.</p>
+<p>계획기(planner)는 지시를 기술의 순서로 바꿉니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="58">교안 58쪽</span>의 규칙은 “넣지 마”에서도 “넣”을 찾아 물체를 옮기려고 합니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="59">교안 59쪽</span>의 작은 언어 모델은 손이 하나인 로봇에 집기를 두 번 연달아 시키기도 했습니다. 첫 사례에서는 지시의 뜻을, 둘째에서는 손에 물체가 있는지를 확인해야 합니다.</p>
+<h4 id="ch19-sessions-check">한 손으로 할 수 있는 순서인가요?</h4>
+<p><strong>실습 2.</strong> <span class="lab-deck-ref" data-deck="learn4" data-deck-page="60">교안 60쪽</span>의 검사를 작은 표로 따라갑니다. 집게(gripper)가 비어 있을 때만 폭 7cm 미만의 물체를 집습니다. 손끝(end effector)이 목표까지 닿는지는 원래 <a href="../day2/index.html#s34">3장의 역기구학(inverse kinematics)</a>으로 확인합니다. 여기서는 <span class="lab-deck-ref" data-deck="learn4" data-deck-page="60">교안 60쪽</span>과 <span class="lab-deck-ref" data-deck="learn4" data-deck-page="64">64쪽</span>의 결과를 <code>reachable</code>에 미리 적었습니다. 이미 옮긴 물체는 다시 집기 전에 위치를 재도록 검사 하나를 더했습니다.</p>
+<div class="snip"><div class="snip-label"><span class="fname">check_plan.py</span><span>첫 번째로 조건을 어긴 단계와 이유를 출력합니다.</span></div><pre data-lang="python" tabindex="0"><code><span class="tok-c"># Measured widths in cm and recorded reachability (learn4, pp. 52, 60, 64).</span>
+widths = {<span class="tok-s">"red box"</span>: <span class="tok-n">5.0</span>, <span class="tok-s">"green box"</span>: <span class="tok-n">5.0</span>, <span class="tok-s">"yellow cup"</span>: <span class="tok-n">5.0</span>, <span class="tok-s">"blue bowl"</span>: <span class="tok-n">17.0</span>}
+reachable = {<span class="tok-s">"red box"</span>, <span class="tok-s">"green box"</span>, <span class="tok-s">"blue bowl"</span>}
+
+<span class="tok-k">def</span> check(plan):
+    <span class="tok-k">if</span> <span class="tok-k">not</span> isinstance(plan, list) <span class="tok-k">or</span> <span class="tok-k">not</span> <span class="tok-n">1</span> &lt;= len(plan) &lt;= <span class="tok-n">8</span>:
+        <span class="tok-k">return</span> <span class="tok-s">"invalid plan length or type"</span>
+    held = <span class="tok-k">None</span>
+    moved = set()
+    <span class="tok-k">for</span> step, pair <span class="tok-k">in</span> enumerate(plan, <span class="tok-n">1</span>):
+        <span class="tok-k">if</span> <span class="tok-k">not</span> isinstance(pair, (list, tuple)) <span class="tok-k">or</span> len(pair) != <span class="tok-n">2</span>:
+            <span class="tok-k">return</span> <span class="tok-s">f"{step}: invalid step"</span>
+        skill, obj = pair
+        <span class="tok-k">if</span> <span class="tok-k">not</span> isinstance(obj, str) <span class="tok-k">or</span> obj <span class="tok-k">not</span> <span class="tok-k">in</span> widths:
+            <span class="tok-k">return</span> <span class="tok-s">f"{step}: unknown object"</span>
+        <span class="tok-k">if</span> obj <span class="tok-k">not</span> <span class="tok-k">in</span> reachable:
+            <span class="tok-k">return</span> <span class="tok-s">f"{step}: out of reach"</span>
+        <span class="tok-k">if</span> skill == <span class="tok-s">"pick"</span>:
+            <span class="tok-k">if</span> held <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+                <span class="tok-k">return</span> <span class="tok-s">f"{step}: hand full"</span>
+            <span class="tok-k">if</span> obj <span class="tok-k">in</span> moved:
+                <span class="tok-k">return</span> <span class="tok-s">f"{step}: measure again"</span>
+            <span class="tok-k">if</span> widths[obj] &gt;= <span class="tok-n">7</span>:
+                <span class="tok-k">return</span> <span class="tok-s">f"{step}: too wide"</span>
+            held = obj
+        <span class="tok-k">elif</span> skill == <span class="tok-s">"place"</span>:
+            <span class="tok-k">if</span> held <span class="tok-k">is</span> <span class="tok-k">None</span>:
+                <span class="tok-k">return</span> <span class="tok-s">f"{step}: hand empty"</span>
+            <span class="tok-k">if</span> obj != <span class="tok-s">"blue bowl"</span>:
+                <span class="tok-k">return</span> <span class="tok-s">f"{step}: invalid destination"</span>
+            moved.add(held)
+            held = <span class="tok-k">None</span>
+        <span class="tok-k">else</span>:
+            <span class="tok-k">return</span> <span class="tok-s">f"{step}: unknown skill"</span>
+    <span class="tok-k">return</span> <span class="tok-s">"pass"</span> <span class="tok-k">if</span> held <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">else</span> <span class="tok-s">"unfinished plan"</span>
+
+plan = [(<span class="tok-s">"pick"</span>, <span class="tok-s">"red box"</span>), (<span class="tok-s">"place"</span>, <span class="tok-s">"blue bowl"</span>)]
+print(check(plan))</code></pre></div>
+<p>처음에는 <code>pass</code>가 나옵니다. 코드 끝의 <code>plan</code>만 아래처럼 한 번에 하나씩 바꿉니다. 출력 앞의 숫자는 처음 막힌 단계입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">바꿔 볼 계획</th><th scope="col">예상 출력</th><th scope="col">이유</th></tr></thead>
+<tbody>
+<tr><td><code>[("pick", "yellow cup"), ("place", "blue bowl")]</code></td><td><code>1: out of reach</code></td><td>노란 컵까지 팔이 닿지 않습니다.</td></tr>
+<tr><td><code>[("pick", "red box"), ("pick", "green box")]</code></td><td><code>2: hand full</code></td><td>빨간 상자를 들고 있습니다.</td></tr>
+<tr><td><code>[("pick", "blue bowl")]</code></td><td><code>1: too wide</code></td><td>그릇의 측정 폭은 17cm입니다.</td></tr>
+<tr><td><code>[("pick", "red box")]</code></td><td><code>unfinished plan</code></td><td>집은 뒤 어디에 놓을지 빠졌습니다.</td></tr>
+</tbody></table></div>
+<p><strong>통과가 보장하는 범위</strong>를 생각해 봅니다. “빨간 상자를 옮기지 마”라는 지시를 잘못 해석해서 처음의 계획을 만들었다고 합시다. 이 코드는 원래 문장을 입력으로 받지 않아 여전히 <code>pass</code>를 출력합니다. 동작 순서와 대상이 맞는지, 금지한 일은 없는지 사람이 원래 지시와 대조해야 합니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="67">교안 67쪽</span>, <span class="lab-deck-ref" data-deck="learn4" data-deck-page="68">68쪽</span>). 이 예제는 계획의 일부 조건만 확인하며 실제 팔에 명령을 보내지 않습니다.</p>
+<h4 id="ch19-sessions-ball">공을 집으려다 옆 상자를 건드린 이유</h4>
+<p><span class="lab-deck-ref" data-deck="learn4" data-deck-page="63">교안 63쪽</span>에서 로봇은 빨간 상자를 그릇 가운데에서 8.6mm 떨어진 곳에 놓았습니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="64">교안 64쪽</span>의 공은 달랐습니다. 빨간 상자의 중심과 공의 중심은 가로로 10cm 떨어져 있습니다. 집게의 방향을 측정한 요 80.1°에 맞추자 내려가는 도중 손가락이 빨간 상자에 먼저 닿았습니다. 이때 힘은 6.5N이었습니다.</p>
+<p>공에는 꼭 맞춰야 하는 긴 축이 없습니다. 이웃 물체가 있는 방향에 직각으로 두 손가락이 벌어지도록 잡는 자세(grasp pose)를 바꿀 수 있습니다. 교안에서 요를 0.5°로 바꾸자 두 손가락이 쥘 때 공에 닿아 옮겼습니다. 물체를 옮기면 가까운 이웃의 방향도 달라집니다. 위치에 닿을 수 있는지와 그 위치까지 가는 동안 충돌(collision)이 없는지는 따로 확인합니다.</p>
+<h4 id="ch19-sessions-verify">가져다 놓았는지 다시 묻기</h4>
+<p><strong>실습 3.</strong> <span class="lab-deck-ref" data-deck="learn4" data-deck-page="65">교안 65쪽</span>에서는 빨간 상자를 옮기기 전과 후에 빨간 상자와 초록 상자가 그릇에 들어 있는지 각각 물었습니다. 실제로 들어 있는 경우는 세 번째인 옮긴 뒤의 빨간 상자뿐입니다. 모델은 네 번 모두 없다고 답했습니다.</p>
+<div class="snip"><div class="snip-label"><span class="fname">verify_goal.py</span><span>네 답의 정확도와 실제로 들어 있는 경우를 찾아낸 비율을 구합니다.</span></div><pre data-lang="python" tabindex="0"><code><span class="tok-k">def</span> evaluate(inside, answers):
+    pairs = list(zip(inside, answers, strict=<span class="tok-k">True</span>))
+    correct = sum(actual == answer <span class="tok-k">for</span> actual, answer <span class="tok-k">in</span> pairs)
+    found = sum(actual <span class="tok-k">and</span> answer <span class="tok-k">for</span> actual, answer <span class="tok-k">in</span> pairs)
+    false_alarms = sum(<span class="tok-k">not</span> actual <span class="tok-k">and</span> answer <span class="tok-k">for</span> actual, answer <span class="tok-k">in</span> pairs)
+    accuracy = correct / len(pairs) <span class="tok-k">if</span> pairs <span class="tok-k">else</span> <span class="tok-k">None</span>
+    recall = found / sum(inside) <span class="tok-k">if</span> any(inside) <span class="tok-k">else</span> <span class="tok-k">None</span>
+    <span class="tok-k">return</span> accuracy, recall, false_alarms
+
+<span class="tok-c"># Red and green boxes before the move, then after the move (learn4, p. 65).</span>
+inside = [<span class="tok-k">False</span>, <span class="tok-k">False</span>, <span class="tok-k">True</span>, <span class="tok-k">False</span>]
+answers = [<span class="tok-k">False</span>, <span class="tok-k">False</span>, <span class="tok-k">False</span>, <span class="tok-k">False</span>]
+accuracy, recall, false_alarms = evaluate(inside, answers)
+print(<span class="tok-s">"Accuracy:"</span>, <span class="tok-s">f"{accuracy:.0%}"</span> <span class="tok-k">if</span> accuracy <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">else</span> <span class="tok-s">"undefined"</span>)
+print(<span class="tok-s">"Recall:"</span>, <span class="tok-s">f"{recall:.0%}"</span> <span class="tok-k">if</span> recall <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">else</span> <span class="tok-s">"undefined"</span>)
+print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></div>
+<p>전체에서 맞힌 비율인 정확도(accuracy)는 75%입니다. 실제로 들어 있는 경우 중 맞힌 비율인 재현율(recall)은 0%입니다. 작업이 끝났음을 알아채야 하는 순간에는 틀렸습니다.</p>
+<p><code>answers</code>를 <code>[True, False, True, False]</code>로 바꿔 보세요. 정확도는 여전히 75%인데 재현율은 100%가 됩니다. 대신 옮기기 전의 빨간 상자도 들어 있다고 잘못 답합니다. 이 경우에는 작업을 시작하기 전에 끝났다고 판단할 수 있습니다. 그래서 거짓 경보의 수도 함께 셉니다.</p>
+<p>교안에서는 검출기와 깊이를 써서 옮긴 뒤 빨간 상자의 중심을 다시 쟀습니다. 옮기기 전에 재 둔 그릇 중심과의 거리는 4.4mm였습니다. <a href="#ch19-sessions-ball">앞서 본 8.6mm</a>는 시뮬레이션에서 실제로 놓인 자리와 그릇 중심 사이의 거리입니다. 어떤 위치를 기준으로 삼았는지에 따라 두 값이 다릅니다.</p>
+<h4 id="ch19-sessions-vla">행동을 바로 내는 모델이라면</h4>
+<p><span class="lab-deck-ref" data-deck="learn4" data-deck-page="61">교안 61쪽</span>과 <span class="lab-deck-ref" data-deck="learn4" data-deck-page="62">62쪽</span>의 VLA는 미리 학습한 모델에 <a href="../ch18/index.html">18장의 모방 학습(imitation learning)</a>으로 로봇이 할 행동(action)을 가르칩니다. 예를 들어 OpenVLA는 손끝의 움직임 여섯 값과 집게 값 하나를 냅니다. 위 실습처럼 집기와 놓기 두 줄을 미리 검사할 수 없는 경우, 매번 나온 행동의 범위와 속도를 확인해야 합니다. 로봇마다 관절과 카메라가 다르므로 다른 로봇에서 배운 값을 그대로 쓰면 안 됩니다. <a href="../ch20/index.html#real-robot-safety">20장의 실물 팔 안전 장치</a>에서 이어 봅니다.</p>
+<h3 id="ch19-sessions-quiz">스스로 확인</h3>
+<details class="quiz"><summary><strong>문제 1.</strong> 실습 1의 문턱을 0.65로 올리면 무엇이 남을까요? 나머지는 탁자에 없다는 뜻일까요?</summary><div class="ans">
+<p>0.72점인 빨간 공만 남습니다. 나머지는 주어진 표현에서 점수가 문턱에 못 미쳤습니다. 빨간 상자가 실제로 있더라도 검색어와 문턱에 따라 빠질 수 있습니다.</p>
+</div></details>
+<details class="quiz"><summary><strong>문제 2.</strong> 실습 2에서 <code>widths["red box"]</code>를 7.0으로 바꾸면 원래 계획은 어떻게 될까요?</summary><div class="ans">
+<p>첫 단계에서 <code>1: too wide</code>가 나옵니다. 이 계획은 폭이 7cm보다 작은 물체만 허용합니다. <span class="lab-deck-ref" data-deck="learn4" data-deck-page="52">교안 52쪽</span>의 집게가 최대로 벌어지는 폭 8cm와 구별합니다.</p>
+</div></details>
+<details class="quiz"><summary><strong>문제 3.</strong> 상자를 옮긴 뒤의 사진을 한 장도 쓰지 않고 옮기기 전의 두 답만으로 실습 3을 채점하면 어떻게 될까요?</summary><div class="ans">
+<p>처음 두 답은 모두 맞아 정확도는 100%입니다. 하지만 실제로 들어 있는 경우가 한 번도 없어 재현율의 분모는 0입니다. 코드는 <code>undefined</code>를 출력합니다. 성공한 장면을 확인하는 능력은 이 두 답으로 평가할 수 없습니다.</p>
+</div></details>
+</section>
+<section class="chapter">
+<h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
+<p>이 페이지에 나온 말 23개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<dl class="terms">
+<div><dt>개방 어휘<span class="en">open-vocabulary</span></dt><dd>정해 둔 목록 없이 어떤 이름이든 글로 줄 수 있는 방식</dd></div>
+<div><dt>검출기<span class="en">detector</span></dt><dd>사진이나 Point Cloud에서 물체의 자리를 찾는 모델</dd></div>
+<div><dt>계획기<span class="en">planner</span></dt><dd>지나갈 길을 미리 찾는 부분</dd></div>
+<div><dt>모방 학습<span class="en">imitation learning</span></dt><dd>시연을 보고 배우는 방법을 통틀어 부르는 말</dd></div>
+<div><dt>문턱<span class="en">threshold</span></dt><dd>넘으면 판정이 바뀌는 값</dd></div>
+<div><dt>비전-언어 모델<span class="en">vision-language model</span></dt><dd>사진과 글을 함께 받는 모델</dd></div>
+<div><dt>상태<span class="en">state</span></dt><dd>로봇과 둘레가 지금 어떤지 나타내는 값</dd></div>
+<div><dt>상태 기계<span class="en">state machine</span></dt><dd>상태와 넘어가는 조건으로 적은 절차</dd></div>
+<div><dt>손끝<span class="en">end effector</span></dt><dd>팔의 맨 끝. 집게가 달린 곳</dd></div>
+<div><dt>언어 모델<span class="en">language model</span></dt><dd>이어질 글을 예측하는 모델</dd></div>
+<div><dt>역기구학<span class="en">inverse kinematics</span></dt><dd>손끝의 자리에서 관절 각도를 거꾸로 구하는 계산</dd></div>
+<div><dt>요<span class="en">yaw</span></dt><dd>위에서 내려다볼 때 도는 각도</dd></div>
+<div><dt>인코더<span class="en">encoder</span></dt><dd>입력을 특징으로 바꾸는 부분</dd></div>
+<div><dt>잡는 자세<span class="en">grasp pose</span></dt><dd>물건을 쥘 때 집게의 위치와 방향</dd></div>
+<div><dt>집게<span class="en">gripper</span></dt><dd>물건을 쥐는 로봇의 손</dd></div>
+<div><dt>충돌<span class="en">collision</span></dt><dd>팔이 물건이나 자기 몸에 부딪히는 일</dd></div>
+<div><dt>토큰<span class="en">token</span></dt><dd>모델이 한 번에 다루는 글이나 행동의 조각</dd></div>
+<div><dt>특징<span class="en">feature</span></dt><dd>입력을 요약한 숫자 묶음</dd></div>
+<div><dt>파운데이션 모델<span class="en">foundation model</span></dt><dd>아주 많은 데이터로 미리 학습해 여러 일에 쓰는 모델</dd></div>
+<div><dt>픽셀<span class="en">pixel</span></dt><dd>사진을 이루는 가장 작은 칸</dd></div>
+<div><dt>학습<span class="en">training</span></dt><dd>데이터에 맞게 파라미터를 고치는 일</dd></div>
+<div><dt>행동<span class="en">action</span></dt><dd>그 순간 로봇에게 내리는 명령. 관절 목표와 집게 명령 등</dd></div>
+<div><dt>VLA</dt><dd>사진과 말을 받아 행동을 내는 모델. vision-language-action</dd></div>
+</dl>
+</section>
+<footer><p>2026-12-26 작성. 교재 3권 19장과 함께 읽는 실습입니다. 참고한 교안은 「학습과현장-4일차.pdf」(70쪽)입니다.</p></footer>
+  </main>
+</div>
+<script>
+/* What an adapted lesson needs from the page it stands on: a hint under figures and tables wider than the screen, and
+   folds that open when a link leads into them. page.js of this kit calls the parts; a chapter page that takes lessons in
+   (more/<key>.md) calls lessonTools.start(). */
+const lessonTools = (function () {
+  'use strict';
+
+  /* A figure or a table wider than its box scrolls inside it: say so, and let the keyboard reach it. */
+  function fitWide() {
+    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
+      const [marked, name, words] = box.matches('.tbl') ? [box, 'tbl-hint', '표를 옆으로 밀면 나머지가 보입니다.'] : [box.closest('figure'), 'lf-hint', '그림을 옆으로 밀면 나머지가 보입니다.'];
+      const wide = box.scrollWidth > box.clientWidth + 1;
+      if (wide && !box.nextElementSibling?.classList.contains(name)) {
+        const hint = document.createElement('p');
+        hint.className = name; hint.textContent = words;
+        box.after(hint);
+      }
+      marked.classList.toggle('wide', wide);
+      if (wide) box.tabIndex = 0; else box.removeAttribute('tabindex');
+    }
+  }
+
+  /* Opens the folds around a place. True when one of them was closed. */
+  function openFolds(target) {
+    let closed = false;
+    for (let d = target && target.closest('details'); d; d = d.parentElement.closest('details')) { closed = closed || !d.open; d.open = true; }
+    return closed;
+  }
+  const hashTarget = () => (location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null);
+
+  /* Calls `then` when the formulas are set; gives up after about 10 s if the formula library never loads. */
+  function afterFormulas(then) {
+    let tries = 0;
+    const look = () => {
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(then);
+      else if (++tries < 50) setTimeout(look, 200);
+    };
+    look();
+  }
+
+  /* On a chapter page: its own script makes the contents list and fits the formulas. */
+  function start() {
+    const lead = () => { const t = hashTarget(); if (t && t.closest('.rm') && openFolds(t)) t.scrollIntoView({ behavior: 'instant' }); };
+    fitWide();
+    lead();
+    window.addEventListener('hashchange', lead);
+    window.addEventListener('resize', fitWide);
+    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('.rm')) fitWide(); }, true);
+    afterFormulas(fitWide);
+  }
+  return { fitWide, openFolds, hashTarget, afterFormulas, start };
+})();
+/* Page behaviour: the contents list with the parts of the lesson being read, formulas wider than their line, and the jump
+   to #hash after the formulas changed the page height. What a lesson needs on any page stands in lesson.js, which the
+   build puts before this file. Adapted from the chapter-13 page script. */
+(function () {
+  'use strict';
+  const { fitWide, openFolds, hashTarget, afterFormulas } = lessonTools;
+
+  function buildToc() {
+    const list = document.getElementById('toc-list');
+    const details = document.getElementById('toc-details');
+    const entries = [];                                       // {head, a, li} in page order; li is the lesson's item
+    const link = (hd, parent) => {
+      const a = document.createElement('a');
+      a.href = '#' + hd.id; a.textContent = hd.dataset.short || hd.textContent;
+      a.addEventListener('click', () => { if (window.innerWidth <= 980) details.open = false; });
+      const li = document.createElement('li'); li.append(a); parent.append(li);
+      return { a, li };
+    };
+    let lesson = null, parts = null;
+    for (const hd of document.querySelectorAll('main h2[id], main h3[id]')) {
+      if (hd.tagName === 'H2') {
+        lesson = link(hd, list); parts = null;
+        entries.push({ hd, a: lesson.a, li: lesson.li, top: hd });
+      } else if (lesson) {
+        if (!parts) { parts = document.createElement('ol'); lesson.li.append(parts); }
+        const part = link(hd, parts);
+        entries.push({ hd, a: part.a, li: lesson.li });
+      }
+    }
+    const now = document.getElementById('toc-now');
+    let pending = false;
+    const mark = () => {
+      pending = false;
+      let cur = entries[0];
+      for (const e of entries) if (e.hd.getBoundingClientRect().top < 140) cur = e;
+      for (const e of entries) {
+        e.a.classList.toggle('on', e === cur || Boolean(e.top && e.li === cur.li));      // the lesson and its part
+        if (e === cur) e.a.setAttribute('aria-current', 'location'); else e.a.removeAttribute('aria-current');
+        if (e.top) e.li.classList.toggle('open', e.li === cur.li);
+      }
+      now.textContent = cur.hd.dataset.short || cur.hd.textContent;
+    };
+    window.addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+    // wide screens show the list as a rail (always open); phones start with it folded
+    const wide = window.matchMedia('(min-width: 981px)');
+    const sync = () => { details.open = wide.matches; };
+    sync();
+    wide.addEventListener('change', sync);
+  }
+
+  /* An inline formula wider than its paragraph (phones) gets a line of its own that scrolls. */
+  function fitMath() {
+    for (const m of document.querySelectorAll('mjx-container:not([display])')) {
+      m.classList.remove('mjx-wide');
+      const line = m.closest('p, li, td, th, summary, .choices span, div').clientWidth;
+      if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
+    }
+  }
+
+  // The reader's first wheel, touch, pointer, mouse or key, or an address that names another place: from then on
+  // the page no longer jumps to #hash by itself.
+  let readerMoved = false;
+  const openedHash = location.hash;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((type) => {
+    window.addEventListener(type, () => { readerMoved = true; }, { capture: true, passive: true });
+  });
+
+  function start() {
+    buildToc();
+    fitWide();
+    openFolds(hashTarget());
+    window.addEventListener('hashchange', () => openFolds(hashTarget()));
+    // a fold hides its figures, tables and formulas: they are measured when it opens
+    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.closest('main')) { fitMath(); fitWide(); } }, true);
+    const again = () => { if (readerMoved || location.hash !== openedHash) return; const t = hashTarget(); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+    again();
+    window.addEventListener('resize', () => { fitMath(); fitWide(); });
+    afterFormulas(() => { fitMath(); fitWide(); again(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>

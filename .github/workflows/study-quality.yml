@@ -12,6 +12,15 @@ on:
       - 'self-study/*.yaml'
       - 'self-study/commitlint.config.mjs'
       - 'self-study/.prettier*'
+      - 'self-study/robotics/course-index/**'
+      - 'self-study/decks/interactive/**'
+      - 'self-study/decks/decks_site.py'
+      - 'self-study/decks/python_cells.py'
+      - 'self-study/decks/test_python_cells.py'
+      - 'self-study/site/practice.py'
+      - 'self-study/site/test_practice.py'
+      - 'self-study/site/out/python_worker.js'
+      - 'self-study/site/out/editor.js'
       - 'self-study/site/pages.json'
       - 'self-study/site/anchors.json'
       - 'self-study/site/public.json'
@@ -94,6 +103,13 @@ jobs:
       - name: Check workspace and production build
         run: |
           uv run --no-project python -B app_tools/vision/test_exports.py
+          uv run --no-project python -B robotics/course-index/test_index.py
+          uv run --no-project python -B site/test_practice.py
+          uv run --no-project python -B decks/test_python_cells.py
+          uv run --no-project python -B roadmap/check/ch16-sessions.py
+          uv run --no-project python -B roadmap/check/ch19-sessions.py
+          pnpm --filter robotics-slide-figures build
+          git diff --exit-code -- site/out/editor.js site/out/python_worker.js
           pnpm format:check
           pnpm test
           pnpm --filter study-portal check
