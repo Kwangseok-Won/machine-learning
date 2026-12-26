@@ -54,7 +54,7 @@ node check/look.js out/ch18.html <빈 임시 폴더> --shots     # 1280과 400 p
 | `lessons/`, `figures/`, `check/` | 옮긴 글과 직접 쓴 글, 그림, 확인 기록과 계산. `check/fork_runs.py`는 18장의 갈림길 실험입니다. torch가 있어야 하고 15분쯤 걸려서 시험은 돌리지 않습니다. 그 출력 `check/fork_runs.txt`와 수업 코드가 찍은 수 `check/class_runs.txt`를 스크립트가 본문과 견줍니다. |
 | `code/<부분>/`, `widgets/<부분>/` | 직접 쓴 부분에 실은 코드와 그 코드가 찍은 글, 움직이는 그림. |
 | `sources.md` | 직접 쓴 부분의 자료: 무엇을 어느 판으로 어디까지 읽었는지. |
-| `test_roadmap.py`, `check/look.js` | 시험과 브라우저 검사. 화면보다 넓은 그림과 표는 상자 안에서 옆으로 밀리고, 페이지 스크립트가 그 아래에 안내를 붙입니다. `look.js`가 안내가 빠진 곳을 찾습니다. |
+| `test_roadmap.py`, `check/look.js` | 시험과 브라우저 검사. 좁은 화면에서는 표를 행별로 펼치고 열 제목을 각 값과 함께 보여 줍니다. `look.js`는 표가 화면 안에 들어오는지, 넓은 그림에 스크롤 안내가 있는지 확인합니다. |
 
 ## 옮긴 글의 문법
 

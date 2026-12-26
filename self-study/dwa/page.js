@@ -885,7 +885,8 @@
   }
   function fitScrollers() {
     for (const box of document.querySelectorAll('main .tbl, main pre')) {
-      if (box.scrollWidth > box.clientWidth + 1) fill(box, { tabindex: '0', role: 'region', 'aria-label': box.dataset.name || (box.tagName !== 'PRE' ? '옆으로 넘기는 표' : box.classList.contains('out') ? '옆으로 넘기는 출력' : '옆으로 넘기는 코드') }, []);
+      const replaced = box.tagName === 'PRE' && box.nextElementSibling?.matches('.study-terminal[data-ready]');
+      if (!replaced && box.scrollWidth > box.clientWidth + 1) fill(box, { tabindex: '0', role: 'region', 'aria-label': box.dataset.name || (box.tagName !== 'PRE' ? '옆으로 넘기는 표' : box.classList.contains('out') ? '옆으로 넘기는 출력' : '옆으로 넘기는 코드') }, []);
       else { box.removeAttribute('tabindex'); box.removeAttribute('role'); box.removeAttribute('aria-label'); }
     }
   }
@@ -897,6 +898,11 @@
     buildToc();
     fitScrollers();
     window.addEventListener('resize', fitScrollers);
+    // The site reflows the score table after a resize or a new calculation.
+    if (window.ResizeObserver) {
+      const tables = new ResizeObserver(fitScrollers);
+      for (const table of document.querySelectorAll('main .tbl > table')) tables.observe(table);
+    }
     const redrawAll = () => { for (const redraw of SURFACES) redraw(); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { redrawAll(); fitScrollers(); });
     if (darkQ && darkQ.addEventListener) darkQ.addEventListener('change', redrawAll);

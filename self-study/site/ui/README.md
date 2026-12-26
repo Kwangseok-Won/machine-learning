@@ -11,6 +11,12 @@
 | `test/ui.test.js`   | 브라우저 없이 하는 시험입니다. `out/ui.css`가 원본보다 오래되지 않았는지, 모든 규칙이 정해진 범위 안에 있는지, 색이 모두 사이트의 변수인지, 두 테마에서 글자의 대비가 4.5 이상이고 초점 고리의 대비가 3 이상인지 봅니다. 마지막 줄은 `OK: <n> checks`입니다. |
 | `check/controls.js` | 브라우저로 하는 검사입니다. 1280픽셀과 400픽셀, 밝은 화면과 어두운 화면에서 모든 조작 부품의 대비, 잘린 글자, 손가락으로 누를 크기를 재고, `ui.css`가 조작 부품과 좁은 표 밖의 요소를 바꾸는지 봅니다. 마지막 줄은 `ALL CHECKS PASSED`로 시작합니다.         |
 
+## 모바일 표
+
+표를 넣을 공간이 달라지면 `ResizeObserver`로 너비를 다시 잽니다. 3장 DH 계산기와 8장, 9장의 계산 결과, DWA 점수 순위와 노트북의 DataFrame은 값이 모두 들어가면 원래 표를 유지합니다. 공간이 부족하면 각 행에 열 제목을 붙입니다. 인덱스가 있는 표는 인덱스부터 표시합니다. 여러 행이나 열에 걸친 셀은 합쳐진 상태로 둡니다. DWA의 후보 105개는 `dwa/style.css`에서 열 제목을 세로로 돌려 두 축을 유지합니다.
+
+`tables.js`를 수정하면 `pnpm --filter robotics-slide-figures build`로 편집기를 다시 묶고 `python site/build_site.py exercise rank trainer linalg symbols notebooks midterm detgrad hbkb`로 편집기가 없는 페이지도 다시 만듭니다. `portal/test/published_layout.mjs`에서 화면 너비와 계산기 입력을 바꿔 확인합니다.
+
 ## 명령
 
 ```bash

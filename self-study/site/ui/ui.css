@@ -211,6 +211,21 @@
     > summary {
     @apply tw:ui-fold;
   }
+  @media (max-width: 560px) {
+    .widget[data-widget] input[type="number"] {
+      min-height: 2.5rem;
+      font-size: 1rem;
+    }
+    /* A long TeX source may be visible until MathJax finishes loading. */
+    dl.symbols {
+      grid-template-columns: minmax(0, 1fr);
+      overflow-wrap: anywhere;
+    }
+  }
+  /* An unbroken example filename can make the entire lesson scroll. */
+  .code summary .fname {
+    overflow-wrap: anywhere;
+  }
   :is(details.quiz, details.code, details.decks, details.live, details.short) {
     @apply tw:rounded-lg;
   }
@@ -233,6 +248,9 @@
     padding-inline: 0.5em;
   }
 
+  table[data-study-rows] {
+    position: relative;
+  }
   table[data-study-rows],
   table[data-study-rows] > :is(caption, tbody) {
     display: block;
@@ -278,22 +296,44 @@
     content: none;
   }
 
-  /* The course index has seven mostly short fields per session. Keep
-   * session and topic together, followed by metadata and the two links. */
-  table.sessions[data-study-rows] > tbody > tr:not([hidden]) {
+  /* Give each joint its own pair of input columns. The calculation
+   * results use the same layout, with a single row heading above them. */
+  table:is(.dhtab, .rank, .w8-tab, .w9-tab, .sessions)[data-study-rows]
+    > tbody
+    > tr:not([hidden]) {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  table.sessions[data-study-rows] [data-study-label] {
-    grid-column: span 2;
+  table:is(.dhtab, .rank, .w8-tab, .w9-tab)[data-study-rows]
+    [data-study-label]:first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+  table.dhtab[data-study-rows] input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  table:is(.dhtab, .rank, .w8-tab, .w9-tab, .sessions)[data-study-rows]
+    [data-study-label] {
     padding: 0.35em 0.5em;
   }
-  table.sessions[data-study-rows] [data-study-label]::before {
+  table:is(.dhtab, .rank, .w8-tab, .w9-tab, .sessions)[data-study-rows]
+    [data-study-label]::before {
     display: block;
     float: none;
     width: auto;
     margin: 0;
     color: var(--snav-muted);
+  }
+
+  /* The course index has seven mostly short fields per session. Keep
+   * session and topic together, followed by metadata and the two links. */
+  table.sessions[data-study-rows] > tbody > tr:not([hidden]) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  table.sessions[data-study-rows] [data-study-label] {
+    grid-column: span 2;
   }
   table.sessions[data-study-rows] td:first-child {
     grid-column: span 1;

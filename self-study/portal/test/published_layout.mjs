@@ -33,6 +33,51 @@ async function show(locator) {
   })
 }
 
+// Inspect the real scroll ports after layout settles, including replacement
+// tables produced by the controls. A clipped table must not pass this check.
+async function checkTables(selector, exercise) {
+  await page.locator(selector).first().waitFor()
+  for (const width of [320, 390, 1280, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    const fit = () =>
+      page.waitForFunction(
+        ({ selector, width }) => {
+          const tables = [...document.querySelectorAll(selector)]
+          return (
+            document.documentElement.scrollWidth <= width + 1 &&
+            tables.length &&
+            tables.every((table) => {
+              const box = table.parentElement
+              const rect = table.getBoundingClientRect()
+              return (
+                rect.width > 0 &&
+                rect.left >= -1 &&
+                rect.right <= width + 1 &&
+                box.scrollWidth <= box.clientWidth + 1 &&
+                table.scrollWidth <= table.clientWidth + 1 &&
+                box.getAttribute("aria-label") !== "옆으로 넘기는 표"
+              )
+            })
+          )
+        },
+        { selector, width },
+        { timeout: 15000 }
+      )
+    await fit()
+    await exercise()
+    await fit()
+    assert.equal(await page.getByText(/표를 옆으로 밀면/).count(), 0)
+  }
+}
+
+async function changeValue(control, result) {
+  const before = await result.textContent()
+  const value = await control.inputValue()
+  await control.press("ArrowUp")
+  assert.notEqual(await control.inputValue(), value)
+  await result.filter({ hasNotText: before }).waitFor()
+}
+
 async function checkCode(container, first = 1) {
   const content = container.locator('.cm-content[aria-readonly="true"]').first()
   await content.waitFor()
@@ -118,6 +163,55 @@ try {
   assert.equal(wide, 0)
   console.log("Reference tables fit narrow screens and respond to resizing")
 
+  await visit("day2/index.html")
+  const joint = page.locator(".dhtab input")
+  await joint.first().waitFor()
+  assert.equal(await joint.count(), 8)
+  await checkTables(".dhtab", async () => {
+    await changeValue(
+      joint.first(),
+      page.locator('[data-widget="dh"] .readout')
+    )
+  })
+
+  await visit("ch8/index.html")
+  await checkTables(".w8-tab", () =>
+    changeValue(page.locator("#ch8-b-sigma"), page.locator(".w8-tab"))
+  )
+  await visit("ch9/index.html")
+  await checkTables(".w9-tab", async () => {
+    for (const mode of ["stereo", "marker"]) {
+      const widget = page.locator(`[data-widget="zsq"][data-mode="${mode}"]`)
+      await changeValue(
+        widget.locator("input[type=range]").first(),
+        widget.locator(".w9-tab")
+      )
+    }
+  })
+
+  await visit("notebooks2/index.html")
+  const cars = page
+    .locator(".tbl.df table")
+    .filter({ hasText: "Extended Edition, Very Large" })
+    .first()
+  await checkTables(".tbl.df table", async () => {
+    const row = cars
+      .locator("tbody tr")
+      .filter({ hasText: "Extended Edition, Very Large" })
+    await row.locator("th").waitFor()
+    assert.deepEqual(await row.locator("th, td").allInnerTexts(), [
+      "1",
+      "1999",
+      "Chevy",
+      'Venture "Extended Edition, Very Large"',
+      "NaN",
+      "5000.00",
+    ])
+  })
+  console.log(
+    "DH inputs, live estimates and notebook index and values fit mobile and desktop widths"
+  )
+
   await visit("ch1/index.html#python-practice")
   const starter = page.locator("#python-practice")
   const source = starter.locator("pre[data-lang=python]")
@@ -154,6 +248,18 @@ try {
   await checkScroll(starter.locator(".cm-pane"), false)
 
   await visit("dwa/index.html")
+  const matrix = page
+    .locator("details.code")
+    .filter({ has: page.locator("table.grid") })
+  await matrix.locator("summary").click()
+  await matrix.locator("table.grid").waitFor()
+  assert.equal(await matrix.locator("table.grid tbody td").count(), 105)
+  await checkTables("table.rank, details.code table.grid", () =>
+    changeValue(page.locator("#sco-wg"), page.locator("table.rank"))
+  )
+  console.log(
+    "DWA scores and the open candidate matrix fit mobile and desktop widths"
+  )
   const excerpt = page
     .locator(".snip")
     .filter({ has: page.locator("pre .ln") })
