@@ -3,12 +3,16 @@
 import ast
 import base64
 import contextlib
+import importlib
 import io
 import json
+import linecache
 import os
 import sys
 import tempfile
 import traceback
+import types
+import warnings
 from pathlib import Path
 
 os.environ["MPLBACKEND"] = "Agg"
@@ -26,7 +30,7 @@ PACKAGES = {
 }
 
 
-def packages(raw):
+def imports(raw):
     """Follow imports through the chapter's own helpers before fetching wheels."""
     task = json.loads(raw)
     helpers = {Path(name).stem: text for name, text in task["files"].items()}
@@ -47,10 +51,28 @@ def packages(raw):
             for name in names:
                 root = name.split(".")[0]
                 if root in PACKAGES:
-                    required.add(PACKAGES[root])
+                    required.add(name)
                 elif root in helpers:
                     pending.append(helpers.pop(root))
-    return sorted(required)
+    return required
+
+
+def packages(raw):
+    return sorted({PACKAGES[name.split(".")[0]] for name in imports(raw)})
+
+
+def warm_packages(raw):
+    for name in sorted(imports(raw)):
+        root = name.split(".")[0]
+        if root == "matplotlib":
+            name = "matplotlib.pyplot"
+        elif root not in {"scipy", "sklearn"}:
+            name = root
+        try:
+            importlib.import_module(name)
+        except ImportError:
+            # A typo or missing optional submodule belongs to the user's traceback.
+            pass
 
 
 class Output(io.StringIO):
@@ -62,8 +84,36 @@ class Output(io.StringIO):
         return len(text)
 
 
-def run_example(raw):
+async def execute(code, name, namespace, display):
+    """Allow await in the browser event loop and show a slide's last expression."""
+    tree = ast.parse(code, name)
+    if display and tree.body and isinstance(tree.body[-1], ast.Expr):
+        last = tree.body[-1]
+        tree.body[-1] = ast.copy_location(
+            ast.Assign(
+                targets=[ast.Name(id="__study_value__", ctx=ast.Store())],
+                value=last.value,
+            ),
+            last,
+        )
+        ast.fix_missing_locations(tree)
+    program = compile(tree, name, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    pending = eval(program, namespace)  # noqa: S307
+    if pending is not None:
+        await pending
+    value = namespace.get("__study_value__")
+    if display and value is not None and "matplotlib." not in type(value).__module__:
+        if not (
+            isinstance(value, list)
+            and value
+            and type(value[0]).__module__.startswith("matplotlib.")
+        ):
+            print(repr(value))
+
+
+async def run_example(raw):
     task = json.loads(raw)
+    linecache.clearcache()
     out = Output()
     images = []
     error = ""
@@ -77,11 +127,21 @@ def run_example(raw):
         sys.path.insert(0, folder)
         sys.argv = [name]
         sys.stdin = io.StringIO(task["stdin"])
-        namespace = {"__name__": "__main__", "__file__": str(path.resolve())}
+        previous = sys.modules["__main__"]
+        module = types.ModuleType("__main__")
+        module.__file__ = str(path.resolve())
+        sys.modules["__main__"] = module
         try:
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            with (
+                contextlib.redirect_stdout(out),
+                contextlib.redirect_stderr(out),
+                warnings.catch_warnings(),
+            ):
+                warnings.filterwarnings(
+                    "ignore", "FigureCanvasAgg is non-interactive.*", UserWarning
+                )
                 try:
-                    exec(compile(task["code"], name, "exec"), namespace)  # noqa: S102
+                    await execute(task["code"], name, vars(module), task.get("display"))
                 except SystemExit as stop:
                     if stop.code not in (None, 0):
                         raise
@@ -100,12 +160,18 @@ def run_example(raw):
                         if image not in images:
                             images.append(image)
         except BaseException as exc:  # noqa: BLE001 - report even SystemExit to the UI.
+            # PEP 479 wraps a slide's intentional StopIteration at the coroutine boundary.
+            if isinstance(exc, RuntimeError) and isinstance(
+                exc.__cause__, StopIteration
+            ):
+                exc = exc.__cause__
             error = type(exc).__name__
-            traceback.print_exc(file=out, limit=-8)
+            traceback.print_exception(exc, file=out, limit=-8)
         finally:
             if "matplotlib.pyplot" in sys.modules:
                 sys.modules["matplotlib.pyplot"].close("all")
             sys.path[:], sys.argv, sys.stdin = old_path, old_argv, old_stdin
+            sys.modules["__main__"] = previous
             for key, module in list(sys.modules.items()):
                 if str(getattr(module, "__file__", "")).startswith(folder + "/"):
                     sys.modules.pop(key, None)

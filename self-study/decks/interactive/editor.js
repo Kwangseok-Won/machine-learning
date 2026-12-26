@@ -1,5 +1,6 @@
 /*! Open-source packages in this file (CodeMirror 6, Lezer and their helpers, all under the MIT License): copyright lines and license texts in licenses.txt at the root of the site. */
-import { addPractice } from "./practice"
+import { addPractice, practiceContext } from "./practice"
+import { sourceText } from "./chapter_context"
 import { basicSetup, EditorView } from "codemirror"
 import { Compartment } from "@codemirror/state"
 import { StreamLanguage, indentUnit } from "@codemirror/language"
@@ -43,7 +44,7 @@ figure.code .cm-tools { margin:8px 12px }
 .py-practice { padding:14px 18px; border:1px solid var(--snav-rule); border-radius:12px; margin:20px 0; background:var(--snav-bg); scroll-margin-top:90px }
 .py-practice > summary { color:var(--snav-accent);cursor:pointer;font-weight:700; font-size:16px }
 .py-practice p,.py-panel p {margin:6px 0; font-size:14px; line-height:1.6}
-.py-practice pre,.py-output pre {white-space:pre;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:#152533;color:#e7f6f6;text-align:left;font:13px/1.55 monospace;margin:8px 0}
+.py-practice pre,.py-output pre,.py-setup pre {white-space:pre;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:#152533;color:#e7f6f6;text-align:left;font:13px/1.55 monospace;margin:8px 0}
 .py-practice pre code,.py-output pre {color:#e7f6f6;background:#152533}
 .py-panel {margin:6px 0 12px; overflow-wrap:anywhere}
 .py-panel .py-input {padding:0; margin:6px 0; background:transparent; border:none}
@@ -134,6 +135,9 @@ function attach(source) {
   // In the chapters, text snippets are sample output. Decks also use text for ROS action definitions.
   if (
     attached.has(source) ||
+    (source.matches(".sol-body > pre") &&
+      source.previousElementSibling?.textContent.trim() ===
+        "표준 입력으로 준 값") ||
     source.matches(
       ".out, [data-output-for], .snip [data-lang=text], [data-lang=output]"
     )
@@ -144,13 +148,12 @@ function attach(source) {
   // The runner reads the native textarea. Other pages keep their highlighted source intact
   // for the original view, page search, and copying before the first edit.
   const runner = source.matches("textarea.src-edit")
-  // Printed line numbers in the figure explanations are not part of Python.
-  const numbered = source.querySelector(".ln") ? source.cloneNode(true) : null
-  numbered?.querySelectorAll(".ln").forEach((line) => line.remove())
-  const original = runner
-    ? source.defaultValue
-    : (numbered ?? source).textContent
+  const original = runner ? source.defaultValue : sourceText(source)
   const language = languageOf(source)
+  const context =
+    !runner && language === "python" ? practiceContext(source, original) : {}
+  const initial = context.alternative ?? context.code ?? original
+  const adapted = initial !== original
   const tools = document.createElement("div")
   tools.className = "cm-tools"
   tools.dataset.language = language
@@ -163,6 +166,15 @@ function attach(source) {
   status.setAttribute("role", "status")
   tools.append(toggle, copy)
   if (!runnerReset) tools.append(reset)
+  if (adapted) {
+    const load = button("cm-original", "원문으로 실습")
+    load.addEventListener("click", () => {
+      if (pane.hidden) toggle.click()
+      replaceCode(original)
+    })
+    tools.append(load)
+    reset.textContent = "실습 예제 복원"
+  }
   tools.append(status)
 
   const pane = document.createElement("div")
@@ -182,21 +194,30 @@ function attach(source) {
   let view
   function value() {
     if (runner) return source.value
-    return view ? view.state.doc.toString() : original
+    return view ? view.state.doc.toString() : initial
   }
 
   let updatePractice
   function updateTools() {
     updatePractice?.()
-    const changed = value() !== original
+    const changed = value() !== initial
     toggle.setAttribute("aria-expanded", String(!pane.hidden))
     if (runner)
       toggle.textContent = pane.hidden ? "편집기 열기" : "기본 편집기로"
     else if (pane.hidden)
-      toggle.textContent = changed ? "편집 계속" : "코드 편집"
+      toggle.textContent = changed
+        ? "편집 계속"
+        : adapted
+          ? "실습 예제 편집"
+          : "코드 편집"
     else toggle.textContent = "원본 보기"
-    copy.textContent = changed ? "수정본 복사" : "복사"
-    if (!runnerReset) reset.disabled = !changed
+    copy.textContent = changed
+      ? "수정본 복사"
+      : adapted
+        ? "실습 예제 복사"
+        : "복사"
+    if (!runnerReset)
+      reset.disabled = !changed && !context.stdin && !context.prefix
     status.textContent = ""
   }
 
@@ -257,7 +278,7 @@ function attach(source) {
       queueMicrotask(() => replaceCode(source.value))
     } else {
       if (runner) source.value = original
-      replaceCode(original)
+      replaceCode(initial)
     }
   })
 
@@ -273,7 +294,7 @@ function attach(source) {
     }
   })
   if (!runner && language === "python") {
-    updatePractice = addPractice(source, tools, value, reset, button)
+    updatePractice = addPractice(source, tools, value, reset, button, context)
     // The answer-key page owns reveal/hide. Keep the editor and output inside it.
     if (source.matches(".prob pre.code")) {
       const reveal = source.closest(".prob").querySelector(".reveal")

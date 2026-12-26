@@ -78,6 +78,9 @@
   }
 
   // A cell's button: 실행, or 멈추기 once the cell has run for a while.
+  function skipCell(cell) {
+    return cell.hasAttribute('data-skip') && !cell.hasAttribute('data-example');
+  }
   function setRun(cell) {
     var b = cell.querySelector('.ctools .run');
     if (!b) return;
@@ -85,7 +88,7 @@
     var stoppable = running && waiting.long;
     b.setAttribute('data-act', stoppable ? 'stop' : 'run');
     b.textContent = stoppable ? '멈추기' : '실행';
-    b.disabled = stoppable ? false : !!busy || !active || !active.contains(cell) || cell.hasAttribute('data-skip');
+    b.disabled = stoppable ? false : !!busy || !active || !active.contains(cell) || skipCell(cell);
   }
   // The tools are shown on the notebook that holds the state, and on a changed cell anywhere: 「원래대로」 must stay in reach.
   function setButtons() {
@@ -94,6 +97,8 @@
       if (!bar) return;
       bar.querySelector('[data-act="prepare"]').disabled = !!busy;
       bar.querySelector('[data-act="all"]').disabled = !!busy;
+      var examples = bar.querySelector('[data-act="examples"]');
+      if (examples) examples.disabled = !!busy;
       bar.querySelector('[data-act="stop"]').disabled = busy !== sec && active !== sec;
       cellsOf(sec).forEach(function (cell) {
         var tools = cell.querySelector('.ctools');
@@ -393,7 +398,7 @@
     var count = live.querySelector('.lc');
     clearLive(cell);
     live.hidden = false;
-    if (cell.hasAttribute('data-skip')) {
+    if (cell.hasAttribute('data-skip') && (skipCell(cell) || P.skipReason(codeOf(cell)))) {
       count.textContent = '';
       liveBody(cell).innerHTML = '<p class="note">' + MSG.network + '</p>';
       cell.setAttribute('data-run', 'skipped');
@@ -452,12 +457,16 @@
   }
 
   // From the start: always a fresh state, then every code cell in order, going on after a cell's error.
-  function runAll(sec) {
+  function runAll(sec, withExamples) {
     return prepare(sec).then(function () {
       busy = sec;
       sec.setAttribute('data-state', 'running');
       setButtons();
       var cells = cellsOf(sec);
+      if (withExamples) cells.forEach(function (cell) {
+        var example = cfg.examples[cell.id];
+        if (example && !editBox(cell)) edit(cell, example);
+      });
       var errors = 0;
       var done = 0;
       var skipped = 0;
@@ -510,7 +519,7 @@
     document.head.appendChild(s);
   }
 
-  function edit(cell) {
+  function edit(cell, example) {
     var box = editBox(cell);
     if (!box) {
       var pre = cell.querySelector('pre.nbcode');
@@ -520,12 +529,18 @@
       box.setAttribute('spellcheck', 'false');
       box.setAttribute('aria-label', '셀 코드 고치기');
       box.defaultValue = pre.textContent;
-      box.value = pre.textContent;
-      box.rows = Math.min(30, pre.textContent.split('\n').length + 1);
+      box.value = example || pre.textContent;
+      box.rows = Math.min(30, box.value.split('\n').length + 1);
+      if (example) {
+        cell.setAttribute('data-example', '');
+        var label = cell.querySelector('.ctools .note');
+        if (label) label.textContent = '저장된 시각으로 JSON을 읽는 오프라인 예제입니다.';
+        else cell.querySelector('.ctools').appendChild(el('span', 'note', '수정 예제'));
+      }
       pre.after(box);
       pre.hidden = true;
     }
-    if (!box.hidden) box.focus();
+    if (!example && !box.hidden) box.focus();
     loadEditor();
   }
 
@@ -534,6 +549,12 @@
   function reset(cell) {
     var box = editBox(cell);
     if (box) {
+      if (cell.hasAttribute('data-example')) {
+        cell.removeAttribute('data-example');
+        var label = cell.querySelector('.ctools .note');
+        if (cell.hasAttribute('data-skip')) label.textContent = MSG.network;
+        else label.remove();
+      }
       box.value = box.defaultValue;
       setTimeout(function () {
         cell.querySelectorAll('.cin .cm-tools, .cin .cm-pane').forEach(function (e) { e.remove(); });
@@ -552,7 +573,19 @@
 
   sections().forEach(function (sec) {
     var bar = sec.querySelector('.nbrun');
-    if (bar) bar.hidden = false;
+    if (!bar) return;
+    if (cellsOf(sec).some(function (cell) { return cfg.examples[cell.id]; })) {
+      var examples = el('button', '', '예제로 모두 실행');
+      examples.type = 'button';
+      examples.setAttribute('data-act', 'examples');
+      bar.querySelector('[data-act="all"]').after(examples);
+      var note = sec.getAttribute('data-nb') === '2026-09-22'
+        ? '예제에서는 소수를 1,000까지 찾습니다. 원본은 100,000까지 찾아 여러 분이 걸립니다.'
+        : sec.getAttribute('data-nb') === '2026-09-23'
+          ? '예제에서는 실시간 조회 대신 저장된 시각을 JSON으로 읽습니다.' : '';
+      if (note) bar.before(el('p', 'note', note));
+    }
+    bar.hidden = false;
   });
 
   document.addEventListener('click', function (e) {
@@ -563,7 +596,7 @@
     var cell = b.closest('.cell');
     if (!sec) return;
     if (act === 'prepare') prepare(sec).catch(function () {});
-    else if (act === 'all') runAll(sec);
+    else if (act === 'all' || act === 'examples') runAll(sec, act === 'examples');
     else if (act === 'stop') stop(sec);
     else if (act === 'run' && cell && active === sec && !busy) runOne(cell);
     else if (act === 'edit' && cell) edit(cell);
@@ -579,7 +612,7 @@
     if (active !== sec) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!busy && !cell.hasAttribute('data-skip')) runOne(cell);
+    if (!busy && !skipCell(cell)) runOne(cell);
   }, true);
 
   setButtons();

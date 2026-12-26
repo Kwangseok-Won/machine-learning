@@ -15,7 +15,7 @@ Reads, all read-only: SP/exercise/inventory.json and map.json; SP/exercise/runs/
 of env/run_notebooks.py) and browser.json (the browser run, record_browser.py); the notebooks and the data files that
 inventory.json names, from C:/opt/sesac/exercise (the members folder and .env are never opened); SP/midterm/build.py
 (style, links) and SP/robotics/course-index/gen_data.py (the private-name check); the page sources in nb/ (kernel.py,
-worker.js, pure.js, runner.js, nb.css). Stdlib only.
+worker.js, pure.js, runner.js, nb.css, examples.py). Stdlib only.
 
 What a page shows of a notebook: every cell in order; markdown rendered (no formulas occur, so no MathJax), code
 highlighted, the saved outputs (text, tables, pictures as files beside the page, errors) with their execution counts,
@@ -52,7 +52,7 @@ SRC = HERE / "nb"
 IMG = "nb-img"
 MAX_BYTES = 440 * 1024  # our own budget for one page; notebooks2 is the largest
 MADE = "2026-12-15"
-REVISED = "2026-12-22"
+REVISED = "2026-12-26"
 # The browser runner: Pyodide 314.0.8 (2026-11-13) from jsDelivr, pinned. Its lock (pyodide-lock.json of that
 # release, read on 2026-12-15) has these versions; check_notebooks.js checks the Python version in the browser.
 PYODIDE = {"url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "version": "314.0.8", "python": "3.14.2",
@@ -1072,6 +1072,23 @@ def read_source(name: str) -> str:
     return (SRC / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
+def read_examples() -> dict:
+    """Parse standalone example cells without importing them or changing the archived notebooks."""
+    examples = {}
+    for part in read_source("examples.py").split("\n# %% ")[1:]:
+        label, code = part.split("\n", 1)
+        stem, index = label.split()
+        cell_id = f"nb-{stem}-c{int(index)}"
+        if cell_id in examples:
+            raise ValueError(f"Duplicate notebook example: {cell_id}")
+        ast.parse(code, filename=cell_id)
+        examples[cell_id] = code.strip()
+    return examples
+
+
+EXAMPLES = read_examples()
+
+
 def document(title: str, toc: list, main_html: str, runner: bool, search: str) -> str:
     html_text = MB.document(title, toc, main_html)
     css = read_source("nb.css")
@@ -1085,6 +1102,7 @@ def document(title: str, toc: list, main_html: str, runner: bool, search: str) -
     html_text = html_text.replace(title_tag, title_tag + f'\n<meta name="claude:search" content="{att(search)}">', 1)
     if runner:
         cfg = {"pyodide": PYODIDE["url"], "editor": EDITOR, "files": RUNNER_FILES, "why": WHY_KO}
+        cfg["examples"] = {cell: code for cell, code in EXAMPLES.items() if f'id="{cell}"' in main_html}
         blob = (f'<script type="application/json" id="nb-config">{json_script(cfg)}</script>\n'
                 f'<script type="text/plain" id="nb-worker">{script_text(read_source("worker.js"))}</script>\n'
                 f'<script type="text/plain" id="nb-kernel">{script_text(read_source("kernel.py"))}</script>\n'
@@ -1140,6 +1158,8 @@ def notebook_page(d: Data, key: str, title: str, short: str, pictures: list) -> 
             "<p>노트북마다 「처음부터 모두 실행」을 누르면 이 브라우저 안에서 파이썬(Pyodide)이 셀을 차례로 돌립니다. "
             f"누르기 전에는 아무것도 받지 않고, 처음 누를 때 {FIRST_LOAD}를 받습니다. 셀을 고쳐서 다시 돌릴 수도 있습니다. "
             f'자세한 것은 <a {ext_attrs(guide)}>안내 페이지의 「브라우저에서 돌리기」</a>에 있습니다.{public_note(key)}</p>\n'
+            "<p>원본에는 오류를 보여 주는 셀과 미완성 풀이가 있습니다. 「예제로 모두 실행」을 누르면 해당 셀에 수정 예제를 넣고 "
+            "채점 셀까지 돌립니다. 이미 고치기를 연 셀은 그대로 둡니다. 셀마다 「원래대로」를 누르면 원본으로 돌아갑니다.</p>\n"
             "<p>코드 셀 아래의 작은 글은 2026-12-15에 학습자의 환경과 같은 판으로 다시 돌린 결과가 저장된 출력과 다를 때만 붙였습니다.</p>\n"
             + set_nav(key, d) + "\n</header>")
     search = (f"{title}. 학습자의 파이썬 실습 노트북을 셀과 저장된 출력 그대로 보여 주고, "
@@ -1263,6 +1283,10 @@ def overview_page(d: Data, needs_by_stem: dict, marks: dict) -> str:
          "<li>한 번에 한 노트북만 파이썬 상태를 가집니다. 「실행 준비」와 「처음부터 모두 실행」은 늘 Python을 새로 시작합니다. 앞에서 "
          "만든 변수, 불러온 모듈, 그림의 모양 설정은 남지 않습니다. 새로 시작하는 데 몇 초 걸립니다.</li>"
          "<li>「처음부터 모두 실행」은 오류가 난 셀이 있어도 끝까지 돌립니다.</li>"
+         "<li>「예제로 모두 실행」은 원본의 오류와 빈칸을 수정한 예제를 편집 칸에 넣고, 원래 채점 셀까지 돌립니다. 이미 고치기를 연 "
+         "셀은 건드리지 않습니다. 「원래대로」로 한 셀을 되돌리고, 새로고침으로 모든 수정을 지울 수 있습니다. "
+         "9월 22일은 소수를 찾는 범위를 1,000까지로 줄여 시간을 비교합니다. 9월 23일은 실시간으로 시각을 받는 대신 "
+         "저장된 세 시각을 JSON으로 읽습니다.</li>"
          "<li>input()을 쓰는 셀에는 답을 적는 칸이 있습니다. 한 줄에 답 하나를 적습니다. 칸에는 2026-12-15에 다시 돌릴 때 준 답이 "
          "미리 들어 있습니다. 답이 모자라면 셀이 돌다가 셀 아래에서 묻습니다. 도는 셀을 세워 두는 기능(JavaScript Promise "
          "Integration)이 없는 브라우저에서는 그 자리에서 <code>EOFError</code>가 나고 답을 적는 칸이 생깁니다.</li>"

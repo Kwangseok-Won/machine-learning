@@ -1,5 +1,6 @@
 """Check chapter panels and run their programs with the worker helper."""
 
+import asyncio
 import json
 import runpy
 import unittest
@@ -19,7 +20,7 @@ def task(code, **files):
 
 
 def run(code, **files):
-    return json.loads(HARNESS["run_example"](task(code, **files)))
+    return json.loads(asyncio.run(HARNESS["run_example"](task(code, **files))))
 
 
 class PracticeTest(unittest.TestCase):
@@ -60,6 +61,21 @@ class PracticeTest(unittest.TestCase):
             )
             self.assertEqual(result["text"], f"{42 + number}\n")
         self.assertEqual(run("import helper")["error"], "ModuleNotFoundError")
+
+    def test_notebook_expressions_async_and_pickling(self):
+        example = json.loads(task("import asyncio\nawait asyncio.sleep(0)\n6 * 7"))
+        example["display"] = True
+        result = asyncio.run(HARNESS["run_example"](json.dumps(example)))
+        self.assertEqual(json.loads(result)["text"], "42\n")
+        self.assertEqual(run("next(iter([]))")["error"], "StopIteration")
+        self.assertEqual(run("42")["text"], "")
+        self.assertEqual(
+            run(
+                "import pickle\nclass Point: pass\nprint(type(pickle.loads(pickle.dumps(Point()))).__name__)"
+            )["text"],
+            "Point\n",
+        )
+        self.assertEqual(run("from __main__ import Point")["error"], "ImportError")
 
     def test_isolation_errors_and_output_limit(self):
         self.assertFalse(run("a = 1")["error"])

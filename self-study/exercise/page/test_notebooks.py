@@ -246,6 +246,7 @@ for n in D.notebooks:
 check(not B.HIGHLIGHT_FALLBACK, f"cells left plain: {B.HIGHLIGHT_FALLBACK}")
 
 # 6. the runner
+examples = {}
 SOURCES = {name: (B.SRC / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
            for name in ("worker.js", "kernel.py", "pure.js", "runner.js", "nb.css")}
 for key, fname, *_ in B.PAGES:
@@ -275,9 +276,15 @@ for key, fname, *_ in B.PAGES:
         except UnicodeDecodeError:
             text = raw.decode("cp949")
         check(not leaks(text), f"{fname}: {p}: {leaks(text)[:4]}")  # base64 hides it from the check of the page
+    for cell_id, source in cfg["examples"].items():
+        check(cell_id not in examples and f'class="cell code" id="{cell_id}"' in page, f"{fname}: example {cell_id}")
+        check(not B.skip_reason(source), f"{cell_id}: example uses a network request")
+        examples[cell_id] = source
     check(cfg["why"] == B.WHY_KO, f"{fname}: the reasons in the runner's config")
     check(page.count('<div class="nbrun" hidden>') == page.count('<section class="nb"'), f"{fname}: run bars")
     check("ctools" not in page.split("<script")[0].split("<style")[0], f"{fname}: cell tools in the static page")
+
+check(examples == B.EXAMPLES, "all examples belong to a notebook page")
 
 # 7. the two runs
 check(set(D.browser["notebooks"]) == {n["stem"] for n in D.notebooks}, "browser.json: notebooks")
@@ -291,6 +298,15 @@ for n in D.notebooks:
         check(counts == run["compare"] and sum(counts.values()) == len(code), f"{n['stem']}: {name}.json counts")
     for i, c in n["browser"]["cells"].items():
         m = re.search(r'id="' + re.escape(f"{n['anchor']}-c{i}") + r'"([^>]*)>', sec)
+        if c["status"] != "ok":
+            # In practice worksheets the learner's answer precedes a heading and the grading cell.
+            index = int(i)
+            source = "".join(n["nb"]["cells"][index]["source"])
+            grading = n["stem"].startswith("py-practice-") and "assert " in source
+            target = index - 2 if grading else index
+            check(f"{n['anchor']}-c{target}" in examples, f"{n['stem']} cell {i}: missing example")
+            if grading:
+                check(f"{n['anchor']}-c{i}" not in examples, f"{n['stem']} cell {i}: replaced the grader")
         why = re.search(r'data-why="([^"]*)"', m.group(1))
         check((why.group(1) if why else None) == c["why"], f"{n['stem']} cell {i}: the reason")
         check(c["why"] is None or c["why"] in B.WHY_KO, f"{n['stem']} cell {i}: unknown reason {c['why']}")

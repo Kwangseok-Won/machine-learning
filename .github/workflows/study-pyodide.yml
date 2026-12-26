@@ -1,0 +1,63 @@
+name: Pyodide course exercises
+
+# On pull requests serve a preview. Dispatch after publishing to test GitHub Pages.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/study-pyodide.yml'
+      - 'self-study/portal/test/published_*.mjs'
+      - 'self-study/site/out/editor.js'
+      - 'self-study/site/out/python_worker.js'
+      - 'self-study/site/out/notebooks*/index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exercises:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # The original prime-number timing exercise alone takes several minutes.
+        suite: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["chapters","slides","problems","notebooks","archive"]' || '["chapters","slides","problems","notebooks"]') }}
+    defaults:
+      run:
+        working-directory: self-study
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: self-study
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: self-study/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter study-portal exec playwright install --with-deps chromium
+      - name: Exercise the course in Chromium
+        env:
+          SUITE: ${{ matrix.suite }}
+          JOBS: '2'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python3 -B site/build_pages.py "$RUNNER_TEMP/course" --allow-missing
+            python3 -m http.server --bind 127.0.0.1 --directory "$RUNNER_TEMP/course" 8123 > "$RUNNER_TEMP/site.log" 2>&1 &
+            server=$!
+            trap 'kill "$server" || true' EXIT
+            export COURSE_URL="http://127.0.0.1:8123/"
+            curl -fsS --retry-connrefused --retry 6 "$COURSE_URL" -o /dev/null
+          fi
+          if [ "$SUITE" = archive ]; then
+            node portal/test/published_notebooks.mjs --original
+          elif [ "$SUITE" = notebooks ]; then
+            node portal/test/published_notebooks.mjs
+          else
+            node portal/test/published_examples.mjs
+          fi
