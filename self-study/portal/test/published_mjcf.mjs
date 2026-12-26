@@ -13,7 +13,9 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ baseURL: home, hasTouch: true })
 page.setDefaultTimeout(60000)
 const errors = []
-page.on("pageerror", (error) => errors.push(error.message))
+page.on("pageerror", (error) =>
+  errors.push({ url: page.url(), stack: error.stack })
+)
 
 const model = ".cm-tools[data-language=mjcf]"
 const tools = page.locator(model)
@@ -59,6 +61,17 @@ try {
   await openModel("ch4", "3.17.0")
   const original = await source.textContent()
   const reset = tools.locator(".cm-reset")
+  // Trigger a pending completion and leave the editor in the same browser task.
+  await tools.evaluate((bar) => {
+    bar.querySelector(".mjcf-complete").click()
+    bar.querySelector(".cm-edit").click()
+  })
+  await pane.locator('.cm-content[aria-readonly="true"]').waitFor()
+  // Keep the read-only state active past CodeMirror's completion debounce.
+  await page.waitForTimeout(200)
+  assert.deepEqual(errors, [])
+  await tools.locator(".cm-edit").click()
+  await editor.waitFor()
   for (const [prefix, suggestion] of [
     ["<bo", "body"],
     ["<geom po", "pos"],

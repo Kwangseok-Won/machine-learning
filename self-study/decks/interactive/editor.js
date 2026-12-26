@@ -1,5 +1,5 @@
 /*! CodeMirror 6, Lezer and helpers (MIT), derived MuJoCo schema data (Apache-2.0). See licenses.txt at the root of the site. */
-import { startCompletion } from "@codemirror/autocomplete"
+import { closeCompletion, startCompletion } from "@codemirror/autocomplete"
 import { nextDiagnostic } from "@codemirror/lint"
 import { modelSchema, mjcfSupport } from "./mjcf"
 import "../../site/ui/tables"
@@ -410,7 +410,15 @@ function attach(source) {
   }
 
   function display(edit, focus = false) {
-    if (editing) draft = view.state
+    if (editing) {
+      // Completion queries run after a debounce. Cancel queued work and keep
+      // any late callbacks on the old view, which still has its edit fields.
+      closeCompletion(view)
+      draft = view.state
+      views.delete(view)
+      view.destroy()
+      view = undefined
+    }
     editing = edit
     const state = editing
       ? draft ||

@@ -16,7 +16,7 @@ const page = await browser.newPage({
 })
 page.setDefaultTimeout(60000)
 const errors = []
-page.on("pageerror", (e) => errors.push(e.message))
+page.on("pageerror", (e) => errors.push({ url: page.url(), stack: e.stack }))
 
 async function visit(path) {
   const response = await page.goto(new URL(path, home).href, {
@@ -110,11 +110,16 @@ try {
   const editor = starter.locator('.cm-content[contenteditable="true"]')
   await editor.press("Control+End")
   await page.keyboard.insertText("\nprint('draft')")
-  await toggle.click()
+  // Switch modes before CodeMirror's delayed completion query can run.
+  await toggle.evaluate((button) => button.click())
   assert.equal(await code.innerText(), original)
   assert.equal(await source.textContent(), original)
   await page.evaluate(() => (document.documentElement.dataset.theme = "dark"))
   await toggle.click()
+  assert.match(await editor.innerText(), /draft/)
+  await editor.press("Control+z")
+  assert.equal(await editor.innerText(), original)
+  await editor.press("Control+Shift+z")
   assert.match(await editor.innerText(), /draft/)
   await starter.locator(".cm-reset").click()
   assert.equal(await editor.innerText(), original)
