@@ -33,6 +33,7 @@ import {
 import {
   chapterTitle,
   nextUp,
+  readLink,
   resumeLink,
   type Lesson,
   type Activity,
@@ -191,35 +192,47 @@ function List({
   items,
   study,
   notes = false,
+  practice = false,
 }: {
   items: Lesson[]
   study: Study
   notes?: boolean
+  practice?: boolean
 }) {
   return (
     <div className="list">
       {items.map((item) => {
         const entry = study.records.get(item.key)
-        const Icon = item.pages
-          ? Presentation
-          : item.key === "runner"
-            ? Braces
-            : item.key === "labcopy"
-              ? Box
-              : item.group === "시험 대비"
-                ? ClipboardCheck
-                : item.group === "연습"
-                  ? CodeXml
-                  : BookOpen
+        const Icon = practice
+          ? CodeXml
+          : item.pages
+            ? Presentation
+            : item.key === "runner"
+              ? Braces
+              : item.key === "labcopy"
+                ? Box
+                : item.group === "시험 대비"
+                  ? ClipboardCheck
+                  : item.group === "연습"
+                    ? CodeXml
+                    : BookOpen
         return (
           <article key={item.key}>
-            <a href={resumeLink(item, entry)}>
+            <a
+              href={
+                practice
+                  ? readLink(item.key, "python-practice")
+                  : resumeLink(item, entry)
+              }
+            >
               <div className="badge">
                 <Icon size={22} />
               </div>
               <div>
                 <h3>
-                  {item.title}
+                  {practice
+                    ? item.chapter + "장 " + chapterTitle(item)
+                    : item.title}
                   {entry?.completed && (
                     <CircleCheck size={18} aria-label="학습 완료" />
                   )}
@@ -284,10 +297,15 @@ function Collection({
         (chip === "전체" || (chip === "3D 실습" ? item.scenes : item.examples))
     )
   } else if (view === "labs") {
-    filters = ["실습 자료", "3D 실습", "코드 예제"]
-    items = labs.concat(
-      lessons.filter((item) => item.group === "연습" && !labs.includes(item))
-    )
+    filters = ["실습 자료", "장별 Python 실습", "3D 실습", "코드 예제"]
+    items =
+      chip === "장별 Python 실습"
+        ? chapters
+        : labs.concat(
+            lessons.filter(
+              (item) => item.group === "연습" && !labs.includes(item)
+            )
+          )
   } else if (view === "resources") {
     filters = ["전체", "참고 자료", "수학 기초", "팀프로젝트"]
     items = lessons.filter(
@@ -312,7 +330,8 @@ function Collection({
   const selected = activities.filter((a) =>
     chip === "3D 실습" ? a.kind === "3D" : a.kind !== "3D"
   )
-  const exercises = view === "labs" && chip !== "실습 자료"
+  const exercises =
+    view === "labs" && (chip === "3D 실습" || chip === "코드 예제")
   if (!items.length)
     return (
       <div className="empty">
@@ -390,7 +409,12 @@ function Collection({
           })}
         </div>
       ) : (
-        <List items={items} study={study} notes={view === "notes"} />
+        <List
+          items={items}
+          study={study}
+          notes={view === "notes"}
+          practice={chip === "장별 Python 실습"}
+        />
       )}
     </>
   )

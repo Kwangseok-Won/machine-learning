@@ -247,6 +247,31 @@ export function Reader({
             </a>
           </Tooltip>
         )}
+        {(!!item.chapter || !!item.pages) && item.key !== "day2" && (
+          <Tooltip label="Python 실습 열기">
+            <button
+              className="action"
+              aria-label="Python 실습"
+              onClick={() => {
+                const child = frame.current?.contentWindow
+                const exercise =
+                  child?.document.querySelector<HTMLDetailsElement>(
+                    "#python-practice"
+                  )
+                if (!child || !exercise) return
+                exercise.open = true
+                child.location.hash = exercise.id
+                exercise.scrollIntoView()
+                exercise
+                  .querySelector("summary")
+                  ?.focus({ preventScroll: true })
+              }}
+            >
+              <CodeXml />
+              <span>Python 실습</span>
+            </button>
+          </Tooltip>
+        )}
         {item.key === "day2" && (
           <Tooltip label="기구학 Python 실습 열기">
             <a className="action" href="/read/runner" aria-label="Python 실습">

@@ -27,6 +27,20 @@ test("public pages, named chapters and slide decks are indexed once", () => {
   assert.ok(!JSON.stringify(lessons).includes("claude.ai"))
 })
 
+test("every chapter has a searchable Python exercise in order", () => {
+  const chapters = lessons.filter((lesson) => lesson.chapter)
+  assert.deepEqual(
+    chapters.map((lesson) => lesson.chapter),
+    Array.from({ length: 20 }, (_, i) => i + 1)
+  )
+  assert.deepEqual(
+    search("Pyodide")
+      .filter((hit) => hit.anchor === "python-practice")
+      .map((hit) => hit.key),
+    chapters.map((lesson) => lesson.key)
+  )
+})
+
 test("section, slide, multi-word and empty searches", () => {
   assert.ok(
     search("야코비안").some((hit) => hit.key === "day2" && hit.anchor === "s35")

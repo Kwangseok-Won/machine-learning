@@ -39,6 +39,7 @@ import anchors
 import kb_refs
 import moved
 import nav
+import practice
 import preview
 import see_also
 
@@ -265,6 +266,11 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     text, report["slide_links"] = decks_site.link_lab_refs(text, root)
     text, report["strips"] = decks_site.insert_strips(text, key, root)
     text, report["family"] = insert_family(text, key, pages, joined, root)
+    if key in practice.CHAPTERS and page["source"] != "robotics/day2/page/kinematics.html":
+        intro, header, body = text.partition("</header>")
+        if not header:
+            raise ValueError(f"{key} has no header for the practice panel")
+        text = intro + header + "\n" + practice.starter(key) + body
     if main and 'id="site-pages"' not in text:
         end = text.find("</header>")
         cut = end + len("</header>") if end >= 0 else first_visible(text)
@@ -281,7 +287,10 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         bar += nav.note_html(page["site_note"])
         report["site_note"] = True
     script = nav.script(key, pages, joined)
-    if "data-code-src" in text or "<pre data-lang=" in text or '<figure class="code">' in text:
+    if any(marker in text for marker in (
+        "data-code-src", "<pre data-lang=", '<figure class="code">', 'class="sol-body"',
+        'class="lang-python"', '<pre class="code"', '<span class="ln">',
+    )):
         script += f'\n<script defer src="{root}editor.js"></script>'
     if doc:
         title, head, body_attrs, lang = doc["title"], doc["head"], doc["body_attrs"], doc["lang"]
