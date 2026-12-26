@@ -126,7 +126,13 @@ try {
   await checkScroll(starter.locator(".cm-pane"), false)
   assert.ok((await code.locator(".cm-line span").count()) > 0)
   assert.equal(await code.innerText(), original)
-  assert.ok(await starter.locator("pre.out").isVisible())
+  await starter
+    .locator("pre.out + .study-terminal[data-ready=true] .xterm")
+    .waitFor()
+  assert.equal(
+    await starter.locator("pre.out").textContent(),
+    "0.5\n0.75\n0.875\n0.9375"
+  )
   const toggle = starter.locator(".cm-edit")
   await toggle.click()
   const editor = starter.locator('.cm-content[contenteditable="true"]')
