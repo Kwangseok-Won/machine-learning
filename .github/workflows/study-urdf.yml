@@ -1,0 +1,47 @@
+name: Study URDF models
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &models
+      - '.github/workflows/study-urdf.yml'
+      - 'self-study/urdf/**'
+      - 'self-study/mjcf/generate.py'
+      - 'self-study/mjcf.code-workspace'
+      - 'self-study/decks/examples.json'
+      - 'self-study/robotics/ch6/page/urdf.html'
+      - 'self-study/robotics/en/06-urdf/**'
+  push:
+    branches: [main]
+    paths: *models
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: self-study
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: self-study
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Verify the URDF schema, generated editor rules and XML workspace
+        run: |
+          python -B urdf/generate.py --check
+          python -B mjcf/generate.py --check
+      - name: Expand Xacro and check complete models with the XSD and check_urdf
+        run: |
+          version=$(python -B -c 'from urdf.generate import VERSION; print(VERSION)')
+          uv run --no-project --python 3.12 \
+            --with xacro==2.2.0 --with "cmeel-urdfdom==$version" --with lxml==6.1.1 \
+            python -B urdf/check_models.py

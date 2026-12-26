@@ -133,7 +133,7 @@ try {
   assert.equal(await tools.count(), 0)
   assert.ok(
     await page
-      .locator(".cm-tools[data-language=xml] + .cm-pane + pre")
+      .locator(".cm-tools[data-language=urdf] + .cm-pane + pre")
       .filter({ hasText: "<robot" })
       .count()
   )

@@ -1,7 +1,7 @@
-/*! CodeMirror 6, Lezer and helpers (MIT), derived MuJoCo schema data (Apache-2.0). See licenses.txt at the root of the site. */
+/*! CodeMirror 6, Lezer and helpers (MIT), MuJoCo schema data (Apache-2.0), URDF schema data (BSD-3-Clause). See licenses.txt at the root of the site. */
 import { closeCompletion, startCompletion } from "@codemirror/autocomplete"
 import { nextDiagnostic } from "@codemirror/lint"
-import { modelSchema, mjcfSupport } from "./mjcf"
+import { modelSchema, modelSupport } from "./model_xml"
 import "../../site/ui/tables"
 import { slideLanguage } from "./slide_sources"
 import { addPractice, practiceContext } from "./practice"
@@ -53,20 +53,24 @@ figure.code .cm-tools { margin:8px 12px }
 :is(.cm-pane,.cm-reading) .cm-editor { font-size:13px; text-align:left; direction:ltr; word-break:normal; letter-spacing:normal }
 :is(.cm-pane,.cm-reading) .cm-scroller { font-family:var(--mono, monospace); line-height:1.6; overflow-wrap:anywhere }
 .cm-pane .cm-content[contenteditable=true] { min-height:5em }
-.cm-pane:has(.cm-hint) .cm-scroller { max-height:min(65vh,36rem) }
+:is(.cm-pane,.cm-reading) .cm-scroller {
+  max-height:min(65vh,36rem); max-height:min(65svh,36rem); overflow-y:auto;
+}
+@media print {
+  :is(.cm-pane,.cm-reading) .cm-scroller { max-height:none; overflow:visible }
+}
 .cm-reading { margin-block:6px }
 .rd .cm-reading i { color:var(--t) }
 .rd .cm-reading mark { padding:0 }
-.cm-reading .cm-scroller { max-height:min(70vh,40rem) }
 .cin .cm-reading { margin:0; border-inline-start:3px solid var(--accent) }
 @media (hover:none) and (pointer:coarse) {
   .cm-pane:has(.cm-hint) .cm-editor { font-size:16px }
 }
-.cm-tools .mjcf-badge { font-variant-numeric:tabular-nums; font-size:12px; font-weight:650 }
-.cm-tools .mjcf-feedback { display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; }
-.mjcf-feedback[hidden],.mjcf-status:not([data-state=error]) + .mjcf-next,.cm-tools .mjcf-complete[hidden] { display:none!important }
-.mjcf-status { overflow-wrap:anywhere; color:var(--snav-accent, #006a65); }
-.mjcf-status[data-state=error] { color:var(--snav-ink, inherit); border-inline-start:3px solid #d65d40; padding-inline-start:7px }
+.cm-tools .model-badge { font-variant-numeric:tabular-nums; font-size:12px; font-weight:650 }
+.cm-tools .model-feedback { display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; }
+.model-feedback[hidden],.model-status:not([data-state=error]) + .model-next,.cm-tools .model-complete[hidden] { display:none!important }
+.model-status { overflow-wrap:anywhere; color:var(--snav-accent, #006a65); }
+.model-status[data-state=error] { color:var(--snav-ink, inherit); border-inline-start:3px solid #d65d40; padding-inline-start:7px }
 .cm-tools .py-run { background:var(--snav-accent,#006a65);color:var(--snav-bg,#fff);font-weight:650 }
 .cm-tools .py-run:not(:disabled):hover { color:var(--snav-accent,#006a65) }
 .cm-tools .py-run[aria-busy] { background:#a33429;color:white }
@@ -296,7 +300,7 @@ function attach(source) {
   const schema =
     syntax === "xml" &&
     modelSchema(original, document.getElementById("site-nav")?.dataset.siteHere)
-  const language = schema ? "mjcf" : syntax
+  const language = schema ? (schema.root === "robot" ? "urdf" : "mjcf") : syntax
   if (!language) return
   if (source.matches(".snip [data-lang=text]"))
     return showSource(source, language)
@@ -344,12 +348,17 @@ function attach(source) {
   let editing = false
   const feedback = schema && document.createElement("div")
   const diagnostics = schema && document.createElement("span")
-  const suggest = schema && button("mjcf-complete", "자동 완성")
+  const suggest = schema && button(language + "-complete", "자동 완성")
+  let showVersion
   if (schema) {
-    tools.dataset.mjcfVersion = schema.version
     const badge = document.createElement("span")
-    badge.className = "mjcf-badge"
-    badge.textContent = "MJCF " + schema.version
+    badge.className = "model-badge " + language + "-badge"
+    showVersion = (version) => {
+      tools.dataset[language + "Version"] = version
+      badge.textContent = language.toUpperCase() + " " + version
+    }
+    showVersion(schema.version)
+    suggest.classList.add("model-complete")
     suggest.title = "자동 완성 (Ctrl+Space)"
     // Keep the caret and any open suggestions when the toolbar is tapped.
     suggest.addEventListener("mousedown", (event) => event.preventDefault())
@@ -357,10 +366,11 @@ function attach(source) {
       view.focus()
       startCompletion(view)
     })
-    feedback.className = "mjcf-feedback"
-    diagnostics.className = "mjcf-status"
+    feedback.className = "model-feedback " + language + "-feedback"
+    diagnostics.className = "model-status " + language + "-status"
     diagnostics.setAttribute("role", "status")
-    const jump = button("mjcf-next", "오류 위치")
+    const jump = button(language + "-next", "오류 위치")
+    jump.classList.add("model-next")
     jump.addEventListener("click", () => {
       view.focus()
       nextDiagnostic(view)
@@ -368,7 +378,10 @@ function attach(source) {
     feedback.append(diagnostics, jump)
     tools.append(suggest, badge, feedback)
     hint.textContent =
-      "Ctrl+Space 또는 자동 완성 버튼으로 입력 후보를 봅니다. 요소와 속성을 검사하며 물리 시뮬레이션은 실행하지 않습니다. " +
+      "Ctrl+Space 또는 자동 완성 버튼으로 입력 후보를 봅니다. " +
+      (language === "urdf"
+        ? "요소, 속성, 링크 연결을 검사합니다. version을 생략하면 URDF 1.0을 사용합니다. "
+        : "요소와 속성을 검사하며 물리 시뮬레이션은 실행하지 않습니다. ") +
       hint.textContent
   }
   function value() {
@@ -420,11 +433,16 @@ function attach(source) {
       view = undefined
     }
     editing = edit
+    if (schema && !editing) showVersion(schema.version)
+    if (schema && editing) {
+      diagnostics.dataset.state = "checking"
+      diagnostics.textContent = "검사 중"
+    }
     const state = editing
       ? draft ||
         codeState(language, runner ? source.value : initial, [
           basicSetup,
-          schema ? mjcfSupport(schema, diagnostics) : [],
+          schema ? modelSupport(schema, diagnostics, showVersion) : [],
           indentUnit.of("    "),
           EditorView.contentAttributes.of({
             "aria-label": source.getAttribute("aria-label") || "예제 코드 편집",

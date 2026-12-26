@@ -45,6 +45,12 @@ const OTHERS = [
     "mujoco.txt",
   ],
   [
+    "URDF schema data derived from urdfdom 6.0.0",
+    "editor.js",
+    "https://github.com/ros/urdfdom/blob/6.0.0/xsd/urdf.xsd",
+    "../../../urdf/LICENSE",
+  ],
+  [
     "IBM Plex Mono and IBM Plex Sans KR (fonts)",
     "the lab archive (.zip)",
     "https://github.com/IBM/plex",
