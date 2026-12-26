@@ -8,7 +8,7 @@ import path from "node:path"
 const DIR = path.resolve(import.meta.dirname, "..")
 const OUT = path.resolve(DIR, "../../site/licenses.txt")
 const BUNDLES = [
-  ["editor.js", "editor.js (code editor)"],
+  ["editor.js", "editor.js (code editor and terminal)"],
   ["viewer.jsx", "decks/figures.js (3D figures of the slide viewers)"],
 ]
 // A package whose npm archive has no license file: the file from its repository, same version.
@@ -78,7 +78,7 @@ async function packages(entry) {
   const result = await build({
     entryPoints: [path.join(DIR, entry)],
     bundle: true,
-    loader: { ".py": "text" },
+    loader: { ".py": "text", ".css": "text" },
     write: false,
     metafile: true,
     absWorkingDir: DIR,

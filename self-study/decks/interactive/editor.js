@@ -1,5 +1,12 @@
-/*! CodeMirror 6, Lezer and helpers (MIT), MuJoCo schema data (Apache-2.0), URDF schema data (BSD-3-Clause). See licenses.txt at the root of the site. */
+/*! CodeMirror 6, Lezer, xterm.js and helpers (MIT), MuJoCo schema data (Apache-2.0), URDF schema data (BSD-3-Clause). See licenses.txt at the root of the site. */
 import { closeCompletion, startCompletion } from "@codemirror/autocomplete"
+import { editorCompletions } from "./completions.js"
+import {
+  isOutput,
+  mountOutput,
+  outputBlocks,
+  refreshOutputs,
+} from "./terminal.js"
 import { nextDiagnostic } from "@codemirror/lint"
 import { modelSchema, modelSupport } from "./model_xml"
 import "../../site/ui/tables"
@@ -68,7 +75,7 @@ figure.code .cm-tools { margin:8px 12px }
 }
 .cm-tools .model-badge { font-variant-numeric:tabular-nums; font-size:12px; font-weight:650 }
 .cm-tools .model-feedback { display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; }
-.model-feedback[hidden],.model-status:not([data-state=error]) + .model-next,.cm-tools .model-complete[hidden] { display:none!important }
+.model-feedback[hidden],.model-status:not([data-state=error]) + .model-next,.cm-tools .cm-complete[hidden] { display:none!important }
 .model-status { overflow-wrap:anywhere; color:var(--snav-accent, #006a65); }
 .model-status[data-state=error] { color:var(--snav-ink, inherit); border-inline-start:3px solid #d65d40; padding-inline-start:7px }
 .cm-tools .py-run { background:var(--snav-accent,#006a65);color:var(--snav-bg,#fff);font-weight:650 }
@@ -277,15 +284,20 @@ function showSource(source, language) {
 }
 
 function attach(source) {
+  if (attached.has(source)) return
+  attached.add(source)
   if (
-    attached.has(source) ||
+    isOutput(source) &&
+    !(source.matches(".snip [data-lang=text]") && languageOf(source))
+  )
+    return whenVisible(source, () => mountOutput(source))
+  if (
+    source.matches("pre.plain") ||
     (source.matches(".sol-body > pre") &&
       source.previousElementSibling?.textContent.trim() ===
-        "표준 입력으로 준 값") ||
-    source.matches(".out, [data-output-for], [data-lang=output]")
+        "표준 입력으로 준 값")
   )
     return
-  attached.add(source)
 
   if (source.matches(".rd pre"))
     return showSource(source, slideLanguage(source))
@@ -339,6 +351,7 @@ function attach(source) {
   hint.className = "cm-hint"
   hint.id = pane.id + "-hint"
   hint.textContent =
+    "입력하면 자동 완성 후보가 표시됩니다. Ctrl+Space 또는 자동 완성 버튼으로 다시 볼 수 있습니다. " +
     "고친 코드는 이 탭에만 남고 새로고침하면 사라집니다. 남겨 두려면 수정본을 복사하세요. " +
     "Tab 키는 편집기 밖의 다음 항목으로 넘어갑니다. 들여쓰기는 Ctrl+]와 Ctrl+[(Mac은 Cmd+]와 Cmd+[)로 합니다."
   toggle.setAttribute("aria-controls", pane.id)
@@ -348,7 +361,17 @@ function attach(source) {
   let editing = false
   const feedback = schema && document.createElement("div")
   const diagnostics = schema && document.createElement("span")
-  const suggest = schema && button(language + "-complete", "자동 완성")
+  const suggest = button("cm-complete", "자동 완성")
+  suggest.title = "자동 완성 (Ctrl+Space)"
+  suggest.setAttribute("aria-controls", pane.id)
+  // Keep the caret and any open suggestions when the toolbar is tapped.
+  suggest.addEventListener("mousedown", (event) => event.preventDefault())
+  suggest.addEventListener("click", () => {
+    if (!editing) return
+    view.focus()
+    startCompletion(view)
+  })
+  tools.append(suggest)
   let showVersion
   if (schema) {
     const badge = document.createElement("span")
@@ -358,14 +381,7 @@ function attach(source) {
       badge.textContent = language.toUpperCase() + " " + version
     }
     showVersion(schema.version)
-    suggest.classList.add("model-complete")
-    suggest.title = "자동 완성 (Ctrl+Space)"
-    // Keep the caret and any open suggestions when the toolbar is tapped.
-    suggest.addEventListener("mousedown", (event) => event.preventDefault())
-    suggest.addEventListener("click", () => {
-      view.focus()
-      startCompletion(view)
-    })
+    suggest.classList.add("model-complete", language + "-complete")
     feedback.className = "model-feedback " + language + "-feedback"
     diagnostics.className = "model-status " + language + "-status"
     diagnostics.setAttribute("role", "status")
@@ -376,9 +392,8 @@ function attach(source) {
       nextDiagnostic(view)
     })
     feedback.append(diagnostics, jump)
-    tools.append(suggest, badge, feedback)
+    tools.append(badge, feedback)
     hint.textContent =
-      "Ctrl+Space 또는 자동 완성 버튼으로 입력 후보를 봅니다. " +
       (language === "urdf"
         ? "요소, 속성, 링크 연결을 검사합니다. version을 생략하면 URDF 1.0을 사용합니다. "
         : "요소와 속성을 검사하며 물리 시뮬레이션은 실행하지 않습니다. ") +
@@ -392,7 +407,8 @@ function attach(source) {
   let updatePractice
   function updateTools() {
     updatePractice?.()
-    if (schema) feedback.hidden = suggest.hidden = !editing
+    suggest.hidden = !editing
+    if (schema) feedback.hidden = !editing
     const changed = value() !== initial
     toggle.setAttribute("aria-expanded", String(editing))
     if (!editing)
@@ -442,7 +458,9 @@ function attach(source) {
       ? draft ||
         codeState(language, runner ? source.value : initial, [
           basicSetup,
-          schema ? modelSupport(schema, diagnostics, showVersion) : [],
+          schema
+            ? modelSupport(schema, diagnostics, showVersion)
+            : editorCompletions(language),
           indentUnit.of("    "),
           EditorView.contentAttributes.of({
             "aria-label": source.getAttribute("aria-label") || "예제 코드 편집",
@@ -523,6 +541,8 @@ function attach(source) {
 }
 
 const examples = [
+  outputBlocks,
+  "pre.plain",
   "pre.src",
   "pre.nbcode",
   "pre.md-src",
@@ -550,6 +570,7 @@ window.addEventListener("hashchange", openPractice)
 
 // Chapters expand their embedded source data into DOM nodes at startup and on re-render.
 new MutationObserver((records) => {
+  refreshOutputs(records)
   for (const record of records) {
     if (record.target.closest(".cm-pane, .cm-reading, .cm-tools")) continue
     for (const node of record.addedNodes) {
