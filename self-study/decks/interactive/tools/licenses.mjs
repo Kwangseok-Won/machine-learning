@@ -72,6 +72,7 @@ async function packages(entry) {
   const result = await build({
     entryPoints: [path.join(DIR, entry)],
     bundle: true,
+    loader: { ".py": "text" },
     write: false,
     metafile: true,
     absWorkingDir: DIR,

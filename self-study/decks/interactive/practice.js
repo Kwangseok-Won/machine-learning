@@ -1,3 +1,23 @@
+import { slideContext } from "./slide_context"
+import { robotSlideContext } from "./robot_slide_context"
+import { examContext } from "./exam_context"
+import { chapterContext } from "./chapter_context"
+
+export function practiceContext(source, original) {
+  if (source.closest("#python-practice")) return {}
+  const page = document.getElementById("site-nav")?.dataset.siteHere || ""
+  if (page.startsWith("decks/"))
+    return {
+      display: true,
+      ...(page.startsWith("decks/py")
+        ? slideContext(source)
+        : robotSlideContext(source)),
+    }
+  if (/^(exercise|midterm|solutions)/.test(page))
+    return examContext(source) ?? {}
+  return chapterContext(page, source, original) ?? {}
+}
+
 // The bundle is shared by top-level pages, chapters and nested slide viewers.
 const workerURL = new URL("python_worker.js", document.currentScript.src)
 const drafts = new WeakMap()
@@ -47,10 +67,11 @@ function start(task, report) {
           report("Pyodide를 처음 불러오는 중입니다. 잠시 기다려 주세요.")
           break
         case "packages":
+          deadline(360000)
           report(data.packages.join(", ") + " 준비 중입니다.")
           break
         case "running":
-          deadline(30000)
+          deadline(task.courseExample ? 120000 : 30000)
           report("Python 실행 중입니다.")
           break
         case "failed":
@@ -87,12 +108,17 @@ function start(task, report) {
           } else if (!result.text && !result.images.length)
             message =
               "실행을 마쳤습니다. 출력이 없습니다. 값을 보려면 print()를 추가하세요."
+          if (result.error && result.error === task.expectedError)
+            message =
+              "예상한 예외가 발생했습니다. " +
+              result.error +
+              "의 원인을 아래에서 확인하세요."
           end(message, result)
           break
         }
       }
     }
-    deadline(180000)
+    deadline(300000)
     worker.postMessage(task)
   } catch {
     end(
@@ -109,12 +135,12 @@ function script(source, value, tools) {
   const file = source.closest("[data-file]")?.dataset.file
   const folder = file?.slice(0, file.lastIndexOf("/") + 1)
   const files = {}
-  if (folder) {
+  if (folder || source.closest(".snip")) {
     for (const item of document.querySelectorAll("script[data-code-src]")) {
       const path = item.dataset.codeSrc
-      const name = path.slice(folder.length)
+      const name = folder ? path.slice(folder.length) : path.split("/").pop()
       if (
-        path.startsWith(folder) &&
+        (!folder || path.startsWith(folder)) &&
         /^[\w.-]+\.(py|xml|urdf|json|yaml)$/.test(name)
       ) {
         const block = document.querySelector(
@@ -135,8 +161,16 @@ function script(source, value, tools) {
   return { code, name: file?.split("/").pop() || "example.py", files }
 }
 
-export function addPractice(source, tools, value, reset, button) {
-  drafts.set(source, value)
+export function addPractice(source, tools, value, reset, button, context) {
+  // A browser substitute can itself import its archived module.
+  // Never shadow that module with the separate entry point.
+  drafts.set(source, () =>
+    context.alternative &&
+    value() === context.alternative &&
+    source.closest("[data-file]")
+      ? undefined
+      : value()
+  )
   const run = button("py-run", "Python 실행")
   const clear = button("py-clear", "결과 지우기")
   const area = document.createElement("div")
@@ -147,8 +181,58 @@ export function addPractice(source, tools, value, reset, button) {
   const result = area.querySelector(".py-result")
   const status = result.querySelector("p")
   const output = area.querySelector(".py-output")
-  const label = () => (value() === original ? "Python 실행" : "수정본 실행")
+  const adapted = context.alternative != null || context.code != null
+  const defaultLabel =
+    context.alternative != null
+      ? "브라우저 예제 실행"
+      : adapted
+        ? "실습 예제 실행"
+        : "Python 실행"
+  const label = () => (value() === original ? defaultLabel : "수정본 실행")
   const original = value()
+  input.value = context.stdin ?? ""
+  area.dataset.mode =
+    context.alternative != null
+      ? "alternative"
+      : adapted
+        ? "corrected"
+        : context.expectedError
+          ? "exception"
+          : context.prefix
+            ? "setup"
+            : "source"
+  const setup = document.createElement("input")
+  setup.type = "checkbox"
+  setup.checked = true
+  if (context.prefix || adapted) {
+    const more = document.createElement("details")
+    more.className = "py-input py-setup"
+    const title = document.createElement("summary")
+    title.textContent = adapted
+      ? "기본 실습 예제 보기"
+      : "함께 실행하는 준비 코드 보기"
+    more.append(title)
+    function show(text) {
+      const pre = document.createElement("pre")
+      pre.textContent = text
+      more.append(pre)
+    }
+    if (context.prefix) {
+      const include = document.createElement("label")
+      include.append(setup, " 준비 코드 먼저 실행")
+      more.append(include)
+      show(context.prefix)
+    }
+    if (adapted) show(original)
+    area.prepend(more)
+  }
+  if (context.note || adapted) {
+    const note = document.createElement("p")
+    note.textContent =
+      context.note ||
+      "원문은 그대로 두고 브라우저에서 실행할 수 있게 예제를 보완했습니다."
+    area.prepend(note)
+  }
   let job
   result.prepend(clear)
   tools.prepend(run)
@@ -195,7 +279,34 @@ export function addPractice(source, tools, value, reset, button) {
     run.textContent = "실행 중지"
     run.setAttribute("aria-busy", "true")
     report("실행 준비 중입니다.")
-    start({ ...script(source, value, tools), stdin: input.value }, report)
+    const task = script(source, value, tools)
+    if (context.alternative && value() === original)
+      task.name = "browser_example.py"
+    if (context.prefix && setup.checked)
+      task.code = context.prefix + "\n" + task.code
+    Object.assign(task.files, context.files)
+    if (context.prepare) {
+      try {
+        context.prepare(task)
+      } catch {
+        report(
+          "보조 파일을 준비할 수 없습니다. 파일을 확인한 뒤 다시 실행하세요.",
+          null,
+          true
+        )
+        return
+      }
+    }
+    task.stdin = input.value
+    task.display = context.display
+    task.courseExample = value() === original
+    if (
+      value() === original &&
+      input.value === (context.stdin ?? "") &&
+      setup.checked
+    )
+      task.expectedError = context.expectedError
+    start(task, report)
     job = active
   })
   function hide() {
@@ -206,11 +317,12 @@ export function addPractice(source, tools, value, reset, button) {
   reset.addEventListener("click", () => {
     job?.stop()
     hide()
-    input.value = ""
+    input.value = context.stdin ?? ""
+    setup.checked = true
   })
   const dependencies =
     /^\s*(?:import|from)\s+(?:mujoco|rclpy|torch|pymycobot|serial|launch_ros)\b/m
-  if (dependencies.test(original)) {
+  if (!context.note && dependencies.test(original)) {
     const notice = document.createElement("p")
     notice.textContent =
       "이 원본은 별도 실행 환경이 필요합니다. Python 실행으로 외부 장치와 해당 패키지에 의존하지 않는 부분을 실습할 수 있습니다."

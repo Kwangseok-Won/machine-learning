@@ -20,13 +20,14 @@ self.onmessage = async ({ data }) => {
     if (packages.length) {
       postMessage({ state: "packages", packages })
       await python.loadPackage(packages)
-      // The first pyplot import builds a font cache and can take longer than
-      // the program itself on a cold browser. Count it as package setup.
-      if (packages.includes("matplotlib"))
-        python.runPython("import matplotlib.pyplot")
+      // Importing a scientific wheel for the first time can take much longer
+      // than the program itself (including font and compiled extension setup).
+      python.runPython("warm_packages(_task)")
     }
     postMessage({ state: "running" })
-    const result = JSON.parse(python.runPython("run_example(_task)"))
+    const result = JSON.parse(
+      await python.runPythonAsync("await run_example(_task)")
+    )
     python.globals.delete("_task")
     postMessage({ state: "result", result })
   } catch (error) {
