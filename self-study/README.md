@@ -67,6 +67,16 @@ pnpm --filter study-portal exec playwright install chromium
 pnpm --filter study-portal test:browser
 ```
 
+### GitHub Pages 배포 확인
+
+[공개 색인](https://kwangseok-won.github.io/machine-learning/)에 배포가 반영된 뒤 `self-study/`에서 다음 명령을 실행합니다. 위와 같이 Chromium을 준비합니다. 인터넷 연결이 필요하고 로컬 앱을 시작할 필요는 없습니다.
+
+```sh
+pnpm --filter study-portal test:pages
+```
+
+검사는 `site/public.json`의 공개 주소에서 자습 세트 1~20장 링크를 차례로 클릭합니다. 3장은 `day2/`로 연결됩니다. 각 장에서 Python 실습을 펼치고 처음 제공된 코드를 실행합니다. 실행기가 작업을 마친 뒤 예시 출력과 실제 출력을 비교합니다. 실패한 장의 번호와 주소는 로그에서 확인할 수 있습니다.
+
 ## API와 자동 검사
 
 - API를 고치면 `self-study/`에서 `pnpm api:generate`를 실행합니다. FastAPI가 [명세](api/openapi.json)를 만들고 Hey API가 `portal/lib/generated/`에 Zod 검증 코드를 생성합니다. 화면의 TypeScript 타입은 이 코드에서 추론합니다. 메모 등 일부 필드만 바꾸는 요청에는 나머지 필드가 들어가지 않습니다. [API 문서](api/README.md)에 0.2.0의 오류 응답 변경을 적었습니다.
