@@ -29,7 +29,7 @@ async function show(locator) {
   await locator.evaluate((element) => {
     for (let node = element; node; node = node.parentElement)
       if (node.tagName === "DETAILS") node.open = true
-    element.scrollIntoView({ block: "center" })
+    element.scrollIntoView({ behavior: "instant", block: "center" })
   })
 }
 
@@ -46,6 +46,27 @@ async function checkCode(container, first = 1) {
       .evaluate((e) => e.scrollWidth <= e.clientWidth + 1)
   )
   return content
+}
+
+// Long documents are virtualized, so measure the scroll port, not the rendered lines.
+async function checkScroll(host, expected) {
+  const scroller = host.locator(".cm-scroller")
+  await scroller.waitFor()
+  const { height, limit, moved } = await scroller.evaluate((element) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    element.scrollTo({ top: element.scrollHeight, behavior: "instant" })
+    const moved =
+      element.scrollTop > 0 &&
+      ["auto", "scroll"].includes(getComputedStyle(element).overflowY)
+    element.scrollTo({ top: 0, behavior: "instant" })
+    return {
+      height: element.clientHeight,
+      limit: Math.min(innerHeight * 0.65, 36 * rem),
+      moved,
+    }
+  })
+  assert.ok(height > 0 && height <= limit + 1, `${height}px exceeds ${limit}px`)
+  assert.equal(moved, expected, String(host))
 }
 
 try {
@@ -102,6 +123,7 @@ try {
   const source = starter.locator("pre[data-lang=python]")
   const original = await source.textContent()
   const code = await checkCode(starter)
+  await checkScroll(starter.locator(".cm-pane"), false)
   assert.ok((await code.locator(".cm-line span").count()) > 0)
   assert.equal(await code.innerText(), original)
   assert.ok(await starter.locator("pre.out").isVisible())
@@ -123,6 +145,7 @@ try {
   assert.match(await editor.innerText(), /draft/)
   await starter.locator(".cm-reset").click()
   assert.equal(await editor.innerText(), original)
+  await checkScroll(starter.locator(".cm-pane"), false)
 
   await visit("dwa/index.html")
   const excerpt = page
@@ -153,9 +176,23 @@ try {
     await cell.locator("pre.nbcode").textContent()
   )
   assert.equal(await cell.locator(".couts .cm-editor").count(), 0)
+  const sudoku = page
+    .locator(".cell.code")
+    .filter({ hasText: "# sudoku solver" })
+  await show(sudoku)
+  await checkScroll(sudoku.locator(".cm-reading"), true)
+
+  await page.setViewportSize({ width: 1280, height: 960 })
+  await visit("team/index.html")
+  const scene = page.locator("#code-desk-v0")
+  await show(scene.locator(".cm-tools"))
+  await checkScroll(scene.locator(".cm-pane"), true)
+  await scene.locator(".cm-edit").click()
+  await scene.locator('.cm-content[contenteditable="true"]').waitFor()
+  await checkScroll(scene.locator(".cm-pane"), true)
   assert.deepEqual(errors, [])
   console.log(
-    "Numbered CodeMirror sources, draft, reset, excerpts, setup, slides and notebook inputs OK"
+    "Numbered CodeMirror sources, scrolling, draft, reset, excerpts, setup, slides and notebook inputs OK"
   )
 } catch (error) {
   console.error(page.url(), errors)

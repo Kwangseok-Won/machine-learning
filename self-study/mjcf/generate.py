@@ -1,4 +1,4 @@
-"""Extract the MJCF editor's rules from the two official MuJoCo XSDs."""
+"""Extract the MJCF editor rules and configure the shared XML workspace."""
 
 import argparse
 import hashlib
@@ -86,20 +86,25 @@ def schema(version):
 
 
 def workspace(targets):
-    def association(pattern, target):
+    def association(pattern, path):
         return {
             "pattern": pattern,
-            "systemId": "${workspaceFolder}/mjcf/mjcf-" + targets[target] + ".xsd",
+            "systemId": "${workspaceFolder}/" + path.relative_to(STUDY).as_posix(),
         }
 
+    (urdf,) = (STUDY / "urdf").glob("urdf-*.xsd")
     return {
         "folders": [{"path": "."}],
         "extensions": {"recommendations": ["redhat.vscode-xml"]},
         "settings": {
-            "files.associations": {"*.mjcf": "xml"},
+            "files.associations": {"*.mjcf": "xml", "*.urdf": "xml"},
             "xml.fileAssociations": [
-                association("**/robotics/team/repo/scenes/*.xml", "team"),
-                association("**/*.mjcf", "class"),
+                association(
+                    "**/robotics/team/repo/scenes/*.xml",
+                    HERE / f"mjcf-{targets['team']}.xsd",
+                ),
+                association("**/*.mjcf", HERE / f"mjcf-{targets['class']}.xsd"),
+                association("**/*.urdf", urdf),
             ],
         },
     }

@@ -8,7 +8,7 @@
 2. `<geom>`의 `type="sphere"`를 `type="cube"`로 고칩니다. 허용된 값 목록에서 상자는 `box`로 표시됩니다. **오류 위치**를 누르면 해당 코드로 이동합니다.
 3. **원래대로**를 누르면 실습을 시작할 때의 코드로 돌아갑니다. 복사한 코드에는 줄 번호가 들어가지 않습니다.
 
-편집기는 원문이 완전한 MJCF 모델일 때만 이 기능을 켭니다. 수업에서 생략한 부분이 있는 코드, URDF, Xacro는 기존 XML 편집기를 사용합니다. 브라우저에서는 요소의 위치, 속성 이름, 필수 속성, 허용 값과 벡터 길이 등을 검사합니다. 외부 모델을 불러오거나 물리 시뮬레이션을 실행하지 않습니다.
+편집기는 원문이 완전한 MJCF 모델일 때만 MuJoCo 규칙을 적용합니다. 브라우저에서는 요소의 위치, 속성 이름, 필수 속성, 허용 값과 벡터 길이 등을 검사합니다. 외부 모델을 불러오거나 물리 시뮬레이션을 실행하지 않습니다. [URDF 모델 검사](../urdf/README.md)에는 ROS의 규칙을 사용합니다.
 
 ## VS Code에서 사용하기
 
@@ -18,8 +18,11 @@
 | --- | --- | --- |
 | 수업 예제를 저장한 `*.mjcf` 파일 | [실험실 기록](../robotics/lab/data/lessons.json)의 `source.class_server.mujoco` | [3.17.0](https://github.com/google-deepmind/mujoco/blob/3.17.0/src/xml/generated/mjcf.xsd) |
 | 팀 프로젝트의 `robotics/team/repo/scenes/*.xml` | [uv.lock](../robotics/team/repo/uv.lock)의 `mujoco` | [4.0.1](https://github.com/google-deepmind/mujoco/blob/4.0.1/src/xml/generated/mjcf.xsd) |
+| ROS 2의 `*.urdf` 파일 | [ROS 2 Lyrical](https://github.com/ros/rosdistro/blob/master/lyrical/distribution.yaml)의 `urdfdom` | [urdfdom 6.0.0](https://github.com/ros/urdfdom/blob/6.0.0/xsd/urdf.xsd) |
 
 MuJoCo는 스키마 버전 고정을 요구하지 않습니다. 수업에서는 실행 환경에서 지원하는 속성을 제안하려고 버전을 맞춥니다. 예를 들어 `<geom castshadow="false" .../>`의 `castshadow`는 4.0.1에서 지원합니다. 3.17.0에서는 알 수 없는 속성으로 처리합니다.
+
+Xacro 파일은 매크로를 펼쳐서 `.urdf` 파일로 저장한 뒤 검사합니다. 워크스페이스는 `.urdf.xacro` 원본에 URDF 스키마를 연결하지 않습니다.
 
 ## 검사와 버전 갱신
 

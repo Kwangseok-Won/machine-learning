@@ -4,14 +4,15 @@ import { CompletionContext } from "@codemirror/autocomplete"
 import { EditorState } from "@codemirror/state"
 import { xmlLanguage } from "@codemirror/lang-xml"
 import schemas from "../../../mjcf/schema.json" with { type: "json" }
-import { completeMJCF, diagnoseMJCF } from "../mjcf.js"
+import { completeModel, diagnoseModel } from "../model_xml.js"
 
 const state = (doc) => EditorState.create({ doc, extensions: [xmlLanguage] })
 function options(prefix, schema = schemas.class) {
   const context = new CompletionContext(state(prefix), prefix.length, true)
-  return completeMJCF(schema, context).options.map((o) => o.label)
+  return completeModel(schema, context).options.map((o) => o.label)
 }
-const issues = (doc, schema = schemas.class) => diagnoseMJCF(schema, state(doc))
+const issues = (doc, schema = schemas.class) =>
+  diagnoseModel(schema, state(doc))
 
 test("suggestions keep the parent type for a shared XML name", () => {
   const body = options("<mujoco><worldbody><body><body><joint ")
