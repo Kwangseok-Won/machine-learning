@@ -186,6 +186,10 @@ const share = (utility) =>
 for (const [name, hex] of [
   ["light", light],
   ["dark", darkBlocks[0]],
+  ...["black", "catppuccin"].map((name) => [
+    name,
+    theme(styles.split('[data-palette="' + name + '"]{')[1].split("}")[0]),
+  ]),
 ]) {
   const c = Object.fromEntries(
     Object.entries(hex).map(([key, value]) => [key, channels(value)])

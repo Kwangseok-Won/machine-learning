@@ -103,7 +103,7 @@ try {
   await area.getByText("119,038개").waitFor()
   assert.match(await area.innerText(), /100.00%/)
   await link("pose").click()
-  await page.getByRole("combobox").selectOption("9")
+  await area.getByRole("combobox", { name: "키포인트" }).selectOption("9")
   await area.getByText(/376.2, 240.4/).waitFor()
   await loadZip("pose_coco.zip", "annotations/person_keypoints_default.json")
   await area.getByText("0.00 px", { exact: true }).waitFor()
@@ -126,7 +126,8 @@ try {
   await page.setViewportSize({ width: 320, height: 780 })
   for (const lab of dataLabs) {
     await page.goto(labLink(lab.id))
-    if (lab.chapter === 10) await page.getByRole("combobox").waitFor()
+    if (lab.chapter === 10)
+      await area.getByRole("combobox", { name: "키포인트" }).waitFor()
     else await slider.waitFor()
     await fit(lab.id)
     assert.equal(await area.locator("h2").innerText(), lab.title)

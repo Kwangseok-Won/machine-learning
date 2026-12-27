@@ -313,7 +313,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         # The publishing server asks every page it serves for a claude:search description right after its <title>
         # (2026-12-08, guide topic pages): plain sentences on what the page is and what a reader does in it.
         html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n"
-                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n<style>{css}</style>\n{nav.ui_link(root)}\n'
+                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n{nav.theme_init_script()}\n<style>{css}</style>\n{nav.ui_link(root)}\n'
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
         # A whole-document source keeps its head elements (import map, stylesheets, styles) in the head, after the

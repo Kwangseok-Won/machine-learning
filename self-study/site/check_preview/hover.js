@@ -157,7 +157,7 @@ async function job(b, url, key, w, theme) {
   page.on('pageerror', (e) => log.push('pageerror: ' + e))
   const rel = key === 'index' ? 'index.html' : key + '/index.html', tag = `${key.replace('/', '-')}-${w}-${theme}`
   await page.goto(url + rel, { waitUntil: 'load' }); await sleep(2500)
-  if (key === 'index') { await page.fill('#sq', '칼만 이득'); await sleep(1500) }
+  if (key === 'index') { await page.click('#slides .index-fold > summary'); await page.fill('#sq', '칼만 이득'); await sleep(1500) }
   if (key.startsWith('decks/')) { await page.fill('#dk-q', key === 'decks/path2' ? '퍼텐셜' : '야코비안'); await sleep(700) }
   await page.evaluate(async () => { const s = innerHeight * 0.8; for (let y = 0; y < document.documentElement.scrollHeight; y += s) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 25)) } scrollTo({ top: 0, behavior: 'instant' }) }); await sleep(1200)
   let loaded = await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /preview\.js|floating-ui/.test(e.name)))

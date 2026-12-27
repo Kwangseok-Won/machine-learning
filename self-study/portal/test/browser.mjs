@@ -52,6 +52,27 @@ try {
   await page.goto("/")
   await page.locator(".dial").waitFor()
   await fits()
+  const theme = page.getByRole("combobox", { name: "테마" })
+  assert.equal(await theme.inputValue(), "system")
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.locator(".portal.dark").waitFor()
+  await theme.selectOption("light")
+  await page.locator(".portal:not(.dark)").waitFor()
+  await page.emulateMedia({ colorScheme: "light" })
+  await theme.selectOption("dark")
+  await page.locator(".portal.dark").waitFor()
+  await page.setViewportSize({ width: 320, height: 780 })
+  await theme.selectOption("black")
+  assert.equal(
+    await page
+      .locator(".portal")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgb(0, 0, 0)"
+  )
+  await fits()
+  await theme.selectOption("catppuccin")
+  await page.setViewportSize({ width: 1360, height: 860 })
+  await page.locator('.portal[data-palette="catppuccin"]').waitFor()
   await page.locator(".dial input").press("End")
   assert.equal(await page.locator("output").innerText(), "60°")
   await page.locator(".dial button").click()
@@ -66,6 +87,15 @@ try {
   await page.locator("dialog").waitFor({ state: "hidden" })
   await page.locator(".hero .primary").click()
   await content.locator("#s1").waitFor()
+  await page.locator('.reader[data-palette="catppuccin"]').waitFor()
+  await content.locator('html[data-palette="catppuccin"]').waitFor()
+  await content.locator('#site-nav select[name="theme"]').selectOption("system")
+  await page.locator(".reader:not(.dark)").waitFor()
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("robot-site-theme")),
+    null
+  )
+  console.log("Portal themes, OS preference and shared reader palette OK")
   await content
     .locator("#s2 .snav-anchor, a.snav-anchor[href='#s2']")
     .first()

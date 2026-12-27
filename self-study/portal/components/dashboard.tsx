@@ -21,12 +21,11 @@ import {
   LibraryBig,
   ListTree,
   Menu,
-  Moon,
   NotebookPen,
+  Palette,
   Presentation,
   Rotate3d,
   RotateCcw,
-  Sun,
   X,
   type LucideIcon,
 } from "lucide-react"
@@ -41,6 +40,7 @@ import {
 import { SaveAlert, Star, type Study, useStudy } from "./study"
 import { ChapterArt } from "./art"
 import { SearchBox } from "./search"
+import { themes, useTheme } from "./theme"
 import { Tooltip } from "./tooltip"
 
 const DataLabs = dynamic(() => import("./data_labs"), {
@@ -433,7 +433,7 @@ export function Dashboard({
 }) {
   const study = useStudy()
   const [menu, setMenu] = useState(false)
-  const [dark, setDark] = useState(false)
+  const { theme, dark, palette, choose } = useTheme()
   const current =
     nav.find(([id]) => id === view && !id.startsWith("read/")) ?? nav[0]
   const chapters = lessons.filter((item) => item.chapter)
@@ -441,7 +441,6 @@ export function Dashboard({
     (item) => study.records.get(item.key)?.completed
   ).length
   useEffect(() => {
-    setDark(localStorage.getItem("portal-theme") === "dark")
     function close(event: KeyboardEvent) {
       if (event.key === "Escape") setMenu(false)
     }
@@ -449,7 +448,10 @@ export function Dashboard({
     return () => document.removeEventListener("keydown", close)
   }, [])
   return (
-    <div className={"portal" + (dark ? " dark" : "") + (menu ? " open" : "")}>
+    <div
+      className={"portal" + (dark ? " dark" : "") + (menu ? " open" : "")}
+      data-palette={palette}
+    >
       {menu && (
         <button
           className="scrim"
@@ -511,16 +513,21 @@ export function Dashboard({
           </button>
           <h1>{current[1]}</h1>
           <SearchBox />
-          <button
-            className="icon theme"
-            aria-label={dark ? "밝은 테마" : "어두운 테마"}
-            onClick={() => {
-              localStorage.setItem("portal-theme", dark ? "light" : "dark")
-              setDark(!dark)
-            }}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </button>
+          <label className="theme" title={`테마 · ${themes[theme]}`}>
+            <Palette aria-hidden="true" />
+            <select
+              name="theme"
+              aria-label="테마"
+              value={theme}
+              onChange={(event) => choose(event.target.value)}
+            >
+              {Object.entries(themes).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
         </header>
         <SaveAlert study={study} />
         {current[0] === "data" ? (

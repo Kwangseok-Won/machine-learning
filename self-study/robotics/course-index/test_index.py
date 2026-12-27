@@ -11,6 +11,7 @@ SITE = HERE.parents[1] / "site"
 sys.path.insert(0, str(SITE))
 import anchors  # noqa: E402
 import build_site  # noqa: E402
+import preview  # noqa: E402
 
 
 class CourseIndex(unittest.TestCase):
@@ -41,6 +42,21 @@ class CourseIndex(unittest.TestCase):
         links = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>([^<]+)</a>', sets)
         self.assertEqual(links[:-1], expected)
         self.assertEqual(links[-1][0], self.pages["team"]["site_path"])
+
+    def test_index_folds_keep_their_headings_and_links(self):
+        tree = preview.parse(anchors.link_units(self.index))
+        for key in ("slides", "days", "decks", "chapters", "lab", "more", "sources"):
+            with self.subTest(key=key):
+                section = tree.ids[key]
+                folds = [n for n in section.walk() if n.tag == "details"]
+                self.assertEqual(len(folds), 1)
+                fold = folds[0]
+                self.assertNotIn("open", fold.attrs)
+                summary = fold.elements()[0]
+                self.assertEqual(summary.tag, "summary")
+                self.assertEqual(summary.elements()[0].tag, "h2")
+                self.assertIn(f"#{key}", [n.attrs.get("href") for n in summary.walk()])
+                self.assertIsNotNone(preview.first_heading(section))
 
     def test_session_links_from_all_editions(self):
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
