@@ -299,7 +299,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(b3.first && b3.top === 0 && (mobile || (b3.inView && b3.over <= 1)), `${tag}: the bar after reopening ${JSON.stringify(b3)}`);
       ok(logs.length === 0, `${tag}: console errors when reopening: ${logs.join(' | ')}`);
       await shot(`${tag}-6-reopened`);
-      // 8. Dark scheme: the reopened lab (it stays light; the bar follows the scheme), then the first screen.
+      // 8. Dark scheme: the reopened lab and its bar, then the first screen.
       await media(true);
       logs.length = 0;
       await go(`${origin}/${PAGE}`);
@@ -307,7 +307,7 @@ server.listen(0, '127.0.0.1', async () => {
       await sleep(600);
       const b4 = await ev(barState), l4 = await ev(`(${lum})(getComputedStyle(document.body).backgroundColor)`);
       row.dark = { navLum: b4.navLum, labBodyLum: l4 };
-      ok(b4.first && b4.navLum < 0.3 && (mobile || b4.inView), `${tag}: dark: the bar over the lab ${JSON.stringify(b4)}`);
+      ok(b4.first && b4.navLum < 0.3 && l4 < 0.3 && (mobile || b4.inView), `${tag}: dark: the bar and the lab ${JSON.stringify(row.dark)}`);
       await shot(`${tag}-7-dark-lab`);
       await send('Storage.clearDataForOrigin', { origin, storageTypes: 'indexeddb' });
       await go(`${origin}/${PAGE}`);

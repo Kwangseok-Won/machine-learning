@@ -71,6 +71,30 @@ try {
   )
   await fits()
   await theme.selectOption("catppuccin")
+  const brightness = page.getByRole("slider", { name: "화면 밝기" })
+  const waitForFilter = (selector, value) =>
+    page.waitForFunction(
+      ([selector, value]) =>
+        getComputedStyle(document.querySelector(selector)).filter === value,
+      [selector, value]
+    )
+  await page.getByRole("button", { name: "밝기 조절" }).click()
+  assert.equal(await brightness.inputValue(), "100")
+  const panel = await page.locator("#brightness-panel").boundingBox()
+  assert.ok(panel.x >= 0 && panel.x + panel.width <= 320)
+  await brightness.press("End")
+  await waitForFilter("html", "brightness(1.25)")
+  await page.getByRole("button", { name: "밝기 100%로 복원" }).click()
+  await waitForFilter("html", "none")
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("robot-site-brightness")),
+    null
+  )
+  await brightness.press("Home")
+  await brightness.press("ArrowRight")
+  await waitForFilter("html", "brightness(0.55)")
+  await page.keyboard.press("Escape")
+  await brightness.waitFor({ state: "hidden" })
   await page.setViewportSize({ width: 1360, height: 860 })
   await page.locator('.portal[data-palette="catppuccin"]').waitFor()
   await page.locator(".dial input").press("End")
@@ -89,6 +113,18 @@ try {
   await content.locator("#s1").waitFor()
   await page.locator('.reader[data-palette="catppuccin"]').waitFor()
   await content.locator('html[data-palette="catppuccin"]').waitFor()
+  await waitForFilter(".reader-head", "brightness(0.55)")
+  for (const selector of ["html", ".reader", ".reading", "iframe"])
+    await waitForFilter(selector, "none")
+  await content.locator("#site-nav .snav-light-toggle").click()
+  const frameBrightness = content.locator("#site-nav input[name=brightness]")
+  assert.equal(await frameBrightness.inputValue(), "55")
+  await frameBrightness.press("ArrowRight")
+  await waitForFilter(".reader-head", "brightness(0.6)")
+  await content.locator("#site-nav .snav-light-reset").click()
+  await waitForFilter(".reader-head", "none")
+  await page.keyboard.press("Escape")
+  console.log("Brightness range, reset and reader synchronization OK")
   await content.locator('#site-nav select[name="theme"]').selectOption("system")
   await page.locator(".reader:not(.dark)").waitFor()
   assert.equal(

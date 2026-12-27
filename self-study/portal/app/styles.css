@@ -73,6 +73,15 @@ textarea:focus-visible {
   --side: 232px;
   padding-left: var(--side);
 }
+/* A root filter preserves fixed sidebars. The course frame filters its own
+   content, so only the reader controls and notes need the portal filter. */
+@media screen {
+  html:has(.portal),
+  .reader > :not(.reading),
+  .reading > :not(iframe) {
+    filter: var(--portal-brightness, none);
+  }
+}
 .dark {
   color-scheme: dark;
   --ink: #f3f4ff;
@@ -251,6 +260,11 @@ h2 {
 .reader-head h1 {
   margin-right: auto;
 }
+@media (min-width: 681px) {
+  .top h1 {
+    flex-shrink: 0;
+  }
+}
 .find {
   border: 1px solid var(--border);
   padding: 0 10px 0 15px;
@@ -308,6 +322,53 @@ kbd {
   left: 10px;
   width: 20px;
   pointer-events: none;
+}
+.brightness-toggle {
+  width: 42px;
+  height: 42px;
+}
+.brightness-toggle:has(+ :popover-open) {
+  color: var(--primary);
+  background: var(--tint);
+}
+#brightness-panel {
+  margin: 0;
+  inset: 72px 16px auto auto;
+  width: min(264px, 100% - 32px);
+  padding: 10px 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: 0 10px 32px #13153026;
+  font-size: 15px;
+}
+@supports (position-area: bottom span-left) {
+  #brightness-panel {
+    inset: auto;
+    position-area: bottom span-left;
+    justify-self: end;
+    margin-top: 8px;
+  }
+}
+#brightness-panel b {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+#brightness-panel button {
+  min-height: 38px;
+  padding-inline: 10px;
+  border-radius: 9px;
+  background: var(--soft);
+  font-size: 14px;
+}
+#brightness-panel input {
+  display: block;
+  margin: 3px 0 0;
+  width: 100%;
+  height: 40px;
+  accent-color: var(--primary);
+  cursor: pointer;
 }
 .hero {
   position: relative;

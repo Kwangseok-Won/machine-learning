@@ -9,6 +9,17 @@ export const themes = {
 }
 type Theme = keyof typeof themes
 const key = "robot-site-theme"
+const brightnessKey = "robot-site-brightness"
+
+function loadBrightness() {
+  try {
+    const level = Number(localStorage.getItem(brightnessKey))
+    if (level >= 50 && level <= 125 && level % 5 === 0) return level
+  } catch {
+    // Storage may be unavailable in private browsing.
+  }
+  return 100
+}
 
 function choice(value: string | null): Theme {
   return value && Object.hasOwn(themes, value) ? (value as Theme) : "system"
@@ -32,6 +43,7 @@ function loadTheme(): Theme {
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>("system")
+  const [brightness, setBrightness] = useState(100)
   const [systemDark, setSystemDark] = useState(false)
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)")
@@ -39,9 +51,12 @@ export function useTheme() {
     const restore = () => {
       syncScheme()
       setTheme(loadTheme())
+      setBrightness(loadBrightness())
     }
     const sync = (event: StorageEvent) => {
-      if (event.key === key || event.key === null) restore()
+      if (event.key === key || event.key === null) setTheme(loadTheme())
+      if (event.key === brightnessKey || event.key === null)
+        setBrightness(loadBrightness())
     }
     const resume = (event: PageTransitionEvent) => {
       if (event.persisted) restore()
@@ -56,6 +71,23 @@ export function useTheme() {
       window.removeEventListener("pageshow", resume)
     }
   }, [])
+  useEffect(() => {
+    if (brightness === 100) return
+    const { style } = document.documentElement
+    style.setProperty("--portal-brightness", `brightness(${brightness}%)`)
+    return () => {
+      style.removeProperty("--portal-brightness")
+    }
+  }, [brightness])
+  function adjustBrightness(level: number) {
+    setBrightness(level)
+    try {
+      if (level === 100) localStorage.removeItem(brightnessKey)
+      else localStorage.setItem(brightnessKey, String(level))
+    } catch {
+      // Retain the selection for the current page.
+    }
+  }
   function choose(value: string) {
     const next = choice(value)
     setTheme(next)
@@ -69,6 +101,8 @@ export function useTheme() {
   return {
     theme,
     choose,
+    brightness,
+    adjustBrightness,
     dark: theme === "system" ? systemDark : theme !== "light",
     palette: theme === "black" || theme === "catppuccin" ? theme : undefined,
   }

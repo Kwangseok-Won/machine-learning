@@ -178,6 +178,88 @@ async function checkIndex() {
   await background("rgb(30, 30, 46)")
 }
 
+async function checkReadingPreferences() {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await visit("guide/index.html")
+  const toggle = page.locator("#site-nav .snav-light-toggle")
+  const slider = page.locator("#site-nav input[name=brightness]")
+  const reset = page.locator("#site-nav .snav-light-reset")
+  const filter = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).filter)
+  await toggle.click()
+  const panel = await page.locator("#snav-light-panel").boundingBox()
+  assert.ok(panel.x >= 0 && panel.x + panel.width <= 320)
+  assert.equal(await slider.inputValue(), "100")
+  await slider.press("End")
+  assert.equal(await filter(), "brightness(1.25)")
+  await slider.press("Home")
+  await slider.press("ArrowRight")
+  assert.equal(await filter(), "brightness(0.55)")
+  assert.equal(await slider.getAttribute("aria-valuetext"), "55%")
+  await page.keyboard.press("Escape")
+  assert.ok(await slider.isHidden())
+  assert.ok(await toggle.evaluate((el) => el === document.activeElement))
+  await page.emulateMedia({ media: "print" })
+  assert.equal(await filter(), "none")
+  await page.emulateMedia({ media: "screen" })
+  const checkBody = async (panelSelector, loaded = false) => {
+    await page.locator(panelSelector).first().waitFor()
+    for (const [theme, scheme, background, card] of [
+      ["system", "dark", "14, 21, 26", "22, 32, 40"],
+      ["system", "light", "238, 242, 244", "255, 255, 255"],
+      ["dark", "light", "14, 21, 26", "22, 32, 40"],
+      ["light", "dark", "238, 242, 244", "255, 255, 255"],
+      ["black", "light", "0, 0, 0", "16, 16, 16"],
+      ["catppuccin", "dark", "30, 30, 46", "49, 50, 68"],
+    ]) {
+      await page.emulateMedia({ colorScheme: scheme })
+      await picker.selectOption(theme)
+      // The upload target animates its background when the palette changes.
+      const checkSurface = (selector, color) =>
+        page.waitForFunction(
+          ([target, expected]) =>
+            getComputedStyle(document.querySelector(target)).backgroundColor ===
+            expected,
+          [selector, "rgb(" + color + ")"],
+          { timeout: 5000 }
+        )
+      await checkSurface("body", background)
+      await checkSurface(panelSelector, card)
+      if (loaded) {
+        for (const target of ["pre#code", "pre#out"])
+          await checkSurface(target, background)
+      }
+      assert.equal(await filter(), "brightness(0.55)")
+    }
+  }
+  await page.locator("#tabs [data-a='ladder']").click()
+  await checkBody("#panel-ladder .stage.panel")
+  await visit("labcopy/index.html")
+  assert.equal(await picker.inputValue(), "catppuccin")
+  assert.equal(await slider.inputValue(), "55")
+  await checkBody(".cg-drop")
+  // The PR preview omits the 50 MB class archive. Pages serves the real lab.
+  if (!process.env.COURSE_URL || process.env.CHECK_LAB_ZIP === "1") {
+    await page.locator("#zip-open").click()
+    await page
+      .locator("html.cg-app pre#out")
+      .filter({ hasText: "63.5" })
+      .waitFor({ timeout: 180000 })
+    await checkBody(".panel", true)
+    console.log("Class archive, code and saved output follow the theme")
+  }
+  await toggle.click()
+  await reset.click()
+  assert.equal(await filter(), "none")
+  assert.equal(await slider.inputValue(), "100")
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("robot-site-brightness")),
+    null
+  )
+  assert.equal(await picker.inputValue(), "catppuccin")
+  console.log("Guide and lab body themes, brightness, printing and reset OK")
+}
+
 try {
   await visit("")
   await checkIndex()
@@ -374,6 +456,7 @@ try {
   await scene.locator(".cm-edit").click()
   await scene.locator('.cm-content[contenteditable="true"]').waitFor()
   await checkScroll(scene.locator(".cm-pane"), true)
+  await checkReadingPreferences()
   assert.deepEqual(errors, [])
   console.log(
     "Numbered CodeMirror sources, scrolling, draft, reset, excerpts, setup, slides and notebook inputs OK"

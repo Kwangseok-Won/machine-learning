@@ -1,6 +1,89 @@
-/* Site-only layout for the lab copy page (pages.json "site_css"; SP/site/build_site.py puts it in the page's head).
-   The loader and the lab stay as they are; these rules apply only once the lab is open (the loader then puts the
-   class cg-app on the root element). */
+/* The loader replaces the body and appends the zip's style.css to the head. Bind both sets of
+   variables on the root so the theme survives that replacement and later palette changes. */
+html:root {
+  --bg: var(--cg-bg);
+  --card: var(--cg-card);
+  --ink: var(--cg-ink);
+  --sub: var(--cg-sub);
+  --line: var(--cg-line);
+  --teal: var(--cg-teal);
+  --teal-soft: var(--cg-soft);
+  --gold: var(--cg-gold);
+  --yellow-soft: light-dark(#fff5c7, #393125);
+  --cg-bg: var(--snav-soft);
+  --cg-card: var(--snav-bg);
+  --cg-ink: var(--snav-ink);
+  --cg-sub: var(--snav-muted);
+  --cg-line: var(--snav-rule);
+  --cg-teal: var(--snav-accent);
+  --cg-soft: var(--snav-accent-soft);
+  --cg-deep: color-mix(in srgb, var(--cg-teal) 70%, black);
+  --cg-gold: light-dark(#805500, #f9d580);
+}
+
+/* The standalone loader forces light controls after opening the zip. */
+html:root.cg-app:not([data-theme]) { color-scheme: light dark; }
+html:root.cg-app[data-theme="dark"] { color-scheme: dark; }
+html .cg-steps li > span { color: var(--card); }
+.snote .zip-row button { background: var(--teal); color: var(--card); }
+.snote .zip-row a { color: var(--teal); }
+
+/* Keep the classroom's yellow lab tags and distinguish selected rows from warnings. */
+html.cg-app .top { background: var(--teal-soft); color: var(--ink); }
+html.cg-app .crumb { color: var(--sub); }
+html.cg-app .status { color: var(--ink); }
+html.cg-app :is(.badge, .toc .lab-tag, .cg-pill:hover) { color: #1c2629; }
+html.cg-app :is(button.on, .toc a.on, .toc a.on .sec, .toc a.on .file, button.run) {
+  color: var(--card);
+}
+html.cg-app :is(.viewer, .params) { border-color: var(--line); }
+html.cg-app .busy { background: color-mix(in srgb, var(--bg) 90%, transparent); }
+html.cg-app .runinfo .ri-where.ros { color: var(--gold); background: var(--yellow-soft); }
+html.cg-app :is(.envwarn, .failbox) {
+  background: light-dark(#fbe9ea, #40262f);
+  border-color: var(--cg-bad);
+}
+html.cg-app .envwarn b { color: var(--cg-bad); }
+html.cg-app .envwarn code { background: var(--card); }
+
+/* The simulation writes chart series and failure colors as inline styles. Keep the
+   series hues recognizable while making the corresponding table labels readable. */
+html.cg-app .explain td[style*="#0E6B70" i] { color: light-dark(#0e6b70, #73dbd5) !important; }
+html.cg-app .explain td[style*="#B07800" i] { color: var(--gold) !important; }
+html.cg-app .explain td[style*="#3D6FB6" i] { color: light-dark(#345f9c, #97c2ff) !important; }
+html.cg-app .explain td[style*="#56656A" i] { color: var(--sub) !important; }
+html.cg-app :is(.explain, .noview) [style*="#B23A48" i] { color: var(--cg-bad) !important; }
+
+/* Code, inputs, run output and the optional self-study reference panel. */
+html.cg-app :is(pre.code, pre.out, .pbox, .runinfo, .ss-ref details, textarea),
+html.cg-app .layout :is(select, input[type=text], input[type=search]) {
+  background: var(--bg);
+  color: var(--ink);
+}
+html.cg-app :is(pre.code, .pbox) { border-color: var(--line); }
+html.cg-app :is(.sl.dirty input[type=text], .ln.param) { background: var(--yellow-soft); }
+html.cg-app :is(pre.code .ln.changed, .sw-changed) { background: var(--teal-soft); }
+html.cg-app :is(pre.code .ln > i, .tk-com) { color: var(--sub); }
+html.cg-app .tk-str { color: var(--gold); }
+html.cg-app .tk-num { color: var(--teal); }
+html.cg-app .tk-kw { color: light-dark(#7b2d8e, #efaaff); }
+/* Plots paint dark axis labels on a transparent canvas. Keep the original paper behind them. */
+html.cg-app :is(.plots canvas, .gallery img) { background: white; }
+html.cg-app .gallery figure { background: var(--bg); }
+
+/* The loader also supplies the archive info and code-copy dialogs. */
+html.cg-app :is(.cg-pop, .cg-sheet, .cg-fatal, .cg-acts button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html.cg-app :is(.cg-pop dt, .cg-note) { color: var(--sub); }
+html.cg-app .cg-fname { color: var(--teal); }
+html.cg-app .cg-sheet textarea { border-color: var(--line); }
+html.cg-app .cg-acts button:hover { background: var(--teal-soft); }
+html.cg-app .cg-acts .cg-primary { background: var(--teal); color: var(--card); }
+html.cg-app .cg-fatal { border-color: var(--cg-bad); }
+html.cg-app .cg-fatal button { background: var(--card); color: var(--cg-bad); }
 
 /* Above 1100px the lab fixes its two columns at the window height minus its own 44px header (style.css in the zip:
    .layout{height:calc(100vh - 44px)}). The site's bar sits above the lab, so the columns get shorter by the bar's
