@@ -16,14 +16,16 @@ from __future__ import annotations
 import html
 import json
 import sys
+from pathlib import Path
 
 import preview
 
-THEME_KEY = "robot-site-theme"   # localStorage key the main page writes and sub-pages read
+THEME_KEY = "robot-site-theme"   # shared by the index, lessons, slide viewer and portal
 UI = "ui.css"                    # the look of the controls, one file for every page (ui/README.md)
 WORDS = {
     "nav_label": "로봇 수업 자습서 페이지",
     "here": "지금 페이지",
+    "theme": "테마",
     "open": "페이지 목록 열기",
     "close": "페이지 목록 닫기",
     "prev": "이전",
@@ -66,6 +68,25 @@ CSS = """
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
 .snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+/* These palettes reuse the dark scheme for diagrams, syntax and feedback.
+   Their specificity beats the individual lesson styles loaded later. */
+:root[data-theme="dark"][data-palette="black"]{
+  --snav-bg:#101010; --snav-ink:#F5F5F5; --snav-muted:#BDBDBD; --snav-rule:#414141; --snav-soft:#000000;
+  --snav-accent:#7DD3FC; --snav-accent-soft:#102C3B; --code-bg:#080808; --grid:#303030;
+}
+:root[data-theme="dark"][data-palette="catppuccin"]{
+  --snav-bg:#313244; --snav-ink:#CDD6F4; --snav-muted:#BAC2DE; --snav-rule:#585B70; --snav-soft:#1E1E2E;
+  --snav-accent:#CBA6F7; --snav-accent-soft:#3A3150; --code-bg:#181825; --grid:#45475A;
+  --est:#FAB387; --team:#89B4FA; --special:#B4BEFE; --py:#A6E3A1; --learn:#F5C2E7; --field:#F9E2AF;
+}
+:root[data-theme="dark"][data-palette]:not([data-ui="bar"]){
+  color-scheme:dark;
+  --sheet:var(--snav-bg); --paper:var(--snav-soft); --ink:var(--snav-ink); --ink-2:var(--snav-muted);
+  --rule:var(--snav-rule); --accent:var(--snav-accent); --accent-soft:var(--snav-accent-soft);
+  /* Earlier maths and practice pages use these names. */
+  --panel:var(--sheet); --bg:var(--paper); --line:var(--rule); --muted:var(--ink-2); --c3:var(--accent);
+  --ground:var(--paper); --cell:var(--sheet); --unknown:var(--paper); --unknown-2:var(--code-bg); --free:var(--sheet);
+}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -79,6 +100,10 @@ CSS = """
 .snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-theme{display:inline-flex;align-items:center;gap:7px;color:var(--snav-muted);font:inherit;font-size:13px}
+.snav .snav-theme select{cursor:pointer;color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);
+  border-radius:8px;font:inherit;padding:5px 8px;min-height:34px}
+.snav .snav-theme select:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px}
 .snav .snav-k{font-size:12px;margin-right:6px}
 .snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
   background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
@@ -98,9 +123,16 @@ CSS = """
 .snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
 @media(max-width:720px){
   .snav .snav-bar{gap:8px 12px}
-  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-here{order:1;flex-basis:8em;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+  .snav .snav-theme{order:1}
+  .snav .snav-theme select{min-height:40px;font-size:16px}
   .snav .snav-steps{order:2;flex:1 0 100%}
   .snav .snav-steps>*{flex:1;min-height:42px}
+}
+@media(max-width:480px){
+  .snav .snav-k{display:none}
+  .snav .snav-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .snav .snav-steps{grid-column:1/-1}
 }
 a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
   margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
@@ -379,12 +411,18 @@ def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = Fal
         home = f'<a class="snav-home" href="{esc(root)}index.html">'
         copies = "".join(public_copy_html(p) for p in pages["pages"])
         note = f'<p class="snav-note">{esc(WORDS["note"])}{copies}</p>'
+    theme = "" if external else (
+        f'<label class="snav-theme">{esc(WORDS["theme"])}<select name="theme">'
+        '<option value="system">System</option><option value="dark">Dark</option>'
+        '<option value="black">Black</option><option value="catppuccin">Catppuccin</option>'
+        '<option value="light">Light</option></select></label>'
+    )
     return (
         f'<nav class="snav" id="site-nav" aria-label="{esc(WORDS["nav_label"])}" data-site-root="{esc(root)}" '
         f'data-site-here="{esc(key)}"{" data-site-external" if external else ""}><div class="snav-bar">'
         f'{home}{esc(pages["site"]["title"])}</a>'
         f'<span class="snav-here"><span class="snav-k">{esc(WORDS["here"])}</span><b>{esc(here["title"])}</b></span>'
-        f'{_page_controls(key, pages, joined, root, external, deck_order)}'
+        f'{theme}{_page_controls(key, pages, joined, root, external, deck_order)}'
         f'<details class="snav-more"><summary><span class="snav-open">{esc(WORDS["open"])}</span>'
         f'<span class="snav-close">{esc(WORDS["close"])}</span></summary>'
         f'<div class="snav-panel"><div class="snav-groups">{"".join(groups)}{note}</div></div></details>'
@@ -411,10 +449,10 @@ def set_list_html(key: str, pages: dict, joined: set, root: str) -> str:
                          f'<span class="snav-out">{esc(WORDS["out"])}</span></a>{one}{public_copy_html(page)}</li>')
         if items:
             groups.append(f'<div class="spages-g"><p class="spages-gh">{esc(group)}</p><ul>{"".join(items)}</ul></div>')
-    return (f'<section class="spages" id="site-pages" aria-labelledby="site-pages-h"><div class="spages-in">'
-            f'<h2 id="site-pages-h">{esc(WORDS["list_title"])}</h2>'
+    return (f'<section class="spages" id="site-pages" aria-labelledby="site-pages-h"><details class="index-fold spages-in">'
+            f'<summary data-count="{len(pages["pages"])}개"><h2 id="site-pages-h">{esc(WORDS["list_title"])}</h2></summary>'
             f'<p class="spages-lede">{esc(WORDS["list_lede"])}</p>'
-            f'<div class="spages-groups">{"".join(groups)}</div></div></section>')
+            f'<div class="spages-groups">{"".join(groups)}</div></details></section>')
 
 
 def see_also_html(items: list) -> str:
@@ -500,11 +538,9 @@ def note_html(note: dict) -> str:
 
 
 def theme_init_script() -> str:
-    """Sub-pages: before the page paints, take the viewer's light or dark choice that the main page saved.
-    The viewer stamps data-theme only on the main page; when nothing is saved, prefers-color-scheme decides."""
-    return ("<script>(function(){try{var t=localStorage.getItem(" + json.dumps(THEME_KEY) + ");"
-            "var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))"
-            "r.setAttribute('data-theme',t);}catch(e){}})();</script>")
+    """Run before paint, even on the index, without another network request."""
+    code = (Path(__file__).parent / "ui" / "theme.js").read_text(encoding="utf-8")
+    return f'<script data-theme-key="{THEME_KEY}">\n{code}</script>'
 
 
 _SCRIPT = r"""
@@ -517,7 +553,6 @@ _SCRIPT = r"""
   var BUILT_JOINED = __JOINED__;
   var PAGES = __PAGES__;
   var WORDS = __WORDS__;
-  var THEME_KEY = __THEME_KEY__;
 
   // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
   // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
@@ -778,19 +813,6 @@ _SCRIPT = r"""
 
   if (!IS_MAIN) return;
 
-  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
-  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
-  var html = document.documentElement;
-  function saveTheme() {
-    try {
-      var t = html.getAttribute('data-theme');
-      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
-      else localStorage.removeItem(THEME_KEY);
-    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
-  }
-  saveTheme();
-  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
-
   // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
   function parse() {
     var h = location.hash ? location.hash.slice(1) : '';
@@ -819,6 +841,8 @@ _SCRIPT = r"""
     var box = document.getElementById('site-deep');
     var list = document.getElementById('site-pages');
     if (!list) return;
+    var disclosure = list.querySelector('details.index-fold');
+    if (disclosure) disclosure.open = true;
     if (!box) {
       box = document.createElement('p');
       box.id = 'site-deep';
@@ -854,7 +878,7 @@ _SCRIPT = r"""
 
 
 def script(key: str, pages: dict, joined: set) -> str:
-    """The inline script for every page (joining, page list); on the main page also theme saving and deep links.
+    """The inline script for every page (joining, page list); on the main page also deep links.
     A page in the site (and a deck viewer, key "decks/<id>") also gets the starter of the hover previews; a page
     outside the site (the guide) does not."""
     pages = seen_from(key, pages)
@@ -869,7 +893,6 @@ def script(key: str, pages: dict, joined: set) -> str:
             .replace("__JOINED__", json.dumps(sorted(joined)))
             .replace("__PAGES__", json.dumps(table, ensure_ascii=False))
             .replace("__WORDS__", json.dumps(words, ensure_ascii=False))
-            .replace("__THEME_KEY__", json.dumps(THEME_KEY))
             .replace("__MAIN_KEY__", json.dumps(main)))
     known = by_key(pages)
     deck = key[len("decks/"):] if key.startswith("decks/") else None

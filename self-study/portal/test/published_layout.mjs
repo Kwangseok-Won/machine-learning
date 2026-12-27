@@ -114,8 +114,73 @@ async function checkScroll(host, expected) {
   assert.equal(moved, expected, String(host))
 }
 
+const picker = page.locator("#site-nav select[name=theme]")
+async function checkIndex() {
+  const sections = [
+    "site-pages",
+    "slides",
+    "days",
+    "decks",
+    "chapters",
+    "lab",
+    "more",
+    "sources",
+  ]
+  const openSections = () =>
+    page
+      .locator("details.index-fold[open]")
+      .evaluateAll((folds) => folds.map((fold) => fold.closest("[id]").id))
+  for (const id of sections) {
+    assert.ok(
+      await page
+        .locator("#" + id + " details.index-fold > summary")
+        .isVisible(),
+      id
+    )
+  }
+  assert.deepEqual(await openSections(), [])
+  for (let n = 1; n <= 20; n++) {
+    const key = n === 3 ? "day2" : "ch" + n
+    assert.ok(
+      await page
+        .locator('.study-sets a[href="' + key + '/index.html"]')
+        .isVisible(),
+      key
+    )
+  }
+  await page.locator("#slides .index-fold > summary").press("Enter")
+  assert.ok(await page.locator("#sq").isVisible())
+  await page.locator("#q").fill("URDF")
+  const matches = await openSections()
+  assert.ok(matches.includes("days") && matches.includes("decks"))
+  await page.locator("#q").press("Escape")
+  assert.deepEqual(await openSections(), ["slides"])
+  await page.locator('.bar a[href="#decks"]').click()
+  await page.locator("#deck-basics1").waitFor()
+  assert.deepEqual(await openSections(), ["slides", "decks"])
+
+  const background = (color) =>
+    page.waitForFunction(
+      (value) => getComputedStyle(document.body).backgroundColor === value,
+      color
+    )
+  assert.equal(await picker.inputValue(), "system")
+  await page.emulateMedia({ colorScheme: "dark" })
+  await background("rgb(14, 21, 26)")
+  await picker.selectOption("light")
+  await background("rgb(238, 242, 244)")
+  await page.emulateMedia({ colorScheme: "light" })
+  await picker.selectOption("dark")
+  await background("rgb(14, 21, 26)")
+  await picker.selectOption("black")
+  await background("rgb(0, 0, 0)")
+  await picker.selectOption("catppuccin")
+  await background("rgb(30, 30, 46)")
+}
+
 try {
   await visit("")
+  await checkIndex()
   const sessions = page.locator("table.sessions").first()
   await show(sessions)
   await sessions
@@ -148,6 +213,13 @@ try {
   await page.setViewportSize({ width: 320, height: 760 })
 
   await visit("ch17/index.html")
+  assert.equal(await picker.inputValue(), "catppuccin")
+  await picker.selectOption("system")
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("robot-site-theme")),
+    null
+  )
+  console.log("Index accordions, search, links and five themes OK")
   await page
     .locator(".rm .tbl.stacked .tbl-label")
     .first()

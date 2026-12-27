@@ -13,6 +13,7 @@ import {
 import { dataLabs, labLink } from "../lib/data_labs"
 import { readLink, type Lesson } from "../lib/model"
 import { SaveAlert, Star, useStudy, type Study } from "./study"
+import { useTheme } from "./theme"
 import { Tooltip } from "./tooltip"
 
 function Notes({
@@ -82,6 +83,7 @@ export function Reader({
   lessons: Lesson[]
 }) {
   const study = useStudy()
+  const { dark, palette } = useTheme()
   const [item, setItem] = useState(() =>
     lessons.find((p) => p.key === initialKey)!
   )
@@ -227,7 +229,7 @@ export function Reader({
     }
   }, [source, lessons, ready, update, drafts])
   return (
-    <main className="reader">
+    <main className={dark ? "reader dark" : "reader"} data-palette={palette}>
       <header className="reader-head">
         <Tooltip label="학습 홈으로">
           <a className="icon" href="/" aria-label="학습 홈으로">
