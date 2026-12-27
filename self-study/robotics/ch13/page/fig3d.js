@@ -581,13 +581,13 @@ const TAB = { blue: '#1f77b4', orange: '#ff7f0e', green: '#2ca02c', red: '#d6272
 const POSE_COLOR = { 가: TAB.blue, 나: TAB.green, 다: TAB.red, 라: TAB.purple };
 const SEAM_Q1 = '#8c5a2b';
 const SEAM_Q2 = '#00897b';
-const CS_FREE = '#eef2f5';  // the joint-space surface keeps the colours of the plane figure in both themes
+const CS_FREE = '#eef2f5';  // the joint-space surface keeps the colours of the plane figure in every theme
 const CS_BLOCKED = '#6c757d';
 const PAL = {
-  light: { bg: '#f4f7f9', ink: '#14202a', muted: '#4b5a66', grid: '#9aa7b0', free: '#e3eaef', blocked: '#8f99a1',
+  light: { bg: '#eef2f4', ink: '#14202a', muted: '#4b5a66', grid: '#778591', free: '#e3eaef', blocked: '#8f99a1',
     wall: '#6b6b6b', table: '#c9a57f', base: '#4d4d4d', ghost: '#7f8e9b', plane: '#ffffff', planeOpacity: 0.5,
     sky: '#ffffff', ground: '#8a96a0', paleMix: 0.6, path: '#ffffff', gold: '#f2c200' },
-  dark: { bg: '#11181e', ink: '#e5ecf0', muted: '#a2b1bb', grid: '#5a6873', free: '#2c3842', blocked: '#8d99a3',
+  dark: { bg: '#0e151a', ink: '#e5ecf0', muted: '#a2b1bb', grid: '#758493', free: '#2c3842', blocked: '#8d99a3',
     wall: '#9a9a9a', table: '#7d6449', base: '#b0b0b0', ghost: '#b4c0cb', plane: '#ffffff', planeOpacity: 0.3,
     sky: '#ffffff', ground: '#3a4650', paleMix: 0.5, path: '#ffffff', gold: '#f2c200' },
 };
@@ -626,10 +626,12 @@ function makeStore(read, hook) {
 
 const themeStore = makeStore(() => {
   const t = document.documentElement.getAttribute('data-theme');  // the site's own choice wins
+  const palette = document.documentElement.getAttribute('data-palette');
+  if (t === 'dark' && (palette === 'black' || palette === 'catppuccin')) return palette;
   if (t === 'dark' || t === 'light') return t;
   return darkQuery.matches ? 'dark' : 'light';
 }, (update) => {
-  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   darkQuery.addEventListener('change', update);
 });
 const motionStore = makeStore(() => motionQuery.matches, (update) => motionQuery.addEventListener('change', update));
@@ -637,14 +639,17 @@ const motionStore = makeStore(() => motionQuery.matches, (update) => motionQuery
 // ---------------------------------------------------------------- styles
 
 const CSS = `
-:where(.fig3d){--f3-bg:#f4f7f9;--f3-panel:#ffffff;--f3-ink:#14202a;--f3-muted:#4b5a66;--f3-rule:#c9d3d9;
+:where(.fig3d){--f3-bg:#eef2f4;--f3-panel:#ffffff;--f3-ink:#14202a;--f3-muted:#4b5a66;--f3-rule:#c9d3d9;
   --f3-accent:#0f6b8c;--f3-accent-soft:#dceef4;--f3-label:rgba(255,255,255,.88);--f3-hit:#b3261e;--f3-safe:#1f6fb0}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :where(.fig3d){--f3-bg:#11181e;--f3-panel:#162028;
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :where(.fig3d){--f3-bg:#0e151a;--f3-panel:#162028;
   --f3-ink:#e5ecf0;--f3-muted:#a2b1bb;--f3-rule:#33424d;--f3-accent:#5cc2e0;--f3-accent-soft:#113745;
-  --f3-label:rgba(17,24,30,.86);--f3-hit:#ff8a80;--f3-safe:#8cc8f0}}
-:root[data-theme="dark"] :where(.fig3d){--f3-bg:#11181e;--f3-panel:#162028;--f3-ink:#e5ecf0;--f3-muted:#a2b1bb;
-  --f3-rule:#33424d;--f3-accent:#5cc2e0;--f3-accent-soft:#113745;--f3-label:rgba(17,24,30,.86);--f3-hit:#ff8a80;
+  --f3-label:rgba(14,21,26,.9);--f3-hit:#ff8a80;--f3-safe:#8cc8f0}}
+:root[data-theme="dark"] :where(.fig3d){--f3-bg:#0e151a;--f3-panel:#162028;--f3-ink:#e5ecf0;--f3-muted:#a2b1bb;
+  --f3-rule:#33424d;--f3-accent:#5cc2e0;--f3-accent-soft:#113745;--f3-label:rgba(14,21,26,.9);--f3-hit:#ff8a80;
   --f3-safe:#8cc8f0}
+:root[data-theme="dark"][data-palette] :where(.fig3d){
+  --f3-bg:var(--paper);--f3-panel:var(--sheet);--f3-ink:var(--ink);--f3-muted:var(--ink-2);--f3-rule:var(--rule);
+  --f3-accent:var(--accent);--f3-accent-soft:var(--accent-soft);--f3-label:color-mix(in srgb,var(--paper) 90%,transparent)}
 :where(.fig3d){display:block;min-width:0;color:var(--f3-ink)}
 :where(.fig3d) .fig3d-fallback{margin:0;padding:12px 14px;border:1px dashed var(--f3-rule);border-radius:8px;
   color:var(--f3-muted);font-size:14px;line-height:1.6}
@@ -657,7 +662,7 @@ const CSS = `
 :where(.fig3d) .fig3d-label{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:12px;
   line-height:1.35;padding:0 5px;border-radius:4px;background:var(--f3-label);color:var(--f3-ink)}
 :where(.fig3d) .fig3d-label.is-strong{font-weight:600;border-bottom:2px solid currentColor}
-:where(.fig3d) .fig3d-label.is-tick{font-size:11px;color:var(--f3-muted);background:none;padding:0;
+:where(.fig3d) .fig3d-label.is-tick{font-size:11px;color:var(--f3-muted);padding:0;
   text-shadow:0 0 3px var(--f3-bg),0 0 2px var(--f3-bg),0 0 1px var(--f3-bg)}
 :where(.fig3d) .fig3d-label.is-num{font-size:11px;padding:0 3px;font-variant-numeric:tabular-nums}
 :where(.fig3d) .fig3d-label.is-probe{font-size:11px;border:1px solid var(--f3-ink)}
@@ -803,6 +808,18 @@ function start() {
 function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   const h = React.createElement;
   const { useState, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useId } = React;
+
+  // The standalone demo supplies light and dark. The site also supplies two dark palettes through CSS.
+  function usePalette(theme) {
+    return useMemo(() => {
+      if (theme === 'light' || theme === 'dark') return PAL[theme];
+      const css = getComputedStyle(document.documentElement);
+      const token = (name) => css.getPropertyValue(name).trim();
+      return { ...PAL.dark, bg: token('--paper'), ink: token('--ink'), muted: token('--ink-2'),
+        grid: token('--ink-2'), free: token('--sheet') };
+    }, [theme]);
+  }
+
   const { Canvas, useFrame, useThree } = Fiber;
   const UP = new THREE.Vector3(0, 1, 0);
   const ANCHOR = { above: 'translate(-50%, calc(-100% - 7px))', below: 'translate(-50%, 7px)',
@@ -1022,7 +1039,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   // a sentence added to the help line under the canvas.
   function Stage({ entry, data, theme, reduced, visible, camera, target, dist, labels = [], children, controls,
     below, frameloop = 'demand', ctlRef: outerCtl, onReset, help }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const stageRef = useRef(null);
     const layerRef = useRef(null);
     const innerCtl = useRef(null);
@@ -1286,7 +1303,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   }
 
   function CspaceView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const n = data.grid.n;
     const blocked = useMemo(() => bitsOf(data.grid.bits, n * n), [data]);
@@ -1378,7 +1395,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
         : [tick('t2m', -90, -180, `${s2} ${fmtDeg(-180)}`), tick('t2e', -90, 180, `${s2} ${fmtDeg(180)}`)]),
       ...data.poses.map((p, i) => ({
         id: `pose${p.name}`, text: p.name === '가' ? L.start : p.name === '나' ? L.goal : p.name,
-        pos: ov.poses[i], normal: nrm(p.q[0], p.q[1]), cls: 'is-strong', color: theme === 'dark' ? undefined : POSE_COLOR[p.name],
+        pos: ov.poses[i], normal: nrm(p.q[0], p.q[1]), cls: 'is-strong', color: theme !== 'light' ? undefined : POSE_COLOR[p.name],
       })),
       ...(onPose ? [] : [{ id: 'probe', text: `${fmtDeg(probe[0])}, ${fmtDeg(probe[1])}`, pos: probePos,
         normal: nrm(probe[0], probe[1]), cls: 'is-probe', anchor: 'below' }]),
@@ -1476,7 +1493,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   // ---------------------------------------------------------------- 17th session: BFS steps as columns
 
   function BfsView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const { rows, cols, start, goal } = data;
     const [hole, setHoleState] = useState(false);
@@ -1540,7 +1557,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       const sq = [[x - 0.47, hh + 0.01, z - 0.47], [x + 0.47, hh + 0.01, z - 0.47], [x + 0.47, hh + 0.01, z + 0.47],
         [x - 0.47, hh + 0.01, z + 0.47], [x - 0.47, hh + 0.01, z - 0.47]];
       scene.push(h(PolyTube, { key: `frame${id}`, points: sq, radius: 0.035, color }));
-      labels.push({ id: `lab${id}`, text, pos: [x, hh + 0.05, z], cls: 'is-strong', color: theme === 'dark' ? undefined : color });
+      labels.push({ id: `lab${id}`, text, pos: [x, hh + 0.05, z], cls: 'is-strong', color: theme !== 'light' ? undefined : color });
     }
     labels.push({ id: 'wall', text: L.wall, pos: [X(4), 0.9, Z(1)], cls: 'is-tick', anchor: 'above' });
     const controls = [
@@ -1569,7 +1586,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   // ---------------------------------------------------------------- 18th session: potential U(x, y) as a height
 
   function PotentialView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const G = data.grid;
     const E = data.explore || null;
@@ -1667,7 +1684,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       { id: 'start', text: `${startText} U ${num(startU)}`, pos: startP, cls: 'is-strong', anchor: 'above' },
       { id: 'goal', text: `${L.goal} U 0`, pos: goalP, cls: 'is-strong', anchor: 'above' },
       ...(end.kind === 'goal' ? [] : [{ id: 'stop', text: end.kind === 'stuck' ? `${L.stop} U ${fmtFix(end.U, 3)}` : '60초 뒤 (아직 움직임)',
-        pos: endP, cls: 'is-strong', anchor: 'below', color: theme === 'dark' ? undefined : end.kind === 'stuck' ? TAB.red : TAB.orange }]),
+        pos: endP, cls: 'is-strong', anchor: 'below', color: theme !== 'light' ? undefined : end.kind === 'stuck' ? TAB.red : TAB.orange }]),
       ...(isClass && isClassStart ? [{ id: 'clip', text: `벽 언덕을 U ${cap}에서 자른 곳`, pos: at3(clipPt[0], clipPt[1], 0), anchor: 'above' }] : []),
     ];
     const pickStart = (pt) => {
@@ -1735,7 +1752,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   // ---------------------------------------------------------------- 18th session: distance field (navfn) as a height
 
   function NavfnView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const G = data.grid;
     const zs = 0.3;
@@ -1874,7 +1891,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   // ---------------------------------------------------------------- 16th session: inflation distance d(p) as a height
 
   function InflateView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const G = data.grid;
     const zs = 1.5;
@@ -1908,7 +1925,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const labels = [
       ...frame.labels,
       ...pts.map((p) => ({ id: p.name, text: `${L[p.name]}: d ${fmtFix(p.d, 3)}m`, pos: p.pos, cls: 'is-strong',
-        anchor: p.name === 'gap' ? 'below' : 'above', color: theme === 'dark' ? undefined : p.color })),
+        anchor: p.name === 'gap' ? 'below' : 'above', color: theme !== 'light' ? undefined : p.color })),
       { id: 'plane', text: `r = ${r.toFixed(2)}m`, pos: [X(xr[1]), r * zs, Z(yr[1])], cls: 'is-tick', anchor: 'right' },
     ];
     const scene = [
@@ -1988,7 +2005,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   const LINE_SECONDS = 4;  // the straight line is played as if it took 4 s at speed 1
 
   function Arm3View({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const A = data.arm;
     const runs = ARM3_RUNS.filter((k) => data.runs[k]);
@@ -2075,7 +2092,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       { id: 'start', text: L.start, pos: startTip, cls: 'is-strong', anchor: 'below' },
       { id: 'goal', text: L.goal, pos: goalTip, cls: 'is-strong', anchor: 'above' },
       ...(contact ? [{ id: 'hit', text: L.contact, pos: T(data.pillars[near].xy[0], data.pillars[near].xy[1], pz[0]),
-        cls: 'is-strong', anchor: 'below', color: theme === 'dark' ? undefined : TAB.red }] : []),  // at the foot: the goal label sits above
+        cls: 'is-strong', anchor: 'below', color: theme !== 'light' ? undefined : TAB.red }] : []),  // at the foot: the goal label sits above
     ];
     const scene = [
       h('mesh', { key: 'table', position: T(table.pos[0], table.pos[1], table.pos[2]) },
@@ -2292,8 +2309,8 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   const GOAL_TAG = [0.3, 1.3];  // the goal's leader line runs from U 0.3 (above the star) to its label at U 1.3
 
   function PotcutView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
-    const col = PC[theme];
+    const pal = usePalette(theme);
+    const col = PC[theme] || { ...PC.dark, curtain: pal.bg, frame: pal.muted, grid: pal.grid };
     const zs = PC.zs;
     const L = data.labels;
     const S = data.surface;
@@ -2879,7 +2896,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   const flatPlace = (lift) => ([a, b]) => [a * DEG, lift, -b * DEG];  // the unfolded square (fold 0)
 
   function SamplingView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const n = data.grid.n;
     const blocked = useMemo(() => bitsOf(data.grid.bits, n * n), [data]);
@@ -2992,9 +3009,9 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const labels = [
       ...jointTicks(fm, L, F.fold),
       { id: 'start', text: L.start, pos: startPos, normal: fm.normal(...data.start), cls: 'is-strong', anchor: 'below',
-        color: theme === 'dark' ? undefined : POSE_COLOR.가 },
+        color: theme !== 'light' ? undefined : POSE_COLOR.가 },
       { id: 'goal', text: L.goal, pos: goalPos, normal: fm.normal(...data.goal), cls: 'is-strong',
-        color: theme === 'dark' ? undefined : POSE_COLOR.나 },
+        color: theme !== 'light' ? undefined : POSE_COLOR.나 },
       ...(cur ? [{ id: 'sample', text: cur.goal ? '표본 = 목표' : '표본', pos: fm.at(cur.sample[0], cur.sample[1], 0.1),
         normal: fm.normal(...cur.sample), cls: 'is-num', anchor: 'right' }] : []),
     ];
@@ -3130,7 +3147,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   }
 
   function SmoothView({ data, entry, theme, reduced, visible, initialMode = 'clear' }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const n = data.grid.n;
     const win = data.window;
@@ -3243,11 +3260,11 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const deep = splines[round][data.rounds[round].argmin];
     const labels = [
       ...ticks,
-      { id: 'start', text: L.start, pos: startPos, cls: 'is-strong', anchor: 'below', color: theme === 'dark' ? undefined : POSE_COLOR.가 },
-      { id: 'goal', text: L.goal, pos: goalPos, cls: 'is-strong', color: theme === 'dark' ? undefined : POSE_COLOR.나 },
+      { id: 'start', text: L.start, pos: startPos, cls: 'is-strong', anchor: 'below', color: theme !== 'light' ? undefined : POSE_COLOR.가 },
+      { id: 'goal', text: L.goal, pos: goalPos, cls: 'is-strong', color: theme !== 'light' ? undefined : POSE_COLOR.나 },
       ...(shown.spline && mode === 'clear' ? [{ id: 'deep', text: `여유 ${fmtFix(data.rounds[round].min_clearance_mm, 1)}mm`,
         pos: height ? place(deep) : fm.at(deep[0], deep[1], 0.08), cls: 'is-num', anchor: 'left',
-        color: theme === 'dark' ? undefined : TAB.purple }] : []),
+        color: theme !== 'light' ? undefined : TAB.purple }] : []),
     ];
     const scene = [
       height ? h('group', { key: 'h' },
@@ -3353,7 +3370,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     '#7f7f7f', '#393b79'];
 
   function ArmpotView({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const C = data.constants;
     const n = data.grid.n;
@@ -3444,9 +3461,9 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       { id: 'goal', text: L.goal, pos: place(data.goal[0], data.goal[1], 0.16), normal: F.fm.normal(data.goal[0], data.goal[1]), cls: 'is-strong', anchor: 'above' },
       ...(kind === 'stuck' || kind === 'moving' ? [{ id: 'stop', text: `${L.stop} (${fmtFix(qEnd[0], 1)}°, ${fmtFix(qEnd[1], 1)}°)`,
         pos: place(qEnd[0], qEnd[1], 0.14), normal: F.fm.normal(qEnd[0], qEnd[1]), cls: 'is-strong', anchor: 'below',
-        color: theme === 'dark' ? undefined : TAB.red }] : []),
+        color: theme !== 'light' ? undefined : TAB.red }] : []),
       ...(kind === 'rest' ? [{ id: 'rest', text: L.rest, pos: place(rest[0], rest[1], 0.14), normal: F.fm.normal(rest[0], rest[1]),
-        cls: 'is-strong', anchor: 'below', color: theme === 'dark' ? undefined : TAB.green }] : []),
+        cls: 'is-strong', anchor: 'below', color: theme !== 'light' ? undefined : TAB.green }] : []),
     ];
     const scene = [
       h('mesh', { key: 'surf', geometry: geom, onClick: (e) => { if (!(e.delta > 6) && e.face) pick(e.face.a); } },
@@ -3578,7 +3595,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
   }
 
   function Cspace3View({ data, entry, theme, reduced, visible }) {
-    const pal = PAL[theme];
+    const pal = usePalette(theme);
     const L = data.labels;
     const G = data.grid;
     const A = data.arm;
@@ -3622,7 +3639,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
       const spos = [];
       const scol = [];
       const blob = pal.blocked;
-      const dark = C3[theme].slice;
+      const dark = theme === 'light' ? C3.light.slice : C3.dark.slice;
       for (const [i, j, k] of surface) {
         if (cut && k >= sliceK) continue;
         if (k === sliceK) continue;

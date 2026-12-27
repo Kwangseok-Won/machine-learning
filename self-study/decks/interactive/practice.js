@@ -1,3 +1,4 @@
+import "../../site/ui/plot_images"
 import { slideContext } from "./slide_context"
 import { robotSlideContext } from "./robot_slide_context"
 import { examContext } from "./exam_context"
@@ -113,6 +114,14 @@ function start(task, report) {
               "예상한 예외가 발생했습니다. " +
               result.error +
               "의 원인을 아래에서 확인하세요."
+          // Keep images, heat maps and explicitly styled plots as drawn.
+          result.plot =
+            /\b(plot\w*|barh?|hist|scatter|stem|step|errorbar|boxplot)\s*\(/.test(
+              task.code
+            ) &&
+            !/\b(imshow|matshow|pcolor\w*|contourf|heatmap|imread|facecolor|set_facecolor|style|rcParams|transparent)\b/.test(
+              task.code
+            )
           end(message, result)
           break
         }
@@ -267,6 +276,8 @@ export function addPractice(source, tools, value, reset, button, context) {
       img.alt =
         "Python 실행으로 만든 그림 " +
         (output.querySelectorAll("img").length + 1)
+      if (data.plot && atob(uri.slice(0, 256)).includes("Matplotlib"))
+        img.setAttribute("data-study-plot", "")
       img.src = "data:image/png;base64," + uri
       output.append(img)
     }

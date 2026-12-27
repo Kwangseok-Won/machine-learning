@@ -107,12 +107,12 @@ export function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Calls back when the theme changes: the system setting, or a data-theme or class switch on <html>. */
+/** Calls back when the theme changes: the system setting, or a theme, palette or class switch on <html>. */
 export function onThemeChange(callback) {
   if (typeof matchMedia === 'function') matchMedia('(prefers-color-scheme: dark)').addEventListener('change', callback);
   new MutationObserver(callback).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme', 'class'],
+    attributeFilter: ['data-theme', 'data-palette', 'class'],
   });
 }
 
@@ -361,7 +361,7 @@ const CSS = `
 .ch13w svg.plot text.lbl{font:12px var(--body)}
 .ch13w svg.plot text.axl{font:11.5px var(--body);fill:var(--ink-2)}
 .ch13w svg .gridl line,.ch13w svg .gridl-l{stroke:var(--grid);stroke-width:1}
-.ch13w svg rect.frame{fill:none;stroke:var(--rule)}
+.ch13w svg rect.frame{fill:none;stroke:var(--ink-2)}
 .ch13w svg .wall{fill:var(--ink-2)}
 .ch13w svg .band{fill:var(--accent-soft)}
 .ch13w svg .startpt,.ch13w svg .goalpt{fill:var(--ink)}

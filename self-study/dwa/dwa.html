@@ -191,7 +191,7 @@ details.code .snip{margin:0 12px 12px}
 .fig text.num{font-family:var(--mono);font-size:12px}
 .fig text.strong{font-weight:700}
 .fig text.big{font-size:14px;font-weight:700}
-.fig .axis{stroke:var(--ghost);stroke-width:1;fill:none}
+.fig .axis{stroke:var(--ink-2);stroke-width:1;fill:none}
 .fig .gridline{stroke:var(--grid);stroke-width:1;fill:none}
 .fig .range{fill:var(--range-fill);stroke:var(--range-line);stroke-width:1.5}
 .fig .range-edge{stroke:var(--range-line);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
@@ -311,7 +311,7 @@ footer ol{padding-left:20px}
 .fig3d .fig3d-label{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:12px;line-height:1.35;
   padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--paper) 86%,transparent);color:var(--ink)}
 .fig3d .fig3d-label.is-strong{font-weight:600;border-bottom:2px solid currentColor}
-.fig3d .fig3d-label.is-tick{color:var(--ink-2);background:none;padding:0;
+.fig3d .fig3d-label.is-tick{color:var(--ink-2);padding:0;
   text-shadow:0 0 3px var(--paper),0 0 2px var(--paper),0 0 1px var(--paper)}
 .fig3d .fig3d-buttons{position:absolute;top:8px;right:8px;display:flex;gap:6px}
 .fig3d .fig3d-help{margin:6px 0 0;font-size:var(--t-xs);line-height:1.5;color:var(--ink-2);max-width:none}
@@ -1985,7 +1985,7 @@ Saved: dwa_vs_pp.png</code></pre>
     const redrawAll = () => { for (const redraw of SURFACES) redraw(); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { redrawAll(); fitScrollers(); });
     if (darkQ && darkQ.addEventListener) darkQ.addEventListener('change', redrawAll);
-    if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
     let tries = 0;
     const waitMath = () => {
       if (window.MathJax && MathJax.startup && MathJax.startup.promise) { MathJax.startup.promise.then(fitMath); window.addEventListener('resize', fitMath); }
@@ -2006,7 +2006,7 @@ Saved: dwa_vs_pp.png</code></pre>
 // It follows the kit of ../fig3d/fig3d.js: the libraries come through the page's import map (the kit's pinned
 // versions: React 19.3.1, @react-three/fiber 9.8.2, three 0.182.0) and load only when the view comes near the
 // screen; without WebGL, or when the libraries do not arrive, the fallback paragraph stays. The view pauses while
-// it is off screen, follows the light and dark themes, and moves the camera at once when motion is reduced.
+// it is off screen, follows the page theme, and moves the camera at once when motion is reduced.
 // The numbers come from page.js (window.__dwa.score), which computes them with its port of the class function.
 
 const TEST = Boolean(window.__FIG3D_TEST__);
@@ -2033,23 +2033,29 @@ function makeStore(read, hook) {
 }
 const themeStore = makeStore(() => {
   const t = document.documentElement.getAttribute('data-theme');  // the site's own choice wins
+  const palette = document.documentElement.getAttribute('data-palette');
+  if (t === 'dark' && (palette === 'black' || palette === 'catppuccin')) return palette;
   if (t === 'dark' || t === 'light') return t;
   return darkQuery.matches ? 'dark' : 'light';
 }, (update) => {
-  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   darkQuery.addEventListener('change', update);
 });
 const motionStore = makeStore(() => motionQuery.matches, (update) => motionQuery.addEventListener('change', update));
 
 // the page's colours (style.css): the score ramp of the plane figure and the status colours
 const BLUE = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
-const PAL = {
-  light: { bg: '#eef2f4', plate: '#dce4e8', fast: '#9a7000', hit: '#c2185b', pick: '#2563c9', sel: '#0f6b8c', sky: '#ffffff', ground: '#8a96a0' },
-  dark: { bg: '#0e151a', plate: '#22313a', fast: '#b8891a', hit: '#e0558a', pick: '#5a8ff0', sel: '#5cc2e0', sky: '#ffffff', ground: '#3a4650' },
-};
+function palette(theme) {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name) => css.getPropertyValue(name).trim();
+  return {
+    bg: token('--paper'), plate: token('--grid'), fast: token('--fast'), hit: token('--hit'),
+    pick: token('--pick'), sel: token('--accent'), sky: '#ffffff', ground: theme === 'light' ? '#8a96a0' : '#3a4650',
+  };
+}
 const hexRgb = (hx) => [1, 3, 5].map((i) => parseInt(hx.slice(i, i + 2), 16));
 function heat(t, theme) {
-  const ramp = theme === 'dark' ? BLUE.slice().reverse() : BLUE;
+  const ramp = theme !== 'light' ? BLUE.slice().reverse() : BLUE;
   const x = clamp(t, 0, 1) * (ramp.length - 1), i = Math.min(Math.floor(x), ramp.length - 2), f = x - i;
   const a = hexRgb(ramp[i]), b = hexRgb(ramp[i + 1]);
   return `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * f)).join(',')})`;
@@ -2228,7 +2234,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
 
   function ScoreView({ store, entry, theme, reduced, visible }) {
     const snap = useSyncExternalStore(store.subscribe, store.get);
-    const pal = PAL[theme];
+    const pal = useMemo(() => palette(theme), [theme]);
     const stageRef = useRef(null), layerRef = useRef(null), ctlRef = useRef(null), tweenRef = useRef(null);
     const [focused, setFocused] = useState(false);
     const [top, setTop] = useState(false);

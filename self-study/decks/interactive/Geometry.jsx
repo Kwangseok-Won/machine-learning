@@ -5,36 +5,90 @@ import { DoubleSide, Quaternion, SRGBColorSpace, Vector3 } from "three"
 // unless the slide specifies otherwise. Scale the outer group to fit the camera.
 const origin = [0, 0, 0]
 const cylinderAxis = new Vector3(0, 1, 0)
-export const red = "#d53a40",
-  green = "#008a56",
-  blue = "#2067d6"
-export const teal = "#008994",
-  amber = "#ef8422"
 
-// Colours that follow the page theme. The viewer calls applyTheme() before it renders,
-// and the scenes read these live bindings each time they build a model.
+// The slide figures use the same background and text for canvas labels and
+// scene geometry. Keep the x, y and z conventions in every palette.
 const palettes = {
   light: {
     paper: "#f1f6fa",
     ink: "#263e58",
-    gridMajor: "#97adbe",
-    gridMinor: "#cedce6",
-    muted: "#b5c7d5",
+    gridMajor: "#71899d",
+    gridMinor: "#b6c9d7",
+    muted: "#748897",
     ground: "#b4c6d8",
+    red: "#c93042",
+    green: "#008050",
+    blue: "#2067d6",
+    teal: "#007e88",
+    amber: "#bf5800",
   },
   dark: {
     paper: "#11181e",
     ink: "#d5e1ea",
-    gridMajor: "#5a6873",
-    gridMinor: "#2c3842",
-    muted: "#5d7385",
+    gridMajor: "#607b8d",
+    gridMinor: "#394955",
+    muted: "#6f8698",
     ground: "#3a4650",
+    red: "#ff7880",
+    green: "#57d690",
+    blue: "#70adff",
+    teal: "#43cfdf",
+    amber: "#ffad58",
+  },
+  black: {
+    paper: "#000000",
+    ink: "#f5f5f5",
+    gridMajor: "#737d87",
+    gridMinor: "#353a40",
+    muted: "#87929e",
+    ground: "#393939",
+    red: "#ff6b70",
+    green: "#50e690",
+    blue: "#70bbff",
+    teal: "#45e3ed",
+    amber: "#ffb152",
+  },
+  catppuccin: {
+    paper: "#1e1e2e",
+    ink: "#cdd6f4",
+    gridMajor: "#7f849c",
+    gridMinor: "#45475a",
+    muted: "#9399b2",
+    ground: "#45475a",
+    red: "#f38ba8",
+    green: "#a6e3a1",
+    blue: "#89b4fa",
+    teal: "#94e2d5",
+    amber: "#fab387",
   },
 }
-export let { paper, ink, gridMajor, gridMinor, muted, ground } = palettes.light
+export let {
+  paper,
+  ink,
+  gridMajor,
+  gridMinor,
+  muted,
+  ground,
+  red,
+  green,
+  blue,
+  teal,
+  amber,
+} = palettes.light
 export function applyTheme(name) {
-  ;({ paper, ink, gridMajor, gridMinor, muted, ground } =
-    palettes[name] ?? palettes.light)
+  ;({
+    paper,
+    ink,
+    gridMajor,
+    gridMinor,
+    muted,
+    ground,
+    red,
+    green,
+    blue,
+    teal,
+    amber,
+  } = palettes[name] ?? palettes.light)
 }
 
 export function field(key, label, min, max, step, initial, unit = "") {
@@ -93,6 +147,7 @@ export function Rod({
   radius,
   color,
   cone = false,
+  guide = false,
   opacity = 1,
 }) {
   const start = new Vector3(...from)
@@ -107,16 +162,21 @@ export function Rod({
   return (
     <mesh position={center} quaternion={orientation}>
       <cylinderGeometry args={[cone ? 0 : radius, radius, length, 28]} />
-      <meshStandardMaterial
-        color={color}
-        transparent={opacity < 1}
-        opacity={opacity}
-        depthWrite={opacity === 1}
-      />
+      {guide ? (
+        <meshBasicMaterial color={color} toneMapped={false} />
+      ) : (
+        <meshStandardMaterial
+          color={color}
+          transparent={opacity < 1}
+          opacity={opacity}
+          depthWrite={opacity === 1}
+        />
+      )}
     </mesh>
   )
 }
 
+// Measurements must keep their contrast even when the camera faces away from a light.
 export function Arrow({ from = origin, to, color, radius = 0.02 }) {
   const delta = new Vector3(...to).sub(new Vector3(...from))
   const headLength = Math.min(radius * 7, delta.length() * 0.28)
@@ -125,17 +185,17 @@ export function Arrow({ from = origin, to, color, radius = 0.02 }) {
     .toArray()
   return (
     <>
-      <Rod from={from} to={neck} radius={radius} color={color} />
-      <Rod from={neck} to={to} radius={radius * 2.8} color={color} cone />
+      <Rod guide from={from} to={neck} radius={radius} color={color} />
+      <Rod guide from={neck} to={to} radius={radius * 2.8} color={color} cone />
     </>
   )
 }
 
-export function Ring({ position, radius, tube = 0.015, color }) {
+export function Ring({ position, radius, tube = 0.015, color = gridMajor }) {
   return (
     <mesh position={position}>
       <torusGeometry args={[radius, tube, 8, 96]} />
-      <meshStandardMaterial color={color} />
+      <meshBasicMaterial color={color} toneMapped={false} />
     </mesh>
   )
 }
@@ -147,7 +207,7 @@ export function Line({ points, color }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[vertices, 3]} />
       </bufferGeometry>
-      <lineBasicMaterial color={color} />
+      <lineBasicMaterial color={color} toneMapped={false} />
     </line>
   )
 }
@@ -156,6 +216,7 @@ export function Grid({ size = 4, divisions = 10, z = 0 }) {
   // The key rebuilds the helper when the theme changes its colours.
   return (
     <gridHelper
+      material-toneMapped={false}
       key={gridMajor}
       rotation-x={Math.PI / 2}
       position-z={z}

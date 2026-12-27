@@ -254,7 +254,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         text = doc["body"]
         report["document"] = True
     for before, after in page.get("site_replace", []):
-        # Words of a source that is kept as it is, but not on the site (the lab copy: the class server's address).
+        # Site-only substitutions, including the lab loader hook. Keep the classroom archive intact.
         if text.count(before) != 1:
             raise SystemExit(f"build_site.py: {key}: site_replace: {text.count(before)} times in the page: {before}")
         text = text.replace(before, after)
@@ -283,6 +283,10 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         # back each time, so the way back to the site stays.
         bar += nav.keep_bar_script()
         report["keeps_nav"] = True
+    for script_path in page.get("site_js", []):
+        # Run before the lab loader imports its plotting and scene modules.
+        extension = (SP / script_path).read_text(encoding="utf-8").strip()
+        bar += f"\n<script>\n{extension}\n</script>\n"
     if page.get("site_note"):
         bar += nav.note_html(page["site_note"])
         report["site_note"] = True

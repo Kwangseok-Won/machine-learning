@@ -202,7 +202,20 @@ async function checkReadingPreferences() {
   await page.emulateMedia({ media: "print" })
   assert.equal(await filter(), "none")
   await page.emulateMedia({ media: "screen" })
+  const labState = () =>
+    page.evaluate(() => {
+      const { viewer, t, playing, values } = window.__app
+      return {
+        t,
+        playing,
+        values,
+        // OrbitControls converts to spherical coordinates on every frame.
+        camera: viewer.camera.position.toArray().map((v) => v.toFixed(8)),
+        hidden: [...document.querySelector("#plots canvas")._hidden],
+      }
+    })
   const checkBody = async (panelSelector, loaded = false) => {
+    const axes = new Map()
     await page.locator(panelSelector).first().waitFor()
     for (const [theme, scheme, background, card] of [
       ["system", "dark", "14, 21, 26", "22, 32, 40"],
@@ -226,8 +239,62 @@ async function checkReadingPreferences() {
       await checkSurface("body", background)
       await checkSurface(panelSelector, card)
       if (loaded) {
-        for (const target of ["pre#code", "pre#out"])
+        for (const target of ["pre#code", "pre#out", "#plots canvas"])
           await checkSurface(target, background)
+        const scene = await page.evaluate(() => {
+          const { viewer } = window.__app
+          const css = getComputedStyle(document.documentElement)
+          const token = (name) =>
+            css
+              .getPropertyValue("--snav-" + name)
+              .trim()
+              .slice(1)
+              .toLowerCase()
+          const helpers = (type) =>
+            viewer.scene.children.find((c) => c.type === type).geometry
+              .attributes.color
+          const label = viewer.extras.children.find((c) => c.isSprite).material
+            .map.image
+          const canvas = document.querySelector("#plots canvas")
+          const pixels = canvas
+            .getContext("2d")
+            .getImageData(0, 0, canvas.width, canvas.height).data
+          const hasColor = (name) => {
+            const rgb = parseInt(token(name), 16)
+            for (let i = 0; i < pixels.length; i += 4)
+              if (
+                pixels[i + 3] > 180 &&
+                ((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]) ===
+                  rgb
+              )
+                return true
+            return false
+          }
+          return {
+            paper: viewer.scene.background.getHexString() === token("soft"),
+            label: Array.from(
+              label.getContext("2d").getImageData(15, 64, 1, 1).data
+            )
+              .slice(0, 3)
+              .join(", "),
+            title: hasColor("ink"),
+            ticks: hasColor("muted"),
+            axes: [...helpers("AxesHelper").array],
+            grid: [...helpers("GridHelper").array.slice(0, 3)],
+          }
+        })
+        assert.deepEqual(
+          [scene.paper, scene.label, scene.title, scene.ticks],
+          [true, background, true, true]
+        )
+        if (axes.has(background)) assert.deepEqual(scene, axes.get(background))
+        else {
+          for (const previous of axes.values()) {
+            assert.notDeepEqual(previous.axes, scene.axes)
+            assert.notDeepEqual(previous.grid, scene.grid)
+          }
+          axes.set(background, scene)
+        }
       }
       assert.equal(await filter(), "brightness(0.55)")
     }
@@ -245,8 +312,28 @@ async function checkReadingPreferences() {
       .locator("html.cg-app pre#out")
       .filter({ hasText: "63.5" })
       .waitFor({ timeout: 180000 })
+    await page.waitForFunction(
+      () => document.querySelector("#plots canvas")?._legendBoxes?.length
+    )
+    await page.evaluate(() => {
+      if (window.__app.playing) document.getElementById("btnPlay").click()
+      const chart = document.querySelector("#plots canvas")
+      const { x, y } = chart._legendBoxes[0]
+      const box = chart.getBoundingClientRect()
+      chart.dispatchEvent(
+        new MouseEvent("click", {
+          clientX: box.left + x + 4,
+          clientY: box.top + y + 4,
+        })
+      )
+    })
+    const before = await labState()
+    assert.equal(before.hidden.length, 1)
     await checkBody(".panel", true)
-    console.log("Class archive, code and saved output follow the theme")
+    assert.deepEqual(await labState(), before)
+    console.log(
+      "Class archive, paused plots, 3D scene, code and saved output follow the theme"
+    )
   }
   await toggle.click()
   await reset.click()
@@ -332,6 +419,13 @@ try {
   await checkTables(".w8-tab", () =>
     changeValue(page.locator("#ch8-b-sigma"), page.locator(".w8-tab"))
   )
+  assert.match(
+    await page
+      .locator('img[src="img/gyro_hist.png"]')
+      .first()
+      .evaluate((img) => img.style.filter),
+    /#study-plot/
+  )
   await visit("ch9/index.html")
   await checkTables(".w9-tab", async () => {
     for (const mode of ["stereo", "marker"]) {
@@ -343,7 +437,18 @@ try {
     }
   })
 
+  assert.equal(
+    await page
+      .locator('img[src="img/hsv_masks.png"]')
+      .first()
+      .evaluate((img) => img.style.filter),
+    ""
+  )
   await visit("notebooks2/index.html")
+  assert.equal(
+    await page.locator('.cell.code .figs img[style*="study-plot"]').count(),
+    7
+  )
   const cars = page
     .locator(".tbl.df table")
     .filter({ hasText: "Extended Edition, Very Large" })

@@ -453,7 +453,7 @@ RAW_BLOCK = re.compile(r"<(script|style)\b[^>]*>.*?</\1\s*>", flags=re.DOTALL | 
 def check_documents(pages: dict) -> None:
     """Pages kept as their makers wrote them. A source that is a whole document (build_site.split_document) becomes
     one document again: one doctype, html, head and body, the source's head elements in the head, its body
-    attributes on the body, and every script and style of the source unchanged and in order. A page whose script
+    attributes on the body, and every script and style in order with just the declared substitutions. A page whose script
     replaces the body (pages.json "keeps_nav") carries the script that puts the bar back; a site note
     ("site_note") shows once under the bar. Other pages carry neither."""
     sample = ('<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="x">\n'
@@ -501,6 +501,12 @@ def check_documents(pages: dict) -> None:
         ok(bool(doc["head"]) and doc["head"] in head, f"{where}: the source's head elements are not in the head")
         ok(f"<body{doc['body_attrs']}>" in text, f"{where}: the body attributes of the source are lost")
         ok(doc["title"] in head, f"{where}: the source's title is not the page title")
+        for script_path in page.get("site_js", []):
+            extension = (SP / script_path).read_text(encoding="utf-8").strip()
+            ok(0 <= text.find(extension) < text.find("window.courseLabView(path, ns)"),
+               f"{where}: missing visualization hook before the lab's imports")
+        for before, after in page.get("site_replace", []):
+            source = source.replace(before, after)
         own = [m.group(0) for m in RAW_BLOCK.finditer(source)]
         at, in_order = 0, True
         for block in own:
