@@ -26,6 +26,9 @@ WORDS = {
     "nav_label": "로봇 수업 자습서 페이지",
     "here": "지금 페이지",
     "theme": "테마",
+    "brightness": "밝기",
+    "reset_brightness": "밝기 100%로 복원",
+    "reset": "기본값",
     "open": "페이지 목록 열기",
     "close": "페이지 목록 닫기",
     "prev": "이전",
@@ -67,7 +70,7 @@ CSS = """
   --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
-.snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+.snav,.snav *:not(:where(svg *)),.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
 /* These palettes reuse the dark scheme for diagrams, syntax and feedback.
    Their specificity beats the individual lesson styles loaded later. */
 :root[data-theme="dark"][data-palette="black"]{
@@ -100,10 +103,29 @@ CSS = """
 .snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+/* Applying the filter at the root keeps fixed controls anchored to the viewport. */
+@media screen{
+  :root{filter:var(--site-filter,none)}
+}
+.snav .snav-appearance{position:relative;display:flex;gap:8px;align-items:center;margin-inline-start:auto}
 .snav .snav-theme{display:inline-flex;align-items:center;gap:7px;color:var(--snav-muted);font:inherit;font-size:13px}
 .snav .snav-theme select{cursor:pointer;color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);
   border-radius:8px;font:inherit;padding:5px 8px;min-height:34px}
-.snav .snav-theme select:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px}
+.snav .snav-appearance :is(button,input,select):focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px}
+.snav .snav-appearance button{display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);border-radius:8px;
+  font:inherit;font-size:13px;font-weight:600;padding:4px 9px;min-height:34px}
+.snav .snav-appearance button:hover,.snav .snav-light-toggle[aria-expanded="true"]{
+  background:var(--snav-accent-soft);color:var(--snav-accent);border-color:var(--snav-accent)}
+.snav .snav-light-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.snav .snav-light-panel:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;
+  position:absolute;right:0;top:calc(100% + 6px);z-index:2;width:min(244px,100vw - 32px);padding:12px 14px;
+  color:var(--snav-ink);background:var(--snav-bg);box-shadow:var(--snav-shadow);border:1px solid var(--snav-rule);
+  border-radius:12px}
+.snav .snav-light-panel label{font-weight:600}
+.snav .snav-light-panel .snav-light-value{color:var(--snav-accent);font-variant-numeric:tabular-nums;font-weight:600}
+.snav .snav-light-panel input{grid-column:1/-1;width:100%;height:36px;margin:0;cursor:pointer;accent-color:var(--snav-accent)}
+.snav .snav-light-panel button{grid-area:1/2;min-height:36px}
 .snav .snav-k{font-size:12px;margin-right:6px}
 .snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
   background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
@@ -124,13 +146,15 @@ CSS = """
 @media(max-width:720px){
   .snav .snav-bar{gap:8px 12px}
   .snav .snav-here{order:1;flex-basis:8em;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
-  .snav .snav-theme{order:1}
+  .snav .snav-appearance{order:1}
+  .snav .snav-appearance button{min-height:40px}
   .snav .snav-theme select{min-height:40px;font-size:16px}
   .snav .snav-steps{order:2;flex:1 0 100%}
   .snav .snav-steps>*{flex:1;min-height:42px}
 }
 @media(max-width:480px){
-  .snav .snav-k{display:none}
+  .snav .snav-k,.snav .snav-theme span,.snav .snav-light-toggle span{display:none}
+  .snav .snav-light-toggle{min-width:40px}
   .snav .snav-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}
   .snav .snav-steps{grid-column:1/-1}
 }
@@ -412,10 +436,21 @@ def nav_html(key: str, pages: dict, joined: set, root: str, external: bool = Fal
         copies = "".join(public_copy_html(p) for p in pages["pages"])
         note = f'<p class="snav-note">{esc(WORDS["note"])}{copies}</p>'
     theme = "" if external else (
-        f'<label class="snav-theme">{esc(WORDS["theme"])}<select name="theme">'
+        '<div class="snav-appearance">'
+        f'<label class="snav-theme"><span>{esc(WORDS["theme"])}</span><select name="theme" aria-label="{esc(WORDS["theme"])}">'
         '<option value="system">System</option><option value="dark">Dark</option>'
         '<option value="black">Black</option><option value="catppuccin">Catppuccin</option>'
         '<option value="light">Light</option></select></label>'
+        '<button type="button" class="snav-light-toggle" aria-expanded="false" aria-controls="snav-light-panel" '
+        f'aria-label="{esc(WORDS["brightness"])}" title="{esc(WORDS["brightness"])}">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/>'
+        '<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>'
+        f'<span>{esc(WORDS["brightness"])}</span></button>'
+        '<div id="snav-light-panel" class="snav-light-panel" hidden>'
+        f'<label for="snav-light">{esc(WORDS["brightness"])} <span class="snav-light-value" aria-hidden="true">100%</span></label>'
+        '<input type="range" name="brightness" id="snav-light" min="50" max="125" step="5" value="100">'
+        f'<button type="button" class="snav-light-reset" aria-label="{esc(WORDS["reset_brightness"])}">'
+        f'{esc(WORDS["reset"])}</button></div></div>'
     )
     return (
         f'<nav class="snav" id="site-nav" aria-label="{esc(WORDS["nav_label"])}" data-site-root="{esc(root)}" '

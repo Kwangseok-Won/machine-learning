@@ -322,6 +322,8 @@ def check_outputs(pages: dict) -> None:
         head = text[: body_tag.start()] if body_tag else ""
         ok('<meta charset="utf-8">' in head and 'name="viewport"' in head, f"{rel}: charset or viewport meta missing")
         ok(nav.THEME_KEY in head, f"{rel}: theme passing missing in the head")
+        ok("robot-site-brightness" in head and text.count('name="brightness"') == 1,
+           f"{rel}: brightness setting or slider missing")
         ok(':root[data-theme="dark"]' in head and "prefers-color-scheme: dark" in head, f"{rel}: dark tokens")
         ok("background:#fff" in head, f"{rel}: explicit body background missing")
         ok(text.count('id="site-nav"') == 1, f"{rel}: nav missing")

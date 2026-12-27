@@ -26,6 +26,7 @@ import {
   Presentation,
   Rotate3d,
   RotateCcw,
+  Sun,
   X,
   type LucideIcon,
 } from "lucide-react"
@@ -433,7 +434,8 @@ export function Dashboard({
 }) {
   const study = useStudy()
   const [menu, setMenu] = useState(false)
-  const { theme, dark, palette, choose } = useTheme()
+  const { theme, dark, palette, choose, brightness, adjustBrightness } =
+    useTheme()
   const current =
     nav.find(([id]) => id === view && !id.startsWith("read/")) ?? nav[0]
   const chapters = lessons.filter((item) => item.chapter)
@@ -528,6 +530,48 @@ export function Dashboard({
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="icon brightness-toggle"
+            aria-label="밝기 조절"
+            title={`밝기 조절 · ${brightness}%`}
+            popoverTarget="brightness-panel"
+          >
+            <Sun size={21} aria-hidden="true" />
+          </button>
+          <div
+            id="brightness-panel"
+            popover="auto"
+            onToggle={(event) => {
+              if (event.newState === "open")
+                event.currentTarget
+                  .querySelector("input")
+                  ?.focus({ preventScroll: true })
+            }}
+          >
+            <div className="row">
+              <label htmlFor="brightness">화면 밝기</label>
+              <b>{brightness}%</b>
+              <button
+                type="button"
+                aria-label="밝기 100%로 복원"
+                onClick={() => adjustBrightness(100)}
+              >
+                기본값
+              </button>
+            </div>
+            <input
+              id="brightness"
+              name="brightness"
+              type="range"
+              min={50}
+              max={125}
+              step={5}
+              value={brightness}
+              aria-valuetext={`${brightness}%`}
+              onChange={(event) => adjustBrightness(event.target.valueAsNumber)}
+            />
+          </div>
         </header>
         <SaveAlert study={study} />
         {current[0] === "data" ? (
