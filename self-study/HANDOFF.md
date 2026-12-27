@@ -1300,6 +1300,7 @@
 
 - 실험실의 실시간 그래프와 3D 장면, 교안의 입체 그림, 13장과 DWA, 마찰 원뿔, 포털의 그래프에 다섯 테마를 적용했습니다. 설정을 바꿔도 보던 시점과 실습 값이 유지됩니다.
 - [실험실 사본](labcopy/README.md)은 원본 ZIP을 유지합니다. 저장된 그래프와 Pyodide에서 그린 일반적인 Matplotlib 그래프는 화면에서만 색을 조정합니다. 사진과 열 지도 등 색 자체가 데이터인 그림은 원래 색을 유지합니다.
+- 실험실에서 저장 그래프를 확대하면 사이트 메뉴 위에 확대 창이 표시됩니다. `labcopy/check_lightbox.mjs`에서 휴대폰과 데스크톱의 확대와 닫기 동작을 확인합니다.
 - `portal/test/published_layout.mjs`에서 정지한 그래프와 3D 장면, `decks/interactive/test/scene_themes.mjs`와 `fig3d/check/check_themes.js`에서 좌표축과 시점을 확인합니다.
 
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
