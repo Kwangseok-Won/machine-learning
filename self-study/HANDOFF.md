@@ -1303,6 +1303,12 @@
 - 실험실에서 저장 그래프를 확대하면 사이트 메뉴 위에 확대 창이 표시됩니다. `labcopy/check_lightbox.mjs`에서 휴대폰과 데스크톱의 확대와 닫기 동작을 확인합니다.
 - `portal/test/published_layout.mjs`에서 정지한 그래프와 3D 장면, `decks/interactive/test/scene_themes.mjs`와 `fig3d/check/check_themes.js`에서 좌표축과 시점을 확인합니다.
 
+## 코드 편집기와 터미널의 테마 (2026-12-27)
+
+- CodeMirror와 xterm.js에 다섯 테마를 적용했습니다. 문법 강조와 ANSI 색상, 줄 번호, 커서와 선택 영역을 함께 바꿉니다. System에서는 기기의 화면 설정을 따릅니다.
+- 터미널에서 긴 출력이 여러 줄로 보이면 첫 줄에만 원래 줄 번호를 붙입니다. 번호는 복사와 채점에 쓰는 출력에 들어가지 않습니다. 테마만 바꾸면 편집 중인 코드와 출력의 선택 영역, 스크롤 위치가 유지됩니다.
+- [편집기 빌드와 검사](decks/interactive/README.md)를 참고합니다. `portal/test/published_terminal.mjs`에서 다섯 테마, 한글과 ANSI 출력, 자동 완성과 긴 출력 표시를 점검합니다.
+
 ## 매주 화요일 자동 재개 (2026-12-08 시작)
 
 - 학습자의 말(2026-12-08 07:05쯤): "중단됐던 모든 작업을 매 주 화요일 3:01 AM에 자동 재개".
