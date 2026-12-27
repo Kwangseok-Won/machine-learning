@@ -167,12 +167,7 @@ function avoid({ step }) {
     text: step + "번째 주기 · " + results.join(" · "),
     model: (
       <Routes paths={avoidance} colors={[red, amber, blue]} step={step}>
-        <Ring
-          position={[1, 0.5, 0]}
-          radius={0.65}
-          tube={0.005}
-          color="#93a8b7"
-        />
+        <Ring position={[1, 0.5, 0]} radius={0.65} tube={0.005} />
         <Rod
           from={[1, 0.5, -0.04]}
           to={[1, 0.5, 0.48]}
@@ -275,7 +270,7 @@ function jointTypes({ angle, distance }) {
             <Rod to={[0.3, 0, 0]} radius={0.012} color={teal} />
             <Ball position={[0.3, 0, 0]} radius={0.018} color={red} />
           </group>
-          <Ring radius={0.3} tube={0.002} color="#86a1bd" />
+          <Ring radius={0.3} tube={0.002} />
         </group>
         <group position-x={0.45}>
           <Label position={[0, 0, 0.42]} text="직선 관절" height={0.13} />
@@ -537,12 +532,7 @@ function reach({ time }) {
         <group position={[0.35, 0.05, -0.03]}>
           <Grid size={1.2} divisions={12} />
         </group>
-        <Ring
-          position={[0, 0, -0.02]}
-          radius={0.7}
-          tube={0.003}
-          color="#709ead"
-        />
+        <Ring position={[0, 0, -0.02]} radius={0.7} tube={0.003} />
         <Line
           points={[
             [0.3, 0.1, 0],

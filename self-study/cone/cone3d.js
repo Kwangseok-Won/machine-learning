@@ -5,7 +5,7 @@
 // It follows the kit of ../fig3d/fig3d.js: the libraries come through the page's import map (React 19.3.1,
 // @react-three/fiber 9.8.2, three 0.182.0, @react-three/rapier 2.2.0 with rapier3d-compat 0.19.2), the cone view loads when
 // it has been near the screen for 0.15 s, and without WebGL, or when the libraries do not arrive, the fallback paragraph
-// stays. A view pauses while it is off screen, follows the light and dark themes, and moves the camera at once when motion
+// stays. A view pauses while it is off screen, follows the page theme, and moves the camera at once when motion
 // is reduced. Both views read their state from page.js (window.__cone.cone and window.__cone.slope), so the sliders of the
 // plane figures drive them.
 
@@ -35,10 +35,12 @@ function makeStore(read, hook) {
 }
 const themeStore = makeStore(() => {
   const t = document.documentElement.getAttribute('data-theme');  // the site's own choice wins
+  const palette = document.documentElement.getAttribute('data-palette');
+  if (t === 'dark' && (palette === 'black' || palette === 'catppuccin')) return palette;
   if (t === 'dark' || t === 'light') return t;
   return darkQuery.matches ? 'dark' : 'light';
 }, (update) => {
-  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   darkQuery.addEventListener('change', update);
 });
 const motionStore = makeStore(() => motionQuery.matches, (update) => motionQuery.addEventListener('change', update));
@@ -396,7 +398,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const color = pal[s.state], pad = 0.62;                              // the finger keeps its size: it looks smaller when the view steps back
     const scene = [
       h('mesh', { key: 'pad', position: [-0.11, 0, 0] }, h('boxGeometry', { args: [0.2, 2 * pad, 2 * pad] }), mat(pal.pad)),
-      h('mesh', { key: 'ghost', geometry: cone, scale: [len, s.mu * len, s.mu * len], renderOrder: 1 }, mat(pal.cone, Object.assign({ opacity: theme === 'dark' ? 0.11 : 0.08 }, GHOST))),
+      h('mesh', { key: 'ghost', geometry: cone, scale: [len, s.mu * len, s.mu * len], renderOrder: 1 }, mat(pal.cone, Object.assign({ opacity: theme !== 'light' ? 0.11 : 0.08 }, GHOST))),
       h('mesh', { key: 'rim', position: [len, 0, 0], rotation: [0, Math.PI / 2, 0], renderOrder: 6 }, h('torusGeometry', { args: [s.mu * len, 0.006 * k, 8, 90] }), mat(pal.cone, { transparent: true, opacity: 0.6 })),
       h('mesh', { key: 'solid', geometry: cone, scale: [s.n, R, R], renderOrder: 2 }, mat(pal.cone, Object.assign({ opacity: 0.18 }, GHOST))),
       h('mesh', { key: 'disk', position: [s.n, 0, 0], rotation: [0, Math.PI / 2, 0], renderOrder: 3 }, h('circleGeometry', { args: [R, 72] }), mat(pal.cone, Object.assign({ opacity: 0.24 }, GHOST))),

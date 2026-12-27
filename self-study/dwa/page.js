@@ -906,7 +906,7 @@
     const redrawAll = () => { for (const redraw of SURFACES) redraw(); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { redrawAll(); fitScrollers(); });
     if (darkQ && darkQ.addEventListener) darkQ.addEventListener('change', redrawAll);
-    if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
     let tries = 0;
     const waitMath = () => {
       if (window.MathJax && MathJax.startup && MathJax.startup.promise) { MathJax.startup.promise.then(fitMath); window.addEventListener('resize', fitMath); }

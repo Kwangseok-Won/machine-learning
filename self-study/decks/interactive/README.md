@@ -20,6 +20,18 @@
 - `tools/licenses.mjs`, `licenses/`: 묶음에 든 패키지의 저작권 표시와 라이선스를 모아 `site/licenses.txt`를 씁니다. 묶음을 실제로 만들어 보고 든 패키지를 찾으므로 빠지는 것이 없습니다. npm 꾸러미에 라이선스 파일이 없는 것과 묶음 밖의 것(MuJoCo, 실험실 zip의 three.js와 글꼴, `ui.css`의 Tailwind CSS, shadcn/ui, Lucide)은 `licenses/`에 저장소의 파일을 두었습니다.
 - `test/scenes.test.js`: 읽기 줄의 숫자와 수식을 교안과 수업 실행의 값과 견줍니다. `Scenes.jsx`를 esbuild로 메모리 안에서 묶어 Node에서 돌립니다.
 
+## 3D 그림의 테마
+
+System은 기기의 밝은 화면과 어두운 화면 설정을 따릅니다. Light, Dark, Black, Catppuccin을 선택하면 그림의 배경, 격자, 좌표축, 눈금과 글자도 함께 바뀝니다. 축의 방향은 모든 테마에서 x는 빨강, y는 초록, z는 파랑입니다. 다른 슬라이드로 스크롤했다가 돌아오면 막대 입력값과 시점이 유지됩니다. 초기화를 누르면 두 값이 모두 처음 상태로 돌아갑니다.
+
+`Geometry.jsx`는 좌표축과 보조선을 그릴 때 장면의 조명에 따라 색이 달라지지 않도록 합니다. `test/scenes.test.js`에서 배경과의 명암비를 확인합니다. 글자는 4.5 이상, 좌표축과 주 격자는 3 이상입니다. 보조 격자는 주 격자와 구분하며 명암비는 1.5 이상입니다.
+
+사이트를 빌드한 뒤 `self-study/`에서 아래 명령을 실행하면 Playwright의 Chromium으로 교안 45쪽의 WebGL 화면을 검사합니다. 테마마다 배경과 축, 보조선의 색을 확인하고 화면을 벗어났다가 돌아와도 시점과 입력값이 유지되는지 확인합니다.
+
+```bash
+NODE_PATH="$PWD/portal/node_modules" node decks/interactive/test/scene_themes.mjs
+```
+
 ## Pyodide 자동 완성
 
 `runtime_names.py`는 실행이 끝날 때 모듈과 객체에서 이름과 종류만 모읍니다. 예를 들어 `import numpy as vectors`와 `points = vectors.array([1, 2])`를 실행한 뒤 `vectors.`나 `points.`를 입력해 보세요. 배열 속성 `shape`와 메서드 `reshape`가 후보에 나타납니다.

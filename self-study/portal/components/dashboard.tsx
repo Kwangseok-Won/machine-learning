@@ -114,15 +114,22 @@ function Hero({ lessons, study }: { lessons: Lesson[]; study: Study }) {
         {active && (
           <div className="dial">
             <Rotate3d size={17} aria-hidden="true" />
-            <input
-              type="range"
-              min={-60}
-              max={60}
-              step={1}
-              aria-label="로봇 팔 회전각"
-              value={angle}
-              onChange={(e) => setAngle(Number(e.target.value))}
-            />
+            <div className="angle-scale">
+              <input
+                type="range"
+                min={-60}
+                max={60}
+                step={1}
+                aria-label="로봇 팔 회전각"
+                value={angle}
+                onChange={(e) => setAngle(Number(e.target.value))}
+              />
+              <div className="angle-ticks" aria-hidden="true">
+                <span>−60°</span>
+                <span>0°</span>
+                <span>60°</span>
+              </div>
+            </div>
             <output>{angle}°</output>
             <Tooltip label="회전각 초기화">
               <button

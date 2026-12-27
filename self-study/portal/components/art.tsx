@@ -74,39 +74,47 @@ function Axes() {
     <g strokeLinejoin="round">
       <path
         d="M151 15l57 28v56l-57 29-57-29V43zM94 43l57 28 57-28M151 71v57"
-        fill="#6ca2ff"
+        fill="var(--axis-z)"
         fillOpacity=".12"
-        stroke="#95bbea"
+        stroke="var(--muted)"
         strokeWidth="1.3"
         strokeDasharray="4 3"
       />
-      <path d="M151 71l-35-17 34-17 36 17z" fill="#f5fcff" />
-      <path d="M151 71l-35-17v35l35 18z" fill="#aac6ff" />
-      <path d="M151 71l35-17v35l-35 18z" fill="#76a5f7" />
+      <path d="M151 71l-35-17 34-17 36 17z" fill="var(--surface)" />
+      <path
+        d="M151 71l-35-17v35l35 18z"
+        fill="var(--axis-z)"
+        fillOpacity=".15"
+      />
+      <path
+        d="M151 71l35-17v35l-35 18z"
+        fill="var(--axis-z)"
+        fillOpacity=".28"
+      />
       <g strokeWidth="3.4" strokeLinecap="round">
-        <path d="M151 71V12" stroke="#427df1" />
-        <path d="M151 7l-6 13h12z" fill="#427df1" />
-        <path d="M151 71l-76 38" stroke="#ed6d65" />
-        <path d="M69 112l15-1-5-10z" fill="#ed6d65" />
-        <path d="M151 71l76 38" stroke="#09af97" />
-        <path d="M233 112l-15-1 5-10z" fill="#09af97" />
+        <path d="M151 71V12" stroke="var(--axis-z)" />
+        <path d="M151 7l-6 13h12z" fill="var(--axis-z)" />
+        <path d="M151 71l-76 38" stroke="var(--axis-x)" />
+        <path d="M69 112l15-1-5-10z" fill="var(--axis-x)" />
+        <path d="M151 71l76 38" stroke="var(--axis-y)" />
+        <path d="M233 112l-15-1 5-10z" fill="var(--axis-y)" />
       </g>
-      <circle cx="151" cy="71" r="6" fill="#2a4272" />
+      <circle cx="151" cy="71" r="6" fill="var(--ink)" />
       <path
         d="M109 40c-68 13-42 49 107 30"
         fill="none"
-        stroke="#538aef"
+        stroke="var(--axis-z)"
         strokeWidth="2"
       />
-      <path d="M222 69l-12-4 2 11z" fill="#538aef" />
+      <path d="M222 69l-12-4 2 11z" fill="var(--axis-z)" />
       <g fontSize="14" fontWeight="700">
-        <text x="159" y="15" fill="#336de4">
+        <text x="159" y="15" fill="var(--axis-z)">
           Z
         </text>
-        <text x="58" y="117" fill="#d1585a">
+        <text x="58" y="117" fill="var(--axis-x)">
           X
         </text>
-        <text x="236" y="118" fill="#088e7b">
+        <text x="236" y="118" fill="var(--axis-y)">
           Y
         </text>
       </g>
@@ -180,7 +188,10 @@ const extra = [
 export function ChapterArt({ chapter }: { chapter: number }) {
   const Icon = extra[(chapter - 4) % extra.length] ?? Bot
   return (
-    <div className={"art tone-" + ((chapter - 1) % 4)} aria-hidden="true">
+    <div
+      className={chapter === 2 ? "art axes" : "art tone-" + ((chapter - 1) % 4)}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 300 140" height="100%" width="100%">
         {chapter === 1 && (
           <defs>

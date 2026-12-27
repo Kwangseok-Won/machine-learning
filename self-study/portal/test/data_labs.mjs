@@ -36,6 +36,71 @@ const choose = async (name, buffer) =>
     mimeType: name.endsWith(".txt") ? "text/plain" : "application/json",
   })
 
+// Check the rendered tick labels, axis, tick marks and plot surface, including
+// theme changes that keep the operating system in the same color scheme.
+async function checkPlotPalette() {
+  const theme = page.getByRole("combobox", { name: "테마" })
+  const charts = area.locator('figure svg[role="img"]')
+  const before = await slider.inputValue()
+  for (const [choice, scheme, color] of [
+    ["system", "dark", "21, 24, 41"],
+    ["system", "light", "250, 251, 254"],
+    ["dark", "light", "21, 24, 41"],
+    ["black", "light", "0, 0, 0"],
+    ["catppuccin", "light", "30, 30, 46"],
+    ["light", "dark", "250, 251, 254"],
+  ]) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await theme.selectOption(choice)
+    const background = "rgb(" + color + ")"
+    await page.waitForFunction(
+      (expected) =>
+        getComputedStyle(document.querySelector('figure svg[role="img"]'))
+          .backgroundColor === expected,
+      background
+    )
+    const readable = await charts.evaluateAll((plots, expected) => {
+      const luminance = (rgb) =>
+        rgb
+          .match(/\d+/g)
+          .slice(0, 3)
+          .reduce((sum, value, i) => {
+            const c = Number(value) / 255
+            return (
+              sum +
+              [0.2126, 0.7152, 0.0722][i] *
+                (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+            )
+          }, 0)
+      const contrast = (color) => {
+        const a = luminance(color),
+          b = luminance(expected)
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      }
+      return (
+        plots.length > 0 &&
+        plots.every((plot) => {
+          const labels = [...plot.querySelectorAll("text")]
+          const axes = [...plot.querySelectorAll('path[stroke="var(--muted)"]')]
+          return (
+            getComputedStyle(plot).backgroundColor === expected &&
+            labels.length > 0 &&
+            labels.every(
+              (label) => contrast(getComputedStyle(label).fill) >= 4.5
+            ) &&
+            axes.length > 2 &&
+            axes.every((mark) => contrast(getComputedStyle(mark).stroke) >= 3)
+          )
+        })
+      )
+    }, background)
+    assert.ok(readable, choice + " plot contrast")
+    assert.equal(await slider.inputValue(), before)
+  }
+  await page.emulateMedia({ colorScheme: "light" })
+  await theme.selectOption("system")
+}
+
 // Use the files actually served to the learner. No CVAT server is required.
 async function loadZip(file, entry) {
   const [download] = await Promise.all([
@@ -122,6 +187,7 @@ try {
     180
   )
   await button("ICP 결과").click()
+  await checkPlotPalette()
 
   await page.setViewportSize({ width: 320, height: 780 })
   for (const lab of dataLabs) {
@@ -140,6 +206,7 @@ try {
       await svg.click({ position: { x: 30, y: 45 } })
       assert.equal(await slider.inputValue(), "0")
       await slider.press("ArrowRight")
+      if (lab.chapter === 8) await checkPlotPalette()
       assert.equal(await slider.inputValue(), "1")
       await button(
         { 8: "0", 12: "30", 14: "평균", 18: "성공 횟수" }[lab.chapter]

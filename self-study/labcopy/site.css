@@ -67,8 +67,12 @@ html.cg-app :is(pre.code .ln > i, .tk-com) { color: var(--sub); }
 html.cg-app .tk-str { color: var(--gold); }
 html.cg-app .tk-num { color: var(--teal); }
 html.cg-app .tk-kw { color: light-dark(#7b2d8e, #efaaff); }
-/* Plots paint dark axis labels on a transparent canvas. Keep the original paper behind them. */
-html.cg-app :is(.plots canvas, .gallery img) { background: white; }
+/* The plot renderer clears its transparent surface on every frame. */
+html.cg-app :is(.plots canvas, .viewer, .overlay2d) { background: var(--bg); }
+/* Leave room for titles, tick labels and multi-line legends on narrow displays. */
+html.cg-app .plots { grid-template-columns: repeat(auto-fit, minmax(min(100%, 365px), 1fr)); }
+html.cg-app .plots canvas { min-width: 0; border-radius: 6px; }
+html.cg-app .gallery img { background: var(--bg); }
 html.cg-app .gallery figure { background: var(--bg); }
 
 /* The loader also supplies the archive info and code-copy dialogs. */

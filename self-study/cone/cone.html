@@ -183,7 +183,7 @@ details.code .snip{margin:0 12px 12px}
 .fig text.big{font-size:14px;font-weight:700}
 .fig text.on-box{stroke:none}
 .fig text.in-box{stroke:var(--box)}
-.fig .axis{stroke:var(--ghost);stroke-width:1;fill:none}
+.fig .axis{stroke:var(--ink-2);stroke-width:1;fill:none}
 .fig .gridline{stroke:var(--grid);stroke-width:1;fill:none}
 .fig .ref{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
 .fig .cone{fill:var(--cone);stroke:none}
@@ -333,7 +333,7 @@ var{font-style:italic;font-family:inherit}
 .fig3d .fig3d-label{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:12px;line-height:1.35;
   padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--paper) 86%,transparent);color:var(--ink)}
 .fig3d .fig3d-label.is-strong{font-weight:600;border-bottom:2px solid currentColor}
-.fig3d .fig3d-label.is-tick{color:var(--ink-2);background:none;padding:0;
+.fig3d .fig3d-label.is-tick{color:var(--ink-2);padding:0;
   text-shadow:0 0 3px var(--paper),0 0 2px var(--paper),0 0 1px var(--paper)}
 .fig3d .fig3d-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .fig3d .fig3d-help{margin:6px 0 0;font-size:var(--t-xs);line-height:1.5;color:var(--ink-2);max-width:none}
@@ -2057,7 +2057,7 @@ grip force | times the minimum | slip: default settings | elliptic cone + imprat
     const redrawAll = () => { for (const redraw of SURFACES) redraw(); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { redrawAll(); fitScrollers(); });
     if (darkQ && darkQ.addEventListener) darkQ.addEventListener('change', redrawAll);
-    if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
     let tries = 0;
     const waitMath = () => {
       if (window.MathJax && MathJax.startup && MathJax.startup.promise) { MathJax.startup.promise.then(fitMath); window.addEventListener('resize', fitMath); }
@@ -2080,7 +2080,7 @@ grip force | times the minimum | slip: default settings | elliptic cone + imprat
 // It follows the kit of ../fig3d/fig3d.js: the libraries come through the page's import map (React 19.3.1,
 // @react-three/fiber 9.8.2, three 0.182.0, @react-three/rapier 2.2.0 with rapier3d-compat 0.19.2), the cone view loads when
 // it has been near the screen for 0.15 s, and without WebGL, or when the libraries do not arrive, the fallback paragraph
-// stays. A view pauses while it is off screen, follows the light and dark themes, and moves the camera at once when motion
+// stays. A view pauses while it is off screen, follows the page theme, and moves the camera at once when motion
 // is reduced. Both views read their state from page.js (window.__cone.cone and window.__cone.slope), so the sliders of the
 // plane figures drive them.
 
@@ -2110,10 +2110,12 @@ function makeStore(read, hook) {
 }
 const themeStore = makeStore(() => {
   const t = document.documentElement.getAttribute('data-theme');  // the site's own choice wins
+  const palette = document.documentElement.getAttribute('data-palette');
+  if (t === 'dark' && (palette === 'black' || palette === 'catppuccin')) return palette;
   if (t === 'dark' || t === 'light') return t;
   return darkQuery.matches ? 'dark' : 'light';
 }, (update) => {
-  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   darkQuery.addEventListener('change', update);
 });
 const motionStore = makeStore(() => motionQuery.matches, (update) => motionQuery.addEventListener('change', update));
@@ -2471,7 +2473,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
     const color = pal[s.state], pad = 0.62;                              // the finger keeps its size: it looks smaller when the view steps back
     const scene = [
       h('mesh', { key: 'pad', position: [-0.11, 0, 0] }, h('boxGeometry', { args: [0.2, 2 * pad, 2 * pad] }), mat(pal.pad)),
-      h('mesh', { key: 'ghost', geometry: cone, scale: [len, s.mu * len, s.mu * len], renderOrder: 1 }, mat(pal.cone, Object.assign({ opacity: theme === 'dark' ? 0.11 : 0.08 }, GHOST))),
+      h('mesh', { key: 'ghost', geometry: cone, scale: [len, s.mu * len, s.mu * len], renderOrder: 1 }, mat(pal.cone, Object.assign({ opacity: theme !== 'light' ? 0.11 : 0.08 }, GHOST))),
       h('mesh', { key: 'rim', position: [len, 0, 0], rotation: [0, Math.PI / 2, 0], renderOrder: 6 }, h('torusGeometry', { args: [s.mu * len, 0.006 * k, 8, 90] }), mat(pal.cone, { transparent: true, opacity: 0.6 })),
       h('mesh', { key: 'solid', geometry: cone, scale: [s.n, R, R], renderOrder: 2 }, mat(pal.cone, Object.assign({ opacity: 0.18 }, GHOST))),
       h('mesh', { key: 'disk', position: [s.n, 0, 0], rotation: [0, Math.PI / 2, 0], renderOrder: 3 }, h('circleGeometry', { args: [R, 72] }), mat(pal.cone, Object.assign({ opacity: 0.24 }, GHOST))),

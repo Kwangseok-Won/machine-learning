@@ -62,6 +62,7 @@ try {
   await theme.selectOption("dark")
   await page.locator(".portal.dark").waitFor()
   await page.setViewportSize({ width: 320, height: 780 })
+  await page.locator(".dial input").press("End")
   await theme.selectOption("black")
   assert.equal(
     await page
@@ -69,8 +70,21 @@ try {
       .evaluate((el) => getComputedStyle(el).backgroundColor),
     "rgb(0, 0, 0)"
   )
+  assert.equal(
+    await page
+      .locator(".angle-ticks")
+      .evaluate((el) => getComputedStyle(el).color),
+    "rgb(204, 204, 204)"
+  )
   await fits()
   await theme.selectOption("catppuccin")
+  assert.equal(
+    await page
+      .locator(".angle-ticks")
+      .evaluate((el) => getComputedStyle(el).color),
+    "rgb(186, 194, 222)"
+  )
+  assert.equal(await page.locator(".dial output").innerText(), "60°")
   const brightness = page.getByRole("slider", { name: "화면 밝기" })
   const waitForFilter = (selector, value) =>
     page.waitForFunction(
@@ -97,7 +111,6 @@ try {
   await brightness.waitFor({ state: "hidden" })
   await page.setViewportSize({ width: 1360, height: 860 })
   await page.locator('.portal[data-palette="catppuccin"]').waitFor()
-  await page.locator(".dial input").press("End")
   assert.equal(await page.locator("output").innerText(), "60°")
   await page.locator(".dial button").click()
   assert.equal(await page.locator("output").innerText(), "0°")

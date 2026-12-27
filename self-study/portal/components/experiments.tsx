@@ -11,6 +11,7 @@ import {
   tracking,
   dagger,
 } from "../../app_tools/experiments/samples.json"
+import { PlotAxes } from "./plot_axes"
 import { InfoPopover, Tooltip } from "./tooltip"
 import css from "./experiments.module.css"
 
@@ -162,19 +163,12 @@ function Plot({
             select(event)
         }}
       >
-        {y.ticks(compact ? 4 : 6).map((value) => (
-          <g key={value} transform={`translate(0,${y(value)})`}>
-            <line x1={38} x2={width - 17} stroke="var(--border)" />
-            <text x={30} y={4} textAnchor="end">
-              {value}
-            </text>
-          </g>
-        ))}
-        {ticks.map((value) => (
-          <text key={value} x={x(value)} y={bottom + 21} textAnchor="middle">
-            {value}
-          </text>
-        ))}
+        <PlotAxes
+          x={x}
+          y={y}
+          xTicks={ticks}
+          yTicks={y.ticks(compact ? 4 : 6)}
+        />
         <line
           x1={x(xs[at])}
           x2={x(xs[at])}
@@ -212,7 +206,7 @@ function Plot({
                 cx={x(xs[at])}
                 cy={y(values[at])}
                 r={style ? 4 : 6}
-                stroke="var(--surface)"
+                stroke="var(--back)"
                 strokeWidth={1.5}
                 fill="currentColor"
               />

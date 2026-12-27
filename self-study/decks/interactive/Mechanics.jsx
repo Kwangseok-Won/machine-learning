@@ -89,7 +89,7 @@ function pendulum({ angle }) {
       <group scale={3.25} position-z={0.44}>
         <Grid size={1} z={-0.56} />
         <group rotation-x={Math.PI / 2}>
-          <Ring radius={0.5} tube={0.003} color="#aac6d8" />
+          <Ring radius={0.5} tube={0.003} />
         </group>
         <Arrow
           from={[0, -0.26, 0]}
@@ -181,7 +181,7 @@ function servo({ ticks, bias }) {
           radius={0.03}
           color={teal}
         />
-        <Ring radius={0.25} tube={0.001} color="#86a1bd" />
+        <Ring radius={0.25} tube={0.001} />
         <group rotation-z={theta}>
           <Rod to={[0.25, 0, 0]} radius={0.004} color={blue} />
           <Ball position={[0.25, 0, 0]} radius={0.007} color={blue} />
@@ -223,7 +223,7 @@ function encoder({ bits, ticks }) {
       <group scale={4.6}>
         <Grid size={1.2} z={-0.06} />
         <Box position={[0, 0, -0.035]} size={[0.12, 0.09, 0.05]} color={ink} />
-        <Ring radius={0.5} tube={0.0025} color="#86a1bd" />
+        <Ring radius={0.5} tube={0.0025} />
         <Rod to={[0.5, 0, 0]} radius={0.008} color={blue} opacity={0.45} />
         <group rotation-z={angle}>
           <Rod to={[0.5, 0, 0]} radius={0.01} color={amber} />

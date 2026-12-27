@@ -67,13 +67,7 @@ function Workspace() {
     <>
       <Grid size={1.6} divisions={16} z={-0.05} />
       {[0.1, 0.7].map((r) => (
-        <Ring
-          key={r}
-          position={[0, 0, -0.045]}
-          radius={r}
-          tube={0.003}
-          color="#709ead"
-        />
+        <Ring key={r} position={[0, 0, -0.045]} radius={r} tube={0.003} />
       ))}
       <Rod from={[0, 0, -0.05]} to={[0, 0, 0.025]} radius={0.047} color={ink} />
     </>
@@ -113,13 +107,7 @@ function twoLink({ q1, q2 }, kind) {
         <group scale={2.8} position-z={-0.12}>
           <Grid size={1.6} divisions={16} />
           {[0.1, 0.7].map((r) => (
-            <Ring
-              key={r}
-              position={[0, 0, 0.003]}
-              radius={r}
-              tube={0.003}
-              color="#709ead"
-            />
+            <Ring key={r} position={[0, 0, 0.003]} radius={r} tube={0.003} />
           ))}
           <Rod to={[0, 0, 0.05]} radius={0.05} color={ink} />
           <Axes length={0.12} />
@@ -261,6 +249,7 @@ function velocityEllipse({ q1, q2 }) {
         <Links points={points} radius={0.022} />
         <Line points={curve} color={red} />
         <Rod
+          guide
           from={axis(large, Math.PI)}
           to={axis(large, 0)}
           radius={0.004}
@@ -268,6 +257,7 @@ function velocityEllipse({ q1, q2 }) {
         />
         {small > 1e-9 && (
           <Rod
+            guide
             from={axis(small, -Math.PI / 2)}
             to={axis(small, Math.PI / 2)}
             radius={0.004}

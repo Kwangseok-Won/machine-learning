@@ -3,7 +3,7 @@
 // It follows the kit of ../fig3d/fig3d.js: the libraries come through the page's import map (the kit's pinned
 // versions: React 19.3.1, @react-three/fiber 9.8.2, three 0.182.0) and load only when the view comes near the
 // screen; without WebGL, or when the libraries do not arrive, the fallback paragraph stays. The view pauses while
-// it is off screen, follows the light and dark themes, and moves the camera at once when motion is reduced.
+// it is off screen, follows the page theme, and moves the camera at once when motion is reduced.
 // The numbers come from page.js (window.__dwa.score), which computes them with its port of the class function.
 
 const TEST = Boolean(window.__FIG3D_TEST__);
@@ -30,23 +30,29 @@ function makeStore(read, hook) {
 }
 const themeStore = makeStore(() => {
   const t = document.documentElement.getAttribute('data-theme');  // the site's own choice wins
+  const palette = document.documentElement.getAttribute('data-palette');
+  if (t === 'dark' && (palette === 'black' || palette === 'catppuccin')) return palette;
   if (t === 'dark' || t === 'light') return t;
   return darkQuery.matches ? 'dark' : 'light';
 }, (update) => {
-  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   darkQuery.addEventListener('change', update);
 });
 const motionStore = makeStore(() => motionQuery.matches, (update) => motionQuery.addEventListener('change', update));
 
 // the page's colours (style.css): the score ramp of the plane figure and the status colours
 const BLUE = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
-const PAL = {
-  light: { bg: '#eef2f4', plate: '#dce4e8', fast: '#9a7000', hit: '#c2185b', pick: '#2563c9', sel: '#0f6b8c', sky: '#ffffff', ground: '#8a96a0' },
-  dark: { bg: '#0e151a', plate: '#22313a', fast: '#b8891a', hit: '#e0558a', pick: '#5a8ff0', sel: '#5cc2e0', sky: '#ffffff', ground: '#3a4650' },
-};
+function palette(theme) {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name) => css.getPropertyValue(name).trim();
+  return {
+    bg: token('--paper'), plate: token('--grid'), fast: token('--fast'), hit: token('--hit'),
+    pick: token('--pick'), sel: token('--accent'), sky: '#ffffff', ground: theme === 'light' ? '#8a96a0' : '#3a4650',
+  };
+}
 const hexRgb = (hx) => [1, 3, 5].map((i) => parseInt(hx.slice(i, i + 2), 16));
 function heat(t, theme) {
-  const ramp = theme === 'dark' ? BLUE.slice().reverse() : BLUE;
+  const ramp = theme !== 'light' ? BLUE.slice().reverse() : BLUE;
   const x = clamp(t, 0, 1) * (ramp.length - 1), i = Math.min(Math.floor(x), ramp.length - 2), f = x - i;
   const a = hexRgb(ramp[i]), b = hexRgb(ramp[i + 1]);
   return `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * f)).join(',')})`;
@@ -225,7 +231,7 @@ function buildKit({ React, createRoot, THREE, Fiber, OrbitControls }) {
 
   function ScoreView({ store, entry, theme, reduced, visible }) {
     const snap = useSyncExternalStore(store.subscribe, store.get);
-    const pal = PAL[theme];
+    const pal = useMemo(() => palette(theme), [theme]);
     const stageRef = useRef(null), layerRef = useRef(null), ctlRef = useRef(null), tweenRef = useRef(null);
     const [focused, setFocused] = useState(false);
     const [top, setTop] = useState(false);

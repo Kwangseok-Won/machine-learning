@@ -6,6 +6,7 @@ import { useState } from "react"
 import scans from "../../robotics/ch11/page/widget_data.json"
 import results from "../../robotics/ch11/page/icp_expected.json"
 import { Download } from "./download"
+import { PlotAxes } from "./plot_axes"
 import { InfoPopover } from "./tooltip"
 import lab from "./experiments.module.css"
 import css from "./registration.module.css"
@@ -39,20 +40,7 @@ function Scans({ run, final }: { run: Run; final: boolean }) {
         role="img"
         aria-label={`기준 스캔과 이동 스캔의 ${final ? "ICP 결과" : "초기 추정"} 비교. 방향 오차 ${final ? run.ang_err.toFixed(2) : run.wrong_deg}°`}
       >
-        {ticks.map((t) => (
-          <g key={t}>
-            <path
-              d={`M${x(t)},18V322 M38,${y(t)}H342`}
-              stroke={t === 0 ? "var(--muted)" : "var(--border)"}
-            />
-            <text x={x(t)} y={341} textAnchor="middle">
-              {t}
-            </text>
-            <text x={28} y={y(t) + 4} textAnchor="end">
-              {t}
-            </text>
-          </g>
-        ))}
+        <PlotAxes x={x} y={y} xTicks={ticks} yTicks={ticks} verticalGrid />
         <text x={190} y={362} textAnchor="middle">
           x (m)
         </text>
@@ -104,19 +92,13 @@ function Residuals({ run }: { run: Run }) {
         role="img"
         aria-label={`보정 전 평균 거리. 첫 회 ${run.history[0].toFixed(3)} m, ${run.iterations}회째 ${last.toFixed(3)} m`}
       >
-        {distance.ticks(5).map((t) => (
-          <g key={t}>
-            <path d={`M34,${distance(t)}H338`} stroke="var(--border)" />
-            <text x={26} y={distance(t) + 4} textAnchor="end">
-              {t.toFixed(1)}
-            </text>
-          </g>
-        ))}
-        {[1, ...iteration.ticks(6)].map((t) => (
-          <text key={t} x={iteration(t)} y={162} textAnchor="middle">
-            {t}
-          </text>
-        ))}
+        <PlotAxes
+          x={iteration}
+          y={distance}
+          xTicks={[1, ...iteration.ticks(6)]}
+          yTicks={distance.ticks(5)}
+          formatY={(t) => t.toFixed(1)}
+        />
         <text x={186} y={186} textAnchor="middle">
           보정 순서 (회)
         </text>

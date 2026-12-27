@@ -164,9 +164,13 @@ module.exports = async (api) => {
   api.check('score: Home goes back to the 1st, the mark goes', (await fig('score')).state.sel === D.p81.best && !(await labelShown('고른 칸')));
   const home = (await cam()).camera;
   await api.click('.fig3d-buttons button[aria-pressed]');
-  await api.sleep(1000);
+  // The animation advances by at most 50 ms per frame, even with slow software WebGL.
   let c3 = await cam();
-  api.check('3D: "위에서 보기" turns the camera to look straight down', c3.top && (await attr('.fig3d-buttons button[aria-pressed]', 'aria-pressed')) === 'true' && c3.camera[1] > 8 && Math.hypot(c3.camera[0], c3.camera[2]) < 0.1, c3);
+  for (let i = 0; i < 50 && (!c3.top || c3.moving); i++) {
+    await api.sleep(300);
+    c3 = await cam();
+  }
+  api.check('3D: "위에서 보기" turns the camera to look straight down', c3.top && !c3.moving && (await attr('.fig3d-buttons button[aria-pressed]', 'aria-pressed')) === 'true' && c3.camera[1] > 8 && Math.hypot(c3.camera[0], c3.camera[2]) < 0.1, c3);
   await api.click('.fig3d-buttons button:not([aria-pressed])');
   await api.sleep(400);
   c3 = await cam();

@@ -383,7 +383,7 @@ kbd {
 }
 .dark .hero {
   color: var(--ink);
-  background: linear-gradient(111deg, var(--surface), var(--tint));
+  background: linear-gradient(111deg, var(--surface), var(--back) 75%);
 }
 .dark .hero .eyebrow {
   color: var(--primary);
@@ -397,8 +397,9 @@ kbd {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(90deg, #7772e22a 1px, transparent 1px),
-    linear-gradient(#7772e22a 1px, transparent 1px);
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px);
+  --grid-line: color-mix(in srgb, var(--primary) 16%, transparent);
   background-size: 39px 39px;
   mask-image: linear-gradient(90deg, transparent 32%, #000 100%);
   z-index: -1;
@@ -479,7 +480,7 @@ kbd {
 }
 .model {
   position: absolute;
-  inset: 0 6% 43px -3%;
+  inset: 0 6% 56px -3%;
   cursor: grab;
 }
 .model:active {
@@ -496,12 +497,12 @@ kbd {
   left: 45%;
   transform: translateX(-50%);
   gap: 9px;
-  height: 34px;
-  color: #545882;
+  height: 48px;
+  color: var(--fg);
   font-weight: 600;
   font-size: 13px;
-  background: #ffffffbc;
-  border: 1px solid #ffffff90;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 23px;
   padding: 0 5px 0 12px;
   box-shadow: 0 3px 12px #22225d0a;
@@ -512,13 +513,42 @@ kbd {
   color: inherit;
 }
 .dial input {
-  width: 98px;
-  accent-color: #6557e8;
+  display: block;
+  width: 106px;
+  margin: 0;
+  accent-color: var(--primary);
   cursor: pointer;
+  height: 18px;
+}
+.angle-ticks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  color: var(--fg);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.angle-ticks span:first-child {
+  text-align: left;
+}
+.angle-ticks span:last-child {
+  text-align: right;
+}
+.angle-ticks::before {
+  content: "";
+  grid-column: 1 / -1;
   height: 4px;
+  margin: 0 8px 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--muted) 0 1px,
+    transparent 1px 25%
+  );
+  border-right: 1px solid var(--muted);
 }
 .dial output {
-  width: 30px;
+  width: 34px;
+  color: var(--ink);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -597,6 +627,22 @@ kbd {
   background-size: 23px 23px;
   mask-image: none;
   opacity: 0.45;
+}
+.art.axes {
+  background: var(--back);
+  --axis-x: #b9233c;
+  --axis-y: #006859;
+  --axis-z: #1855b5;
+}
+.dark .axes {
+  --axis-x: #ff959e;
+  --axis-y: #69e1ce;
+  --axis-z: #88bfff;
+}
+[data-palette="catppuccin"] .axes {
+  --axis-x: #f38ba8;
+  --axis-y: #a6e3a1;
+  --axis-z: #89b4fa;
 }
 .tone-0 {
   background: #efedff;
@@ -995,10 +1041,10 @@ kbd {
   }
   .stage {
     flex: none;
-    height: 235px;
+    height: 248px;
   }
   .model {
-    inset: -12px 0 40px;
+    inset: -12px 0 53px;
   }
   .dial {
     left: 50%;
