@@ -16,12 +16,7 @@ import { sourceText } from "./chapter_context"
 import { basicSetup, EditorView } from "codemirror"
 import { Decoration, lineNumbers } from "@codemirror/view"
 import { Compartment, EditorState } from "@codemirror/state"
-import {
-  StreamLanguage,
-  indentUnit,
-  syntaxHighlighting,
-  defaultHighlightStyle,
-} from "@codemirror/language"
+import { StreamLanguage, indentUnit } from "@codemirror/language"
 import { python } from "@codemirror/lang-python"
 import { xml } from "@codemirror/lang-xml"
 import { cpp } from "@codemirror/lang-cpp"
@@ -33,7 +28,8 @@ import { markdown } from "@codemirror/lang-markdown"
 import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile"
 import { yaml } from "@codemirror/legacy-modes/mode/yaml"
 import { toml } from "@codemirror/legacy-modes/mode/toml"
-import { oneDark } from "@codemirror/theme-one-dark"
+import { watchPalette } from "./code_theme.js"
+import { editorTheme } from "./editor_theme.js"
 
 const styles = document.createElement("style")
 styles.textContent = `
@@ -67,8 +63,6 @@ figure.code .cm-tools { margin:8px 12px }
   :is(.cm-pane,.cm-reading) .cm-scroller { max-height:none; overflow:visible }
 }
 .cm-reading { margin-block:6px }
-.rd .cm-reading i { color:var(--t) }
-.rd .cm-reading mark { padding:0 }
 .cin .cm-reading { margin:0; border-inline-start:3px solid var(--accent) }
 @media (hover:none) and (pointer:coarse) {
   .cm-pane:has(.cm-hint) .cm-editor { font-size:16px }
@@ -85,8 +79,8 @@ figure.code .cm-tools { margin:8px 12px }
 .py-practice { padding:14px 18px; border:1px solid var(--snav-rule); border-radius:12px; margin:20px 0; background:var(--snav-bg); scroll-margin-top:90px }
 .py-practice > summary { color:var(--snav-accent);cursor:pointer;font-weight:700; font-size:16px }
 .py-practice p,.py-panel p {margin:6px 0; font-size:14px; line-height:1.6}
-.py-practice > pre,.py-panel .py-output pre,.py-panel .py-setup pre {white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:#152533;color:#e7f6f6;text-align:left;font:13px/1.55 monospace;margin:8px 0}
-.py-practice pre code,.py-practice pre.out,.py-panel .py-output pre {color:#e7f6f6;background:#152533}
+.py-practice > pre,.py-panel .py-output pre,.py-panel .py-setup pre {white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:auto;max-width:100%;max-height:24rem;padding:12px;border-radius:7px;background:var(--snav-bg);color:var(--snav-ink);text-align:left;font:13px/1.55 monospace;margin:8px 0}
+.py-practice pre code,.py-practice pre.out,.py-panel .py-output pre {color:var(--snav-ink);background:var(--snav-bg)}
 .py-panel {margin:6px 0 12px; overflow-wrap:anywhere}
 .py-panel .py-input {padding:0; margin:6px 0; background:transparent; border:none}
 .py-panel .py-input > summary {cursor:pointer; color:var(--snav-muted);font:13px/1.5 system-ui,sans-serif;padding:4px 0}
@@ -170,10 +164,6 @@ function languageOf(source) {
 }
 
 const theme = new Compartment()
-const lightTheme = EditorView.theme({
-  "&": { backgroundColor: "#ffffff", color: "#14202a" },
-})
-const darkMode = matchMedia("(prefers-color-scheme: dark)")
 const views = new Set()
 // Isolated scripts publish on their source. Notebook cells share the section
 // that owns the kernel, including cells first edited after an earlier run.
@@ -195,19 +185,9 @@ document.addEventListener(
   true
 )
 
-function colors() {
-  const choice = document.documentElement.dataset.theme
-  const dark = choice === "dark" || (choice !== "light" && darkMode.matches)
-  return dark ? oneDark : lightTheme
-}
-
-function applyTheme() {
+watchPalette((palette) => {
   for (const view of views)
-    view.dispatch({ effects: theme.reconfigure(colors()) })
-}
-darkMode.addEventListener("change", applyTheme)
-new MutationObserver(applyTheme).observe(document.documentElement, {
-  attributeFilter: ["data-theme"],
+    view.dispatch({ effects: theme.reconfigure(editorTheme(palette)) })
 })
 
 function button(name, label) {
@@ -272,13 +252,12 @@ function codeState(language, doc, editing = null, source = null) {
     }),
     lineNumbers({ formatNumber: (n) => String(start + n - 1) }),
     source?.matches(".rd pre") ? slideMarks(source) : [],
-    syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
   ]
   return EditorState.create({
     doc,
     extensions: [
       editing || readOnly,
-      theme.of(colors()),
+      theme.of(editorTheme()),
       languages[language] || [],
       EditorView.lineWrapping,
     ],
@@ -510,7 +489,7 @@ function attach(source) {
     if (view) view.setState(state)
     else view = mount(pane, state)
     if (editing) {
-      if (draft) view.dispatch({ effects: theme.reconfigure(colors()) })
+      if (draft) view.dispatch({ effects: theme.reconfigure(editorTheme()) })
       pane.append(hint)
       if (focus) view.focus()
     } else hint.remove()

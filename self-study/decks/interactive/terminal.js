@@ -2,13 +2,14 @@ import { Terminal } from "@xterm/xterm"
 import { FitAddon } from "@xterm/addon-fit"
 import { Unicode11Addon } from "@xterm/addon-unicode11"
 import terminalCSS from "@xterm/xterm/css/xterm.css"
+import { currentPalette, watchPalette } from "./code_theme.js"
 
 // Runners own their pre elements. Keep the original text available to grading,
 // assistive technology, printing and the no-JS fallback. The shadow tree also
 // keeps terminal rows and styles out of the parent output's textContent.
 const styles = document.createElement("style")
 styles.textContent = `
-.study-terminal { display:block; min-width:0; max-width:100%; overflow:hidden; }
+.study-terminal { display:grid; grid-template-columns:auto minmax(0,1fr); min-width:0; max-width:100%; overflow:hidden; }
 .study-terminal:not([data-ready]) { height:0; visibility:hidden }
 @media screen {
   pre:has(+ .study-terminal[data-ready]) {
@@ -18,6 +19,10 @@ styles.textContent = `
   }
   pre:has(+ .study-terminal[data-overflow]) {
     white-space:pre-wrap; overflow-wrap:anywhere; max-height:24rem; overflow:auto;
+    background:var(--terminal-bg)!important; color:var(--terminal-fg)!important;
+  }
+  pre:has(+ .study-terminal[data-overflow])::selection {
+    background:var(--terminal-selection); color:var(--terminal-fg);
   }
   pre[hidden] + .study-terminal { display:none }
 }
@@ -69,8 +74,62 @@ function outputText(pre) {
 }
 
 const active = new Map()
-const background = "#152533"
 const maxRows = 18
+const ansiKeys = [
+  "black",
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "white",
+  "brightBlack",
+  "brightRed",
+  "brightGreen",
+  "brightYellow",
+  "brightBlue",
+  "brightMagenta",
+  "brightCyan",
+  "brightWhite",
+]
+
+// Changing xterm's theme in place preserves the buffer, scroll position and selection.
+watchPalette((palette) => {
+  for (const view of active.values()) view.paint(palette)
+})
+
+// The gutter is a sibling of xterm, so line numbers never enter the output
+// or clipboard. Index the reflowed buffer once per write and paint only the
+// rows on screen. Wrapped continuations have no label.
+function lineNumbers(term, gutter) {
+  let labels = []
+  let top = -1
+  function draw() {
+    const start = term.buffer.active.viewportY
+    if (start === top) return
+    top = start
+    for (let row = 0; row < gutter.childElementCount; row++)
+      gutter.children[row].textContent = labels[top + row] || ""
+  }
+  term.onRender(draw)
+  return () => {
+    const buffer = term.buffer.active
+    let number = 0
+    labels = Array.from({ length: buffer.length }, (_, row) =>
+      buffer.getLine(row).isWrapped ? 0 : ++number
+    )
+    if (gutter.childElementCount !== term.rows)
+      gutter.replaceChildren(
+        ...Array.from({ length: term.rows }, () =>
+          document.createElement("span")
+        )
+      )
+    gutter.style.width = Math.max(2, String(number).length) + "ch"
+    top = -1
+    draw()
+  }
+}
 
 export function mountOutput(pre) {
   const host = document.createElement("div")
@@ -81,13 +140,20 @@ export function mountOutput(pre) {
   style.textContent =
     terminalCSS +
     `
-    :host { margin:6px 0; border-radius:7px; background:#152533; direction:ltr; text-align:left }
+    :host { margin:6px 0; border:1px solid; border-radius:7px; direction:ltr; text-align:left }
+    .line-numbers {
+      display:grid; grid-auto-rows:1fr; align-items:center; padding:8px; width:2ch; contain:size;
+      border-inline-end:1px solid;
+      font:12px/1 ui-monospace,monospace; text-align:right; letter-spacing:normal; user-select:none;
+    }
     .viewport { min-width:0; margin:8px 10px; letter-spacing:normal; word-spacing:normal }
     .xterm { cursor:text }
   `
   const viewport = document.createElement("div")
   viewport.className = "viewport"
-  root.append(style, viewport)
+  const gutter = document.createElement("div")
+  gutter.className = "line-numbers"
+  root.append(style, gutter, viewport)
   pre.after(host)
 
   const term = new Terminal({
@@ -95,12 +161,12 @@ export function mountOutput(pre) {
     disableStdin: true,
     convertEol: true,
     cursorInactiveStyle: "none",
+    minimumContrastRatio: 4.5,
     fontFamily: "ui-monospace, monospace",
     fontSize: 13,
     lineHeight: 1.4,
     scrollback: 10000,
     rows: 1,
-    theme: { background, cursor: "transparent", foreground: "#e7f6f6" },
   })
   const fit = new FitAddon()
   term.loadAddon(fit)
@@ -111,6 +177,36 @@ export function mountOutput(pre) {
   term.open(viewport)
   term.textarea.readOnly = true
   term.textarea.tabIndex = -1
+  const updateNumbers = lineNumbers(term, gutter)
+
+  function paint(palette) {
+    const foreground = pre.matches(".err, .stderr")
+      ? palette.error
+      : palette.foreground
+    host.style.backgroundColor = palette.background
+    host.style.borderColor = palette.rule
+    gutter.style.backgroundColor = palette.gutter
+    gutter.style.color = palette.muted
+    gutter.style.borderColor = palette.rule
+    if (host.dataset.overflow) {
+      pre.style.setProperty("--terminal-bg", palette.background)
+      pre.style.setProperty("--terminal-fg", foreground)
+      pre.style.setProperty("--terminal-selection", palette.selection)
+    }
+    term.options.theme = {
+      background: palette.background,
+      foreground,
+      cursor: palette.cursor,
+      cursorAccent: palette.background,
+      selectionForeground: palette.foreground,
+      selectionBackground: palette.selection,
+      selectionInactiveBackground: palette.selectionInactive,
+      ...Object.fromEntries(
+        ansiKeys.map((name, index) => [name, palette.ansi[index]])
+      ),
+    }
+  }
+  paint(currentPalette())
 
   let columns = 0
   let writing = false
@@ -134,11 +230,6 @@ export function mountOutput(pre) {
     }
     // Reflow from the original on width changes, including the last line.
     term.reset()
-    term.options.theme = {
-      background,
-      cursor: "transparent",
-      foreground: pre.matches(".err, .stderr") ? "#ffb5ac" : "#e7f6f6",
-    }
     term.resize(cols, maxRows)
     writing = true
     term.write(text.replace(/\r?\n$/, ""), () => {
@@ -151,7 +242,11 @@ export function mountOutput(pre) {
       if (buffer.baseY >= term.options.scrollback) {
         delete host.dataset.ready
         host.dataset.overflow = "true"
-      } else host.dataset.ready = "true"
+        paint(currentPalette())
+      } else {
+        updateNumbers()
+        host.dataset.ready = "true"
+      }
       writing = false
       render()
     })
@@ -160,7 +255,9 @@ export function mountOutput(pre) {
   const resize = new ResizeObserver(render)
   resize.observe(viewport)
   active.set(pre, {
+    paint,
     update() {
+      paint(currentPalette())
       dirty = true
       render()
     },

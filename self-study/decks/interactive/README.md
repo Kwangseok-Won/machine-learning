@@ -20,6 +20,14 @@
 - `tools/licenses.mjs`, `licenses/`: 묶음에 든 패키지의 저작권 표시와 라이선스를 모아 `site/licenses.txt`를 씁니다. 묶음을 실제로 만들어 보고 든 패키지를 찾으므로 빠지는 것이 없습니다. npm 꾸러미에 라이선스 파일이 없는 것과 묶음 밖의 것(MuJoCo, 실험실 zip의 three.js와 글꼴, `ui.css`의 Tailwind CSS, shadcn/ui, Lucide)은 `licenses/`에 저장소의 파일을 두었습니다.
 - `test/scenes.test.js`: 읽기 줄의 숫자와 수식을 교안과 수업 실행의 값과 견줍니다. `Scenes.jsx`를 esbuild로 메모리 안에서 묶어 Node에서 돌립니다.
 
+## 코드와 터미널의 테마
+
+`code_theme.js`에서 CodeMirror와 xterm.js가 함께 쓰는 색을 정합니다. System은 기기 설정을 따릅니다. Light, Dark, Black, Catppuccin을 고르면 해당 색을 유지합니다. Black과 Catppuccin은 어두운 모드에서 색상표만 바뀔 수 있으므로 `data-theme`과 `data-palette`를 모두 확인합니다.
+
+- `editor_theme.js`가 읽기와 편집에 같은 문법 강조 규칙을 적용합니다. 현재 줄, 줄 번호, 커서, 선택 영역, 자동 완성 목록도 테마에 맞게 표시합니다. 편집기를 열어 둔 채로 테마를 바꿔도 편집 기록을 유지합니다.
+- `terminal.js`는 출력의 ANSI 16색과 오류 메시지를 구분합니다. 읽기 전용 터미널에 초점이 있을 때만 커서가 보입니다. 왼쪽 번호는 출력의 원래 줄을 따릅니다. 긴 줄이 다음 줄로 넘어가면 이어지는 부분의 번호는 비웁니다. 번호는 복사하거나 채점하는 출력에 포함되지 않습니다.
+- `pnpm test`에서 글자와 선택 배경을 포함한 색상 조합의 명암비가 4.5 대 1 이상인지 확인합니다. `node portal/test/published_terminal.mjs`는 Chromium에서 실제 Python 예제를 실행하고 각 테마의 색, 선택 영역, 줄바꿈과 출력 원문을 확인합니다. 로컬 공개본은 `COURSE_URL`로 지정합니다.
+
 ## 3D 그림의 테마
 
 System은 기기의 밝은 화면과 어두운 화면 설정을 따릅니다. Light, Dark, Black, Catppuccin을 선택하면 그림의 배경, 격자, 좌표축, 눈금과 글자도 함께 바뀝니다. 축의 방향은 모든 테마에서 x는 빨강, y는 초록, z는 파랑입니다. 다른 슬라이드로 스크롤했다가 돌아오면 막대 입력값과 시점이 유지됩니다. 초기화를 누르면 두 값이 모두 처음 상태로 돌아갑니다.
