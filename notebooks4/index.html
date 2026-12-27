@@ -1,4 +1,76 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("robot-site-theme");var r=document.documentElement;if((t==='dark'||t==='light')&&!r.hasAttribute('data-theme'))r.setAttribute('data-theme',t);}catch(e){}})();</script><title>파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-theme-key="robot-site-theme">
+// Runs inline before the page styles. Keep the light/dark stamp understood
+// by the course figures and CodeMirror, and layer the custom palettes on it.
+;(() => {
+  const key = document.currentScript.dataset.themeKey
+  const root = document.documentElement
+  const selector = "#site-nav select[name=theme]"
+  const choices = new Set(["light", "dark", "black", "catppuccin"])
+  const stamp = () => root.getAttribute("data-theme")
+  const picker = () => document.querySelector(selector)
+  function save(choice) {
+    try {
+      if (choice === "system") localStorage.removeItem(key)
+      else localStorage.setItem(key, choice)
+    } catch {
+      // Private browsing can limit this choice to the current page.
+    }
+  }
+
+  // An embedding viewer can change the index's theme after it has loaded.
+  const viewer = new MutationObserver(() => {
+    delete root.dataset.palette
+    const choice =
+      stamp() === "light" || stamp() === "dark" ? stamp() : "system"
+    if (picker()) picker().value = choice
+    save(choice)
+  })
+
+  function apply(value) {
+    const choice = choices.has(value) ? value : "system"
+    const custom = choice === "black" || choice === "catppuccin"
+    if (custom) root.dataset.palette = choice
+    else delete root.dataset.palette
+    if (choice === "system") root.removeAttribute("data-theme")
+    else root.dataset.theme = custom ? "dark" : choice
+    // Do not treat our own stamp as a change from the viewer.
+    viewer.takeRecords()
+    if (picker()) picker().value = choice
+  }
+  function restore() {
+    try {
+      apply(localStorage.getItem(key))
+    } catch {
+      // Retain any current selection when storage cannot be read.
+    }
+  }
+
+  const initial = stamp()
+  if (!initial) restore()
+  document.addEventListener("DOMContentLoaded", () => {
+    const control = picker()
+    if (!control) return
+    control.value = root.dataset.palette || stamp() || "system"
+    control.addEventListener("change", () => {
+      apply(control.value)
+      save(control.value)
+    })
+    if (control.closest('[data-site-here="index"]')) {
+      if (initial) save(control.value)
+      viewer.observe(root, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      })
+    }
+  })
+  window.addEventListener("storage", (event) => {
+    if (event.key === key || event.key === null) restore()
+  })
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) restore()
+  })
+})()
+</script><title>파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제</title><style>
 /* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
    is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
    page's own styles do not leak in. */
@@ -17,6 +89,25 @@
   --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
 }
 .snav,.snav *,.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+/* These palettes reuse the dark scheme for diagrams, syntax and feedback.
+   Their specificity beats the individual lesson styles loaded later. */
+:root[data-theme="dark"][data-palette="black"]{
+  --snav-bg:#101010; --snav-ink:#F5F5F5; --snav-muted:#BDBDBD; --snav-rule:#414141; --snav-soft:#000000;
+  --snav-accent:#7DD3FC; --snav-accent-soft:#102C3B; --code-bg:#080808; --grid:#303030;
+}
+:root[data-theme="dark"][data-palette="catppuccin"]{
+  --snav-bg:#313244; --snav-ink:#CDD6F4; --snav-muted:#BAC2DE; --snav-rule:#585B70; --snav-soft:#1E1E2E;
+  --snav-accent:#CBA6F7; --snav-accent-soft:#3A3150; --code-bg:#181825; --grid:#45475A;
+  --est:#FAB387; --team:#89B4FA; --special:#B4BEFE; --py:#A6E3A1; --learn:#F5C2E7; --field:#F9E2AF;
+}
+:root[data-theme="dark"][data-palette]:not([data-ui="bar"]){
+  color-scheme:dark;
+  --sheet:var(--snav-bg); --paper:var(--snav-soft); --ink:var(--snav-ink); --ink-2:var(--snav-muted);
+  --rule:var(--snav-rule); --accent:var(--snav-accent); --accent-soft:var(--snav-accent-soft);
+  /* Earlier maths and practice pages use these names. */
+  --panel:var(--sheet); --bg:var(--paper); --line:var(--rule); --muted:var(--ink-2); --c3:var(--accent);
+  --ground:var(--paper); --cell:var(--sheet); --unknown:var(--paper); --unknown-2:var(--code-bg); --free:var(--sheet);
+}
 .snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
   border-bottom:1px solid var(--snav-rule);
   font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -30,6 +121,10 @@
 .snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
 .snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
 .snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+.snav .snav-theme{display:inline-flex;align-items:center;gap:7px;color:var(--snav-muted);font:inherit;font-size:13px}
+.snav .snav-theme select{cursor:pointer;color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);
+  border-radius:8px;font:inherit;padding:5px 8px;min-height:34px}
+.snav .snav-theme select:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px}
 .snav .snav-k{font-size:12px;margin-right:6px}
 .snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
   background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
@@ -49,9 +144,16 @@
 .snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
 @media(max-width:720px){
   .snav .snav-bar{gap:8px 12px}
-  .snav .snav-here{order:1;flex-basis:100%;font-size:13px}
+  .snav .snav-here{order:1;flex-basis:8em;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+  .snav .snav-theme{order:1}
+  .snav .snav-theme select{min-height:40px;font-size:16px}
   .snav .snav-steps{order:2;flex:1 0 100%}
   .snav .snav-steps>*{flex:1;min-height:42px}
+}
+@media(max-width:480px){
+  .snav .snav-k{display:none}
+  .snav .snav-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .snav .snav-steps{grid-column:1/-1}
 }
 a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
   margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
@@ -398,7 +500,7 @@ details.fold>summary{cursor:pointer;font-size:var(--t-xs);color:var(--accent);ma
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body>
 
-<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="notebooks4"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제</b></span><div class="snav-steps"><a data-step="prev" href="../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html" aria-label="이전 · 실습 노트북 10월 12일~11월 12일" title="이전 · 실습 노트북 10월 12일~11월 12일"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html" aria-label="다음 · 실습 노트북: 함수" title="다음 · 실습 노트북: 함수">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch14/index.html" data-site-key="ch14" data-site-path="ch14/index.html">14장 내비게이션: 바퀴 로봇을 목적지까지<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch15/index.html" data-site-key="ch15" data-site-path="ch15/index.html">15장 매니퓰레이션: 물건을 잡고 옮기기<span class="snav-out">새 탭</span></a></li><li><a href="../cone/index.html" data-site-key="cone" data-site-path="cone/index.html">15.2절 마찰 원뿔 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch16/index.html" data-site-key="ch16" data-site-path="ch16/index.html">16장 MPC 맛보기: 앞을 내다보며 움직이기<span class="snav-out">새 탭</span></a></li><li><a href="../ch17/index.html" data-site-key="ch17" data-site-path="ch17/index.html">17장 강화 학습: 시행착오로 배우는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch18/index.html" data-site-key="ch18" data-site-path="ch18/index.html">18장 모방 학습: 보고 따라 하는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch19/index.html" data-site-key="ch19" data-site-path="ch19/index.html">19장 로봇 파운데이션 모델과 언어 지시<span class="snav-out">새 탭</span></a></li><li><a href="../ch20/index.html" data-site-key="ch20" data-site-path="ch20/index.html">20장 sim2real: 시뮬레이션에서 현실로<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제</a><span class="snav-cur">지금 페이지</span></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="notebooks4"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제</b></span><label class="snav-theme">테마<select name="theme"><option value="system">System</option><option value="dark">Dark</option><option value="black">Black</option><option value="catppuccin">Catppuccin</option><option value="light">Light</option></select></label><div class="snav-steps"><a data-step="prev" href="../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html" aria-label="이전 · 실습 노트북 10월 12일~11월 12일" title="이전 · 실습 노트북 10월 12일~11월 12일"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html" aria-label="다음 · 실습 노트북: 함수" title="다음 · 실습 노트북: 함수">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch14/index.html" data-site-key="ch14" data-site-path="ch14/index.html">14장 내비게이션: 바퀴 로봇을 목적지까지<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch15/index.html" data-site-key="ch15" data-site-path="ch15/index.html">15장 매니퓰레이션: 물건을 잡고 옮기기<span class="snav-out">새 탭</span></a></li><li><a href="../cone/index.html" data-site-key="cone" data-site-path="cone/index.html">15.2절 마찰 원뿔 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch16/index.html" data-site-key="ch16" data-site-path="ch16/index.html">16장 MPC 맛보기: 앞을 내다보며 움직이기<span class="snav-out">새 탭</span></a></li><li><a href="../ch17/index.html" data-site-key="ch17" data-site-path="ch17/index.html">17장 강화 학습: 시행착오로 배우는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch18/index.html" data-site-key="ch18" data-site-path="ch18/index.html">18장 모방 학습: 보고 따라 하는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch19/index.html" data-site-key="ch19" data-site-path="ch19/index.html">19장 로봇 파운데이션 모델과 언어 지시<span class="snav-out">새 탭</span></a></li><li><a href="../ch20/index.html" data-site-key="ch20" data-site-path="ch20/index.html">20장 sim2real: 시뮬레이션에서 현실로<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제</a><span class="snav-cur">지금 페이지</span></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
 <div class="layout">
 <nav class="toc" aria-label="목차"><p class="toc-title">목차</p><details id="toc-details" open><summary><span>목차</span><span class="now" id="toc-now"></span></summary><div class="toc-body"><ol id="toc-list"><li><a href="#nb-4-mutables" data-short="가변 객체 실습">가변 객체 실습<span class="rng">list와 tuple, 빈칸 채우기</span></a></li><li><a href="#nb-py-practice-01-datatypes-control" data-short="실습 문제 01">실습 문제 01<span class="rng">자료형과 제어문 1</span></a></li><li><a href="#nb-py-practice-02-datatypes-control" data-short="실습 문제 02">실습 문제 02<span class="rng">자료형과 제어문 2</span></a></li></ol></div></details></nav>
 <main>
@@ -4272,7 +4374,6 @@ del _make_runtime_names
   var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch2", "ch20", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "cone", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "wiki"];
   var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "ch14": {"title": "14장 내비게이션: 바퀴 로봇을 목적지까지", "path": "ch14/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "ch15": {"title": "15장 매니퓰레이션: 물건을 잡고 옮기기", "path": "ch15/index.html"}, "cone": {"title": "마찰 원뿔 그림 풀이", "path": "cone/index.html"}, "ch16": {"title": "16장 MPC 맛보기: 앞을 내다보며 움직이기", "path": "ch16/index.html"}, "ch17": {"title": "17장 강화 학습: 시행착오로 배우는 로봇", "path": "ch17/index.html"}, "ch18": {"title": "18장 모방 학습: 보고 따라 하는 로봇", "path": "ch18/index.html"}, "ch19": {"title": "19장 로봇 파운데이션 모델과 언어 지시", "path": "ch19/index.html"}, "ch20": {"title": "20장 sim2real: 시뮬레이션에서 현실로", "path": "ch20/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
   var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
-  var THEME_KEY = "robot-site-theme";
 
   // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
   // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
@@ -4533,19 +4634,6 @@ del _make_runtime_names
 
   if (!IS_MAIN) return;
 
-  // Theme passing: the viewer stamps its light or dark choice (data-theme) on the main page only. Save it for
-  // the sub-pages; with no stamp ("system"), clear it so they follow prefers-color-scheme.
-  var html = document.documentElement;
-  function saveTheme() {
-    try {
-      var t = html.getAttribute('data-theme');
-      if (t === 'dark' || t === 'light') localStorage.setItem(THEME_KEY, t);
-      else localStorage.removeItem(THEME_KEY);
-    } catch (e) { /* storage blocked: sub-pages follow prefers-color-scheme */ }
-  }
-  saveTheme();
-  try { new MutationObserver(saveTheme).observe(html, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
-
   // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
   function parse() {
     var h = location.hash ? location.hash.slice(1) : '';
@@ -4574,6 +4662,8 @@ del _make_runtime_names
     var box = document.getElementById('site-deep');
     var list = document.getElementById('site-pages');
     if (!list) return;
+    var disclosure = list.querySelector('details.index-fold');
+    if (disclosure) disclosure.open = true;
     if (!box) {
       box = document.createElement('p');
       box.id = 'site-deep';
