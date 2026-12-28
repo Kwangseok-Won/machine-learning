@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T22:16Z
-- now: the page generative is written (lessons/drafts/generative.patch) and is being checked by an agent that wrote none of it; then the claude.ai site (version 62) gets transformer and generative as version 64. For ch19 vla-rl is written, world-model is being written, then a check of both. Unfinished pages stand as patches in lessons/drafts. Then the additions to chapters 2 to 13. Pull request 31 into main is open and green. GitHub Pages is published from main by the PC's side
+- last update (UTC): 2026-12-28T22:22Z
+- now: two independent checks run: the page generative, and the parts vla-rl and world-model of ch19 (all stand as patches in lessons/drafts); then the claude.ai site (version 62) gets transformer, generative and the whole ch19 as version 64. Then the additions to chapters 2 to 13. Pull request 31 into main is open and green. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -149,3 +149,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T21:55Z, watcher session: the check 'exercises (chapters)' of pull request 31 was red once at 7b2bb3e (green at b9f11f9 with the same site): the theme check read the colors before the page had the new system scheme; it waits for them now, as its second loop already did.
 - 2026-12-28T22:06Z, watcher session: vla-rl adapted (50 claims hold, 12 corrected, 6 left out, 1 not verifiable): lessons/drafts/ch19-more.patch, base dfbeae8. All checks of pull request 31 are green at dfbeae8, no conflicts.
 - 2026-12-28T22:16Z, watcher session: flow-matching (21 claims hold, 4 corrected, 9 left out) and one-step-flow (32, 5, 9) adapted: the page generative has five parts, 28 figures, 25 questions. Its independent check starts.
+- 2026-12-28T22:22Z, watcher session: world-model adapted (47 claims hold, 13 corrected, 6 left out): ch19 has its eight parts in lessons/drafts/ch19-more.patch. The check of vla-rl and world-model starts.

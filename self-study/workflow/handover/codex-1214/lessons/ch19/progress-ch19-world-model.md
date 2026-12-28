@@ -7,3 +7,4 @@
 - code/world-model/rail,cem .py/.txt done; check/world-model-figures.py draws 9 figures (looked at). Next: lessons/world-model.md by hand
 - lessons/world-model.md first full draft written; next: verify open claims (Cosmos physics quote, WAM tasks 62/114, Cosmos3 weights), terms rows, page head, build, check md/py
 - lesson builds; page head, groot/vla-rl links done; terms rows done. next: check/world-model.md+.py, full build, tests, look, STATE, README, shared-changes, links-world-model.json
+complete (2026-12-28)

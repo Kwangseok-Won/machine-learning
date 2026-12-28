@@ -57,3 +57,17 @@ For the merge with clip: pi0 links `lesson:clip` once (section action-expert); S
 - Not touched: links.json, sources.json, sources.md, build and test code.
 - The lesson links flow matching only to pi0; when the page generative stands, `vla-rl#density` could link its part on densities.
 - For the site: `ch19b/join/links-vla-rl.json` (five links; every anchor exists in out/).
+
+# Changes to shared files of the kit (page ch19), stage world-model (2026-12-28), all under wt-19b SP/roadmap
+
+- `terms.tsv`: a heading `# World Model` and ten rows at the very end: world model, dynamics model, reward model, model-free, model-based, imagination, CEM, elite, RSSM, collapse. No other row touched. If the page generative adds a row for collapse (posterior or mode collapse), keep the meanings apart.
+- `converted.json`: not touched (the text and the figures were written by hand, convert.py was not run).
+- `pages/ch19.md`: `world-model` at the end of `lessons:`, and seven places of the head (line of section 8, order, time, sources).
+- `lessons/groot.md`, `lessons/vla-rl.md`: one link sentence each ("로드맵의 World Model" is now "8절" and "다음 절").
+- `README.md`: ch19 has seven adapted lessons (lines 10 and 15); in the table of decks ch19 also links learn2b once.
+- `STATE.md`: one section "19장의 마지막 강의 world-model (2026-12-28)" before "남은 것"; the row `ch19` of the table "남은 강의의 자리".
+- `out/ch19.html` rebuilt; the other pages in out/ are byte for byte the same.
+- New files: `lessons/world-model.md`, `figures/world-model/` (9), `check/world-model.md`, `check/world-model.py`, `check/world-model-figures.py` (it imports the pen of check/pi0-figures.py), `code/world-model/` (rail.py, cem.py and their .txt).
+- Not touched: links.json, sources.json, sources.md, build and test code.
+- The lesson links `lesson:vae` once ("VAE에서 온 생각입니다"): the roadmap for now, our page after the merge.
+- For the site: `ch19b/join/links-world-model.json` (six links; every anchor exists in out/).

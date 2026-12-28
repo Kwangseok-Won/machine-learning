@@ -1,0 +1,7 @@
+- 2026-12-28T22:16:29Z stage check started: briefs, ddpm, flow-matching, one-step-flow read
+- numbers recomputed (gen/chk/a.py): all right. Fix ideas: vae 'KL table 가는', beta=100 92% unexplained, 1.1이 -2.3; ddpm#robot DDIM has no step noise; shortcut 1/128 sentence; 78% vs 84% ; VLA/LIBERO/SmolVLA unexplained; one-step. Next: papers in gen/src
+- sources opened (all robot papers, shortcut, MeanFlow, iMF, Lipman, Liu, CM, DDPM, DDIM, 2209.15571 p1-2, 2412.06264 p1-4). Found: Albergo's own interpolant is cos/sin not straight -> say in 더 읽기; CP 192 ms is DDIM 15 steps; Chen 84% = setting search, 78% = final comparison; shortcut ladder: d from 1/128 to 1/2 trains 2d. No wrong number.
+- linked sections of act, diffusion-policy, pi0, groot, off-policy, q167/168 read: symbols and signs agree with the guide. Fix list goes to gen/chk/fix.py. flow-matching#diffusion "0.75에서 한 번 더 묻습니다" is wrong (both ask four times). Own VAE run in gen/chk/v.py.
+- 28 figures looked at: vae.svg shows β before it is explained, meanflow.svg says 2.0 where text says 2.1; rest fine. BROKEN: pi0#pi0-time -> pi0#time (3 lessons, build did not stop). outside links 200 (github 403 by proxy; raw 200). Now fix.py
+- gen/chk/fix.py applied ONCE (do not rerun)
+- fixes built; narrow n0-n2 to look at; then records, STATE, README, join, look.js x3(+ch17), leaks
