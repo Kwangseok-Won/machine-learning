@@ -5,3 +5,4 @@
 - added sources: 2604.23073 (RL Token, v2), 2512.01801 (GR-RL v3), rl4vla repo de46e01 (reward = DIFFERENCE, simpler_wrapper.py 38-49: holding pays once), RLinf 6bdb3a9, lerobot d764593 (no RECAP), openpi 215abfb (no RL). DSRL LIBERO "10,000 samples" does not fit its fig 8 axis (3e5 steps): leave out, use real robot 5/20->18/20. 13 hours espresso: pi*0.6 paper intro.
 - plan of sections: ceiling(+recovery), loop(+zero start, python fragment), reward(+hacking), tokens, density, four-ways(noise-path, filtered-bc, noise-policy, advantage-condition), sim-real(cost,reuse,intervention,safety), now, questions, check, more. GAE fold dropped (ch17 has it)
 - code/vla-rl/cup_rl.py+txt done; writing check/vla-rl-figures.py (11 figures) then lessons/vla-rl.md by hand
+- lessons/vla-rl.md first full draft written; next: terms, build, verify few claims (table7 columns, RL4VLA stuck, DPPO eval pixel only), check md+py, page head, records

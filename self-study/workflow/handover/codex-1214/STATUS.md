@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T21:55Z
+- last update (UTC): 2026-12-28T21:57Z
 - now: the page transformer is built into the site in the branch; the claude.ai site (version 62) gets it together with the page generative as version 64: vae and ddpm are written (lessons/drafts/generative.patch, base b9f11f9), flow-matching and one-step-flow follow, then its check. Beside it vla-rl for ch19, then world-model, then the additions to chapters 2 to 13. Pull request 31 into main is open. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
