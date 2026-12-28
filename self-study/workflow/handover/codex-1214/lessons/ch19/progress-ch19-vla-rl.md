@@ -1,0 +1,4 @@
+# progress, stage vla-rl
+- 2026-12-28: read head, briefs, README; reading lesson
+- sources in ch19b/src/vlarl (*.txt layout, *.r.txt flow; helper ch19b/p.py id width regex...). pi*0.6 v2 read to the end: all lesson claims right; to add: label from critic (value 50 steps later), not outcome: outcome labels would equal filtered BC
+- numbers of all 13 papers confirmed by grep. CORRECTIONS found: (1) noise-in-steps methods run WITHOUT noise after training (DPPO eta=0 eval, ReinFlow/piRL discard noise net): lesson says final action jitters; (2) likelihood can be estimated by Hutchinson trace, only inaccurate with few steps (piRL 3.x, ReinFlow eq4-5); (3) DSRL policy outputs mean+spread, bounded [-b,b], steerability not guaranteed; (4) RLDG is not filtered BC of own successes; (5) SFT few-shot vs full-data SFT numbers must be beside (piRL 94.2/96.9; SimpleVLA 86.5); (6) SimpleVLA T7: 0 demos -> RL stays 0; (7) pi0 chunk 50x18

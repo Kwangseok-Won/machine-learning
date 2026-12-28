@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T21:48Z
-- now: the page transformer is checked and built into the site in the branch (all tests pass); the claude.ai site (version 62) gets it together with the page generative as version 64; vae and ddpm are being written, then flow-matching and one-step-flow, its check. Then vla-rl and world-model for ch19, the additions to chapters 2 to 13. Pull request 31 into main is open. GitHub Pages is published from main by the PC's side
+- last update (UTC): 2026-12-28T21:52Z
+- now: the page transformer is built into the site in the branch; the claude.ai site (version 62) gets it together with the page generative as version 64: vae and ddpm are written (lessons/drafts/generative.patch, base b9f11f9), flow-matching and one-step-flow follow, then its check. Beside it vla-rl for ch19, then world-model, then the additions to chapters 2 to 13. Pull request 31 into main is open. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -145,3 +145,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T21:30Z, watcher session: site version 62 (1798493375-6ba8): ch19 with five lessons, nn, and everything main gained in pull requests 13 to 30; 126 files sent, all 487 served files have the sha256 of site/out. gpt (32 claims hold, 12 left out) and vit (30, 2 corrected, 10 left out) are written: the page transformer waits for its check (0.54 million tokens; 6.5 million since the take-over). New question for the learner: do the three new PDFs of the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - 2026-12-28T21:41Z, watcher session: pull request 31 into main is open (ch19, nn). Its check 'exercises (chapters)' was red: three code fragments of the new pages did not run in the browser. They have setup code or a browser example now (decks/interactive/chapter_context.js); a page with Python fragments needs that from now on. editor.js on the claude.ai site is older by this fix and goes with the next version.
 - 2026-12-28T21:48Z, watcher session: the page transformer checked (no number wrong, three statements narrowed; 0.41 million tokens, 6.9 million since the take-over) and joined: 23 links, two browser examples; test_site 146,051, test_decks 77,372, roadmap 19,875 checks and the browser checks pass. The checks of pull request 31 were all green at e4ca279.
+- 2026-12-28T21:52Z, watcher session: vae (25 claims hold, 3 corrected, 7 left out) and ddpm (32, 4, 7) adapted (0.55 million tokens; 7.5 million since the take-over); they stand in lessons/drafts/generative.patch (base b9f11f9) until the page is whole.

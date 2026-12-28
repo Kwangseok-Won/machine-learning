@@ -4,3 +4,4 @@
 - ddpm: lessons/ddpm.md drafted too. Rows added to terms.tsv (VAE block), pages/generative.md started.
 - generative-guide.md + check/.py done; act/diffusion-policy/off-policy: 4 link edits (originals rm/gen/tmp/*.orig.md). Next: beta table, check/vae.md ddpm.md generative-guide.md, look.js, STATE, sources.md, shared-changes.md, README counts
 - records, STATE, sources.md, shared-changes.md, later-links.md written. Left: beta table from vae_runs (12 lines), copy to check/vae_runs.txt, build, tests, look, read page once, final
+- COMPLETE 2026-12-28: build OK, test_roadmap ALL CHECKS PASSED (19319), look.js ALL CHECKS PASSED, figures seen in both themes. Next stage: flow-matching, one-step-flow, rows in generative-guide and check/generative-guide.py, widget.

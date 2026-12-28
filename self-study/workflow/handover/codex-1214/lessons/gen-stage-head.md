@@ -4,7 +4,7 @@ Read first, each once and to its end: /home/user/scratch/rm/dl-brief.md (specifi
 
 SP is /home/user/scratch/wt-19/self-study. You write in SP/roadmap, /home/user/scratch/rm/gen/ and your progress file only. Another agent works on the page transformer in another worktree and both are merged: touch shared files (terms.tsv, STATE.md, converted.json, links.json, sources.json) as little as possible, never reorder them, and list your changes in /home/user/scratch/rm/gen/shared-changes.md. Folders rm/ch14, ch15, ch18, ch20 named in notes do not exist here.
 
-Changes: ch19 (clip, rt1, vla-tokens, pi0, groot) and nn (nn-guide, linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet) are finished: link to them. The page transformer (tokenizer, transformer, gpt, vit) stands in /home/user/scratch/wt-19b only: do not link to it, put wishes for such links into /home/user/scratch/rm/gen/later-links.md.
+Changes: ch19 (clip, rt1, vla-tokens, pi0, groot) and nn (nn-guide, linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet) are finished: link to them. The page transformer (tokenizer, transformer, gpt, vit) is finished too and stands in your worktree: link to it.
 
 You check the lessons yourself before adapting them (no letter exists): recompute every number and figure value, verify formulas a second way, open the source for every statement about a paper, library, data set or default value, ask of each general sentence under which condition it holds. The record check/<lesson>.md lists the claims with verdicts (holds, corrected, left out, not verifiable); check/<lesson>.py (standard library) recomputes.
 
