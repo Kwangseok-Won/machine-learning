@@ -588,7 +588,8 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
 | `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
@@ -612,3 +613,13 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 글을 쓰지 않은 쪽이 확인했습니다. 더한 것: 관절이 이미 한계 밖이면 제어기가 바로 꺼지는 일, 드라이버가 켤 때의 읽기 실패를 알아채지 못하는 일, 다시 active로 올려도 토크가 돌아오지 않는 일, 켜고 끄는 명령. 고친 것은 `check/ros2-control.md`의 2절에 있습니다.
 - 뺀 것이 있는 자리: 감속비는 7장 25차시(7.11), 1차 지연은 24차시(7.7), 길에 시각을 매기는 일은 13장 19차시, 계획 쪽의 MoveIt은 15장 `classical-pick`입니다.
 - 다시 볼 때: ros2_controllers의 다음 판이 Lyrical에 풀리면 `stopped_velocity_tolerance`의 결함(#2849) 문장과 판 번호를 고칩니다. 드라이버의 판도 함께 봅니다. ROS 2와 실제 팔에서 돌린 것은 없습니다.
+
+## 12장의 더 알아보기: pid-control (2026-12-29)
+
+- `more/ch12.md`가 12장 페이지(`robotics/ch12/page/pid.html`)의 용어집 앞에 강의 `pid-control`을 넣습니다. 강의의 카트 대신 본문의 진자와 2관절 팔로 모든 수를 다시 구했습니다. 기록은 `check/pid-control.md`입니다.
+- 넣은 것: 박자가 늦은 순간의 D 항, 돌아가는 중에 바꾸는 이득, minimum jerk 목표가 치르는 값, 목표의 속도와 가속도 앞먹임, 서두르면 팔꿈치가 흔들리는 일, 정책이 1초에 30개 보내는 목표(계단과 선), PID의 박자가 더 빨라야 하는 까닭.
+- 뺀 것과 그 자리: P, D, I와 처짐과 와인드업(12.2~12.6절), 미분 킥과 잡음(12.7절), 중력 앞먹임(12.9절), 적분법의 비교(4장 15차시), minimum jerk의 식(15장 `classical-pick#path`), 층마다 다른 빠르기(19장 `pi0#two-systems`), SO-101 서보의 이득(12장 실물, 20장 `real-robot#servo`).
+- 강의와 달라진 것: 시간을 재도 늦음은 남음, 이득은 \(k_p\)와 \(k_d\)도 바꾸는 순간 뜀, 같은 시간이면 minimum jerk가 경사 목표보다 팔꿈치를 더 흔듦, 손끝의 변화량을 내는 정책도 있음, LeRobot은 곧은 선으로 잇고 기본값은 잇지 않음.
+- 글을 쓰지 않은 쪽이 확인했습니다(2026-12-29). 고친 것: 어깨 가속도의 칸(0.04초 평균으로), 느린 박자의 흔들림 폭(46~67도), 380N·m의 셈, 정책이 1초에 30번 계산한다는 말. 더한 것: `control_toolbox`의 PID가 오차를 미분해 목표가 뛸 때와 처음 부를 때 킥이 나간다는 주의.
+- `policy-gradient.md`의 링크 하나를 본문의 D 항(`page:ch12#s14-3`)으로 바꿨습니다. `lesson:pid-control`은 이제 더한 절로 갑니다.
+- 남은 것: 본문 15차시 과제 1의 마지막 문장(모서리를 둥글리면 휘청임이 더 줄어든다)은 같은 0.5초에서는 반대입니다. 본문을 고칠지는 주 세션이 정합니다. 실제 모터, LeRobot, ROS 2에서는 돌리지 않았습니다. Flash와 Hogan 1985는 초록만 읽었습니다. `control_toolbox`의 다음 판이 Lyrical에 풀리면 D 항의 문장을 다시 봅니다.
