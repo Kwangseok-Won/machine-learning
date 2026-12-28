@@ -351,6 +351,14 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 정한 말: 칸(bin), 클래스(class), 기술(skill), 모드(mode), 롤, 피치, 비중(TokenLearner의 weight), 방해 물체를 씁니다. binning, autoregressive, argmax, sampling, k-means, swish는 영어로 둡니다. "행동 토큰"은 용어표에 넣지 않았습니다. 넣으면 `act`와 `diffusion-policy`의 첫 자리에도 영어를 붙여야 합니다.
 - 하지 않은 것: RT-1을 돌려 보지 않았습니다. 움직이는 그림은 넣지 않았습니다. 페이지 머리의 글(`pages/ch19.md`)은 아직 수업의 두 차시만 말합니다.
 
+## 19장의 강의 vla-tokens (2026-12-28)
+
+- 글 `lessons/vla-tokens.md`(제목은 "행동을 글처럼 쓰는 모델 RT-2와 OpenVLA"), 그림 12개, 기록과 스크립트 `check/vla-tokens.*`가 있습니다. 페이지에서 rt1 다음에 섭니다.
+- 기록은 맞음 57, 고침 23, 뺌 2입니다. PC에서 찾은 고칠 곳 17군데를 논문, 공개된 코드, 가중치 파일의 머리, 계산에서 모두 다시 확인했습니다. PC의 목록에 없던 고침이 둘 있습니다. OpenVLA는 RT-2-X의 약 7분의 1이고(강의는 8분의 1), 시간표 그림은 같은 GPU(A100)에서 잰 값으로 새로 그렸습니다.
+- 뒤의 강의가 이을 수 있는 자리: `vla-tokens#`의 vlm-vla, action-token, quantile, generate, training, co-fine-tuning, rt2x, generalization, new-motion, ignore, openvla, data, new-robot, lora, quantization, weakness, precision, speed, oft입니다. VLM과 VLA의 뜻은 vlm-vla에서, 덩어리로 빨라지는 까닭은 speed와 oft에서 설명합니다.
+- 정한 말: 분위수, 탐욕 디코딩을 씁니다. co-fine-tuning, LoRA, rank, projector, embodiment, parallel decoding은 영어로 둡니다. 비트(bit)는 용어표에 넣지 않았습니다. 넣으면 `classical-pick`의 첫 자리에도 영어를 붙여야 합니다.
+- 하지 않은 것: 모델을 돌려 보지 않았습니다. 성공률과 시간은 논문의 값입니다. 움직이는 그림은 넣지 않았습니다.
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
