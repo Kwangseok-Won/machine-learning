@@ -14,3 +14,9 @@
 - `converted.json`: entries for lessons/figures of autograd and pytorch-mlp, written by convert.py.
 - `STATE.md`: one section before "## 남은 것" (after stage a's). `sources.md`: three phrases in the section on nn-guide.
 - `links.json`, `sources.json`, `render.py` and the pages of the other chapters' lessons: unchanged. out/ of all pages rebuilt.
+
+## Stage c (2026-12-28)
+- `terms.tsv`: two blocks added at the end: "# 딥러닝 기초: CNN" (receptive field, parameter sharing, max pooling, translation equivariance, translation invariance) and "# 딥러닝 기초: ResNet" (residual connection, transfer learning, degradation, GroupNorm, FrozenBatchNorm). Nothing else changed.
+- `converted.json`: entries for lessons/figures of cnn and resnet, written by convert.py (deleted figures included).
+- `STATE.md`: one section before "## 남은 것". `sources.md`: three phrases in the section on nn-guide.
+- `links.json`, `sources.json`, the scripts and the lessons of other pages: unchanged. out/ of all pages rebuilt; links to cnn and resnet in ch18 (behavior-cloning) now lead to our page.

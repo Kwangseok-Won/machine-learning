@@ -433,6 +433,19 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 
 다시 하지 않은 것입니다. 모델은 하나도 돌리지 않았습니다. 실제 휴대 전화에서는 보지 못했습니다.
 
+## 딥러닝 기초의 마지막 두 강의 cnn과 resnet, 머리글 (2026-12-28)
+
+- 페이지 `nn`의 글이 모두 들어왔습니다. 순서는 nn-guide, linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet입니다. 그림 55개, 문제 42개입니다.
+- `cnn`(제목 "CNN과 합성곱"): 그림 9개(강의의 17개에서 줄임), 기록은 맞음 30, 고침 2, 뺌 12입니다. `resnet`(제목 "깊은 CNN과 ResNet"): 그림 8개(19개에서 줄임), 맞음 41, 고침 1, 뺌 11입니다. PC의 확인이 없어서 모두 여기서 확인했고, 합성곱과 층의 크기와 파라미터는 PyTorch 2.16.0으로도 셌습니다.
+- 고친 것: 출력이 입력과 같은 만큼 옮겨 간다는 말에 조건(보폭 1, 테두리에 걸리지 않음)을 붙였습니다. spatial softmax의 예를 18장의 예와 좌표로 바꿨습니다. BatchNorm의 "14분의 1"은 학습률 말고 다른 설정도 바꾼 결과라고 적었습니다. 층을 쌓기만 하면 기울기가 전해지지 않는다는 강의의 말은 ResNet 논문과 달라 뺐습니다.
+- 교재 9.8절과 논문이 다른 곳: 교재는 잔차 연결을 기울기 소실로 설명하고, 논문은 그럴 가능성이 낮다고 적습니다. 배치 정규화가 있고 없는 차이라고 `resnet#gradient`의 상자 둘에 적었습니다.
+- 뒤에서 이을 수 있는 자리: `cnn#`의 flatten, convolution(필터, 특징 맵), learn, sharing(이동 등변성), size(패딩, 보폭), channels(1×1 합성곱), pooling(전역 평균 풀링), receptive-field, lenet, robot(자리를 남기기). `resnet#`의 degradation, residual(지름길), gradient, batch-norm(γ와 β, 이동 평균, eval), small-batch(GroupNorm, FrozenBatchNorm), block, structure(ResNet-18의 표), pretrained(전이 학습, 얼리기, 미세조정), robot(ACT와 확산 정책의 비교)입니다.
+- 정한 말: 수용 영역, 파라미터 공유, 최대 풀링, 이동 등변성, 이동 불변성, 잔차 연결, 전이 학습을 용어표에 더했습니다. degradation, bottleneck, GroupNorm, FrozenBatchNorm은 영어로 둡니다. 필터, 보폭, 풀링, 지름길은 글에서만 영어를 붙였습니다. 표에 넣으면 다른 페이지의 다른 뜻(행동 필터, 걸음의 폭)에도 붙여야 합니다. 논문의 plain network는 "평범한 신경망"입니다(교재의 "평범한 CNN").
+- 사진의 칸을 그린 그림 셋(`shift-mlp`, `conv-shift`, `conv-two-filters`)은 두 테마에서 같은 색입니다. 글이 "흰 칸"이라고 말합니다.
+- `nn-guide`: 표가 28줄이 되었고 18장과 19장 앞에 읽을 것을 나눠 적었습니다. 머리글(`pages/nn.md`)에 걸리는 시간과 읽는 순서를 적었습니다.
+- 페이지 전체를 읽고 고친 곳: `linear-regression`에서 ACT, LeRobot, ImageNet이 처음 나올 때 한마디씩 풀었습니다. `pytorch-mlp`의 토큰도 그렇습니다. `autograd`의 ResNet 링크는 `resnet#gradient`로 갑니다.
+- 하지 않은 것: 움직이는 그림(XOR를 두 층으로 배우는 것)은 넣지 않았습니다. `autograd#result`의 표와 그림 둘이 같은 것을 보여 주고, 만들고 시험하는 데 이 단계의 5분의 1이 넘게 듭니다. 글을 쓰지 않은 쪽의 확인 단계와 사이트에 넣는 제안(`rm/nn/join/`)은 아직입니다.
+
 ## 남은 것
 
 - 19장의 다섯 강의(clip, rt1, vla-tokens, pi0, groot)는 확인까지 끝났습니다(2026-12-28). 사이트에 넣는 일이 남았습니다. 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.

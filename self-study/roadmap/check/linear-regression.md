@@ -62,7 +62,7 @@
 | 28 | XM430-W350의 엔코더는 4096눈금 (402행) | ROBOTIS e-Manual의 Resolution: 4096 pulse/rev | 맞음 | `한 바퀴를 4096눈금으로` |
 | 29 | 652배, 제곱하면 약 42만 배 (403행) | 계산(`check/linear-regression.py`) | 맞음 | `약 42만 배` |
 | 30 | 같은 모델이라도 학습률을 42만 분의 1로 줄여야 한다 (403~404행) | 한 입력짜리 MSE에서만 정확함. 다른 입력과 층이 있는 모델에서는 그대로 맞지 않음 | 고침 | `이 직선에서라면` |
-| 31 | LeRobot의 ACT는 사진, 상태, 행동을 모두 데이터셋의 평균과 표준편차로 바꾼다 (407행) | `configuration_act.py`는 셋 다 MEAN_STD. 그러나 `configs/default.py`의 `use_imagenet_stats: bool = True` 때문에 `datasets/factory.py`가 카메라의 통계를 ImageNet의 것으로 바꿈 | 고침 | `카메라 사진에는 기본으로 ImageNet의` |
+| 31 | LeRobot의 ACT는 사진, 상태, 행동을 모두 데이터셋의 평균과 표준편차로 바꾼다 (407행) | `configuration_act.py`는 셋 다 MEAN_STD. 그러나 `configs/default.py`의 `use_imagenet_stats: bool = True` 때문에 `datasets/factory.py`가 카메라의 통계를 ImageNet의 것으로 바꿈 | 고침 | `데이터셋 ImageNet의 평균과` |
 | 32 | 고윳값 11.09, 한계 0.18 (394~396행) | 계산(`check/linear-regression.py`) | 맞음 | `약 11.09입니다` |
 | 33 | 합에 η를 쓰는 것은 평균에 Nη를 쓰는 것과 같다 (410행) | 계산(`check/linear-regression.py`) | 맞음 | `평균에 0.3을 쓰는 것과` |
 | 34 | 평균을 쓰면 배치의 크기를 바꿔도 같은 학습률을 쓸 수 있다 (410~411행) | 손실의 크기만 그대로임. 배치가 작으면 기울기가 더 흔들림. 교재 5.11절의 배치 1, 32, 1000 비교 | 고침 | `알맞은 학습률은 다시 찾아보아야 합니다` |

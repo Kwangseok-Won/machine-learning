@@ -38,7 +38,7 @@ LeRobot으로 정책(policy)의 학습(training)을 돌리면 화면에 걸음(s
 
 ### 고르는 문제의 손실 {#pytorch-mlp-cross-entropy}
 
-숫자를 맞히는 문제에는 [MSE](lesson:linear-regression#mse)를 썼습니다. 여럿 가운데 하나를 고르는 문제에는 다른 손실을 씁니다. 행동(action)을 [토큰(token)](lesson:vla-tokens#training)으로 바꿔 고르는 로봇 모델도 이 손실로 배웁니다.
+숫자를 맞히는 문제에는 [MSE](lesson:linear-regression#mse)를 썼습니다. 여럿 가운데 하나를 고르는 문제에는 다른 손실을 씁니다. 행동(action)을 번호가 붙은 [토큰(token)](lesson:vla-tokens#training)으로 바꿔 고르는 로봇 모델도 이 손실로 배웁니다.
 
 먼저 로짓을 확률로 바꿉니다. 로짓마다 \(e^z\)를 구하고 그 합으로 나누면 모두 양수이고 더하면 1입니다. 이것이 **소프트맥스**(softmax)입니다.
 

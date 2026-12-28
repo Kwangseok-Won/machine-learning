@@ -1680,7 +1680,7 @@ window.MathJax = {
 </div></details>
 <h3 id="behavior-cloning-head">로봇 팔의 action head</h3>
 <p>이제 로봇 팔로 갑니다. 이 절의 로봇 팔은 관절 6개와 집게 1개라서 자세가 숫자 7개로 정해집니다. 관측은 팔 앞에 고정한 카메라의 사진 한 장과 지금의 각도 7개입니다. 행동은 다음 순간 가야 할 목표 각도 7개입니다. 사진은 픽셀(pixel) 하나에 빨강, 초록, 파랑의 밝기 세 숫자가 있습니다. 그래서 224×224 사진 한 장은 숫자 <span class="nw">\(224 \times 224 \times 3 = 150{,}528\)개입니다.</span></p>
-<p>이 숫자들은 먼저 요약합니다. 다른 큰 데이터로 미리 학습해 둔 모델을 빌려 쓰는데, 이렇게 미리 학습해 두는 일을 사전학습(pretraining)이라고 합니다. 예를 들어 ResNet-18은 ImageNet의 사진 약 128만 장을 사물 이름 1000가지로 나누도록 학습한 모델입니다. 이 모델은 사물 이름을 맞히기 직전에 사진을 숫자 512개로 요약합니다. 이렇게 입력을 요약한 숫자 묶음을 특징(feature)이라 하고, 입력을 특징으로 바꾸는 부분을 인코더(encoder)라고 합니다. 뉴런이 입력마다 곱하는 숫자를 가중치(weight)라고 합니다. 인코더의 가중치를 고정해 시연으로 고치지 않는 것이 얼리기(freeze)입니다. ResNet의 구조는 <a href="https://woolimi.github.io/robotics-roadmap/#/p/resnet" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">ResNet</a>에서 다룹니다.</p>
+<p>이 숫자들은 먼저 요약합니다. 다른 큰 데이터로 미리 학습해 둔 모델을 빌려 쓰는데, 이렇게 미리 학습해 두는 일을 사전학습(pretraining)이라고 합니다. 예를 들어 ResNet-18은 ImageNet의 사진 약 128만 장을 사물 이름 1000가지로 나누도록 학습한 모델입니다. 이 모델은 사물 이름을 맞히기 직전에 사진을 숫자 512개로 요약합니다. 이렇게 입력을 요약한 숫자 묶음을 특징(feature)이라 하고, 입력을 특징으로 바꾸는 부분을 인코더(encoder)라고 합니다. 뉴런이 입력마다 곱하는 숫자를 가중치(weight)라고 합니다. 인코더의 가중치를 고정해 시연으로 고치지 않는 것이 얼리기(freeze)입니다. ResNet의 구조는 <a href="../nn/index.html#resnet">ResNet</a>에서 다룹니다.</p>
 <p>사진의 특징 512개와 각도 7개는 앞뒤로 이어 붙여 숫자 519개짜리 입력 하나로 만듭니다. 앞의 512개가 사진이고 뒤의 7개가 각도입니다. 이 순서는 학습할 때와 실행할 때 같아야 합니다. 모델의 끝에서 행동을 내놓는 작은 부분을 <strong>action head</strong>라고 합니다. 가장 단순한 action head는 층 두 개짜리 MLP(multilayer perceptron)입니다. MLP는 한 층의 출력을 다음 층의 모든 뉴런에 넣는 단순한 신경망입니다. 숫자 519개를 뉴런 256개짜리 은닉층(hidden layer)에 넣고, 그 출력을 뉴런 7개짜리 출력층(output layer)에 넣습니다. 은닉층은 입력과 출력 사이의 층이고, 출력층은 마지막 층입니다.</p>
 <figure class="lf" id="behavior-cloning-fig-action-head" style="--w:600px"><div class="lf-scroll"><svg role="img" aria-label="가장 단순한 action head. 224×224×3 사진을 사전학습 인코더가 특징 512개로 요약합니다. 각도 7개를 이어 붙인 519개를 MLP가 뉴런 256개를 거쳐 목표 각도 7개로 바꿉니다. 이 출력과 시연의 각도 7개로 MSE를 잽니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330">
 <defs><marker id="behavior-cloning-action-head-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2)"/></marker></defs>
@@ -1887,7 +1887,7 @@ window.MathJax = {
 <text x="300" y="280" fill="var(--lf-text2)" font-size="12" text-anchor="middle">줄인 숫자에 관절 각도 7개를 이어 붙여 action head에 넣습니다</text>
 </svg></div>
 <figcaption>같은 사진을 숫자 512개, 4개, 64개로 줄이는 세 길.</figcaption></figure>
-<p>줄인 숫자가 적을수록 필요한 시연이 대체로 적지만, 그만큼 버리는 정보도 많습니다. CNN의 구조는 <a href="https://woolimi.github.io/robotics-roadmap/#/p/cnn" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">CNN</a>에서 다룹니다.</p>
+<p>줄인 숫자가 적을수록 필요한 시연이 대체로 적지만, 그만큼 버리는 정보도 많습니다. CNN의 구조는 <a href="../nn/index.html#cnn">CNN</a>에서 다룹니다.</p>
 <details class="fold"><summary>심화: 세 방법의 비교와 마스크의 특징</summary><div class="inner">
 <div class="tbl"><table>
 <thead><tr><th scope="col">비교 항목</th><th scope="col">사전학습 인코더</th><th scope="col">사람이 정한 특징</th><th scope="col">처음부터 학습하는 작은 CNN</th></tr></thead>
@@ -7022,7 +7022,7 @@ window.MathJax = {
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
-<p>이 페이지에 나온 말 180개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 181개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>KL 발산<span class="en">KL divergence</span></dt><dd>두 확률 분포가 얼마나 다른지</dd></div>
 <div><dt>가중치<span class="en">weight</span></dt><dd>입력마다 곱하는 숫자</dd></div>
@@ -7178,6 +7178,7 @@ window.MathJax = {
 <div><dt>end-to-end</dt><dd>센서 값에서 명령까지를 신경망 하나로 한 번에 배우는 방식</dd></div>
 <div><dt>few-shot</dt><dd>예시 몇 개만 보고 하는</dd></div>
 <div><dt>FiLM</dt><dd>조건으로 만든 두 수를 곱하고 더해 신경망의 중간 값을 바꾸는 방법</dd></div>
+<div><dt>GroupNorm</dt><dd>사진 한 장 안에서 채널을 몇 장씩 묶어 평균과 분산을 맞추는 정규화</dd></div>
 <div><dt>head</dt><dd>모델 끝에서 답을 내놓는 작은 부분</dd></div>
 <div><dt>horizon</dt><dd>앞으로 몇 걸음까지 볼지 정한 길이</dd></div>
 <div><dt>in-context imitation learning</dt><dd>새 과제의 시연을 입력으로 넣어, 더 학습하지 않고 그 과제를 하게 하는 방법</dd></div>
