@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T21:07Z
-- now: the page nn is written (seven parts) and is being checked by an agent that wrote none of it; the page of chapter 19 is written and checked; the page transformer is being written (tokenizer, transformer; then gpt, vit). ch17 to ch20 and nn go to the claude.ai site together and into main by a pull request. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
+- last update (UTC): 2026-12-28T21:11Z
+- now: the page nn is written (seven parts) and is being checked; the page of chapter 19 is written and checked; ch17 to ch20 and nn go to the claude.ai site together and into main by a pull request when that check is done. The page transformer has tokenizer and transformer (kept as lessons/tf/transformer-page.patch, not in roadmap/ yet, so that its links do not hold up that release); gpt and vit are being written. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -139,3 +139,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T20:47Z, watcher session: autograd (37 claims hold, 3 corrected, 6 left out) and pytorch-mlp (40, 5, 5) adapted and merged (kit tests 18,156 and look.js pass; 0.5 million tokens; 3.9 million since the take-over).
 - 2026-12-28T20:51Z, watcher session: the independent check of ch19 is done: no arithmetic error in the text, one sentence too broad, missing trial counts and some wording mended, 24 links and 4 slide notes for the site (0.55 million tokens; 4.5 million since the take-over).
 - 2026-12-28T21:07Z, watcher session: cnn (30 claims hold, 2 corrected, 12 left out) and resnet (41, 1, 11) adapted and merged: the page nn has seven parts, 55 figures, 42 questions (kit tests 18,737 and look.js pass; 0.56 million tokens; 5.0 million since the take-over). Its independent check starts.
+- 2026-12-28T21:11Z, watcher session: tokenizer (33 claims hold, 4 corrected, 9 left out) and transformer (32, 4, 5) adapted (0.5 million tokens; 5.5 million since the take-over). They stand in lessons/tf/transformer-page.patch (git apply --3way at b7c8e34), because ch18 and ch19 link to them. test_site.py passes here again with the pictures and lab files taken from gh-pages (140,145 checks).
