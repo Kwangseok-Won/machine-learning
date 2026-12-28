@@ -43,6 +43,38 @@ const rotation = `from math import sin, cos, radians
 a = radians(30)
 x, y = 0.3, 0.1
 print("rotated", x*cos(a)-y*sin(a), x*sin(a)+y*cos(a))`
+const flowStep = `noise, actions = 2.0, 0.0
+t, dt = 0.5, 0.25
+pred_velocity = actions - noise
+`
+const chainRule = `a, b, c, f = 2.0, -3.0, 10.0, -2.0
+d = a * b + c
+L = d * f
+# Walk back from L: each gradient is the one behind it times the local gradient.
+grad_f, grad_d = d, f
+grad_c = grad_d
+grad_a, grad_b = grad_d * b, grad_d * a
+print("L", L)
+print("gradients a b c f:", grad_a, grad_b, grad_c, grad_f)`
+const trainingLoop = `import random
+from math import exp, log
+random.seed(0)
+data = [(x / 10, int(x > 0)) for x in range(-20, 21) if x]
+w, b, lr = 0.0, 0.0, 0.5
+for epoch in range(5):
+    random.shuffle(data)
+    total = 0
+    for start in range(0, len(data), 8):
+        batch = data[start:start + 8]
+        grad_w = grad_b = 0  # forget the gradients of the last step
+        for x, y in batch:
+            p = 1 / (1 + exp(-(w * x + b)))  # forward pass
+            total -= log(p if y else 1 - p)
+            grad_w += (p - y) * x / len(batch)  # backward pass
+            grad_b += (p - y) / len(batch)
+        w -= lr * grad_w  # change the parameters
+        b -= lr * grad_b
+    print("epoch", epoch + 1, "mean loss", round(total / len(data), 4))`
 const pendulum = `from math import sin, radians, degrees
 q, v, dt = radians(30), 0, 0.002
 for step in range(1000):
@@ -762,6 +794,14 @@ solutions = list(zip(a[mask], b[mask]))`
       return planning(n, original)
     case "ch17":
       return learning(n, original)
+    case "ch19":
+      // The three lines of GR00T continue the worked example above them.
+      if (original.startsWith("noisy_trajectory")) return setup(flowStep)
+      break
+    case "nn":
+      if (original.includes("requires_grad=True")) return torch(chainRule)
+      if (original.startsWith("for x, y in loader")) return torch(trainingLoop)
+      break
     case "team":
       if (original.includes("import mujoco")) return physics(arm)
       if (

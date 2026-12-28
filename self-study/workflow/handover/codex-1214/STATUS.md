@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T21:30Z
+- last update (UTC): 2026-12-28T21:41Z
 - now: the claude.ai site is at version 62 with ch19 (six parts) and nn; a pull request into main carries them. The page transformer is written (kept as lessons/tf/transformer-page.patch, base b7c8e34) and is being checked; then generative, vla-rl and world-model, the additions to chapters 2 to 13. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
@@ -143,3 +143,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T21:21Z, watcher session: the independent check of nn is done: two XOR figures had two labels swapped, one distance was wrong, one reason said more than its paper; all other numbers right (0.44 million tokens; 5.9 million since the take-over).
 - 2026-12-28T21:24Z, watcher session: the whole site rebuilt with nn and the new ch19: test_site 143,946, test_decks 77,364, test_preview 78 checks pass, the public copy OK (492 files). The course repository was read at 9c1ec82; its main (6e544a5) has three new PDFs since, which are in no deck list yet.
 - 2026-12-28T21:30Z, watcher session: site version 62 (1798493375-6ba8): ch19 with five lessons, nn, and everything main gained in pull requests 13 to 30; 126 files sent, all 487 served files have the sha256 of site/out. gpt (32 claims hold, 12 left out) and vit (30, 2 corrected, 10 left out) are written: the page transformer waits for its check (0.54 million tokens; 6.5 million since the take-over). New question for the learner: do the three new PDFs of the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
+- 2026-12-28T21:41Z, watcher session: pull request 31 into main is open (ch19, nn). Its check 'exercises (chapters)' was red: three code fragments of the new pages did not run in the browser. They have setup code or a browser example now (decks/interactive/chapter_context.js); a page with Python fragments needs that from now on. editor.js on the claude.ai site is older by this fix and goes with the next version.
