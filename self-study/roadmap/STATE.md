@@ -378,6 +378,16 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 정한 말: 흐름 맞추기(flow matching), KV 캐시, 단계(잡음에서 행동으로 한 번 옮기는 것), 걸음(로봇)을 씁니다. action expert와 mixture of experts는 영어로 둡니다. 전문가(expert)가 이미 시연하는 쪽의 말이기 때문입니다.
 - 하지 않은 것: π0를 돌려 보지 않았습니다. 점수와 시간은 논문의 값입니다. 움직이는 그림은 넣지 않았습니다.
 
+## 딥러닝 기초의 강의 linear-regression과 perceptron (2026-12-28)
+
+- 새 페이지 `pages/nn.md`가 있습니다. 순서는 nn-guide, linear-regression, perceptron입니다. autograd, pytorch-mlp, cnn, resnet이 뒤에 섭니다.
+- `linear-regression`: 그림 9개(강의의 15개에서 줄임), 기록은 맞음 41, 고침 8, 뺌 5입니다. `perceptron`: 그림 10개(20개에서 줄임), 맞음 31, 고침 6, 뺌 7입니다. PC의 확인이 없어서 두 강의를 모두 여기서 확인했습니다. 교재 2권이 길게 설명하는 것이라 원래보다 짧게 썼고, 핵심 질문은 뺐습니다.
+- 뒤의 강의가 이을 수 있는 자리: `linear-regression#`의 model(가중치, 편향, 파라미터), mse(손실), gradient(기울기의 부호, 접힌 곳에 연쇄 법칙과 유한 차분), descent(네 단계, 걸음), learning-rate(발산), scale(표준화), normal-equation, test(과적합), robot(선형층, action head). `perceptron#`의 data(AND, OR, XOR), predict, boundary, rule, and(에폭), xor, two-layers(뉴런, 은닉층, 손으로 정한 XOR 신경망), activation(시그모이드, ReLU, ELU, 역전파의 한 문장), robot(MLP의 파라미터 세기)입니다.
+- 정한 말: 절편, 하이퍼파라미터, 퍼셉트론, 활성화 함수, 이진 분류를 용어표에 더했습니다. normal equation, step function, linearly separable은 영어로 둡니다. 경계(decision boundary), 수렴, 발산은 표에 넣지 않고 글에서 영어를 붙였습니다. 넣으면 다른 페이지의 첫 자리에도 영어를 붙여야 합니다.
+- 오차의 부호: linear-regression은 "예측 − 정답", perceptron의 규칙은 "정답 − 예측"입니다. perceptron의 rule에 까닭을 한 문단으로 적었습니다.
+- 도구: `render.py`의 상자에 「교재에서」를 더했습니다.
+- 남은 것: `nn-guide`의 표와 「배우기 전에」는 지금 있는 강의까지만 적었습니다. 마지막 강의를 쓰는 쪽이 줄을 더하고 `check/nn-guide.py`의 표도 늘립니다. 움직이는 그림은 아직 없습니다(XOR를 두 층으로 배우는 그림이 후보입니다).
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.

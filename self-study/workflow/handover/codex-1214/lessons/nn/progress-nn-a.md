@@ -5,3 +5,5 @@
 - corrections found: b slow explanation, LeRobot camera stats are ImageNet's by default (configs/default.py use_imagenet_stats), Rosenblatt threshold is >=, Novikoff bound in space with the constant 1, action = offset*0.5+default, mean loss does not make lr independent of batch
 - lesson linear-regression written, builds. Next: check/linear-regression.py/.md, tests, look; then perceptron, guide
 - linear-regression record+script done; testing it with raw perceptron moved to rm/nn/tmp/raw. Next: perceptron
+- perceptron.md and nn-guide.md written; next build fixes, check/perceptron.*, check/nn-guide.*, tests, look, STATE/shared-changes
+- complete

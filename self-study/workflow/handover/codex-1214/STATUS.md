@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T20:17Z
-- now: chapter 19: clip, rt1, vla-tokens and pi0 are on the page (in the branch, not on the sites yet); groot is being adapted, then the check of the whole page, the site; beside it the page nn (linear-regression and perceptron). The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
+- last update (UTC): 2026-12-28T20:25Z
+- now: chapter 19: four of five lessons are on the page, groot is being adapted, then the check of the whole page; the page nn has linear-regression and perceptron, autograd and pytorch-mlp are being adapted, then cnn and resnet, its check. Both pages and ch17, ch18, ch20 go to the sites together, because links between them changed. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -134,3 +134,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T20:00Z, watcher session: vla-tokens adapted (57 claims hold, 23 corrected, 2 left out; kit tests and look.js pass; 0.48 million tokens). ch18, ch19 and ch20 go to the sites together, because their links changed.
 - 2026-12-28T20:05Z, watcher session: clip adapted and merged (60 claims hold, 23 corrected, 4 left out; kit tests 16,092 and look.js pass; 0.43 million tokens; 1.78 million since the take-over).
 - 2026-12-28T20:17Z, watcher session: pi0 adapted and merged (61 claims hold, 15 corrected, 3 left out; kit tests 16,526 and look.js pass; 0.52 million tokens; 2.3 million since the take-over).
+- 2026-12-28T20:25Z, watcher session: the page nn started: linear-regression (41 claims hold, 8 corrected, 5 left out) and perceptron (31, 6, 7) adapted and merged (kit tests 17,127 and look.js pass; 0.47 million tokens; 2.8 million since the take-over).
