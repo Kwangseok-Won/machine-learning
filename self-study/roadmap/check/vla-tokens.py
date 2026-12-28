@@ -212,6 +212,14 @@ squares = [e.get("fill") for e in shapes("grounding-failure", "rect") if e.get("
 holds("grounding-failure: 95 and 5 squares", sorted(squares.count(c) for c in set(squares)) == [5, 95])
 holds("quantile-range: widths and bins", all(w in texts("quantile-range") for w in ("0.82°", "0.078°", "24칸", "232칸", "255번 칸")))
 
+# ------------------------------------------------------------------ added by the last check
+section("trials and the six cells of RT-2's table 6")
+tuned, together = (24, 38, 79, 50, 36, 23), (60, 38, 67, 29, 44, 24)
+holds("5B: three cells up, two down", (sum(b > a for a, b in zip(tuned, together)), sum(b < a for a, b in zip(tuned, together))) == (3, 2))
+holds("5B: the means 42 and 44", round(sum(tuned) / 6) == 42 and round(sum(together) / 6) == 44)
+holds("230 rollouts for each model", 17 * 10 + 12 * 5 == 230 and 17 + 12 == 29)
+holds("LoRA is less than one rollout of 33 behind", (69.7 - 68.2) / 100 * 33 < 1)
+
 # ------------------------------------------------------------------ the class's pages
 section("교안")
 pages = json.loads((KIT.parent / "decks" / "data" / "learn4.json").read_text(encoding="utf-8"))["pages"]

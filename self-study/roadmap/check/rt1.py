@@ -280,6 +280,10 @@ holds("joint-256: 138 and 10.5", "138번 칸" in texts("joint-256") and "10.5°"
 holds("independent-dims: 0.5", "0.25 + 0.25 = 0.5" in texts("independent-dims"))
 holds("tokenlearner: both new tokens", all(w in texts("tokenlearner") for w in ("(2.8, 0.4)", "(0.4, 2.8)")))
 
+# ------------------------------------------------------------------ added by the last check
+section("without both ways to save time")
+holds("15 ms times 2.4 and 1.7 is about 61 ms", round(15 * 2.4 * 1.7) == 61)
+
 # ------------------------------------------------------------------ the class's pages
 section("교안")
 pages = json.loads((KIT.parent / "decks" / "data" / "learn4.json").read_text(encoding="utf-8"))["pages"]

@@ -34,3 +34,12 @@ For the merge with clip: pi0 links `lesson:clip` once (section action-expert); S
 - New files: `lessons/groot.md`, `figures/groot/` (12), `check/groot.md`, `check/groot.py`, `check/groot-figures.py` (it imports the pen of check/pi0-figures.py).
 - Not touched: links.json, sources.json, sources.md, code, ch19-sessions.md, clip.md, vla-tokens.md.
 - For the site: ch19 now links one page of the deck makeup.
+
+# Changes to shared files of the kit (page ch19), stage check (2026-12-28), all under wt-19b SP/roadmap
+
+- `STATE.md`: one section "19장의 마지막 확인 (2026-12-28)" before "남은 것"; in "남은 것" the first line rewritten and one line on ch19 added; the row `ch19` of the table "남은 강의의 자리".
+- `lessons/`: rt1, vla-tokens, pi0, groot (texts only). `clip.md`, `ch19-sessions.md`, `pages/ch19.md` untouched. No figure changed.
+- `check/`: a last section in clip.md, rt1.md, vla-tokens.md, pi0.md, groot.md; rows changed in rt1.md (60), vla-tokens.md (44), groot.md (10, 54, 71 and the counts); a few lines in rt1.py, vla-tokens.py, groot.py.
+- `out/ch19.html` rebuilt; the other pages in out/ are byte for byte the same. Rebuild all after the merge.
+- Not touched: terms.tsv, converted.json, links.json, sources.json, sources.md, README.md, code, figures.
+- For the site: `ch19b/join/` (pages-entry.json, links.json, notes.tsv), written and checked by `ch19b/chk/join.py`.

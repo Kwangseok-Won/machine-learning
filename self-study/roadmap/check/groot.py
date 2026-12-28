@@ -130,6 +130,10 @@ grasp = [[float(v) for v in p.split(",")] for e in shapes("dexmimicgen", "polyli
 moved = {(round(b[0] - a[0], 1), round(b[1] - a[1], 1)) for a, b in zip(grasp[:4], grasp[4:], strict=True)}
 holds("dexmimicgen: the grasp moves as one piece", len(moved) == 1)
 
+# ------------------------------------------------------------------ added by the last check
+expect("the handover test, percent", 11.5 / 15 * 100, 77, .5)
+expect("the settings on AGX Thor, times", 100.5 / 35.6, 3, .2)
+
 # ------------------------------------------------------------------ the class's pages
 decks = KIT.parent / "decks" / "data"
 for deck, page, words in (("learn4", 5, ("원격 조작", "몸이 다르다, 힘 정보 없음")), ("learn4", 32, ("앞으로 k걸음의 행동을 한꺼번에",)), ("learn4", 36, ("행동이 따로 없다", "다음 걸음까지의 변화를 행동으로")),

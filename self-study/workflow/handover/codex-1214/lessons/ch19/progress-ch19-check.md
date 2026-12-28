@@ -8,3 +8,4 @@
 - all 58 figures looked at (alternating light/dark, 1280): match the text, no change needed. next: full build+tests, records, 400px, links, STATE, join
 - edit3.py applied (records sections, scripts). next: tests, 400px look, anchors, leaks, STATE, shared-changes, join
 - phone 400 looked, leaks [], anchors ok. next: rebuild, STATE, shared-changes, join (3 files)
+complete (2026-12-28)

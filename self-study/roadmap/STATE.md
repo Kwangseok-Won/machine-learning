@@ -409,9 +409,34 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - `nn-guide`의 표에 아홉 줄을 더했습니다(모두 19줄). `check/nn-guide.py`의 목록도 늘렸습니다. cnn과 resnet의 줄은 다음 단계가 더합니다.
 - 남은 것: cnn, resnet, 움직이는 그림.
 
+## 19장의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/ch19.html`은 여섯 절, 그림 58개, 문제 92개, 용어 158개입니다.
+
+확인한 것입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 새 코드로 다시 계산했습니다. CLIP의 점수표와 손실과 온도의 하한, RT-1과 OpenVLA의 칸과 토큰 수, π0의 단계와 시간표, GR00T N1의 덩어리와 로봇마다의 파라미터입니다. 틀린 것은 없었습니다.
+- **근거.** 가장 중요한 고침과 성공률의 표를 원문에서 다시 찾았습니다(CLIP, NegCLIP, OK-Robot, CLIPort, RT-1의 표 2, 7, 13, RT-2의 표 4, 5, 6, RT-X, OpenVLA의 표 1, 2, OFT, LIBERO-Plus, π0, FAST, π0.5, Real-Time Chunking, GR00T N1의 표 2, 3, 6, 7, DreamGen, N1.7의 성능표와 설정, GR00T 2의 페이지). 옮긴 숫자는 모두 맞았습니다.
+- **교안.** 링크한 쪽의 글을 모두 읽어 페이지의 말과 견줬습니다. 모두 맞습니다.
+- **링크.** 다른 페이지로 가는 자리는 모두 있습니다. github.com은 이 세션에서 열 수 없어 파일로 가는 링크와 저장소의 README를 raw 주소에서 보았습니다. pi.website는 자동 요청을 거절해(429) 열지 못했습니다.
+- **화면.** 그림 58개를 하나씩 1280 px에서 보았습니다(밝은 테마와 어두운 테마를 번갈아). 400 px는 여덟 곳을 눈으로 보고, 나머지는 `check/look.js`가 네 화면에서 검사했습니다. 고친 그림은 없습니다. `leaks.py`에 걸린 것도 없습니다.
+
+고친 것입니다.
+
+- **지나친 말.** RT-2의 5B에서는 co-fine-tuning의 이득이 2%포인트뿐이고 여섯 칸 가운데 둘은 내립니다. 전에는 두 크기 모두 나았다고만 적었습니다.
+- **빠진 횟수.** RT-1은 모두 3,000번 넘게, OpenVLA의 비교는 모델마다 230번, LoRA는 방법마다 33번, 비트는 80번씩, LIBERO는 묶음마다 500번, GR-1은 과제마다 10번입니다. LoRA와 전체 미세조정의 차이는 한 번도 안 됩니다.
+- **빠진 값.** AGX Thor의 가장 빠른 설정 35.6ms, GR00T 2의 손에 드는 집게 시연 약 1만 시간, 왼손에서 오른손으로 건네는 시험 15번의 결과를 더했습니다. RT-1의 100ms 셈에는 1.7배도 넣었습니다.
+- **예.** LIBERO-Plus의 목표 바꾸기는 논문이 장면으로 보인 "버터"의 예로 바꿨습니다.
+- **읽기.** 쿼리와 키와 값을 π0에서 처음 쓰는 자리에서 풀었습니다. 토큰 874개, 제어 주기의 뜻, System 1과 2의 유래는 한 곳에만 자세히 두었습니다.
+
+기록은 `check/<강의>.md`의 마지막 절에 있습니다. `groot`의 판정은 맞음 53, 고침 17, 뺌 3이 되었습니다. `ch19-sessions`와 `code/ch19-sessions/`는 고치지 않았고, 틀린 곳도 찾지 못했습니다.
+
+다시 하지 않은 것입니다. 모델은 하나도 돌리지 않았습니다. 실제 휴대 전화에서는 보지 못했습니다.
+
 ## 남은 것
 
-- 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 19장의 다섯 강의(clip, rt1, vla-tokens, pi0, groot)는 확인까지 끝났습니다(2026-12-28). 사이트에 넣는 일이 남았습니다. 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
 - 사이트에 넣기: `README.md`의 "사이트에 넣기".
@@ -431,7 +456,7 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch17` | bandit-mdp, policy-gradient, ppo, off-policy | 넣음 (판 53) |
 | `ch18` | teleop-dataset, behavior-cloning, dagger, act, diffusion-policy, in-context-imitation | 넣음 (판 57, 직접 쓴 `ch18-sessions`와 함께. behavior-cloning은 판 53부터) |
 | `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
-| `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | rt1, vla-tokens, pi0, groot은 확인 끝(PC). 나머지는 PC에서 확인 중 |
+| `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | 앞의 다섯은 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `ch19-sessions`와 함께). 사이트에는 아직. vla-rl과 world-model은 남음 |
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
 | `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
 | 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
