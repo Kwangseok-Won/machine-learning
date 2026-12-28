@@ -297,7 +297,7 @@ def test_pages() -> None:
         out = HERE / "out" / f"{path.stem}.html"
         ok(out.is_file() and out.read_text(encoding="utf-8") == page, f"{out.name} is not built from the present sources (python build.py)")
         for key, anchor in re.findall(r'href="\.\./([a-z0-9]+)/index\.html(?:#([^"]+))?"', page):
-            ok(key in keys or (key in anchors and (not anchor or anchor in {a["id"] for a in anchors[key]["anchors"]})), f"{out.name}: ../{key}/#{anchor}")
+            ok((key in keys and (not anchor or f'id="{anchor}"' in (HERE / "out" / f"{key}.html").read_text(encoding="utf-8"))) or (key in anchors and (not anchor or anchor in {a["id"] for a in anchors[key]["anchors"]})), f"{out.name}: ../{key}/#{anchor}")
         refs = re.findall(r'<span class="lab-deck-ref" data-deck="([^"]+)" data-deck-page="(\d+)">([^<]*)</span>', page)
         ok(bool(refs) or "\nbook2: " in path.read_text(encoding="utf-8"), f"{out.name}: slides are named")
         for deck, number, label in refs:

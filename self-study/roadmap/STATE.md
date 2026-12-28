@@ -494,9 +494,48 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - **읽기.** 두 번 읽게 되는 곳(거꾸로 적용한 merge, FFN의 넷째 숫자)을 풀었습니다. 자세한 것은 `check/<강의>.md`의 마지막 절에 있습니다.
 - 다시 하지 않은 것: 토크나이저를 배우게 하는 실험과 학습하기 전의 손실 10.99는 출력만 보았습니다. 움직이는 그림은 그대로 없습니다. 실제 휴대 전화에서는 보지 못했습니다.
 
+## 생성 모델의 강의 vae와 ddpm, 머리글의 표 (2026-12-28)
+
+- 새 페이지 `pages/generative.md`가 있습니다. 순서는 generative-guide, vae, ddpm입니다. flow-matching과 one-step-flow가 뒤에 섭니다.
+- `vae`(제목 "VAE와 CVAE"): 그림 9개(강의의 19개에서 줄임), 기록은 맞음 25, 고침 3, 뺌 7입니다. `ddpm`(제목 "확산 모델 DDPM"): 그림 9개(22개에서 줄임), 맞음 32, 고침 4, 뺌 7입니다. PC의 확인이 없어서 모두 여기서 확인했습니다. 교재 15장과 18장의 두 절이 설명하는 것은 짧게 쓰고 이었습니다.
+- 고친 것 가운데 큰 것: DDPM의 1,000단계는 되돌리기 쉽게 하려고 고른 수라고 강의가 적었는데, 논문은 작은 β의 까닭으로만 그것을 들고 1,000은 앞선 연구의 횟수에 맞췄다고 적습니다. ELBO와 손실이 같은 일이라는 말에는 재구성 손실이 음의 로그 확률일 때라는 조건을 붙였습니다.
+- 뒤의 강의가 이을 수 있는 자리: `vae#`의 autoencoder, gaps, encoder(정규 분포, prior와 posterior), reparam, kl(KL, ELBO), beta(posterior collapse), sampling(보간, 흐릿함), cvae. `ddpm#`의 one-shot(사이가 이어지는 디코더), forward, jump(5단계 일정, linear과 코사인), small-steps, noise(학습의 순서), reverse, modes(두 봉우리의 가능성), steps(DDIM, 단계의 수와 사이에 떨어지는 비율), robot입니다.
+- 데이터의 예는 ±2로 반반 갈린 숫자 하나입니다. `pi0#modes`와 같은 데이터라, flow-matching도 이것을 쓰면 세 곳을 나란히 견줄 수 있습니다. 5단계 일정은 `diffusion-policy`의 것과 같습니다.
+- 글자: 만드는 것은 \(x_t\), 단계는 \(t\)(1부터 T, 클수록 잡음)입니다. 논문과 교재를 따랐습니다. 18장의 \(A^k\), π0의 \(\tau\)와 다른 점은 `generative-guide#symbols`의 표와 `ddpm`의 첫 상자에 적었습니다. flow-matching의 시각을 정하면 표에 칸을 더합니다. 로봇의 걸음과 나누려고 단계라고만 적습니다.
+- 정한 말: 오토인코더, 잠재 공간, 재구성 손실, 앞으로 가는 과정, 시간 임베딩을 용어표에 더했습니다. prior, posterior, posterior collapse, ELBO는 영어로 둡니다. 생성 모델은 표에 넣지 않았습니다. 넣으면 19장의 "영상 생성 모델"에도 영어를 붙여야 합니다.
+- 우리가 돌린 것: `check/vae_run.py`(PyTorch와 MNIST, 10분쯤)와 `check/ddpm_run.py`(numpy, 몇 초). 출력은 `check/vae_runs.txt`와 `check/ddpm_runs.txt`이고, 두 확인 스크립트가 본문의 표와 견줍니다. `paths-1d.svg`는 `check/ddpm-figures.py`가 그립니다.
+- 다른 강의에 더한 링크: `act#cvae`(둘), `diffusion-policy#heads`, `off-policy#gaussian`에서 이 페이지로. 그래서 `out/ch17.html`과 `out/ch18.html`도 다시 만들었습니다.
+- 남은 것: flow-matching, one-step-flow, 찾아가기 표의 그 줄(`check/generative-guide.py`의 목록도), 움직이는 그림, 글을 쓰지 않은 쪽의 확인.
+
+## 생성 모델의 마지막 두 강의 flow-matching과 one-step-flow, 머리글 (2026-12-28)
+
+- `flow-matching`(제목 "흐름 맞추기"): 그림 5개(강의의 13개에서 넷을 남기고 하나를 새로 그림), 기록은 맞음 21, 고침 4, 뺌 9입니다. `one-step-flow`(제목 "한 단계로 만들기"): 그림 5개(8개에서 줄임), 맞음 32, 고침 5, 뺌 9입니다. PC의 확인이 없어서 모두 여기서 확인했습니다. 19장의 `pi0#flow`에 있는 계산은 되풀이하지 않고 이었습니다.
+- 고친 것 가운데 큰 것 둘. 첫째, 강의는 DDIM이 적은 단계에서 못한 까닭을 경로가 휘어서라고 적었는데, DDIM의 한 단계는 흐름 맞추기의 오일러 한 단계와 같은 계산입니다. 다른 것은 묻는 시각이고, 코사인 일정이면 둘이 거의 같습니다. 둘째, 강의는 한 단계로 쓰려면 그에 맞는 학습이 필요하다고 적었는데, 2026년 10월의 논문(2610.30735)은 큰 VLA에서 다시 가르치지 않아도 성공률이 거의 같다고 보고했습니다.
+- 글자: 시각은 \(\tau\), 0이 잡음이고 1이 데이터입니다(19장과 같음). 데이터는 \(x_1\)입니다. DDPM의 \(x_1\)과 뜻이 달라 `generative-guide#symbols`에 적었습니다. "평균 속도"는 `one-step-flow`에서 한 길의 시간 평균에만 씁니다. 한 자리를 지나는 선들의 평균은 "선들의 평균"이라고 적습니다.
+- 정한 말: 증류(2권 19.11절), 선생 모델과 학생 모델(같은 절. 20장의 teacher와 student는 강화 학습의 두 정책이라 영어로 둠), consistency 모델, shortcut 모델. velocity field, ODE, reflow, MeanFlow는 영어로 둡니다. 평균 속도와 순간 속도는 표에 넣지 않았습니다. 넣으면 16장에도 영어를 붙여야 합니다.
+- 뒤에서 이을 수 있는 자리: `flow-matching#`의 field, average, curve, steps, diffusion, robot. `one-step-flow#`의 mean-velocity, reflow, consistency, shortcut, meanflow, compare, robot입니다.
+- 코드: `code/flow-matching/steps.py`와 `code/one-step-flow/identity.py`. 표준 라이브러리만 쓰고, 확인 스크립트가 다시 돌려 찍힌 글과 견줍니다. 그림 `spacing.svg`는 `check/flow-matching-figures.py`가 그립니다.
+- 움직이는 그림은 넣지 않았습니다. 후보였던 "잡음에서 두 봉우리로 가는 점들"이 보여 줄 것은 단계의 수와 묻는 시각인데, 그림 `spacing.svg`와 표, 숫자를 바꿔 돌릴 수 있는 코드가 같은 것을 보여 줍니다.
+- 날짜가 있는 말: `one-step-flow#robot`의 비교와 iMF의 1.72는 2026-12-28에 읽은 판입니다. 이 분야는 달마다 새 논문이 나옵니다.
+- 다른 강의에 더한 링크: `pi0#flow`(로드맵의 강의라고 적은 문장을 고침), `pi0#modes`, `groot#flow`, `ddpm`의 noise, steps, robot, `diffusion-policy#questions`의 마지막 문단(이름과 설명을 고침). 그래서 `out/ch18.html`과 `out/ch19.html`도 다시 만들었습니다.
+- 남은 것: 글을 쓰지 않은 쪽의 확인.
+
+## 생성 모델의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/generative.html`은 다섯 절, 그림 28개, 문제 25개입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 PyTorch로 계산했습니다. KL, 재매개변수화, 건너뛰는 식, 거꾸로 한 단계, DDIM과 오일러의 비율, 평균 속도, MeanFlow의 식에 틀린 것은 없었습니다. MNIST의 β 표도 씨앗 하나씩 새로 배우게 해 맞춰 보았습니다.
+- **근거.** 고침과 다른 주장 서른 개쯤을 원문에서 다시 보았습니다. 논문에서 옮긴 숫자는 모두 맞습니다. 흐름 맞추기의 기록이 보았다고 적은 두 논문(2209.15571, 2412.06264)은 이때 처음 열었고, 기록을 고쳤습니다.
+- **고친 것.** 없는 자리로 가는 링크 셋(`pi0#pi0-time`), 네 번 묻는 것을 한 번 더 묻는다고 적은 문장, DDIM에는 없는 "단계마다 더하는 잡음", 서로 다른 시험의 84%와 78%, 그림 둘(`vae.svg`의 β, `meanflow.svg`의 비율)입니다. 두 번 읽게 되는 문장 열 곳쯤을 풀었습니다.
+- **시험.** `test_roadmap.py`는 우리 페이지끼리의 링크에서 페이지가 있는지만 보고 자리는 보지 않았습니다. 이제 자리도 봅니다.
+- **글자와 방향.** 교재, 167번, 168번, 18장, 19장과 견줘 `generative-guide#symbols`의 표가 맞습니다.
+- **그림.** 28개를 1280 px에서 한 테마씩, 400 px는 열여덟 곳을 눈으로 보았습니다.
+- **링크.** 바깥 주소는 열립니다. github.com은 이 세션에서 열리지 않아(403) 교재의 절은 받아 둔 원고의 제목으로, PyTorch의 예제는 원본 파일의 주소로 확인했습니다.
+- 남은 것: 실제 휴대 전화에서는 보지 못했습니다. 한 단계 정책의 비교는 2026년 12월의 것이라 새 논문이 나오면 다시 봅니다.
+
 ## 남은 것
 
-- 19장과 딥러닝 기초(`nn`)는 판 62에, 트랜스포머(`transformer`)는 판 64에 들어갔습니다. 생성 모델(`generative`)을 만들고 있습니다. 그다음은 19장의 vla-rl과 world-model, 2장부터 13장까지의 「더 알아보기」입니다.
+- 19장과 딥러닝 기초(`nn`)는 판 62에, 트랜스포머(`transformer`)와 생성 모델(`generative`)은 판 64에 들어갔습니다. 19장의 vla-rl과 world-model도 판 64입니다. 남은 것은 2장부터 13장까지의 「더 알아보기」입니다.
 - 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
@@ -521,7 +560,7 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
 | `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
 | 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 넣음 (판 62) |
-| 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 하는 중이거나 남음 |
+| 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `generative-guide`와 함께). 넣음 (판 64) |
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 

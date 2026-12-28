@@ -207,7 +207,7 @@ SO-101 팔의 상태는 관절 5개와 집게(gripper) 하나로 숫자 6개입�
 
 \[A_t^{\tau + 1/4} = A_t^\tau + \tfrac{1}{4}\,V_\theta(\phi_t,\ A_t^\tau,\ q_t)\]
 
-\(V_\theta\)는 확산 트랜스포머가 낸 속도, \(\phi_t\)(파이)는 System 2의 출력, \(q_t\)는 로봇의 상태입니다. 저자들은 네 단계로 시험한 모든 로봇에서 잘 됐다고 적었습니다. 단계를 줄이면 [갈린 시연에서 평균 쪽으로 끌릴](lesson:pi0#modes) 수 있으니, 몇 단계가 알맞은지는 시험해서 정합니다.
+\(V_\theta\)는 확산 트랜스포머가 낸 속도, \(\phi_t\)(파이)는 System 2의 출력, \(q_t\)는 로봇의 상태입니다. 저자들은 네 단계로 시험한 모든 로봇에서 잘 됐다고 적었습니다. 단계를 줄이면 [갈린 시연에서 평균 쪽으로 끌릴](lesson:pi0#modes) 수 있으니, 몇 단계가 알맞은지는 [시험해서 정합니다](lesson:one-step-flow#robot).
 
 **논문의 식을 읽을 때 조심할 것이 있습니다.** 논문의 식 (1)은 신경망(neural network)이 맞힐 정답을 \(\epsilon - A_t\), 곧 잡음에서 행동을 뺀 것으로 적습니다. 그런데 같은 논문의 만드는 식은 0에서 출발해 속도를 더합니다. 둘을 함께 쓰면 [행동에서 오히려 멀어집니다](lesson:pi0#time). 공개된 코드의 정답은 행동에서 잡음을 뺀 것입니다. 이쪽이 맞습니다. 아래는 [코드](https://github.com/NVIDIA/Isaac-GR00T/blob/755876a9afdb41ca6eb6383b36f4a0adb085c73f/gr00t/model/action_head/flow_matching_action_head.py)에서 세 줄만 옮긴 것입니다.
 

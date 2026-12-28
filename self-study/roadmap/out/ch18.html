@@ -4377,7 +4377,7 @@ window.MathJax = {
 <p>MSE는 칸마다 평균을 고릅니다. \(\big((4 + 0) \div 2,\ (4 + 8) \div 2\big) = (2, 6)\)입니다. 두 시연 어느 것과도 다릅니다.</p>
 </div></details>
 <h3 id="act-cvae">CVAE와 style 변수 z</h3>
-<p>학습할 때 "이번 시연은 몇 걸음 멈췄다"는 정보를 정책에 함께 넣어 주면 어떨까요? 관측이 같아도 입력이 달라지므로, 시연마다 다른 덩어리를 내도 됩니다. ACT는 이 일을 CVAE(conditional variational autoencoder)로 합니다. 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#156-vae-%EC%A0%90-%EB%8C%80%EC%8B%A0-%EA%B5%AC%EB%A6%84%EC%9C%BC%EB%A1%9C" target="_blank" rel="noopener">15.6절</a>의 VAE에 조건을 더한 것입니다. VAE는 사진을 짧은 숫자 묶음으로 줄였다가 되살렸습니다. ACT의 CVAE는 관측을 조건으로 받아, 시연의 행동 덩어리를 줄였다가 되살립니다.</p>
+<p>학습할 때 "이번 시연은 몇 걸음 멈췄다"는 정보를 정책에 함께 넣어 주면 어떨까요? 관측이 같아도 입력이 달라지므로, 시연마다 다른 덩어리를 내도 됩니다. ACT는 이 일을 CVAE(conditional variational autoencoder)로 합니다. 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#156-vae-%EC%A0%90-%EB%8C%80%EC%8B%A0-%EA%B5%AC%EB%A6%84%EC%9C%BC%EB%A1%9C" target="_blank" rel="noopener">15.6절</a>의 VAE에 조건을 더한 것입니다. VAE는 사진을 짧은 숫자 묶음으로 줄였다가 되살렸습니다. 처음 본다면 생성 모델 페이지의 <a href="../generative/index.html#vae">VAE와 CVAE</a>를 먼저 읽어도 좋습니다. ACT의 CVAE는 관측을 조건으로 받아, 시연의 행동 덩어리를 줄였다가 되살립니다.</p>
 <ul>
 <li><strong>CVAE 인코더</strong>(encoder)는 학습할 때만 씁니다. 시연의 정답 덩어리와 관절 각도를 보고, 그 덩어리의 style을 숫자 32개짜리 <span class="nw">\(z\)에</span> 담습니다. 학습을 빠르게 하려고 사진은 넣지 않습니다.</li>
 <li><strong>CVAE 디코더</strong>(decoder)는 정책 자신입니다. 관측과 <span class="nw">\(z\)를</span> 함께 받아 덩어리를 냅니다. 저자들은 이 <span class="nw">\(z\)를</span> style 변수(style variable)라고 부릅니다.</li>
@@ -4461,7 +4461,7 @@ window.MathJax = {
 <li><span class="nw">\(\mathcal N(0, I)\)는</span> <span class="nw">\(z\)의</span> 숫자 32개가 저마다 표준 정규 분포를 따르는 prior입니다. KL은 숫자마다 따로 구해 32개를 모두 더합니다.</li>
 </ul>
 <p>L1은 평균이고 KL은 합이라는 점이 중요합니다. 저자들의 코드와 LeRobot이 모두 이렇게 계산하고, <span class="nw">\(\beta = 10\)은</span> 이 조합에서 쓴 값입니다. 덩어리 하나가 <span class="nw">\(100 \times 14 = 1400\)칸입니다.</span> L1을 합으로 바꾸면 1400배가 되고, KL의 몫은 그만큼 작아집니다.</p>
-<p>학습할 때 <span class="nw">\(z\)는</span> 재매개변수화(reparameterization trick)로 <span class="nw">\(z = \mu + \sigma \odot \epsilon\)처럼</span> 뽑습니다. 여기서 <span class="nw">\(\epsilon\)은</span> 표준 정규 분포에서 뽑은 무작위 숫자이고, <span class="nw">\(\odot\)는</span> 같은 자리의 숫자끼리 곱하라는 기호입니다. 무작위인 부분을 떼어 놓아서 기울기(gradient)가 인코더까지 전해집니다. 논문의 Algorithm 1에는 되살리는 손실이 MSE로 적혀 있습니다. 논문의 본문과 공개 코드는 L1을 씁니다.</p>
+<p>학습할 때 <span class="nw">\(z\)는</span> <a href="../generative/index.html#vae-reparam">재매개변수화(reparameterization trick)</a>로 <span class="nw">\(z = \mu + \sigma \odot \epsilon\)처럼</span> 뽑습니다. 여기서 <span class="nw">\(\epsilon\)은</span> 표준 정규 분포에서 뽑은 무작위 숫자이고, <span class="nw">\(\odot\)는</span> 같은 자리의 숫자끼리 곱하라는 기호입니다. 무작위인 부분을 떼어 놓아서 기울기(gradient)가 인코더까지 전해집니다. 논문의 Algorithm 1에는 되살리는 손실이 MSE로 적혀 있습니다. 논문의 본문과 공개 코드는 L1을 씁니다.</p>
 </div></details>
 <details class="quiz"><summary><strong>확인 문제.</strong> 인코더가 <span class="nw">\(z\)의</span> 숫자 하나에 대해 <span class="nw">\(\mu = 2\),</span> <span class="nw">\(\sigma = 1\)을</span> 냈습니다. 이 숫자의 KL과, 거기에 <span class="nw">\(\beta = 10\)을</span> 곱한 값은 얼마일까요?</summary><div class="ans">
 <ol>
@@ -4996,7 +4996,7 @@ window.MathJax = {
 <figcaption>같은 시연에서 세 head가 내는 답.</figcaption></figure>
 <p><strong>MSE head</strong>는 각도 숫자 하나를 냅니다. 오차 제곱의 평균이 가장 작은 값은 정답들의 평균입니다. 그래서 0°를 내고 상자로 곧장 갑니다.</p>
 <p>로봇 정책 <a href="../ch19/index.html#rt1"><span class="nw">RT-1</span></a>의 head는 각도의 범위를 칸 256개로 나누고 칸마다 확률을 냅니다. 범위를 −128°부터 +128°까지로 두면 칸 하나가 1°입니다. −20°는 −20°와 −19° 사이의 칸에 들어가고, 이 칸의 가운데 값은 −19.5°입니다. +20°가 든 칸의 가운데 값은 +20.5°입니다. 시연이 떨어진 두 칸에 확률이 0.5씩 모이므로 둘 가운데 하나를 고르면 됩니다. 대신 칸의 폭만큼 오차가 남습니다. 숫자가 여럿일 때는 칸을 따로따로 고르는 것도 문제입니다. 손끝의 위치 <span class="nw">\((x, y)\)가</span> 시연에서 "왼쪽 위"와 "오른쪽 아래" 둘뿐이어도, <span class="nw">\(x\)와</span> <span class="nw">\(y\)를</span> 따로 고르면 "왼쪽 아래"가 나올 수 있습니다.</p>
-<p><strong>확산 head</strong>는 무작위 숫자에서 출발합니다. 섞인 잡음(noise)을 조금 걷어 내는 계산(denoising)을 여러 번 되풀이하고, 끝에 남은 값을 행동으로 씁니다. 이렇게 분포(distribution)에서 값 하나를 뽑는 일을 sampling이라고 합니다. 출발하는 숫자와 가는 길에 더하는 잡음을 실행할 때마다 새로 뽑으므로, 여러 번 실행하면 절반쯤은 −20° 근처에서, 나머지는 +20° 근처에서 끝납니다. <span class="nw">\(x\)와</span> <span class="nw">\(y\)처럼</span> 숫자가 여럿이면 한꺼번에 만들어 짝을 지킵니다. 그림을 만드는 확산 모델(diffusion model) DDPM과 같은 방법이고, 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#158-%ED%99%95%EC%82%B0-%EB%AA%A8%EB%8D%B8-%EC%9E%A1%EC%9D%8C%EC%9D%84-%EA%B1%B7%EC%96%B4-%EB%82%B4%EB%A9%B0-%EA%B7%B8%EB%A6%AC%EA%B8%B0" target="_blank" rel="noopener">15.8절</a>에 있습니다.</p>
+<p><strong>확산 head</strong>는 무작위 숫자에서 출발합니다. 섞인 잡음(noise)을 조금 걷어 내는 계산(denoising)을 여러 번 되풀이하고, 끝에 남은 값을 행동으로 씁니다. 이렇게 분포(distribution)에서 값 하나를 뽑는 일을 sampling이라고 합니다. 출발하는 숫자와 가는 길에 더하는 잡음을 실행할 때마다 새로 뽑으므로, 여러 번 실행하면 절반쯤은 −20° 근처에서, 나머지는 +20° 근처에서 끝납니다. <span class="nw">\(x\)와</span> <span class="nw">\(y\)처럼</span> 숫자가 여럿이면 한꺼번에 만들어 짝을 지킵니다. 그림을 만드는 확산 모델(diffusion model) DDPM과 같은 방법이고, 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#158-%ED%99%95%EC%82%B0-%EB%AA%A8%EB%8D%B8-%EC%9E%A1%EC%9D%8C%EC%9D%84-%EA%B1%B7%EC%96%B4-%EB%82%B4%EB%A9%B0-%EA%B7%B8%EB%A6%AC%EA%B8%B0" target="_blank" rel="noopener">15.8절</a>에 있습니다. 숫자 하나로 따라가는 설명은 생성 모델 페이지의 <a href="../generative/index.html#ddpm">확산 모델 DDPM</a>에 있습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th><th scope="col">MSE head</th><th scope="col"><span class="nw">RT-1</span> head</th><th scope="col">확산 head</th></tr></thead>
 <tbody>
@@ -6097,7 +6097,7 @@ window.MathJax = {
 <details class="quiz"><summary>DDIM은 단계를 어떻게 줄이고, 무엇을 조심해야 할까요?</summary><div class="ans">
 <p>DDPM으로 배운 신경망을 그대로 쓰고, 추정한 원래 값과 잡음을 다시 섞어 단계를 건너뜁니다. 논문의 실물 실험은 100단계로 학습하고 10단계나 16단계로 실행했습니다. 너무 줄이면 봉우리를 정하기 전의 평균이 결과에 남으므로, 줄인 뒤에 성공률을 다시 재야 합니다.</p>
 </div></details>
-<p>확산 정책은 덩어리 하나를 만드는 데 신경망을 여러 번 써서, LSTM-GMM 같은 방법보다 느립니다. 논문도 이 계산량과 지연(latency)을 한계로 꼽습니다. 말로 된 지시도 쓰지 않으므로 과제마다 시연을 따로 모아 배웁니다. 시연을 입력으로 넣어 새 과제를 바로 하게 하려는 방법은 <a href="#in-context-imitation">다음 절</a>에서 봅니다. 잡음에서 행동까지를 거의 곧은 길로 만들어 적은 단계로 가는 방법이 <a href="https://woolimi.github.io/robotics-roadmap/#/p/flow-matching" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Flow Matching</a>이고, 그 방법을 큰 모델에 붙인 정책이 <a href="../ch19/index.html#pi0">π0</a>입니다.</p>
+<p>확산 정책은 덩어리 하나를 만드는 데 신경망을 여러 번 써서, LSTM-GMM 같은 방법보다 느립니다. 논문도 이 계산량과 지연(latency)을 한계로 꼽습니다. 말로 된 지시도 쓰지 않으므로 과제마다 시연을 따로 모아 배웁니다. 시연을 입력으로 넣어 새 과제를 바로 하게 하려는 방법은 <a href="#in-context-imitation">다음 절</a>에서 봅니다. 잡음과 행동을 곧은 선으로 이어 놓고 배우는 방법이 <a href="../generative/index.html#flow-matching">흐름 맞추기(flow matching)</a>이고, 그 방법을 큰 모델에 붙인 정책이 <a href="../ch19/index.html#pi0">π0</a>입니다.</p>
 <h3 id="diffusion-policy-check">스스로 확인</h3>
 <div class="quiz card"><p><strong>문제 1.</strong> 확산 정책의 신경망도 MSE로 배웁니다. 그런데도 마지막 행동이 두 봉우리의 평균이 되지 않는 까닭은 무엇일까요?</p>
 <ol class="choices">
@@ -7022,7 +7022,7 @@ window.MathJax = {
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
-<p>이 페이지에 나온 말 181개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 183개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>KL 발산<span class="en">KL divergence</span></dt><dd>두 확률 분포가 얼마나 다른지</dd></div>
 <div><dt>가중치<span class="en">weight</span></dt><dd>입력마다 곱하는 숫자</dd></div>
@@ -7163,6 +7163,7 @@ window.MathJax = {
 <div><dt>확산 정책<span class="en">diffusion policy</span></dt><dd>확산 모델로 행동을 만드는 정책</dd></div>
 <div><dt>회차<span class="en">iteration</span></dt><dd>같은 순서를 되풀이할 때의 한 번</dd></div>
 <div><dt>후퇴 구간<span class="en">receding horizon</span></dt><dd>계획의 앞부분만 쓰고 다시 계획해서, 내다보는 끝이 계속 앞으로 밀려나는 방식</dd></div>
+<div><dt>흐름 맞추기<span class="en">flow matching</span></dt><dd>잡음에서 데이터로 가는 속도를 배워, 그 속도를 조금씩 따라가며 새 값을 만드는 방법</dd></div>
 <div><dt>히스토그램<span class="en">histogram</span></dt><dd>값을 구간마다 세어 막대로 그린 그림</dd></div>
 <div><dt>action head</dt><dd>모델 끝에서 행동을 내놓는 작은 부분</dd></div>
 <div><dt>action horizon</dt><dd>만든 행동 덩어리에서 실제로 실행하는 걸음의 수</dd></div>
@@ -7191,6 +7192,7 @@ window.MathJax = {
 <div><dt>one-shot</dt><dd>예시 하나만 보고 하는</dd></div>
 <div><dt>online learning</dt><dd>라운드마다 답을 먼저 내고 채점을 받은 뒤 고쳐 가는 학습</dd></div>
 <div><dt>post-training</dt><dd>미리 크게 배운 모델을 할 일의 데이터로 더 배우게 하는 단계. 미세조정과 같은 뜻으로 씀</dd></div>
+<div><dt>prior</dt><dd>배우기 전에 미리 정해 둔 분포</dd></div>
 <div><dt>pseudo-demonstration</dt><dd>무작위로 만든 과제를 시뮬레이션에서 따라 움직여 만든 학습용 시연</dd></div>
 <div><dt>pseudo-task</dt><dd>시뮬레이션에서 무작위로 만든 학습용 과제. 쓸모 있는 일일 필요가 없음</dd></div>
 <div><dt>recovery</dt><dd>벗어난 로봇을 정책에게 익숙한 상태로 되돌리는 움직임</dd></div>

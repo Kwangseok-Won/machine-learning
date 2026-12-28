@@ -3884,7 +3884,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <tr><td>4</td><td class="n">0.75</td><td class="n">1.375</td><td class="n">2.5</td><td>0.625</td><td class="n">2.0</td></tr>
 </tbody></table></div>
 <p>2.0에 닿았습니다. 셋째 줄의 0.75는 앞에서 구한 <span class="nw">\(A^{0.5}\)와</span> 같습니다. 이렇게 지금의 속도로 조금씩 나아가는 셈을 오일러(Euler) 방법이라고 합니다. π0는 10단계로 나눕니다. 한 단계에 0.1씩입니다.</p>
-<p>이 예는 정답이 하나뿐이라 한 단계로 가도 2.0에 닿습니다. 여러 단계가 필요한 까닭은 <a href="#pi0-modes">정답이 갈릴 때</a> 드러납니다. 확산 정책과 같은 점, 다른 점은 <a href="../ch18/index.html#diffusion-policy-condition">18장의 계산</a>과 나란히 놓고 보면 좋습니다. 더 긴 길은 로드맵의 강의 <a href="https://woolimi.github.io/robotics-roadmap/#/p/flow-matching" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Flow Matching</a>에 있습니다.</p>
+<p>이 예는 정답이 하나뿐이라 한 단계로 가도 2.0에 닿습니다. 여러 단계가 필요한 까닭은 <a href="#pi0-modes">정답이 갈릴 때</a> 드러납니다. 확산 정책과 같은 점, 다른 점은 <a href="../ch18/index.html#diffusion-policy-condition">18장의 계산</a>과 나란히 놓고 보면 좋습니다. 선 하나의 속도로 가르쳐도 되는 까닭과 확산 모델(diffusion model)과의 관계는 생성 모델 페이지의 <a href="../generative/index.html#flow-matching">흐름 맞추기</a>에 있습니다.</p>
 <details class="quiz"><summary><strong>확인 문제.</strong> 시연의 행동이 <span class="nw">\(A = 1.0\),</span> 잡음이 <span class="nw">\(\epsilon = 3.0\)입니다.</span> <span class="nw">\(\tau = 0.2\)의</span> 자리와 정답 속도는 얼마일까요?</summary><div class="ans">
 <ol>
 <li>자리는 <span class="nw">\(0.2 \times 1.0 + 0.8 \times 3.0 = 2.6\)입니다.</span></li>
@@ -4013,7 +4013,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 </tbody></table></div>
 <p>셋째 줄까지는 평균이 0 근처라 거의 움직이지 않습니다. 평균이 2에 가까워지는 0.5부터 빠르게 갑니다.</p>
 </div></details>
-<div class="box slide"><p><strong>수업에서</strong> 수업의 확산 정책도 갈림길에서 한쪽을 고릅니다. 교안은 50단계에 걸쳐 잡음을 걷어 냅니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="31">교안 31쪽</span>). π0는 10단계입니다. 단계가 적을수록 좋다는 뜻은 아닙니다. 줄일수록 평균 쪽으로 끌리는 위험이 커집니다.</p></div>
+<div class="box slide"><p><strong>수업에서</strong> 수업의 확산 정책도 갈림길에서 한쪽을 고릅니다. 교안은 50단계에 걸쳐 잡음을 걷어 냅니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="31">교안 31쪽</span>). π0는 10단계입니다. 단계가 적을수록 좋다는 뜻은 아닙니다. 줄일수록 평균 쪽으로 끌리는 위험이 커집니다. 실제 VLA에서 단계를 한 번까지 줄여 본 결과는 <a href="../generative/index.html#one-step-flow-robot">한 단계로 만들기</a>에 있습니다.</p></div>
 <h3 id="pi0-kv-cache">한 번만 계산하고 다시 쓰기: KV 캐시</h3>
 <p>10단계 동안 바뀌는 것은 행동 토큰 50개뿐입니다. 사진과 지시와 상태는 <a href="#pi0-mask">마스크</a> 덕분에 행동을 읽지 않으니, 계산 결과가 10번 모두 같습니다. 카메라 세 대면 사진 토큰이 <span class="nw">\(3 \times 256 = 768\)개이고,</span> 지시가 최대 48개, 상태가 1개입니다. 많으면 817개가 그대로입니다.</p>
 <p>그래서 이 토큰들의 키와 값을 한 번만 계산해 저장해 두고, 행동 토큰은 10번 모두 그것을 꺼내 읽습니다. 이것을 <strong>KV 캐시</strong>(KV cache)라고 합니다. K와 V는 앞에서 본 키와 값의 영어 첫 글자입니다. 글을 쓰는 언어 모델도 같은 방법으로 앞의 토큰을 다시 계산하지 않습니다(<a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/14-llm-lora.md#142-%EB%8B%A4%EC%9D%8C-%ED%86%A0%ED%81%B0-%EC%98%88%EC%B8%A1-llm%EC%9D%B4-%ED%95%98%EB%8A%94-%EC%9D%BC%EC%9D%80-%ED%95%98%EB%82%98%EB%BF%90" target="_blank" rel="noopener">2권 14.2절</a>).</p>
@@ -4973,7 +4973,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <tr><td>한 단계에 늘어나는 \(\tau\)</td><td class="n">0.1</td><td class="n">0.25</td></tr>
 </tbody></table></div>
 <div class="math">\[A_t^{\tau + 1/4} = A_t^\tau + \tfrac{1}{4}\,V_\theta(\phi_t,\ A_t^\tau,\ q_t)\]</div>
-<p><span class="nw">\(V_\theta\)는</span> 확산 트랜스포머가 낸 속도, <span class="nw">\(\phi_t\)(파이)는</span> System 2의 출력, <span class="nw">\(q_t\)는</span> 로봇의 상태입니다. 저자들은 네 단계로 시험한 모든 로봇에서 잘 됐다고 적었습니다. 단계를 줄이면 <a href="#pi0-modes">갈린 시연에서 평균 쪽으로 끌릴</a> 수 있으니, 몇 단계가 알맞은지는 시험해서 정합니다.</p>
+<p><span class="nw">\(V_\theta\)는</span> 확산 트랜스포머가 낸 속도, <span class="nw">\(\phi_t\)(파이)는</span> System 2의 출력, <span class="nw">\(q_t\)는</span> 로봇의 상태입니다. 저자들은 네 단계로 시험한 모든 로봇에서 잘 됐다고 적었습니다. 단계를 줄이면 <a href="#pi0-modes">갈린 시연에서 평균 쪽으로 끌릴</a> 수 있으니, 몇 단계가 알맞은지는 <a href="../generative/index.html#one-step-flow-robot">시험해서 정합니다</a>.</p>
 <p><strong>논문의 식을 읽을 때 조심할 것이 있습니다.</strong> 논문의 식 (1)은 신경망(neural network)이 맞힐 정답을 <span class="nw">\(\epsilon - A_t\),</span> 곧 잡음에서 행동을 뺀 것으로 적습니다. 그런데 같은 논문의 만드는 식은 0에서 출발해 속도를 더합니다. 둘을 함께 쓰면 <a href="#pi0-time">행동에서 오히려 멀어집니다</a>. 공개된 코드의 정답은 행동에서 잡음을 뺀 것입니다. 이쪽이 맞습니다. 아래는 <a href="https://github.com/NVIDIA/Isaac-GR00T/blob/755876a9afdb41ca6eb6383b36f4a0adb085c73f/gr00t/model/action_head/flow_matching_action_head.py" target="_blank" rel="noopener">코드</a>에서 세 줄만 옮긴 것입니다.</p>
 <div class="snip"><div class="snip-label"><span>섞는 식, 맞힐 정답, 한 단계. 맨 아래 줄은 만들 때의 것입니다.</span></div><pre data-lang="python" tabindex="0"><code>noisy_trajectory = (<span class="tok-n">1</span> - t) * noise + t * actions
 velocity = actions - noise

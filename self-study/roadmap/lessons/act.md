@@ -287,7 +287,7 @@ MSE는 칸마다 평균을 고릅니다. \(\big((4 + 0) \div 2,\ (4 + 8) \div 2\
 
 ### CVAE와 style 변수 z {#act-cvae}
 
-학습할 때 "이번 시연은 몇 걸음 멈췄다"는 정보를 정책에 함께 넣어 주면 어떨까요? 관측이 같아도 입력이 달라지므로, 시연마다 다른 덩어리를 내도 됩니다. ACT는 이 일을 CVAE(conditional variational autoencoder)로 합니다. 교재 2권 [15.6절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#156-vae-%EC%A0%90-%EB%8C%80%EC%8B%A0-%EA%B5%AC%EB%A6%84%EC%9C%BC%EB%A1%9C)의 VAE에 조건을 더한 것입니다. VAE는 사진을 짧은 숫자 묶음으로 줄였다가 되살렸습니다. ACT의 CVAE는 관측을 조건으로 받아, 시연의 행동 덩어리를 줄였다가 되살립니다.
+학습할 때 "이번 시연은 몇 걸음 멈췄다"는 정보를 정책에 함께 넣어 주면 어떨까요? 관측이 같아도 입력이 달라지므로, 시연마다 다른 덩어리를 내도 됩니다. ACT는 이 일을 CVAE(conditional variational autoencoder)로 합니다. 교재 2권 [15.6절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#156-vae-%EC%A0%90-%EB%8C%80%EC%8B%A0-%EA%B5%AC%EB%A6%84%EC%9C%BC%EB%A1%9C)의 VAE에 조건을 더한 것입니다. VAE는 사진을 짧은 숫자 묶음으로 줄였다가 되살렸습니다. 처음 본다면 생성 모델 페이지의 [VAE와 CVAE](lesson:vae)를 먼저 읽어도 좋습니다. ACT의 CVAE는 관측을 조건으로 받아, 시연의 행동 덩어리를 줄였다가 되살립니다.
 
 - **CVAE 인코더**(encoder)는 학습할 때만 씁니다. 시연의 정답 덩어리와 관절 각도를 보고, 그 덩어리의 style을 숫자 32개짜리 \(z\)에 담습니다. 학습을 빠르게 하려고 사진은 넣지 않습니다.
 - **CVAE 디코더**(decoder)는 정책 자신입니다. 관측과 \(z\)를 함께 받아 덩어리를 냅니다. 저자들은 이 \(z\)를 style 변수(style variable)라고 부릅니다.
@@ -337,7 +337,7 @@ MSE는 칸마다 평균을 고릅니다. \(\big((4 + 0) \div 2,\ (4 + 8) \div 2\
 
 L1은 평균이고 KL은 합이라는 점이 중요합니다. 저자들의 코드와 LeRobot이 모두 이렇게 계산하고, \(\beta = 10\)은 이 조합에서 쓴 값입니다. 덩어리 하나가 \(100 \times 14 = 1400\)칸입니다. L1을 합으로 바꾸면 1400배가 되고, KL의 몫은 그만큼 작아집니다.
 
-학습할 때 \(z\)는 재매개변수화(reparameterization trick)로 \(z = \mu + \sigma \odot \epsilon\)처럼 뽑습니다. 여기서 \(\epsilon\)은 표준 정규 분포에서 뽑은 무작위 숫자이고, \(\odot\)는 같은 자리의 숫자끼리 곱하라는 기호입니다. 무작위인 부분을 떼어 놓아서 기울기(gradient)가 인코더까지 전해집니다. 논문의 Algorithm 1에는 되살리는 손실이 MSE로 적혀 있습니다. 논문의 본문과 공개 코드는 L1을 씁니다.
+학습할 때 \(z\)는 [재매개변수화(reparameterization trick)](lesson:vae#reparam)로 \(z = \mu + \sigma \odot \epsilon\)처럼 뽑습니다. 여기서 \(\epsilon\)은 표준 정규 분포에서 뽑은 무작위 숫자이고, \(\odot\)는 같은 자리의 숫자끼리 곱하라는 기호입니다. 무작위인 부분을 떼어 놓아서 기울기(gradient)가 인코더까지 전해집니다. 논문의 Algorithm 1에는 되살리는 손실이 MSE로 적혀 있습니다. 논문의 본문과 공개 코드는 L1을 씁니다.
 
 </details>
 
