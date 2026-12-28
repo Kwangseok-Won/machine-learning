@@ -2084,6 +2084,7 @@ print(max_force, max_force &gt;= weight)</code></pre>
 <details class="fold"><summary>심화: 역기구학 stage의 설정값</summary><div class="inner">
 <p><code>grasp pose IK</code>는 <code>ComputeIK</code>라는 stage입니다. 자세 하나에서 구할 답의 수 <code>max_ik_solutions</code>는 기본값이 1이고, 튜토리얼은 쥘 때 8, 놓을 때 2로 둡니다. 비슷한 답을 버리는 기준 <code>min_solution_distance</code>는 기본값 0.1 대신 1.0으로 둡니다. 이미 구한 답과 관절 각도가 이보다 가까우면 새 답으로 세지 않습니다.</p>
 </div></details>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch7/index.html#ros2-control-moveit" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00#ros2-control-moveit" data-site-path="ch7/index.html#ros2-control-moveit">7장 더 알아보기: MoveIt 2와 잇기<span class="snav-out">새 탭</span></a><span class="salso-why">MoveIt 2가 세운 계획이 제어기로 넘어갈 때 맞아야 하는 이름 셋과, 실행이 실패하는 세 경우를 봅니다.</span></li></ul></aside>
 <h3 id="classical-pick-errors">쌓이는 오차<a class="snav-anchor" href="#classical-pick-errors" aria-label="쌓이는 오차 링크" title="이 단원의 링크"></a></h3>
 <p>손끝의 위치에는 앞 모듈의 오차가 차례로 쌓입니다. 인식이 픽셀을 틀리면 3차원 위치가 틀립니다. 역기구학은 그 틀린 자리로 가는 각도를 정확히 구합니다. 계산은 맞아도 손은 틀린 자리로 갑니다. 뒤 모듈은 앞 모듈이 틀렸는지 알 수 없습니다.</p>
 <p>카메라의 보정이 틀리면 모든 위치가 어긋납니다. 어긋나는 방식은 둘로 나뉩니다. 카메라의 자리를 3mm 틀리게 쟀다면, 어느 픽셀에서나 똑같이 3mm 어긋납니다. 카메라의 방향을 틀리게 쟀다면, 어긋나는 양이 픽셀마다 다르고 멀리 있는 물체일수록 큽니다.</p>
