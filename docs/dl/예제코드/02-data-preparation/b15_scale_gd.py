@@ -8,10 +8,17 @@ from sklearn.preprocessing import StandardScaler
 X, y = load_breast_cancer(return_X_y=True, as_frame=True)
 print(X[["mean area", "mean smoothness"]].describe().loc[["min", "max"]])
 X_학습, X_시험, y_학습, y_시험 = train_test_split(
-    X, y, test_size=0.25, random_state=0, stratify=y)
+    X, y, test_size=0.25, random_state=0, stratify=y
+)
 
-스케일러 = StandardScaler().fit(X_학습)      # 학습 데이터로만 평균·표준편차를 배운다
-for 이름, 학습, 시험 in [("그대로", X_학습, X_시험),
-                         ("표준화", 스케일러.transform(X_학습), 스케일러.transform(X_시험))]:
-    모델 = LogisticRegression(max_iter=1000).fit(학습, y_학습)   # 최대 1000번까지 고쳐 본다
-    print(f"{이름}: 고친 횟수 {모델.n_iter_[0]:4d}번, 시험 정확도 {모델.score(시험, y_시험):.1%}")
+스케일러 = StandardScaler().fit(X_학습)  # 학습 데이터로만 평균·표준편차를 배운다
+for 이름, 학습, 시험 in [
+    ("그대로", X_학습, X_시험),
+    ("표준화", 스케일러.transform(X_학습), 스케일러.transform(X_시험)),
+]:
+    모델 = LogisticRegression(max_iter=1000).fit(
+        학습, y_학습
+    )  # 최대 1000번까지 고쳐 본다
+    print(
+        f"{이름}: 고친 횟수 {모델.n_iter_[0]:4d}번, 시험 정확도 {모델.score(시험, y_시험):.1%}"
+    )

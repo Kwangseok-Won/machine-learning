@@ -6,3 +6,5 @@ import torch
 print(사진_묶음.shape)
 print(f"숫자 {사진_묶음.numel():,}개, 차원 {사진_묶음.ndim}개")
 print("첫 사진의 모양:", 사진_묶음[0].shape)
+
+사진_묶음.mean(dim=1)  # Grayscale로 변환: 색 채널 차원을 평균

@@ -16,11 +16,11 @@ def 학습(배치_크기: int, 에폭: int = 5, 학습률: float = 0.05) -> None
     b = torch.zeros((), requires_grad=True)
     고친_횟수 = 0
     기록 = []
-    for _ in range(에폭):                         # 에폭: 데이터 전체를 한 바퀴 도는 것
-        순서 = torch.randperm(len(x))              # 매 에폭 섞기
+    for _ in range(에폭):  # 에폭: 데이터 전체를 한 바퀴 도는 것
+        순서 = torch.randperm(len(x))  # 매 에폭 섞기
         for 시작 in range(0, len(x), 배치_크기):
-            고를 = 순서[시작:시작 + 배치_크기]
-            손실 = ((w * x[고를] + b - y[고를]) ** 2).mean()   # 일부만 보고 손실 계산
+            고를 = 순서[시작 : 시작 + 배치_크기]
+            손실 = ((w * x[고를] + b - y[고를]) ** 2).mean()  # 일부만 보고 손실 계산
             손실.backward()
             with torch.no_grad():
                 w -= 학습률 * w.grad
@@ -29,13 +29,24 @@ def 학습(배치_크기: int, 에폭: int = 5, 학습률: float = 0.05) -> None
                 b.grad.zero_()
             고친_횟수 += 1
         with torch.no_grad():
-            기록.append(((w * x + b - y) ** 2).mean().item())  # 에폭 끝: 전체 데이터 손실
-    print(f"배치 {배치_크기:4} | {고친_횟수:4}번 고침 |", " ".join(f"{v:7.2f}" for v in 기록))
+            기록.append(
+                ((w * x + b - y) ** 2).mean().item()
+            )  # 에폭 끝: 전체 데이터 손실
+    print(
+        f"배치 {배치_크기:4} | {고친_횟수:4}번 고침 |",
+        " ".join(f"{v:7.2f}" for v in 기록),
+    )
 
 
 print("                         에폭별 전체 손실: 1, 2, 3, 4, 5")
-for 배치_크기 in [1000, 32, 1]:
+
+# 전체 (1000)배치: 정확하지만 고치는 횟수가 적어 느림
+# 32 (미니배치): 자주 고치고 흔들림도 적음 → 실무 기본
+# 1 (온라인 배치: 배치 크기 1): 가장 자주 고치지만 손실이 출렁임
+for 배치_크기 in [1000, 100, 32, 1]:
     학습(배치_크기)
 
 정답_w, 정답_b = np.polyfit(x.numpy(), y.numpy(), deg=1)
-print(f"도달할 수 있는 가장 낮은 손실: {((정답_w * x + 정답_b - y) ** 2).mean().item():.2f}")
+print(
+    f"도달할 수 있는 가장 낮은 손실: {((정답_w * x + 정답_b - y) ** 2).mean().item():.2f}"
+)

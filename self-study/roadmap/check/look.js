@@ -1,7 +1,8 @@
 // A built page in a headless browser at 1280 and 400 px, light and dark. usage (from the kit's folder):
 //   node check/look.js out/ch18.html <empty scratch folder> [--shots]
 // It fails on a page wider than its window (folds closed and open), text under 12 px, text with less than 4.5 to 1 to
-// its ground, a formula that is missing or in error or (at 1280 px) wider than its paragraph, a figure or table that scrolls sideways without saying so, a figure without size, labels of a figure that overlap or leave it,
+// its ground, a formula that is missing or in error or (at 1280 px) wider than its paragraph, a figure that scrolls sideways
+// without saying so, a table that scrolls sideways or loses its headings, a figure without size, labels of a figure that overlap or leave it,
 // a contents list that does not lead to its parts, and any console error or warning. --shots also saves the page
 // with its folds open, in slices, for a person to look at. The browser is Edge on the PC; BROWSER_EXE names another one.
 // The browser takes a free debugging port itself, so runs can stand side by side.
@@ -37,10 +38,10 @@ const inPage = {
     if (document.documentElement.scrollWidth > W) found.unshift(`page ${document.documentElement.scrollWidth} in ${W}`);
     return found.slice(0, 8);
   },
-  /* A figure or a table that goes on to the side says so below it, and only then; the keyboard reaches it. */
+  /* A figure that goes on to the side says so below it, and only then; the keyboard reaches it. */
   hints() {
     const out = { wide: 0, found: [] };
-    for (const box of document.querySelectorAll('figure.lf .lf-scroll, .rm .tbl')) {
+    for (const box of document.querySelectorAll('figure.lf .lf-scroll')) {
       if (!box.clientWidth) continue;
       const wide = box.scrollWidth > box.clientWidth + 1, next = box.nextElementSibling;
       const said = Boolean(next && /hint/.test(next.className) && next.getBoundingClientRect().height);
@@ -48,6 +49,25 @@ const inPage = {
       if (wide !== said || (wide && box.tabIndex !== 0)) out.found.push(`${box.textContent.trim().slice(0, 40)}: ${box.scrollWidth} in ${box.clientWidth}, ${said ? 'hint' : 'no hint'}`);
     }
     return out;
+  },
+  tables() {
+    const found = [];
+    for (const box of document.querySelectorAll('.rm .tbl')) {
+      const table = box.querySelector('table');
+      const name = table.tHead.textContent.trim().slice(0, 40);
+      if (box.scrollWidth > box.clientWidth + 1) found.push(`${name}: ${box.scrollWidth} in ${box.clientWidth}`);
+      if (box.classList.contains('stacked')) {
+        for (const cell of table.querySelectorAll('td')) {
+          const label = cell.querySelector('.tbl-label');
+          const head = table.tHead.rows[0].cells[cell.cellIndex];
+          if (!label?.clientWidth || label.getAttribute('aria-hidden') !== 'true' || label.textContent !== head.textContent) {
+            found.push(`${name}: missing or incorrect heading in column ${cell.cellIndex + 1}`);
+            break;
+          }
+        }
+      }
+    }
+    return found.slice(0, 8);
   },
   /* Text under 12 px or with too little contrast. Figures are measured at the size they are drawn. */
   text() {
@@ -153,7 +173,9 @@ const inPage = {
     wide = await call('wide');
     check(`${name}: no sideways scroll with ${folds} folds open`, !wide.length, wide);
     const hints = await call('hints');
-    check(`${name}: what goes on to the side says so (${hints.wide} figures and tables)`, !hints.found.length, hints.found.slice(0, 8));
+    check(`${name}: what goes on to the side says so (${hints.wide} figures)`, !hints.found.length, hints.found.slice(0, 8));
+    const tables = await call('tables');
+    check(`${name}: tables fit with their headings`, !tables.length, tables);
     if (!phone) check(`${name}: no inline formula wider than its paragraph`, !(await run(`document.querySelectorAll('mjx-container.mjx-wide').length`)), 'write it as a display formula');
     const text = await call('text');
     check(`${name}: no text under 12 px`, !text.small.length, text.small);

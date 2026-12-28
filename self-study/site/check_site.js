@@ -665,6 +665,7 @@ else (async () => {
     // Main page: the slide search over every deck, the deck list with covers, the page-number links.
     logs.length = 0;
     await go(base('A'), '/');
+    await ev("document.querySelector('#slides .index-fold').open = true");
     const want = hitsOf(searchData.decks, MAIN_QUERY);
     const ms = await ev(`(async () => { const q = document.getElementById('sq'); q.value = ${JSON.stringify(MAIN_QUERY)}; q.dispatchEvent(new Event('input'));
       for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 100)); if (!document.getElementById('shits').hidden) break; }
@@ -697,6 +698,7 @@ else (async () => {
     const group = await ev(`(() => { const g = document.querySelector('#slides .sgroup'); if (!g) return false; window.scrollTo({ top: g.getBoundingClientRect().top + scrollY - 120, behavior: 'instant' }); return true; })()`);
     ok(group || !textOnly, `${tag} main: no heading over the text-only decks of the deck list`);
     if (group) { await sleep(300); await shot(`${tag}-main-slides-text`); }
+    await ev("document.querySelector('#days .index-fold').open = true");
     const day = await ev(`(() => { const d = document.querySelector('#days li.day:last-child'); if (!d) return false; d.scrollIntoView({ behavior: 'instant' }); return true; })()`);
     if (day) { await sleep(300); await shot(`${tag}-main-lastday`); }
     await ev(`window.scrollTo({ top: 0, behavior: 'instant' })`);
@@ -846,7 +848,7 @@ else (async () => {
       await shot(`${tag}-main-menu`);
       await ev(`document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); document.querySelector('#site-nav details').open`);
       ok(!(await ev(`document.querySelector('#site-nav details').open`)), `${tag} main: Escape does not close the page list`);
-      await ev(`document.getElementById('site-pages').scrollIntoView()`); await sleep(300);
+      await ev(`document.querySelector('#site-pages .index-fold').open = true; document.getElementById('site-pages').scrollIntoView()`); await sleep(300);
       await shot(`${tag}-main-pages`);
       for (const key of keys) {
         logs.length = 0;

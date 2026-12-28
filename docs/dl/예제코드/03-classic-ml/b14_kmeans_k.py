@@ -8,4 +8,7 @@ X, _ = make_blobs(n_samples=300, centers=3, cluster_std=1.0, random_state=7)
 print(" k   관성(inertia)   실루엣 점수")
 for k in range(2, 7):
     군집 = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)
+
+    # inertia_: 아래에서 위로 꺾여 올라갈 때 맨 아래에
+    # silhouette_score : 위에서 아래로 꺾여 내려갈 때 맨 위에 찍힌 꼭지점(elbow point)이 으뜸
     print(f"{k:>2} {군집.inertia_:>14.1f} {silhouette_score(X, 군집.labels_):>13.3f}")

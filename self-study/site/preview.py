@@ -314,6 +314,9 @@ def hidden(node: Node) -> bool:
 def skipped(node: Node) -> bool:
     """Not part of a snippet; also a list of facts (a dl with a class), a widget's live readout and the line of files
     and slides beside a widget's title."""
+    # Collapsing an index section must not hide it from link previews.
+    if node.tag == "details" and "index-fold" in node.classes():
+        return False
     return (node.tag in SKIP_TAGS or bool(node.classes() & SKIP_CLASSES) or hidden(node) or "aria-live" in node.attrs
             or (node.tag == "dl" and bool(node.attrs.get("class")))
             or (node.tag == "span" and (bool(node.classes() & SKIP_SPANS)

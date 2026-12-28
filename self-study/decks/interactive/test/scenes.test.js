@@ -7,11 +7,15 @@
 //
 // It exits with 1 on a failure; the last line of a passing run is "OK: <n> checks".
 import { build } from "esbuild"
+import { Color } from "three"
 import { fileURLToPath } from "node:url"
 
-const entry = fileURLToPath(new URL("../Scenes.jsx", import.meta.url))
 const bundle = await build({
-  entryPoints: [entry],
+  stdin: {
+    contents:
+      'export { scenes } from "./Scenes.jsx"; export * as figure from "./Geometry.jsx"',
+    resolveDir: fileURLToPath(new URL("../", import.meta.url)),
+  },
   bundle: true,
   format: "esm",
   platform: "node",
@@ -19,7 +23,7 @@ const bundle = await build({
   logLevel: "error",
 })
 const code = bundle.outputFiles[0].text
-const { scenes } = await import(
+const { scenes, figure } = await import(
   "data:text/javascript;base64," + Buffer.from(code).toString("base64")
 )
 
@@ -35,6 +39,33 @@ function plain(node) {
 
 let failures = 0
 let checks = 0
+
+// three converts these sRGB values to linear components for the renderer.
+// Check what the unlit overlays and the outlines of label sprites will show.
+function luminance(color) {
+  const { r, g, b } = new Color(color)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+for (const theme of ["dark", "black", "catppuccin", "light"]) {
+  figure.applyTheme(theme)
+  const check = (part, color, minimum) => {
+    const a = luminance(figure.paper)
+    const b = luminance(color)
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    checks++
+    if (!(ratio >= minimum)) {
+      failures++
+      console.log("FAIL contrast", theme, part, color, ratio)
+    }
+  }
+  check("text", figure.ink, 4.5)
+  check("grid major", figure.gridMajor, 3)
+  check("grid minor", figure.gridMinor, 1.5)
+  for (const name of ["red", "green", "blue", "teal", "amber", "muted"]) {
+    check(name, figure[name], 3)
+    check(name + " label", figure.readable(figure[name]), 4.5)
+  }
+}
 
 function text(name, values = {}) {
   const scene = scenes[name]

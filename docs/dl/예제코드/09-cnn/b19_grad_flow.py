@@ -4,36 +4,41 @@ import torch.nn.functional as F
 from torch import nn
 
 
-class 블록(nn.Module):
-    """합성곱 두 번. 잔차=True면 입력을 더해 내보낸다 (비교를 위해 배치 정규화는 뺐다)."""
+class Block(nn.Module):
+    """합성곱 두 번. residual=True면 입력을 더해 내보낸다 (비교를 위해 배치 정규화는 뺐다)."""
 
-    def __init__(self, c: int, 잔차: bool) -> None:
+    def __init__(self, c: int, residual: bool) -> None:
         super().__init__()
-        self.잔차 = 잔차
+        self.residual = residual
         self.합성곱1 = nn.Conv2d(c, c, 3, padding=1)
         self.합성곱2 = nn.Conv2d(c, c, 3, padding=1)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        출력 = self.합성곱2(F.relu(self.합성곱1(x)))
-        return F.relu(출력 + x) if self.잔차 else F.relu(출력)
+        output = self.합성곱2(F.relu(self.합성곱1(x)))
+        return F.relu(output + x) if self.residual else F.relu(output)
 
 
-def 깊은_CNN(블록수: int, 잔차: bool) -> nn.Sequential:
+def deep_cnn(num_of_blocks: int, residual: bool) -> nn.Sequential:
     """첫 합성곱 + 블록 여러 개 + 전역 평균 풀링 + 분류층."""
-    return nn.Sequential(nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(),
-                         *[블록(16, 잔차) for _ in range(블록수)],
-                         nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(16, 10))
+    return nn.Sequential(
+        nn.Conv2d(1, 16, 3, padding=1),
+        nn.ReLU(),
+        *[Block(16, residual) for _ in range(num_of_blocks)],
+        nn.AdaptiveAvgPool2d(1),
+        nn.Flatten(),
+        nn.Linear(16, 10),
+    )
 
 
 torch.manual_seed(0)
-x = torch.randn(32, 1, 14, 14)                   # 예제용 무작위 입력과 정답
+x = torch.randn(32, 1, 14, 14)  # 예제용 무작위 입력과 정답
 y = torch.randint(0, 10, (32,))
 print("합성곱층 수   평범한 CNN   잔차 CNN   (첫 층 기울기 크기)")
-for 블록수 in (2, 10, 25):
-    크기 = []
-    for 잔차 in (False, True):
+for num_of_blocks in (2, 10, 25, 50):
+    size = []
+    for residual in (False, True):
         torch.manual_seed(0)
-        모델 = 깊은_CNN(블록수, 잔차)
-        F.cross_entropy(모델(x), y).backward()
-        크기.append(모델[0].weight.grad.norm().item())
-    print(f"{블록수 * 2 + 1:>8}     {크기[0]:10.2e}   {크기[1]:9.2e}")
+        model = deep_cnn(num_of_blocks, residual)
+        F.cross_entropy(model(x), y).backward()
+        size.append(model[0].weight.grad.norm().item())
+    print(f"{num_of_blocks * 2 + 1:>8}     {size[0]:10.2e}   {size[1]:9.2e}")

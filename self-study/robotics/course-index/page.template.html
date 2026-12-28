@@ -63,6 +63,9 @@ h1{font-family:var(--display);font-weight:400;font-size:var(--t-hero);line-heigh
 .now{margin:16px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:10px;padding:12px 14px;max-width:820px;font-size:var(--t-sm)}
 .now dt{font-weight:600;white-space:nowrap}
 .now dd{margin:0}
+.study-sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.study-sets a{display:flex;align-items:center;padding:5px 8px;min-height:34px;border-radius:6px;background:var(--code-bg);font-weight:600;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+.study-sets a:hover,.study-sets a:focus-visible{background:var(--accent-soft);text-decoration:underline}
 
 /* search bar */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
@@ -75,9 +78,22 @@ h1{font-family:var(--display);font-weight:400;font-size:var(--t-hero);line-heigh
 .nav a:hover{color:var(--accent)}
 
 /* sections */
-main section{padding-block:30px 6px;scroll-margin-top:var(--jump,64px)}
-.block-head h2{font-family:var(--display);font-weight:400;font-size:var(--t-xl);margin:0 0 4px}
-.block-head p{margin:0 0 14px;color:var(--ink-2);max-width:72ch;font-size:var(--t-sm)}
+main section,.sources{padding-top:12px;scroll-margin-top:var(--jump,64px)}
+main [hidden]{display:none!important}
+.index-fold>summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 16px;list-style:none;
+  cursor:pointer;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:10px}
+.index-fold>summary::-webkit-details-marker{display:none}
+.index-fold>summary:hover,.index-fold[open]>summary{border-color:var(--accent);background:var(--accent-soft)}
+.index-fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.index-fold>summary h2{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:clamp(17px,4.8vw,21px);
+  line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.index-fold>summary[data-count]::before{content:attr(data-count);order:1;color:var(--ink-2);font-size:var(--t-sm);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.index-fold>summary::after{content:"";order:2;width:8px;height:8px;flex:none;margin:0 3px 4px;
+  border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.index-fold[open]>summary::after{transform:rotate(225deg);margin:4px 3px 0}
+.index-fold[open]>summary{margin-bottom:14px}
+.fold-note{margin:0 0 14px;color:var(--ink-2);max-width:72ch;font-size:var(--t-sm)}
 .empty-msg{padding-block:20px 0;color:var(--ink-2)}
 
 /* course tags */
@@ -204,14 +220,18 @@ table.parts{max-width:640px}
 .extra p{margin:0;color:var(--ink-2)}
 
 /* sources */
-.sources{font-size:var(--t-sm);color:var(--ink-2);padding-block:30px 48px}
-.sources h2{font-family:var(--display);font-weight:400;font-size:var(--t-lg);color:var(--ink);margin:0 0 6px}
+.sources{font-size:var(--t-sm);color:var(--ink-2);padding-bottom:48px}
 .sources ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:80ch}
 
 @media (max-width:780px){
   .slots,.extras{grid-template-columns:1fr}
+  .study-sets{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:520px){
+  .index-fold>summary{gap:8px;padding-inline:12px}
+  .now{grid-template-columns:1fr}
+  .now dd+dt{margin-top:6px}
+  .study-sets a{min-height:40px;padding-inline:6px}
   .shits a{grid-template-columns:minmax(0,1fr) auto}
   .shits .sh-s{grid-column:1/-1}
   .day{grid-template-columns:1fr;gap:6px}
@@ -222,6 +242,11 @@ table.parts{max-width:640px}
   .examples{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  .bar,.index-fold>summary::after{display:none}
+  .index-fold>summary{break-after:avoid}
+  .index-fold::details-content{content-visibility:visible}
+}
 </style>
 <!--__CONTENT__-->
 <script>
@@ -259,6 +284,8 @@ table.parts{max-width:640px}
     return !el.parentElement.closest("[data-group]");
   }).map(item);
   var boxes = all(document, "[data-box]").reverse();
+  var filters = all(document, "main section[data-box] .index-fold");
+  var beforeSearch = null;
 
   function terms() {
     return q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -282,6 +309,8 @@ table.parts{max-width:640px}
         if (ok) { any = true; shown += 1; }
       });
       group.el.hidden = !(any || head);
+      // A deck with no session rows is itself a searchable result.
+      if (head && !group.leaves.length) shown += 1;
     });
     loose.forEach(function (leaf) {
       var ok = !active || hit(leaf.text, words);
@@ -289,8 +318,17 @@ table.parts{max-width:640px}
       if (ok) shown += 1;
     });
     boxes.forEach(function (box) {
-      box.hidden = active && !box.querySelector("[data-leaf]:not([hidden])");
+      box.hidden = active && !box.querySelector("[data-leaf]:not([hidden]), [data-group]:not([hidden])");
     });
+    // Only expand matching sections while filtering. Clearing the search
+    // returns the reader to the folds they had already opened.
+    if (active) {
+      if (!beforeSearch) beforeSearch = filters.filter(function (fold) { return fold.open; });
+      filters.forEach(function (fold) { fold.open = !fold.closest("section").hidden; });
+    } else if (beforeSearch) {
+      filters.forEach(function (fold) { fold.open = beforeSearch.includes(fold); });
+      beforeSearch = null;
+    }
     count.textContent = active ? shown + "개 찾음" : "";
     empty.hidden = !(active && shown === 0);
   }
@@ -302,6 +340,40 @@ table.parts{max-width:640px}
     if (event.key === "Escape" && el === q) { q.value = ""; apply(); }
   });
   apply();
+
+  // Open the destination before the browser measures it, even when a
+  // reader reuses the current fragment after closing its section.
+  function reveal(hash) {
+    var id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (error) { return; }
+    var target = document.getElementById(id.replace(/^index(?:\/|--)/, ""));
+    if (!target) return;
+    var fold = target.closest(".index-fold") || target.querySelector(".index-fold");
+    if (!fold) return;
+    if (target.closest("[hidden]") && beforeSearch) {
+      q.value = "";
+      apply();
+    }
+    fold.open = true;
+  }
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href^="#"]');
+    if (link) reveal(link.hash);
+  });
+  function restoreTarget() { reveal(location.hash); }
+  window.addEventListener("hashchange", restoreTarget);
+  restoreTarget();
+
+  // Print the complete index, then restore the on-screen disclosures.
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = all(document, ".index-fold:not([open])");
+    closed.forEach(function (fold) { fold.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    closed.forEach(function (fold) { fold.open = false; });
+  });
 })();
 </script>
 <script>
@@ -414,6 +486,7 @@ table.parts{max-width:640px}
     });
   }
   input.addEventListener("input", function () {
+    if (input.value.trim()) input.closest(".index-fold").open = true;
     clearTimeout(timer);
     timer = setTimeout(run, 150);
   });

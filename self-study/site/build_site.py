@@ -39,6 +39,7 @@ import anchors
 import kb_refs
 import moved
 import nav
+import practice
 import preview
 import see_also
 
@@ -253,7 +254,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         text = doc["body"]
         report["document"] = True
     for before, after in page.get("site_replace", []):
-        # Words of a source that is kept as it is, but not on the site (the lab copy: the class server's address).
+        # Site-only substitutions, including the lab loader hook. Keep the classroom archive intact.
         if text.count(before) != 1:
             raise SystemExit(f"build_site.py: {key}: site_replace: {text.count(before)} times in the page: {before}")
         text = text.replace(before, after)
@@ -265,6 +266,11 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     text, report["slide_links"] = decks_site.link_lab_refs(text, root)
     text, report["strips"] = decks_site.insert_strips(text, key, root)
     text, report["family"] = insert_family(text, key, pages, joined, root)
+    if key in practice.CHAPTERS and page["source"] != "robotics/day2/page/kinematics.html":
+        intro, header, body = text.partition("</header>")
+        if not header:
+            raise ValueError(f"{key} has no header for the practice panel")
+        text = intro + header + "\n" + practice.starter(key) + body
     if main and 'id="site-pages"' not in text:
         end = text.find("</header>")
         cut = end + len("</header>") if end >= 0 else first_visible(text)
@@ -277,12 +283,23 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         # back each time, so the way back to the site stays.
         bar += nav.keep_bar_script()
         report["keeps_nav"] = True
+    for script_path in page.get("site_js", []):
+        # Run before the lab loader imports its plotting and scene modules.
+        extension = (SP / script_path).read_text(encoding="utf-8").strip()
+        bar += f"\n<script>\n{extension}\n</script>\n"
     if page.get("site_note"):
         bar += nav.note_html(page["site_note"])
         report["site_note"] = True
     script = nav.script(key, pages, joined)
-    if "data-code-src" in text or "<pre data-lang=" in text or '<figure class="code">' in text:
+    if any(marker in text for marker in (
+        "data-code-src", "<pre data-lang=", '<figure class="code">', 'class="sol-body"',
+        'class="lang-python"', '<pre class="code"', '<span class="ln">',
+    )):
         script += f'\n<script defer src="{root}editor.js"></script>'
+    elif "<table" in text and 'src="../editor.js"' not in text and page.get("ui") != "bar":
+        # The editor already bundles this helper. Table-only pages do not need CodeMirror.
+        helper = (HERE / "ui" / "tables.js").read_text(encoding="utf-8").strip()
+        script += f"\n<script>(() => {{\n{helper}\n}})()</script>"
     if doc:
         title, head, body_attrs, lang = doc["title"], doc["head"], doc["body_attrs"], doc["lang"]
     else:
@@ -300,7 +317,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
         # The publishing server asks every page it serves for a claude:search description right after its <title>
         # (2026-12-08, guide topic pages): plain sentences on what the page is and what a reader does in it.
         html = (f"<title>{nav.esc(pages['site']['title'])}</title>\n"
-                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n<style>{css}</style>\n{nav.ui_link(root)}\n'
+                f'<meta name="claude:search" content="{nav.esc(SEARCH_DESCRIPTION)}">\n{nav.theme_init_script()}\n<style>{css}</style>\n{nav.ui_link(root)}\n'
                 + text[:cut] + bar + "\n" + text[cut:].rstrip() + "\n" + script + "\n")
     else:
         # A whole-document source keeps its head elements (import map, stylesheets, styles) in the head, after the

@@ -2,8 +2,8 @@
 # The HTML fragments below read better on one line each.
 """Build course-index.html from data.json and page.template.html (standard library only).
 
-The page is rendered here as static HTML, so it reads in full without scripts. The script in the template only
-filters the page by the search box (it reads each item's own text) and copies file paths.
+Each section is a native disclosure that can be opened even without scripts. The template opens the sections
+addressed by a link or search, and filters by the text of each item.
 Search units: elements marked data-leaf; data-group holds leaves and shows all of them when its data-head parts
 match; data-box is hidden while a search runs and none of its leaves match.
 
@@ -51,6 +51,17 @@ def copy_path(path: str, head: bool = False) -> str:
     return f'<div class="path"{mark}><code>{esc(path)}</code></div>'
 
 
+def section(key: str, title: str, count: str, body: str, *, searchable: bool = True) -> str:
+    """Keep the section link outside the disclosure so it remains visible when collapsed."""
+    mark = " data-box" if searchable else ""
+    return f"""
+<section id="{key}"{mark}><div class="wrap">
+  <details class="index-fold">
+  <summary data-count="{esc(count)}"><h2>{esc(title)}</h2></summary>{body}
+  </details>
+</div></section>"""
+
+
 class Page:
     def __init__(self, data: dict) -> None:
         self.data = data
@@ -86,11 +97,15 @@ class Page:
         # so it names this day as the index's last class day.
         last = next(d for d in self.data["days"] if d["last"])
         slots = " · ".join(f'{s["when"]} {esc(s["title"])}' for s in last["slots"] if not s.get("empty"))
+        # Use the same chapter order as the chapter cards, without their supplementary pages.
         sets = []
-        for key in ("ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"):
-            page = self.pages[key]
-            title = "3장 " + page["title"] if key == "day2" else page["title"]    # the only chapter whose title has no number
-            sets.append(ext(page["url"], title) if page["published"] else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        for chapter in self.data["chapters"]:
+            key = "day2" if chapter["number"] == 3 else f'ch{chapter["number"]}'
+            if key in chapter["study"]:
+                page = self.pages[key]
+                sets.append(ext(page["url"], page["label"], page["title"]) if page["published"]
+                            else f'<span class="muted">{esc(page["short"])} 제작 중</span>')
+        sets.append(self.page_link("team"))
         # The practice pages (since site:join of the run codex-1214, 2026-12-22): the retrieval trainer and the learner's
         # notebooks. The site's page list, right below the head, has the rest of the group 연습.
         practice = [ext(self.pages[key]["url"], self.pages[key]["title"] if key == "trainer" else self.pages[key]["short"],
@@ -113,7 +128,7 @@ class Page:
   <p class="lede">한 학습자가 공부하며 만든 비공식 사이트입니다(<a href="#sources">출처와 메모</a>). 수업 날짜에서 교안 쪽, 자습 페이지, 실험실 예제로 찾아갑니다. 자습 페이지는 「혼자 푸는 사다리」를 빼고 모두 이 사이트 안에 있습니다. 교안 PDF의 모든 쪽을 이 사이트의 슬라이드 보기에 옮겨 두었습니다. 대부분은 그림과 글로 옮겼고, 그림 없이 글만 옮긴 교안도 있습니다. 쪽 번호를 누르면 그 쪽이 열립니다.</p>
   <dl class="now">
     <dt>색인의 마지막 수업일</dt><dd>{esc(last["label"])} ({esc(last["weekday"])}) · {slots} · <a href="#{anchor}">날짜별 진도에서 보기</a></dd>
-    <dt>자습 세트</dt><dd>{" · ".join(sets)}</dd>{practice_row}{exam_row}
+    <dt>자습 세트</dt><dd class="study-sets">{"".join(sets)}</dd>{practice_row}{exam_row}
   </dl>
 </div></header>"""
 
@@ -191,11 +206,9 @@ class Page:
         # What such a day's record is differs from day to day (the learner's own note, or only a deck's file time),
         # so this sentence points to the note under the date instead of naming one source for all of them.
         other = f' {esc(", ".join(noted))}은 수업 정리에 없는 날입니다. 그 기록이 어디서 왔는지는 날짜 아래에 적었습니다.' if noted else ""
-        return f"""
-<section id="days" data-box><div class="wrap">
-  <div class="block-head"><h2>날짜별 진도</h2><p>수업 정리(11/16부터 11/26까지의 진도를 적은 파일)에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p></div>
-  <ol class="days">{"".join(rows)}</ol>
-</div></section>"""
+        return section("days", "날짜별 진도", f'{len(self.data["days"])}일', f"""
+  <p class="fold-note">수업 정리(11/16부터 11/26까지의 진도를 적은 파일)에 적힌 오전과 오후의 진도입니다.{other} 교안 이름을 누르면 아래 교안 목록으로 갑니다. 자습과 실험실 뒤의 번호를 누르면 그 차시나 교시의 자습 절과 실험실 예제로 갑니다.</p>
+  <ol class="days">{"".join(rows)}</ol>""")
 
     # ---------------------------------------------------------------- decks
     def session_row(self, s: dict, deck_id: str) -> str:
@@ -250,11 +263,9 @@ class Page:
             group = (f'\n  <div class="dgroup" data-box><h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
                      f'<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안 PDF {len(own)}개입니다. 이 색인에 수업 날짜는 없습니다.</p>'
                      f'<div class="decks">{"".join(self.deck(d) for d in own)}</div></div>')
-        return f"""
-<section id="decks" data-box><div class="wrap">
-  <div class="block-head"><h2>교안별 쪽 찾기</h2><p>수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. docs/로 시작하는 경로는 수업 저장소 안의 자리이고, PDF 파일은 이 사이트에 없습니다. 내용은 슬라이드 보기에 옮겼습니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p></div>
-  <div class="decks">{cards}</div>{group}
-</div></section>"""
+        return section("decks", "교안별 쪽 찾기", f'{len(self.decks)}개', f"""
+  <p class="fold-note">수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. docs/로 시작하는 경로는 수업 저장소 안의 자리이고, PDF 파일은 이 사이트에 없습니다. 내용은 슬라이드 보기에 옮겼습니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p>
+  <div class="decks">{cards}</div>{group}""")
 
     # ---------------------------------------------------------------- slides
     def slides_section(self) -> str:
@@ -294,15 +305,13 @@ class Page:
             own = (f'\n  <h3 class="sgroup">{esc(self.courses[OWN_GROUP])} 교안</h3>'
                    '<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안입니다. 코드 화면은 글자를 읽어(OCR) 코드로 옮겼습니다.</p>'
                    f'\n  <ul class="sdecks">{"".join(cards[True])}</ul>')
-        return f"""
-<section id="slides"><div class="wrap">
+        return section("slides", "교안 슬라이드", f'{total:,}쪽', f"""
   <style>{"".join(rules)}</style>
-  <div class="block-head"><h2>교안 슬라이드</h2><p>{how} 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 교안의 저작권은 강사에게 있습니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있고, 그 권리는 각 저작권자에게 있습니다.</p></div>
+  <p class="fold-note">{how} 슬라이드에 적힌 글에서 낱말을 찾거나, 교안을 골라 처음부터 넘겨 봅니다. 교안의 저작권은 강사에게 있습니다. 슬라이드에는 다른 곳에서 가져온 사진과 로고도 있고, 그 권리는 각 저작권자에게 있습니다.</p>
   <div class="ssearch"><label for="sq">슬라이드 글에서 찾기</label><input id="sq" type="search" placeholder="예: 칼만 이득, QoS, robot_state_publisher" autocomplete="off" spellcheck="false"><span id="scount" class="count" aria-live="polite"></span></div>
   <ol id="shits" class="shits" hidden></ol>
   <p id="smore" class="smore" hidden></p>
-  <ul class="sdecks">{"".join(cards[False])}</ul>{own}
-</div></section>"""
+  <ul class="sdecks">{"".join(cards[False])}</ul>{own}""", searchable=False)
 
     # ---------------------------------------------------------------- chapters
     def chapter(self, ch: dict) -> str:
@@ -347,11 +356,9 @@ class Page:
 
     def chapter_section(self) -> str:
         items = "".join(self.chapter(c) for c in self.data["chapters"])
-        return f"""
-<section id="chapters" data-box><div class="wrap">
-  <div class="block-head"><h2>책 장별 자료</h2><p>교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다. 수업 코드는 수업 저장소 안의 폴더이고, 영문 코드는 {ext(OWN_REPOSITORY, "이 사이트의 저장소(GitHub)")} 안의 폴더입니다.</p></div>
-  <ol class="chapters">{items}</ol>
-</div></section>"""
+        return section("chapters", "책 장별 자료", f'{len(self.data["chapters"])}장', f"""
+  <p class="fold-note">교재는 파이썬 완전 백과사전 3권입니다. 장마다 수업 날짜, 교안, 수업 코드, 영문 코드, 자습 페이지, 실험실 예제, 원고를 모았습니다. 수업 코드는 수업 저장소 안의 폴더이고, 영문 코드는 {ext(OWN_REPOSITORY, "이 사이트의 저장소(GitHub)")} 안의 폴더입니다.</p>
+  <ol class="chapters">{items}</ol>""")
 
     # ---------------------------------------------------------------- lab
     def lab_group(self, group: dict) -> str:
@@ -411,15 +418,14 @@ class Page:
     def lab_section(self) -> str:
         lab = self.data["lab"]
         chapters = "".join(self.lab_chapter(c) for c in lab["chapters"])
-        return f"""
-<section id="lab" data-box><div class="wrap">
-  <div class="block-head"><h2>강의 코드 실험실</h2><p>강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 링크가 이 사이트의 실험실 사본 페이지로 갑니다.</p></div>
+        examples = sum(c["present"] for c in lab["chapters"])
+        return section("lab", "강의 코드 실험실", f'{examples}개', f"""
+  <p class="fold-note">강의실 서버의 실험실을 {esc(lab["copied"])}에 통째로 복사한 사본입니다. 예제마다 강의실에서 돌린 출력과 그림이 들어 있고, 3D 실험 장면은 브라우저에서 직접 움직입니다. 예제 뒤의 링크(3장 자습, 4장 자습 등)는 이 사이트의 자습 페이지에 옮겨 둔 실험실 블록으로 갑니다. 거기서 강의실 실행 결과와 그림, 3D 재생(replay)을 봅니다. 자습 페이지에 실험실 블록이 아직 없는 예제는 링크가 이 사이트의 실험실 사본 페이지로 갑니다.</p>
   <div class="lab-how">
     {self.lab_artifact()}
   </div>
   <p class="lab-facts">사본 내용: {esc(lab["contents"])}. 강의실 실행 결과: {esc(lab["results"])}.</p>
-  {chapters}
-</div></section>"""
+  {chapters}""")
 
     # ---------------------------------------------------------------- more and sources
     def more_section(self) -> str:
@@ -430,11 +436,9 @@ class Page:
             elif self.pages[extra["page"]]["published"]:
                 page = self.pages[extra["page"]]
                 items.append(f'<li class="extra" data-leaf><h3>{ext(page["url"], page["title"])}</h3><p>{esc(page["note"])}</p></li>')
-        return f"""
-<section id="more" data-box><div class="wrap">
-  <div class="block-head"><h2>그 밖의 자료</h2><p>수업 진도에 딸린 다른 자습 페이지입니다.</p></div>
-  <ul class="extras">{"".join(items)}</ul>
-</div></section>"""
+        return section("more", "그 밖의 자료", f'{len(items)}개', f"""
+  <p class="fold-note">수업 진도에 딸린 다른 자습 페이지입니다.</p>
+  <ul class="extras">{"".join(items)}</ul>""")
 
     def sources(self) -> str:
         data = self.data
@@ -457,7 +461,8 @@ class Page:
                                "사람이 찍힌 사진은 옮기지 않았습니다.</li>")
         return f"""
 <footer class="sources" id="sources"><div class="wrap">
-  <h2>출처와 메모</h2>
+  <details class="index-fold">
+  <summary><h2>출처와 메모</h2></summary>
   <ul>
     <li>한 학습자가 공부하며 만든 사이트입니다. 강사나 학교가 배포한 공식 페이지가 아닙니다. 교안의 저작권은 강사에게, 교재와 번역한 글과 사진의 저작권은 각 저작권자에게 있습니다.</li>
     <li>교재 원고의 링크는 같은 글이 있는 저장소로 갑니다. 원래 주소(playideas/python-book)는 2026-12-22에 열리지 않았습니다.</li>
@@ -470,6 +475,7 @@ class Page:
     <li>예제의 자습 페이지 링크는 각 페이지에 든 실험실 블록을 예제 이름으로 찾아 걸었습니다.</li>{pending_note}
     <li>마지막 갱신: {esc(data["updated"])}</li>
   </ul>
+  </details>
 </div></footer>"""
 
     def render(self) -> str:

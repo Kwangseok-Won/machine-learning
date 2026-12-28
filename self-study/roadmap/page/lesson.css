@@ -6,11 +6,22 @@
 .rm .where{font-size:13px;color:var(--ink-2)}
 .rm .math{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:8px 0;padding-block:2px}
 .rm .tbl{overflow-x:auto;max-width:100%;margin:12px 0 16px}
-.rm .tbl.wide{margin-bottom:0}
-.rm .tbl-hint{display:none;font-size:13px;color:var(--ink-2);text-align:right;margin:4px 0 16px;max-width:none}
-.rm .tbl.wide+.tbl-hint{display:block}
 .rm .tbl table{min-width:100%;border-collapse:collapse;font-size:14.5px}
 .rm td.n,.rm th.n{text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
+.rm .tbl-label{display:none}
+@media (max-width:640px){
+  .rm .tbl :is(th,td){padding:6px}
+}
+/* Each row becomes a labelled group only if the table does not fit. Keep the real column headings accessible. */
+.rm .tbl.stacked table,.rm .tbl.stacked tbody,.rm .tbl.stacked tbody tr{display:block}
+.rm .tbl.stacked thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rm .tbl.stacked tbody tr{border:1px solid var(--rule);border-radius:8px}
+.rm .tbl.stacked tr+tr{margin-top:10px}
+.rm .tbl.stacked td{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding:5px 10px;border:0}
+.rm .tbl.stacked td:first-child{background:var(--accent-soft);border-radius:7px 7px 0 0;font-weight:600}
+.rm .tbl.stacked td+td{border-top:1px solid var(--rule)}
+.rm .tbl.stacked td>span{flex:2 1 60%;max-width:100%}
+.rm .tbl.stacked td>.tbl-label{display:block;flex:1 1 32%;text-align:left;font-weight:600;color:var(--ink-2)}
 .rm li>ul,.rm li>ol{margin:4px 0}
 .rm li a[href^="http"],.rm p a[href^="http"]{overflow-wrap:anywhere}
 /* a formula with its unit or particle: goes to the next line as one piece, and wraps inside only where it is wider than

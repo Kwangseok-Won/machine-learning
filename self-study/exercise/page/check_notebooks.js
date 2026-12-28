@@ -375,7 +375,7 @@ const IN_PAGE = `(() => {
       const c = NB.cells('2026-10-07')[0];
       const box = NB.write(c, 'print(6 * 7)');
       const editor = await NB.until(() => c.querySelector('.cm-tools'), 15000);
-      box.focus();
+      c.querySelector('.cm-pane .cm-content').focus();
       c.removeAttribute('data-run');
       return { editor };`);
     await key('Enter', 8);
@@ -384,7 +384,8 @@ const IN_PAGE = `(() => {
       await NB.until(() => NB.ended(c), 60000);
       const box = c.querySelector('textarea.src-edit');
       const out = { run: c.getAttribute('data-run'), live: NB.live(c), lines: box.value.split('\\n').length };
-      // the same in the site's editor
+      // Switching to the original and back must retain the draft.
+      c.querySelector('.cm-tools .cm-edit').click();
       c.querySelector('.cm-tools .cm-edit').click();
       await NB.wait(300);
       out.focus = !!document.activeElement.closest('.cm-pane');
@@ -397,7 +398,7 @@ const IN_PAGE = `(() => {
       c.querySelector('.reset-btn').click();
       await NB.wait(300);
       out.back = { box: !!c.querySelector('textarea.src-edit'), editor: !!c.querySelector('.cm-tools, .cm-pane'),
-        code: NB.shown(c.querySelector('pre.nbcode')), live: NB.shown(c.querySelector('.live')) };
+        code: NB.shown(c.querySelector('.cm-reading, pre.nbcode')), live: NB.shown(c.querySelector('.live')) };
       return out;`.replace('out = {', 'const out = {')));
     note('edit', r);
     expect(r.editor, 'edit: the site editor did not attach');
@@ -441,7 +442,7 @@ const IN_PAGE = `(() => {
       out.reset = NB.shown(never.querySelector('.reset-btn'));
       never.querySelector('.reset-btn').click();
       await NB.wait(200);
-      out.after = NB.shown(never.querySelector('.ctools')) || !NB.shown(never.querySelector('pre.nbcode'));
+      out.after = NB.shown(never.querySelector('.ctools')) || !NB.shown(never.querySelector('.cm-reading, pre.nbcode'));
       return out;`);
     note('true', r);
     expect(/새 상태/.test(r.prepared) && !/새 상태/.test(r.ran), 'true: after a cell the status line still speaks of a new state');

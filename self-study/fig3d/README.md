@@ -58,7 +58,7 @@
 
 3. 페이지 끝에 `<script type="module" src="<이 폴더>/fig3d.js"></script>`를 한 번 넣습니다.
 4. `fig-pair`는 화면 너비 900px 이상에서 두 칸으로 나란히, 그보다 좁으면 위아래로 놓입니다. 그림의 캔버스는 4:3이고 높이가 화면의 72%를 넘지 않으며, 400px 화면에 맞습니다.
-5. 색 테마는 문서 뿌리의 `data-theme`(`light` 또는 `dark`)를 따르고, 없으면 기기 설정(`prefers-color-scheme`)을 따릅니다. 사이트의 `nav.py`가 쓰는 방식과 같습니다. 페이지가 테마를 바꾸면 그림도 바로 바뀝니다.
+5. 문서 뿌리의 `data-theme` 값으로 밝은 테마와 어두운 테마를 구분합니다. System을 고르면 기기 설정(`prefers-color-scheme`)을 따릅니다. Black과 Catppuccin은 `data-palette`로 구분합니다. 테마를 바꾸면 현재 시점을 유지한 채 배경, 축, 눈금과 글자 색이 바뀝니다.
 6. 스타일은 `fig3d.js`가 `<style id="fig3d-css">`로 한 번 넣습니다. 선택자는 `:where(.fig3d)` 아래에 있어서 페이지의 스타일이 언제나 이깁니다.
 
 ## 판과 주소
@@ -160,6 +160,8 @@ node ../../../fig3d/check/check_fig3d.js . ch13.html <빈 스크래치 폴더> -
 # 움직임 줄이기를 켜고: --reduced    너비와 테마만: --widths=400 --themes=dark
 # 그림이 여덟 개보다 많은 페이지를 휴대폰의 한계로(NODE_PATH에 Playwright, BROWSER_EXE에 Chromium)
 node check/check_contexts.js ../site/out ch13/index.html
+# 13장, 동적 창, 마찰 원뿔에서 다섯 가지 테마와 시점 유지를 확인합니다.
+node check/check_themes.js
 ```
 
 - `test_fig3d.js`는 데이터를 따로 풀어 다시 계산합니다. 관절 공간 130321칸을 `팔공간.여유`와 같은 식으로, BFS를, 퍼텐셜 높이와 잘린 칸을, 거리장을 다익스트라(8이웃, 모서리 자르지 않기)로, 부풀리기 거리를 표본 칸의 전수 계산으로, 팔의 손끝과 기둥 사이 거리를 순운동학으로 다시 구해 데이터와 견줍니다. 수업 코드가 찍은 줄(`printed`)의 숫자와도 견줍니다. 값 하나를 바꾼 데이터 아홉 가지로 시험이 모두 실패하는 것을 확인했습니다.

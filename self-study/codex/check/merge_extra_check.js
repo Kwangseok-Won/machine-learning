@@ -157,7 +157,7 @@ function getJson(u) {
     ok(reset && norm(reset.doc) === norm(original) && reset.labels.join('|') === '원본 보기|복사|원래대로(off)', `${tag}: 원래대로 restores the code (${JSON.stringify(reset && reset.labels)})`);
     await click(S + ' .cm-edit');
     await sleep(300);
-    const back = await ev(`({ pre: !document.querySelector(${JSON.stringify(S + ' pre')}).hidden, pane: document.querySelector(${JSON.stringify(S + ' .cm-pane')}).hidden })`);
+    const back = await ev(`({ pre: !document.querySelector(${JSON.stringify(S + ' pre')}).hidden, pane: !!document.querySelector(${JSON.stringify(S + ' .cm-pane [aria-readonly=true]')}) })`);
     ok(back && back.pre && back.pane, `${tag}: 원본 보기 shows the original again`);
     finish(tag);
   }

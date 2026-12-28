@@ -1,6 +1,7 @@
 packages:
   - "decks/interactive"
   - "site/ui"
+  - "portal"
 
 # Dependency build scripts run only when listed here; pnpm 12 stops on one that is
 # not. esbuild's postinstall checks its platform binary.
@@ -8,6 +9,17 @@ allowBuilds:
   esbuild: true
   # Only the watch mode of the Tailwind CLI needs it, and it brings a built binary.
   "@parcel/watcher": false
+  # Next uses prebuilt binaries. Image optimization is not needed for course files.
+  sharp: false
+  # Spectral's transitive install analytics are not needed.
+  "@scarf/scarf": false
+
+# Keep the OpenAPI toolchain above the patched releases even where a
+# transitive dependency pins a previous patch. Retire when upstream catches up.
+overrides:
+  "cross-spawn@>=7 <7.1.1": "7.1.1"
+  "js-yaml@>=4 <4.3.2": "4.3.2"
+  "semver@>=7 <7.8.6": "7.8.6"
 
 # Scripts run in pnpm's cross-platform shell, so "NAME=1 command" works on Windows
 # too: the root scripts turn off Turborepo's telemetry that way.

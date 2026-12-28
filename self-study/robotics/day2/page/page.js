@@ -136,29 +136,42 @@
     const R = window.PyRunner;
     if (!R) { b.run.disabled = true; b.status.textContent = '실행 기능을 불러오지 못했습니다.'; return; }
     if (R.state === 'failed') setUnavailable(b);
+    function publishNames(names) {
+      b.area.dispatchEvent(new CustomEvent('study-python-names', { bubbles: true, detail: names }));
+    }
+    // A reset can happen while Pyodide is loading or this example is queued.
+    let revision = 0;
     b.reset.addEventListener('click', () => {
+      revision++;
+      publishNames(null);
       b.area.value = item.source;
       b.live.hidden = true;
       b.figs.replaceChildren();
       if (R.state !== 'failed') { b.status.className = 'run-status'; b.status.textContent = ''; }
     });
     b.run.addEventListener('click', async () => {
+      const run = ++revision;
+      publishNames(null);
       const code = b.area.value;
       b.run.disabled = true;
       b.status.className = 'run-status busy';
       b.status.textContent = R.state === 'ready' ? '실행하는 중입니다.' : '파이썬을 준비하는 중입니다. 처음 한 번은 시간이 걸립니다.';
-      const onStatus = (t) => { b.status.textContent = t; };
+      const onStatus = (t) => { if (run === revision) b.status.textContent = t; };
       let res;
       try {
         res = await R.run(file, code, HELPERS, onStatus);
       } catch (e) {
+        if (run === revision) publishNames(null);
         if (R.state === 'failed') { blocks.forEach(setUnavailable); return; }
         b.run.disabled = false;
+        if (run !== revision) return;
         b.status.className = 'run-status off';
         b.status.textContent = '실행하지 못했습니다: ' + (e && e.message ? e.message.split('\n')[0] : String(e));
         return;
       }
       b.run.disabled = false;
+      if (run !== revision) return;
+      publishNames(res.ok ? res.names : null);
       b.out.textContent = res.out || '(출력 없음)';
       b.out.classList.toggle('err', !res.ok);
       const edited = norm(code) !== norm(item.source);

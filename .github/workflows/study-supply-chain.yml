@@ -1,0 +1,72 @@
+name: Study supply chain
+
+on:
+  pull_request:
+    paths: &inputs
+      - '.github/workflows/study-supply-chain.yml'
+      - 'self-study/security/**'
+      - 'self-study/pnpm-lock.yaml'
+      - 'self-study/api/uv.lock'
+      - 'self-study/robotics/lab/data/lessons.json'
+      - 'self-study/robotics/day2/page/runner.js'
+      - 'self-study/app_tools/pyodide.json'
+  push:
+    branches: [main]
+    paths: *inputs
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: self-study
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            self-study/security
+            self-study/pnpm-lock.yaml
+            self-study/api/uv.lock
+            self-study/robotics/lab/data/lessons.json
+            self-study/robotics/day2/page/runner.js
+            self-study/app_tools/pyodide.json
+          sparse-checkout-cone-mode: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Generate and validate CycloneDX inventory
+        run: |
+          uv run --python 3.12 --no-project --script security/inventory.py study.cdx.json
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64 -o "$RUNNER_TEMP/cyclonedx"
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  $RUNNER_TEMP/cyclonedx" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/cyclonedx"
+          "$RUNNER_TEMP/cyclonedx" validate --input-file study.cdx.json --fail-on-errors
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: study-sbom
+          path: self-study/study.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check both locks and browser runtimes against OSV
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 -o "$RUNNER_TEMP/osv-scanner"
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+          status=0
+          "$RUNNER_TEMP/osv-scanner" scan source --verbosity error --all-packages --format json \
+            --output-file "$RUNNER_TEMP/osv.json" study.cdx.json || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          uv run --python 3.12 --no-project --script security/inventory.py study.cdx.json --osv-report "$RUNNER_TEMP/osv.json"
+          exit "$status"

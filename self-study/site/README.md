@@ -8,7 +8,7 @@
 
 - 1·2장과 용어집의 원본은 `robotics/intro/`, `robotics/glossary/`에 있습니다. 첫날 수업 연결을 바꾸면 `robotics/course-index/`에서 `python3 gen_data.py --study-links`와 `python3 build.py`를 실행합니다.
 - 교안별 3D 모델과 코드 예제는 `decks/figures.json`과 `decks/examples.json`에 교안 ID와 쪽 번호로 등록합니다. 모델의 파라미터와 초기값은 `decks/interactive/Scenes.jsx`와 `MoreScenes.jsx`에 있습니다.
-- `self-study/`에서 `pnpm install --frozen-lockfile`, `pnpm build`를 실행하면 `site/out/decks/figures.js`, `site/out/editor.js`, `site/out/ui.css`가 생성됩니다(`decks/interactive/README.md`, `site/ui/README.md`). 실습 코드는 브라우저 탭에서 편집합니다. 새로고침하기 전에 수정본을 복사해 두세요. 기존 3장 로컬 실행판은 `robotics/day2/page/`에서 Pyodide 파일을 준비하고 `python3 serve.py --no-browser --port 3000`으로 실행합니다.
+- `self-study/`에서 `pnpm install --frozen-lockfile`, `pnpm build`를 실행하면 `site/out/decks/figures.js`, `site/out/editor.js`, `site/out/python_worker.js`, `site/out/ui.css`가 생성됩니다(`decks/interactive/README.md`, `site/ui/README.md`). 실습 코드는 브라우저 탭에서 편집합니다. 새로고침하기 전에 수정본을 복사해 두세요. 기존 3장 로컬 실행판은 `robotics/day2/page/`에서 Pyodide 파일을 준비하고 `python3 serve.py --no-browser --port 3000`으로 실행합니다.
 - 전체 빌드에는 `decks/README.md`의 교안 이미지와 `robotics/lab/README.md`의 MuJoCo 파일이 필요합니다. `decks/`에서 `python3 decks_site.py`를 실행한 다음 아래 사이트 빌드를 실행합니다. `decks/test_decks.py`는 `ROBOTICS_DOCS` 환경 변수로 교안 PDF 폴더를 지정할 수 있습니다. `site/publish_files.json`의 `from` 경로는 `site/` 기준입니다.
 
 위 절은 Codex가 2026-12-13에 쓴 것입니다. 2026-12-15에 이 브랜치와 합치면서(`SP/codex/MERGE.md`) 아래가 더해졌습니다.
@@ -16,8 +16,10 @@
 - 이 PC에서는 `python3` 대신 아래 "명령" 절의 `$PY`를 씁니다.
 - `pages.json`의 순서가 막대의 이전, 다음 단추가 따르는 읽는 순서입니다. 같은 묶음의 페이지는 붙여 두고, 새 페이지는 제 묶음 안에 넣습니다. `test_site.py`가 묶음이 흩어지지 않았는지와 모든 막대의 이전, 다음, 위로를 봅니다.
 - 슬라이드 줄의 3D 표지는 축소판 그림 아래, 쪽 번호 줄의 오른쪽 끝에 둡니다. `check_site.js`가 축소판을 교안 그림과 화소로 견주므로 그림 위에 무엇을 겹치면 그 검사가 실패합니다(`SP/decks/decks_site.py`의 `STRIP_CSS` 끝).
-- 묶음 파일 `out/decks/figures.js`와 `out/editor.js`는 `SP/decks/interactive`의 빌드 결과입니다. `pnpm-lock.yaml`대로 `pnpm install --frozen-lockfile`을 한 뒤 `pnpm build`가 같은 바이트를 냅니다(2026-12-22에 Linux에서 확인, `figures.js` 1,254,606바이트와 `editor.js` 700,273바이트). 그림 묶음은 three 0.182.0을 묶어 쓰고, 13장의 3차원 보기(`SP/fig3d`)는 같은 판을 CDN에서 받습니다. 한 페이지에 둘이 함께 있지는 않습니다. 교안 `path`의 보기는 13장의 것만 부릅니다(`SP/decks/README.md`의 "움직이는 그림과 코드 예제").
-- 편집기는 `pre.src`, `pre[data-lang]`, `figure.code`의 `pre`, 3장 로컬 실행판의 `textarea.src-edit`에 붙습니다. 출력 블록(`.snip [data-lang=text]`, `.out` 등)은 건너뜁니다. `build_site.py`는 `data-code-src`, `<pre data-lang=`, `<figure class="code">` 가운데 하나가 있는 페이지에만 `editor.js`를 겁니다.
+- 묶음 파일 `out/decks/figures.js`, `out/editor.js`, `out/python_worker.js`는 `SP/decks/interactive`의 빌드 결과입니다. `pnpm-lock.yaml`대로 `pnpm install --frozen-lockfile`을 한 뒤 `pnpm build`가 같은 바이트를 냅니다(2026-12-22에 Linux에서 확인, `figures.js` 1,254,606바이트와 `editor.js` 700,273바이트). 그림 묶음은 three 0.182.0을 묶어 쓰고, 13장의 3차원 보기(`SP/fig3d`)는 같은 판을 CDN에서 받습니다. 한 페이지에 둘이 함께 있지는 않습니다. 교안 `path`의 보기는 13장의 것만 부릅니다(`SP/decks/README.md`의 "움직이는 그림과 코드 예제").
+- 편집기는 `pre.src`, `pre[data-lang]`, `figure.code`의 `pre`, 3장 로컬 실행판의 `textarea.src-edit`에 붙습니다. 출력 블록(`.snip [data-lang=text]`, `.out` 등)은 건너뜁니다. 그림 풀이와 시험 대비 자료의 Python 예제도 편집하고 실행할 수 있습니다.
+- `build_site.py`는 1~20장에 `practice.py`의 첫 실습을 붙입니다. 주소 끝에 `#python-practice`를 붙이면 실습이 펼쳐집니다. 실행은 단추를 눌러 시작합니다. 정적 사이트는 jsDelivr에서 Pyodide를 받으므로 인터넷 연결이 필요합니다. 포털은 `app_tools/prepare.py`에서 검증한 파일을 사용합니다.
+- `self-study/`에서 `python -B robotics/course-index/test_index.py`와 `python -B site/test_practice.py`로 20개 장의 링크, 실습 코드와 예시 출력을 확인합니다.
 
 ## 파일
 
@@ -86,7 +88,7 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 | 묶음 | 키 (사이트 경로 `<key>/index.html`) | 빌드 |
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
-| 장별 자습 | `ch1`, `ch2`, `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `dwa`, `cone` | `R/<장>/page`. `ch1`과 `ch2`(2026-12-15 합류, Codex가 쓴 1장과 2장)는 `R/intro`의 `ch1.html`, `ch2.html`(빌드 없음, 보조 파일 `study.css`)입니다. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다. `cone`(15.2절 마찰 원뿔 그림 풀이, 2026-12-23 합류)도 같은 꼴로 `SP/cone`의 `build.py`가 만든 `cone.html`입니다. 3차원 보기 둘 말고, 누르면 여는 부분이 둘 있습니다. 3절의 Rapier 비탈은 CDN에서, 4절의 MuJoCo 시험대는 사이트의 `lab/mujoco.js`와 `lab/mujoco.wasm`에서 읽습니다 |
+| 장별 자습 | `ch1`, `ch2`, `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `ch14`, `dwa`, `ch15`, `cone`, `ch16`, `ch17`, `ch18`, `ch19`, `ch20` | `R/<장>/page`. 14~20장의 본문은 `SP/roadmap/build.py`가 만듭니다. `ch1`과 `ch2`(2026-12-15 합류, Codex가 쓴 1장과 2장)는 `R/intro`의 `ch1.html`, `ch2.html`(빌드 없음, 보조 파일 `study.css`)입니다. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다. `cone`(15.2절 마찰 원뿔 그림 풀이, 2026-12-23 합류)도 같은 꼴로 `SP/cone`의 `build.py`가 만든 `cone.html`입니다. 3차원 보기 둘 말고, 누르면 여는 부분이 둘 있습니다. 3절의 Rapier 비탈은 CDN에서, 4절의 MuJoCo 시험대는 사이트의 `lab/mujoco.js`와 `lab/mujoco.wasm`에서 읽습니다 |
 | 팀프로젝트 | `team` | `R/team/page` |
 | 참고 자료 | `glossary`, `wiki`, `materials`, `hbkb` | `R/glossary`, `R/wiki`, `R/materials`, `SP/hbkb/page` (`glossary`는 Codex가 쓴 용어집 `R/glossary/glossary.html`, 빌드 없음, 2026-12-15 합류. `hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |

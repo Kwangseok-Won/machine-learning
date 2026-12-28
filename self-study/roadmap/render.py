@@ -139,7 +139,7 @@ class Lesson:
     first: int                           # number of lines[0] in the file
 
     @classmethod
-    def read(cls, path: Path) -> Lesson:
+    def read(cls, path: Path) -> "Lesson":
         meta, lines, first = front_matter(path.read_text(encoding="utf-8"), path.name, KEYS)
         missing = {"id", "title", "title_en", "source", "minutes", "summary"} - set(meta)
         if missing or meta["id"] != path.stem:

@@ -66,7 +66,12 @@ def run_example(code, folder):
         fig.savefig(out, format="png", dpi=100)
         images.append([f"figure {num} (열려 있던 그림)", base64.b64encode(out.getvalue()).decode()])
     plt.close("all")
-    return json.dumps({"out": buf.getvalue(), "ok": ok, "images": images})
+    names = None
+    if ok:
+        # Completion metadata must not turn a successful example into a failed run.
+        with contextlib.suppress(Exception):
+            names = runtime_names(scope)
+    return json.dumps({"out": buf.getvalue(), "ok": ok, "images": images, "names": names})
 `;
 
   class Unavailable extends Error {
@@ -153,6 +158,7 @@ def run_example(code, folder):
       py.FS.writeFile(`${HOME}/en/${rel}`, source);
       names.add(rel.split('/').pop().replace(/\.py$/, ''));
     }
+    py.runPython(document.getElementById('runtime-names').textContent);
     py.runPython(HARNESS);
     py.globals.get('HELPER_NAMES').update(py.toPy([...names]));
     return py;

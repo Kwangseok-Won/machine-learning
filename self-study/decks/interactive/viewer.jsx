@@ -11,8 +11,10 @@ const home = { position: [3.7, -6.2, 4.4], up: [0, 0, 1], fov: 38 }
 // The site's own choice (data-theme on the root element) wins; without one the system setting decides.
 const darkQuery = matchMedia("(prefers-color-scheme: dark)")
 function readTheme() {
-  const chosen = document.documentElement.getAttribute("data-theme")
-  if (chosen === "dark" || chosen === "light") return chosen
+  const { theme, palette } = document.documentElement.dataset
+  if (theme === "dark")
+    return palette === "black" || palette === "catppuccin" ? palette : "dark"
+  if (theme === "light") return "light"
   return darkQuery.matches ? "dark" : "light"
 }
 let theme = readTheme()
@@ -27,7 +29,7 @@ function updateTheme() {
 }
 new MutationObserver(updateTheme).observe(document.documentElement, {
   attributes: true,
-  attributeFilter: ["data-theme"],
+  attributeFilter: ["data-theme", "data-palette"],
 })
 darkQuery.addEventListener("change", updateTheme)
 function subscribe(listener) {
@@ -36,7 +38,7 @@ function subscribe(listener) {
 }
 const currentTheme = () => theme
 
-function Orbit({ orbit }) {
+function Orbit({ orbit, eye }) {
   const { camera, gl, invalidate } = useThree()
   useEffect(() => {
     const controller = new OrbitControls(camera, gl.domElement)
@@ -44,13 +46,20 @@ function Orbit({ orbit }) {
     // Leave the wheel to the document when scrolling through a lecture.
     controller.enableZoom = false
     controller.addEventListener("change", invalidate)
+    // Visiting the theme picker can scroll this slide out of view and
+    // release its WebGL context. Keep the last angle across that remount.
+    if (eye.current) {
+      camera.position.fromArray(eye.current)
+      controller.update()
+    }
     orbit.current = controller
     return () => {
+      eye.current = camera.position.toArray()
       controller.removeEventListener("change", invalidate)
       controller.dispose()
       orbit.current = null
     }
-  }, [camera, gl, invalidate, orbit])
+  }, [camera, gl, invalidate, orbit, eye])
   return null
 }
 
@@ -109,9 +118,10 @@ function Figure({ scene, title }) {
   const { text, model } = evaluate(values)
   const [visible, setVisible] = useState(false)
   const orbit = useRef(null)
+  const eye = useRef(null)
   const viewport = useRef(null)
 
-  // Keep the values but release the WebGL context when a slide leaves view.
+  // Keep the values and view angle but release the WebGL context when a slide leaves view.
   useEffect(() => {
     // One call can carry several entries, oldest first: the last one says how things stand now.
     const observer = new IntersectionObserver(
@@ -182,7 +192,7 @@ function Figure({ scene, title }) {
               />
               <directionalLight position={[4, -3, 7]} intensity={2.1} />
               <directionalLight position={[-3, 1, 2]} intensity={0.85} />
-              <Orbit orbit={orbit} />
+              <Orbit orbit={orbit} eye={eye} />
               {model}
             </Canvas>
           )}
@@ -194,6 +204,7 @@ function Figure({ scene, title }) {
           type="button"
           onClick={() => {
             setValues(defaults())
+            eye.current = null
             orbit.current?.reset()
           }}
         >

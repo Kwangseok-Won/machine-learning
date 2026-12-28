@@ -8,7 +8,7 @@ import path from "node:path"
 const DIR = path.resolve(import.meta.dirname, "..")
 const OUT = path.resolve(DIR, "../../site/licenses.txt")
 const BUNDLES = [
-  ["editor.js", "editor.js (code editor)"],
+  ["editor.js", "editor.js (code editor and terminal)"],
   ["viewer.jsx", "decks/figures.js (3D figures of the slide viewers)"],
 ]
 // A package whose npm archive has no license file: the file from its repository, same version.
@@ -39,10 +39,16 @@ const OTHERS = [
     "three.txt",
   ],
   [
-    "MuJoCo 3.17.0, WebAssembly build",
-    "lab/mujoco.js, lab/mujoco.wasm, and the same files in the lab archive (.zip)",
+    "MuJoCo 3.17.0 (WebAssembly) and MJCF schema data derived from MuJoCo 3.17.0 and 4.0.1",
+    "lab/mujoco.js, lab/mujoco.wasm, the lab archive (.zip), and editor.js (schema data)",
     "https://github.com/google-deepmind/mujoco",
     "mujoco.txt",
+  ],
+  [
+    "URDF schema data derived from urdfdom 6.0.0",
+    "editor.js",
+    "https://github.com/ros/urdfdom/blob/6.0.0/xsd/urdf.xsd",
+    "../../../urdf/LICENSE",
   ],
   [
     "IBM Plex Mono and IBM Plex Sans KR (fonts)",
@@ -72,6 +78,7 @@ async function packages(entry) {
   const result = await build({
     entryPoints: [path.join(DIR, entry)],
     bundle: true,
+    loader: { ".py": "text", ".css": "text" },
     write: false,
     metafile: true,
     absWorkingDir: DIR,

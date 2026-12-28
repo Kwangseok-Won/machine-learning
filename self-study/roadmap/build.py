@@ -357,13 +357,16 @@ def class_box(meta: dict[str, str], links: Links, own: bool) -> str:
     return '<div class="class">' + "\n".join([*out, *later_lessons(meta, links, "장")]) + "</div>"
 
 
-def footer(meta: dict[str, str], links: Links, own: bool) -> str:
+def footer(meta: dict[str, str], links: Links, own: bool, *, all_own: bool = False) -> str:
     whose = "로드맵에서 옮긴 절의 글과 그림은" if own else "이 페이지의 강의 글과 그림은"
     if "chapter" not in meta:
         return (f"<footer><p>{meta['written']} 작성. {whose} CC BY-NC-SA 4.0을 따릅니다. 로드맵은 커밋 {links.sources['roadmap']['commit']}에서, "
                 f"교재 2권 원고는 커밋 {links.sources['book2']['commit']}에서 읽었습니다.</p></footer>")
     chapter = next(c for c in links.course["chapters"] if c["number"] == int(meta["chapter"]))
     decks = ", ".join(f"「{links.decks[r['deck']]['file']}」({links.decks[r['deck']]['pages']}쪽)" for r in deck_refs(meta, chapter))
+    if all_own:
+        return (f"<footer><p>{meta['written']} 작성. 교재 3권 {chapter['number']}장과 함께 읽는 실습입니다. "
+                f"참고한 교안은 {html.escape(decks)}입니다.</p></footer>")
     return (f"<footer><p>{meta['written']} 작성. {whose} CC BY-NC-SA 4.0을 따릅니다. 로드맵은 커밋 {links.sources['roadmap']['commit']}에서, "
             f"교재 3권 {chapter['number']}장 원고는 커밋 {links.sources['book']['commit']}에서 읽었습니다. 견준 교안은 {html.escape(decks)}입니다.</p></footer>")
 
@@ -405,7 +408,7 @@ def page_html(path: Path) -> tuple[str, str]:
     content = (f'<header class="hero">\n<p class="eyebrow">{of} · {"수업과 함께 읽는 자습서" if own else "Robotics Roadmap에서 옮긴 강의"}</p>\n<h1>{html.escape(heading)}</h1>\n'
                f'{intro}\n<ul class="chips">{chips}</ul>\n{box}\n</header>\n' + "\n".join(sections)
                + f'\n<section class="chapter">\n<h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>\n'
-               f"<p>이 페이지에 나온 말 {len(terms)}개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>\n{glossary_html(terms)}\n</section>\n{footer(meta, links, own)}")
+               f"<p>이 페이지에 나온 말 {len(terms)}개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>\n{glossary_html(terms)}\n</section>\n{footer(meta, links, own, all_own=all(lesson.own for lesson in lessons))}")
     css = (HERE / "page" / "style.css").read_text(encoding="utf-8").strip() + "\n" + fragment_css(widgets)
     page = (HERE / "page" / "page.template.html").read_text(encoding="utf-8")
     for place, text in {"TITLE": html.escape(title), "CSS": css, "PAGE_JS": lesson_script() + "\n" + (HERE / "page" / "page.js").read_text(encoding="utf-8").strip(), "CONTENT": content}.items():

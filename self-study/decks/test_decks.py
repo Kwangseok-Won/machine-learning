@@ -268,12 +268,16 @@ def check_viewers(index: dict, records: dict) -> None:
         figures = decks_site.FIGURES.get(rid, {})
         examples = decks_site.EXAMPLES.get(rid, {})
         ok((figures.keys() | examples.keys()) <= set(ids), f"{rid}: practice item outside the deck")
-        ok(('src="../../editor.js"' in html) == bool(examples), f"{rid}: editor script")
+        ok(html.count('src="../../editor.js"') == 1, f"{rid}: editor script")
+        ok(html.count('id="python-practice"') == 1, f"{rid}: Python practice")
         check_moving(rid, figures, html)
         for number, slide in zip(ids, html.split('<li class="dk-slide"')[1:], strict=True):
             snippet = re.findall(r'<pre data-lang="([^"]+)"><code>(.*?)</code></pre>', slide, re.DOTALL)
             sample = examples.get(number)
             expected = [(sample["language"], decks_site.esc(sample["code"]))] if sample else []
+            if record.get("redrawn"):
+                source = record["redrawn"][int(number)]["html"]
+                expected += [("python", decks_site.esc(code)) for code in decks_site.python_cells.programs(rid, source)]
             ok(snippet == expected, f"{rid} p{number}: editable example")
         ok(len(re.findall(r'\bid="p\d+"', html)) == n, f"{rid}: a #p anchor is not unique")
         ok(all(f'href="#p{k}"' in html for k in range(2, n + 1)) and all(f'href="#p{k}"' in html for k in range(1, n)),

@@ -2650,6 +2650,138 @@ def clean(array: np.ndarray, decimals: int = 3) -> np.ndarray:
     """For printing: round, and turn -0.0 into 0.0."""
     return np.round(array, decimals) + 0.0
 </script>
+<script type="text/plain" id="runtime-names">
+"""Collect completion labels after a Pyodide run without evaluating expressions."""
+
+
+def _make_runtime_names():
+    # Resolve dependencies at worker startup, before exercise files enter sys.path.
+    from itertools import islice
+    from keyword import iskeyword
+    from types import (
+        BuiltinFunctionType,
+        ClassMethodDescriptorType,
+        FunctionType,
+        GetSetDescriptorType,
+        MemberDescriptorType,
+        MethodDescriptorType,
+        MethodType,
+        ModuleType,
+    )
+
+    # Bypass even a metaclass's custom __dict__ and __mro__. Ordinary attribute
+    # lookup, including dir(), could run user code during completion.
+    bases = type.__dict__["__mro__"].__get__
+    class_dict = type.__dict__["__dict__"].__get__
+    module_dict = ModuleType.__dict__["__dict__"].__get__
+    hidden = {
+        "_", "_i", "_ii", "_iii", "_ih", "_oh", "_dh", "_exit_code",
+        "In", "Out", "get_ipython", "exit", "quit", "open",
+    }
+
+    def identifier(name):
+        return type(name) is str and len(name) <= 80 and name.isidentifier() and not iskeyword(name)
+
+    def history(name):
+        return (
+            name in hidden
+            or (name.startswith("_") and name[1:].isdigit())
+            or (name.startswith("_i") and name[2:].isdigit())
+        )
+
+    def kind(name, value, origin):
+        cls = type(value)
+        if issubclass(cls, ModuleType):
+            return "namespace"
+        if issubclass(cls, type):
+            return "class"
+        if cls is MethodType or cls is staticmethod or cls is classmethod:
+            return "method"
+        if cls is MethodDescriptorType or cls is ClassMethodDescriptorType:
+            return "method"
+        if cls is FunctionType or cls is BuiltinFunctionType or (origin == "module" and callable(value)):
+            return "method" if origin == "class" else "function"
+        if cls is property or cls is MemberDescriptorType or cls is GetSetDescriptorType:
+            return "property"
+        if name.isupper():
+            return "constant"
+        return "property" if origin in ("class", "instance") else "variable"
+
+    def members(value, category):
+        if category == "namespace":
+            for name, item in dict.items(module_dict(value)):
+                yield name, item, "module"
+            return
+
+        lineage = bases(value if category == "class" else type(value))[:16]
+        if category != "class":
+            for base in lineage:
+                field = class_dict(base).get("__dict__")
+                # Only use the native instance dictionary descriptor. In
+                # particular, do not invoke a property named __dict__.
+                if type(field) is not GetSetDescriptorType and type(field) is not MemberDescriptorType:
+                    continue
+                if field.__objclass__ is base and field.__name__ == "__dict__":
+                    for name, item in dict.items(field.__get__(value)):
+                        yield name, item, "instance"
+                    break
+        for base in lineage:
+            for name, item in class_dict(base).items():
+                yield name, item, "class"
+
+    def runtime_names(namespace):
+        """Return a bounded JSON-ready snapshot of identifiers, never their values."""
+        result = {"": {}}
+        pending = []
+        try:
+            notebook = any(
+                type(key) is str and key == "get_ipython"
+                for key in islice(dict.__iter__(namespace), 64)
+            )
+            # Prioritize recent notebook cells, skipping IPython's history.
+            for name, value in islice(reversed(dict.items(namespace)), 2048):
+                if not identifier(name) or name.startswith("__") or (notebook and history(name)):
+                    continue
+                category = result[""][name] = kind(name, value, "root")
+                if category != "method" and type(value) is not BuiltinFunctionType:
+                    pending.append((name, value, category))
+                if len(result[""]) == 256:
+                    break
+        except (TypeError, RuntimeError):
+            pass
+
+        # Visit roots first and at most one extra level of submodules or
+        # instance attributes. Never walk all the classes of a library.
+        remaining = 2048 - len(result[""])
+        for path, value, category in islice(pending, 64):
+            if not remaining:
+                break
+            labels = {}
+            try:
+                for name, item, origin in islice(members(value, category), 1024):
+                    if not identifier(name) or name.startswith("_") or name in labels:
+                        continue
+                    child = labels[name] = kind(name, item, origin)
+                    if "." not in path and item is not value and (
+                        child == "namespace" or (origin == "instance" and child == "property")
+                    ):
+                        pending.append((path + "." + name, item, child))
+                    remaining -= 1
+                    if not remaining or len(labels) == 640:
+                        break
+            except Exception:
+                # A native object can become unavailable after execution.
+                continue
+            if labels:
+                result[path] = labels
+        return result
+
+    return runtime_names
+
+
+runtime_names = _make_runtime_names()
+del _make_runtime_names
+</script>
 <script>
 /* Kinematics math for the day-2 page. Same formulas as the English code in R/en/03-kinematics.
    Pure functions, angles in rad, lengths in m. Works in the browser (window.KM) and in node (module.exports). */
@@ -3643,7 +3775,12 @@ def run_example(code, folder):
         fig.savefig(out, format="png", dpi=100)
         images.append([f"figure {num} (열려 있던 그림)", base64.b64encode(out.getvalue()).decode()])
     plt.close("all")
-    return json.dumps({"out": buf.getvalue(), "ok": ok, "images": images})
+    names = None
+    if ok:
+        # Completion metadata must not turn a successful example into a failed run.
+        with contextlib.suppress(Exception):
+            names = runtime_names(scope)
+    return json.dumps({"out": buf.getvalue(), "ok": ok, "images": images, "names": names})
 `;
 
   class Unavailable extends Error {
@@ -3730,6 +3867,7 @@ def run_example(code, folder):
       py.FS.writeFile(`${HOME}/en/${rel}`, source);
       names.add(rel.split('/').pop().replace(/\.py$/, ''));
     }
+    py.runPython(document.getElementById('runtime-names').textContent);
     py.runPython(HARNESS);
     py.globals.get('HELPER_NAMES').update(py.toPy([...names]));
     return py;
@@ -3924,29 +4062,42 @@ def run_example(code, folder):
     const R = window.PyRunner;
     if (!R) { b.run.disabled = true; b.status.textContent = '실행 기능을 불러오지 못했습니다.'; return; }
     if (R.state === 'failed') setUnavailable(b);
+    function publishNames(names) {
+      b.area.dispatchEvent(new CustomEvent('study-python-names', { bubbles: true, detail: names }));
+    }
+    // A reset can happen while Pyodide is loading or this example is queued.
+    let revision = 0;
     b.reset.addEventListener('click', () => {
+      revision++;
+      publishNames(null);
       b.area.value = item.source;
       b.live.hidden = true;
       b.figs.replaceChildren();
       if (R.state !== 'failed') { b.status.className = 'run-status'; b.status.textContent = ''; }
     });
     b.run.addEventListener('click', async () => {
+      const run = ++revision;
+      publishNames(null);
       const code = b.area.value;
       b.run.disabled = true;
       b.status.className = 'run-status busy';
       b.status.textContent = R.state === 'ready' ? '실행하는 중입니다.' : '파이썬을 준비하는 중입니다. 처음 한 번은 시간이 걸립니다.';
-      const onStatus = (t) => { b.status.textContent = t; };
+      const onStatus = (t) => { if (run === revision) b.status.textContent = t; };
       let res;
       try {
         res = await R.run(file, code, HELPERS, onStatus);
       } catch (e) {
+        if (run === revision) publishNames(null);
         if (R.state === 'failed') { blocks.forEach(setUnavailable); return; }
         b.run.disabled = false;
+        if (run !== revision) return;
         b.status.className = 'run-status off';
         b.status.textContent = '실행하지 못했습니다: ' + (e && e.message ? e.message.split('\n')[0] : String(e));
         return;
       }
       b.run.disabled = false;
+      if (run !== revision) return;
+      publishNames(res.ok ? res.names : null);
       b.out.textContent = res.out || '(출력 없음)';
       b.out.classList.toggle('err', !res.ok);
       const edited = norm(code) !== norm(item.source);
