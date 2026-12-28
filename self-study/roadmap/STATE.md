@@ -400,6 +400,15 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 페이지 전체를 한 번 읽고 고친 곳: `rt1`에서 18장을 가리키는 "앞에서"를 "18장에서"로, `pi0`의 "다음 강의"를 "다음 절"로 바꿨습니다. 교안 62쪽의 "제어 주기마다"는 세 절에 이미 있어 `groot`에서는 다시 옮기지 않았습니다.
 - 하지 않은 것: 모델을 돌려 보지 않았습니다. 움직이는 그림은 넣지 않았습니다. 글을 쓰지 않은 쪽의 확인 단계는 아직입니다.
 
+## 딥러닝 기초의 강의 autograd와 pytorch-mlp (2026-12-28)
+
+- 페이지 `nn`의 셋째와 넷째 강의입니다. `autograd`(제목 "역전파"): 그림 10개(강의의 20개에서 줄임), 기록은 맞음 37, 고침 3, 뺌 6입니다. `pytorch-mlp`(제목 "PyTorch의 학습 루프"): 그림 9개(24개에서 줄임), 맞음 40, 고침 5, 뺌 5입니다. PC의 확인이 없어서 모두 여기서 확인했고, 계산은 PyTorch 2.16.0과 그 판의 공식 문서로도 맞춰 보았습니다.
+- 뒤의 강의가 이을 수 있는 자리: `autograd#`의 graph, chain(지역 기울기), backward, fan-out(더하기), reverse-mode(비용과 메모리), sigmoid, xor, result, vanishing(기울기 소실), init(시작 값), pytorch(grad_fn, no_grad, 얼리기). `pytorch-mlp#`의 batch(텐서, 모양, 로짓), cross-entropy, mini-batch, optimizer(모멘텀, Adam, 가중치 감쇠, 워밍업), loop(zero_grad, 클리핑), normalization, early-stopping(검증 손실과 성공률), memory(16바이트, 그래디언트 누적)입니다. `resnet`은 autograd의 vanishing에서 링크로 부릅니다. 지금은 로드맵으로 갑니다.
+- 정한 말: 계산 그래프, 지역 기울기, 자동 미분, 기울기 소실, 잎 텐서, 확률적 경사하강법, 모멘텀, 이동 평균, 워밍업, 조기 종료, 그래디언트 누적을 용어표에 더했습니다. reverse-mode와 forward-mode는 영어로 둡니다. 최적화기는 17장과 18장을 따르고 교재의 옵티마이저를 상자에 적었습니다. 학습 곡선(learning curve)은 표에 넣지 않았습니다. 넣으면 17장의 두 강의에도 영어를 붙여야 합니다.
+- 우리가 돌린 것: `check/pytorch-mlp_run.py`(torch가 있어야 함)가 `check/pytorch-mlp_runs.txt`를 쓰고, `check/pytorch-mlp-figures.py`가 그것으로 `loss-curve.svg`를 그립니다. 이 그림은 SVG 대신 스크립트를 고칩니다.
+- `nn-guide`의 표에 아홉 줄을 더했습니다(모두 19줄). `check/nn-guide.py`의 목록도 늘렸습니다. cnn과 resnet의 줄은 다음 단계가 더합니다.
+- 남은 것: cnn, resnet, 움직이는 그림.
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.

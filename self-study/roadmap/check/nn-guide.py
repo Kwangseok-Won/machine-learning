@@ -11,8 +11,9 @@ KIT = Path(__file__).resolve().parent.parent
 BOOK = json.loads((KIT / "sources.json").read_text(encoding="utf-8"))["book2"]["chapters"]
 ROWS = [line for line in (KIT / "lessons" / "nn-guide.md").read_text(encoding="utf-8").split("\n") if line.startswith("| ") and "lesson:" in line]
 QUESTIONS = "\n".join((KIT.parent / "midterm" / "content" / f"{name}.md").read_text(encoding="utf-8") for name in ("q121-150", "q151-180"))
-SECTIONS = {"1.7": "과적합", "3.2": "선형 회귀", "5.1": "기울기", "5.3": "선형 회귀를 손으로", "5.10": "학습률", "6.1": "가중치 + 편향", "6.2": "활성화 함수", "6.4": "파라미터", "6.5": "손실 함수", "8.1": "과적합"}
-TOPICS = {121: "과적합", 125: "테스트 데이터", 135: "경사하강법", 136: "발산", 138: "nn.Linear"}
+SECTIONS = {"1.7": "과적합", "3.2": "선형 회귀", "5.1": "기울기", "5.3": "선형 회귀를 손으로", "5.4": "미분 맡기기", "5.5": "계산 그래프", "5.6": "연쇄 법칙", "5.7": "zero_grad", "5.8": "기록 끄기", "5.10": "학습률", "5.11": "미니배치", "6.1": "가중치 + 편향", "6.2": "활성화 함수", "6.4": "파라미터", "6.5": "손실 함수", "6.6": "옵티마이저", "6.7": "학습 루프",
+            "8.1": "과적합", "8.2": "가중치 감쇠", "8.6": "초기화", "8.7": "학습률 스케줄러", "8.8": "조기 종료", "8.9": "클리핑", "8.11": "디버깅", "17.1": "메모리", "17.2": "그래디언트 누적"}
+TOPICS = {121: "과적합", 125: "테스트 데이터", 134: "더합니다", 135: "경사하강법", 136: "발산", 137: "실수", 138: "nn.Linear", 140: "로짓", 141: "교차 엔트로피", 147: "초기화", 148: "클리핑"}
 failed: list[str] = []
 
 
@@ -22,7 +23,7 @@ def holds(what: str, condition: bool) -> None:
         failed.append(what)
 
 
-holds("ten rows", len(ROWS) == 10)
+holds("nineteen rows", len(ROWS) == 19)
 cited = sorted(set(re.findall(r"book2:(\d+\.\d+)", "\n".join(ROWS))), key=lambda s: [int(n) for n in s.split(".")])
 holds("the sections of the table are the ones checked here", set(cited) == set(SECTIONS))
 for number in cited:

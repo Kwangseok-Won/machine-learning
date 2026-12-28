@@ -7,3 +7,5 @@
 - autograd look.js: ALL CHECKS PASSED (528 formulas, 29 figures).
 - pytorch-mlp: converted raw; all checked with torch 2.16.0 (rm/nn/tmp/pm_torch.py), LeRobot main files rm/nn/src/lr_*.py, robomimic/adam/he txt, openpi.md, aloha_*.json. Corrections so far: zero_grad sets None by default; AdamW shrinks weights before the Adam step (order), LeRobot images ImageNet stats; naive softmax overflows but torch.softmax does not; the author's sin(3x) run cannot be reproduced -> own run (check/pytorch-mlp_runs.txt) + new figure loss-curve. Figures keep: linear-batch mlp-shapes logit-gradient minibatch-epoch optimizer-compare lr-schedule training-loop gpu-memory + loss-curve(own)
 - pytorch-mlp.md written, own run (check/pytorch-mlp_run.py, _runs.txt, -figures.py), terms rows added. Next: figure texts, build, check/pytorch-mlp.py/.md, guide rows, STATE, sources.md, shared-changes, tests, look
+- pytorch-mlp builds, check py OK, figures looked at in both themes, guide rows+check done. Next: check/pytorch-mlp.md (rm/nn/tmp/rec_pm.py), STATE, sources.md, shared-changes, tests, look.js
+- complete

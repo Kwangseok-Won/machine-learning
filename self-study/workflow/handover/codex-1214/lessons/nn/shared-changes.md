@@ -8,3 +8,9 @@
 - `sources.md`: one section at the end (page nn, nn-guide).
 - `out/ch17.html` and `out/ch18.html`: rebuilt; one link each (bandit-mdp to our perceptron, behavior-cloning to linear-regression) now leads to our page instead of the roadmap's site.
 - `links.json`, `sources.json`: unchanged. Originals of the shared files as this stage found them: rm/nn/orig/.
+
+## Stage b (2026-12-28)
+- `terms.tsv`: two blocks added at the end: "# 딥러닝 기초: 역전파" (computational graph, local derivative, automatic differentiation, vanishing gradient, leaf tensor, reverse-mode, forward-mode) and "# 딥러닝 기초: 학습 루프" (stochastic gradient descent, momentum, moving average, warmup, early stopping, gradient accumulation). Nothing else changed.
+- `converted.json`: entries for lessons/figures of autograd and pytorch-mlp, written by convert.py.
+- `STATE.md`: one section before "## 남은 것" (after stage a's). `sources.md`: three phrases in the section on nn-guide.
+- `links.json`, `sources.json`, `render.py` and the pages of the other chapters' lessons: unchanged. out/ of all pages rebuilt.

@@ -2,7 +2,7 @@
 key: nn
 title: 딥러닝 기초
 book2: 3, 5, 6, 8, 9, 10
-lessons: nn-guide, linear-regression, perceptron
+lessons: nn-guide, linear-regression, perceptron, autograd, pytorch-mlp
 written: 2026-12-28
 ---
 
