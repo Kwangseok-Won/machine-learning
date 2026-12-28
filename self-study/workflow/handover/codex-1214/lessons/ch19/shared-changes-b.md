@@ -9,3 +9,15 @@
 - Not touched: links.json, sources.json, sources.md, README.md, code.
 
 For the merge with clip: SigLIP, DINOv2, patch and semantic stand in the front matter `words:` of vla-tokens or in capitals, not in terms.tsv. If clip adds rows such as `patch` with a Korean word, vla-tokens.md (section openvla, "조각(patch)") must follow. The lesson links `lesson:clip` once (section openvla); in this copy it still leads to the roadmap.
+
+# Changes to shared files of the kit (page ch19), stage pi0 (2026-12-28), all under wt-19b SP/roadmap
+
+- `terms.tsv`: a heading `# π0` and four rows at the end, after vla-tokens' rows: flow matching (흐름 맞추기), action expert (English), mixture of experts (English), KV cache (KV 캐시). No other row touched.
+- `converted.json`: entries of `convert.py` for lessons/pi0.md and the lesson's eleven SVG files. Those SVG files are gone: check/pi0-figures.py draws ten others.
+- `pages/ch19.md`: `lessons: ch19-sessions, rt1, vla-tokens, pi0`. With clip: `ch19-sessions, clip, rt1, vla-tokens, pi0`. The head text is unchanged.
+- `STATE.md`: one section "19장의 강의 pi0 (2026-12-28)" before "남은 것".
+- `out/`: every page rebuilt; pages with a link to lesson:pi0 (ch18, ch20) now lead to ../ch19/index.html#pi0, so their site copies need a rebuild too. Rebuild all after the merge.
+- New files: `lessons/pi0.md`, `figures/pi0/` (10), `check/pi0.md`, `check/pi0.py`, `check/pi0-figures.py`.
+- Not touched: links.json, sources.json, sources.md, README.md, code, rt1.md, vla-tokens.md.
+
+For the merge with clip: pi0 links `lesson:clip` once (section action-expert); SigLIP and PaliGemma stand in capitals and have no row.

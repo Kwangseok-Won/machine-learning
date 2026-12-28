@@ -3982,7 +3982,7 @@ window.MathJax = {
 </svg></div>
 <figcaption>추론 한 번에 쓸 수 있는 시간이 20ms에서 2초로 늘어납니다.</figcaption></figure>
 <p>추론이 2초에 한 번이면 되므로, 추론 한 번에 쓸 수 있는 시간이 20ms에서 2초로 100배 늘어납니다. 지금 덩어리를 실행하는 동안 다음 덩어리를 미리 계산하면 로봇이 기다릴 일이 없습니다. 이때 쓰는 관측은 계산에 걸린 시간만큼 오래된 것입니다. 저자들의 공개 코드와 LeRobot의 기본 설정은 덩어리를 다 실행한 뒤에 다음 추론을 합니다. 그래서 2초마다 추론 시간만큼 기다립니다. 논문은 덩어리가 끝나기를 기다리지 않고 걸음마다 추론합니다. 까닭은 <a href="#act-ensemble">뒤에서</a> 봅니다.</p>
-<p>논문의 ACT는 그래픽 카드 RTX 2080 Ti에서 추론 한 번에 약 0.01초가 걸립니다. 20ms 안에 들어오는 시간입니다. 훨씬 큰 모델은 사정이 다릅니다. 로봇 모델 <a href="https://woolimi.github.io/robotics-roadmap/#/p/pi0" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">π0</a>는 파라미터(parameter)가 33억 개입니다. π0의 저자들은 50Hz로 움직이는 로봇에서 덩어리를 25걸음씩 실행하고, 추론은 0.5초에 한 번만 합니다.</p>
+<p>논문의 ACT는 그래픽 카드 RTX 2080 Ti에서 추론 한 번에 약 0.01초가 걸립니다. 20ms 안에 들어오는 시간입니다. 훨씬 큰 모델은 사정이 다릅니다. 로봇 모델 <a href="../ch19/index.html#pi0">π0</a>는 파라미터(parameter)가 33억 개입니다. π0의 저자들은 50Hz로 움직이는 로봇에서 덩어리를 25걸음씩 실행하고, 추론은 0.5초에 한 번만 합니다.</p>
 <p>대신 덩어리를 실행하는 동안에는 새 관측을 보지 않습니다. 이렇게 실행하는 동안 새 관측을 반영하지 않는 제어를 <strong>열린 고리</strong>(open-loop) 제어라고 합니다. <span class="nw">\(k\)가</span> 클수록 열린 고리인 구간이 길어집니다.</p>
 <p>예를 들어 봅시다. 집게가 0cm에서 출발해, 10cm에 놓인 큐브 쪽으로 걸음마다 0.2cm씩 다가갑니다. 걸음 50에 닿을 계획입니다. 그런데 걸음 30에 누가 큐브를 14cm로 밀었습니다. 이때 집게는 <span class="nw">\(30 \times 0.2 = 6\)cm에</span> 있습니다.</p>
 <ul>
@@ -6097,7 +6097,7 @@ window.MathJax = {
 <details class="quiz"><summary>DDIM은 단계를 어떻게 줄이고, 무엇을 조심해야 할까요?</summary><div class="ans">
 <p>DDPM으로 배운 신경망을 그대로 쓰고, 추정한 원래 값과 잡음을 다시 섞어 단계를 건너뜁니다. 논문의 실물 실험은 100단계로 학습하고 10단계나 16단계로 실행했습니다. 너무 줄이면 봉우리를 정하기 전의 평균이 결과에 남으므로, 줄인 뒤에 성공률을 다시 재야 합니다.</p>
 </div></details>
-<p>확산 정책은 덩어리 하나를 만드는 데 신경망을 여러 번 써서, LSTM-GMM 같은 방법보다 느립니다. 논문도 이 계산량과 지연(latency)을 한계로 꼽습니다. 말로 된 지시도 쓰지 않으므로 과제마다 시연을 따로 모아 배웁니다. 시연을 입력으로 넣어 새 과제를 바로 하게 하려는 방법은 <a href="#in-context-imitation">다음 절</a>에서 봅니다. 잡음에서 행동까지를 거의 곧은 길로 만들어 적은 단계로 가는 방법이 <a href="https://woolimi.github.io/robotics-roadmap/#/p/flow-matching" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Flow Matching</a>이고, 그 방법을 큰 모델에 붙인 정책이 <a href="https://woolimi.github.io/robotics-roadmap/#/p/pi0" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">π0</a>입니다.</p>
+<p>확산 정책은 덩어리 하나를 만드는 데 신경망을 여러 번 써서, LSTM-GMM 같은 방법보다 느립니다. 논문도 이 계산량과 지연(latency)을 한계로 꼽습니다. 말로 된 지시도 쓰지 않으므로 과제마다 시연을 따로 모아 배웁니다. 시연을 입력으로 넣어 새 과제를 바로 하게 하려는 방법은 <a href="#in-context-imitation">다음 절</a>에서 봅니다. 잡음에서 행동까지를 거의 곧은 길로 만들어 적은 단계로 가는 방법이 <a href="https://woolimi.github.io/robotics-roadmap/#/p/flow-matching" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Flow Matching</a>이고, 그 방법을 큰 모델에 붙인 정책이 <a href="../ch19/index.html#pi0">π0</a>입니다.</p>
 <h3 id="diffusion-policy-check">스스로 확인</h3>
 <div class="quiz card"><p><strong>문제 1.</strong> 확산 정책의 신경망도 MSE로 배웁니다. 그런데도 마지막 행동이 두 봉우리의 평균이 되지 않는 까닭은 무엇일까요?</p>
 <ol class="choices">
@@ -6173,7 +6173,7 @@ window.MathJax = {
 <p>이 절은 수업을 마친 뒤에 읽는 글입니다. 이 방법은 수업의 교안과 교재에 나오지 않습니다. 확산 정책 절에서 본 확산(diffusion)과 DDIM은 안다고 보고 씁니다. 점과 선으로 엮는 그래프(graph)와 어텐션(attention)은 여기서 작은 예로 풉니다.</p>
 <h3 id="in-context-imitation-per-task">과제마다 다시 하는 학습</h3>
 <p>ACT와 확산 정책은 시연의 관측(observation)과 행동(action)을 입력과 정답으로 삼아 신경망의 가중치(weight)를 고칩니다. 가중치는 신경망이 입력에 곱하는 숫자이고, 학습이 끝나면 더 바뀌지 않습니다. 학습한 가중치에는 "이 장면에서는 이렇게 움직인다"는 규칙이 그 과제에 맞춰 들어 있습니다. 그래서 다른 과제를 시키려면 그 과제의 시연을 모아 가중치를 다시 고쳐야 합니다.</p>
-<p>여러 과제로 미리 배운 큰 모델도 사정이 크게 다르지 않습니다. 많은 데이터로 미리 학습하는 단계를 사전학습(pretraining)이라 하고, 그 모델을 할 일의 데이터로 더 학습하는 단계를 미세조정(fine-tuning)이라고 합니다. 로봇 모델의 글에서는 뒤의 단계를 post-training이라고도 부릅니다. <a href="https://woolimi.github.io/robotics-roadmap/#/p/pi0" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">π0</a>의 저자들은 이 단계에 가장 단순한 과제는 5시간, 가장 복잡한 과제는 100시간 이상의 데이터를 썼습니다.</p>
+<p>여러 과제로 미리 배운 큰 모델도 사정이 크게 다르지 않습니다. 많은 데이터로 미리 학습하는 단계를 사전학습(pretraining)이라 하고, 그 모델을 할 일의 데이터로 더 학습하는 단계를 미세조정(fine-tuning)이라고 합니다. 로봇 모델의 글에서는 뒤의 단계를 post-training이라고도 부릅니다. <a href="../ch19/index.html#pi0">π0</a>의 저자들은 이 단계에 가장 단순한 과제는 5시간, 가장 복잡한 과제는 100시간 이상의 데이터를 썼습니다.</p>
 <p>시연의 개수로도 봅시다. ALOHA Unleashed의 저자들은 두 팔 로봇으로 셔츠를 거는 과제에 시연 8,658개, 신발 끈을 묶는 과제에 5,133개를 모았습니다. ACT는 실물 과제마다 50개를 썼고, 한 과제에만 100개를 썼습니다. ACT의 수로 과제가 늘 때 드는 양을 셈하면 아래와 같습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th><th scope="col">과제 1개</th><th scope="col">과제 10개</th></tr></thead>

@@ -369,6 +369,15 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - `lessons/rt1.md`에서 clip이 바로 앞에서 푼 말 여섯 곳(클래스, 소프트맥스 두 곳, 교차 엔트로피, 기울기, 임베딩)을 링크로 줄였습니다.
 - 하지 않은 것: 움직이는 그림은 넣지 않았습니다. 페이지 머리의 글은 아직 수업의 두 차시만 말합니다.
 
+## 19장의 강의 pi0 (2026-12-28)
+
+- 글 `lessons/pi0.md`(제목은 "행동을 덩어리로 만드는 모델 π0"), 그림 10개, 기록과 스크립트 `check/pi0.*`가 있습니다. 그림은 `check/pi0-figures.py`가 그립니다. SVG를 직접 고치지 않습니다. 페이지에서 vla-tokens 다음에 섭니다.
+- 기록은 맞음 61, 고침 15, 뺌 3입니다. PC에서 찾은 고칠 곳 12군데 가운데 10군데를 원문, 코드, 계산에서 다시 확인해 반영했습니다. E11과 E12는 메모리를 읽는 시간의 이야기라, 이미 있는 `real-robot#model-size`로 잇고 옮기지 않았습니다.
+- PC의 목록에 없던 것: openpi와 LeRobot은 상태 토큰을 10단계마다 다시 계산합니다(논문은 저장한다고 적음). 속도 시간표와 구조 그림(화살표가 양쪽)도 고쳐 새로 그렸습니다. GR00T N1 논문의 둘째 판에도 정답 속도의 부호가 거꾸로 인쇄돼 있습니다.
+- 뒤의 강의가 이을 수 있는 자리: `pi0#`의 action-token, action-expert, attention, mask, chunk, flow, time, sampling, modes, kv-cache, chunk-execution, async, two-systems, training, results, fast, openpi입니다. 흐름 맞추기는 flow, 시각의 방향은 time에서 한 번만 설명합니다.
+- 정한 말: 흐름 맞추기(flow matching), KV 캐시, 단계(잡음에서 행동으로 한 번 옮기는 것), 걸음(로봇)을 씁니다. action expert와 mixture of experts는 영어로 둡니다. 전문가(expert)가 이미 시연하는 쪽의 말이기 때문입니다.
+- 하지 않은 것: π0를 돌려 보지 않았습니다. 점수와 시간은 논문의 값입니다. 움직이는 그림은 넣지 않았습니다.
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.

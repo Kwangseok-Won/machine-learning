@@ -3,3 +3,6 @@
 - terms.tsv: 5 rows under "# π0". convert.py ran (lessons/pi0.md, figures/pi0).
 - Plan: 10 figures drawn by check/pi0-figures.py (two-multimodal dropped); text by hand; then check/pi0.md, check/pi0.py; pages/ch19.md; STATE.md section; shared-changes.md section.
 - Found myself (not in the letter): openpi and LeRobot compute the state token in each of the 10 steps (only pictures and text are cached), the paper caches it too; RTC paper says synchronous is pi0's default; GR00T N1 and pi0.5 papers print the velocity with the other sign.
+- text and figures written, build in progress
+- page looked at in browser, look.js passed; next: check/pi0.md, check/pi0.py, STATE, shared-changes, full build and tests
+complete
