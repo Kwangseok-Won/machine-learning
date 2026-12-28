@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T23:13Z
-- now: the claude.ai site is at version 64 with ch19 whole, nn, transformer and generative (38 of the 58 lessons); pull request 31 into main carries them. The workflow more-pages-1 (lessons/more-pages-1.js) adds what the chapter pages 2, 9 and 11 lack; then chapters 13, 7 and 8, then 3, 4, 5 and 12. GitHub Pages is published from main by the PC's side
+- last update (UTC): 2026-12-28T23:34Z
+- now: the claude.ai site is at version 64 (38 of the 58 lessons); pull request 31 into main carries them. In the branch and not yet on claude.ai: the additions to chapters 2 and 7 (built and tested). Running: more-pages-1 (chapters 9 and 11), more-pages-2 (chapter 12), more-pages-3 (chapter 13); then chapters 8, 3, 4 and 5 (lessons/more-page.js), then site version 66. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -152,3 +152,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T22:22Z, watcher session: world-model adapted (47 claims hold, 13 corrected, 6 left out): ch19 has its eight parts in lessons/drafts/ch19-more.patch. The check of vla-rl and world-model starts.
 - 2026-12-28T22:46Z, watcher session: site version 64 (1798497959-01b1): transformer, generative and the last two parts of ch19; 124 files sent, all 491 served files have the sha256 of site/out. The independent checks found no wrong number; dead links, labels and sentences without their condition were mended. 9.5 million tokens since the take-over; the additions to the ten chapter pages are expected to take 8 to 10 million more (told to the learner here).
 - 2026-12-28T23:13Z, watcher session: check-in: the drafts of the running stages are saved in lessons/drafts (base 30fec87 for ch2, ch9, ch11; 051d60c for ch7); lessons/more has the plans and progress files, and day-1228.patch, the class day 2026-12-28 for the course index (tested, goes in with the next build). Pull request 31 is open, green at 051d60c.
+- 2026-12-28T23:34Z, watcher session: chapters 2 and 7 have what they lacked from the lessons vectors-matrices, transforms and ros2-control (each checked by an agent that wrote none of it); static tests 149,033, 77,425 and 78 passed, 75 Python blocks of the two pages run in the browser. Chapters 9, 11, 12 and 13 are being written and checked. My small tools are in lessons/tools

@@ -1,0 +1,5 @@
+# progress more-ch13 write-a
+- 2026-12-28 read: head, briefs, README, base page text (more/ch13/page.txt via totext.py), three lessons. Next: neighbours (ch14 driving-stack, ch15 classical-pick, ros2-control), decks path/path2/navi3, then plan.md.
+- plan.md written. Sources cloned into more/ch13/src (moveit2 2.15.2 = 093360f, nav2 1.5.4 = c98a7db, docs.nav2.org lyrical 5d6b4d7, ompl 2.0.2 = 1ae6ac0, moveit2_tutorials main 28b2499, moveit_resources ros2 e1657c1; pdf/ papers).
+- motion-planning: converted (raw md + figures; to be REPLACED by hand text); programs code/motion-planning/{rrt_connect,narrow_gap,allowed_collisions}.py done and tried. Facts checked: MoveIt defaults, Panda 55/34/21 pairs, 134924/2364 triangles, extent 34.54 rad, OMPL RRTstar uses k nearest by default (lesson wrong), cuRobo numbers. class/ holds copies of class code (base-wrist pair is missing in class checker: 22 of 10000 poses).
+- next: figures by check/motion-planning-figures.py, lesson text, record, tests; then Nav2 part.

@@ -7,3 +7,7 @@
 - next: write lessons/lidar-perception.md by hand, terms rows, check record, more/ch9.md
 - lessons/lidar-perception.md written by hand (all parts); check/lidar-perception_run.py + _runs.txt done; terms rows voxel, inlier, IoU added; more/ch9.md lessons line extended
 - next: build ch9 clean, check/lidar-perception.{py,md}, more/ch9.md opening, look (look-base.js), STATE.md, shared-changes.md, merged-terms test
+- check script and record done, STATE.md and shared-changes.md written; merged-terms test in <job>/merged. next: last build, tests, look, second look at figures, report
+- all done: build OK (ch9 and all pages), test_roadmap ALL CHECKS PASSED, three check scripts OK, look (kit's new look.js) ALL CHECKS PASSED, figures and slices seen in both themes
+- report: verdicts 34 holds, 6 corrected, 7 left out; changes in <job>/shared-changes.md; two link wishes there
+complete

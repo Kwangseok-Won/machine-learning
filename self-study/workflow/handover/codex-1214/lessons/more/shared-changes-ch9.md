@@ -7,3 +7,20 @@
 - README.md, sources.md, links.json, check/look.js: not changed. check/look.js stops on a chapter page at its contents list check; <job>/look-base.js is a copy with that check fitted to the chapter pages and the text check limited to the added section.
 
 New files: more/ch9.md, lessons/{camera-geometry,hand-eye-calibration}.md, figures/<lesson>/ (4 and 2), code/<lesson>/ (2 programs and outputs each), check/<lesson>.{md,py}, check/<lesson>_run.py, check/<lesson>_runs.txt, out/ch9.html.
+
+# Changes of stage write-b (page ch9)
+
+- terms.tsv: three rows at the end: voxel, inlier, IoU. No row for RANSAC: the worktree wt-m-ch11 adds one, and a word may stand only once.
+- STATE.md: one new section 「9장의 더 알아보기: lidar-perception (2026-12-28)」 right before 「남은 것」, and one sentence of write-a's own section.
+- converted.json: the entry lidar-perception, written by convert.py.
+- lessons/camera-geometry.md (new in write-a): two words, 재투영 오차(reprojection error) at its first use (needed as soon as ch11's row is merged) and 보드를 기울인 각도 for 보드의 기울기 (the glossary took it for gradient).
+- more/ch9.md (new in write-a): the third lesson and a new opening.
+- README.md, sources.md, links.json, build.py, check/look.js: not changed by write-b.
+
+New files: lessons/lidar-perception.md, figures/lidar-perception/ (9), code/lidar-perception/ (1 program and its output), check/lidar-perception.{md,py}, check/lidar-perception_run.py, check/lidar-perception_runs.txt, check/lidar-perception-figures.py.
+
+Wish for a link after the merge with chapter 2 (its lessons do not resolve in this worktree):
+- lessons/camera-geometry.md, part extrinsics, the sentence 「둘은 서로 역변환이라 담긴 내용은 같습니다」: 역변환 -> [역변환](lesson:transforms#inverse).
+- lessons/lidar-perception.md, part fusion, the sentence 「두 센서의 원점이 같다고 두면 축만 바뀝니다」: 축만 바뀝니다 -> [축만 바뀝니다](lesson:transforms#axes).
+
+- out/ch18.html and out/ch20.html: rebuilt; the new row IoU gives both glossaries one more line.

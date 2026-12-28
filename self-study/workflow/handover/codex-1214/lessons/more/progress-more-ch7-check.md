@@ -6,3 +6,7 @@
 - JTC, tolerances, gripper, jsb, mock, mujoco, gz, determinism, CLI verbs verified in code. on_activate failed-read hazard: still to decide. Next: versions (web), base page sections, own numbers, figures, links
 - base page s23-25 read; class decks read; versions/Jazzy/UR confirmed. EDIT LIST: (1) limits paragraph: joint already outside limits -> controller off at once; (2) hardware item 1: failed read at on_activate -> 0 rad; item 3: reactivate stays limp, restart drops torque briefly; (3) checklist: angles inside limits, sign fix by axis, command for inactive; (4) path2 141 link in tolerance
 - own numbers (chk/own.py) all agree; links (chk/links.py) all exist and lead right, externals 200; no other lesson links here. look.js: ch2's job already mends it (use /home/user/scratch/wt-m-ch2 copy). Next: figures, edits
+- edits ed1.py, ed2.py done (chk/lesson.before.md = text before). next: look at section, base compare, record, tests, join
+- ed3.py done; section looked at 1280/400 light/dark: fine. Next: record section, base compare, leaks, tests, STATE, shared-changes, join
+- join/, records, tests, base compare, leaks done; report next
+complete (report in structured output)
