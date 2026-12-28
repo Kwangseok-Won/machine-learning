@@ -71,3 +71,14 @@ For the merge with clip: pi0 links `lesson:clip` once (section action-expert); S
 - Not touched: links.json, sources.json, sources.md, build and test code.
 - The lesson links `lesson:vae` once ("VAE에서 온 생각입니다"): the roadmap for now, our page after the merge.
 - For the site: `ch19b/join/links-world-model.json` (six links; every anchor exists in out/).
+
+# Changes to shared files of the kit (page ch19), stage check2 (2026-12-28), all under wt-19b SP/roadmap
+
+- `STATE.md`: one section "19장의 7절과 8절 확인 (2026-12-28)" before "남은 것"; in "남은 것" the first line and the line on ch19; the row `ch19` of the table "남은 강의의 자리".
+- `README.md`: one number in the table of decks (ch19 has 67 links to learn4, not 68). Its counts of the lessons (seven adapted, line 10 and 15) were right.
+- `lessons/groot.md`: one link (to `lesson:vla-rl`, was `#loop`).
+- `lessons/vla-rl.md`, `lessons/world-model.md`, `check/vla-rl.md`, `check/world-model.md` (rows and a section 6 each), `check/vla-rl-figures.py`, `check/world-model-figures.py`, three SVG files (vla-rl/method-map, vla-rl/advantage-label, world-model/latent).
+- `out/ch19.html` rebuilt; the other pages in out/ are byte for byte the same.
+- Not touched: terms.tsv, converted.json, links.json, sources.json, sources.md, pages/ch19.md, build and test code, code/.
+- For the site: `ch19b/join/pages-entry.json` extended, `ch19b/join/links-new.json` (eleven links).
+- The kit does not check anchors on other pages of the kit: `ch19b/chk2/anchors.py` does (one dead anchor found and fixed). Worth running after the merge, also over `lesson:vae` in world-model.

@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T22:22Z
-- now: two independent checks run: the page generative, and the parts vla-rl and world-model of ch19 (all stand as patches in lessons/drafts); then the claude.ai site (version 62) gets transformer, generative and the whole ch19 as version 64. Then the additions to chapters 2 to 13. Pull request 31 into main is open and green. GitHub Pages is published from main by the PC's side
+- last update (UTC): 2026-12-28T22:46Z
+- now: the claude.ai site is at version 64 with ch19 whole, nn, transformer and generative (38 of the 58 lessons); pull request 31 into main carries them. The workflow more-pages-1 (lessons/more-pages-1.js) adds what the chapter pages 2, 9 and 11 lack; then chapters 13, 7 and 8, then 3, 4, 5 and 12. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -150,3 +150,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T22:06Z, watcher session: vla-rl adapted (50 claims hold, 12 corrected, 6 left out, 1 not verifiable): lessons/drafts/ch19-more.patch, base dfbeae8. All checks of pull request 31 are green at dfbeae8, no conflicts.
 - 2026-12-28T22:16Z, watcher session: flow-matching (21 claims hold, 4 corrected, 9 left out) and one-step-flow (32, 5, 9) adapted: the page generative has five parts, 28 figures, 25 questions. Its independent check starts.
 - 2026-12-28T22:22Z, watcher session: world-model adapted (47 claims hold, 13 corrected, 6 left out): ch19 has its eight parts in lessons/drafts/ch19-more.patch. The check of vla-rl and world-model starts.
+- 2026-12-28T22:46Z, watcher session: site version 64 (1798497959-01b1): transformer, generative and the last two parts of ch19; 124 files sent, all 491 served files have the sha256 of site/out. The independent checks found no wrong number; dead links, labels and sentences without their condition were mended. 9.5 million tokens since the take-over; the additions to the ten chapter pages are expected to take 8 to 10 million more (told to the learner here).

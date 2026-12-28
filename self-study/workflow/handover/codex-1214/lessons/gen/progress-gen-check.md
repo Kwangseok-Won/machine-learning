@@ -5,3 +5,6 @@
 - 28 figures looked at: vae.svg shows β before it is explained, meanflow.svg says 2.0 where text says 2.1; rest fine. BROKEN: pi0#pi0-time -> pi0#time (3 lessons, build did not stop). outside links 200 (github 403 by proxy; raw 200). Now fix.py
 - gen/chk/fix.py applied ONCE (do not rerun)
 - fixes built; narrow n0-n2 to look at; then records, STATE, README, join, look.js x3(+ch17), leaks
+- rec.py applied ONCE. Next: validate join, build, test, look.js, leaks
+- all tests, look.js x3, leaks passed; join validated. Last: look at s6, hand back
+- COMPLETE
