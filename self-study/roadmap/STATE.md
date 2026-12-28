@@ -359,6 +359,16 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 정한 말: 분위수, 탐욕 디코딩을 씁니다. co-fine-tuning, LoRA, rank, projector, embodiment, parallel decoding은 영어로 둡니다. 비트(bit)는 용어표에 넣지 않았습니다. 넣으면 `classical-pick`의 첫 자리에도 영어를 붙여야 합니다.
 - 하지 않은 것: 모델을 돌려 보지 않았습니다. 성공률과 시간은 논문의 값입니다. 움직이는 그림은 넣지 않았습니다.
 
+## 19장의 강의 clip (2026-12-28)
+
+- 글 `lessons/clip.md`(제목은 "사진과 글을 같은 공간에 놓는 CLIP"), 그림 12개, 기록 `check/clip.md`, 계산 `check/clip.py`(표준 라이브러리), 공개된 모델을 돌린 출력 `check/clip_runs.txt`가 있습니다. 페이지의 순서는 ch19-sessions, clip, rt1입니다.
+- 기록은 87줄입니다: 맞음 60, 고침 23, 뺌 4. 앞의 단계가 말 81개를 확인했고, 이 단계는 바꾸거나 더한 말만 다시 보았습니다. 계산에서 더 찾은 것은 하나입니다. 강아지 행의 손실은 0.3182입니다. 앞의 단계는 0.3181로 적었습니다(평균 0.123은 같음).
+- 그림 `embedding-space`와 `limits`는 새로 그렸습니다. `check/clip.py`가 앞의 그림에서 점마다 제 짝이 가장 가까운지 좌표로 확인합니다.
+- 뒤의 강의가 이을 수 있는 자리: `clip#`의 fixed(클래스), pairs(contrastive learning), encoders(두 인코더, 임베딩, 조각), cosine, space, contrastive, softmax(소프트맥스, 교차 엔트로피), gradient, batch, temperature, zero-shot, share, prompt, limits, left-right, siglip, sigmoid-class, robot, detect, cliport, vla(SigLIP을 쓰는 VLA의 표)입니다.
+- 정한 말: image encoder와 text encoder는 영어로 둡니다. 18장의 "사진 인코더", 수업의 "비전 인코더"와 같은 것이라고 한 번 적었습니다. 사진 열 장으로 잰 수는 본문에 그렇게 적었고, 그 사진은 싣지 않았습니다.
+- `lessons/rt1.md`에서 clip이 바로 앞에서 푼 말 여섯 곳(클래스, 소프트맥스 두 곳, 교차 엔트로피, 기울기, 임베딩)을 링크로 줄였습니다.
+- 하지 않은 것: 움직이는 그림은 넣지 않았습니다. 페이지 머리의 글은 아직 수업의 두 차시만 말합니다.
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
