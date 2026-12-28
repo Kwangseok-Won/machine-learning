@@ -1468,6 +1468,7 @@ STUDY_PAGES = {
     "hbkb": ("robotics", "hbkb", "HB 지식 베이스"),
     # 2026-12-29: pages on a subject of deep learning from checked lessons of the Robotics Roadmap (SP/roadmap).
     "nn": ("robotics", "nn", "딥러닝 기초"),
+    "transformer": ("robotics", "transformer", "트랜스포머"),
     "linalg": ("robotics", "linalg", "노름과 랭크"),
     "detgrad": ("robotics", "detgrad", "행렬식과 그레이디언트"),
     "symbols": ("robotics", "symbols", "노름과 소프트맥스"),
@@ -1646,6 +1647,7 @@ EXTRAS = [
     ("page", "materials", None),
     ("page", "hbkb", None),  # 2026-12-10 (stage dwa:kit of the run dwa)
     ("page", "nn", None),
+    ("page", "transformer", None),
     ("page", "detgrad", None),
     ("page", "symbols", None),
     ("page", "linalg", None),

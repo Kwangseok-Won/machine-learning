@@ -75,6 +75,24 @@ for epoch in range(5):
         w -= lr * grad_w  # change the parameters
         b -= lr * grad_b
     print("epoch", epoch + 1, "mean loss", round(total / len(data), 4))`
+const attention = `import numpy as np
+Q = np.array([[0, 1], [1, 0], [-1, 1]])
+K = np.array([[1, 0], [0, 1], [1, -1]])
+V = np.array([[1, 0], [1, 1], [0, -1]])
+scores = Q @ K.T / np.sqrt(K.shape[1])
+weights = np.exp(scores)
+weights /= weights.sum(axis=1, keepdims=True)
+print("weights", weights.round(4), sep="\\n")
+print("output of the third token", (weights @ V)[2].round(4))`
+const patchTokens = `import numpy as np
+image = np.zeros((3, 224, 224))
+size = 16
+rows = image.shape[1] // size
+patches = image.reshape(3, rows, size, rows, size)
+patches = patches.transpose(1, 3, 0, 2, 4).reshape(rows * rows, -1)
+print("patches", patches.shape)
+E = np.zeros((patches.shape[1], 768))  # learned in the real model
+print("tokens", (patches @ E).shape)`
 const pendulum = `from math import sin, radians, degrees
 q, v, dt = radians(30), 0, 0.002
 for step in range(1000):
@@ -801,6 +819,10 @@ solutions = list(zip(a[mask], b[mask]))`
     case "nn":
       if (original.includes("requires_grad=True")) return torch(chainRule)
       if (original.startsWith("for x, y in loader")) return torch(trainingLoop)
+      break
+    case "transformer":
+      if (original.includes("scaled_dot_product")) return torch(attention)
+      if (original.includes("nn.Conv2d")) return torch(patchTokens)
       break
     case "team":
       if (original.includes("import mujoco")) return physics(arm)

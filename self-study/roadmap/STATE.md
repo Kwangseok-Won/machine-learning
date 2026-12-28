@@ -459,9 +459,44 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - **다른 페이지.** 17장(bandit-mdp)과 18장(behavior-cloning)에서 "로드맵의 … 강의가 좋습니다"라고 하던 말을 "딥러닝 기초 페이지의 3절, 2절"로 바꿨습니다. 링크가 이미 우리 페이지로 가기 때문입니다. 그래서 `ch17`과 `ch18`도 다시 사이트에 넣어야 합니다.
 - 움직이는 그림은 그대로 없습니다. 실제 휴대 전화에서는 보지 못했습니다.
 
+## 트랜스포머의 강의 tokenizer와 transformer (2026-12-28)
+
+- 새 페이지 `pages/transformer.md`가 있습니다. 순서는 transformer-guide(직접 씀), tokenizer, transformer입니다. gpt와 vit가 뒤에 섭니다.
+- `tokenizer`(제목 "글을 숫자로 바꾸는 토크나이저"): 그림 7개(강의의 17개에서 줄임), 기록은 맞음 33, 고침 4, 뺌 9입니다. `transformer`(제목 "서로를 참고하는 토큰, 트랜스포머"): 그림 8개(11개에서 줄임), 맞음 32, 고침 4, 뺌 5입니다. PC의 확인이 없어서 모두 여기서 확인했고, 어텐션과 층의 계산은 PyTorch 2.16.0으로도 맞춰 보았습니다. 핵심 질문은 뺐습니다.
+- 뒤의 강의가 이을 수 있는 자리: `tokenizer#`의 bytes, vocabulary, unit, bpe, encode, pre-tokenization(특수 토큰), size(한국어), three(글, 사진, 행동의 토큰), fast입니다. `transformer#`의 rnn, need(임베딩), steps(점수, 비율, 섞기), qkv, scale(√d), position, multi-head, residual(잔차 연결, 층 정규화, Pre-LN), block(FFN, 파라미터), encoder-decoder(인과 마스크, 교차 어텐션, 점수 표의 크기)입니다. 인과 마스크는 두 문장만 적었습니다. 자세한 설명은 gpt의 몫입니다. 사진 조각이 행렬을 거치는 것도 한 문장뿐이고 vit의 몫입니다.
+- 정한 말: 서브워드, 특수 토큰, 순환 신경망, 멀티헤드 어텐션, 잔차 연결, 피드포워드 신경망(FFN), 트랜스포머 블록을 용어표에 더했습니다. BPE, pre-tokenization, DCT는 영어로 둡니다. encode, decode, merge는 용어표에 넣지 않고 강의 머리의 `words:`에 적었습니다. 헤드(head)와 바이트(byte)도 표에 없습니다. head는 이미 모델의 끝부분이라는 뜻이고, 바이트를 넣으면 `pytorch-mlp`의 첫 자리에도 영어를 붙여야 합니다.
+- 우리가 돌린 것: `check/tokenizer_run.py`(tiktoken이 있어야 함)가 `check/tokenizer_runs.txt`를 씁니다. `check/tokenizer.py`가 그것을 본문과 그림에 견줍니다.
+- `pi0#fast`, `rt1#action-token`, `act`의 세 곳, `clip#encoders`에서 이 페이지로 링크를 이었습니다. `transformer`의 잔차 연결은 `lesson:resnet`을, 두 강의는 `lesson:gpt`와 `lesson:vit`를 가리킵니다. 옮기기 전에는 로드맵으로 갑니다.
+- 남은 것은 다음 절에서 끝냈습니다.
+
+## 트랜스포머의 마지막 두 강의 gpt와 vit, 머리글 (2026-12-28)
+
+- 페이지 `transformer`의 글이 모두 들어왔습니다. 순서는 transformer-guide, tokenizer, transformer, gpt, vit입니다. 그림 27개, 문제 35개입니다.
+- `gpt`(제목 "다음 토큰을 맞히는 언어 모델, GPT"): 그림 6개(강의의 13개에서 줄임), 기록은 맞음 32, 고침 0, 뺌 12입니다. `vit`(제목 "사진을 조각으로 읽는 ViT"): 그림 6개(17개에서 줄임), 맞음 30, 고침 2, 뺌 10입니다. PC의 확인이 없어서 모두 여기서 확인했습니다. 크기와 파라미터는 `check/gpt_run.py`와 `check/vit_run.py`(PyTorch 2.16.0)로 세었고, 출력 `*_runs.txt`를 `check/gpt.py`와 `check/vit.py`가 견줍니다.
+- 고친 것: 사진 인코더를 고정한 46.7%와 함께 고친 80.0%는 OpenVLA가 아닌 다른 VLA 둘의 결과입니다(OpenVLA 논문 부록 D.3). "수천만 장이면 ViT가 앞선다"는 모델과 지표에 달린 말이라, 표의 두 끝(130만 장과 3억 장)으로 바꿨습니다.
+- `check/tokenizer.md`의 35번: 열지 않고 적었던 ViT 논문의 식 1을 열어 확인하고 근거를 고쳐 적었습니다. 판정은 그대로입니다.
+- 뒤에서 이을 수 있는 자리: `gpt#`의 next, label, mask(인과 마스크, 교사 강요), loss, structure(문맥 길이, weight tying, GELU), generate(autoregressive), sampling(온도, top-k), size(scaling law), robot입니다. `vit#`의 patch, embedding, cls, position, encoder, cost(토큰 수), data(inductive bias), robot(조각을 모두 넘기기)입니다.
+- 정한 말: 문맥 길이, 교사 강요를 용어표에 더했습니다. self-supervised learning, scaling law, weight tying, GELU, inductive bias, patch, patch embedding은 영어로 두고, patch는 글에서 "조각"이라고 씁니다. top-k는 강의 머리의 `words:`에 있습니다.
+- 줄인 것: 학습률의 워밍업과 코사인(`pytorch-mlp#optimizer`), RT-2의 크기 실험과 양자화(`vla-tokens`), pixel shuffle(`groot`)은 링크로 이었습니다.
+- `transformer-guide`: 표가 25줄이 되었고 18장과 19장 앞에 읽을 것을 나눠 적었습니다. LoRA는 표 밑의 한 줄입니다.
+- 이 페이지로 이은 곳: `clip#encoders`, `vla-tokens#vlm-vla`와 `#openvla`, `pi0#action-expert`, `groot#pixel-shuffle`, `nn-guide#before`에 링크를 하나씩 더했습니다.
+- 하지 않은 것: 움직이는 그림(쿼리를 옮기며 가중치 보기)은 넣지 않았습니다. `transformer#steps`, `#qkv`, `#scale`의 그림 넷과 표가 같은 계산을 이미 숫자로 보여 줍니다. 글을 쓰지 않은 쪽의 확인 단계와 사이트에 넣는 제안(`rm/tf/join/`)은 아직입니다.
+
+## 트랜스포머의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/transformer.html`은 다섯 절, 그림 27개, 문제 35개입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 PyTorch와 새 코드로 계산했습니다. 어텐션, 소프트맥스, √d, 층 정규화, 파라미터, 토큰과 조각의 수에 틀린 것은 없었습니다. 글로 옮긴 것 하나를 고쳤습니다(교재의 두 헤드는 "서른 칸쯤"은 34.9칸과 30.1칸이라 "30칸 넘게"입니다).
+- **근거.** 고침을 원문에서 다시 보고 다른 주장 서른 개쯤을 더 보았습니다. 둘을 고쳤습니다. `gpt#size`의 손실 표는 "배우지 않은 글"의 값이라고 할 수 없습니다. `vit#data`에서 ACT가 ResNet-18을 쓰는 것은 ViT 논문의 결과로 설명된 적이 없어 말을 줄였습니다.
+- **기호.** 점수 표의 행과 열, 마스크의 방향은 교재, 연습 문제 159번에서 162번, 18장의 ACT와 같습니다. 다른 것은 교재의 C(여기서는 d), 논문이 벡터를 눕히는 것, `gpt`가 위치를 1부터 세는 것이고, 그 자리에 한 번씩 적었습니다. 나누는 수가 헤드 하나의 크기라는 것과, 순서를 모른다는 말의 조건도 더했습니다.
+- **그림.** 27개를 1280 px에서 한 테마씩 보았습니다. 화살표와 칸의 이름표가 모두 맞고, 고친 그림은 없습니다. 400 px는 열여덟 곳을 눈으로 보았습니다.
+- **링크.** 우리 페이지로 가는 자리는 모두 있고 말하는 것과 맞습니다. github.com은 이 세션에서 열리지 않습니다(403). 유튜브의 영상 하나는 자동 요청을 거절했습니다(429).
+- **읽기.** 두 번 읽게 되는 곳(거꾸로 적용한 merge, FFN의 넷째 숫자)을 풀었습니다. 자세한 것은 `check/<강의>.md`의 마지막 절에 있습니다.
+- 다시 하지 않은 것: 토크나이저를 배우게 하는 실험과 학습하기 전의 손실 10.99는 출력만 보았습니다. 움직이는 그림은 그대로 없습니다. 실제 휴대 전화에서는 보지 못했습니다.
+
 ## 남은 것
 
-- 19장의 다섯 강의(clip, rt1, vla-tokens, pi0, groot)는 확인까지 끝났습니다(2026-12-28). 사이트에 넣는 일이 남았습니다. 딥러닝 기초(`nn`)도 같습니다. 그다음은 트랜스포머와 생성 모델의 두 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 19장과 딥러닝 기초(`nn`)는 판 62에, 트랜스포머(`transformer`)는 판 64에 들어갔습니다. 생성 모델(`generative`)을 만들고 있습니다. 그다음은 19장의 vla-rl과 world-model, 2장부터 13장까지의 「더 알아보기」입니다.
 - 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
@@ -485,8 +520,9 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | 앞의 다섯은 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `ch19-sessions`와 함께). 사이트에는 아직. vla-rl과 world-model은 남음 |
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
 | `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
-| 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 사이트에는 아직 |
-| 새 페이지 둘(트랜스포머, 생성 모델) | tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | 하는 중이거나 남음 |
+| 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 넣음 (판 62) |
+| 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 하는 중이거나 남음 |
+| 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.

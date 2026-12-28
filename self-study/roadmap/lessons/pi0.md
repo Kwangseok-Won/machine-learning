@@ -52,7 +52,7 @@ ms는 1000분의 1초입니다. 73ms는 저자들이 카메라 세 대로 잰 �
 - **PaliGemma.** Google이 공개한 [비전-언어 모델(vision-language model, VLM)](lesson:vla-tokens#vlm-vla)입니다. 인터넷의 사진과 글로 배운 가중치를 그대로 가져옵니다. 사진과 지시의 토큰을 맡습니다.
 - **action expert.** 무작위 값에서 시작한 작은 묶음입니다. PaliGemma가 본 적 없는 것, 곧 로봇의 상태(state)와 행동의 토큰을 맡습니다.
 
-PaliGemma는 사진 인코더(image encoder) SigLIP과 언어 모델(language model) Gemma 2B를 이은 것입니다. SigLIP은 [CLIP](lesson:clip)처럼 사진과 글의 짝으로 배운 모델입니다. 가로세로 224픽셀 사진 한 장이 토큰 256개가 됩니다. 로봇의 상태는 지금 관절 각도 같은 숫자이고, 모두 합쳐 토큰 하나가 됩니다. 행동은 덩어리의 걸음마다 토큰 하나라서 50개입니다.
+PaliGemma는 사진 인코더(image encoder) SigLIP과 언어 모델(language model) Gemma 2B를 이은 것입니다. SigLIP은 [CLIP](lesson:clip)처럼 사진과 글의 짝으로 배운 모델입니다. 가로세로 224픽셀 사진 한 장이 [토큰 256개](lesson:vit#robot)가 됩니다. 로봇의 상태는 지금 관절 각도 같은 숫자이고, 모두 합쳐 토큰 하나가 됩니다. 행동은 덩어리의 걸음마다 토큰 하나라서 50개입니다.
 
 ![π0의 구조. 위에는 사진 세 장의 토큰 256개씩과 지시의 토큰 최대 48개, 로봇의 상태 토큰 1개, 잡음이 섞인 행동 토큰 50개가 있습니다. 사진과 지시는 파라미터 약 30억 개인 PaliGemma로, 상태와 행동은 약 3억 개인 action expert로 들어갑니다. PaliGemma가 층마다 키와 값을 내주고 action expert가 18층의 어텐션에서 읽습니다. 화살표는 PaliGemma에서 action expert로만 갑니다. 행동 토큰 50개에서 속도 900개가 나오고, 이 속도를 10번 따라가면 행동 덩어리가 됩니다.](figures/pi0/architecture.svg "정보는 PaliGemma에서 action expert 쪽으로만 흐릅니다. 최대 48개는 openpi의 설정입니다.")
 
@@ -431,7 +431,7 @@ PID가 1,000Hz면 목표 하나(20ms)에 20번 계산합니다. 큰 모델이 0.
 
 ### 토큰으로 돌아간 π0-FAST, 둘을 섞은 π0.5 {#pi0-fast}
 
-2025년 1월의 FAST 논문은 반대쪽을 시험했습니다. action expert를 떼어 내고, PaliGemma에게 다시 행동을 토큰으로 쓰게 한 것이 **π0-FAST**입니다. 다만 토큰을 그대로 쓰지 않고 줄입니다. FAST는 1초 분량의 행동을 느린 흔들림과 빠른 흔들림의 합으로 바꿔 작은 것을 버리고, 자주 나오는 묶음을 토큰 하나로 합칩니다. 50Hz로 움직이는 두 팔의 1초는 숫자가 \(50 \times 14 = 700\)개입니다. 셔츠 개기의 데이터에서 FAST 토큰으로는 평균 53개였습니다. 자세한 방법은 로드맵의 [Tokenizer](lesson:tokenizer)에 있습니다.
+2025년 1월의 FAST 논문은 반대쪽을 시험했습니다. action expert를 떼어 내고, PaliGemma에게 다시 행동을 토큰으로 쓰게 한 것이 **π0-FAST**입니다. 다만 토큰을 그대로 쓰지 않고 줄입니다. FAST는 1초 분량의 행동을 느린 흔들림과 빠른 흔들림의 합으로 바꿔 작은 것을 버리고, 자주 나오는 묶음을 토큰 하나로 합칩니다. 50Hz로 움직이는 두 팔의 1초는 숫자가 \(50 \times 14 = 700\)개입니다. 셔츠 개기의 데이터에서 FAST 토큰으로는 평균 53개였습니다. 자세한 방법은 [FAST의 세 단계](lesson:tokenizer#fast)에 있습니다.
 
 | | π0 | π0-FAST |
 | --- | --- | --- |

@@ -62,6 +62,6 @@ summary: 찾는 것이 이 페이지의 어디에 있는지, 교재 2권의 어�
 2. [고르는 문제의 손실](lesson:pytorch-mlp#cross-entropy). 행동(action)을 토큰(token)으로 바꿔 고르는 모델이 이 손실로 배웁니다.
 3. [학습(training)에 드는 메모리](lesson:pytorch-mlp#memory). 큰 모델을 왜 일부만 고쳐 배우는지 알 수 있습니다.
 
-`loss.backward()` 한 줄이 무슨 일을 하는지 궁금해지면 [거꾸로 채우기](lesson:autograd#backward)를 봅니다. 몰라도 두 장을 읽을 수 있습니다. 트랜스포머(transformer)는 이 페이지에 없습니다. [교재 2권 12장](book2:12)에 있고, ACT가 쓰는 만큼은 [18장](lesson:act#tokens)에서 풀었습니다.
+`loss.backward()` 한 줄이 무슨 일을 하는지 궁금해지면 [거꾸로 채우기](lesson:autograd#backward)를 봅니다. 몰라도 두 장을 읽을 수 있습니다. 트랜스포머(transformer)는 이 페이지에 없습니다. [트랜스포머 페이지](lesson:transformer-guide)와 [교재 2권 12장](book2:12)에 있고, ACT가 쓰는 만큼은 [18장](lesson:act#tokens)에서 풀었습니다.
 
 > **교재에서** 이 페이지의 말은 교재를 따랐습니다. 눈에 띄게 다른 것은 셋입니다. 교재의 샘플을 이 페이지는 표본(sample)이라 하고, 교재의 옵티마이저를 최적화기(optimizer), 완전 연결층을 선형층(linear layer)이라고 합니다. 17장과 18장 페이지에서 쓰는 말입니다.

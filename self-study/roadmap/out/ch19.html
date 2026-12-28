@@ -526,7 +526,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <p>이 절에서는 사진 세 장(고양이, 강아지, 자동차)과 설명 세 개를 끝까지 씁니다. 사진의 임베딩을 <span class="nw">\(I_1, I_2, I_3\),</span> 설명의 임베딩을 <span class="nw">\(T_1, T_2, T_3\)이라고</span> 적습니다. 번호가 같으면 짝입니다. 그래서 3×3 표에서 대각선의 세 칸이 짝이고, 나머지 여섯 칸은 짝이 아닙니다.</p>
 <p>두 인코더의 속은 이렇습니다.</p>
 <ul>
-<li><strong>image encoder.</strong> CLIP의 저자들은 CNN인 ResNet 다섯 가지와 ViT 세 가지를 학습했습니다. 여기서는 ViT-B/32를 봅니다. ViT는 사진을 작은 네모 조각(patch)으로 자르고, 조각 하나를 토큰(token) 하나로 바꿔 트랜스포머(transformer)에 넣는 모델입니다. 맨 앞에 [CLS]라는 자리를 하나 더 두고, 그 자리의 출력을 사진 전체의 요약으로 씁니다.</li>
+<li><strong>image encoder.</strong> CLIP의 저자들은 CNN인 ResNet 다섯 가지와 ViT 세 가지를 학습했습니다. 여기서는 ViT-B/32를 봅니다. <a href="../transformer/index.html#vit">ViT</a>는 사진을 작은 네모 조각(patch)으로 자르고, 조각 하나를 토큰(token) 하나로 바꿔 <a href="../transformer/index.html#transformer">트랜스포머(transformer)</a>에 넣는 모델입니다. 맨 앞에 [CLS]라는 자리를 하나 더 두고, 그 자리의 출력을 사진 전체의 요약으로 씁니다.</li>
 <li><strong>text encoder.</strong> 역시 트랜스포머입니다. 문장의 앞뒤에 시작 토큰(SOT)과 끝 토큰(EOT)을 붙여 읽습니다. 각 자리는 자기 자신과 그 앞의 토큰만 봅니다. 다음 낱말을 맞히는 언어 모델(language model)과 같은 인과 마스크(causal mask)입니다(<a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#124-%EB%A7%88%EC%8A%A4%ED%81%AC-%EB%B3%B4%EB%A9%B4-%EC%95%88-%EB%90%98%EB%8A%94-%EC%B9%B8-%EA%B0%80%EB%A6%AC%EA%B8%B0" target="_blank" rel="noopener">2권 12.4절</a>). 그래서 문장을 끝까지 본 EOT 자리의 출력을 씁니다.</li>
 </ul>
 <p>두 출력은 길이가 다를 수 있습니다. 그래서 저마다 학습한 행렬(matrix)을 하나씩 곱해 같은 길이로 맞춥니다. 이 계산을 projection이라고 합니다. ViT-B/32에서는 이 길이가 512입니다. 사진이든 문장이든 숫자 512개가 됩니다.</p>
@@ -1735,7 +1735,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 </ol>
 </div></details>
 <h3 id="rt1-action-token">행동 토큰</h3>
-<p>글을 쓰는 언어 모델(language model)은 어휘(vocabulary)에서 다음 토큰을 하나 고릅니다. 토큰은 모델이 한 번에 다루는 조각이고, 어휘는 모델이 아는 토큰에 번호를 붙인 목록입니다. 언어 모델은 토큰마다 점수를 내고, 소프트맥스로 확률을 만들고, 하나를 고릅니다.</p>
+<p>글을 쓰는 언어 모델(language model)은 어휘(vocabulary)에서 다음 토큰을 하나 고릅니다. 토큰은 모델이 한 번에 다루는 조각이고, 어휘는 모델이 아는 토큰에 번호를 붙인 목록입니다. 언어 모델은 토큰마다 점수를 내고, 소프트맥스로 확률을 만들고, 하나를 고릅니다. 글을 토큰으로 자르는 법은 <a href="../transformer/index.html#tokenizer">토크나이저(tokenizer)</a>에 있습니다.</p>
 <p><span class="nw">RT-1</span>이 하는 일도 똑같습니다. 칸 256개를 토큰 256개짜리 어휘로 보면, 138번 칸은 138번 토큰입니다. 그래서 칸 번호를 <strong>행동 토큰</strong>(action token)이라고 부릅니다. 한 걸음의 행동은 행동 토큰 11개입니다.</p>
 <p>토큰이라는 말은 세 가지로 쓰이니 나눠 둡니다.</p>
 <div class="tbl"><table>
@@ -1952,7 +1952,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 </ol>
 </div></details>
 <h3 id="rt1-tokenlearner">토큰을 줄이는 TokenLearner</h3>
-<p>사진 토큰은 트랜스포머(transformer)로 들어갑니다. <a href="https://woolimi.github.io/robotics-roadmap/#/p/transformer" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">트랜스포머</a>의 어텐션(attention)은 토큰의 쌍마다 점수를 매깁니다. 그래서 점수 표의 칸 수가 토큰 수의 제곱입니다. 486개를 그대로 넣으면 층 하나에서 점수가 <span class="nw">\(486 \times 486 = 236{,}196\)개입니다.</span></p>
+<p>사진 토큰은 트랜스포머(transformer)로 들어갑니다. <a href="../transformer/index.html#transformer">트랜스포머</a>의 어텐션(attention)은 토큰의 쌍마다 점수를 매깁니다. 그래서 점수 표의 칸 수가 토큰 수의 제곱입니다. 486개를 그대로 넣으면 층 하나에서 점수가 <span class="nw">\(486 \times 486 = 236{,}196\)개입니다.</span></p>
 <p><span class="nw">RT-1</span>은 사진 한 장의 토큰 81개를 8개로 줄입니다. 6장이면 48개이고, 점수는 <span class="nw">\(48 \times 48 = 2{,}304\)개입니다.</span> 약 102.5분의 1입니다. 토큰 수가 10분의 1쯤이 되면 점수 표는 100분의 1쯤이 됩니다.</p>
 <figure class="lf" id="rt1-fig-attention-cost" style="--w:640px"><div class="lf-scroll"><svg role="img" aria-label="같은 비율로 그린 어텐션의 점수 표. 토큰이 486개면 486 × 486 = 236,196칸이고, 48개면 48 × 48 = 2,304칸이라 약 102.5분의 1입니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
 <rect x="1" y="1" width="638" height="318" rx="12" fill="var(--lf-bg)" stroke="var(--lf-line)"/>
@@ -2305,7 +2305,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <p>Google DeepMind가 2023년에 발표한 <strong><span class="nw">RT-2</span></strong>의 답은 이렇습니다. 사진을 보고 글을 쓰는 모델에게, 로봇의 행동(action)도 글처럼 쓰게 합니다. 로봇 시연은 <span class="nw">RT-1</span>과 같은 것을 썼습니다. 그런데도 처음 보는 물체와 배경과 장소에서 평균 성공률(success rate)이 <span class="nw">RT-1</span>은 32%, <span class="nw">RT-2</span>는 62%였습니다. 이듬해 스탠퍼드 대학교 등의 연구자들이 같은 방식으로 <strong>OpenVLA</strong>를 만들고, 가중치(weight)와 학습(training) 코드를 모두 공개했습니다.</p>
 <p><span class="nw">RT-2</span>와 OpenVLA는 20차시 교안의 표에 나오는 모델입니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="61">교안 61쪽</span>). 수업에서 이 모델들을 어디에 놓는지는 <a href="#ch19-sessions-vla">수업의 VLA</a>에서 봤습니다. 숫자는 <span class="nw">RT-2</span> 논문(arXiv 2307.15818)과 OpenVLA 논문(arXiv 2406.09246)의 것입니다. 다른 데서 온 숫자에는 출처를 따로 적었습니다. "공개된 코드"와 "공개된 가중치"는 2026년 12월에 연 OpenVLA의 저장소와 <code>openvla-7b</code>입니다.</p>
 <h3 id="vla-tokens-vlm-vla">VLM에서 VLA로</h3>
-<p><a href="#rt1-action-token">언어 모델(language model)</a>은 앞의 토큰(token)들을 보고 다음 토큰을 하나 고릅니다. 아주 많은 글로 배운 큰 언어 모델을 LLM(large language model)이라고 부릅니다.</p>
+<p><a href="#rt1-action-token">언어 모델(language model)</a>은 앞의 토큰(token)들을 보고 다음 토큰을 하나 고릅니다. 글로 배우는 법은 <a href="../transformer/index.html#gpt">GPT</a>에 있습니다. 아주 많은 글로 배운 큰 언어 모델을 LLM(large language model)이라고 부릅니다.</p>
 <p>LLM의 앞에 사진을 토큰으로 바꾸는 사진 인코더(image encoder)를 붙입니다. 그리고 인터넷에서 모은 사진과 글의 짝으로 더 가르칩니다. 그러면 사진과 질문을 함께 읽고 글로 답하는 모델이 됩니다. 이것이 비전-언어 모델(vision-language model), 줄여서 VLM입니다. VLM은 물건의 이름, 글자, 색, 위치 관계 같은 것을 배웁니다.</p>
 <p>VLM에게 로봇 시연을 보여 주며 행동까지 내도록 더 가르친 모델이 <strong>VLA</strong>(vision-language-action model)입니다. 이 이름은 <span class="nw">RT-2</span> 논문에서 나왔습니다.</p>
 <figure class="lf" id="vla-tokens-fig-model-stack" style="--w:720px"><div class="lf-scroll"><svg role="img" aria-label="아래에서 위로 쌓이는 네 층. 맨 아래 트랜스포머는 토큰 목록을 받는 신경망의 구조입니다. 그 위의 LLM은 글로 다음 토큰 맞히기를 배웠고 예는 GPT-2와 Llama 2입니다. VLM은 LLM 앞에 사진 인코더를 붙여 사진과 글로 배웠고 예는 PaliGemma와 Prismatic-7B입니다. 맨 위의 VLA는 VLM이 로봇 시연으로 행동까지 배운 것이고 예는 RT-2와 OpenVLA입니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360">
@@ -2927,7 +2927,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <h3 id="vla-tokens-openvla">OpenVLA의 구조와 학습 데이터</h3>
 <p>OpenVLA의 바탕은 Prismatic-7B라는 VLM입니다. 세 부분으로 되어 있습니다.</p>
 <ol>
-<li><strong>사진 인코더 둘.</strong> <a href="#clip">CLIP</a>처럼 사진과 글의 짝으로 배운 SigLIP과, 글 없이 사진만으로 배운 DINOv2입니다. 사진을 작은 조각(patch) 256개로 나누고, 조각마다 두 인코더의 출력을 이어 붙입니다.</li>
+<li><strong>사진 인코더 둘.</strong> <a href="#clip">CLIP</a>처럼 사진과 글의 짝으로 배운 SigLIP과, 글 없이 사진만으로 배운 DINOv2입니다. 둘 다 <a href="../transformer/index.html#vit-robot">ViT</a>입니다. 사진을 작은 조각(patch) 256개로 나누고, 조각마다 두 인코더의 출력을 이어 붙입니다.</li>
 <li><strong>projector.</strong> 이어 붙인 출력을 Llama 2의 토큰과 같은 크기의 숫자 묶음으로 바꾸는 작은 MLP입니다. 이렇게 사진 토큰 256개가 나옵니다.</li>
 <li><strong>Llama 2 7B.</strong> 사진 토큰과 지시의 토큰을 읽고 행동 토큰을 씁니다.</li>
 </ol>
@@ -3618,12 +3618,12 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 </ol>
 </div></details>
 <h3 id="pi0-action-expert">큰 가중치 묶음과 작은 가중치 묶음</h3>
-<p>π0는 <a href="https://woolimi.github.io/robotics-roadmap/#/p/transformer" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">트랜스포머(transformer)</a> 하나입니다. 그런데 그 안에 가중치(weight)가 두 묶음 들어 있습니다. 토큰마다 어느 묶음이 맡을지는 미리 정해져 있습니다.</p>
+<p>π0는 <a href="../transformer/index.html#transformer">트랜스포머(transformer)</a> 하나입니다. 그런데 그 안에 가중치(weight)가 두 묶음 들어 있습니다. 토큰마다 어느 묶음이 맡을지는 미리 정해져 있습니다.</p>
 <ul>
 <li><strong>PaliGemma.</strong> Google이 공개한 <a href="#vla-tokens-vlm-vla">비전-언어 모델(vision-language model, VLM)</a>입니다. 인터넷의 사진과 글로 배운 가중치를 그대로 가져옵니다. 사진과 지시의 토큰을 맡습니다.</li>
 <li><strong>action expert.</strong> 무작위 값에서 시작한 작은 묶음입니다. PaliGemma가 본 적 없는 것, 곧 로봇의 상태(state)와 행동의 토큰을 맡습니다.</li>
 </ul>
-<p>PaliGemma는 사진 인코더(image encoder) SigLIP과 언어 모델(language model) Gemma 2B를 이은 것입니다. SigLIP은 <a href="#clip">CLIP</a>처럼 사진과 글의 짝으로 배운 모델입니다. 가로세로 224픽셀 사진 한 장이 토큰 256개가 됩니다. 로봇의 상태는 지금 관절 각도 같은 숫자이고, 모두 합쳐 토큰 하나가 됩니다. 행동은 덩어리의 걸음마다 토큰 하나라서 50개입니다.</p>
+<p>PaliGemma는 사진 인코더(image encoder) SigLIP과 언어 모델(language model) Gemma 2B를 이은 것입니다. SigLIP은 <a href="#clip">CLIP</a>처럼 사진과 글의 짝으로 배운 모델입니다. 가로세로 224픽셀 사진 한 장이 <a href="../transformer/index.html#vit-robot">토큰 256개</a>가 됩니다. 로봇의 상태는 지금 관절 각도 같은 숫자이고, 모두 합쳐 토큰 하나가 됩니다. 행동은 덩어리의 걸음마다 토큰 하나라서 50개입니다.</p>
 <figure class="lf" id="pi0-fig-architecture" style="--w:780px"><div class="lf-scroll"><svg role="img" aria-label="π0의 구조. 위에는 사진 세 장의 토큰 256개씩과 지시의 토큰 최대 48개, 로봇의 상태 토큰 1개, 잡음이 섞인 행동 토큰 50개가 있습니다. 사진과 지시는 파라미터 약 30억 개인 PaliGemma로, 상태와 행동은 약 3억 개인 action expert로 들어갑니다. PaliGemma가 층마다 키와 값을 내주고 action expert가 18층의 어텐션에서 읽습니다. 화살표는 PaliGemma에서 action expert로만 갑니다. 행동 토큰 50개에서 속도 900개가 나오고, 이 속도를 10번 따라가면 행동 덩어리가 됩니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440">
 <rect x="1" y="1" width="778" height="438" rx="12" fill="var(--lf-bg)" stroke="var(--lf-line)"/>
 <text x="20" y="30" fill="var(--lf-text)" font-size="14" text-anchor="start">들어가는 토큰</text>
@@ -4399,7 +4399,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <p>저자들은 한계도 적었습니다. 모든 과제가 믿을 만하게 되지는 않고, 얼마나 많은 데이터가 있어야 거의 완벽해지는지 아직 예측할 수 없습니다.</p>
 <div class="box slide"><p><strong>수업에서</strong> 교안은 큰 VLM이 지시를 작은 단계로 쪼개 VLA에게 넘기는 방법을 π0 논문의 것으로 소개합니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="62">교안 62쪽</span>). 표의 둘째 줄이 그 실험입니다. 수업에서 <a href="#ch19-sessions-20">지시를 계획으로 바꾸는 일</a>과 이어지는 생각입니다.</p></div>
 <h3 id="pi0-fast">토큰으로 돌아간 π0-FAST, 둘을 섞은 π0.5</h3>
-<p>2025년 1월의 FAST 논문은 반대쪽을 시험했습니다. action expert를 떼어 내고, PaliGemma에게 다시 행동을 토큰으로 쓰게 한 것이 <strong>π0-FAST</strong>입니다. 다만 토큰을 그대로 쓰지 않고 줄입니다. FAST는 1초 분량의 행동을 느린 흔들림과 빠른 흔들림의 합으로 바꿔 작은 것을 버리고, 자주 나오는 묶음을 토큰 하나로 합칩니다. 50Hz로 움직이는 두 팔의 1초는 숫자가 <span class="nw">\(50 \times 14 = 700\)개입니다.</span> 셔츠 개기의 데이터에서 FAST 토큰으로는 평균 53개였습니다. 자세한 방법은 로드맵의 <a href="https://woolimi.github.io/robotics-roadmap/#/p/tokenizer" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Tokenizer</a>에 있습니다.</p>
+<p>2025년 1월의 FAST 논문은 반대쪽을 시험했습니다. action expert를 떼어 내고, PaliGemma에게 다시 행동을 토큰으로 쓰게 한 것이 <strong>π0-FAST</strong>입니다. 다만 토큰을 그대로 쓰지 않고 줄입니다. FAST는 1초 분량의 행동을 느린 흔들림과 빠른 흔들림의 합으로 바꿔 작은 것을 버리고, 자주 나오는 묶음을 토큰 하나로 합칩니다. 50Hz로 움직이는 두 팔의 1초는 숫자가 <span class="nw">\(50 \times 14 = 700\)개입니다.</span> 셔츠 개기의 데이터에서 FAST 토큰으로는 평균 53개였습니다. 자세한 방법은 <a href="../transformer/index.html#tokenizer-fast">FAST의 세 단계</a>에 있습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th><th scope="col">π0</th><th scope="col">π0-FAST</th></tr></thead>
 <tbody>
@@ -4684,7 +4684,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <h4 id="groot-middle-layer">언어 모델의 가운데 층을 읽습니다</h4>
 <p>언어 모델은 층을 여러 개 쌓은 것이라 층마다 출력이 있습니다. GR00T N1은 마지막 층 대신 12번째 층의 출력을 씁니다. 저자들은 가운데 층을 쓰니 추론(inference)도 빨라지고 성공률(success rate)도 올랐다고 적었습니다. 공개된 코드는 12번째보다 위의 층을 아예 지웁니다. 계산하지도, 메모리에 올리지도 않습니다.</p>
 <h4 id="groot-pixel-shuffle">사진 한 장이 토큰 64개</h4>
-<p>Eagle-2는 가로세로 224픽셀(pixel) 사진을 한 변이 14픽셀인 조각으로 나눕니다. <span class="nw">\(224 \div 14 = 16\)이라</span> 조각은 <span class="nw">\(16 \times 16 = 256\)개입니다.</span> PaliGemma를 쓰는 π0는 이 256개를 그대로 토큰(token)으로 넘깁니다. GR00T N1은 이웃한 넷을 하나로 합쳐 64개만 넘깁니다. 토큰이 줄면 언어 모델의 계산이 줄어듭니다.</p>
+<p>Eagle-2는 가로세로 224픽셀(pixel) 사진을 한 변이 14픽셀인 조각으로 나눕니다. <span class="nw">\(224 \div 14 = 16\)이라</span> 조각은 <span class="nw">\(16 \times 16 = 256\)개입니다.</span> PaliGemma를 쓰는 π0는 이 256개를 그대로 토큰(token)으로 넘깁니다. GR00T N1은 이웃한 넷을 하나로 합쳐 64개만 넘깁니다. 토큰이 줄면 언어 모델의 <a href="../transformer/index.html#vit-cost">계산이 줄어듭니다</a>.</p>
 <p>합치는 방법은 <strong>pixel shuffle</strong>입니다. 네 토큰의 숫자를 한 줄로 이어 붙입니다. 토큰의 개수는 4분의 1이 되고 하나의 길이는 네 배가 되므로, 버리는 숫자는 없습니다.</p>
 <figure class="lf" id="groot-fig-pixel-shuffle" style="--w:720px"><div class="lf-scroll"><svg role="img" aria-label="pixel shuffle의 작은 예. 왼쪽은 숫자 2개짜리 토큰 16개가 4×4로 놓여 있고, 2×2씩 네 묶음으로 나뉩니다. 오른쪽은 묶음마다 숫자를 이어 붙인 길이 8의 토큰 4개입니다. 숫자는 양쪽 모두 32개입니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" width="720" height="290">
 <rect x="1" y="1" width="718" height="288" rx="12" fill="var(--lf-bg)" stroke="var(--lf-line)"/>
@@ -5481,7 +5481,7 @@ actions = actions + dt * pred_velocity</code></pre></div>
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
-<p>이 페이지에 나온 말 158개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 159개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>KV 캐시<span class="en">KV cache</span></dt><dd>어텐션의 키와 값을 저장해 두고 다시 쓰는 일</dd></div>
 <div><dt>가중치<span class="en">weight</span></dt><dd>입력마다 곱하는 숫자</dd></div>
@@ -5626,6 +5626,7 @@ actions = actions + dt * pred_velocity</code></pre></div>
 <div><dt>negative</dt><dd>점수표에서 짝이 아닌 칸</dd></div>
 <div><dt>neural trajectory</dt><dd>영상 생성 모델이 만든 로봇의 영상 기록</dd></div>
 <div><dt>parallel decoding</dt><dd>모든 자리의 토큰이나 값을 계산 한 번에 함께 내는 방식</dd></div>
+<div><dt>patch</dt><dd>사진을 똑같은 크기의 네모로 자른 조각. ViT에서 토큰 하나가 됨</dd></div>
 <div><dt>pixel shuffle</dt><dd>이웃한 토큰 넷의 숫자를 이어 붙여 토큰 하나로 만드는 계산</dd></div>
 <div><dt>positive</dt><dd>점수표에서 짝이 맞는 칸</dd></div>
 <div><dt>post-training</dt><dd>미리 크게 배운 모델을 할 일의 데이터로 더 배우게 하는 단계. 미세조정과 같은 뜻으로 씀</dd></div>

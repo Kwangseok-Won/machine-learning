@@ -20,7 +20,7 @@ RT-2와 OpenVLA는 20차시 교안의 표에 나오는 모델입니다([교안 6
 
 ### VLM에서 VLA로 {#vla-tokens-vlm-vla}
 
-[언어 모델(language model)](lesson:rt1#action-token)은 앞의 토큰(token)들을 보고 다음 토큰을 하나 고릅니다. 아주 많은 글로 배운 큰 언어 모델을 LLM(large language model)이라고 부릅니다.
+[언어 모델(language model)](lesson:rt1#action-token)은 앞의 토큰(token)들을 보고 다음 토큰을 하나 고릅니다. 글로 배우는 법은 [GPT](lesson:gpt)에 있습니다. 아주 많은 글로 배운 큰 언어 모델을 LLM(large language model)이라고 부릅니다.
 
 LLM의 앞에 사진을 토큰으로 바꾸는 사진 인코더(image encoder)를 붙입니다. 그리고 인터넷에서 모은 사진과 글의 짝으로 더 가르칩니다. 그러면 사진과 질문을 함께 읽고 글로 답하는 모델이 됩니다. 이것이 비전-언어 모델(vision-language model), 줄여서 VLM입니다. VLM은 물건의 이름, 글자, 색, 위치 관계 같은 것을 배웁니다.
 
@@ -283,7 +283,7 @@ OpenVLA는 로봇 데이터로만 미세조정했습니다. 작은 로봇 팔 Wi
 
 OpenVLA의 바탕은 Prismatic-7B라는 VLM입니다. 세 부분으로 되어 있습니다.
 
-1. **사진 인코더 둘.** [CLIP](lesson:clip)처럼 사진과 글의 짝으로 배운 SigLIP과, 글 없이 사진만으로 배운 DINOv2입니다. 사진을 작은 조각(patch) 256개로 나누고, 조각마다 두 인코더의 출력을 이어 붙입니다.
+1. **사진 인코더 둘.** [CLIP](lesson:clip)처럼 사진과 글의 짝으로 배운 SigLIP과, 글 없이 사진만으로 배운 DINOv2입니다. 둘 다 [ViT](lesson:vit#robot)입니다. 사진을 작은 조각(patch) 256개로 나누고, 조각마다 두 인코더의 출력을 이어 붙입니다.
 2. **projector.** 이어 붙인 출력을 Llama 2의 토큰과 같은 크기의 숫자 묶음으로 바꾸는 작은 MLP입니다. 이렇게 사진 토큰 256개가 나옵니다.
 3. **Llama 2 7B.** 사진 토큰과 지시의 토큰을 읽고 행동 토큰을 씁니다.
 

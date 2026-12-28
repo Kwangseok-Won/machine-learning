@@ -4506,7 +4506,7 @@ window.MathJax = {
 <p>답은 9cm이고, 9cm인 시연은 하나도 없습니다. 서로 다른 style의 예측을 섞어 평균 문제가 다시 생겼습니다.</p>
 </div></details>
 <h3 id="act-tokens">정책에 들어가는 토큰</h3>
-<p>이제 정책의 속을 봅니다. ACT의 정책은 트랜스포머(transformer)입니다. 구조는 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#127-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%AC%EB%A8%B8-%EB%B8%94%EB%A1%9D-%EC%A1%B0%EB%A6%BD%ED%95%98%EA%B8%B0" target="_blank" rel="noopener">12.7절</a>의 인코더와 디코더를 씁니다. 사진과 관절 각도와 <span class="nw">\(z\)를</span> 토큰(token)으로 만들어 트랜스포머 인코더에 넣고, 트랜스포머 디코더가 그 결과를 읽어 \((100, 14)\) 덩어리를 냅니다. 이름이 겹치니 조심해야 합니다. 앞의 CVAE 인코더는 학습할 때만 쓰는 따로 있는 신경망이고, 트랜스포머 인코더는 정책의 앞부분입니다.</p>
+<p>이제 정책의 속을 봅니다. ACT의 정책은 <a href="../transformer/index.html#transformer">트랜스포머(transformer)</a>입니다. 구조는 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#127-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%AC%EB%A8%B8-%EB%B8%94%EB%A1%9D-%EC%A1%B0%EB%A6%BD%ED%95%98%EA%B8%B0" target="_blank" rel="noopener">12.7절</a>의 인코더와 디코더를 씁니다. 사진과 관절 각도와 <span class="nw">\(z\)를</span> 토큰(token)으로 만들어 트랜스포머 인코더에 넣고, 트랜스포머 디코더가 그 결과를 읽어 \((100, 14)\) 덩어리를 냅니다. 이름이 겹치니 조심해야 합니다. 앞의 CVAE 인코더는 학습할 때만 쓰는 따로 있는 신경망이고, 트랜스포머 인코더는 정책의 앞부분입니다.</p>
 <figure class="lf" id="act-fig-architecture" style="--w:600px"><div class="lf-scroll"><svg role="img" aria-label="ACT의 구조. 왼쪽은 학습할 때만 쓰는 CVAE 인코더로, 시연의 행동을 z로 줄입니다. 오른쪽은 정책입니다. 사진 토큰 300개와 관절 토큰, z 토큰이 트랜스포머 인코더에 들어가고, 고정 쿼리 100개를 받은 디코더가 (100, 14) 덩어리를 냅니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 470" width="600" height="470">
 <defs>
 <marker id="act-architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
@@ -4611,7 +4611,7 @@ window.MathJax = {
 <text x="340" y="300" fill="var(--lf-text2)" font-size="13" text-anchor="middle">사진의 숫자 921,600개 → 토큰 300개 × 512 = 153,600개</text>
 </svg></div>
 <figcaption>특징 맵의 칸 하나가 토큰 하나입니다.</figcaption></figure>
-<p>어텐션(attention)은 토큰의 순서를 모릅니다. 아무 표시 없이 300개를 넣으면 큐브가 왼쪽에 있는지 오른쪽에 있는지 알 수 없습니다. 그래서 토큰마다 자리를 알려 주는 숫자 512개를 더합니다. 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#126-%EC%88%9C%EC%84%9C-%EC%95%8C%EB%A0%A4-%EC%A3%BC%EA%B8%B0-%EC%9C%84%EC%B9%98-%EC%A0%95%EB%B3%B4" target="_blank" rel="noopener">12.6절</a>의 사인(sine)과 코사인(cosine)으로 만드는 위치 인코딩(positional encoding)입니다. 앞의 256개는 줄 번호를, 뒤의 256개는 칸 번호를 담습니다. 학습하지 않고 식으로 정합니다. 사진에서 물체의 상자를 찾는 트랜스포머 모델 DETR(2020)에서 가져온 방법입니다.</p>
+<p>어텐션(attention)은 <a href="../transformer/index.html#transformer-position">토큰의 순서를 모릅니다</a>. 아무 표시 없이 300개를 넣으면 큐브가 왼쪽에 있는지 오른쪽에 있는지 알 수 없습니다. 그래서 토큰마다 자리를 알려 주는 숫자 512개를 더합니다. 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#126-%EC%88%9C%EC%84%9C-%EC%95%8C%EB%A0%A4-%EC%A3%BC%EA%B8%B0-%EC%9C%84%EC%B9%98-%EC%A0%95%EB%B3%B4" target="_blank" rel="noopener">12.6절</a>의 사인(sine)과 코사인(cosine)으로 만드는 위치 인코딩(positional encoding)입니다. 앞의 256개는 줄 번호를, 뒤의 256개는 칸 번호를 담습니다. 학습하지 않고 식으로 정합니다. 사진에서 물체의 상자를 찾는 트랜스포머 모델 DETR(2020)에서 가져온 방법입니다.</p>
 <p>관절 각도 14개와 \(z\) 32개는 저마다 선형층(linear layer)을 지나 숫자 512개짜리 토큰 하나가 됩니다. 그래서 카메라가 1대인 시뮬레이터 과제에서 트랜스포머 인코더에 들어가는 토큰은 사진 300개, 관절 1개, \(z\) 1개로 302개입니다. 카메라가 4대인 실물 ALOHA는 <span class="nw">\(4 \times 300 + 2 = 1{,}202\)개입니다.</span> 토큰들은 인코더의 층 4개를 지나는 동안 셀프 어텐션(self-attention)으로 서로를 참고합니다. 여러 카메라의 장면과 관절 각도와 <span class="nw">\(z\)의</span> 정보가 여기서 합쳐집니다.</p>
 <details class="fold"><summary>심화: 위치 인코딩의 숫자와 파라미터 수</summary><div class="inner">
 <p>숫자 4개짜리 벡터로 줄이면, 줄 <span class="nw">\(r\)과</span> 칸 <span class="nw">\(c\)의</span> 자리를 나타내는 벡터는 <span class="nw">\([\sin r, \cos r, \sin c, \cos c]\)입니다.</span></p>
@@ -4636,7 +4636,7 @@ window.MathJax = {
 </div></details>
 <h3 id="act-decoder">디코더와 action head</h3>
 <p>트랜스포머 디코더의 입력은 쿼리(query) 벡터 100개입니다. <span class="nw">\(i\)번째</span> 쿼리가 <span class="nw">\(i\)번째</span> 걸음의 행동을 맡습니다. 입력 사진이 무엇이든 언제나 같은 100개를 넣으므로 <strong>고정 쿼리</strong>라고 부르겠습니다. 논문은 이 100개를 식으로 정한 위치 인코딩이라고 적었고, 공개 코드는 학습으로 정합니다.</p>
-<p>쿼리는 교차 어텐션(cross-attention)으로 인코더의 출력을 읽습니다. 교차 어텐션은 쿼리를 디코더 쪽에서, 키(key)와 값(value)을 인코더의 출력에서 만드는 어텐션입니다. 디코더를 나온 숫자 512개짜리 벡터 100개에 같은 선형층(512 → 14)을 하나씩 적용하면 \((100, 14)\) 덩어리가 됩니다.</p>
+<p>쿼리는 <a href="../transformer/index.html#transformer-encoder-decoder">교차 어텐션(cross-attention)</a>으로 인코더의 출력을 읽습니다. 교차 어텐션은 쿼리를 디코더 쪽에서, 키(key)와 값(value)을 인코더의 출력에서 만드는 어텐션입니다. 디코더를 나온 숫자 512개짜리 벡터 100개에 같은 선형층(512 → 14)을 하나씩 적용하면 \((100, 14)\) 덩어리가 됩니다.</p>
 <p>로봇 정책에서 입력의 요약을 행동으로 바꾸는 끝부분을 <a href="#behavior-cloning-head">action head</a>라고 합니다. ACT의 코드에서 이 이름이 붙은 것은 디코더 뒤의 마지막 선형층 하나입니다.</p>
 <figure class="lf" id="act-fig-decoder-head" style="--w:680px"><div class="lf-scroll"><svg role="img" aria-label="고정 쿼리 100개가 교차 어텐션으로 인코더 출력 302개를 읽어 100 × 512의 표가 되고, 마지막 선형층(512 → 14)인 action head가 (100, 14) 덩어리로 바꿉니다. 아래는 숫자를 정해 둔 1번째 쿼리의 계산입니다. 가중치 0.665, 0.090, 0.245로 값을 가중 평균해 (3.15, 2.80)이 되고, 선형층을 지나 4.0이 됩니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420">
 <defs><marker id="act-decoder-head-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2)"/></marker></defs>
