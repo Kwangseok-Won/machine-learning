@@ -388,6 +388,18 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 도구: `render.py`의 상자에 「교재에서」를 더했습니다.
 - 남은 것: `nn-guide`의 표와 「배우기 전에」는 지금 있는 강의까지만 적었습니다. 마지막 강의를 쓰는 쪽이 줄을 더하고 `check/nn-guide.py`의 표도 늘립니다. 움직이는 그림은 아직 없습니다(XOR를 두 층으로 배우는 그림이 후보입니다).
 
+## 19장의 마지막 강의 groot와 머리글 (2026-12-28)
+
+- 글 `lessons/groot.md`(제목은 "휴머노이드를 위한 모델 GR00T N1"), 그림 12개, 기록과 스크립트 `check/groot.*`가 있습니다. 그림은 `check/groot-figures.py`가 그립니다(펜은 `check/pi0-figures.py`의 것). SVG를 직접 고치지 않습니다. 페이지에서 pi0 다음, 곧 마지막에 섭니다.
+- 기록은 맞음 52, 고침 17, 뺌 4입니다. PC에서 찾은 고칠 곳 16군데를 모두 다시 확인했습니다. E15는 이름의 시작(Stanovich와 West)을 열어 보지 않아 사람 이름을 빼는 것으로 대신했습니다.
+- PC의 목록에 없던 것: N1.7은 지난 사진도 함께 받지만 덩어리는 지금 걸음에서 시작합니다. 그래서 "앞의 8개"가 맞습니다. 덩어리 하나를 만드는 시간은 지금 판인 N1.7의 표로 바꿨습니다. 특별 단원의 교안(makeup 28쪽, 31쪽)에 GR00T의 이름이 나옵니다.
+- 날짜가 있는 말: 공개된 판과 라이선스와 GR00T 2의 상태는 2026-12-28에 본 것입니다. GR00T 2의 코드가 나오면 `groot#versions`의 표, `groot#use`, `groot#2`를 고칩니다.
+- 뒤에서 이을 수 있는 자리: `groot#`의 pyramid, two-systems, middle-layer, pixel-shuffle, cross-attention, embodiment, flow, execution, timing, no-action, latent-action, idm, made-data, neural-trajectory, dexmimicgen, training, results, forgetting, versions, use, 2입니다.
+- 정한 말: 휴머노이드, 확산 트랜스포머를 씁니다. data pyramid, latent action, codebook, inverse dynamics model(IDM), pseudo-action, neural trajectory, adaptive layer norm, pixel shuffle, world action model은 영어로 둡니다. 잠재 벡터(latent vector)와 나누려고 latent action을 옮기지 않았습니다.
+- 머리글(`pages/ch19.md`): 앞의 세 문단은 그대로 두고, 뒤의 다섯 절이 주는 것, 읽는 순서와 시간, 수업 전과 뒤에 읽을 것, 어디서 온 글인지를 더했습니다.
+- 페이지 전체를 한 번 읽고 고친 곳: `rt1`에서 18장을 가리키는 "앞에서"를 "18장에서"로, `pi0`의 "다음 강의"를 "다음 절"로 바꿨습니다. 교안 62쪽의 "제어 주기마다"는 세 절에 이미 있어 `groot`에서는 다시 옮기지 않았습니다.
+- 하지 않은 것: 모델을 돌려 보지 않았습니다. 움직이는 그림은 넣지 않았습니다. 글을 쓰지 않은 쪽의 확인 단계는 아직입니다.
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.

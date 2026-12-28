@@ -21,3 +21,16 @@ For the merge with clip: SigLIP, DINOv2, patch and semantic stand in the front m
 - Not touched: links.json, sources.json, sources.md, README.md, code, rt1.md, vla-tokens.md.
 
 For the merge with clip: pi0 links `lesson:clip` once (section action-expert); SigLIP and PaliGemma stand in capitals and have no row.
+
+# Changes to shared files of the kit (page ch19), stage groot (2026-12-28), all under wt-19b SP/roadmap
+
+- `terms.tsv`: a heading `# GR00T N1` and twelve rows at the very end: humanoid (휴머노이드), diffusion transformer (확산 트랜스포머), adaptive layer norm, pixel shuffle, data pyramid, latent action, codebook, VQ-VAE, inverse dynamics model, pseudo-action, neural trajectory, world action model. No other row touched. If the page nn adds rows for VQ-VAE, codebook or diffusion transformer too, keep one of each.
+- `converted.json`: 15 entries of `convert.py` (lessons/groot.md, figures/groot/*.svg). Those SVG files are gone: check/groot-figures.py draws twelve others.
+- `pages/ch19.md`: `lessons: ch19-sessions, clip, rt1, vla-tokens, pi0, groot`, `written: 2026-12-28`, and the head: its three paragraphs unchanged, the rest new.
+- `README.md`: line 10 (list of adapted lessons: ch19 has five), line 15 (only ch16 is wholly our own text), and the ch19 row of the table of deck links (learn4 66, makeup 1).
+- `STATE.md`: one section "19장의 마지막 강의 groot와 머리글 (2026-12-28)" before "남은 것". The rest is unchanged, also the list "남은 것", which still names ch19 as being written.
+- `lessons/rt1.md`: one word ("앞에서" is now "18장에서", section film). `lessons/pi0.md`: one link text ("다음 강의" is now "다음 절", and it leads to groot#two-systems).
+- `out/`: every page rebuilt; only ch19.html changed. Rebuild all after the merge.
+- New files: `lessons/groot.md`, `figures/groot/` (12), `check/groot.md`, `check/groot.py`, `check/groot-figures.py` (it imports the pen of check/pi0-figures.py).
+- Not touched: links.json, sources.json, sources.md, code, ch19-sessions.md, clip.md, vla-tokens.md.
+- For the site: ch19 now links one page of the deck makeup.
