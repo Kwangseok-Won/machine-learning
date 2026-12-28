@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T20:35Z
+- last update (UTC): 2026-12-28T20:41Z
 - now: the page of chapter 19 is written (six parts) and an agent that wrote none of it checks the whole page; the page nn has linear-regression and perceptron, autograd and pytorch-mlp are being adapted, then cnn and resnet, its check. Both pages and ch17, ch18, ch20 go to the sites together, because links between them changed. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
