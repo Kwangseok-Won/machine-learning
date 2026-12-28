@@ -18,7 +18,7 @@ What a lesson file may hold. Every other line is a paragraph; a paragraph, an it
     > **오해** ... and > **사실** ...              a misreading and what is true, one box
     > **수업에서** ...                             what the class material has to say to it
     > **교재에서** ...                             what volume 2 of the textbook does with the same thing
-    ```python | caption ... ```                    a few lines of code written here; also bash and json. The caption may be
+    ```python | caption ... ```                    a few lines of code written here; also bash, json, xml and yaml. The caption may be
                                                    left out
     @code en/<folder>/<file>.py#<words> | caption  a verified code file, or the one statement in it that starts with
                                                    these words; #<words> .. <words> goes from one statement to another
@@ -54,7 +54,7 @@ FIGURE = re.compile(r'!\[(.*)\]\((figures/[\w./-]+\.svg) "(.*)"\)')
 NUMBER = re.compile(r"[+−-]?\d[\d,]*(?:\.\d+)?%?")  # noqa: RUF001
 QUESTION = re.compile(r"\*\*(?:확인 문제|문제 \d+)\.\*\* ")
 BOXES = {"오해": "only", "사실": "only", "수업에서": "slide", "교재에서": "slide", "주의": "warn"}
-FENCES = {"python": "Python", "bash": "터미널", "json": "JSON"}
+FENCES = {"python": "Python", "bash": "터미널", "json": "JSON", "xml": "XML", "yaml": "YAML"}
 CODE_ROOTS = {"en": HERE.parent / "robotics" / "en", "code": HERE / "code"}
 DIRECTIVE = re.compile(r"@(?:(code|output) ((?:en|code)/[\w./-]+\.(?:py|txt))(?:#(.+?))?|(widget)) \| (.+)")
 REWRITE = re.compile(r"# English rewrite of (\S+)\n")

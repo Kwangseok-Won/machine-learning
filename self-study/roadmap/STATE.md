@@ -586,10 +586,11 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 넣음 (판 62) |
 | 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `generative-guide`와 함께). 넣음 (판 64) |
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
-| `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 페이지에 넣고 확인 끝(2026-12-28). 사이트에는 아직 |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | 하는 중(2026-12-29). 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
-사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
+사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
 ## 2장 페이지의 「더 알아보기」: vectors-matrices와 transforms (2026-12-28)
 
@@ -597,8 +598,17 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 기호는 2장 페이지의 `T_A_B`를 따릅니다. 쿼터니언은 [w, x, y, z]입니다.
 - 강의의 그림 `gimbal-lock`이 틀렸습니다. 피치 90°에서 롤과 요가 같은 방향으로 돈다고 그렸는데 반대입니다. 화살표와 글을 고쳤습니다.
 - 2장 페이지에는 색의 이름(`--ink-2` 따위)이 없습니다. `build.py`의 `BORROWED`가 사이트 막대의 색에서 빌려 옵니다. 더한 강의끼리의 링크도 이때부터 됩니다.
-- 2장 페이지의 머리에 있는 차시 목록은 손으로 쓴 것이라 새 절이 나오지 않습니다. 사이트를 맡은 세션이 정할 일입니다.
+- 2장 페이지의 머리에 있는 차시 목록은 손으로 쓴 것입니다. 새 절로 가는 링크를 2026-12-29에 더했습니다(`../robotics/intro/ch2.html`).
 - 넣은 것: 목표까지 가는 벡터, 경사로의 내적, 행렬과 벡터의 곱을 열로 읽기, 행렬끼리의 곱, 역행렬과 표식 두 개의 보정. 회전 행렬의 유도, 점을 돌리기와 좌표계 바꾸기, 3×3 동차 변환의 숫자 예, 오른쪽 곱과 왼쪽 곱, 역변환, 세 축의 회전과 광학 좌표, 짐벌 락의 까닭, 회전축 찾기, 쿼터니언의 곱, slerp, odom과 map.
 - 뺀 것과 그 자리: 벡터의 정의와 내적의 기하(`linalg` 1, 6절), 행렬식(`detgrad` 1절), 코사인 유사도(`ch19`의 clip), 픽셀 행렬(`ch9` 6차시), 쭉 편 팔의 야코비안(`day2` 3.7절), 손목 카메라(`ch6` 27차시), 호와 twist(`ch11` 11.2절), 로드리게스 공식(`day2` 3.3절).
 - 확인 끝(2026-12-28, 글을 쓰지 않은 쪽). 무엇을 다시 보고 무엇이 바뀌었는지는 두 확인 기록의 마지막 절에 있습니다. 교안 basics1 50쪽과 원고 2.4절의 "하늘을 정면으로 보면(피치 90도)"은 수업 코드의 약속과 부호가 반대입니다. 글에 상자로 적었습니다.
-- 남은 것: 사이트에 넣기(`../site/pages.json`의 `source`), ROS 2와 tf2는 돌려 보지 않았습니다. `out/ch2.html`을 사이트 막대 없이 어두운 테마로 열면 코드의 글자가 흐립니다. 색을 막대에서 빌려 오기 때문이고, 사이트에 들어간 모습에서는 맞습니다. 그래서 `check/look.js`는 `wrap_page`를 거친 사본으로 돌립니다.
+- 남은 것: ROS 2와 tf2는 돌려 보지 않았습니다. `out/ch2.html`을 사이트 막대 없이 어두운 테마로 열면 코드의 글자가 흐립니다. 색을 막대에서 빌려 오기 때문이고, 사이트에 들어간 모습에서는 맞습니다. 그래서 `check/look.js`는 `wrap_page`를 거친 사본으로 돌립니다.
+
+## 7장의 더 알아보기: ros2-control (2026-12-29)
+
+- `more/ch7.md`가 7장 페이지(`robotics/ch7/page/hardware.html`)의 용어집 앞에 강의 `ros2-control`을 넣습니다. 강의는 Jazzy를 설명하고 수업은 Lyrical을 쓰므로, 기본값과 뜻을 Lyrical에 풀린 판(ros2_control 6.14.0, ros2_controllers 6.11.1)의 코드에서 다시 확인했습니다. 기록은 `check/ros2-control.md`입니다.
+- 강의에 없는 것을 더했습니다: STS3215용 드라이버 `feetech_ros2_driver`(커밋 f329033)가 토크를 켜고 끄는 때, 실제 팔을 켜기 전의 순서, 허용 오차를 보여 주는 코드 `code/ros2-control/tolerances.py`.
+- 뺀 것: 그림 `rc-gz-gain`과 `rc-moveit-seq`, UR과 Franka에만 있는 이야기, gz_ros2_control의 이득.
+- 글을 쓰지 않은 쪽이 확인했습니다. 더한 것: 관절이 이미 한계 밖이면 제어기가 바로 꺼지는 일, 드라이버가 켤 때의 읽기 실패를 알아채지 못하는 일, 다시 active로 올려도 토크가 돌아오지 않는 일, 켜고 끄는 명령. 고친 것은 `check/ros2-control.md`의 2절에 있습니다.
+- 뺀 것이 있는 자리: 감속비는 7장 25차시(7.11), 1차 지연은 24차시(7.7), 길에 시각을 매기는 일은 13장 19차시, 계획 쪽의 MoveIt은 15장 `classical-pick`입니다.
+- 다시 볼 때: ros2_controllers의 다음 판이 Lyrical에 풀리면 `stopped_velocity_tolerance`의 결함(#2849) 문장과 판 번호를 고칩니다. 드라이버의 판도 함께 봅니다. ROS 2와 실제 팔에서 돌린 것은 없습니다.
