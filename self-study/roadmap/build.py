@@ -276,7 +276,8 @@ def lesson_fragment(lesson_id: str, page: str, parts: list[str] | None = None, l
     lesson = Lesson.read(HERE / "lessons" / f"{lesson_id}.md")
     renderer = Renderer(lesson, Links(page, placed_lessons() | {lesson_id: page}))
     section = renderer.section(parts, level, number)
-    found = copy_problems(visible(section)) + page_problems(section)
+    siblings = tuple(f"a link to #{other}" for other, key in placed_lessons().items() if key == page and other != lesson_id)
+    found = copy_problems(visible(section)) + [p for p in page_problems(section) if not p.startswith(siblings)]    # more_html looks those up on the whole page
     found = (lesson_problems(lesson, Terms.load(lesson.changes), renderer.figures, renderer.widgets) if parts is None else source_problems(lesson)) + found
     if found:
         raise BuildError("\n".join(found))
@@ -287,6 +288,16 @@ def fragment_css(widgets: list[str] = ()) -> str:
     """The style of a lesson on a page that brings the colours of our chapter pages; `widgets` names the lessons whose
     interactive figure stands on that page."""
     return (HERE / "page" / "lesson.css").read_text(encoding="utf-8").strip() + "\n" + figures.palette_css(":is(.lf,.wg,.snip)") + widget_css(widgets)
+
+
+# The two pages in robotics/intro/ bring none of the colour names that lesson.css uses. They take the site bar's
+# (--snav-...), which follow the theme and the palette; the two thin colours let the ground through.
+BORROWED = (":root{--sheet:var(--snav-bg,#FFFFFF);--paper:var(--snav-soft,#EEF2F4);--ink:var(--snav-ink,#14202A);--ink-2:var(--snav-muted,#4B5A66);"
+            "--rule:var(--snav-rule,#C9D3D9);--accent:var(--snav-accent,#0F6B8C);--accent-soft:var(--snav-accent-soft,#DCEEF4);--code-bg:var(--snav-soft,#F2F5F7);"
+            "--note-soft:rgba(240,180,41,.18);--note-ink:var(--ink);--bad-soft:rgba(229,72,77,.16);--bad:var(--ink);"
+            '--mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}\n'
+            ".rm .num{margin-right:10px;color:var(--accent)}.rm .tbl :is(th,td){padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:normal}"
+            ".rm .terms .en{margin-left:8px;color:var(--ink-2);font-size:.86em}\n")
 
 
 def used_terms(texts: list[tuple[str, Terms]]) -> list:
@@ -444,9 +455,10 @@ def more_html(path: Path) -> tuple[str, str]:
     added = "\n".join([f'<section class="chapter rm">\n<h2 id="more" data-short="더 알아보기">더 알아보기</h2>\n{intro}\n</section>',
                        *(lesson_fragment(i, meta["key"], parts, number=f"더 {n}") for n, (i, parts) in enumerate(lessons, 1)),
                        f'<section class="chapter rm">\n<details class="fold"><summary>더 알아보기에 나온 말 {terms.count("<dt>")}개</summary><div class="inner">\n{terms}\n</div></details>\n</section>\n'])
+    added = added.replace(f'href="../{meta["key"]}/index.html#', 'href="#')             # page:<key>#... on <key> itself: checked below with the other addresses
     found = term_problems(path.name, lines, first, table, set()) + copy_problems(visible(added))
     page = base[:places[0]] + added + base[places[0]:]
-    style, script = f"<style>\n{fragment_css(widgets)}\n</style>\n", f"<script>\n{lesson_script()}\nlessonTools.start();\n</script>\n"
+    style, script = f"<style>\n{'' if '--ink-2:' in base else BORROWED}{fragment_css(widgets)}\n</style>\n", f"<script>\n{lesson_script()}\nlessonTools.start();\n</script>\n"
     whole = page.lstrip()[:9].lower() == "<!doctype"                    # the others start with their <title>, and <body> stands only in their MJCF code
     top = page.index("</head>" if whole else "<main")
     page = page[:top] + style + page[top:]

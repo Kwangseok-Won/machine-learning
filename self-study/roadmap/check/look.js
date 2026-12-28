@@ -159,6 +159,7 @@ const inPage = {
     await save(`${name}-top`, { x: 0, y: 0, width, height });
 
     // the contents list: closed on a phone, the parts of the first lesson, and a click that leads to its part
+    if (await run(`!!document.getElementById('toc-details')`)) {            // a base page without a contents list (chapters 1 and 2) has none to check
     const toc = await run(`(() => { const d = document.getElementById('toc-details'); return { open: d.open, marked: document.querySelectorAll('#toc-list a.on').length, lessons: document.querySelectorAll('#toc-list > li').length, parts: [...document.querySelectorAll('#toc-list ol a')].map((a) => a.hash) }; })()`);
     check(`${name}: contents list ${phone ? 'closed' : 'open'}, with parts, one place marked`, toc.open !== phone && toc.lessons >= 2 && toc.parts.length >= 3 && toc.marked >= 1 && toc.marked <= 2, toc);
     const target = toc.parts[Math.floor(toc.parts.length / 2)];
@@ -167,6 +168,7 @@ const inPage = {
     await sleep(500);
     const landed = await run(`(() => { const h = document.querySelector('${target}'); return { top: h.getBoundingClientRect().top, on: [...document.querySelectorAll('#toc-list a[aria-current]')].map((a) => a.hash), marked: document.querySelectorAll('#toc-list a.on').length, open: document.getElementById('toc-details').open }; })()`);
     check(`${name}: a click in the contents list leads to its part`, landed.top >= 0 && landed.top < 140 && landed.on[0] === target && landed.marked === 2 && landed.open !== phone, { target, ...landed });
+    }
 
     const folds = await call('openFolds');
     await sleep(500);
@@ -187,7 +189,7 @@ const inPage = {
     console.log(`${name}: ${formulas.set} formulas, ${figures.count} figures, ${folds} folds, ${total} px high`);
     if (withShots) {
       await run('window.scrollTo(0, 0)');
-      await run(`document.querySelector('nav.toc').style.position = 'static'`);
+      await run(`document.querySelector('nav.toc')?.style.setProperty('position', 'static')`);
       const slice = phone ? 1700 : 1500;
       for (let y = 0, n = 1; y < total; y += slice, n++) await save(`${name}-${String(n).padStart(2, '0')}`, { x: 0, y, width, height: Math.min(slice, total - y) });
     }
