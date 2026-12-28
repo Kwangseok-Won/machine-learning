@@ -18,7 +18,7 @@ Page = SP/robotics/intro/ch2.html. Its class deck = basics1 p.42-68, manuscript 
 | index and sigma notation | midterm/notebooks; linalg | out | not needed for the chapter |
 | shape and transpose | roadmap pytorch-mlp (shapes of batches); page uses R^T without saying what T is | in, shortened, inside the product part | R^T is used by the page |
 | linear equations, inverse, calibration with two markers | page: R^-1 = R^T; linalg #s5 one sentence; linear-regression lesson (more equations than unknowns) | in, shortened | inverse as "undo" and why two equal measurements give nothing; ch7 (servo calibration), ch9 (camera) come next |
-| 2x2 inverse formula | nowhere on robot pages (detgrad has the determinant) | in, one line in the calibration part | needed to read A^-1 |
+| 2x2 inverse formula | nowhere on robot pages (detgrad has the determinant) | out (check stage: the writer left it out in the end) | the part solves the two equations by subtracting; no other part of the chapter uses the formula |
 | singular matrix, determinant, area | detgrad #s1, rank #s8-5 | out, link | explained better and with widgets |
 | two close markers | symbols #s4 (condition number in words) | in | small-number example of ill conditioning, also for hand-eye calibration (ch9) |
 | straight arm, Jacobian | day2 #s37 with widget, linalg #s12 | out, link | explained better there |

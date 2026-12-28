@@ -1,0 +1,2226 @@
+diff --git a/self-study/roadmap/STATE.md b/self-study/roadmap/STATE.md
+index af65512..1b5850c 100644
+--- a/self-study/roadmap/STATE.md
++++ b/self-study/roadmap/STATE.md
+@@ -586,6 +586,19 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
+ | 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 넣음 (판 62) |
+ | 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `generative-guide`와 함께). 넣음 (판 64) |
+ | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
++| `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 페이지에 넣고 확인 끝(2026-12-28). 사이트에는 아직 |
+ | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | 하는 중(2026-12-29). 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+ 
+ 사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
++
++## 2장 페이지의 「더 알아보기」: vectors-matrices와 transforms (2026-12-28)
++
++- `more/ch2.md`가 두 강의를 2장 페이지(`robotics/intro/ch2.html`)의 끝에 넣습니다. 그 페이지에는 용어집이 없어서 `</main>` 바로 앞에 들어갑니다. 어느 부분을 넣고 뺐는지는 두 확인 기록의 3절에 있습니다.
++- 기호는 2장 페이지의 `T_A_B`를 따릅니다. 쿼터니언은 [w, x, y, z]입니다.
++- 강의의 그림 `gimbal-lock`이 틀렸습니다. 피치 90°에서 롤과 요가 같은 방향으로 돈다고 그렸는데 반대입니다. 화살표와 글을 고쳤습니다.
++- 2장 페이지에는 색의 이름(`--ink-2` 따위)이 없습니다. `build.py`의 `BORROWED`가 사이트 막대의 색에서 빌려 옵니다. 더한 강의끼리의 링크도 이때부터 됩니다.
++- 2장 페이지의 머리에 있는 차시 목록은 손으로 쓴 것이라 새 절이 나오지 않습니다. 사이트를 맡은 세션이 정할 일입니다.
++- 넣은 것: 목표까지 가는 벡터, 경사로의 내적, 행렬과 벡터의 곱을 열로 읽기, 행렬끼리의 곱, 역행렬과 표식 두 개의 보정. 회전 행렬의 유도, 점을 돌리기와 좌표계 바꾸기, 3×3 동차 변환의 숫자 예, 오른쪽 곱과 왼쪽 곱, 역변환, 세 축의 회전과 광학 좌표, 짐벌 락의 까닭, 회전축 찾기, 쿼터니언의 곱, slerp, odom과 map.
++- 뺀 것과 그 자리: 벡터의 정의와 내적의 기하(`linalg` 1, 6절), 행렬식(`detgrad` 1절), 코사인 유사도(`ch19`의 clip), 픽셀 행렬(`ch9` 6차시), 쭉 편 팔의 야코비안(`day2` 3.7절), 손목 카메라(`ch6` 27차시), 호와 twist(`ch11` 11.2절), 로드리게스 공식(`day2` 3.3절).
++- 확인 끝(2026-12-28, 글을 쓰지 않은 쪽). 무엇을 다시 보고 무엇이 바뀌었는지는 두 확인 기록의 마지막 절에 있습니다. 교안 basics1 50쪽과 원고 2.4절의 "하늘을 정면으로 보면(피치 90도)"은 수업 코드의 약속과 부호가 반대입니다. 글에 상자로 적었습니다.
++- 남은 것: 사이트에 넣기(`../site/pages.json`의 `source`), ROS 2와 tf2는 돌려 보지 않았습니다. `out/ch2.html`을 사이트 막대 없이 어두운 테마로 열면 코드의 글자가 흐립니다. 색을 막대에서 빌려 오기 때문이고, 사이트에 들어간 모습에서는 맞습니다. 그래서 `check/look.js`는 `wrap_page`를 거친 사본으로 돌립니다.
+diff --git a/self-study/roadmap/build.py b/self-study/roadmap/build.py
+index 8404edc..5a6459d 100644
+--- a/self-study/roadmap/build.py
++++ b/self-study/roadmap/build.py
+@@ -276,7 +276,8 @@ def lesson_fragment(lesson_id: str, page: str, parts: list[str] | None = None, l
+     lesson = Lesson.read(HERE / "lessons" / f"{lesson_id}.md")
+     renderer = Renderer(lesson, Links(page, placed_lessons() | {lesson_id: page}))
+     section = renderer.section(parts, level, number)
+-    found = copy_problems(visible(section)) + page_problems(section)
++    siblings = tuple(f"a link to #{other}" for other, key in placed_lessons().items() if key == page and other != lesson_id)
++    found = copy_problems(visible(section)) + [p for p in page_problems(section) if not p.startswith(siblings)]    # more_html looks those up on the whole page
+     found = (lesson_problems(lesson, Terms.load(lesson.changes), renderer.figures, renderer.widgets) if parts is None else source_problems(lesson)) + found
+     if found:
+         raise BuildError("\n".join(found))
+@@ -289,6 +290,16 @@ def fragment_css(widgets: list[str] = ()) -> str:
+     return (HERE / "page" / "lesson.css").read_text(encoding="utf-8").strip() + "\n" + figures.palette_css(":is(.lf,.wg,.snip)") + widget_css(widgets)
+ 
+ 
++# The two pages in robotics/intro/ bring none of the colour names that lesson.css uses. They take the site bar's
++# (--snav-...), which follow the theme and the palette; the two thin colours let the ground through.
++BORROWED = (":root{--sheet:var(--snav-bg,#FFFFFF);--paper:var(--snav-soft,#EEF2F4);--ink:var(--snav-ink,#14202A);--ink-2:var(--snav-muted,#4B5A66);"
++            "--rule:var(--snav-rule,#C9D3D9);--accent:var(--snav-accent,#0F6B8C);--accent-soft:var(--snav-accent-soft,#DCEEF4);--code-bg:var(--snav-soft,#F2F5F7);"
++            "--note-soft:rgba(240,180,41,.18);--note-ink:var(--ink);--bad-soft:rgba(229,72,77,.16);--bad:var(--ink);"
++            '--mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}\n'
++            ".rm .num{margin-right:10px;color:var(--accent)}.rm .tbl :is(th,td){padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:normal}"
++            ".rm .terms .en{margin-left:8px;color:var(--ink-2);font-size:.86em}\n")
++
++
+ def used_terms(texts: list[tuple[str, Terms]]) -> list:
+     """The terms of the texts that get a line in the glossary: Korean words by the Korean alphabet, then English ones."""
+     found = {t.en: t for text, table in texts for t in table.used(text) if not t.plain}
+@@ -444,9 +455,10 @@ def more_html(path: Path) -> tuple[str, str]:
+     added = "\n".join([f'<section class="chapter rm">\n<h2 id="more" data-short="더 알아보기">더 알아보기</h2>\n{intro}\n</section>',
+                        *(lesson_fragment(i, meta["key"], parts, number=f"더 {n}") for n, (i, parts) in enumerate(lessons, 1)),
+                        f'<section class="chapter rm">\n<details class="fold"><summary>더 알아보기에 나온 말 {terms.count("<dt>")}개</summary><div class="inner">\n{terms}\n</div></details>\n</section>\n'])
++    added = added.replace(f'href="../{meta["key"]}/index.html#', 'href="#')             # page:<key>#... on <key> itself: checked below with the other addresses
+     found = term_problems(path.name, lines, first, table, set()) + copy_problems(visible(added))
+     page = base[:places[0]] + added + base[places[0]:]
+-    style, script = f"<style>\n{fragment_css(widgets)}\n</style>\n", f"<script>\n{lesson_script()}\nlessonTools.start();\n</script>\n"
++    style, script = f"<style>\n{'' if '--ink-2:' in base else BORROWED}{fragment_css(widgets)}\n</style>\n", f"<script>\n{lesson_script()}\nlessonTools.start();\n</script>\n"
+     whole = page.lstrip()[:9].lower() == "<!doctype"                    # the others start with their <title>, and <body> stands only in their MJCF code
+     top = page.index("</head>" if whole else "<main")
+     page = page[:top] + style + page[top:]
+diff --git a/self-study/roadmap/check/look.js b/self-study/roadmap/check/look.js
+index 28a5df0..085a81a 100644
+--- a/self-study/roadmap/check/look.js
++++ b/self-study/roadmap/check/look.js
+@@ -159,6 +159,7 @@ const inPage = {
+     await save(`${name}-top`, { x: 0, y: 0, width, height });
+ 
+     // the contents list: closed on a phone, the parts of the first lesson, and a click that leads to its part
++    if (await run(`!!document.getElementById('toc-details')`)) {            // a base page without a contents list (chapters 1 and 2) has none to check
+     const toc = await run(`(() => { const d = document.getElementById('toc-details'); return { open: d.open, marked: document.querySelectorAll('#toc-list a.on').length, lessons: document.querySelectorAll('#toc-list > li').length, parts: [...document.querySelectorAll('#toc-list ol a')].map((a) => a.hash) }; })()`);
+     check(`${name}: contents list ${phone ? 'closed' : 'open'}, with parts, one place marked`, toc.open !== phone && toc.lessons >= 2 && toc.parts.length >= 3 && toc.marked >= 1 && toc.marked <= 2, toc);
+     const target = toc.parts[Math.floor(toc.parts.length / 2)];
+@@ -167,6 +168,7 @@ const inPage = {
+     await sleep(500);
+     const landed = await run(`(() => { const h = document.querySelector('${target}'); return { top: h.getBoundingClientRect().top, on: [...document.querySelectorAll('#toc-list a[aria-current]')].map((a) => a.hash), marked: document.querySelectorAll('#toc-list a.on').length, open: document.getElementById('toc-details').open }; })()`);
+     check(`${name}: a click in the contents list leads to its part`, landed.top >= 0 && landed.top < 140 && landed.on[0] === target && landed.marked === 2 && landed.open !== phone, { target, ...landed });
++    }
+ 
+     const folds = await call('openFolds');
+     await sleep(500);
+@@ -187,7 +189,7 @@ const inPage = {
+     console.log(`${name}: ${formulas.set} formulas, ${figures.count} figures, ${folds} folds, ${total} px high`);
+     if (withShots) {
+       await run('window.scrollTo(0, 0)');
+-      await run(`document.querySelector('nav.toc').style.position = 'static'`);
++      await run(`document.querySelector('nav.toc')?.style.setProperty('position', 'static')`);
+       const slice = phone ? 1700 : 1500;
+       for (let y = 0, n = 1; y < total; y += slice, n++) await save(`${name}-${String(n).padStart(2, '0')}`, { x: 0, y, width, height: Math.min(slice, total - y) });
+     }
+diff --git a/self-study/roadmap/check/transforms.md b/self-study/roadmap/check/transforms.md
+new file mode 100644
+index 0000000..3ca1798
+--- /dev/null
++++ b/self-study/roadmap/check/transforms.md
+@@ -0,0 +1,121 @@
++# transforms 확인 기록
++
++2026-12-28에 썼습니다. Robotics Roadmap의 강의 `transforms`(커밋 `5dc3c08`)에서 2장 페이지의 「더 알아보기」에 넣은 부분의 말을 하나씩 근거에 대어 본 기록입니다. 옮긴 글은 `lessons/transforms.md`이고, 계산은 `check/transforms.py`가 다시 합니다. 넣지 않은 부분은 3절에 있습니다.
++
++판정: 맞음 37, 고침 8, 뺌 5, 확인 못 함 0
++
++- 맞음: 계산이나 근거와 같습니다. 조건을 붙였으면 괄호에 적었습니다.
++- 고침: 근거와 다르거나, 조건이 빠졌거나, 이 페이지의 약속과 달라서 고쳐 썼습니다.
++- 뺌: 사이트의 다른 페이지에 있거나 이 페이지에 필요 없습니다.
++
++읽은 판은 5절에 있습니다. ROS 2와 tf2는 돌려 보지 않았고 소스와 약속 문서를 읽었습니다.
++
++## 1. 강의의 말과 판정
++
++| 번호 | 강의의 말 | 근거와 자리 | 판정 | 옮긴 글에서 |
++| --- | --- | --- | --- | --- |
++| 1 | frame a에서 잰 점은 p_a, a에서 본 b는 T_ab이고 b의 좌표를 a로 바꾼다 | 2장 페이지의 `T_A_B`, 교안 basics1 60쪽, `day2`와 `ch6`의 약속과 같음 | 맞음 (이름을 본문의 `T_a_b`에 이음) | `뜻은 같습니다` |
++| 2 | 단위원의 30° 자리는 (0.866, 0.5)이고 가로가 cos, 세로가 sin이다 | 계산(그림의 일곱 각도 모두) | 맞음 | `(0.866, 0.5)` |
++| 3 | R(θ)의 두 열은 (cos θ, sin θ)와 (-sin θ, cos θ)이다 | 계산(37°를 복소수의 곱과 견줌), 교안 45쪽의 코드 | 맞음 | `두 도착점을 열로 세우면` |
++| 4 | R(-θ)는 전치와 같다 | 계산 | 맞음 (본문의 R(-θ)와 이음) | `행과 열을 맞바꾼` |
++| 5 | 90°는 1.5708rad, 30°는 0.5236rad이다 | 계산 | 맞음 | `0.5236rad` |
++| 6 | (2, 1)을 90° 돌리면 (-1, 2)이고, 돌아간 좌표계의 값을 읽는 것과 같은 계산이다 | 계산 | 맞음 | `점은 그대로이고 재는 기준이 바뀝니다` |
++| 7 | b가 (3, 1)에서 90° 돌아 있으면 (2, 1)은 (2, 3)이다 | 계산 두 가지(식으로, b의 축을 따라 걸어서) | 맞음 | `(2, 3)` |
++| 8 | 먼저 더하고 돌리면 (-2, 5)로 틀린다 | 계산 | 맞음 | `(-2, 5)` |
++| 9 | 3×3 행렬에 (2, 1, 1)을 곱하면 (2, 3, 1)이다 | 계산 | 맞음 (화살표에 0을 붙이는 말은 본문과 이음) | `셋째 열을 한 번 더하라는 표시` |
++| 10 | 오른쪽에 곱하면 (3, 3), 왼쪽에 곱하면 (5, 1)이다 | 계산 | 맞음 | `로봇의 앞으로 2` `월드의 x축 쪽으로 2` |
++| 11 | 왼쪽 곱은 "동쪽으로 2m"이다 | 월드의 x축이 동쪽이라는 말이 앞에 없음. x축 쪽으로 고침 | 고침 | `월드의 x축 쪽으로 2` |
++| 12 | y 방향으로 1을 오른쪽에 곱하면 (2, 1)이다 | 계산 | 맞음 | `로봇의 y축은 왼쪽입니다` |
++| 13 | 로봇 자신의 좌표계에서 잰 움직임은 오른쪽에 곱한다 | 계산, 교안 63쪽의 코드(증분 쿼터니언을 오른쪽에 곱함), `ch11`의 compose_pose | 맞음 | `쿼터니언(quaternion)의 오른쪽에` |
++| 14 | 역변환의 이동 칸은 -Rᵀp이고 예에서는 (-1, 3)이다 | 계산(곱하면 단위 행렬), 교안 60쪽, `ch6` 27차시의 유도 | 맞음 (본문의 컵을 예로 더함) | `(-1, 3)` |
++| 15 | -p를 그대로 넣으면 (0, -3)이 된다 | 계산 | 맞음 | `(0, -3)` |
++| 16 | tf2도 역변환이 필요하면 -p를 회전의 역으로 돌린다 | geometry2 lyrical `buffer_core.cpp` 566~586행 | 맞음 (함수의 이름은 적지 않음) | `필요한 변환을 뒤집고 이어 곱해` |
++| 17 | Rx, Ry, Rz의 식과 90°에서 축이 가는 곳 | 계산(로드리게스 공식과 견줌), 교안 47쪽 | 맞음 | `돌리는 축의 값은 그대로이고` |
++| 18 | 오른손 네 손가락을 x에서 y로 감으면 엄지가 z다 | 외적으로 계산, 교안 44쪽. + 회전의 방향으로 바꿔 적음 | 맞음 | `감아쥔 네 손가락이 도는 방향` |
++| 19 | camera_link는 앞, 왼쪽, 위이고 optical frame은 오른쪽, 아래, 앞이다 | REP 103의 Axis Orientation과 Suffix Frames, 교안 44쪽 | 맞음 | `REP 103` |
++| 20 | (0.1, 0.2, 1.0)은 camera_link의 (1.0, -0.1, -0.2)이다 | 계산, 교안 48쪽의 같은 행렬 | 맞음 | `(1.0, -0.1, -0.2)` |
++| 21 | 숫자 9개에 조건이 6개라 셋만 남는다 | 열의 길이 셋, 열끼리의 직각 셋 | 맞음 (행렬식 +1은 개수를 바꾸지 않음) | `마음대로 정할 수 있는 것은 셋뿐` |
++| 22 | URDF의 rpy는 고정축 x, y, z 차례의 회전이다 | urdfdom_headers `pose.hpp`의 setFromRPY, REP 103의 fixed axis roll, pitch, yaw, 교안 49쪽 | 맞음 | `고정된 축을 기준으로 x, y, z 차례로` |
++| 23 | RealSense D435의 URDF는 rpy="-1.5708 0 -1.5708"이다 | realsense-ros ros2-master `_d435.urdf.xacro` 114, 129, 144, 159행. 파일은 `${-M_PI/2} 0 ${-M_PI/2}`로 적음. 곱하면 20번의 행렬 | 맞음 (숫자를 그대로 적은 파일이 아니라서 "이 값이 들어 있다"로 적음) | `-1.5708, 0, -1.5708` |
++| 24 | 피치 90°에서 (30°, 90°, 0°)와 (0°, 90°, -30°)는 같은 행렬이다 | 계산, 교안 50쪽의 세 자세 | 맞음 | `롤 30°는 요 -30°와 같은 일을 합니다` |
++| 25 | 그림: "두 축이 겹쳐 롤과 요가 같은 방향으로 돌립니다" | 피치 90° 뒤의 롤 축은 -z이므로 도는 방향이 반대(계산). 강의의 본문은 -a라고 맞게 적음. 그림의 화살표와 글이 틀림 | 고침 (화살표를 뒤집고 글을 바꿈) | `도는 방향은 서로 반대입니다` |
++| 26 | 피치가 90° 근처이기만 해도 롤과 요가 크게 바뀐다 | 계산: 자세를 0.5° 돌릴 때 피치 0°에서는 0.5°, 89°에서는 27°까지 바뀜 | 맞음 | `롤과 요의 숫자가 크게 뛸 수 있습니다` |
++| 27 | 어떤 회전이든 축 하나로 한 번 돈 것이다 | 오일러의 회전 정리, 교안 51쪽, 무작위 회전 50개로 계산 | 맞음 | `오일러의 회전 정리` |
++| 28 | Rz(90°)Rx(90°)는 (1, 1, 1) 축 120°이고 회전 벡터는 (1.209, 1.209, 1.209)이다 | 계산 세 가지(제자리 벡터, 세 번 곱하기, 대각합), 교안 51쪽의 출력 | 맞음 | `(1.209, 1.209, 1.209)` |
++| 29 | 쿼터니언의 곱 식과 q_z q_x = (0.5, 0.5, 0.5, 0.5), 순서를 바꾸면 (0.5, 0.5, -0.5, 0.5)이다 | 계산(행렬의 곱과 같은 회전), 교안 57쪽 | 맞음 | `쿼터니언의 곱도 순서를 바꾸면` |
++| 30 | 각도의 절반을 적는 까닭은 q를 앞뒤로 두 번 곱하기 때문이다 | 계산(축과 각도로 만든 쿼터니언이 로드리게스의 행렬과 같게 돌림), Solà 2017의 2.4절 | 맞음 | `한 번에는 절반씩만` |
++| 31 | 90°와 450°의 쿼터니언은 부호가 반대이고 같은 자세다 | 계산, 교안 57쪽 | 맞음 | `부호가 모두 반대입니다` |
++| 32 | tf2는 제곱합이 1에서 0.01 이상 벗어나면 `TF_DENORMALIZED_QUATERNION`을 내고 버린다 | `buffer_core.cpp` 66행(10e-3), 250~265행: 차이가 0.01보다 작아야 받음 | 맞음 | `0.01 이상 벗어난` |
++| 33 | 0.707을 0.7로 줄이면 0.98이라 버려진다 | 계산. 0.707은 0.9997이라 받음 | 맞음 (본문의 값 0.7071로 적음) | `0.7071을 0.7로` |
++| 34 | ROS의 (0, 0, 0.707, 0.707)을 w부터 읽으면 (0, 0.707, 0.707) 축 180°이다 | 계산, MuJoCo 4.0.1과 SciPy에 넣어 같은 행렬이 나옴 | 맞음 | `180° 돈 자세` |
++| 35 | ROS는 x, y, z, w 순서이고 tf2_echo도 그렇다 | geometry_msgs/Quaternion은 이름 붙은 칸이 x, y, z, w로 놓임(메시지 파일). tf2_echo는 싣지 않음 | 고침 (순서로 외우지 말고 이름을 보게 고침) | `칸에 이름이 붙어 있습니다` |
++| 36 | 행렬을 칸마다 평균하면 t = 0.25에서 18.4°이고 크기가 0.79배다 | 계산(그림의 각도, 걸음, 크기 모두) | 맞음 | `18.4°만 돕니다` |
++| 37 | slerp는 1985년 Shoemake가 처음 제안했다 | 논문(SIGGRAPH '85, 245~254쪽)에 식 Slerp(q1, q2; u)가 있음. 처음이라는 말은 확인하지 않아 소개했다고 적음 | 고침 | `컴퓨터 애니메이션을 위해 소개했습니다` |
++| 38 | slerp의 식과 t = 0.5의 계수 0.5412, 결과 z축 45° | 계산, 논문의 식 | 맞음 | `(0.924, 0, 0, 0.383)` |
++| 39 | -q₁로 적으면 270°를 반대로 돌고, 내적이 음수이면 부호를 바꾼다 | 계산(-135°를 지나 -270°) | 맞음 | `270°를 거꾸로 돌아` |
++| 40 | slerp의 식에는 조건이 없다 | 두 자세가 같으면 0으로 나눔(계산). SciPy의 Slerp는 같은 두 자세도 답을 냄(돌려 봄) | 고침 (조건을 더함) | `이 식으로 나눌 수 없습니다` |
++| 41 | odom은 바퀴 odometry로 만든 frame이다 | REP 105: 오도메트리의 출처는 바퀴, 카메라, IMU일 수 있음. 바퀴는 예로만 씀 | 고침 (보통이라고 좁히고 REP 105의 말로 적음) | `ROS로 움직이는 로봇은 보통 좌표계 셋을 씁니다` |
++| 42 | 부모가 하나라서 위치 추정은 map에서 본 odom을 낸다 | REP 105의 Relationship between Frames와 Frame Authorities | 맞음 | `부모를 하나만 가집니다` |
++| 43 | map에서 본 odom은 (5, 1)에 90°이고, 1m 더 가면 (5, 4)이다 | 계산, `ch11` 11.7절의 식과 같음 | 맞음 | `(5, 1)` `(5, 4)` |
++| 44 | 월드 좌표계를 world, 좌표계를 frame, 회전을 rotation으로 쓴다 | 학습자가 정한 말(월드 좌표계)과 `hbkb/terms.json`에 맞춤 | 고침 | `월드 좌표계(world frame)` |
++| 45 | 로봇 소프트웨어 안쪽의 계산은 행렬이나 쿼터니언으로만 하고 rpy는 사람이 읽을 때만 쓴다 | 일반화라 근거를 하나로 댈 수 없음. 교안 50쪽은 계산은 행렬이나 쿼터니언으로 하라고 권함. 확인 문제의 풀이에서 조건만 남김 | 고침 | `피치가 90°에서 떨어져 있을 때의 말` |
++| 46 | 세 frame의 합성 예(카메라의 (1, 0)은 world의 (3, 4)) | 계산은 맞음. 본문과 `day2` 3.2절에 같은 사슬이 있음 | 뺌 | `없음:(3, 4)` |
++| 47 | 손목 카메라의 예(컵은 (0.42, -0.05, 0.05)) | 계산은 맞음. `ch6` 27차시가 같은 사슬을 tf2로 풂. 링크 | 뺌 | `없음:0.42` |
++| 48 | 사분원을 도는 로봇, twist와 exponential map | 계산은 맞음. `ch11` 11.2절이 세 방법을 견줌. 링크 | 뺌 | `없음:사분원` |
++| 49 | Eigen 생성자는 w부터이고 저장은 x, y, z, w이다 | 맞는 말로 알려져 있으나 이 페이지에서 쓰지 않아 소스를 열지 않음 | 뺌 | `없음:Eigen` |
++| 50 | 뒤집은 행렬은 행렬식이 -1이고 SO(3)는 +1인 것의 모임이다 | 맞는 말. `detgrad` 1절이 다룸 | 뺌 | `없음:SO(3)` |
++
++## 2. 퀴즈
++
++`quiz.yaml`에서 둘을 골라 「스스로 확인」에 넣었습니다: inverse 1(숫자를 넣음), euler-gimbal 2(본문의 확인 문제로 바꿈). 보기와 풀이는 새로 썼습니다.
++
++## 3. 넣지 않은 부분
++
++| 부분 | 까닭 |
++| --- | --- |
++| 서론, frame과 pose | 본문 4차시와 6장 27차시에 있음. 기호만 남김 |
++| 3차원 예(심화), 변환의 합성 | 본문의 카메라 사슬과 같음 |
++| 3차원 회전의 순서 | 본문에 있음. 그림도 뺌 |
++| 역변환 식의 유도(심화) | 본문의 두 줄로 충분함. 단위 행렬로 푸는 유도는 `ch6` 27차시에 있음 |
++| axis-angle과 rotation matrix의 불편한 점 | 교안 58쪽과 겹치고, 축과 각도에는 이어 붙이는 식이 없다는 말은 확인하지 않음 |
++| 핵심 질문, 참고 자료 | 본문과 겹침 |
++
++## 4. 우리가 더한 말과 근거
++
++| 더한 말 | 근거 |
++| --- | --- |
++| 본문의 컵 (2, 1)을 역변환으로 (1, -0.5)로 옮긴 예 | 계산, 교안 60쪽의 출력 `로봇 기준 컵: [ 1. -0.5 0. ]` |
++| 본문의 카메라는 Ry(30°)를 왼쪽에 곱했다 | 교안 61쪽의 코드 `Ry(30) @ R_몸_카메라` |
++| 왼쪽에 곱한 90° 회전은 (3, 1)의 로봇을 (-1, 3)으로 옮기고, 오른쪽에 곱하면 자리가 그대로다 | 계산 |
++| (0°, 89.5°, 0°)를 월드의 x축으로 1° 돌리면 (63.4°, 88.9°, 63.4°)로 읽힌다 | 계산 두 가지(`check/transforms.py`와 SciPy의 `as_euler`) |
++| 피치 +90°는 바닥을, -90°는 하늘을 봄. 교안 50쪽과 원고 2.4절의 "하늘을 정면으로"는 부호가 반대임. -90°에서는 롤과 요의 합만 남음 | 계산, 교안 47쪽의 출력 `y축으로 90도: [ 0. 0. -1.]`, 44쪽의 축 약속 |
++| 피치 90°이면 롤에서 요를 뺀 값만 남는다 | 계산(무작위 20쌍), 교안 50쪽의 세 자세 |
++| 프로그램 `frames.py`, `quaternions.py`와 찍힌 글 | Python 3.13, NumPy 2.5.5로 돌림. `check/transforms.py`가 표준 라이브러리로 다시 계산해 견줌 |
++| 움직이기 전에 90° 회전 하나로 확인하라는 주의 | 34번의 결과에서 나온 권고. 값의 출처는 메시지 파일과 MuJoCo의 실행 |
++
++## 5. 읽은 판
++
++| 자료 | 판 |
++| --- | --- |
++| ros2/geometry2 | 가지 lyrical, 커밋 `736d6bc`: `tf2/src/buffer_core.cpp`, `cache.cpp`(200행의 slerp) |
++| ros2/common_interfaces | 가지 lyrical: `geometry_msgs/msg/Quaternion.msg` |
++| ros-infrastructure/rep | 커밋 `11ca24a`: `rep-0103.rst`, `rep-0105.rst` |
++| realsenseai/realsense-ros | 가지 ros2-master, 커밋 `9603068`: `_d435.urdf.xacro` |
++| ros/urdfdom_headers | 가지 rolling, 커밋 `d80638a`: `pose.hpp` |
++| Shoemake, Animating Rotation with Quaternion Curves (1985) | 대학에 올라온 PDF를 pdftotext로 읽음(1절에서 3절). ACM의 쪽은 열리지 않아 서지는 CrossRef로 확인 |
++| Solà, Quaternion kinematics (arXiv 1711.02508) | 2.4절과 2.7절 |
++| 교안 basics1 | 42~68쪽 |
++
++## 6. 다시 확인 (2026-12-28, 글을 쓰지 않은 쪽)
++
++수는 모두 다른 코드(NumPy와 SciPy)로 다시 계산했고, tf2(가지 lyrical의 `buffer_core.cpp`, `cache.cpp`, `Quaternion.hpp`), REP 103, REP 105, `Quaternion.msg`, D435의 URDF, Shoemake의 논문을 다시 열었습니다. 1절의 고침은 모두 근거와 맞습니다. 그림 11개도 다시 보았고, `gimbal-lock`의 화살표 넷은 좌표로 셈해 방향이 맞습니다. 바꾼 것은 아래와 같습니다.
++
++| 바꾼 곳 | 까닭 |
++| --- | --- |
++| 오른쪽 곱과 왼쪽 곱 | 왼쪽에 곱한 회전은 로봇의 자리까지 옮긴다는 말이 없었음. 예와 함께 더함 |
++| 롤, 피치, 요 | "크게 바뀝니다"에 숫자가 없었음. 피치 89.5°의 예를 더하고 "뛸 수 있습니다"로 낮춤 |
++| 롤, 피치, 요의 상자 | 교안 50쪽의 "하늘을 정면으로 보면(피치 90도)"은 수업의 Ry와 부호가 반대라 상자를 더함 |
++| 쿼터니언으로 벡터 돌리기 | 글자 v를 두 뜻으로 썼음. 돌리는 벡터를 p로 바꾸고, 첫 숫자를 0으로 두는 것과 q*를 풀어 적음 |
++| odom | 41번의 고침이 글에는 반만 들어가 있었음. 카메라나 IMU도 쓴다고 적음. 식의 base가 base_link라는 말도 더함 |
++| 머리글, REP 103과 105 | 본문의 이름 `T_A_B`로 적고, 두 문서에 링크를 붙임 |
++| 그림 unit-circle | 90°와 270°의 글자가 축에 걸려 옆으로 옮김 |
+diff --git a/self-study/roadmap/check/transforms.py b/self-study/roadmap/check/transforms.py
+new file mode 100644
+index 0000000..60f1d38
+--- /dev/null
++++ b/self-study/roadmap/check/transforms.py
+@@ -0,0 +1,272 @@
++"""Every number of the lesson transforms computed again, and what can be computed in a second way (standard library only).
++
++    python check/transforms.py            prints what was computed; last line OK, or the values that differ
++
++The values are those of our page. The two programs of the page (code/transforms/) use NumPy; their printed text is
++compared here with plain Python. Angles are in degrees, quaternions [w, x, y, z].
++"""
++import cmath
++import math
++import random
++import re
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent.parent
++FIGURES, CODE = HERE / "figures" / "transforms", HERE / "code" / "transforms"
++failed: list[str] = []
++
++
++def holds(what: str, truth: bool) -> None:
++    print(f"{'ok ' if truth else 'BAD'} {what}")
++    if not truth:
++        failed.append(what)
++
++
++def flat(a):
++    return [a] if isinstance(a, (int, float)) else [v for part in a for v in flat(part)]
++
++
++def near(what: str, value, want, tolerance: float = 1e-9) -> None:
++    a, b = flat(value), flat(want)
++    good = len(a) == len(b) and all(abs(x - y) <= tolerance for x, y in zip(a, b, strict=True))
++    print(f"{'ok ' if good else 'BAD'} {what}: {[round(v, 4) + 0.0 for v in a]}")
++    if not good:
++        failed.append(what)
++
++
++def dot(a, b):
++    return sum(x * y for x, y in zip(a, b, strict=True))
++
++
++def cross(a, b):
++    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
++
++
++def times(A, x):
++    return [dot(row, x) for row in A]
++
++
++def T(A):
++    return [list(row) for row in zip(*A, strict=True)]
++
++
++def product(*matrices):
++    out = matrices[0]
++    for B in matrices[1:]:
++        out = [[dot(row, column) for column in T(B)] for row in out]
++    return out
++
++
++def cs(a):
++    return math.cos(math.radians(a)), math.sin(math.radians(a))
++
++
++def R(a):
++    c, s = cs(a)
++    return [[c, -s], [s, c]]
++
++
++def Rx(a):
++    c, s = cs(a)
++    return [[1, 0, 0], [0, c, -s], [0, s, c]]
++
++
++def Ry(a):
++    c, s = cs(a)
++    return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
++
++
++def Rz(a):
++    c, s = cs(a)
++    return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
++
++
++def rpy(roll, pitch, yaw):
++    return product(Rz(yaw), Ry(pitch), Rx(roll))
++
++
++def pose(x, y, yaw):
++    c, s = cs(yaw)
++    return [[c, -s, x], [s, c, y], [0, 0, 1]]
++
++
++def back(M):
++    turned = T([row[:2] for row in M[:2]])
++    shift = times(turned, [M[0][2], M[1][2]])
++    return [[*turned[0], -shift[0]], [*turned[1], -shift[1]], [0, 0, 1]]
++
++
++def axis_angle(axis, angle):
++    """Rotation matrix by Rodrigues' formula."""
++    k = [v / math.hypot(*axis) for v in axis]
++    c, s = cs(angle)
++    K = [[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]
++    KK = product(K, K)
++    return [[(i == j) + s * K[i][j] + (1 - c) * KK[i][j] for j in range(3)] for i in range(3)]
++
++
++def quat(axis, angle):
++    c, s = cs(angle / 2)
++    return [c, *(s * v / math.hypot(*axis) for v in axis)]
++
++
++def qmul(a, b):
++    v, w = a[1:], b[1:]
++    return [a[0] * b[0] - dot(v, w), *(a[0] * y + b[0] * x + z for x, y, z in zip(v, w, cross(v, w), strict=True))]
++
++
++def qturn(q, v):
++    return qmul(qmul(q, [0, *v]), [q[0], -q[1], -q[2], -q[3]])[1:]
++
++
++def slerp(a, b, t):
++    omega = math.acos(dot(a, b))
++    return [(math.sin((1 - t) * omega) * x + math.sin(t * omega) * y) / math.sin(omega) for x, y in zip(a, b, strict=True)]
++
++
++I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
++r3 = math.sqrt(3) / 2
++
++print("[rotation]")
++near("the point at 30 degrees", cs(30), (0.866, 0.5), 5e-4)
++near("the table of the figure", [cs(a) for a in (0, 30, 60, 90, 120, 180, 270)], [(1, 0), (r3, 0.5), (0.5, r3), (0, 1), (-0.5, r3), (-1, 0), (0, -1)])
++near("R(90)", R(90), [[0, -1], [1, 0]])
++turned = cmath.exp(1j * math.radians(37)) * complex(2, 1)
++near("R(37) (2, 1) by complex numbers", times(R(37), (2, 1)), (turned.real, turned.imag))
++near("R(-37) is the transpose", R(-37), T(R(37)))
++near("radians of 360, 90 and 30 degrees", [math.radians(a) for a in (360, 90, 30)], [6.283, 1.5708, 0.5236], 5e-4)
++
++print("\n[frames]")
++near("R(90) (2, 1)", times(R(90), (2, 1)), (-1, 2))
++near("a turn of 90 degrees on the left moves the robot at (3, 1) to (-1, 3)", [row[2] for row in product(pose(0, 0, 90), pose(3, 1, 90))][:2], (-1, 3))
++near("the same turn on the right leaves it at (3, 1)", [row[2] for row in product(pose(3, 1, 90), pose(0, 0, 90))][:2], (3, 1))
++near("then the origin (3, 1)", times(pose(3, 1, 90), (2, 1, 1)), (2, 3, 1))
++near("walking along the axes of b: 2 up, 1 left", (3 + 2 * 0 + 1 * -1, 1 + 2 * 1 + 1 * 0), (2, 3))
++near("the wrong order", times(R(90), (2 + 3, 1 + 1)), (-2, 5))
++near("a direction (0 at the end) is only turned", times(pose(3, 1, 90), (2, 1, 0)), (-1, 2, 0))
++
++print("\n[side]")
++near("T M", [row[2] for row in product(pose(3, 1, 90), pose(2, 0, 0))][:2], (3, 3))
++near("M T", [row[2] for row in product(pose(2, 0, 0), pose(3, 1, 90))][:2], (5, 1))
++near("question: y by 1 on the right", [row[2] for row in product(pose(3, 1, 90), pose(0, 1, 0))][:2], (2, 1))
++
++print("\n[inverse]")
++near("the way back undoes the way", product(back(pose(3, 1, 90)), pose(3, 1, 90)), I3)
++near("its shift", [row[2] for row in back(pose(3, 1, 90))][:2], (-1, 3))
++near("(2, 3) goes back to (2, 1)", times(back(pose(3, 1, 90)), (2, 3, 1))[:2], (2, 1))
++wrong = [v - p for v, p in zip(times(R(-90), (2, 3)), (3, 1), strict=True)]
++near("with -p in place of the shift", wrong, (0, -3))
++near("the cup from the robot", times(back(pose(1.5, 0, 90)), (2, 1, 1))[:2], (1, -0.5))
++near("the same by the page's formula for the cup", (0.5 * cs(90)[0] + cs(90)[1], -0.5 * cs(90)[1] + cs(90)[0]), (1, -0.5))
++
++print("\n[axes]")
++near("Rx, Ry, Rz by Rodrigues", [Rx(33), Ry(33), Rz(33)], [axis_angle(a, 33) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1))])
++near("labels of axes-3d", [times(Rx(90), (0, 1, 0)), times(Rx(90), (0, 0, 1)), times(Ry(90), (0, 0, 1)), times(Ry(90), (1, 0, 0)), times(Rz(90), (1, 0, 0)), times(Rz(90), (0, 1, 0))],
++     [(0, 0, 1), (0, -1, 0), (1, 0, 0), (0, 0, -1), (0, 1, 0), (-1, 0, 0)])
++holds("a positive turn about y lowers the front", times(Ry(20), (1, 0, 0))[2] < 0)
++LINK = [[0, 0, 1], [-1, 0, 0], [0, -1, 0]]
++near("optical to camera_link", times(LINK, (0.1, 0.2, 1.0)), (1.0, -0.1, -0.2))
++near("its columns are right-handed", cross(T(LINK)[0], T(LINK)[1]), T(LINK)[2])
++near("rpy (-90, 0, -90) gives the same matrix", rpy(-90, 0, -90), LINK)
++tilt = product(Ry(30), LINK)
++near("the class's camera looks down by 30 degrees", T(tilt)[2], (r3, 0, -0.5))
++
++print("\n[rpy]")
++near("roll 30 = yaw -30 = (roll 50, yaw 20) at pitch 90", [rpy(0, 90, -30), rpy(50, 90, 20)], [rpy(30, 90, 0)] * 2)
++near("the roll axis after pitch 90", times(Ry(90), (1, 0, 0)), (0, 0, -1))
++near("only roll less yaw counts, 20 random pairs", *zip(*[(rpy(a, 90, b), rpy(a - b, 90, 0)) for a, b in [(random.uniform(-180, 180), random.uniform(-180, 180)) for _ in range(20)]], strict=True))
++holds("not so at pitch 89", max(abs(p - q) for p, q in zip(flat(rpy(30, 89, 0)), flat(rpy(0, 89, -30)), strict=True)) > 1e-3)
++
++
++def angles(M):
++    return [math.degrees(v) for v in (math.atan2(M[2][1], M[2][2]), -math.asin(M[2][0]), math.atan2(M[1][0], M[0][0]))]
++
++
++jumps = {pitch: max(max(abs(p - q) for p, q in zip(angles(product(turn(0.5), rpy(10, pitch, 0))), (10, pitch, 0), strict=True)) for turn in (Rx, Ry, Rz)) for pitch in (0, 89)}
++holds(f"half a degree of turning changes the angles by at most {jumps[0]:.1f} at pitch 0 and up to {jumps[89]:.0f} at pitch 89", jumps[0] < 1 and jumps[89] > 20)
++near("(0, 89.5, 0) turned by 1 degree about the world's x reads (63.4, 88.9, 63.4)", angles(product(Rx(1), rpy(0, 89.5, 0))), (63.4, 88.9, 63.4), 0.06)
++near("pitch +90 points the front down, pitch -90 up", [[round(v, 9) + 0.0 for v in times(Ry(a), (1, 0, 0))] for a in (90, -90)], [(0, 0, -1), (0, 0, 1)])
++near("at pitch -90 only roll plus yaw counts", rpy(30, -90, 20), rpy(50, -90, 0))
++near("question 2: (10, 90, 0) and (0, 90, -10)", rpy(10, 90, 0), rpy(0, 90, -10))
++
++print("\n[axis]")
++both = product(Rz(90), Rx(90))
++near("Rz(90) Rx(90)", both, [[0, 0, 1], [1, 0, 0], [0, 1, 0]])
++near("(1, 1, 1) stays", times(both, (1, 1, 1)), (1, 1, 1))
++near("three times is nothing", product(both, both, both), I3)
++near("the same by Rodrigues", axis_angle((1, 1, 1), 120), both)
++near("angle from the trace", math.degrees(math.acos((sum(both[i][i] for i in range(3)) - 1) / 2)), 120, 1e-6)
++near("unit axis, angle, rotation vector", [1 / math.sqrt(3), math.radians(120), math.radians(120) / math.sqrt(3)], [0.577, 2.094, 1.209], 5e-4)
++for _ in range(50):         # Euler's theorem by numbers: every product of turns leaves the axis read from it where it is
++    M = rpy(*(random.uniform(-180, 180) for _ in range(3)))
++    v = [M[2][1] - M[1][2], M[0][2] - M[2][0], M[1][0] - M[0][1]]
++    if max(abs(p - q) for p, q in zip(times(M, v), v, strict=True)) > 1e-9:
++        failed.append("a turn without an axis")
++print("ok  50 random turns each have an axis that stays")
++
++print("\n[quaternion]")
++qz, qx = quat((0, 0, 1), 90), quat((1, 0, 0), 90)
++near("x first, then z", qmul(qz, qx), (0.5, 0.5, 0.5, 0.5))
++near("120 about (1, 1, 1)", quat((1, 1, 1), 120), (0.5, 0.5, 0.5, 0.5))
++near("z first, then x", qmul(qx, qz), (0.5, 0.5, -0.5, 0.5))
++near("turning (1, 0, 0) by qz", qturn(qz, (1, 0, 0)), (0, 1, 0))
++near("a quaternion turns as its matrix does", qturn(quat((1, 2, 3), 77), (0.3, -1, 2)), times(axis_angle((1, 2, 3), 77), (0.3, -1, 2)))
++near("x cross y is z, y cross x is -z", [cross((1, 0, 0), (0, 1, 0)), cross((0, 1, 0), (1, 0, 0))], [(0, 0, 1), (0, 0, -1)])
++near("90 and 450 degrees", quat((0, 0, 1), 450), [-v for v in qz])
++holds("0.7 twice: 0.98, out of tf2's 0.01; 0.7071 and 0.707 are in it", abs(2 * 0.7**2 - 0.98) < 1e-12 and abs(2 * 0.7**2 - 1) >= 0.01 > max(abs(2 * v**2 - 1) for v in (0.7071, 0.707)))
++near("ROS's (0, 0, 0.7071, 0.7071) read as w first: 180 degrees about (0, 1, 1)", quat((0, 1, 1), 180), (0, 0, 0.7071, 0.7071), 5e-5)
++
++print("\n[slerp]")
++column = [0.5, 0.5, 0]
++near("mean of the first columns: length", math.hypot(*column), 0.707, 5e-4)
++mixed = [(1 - t, t) for t in (0, 0.25, 0.5, 0.75, 1)]
++bearing = [math.degrees(math.atan2(s, c)) for c, s in mixed]
++near("bearings of the mixed matrices", bearing, (0, 18.4, 45, 71.6, 90), 5e-2)
++near("steps of the figure", [b - a for a, b in zip(bearing, bearing[1:], strict=False)], (18.4, 26.6, 26.6, 18.4), 5e-2)
++near("sizes of the figure", [math.hypot(*m) for m in mixed], (1, 0.79, 0.71, 0.79, 1), 5e-3)
++q0 = [1, 0, 0, 0]
++near("Omega", math.degrees(math.acos(dot(q0, qz))), 45)
++near("factor at the middle", cs(22.5)[1] / cs(45)[1], 0.541, 5e-4)
++near("the middle", slerp(q0, qz, 0.5), (0.924, 0, 0, 0.383), 5e-4)
++near("the middle is 45 degrees about z", slerp(q0, qz, 0.5), quat((0, 0, 1), 45))
++near("quarter steps of 22.5 degrees", [slerp(q0, qz, t) for t in (0.25, 0.75)], [quat((0, 0, 1), a) for a in (22.5, 67.5)])
++near("towards -q without the change of sign: -270 degrees in all", [slerp(q0, [-v for v in qz], t) for t in (0.5, 1)], [quat((0, 0, 1), a) for a in (-135, -270)])
++
++print("\n[odom]")
++place = product(pose(5, 3, 90), back(pose(2, 0, 0)))
++near("map to odom", place, pose(5, 1, 90))
++near("the robot again", product(place, pose(2, 0, 0)), pose(5, 3, 90))
++near("one meter later", product(place, pose(3, 0, 0)), pose(5, 4, 90))
++
++print("\n[programs]")
++frames, quats = ((CODE / name).read_text(encoding="utf-8") for name in ("frames.txt", "quaternions.txt"))
++numbers = [[float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", line.partition(":")[2])] for line in frames.splitlines()]
++near("frames.txt", numbers, [(3, 3, 90), (5, 1, 90), (1, -0.5), (5, 1, 90), (5, 4, 90)])
++lists = [[float(v) for v in m.split()] for m in re.findall(r"\[([^\]]+)\]", quats)]
++near("quaternions.txt", lists, [qmul(qz, qx), quat((1, 1, 1), 120), qmul(qx, qz), (0, 1, 0), *[quat((0, 0, 1), 45)] * 3], 5e-4)
++
++print("\n[figures]")
++
++
++def words(name: str) -> str:
++    return re.sub(r"<[^>]+>", "", (FIGURES / f"{name}.svg").read_text(encoding="utf-8"))
++
++
++for name, text in (("frame-b-2d", "(2, 3)"), ("order-local-world", "(3, 3)"), ("order-local-world", "(5, 1)"), ("gimbal-lock", "거꾸로 도는 요"), ("quaternion-half", "(−0.707, 0, 0, −0.707)"),
++                   ("slerp-hand", "18.4°"), ("map-odom", "(5, 1), 요 90°"), ("optical-frame", "x = (0, −1, 0), y = (0, 0, −1), z = (1, 0, 0)")):  # noqa: RUF001
++    holds(f"{name}.svg says {text}", text in words(name))
++# gimbal-lock.svg: seen from above, the yaw arrow and the roll arrow of the right half go opposite ways round.
++svg = (FIGURES / "gimbal-lock.svg").read_text(encoding="utf-8")
++paths = [[tuple(map(float, p.split(","))) for p in re.findall(r"[\d.]+,[\d.]+", d)] for d in re.findall(r'<path d="(M[^"]*)" fill="none"', svg)]
++
++
++def winding(points):
++    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True))
++
++
++right = [p for p in paths if p[0][0] > 400]
++holds("gimbal-lock.svg: on the right, roll turns against yaw", len(right) == 2 and winding(right[0]) * winding(right[1]) < 0)
++
++print("\n" + (f"{len(failed)} values differ: " + "; ".join(failed) if failed else "OK"))
++sys.exit(bool(failed))
+diff --git a/self-study/roadmap/check/vectors-matrices.md b/self-study/roadmap/check/vectors-matrices.md
+new file mode 100644
+index 0000000..854bb14
+--- /dev/null
++++ b/self-study/roadmap/check/vectors-matrices.md
+@@ -0,0 +1,75 @@
++# vectors-matrices 확인 기록
++
++2026-12-28에 썼습니다. Robotics Roadmap의 강의 `vectors-matrices`(커밋 `5dc3c08`)에서 2장 페이지의 「더 알아보기」에 넣은 부분의 말을 하나씩 근거에 대어 본 기록입니다. 옮긴 글은 `lessons/vectors-matrices.md`이고, 계산은 `check/vectors-matrices.py`가 다시 합니다. 넣지 않은 부분은 3절에 있습니다.
++
++판정: 맞음 19, 고침 5, 뺌 4, 확인 못 함 0
++
++- 맞음: 계산이나 근거와 같습니다. 조건을 붙였으면 괄호에 적었습니다.
++- 고침: 조건이 빠졌거나 이 페이지의 약속과 달라서 고쳐 썼습니다.
++- 뺌: 사이트의 다른 페이지에 있거나 이 페이지에 필요 없습니다.
++
++## 1. 강의의 말과 판정
++
++| 번호 | 강의의 말 | 근거와 자리 | 판정 | 옮긴 글에서 |
++| --- | --- | --- | --- | --- |
++| 1 | 집게 (0.3, 0.2)에서 목표 (0.6, 0.6)까지는 (0.3, 0.4)이고 거리는 0.5m이다 | 계산 | 맞음 | `(0.3, 0.4)` `0.5 m` |
++| 2 | 목표 쪽 단위 벡터는 (0.6, 0.8)이고 길이가 1이다 | 계산 | 맞음 (목표에 닿으면 나눌 수 없다는 조건을 더함) | `(0.6, 0.8)` `길이가 0이라 3번에서 나눌 수 없습니다` |
++| 3 | 0.1m/s로 2초 가면 (0.42, 0.36)이고 0.3m가 남는다 | 계산 두 가지(위치로, 0.5에서 0.2를 빼서) | 맞음 | `(0.42, 0.36)` |
++| 4 | 확인 문제의 답은 1.3m와 (0.385, 0.923)이다 | 계산 | 맞음 | `(0.385, 0.923)` |
++| 5 | 내적은 같은 자리끼리 곱해 더한 값이고 (3, 4)·(2, 1) = 10이다 | 계산, 교재 기호는 `linalg`의 6절과 같음 | 맞음 | `= 10` |
++| 6 | 10kg의 무게는 98.1N이고 30° 경사의 몫은 -49.05N, 수직의 몫은 -84.96N이다 | 계산 두 가지(내적, mg sin 30°), 두 몫을 다시 합치면 98.1N | 맞음 | `-49.05` |
++| 7 | 미끄러지지 않으려면 바퀴가 위로 49.05N을 밀어야 하고, 모터를 고를 때 이 값을 기준으로 삼는다 | 힘의 평형. 서 있거나 일정한 속도일 때만 맞고 구름 저항과 가속이 빠짐. 이 값만으로 모터를 고르면 모자람 | 고침 | `바퀴들이 합쳐서 경사 위쪽으로 49.05N` `빨라지는 동안에는 힘이 더 듭니다` |
++| 8 | 단위 벡터와의 내적은 그림자의 길이다 | 음수가 되므로 길이라는 말은 맞지 않음. 부호가 있는 몫 | 고침 | `그 방향으로 뻗은 몫` |
++| 9 | 내적의 부호로 90°보다 작은지 큰지 안다 | 내적 = 길이의 곱 × cos θ | 맞음 | `90°보다 큼` |
++| 10 | (1, 0)을 보는 로봇에게 목표가 (-0.6, 0.8) 쪽이면 -0.6이고 등 뒤다 | 계산 | 맞음 | `목표는 등 뒤에 있습니다` |
++| 11 | 30° 돌아간 라이다의 (2, 1)은 로봇에게 (1.232, 1.866)이다 | 계산 세 가지(행으로, 열로, 방위각에 30°를 더해) | 맞음 (라이다가 로봇의 원점에 달렸을 때) | `달린 자리는 로봇의 원점입니다` `1.232` |
++| 12 | 두 좌표계에서 거리는 2.236m로 같다 | 계산 | 맞음 (원점이 같을 때) | `2.236` |
++| 13 | 행렬의 열은 (1, 0)과 (0, 1)이 도착하는 곳이다 | 곱의 정의, 교안 basics1 48쪽 | 맞음 | `도착하는 곳입니다` |
++| 14 | 벡터를 vector, 좌표계를 frame, 성분을 component라고 부른다 | 2장 페이지와 교안의 말에 맞춤. 변위라는 말은 수업에 없어 움직인 만큼으로 풀어 씀 | 고침 | `집게에서 목표로 가는 화살표` |
++| 15 | DR(2, 1) = (-2, 2), RD(2, 1) = (-1, 4)이다 | 계산(곱한 행렬로, 한 번씩 차례로) | 맞음 | `(-2, 2)` `(-1, 4)` |
++| 16 | 순서는 바꿀 수 없지만 묶는 방법은 바꿀 수 있다 | 계산((DR)R = D(RR)), 행렬 곱의 결합 법칙 | 맞음 | `묶는 방법은 바꿀 수 있습니다` |
++| 17 | 앞 행렬의 열 수와 뒤 행렬의 행 수가 같아야 한다 | 곱의 정의, 교안 basics1 46쪽의 (2×2) @ (2×4) | 맞음 | `앞 행렬의 열 수와 뒤 행렬의 행 수가 같아야 합니다` |
++| 18 | 회전 행렬은 전치가 역행렬이고, 일반 행렬은 따로 계산해야 한다 | 계산(회전은 단위 행렬이 나오고 D는 나오지 않음) | 맞음 (까닭을 열끼리의 내적으로 더 적음) | `열의 길이가 1이고 서로 직각일 때만` |
++| 19 | 책상을 내려다보는 카메라에서 u = sX + c이다 | 핀홀 모델에서 깊이가 일정하고 카메라가 책상에 수직이며 왜곡이 없을 때 맞음(`ch9` 6차시의 식). 강의는 조건을 적지 않음 | 고침 | `물체가 모두 책상 면에 있을 때` |
++| 20 | 150과 250픽셀에서 s = 500, c = 100이다 | 계산(분수로 정확히) | 맞음 | `s = 500` |
++| 21 | 둘째 픽셀이 1 틀리면 0.3m에서는 (505, 99.5), 0.101m에서는 (1500, 0)이다 | 계산, NumPy 2.5.5로 돌린 출력 | 맞음 | `505로 조금` `1500으로 세 배` |
++| 22 | 같은 자리의 표식 둘이면 역행렬이 없다 | 계산(행렬식 0), `numpy.linalg.solve`가 `Singular matrix` 오류를 냄(돌려 봄) | 맞음 | `이때 행렬에는 역행렬이 없습니다` |
++| 23 | 두 직선이 거의 겹치면 교점이 멀리 간다 | 계산, 그림 `calib-lines` | 맞음 | `만나는 점이 멀리 갑니다` |
++| 24 | 쭉 편 팔도 같은 문제를 겪고, 손끝이 어느 한 방향으로 움직이지 못한다 | `day2` 3.7절. 팔이 뻗은 방향이라고 좁힘 | 고침 | `팔이 뻗은 방향으로` |
++| 25 | 두 벡터의 코사인 유사도로 사진과 문장을 견준다 | 맞는 말. `ch19`의 clip이 다룸 | 뺌 | `없음:유사도` |
++| 26 | 픽셀 한 칸이 2mm인 행렬 S | 맞는 말. `ch9` 6차시가 거리까지 넣어 다룸 | 뺌 | `없음:0.002` |
++| 27 | 신경망의 층 하나도 행렬과 벡터의 곱이다 | 맞는 말. `nn`의 perceptron과 pytorch-mlp가 다룸 | 뺌 | `없음:신경망` |
++| 28 | 원점으로 도는 턴테이블과 컨베이어의 순서 | 계산은 맞음. 다음 절 transforms가 좌표계로 같은 것을 보여 줌 | 뺌 | `없음:턴테이블` |
++
++## 2. 퀴즈
++
++`quiz.yaml`에서 둘을 골라 「스스로 확인」에 넣었습니다: matrix-vector 2(숫자는 본문의 확인 문제와 같음), singular 3(숫자를 바꿈). 보기와 풀이는 새로 썼습니다.
++
++## 3. 넣지 않은 부분
++
++| 부분 | 까닭 |
++| --- | --- |
++| 벡터의 정의와 표, 덧셈 | 페이지가 처음부터 쓰고, `linalg` 1절에 움직이는 그림이 있음. 두 문장만 남김 |
++| 행렬식과 넓이, singular matrix | `detgrad` 1절, `rank` 8절이 더 자세함. 링크 |
++| 쭉 편 팔의 야코비안(강의의 표와 그림) | `day2` 3.7절에 움직이는 그림이 있음. 링크 |
++| 첨자와 Σ, 2×2 역행렬 공식, 곱셈의 수와 LAPACK | 이 장의 계산에 쓰지 않음. 소거법은 `detgrad` 1절에 있음 |
++| 핵심 질문, 참고 자료 | 본문과 겹침 |
++
++## 4. 우리가 더한 말과 근거
++
++| 더한 말 | 근거 |
++| --- | --- |
++| 프로그램 `two_markers.py`와 찍힌 글 | Python 3.13, NumPy 2.5.5로 돌림. 같은 수를 `check/vectors-matrices.py`가 분수로 다시 계산 |
++| R의 전치와 R을 곱하면 열끼리의 내적이라 I가 된다 | 계산. 2장 페이지는 결과만 적음 |
++| 문제 2의 2와 100 | s의 변화 = 픽셀 오차 ÷ 표식 사이 거리. 계산 |
++
++## 5. 다시 확인 (2026-12-28, 글을 쓰지 않은 쪽)
++
++수를 모두 다른 코드로 다시 계산했고 같았습니다. 프로그램도 같은 글을 찍습니다. 그림 넷은 글과 맞습니다. 바꾼 것은 아래와 같습니다.
++
++| 바꾼 곳 | 까닭 |
++| --- | --- |
++| 바퀴가 미는 방향(글과 그림 dot-slope) | "위로"는 수직으로 읽힐 수 있음. 경사 위쪽으로 |
++| 역행렬이 있는지 가리는 행렬식의 링크 | `detgrad` 1절의 첫머리에는 역행렬 이야기가 없음. 그 말이 있는 `detgrad#s1-3`으로 |
++| 쭉 편 팔 | 완전히 펴면 그 방향으로는 전혀 움직이지 못하므로 "거의 쭉 펴면"으로 |
++| 전치 | "라고 읽습니다"를 이름이라고 고침 |
+diff --git a/self-study/roadmap/check/vectors-matrices.py b/self-study/roadmap/check/vectors-matrices.py
+new file mode 100644
+index 0000000..a9fc450
+--- /dev/null
++++ b/self-study/roadmap/check/vectors-matrices.py
+@@ -0,0 +1,143 @@
++"""Every number of the lesson vectors-matrices computed again, and what can be computed in a second way (standard library only).
++
++    python check/vectors-matrices.py            prints what was computed; last line OK, or the values that differ
++
++The values are those of our page. The program shown on the page (code/vectors-matrices/two_markers.py) uses NumPy; here
++its printed text is compared with exact fractions instead.
++"""
++import math
++import re
++import sys
++from fractions import Fraction as F
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent.parent
++FIGURES = HERE / "figures" / "vectors-matrices"
++failed: list[str] = []
++
++
++def expect(what: str, value: float, want: float, tolerance: float = 1e-9) -> None:
++    good = abs(value - want) <= tolerance
++    print(f"{'ok ' if good else 'BAD'} {what}: {float(value):.6g} (written {want:g})")
++    if not good:
++        failed.append(what)
++
++
++def holds(what: str, truth: bool) -> None:
++    print(f"{'ok ' if truth else 'BAD'} {what}")
++    if not truth:
++        failed.append(what)
++
++
++def dot(a, b):
++    return sum(x * y for x, y in zip(a, b, strict=True))
++
++
++def times(A, x):
++    return tuple(dot(row, x) for row in A)
++
++
++def product(A, B):
++    return [[dot(row, column) for column in zip(*B, strict=True)] for row in A]
++
++
++def turn(degrees: float):
++    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
++    return [[c, -s], [s, c]]
++
++
++def solve(positions, pixels):
++    """s and c of s x + c = pixel by subtraction, exact."""
++    s = (pixels[1] - pixels[0]) / (positions[1] - positions[0])
++    return s, pixels[0] - s * positions[0]
++
++
++print("[goal]")
++hand, goal = (F(3, 10), F(2, 10)), (F(6, 10), F(6, 10))
++arrow = tuple(g - h for g, h in zip(goal, hand, strict=True))
++length = math.hypot(*map(float, arrow))
++expect("distance to the goal", length, 0.5)
++unit = tuple(float(a) / length for a in arrow)
++expect("unit x", unit[0], 0.6)
++expect("unit y", unit[1], 0.8)
++later = tuple(float(h) + 2 * 0.1 * u for h, u in zip(hand, unit, strict=True))
++expect("after 2 s, x", later[0], 0.42)
++expect("after 2 s, y", later[1], 0.36)
++expect("distance left", math.hypot(float(goal[0]) - later[0], float(goal[1]) - later[1]), 0.3)
++expect("distance left, second way: 0.5 m less 2 s at 0.1 m/s", length - 0.2, 0.3)
++expect("question: distance", math.hypot(0.5, 1.2), 1.3)
++expect("question: unit x", 0.5 / 1.3, 0.385, 5e-4)
++expect("question: unit y", 1.2 / 1.3, 0.923, 5e-4)
++
++print("\n[dot]")
++expect("(3, 4) . (2, 1)", dot((3, 4), (2, 1)), 10)
++g, u, n = (0, -98.1), (math.cos(math.radians(30)), 0.5), (-0.5, math.cos(math.radians(30)))
++expect("weight of 10 kg", 10 * 9.81, 98.1)
++expect("along the slope", dot(g, u), -49.05, 1e-6)
++expect("along the slope, second way: m g sin 30", -98.1 * math.sin(math.radians(30)), -49.05, 1e-6)
++expect("into the slope", dot(g, n), -84.96, 5e-3)
++expect("both parts give the weight back", math.hypot(dot(g, u), dot(g, n)), 98.1)
++expect("slope and level", dot(u, (1, 0)), 0.866, 5e-4)
++expect("slope and its normal", dot(u, n), 0)
++expect("goal behind the robot", dot((1, 0), (-0.6, 0.8)), -0.6)
++expect("length of (-0.6, 0.8)", math.hypot(0.6, 0.8), 1)
++
++print("\n[product]")
++R30 = turn(30)
++seen = times(R30, (2, 1))
++expect("lidar x", seen[0], 1.232, 5e-4)
++expect("lidar y", seen[1], 1.866, 5e-4)
++expect("by columns, x", 2 * R30[0][0] + R30[0][1], 1.232, 5e-4)
++expect("by angles: the lidar's bearing plus 30 degrees, x", math.sqrt(5) * math.cos(math.atan2(1, 2) + math.radians(30)), 1.232, 5e-4)
++expect("by angles, y", math.sqrt(5) * math.sin(math.atan2(1, 2) + math.radians(30)), 1.866, 5e-4)
++expect("distance", math.hypot(*seen), 2.236, 5e-4)
++
++print("\n[order]")
++R, D = [[0, -1], [1, 0]], [[2, 0], [0, 1]]
++holds("DR", product(D, R) == [[0, -2], [1, 0]])
++holds("RD", product(R, D) == [[0, -1], [2, 0]])
++holds("DR (2, 1) = (-2, 2), one step after the other too", times(product(D, R), (2, 1)) == (-2, 2) == times(D, times(R, (2, 1))))
++holds("RD (2, 1) = (-1, 4), one step after the other too", times(product(R, D), (2, 1)) == (-1, 4) == times(R, times(D, (2, 1))))
++holds("(DR)R = D(RR)", product(product(D, R), R) == product(D, product(R, R)))
++shape = product(R, [[1, 2, 3, 4], [5, 6, 7, 8]])
++holds("(2x2)(2x4) is 2x4", (len(shape), len(shape[0])) == (2, 4))
++
++print("\n[inverse]")
++back = product([list(row) for row in zip(*R30, strict=True)], R30)
++holds("R^T R = I for 30 degrees", all(abs(back[i][j] - (i == j)) < 1e-12 for i in range(2) for j in range(2)))
++skewed = product([list(row) for row in zip(*D, strict=True)], D)
++holds("the transpose is no inverse of D", skewed != [[1, 0], [0, 1]])
++expect("s", solve((F(1, 10), F(3, 10)), (150, 250))[0], 500)
++expect("c", solve((F(1, 10), F(3, 10)), (150, 250))[1], 100)
++printed = (HERE / "code" / "vectors-matrices" / "two_markers.txt").read_text(encoding="utf-8").splitlines()
++for line, second, want in zip(printed, (F(3, 10), F(101, 1000)), ((505, 99.5), (1500, 0)), strict=False):
++    s, c = solve((F(1, 10), second), (150, 500 * second + 101))
++    expect(f"s with one pixel off, markers 0.1 and {float(second)}", s, want[0])
++    expect(f"c with one pixel off, markers 0.1 and {float(second)}", c, want[1])
++    holds("the program printed the same", [float(v) for v in re.findall(r"= (-?[\d.]+)", line)] == [500, 100, *map(float, want)])
++holds("two markers at one place: no solution", len(printed) == 3 and printed[2].endswith("Singular matrix"))
++expect("determinant for one place", 0.1 * 1 - 1 * 0.1, 0)
++expect("one pixel over 0.5 m", 1 / 0.5, 2)
++expect("one pixel over 0.01 m", 1 / 0.01, 100, 1e-6)
++
++print("\n[check]")
++holds("question 1: (3, 1) turned left by 90 degrees", times(R, (3, 1)) == (-1, 3))
++holds("question 1, answer b is the way back", times([[0, 1], [-1, 0]], (3, 1)) == (1, -3))
++
++print("\n[figures]")
++text = {name: re.sub(r"<[^>]+>", " ", (FIGURES / f"{name}.svg").read_text(encoding="utf-8")) for name in ("vector-add", "dot-slope", "matrix-columns", "calib-lines")}
++for name, words in (("vector-add", "(0.42, 0.36)"), ("dot-slope", "49.05N"), ("dot-slope", "84.96N"), ("matrix-columns", "(1.232, 1.866)"), ("calib-lines", "(505, 99.5)"), ("calib-lines", "(1500, 0)")):
++    holds(f"{name}.svg says {words}", words in text[name])
++
++
++def lines(name: str):
++    svg = (FIGURES / f"{name}.svg").read_text(encoding="utf-8")
++    return [tuple(float(v) for v in m) for m in re.findall(r'<line x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"', svg)]
++
++
++ends = [(a, b, c, d) for a, b, c, d in lines("dot-slope") if abs(a - 265.2) < 0.2 and abs(b - 192.7) < 0.2]
++drawn = sorted(round(math.hypot(c - a, d - b), 1) for a, b, c, d in ends)
++holds(f"dot-slope.svg: the three arrows are as long as 49.05, 84.96 and 98.1 ({drawn})", len(drawn) == 3 and all(abs(drawn[i] / drawn[2] - want / 98.1) < 0.01 for i, want in enumerate((49.05, 84.96))))
++
++print("\n" + (f"{len(failed)} values differ: " + "; ".join(failed) if failed else "OK"))
++sys.exit(bool(failed))
+diff --git a/self-study/roadmap/code/transforms/frames.py b/self-study/roadmap/code/transforms/frames.py
+new file mode 100644
+index 0000000..fb2f54e
+--- /dev/null
++++ b/self-study/roadmap/code/transforms/frames.py
+@@ -0,0 +1,34 @@
++"""Planar poses as 3x3 matrices: which side to multiply on, the way back, map to odom."""
++import numpy as np
++
++
++def pose_matrix(x, y, yaw_deg):
++    c, s = np.cos(np.deg2rad(yaw_deg)), np.sin(np.deg2rad(yaw_deg))
++    return np.array([[c, -s, x], [s, c, y], [0, 0, 1]])
++
++
++def inverse_transform(T):
++    R, p = T[:2, :2], T[:2, 2]
++    back = np.eye(3)
++    back[:2, :2], back[:2, 2] = R.T, -R.T @ p
++    return back
++
++
++def show(name, T):
++    yaw = np.rad2deg(np.arctan2(T[1, 0], T[0, 0]))
++    print(f"{name}: ({T[0, 2]:.2f}, {T[1, 2]:.2f}), yaw {yaw:.0f}")
++
++
++T_world_robot = pose_matrix(3, 1, 90)
++forward = pose_matrix(2, 0, 0)
++show("robot * step", T_world_robot @ forward)
++show("step * robot", forward @ T_world_robot)
++
++T_room_robot = pose_matrix(1.5, 0, 90)
++cup_robot = inverse_transform(T_room_robot) @ [2, 1, 1]
++print(f"cup seen from the robot: ({cup_robot[0]:.2f}, {cup_robot[1]:.2f})")
++
++T_map_base, T_odom_base = pose_matrix(5, 3, 90), pose_matrix(2, 0, 0)
++T_map_odom = T_map_base @ inverse_transform(T_odom_base)
++show("map to odom", T_map_odom)
++show("one meter later", T_map_odom @ pose_matrix(3, 0, 0))
+diff --git a/self-study/roadmap/code/transforms/frames.txt b/self-study/roadmap/code/transforms/frames.txt
+new file mode 100644
+index 0000000..cdd7e8a
+--- /dev/null
++++ b/self-study/roadmap/code/transforms/frames.txt
+@@ -0,0 +1,5 @@
++robot * step: (3.00, 3.00), yaw 90
++step * robot: (5.00, 1.00), yaw 90
++cup seen from the robot: (1.00, -0.50)
++map to odom: (5.00, 1.00), yaw 90
++one meter later: (5.00, 4.00), yaw 90
+diff --git a/self-study/roadmap/code/transforms/quaternions.py b/self-study/roadmap/code/transforms/quaternions.py
+new file mode 100644
+index 0000000..9bb1624
+--- /dev/null
++++ b/self-study/roadmap/code/transforms/quaternions.py
+@@ -0,0 +1,36 @@
++"""Quaternions [w, x, y, z]: joining two turns, turning a vector, and halfway between two turns."""
++import numpy as np
++
++
++def axis_angle_quaternion(axis, angle_deg):
++    half = np.deg2rad(angle_deg) / 2
++    axis = np.array(axis) / np.linalg.norm(axis)
++    return np.array([np.cos(half), *(np.sin(half) * axis)])
++
++
++def quat_multiply(q1, q2):
++    w1, v1, w2, v2 = q1[0], q1[1:], q2[0], q2[1:]
++    return np.array([w1 * w2 - v1 @ v2, *(w1 * v2 + w2 * v1 + np.cross(v1, v2))])
++
++
++def rotate_vector(q, v):
++    conjugate = q * [1, -1, -1, -1]
++    return quat_multiply(quat_multiply(q, np.array([0, *v])), conjugate)[1:]
++
++
++def slerp(q0, q1, t):
++    if q0 @ q1 < 0:  # -q1 is the same turn, on the near side
++        q1 = -q1
++    omega = np.arccos(q0 @ q1)
++    return (np.sin((1 - t) * omega) * q0 + np.sin(t * omega) * q1) / np.sin(omega)
++
++
++np.set_printoptions(precision=3, suppress=True)
++start = np.array([1.0, 0, 0, 0])
++q_z, q_x = axis_angle_quaternion([0, 0, 1], 90), axis_angle_quaternion([1, 0, 0], 90)
++print("x first, then z:", quat_multiply(q_z, q_x) + 0)
++print("120 deg about (1, 1, 1):", axis_angle_quaternion([1, 1, 1], 120))
++print("z first, then x:", quat_multiply(q_x, q_z) + 0)
++print("front after the 90 deg turn about z:", rotate_vector(q_z, [1, 0, 0]) + 0)
++print("halfway:", slerp(start, q_z, 0.5), "/ 45 deg about z:", axis_angle_quaternion([0, 0, 1], 45))
++print("halfway to -q:", slerp(start, -q_z, 0.5))
+diff --git a/self-study/roadmap/code/transforms/quaternions.txt b/self-study/roadmap/code/transforms/quaternions.txt
+new file mode 100644
+index 0000000..43fb2c1
+--- /dev/null
++++ b/self-study/roadmap/code/transforms/quaternions.txt
+@@ -0,0 +1,6 @@
++x first, then z: [0.5 0.5 0.5 0.5]
++120 deg about (1, 1, 1): [0.5 0.5 0.5 0.5]
++z first, then x: [ 0.5  0.5 -0.5  0.5]
++front after the 90 deg turn about z: [0. 1. 0.]
++halfway: [0.924 0.    0.    0.383] / 45 deg about z: [0.924 0.    0.    0.383]
++halfway to -q: [0.924 0.    0.    0.383]
+diff --git a/self-study/roadmap/code/vectors-matrices/two_markers.py b/self-study/roadmap/code/vectors-matrices/two_markers.py
+new file mode 100644
+index 0000000..c4adc14
+--- /dev/null
++++ b/self-study/roadmap/code/vectors-matrices/two_markers.py
+@@ -0,0 +1,21 @@
++"""Pixels per meter of a camera from two markers, with one pixel read wrong."""
++import numpy as np
++
++
++def scale_and_offset(positions, pixels):
++    """Solve s * x + c = pixel for the two unknowns s and c."""
++    A = np.column_stack([positions, np.ones(2)])
++    return np.linalg.solve(A, pixels)
++
++
++for second in (0.3, 0.101, 0.1):
++    positions = np.array([0.1, second])
++    pixels = 500 * positions + 100  # the true camera: s = 500, c = 100
++    try:
++        s, c = scale_and_offset(positions, pixels)
++        s_bad, c_bad = scale_and_offset(positions, pixels + [0, 1])
++    except np.linalg.LinAlgError as error:
++        print(f"markers 0.1 and {second} m: {error}")
++        continue
++    print(f"markers 0.1 and {second} m: s = {s:.0f}, c = {c:.0f}",
++          f"/ one pixel off: s = {s_bad:.0f}, c = {c_bad:.1f}")
+diff --git a/self-study/roadmap/code/vectors-matrices/two_markers.txt b/self-study/roadmap/code/vectors-matrices/two_markers.txt
+new file mode 100644
+index 0000000..fc53f7a
+--- /dev/null
++++ b/self-study/roadmap/code/vectors-matrices/two_markers.txt
+@@ -0,0 +1,3 @@
++markers 0.1 and 0.3 m: s = 500, c = 100 / one pixel off: s = 505, c = 99.5
++markers 0.1 and 0.101 m: s = 500, c = 100 / one pixel off: s = 1500, c = 0.0
++markers 0.1 and 0.1 m: Singular matrix
+diff --git a/self-study/roadmap/converted.json b/self-study/roadmap/converted.json
+index ed32154..865a92b 100644
+--- a/self-study/roadmap/converted.json
++++ b/self-study/roadmap/converted.json
+@@ -465,6 +465,29 @@
+  "figures/transformer/positional-encoding.svg": "32dbc90042ff9e5455a947b5232f8d388402ef83e210079bc212821530113146",
+  "figures/transformer/rnn-vs-attention.svg": "86ef3f1868c50979528377cb350dc51a606009149eac69170f95342aeb65405d",
+  "figures/transformer/scaling.svg": "a13a2299a324c7f9eb9e3d13e21d31e6f29c2bf78cd31e604e51b772627729b3",
++ "figures/transforms/axes-3d.svg": "becbc4a347149f64f1a2065981bd29e9d96cfe7f942523e62a1cc478cc532b07",
++ "figures/transforms/axis-angle-120.svg": "5407f6822efe7e48ffbf9b502a81401b79d2ecc63e708d8edec4b7f123c38db0",
++ "figures/transforms/compose-2d.svg": "4976037e3b5909a75558f8209b80b17d21af9e75436c911ce45768dbbab38a58",
++ "figures/transforms/frame-b-2d.svg": "10130e8bfbe57e0649d791d82e83dfa7dc03b5ce7f7c0f95c0da2be197a25e2b",
++ "figures/transforms/frames-intro.svg": "ae1b2985fd158be687722996a14c4afbd518f29a84a4a50b79ed9872b451da72",
++ "figures/transforms/frames.svg": "d51074f4d1223b876d15eae4a1dba2cce120a7ed4bf7e8132cda2e7bbaeb15ea",
++ "figures/transforms/gimbal-lock.svg": "ce4fcb110fd6e97943573ff79d3194f6082b10b19e76e0ee858949bc78210344",
++ "figures/transforms/handeye-chain.svg": "b3fc2e91c39735615bf8e94956e2e812dd943b03bd2dad6149545af8b61c1508",
++ "figures/transforms/homogeneous-flow.svg": "d4dd76f26b013ca9aed467c7063b26d47033ef03ffcf20d2ecf7ea8b79dc9bfa",
++ "figures/transforms/inverse-flow.svg": "ad9475b5513124bceb54498c28324041878e51e8a5c17e77e4c93791e3587715",
++ "figures/transforms/map-odom.svg": "fc75188729ef1e20df2496bb903ed945bcb8345a50dc456f0bd95de0c02ba0b4",
++ "figures/transforms/optical-frame.svg": "91b2a3c6125c01569238f99c4fc932510228ac808ca5c920b588c923df8316b8",
++ "figures/transforms/order-3d.svg": "f789a828597a8732a22cfed181ca4b9493dab244793dcb15f9d1cf4b506082e8",
++ "figures/transforms/order-compare.svg": "13defab12a8d31a1ef3084bbed7453a6bee1158a250f159b9f53f2e06ec5fec4",
++ "figures/transforms/order-local-world.svg": "20d5707447d1c9023bff676b727747201879081c0a7cf0c7d74d00a4a901d6bd",
++ "figures/transforms/quaternion-half.svg": "b2e944d9566b7ebca2099fb1a24646839a6c79ab33d8a3d32046f8d862d51ce6",
++ "figures/transforms/rotation-matrix-2d.svg": "3edf2a0f6303f7c9eee04fe16e7882c8921c8def233b5d41c1ebfd4e1f25a2ae",
++ "figures/transforms/slerp-hand.svg": "1d56b896eb7e03916fa8d7fb41e95b4c2bff9d8f955cf0377045047629d4fad8",
++ "figures/transforms/slerp.svg": "a8437e3f9e7672d386940eab1f6fe7636b2c4215e8fc2c04806e7bd9ccffca5b",
++ "figures/transforms/triangle-30.svg": "b8c036b0d0749b241d662fd450006afaae85eb3a1c503511a4301b692abda1b2",
++ "figures/transforms/twist-arc.svg": "838a9e88e24e474d2696d848df0adec123a3ddd1f9a6d8d40170ac3f464a3d41",
++ "figures/transforms/unit-circle.svg": "ff960fb0364ce1aab2dd1d969ef25668efa10f08ca08301445956507a196e646",
++ "figures/transforms/viewpoints.svg": "abd9aed0fb4e6d77a120c16d9009b3e7f25df62b6c6fabb5b82fcac3a7723479",
+  "figures/vae/act-cvae.svg": "8d4d53e1ea4f610e307e879bc58641a7acbb40d018f0a18ed4a6b56f5d76354c",
+  "figures/vae/ae-gaps.svg": "170fabf80d4fb293dfb8861bef80d056d3624c16d598e5b6c7a4dce1c0c7f86d",
+  "figures/vae/autoencoder.svg": "71de62d1ef0e6978d11e402e26e96a43a0228dc3900197b58374bfde00240479",
+@@ -484,6 +507,14 @@
+  "figures/vae/reparam-shift.svg": "b6e92e53aedae3889603ba767fa12590a4ab150c775b1cf266d8d0aaea317c7a",
+  "figures/vae/vae-regions.svg": "ba9441b6e0932db9ed698433184b4c12468fd63a1365d80bc3a3edcbef159cc9",
+  "figures/vae/vae.svg": "0cd7700570c377f273fd2d37b64a406b485945a130081f01505ebfeb7170edea",
++ "figures/vectors-matrices/calib-lines.svg": "96ddc46facd6563a320fa99f32db40614dfb2b932c1053c7f2074dca99a8ee8f",
++ "figures/vectors-matrices/dot-slope.svg": "63b947952364315c4f7a7a3f0a63ddf2b42e9a24ffea913e220f5384e7cefac4",
++ "figures/vectors-matrices/jacobian-columns.svg": "daeeb0db5ec60a6880809259e0dfb7cab6adccc56e0c93e44dcdf85fa30a506c",
++ "figures/vectors-matrices/matrix-columns.svg": "52e6a83be75c5f3f288d53afcfc3050d7314b000130098dd3a3c73ac6a0b3949",
++ "figures/vectors-matrices/order-matters.svg": "658f6f8fb6e05198bd15125a876aea78bb2f24cbbc587deeefd6689f334862e6",
++ "figures/vectors-matrices/singular.svg": "ba57c9c49516822aa3b84ca21fc82da1c289bef001b2897acd0544d2913ce6bd",
++ "figures/vectors-matrices/vector-add.svg": "ebcf7521e9253bb5b4f820258e77e3404aa6c736c55ef3bdea138e383c008363",
++ "figures/vectors-matrices/vector-norm.svg": "7e7e1f080166b2f75c3ed65f15c8ce26dd78111db088d70e1fd5f961e39e436a",
+  "figures/vit/bias-data.svg": "e88eb9e1d3984165d7370f5b27c1d25ed456a13ecf55db4540d4ab74f3d1fb99",
+  "figures/vit/cls-token.svg": "10b1f6312d8dbfb5d9ba1522a37ef2e1ddfa4d0e104fb1c07b2fb8124a2fe80c",
+  "figures/vit/data-scale.svg": "7740570f954785d8e83273e72d1e864309e127d6ddf27cec66e767f13526fa0f",
+@@ -561,7 +592,9 @@
+  "lessons/teleop-dataset.md": "bc9504b874002c0fe8fc977800fcad7924bffdefbd46d912cc108b14113913aa",
+  "lessons/tokenizer.md": "af36be2482f6d1a0b1c693b372f25a75f9c816359dfb9d2a764eef1d398d6190",
+  "lessons/transformer.md": "46e7bff1db0880066dd0e4cf06cc849b81c51875f29dd46dfafde773f894d9a3",
++ "lessons/transforms.md": "6b6d147ea634bc3625c4fe677d3ea8270c17a16067b8cb774b754b2fa1eef679",
+  "lessons/vae.md": "8061359aa80e0157de38fffa33a3bc0e5b6de36238898f059d1db309065e6a61",
++ "lessons/vectors-matrices.md": "406544ebb1751aa0a1af1f20dbe35f593d0b4ccb7410fde15afe0ecaf75e9c38",
+  "lessons/vit.md": "7475a3fdca1083278e87be979d650a023401418d941c3e27df21e1436831706a",
+  "lessons/vla-rl.md": "fa2a37f4a5eb0f24aaae956808197a87f7af22be72a47a9ab079cf6c574f2476",
+  "lessons/vla-tokens.md": "ad32608d0ddb34a75f81b4bad9693134f191f30cedf46427b12b421642628edb"
+diff --git a/self-study/roadmap/figures/transforms/axes-3d.svg b/self-study/roadmap/figures/transforms/axes-3d.svg
+new file mode 100644
+index 0000000..ae6a24d
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/axes-3d.svg
+@@ -0,0 +1,34 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" width="660" height="300" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-axes-3d-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-axes-3d-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="transforms-axes-3d-arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-blue,#7EBBE0)"/></marker><marker id="transforms-axes-3d-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-amber,#E2AC63)"/></marker></defs>
++<rect x="1" y="1" width="658" height="298" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="110" y="34" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">R<tspan dy="4" font-size="12">x</tspan><tspan dy="-4">​</tspan>(90°): x축 중심</text>
++<line x1="110" y1="170" x2="59" y2="208.2" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-red)"/>
++<text x="47.8" y="221.7" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">x</text>
++<line x1="110" y1="170" x2="190.8" y2="188.7" stroke="var(--lf-green,#80CDA7)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-green)"/>
++<text x="208.5" y="197.8" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">y</text>
++<line x1="110" y1="170" x2="110" y2="85" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-sky)"/>
++<text x="110" y="71.3" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="middle">z</text>
++<path d="M166.0,174.7 L165.7,172.7 L165.4,170.8 L165.0,168.8 L164.5,166.8 L164.0,164.9 L163.4,162.9 L162.8,161.0 L162.1,159.0 L161.4,157.1 L160.6,155.2 L159.7,153.3 L158.9,151.4 L157.9,149.5 L156.9,147.7 L155.9,145.9 L154.8,144.1 L153.6,142.3 L152.5,140.6 L151.2,138.9 L150.0,137.2 L148.7,135.5 L147.3,133.9 L145.9,132.4 L144.5,130.8 L143.0,129.4 L141.5,127.9 L140.0,126.5 L138.4,125.2 L136.8,123.9 L135.2,122.6 L133.6,121.4 L131.9,120.2 L130.2,119.1 L128.5,118.1 L126.8,117.1 L125.0,116.1 L123.2,115.2 L121.5,114.4 L119.7,113.6 L117.9,112.9" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2.2" marker-end="url(#transforms-axes-3d-arrow-amber)"/>
++<text x="110" y="252" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">y축 → z 방향</text>
++<text x="110" y="274" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">z축 → −y 방향</text>
++<text x="330" y="34" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">R<tspan dy="4" font-size="12">y</tspan><tspan dy="-4">​</tspan>(90°): y축 중심</text>
++<line x1="330" y1="170" x2="279" y2="208.2" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-red)"/>
++<text x="267.8" y="221.7" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">x</text>
++<line x1="330" y1="170" x2="410.8" y2="188.7" stroke="var(--lf-green,#80CDA7)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-green)"/>
++<text x="428.5" y="197.8" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">y</text>
++<line x1="330" y1="170" x2="330" y2="85" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-sky)"/>
++<text x="330" y="71.3" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="middle">z</text>
++<path d="M325.0,114.8 L323.9,116.0 L322.8,117.2 L321.6,118.4 L320.5,119.7 L319.4,121.1 L318.3,122.5 L317.2,124.0 L316.2,125.5 L315.1,127.1 L314.1,128.7 L313.0,130.4 L312.0,132.0 L311.1,133.8 L310.1,135.5 L309.1,137.4 L308.2,139.2 L307.3,141.1 L306.4,143.0 L305.6,144.9 L304.8,146.9 L304.0,148.8 L303.2,150.8 L302.4,152.9 L301.7,154.9 L301.0,157.0 L300.4,159.0 L299.7,161.1 L299.1,163.2 L298.6,165.3 L298.1,167.4 L297.6,169.5 L297.1,171.6 L296.7,173.7 L296.3,175.8 L295.9,177.9 L295.6,180.0 L295.3,182.1 L295.0,184.2 L294.8,186.2 L294.6,188.2" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2.2" marker-end="url(#transforms-axes-3d-arrow-amber)"/>
++<text x="330" y="252" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">z축 → x 방향</text>
++<text x="330" y="274" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">x축 → −z 방향</text>
++<text x="550" y="34" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="middle">R<tspan dy="4" font-size="12">z</tspan><tspan dy="-4">​</tspan>(90°): z축 중심</text>
++<line x1="550" y1="170" x2="499" y2="208.2" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-red)"/>
++<text x="487.8" y="221.7" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">x</text>
++<line x1="550" y1="170" x2="630.8" y2="188.7" stroke="var(--lf-green,#80CDA7)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-green)"/>
++<text x="648.5" y="197.8" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">y</text>
++<line x1="550" y1="170" x2="550" y2="85" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2" marker-end="url(#transforms-axes-3d-arrow-sky)"/>
++<text x="550" y="71.3" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="middle">z</text>
++<path d="M522.5,198.3 L524.5,198.6 L526.5,198.9 L528.5,199.1 L530.6,199.3 L532.7,199.5 L534.8,199.6 L536.9,199.7 L539.0,199.8 L541.1,199.8 L543.3,199.8 L545.4,199.8 L547.6,199.7 L549.7,199.6 L551.9,199.5 L554.1,199.4 L556.2,199.2 L558.3,199.0 L560.5,198.8 L562.6,198.5 L564.7,198.2 L566.8,197.9 L568.9,197.5 L571.0,197.1 L573.0,196.7 L575.0,196.3 L577.0,195.8 L579.0,195.3 L580.9,194.8 L582.8,194.2 L584.7,193.7 L586.5,193.1 L588.3,192.4 L590.0,191.8 L591.7,191.1 L593.4,190.4 L595.0,189.7 L596.6,189.0 L598.1,188.2 L599.6,187.5 L601.0,186.7" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2.2" marker-end="url(#transforms-axes-3d-arrow-amber)"/>
++<text x="550" y="252" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">x축 → y 방향</text>
++<text x="550" y="274" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">y축 → −x 방향</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/axis-angle-120.svg b/self-study/roadmap/figures/transforms/axis-angle-120.svg
+new file mode 100644
+index 0000000..de8f2fa
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/axis-angle-120.svg
+@@ -0,0 +1,33 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 310" width="620" height="310" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-axis-angle-120-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-axis-angle-120-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="transforms-axis-angle-120-arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-blue,#7EBBE0)"/></marker><marker id="transforms-axis-angle-120-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-amber,#E2AC63)"/></marker><marker id="transforms-axis-angle-120-arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-violet,#BBAEE6)"/></marker></defs>
++<rect x="1" y="1" width="618" height="308" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="170" y1="190" x2="98" y2="244" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-axis-angle-120-arrow-red)"/>
++<text x="82.2" y="260.9" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">x</text>
++<line x1="170" y1="190" x2="284" y2="216.4" stroke="var(--lf-green,#80CDA7)" stroke-width="2.5" marker-end="url(#transforms-axis-angle-120-arrow-green)"/>
++<text x="309.1" y="227.2" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">y</text>
++<line x1="170" y1="190" x2="170" y2="70" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.5" marker-end="url(#transforms-axis-angle-120-arrow-sky)"/>
++<text x="170" y="48.6" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="middle">z</text>
++<line x1="170" y1="190" x2="218.3" y2="144.5" stroke="var(--lf-violet,#BBAEE6)" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#transforms-axis-angle-120-arrow-violet)"/>
++<text x="182" y="112" fill="var(--lf-violet,#BBAEE6)" font-size="14" text-anchor="start">축 (1, 1, 1)</text>
++<path d="M110.7,257.7 L114.3,260.7 L118.0,263.6 L121.8,266.3 L125.7,268.9 L129.7,271.2 L133.9,273.4 L138.1,275.4 L142.4,277.3 L146.8,278.9 L151.3,280.3 L155.8,281.6 L160.4,282.6 L165.1,283.4 L169.7,284.1 L174.4,284.5 L179.1,284.7 L183.9,284.8 L188.6,284.6 L193.3,284.2 L198.0,283.6 L202.7,282.8 L207.3,281.8 L211.9,280.6 L216.4,279.2 L220.9,277.6 L225.3,275.8 L229.6,273.9 L233.9,271.7 L238.0,269.4 L242.1,266.9 L246.0,264.2 L249.8,261.3 L253.5,258.3 L257.1,255.1 L260.5,251.8 L263.8,248.4 L266.9,244.8 L269.8,241.1 L272.6,237.2 L275.3,233.2" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2" marker-end="url(#transforms-axis-angle-120-arrow-amber)"/>
++<path d="M289.7,198.4 L290.6,193.7 L291.4,189.0 L291.9,184.4 L292.2,179.7 L292.3,174.9 L292.2,170.2 L291.9,165.5 L291.4,160.9 L290.7,156.2 L289.8,151.6 L288.6,147.1 L287.3,142.6 L285.8,138.1 L284.1,133.8 L282.2,129.5 L280.1,125.3 L277.9,121.2 L275.4,117.2 L272.8,113.4 L270.0,109.6 L267.0,106.0 L263.9,102.5 L260.7,99.1 L257.3,95.9 L253.7,92.9 L250.0,90.0 L246.2,87.3 L242.3,84.7 L238.3,82.4 L234.1,80.2 L229.9,78.2 L225.6,76.3 L221.2,74.7 L216.7,73.3 L212.2,72.0 L207.6,71.0 L202.9,70.2 L198.3,69.5 L193.6,69.1 L188.9,68.9" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2" marker-end="url(#transforms-axis-angle-120-arrow-amber)"/>
++<path d="M151.6,74.4 L147.1,76.0 L142.7,77.8 L138.4,79.7 L134.1,81.9 L130.0,84.2 L125.9,86.7 L122.0,89.4 L118.2,92.3 L114.5,95.3 L110.9,98.5 L107.5,101.8 L104.2,105.2 L101.1,108.8 L98.2,112.5 L95.4,116.4 L92.7,120.4 L90.3,124.4 L88.0,128.6 L85.9,132.9 L84.0,137.2 L82.3,141.6 L80.8,146.1 L79.4,150.7 L78.3,155.2 L77.4,159.9 L76.6,164.6 L76.1,169.2 L75.8,173.9 L75.7,178.7 L75.8,183.4 L76.1,188.1 L76.6,192.7 L77.3,197.4 L78.2,202.0 L79.4,206.5 L80.7,211.0 L82.2,215.5 L83.9,219.8 L85.8,224.1 L87.9,228.3" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2" marker-end="url(#transforms-axis-angle-120-arrow-amber)"/>
++<text x="370" y="50" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">돌기 전 → 돈 뒤</text>
++<text x="370" y="78" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="start">x축 → y축 자리</text>
++<text x="370" y="102" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="start">y축 → z축 자리</text>
++<text x="370" y="126" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="start">z축 → x축 자리</text>
++<text x="370" y="166" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="start">R =</text>
++<path d="M410,144 L404,144 L404,230 L410,230" fill="none" stroke="var(--lf-text,#E8EEF2)" stroke-width="1.5"/>
++<path d="M534,144 L540,144 L540,230 L534,230" fill="none" stroke="var(--lf-text,#E8EEF2)" stroke-width="1.5"/>
++<text x="432" y="166" fill="var(--lf-red,#E8A0A0)" font-size="15" text-anchor="middle">0</text>
++<text x="472" y="166" fill="var(--lf-green,#80CDA7)" font-size="15" text-anchor="middle">0</text>
++<text x="512" y="166" fill="var(--lf-blue,#7EBBE0)" font-size="15" text-anchor="middle">1</text>
++<text x="432" y="192" fill="var(--lf-red,#E8A0A0)" font-size="15" text-anchor="middle">1</text>
++<text x="472" y="192" fill="var(--lf-green,#80CDA7)" font-size="15" text-anchor="middle">0</text>
++<text x="512" y="192" fill="var(--lf-blue,#7EBBE0)" font-size="15" text-anchor="middle">0</text>
++<text x="432" y="218" fill="var(--lf-red,#E8A0A0)" font-size="15" text-anchor="middle">0</text>
++<text x="472" y="218" fill="var(--lf-green,#80CDA7)" font-size="15" text-anchor="middle">1</text>
++<text x="512" y="218" fill="var(--lf-blue,#7EBBE0)" font-size="15" text-anchor="middle">0</text>
++<text x="370" y="262" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="start">세 번 돌면 처음 자리: 한 번에 120°</text>
++<text x="370" y="284" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="start">축의 단위 벡터 (0.577, 0.577, 0.577)</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/frame-b-2d.svg b/self-study/roadmap/figures/transforms/frame-b-2d.svg
+new file mode 100644
+index 0000000..3bb763a
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/frame-b-2d.svg
+@@ -0,0 +1,52 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-frame-b-2d-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-frame-b-2d-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="transforms-frame-b-2d-arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-violet,#BBAEE6)"/></marker><marker id="transforms-frame-b-2d-arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2,#B3C0C9)"/></marker></defs>
++<rect x="1" y="1" width="598" height="318" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="60" y1="275" x2="60" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="110" y1="275" x2="110" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="160" y1="275" x2="160" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="210" y1="275" x2="210" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="260" y1="275" x2="260" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="310" y1="275" x2="310" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="275" x2="310" y2="275" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="225" x2="310" y2="225" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="175" x2="310" y2="175" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="125" x2="310" y2="125" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="75" x2="310" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="275" x2="310" y2="275" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<line x1="60" y1="275" x2="60" y2="75" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<text x="110" y="291" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<text x="160" y="291" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<text x="210" y="291" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">3</text>
++<text x="260" y="291" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">4</text>
++<text x="310" y="291" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">5</text>
++<text x="46" y="229" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<text x="46" y="179" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<text x="46" y="129" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">3</text>
++<text x="46" y="79" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">4</text>
++<line x1="60" y1="275" x2="120" y2="275" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2.5" marker-end="url(#transforms-frame-b-2d-arrow-gray)"/>
++<line x1="60" y1="275" x2="60" y2="215" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2.5" marker-end="url(#transforms-frame-b-2d-arrow-gray)"/>
++<text x="135" y="291" fill="var(--lf-text2,#B3C0C9)" font-size="14" text-anchor="middle">x<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">​</tspan></text>
++<text x="70" y="214" fill="var(--lf-text2,#B3C0C9)" font-size="14" text-anchor="start">y<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">​</tspan></text>
++<circle cx="60" cy="275" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2"/>
++<line x1="210" y1="225" x2="210" y2="175" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-frame-b-2d-arrow-red)"/>
++<line x1="210" y1="225" x2="160" y2="225" stroke="var(--lf-green,#80CDA7)" stroke-width="2.5" marker-end="url(#transforms-frame-b-2d-arrow-green)"/>
++<circle cx="210" cy="225" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-red,#E8A0A0)" stroke-width="2"/>
++<text x="200" y="179" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="end">x<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan></text>
++<text x="152" y="230" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="end">y<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan></text>
++<line x1="210" y1="225" x2="210" y2="125" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" stroke-dasharray="5 4"/>
++<line x1="210" y1="125" x2="160" y2="125" stroke="var(--lf-green,#80CDA7)" stroke-width="2" stroke-dasharray="5 4"/>
++<line x1="60" y1="275" x2="210" y2="225" stroke="var(--lf-violet,#BBAEE6)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#transforms-frame-b-2d-arrow-violet)"/>
++<circle cx="160" cy="125" r="7" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="150" y="115" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="end">(2, 3)</text>
++<text x="218" y="179" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="start">2칸</text>
++<text x="185" y="115" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="middle">1칸</text>
++<text x="156" y="263" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="start">(3, 1)</text>
++<text x="220" y="245" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="start">b</text>
++<text x="360" y="56" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">좌표계 b: 90° 회전, 원점 (3, 1)</text>
++<text x="360" y="96" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="start">R<tspan dy="4" font-size="12">ab</tspan><tspan dy="-4">​</tspan> p<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan> = (−1, 2)</text>
++<text x="360" y="120" fill="var(--lf-violet,#BBAEE6)" font-size="15" text-anchor="start">+ p<tspan dy="4" font-size="12">ab</tspan><tspan dy="-4">​</tspan> = (3, 1)</text>
++<line x1="360" y1="132" x2="560" y2="132" stroke="var(--lf-line,#2C3B47)" stroke-width="1.5"/>
++<text x="360" y="156" fill="var(--lf-amber,#E2AC63)" font-size="16" text-anchor="start">p<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">​</tspan> = (2, 3)</text>
++<text x="360" y="210" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="start">빨간 점선: x<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan> 방향 2칸 = 위로 2</text>
++<text x="360" y="232" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start">초록 점선: y<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan> 방향 1칸 = 왼쪽 1</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/gimbal-lock.svg b/self-study/roadmap/figures/transforms/gimbal-lock.svg
+new file mode 100644
+index 0000000..5e19318
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/gimbal-lock.svg
+@@ -0,0 +1,24 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 330" width="660" height="330" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-gimbal-lock-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-gimbal-lock-arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-blue,#7EBBE0)"/></marker></defs>
++<rect x="1" y="1" width="658" height="328" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="165" y="38" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="middle">피치 = 0°</text>
++<line x1="165" y1="150" x2="165" y2="55" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.5" marker-end="url(#transforms-gimbal-lock-arrow-sky)"/>
++<text x="173" y="59" fill="var(--lf-blue,#7EBBE0)" font-size="13" text-anchor="start">요의 축 z</text>
++<path d="M141.5,132.9 L134.4,133.2 L128.3,133.9 L123.3,135.2 L119.5,136.9 L117.1,139.0 L116.2,141.4 L116.8,144.2 L118.8,147.0 L122.2,150.0 L127.0,153.0 L132.9,155.8 L139.7,158.6 L147.4,161.0 L155.5,163.1 L164.0,164.8 L172.5,166.1 L180.7,166.8 L188.5,167.1 L195.6,166.8 L201.7,166.1 L206.7,164.8 L210.5,163.1 L212.9,161.0 L213.8,158.6 L213.2,155.8 L211.2,153.0 L207.8,150.0 L203.0,147.0 L197.1,144.2 L190.3,141.4" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2" marker-end="url(#transforms-gimbal-lock-arrow-sky)"/>
++<line x1="165" y1="150" x2="260" y2="150" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-gimbal-lock-arrow-red)"/>
++<text x="266" y="155" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="start">롤의 축 x</text>
++<path d="M248.2,162.2 L248.0,167.3 L247.2,171.8 L246.0,175.7 L244.3,178.9 L242.2,181.1 L239.9,182.4 L237.2,182.7 L234.4,182.0 L231.5,180.4 L228.6,177.8 L225.8,174.4 L223.1,170.2 L220.8,165.5 L218.7,160.2 L217.0,154.7 L215.8,149.0 L215.0,143.3 L214.8,137.8 L215.0,132.7 L215.8,128.2 L217.0,124.3 L218.7,121.1 L220.8,118.9 L223.1,117.6 L225.8,117.3 L228.6,118.0 L231.5,119.6 L234.4,122.2 L237.2,125.6 L239.9,129.8" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" marker-end="url(#transforms-gimbal-lock-arrow-red)"/>
++<circle cx="165" cy="150" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text,#E8EEF2)" stroke-width="2"/>
++<text x="495" y="38" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="middle">피치 = 90°</text>
++<line x1="495" y1="150" x2="495" y2="55" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.5" marker-end="url(#transforms-gimbal-lock-arrow-sky)"/>
++<text x="503" y="59" fill="var(--lf-blue,#7EBBE0)" font-size="13" text-anchor="start">요의 축 z</text>
++<path d="M471.5,132.9 L464.4,133.2 L458.3,133.9 L453.3,135.2 L449.5,136.9 L447.1,139.0 L446.2,141.4 L446.8,144.2 L448.8,147.0 L452.2,150.0 L457.0,153.0 L462.9,155.8 L469.7,158.6 L477.4,161.0 L485.5,163.1 L494.0,164.8 L502.5,166.1 L510.7,166.8 L518.5,167.1 L525.6,166.8 L531.7,166.1 L536.7,164.8 L540.5,163.1 L542.9,161.0 L543.8,158.6 L543.2,155.8 L541.2,153.0 L537.8,150.0 L533.0,147.0 L527.1,144.2 L520.3,141.4" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2" marker-end="url(#transforms-gimbal-lock-arrow-sky)"/>
++<line x1="495" y1="150" x2="495" y2="245" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-gimbal-lock-arrow-red)"/>
++<text x="503" y="249" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="start">롤의 축 x (아래로 눕음)</text>
++<path d="M513.0,210.4 L517.8,212.3 L522.0,214.4 L525.4,216.5 L527.8,218.6 L529.3,220.7 L529.7,222.6 L529.0,224.3 L527.3,225.8 L524.7,227.0 L521.1,227.9 L516.7,228.5 L511.7,228.7 L506.2,228.5 L500.3,227.9 L494.3,227.0 L488.3,225.8 L482.5,224.3 L477.0,222.6 L472.2,220.7 L468.0,218.6 L464.6,216.5 L462.2,214.4 L460.7,212.3 L460.3,210.4 L461.0,208.7 L462.7,207.2 L465.3,206.0 L468.9,205.1 L473.3,204.5 L478.3,204.3" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#transforms-gimbal-lock-arrow-red)"/>
++<circle cx="495" cy="150" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text,#E8EEF2)" stroke-width="2"/>
++<line x1="330" y1="30" x2="330" y2="250" stroke="var(--lf-line,#2C3B47)" stroke-width="1.5"/>
++<text x="165" y="280" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="middle">두 축이 직각이라 롤과 요가 서로 다른 일을 합니다</text>
++<text x="495" y="280" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="middle">두 축이 한 직선이라 롤은 거꾸로 도는 요입니다</text>
++<text x="330" y="312" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="middle">rpy (30°, 90°, 0°)와 (0°, 90°, −30°)의 회전 행렬이 같습니다</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/map-odom.svg b/self-study/roadmap/figures/transforms/map-odom.svg
+new file mode 100644
+index 0000000..900f7d6
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/map-odom.svg
+@@ -0,0 +1,57 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 330" width="660" height="330" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-map-odom-arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-violet,#BBAEE6)"/></marker><marker id="transforms-map-odom-arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2,#B3C0C9)"/></marker></defs>
++<rect x="1" y="1" width="658" height="328" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="60" y1="285" x2="60" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="60" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0</text>
++<line x1="102" y1="285" x2="102" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="102" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<line x1="144" y1="285" x2="144" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="144" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<line x1="186" y1="285" x2="186" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="186" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">3</text>
++<line x1="228" y1="285" x2="228" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="228" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">4</text>
++<line x1="270" y1="285" x2="270" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="270" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">5</text>
++<line x1="312" y1="285" x2="312" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="312" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">6</text>
++<line x1="60" y1="285" x2="312" y2="285" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="243" x2="312" y2="243" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="46" y="247" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<line x1="60" y1="201" x2="312" y2="201" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="46" y="205" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<line x1="60" y1="159" x2="312" y2="159" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="46" y="163" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">3</text>
++<line x1="60" y1="117" x2="312" y2="117" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="46" y="121" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">4</text>
++<line x1="60" y1="75" x2="312" y2="75" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="46" y="79" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">5</text>
++<line x1="60" y1="285" x2="110" y2="285" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2.5" marker-end="url(#transforms-map-odom-arrow-gray)"/>
++<line x1="60" y1="285" x2="60" y2="235" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2.5" marker-end="url(#transforms-map-odom-arrow-gray)"/>
++<text x="108" y="316" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">x<tspan dy="4" font-size="12">map</tspan><tspan dy="-4">​</tspan></text>
++<text x="66" y="231" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">y<tspan dy="4" font-size="12">map</tspan><tspan dy="-4">​</tspan></text>
++<circle cx="60" cy="285" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2"/>
++<text x="64" y="319" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">map</text>
++<line x1="270" y1="243" x2="270" y2="198" stroke="var(--lf-violet,#BBAEE6)" stroke-width="2.5" marker-end="url(#transforms-map-odom-arrow-violet)"/>
++<line x1="270" y1="243" x2="225" y2="243" stroke="var(--lf-violet,#BBAEE6)" stroke-width="2.5" marker-end="url(#transforms-map-odom-arrow-violet)"/>
++<text x="276" y="203" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="start">x<tspan dy="4" font-size="12">odom</tspan><tspan dy="-4">​</tspan></text>
++<text x="212" y="226" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="start">y<tspan dy="4" font-size="12">odom</tspan><tspan dy="-4">​</tspan></text>
++<circle cx="270" cy="243" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-violet,#BBAEE6)" stroke-width="2"/>
++<text x="278" y="261" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="start">odom</text>
++<line x1="66" y1="282" x2="264" y2="246" stroke="var(--lf-violet,#BBAEE6)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#transforms-map-odom-arrow-violet)"/>
++<line x1="270" y1="193" x2="270" y2="169" stroke="var(--lf-amber,#E2AC63)" stroke-width="2" stroke-dasharray="4 4"/>
++<text x="260" y="188.4" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="end">odom에서 (2, 0)</text>
++<path d="M270.0,145.0 L260.0,167.0 L280.0,167.0 Z" fill="var(--lf-amber-soft,#46341B)" stroke="var(--lf-amber,#E2AC63)" stroke-width="2"/>
++<text x="256" y="149" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="end">base_link</text>
++<text x="278" y="140" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="start">map에서 (5, 3)</text>
++<text x="365" y="52" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">오도메트리: T<tspan dy="4" font-size="12">odom,base</tspan><tspan dy="-4">​</tspan></text>
++<text x="365" y="74" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="start">(2, 0), 요 0°</text>
++<text x="365" y="108" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">위치 추정: T<tspan dy="4" font-size="12">map,base</tspan><tspan dy="-4">​</tspan></text>
++<text x="365" y="130" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="start">(5, 3), 요 90°</text>
++<line x1="365" y1="146" x2="640" y2="146" stroke="var(--lf-line,#2C3B47)" stroke-width="1.5"/>
++<text x="365" y="172" fill="var(--lf-violet,#BBAEE6)" font-size="14" text-anchor="start">T<tspan dy="4" font-size="12">map,odom</tspan><tspan dy="-4">​</tspan> = T<tspan dy="4" font-size="12">map,base</tspan><tspan dy="-4">​</tspan> (T<tspan dy="4" font-size="12">odom,base</tspan><tspan dy="-4">​</tspan>)<tspan dy="-7" font-size="12">−1</tspan></text>
++<text x="365" y="198" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">(T<tspan dy="4" font-size="12">odom,base</tspan><tspan dy="-4">​</tspan>)<tspan dy="-7" font-size="12">−1</tspan><tspan dy="7">: (−2, 0), 요 0°</tspan></text>
++<text x="365" y="222" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">R(90°)(−2, 0) + (5, 3) = (5, 1)</text>
++<text x="365" y="252" fill="var(--lf-violet,#BBAEE6)" font-size="15" text-anchor="start">map → odom: (5, 1), 요 90°</text>
++<text x="365" y="290" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="start">확인: R(90°)(2, 0) + (5, 1) = (5, 3)</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/optical-frame.svg b/self-study/roadmap/figures/transforms/optical-frame.svg
+new file mode 100644
+index 0000000..b87435f
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/optical-frame.svg
+@@ -0,0 +1,31 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 372" width="660" height="372" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-optical-frame-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-optical-frame-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="transforms-optical-frame-arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-blue,#7EBBE0)"/></marker></defs>
++<rect x="1" y="1" width="658" height="370" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="140" y="42" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="middle">camera_link</text>
++<path d="M120.7,155.3 L164.7,155.3 L130.9,130.7 L86.9,130.7 Z" fill="var(--lf-blue-soft,#1C3D57)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.2"/>
++<path d="M120.7,199.3 L164.7,199.3 L164.7,155.3 L120.7,155.3 Z" fill="var(--lf-box,#1A2731)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.2"/>
++<path d="M164.7,199.3 L130.9,174.7 L130.9,130.7 L164.7,155.3 Z" fill="var(--lf-blue-soft,#1C3D57)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.2"/>
++<ellipse cx="147.8" cy="165" rx="9" ry="16" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<line x1="150" y1="165" x2="260" y2="165" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-optical-frame-arrow-red)"/>
++<text x="266" y="170" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="start">x 앞</text>
++<line x1="150" y1="165" x2="89.5" y2="121" stroke="var(--lf-green,#80CDA7)" stroke-width="2.5" marker-end="url(#transforms-optical-frame-arrow-green)"/>
++<text x="37.5" y="117" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="start">y 왼쪽</text>
++<line x1="150" y1="165" x2="150" y2="55" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.5" marker-end="url(#transforms-optical-frame-arrow-sky)"/>
++<text x="158" y="66" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="start">z 위</text>
++<circle cx="150" cy="165" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text,#E8EEF2)" stroke-width="2"/>
++<text x="440" y="42" fill="var(--lf-text,#E8EEF2)" font-size="15" text-anchor="middle">camera_optical_frame</text>
++<path d="M420.7,155.3 L464.7,155.3 L430.9,130.7 L386.9,130.7 Z" fill="var(--lf-blue-soft,#1C3D57)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.2"/>
++<path d="M420.7,199.3 L464.7,199.3 L464.7,155.3 L420.7,155.3 Z" fill="var(--lf-box,#1A2731)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.2"/>
++<path d="M464.7,199.3 L430.9,174.7 L430.9,130.7 L464.7,155.3 Z" fill="var(--lf-blue-soft,#1C3D57)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.2"/>
++<ellipse cx="447.8" cy="165" rx="9" ry="16" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<line x1="450" y1="165" x2="560" y2="165" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.5" marker-end="url(#transforms-optical-frame-arrow-sky)"/>
++<text x="566" y="170" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="start">z 앞</text>
++<line x1="450" y1="165" x2="510.5" y2="209" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-optical-frame-arrow-red)"/>
++<text x="516.5" y="223" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="start">x 오른쪽</text>
++<line x1="450" y1="165" x2="450" y2="253" stroke="var(--lf-green,#80CDA7)" stroke-width="2.5" marker-end="url(#transforms-optical-frame-arrow-green)"/>
++<text x="458" y="257" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="start">y 아래</text>
++<circle cx="450" cy="165" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text,#E8EEF2)" stroke-width="2"/>
++<text x="330" y="300" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="middle">광학 좌표의 축을 camera_link에서 잰 값 (R의 열)</text>
++<text x="330" y="324" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="middle">x = (0, −1, 0), y = (0, 0, −1), z = (1, 0, 0)</text>
++<text x="330" y="352" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="middle">URDF: rpy = "−1.5708 0 −1.5708"  →  R = R<tspan dy="4" font-size="12">z</tspan><tspan dy="-4">(−90°) R</tspan><tspan dy="4" font-size="12">x</tspan><tspan dy="-4">(−90°)</tspan></text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/order-local-world.svg b/self-study/roadmap/figures/transforms/order-local-world.svg
+new file mode 100644
+index 0000000..5c57458
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/order-local-world.svg
+@@ -0,0 +1,59 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-order-local-world-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-order-local-world-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="transforms-order-local-world-arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-blue,#7EBBE0)"/></marker><marker id="transforms-order-local-world-arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-violet,#BBAEE6)"/></marker><marker id="transforms-order-local-world-arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2,#B3C0C9)"/></marker></defs>
++<rect x="1" y="1" width="638" height="318" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="60" y1="285" x2="60" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="105" y1="285" x2="105" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="150" y1="285" x2="150" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="195" y1="285" x2="195" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="240" y1="285" x2="240" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="285" y1="285" x2="285" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="330" y1="285" x2="330" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="285" x2="330" y2="285" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="240" x2="330" y2="240" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="195" x2="330" y2="195" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="150" x2="330" y2="150" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="105" x2="330" y2="105" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="60" x2="330" y2="60" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="285" x2="330" y2="285" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<line x1="60" y1="285" x2="60" y2="60" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<text x="105" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<text x="150" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<text x="195" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">3</text>
++<text x="240" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">4</text>
++<text x="285" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">5</text>
++<text x="330" y="301" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">6</text>
++<text x="46" y="244" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<text x="46" y="199" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<text x="46" y="154" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">3</text>
++<text x="46" y="109" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">4</text>
++<text x="46" y="64" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">5</text>
++<line x1="60" y1="285" x2="96" y2="285" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2.5" marker-end="url(#transforms-order-local-world-arrow-gray)"/>
++<line x1="60" y1="285" x2="60" y2="249" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2.5" marker-end="url(#transforms-order-local-world-arrow-gray)"/>
++<circle cx="60" cy="285" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2"/>
++<text x="100" y="277" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">x<tspan dy="4" font-size="12">w</tspan><tspan dy="-4">​</tspan></text>
++<text x="68" y="247" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">y<tspan dy="4" font-size="12">w</tspan><tspan dy="-4">​</tspan></text>
++<line x1="195" y1="240" x2="195" y2="204" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.5" marker-end="url(#transforms-order-local-world-arrow-red)"/>
++<line x1="195" y1="240" x2="159" y2="240" stroke="var(--lf-green,#80CDA7)" stroke-width="2.5" marker-end="url(#transforms-order-local-world-arrow-green)"/>
++<circle cx="195" cy="240" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-red,#E8A0A0)" stroke-width="2"/>
++<text x="187" y="204" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="end">x<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan></text>
++<text x="153" y="245" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="end">y<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan></text>
++<text x="195" y="266" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="middle">처음 (3, 1)</text>
++<line x1="195" y1="150" x2="195" y2="114" stroke="var(--lf-blue,#7EBBE0)" stroke-width="3" marker-end="url(#transforms-order-local-world-arrow-sky)"/>
++<circle cx="195" cy="150" r="5" fill="var(--lf-blue-f,#7EBBE0)"/>
++<line x1="204" y1="231" x2="204" y2="159" stroke="var(--lf-blue,#7EBBE0)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#transforms-order-local-world-arrow-sky)"/>
++<text x="195" y="104" fill="var(--lf-blue,#7EBBE0)" font-size="13" text-anchor="middle">T<tspan dy="4" font-size="12">wb</tspan><tspan dy="-4">​</tspan> M</text>
++<text x="205" y="155" fill="var(--lf-blue,#7EBBE0)" font-size="13" text-anchor="start">(3, 3)</text>
++<line x1="285" y1="240" x2="285" y2="204" stroke="var(--lf-violet,#BBAEE6)" stroke-width="3" marker-end="url(#transforms-order-local-world-arrow-violet)"/>
++<circle cx="285" cy="240" r="5" fill="var(--lf-violet-f,#BBAEE6)"/>
++<line x1="204" y1="249" x2="276" y2="249" stroke="var(--lf-violet,#BBAEE6)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#transforms-order-local-world-arrow-violet)"/>
++<text x="285" y="194" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="middle">M T<tspan dy="4" font-size="12">wb</tspan><tspan dy="-4">​</tspan></text>
++<text x="285" y="266" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="middle">(5, 1)</text>
++<text x="390" y="50" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="start">M: x 방향으로 2 이동</text>
++<text x="390" y="92" fill="var(--lf-blue,#7EBBE0)" font-size="14" text-anchor="start">오른쪽에 곱하기 T<tspan dy="4" font-size="12">wb</tspan><tspan dy="-4">​</tspan> M</text>
++<text x="390" y="114" fill="var(--lf-blue,#7EBBE0)" font-size="13" text-anchor="start">로봇 자신의 x축 = 위쪽으로 2</text>
++<text x="390" y="156" fill="var(--lf-violet,#BBAEE6)" font-size="14" text-anchor="start">왼쪽에 곱하기 M T<tspan dy="4" font-size="12">wb</tspan><tspan dy="-4">​</tspan></text>
++<text x="390" y="178" fill="var(--lf-violet,#BBAEE6)" font-size="13" text-anchor="start">월드의 x축 = 오른쪽으로 2</text>
++<text x="390" y="230" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">오른쪽 곱: 움직이는 로봇 기준</text>
++<text x="390" y="252" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">왼쪽 곱: 고정된 월드 기준</text>
++<text x="390" y="284" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="start">화살표 하나 = 그때 로봇의 x축</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/quaternion-half.svg b/self-study/roadmap/figures/transforms/quaternion-half.svg
+new file mode 100644
+index 0000000..943158c
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/quaternion-half.svg
+@@ -0,0 +1,30 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 330" width="620" height="330" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<rect x="1" y="1" width="618" height="328" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="45" y1="170" x2="351" y2="170" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<line x1="195" y1="314" x2="195" y2="26" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<circle cx="195" cy="170" r="120" fill="none" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<text x="346" y="190" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="end">w</text>
++<text x="203" y="30" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">z</text>
++<line x1="279.9" y1="85.1" x2="110.1" y2="254.9" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.5" stroke-dasharray="6 5"/>
++<circle cx="315" cy="170" r="5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="318" y="157" fill="var(--lf-text,#E8EEF2)" font-size="12" text-anchor="start">θ = 0°</text>
++<circle cx="279.9" cy="85.1" r="6" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="289.9" y="79.1" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="start">θ = 90°</text>
++<circle cx="195" cy="50" r="5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="187" y="42" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="end">θ = 180°</text>
++<circle cx="75" cy="170" r="5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="67" y="162" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="end">θ = 360°</text>
++<circle cx="110.1" cy="254.9" r="6" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="102.1" y="274.9" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="end">θ = 450°</text>
++<path d="M231.0,170.0 L231.0,169.3 L231.0,168.6 L230.9,167.9 L230.9,167.2 L230.8,166.5 L230.8,165.8 L230.7,165.1 L230.6,164.4 L230.4,163.7 L230.3,163.0 L230.2,162.3 L230.0,161.6 L229.8,160.9 L229.6,160.2 L229.4,159.5 L229.2,158.9 L229.0,158.2 L228.8,157.5 L228.5,156.9 L228.3,156.2 L228.0,155.6 L227.7,154.9 L227.4,154.3 L227.1,153.7 L226.7,153.0 L226.4,152.4 L226.1,151.8 L225.7,151.2 L225.3,150.6 L224.9,150.0 L224.5,149.4 L224.1,148.8 L223.7,148.3 L223.3,147.7 L222.8,147.2 L222.4,146.6 L221.9,146.1 L221.4,145.6 L221.0,145.0 L220.5,144.5" fill="none" stroke="var(--lf-text,#E8EEF2)" stroke-width="1.5"/>
++<text x="237.4" y="158" fill="var(--lf-text,#E8EEF2)" font-size="12" text-anchor="start">θ/2</text>
++<text x="372" y="50" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">z축으로 θ만큼 도는 회전</text>
++<text x="372" y="74" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="start">q = (cos(θ/2), 0, 0, sin(θ/2))</text>
++<text x="372" y="118" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="start">θ = 90°: (0.707, 0, 0, 0.707)</text>
++<text x="372" y="142" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="start">θ = 450°: (−0.707, 0, 0, −0.707)</text>
++<text x="372" y="172" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start">90°와 450°는 같은 자세</text>
++<text x="372" y="194" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start">→ q와 −q는 같은 회전</text>
++<text x="372" y="236" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">가로 w = cos(θ/2), 세로 z = sin(θ/2)</text>
++<text x="372" y="258" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">점은 원 위를 θ의 절반만큼 갑니다</text>
++<text x="372" y="280" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">원을 한 바퀴 돌려면 θ가 720°</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/slerp-hand.svg b/self-study/roadmap/figures/transforms/slerp-hand.svg
+new file mode 100644
+index 0000000..5711a1c
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/slerp-hand.svg
+@@ -0,0 +1,110 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<rect x="1" y="1" width="678" height="398" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="30" y="30" fill="var(--lf-text,#E8EEF2)" font-size="13">위에서 내려다본 로봇 손 (z축은 화면 밖을 향합니다)</text>
++<text x="190" y="62" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">t = 0</text>
++<text x="300" y="62" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">t = 0.25</text>
++<text x="410" y="62" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">t = 0.5</text>
++<text x="520" y="62" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">t = 0.75</text>
++<text x="630" y="62" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">t = 1</text>
++<text x="30" y="126" fill="var(--lf-blue,#7EBBE0)" font-size="13" font-weight="600">slerp</text>
++<text x="30" y="144" fill="var(--lf-text2,#B3C0C9)" font-size="12">각도가 고르게 늚</text>
++<text x="30" y="276" fill="var(--lf-red,#E8A0A0)" font-size="13" font-weight="600">행렬 칸 평균</text>
++<text x="30" y="294" fill="var(--lf-text2,#B3C0C9)" font-size="12">고르지 않고 작아짐</text>
++<circle cx="190" cy="130" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="190" y1="130" x2="235" y2="130" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<g transform="translate(190,130) rotate(0.00) scale(1.0000)" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="190" cy="130" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="190" y="191" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">0°</text>
++<text x="190" y="207" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<circle cx="300" cy="130" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="300" y1="130" x2="345" y2="130" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M324,130 A24,24 0 0 0 322.2,120.8" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(300,130) rotate(-22.50) scale(1.0000)" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="300" cy="130" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="245" y="191" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+22.5°</text>
++<text x="300" y="191" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">22.5°</text>
++<text x="300" y="207" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<circle cx="410" cy="130" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="410" y1="130" x2="455" y2="130" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M434,130 A24,24 0 0 0 427.0,113.0" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(410,130) rotate(-45.00) scale(1.0000)" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="410" cy="130" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="355" y="191" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+22.5°</text>
++<text x="410" y="191" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">45°</text>
++<text x="410" y="207" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<circle cx="520" cy="130" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="520" y1="130" x2="565" y2="130" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M544,130 A24,24 0 0 0 529.2,107.8" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(520,130) rotate(-67.50) scale(1.0000)" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="520" cy="130" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="465" y="191" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+22.5°</text>
++<text x="520" y="191" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">67.5°</text>
++<text x="520" y="207" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<circle cx="630" cy="130" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="630" y1="130" x2="675" y2="130" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M654,130 A24,24 0 0 0 630.0,106.0" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(630,130) rotate(-90.00) scale(1.0000)" fill="none" stroke="var(--lf-blue,#7EBBE0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="630" cy="130" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="575" y="191" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+22.5°</text>
++<text x="630" y="191" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">90°</text>
++<text x="630" y="207" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<circle cx="190" cy="280" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="190" y1="280" x2="235" y2="280" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<g transform="translate(190,280) rotate(-0.00) scale(1.0000)" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="190" cy="280" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="190" y="341" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">0°</text>
++<text x="190" y="357" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<circle cx="300" cy="280" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="300" y1="280" x2="345" y2="280" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M324,280 A24,24 0 0 0 322.8,272.4" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(300,280) rotate(-18.43) scale(0.7906)" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="300" cy="280" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="245" y="341" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+18.4°</text>
++<text x="300" y="341" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">18.4°</text>
++<text x="300" y="357" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="middle">크기 0.79배</text>
++<circle cx="410" cy="280" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="410" y1="280" x2="455" y2="280" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M434,280 A24,24 0 0 0 427.0,263.0" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(410,280) rotate(-45.00) scale(0.7071)" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="410" cy="280" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="355" y="341" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+26.6°</text>
++<text x="410" y="341" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">45°</text>
++<text x="410" y="357" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="middle">크기 0.71배</text>
++<circle cx="520" cy="280" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="520" y1="280" x2="565" y2="280" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M544,280 A24,24 0 0 0 527.6,257.2" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(520,280) rotate(-71.57) scale(0.7906)" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="520" cy="280" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="465" y="341" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+26.6°</text>
++<text x="520" y="341" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">71.6°</text>
++<text x="520" y="357" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="middle">크기 0.79배</text>
++<circle cx="630" cy="280" r="39" fill="none" stroke="var(--lf-edge,#40515E)" stroke-width="1" stroke-dasharray="3 3"/>
++<line x1="630" y1="280" x2="675" y2="280" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1"/>
++<path d="M654,280 A24,24 0 0 0 630.0,256.0" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="1.2"/>
++<g transform="translate(630,280) rotate(-90.00) scale(1.0000)" fill="none" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
++<path d="M-30,0 L-6,0 M-6,-15 L-6,15 M-6,-15 L36,-15 M-6,15 L36,15" vector-effect="non-scaling-stroke"/>
++</g>
++<circle cx="630" cy="280" r="2.5" fill="var(--lf-text,#E8EEF2)"/>
++<text x="575" y="341" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">+18.4°</text>
++<text x="630" y="341" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="middle">90°</text>
++<text x="630" y="357" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">크기 1.00배</text>
++<text x="340" y="386" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">점선 원: 처음 크기 · 주황 호: 처음 방향에서 돈 각도 · 칸 사이의 숫자: 앞 칸보다 더 돈 각도</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/unit-circle.svg b/self-study/roadmap/figures/transforms/unit-circle.svg
+new file mode 100644
+index 0000000..51411df
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/unit-circle.svg
+@@ -0,0 +1,55 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<rect x="1" y="1" width="598" height="338" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="18.8" y1="175" x2="331.2" y2="175" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<line x1="175" y1="325" x2="175" y2="25" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<circle cx="175" cy="175" r="125" fill="none" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<circle cx="300" cy="175" r="4" fill="var(--lf-text2,#B3C0C9)"/>
++<text x="318" y="193" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">0°</text>
++<circle cx="175" cy="50" r="4" fill="var(--lf-text2,#B3C0C9)"/>
++<text x="180" y="32.8" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">90°</text>
++<circle cx="112.5" cy="66.7" r="4" fill="var(--lf-text2,#B3C0C9)"/>
++<text x="101.9" y="52.3" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">120°</text>
++<circle cx="50" cy="175" r="4" fill="var(--lf-text2,#B3C0C9)"/>
++<text x="26" y="166" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">180°</text>
++<circle cx="175" cy="300" r="4" fill="var(--lf-text2,#B3C0C9)"/>
++<text x="180" y="325.2" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">270°</text>
++<line x1="283.3" y1="112.5" x2="283.3" y2="175" stroke="var(--lf-green,#80CDA7)" stroke-width="2" stroke-dasharray="5 4"/>
++<line x1="175" y1="175" x2="283.3" y2="175" stroke="var(--lf-red,#E8A0A0)" stroke-width="3"/>
++<line x1="175" y1="112.5" x2="283.3" y2="112.5" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1" stroke-dasharray="2 4"/>
++<line x1="175" y1="175" x2="283.3" y2="112.5" stroke="var(--lf-amber,#E2AC63)" stroke-width="2.5"/>
++<circle cx="283.3" cy="112.5" r="6" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="293.3" y="104.5" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="start">30°</text>
++<path d="M210.0,175.0 L210.0,174.5 L210.0,174.1 L210.0,173.6 L210.0,173.2 L209.9,172.7 L209.9,172.3 L209.9,171.8 L209.8,171.3 L209.8,170.9 L209.7,170.4 L209.6,170.0 L209.6,169.5 L209.5,169.1 L209.4,168.6 L209.3,168.2 L209.2,167.7 L209.1,167.3 L209.0,166.8 L208.9,166.4 L208.8,165.9 L208.7,165.5 L208.6,165.1 L208.4,164.6 L208.3,164.2 L208.1,163.7 L208.0,163.3 L207.8,162.9 L207.7,162.5 L207.5,162.0 L207.3,161.6 L207.2,161.2 L207.0,160.8 L206.8,160.3 L206.6,159.9 L206.4,159.5 L206.2,159.1 L206.0,158.7 L205.8,158.3 L205.5,157.9 L205.3,157.5" fill="none" stroke="var(--lf-text,#E8EEF2)" stroke-width="1.5"/>
++<text x="214.5" y="169.5" fill="var(--lf-text,#E8EEF2)" font-size="12" text-anchor="start">30°</text>
++<text x="229.1" y="195" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="middle">cos 30° = 0.866</text>
++<text x="277.3" y="147.5" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="end">sin 30°</text>
++<text x="277.3" y="163.5" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="end">= 0.5</text>
++<text x="221.2" y="136.5" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="start">1</text>
++<text x="360" y="46" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="middle">각도</text>
++<text x="440" y="46" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="middle">cos (가로)</text>
++<text x="530" y="46" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="middle">sin (세로)</text>
++<line x1="330" y1="56" x2="575" y2="56" stroke="var(--lf-line,#2C3B47)" stroke-width="1.5"/>
++<text x="360" y="80" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0°</text>
++<text x="440" y="80" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">1</text>
++<text x="530" y="80" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0</text>
++<text x="360" y="108" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="middle">30°</text>
++<text x="440" y="108" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="middle">0.866</text>
++<text x="530" y="108" fill="var(--lf-amber,#E2AC63)" font-size="14" text-anchor="middle">0.5</text>
++<text x="360" y="136" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">60°</text>
++<text x="440" y="136" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0.5</text>
++<text x="530" y="136" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0.866</text>
++<text x="360" y="164" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">90°</text>
++<text x="440" y="164" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0</text>
++<text x="530" y="164" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">1</text>
++<text x="360" y="192" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">120°</text>
++<text x="440" y="192" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">−0.5</text>
++<text x="530" y="192" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0.866</text>
++<text x="360" y="220" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">180°</text>
++<text x="440" y="220" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">−1</text>
++<text x="530" y="220" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0</text>
++<text x="360" y="248" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">270°</text>
++<text x="440" y="248" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">0</text>
++<text x="530" y="248" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="middle">−1</text>
++<text x="330" y="300" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">원 위의 점 = (cos θ, sin θ)</text>
++<text x="330" y="322" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="start">각도는 x축에서 시계 반대 방향으로 잽니다</text>
++</svg>
+diff --git a/self-study/roadmap/figures/transforms/viewpoints.svg b/self-study/roadmap/figures/transforms/viewpoints.svg
+new file mode 100644
+index 0000000..50c6fd5
+--- /dev/null
++++ b/self-study/roadmap/figures/transforms/viewpoints.svg
+@@ -0,0 +1,74 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="transforms-viewpoints-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="transforms-viewpoints-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="transforms-viewpoints-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-amber,#E2AC63)"/></marker><marker id="transforms-viewpoints-arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2,#B3C0C9)"/></marker></defs>
++<rect x="1" y="1" width="638" height="318" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="24" y="32" fill="var(--lf-text2,#B3C0C9)" font-size="14" text-anchor="start">① 점을 90° 돌리기</text>
++<text x="344" y="32" fill="var(--lf-text2,#B3C0C9)" font-size="14" text-anchor="start">② 90° 돌아간 좌표계 b에서 읽기</text>
++<line x1="60" y1="295" x2="60" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="105" y1="295" x2="105" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="150" y1="295" x2="150" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="195" y1="295" x2="195" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="240" y1="295" x2="240" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="285" y1="295" x2="285" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="295" x2="285" y2="295" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="250" x2="285" y2="250" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="205" x2="285" y2="205" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="160" x2="285" y2="160" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="115" x2="285" y2="115" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="70" x2="285" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="60" y1="250" x2="285" y2="250" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<line x1="150" y1="295" x2="150" y2="70" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<text x="60" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">−2</text>
++<text x="105" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">−1</text>
++<text x="195" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<text x="240" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<text x="285" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">3</text>
++<text x="143" y="299" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">−1</text>
++<text x="143" y="209" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<text x="143" y="164" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<text x="143" y="119" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">3</text>
++<text x="143" y="74" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">4</text>
++<circle cx="240" cy="205" r="6" fill="var(--lf-bg,#111A21)" stroke="var(--lf-amber,#E2AC63)" stroke-width="2"/>
++<circle cx="105" cy="160" r="7" fill="var(--lf-amber-f,#E2AC63)"/>
++<path d="M237.1,199.7 L235.3,196.6 L233.3,193.5 L231.2,190.5 L229.0,187.6 L226.7,184.8 L224.2,182.1 L221.7,179.4 L219.1,176.9 L216.4,174.4 L213.7,172.1 L210.8,169.8 L207.9,167.7 L204.8,165.6 L201.7,163.7 L198.6,161.9 L195.4,160.2 L192.1,158.6 L188.8,157.1 L185.4,155.8 L181.9,154.6 L178.5,153.5 L174.9,152.5 L171.4,151.7 L167.8,151.0 L164.2,150.4 L160.6,149.9 L157.0,149.6 L153.3,149.4 L149.7,149.4 L146.0,149.5 L142.4,149.7 L138.8,150.0 L135.2,150.5 L131.6,151.1 L128.0,151.8 L124.5,152.7 L121.0,153.7 L117.5,154.8 L114.1,156.0 L110.7,157.4" fill="none" stroke="var(--lf-amber,#E2AC63)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#transforms-viewpoints-arrow-amber)"/>
++<text x="248" y="209" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="start">(2, 1)</text>
++<text x="97" y="150" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="end">(−1, 2)</text>
++<line x1="380" y1="295" x2="380" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="425" y1="295" x2="425" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="470" y1="295" x2="470" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="515" y1="295" x2="515" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="560" y1="295" x2="560" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="605" y1="295" x2="605" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="295" x2="605" y2="295" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="250" x2="605" y2="250" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="205" x2="605" y2="205" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="160" x2="605" y2="160" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="115" x2="605" y2="115" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="70" x2="605" y2="70" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<line x1="380" y1="250" x2="605" y2="250" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<line x1="470" y1="295" x2="470" y2="70" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<text x="380" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">−2</text>
++<text x="425" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">−1</text>
++<text x="515" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<text x="560" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<text x="605" y="266" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">3</text>
++<text x="463" y="299" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">−1</text>
++<text x="463" y="209" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<text x="463" y="164" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<text x="463" y="119" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">3</text>
++<text x="463" y="74" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">4</text>
++<line x1="470" y1="250" x2="515" y2="250" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2" marker-end="url(#transforms-viewpoints-arrow-gray)"/>
++<line x1="470" y1="250" x2="470" y2="205" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2" marker-end="url(#transforms-viewpoints-arrow-gray)"/>
++<circle cx="470" cy="250" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2"/>
++<text x="524" y="244" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">x<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">​</tspan></text>
++<text x="480" y="226" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">y<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">​</tspan></text>
++<line x1="470" y1="250" x2="470" y2="205" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" marker-end="url(#transforms-viewpoints-arrow-red)"/>
++<line x1="470" y1="250" x2="425" y2="250" stroke="var(--lf-green,#80CDA7)" stroke-width="3" marker-end="url(#transforms-viewpoints-arrow-green)"/>
++<circle cx="470" cy="250" r="4" fill="var(--lf-bg,#111A21)" stroke="var(--lf-red,#E8A0A0)" stroke-width="2"/>
++<text x="480" y="201" fill="var(--lf-red,#E8A0A0)" font-size="13" text-anchor="start">x<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan></text>
++<text x="419" y="242" fill="var(--lf-green,#80CDA7)" font-size="13" text-anchor="end">y<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">​</tspan></text>
++<line x1="470" y1="205" x2="470" y2="160" stroke="var(--lf-red,#E8A0A0)" stroke-width="2" stroke-dasharray="4 4"/>
++<line x1="470" y1="160" x2="425" y2="160" stroke="var(--lf-green,#80CDA7)" stroke-width="2" stroke-dasharray="4 4"/>
++<circle cx="425" cy="160" r="7" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="448" y="124" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="end">b에서 (2, 1)</text>
++<text x="448" y="143" fill="var(--lf-amber,#E2AC63)" font-size="13" text-anchor="end">a에서 (−1, 2)</text>
++</svg>
+diff --git a/self-study/roadmap/figures/vectors-matrices/calib-lines.svg b/self-study/roadmap/figures/vectors-matrices/calib-lines.svg
+new file mode 100644
+index 0000000..f434556
+--- /dev/null
++++ b/self-study/roadmap/figures/vectors-matrices/calib-lines.svg
+@@ -0,0 +1,61 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<rect x="1" y="1" width="678" height="358" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="70" y="34" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start" font-weight="600">표식 0.1m와 0.3m</text>
++<text x="410" y="34" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start" font-weight="600">표식 0.1m와 0.101m</text>
++<line x1="70" y1="280" x2="70" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="70" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0</text>
++<line x1="140.6" y1="280" x2="140.6" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="140.6" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">500</text>
++<line x1="211.2" y1="280" x2="211.2" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="211.2" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1000</text>
++<line x1="281.8" y1="280" x2="281.8" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="281.8" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1500</text>
++<line x1="70" y1="252" x2="310" y2="252" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="256" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">−100</text>
++<line x1="70" y1="195.9" x2="310" y2="195.9" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="199.9" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0</text>
++<line x1="70" y1="139.8" x2="310" y2="139.8" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="143.8" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">100</text>
++<line x1="70" y1="83.7" x2="310" y2="83.7" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="87.7" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">200</text>
++<line x1="70" y1="280" x2="70" y2="50" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="70" y1="195.9" x2="310" y2="195.9" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<text x="310" y="312" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">s (픽셀/m)</text>
++<text x="62" y="42" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">c</text>
++<line x1="410" y1="280" x2="410" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="410" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0</text>
++<line x1="480.6" y1="280" x2="480.6" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="480.6" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">500</text>
++<line x1="551.2" y1="280" x2="551.2" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="551.2" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1000</text>
++<line x1="621.8" y1="280" x2="621.8" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="621.8" y="296" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1500</text>
++<line x1="410" y1="252" x2="650" y2="252" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="402" y="256" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">−100</text>
++<line x1="410" y1="195.9" x2="650" y2="195.9" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="402" y="199.9" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0</text>
++<line x1="410" y1="139.8" x2="650" y2="139.8" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="402" y="143.8" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">100</text>
++<line x1="410" y1="83.7" x2="650" y2="83.7" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="402" y="87.7" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">200</text>
++<line x1="410" y1="280" x2="410" y2="50" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="410" y1="195.9" x2="650" y2="195.9" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<text x="650" y="312" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">s (픽셀/m)</text>
++<text x="402" y="42" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">c</text>
++<line x1="70" y1="111.7" x2="310" y2="207.1" stroke="var(--lf-amber,#E2AC63)" stroke-width="2.2"/>
++<line x1="70" y1="55.6" x2="258.2" y2="280" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.2"/>
++<line x1="70" y1="55" x2="258.7" y2="280" stroke="var(--lf-blue,#7EBBE0)" stroke-width="1.4" stroke-dasharray="4 3"/>
++<circle cx="140.6" cy="139.8" r="5" fill="var(--lf-green-f,#80CDA7)"/>
++<text x="150.6" y="129.8" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start">(500, 100) → (505, 99.5)</text>
++<text x="197.1" y="146.2" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="start">0.1s + c = 150</text>
++<text x="81.3" y="271.2" fill="var(--lf-blue,#7EBBE0)" font-size="12" text-anchor="start">0.3s + c = 250</text>
++<line x1="410" y1="111.7" x2="650" y2="207.1" stroke="var(--lf-amber,#E2AC63)" stroke-width="3.2"/>
++<line x1="410" y1="111.4" x2="650" y2="207.7" stroke="var(--lf-blue,#7EBBE0)" stroke-width="1.4"/>
++<line x1="410" y1="110.9" x2="650" y2="207.2" stroke="var(--lf-blue,#7EBBE0)" stroke-width="1.4" stroke-dasharray="4 3"/>
++<circle cx="480.6" cy="139.8" r="5" fill="var(--lf-green-f,#80CDA7)"/>
++<circle cx="621.8" cy="195.9" r="5" fill="var(--lf-red-f,#E8A0A0)"/>
++<text x="488.6" y="127.8" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start">정확히 잼 (500, 100)</text>
++<text x="617.8" y="217.9" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="end">픽셀 1이 틀림 (1500, 0)</text>
++<text x="418.5" y="257.6" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">두 직선이 거의 겹칩니다</text>
++<text x="340" y="346" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">주황: 첫째 표식의 식 · 파랑: 둘째 표식의 식(점선은 픽셀 1이 틀린 경우) · 교점이 답 (s, c)</text>
++</svg>
+diff --git a/self-study/roadmap/figures/vectors-matrices/dot-slope.svg b/self-study/roadmap/figures/vectors-matrices/dot-slope.svg
+new file mode 100644
+index 0000000..22c064b
+--- /dev/null
++++ b/self-study/roadmap/figures/vectors-matrices/dot-slope.svg
+@@ -0,0 +1,24 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="vectors-matrices-dot-slope-a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-amber,#E2AC63)"/></marker><marker id="vectors-matrices-dot-slope-a-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-blue,#7EBBE0)"/></marker><marker id="vectors-matrices-dot-slope-a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker></defs>
++<rect x="1" y="1" width="678" height="378" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<path d="M50,340 L396.4,340 L396.4,140.0 z" fill="var(--lf-box,#1A2731)" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.5"/>
++<text x="120" y="330" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">30°</text>
++<polygon points="244.9,227.5 305.5,192.5 285.5,157.9 224.9,192.9" fill="var(--lf-line,#2C3B47)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<circle cx="255.2" cy="221.5" r="8" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2"/>
++<circle cx="295.1" cy="198.5" r="8" fill="var(--lf-bg,#111A21)" stroke="var(--lf-text2,#B3C0C9)" stroke-width="2"/>
++<line x1="265.2" y1="192.7" x2="265.2" y2="320.2" stroke="var(--lf-red,#E8A0A0)" stroke-width="2.6" marker-end="url(#vectors-matrices-dot-slope-a-red)"/>
++<text x="265.2" y="358" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="middle">중력 (0, −98.1) N</text>
++<line x1="265.2" y1="192.7" x2="209.9" y2="224.6" stroke="var(--lf-amber,#E2AC63)" stroke-width="2.6" marker-end="url(#vectors-matrices-dot-slope-a-amber)"/>
++<text x="201.9" y="214.6" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="end">경사 방향 몫 49.05N</text>
++<line x1="265.2" y1="192.7" x2="320.4" y2="288.3" stroke="var(--lf-blue,#7EBBE0)" stroke-width="2.6" marker-end="url(#vectors-matrices-dot-slope-a-sky)"/>
++<text x="327" y="298" fill="var(--lf-blue,#7EBBE0)" font-size="12" text-anchor="start">수직 방향 몫</text>
++<text x="327" y="315" fill="var(--lf-blue,#7EBBE0)" font-size="12" text-anchor="start">84.96N</text>
++<line x1="209.9" y1="224.6" x2="265.2" y2="320.2" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.2" stroke-dasharray="4 3"/>
++<line x1="320.4" y1="288.3" x2="265.2" y2="320.2" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.2" stroke-dasharray="4 3"/>
++<circle cx="265.2" cy="192.7" r="4" fill="var(--lf-text,#E8EEF2)"/>
++<text x="470" y="50" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="start">u = (0.866, 0.5)  경사 방향</text>
++<text x="470" y="72" fill="var(--lf-text,#E8EEF2)" font-size="12" text-anchor="start">g · u = −98.1 × 0.5 = −49.05</text>
++<text x="470" y="108" fill="var(--lf-blue,#7EBBE0)" font-size="12" text-anchor="start">n = (−0.5, 0.866)  수직 방향</text>
++<text x="470" y="130" fill="var(--lf-text,#E8EEF2)" font-size="12" text-anchor="start">g · n = −98.1 × 0.866 = −84.96</text>
++<text x="470" y="166" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">서 있으려면 경사 위쪽으로 49.05N</text>
++</svg>
+diff --git a/self-study/roadmap/figures/vectors-matrices/matrix-columns.svg b/self-study/roadmap/figures/vectors-matrices/matrix-columns.svg
+new file mode 100644
+index 0000000..2f8fdc0
+--- /dev/null
++++ b/self-study/roadmap/figures/vectors-matrices/matrix-columns.svg
+@@ -0,0 +1,64 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="vectors-matrices-matrix-columns-a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="vectors-matrices-matrix-columns-a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-red,#E8A0A0)"/></marker><marker id="vectors-matrices-matrix-columns-a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-text2,#B3C0C9)"/></marker></defs>
++<rect x="1" y="1" width="678" height="398" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<text x="50" y="34" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">라이다 좌표계의 (2, 1)</text>
++<text x="385" y="34" fill="var(--lf-text2,#B3C0C9)" font-size="13" text-anchor="start">R(30°)를 곱한 뒤</text>
++<line x1="50" y1="260" x2="50" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="50" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">−1</text>
++<line x1="120" y1="260" x2="120" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="120" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0</text>
++<line x1="190" y1="260" x2="190" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="190" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<line x1="260" y1="260" x2="260" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="260" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<line x1="50" y1="225" x2="295" y2="225" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="42" y="229" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0</text>
++<line x1="50" y1="155" x2="295" y2="155" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="42" y="159" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<line x1="50" y1="85" x2="295" y2="85" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="42" y="89" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<line x1="120" y1="260" x2="120" y2="50" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="50" y1="225" x2="295" y2="225" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="385" y1="260" x2="385" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="385" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">−1</text>
++<line x1="455" y1="260" x2="455" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="455" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0</text>
++<line x1="525" y1="260" x2="525" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="525" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">1</text>
++<line x1="595" y1="260" x2="595" y2="50" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="595" y="276" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">2</text>
++<line x1="385" y1="225" x2="630" y2="225" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="377" y="229" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0</text>
++<line x1="385" y1="155" x2="630" y2="155" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="377" y="159" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">1</text>
++<line x1="385" y1="85" x2="630" y2="85" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="377" y="89" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">2</text>
++<line x1="455" y1="260" x2="455" y2="50" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="385" y1="225" x2="630" y2="225" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="120" y1="225" x2="190" y2="225" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" marker-end="url(#vectors-matrices-matrix-columns-a-red)"/>
++<line x1="190" y1="225" x2="260" y2="225" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" marker-end="url(#vectors-matrices-matrix-columns-a-red)"/>
++<line x1="260" y1="225" x2="260" y2="155" stroke="var(--lf-green,#80CDA7)" stroke-width="3" marker-end="url(#vectors-matrices-matrix-columns-a-green)"/>
++<circle cx="260" cy="155" r="6" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="268" y="147" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="start">(2, 1)</text>
++<text x="155" y="217" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="middle">(1, 0)</text>
++<text x="266" y="194" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start">(0, 1)</text>
++<line x1="455" y1="225" x2="515.6" y2="190" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" marker-end="url(#vectors-matrices-matrix-columns-a-red)"/>
++<line x1="515.6" y1="190" x2="576.2" y2="155" stroke="var(--lf-red,#E8A0A0)" stroke-width="3" marker-end="url(#vectors-matrices-matrix-columns-a-red)"/>
++<line x1="576.2" y1="155" x2="541.2" y2="94.4" stroke="var(--lf-green,#80CDA7)" stroke-width="3" marker-end="url(#vectors-matrices-matrix-columns-a-green)"/>
++<line x1="455" y1="225" x2="420" y2="164.4" stroke="var(--lf-green,#80CDA7)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#vectors-matrices-matrix-columns-a-green)"/>
++<circle cx="541.2" cy="94.4" r="6" fill="var(--lf-amber-f,#E2AC63)"/>
++<text x="549.2" y="88.4" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="start">(1.232, 1.866)</text>
++<text x="519.6" y="208" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="start">(0.866, 0.5)</text>
++<text x="424" y="152.4" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="middle">(−0.5, 0.866)</text>
++<line x1="310" y1="215" x2="365" y2="215" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.8" marker-end="url(#vectors-matrices-matrix-columns-a-gray)"/>
++<text x="150" y="342" fill="var(--lf-text,#E8EEF2)" font-size="14" text-anchor="end">R(30°) =</text>
++<path d="M166,320 l-6,0 l0,40 l6,0" fill="none" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<path d="M298,320 l6,0 l0,40 l-6,0" fill="none" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.5"/>
++<text x="200" y="335" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">0.866</text>
++<text x="200" y="354" fill="var(--lf-red,#E8A0A0)" font-size="14" text-anchor="middle">0.5</text>
++<text x="264" y="335" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">−0.5</text>
++<text x="264" y="354" fill="var(--lf-green,#80CDA7)" font-size="14" text-anchor="middle">0.866</text>
++<text x="330" y="335" fill="var(--lf-red,#E8A0A0)" font-size="12" text-anchor="start">첫째 열 = (1, 0)의 도착점</text>
++<text x="330" y="354" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start">둘째 열 = (0, 1)의 도착점</text>
++<text x="340" y="384" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="middle">2 × (0.866, 0.5) + 1 × (−0.5, 0.866) = (1.232, 1.866)</text>
++</svg>
+diff --git a/self-study/roadmap/figures/vectors-matrices/vector-add.svg b/self-study/roadmap/figures/vectors-matrices/vector-add.svg
+new file mode 100644
+index 0000000..8300ebc
+--- /dev/null
++++ b/self-study/roadmap/figures/vectors-matrices/vector-add.svg
+@@ -0,0 +1,59 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
++<defs><marker id="vectors-matrices-vector-add-a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-amber,#E2AC63)"/></marker><marker id="vectors-matrices-vector-add-a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-green,#80CDA7)"/></marker><marker id="vectors-matrices-vector-add-a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--lf-violet,#BBAEE6)"/></marker></defs>
++<rect x="1" y="1" width="638" height="378" rx="12" fill="var(--lf-bg,#111A21)" stroke="var(--lf-line,#2C3B47)"/>
++<line x1="70" y1="330" x2="70" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="70" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0</text>
++<line x1="112.9" y1="330" x2="112.9" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="112.9" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.1</text>
++<line x1="155.7" y1="330" x2="155.7" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="155.7" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.2</text>
++<line x1="198.6" y1="330" x2="198.6" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="198.6" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.3</text>
++<line x1="241.4" y1="330" x2="241.4" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="241.4" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.4</text>
++<line x1="284.3" y1="330" x2="284.3" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="284.3" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.5</text>
++<line x1="327.1" y1="330" x2="327.1" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="327.1" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.6</text>
++<line x1="370" y1="330" x2="370" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="370" y="346" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="middle">0.7</text>
++<line x1="70" y1="330" x2="370" y2="330" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="334" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0</text>
++<line x1="70" y1="287.1" x2="370" y2="287.1" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="291.1" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.1</text>
++<line x1="70" y1="244.3" x2="370" y2="244.3" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="248.3" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.2</text>
++<line x1="70" y1="201.4" x2="370" y2="201.4" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="205.4" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.3</text>
++<line x1="70" y1="158.6" x2="370" y2="158.6" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="162.6" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.4</text>
++<line x1="70" y1="115.7" x2="370" y2="115.7" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="119.7" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.5</text>
++<line x1="70" y1="72.9" x2="370" y2="72.9" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="76.9" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.6</text>
++<line x1="70" y1="30" x2="370" y2="30" stroke="var(--lf-line,#2C3B47)" stroke-width="1"/>
++<text x="62" y="34" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">0.7</text>
++<line x1="70" y1="330" x2="70" y2="30" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="70" y1="330" x2="370" y2="330" stroke="var(--lf-axis,#6B7D8A)" stroke-width="1.4"/>
++<line x1="70" y1="330" x2="198.6" y2="244.3" stroke="var(--lf-amber,#E2AC63)" stroke-width="2" marker-end="url(#vectors-matrices-vector-add-a-amber)"/>
++<line x1="70" y1="330" x2="250" y2="175.7" stroke="var(--lf-violet,#BBAEE6)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#vectors-matrices-vector-add-a-violet)"/>
++<line x1="198.6" y1="244.3" x2="250" y2="175.7" stroke="var(--lf-green,#80CDA7)" stroke-width="3" marker-end="url(#vectors-matrices-vector-add-a-green)"/>
++<line x1="250" y1="175.7" x2="327.1" y2="72.9" stroke="var(--lf-text2,#B3C0C9)" stroke-width="1.6" stroke-dasharray="4 3"/>
++<circle cx="198.6" cy="244.3" r="6" fill="var(--lf-amber-f,#E2AC63)"/>
++<circle cx="250" cy="175.7" r="6" fill="var(--lf-violet-f,#BBAEE6)"/>
++<circle cx="327.1" cy="72.9" r="6" fill="var(--lf-blue-f,#7EBBE0)"/>
++<text x="206.6" y="266.3" fill="var(--lf-amber,#E2AC63)" font-size="12" text-anchor="start">집게 (0.3, 0.2)</text>
++<text x="260" y="191.7" fill="var(--lf-violet,#BBAEE6)" font-size="12" text-anchor="start">2초 뒤 (0.42, 0.36)</text>
++<text x="327.1" y="60.9" fill="var(--lf-blue,#7EBBE0)" font-size="12" text-anchor="middle">목표 (0.6, 0.6)</text>
++<text x="238.6" y="222.6" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start" font-weight="600">2 × 속도</text>
++<text x="280.6" y="120.3" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="end">0.3m</text>
++<text x="370" y="362" fill="var(--lf-tick,#A3B2BC)" font-size="12" text-anchor="end">x (m)</text>
++<text x="420" y="80" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start" font-weight="600">속도 = 0.1m/s × 단위 벡터</text>
++<text x="420" y="104" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">0.1 × (0.6, 0.8) = (0.06, 0.08)</text>
++<text x="420" y="152" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start" font-weight="600">2초 동안 움직인 만큼</text>
++<text x="420" y="176" fill="var(--lf-green,#80CDA7)" font-size="12" text-anchor="start">2 × (0.06, 0.08) = (0.12, 0.16)</text>
++<text x="420" y="224" fill="var(--lf-text,#E8EEF2)" font-size="13" text-anchor="start" font-weight="600">2초 뒤의 위치</text>
++<text x="420" y="248" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">(0.3, 0.2) + (0.12, 0.16)</text>
++<text x="420" y="268" fill="var(--lf-violet,#BBAEE6)" font-size="12" text-anchor="start">= (0.42, 0.36)</text>
++<text x="420" y="308" fill="var(--lf-text2,#B3C0C9)" font-size="12" text-anchor="start">남은 거리 √(0.18² + 0.24²) = 0.3m</text>
++</svg>
+diff --git a/self-study/roadmap/lessons/transforms.md b/self-study/roadmap/lessons/transforms.md
+new file mode 100644
+index 0000000..2b1e1db
+--- /dev/null
++++ b/self-study/roadmap/lessons/transforms.md
+@@ -0,0 +1,246 @@
++---
++id: transforms
++title: 좌표계 바꾸기를 숫자로
++title_en: Rigid Transforms
++source: lessons/transforms at 5dc3c08
++minutes: 75
++terms: homogeneous transform=동차 변환
++words: cos, sin, map, odom, step, base, rpy, xa, ya, xb, yb, xw, yw, pa, pb, pab, xmap, ymap, xodom, yodom
++summary: 앞의 본문이 결과만 적은 것을 숫자로 풀어 봅니다. 회전 행렬이 어디서 오는지, 변환을 어느 쪽에 곱하는지, 거꾸로 가는 변환은 무엇인지를 평면에서 봅니다. 그다음 세 축의 회전, 카메라의 축, 쿼터니언의 곱, 중간 자세로 넘어갑니다.
++---
++
++> **출처** 이 절은 Robotics Roadmap의 강의 [Rigid Transforms](https://woolimi.github.io/robotics-roadmap/#/p/transforms)(글쓴이 Woolim Park, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko))을 고쳐 쓴 글입니다. 글과 용어와 그림을 바꿨고, 고친 글과 그림도 같은 라이선스를 따릅니다.
++
++본문의 `T_A_B`를 여기서는 \(T_{ab}\)로 적습니다. 뜻은 같습니다. 좌표계(coordinate frame) b에서 잰 값을 좌표계 a의 값으로 바꿉니다. 그 안의 회전은 \(R_{ab}\), b의 원점을 a에서 잰 위치는 \(p_{ab}\)입니다. 같은 점을 a에서 잰 값은 \(p_a\), b에서 잰 값은 \(p_b\)입니다. 각도는 시계 반대 방향이 +입니다.
++
++### 회전 행렬은 어디서 오나 {#transforms-rotation}
++
++반지름이 1인 원을 그립니다. 오른쪽 끝 \((1, 0)\)에서 시계 반대 방향으로 각도 \(\theta\)만큼 갑니다. 그 점의 가로가 \(\cos\theta\), 세로가 \(\sin\theta\)입니다. 30°를 가면 \((0.866, 0.5)\)입니다.
++
++![반지름이 1인 원. 30° 자리의 점은 (0.866, 0.5)입니다. 가로가 cos 30°, 세로가 sin 30°입니다. 오른쪽 표는 자주 쓰는 각도의 값입니다.](figures/transforms/unit-circle.svg "각도 하나가 가로와 세로를 정합니다.")
++
++점을 원점 둘레로 돌리는 [행렬(matrix)의 열](lesson:vectors-matrices#product)은 두 축 화살표가 도착하는 곳입니다. \((1, 0)\)은 원의 \(\theta\) 자리 \((\cos\theta, \sin\theta)\)로 갑니다. \((0, 1)\)은 거기서 90° 더 간 \((-\sin\theta, \cos\theta)\)로 갑니다. 두 도착점을 열로 세우면 회전 행렬(rotation matrix)입니다.
++
++\[R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}, \qquad R(90°) = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\]
++
++거꾸로 돌리는 \(R(-\theta)\)는 \(\sin\)의 부호만 바뀝니다. 그래서 행과 열을 맞바꾼 \(R(\theta)^\mathsf T\)와 같습니다. 본문이 컵에 곱한 \(R(-\theta)\)가 바로 이 역행렬(inverse matrix)입니다.
++
++<details><summary>심화: 라디안</summary>
++
++원 둘레를 따라간 거리로 각도를 재는 단위가 라디안(radian)입니다. 반지름이 1인 원의 둘레는 \(2\pi \approx 6.283\)입니다. 그래서 360°가 6.283rad, 90°가 \(\pi/2 \approx 1.5708\)rad, 30°가 0.5236rad입니다. 도에 \(\pi/180\)을 곱하면 됩니다. 로봇의 모양을 적는 URDF 파일에서 1.5708을 보면 90°로 읽습니다. 파이썬의 `cos`과 `sin`도 라디안을 받습니다.
++
++</details>
++
++### 점을 돌리기와 좌표계를 바꾸기 {#transforms-frames}
++
++같은 곱을 두 가지로 읽을 수 있습니다. \(R(90°)\)에 \((2, 1)\)을 곱하면 \((-1, 2)\)입니다.
++
++1. **점이 움직입니다.** 좌표계는 하나입니다. \((2, 1)\)에 있던 점이 원점 둘레로 90° 돌아 \((-1, 2)\)로 갑니다.
++2. **점은 그대로이고 재는 기준이 바뀝니다.** 좌표계 b가 a보다 90° 돌아 있습니다. b에서 \((2, 1)\)인 점을 a에서 재면 \((-1, 2)\)입니다.
++
++![왼쪽은 점 (2, 1)이 90° 돌아 (−1, 2)로 가는 그림입니다. 오른쪽은 90° 돌아간 좌표계 b에서 (2, 1)인 점을 좌표계 a에서 (−1, 2)로 읽는 그림입니다.](figures/transforms/viewpoints.svg "곱은 하나이고 읽는 법이 둘입니다.")
++
++좌표계를 바꿀 때는 이름을 붙여 \(p_a = R_{ab}\,p_b\)로 적습니다. 두 원점이 다르면 돌린 다음 b의 원점 위치를 더합니다.
++
++\[p_a = R_{ab}\,p_b + p_{ab}\]
++
++b의 원점이 a의 \((3, 1)\)에 있고 b가 90° 돌아 있다고 합시다. b에서 \((2, 1)\)인 점은 먼저 \((-1, 2)\)가 되고, \((3, 1)\)을 더해 \((2, 3)\)이 됩니다.
++
++![좌표계 b는 a의 (3, 1)에 있고 90° 돌아 있습니다. b에서 (2, 1)인 점은 b의 x축을 따라 위로 2칸, y축을 따라 왼쪽으로 1칸 간 자리이고, a에서 재면 (2, 3)입니다.](figures/transforms/frame-b-2d.svg "b의 축을 따라 걸어가도 같은 자리에 닿습니다.")
++
++> **오해** 원점의 위치를 먼저 더하고 돌려도 같습니다.
++> **사실** 다른 자리로 갑니다. 먼저 더하면 \((5, 2)\)이고, 이것을 90° 돌리면 \((-2, 5)\)입니다. \(p_{ab}\)는 이미 a의 방향으로 적힌 값이라 돌리면 안 됩니다.
++
++### 끝에 1을 붙이는 까닭 {#transforms-homogeneous}
++
++본문의 [동차 변환(homogeneous transform)](page:ch2#transform)은 돌리기와 더하기를 곱 하나로 묶습니다. 평면에서는 \(3 \times 3\) 행렬이면 됩니다. 앞의 예를 그대로 넣어 봅니다.
++
++\[T_{ab} \begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 & -1 & 3 \\ 1 & 0 & 1 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \\ 1 \end{bmatrix}\]
++
++첫째 행은 \(0 \times 2 + (-1) \times 1 + 3 \times 1 = 2\)입니다. 앞의 두 항이 회전이고, 끝의 \(3 \times 1\)이 이동입니다. 끝에 붙인 1은 셋째 열을 한 번 더하라는 표시입니다. 속도 같은 화살표에는 0을 붙이므로 이동이 더해지지 않습니다. 맨 아래 행은 결과의 끝을 다시 1로 만듭니다. 그래서 다음 행렬을 이어서 곱할 수 있습니다. 평면의 포즈(pose)를 이렇게 다루는 코드는 [11장](page:ch11#s11-1d)에 나옵니다.
++
++### 오른쪽에 곱하기, 왼쪽에 곱하기 {#transforms-side}
++
++로봇이 월드 좌표계(world frame) w의 \((3, 1)\) m에서 90° 돌아 서 있습니다. 이 포즈가 \(T_{wb}\)입니다. "x 방향으로 2m"라는 움직임을 행렬 \(M\)으로 적습니다. \(M\)을 어느 쪽에 곱하느냐에 따라 "x 방향"의 뜻이 달라집니다.
++
++| 곱 | 계산 | 새 위치 | 뜻 |
++| --- | --- | --- | --- |
++| \(T_{wb}\,M\) | \(R(90°)(2, 0) + (3, 1)\) | \((3, 3)\) | 로봇의 앞으로 2 |
++| \(M\,T_{wb}\) | \((3, 1) + (2, 0)\) | \((5, 1)\) | 월드의 x축 쪽으로 2 |
++
++![월드 좌표계의 (3, 1)에서 위를 보고 선 로봇. 움직임 M을 오른쪽에 곱하면 로봇의 앞쪽인 위로 2 가서 (3, 3)에 있고, 왼쪽에 곱하면 월드의 x축 쪽인 오른쪽으로 2 가서 (5, 1)에 있습니다.](figures/transforms/order-local-world.svg "오른쪽 곱은 로봇 기준, 왼쪽 곱은 월드 기준입니다.")
++
++로봇이 자기 몸을 기준으로 잰 움직임은 오른쪽에 곱합니다. 바퀴가 잰 움직임과 자이로가 잰 회전이 그렇습니다. 본문의 자이로 실습도 0.01초 동안 돈 회전을 쿼터니언(quaternion)의 오른쪽에 곱해 쌓았습니다([교안 63쪽](deck:basics1#63)). 고정된 축을 기준으로 한 움직임은 왼쪽에 곱합니다.
++
++\(M\)에 회전이 들어 있으면 하나를 더 조심합니다. 왼쪽에 곱한 회전은 로봇을 월드의 원점 둘레로 돌립니다. \((3, 1)\)에 선 로봇에 90° 회전을 왼쪽에 곱하면 자리까지 \((-1, 3)\)으로 바뀝니다. 제자리에서 돌리려면 오른쪽에 곱합니다.
++
++**확인 문제.** 같은 로봇에 "y 방향으로 1"을 오른쪽에 곱하면 로봇은 어디로 갑니까?
++
++<details><summary>답 보기</summary>
++
++로봇의 y축은 왼쪽입니다. 로봇이 위를 보고 있으므로 로봇의 왼쪽은 월드에서 \(R(90°)(0, 1) = (-1, 0)\)입니다. \((3, 1)\)에서 \((2, 1)\)로 갑니다.
++
++</details>
++
++### 거꾸로 가는 변환 {#transforms-inverse}
++
++a의 값을 b의 값으로 바꾸려면 앞의 식을 거꾸로 풉니다. 더한 것을 빼고, 돌린 것을 되돌립니다.
++
++\[p_b = R_{ab}^\mathsf T\,(p_a - p_{ab}) = R_{ab}^\mathsf T\,p_a - R_{ab}^\mathsf T\,p_{ab}\]
++
++뒤의 식을 행렬로 적으면 \(T_{ba}\)입니다. 회전 칸은 \(R_{ab}^\mathsf T\)이고 이동 칸은 \(-R_{ab}^\mathsf T\,p_{ab}\)입니다.
++
++\[T_{ba} = T_{ab}^{-1} = \begin{bmatrix} R_{ab}^\mathsf T & -R_{ab}^\mathsf T\,p_{ab} \\ 0 & 1 \end{bmatrix}\]
++
++본문의 컵으로 해 봅니다. 로봇은 방의 \((1.5, 0)\)에서 90° 돌아 있고 컵은 방의 \((2, 1)\)에 있습니다. 먼저 빼면 \((0.5, 1)\)입니다. 이것을 \(R(-90°)\)로 돌리면 \((1, -0.5)\)입니다. 앞으로 1m, 오른쪽으로 0.5m입니다. 본문의 슬라이더가 90°일 때의 답과 같습니다.
++
++> **오해** 거꾸로 가는 변환의 이동 칸에는 \(-p_{ab}\)를 넣습니다.
++> **사실** 회전이 없을 때만 맞습니다. \(p_{ab}\)는 a의 방향으로 적힌 값이라 b의 방향으로 돌려야 합니다. 앞의 예 \(p_{ab} = (3, 1)\)에서 이동 칸은 \((-1, 3)\)입니다. \((-3, -1)\)을 넣으면 \((2, 3)\)이 \((2, 1)\)로 돌아오지 않고 \((0, -3)\)이 됩니다.
++
++로봇 소프트웨어 ROS 2에는 좌표계 사이의 변환을 모아 두는 라이브러리 tf2가 있습니다. 두 좌표계의 이름을 주면 필요한 변환을 뒤집고 이어 곱해 줍니다. 카메라를 손목에 달고 컵을 찾는 예와, 이름의 순서를 틀리지 않는 법은 [6장의 27차시](page:ch6#s27)에 있습니다.
++
++지금까지의 계산과 뒤에 나올 `map`, `odom`의 예를 프로그램으로 돌려 봅니다.
++
++@code code/transforms/frames.py | 평면의 포즈를 곱하고 뒤집습니다
++
++@output code/transforms/frames.txt | 찍힌 글
++
++### 세 축의 회전과 카메라의 축 {#transforms-axes}
++
++3차원에서는 축마다 회전 행렬이 있습니다. 돌리는 축의 값은 그대로이고, 나머지 두 값이 평면에서처럼 돕니다.
++
++\[R_x(\theta) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{bmatrix}\]
++
++\[R_y(\theta) = \begin{bmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{bmatrix}\]
++
++\[R_z(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}\]
++
+++ 방향은 오른손으로 정합니다. 엄지를 축의 화살표 쪽으로 세우면, 감아쥔 네 손가락이 도는 방향입니다. \(R_y\)만 \(-\sin\theta\)가 아래에 있습니다. y축 둘레의 + 회전은 z축에서 x축 쪽으로 돌기 때문입니다. 그래서 앞(x)을 보던 로봇을 y축으로 + 돌리면 고개를 숙입니다.
++
++![x, y, z축을 하나씩 잡고 90° 돌리는 그림 셋. x축으로 돌리면 y축이 z 쪽으로, y축으로 돌리면 z축이 x 쪽으로, z축으로 돌리면 x축이 y 쪽으로 갑니다.](figures/transforms/axes-3d.svg "주황 화살표가 + 회전의 방향입니다.")
++
++축 하나로 도는 회전만 쓰는 것은 아닙니다. 새 축 셋이 옛 좌표계에서 어디를 보는지 알면, 그 셋을 열로 세워 회전 행렬을 바로 적습니다. 카메라가 그 예입니다. 카메라에는 좌표계가 둘 붙습니다. 몸체의 좌표계 `camera_link`는 x가 앞, y가 왼쪽, z가 위입니다. 사진을 다루는 광학 좌표(optical frame)는 x가 사진의 오른쪽, y가 아래, z가 앞입니다. ROS의 약속을 적은 문서 [REP 103](https://www.ros.org/reps/rep-0103.html)이 두 가지를 모두 정해 두었습니다.
++
++\[R_{\text{link},\text{optical}} = \begin{bmatrix} 0 & 0 & 1 \\ -1 & 0 & 0 \\ 0 & -1 & 0 \end{bmatrix}\]
++
++첫째 열은 "오른쪽"을 `camera_link`에서 적은 \((0, -1, 0)\)입니다. 둘째 열은 "아래" \((0, 0, -1)\), 셋째 열은 "앞" \((1, 0, 0)\)입니다. 사진에서 오른쪽 0.1m, 아래 0.2m, 앞 1.0m인 점 \((0.1, 0.2, 1.0)\)에 곱하면 \((1.0, -0.1, -0.2)\)입니다. 이 행렬을 빠뜨리면 앞으로 1m인 물체를 위로 1m로 읽습니다.
++
++![같은 카메라에 붙은 두 좌표계. camera_link는 x가 앞, y가 왼쪽, z가 위입니다. 광학 좌표는 z가 앞, x가 오른쪽, y가 아래입니다. 광학 좌표의 세 축을 camera_link에서 재면 (0, −1, 0), (0, 0, −1), (1, 0, 0)입니다.](figures/transforms/optical-frame.svg "같은 카메라, 다른 두 좌표계")
++
++본문의 카메라는 여기에 30° 숙이는 회전을 더했습니다. \(R_y(30°)\)를 이 행렬의 왼쪽에 곱한 것입니다([교안 61쪽](deck:basics1#61)). 사진 속의 점이 어느 픽셀(pixel)에 찍히는지는 [9장](page:ch9#s6)에서 다룹니다.
++
++### 롤, 피치, 요가 겹치는 까닭 {#transforms-rpy}
++
++회전 행렬에는 숫자가 아홉 개 있습니다. 그런데 세 열의 길이가 모두 1이어야 하고(조건 셋), 두 열씩 직각이어야 합니다(조건 셋). 마음대로 정할 수 있는 것은 셋뿐입니다. 그래서 각도 셋으로 자세를 적을 수 있습니다.
++
++본문의 순서 \(R_z(\text{요})\,R_y(\text{피치})\,R_x(\text{롤})\)은 고정된 축을 기준으로 x, y, z 차례로 도는 것입니다. 고정된 축을 기준으로 한 회전은 왼쪽에 곱하므로 나중에 하는 요(yaw)가 맨 왼쪽에 옵니다. 앞에서 열로 세운 카메라의 행렬도 이렇게 적을 수 있습니다. 롤(roll) -90°, 피치(pitch) 0°, 요 -90°입니다. RealSense D435 카메라의 모양을 적은 URDF 파일에 이 값이 라디안(radian)으로 들어 있습니다(`rpy`가 -1.5708, 0, -1.5708).
++
++피치가 90°이면 [짐벌 락(gimbal lock)](page:ch2#rotation-order)이 생긴다고 했습니다. 축을 따라가 보면 까닭이 보입니다. 롤은 맨 먼저 x축을 잡고 돕니다. 이어서 피치 90°가 그 x축을 아래로 눕힙니다. 이제 롤이 돌리던 축은 -z 방향이고, 요가 돌리는 축은 z입니다. 두 축이 한 직선에 놓였고, 도는 방향은 서로 반대입니다. 그래서 롤 30°는 요 -30°와 같은 일을 합니다.
++
++![왼쪽은 피치가 0°일 때입니다. 롤의 축 x와 요의 축 z가 직각입니다. 오른쪽은 피치가 90°일 때입니다. 롤의 축이 아래로 누워 요의 축과 한 직선이 되고, 도는 방향은 서로 반대입니다.](figures/transforms/gimbal-lock.svg "피치 90°에서는 롤과 요가 한 축을 반대로 돌립니다.")
++
++본문의 예도 이것으로 읽힙니다. 피치가 90°이면 자세를 정하는 것은 롤에서 요를 뺀 값 하나입니다. (요 0°, 롤 30°), (요 -30°, 롤 0°), (요 20°, 롤 50°)는 롤에서 요를 빼면 모두 30°입니다. 그래서 같은 자세입니다. 피치가 90° 근처이기만 해도 롤과 요의 숫자가 크게 뛸 수 있습니다. (롤 0°, 피치 89.5°, 요 0°)인 자세를 월드의 x축으로 1° 돌리면 (롤 63.4°, 피치 88.9°, 요 63.4°)로 읽힙니다. 실제로 돈 각도는 1°뿐입니다.
++
++> **수업에서** 교안은 피치 90도를 하늘을 정면으로 보는 자세라고 설명합니다([교안 50쪽](deck:basics1#50)). 이 페이지와 수업 코드의 약속(x가 앞, z가 위)에서 피치 +90°는 바닥을 보는 자세입니다. 교안 47쪽의 출력에서도 앞 (1, 0, 0)을 y축으로 90도 돌리면 (0, 0, -1)입니다. 하늘을 보려면 피치가 -90°여야 합니다. 짐벌 락은 두 자세에서 모두 생깁니다. -90°에서는 롤과 요를 더한 값만 남습니다.
++
++### 축과 각도를 찾기 {#transforms-axis}
++
++3차원의 어떤 회전이든 축 하나를 잡고 한 번 돈 것과 같습니다. 오일러의 회전 정리입니다. 그 축은 돌려도 제자리에 있는 방향입니다. 행렬 \(R\)에서 축을 찾으려면 \(R\mathbf v = \mathbf v\)인 벡터(vector)를 찾습니다.
++
++\(R_z(90°)\,R_x(90°)\)로 해 봅니다. 이 행렬은 x축을 y축 자리로, y축을 z축 자리로, z축을 x축 자리로 보냅니다.
++
++\[R_z(90°)\,R_x(90°) = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}, \qquad \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}\]
++
++\((1, 1, 1)\)이 그대로이므로 이 방향이 축입니다. 세 번 되풀이하면 모든 축이 처음 자리로 돌아옵니다. 그래서 한 번에 120°를 돕니다. x축과 z축으로 90°씩 돌린 두 번이 비스듬한 축의 120° 한 번과 같습니다.
++
++![(1, 1, 1) 방향의 축을 잡고 120° 돌리는 그림. x축은 y축 자리로, y축은 z축 자리로, z축은 x축 자리로 갑니다.](figures/transforms/axis-angle-120.svg "90° 회전 두 번이 120° 회전 한 번이 됩니다.")
++
++축의 단위 벡터(unit vector)는 \((0.577, 0.577, 0.577)\)이고, 120°는 2.094rad입니다. 둘을 곱한 본문의 회전 벡터는 \((1.209, 1.209, 1.209)\)입니다. 수업의 코드도 이 값을 찍었습니다([교안 51쪽](deck:basics1#51)). 거꾸로 축과 각도에서 행렬을 만드는 로드리게스 공식은 [3장](page:day2#s33)에 있습니다.
++
++### 쿼터니언을 곱하기 {#transforms-quaternion}
++
++[쿼터니언](page:ch2#quaternion)은 축과 각도의 절반으로 만든 숫자 넷입니다. 두 회전을 이으려면 쿼터니언끼리 곱합니다. 첫 숫자를 \(w\), 나머지 셋을 벡터 \(\mathbf v\)로 묶으면 곱은 아래와 같습니다.
++
++\[q_1 q_2 = \big(\,w_1 w_2 - \mathbf v_1 \cdot \mathbf v_2,\ \ w_1 \mathbf v_2 + w_2 \mathbf v_1 + \mathbf v_1 \times \mathbf v_2\,\big)\]
++
++\(\cdot\)은 [내적(dot product)](lesson:vectors-matrices#dot)입니다. \(\times\)는 외적(cross product)입니다. 외적은 두 벡터에 모두 직각인 벡터이고, x축과 y축의 외적은 z축입니다. 순서를 바꾸면 방향이 뒤집힙니다. 그래서 쿼터니언의 곱도 순서를 바꾸면 달라집니다. 읽는 방향은 행렬과 같습니다. 오른쪽이 먼저입니다.
++
++벡터 \(\mathbf p\)를 돌릴 때는 먼저 첫 숫자가 0인 쿼터니언 \((0, \mathbf p)\)로 적습니다. 그리고 앞과 뒤에서 한 번씩, 모두 두 번 곱합니다. \(q^*\)는 \(q\)에서 뒤 세 숫자의 부호를 바꾼 것입니다. 아래 코드의 `conjugate`입니다.
++
++\[(0, \mathbf p') = q\,(0, \mathbf p)\,q^*\]
++
++두 번 곱하므로 한 번에는 절반씩만 돌아야 합니다. 쿼터니언에 각도의 절반이 들어가는 까닭입니다.
++
++@code code/transforms/quaternions.py | 쿼터니언의 곱, 벡터 돌리기, 중간 자세
++
++@output code/transforms/quaternions.txt | 찍힌 글
++
++첫 줄과 둘째 줄이 같습니다. x축 90°와 z축 90°를 이은 것이 \((1, 1, 1)\)축 120°라는 앞의 계산을 쿼터니언으로 다시 확인했습니다. 셋째 줄은 순서를 바꾼 곱이라 다릅니다.
++
++각도의 절반이 들어가므로, 90°와 450°는 원 위에서 반대편의 두 점이 됩니다. 같은 자세인데 숫자의 부호가 모두 반대입니다.
++
++![z축으로 θ만큼 도는 쿼터니언의 w와 z를 원 위의 점으로 그린 그림. 점은 θ의 절반만큼 갑니다. θ가 90°인 점과 450°인 점은 원의 반대편에 있고 같은 자세를 나타냅니다.](figures/transforms/quaternion-half.svg "한 바퀴 더 돌면 반대편의 점 -q가 됩니다.")
++
++네 숫자의 제곱을 더하면 1이어야 합니다. 곱셈을 되풀이해 조금씩 어긋나면 네 숫자를 길이로 나눠 고칩니다. ROS 2의 tf2는 제곱의 합이 1에서 0.01 이상 벗어난 쿼터니언을 받지 않습니다. 오류 `TF_DENORMALIZED_QUATERNION`을 찍고 그 변환을 버립니다. 0.7071을 0.7로 줄여 적으면 \(0.7^2 + 0.7^2 = 0.98\)이라 버려집니다. 손으로 적을 때는 소수 넷째 자리까지 적거나 프로그램으로 만듭니다.
++
++> **주의** ROS의 메시지는 x, y, z, w 칸에 이름이 붙어 있습니다. 이름을 보지 않고 숫자만 차례로 옮기면 엉뚱한 자세가 됩니다. z축 90°는 ROS의 차례로 (0, 0, 0.7071, 0.7071)입니다. 이것을 MuJoCo의 `quat`에 그대로 넣으면 첫 숫자가 w이므로, 비스듬한 축을 잡고 180° 돈 자세가 됩니다. 로봇을 움직이기 전에 z축 90°처럼 답을 아는 회전 하나를 넣고, 시뮬레이터에서 방향을 확인합니다.
++
++### 두 자세의 중간 {#transforms-slerp}
++
++로봇 손을 지금 자세에서 z축으로 90° 돈 자세까지 고르게 돌리려고 합니다. 중간 자세는 어떻게 만들까요? 두 회전 행렬을 칸마다 평균하면 회전 행렬이 나오지 않습니다. 단위 행렬(identity matrix) \(I\)와 \(R_z(90°)\)의 첫째 열을 평균하면 \((0.5, 0.5, 0)\)입니다. 길이가 0.707이라 손이 작아집니다. 4분의 1만큼 섞으면 22.5°를 돌아야 하는데 18.4°만 돕니다.
++
++![위에서 본 로봇 손을 0°에서 90°까지 돌리는 그림. 윗줄의 slerp는 22.5°씩 고르게 돌고 크기가 그대로입니다. 아랫줄의 행렬 칸 평균은 18.4°, 26.6°, 26.6°, 18.4°씩 돌고 크기가 0.79배, 0.71배로 줄어듭니다.](figures/transforms/slerp-hand.svg "행렬을 평균하면 손이 작아지고 도는 빠르기도 달라집니다.")
++
++본문의 slerp는 쿼터니언이 놓인 둥근 면을 따라 일정한 빠르기로 갑니다. 1985년에 슈메이크(Ken Shoemake)가 컴퓨터 애니메이션을 위해 소개했습니다. 출발을 \(q_0\), 도착을 \(q_1\), 진행한 비율을 \(t\)라고 하면 식은 아래와 같습니다. 두 쿼터니언 사이의 각도가 \(\Omega\)입니다.
++
++\[q(t) = \frac{\sin((1 - t)\,\Omega)}{\sin\Omega}\,q_0 + \frac{\sin(t\,\Omega)}{\sin\Omega}\,q_1, \qquad \cos\Omega = q_0 \cdot q_1\]
++
++앞의 예에서 \(\Omega\)는 90°의 절반인 45°입니다. \(t = 0.5\)이면 두 계수가 모두 \(\sin 22.5° \div \sin 45° \approx 0.541\)입니다. 결과는 \((0.924, 0, 0, 0.383)\), 곧 z축 45°입니다. 앞의 프로그램이 찍은 값과 같습니다. \(q_0 \cdot q_1\)이 음수이면 먼 길로 돕니다. 그대로 두면 이 예에서는 270°를 거꾸로 돌아 같은 자세에 닿습니다. 그래서 프로그램은 먼저 \(q_1\)의 부호를 바꿉니다. 두 자세가 같으면 \(\sin\Omega\)가 0이라 이 식으로 나눌 수 없습니다. 실제 코드에서는 이런 경우까지 다루는 SciPy의 `Slerp`를 씁니다. tf2가 두 시각 사이의 자세를 만들 때도 slerp를 씁니다([6장](page:ch6#s27)).
++
++### 바퀴 로봇의 odom과 base_link {#transforms-odom}
++
++바닥을 달리는 로봇의 포즈는 \(x\), \(y\)와 요 하나로 정해집니다. ROS로 움직이는 로봇은 보통 좌표계 셋을 씁니다. 이름과 뜻은 약속 문서 [REP 105](https://www.ros.org/reps/rep-0105.html)가 정했습니다.
++
++- `base_link`: 로봇의 몸에 붙은 좌표계
++- `odom`: 움직인 만큼을 쌓아 위치를 어림하는 오도메트리(odometry)의 좌표계. 바퀴가 돈 양을 쓰는 일이 많고, 카메라나 IMU도 씁니다. 로봇의 위치가 매끄럽게 이어지지만 시간이 갈수록 어긋납니다
++- `map`: 지도에 붙은 좌표계. 오래 지나도 크게 어긋나지 않지만, 위치 추정(localization)이 고쳐질 때마다 로봇의 위치가 갑자기 바뀔 수 있습니다
++
++ROS의 좌표계는 부모를 하나만 가집니다. `base_link`의 부모는 이미 `odom`입니다. 그래서 위치 추정은 `map`에서 본 로봇을 바로 알리지 않습니다. 둘의 차이인 `map`에서 본 `odom`을 알립니다. 거꾸로 가는 변환이 여기서 쓰입니다. 식의 base는 `base_link`를 줄여 적은 것입니다.
++
++\[T_{\text{map},\text{odom}} = T_{\text{map},\text{base}}\;T_{\text{odom},\text{base}}^{-1}\]
++
++바퀴는 로봇이 `odom`의 \((2, 0)\)에 요 0°로 있다고 합니다. 위치 추정은 로봇이 `map`의 \((5, 3)\)에 요 90°로 있다고 합니다. \(T_{\text{odom},\text{base}}^{-1}\)은 회전이 없으므로 \((-2, 0)\)만큼 옮기는 변환입니다. 여기에 \(T_{\text{map},\text{base}}\)를 곱하면 \(R(90°)(-2, 0) + (5, 3) = (5, 1)\)이고 요는 90°입니다.
++
++![map 좌표계 위의 odom과 로봇. odom의 원점은 map의 (5, 1)에 있고 90° 돌아 있습니다. odom에서 (2, 0)에 있는 로봇은 map에서 (5, 3)에 있습니다.](figures/transforms/map-odom.svg "odom의 x축은 map에서 위쪽을 봅니다.")
++
++로봇이 앞으로 1m 더 가면 바퀴는 \((3, 0)\)이라고 합니다. 새 위치 추정이 오기 전에는 방금 구한 변환을 그대로 곱합니다. \(R(90°)(3, 0) + (5, 1) = (5, 4)\)입니다. 앞의 프로그램 마지막 줄과 같습니다. 앞으로 가면서 돌 때의 계산은 [11장의 바퀴 식](page:ch11#s11-2b)에, 지도를 만드는 도구가 이 변환을 내는 모습은 [11장의 끝](page:ch11#s13-7)에 있습니다.
++
++이 절의 숫자는 계산으로 확인했습니다. ROS 2와 tf2는 돌려 보지 않았고, tf2의 말은 ROS 2 Lyrical 판의 소스에서, 좌표계의 약속은 REP 103과 REP 105에서 읽었습니다.
++
++### 스스로 확인 {#transforms-check}
++
++**문제 1.** \(T_{ab}\)의 회전은 90°이고 이동은 \((3, 1)\)입니다. \(T_{ba}\)의 이동 칸은 무엇입니까?
++
++- 가. \((3, 1)\)
++- 나. \((-3, -1)\)
++- 다. \((-1, 3)\)
++- 라. \((1, -3)\)
++
++<details><summary>답 보기</summary>
++
++답은 **다**입니다. \(R(90°)^\mathsf T (3, 1) = (1, -3)\)이고 부호를 바꾸면 \((-1, 3)\)입니다. b에서 a의 원점을 본 위치입니다. 나는 회전이 없을 때의 답이고, 라는 부호를 바꾸는 일을 잊은 값입니다.
++
++</details>
++
++**문제 2.** 피치가 90°인 자세 (롤 10°, 피치 90°, 요 0°)가 있습니다. 롤이 0°이면서 같은 자세인 것은 무엇입니까?
++
++- 가. (롤 0°, 피치 90°, 요 10°)
++- 나. (롤 0°, 피치 90°, 요 -10°)
++- 다. (롤 0°, 피치 80°, 요 0°)
++- 라. 그런 자세는 없습니다. 롤이 다르면 자세도 다릅니다.
++
++<details><summary>답 보기</summary>
++
++답은 **나**입니다. 피치가 90°이면 롤에서 요를 뺀 값이 자세를 정합니다. 10 - 0 = 10이고 0 - (-10) = 10입니다. 라는 피치가 90°에서 떨어져 있을 때의 말입니다.
++
++</details>
+diff --git a/self-study/roadmap/lessons/vectors-matrices.md b/self-study/roadmap/lessons/vectors-matrices.md
+new file mode 100644
+index 0000000..9131ba7
+--- /dev/null
++++ b/self-study/roadmap/lessons/vectors-matrices.md
+@@ -0,0 +1,145 @@
++---
++id: vectors-matrices
++title: 벡터와 행렬로 계산하기
++title_en: Vectors & Matrices
++source: lessons/vectors-matrices at 5dc3c08
++minutes: 40
++words: cos, sin
++summary: 앞의 두 차시가 쓴 계산을 작은 숫자로 하나씩 해 봅니다. 목표까지 가는 화살표, 한 방향으로 뻗은 몫을 재는 내적, 행렬 곱하기, 되돌리는 행렬을 차례로 봅니다.
++---
++
++> **출처** 이 절은 Robotics Roadmap의 강의 [Vectors & Matrices](https://woolimi.github.io/robotics-roadmap/#/p/vectors-matrices)(글쓴이 Woolim Park, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko))을 고쳐 쓴 글입니다. 글과 용어와 그림을 바꿨고, 고친 글과 그림도 같은 라이선스를 따릅니다.
++
++앞의 본문은 컵의 좌표를 바꾸는 식을 바로 적었습니다. 여기서는 그 식이 나오기 전의 계산을 손으로 해 봅니다. 벡터(vector)는 순서를 정해 늘어놓은 숫자 묶음입니다. 그림으로는 화살표입니다. 행렬(matrix)은 숫자를 가로줄과 세로줄로 늘어놓은 표입니다. 가로줄을 행, 세로줄을 열이라고 합니다. 벡터와 행렬을 그림을 움직이며 더 넓게 보려면 [수학 기초의 페이지](page:linalg#s1)로 갑니다.
++
++### 목표까지 가는 화살표 {#vectors-matrices-goal}
++
++위에서 책상을 내려다봅니다. 집게(gripper) 끝이 \((0.3, 0.2)\) m에 있고, 목표는 \((0.6, 0.6)\) m에 있습니다. 집게를 1초에 0.1m씩 목표 쪽으로 보내려고 합니다. 네 번에 나눠 계산합니다.
++
++1. **어느 쪽으로 얼마나.** 목표에서 지금 위치를 뺍니다. 같은 자리의 숫자끼리 빼서 \((0.6 - 0.3,\ 0.6 - 0.2) = (0.3, 0.4)\)입니다. 집게에서 목표로 가는 화살표입니다.
++2. **거리.** 화살표의 길이입니다. 가로 0.3, 세로 0.4인 직각삼각형의 빗변이므로 \(\sqrt{0.3^2 + 0.4^2} = \sqrt{0.25} = 0.5\) m입니다. 이 길이를 \(\|\mathbf v\|\)로 적고 [노름(norm)](page:symbols#s1)이라고 부릅니다.
++3. **방향만 남기기.** 화살표를 자기 길이로 나눕니다. \((0.3, 0.4) \div 0.5 = (0.6, 0.8)\)이고, 이 화살표의 길이는 \(\sqrt{0.36 + 0.64} = 1\)입니다. 길이가 1인 벡터를 **단위 벡터**(unit vector)라고 합니다. 앞에서 회전축 \(\mathbf k\)를 단위 벡터로 적은 것도 방향만 담으려는 것입니다.
++4. **속도와 다음 위치.** 방향에 빠르기를 곱하면 속도입니다. \(0.1 \times (0.6, 0.8) = (0.06, 0.08)\) m/s입니다. 다음 위치는 지금 위치에 시간과 속도의 곱을 더한 값입니다. 2초 동안 \(2 \times (0.06, 0.08) = (0.12, 0.16)\) m를 움직여 \((0.42, 0.36)\) m에 있습니다.
++
++![책상 위의 좌표. 집게는 (0.3, 0.2)에 있고 목표는 (0.6, 0.6)에 있습니다. 속도 (0.06, 0.08)m/s로 2초 움직이면 (0.12, 0.16)을 더한 (0.42, 0.36)에 있고, 목표까지 0.3m가 남습니다.](figures/vectors-matrices/vector-add.svg "2초 뒤의 위치. 초록 화살표가 2초 동안 움직인 만큼입니다.")
++
++로봇은 이 계산을 짧은 시간마다 되풀이합니다. 남은 거리가 미리 정한 값(예를 들어 0.01m)보다 작아지면 도착으로 봅니다. 목표에 정확히 닿으면 길이가 0이라 3번에서 나눌 수 없습니다. 그래서 나누기 전에 거리부터 확인합니다.
++
++**확인 문제.** 집게가 \((0.1, 0.1)\) m에 있고 목표가 \((0.6, 1.3)\) m에 있습니다. 거리와 목표 쪽 단위 벡터는 얼마입니까?
++
++<details><summary>답 보기</summary>
++
++화살표는 \((0.5, 1.2)\)이고 거리는 \(\sqrt{0.25 + 1.44} = \sqrt{1.69} = 1.3\) m입니다. 단위 벡터는 \((0.5 \div 1.3,\ 1.2 \div 1.3) \approx (0.385, 0.923)\)입니다.
++
++</details>
++
++### 내적: 한 방향으로 얼마나 {#vectors-matrices-dot}
++
++두 벡터의 같은 자리 숫자끼리 곱해 모두 더한 값이 **내적**(dot product)입니다. \(\mathbf a \cdot \mathbf b\)로 적습니다. 예를 들어 \((3, 4) \cdot (2, 1) = 3 \times 2 + 4 \times 1 = 10\)입니다. 길이가 1인 벡터와 내적하면 그 방향으로 뻗은 몫이 나옵니다. 내적에서 길이와 각도가 나오는 까닭은 [내적 하나에서 길이·각도·직교·정사영이 모두 나온다](page:linalg#s6)에 있습니다. 여기서는 로봇의 힘에 써 봅니다.
++
++질량 10kg인 바퀴 로봇이 30° 경사로에 서 있습니다. 중력(gravity)은 아래로 \(10 \times 9.81 = 98.1\) N입니다. 벡터로는 \(\mathbf g = (0, -98.1)\) N입니다. 경사로를 따라 1m 올라가면 가로로 0.866m, 세로로 0.5m 움직입니다. 그래서 올라가는 방향의 단위 벡터는 \(\mathbf u = (0.866, 0.5)\)입니다. 이 두 수가 30°의 cos과 sin입니다.
++
++\[\mathbf g \cdot \mathbf u = 0 \times 0.866 + (-98.1) \times 0.5 = -49.05\ \text{N}\]
++
++음수는 \(\mathbf u\)의 반대쪽, 곧 내려가는 쪽이라는 뜻입니다. 로봇이 미끄러지지 않고 서 있으려면 바퀴들이 합쳐서 경사 위쪽으로 49.05N을 밀어야 합니다. 일정한 속도로 올라갈 때도 같은 힘이 들고, 바퀴가 구르며 생기는 저항은 여기에 넣지 않았습니다. 빨라지는 동안에는 힘이 더 듭니다.
++
++![30° 경사로에 선 10kg 로봇. 아래로 98.1N인 중력을 경사 방향 단위 벡터 (0.866, 0.5)와 내적하면 경사를 따라 내려가는 49.05N이 나오고, 수직 방향 (−0.5, 0.866)과 내적하면 면을 누르는 84.96N이 나옵니다.](figures/vectors-matrices/dot-slope.svg "중력 하나를 경사 방향의 몫과 수직 방향의 몫으로 나눕니다.")
++
++내적의 부호만 보아도 두 방향의 관계를 알 수 있습니다. 사이 각도를 \(\theta\)라고 하면 내적은 두 길이와 \(\cos\theta\)의 곱이기 때문입니다.
++
++| 내적 | 사이 각도 | 예 |
++| --- | --- | --- |
++| 양수 | 90°보다 작음 | \((0.866, 0.5) \cdot (1, 0) = 0.866\). 오르막은 앞쪽을 향합니다 |
++| 0 | 90° | \((0.866, 0.5) \cdot (-0.5, 0.866) = 0\). 경사 방향과 수직 방향 |
++| 음수 | 90°보다 큼 | 로봇이 \((1, 0)\)을 보는데 목표가 \((-0.6, 0.8)\) 쪽이면 \(-0.6\). 목표는 등 뒤에 있습니다 |
++
++### 행렬과 벡터의 곱 {#vectors-matrices-product}
++
++라이다(lidar)는 레이저로 둘레의 거리를 재는 센서입니다. 이 센서가 로봇의 정면에서 왼쪽으로 30° 돌아간 채 달려 있다고 합시다. 달린 자리는 로봇의 원점입니다. 라이다는 장애물이 자기 앞으로 2m, 왼쪽으로 1m에 있다고 알려 줍니다. 로봇이 보기에는 어디일까요?
++
++라이다의 "앞으로 1m"는 로봇에게는 왼쪽으로 30° 돌아간 방향의 1m입니다. 숫자로는 \((0.866, 0.5)\)입니다. 라이다의 "왼쪽으로 1m"는 거기서 왼쪽으로 90° 더 돌아간 \((-0.5, 0.866)\)입니다. 앞으로 2번, 왼쪽으로 1번 가면 됩니다.
++
++\[2 \times \begin{bmatrix} 0.866 \\ 0.5 \end{bmatrix} + 1 \times \begin{bmatrix} -0.5 \\ 0.866 \end{bmatrix} = \begin{bmatrix} 1.232 \\ 1.866 \end{bmatrix}\]
++
++로봇이 보기에 장애물은 앞으로 1.232m, 왼쪽으로 1.866m에 있습니다. 두 화살표를 열로 나란히 세우면 회전 행렬(rotation matrix) \(R(30°)\)이 됩니다. 위의 계산은 이 행렬과 \((2, 1)\)의 곱입니다.
++
++\[\begin{bmatrix} 0.866 & -0.5 \\ 0.5 & 0.866 \end{bmatrix} \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 1.232 \\ 1.866 \end{bmatrix}\]
++
++같은 곱을 두 가지로 읽습니다.
++
++- **열로 읽기.** 열은 화살표 \((1, 0)\)과 \((0, 1)\)이 도착하는 곳입니다. 곱은 두 열을 2번과 1번 이어 붙인 자리입니다. 뜻을 볼 때 좋습니다.
++- **행으로 읽기.** 행마다 벡터와 내적합니다. 첫째 행은 \(0.866 \times 2 + (-0.5) \times 1 = 1.232\), 둘째 행은 \(0.5 \times 2 + 0.866 \times 1 = 1.866\)입니다. 숫자를 계산할 때 좋습니다.
++
++![왼쪽은 라이다 좌표계의 점 (2, 1)입니다. 오른쪽은 R(30°)를 곱한 뒤입니다. 첫째 열 (0.866, 0.5) 화살표를 두 번, 둘째 열 (−0.5, 0.866) 화살표를 한 번 이으면 (1.232, 1.866)에 닿습니다.](figures/vectors-matrices/matrix-columns.svg "열은 두 축 화살표가 도착하는 곳입니다.")
++
++장애물까지의 거리는 두 좌표계(coordinate frame)에서 모두 \(\sqrt{5} \approx 2.236\) m입니다. 원점이 같고 방향만 다르기 때문입니다. 계산이 맞는지 볼 때 쓰기 좋은 검산입니다.
++
++### 행렬끼리의 곱 {#vectors-matrices-order}
++
++두 변환을 차례로 하는 일도 행렬 하나로 적습니다. 90° 회전을 \(R\), 가로만 2배로 늘이는 행렬을 \(D\)라고 합시다. \(R\)로 돌린 다음 \(D\)로 늘이면 \(D(R\mathbf x)\)입니다. 두 행렬을 먼저 곱한 \(DR\)을 한 번 곱해도 같습니다. \(DR\)은 \(R\)의 열마다 \(D\)를 곱해 만듭니다. \(R\)이 보낸 두 화살표를 \(D\)가 한 번 더 보내는 것입니다.
++
++\[R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}, \qquad D = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}\]
++
++| 곱 | 열마다 계산 | 결과 | \((2, 1)\)이 가는 곳 |
++| --- | --- | --- | --- |
++| \(DR\) (회전 먼저) | \(D(0, 1) = (0, 1)\), \(D(-1, 0) = (-2, 0)\) | \(\begin{bmatrix} 0 & -2 \\ 1 & 0 \end{bmatrix}\) | \((-2, 2)\) |
++| \(RD\) (늘이기 먼저) | \(R(2, 0) = (0, 2)\), \(R(0, 1) = (-1, 0)\) | \(\begin{bmatrix} 0 & -1 \\ 2 & 0 \end{bmatrix}\) | \((-1, 4)\) |
++
++순서를 바꾸면 결과가 달라집니다. [3차원 회전](page:ch2#rotation-order)에서 본 것과 같습니다. 벡터에 가까운 오른쪽 행렬이 먼저 적용됩니다. 순서는 바꿀 수 없지만 묶는 방법은 바꿀 수 있습니다. \((AB)C = A(BC)\)입니다. 그래서 방에서 카메라까지의 변환을 한 번 곱해 두고 점마다 다시 쓸 수 있습니다.
++
++곱할 수 있는지는 모양으로 압니다. 행이 \(m\)개, 열이 \(n\)개이면 \(m \times n\) 행렬입니다. 앞 행렬의 열 수와 뒤 행렬의 행 수가 같아야 합니다. \((2 \times 2)\)와 \((2 \times 1)\)을 곱하면 \((2 \times 1)\), 곧 점 하나입니다. 점 네 개를 열로 세운 \((2 \times 4)\)를 곱하면 네 점이 한 번에 돌아갑니다([교안 46쪽](deck:basics1#46)).
++
++### 되돌리는 행렬 {#vectors-matrices-inverse}
++
++행렬 \(A\)가 한 일을 되돌리는 행렬이 **역행렬**(inverse matrix) \(A^{-1}\)입니다. 둘을 곱하면 아무것도 바꾸지 않는 단위 행렬(identity matrix) \(I\)가 됩니다. 본문은 회전 행렬의 역행렬이 \(R^\mathsf T\)라고 했습니다. \(R^\mathsf T\)는 행과 열을 맞바꾼 행렬이고, 이름은 전치(transpose)입니다. 왜 그런지 이제 볼 수 있습니다.
++
++\(R^\mathsf T R\)의 칸은 \(R\)의 열끼리 내적한 값입니다. 같은 열끼리는 길이가 1이라 \(0.866^2 + 0.5^2 = 1\)입니다. 다른 열끼리는 직각이라 \(0.866 \times (-0.5) + 0.5 \times 0.866 = 0\)입니다. 그래서 \(R^\mathsf T R = I\)입니다. 열의 길이가 1이고 서로 직각일 때만 쓸 수 있는 지름길입니다.
++
++다른 행렬에서는 방정식을 풀어 되돌립니다. 책상을 바로 위에서 내려다보는 카메라를 예로 듭니다. 책상 위의 위치 \(x\)(m)가 사진의 가로 픽셀(pixel) \(u\)에 \(u = sx + c\)로 찍힌다고 합시다. 렌즈가 상을 휘지 않고 물체가 모두 책상 면에 있을 때 맞는 식입니다. 1m가 몇 픽셀인지(\(s\))와 \(x = 0\)인 곳의 픽셀(\(c\))을 모릅니다. 위치를 아는 표식 두 개를 찍습니다.
++
++- 0.1m의 표식이 150픽셀에 찍혔습니다. \(0.1s + c = 150\)
++- 0.3m의 표식이 250픽셀에 찍혔습니다. \(0.3s + c = 250\)
++
++둘째 식에서 첫째 식을 빼면 \(0.2s = 100\)입니다. 그래서 \(s = 500\) 픽셀/m이고 \(c = 150 - 50 = 100\) 픽셀입니다. 행렬로 적으면 아래와 같습니다. 모르는 값이 많아지면 컴퓨터가 이 꼴로 풉니다.
++
++\[\begin{bmatrix} 0.1 & 1 \\ 0.3 & 1 \end{bmatrix} \begin{bmatrix} s \\ c \end{bmatrix} = \begin{bmatrix} 150 \\ 250 \end{bmatrix}\]
++
++두 표식을 같은 자리에 두면 어떻게 될까요? 같은 식을 두 번 얻으므로 \(s\)와 \(c\)를 따로 정할 수 없습니다. 이때 행렬에는 역행렬이 없습니다. 역행렬이 있는지는 [행렬식(determinant)](page:detgrad#s1-3)이 0인지로 가립니다. 거의 같은 자리에 두면 답은 나오지만 믿기 어렵습니다. 둘째 표식의 픽셀을 1만큼 잘못 읽었을 때를 돌려 봅니다.
++
++@code code/vectors-matrices/two_markers.py | 표식 둘로 s와 c를 구하고, 픽셀 하나를 잘못 읽어 봅니다
++
++@output code/vectors-matrices/two_markers.txt | 찍힌 글
++
++표식이 0.2m 떨어져 있으면 \(s\)가 500에서 505로 조금 바뀝니다. 1mm만 떨어져 있으면 1500으로 세 배가 됩니다. 그림에서 두 식은 직선이고, 두 직선이 만나는 점이 답입니다. 직선이 거의 겹치면 조금만 움직여도 만나는 점이 멀리 갑니다.
++
++![두 식을 s와 c의 평면에 직선으로 그린 그림. 표식이 0.1m와 0.3m이면 두 직선이 뚜렷하게 만나고, 픽셀 하나를 틀려도 답이 (500, 100)에서 (505, 99.5)로 조금 움직입니다. 0.1m와 0.101m이면 두 직선이 거의 겹쳐 답이 (1500, 0)까지 갑니다.](figures/vectors-matrices/calib-lines.svg "표식을 멀리 떼어 놓으면 답이 덜 흔들립니다.")
++
++이렇게 두 값을 구해 센서를 보정(calibration)할 때는 되도록 멀리 떨어진 자리에서 잽니다. 로봇 팔도 거의 쭉 펴면 비슷한 일을 겪습니다. 팔이 뻗은 방향으로 손끝(end effector)을 조금 당기는 데 관절이 아주 빨리 돌아야 합니다. 3장의 [특이점(singularity)](page:day2#s37)이 이 이야기입니다. 식이 모르는 값보다 많을 때 가장 잘 맞는 답을 찾는 방법은 [선형 회귀(linear regression)](lesson:linear-regression)에 있습니다.
++
++### 스스로 확인 {#vectors-matrices-check}
++
++**문제 1.** 라이다가 로봇의 정면에서 왼쪽으로 90° 돌아간 채 원점에 달려 있습니다. 라이다가 장애물을 \((3, 1)\) m에서 보았습니다. 로봇이 보기에는 어디입니까?
++
++- 가. \((3, 1)\). 원점이 같으므로 숫자도 같습니다.
++- 나. \((1, -3)\). 오른쪽으로 90° 돌린 값입니다.
++- 다. \((-1, 3)\). 라이다의 앞쪽이 로봇의 왼쪽입니다.
++- 라. \((-3, -1)\). 앞뒤와 좌우가 모두 바뀝니다.
++
++<details><summary>답 보기</summary>
++
++답은 **다**입니다. 라이다의 앞 화살표는 로봇에게 \((0, 1)\), 왼쪽 화살표는 \((-1, 0)\)입니다. \(3 \times (0, 1) + 1 \times (-1, 0) = (-1, 3)\)입니다. 나는 로봇이 잰 값을 라이다의 값으로 바꿀 때의 계산입니다.
++
++</details>
++
++**문제 2.** 카메라의 \(s\)와 \(c\)를 구할 표식 둘을 놓을 자리를 고릅니다. 책상에서 카메라에 보이는 범위는 0m에서 0.6m입니다. 어느 쪽이 좋습니까?
++
++- 가. 가운데인 0.3m에 두 개를 겹쳐 놓습니다.
++- 나. 0.30m와 0.31m에 놓습니다.
++- 다. 0.05m와 0.55m에 놓습니다.
++- 라. 픽셀을 정확히 읽기만 하면 어디에 놓아도 같으므로 고를 필요가 없습니다.
++
++<details><summary>답 보기</summary>
++
++답은 **다**입니다. 픽셀 1의 오차가 \(s\)를 흔드는 크기는 1을 두 표식의 거리로 나눈 값입니다. 0.5m이면 2, 0.01m이면 100입니다. 가는 같은 식을 두 번 얻어 풀 수 없습니다. 라의 말처럼 오차가 전혀 없으면 두 자리만 다르면 되지만, 실제로 읽은 픽셀에는 늘 오차가 있습니다.
++
++</details>
+diff --git a/self-study/roadmap/more/ch2.md b/self-study/roadmap/more/ch2.md
+new file mode 100644
+index 0000000..a59c7c5
+--- /dev/null
++++ b/self-study/roadmap/more/ch2.md
+@@ -0,0 +1,10 @@
++---
++key: ch2
++base: robotics/intro/ch2.html
++lessons: vectors-matrices; transforms
++written: 2026-12-28
++---
++
++앞의 본문은 수업의 두 차시를 짧게 정리한 것이라 결과만 적은 곳이 많습니다. 여기서는 그 결과가 어떻게 나오는지를 작은 숫자로 풉니다. 수업에서 다루지 않은 것도 몇 가지 더했습니다. 바퀴 로봇이 쓰는 좌표계 셋이 그 예입니다.
++
++벡터(vector)와 행렬(matrix)의 곱이 낯설면 첫째 절부터 읽습니다. 익숙하면 둘째 절로 갑니다. 3장으로 가기 전에는 둘째 절의 [세 축의 회전](lesson:transforms#axes)까지면 됩니다. 나머지는 그 내용이 나오는 장 앞에서 읽어도 됩니다. [쿼터니언(quaternion)의 곱](lesson:transforms#quaternion)과 [두 자세의 중간](lesson:transforms#slerp)은 6장, [바퀴 로봇의 좌표계](lesson:transforms#odom)는 11장에서 다시 만납니다.
+diff --git a/self-study/roadmap/terms.tsv b/self-study/roadmap/terms.tsv
+index 76d9527..1f5e8c5 100644
+--- a/self-study/roadmap/terms.tsv
++++ b/self-study/roadmap/terms.tsv
+@@ -701,3 +701,14 @@ CEM		cross-entropy method		-/0	-/0	-/0	후보를 뽑아 좋은 것만 남기고,
+ elite				-/0	-/0	-/0	CEM에서 점수가 좋아 남긴 후보	
+ RSSM		recurrent state-space model		-/0	-/0	-/0	차례로 쌓는 기억과 무작위로 뽑는 숫자로 상태를 나누어 적는 world model	
+ collapse				-/0	-/0	-/0	인코더가 모든 입력을 같은 숫자로 바꿔 아무 정보도 남지 않는 일	
++# 2장의 「더 알아보기」
++unit vector	단위 벡터			0/0	0/0	0/0	길이가 1이라 방향만 담은 벡터	원고 2장과 3장의 말
++inverse matrix	역행렬	inverse	-	3/0	0/0	0/0	행렬이 한 일을 되돌리는 행렬	2장 교안의 말
++identity matrix	단위 행렬			1/0	0/0	0/0	곱해도 아무것도 바꾸지 않는 행렬	2장 교안의 말
++determinant	행렬식		-	0/0	0/0	0/0	행렬이 넓이나 부피를 몇 배로 바꾸는지 나타내는 수	2장 교안의 말
++norm	노름			0/24	0/0	2/0	벡터의 길이	수학 기초 페이지의 말
++gimbal lock	짐벌 락			0/0	0/0	0/0	피치가 90도일 때 롤과 요의 축이 한 직선에 놓여 각도 하나를 잃는 일	2장 교안의 말
++optical frame	광학 좌표		-	5/0	0/0	0/0	x가 사진의 오른쪽, y가 아래, z가 앞인 카메라의 좌표계	hbkb/terms.json
++cross product	외적		-	0/0	0/0	0/0	두 벡터에 모두 직각인 벡터를 내는 곱	2장과 3장 교안의 말
++slerp		spherical linear interpolation		-/32	-/2	-/0	두 자세 사이를 일정한 빠르기로 도는 보간. 우리말로는 구면 선형 보간	2장 페이지가 slerp로 씀
++tf2				-/5	-/0	-/0	좌표계 사이의 변환을 시각과 함께 보관하고 이어 곱해 주는 ROS 2의 라이브러리	hbkb/terms.json
