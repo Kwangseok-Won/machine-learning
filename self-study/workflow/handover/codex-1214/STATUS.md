@@ -6,7 +6,7 @@ The first block is read by machines (the watcher and the PC session): keep its l
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
 - last update (UTC): 2026-12-28T21:30Z
 - now: the claude.ai site is at version 62 with ch19 (six parts) and nn; a pull request into main carries them. The page transformer is written (kept as lessons/tf/transformer-page.patch, base b7c8e34) and is being checked; then generative, vla-rl and world-model, the additions to chapters 2 to 13. GitHub Pages is published from main by the PC's side
-- question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
+- question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
