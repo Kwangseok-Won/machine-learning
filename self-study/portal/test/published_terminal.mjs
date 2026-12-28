@@ -61,6 +61,11 @@ async function checkThemes(editor, raw) {
     await page.emulateMedia({ colorScheme: scheme })
     await picker.selectOption(theme)
     await editor.focus()
+    // The media query reports a new system scheme with the next frame.
+    await page.waitForFunction((expected) => {
+      const cm = document.querySelector("#python-practice[open] .cm-editor")
+      return cm && getComputedStyle(cm).backgroundColor === expected
+    }, rgb(p.background))
     const actual = await starter.evaluate((el) => {
       const cm = el.querySelector(".cm-editor")
       const style = (selector) => getComputedStyle(cm.querySelector(selector))

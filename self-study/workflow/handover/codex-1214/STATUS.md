@@ -4,7 +4,7 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T21:52Z
+- last update (UTC): 2026-12-28T21:55Z
 - now: the page transformer is built into the site in the branch; the claude.ai site (version 62) gets it together with the page generative as version 64: vae and ddpm are written (lessons/drafts/generative.patch, base b9f11f9), flow-matching and one-step-flow follow, then its check. Beside it vla-rl for ch19, then world-model, then the additions to chapters 2 to 13. Pull request 31 into main is open. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
@@ -146,3 +146,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T21:41Z, watcher session: pull request 31 into main is open (ch19, nn). Its check 'exercises (chapters)' was red: three code fragments of the new pages did not run in the browser. They have setup code or a browser example now (decks/interactive/chapter_context.js); a page with Python fragments needs that from now on. editor.js on the claude.ai site is older by this fix and goes with the next version.
 - 2026-12-28T21:48Z, watcher session: the page transformer checked (no number wrong, three statements narrowed; 0.41 million tokens, 6.9 million since the take-over) and joined: 23 links, two browser examples; test_site 146,051, test_decks 77,372, roadmap 19,875 checks and the browser checks pass. The checks of pull request 31 were all green at e4ca279.
 - 2026-12-28T21:52Z, watcher session: vae (25 claims hold, 3 corrected, 7 left out) and ddpm (32, 4, 7) adapted (0.55 million tokens; 7.5 million since the take-over); they stand in lessons/drafts/generative.patch (base b9f11f9) until the page is whole.
+- 2026-12-28T21:55Z, watcher session: the check 'exercises (chapters)' of pull request 31 was red once at 7b2bb3e (green at b9f11f9 with the same site): the theme check read the colors before the page had the new system scheme; it waits for them now, as its second loop already did.
