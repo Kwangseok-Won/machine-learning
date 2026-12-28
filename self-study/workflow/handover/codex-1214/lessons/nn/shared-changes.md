@@ -20,3 +20,9 @@
 - `converted.json`: entries for lessons/figures of cnn and resnet, written by convert.py (deleted figures included).
 - `STATE.md`: one section before "## 남은 것". `sources.md`: three phrases in the section on nn-guide.
 - `links.json`, `sources.json`, the scripts and the lessons of other pages: unchanged. out/ of all pages rebuilt; links to cnn and resnet in ch18 (behavior-cloning) now lead to our page.
+
+## Stage check (2026-12-28)
+- `lessons/bandit-mdp.md` line 200 and `lessons/behavior-cloning.md` line 88: "로드맵의 [Perceptron]/[Linear Regression] 강의" is now "딥러닝 기초 페이지의 [3절]/[2절]", because the link leads to our page. So `out/ch17.html` and `out/ch18.html` changed (one sentence each) and must be joined again with nn.
+- `STATE.md`: one section before "## 남은 것", one sentence in "남은 것", and the row "새 페이지 셋" of the last table is now two rows (nn; the other two).
+- `README.md`: three phrases in the head (page nn, six lessons, nn-guide).
+- `terms.tsv`, `converted.json`, `links.json`, `sources.json`, `sources.md`, the scripts: unchanged.

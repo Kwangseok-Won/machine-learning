@@ -19,7 +19,7 @@ summary: 찾는 것이 이 페이지의 어디에 있는지, 교재 2권의 어�
 | 손실과 MSE | [손실](lesson:linear-regression#mse) | [5.3절](book2:5.3), [6.5절](book2:6.5) | | [시연 쌍의 손실](lesson:behavior-cloning#loss) |
 | 기울기와 경사하강법 | [기울기](lesson:linear-regression#gradient), [네 단계](lesson:linear-regression#descent) | [5.1절](book2:5.1)~[5.3절](book2:5.3) | [135번](page:midterm3#q135) | [시연 쌍의 손실](lesson:behavior-cloning#loss) |
 | 학습률과 발산 | [학습률이 크면](lesson:linear-regression#learning-rate) | [5.10절](book2:5.10) | [136번](page:midterm3#q136) | [ACT의 학습 설정](lesson:act#training) |
-| 표준화 | [입력의 크기](lesson:linear-regression#scale) | [5.10절](book2:5.10) | | [관절 여러 개의 손실](lesson:behavior-cloning#normalization) |
+| 표준화 | [입력의 크기](lesson:linear-regression#scale) | [5.10절](book2:5.10) | [124번](page:midterm3#q124) | [관절 여러 개의 손실](lesson:behavior-cloning#normalization) |
 | 한 번에 푸는 식 | [최소제곱](lesson:linear-regression#normal-equation) | [3.2절](book2:3.2), [5.3절](book2:5.3) | | [모터의 토크](lesson:linear-regression#robot) |
 | 과적합과 시험 데이터 | [시험 데이터로 재기](lesson:linear-regression#test) | [1.7절](book2:1.7), [8.1절](book2:8.1) | [121번](page:midterm3#q121), [125번](page:midterm3#q125) | [에피소드째로 나누기](lesson:teleop-dataset#split) |
 | 뉴런과 선형층 | [곱해 더하기](lesson:perceptron#predict) | [6.1절](book2:6.1) | [138번](page:midterm3#q138) | [action head](lesson:behavior-cloning#head) |
@@ -34,14 +34,14 @@ summary: 찾는 것이 이 페이지의 어디에 있는지, 교재 2권의 어�
 | 최적화기와 학습률 스케줄러 | [SGD, 모멘텀, Adam](lesson:pytorch-mlp#optimizer) | [6.6절](book2:6.6), [8.2절](book2:8.2), [8.7절](book2:8.7) | | [ACT의 학습 설정](lesson:act#training) |
 | 학습 루프와 클리핑 | [한 걸음의 코드](lesson:pytorch-mlp#loop) | [6.7절](book2:6.7), [8.9절](book2:8.9) | [148번](page:midterm3#q148) | |
 | 검증 손실과 조기 종료 | [언제 멈출까](lesson:pytorch-mlp#early-stopping) | [8.1절](book2:8.1), [8.8절](book2:8.8) | | [검증 손실이 놓치는 것](lesson:behavior-cloning#shift) |
-| 학습에 드는 메모리 | [네 숫자의 메모리](lesson:pytorch-mlp#memory) | [17.1절](book2:17.1), [17.2절](book2:17.2) | | [openpi의 메모리](lesson:pi0#openpi) |
+| 학습에 드는 메모리 | [네 숫자의 메모리](lesson:pytorch-mlp#memory) | [17.1절](book2:17.1), [17.2절](book2:17.2) | [171번](page:midterm3#q171), [172번](page:midterm3#q172) | [openpi의 메모리](lesson:pi0#openpi) |
 | 합성곱과 특징 맵 | [옮기며 곱해 더하기](lesson:cnn#convolution) | [9.1절](book2:9.1) | | [시간 방향의 1D 합성곱](lesson:diffusion-policy#network) |
 | 패딩과 보폭 | [출력의 크기](lesson:cnn#size) | [9.2절](book2:9.2) | [149번](page:midterm3#q149) | [사진 한 장이 토큰 300개](lesson:act#tokens) |
 | 채널과 1×1 합성곱 | [채널이 여러 장일 때](lesson:cnn#channels) | [9.3절](book2:9.3) | [150번](page:midterm3#q150) | [채널마다 곱하고 더하는 FiLM](lesson:rt1#film) |
 | 풀링과 자리 | [풀링](lesson:cnn#pooling), [자리를 남기기](lesson:cnn#robot) | [9.4절](book2:9.4), [9.6절](book2:9.6) | [151번](page:midterm3#q151) | [spatial softmax](lesson:diffusion-policy#encoder) |
 | 수용 영역 | [층을 쌓으면 넓게](lesson:cnn#receptive-field) | [9.8절](book2:9.8) | | |
 | 잔차 연결 | [지름길](lesson:resnet#residual), [기울기](lesson:resnet#gradient) | [9.8절](book2:9.8) | [152번](page:midterm3#q152) | [잡음 예측기](lesson:diffusion-policy#network) |
-| 배치 정규화와 GroupNorm | [값의 크기 맞추기](lesson:resnet#batch-norm), [배치가 작을 때](lesson:resnet#small-batch) | [8.4절](book2:8.4), [9.7절](book2:9.7) | [146번](page:midterm3#q146), [155번](page:midterm3#q155) | [확산 정책의 인코더](lesson:diffusion-policy#encoder) |
+| 배치 정규화와 GroupNorm | [값의 크기 맞추기](lesson:resnet#batch-norm), [배치가 작을 때](lesson:resnet#small-batch) | [8.4절](book2:8.4), [9.7절](book2:9.7) | [139번](page:midterm3#q139), [146번](page:midterm3#q146), [155번](page:midterm3#q155) | [확산 정책의 인코더](lesson:diffusion-policy#encoder) |
 | ResNet-18의 구조 | [따라가기](lesson:resnet#structure) | [9.8절](book2:9.8), [10.1절](book2:10.1) | | [ACT의 사진 토큰](lesson:act#tokens) |
 | 얼리기와 미세조정 | [가져다 쓰기](lesson:resnet#pretrained) | [10.2절](book2:10.2), [10.4절](book2:10.4), [10.6절](book2:10.6) | [153번](page:midterm3#q153), [154번](page:midterm3#q154) | [사진을 줄이는 세 방법](lesson:behavior-cloning#compress) |
 

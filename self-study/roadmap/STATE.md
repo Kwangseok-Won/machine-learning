@@ -446,9 +446,22 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 페이지 전체를 읽고 고친 곳: `linear-regression`에서 ACT, LeRobot, ImageNet이 처음 나올 때 한마디씩 풀었습니다. `pytorch-mlp`의 토큰도 그렇습니다. `autograd`의 ResNet 링크는 `resnet#gradient`로 갑니다.
 - 하지 않은 것: 움직이는 그림(XOR를 두 층으로 배우는 것)은 넣지 않았습니다. `autograd#result`의 표와 그림 둘이 같은 것을 보여 주고, 만들고 시험하는 데 이 단계의 5분의 1이 넘게 듭니다. 글을 쓰지 않은 쪽의 확인 단계와 사이트에 넣는 제안(`rm/nn/join/`)은 아직입니다.
 
+## 딥러닝 기초의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/nn.html`은 일곱 절, 그림 55개, 문제 42개, 용어 131개입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 PyTorch 2.16.0과 새 코드로 계산했습니다. 표에서 틀린 것은 없었습니다. 글에서 하나가 틀렸습니다(`pytorch-mlp#normalization`의 "0.0741rad만 벗어나도". 벗어난 양은 0.0667rad입니다).
+- **그림.** `autograd`의 XOR 그림 둘에서 \(w_{12}\)와 \(w_{21}\)의 이름표가 바뀌어 있어 고쳤습니다. 나머지 53개는 고칠 것이 없었습니다. 앞의 세 강의와 뒤의 세 강의를 한 테마씩, 고친 그림은 페이지의 밝은 테마에서도 보았습니다.
+- **근거.** 고침 25개 가운데 바깥 자료에 기댄 것을 원문과 코드에서 다시 보았고, 다른 주장 서른 개쯤을 더 골라 보았습니다. 확산 정책의 저자들이 한 해석을 넘겨 적은 곳 하나를 줄였습니다.
+- **기호.** 교재와 연습 문제와 18장은 오차의 부호, 행렬의 순서, γ와 β, 합성곱의 식이 같습니다. 수학 페이지만 확률을 \(s\)로 적어서 그 자리에 적었습니다.
+- **링크.** 우리 페이지로 가는 53개의 자리가 모두 있습니다. github.com은 이 세션에서 열리지 않아(403) 파일을 raw 주소에서 보았습니다. doi.org의 두 주소와 nature.com은 자동 요청에 답하지 않았고, 유튜브의 영상은 oembed로 제목만 확인했습니다.
+- **읽기.** 두 번 읽게 되는 문장과 풀지 않은 말 여덟 곳을 고쳤습니다. 표에는 빠진 연습 문제 넷을 더했습니다. 자세한 것은 `check/<강의>.md`의 마지막 절에 있습니다.
+- **다른 페이지.** 17장(bandit-mdp)과 18장(behavior-cloning)에서 "로드맵의 … 강의가 좋습니다"라고 하던 말을 "딥러닝 기초 페이지의 3절, 2절"로 바꿨습니다. 링크가 이미 우리 페이지로 가기 때문입니다. 그래서 `ch17`과 `ch18`도 다시 사이트에 넣어야 합니다.
+- 움직이는 그림은 그대로 없습니다. 실제 휴대 전화에서는 보지 못했습니다.
+
 ## 남은 것
 
-- 19장의 다섯 강의(clip, rt1, vla-tokens, pi0, groot)는 확인까지 끝났습니다(2026-12-28). 사이트에 넣는 일이 남았습니다. 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 19장의 다섯 강의(clip, rt1, vla-tokens, pi0, groot)는 확인까지 끝났습니다(2026-12-28). 사이트에 넣는 일이 남았습니다. 딥러닝 기초(`nn`)도 같습니다. 그다음은 트랜스포머와 생성 모델의 두 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
 - 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
@@ -472,7 +485,8 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | 앞의 다섯은 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `ch19-sessions`와 함께). 사이트에는 아직. vla-rl과 world-model은 남음 |
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
 | `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
-| 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
+| 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 사이트에는 아직 |
+| 새 페이지 둘(트랜스포머, 생성 모델) | tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | 하는 중이거나 남음 |
 | 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
