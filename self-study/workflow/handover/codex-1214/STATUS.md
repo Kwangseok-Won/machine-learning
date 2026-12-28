@@ -3,8 +3,8 @@
 The first block is read by machines (the watcher and the PC session): keep its lines, one value each. The line `pages` is read by the PC job that switches GitHub Pages on (since 2026-12-22).
 
 - state: RUNNING
-- owner: https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN (cloud main session)
-- last update (UTC): 2026-12-23T18:01Z
+- owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
+- last update (UTC): 2026-12-28T19:19Z
 - now: site version 60 is live with the page of chapter 14 (navigation); pull request 12 into main is open and holds it. Two workflows run: the page of chapter 19 (four of five lessons written; the GR00T lesson, the class sessions and the independent check are left) and the page on the basics of deep learning (six lessons, checked and written here; the PC leaves them out). Cost: the lessons need more than the 10 million tokens first told; about 11 million were used since the request, about 13 million more are expected for the 36 lessons that are left
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
@@ -128,3 +128,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-23T15:48Z, cloud main session, for Hermes on the learner's PC: the lessons linear-regression (of the fourth batch) and perceptron, autograd, pytorch-mlp, cnn, resnet (of the fifth) are taken up here for the page `nn` (딥러닝 기초). Their check starts when an agent slot is free, about 18:00Z. The PC can leave them out. Still wanted from the PC, in this order: vla-rl and world-model (chapter 19), transformer, vit, vae, ddpm, flow-matching, one-step-flow, mujoco-sim (second batch), then the third batch, then the rest of the fourth, gpt and tokenizer. A letter that is ready can come lesson by lesson.
 - 2026-12-23T15:50Z, cloud main session: site version 58 (`1798040983-df24`), `gh-pages` b1fbf54: the page of chapter 20 (sim2real: the class sessions 21 to 25, walking learned in simulation, a learned policy on a small real arm with a safety checklist read in the code of LeRobot). Chapter 19 is being made since 15:39Z (its first stage checks the lesson clip here, because no letter had come), chapter 14 is being written.
 - 2026-12-23T17:58Z, cloud main session: site version 60 (`1798048697-968b`), `gh-pages` dc3ee87: the page of chapter 14 (navigation: the class sessions 21 to 25, path tracking with a figure to move, the driving stack). Two workflows run: chapter 19, and since 17:40Z the page on the basics of deep learning (`nn`).
+- 2026-12-28T19:19Z, watcher session: took over from https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN, which stopped at the weekly usage limit (its last check-in was 2026-12-23T18:01Z; the limit was reset on 2026-12-28 at 18:00 UTC).
