@@ -533,10 +533,34 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - **링크.** 바깥 주소는 열립니다. github.com은 이 세션에서 열리지 않아(403) 교재의 절은 받아 둔 원고의 제목으로, PyTorch의 예제는 원본 파일의 주소로 확인했습니다.
 - 남은 것: 실제 휴대 전화에서는 보지 못했습니다. 한 단계 정책의 비교는 2026년 12월의 것이라 새 논문이 나오면 다시 봅니다.
 
+## 19장의 강의 vla-rl (2026-12-28)
+
+- 글 `lessons/vla-rl.md`(제목은 "스스로 해 보고 나아지는 VLA"), 그림 11개(`check/vla-rl-figures.py`가 그림), 기록과 계산 `check/vla-rl.*`, 본문의 코드 `code/vla-rl/cup_rl.py`와 그 출력이 있습니다. `ch19`의 7절이고 `groot` 뒤에 옵니다. PC의 확인이 없던 강의라 처음부터 여기서 확인했습니다. 판정은 맞음 50, 고침 12, 뺌 6, 확인 못 함 1입니다.
+- 가장 큰 고침 셋: 단계마다 넣은 잡음은 다 배운 뒤에 뺍니다(ReinFlow, πRL, DPPO). RL4VLA의 보상은 점수가 바뀐 만큼만 줍니다(코드). RECAP의 positive가 95%에 닿는 것은 비평가가 정확할 때이고, 끝의 성공으로 붙이면 filtered BC와 같은 86.7%입니다.
+- 17장이 이미 설명한 것(이점, 확률 비율, 클리핑, GAE, off-policy, HIL-SERL의 표)은 링크로 이었습니다. 기호도 17장과 5절의 것입니다.
+- 날짜가 있는 말: `vla-rl#now`의 LeRobot, RLinf, RL Token은 2026-12-28에 본 것입니다. LeRobot에 RECAP이 들어가면 고칩니다.
+- 글을 쓰지 않은 쪽의 확인은 아래 "19장의 7절과 8절 확인"에 있습니다.
+
+## 19장의 마지막 강의 world-model (2026-12-28)
+
+- 글 `lessons/world-model.md`(제목은 "해 보기 전에 그려 보는 world model"), 그림 9개(`check/world-model-figures.py`가 그림), 기록과 계산 `check/world-model.*`, 본문의 코드 `code/world-model/rail.py`와 `cem.py`와 그 출력이 있습니다. `ch19`의 8절이고 `vla-rl` 뒤에 옵니다. PC의 확인이 없던 강의라 처음부터 여기서 확인했습니다. 판정은 맞음 47, 고침 13, 뺌 6입니다.
+- 가장 큰 고침 셋: PlaNet의 120,000번은 행동을 한 번 고를 때의 수이고, 고른 행동은 두 번에서 여덟 번 되풀이합니다. 직선인 reward model은 새 기록을 더해도 충전기를 지나칩니다. 미분으로 행위자를 고치는 것은 첫 Dreamer이고, DreamerV3는 REINFORCE입니다.
+- MPC의 말은 16장을 따르고 `ch16-sessions`의 7, 8, 9차시로 이었습니다. DreamGen과 latent action은 6절로 이었습니다.
+- 날짜가 있는 말: `world-model#now`의 LeRobot, V-JEPA 2.1, Cosmos 3, world action model의 비교는 2026-12-28에 본 것입니다.
+- 글을 쓰지 않은 쪽의 확인은 아래 "19장의 7절과 8절 확인"에 있습니다.
+
+## 19장의 7절과 8절 확인 (2026-12-28)
+
+- 글을 쓰지 않은 쪽이 vla-rl과 world-model을 끝까지 읽고, 수를 새 코드로 다시 계산하고, 고침 스물다섯과 표의 수를 논문과 공개 코드에서 다시 찾았습니다. 무엇이 달라졌는지는 `check/vla-rl.md`와 `check/world-model.md`의 6절에 있습니다. 판정 수는 그대로입니다.
+- 뜻이 잘못 읽히던 곳 넷: VLA와 world action model의 72번과 78번이 서로 바뀌어 읽히던 문장, 남은 걸음으로 정한 가치와 성공할 확률로 적은 예가 섞인 RECAP의 계산, 판정기의 5분(모으는 시간), 서론의 미끄러진 컵(논문의 장면은 엉뚱한 자리를 잡은 것).
+- 비평가가 내는 것은 17장처럼 "가치(value)"로 적습니다. 시뮬레이션 표에는 과제마다 몇 번 해 본 값인지 적었습니다.
+- 없는 자리로 가던 링크가 하나 있었습니다(`teleop-dataset#public`). 다른 페이지의 자리가 있는지는 `build.py`도 `test_roadmap.py`도 보지 않습니다. `out/`의 아홉 페이지를 따로 훑어 이것 하나뿐임을 확인했습니다.
+- 그림 셋을 고쳤습니다: `vla-rl/method-map`, `vla-rl/advantage-label`, `world-model/latent`.
+
 ## 남은 것
 
-- 19장과 딥러닝 기초(`nn`)는 판 62에, 트랜스포머(`transformer`)와 생성 모델(`generative`)은 판 64에 들어갔습니다. 19장의 vla-rl과 world-model도 판 64입니다. 남은 것은 2장부터 13장까지의 「더 알아보기」입니다.
-- 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
+- 19장의 1절부터 6절까지와 딥러닝 기초(`nn`)는 판 62에, 트랜스포머(`transformer`)와 생성 모델(`generative`)과 19장의 7절과 8절은 판 64에 들어갔습니다. 로드맵의 강의 58개 가운데 38개가 우리 페이지에 있습니다. 남은 스무 강의는 2장부터 13장까지의 페이지에 「더 알아보기」로 넣습니다. 그 페이지에 없는 부분만 넣습니다.
+- 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. LeRobot에 RECAP이 들어가거나 world model 칸이 바뀌면 `vla-rl#now`와 `world-model#now`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
 - 사이트에 넣기: `README.md`의 "사이트에 넣기".
@@ -556,12 +580,12 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch17` | bandit-mdp, policy-gradient, ppo, off-policy | 넣음 (판 53) |
 | `ch18` | teleop-dataset, behavior-cloning, dagger, act, diffusion-policy, in-context-imitation | 넣음 (판 57, 직접 쓴 `ch18-sessions`와 함께. behavior-cloning은 판 53부터) |
 | `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
-| `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | 앞의 다섯은 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `ch19-sessions`와 함께). 사이트에는 아직. vla-rl과 world-model은 남음 |
+| `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | 모두 페이지에 넣음(2026-12-28, 직접 쓴 `ch19-sessions`와 함께). 여덟 부분의 확인 끝. 넣음 (판 62, vla-rl과 world-model은 판 64) |
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
 | `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
 | 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 넣음 (판 62) |
 | 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `generative-guide`와 함께). 넣음 (판 64) |
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | 하는 중(2026-12-29). 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
