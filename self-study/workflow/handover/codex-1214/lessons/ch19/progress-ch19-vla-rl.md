@@ -6,3 +6,6 @@
 - plan of sections: ceiling(+recovery), loop(+zero start, python fragment), reward(+hacking), tokens, density, four-ways(noise-path, filtered-bc, noise-policy, advantage-condition), sim-real(cost,reuse,intervention,safety), now, questions, check, more. GAE fold dropped (ch17 has it)
 - code/vla-rl/cup_rl.py+txt done; writing check/vla-rl-figures.py (11 figures) then lessons/vla-rl.md by hand
 - lessons/vla-rl.md first full draft written; next: terms, build, verify few claims (table7 columns, RL4VLA stuck, DPPO eval pixel only), check md+py, page head, records
+- text builds; page head+groot link done. next: check/vla-rl.md+.py, full build, tests, look, STATE, README, shared-changes, links. (never git grep the x_lerobot clone: blobs load one by one)
+- records, STATE, README, figures, code, links-vla-rl.json done; tests passed once; final re-run + last look + shared-changes left
+complete (2026-12-28)

@@ -43,3 +43,17 @@ For the merge with clip: pi0 links `lesson:clip` once (section action-expert); S
 - `out/ch19.html` rebuilt; the other pages in out/ are byte for byte the same. Rebuild all after the merge.
 - Not touched: terms.tsv, converted.json, links.json, sources.json, sources.md, README.md, code, figures.
 - For the site: `ch19b/join/` (pages-entry.json, links.json, notes.tsv), written and checked by `ch19b/chk/join.py`.
+
+# Changes to shared files of the kit (page ch19), stage vla-rl (2026-12-28), all under wt-19b SP/roadmap
+
+- `terms.tsv`: a heading `# VLA + RL` and seven rows at the very end: SFT, RL fine-tuning, reward classifier, GRPO, offline RL, filtered BC, classifier-free guidance. No other row touched. If the page generative adds classifier-free guidance too, keep one. "reward hacking" has no row on purpose: with 보상 해킹 as its Korean word, ch17-sessions.md line 167 fails (first use without its English).
+- `converted.json`: 16 entries of `convert.py` (lessons/vla-rl.md, figures/vla-rl/*.svg). Those SVG files are gone: check/vla-rl-figures.py draws eleven others.
+- `pages/ch19.md`: `vla-rl` at the end of `lessons:`, and six places of the head (section 7, reading time and order, sources).
+- `lessons/groot.md`: one sentence before "핵심 질문": the link to vla-rl is now "다음 절", and World Model is named as the roadmap's.
+- `README.md`: ch19 has six adapted lessons (lines 10 and 15), learn4 68 links in the table of decks.
+- `STATE.md`: one section "19장의 강의 vla-rl (2026-12-28)" before "남은 것"; the row `ch19` of the table "남은 강의의 자리".
+- `out/ch19.html` rebuilt; the other pages in out/ are byte for byte the same.
+- New files: `lessons/vla-rl.md`, `figures/vla-rl/` (11), `check/vla-rl.md`, `check/vla-rl.py`, `check/vla-rl-figures.py` (it imports the pen of check/pi0-figures.py), `code/vla-rl/cup_rl.py` and `.txt`.
+- Not touched: links.json, sources.json, sources.md, build and test code.
+- The lesson links flow matching only to pi0; when the page generative stands, `vla-rl#density` could link its part on densities.
+- For the site: `ch19b/join/links-vla-rl.json` (five links; every anchor exists in out/).
