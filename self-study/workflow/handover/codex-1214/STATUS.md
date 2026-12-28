@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T21:21Z
-- now: ch19 and nn are written and checked; the site is being rebuilt with them, then the claude.ai site and the pull request into main. The page transformer: tokenizer and transformer in lessons/tf/transformer-page.patch, gpt and vit are being written. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
+- last update (UTC): 2026-12-28T21:24Z
+- now: ch19 and nn are built into the site (static tests and the public copy pass); the browser checks run, then the claude.ai site and the pull request into main. The page transformer: tokenizer and transformer in lessons/tf/transformer-page.patch, gpt and vit are being written. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -141,3 +141,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-28T21:07Z, watcher session: cnn (30 claims hold, 2 corrected, 12 left out) and resnet (41, 1, 11) adapted and merged: the page nn has seven parts, 55 figures, 42 questions (kit tests 18,737 and look.js pass; 0.56 million tokens; 5.0 million since the take-over). Its independent check starts.
 - 2026-12-28T21:11Z, watcher session: tokenizer (33 claims hold, 4 corrected, 9 left out) and transformer (32, 4, 5) adapted (0.5 million tokens; 5.5 million since the take-over). They stand in lessons/tf/transformer-page.patch (git apply --3way at b7c8e34), because ch18 and ch19 link to them. test_site.py passes here again with the pictures and lab files taken from gh-pages (140,145 checks).
 - 2026-12-28T21:21Z, watcher session: the independent check of nn is done: two XOR figures had two labels swapped, one distance was wrong, one reason said more than its paper; all other numbers right (0.44 million tokens; 5.9 million since the take-over).
+- 2026-12-28T21:24Z, watcher session: the whole site rebuilt with nn and the new ch19: test_site 143,946, test_decks 77,364, test_preview 78 checks pass, the public copy OK (492 files). The course repository was read at 9c1ec82; its main (6e544a5) has three new PDFs since, which are in no deck list yet.
