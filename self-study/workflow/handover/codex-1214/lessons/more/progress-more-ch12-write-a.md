@@ -7,3 +7,7 @@
 - next: check/pid-control_run.py (MuJoCo), figures script, text, record, more/ch12.md, change policy-gradient link
 - 00:50 lesson text, figures script, more/ch12.md written; building
 - 01:25 fixes 1-3 applied, check/pid-control.py written; next: record check/pid-control.md, terms, build all, test_roadmap, look.js, reread, shared-changes.md
+- 01:50 record written, build all OK, test_roadmap ALL CHECKS PASSED; next: look.js, reread, shared-changes.md, report
+- 02:15 all done.
+Report: section in out/ch12.html; tests pass; look.js: only failure is a wide inline formula of the base page (s15, 어깨가 3rad/s). Base page s15-try task 1 last sentence reads wrong (see check/pid-control.md section 3).
+complete

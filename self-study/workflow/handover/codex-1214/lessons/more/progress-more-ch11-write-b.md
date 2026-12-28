@@ -14,3 +14,8 @@
 - particle-filter DONE: lesson, figures, code, check .md .py _run.py _amcl.cpp _runs.txt; tests pass (look once more at 400px dark at the end). next: lidar-slam.
 - lidar-slam: convert.py run. Parts planned: csm, bnb, cells, loop, tools, map, check, more. Figures: slam-toolbox-flow kept (fix label 라입니다), two own ones by check/lidar-slam-figures.py (csm-scores, branch-bound); delete the rest. cells: one hit = 8 passes in slam_toolbox (rays, only node scans), Cartographer 6, chapter 3.
 - lessons/lidar-slam.md, code/lidar-slam (3), figures (3), more/ch11.md opening written; next: build problems, record, check py, looks
+- lidar-slam builds and looks good at 1280 light (slices 0,1,3). next slices, then record + check py
+- check/lidar-slam.{md,py}, -figures.py written; running tests
+- all done: three lessons in out/ch11.html, tests pass (build all, test_roadmap 22545 checks, check/*.py OK, main checkout's look.js ALL CHECKS PASSED), shared-changes.md and STATE.md written.
+- report: see check/lidar-slam.md, check/particle-filter.md, shared-changes.md (section write-b). Open: spacing of slam_toolbox nodes to confirm in ROS 2; nav2_amcl 1.5.4 read, the class container has map_server 1.5.3; links between lessons of one more-page stop the build.
+complete
