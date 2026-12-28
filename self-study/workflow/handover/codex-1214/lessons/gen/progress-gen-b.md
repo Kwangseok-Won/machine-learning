@@ -5,3 +5,4 @@
 - flow-matching: lesson, figures, code/flow-matching/steps.py, check .py/.md/-figures.py written, build OK. Next: tests, look; then one-step-flow
 - one-step-flow lesson, code, terms rows written; next check/one-step-flow.py/.md, tests, guide, links (pi0:183, ddpm), STATE, sources.md, README counts
 - records, guide, head, STATE, README, sources, shared-changes, links in pi0/groot/ddpm done. Left: test all, look.js, figures both themes, read page once top to bottom, hand back
+- COMPLETE 2026-12-28: build OK, tests passed, look.js passed on generative, ch18 and ch19, figures seen
