@@ -2397,7 +2397,7 @@ window.MathJax = {
 <div class="box slide"><p><strong>수업에서</strong> 수업은 이 흔들림을 갈팡질팡이라고 부르고 횟수로 셉니다. 앞으로 여러 걸음의 행동을 한꺼번에 내는 행동 덩어리(action chunk)를 쓰면 갈팡질팡이 줄어듭니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="32">교안 32쪽</span>, <span class="lab-deck-ref" data-deck="learn4" data-deck-page="33">33쪽</span>). 수업은 평균을 피하는 방법으로 혼합 가우시안(Gaussian mixture model)과 확산 정책(diffusion policy)을 만들어 봅니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="31">교안 31쪽</span>). 둘 다 행동 하나 대신 행동의 분포를 배우고 거기서 하나를 뽑습니다.</p></div>
 <p>세 방향을 쓰는 방법을 하나씩 들면 이렇습니다.</p>
 <ul>
-<li><a href="https://woolimi.github.io/robotics-roadmap/#/p/rt1" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다"><span class="nw">RT-1</span></a>은 행동의 칸마다 값의 범위를 256개 구간으로 나누고, 구간마다 확률을 냅니다. 첫째 방향입니다.</li>
+<li><a href="../ch19/index.html#rt1"><span class="nw">RT-1</span></a>은 행동의 칸마다 값의 범위를 256개 구간으로 나누고, 구간마다 확률을 냅니다. 첫째 방향입니다.</li>
 <li><a href="#diffusion-policy">Diffusion Policy</a>는 무작위 숫자에서 출발해 조금씩 고쳐 가며 행동을 만듭니다. 출발한 숫자와 도중에 섞는 무작위 숫자에 따라 봉우리 하나에 닿습니다. 둘째 방향입니다.</li>
 <li><a href="#act">ACT</a>는 시연마다 다른 움직임의 방식(style)을 숫자 묶음 <span class="nw">\(z\)로</span> 만들어, 입력에 더해 학습합니다. 셋째 방향입니다. 실행할 때는 <span class="nw">\(z = 0\)으로</span> 고정합니다. 그래서 반반 갈린 시연에서 둘 중 하나가 나온다는 보장은 없습니다.</li>
 </ul>
@@ -4995,7 +4995,7 @@ window.MathJax = {
 </svg></div>
 <figcaption>같은 시연에서 세 head가 내는 답.</figcaption></figure>
 <p><strong>MSE head</strong>는 각도 숫자 하나를 냅니다. 오차 제곱의 평균이 가장 작은 값은 정답들의 평균입니다. 그래서 0°를 내고 상자로 곧장 갑니다.</p>
-<p>로봇 정책 <a href="https://woolimi.github.io/robotics-roadmap/#/p/rt1" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다"><span class="nw">RT-1</span></a>의 head는 각도의 범위를 칸 256개로 나누고 칸마다 확률을 냅니다. 범위를 −128°부터 +128°까지로 두면 칸 하나가 1°입니다. −20°는 −20°와 −19° 사이의 칸에 들어가고, 이 칸의 가운데 값은 −19.5°입니다. +20°가 든 칸의 가운데 값은 +20.5°입니다. 시연이 떨어진 두 칸에 확률이 0.5씩 모이므로 둘 가운데 하나를 고르면 됩니다. 대신 칸의 폭만큼 오차가 남습니다. 숫자가 여럿일 때는 칸을 따로따로 고르는 것도 문제입니다. 손끝의 위치 <span class="nw">\((x, y)\)가</span> 시연에서 "왼쪽 위"와 "오른쪽 아래" 둘뿐이어도, <span class="nw">\(x\)와</span> <span class="nw">\(y\)를</span> 따로 고르면 "왼쪽 아래"가 나올 수 있습니다.</p>
+<p>로봇 정책 <a href="../ch19/index.html#rt1"><span class="nw">RT-1</span></a>의 head는 각도의 범위를 칸 256개로 나누고 칸마다 확률을 냅니다. 범위를 −128°부터 +128°까지로 두면 칸 하나가 1°입니다. −20°는 −20°와 −19° 사이의 칸에 들어가고, 이 칸의 가운데 값은 −19.5°입니다. +20°가 든 칸의 가운데 값은 +20.5°입니다. 시연이 떨어진 두 칸에 확률이 0.5씩 모이므로 둘 가운데 하나를 고르면 됩니다. 대신 칸의 폭만큼 오차가 남습니다. 숫자가 여럿일 때는 칸을 따로따로 고르는 것도 문제입니다. 손끝의 위치 <span class="nw">\((x, y)\)가</span> 시연에서 "왼쪽 위"와 "오른쪽 아래" 둘뿐이어도, <span class="nw">\(x\)와</span> <span class="nw">\(y\)를</span> 따로 고르면 "왼쪽 아래"가 나올 수 있습니다.</p>
 <p><strong>확산 head</strong>는 무작위 숫자에서 출발합니다. 섞인 잡음(noise)을 조금 걷어 내는 계산(denoising)을 여러 번 되풀이하고, 끝에 남은 값을 행동으로 씁니다. 이렇게 분포(distribution)에서 값 하나를 뽑는 일을 sampling이라고 합니다. 출발하는 숫자와 가는 길에 더하는 잡음을 실행할 때마다 새로 뽑으므로, 여러 번 실행하면 절반쯤은 −20° 근처에서, 나머지는 +20° 근처에서 끝납니다. <span class="nw">\(x\)와</span> <span class="nw">\(y\)처럼</span> 숫자가 여럿이면 한꺼번에 만들어 짝을 지킵니다. 그림을 만드는 확산 모델(diffusion model) DDPM과 같은 방법이고, 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#158-%ED%99%95%EC%82%B0-%EB%AA%A8%EB%8D%B8-%EC%9E%A1%EC%9D%8C%EC%9D%84-%EA%B1%B7%EC%96%B4-%EB%82%B4%EB%A9%B0-%EA%B7%B8%EB%A6%AC%EA%B8%B0" target="_blank" rel="noopener">15.8절</a>에 있습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th><th scope="col">MSE head</th><th scope="col"><span class="nw">RT-1</span> head</th><th scope="col">확산 head</th></tr></thead>

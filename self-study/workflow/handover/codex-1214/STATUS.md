@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-28T19:25Z
-- now: main (pull requests 12 to 30) is merged into the branch; the page of chapter 19 gets its lessons after the part that main has already (clip is checked, rt1 is adapted, two agents); then vla-tokens, pi0, groot, then the page nn. The drafts of 2026-12-23 were never pushed. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
+- last update (UTC): 2026-12-28T19:43Z
+- now: chapter 19: rt1 is adapted (in the branch, not on the sites yet), clip is checked; clip and vla-tokens are being adapted; then pi0, groot, the check of the whole page, the site; then the page nn. The claude.ai site stands at version 60, older than GitHub Pages (published from main on 2026-12-27)
 - question for the learner: one, no stage depends on it: which pages were taught on 2026-12-15, 12-16 and 12-17?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -130,3 +130,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-23T17:58Z, cloud main session: site version 60 (`1798048697-968b`), `gh-pages` dc3ee87: the page of chapter 14 (navigation: the class sessions 21 to 25, path tracking with a figure to move, the driving stack). Two workflows run: chapter 19, and since 17:40Z the page on the basics of deep learning (`nn`).
 - 2026-12-28T19:19Z, watcher session: took over from https://claude.ai/code/session_01DEkCU4UXqrHYNqSL66W1WN, which stopped at the weekly usage limit (its last check-in was 2026-12-23T18:01Z; the limit was reset on 2026-12-28 at 18:00 UTC).
 - 2026-12-28T19:25Z, watcher session: main merged (04cd919). In main since 2026-12-26: the web app (`portal/`, `api/`), pages ch16 and ch19 (own part only), themes, terminal and completion; GitHub Pages is published from main by the PC's side. The drafts of chapter 19 and `nn` stood only in the old container and this session cannot reach it; the learner was told by notification, with the expected cost. To lose less at the next limit: one lesson per agent, a commit after each (`lessons/ch19-stage-head.md`).
+- 2026-12-28T19:43Z, watcher session: rt1 adapted (62 claims hold, 16 corrected, 5 left out; kit tests and look.js pass) and clip checked (81 claims: 57 hold, 24 need a correction; `lessons/ch19/claims-clip.md`), 0.87 million tokens for both. Two links of ch18 now lead to ch19#rt1: ch18 and ch19 go to the sites together.

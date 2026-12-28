@@ -343,6 +343,14 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 실제 TurtleBot3와 ROS 2에서는 아무것도 돌려 보지 않았습니다. Nav2와 Autoware는 코드와 설정과 설명서로만 읽었습니다.
 - 실제 휴대 전화에서는 보지 못했습니다. 손가락은 브라우저가 흉내 낸 것입니다.
 
+## 19장의 강의 rt1 (2026-12-28)
+
+- 글 `lessons/rt1.md`(제목은 "행동을 칸으로 나누는 로봇 모델 RT-1"), 그림 12개, 기록과 스크립트 `check/rt1.*`가 있습니다. `pages/ch19.md`의 순서는 ch19-sessions, rt1입니다. clip은 나중에 둘의 사이에 들어갑니다.
+- 기록은 맞음 62, 고침 16, 뺌 5입니다. PC에서 찾은 고칠 곳 12군데를 논문, 공개된 코드, OpenVLA의 통계, 계산에서 모두 다시 확인했습니다. E1은 swish의 자리를 코드대로 더 정확히 적었습니다(기록 4절).
+- 뒤의 강의가 이을 수 있는 자리: `rt1#`의 io, bins, cross-entropy, binning, count, action-token, independent, image-token, film, film-zero, tokenlearner, timing, wait, data, results, diversity, other-data, limits입니다. 칸과 행동 토큰은 action-token, 1초에 몇 번 움직이는지는 timing에서 한 번만 설명합니다.
+- 정한 말: 칸(bin), 클래스(class), 기술(skill), 모드(mode), 롤, 피치, 비중(TokenLearner의 weight), 방해 물체를 씁니다. binning, autoregressive, argmax, sampling, k-means, swish는 영어로 둡니다. "행동 토큰"은 용어표에 넣지 않았습니다. 넣으면 `act`와 `diffusion-policy`의 첫 자리에도 영어를 붙여야 합니다.
+- 하지 않은 것: RT-1을 돌려 보지 않았습니다. 움직이는 그림은 넣지 않았습니다. 페이지 머리의 글(`pages/ch19.md`)은 아직 수업의 두 차시만 말합니다.
+
 ## 남은 것
 
 - 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
