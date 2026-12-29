@@ -1180,6 +1180,7 @@ grip force | times the minimum | slip: default settings | elliptic cone + imprat
   </div>
 </figure>
 
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch4/index.html#mujoco-sim-condim" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64#mujoco-sim-condim" data-site-path="ch4/index.html#mujoco-sim-condim">4장 더 알아보기: condim과 마찰의 세 숫자<span class="snav-out">새 탭</span></a><span class="salso-why">면을 따라 흐르는 것에 더해, 비껴 집은 막대가 손가락 사이에서 천천히 도는 것을 잽니다. condim, 접촉점의 수, impratio에 따라 얼마나 달라지는지 표로 봅니다.</span></li></ul></aside>
 <h3 id="impratio">impratio는 무엇을 바꿀까요<a class="snav-anchor" href="#impratio" aria-label="impratio는 무엇을 바꿀까요 링크" title="이 단원의 링크"></a></h3>
 <p><code>impratio</code>는 마찰 방향, 곧 면을 따르는 쪽을 면을 누르는 쪽보다 몇 배 단단하게 풀지 정하는 값입니다(32쪽). 10으로 올리면 흐르는 빠르기가 원뿔 설정에서 꼭 10분의 1이 됩니다. 문서는 이 값이 느린 미끄러짐을 줄이지만 마찰 계수를 키우지는 않는다고 적습니다. 원뿔의 크기는 그대로라는 뜻입니다.</p>
 <div class="tbl"><table>
@@ -2377,7 +2378,9 @@ grip force | times the minimum | slip: default settings | elliptic cone + imprat
   function fitMath() {
     for (const m of document.querySelectorAll('mjx-container:not([display])')) {
       m.classList.remove('mjx-wide');
-      if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+      // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+      const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+      if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
     }
   }
   function fitScrollers() {
