@@ -1,0 +1,4 @@
+- started 2026-12-29 (check): read head, briefs, README, notes. NEXT: build, read
+- sources cloned in <job>/src (delete at end); own recomputation mine/a.py b.py: all numbers hold. Findings to fix: limits.py freezes when all joints excluded (->268), LeRobot weight (placo squares?), yaml search_resolution unexplained, avoid_collisions, UR generalisation, backlash encoder condition, 484 not printed, lambda 0.1 start 245
+- text edits done (mine/edit1.py, edit2.py applied; do not run again), limits.py fixed, checks OK. NEXT: build, read rendered page, look at figures, records section 5, STATE, shared-changes, join/
+- rendered page read at 1280 light + 400 dark, 6 figures both themes ok; edit3 applied. NEXT: link check, base unchanged, look.js, tests, leaks, records sec 5, STATE, shared-changes, join/

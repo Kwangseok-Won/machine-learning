@@ -7,3 +7,6 @@
 - lessons/forward-kinematics.md written (text, 2 figures, 2 programs), more/day2.md begun with it; kinematics-figures.py = script of all 6 figures. NEXT: inverse-kinematics text, terms rows (product of exponentials, screw axis, ...), records check/*.md + *.py
 - both lessons written and building; terms rows added (4 lines at the end). NEXT: check/{forward,inverse}-kinematics.{py,md}, test_roadmap, look, opening of more/day2.md, STATE.md, shared-changes.md
 - records, checks, test_roadmap PASSED; look.js: one inline formula too wide at 1280. NEXT: fix it, look at slices (/home/user/scratch/rm/more/day2/view.js), read as a student, STATE.md, shared-changes.md, delete src/
+- 2026-12-29 all done: both lessons, 6 figures, 6 programs (numpy), records, STATE.md section, shared-changes.md with links and pointers; test_roadmap.py ALL CHECKS PASSED, both check scripts OK; look.js fails only on ten <dt> formulas of the base page's own symbol lists. src/ and other scratch deleted.
+Report: section in out/day2.html (forward-kinematics: screw, compare, gap, calibration, check; inverse-kinematics: transpose, pose, limits, unreachable, moveit, check).
+complete

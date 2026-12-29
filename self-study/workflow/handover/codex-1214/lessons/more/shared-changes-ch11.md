@@ -26,3 +26,37 @@
 - lessons/transforms.md line 73: "자이로(gyroscope)가 잰 회전", because the new row gyroscope applies to chapter 2 too.
 - build.py lets two lessons of one more-page link each other now (lesson:<id>#<part>); lesson:ros2-control, lesson:transforms and lesson:vectors-matrices resolve too. The sentence in lidar-slam that names the next part in words can become a link.
 - check/look.js in the worktree is the new one (chapter pages).
+
+# Changes by the check stage, 2026-12-29
+
+Files that existed before this job:
+- STATE.md: a row `ch11` in "남은 강의의 자리" (after the row of ch7) and the section on chapter 11 made complete. In the row 있는 장 페이지의 끝 the words "11장 visual-slam, particle-filter, lidar-slam." still stand (other worktrees edit that row): strike them at the merge.
+- terms.tsv: only the explanation of this job's own row submap (last block).
+- Not changed: README.md, links.json, sources.md, converted.json, build.py, more/ch11.md, check/look.js.
+
+This job's own files:
+- lessons/{lidar-slam,particle-filter,visual-slam}.md; a line `terms:` in the head of each (loop=, step=, kernel=): these words have another sense in the table.
+- code/lidar-slam/cell_rules.{py,txt} (clip at 5 and at p = 0.9), code/visual-slam/small_bundle.{py,txt} (prints the 96 values that move).
+- figures/lidar-slam/slam-toolbox-flow.svg (one label).
+- check/{lidar-slam,particle-filter,visual-slam}.md (a last section each), check/lidar-slam.py, check/visual-slam.py, check/visual-slam_run.py and _runs.txt (pictures of two contrasts); new: check/lidar-slam_run.py and _runs.txt.
+
+## pointers (for the field `pointers:` of more/ch11.md; base section id > id of an added part)
+
+pointers: s12-3f > lidar-slam-csm; s12-4c > lidar-slam-cells; s13-5c > particle-filter-count; s13-5d > particle-filter-lost; s13-7 > visual-slam-skeleton; slam12-12 > lidar-slam-tools
+
+- s12-3f: ICP stops at a wrong answer; the added part tries every pose.
+- s12-4c: a person who passed is erased by adding; how the two tools do it.
+- s13-5c: names "adaptive" and 500, 2000; the added part shows how the number is found.
+- s13-5d: names recovery_alpha_fast and _slow; what they did in the same room.
+- s13-7: one paragraph on visual SLAM.
+- slam12-12: its slam_params.yaml beside the default values.
+
+## links to add after the merge
+
+- ch11#visual-slam-matching (RANSAC in bold) to ch9's use of RANSAC on a plane: lesson:lidar-perception#ransac, "9장은 같은 방법으로 탁자의 평면을 찾습니다."
+- ch11#visual-slam-vio (extrinsics) to lesson:camera-geometry#extrinsics: "두 방향이 섞이기 쉬운 값입니다."
+- ch11#particle-filter-start (map to odom) to lesson:transforms#odom resolves already; the text links 11.7 instead, which says the same.
+
+## the base page itself (nothing in it was changed)
+
+- Nothing false was found in the sections that the additions touch. 11.7 could say in one clause that slam_toolbox tries poses one by one and counts hits; now the added part says it.

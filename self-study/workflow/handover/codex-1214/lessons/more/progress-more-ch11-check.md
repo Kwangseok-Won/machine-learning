@@ -12,3 +12,8 @@
 - edits F1 to F4 and wording applied in lessons, code, figure slam-toolbox-flow, check/visual-slam_run.py (contrast test added); next: view in <job>/check/view, screenshots, plan rows, links, records
 - whole section looked at at 1280 light (all figures fine). next: folds open 400 dark, plan rows, links, base unchanged, tests, records, STATE, join/
 - F5: at 400 px the formula with (372, 214) in visual-slam tracking is cut off: split. F6: glossary of the section shows loop, kernel, step, trajectory in the sense of other chapters: fix
+- records check/*.md got their last section; check/lidar-slam_run.py new; AMCL run repeated from scratch. next: STATE, shared-changes, join/, all tests, look.js, leaks
+- all tests pass (test_roadmap 23372, look.js, leaks none), join/ and shared-changes written; ruff on code/ clean?; then report
+- all 12 figures seen in dark 1280 and light 400; no formula cut at 400 or 1280 any more.
+- report: see STATE.md of the kit (section on chapter 11), the last section of check/{lidar-slam,particle-filter,visual-slam}.md, <job>/shared-changes.md ("Changes by the check stage", pointers, links after the merge), <job>/join/.
+complete

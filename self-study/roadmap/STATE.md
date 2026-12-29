@@ -600,8 +600,9 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch9`의 끝 (「더 알아보기」) | camera-geometry, lidar-perception, hand-eye-calibration | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch11`의 끝 (「더 알아보기」) | visual-slam, particle-filter, lidar-slam | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 11장 visual-slam, particle-filter, lidar-slam. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
@@ -636,3 +637,15 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - `policy-gradient.md`의 링크 하나를 본문의 D 항(`page:ch12#s14-3`)으로 바꿨습니다. `lesson:pid-control`은 이제 더한 절로 갑니다.
 - 남은 것: 본문 15차시 과제 1의 마지막 문장(모서리를 둥글리면 휘청임이 더 줄어든다)은 같은 0.5초에서는 반대입니다. 본문을 고칠지는 주 세션이 정합니다. 실제 모터, LeRobot, ROS 2에서는 돌리지 않았습니다. Flash와 Hogan 1985는 초록만 읽었습니다. `control_toolbox`의 다음 판이 Lyrical에 풀리면 D 항의 문장을 다시 봅니다.
 
+## 11장의 「더 알아보기」: lidar-slam, particle-filter, visual-slam (2026-12-29)
+
+- `more/ch11.md`가 세 부분을 이 순서로 싣습니다: `lidar-slam`(slam_toolbox와 Cartographer), `particle-filter`(Nav2의 AMCL), `visual-slam`(비주얼 SLAM과 VIO). 앞의 둘은 11장에 없는 것만 옮겼고, `visual-slam`은 거의 모두 옮겼습니다. 삼각측량의 식과 거리 오차의 표는 9장과 10장으로 이었습니다.
+- 확인 기록의 판정: `lidar-slam` 맞음 26, 고침 9, 뺌 6. `particle-filter` 맞음 25, 고침 9, 뺌 5. `visual-slam` 맞음 49, 고침 11, 뺌 6.
+- `lidar-slam`에서 크게 고친 것: slam_toolbox는 끝난 칸을 지난 횟수에 두 번 세어 한 번 찍힌 것을 지우는 데 여덟 번이 듦, 스캔을 맞추는 곳은 최근 스캔 10개, 루프의 거리는 스캔 점의 평균 자리 사이, Cartographer의 조각은 스캔 180개, slam_toolbox의 지도에는 중간값이 없음.
+- `particle-filter`에서 크게 고친 것: `/amcl_pose`의 공분산은 모든 입자의 것, 방향의 잡음은 회전 둘을 더해 9.1도, 점수는 세제곱의 합. `nav2_amcl`의 필터 파일을 컴파일해 11장의 방에서 돌렸습니다(`check/particle-filter_run.py`). 권하는 `recovery_alpha` 값은 그 방에서 도움이 되지 않았습니다.
+- `visual-slam`에서 크게 고친 것: 모르는 값은 3060개(강의는 6060), BRIEF의 0과 1이 거꾸로, 지역 지도 스레드의 시간은 383.59ms, 중력의 방향은 움직이는 동안 찾는 것, 5초를 이을 때는 기운 정도의 몫이 치우침보다 큰 것.
+- 수업의 24교시 과정 교안(`slam3`, `slam4`)이 같은 주제를 다룹니다. 그 코드(c13~c24)는 교재 저장소의 `build-src/vol3/v3c11`과 `additional/slam_lab34`에 있습니다. c15와 c20은 다시 돌려 교안과 견주었고, c22~c24는 OpenGL이 없어 돌리지 못했습니다.
+- 뺀 것과 그 자리: 지도와 위치의 순환(11장 들어가며), 오도메트리 오차의 누적(11.2절), 점유 격자와 로그 오즈의 유도(11.4절), ICP(11.3절), 포즈 그래프와 1차원 예(11.6절), 입자의 세 단계와 유효 입자 수와 빗(11.5절), 삼각측량의 식(10장 10.5절), 거리 오차의 식(9장 9.4절), PnP(9장 9.6절), 치우침과 중력(8장 8.1절). 라이다의 정확도 이야기와 미끄럼틀 데이터는 이 페이지에 필요 없어 뺐습니다.
+- 확인 끝(2026-12-29, 글을 쓰지 않은 쪽). 고친 것: 11장의 칸 규칙에 ±5 자르기가 빠져 열 번 찍힌 칸이 22번이던 것(13번이 맞음), 스캔마다 세는 것과 레이마다 세는 것의 차이, slam_toolbox가 처음 추측에서 먼 후보의 점수를 깎는 것, 그림의 "0.5m 갈 때마다", 작은 번들 조정이 찍던 모르는 값의 수(108에서 96으로), 야외 데이터의 오차에 붙는 조건, 400px에서 잘리던 식. 자세한 것은 세 확인 기록의 마지막 절에 있습니다. AMCL의 실험은 처음부터 다시 컴파일해 돌렸습니다(`check/particle-filter_run.py`, 3분에서 4분).
+- 용어집: 이 페이지의 루프, 커널, 걸음은 표의 뜻과 달라 강의 머리의 `terms:`로 뺐습니다. 셋 모두 11장의 말입니다.
+- 남은 것: slam_toolbox에 스캔이 들어가는 간격(기본 0.5m인데 계산으로는 0.9m쯤)을 ROS 2 컨테이너에서 확인하기. 토픽 `/slam_toolbox/new_node_event`를 세면 됩니다.
