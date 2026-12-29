@@ -1,0 +1,134 @@
+<title>22장 카메라에서 바퀴까지: 실시간 비전과 제어</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Use the shared palette, including the high-contrast and dark themes. */
+body { margin:0; background:var(--snav-soft, #eef2f4); color:var(--snav-ink, #14202a); }
+.course-review {
+  max-width:50rem; margin:auto; padding:clamp(1rem, 4vw, 3rem) 1rem 4rem;
+  font:1.045rem/1.85 system-ui, sans-serif; word-break:keep-all; overflow-wrap:anywhere;
+}
+.course-review :is(h1, h2, p) { margin:0; }
+.course-review :is(h1, h2) { line-height:1.38; letter-spacing:-.025em; text-wrap:balance; }
+.course-review h1 { font-size:clamp(1.7rem, 4vw, 2.35rem); }
+.course-review h2 { font-size:clamp(1.28rem, 3vw, 1.7rem); }
+.course-review :is(header, h2) { scroll-margin-top:calc(var(--site-bar-h, 60px) + 1.4rem); }
+.course-review :is(a, h2 span, .topic, .check summary span, .exercise strong) { color:var(--snav-accent, #0f6b8c); }
+.course-review :is(.topic, .where, .guide) { font-size:.9rem; }
+.course-review .topic { font-weight:700; margin-bottom:.35rem; }
+.course-review :is(.where, .guide) { color:var(--snav-muted, #4b5a66); margin-top:.55rem; }
+.course-review nav { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap:1.35rem; margin-block:1.2rem; }
+.course-review nav div { display:flex; flex-direction:column; }
+.course-review nav p { flex:1; margin-bottom:.85rem; }
+.course-review ol { margin:0; padding:0; list-style:none; }
+.course-review nav a { display:flex; align-items:baseline; padding:.55rem .35rem; border-top:1px solid var(--snav-rule, #c9d3d9); text-decoration:none; line-height:1.55; font-weight:600; }
+.course-review nav a span { flex:0 0 3.65rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
+.course-review nav a:hover, .course-review summary:hover { text-decoration:underline; }
+.course-review :focus-visible { outline:3px solid var(--snav-accent, #0f6b8c); outline-offset:3px; }
+.course-review .lesson { margin-block:1.6rem; border:1px solid var(--snav-rule, #c9d3d9); border-radius:1rem; padding:clamp(1.05rem, 4vw, 2.6rem); background:var(--snav-bg, white); }
+.course-review h2 span { white-space:nowrap; margin-right:.28em; }
+.course-review .lesson > p:not(.where) { margin-top:1.1rem; }
+.course-review .lede { font-weight:650; }
+.course-review .lab-deck-ref { margin-left:.1rem; font-size:.86rem; white-space:nowrap; text-underline-offset:.22em; }
+.course-review .exercise { background:var(--snav-soft, #eef2f4); padding:.8rem 1rem; border-radius:.6rem; }
+.course-review .exercise strong { display:block; font-size:.9rem; }
+.course-review .check { margin-top:1.1rem; border-top:1px solid var(--snav-rule, #c9d3d9); }
+.course-review .check summary { padding:.9rem 0 .4rem; cursor:pointer; font-weight:600; }
+.course-review .check summary span { font-size:.88rem; margin-right:.4rem; }
+.course-review .check p { border-left:.2rem solid var(--snav-accent, #0f6b8c); margin-top:.45rem; padding-left:1rem; }
+.course-review mjx-container { max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; padding-block:.2em; }
+.course-review footer { text-align:center; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<main class="course-review">
+  <header id="overview">
+    <p class="topic">장별 자습 · 5개 단원</p>
+    <h1>22장 카메라에서 바퀴까지: 실시간 비전과 제어</h1>
+    <nav aria-label="단원 바로 가기">
+<div><p>바퀴 로봇이 카메라로 공을 찾아 따라가는 과정을 살펴봅니다. 사진이 늦게 오거나 공 앞을 사람이 가로지를 때 바퀴 명령이 어떻게 바뀌는지 확인합니다.</p><ol><li><a href="#s6"><span>6차시</span>카메라 사진을 토픽으로 보내기</a></li><li><a href="#s7"><span>7차시</span>공 하나에 검출 상자가 여러 개인 이유</a></li><li><a href="#s8"><span>8차시</span>검출 점수와 사진의 나이</a></li><li><a href="#s9"><span>9차시</span>공까지의 거리에서 바퀴 명령까지</a></li><li><a href="#s10"><span>10차시</span>검출 모델을 옮기고 닫힌 고리 잇기</a></li></ol></div>
+    </nav>
+    <p class="guide">교안 쪽 번호를 누르면 해당 슬라이드가 열립니다. 확인 질문을 눌러 풀이를 펼쳐 보세요.</p>
+  </header>
+<section class="lesson">
+<h2 id="s6" data-short="6차시 카메라 사진을 토픽으로 보내기"><span>6차시</span> 카메라 사진을 토픽으로 보내기</h2>
+<p class="where">현장으로 2일차 · 3~14쪽</p>
+<p class="lede">빨간 셔츠가 파랗게 보입니다. 사진 크기와 바이트 수가 맞다면 어디를 살펴봐야 할까요?</p>
+<p>이 예제에서 호스트(host)의 MuJoCo는 사진을 찍고 컨테이너(container) 안의 ROS 2 노드(node)는 사진을 토픽(topic)으로 주고받습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="5">교안 5쪽</span></p>
+<p>Image 메시지의 step은 한 줄의 바이트 수입니다. rgb8은 픽셀(pixel)마다 빨강, 초록, 파랑에 1바이트씩 씁니다. 줄 끝에 여백이 없으면 가로 640픽셀에 1920바이트, 세로 480줄에 921600바이트입니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="8">교안 8쪽</span></p>
+<p>인코딩(encoding)을 실수로 bgr8로 적고 cv_bridge에 RGB 변환을 요청하면 첫 값 138과 끝 값 51이 뒤바뀝니다. 세 값의 순서만 바뀌므로 크기 검사로는 오류를 찾지 못합니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="9">교안 9쪽</span></p>
+<p>초당 30장이면 영상만으로도 초당 \(921600\times 8\times 30=221184000\)비트가 필요합니다. 교안의 JPEG 사진은 한 장에 30.1 kB로 줄었지만 픽셀 값도 조금 달라졌습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="10">교안 10쪽</span></p>
+<p>교안에서 3초간 받은 640×480 사진은 초당 평균 RELIABLE 30장, BEST_EFFORT 1.3장이었습니다. 사진을 나눠 보낼 때 일부 조각이 빠지면 온전한 사진을 받지 못할 수 있습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="11">교안 11쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>같은 해상도에서 픽셀당 4바이트인 깊이 사진 한 장의 크기를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> BEST_EFFORT로 보내면 언제나 초당 1.3장까지만 받을 수 있습니까?</summary>
+<p>교안의 전송 환경에서 나온 값입니다. 같은 BEST_EFFORT로도 320×240 사진은 초당 30장이 도착했습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s7" data-short="7차시 공 하나에 검출 상자가 여러 개인 이유"><span>7차시</span> 공 하나에 검출 상자가 여러 개인 이유</h2>
+<p class="where">현장으로 2일차 · 15~26쪽</p>
+<p class="lede">공 하나에 점수가 0.3을 넘는 칸은 17개입니다. 같은 공을 여러 번 세지 않으려면 어떤 상자를 남겨야 할까요?</p>
+<p>교안은 공을 여러 거리에서 잘 찾은 FCOS를 검출기(detector)로 골랐습니다. 사람 모형은 놓칠 때가 있어 깊이 정보도 씁니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="19">교안 19쪽</span></p>
+<p>FCOS는 이 사진의 격자 6400칸에서 각각 상자(bounding box)의 네 변까지 거리를 냅니다. 가로 좌표 248에서 왼쪽 변까지 44.6픽셀이면 왼쪽 끝은 203.4입니다. 이웃한 칸도 비슷한 상자를 낼 수 있습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="20">교안 20쪽</span></p>
+<p>겹친 넓이를 합친 넓이로 나눈 값이 IoU(Intersection over Union)입니다. 한 변이 100픽셀인 정사각형을 오른쪽과 아래로 10픽셀씩 옮기면 겹친 넓이는 8100입니다. 중복을 한 번 빼면 \(\mathrm{IoU}=8100/(20000-8100)\approx 0.681\)입니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="21">교안 21쪽</span></p>
+<p>NMS(Non-Maximum Suppression)는 같은 범주에서 최고 점수 상자를 남깁니다. 이 상자와 IoU가 문턱을 넘는 후보를 지우고 나머지로 반복합니다. 앞의 두 상자에 문턱 0.6을 적용하면 하나만 남습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="22">교안 22쪽</span></p>
+<p>교안에서 공 후보 159개 중 NMS로 39개를 남겼고 점수 문턱 0.3을 넘긴 상자는 하나였습니다. 멀리 떨어진 낮은 점수의 후보는 NMS만으로 걸러지지 않습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="23">교안 23쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>앞의 두 상자에 IoU 문턱 0.8을 적용해 남는 수를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 두 후보의 IoU와 NMS 문턱이 모두 0.6이면 몇 개가 남습니까?</summary>
+<p>둘 다 남습니다. 이 예제에서는 IoU가 문턱보다 클 때만 지웁니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s8" data-short="8차시 검출 점수와 사진의 나이"><span>8차시</span> 검출 점수와 사진의 나이</h2>
+<p class="where">현장으로 2일차 · 27~38쪽</p>
+<p class="lede">공을 찾았는데도 로봇이 공이 지나간 자리를 향합니다. 점수 외에 무엇을 확인해야 할까요?</p>
+<p>사진 80장 중 60장에 공이 보입니다. 정답 상자와 IoU가 0.5 이상이면 맞힌 것으로 보고, 정답과 짝을 짓지 못한 검출은 오탐(false positive)으로 셉니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="28">교안 28쪽</span></p>
+<p>교안에서 점수 문턱 0.1이면 공을 모두 찾았지만 오탐도 57개였습니다. 공이 없는 사진은 20장뿐입니다. 한 장에 오탐이 여럿 나올 수 있고 공이 있는 사진에도 오탐이 생길 수 있습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="29">교안 29쪽</span></p>
+<p>공을 잘못 찾으면 경로가 틀어집니다. 사람을 놓치는 미탐(false negative)은 충돌로 이어질 수 있습니다. 실수의 결과가 다르므로 대상마다 문턱을 따로 고릅니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="31">교안 31쪽</span></p>
+<p>한 장에 0.2초가 걸리면 초당 30장 중 5장만 처리할 수 있습니다. 교안에서 구독 기록 깊이를 10에서 1로 줄이자 처리 시작 시점의 평균 사진 나이가 316 ms에서 19 ms로 줄었습니다. 초속 1 m인 공은 그 차이만큼 29.7 cm를 이동합니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="33">교안 33쪽</span></p>
+<p>초속 1 m로 달리던 로봇이 0.25초 뒤에 감속한다고 합시다. 감속도 크기가 \(1\,\mathrm{m/s^2}\)로 일정하면 정지 거리(stopping distance)는 지연 중에 간 거리와 제동 거리를 더한 \(0.25+1^2/(2\times 1)=0.75\) m입니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="35">교안 35쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>지연만 0.5초로 늘리면 정지 거리가 얼마나 늘어나는지 계산해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 기록 깊이가 1이면 19 ms 만에 검출이 끝납니까?</summary>
+<p>19 ms는 처리 시작까지 지난 시간입니다. 여기에 검출 시간이 더해집니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s9" data-short="9차시 공까지의 거리에서 바퀴 명령까지"><span>9차시</span> 공까지의 거리에서 바퀴 명령까지</h2>
+<p class="where">현장으로 2일차 · 39~50쪽</p>
+<p class="lede">공을 1 m 간격으로 따라갑니다. 공이 2 m 앞에 있어도 바퀴가 곧바로 빨라지지 않는 이유는 무엇일까요?</p>
+<p>앞서 FCOS가 찾은 공의 상자 높이는 94픽셀입니다. 초점 거리(focal length)가 415.7픽셀이고 공 지름이 0.4 m이면 추정 거리는 \(415.7\times 0.4/94\approx 1.77\) m입니다. 상자가 공보다 높게 잡히면 거리는 짧게 나옵니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="40">교안 40쪽</span></p>
+<p>앞길을 살필 때는 사진 가운데 세로 띠에서 지평선 아래를 뺍니다. 남은 깊이 값의 제2백분위수(percentile)를 쓰면 한두 픽셀에만 가까운 값이 찍혀도 판단이 쉽게 바뀌지 않습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="42">교안 42쪽</span></p>
+<p>앞길 깊이가 0.8 m 미만이거나 최근에 사람을 봤다면 멈춤이 우선입니다. 두 조건에 걸리지 않고 공이 2 m 앞에 있다면 비례 제어(proportional control)로 구한 전진 속도는 \(0.8(2-1)=0.8\) m/s입니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="43">교안 43쪽</span></p>
+<p>속도 상한은 0.6 m/s입니다. 정지 상태에서 0.1초마다 0.05 m/s씩 올리므로 여덟 번째 명령은 0.4 m/s입니다. 이때 목표를 0으로 바꾸면 한 번에 0.1 m/s씩 네 번에 걸쳐 0이 됩니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="45">교안 45쪽</span></p>
+<p>감시견(watchdog)은 0.1초마다 마지막 명령을 받은 시각을 확인합니다. 이 예제에서는 새 명령이 없는 시간이 0.5초를 넘으면 감속 명령을 보냅니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="46">교안 46쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>앞길 깊이만 0.6 m로 바꿔 판단기의 출력을 적어 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 한계 시간이 0.5초면 그때 바퀴가 완전히 멈춥니까?</summary>
+<p>한계 시간은 명령이 끊겼다고 판단하는 기준입니다. 이후 속도 명령이 0까지 내려가는 시간이 필요합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s10" data-short="10차시 검출 모델을 옮기고 닫힌 고리 잇기"><span>10차시</span> 검출 모델을 옮기고 닫힌 고리 잇기</h2>
+<p class="where">현장으로 2일차 · 51~65쪽</p>
+<p class="lede">검출 모델이 사진 한 장을 더 빨리 처리하면 로봇도 그만큼 자주 방향을 바꿀까요?</p>
+<p>이 예제에서는 신경망만 ONNX로 내보냅니다. 6400칸마다 상자 좌표 4개와 점수 91개가 나옵니다. 사진마다 남는 상자 수가 달라지는 점수 비교와 NMS는 모델 밖에서 처리합니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="52">교안 52쪽</span></p>
+<p>교안의 호스트 CPU에서 한 장당 처리 시간의 중앙값(median)은 PyTorch 146 ms, ONNX Runtime 94 ms입니다. 공 점수는 둘 다 소수 셋째 자리까지 0.848입니다. 52 ms 단축이 컨테이너의 OpenCV DNN에서도 재현된다는 보장은 없습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="53">교안 53쪽</span></p>
+<p>다리 노드가 사진을 발행하면 검출 노드가 컬러 사진을 분석합니다. 판단 노드는 촬영 시각으로 검출 결과와 깊이 사진을 짝짓습니다. 감시견이 명령을 다듬으면 다리 노드가 호스트로 돌려보냅니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="57">교안 57쪽</span></p>
+<p>호스트는 표준 입력으로 사진을 보내고 표준 출력에서 답을 읽습니다. 록스텝(lockstep)에서는 답이 올 때까지 시뮬레이션 시간이 멈춥니다. 명령에 따라 움직인 결과가 다음 사진에 반영되는 닫힌 고리(closed loop)입니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="58">교안 58쪽</span></p>
+<p>교안의 사진 주기 0.6초 기록에서 로봇은 28.2초에 공을 찾기 시작해 36초에 다시 따라갑니다. 7.8초는 시뮬레이션에서 흐른 시간입니다. 주기 0.2초의 기록에는 찾기 상태가 없습니다. <span class="lab-deck-ref" data-deck="field2" data-deck-page="60">교안 60쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>주기 0.4초로 시뮬레이션 40초 동안 주고받을 명령 수를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 늦게 도착한 검출 결과에 최신 깊이 사진을 붙여도 됩니까?</summary>
+<p>먼저 촬영 시각을 맞춥니다. 공이 움직였다면 최신 사진의 같은 자리에 공이 없을 수 있습니다.</p>
+</details>
+</section>
+  <footer><a href="#overview">단원 목록으로</a></footer>
+</main>

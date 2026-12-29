@@ -280,8 +280,8 @@ var SitePreview = (function () {
 
   // The file with the data of a site page. preview.py (data_path) has the same rule: pages whose folders differ only in
   // their last digit share a file, and so do the pages with little data (SHARED).
-  var SHARED = ['cone', 'depth', 'detgrad', 'dwa', 'glossary', 'labcopy', 'linalg', 'materials', 'rank', 'solutions',
-    'symbols', 'trainer', 'wiki'];
+  var SHARED = ['cone', 'depth', 'detgrad', 'dwa', 'glossary', 'labcopy', 'linalg', 'materials', 'parts', 'pyreview',
+    'rank', 'slamdeep', 'solutions', 'symbols', 'trainer', 'wiki'];
   function dataFile(folder) {
     var name = folder.replace(/[0-9]$/, '');
     return folder ? 'preview-' + (SHARED.indexOf(name) >= 0 ? 'etc' : name) + '.json' : 'preview.json';

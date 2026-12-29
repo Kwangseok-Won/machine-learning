@@ -533,7 +533,7 @@ DECKS = [
     #   and named the class folder, no deck, period or page. So DAYS puts slam12a on that day as a whole, because its
     #   title says 1일차, and slam12b on no day. No "lab": the lab copy has no such examples.
     {
-        "id": "slam12a", "course": "estimation", "file": "SLAM 12교시 1일차 (1~6교시).pdf", "pages": 45,
+        "id": "slam12a", "course": "estimation", "root": "book", "file": "SLAM 12교시 1일차 (1~6교시).pdf", "pages": 45,
         "text_only": True, "unit": "교시",
         "name": "로봇 SLAM 12교시 1일차: 왜 어렵고, 무엇이 틀어지나 (1~6교시)", "short": "SLAM 12교시 1일차",
         "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장(+8장 일부) 교안'이고, 1일차의 제목은 '왜 어렵고, 무엇이 틀어지나'입니다. 다른 교안은 차시로 세지만 이 교안은 교시로 셉니다. 한 교시는 50분이고 하루가 여섯 교시입니다. 2쪽은 1일차 시간표입니다. 1~4교시는 책 11장 들어가며부터 11.2절까지를, 5~6교시는 8.1절, 8.3절, 8.5~8.7절에서 SLAM에 필요한 만큼을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행, 확인 문제, 정리 쪽으로 끝납니다. 45쪽은 1일차 마무리입니다. 추정과 제어 3일차 교안(11차시)과 추정과 제어 1일차 교안이 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 45쪽 가운데 18쪽은 그 교안들의 쪽과 글이 많이 겹칩니다(추정과 제어 3일차와 9쪽, 추정과 제어 1일차와 9쪽). 교안은 직접 실행 파일을 slab01.py~slab06.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c01_wall_offset.py부터 c06_banana_wrap.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12/11 보충 수업의 기록에는 교시와 쪽이 없어서 교시별 수업 날짜는 비어 있습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
@@ -547,7 +547,7 @@ DECKS = [
         ],
     },
     {
-        "id": "slam12b", "course": "estimation", "file": "SLAM 12교시 2일차 (7~12교시).pdf", "pages": 48,
+        "id": "slam12b", "course": "estimation", "root": "book", "file": "SLAM 12교시 2일차 (7~12교시).pdf", "pages": 48,
         "text_only": True, "unit": "교시",
         "name": "로봇 SLAM 12교시 2일차: 맞추고, 칠하고, 찾고, 닫는다 (7~12교시)", "short": "SLAM 12교시 2일차",
         "note": "12/11 오전에 저장된 교안입니다. 표지는 '로봇 SLAM 12교시 · 책 3권 11장 교안'이고, 2일차의 제목은 '맞추고, 칠하고, 찾고, 닫는다'입니다. SLAM 12교시 1일차 교안(45쪽)에서 이어지는 7~12교시입니다. 2쪽은 2일차 시간표입니다. 7~11교시는 책 11.3절부터 11.6절까지와 11.8절을, 12교시는 11.7절과 ROS 2의 slam_toolbox 실습(Docker)을 다룹니다. 교시마다 학습 목표 쪽으로 시작하고 직접 실행(12교시는 직접 해 보기), 확인 문제, 정리 쪽으로 끝납니다. 48쪽은 열두 교시를 돌아보는 쪽입니다. 추정과 제어 3일차 교안의 12~13차시가 다룬 주제를 새 쪽으로 다시 쓴 교안입니다. 글이 모두 같은 쪽은 없고, 48쪽 가운데 20쪽은 추정과 제어 3일차 교안의 쪽과 글이 많이 겹칩니다. 12교시의 ROS 2 실습 쪽(41~47쪽)은 추정과 제어 3일차 교안에 없는 새 쪽입니다. 교안은 직접 실행 파일을 slab07.py~slab11.py로 적습니다. 수업에서 받은 같은 교시의 파일은 이름이 c07_wrong_pairs.py부터 c11_loop_radius.py까지이고, 이 사이트의 11장 자습 페이지도 그 이름을 씁니다. 12교시의 파일은 ros 폴더에 있습니다. 이 교안을 쓴 수업의 기록은 없습니다. 이 교안은 쪽을 찍은 그림 대신 글과 표와 그림으로 다시 그렸습니다.",
@@ -1164,7 +1164,7 @@ DECKS = [
     # kit:text of the run site-1208b (2026-12-08) on the learner's request of that day ("midterm에 대비하여,
     # C:\opt\sesac\exercise도 self-study 항목으로 통합"). Text-only decks in the order of the course: the environment
     # setup of the first day, the chapters 3 to 9 (the numbers of the file names), and the Git guide of 2026-10-14
-    # (the date on its cover). No DAYS entry names them, so they carry no class date, and no study section, so no strip.
+    # (the date on its cover). They have review sections, but no recorded dates or picture strips.
     # The kit measured on 2026-12-08 (SP/decks/STATE.md, "kit:text"): the three tools find the same characters (in the
     # same or another order) on all but 12 of the 695 pages, where pdftotext drops a hyphen at a line end (10 pages) or
     # Ghostscript writes emoji or an angle bracket otherwise (2 pages); py8a and py8b keep no Hangul at all (their
@@ -1507,7 +1507,7 @@ CHAPTERS = [
     # 2026-12-15): periods 1 to 4 of slam12a and 7 to 12 of slam12b follow this chapter. The learner's record names the
     # day and the class folder only (see DAYS).
     (11, "SLAM 입문: 지도를 그리며 내 위치 찾기", "11-slam",
-     "12/2(11~12차시). 학습자가 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 13차시는 수업 기록이 아직 없습니다. 12/11에는 SLAM 보충 수업이 있었습니다. 보충 교안 SLAM 12교시는 1~4교시와 7~12교시에 이 장을 다시 다룹니다. 어느 교시를 배웠는지는 기록이 없습니다. SLAM 24교시 3일차와 4일차 교안(13~24교시)은 이 장을 더 깊이 다룹니다. 이 두 교안의 수업 기록은 없습니다.", [("slampid", [11, 12, 13]), ("slampid2", [11, 12, 13]), ("slam12a", [1, 2, 3, 4]), ("slam12b", [7, 8, 9, 10, 11, 12]), ("slam3", [13, 14, 15, 16, 17, 18]), ("slam4", [19, 20, 21, 22, 23, 24])], ["ch11"]),
+     "12/2(11~12차시). 학습자가 교안 36쪽의 12차시 부록 B 용어 정리까지 배웠다고 적었습니다. 13차시는 수업 기록이 아직 없습니다. 12/11에는 SLAM 보충 수업이 있었습니다. 보충 교안 SLAM 12교시는 1~4교시와 7~12교시에 이 장을 다시 다룹니다. 어느 교시를 배웠는지는 기록이 없습니다. SLAM 24교시 3일차와 4일차 교안(13~24교시)은 이 장을 더 깊이 다룹니다. 이 두 교안의 수업 기록은 없습니다.", [("slampid", [11, 12, 13]), ("slampid2", [11, 12, 13]), ("slam12a", [1, 2, 3, 4]), ("slam12b", [7, 8, 9, 10, 11, 12]), ("slam3", [13, 14, 15, 16, 17, 18]), ("slam4", [19, 20, 21, 22, 23, 24])], ["ch11", "slamdeep"]),
     (12, "PID 제어: 목표를 따라가는 가장 오래된 지혜", "12-pid",
      "수업 기록이 아직 없습니다. 12/2 수업은 11장의 12차시(교안 36쪽)에서 끝났습니다. 교안의 시간표는 이 장을 3일차 오후(14~15차시)에 둡니다.", [("slampid", [14, 15]), ("slampid2", [14, 15])], ["ch12"]),
     # Chapter 13 (site:join of the run site-1208, 2026-12-08): title from the manuscript heading
@@ -1544,13 +1544,13 @@ CHAPTERS = [
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
      "수업 기록이 아직 없습니다.", [("learn5b", [21, 22, 23]), ("learn5stage", [21, 22, 23, 24, 25]), ("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
     (21, "운용 설계: 임무를 끝까지 해내는 로봇", "21-mission-design",
-     "수업 기록이 아직 없습니다.", [("field1", [1, 2, 3, 4, 5])], []),
+     "수업 기록이 아직 없습니다.", [("field1", [1, 2, 3, 4, 5])], ["ch21"]),
     (22, "실시간 비전-제어 파이프라인: 카메라에서 바퀴까지", "22-camera-to-wheels",
-     "수업 기록이 아직 없습니다.", [("field2", [6, 7, 8, 9, 10])], []),
+     "수업 기록이 아직 없습니다.", [("field2", [6, 7, 8, 9, 10])], ["ch22"]),
     (23, "종합 프로젝트: 책상 정리 로봇 팔", "23-desk-tidy-robot",
-     "수업 기록이 아직 없습니다.", [("field3", [11, 12, 13, 14, 15])], []),
+     "수업 기록이 아직 없습니다.", [("field3", [11, 12, 13, 14, 15])], ["ch23"]),
     (24, "ROS 2 시스템으로 묶기: 팀에서 일하는 로봇", "24-ros2-system",
-     "수업 기록이 아직 없습니다.", [("field4", [16, 17, 18, 19, 20])], []),
+     "수업 기록이 아직 없습니다.", [("field4", [16, 17, 18, 19, 20])], ["ch24"]),
 ]
 # Where the textbook repository keeps a chapter whose number has changed since: chapter -> (manuscript, code folder), or
 # None where the repository has nothing on it. Every other chapter has the manuscript of its folder's name and v3cNN.
@@ -1610,6 +1610,10 @@ STUDY_PAGES = {
     "ch18": ("robotics", "ch18", "18장 자습"),
     "ch19": ("site", "ch19", "19장 자습"),
     "ch20": ("robotics", "ch20", "20장 자습"),
+    **{f"ch{n}": ("site", f"ch{n}", f"{n}장 자습") for n in range(21, 25)},
+    "slamdeep": ("site", "slamdeep", "SLAM 심화"),
+    "parts": ("site", "parts", "로봇 구성"),
+    "pyreview": ("site", "pyreview", "파이썬과 Git"),
     # 2026-12-22 (site:join of the run codex-1214): Codex's glossary of 40 terms, in the site's group 참고 자료 since
     # stage codex:merge. A page of the source "site" shows the summary of SP/site/pages.json where PAGE_NOTES has none.
     "glossary": ("site", "glossary", "용어집"),
@@ -1706,11 +1710,10 @@ STUDY_SECTIONS = {
     ("urdf28", 28): ("ch6", "s28"),
     **{("hw", n): ("ch7", f"s{n}") for n in range(21, 26)},
     **{("hw2", n): ("ch7", f"s{n - 8}") for n in range(29, 34)},
-    # Chapters 8 to 10 (site:joinB, 2026-12-02). The first editions est0 and vision0 were not used in class and have
-    # the same content, so they get no strip; vision (taught on 11/30) and vision2 (taught on 12/1) both do.
-    **{("est", n): ("ch8", f"s{n}") for n in range(1, 6)},
-    **{(deck, n): ("ch9", f"s{n}") for deck in ("vision2", "vision") for n in range(6, 9)},
-    **{(deck, n): ("ch10", f"s{n}") for deck in ("vision2", "vision") for n in range(9, 11)},
+    # Both first editions follow the same sessions. A link to a lesson does not imply attendance.
+    **{(deck, n): ("ch8", f"s{n}") for deck in ("est", "est0") for n in range(1, 6)},
+    **{(deck, n): ("ch9", f"s{n}") for deck in ("vision2", "vision", "vision0") for n in range(6, 9)},
+    **{(deck, n): ("ch10", f"s{n}") for deck in ("vision2", "vision", "vision0") for n in range(9, 11)},
     # Chapters 11 and 12 (site:joinC, 2026-12-02). Sessions 13 to 15 have their study sections and strips although
     # the class had not reached them on 2026-12-02: the pages say so in each session's date line.
     **{("slampid", n): ("ch11", f"s{n}") for n in range(11, 14)},
@@ -1751,6 +1754,10 @@ STUDY_SECTIONS = {
     # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.
     **{("slam12a", n): ("ch11", f"slam12-{n}") for n in range(1, 7)},
     **{("slam12b", n): ("ch11", f"slam12-{n}") for n in range(7, 13)},
+    **{(d["id"], n): ("slamdeep", f"s{n}") for d in DECKS if d["id"] in {"slam3", "slam4"}
+       for n, *_ in d["sessions"]},
+    **{(f"field{day}", n): (f"ch{20 + day}", f"s{n}") for day in range(1, 5)
+       for n in range(5 * day - 4, 5 * day + 1)},
 }
 
 # A deck used as a whole (no sessions) can name the study section that follows it: deck -> (page key, section id).
@@ -1759,8 +1766,13 @@ STUDY_SECTIONS = {
 # A text-only deck with periods of its own can name one too: the part of a page that goes through the whole deck (the
 # two SLAM supplement decks, 2026-12-22). It gets no strip, and a day that used it as a whole links the part and,
 # after it, the periods.
-DECK_SECTIONS = {**{f"team{n}": ("team", f"day{n}") for n in range(1, 17)},
-                 **{deck: ("ch11", "slam12") for deck in ("slam12a", "slam12b")}}
+DECK_SECTIONS = {
+    **{f"team{n}": ("team", f"day{n}") for n in range(1, 17)},
+    **{deck: ("ch11", "slam12") for deck in ("slam12a", "slam12b")},
+    "makeup": ("parts", "s1"),
+    **{deck: ("pyreview", f"s{n}") for n, deck in enumerate(
+        ("pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"), 1)},
+}
 
 # Sessions taught from another version of the same deck: (deck, session) -> (deck, session) with the same content.
 SAME_CONTENT = {
@@ -2295,7 +2307,7 @@ def build_decks(pages: dict, labs: dict, used: dict) -> list:
         item["read"] = (DECKS_DATA.parent / "read" / f"{deck['id']}.json").exists()
         # The deck's word for one class period (UNIT): the pages write "3교시" for a deck that counts 교시.
         item["unit"] = deck.get("unit", UNIT)
-        item["path"] = "docs/" + deck["file"]
+        item["path"] = ("additional/" if item["root"] == "book" else "docs/") + deck["file"]
         dates = {d.split()[0] for key, values in used.items() if key[0] == deck["id"] for d in values}
         item["dates"] = sorted(dates, key=lambda d: [int(x) for x in d.split("/")])
         item["sessions"] = []

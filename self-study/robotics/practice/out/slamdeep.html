@@ -1,0 +1,230 @@
+<title>11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Use the shared palette, including the high-contrast and dark themes. */
+body { margin:0; background:var(--snav-soft, #eef2f4); color:var(--snav-ink, #14202a); }
+.course-review {
+  max-width:50rem; margin:auto; padding:clamp(1rem, 4vw, 3rem) 1rem 4rem;
+  font:1.045rem/1.85 system-ui, sans-serif; word-break:keep-all; overflow-wrap:anywhere;
+}
+.course-review :is(h1, h2, p) { margin:0; }
+.course-review :is(h1, h2) { line-height:1.38; letter-spacing:-.025em; text-wrap:balance; }
+.course-review h1 { font-size:clamp(1.7rem, 4vw, 2.35rem); }
+.course-review h2 { font-size:clamp(1.28rem, 3vw, 1.7rem); }
+.course-review :is(header, h2) { scroll-margin-top:calc(var(--site-bar-h, 60px) + 1.4rem); }
+.course-review :is(a, h2 span, .topic, .check summary span, .exercise strong) { color:var(--snav-accent, #0f6b8c); }
+.course-review :is(.topic, .where, .guide) { font-size:.9rem; }
+.course-review .topic { font-weight:700; margin-bottom:.35rem; }
+.course-review :is(.where, .guide) { color:var(--snav-muted, #4b5a66); margin-top:.55rem; }
+.course-review nav { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap:1.35rem; margin-block:1.2rem; }
+.course-review nav div { display:flex; flex-direction:column; }
+.course-review nav p { flex:1; margin-bottom:.85rem; }
+.course-review ol { margin:0; padding:0; list-style:none; }
+.course-review nav a { display:flex; align-items:baseline; padding:.55rem .35rem; border-top:1px solid var(--snav-rule, #c9d3d9); text-decoration:none; line-height:1.55; font-weight:600; }
+.course-review nav a span { flex:0 0 3.65rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
+.course-review nav a:hover, .course-review summary:hover { text-decoration:underline; }
+.course-review :focus-visible { outline:3px solid var(--snav-accent, #0f6b8c); outline-offset:3px; }
+.course-review .lesson { margin-block:1.6rem; border:1px solid var(--snav-rule, #c9d3d9); border-radius:1rem; padding:clamp(1.05rem, 4vw, 2.6rem); background:var(--snav-bg, white); }
+.course-review h2 span { white-space:nowrap; margin-right:.28em; }
+.course-review .lesson > p:not(.where) { margin-top:1.1rem; }
+.course-review .lede { font-weight:650; }
+.course-review .lab-deck-ref { margin-left:.1rem; font-size:.86rem; white-space:nowrap; text-underline-offset:.22em; }
+.course-review .exercise { background:var(--snav-soft, #eef2f4); padding:.8rem 1rem; border-radius:.6rem; }
+.course-review .exercise strong { display:block; font-size:.9rem; }
+.course-review .check { margin-top:1.1rem; border-top:1px solid var(--snav-rule, #c9d3d9); }
+.course-review .check summary { padding:.9rem 0 .4rem; cursor:pointer; font-weight:600; }
+.course-review .check summary span { font-size:.88rem; margin-right:.4rem; }
+.course-review .check p { border-left:.2rem solid var(--snav-accent, #0f6b8c); margin-top:.45rem; padding-left:1rem; }
+.course-review mjx-container { max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; padding-block:.2em; }
+.course-review footer { text-align:center; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<main class="course-review">
+  <header id="overview">
+    <p class="topic">장별 자습 · 12개 단원</p>
+    <h1>11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지</h1>
+    <nav aria-label="단원 바로 가기">
+<div><p>긴 복도에서는 두 스캔이 잘 겹쳐도 로봇이 얼마나 전진했는지 알기 어렵습니다. 스캔을 맞출 때 생긴 오차가 경로 전체에 어떻게 퍼지는지 살펴봅니다.</p><ol><li><a href="#s13"><span>13교시</span>벽을 따라 어긋난 두 점의 거리</a></li><li><a href="#s14"><span>14교시</span>복도에서 잔차가 작아도 위치가 틀리는 이유</a></li><li><a href="#s15"><span>15교시</span>짝을 정하지 않고 스캔 맞추기</a></li><li><a href="#s16"><span>16교시</span>스캔 무늬로 다시 온 장소 찾기</a></li><li><a href="#s17"><span>17교시</span>한 바퀴 돌며 쌓인 오차를 나누는 법</a></li><li><a href="#s18"><span>18교시</span>거짓 루프가 경로에 미치는 영향 줄이기</a></li></ol></div>
+<div><p>로봇이 같은 기둥을 다시 보면 어디까지 고칠 수 있을까요? 로봇의 위치와 지도를 추정하는 여러 방식을 비교하고 카메라로 구한 경로를 평가합니다.</p><ol><li><a href="#s19"><span>19교시</span>EKF-SLAM이 보이지 않는 상자까지 고치는 원리</a></li><li><a href="#s20"><span>20교시</span>AMCL이 입자 수와 새 입자 비율을 정하는 법</a></li><li><a href="#s21"><span>21교시</span>FastSLAM의 지도와 사라지는 경로 후보</a></li><li><a href="#s22"><span>22교시</span>카메라에 찍히는 점과 사라지는 거리 정보</a></li><li><a href="#s23"><span>23교시</span>사진 세 장으로 살펴보는 ORB-SLAM</a></li><li><a href="#s24"><span>24교시</span>단안 경로를 평가하는 두 가지 오차</a></li></ol></div>
+    </nav>
+    <p class="guide">교안 쪽 번호를 누르면 해당 슬라이드가 열립니다. 확인 질문을 눌러 풀이를 펼쳐 보세요.</p>
+  </header>
+<section class="lesson">
+<h2 id="s13" data-short="13교시 벽을 따라 어긋난 두 점의 거리"><span>13교시</span> 벽을 따라 어긋난 두 점의 거리</h2>
+<p class="where">SLAM 24교시 3일차 · 3~10쪽</p>
+<p class="lede">같은 벽을 두 번 스캔해도 레이저가 닿는 자리는 달라집니다. 두 점을 꼭 겹쳐야 할까요?</p>
+<p>ICP(Iterative Closest Point)는 다른 스캔에서 가장 가까운 점을 짝으로 고릅니다. 점-대-점(point-to-point) 방식으로 짝 사이 거리를 줄이다 보면 벽이 겹친 뒤에도 스캔이 옆으로 끌려갈 수 있습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="4">교안 4쪽</span></p>
+<p>기준점 주변 5점의 공분산(covariance) 행렬을 구합니다. 가장 작은 고유값에 대응하는 고유벡터가 점들이 가장 덜 퍼진 방향입니다. 곧은 벽에서는 이를 법선(normal)으로 씁니다. 모서리에서는 이웃이 두 벽에 걸칠 수 있습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="5">교안 5쪽</span></p>
+<p>점-대-선(point-to-line) 방식은 두 점의 차이 중 단위 법선 방향만 셉니다. 옮긴 점을 \(p\), 기준점을 \(q\), 단위 법선을 \(n\)으로 두고 잔차(residual) \(r=n^\top(p-q)\)의 제곱합을 줄입니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="6">교안 6쪽</span></p>
+<p>교안의 0.25 m 간격 스캔 쌍에서 초기 이동량을 0으로 두면 점-대-점은 12회, 점-대-선은 5회 반복합니다. 위치 오차는 각각 8.5 mm와 1.7 mm입니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="7">교안 7쪽</span></p>
+<p>단위를 m로 두고 \(p=(2,1.1)\), \(q=(2.3,1)\), \(n=(0,1)\)을 대입합니다. 두 점의 거리는 \(\sqrt{0.3^2+0.1^2}\)로 약 0.316 m입니다. 수평인 벽까지는 0.1 m입니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="8">교안 8쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>원본 점의 높이만 1 m로 낮추고 두 거리를 다시 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 법선을 반대로 잡으면 잔차 제곱은 어떻게 바뀔까요?</summary>
+<p>잔차의 부호만 바뀝니다. 제곱하면 그 짝이 비용에 더하는 양은 같습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s14" data-short="14교시 복도에서 잔차가 작아도 위치가 틀리는 이유"><span>14교시</span> 복도에서 잔차가 작아도 위치가 틀리는 이유</h2>
+<p class="where">SLAM 24교시 3일차 · 11~18쪽</p>
+<p class="lede">0.5 m 전진했는데 ICP는 뒤로 갔다고 추정합니다. 스캔은 잘 겹칩니다. 어떤 수치를 더 봐야 할까요?</p>
+<p>처음에 엉뚱한 벽에 짝을 지으면 그 벽에 맞춰 계산이 끝날 수 있습니다. 교안에서 초기 위치는 맞고 방향만 45도 틀릴 때 21쌍 중 13쌍만 위치 오차 5 cm 미만, 각도 오차 2도 미만을 모두 만족했습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="12">교안 12쪽</span></p>
+<p>복도를 따라가는 방향을 x축으로 둡니다. 교안의 빈 복도에서 추정한 이동량은 \(-0.034\) m로 오차가 0.534 m입니다. 사물함 옆면이 보이면 전진 거리를 구별할 단서가 생깁니다. 추정값은 0.489 m, 오차는 0.011 m입니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="13">교안 13쪽</span></p>
+<p>움직이는 물체가 만든 바깥점(outlier)도 짝을 흐트러뜨립니다. 벽에서 얻은 점 180개에 바깥점 60개를 섞으면 전체의 25%입니다. 먼 짝부터 20%를 빼면 48개뿐입니다. 가까운 바깥점 대신 좋은 짝이 빠질 수도 있습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="14">교안 14쪽</span></p>
+<p>빈 복도의 짝 비율은 1이고 짝 사이 평균 거리는 0.030 m로 사물함이 있을 때의 0.033 m보다 작습니다. 반면 이동 정보 행렬(information matrix) \(\sum_i n_i n_i^\top\)의 작은 고유값은 각각 4.2와 29.4입니다. 값이 작을수록 해당 고유벡터 방향의 이동을 구별하기 어렵습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="15">교안 15쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>평행한 두 벽과 사물함 옆면에 각각 법선을 그려 보세요. 사물함이 보태는 방향을 표시해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 모든 법선이 y축과 나란하면 x축 이동은 왜 알아내기 어려울까요?</summary>
+<p>x축으로 밀어도 법선 방향의 차이가 그대로입니다. 이때 x축 방향 고유값은 0입니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s15" data-short="15교시 짝을 정하지 않고 스캔 맞추기"><span>15교시</span> 짝을 정하지 않고 스캔 맞추기</h2>
+<p class="where">SLAM 24교시 3일차 · 19~26쪽</p>
+<p class="lede">방향을 45도 잘못 짚었다면 점의 짝을 정하기 전에 여러 위치와 방향을 비교해 보면 어떨까요?</p>
+<p>상관 스캔 매칭(Correlative Scan Matching, CSM)은 기준점 근처에 높은 점수를 매긴 격자를 만듭니다. 위치와 방향을 묶은 포즈(pose)마다 스캔을 옮겨 보고 점들이 들어간 칸의 점수를 더해 후보를 비교합니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="20">교안 20쪽</span></p>
+<p>두 축에서 각각 양쪽 1 m를 2 cm씩, 회전은 양쪽 60도를 0.25도씩 살핍니다. 양 끝을 포함하면 \(101^2\times481=4{,}906{,}681\)번 평가합니다. 10 cm와 2도 간격으로 26,901번 살핀 뒤 최고점 주변만 2,873번 더 보면 총 29,774번입니다. 평가 횟수가 약 165분의 1로 줄어듭니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="21">교안 21쪽</span></p>
+<p>NDT(Normal Distributions Transform) 실습은 기준점이 5개 이상인 칸마다 평균과 공분산으로 정규분포(normal distribution)를 만듭니다. 벽을 따라 점들이 길게 퍼지면 평균에서 같은 거리라도 벽을 따라간 쪽의 점수가 높습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="22">교안 22쪽</span></p>
+<p>교안에서 방향이 45도 틀린 12쌍 중 ICP는 7쌍, CSM은 12쌍, NDT는 5쌍을 맞췄습니다. 초기값이 좋으면 빠른 ICP를 쓰고 방향이 불확실하면 CSM으로 넓게 찾아봅니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="23">교안 23쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>양쪽 12 cm를 2 cm씩, 양쪽 2도를 0.25도씩 나눠 두 번째 평가 횟수를 확인해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 두 단계로 찾으면 촘촘히 전부 살핀 결과와 항상 같을까요?</summary>
+<p>첫 후보와 멀리 떨어진 좁은 고득점 구간은 두 번째 탐색에서 빠질 수 있습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s16" data-short="16교시 스캔 무늬로 다시 온 장소 찾기"><span>16교시</span> 스캔 무늬로 다시 온 장소 찾기</h2>
+<p class="where">SLAM 24교시 3일차 · 27~34쪽</p>
+<p class="lede">같은 길을 다시 도는데 바퀴로 추정한 위치는 지난 경로에서 멀어졌습니다. 방향도 달라졌다면 어떻게 같은 장소를 찾을까요?</p>
+<p>예전 위치와 지금 위치가 가까우면 두 시점을 잇는 루프(loop) 후보로 삼습니다. 바퀴의 회전 치우침을 2배로 키우면 끝점 오차가 3.58 m입니다. 추정 거리가 1 m 미만인 75쌍 중 실제 거리가 1 m 미만인 쌍은 없었습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="28">교안 28쪽</span></p>
+<p>평면용 Scan Context는 로봇 중심에서 8 m 미만의 거리를 1 m씩 나눠 8행에, 방향을 6도씩 나눠 60열에 담습니다. 한 칸에 점이 몇 개든 하나라도 있으면 1로 적습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="29">교안 29쪽</span></p>
+<p>표를 옆으로 밀어도 각 행에서 1의 비율은 같습니다. 이 비율로 후보 10개를 추린 뒤 열을 순환시켜 코사인 거리(cosine distance)를 비교합니다. 교안의 두 스캔은 같은 자리에서 방향만 90도 다르게 잰 결과입니다. 예전 표를 45칸 밀자 거리가 0.727에서 0.055로 줄었습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="30">교안 30쪽</span></p>
+<p>문맥 거리의 문턱을 0.3으로 두면 84곳 중 61곳에서 후보를 내고 57곳을 맞힙니다. 제안 중 맞힌 비율인 정밀도(precision)는 \(57/61\)로 약 93.4%입니다. 전체 질문 중 맞힌 비율인 재현율(recall)은 \(57/84\)로 약 67.9%입니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="31">교안 31쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>문턱 0.4에서 81곳을 제안하고 73곳을 맞혔습니다. 정밀도와 재현율을 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 문턱을 0.3에서 0.4로 높이면 틀린 후보는 몇 개 더 생길까요?</summary>
+<p>4개에서 8개로 늘어 4개 더 생깁니다. 더 많은 장소를 찾는 대신 잘못된 연결도 더 많이 걸러야 합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s17" data-short="17교시 한 바퀴 돌며 쌓인 오차를 나누는 법"><span>17교시</span> 한 바퀴 돌며 쌓인 오차를 나누는 법</h2>
+<p class="where">SLAM 24교시 3일차 · 35~43쪽</p>
+<p class="lede">바퀴는 1 m씩 두 번 전진했다고 합니다. 처음과 끝의 스캔을 맞춰 보니 1.8 m 떨어져 있습니다. 중간 위치도 고쳐야 할까요?</p>
+<p>포즈 그래프(pose graph)의 노드(node)는 시점별 포즈입니다. 간선(edge)은 상대 포즈 측정값과 그 값을 얼마나 믿는지 나타냅니다. 출발 포즈를 기준으로 고정합니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="36">교안 36쪽</span></p>
+<p>출발점을 0으로 두고 세 측정을 똑같이 믿습니다. 최소제곱(least squares)으로 \((x_1-1)^2+(x_2-x_1-1)^2+(x_2-1.8)^2\)을 최소화하면 중간은 약 0.9333 m, 끝은 약 1.8667 m입니다. 두 걸음은 각각 약 0.0667 m 짧아지고 처음과 끝 사이는 루프 측정보다 그만큼 길어집니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="37">교안 37쪽</span></p>
+<p>평면에서는 상대 포즈에서 측정값을 뺍니다. 가우스-뉴턴(Gauss-Newton) 방법은 포즈에 따른 오차 변화를 야코비안(Jacobian)으로 근사합니다. 간선마다 얻은 식을 모아 \(H\Delta=-b\)를 풀고 보정량 \(\Delta\)만큼 포즈를 옮긴 뒤 다시 계산합니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="38">교안 38쪽</span></p>
+<p>교안의 84걸음 경로에서 출발점과 끝점을 연결하니 끝점 오차가 1.112 m에서 0.008 m로 줄었습니다. 이웃 간선을 따라 중간 포즈도 바뀌어 평균 위치 오차가 0.670 m에서 0.098 m로 줄었습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="39">교안 39쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>세 식의 잔차에 부호를 붙여 적고 끝점만 1.8 m로 옮긴 경우와 비교해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 상대 포즈만 잰 그래프에서 출발점을 고정하지 않으면 왜 답이 여러 개일까요?</summary>
+<p>모든 포즈를 똑같이 평행 이동해도 상대 포즈와 비용이 그대로이기 때문입니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s18" data-short="18교시 거짓 루프가 경로에 미치는 영향 줄이기"><span>18교시</span> 거짓 루프가 경로에 미치는 영향 줄이기</h2>
+<p class="where">SLAM 24교시 3일차 · 44~54쪽</p>
+<p class="lede">가구 배치까지 같은 두 방에서 스캔이 잘 맞습니다. 같은 방으로 돌아왔다고 판단해도 될까요?</p>
+<p>Scan Context로 이전 스캔을 고르고 열을 민 칸 수로 초기 회전을 구합니다. ICP로 맞춘 뒤 짝 비율이 높은지, 평균 잔차가 작은지, 가장 약한 이동 방향에도 정보가 충분한지 확인합니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="45">교안 45쪽</span></p>
+<p>실습에서는 방 하나를 8 m 옆에 복사했습니다. 교안에서 두 방의 같은 자리를 비교하니 문맥 거리는 0.029, 짝 비율은 1, 평균 잔차는 0.020 m입니다. 스캔만으로 두 방을 구별하기 어렵습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="46">교안 46쪽</span></p>
+<p>별도의 경로 실험에서 섬 양쪽의 0번과 42번 포즈가 같다는 거짓 간선을 넣습니다. 교안에서 진짜 루프 5개일 때 평균 위치 오차는 0.108 m였지만 거짓 루프 하나를 더하자 3.205 m로 커졌습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="47">교안 47쪽</span></p>
+<p>강인 커널(robust kernel)은 크게 어긋난 간선의 가중치를 낮춥니다. 교안에서 거짓 루프 3개일 때 평균 위치 오차는 커널 없이 3.828 m, Huber로 3.176 m, Cauchy로 0.119 m였습니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="48">교안 48쪽</span></p>
+<p>간선 오차 \(e\)에 정보 행렬 \(\Omega\)를 반영한 크기는 \(r=\sqrt{e^\top\Omega e}\)입니다. \(r=6\), \(k=3\)이면 Huber의 가중치는 \(k/r=0.5\), Cauchy의 가중치는 \(1/(1+(r/k)^2)=0.2\)입니다. <span class="lab-deck-ref" data-deck="slam3" data-deck-page="49">교안 49쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>같은 오차에서 기준값만 30으로 올리고 두 가중치를 다시 계산해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> Cauchy의 기준값이 크면 왜 거짓 루프의 영향이 커질까요?</summary>
+<p>오차를 기준값으로 나눈 비율이 작아져 가중치가 1에 가까워집니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s19" data-short="19교시 EKF-SLAM이 보이지 않는 상자까지 고치는 원리"><span>19교시</span> EKF-SLAM이 보이지 않는 상자까지 고치는 원리</h2>
+<p class="where">SLAM 24교시 4일차 · 3~11쪽</p>
+<p class="lede">기둥을 다시 봤더니 뒤에 두고 온 상자의 위치도 더 확실해졌습니다. 두 물체 사이에 어떤 연결이 있을까요?</p>
+<p>확장 칼만 필터(extended Kalman filter, EKF)에 로봇과 랜드마크(landmark)를 함께 넣습니다. 로봇의 위치와 방향에 숫자 3개, 기둥과 상자 7개의 평면 위치에 14개가 필요합니다. 상태 벡터(state vector)의 길이는 17이고, 공분산(covariance) 행렬은 289칸입니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="4">교안 4쪽</span></p>
+<p>로봇이 \((1,2)\)에서 가로축의 양의 방향을 본다고 합시다. 정면 2m 앞에서 처음 본 상자는 \((3,2)\)에 놓습니다. 로봇 위치를 오른쪽으로 잘못 잡으면 상자도 그만큼 오른쪽에 놓입니다. 두 오차가 함께 변하는 관계를 공분산 행렬에 기록합니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="5">교안 5쪽</span></p>
+<p>0번 기둥을 다시 보면 예상한 거리와 방위를 관측값과 비교합니다. 그 차이로 로봇 위치를 보정할 때 오차가 연결된 상자도 영향을 받습니다. 교안의 74번 걸음에서 보이지 않던 4번 상자의 위치 불확실성은 0.350m에서 0.167m로 줄었습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="7">교안 7쪽</span></p>
+<p>상자 하나를 더하면 행렬에 두 행과 두 열이 늘어납니다. 랜드마크가 1만 개면 한 칸에 8바이트씩 쓸 때 약 3.2GB가 필요합니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="8">교안 8쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>왼쪽 90도 방향으로 2m 떨어진 상자의 좌표를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 상자의 불확실성이 0.167m라면 실제 위치 오차도 그만큼일까요?</summary>
+<p>두 값은 다릅니다. 실습의 불확실성은 두 좌표의 분산을 더해 제곱근을 취한 값입니다. 실제 오차를 구하려면 참 위치가 필요합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s20" data-short="20교시 AMCL이 입자 수와 새 입자 비율을 정하는 법"><span>20교시</span> AMCL이 입자 수와 새 입자 비율을 정하는 법</h2>
+<p class="where">SLAM 24교시 4일차 · 12~20쪽</p>
+<p class="lede">로봇이 갑자기 다른 곳으로 옮겨졌습니다. 지금 믿는 위치 주변에 후보를 더 늘리면 충분할까요?</p>
+<p>지도가 주어진 AMCL에서 입자(particle)는 로봇의 위치와 방향에 대한 추측입니다. 바퀴가 잰 이동량에 잡음을 더해 입자를 움직입니다. 그 위치에서 스캔한 점이 지도 속 벽에 가까우면 점수가 높습니다. 거리장(likelihood field)에서 가장 가까운 벽까지의 거리를 읽습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="13">교안 13쪽</span></p>
+<p>KLD 샘플링은 위치와 방향을 칸으로 나눈 뒤 입자가 있는 칸만 셉니다. 4칸을 차지하면 실습 설정에서 허용 오차가 0.05일 때 113개, 0.02일 때 284개를 뽑습니다. 같은 분포를 더 정밀하게 나타내려면 입자가 더 필요합니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="14">교안 14쪽</span></p>
+<p>스캔이 지도와 어긋나 점수가 급락했다고 합시다. 최근 점수에 민감한 빠른 평균이 0.6, 천천히 변하는 느린 평균이 0.8이라면 새 입자 비율은 \(1-0.6/0.8=0.25\)입니다. 입자의 25%를 지도 곳곳에서 새로 뽑아 다른 위치도 탐색합니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="15">교안 15쪽</span></p>
+<p>Nav2에서 입자 수의 하한과 상한은 전체 후보 수를 제한합니다. 두 평균의 갱신 계수는 점수 하락에 얼마나 빨리 반응할지를 정합니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="17">교안 17쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>느린 평균을 0.8로 두고 빠른 평균을 0.8과 0.9로 바꿔 보세요. 계산한 비율이 음수면 0으로 둡니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 입자들이 한 칸에 모였는데도 새 입자가 필요할 수 있나요?</summary>
+<p>그렇습니다. 잘못된 위치에도 입자가 모일 수 있습니다. 칸 수는 후보가 퍼진 정도를, 점수 하락은 관측이 지도와 덜 맞게 됐음을 알려 줍니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s21" data-short="21교시 FastSLAM의 지도와 사라지는 경로 후보"><span>21교시</span> FastSLAM의 지도와 사라지는 경로 후보</h2>
+<p class="where">SLAM 24교시 4일차 · 21~29쪽</p>
+<p class="lede">입자 200개를 유지했는데 출발할 때의 후보는 하나만 남았습니다. 경로의 다양성은 왜 줄었을까요?</p>
+<p>두 기둥의 위치 오차가 연결되는 이유는 관측의 기준인 로봇 경로가 불확실해서입니다. FastSLAM은 입자마다 경로 하나를 가정합니다. 실습처럼 기둥 번호를 알고 관측 잡음이 서로 독립이면 그 경로를 조건으로 기둥마다 위치를 따로 추정할 수 있습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="22">교안 22쪽</span></p>
+<p>랜드마크 7개의 \(2\times2\) 공분산 행렬은 입자 하나에 28칸을 차지합니다. 예상과 관측이 잘 맞는 입자에 큰 가중치(weight)를 줍니다. 다시 뽑기(resampling)에서 같은 입자가 여러 번 뽑히면 지도도 함께 복사됩니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="23">교안 23쪽</span></p>
+<p>복사할 때마다 입자의 출발 번호를 물려줍니다. 교안에서 서로 다른 번호는 10걸음에 29개, 30걸음에 7개, 80걸음에 1개로 줄었습니다. 다시 뽑기만으로는 사라진 출발 번호를 복원할 수 없습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="24">교안 24쪽</span></p>
+<p>포즈 그래프(pose graph)는 지난 위치와 방향도 변수로 남깁니다. 출발점에 돌아왔다는 제약을 더하면 중간 경로까지 다시 풀 수 있습니다. 교안의 그래프는 라이다를, FastSLAM은 랜드마크를 썼으므로 끝점 오차만으로 두 알고리즘의 우열을 가리기는 어렵습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="25">교안 25쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>서로 다른 입자 4개 중 첫 입자를 세 번, 마지막 입자를 한 번 뽑고 남은 출발 번호의 종류를 세어 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 출발 번호가 하나뿐이면 현재 입자들의 위치도 모두 같을까요?</summary>
+<p>같은 번호에서 갈라진 뒤에도 입자마다 다른 잡음이 더해집니다. 조상이 같아도 지금은 다른 위치에 있을 수 있습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s22" data-short="22교시 카메라에 찍히는 점과 사라지는 거리 정보"><span>22교시</span> 카메라에 찍히는 점과 사라지는 거리 정보</h2>
+<p class="where">SLAM 24교시 4일차 · 30~37쪽</p>
+<p class="lede">방과 카메라 위치를 함께 두 배로 키우면 사진 속 기둥은 어디로 옮겨 갈까요?</p>
+<p>카메라 좌표계(camera frame)의 세 축은 오른쪽, 아래쪽, 앞쪽을 향합니다. 기둥 꼭대기는 카메라보다 0.7m 높아 세로 좌표가 음수입니다. 미터 단위 좌표는 \((X,Y,Z)=(0.9,-0.7,2.1)\)입니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="31">교안 31쪽</span></p>
+<p>핀홀 투영(pinhole projection)에서는 각 좌표를 깊이로 나눕니다. 초점 거리(focal length)가 약 415.7픽셀이면 \(u=320+415.7X/Z\), \(v=240+415.7Y/Z\)입니다. 꼭대기는 사진 중심의 오른쪽 위인 \((498.2,101.4)\) 부근에 찍힙니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="32">교안 32쪽</span></p>
+<p>ORB는 특징점(feature point) 주변의 무늬로 두 사진의 짝을 찾습니다. 무늬가 반복되면 엉뚱한 기둥과 짝이 될 수 있습니다. RANSAC은 다섯 쌍으로 본질 행렬(essential matrix) 후보를 구하고 다른 짝도 그 관계에 맞는지 검사합니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="33">교안 33쪽</span></p>
+<p>방과 카메라 위치를 함께 두 배로 키워도 \(X/Z\)와 \(Y/Z\)는 그대로입니다. 따라서 짝을 정확히 찾아도 단안 카메라(monocular camera)의 두 사진만으로는 몇 m 움직였는지 정할 수 없습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="34">교안 34쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>깊이만 두 배로 바꿔 픽셀을 구해 보세요. 세 좌표를 모두 두 배로 바꾼 결과와 비교해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 실제 0.25m 이동했는데 추정한 이동 벡터의 길이가 1이면 1m를 뜻할까요?</summary>
+<p>1은 방향을 나타내기 위해 맞춘 길이입니다. 미터 단위로 바꾸려면 바퀴로 잰 거리 같은 기준이 필요합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s23" data-short="23교시 사진 세 장으로 살펴보는 ORB-SLAM"><span>23교시</span> 사진 세 장으로 살펴보는 ORB-SLAM</h2>
+<p class="where">SLAM 24교시 4일차 · 38~45쪽</p>
+<p class="lede">두 사진으로 기둥의 위치를 구했습니다. 이제 기둥을 단서로 세 번째 사진을 찍은 위치를 알아낼 수 있을까요?</p>
+<p>추적(tracking)은 새 사진을 지도와 맞춥니다. 지역 지도 작성(local mapping)은 기준으로 남긴 키프레임(keyframe) 주변에 지도점을 만듭니다. 루프 닫기(loop closing)는 같은 곳을 다시 찾은 두 시점을 잇습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="39">교안 39쪽</span></p>
+<p>삼각측량(triangulation)은 0번과 2번 사진에서 같은 점을 향하는 두 시선으로 공간상의 점을 찾습니다. 두 촬영 위치의 거리를 0.5m로 주고 깊이를 검사하자 교안에서는 지도점 539개가 남았습니다. PnP는 이 점들과 4번 사진의 픽셀을 짝지어 카메라 위치와 방향을 구합니다. 308쌍 중 192쌍이 검사를 통과했습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="40">교안 40쪽</span></p>
+<p>번들 조정(bundle adjustment)은 지도점을 사진에 다시 투영해 관측과 비교합니다. 사진 세 장에 모두 보이는 점이 60개면 비교할 곳은 180곳입니다. 첫 카메라는 고정하고 나머지 두 카메라와 점을 함께 고치자 교안의 좌표별 재투영 오차의 RMS가 0.48픽셀에서 0.22픽셀로 줄었습니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="41">교안 41쪽</span></p>
+<p>비슷한 사진은 루프 후보입니다. 기하 관계로 같은 장소임을 확인한 뒤 단안 경로에서는 Sim(3)으로 두 구간의 상대적인 크기 차이까지 고칩니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="42">교안 42쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>세 사진에 보이는 점 하나의 가로와 세로 좌표를 모두 세어 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 첫 카메라를 고정하면 실제 크기도 정해질까요?</summary>
+<p>첫 카메라를 중심으로 다른 카메라와 점을 같은 비율로 확대해도 투영은 같습니다. 실제 크기는 따로 주어야 합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s24" data-short="24교시 단안 경로를 평가하는 두 가지 오차"><span>24교시</span> 단안 경로를 평가하는 두 가지 오차</h2>
+<p class="where">SLAM 24교시 4일차 · 46~54쪽</p>
+<p class="lede">같은 경로의 오차가 8.919m로도, 0.285m로도 적혀 있습니다. 무엇을 다르게 쟀을까요?</p>
+<p>단안 시각 주행거리(visual odometry, VO) 실습에서는 사진 85장으로 이웃한 두 장 사이의 이동을 84번 구합니다. 각 이동 방향에 길이 1을 적용한 경로와 바퀴로 잰 길이를 적용한 경로를 만듭니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="47">교안 47쪽</span></p>
+<p>절대 궤적 오차(absolute trajectory error, ATE)는 두 경로를 맞춘 뒤 시점별 위치 차이를 제곱해 평균을 내고 제곱근을 취합니다. 교안의 길이 1 경로에서 회전과 평행 이동만 맞추면 8.919m입니다. 참 경로에 맞춰 크기까지 0.265배로 줄이면 0.285m입니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="48">교안 48쪽</span></p>
+<p>끝점 오차는 마지막 위치만, ATE는 전 구간을 봅니다. 경로를 평가하는 기준과 센서가 다르면 오차만으로 우열을 가리기 어렵습니다. 지도가 있고 위치만 찾는다면 AMCL도 후보입니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="49">교안 49쪽</span></p>
+<p>실습의 상대 이동 오차(relative pose error, RPE)는 한 걸음씩 이동 벡터의 차이를 봅니다. 직선에서 매번 앞뒤로 0.1m씩 번갈아 빗나가면 ATE는 0.1m입니다. 이웃한 두 시점의 오차는 0.2m씩 차이 나므로 RPE는 0.2m입니다. <span class="lab-deck-ref" data-deck="slam4" data-deck-page="52">교안 52쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>1m씩 전진했는데 추정 위치는 0.1m, 0.9m, 2.1m, 2.9m입니다. 추정한 세 걸음의 길이를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 크기를 맞추면 ATE와 RPE가 항상 함께 줄어들까요?</summary>
+<p>항상 그렇지는 않습니다. 교안의 바퀴 길이 경로에서 ATE는 0.308m에서 0.270m로 줄었지만 RPE는 0.067m에서 0.070m로 늘었습니다.</p>
+</details>
+</section>
+  <footer><a href="#overview">단원 목록으로</a></footer>
+</main>

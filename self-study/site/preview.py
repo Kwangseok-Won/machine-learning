@@ -186,14 +186,14 @@ def folder_of(site_path: str) -> str:
 
 
 # Pages whose preview data goes into one file (data_path); preview.js has the same list.
-SHARED = ("cone", "depth", "detgrad", "dwa", "glossary", "labcopy", "linalg", "materials", "rank", "solutions", "symbols",
-          "trainer", "wiki")
+SHARED = ("cone", "depth", "detgrad", "dwa", "glossary", "labcopy", "linalg", "materials", "parts", "pyreview",
+          "rank", "slamdeep", "solutions", "symbols", "trainer", "wiki")
 
 
 def data_path(site_path: str) -> str:
     """The file, from the site root, that holds the data of a site page; preview.js has the same rule (dataFile()).
     Pages whose folders differ only in their last digit share one: preview-ch.json holds ch1 to ch9, preview-ch1.json
-    ch10 to ch13, preview-midterm.json midterm and midterm1 to midterm5. The pages of SHARED have little data and share
+    ch10 to ch19, preview-ch2.json ch20 to ch24, preview-midterm.json midterm and midterm1 to midterm5. The pages of SHARED have little data and share
     preview-etc.json. One version of the site may hold 511 files; with a file of its own for each of its 45 pages the
     site had 517 (2026-12-22), and with the decks of 2026-12-23 there were 509."""
     folder = folder_of(site_path)

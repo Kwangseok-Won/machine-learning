@@ -31,6 +31,7 @@ BUILDS = [
     *[(c, f"robotics/{c}/page", [["build.py"]]) for c in
       ("ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team")],
     ("day2", "robotics/day2/page", [["build.py"], ["build.py", "--web"]]),
+    ("practice", "robotics/practice", [["build.py"]]),
     ("wiki", "robotics/wiki", [["build.py"]]),
     ("materials", "robotics/materials", [["build.py"]]),
     ("depth", "depth", [["build.py"]]),

@@ -27,7 +27,7 @@ def run(code, **files):
 
 class PracticeTest(unittest.TestCase):
     def test_chapter_programs(self):
-        expected = ["day2" if i == 3 else f"ch{i}" for i in range(1, 21)]
+        expected = ["day2" if i == 3 else f"ch{i}" for i in range(1, 25)]
         self.assertEqual(list(practice.CHAPTERS), expected)
         for key in expected:
             with self.subTest(key=key):

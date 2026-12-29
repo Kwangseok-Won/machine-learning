@@ -494,6 +494,49 @@ VIEWER_JS = r"""
   });
 })();
 """
+
+CODE_LANDING_JS = r"""
+(function () {
+  'use strict';
+  // CodeMirror mounts the slide examples on demand. A cell above the target can grow
+  // and shrink between paints, moving the scroll anchor by more than the net change.
+  // Follow actual changes in list height only for a new jump, never a restored position.
+  if (!window.ResizeObserver) return;
+  var list = document.querySelector('.dk-slides'), target, timer, frame;
+  var resize = new ResizeObserver(function () {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () {
+      if (location.hash !== target) return stop();
+      var slide = document.getElementById(target.slice(1));
+      if (slide) slide.scrollIntoView({behavior: 'instant', block: 'start'});
+    });
+  });
+  function stop() {
+    resize.disconnect();
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  }
+  function track(hash) {
+    stop();
+    if (!/^#p\d+$/.test(hash)) return;
+    target = hash;
+    resize.observe(list);
+    timer = setTimeout(stop, 2500);
+  }
+  ['wheel', 'pointerdown', 'touchstart', 'mousedown', 'keydown', 'pagehide'].forEach(function (event) {
+    window.addEventListener(event, stop, {capture: true, passive: true});
+  });
+  document.addEventListener('click', function (event) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href^="#p"]');
+    if (link) track(link.hash);
+  });
+  document.getElementById('dk-go').addEventListener('submit', function () { track(location.hash); });
+  var nav = performance.getEntriesByType('navigation')[0];
+  if (!nav || nav.type === 'navigate') track(location.hash);
+})();
+"""
+
 # A deck with corrected text: the find reads the plain form of a corrected page from PLAIN ({"p<n>": text}) and the
 # raw text of the other pages from their <pre>. The two lines of VIEWER_JS on the left become the ones on the right
 # (viewer() checks that each occurs once), so the viewers of the other decks keep the script byte for byte.
@@ -1183,6 +1226,8 @@ def viewer(deck: dict, record: dict, index: dict, pages: dict, joined: set) -> s
                 if js.count(old) != 1:
                     raise SystemExit(f"decks_site.py: VIEWER_JS no longer holds {old.strip()!r} once; update FIND_FIXED")
                 js = js.replace(old, new)
+    if record.get("code"):
+        js += CODE_LANDING_JS
     js = js.replace("__WORDS__", words_js)
     if plain:
         js = js.replace("__PLAIN__", json.dumps(plain, ensure_ascii=False))

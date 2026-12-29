@@ -18,8 +18,8 @@
 - 슬라이드 줄의 3D 표지는 축소판 그림 아래, 쪽 번호 줄의 오른쪽 끝에 둡니다. `check_site.js`가 축소판을 교안 그림과 화소로 견주므로 그림 위에 무엇을 겹치면 그 검사가 실패합니다(`SP/decks/decks_site.py`의 `STRIP_CSS` 끝).
 - 묶음 파일 `out/decks/figures.js`, `out/editor.js`, `out/python_worker.js`는 `SP/decks/interactive`의 빌드 결과입니다. `pnpm-lock.yaml`대로 `pnpm install --frozen-lockfile`을 한 뒤 `pnpm build`가 같은 바이트를 냅니다(2026-12-22에 Linux에서 확인, `figures.js` 1,254,606바이트와 `editor.js` 700,273바이트). 그림 묶음은 three 0.182.0을 묶어 쓰고, 13장의 3차원 보기(`SP/fig3d`)는 같은 판을 CDN에서 받습니다. 한 페이지에 둘이 함께 있지는 않습니다. 교안 `path`의 보기는 13장의 것만 부릅니다(`SP/decks/README.md`의 "움직이는 그림과 코드 예제").
 - 편집기는 `pre.src`, `pre[data-lang]`, `figure.code`의 `pre`, 3장 로컬 실행판의 `textarea.src-edit`에 붙습니다. 출력 블록(`.snip [data-lang=text]`, `.out` 등)은 건너뜁니다. 그림 풀이와 시험 대비 자료의 Python 예제도 편집하고 실행할 수 있습니다.
-- `build_site.py`는 1~20장에 `practice.py`의 첫 실습을 붙입니다. 주소 끝에 `#python-practice`를 붙이면 실습이 펼쳐집니다. 실행은 단추를 눌러 시작합니다. 정적 사이트는 jsDelivr에서 Pyodide를 받으므로 인터넷 연결이 필요합니다. 포털은 `app_tools/prepare.py`에서 검증한 파일을 사용합니다.
-- `self-study/`에서 `python -B robotics/course-index/test_index.py`와 `python -B site/test_practice.py`로 20개 장의 링크, 실습 코드와 예시 출력을 확인합니다.
+- `build_site.py`는 1~24장에 `practice.py`의 첫 실습을 붙입니다. 주소 끝에 `#python-practice`를 붙이면 실습이 펼쳐집니다. 실행은 단추를 눌러 시작합니다. 정적 사이트는 jsDelivr에서 Pyodide를 받으므로 인터넷 연결이 필요합니다. 포털은 `app_tools/prepare.py`에서 검증한 파일을 사용합니다.
+- `self-study/`에서 `python -B robotics/course-index/test_index.py`와 `python -B site/test_practice.py`로 24개 장의 링크, 실습 코드와 예시 출력을 확인합니다.
 
 ## 파일
 
@@ -89,18 +89,21 @@ node ../measure_land.js . <결과.json> --links="ch5>hbkb#m-ch5,->midterm5#q297"
 | --- | --- | --- |
 | 색인 | `index` (주 페이지 `index.html`) | `R/course-index` |
 | 장별 자습 | `ch1`, `ch2`, `day2`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8`, `ch9`, `ch10`, `depth`, `ch11`, `ch12`, `ch13`, `ch14`, `dwa`, `ch15`, `cone`, `ch16`, `ch17`, `ch18`, `ch19`, `ch20` | `R/<장>/page`. 14~20장의 본문은 `SP/roadmap/build.py`가 만듭니다. `ch1`과 `ch2`(2026-12-15 합류, Codex가 쓴 1장과 2장)는 `R/intro`의 `ch1.html`, `ch2.html`(빌드 없음, 보조 파일 `study.css`)입니다. `depth`(10.6절 깊이 모호성 그림 풀이)만 `SP/depth`(원본 그대로, 빌드 없음). `ch13`은 문서 한 벌이고, 머리의 import map과 보조 파일(`img/`, `data/`, `fig3d.js`)로 3차원 보기를 엽니다. `dwa`(14.5절 동적 창(DWA) 그림 풀이, 2026-12-10 합류)는 `SP/dwa`의 `build.py`가 만든 문서 한 벌 `dwa.html`이고, 3차원 보기 하나를 페이지 안의 모듈 스크립트와 머리의 import map으로 엽니다. `cone`(15.2절 마찰 원뿔 그림 풀이, 2026-12-23 합류)도 같은 꼴로 `SP/cone`의 `build.py`가 만든 `cone.html`입니다. 3차원 보기 둘 말고, 누르면 여는 부분이 둘 있습니다. 3절의 Rapier 비탈은 CDN에서, 4절의 MuJoCo 시험대는 사이트의 `lab/mujoco.js`와 `lab/mujoco.wasm`에서 읽습니다 |
+| 장별 자습 | `ch21`~`ch24`, `slamdeep` | `R/practice/build.py`로 교안의 차시별 본문을 만듭니다. |
 | 팀프로젝트 | `team` | `R/team/page` |
+| 참고 자료 | `parts` | `R/practice/build.py`로 로봇 구성을 정리합니다. |
 | 참고 자료 | `glossary`, `wiki`, `materials`, `hbkb` | `R/glossary`, `R/wiki`, `R/materials`, `SP/hbkb/page` (`glossary`는 Codex가 쓴 용어집 `R/glossary/glossary.html`, 빌드 없음, 2026-12-15 합류. `hbkb`는 문서 한 벌 `SP/hbkb/out/hbkb.html`. HB Robotics Knowledge Base를 용어 기준과 읽기 지도로 쓰는 페이지, 2026-12-10 합류) |
 | 수학 기초 | `detgrad`, `symbols`, `linalg`, `rank` | `SP/detgrad`, `SP/symbols`, `SP/rank` (셋 다 `mdpage.py`), `SP/linalg` (게시본 그대로) |
+| 연습 | `pyreview` | `R/practice/build.py`로 파이썬과 Git을 복습합니다. |
 | 연습 | `guide` (따로 있는 artifact), `trainer`, `notebooks`, `notebooks1`~`notebooks5`, `solutions` | `SP/guide`, `SP/trainer`, `SP/exercise/page` (`notebooks`는 노트북 47개를 셀과 출력 그대로 보이고 브라우저의 Pyodide로 돌리는 페이지 여섯, 2026-12-22 합류. 그림은 `notebooks2/nb-img/`), `SP/guide` (`solutions`는 사다리의 정답 풀이, 2026-12-22 합류. 사다리에서는 이름도 링크도 보이지 않습니다) |
 | 시험 대비 | `midterm`, `midterm1`~`midterm5`, `exercise`, `exercise1`~`exercise3` | `SP/midterm/out`, `SP/exercise/page/out` (둘 다 문서 한 벌) |
 | 함께 쓰는 것 | `labcopy` (강의 코드 실험실 사본, 2026-12-02 합류) | `SP/labcopy` (원본 그대로, 빌드 없음) |
 
-슬라이드 보기 마흔두 개(`decks/<id>/index.html`, 그 가운데 열여섯 개는 글만 옮긴 교안)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다.
+슬라이드 보기 71개(`decks/<id>/index.html`)는 `pages.json`에 없고 `SP/decks/decks_site.py`가 만듭니다. 교안에서 본문으로 가는 링크는 `R/course-index/gen_data.py`에서 정합니다.
 
 ## 한 판의 파일 수
 
-게시한 사이트의 한 판은 파일 511개와 256MB까지입니다(`SP/decks/decks_site.py`의 `LIMITS`, `test_decks.py`의 검사 7). 2026-12-22의 사이트는 주 페이지와 슬라이드 그림까지 494개, 126MB입니다. 노트북 여섯 페이지가 들어오면서 517개가 되어서, 페이지마다 하나이던 미리 보기 데이터를 이름의 끝 숫자만 다른 페이지끼리 한 파일로 묶었습니다(`preview.py`의 `data_path()`). 남은 자리는 17개입니다. 교안을 하나 더하면 글만 옮긴 교안도 파일이 하나 늘고, 새 게시 묶음은 `decks/preview-<묶음>.json`을 하나 더합니다. 더 줄일 곳은 `decks/preview-<묶음>.json` 11개, `ch13/widgets/` 10개, `notebooks2/nb-img/` 7개입니다.
+사이트의 한 판은 파일 511개와 256MB까지입니다(`SP/decks/decks_site.py`의 `LIMITS`, `test_decks.py`의 검사 7). 파일 수는 `site/out/`에서 셉니다. GitHub Pages용 공개판은 `build_pages.py`가 별도로 검사합니다. 페이지를 추가할 때는 `preview.py`의 `data_path()`와 `preview.js`의 `dataFile()`이 같은 JSON을 고르는지 확인합니다. 20~24장은 `preview-ch2.json`을 함께 씁니다. SLAM 심화와 로봇 구성, 파이썬 복습은 `preview-etc.json`을 함께 씁니다.
 
 ## 묶음 상자
 

@@ -432,7 +432,8 @@ def text_only_current(deck: dict, facts: dict) -> bool:
     source = read_file(deck["id"])
     if (sha256_of(source) if source else None) != old.get("read", {}).get("sha256"):
         return False
-    return old.get("sha256") == facts["sha256"] and old.get("render") == text_only_settings()
+    return (old.get("sha256") == facts["sha256"] and old.get("folder") == home_folder(deck)
+            and old.get("render") == text_only_settings())
 
 
 def text_only_record(deck: dict) -> dict:

@@ -1,0 +1,134 @@
+<title>21장 운용 설계: 임무를 끝까지 해내는 로봇</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Use the shared palette, including the high-contrast and dark themes. */
+body { margin:0; background:var(--snav-soft, #eef2f4); color:var(--snav-ink, #14202a); }
+.course-review {
+  max-width:50rem; margin:auto; padding:clamp(1rem, 4vw, 3rem) 1rem 4rem;
+  font:1.045rem/1.85 system-ui, sans-serif; word-break:keep-all; overflow-wrap:anywhere;
+}
+.course-review :is(h1, h2, p) { margin:0; }
+.course-review :is(h1, h2) { line-height:1.38; letter-spacing:-.025em; text-wrap:balance; }
+.course-review h1 { font-size:clamp(1.7rem, 4vw, 2.35rem); }
+.course-review h2 { font-size:clamp(1.28rem, 3vw, 1.7rem); }
+.course-review :is(header, h2) { scroll-margin-top:calc(var(--site-bar-h, 60px) + 1.4rem); }
+.course-review :is(a, h2 span, .topic, .check summary span, .exercise strong) { color:var(--snav-accent, #0f6b8c); }
+.course-review :is(.topic, .where, .guide) { font-size:.9rem; }
+.course-review .topic { font-weight:700; margin-bottom:.35rem; }
+.course-review :is(.where, .guide) { color:var(--snav-muted, #4b5a66); margin-top:.55rem; }
+.course-review nav { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap:1.35rem; margin-block:1.2rem; }
+.course-review nav div { display:flex; flex-direction:column; }
+.course-review nav p { flex:1; margin-bottom:.85rem; }
+.course-review ol { margin:0; padding:0; list-style:none; }
+.course-review nav a { display:flex; align-items:baseline; padding:.55rem .35rem; border-top:1px solid var(--snav-rule, #c9d3d9); text-decoration:none; line-height:1.55; font-weight:600; }
+.course-review nav a span { flex:0 0 3.65rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
+.course-review nav a:hover, .course-review summary:hover { text-decoration:underline; }
+.course-review :focus-visible { outline:3px solid var(--snav-accent, #0f6b8c); outline-offset:3px; }
+.course-review .lesson { margin-block:1.6rem; border:1px solid var(--snav-rule, #c9d3d9); border-radius:1rem; padding:clamp(1.05rem, 4vw, 2.6rem); background:var(--snav-bg, white); }
+.course-review h2 span { white-space:nowrap; margin-right:.28em; }
+.course-review .lesson > p:not(.where) { margin-top:1.1rem; }
+.course-review .lede { font-weight:650; }
+.course-review .lab-deck-ref { margin-left:.1rem; font-size:.86rem; white-space:nowrap; text-underline-offset:.22em; }
+.course-review .exercise { background:var(--snav-soft, #eef2f4); padding:.8rem 1rem; border-radius:.6rem; }
+.course-review .exercise strong { display:block; font-size:.9rem; }
+.course-review .check { margin-top:1.1rem; border-top:1px solid var(--snav-rule, #c9d3d9); }
+.course-review .check summary { padding:.9rem 0 .4rem; cursor:pointer; font-weight:600; }
+.course-review .check summary span { font-size:.88rem; margin-right:.4rem; }
+.course-review .check p { border-left:.2rem solid var(--snav-accent, #0f6b8c); margin-top:.45rem; padding-left:1rem; }
+.course-review mjx-container { max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; padding-block:.2em; }
+.course-review footer { text-align:center; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<main class="course-review">
+  <header id="overview">
+    <p class="topic">장별 자습 · 5개 단원</p>
+    <h1>21장 운용 설계: 임무를 끝까지 해내는 로봇</h1>
+    <nav aria-label="단원 바로 가기">
+<div><p>선반에서 소포를 받아 책상까지 배달하고 충전대로 돌아오는 임무(mission)를 설계합니다. 문이 막히거나 소포를 놓친 날에도 배달 기록을 보고 성공과 실패를 가려 봅니다.</p><ol><li><a href="#s1"><span>1차시</span>배달의 성공 조건과 일의 순서</a></li><li><a href="#s2"><span>2차시</span>전이표에서 막힌 길 찾기</a></li><li><a href="#s3"><span>3차시</span>멈췄던 동작을 어디서 이어 갈까</a></li><li><a href="#s4"><span>4차시</span>적재 센서와 복구 사다리</a></li><li><a href="#s5"><span>5차시</span>완료한 판과 성공한 판 구별하기</a></li></ol></div>
+    </nav>
+    <p class="guide">교안 쪽 번호를 누르면 해당 슬라이드가 열립니다. 확인 질문을 눌러 풀이를 펼쳐 보세요.</p>
+  </header>
+<section class="lesson">
+<h2 id="s1" data-short="1차시 배달의 성공 조건과 일의 순서"><span>1차시</span> 배달의 성공 조건과 일의 순서</h2>
+<p class="where">현장으로 1일차 · 3~16쪽</p>
+<p class="lede">소포를 건네고 61초 만에 충전대로 돌아왔습니다. 도중에 한 번 부딪혔다면 성공일까요?</p>
+<p>출발 전에는 전제 조건(precondition)을 봅니다. 배터리가 40% 이상이고 라이다(lidar)가 읽은 점도 10개 이상이어야 합니다. 성공하려면 소포를 건네고 충전대에서 0.25m 안으로 돌아와야 합니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="6">교안 6쪽</span></p>
+<p>판정할 때는 실패 조건부터 봅니다. 충돌 기록이 있으면 두 성공 조건을 채워도 실패입니다. 반대로 실패 조건에 걸리지 않고 충전대 복귀만 남았다면 아직 진행 중입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="8">교안 8쪽</span></p>
+<p>임무를 나눌 때는 각 과업(task)이 언제 끝나는지 적습니다. 선반으로 가는 과업에는 주행 동작(action)을 배정합니다. 선반에서 0.25m 안에 들면 소포 싣기를 시작할 수 있습니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="10">교안 10쪽</span></p>
+<p>과업마다 먼저 끝내야 할 일을 선으로 연결하면 의존 그래프(dependency graph)가 됩니다. 소포를 실으면 책상으로 가면서 받는 사람에게 알릴 수 있습니다. 건네기는 두 과업이 다 끝날 때까지 기다립니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="11">교안 11쪽</span></p>
+<p>시작할 수 있는 과업끼리 묶어 위상 정렬(topological sort)을 하면 여섯 단계가 나옵니다. 귀환해야 선반에 갈 수 있다는 조건을 넣으면 서로를 기다리는 순환이 생깁니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="12">교안 12쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>다른 전제는 모두 충족합니다. 출발 기준을 40%에서 60%로 높이면 35%, 45%, 60% 중 어느 경우에 판정이 바뀌는지 표시합니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 소포를 실은 뒤 엘리베이터를 불러야 책상으로 갈 수 있다면 전체 과업은 몇 단계로 나뉠까요?</summary>
+<p>일곱 단계입니다. 네 번째에 알림과 호출을 함께 합니다. 책상으로 가기부터 한 단계씩 밀립니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s2" data-short="2차시 전이표에서 막힌 길 찾기"><span>2차시</span> 전이표에서 막힌 길 찾기</h2>
+<p class="where">현장으로 1일차 · 17~28쪽</p>
+<p class="lede">책상에 사람이 없으면 언제까지 기다려야 할까요? 로봇이 갇힐 곳을 표에서 찾아봅니다.</p>
+<p>상태 기계(state machine)에서 책상으로 가는 동안 로봇은 한 상태(state)에 머뭅니다. 도착했다는 소식은 이벤트(event)입니다. 도착하면 건네기로 넘어간다는 규칙이 전이(transition)입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="18">교안 18쪽</span></p>
+<p>멈춰 있어도 다시 움직이는 조건은 다릅니다. 도움을 기다릴 때는 문제가 풀리거나 시간이 다 되면 다음 상태로 갑니다. 비상 정지(emergency stop)는 사람이 재개할 때까지 유지합니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="20">교안 20쪽</span></p>
+<p>전이표(transition table)의 전역 줄은 끝 상태를 제외한 모든 상태에 우선합니다. 센서가 고장 나면 안전 정지로 그 판을 끝냅니다. 도착은 현재 상태에 따라 책상에서는 건네기, 귀환 중에는 완료로 이어집니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="22">교안 22쪽</span></p>
+<p>너비 우선 탐색(breadth-first search)으로 시작점에서 닿는 상태를 표시합니다. 각 상태에서 끝까지 갈 길을 찾을 때는 전역 줄을 뺍니다. 고장이 나야만 빠져나올 수 있는 곳도 찾기 위해서입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="24">교안 24쪽</span></p>
+<p>초안에서 만남 장소에는 들어올 길이 없고 충전 상태에는 나갈 길이 없습니다. 건네기에는 받았을 때 나갈 길이 있어도 상대가 오지 않으면 갇힙니다. 시간 초과 칸도 따로 검사하는 이유입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="25">교안 25쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>책상으로 가는 상태에서 만남 장소로 가는 화살표를 그립니다. 세 문제 중 무엇이 사라지는지 확인해 봅니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 건네기에서 시간 초과로 귀환하는 칸만 남겨도 검사에 통과할 수 있을까요?</summary>
+<p>그렇습니다. 끝으로 갈 길과 시간 초과 칸이 있습니다. 수령 소식에 반응하는지는 검사하지 않습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s3" data-short="3차시 멈췄던 동작을 어디서 이어 갈까"><span>3차시</span> 멈췄던 동작을 어디서 이어 갈까</h2>
+<p class="where">현장으로 1일차 · 29~40쪽</p>
+<p class="lede">소포를 놓쳐 도움을 기다리던 중 비상 정지가 걸렸습니다. 재개한 뒤에도 도움을 기다릴까요?</p>
+<p>이전 상태를 기억할 자리는 한 칸입니다. 이 예제는 도움을 기다리기 직전에 책상으로 가던 상태를 저장합니다. 도움 기다림과 비상 정지는 모두 하던 일에 끼어드는 상태라서 둘 사이를 옮길 때는 기억을 덮어쓰지 않습니다. 재개하면 책상으로 갑니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="30">교안 30쪽</span></p>
+<p>이벤트 14개를 넣은 예에서 기록은 13줄입니다. 비상 정지 중에 또 누른 버튼은 무시했다고 적습니다. 완료 뒤의 출발 요청은 끝 상태를 확인하자마자 처리를 마쳐 기록조차 없습니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="31">교안 31쪽</span></p>
+<p>주행을 제너레이터(generator)로 만들면 한 걸음마다 남은 거리를 피드백(feedback)으로 보내고 버튼을 확인할 틈을 줍니다. 0.15m를 향해 0.05m씩 가면 두 번째 피드백은 0.05m입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="33">교안 33쪽</span></p>
+<p>세 번째 걸음 전에 취소한 모의 로봇의 위치는 0.10m입니다. 제너레이터를 닫으면 주행 동작 안의 finally가 바퀴 속도 명령을 0으로 바꿉니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="34">교안 34쪽</span></p>
+<p>행동 트리(behavior tree)는 매 틱(tick)마다 뿌리에서 조건을 다시 봅니다. 길이 열린 7번째 틱에는 도움 요청 대신 주행을 택합니다. 앞선 두 걸음을 이어 세어 10번째 틱에 여섯 걸음을 채웁니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="36">교안 36쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>1부터 10까지 적고 주행한 틱에 동그라미를 칩니다. 도움을 처음 요청한 틱도 찾아봅니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 남은 거리가 0m라는 피드백을 받으면 이미 도착 결과까지 받은 셈일까요?</summary>
+<p>아닙니다. 마지막 피드백을 보낸 자리에서 멈춥니다. 다음에 실행을 이어야 첫 구간의 도착 결과가 나옵니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s4" data-short="4차시 적재 센서와 복구 사다리"><span>4차시</span> 적재 센서와 복구 사다리</h2>
+<p class="where">현장으로 1일차 · 41~52쪽</p>
+<p class="lede">적재 센서가 0N을 가리킵니다. 누군가 소포를 받은 걸까요, 가는 길에 소포를 떨어뜨린 걸까요?</p>
+<p>건네는 중에 짐이 가벼워지면 수령 신호로 봅니다. 책상으로 가는 중에는 3N 미만인 값이 세 주기 연속 나오면 소포를 놓쳤다고 보고 도움을 기다립니다. 중간에 정상값을 읽으면 다시 셉니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="42">교안 42쪽</span></p>
+<p>길이 막히면 현재 상태에 맞는 복구 사다리(recovery ladder)를 따릅니다. 책상으로 갈 때는 두 번 재시도한 뒤 만남 장소로 목적지를 바꿉니다. 귀환할 때는 두 번 재시도한 뒤 바로 도움을 요청합니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="43">교안 43쪽</span></p>
+<p>지수 백오프(exponential backoff)는 기본 대기 시간을 두 배씩 늘립니다. 재시도가 겹칠 가능성을 줄이려고 기본값에 0.8에서 1.2 사이의 수를 곱합니다. 첫 대기는 1.6초에서 2.4초, 둘째는 3.2초에서 4.8초 사이입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="44">교안 44쪽</span></p>
+<p>0.1초마다 버튼부터 처리한 뒤 센서와 배터리, 소포를 확인합니다. 그 뒤에 동작을 한 걸음 진행합니다. 비상 정지로 바뀌었다면 이전 주행은 이미 취소된 뒤입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="45">교안 45쪽</span></p>
+<p>교안의 정상 배달 기록은 56.9초에 22.4m입니다. 시간과 거리에 따른 소모량은 \(56.9 \times 0.1 + 22.4 \times 1 = 28.09\)퍼센트포인트입니다. 100%로 출발해 약 71.9%가 남았습니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="49">교안 49쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>0N 두 번, 4.9N 한 번, 다시 0N 세 번을 읽습니다. 매번 3N 미만이 연속으로 나온 횟수를 적습니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 책상으로 가다가 이 값들을 읽으면 언제 도움을 기다릴까요?</summary>
+<p>여섯 번째 주기입니다. 세 번째에 4.9N을 읽어 앞의 두 번은 세지 않습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s5" data-short="5차시 완료한 판과 성공한 판 구별하기"><span>5차시</span> 완료한 판과 성공한 판 구별하기</h2>
+<p class="where">현장으로 1일차 · 53~64쪽</p>
+<p class="lede">충전대로 돌아와 완료한 판은 22판인데 배달 성공은 13판입니다. 왜 다를까요?</p>
+<p>고장 주입(fault injection) 실험에서는 수레가 언제 길을 막았는지 봅니다. 갈 때 계속 막힌 판은 만남 장소에서 소포를 건네 성공했습니다. 올 때 막히고 도와줄 사람도 없던 판은 안전 정지로 끝났습니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="54">교안 54쪽</span></p>
+<p>배터리 45%로 출발한 예는 출발 기준 40%를 넘겼지만 38초에 배터리 부족을 감지했습니다. 소포를 그대로 싣고 돌아와 귀환은 완료했어도 배달은 실패했습니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="55">교안 55쪽</span></p>
+<p>교안의 30판 중 5판은 출발하지 않았습니다. 출발한 25판의 끝 상태는 완료 22판과 안전 정지 3판입니다. 임무 판정은 성공 13판과 실패 12판입니다. 출발한 판의 성공률은 52%, 전체 30판 중 성공한 비율은 약 43.3%입니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="57">교안 57쪽</span></p>
+<p>배터리 부족을 실패 원인으로 꼽은 판은 2판입니다. 나머지 10판은 받을 사람이나 도와줄 사람이 없었거나 라이다가 끊긴 경우입니다. 실패 원인과 출발 당시의 배터리 잔량은 구별해야 합니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="58">교안 58쪽</span></p>
+<p>배터리 45%로 출발한 4판은 모두 실패했습니다. 정상 배달에 쓴 28.1퍼센트포인트에 귀환 기준 25%를 더하면 53.1%입니다. 교안은 길이 막힐 때를 고려해 출발 기준으로 60%를 제안합니다. <span class="lab-deck-ref" data-deck="field1" data-deck-page="59">교안 59쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>55%와 60%로 출발해 정상 배달과 같은 양을 쓴다고 가정합니다. 각각의 잔량을 구해 25%와 비교합니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 도움 요청 3번과 소포를 놓친 4번을 합쳐 판당 0.28번으로 센 기준은 무엇일까요?</summary>
+<p>사람을 부른 횟수 7번을 출발한 25판으로 나눴습니다. 한 판에 여러 번 부를 수 있으므로 판당 횟수와 비율을 구별합니다.</p>
+</details>
+</section>
+  <footer><a href="#overview">단원 목록으로</a></footer>
+</main>

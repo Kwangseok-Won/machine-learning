@@ -6,7 +6,7 @@ import { chromium } from "playwright"
 const { base_url: home } = JSON.parse(
   readFileSync(new URL("../../site/public.json", import.meta.url), "utf8")
 )
-const chapters = Array.from({ length: 20 }, (_, i) => ({
+const chapters = Array.from({ length: 24 }, (_, i) => ({
   number: i + 1,
   key: i === 2 ? "day2" : "ch" + (i + 1),
 }))
@@ -71,7 +71,10 @@ try {
     await Promise.all(chapters.slice(i, i + 2).map(checkChapter))
   }
   assert.deepEqual(failures, [], "Failed chapters: " + failures.join(", "))
-  console.log("All 20 index links and Pyodide outputs passed on", home)
+  console.log(
+    `All ${chapters.length} index links and Pyodide outputs passed on`,
+    home
+  )
 } finally {
   await browser.close()
 }

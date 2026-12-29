@@ -38,7 +38,7 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(
             (COURSE / "editor.js").read_bytes(), (pages.OUT / "editor.js").read_bytes()
         )
-        for n in range(1, 21):
+        for n in range(1, 25):
             key = "day2" if n == 3 else f"ch{n}"
             path = COURSE / key / "index.html"
             self.assertIn('id="python-practice"', path.read_text(encoding="utf-8"))

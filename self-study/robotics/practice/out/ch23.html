@@ -1,0 +1,134 @@
+<title>23장 종합 프로젝트: 책상 정리 로봇 팔</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Use the shared palette, including the high-contrast and dark themes. */
+body { margin:0; background:var(--snav-soft, #eef2f4); color:var(--snav-ink, #14202a); }
+.course-review {
+  max-width:50rem; margin:auto; padding:clamp(1rem, 4vw, 3rem) 1rem 4rem;
+  font:1.045rem/1.85 system-ui, sans-serif; word-break:keep-all; overflow-wrap:anywhere;
+}
+.course-review :is(h1, h2, p) { margin:0; }
+.course-review :is(h1, h2) { line-height:1.38; letter-spacing:-.025em; text-wrap:balance; }
+.course-review h1 { font-size:clamp(1.7rem, 4vw, 2.35rem); }
+.course-review h2 { font-size:clamp(1.28rem, 3vw, 1.7rem); }
+.course-review :is(header, h2) { scroll-margin-top:calc(var(--site-bar-h, 60px) + 1.4rem); }
+.course-review :is(a, h2 span, .topic, .check summary span, .exercise strong) { color:var(--snav-accent, #0f6b8c); }
+.course-review :is(.topic, .where, .guide) { font-size:.9rem; }
+.course-review .topic { font-weight:700; margin-bottom:.35rem; }
+.course-review :is(.where, .guide) { color:var(--snav-muted, #4b5a66); margin-top:.55rem; }
+.course-review nav { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap:1.35rem; margin-block:1.2rem; }
+.course-review nav div { display:flex; flex-direction:column; }
+.course-review nav p { flex:1; margin-bottom:.85rem; }
+.course-review ol { margin:0; padding:0; list-style:none; }
+.course-review nav a { display:flex; align-items:baseline; padding:.55rem .35rem; border-top:1px solid var(--snav-rule, #c9d3d9); text-decoration:none; line-height:1.55; font-weight:600; }
+.course-review nav a span { flex:0 0 3.65rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
+.course-review nav a:hover, .course-review summary:hover { text-decoration:underline; }
+.course-review :focus-visible { outline:3px solid var(--snav-accent, #0f6b8c); outline-offset:3px; }
+.course-review .lesson { margin-block:1.6rem; border:1px solid var(--snav-rule, #c9d3d9); border-radius:1rem; padding:clamp(1.05rem, 4vw, 2.6rem); background:var(--snav-bg, white); }
+.course-review h2 span { white-space:nowrap; margin-right:.28em; }
+.course-review .lesson > p:not(.where) { margin-top:1.1rem; }
+.course-review .lede { font-weight:650; }
+.course-review .lab-deck-ref { margin-left:.1rem; font-size:.86rem; white-space:nowrap; text-underline-offset:.22em; }
+.course-review .exercise { background:var(--snav-soft, #eef2f4); padding:.8rem 1rem; border-radius:.6rem; }
+.course-review .exercise strong { display:block; font-size:.9rem; }
+.course-review .check { margin-top:1.1rem; border-top:1px solid var(--snav-rule, #c9d3d9); }
+.course-review .check summary { padding:.9rem 0 .4rem; cursor:pointer; font-weight:600; }
+.course-review .check summary span { font-size:.88rem; margin-right:.4rem; }
+.course-review .check p { border-left:.2rem solid var(--snav-accent, #0f6b8c); margin-top:.45rem; padding-left:1rem; }
+.course-review mjx-container { max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; padding-block:.2em; }
+.course-review footer { text-align:center; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<main class="course-review">
+  <header id="overview">
+    <p class="topic">장별 자습 · 5개 단원</p>
+    <h1>23장 종합 프로젝트: 책상 정리 로봇 팔</h1>
+    <nav aria-label="단원 바로 가기">
+<div><p>책상 정리 로봇 팔이 블록 하나를 옮기고 다음 물건을 고르는 과정을 따라갑니다. 사진과 동작 기록을 함께 읽으며 다시 보면 풀리는 문제와 카메라를 보정해야 풀리는 문제를 구별합니다.</p><ol><li><a href="#s11"><span>11차시</span>블록 하나를 옮긴 뒤 다시 보는 이유</a></li><li><a href="#s12"><span>12차시</span>사진에서 붙어 보이는 두 블록 나누기</a></li><li><a href="#s13"><span>13차시</span>블록을 기울이지 않고 연필꽂이 돌아가기</a></li><li><a href="#s14"><span>14차시</span>멈춘 시각과 정리 성공률 읽기</a></li><li><a href="#s15"><span>15차시</span>카메라가 밀린 거리와 보정할 값</a></li></ol></div>
+    </nav>
+    <p class="guide">교안 쪽 번호를 누르면 해당 슬라이드가 열립니다. 확인 질문을 눌러 풀이를 펼쳐 보세요.</p>
+  </header>
+<section class="lesson">
+<h2 id="s11" data-short="11차시 블록 하나를 옮긴 뒤 다시 보는 이유"><span>11차시</span> 블록 하나를 옮긴 뒤 다시 보는 이유</h2>
+<p class="where">현장으로 3일차 · 3~16쪽</p>
+<p class="lede">빨강과 초록을 모두 제 상자에 넣다가 파란 블록을 밀었습니다. 책상을 잘 정리했다고 할 수 있을까요?</p>
+<p>요구사항(requirements)에 따라 두 가지를 따로 확인합니다. 빨강과 초록은 어느 상자에 들어갔는지 봅니다. 정리 대상에서 빠진 파랑은 처음 자리에 그대로 있는지 살핍니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="6">교안 6쪽</span></p>
+<p>팔을 뒤로 돌려 책상을 찍고 물건 목록에서 대상 하나와 빈칸 하나를 고릅니다. 내려놓고 대기 자세로 돌아와 새 사진에서 상자 안의 개수를 셉니다. 행동의 결과를 다음 판단에 쓰는 닫힌 고리(closed loop)입니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="7">교안 7쪽</span></p>
+<p>빈손으로 돌아오면 집기를 시도한 자리를 적고 다시 봅니다. 같은 자리에서 두 번 실패하면 그 물건을 건너뛰고 까닭을 남깁니다. 사진이 이상하면 다른 물건의 위치도 믿기 어려우므로 작업을 멈춥니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="9">교안 9쪽</span></p>
+<p>빨강 상자 중심의 x좌표는 21.5cm입니다. 두 칸은 중심에서 양쪽으로 4.5cm씩 떨어져 있으므로 목표의 x좌표는 17cm와 26cm입니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="11">교안 11쪽</span></p>
+<p>팔 관절에는 값 6개, 손가락에는 2개를 씁니다. 블록 하나에는 위치 3개와 회전을 나타내는 쿼터니언(quaternion) 성분 4개가 필요합니다. 블록이 5개면 MuJoCo의 qpos에는 값이 \(6+2+5\times7=43\)개 들어갑니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="13">교안 13쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>중심의 x좌표가 42.5cm인 초록 상자도 같은 간격으로 나눠 두 칸의 x좌표를 구해 봅니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 블록을 5개에서 8개로 늘리면 qpos의 길이는 얼마입니까?</summary>
+<p>팔과 손가락은 그대로입니다. 블록 3개에 값이 21개 더 필요하므로 모두 64개입니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s12" data-short="12차시 사진에서 붙어 보이는 두 블록 나누기"><span>12차시</span> 사진에서 붙어 보이는 두 블록 나누기</h2>
+<p class="where">현장으로 3일차 · 17~29쪽</p>
+<p class="lede">빨간 블록 둘이 사진에서 한 덩어리로 보입니다. 색이 같은데도 두 물건을 구별할 방법이 있을까요?</p>
+<p>빨간 픽셀마다 깊이를 읽고 역투영(backprojection)으로 3차원 점을 구합니다. 위에서 본 5mm 격자에 찍고 이어진 칸끼리 묶으면 사진에서 붙어 보이던 두 물건이 나뉠 수 있습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="18">교안 18쪽</span></p>
+<p>덩어리마다 윗면 가까이 있는 점을 모읍니다. 주성분 분석(principal component analysis)으로 긴 축을 찾으면 긴 블록이 돌아간 방향을 알 수 있습니다. 축을 따라 양 끝 사이의 거리도 잽니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="19">교안 19쪽</span></p>
+<p>교안의 씨앗 18 배치에서 색마다 가장 큰 덩어리만 고르면 3개입니다. 사진의 덩어리를 모두 세면 빨강 1개, 초록 2개, 파랑 1개로 총 4개입니다. 격자에서는 빨강이 1243점과 1340점으로 갈라져 실제 개수인 5개를 찾습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="21">교안 21쪽</span></p>
+<p>정리할 색인지, 상자에 빈칸이 있는지 먼저 봅니다. 손가락 자리까지 확인한 뒤 역기구학(inverse kinematics)으로 팔이 닿는지 계산합니다. 통과한 후보끼리 받침까지의 거리를 비교합니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="23">교안 23쪽</span></p>
+<p>교안에서 빨강 A를 옮긴 뒤에는 초록 B가 빨강 C보다 가까워도 C를 고릅니다. C가 B를 집을 손가락 자리를 막고 있기 때문입니다. C를 치우고 다시 보면 B도 집을 수 있습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="26">교안 26쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>25쪽에서 초록 B를 집을 손가락 자리를 그려 보고 빨강 C를 지우기 전후를 비교합니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 처음부터 초록만 치우라고 하면 B와 E 중 무엇을 고릅니까?</summary>
+<p>둘 다 건너뜁니다. B를 막는 빨강 C는 지시 범위 밖이라 치울 수 없고, E는 팔이 닿지 않습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s13" data-short="13차시 블록을 기울이지 않고 연필꽂이 돌아가기"><span>13차시</span> 블록을 기울이지 않고 연필꽂이 돌아가기</h2>
+<p class="where">현장으로 3일차 · 30~42쪽</p>
+<p class="lede">집게로 블록을 든 채 연필꽂이를 돌아가려면 어떤 자세를 골라야 할까요?</p>
+<p>예제 팔은 손목 1을 0도로 고정하고 어깨, 팔꿈치, 손목 2의 각도 합을 180도로 맞추면 손가락이 아래를 봅니다. 어깨가 30도이고 팔꿈치가 90도면 손목 2는 \(180-30-90=60\)도입니다. 손목 3도 허리와 집게의 요(yaw)로 정하므로 네 값만 고르면 됩니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="31">교안 31쪽</span></p>
+<p>충돌 검사(collision checking)에서는 네 값을 관절 각도 여섯 개로 바꿉니다. 손에 든 블록도 검사합니다. 장애물 쪽에 2cm의 여유를 두므로 닿기 전에도 후보에서 빠질 수 있습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="33">교안 33쪽</span></p>
+<p>관절 공간(joint space)에서 시작과 끝을 곧게 이어도 손끝은 곡선을 그릴 수 있습니다. 막히면 RRT(Rapidly-exploring Random Tree)로 자세를 무작위로 뽑아 충돌 검사를 통과하는 쪽으로 가지를 뻗습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="34">교안 34쪽</span></p>
+<p>교안에서 손끝을 직선으로 옮기자 연필꽂이에 닿은 제어 주기(control cycle)가 226번이었고 블록을 놓쳤습니다. 계획한 길에서는 접촉한 주기가 없었습니다. 블록의 최종 x좌표는 17.2cm로 빨강 상자 첫 칸의 x좌표와 2mm 차이입니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="36">교안 36쪽</span></p>
+<p>팔이 명령을 마치면 새 사진을 찍습니다. 옮기기 전보다 상자 안의 블록이 늘었는지 확인해야 결과를 알 수 있습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="38">교안 38쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>팔꿈치는 90도에 두고 어깨를 40도로 바꾸면 손목 2의 각도가 얼마인지 구해 봅니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 빈손으로 접근한 경로를 블록을 들고 그대로 되짚어도 될까요?</summary>
+<p>다시 검사해야 합니다. 손가락 밖으로 튀어나온 블록이 장애물에 닿을 수 있습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s14" data-short="14차시 멈춘 시각과 정리 성공률 읽기"><span>14차시</span> 멈춘 시각과 정리 성공률 읽기</h2>
+<p class="where">현장으로 3일차 · 43~53쪽</p>
+<p class="lede">시간 한도가 30초인데 기록에는 38초에 멈췄다고 나옵니다. 로봇은 언제 시계를 확인했을까요?</p>
+<p>교안에서 첫 물건을 옮긴 뒤 빨간 블록을 8cm 밉니다. 처음 사진만 쓰면 빈자리를 집고, 매번 다시 보면 새 자리에서 집습니다. 두 판의 시뮬레이션 시간 차이는 \(78.3-67.2=11.1\)초입니다. 빨리 끝난 판에서는 초록 블록도 한 칸에 쌓였습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="45">교안 45쪽</span></p>
+<p>세 번째 사진부터 깊이 값이 유효하지 않은 판과 시간 한도를 넘긴 판 모두 38초에 대기 자세에서 멈췄습니다. 두 경우를 가리려면 감시견(watchdog)이 시각 옆에 남긴 사유를 읽어야 합니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="46">교안 46쪽</span></p>
+<p>정리 고리는 물건 사이에서만 시간을 확인합니다. 첫 물건을 확인한 19.3초에는 여유가 있었고, 다음 물건을 옮기고 돌아오니 한도를 8초 넘겼습니다. 이 검사는 동작 중에 필요한 즉시 정지를 보장하지 않습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="47">교안 47쪽</span></p>
+<p>채점할 때는 사진으로 알아낸 개수와 시뮬레이터가 아는 실제 위치를 구별합니다. 한 판에 빨강과 초록은 모두 4개입니다. 파랑이 5mm 넘게 움직인 판은 따로 셉니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="49">교안 49쪽</span></p>
+<p>교안에서 마찰과 카메라 위치 등을 바꿔 현실을 흉내 낸 20판을 봅니다. 블록 80개 중 56개를 정리해 성공률은 70%입니다. 4개를 모두 정리한 판은 20판 중 5판이므로 판 기준으로는 25%입니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="50">교안 50쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>50쪽에서 판마다 정리한 수의 합과 4가 나온 횟수를 구해 각각 어떤 수로 나눌지 적습니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 실패 기록이 56건이면 끝내 정리하지 못한 블록도 56개입니까?</summary>
+<p>정리하지 못한 블록은 24개입니다. 같은 블록을 여러 번 놓칠 수도 있고 다시 집어 성공할 수도 있습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s15" data-short="15차시 카메라가 밀린 거리와 보정할 값"><span>15차시</span> 카메라가 밀린 거리와 보정할 값</h2>
+<p class="where">현장으로 3일차 · 54~65쪽</p>
+<p class="lede">사진을 다시 찍어도 집게가 같은 쪽으로 빗나갑니다. 물건 좌표를 어느 방향으로 얼마나 고쳐야 할까요?</p>
+<p>교안에서 조건별로 10판씩 비교했습니다. 마찰, 무게, 조명, 깊이 잡음을 따로 바꾸자 각각 40개를 다 정리했습니다. 카메라 받침만 옮기자 33개에 그쳤습니다. 이 배치에서는 카메라부터 점검합니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="55">교안 55쪽</span></p>
+<p>받침이 두 축으로 2cm와 1.5cm 움직인 거리는 \(\sqrt{2^2+1.5^2}=2.5\)cm입니다. 폭 4cm인 블록에 집게를 8cm 벌리면 한쪽 여유는 2cm입니다. 오차의 폭 방향 성분이 이를 넘으면 손가락이 블록 위를 누를 수 있습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="56">교안 56쪽</span></p>
+<p>노란 블록의 중심을 재고 측정값에서 기준값을 빼 치우침(bias)을 구합니다. 교안의 모의 실험에서 x축 치우침은 −17.4mm입니다. 이를 빼려면 x좌표에 17.4mm를 더합니다. 세 축을 보정하자 20판에서 80개를 모두 정리했습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="57">교안 57쪽</span></p>
+<p>실물로 옮길 때는 관절 명령도 살핍니다. 대기 자세의 허리 각도 180도는 교안에 나온 myCobot 280의 첫 관절 상한보다 12도 큽니다. 카메라 위치와 대기 자세를 함께 다시 정해야 합니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="59">교안 59쪽</span></p>
+<p>모든 점에서 같은 값을 빼면 일정한 밀림을 줄일 수 있습니다. 카메라가 돌아가면 위치마다 오차의 방향과 크기가 달라질 수 있습니다. <span class="lab-deck-ref" data-deck="field3" data-deck-page="62">교안 62쪽</span></p>
+<p class="exercise"><strong>직접 해 보기</strong>기준 x좌표가 400mm인데 382.6mm로 측정했다고 가정합니다. 치우침을 구해 측정값에서 빼 봅니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 노란 블록 한 곳에서 오차가 사라지면 2도 돌아간 카메라도 보정됐다고 볼 수 있습니까?</summary>
+<p>한 곳만으로는 알 수 없습니다. 책상 여러 자리에서 보정 뒤 남은 오차를 비교합니다.</p>
+</details>
+</section>
+  <footer><a href="#overview">단원 목록으로</a></footer>
+</main>

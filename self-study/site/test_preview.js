@@ -119,7 +119,8 @@ same(P.pictureBox(0, 0, 10, 10, 1280, 800, 0), null, 'pictureBox: a picture not 
 // test_site.py expects the same names from preview.data_path: the two sides must agree.
 for (const [folder, file] of [['', 'preview.json'], ['ch9', 'preview-ch.json'], ['ch13', 'preview-ch1.json'], ['day2', 'preview-day.json'],
   ['midterm', 'preview-midterm.json'], ['midterm5', 'preview-midterm.json'], ['hbkb', 'preview-hbkb.json'],
-  ['wiki', 'preview-etc.json'], ['dwa', 'preview-etc.json']]) {
+  ['ch24', 'preview-ch2.json'], ['parts', 'preview-etc.json'], ['pyreview', 'preview-etc.json'],
+  ['slamdeep', 'preview-etc.json'], ['wiki', 'preview-etc.json'], ['dwa', 'preview-etc.json']]) {
   same(P.dataFile(folder), file, `dataFile ${folder || '(the main page)'}`);
 }
 
