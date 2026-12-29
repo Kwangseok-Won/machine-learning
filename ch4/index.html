@@ -993,7 +993,7 @@ for _ in range(6):
 <div class="math">\[I\ddot\theta = -mg\ell\sin\theta,\qquad I = m\left(\ell^2 + \tfrac{2}{5}r^2\right)\]</div>
 <p>입니다. \(I\)의 둘째 항은 공 자체의 크기 때문에 생기는 관성입니다(평행축 정리, parallel axis theorem). 각도가 작으면 \(\sin\theta \approx \theta\)라서 단진동이 되고 주기는</p>
 <div class="math">\[T_0 = 2\pi\sqrt{\frac{I}{mg\ell}} = 2\pi\sqrt{\frac{0.25 + 0.001}{9.81 \times 0.5}} \approx 1.421\text{초}\]</div>
-<p>입니다. 질량 \(m\)은 위아래에서 약분되어 주기에 영향을 주지 않습니다. 90도처럼 크게 흔들면 \(\sin\theta \approx \theta\)가 맞지 않아 주기가 길어집니다. 90도에서 놓은 진자의 주기는 작은 각도 주기의 약 1.18배라서 \(1.421 \times 1.18 \approx 1.678\)초이고, 맨 아래를 처음 지나는 시각은 그 1/4인 약 0.419초입니다. 실제로 MuJoCo에서 잰 값은 0.420초입니다. 출력에서 "0.4초를 조금 넘겨 0도를 지난다"는 원고 설명의 근거가 이것입니다. 마찰이 없어서 0.8초에 반대편 −89.2°까지 거의 처음 높이만큼 올라갑니다(에너지 보존).</p>
+<p>입니다. 질량 \(m\)은 위아래에서 약분되어 주기에 영향을 주지 않습니다. 90도처럼 크게 흔들면 \(\sin\theta \approx \theta\)가 맞지 않아 주기가 길어집니다. 90도에서 놓은 진자의 주기는 작은 각도 주기의 약 1.18034배입니다. 중간 자릿수를 남겨 계산하면 \(1.42134 \times 1.18034 \approx 1.678\)초이고, 맨 아래를 처음 지나는 시각은 그 1/4인 약 0.419초입니다. 실제로 MuJoCo에서 잰 값은 0.420초입니다. 출력에서 "0.4초를 조금 넘겨 0도를 지난다"는 원고 설명의 근거가 이것입니다. 마찰이 없어서 0.8초에 반대편 −89.2°까지 거의 처음 높이만큼 올라갑니다(에너지 보존).</p>
 <p><code>v05_pendulum_numbers.py</code>는 슬라이드 8 그림의 숫자를 직접 출력합니다.</p>
 <div class="code" id="code-v05_pendulum_numbers.py" data-file="04-mujoco-basics/v05_pendulum_numbers.py"></div>
 <p>90도에서 공이 \(-x\)쪽으로 가는 이유: y축으로 +90° 돌리는 회전 \(R_y(90^\circ)\)를 공의 자리 \((0, 0, -0.5)\)에 곱하면 \((-0.5, 0, 0)\)이 되고, 회전 중심 \((0, 0, 1)\)을 더하면 \((-0.5, 0, 1)\)입니다. 2장의 \(R_y\) 그대로입니다.</p>
@@ -1574,7 +1574,7 @@ data.site("knob").xpos       # [1.631 0.307 1.]</code></pre></div>
 <figure class="fig"><img src="img/impact.png" alt="떨어진 상자의 중심 높이(위)와 바닥이 받는 수직 힘의 합(아래). 점선은 상자 무게입니다." width="1400" height="800" loading="lazy"><figcaption><code>impact.png</code> 떨어진 상자의 중심 높이(위)와 바닥이 받는 수직 힘의 합(아래). 점선은 상자 무게입니다.</figcaption></figure>
 <div class="tbl"><table><thead><tr><th>코드</th><th>뜻</th></tr></thead><tbody><tr><td><code>data.ncon</code></td><td>지금 닿아 있는 점의 수</td></tr><tr><td><code>c.geom1</code>, <code>c.geom2</code></td><td>닿은 두 모양의 번호(<code>model.geom(번호).name</code>이나 <code>mj_id2name</code>으로 이름)</td></tr><tr><td><code>c.pos</code></td><td>접촉 위치. 여기서는 바닥면의 네 모서리 (±0.1, ±0.1)</td></tr><tr><td><code>c.dist</code></td><td>두 모양 사이 거리. 음수면 파고든 깊이</td></tr><tr><td><code>c.frame[:3]</code></td><td>접촉 법선. 바닥에서 위로 (0, 0, 1)</td></tr><tr><td><code>mj_contactForce</code></td><td>접촉 좌표계 기준 힘 6개: [수직, 접선 2개, 토크 3개]. <code>force[0]</code>이 바닥이 밀어 올리는 힘</td></tr></tbody></table></div>
 <p><strong>수학: 닿는 시각 손 계산.</strong> 상자 바닥면은 처음에 \(0.3 - 0.05 = 0.25\)m 위에 있습니다. 자유 낙하 \(\tfrac12 g t^2 = 0.25\)에서 \(t = \sqrt{2 \times 0.25 / 9.81} = 0.226\)초입니다. 출력은 0.228초로 한 걸음(0.002초) 늦습니다. 이유는 둘입니다. <code>mj_step</code> 뒤의 접촉 목록은 걸음을 시작할 때 찾은 것인데 <code>data.time</code>은 이미 한 걸음 지난 값이고(14차시), MuJoCo는 걸음 단위로만 접촉을 찾으므로 걸음 사이에 상자가 이미 바닥 속으로 들어간 뒤에 발견됩니다. <code>dist</code>가 −2.7mm인 이유입니다.</p>
-<p><strong>수학: 왜 순간 힘이 무게의 25배인가(보충).</strong> 닿기 직전 속도는 \(v = gt = 9.81 \times 0.226 = 2.21\)m/s, 운동량은 \(mv = 2 \times 2.21 = 4.43\)N·s입니다. 이것을 0으로 만들려면 바닥이 충격량 \(\int F\,dt = mv\)를 줘야 합니다. 짧은 시간에 멈출수록 힘이 커집니다. 그래서 닿는 순간 494N(무게 19.62N의 25배)까지 치솟았다가 0.04초도 안 돼 무게 근처로 내려옵니다. 로봇 발이 땅을 디딜 때, 그리퍼가 물건을 잡을 때도 이런 순간 힘이 생기고 센서나 기구를 망가뜨리기도 합니다. 1초 뒤 네 접촉의 수직력 합은 19.620N으로 \(mg = 2 \times 9.81\)과 정확히 같습니다. 정지해 있으면 힘이 비겨야 하기 때문입니다.</p>
+<p><strong>수학: 왜 순간 힘이 무게의 25배인가(보충).</strong> 낙하 높이 \(h=0.25\)m에서 구한 충돌 직전의 속력은 \(v=\sqrt{2gh}\approx 2.2147\)m/s입니다. 아래로 향한 운동량의 크기는 \(mv\approx 2\times 2.2147\approx 4.43\)N·s입니다. 멈출 때까지 위로 받는 알짜 충격량은 이와 같습니다. 바닥이 미는 힘을 \(F\)라고 하면 중력도 작용하므로 \(\int (F-mg)\,dt=mv\)입니다. 짧은 시간에 멈출수록 힘이 커집니다. 그래서 닿는 순간 494N(무게 19.62N의 25배)까지 치솟았다가 0.04초도 안 돼 무게 근처로 내려옵니다. 로봇 발이 땅을 디딜 때, 그리퍼가 물건을 잡을 때도 이런 순간 힘이 생기고 센서나 기구를 망가뜨리기도 합니다. 1초 뒤 네 접촉의 수직력 합은 19.620N으로 \(mg = 2 \times 9.81\)과 정확히 같습니다. 정지해 있으면 힘이 비겨야 하기 때문입니다.</p>
 <h3>4.9 timestep을 키우면 폭발한다 (슬라이드 41, <code>b19_timestep.py</code>)</h3>
 <p>무중력에서 1kg 공을 강성 \(k = 10000\)N/m 용수철(slide 관절의 <code>stiffness</code>)에 달고 10cm 당겼다 놓습니다.</p>
 <div class="code" id="code-b19_timestep.py" data-file="04-mujoco-basics/b19_timestep.py"></div>
@@ -2134,7 +2134,7 @@ timeconst 0.01 with a longer time step
 <text x="680" y="236" fill="var(--lf-tick)" font-size="12" text-anchor="middle">100ms</text>
 </svg></div>
 <figcaption>사진을 찍을 시각이 걸음 사이에 오면 다음 걸음을 기다립니다.</figcaption></figure>
-<p>명령은 쉽습니다. 네 걸음에 한 번 바꾸고, 그 사이에는 <code>ctrl</code>을 그대로 둡니다. 사진은 나누어떨어지지 않습니다. <span class="nw">\(33.3 \div 5\)는</span> 6.67걸음입니다. 여섯 걸음마다 찍으면 간단하지만, 1초에 33.3장이 찍힙니다. 이것을 30장짜리 영상으로 저장하면 시간이 어긋납니다.</p>
+<p>명령은 쉽습니다. 네 걸음에 한 번 바꾸고, 그 사이에는 <code>ctrl</code>을 그대로 둡니다. 사진은 나누어떨어지지 않습니다. 사진 한 장을 찍는 간격은 <span class="nw">\((1000/30) \div 5\)로</span> 약 6.67걸음입니다. 여섯 걸음마다 찍으면 간단하지만, 1초에 33.3장이 찍힙니다. 이것을 30장짜리 영상으로 저장하면 시간이 어긋납니다.</p>
 <div class="snip"><div class="snip-label"><span class="fname">three_clocks.py</span><span>10초 동안 명령과 사진의 시각을 걸음으로 세기</span></div><pre data-lang="python" tabindex="0"><code><span class="tok-s">"""Physics every 5 ms, a command every 20 ms, a picture 30 times a second: counted in whole steps."""</span>
 
 STEP_MS = <span class="tok-n">5</span>

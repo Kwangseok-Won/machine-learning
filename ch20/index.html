@@ -2066,9 +2066,9 @@ print(round(100 * (simulation - real), 1))</code></pre>
 <p>이 절에서 끝까지 쓰는 예는 책상 위의 큐브를 집어 상자에 넣는 일입니다. 큐브를 다섯 자리에 10번씩 놓아 시연 50개를 모읍니다. LeRobot의 안내서도 50개 이상을, 자리마다 10개씩 모으기를 권합니다. 시연 하나는 8초이고, 1초에 프레임(frame) 30개를 적습니다. 프레임은 사진과 관절 각도를 한 번씩 적은 기록 한 장면입니다. 시연 하나가 <span class="nw">\(8 \times 30 = 240\)프레임이라</span> 모두 12,000프레임입니다. 프레임 사이의 간격은 <span class="nw">\(1000 \div 30 \approx 33.3\)ms입니다.</span></p>
 <p>정책이 받는 것은 사진과 지금 관절 각도이고, 내는 것은 서보 6개의 목표 각도입니다. 목표 각도를 받은 서보는 안에 든 작은 컴퓨터로 스스로 그 각도까지 돕니다(<a href="../ch12/index.html#s14-servo">12장</a>). 학습(training)이 끝난 모델에 입력을 넣어 답을 계산하는 일을 <strong>추론</strong>(inference)이라고 합니다. 이 절은 그림의 셋째와 넷째 단계, 곧 추론과 평가를 다룹니다. 첫째와 둘째는 <a href="../ch18/index.html#teleop-dataset">시연 모으기</a>와 <a href="../ch18/index.html#behavior-cloning">행동 복제(behavior cloning)</a>에 있습니다. LeRobot에서 배운 정책을 팔에서 돌리는 명령은 <code>lerobot-rollout</code>입니다.</p>
 <h3 id="real-robot-loop">정해진 박자로 목표 보내기<a class="snav-anchor" href="#real-robot-loop" aria-label="정해진 박자로 목표 보내기 링크" title="이 단원의 링크"></a></h3>
-<p>시연을 1초에 30번 적었다면, 정책은 33.3ms 뒤에 갈 각도를 배웠습니다. 그러니 실행할 때도 33.3ms마다 목표를 하나씩 보내야 시연과 같은 빠르기가 됩니다. 50ms마다 보내면 같은 동작이 <span class="nw">\(50 \div 33.3 = 1.5\)배</span> 느려집니다.</p>
+<p>시연을 1초에 30번 적었다면, 정책은 33.3ms 뒤에 갈 각도를 배웠습니다. 그러니 실행할 때도 33.3ms마다 목표를 하나씩 보내야 시연과 같은 빠르기가 됩니다. 50ms마다 보내면 같은 동작이 <span class="nw">\(50 \div (1000/30) = 1.5\)배</span> 느려집니다.</p>
 <p>그래서 프로그램은 정해진 간격마다 같은 일을 되풀이합니다. 되풀이하는 이 고리를 루프(loop)라 하고, 간격 하나를 <strong>틱</strong>(tick)이라고 합니다. 틱마다 사진과 관절 각도를 읽고, 목표 각도를 정해 서보에 보내고, 33.3ms가 찰 때까지 기다립니다. 앞 절의 걸음(step)과 닮았지만 다릅니다. 앞 절에서는 걸음마다 정책이 계산했습니다. 여기서는 정책이 계산하지 않고 지나가는 틱이 훨씬 많습니다.</p>
-<p>계산하지 않는 틱에는 무엇을 보낼까요? <a href="../ch18/index.html#act-chunk">ACT</a> 같은 정책은 추론 한 번에 앞으로 보낼 목표를 여러 개 냅니다. 이 묶음이 행동 덩어리(action chunk)이고, 짧게 덩어리(chunk)라고 부릅니다. LeRobot의 ACT는 한 번에 100개를 냅니다. 30fps에서 <span class="nw">\(100 \times 33.3 \approx 3333\)ms</span> 동안 쓸 양입니다. fps는 1초에 몇 프레임인지를 적는 단위입니다. 만든 목표는 먼저 넣은 것을 먼저 꺼내는 줄에 세워 둡니다. 이 줄을 <strong>대기열</strong>(queue)이라고 합니다. 틱마다 맨 앞의 목표를 하나씩 꺼내 보내고, 대기열이 다 비었을 때만 다시 추론합니다.</p>
+<p>계산하지 않는 틱에는 무엇을 보낼까요? <a href="../ch18/index.html#act-chunk">ACT</a> 같은 정책은 추론 한 번에 앞으로 보낼 목표를 여러 개 냅니다. 이 묶음이 행동 덩어리(action chunk)이고, 짧게 덩어리(chunk)라고 부릅니다. LeRobot의 ACT는 한 번에 100개를 냅니다. 30fps에서 <span class="nw">\(100 \times (1000/30) \approx 3333\)ms</span> 동안 쓸 양입니다. fps는 1초에 몇 프레임인지를 적는 단위입니다. 만든 목표는 먼저 넣은 것을 먼저 꺼내는 줄에 세워 둡니다. 이 줄을 <strong>대기열</strong>(queue)이라고 합니다. 틱마다 맨 앞의 목표를 하나씩 꺼내 보내고, 대기열이 다 비었을 때만 다시 추론합니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col">틱</th><th scope="col">시각</th><th scope="col">보내기 전에 남은 목표</th><th scope="col">추론</th></tr></thead>
 <tbody>
@@ -2163,7 +2163,7 @@ print(round(100 * (simulation - real), 1))</code></pre>
 <div class="box slide"><p><strong>수업에서</strong> 교안의 바깥 고리도 같은 일을 합니다. 읽고, 보내고, 다음 박자까지 기다립니다. 주기는 0.02초, 1초에 50번입니다(<a class="lab-deck-ref" href="../decks/hw2/index.html#p53" data-deck="hw2" data-deck-page="53">교안 53쪽</a>). 안쪽 고리는 서보마다 따로 돌고, 더 빠릅니다(<a class="lab-deck-ref" href="../decks/hw2/index.html#p60" data-deck="hw2" data-deck-page="60">교안 60쪽</a>). 5일차의 팔에서는 틱 하나가 0.01초입니다(<a class="lab-deck-ref" href="../decks/learn5/index.html#p8" data-deck="learn5" data-deck-page="8">교안 8쪽</a>). 틱의 길이는 로봇마다 다르므로 숫자를 옮길 때 함께 봅니다.</p></div>
 <details class="quiz"><summary><strong>확인 문제.</strong> 30fps 로봇에서 덩어리가 50개인 정책을 씁니다. LeRobot의 SmolVLA가 그렇습니다. 대기열이 빌 때만 추론하면, 덩어리 하나는 몇 초 동안 쓸 양일까요? 10초짜리 시도에서 추론은 몇 번 할까요?</summary><div class="ans">
 <ol>
-<li>덩어리 하나는 <span class="nw">\(50 \times 33.3 \approx 1667\)ms,</span> 약 1.67초입니다.</li>
+<li>덩어리 하나는 <span class="nw">\(50 \times (1000/30) \approx 1667\)ms,</span> 약 1.67초입니다.</li>
 <li>10초 동안의 추론은 <span class="nw">\(10 \div 1.667 = 6\)번입니다.</span></li>
 </ol>
 </div></details>
@@ -2375,7 +2375,7 @@ print(round(100 * (simulation - real), 1))</code></pre>
 <thead><tr><th scope="col">추론을 시작하는 때</th><th scope="col">추론의 간격</th><th scope="col">기다리는 시간</th></tr></thead>
 <tbody>
 <tr><td>동기: 대기열이 빈 뒤</td><td><span class="nw">\(1667 + 300 = 1967\)ms</span></td><td>300ms</td></tr>
-<tr><td>비동기: 10개가 남았을 때</td><td><span class="nw">\(40 \times 33.3 \approx 1333\)ms</span></td><td>0ms</td></tr>
+<tr><td>비동기: 10개가 남았을 때</td><td><span class="nw">\(40 \times (1000/30) \approx 1333\)ms</span></td><td>0ms</td></tr>
 </tbody></table></div>
 <p>비동기의 간격이 50틱이 못 되는 까닭이 있습니다. 새 덩어리의 앞 10개는 아직 남아 있던 10개와 같은 시각의 목표입니다. 둘이 겹치므로, 덩어리 하나로 새로 나아가는 것은 <span class="nw">\(50 - 10 = 40\)틱입니다.</span> 그만큼 추론을 자주 합니다.</p>
 <figure class="lf" id="real-robot-fig-async-timeline" style="--w:640px"><div class="lf-scroll"><svg role="img" aria-label="0초에서 4초까지의 시간표. 위는 동기 추론입니다. 목표 50개를 1,667ms 동안 쓰고, 추론하는 300ms 동안 팔이 기다립니다. 아래는 비동기 추론입니다. 10개가 남은 1,333ms에 추론을 시작해 1,633ms에 새 덩어리로 바꿉니다. 그 뒤로 1,333ms마다 되풀이하고, 팔은 기다리지 않습니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330">
