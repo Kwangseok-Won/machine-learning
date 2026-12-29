@@ -1,0 +1,410 @@
+[
+ {
+  "id": "ros-01",
+  "verdict": "holds, other edit",
+  "why": "LeRobot e536ac5 (0.7.2): connect() ends in configure(), which runs inside torque_disabled(), and that context enables the torque again without writing a goal; rustypot set_torque writes only torque_enable and lock. lerobot_calibrate calls connect(calibrate=False) first and only then prompts. I moved the LeRobot sentence behind the reason it depends on, and named the condition 'a saved calibration file exists'.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/ros2-control.md",
+    "old": "7장의 `ServoBus`나 LeRobot으로 여섯 관절의",
+    "new": "7장의 `ServoBus`로 여섯 관절의"
+   },
+   {
+    "file": "roadmap/lessons/ros2-control.md",
+    "old": "위 드라이버는 띄우는 순간 토크를 켜기 때문입니다.",
+    "new": "위 드라이버는 띄우는 순간 토크를 켜기 때문입니다. LeRobot의 명령은 팔에 연결하면서 [토크를 껐다 켜기](lesson:real-robot#checklist) 때문에 여기에 쓰지 않습니다."
+   },
+   {
+    "file": "roadmap/lessons/real-robot.md",
+    "old": "서보의 힘을 잠깐 껐다 켭니다. 그리고 그때의",
+    "new": "서보의 힘을 잠깐 껐다 켭니다. 이때 서보의 목표를 지금 자세로 맞춰 주지는 않습니다. 옛 목표가 남아 있으면 팔이 그쪽으로 튈 수 있으니([7장 23차시](page:ch7#s23)), 팔 둘레를 비운 뒤에 켭니다. LeRobot은 그때의"
+   },
+   {
+    "file": "roadmap/lessons/real-robot.md",
+    "old": "`lerobot-calibrate`는 시작할 때 힘을 끄고 끝까지 다시 켜지 않습니다.",
+    "new": "`lerobot-calibrate`도 팔에 연결할 때는 5번처럼 힘을 껐다 켭니다. 저장해 둔 보정 파일이 있으면, 그것을 쓸지 묻는 동안 힘이 켜져 있습니다. 보정을 시작하거나 파일의 값을 쓸 때 힘을 끄고, 끝까지 다시 켜지 않습니다."
+   }
+  ]
+ },
+ {
+  "id": "ros-02",
+  "verdict": "holds, other edit",
+  "why": "lerobot_teleoperate.py at e536ac5: the loop reads the leader and calls send_action at once, and max_relative_target defaults to None. The ch7 table row has no word on the starting pose. Shorter wording; the ch7 page builds.",
+  "edits": [
+   {
+    "file": "robotics/ch7/notes.md",
+    "old": "| 리더를 움직이면 팔로워가 따라 한다 |",
+    "new": "| 두 팔을 같은 자세로 두고 시작한다. 첫 목표부터 리더의 자세를 그대로 보내므로, 자세가 다르면 팔로워가 한 번에 뛴다. 그 뒤로는 리더를 움직이면 팔로워가 따라 한다 |"
+   }
+  ]
+ },
+ {
+  "id": "ros-03",
+  "verdict": "holds, other edit",
+  "why": "so_follower.py passes full_turn_motors=[\"wrist_roll\"] and write_calibration writes 0 to 4095 as the servo limits; the URDF and the Menagerie MJCF give -2.7438 to 2.8412 rad. In ch20 the model range now stands at the end of the paragraph, because the next sentence explains the middle 2047.5 of 0 to 4095. These edits also cover mech-02.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/real-robot.md",
+    "old": "한 바퀴를 다 도는 손목 회전(`wrist_roll`)은 다릅니다. 이 관절은 범위를 재지 않고 0~4095로 적습니다.",
+    "new": "손목 회전(`wrist_roll`)은 다릅니다. LeRobot은 이 관절을 한 바퀴를 다 도는 관절로 보고, 범위를 재지 않고 0~4095로 적습니다."
+   },
+   {
+    "file": "roadmap/lessons/real-robot.md",
+    "old": "그러니 손목은 처음과 같은 각도로 맞춥니다.",
+    "new": "그러니 손목은 처음과 같은 각도로 맞춥니다. 공개된 SO-101 모델([6장 28차시](page:ch6#s28))에서 이 관절의 범위는 −157°에서 163°까지입니다. 서보의 위치 한계는 여기서 멈춰 주지 않으므로, 이 범위는 명령을 보내는 쪽이 지킵니다."
+   },
+   {
+    "file": "roadmap/lessons/teleop-dataset.md",
+    "old": "한 바퀴를 다 도는 `wrist_roll`은 범위도",
+    "new": "`wrist_roll`은 한 바퀴를 다 도는 관절로 보고, 범위도"
+   },
+   {
+    "file": "robotics/ch7/notes.md",
+    "old": "손목 회전은 한 바퀴를 다 쓰는 관절이라 범위를 기록하지 않는다.",
+    "new": "손목 회전은 한 바퀴를 다 쓰는 관절로 보고 범위를 기록하지 않는다. 6장 28차시의 URDF가 적는 범위는 -157~163도이고, 서보의 위치 한계는 이 범위에서 막아 주지 않는다."
+   }
+  ]
+ },
+ {
+  "id": "ros-04",
+  "verdict": "holds, other edit",
+  "why": "navigation2 1.5.4, navigate_to_pose_w_replanning_and_recovery.xml: RateController 1.0 Hz, then a Fallback with GlobalUpdatedGoal, IsGoalNearby 4.0, TruncatePathLocal and ValidatePath before ComputePathToPose. The condition fits better behind the sentence that names the behavior tree.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/path-tracking.md",
+    "old": "언제 무엇을 부를지는 행동 트리(behavior tree)가 정합니다.",
+    "new": "언제 무엇을 부를지는 행동 트리(behavior tree)가 정합니다. 수업이 쓰는 ROS 2 Lyrical의 트리는 목표가 그대로이고 남은 길이 4m보다 짧으며 그 길이 막히지 않았으면, 다시 계산하지 않고 있던 경로를 씁니다([13장](lesson:path-planning#tree))."
+   }
+  ]
+ },
+ {
+  "id": "ros-05",
+  "verdict": "holds, other edit",
+  "why": "controller_manager_parameters.yaml: enforce_command_limits is true by default in 6.14.0 and on the kilted branch, false on the jazzy branch. The class part of ch6 tested robot_state_publisher only, so the edits name that node. A third place in ch6 (summary under #next) says the same and gets an edit too.",
+  "edits": [
+   {
+    "file": "robotics/ch6/notes.md",
+    "old": "- URDF의 limit이 지켜질 거라고 믿음: 아무도 대신 막아 주지 않습니다.",
+    "new": "- URDF의 limit이 저절로 지켜질 거라고 믿음: 이 장의 노드들은 막아 주지 않습니다. 7장의 ros2_control은 Lyrical의 기본 설정에서 이 limit으로 명령을 자르지만, Jazzy에서는 이 기능이 기본으로 꺼져 있습니다."
+   },
+   {
+    "file": "robotics/ch6/notes.md",
+    "old": "URDF의 limit은 아무도 대신 지켜 주지 않는다는 것을 봤습니다.",
+    "new": "`robot_state_publisher`는 URDF의 limit을 지켜 주지 않는다는 것을 봤습니다."
+   },
+   {
+    "file": "robotics/ch6/page/content/add/s28-summary.html",
+    "old": "URDF의 <code>limit</code>은 아무도 대신 지켜 주지 않습니다.",
+    "new": "<code>robot_state_publisher</code>는 URDF의 <code>limit</code>을 지켜 주지 않습니다. 각도를 보내는 쪽이 지킵니다."
+   }
+  ]
+ },
+ {
+  "id": "ros-06",
+  "verdict": "holds, other edit",
+  "why": "Nav2 1.5.4 twist_publisher.hpp declares enable_stamped_cmd_vel true, diff_drive_controller 6.11.1 subscribes to TwistStamped, and the judge node of chapter 5 publishes it. One class example (int_field_publish.py) publishes Twist on cmd_vel, so 'the nodes of the class' became 'the judge node of chapter 5'. hbkb builds and its test passes.",
+  "edits": [
+   {
+    "file": "hbkb/tools/make_terms.py",
+    "old": "로봇에 보내는 속도 명령(Twist)의 표준 토픽 이름입니다.",
+    "new": "로봇에 보내는 속도 명령의 표준 토픽 이름입니다. 타입은 Twist나 머리말(header)이 붙은 TwistStamped이고, 5장의 판단 노드와 Lyrical의 Nav2는 TwistStamped를 씁니다."
+   },
+   {
+    "file": "hbkb/terms.json",
+    "old": "로봇에 보내는 속도 명령(Twist)의 표준 토픽 이름입니다.",
+    "new": "로봇에 보내는 속도 명령의 표준 토픽 이름입니다. 타입은 Twist나 머리말(header)이 붙은 TwistStamped이고, 5장의 판단 노드와 Lyrical의 Nav2는 TwistStamped를 씁니다."
+   },
+   {
+    "file": "hbkb/terms.md",
+    "old": "로봇에 보내는 속도 명령(Twist)의 표준 토픽 이름입니다.",
+    "new": "로봇에 보내는 속도 명령의 표준 토픽 이름입니다. 타입은 Twist나 머리말(header)이 붙은 TwistStamped이고, 5장의 판단 노드와 Lyrical의 Nav2는 TwistStamped를 씁니다."
+   }
+  ]
+ },
+ {
+  "id": "ros-07",
+  "verdict": "holds, other edit",
+  "why": "Nav2 1.5.4 has MPPI both in parameter_handler.hpp and in nav2_params.yaml; the shipped settings of Jazzy already had MPPI, so 'has changed in Lyrical' was loose. The edit names the section by its title, because dwa/build.py refuses links to ch14. dwa builds and its test passes.",
+  "edits": [
+   {
+    "file": "dwa/content/09-more.html",
+    "old": "의 기본 DWB를 다룹니다.</li>",
+    "new": "의 기본 DWB를 다룹니다. 수업이 쓰는 ROS 2 Lyrical에서는 기본 제어기가 MPPI입니다. 14장 페이지의 「경로 추종」이 둘을 견줍니다.</li>"
+   }
+  ]
+ },
+ {
+  "id": "ros-08",
+  "verdict": "holds, other edit",
+  "why": "I read ch13#path-planning-inflation (a path at 0.22 m from the wall when only the body is blocked) and line 40 of the RPP README. The finding holds, but the word 감쇠 in the proposed edit stops the roadmap build (first use of damping without its English), so the edit says 비용이 줄어드는 빠르기.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/path-tracking.md",
+    "old": "비용 지도의 부풀리기(inflation)가 벽 둘레에 로봇 크기만큼의 비용을 미리 칠해 두어서, 경로가 벽에 붙지 않기 때문입니다.",
+    "new": "로봇의 중심이 들어가면 몸이 벽에 닿는 칸을 비용 지도의 부풀리기(inflation)가 미리 막아 두기 때문입니다. 경로를 벽에서 얼마나 더 띄울지는 부풀리는 [반지름과 비용이 줄어드는 빠르기](lesson:path-planning#inflation)가 정합니다."
+   }
+  ]
+ },
+ {
+  "id": "ros-09",
+  "verdict": "holds, other edit",
+  "why": "I read both paragraphs, ch7 session 25 and the real-robot lesson: SO-101 has no such button. The added sentences go to the end of the paragraphs, because in the proposed place they cut off the sentences on the torque limit and on the reason.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/pid-control.md",
+    "old": "더 낮으면 팔이 내려앉습니다.",
+    "new": "더 낮으면 팔이 내려앉습니다. SO-101처럼 비상 정지 버튼이 없는 팔이면 손을 전원 스위치에 둡니다. 전원을 끊으면 팔이 떨어지므로 그 아래를 비워 둡니다."
+   },
+   {
+    "file": "roadmap/lessons/hand-eye-calibration.md",
+    "old": "팔이 엉뚱한 쪽으로 가기 때문입니다.",
+    "new": "팔이 엉뚱한 쪽으로 가기 때문입니다. SO-101처럼 비상 정지 버튼이 없는 팔이면 전원 스위치에 손을 둡니다."
+   }
+  ]
+ },
+ {
+  "id": "ros-10",
+  "verdict": "holds, other edit",
+  "why": "ch14#path-tracking-nav2 has no explanation of the tree; ch13 has path-planning-tree and motion-planning-moveit. test_roadmap.py runs check/ch14-sessions.py and check/ch15-sessions.py, which compare link labels with headings and know only some lessons, so the labels follow the headings and both scripts get the added lessons. All roadmap checks pass with these edits.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/ch15-sessions.md",
+    "old": "| 뜻과 읽을 글이 [용어 기준 페이지](page:hbkb)의 행동 트리 줄에 있습니다 |",
+    "new": "| 13장의 [행동 트리](lesson:path-planning#tree)에 설명이 있고, 짧은 뜻과 영어 글이 [용어 기준 페이지](page:hbkb)의 행동 트리 줄에 있습니다 |"
+   },
+   {
+    "file": "roadmap/lessons/ch15-sessions.md",
+    "old": "[13장의 표본 기반 계획](page:ch13#s18-5), ",
+    "new": "[13장의 표본 기반 계획](page:ch13#s18-5), [MoveIt 2가 요청 하나를 처리하는 순서](lesson:motion-planning#moveit), "
+   },
+   {
+    "file": "roadmap/lessons/ch15-sessions.md",
+    "old": "MoveIt은 교안으로 읽어야 합니다.",
+    "new": "MoveIt은 교안과 13장의 [MoveIt 2](lesson:motion-planning#moveit)에서 읽습니다."
+   },
+   {
+    "file": "roadmap/lessons/ch14-sessions.md",
+    "old": "~[112쪽](deck:navi3#112) | [Nav2의 제어기]",
+    "new": "~[112쪽](deck:navi3#112) | 13장의 [행동 트리](lesson:path-planning#tree), [Nav2의 제어기]"
+   },
+   {
+    "file": "roadmap/check/ch15-sessions.py",
+    "old": "for name in (\"grasping\", \"classical-pick\", \"impedance-control\"):",
+    "new": "for name in (\"grasping\", \"classical-pick\", \"impedance-control\", \"motion-planning\", \"path-planning\"):"
+   },
+   {
+    "file": "roadmap/check/ch14-sessions.py",
+    "old": "for name in (\"path-tracking\", \"driving-stack\", \"ch14-sessions\"):",
+    "new": "for name in (\"path-tracking\", \"driving-stack\", \"ch14-sessions\", \"path-planning\"):"
+   }
+  ]
+ },
+ {
+  "id": "ros-11",
+  "verdict": "holds, other edit",
+  "why": "PAGES in make_terms.py lists the class pages, depth, team and midterm only, and the marked terms have an empty 'ours' in terms.json although ch7, ch13 and ch14 explain them. Shorter legend that also names the team project; hbkb builds and test_page.py passes.",
+  "edits": [
+   {
+    "file": "hbkb/page/content/terms.html",
+    "old": "우리 페이지가 아직 쓰지 않는 용어에는 「아직 안 씀」 표시를 붙였습니다.</li>",
+    "new": "우리 페이지가 아직 쓰지 않는 용어에는 「아직 안 씀」 표시를 붙였습니다. 이 표시는 수업을 정리한 본문과 팀 프로젝트, 시험 대비 페이지만 세어 붙였습니다. 장 끝의 「더 알아보기」와 14장부터의 페이지는 세지 않았습니다. 그래서 표시가 있어도 행동 트리와 Smac은 13장에, MPPI는 14장에, controller manager는 7장에 설명이 있습니다.</li>"
+   }
+  ]
+ },
+ {
+  "id": "ros-12",
+  "verdict": "holds, other edit",
+  "why": "I read the glossary entries end-effector and tcp and counted 손끝(end effector) for the place on ten pages. One short sentence is enough.",
+  "edits": [
+   {
+    "file": "robotics/glossary/glossary.html",
+    "old": "<p>로봇 팔 끝에 다는 손으로, 그리퍼(gripper)라고도 부릅니다.",
+    "new": "<p>로봇 팔 끝에 다는 손으로, 그리퍼(gripper)라고도 부릅니다. 다른 페이지에서는 팔의 맨 끝 자리인 손끝도 end effector라고 적습니다."
+   }
+  ]
+ },
+ {
+  "id": "learn-01",
+  "verdict": "holds, other edit",
+  "why": "ResNet paper, section 4.1: vanishing gradients are unlikely the cause, the plain nets are trained with BN and the gradients have healthy norms. The textbook says its measured CNN is stacked without batch normalization. Same content in shorter sentences; midterm builds and its test passes.",
+  "edits": [
+   {
+    "file": "midterm/content/q151-180.md",
+    "old": "2015년의 ResNet이 덧셈 하나로 이것을 풀었습니다.",
+    "new": "2015년의 ResNet이 덧셈 하나로 이것을 풀었습니다. 다만 그 논문의 평범한 신경망에는 배치 정규화가 들어 있어서 기울기가 사라지지 않았습니다. 저자들도 기울기 소실이 원인일 가능성은 낮다고 적었습니다. 위 표는 배치 정규화가 없는 CNN에서 잰 값입니다."
+   }
+  ]
+ },
+ {
+  "id": "learn-02",
+  "verdict": "holds",
+  "why": "so_follower.py has six sts3215 motors, five joints and a gripper with its own normalization. Chapters 15, 18, 19 and the team page count five joints and a gripper. The ch12 page builds with the edit.",
+  "edits": [
+   {
+    "file": "robotics/ch12/notes.md",
+    "old": "SO-101 팔로워 팔의 관절 여섯은 Feetech STS3215 서보(servo)입니다.",
+    "new": "SO-101 팔로워 팔은 관절 다섯과 집게 하나를 저마다 Feetech STS3215 서보(servo) 하나로 움직입니다. 서보는 모두 여섯입니다."
+   }
+  ]
+ },
+ {
+  "id": "learn-03",
+  "verdict": "holds",
+  "why": "ACT paper: Thread Velcro inserts one end of a velcro cable tie into the loop at the other end, 92, 40 and 20 percent by stage, and it is the only task with 100 demonstrations. Zip cable ties are a different task there. Builds pass.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/real-robot.md",
+    "old": "ACT 논문의 과제 하나는 한쪽 팔로 케이블 타이를 집고,",
+    "new": "ACT 논문의 [Thread Velcro](lesson:act#training)는 한쪽 팔로 찍찍이 끈을 집고,"
+   },
+   {
+    "file": "roadmap/lessons/real-robot.md",
+    "old": "검은 케이블 타이가 배경과",
+    "new": "검은 끈이 배경과"
+   },
+   {
+    "file": "roadmap/lessons/teleop-dataset.md",
+    "old": "벨크로 끈을 꿰는 과제만 100개를",
+    "new": "찍찍이 끈을 고리에 끼우는 과제(Thread Velcro)만 100개를"
+   }
+  ]
+ },
+ {
+  "id": "learn-04",
+  "verdict": "holds, other edit",
+  "why": "arXiv 2310.08864: 21 institutions in the collaboration, 60 datasets pooled from 34 robotic research labs. The edit says what each number counts.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/vla-tokens.md",
+    "old": "시연 100만 개 이상, 기술 527가지로 적혀 있습니다.",
+    "new": "시연 100만 개 이상, 기술 527가지로 적혀 있습니다. 기관 21곳은 함께 일한 곳의 수입니다. 데이터셋 60개를 만든 연구실은 34곳이고, [18장](lesson:teleop-dataset#format)에는 이 수를 적었습니다."
+   }
+  ]
+ },
+ {
+  "id": "learn-05",
+  "verdict": "holds, other edit",
+  "why": "dagger.md, rt1.md and groot.md use the letter in these other ways. In the proposed place the next sentence (z도 그렇습니다) would have lost its reference, and 전문가 without (expert) stops the build. The addition now stands behind the sentences on z.",
+  "edits": [
+   {
+    "file": "roadmap/lessons/generative-guide.md",
+    "old": "\\(\\beta\\)는 두 가지 뜻으로 나옵니다.",
+    "new": "생성 모델에서 \\(\\beta\\)는 두 가지 뜻으로 나옵니다."
+   },
+   {
+    "file": "roadmap/lessons/generative-guide.md",
+    "old": "거꾸로 가는 식에서는 새로 뽑은 잡음입니다.",
+    "new": "거꾸로 가는 식에서는 새로 뽑은 잡음입니다. 다른 장의 \\(\\beta\\)는 또 다릅니다. 18장의 [DAgger](lesson:dagger#beta)에서는 전문가(expert)가 운전할 확률이고, 19장의 [FiLM](lesson:rt1#film)에서는 더하는 수입니다."
+   }
+  ]
+ },
+ {
+  "id": "learn-06",
+  "verdict": "holds, other edit",
+  "why": "MeanFlow abstract (arXiv 2505.13447): FID 3.43 with one function evaluation, trained from scratch. The statement in 168 is right for DDPM and DDIM, so the addition stays small and the answer does not change.",
+  "edits": [
+   {
+    "file": "midterm/content/q151-180.md",
+    "old": "너무 줄이면 품질이 떨어진다고 덧붙입니다.",
+    "new": "너무 줄이면 품질이 떨어진다고 덧붙입니다. 처음부터 한 단계로 그리도록 따로 배우는 방법도 있습니다. 2025년의 MeanFlow가 그 예입니다."
+   }
+  ]
+ },
+ {
+  "id": "mech-01",
+  "verdict": "holds, other edit",
+  "why": "Computed with numpy: at θ₂=0 the σ are 1.970 and 7e-17, rank 1, so σ₁/σ_r is 1 while the table of the page says ∞; cond gives 2.7e16. source.md has five places with σ₁/σ_r, not two; I added FIXES for the other three and updated STATE.md and README.md. rank builds with 8 fixes.",
+  "edits": [
+   {
+    "file": "linalg/source.html",
+    "old": "조건수는 σ₁/σ_r, |det|는 Πσᵢ입니다",
+    "new": "조건수는 σ_max/σ_min(σ_min이 0이면 무한대), |det|는 Πσᵢ입니다"
+   },
+   {
+    "file": "rank/build.py",
+    "old": "                               # the same row\n]",
+    "new": "                               # the same row\n    (\"조건수(condition number)는 σ₁/σ_r,\", \"조건수(condition number)는 σ_max/σ_min(σ_min이 0이면 무한대),\"),\n    (\"| 조건수 κ | σ₁/σ_r |\", \"| 조건수 κ | σ_max/σ_min |\"),\n    (\"앞의 비가 조건수 κ=σ₁/σ_r다.\", \"앞의 비가 조건수 κ=σ_max/σ_min이다. 랭크가 꽉 차면 σ₁/σ_r와 같고, 랭크가 모자라면 σ_min이 0이라 무한대다.\"),\n    (\"κ=σ₁/σ_r | 같은 행렬\", \"κ=σ_max/σ_min | 같은 행렬\"),\n    (\"랭크와 함께 κ=σ₁/σ_r을 보고한다\", \"랭크와 함께 남긴 특잇값의 비 σ₁/σ_r을 보고한다\"),\n]"
+   },
+   {
+    "file": "rank/build.py",
+    "old": "\"내용을 고친 곳은 없습니다. 보이는 법만 한 곳 바꿨습니다. ",
+    "new": "\"내용은 조건수의 정의만 고쳤습니다. 원문은 다섯 곳에서 κ를 σ₁/σ_r로 적었는데, 이 값은 랭크가 모자란 행렬에서 무한대가 되지 않아 12절의 표와 맞지 않습니다. 보이는 법은 한 곳 바꿨습니다. "
+   },
+   {
+    "file": "rank/STATE.md",
+    "old": "내용을 고친 곳은 없습니다. 다시 계산한 수는 모두 원문과 같았고, 원문이 틀린 곳은 찾지 못했습니다(아래 \"확인한 것\"). 보이는 법만 세 곳을 바꿨습니다.",
+    "new": "내용은 조건수의 정의만 고쳤습니다(2026-12-29). 원문은 다섯 곳에서 κ를 σ₁/σ_r로 적었는데, 랭크가 1인 자세의 조건수를 ∞로 적은 12절의 표와 맞지 않습니다. 네 곳은 σ_max/σ_min으로 바꾸고, 수치 랭크의 요령 한 곳은 κ를 빼고 남긴 특잇값의 비라고 적었습니다. 다시 계산한 수는 모두 원문과 같았습니다(아래 \"확인한 것\"). 보이는 법은 세 곳을 바꿨습니다."
+   },
+   {
+    "file": "rank/README.md",
+    "old": "지금은 보이는 법만 세 곳을 바꿉니다",
+    "new": "지금은 조건수의 정의 다섯 곳과 보이는 법 세 곳을 바꿉니다"
+   }
+  ]
+ },
+ {
+  "id": "mech-02",
+  "verdict": "holds, other edit",
+  "why": "Same finding as ros-03 and the same sources. The words of the ch7 table, real-robot.md and teleop-dataset.md are edited once, under ros-03; only the numbered step in ch7 is left here.",
+  "edits": [
+   {
+    "file": "robotics/ch7/notes.md",
+    "old": "4. 손목 회전(5번)은 한 바퀴를 다 쓰니 0~4095로 둔다.",
+    "new": "4. 손목 회전(5번)은 LeRobot처럼 한 바퀴를 다 쓰는 관절로 보고 0~4095로 둔다."
+   }
+  ]
+ },
+ {
+  "id": "mech-03",
+  "verdict": "holds, other edit",
+  "why": "ch8/notes.md line 331 lists a bias measured once at the start as a mistake, and section 8.4 estimates it as part of the state. Shorter sentence for the glossary; the ch1 edit is the finder's.",
+  "edits": [
+   {
+    "file": "robotics/glossary/glossary.html",
+    "old": "미리 재서 빼 주는 보정으로 없앱니다. 정지한",
+    "new": "미리 재서 빼 주는 보정으로 없앱니다. 자이로의 치우침처럼 온도와 시간에 따라 변하는 것은 8장의 칼만 필터로 움직이는 동안에도 추정합니다. 정지한"
+   },
+   {
+    "file": "robotics/intro/ch1.html",
+    "old": "data-deck-page=\"22\">22쪽</span>).</p>",
+    "new": "data-deck-page=\"22\">22쪽</span>). 온도와 시간에 따라 변하는 치우침은 <a href=\"../ch8/index.html#s3\">8장</a>처럼 움직이는 동안에도 계속 추정합니다.</p>"
+   }
+  ]
+ },
+ {
+  "id": "mech-04",
+  "verdict": "holds",
+  "why": "ch6 and ch7 describe the STS3215 encoder as a 12-bit magnetic encoder that reads the position within the turn, and ch1 describes a pulse-counting wheel encoder. The glossary described only the pulse counter, yet it links to chapter 7.",
+  "edits": [
+   {
+    "file": "robotics/glossary/glossary.html",
+    "old": "축이 돈 만큼 눈금(펄스)을 세는 센서입니다. 관절 각도를",
+    "new": "축이 돈 만큼을 눈금으로 재는 센서입니다. 1장의 바퀴 엔코더는 돈 만큼 눈금(펄스)을 세고, 7장의 서보 STS3215는 한 바퀴 안의 자리를 0~4095로 바로 읽습니다. 관절 각도를"
+   }
+  ]
+ },
+ {
+  "id": "mech-05",
+  "verdict": "holds, other edit",
+  "why": "I searched the three pages: day2 (#ai, #terms) and ch6 (#terms) use extrinsic for fixed axes, ch9 for the camera pose, with no remark that joins them. Small point; one shorter sentence.",
+  "edits": [
+   {
+    "file": "robotics/ch9/notes.md",
+    "old": "둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다.",
+    "new": "둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. 3장과 6장에서 고정축 회전을 가리킨 extrinsic과는 다른 뜻입니다."
+   }
+  ]
+ },
+ {
+  "id": "mech-06",
+  "verdict": "holds, other edit",
+  "why": "The manuscript of chapter 3 (line 398 of the template) says only that the spare joint is also useful when grasping. Chapter 15 uses the six-joint arm, and seven joints with a null space appear only in ch15#impedance-control-franka. Sentences split and reordered; the day2 page builds.",
+  "edits": [
+   {
+    "file": "robotics/day2/page/content/08-s38.html",
+    "old": "7자유도 협동 로봇이 많이 쓰이는 이유이고 15장(물건 잡기)에서도 씁니다.",
+    "new": "7자유도 협동 로봇이 많이 쓰이는 이유입니다. 15장의 임피던스 제어에 관절이 일곱인 팔이 나옵니다. 15장 수업의 팔은 관절이 여섯이라, 손끝의 위치와 자세를 모두 정하면 남는 관절이 없습니다."
+   }
+  ]
+ }
+]

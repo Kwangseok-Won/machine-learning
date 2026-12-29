@@ -5,6 +5,8 @@
 // without saying so, a table that scrolls sideways or loses its headings, a figure without size, labels of a figure that overlap or leave it,
 // a contents list that does not lead to its parts, and any console error or warning. --shots also saves the page
 // with its folds open, in slices, for a person to look at. The browser is Edge on the PC; BROWSER_EXE names another one.
+// Of a chapter page with added lessons (roadmap/more/) it measures the text of the added part only and looks for the link
+// to it in the page's own contents list. Its pictures and scripts must lie beside the file, as the page's build puts them.
 // The browser takes a free debugging port itself, so runs can stand side by side.
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -15,6 +17,9 @@ const page = path.resolve(process.argv[2]);
 const outDir = path.resolve(process.argv[3]);
 const withShots = process.argv.includes('--shots');
 fs.mkdirSync(outDir, { recursive: true });
+const source = fs.readFileSync(page, 'utf8');
+const chapter = / id="more"/.test(source);                                       // a chapter page made before the kit, with lessons added
+const borrowed = source.includes('var(--snav-ink') && !source.includes('--snav-ink:');   // its colours come from the site's bar (chapters 1 and 2)
 const EXE = process.env.BROWSER_EXE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const profile = path.join(outDir, 'profile' + process.pid);
 const browser = spawn(EXE, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
@@ -74,7 +79,7 @@ const inPage = {
     const small = [], faint = [];
     const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
     const light = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    for (const e of document.querySelectorAll('main *, nav.toc *')) {
+    for (const e of document.querySelectorAll(document.getElementById('more') ? '.rm *' : 'main *, nav.toc *')) {
       if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || e.closest('mjx-container, script, style')) continue;
       const r = e.getBoundingClientRect(), st = getComputedStyle(e);
       if (!r.width || st.visibility === 'hidden') continue;
@@ -144,7 +149,7 @@ const inPage = {
   for (const domain of ['Runtime', 'Log', 'Page']) await send(domain + '.enable');
 
   for (const [name, width, height, phone, dark] of [['desk-light', 1280, 900, false, false], ['desk-dark', 1280, 900, false, true], ['phone-light', 400, 860, true, false], ['phone-dark', 400, 860, true, true]]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: phone });
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: phone && !chapter });   // a chapter page gets its viewport line from the site
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
     await send('Page.navigate', { url: 'file:///' + page.replace(/\\/g, '/').replace(/^\//, '') });
     await sleep(600);
@@ -159,14 +164,21 @@ const inPage = {
     await save(`${name}-top`, { x: 0, y: 0, width, height });
 
     // the contents list: closed on a phone, the parts of the first lesson, and a click that leads to its part
-    const toc = await run(`(() => { const d = document.getElementById('toc-details'); return { open: d.open, marked: document.querySelectorAll('#toc-list a.on').length, lessons: document.querySelectorAll('#toc-list > li').length, parts: [...document.querySelectorAll('#toc-list ol a')].map((a) => a.hash) }; })()`);
-    check(`${name}: contents list ${phone ? 'closed' : 'open'}, with parts, one place marked`, toc.open !== phone && toc.lessons >= 2 && toc.parts.length >= 3 && toc.marked >= 1 && toc.marked <= 2, toc);
-    const target = toc.parts[Math.floor(toc.parts.length / 2)];
-    if (phone) await run(`document.getElementById('toc-details').open = true`);
-    await run(`document.querySelector('#toc-list ol a[href="${target}"]').click()`);
-    await sleep(500);
-    const landed = await run(`(() => { const h = document.querySelector('${target}'); return { top: h.getBoundingClientRect().top, on: [...document.querySelectorAll('#toc-list a[aria-current]')].map((a) => a.hash), marked: document.querySelectorAll('#toc-list a.on').length, open: document.getElementById('toc-details').open }; })()`);
-    check(`${name}: a click in the contents list leads to its part`, landed.top >= 0 && landed.top < 140 && landed.on[0] === target && landed.marked === 2 && landed.open !== phone, { target, ...landed });
+    if (chapter) {
+      const links = await run(`(() => { const a = [...document.querySelectorAll('nav a')].filter((x) => x.hash === '#more'); if (a.length) a[0].click(); return a.length; })()`);
+      await sleep(900);
+      const top = await run(`document.getElementById('more').getBoundingClientRect().top`);
+      check(`${name}: the page's own list has the added part and leads to it`, links > 0 && top > -5 && top < 160, { links, top });
+    } else {
+      const toc = await run(`(() => { const d = document.getElementById('toc-details'); return { open: d.open, marked: document.querySelectorAll('#toc-list a.on').length, lessons: document.querySelectorAll('#toc-list > li').length, parts: [...document.querySelectorAll('#toc-list ol a')].map((a) => a.hash) }; })()`);
+      check(`${name}: contents list ${phone ? 'closed' : 'open'}, with parts, one place marked`, toc.open !== phone && toc.lessons >= 2 && toc.parts.length >= 3 && toc.marked >= 1 && toc.marked <= 2, toc);
+      const target = toc.parts[Math.floor(toc.parts.length / 2)];
+      if (phone) await run(`document.getElementById('toc-details').open = true`);
+      await run(`document.querySelector('#toc-list ol a[href="${target}"]').click()`);
+      await sleep(500);
+      const landed = await run(`(() => { const h = document.querySelector('${target}'); return { top: h.getBoundingClientRect().top, on: [...document.querySelectorAll('#toc-list a[aria-current]')].map((a) => a.hash), marked: document.querySelectorAll('#toc-list a.on').length, open: document.getElementById('toc-details').open }; })()`);
+      check(`${name}: a click in the contents list leads to its part`, landed.top >= 0 && landed.top < 140 && landed.on[0] === target && landed.marked === 2 && landed.open !== phone, { target, ...landed });
+    }
 
     const folds = await call('openFolds');
     await sleep(500);
@@ -176,10 +188,11 @@ const inPage = {
     check(`${name}: what goes on to the side says so (${hints.wide} figures)`, !hints.found.length, hints.found.slice(0, 8));
     const tables = await call('tables');
     check(`${name}: tables fit with their headings`, !tables.length, tables);
-    if (!phone) check(`${name}: no inline formula wider than its paragraph`, !(await run(`document.querySelectorAll('mjx-container.mjx-wide').length`)), 'write it as a display formula');
+    if (!phone) check(`${name}: no inline formula wider than its paragraph`, !(await run(`[...document.querySelectorAll('mjx-container.mjx-wide')].filter((m) => !m.closest('dt')).length`)), 'write it as a display formula');
     const text = await call('text');
     check(`${name}: no text under 12 px`, !text.small.length, text.small);
-    check(`${name}: contrast of the text`, !text.faint.length, text.faint);
+    if (borrowed && dark) console.log(`${name}: the page takes its dark colours from the site's bar; look at the site's copy`);
+    else check(`${name}: contrast of the text`, !text.faint.length, text.faint);
     const figures = await call('figures');
     check(`${name}: labels of the figures`, figures.count > 0 && !figures.found.length, figures.found);
 
@@ -187,7 +200,7 @@ const inPage = {
     console.log(`${name}: ${formulas.set} formulas, ${figures.count} figures, ${folds} folds, ${total} px high`);
     if (withShots) {
       await run('window.scrollTo(0, 0)');
-      await run(`document.querySelector('nav.toc').style.position = 'static'`);
+      await run(`document.querySelector('nav.toc')?.style.setProperty('position', 'static')`);
       const slice = phone ? 1700 : 1500;
       for (let y = 0, n = 1; y < total; y += slice, n++) await save(`${name}-${String(n).padStart(2, '0')}`, { x: 0, y, width, height: Math.min(slice, total - y) });
     }

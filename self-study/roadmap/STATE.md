@@ -343,9 +343,237 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 실제 TurtleBot3와 ROS 2에서는 아무것도 돌려 보지 않았습니다. Nav2와 Autoware는 코드와 설정과 설명서로만 읽었습니다.
 - 실제 휴대 전화에서는 보지 못했습니다. 손가락은 브라우저가 흉내 낸 것입니다.
 
+## 19장의 강의 rt1 (2026-12-28)
+
+- 글 `lessons/rt1.md`(제목은 "행동을 칸으로 나누는 로봇 모델 RT-1"), 그림 12개, 기록과 스크립트 `check/rt1.*`가 있습니다. `pages/ch19.md`의 순서는 ch19-sessions, rt1입니다. clip은 나중에 둘의 사이에 들어갑니다.
+- 기록은 맞음 62, 고침 16, 뺌 5입니다. PC에서 찾은 고칠 곳 12군데를 논문, 공개된 코드, OpenVLA의 통계, 계산에서 모두 다시 확인했습니다. E1은 swish의 자리를 코드대로 더 정확히 적었습니다(기록 4절).
+- 뒤의 강의가 이을 수 있는 자리: `rt1#`의 io, bins, cross-entropy, binning, count, action-token, independent, image-token, film, film-zero, tokenlearner, timing, wait, data, results, diversity, other-data, limits입니다. 칸과 행동 토큰은 action-token, 1초에 몇 번 움직이는지는 timing에서 한 번만 설명합니다.
+- 정한 말: 칸(bin), 클래스(class), 기술(skill), 모드(mode), 롤, 피치, 비중(TokenLearner의 weight), 방해 물체를 씁니다. binning, autoregressive, argmax, sampling, k-means, swish는 영어로 둡니다. "행동 토큰"은 용어표에 넣지 않았습니다. 넣으면 `act`와 `diffusion-policy`의 첫 자리에도 영어를 붙여야 합니다.
+- 하지 않은 것: RT-1을 돌려 보지 않았습니다. 움직이는 그림은 넣지 않았습니다. 페이지 머리의 글(`pages/ch19.md`)은 아직 수업의 두 차시만 말합니다.
+
+## 19장의 강의 vla-tokens (2026-12-28)
+
+- 글 `lessons/vla-tokens.md`(제목은 "행동을 글처럼 쓰는 모델 RT-2와 OpenVLA"), 그림 12개, 기록과 스크립트 `check/vla-tokens.*`가 있습니다. 페이지에서 rt1 다음에 섭니다.
+- 기록은 맞음 57, 고침 23, 뺌 2입니다. PC에서 찾은 고칠 곳 17군데를 논문, 공개된 코드, 가중치 파일의 머리, 계산에서 모두 다시 확인했습니다. PC의 목록에 없던 고침이 둘 있습니다. OpenVLA는 RT-2-X의 약 7분의 1이고(강의는 8분의 1), 시간표 그림은 같은 GPU(A100)에서 잰 값으로 새로 그렸습니다.
+- 뒤의 강의가 이을 수 있는 자리: `vla-tokens#`의 vlm-vla, action-token, quantile, generate, training, co-fine-tuning, rt2x, generalization, new-motion, ignore, openvla, data, new-robot, lora, quantization, weakness, precision, speed, oft입니다. VLM과 VLA의 뜻은 vlm-vla에서, 덩어리로 빨라지는 까닭은 speed와 oft에서 설명합니다.
+- 정한 말: 분위수, 탐욕 디코딩을 씁니다. co-fine-tuning, LoRA, rank, projector, embodiment, parallel decoding은 영어로 둡니다. 비트(bit)는 용어표에 넣지 않았습니다. 넣으면 `classical-pick`의 첫 자리에도 영어를 붙여야 합니다.
+- 하지 않은 것: 모델을 돌려 보지 않았습니다. 성공률과 시간은 논문의 값입니다. 움직이는 그림은 넣지 않았습니다.
+
+## 19장의 강의 clip (2026-12-28)
+
+- 글 `lessons/clip.md`(제목은 "사진과 글을 같은 공간에 놓는 CLIP"), 그림 12개, 기록 `check/clip.md`, 계산 `check/clip.py`(표준 라이브러리), 공개된 모델을 돌린 출력 `check/clip_runs.txt`가 있습니다. 페이지의 순서는 ch19-sessions, clip, rt1입니다.
+- 기록은 87줄입니다: 맞음 60, 고침 23, 뺌 4. 앞의 단계가 말 81개를 확인했고, 이 단계는 바꾸거나 더한 말만 다시 보았습니다. 계산에서 더 찾은 것은 하나입니다. 강아지 행의 손실은 0.3182입니다. 앞의 단계는 0.3181로 적었습니다(평균 0.123은 같음).
+- 그림 `embedding-space`와 `limits`는 새로 그렸습니다. `check/clip.py`가 앞의 그림에서 점마다 제 짝이 가장 가까운지 좌표로 확인합니다.
+- 뒤의 강의가 이을 수 있는 자리: `clip#`의 fixed(클래스), pairs(contrastive learning), encoders(두 인코더, 임베딩, 조각), cosine, space, contrastive, softmax(소프트맥스, 교차 엔트로피), gradient, batch, temperature, zero-shot, share, prompt, limits, left-right, siglip, sigmoid-class, robot, detect, cliport, vla(SigLIP을 쓰는 VLA의 표)입니다.
+- 정한 말: image encoder와 text encoder는 영어로 둡니다. 18장의 "사진 인코더", 수업의 "비전 인코더"와 같은 것이라고 한 번 적었습니다. 사진 열 장으로 잰 수는 본문에 그렇게 적었고, 그 사진은 싣지 않았습니다.
+- `lessons/rt1.md`에서 clip이 바로 앞에서 푼 말 여섯 곳(클래스, 소프트맥스 두 곳, 교차 엔트로피, 기울기, 임베딩)을 링크로 줄였습니다.
+- 하지 않은 것: 움직이는 그림은 넣지 않았습니다. 페이지 머리의 글은 아직 수업의 두 차시만 말합니다.
+
+## 19장의 강의 pi0 (2026-12-28)
+
+- 글 `lessons/pi0.md`(제목은 "행동을 덩어리로 만드는 모델 π0"), 그림 10개, 기록과 스크립트 `check/pi0.*`가 있습니다. 그림은 `check/pi0-figures.py`가 그립니다. SVG를 직접 고치지 않습니다. 페이지에서 vla-tokens 다음에 섭니다.
+- 기록은 맞음 61, 고침 15, 뺌 3입니다. PC에서 찾은 고칠 곳 12군데 가운데 10군데를 원문, 코드, 계산에서 다시 확인해 반영했습니다. E11과 E12는 메모리를 읽는 시간의 이야기라, 이미 있는 `real-robot#model-size`로 잇고 옮기지 않았습니다.
+- PC의 목록에 없던 것: openpi와 LeRobot은 상태 토큰을 10단계마다 다시 계산합니다(논문은 저장한다고 적음). 속도 시간표와 구조 그림(화살표가 양쪽)도 고쳐 새로 그렸습니다. GR00T N1 논문의 둘째 판에도 정답 속도의 부호가 거꾸로 인쇄돼 있습니다.
+- 뒤의 강의가 이을 수 있는 자리: `pi0#`의 action-token, action-expert, attention, mask, chunk, flow, time, sampling, modes, kv-cache, chunk-execution, async, two-systems, training, results, fast, openpi입니다. 흐름 맞추기는 flow, 시각의 방향은 time에서 한 번만 설명합니다.
+- 정한 말: 흐름 맞추기(flow matching), KV 캐시, 단계(잡음에서 행동으로 한 번 옮기는 것), 걸음(로봇)을 씁니다. action expert와 mixture of experts는 영어로 둡니다. 전문가(expert)가 이미 시연하는 쪽의 말이기 때문입니다.
+- 하지 않은 것: π0를 돌려 보지 않았습니다. 점수와 시간은 논문의 값입니다. 움직이는 그림은 넣지 않았습니다.
+
+## 딥러닝 기초의 강의 linear-regression과 perceptron (2026-12-28)
+
+- 새 페이지 `pages/nn.md`가 있습니다. 순서는 nn-guide, linear-regression, perceptron입니다. autograd, pytorch-mlp, cnn, resnet이 뒤에 섭니다.
+- `linear-regression`: 그림 9개(강의의 15개에서 줄임), 기록은 맞음 41, 고침 8, 뺌 5입니다. `perceptron`: 그림 10개(20개에서 줄임), 맞음 31, 고침 6, 뺌 7입니다. PC의 확인이 없어서 두 강의를 모두 여기서 확인했습니다. 교재 2권이 길게 설명하는 것이라 원래보다 짧게 썼고, 핵심 질문은 뺐습니다.
+- 뒤의 강의가 이을 수 있는 자리: `linear-regression#`의 model(가중치, 편향, 파라미터), mse(손실), gradient(기울기의 부호, 접힌 곳에 연쇄 법칙과 유한 차분), descent(네 단계, 걸음), learning-rate(발산), scale(표준화), normal-equation, test(과적합), robot(선형층, action head). `perceptron#`의 data(AND, OR, XOR), predict, boundary, rule, and(에폭), xor, two-layers(뉴런, 은닉층, 손으로 정한 XOR 신경망), activation(시그모이드, ReLU, ELU, 역전파의 한 문장), robot(MLP의 파라미터 세기)입니다.
+- 정한 말: 절편, 하이퍼파라미터, 퍼셉트론, 활성화 함수, 이진 분류를 용어표에 더했습니다. normal equation, step function, linearly separable은 영어로 둡니다. 경계(decision boundary), 수렴, 발산은 표에 넣지 않고 글에서 영어를 붙였습니다. 넣으면 다른 페이지의 첫 자리에도 영어를 붙여야 합니다.
+- 오차의 부호: linear-regression은 "예측 − 정답", perceptron의 규칙은 "정답 − 예측"입니다. perceptron의 rule에 까닭을 한 문단으로 적었습니다.
+- 도구: `render.py`의 상자에 「교재에서」를 더했습니다.
+- 남은 것: `nn-guide`의 표와 「배우기 전에」는 지금 있는 강의까지만 적었습니다. 마지막 강의를 쓰는 쪽이 줄을 더하고 `check/nn-guide.py`의 표도 늘립니다. 움직이는 그림은 아직 없습니다(XOR를 두 층으로 배우는 그림이 후보입니다).
+
+## 19장의 마지막 강의 groot와 머리글 (2026-12-28)
+
+- 글 `lessons/groot.md`(제목은 "휴머노이드를 위한 모델 GR00T N1"), 그림 12개, 기록과 스크립트 `check/groot.*`가 있습니다. 그림은 `check/groot-figures.py`가 그립니다(펜은 `check/pi0-figures.py`의 것). SVG를 직접 고치지 않습니다. 페이지에서 pi0 다음, 곧 마지막에 섭니다.
+- 기록은 맞음 52, 고침 17, 뺌 4입니다. PC에서 찾은 고칠 곳 16군데를 모두 다시 확인했습니다. E15는 이름의 시작(Stanovich와 West)을 열어 보지 않아 사람 이름을 빼는 것으로 대신했습니다.
+- PC의 목록에 없던 것: N1.7은 지난 사진도 함께 받지만 덩어리는 지금 걸음에서 시작합니다. 그래서 "앞의 8개"가 맞습니다. 덩어리 하나를 만드는 시간은 지금 판인 N1.7의 표로 바꿨습니다. 특별 단원의 교안(makeup 28쪽, 31쪽)에 GR00T의 이름이 나옵니다.
+- 날짜가 있는 말: 공개된 판과 라이선스와 GR00T 2의 상태는 2026-12-28에 본 것입니다. GR00T 2의 코드가 나오면 `groot#versions`의 표, `groot#use`, `groot#2`를 고칩니다.
+- 뒤에서 이을 수 있는 자리: `groot#`의 pyramid, two-systems, middle-layer, pixel-shuffle, cross-attention, embodiment, flow, execution, timing, no-action, latent-action, idm, made-data, neural-trajectory, dexmimicgen, training, results, forgetting, versions, use, 2입니다.
+- 정한 말: 휴머노이드, 확산 트랜스포머를 씁니다. data pyramid, latent action, codebook, inverse dynamics model(IDM), pseudo-action, neural trajectory, adaptive layer norm, pixel shuffle, world action model은 영어로 둡니다. 잠재 벡터(latent vector)와 나누려고 latent action을 옮기지 않았습니다.
+- 머리글(`pages/ch19.md`): 앞의 세 문단은 그대로 두고, 뒤의 다섯 절이 주는 것, 읽는 순서와 시간, 수업 전과 뒤에 읽을 것, 어디서 온 글인지를 더했습니다.
+- 페이지 전체를 한 번 읽고 고친 곳: `rt1`에서 18장을 가리키는 "앞에서"를 "18장에서"로, `pi0`의 "다음 강의"를 "다음 절"로 바꿨습니다. 교안 62쪽의 "제어 주기마다"는 세 절에 이미 있어 `groot`에서는 다시 옮기지 않았습니다.
+- 하지 않은 것: 모델을 돌려 보지 않았습니다. 움직이는 그림은 넣지 않았습니다. 글을 쓰지 않은 쪽의 확인 단계는 아직입니다.
+
+## 딥러닝 기초의 강의 autograd와 pytorch-mlp (2026-12-28)
+
+- 페이지 `nn`의 셋째와 넷째 강의입니다. `autograd`(제목 "역전파"): 그림 10개(강의의 20개에서 줄임), 기록은 맞음 37, 고침 3, 뺌 6입니다. `pytorch-mlp`(제목 "PyTorch의 학습 루프"): 그림 9개(24개에서 줄임), 맞음 40, 고침 5, 뺌 5입니다. PC의 확인이 없어서 모두 여기서 확인했고, 계산은 PyTorch 2.16.0과 그 판의 공식 문서로도 맞춰 보았습니다.
+- 뒤의 강의가 이을 수 있는 자리: `autograd#`의 graph, chain(지역 기울기), backward, fan-out(더하기), reverse-mode(비용과 메모리), sigmoid, xor, result, vanishing(기울기 소실), init(시작 값), pytorch(grad_fn, no_grad, 얼리기). `pytorch-mlp#`의 batch(텐서, 모양, 로짓), cross-entropy, mini-batch, optimizer(모멘텀, Adam, 가중치 감쇠, 워밍업), loop(zero_grad, 클리핑), normalization, early-stopping(검증 손실과 성공률), memory(16바이트, 그래디언트 누적)입니다. `resnet`은 autograd의 vanishing에서 링크로 부릅니다. 지금은 로드맵으로 갑니다.
+- 정한 말: 계산 그래프, 지역 기울기, 자동 미분, 기울기 소실, 잎 텐서, 확률적 경사하강법, 모멘텀, 이동 평균, 워밍업, 조기 종료, 그래디언트 누적을 용어표에 더했습니다. reverse-mode와 forward-mode는 영어로 둡니다. 최적화기는 17장과 18장을 따르고 교재의 옵티마이저를 상자에 적었습니다. 학습 곡선(learning curve)은 표에 넣지 않았습니다. 넣으면 17장의 두 강의에도 영어를 붙여야 합니다.
+- 우리가 돌린 것: `check/pytorch-mlp_run.py`(torch가 있어야 함)가 `check/pytorch-mlp_runs.txt`를 쓰고, `check/pytorch-mlp-figures.py`가 그것으로 `loss-curve.svg`를 그립니다. 이 그림은 SVG 대신 스크립트를 고칩니다.
+- `nn-guide`의 표에 아홉 줄을 더했습니다(모두 19줄). `check/nn-guide.py`의 목록도 늘렸습니다. cnn과 resnet의 줄은 다음 단계가 더합니다.
+- 남은 것: cnn, resnet, 움직이는 그림.
+
+## 19장의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/ch19.html`은 여섯 절, 그림 58개, 문제 92개, 용어 158개입니다.
+
+확인한 것입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 새 코드로 다시 계산했습니다. CLIP의 점수표와 손실과 온도의 하한, RT-1과 OpenVLA의 칸과 토큰 수, π0의 단계와 시간표, GR00T N1의 덩어리와 로봇마다의 파라미터입니다. 틀린 것은 없었습니다.
+- **근거.** 가장 중요한 고침과 성공률의 표를 원문에서 다시 찾았습니다(CLIP, NegCLIP, OK-Robot, CLIPort, RT-1의 표 2, 7, 13, RT-2의 표 4, 5, 6, RT-X, OpenVLA의 표 1, 2, OFT, LIBERO-Plus, π0, FAST, π0.5, Real-Time Chunking, GR00T N1의 표 2, 3, 6, 7, DreamGen, N1.7의 성능표와 설정, GR00T 2의 페이지). 옮긴 숫자는 모두 맞았습니다.
+- **교안.** 링크한 쪽의 글을 모두 읽어 페이지의 말과 견줬습니다. 모두 맞습니다.
+- **링크.** 다른 페이지로 가는 자리는 모두 있습니다. github.com은 이 세션에서 열 수 없어 파일로 가는 링크와 저장소의 README를 raw 주소에서 보았습니다. pi.website는 자동 요청을 거절해(429) 열지 못했습니다.
+- **화면.** 그림 58개를 하나씩 1280 px에서 보았습니다(밝은 테마와 어두운 테마를 번갈아). 400 px는 여덟 곳을 눈으로 보고, 나머지는 `check/look.js`가 네 화면에서 검사했습니다. 고친 그림은 없습니다. `leaks.py`에 걸린 것도 없습니다.
+
+고친 것입니다.
+
+- **지나친 말.** RT-2의 5B에서는 co-fine-tuning의 이득이 2%포인트뿐이고 여섯 칸 가운데 둘은 내립니다. 전에는 두 크기 모두 나았다고만 적었습니다.
+- **빠진 횟수.** RT-1은 모두 3,000번 넘게, OpenVLA의 비교는 모델마다 230번, LoRA는 방법마다 33번, 비트는 80번씩, LIBERO는 묶음마다 500번, GR-1은 과제마다 10번입니다. LoRA와 전체 미세조정의 차이는 한 번도 안 됩니다.
+- **빠진 값.** AGX Thor의 가장 빠른 설정 35.6ms, GR00T 2의 손에 드는 집게 시연 약 1만 시간, 왼손에서 오른손으로 건네는 시험 15번의 결과를 더했습니다. RT-1의 100ms 셈에는 1.7배도 넣었습니다.
+- **예.** LIBERO-Plus의 목표 바꾸기는 논문이 장면으로 보인 "버터"의 예로 바꿨습니다.
+- **읽기.** 쿼리와 키와 값을 π0에서 처음 쓰는 자리에서 풀었습니다. 토큰 874개, 제어 주기의 뜻, System 1과 2의 유래는 한 곳에만 자세히 두었습니다.
+
+기록은 `check/<강의>.md`의 마지막 절에 있습니다. `groot`의 판정은 맞음 53, 고침 17, 뺌 3이 되었습니다. `ch19-sessions`와 `code/ch19-sessions/`는 고치지 않았고, 틀린 곳도 찾지 못했습니다.
+
+다시 하지 않은 것입니다. 모델은 하나도 돌리지 않았습니다. 실제 휴대 전화에서는 보지 못했습니다.
+
+## 딥러닝 기초의 마지막 두 강의 cnn과 resnet, 머리글 (2026-12-28)
+
+- 페이지 `nn`의 글이 모두 들어왔습니다. 순서는 nn-guide, linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet입니다. 그림 55개, 문제 42개입니다.
+- `cnn`(제목 "CNN과 합성곱"): 그림 9개(강의의 17개에서 줄임), 기록은 맞음 30, 고침 2, 뺌 12입니다. `resnet`(제목 "깊은 CNN과 ResNet"): 그림 8개(19개에서 줄임), 맞음 41, 고침 1, 뺌 11입니다. PC의 확인이 없어서 모두 여기서 확인했고, 합성곱과 층의 크기와 파라미터는 PyTorch 2.16.0으로도 셌습니다.
+- 고친 것: 출력이 입력과 같은 만큼 옮겨 간다는 말에 조건(보폭 1, 테두리에 걸리지 않음)을 붙였습니다. spatial softmax의 예를 18장의 예와 좌표로 바꿨습니다. BatchNorm의 "14분의 1"은 학습률 말고 다른 설정도 바꾼 결과라고 적었습니다. 층을 쌓기만 하면 기울기가 전해지지 않는다는 강의의 말은 ResNet 논문과 달라 뺐습니다.
+- 교재 9.8절과 논문이 다른 곳: 교재는 잔차 연결을 기울기 소실로 설명하고, 논문은 그럴 가능성이 낮다고 적습니다. 배치 정규화가 있고 없는 차이라고 `resnet#gradient`의 상자 둘에 적었습니다.
+- 뒤에서 이을 수 있는 자리: `cnn#`의 flatten, convolution(필터, 특징 맵), learn, sharing(이동 등변성), size(패딩, 보폭), channels(1×1 합성곱), pooling(전역 평균 풀링), receptive-field, lenet, robot(자리를 남기기). `resnet#`의 degradation, residual(지름길), gradient, batch-norm(γ와 β, 이동 평균, eval), small-batch(GroupNorm, FrozenBatchNorm), block, structure(ResNet-18의 표), pretrained(전이 학습, 얼리기, 미세조정), robot(ACT와 확산 정책의 비교)입니다.
+- 정한 말: 수용 영역, 파라미터 공유, 최대 풀링, 이동 등변성, 이동 불변성, 잔차 연결, 전이 학습을 용어표에 더했습니다. degradation, bottleneck, GroupNorm, FrozenBatchNorm은 영어로 둡니다. 필터, 보폭, 풀링, 지름길은 글에서만 영어를 붙였습니다. 표에 넣으면 다른 페이지의 다른 뜻(행동 필터, 걸음의 폭)에도 붙여야 합니다. 논문의 plain network는 "평범한 신경망"입니다(교재의 "평범한 CNN").
+- 사진의 칸을 그린 그림 셋(`shift-mlp`, `conv-shift`, `conv-two-filters`)은 두 테마에서 같은 색입니다. 글이 "흰 칸"이라고 말합니다.
+- `nn-guide`: 표가 28줄이 되었고 18장과 19장 앞에 읽을 것을 나눠 적었습니다. 머리글(`pages/nn.md`)에 걸리는 시간과 읽는 순서를 적었습니다.
+- 페이지 전체를 읽고 고친 곳: `linear-regression`에서 ACT, LeRobot, ImageNet이 처음 나올 때 한마디씩 풀었습니다. `pytorch-mlp`의 토큰도 그렇습니다. `autograd`의 ResNet 링크는 `resnet#gradient`로 갑니다.
+- 하지 않은 것: 움직이는 그림(XOR를 두 층으로 배우는 것)은 넣지 않았습니다. `autograd#result`의 표와 그림 둘이 같은 것을 보여 주고, 만들고 시험하는 데 이 단계의 5분의 1이 넘게 듭니다. 글을 쓰지 않은 쪽의 확인 단계와 사이트에 넣는 제안(`rm/nn/join/`)은 아직입니다.
+
+## 딥러닝 기초의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/nn.html`은 일곱 절, 그림 55개, 문제 42개, 용어 131개입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 PyTorch 2.16.0과 새 코드로 계산했습니다. 표에서 틀린 것은 없었습니다. 글에서 하나가 틀렸습니다(`pytorch-mlp#normalization`의 "0.0741rad만 벗어나도". 벗어난 양은 0.0667rad입니다).
+- **그림.** `autograd`의 XOR 그림 둘에서 \(w_{12}\)와 \(w_{21}\)의 이름표가 바뀌어 있어 고쳤습니다. 나머지 53개는 고칠 것이 없었습니다. 앞의 세 강의와 뒤의 세 강의를 한 테마씩, 고친 그림은 페이지의 밝은 테마에서도 보았습니다.
+- **근거.** 고침 25개 가운데 바깥 자료에 기댄 것을 원문과 코드에서 다시 보았고, 다른 주장 서른 개쯤을 더 골라 보았습니다. 확산 정책의 저자들이 한 해석을 넘겨 적은 곳 하나를 줄였습니다.
+- **기호.** 교재와 연습 문제와 18장은 오차의 부호, 행렬의 순서, γ와 β, 합성곱의 식이 같습니다. 수학 페이지만 확률을 \(s\)로 적어서 그 자리에 적었습니다.
+- **링크.** 우리 페이지로 가는 53개의 자리가 모두 있습니다. github.com은 이 세션에서 열리지 않아(403) 파일을 raw 주소에서 보았습니다. doi.org의 두 주소와 nature.com은 자동 요청에 답하지 않았고, 유튜브의 영상은 oembed로 제목만 확인했습니다.
+- **읽기.** 두 번 읽게 되는 문장과 풀지 않은 말 여덟 곳을 고쳤습니다. 표에는 빠진 연습 문제 넷을 더했습니다. 자세한 것은 `check/<강의>.md`의 마지막 절에 있습니다.
+- **다른 페이지.** 17장(bandit-mdp)과 18장(behavior-cloning)에서 "로드맵의 … 강의가 좋습니다"라고 하던 말을 "딥러닝 기초 페이지의 3절, 2절"로 바꿨습니다. 링크가 이미 우리 페이지로 가기 때문입니다. 그래서 `ch17`과 `ch18`도 다시 사이트에 넣어야 합니다.
+- 움직이는 그림은 그대로 없습니다. 실제 휴대 전화에서는 보지 못했습니다.
+
+## 트랜스포머의 강의 tokenizer와 transformer (2026-12-28)
+
+- 새 페이지 `pages/transformer.md`가 있습니다. 순서는 transformer-guide(직접 씀), tokenizer, transformer입니다. gpt와 vit가 뒤에 섭니다.
+- `tokenizer`(제목 "글을 숫자로 바꾸는 토크나이저"): 그림 7개(강의의 17개에서 줄임), 기록은 맞음 33, 고침 4, 뺌 9입니다. `transformer`(제목 "서로를 참고하는 토큰, 트랜스포머"): 그림 8개(11개에서 줄임), 맞음 32, 고침 4, 뺌 5입니다. PC의 확인이 없어서 모두 여기서 확인했고, 어텐션과 층의 계산은 PyTorch 2.16.0으로도 맞춰 보았습니다. 핵심 질문은 뺐습니다.
+- 뒤의 강의가 이을 수 있는 자리: `tokenizer#`의 bytes, vocabulary, unit, bpe, encode, pre-tokenization(특수 토큰), size(한국어), three(글, 사진, 행동의 토큰), fast입니다. `transformer#`의 rnn, need(임베딩), steps(점수, 비율, 섞기), qkv, scale(√d), position, multi-head, residual(잔차 연결, 층 정규화, Pre-LN), block(FFN, 파라미터), encoder-decoder(인과 마스크, 교차 어텐션, 점수 표의 크기)입니다. 인과 마스크는 두 문장만 적었습니다. 자세한 설명은 gpt의 몫입니다. 사진 조각이 행렬을 거치는 것도 한 문장뿐이고 vit의 몫입니다.
+- 정한 말: 서브워드, 특수 토큰, 순환 신경망, 멀티헤드 어텐션, 잔차 연결, 피드포워드 신경망(FFN), 트랜스포머 블록을 용어표에 더했습니다. BPE, pre-tokenization, DCT는 영어로 둡니다. encode, decode, merge는 용어표에 넣지 않고 강의 머리의 `words:`에 적었습니다. 헤드(head)와 바이트(byte)도 표에 없습니다. head는 이미 모델의 끝부분이라는 뜻이고, 바이트를 넣으면 `pytorch-mlp`의 첫 자리에도 영어를 붙여야 합니다.
+- 우리가 돌린 것: `check/tokenizer_run.py`(tiktoken이 있어야 함)가 `check/tokenizer_runs.txt`를 씁니다. `check/tokenizer.py`가 그것을 본문과 그림에 견줍니다.
+- `pi0#fast`, `rt1#action-token`, `act`의 세 곳, `clip#encoders`에서 이 페이지로 링크를 이었습니다. `transformer`의 잔차 연결은 `lesson:resnet`을, 두 강의는 `lesson:gpt`와 `lesson:vit`를 가리킵니다. 옮기기 전에는 로드맵으로 갑니다.
+- 남은 것은 다음 절에서 끝냈습니다.
+
+## 트랜스포머의 마지막 두 강의 gpt와 vit, 머리글 (2026-12-28)
+
+- 페이지 `transformer`의 글이 모두 들어왔습니다. 순서는 transformer-guide, tokenizer, transformer, gpt, vit입니다. 그림 27개, 문제 35개입니다.
+- `gpt`(제목 "다음 토큰을 맞히는 언어 모델, GPT"): 그림 6개(강의의 13개에서 줄임), 기록은 맞음 32, 고침 0, 뺌 12입니다. `vit`(제목 "사진을 조각으로 읽는 ViT"): 그림 6개(17개에서 줄임), 맞음 30, 고침 2, 뺌 10입니다. PC의 확인이 없어서 모두 여기서 확인했습니다. 크기와 파라미터는 `check/gpt_run.py`와 `check/vit_run.py`(PyTorch 2.16.0)로 세었고, 출력 `*_runs.txt`를 `check/gpt.py`와 `check/vit.py`가 견줍니다.
+- 고친 것: 사진 인코더를 고정한 46.7%와 함께 고친 80.0%는 OpenVLA가 아닌 다른 VLA 둘의 결과입니다(OpenVLA 논문 부록 D.3). "수천만 장이면 ViT가 앞선다"는 모델과 지표에 달린 말이라, 표의 두 끝(130만 장과 3억 장)으로 바꿨습니다.
+- `check/tokenizer.md`의 35번: 열지 않고 적었던 ViT 논문의 식 1을 열어 확인하고 근거를 고쳐 적었습니다. 판정은 그대로입니다.
+- 뒤에서 이을 수 있는 자리: `gpt#`의 next, label, mask(인과 마스크, 교사 강요), loss, structure(문맥 길이, weight tying, GELU), generate(autoregressive), sampling(온도, top-k), size(scaling law), robot입니다. `vit#`의 patch, embedding, cls, position, encoder, cost(토큰 수), data(inductive bias), robot(조각을 모두 넘기기)입니다.
+- 정한 말: 문맥 길이, 교사 강요를 용어표에 더했습니다. self-supervised learning, scaling law, weight tying, GELU, inductive bias, patch, patch embedding은 영어로 두고, patch는 글에서 "조각"이라고 씁니다. top-k는 강의 머리의 `words:`에 있습니다.
+- 줄인 것: 학습률의 워밍업과 코사인(`pytorch-mlp#optimizer`), RT-2의 크기 실험과 양자화(`vla-tokens`), pixel shuffle(`groot`)은 링크로 이었습니다.
+- `transformer-guide`: 표가 25줄이 되었고 18장과 19장 앞에 읽을 것을 나눠 적었습니다. LoRA는 표 밑의 한 줄입니다.
+- 이 페이지로 이은 곳: `clip#encoders`, `vla-tokens#vlm-vla`와 `#openvla`, `pi0#action-expert`, `groot#pixel-shuffle`, `nn-guide#before`에 링크를 하나씩 더했습니다.
+- 하지 않은 것: 움직이는 그림(쿼리를 옮기며 가중치 보기)은 넣지 않았습니다. `transformer#steps`, `#qkv`, `#scale`의 그림 넷과 표가 같은 계산을 이미 숫자로 보여 줍니다. 글을 쓰지 않은 쪽의 확인 단계와 사이트에 넣는 제안(`rm/tf/join/`)은 아직입니다.
+
+## 트랜스포머의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/transformer.html`은 다섯 절, 그림 27개, 문제 35개입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 PyTorch와 새 코드로 계산했습니다. 어텐션, 소프트맥스, √d, 층 정규화, 파라미터, 토큰과 조각의 수에 틀린 것은 없었습니다. 글로 옮긴 것 하나를 고쳤습니다(교재의 두 헤드는 "서른 칸쯤"은 34.9칸과 30.1칸이라 "30칸 넘게"입니다).
+- **근거.** 고침을 원문에서 다시 보고 다른 주장 서른 개쯤을 더 보았습니다. 둘을 고쳤습니다. `gpt#size`의 손실 표는 "배우지 않은 글"의 값이라고 할 수 없습니다. `vit#data`에서 ACT가 ResNet-18을 쓰는 것은 ViT 논문의 결과로 설명된 적이 없어 말을 줄였습니다.
+- **기호.** 점수 표의 행과 열, 마스크의 방향은 교재, 연습 문제 159번에서 162번, 18장의 ACT와 같습니다. 다른 것은 교재의 C(여기서는 d), 논문이 벡터를 눕히는 것, `gpt`가 위치를 1부터 세는 것이고, 그 자리에 한 번씩 적었습니다. 나누는 수가 헤드 하나의 크기라는 것과, 순서를 모른다는 말의 조건도 더했습니다.
+- **그림.** 27개를 1280 px에서 한 테마씩 보았습니다. 화살표와 칸의 이름표가 모두 맞고, 고친 그림은 없습니다. 400 px는 열여덟 곳을 눈으로 보았습니다.
+- **링크.** 우리 페이지로 가는 자리는 모두 있고 말하는 것과 맞습니다. github.com은 이 세션에서 열리지 않습니다(403). 유튜브의 영상 하나는 자동 요청을 거절했습니다(429).
+- **읽기.** 두 번 읽게 되는 곳(거꾸로 적용한 merge, FFN의 넷째 숫자)을 풀었습니다. 자세한 것은 `check/<강의>.md`의 마지막 절에 있습니다.
+- 다시 하지 않은 것: 토크나이저를 배우게 하는 실험과 학습하기 전의 손실 10.99는 출력만 보았습니다. 움직이는 그림은 그대로 없습니다. 실제 휴대 전화에서는 보지 못했습니다.
+
+## 생성 모델의 강의 vae와 ddpm, 머리글의 표 (2026-12-28)
+
+- 새 페이지 `pages/generative.md`가 있습니다. 순서는 generative-guide, vae, ddpm입니다. flow-matching과 one-step-flow가 뒤에 섭니다.
+- `vae`(제목 "VAE와 CVAE"): 그림 9개(강의의 19개에서 줄임), 기록은 맞음 25, 고침 3, 뺌 7입니다. `ddpm`(제목 "확산 모델 DDPM"): 그림 9개(22개에서 줄임), 맞음 32, 고침 4, 뺌 7입니다. PC의 확인이 없어서 모두 여기서 확인했습니다. 교재 15장과 18장의 두 절이 설명하는 것은 짧게 쓰고 이었습니다.
+- 고친 것 가운데 큰 것: DDPM의 1,000단계는 되돌리기 쉽게 하려고 고른 수라고 강의가 적었는데, 논문은 작은 β의 까닭으로만 그것을 들고 1,000은 앞선 연구의 횟수에 맞췄다고 적습니다. ELBO와 손실이 같은 일이라는 말에는 재구성 손실이 음의 로그 확률일 때라는 조건을 붙였습니다.
+- 뒤의 강의가 이을 수 있는 자리: `vae#`의 autoencoder, gaps, encoder(정규 분포, prior와 posterior), reparam, kl(KL, ELBO), beta(posterior collapse), sampling(보간, 흐릿함), cvae. `ddpm#`의 one-shot(사이가 이어지는 디코더), forward, jump(5단계 일정, linear과 코사인), small-steps, noise(학습의 순서), reverse, modes(두 봉우리의 가능성), steps(DDIM, 단계의 수와 사이에 떨어지는 비율), robot입니다.
+- 데이터의 예는 ±2로 반반 갈린 숫자 하나입니다. `pi0#modes`와 같은 데이터라, flow-matching도 이것을 쓰면 세 곳을 나란히 견줄 수 있습니다. 5단계 일정은 `diffusion-policy`의 것과 같습니다.
+- 글자: 만드는 것은 \(x_t\), 단계는 \(t\)(1부터 T, 클수록 잡음)입니다. 논문과 교재를 따랐습니다. 18장의 \(A^k\), π0의 \(\tau\)와 다른 점은 `generative-guide#symbols`의 표와 `ddpm`의 첫 상자에 적었습니다. flow-matching의 시각을 정하면 표에 칸을 더합니다. 로봇의 걸음과 나누려고 단계라고만 적습니다.
+- 정한 말: 오토인코더, 잠재 공간, 재구성 손실, 앞으로 가는 과정, 시간 임베딩을 용어표에 더했습니다. prior, posterior, posterior collapse, ELBO는 영어로 둡니다. 생성 모델은 표에 넣지 않았습니다. 넣으면 19장의 "영상 생성 모델"에도 영어를 붙여야 합니다.
+- 우리가 돌린 것: `check/vae_run.py`(PyTorch와 MNIST, 10분쯤)와 `check/ddpm_run.py`(numpy, 몇 초). 출력은 `check/vae_runs.txt`와 `check/ddpm_runs.txt`이고, 두 확인 스크립트가 본문의 표와 견줍니다. `paths-1d.svg`는 `check/ddpm-figures.py`가 그립니다.
+- 다른 강의에 더한 링크: `act#cvae`(둘), `diffusion-policy#heads`, `off-policy#gaussian`에서 이 페이지로. 그래서 `out/ch17.html`과 `out/ch18.html`도 다시 만들었습니다.
+- 남은 것: flow-matching, one-step-flow, 찾아가기 표의 그 줄(`check/generative-guide.py`의 목록도), 움직이는 그림, 글을 쓰지 않은 쪽의 확인.
+
+## 생성 모델의 마지막 두 강의 flow-matching과 one-step-flow, 머리글 (2026-12-28)
+
+- `flow-matching`(제목 "흐름 맞추기"): 그림 5개(강의의 13개에서 넷을 남기고 하나를 새로 그림), 기록은 맞음 21, 고침 4, 뺌 9입니다. `one-step-flow`(제목 "한 단계로 만들기"): 그림 5개(8개에서 줄임), 맞음 32, 고침 5, 뺌 9입니다. PC의 확인이 없어서 모두 여기서 확인했습니다. 19장의 `pi0#flow`에 있는 계산은 되풀이하지 않고 이었습니다.
+- 고친 것 가운데 큰 것 둘. 첫째, 강의는 DDIM이 적은 단계에서 못한 까닭을 경로가 휘어서라고 적었는데, DDIM의 한 단계는 흐름 맞추기의 오일러 한 단계와 같은 계산입니다. 다른 것은 묻는 시각이고, 코사인 일정이면 둘이 거의 같습니다. 둘째, 강의는 한 단계로 쓰려면 그에 맞는 학습이 필요하다고 적었는데, 2026년 10월의 논문(2610.30735)은 큰 VLA에서 다시 가르치지 않아도 성공률이 거의 같다고 보고했습니다.
+- 글자: 시각은 \(\tau\), 0이 잡음이고 1이 데이터입니다(19장과 같음). 데이터는 \(x_1\)입니다. DDPM의 \(x_1\)과 뜻이 달라 `generative-guide#symbols`에 적었습니다. "평균 속도"는 `one-step-flow`에서 한 길의 시간 평균에만 씁니다. 한 자리를 지나는 선들의 평균은 "선들의 평균"이라고 적습니다.
+- 정한 말: 증류(2권 19.11절), 선생 모델과 학생 모델(같은 절. 20장의 teacher와 student는 강화 학습의 두 정책이라 영어로 둠), consistency 모델, shortcut 모델. velocity field, ODE, reflow, MeanFlow는 영어로 둡니다. 평균 속도와 순간 속도는 표에 넣지 않았습니다. 넣으면 16장에도 영어를 붙여야 합니다.
+- 뒤에서 이을 수 있는 자리: `flow-matching#`의 field, average, curve, steps, diffusion, robot. `one-step-flow#`의 mean-velocity, reflow, consistency, shortcut, meanflow, compare, robot입니다.
+- 코드: `code/flow-matching/steps.py`와 `code/one-step-flow/identity.py`. 표준 라이브러리만 쓰고, 확인 스크립트가 다시 돌려 찍힌 글과 견줍니다. 그림 `spacing.svg`는 `check/flow-matching-figures.py`가 그립니다.
+- 움직이는 그림은 넣지 않았습니다. 후보였던 "잡음에서 두 봉우리로 가는 점들"이 보여 줄 것은 단계의 수와 묻는 시각인데, 그림 `spacing.svg`와 표, 숫자를 바꿔 돌릴 수 있는 코드가 같은 것을 보여 줍니다.
+- 날짜가 있는 말: `one-step-flow#robot`의 비교와 iMF의 1.72는 2026-12-28에 읽은 판입니다. 이 분야는 달마다 새 논문이 나옵니다.
+- 다른 강의에 더한 링크: `pi0#flow`(로드맵의 강의라고 적은 문장을 고침), `pi0#modes`, `groot#flow`, `ddpm`의 noise, steps, robot, `diffusion-policy#questions`의 마지막 문단(이름과 설명을 고침). 그래서 `out/ch18.html`과 `out/ch19.html`도 다시 만들었습니다.
+- 남은 것: 글을 쓰지 않은 쪽의 확인.
+
+## 생성 모델의 마지막 확인 (2026-12-28)
+
+글을 쓰지 않은 쪽이 페이지를 첫 줄부터 끝까지 읽고, 숫자와 근거를 다시 확인했습니다. `out/generative.html`은 다섯 절, 그림 28개, 문제 25개입니다.
+
+- **숫자.** 쓴 쪽의 스크립트를 쓰지 않고 PyTorch로 계산했습니다. KL, 재매개변수화, 건너뛰는 식, 거꾸로 한 단계, DDIM과 오일러의 비율, 평균 속도, MeanFlow의 식에 틀린 것은 없었습니다. MNIST의 β 표도 씨앗 하나씩 새로 배우게 해 맞춰 보았습니다.
+- **근거.** 고침과 다른 주장 서른 개쯤을 원문에서 다시 보았습니다. 논문에서 옮긴 숫자는 모두 맞습니다. 흐름 맞추기의 기록이 보았다고 적은 두 논문(2209.15571, 2412.06264)은 이때 처음 열었고, 기록을 고쳤습니다.
+- **고친 것.** 없는 자리로 가는 링크 셋(`pi0#pi0-time`), 네 번 묻는 것을 한 번 더 묻는다고 적은 문장, DDIM에는 없는 "단계마다 더하는 잡음", 서로 다른 시험의 84%와 78%, 그림 둘(`vae.svg`의 β, `meanflow.svg`의 비율)입니다. 두 번 읽게 되는 문장 열 곳쯤을 풀었습니다.
+- **시험.** `test_roadmap.py`는 우리 페이지끼리의 링크에서 페이지가 있는지만 보고 자리는 보지 않았습니다. 이제 자리도 봅니다.
+- **글자와 방향.** 교재, 167번, 168번, 18장, 19장과 견줘 `generative-guide#symbols`의 표가 맞습니다.
+- **그림.** 28개를 1280 px에서 한 테마씩, 400 px는 열여덟 곳을 눈으로 보았습니다.
+- **링크.** 바깥 주소는 열립니다. github.com은 이 세션에서 열리지 않아(403) 교재의 절은 받아 둔 원고의 제목으로, PyTorch의 예제는 원본 파일의 주소로 확인했습니다.
+- 남은 것: 실제 휴대 전화에서는 보지 못했습니다. 한 단계 정책의 비교는 2026년 12월의 것이라 새 논문이 나오면 다시 봅니다.
+
+## 19장의 강의 vla-rl (2026-12-28)
+
+- 글 `lessons/vla-rl.md`(제목은 "스스로 해 보고 나아지는 VLA"), 그림 11개(`check/vla-rl-figures.py`가 그림), 기록과 계산 `check/vla-rl.*`, 본문의 코드 `code/vla-rl/cup_rl.py`와 그 출력이 있습니다. `ch19`의 7절이고 `groot` 뒤에 옵니다. PC의 확인이 없던 강의라 처음부터 여기서 확인했습니다. 판정은 맞음 50, 고침 12, 뺌 6, 확인 못 함 1입니다.
+- 가장 큰 고침 셋: 단계마다 넣은 잡음은 다 배운 뒤에 뺍니다(ReinFlow, πRL, DPPO). RL4VLA의 보상은 점수가 바뀐 만큼만 줍니다(코드). RECAP의 positive가 95%에 닿는 것은 비평가가 정확할 때이고, 끝의 성공으로 붙이면 filtered BC와 같은 86.7%입니다.
+- 17장이 이미 설명한 것(이점, 확률 비율, 클리핑, GAE, off-policy, HIL-SERL의 표)은 링크로 이었습니다. 기호도 17장과 5절의 것입니다.
+- 날짜가 있는 말: `vla-rl#now`의 LeRobot, RLinf, RL Token은 2026-12-28에 본 것입니다. LeRobot에 RECAP이 들어가면 고칩니다.
+- 글을 쓰지 않은 쪽의 확인은 아래 "19장의 7절과 8절 확인"에 있습니다.
+
+## 19장의 마지막 강의 world-model (2026-12-28)
+
+- 글 `lessons/world-model.md`(제목은 "해 보기 전에 그려 보는 world model"), 그림 9개(`check/world-model-figures.py`가 그림), 기록과 계산 `check/world-model.*`, 본문의 코드 `code/world-model/rail.py`와 `cem.py`와 그 출력이 있습니다. `ch19`의 8절이고 `vla-rl` 뒤에 옵니다. PC의 확인이 없던 강의라 처음부터 여기서 확인했습니다. 판정은 맞음 47, 고침 13, 뺌 6입니다.
+- 가장 큰 고침 셋: PlaNet의 120,000번은 행동을 한 번 고를 때의 수이고, 고른 행동은 두 번에서 여덟 번 되풀이합니다. 직선인 reward model은 새 기록을 더해도 충전기를 지나칩니다. 미분으로 행위자를 고치는 것은 첫 Dreamer이고, DreamerV3는 REINFORCE입니다.
+- MPC의 말은 16장을 따르고 `ch16-sessions`의 7, 8, 9차시로 이었습니다. DreamGen과 latent action은 6절로 이었습니다.
+- 날짜가 있는 말: `world-model#now`의 LeRobot, V-JEPA 2.1, Cosmos 3, world action model의 비교는 2026-12-28에 본 것입니다.
+- 글을 쓰지 않은 쪽의 확인은 아래 "19장의 7절과 8절 확인"에 있습니다.
+
+## 19장의 7절과 8절 확인 (2026-12-28)
+
+- 글을 쓰지 않은 쪽이 vla-rl과 world-model을 끝까지 읽고, 수를 새 코드로 다시 계산하고, 고침 스물다섯과 표의 수를 논문과 공개 코드에서 다시 찾았습니다. 무엇이 달라졌는지는 `check/vla-rl.md`와 `check/world-model.md`의 6절에 있습니다. 판정 수는 그대로입니다.
+- 뜻이 잘못 읽히던 곳 넷: VLA와 world action model의 72번과 78번이 서로 바뀌어 읽히던 문장, 남은 걸음으로 정한 가치와 성공할 확률로 적은 예가 섞인 RECAP의 계산, 판정기의 5분(모으는 시간), 서론의 미끄러진 컵(논문의 장면은 엉뚱한 자리를 잡은 것).
+- 비평가가 내는 것은 17장처럼 "가치(value)"로 적습니다. 시뮬레이션 표에는 과제마다 몇 번 해 본 값인지 적었습니다.
+- 없는 자리로 가던 링크가 하나 있었습니다(`teleop-dataset#public`). 다른 페이지의 자리가 있는지는 `build.py`도 `test_roadmap.py`도 보지 않습니다. `out/`의 아홉 페이지를 따로 훑어 이것 하나뿐임을 확인했습니다.
+- 그림 셋을 고쳤습니다: `vla-rl/method-map`, `vla-rl/advantage-label`, `world-model/latent`.
+
+## 9장의 더 알아보기 (2026-12-28, 확인 끝)
+
+`more/ch9.md`에 세 강의를 모자란 부분만 넣었습니다. 원래 페이지 `robotics/ch9/page/vision.html`의 글은 그대로입니다.
+
+- **들어간 것.** camera-geometry: homography, Zhang의 첫 답과 보드를 기울이는 까닭, 두 방향의 extrinsics, `camera_info`. hand-eye-calibration: 손목과 고정, 이동이 정해지는 조건, 자세 모으기, OpenCV의 다섯 방법, 결과를 의심하는 법, 도구와 등록. lidar-perception: 수업의 탁자(`vision_scene.py`)에서 칸으로 솎기, RANSAC, 묶기, 그다음 라이다, PointPillars, mAP 읽기, 추적, 사진과 합치기.
+- **빠진 것과 그 자리.** 핀홀, K, 역투영, 왜곡, 재투영 오차는 9장 6차시, 깊이와 스테레오는 7차시, ArUco와 AX = XB와 SVD는 8차시, 라이다의 원리는 11장, 마할라노비스 거리는 8장 4차시에 있습니다. PointPillars의 회귀 목표와 손실, NDS의 식, Autoware의 추적기와 CenterPoint는 이 페이지에 필요하지 않아 뺐습니다.
+- **판정.** camera-geometry는 맞음 23, 고침 6, 뺌 2. hand-eye-calibration은 맞음 26, 고침 5, 뺌 3. lidar-perception은 맞음 34, 고침 6, 뺌 7.
+- **확인 단계에서 고친 것.** 확인 문제의 카메라가 탁자 속에 있던 것, 옮기기만 하면 회전도 모른다는 말(회전을 먼저 푸는 방법에만 맞음), Tsai와 Lenz의 까닭, 마주 오는 차의 예, 30번뿐이던 되풀이. 더한 것은 `PARK`의 거울상, 흩어짐 1mm 기준의 조건, 검출기의 이름을 어디까지 믿을지입니다. 자세한 것은 세 기록의 4절에 있습니다.
+- **다시 돌리기.** 코드 다섯은 NumPy만 쓰고 몇 초 안에 끝납니다. OpenCV 5.1.0이 낸 답은 `check/camera-geometry_run.py`와 `check/hand-eye-calibration_run.py`, MuJoCo와 견준 것과 수백 번 되풀이한 것은 `check/lidar-perception_run.py`(4분쯤)가 `_runs.txt`에 씁니다. `figures/lidar-perception/table-objects.svg`는 `check/lidar-perception-figures.py`가 그립니다.
+- **남은 것.** ROS 2의 노드, 진짜 카메라와 로봇, MoveIt Calibration, easy_handeye2, 라이다와 신경망 검출기는 돌려 보지 않았습니다. 두 도구가 Lyrical에서 되는지도 모릅니다. 2장의 강의와 합친 뒤에 더할 링크 둘이 있습니다.
+
 ## 남은 것
 
-- 쓰고 있는 것(2026-12-24): 19장(clip, rt1, vla-tokens, pi0, groot). 그다음은 딥러닝의 세 페이지, 19장의 둘(vla-rl, world-model), 2장에서 13장까지에 더할 부분입니다. 2~13장에는 페이지에 없는 것만 절로 더합니다.
+- 강의 58개가 모두 우리 페이지에 있습니다. 판 62, 64, 66에 나누어 들어갔습니다(위의 표). 마지막 스무 강의는 2장부터 13장까지의 페이지 끝에 「더 알아보기」로 넣었고, 그 페이지에 없는 부분만 넣었습니다. 무엇을 넣고 뺐는지는 `../workflow/handover/codex-1214/lessons/more/plan-<장>.md`에 있습니다.
+- 로드맵이 새 강의를 내거나 고치면 커밋 `5dc3c08`과 견주어 달라진 것만 봅니다.
+- 19장: GR00T 2의 코드가 나오면 `groot#versions`, `groot#use`, `groot#2`를 고칩니다. LeRobot에 RECAP이 들어가거나 world model 칸이 바뀌면 `vla-rl#now`와 `world-model#now`를 고칩니다. 수업이 19차시와 20차시를 나가면 '수업에서' 상자를 수업 기록과 견줍니다.
+- 20장: 5일차 교안의 새 판 「학습과현장-5일차-첫째날.pdf」(21~23차시, 69쪽)가 나왔습니다. 아직 수업 저장소에 없습니다. `ch20-sessions`의 교안 링크는 그 PDF를 본 뒤에만 옮깁니다. 맞는 쪽의 표는 `../HANDOFF.md`의 「새 교안」 절에 있습니다.
 - 20장: 수업이 끝나면 `ch20-sessions`의 숫자를 수업 기록과 견줍니다. 수업이 쓰는 LeRobot의 판이 정해지면 안전 부분을 그 판에서 다시 읽습니다.
 - 18장의 용어는 강의마다 처음에 영어를 다시 붙입니다. 강의 하나만 떼어 읽어도 되게 한 것입니다. 앞에서 푼 말은 짧게 되짚고 그 자리로 이었습니다.
 - 사이트에 넣기: `README.md`의 "사이트에 넣기".
@@ -365,10 +593,134 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch17` | bandit-mdp, policy-gradient, ppo, off-policy | 넣음 (판 53) |
 | `ch18` | teleop-dataset, behavior-cloning, dagger, act, diffusion-policy, in-context-imitation | 넣음 (판 57, 직접 쓴 `ch18-sessions`와 함께. behavior-cloning은 판 53부터) |
 | `ch15` | grasping, classical-pick, impedance-control | 넣음 (판 55, 직접 쓴 `ch15-sessions`와 함께) |
-| `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | rt1, vla-tokens, pi0, groot은 확인 끝(PC). 나머지는 PC에서 확인 중 |
+| `ch19` | clip, rt1, vla-tokens, pi0, groot, vla-rl, world-model | 모두 페이지에 넣음(2026-12-28, 직접 쓴 `ch19-sessions`와 함께). 여덟 부분의 확인 끝. 넣음 (판 62, vla-rl과 world-model은 판 64) |
 | `ch20` | sim2real-locomotion, real-robot | 넣음 (판 58, 직접 쓴 `ch20-sessions`와 함께) |
 | `ch14` | path-tracking, driving-stack | 넣음 (판 60, 직접 쓴 `ch14-sessions`와 함께) |
-| 새 페이지 셋(딥러닝 기초, 트랜스포머, 생성 모델) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet / tokenizer, transformer, gpt, vit / vae, ddpm, flow-matching, one-step-flow | PC에서 확인하는 대로 |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 2장 transforms, vectors-matrices. 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 7장 ros2-control. 8장 probability, derivatives, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 12장 pid-control. 13장 motion-planning, trajectory-generation, path-planning | PC에서 확인하는 대로. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| 새 페이지 `nn`(딥러닝 기초) | linear-regression, perceptron, autograd, pytorch-mlp, cnn, resnet | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `nn-guide`와 함께). 넣음 (판 62) |
+| 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `generative-guide`와 함께). 넣음 (판 64) |
+| 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
+| `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `day2`의 끝 (「더 알아보기」) | forward-kinematics, inverse-kinematics | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch4`의 끝 (「더 알아보기」) | mujoco-sim | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch5`의 끝 (「더 알아보기」) | ros2-basics | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch8`의 끝 (「더 알아보기」) | derivatives, probability, kalman-filter | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch9`의 끝 (「더 알아보기」) | camera-geometry, lidar-perception, hand-eye-calibration | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch11`의 끝 (「더 알아보기」) | visual-slam, particle-filter, lidar-slam | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch13`의 끝 (「더 알아보기」) | motion-planning, trajectory-generation, path-planning | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 
-사이트 한 판에는 파일이 511개까지 들어가고 판 60에 482개입니다. 새 페이지 넷(`ch19`와 셋)이 들어갈 자리가 있습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
+사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
+
+## 2장 페이지의 「더 알아보기」: vectors-matrices와 transforms (2026-12-28)
+
+- `more/ch2.md`가 두 강의를 2장 페이지(`robotics/intro/ch2.html`)의 끝에 넣습니다. 그 페이지에는 용어집이 없어서 `</main>` 바로 앞에 들어갑니다. 어느 부분을 넣고 뺐는지는 두 확인 기록의 3절에 있습니다.
+- 기호는 2장 페이지의 `T_A_B`를 따릅니다. 쿼터니언은 [w, x, y, z]입니다.
+- 강의의 그림 `gimbal-lock`이 틀렸습니다. 피치 90°에서 롤과 요가 같은 방향으로 돈다고 그렸는데 반대입니다. 화살표와 글을 고쳤습니다.
+- 2장 페이지에는 색의 이름(`--ink-2` 따위)이 없습니다. `build.py`의 `BORROWED`가 사이트 막대의 색에서 빌려 옵니다. 더한 강의끼리의 링크도 이때부터 됩니다.
+- 2장 페이지의 머리에 있는 차시 목록은 손으로 쓴 것입니다. 새 절로 가는 링크를 2026-12-29에 더했습니다(`../robotics/intro/ch2.html`).
+- 넣은 것: 목표까지 가는 벡터, 경사로의 내적, 행렬과 벡터의 곱을 열로 읽기, 행렬끼리의 곱, 역행렬과 표식 두 개의 보정. 회전 행렬의 유도, 점을 돌리기와 좌표계 바꾸기, 3×3 동차 변환의 숫자 예, 오른쪽 곱과 왼쪽 곱, 역변환, 세 축의 회전과 광학 좌표, 짐벌 락의 까닭, 회전축 찾기, 쿼터니언의 곱, slerp, odom과 map.
+- 뺀 것과 그 자리: 벡터의 정의와 내적의 기하(`linalg` 1, 6절), 행렬식(`detgrad` 1절), 코사인 유사도(`ch19`의 clip), 픽셀 행렬(`ch9` 6차시), 쭉 편 팔의 야코비안(`day2` 3.7절), 손목 카메라(`ch6` 27차시), 호와 twist(`ch11` 11.2절), 로드리게스 공식(`day2` 3.3절).
+- 확인 끝(2026-12-28, 글을 쓰지 않은 쪽). 무엇을 다시 보고 무엇이 바뀌었는지는 두 확인 기록의 마지막 절에 있습니다. 교안 basics1 50쪽과 원고 2.4절의 "하늘을 정면으로 보면(피치 90도)"은 수업 코드의 약속과 부호가 반대입니다. 글에 상자로 적었습니다.
+- 남은 것: ROS 2와 tf2는 돌려 보지 않았습니다. `out/ch2.html`을 사이트 막대 없이 어두운 테마로 열면 코드의 글자가 흐립니다. 색을 막대에서 빌려 오기 때문이고, 사이트에 들어간 모습에서는 맞습니다. 그래서 `check/look.js`는 `wrap_page`를 거친 사본으로 돌립니다.
+
+## 7장의 더 알아보기: ros2-control (2026-12-29)
+
+- `more/ch7.md`가 7장 페이지(`robotics/ch7/page/hardware.html`)의 용어집 앞에 강의 `ros2-control`을 넣습니다. 강의는 Jazzy를 설명하고 수업은 Lyrical을 쓰므로, 기본값과 뜻을 Lyrical에 풀린 판(ros2_control 6.14.0, ros2_controllers 6.11.1)의 코드에서 다시 확인했습니다. 기록은 `check/ros2-control.md`입니다.
+- 강의에 없는 것을 더했습니다: STS3215용 드라이버 `feetech_ros2_driver`(커밋 f329033)가 토크를 켜고 끄는 때, 실제 팔을 켜기 전의 순서, 허용 오차를 보여 주는 코드 `code/ros2-control/tolerances.py`.
+- 뺀 것: 그림 `rc-gz-gain`과 `rc-moveit-seq`, UR과 Franka에만 있는 이야기, gz_ros2_control의 이득.
+- 글을 쓰지 않은 쪽이 확인했습니다. 더한 것: 관절이 이미 한계 밖이면 제어기가 바로 꺼지는 일, 드라이버가 켤 때의 읽기 실패를 알아채지 못하는 일, 다시 active로 올려도 토크가 돌아오지 않는 일, 켜고 끄는 명령. 고친 것은 `check/ros2-control.md`의 2절에 있습니다.
+- 뺀 것이 있는 자리: 감속비는 7장 25차시(7.11), 1차 지연은 24차시(7.7), 길에 시각을 매기는 일은 13장 19차시, 계획 쪽의 MoveIt은 15장 `classical-pick`입니다.
+- 다시 볼 때: ros2_controllers의 다음 판이 Lyrical에 풀리면 `stopped_velocity_tolerance`의 결함(#2849) 문장과 판 번호를 고칩니다. 드라이버의 판도 함께 봅니다. ROS 2와 실제 팔에서 돌린 것은 없습니다.
+
+## 12장의 더 알아보기: pid-control (2026-12-29)
+
+- `more/ch12.md`가 12장 페이지(`robotics/ch12/page/pid.html`)의 용어집 앞에 강의 `pid-control`을 넣습니다. 강의의 카트 대신 본문의 진자와 2관절 팔로 모든 수를 다시 구했습니다. 기록은 `check/pid-control.md`입니다.
+- 넣은 것: 박자가 늦은 순간의 D 항, 돌아가는 중에 바꾸는 이득, minimum jerk 목표가 치르는 값, 목표의 속도와 가속도 앞먹임, 서두르면 팔꿈치가 흔들리는 일, 정책이 1초에 30개 보내는 목표(계단과 선), PID의 박자가 더 빨라야 하는 까닭.
+- 뺀 것과 그 자리: P, D, I와 처짐과 와인드업(12.2~12.6절), 미분 킥과 잡음(12.7절), 중력 앞먹임(12.9절), 적분법의 비교(4장 15차시), minimum jerk의 식(15장 `classical-pick#path`), 층마다 다른 빠르기(19장 `pi0#two-systems`), SO-101 서보의 이득(12장 실물, 20장 `real-robot#servo`).
+- 강의와 달라진 것: 시간을 재도 늦음은 남음, 이득은 \(k_p\)와 \(k_d\)도 바꾸는 순간 뜀, 같은 시간이면 minimum jerk가 경사 목표보다 팔꿈치를 더 흔듦, 손끝의 변화량을 내는 정책도 있음, LeRobot은 곧은 선으로 잇고 기본값은 잇지 않음.
+- 글을 쓰지 않은 쪽이 확인했습니다(2026-12-29). 고친 것: 어깨 가속도의 칸(0.04초 평균으로), 느린 박자의 흔들림 폭(46~67도), 380N·m의 셈, 정책이 1초에 30번 계산한다는 말. 더한 것: `control_toolbox`의 PID가 오차를 미분해 목표가 뛸 때와 처음 부를 때 킥이 나간다는 주의.
+- `policy-gradient.md`의 링크 하나를 본문의 D 항(`page:ch12#s14-3`)으로 바꿨습니다. `lesson:pid-control`은 이제 더한 절로 갑니다.
+- 남은 것: 본문 15차시 과제 1의 마지막 문장(모서리를 둥글리면 휘청임이 더 줄어든다)은 같은 0.5초에서는 반대입니다. 본문을 고칠지는 주 세션이 정합니다. 실제 모터, LeRobot, ROS 2에서는 돌리지 않았습니다. Flash와 Hogan 1985는 초록만 읽었습니다. `control_toolbox`의 다음 판이 Lyrical에 풀리면 D 항의 문장을 다시 봅니다.
+
+## 11장의 「더 알아보기」: lidar-slam, particle-filter, visual-slam (2026-12-29)
+
+- `more/ch11.md`가 세 부분을 이 순서로 싣습니다: `lidar-slam`(slam_toolbox와 Cartographer), `particle-filter`(Nav2의 AMCL), `visual-slam`(비주얼 SLAM과 VIO). 앞의 둘은 11장에 없는 것만 옮겼고, `visual-slam`은 거의 모두 옮겼습니다. 삼각측량의 식과 거리 오차의 표는 9장과 10장으로 이었습니다.
+- 확인 기록의 판정: `lidar-slam` 맞음 26, 고침 9, 뺌 6. `particle-filter` 맞음 25, 고침 9, 뺌 5. `visual-slam` 맞음 49, 고침 11, 뺌 6.
+- `lidar-slam`에서 크게 고친 것: slam_toolbox는 끝난 칸을 지난 횟수에 두 번 세어 한 번 찍힌 것을 지우는 데 여덟 번이 듦, 스캔을 맞추는 곳은 최근 스캔 10개, 루프의 거리는 스캔 점의 평균 자리 사이, Cartographer의 조각은 스캔 180개, slam_toolbox의 지도에는 중간값이 없음.
+- `particle-filter`에서 크게 고친 것: `/amcl_pose`의 공분산은 모든 입자의 것, 방향의 잡음은 회전 둘을 더해 9.1도, 점수는 세제곱의 합. `nav2_amcl`의 필터 파일을 컴파일해 11장의 방에서 돌렸습니다(`check/particle-filter_run.py`). 권하는 `recovery_alpha` 값은 그 방에서 도움이 되지 않았습니다.
+- `visual-slam`에서 크게 고친 것: 모르는 값은 3060개(강의는 6060), BRIEF의 0과 1이 거꾸로, 지역 지도 스레드의 시간은 383.59ms, 중력의 방향은 움직이는 동안 찾는 것, 5초를 이을 때는 기운 정도의 몫이 치우침보다 큰 것.
+- 수업의 24교시 과정 교안(`slam3`, `slam4`)이 같은 주제를 다룹니다. 그 코드(c13~c24)는 교재 저장소의 `build-src/vol3/v3c11`과 `additional/slam_lab34`에 있습니다. c15와 c20은 다시 돌려 교안과 견주었고, c22~c24는 OpenGL이 없어 돌리지 못했습니다.
+- 뺀 것과 그 자리: 지도와 위치의 순환(11장 들어가며), 오도메트리 오차의 누적(11.2절), 점유 격자와 로그 오즈의 유도(11.4절), ICP(11.3절), 포즈 그래프와 1차원 예(11.6절), 입자의 세 단계와 유효 입자 수와 빗(11.5절), 삼각측량의 식(10장 10.5절), 거리 오차의 식(9장 9.4절), PnP(9장 9.6절), 치우침과 중력(8장 8.1절). 라이다의 정확도 이야기와 미끄럼틀 데이터는 이 페이지에 필요 없어 뺐습니다.
+- 확인 끝(2026-12-29, 글을 쓰지 않은 쪽). 고친 것: 11장의 칸 규칙에 ±5 자르기가 빠져 열 번 찍힌 칸이 22번이던 것(13번이 맞음), 스캔마다 세는 것과 레이마다 세는 것의 차이, slam_toolbox가 처음 추측에서 먼 후보의 점수를 깎는 것, 그림의 "0.5m 갈 때마다", 작은 번들 조정이 찍던 모르는 값의 수(108에서 96으로), 야외 데이터의 오차에 붙는 조건, 400px에서 잘리던 식. 자세한 것은 세 확인 기록의 마지막 절에 있습니다. AMCL의 실험은 처음부터 다시 컴파일해 돌렸습니다(`check/particle-filter_run.py`, 3분에서 4분).
+- 용어집: 이 페이지의 루프, 커널, 걸음은 표의 뜻과 달라 강의 머리의 `terms:`로 뺐습니다. 셋 모두 11장의 말입니다.
+- 남은 것: slam_toolbox에 스캔이 들어가는 간격(기본 0.5m인데 계산으로는 0.9m쯤)을 ROS 2 컨테이너에서 확인하기. 토픽 `/slam_toolbox/new_node_event`를 세면 됩니다.
+
+## 8장의 더 알아보기: probability와 derivatives (2026-12-29)
+
+- `more/ch8.md`가 8장 페이지(`robotics/ch8/page/kalman.html`)의 용어집 앞에 두 강의를 넣습니다. 셋째 강의 `kalman-filter`는 아래의 절에 있습니다. 넣고 뺀 까닭은 두 확인 기록의 표에 있습니다.
+- `probability`에 넣은 것: 데이터시트의 σ로 여유 정하기, 표에서 공분산과 상관 계수 계산, 대각선 밖 칸이 하는 일, 방향마다의 분산과 타원, 측정들이 오차를 함께 가질 때의 평균, 베이즈 정리를 개수로 세기, 되풀이해 재기와 오즈.
+- `derivatives`에 넣은 것: 엔코더 눈금과 읽는 빠르기, 3차시의 데이터에서 차분의 간격 고르기(칼만 필터와 견줌), 미분과 적분이 잡음과 치우침을 다루는 법, 가속도를 두 번 쌓기.
+- 강의의 틀린 말: "공분산이 0이면 둘이 따로 움직인다"(0이어도 독립이 아닐 수 있음). 조건이 빠진 말은 기록에서 고침으로 적었습니다.
+- 8장 페이지의 작은 제목에는 id가 없습니다. 그래서 링크는 차시(`#s1`에서 `#s5`)까지만 갑니다.
+- 그림 `window.svg`는 `check/derivatives-figures.py`가 그립니다. `code/derivatives/difference_window.py`를 고치면 출력, 그림, 확인 스크립트의 순서로 다시 돌립니다.
+- RViz와 실제 라이다는 돌려 보지 않았고 소스와 제품 페이지를 읽었습니다.
+
+## 8장의 더 알아보기: kalman-filter (2026-12-29)
+
+- `more/ch8.md`의 셋째 강의입니다. 예측과 갱신, 이득, Q와 R, EKF와 UKF는 본문이 더 자세해서 모두 뺐습니다. 남긴 것은 robot_localization의 설정과, 센서가 꺼지거나 틀린 값을 낼 때입니다.
+- 강의는 `ros2` 가지의 문서만 보았습니다. 수업이 쓰는 Lyrical에 풀린 3.11.0(커밋 3641ead)의 문서와 소스로 다시 확인했습니다. 기록은 `check/kalman-filter.md`이고, 문서와 코드가 다른 네 곳은 그 4절에 있습니다.
+- 더한 것 가운데 큰 것 셋: 3.11.0의 `ekf_node`는 lifecycle node라 보통의 `Node`로 띄우면 켜지지 않습니다. `diff_drive_controller`(6.11.1)의 공분산 기본값이 0이라 그대로 이으면 자이로가 무시됩니다. 위치를 재는 센서가 하나뿐이면 그 치우침은 σ에도 NIS에도 남지 않습니다.
+- 패키지의 Ekf 클래스를 ROS 없이 컴파일해 본문의 프로그램과 견줍니다(`check/kalman-filter-ekf.sh`, 결과는 `.txt`). 인터넷과 g++가 있어야 하므로 시험은 `.txt`만 읽습니다.
+- 다시 볼 때: Lyrical에 다음 판이 풀리면 판 번호와 `print_diagnostics`의 문장(속도의 0을 알려 주지 않음), `autostart`의 기본값, Nav2 안내서의 launch 예를 고칩니다.
+- ROS 2, 노드 전체, 실제 로봇은 돌려 보지 않았습니다.
+
+## 8장의 더 알아보기의 확인 (2026-12-29)
+
+글을 쓰지 않은 쪽이 세 강의를 다시 보았습니다. 본문의 수를 모두 새 코드로 계산했고, robot_localization 3.11.0, ros2_controllers 6.11.1, rviz의 `lyrical`을 다시 받아 읽었습니다. 자세한 것은 세 기록의 마지막 절에 있습니다.
+
+- **들어간 것**: 공분산과 상관 계수의 계산, 데이터시트의 σ로 정하는 여유, 방향마다의 분산, 오차를 함께 가진 측정의 평균, 개수로 세는 베이즈 정리와 오즈, 차분의 간격, 쌓을 때의 치우침, `ekf_node`의 설정과 켜는 법, 꺼지거나 틀린 센서.
+- **빠진 것이 있는 자리**: 정규분포와 68-95-99.7, 두 정규분포의 곱, 예측과 갱신, 이득, EKF와 UKF는 8장 본문입니다. 미분의 규칙과 그레이디언트는 `detgrad`, 야코비안은 3장 3.5절, 기대값은 `bandit-mdp`, 저역통과 필터는 12장 12.7절입니다. 저크는 13장의 본문이 이름만 말하므로 13장의 `trajectory-generation`이 맡습니다. 중심 극한 정리, GPS 오차의 모양, 1960년의 역사는 사이트에 없고 이 장에 필요하지 않습니다.
+- **고친 것**: 바퀴의 분산이 0이면 자이로가 무시된다는 말에 조건을 붙이고 프로그램이 쌓인 요를 찍게 했습니다(1초에 100번이면 3.00rad, 10번이면 2.59rad, 패키지의 Ekf 클래스도 같음). 1초에 58점이라는 수에 σ가 30mm라는 조건을 붙였습니다. "더 자주 재면 나빠진다"는 제목에 이웃한 값을 뺄 때라는 조건을 붙였습니다. 그림 `covariance-ellipse`의 오른쪽 제목이 고친 글과 어긋나 바꿨습니다.
+- **더한 것**: IMU의 공분산 0은 "모른다"는 뜻인데 노드는 믿는다는 것, 패키지의 launch 파일은 예시 설정만 읽는다는 것, 센서를 끊어 볼 때 제어기의 엔코더는 끄지 않는다는 것.
+- **남은 것**: `kalman-filter-ekf.sh`는 인터넷과 g++가 있을 때만 돕니다. 다음 판이 Lyrical에 풀리면 위의 두 절에 적은 곳을 다시 봅니다.
+
+## 3장의 더 알아보기: forward-kinematics와 inverse-kinematics (2026-12-29)
+
+- `more/day2.md`가 3장 페이지(키는 `day2`)에 두 강의의 일부를 더합니다. 링크, 야코비안, 뉴턴 방법, DLS의 유도, 특이점, 여유 자유도는 본문에 있어 옮기지 않았습니다. URDF와 tf2는 6장에 있습니다.
+- 순기구학에서 넣은 것: product of exponentials(본문의 6자유도 팔), 세 방법의 비교와 거의 평행한 축의 DH 표, 관절마다 1도의 값(본문의 팔과 SO-101), 손끝을 재서 하는 기구학 보정과 그 한계.
+- 역기구학에서 넣은 것: 전치한 야코비안과 이득의 한계, 자세의 가중치(관절 5개와 6개), 관절 한계에 갇힘과 다시 시작하기, 닿지 않는 목표와 멈추는 규칙, MoveIt 2의 풀이기.
+- 수는 모두 본문의 팔로 구했습니다. 프로그램 여섯은 numpy만 쓰고, 그림 여섯은 `check/kinematics-figures.py`가 그 프로그램으로 그립니다. 강의의 그림은 쓰지 않았습니다.
+- MoveIt 2 2.15.2, TRAC-IK 2.2.0, pick_ik 1.1.3은 코드를 읽었고 돌리지 않았습니다. PickNik이 pick_ik를 더 쓰지 않는다고 알린 것은 2026년 9월의 README입니다. 판이 바뀌면 이 표부터 다시 봅니다.
+- 글을 쓰지 않은 쪽이 확인했습니다(2026-12-29). 고친 것: LeRobot의 자세 가중치 0.01은 제곱한 오차에 곱하는 수라서 우리 식으로는 0.1, 막힌 관절을 빼는 프로그램이 굳는 경우, `/compute_ik`는 `avoid_collisions`를 적어야 충돌을 본다는 말, 조건이 없던 일반적인 문장 몇 개. 두 기록의 5절에 있습니다.
+- 남은 것: 2장, 7장, 9장, 13장, 15장, 18장, 20장과 잇는 링크는 합친 뒤에 넣습니다. MoveIt 2와 풀이기들, 실제 팔에서는 돌리지 않았습니다. `check/look.js`가 1280 px에서 알리는 넓은 수식 열 곳은 모두 본문의 기호 설명(`<dt>`)이고 더한 절에는 없습니다.
+
+## 13장의 더 알아보기: motion-planning, trajectory-generation, path-planning (2026-12-28, 2026-12-29)
+
+- `more/ch13.md`가 세 강의를 13장 페이지(`robotics/ch13/page/ch13.html`)의 용어집 앞에 넣습니다. 무엇을 넣고 뺐는지는 강의마다 `check/<강의>.md`의 1절과 3절에 있습니다.
+- 강의의 그림은 하나도 쓰지 않았습니다. 강의의 팔(링크 1m 둘, 기둥 둘)이 수업의 팔과 달라서 숫자를 모두 수업의 팔과 장면으로 다시 냈습니다. 두 강의의 그림 여덟은 `check/motion-planning-figures.py`(NumPy)와 `check/path-planning-figures.py`(NumPy와 SciPy)가 그립니다. `convert.py`를 `--force`로 다시 돌리면 강의의 그림이 되살아나 시험이 멈춥니다.
+- 직접 쓴 코드 여섯: RRT-Connect와 RRT의 비교, 좁은 통로, 검사할 짝 고르기(`code/motion-planning/`), 부풀리기와 길, Hybrid-A*, 작은 행동 트리(`code/path-planning/`). 모두 5초 안에 끝나고 브라우저에서도 돕니다. `corridor.py`만 SciPy를 씁니다.
+- 판은 Lyrical에 풀린 MoveIt 2.15.2, OMPL 2.0.2, Nav2 1.5.4입니다. 강의에서 틀렸거나 Lyrical에서 달라진 것: OMPL의 RRT*는 기본으로 가까운 k개를 봄, Smac Hybrid-A*의 원호는 기본으로 셋, Hybrid-A*에는 가장 짧다는 보장이 없음, Nav2의 기본 행동 트리는 목표 4m 안에서 있던 길을 씀.
+- 수업 코드에서 찾은 것: `lab_scene.py`의 `CollisionChecker`는 받침과 손목의 짝을 보지 않습니다. 받침과 손목만 닿은 자세를 비었다고 답하고, 무작위 자세 10,000개에서 22번 그랬습니다. 수업의 길에는 영향이 없습니다. 글에 상자로 적었습니다.
+- 다시 볼 때: Lyrical의 MoveIt이나 Nav2가 새 판으로 풀리면 두 글의 판 번호와 `check/`의 4절을 고칩니다. ROS 2와 실제 로봇에서 돌린 것은 없습니다.
+- trajectory-generation(2026-12-29): 코드 셋(`code/trajectory-generation/`: 저크의 한계와 남은 흔들림, 첫 구간을 함께 가기와 따로 가기, 20차시의 길을 멈추지 않고 지나기)과 그림 넷(`check/trajectory-generation-figures.py`)을 새로 만들었습니다. 답은 PyPI의 `toppra` 0.6.11, `ruckig` 0.19.4와 견주어 같았습니다. 강의에서 틀린 것: 원호 안에서 한계선을 따라간다는 말, 2.59초(2.60초). 더한 것: 메시지의 scaling 값 0은 최대 속도라는 것, `ValidateSolution`은 0.1초 간격의 점만 본다는 것(motion-planning의 문장도 고침).
+- 뺀 것과 그 자리: 구성 공간(13장 16차시), 격자와 A*(17차시), 칸의 수와 PRM과 RRT(18차시), 지름길과 사다리꼴과 특이점(19차시), 여유의 크기(20차시), 관절 공간과 작업 공간의 길(15장 `classical-pick#path`), 점 사이를 채우는 곡선(7장 `ros2-control#spline`), 비용의 식(13장 18차시, 교안 navi3 77쪽), 제어기(14장 `path-tracking`).
+- 확인 끝(2026-12-29, 글을 쓰지 않은 쪽). 숫자를 모두 다른 코드로 다시 냈고, 기록 셋의 5절에 무엇을 고쳤는지 있습니다. 크게 고친 것: `maximum_waypoint_distance`는 ROS 1의 설정이고 MoveIt 2.15.2가 읽지 않음, 부풀린 띠가 넓어도 감쇠가 크면 길이 벽에 다시 붙음(처음 글은 띠의 넓이만 정한다고 적음), 복구의 순서에 대한 풀이, Pilz의 LIN에서는 scaling 값이 손끝의 속도에 곱해짐, 자동차 꼴 로봇은 `Spin`을 뺀 트리와 맞는 제어기가 필요함.
+- 이 절의 `step`, `padding`, `layer`, `damping`은 표의 뜻과 달라서 강의 머리의 `terms:`로 용어 상자에서 뺐습니다.
+
+## 4장의 더 알아보기: mujoco-sim (2026-12-29)
+
+- `more/ch4.md`가 4장 페이지(`robotics/ch4/page/mujoco.html`)의 용어집 앞에 강의 `mujoco-sim`을 넣습니다. MuJoCo의 수는 모두 수업의 4.0.1판으로 다시 구했습니다. 기록은 `check/mujoco-sim.md`, 실행은 `check/mujoco-sim_run.py`와 `check/mujoco-sim_runs.txt`입니다.
+- 넣은 것: 두 관절의 질량 행렬, armature, 두 모양의 접촉 설정이 섞이는 법, 시간 상수와 걸음 간격(`refsafe`), `condim`과 마찰의 세 숫자, Menagerie의 SO-101 모델과 MuJoCo 문서가 바꾸라고 권하는 기본값, 주기 셋을 걸음으로 세기, 모델에 없는 것의 표.
+- 뺀 것과 그 자리: 떨어지는 상자와 적분법(4장 14, 15, 17차시), 비탈과 마찰 한계(4장 15차시와 `cone`), 집은 큐브(`cone` 6절, 15장 `grasping`), 처짐과 중력 보상(4장 16차시, 12.9절), 무작위화와 system identification(20장).
+- 강의와 달라진 것: 시간 상수를 반으로 줄여도 깊이가 4분의 1이 되지 않는 까닭은 바닥의 값과 평균이 되기 때문입니다. 마찰의 큰 쪽을 쓰는 규칙은 `priority`가 같을 때만 맞습니다. URDF와 MJCF의 팔은 같고 손끝의 점만 옮겨져 있습니다.
+- 글을 쓰지 않은 쪽이 확인했습니다. 고친 것: 한 걸음에 도는 각도(3.8°는 관절의 감쇠를 뺀 값이라 0.47°와 1.13°로), 구르는 공과 비껴 집은 막대의 실행 조건, `discrete`의 흔들림 폭, 0.17°가 멈춰 있는 팔의 값이라는 것. 더한 것: 30° 목표를 한 번에 주면 4.6°를 지나친다는 실행, 접촉의 깊이가 무게와 무관하다는 말의 조건.
+- 남은 것: 본문의 문장 셋(접촉의 까닭을 모른다는 15차시의 문장, 무거운 공이라 더 파고들었다는 15차시의 문장, 용수철은 걸음을 줄이는 길뿐이라는 17차시와 문제 20)은 주 세션이 정합니다. 실물 팔과 뷰어로는 해 보지 않았습니다. Menagerie가 SO-101의 이득이나 사이트를 바꾸면 수를 다시 봅니다(커밋 `0b8773a`).
+
+## 5장의 더 알아보기: ros2-basics (2026-12-29)
+
+- `more/ch5.md`가 5장 페이지(`robotics/ch5/page/ros2.html`)의 용어집 앞에 강의 `ros2-basics`를 넣습니다. 강의는 Jazzy를 설명하고 수업은 Lyrical을 쓰므로 Lyrical 가지의 문서와 코드에서 다시 읽었습니다. ROS 2의 명령은 돌리지 않았고, 글의 첫머리에 그렇게 적었습니다. 기록은 `check/ros2-basics.md`입니다.
+- 넣은 것: 토픽이 1초에 나르는 양, 압축한 사진과 패킷, 깊이와 밀린 사진의 나이, `ROS_AUTOMATIC_DISCOVERY_RANGE`, `ROS_DOMAIN_ID`의 포트, Zenoh, 증상에서 시작하는 명령의 표.
+- 뺀 것과 그 자리: 노드, 토픽, 서비스, 액션, 파라미터, launch, QoS의 표, executor, 시뮬레이션 시간, bag(5장 19~23차시), ros2_control(7장), tf2(6장, 2장 `transforms`), 밀린 타이머(7장 `ros2-control#timing`, 12장 `pid-control#late`).
+- 글을 쓰지 않은 쪽이 확인했습니다. 고친 것: 명령줄에서 보인다고 내 노드의 이름과 타입까지 맞는 것은 아니라는 점(표, 설명, 문제 2). 더한 것: 컨테이너에서 `LOCALHOST`가 뜻하는 범위, intra-process communication이 C++ 노드의 기능이라는 것, 수업의 컨테이너에서 Zenoh를 깔 때의 조건.
+- 남은 것: 두 컴퓨터, WSL의 mirrored, Zenoh의 라우터는 학습자 PC에서 해 볼 수 있습니다. `LOCALHOST`로 띄운 두 컨테이너가 서로 보지 못한다는 말은 문서에서 이끌어 낸 것이라, 해 보면 확인됩니다.

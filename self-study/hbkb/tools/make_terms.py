@@ -32,8 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KB = HERE.parent
 SP = KB.parent
-MADE = "2026-12-10"
-COPY = "hbkb/web (2026-12-10 11:14 KST, tools/fetch_kb.py)"
+MADE = "2026-12-29"
+COPY = "hbkb/web (2026-12-29 10:08 KST, tools/fetch_kb.py)"
 
 RULES_KO = [
     "영어 용어는 지식 베이스(HB Robotics Knowledge Base)가 본문에 쓰는 꼴을 따릅니다. 글 제목과 소제목의 대문자 꼴은 보지 않고, 문장 첫머리의 대문자는 같은 꼴로 봅니다.",
@@ -305,7 +305,7 @@ SPEC = [
     E("nav2", "teleop", "원격 조작", "사람이 조종기나 리더 팔로 로봇을 직접 움직이는 일입니다.",
       "우리 페이지는 풀어 쓴 teleoperation으로 씁니다. 교안은 주로 원격 조작으로 쓰고 28차시만 원격 조종으로 씁니다.",
       match=["teleoperation"], variants=["원격 조종"]),
-    E("nav2", "cmd_vel", "cmd_vel", "로봇에 보내는 속도 명령(Twist)의 표준 토픽 이름입니다.", exact=True),
+    E("nav2", "cmd_vel", "cmd_vel", "로봇에 보내는 속도 명령의 표준 토픽 이름입니다. 타입은 Twist나 머리말(header)이 붙은 TwistStamped이고, 5장의 판단 노드와 Lyrical의 Nav2는 TwistStamped를 씁니다.", exact=True),
     # modeling
     E("modeling", "robot description", "로봇 설명", "URDF 글 전체, 또는 그것을 담아 내보내는 /robot_description 토픽입니다.",
       "원고 1장은 URDF를 로봇 설명 파일로 소개하고, 원고 5장과 교안(ros2 52쪽)은 늦게 온 구독자에게도 주는 데이터의 예로 로봇 설명을 듭니다. 우리 6장은 토픽 이름 /robot_description으로 씁니다.",
@@ -521,13 +521,12 @@ DEVIATIONS = [
 NOT_OURS_EXAMPLES = ["keepout zones", "costmap filters", "Groot2", "Foxglove", "udev rules", "systemd", "NTRIP",
                      "COBS", "LTTng", "Husarnet"]
 
-PAGES = [("day2", "robotics/day2/page/kinematics.web.html"), ("ch4", "robotics/ch4/page/mujoco.html"),
-         ("ch5", "robotics/ch5/page/ros2.html"), ("ch6", "robotics/ch6/page/urdf.html"),
-         ("ch7", "robotics/ch7/page/hardware.html"), ("ch8", "robotics/ch8/page/kalman.html"),
-         ("ch9", "robotics/ch9/page/vision.html"), ("ch10", "robotics/ch10/page/pose.html"),
-         ("depth", "depth/depth.html"), ("ch11", "robotics/ch11/page/slam.html"),
-         ("ch12", "robotics/ch12/page/pid.html"), ("ch13", "robotics/ch13/page/ch13.html"),
-         ("team", "robotics/team/page/team.html")] + [(f"midterm{i}", f"midterm/out/midterm{i}.html") for i in range(1, 6)]
+# The pages the terms are looked for in, in the order a reader meets them; each page's built file is the `source` of site/pages.json
+# (since 2026-12-29 the chapter pages with their added parts, and the pages made since 2026-12-14)
+KEYS = ["ch1", "ch2", "day2", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "depth", "ch11", "ch12", "ch13", "ch14", "dwa", "ch15", "cone",
+        "ch16", "ch17", "ch18", "ch19", "ch20", "team", "nn", "transformer", "generative", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5"]
+_SOURCE = {p["key"]: p.get("source") for p in json.loads((SP / "site" / "pages.json").read_text(encoding="utf-8"))["pages"]}
+PAGES = [(key, _SOURCE[key]) for key in KEYS]
 
 SETS = ["ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "team"]
 SOURCES = ([f"robotics/{s}/notes.md" for s in SETS]

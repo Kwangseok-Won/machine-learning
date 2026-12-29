@@ -1,0 +1,9 @@
+- 2026-12-28 21:08: briefs, README, STATE, guide read. Next: read lessons
+- lessons read; numbers recomputed with own code (rm/nn/tmp/chk/a.py,b.py): all right except pytorch-mlp normalization: -0.0741 is the minimum, deviation from mean is 0.0667. To fix also: pytorch-mlp cross-entropy '숫자를 맞히는 문제에는 MSE' ambiguous. Next: sources of corrections
+- sources, book sections, exam rows, ch18 parts compared. Fix list: lin-reg intro sentence, a-jump, 512 per step; autograd table 9; mlp MSE wording, moving average, -5.47 (0.0667), s-y symbols, q171/172; cnn overlap pooling; resnet ResNet-50 intro, Chi interpretation+ImageNet-21k+lr/10; guide rows 124,139,171,172; ch18 stale '로드맵의 Linear Regression 강의'. Next: apply via rm/nn/tmp/chk/fix.py
+- fixes applied, building; figure sheets in rm/nn/tmp/chk/*.png. Next: look at them, look.js, records, STATE, README, join
+- FOUND: figures xor-net-forward/backward: labels w12 and w21 stand on each other's arrow; fix
+- built, look.js passed, leaks none, links ok; test has 1 failure to look at; then records, STATE, README, join, 400px look
+- 400/1280 looked. Next: records (check/*.md last section), STATE, README, shared-changes, join
+- records, STATE, README, join written. Next: final look.js, hand back
+- complete

@@ -1,0 +1,9 @@
+- 2026-12-28T21:12:02Z stage b started: briefs, README, STATE read. Next: read page lessons, gpt
+- sources in rm/tf/src2 (vit 2010.11929, kaplan 2001.08361, press 1608.05859, prismatic 2402.07865, openvla, pi0, gpt1, gpt2 code)
+- gpt, vit converted; PyTorch counts in rm/tf/run/verify_b.py all agree with lessons. Plan: gpt 6 figs (next-token, gpt-architecture, causal-mask, generate-loop, sampling-compare, scaling), LR schedule left out (link pytorch-mlp#optimizer)
+- gpt: lesson and 6 figures done and looked at (both themes); vit held in rm/tf/raw2/vit-hold*. Next: check/gpt.py, gpt_run.py, gpt.md (run/gpt.rows + rec.py), tests, then vit
+- gpt FINISHED and tested (build, test_roadmap, look all pass). Next: vit (figs patchify, patch-embed, patch-shuffle, patch-embedding, receptive-compare, vla-encoder)
+- vit: lesson and 6 figures written; look at figures, then check/vit.*, tokenizer record row 35
+- vit record and check done; tokenizer record row 35 corrected. Next: transformer-guide + check, head of page, test, look, read whole page, STATE, sources.md, shared-changes
+- guide, page head done. Now: links from ch19/cnn/resnet to vit, gpt; read-through; screenshots run/lookb2; then STATE, sources.md, shared-changes, final tests. Widget: left out
+- complete

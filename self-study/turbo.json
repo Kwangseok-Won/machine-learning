@@ -3,9 +3,11 @@
   "cacheDir": ".turbo/cache",
   "agentGuidance": false,
   "tasks": {
-    "study-portal#test": { "cache": false },
-    "build": {
-      "description": "Bundles decks/interactive with esbuild (the 3D slide figures into site/out/decks/figures.js, the code editor into site/out/editor.js) and builds site/ui with Tailwind CSS into site/out/ui.css: the three files that decks/decks_site.py and site/build_site.py link from the pages.",
+    "study-portal#test": {
+      "cache": false
+    },
+    "robotics-slide-figures#build": {
+      "description": "Bundles decks/interactive with esbuild: the 3D slide figures into site/out/decks/figures.js, the code editor into site/out/editor.js and its worker into site/out/python_worker.js. The two bundling tasks run side by side, so each names only its own files: a shared list lets one cache the half-made files of the other.",
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/site/moved.py",
@@ -17,9 +19,20 @@
       "outputs": [
         "$TURBO_ROOT$/site/out/decks/figures.js",
         "$TURBO_ROOT$/site/out/editor.js",
-        "$TURBO_ROOT$/site/out/python_worker.js",
-        "$TURBO_ROOT$/site/out/ui.css"
+        "$TURBO_ROOT$/site/out/python_worker.js"
       ]
+    },
+    "site-ui#build": {
+      "description": "Builds site/ui with Tailwind CSS into site/out/ui.css. decks/decks_site.py and site/build_site.py link this file and the bundles from the pages.",
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/site/moved.py",
+        "$TURBO_ROOT$/site/ui/tables.js",
+        "$TURBO_ROOT$/mjcf/schema.json",
+        "$TURBO_ROOT$/urdf/schema.json",
+        "$TURBO_ROOT$/robotics/en/**/*.py"
+      ],
+      "outputs": ["$TURBO_ROOT$/site/out/ui.css"]
     },
     "test": {
       "description": "decks/interactive/test/scenes.test.js checks the readouts of the slide figures against the numbers of the slides and of the class runs (it bundles Scenes.jsx for Node in memory); site/ui/test/ui.test.js checks the built stylesheet."

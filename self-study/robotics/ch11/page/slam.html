@@ -4193,7 +4193,9 @@ Saved: ros/out/map_comparison.png
     const fitMath = () => {
       for (const m of document.querySelectorAll('mjx-container:not([display])')) {
         m.classList.remove('mjx-wide');
-        if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+        // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+        const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+        if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
       }
     };
     const mj = () => {

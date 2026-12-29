@@ -297,7 +297,7 @@ def test_pages() -> None:
         out = HERE / "out" / f"{path.stem}.html"
         ok(out.is_file() and out.read_text(encoding="utf-8") == page, f"{out.name} is not built from the present sources (python build.py)")
         for key, anchor in re.findall(r'href="\.\./([a-z0-9]+)/index\.html(?:#([^"]+))?"', page):
-            ok(key in keys or (key in anchors and (not anchor or anchor in {a["id"] for a in anchors[key]["anchors"]})), f"{out.name}: ../{key}/#{anchor}")
+            ok((key in keys and (not anchor or f'id="{anchor}"' in (HERE / "out" / f"{key}.html").read_text(encoding="utf-8"))) or (key in anchors and (not anchor or anchor in {a["id"] for a in anchors[key]["anchors"]})), f"{out.name}: ../{key}/#{anchor}")
         refs = re.findall(r'<span class="lab-deck-ref" data-deck="([^"]+)" data-deck-page="(\d+)">([^<]*)</span>', page)
         ok(bool(refs) or "\nbook2: " in path.read_text(encoding="utf-8"), f"{out.name}: slides are named")
         for deck, number, label in refs:
@@ -357,7 +357,14 @@ def test_more() -> None:
         same(rest[:start] + rest[build.GLOSSARY.search(rest).start():], base, "the page itself is unchanged")
         ok(build.AUTHOR in text and "더 알아보기에 나온 말" in text, "credit line and terms of the lessons")
         ok(re.sub(r"(</body>)?\s*(</html>)?\s*$", "", text).endswith("lessonTools.start();\n</script>"), "the script of the lessons stands last on the page")
-        for what, lessons, intro in (("a part that is not there", "behavior-cloning: nope", "글입니다."), ("a link to nowhere", "behavior-cloning: shift", "[글](#nope)입니다."), ("a dash in the words", "behavior-cloning: shift", "글 — 글입니다.")):
+        led = page("behavior-cloning: compounding, shift\npointers: s15-7 > behavior-cloning-shift; s15-7 > behavior-cloning-compounding; s14-5 > behavior-cloning-shift")
+        on = re.findall(r'<p class="rm-on">.*?</p>\n', led)
+        same(len(on), 2, "one line per section, with all its pointers")
+        same(re.sub(r'<p class="rm-on">.*?</p>\n', "", led), text, "a pointer changes nothing else")
+        ok(led.index('id="s15-7"') < led.index(on[1]) < led.index("<h3", led.index('id="s15-7"') + 9), "a pointer stands at the end of its section")
+        for what, lessons, intro in (("a pointer from nowhere", "behavior-cloning: shift\npointers: s99 > behavior-cloning-shift", "글입니다."),
+                                     ("a pointer to a part that is not there", "behavior-cloning: shift\npointers: s15-7 > behavior-cloning-compounding", "글입니다."),
+                                     ("a part that is not there", "behavior-cloning: nope", "글입니다."), ("a link to nowhere", "behavior-cloning: shift", "[글](#nope)입니다."), ("a dash in the words", "behavior-cloning: shift", "글 — 글입니다.")):
             try:
                 page(lessons, intro)
                 ok(False, f"the build stops on {what}")

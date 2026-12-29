@@ -1,0 +1,10 @@
+# progress ch8 check
+- read: head, briefs, README, plan, shared-changes, writers' progress. next: read lessons
+- 1 read base page s1-s5, three lessons, records, code. Found to fix: probability-margin 58 points needs sigma = 30 as a condition; derivatives-encoder heading has no condition; 0.088/1.415 against the page's 0.087/1.406 not explained. next: clone sources to <job>/src, verify kalman-filter claims in code
+- 2 all numbers recomputed with own code (<job>/chk/num.py, ekf15.py, zero.py): right. robot_localization 3.11.0, diff_drive 6.11.1, rviz, launch_ros claims read in code: right, except FOUND: "variance 0 -> gyro ignored" holds only when wheels send as often as the gyro (100/100 Hz: 6.00 rad; 10 Hz wheels: 5.17 of 5..6): change last block of code/kalman-filter/fuse_settings.py (5 s turn, wheels 10 and 100 Hz), text #noise, quiz, check .py/.md row 16. ALSO add: IMU covariance all zero means "unknown" but node takes 1e-9; ekf.launch.py reads only the package's own params/ekf.yaml. next: links, plan rows, edits
+- 3 edits in lessons/*.md + fuse_settings.py made (chk/ed1.py, ed2.py). next: check .py/.md rows, reread built section, figures, plan, base unchanged, tests, STATE, join
+- 4 real Ekf class confirms turning case; check records + scripts updated (chk/ed3, ed4). next: test_roadmap, look, base unchanged, widgets, leaks, STATE, shared-changes, join, delete <job>/src
+- 5 STATE.md, shared-changes.md, join/ written. next: final tests, delete src, report
+- 6 final build of all pages, test_roadmap, check/*.py, look.js, leaks, base unchanged, widgets: all pass; <job>/src deleted.
+Report: numbers all right; fixed: wheel variance 0 and gyro (condition + program), 58 points (sigma 30), heading of derivatives-encoder, figure title, links (dwa#discard, ch11#s11-1b, #s12-field, #s12-4b, #s13-5); added: IMU covariance 0, launch file reads own params, do not switch off the controller's encoder. Pointers and base-page remarks in <job>/shared-changes.md; join/ has links.json (7), keywords.json, no notes.tsv.
+complete

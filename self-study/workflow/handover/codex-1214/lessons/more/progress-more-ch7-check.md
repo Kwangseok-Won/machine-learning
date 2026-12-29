@@ -1,0 +1,12 @@
+- started: head, briefs, README, lesson file, record, plan, diff read. Next: driver code and ros2_control code against claims, own numbers
+- driver read whole: claims hold; NEW hazards to add: on_activate does not enable torque (inactive->active stays limp; restart needed); on_activate ignores a failed read -> command = 0.0 rad = 2048 (check state init in ros2_control); on_init first turns torque OFF per joint
+- FOUND: joint_limits_helpers.cpp verify_actual_position_within_limits throws when actual position is > 0.0087 rad outside the limits once the position interface is claimed; find out who catches (missing on page: arm lying outside the URDF limit)
+- resolved: thrown inside controller update (LoanedCommandInterface::set_value -> set_limited_value), caught by controller_manager.cpp update try/catch (handle_exceptions default true) -> controller deactivated right after activation, log "Joint position is out of bounds". ADD to #ros2-control-urdf limits paragraph and checklist step 7/8.
+- CM claims (rate rounding 3 cycles, overrun, Ctrl+C -> on_shutdown only, read error -> unconfigured) verified in code
+- JTC, tolerances, gripper, jsb, mock, mujoco, gz, determinism, CLI verbs verified in code. on_activate failed-read hazard: still to decide. Next: versions (web), base page sections, own numbers, figures, links
+- base page s23-25 read; class decks read; versions/Jazzy/UR confirmed. EDIT LIST: (1) limits paragraph: joint already outside limits -> controller off at once; (2) hardware item 1: failed read at on_activate -> 0 rad; item 3: reactivate stays limp, restart drops torque briefly; (3) checklist: angles inside limits, sign fix by axis, command for inactive; (4) path2 141 link in tolerance
+- own numbers (chk/own.py) all agree; links (chk/links.py) all exist and lead right, externals 200; no other lesson links here. look.js: ch2's job already mends it (use /home/user/scratch/wt-m-ch2 copy). Next: figures, edits
+- edits ed1.py, ed2.py done (chk/lesson.before.md = text before). next: look at section, base compare, record, tests, join
+- ed3.py done; section looked at 1280/400 light/dark: fine. Next: record section, base compare, leaks, tests, STATE, shared-changes, join
+- join/, records, tests, base compare, leaks done; report next
+complete (report in structured output)

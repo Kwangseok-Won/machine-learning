@@ -287,7 +287,7 @@ MSE는 칸마다 평균을 고릅니다. \(\big((4 + 0) \div 2,\ (4 + 8) \div 2\
 
 ### CVAE와 style 변수 z {#act-cvae}
 
-학습할 때 "이번 시연은 몇 걸음 멈췄다"는 정보를 정책에 함께 넣어 주면 어떨까요? 관측이 같아도 입력이 달라지므로, 시연마다 다른 덩어리를 내도 됩니다. ACT는 이 일을 CVAE(conditional variational autoencoder)로 합니다. 교재 2권 [15.6절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#156-vae-%EC%A0%90-%EB%8C%80%EC%8B%A0-%EA%B5%AC%EB%A6%84%EC%9C%BC%EB%A1%9C)의 VAE에 조건을 더한 것입니다. VAE는 사진을 짧은 숫자 묶음으로 줄였다가 되살렸습니다. ACT의 CVAE는 관측을 조건으로 받아, 시연의 행동 덩어리를 줄였다가 되살립니다.
+학습할 때 "이번 시연은 몇 걸음 멈췄다"는 정보를 정책에 함께 넣어 주면 어떨까요? 관측이 같아도 입력이 달라지므로, 시연마다 다른 덩어리를 내도 됩니다. ACT는 이 일을 CVAE(conditional variational autoencoder)로 합니다. 교재 2권 [15.6절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/15-generative-models.md#156-vae-%EC%A0%90-%EB%8C%80%EC%8B%A0-%EA%B5%AC%EB%A6%84%EC%9C%BC%EB%A1%9C)의 VAE에 조건을 더한 것입니다. VAE는 사진을 짧은 숫자 묶음으로 줄였다가 되살렸습니다. 처음 본다면 생성 모델 페이지의 [VAE와 CVAE](lesson:vae)를 먼저 읽어도 좋습니다. ACT의 CVAE는 관측을 조건으로 받아, 시연의 행동 덩어리를 줄였다가 되살립니다.
 
 - **CVAE 인코더**(encoder)는 학습할 때만 씁니다. 시연의 정답 덩어리와 관절 각도를 보고, 그 덩어리의 style을 숫자 32개짜리 \(z\)에 담습니다. 학습을 빠르게 하려고 사진은 넣지 않습니다.
 - **CVAE 디코더**(decoder)는 정책 자신입니다. 관측과 \(z\)를 함께 받아 덩어리를 냅니다. 저자들은 이 \(z\)를 style 변수(style variable)라고 부릅니다.
@@ -337,7 +337,7 @@ MSE는 칸마다 평균을 고릅니다. \(\big((4 + 0) \div 2,\ (4 + 8) \div 2\
 
 L1은 평균이고 KL은 합이라는 점이 중요합니다. 저자들의 코드와 LeRobot이 모두 이렇게 계산하고, \(\beta = 10\)은 이 조합에서 쓴 값입니다. 덩어리 하나가 \(100 \times 14 = 1400\)칸입니다. L1을 합으로 바꾸면 1400배가 되고, KL의 몫은 그만큼 작아집니다.
 
-학습할 때 \(z\)는 재매개변수화(reparameterization trick)로 \(z = \mu + \sigma \odot \epsilon\)처럼 뽑습니다. 여기서 \(\epsilon\)은 표준 정규 분포에서 뽑은 무작위 숫자이고, \(\odot\)는 같은 자리의 숫자끼리 곱하라는 기호입니다. 무작위인 부분을 떼어 놓아서 기울기(gradient)가 인코더까지 전해집니다. 논문의 Algorithm 1에는 되살리는 손실이 MSE로 적혀 있습니다. 논문의 본문과 공개 코드는 L1을 씁니다.
+학습할 때 \(z\)는 [재매개변수화(reparameterization trick)](lesson:vae#reparam)로 \(z = \mu + \sigma \odot \epsilon\)처럼 뽑습니다. 여기서 \(\epsilon\)은 표준 정규 분포에서 뽑은 무작위 숫자이고, \(\odot\)는 같은 자리의 숫자끼리 곱하라는 기호입니다. 무작위인 부분을 떼어 놓아서 기울기(gradient)가 인코더까지 전해집니다. 논문의 Algorithm 1에는 되살리는 손실이 MSE로 적혀 있습니다. 논문의 본문과 공개 코드는 L1을 씁니다.
 
 </details>
 
@@ -405,7 +405,7 @@ KL은 인코더가 \(z\)에 얼마나 담았는지를 보여 줍니다. \(\beta 
 
 ### 정책에 들어가는 토큰 {#act-tokens}
 
-이제 정책의 속을 봅니다. ACT의 정책은 트랜스포머(transformer)입니다. 구조는 교재 2권 [12.7절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#127-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%AC%EB%A8%B8-%EB%B8%94%EB%A1%9D-%EC%A1%B0%EB%A6%BD%ED%95%98%EA%B8%B0)의 인코더와 디코더를 씁니다. 사진과 관절 각도와 \(z\)를 토큰(token)으로 만들어 트랜스포머 인코더에 넣고, 트랜스포머 디코더가 그 결과를 읽어 \((100, 14)\) 덩어리를 냅니다. 이름이 겹치니 조심해야 합니다. 앞의 CVAE 인코더는 학습할 때만 쓰는 따로 있는 신경망이고, 트랜스포머 인코더는 정책의 앞부분입니다.
+이제 정책의 속을 봅니다. ACT의 정책은 [트랜스포머(transformer)](lesson:transformer)입니다. 구조는 교재 2권 [12.7절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#127-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%AC%EB%A8%B8-%EB%B8%94%EB%A1%9D-%EC%A1%B0%EB%A6%BD%ED%95%98%EA%B8%B0)의 인코더와 디코더를 씁니다. 사진과 관절 각도와 \(z\)를 토큰(token)으로 만들어 트랜스포머 인코더에 넣고, 트랜스포머 디코더가 그 결과를 읽어 \((100, 14)\) 덩어리를 냅니다. 이름이 겹치니 조심해야 합니다. 앞의 CVAE 인코더는 학습할 때만 쓰는 따로 있는 신경망이고, 트랜스포머 인코더는 정책의 앞부분입니다.
 
 ![ACT의 구조. 왼쪽은 학습할 때만 쓰는 CVAE 인코더로, 시연의 행동을 z로 줄입니다. 오른쪽은 정책입니다. 사진 토큰 300개와 관절 토큰, z 토큰이 트랜스포머 인코더에 들어가고, 고정 쿼리 100개를 받은 디코더가 (100, 14) 덩어리를 냅니다.](figures/act/architecture.svg "카메라가 1대일 때의 ACT. 실행할 때는 왼쪽을 버리고 z에 0을 넣습니다.")
 
@@ -413,7 +413,7 @@ KL은 인코더가 \(z\)에 얼마나 담았는지를 보여 줍니다. \(\beta 
 
 ![480×640 사진이 ResNet-18을 지나 15줄 × 20칸의 특징 맵이 되고, 칸을 한 줄씩 늘어놓아 토큰 300개가 됩니다. 0부터 세어 줄 2, 칸 5는 20 × 2 + 5 = 45번 토큰입니다.](figures/act/feature-tokens.svg "특징 맵의 칸 하나가 토큰 하나입니다.")
 
-어텐션(attention)은 토큰의 순서를 모릅니다. 아무 표시 없이 300개를 넣으면 큐브가 왼쪽에 있는지 오른쪽에 있는지 알 수 없습니다. 그래서 토큰마다 자리를 알려 주는 숫자 512개를 더합니다. 교재 2권 [12.6절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#126-%EC%88%9C%EC%84%9C-%EC%95%8C%EB%A0%A4-%EC%A3%BC%EA%B8%B0-%EC%9C%84%EC%B9%98-%EC%A0%95%EB%B3%B4)의 사인(sine)과 코사인(cosine)으로 만드는 위치 인코딩(positional encoding)입니다. 앞의 256개는 줄 번호를, 뒤의 256개는 칸 번호를 담습니다. 학습하지 않고 식으로 정합니다. 사진에서 물체의 상자를 찾는 트랜스포머 모델 DETR(2020)에서 가져온 방법입니다.
+어텐션(attention)은 [토큰의 순서를 모릅니다](lesson:transformer#position). 아무 표시 없이 300개를 넣으면 큐브가 왼쪽에 있는지 오른쪽에 있는지 알 수 없습니다. 그래서 토큰마다 자리를 알려 주는 숫자 512개를 더합니다. 교재 2권 [12.6절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/12-transformer.md#126-%EC%88%9C%EC%84%9C-%EC%95%8C%EB%A0%A4-%EC%A3%BC%EA%B8%B0-%EC%9C%84%EC%B9%98-%EC%A0%95%EB%B3%B4)의 사인(sine)과 코사인(cosine)으로 만드는 위치 인코딩(positional encoding)입니다. 앞의 256개는 줄 번호를, 뒤의 256개는 칸 번호를 담습니다. 학습하지 않고 식으로 정합니다. 사진에서 물체의 상자를 찾는 트랜스포머 모델 DETR(2020)에서 가져온 방법입니다.
 
 관절 각도 14개와 \(z\) 32개는 저마다 선형층(linear layer)을 지나 숫자 512개짜리 토큰 하나가 됩니다. 그래서 카메라가 1대인 시뮬레이터 과제에서 트랜스포머 인코더에 들어가는 토큰은 사진 300개, 관절 1개, \(z\) 1개로 302개입니다. 카메라가 4대인 실물 ALOHA는 \(4 \times 300 + 2 = 1{,}202\)개입니다. 토큰들은 인코더의 층 4개를 지나는 동안 셀프 어텐션(self-attention)으로 서로를 참고합니다. 여러 카메라의 장면과 관절 각도와 \(z\)의 정보가 여기서 합쳐집니다.
 
@@ -451,7 +451,7 @@ KL은 인코더가 \(z\)에 얼마나 담았는지를 보여 줍니다. \(\beta 
 
 트랜스포머 디코더의 입력은 쿼리(query) 벡터 100개입니다. \(i\)번째 쿼리가 \(i\)번째 걸음의 행동을 맡습니다. 입력 사진이 무엇이든 언제나 같은 100개를 넣으므로 **고정 쿼리**라고 부르겠습니다. 논문은 이 100개를 식으로 정한 위치 인코딩이라고 적었고, 공개 코드는 학습으로 정합니다.
 
-쿼리는 교차 어텐션(cross-attention)으로 인코더의 출력을 읽습니다. 교차 어텐션은 쿼리를 디코더 쪽에서, 키(key)와 값(value)을 인코더의 출력에서 만드는 어텐션입니다. 디코더를 나온 숫자 512개짜리 벡터 100개에 같은 선형층(512 → 14)을 하나씩 적용하면 \((100, 14)\) 덩어리가 됩니다.
+쿼리는 [교차 어텐션(cross-attention)](lesson:transformer#encoder-decoder)으로 인코더의 출력을 읽습니다. 교차 어텐션은 쿼리를 디코더 쪽에서, 키(key)와 값(value)을 인코더의 출력에서 만드는 어텐션입니다. 디코더를 나온 숫자 512개짜리 벡터 100개에 같은 선형층(512 → 14)을 하나씩 적용하면 \((100, 14)\) 덩어리가 됩니다.
 
 로봇 정책에서 입력의 요약을 행동으로 바꾸는 끝부분을 [action head](lesson:behavior-cloning#head)라고 합니다. ACT의 코드에서 이 이름이 붙은 것은 디코더 뒤의 마지막 선형층 하나입니다.
 

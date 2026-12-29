@@ -1,0 +1,74 @@
+mujoco 4.0.1
+[two links] a 1 kg weight at the elbow and one at the tip, both 0.5 m apart, no gravity
+elbow 0 torque (1, 0): M [1.25, 0.5, 0.5, 0.25] acceleration [4.0, -8.0]
+elbow 0 torque (0, 1): M [1.25, 0.5, 0.5, 0.25] acceleration [-8.0, 20.0]
+elbow 90 torque (1, 0): M [0.75, 0.25, 0.25, 0.25] acceleration [2.0, -2.0]
+elbow 90 torque (0, 1): M [0.75, 0.25, 0.25, 0.25] acceleration [-2.0, 6.0]
+elbow 90, shoulder at 2 rad/s: qfrc_bias [-0.0, 1.0]
+[SO-101] all angles 0
+options 0.005 3 1 10.0 10 mass 0.645
+qfrc_bias [0.0, -0.573, -0.483, -0.13, -0.007, 0.004]
+armature [0.028, 0.028, 0.028, 0.028, 0.028, 0.028]
+inertia with armature [0.0445, 0.042, 0.0346, 0.0288, 0.0281, 0.028]
+inertia without [0.01638, 0.00466, 0.00108, 0.00019, 7e-05, 1e-05]
+gripperframe [0.3914, -0.001, 0.2463]
+as it is: last 0.5 s, swing (deg) [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] largest torque [0.0, 0.35, 0.47, 0.12, 0.01, 0.0]
+elbow torque, last 40 steps [-0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469, -0.469]
+armature 0: last 0.5 s, swing (deg) [0.01, 1.19, 2.27, 2.6, 0.01, 0.01] largest torque [0.16, 2.94, 2.94, 2.94, 0.25, 0.2]
+elbow torque, last 40 steps [1.832, -2.94, 2.94, -2.94, 2.94, -2.94, 2.94, -2.94, 2.94, -2.94, 1.085, -2.623, 0.316, 2.94, -2.94, 2.94, -2.94, -0.654, 1.719, 2.94, -2.94, 2.94, -2.94, 1.91, -2.252, 1.284, 2.94, -2.94, 2.343, -2.94, 2.94, -2.94, 2.94, -2.94, 2.94, -2.94, 2.94, -2.94, 2.94, -2.94]
+armature 0, goal in 1 s: last 0.5 s, swing (deg) [0.0, 0.01, 0.0, 0.01, 0.0, 0.0] largest torque [0.01, 0.4, 0.49, 0.17, 0.05, 0.04]
+armature 0, integrator discrete: last 0.5 s, swing (deg) [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] largest torque [0.0, 0.35, 0.47, 0.11, 0.02, 0.0]
+one step of 5 ms from rest, one motor at its limit, no gravity: how far its joint turns (deg)
+armature 0, one step: elbow 0.47, wrist 1.13
+armature 0.028, one step: elbow 0.11, wrist 0.13
+the base turns to a goal 30 deg away in one jump: where its motor leaves the limit
+0.10 deg before the goal, at 4.32 rad/s; torque of that step -2.94 N m
+goes past the goal by 4.61 deg
+[contact] rest depth (mm) of a box, 10 cm wide, after 3 s
+both 0.02: 1 kg 0.1078, 10 g 0.1078, 100 kg 0.1078
+box 0.01: floor 0.02 0.0612, box with priority 0.0273, both 0.0273
+box 0.005: floor 0.02 0.0426, box with priority 0.0068, both 0.0068
+both 0.01, h 0.002: 0.0273, refsafe off 0.0273
+both 0.01, h 0.005: 0.0273, refsafe off 0.0273
+both 0.01, h 0.01: 0.1078, refsafe off -1511
+both 0.01, h 0.02: 0.3672, refsafe off -3.504e+04
+[ball] let go with its underside 0.9 m above the floor
+b10, ball 0.02 1: deepest (mm) with 0.04, 4.19 and 42 kg [27.3, 27.3, 27.3]
+b10, ball -10000 -10: deepest (mm) with 0.04, 4.19 and 42 kg [38.6, 38.6, 38.6]
+1 kg box at rest: 0.108 mm, pressed down with 30 N more: 0.371 mm
+floor 0.02 1, ball 0.02 0.1 (b10): contact solref [0.02, 0.55], rebound 0.043 m
+both 0.02 0.1: contact solref [0.02, 0.1], rebound 0.461 m
+ball with priority 1: contact solref [0.02, 0.1], rebound 0.461 m
+floor 0.02 1, ball -10000 -10 (b10): contact solref [-10000.0, -10.0], rebound 0.650 m
+[rolling] a ball of radius 0.05 m rolls off at 0.5 m/s
+pyramidal, condim 3, third number 0.0001: after 10 s 4.99 m, 0.499 m/s, stops at None
+pyramidal, condim 6, third number 0.0001: after 10 s 4.96 m, 0.493 m/s, stops at None
+pyramidal, condim 6, third number 0.005: after 10 s 0.27 m, 0.000 m/s, stops at 2.31
+elliptic, condim 6, third number 0.005: after 10 s 0.19 m, 0.000 m/s, stops at 1.19
+[bar] 50 g, 12 cm, held 3 cm from its middle by two fingers with 3 N; turned (deg) after 0.1, 0.5 and 1 s
+sphere (round tip), 1 points a finger, condim 3, noslip 0: [37.9, 64.3, 115.5]
+sphere (round tip), 1 points a finger, condim 4, noslip 0: [2.2, 12.2, 24.2]
+sphere (round tip), 1 points a finger, condim 6, noslip 0: [2.2, 12.2, 24.2]
+sphere (round tip), 1 points a finger, condim 4, noslip 3: [0.0, 0.0, 0.0]
+sphere (round tip), 1 points a finger, condim 4, noslip 0, default cone and impratio: [22.4, 93.1, 88.6]
+box (flat pad), 4 points a finger, condim 3, noslip 0: [0.4, 2.1, 4.2]
+box (flat pad), 4 points a finger, condim 4, noslip 0: [0.3, 1.4, 2.8]
+box (flat pad), 4 points a finger, condim 6, noslip 0: [0.3, 1.4, 2.8]
+box (flat pad), 4 points a finger, condim 4, noslip 3: [0.0, 0.0, 0.0]
+box (flat pad), 4 points a finger, condim 4, noslip 0, default cone and impratio: [5.4, 30.5, 54.2]
+[integrator] the spring of b19 (1 kg, 10000 N/m, let go at 0.1 m), farthest within 0.5 s, and farthest in the last period before that
+Euler, h 0.002: 0.1005 m, 0.1 m
+Euler, h 0.021: 7.859e+05 m, 7.9e+05 m
+implicitfast, h 0.002: 0.1005 m, 0.1 m
+implicitfast, h 0.021: 7.859e+05 m, 7.9e+05 m
+discrete, h 0.002: 0.1 m, 0.0013 m
+discrete, h 0.021: 0.1 m, 8.1e-10 m
+[cup] a ball of radius 0.015 m dropped into a cup 0.1 m high (floor 0.01 m thick); height of its middle after 2 s
+one mesh: 0.1146 m
+five boxes: 0.0246 m
+[mixing] what the contact of a small ball on a floor uses
+floor friction="1", ball friction="0.05": 1
+floor friction="1" priority="1", ball friction="2": 1
+floor friction="0.3", ball friction="1" priority="1": 1
+[delay] a motor told to push from the first step on, delay 0.02 s, 10 samples, steps of 2 ms
+the first torque comes in the step that starts at 0.020 s

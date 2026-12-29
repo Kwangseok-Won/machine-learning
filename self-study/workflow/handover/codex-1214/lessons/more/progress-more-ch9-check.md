@@ -1,0 +1,15 @@
+- [started] head, briefs, plan, notes read. Next: README, base text, section
+- base text read (s6,s7,s8). kit copy before my changes: <job>/kit-before-check. Findings to fix (camera-geometry): PnP check question R=I impossible (camera below table) -> diag(1,-1,-1), t=(0.1,0,0.4), answer (-0.1,0,0.4); SVD "식의 합" -> 제곱의 합; 831.4 = head camera f 415.7 name it; U+2212 vs -.
+- (hand-eye): "옮기기만 하면 R_X도 정해지지 않습니다" false (t_A=R_X t_B gives it; only rotation-first methods fail; ANDREFF 1.23 deg in runs); "방법마다 하나씩" only two; scatter numbers sentence, third row unmentioned, 1mm rule of s8; robot vs world vs base name
+- next: read lidar-perception.md, then plan check, recompute, sources
+- (lidar) read. To fix: table row "20m/s로 마주 오는 차 ... 1m 옆의 픽셀" (oncoming moves along the ray) -> 가로지르는; "단계마다 숫자가 하나씩" 4 steps 3 numbers; refit "물건의 점을 뺀 뒤" -> 거의; AB3DMOT wording; cluster name: say score 0.14 and green -> traffic light
+- next: own recompute scripts in <job>/check2/, sources, links, figures
+- own recompute done (<job>/check2/{geom,he,li}.py): all numbers hold; new: OpenCV PARK gives det -1 for 52 of 100 one-axis sets (added to _run.py/_runs.txt), R_X can be had from shifts; Tsai obs 4 reason = rotation error x distance; lidar _run.py enlarged to 200/100 noises (log check2/run.log)
+- sources re-opened: Zhang, CameraInfo, REP103/118, cameracalibrator, realsense, OpenCV hand-eye + calib, Tsai, Enebuse, moveit ros2, easy_handeye2, PP, PointPainting, VoxelNet, AB3DMOT, Autoware conf, VLP. links ok. next: edit lessons (script edit1.py), figures, plan check
+- edits applied (check2/edit1.py, edit2.py), figures seen in both themes (ok). waiting for lidar run log; next: numbers of 200/100 noises into lesson+record, records update, tests, look.js, base compare, leaks, STATE, shared-changes, join/
+- join/ written; waiting only for lidar run
+- all edits, records, check scripts done; test_roadmap run; next: look.js, base compare, leaks, STATE, shared-changes, report
+- tests: build all OK, test_roadmap ALL CHECKS PASSED, three check scripts OK, base unchanged, leaks [], STATE + shared-changes + join written, slices seen
+- merged-terms trial with the main checkout's 19 new rows: ch9 builds. pointers proposal in shared-changes.md. look.js ALL CHECKS PASSED.
+- report: verdicts 23/6/2, 26/5/3, 34/6/7; fixes and evidence in section 4 of check/<lesson>.md; join/ has links (6), keywords, notes (2)
+complete

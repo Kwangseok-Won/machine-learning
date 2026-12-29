@@ -1,0 +1,8 @@
+- 2026-12-28T21:30:33Z stage check started: briefs read. Next: README, STATE, read lessons
+- all five lessons read. Notes to fix: transformer FFN 4th number unexplained; gpt#size "배우지 않은 글에서도" (OWT may overlap WebText); gpt positions from 1 vs transformer from 0; tokenizer "견주어 두었습니다". Next: own recompute rm/tf/run-check/a.py, sources
+- numbers recomputed (run-check/a,b,c.py): all right. Book 12.1-12.7, exam 159-164, act#tokens/#decoder compared. To add: head size is d_k; order-unknown needs no mask (book says); index from 0 vs 1; C=d. Next: rest of book sections, sources
+- sources, tiktoken, links (outside 200; github 403 by proxy), linked sections of ch18/ch19/nn/ch12 read. Now looking at figure sheets run-check/s0..s6.png
+- 27 figures looked at (s0..s6): no fault. Fix list applied by run-check/fix.py (see it). Then: build, test, look.js x4, leaks, 400 px, records last section, STATE, README, shared-changes, join
+- fixes applied and built; 400 px looked at (n0..n2) fine. Next: records sections via run-check/rec.py, STATE, README, shared-changes, join, final tests
+- records, STATE, README, shared-changes, join written (rec.py ran once; do not rerun). Next: look.js on 4 pages, leaks, check links.json anchors, hand back
+- complete

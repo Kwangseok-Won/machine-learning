@@ -1,0 +1,11 @@
+# progress, stage vla-rl
+- 2026-12-28: read head, briefs, README; reading lesson
+- sources in ch19b/src/vlarl (*.txt layout, *.r.txt flow; helper ch19b/p.py id width regex...). pi*0.6 v2 read to the end: all lesson claims right; to add: label from critic (value 50 steps later), not outcome: outcome labels would equal filtered BC
+- numbers of all 13 papers confirmed by grep. CORRECTIONS found: (1) noise-in-steps methods run WITHOUT noise after training (DPPO eta=0 eval, ReinFlow/piRL discard noise net): lesson says final action jitters; (2) likelihood can be estimated by Hutchinson trace, only inaccurate with few steps (piRL 3.x, ReinFlow eq4-5); (3) DSRL policy outputs mean+spread, bounded [-b,b], steerability not guaranteed; (4) RLDG is not filtered BC of own successes; (5) SFT few-shot vs full-data SFT numbers must be beside (piRL 94.2/96.9; SimpleVLA 86.5); (6) SimpleVLA T7: 0 demos -> RL stays 0; (7) pi0 chunk 50x18
+- added sources: 2604.23073 (RL Token, v2), 2512.01801 (GR-RL v3), rl4vla repo de46e01 (reward = DIFFERENCE, simpler_wrapper.py 38-49: holding pays once), RLinf 6bdb3a9, lerobot d764593 (no RECAP), openpi 215abfb (no RL). DSRL LIBERO "10,000 samples" does not fit its fig 8 axis (3e5 steps): leave out, use real robot 5/20->18/20. 13 hours espresso: pi*0.6 paper intro.
+- plan of sections: ceiling(+recovery), loop(+zero start, python fragment), reward(+hacking), tokens, density, four-ways(noise-path, filtered-bc, noise-policy, advantage-condition), sim-real(cost,reuse,intervention,safety), now, questions, check, more. GAE fold dropped (ch17 has it)
+- code/vla-rl/cup_rl.py+txt done; writing check/vla-rl-figures.py (11 figures) then lessons/vla-rl.md by hand
+- lessons/vla-rl.md first full draft written; next: terms, build, verify few claims (table7 columns, RL4VLA stuck, DPPO eval pixel only), check md+py, page head, records
+- text builds; page head+groot link done. next: check/vla-rl.md+.py, full build, tests, look, STATE, README, shared-changes, links. (never git grep the x_lerobot clone: blobs load one by one)
+- records, STATE, README, figures, code, links-vla-rl.json done; tests passed once; final re-run + last look + shared-changes left
+complete (2026-12-28)

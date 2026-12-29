@@ -43,8 +43,8 @@ summary: 수업에서 배운 것을 이 사이트의 어디에서 더 읽을 수
 | 5 | 집고 놓기를 상태 기계로 | [90쪽](deck:learn1b#90)~[102쪽](deck:learn1b#102) | [실행하며 확인하기](lesson:classical-pick#run) |
 | 5 | 스무 번 시도하기, 놓인 자리의 오차 | [103쪽](deck:learn1b#103)~[104쪽](deck:learn1b#104) | [성공률과 실패 나누기](lesson:classical-pick#success) |
 | 5 | 실패 하나를 뜯어보기 | [105쪽](deck:learn1b#105)~[108쪽](deck:learn1b#108) | [쌓이는 오차](lesson:classical-pick#errors), [성공률과 실패 나누기](lesson:classical-pick#success) |
-| 5 | MoveIt으로 장애물 피하기 | [109쪽](deck:learn1b#109)~[111쪽](deck:learn1b#111) | [13장의 표본 기반 계획](page:ch13#s18-5), [MoveIt Task Constructor로 묶기](lesson:classical-pick#mtc) |
-| 5 | 현장에서 순서를 관리하는 행동 트리 | [112쪽](deck:learn1b#112) | 뜻과 읽을 글이 [용어 기준 페이지](page:hbkb)의 행동 트리 줄에 있습니다 |
+| 5 | MoveIt으로 장애물 피하기 | [109쪽](deck:learn1b#109)~[111쪽](deck:learn1b#111) | [13장의 표본 기반 계획](page:ch13#s18-5), [MoveIt 2가 요청 하나를 처리하는 순서](lesson:motion-planning#moveit), [MoveIt Task Constructor로 묶기](lesson:classical-pick#mtc) |
+| 5 | 현장에서 순서를 관리하는 행동 트리 | [112쪽](deck:learn1b#112) | 13장의 [행동 트리](lesson:path-planning#tree)에 설명이 있고, 짧은 뜻과 영어 글이 [용어 기준 페이지](page:hbkb)의 행동 트리 줄에 있습니다 |
 | 부록 | A. 신경망으로 잡을 곳 찾기 | [120쪽](deck:learn1b#120)~[121쪽](deck:learn1b#121) | [계산으로 고르기와 배워서 고르기](lesson:grasping#learned) |
 | 부록 | B. 잡기 계획과 작업 계획 도구 | [122쪽](deck:learn1b#122)~[123쪽](deck:learn1b#123) | [MoveIt Task Constructor로 묶기](lesson:classical-pick#mtc) |
 | 부록 | C. 흡착 컵이 드는 힘 | [124쪽](deck:learn1b#124)~[125쪽](deck:learn1b#125) | [흡착 컵의 힘](lesson:grasping#gripper) |
@@ -62,7 +62,7 @@ summary: 수업에서 배운 것을 이 사이트의 어디에서 더 읽을 수
 | 4 | [85쪽](deck:learn1b#85) | [83쪽](deck:learn1b#83) | [84쪽](deck:learn1b#84) | [86쪽](deck:learn1b#86)~[88쪽](deck:learn1b#88) |
 | 5 | [115쪽](deck:learn1b#115) | [113쪽](deck:learn1b#113) | [114쪽](deck:learn1b#114) | [116쪽](deck:learn1b#116) |
 
-교재는 1차시가 [15.1절](book:15.1), 2차시가 [15.2절](book:15.2), 3차시가 [15.3절](book:15.3)입니다. 4차시는 [15.4절](book:15.4), [15.5절](book:15.5), [15.6절](book:15.6)이고, 5차시는 [15.7절](book:15.7)과 [15.8절](book:15.8)입니다. 교안은 MoveIt을 교재의 15.9절이라고 적습니다. 공개된 원고에는 아직 그 절이 없고, 15.9절은 장의 정리입니다. MoveIt은 교안으로 읽어야 합니다.
+교재는 1차시가 [15.1절](book:15.1), 2차시가 [15.2절](book:15.2), 3차시가 [15.3절](book:15.3)입니다. 4차시는 [15.4절](book:15.4), [15.5절](book:15.5), [15.6절](book:15.6)이고, 5차시는 [15.7절](book:15.7)과 [15.8절](book:15.8)입니다. 교안은 MoveIt을 교재의 15.9절이라고 적습니다. 공개된 원고에는 아직 그 절이 없고, 15.9절은 장의 정리입니다. MoveIt은 교안과 13장의 [MoveIt 2](lesson:motion-planning#moveit)에서 읽습니다.
 
 ### 수업보다 더 나아간 것 {#ch15-sessions-beyond}
 

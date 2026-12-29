@@ -36,7 +36,6 @@ BUILDS = [
     ("depth", "depth", [["build.py"]]),
     ("dwa", "dwa", [["build.py"]]),
     ("cone", "cone", [["build.py"]]),
-    ("roadmap", "roadmap", [["build.py"]]),
     ("hbkb", "hbkb/page", [["build.py"]]),
     ("midterm", "midterm", [["build.py"]]),
     ("notebooks", "exercise/page", [["build_notebooks.py", "--from-pages"]]),
@@ -45,6 +44,8 @@ BUILDS = [
     ("trainer", "trainer", [["build.py"]]),
     *[(m, m, [["build.py"]]) for m in ("detgrad", "symbols", "linalg", "rank")],
 ]
+# Pages made from the pages above, one after the other: roadmap/more/<key>.md puts lessons into a built chapter page.
+AFTER = [("roadmap", "roadmap", [["build.py"]])]
 LAST = ("index", "robotics/course-index", [["gen_data.py"], ["build.py"]])  # it reads the built pages
 
 
@@ -72,7 +73,7 @@ def main() -> None:
     before = state()
     with ThreadPoolExecutor(8) as pool:
         results = list(pool.map(run, BUILDS))
-    results.append(run(LAST))
+    results += [run(job) for job in (*AFTER, LAST)]
     for name, ok, line in results:
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {line}")
     failed = [name for name, ok, _ in results if not ok]

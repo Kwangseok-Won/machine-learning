@@ -1,0 +1,3 @@
+Unfinished work as patches, saved at the check-ins of the session that owns STATUS.md (`tools/drafts.sh` there).
+
+`wt-m-<page>.patch` is the state of the additions to one chapter page (`self-study/roadmap/` only; built pages are left out). To go on in a new container: check out the commit that the log of STATUS.md names as its base, `git apply --3way <patch>`, then run `roadmap/build.py <page>` and read `../more/progress-more-<page>-*.md` and `../more/plan-<page>.md`. The workflow scripts are `../more-pages-1.js` (chapters 2, 9, 11) and `../more-pages-2.js` (7, 12). A patch goes when its page is merged.

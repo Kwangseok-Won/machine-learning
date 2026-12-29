@@ -21,8 +21,9 @@ function suite(key) {
   return "chapters"
 }
 const selected = process.argv.slice(2)
+// The workers empty the queue, so keep the selection itself.
 const queue = selected.length
-  ? selected
+  ? [...selected]
   : all.filter((key) => !process.env.SUITE || suite(key) === process.env.SUITE)
 assert.ok(
   queue.length && queue.every((key) => all.includes(key)),

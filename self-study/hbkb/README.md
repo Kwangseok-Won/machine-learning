@@ -36,7 +36,7 @@ $PY -I -B -X utf8 tools/fetch_kb.py       # web/: sitemap.xml의 모든 쪽 (--d
 $PY -I -B -X utf8 tools/kb_pages.py       # kb_pages.json
 $PY -I -B -X utf8 tools/our_sections.py   # work/our_sections.tsv (site/anchors.json과 site/pages.json을 읽습니다)
 $PY -I -B -X utf8 tools/term_pairs.py     # work/our_terms.tsv
-$PY -I -B -X utf8 tools/make_terms.py     # terms.json, terms.md; 마지막 줄 OK. web/이 있는 PC에서만 돕니다
+$PY -I -B -X utf8 tools/make_terms.py     # terms.json, terms.md; 마지막 줄 OK. web/이 있어야 합니다(없으면 위의 fetch_kb.py로 받습니다). 찾는 페이지는 스크립트의 KEYS, 파일은 site/pages.json의 source
 # hbkb/page/ 안에서
 $PY -X utf8 build.py                      # out/hbkb.html; 마지막 줄은 OK로 시작합니다 (--check: 쓰지 않고 검사만)
 $PY -X utf8 test_page.py                  # 마지막 줄 ALL CHECKS PASSED (test_page.py <다른 html>로 사본도 검사합니다)

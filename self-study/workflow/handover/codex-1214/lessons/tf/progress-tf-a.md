@@ -1,0 +1,4 @@
+- 2026-12-28T20:52Z stage a started: read briefs, lessons, vol 2 ch 12. Next: sources in rm/tf/src, then tokenizer
+- tokenizer: lesson, 7 figures (both themes looked at), check .py .md, run files done; pi0 and rt1 got a link each. Raw transformer conversion in rm/tf/raw. Next: tests, look, then transformer
+- transformer: lesson, 8 figures looked at, check .py .md done, links from act (3), clip (1). Next: guide (lessons/transformer-guide.md, check), look, STATE, sources.md, shared-changes
+- complete

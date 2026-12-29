@@ -105,6 +105,9 @@ dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
 /* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
    which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
 .rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm-on{margin:14px 0 18px;padding:9px 13px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:14.5px;line-height:1.7;max-width:none}
+.rm-on span{margin-right:8px;font-weight:600;color:var(--ink)}
+.rm-on a+a{margin-left:14px}
 .rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
 .rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
 .rm .where{font-size:13px;color:var(--ink-2)}
@@ -1061,7 +1064,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <figcaption>고른 방향으로 0.8, 직각 방향으로 0.1씩 가는 미끄러운 바닥.</figcaption></figure>
 <p>이 확률을 <span class="nw">\(P(s' \mid s, a)\)로</span> 적습니다. 상태 <span class="nw">\(s\)에서</span> 행동 <span class="nw">\(a\)를</span> 했을 때 다음 상태가 <span class="nw">\(s'\)일</span> 확률이라는 뜻입니다. 위 그림에서는 <span class="nw">\(P(3 \mid 2, \text{오른쪽}) = 0.8\)입니다.</span> 미끄럽지 않은 바닥은 닿는 칸 하나의 확률이 1인 경우입니다. 칸 2에서 오른쪽을 고를 때 바로 받는 보상의 기대값은 \(1 \times 0.8 + 0 \times 0.1 + (-1) \times 0.1 = 0.7\)입니다. 계단 바로 옆을 지나는 위험만큼 1보다 작습니다.</p>
 <p>칸 2에 어느 길로 왔든, 오른쪽을 고르면 확률은 똑같이 0.8, 0.1, 0.1입니다. 다음 상태가 지금 상태와 행동에만 달려 있다는 이 가정을 <strong>Markov 성질</strong>(Markov property)이라고 합니다. 로봇에서는 이 성질이 맞도록 상태에 무엇을 넣을지 정합니다. 관절 각도만 넣으면 팔이 어느 쪽으로 움직이는 중인지 알 수 없어서, 다음 순간을 예측할 수 없습니다. 그래서 관절 속도도 넣습니다.</p>
-<p>상태를 보고 행동을 정하는 규칙을 <strong>정책</strong>(policy)이라고 합니다. 걷는 로봇에서는 신경망(neural network)이 이 일을 맡습니다. 신경망은 숫자를 넣으면 숫자가 나오는 함수이고, 안에 든 숫자를 학습으로 맞춰 갑니다. 신경망을 처음부터 보려면 로드맵의 <a href="https://woolimi.github.io/robotics-roadmap/#/p/perceptron" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">Perceptron</a> 강의가 좋습니다.</p>
+<p>상태를 보고 행동을 정하는 규칙을 <strong>정책</strong>(policy)이라고 합니다. 걷는 로봇에서는 신경망(neural network)이 이 일을 맡습니다. 신경망은 숫자를 넣으면 숫자가 나오는 함수이고, 안에 든 숫자를 학습으로 맞춰 갑니다. 신경망을 처음부터 보려면 딥러닝 기초 페이지의 <a href="../nn/index.html#perceptron">3절</a>이 좋습니다.</p>
 <p>legged_gym의 평지 보행 설정에서 정책에 들어가는 숫자는 48개입니다. 몸통의 속도 3개, 각속도 3개, 중력 방향 3개, 속도 명령 3개를 더하면 12개입니다. 관절 12개마다 각도, 속도, 바로 앞의 행동이 하나씩 있어 36개가 더해집니다. 이 48개가 상태입니다.</p>
 <h4 id="bandit-mdp-return">할인된 보상 합과 할인율</h4>
 <p>칸 7에서 충전기까지 4걸음에 가든 6걸음에 가든, 보상을 그냥 더하면 1로 같습니다. 그런데 청소기는 빨리 닿을수록 좋습니다. 그래서 늦게 받는 보상일수록 작게 쳐서 더합니다. 한 걸음 늦을 때마다 곱하는 수를 <strong>할인율</strong>(discount factor)이라 하고, 그리스 문자 <span class="nw">\(\gamma\)(감마)로</span> 적습니다. 0과 1 사이의 숫자입니다.</p>
@@ -2993,7 +2996,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <p>ANYmal C의 평지 보행 정책은 작은 신경망입니다. 몸의 상태와 속도 명령을 나타내는 숫자 48개가 들어갑니다. 뉴런(neuron)이 128, 64, 32개인 은닉층 셋을 지나, 관절 12개의 값이 0.02초마다 나옵니다. 이 출력은 연속된 숫자라서 행동마다 확률을 적을 수 없습니다. 대신 평균 <span class="nw">\(\mu\)(뮤)와</span> 표준편차 <span class="nw">\(\sigma\)(시그마)로</span> 정해지는 종 모양의 정규 분포에서 행동을 뽑습니다. 이런 정책을 <strong>가우시안 정책</strong>(Gaussian policy)이라고 합니다. 정규 분포를 가우시안 분포(Gaussian distribution)라고도 부르는 데서 온 이름입니다.</p>
 <p>legged_gym이 쓰는 PPO 구현은 rsl_rl입니다. 그 1.0.2판의 <code>ActorCritic</code>은 신경망의 출력 12개를 관절마다의 평균 <span class="nw">\(\mu_j\)로</span> 씁니다. <span class="nw">\(\sigma\)는</span> 신경망의 출력에 들어 있지 않습니다. 관절마다 하나씩 따로 둔 파라미터 12개라서 상태와 상관없습니다. legged_gym의 기본값 <code>init_noise_std = 1.0</code>에 따라 모두 1에서 시작하고, 다른 파라미터와 함께 학습합니다.</p>
 <p>학습하는 동안에는 0.02초에 한 번씩 관절마다 난수 <span class="nw">\(\epsilon_j\)(엡실론)를</span> 뽑습니다. 평균 0, 표준편차 1인 정규 분포에서 뽑습니다. 그리고 <span class="nw">\(a_j = \mu_j + \sigma_j \epsilon_j\)를</span> 행동으로 씁니다.</p>
-<p>legged_gym은 행동에 <code>action_scale = 0.5</code>를 곱하고 기본 자세의 관절 각도를 더해 목표 각도로 씁니다. 실제 로봇에서는 모터의 PD 제어기(PD controller)가 그 목표 각도를 토크(torque)로 바꿉니다. PD 제어기는 목표 각도와 지금 각도의 차이로 토크를 정하고, <a href="../ch12/index.html#s14">PID 제어</a>에서 볼 수 있습니다.</p>
+<p>legged_gym은 행동에 <code>action_scale = 0.5</code>를 곱하고 기본 자세의 관절 각도를 더해 목표 각도로 씁니다. 실제 로봇에서는 모터의 PD 제어기(PD controller)가 그 목표 각도를 토크(torque)로 바꿉니다. PD 제어기는 목표 각도와 지금 각도의 차이로 토크를 정하고, <a href="../ch12/index.html#s14-3">PID 제어</a>에서 볼 수 있습니다.</p>
 <p>그래서 <span class="nw">\(\sigma = 1\)인</span> 학습 초기에는 목표 각도가 평균 둘레로 표준편차 <span class="nw">\(0.5 \times 1 = 0.5\)rad(약</span> 28.6°)만큼 흩어집니다. 이 흔들림이 연속된 행동의 탐험입니다. 왼쪽 앞다리 무릎의 기본 각도는 −0.8rad입니다. 신경망이 예를 들어 <span class="nw">\(\mu = 0.2\)를</span> 냈을 때의 한 걸음은 아래와 같습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col">단계</th><th scope="col">계산</th><th scope="col">값</th></tr></thead>
@@ -6050,7 +6053,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 </svg></div>
 <figcaption>넓게 퍼질수록 엔트로피가 큽니다.</figcaption></figure>
 <p><span class="nw">\(\sigma\)가</span> 클수록 뽑히는 값이 넓게 흩어지므로 엔트로피도 큽니다. 정규 분포의 엔트로피는 <span class="nw">\(\ln \sigma + 1.42\)입니다.</span> 1.42는 심화에서 계산합니다.</p>
-<p>무작위인 것은 <span class="nw">\(\varepsilon\)뿐입니다.</span> <span class="nw">\(\varepsilon = 0.6\)을</span> 그대로 두고 <span class="nw">\(\mu\)를</span> 0.2에서 0.3으로 바꾸면 <span class="nw">\(u\)는</span> 0.5에서 0.6으로 정확히 0.1 움직입니다. 그래서 비평가에서 구한 비율 <span class="nw">\(\partial Q / \partial a\)를</span> <span class="nw">\(\mu\)와</span> <span class="nw">\(\sigma\)를</span> 거쳐 행위자의 가중치까지 전할 수 있습니다. 이렇게 무작위인 부분을 떼어 두는 요령을 재매개변수화(reparameterization trick)라고 합니다.</p>
+<p>무작위인 것은 <span class="nw">\(\varepsilon\)뿐입니다.</span> <span class="nw">\(\varepsilon = 0.6\)을</span> 그대로 두고 <span class="nw">\(\mu\)를</span> 0.2에서 0.3으로 바꾸면 <span class="nw">\(u\)는</span> 0.5에서 0.6으로 정확히 0.1 움직입니다. 그래서 비평가에서 구한 비율 <span class="nw">\(\partial Q / \partial a\)를</span> <span class="nw">\(\mu\)와</span> <span class="nw">\(\sigma\)를</span> 거쳐 행위자의 가중치까지 전할 수 있습니다. 이렇게 무작위인 부분을 떼어 두는 요령을 <a href="../generative/index.html#vae-reparam">재매개변수화(reparameterization trick)</a>라고 합니다.</p>
 <p>정규 분포에서는 드물게 아주 큰 값도 나옵니다. Pendulum의 토크는 −2에서 2라서 범위를 묶어야 합니다. 어떤 수를 넣어도 −1과 1 사이의 값이 나오는 <span class="nw">\(\tanh\)로</span> 묶고, 범위에 맞게 늘립니다. <span class="nw">\(\tanh\)는</span> 0 근처에서는 거의 입력 그대로이고<span class="nw">(\(\tanh 0.5 = 0.462\)),</span> 입력이 커질수록 1에 가까워집니다<span class="nw">(\(\tanh 2 = 0.964\)).</span></p>
 <figure class="lf" id="off-policy-fig-tanh-squash" style="--w:600px"><div class="lf-scroll"><svg role="img" aria-label="μ = 0.2, σ = 0.5, ε = 0.6일 때 u = 0.5이고, tanh를 지나 0.462가 되고, 2를 곱한 토크는 0.924입니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="600" height="250">
 <defs>
@@ -6387,7 +6390,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
-<p>이 페이지에 나온 말 150개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 151개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>KL 발산<span class="en">KL divergence</span></dt><dd>두 확률 분포가 얼마나 다른지</dd></div>
 <div><dt>Q-러닝<span class="en">Q-learning</span></dt><dd>겪은 일 하나마다 점수표 Q의 한 칸을 고쳐 가며 배우는 방법</dd></div>
@@ -6517,6 +6520,7 @@ success rate over 20 test episodes 100%</code></pre></div>
 <div><dt>online network</dt><dd>지금 학습하는 쪽의 신경망. target network와 구별하려고 부르는 이름</dd></div>
 <div><dt>overestimation</dt><dd>Q를 실제보다 크게 잡는 일</dd></div>
 <div><dt>PPO</dt><dd>정책을 조금씩만 바꾸면서 같은 자료로 여러 번 고치는 정책 경사 방법</dd></div>
+<div><dt>prior</dt><dd>배우기 전에 미리 정해 둔 분포</dd></div>
 <div><dt>REINFORCE</dt><dd>고른 행동의 로그 확률을 받은 보상만큼 올려 정책을 고치는 방법</dd></div>
 <div><dt>ReLU</dt><dd>음수를 0으로 바꾸고 양수는 그대로 두는 함수</dd></div>
 <div><dt>replay buffer</dt><dd>겪은 transition을 쌓아 두고 무작위로 꺼내 다시 쓰는 저장소</dd></div>

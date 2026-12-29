@@ -105,6 +105,9 @@ dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
 /* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
    which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
 .rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm-on{margin:14px 0 18px;padding:9px 13px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:14.5px;line-height:1.7;max-width:none}
+.rm-on span{margin-right:8px;font-weight:600;color:var(--ink)}
+.rm-on a+a{margin-left:14px}
 .rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
 .rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
 .rm .where{font-size:13px;color:var(--ink-2)}
@@ -1608,7 +1611,7 @@ window.MathJax = {
 </ol>
 <p><strong>프로그램을 켤 때</strong></p>
 <ol start="5">
-<li><strong>힘이 빠져도 되는 낮은 자세에서 켭니다.</strong> LeRobot은 연결할 때 팔이 쉬는 자세에 있다고 보고, 서보의 힘을 잠깐 껐다 켭니다. 그리고 그때의 자세를 시작 자세로 적어 둡니다. 끝날 때 팔이 되돌아가 힘이 빠지는 자리도 이 자세입니다. 시연도 이 자세에서 시작해 두면 좋습니다. 정책은 대개 시연의 첫 자세 근처부터 목표를 내고, 그 목표는 천천히 다가가는 단계 없이 바로 나갑니다. 두 자세가 가까우면 첫 움직임이 작습니다.</li>
+<li><strong>힘이 빠져도 되는 낮은 자세에서 켭니다.</strong> LeRobot은 연결할 때 팔이 쉬는 자세에 있다고 보고, 서보의 힘을 잠깐 껐다 켭니다. 이때 서보의 목표를 지금 자세로 맞춰 주지는 않습니다. 옛 목표가 남아 있으면 팔이 그쪽으로 튈 수 있으니(<a href="../ch7/index.html#s23">7장 23차시</a>), 팔 둘레를 비운 뒤에 켭니다. LeRobot은 그때의 자세를 시작 자세로 적어 둡니다. 끝날 때 팔이 되돌아가 힘이 빠지는 자리도 이 자세입니다. 시연도 이 자세에서 시작해 두면 좋습니다. 정책은 대개 시연의 첫 자세 근처부터 목표를 내고, 그 목표는 천천히 다가가는 단계 없이 바로 나갑니다. 두 자세가 가까우면 첫 움직임이 작습니다.</li>
 <li><strong>처음 연결해 본 뒤에는 프로그램을 끝내고 서보의 전원을 껐다 켭니다.</strong> 팔이 낮게 처져 있을 때 합니다. LeRobot이 적는 집게의 힘 한도는 서보가 다음에 켜질 때부터 듣습니다.</li>
 <li><strong>한 번에 보내는 목표의 한도를 겁니다.</strong> 이 한도는 기본값에서 꺼져 있습니다. 작게 걸면 팔이 천천히 움직입니다. 너무 작게 걸면 끝날 때 시작 자세까지 되돌아가지 못하고, 가던 자리에서 힘이 빠집니다. 얼마로 걸지는 <a href="#real-robot-limit-size">아래</a>에서 봅니다.</li>
 <li><strong>원격 조작(teleoperation)을 시작하기 전에 두 팔을 같은 자세로 둡니다.</strong> <code>lerobot-teleoperate</code>와 <code>lerobot-record</code>는 첫 목표부터 리더의 자세를 그대로 보냅니다. 천천히 맞추는 단계가 없습니다. 두 팔의 자세가 다르면 로봇 팔이 그만큼 한 번에 뜁니다.</li>
@@ -1618,7 +1621,7 @@ window.MathJax = {
 <ol start="10">
 <li><strong>위험하면 Ctrl+C를 기다리지 말고 전원을 끊습니다.</strong> 전원을 끊으면 팔은 그 자리에서 떨어집니다. Ctrl+C를 누르면 팔이 더 움직입니다. <code>lerobot-rollout</code>은 끝나거나 Ctrl+C를 받으면 팔을 3초 동안 시작 자세로 되돌린 뒤 힘을 끕니다. 그 길에 있는 물건도 손도 피하지 않습니다. 그래서 Ctrl+C는 급하지 않고 길이 비어 있을 때만 누릅니다.</li>
 <li><strong>끝나거나 오류가 떠도 바로 손을 넣지 않습니다.</strong> 시간이 다 되어 끝날 때도, 정책의 계산이 끊겨 오류로 끝날 때도 팔은 똑같이 되돌아갑니다. 움직임을 기록하는 방식(<code>episodic</code>, <code>dagger</code> 등)은 그 전에 기록을 정리하고, 끄지 않았으면 인터넷에 올리기까지 합니다. 그동안 팔은 마지막 자리에서 버티고 있다가, 한참 뒤에 갑자기 움직입니다. 카메라나 서보와 통신이 끊겼다면 되돌아가지 못하고, 그 자리에서 힘이 빠지거나 계속 버틸 수 있습니다. 어느 쪽인지 모르겠으면 전원을 끊고, 팔이 다 처져서 더 움직이지 않을 때까지 기다립니다.</li>
-<li><strong>다른 명령은 되돌아가지 않고 그 자리에서 힘을 끕니다.</strong> <code>lerobot-teleoperate</code>, <code>lerobot-record</code>, <code>lerobot-replay</code>가 그렇습니다. 앞의 두 명령은 끝내기 전에 리더로 로봇 팔을 낮은 자세까지 내려 둡니다. 보정(calibration)에 쓰는 <code>lerobot-calibrate</code>는 시작할 때 힘을 끄고 끝까지 다시 켜지 않습니다. 팔을 손으로 받치고 시작합니다.</li>
+<li><strong>다른 명령은 되돌아가지 않고 그 자리에서 힘을 끕니다.</strong> <code>lerobot-teleoperate</code>, <code>lerobot-record</code>, <code>lerobot-replay</code>가 그렇습니다. 앞의 두 명령은 끝내기 전에 리더로 로봇 팔을 낮은 자세까지 내려 둡니다. 보정(calibration)에 쓰는 <code>lerobot-calibrate</code>도 팔에 연결할 때는 5번처럼 힘을 껐다 켭니다. 저장해 둔 보정 파일이 있으면, 그것을 쓸지 묻는 동안 힘이 켜져 있습니다. 보정을 시작하거나 파일의 값을 쓸 때 힘을 끄고, 끝까지 다시 켜지 않습니다. 팔을 손으로 받치고 시작합니다.</li>
 <li><strong>집게에 손가락을 넣지 않습니다.</strong> 작은 서보도 손가락을 꽉 집을 만큼의 힘을 냅니다. 끼었다면 전원을 끊습니다. 힘이 빠진 집게는 손으로 벌릴 수 있습니다.</li>
 </ol>
 <p><strong>시도 사이와 재생할 때</strong></p>
@@ -2153,7 +2156,7 @@ window.MathJax = {
 <text x="335" y="366" fill="var(--lf-text2)" font-size="12" text-anchor="middle">두 덩어리는 상자를 피하는데, 섞은 목표는 상자로 갑니다</text>
 </svg></div>
 <figcaption>지난 몫은 버리고, 갈라진 두 길은 섞지 않습니다.</figcaption></figure>
-<p>LeRobot의 문서도 잇기와 섞기가 부드러운 움직임이나 성공한 잡기를 보장하지 않는다고 적습니다. 집게처럼 열거나 닫는 값은 섞지 말라고 합니다. 앞의 심화에 나온 <code>rtc</code>(Real-Time Chunking)는 다른 길입니다. 추론하는 동안 실행될 앞부분을 고정해 두고, 처음부터 그 뒤에 이어지도록 새 덩어리를 계산합니다. <a href="https://woolimi.github.io/robotics-roadmap/#/p/pi0" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">π0</a>와 SmolVLA처럼 이 계산을 할 수 있는 모델에만 씁니다.</p>
+<p>LeRobot의 문서도 잇기와 섞기가 부드러운 움직임이나 성공한 잡기를 보장하지 않는다고 적습니다. 집게처럼 열거나 닫는 값은 섞지 말라고 합니다. 앞의 심화에 나온 <code>rtc</code>(Real-Time Chunking)는 다른 길입니다. 추론하는 동안 실행될 앞부분을 고정해 두고, 처음부터 그 뒤에 이어지도록 새 덩어리를 계산합니다. <a href="../ch19/index.html#pi0">π0</a>와 SmolVLA처럼 이 계산을 할 수 있는 모델에만 씁니다.</p>
 <details class="quiz"><summary><strong>확인 문제.</strong> 30fps 로봇에서 추론이 200ms 걸립니다. 틱 40의 사진으로 시작한 추론의 덩어리가 도착하면, <code>aligned</code>는 앞에서 몇 개를 버리고 어느 틱의 몫부터 쓸까요?</summary><div class="ans">
 <ol>
 <li>추론에 걸린 틱은 <span class="nw">\(200 \div 33.3 = 6\)개이고,</span> 틱 46에 도착합니다.</li>
@@ -2266,7 +2269,7 @@ window.MathJax = {
 </svg></div>
 <figcaption>끝을 덜 돌리면 0°의 자리가 옮겨 갑니다.</figcaption></figure>
 <p>정책은 처음 보정의 숫자로 배웠습니다. 정책이 43.96°를 내면 팔은 이제 4.4° 옆으로 갑니다. 회전축에서 30cm 떨어진 집게 끝은 \(2 \times 3.14 \times 30 \times \frac{4.4}{360} \approx 2.3\)cm 빗나갑니다. 작은 큐브라면 옆을 짚습니다.</p>
-<p>한 바퀴를 다 도는 손목 회전(<code>wrist_roll</code>)은 다릅니다. 이 관절은 범위를 재지 않고 0~4095로 적습니다. 가운데가 늘 2047.5이므로, 첫째 단계에서 손으로 잡아 둔 자세가 그대로 0°가 됩니다. 다시 보정할 때 손목을 10° 돌려 잡으면, 같은 자세가 10° 다르게 읽힙니다. 그러니 손목은 처음과 같은 각도로 맞춥니다.</p>
+<p>손목 회전(<code>wrist_roll</code>)은 다릅니다. LeRobot은 이 관절을 한 바퀴를 다 도는 관절로 보고, 범위를 재지 않고 0~4095로 적습니다. 가운데가 늘 2047.5이므로, 첫째 단계에서 손으로 잡아 둔 자세가 그대로 0°가 됩니다. 다시 보정할 때 손목을 10° 돌려 잡으면, 같은 자세가 10° 다르게 읽힙니다. 그러니 손목은 처음과 같은 각도로 맞춥니다. 공개된 <span class="nw">SO-101</span> 모델(<a href="../ch6/index.html#s28">6장 28차시</a>)에서 이 관절의 범위는 −157°에서 163°까지입니다. 서보의 위치 한계는 여기서 멈춰 주지 않으므로, 이 범위는 명령을 보내는 쪽이 지킵니다.</p>
 <div class="box slide"><p><strong>수업에서</strong> 7장의 0°는 자리가 다릅니다. 교안은 손으로 잡은 한가운데, 곧 눈금 2047을 0°로 보고 한 바퀴를 4096으로 나눕니다(<span class="lab-deck-ref" data-deck="hw2" data-deck-page="46">교안 46쪽</span>, <span class="lab-deck-ref" data-deck="hw2" data-deck-page="48">48쪽</span>). LeRobot은 범위의 가운데를 0°로 보고 4095로 나눕니다. 나누는 수의 차이는 110°에서도 0.03°뿐이라 문제가 되지 않습니다. 0°의 자리는 몇 도씩 다를 수 있습니다. 직접 짠 코드와 LeRobot을 섞어 쓰면 먼저 이것을 맞춥니다.</p></div>
 <p>LeRobot은 보정한 값을 로봇의 <code>id</code>로 된 파일에 적어 둡니다. 조종하고 기록하고 평가할 때 모두 같은 <code>id</code>를 씁니다. 시연을 모은 뒤에 다시 보정했다면, 시연 하나를 재생해서 팔이 그때의 자리로 가는지 먼저 봅니다. 재생은 기록한 목표를 그대로 다시 보내는 일입니다(<a href="../ch18/index.html#teleop-dataset-replay">18장</a>). 팔이 바로 움직이므로 <a href="#real-robot-checklist">목록</a>의 17번을 먼저 읽습니다.</p>
 <details class="quiz"><summary><strong>확인 문제.</strong> 처음 범위가 1000~3000이었는데, 다시 할 때 다른 쪽 끝을 100눈금 덜 돌려 1100~3000이 적혔습니다. 눈금 2500인 자세는 몇 도로 읽히고, 처음과 몇 도 다를까요?</summary><div class="ans">
@@ -2639,7 +2642,7 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 </svg></div>
 <figcaption>모습으로 나누면 먼저 볼 곳이 보입니다.</figcaption></figure>
 <p>다가가다 빗나간 2번이 모두 큐브를 책상 오른쪽 끝에 놓았을 때였다면, 그 자리의 시연이 모자랐을 가능성이 큽니다.</p>
-<p>단계마다 성공률을 적으면 실패가 어디서 쌓이는지도 보입니다. ACT 논문의 과제 하나는 한쪽 팔로 케이블 타이를 집고, 다른 팔로 그 꼬리를 잡아, 끝을 고리에 끼우는 일입니다. 25번 시도한 성공률은 단계마다 92%, 40%, 20%였습니다. 둘째 단계에서는 오른팔이 집게를 너무 일찍 닫아 꼬리를 놓쳤습니다. 셋째 단계에서는 끼우는 자리가 고리를 빗나갔습니다. 저자들은 검은 케이블 타이가 배경과 잘 구별되지 않고 사진에 작게 찍힌 것을 까닭으로 들었습니다.</p>
+<p>단계마다 성공률을 적으면 실패가 어디서 쌓이는지도 보입니다. ACT 논문의 <a href="../ch18/index.html#act-training">Thread Velcro</a>는 한쪽 팔로 찍찍이 끈을 집고, 다른 팔로 그 꼬리를 잡아, 끝을 고리에 끼우는 일입니다. 25번 시도한 성공률은 단계마다 92%, 40%, 20%였습니다. 둘째 단계에서는 오른팔이 집게를 너무 일찍 닫아 꼬리를 놓쳤습니다. 셋째 단계에서는 끼우는 자리가 고리를 빗나갔습니다. 저자들은 검은 끈이 배경과 잘 구별되지 않고 사진에 작게 찍힌 것을 까닭으로 들었습니다.</p>
 <p>떨림 하나에도 원인이 여럿입니다. 모습으로 나눈 다음에는 원인을 가르는 시험을 합니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col">떨리는 모습</th><th scope="col">의심할 것</th><th scope="col">가르는 시험</th></tr></thead>
@@ -2745,13 +2748,13 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 <figcaption>글이 어디까지 들어가는지가 다릅니다.</figcaption></figure>
 <p>검출기는 물체를 둘러싼 네모 상자, 곧 bounding box를 냅니다. 왼쪽 위 꼭짓점이 (200, 220), 오른쪽 아래가 (240, 260)이라고 합시다. 가운데는 두 꼭짓점의 평균인 (220, 240)입니다. 이 두 숫자와 크기 40, 그리고 다른 방법으로 잰 각도 10°를 작은 정책에 넣습니다. 검출기는 인터넷의 사진과 글로 미리 배워 두었으므로, 시연에 없던 이름도 찾습니다. 정책은 표시된 자리로 가서 쥐는 법만 배우면 됩니다.</p>
 <p>Google의 MOO(2023)는 숫자 대신 마스크(mask)를 넣었습니다. 사진과 같은 크기의 그림에서, 검출기가 낸 bounding box의 가운데 픽셀 하나만 켠 것입니다. 물체 106가지의 시연으로 배우고, 시연에 없던 물체 47개로 시험했습니다. 명령에서 물체의 이름만 이렇게 바꾸고, "집어" 같은 동사는 정책에 그대로 넣었습니다.</p>
-<p>그림처럼 숫자만 넘기면 글은 검출기에서 끝납니다. "뒤집어 놓아"나 "살살 쥐어" 같은 말은 정책에 닿지 않습니다. 사진과 글을 함께 읽는 모델에 행동까지 내게 한 것이 <strong>VLA</strong>(vision-language-action 모델)입니다. 글이 행동을 계산하는 곳까지 들어가므로 이런 말도 전해질 수 있습니다. 앞에서 본 SmolVLA, π0, OpenVLA가 VLA입니다. 구조는 <a href="https://woolimi.github.io/robotics-roadmap/#/p/vla-tokens" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다"><span class="nw">RT-2</span>와 OpenVLA</a>와 <a href="https://woolimi.github.io/robotics-roadmap/#/p/pi0" target="_blank" rel="noopener" title="Robotics Roadmap의 강의로 갑니다">π0</a>에서 다룹니다.</p>
+<p>그림처럼 숫자만 넘기면 글은 검출기에서 끝납니다. "뒤집어 놓아"나 "살살 쥐어" 같은 말은 정책에 닿지 않습니다. 사진과 글을 함께 읽는 모델에 행동까지 내게 한 것이 <strong>VLA</strong>(vision-language-action 모델)입니다. 글이 행동을 계산하는 곳까지 들어가므로 이런 말도 전해질 수 있습니다. 앞에서 본 SmolVLA, π0, OpenVLA가 VLA입니다. 구조는 <a href="../ch19/index.html#vla-tokens"><span class="nw">RT-2</span>와 OpenVLA</a>와 <a href="../ch19/index.html#pi0">π0</a>에서 다룹니다.</p>
 <h3 id="real-robot-simulation">시뮬레이션에서 먼저 해 보기</h3>
 <p>새 정책은 실물에 올리기 전에 시뮬레이션에서 같은 절차로 시험합니다. 큐브를 놓을 자리를 정하고, 25번 시도하고, 실패를 나눕니다. <span class="nw">SO-101</span>의 MuJoCo 모델은 Google DeepMind의 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotstudio_so101" target="_blank" rel="noopener">mujoco_menagerie</a>에 있습니다. 목표를 한도에서 자르면 움직임이 어떻게 달라지는지도 여기서 먼저 봅니다. 다만 아래는 실물과 다릅니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th><th scope="col">시뮬레이션</th><th scope="col">실물</th></tr></thead>
 <tbody>
-<tr><td>관절의 값</td><td>정확합니다</td><td>잴 때마다 조금 흔들리고, 기어 사이의 틈인 유격(backlash) 때문에 방향을 바꿀 때 늦습니다</td></tr>
+<tr><td>관절의 값</td><td>정확합니다</td><td>잴 때마다 조금 흔들리고, 기어 사이의 틈인 유격(backlash, 6장의 백래시) 때문에 방향을 바꿀 때 늦습니다</td></tr>
 <tr><td>추론하는 시간</td><td>시계를 세우고 기다릴 수 있습니다</td><td>팔이 버티며 기다리거나, 남은 목표로 계속 움직입니다</td></tr>
 <tr><td>성공을 세는 일</td><td>코드가 셉니다</td><td>사람이 보고 적습니다</td></tr>
 <tr><td>처음으로 되돌리기</td><td>명령 한 줄</td><td>사람이 손으로 다시 놓습니다</td></tr>
@@ -2842,7 +2845,7 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집</h2>
-<p>이 페이지에 나온 말 112개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 113개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>가우시안 정책<span class="en">Gaussian policy</span></dt><dd>정규 분포에서 연속된 행동을 뽑는 정책</dd></div>
 <div><dt>가중치<span class="en">weight</span></dt><dd>입력마다 곱하는 숫자</dd></div>
@@ -2944,6 +2947,7 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 <div><dt>CVAE</dt><dd>조건을 받는 변분 오토인코더. ACT가 학습할 때 style을 숫자로 뽑는 장치</dd></div>
 <div><dt>end-to-end</dt><dd>센서 값에서 명령까지를 신경망 하나로 한 번에 배우는 방식</dd></div>
 <div><dt>IMU</dt><dd>가속도와 도는 빠르기를 재는 센서</dd></div>
+<div><dt>IoU</dt><dd>두 상자나 두 영역이 겹친 넓이를 합친 넓이로 나눈 값</dd></div>
 <div><dt>LSTM</dt><dd>지나온 입력의 흔적을 안에 있는 숫자에 담아 다음 계산으로 넘기는 신경망</dd></div>
 <div><dt>PPO</dt><dd>정책을 조금씩만 바꾸면서 같은 자료로 여러 번 고치는 정책 경사 방법</dd></div>
 <div><dt>privileged information</dt><dd>시뮬레이션에는 있지만 실제 로봇은 알 수 없는 정보</dd></div>
