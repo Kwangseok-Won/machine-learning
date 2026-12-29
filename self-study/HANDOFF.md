@@ -1320,8 +1320,11 @@
 - 판 62: 19장에 강의 다섯, 새 페이지 `nn`(딥러닝 기초). 판 64: 트랜스포머(`transformer`), 생성 모델(`generative`), 19장의 7절과 8절. 판 66: 2, 3, 4, 5, 7, 8, 9, 11, 12, 13장 끝의 「더 알아보기」, 그리고 페이지끼리 견주어 고친 것. 자세한 것은 `site/STATE.md`에 있습니다.
 - 장 페이지의 「더 알아보기」를 고치려면 `roadmap/lessons/`의 글을, 어디에서 이어지는지를 고치려면 `roadmap/more/<장>.md`를 봅니다. 본문은 전처럼 `robotics/<장>/`에서 고칩니다.
 - 여기에서 돌리지 못한 것: ROS 2와 MoveIt 2와 Nav2의 노드, 실제 로봇, 카메라와 라이다, 로봇의 정책 모델. 페이지마다 그렇게 적었습니다. PC의 컨테이너에서 한 번 보면 좋은 것이 둘 있습니다. slam_toolbox가 `minimum_travel_distance` 0.5에서 실제로 얼마마다 스캔을 더하는지(계산으로는 약 0.9m)와, `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`로 띄운 컨테이너 둘이 서로를 찾지 못하는지입니다.
+- 병합과 게시(학습자의 말, 2026-12-29 11시 25분쯤): "PR merge - GitHub Pages 배포 - 필요 없는 branch 삭제".
+  - PR 31은 이 기록까지 담아 `main`에 합칩니다. 공개본은 그 병합 커밋에서 `site/build_pages.py`로 만들어 `gh-pages`에 보통 커밋으로 올립니다. 어느 커밋에서 게시했는지는 `gh-pages`의 마지막 커밋 제목에 있습니다(`Publish ... from <main의 커밋>`).
+  - 이때 GitHub에 있는 브랜치는 `main`, `gh-pages`, `self-study/handoff` 셋입니다. `self-study/handoff`의 내용은 모두 `main`에 들어갑니다. 그래도 PC의 작업 폴더와 매주 화요일 작업이 이 이름으로 상태를 읽으므로(`CLAUDE.md`, `workflow/AUTO_RESUME.md`) 먼저 남기고 학습자에게 묻습니다.
 - 학습자가 정할 것
-  - PR 31을 main에 병합할지. 병합하면 PC에서 GitHub Pages에 게시할 수 있습니다.
+  - `self-study/handoff`를 지울지. 지운다면 PC의 작업 폴더를 `main`에서 만든 브랜치로 옮기고, 이 문서와 `CLAUDE.md`와 `workflow/AUTO_RESUME.md`에 적힌 브랜치 이름도 함께 고칩니다.
   - 수업 저장소에 새로 올라온 교안 PDF 여덟(2026-12-29에 `e7f6224`에서 확인)을 사이트의 교안으로 넣을지. 학습과 현장 4일차_Simple(128쪽), 4일차 스테이지 실습(76쪽), 팀프로젝트 11일차(15쪽)와 12~16일차입니다. 학습자는 2026-12-28에 4일차_Simple을 75쪽부터 끝까지 배웠다고 확인했습니다. 아래의 5일차 첫째날 교안도 저장소에 올라오면 함께 정합니다.
   - 12월 15일, 16일, 17일에 교안의 어느 쪽을 배웠는지, 학습과 현장 4일차의 16~18차시를 언제 배웠는지.
 
@@ -1460,6 +1463,7 @@ PC가 있어야 하는 일
 2026-12-22와 23에 달라진 것(본 작업을 이어받은 세션이 적음)
 
 - 사이트를 만들고 게시하는 일이 이제 클라우드에서 됩니다. PC에만 있던 파일은 게시된 사이트에서 받습니다. 그림 교안의 쪽 그림(`site/out/decks/<id>/t*.webp`, `covers.webp`)과 `site/out/lab/mujoco.js`, `mujoco.wasm`은 git에 없습니다. Artifact 도구의 `read`에 `paths`를 주면 한 번에 256개까지 내려받습니다. 받은 그림은 `decks/data/<id>.json`의 sha256과 견줍니다.
+- 2026-12-28부터는 그 파일을 `gh-pages` 브랜치에서 꺼내는 쪽이 간단합니다. `git archive origin/gh-pages | tar -x -C <빈 폴더>`로 풀고, 그 폴더를 `build_pages.py`의 `--served`에 줍니다.
 - 저장소의 클론에는 그 그림을 넣지 않습니다. 스크래치에 `self-study` 사본(mirror)을 만들고, 그림을 `decks/img/`에, MuJoCo 두 파일을 `site/out/lab/`과 `robotics/lab/data/vendor/`에 넣은 뒤 거기에서 `decks_site.py`, `build_site.py`, 테스트, `build_pages.py`, 브라우저 검사, 게시를 합니다. 커밋할 `site/publish_files.json`도 그 사본의 것입니다(원본 트리에서 만들면 그림이 빠집니다).
 - 환경 변수: `ROBOTICS_DIR`(수업 저장소), `EXERCISE_DIR`(실습 저장소의 클론), `BOOK_DIR`(원고 저장소), `BROWSER_EXE`(`--no-sandbox`를 붙여 Chromium을 부르는 셸 스크립트), `NODE_PATH=/opt/node-tools/node_modules`, 교안을 다시 그릴 때 `REDRAW_CACHE`.
 - 게시: Artifact 도구에 `url`(사이트), `file_path`(`site/out/index.html`), `root`(`site/out`), `files`(바뀐 경로의 표, 뺄 것은 `null`)를 줍니다. 그 대화에서 사이트를 먼저 읽거나 목록을 받아야 받아들입니다. 공개판은 `build_pages.py`로 만든 폴더를 `gh-pages`에 보통 커밋으로 올립니다.
