@@ -598,12 +598,13 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | 새 페이지 `generative`(생성 모델) | vae, ddpm, flow-matching, one-step-flow | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `generative-guide`와 함께). 넣음 (판 64) |
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
 | `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `day2`의 끝 (「더 알아보기」) | forward-kinematics, inverse-kinematics | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch8`의 끝 (「더 알아보기」) | derivatives, probability, kalman-filter | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch9`의 끝 (「더 알아보기」) | camera-geometry, lidar-perception, hand-eye-calibration | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch11`의 끝 (「더 알아보기」) | visual-slam, particle-filter, lidar-slam | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 4장 mujoco-sim. 5장 ros2-basics. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
@@ -679,3 +680,13 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - **고친 것**: 바퀴의 분산이 0이면 자이로가 무시된다는 말에 조건을 붙이고 프로그램이 쌓인 요를 찍게 했습니다(1초에 100번이면 3.00rad, 10번이면 2.59rad, 패키지의 Ekf 클래스도 같음). 1초에 58점이라는 수에 σ가 30mm라는 조건을 붙였습니다. "더 자주 재면 나빠진다"는 제목에 이웃한 값을 뺄 때라는 조건을 붙였습니다. 그림 `covariance-ellipse`의 오른쪽 제목이 고친 글과 어긋나 바꿨습니다.
 - **더한 것**: IMU의 공분산 0은 "모른다"는 뜻인데 노드는 믿는다는 것, 패키지의 launch 파일은 예시 설정만 읽는다는 것, 센서를 끊어 볼 때 제어기의 엔코더는 끄지 않는다는 것.
 - **남은 것**: `kalman-filter-ekf.sh`는 인터넷과 g++가 있을 때만 돕니다. 다음 판이 Lyrical에 풀리면 위의 두 절에 적은 곳을 다시 봅니다.
+
+## 3장의 더 알아보기: forward-kinematics와 inverse-kinematics (2026-12-29)
+
+- `more/day2.md`가 3장 페이지(키는 `day2`)에 두 강의의 일부를 더합니다. 링크, 야코비안, 뉴턴 방법, DLS의 유도, 특이점, 여유 자유도는 본문에 있어 옮기지 않았습니다. URDF와 tf2는 6장에 있습니다.
+- 순기구학에서 넣은 것: product of exponentials(본문의 6자유도 팔), 세 방법의 비교와 거의 평행한 축의 DH 표, 관절마다 1도의 값(본문의 팔과 SO-101), 손끝을 재서 하는 기구학 보정과 그 한계.
+- 역기구학에서 넣은 것: 전치한 야코비안과 이득의 한계, 자세의 가중치(관절 5개와 6개), 관절 한계에 갇힘과 다시 시작하기, 닿지 않는 목표와 멈추는 규칙, MoveIt 2의 풀이기.
+- 수는 모두 본문의 팔로 구했습니다. 프로그램 여섯은 numpy만 쓰고, 그림 여섯은 `check/kinematics-figures.py`가 그 프로그램으로 그립니다. 강의의 그림은 쓰지 않았습니다.
+- MoveIt 2 2.15.2, TRAC-IK 2.2.0, pick_ik 1.1.3은 코드를 읽었고 돌리지 않았습니다. PickNik이 pick_ik를 더 쓰지 않는다고 알린 것은 2026년 9월의 README입니다. 판이 바뀌면 이 표부터 다시 봅니다.
+- 글을 쓰지 않은 쪽이 확인했습니다(2026-12-29). 고친 것: LeRobot의 자세 가중치 0.01은 제곱한 오차에 곱하는 수라서 우리 식으로는 0.1, 막힌 관절을 빼는 프로그램이 굳는 경우, `/compute_ik`는 `avoid_collisions`를 적어야 충돌을 본다는 말, 조건이 없던 일반적인 문장 몇 개. 두 기록의 5절에 있습니다.
+- 남은 것: 2장, 7장, 9장, 13장, 15장, 18장, 20장과 잇는 링크는 합친 뒤에 넣습니다. MoveIt 2와 풀이기들, 실제 팔에서는 돌리지 않았습니다. `check/look.js`가 1280 px에서 알리는 넓은 수식 열 곳은 모두 본문의 기호 설명(`<dt>`)이고 더한 절에는 없습니다.

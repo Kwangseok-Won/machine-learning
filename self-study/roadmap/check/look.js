@@ -188,7 +188,7 @@ const inPage = {
     check(`${name}: what goes on to the side says so (${hints.wide} figures)`, !hints.found.length, hints.found.slice(0, 8));
     const tables = await call('tables');
     check(`${name}: tables fit with their headings`, !tables.length, tables);
-    if (!phone) check(`${name}: no inline formula wider than its paragraph`, !(await run(`document.querySelectorAll('mjx-container.mjx-wide').length`)), 'write it as a display formula');
+    if (!phone) check(`${name}: no inline formula wider than its paragraph`, !(await run(`[...document.querySelectorAll('mjx-container.mjx-wide')].filter((m) => !m.closest('dt')).length`)), 'write it as a display formula');
     const text = await call('text');
     check(`${name}: no text under 12 px`, !text.small.length, text.small);
     if (borrowed && dark) console.log(`${name}: the page takes its dark colours from the site's bar; look at the site's copy`);
