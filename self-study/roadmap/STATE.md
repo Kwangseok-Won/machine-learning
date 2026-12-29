@@ -557,6 +557,17 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 없는 자리로 가던 링크가 하나 있었습니다(`teleop-dataset#public`). 다른 페이지의 자리가 있는지는 `build.py`도 `test_roadmap.py`도 보지 않습니다. `out/`의 아홉 페이지를 따로 훑어 이것 하나뿐임을 확인했습니다.
 - 그림 셋을 고쳤습니다: `vla-rl/method-map`, `vla-rl/advantage-label`, `world-model/latent`.
 
+## 9장의 더 알아보기 (2026-12-28, 확인 끝)
+
+`more/ch9.md`에 세 강의를 모자란 부분만 넣었습니다. 원래 페이지 `robotics/ch9/page/vision.html`의 글은 그대로입니다.
+
+- **들어간 것.** camera-geometry: homography, Zhang의 첫 답과 보드를 기울이는 까닭, 두 방향의 extrinsics, `camera_info`. hand-eye-calibration: 손목과 고정, 이동이 정해지는 조건, 자세 모으기, OpenCV의 다섯 방법, 결과를 의심하는 법, 도구와 등록. lidar-perception: 수업의 탁자(`vision_scene.py`)에서 칸으로 솎기, RANSAC, 묶기, 그다음 라이다, PointPillars, mAP 읽기, 추적, 사진과 합치기.
+- **빠진 것과 그 자리.** 핀홀, K, 역투영, 왜곡, 재투영 오차는 9장 6차시, 깊이와 스테레오는 7차시, ArUco와 AX = XB와 SVD는 8차시, 라이다의 원리는 11장, 마할라노비스 거리는 8장 4차시에 있습니다. PointPillars의 회귀 목표와 손실, NDS의 식, Autoware의 추적기와 CenterPoint는 이 페이지에 필요하지 않아 뺐습니다.
+- **판정.** camera-geometry는 맞음 23, 고침 6, 뺌 2. hand-eye-calibration은 맞음 26, 고침 5, 뺌 3. lidar-perception은 맞음 34, 고침 6, 뺌 7.
+- **확인 단계에서 고친 것.** 확인 문제의 카메라가 탁자 속에 있던 것, 옮기기만 하면 회전도 모른다는 말(회전을 먼저 푸는 방법에만 맞음), Tsai와 Lenz의 까닭, 마주 오는 차의 예, 30번뿐이던 되풀이. 더한 것은 `PARK`의 거울상, 흩어짐 1mm 기준의 조건, 검출기의 이름을 어디까지 믿을지입니다. 자세한 것은 세 기록의 4절에 있습니다.
+- **다시 돌리기.** 코드 다섯은 NumPy만 쓰고 몇 초 안에 끝납니다. OpenCV 5.1.0이 낸 답은 `check/camera-geometry_run.py`와 `check/hand-eye-calibration_run.py`, MuJoCo와 견준 것과 수백 번 되풀이한 것은 `check/lidar-perception_run.py`(4분쯤)가 `_runs.txt`에 씁니다. `figures/lidar-perception/table-objects.svg`는 `check/lidar-perception-figures.py`가 그립니다.
+- **남은 것.** ROS 2의 노드, 진짜 카메라와 로봇, MoveIt Calibration, easy_handeye2, 라이다와 신경망 검출기는 돌려 보지 않았습니다. 두 도구가 Lyrical에서 되는지도 모릅니다. 2장의 강의와 합친 뒤에 더할 링크 둘이 있습니다.
+
 ## 남은 것
 
 - 19장의 1절부터 6절까지와 딥러닝 기초(`nn`)는 판 62에, 트랜스포머(`transformer`)와 생성 모델(`generative`)과 19장의 7절과 8절은 판 64에 들어갔습니다. 로드맵의 강의 58개 가운데 38개가 우리 페이지에 있습니다. 남은 스무 강의는 2장부터 13장까지의 페이지에 「더 알아보기」로 넣습니다. 그 페이지에 없는 부분만 넣습니다.
@@ -588,8 +599,9 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
 | `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch9`의 끝 (「더 알아보기」) | camera-geometry, lidar-perception, hand-eye-calibration | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 9장 camera-geometry, lidar-perception, hand-eye-calibration. 11장 visual-slam, particle-filter, lidar-slam. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 3장 forward-kinematics, inverse-kinematics. 4장 mujoco-sim. 5장 ros2-basics. 8장 derivatives, probability, kalman-filter. 11장 visual-slam, particle-filter, lidar-slam. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
@@ -623,3 +635,4 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 글을 쓰지 않은 쪽이 확인했습니다(2026-12-29). 고친 것: 어깨 가속도의 칸(0.04초 평균으로), 느린 박자의 흔들림 폭(46~67도), 380N·m의 셈, 정책이 1초에 30번 계산한다는 말. 더한 것: `control_toolbox`의 PID가 오차를 미분해 목표가 뛸 때와 처음 부를 때 킥이 나간다는 주의.
 - `policy-gradient.md`의 링크 하나를 본문의 D 항(`page:ch12#s14-3`)으로 바꿨습니다. `lesson:pid-control`은 이제 더한 절로 갑니다.
 - 남은 것: 본문 15차시 과제 1의 마지막 문장(모서리를 둥글리면 휘청임이 더 줄어든다)은 같은 0.5초에서는 반대입니다. 본문을 고칠지는 주 세션이 정합니다. 실제 모터, LeRobot, ROS 2에서는 돌리지 않았습니다. Flash와 Hogan 1985는 초록만 읽었습니다. `control_toolbox`의 다음 판이 Lyrical에 풀리면 D 항의 문장을 다시 봅니다.
+

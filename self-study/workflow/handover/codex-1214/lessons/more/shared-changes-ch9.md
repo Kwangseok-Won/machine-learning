@@ -35,3 +35,11 @@ Wish for a link after the merge with chapter 2 (its lessons do not resolve in th
 
 - from ch9#camera-geometry-extrinsics to lesson:transforms#inverse: 「둘은 서로 역변환이라 담긴 내용은 같습니다」 (the word 역변환).
 - from ch9#lidar-perception-fusion to lesson:transforms#axes: 「두 센서의 원점이 같다고 두면 축만 바뀝니다」 (the words 축만 바뀝니다).
+
+## pointers (base section id > id of an added part, for the field `pointers:` of more/ch9.md in the main checkout)
+
+pointers: s6 > camera-geometry-homography; s6 > camera-geometry-zhang; s6 > camera-geometry-camera-info; s7 > lidar-perception-table; s8 > hand-eye-calibration-poses; s8 > lidar-perception-ap
+
+- s6: a pixel is a ray, and on a table the ray meets one point (homography); calibrateCamera as a black box (Zhang); K and the distortion saved for later (camera_info).
+- s7: colour finds the objects; the added part finds them from the points alone.
+- s8: the table of the number of poses goes on in the part on collecting poses; the detector's mAP 32.8 is explained in the part on AP.

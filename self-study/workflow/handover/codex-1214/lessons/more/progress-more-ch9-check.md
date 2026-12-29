@@ -9,3 +9,7 @@
 - edits applied (check2/edit1.py, edit2.py), figures seen in both themes (ok). waiting for lidar run log; next: numbers of 200/100 noises into lesson+record, records update, tests, look.js, base compare, leaks, STATE, shared-changes, join/
 - join/ written; waiting only for lidar run
 - all edits, records, check scripts done; test_roadmap run; next: look.js, base compare, leaks, STATE, shared-changes, report
+- tests: build all OK, test_roadmap ALL CHECKS PASSED, three check scripts OK, base unchanged, leaks [], STATE + shared-changes + join written, slices seen
+- merged-terms trial with the main checkout's 19 new rows: ch9 builds. pointers proposal in shared-changes.md. look.js ALL CHECKS PASSED.
+- report: verdicts 23/6/2, 26/5/3, 34/6/7; fixes and evidence in section 4 of check/<lesson>.md; join/ has links (6), keywords, notes (2)
+complete

@@ -7,3 +7,7 @@
 - 6 figures faults.svg, fusion-node.svg drawn by check/kalman-filter-figures.py, looked at (light ok). Found: zero-variance warning of print_diagnostics misses twist (copyCovariance update_vector[i] without offset, ros_filter.cpp 2900 with 1531-1535). Next: write lessons/kalman-filter.md by hand (6 parts node, inputs, noise, map, faults, start + check, more).
 - 7 lessons/kalman-filter.md written, builds; 2 rows added to terms.tsv (sensor fusion, lifecycle node). Next: counts, opening of more/ch8.md, look at page, check/kalman-filter.{py,md}, shared-changes, STATE
 - 8 text mended after look at 1280 light. Next: check/kalman-filter-ekf.sh + .txt, check/kalman-filter.py, .md, dark/400 look, shared-changes, STATE, README? , full build, tests
+- 9 check files done, tests pass; Nav2 url fixed; next: final read, look at dark/400, shared-changes, STATE, cleanup src/
+- 10 all tests pass, looked at 1280 light/dark and 400 dark, STATE.md and shared-changes.md written, src/ deleted.
+Report: kalman-filter added to more/ch8.md; record check/kalman-filter.md (35 hold, 7 corrected, 8 left out). Open: independent check; ROS 2 not run.
+complete

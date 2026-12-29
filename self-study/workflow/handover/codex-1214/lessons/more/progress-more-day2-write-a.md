@@ -4,3 +4,6 @@
 - plan.md written; sources in src/git, src/pdf; prototypes in p/ (a t c w w2 l u .py); env.sh. Findings: pick_ik deprecated by PickNik (README); KDL plugin's stop test ignores orientation_vs_position (only position_only_ik drops the orientation); DLS at an unreachable target settles only if lambda^2 > 0.072 * error (page's arm); UR calibrated DH d2 = 439 m.
 - NEXT: programs code/forward-kinematics, figures script, text.
 - six programs in code/{forward,inverse}-kinematics written and run (.txt beside). NEXT: figures script, text of forward-kinematics, then inverse
+- lessons/forward-kinematics.md written (text, 2 figures, 2 programs), more/day2.md begun with it; kinematics-figures.py = script of all 6 figures. NEXT: inverse-kinematics text, terms rows (product of exponentials, screw axis, ...), records check/*.md + *.py
+- both lessons written and building; terms rows added (4 lines at the end). NEXT: check/{forward,inverse}-kinematics.{py,md}, test_roadmap, look, opening of more/day2.md, STATE.md, shared-changes.md
+- records, checks, test_roadmap PASSED; look.js: one inline formula too wide at 1280. NEXT: fix it, look at slices (/home/user/scratch/rm/more/day2/view.js), read as a student, STATE.md, shared-changes.md, delete src/

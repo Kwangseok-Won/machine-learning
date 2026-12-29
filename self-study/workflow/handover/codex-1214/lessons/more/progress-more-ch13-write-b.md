@@ -6,3 +6,7 @@
 - check/trajectory-generation-figures.py written (4 figures: jerk, polynomials, together, phase-plane); test output in s3/. NEXT look at them, convert.py, text
 - convert.py done, figures in place, programs final (.txt written). Verified with toppra + ruckig from PyPI (tp.py): times agree. Lesson wrong: 2.59 s -> exact 2.5956 = 2.60 s; "profile follows the limit curve inside the arc" wrong (y=4/(1+cos th), .752 vs .826 at the middle). NEXT: write lessons/trajectory-generation.md by hand.
 - lesson text written; NEXT: add to more/ch13.md, terms rows (S-curve, Ruckig?, synchronization 동기화, phase plane), build, facts re-check
+- check/trajectory-generation.py passes (OK). NEXT: record check/trajectory-generation.md, test_roadmap.py, more/ch13.md opening, screenshots, student's read, STATE.md, shared-changes.md, delete src/ class/
+- test_roadmap/build pass state; screenshots in tg/ (w = 1280 light, n = 400 dark). NEXT look, student read, STATE.md, shared-changes.md, delete src class
+- all done; src/ and class/ deleted
+complete
