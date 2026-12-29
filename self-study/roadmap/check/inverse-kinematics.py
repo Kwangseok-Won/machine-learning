@@ -131,9 +131,32 @@ def walk(damping, longest, steps=400):
     return np.array(out)
 
 
+# Compare early iterates with the class solver, not a chaotic endpoint.
+solver = runpy.run_path(str(programs["unreachable"]))["solve"]
+minimum = 1000 * (np.hypot(0.9, 0.2) - 0.7)
+for damping in (0.01, 0.05, 0.1, 0.2):
+    for cap in (np.inf, 0.05):
+        reference = walk(damping, cap, 6)[:, 0]
+        reason, best_pose, best, last, biggest = solver(damping, cap, budget=5)
+        expect("step 5 (mm)", 1000 * last, reference[5], 0.001)
+        holds("five updates stop at the budget", reason == "out of steps")
+        if damping == 0.01 and cap == np.inf:
+            expect("largest of the first five turns (deg)", biggest, 442.35, 0.01)
+        reason, best_pose, best, last, _ = solver(damping, cap)
+        holds(
+            "stalled above the geometric bound",
+            reason == "no progress" and 1000 * best >= minimum - 1e-9,
+        )
+        remaining = np.linalg.norm([0.9, 0.2] - forward_kinematics2(best_pose))
+        expect("distance at the saved pose (m)", remaining, best, 1e-10)
+early = walk(0.05, np.inf, 6)[:, 0]
+expect("lambda 0.05, step 2 (mm)", early[2], 231.6, 0.05)
+expect("lambda 0.05, step 3 (mm)", early[3], 418.3, 0.05)
 tail = walk(0.05, np.inf)[-200:, 0]
-expect("lambda 0.05, nearest (mm)", tail.min(), 223, 0.6)
-expect("lambda 0.05, farthest (mm)", tail.max(), 484, 0.6)
+holds(
+    "lambda 0.05 still oscillates above the geometric bound",
+    tail.min() >= minimum - 1e-9 and np.ptp(tail) > 100,
+)
 expect("distance at the start (mm)", walk(0.1, np.inf)[0, 0], 245, 0.5)
 tail = walk(0.1, np.inf)[-10:]
 holds("lambda 0.1: the distance stands at 251 mm while the elbow flips", np.ptp(tail[:, 0]) < 0.01 and abs(tail[0, 0] - 251) < 0.5 and np.all(tail[:-1, 1] * tail[1:, 1] < 0))

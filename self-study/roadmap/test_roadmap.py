@@ -10,6 +10,7 @@ The browser check is a script of its own: node check/look.js out/<key>.html <emp
 """
 import html
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -506,6 +507,56 @@ def test_converter() -> None:
 
 
 # ------------------------------------------------------------------ 9 the documents
+def test_field_editions() -> None:
+    """Keep slide measurements separate from repeat runs, even in the same workbook."""
+    lessons = {
+        n: (HERE / f"lessons/ch{n}-sessions.md").read_text(encoding="utf-8")
+        for n in (15, 18, 19, 20)
+    }
+    sources = {}
+    for name in ("learn4b", "learn4stage", "learn5b", "learn5stage"):
+        source = KIT / f"decks/data/{name}.json"
+        slides = json.loads(source.read_text(encoding="utf-8"))["pages"]
+        sources[name] = [re.sub(r"\s+", "", p["text"]) for p in slides]
+
+    def compare(chapter, name, page, *numbers):
+        citation = f"deck:{name}#{page})"
+        ok(citation in lessons[chapter], f"ch{chapter} links to {citation}")
+        for value in numbers:
+            ok(
+                value in sources[name][page - 1] and value in lessons[chapter],
+                f"{citation} and text: {value}",
+            )
+
+    ok("18/20" in lessons[15] and "20/20" in lessons[15], "same denominator")
+    for name, page in (("learn4b", 32), ("learn4stage", 20)):
+        compare(18, name, page, "0.008", "0.028", "0.057", "0.044")
+    ok(f"{0.028 / 0.008:.1f}" in lessons[18], "loss ratio for the step split")
+    compare(19, "learn4b", 75, "19차시")
+    compare(19, "learn4b", 128)
+    compare(19, "learn4b", 90, "5.3mm", "8.7mm", "80.1")
+    compare(19, "learn4stage", 57, "5.0mm", "8.8mm", "8.9mm")
+    compare(19, "learn4b", 92, "30.4", "80.7")
+    for xx, xy, yy in ((4.78, 1.50, 3.12), (0.62, 0.06, 0.97)):
+        gap = math.hypot(xx - yy, 2 * xy)
+        ratio = math.sqrt((xx + yy + gap) / (xx + yy - gap))
+        angle = math.degrees(math.atan2(2 * xy, xx - yy)) / 2
+        ok(
+            f"{ratio:.2f}" in lessons[19] and f"{angle:.2f}" in lessons[19],
+            "PCA from rounded covariances",
+        )
+    compare(20, "learn5b", 19, "9.29", "4/4")
+    compare(20, "learn5stage", 14, "9.14", "4/4")
+    compare(20, "learn5b", 47, "9.44", "39/40", "10.62", "37/40")
+    compare(20, "learn5stage", 54, "9.42", "36/40", "10.65", "37/40")
+    compare(20, "learn5stage", 125, "9.44", "39/40")
+    compare(20, "learn5b", 14, "20ms")
+    ok(
+        f"{1 / 0.01:.0f}Hz" in lessons[20] and "9.18도, 3/4" in lessons[20],
+        "controller period and measured misses",
+    )
+
+
 def test_documents() -> None:
     for name in ("README.md", "STATE.md", "LICENSE.md", "sources.md", *(p.relative_to(HERE).as_posix() for p in (HERE / "check").glob("*.md"))):
         path = HERE / name
@@ -526,7 +577,11 @@ PILOT = Lesson.read(HERE / "lessons" / "behavior-cloning.md")
 LINKS = Links("ch18", {"behavior-cloning": "ch18"})
 
 if __name__ == "__main__":
-    for test in (test_korean, test_terms, test_counts, test_stop_rules, test_renderer, test_own_parts, test_pages, test_subject_page, test_more, test_records, test_fragments, test_converter, test_documents):
+    for test in (
+        test_korean, test_terms, test_counts, test_stop_rules, test_renderer,
+        test_own_parts, test_pages, test_subject_page, test_more, test_records,
+        test_fragments, test_converter, test_field_editions, test_documents,
+    ):
         test()
         section(test.__name__.removeprefix("test_"))
     print(f"{count} checks, {len(failed)} failed" if failed else f"{count} checks\nALL CHECKS PASSED")

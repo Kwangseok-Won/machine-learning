@@ -40,7 +40,25 @@ for name in ("rrt_connect", "narrow_gap", "allowed_collisions"):
     done = subprocess.run([sys.executable, str(CODE / f"{name}.py")], capture_output=True, text=True, encoding="utf-8", check=True)
     holds(f"{name}.py prints {name}.txt", done.stdout == (CODE / f"{name}.txt").read_text(encoding="utf-8"))
 
-# ---- RRT-Connect: every path is a path, and the first line is the class's own result
+# A full extension is split strictly below 0.02 rad, even away from the origin.
+for x in (0.0, 0.1, 0.4):
+    rc.poses_checked = 0
+    rc.grow([np.array([x, 0.0])], [None], np.array([x + 1.0, 0.0]))
+    near(f"full step from {x}: include both endpoints", rc.poses_checked, 12, 0)
+for distance, expected in ((0.011, 2), (0.199, 11), (0.2, 12), (0.201, 12)):
+    rc.poses_checked = 0
+    rc.free(np.zeros(2), np.array([distance, 0.0]))
+    near(f"edge of length {distance}", rc.poses_checked, expected, 0)
+
+# Seed 0: ten intervals missed the collision on this edge.
+a = np.array([1.0867526017107194, 2.0246562906886494])
+b = np.array([0.984746932984518, 1.8526247716355395])
+for intervals, collision in ((10, False), (11, True), (1000, True)):
+    poses = a + np.linspace(0, 1, intervals + 1)[:, None] * (b - a)
+    holds(f"counterexample at {intervals} intervals", rc.hits(poses) == collision)
+holds("reject the edge in the planner", not rc.free(a, b, length=rc.STEP))
+
+# Check path geometry and the reference path lengths and sample counts.
 for seed in range(20):
     samples, trees, path = rc.rrt_connect(np.random.default_rng(seed))
     steps = np.linalg.norm(np.diff(path, axis=0), axis=1)

@@ -58,12 +58,33 @@ class CourseIndex(unittest.TestCase):
                 self.assertIn(f"#{key}", [n.attrs.get("href") for n in summary.walk()])
                 self.assertIsNotNone(preview.first_heading(section))
 
+    def test_december_28_uses_the_edition_read_in_class(self):
+        data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
+        day = next(d for d in data["days"] if d["date"] == "2026-12-28")
+        refs = [
+            ref
+            for slot in day["slots"]
+            for ref in slot["refs"]
+            if ref["deck"].startswith("learn")
+        ]
+        self.assertEqual(
+            [(r["deck"], r["start"], r["until"]) for r in refs], [("learn4b", 75, 128)]
+        )
+        self.assertEqual(
+            [(s["n"], s["page"]) for s in refs[0]["chips"]], [(19, 75), (20, 99)]
+        )
+        first_day = next(d for d in data["decks"] if d["id"] == "learn5b")
+        self.assertEqual([s["n"] for s in first_day["sessions"]], [21, 22, 23])
+
     def test_session_links_from_all_editions(self):
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
         decks = {d["id"]: d["sessions"] for d in data["decks"]}
         for key, editions, numbers in [
             ("ch16", ["learn2", "learn2b", "learn2c"], range(6, 11)),
-            ("ch19", ["learn4"], range(19, 21)),
+            ("ch18", ["learn4", "learn4b", "learn4stage"], range(16, 19)),
+            ("ch19", ["learn4", "learn4b", "learn4stage"], range(19, 21)),
+            ("ch20", ["learn5", "learn5stage"], range(21, 26)),
+            ("ch20", ["learn5b"], range(21, 24)),
         ]:
             page = self.pages[key]
             ids = anchors.all_ids(anchors.source_of(page).read_text(encoding="utf-8"))
