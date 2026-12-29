@@ -3,7 +3,7 @@
 import json
 from contextlib import redirect_stdout
 from io import StringIO
-from math import asin, degrees, isclose, radians, sin
+from math import asin, degrees, isclose, radians, sin, sqrt
 from pathlib import Path
 from runpy import run_path
 
@@ -49,7 +49,14 @@ slide(17, "1kg 수레", "0.1초")
 slide(31, "P = Q", "200번")
 slide(33, "2.762 2.508")
 assert round(gain(1)[0], 4) == 0.0495
-assert tuple(round(k, 3) for k in gain(200)) == (2.762, 2.508)
+kp, kv = gain(200)
+assert (round(kp, 3), round(kv, 3)) == (2.762, 2.508)
+# For a complex conjugate pair, the squared modulus equals the determinant of A - BK.
+trace_cl = 2 - 0.005 * kp - 0.1 * kv
+det_cl = 1 + 0.005 * kp - 0.1 * kv
+assert trace_cl**2 < 4 * det_cl and round(sqrt(det_cl), 3) == 0.874
+position = -1 + 0.005 * kp
+assert round(position, 5) == -0.98619 and round(abs(position) * 100, 1) == 98.6
 
 slide(48, "위치 ≤ 0.05m", "R = 0.01")
 slide(75, "N=20", "2초")

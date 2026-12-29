@@ -63,6 +63,20 @@ for _ in range(200):
     x = 0.5 + 0.5 * x ** 4
 expect("greedy gives B up at some time (the page: at least a half)", x, 0.544, 0.0005)
 expect("the same as a root of x^3 + x^2 + x = 1", x ** 3 + x ** 2 + x, 1, 1e-9)
+# Volume 2, section 1.3: the exploration draw precedes the untried-machine check.
+book_rng = random.Random(0)
+probabilities = [0.3, 0.5, 0.7]
+counts, wins = [0] * 3, [0] * 3
+for _ in range(1000):
+    if book_rng.random() < 0.1 or 0 in counts:
+        machine = book_rng.randrange(3)
+    else:
+        machine = max(range(3), key=lambda i: wins[i] / counts[i])
+    counts[machine] += 1
+    wins[machine] += int(book_rng.random() < probabilities[machine])
+expect("book: selections of the best machine", counts[2], 885)
+expect("book: wins across all machines", sum(wins), 672)
+
 rng = random.Random(1)
 gave_up = 0
 for _ in range(20000):

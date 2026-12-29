@@ -626,6 +626,7 @@ print(min(actions, key=cost))</code></pre>
 <div class="math">\[ J(u)=(p')^2+0.1(v')^2+0.1u^2=1-0.01u+0.101025u^2 \]</div>
 <p>기울기(gradient) <span class="nw">\( -0.01+2\times 0.101025u \)가</span> 0이 되는 <span class="nw">\(u\)는</span> 약 0.0495입니다. 지금 힘을 줘도 한 걸음 뒤의 위치는 조금밖에 바뀌지 않으니 힘을 아낍니다.</p>
 <p>앞으로 200걸음의 비용을 고려하면 어떻게 될까요? 마지막 걸음부터 거꾸로 풀면 첫 입력은 <span class="nw">\(u=-2.762p-2.508v\)에</span> 가깝습니다(<a class="lab-deck-ref" href="../decks/learn2b/index.html#p33" data-deck="learn2b" data-deck-page="33">교안 33쪽</a>). 같은 출발점에서 2.762m/s²만큼 가속합니다. 초반에 올린 속도가 뒤의 여러 걸음에 걸쳐 거리를 좁혀 주기 때문입니다. 그런데 모터가 1m/s²까지만 낼 수 있다면 이 명령은 실행할 수 없습니다.</p>
+<p>교재 3권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol3/chapters/16-mpc.md#162-lqr-%EC%A0%9C%EC%95%BD%EC%9D%B4-%EC%97%86%EC%9D%84-%EB%95%8C%EC%9D%98-%EC%A0%95%EB%8B%B5" target="_blank" rel="noopener">16.2절</a>의 0.874는 무엇을 뜻할까요? 입력에 제한이 없을 때 무한 구간의 이득(gain)으로 제어하면 닫힌 고리(closed-loop)의 상태 변화는 행렬(matrix) <span class="nw">\(A-BK\)로</span> 나타냅니다. 이 행렬의 두 고유값(eigenvalue)은 크기가 모두 약 0.874입니다. 둘 다 크기가 1보다 작으므로 상태는 원점으로 수렴합니다. 다만 위치 오차가 매번 같은 비율로 줄지는 않습니다. 위 출발점에서 첫 입력을 넣으면 <span class="nw">\(p'\approx -1+0.005\times 2.762=-0.98619\)m입니다.</span> 첫 걸음 뒤에 남는 위치 오차는 처음의 약 98.6%입니다.</p>
 <h3 id="ch16-sessions-7">7차시. 매 주기 다시 푸는 MPC<a class="snav-anchor" href="#ch16-sessions-7" aria-label="7차시. 매 주기 다시 푸는 MPC 링크" title="이 단원의 링크"></a></h3>
 <p>목표에서 5cm 더 가면 벽입니다. <strong>모델 예측 제어</strong>(model predictive control, MPC)로 이번에는 벽과 모터의 한계를 처음부터 계산에 넣습니다(<a class="lab-deck-ref" href="../decks/learn2b/index.html#p48" data-deck="learn2b" data-deck-page="48">교안 48쪽</a>).</p>
 <ol>
@@ -754,21 +755,25 @@ inertia = mass * length**<span class="tok-n">2</span>
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집<a class="snav-anchor" href="#terms" aria-label="용어집 링크" title="이 단원의 링크"></a></h2>
-<p>이 페이지에 나온 말 14개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 18개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>가중치<span class="en">weight</span></dt><dd>입력마다 곱하는 숫자</dd></div>
 <div><dt>걸음<span class="en">step</span></dt><dd>관측을 한 번 받고 행동을 한 번 고르는 순간. 학습에서는 파라미터를 한 번 고치는 일</dd></div>
+<div><dt>고유값<span class="en">eigenvalue</span></dt><dd>행렬을 곱해도 방향이 그대로인 화살표가 몇 배로 늘어나는지</dd></div>
 <div><dt>관성<span class="en">inertia</span></dt><dd>도는 것이 빠르기를 바꾸지 않으려는 정도</dd></div>
 <div><dt>기울기<span class="en">gradient</span></dt><dd>파라미터를 조금 늘릴 때 결과가 변하는 비율</dd></div>
+<div><dt>닫힌 고리<span class="en">closed-loop</span></dt><dd>실행하는 동안 새 관측을 보고 명령을 고쳐 가는 제어</dd></div>
 <div><dt>마찰<span class="en">friction</span></dt><dd>닿은 면이 미끄러짐을 막는 힘</dd></div>
 <div><dt>모델 예측 제어<span class="en">model predictive control</span></dt><dd>로봇의 모델로 앞날을 미리 계산해 보고 비용이 가장 작은 명령을 고르는 제어. 줄여서 MPC</dd></div>
 <div><dt>상태<span class="en">state</span></dt><dd>로봇과 둘레가 지금 어떤지 나타내는 값</dd></div>
 <div><dt>예측 구간<span class="en">prediction horizon</span></dt><dd>몇 걸음 앞까지 한꺼번에 내다보는지 정한 길이</dd></div>
 <div><dt>온도<span class="en">temperature</span></dt><dd>확률을 뾰족하게 또는 고르게 만드는 수</dd></div>
+<div><dt>이득<span class="en">gain</span></dt><dd>오차에 곱하는 수</dd></div>
 <div><dt>제약<span class="en">constraint</span></dt><dd>지켜야 하는 조건</dd></div>
 <div><dt>제어 주기<span class="en">control period</span></dt><dd>명령을 한 번 보내고 다음 명령을 보낼 때까지의 시간</dd></div>
 <div><dt>토크<span class="en">torque</span></dt><dd>돌리는 힘의 크기</dd></div>
 <div><dt>학습<span class="en">training</span></dt><dd>데이터에 맞게 파라미터를 고치는 일</dd></div>
+<div><dt>행렬<span class="en">matrix</span></dt><dd>숫자를 가로세로로 늘어놓은 표</dd></div>
 <div><dt>MPPI</dt><dd>명령을 조금씩 흔든 후보 수천 개를 미리 굴려 보고, 비용이 작은 후보를 크게 쳐서 평균하는 MPC</dd></div>
 </dl>
 </section>

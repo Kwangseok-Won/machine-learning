@@ -530,7 +530,7 @@ print(wall_x - distance)             # localisation from the map: x = 1.0</code>
 <p>로봇 앞 \(d\)만큼의 점은 방 기준으로 다음 자리입니다.</p>
 <div class="math">\[\mathbf{w} = \begin{bmatrix} x + d\cos\theta \\ y + d\sin\theta \end{bmatrix}\]</div>
 <ul>
-<li>방향이 5도 틀리면 \((1 + 2\cos 5°,\ 1 + 2\sin 5°) = (2.992,\ 1.174)\)입니다. 맞는 자리 (3, 1)에서 떨어진 거리는 반지름 \(d\)인 원 위의 현의 길이 \(2d\sin(\Delta\theta/2) = 2 \times 2 \times \sin 2.5° = 0.1745\)m입니다. 각이 작으면 \(\sin(\Delta\theta/2) \approx \Delta\theta/2\)라서 \(d\,\Delta\theta = 2 \times 0.0873 = 0.1745\)m로 어림해도 같습니다. 교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="5">5쪽</span>의 "2m 앞 벽이 17cm 옮겨 그려진다"가 이 값입니다.</li>
+<li>방향이 5도 틀리면 \((1 + 2\cos 5°,\ 1 + 2\sin 5°) = (2.992,\ 1.174)\)입니다. 맞는 자리 (3, 1)에서 떨어진 거리는 반지름 \(d\)인 원 위의 현의 길이 \(2d\sin(\Delta\theta/2) = 2 \times 2 \times \sin 2.5° \approx 0.1745\)m입니다. 각이 작으면 \(\sin(\Delta\theta/2) \approx \Delta\theta/2\)라서 \(d\,\Delta\theta = 2 \times (5\pi/180) \approx 0.1745\)m로 어림해도 소수 넷째 자리까지 같습니다. 교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="5">5쪽</span>의 "2m 앞 벽이 17cm 옮겨 그려진다"가 이 값입니다.</li>
 <li>위치가 0.3m 틀리면 벽도 0.3m 옮겨 그려집니다. 위치 오차는 거리와 상관없이 그대로 옮겨 가고, 방향 오차는 먼 곳일수록 크게 옮겨 갑니다. 이 차이가 11.2절의 "방향 오차가 지도를 더 크게 망가뜨린다"로 이어집니다.</li>
 <li>마지막 줄은 거꾸로입니다. 벽이 \(x = 3\)에 있다고 적힌 지도와 "2m 앞에 벽"이라는 측정이 있으면 \(x = 3 - 2 = 1\)입니다. 지도가 있으면 위치를 압니다.</li></ul>
 <p>원고의 질문 상자(59~60행)는 8장과 이어 줍니다. 8장의 확장 칼만 필터(EKF)는 위치를 아는 표지 몇 개로 위치를 고쳤습니다. 상태 \([x, y, \theta]\) 뒤에 표지들의 좌표까지 붙여 함께 추정하면 EKF-SLAM이 되고, 초기 SLAM의 대표 방법이었습니다. 표지가 늘면 상태와 공분산 행렬이 커져 계산이 무거워집니다. 이 장은 표지 대신 라이다가 잰 수많은 점을 씁니다. Point Cloud 정합, 점유 격자, 파티클 필터, 포즈 그래프가 오늘날 2차원 라이다 SLAM 도구의 뼈대라고 원고는 적었습니다.</p>
@@ -662,7 +662,7 @@ def wrap_angle(angle):                    # to [-pi, pi)
 <div class="cont"><div class="math">\[T^{-1} = \begin{bmatrix} R^\top &amp; -R^\top\mathbf{t} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix}\]</div>
 <p>회전 행렬의 역은 전치입니다(\(R^\top R = I\)). 코드는 <code>np.linalg.inv</code>로 계산했지만 결과는 이 식과 같습니다. 13차시의 <code>relative_poses</code>는 이 식을 풀어 쓴 것입니다.</p></div>
 <ol start="5">
-<li>각도 정리: 359도와 -1도는 같은 방향인데 그냥 빼면 360도 차이가 납니다(원고 287행). \((\theta + \pi) \bmod 2\pi - \pi\)는 어떤 각이든 \([-\pi, \pi)\)로 옮깁니다. 예를 들어 359도(6.266rad)는 \((6.266 + 3.1416) \bmod 6.2832 - 3.1416 = -0.0175\)rad, 곧 -1도입니다. 8장 5차시의 각도 감싸기와 같은 일입니다.</li></ol>
+<li>각도 정리: 359도와 -1도는 같은 방향인데 그냥 빼면 360도 차이가 납니다(원고 287행). \((\theta + \pi) \bmod 2\pi - \pi\)는 어떤 각이든 \([-\pi, \pi)\)로 옮깁니다. 예를 들어 359도는 한 바퀴를 빼면 -1도입니다. 라디안으로는 \(359\pi/180 - 2\pi = -\pi/180 \approx -0.0175\)rad입니다. 중간에 반올림하지 않고 마지막에만 자릿수를 줄입니다. 8장 5차시의 각도 감싸기와 같은 일입니다.</li></ol>
 <p><code>chain_poses</code>는 시작 포즈에 증분들을 차례로 잇습니다. 출발점에 움직인 양을 더해 가며 위치를 짐작하는 추측 항법(dead reckoning)입니다.</p>
 <h3 id="s11-1e">11.1 로봇 기준 점을 방 기준으로 (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="11">11쪽</span>, <code>b04_scan_plot.py</code>)</h3>
 <p>방의 오른쪽 위 (7.6, 6.0)에서 150도(왼쪽 위)를 보는 로봇의 스캔을 방 기준으로 옮깁니다.</p>
@@ -1505,7 +1505,7 @@ for poses, title in [(wheel_poses, "wheel odometry"), (icp_poses, "scan matching
 <div class="code" id="code-slam12-c01_wall_offset.py" data-file="slam12/build-src/vol3/v3c11/c01_wall_offset.py"></div>
 <ul>
 <li>1번 표: 같은 방향 오차에서 어긋남은 거리에 비례합니다. 5도에서 2m, 5m, 8m가 0.174m, 0.436m, 0.698m이니 거리가 두 배면 어긋남도 두 배입니다. 방향 오차에도 거의 비례합니다(5m에서 1도 0.087m, 10도 0.872m).</li>
-<li>코드가 재는 것은 참 벽 점과 그린 점 사이의 직선 거리, 곧 현의 길이 \(2d\sin(\Delta\theta/2)\)입니다. 각이 작으면 호의 길이 \(d\,\Delta\theta\)와 거의 같습니다(5m, 5도: \(5 \times 0.0873 = 0.436\)m). 1일차 교안 <span class="lab-deck-ref" data-deck="slam12a" data-deck-page="6">6쪽</span>의 판서 "반지름이 길수록 같은 각도의 호가 길다"가 이 식입니다.</li>
+<li>코드가 재는 것은 참 벽 점과 그린 점 사이의 직선 거리, 곧 현의 길이 \(2d\sin(\Delta\theta/2)\)입니다. 각이 작으면 호의 길이 \(d\,\Delta\theta\)와 거의 같습니다(5m, 5도: \(5 \times (5\pi/180) \approx 0.436\)m). 1일차 교안 <span class="lab-deck-ref" data-deck="slam12a" data-deck-page="6">6쪽</span>의 판서 "반지름이 길수록 같은 각도의 호가 길다"가 이 식입니다.</li>
 <li>2번 줄: 위치가 0.3m 틀리면 벽은 거리와 상관없이 늘 0.3m 옮겨 그려집니다. 먼 곳일수록 지도를 크게 망가뜨리는 쪽은 방향 오차입니다.</li>
 <li>3번: 벽이 x = 3m에 있는 지도를 믿고 벽까지 2m를 열 번 재서 내 x를 거꾸로 구했습니다. 한 번씩 구한 x는 0.997, 1.003, 0.987처럼 측정 잡음만큼 흔들립니다. 열 번의 평균은 0.998m이고 흔들림(표준편차)은 0.015m입니다. 표본이 열 개뿐이라 설정한 0.02m보다 조금 작게 나왔습니다. 지도가 맞으면 위치를 찾을 수 있고, 지도가 틀리면 찾은 위치도 그만큼 틀립니다.</li></ul>
 <p>확인 문제(1일차 교안 <span class="lab-deck-ref" data-deck="slam12a" data-deck-page="7">7쪽</span>): 로봇이 방향을 0.1rad(약 6도) 틀리게 알고 있을 때 5m 앞의 벽은 지도에서 얼마나 어긋날까요. 답은 다(약 0.5m)입니다. \(5 \times 0.1 = 0.5\)m입니다. 같은 문제가 11차시의 <a href="#s11-try">직접 실행과 확인 문제</a>에도 있습니다. 1일차 교안 <span class="lab-deck-ref" data-deck="slam12a" data-deck-page="8">8쪽</span>의 정리는 셋입니다. 첫째는 SLAM(simultaneous localization and mapping)이 "동시에"인 까닭입니다. 위치를 알아야 지도를 그리고 지도가 있어야 위치를 아는데, 처음에는 둘 다 모릅니다. 둘째는 "5도 틀리면 5m 앞 벽이 0.436m 옮겨 그려진다"입니다. 셋째는 조각의 순서(라이다와 포즈, 오도메트리, 불확실성, ICP, 점유 격자, 파티클 필터, 루프 닫기, ROS 2)입니다.</p>
@@ -3887,7 +3887,7 @@ print(<span class="tok-s">"directions that change no pixel:"</span>, flat)</code
 <p>새 지도점은 생기지 않습니다. 카메라의 자리가 그대로라서 같은 점을 본 두 직선이 한 자리에서 나가고, 만나는 곳을 정할 수 없습니다. 지도가 있으면 방향을 압니다. 자리를 아는 지도점과 짝지어 PnP로 포즈를 구하면 되기 때문입니다. 새 지도점을 만드는 일과 포즈를 구하는 일은 필요한 것이 다릅니다.</p>
 </div></details>
 <details class="quiz"><summary><strong>문제 2.</strong> 초점 거리가 500픽셀인 카메라를 단 로봇이 60°/s로 돌고, 셔터는 20ms 열립니다. 사진 가운데의 점은 몇 픽셀 번질까요? 번지는 길이를 5픽셀 아래로 줄이려면 셔터를 얼마로 두어야 할까요?</summary><div class="ans">
-<p>60°는 1.047rad입니다. <span class="nw">\(500 \times 1.047 \times 0.02 \approx 10.5\)픽셀</span> 번집니다. 5픽셀 아래로 두려면 <span class="nw">\(5 \div (500 \times 1.047) \approx 0.0095\)초,</span> 곧 9.5ms보다 짧아야 합니다. 셔터를 줄이면 사진이 어두워지니 조명이나 감도로 메웁니다. 천천히 도는 것도 방법입니다.</p>
+<p>60°는 1.047rad입니다. <span class="nw">\(500 \times 1.047 \times 0.02 \approx 10.5\)픽셀</span> 번집니다. 5픽셀 아래로 두려면 <span class="nw">\(5 \div (500 \times \pi/3) \approx 0.0095\)초,</span> 곧 9.5ms보다 짧아야 합니다. 셔터를 줄이면 사진이 어두워지니 조명이나 감도로 메웁니다. 천천히 도는 것도 방법입니다.</p>
 </div></details>
 <h3 id="visual-slam-more">더 읽기</h3>
 <ul>
@@ -4069,7 +4069,7 @@ print(<span class="tok-s">"directions that change no pixel:"</span>, flat)</code
 <p class="lede">수업 내용을 스스로 확인하는 문제입니다. 먼저 답을 생각한 뒤 펼쳐 보세요.</p>
 <h3 id="quiz-s11">11차시</h3>
 <details class="quiz"><summary>1. 로봇이 (2, 3, 30°)에 있고 라이다가 앞으로 4m에 벽을 쟀습니다. 벽은 방의 어디에 그립니까?</summary><div class="ans">\((2 + 4\cos 30°,\ 3 + 4\sin 30°) = (5.464,\ 5.0)\)입니다.</div></details>
-<details class="quiz"><summary>2. 같은 상황에서 방향을 3도 틀리게 알고 있으면 벽은 얼마나 옮겨 그려집니까?</summary><div class="ans">현의 길이 \(2 \times 4 \times \sin 1.5° = 0.209\)m입니다. 어림 \(4 \times 0.0524 = 0.209\)m와 같습니다.</div></details>
+<details class="quiz"><summary>2. 같은 상황에서 방향을 3도 틀리게 알고 있으면 벽은 얼마나 옮겨 그려집니까?</summary><div class="ans">현의 길이는 \(2 \times 4 \times \sin 1.5° \approx 0.209\)m입니다. 호의 길이로 어림한 \(4 \times (3\pi/180) \approx 0.209\)m와 소수 셋째 자리까지 같습니다.</div></details>
 <details class="quiz"><summary>3. ToF 라이다가 앞 벽까지 갔다 온 시간 20ns를 쟀습니다. 거리는 얼마입니까? 1mm 차이를 구별하려면 시간을 얼마나 정확히 재야 합니까?</summary><div class="ans">\(d = 3 \times 10^8 \times 20 \times 10^{-9}/2 = 3\)m입니다. 1mm는 \(2 \times 0.001/(3 \times 10^8) = 6.7 \times 10^{-12}\)초, 약 6.7ps입니다. 그래서 값싼 라이다는 삼각측량을 씁니다.</div></details>
 <details class="quiz"><summary>4. 레이 180개(2도 간격) 라이다로 5m 앞 벽을 잴 때 이웃 점 사이는 얼마입니까? 한 바퀴 약 1,450점인 RPLIDAR A1이면?</summary><div class="ans">\(5 \times 0.0349 = 0.175\)m입니다. RPLIDAR A1은 \(360°/1450 = 0.25°\)라서 \(5 \times 0.00433 = 0.022\)m입니다.</div></details>
 <details class="quiz"><summary>5. <code>mj_multiRay</code>에 로봇 몸체 번호를 넘기지 않으면 무슨 일이 생깁니까? <code>flg_static</code>을 False로 두면?</summary><div class="ans">레이가 로봇 자기 몸에 맞을 수 있습니다. 이 장면에서는 라이다 높이 0.3m가 로봇의 가장 높은 모양(0.25m)보다 높아 결과가 같았지만, 라이다를 0.1m로 내리면 레이가 0.2m에서 자기 원기둥에 맞습니다(이 페이지의 실행). <code>flg_static</code>이 False면 월드 몸체에 붙은 벽, 섬, 기둥, 상자가 모두 빠져 모든 레이가 -1(코드에서는 nan)이 됩니다.</div></details>

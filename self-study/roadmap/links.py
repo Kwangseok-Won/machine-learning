@@ -21,11 +21,16 @@ import html
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 KIT = HERE.parent
+if str(KIT) not in sys.path:
+    sys.path.append(str(KIT))
+from midterm.tools.headings import slug  # noqa: E402
+
 ROADMAP = "https://woolimi.github.io/robotics-roadmap/#/p/"
 HTTP_ONLY = ("http://incompleteideas.net/",)     # answers only without encryption (asked on 2026-12-23)
 # The learner's fork is the public address of the textbook since 2026-12-22 (site/moved.py maps the old one).
@@ -41,8 +46,8 @@ def read_json(path: Path):
 
 
 def heading_anchor(heading: str) -> str:
-    """The anchor GitHub gives a heading: lower case, no punctuation, a hyphen for every blank."""
-    return quote(re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", heading.lower())))
+    """Use the same GitHub heading rules as the manuscript index, then escape the URL fragment."""
+    return quote(slug(heading))
 
 
 class Links:
