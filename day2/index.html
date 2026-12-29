@@ -2665,46 +2665,58 @@ TARGET = np.array([<span class="tok-n">0.9</span>, <span class="tok-n">0.2</span
     x, y = tip(q)
     <span class="tok-k">return</span> np.array([[-y, -FORE * np.sin(q[<span class="tok-n">0</span>] + q[<span class="tok-n">1</span>])], [x, FORE * np.cos(q[<span class="tok-n">0</span>] + q[<span class="tok-n">1</span>])]])
 
-<span class="tok-k">def</span> solve(damping, longest):
-    <span class="tok-s">"""Stop at 0.1 mm, or when 30 steps in a row brought nothing better. Returns the reason first."""</span>
-    q, best, best_step, biggest = np.deg2rad([<span class="tok-n">0.0</span>, <span class="tok-n">30.0</span>]), np.inf, <span class="tok-n">0</span>, <span class="tok-n">0.0</span>
-    <span class="tok-k">for</span> step <span class="tok-k">in</span> range(<span class="tok-n">500</span>):
+<span class="tok-k">def</span> solve(damping, longest, budget=<span class="tok-n">500</span>):
+    <span class="tok-s">"""Keep the closest pose. Stop after 30 steps without a 0.01 mm improvement."""</span>
+    q = np.deg2rad([<span class="tok-n">0.0</span>, <span class="tok-n">30.0</span>])
+    best, reference, last_gain, biggest = np.inf, np.inf, <span class="tok-n">0</span>, <span class="tok-n">0.0</span>
+    <span class="tok-k">for</span> step <span class="tok-k">in</span> range(budget + <span class="tok-n">1</span>):
         e = TARGET - tip(q)
         distance = np.linalg.norm(e)
+        <span class="tok-k">if</span> distance &lt; best:
+            best, best_pose = distance, q.copy()
         <span class="tok-k">if</span> distance &lt; <span class="tok-n">1e</span>-<span class="tok-n">4</span>:
-            <span class="tok-k">return</span> <span class="tok-s">"reached"</span>, step, best, distance, biggest
-        <span class="tok-k">if</span> distance &lt; best - <span class="tok-n">1e</span>-<span class="tok-n">5</span>:
-            best, best_step = distance, step
-        <span class="tok-k">elif</span> step - best_step &gt;= <span class="tok-n">30</span>:
-            <span class="tok-k">return</span> <span class="tok-s">"no progress"</span>, step, best, distance, biggest
+            <span class="tok-k">return</span> <span class="tok-s">"reached"</span>, best_pose, best, distance, biggest
+        <span class="tok-k">if</span> distance &lt; reference - <span class="tok-n">1e</span>-<span class="tok-n">5</span>:
+            reference, last_gain = distance, step
+        <span class="tok-k">elif</span> step - last_gain &gt;= <span class="tok-n">30</span>:
+            <span class="tok-k">return</span> <span class="tok-s">"no progress"</span>, best_pose, best, distance, biggest
+        <span class="tok-k">if</span> step == budget:
+            <span class="tok-k">return</span> <span class="tok-s">"out of steps"</span>, best_pose, best, distance, biggest
         e = e * min(<span class="tok-n">1</span>, longest / distance)
         J = jacobian(q)
         dq = J.T @ np.linalg.solve(J @ J.T + damping**<span class="tok-n">2</span> * np.eye(<span class="tok-n">2</span>), e)
         biggest = max(biggest, np.rad2deg(np.abs(dq).max()))
         q = q + dq
-    <span class="tok-k">return</span> <span class="tok-s">"out of steps"</span>, step, best, distance, biggest
 
-print(<span class="tok-s">f"the closest this arm can get: {1000 * (np.linalg.norm(TARGET) - UPPER - FORE):.1f} mm"</span>)
-print(<span class="tok-s">"lambda  longest e   best   end   biggest turn"</span>)
-<span class="tok-k">for</span> damping <span class="tok-k">in</span> (<span class="tok-n">0.01</span>, <span class="tok-n">0.05</span>, <span class="tok-n">0.1</span>, <span class="tok-n">0.2</span>):
-    <span class="tok-k">for</span> longest <span class="tok-k">in</span> (np.inf, <span class="tok-n">0.05</span>):
-        reason, step, best, distance, biggest = solve(damping, longest)
-        limit = <span class="tok-s">"none"</span> <span class="tok-k">if</span> longest == np.inf <span class="tok-k">else</span> <span class="tok-s">f"{longest} m"</span>
-        print(<span class="tok-s">f"{damping:&lt;6}  {limit:9} {1000 * best:6.1f} {1000 * distance:6.1f} mm "</span>
-              <span class="tok-s">f"{biggest:6.0f} deg   {reason}, step {step}"</span>)</code></pre></div>
-<div class="snip"><div class="snip-label"><span>가장 가까웠던 거리, 멈춘 자리의 거리, 한 걸음에 가장 크게 돈 관절</span></div><pre class="out" tabindex="0"><code>the closest this arm can get: 222.0 mm
-lambda  longest e   best   end   biggest turn
-0.01    none       229.5  361.5 mm   1966 deg   no progress, step 39
-0.01    0.05 m     222.0  422.8 mm    129 deg   no progress, step 50
-0.05    none       223.5  243.9 mm    122 deg   no progress, step 57
-0.05    0.05 m     223.1  225.8 mm     24 deg   no progress, step 31
-0.1     none       245.3  250.9 mm     66 deg   no progress, step 30
-0.1     0.05 m     222.0  222.0 mm     13 deg   no progress, step 36
-0.2     none       222.0  222.0 mm     23 deg   no progress, step 33
-0.2     0.05 m     222.0  222.0 mm      5 deg   no progress, step 56</code></pre></div>
+<span class="tok-k">if</span> __name__ == <span class="tok-s">"__main__"</span>:
+    closest = np.linalg.norm(TARGET) - UPPER - FORE
+    print(<span class="tok-s">f"the closest this arm can get: {1000 * closest:.1f} mm"</span>)
+    print(<span class="tok-s">"lambda  longest e   after 5   max turn in 5   full run"</span>)
+    <span class="tok-k">for</span> damping <span class="tok-k">in</span> (<span class="tok-n">0.01</span>, <span class="tok-n">0.05</span>, <span class="tok-n">0.1</span>, <span class="tok-n">0.2</span>):
+        <span class="tok-k">for</span> longest <span class="tok-k">in</span> (np.inf, <span class="tok-n">0.05</span>):
+            <span class="tok-c"># Compare at a fixed step: rounding can change the later, unstable iterates.</span>
+            _, _, _, distance, biggest = solve(damping, longest, budget=<span class="tok-n">5</span>)
+            reason, _, _, _, _ = solve(damping, longest)
+            limit = <span class="tok-s">"none"</span> <span class="tok-k">if</span> longest == np.inf <span class="tok-k">else</span> <span class="tok-s">f"{longest} m"</span>
+            print(
+                <span class="tok-s">f"{damping:&lt;6}  {limit:9} {1000 * distance:6.1f} mm "</span>
+                <span class="tok-s">f"{biggest:9.1f} deg   {reason}"</span>
+            )</code></pre></div>
+<div class="snip"><div class="snip-label"><span>다섯 걸음 뒤 거리, 그동안 한 관절이 한 번에 돈 최대 각도, 계속 풀었을 때의 종료 이유</span></div><pre class="out" tabindex="0"><code>the closest this arm can get: 222.0 mm
+lambda  longest e   after 5   max turn in 5   full run
+0.01    none       686.1 mm     442.4 deg   no progress
+0.01    0.05 m     341.6 mm     105.6 deg   no progress
+0.05    none       348.0 mm     115.3 deg   no progress
+0.05    0.05 m     225.8 mm      24.4 deg   no progress
+0.1     none       250.9 mm      66.3 deg   no progress
+0.1     0.05 m     222.0 mm      13.0 deg   no progress
+0.2     none       222.0 mm      23.0 deg   no progress
+0.2     0.05 m     225.8 mm       4.7 deg   no progress</code></pre></div>
+<p><strong>다섯 걸음 뒤와 멈춘 때를 구분합니다.</strong> 시작 자세를 0걸음으로 셉니다. 표의 두 숫자는 모두 처음 다섯 걸음만 봅니다. 마지막 칸은 같은 자세에서 최대 500걸음까지 풀어 본 결과입니다. 30걸음 동안 거리를 기준값보다 0.01mm 넘게 줄이지 못하면 <code>no progress</code>로 멈춥니다. 가장 가까운 자세에 도달해도 목표와의 거리가 0.1mm 아래로 내려가지 않으므로 성공은 아닙니다.</p>
+<p>걸음 제한이 없는 줄부터 읽습니다.</p>
 <ul>
-<li><span class="nw">\(\lambda = 0.01\)이면</span> 한 걸음에 관절이 1966도까지 돕니다. 팔이 펴진 특이점 근처라 감쇠가 모자랍니다</li>
-<li><span class="nw">\(\lambda = 0.05\)이면</span> 멈추지 않습니다. 아래 그림처럼 220mm대와 480mm대 사이를 계속 오르내립니다. 표의 끝 거리는 30걸음 동안 나아지지 않아 그만둔 순간의 값입니다</li>
+<li><span class="nw">\(\lambda = 0.01\)이면</span> 처음 다섯 걸음 사이에 한 관절이 한 번에 442.4도까지 돕니다. 관절 한계(joint limit)를 두지 않은 계산입니다. 이 값을 실물 팔의 명령으로 쓰지 않습니다.</li>
+<li><span class="nw">\(\lambda = 0.05\)이면</span> 두 걸음 뒤에 231.6mm까지 다가갔다가 세 걸음 뒤에 418.3mm로 멀어집니다. 아래 그림은 한 번의 실행입니다. 감쇠가 작을 때는 반올림 차이가 반복하면서 커져 끝 거리와 멈추는 걸음 수가 실행 환경마다 달라질 수 있습니다.</li>
 <li><span class="nw">\(\lambda = 0.1\)이면</span> 거리는 251mm에서 변하지 않습니다. 멈춘 것처럼 보이지만 팔꿈치가 걸음마다 위와 아래로 뒤집히고 있습니다. 시작할 때의 245mm보다도 멉니다</li>
 <li><span class="nw">\(\lambda = 0.2\)이면</span> 팔을 목표 쪽으로 곧게 펴고 222mm에서 멈춥니다</li>
 <li>한 걸음에 쓰는 <span class="nw">\(e\)의</span> 길이를 0.05m로 자르면 <span class="nw">\(\lambda = 0.1\)로도</span> 222mm에서 멈춥니다</li>

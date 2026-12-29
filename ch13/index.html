@@ -1990,7 +1990,7 @@ STEP, RESOLUTION = <span class="tok-n">0.2</span>, <span class="tok-n">0.02</spa
 poses_checked = <span class="tok-n">0</span>
 
 <span class="tok-k">def</span> hits(poses):
-    <span class="tok-s">"""True if the arm touches an obstacle at any of the poses (n x 2)."""</span>
+    <span class="tok-s">"""True if the arm overlaps an obstacle at any of the poses (n x 2)."""</span>
     <span class="tok-k">global</span> poses_checked
     poses_checked += len(poses)
     elbow = UPPER_ARM * np.stack([np.cos(poses[:, <span class="tok-n">0</span>]), np.sin(poses[:, <span class="tok-n">0</span>])], axis=<span class="tok-n">1</span>)
@@ -2005,8 +2005,13 @@ poses_checked = <span class="tok-n">0</span>
                 <span class="tok-k">return</span> <span class="tok-k">True</span>
     <span class="tok-k">return</span> <span class="tok-k">False</span>
 
-<span class="tok-k">def</span> free(a, b):
-    count = int(np.ceil(np.linalg.norm(b - a) / RESOLUTION)) + <span class="tok-n">1</span>
+<span class="tok-k">def</span> free(a, b, *, length=<span class="tok-k">None</span>):
+    <span class="tok-c"># A full step has length STEP. Rounded endpoints can lose an interval.</span>
+    <span class="tok-k">if</span> length <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        length = np.linalg.norm(b - a)
+    <span class="tok-c"># Keep the spacing strictly below RESOLUTION, even for exact multiples.</span>
+    intervals = int(np.floor(length / RESOLUTION)) + <span class="tok-n">1</span>
+    count = intervals + <span class="tok-n">1</span>  <span class="tok-c"># include both endpoints</span>
     <span class="tok-k">return</span> <span class="tok-k">not</span> hits(a + np.linspace(<span class="tok-n">0</span>, <span class="tok-n">1</span>, count)[:, <span class="tok-k">None</span>] * (b - a))
 
 <span class="tok-k">def</span> grow(points, parents, target):
@@ -2014,7 +2019,7 @@ poses_checked = <span class="tok-n">0</span>
     distance = np.linalg.norm(np.array(points) - target, axis=<span class="tok-n">1</span>)
     i = int(distance.argmin())
     new = target <span class="tok-k">if</span> distance[i] &lt;= STEP <span class="tok-k">else</span> points[i] + (target - points[i]) / distance[i] * STEP
-    <span class="tok-k">if</span> <span class="tok-k">not</span> free(points[i], new):
+    <span class="tok-k">if</span> <span class="tok-k">not</span> free(points[i], new, length=min(distance[i], STEP)):
         <span class="tok-k">return</span> <span class="tok-s">"trapped"</span>
     points.append(new)
     parents.append(i)
@@ -2061,10 +2066,12 @@ poses_checked = <span class="tok-n">0</span>
         print(<span class="tok-s">f"{name:12} {mean[0]:8.1f} {mean[1]:12.1f} {mean[2]:14.0f}"</span>
               <span class="tok-s">f"  {mean[3]:.2f} ({min(r[3] for r in rows):.2f} to {max(r[3] for r in rows):.2f})"</span>)</code></pre></div>
 <div class="snip"><div class="snip-label"><span>찍힌 글. 씨앗 20개의 평균</span></div><pre class="out" tabindex="0"><code>20 seeds      samples  tree points  poses checked  path length (rad)
-RRT             430.1        169.3           4652  5.77 (3.95 to 8.17)
-RRT-Connect     166.9         80.8           2737  5.77 (4.31 to 8.14)</code></pre></div>
-<p>첫 줄은 <a href="#s18-6">18차시의 씨앗 20개</a>와 같은 숫자입니다. 나무를 둘로 늘리자 뽑은 자세가 430개에서 167개로 줄었습니다. 부딪히는지 물은 자세는 4652개에서 2737개로 줄었습니다. 물은 자세가 뽑은 자세보다 훨씬 많은 것은, 가지 하나를 0.02rad마다 잘라 모두 묻기 때문입니다.</p>
-<p>길의 길이는 두 방법 모두 평균 5.77rad입니다. 똑같은 숫자가 나온 것은 우연입니다. 다른 씨앗 200개로 돌리면 5.94rad와 5.39rad로 조금 갈립니다. 어느 쪽이든 같은 장면에서 PRM이 찾은 3.68rad보다 훨씬 깁니다. RRT-Connect가 줄이는 것은 찾는 시간이고, 길은 여전히 구불구불합니다. 그래서 찾은 뒤에 <a href="#s19-2">지름길</a>로 다듬습니다. 숫자는 이 장면의 것입니다. 이 방법을 만든 Kuffner와 LaValle의 논문은 쉬지 않고 걷는 단계가 트인 곳에서 흔히 3~4배 빨랐고, 장애물이 빽빽한 곳에서는 조금 느려졌다고 적습니다.</p>
+RRT             430.1        169.3           4884  5.77 (3.95 to 8.17)
+RRT-Connect     166.9         80.8           2896  5.77 (4.31 to 8.14)</code></pre></div>
+<p><a href="#s18-6">18차시</a>와 같은 장면에서 씨앗(seed) 0~19를 씁니다. RRT는 평균 430.1번, RRT-Connect는 166.9번 자세를 뽑았습니다. 충돌(collision) 여부를 확인한 자세는 양 끝과 거듭 검사한 자세까지 세면 각각 평균 약 4,884개와 2,896개입니다. 무작위로 뽑는 횟수와 가지를 따라 검사하는 횟수가 다른 까닭입니다.</p>
+<p><strong>같은 길이를 왜 다르게 셌을까요?</strong> 길이가 0.2rad인 가지를 0.02rad로 나누면 10입니다. 그런데 0.1에서 0.2를 더한 뒤 다시 0.1을 빼면 컴퓨터에서는 0.20000000000000004가 될 수 있습니다. 이 길이로 구간 수를 올림하면 11이 됩니다. 그래서 한 걸음을 다 뻗었을 때는 처음 정한 길이 0.2rad를 씁니다. 짧은 가지는 실제 길이를 씁니다.</p>
+<p>여기서는 검사 간격을 0.02rad <strong>미만</strong>으로 정합니다. 길이를 간격의 상한으로 나눈 몫의 정수 부분에 1을 더하면 0.2rad는 11구간입니다. 양 끝을 포함해 12개 자세를 봅니다. 씨앗 0에서 10등분하면 놓친 충돌 한 곳을 11등분과 1,000등분에서는 모두 찾았습니다. 등분 수를 늘려도 검사한 점 사이까지 안전하다는 보장은 없습니다.</p>
+<p>길의 길이는 두 방법 모두 평균 5.77rad입니다. 똑같은 숫자가 나온 것은 우연입니다. 다른 씨앗 200개로 돌리면 5.94rad와 5.39rad로 조금 갈립니다. 어느 쪽이든 같은 장면에서 PRM이 찾은 3.68rad보다 훨씬 깁니다. 이 실험에서는 RRT-Connect가 자세를 뽑은 횟수와 부딪히는지 확인한 횟수 모두 RRT보다 적었습니다. 걸린 시간은 재지 않았습니다. 찾은 길은 여전히 구불구불합니다. 그래서 찾은 뒤에 <a href="#s19-2">지름길</a>로 다듬습니다. 숫자는 이 장면의 것입니다. 이 방법을 만든 Kuffner와 LaValle의 논문은 쉬지 않고 걷는 단계가 트인 곳에서 흔히 3~4배 빨랐고, 장애물이 빽빽한 곳에서는 조금 느려졌다고 적습니다.</p>
 <div class="box slide"><p><strong>수업에서</strong> 교안은 RRTConnect를 "시작과 목표에서 나무 두 개를 키워 서로 이으려는 RRT"라고 풀이하고, MoveIt 2의 기본이라고 적습니다(<a class="lab-deck-ref" href="../decks/path2/index.html#p74" data-deck="path2" data-deck-page="74">교안 74쪽</a>). 수업 코드에는 이 방법이 없습니다. 위의 <code>rrt_connect</code> 함수는 이 글을 위해 썼습니다.</p></div>
 <h3 id="motion-planning-complete">얼마나 뽑아야 찾을까<a class="snav-anchor" href="#motion-planning-complete" aria-label="얼마나 뽑아야 찾을까 링크" title="이 단원의 링크"></a></h3>
 <p>격자를 빠짐없이 뒤지는 A*는 길이 없으면 없다고 답합니다. 자세를 무작위로 뽑는 방법은 그렇게 답하지 못합니다. 대신 다른 약속을 합니다. 길이 있으면, 많이 뽑을수록 찾을 확률이 1에 가까워집니다. 이 성질을 <strong>확률적 완전성</strong>(probabilistic completeness)이라고 합니다. RRT와 RRT-Connect가 이 성질을 가집니다.</p>
@@ -2138,7 +2145,7 @@ gap 0.00 m: found in  0 of 20 runs, no way through</code></pre></div>
 <p>말할 수 없습니다. 틈이 좁아 5초 안에 자세가 그 틈에 떨어지지 않았을 수 있습니다. 시간을 늘리거나 몇 번 다시 보내 보고, 그래도 안 되면 여유를 줄이거나 물체의 자리를 의심합니다.</p>
 </div></details>
 <h3 id="motion-planning-collision">부딪히는지 빨리 묻기<a class="snav-anchor" href="#motion-planning-collision" aria-label="부딪히는지 빨리 묻기 링크" title="이 단원의 링크"></a></h3>
-<p>앞의 두 마디 팔도 길 하나를 찾는 데 2,700번 넘게 물었습니다. MoveIt의 문서는 충돌 검사(collision checking)가 계획에 드는 계산의 90% 가까이를 쓸 때가 많다고 적습니다. 그래서 한 번 묻는 값을 줄이는 것이 중요합니다.</p>
+<p>앞의 두 마디 팔도 RRT-Connect로 길 하나를 찾는 데 평균 약 2,896번 물었습니다. MoveIt의 문서는 충돌 검사(collision checking)가 계획에 드는 계산의 90% 가까이를 쓸 때가 많다고 적습니다. 그래서 한 번 묻는 값을 줄이는 것이 중요합니다.</p>
 <p>먼저 모양을 단순하게 합니다. URDF에는 화면에 그릴 <code>visual</code> 모양과 부딪힘을 볼 <code>collision</code> 모양을 <a href="../ch6/index.html#s25">따로 적습니다</a>. MoveIt의 예제 팔 Panda에서 <code>visual</code> 메시(mesh)는 삼각형 134,924개이고, <code>collision</code> 메시는 2,364개입니다. 57분의 1입니다. 상자, 원기둥, 구처럼 숫자 몇 개로 정해지는 모양을 쓰면 더 가볍습니다. 20차시의 팔이 캡슐과 원기둥으로 되어 있던 것도 같은 까닭입니다.</p>
 <p>삼각형이 2천 개라도 링크(link) 둘의 삼각형을 모두 견주면 짝이 많습니다. MoveIt 2가 쓰는 충돌 검사 라이브러리 <strong>FCL</strong>은 삼각형을 묶어 감싸는 상자를 만들고, 상자를 다시 더 큰 상자로 묶습니다. 큰 상자끼리 떨어져 있으면 그 안의 삼각형은 보지 않습니다. 겹치면 한 단계 작은 상자로 내려가 겹친 짝만 다시 봅니다.</p>
 <figure class="lf" id="motion-planning-fig-boxes" style="--w:720px"><div class="lf-scroll"><svg role="img" aria-label="충돌 검사가 삼각형을 건너뛰는 방법입니다. 왼쪽은 멀리 떨어진 두 링크입니다. 감싼 상자끼리 한 번 견주면 끝납니다. 오른쪽은 가까운 두 링크입니다. 큰 상자가 겹쳐서 반으로 나눈 상자끼리 다시 견주고, 겹친 짝 하나만 더 안으로 들어갑니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330">
@@ -4111,7 +4118,7 @@ The way stays blocked (only the recoveries are shown)
 </ul>
 </section>
 <section class="chapter rm">
-<details class="fold"><summary>더 알아보기에 나온 말 52개</summary><div class="inner">
+<details class="fold"><summary>더 알아보기에 나온 말 53개</summary><div class="inner">
 <dl class="terms">
 <div><dt>계획기<span class="en">planner</span></dt><dd>지나갈 길을 미리 찾는 부분</dd></div>
 <div><dt>계획기 서버<span class="en">planner server</span></dt><dd>전역 비용 지도 위에서 길을 그려 주는 Nav2의 노드</dd></div>
@@ -4144,6 +4151,7 @@ The way stays blocked (only the recoveries are shown)
 <div><dt>지역 비용 지도<span class="en">local costmap</span></dt><dd>로봇 둘레 몇 m만 담고 로봇과 함께 움직이는 비용 지도</dd></div>
 <div><dt>집게<span class="en">gripper</span></dt><dd>물건을 쥐는 로봇의 손</dd></div>
 <div><dt>차동 구동<span class="en">differential drive</span></dt><dd>두 바퀴의 빠르기 차이로 방향을 바꾸는 방식</dd></div>
+<div><dt>충돌<span class="en">collision</span></dt><dd>팔이 물건이나 자기 몸에 부딪히는 일</dd></div>
 <div><dt>충돌 검사<span class="en">collision checking</span></dt><dd>길이나 자세가 무엇에 닿는지 보는 일</dd></div>
 <div><dt>토크<span class="en">torque</span></dt><dd>돌리는 힘의 크기</dd></div>
 <div><dt>토픽<span class="en">topic</span></dt><dd>ROS 2 노드들이 메시지를 주고받는 이름</dd></div>
