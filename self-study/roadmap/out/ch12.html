@@ -303,6 +303,9 @@ window.MathJax = {
 /* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
    which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
 .rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm-on{margin:14px 0 18px;padding:9px 13px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:14.5px;line-height:1.7;max-width:none}
+.rm-on span{margin-right:8px;font-weight:600;color:var(--ink)}
+.rm-on a+a{margin-left:14px}
 .rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
 .rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
 .rm .where{font-size:13px;color:var(--ink-2)}
@@ -783,6 +786,7 @@ for period in [0.002, 0.01, 0.02, 0.04, 0.06, 0.08]:
 </tbody></table></div>
 <p>0.06초를 8초 돌리면 6~8초에 59.05~60.81도로, ±2% 띠(58.8~61.2도) 안에서 조금씩 흔들리며 줄고 있습니다. 0.08초는 6~8초에도 0.67~127.26도를 오가며 줄지 않습니다.</p>
 <p>실전 규칙은 제어 주기를 움직임의 빠르기보다 충분히(보통 열 배 이상) 빠르게 잡는 것입니다(원고 490행). 진자의 정착 시간이 1초 남짓이니 100Hz는 넉넉하고, 25Hz는 아슬아슬했습니다. 단단한 관절, 가벼운 링크(작은 \(J\)), 큰 \(k_d\)일수록 더 빠른 박자가 필요합니다. 15차시 과제 3에서 2관절 팔의 팔꿈치가 바로 이 경우입니다.</p>
+<p class="rm-on"><span>더 알아보기</span> <a href="#pid-control-late">박자가 늦은 순간의 D 항</a></p>
 <h3 id="s14-5b">12.5 이득에 시간이 들어 있나 (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="61">61쪽</span>, <code>b08_tick_gains.py</code>)</h3>
 <p><code>pid.py</code>는 적분에 주기를 곱하고 미분을 주기로 나눴습니다. 이걸 빼고 "한 박자당" 값으로 이득을 적는 구현도 흔합니다. 이렇게 주기를 곱하지도 나누지도 않은 이득이 박자 이득(per-tick gain)입니다. 원고 494행은 작은 마이크로컨트롤러가 나눗셈을 아끼려고 그렇게 짜기도 한다고 적었습니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>class TickPID:
@@ -867,6 +871,7 @@ for mode in ["none", "clamping", "back_calculation"]:
 <p>세 경우 모두 결국 적분항이 2.47N·m 근처에 모입니다(실행 기록으로 2.474, 2.467, 2.466). 150도에서 중력이 진자를 당기는 토크 \(4.9295\sin 150° = 2.465\)N·m입니다. I 항이 중력을 버티는 몫을 스스로 찾아낸 것입니다(원고 655행). 모터가 한계에 붙어 있던 시간은 없음 0.51초, 클램핑 0.38초, 역계산 0.35초였습니다.</p>
 <p>그림 <code>windup.png</code>(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="62">62쪽</span>): 위는 각도(점선 150도, 점 180도), 아래는 적분항(점선이 모터 한계 6N·m)입니다. 방지 없음(파랑)은 적분항이 28N·m 넘게 솟고 각도가 180도 선을 넘었다 돌아옵니다. 클램핑(주황)은 포화된 처음 0.38초 동안 적분항이 0에 머물다가 한계 바로 아래인 5.9N·m까지만 오릅니다. 역계산(초록)은 처음에 -8.6N·m까지 내려갔다가 3.6N·m까지만 오릅니다. 둘은 150도를 조금만 넘었다가 150도에 섭니다.</p>
 <figure class="fig"><img src="img/windup.png" alt="모터 한계 6N·m로 150도까지 갈 때의 각도(위)와 적분항(아래)입니다. 와인드업 방지 없음, 클램핑, 역계산 순서로 파랑, 주황, 초록입니다." width="1400" height="1000" loading="lazy"><figcaption><code>windup.png</code> 모터 한계 6N·m로 150도까지 갈 때의 각도(위)와 적분항(아래)입니다. 와인드업 방지 없음, 클램핑, 역계산 순서로 파랑, 주황, 초록입니다. 영문판을 학습자 PC에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다.</figcaption></figure>
+<p class="rm-on"><span>더 알아보기</span> <a href="#pid-control-gain-change">돌아가는 중에 바꾸는 이득</a></p>
 <h3 id="s14-try">직접 실행과 확인 문제 (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="63">63쪽</span>, <span class="lab-deck-ref" data-deck="slampid" data-deck-page="64">64쪽</span>)</h3>
 <p>학습자 저장소에서는 <code>src/12-pid</code> 폴더에서 다음처럼 돌립니다(교안의 명령은 교재 저장소 배치. <a href="#before">0절</a> 10).</p>
 <div class="snip"><span class="snip-label">터미널</span><pre data-lang="powershell"><code>cd src\12-pid
@@ -967,6 +972,7 @@ for derivative_on, name in [("error", "derivative of the error"), ("measurement"
 <p>교안에 없는 대가 하나: 목표가 계단 대신 연속으로 움직일 때(예: 13장의 궤적) 측정값 미분은 \(k_d\,\dot r\)만큼의 도움을 버립니다. 오차 미분은 \(k_d(\dot r - \dot y)\)라서 목표의 속도에 맞추려는 힘이 들어 있지만, 측정값 미분은 \(-k_d\,\dot y\)뿐이라 순수한 감쇠기입니다. 이 몫은 12.9절의 피드포워드처럼 목표의 속도를 따로 넣어 메우는 것이 보통입니다(이 페이지의 설명).</p>
 <p>그림 <code>derivative_kick.png</code>(교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="70">70쪽</span>): 위는 각도(1.5초에 30도에서 60도로 바뀌는 회색 점선 목표), 아래는 1.3~2.5초의 요청 토크입니다. 오차를 미분한 쪽은 1.5초에 300N·m 넘게 한 번 튀고, 측정값을 미분한 쪽은 18N·m 정도로 부드럽습니다.</p>
 <figure class="fig"><img src="img/derivative_kick.png" alt="1.5초에 목표가 30도에서 60도로 바뀔 때의 각도(위)와 요청 토크(아래, 1.3~2.5초)입니다. 파랑이 오차를 미분한 쪽, 주황이 측정값을 미분한 쪽입니다." width="1400" height="920" loading="lazy"><figcaption><code>derivative_kick.png</code> 1.5초에 목표가 30도에서 60도로 바뀔 때의 각도(위)와 요청 토크(아래, 1.3~2.5초)입니다. 파랑이 오차를 미분한 쪽, 주황이 측정값을 미분한 쪽입니다. 영문판을 학습자 PC에서 실행해 얻은 그림이라 그림 속 글자가 영어입니다.</figcaption></figure>
+<p class="rm-on"><span>더 알아보기</span> <a href="#pid-control-feedforward">늦지 않게 따라가는 앞먹임</a></p>
 <h3 id="s15-7b">12.7 잡음을 키우는 미분, 거르면 늦는다 (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="71">71쪽</span>, <code>b11_noise_filter.py</code>)</h3>
 <p>D 항의 약점이 하나 더 있습니다. 측정에 잡음이 있으면 미분은 잡음의 변화를 주기로 나누니, 잡음이 크게 부풀어 오릅니다. 얼마나 부푸는지 식으로 봅니다. 매 주기 서로 독립인 잡음 \(n_k\)(표준편차 \(\sigma\))가 각도에 더해지면, 미분 \((n_k - n_{k-1})/T\)의 표준편차는</p>
 <div class="math">\[\frac{\sqrt{\sigma^2 + \sigma^2}}{T} = \frac{\sqrt{2}\,\sigma}{T}\]</div>
@@ -1222,6 +1228,7 @@ for name, comp in [("per-joint PID", False), ("per-joint PID + gravity comp + in
 <div class="math">\[\tau = M(q)\,\big(\ddot q_{\text{목표}} + K_d\,\dot e + K_p\,e\big) + \text{qfrc\_bias}\]</div>
 <p>MuJoCo에서는 \(M\)을 <code>mj_fullM</code>으로, <code>qfrc_bias</code>를 <code>mj_forward</code>로 얻습니다. 여러 관절을 한꺼번에 내다보며 명령을 정하는 방법은 16장 MPC에서 맛봅니다. 관절별 PID로 버틸 때의 현실적인 대책은 목표를 계단으로 던지지 말고 부드러운 궤적으로 주는 것이고, 13장 경로 계획이 그 궤적을 만듭니다. 15차시 과제 1이 이 대책을 숫자로 확인합니다.</p>
 <p>원고의 Q&amp;A(1265~1266행): 산업용 로봇 팔도 대부분 관절마다 PID를 씁니다. 감속비가 큰 기어를 쓰면 관절 쪽에서 본 모터의 관성이 커져서 다른 관절이 미는 힘이 상대적으로 작아지고, 관절별 PID가 잘 통합니다. 여기에 중력 보상 같은 앞먹임을 더하는 것이 흔한 구성입니다. 빠르고 정밀한 동작이 필요하거나 감속비가 작은 팔(사람과 함께 일하는 협동 로봇 등)에서는 모델 기반 앞먹임의 비중이 커집니다. 14차시의 SO-101 서보(1:345 감속)가 감속비가 큰 쪽입니다.</p>
+<p class="rm-on"><span>더 알아보기</span> <a href="#pid-control-time">부드러운 곡선도 서두르면 흔듭니다</a></p>
 <h3 id="s15-12">12.12 실습: 2관절 팔로 목표 자세 따라가기 (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="77">77쪽</span>, <code>b19_practice.py</code>)</h3>
 <p>이 장에서 만든 것을 모아 세로 팔이 목표 자세 네 개를 2초씩 차례로 따라가게 합니다. 늘어뜨린 자세에서 출발해 (-30, 60) → (20, 40) → (45, -45) → (-60, 30)도로 갑니다(어깨, 팔꿈치). 비교할 제어기는 넷입니다(원고 1272~1277행).</p>
 <ol>
@@ -1372,7 +1379,7 @@ PID + 중력 보상 + 적분 분리    | 0.5kg |    1.92초 | 3/4 |  1.60도,  6
 <tr><td>실제로 지난 0.02초</td><td><span class="nw">\(0.02 \div 0.02 = 1\)rad/s</span></td><td>−5.7N·m</td></tr>
 </tbody></table></div>
 <p>적어 둔 주기로 나누면 없던 속도가 생겨 브레이크가 두 배가 됩니다. I 항은 거꾸로 시간을 곱하므로, 쌓아야 할 넓이의 절반만 쌓습니다.</p>
-<p>그래서 할 일은 둘입니다. 먼저 타이머로 박자를 고르게 맞춥니다. 그래도 밀릴 수 있으면 지난 시간을 재서 씁니다. 파이썬에서는 <code>time.perf_counter()</code>를 박자마다 읽어 앞의 값과 뺍니다. ROS 2의 <code>control_toolbox</code>에 있는 PID는 부를 때마다 지난 시간을 함께 받습니다(Lyrical의 6.6.0판).</p>
+<p>그래서 할 일은 둘입니다. 먼저 타이머로 박자를 고르게 맞춥니다. 그래도 밀릴 수 있으면 지난 시간을 재서 씁니다. 파이썬에서는 <code>time.perf_counter()</code>를 박자마다 읽어 앞의 값과 뺍니다. ROS 2의 <code>control_toolbox</code>에 있는 PID는 부를 때마다 지난 시간을 함께 받습니다(Lyrical의 6.6.0판). 박자가 왜 밀리는지, 운영 체제에서 무엇을 할 수 있는지는 <a href="../ch7/index.html#ros2-control-timing">7장</a>에 있습니다.</p>
 <p>시간을 재도 늦음은 남습니다. 밀린 동안에도 같은 토크를 붙들고 있었기 때문입니다. 늦음이 흔들림을 키우는 일은 <a href="#s14-5">12.5절</a>의 <span class="nw">\(k_d T/J\)로</span> 따집니다.</p>
 <h3 id="pid-control-gain-change">돌아가는 중에 바꾸는 이득</h3>
 <p>이득(gain)을 고르다 보면 제어기(controller)를 세우지 않고 <span class="nw">\(k_i\)를</span> 바꾸고 싶어집니다. 이때 I 항을 어떻게 쌓았는지가 결과를 가릅니다.</p>
@@ -1682,7 +1689,7 @@ lines,  derivative of the angle: torque jump   0.01 N·m</code></pre></div>
 </svg></div>
 <figcaption>측정값을 미분해도 계단은 토크에 톱니를 남깁니다.</figcaption></figure>
 <p>선으로 잇는 데도 값이 있습니다. 새 목표를 받은 뒤에 거기까지 이어 가므로, 목표 하나의 시간인 33ms만큼 늦습니다.</p>
-<p>LeRobot에도 이 기능이 있습니다. <code>lerobot-rollout</code>에 <code>--interpolation_multiplier=2</code>를 주면, 앞의 목표와 새 목표의 가운데 값을 하나 더 만들어 두 배 자주 보냅니다. 계단의 높이가 절반이 되고, 완전히 없어지지는 않습니다. 기본값은 1이고, 잇지 않는다는 뜻입니다(2026년 12월의 코드). 목표를 정해진 틱(tick)마다 보내는 고리는 <a href="../ch20/index.html#real-robot-loop">20장</a>에 있습니다.</p>
+<p>LeRobot에도 이 기능이 있습니다. <code>lerobot-rollout</code>에 <code>--interpolation_multiplier=2</code>를 주면, 앞의 목표와 새 목표의 가운데 값을 하나 더 만들어 두 배 자주 보냅니다. 계단의 높이가 절반이 되고, 완전히 없어지지는 않습니다. 기본값은 1이고, 잇지 않는다는 뜻입니다(2026년 12월의 코드). ROS 2에서는 <a href="../ch7/index.html#ros2-control-spline">joint_trajectory_controller</a>가 받은 점들 사이를 채웁니다. 목표를 정해진 틱(tick)마다 보내는 고리는 <a href="../ch20/index.html#real-robot-loop">20장</a>에 있습니다.</p>
 <h3 id="pid-control-rate">PID가 정책보다 빨라야 하는 까닭</h3>
 <p>PID도 목표가 오는 박자에 맞춰 돌리면 안 될까요? 주기를 0.033초로 늘려 보았습니다. 앞먹임이 없는 PD이고, 목표는 처음부터 60도, 모터의 한계는 50N·m입니다. <span class="nw">\(k_d\)는</span> 두 경우 모두 <a href="#s14-3">임계 감쇠(critical damping)</a>의 값입니다.</p>
 <div class="tbl"><table>

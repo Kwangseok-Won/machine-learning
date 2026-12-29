@@ -179,7 +179,7 @@ arm_controller:
 
 `arm_controller`는 우리가 지은 이름이고, `type`이 불러올 플러그인입니다. `constraints` 아래의 관절은 하나만 적었지만, 실제로는 다섯 모두 적습니다. 그 뜻은 뒤의 [허용 오차](lesson:ros2-control#tolerance)에서 봅니다. 궤적은 `/arm_controller/follow_joint_trajectory` [액션](page:ch5#s22)으로 받습니다. 액션이라서 끝났는지, 왜 실패했는지가 결과로 돌아옵니다. 같은 궤적을 `/arm_controller/joint_trajectory` 토픽으로 보낼 수도 있습니다. 이때는 결과를 알려 주지 않습니다.
 
-command interface가 `position`이면 JTC는 계산한 목표 각도를 그대로 씁니다. 오차를 줄이는 일은 서보 안의 고리가 맡습니다. `velocity`나 `effort`만 쓰는 팔이면 JTC가 위치 오차에 [PID](page:ch12#s14)를 걸어 명령을 만듭니다. 이때 이득(gain)의 기본값은 모두 0이라서 직접 정해야 합니다.
+command interface가 `position`이면 JTC는 계산한 목표 각도를 그대로 씁니다. 오차를 줄이는 일은 서보 안의 고리가 맡습니다. `velocity`나 `effort`만 쓰는 팔이면 JTC가 위치 오차에 [PID](page:ch12#s14)를 걸어 명령을 만듭니다. 이때 이득(gain)의 기본값은 모두 0이라서 직접 정해야 합니다. 궤적의 속도를 명령에 미리 더하는 `ff_velocity_scale`도 기본값이 0입니다. 움직이는 목표를 PID만으로 따라가면 왜 늦는지는 [12장](lesson:pid-control#feedforward)에 있습니다.
 
 #### 점과 점 사이를 채우기 {#ros2-control-spline}
 

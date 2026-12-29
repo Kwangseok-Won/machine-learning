@@ -2,6 +2,7 @@
 key: ch7
 base: robotics/ch7/page/hardware.html
 lessons: ros2-control
+pointers: s24 > ros2-control; s25 > ros2-control-first-run
 written: 2026-12-29
 ---
 

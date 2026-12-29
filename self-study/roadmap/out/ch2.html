@@ -14,6 +14,9 @@ window.MathJax = {
 /* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
    which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
 .rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm-on{margin:14px 0 18px;padding:9px 13px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:14.5px;line-height:1.7;max-width:none}
+.rm-on span{margin-right:8px;font-weight:600;color:var(--ink)}
+.rm-on a+a{margin-left:14px}
 .rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
 .rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
 .rm .where{font-size:13px;color:var(--ink-2)}
@@ -151,7 +154,8 @@ x = cos(yaw) * dx + sin(yaw) * dy
 y = -sin(yaw) * dx + cos(yaw) * dy
 print(round(x, 3), round(y, 3))</code></pre>
     </details>
-    <h3 id="rotation-order">3차원에서는 회전 순서가 중요합니다</h3>
+    <p class="rm-on"><span>더 알아보기</span> <a href="#transforms-rotation">회전 행렬은 어디서 오나</a> <a href="#transforms-frames">점을 돌리기와 좌표계를 바꾸기</a></p>
+<h3 id="rotation-order">3차원에서는 회전 순서가 중요합니다</h3>
     <p>회전 행렬(rotation matrix) \(R\)의 열에는 회전한 뒤의 세 축 방향이 들어갑니다. 열은 길이가 1이고 서로 직교하므로 \(R^{-1} = R^\mathsf{T}\)이고, 행렬식은 1입니다.</p>
     <p>고정된 축을 기준으로 벡터 (1, 0, 0)을 x축, z축 순서로 90도씩 돌리면 (0, 1, 0)이 됩니다. z축부터 돌리면 (0, 0, 1)이 됩니다. 열벡터에 곱하는 <code>Rz @ Rx @ v</code>에서는 오른쪽의 <code>Rx</code>가 먼저 적용됩니다.</p>
     <p>세 축 둘레의 회전을 각도 셋으로 적는 방법을 오일러 각(Euler angles)이라고 합니다. 그 가운데 <a href="../glossary/index.html#rpy">롤·피치·요(RPY)</a>는 앞쪽 x축, 옆쪽 y축, 위쪽 z축 둘레의 각도입니다. 이것을 <code>Rz(yaw) @ Ry(pitch) @ Rx(roll)</code> 순서로 조합하면 피치가 90도일 때 롤과 요를 따로 정할 수 없습니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="50">교안 50쪽</span>에서 피치가 90도이면 (요 0도, 롤 30도), (요 \(-30\)도, 롤 0도), (요 20도, 롤 50도)가 모두 같은 자세이고, 피치가 89도이면 같지 않습니다. 이것을 짐벌 락(gimbal lock)이라고 합니다.</p>
@@ -159,7 +163,8 @@ print(round(x, 3), round(y, 3))</code></pre>
       <summary>로봇이 180도 돌아서면 컵은 어디에 있습니까?</summary>
       <p>두 축이 모두 반대 방향을 향합니다. 로봇 기준으로 \((-0.5, -1)\) m이므로 뒤로 0.5 m, 오른쪽으로 1 m입니다. 컵까지의 거리는 \(\sqrt{0.5^2 + 1^2} \approx 1.12\) m로 그대로입니다.</p>
     </details>
-  </section>
+  <p class="rm-on"><span>더 알아보기</span> <a href="#transforms-rpy">롤, 피치, 요가 겹치는 까닭</a></p>
+</section>
   <section>
     <h2 id="s5" data-short="5차시 쿼터니언과 동차 변환">5차시 · 쿼터니언과 동차 변환</h2>
     <p class="where">교재 2.6~2.12절 · 1일차 수정본 55~68쪽</p>
@@ -167,12 +172,14 @@ print(round(x, 3), round(y, 3))</code></pre>
     <p>회전 벡터(rotation vector)는 단위 회전축 \(\mathbf{k}\)에 각도 \(\theta\)(rad)를 곱한 값입니다. 같은 회전을 단위 <a href="../glossary/index.html#quaternion">쿼터니언(quaternion)</a>으로 쓰면 스칼라 성분은 \(\cos(\theta/2)\), 벡터 성분은 \(\mathbf{k}\sin(\theta/2)\)입니다.</p>
     <p>z축 둘레로 90도 도는 쿼터니언은 MuJoCo의 <code>[w, x, y, z]</code> 순서로 [0.7071, 0, 0, 0.7071]입니다. SciPy의 <code>as_quat()</code>는 기본 순서가 <code>[x, y, z, w]</code>여서 [0, 0, 0.7071, 0.7071]을 돌려줍니다. MuJoCo에 넘길 때는 <code>as_quat(scalar_first=True)</code>로 순서를 맞춥니다.</p>
     <p>\(q\)와 \(-q\)는 같은 회전입니다. 두 자세 사이를 부드럽게 잇는 구면 선형 보간(slerp, spherical linear interpolation)은 두 단위 쿼터니언의 내적이 음수이면 한쪽 부호를 바꿔 짧은 길을 고르고, SciPy의 <code>Slerp</code>는 이것을 알아서 합니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="59">교안 59쪽</span>에서 오일러 각 숫자를 섞어 열 걸음으로 나누면 걸음마다 22.1~28.5도씩, 모두 256.6도를 돕니다. slerp는 걸음마다 13.4도씩, 최단 회전인 133.6도만 돕니다.</p>
-    <h3 id="transform">카메라에서 방까지 좌표계 연결하기</h3>
+    <p class="rm-on"><span>더 알아보기</span> <a href="#transforms-quaternion">쿼터니언을 곱하기</a></p>
+<h3 id="transform">카메라에서 방까지 좌표계 연결하기</h3>
     <p>동차 변환 행렬 <code>T_A_B</code>는 B 좌표계의 점을 A 좌표계로 바꿉니다. 왼쪽 위 \(3 \times 3\) 블록은 회전 행렬이고, 오른쪽 열의 위 세 성분은 A에서 본 B의 원점입니다. 점에는 마지막 성분으로 1을, 방향 벡터에는 0을 붙입니다.</p>
     <p><code>T_room_camera = T_room_robot @ T_robot_camera</code></p>
     <p>곱할 때는 안쪽 글자(robot)가 맞물려야 합니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="61">교안 61쪽</span>에서 카메라는 로봇 몸 앞 0.1 m, 높이 0.5 m에 30도 숙여 달려 있습니다. 로봇은 방 (1.5, 0)에서 왼쪽으로 90도 돌아 있으므로 카메라의 원점은 방 기준 (1.5, 0.1, 0.5) m입니다. 카메라가 잰 컵의 위치에 위 변환을 곱하면 방 기준 (2, 1, 0) m가 나오고, MuJoCo로 검산해도 같은 위치가 나옵니다.</p>
     <p class="where">더 읽을거리 (선형대수 책 Interactive Linear Algebra, 영어): <a href="https://textbooks.math.gatech.edu/ila/linear-transformations.html" target="_blank" rel="noopener">3.3절 Linear Transformations</a>는 평행 이동이 선형변환(linear transformation)이 아님을 보입니다. 영벡터가 영벡터로 가지 않기 때문입니다. 회전과 이동을 한 번의 곱으로 묶으려고 한 칸을 늘린 \(4 \times 4\) 행렬을 쓰는 까닭입니다.</p>
-    <h3 id="gyro">자이로 치우침과 드리프트</h3>
+    <p class="rm-on"><span>더 알아보기</span> <a href="#transforms-side">오른쪽에 곱하기, 왼쪽에 곱하기</a> <a href="#transforms-inverse">거꾸로 가는 변환</a></p>
+<h3 id="gyro">자이로 치우침과 드리프트</h3>
     <p><a href="../glossary/index.html#imu">IMU</a>(관성 측정 장치) 안의 자이로스코프(gyroscope, 줄여서 자이로)는 몸 좌표로 각속도(rad/s)를 잽니다. <span class="lab-deck-ref" data-deck="basics1" data-deck-page="63">교안 63쪽</span>의 실습은 이것을 100 Hz로 받아, 0.01초마다 그동안 돈 회전을 쿼터니언으로 바꿔 곱해 쌓습니다. 늘 같은 쪽으로 틀리는 치우침(bias)이 있으면 오차가 쌓여 자세가 점점 틀어집니다. 이것을 드리프트(drift)라고 합니다.</p>
     <details>
       <summary>정지한 몸에서 한 축에 0.01 rad/s의 치우침이 있으면 10초 뒤 각도 오차는 얼마입니까?</summary>

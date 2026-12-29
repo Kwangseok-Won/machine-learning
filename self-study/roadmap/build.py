@@ -48,7 +48,7 @@ from terms import Terms
 
 HERE = Path(__file__).resolve().parent
 PAGE_KEYS = {"key", "chapter", "title", "book2", "lessons", "later", "written", "decks"}
-MORE_KEYS = {"key", "base", "lessons", "written"}
+MORE_KEYS = {"key", "base", "lessons", "written", "pointers"}
 KIT = HERE.parent
 GLOSSARY = re.compile(r'<section class="chapter"[^>]*>\s*<h2[^>]*\bid="terms"')      # the section of a chapter page that new lessons stand before
 AUTHOR, LICENCE = "Woolim Park", "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko"
@@ -437,15 +437,31 @@ def lesson_script() -> str:
     return (HERE / "page" / "lesson.js").read_text(encoding="utf-8").strip()
 
 
+def with_pointers(base: str, spec: str, added: str, name: str) -> str:
+    """The base page with a line at the end of the sections named in `spec` ("s14-5 > pid-control-late; ..."): it leads to the part of
+    the added lessons that goes on from there, because these stand far away at the end of a long page."""
+    if str(KIT / "site") not in sys.path:
+        sys.path.append(str(KIT / "site"))                              # at the end: both folders have a links.py
+    import anchors
+    ends = {a["id"]: a["section_end"] for a in anchors.scan(base) if a["level"]}
+    titles = {i: re.sub(r'<span class="(?:num|en)">.*?</span>', "", title) for i, title in re.findall(r'<h[23] id="([^"]+)"[^>]*>(.*?)</h[23]>', added)}
+    lines: dict[int, list[str]] = {}
+    for pair in filter(None, (p.strip() for p in spec.split(";"))):
+        source, arrow, target = (x.strip() for x in pair.partition(">"))
+        if not arrow or source not in ends or target not in titles:
+            raise BuildError(f"{name}: the pointer {pair!r} does not lead from a section of the page to a part of the added lessons")
+        lines.setdefault(ends[source], []).append(f'<a href="#{target}">{titles[target]}</a>')
+    for end in sorted(lines, reverse=True):
+        base = f'{base[:end]}<p class="rm-on"><span>더 알아보기</span> {" ".join(lines[end])}</p>\n{base[end:]}'
+    return base
+
+
 def more_html(path: Path) -> tuple[str, str]:
     """The page `base` with the lessons of more/<key>.md before its glossary, and a line on what was added."""
     meta, lines, first = front_matter(path.read_text(encoding="utf-8"), path.name, MORE_KEYS)
     if meta["key"] != path.stem:
         raise BuildError(f"{path.name}: the key {meta['key']} is not the file name")
     base = (KIT / meta["base"]).read_text(encoding="utf-8")
-    places = [m.start() for m in GLOSSARY.finditer(base)] or [base.rindex("</main>")]
-    if len(places) > 1:
-        raise BuildError(f"{meta['base']} has {len(places)} glossaries")
     lessons = picked(meta["lessons"])
     table = Terms.load()
     host = Renderer(Lesson(path.name, {"id": "more"}, lines, first), Links(meta["key"], placed_lessons()))
@@ -457,6 +473,10 @@ def more_html(path: Path) -> tuple[str, str]:
                        f'<section class="chapter rm">\n<details class="fold"><summary>더 알아보기에 나온 말 {terms.count("<dt>")}개</summary><div class="inner">\n{terms}\n</div></details>\n</section>\n'])
     added = added.replace(f'href="../{meta["key"]}/index.html#', 'href="#')             # page:<key>#... on <key> itself: checked below with the other addresses
     found = term_problems(path.name, lines, first, table, set()) + copy_problems(visible(added))
+    base = with_pointers(base, meta.get("pointers", ""), added, path.name)
+    places = [m.start() for m in GLOSSARY.finditer(base)] or [base.rindex("</main>")]
+    if len(places) > 1:
+        raise BuildError(f"{meta['base']} has {len(places)} glossaries")
     page = base[:places[0]] + added + base[places[0]:]
     style, script = f"<style>\n{'' if '--ink-2:' in base else BORROWED}{fragment_css(widgets)}\n</style>\n", f"<script>\n{lesson_script()}\nlessonTools.start();\n</script>\n"
     whole = page.lstrip()[:9].lower() == "<!doctype"                    # the others start with their <title>, and <body> stands only in their MJCF code

@@ -2,6 +2,7 @@
 key: ch2
 base: robotics/intro/ch2.html
 lessons: vectors-matrices; transforms
+pointers: cup > transforms-rotation; cup > transforms-frames; rotation-order > transforms-rpy; quaternion > transforms-quaternion; transform > transforms-side; transform > transforms-inverse
 written: 2026-12-28
 ---
 
